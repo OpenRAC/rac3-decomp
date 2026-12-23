@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_005422E8 (src/levels/shared/L39_00541F78.c) */
 /* localdecomp:start func_L39_00541A58 */
@@ -9,20 +11,20 @@ extern f32 func_003887A0(void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern void func_00388BD0(void *, void *);
-extern f32 func_L39_005B2510(f32, f32);
-extern u8 *func_L01_00467DA8(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind, s32 spin, void *velocity, f32 unk, s32 delay);
-extern void func_L39_005F0CE0(s32, s32, s32);
-extern u8 D_L39_00242AB0[8];
+extern f32 rand_range_mp_us(f32, f32);
+extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind, s32 spin, void *velocity, f32 unk, s32 delay);
+extern void moby_play_sound_mp(s32, s32, s32);
+extern u8 zero_vector_mp_us[8];
 __asm__(".extern D_L39_0024AF9C, 4");
 __asm__(".extern D_L39_0024AFA0, 4");
 __asm__(".extern D_L39_0024AFA4, 4");
 __asm__(".extern D_L39_0024AFA8, 4");
 extern s32 D_L39_0024AF9C;
-extern s32 D_L39_0024AFA0;
-extern s32 D_L39_0024AFA4;
-extern s32 D_L39_0024AFA8;
+extern s32 shotgun_upgraded_fire_delay;
+extern s32 shotgun_flash_ticks;
+extern s32 shotgun_upgraded_flash_ticks;
 
-u8 *func_L39_00541A58(u8 *a0, f32 f, f32 *v, u128_t *a2, s32 a3, s32 a4, s32 a5, s32 a6) {
+u8 *energy_bolt_spawn_us(u8 *a0, f32 f, f32 *v, u128_t *a2, s32 a3, s32 a4, s32 a5, s32 a6) {
     u8 *o;
     u8 *r;
     f32 g;
@@ -60,11 +62,11 @@ u8 *func_L39_00541A58(u8 *a0, f32 f, f32 *v, u128_t *a2, s32 a3, s32 a4, s32 a5,
         o[0x23] = 0x80;
         *(f32 *)(o + 0x2C) = 0.0725f;
         *(s32 *)(r + 0x24) = 0;
-        g = func_L39_005B2510(1.5f, 3.0f);
+        g = rand_range_mp_us(1.5f, 3.0f);
         switch (a6) {
         case 1: {
-            s32 x = D_L39_0024AFA4;
-            s32 y = D_L39_0024AFA8;
+            s32 x = shotgun_flash_ticks;
+            s32 y = shotgun_upgraded_flash_ticks;
             *(s32 *)(r + 0x40) = x;
             *(s32 *)(r + 0x44) = y;
             *(s32 *)(r + 0x48) = x;
@@ -73,7 +75,7 @@ u8 *func_L39_00541A58(u8 *a0, f32 f, f32 *v, u128_t *a2, s32 a3, s32 a4, s32 a5,
         case 0:
         default: {
             s32 c0 = D_L39_0024AF9C;
-            s32 c1 = D_L39_0024AFA0;
+            s32 c1 = shotgun_upgraded_fire_delay;
             *(s32 *)(r + 0x40) = c0;
             *(s32 *)(r + 0x44) = c1;
             *(s32 *)(r + 0x48) = 0x80803010;
@@ -82,9 +84,9 @@ u8 *func_L39_00541A58(u8 *a0, f32 f, f32 *v, u128_t *a2, s32 a3, s32 a4, s32 a5,
         }
         *(s32 *)(r + 0x4C) = a6;
         z = 0.0f;
-        func_L01_00467DA8(o + 0x10, 15, g * 0.3f, g, *(s32 *)(r + 0x48), 0, n, D_L39_00242AB0, z, 0);
-        func_L01_00467DA8(o + 0x10, 15, g * 0.04f, g * 0.4f, -1, 1, -n, D_L39_00242AB0, z, 0);
-        func_L39_005F0CE0(0, 0, (s32)o);
+        particle_spawn_sparkle(o + 0x10, 15, g * 0.3f, g, *(s32 *)(r + 0x48), 0, n, zero_vector_mp_us, z, 0);
+        particle_spawn_sparkle(o + 0x10, 15, g * 0.04f, g * 0.4f, -1, 1, -n, zero_vector_mp_us, z, 0);
+        moby_play_sound_mp(0, 0, (s32)o);
     }
     return o;
 }

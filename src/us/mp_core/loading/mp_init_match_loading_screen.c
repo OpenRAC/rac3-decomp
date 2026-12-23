@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
-/* NTSC-U version of func_00296320 (src/mp_core/loading/match_screen.c): 12 -> 15; the record D_U_0024E9C0 laid out as NTSC-U has it (a 0x20-byte string at +0x240 where PAL has 0x21 bytes, the fields from PAL +0x6A4 four bytes lower) */
+/* NTSC-U version of func_00296320 (src/mp_core/loading/match_screen.c): 12 -> 15; the record `mp_match_loading_screen_us` laid out as NTSC-U has it (a 0x20-byte string at +0x240 where PAL has 0x21 bytes, the fields from PAL +0x6A4 four bytes lower) */
 
 /* localdecomp:start func_U_00296310 */
 void func_U_00294A48(s32, s32);
@@ -63,7 +64,7 @@ typedef struct {
     u8 f6AD;
     u8 f6AE;
     u8 f6AF;
-} G_00677FD8;
+} MpMatchLoadingScreen;
 
 typedef struct {
     u8 pad0[0x17C];
@@ -86,18 +87,18 @@ typedef struct {
     s8 f19C;
     u8 pad19D[2];
     u8 f19F;
-} P_00677FD8;
+} MpLoadingMatchSettings;
 
 typedef struct {
     u8 pad0[0x170];
     s32 f170;
     u8 pad174[0x604 - 0x174];
     s32 f604;
-} R_00677FD8;
+} MpLoadingNetworkState;
 
-extern G_00677FD8 D_U_0024E9C0;
-extern P_00677FD8 *D_U_002417C0;
-extern R_00677FD8 D_U_001A5E50;
+extern MpMatchLoadingScreen mp_match_loading_screen_us;
+extern MpLoadingMatchSettings *D_U_002417C0;
+extern MpLoadingNetworkState D_U_001A5E50;
 extern s32 D_U_002407AC[2];
 extern char D_U_00243BD0[];
 extern char D_U_00243BD8[];
@@ -111,9 +112,9 @@ extern s32 func_U_002980C8(void);
 extern s32 func_U_00298A70();
 
 s32 func_U_00296310(void) {
-    G_00677FD8 *g;
+    MpMatchLoadingScreen *g;
     func_U_00294A48(0, 0);
-    g = &D_U_0024E9C0;
+    g = &mp_match_loading_screen_us;
     g->f24 = 0.0f;
     g->f10 = 0xF;
     g->f20 = -4.0f;
@@ -142,94 +143,94 @@ s32 func_U_00296310(void) {
     } else {
         func_U_001206F4_00296320(g->s320, func_U_0027B958_00296320(0xF52));
     }
-    func_U_001206F4_00296320(D_U_0024E9C0.s340, func_U_0027B958_00296320(0x10E7));
-    func_U_001206F4_00296320(D_U_0024E9C0.s360, func_U_0027B958_00296320(0x1642));
-    func_U_001206F4_00296320(D_U_0024E9C0.s380, func_U_0027B958_00296320(0x1673));
-    func_U_001206F4_00296320(D_U_0024E9C0.s3A0, func_U_0027B958_00296320(0xF37));
-    func_U_001206F4_00296320(D_U_0024E9C0.s3C0, func_U_0027B958_00296320(0x17F0));
-    func_U_001206F4_00296320(D_U_0024E9C0.s3E0, func_U_0027B958_00296320(0x17F1));
-    func_U_001206F4_00296320(D_U_0024E9C0.s400, func_U_0027B958_00296320(0x1931));
-    func_U_001206F4_00296320(D_U_0024E9C0.s420, func_U_0027B958_00296320(0x17F2));
+    func_U_001206F4_00296320(mp_match_loading_screen_us.s340, func_U_0027B958_00296320(0x10E7));
+    func_U_001206F4_00296320(mp_match_loading_screen_us.s360, func_U_0027B958_00296320(0x1642));
+    func_U_001206F4_00296320(mp_match_loading_screen_us.s380, func_U_0027B958_00296320(0x1673));
+    func_U_001206F4_00296320(mp_match_loading_screen_us.s3A0, func_U_0027B958_00296320(0xF37));
+    func_U_001206F4_00296320(mp_match_loading_screen_us.s3C0, func_U_0027B958_00296320(0x17F0));
+    func_U_001206F4_00296320(mp_match_loading_screen_us.s3E0, func_U_0027B958_00296320(0x17F1));
+    func_U_001206F4_00296320(mp_match_loading_screen_us.s400, func_U_0027B958_00296320(0x1931));
+    func_U_001206F4_00296320(mp_match_loading_screen_us.s420, func_U_0027B958_00296320(0x17F2));
     switch (D_U_002417C0->f180) {
     case 0:
         if (D_U_002417C0->f196 == 0) {
-            func_U_00120048(D_U_0024E9C0.s180, D_U_00243BD0, func_U_0027B958_00296320(0x1024), func_U_0027B958_00296320(0x1658));
+            func_U_00120048(mp_match_loading_screen_us.s180, D_U_00243BD0, func_U_0027B958_00296320(0x1024), func_U_0027B958_00296320(0x1658));
         } else {
-            func_U_00120048(D_U_0024E9C0.s180, D_U_00243BD0, func_U_0027B958_00296320(0x1024), func_U_0027B958_00296320(0x18B6));
+            func_U_00120048(mp_match_loading_screen_us.s180, D_U_00243BD0, func_U_0027B958_00296320(0x1024), func_U_0027B958_00296320(0x18B6));
         }
         break;
     case 1:
         if (D_U_002417C0->f196 == 0) {
-            func_U_00120048(D_U_0024E9C0.s180, D_U_00243BD0, func_U_0027B958_00296320(0x10E2), func_U_0027B958_00296320(0x1658));
+            func_U_00120048(mp_match_loading_screen_us.s180, D_U_00243BD0, func_U_0027B958_00296320(0x10E2), func_U_0027B958_00296320(0x1658));
         } else {
-            func_U_00120048(D_U_0024E9C0.s180, D_U_00243BD0, func_U_0027B958_00296320(0x10E2), func_U_0027B958_00296320(0x1659));
+            func_U_00120048(mp_match_loading_screen_us.s180, D_U_00243BD0, func_U_0027B958_00296320(0x10E2), func_U_0027B958_00296320(0x1659));
         }
         if (D_U_002417C0->f198 == 0) {
-            func_U_00120048(D_U_0024E9C0.s1C0, D_U_00243BE0, func_U_0027B958_00296320(0x1657));
+            func_U_00120048(mp_match_loading_screen_us.s1C0, D_U_00243BE0, func_U_0027B958_00296320(0x1657));
         } else {
-            func_U_00120048(D_U_0024E9C0.s1C0, D_U_00243BD8, D_U_002417C0->f198);
+            func_U_00120048(mp_match_loading_screen_us.s1C0, D_U_00243BD8, D_U_002417C0->f198);
         }
         break;
     case 2:
-        func_U_001206F4_00296320(D_U_0024E9C0.s180, func_U_0027B958_00296320(0x1026));
+        func_U_001206F4_00296320(mp_match_loading_screen_us.s180, func_U_0027B958_00296320(0x1026));
         if (D_U_002417C0->f197 != 0) {
-            func_U_00120048(D_U_0024E9C0.s1C0, D_U_00243BD8, D_U_002417C0->f197);
+            func_U_00120048(mp_match_loading_screen_us.s1C0, D_U_00243BD8, D_U_002417C0->f197);
         } else {
-            func_U_001206F4_00296320(D_U_0024E9C0.s1C0, func_U_0027B958_00296320(0x1328));
+            func_U_001206F4_00296320(mp_match_loading_screen_us.s1C0, func_U_0027B958_00296320(0x1328));
         }
         break;
     }
     if (D_U_002417C0->f19F != 0) {
-        func_U_00120048(D_U_0024E9C0.s1E0, D_U_00243BE8, func_U_0027B958_00296320(0x1642), func_U_0027B958_00296320(0xF3E));
+        func_U_00120048(mp_match_loading_screen_us.s1E0, D_U_00243BE8, func_U_0027B958_00296320(0x1642), func_U_0027B958_00296320(0xF3E));
     } else {
-        func_U_00120048(D_U_0024E9C0.s1E0, D_U_00243BE8, func_U_0027B958_00296320(0x1642), func_U_0027B958_00296320(0xF3F));
+        func_U_00120048(mp_match_loading_screen_us.s1E0, D_U_00243BE8, func_U_0027B958_00296320(0x1642), func_U_0027B958_00296320(0xF3F));
     }
     if (D_U_002417C0->f188 != 0) {
-        func_U_00120048(D_U_0024E9C0.s200, func_U_0027B958_00296320(0x1673));
+        func_U_00120048(mp_match_loading_screen_us.s200, func_U_0027B958_00296320(0x1673));
     } else {
-        func_U_00120048(D_U_0024E9C0.s200, func_U_0027B958_00296320(0x1674));
+        func_U_00120048(mp_match_loading_screen_us.s200, func_U_0027B958_00296320(0x1674));
     }
     if (D_U_002417C0->f18F != 0) {
-        func_U_00120048(D_U_0024E9C0.s220, func_U_0027B958_00296320(0x192E));
+        func_U_00120048(mp_match_loading_screen_us.s220, func_U_0027B958_00296320(0x192E));
     } else {
-        func_U_00120048(D_U_0024E9C0.s220, func_U_0027B958_00296320(0x192D));
+        func_U_00120048(mp_match_loading_screen_us.s220, func_U_0027B958_00296320(0x192D));
     }
     if (D_U_002417C0->f194 != 0) {
-        func_U_00120048(D_U_0024E9C0.s240, func_U_0027B958_00296320(0x1933));
+        func_U_00120048(mp_match_loading_screen_us.s240, func_U_0027B958_00296320(0x1933));
     } else {
-        func_U_00120048(D_U_0024E9C0.s240, func_U_0027B958_00296320(0x1934));
+        func_U_00120048(mp_match_loading_screen_us.s240, func_U_0027B958_00296320(0x1934));
     }
     if (D_U_002417C0->f19B != 0) {
-        func_U_00120048(D_U_0024E9C0.s260, func_U_0027B958_00296320(0x17F1));
+        func_U_00120048(mp_match_loading_screen_us.s260, func_U_0027B958_00296320(0x17F1));
     }
     if (D_U_002417C0->f19A != 0) {
-        func_U_00120048(D_U_0024E9C0.s280, func_U_0027B958_00296320(0x1931));
+        func_U_00120048(mp_match_loading_screen_us.s280, func_U_0027B958_00296320(0x1931));
     }
     if (D_U_002417C0->f19C != 0) {
-        func_U_00120048(D_U_0024E9C0.s2A0, func_U_0027B958_00296320(0x192F));
+        func_U_00120048(mp_match_loading_screen_us.s2A0, func_U_0027B958_00296320(0x192F));
     }
-    D_U_0024E9C0.f6A4 = 0;
+    mp_match_loading_screen_us.f6A4 = 0;
     if (D_U_001A5E50.f170 == 0) {
-        D_U_0024E9C0.f6A4 = (D_U_001A5E50.f604 & 7) * 5;
+        mp_match_loading_screen_us.f6A4 = (D_U_001A5E50.f604 & 7) * 5;
     } else {
-        D_U_0024E9C0.f6A4 = D_U_002407AC[1];
+        mp_match_loading_screen_us.f6A4 = D_U_002407AC[1];
     }
-    if (D_U_0024E9C0.f6A4 != 0) {
-        func_U_00120048(D_U_0024E9C0.s1A0, func_U_0027B958_00296320(0x116B), D_U_0024E9C0.f6A4);
+    if (mp_match_loading_screen_us.f6A4 != 0) {
+        func_U_00120048(mp_match_loading_screen_us.s1A0, func_U_0027B958_00296320(0x116B), mp_match_loading_screen_us.f6A4);
     } else {
-        func_U_00120048(D_U_0024E9C0.s1A0, func_U_0027B958_00296320(0xF3F));
+        func_U_00120048(mp_match_loading_screen_us.s1A0, func_U_0027B958_00296320(0xF3F));
     }
     func_U_00296AE8();
-    D_U_0024E9C0.f6A0 = func_U_002980C8();
-    func_U_001206F4_00296320(D_U_0024E9C0.s5A0, func_U_0027B958_00296320(D_U_0024E9C0.f6A0));
-    D_U_0024E9C0.f6A8 = func_U_00298A70(3);
-    D_U_0024E9C0.f6A9 = func_U_00298A70(1);
-    D_U_0024E9C0.f6AA = func_U_00298A70(2);
-    D_U_0024E9C0.f6AB = func_U_00298A70(4);
-    D_U_0024E9C0.f6AC = func_U_00298A70(5);
-    D_U_0024E9C0.f6AD = func_U_00298A70(6);
-    D_U_0024E9C0.f6AE = func_U_00298A70(9);
-    D_U_0024E9C0.f6AF = func_U_00298A70(7);
+    mp_match_loading_screen_us.f6A0 = func_U_002980C8();
+    func_U_001206F4_00296320(mp_match_loading_screen_us.s5A0, func_U_0027B958_00296320(mp_match_loading_screen_us.f6A0));
+    mp_match_loading_screen_us.f6A8 = func_U_00298A70(3);
+    mp_match_loading_screen_us.f6A9 = func_U_00298A70(1);
+    mp_match_loading_screen_us.f6AA = func_U_00298A70(2);
+    mp_match_loading_screen_us.f6AB = func_U_00298A70(4);
+    mp_match_loading_screen_us.f6AC = func_U_00298A70(5);
+    mp_match_loading_screen_us.f6AD = func_U_00298A70(6);
+    mp_match_loading_screen_us.f6AE = func_U_00298A70(9);
+    mp_match_loading_screen_us.f6AF = func_U_00298A70(7);
     return 1;
 }
 /* localdecomp:end func_U_00296310 */

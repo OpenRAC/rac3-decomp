@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L24_0034A2C8 (src/levels/24_insomniac_museum/L24_0034A2C8.c) */
 /* localdecomp:start func_L24_003494A8 */
@@ -26,45 +28,45 @@ typedef struct {
     s16 x4E;
     s32 x50;
     f32 x54;
-} S_0034A2C8;
+} MuseumFlameVars;
 
-extern s32 D_001D545C;
-extern u8 *D_001D52FC;
-extern u8 D_001A4C60[];
-extern void *D_001A4F3C[];
+extern s32 level_current_us;
+extern u8 *hero_pad_us;
+extern u8 hero_position_us[];
+extern void *hero_ground_moby_us[];
 __asm__(".extern D_L24_001DF51C_003494A8, 4");
 extern u8 *D_L24_001DF51C_003494A8;
 extern u8 *D_L24_0021EFD8_003494A8[];
-extern char D_L24_001DD210[];
+extern char flame_menu_label_height_us[];
 extern char D_L24_001DD218_003494A8[];
 extern char D_L24_001DD228_003494A8[];
-extern char D_L24_001DD238[];
-extern char D_L24_001DD248[];
-extern char D_L24_001DD258[];
+extern char flame_menu_label_velocity_z_us[];
+extern char flame_menu_label_lifespan_us[];
+extern char flame_menu_label_red_us[];
 extern char D_L24_001DD260_003494A8[];
-extern char D_L24_001DD268[];
+extern char flame_menu_label_blue_us[];
 extern char D_L24_001DD270_003494A8[];
 extern char D_L24_001DD280_003494A8[];
-extern char D_L24_001DD290[];
-extern char D_L24_001DD2A0[];
-extern char D_L24_001DD2B0[];
-extern char D_L24_001DD2C0[];
-extern char D_L24_001DD2C8[];
-extern char D_L24_001DD2D8[];
-extern char D_L24_001DD2E8[];
-extern char D_L24_001DD2F8[];
+extern char flame_menu_label_end_opacity_us[];
+extern char flame_menu_label_init_scale_us[];
+extern char flame_menu_label_end_scale_us[];
+extern char flame_menu_label_gravity_us[];
+extern char flame_menu_label_texture_set_us[];
+extern char flame_menu_label_texture_index_us[];
+extern char flame_menu_label_delay_min_us[];
+extern char flame_menu_label_delay_max_us[];
 extern s32 func_0037E208(s32, s32);
 extern s32 func_0037E0F0(void *, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_0044F2E8(s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_0044F3E0(s32, s32);
-extern s32 func_L01_00452EC8(void *);
-extern u8 *func_L03_00348048(void *);
-extern void func_L03_003480D8(void *, void *, void *, s32, s32, s32);
-extern u8 *func_L01_0046C468(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
+extern void message_slot_release(s32, s32);
+extern s32 moby_state_entered(void *);
+extern u8 *tweak_menu_create(void *);
+extern void MuseumTweakMenuAddItem(void *, void *, void *, s32, s32, s32);
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L24_003494A8(u8 *obj) {
-    S_0034A2C8 *s = *(S_0034A2C8 **)(obj + 0x68);
+void museum_flame_exhibit_update(u8 *obj) {
+    MuseumFlameVars *s = *(MuseumFlameVars **)(obj + 0x68);
     u8 *p;
 
     switch (obj[0x20]) {
@@ -81,62 +83,62 @@ void func_L24_003494A8(u8 *obj) {
         obj[0x30] = 0x40;
         *(s16 *)(obj + 0x32) = 0x40;
         s->x54 = *(f32 *)(obj + 0x18);
-        func_L01_00441FB8(obj, 1, -1);
+        moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if ((s->x50 != -1 && D_001A4F3C[0] != 0 && D_001A4F3C[0] == D_L24_001DF51C_003494A8 + (s->x50 << 8))
-            || (s->x48 != -1 && func_0037E0F0(D_001A4C60, s->x48, 0) != 0)) {
-            func_L01_0044F2E8(0, 1, 0x1235, 1, 0, 0, 0);
-            if (*(s32 *)(D_001D52FC + 0x1A4) & 0x10) {
-                func_L01_0044F3E0(0, 1);
-                func_L01_00441FB8(obj, 2, -1);
+        if ((s->x50 != -1 && hero_ground_moby_us[0] != 0 && hero_ground_moby_us[0] == D_L24_001DF51C_003494A8 + (s->x50 << 8))
+            || (s->x48 != -1 && func_0037E0F0(hero_position_us, s->x48, 0) != 0)) {
+            message_slot_show(0, 1, 0x1235, 1, 0, 0, 0);
+            if (*(s32 *)(hero_pad_us + 0x1A4) & 0x10) {
+                message_slot_release(0, 1);
+                moby_set_state(obj, 2, -1);
             }
         }
         break;
     case 2:
-        if (func_L01_00452EC8(obj)) {
-            s->x3C = func_L03_00348048(obj);
-            if (D_001D545C == 0x18) {
-                func_L03_003480D8(s->x3C, obj + 0x18, D_L24_001DD210, 1, s->x54, s->x54 + 5.0f);
-                func_L03_003480D8(s->x3C, &s->x0, D_L24_001DD218_003494A8, 1, -1, 1);
-                func_L03_003480D8(s->x3C, &s->x4, D_L24_001DD228_003494A8, 1, -1, 1);
-                func_L03_003480D8(s->x3C, &s->x8, D_L24_001DD238, 1, -1, 1);
-                func_L03_003480D8(s->x3C, &s->x10, D_L24_001DD248, 0, 0, 30);
-                func_L03_003480D8(s->x3C, &s->x14, D_L24_001DD258, 0, 0, 255);
-                func_L03_003480D8(s->x3C, &s->x18, D_L24_001DD260_003494A8, 0, 0, 255);
-                func_L03_003480D8(s->x3C, &s->x1C, D_L24_001DD268, 0, 0, 255);
-                func_L03_003480D8(s->x3C, &s->x20, D_L24_001DD270_003494A8, 0, -100, 100);
-                func_L03_003480D8(s->x3C, &s->x24, D_L24_001DD280_003494A8, 0, 0, 127);
-                func_L03_003480D8(s->x3C, &s->x28, D_L24_001DD290, 0, 0, 127);
-                func_L03_003480D8(s->x3C, &s->x2C, D_L24_001DD2A0, 1, 0, 1000);
-                func_L03_003480D8(s->x3C, &s->x30, D_L24_001DD2B0, 1, 0, 1000);
-                func_L03_003480D8(s->x3C, &s->x34, D_L24_001DD2C0, 1, -1, 1);
-                func_L03_003480D8(s->x3C, &s->x40, D_L24_001DD2C8, 0, 0, 103);
-                func_L03_003480D8(s->x3C, &s->x44, D_L24_001DD2D8, 0, 0, 20);
-                func_L03_003480D8(s->x3C, &s->x4C, D_L24_001DD2E8, 3, 2, 60);
-                func_L03_003480D8(s->x3C, &s->x4E, D_L24_001DD2F8, 3, 2, 60);
+        if (moby_state_entered(obj)) {
+            s->x3C = tweak_menu_create(obj);
+            if (level_current_us == 0x18) {
+                MuseumTweakMenuAddItem(s->x3C, obj + 0x18, flame_menu_label_height_us, 1, s->x54, s->x54 + 5.0f);
+                MuseumTweakMenuAddItem(s->x3C, &s->x0, D_L24_001DD218_003494A8, 1, -1, 1);
+                MuseumTweakMenuAddItem(s->x3C, &s->x4, D_L24_001DD228_003494A8, 1, -1, 1);
+                MuseumTweakMenuAddItem(s->x3C, &s->x8, flame_menu_label_velocity_z_us, 1, -1, 1);
+                MuseumTweakMenuAddItem(s->x3C, &s->x10, flame_menu_label_lifespan_us, 0, 0, 30);
+                MuseumTweakMenuAddItem(s->x3C, &s->x14, flame_menu_label_red_us, 0, 0, 255);
+                MuseumTweakMenuAddItem(s->x3C, &s->x18, D_L24_001DD260_003494A8, 0, 0, 255);
+                MuseumTweakMenuAddItem(s->x3C, &s->x1C, flame_menu_label_blue_us, 0, 0, 255);
+                MuseumTweakMenuAddItem(s->x3C, &s->x20, D_L24_001DD270_003494A8, 0, -100, 100);
+                MuseumTweakMenuAddItem(s->x3C, &s->x24, D_L24_001DD280_003494A8, 0, 0, 127);
+                MuseumTweakMenuAddItem(s->x3C, &s->x28, flame_menu_label_end_opacity_us, 0, 0, 127);
+                MuseumTweakMenuAddItem(s->x3C, &s->x2C, flame_menu_label_init_scale_us, 1, 0, 1000);
+                MuseumTweakMenuAddItem(s->x3C, &s->x30, flame_menu_label_end_scale_us, 1, 0, 1000);
+                MuseumTweakMenuAddItem(s->x3C, &s->x34, flame_menu_label_gravity_us, 1, -1, 1);
+                MuseumTweakMenuAddItem(s->x3C, &s->x40, flame_menu_label_texture_set_us, 0, 0, 103);
+                MuseumTweakMenuAddItem(s->x3C, &s->x44, flame_menu_label_texture_index_us, 0, 0, 20);
+                MuseumTweakMenuAddItem(s->x3C, &s->x4C, flame_menu_label_delay_min_us, 3, 2, 60);
+                MuseumTweakMenuAddItem(s->x3C, &s->x4E, flame_menu_label_delay_max_us, 3, 2, 60);
             } else {
-                func_L03_003480D8(s->x3C, &s->x0, D_L24_001DD218_003494A8, 1, -1000, 1000);
-                func_L03_003480D8(s->x3C, &s->x4, D_L24_001DD228_003494A8, 1, -1000, 1000);
-                func_L03_003480D8(s->x3C, &s->x8, D_L24_001DD238, 1, -1000, 1000);
-                func_L03_003480D8(s->x3C, &s->x10, D_L24_001DD248, 0, 0, 50);
-                func_L03_003480D8(s->x3C, &s->x14, D_L24_001DD258, 0, 0, 255);
-                func_L03_003480D8(s->x3C, &s->x18, D_L24_001DD260_003494A8, 0, 0, 255);
-                func_L03_003480D8(s->x3C, &s->x1C, D_L24_001DD268, 0, 0, 255);
-                func_L03_003480D8(s->x3C, &s->x20, D_L24_001DD270_003494A8, 0, -1000, 1000);
-                func_L03_003480D8(s->x3C, &s->x24, D_L24_001DD280_003494A8, 0, 0, 127);
-                func_L03_003480D8(s->x3C, &s->x28, D_L24_001DD290, 0, 0, 127);
-                func_L03_003480D8(s->x3C, &s->x2C, D_L24_001DD2A0, 1, 0, 1000);
-                func_L03_003480D8(s->x3C, &s->x30, D_L24_001DD2B0, 1, 0, 1000);
-                func_L03_003480D8(s->x3C, &s->x34, D_L24_001DD2C0, 1, -1000, 1000);
-                func_L03_003480D8(s->x3C, &s->x40, D_L24_001DD2C8, 0, 0, 103);
-                func_L03_003480D8(s->x3C, &s->x44, D_L24_001DD2D8, 0, 0, 20);
-                func_L03_003480D8(s->x3C, &s->x4C, D_L24_001DD2E8, 3, 0, 1000);
-                func_L03_003480D8(s->x3C, &s->x4E, D_L24_001DD2F8, 3, 0, 1000);
+                MuseumTweakMenuAddItem(s->x3C, &s->x0, D_L24_001DD218_003494A8, 1, -1000, 1000);
+                MuseumTweakMenuAddItem(s->x3C, &s->x4, D_L24_001DD228_003494A8, 1, -1000, 1000);
+                MuseumTweakMenuAddItem(s->x3C, &s->x8, flame_menu_label_velocity_z_us, 1, -1000, 1000);
+                MuseumTweakMenuAddItem(s->x3C, &s->x10, flame_menu_label_lifespan_us, 0, 0, 50);
+                MuseumTweakMenuAddItem(s->x3C, &s->x14, flame_menu_label_red_us, 0, 0, 255);
+                MuseumTweakMenuAddItem(s->x3C, &s->x18, D_L24_001DD260_003494A8, 0, 0, 255);
+                MuseumTweakMenuAddItem(s->x3C, &s->x1C, flame_menu_label_blue_us, 0, 0, 255);
+                MuseumTweakMenuAddItem(s->x3C, &s->x20, D_L24_001DD270_003494A8, 0, -1000, 1000);
+                MuseumTweakMenuAddItem(s->x3C, &s->x24, D_L24_001DD280_003494A8, 0, 0, 127);
+                MuseumTweakMenuAddItem(s->x3C, &s->x28, flame_menu_label_end_opacity_us, 0, 0, 127);
+                MuseumTweakMenuAddItem(s->x3C, &s->x2C, flame_menu_label_init_scale_us, 1, 0, 1000);
+                MuseumTweakMenuAddItem(s->x3C, &s->x30, flame_menu_label_end_scale_us, 1, 0, 1000);
+                MuseumTweakMenuAddItem(s->x3C, &s->x34, flame_menu_label_gravity_us, 1, -1000, 1000);
+                MuseumTweakMenuAddItem(s->x3C, &s->x40, flame_menu_label_texture_set_us, 0, 0, 103);
+                MuseumTweakMenuAddItem(s->x3C, &s->x44, flame_menu_label_texture_index_us, 0, 0, 20);
+                MuseumTweakMenuAddItem(s->x3C, &s->x4C, flame_menu_label_delay_min_us, 3, 0, 1000);
+                MuseumTweakMenuAddItem(s->x3C, &s->x4E, flame_menu_label_delay_max_us, 3, 0, 1000);
             }
         }
         if (s->x3C == 0 || *(s16 *)(s->x3C + 0xAA) != 0x118A || s->x3C[0x20] == 0xFE || s->x3C[0x20] == 0xFD) {
-            func_L01_00441FB8(obj, 1, -1);
+            moby_set_state(obj, 1, -1);
         }
         break;
     }
@@ -148,7 +150,7 @@ void func_L24_003494A8(u8 *obj) {
             s->x4C = 0;
         }
         s->xC = func_0037E208(s->x4C, s->x4E);
-        p = func_L01_0046C468(obj + 0x10, s, s->x10,
+        p = particle_spawn_flame(obj + 0x10, s, s->x10,
                               (s->x1C << 16) | (s->x18 << 8) | s->x14,
                               s->x20, s->x24, s->x28,
                               s->x2C * 210000.0f, s->x30 * 210000.0f, s->x34, s->x38);

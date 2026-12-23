@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 typedef struct S_00504410 {
     u8 pad[0x20];
@@ -12,22 +13,22 @@ typedef struct S_00504410 {
 } S_00504410;
 
 /* localdecomp:start func_L39_005045C0 */
-typedef struct S_005045C0 {
+typedef struct EvpEncodeCtx {
     s32 num;
     s32 length;
     u8 enc_data[80];
     s32 line_num;
     s32 expect_nl;
-} S_005045C0;
+} EvpEncodeCtx;
 
-extern u8 D_L39_0046EB18[];
-extern s32 func_L39_005047E8(u8 *t, u8 *f, s32 n);
+extern u8 base64_decode_table[];
+extern s32 EVP_DecodeBlock(u8 *t, u8 *f, s32 n);
 
 /* OpenSSL's EVP_DecodeUpdate */
 /* EVP_DecodeUpdate: Decodes base64 text incrementally: it collects characters (ignoring whitespace and noting "=" padding) and decodes each full group of four with EVP_DecodeBlock, keeping the leftover in the context.
  * Parameters: ctx the context, out the output buffer, outl receives the byte count, in the input, inl its length.
  * Returns 1 when more input is expected, 0 at the end of the data, -1 on a bad character or line. */
-s32 func_L39_005045C0(S_005045C0 *ctx, u8 *out, s32 *outl, u8 *in, s32 inl) {
+s32 EVP_DecodeUpdate(EvpEncodeCtx *ctx, u8 *out, s32 *outl, u8 *in, s32 inl) {
     s32 seof = -1, eof = 0, rv = -1, ret = 0, i, v, tmp, n, ln, exp_nl;
     u8 *d;
 
@@ -36,7 +37,7 @@ s32 func_L39_005045C0(S_005045C0 *ctx, u8 *out, s32 *outl, u8 *in, s32 inl) {
     ln = ctx->line_num;
     exp_nl = ctx->expect_nl;
 
-    if ((inl == 0) || ((n == 0) && (D_L39_0046EB18[in[0] & 0x7F] == 0xF2))) {
+    if ((inl == 0) || ((n == 0) && (base64_decode_table[in[0] & 0x7F] == 0xF2))) {
         rv = 0;
         goto end;
     }
@@ -47,7 +48,7 @@ s32 func_L39_005045C0(S_005045C0 *ctx, u8 *out, s32 *outl, u8 *in, s32 inl) {
             goto end;
         }
         tmp = *(in++);
-        v = D_L39_0046EB18[tmp & 0x7F];
+        v = base64_decode_table[tmp & 0x7F];
         if (!((v | 0x13) == 0xF3)) {
             d[n++] = tmp;
             ln++;
@@ -73,7 +74,7 @@ s32 func_L39_005045C0(S_005045C0 *ctx, u8 *out, s32 *outl, u8 *in, s32 inl) {
         if ((v == 0xF2) || (n >= 64)) {
             if ((v != 0xF2) && (n >= 64)) exp_nl = 1;
             if (n > 0) {
-                v = func_L39_005047E8(out, d, n);
+                v = EVP_DecodeBlock(out, d, n);
                 if (v < 0) {
                     rv = 0;
                     goto end;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_005FFE38 */
 typedef struct {
@@ -23,14 +25,14 @@ typedef struct {
     void *f1B8;
 } Obj_L39_005FFE38;
 
-extern s32 *D_L39_002412A0;
-extern f32 D_L39_002412D0;
-extern s32 func_L01_00410120(void *, s32);
-extern s32 func_L01_004100D8(void *, s32);
+extern s32 *mp_local_player_count_us;
+extern f32 mp_split_text_width_table_us;
+extern s32 text_width_font1(void *, s32);
+extern s32 font_string_width_unscaled(void *, s32);
 extern s32 func_L01_00444338_005FFE38(void *, s32, f32);
 
 /* Initializes a path-follower object: stores the start point and mode, then by mode builds a path
- * via func_L01_00410120, func_L01_004100D8 or func_L01_00444338_005FFE38 (probably colour_lerp2),
+ * via `text_width_font1`, `font_string_width_unscaled` or func_L01_00444338_005FFE38 (probably colour_lerp2),
  * and sets its fields to the running state. */
 void func_L39_005FFE38(Obj_L39_005FFE38 *o, s32 mode, s32 arg2, f32 x, f32 y) {
     void *list = o->f88;
@@ -44,16 +46,16 @@ void func_L39_005FFE38(Obj_L39_005FFE38 *o, s32 mode, s32 arg2, f32 x, f32 y) {
     o->f1A4 = mode;
     switch (mode) {
     case 0:
-        o->f1B4 = func_L01_00410120(list, -1);
+        o->f1B4 = text_width_font1(list, -1);
         break;
     case 1:
-        t = *D_L39_002412A0;
+        t = *mp_local_player_count_us;
         if (t > 1) {
             s32 i = t - 1;
 
-            o->f1B4 = func_L01_00444338_005FFE38(list, -1, (&D_L39_002412D0)[i] / D_L39_002412D0);
+            o->f1B4 = func_L01_00444338_005FFE38(list, -1, (&mp_split_text_width_table_us)[i] / mp_split_text_width_table_us);
         } else {
-            o->f1B4 = func_L01_004100D8(list, -1);
+            o->f1B4 = font_string_width_unscaled(list, -1);
         }
         break;
     case 2:

@@ -1,24 +1,27 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_02.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L02_00306C88 */
 #include "vu0.h"
 
-extern f32 D_L02_001E00A0;
+extern f32 water_splash_height;
 __asm__(".extern D_L02_001E00A0, 4");
-extern f32 func_003C3D30(void *, s32, s32, f32);
-extern void func_L01_003016B0(void *, s32, f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern void *func_L01_0046A938(void *, void *, s32, f32, f32);
-extern f32 func_00382538(void);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern s32 func_00382468(s32);
-extern s32 func_00382498(s32, s32);
-extern u8 *func_L01_00468A68(void *, void *, s32, s32);
+extern f32 raycast_down_height_front(void *, s32, s32, f32);
+extern void fx_ring_spawn_level(void *, s32, f32, f32);
+extern f32 rand_range(f32, f32);
+extern void *particle_spawn_ripple(void *, void *, s32, f32, f32);
+extern f32 rand_angle(void);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern u8 *particle_spawn_falling(void *, void *, s32, s32);
 
 /* Spawns a water splash below a moby at ground height: a ring, five ripples and forty falling
    drops. */
-void func_L02_00306C88(u8 *moby) {
+void water_splash_spawn(u8 *moby) {
     vu0_v4 pos;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -31,27 +34,27 @@ void func_L02_00306C88(u8 *moby) {
     f32 spread;
 
     pos = *(vu0_v4 *)(moby + 0x10);
-    D_L02_001E00A0 = func_003C3D30(moby + 0x10, 0, 0, 0.5f);
-    pos.z = D_L02_001E00A0;
-    func_L01_003016B0(&pos, 3, 4.5f, 1.025f);
+    water_splash_height = raycast_down_height_front(moby + 0x10, 0, 0, 0.5f);
+    pos.z = water_splash_height;
+    fx_ring_spawn_level(&pos, 3, 4.5f, 1.025f);
     for (i = 4; i >= 0; i--) {
-        v10.x = *(f32 *)(moby + 0x10) + (f32)scale * func_003824E0(-0.3f, 0.3f);
-        v10.y = *(f32 *)(moby + 0x14) + (f32)scale * func_003824E0(-0.3f, 0.3f);
-        v10.z = D_L02_001E00A0;
-        func_L01_0046A938(&v10, &D_L02_001E00A0, -1, (f32)scale * func_003824E0(0.3f, 0.6f), 5250.0f);
+        v10.x = *(f32 *)(moby + 0x10) + (f32)scale * rand_range(-0.3f, 0.3f);
+        v10.y = *(f32 *)(moby + 0x14) + (f32)scale * rand_range(-0.3f, 0.3f);
+        v10.z = water_splash_height;
+        particle_spawn_ripple(&v10, &water_splash_height, -1, (f32)scale * rand_range(0.3f, 0.6f), 5250.0f);
     }
     for (j = 39; j >= 0; j--) {
-        angle = func_00382538();
-        speed = (f32)scale * func_003824E0(0.0f, 0.060000002f);
-        v10.x = func_0038D098(angle) * speed;
-        v10.y = func_0038D0B0(angle) * speed;
-        v10.z = (f32)scale * func_003824E0(0.040000003f, 0.10000001f);
+        angle = rand_angle();
+        speed = (f32)scale * rand_range(0.0f, 0.060000002f);
+        v10.x = fast_cos(angle) * speed;
+        v10.y = fast_sin(angle) * speed;
+        v10.z = (f32)scale * rand_range(0.040000003f, 0.10000001f);
         spread = v10.x * 8.0f;
         v20.x = *(f32 *)(moby + 0x10) + spread;
         v20.y = *(f32 *)(moby + 0x14) + spread;
-        v20.z = D_L02_001E00A0 - func_003824E0(0.0f, 0.2f);
-        mode = func_00382468(2);
-        func_L01_00468A68(&v20, &v10, mode, scale * func_00382498(0x5A, 0x78));
+        v20.z = water_splash_height - rand_range(0.0f, 0.2f);
+        mode = rand_below(2);
+        particle_spawn_falling(&v20, &v10, mode, scale * rand_int(0x5A, 0x78));
     }
 }
 /* localdecomp:end func_L02_00306C88 */

@@ -1,32 +1,38 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_menu_start.h"
 
 typedef struct { int a, b, c; } T;
 
 /* localdecomp:start func_L39_0067C408 */
 /*
- * mp_menu_start: Starts the multiplayer menu program after it is loaded. D_L39_00241440 holds
+ * mp_menu_start: Starts the multiplayer menu program after it is loaded. `mp_menu_entry_mode` holds
  * the entry mode (it is reset to -1 here); the function frees the loading arena
- * (func_L39_006D78B8 with 0xC8000 bytes), starts the scene and the screen manager's memory
- * (func_L39_00685E30) and then picks the first screen by writing its id to the screen manager's
- * +0x284 (D_L39_00247914): mode 0 is a fresh start (screen 0x18, the ONLINE PLAY / LOCAL PLAY
+ * (`mp_lobby_attach` with 0xC8000 bytes), starts the scene and the screen manager's memory
+ * (`mp_menu_manager_start`) and then picks the first screen by writing its id to the screen manager's
+ * +0x284 (`mp_menu_manager`): mode 0 is a fresh start (screen 0x18, the ONLINE PLAY / LOCAL PLAY
  * menu), mode 1 a return with the profile already chosen (screen 0, the profiles), mode 2 a
  * plain return, modes 3 to 6 and 9 come back from a match (screen 0x12, the game over screen,
  * or 0x19 online play, or 0x15 the local game setup, according to the mode and the player
  * count), modes 7 and 8 return to the profiles (0x1D). It also copies the chosen profile's name
- * and flags (D_001A5CD0) into the player record and sets the frame function (func_L39_0067CA48,
- * func_L39_0067CAC0 or func_L39_0067CCB0) with func_001953B8 and func_001953D0. For modes 4 to
- * 9 it first runs the per-player GUI setup (func_L39_005DA820, func_L39_005E0450,
- * func_L39_005D7360, func_L39_006774C8, func_L39_005D8DB8) unless D_L39_002412DC is 0x27.
+ * and flags (`mp_network_state`) into the player record and sets the frame function (`mp_menu_net_wait_frame`,
+ * `mp_menu_frame` or `mp_menu_frame_simple`) with `net_set_wait_begin` and `net_set_wait_update`. For modes 4 to
+ * 9 it first runs the per-player GUI setup (`mp_weapon_hud_dismiss`, `mp_radar_dismiss`,
+ * `mp_health_readout_dismiss`, `mp_overlay_screens_hide`, `mp_match_hud_dismiss`) unless `current_level_mp` is 0x27.
  */
-typedef struct G_0067C408 {
+typedef struct MpPlayerRecord {
     u8 _p0[0x11];
     u8 name[0x83];
     s32 f94;
     u8 b98;
     u8 _p1[4];
     u8 b9D;
-} G_0067C408;
-typedef struct P_0067C408 {
+} MpPlayerRecord;
+typedef struct MpNetworkProfile {
     u8 _p0[0x70];
     s32 w70;
     u8 _p1[4];
@@ -42,65 +48,65 @@ typedef struct P_0067C408 {
     u8 _p5[0x1C];
     u8 b2E4;
     u8 b2E5;
-} P_0067C408;
-typedef struct R_0067C408 {
+} MpNetworkProfile;
+typedef struct MpMenuState {
     u8 _p0[0x30];
     u8 *f30;
     u8 _p1[8];
     s32 f3C;
     u8 _p2[0xC];
     s32 *f4C;
-    G_0067C408 *f50;
-} R_0067C408;
-typedef struct Q_0067C408 {
+    MpPlayerRecord *f50;
+} MpMenuState;
+typedef struct MpScreenManager {
     u8 _p0[0x284];
     s32 f284;
-} Q_0067C408;
+} MpScreenManager;
 
-extern s32 D_L39_0024027C;
+extern s32 mp_menu_memory_start;
 __asm__(".extern D_L39_0024027C, 16");
-extern s32 D_L39_00240280;
+extern s32 mp_menu_memory_end;
 __asm__(".extern D_L39_00240280, 16");
-extern s32 D_L39_00241440;
+extern s32 mp_menu_entry_mode;
 __asm__(".extern D_L39_00241440, 16");
-extern s32 D_L39_002412DC;
+extern s32 current_level_mp;
 __asm__(".extern D_L39_002412DC, 16");
-extern s32 *D_L39_00241120;
+extern s32 *mp_local_player_count;
 __asm__(".extern D_L39_00241120, 16");
-extern void *D_L39_00241640;
+extern void *mp_match_settings_ptr;
 __asm__(".extern D_L39_00241640, 16");
-extern u8 D_L39_002359E0[];
-extern Q_0067C408 *D_L39_00247914;
-extern R_0067C408 *D_L39_0024D760;
+extern u8 net_local_game_settings_mp[];
+extern MpScreenManager *mp_menu_manager;
+extern MpMenuState *mp_lobby_context;
 __asm__(".extern D_L39_0024D760, 16");
-extern P_0067C408 D_001A5CD0;
-extern R_0067C408 *D_001E2050_sda;
-void func_L39_0067EC00(void);
-void func_00392260(s32, s32, s32);
-void func_L39_006D78B8(s32, s32);
-void func_L39_006813F8(void);
-void func_L39_00685E30(s32, s32);
-void func_L01_00480B10(s32);
-void func_L39_0067CCB0(void);
-void func_L39_0067CA48(void);
-void func_L39_0067CAC0(void);
-void func_001953B8(void *);
-s32 func_001953D0(void *);
-void func_L39_006D8D80(R_0067C408 *);
-s32 func_L39_0067CE40(G_0067C408 *);
-void func_L39_006DCC80(G_0067C408 *);
-void func_L39_005DA820(s32);
-void func_L39_005E0450(s32);
-void func_L39_005D7360(s32);
-void func_L39_006774C8(void);
-void func_L39_005D8DB8(void);
-void func_L39_00686048(void);
-void func_L39_006A7928(void);
-void func_00199050(void);
-void func_L39_006D40B0(s32);
-void *func_001206F4(void *, void *);
+extern MpNetworkProfile mp_network_state;
+extern MpMenuState *mp_lobby_context_sda;
+void mp_keyboard_polling_start(void);
+void gfx_set_fill_color(s32, s32, s32);
+void mp_lobby_attach(s32, s32);
+void mp_image_buffers_init(void);
+void mp_menu_manager_start(s32, s32);
+void save_slot_screen_set_mode(s32);
+void mp_menu_frame_simple(void);
+void mp_menu_net_wait_frame(void);
+void mp_menu_frame(void);
+void net_set_wait_begin(void *);
+s32 net_set_wait_update(void *);
+void mp_lobby_start(MpMenuState *);
+s32 mp_player_record_is_valid(MpPlayerRecord *);
+void mp_session_prepare(MpPlayerRecord *);
+void mp_weapon_hud_dismiss(s32);
+void mp_radar_dismiss(s32);
+void mp_health_readout_dismiss(s32);
+void mp_overlay_screens_hide(void);
+void mp_match_hud_dismiss(void);
+void mp_menu_profile_load(void);
+void mp_results_return_to_city(void);
+void net_reset_room_data(void);
+void mp_game_leave(s32);
+void *mp_strcpy(void *, void *);
 
-void func_L39_0067C408(void) {
+void mp_menu_start(void) {
     s32 entry_mode;
     s32 rest_size;
     s32 flags_1;
@@ -111,165 +117,165 @@ void func_L39_0067C408(void) {
     s32 arena_size;
     s32 arena_base;
     s32 player;
-    P_0067C408 *profile;
-    P_0067C408 *profile_1;
-    P_0067C408 *profile_7;
-    P_0067C408 *profile_8;
-    G_0067C408 *slot;
-    R_0067C408 *menu_obj;
+    MpNetworkProfile *profile;
+    MpNetworkProfile *profile_1;
+    MpNetworkProfile *profile_7;
+    MpNetworkProfile *profile_8;
+    MpPlayerRecord *slot;
+    MpMenuState *menu_obj;
     u8 byte_180;
     u8 byte_180_1;
 
     arena_size = 0xC8000;
-    func_L39_0067EC00();
-    func_00392260(0, 0, 0);
-    arena_base = D_L39_0024027C;
-    rest_size = D_L39_00240280 - arena_base;
+    mp_keyboard_polling_start();
+    gfx_set_fill_color(0, 0, 0);
+    arena_base = mp_menu_memory_start;
+    rest_size = mp_menu_memory_end - arena_base;
     rest_size -= arena_size;
-    entry_mode = D_L39_00241440;
-    D_L39_00241440 = -1;
-    func_L39_006D78B8(arena_base, 0xC8000);
-    func_L39_006813F8();
-    func_L39_00685E30(D_L39_0024027C + arena_size, rest_size);
-    func_L01_00480B10(10);
+    entry_mode = mp_menu_entry_mode;
+    mp_menu_entry_mode = -1;
+    mp_lobby_attach(arena_base, 0xC8000);
+    mp_image_buffers_init();
+    mp_menu_manager_start(mp_menu_memory_start + arena_size, rest_size);
+    save_slot_screen_set_mode(10);
     switch (entry_mode) {
     case 0:
-        D_L39_00247914->f284 = 0x18;
-        func_001953B8(func_L39_0067CCB0);
-        func_001953D0(func_L39_0067CCB0);
+        mp_menu_manager->f284 = 0x18;
+        net_set_wait_begin(mp_menu_frame_simple);
+        net_set_wait_update(mp_menu_frame_simple);
         break;
     case 1:
-        D_L39_00247914->f284 = 0;
-        func_001953B8(func_L39_0067CA48);
-        func_001953D0(func_L39_0067CA48);
-        profile_1 = &D_001A5CD0;
+        mp_menu_manager->f284 = 0;
+        net_set_wait_begin(mp_menu_net_wait_frame);
+        net_set_wait_update(mp_menu_net_wait_frame);
+        profile_1 = &mp_network_state;
         if (profile_1->w174 == 0) {
             if (profile_1->b2E4 == 0) {
-                func_L39_006D8D80(D_001E2050_sda);
+                mp_lobby_start(mp_lobby_context_sda);
             }
             if (profile_1->b2E5 != 0) {
-                slot = D_001E2050_sda->f50;
+                slot = mp_lobby_context_sda->f50;
                 byte_180_1 = profile_1->b180;
                 flags_1 = profile_1->w2C4;
                 slot->b9D = profile_1->b2E5;
                 slot->b98 = byte_180_1;
-                func_001206F4(slot->name, (char *)profile_1->name);
+                mp_strcpy(slot->name, (char *)profile_1->name);
                 slot->f94 = flags_1;
-                if (func_L39_0067CE40(slot)) {
-                    func_L39_006DCC80(slot);
+                if (mp_player_record_is_valid(slot)) {
+                    mp_session_prepare(slot);
                 }
             }
-            func_001953B8(func_L39_0067CAC0);
-            func_001953D0(func_L39_0067CAC0);
+            net_set_wait_begin(mp_menu_frame);
+            net_set_wait_update(mp_menu_frame);
         } else {
-            func_001953B8(func_L39_0067CCB0);
-            func_001953D0(func_L39_0067CCB0);
+            net_set_wait_begin(mp_menu_frame_simple);
+            net_set_wait_update(mp_menu_frame_simple);
         }
         break;
     case 2:
-        D_L39_00247914->f284 = 0;
-        func_001953B8(func_L39_0067CAC0);
-        func_001953D0(func_L39_0067CAC0);
+        mp_menu_manager->f284 = 0;
+        net_set_wait_begin(mp_menu_frame);
+        net_set_wait_update(mp_menu_frame);
         break;
     case 4:
     case 6:
     case 9:
-        if (D_L39_002412DC != 0x27) {
-            for (player = 0; player < *D_L39_00241120; player++) {
-                func_L39_005DA820(player);
-                func_L39_005E0450(player);
-                func_L39_005D7360(player);
+        if (current_level_mp != 0x27) {
+            for (player = 0; player < *mp_local_player_count; player++) {
+                mp_weapon_hud_dismiss(player);
+                mp_radar_dismiss(player);
+                mp_health_readout_dismiss(player);
             }
-            func_L39_006774C8();
-            func_L39_005D8DB8();
+            mp_overlay_screens_hide();
+            mp_match_hud_dismiss();
         }
         if (entry_mode == 4) {
-            D_L39_00247914->f284 = 0x12;
+            mp_menu_manager->f284 = 0x12;
         }
         if (entry_mode == 9) {
-            D_L39_00247914->f284 = 0x19;
+            mp_menu_manager->f284 = 0x19;
         }
-        profile = &D_001A5CD0;
-        func_001953B8(func_L39_0067CA48);
-        func_001953D0(func_L39_0067CA48);
-        func_L39_00686048();
+        profile = &mp_network_state;
+        net_set_wait_begin(mp_menu_net_wait_frame);
+        net_set_wait_update(mp_menu_net_wait_frame);
+        mp_menu_profile_load();
         profile->w170 = 0;
-        if (D_L39_00241640 == D_L39_002359E0) {
-            D_L39_00241640 = 0;
+        if (mp_match_settings_ptr == net_local_game_settings_mp) {
+            mp_match_settings_ptr = 0;
         }
-        func_001953B8(func_L39_0067CAC0);
-        func_001953D0(func_L39_0067CAC0);
+        net_set_wait_begin(mp_menu_frame);
+        net_set_wait_update(mp_menu_frame);
         if (entry_mode == 6) {
-            menu_obj = D_001E2050_sda;
+            menu_obj = mp_lobby_context_sda;
             word_78 = profile->w78;
             *menu_obj->f4C = word_78;
             profile->w78 = word_78;
             word_70 = profile->w70;
             *(s32 *)(menu_obj->f30 + 0x28) = word_70;
             profile->w70 = word_70;
-            func_L39_006A7928();
+            mp_results_return_to_city();
             return;
         }
         if (entry_mode == 4) {
             return;
         }
-        func_00199050();
+        net_reset_room_data();
         if (profile->w174 != 0) {
-            D_L39_00247914->f284 = 0x15;
+            mp_menu_manager->f284 = 0x15;
         } else {
-            func_L39_006D40B0(D_L39_0024D760->f3C);
+            mp_game_leave(mp_lobby_context->f3C);
         }
         return;
     case 3:
     case 5:
-        if (D_L39_002412DC != 0x27) {
-            for (player = 0; player < *D_L39_00241120; player++) {
-                func_L39_005DA820(player);
-                func_L39_005E0450(player);
-                func_L39_005D7360(player);
+        if (current_level_mp != 0x27) {
+            for (player = 0; player < *mp_local_player_count; player++) {
+                mp_weapon_hud_dismiss(player);
+                mp_radar_dismiss(player);
+                mp_health_readout_dismiss(player);
             }
-            func_L39_006774C8();
-            func_L39_005D8DB8();
+            mp_overlay_screens_hide();
+            mp_match_hud_dismiss();
         }
         if (entry_mode == 5) {
-            func_L39_006A7928();
+            mp_results_return_to_city();
         } else {
-            D_L39_00247914->f284 = 0x12;
+            mp_menu_manager->f284 = 0x12;
         }
-        func_001953B8(func_L39_0067CCB0);
-        func_001953D0(func_L39_0067CCB0);
+        net_set_wait_begin(mp_menu_frame_simple);
+        net_set_wait_update(mp_menu_frame_simple);
         break;
     case 8:
-        profile_8 = &D_001A5CD0;
-        slot = D_L39_0024D760->f50;
+        profile_8 = &mp_network_state;
+        slot = mp_lobby_context->f50;
         byte_180 = profile_8->b180;
         flags_8 = profile_8->w2C4;
         slot->b9D = profile_8->b2E5;
         slot->b98 = byte_180;
-        func_001206F4(slot->name, (char *)profile_8->name);
+        mp_strcpy(slot->name, (char *)profile_8->name);
         slot->f94 = flags_8;
-        if (func_L39_0067CE40(slot)) {
-            func_L39_006DCC80(slot);
+        if (mp_player_record_is_valid(slot)) {
+            mp_session_prepare(slot);
         }
-        D_L39_00247914->f284 = 0x1D;
-        func_001953B8(func_L39_0067CAC0);
-        func_001953D0(func_L39_0067CAC0);
+        mp_menu_manager->f284 = 0x1D;
+        net_set_wait_begin(mp_menu_frame);
+        net_set_wait_update(mp_menu_frame);
         break;
     case 7:
-        profile_7 = &D_001A5CD0;
-        slot = D_L39_0024D760->f50;
+        profile_7 = &mp_network_state;
+        slot = mp_lobby_context->f50;
         byte_180 = profile_7->b180;
         flags_7 = profile_7->w2C4;
         slot->b9D = profile_7->b2E5;
         slot->b98 = byte_180;
-        func_001206F4(slot->name, (char *)profile_7->name);
+        mp_strcpy(slot->name, (char *)profile_7->name);
         slot->f94 = flags_7;
-        if (func_L39_0067CE40(slot)) {
-            func_L39_006DCC80(slot);
+        if (mp_player_record_is_valid(slot)) {
+            mp_session_prepare(slot);
         }
-        D_L39_00247914->f284 = 0x1D;
-        func_001953B8(func_L39_0067CCB0);
-        func_001953D0(func_L39_0067CCB0);
+        mp_menu_manager->f284 = 0x1D;
+        net_set_wait_begin(mp_menu_frame_simple);
+        net_set_wait_update(mp_menu_frame_simple);
         return;
     default:
         return;

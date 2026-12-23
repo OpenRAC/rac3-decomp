@@ -1,19 +1,21 @@
 #include "common.h"
+#include "names/i5bootn.h"
+#include "names/variants/i5bootn/kernel/kprintf_core_i5bootn.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 8010A8.c's earlier functions (tools/port_from_us.py) */
-extern int func_00801080(void);
-extern void func_00801090(void);
+extern int get_memory_size_i5bootn(void);
+extern void init_tlb_i5bootn(void);
 extern void func_00801138(void);
 extern int func_008014A0(int);
 typedef int (*putc_fn_8015A0)(void *, int *, int);
-extern int func_008024B8_008015A0(void *, void *, int *, const char *, ...);
+extern int kprintf_bounded_i5bootn(void *, void *, int *, const char *, ...);
 extern long func_00801510_008015A0(unsigned long);
 
 /* localdecomp:start func_00801778 */
-/* Sony 2.9-ee library code: the printf core behind func_008024B8 and func_00802508. out is
+/* Sony 2.9-ee library code: the printf core behind `kprintf_bounded_i5bootn` and `kprintf_i5bootn`. out is
    called with ctx, &size and each character. Three things here look odd but are what gives
    retail's code:
    - The loop test reads *fmt into t and copies it to c in one expression, with the first read
@@ -26,11 +28,11 @@ extern long func_00801510_008015A0(unsigned long);
      ch with c there (retail tests ch, the copy made before the switch). It emits nothing. */
 typedef int (*putc_fn_801778)(void *, int *, int);
 typedef char *va_list_801778;
-extern int func_008015A0(putc_fn_801778, void *, int *, double);
+extern int kprintf_print_double(putc_fn_801778, void *, int *, double);
 #define VA_ARG_801778(ap, T) (*(T *)((ap += 8) - 8))
 #define ISDIGIT_801778(c) ((unsigned)((unsigned char)(c) - '0') < 10)
 
-int func_00801778(putc_fn_801778 out, void *ctx, int size, const unsigned char *fmt, va_list_801778 ap) {
+int kprintf_core_i5bootn(putc_fn_801778 out, void *ctx, int size, const unsigned char *fmt, va_list_801778 ap) {
     char buf[32];
     char pfx[32];
     char *bufend;
@@ -240,7 +242,7 @@ int func_00801778(putc_fn_801778 out, void *ctx, int size, const unsigned char *
                 if (f == 0.0f)
                     count += out(ctx, &size, '0');
                 else
-                    count += func_008015A0(out, ctx, &size, f);
+                    count += kprintf_print_double(out, ctx, &size, f);
             reload:
                 c = *fmt;
                 goto next;

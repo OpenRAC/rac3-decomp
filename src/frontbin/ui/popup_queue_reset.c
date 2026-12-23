@@ -1,30 +1,32 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/ui/popup_queue_reset.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
 extern s32 func_0011A264(s32, s32, s32);
-extern s32 func_00392B20();
-extern s32 func_00392C78();
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern s32 popup_queue_push();
+extern s32 popup_queue_show_next();
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
 
 
 /* localdecomp:start func_00392A18 */
-extern s32 D_001D5C78;
-/* Returns the address 0x7090 bytes past D_001D5C78, or 0 when that pointer is null. */
-s32 func_00392A18(void) { s32 base = D_001D5C78; if (base != 0) return base + 0x7090; return 0; }
+extern s32 gui_memory_map;
+/* Returns the address 0x7090 bytes past `gui_memory_map`, or 0 when that pointer is null. */
+s32 func_00392A18(void) { s32 base = gui_memory_map; if (base != 0) return base + 0x7090; return 0; }
 /* localdecomp:end func_00392A18 */
 
 /* localdecomp:start func_00392A38 */
 /* Empties the pop-up queue: resets its indices and count, fills the entries with 0xCD and
    unlocks it. */
-void *func_00392A38(queue) u8 *queue; {  /* K&R: a later caller uses an unprototyped call */
+void *popup_queue_reset(queue) u8 *queue; {  /* K&R: a later caller uses an unprototyped call */
     void *result;
     *(s32 *)(queue + 0x58) = 0; *(s32 *)(queue + 0x5C) = 0; *(s32 *)(queue + 0x60) = 0;
     result = ((void *(*)(void *, s32, s32))func_0011A264)(queue + 8, 0xCD, 0x50);
@@ -38,7 +40,7 @@ typedef struct { u8 pad[8]; E_38E e[10]; s32 f58, f5C, f60, f64, f68; u8 f6C; } 
 /* localdecomp:start func_00392A80 */
 /* Takes the oldest entry off the ten-entry queue into out_id and out_kind. Returns 0 if the
    queue is empty; emptying it unlocks it. */
-s32 func_00392A80(S_38E *queue, s32 *out_id, s32 *out_kind) {
+s32 popup_queue_pop(S_38E *queue, s32 *out_id, s32 *out_kind) {
     s32 next_read;
     if (queue->f60 == 0) return 0;
     if (--queue->f60 == 0) queue->f6C = 0;
@@ -56,7 +58,7 @@ s32 func_00392A80(S_38E *queue, s32 *out_id, s32 *out_kind) {
 /* localdecomp:start func_00392B20 */
 /* Adds id to the ten-entry queue, marking ids of 100 and up as kind 1. Returns 0 if the queue is
    full or locked. */
-s32 func_00392B20(S_38E *queue, s32 id) {
+s32 popup_queue_push(S_38E *queue, s32 id) {
     s32 next_write, new_count;
     if (queue->f60 == 10 || queue->f6C != 0) return 0;
     queue->e[queue->f58].a = id;
@@ -71,45 +73,45 @@ s32 func_00392B20(S_38E *queue, s32 id) {
 /* localdecomp:end func_00392B20 */
 
 /* localdecomp:start func_00392B98 */
-extern void *func_00392A38();
+extern void *popup_queue_reset();
  
-/* Empties the queue by calling func_00392A38. */
-void func_00392B98(s32 *queue) {
-    func_00392A38();
+/* Empties the queue by calling `popup_queue_reset`. */
+void popup_queue_empty(s32 *queue) {
+    popup_queue_reset();
 }
 /* localdecomp:end func_00392B98 */
 
 /* localdecomp:start func_00392BB8 */
-extern s32 func_0039EF28();
+extern s32 objectives_refresh_all();
 typedef struct { u8 p0[8]; struct { s32 id; s32 x; } e[10]; s32 head; s32 tail; } S_E380;
-extern u8 D_00142BA0[];
-/* Sets the bit in D_00142BA0 for every id still waiting in the queue, probably marking them as
-   seen, then calls func_0039EF28. */
-void func_00392BB8(s32 *queue_ptr) {
+extern u8 movie_seen_flags[];
+/* Sets the bit in `movie_seen_flags` for every id still waiting in the queue, probably marking them as
+   seen, then calls `objectives_refresh_all`. */
+void popup_queue_mark_seen(s32 *queue_ptr) {
     S_E380 *queue = (S_E380 *)queue_ptr;
     s32 index = queue->tail;
     if (index != queue->head) {
         do {
             s32 id = queue->e[index].id;
             if (id >= 0) {
-                u32 *word = (u32 *)(D_00142BA0 + (((u32)id >> 2) << 2));
+                u32 *word = (u32 *)(movie_seen_flags + (((u32)id >> 2) << 2));
                 *word |= 1 << (id & 0x1F);
             }
             index = (index + 1 != 10) ? index + 1 : 0;
         } while (index != queue->head);
     }
-    func_0039EF28();
+    objectives_refresh_all();
 }
 /* localdecomp:end func_00392BB8 */
 
 /* localdecomp:start func_00392C48 */
-extern void func_00392BB8(s32 *);
-extern void func_00392B98(s32 *);
+extern void popup_queue_mark_seen(s32 *);
+extern void popup_queue_empty(s32 *);
 /* Marks the queued ids as seen, clears the first word of the record and empties the queue. */
-void func_00392C48(s32 *queue) {
-    func_00392BB8(queue);
+void popup_queue_flush(s32 *queue) {
+    popup_queue_mark_seen(queue);
     *queue = 0;
-    func_00392B98(queue);
+    popup_queue_empty(queue);
 }
 /* localdecomp:end func_00392C48 */
 
@@ -120,13 +122,13 @@ typedef struct {
     u8 pad65[3];
     s32 mode68;
     u8 flag6C;
-} Object_0038E440;
-extern s32 D_001D5B94;
-extern s32 func_003A0EC0(s32, s32, s32, s32, u8 *);
+} MovieQueueState;
+extern s32 game_mode;
+extern s32 game_mode_push(s32, s32, s32, s32, u8 *);
 /* localdecomp:start func_00392C78 */
 /* Takes the next queued entry and asks for the game mode that shows it (1 for kind 0, 2 for kind
    1). Returns 1 on success; a refused request empties the queue. */
-s32 func_00392C78(Object_0038E440 *queue) {
+s32 popup_queue_show_next(MovieQueueState *queue) {
     register s32 result;
     s32 entry[2];
     s32 push_mode;
@@ -139,21 +141,21 @@ s32 func_00392C78(Object_0038E440 *queue) {
     entry[0] = 0;
     result = 0;
     entry[1] = 0;
-    func_00392A80(queue, &entry[0], &entry[1]);
+    popup_queue_pop(queue, &entry[0], &entry[1]);
 
     push_mode = 1;
-    if ((u32)(D_001D5B94 - 1) < 2) {
+    if ((u32)(game_mode - 1) < 2) {
         push_mode = 2;
     }
     queue->mode68 = push_mode;
 
     if (entry[1] == 0) {
-        result = func_003A0EC0(1, push_mode, 0, entry[0], 0);
+        result = game_mode_push(1, push_mode, 0, entry[0], 0);
     } else if (entry[1] == 1) {
-        result = func_003A0EC0(2, push_mode, entry[0], 0, 0);
+        result = game_mode_push(2, push_mode, entry[0], 0, 0);
     }
     if (result < 0) {
-        func_00392B98((s32 *)queue);
+        popup_queue_empty((s32 *)queue);
     }
     return result == 0;
 inactive:
@@ -167,12 +169,12 @@ inactive:
    attribute, which keeps gcc's .extern size hint out of the assembly. */
 extern u8 D_001D5587_00392D40;
 __asm__(".extern D_001D5587_00392D40, 16");
-extern s32 func_0039EF28();
+extern s32 objectives_refresh_all();
 
 /* Remaps a requested level number in place according to progress flags: 13 becomes 23 while
    D_001D5587 is zero, and 3 becomes 6 while a story flag bit is set. May first clear that bit
    and save. */
-void func_00392D40(s32 *level_ptr) {
+void level_remap(s32 *level_ptr) {
     s32 *level = level_ptr;
     register u8 *page_temp __asm__("$2") = (u8 *)0x140000;
     register u8 *page __asm__("$17");
@@ -196,7 +198,7 @@ void func_00392D40(s32 *level_ptr) {
                 goto evaluate;
             }
             base[0x82] = flags & 0xFE;
-            func_0039EF28();
+            objectives_refresh_all();
         }
         requested = *level;
     }

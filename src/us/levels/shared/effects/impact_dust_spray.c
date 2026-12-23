@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003CB9B8 (src/levels/shared/L07_003CB9B8.c) */
 /* localdecomp:start func_L07_003C9FC8 */
@@ -10,13 +11,13 @@ extern s32 D_L07_001DE6D0_003C9FC8;
 __asm__(".extern D_L07_001DE6CC_003C9FC8, 4");
 __asm__(".extern D_L07_001DE6D0_003C9FC8, 4");
 extern u8 *D_L07_0021EC98_003C9FC8[];
-extern void func_L01_00440A88(f32 *, f32, f32);
+extern void vec_random_direction_length(f32 *, f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 *particle_spawn_sprite(void *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L07_003C9FC8(void *a0) {
+void impact_dust_spray(void *a0) {
     f32 v[4];
     s32 i;
     f32 size;
@@ -24,7 +25,7 @@ void func_L07_003C9FC8(void *a0) {
     u8 *particle;
 
     for (i = 0; i < 2; i++) {
-        func_L01_00440A88(v, 0.06666667f, 0.09166667f);
+        vec_random_direction_length(v, 0.06666667f, 0.09166667f);
         v[2] = fabs_asm(v[2]) + func_0037E250(2.0f, 3.5f) * 0.016666668f;
         size = func_0037E250(0.06f, 0.22f);
         color = func_0037E1D8(3) ? D_L07_001DE6D0_003C9FC8 : D_L07_001DE6CC_003C9FC8;
@@ -43,7 +44,7 @@ void func_L07_003C9FC8(void *a0) {
             color = func_0037E1D8(3) ? 0x263438 : 0x273538;
             break;
         }
-        particle = func_L01_0046DCB8(a0, v, func_0037E208(90, 150), color, -2, 127, 127,
+        particle = particle_spawn_sprite(a0, v, func_0037E208(90, 150), color, -2, 127, 127,
                                      size * 210000.0f, size * 210000.0f, 0.0043333336f, 0);
         if (particle != 0) {
             particle[2] = D_L07_0021EC98_003C9FC8[97][func_0037E1D8(3) + 10];

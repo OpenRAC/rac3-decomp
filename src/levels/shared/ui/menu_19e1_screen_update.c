@@ -1,60 +1,63 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/menu_19e1_screen_update.h"
 
 /* localdecomp:start func_L01_00494DC8 */
-extern u8 D_001426E0[];
-extern u8 *D_001D52FC;
-extern s32 D_001D545C;
-extern u8 D_00143A07[];
-extern void *func_L01_0043B548(s32, s32);
+extern u8 story_flags[];
+extern u8 *hero_pad;
+extern s32 level_current;
+extern u8 movie_language[];
+extern void *class_vtable_get_kind0(s32, s32);
 extern void func_L01_0047EC88(void);
-extern void func_L01_0048A080(u8 *);
-extern s32 func_L01_0048A028(void);
-extern void func_L01_00517748(s32);
-extern void func_L01_00516090_00494DC8(u8 *);
-extern void func_L01_0047DAD0(s32);
-extern s32 func_L01_0047EBE0(void);
+extern void galaxy_map_opener_set_once(u8 *);
+extern s32 pause_menu_galaxy_map_screen(void);
+extern void gui_screen_set_next(s32);
+extern void gui_screen_set_stopped(u8 *);
+extern void pause_menu_set_exit_action(s32);
+extern s32 pause_menu_exit_screen(void);
 extern s32 func_L01_00498610(s32);
 extern s32 func_L01_00498698(s32);
 extern void func_L01_004990A8(s32, s32);
-extern s32 func_L01_00517538(s32, f32, f32);
+extern s32 gui_element_set_size(s32, f32, f32);
 
 /* Per-frame update of the class 0x19E1 screen. Triangle on levels 0xC and 0x12 (or a pending
-   request in D_001426E0 +0x71/+0x72) opens screen func_L01_0048A028, square leaves with exit
+   request in `story_flags` +0x71/+0x72) opens screen `pause_menu_galaxy_map_screen`, square leaves with exit
    code 2, and otherwise the list is updated and the class is told when the selection changes. */
-void func_L01_00494DC8(u8 *screen) {
-    u8 *methods = func_L01_0043B548(0x19E1, 0x6C);
+void menu_19e1_screen_update(u8 *screen) {
+    u8 *methods = class_vtable_get_kind0(0x19E1, 0x6C);
     s32 old_row;
     func_L01_0047EC88();
-    if (D_001426E0[0x71] == 0xFF && D_001426E0[0x72] == 0xFF) {
-        D_001426E0[0x71] = 0;
-        D_001426E0[0x72] = 0;
-        func_L01_0048A080(screen);
-        func_L01_00517748(func_L01_0048A028());
-        func_L01_00516090_00494DC8(screen);
+    if (story_flags[0x71] == 0xFF && story_flags[0x72] == 0xFF) {
+        story_flags[0x71] = 0;
+        story_flags[0x72] = 0;
+        galaxy_map_opener_set_once(screen);
+        gui_screen_set_next(pause_menu_galaxy_map_screen());
+        gui_screen_set_stopped(screen);
     }
-    if ((*(s32 *)(D_001D52FC + 0x1C4) & 0x10) && (D_001D545C == 0xC || D_001D545C == 0x12)) {
-        func_L01_0048A080(screen);
-        func_L01_00517748(func_L01_0048A028());
-        func_L01_00516090_00494DC8(screen);
+    if ((*(s32 *)(hero_pad + 0x1C4) & 0x10) && (level_current == 0xC || level_current == 0x12)) {
+        galaxy_map_opener_set_once(screen);
+        gui_screen_set_next(pause_menu_galaxy_map_screen());
+        gui_screen_set_stopped(screen);
         return;
     }
-    if (*(s32 *)(D_001D52FC + 0x1C4) & 0x80) {
-        func_L01_0047DAD0(2);
-        func_L01_00517748(func_L01_0047EBE0());
-        func_L01_00516090_00494DC8(screen);
+    if (*(s32 *)(hero_pad + 0x1C4) & 0x80) {
+        pause_menu_set_exit_action(2);
+        gui_screen_set_next(pause_menu_exit_screen());
+        gui_screen_set_stopped(screen);
         return;
     }
     old_row = func_L01_00498698(func_L01_00498610(0));
-    func_L01_004990A8(func_L01_00498610(0), *(s32 *)(D_001D52FC + 0x1C4));
+    func_L01_004990A8(func_L01_00498610(0), *(s32 *)(hero_pad + 0x1C4));
     if (func_L01_00498698(func_L01_00498610(0)) != old_row) {
         (*(void (**)(void))(methods + 0x64))();
     }
-    if (D_00143A07[0] >= 2) {
-        func_L01_00517538(0x1A0010, 0.65f, 0.9f);
+    if (movie_language[0] >= 2) {
+        gui_element_set_size(0x1A0010, 0.65f, 0.9f);
     }
     if ((*(s32 (**)(void))(methods + 0x54))() != 0) {
-        func_L01_00517748(func_L01_0047EBE0());
-        func_L01_00516090_00494DC8(screen);
+        gui_screen_set_next(pause_menu_exit_screen());
+        gui_screen_set_stopped(screen);
     }
 }
 /* localdecomp:end func_L01_00494DC8 */

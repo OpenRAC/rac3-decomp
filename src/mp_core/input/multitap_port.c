@@ -11,8 +11,8 @@ typedef struct {
     u8 pad0[0x24];
     int server;
 
-} MultitapClient_12EA38;
-extern MultitapClient_12EA38 mp_multitap_client;
+} MultitapRpcClient;
+extern MultitapRpcClient mp_multitap_client;
 extern void multitap_log_stub(void *, ...);
 extern u8 mp_multitap_packet[];
 extern u8 mp_multitap_open_message[];

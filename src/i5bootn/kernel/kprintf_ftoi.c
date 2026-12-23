@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/i5bootn.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 8010A8.c's earlier functions (tools/port_from_us.py) */
-extern int func_00801080(void);
-extern void func_00801090(void);
+extern int get_memory_size_i5bootn(void);
+extern void init_tlb_i5bootn(void);
 extern void func_00801138(void);
 extern int func_008014A0(int);
 
 /* localdecomp:start func_00801510 */
 /* Double (bits in a GPR, soft-float) to int, rounding the last two shifted-out bits; 9999 when too
-   large. Called by func_008015A0. Retail ends with dsll32 / jr / dsra32: the sign extension was
+   large. Called by `kprintf_print_double`. Retail ends with dsll32 / jr / dsra32: the sign extension was
    most likely the (int) conversion, a single two-word pattern that the assembler split into the
    delay slot (binutils 2.10 does, this project's assemblers don't). Here the shifts are two
    separate instructions, so gcc's own delay-slot pass puts the second one there; the empty asm

@@ -1,3 +1,5 @@
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L39_006787B0 (src/levels/shared/L39_00677F28.c). */
 #include "common.h"
 typedef struct {
@@ -59,9 +61,9 @@ typedef struct {
     u8 f6B1;
     u8 f6B2;
     u8 f6B3;
-} G_00677FD8;
-extern G_00677FD8 D_L39_00352DE0;
-extern void func_L39_00675DC8(void);
+} MpMatchLoadingScreen;
+extern MpMatchLoadingScreen D_L39_00352DE0;
+extern void select_loading_rows_mp_us(void);
 
 
 /* localdecomp:start func_L39_00675DC8 */
@@ -70,7 +72,7 @@ typedef struct {
     u8 b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, bA;
     u8 pad[0x6A4 - 0xB];
     s32 f6A4;
-} T_006787B0;
+} MpPreviewHiddenRows;
 typedef struct {
     u8 pad0[0x180];
     s32 f180;
@@ -86,17 +88,17 @@ typedef struct {
     s8 s19C;
     u8 pad19D[2];
     u8 u19F;
-} O_006787B0;
-extern O_006787B0 *D_L39_002417C0;
+} MpTipGameSettings;
+extern MpTipGameSettings *mp_match_settings_ptr_us;
 __asm__(".extern D_L39_002417C0, 16");
 
-void func_L39_00675DC8(void) {
-    O_006787B0 *o = D_L39_002417C0;
+void select_loading_rows_mp_us(void) {
+    MpTipGameSettings *o = mp_match_settings_ptr_us;
     switch (o->f180) {
     case 0: {
-        T_006787B0 *t;
+        MpPreviewHiddenRows *t;
         *(u8 *)&D_L39_00352DE0 = 0;
-        t = (T_006787B0 *)&D_L39_00352DE0;
+        t = (MpPreviewHiddenRows *)&D_L39_00352DE0;
         t->b1 = 0;
         t->b2 = 1;
         t->b3 = t->f6A4 == 0;
@@ -110,9 +112,9 @@ void func_L39_00675DC8(void) {
         break;
     }
     case 1: {
-        T_006787B0 *t;
+        MpPreviewHiddenRows *t;
         *(u8 *)&D_L39_00352DE0 = 0;
-        t = (T_006787B0 *)&D_L39_00352DE0;
+        t = (MpPreviewHiddenRows *)&D_L39_00352DE0;
         t->b1 = 0;
         t->b2 = 0;
         t->b3 = t->f6A4 == 0;
@@ -126,9 +128,9 @@ void func_L39_00675DC8(void) {
         break;
     }
     case 2: {
-        T_006787B0 *t;
+        MpPreviewHiddenRows *t;
         *(u8 *)&D_L39_00352DE0 = 0;
-        t = (T_006787B0 *)&D_L39_00352DE0;
+        t = (MpPreviewHiddenRows *)&D_L39_00352DE0;
         t->b1 = 0;
         t->b2 = 0;
         t->b3 = t->f6A4 == 0;

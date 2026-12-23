@@ -1,21 +1,24 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_0069E1A8 */
 /* mp_controls_bind: (screen, profile) Set the profile to edit, or zero for a detached controls
  * screen. */
-void func_L39_0069E1A8(void *screen, s32 profile) {
+void mp_controls_bind(void *screen, s32 profile) {
     *(s32 *)((u8 *)screen + 0x2C8) = profile;
 }
 /* localdecomp:end func_L39_0069E1A8 */
 
 /* localdecomp:start func_L39_0069E1B0 */
-extern char D_L39_00248340[];
-extern char D_L39_00248348[];
-extern char D_L39_00248350[];
-extern char D_L39_00248358[];
-extern f32 D_L39_004B03A0[]; /* 12 x {x, y, z} */
-extern char *func_00381FF0(s32 id);
-extern int func_00120048(char *, char *, ...);
+extern char mp_controls_empty_text[];
+extern char mp_controls_glyph_pair_format[];
+extern char mp_controls_glyph_17_format[];
+extern char mp_controls_glyph_16_format[];
+extern f32 mp_control_label_positions[]; /* 12 x {x, y, z} */
+extern char *text_get(s32 id);
+extern int mp_sprintf(char *, char *, ...);
 
 typedef struct ControlsWidgetMethods ControlsWidgetMethods;
 typedef struct ControlsWidget {
@@ -32,7 +35,7 @@ struct ControlsWidgetMethods {
 
 /* mp_controls_refresh_diagram: (screen) Position the twelve captions for the current layout and
  * hide the empty ones. */
-void func_L39_0069E1B0(u8 *screen) {
+void mp_controls_refresh_diagram(u8 *screen) {
     char firstAction[0x20];
     char secondAction[0x20];
     char lastAction[0x20];
@@ -43,24 +46,24 @@ void func_L39_0069E1B0(u8 *screen) {
     f32 *labelY;
 
 
-    func_00120048(firstAction, D_L39_00248348, func_00381FF0(0x12C));
-    func_00120048(secondAction, D_L39_00248350, func_00381FF0(0x181D));
-    func_00120048(lastAction, D_L39_00248358, func_00381FF0(0x1826));
+    mp_sprintf(firstAction, mp_controls_glyph_pair_format, text_get(0x12C));
+    mp_sprintf(secondAction, mp_controls_glyph_17_format, text_get(0x181D));
+    mp_sprintf(lastAction, mp_controls_glyph_16_format, text_get(0x1826));
     {
         char *layoutZero[12] = {
-            func_00381FF0(0x180D), firstAction, func_00381FF0(0x180A), func_00381FF0(0x1815),
-            func_00381FF0(0x8E6), func_00381FF0(0x1810), func_00381FF0(0x1809), func_00381FF0(0x1811),
-            func_00381FF0(0x194B), func_00381FF0(0x180E), func_00381FF0(0x181C), D_L39_00248340,
+            text_get(0x180D), firstAction, text_get(0x180A), text_get(0x1815),
+            text_get(0x8E6), text_get(0x1810), text_get(0x1809), text_get(0x1811),
+            text_get(0x194B), text_get(0x180E), text_get(0x181C), mp_controls_empty_text,
         };
         char *layoutOne[12] = {
-            func_00381FF0(0x1820), secondAction, func_00381FF0(0x194B), func_00381FF0(0x1815),
-            func_00381FF0(0x8E6), func_00381FF0(0x1822), func_00381FF0(0x181E), func_00381FF0(0x1823),
-            func_00381FF0(0x194B), func_00381FF0(0x1820), func_00381FF0(0x1825), lastAction,
+            text_get(0x1820), secondAction, text_get(0x194B), text_get(0x1815),
+            text_get(0x8E6), text_get(0x1822), text_get(0x181E), text_get(0x1823),
+            text_get(0x194B), text_get(0x1820), text_get(0x1825), lastAction,
         };
         char *layoutTwo[12] = {
-            func_00381FF0(0x1816), secondAction, func_00381FF0(0x194B), func_00381FF0(0x1815),
-            func_00381FF0(0x8E6), func_00381FF0(0x1818), func_00381FF0(0x181B), func_00381FF0(0x1819),
-            func_00381FF0(0x194B), func_00381FF0(0x1816), func_00381FF0(0x181C), D_L39_00248340,
+            text_get(0x1816), secondAction, text_get(0x194B), text_get(0x1815),
+            text_get(0x8E6), text_get(0x1818), text_get(0x181B), text_get(0x1819),
+            text_get(0x194B), text_get(0x1816), text_get(0x181C), mp_controls_empty_text,
         };
 
         if (*(s32 *)(screen + 0x2A8) == 0) {
@@ -71,7 +74,7 @@ void func_L39_0069E1B0(u8 *screen) {
             table = layoutTwo;
         }
         labels = (ControlsWidget **)(screen + 0x12C);
-        positions = D_L39_004B03A0;
+        positions = mp_control_label_positions;
         for (i = 0; i < 12; i++) {
             char *caption = table[i];
             (*labels)->methods->setText(*labels, caption);

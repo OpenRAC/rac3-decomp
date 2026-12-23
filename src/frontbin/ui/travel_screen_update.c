@@ -1,72 +1,74 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/ui/travel_screen_update.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 3BEE98.c's earlier functions */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
 
-extern u8 D_001DA2D4_003BEF00;
+extern u8 transition_scene_finished;
 extern volatile u8 D_001DA300_003BEF00;
-extern s32 D_001DA2D0;
-extern s32 D_001D8D28;
-extern s32 D_001D8D40;
-typedef struct { u8 p0[0x34]; s32 f34; u8 p38[8]; s16 h40; } S_3B9A08;
-extern S_3B9A08 D_00225700_003BEF00;
-extern void func_003BC768();
-extern s32 func_003BDF10();
-extern s32 func_003BDF18();
-extern void func_003BE168();
-extern void func_003BB968();
-extern s32 func_003BDD38();
-extern void func_003BDE60();
-extern void func_003BE308();
+extern s32 travel_screen_exit_choice;
+extern s32 travel_screen_exit_scene_first;
+extern s32 travel_screen_exit_scene_second;
+typedef struct { u8 p0[0x34]; s32 f34; u8 p38[8]; s16 h40; } SceneFrameState;
+extern SceneFrameState moby_display_holder;
+extern void screen_mobys_remove();
+extern s32 scene_get_finished_count();
+extern s32 level_load_past_step_2();
+extern void play_queued_cutscene();
+extern void screen_sound_banks_unload();
+extern s32 scene_pool_pick_random();
+extern void scene_switch();
+extern void scene_for_each_moby();
 extern void func_003BDF40();
-extern void func_00387EF0();
-extern void func_003BDF60();
+extern void reset_draw_queues();
+extern void screen_fade_update();
 /* localdecomp:start func_003BEF00 */
 __asm__(".extern D_001D8D40, 4");
-extern void func_003BE528();
+extern void scene_moby_setup();
 /* Per-frame update of a front-end screen that plays background scenes: advances the current
    scene and, when it ends, removes its mobys and starts a random next one, or the closing scene
-   chosen by D_001DA2D0 if the caller asked to leave. Then sets the screen fade, 12 frames at
+   chosen by `travel_screen_exit_choice` if the caller asked to leave. Then sets the screen fade, 12 frames at
    each end of the scene. */
-void func_003BEF00(s32 leave_requested) {
+void travel_screen_update(s32 leave_requested) {
     s32 next_scene;
-    if (D_001DA2D4_003BEF00 != 0) {
-        func_003BC768();
-        if (func_003BDF10() == 1) {
-            func_003BE168();
+    if (transition_scene_finished != 0) {
+        screen_mobys_remove();
+        if (scene_get_finished_count() == 1) {
+            play_queued_cutscene();
         }
-        if (func_003BDF10() > 0 && func_003BDF18() != 0) {
-            func_003BB968();
+        if (scene_get_finished_count() > 0 && level_load_past_step_2() != 0) {
+            screen_sound_banks_unload();
         }
-        if ((&D_001DA2D4_003BEF00)[0x2C] == 0) {
+        if ((&transition_scene_finished)[0x2C] == 0) {
             next_scene = 0;
-            if (func_003BDF10() > 0 && leave_requested != 0) {
-                switch (D_001DA2D0) {
+            if (scene_get_finished_count() > 0 && leave_requested != 0) {
+                switch (travel_screen_exit_choice) {
                 case 0:
-                    next_scene = D_001D8D28;
+                    next_scene = travel_screen_exit_scene_first;
                     break;
                 case 1:
-                    next_scene = D_001D8D40;
+                    next_scene = travel_screen_exit_scene_second;
                     break;
                 }
-                (&D_001DA2D4_003BEF00)[0x2C] = 1;
+                (&transition_scene_finished)[0x2C] = 1;
             } else {
-                next_scene = func_003BDD38();
+                next_scene = scene_pool_pick_random();
             }
-            func_003BDE60(next_scene);
-            func_003BE308(func_003BE528);
+            scene_switch(next_scene);
+            scene_for_each_moby(scene_moby_setup);
             func_003BDF40();
-            func_00387EF0();
+            reset_draw_queues();
         }
     }
-    func_003BDF60(D_00225700_003BEF00.f34, D_00225700_003BEF00.h40, 0xC, 0xC);
+    screen_fade_update(moby_display_holder.f34, moby_display_holder.h40, 0xC, 0xC);
 }
 /* localdecomp:end func_003BEF00 */

@@ -1,59 +1,61 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/system/bloom_init.h"
 #include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern void func_003D89F8(void);
-extern void func_003D89F8();
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
+extern void glow_draw_composite(void);
+extern void glow_draw_composite();
 /* --- end of declarations from other files --- */
 
 /* declarations of 3D6C70.c's earlier functions (tools/port_from_us.py) */
-extern void func_003D6E98(long **, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 D_001D5600;
-extern s32 D_001D5604;
-extern s32 D_001D4BD0_003D6F78;
-extern s32 D_001D4BD4_003D6F78;
-extern void func_003D6E98(long **, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_003D7790(s32, s32, s32, s32, s32);
-extern void func_003D7790(s32, s32, s32, s32, s32);
-extern void func_003D7790(s32, s32, s32, s32, s32);
+extern void emit_textured_rect_strips(long **, s32, s32, s32, s32, s32, s32, s32, s32);
+extern s32 screen_effect_width;
+extern s32 screen_effect_height;
+extern s32 screen_offset_x;
+extern s32 screen_offset_y;
+extern void emit_textured_rect_strips(long **, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void blur_buffer(s32, s32, s32, s32, s32);
+extern void blur_buffer(s32, s32, s32, s32, s32);
+extern void blur_buffer(s32, s32, s32, s32, s32);
 
 /* localdecomp:start func_003D80E8 */
-extern s32 func_003D6DD8(s32 *, s32);
-extern void func_003D81A0(void);
-extern void func_003D88B8(void);
+extern s32 vram_reserve(s32 *, s32);
+extern void glow_build_blur_chain(void);
+extern void glow_build_composite_chain(void);
 __asm__(".extern D_001D5608, 4");
 __asm__(".extern D_001D5610, 4");
 __asm__(".extern D_001D5614, 4");
 __asm__(".extern D_001D561C, 4");
-extern s32 D_001D5608, D_001D5610, D_001D5614, D_001D561C;
-extern s32 D_001D5624, D_001D560C, D_001D5620, D_001D55EC;
-extern s32 D_001A1ED4[];
+extern s32 bloom_result_buffer, bloom_frame_buffer, bloom_bright_buffer, bloom_blur_buffer;
+extern s32 D_001D5624, D_001D560C, bloom_temp_buffer, screen_effect_ready_flags;
+extern s32 gs_frame_buffer_address[];
 /* Sets up the screen blur effect (probably bloom): allocates its buffers in graphics memory,
-   takes the frame buffer address from D_001A1ED4, builds both fixed DMA packets and sets bit 0
-   of D_001D55EC. */
-void func_003D80E8(void) {
+   takes the frame buffer address from `gs_frame_buffer_address`, builds both fixed DMA packets and sets bit 0
+   of `screen_effect_ready_flags`. */
+void glow_init(void) {
     s32 vram_cursor, full_buffer, quarter_buffer, half_buffer;
-    D_001D5608 = 0x3FA000;
+    bloom_result_buffer = 0x3FA000;
     D_001D560C = 0x3FE000;
     D_001D5624 = 0x400000;
     vram_cursor = 0x379000;
-    full_buffer = func_003D6DD8(&vram_cursor, 0x40000);
+    full_buffer = vram_reserve(&vram_cursor, 0x40000);
     vram_cursor = 0x379000;
-    D_001D5614 = full_buffer;
-    quarter_buffer = func_003D6DD8(&vram_cursor, 0x40000);
-    D_001D561C = quarter_buffer;
-    half_buffer = func_003D6DD8(&vram_cursor, 0x40000);
-    D_001D5620 = half_buffer;
-    D_001D5610 = D_001A1ED4[0];
-    func_003D81A0();
-    func_003D88B8();
-    D_001D55EC = D_001D55EC | 1;
+    bloom_bright_buffer = full_buffer;
+    quarter_buffer = vram_reserve(&vram_cursor, 0x40000);
+    bloom_blur_buffer = quarter_buffer;
+    half_buffer = vram_reserve(&vram_cursor, 0x40000);
+    bloom_temp_buffer = half_buffer;
+    bloom_frame_buffer = gs_frame_buffer_address[0];
+    glow_build_blur_chain();
+    glow_build_composite_chain();
+    screen_effect_ready_flags = screen_effect_ready_flags | 1;
 }
 /* localdecomp:end func_003D80E8 */
 
@@ -63,22 +65,22 @@ __asm__(".extern D_001D9350, 4");
 __asm__(".extern D_001D9354, 4");
 __asm__(".extern D_001D9358, 4");
 __asm__(".extern D_001D935C, 4");
-extern s32 D_001D0A50[];
-extern s32 D_001D5600, D_001D5604, D_001D5608_003D81A0, D_001D5610_003D81A0, D_001D5614_003D81A0, D_001D561C_003D81A0, D_001D5620, D_001D55F0;
-extern u8 D_001D936C;
-extern s32 D_001D9350, D_001D9354, D_001D9358, D_001D935C;
-extern void func_003D6DF8(long **, s32, s32, s32, s32, s32);
-extern void func_003D7668(u8 **, s32, s32, s32, s32, s32, s32);
-extern void func_003D72A0(long **, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_003D7C08(s32, s32, s32);
-extern void func_003D7C30(s32, s32, s32);
-extern void func_003D7C58(s32, s32, s32);
-extern void func_003D7C98(long **, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-/* Builds the fixed packet in D_001D0A50 that extracts the bright parts of the frame and reduces
-   and blurs them through 256, 128 and 64 pixel buffers, and stores its length in D_001D55F0.
-   D_001D936C == 1 adds extra blur passes. */
-void func_003D81A0(void) {
-    long *packet_start = (long *)D_001D0A50;
+extern s32 bloom_downsample_packet[];
+extern s32 screen_effect_width, screen_effect_height, bloom_result_buffer_003D81A0, bloom_frame_buffer_003D81A0, bloom_bright_buffer_003D81A0, bloom_blur_buffer_003D81A0, bloom_temp_buffer, bloom_downsample_packet_size;
+extern u8 bloom_extra_blur;
+extern s32 bloom_tint_red, bloom_tint_green, bloom_tint_blue, bloom_tint_alpha;
+extern void emit_rect_strips(long **, s32, s32, s32, s32, s32);
+extern void copy_buffer_scaled(u8 **, s32, s32, s32, s32, s32, s32);
+extern void clear_effect_rectangle(long **, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void blur_buffer_256(s32, s32, s32);
+extern void blur_buffer_128(s32, s32, s32);
+extern void blur_buffer_64(s32, s32, s32);
+extern void blend_four_samples(long **, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+/* Builds the fixed packet in `bloom_downsample_packet` that extracts the bright parts of the frame and reduces
+   and blurs them through 256, 128 and 64 pixel buffers, and stores its length in `bloom_downsample_packet_size`.
+   `bloom_extra_blur` == 1 adds extra blur passes. */
+void glow_build_blur_chain(void) {
+    long *packet_start = (long *)bloom_downsample_packet;
     long *packet;
     s32 log2_width, log2_height, size;
     packet_start[0] = 0x5000000000000001UL;
@@ -95,7 +97,7 @@ void func_003D81A0(void) {
     packet_start[11] = 9;
     packet_start[12] = 0x3000000000000001UL;
     packet_start[13] = 0xEEEEEEEEEEEEEEEEUL;
-    packet_start[14] = (D_001D5614_003D81A0 >> 13) | 0x40000;
+    packet_start[14] = (bloom_bright_buffer_003D81A0 >> 13) | 0x40000;
     packet_start[15] = 0x4D;
     packet_start[16] = 0xFF000000FF0000UL;
     packet_start[17] = 0x41;
@@ -106,24 +108,24 @@ void func_003D81A0(void) {
     packet_start[22] = 0;
     packet_start[23] = 0x306;
     packet = packet_start + 24;
-    func_003D6DF8(&packet, 0xA0, 0xA0, 0x10A0, 0x10A0, 0);
+    emit_rect_strips(&packet, 0xA0, 0xA0, 0x10A0, 0x10A0, 0);
     *packet++ = 0x5000000000000001UL;
     *packet++ = 0xEEEEEEEEEEEEEEEEUL;
-    size = D_001D5600;
+    size = screen_effect_width;
     if (size & (size - 1)) {
         log2_width = 0x1F - plzcw_asm(size);
     } else {
         log2_width = 0x1E - plzcw_asm(size);
     }
-    size = D_001D5604;
+    size = screen_effect_height;
     if (size & (size - 1)) {
         log2_height = 0x1F - plzcw_asm(size);
     } else {
         log2_height = 0x1E - plzcw_asm(size);
     }
-    *packet++ = ((long)D_001D5610_003D81A0 >> 8) | (((long)D_001D5600 >> 6) << 14) | ((long)log2_width << 26) | ((long)log2_height << 30) | 0x400000000UL;
+    *packet++ = ((long)bloom_frame_buffer_003D81A0 >> 8) | (((long)screen_effect_width >> 6) << 14) | ((long)log2_width << 26) | ((long)log2_height << 30) | 0x400000000UL;
     *packet++ = 7;
-    *packet++ = (D_001D5614_003D81A0 >> 13) | 0x40000;
+    *packet++ = (bloom_bright_buffer_003D81A0 >> 13) | 0x40000;
     *packet++ = 0x4D;
     *packet++ = 0xFF000000FF0000UL;
     *packet++ = 0x41;
@@ -133,9 +135,9 @@ void func_003D81A0(void) {
     *packet++ = 0x43;
     *packet++ = 0x2400000000000001UL;
     *packet++ = 1;
-    *packet++ = D_001D9350 | ((long)D_001D9354 << 8) | ((long)D_001D9358 << 16) | ((long)D_001D935C << 24);
+    *packet++ = bloom_tint_red | ((long)bloom_tint_green << 8) | ((long)bloom_tint_blue << 16) | ((long)bloom_tint_alpha << 24);
     *packet++ = 0x316;
-    func_003D6E98(&packet, 0x98, 0x98, 0, 0, 0x1098, 0x1098, D_001D5600 << 4, D_001D5604 << 4);
+    emit_textured_rect_strips(&packet, 0x98, 0x98, 0, 0, 0x1098, 0x1098, screen_effect_width << 4, screen_effect_height << 4);
     *packet++ = 0x1000000000008001UL;
     *packet++ = 0xEEEEEEEEEEEEEEEEUL;
     *packet++ = 0;
@@ -144,88 +146,88 @@ void func_003D81A0(void) {
     *packet++ = 0xEEEEEEEEEEEEEEEEUL;
     *packet++ = 0x30802;
     *packet++ = 0x48;
-    if (D_001D936C == 1) {
-        func_003D7C08((s32)&packet, D_001D5614_003D81A0, D_001D5620);
-        func_003D7C08((s32)&packet, D_001D5614_003D81A0, D_001D5620);
+    if (bloom_extra_blur == 1) {
+        blur_buffer_256((s32)&packet, bloom_bright_buffer_003D81A0, bloom_temp_buffer);
+        blur_buffer_256((s32)&packet, bloom_bright_buffer_003D81A0, bloom_temp_buffer);
     }
-    func_003D7668((u8 **)&packet, D_001D5614_003D81A0, 0x100, 0x100, D_001D5620, 0x80, 0x80);
-    func_003D7C30((s32)&packet, D_001D5620, D_001D561C_003D81A0);
-    if (D_001D936C == 1) {
-        func_003D7C30((s32)&packet, D_001D5620, D_001D561C_003D81A0);
+    copy_buffer_scaled((u8 **)&packet, bloom_bright_buffer_003D81A0, 0x100, 0x100, bloom_temp_buffer, 0x80, 0x80);
+    blur_buffer_128((s32)&packet, bloom_temp_buffer, bloom_blur_buffer_003D81A0);
+    if (bloom_extra_blur == 1) {
+        blur_buffer_128((s32)&packet, bloom_temp_buffer, bloom_blur_buffer_003D81A0);
     }
-    func_003D7668((u8 **)&packet, D_001D561C_003D81A0, 0x80, 0x80, D_001D5620, 0x40, 0x40);
-    func_003D7C58((s32)&packet, D_001D5620, D_001D561C_003D81A0);
-    func_003D7C58((s32)&packet, D_001D5620, D_001D561C_003D81A0);
-    func_003D7C58((s32)&packet, D_001D5620, D_001D561C_003D81A0);
-    func_003D72A0(&packet, D_001D561C_003D81A0, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0, 0, 0);
-    func_003D72A0(&packet, D_001D5608_003D81A0, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0, 0, 0);
-    func_003D7C98(&packet, D_001D5620, 0x40, 0x40, 1, 6, 6, D_001D561C_003D81A0, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0,
+    copy_buffer_scaled((u8 **)&packet, bloom_blur_buffer_003D81A0, 0x80, 0x80, bloom_temp_buffer, 0x40, 0x40);
+    blur_buffer_64((s32)&packet, bloom_temp_buffer, bloom_blur_buffer_003D81A0);
+    blur_buffer_64((s32)&packet, bloom_temp_buffer, bloom_blur_buffer_003D81A0);
+    blur_buffer_64((s32)&packet, bloom_temp_buffer, bloom_blur_buffer_003D81A0);
+    clear_effect_rectangle(&packet, bloom_blur_buffer_003D81A0, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0, 0, 0);
+    clear_effect_rectangle(&packet, bloom_result_buffer_003D81A0, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0, 0, 0);
+    blend_four_samples(&packet, bloom_temp_buffer, 0x40, 0x40, 1, 6, 6, bloom_blur_buffer_003D81A0, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0,
                   0x400, 0x400, 0x10, 0, 0x410, 0x400, 0, 0x10, 0x400, 0x410, 0x10, 0x10, 0x410, 0x410);
-    func_003D7C98(&packet, D_001D561C_003D81A0, 0x40, 0x40, 1, 6, 6, D_001D5608_003D81A0, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0,
+    blend_four_samples(&packet, bloom_blur_buffer_003D81A0, 0x40, 0x40, 1, 6, 6, bloom_result_buffer_003D81A0, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0,
                   0x400, 0x400, 0x10, 0, 0x410, 0x400, 0, 0x10, 0x400, 0x410, 0x10, 0x10, 0x410, 0x410);
-    D_001D55F0 = (u8 *)packet - (u8 *)packet_start;
+    bloom_downsample_packet_size = (u8 *)packet - (u8 *)packet_start;
 }
 /* localdecomp:end func_003D81A0 */
 
 /* localdecomp:start func_003D88B8 */
 __asm__(".extern D_001D9360, 4");
-extern s32 D_001D5608_003D88B8, D_001D5620, D_001D561C_003D88B8, D_001D9360, D_001D55F4;
-extern u8 D_001D2A50[];
-extern void func_003D7668(u8 **, s32, s32, s32, s32, s32, s32);
-extern void func_003D7C08();
-extern void func_003D6F78(u8 **, s32, s32, s32, s32, s32, s32);
-/* Builds the fixed packet in D_001D2A50 that enlarges the blurred buffers again and draws the
-   result additively over the screen with strength D_001D9360, and stores its length in
-   D_001D55F4. */
-void func_003D88B8(void) {
-    u8 *packet = D_001D2A50;
-    func_003D7668(&packet, D_001D5608_003D88B8, 0x40, 0x40, D_001D5620, 0x80, 0x80);
-    func_003D7668(&packet, D_001D5620, 0x80, 0x80, D_001D561C_003D88B8, 0x100, 0x100);
-    func_003D7C08(&packet, D_001D561C_003D88B8, D_001D5620);
-    func_003D6F78(&packet, D_001D561C_003D88B8, 0x100, 0x100, 1, 0, D_001D9360);
-    D_001D55F4 = packet - D_001D2A50;
+extern s32 bloom_result_buffer_003D88B8, bloom_temp_buffer, bloom_blur_buffer_003D88B8, bloom_strength, bloom_composite_packet_size;
+extern u8 bloom_composite_packet[];
+extern void copy_buffer_scaled(u8 **, s32, s32, s32, s32, s32, s32);
+extern void blur_buffer_256();
+extern void draw_buffer_to_screen(u8 **, s32, s32, s32, s32, s32, s32);
+/* Builds the fixed packet in `bloom_composite_packet` that enlarges the blurred buffers again and draws the
+   result additively over the screen with strength `bloom_strength`, and stores its length in
+   `bloom_composite_packet_size`. */
+void glow_build_composite_chain(void) {
+    u8 *packet = bloom_composite_packet;
+    copy_buffer_scaled(&packet, bloom_result_buffer_003D88B8, 0x40, 0x40, bloom_temp_buffer, 0x80, 0x80);
+    copy_buffer_scaled(&packet, bloom_temp_buffer, 0x80, 0x80, bloom_blur_buffer_003D88B8, 0x100, 0x100);
+    blur_buffer_256(&packet, bloom_blur_buffer_003D88B8, bloom_temp_buffer);
+    draw_buffer_to_screen(&packet, bloom_blur_buffer_003D88B8, 0x100, 0x100, 1, 0, bloom_strength);
+    bloom_composite_packet_size = packet - bloom_composite_packet;
 }
 /* localdecomp:end func_003D88B8 */
 
 /* localdecomp:start func_003D8978 */
-extern s32 D_001D55F0;
-extern u32 *D_001DA050;
+extern s32 bloom_downsample_packet_size;
+extern u32 *packet_write_ptr;
 __asm__(".extern D_001D934C, 4");
-extern s32 D_001D934C;
-extern s32 D_001D0A50[];
-/* Queues the first blur packet (D_001D0A50) on the DMA list and sets D_001D934C to 0x6000. */
-void func_003D8978(void) {
-    D_001D934C = 0x6000;
-    D_001DA050[0] = (D_001D55F0 >> 4) | 0x30000000;
-    D_001DA050[1] = (u32)D_001D0A50;
-    D_001DA050[2] = 0;
-    D_001DA050[3] = (D_001D55F0 >> 4) | 0x50000000;
-    D_001DA050 += 4;
+extern s32 vram_top_reserved;
+extern s32 bloom_downsample_packet[];
+/* Queues the first blur packet (`bloom_downsample_packet`) on the DMA list and sets `vram_top_reserved` to 0x6000. */
+void glow_draw_blur(void) {
+    vram_top_reserved = 0x6000;
+    packet_write_ptr[0] = (bloom_downsample_packet_size >> 4) | 0x30000000;
+    packet_write_ptr[1] = (u32)bloom_downsample_packet;
+    packet_write_ptr[2] = 0;
+    packet_write_ptr[3] = (bloom_downsample_packet_size >> 4) | 0x50000000;
+    packet_write_ptr += 4;
 }
 /* localdecomp:end func_003D8978 */
 
 /* localdecomp:start func_003D89F8 */
 __asm__(".extern D_001D934C, 4");
-extern u32 *D_001DA050;
-extern s32 D_001D55F4;
-extern u8 D_001D2A50[];
-extern s32 D_001D934C;
-/* Queues the composite blur packet (D_001D2A50) on the DMA list and clears D_001D934C. */
-void func_003D89F8(void) {
-    D_001DA050[0] = (D_001D55F4 >> 4) | 0x30000000;
-    D_001DA050[1] = (u32)D_001D2A50;
-    D_001DA050[2] = 0;
-    D_001DA050[3] = (D_001D55F4 >> 4) | 0x50000000;
-    D_001D934C = 0;
-    D_001DA050 += 4;
+extern u32 *packet_write_ptr;
+extern s32 bloom_composite_packet_size;
+extern u8 bloom_composite_packet[];
+extern s32 vram_top_reserved;
+/* Queues the composite blur packet (`bloom_composite_packet`) on the DMA list and clears `vram_top_reserved`. */
+void glow_draw_composite(void) {
+    packet_write_ptr[0] = (bloom_composite_packet_size >> 4) | 0x30000000;
+    packet_write_ptr[1] = (u32)bloom_composite_packet;
+    packet_write_ptr[2] = 0;
+    packet_write_ptr[3] = (bloom_composite_packet_size >> 4) | 0x50000000;
+    vram_top_reserved = 0;
+    packet_write_ptr += 4;
 }
 /* localdecomp:end func_003D89F8 */
 
 /* localdecomp:start func_003D8A70 */
-extern s32 D_001A1ED0[];
+extern s32 gs_buffer_addresses[];
 /* Draws a white rectangle into the depth buffer, treated as a color frame, with a subtracting
-   blend, which inverts the stored depth; the depth buffer address comes from D_001A1ED0 word 2. */
-void func_003D8A70(unsigned long **packet, s32 width, s32 height, s32 buffer_width, s32 x0, s32 y0, s32 x1, s32 y1) {
+   blend, which inverts the stored depth; the depth buffer address comes from `gs_buffer_addresses` word 2. */
+void front_emit_invert_depth(unsigned long **packet, s32 width, s32 height, s32 buffer_width, s32 x0, s32 y0, s32 x1, s32 y1) {
     *(*packet)++ = 0x7000000000000001UL;
     *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
     *(*packet)++ = 0;
@@ -234,11 +236,11 @@ void func_003D8A70(unsigned long **packet, s32 width, s32 height, s32 buffer_wid
     *(*packet)++ = 0x19;
     *(*packet)++ = ((long)(width - 1) << 16) | ((long)(height - 1) << 48);
     *(*packet)++ = 0x41;
-    *(*packet)++ = ((long)D_001A1ED0[2] >> 13) | ((long)buffer_width << 16) | 0xFF00000001000000UL;
+    *(*packet)++ = ((long)gs_buffer_addresses[2] >> 13) | ((long)buffer_width << 16) | 0xFF00000001000000UL;
     *(*packet)++ = 0x4D;
     *(*packet)++ = 0x30802;
     *(*packet)++ = 0x48;
-    *(*packet)++ = (D_001A1ED0[2] >> 13) | 0x31000000 | 0x100000000UL;
+    *(*packet)++ = (gs_buffer_addresses[2] >> 13) | 0x31000000 | 0x100000000UL;
     *(*packet)++ = 0x4F;
     *(*packet)++ = 0x80000000A4UL;
     *(*packet)++ = 0x43;
@@ -252,7 +254,7 @@ void func_003D8A70(unsigned long **packet, s32 width, s32 height, s32 buffer_wid
     *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
     *(*packet)++ = 0;
     *(*packet)++ = 0x3F;
-    *(*packet)++ = (D_001A1ED0[2] >> 13) | 0x31000000;
+    *(*packet)++ = (gs_buffer_addresses[2] >> 13) | 0x31000000;
     *(*packet)++ = 0x4F;
     *(*packet)++ = 0;
     *(*packet)++ = 0x3F;
@@ -260,19 +262,19 @@ void func_003D8A70(unsigned long **packet, s32 width, s32 height, s32 buffer_wid
 /* localdecomp:end func_003D8A70 */
 
 /* localdecomp:start func_003D8D50 */
-extern s32 D_001A1ED0[];
+extern s32 gs_buffer_addresses[];
 /* Reads the depth buffer back as a texture and draws it into the frame in 32 narrow columns
    through a write mask, probably moving depth bits into the alpha channel. The flag picks the
    texture register value and vertex alpha (0x40 or 0x80). */
-void func_003D8D50(unsigned long **packet, s32 flag) {
+void front_emit_depth_to_alpha(unsigned long **packet, s32 flag) {
     s32 i;
     s32 column_x, column_u;
     long step_x, step_u; /* steps kept in registers, not folded into the adds */
     *(*packet)++ = 0x8000000000000001UL;
     *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
-    *(*packet)++ = (D_001A1ED0[1] >> 13) | 0x2080000 | 0x3FFF00000000UL;
+    *(*packet)++ = (gs_buffer_addresses[1] >> 13) | 0x2080000 | 0x3FFF00000000UL;
     *(*packet)++ = 0x4D;
-    *(*packet)++ = (D_001A1ED0[2] >> 13) | 0x31000000 | 0x100000000UL;
+    *(*packet)++ = (gs_buffer_addresses[2] >> 13) | 0x31000000 | 0x100000000UL;
     *(*packet)++ = 0x4F;
     *(*packet)++ = 0x30000;
     *(*packet)++ = 0x48;
@@ -285,11 +287,11 @@ void func_003D8D50(unsigned long **packet, s32 flag) {
     *(*packet)++ = 0;
     *(*packet)++ = 0x15;
     if (flag) {
-        *(*packet)++ = (D_001A1ED0[2] >> 8) | 0x2B220000 | 0x680000000UL;
+        *(*packet)++ = (gs_buffer_addresses[2] >> 8) | 0x2B220000 | 0x680000000UL;
         *(*packet)++ = 7;
     } else {
         *(*packet)++ = 7;
-        *(*packet)++ = (D_001A1ED0[2] >> 8) | 0x2B220000 | 0xE80000000UL;
+        *(*packet)++ = (gs_buffer_addresses[2] >> 8) | 0x2B220000 | 0xE80000000UL;
     }
     *(*packet)++ = 0x2400000000000001UL;
     *(*packet)++ = 1;

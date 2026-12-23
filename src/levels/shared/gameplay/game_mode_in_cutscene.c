@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d6694.h"
 
 typedef struct {
     s32 id;
@@ -6,25 +11,25 @@ typedef struct {
     u8 b16;
     u8 b17;
     u8 pad18[2];
-} Slot_004B6C98;
+} VendorPriceSlot;
 typedef struct {
     u8 pad0[128];
     s32 cur;
     u8 pad84[188];
-    Slot_004B6C98 slots[79];
+    VendorPriceSlot slots[79];
     u8 pad76C[16];
     s32 unk77C;
-} S_00244740;
+} VendorScreenState;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} S_002C5640;
+} VendorPricedRow;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} Info_004B6C98;
+} VendorPriceRow;
 typedef struct {
     u8 active;
     u8 pad[0xEF];
@@ -75,18 +80,18 @@ typedef struct {
 } Ent4BD808;
 
 /* localdecomp:start func_L01_004BA800 */
-extern s32 D_L01_001D6690;
-extern s32 D_L01_001D6694;
+extern s32 game_mode_requested;
+extern s32 game_mode_current;
 __asm__(".extern D_L01_001D6690, 16");
 __asm__(".extern D_L01_001D6694, 16");
 
-/* Returns 1 if the value at D_L01_001D6690 or the game mode D_L01_001D6694 is 2 (cutscene),
+/* Returns 1 if the value at `game_mode_requested` or the game mode `game_mode_current` is 2 (cutscene),
    otherwise 0. */
-s32 func_L01_004BA800(void) {
+s32 game_mode_in_cutscene(void) {
     s32 in_cutscene;
 
     in_cutscene = 0;
-    if (D_L01_001D6690 == 2 || D_L01_001D6694 == 2) {
+    if (game_mode_requested == 2 || game_mode_current == 2) {
         in_cutscene = 1;
     }
     return in_cutscene;
@@ -98,28 +103,28 @@ s32 func_L01_004BA800(void) {
 
 
 
-extern S_00244740 D_L01_002446C0[];
-extern u8 D_001425C0[];
-extern S_002C5640 D_L01_002C5600[];
-extern s32 func_L01_00419E60(Info_004B6C98 *, s32, s32);
+extern VendorScreenState vendor_screen[];
+extern u8 item_weapon_rows[];
+extern VendorPricedRow weapon_table_l01[];
+extern s32 weapon_row_at_level(VendorPriceRow *, s32, s32);
 
 /* Returns the price of the highlighted vendor row: the level-5 row for an upgrade entry,
    otherwise the item's current row (0 if the entry's byte +0x10 is set), with 10% off when the
    menu word at +0x77C is set. */
-s32 func_L01_004BA830(void) {
-    Info_004B6C98 info;
+s32 vendor_price(void) {
+    VendorPriceRow info;
     s32 price = 0;
-    s32 cursor = D_L01_002446C0[0].cur;
+    s32 cursor = vendor_screen[0].cur;
 
-    if (D_L01_002446C0[0].slots[cursor].b17 != 0) {
+    if (vendor_screen[0].slots[cursor].b17 != 0) {
         price = 0;
-        if (func_L01_00419E60(&info, D_L01_002446C0[0].slots[cursor].id, 5) != 0) {
+        if (weapon_row_at_level(&info, vendor_screen[0].slots[cursor].id, 5) != 0) {
             price = info.value;
         }
-    } else if (D_L01_002446C0[0].slots[cursor].b16 == 0) {
-        price = (D_001425C0[D_L01_002446C0[0].slots[cursor].id])[D_L01_002C5600].value;
+    } else if (vendor_screen[0].slots[cursor].b16 == 0) {
+        price = (item_weapon_rows[vendor_screen[0].slots[cursor].id])[weapon_table_l01].value;
     }
-    if (D_L01_002446C0[0].unk77C != 0) {
+    if (vendor_screen[0].unk77C != 0) {
         price = price * 9 / 10;
     }
     return price;
@@ -145,14 +150,14 @@ typedef struct {
 
 /* Fills vendor row `row` with `item`; `is_ammo` marks an ammo row and `is_upgrade` an upgrade
    row. */
-void func_L01_004BA8F8(s32 row, s32 item, u8 is_ammo, u8 is_upgrade) {
-    ((T_004BA8F8 *)D_L01_002446C0)->e[row].id = item;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[row].b4 = is_ammo;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[row].b18 = 0;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[row].f12 = 0xCDB;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[row].b16 = 0;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[row].f8 = 0;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[row].b17 = is_upgrade;
+void vendor_row_set(s32 row, s32 item, u8 is_ammo, u8 is_upgrade) {
+    ((T_004BA8F8 *)vendor_screen)->e[row].id = item;
+    ((T_004BA8F8 *)vendor_screen)->e[row].b4 = is_ammo;
+    ((T_004BA8F8 *)vendor_screen)->e[row].b18 = 0;
+    ((T_004BA8F8 *)vendor_screen)->e[row].f12 = 0xCDB;
+    ((T_004BA8F8 *)vendor_screen)->e[row].b16 = 0;
+    ((T_004BA8F8 *)vendor_screen)->e[row].f8 = 0;
+    ((T_004BA8F8 *)vendor_screen)->e[row].b17 = is_upgrade;
 }
 /* localdecomp:end func_L01_004BA8F8 */
 
@@ -166,40 +171,40 @@ typedef struct {
     u8 b17;
     u8 b18;
     u8 b19;
-} E_004BA940;
+} VendorListEntry;
 typedef struct {
     u8 p0[320];
-    E_004BA940 e[76];
+    VendorListEntry e[76];
 } B_004BA940;
-extern S_00244740 D_L01_002446C0[];
+extern VendorScreenState vendor_screen[];
 
 /* Fills vendor row `row` with a special entry: kind 0 sets bytes +4 and +0x12, kind 1 sets byte
    +0x13. */
-void func_L01_004BA940(s32 row, s32 kind) {
-    (*(B_004BA940 *)&D_L01_002446C0).e[row].type = kind;
-    (*(B_004BA940 *)&D_L01_002446C0).e[row].b4 = kind == 0;
-    (*(B_004BA940 *)&D_L01_002446C0).e[row].b18 = kind == 0;
-    (*(B_004BA940 *)&D_L01_002446C0).e[row].b19 = kind == 1;
-    (*(B_004BA940 *)&D_L01_002446C0).e[row].b16 = 0;
-    (*(B_004BA940 *)&D_L01_002446C0).e[row].w12 = 0xCDB;
-    (*(B_004BA940 *)&D_L01_002446C0).e[row].b17 = 0;
+void vendor_special_rows_set(s32 row, s32 kind) {
+    (*(B_004BA940 *)&vendor_screen).e[row].type = kind;
+    (*(B_004BA940 *)&vendor_screen).e[row].b4 = kind == 0;
+    (*(B_004BA940 *)&vendor_screen).e[row].b18 = kind == 0;
+    (*(B_004BA940 *)&vendor_screen).e[row].b19 = kind == 1;
+    (*(B_004BA940 *)&vendor_screen).e[row].b16 = 0;
+    (*(B_004BA940 *)&vendor_screen).e[row].w12 = 0xCDB;
+    (*(B_004BA940 *)&vendor_screen).e[row].b17 = 0;
 }
 /* localdecomp:end func_L01_004BA940 */
 
 /* localdecomp:start func_L01_004BA990 */
-extern S_002C5640 D_L01_002C5600[];
+extern VendorPricedRow weapon_table_l01[];
 
-extern u8 D_001425C0[];
-extern void func_L01_00419248(s32);
+extern u8 item_weapon_rows[];
+extern void vendor_stock_add(s32);
 
 /* Adds to the vendor stock every item, except item 9, whose current weapon row has a nonzero
    first byte. */
-void func_L01_004BA990(void) {
+void vendor_stock_add_upgrades(void) {
     s32 item;
     for (item = 0; item < 156; item++) {
-        u8 *row_index = &D_001425C0[item];
-        if (item != 9 && ((Ent4B6DF8 *)&D_L01_002C5600)[*row_index].active) {
-            func_L01_00419248(item);
+        u8 *row_index = &item_weapon_rows[item];
+        if (item != 9 && ((Ent4B6DF8 *)&weapon_table_l01)[*row_index].active) {
+            vendor_stock_add(item);
         }
     }
 }

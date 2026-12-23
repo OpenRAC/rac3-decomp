@@ -1,24 +1,26 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L02_0034C308 (src/levels/02_florana/L02_003484D8.c) */
 #include "vu0.h"
-typedef struct Vec_3484D8 {
+typedef struct FloranaVec4 {
     f32 x, y, z, w;
-} __attribute__((aligned(16))) Vec_3484D8;
-typedef struct Moby_3484D8 Moby_3484D8;
-typedef struct Pv_3484D8 Pv_3484D8;
-typedef struct Cls_3484D8 {
+} __attribute__((aligned(16))) FloranaVec4;
+typedef struct FloranaEnemyMoby FloranaEnemyMoby;
+typedef struct FloranaEnemyVars FloranaEnemyVars;
+typedef struct FloranaEnemyMobyClass {
     u8 pad0[0x10];
     s32 i010;
     u8 pad14[0x44 - 0x14];
     u16 H044;
-} Cls_3484D8;
-struct Moby_3484D8 {
+} FloranaEnemyMobyClass;
+struct FloranaEnemyMoby {
      u8 pad0[0x10];
-     Vec_3484D8 pos;
+     FloranaVec4 pos;
      u8 b020;
      u8 pad21[3];
-     Cls_3484D8 *p024;
+     FloranaEnemyMobyClass *p024;
      u8 pad28[0x34 - 0x28];
      union { u16 H; u8 b; } u34;
      u8 pad36[0x42 - 0x36];
@@ -27,7 +29,7 @@ struct Moby_3484D8 {
      u8 pad44[0x60 - 0x44];
      u8 b060;
      u8 pad61[0x68 - 0x61];
-     Pv_3484D8 *pv;
+     FloranaEnemyVars *pv;
      u8 pad6C[0x94 - 0x6C];
      u8 b094;
      u8 b095;
@@ -40,15 +42,15 @@ struct Moby_3484D8 {
      u8 padAC[0xBC - 0xAC];
      u8 bBC;
      u8 padBD[3];
-     Vec_3484D8 vC0;
-     Vec_3484D8 vD0;
-     Vec_3484D8 vE0;
+     FloranaVec4 vC0;
+     FloranaVec4 vD0;
+     FloranaVec4 vE0;
      s32 iF0;
      s32 iF4;
      f32 fF8;
      u8 padFC[4];
 };
-struct Pv_3484D8 {
+struct FloranaEnemyVars {
      u8 pad0[0x40];
      f32 f040;
      u8 b044;
@@ -69,8 +71,8 @@ struct Pv_3484D8 {
      u8 x160[0x17B - 0x160];
      u8 b17B;
      u8 pad17C[0x220 - 0x17C];
-     Vec_3484D8 v220;
-     Moby_3484D8 *m230;
+     FloranaVec4 v220;
+     FloranaEnemyMoby *m230;
      s16 h234;
      u8 pad236[0x2D0 - 0x236];
      s32 i2D0;
@@ -78,15 +80,15 @@ struct Pv_3484D8 {
      s16 h2D6;
      s32 i2D8;
      s32 i2DC;
-     Moby_3484D8 *m2E0;
+     FloranaEnemyMoby *m2E0;
      u8 pad2E4[0x958 - 0x2E4];
      f32 f958;
      u8 pad95C[0x9D8 - 0x95C];
      f32 f9D8;
      u8 pad9DC[0x9F0 - 0x9DC];
-     Vec_3484D8 v9F0;
-     Vec_3484D8 vA00;
-     Vec_3484D8 vA10;
+     FloranaVec4 v9F0;
+     FloranaVec4 vA00;
+     FloranaVec4 vA10;
      s32 iA20;
      u8 xA24[8];
      s32 iA2C;
@@ -110,15 +112,15 @@ struct Pv_3484D8 {
      s32 iA74;
      s32 iA78;
      u8 padA7C[4];
-     Vec_3484D8 vA80;
-     Vec_3484D8 vA90;
-     Vec_3484D8 vAA0;
+     FloranaVec4 vA80;
+     FloranaVec4 vA90;
+     FloranaVec4 vAA0;
      u8 padAB0[0x10];
      s32 iAC0;
      u8 padAC4[0xAD0 - 0xAC4];
-     Moby_3484D8 *mAD0;
+     FloranaEnemyMoby *mAD0;
      u8 padAD4[0xAF0 - 0xAD4];
-     Vec_3484D8 vAF0;
+     FloranaVec4 vAF0;
      s32 iB00;
      s32 iB04;
      s32 iB08;
@@ -130,19 +132,19 @@ struct Pv_3484D8 {
      u8 padB20[4];
      s32 iB24;
 };
-extern Moby_3484D8 *D_L02_001DEA1C;
+extern FloranaEnemyMoby *moby_array_base_l02_us;
 extern f32 D_L02_001DCFB0_0034B348;
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
 extern void func_00388830(void *, void *, f32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_0044CB08(void *, void *, s32, s32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L01_004A6DF8(void *, s32);
-s32 func_L02_0034B348(void *);
-void func_L01_0044CB08(void *, void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_attach_to_joint(void *, void *, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_sounds_stop(void *, s32);
+s32 florana_enemy_init(void *);
+void moby_attach_to_joint(void *, void *, s32, s32);
 
 /* localdecomp:start func_L02_0034B348 */
 typedef struct S_0034C308 {
@@ -229,12 +231,12 @@ typedef struct S_0034C308 {
 } S_0034C308;
 
 extern void *func_003BCFB0(s32, s32);
-extern void func_L01_00452E70(void *, void *);
-extern u8 D_L02_001E80E0[];
+extern void moby_follow_parent(void *, void *);
+extern u8 coll_hit_point_florana_us[];
 __asm__(".extern D_L02_001E80E0, 16");
 __asm__(".extern D_L02_001DCFB0_0034B348, 4");
 
-s32 func_L02_0034B348(void *arg) {
+s32 florana_enemy_init(void *arg) {
     u8 *o = arg;
     S_0034C308 *p = *(S_0034C308 **)(o + 0x68);
     vu0_v4 v;
@@ -242,11 +244,11 @@ s32 func_L02_0034B348(void *arg) {
 
     if (func_0037E1D8(2) != 0) *(u16 *)(o + 0x34) |= 0x8000;
     if (p->iB10 != -1) {
-        p->pB14 = (u8 *)D_L02_001DEA1C + (p->iB10 << 8);
+        p->pB14 = (u8 *)moby_array_base_l02_us + (p->iB10 << 8);
         *(u16 *)(p->pB14 + 0x34) |= 0x41;
         *(u16 *)(p->pB14 + 0x34) &= 0xEFFF;
         *(s32 *)(p->pB14 + 0x98) = 0;
-        func_L01_004A6DF8(p->pB14, 1);
+        moby_sounds_stop(p->pB14, 1);
     }
     p->vA00 = *(vu0_v4 *)(o + 0x10);
     p->b170 = 0x1E;
@@ -282,7 +284,7 @@ s32 func_L02_0034B348(void *arg) {
     p->b1DA = 0;
     p->f7C = a;
     p->iAC = p->iB20;
-    func_L01_00458A70(o, 0.011111111f, D_L02_001DCFB0_0034B348 * 0.016666668f, 0.0069813174f, 0.20943953f);
+    walker_set_params(o, 0.011111111f, D_L02_001DCFB0_0034B348 * 0.016666668f, 0.0069813174f, 0.20943953f);
     p->b58 = 0x14;
     p->b5A = 0xE;
     *(u16 *)(o + 0x7C) = 1 << func_0037E1D8(3);
@@ -295,11 +297,11 @@ s32 func_L02_0034B348(void *arg) {
     p->b3F = 0;
     p->b3E = 1;
     p->m2E0 = func_003BCFB0(0x175C, 0x80);
-    func_L01_00452E70(p->m2E0, o);
+    moby_follow_parent(p->m2E0, o);
     *(void **)(p->m2E0 + 0xB8) = o;
-    func_L01_0044CB08(o, p->m2E0, 0, 0);
+    moby_attach_to_joint(o, p->m2E0, 0, 0);
     *(u16 *)(p->m2E0 + 0x32) = *(u16 *)(o + 0x32);
-    func_L01_00441FB8(o, 4, 0);
+    moby_set_state(o, 4, 0);
     if (o[0x43] != 5) func_003BE4F0(o, 5, func_0037E208(0, 10), 0);
     if (p->iA30 != -1) {
         p->iA34 = 1;
@@ -307,26 +309,26 @@ s32 func_L02_0034B348(void *arg) {
     }
     if (p->iA34 != 0) {
         s32 r;
-        func_L01_00441FB8(o, 1, -1);
+        moby_set_state(o, 1, -1);
         r = func_0037E208(1, 4) * 3;
         if (o[0x43] != 0x1C) func_003BE4F0(o, 0x1C, r, func_0037E208(0, 10));
     }
     if (p->iA54 != -1) {
-        func_L01_00441FB8(o, 5, -1);
+        moby_set_state(o, 5, -1);
         if (o[0x43] != 5) func_003BE4F0(o, 5, func_0037E208(0, 10), 0);
     }
     if (p->iA60 != 0) {
         if (o[0x43] != 0xD) func_003BE4F0(o, 0xD, 0, 0);
-        func_L01_00441FB8(o, 0x17, -1);
+        moby_set_state(o, 0x17, -1);
         func_00388830(&v, o + 0xE0, -1.0f);
         vec_add_ab(&v, &v, o + 0x10);
-        if (func_003CE740(o + 0x10, &v, 0, o, 0) != 0) *(vu0_v4 *)(o + 0x10) = *(vu0_v4 *)D_L02_001E80E0;
+        if (func_003CE740(o + 0x10, &v, 0, o, 0) != 0) *(vu0_v4 *)(o + 0x10) = *(vu0_v4 *)coll_hit_point_florana_us;
     }
     if (p->iA58 != 0) {
         *(u16 *)(o + 0x34) = (*(u16 *)(o + 0x34) | 0x41) & 0xEFFF;
         *(s32 *)(o + 0x98) = 0;
-        func_L01_004A6DF8(o, 1);
-        func_L01_00441FB8(o, 0x1A, -1);
+        moby_sounds_stop(o, 1);
+        moby_set_state(o, 0x1A, -1);
     }
     return 0;
 }

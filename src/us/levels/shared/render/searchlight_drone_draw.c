@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_003ABBD8 (src/levels/shared/L19_003ABAE8.c): 50.3333 -> 60, 25 -> 30, 4 -> 5, 8 -> 10 */
 #include "vu0.h"
@@ -9,7 +11,7 @@ typedef struct {
     s32 w78;
     u8 pad7C[0x96 - 0x7C];
     u16 h96;
-} S_003ABAE8;
+} SearchlightColourMoby;
 
 /* localdecomp:start func_L19_003AA000 */
 #include "vu0.h"
@@ -19,8 +21,8 @@ typedef struct {
     s32 col[4];
     f32 uv[4][2];
     long zero, tex, prim, mode;
-} Pkt_003ABBD8;
-extern s32 D_L19_001DF240;
+} SearchlightQuadPacket;
+extern s32 frame_counter_thran_us;
 extern f32 D_L19_002BDC30_003AA000[][4];
 extern f32 D_L19_001DE5A8_003AA000[] __attribute__((section(".sdata")));
 __asm__(".extern D_L19_001DE5A8_003AA000, 4");
@@ -33,15 +35,15 @@ typedef struct {
     s32 w274;
     u8 pad278[0x27C - 0x278];
     s32 w27C;
-} V_003ABBD8;
+} SearchlightDrawVars;
 typedef struct {
     u8 pad0[0x68];
-    V_003ABBD8 *pv;
+    SearchlightDrawVars *pv;
     u8 pad6C[0x95 - 0x6C];
     u8 b95;
-} O_003ABBD8;
+} SearchlightDrawMoby;
 
-void func_L19_003AA000(O_003ABBD8 *obj) {
+void searchlight_drone_draw(SearchlightDrawMoby *obj) {
     extern long fe_func_00389598(s32);
     extern void fe_func_003C2F58(void *, s32, void *);
     extern void fe_func_003C2EC0(void *, s32, void *);
@@ -54,12 +56,12 @@ void func_L19_003AA000(O_003ABBD8 *obj) {
     extern f32 fe_func_003824E0(f32, f32);
     extern f32 fe_func_003C3D30(void *, s32, s32, f32);
     extern void fe_func_003D2DA0(void *, void *, s32);
-    extern void func_L01_0045FEC8(void *, void *, void *, s32, s32, s32, s32, s32, s32);
-    V_003ABBD8 *pv = obj->pv;
-    Pkt_003ABBD8 pa;
+    extern void particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+    SearchlightDrawVars *pv = obj->pv;
+    SearchlightQuadPacket pa;
     vu0_v4 mtx[4];
     vu0_v4 pos;
-    Pkt_003ABBD8 pb;
+    SearchlightQuadPacket pb;
     f32 strength, zero;
     s32 i, k, t;
     long tex;
@@ -80,7 +82,7 @@ void func_L19_003AA000(O_003ABBD8 *obj) {
         pa.uv[3][1] = 1.0f;
         for (i = 3; i < 6; i++) {
             fe_func_003C2F58(obj, i, &mtx[0]);
-            t = abs_asm(20 - D_L19_001DF240 % 40);
+            t = abs_asm(20 - frame_counter_thran_us % 40);
             fe_func_003D9508(&mtx[0], 6, 0x40000080, 1, (f32)t * 0.02f + 0.1f, 0.08f, 0.0f);
         }
     }
@@ -163,8 +165,8 @@ void func_L19_003AA000(O_003ABBD8 *obj) {
                 t1 = T[1];
                 t2 = T[2];
                 t3 = T[3];
-                d = fe_func_0038D0B0(fe_func_0038DB48(u + (f32)((D_L19_001DF240 >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
-                e = fe_func_0038D0B0(fe_func_0038DB48(v + (f32)((D_L19_001DF240 >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
+                d = fe_func_0038D0B0(fe_func_0038DB48(u + (f32)((frame_counter_thran_us >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
+                e = fe_func_0038D0B0(fe_func_0038DB48(v + (f32)((frame_counter_thran_us >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
                 f = fe_func_0038D098(fe_func_0038DB48(u));
                 s = fe_func_0038D0B0(fe_func_0038DB48(v));
                 w = pv->f25C * 0.5f * (f * 0.2f + 0.7f);
@@ -202,7 +204,7 @@ void func_L19_003AA000(O_003ABBD8 *obj) {
         for (q = 0; q < 4; q++) {
             f32 ff, h;
             s32 col;
-            ff = (f32)((D_L19_001DF240 + (q * 30) / 4) % 30) / 30.0f;
+            ff = (f32)((frame_counter_thran_us + (q * 30) / 4) % 30) / 30.0f;
             pos.x = 0.0f;
             pos.y = 0.0f;
             pos.w = 1.0f;
@@ -223,7 +225,7 @@ void func_L19_003AA000(O_003ABBD8 *obj) {
             pa.col[0] = col;
             fe_func_003D2DA0(&pa, &mtx[0], 0);
         }
-        t = abs_asm(10 - D_L19_001DF240 % 20);
+        t = abs_asm(10 - frame_counter_thran_us % 20);
         pos = mtx[3];
         fe_func_003D9508(&pos, 6, 0x40804000, 1, (f32)t * 0.01f + 0.05f, 0.08f, 0.0f);
         pos = mtx[3];
@@ -244,7 +246,7 @@ void func_L19_003AA000(O_003ABBD8 *obj) {
             vec_add_ab(&pb.v[2], &pos, &pb.v[0]);
             pb.v[2].x += fe_func_0038D098(angle) * 0.5f;
             pb.v[2].y += fe_func_0038D0B0(angle) * 0.5f;
-            func_L01_0045FEC8(&pb.v[2], &pb.v[0], &pb.v[1], 0x30808080, 0x20808080, 5, 10, 10, -1);
+            particle_spawn_three_phase(&pb.v[2], &pb.v[0], &pb.v[1], 0x30808080, 0x20808080, 5, 10, 10, -1);
         }
     }
 }

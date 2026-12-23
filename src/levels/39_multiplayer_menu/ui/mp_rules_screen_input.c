@@ -1,9 +1,12 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_rules_screen_input.h"
 
 /* localdecomp:start func_L39_0068D6D8 */
 /*
  * mp_rules_screen_input: Handles one menu event for the rules page (screen 1, vtable
- * D_L39_0047C520). It finds the local player's slot in the room's player table (D_L39_00241640,
+ * `mp_rules_screen_vtable`). It finds the local player's slot in the room's player table (`mp_match_settings_ptr`,
  * eight ids) and returns 0 when there is none. Unless the player's state is 5, the player is
  * signed out or the game has started (slot 0 state 7 or more), or the event is Cross (7), the
  * event goes to mp_menu_input and its result is returned. In the other cases it asks for back
@@ -24,22 +27,22 @@ typedef struct {
     s16 eF0[8];
 } S_0068D6D8_p;
 
-extern S_0068D6D8_g D_001A5CD0;
+extern S_0068D6D8_g mp_network_state;
 __asm__(".extern D_L39_00241640, 16");
-extern S_0068D6D8_p *D_L39_00241640;
-extern u8 *D_001DC204_sda;
+extern S_0068D6D8_p *mp_match_settings_ptr;
+extern u8 *mp_menu_manager_sda;
 __asm__(".extern D_L39_00247914, 16");
-extern u8 *D_L39_00247914;
-extern s32 func_L39_0068AEF8(void *, s32);
+extern u8 *mp_menu_manager;
+extern s32 mp_menu_input(void *, s32);
 
-s32 func_L39_0068D6D8(void *menu, s32 event)
+s32 mp_rules_screen_input(void *menu, s32 event)
 {
     s32 slot_index = -1;
     s32 i;
     u8 *manager;
 
     for (i = 0; i < 8; i++) {
-        if (D_L39_00241640->eE0[i] == D_001A5CD0.w8) {
+        if (mp_match_settings_ptr->eE0[i] == mp_network_state.w8) {
             slot_index = i;
             break;
         }
@@ -47,13 +50,13 @@ s32 func_L39_0068D6D8(void *menu, s32 event)
     if (slot_index < 0) {
         return 0;
     }
-    if ((D_L39_00241640 == 0 || D_L39_00241640->eF0[slot_index] != 5) && D_001A5CD0.b169 == 0 && D_001A5CD0.w2EC == 0) {
-        if ((D_L39_00241640 == 0 || D_L39_00241640->eF0[0] < 7) && event != 7) {
-            return func_L39_0068AEF8(menu, event) != 0;
+    if ((mp_match_settings_ptr == 0 || mp_match_settings_ptr->eF0[slot_index] != 5) && mp_network_state.b169 == 0 && mp_network_state.w2EC == 0) {
+        if ((mp_match_settings_ptr == 0 || mp_match_settings_ptr->eF0[0] < 7) && event != 7) {
+            return mp_menu_input(menu, event) != 0;
         }
-        manager = D_L39_00247914;
+        manager = mp_menu_manager;
     } else {
-        manager = D_001DC204_sda;
+        manager = mp_menu_manager_sda;
     }
     *(s32 *)(manager + 0x284) = 0x2C;
     return 1;

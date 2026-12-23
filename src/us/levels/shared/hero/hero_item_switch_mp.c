@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00640738 (src/levels/shared/L39_0063EE68.c): the 60 Hz timer arguments 50 and 90 (PAL 42, 75) */
 /* localdecomp:start func_L39_0063DEC8 */
@@ -6,16 +8,16 @@ typedef union {
     u8 b[8];
     u16 h[4];
     u32 w[2];
-} Buf_0063DEC8;
+} ItemSwitchValueBuf;
 
-typedef struct { u8 pad0[0xC]; u8 b0C; } N_0063DEC8;
-typedef struct { u8 pad0[0x24]; N_0063DEC8 *p24; } M_0063DEC8;
-typedef struct { u8 pad0[0x1A4]; u32 w1A4; } P_0063DEC8;
+typedef struct { u8 pad0[0xC]; u8 b0C; } ItemSwitchMobyClass;
+typedef struct { u8 pad0[0x24]; ItemSwitchMobyClass *p24; } ItemSwitchMoby;
+typedef struct { u8 pad0[0x1A4]; u32 w1A4; } ItemSwitchPad;
 typedef struct { u8 pad0[0x34]; s32 w34; } Q_0063DEC8;
 
 typedef struct {
-    M_0063DEC8 *p00;
-    M_0063DEC8 *p04;
+    ItemSwitchMoby *p00;
+    ItemSwitchMoby *p04;
     u8 pad08[0x11];
     u8 b19;
     u8 b1A;
@@ -86,8 +88,8 @@ typedef struct {
     u8 pad2500[0x1C];
     s32 w251C;
     u8 pad2520[0x14];
-    P_0063DEC8 *p2534;
-} S_0063DEC8;
+    ItemSwitchPad *p2534;
+} MpHeroItemState;
 
 typedef struct {
     u8 pad00[4];
@@ -102,30 +104,30 @@ typedef struct {
 } E_0063DEC8;
 
 __asm__(".extern D_L39_0024BAC8, 16");
-extern u32 D_L39_0024BAC8;
-extern u8 D_L39_00480820[];
-extern u8 D_L39_00480821[];
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_004998A1[];
-extern u8 D_L39_00483AC0[];
-extern E_0063DEC8 D_L39_0049C950[];
+extern u32 mp_menu_frame_count_us;
+extern u8 hero_value16_decode_table_us[];
+extern u8 hero_value16_spare_handle_us[];
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_value_spare_handle_us[];
+extern u8 hero_weapon_bits_decode_table_us[];
+extern E_0063DEC8 mp_weapon_table_us[];
 
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
-extern s32 func_L39_00637548(void *);
-extern s32 func_L39_00646268(void *, s32);
-extern s32 func_L01_0040BAF0(void *);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern s32 hero_camera_option_active_mp_us(void *);
+extern s32 hero_weapon_upgraded_mp(void *, s32);
+extern s32 fast_subtract_rotations_cf(void *);
 extern void func_L39_0061F590(void *);
-extern s32 func_L39_005B24C8(s32, s32);
-extern void func_L39_0061FAE8(void *);
+extern s32 rand_int_mp_us(s32, s32);
+extern void hero_fire_anim_stop_mp(void *);
 extern s32 func_L01_00490CF0_0063DEC8(s32);
 extern void func_L01_003EC700_0063DEC8(s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 
-static __inline__ E_0063DEC8 *FindE_0063DEC8(S_0063DEC8 *s, s32 i) {
-    if (func_L39_00646268(s, i)) {
-        return &D_L39_0049C950[D_L39_0049C950[i].b21];
+static __inline__ E_0063DEC8 *FindE_0063DEC8(MpHeroItemState *s, s32 i) {
+    if (hero_weapon_upgraded_mp(s, i)) {
+        return &mp_weapon_table_us[mp_weapon_table_us[i].b21];
     }
-    return &D_L39_0049C950[i];
+    return &mp_weapon_table_us[i];
 }
 
 /* Store v into the protected variable whose handle byte is *h. The key multiply reads hk, a second
@@ -133,7 +135,7 @@ static __inline__ E_0063DEC8 *FindE_0063DEC8(S_0063DEC8 *s, s32 i) {
    *h == 0 test) and uses it for nothing else; see docs/game/protected-values.md. */
 static __inline__ void SetA_0063DEC8(u8 *h, u32 v) {
     u8 *hk = h;
-    Buf_0063DEC8 buf;
+    ItemSwitchValueBuf buf;
     u32 k;
     s32 o;
     s32 id;
@@ -141,25 +143,25 @@ static __inline__ void SetA_0063DEC8(u8 *h, u32 v) {
     u8 *p;
 
     if (*h == 0) {
-        *h = ++D_L39_00480820[0];
+        *h = ++hero_value16_decode_table_us[0];
     } else {
         u8 t = *h;
-        *h = D_L39_00480821[0];
-        D_L39_00480821[0] = t;
+        *h = hero_value16_spare_handle_us[0];
+        hero_value16_spare_handle_us[0] = t;
     }
-    k = ((u32 *)D_L39_00480820)[((u32)hk * D_L39_0024BAC8) % 0x182];
+    k = ((u32 *)hero_value16_decode_table_us)[((u32)hk * mp_menu_frame_count_us) % 0x182];
     o = ((u32)h - *h) & 7;
     buf.w[0] = (u32)h ^ k;
     buf.w[1] = ((v & 0xFFFF) | (v << 16)) ^ k;
     id = *h + 1;
     p = buf.b;
     for (i = 0; i < 24; i += 3) {
-        D_L39_00480820[((o + i) & 7) * 0xC1 + id] = *p++;
+        hero_value16_decode_table_us[((o + i) & 7) * 0xC1 + id] = *p++;
     }
 }
 
 static __inline__ void SetAVN_0063DEC8(u8 *h, u32 v) {
-    Buf_0063DEC8 buf;
+    ItemSwitchValueBuf buf;
     u32 k;
     s32 o;
     s32 id;
@@ -167,27 +169,27 @@ static __inline__ void SetAVN_0063DEC8(u8 *h, u32 v) {
     u8 *p;
 
     if (*h == 0) {
-        *h = ++D_L39_00480820[0];
+        *h = ++hero_value16_decode_table_us[0];
     } else {
         u8 t = *h;
-        *h = D_L39_00480821[0];
-        D_L39_00480821[0] = t;
+        *h = hero_value16_spare_handle_us[0];
+        hero_value16_spare_handle_us[0] = t;
     }
-    k = ((u32 *)D_L39_00480820)[((u32)h * D_L39_0024BAC8) % 0x182];
+    k = ((u32 *)hero_value16_decode_table_us)[((u32)h * mp_menu_frame_count_us) % 0x182];
     o = ((u32)h - *h) & 7;
     buf.w[0] = (u32)h ^ k;
     buf.w[1] = ((v & 0xFFFF) | (v << 16)) ^ k;
     id = *h + 1;
     p = buf.b;
     for (i = 0; i < 24; i += 3) {
-        D_L39_00480820[((o + i) & 7) * 0xC1 + id] = *p++;
+        hero_value16_decode_table_us[((o + i) & 7) * 0xC1 + id] = *p++;
     }
 }
 
 /* Store 0: retail's zero stores keep no second copy of h. */
 static __inline__ void ClrA_0063DEC8(u8 *hp) {
     u8 *h = hp;
-    Buf_0063DEC8 buf;
+    ItemSwitchValueBuf buf;
     u32 k;
     s32 o;
     s32 id;
@@ -195,20 +197,20 @@ static __inline__ void ClrA_0063DEC8(u8 *hp) {
     u8 *p;
 
     if (*h == 0) {
-        *h = ++D_L39_00480820[0];
+        *h = ++hero_value16_decode_table_us[0];
     } else {
         u8 t = *h;
-        *h = D_L39_00480821[0];
-        D_L39_00480821[0] = t;
+        *h = hero_value16_spare_handle_us[0];
+        hero_value16_spare_handle_us[0] = t;
     }
-    k = ((u32 *)D_L39_00480820)[((u32)h * D_L39_0024BAC8) % 0x182];
+    k = ((u32 *)hero_value16_decode_table_us)[((u32)h * mp_menu_frame_count_us) % 0x182];
     o = ((u32)h - *h) & 7;
     buf.w[1] = k;
     buf.w[0] = (u32)h ^ k;
     id = *h + 1;
     p = buf.b;
     for (i = 0; i < 24; i += 3) {
-        D_L39_00480820[((o + i) & 7) * 0xC1 + id] = *p++;
+        hero_value16_decode_table_us[((o + i) & 7) * 0xC1 + id] = *p++;
     }
 }
 
@@ -217,7 +219,7 @@ static __inline__ void ClrA_0063DEC8(u8 *hp) {
    *h == 0 test) and uses it for nothing else; see docs/game/protected-values.md. */
 static __inline__ void SetB3_0063DEC8(u8 *h, u32 v) {
     u8 *hk = h;
-    Buf_0063DEC8 buf;
+    ItemSwitchValueBuf buf;
     u32 k;
     s32 o;
     s32 id;
@@ -225,26 +227,26 @@ static __inline__ void SetB3_0063DEC8(u8 *h, u32 v) {
     u8 *p;
 
     if (*h == 0) {
-        *h = ++D_L39_004998A0[0];
+        *h = ++hero_value_decode_table_us[0];
     } else {
         u8 t = *h;
-        *h = D_L39_004998A1[0];
-        D_L39_004998A1[0] = t;
+        *h = hero_value_spare_handle_us[0];
+        hero_value_spare_handle_us[0] = t;
     }
-    k = ((u32 *)D_L39_004998A0)[((u32)hk * D_L39_0024BAC8) % 0x1FE];
+    k = ((u32 *)hero_value_decode_table_us)[((u32)hk * mp_menu_frame_count_us) % 0x1FE];
     o = ((u32)h - *h) & 7;
     buf.w[0] = (u32)h ^ k;
     buf.w[1] = ((v & 0xFFFF) | (v << 16)) ^ k;
     id = *h + 1;
     p = buf.b;
     for (i = 0; i < 24; i += 3) {
-        D_L39_004998A0[id + ((o + i) & 7) * 0xFF] = *p++;
+        hero_value_decode_table_us[id + ((o + i) & 7) * 0xFF] = *p++;
     }
 }
 
 /* Store 0: retail's zero stores keep no second copy of h. */
 static __inline__ void ClrB3_0063DEC8(u8 *h) {
-    Buf_0063DEC8 buf;
+    ItemSwitchValueBuf buf;
     u32 k;
     s32 o;
     s32 id;
@@ -252,25 +254,25 @@ static __inline__ void ClrB3_0063DEC8(u8 *h) {
     u8 *p;
 
     if (*h == 0) {
-        *h = ++D_L39_004998A0[0];
+        *h = ++hero_value_decode_table_us[0];
     } else {
         u8 t = *h;
-        *h = D_L39_004998A1[0];
-        D_L39_004998A1[0] = t;
+        *h = hero_value_spare_handle_us[0];
+        hero_value_spare_handle_us[0] = t;
     }
-    k = ((u32 *)D_L39_004998A0)[((u32)h * D_L39_0024BAC8) % 0x1FE];
+    k = ((u32 *)hero_value_decode_table_us)[((u32)h * mp_menu_frame_count_us) % 0x1FE];
     o = ((u32)h - *h) & 7;
     buf.w[1] = k;
     buf.w[0] = (u32)h ^ k;
     id = *h + 1;
     p = buf.b;
     for (i = 0; i < 24; i += 3) {
-        D_L39_004998A0[id + ((o + i) & 7) * 0xFF] = *p++;
+        hero_value_decode_table_us[id + ((o + i) & 7) * 0xFF] = *p++;
     }
 }
 
 static __inline__ u32 GetA_0063DEC8(u8 *q) {
-    Buf_0063DEC8 buf;
+    ItemSwitchValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -287,7 +289,7 @@ static __inline__ u32 GetA_0063DEC8(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_00480820[((k + i) & 7) * 0xC1 + m];
+        *d++ = hero_value16_decode_table_us[((k + i) & 7) * 0xC1 + m];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -298,7 +300,7 @@ static __inline__ u32 GetA_0063DEC8(u8 *q) {
 
 
 static __inline__ u32 GetB3_0063DEC8(u8 *q) {
-    Buf_0063DEC8 buf;
+    ItemSwitchValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -315,7 +317,7 @@ static __inline__ u32 GetB3_0063DEC8(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 0xFF];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 0xFF];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -325,7 +327,7 @@ static __inline__ u32 GetB3_0063DEC8(u8 *q) {
 }
 
 static __inline__ u32 GetB3b_0063DEC8(u8 *q) {
-    Buf_0063DEC8 buf;
+    ItemSwitchValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -342,7 +344,7 @@ static __inline__ u32 GetB3b_0063DEC8(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 0xFF];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 0xFF];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -352,7 +354,7 @@ static __inline__ u32 GetB3b_0063DEC8(u8 *q) {
 }
 
 static __inline__ u32 GetB5_0063DEC8(u8 *q) {
-    Buf_0063DEC8 buf;
+    ItemSwitchValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -369,7 +371,7 @@ static __inline__ u32 GetB5_0063DEC8(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -379,7 +381,7 @@ static __inline__ u32 GetB5_0063DEC8(u8 *q) {
 }
 
 static __inline__ u32 GetC_0063DEC8(u8 *q) {
-    Buf_0063DEC8 buf;
+    ItemSwitchValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -396,7 +398,7 @@ static __inline__ u32 GetC_0063DEC8(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_00483AC0[((k + i) & 7) * 0xD1 + m];
+        *d++ = hero_weapon_bits_decode_table_us[((k + i) & 7) * 0xD1 + m];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -423,7 +425,7 @@ static __inline__ u32 Map_0063DEC8(u32 v) {
     return v;
 }
 
-static __inline__ s32 Mode_0063DEC8(S_0063DEC8 *s) {
+static __inline__ s32 Mode_0063DEC8(MpHeroItemState *s) {
     if (s->pl[0].w24 == 2) {
         return s->pl[0].w28;
     }
@@ -437,7 +439,7 @@ static __inline__ s32 IsMode_0063DEC8(s32 m) {
     return 0;
 }
 
-void func_L39_0063DEC8(S_0063DEC8 *s, s32 b) {
+void hero_item_switch_mp(MpHeroItemState *s, s32 b) {
     s32 f, g;
     u32 t, v, x1, x2, y, z;
     u32 w1, w2, w3, w4, w5, w6;
@@ -452,7 +454,7 @@ void func_L39_0063DEC8(S_0063DEC8 *s, s32 b) {
         return;
     }
     f = 0;
-    if (func_L01_0045D358(0x80, 3, 0, (s32)s->p2534) == 0 && s->b1A12 == 0) {
+    if (pad_pressed_within(0x80, 3, 0, (s32)s->p2534) == 0 && s->b1A12 == 0) {
         goto L9D0;
     }
     if (b != 0) {
@@ -502,7 +504,7 @@ LCDC:
         if (!(t & 8)) {
             goto F34;
         }
-        if (func_L39_00637548(s) == 0) {
+        if (hero_camera_option_active_mp_us(s) == 0) {
             goto F34;
         }
     }
@@ -686,7 +688,7 @@ L2E78:
             s->pl[b].b19 = s->pl[b].b1D;
         }
     }
-    if (func_L01_0040BAF0(&s->pl[b].b19) == 0) {
+    if (fast_subtract_rotations_cf(&s->pl[b].b19) == 0) {
         if (s->b1A13 != 0 && s->b1A07 != 0 && IsMode_0063DEC8(Mode_0063DEC8(s))) {
             if (s->w748 != 0) {
                 s->w754 = 1;
@@ -725,9 +727,9 @@ L3474:
     if (f != 0) {
         s->pl[b].w20 = 3;
         func_L39_0061F590(s);
-        s->w10A0 = func_L39_005B24C8(50, 90);
+        s->w10A0 = rand_int_mp_us(50, 90);
         if (s->b1A07 != 0) {
-            func_L39_0061FAE8(s);
+            hero_fire_anim_stop_mp(s);
         }
         if (b == 0) {
             switch (GetA_0063DEC8(&s->h1F[0])) {

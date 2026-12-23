@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L01_003A2A38 */
 typedef int u128_3A4180 __attribute__((mode(TI)));
 extern void func_003BDA38(void *, s32, void *);
 extern void func_003C26C8(void *);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
 extern s32 func_00388398(void *);
 extern s32 func_003883C8(void *);
-extern void func_L01_0044EB78(void *, void *, s32, s32, f32);
+extern void joint_layer_target_scale_by_flag_us(void *, void *, s32, s32, f32);
 
-void func_L01_003A2A38(u8 *a0)
+void mecha_tyhrranoid_upkeep_us(u8 *a0)
 {
     u8 *v = *(u8 **)(a0 + 0x68);
     u8 **pp;
@@ -39,12 +40,12 @@ void func_L01_003A2A38(u8 *a0)
             func_003C26C8(pp[j]);
         }
     }
-    func_L01_0044B5C8(a0, v + 0x300, 4, 0.0299999993f, 0.300000012f);
+    joint_layer_drive(a0, v + 0x300, 4, 0.0299999993f, 0.300000012f);
     func_00388398(v + 0x2E0);
     func_003883C8(v + 0x2E4);
     if (*(u16 *)(a0 + 0x96) < 0xFFFF) {
         *(u16 *)(a0 + 0x96) += 1;
     }
-    func_L01_0044EB78(a0, v + 0x250, 5, 1, 2.5f);
+    joint_layer_target_scale_by_flag_us(a0, v + 0x250, 5, 1, 2.5f);
 }
 /* localdecomp:end func_L01_003A2A38 */

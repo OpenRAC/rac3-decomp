@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 typedef struct { char pad[0xF0]; void (*fn)(void *); } VT;
 typedef struct { char pad[0x60]; VT *vt; } Obj;
@@ -9,35 +12,35 @@ extern s32 D_001DC3F4_sda;
 /* localdecomp:start func_L39_0068B950 */
 /*
  * State step of the PROFILES screen: shows a confirm box with the texts 0x8E3, 0x8DF and
- * 0x11E9, shows the message 10, starts a load (func_L39_005BF798(4 ...)), sets the start state
+ * 0x11E9, shows the message 10, starts a load (`game_mode_push_mp`(4 ...)), sets the start state
  * to 2, closes the screen (vtable method), frees the frame and moves the state machine to 5.
  */
 extern void func_L01_00418C80(void);
 extern void func_L01_00415C98(int, int);
-extern s32 func_00381FF0(s32);
-extern s32 func_L01_00415D40();
-extern void func_L01_00517918(int);
-extern void func_L39_005BF798(int, int, int, int, int);
-extern void func_L39_00689A70(void);
+extern s32 text_get(s32);
+extern s32 overlay_screen_set_texts();
+extern void gui_slot_release(int);
+extern void game_mode_push_mp(int, int, int, int, int);
+extern void mp_menu_elements_free(void);
 extern s32 D_001DC3F4_sda;
 extern s32 D_00241440;
 __asm__(".extern D_00241440, 16");
 
-void func_L39_0068B950(Obj *menu) {
+void mp_profiles_leave_with_confirm(Obj *menu) {
     s32 first_text;
     s32 second_text;
 
     func_L01_00418C80();
     func_L01_00415C98(0x20, 0x10);
-    first_text = func_00381FF0(0x8E3);
-    second_text = func_00381FF0(0x8DF);
-    func_L01_00415D40(first_text, second_text, func_00381FF0(0x11E9), 0);
+    first_text = text_get(0x8E3);
+    second_text = text_get(0x8DF);
+    overlay_screen_set_texts(first_text, second_text, text_get(0x11E9), 0);
     /* Releases GUI slot 10. */
-    func_L01_00517918(10);
-    func_L39_005BF798(4, 1, 9, 0, 0);
+    gui_slot_release(10);
+    game_mode_push_mp(4, 1, 9, 0, 0);
     D_00241440 = 2;
     menu->vt->fn(menu);
-    func_L39_00689A70();
+    mp_menu_elements_free();
     D_001DC3F4_sda = 5;
 }
 /* localdecomp:end func_L39_0068B950 */
@@ -64,41 +67,41 @@ void func_L39_0068BA10(void)
 
 /* localdecomp:start func_L39_0068BA40 */
 /*
- * State step of the PROFILES screen: registers func_L39_0068B460 as a callback
- * (func_L01_004792D8), starts the load (func_L39_005BF798(0x12 ...)), sets the start state to
+ * State step of the PROFILES screen: registers `mp_profiles_resume_callback` as a callback
+ * (`hud_bolts_set_value_pointer`), starts the load (`game_mode_push_mp`(0x12 ...)), sets the start state to
  * 2, closes the screen and frees the frame, and moves the state machine to 3.
  */
 extern s32 D_001DC3F4_sda;
 extern s32 D_00241440;
 __asm__(".extern D_00241440, 16");
-extern void func_L39_0068B460(void);
-extern void func_L01_004792D8(void (*)(void));
-extern void func_L39_005BF798(int, int, int, int, int);
-extern void func_L39_00689A70(void);
+extern void mp_profiles_resume_callback(void);
+extern void hud_bolts_set_value_pointer(void (*)(void));
+extern void game_mode_push_mp(int, int, int, int, int);
+extern void mp_menu_elements_free(void);
 
-void func_L39_0068BA40(Obj *menu)
+void mp_profiles_leave_for_game_mode(Obj *menu)
 {
     VT *vtable;
-    func_L01_004792D8(func_L39_0068B460);
-    func_L39_005BF798(0x12, 1, 1, 0, 0);
+    hud_bolts_set_value_pointer(mp_profiles_resume_callback);
+    game_mode_push_mp(0x12, 1, 1, 0, 0);
     vtable = menu->vt;
     D_00241440 = 2;
     vtable->fn(menu);
-    func_L39_00689A70();
+    mp_menu_elements_free();
     D_001DC3F4_sda = 3;
 }
 /* localdecomp:end func_L39_0068BA40 */
 
 /* localdecomp:start func_L39_0068BAB0 */
 /*
- * State step of the PROFILES screen: runs func_L39_0067CE08 and moves the state machine to 3.
+ * State step of the PROFILES screen: runs `mp_menu_frame_install` and moves the state machine to 3.
  * Returns 1.
  */
-void func_L39_0067CE08();
+void mp_menu_frame_install();
 extern s32 D_001DC3F4_sda;
 
-s32 func_L39_0068BAB0(void) {
-    func_L39_0067CE08();
+s32 mp_profiles_resume_menu_frame(void) {
+    mp_menu_frame_install();
     D_001DC3F4_sda = 3;
     return 1;
 }

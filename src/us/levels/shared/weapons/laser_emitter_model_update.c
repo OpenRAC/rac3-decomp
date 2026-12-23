@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_04.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L04_003BB378 (src/levels/shared/L04_003BB208.c): 8 -> 10 */
 typedef int u128_t __attribute__((mode(TI)));
@@ -21,14 +23,14 @@ extern void func_00388550(void *, void *, s32);
 /* localdecomp:start func_L04_003B95F0 */
 extern void func_00388550(void *, void *, s32);
 extern void func_003BE4F0(Moby *, int, int, int);
-extern f32 func_L01_0040C018(void *, void *);
-extern void func_L01_00444188(void *);
-extern u8 D_L04_001E28C0[];
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(void *);
+extern u8 camera_transform_marcadia_us[];
 
 /* Makes a follower moby copy position, rotation and the 0x30 bytes at +0xC0 from its parent, picks
  * one of two animations from a parent flag, and when near the first global point sets state byte
  * 0x16. */
-void func_L04_003B95F0(u8 *a0) {
+void laser_emitter_model_update_us(u8 *a0) {
     u8 *p;
     if ((*(u16 *)(a0 + 0x34) & 0x80) == 0) {
         p = *(u8 **)(a0 + 0xB8);
@@ -45,8 +47,8 @@ void func_L04_003B95F0(u8 *a0) {
             }
         }
         if (a0[0x31] != 0) {
-            if (func_L01_0040C018(D_L04_001E28C0, a0 + 0x10) < 576.0f) {
-                func_L01_00444188(a0);
+            if (vec_distance_squared(camera_transform_marcadia_us, a0 + 0x10) < 576.0f) {
+                moby_ground_probe(a0);
                 a0[0x6F] = 0x16;
             }
         }

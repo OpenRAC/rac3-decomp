@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* NTSC-U counterpart of func_003C3A10. Uses the same transition as boot_elf's func_U_003C3CB0. */
 /* localdecomp:start func_U_003BE4F0 */
@@ -13,11 +14,11 @@ typedef struct {
 typedef struct {
     u8 pad[0x48];
     T_003BE4F0 *e[1];
-} Q_003BE4F0;
+} MobyAnimClass;
 
 typedef struct {
     u8 p0[0x24];
-    Q_003BE4F0 *f24;
+    MobyAnimClass *f24;
     u8 p28[0x18];
     u8 f40;
     u8 f41;
@@ -36,28 +37,28 @@ typedef struct {
     u128_003BE4F0 f80;
     u8 p90[0x19];
     u8 fA9;
-} S_003BE4F0;
+} AnimBlendMobyFront;
 
-extern u128_003BE4F0 D_U_002D6180[];
-extern void func_U_003BE418(void *, s32, s32);
-extern void func_U_003C1950(void *, s32, u16);
-extern s32 func_U_003BD810(void *);
-extern void func_U_003C35A8(void *, s32);
-extern void func_U_003BD490(void *);
+extern u128_003BE4F0 anim_pose_slot_data_us[];
+extern void moby_anim_cut(void *, s32, s32);
+extern void moby_play_triggers_until(void *, s32, u16);
+extern s32 anim_pose_slot_claim(void *);
+extern void capture_moby_blend_pose(void *, s32);
+extern void moby_anim_keys(void *);
 
-void func_U_003BE4F0(S_003BE4F0 *p, s32 idx, s32 lim, s32 frames) {
+void moby_anim_blend(AnimBlendMobyFront *p, s32 idx, s32 lim, s32 frames) {
     s32 r;
     if (lim >= p->f24->e[idx]->n) lim = p->f24->e[idx]->n - 1;
     if (frames <= 0) {
-        func_U_003BE418(p, idx, lim);
+        moby_anim_cut(p, idx, lim);
         return;
     }
-    if (lim >= 1 && lim <= 11) func_U_003C1950(p, idx, lim);
+    if (lim >= 1 && lim <= 11) moby_play_triggers_until(p, idx, lim);
     if (p->f44 > 0.025f || p->f50 != 0 || p->f54 != 0) {
-        r = func_U_003BD810(p);
+        r = anim_pose_slot_claim(p);
         if (r >= 0) {
-            func_U_003C35A8(p, r | 0x300);
-            D_U_002D6180[r] = p->f80;
+            capture_moby_blend_pose(p, r | 0x300);
+            anim_pose_slot_data_us[r] = p->f80;
             if (p->f42 != 0xFF) p->fA9 = p->f42;
             p->f42 = 0xFF;
             p->f40 = r;
@@ -65,7 +66,7 @@ void func_U_003BE4F0(S_003BE4F0 *p, s32 idx, s32 lim, s32 frames) {
     }
     p->f41 = lim;
     p->f43 = idx;
-    func_U_003BD490(p);
+    moby_anim_keys(p);
     p->f48 = 1.0f;
     p->f44 = 0.0f;
     p->f4C = 1.0f / (f32)frames;

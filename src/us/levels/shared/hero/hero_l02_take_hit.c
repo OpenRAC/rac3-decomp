@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L02_004C2ED8 (src/levels/shared/L02_004C2ED8.c) */
 /* localdecomp:start func_L02_004BEC88 */
@@ -41,7 +43,7 @@ typedef struct {
     u8 *interacted;
     u8 pad280C[0x44];
     s32 active;
-} Hero_004C2ED8;
+} HeroDamageState;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 direction;
@@ -54,87 +56,87 @@ typedef struct {
     s32 pad34;
     u8 *owner;
     s32 pad3C;
-} Contact_004C2ED8;
+} HeroQueuedDamage;
 
-extern Hero_004C2ED8 D_001A4BE0;
+extern HeroDamageState hero_us;
 extern s32 D_L02_001D6694_004BEC88;
-extern Contact_004C2ED8 D_L02_001EC340[];
-extern u8 D_00142660[];
-extern s16 D_001426A0 __attribute__((section(".data")));
-extern s32 func_L01_00417EA0(void);
-extern f32 func_L01_004C5828(void);
-extern f32 func_L01_004C57B0(f32);
-extern f32 func_L01_004DC1A8(s32);
-extern void func_L01_004DD850(void);
-extern void func_L01_0050D110(void *, s32, f32, f32, f32);
-extern void func_L02_004CF3B8(s32, s32);
-extern u8 *func_L01_00444358(void *, s32, s32);
-extern void func_L01_004DC1C0(s32);
-extern void func_L01_003EFFE0(s32, s32);
-extern void func_L01_004F1068(s32, s32);
-extern void func_L01_004E9A68(void *, s32, f32, f32);
-extern void func_L01_0050D640(void *, void *, f32);
+extern HeroQueuedDamage damage_queue_entries_florana_us[];
+extern u8 player_bolts_us[];
+extern s16 armor_worn_us __attribute__((section(".data")));
+extern s32 challenge_mode_active(void);
+extern f32 shield_charger_points_get(void);
+extern f32 shield_charger_absorb_us(f32);
+extern f32 hero_armor_damage_factor(s32);
+extern void hero_sounds_stop(void);
+extern void hero_point_local(void *, s32, f32, f32, f32);
+extern void hero_change_state_florana_us(s32, s32);
+extern u8 *damage_queue_get(void *, s32, s32);
+extern void hero_damage_us(s32);
+extern void rumble_start_id(s32, s32);
+extern void hero_play_sound(s32, s32);
+extern void hero_adjust_knockback(void *, s32, f32, f32);
+extern void hero_scale_up_component(void *, void *, f32);
 
-s32 func_L02_004BEC88(s32 apply) {
-    Contact_004C2ED8 *c;
+s32 hero_l02_take_hit(s32 apply) {
+    HeroQueuedDamage *c;
     vu0_v4 move;
     u8 *other;
     s32 n;
     s32 hit;
     f32 rate;
 
-    if (D_001A4BE0.state == 20 || D_001A4BE0.state == 7) {
+    if (hero_us.state == 20 || hero_us.state == 7) {
         return 0;
     }
-    if (D_001A4BE0.mode == 0x74) {
+    if (hero_us.mode == 0x74) {
         return 0;
     }
-    if (D_001A4BE0.mode == 0x31) {
+    if (hero_us.mode == 0x31) {
         return 0;
     }
-    if (D_001A4BE0.timer != 0) {
+    if (hero_us.timer != 0) {
         return 0;
     }
     if (D_L02_001D6694_004BEC88 != 0) {
         return 0;
     }
-    D_001A4BE0.interacted = 0;
-    if (D_001A4BE0.target[0xA8] == 0xFF) {
+    hero_us.interacted = 0;
+    if (hero_us.target[0xA8] == 0xFF) {
         return 0;
     }
-    c = &D_L02_001EC340[D_001A4BE0.target[0xA8]];
-    if (c->owner != D_001A4BE0.target) {
+    c = &damage_queue_entries_florana_us[hero_us.target[0xA8]];
+    if (c->owner != hero_us.target) {
         return 0;
     }
     if (!(c->flags & 9)) {
         return 0;
     }
-    if (D_001A4BE0.blocked != 0) {
+    if (hero_us.blocked != 0) {
         return 0;
     }
-    if (c->amount != 0.0f && func_L01_00417EA0() != 0 && D_001A4BE0.form != 5) {
-        D_00142660[0x5A] = 0;
-        D_00142660[0x5B] = 0;
+    if (c->amount != 0.0f && challenge_mode_active() != 0 && hero_us.form != 5) {
+        player_bolts_us[0x5A] = 0;
+        player_bolts_us[0x5B] = 0;
     }
-    if (func_L01_004C5828() != 0.0f && D_001A4BE0.form == 0 && !(c->flags & 0x20000000)) {
-        c->amount = func_L01_004C57B0(c->amount);
+    if (shield_charger_points_get() != 0.0f && hero_us.form == 0 && !(c->flags & 0x20000000)) {
+        c->amount = shield_charger_absorb_us(c->amount);
         if (c->amount == 0.0f) {
             return 0;
         }
     }
-    if ((c->flags & 0x20000000) && D_001A4BE0.form == 0) {
-        n = D_001426A0;
+    if ((c->flags & 0x20000000) && hero_us.form == 0) {
+        n = armor_worn_us;
         if (n > 4) {
             n = 4;
         }
         if (n < 0) {
             n = 0;
         }
-        c->amount /= func_L01_004DC1A8(n);
+        c->amount /= hero_armor_damage_factor(n);
     }
-    D_001A4BE0.interacted = c->target;
+    hero_us.interacted = c->target;
     if (apply) {
-        func_L01_004DD850();
+        hero_sounds_stop();
         hit = 0;
         if (c->flags30 & 1) {
             move = c->direction;
@@ -142,71 +144,71 @@ s32 func_L02_004BEC88(s32 apply) {
                 hit = 1;
             }
         } else if (c->target) {
-            vec_sub_ba(&move, &D_001A4BE0.pos, c->target + 0x10);
+            vec_sub_ba(&move, &hero_us.pos, c->target + 0x10);
         } else {
-            func_L01_0050D110(&move, 0, -1.0f, 0.0f, 0.0f);
+            hero_point_local(&move, 0, -1.0f, 0.0f, 0.0f);
         }
-        switch (D_001A4BE0.form) {
+        switch (hero_us.form) {
         case 0:
-            other = D_001A4BE0.interacted;
+            other = hero_us.interacted;
             if (other != 0 && (*(s16 *)(other + 0xAA) == 0x4EB || *(s16 *)(other + 0xAA) == 0x558 || *(s16 *)(other + 0xAA) == 0x1C5F)) {
-                func_L02_004CF3B8(0x82, 1);
+                hero_change_state_florana_us(0x82, 1);
                 return 1;
             }
-            if ((D_001A4BE0.mode == 1 || D_001A4BE0.mode == 0x1D || D_001A4BE0.camera == 2) && !(c->flags & 8)) {
-                other = func_L01_00444358(D_001A4BE0.target, 1, 0);
+            if ((hero_us.mode == 1 || hero_us.mode == 0x1D || hero_us.camera == 2) && !(c->flags & 8)) {
+                other = damage_queue_get(hero_us.target, 1, 0);
                 if (other) {
-                    func_L01_004DC1C0(*(f32 *)(other + 0x2C));
+                    hero_damage_us(*(f32 *)(other + 0x2C));
                 }
-                if (D_001A4BE0.active == 0) {
-                    func_L02_004CF3B8(0x16, 1);
+                if (hero_us.active == 0) {
+                    hero_change_state_florana_us(0x16, 1);
                 } else {
-                    func_L01_003EFFE0(0x12, 0);
+                    rumble_start_id(0x12, 0);
                 }
-                D_001A4BE0.timer = 0x4D;
-                if (D_001A4BE0.timer2 == 0) {
-                    D_001A4BE0.timer2 = 18;
+                hero_us.timer = 0x4D;
+                if (hero_us.timer2 == 0) {
+                    hero_us.timer2 = 18;
                 }
-                func_L01_004F1068(20, 0);
+                hero_play_sound(20, 0);
                 return 0;
             }
-            if (D_001A4BE0.state == 18) {
-                func_L02_004CF3B8(0x77, 1);
-            } else if (D_001A4BE0.state == 17) {
-                func_L02_004CF3B8(0x78, 1);
+            if (hero_us.state == 18) {
+                hero_change_state_florana_us(0x77, 1);
+            } else if (hero_us.state == 17) {
+                hero_change_state_florana_us(0x78, 1);
             } else if (c->flags & 8) {
-                func_L02_004CF3B8(0x91, 1);
+                hero_change_state_florana_us(0x91, 1);
             } else {
-                func_L02_004CF3B8(0x16, 1);
+                hero_change_state_florana_us(0x16, 1);
             }
-            if (D_001A4BE0.mode == 0x91) {
+            if (hero_us.mode == 0x91) {
                 qzero(&move);
             } else {
                 rate = 0.055000003f;
-                if (D_001A4BE0.grounded) {
+                if (hero_us.grounded) {
                     rate = 0.0f;
                 }
-                func_L01_004E9A68(&move, hit, rate, 0.028333336f);
+                hero_adjust_knockback(&move, hit, rate, 0.028333336f);
                 if (hit && c->kind == 4) {
-                    func_L01_0050D640(&move, &move, 2.0f);
+                    hero_scale_up_component(&move, &move, 2.0f);
                 }
             }
             break;
         case 3:
-            func_L02_004CF3B8(0x55, 1);
-            func_L01_004E9A68(&move, hit, 0.083333336f, 0.040000003f);
+            hero_change_state_florana_us(0x55, 1);
+            hero_adjust_knockback(&move, hit, 0.083333336f, 0.040000003f);
             break;
         }
-        vec_add_ba(&D_001A4BE0.vel, &D_001A4BE0.vel, &move);
-        vec_add_ba(&D_001A4BE0.vel2, &D_001A4BE0.vel2, &move);
-    } else if (D_001A4BE0.timer == 0) {
-        other = func_L01_00444358(D_001A4BE0.target, 1, 0);
+        vec_add_ba(&hero_us.vel, &hero_us.vel, &move);
+        vec_add_ba(&hero_us.vel2, &hero_us.vel2, &move);
+    } else if (hero_us.timer == 0) {
+        other = damage_queue_get(hero_us.target, 1, 0);
         if (other) {
-            func_L01_004DC1C0(*(f32 *)(other + 0x2C));
+            hero_damage_us(*(f32 *)(other + 0x2C));
         } else {
-            func_L01_004DC1C0(1);
+            hero_damage_us(1);
         }
-        D_001A4BE0.timer = 0x4D;
+        hero_us.timer = 0x4D;
     }
     return 1;
 }

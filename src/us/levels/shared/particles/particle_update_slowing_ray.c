@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004744D0 (src/levels/shared/L01_00472C98.c). */
 #include "common.h"
 #include "vu0.h"
@@ -13,7 +14,7 @@ extern void func_003C7CE0(u8 *a0);
 /* localdecomp:start func_L01_00470D50 */
 #include "vu0.h"
 typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_004744D0;
-void func_L01_00470D50(u8 *p)
+void particle_update_slowing_ray(u8 *p)
 {
     extern s32 func_003883C8(void *);
     extern void func_003C7CE0(u8 *);

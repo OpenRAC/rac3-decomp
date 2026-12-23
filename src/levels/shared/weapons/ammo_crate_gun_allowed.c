@@ -1,12 +1,20 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001dfe80.h"
+#include "names/levels/single/d_l01_00236b90.h"
+#include "names/levels/single/d_l01_00237800.h"
 
 /* localdecomp:start func_L01_00443EA0 */
-extern u8 D_L01_001FDBD0[];
-extern u8 *D_L01_001FD180[];
+extern u8 moby_class_slots_l01[];
+extern u8 *moby_class_table[];
 
 /* Copies the settings of one class's interface data (bytes, several words and a list) from class
    `src_class` to class `dst_class`; does nothing if they are the same. */
-void func_L01_00443EA0(s32 dst_class, s32 src_class) {
+void moby_class_copy_anims(s32 dst_class, s32 src_class) {
     u8 *src;
     u8 *dst;
     s32 i;
@@ -14,8 +22,8 @@ void func_L01_00443EA0(s32 dst_class, s32 src_class) {
     if (dst_class == src_class) {
         return;
     }
-    src = D_L01_001FD180[D_L01_001FDBD0[src_class]];
-    dst = D_L01_001FD180[D_L01_001FDBD0[dst_class]];
+    src = moby_class_table[moby_class_slots_l01[src_class]];
+    dst = moby_class_table[moby_class_slots_l01[dst_class]];
     dst[0xC] = src[0xC];
     dst[0xA] = src[0xA];
     dst[0xD] = src[0xD];
@@ -41,7 +49,7 @@ void func_L01_00443EA0(s32 dst_class, s32 src_class) {
 
 /* localdecomp:start func_L01_00443F50 */
 /* Returns 0 for the items that ammo crates never supply, else 1. */
-s32 func_L01_00443F50(s32 item) {
+s32 ammo_crate_gun_allowed(s32 item) {
     s32 allowed = 0;
     if (item != 22 && item != 167 && item != 192 && item != 193 && item != 194 && item != 195 && item != 196 && item != 111 && item != 87) {
         allowed = item != 151;
@@ -51,38 +59,38 @@ s32 func_L01_00443F50(s32 item) {
 /* localdecomp:end func_L01_00443F50 */
 
 /* localdecomp:start func_L01_00443FB0 */
-typedef struct Entry_00443FB0 {
+typedef struct WeaponAmmoRow {
     u8 pad[0x8A];
     u16 count;
     u8 tail[0x64];
-} Entry_00443FB0;
-extern u8 D_001425C0[];
-extern s32 D_001427F0[];
-extern u8 D_00142CA0[];
-extern u8 D_L01_002C5600[];
+} WeaponAmmoRow;
+extern u8 item_weapon_rows[];
+extern s32 item_ammo[];
+extern u8 item_owned[];
+extern u8 weapon_table_l01[];
 /* Picks what an ammo crate gives: a random owned, crate-allowed gun that uses ammo, preferring
    those not full. Writes the item to `out_item` and returns 1, or 2 one time in five; returns 0
    if no gun qualifies. */
-s32 func_L01_00443FB0(s32 crate, s32 *out_item) {
-    extern s32 func_L01_00443F50(s32 a0);
-    extern s32 func_00382468(s32 limit);
+s32 ammo_crate_pick(s32 crate, s32 *out_item) {
+    extern s32 ammo_crate_gun_allowed(s32 a0);
+    extern s32 rand_below(s32 limit);
     s32 i;
     s32 candidates;
     s32 not_full;
     s32 result = 1;
     candidates = not_full = 0;
     for (i = 0; i < 156; i++) {
-        if (D_00142CA0[i] && ((Entry_00443FB0 *)(D_L01_002C5600 + D_001425C0[i] * 240))->count && func_L01_00443F50(i)) {
-            if (D_001427F0[i] < ((Entry_00443FB0 *)(D_L01_002C5600 + D_001425C0[i] * 240))->count) not_full++;
+        if (item_owned[i] && ((WeaponAmmoRow *)(weapon_table_l01 + item_weapon_rows[i] * 240))->count && ammo_crate_gun_allowed(i)) {
+            if (item_ammo[i] < ((WeaponAmmoRow *)(weapon_table_l01 + item_weapon_rows[i] * 240))->count) not_full++;
             candidates++;
         }
     }
     if (!candidates) return 0;
     if (not_full) {
-        s32 pick = func_00382468(not_full);
+        s32 pick = rand_below(not_full);
         for (i = 0; i < 156; i++) {
-            if (D_00142CA0[i] && ((Entry_00443FB0 *)(D_L01_002C5600 + D_001425C0[i] * 240))->count &&
-                D_001427F0[i] < ((Entry_00443FB0 *)(D_L01_002C5600 + D_001425C0[i] * 240))->count && func_L01_00443F50(i)) {
+            if (item_owned[i] && ((WeaponAmmoRow *)(weapon_table_l01 + item_weapon_rows[i] * 240))->count &&
+                item_ammo[i] < ((WeaponAmmoRow *)(weapon_table_l01 + item_weapon_rows[i] * 240))->count && ammo_crate_gun_allowed(i)) {
                 if (pick == 0) {
                     *out_item = i;
                     goto selected;
@@ -91,10 +99,10 @@ s32 func_L01_00443FB0(s32 crate, s32 *out_item) {
             }
         }
     } else {
-        s32 pick = func_00382468(candidates);
+        s32 pick = rand_below(candidates);
         s32 j;
         for (j = 0; j < 156; j++) {
-            if (D_00142CA0[j] && ((Entry_00443FB0 *)(D_L01_002C5600 + D_001425C0[j] * 240))->count && func_L01_00443F50(j)) {
+            if (item_owned[j] && ((WeaponAmmoRow *)(weapon_table_l01 + item_weapon_rows[j] * 240))->count && ammo_crate_gun_allowed(j)) {
                 if (pick == 0) {
                     *out_item = j;
                     goto selected;
@@ -104,28 +112,28 @@ s32 func_L01_00443FB0(s32 crate, s32 *out_item) {
         }
     }
 selected:
-    if (!func_00382468(5)) result = 2;
+    if (!rand_below(5)) result = 2;
     return result;
 }
 /* localdecomp:end func_L01_00443FB0 */
 
 /* localdecomp:start func_L01_00444200 */
-extern s32 func_L01_0041A4F0(void);
-extern void func_003E54E0(s32 a);
-extern u8 D_00142660[];
+extern s32 challenge_mode_active(void);
+extern void hud_bolts_show(s32 a);
+extern u8 player_bolts[];
 
 /* Counts a challenge-mode kill toward the next bolt multiplier step, raising the multiplier
    (with its HUD display) once enough have been made. The multiplier stops at 20. */
-void func_L01_00444200(void)
+void challenge_mult_kill(void)
 {
     u8 *record;
 
-    if (func_L01_0041A4F0() != 0) {
-        record = D_00142660;
+    if (challenge_mode_active() != 0) {
+        record = player_bolts;
         if (record[0x5A] + 1 < 0x14) {
             record[0x5B] = record[0x5B] + 1;
             if (((record[0x5B] & 0xFF) << 1) >= record[0x5A] + 1) {
-                func_003E54E0(0x96);
+                hud_bolts_show(0x96);
                 record[0x5B] = 0;
                 record[0x5A] = record[0x5A] + 1;
             }
@@ -135,18 +143,18 @@ void func_L01_00444200(void)
 /* localdecomp:end func_L01_00444200 */
 
 /* localdecomp:start func_L01_00444288 */
-typedef struct { s16 classes[4]; u8 pad[16]; } Row_00444288;
-extern Row_00444288 D_L01_001DA5A8[];
-extern u16 D_001A1F18[][2];
+typedef struct { s16 classes[4]; u8 pad[16]; } KillTallyClassGroup;
+extern KillTallyClassGroup kill_tally_class_groups[];
+extern u16 kill_tally_by_group[][2];
 /* Adds one to a per-group tally for the moby's class: finds which of 64 four-class groups it
    belongs to and increments that group's counter 0 or 1 (by `mode`), up to 9999. */
-void func_L01_00444288(u8 *moby,s32 mode) {
+void moby_class_tally_add(u8 *moby,s32 mode) {
     s32 group=-1;
     s32 i,j;
     s32 class_id=*(s16 *)(moby+0xaa);
     for(i=0;i<64;i++) {
         for(j=0;j<4;j++) {
-            if(class_id==D_L01_001DA5A8[i].classes[j]) {
+            if(class_id==kill_tally_class_groups[i].classes[j]) {
                 group=i;
                 break;
             }
@@ -155,8 +163,8 @@ void func_L01_00444288(u8 *moby,s32 mode) {
     }
     if(group!=-1) {
         u16 *tally;
-        if(mode==0) tally=&D_001A1F18[group][0];
-        else if(mode==1) tally=&D_001A1F18[group][mode];
+        if(mode==0) tally=&kill_tally_by_group[group][0];
+        else if(mode==1) tally=&kill_tally_by_group[group][mode];
         else return;
         if(*tally<9999) ++*tally;
     }
@@ -165,21 +173,21 @@ void func_L01_00444288(u8 *moby,s32 mode) {
 
 /* localdecomp:start func_L01_00444350 */
 __asm__(".extern D_L01_001D7BE0, 4");
-extern s32 D_L01_001D7BE0;
-extern s32 D_001A2018[];
-extern s16 D_L01_002C4F60[];
-extern s16 D_L01_002C4FE8[];
+extern s32 challenge_current_index;
+extern s32 challenge_kill_counts[];
+extern s16 challenge_kills_per_bolt_step[];
+extern s16 challenge_base_kill_bolts[];
 
 /* Returns the bolts for a kill in the running challenge: a base value per challenge, reduced by
    a tenth for every so many kills already made, down to a tenth. */
-s32 func_L01_00444350(void) {
-    s32 challenge = D_L01_001D7BE0;
-    s32 step = D_001A2018[challenge] / D_L01_002C4F60[challenge];
+s32 challenge_kill_bolts(void) {
+    s32 challenge = challenge_current_index;
+    s32 step = challenge_kill_counts[challenge] / challenge_kills_per_bolt_step[challenge];
 
     if (step >= 10) {
         step = 9;
     }
-    return (1.0f - step * 0.1f) * D_L01_002C4FE8[challenge];
+    return (1.0f - step * 0.1f) * challenge_base_kill_bolts[challenge];
 }
 /* localdecomp:end func_L01_00444350 */
 
@@ -197,7 +205,7 @@ typedef struct {
     s16 id;
     s16 b4;
     u16 b6;
-} M_004443E8;
+} KillRewardMoby;
 typedef struct {
     u8 pad0[0x80];
     f32 pos[4];
@@ -209,7 +217,7 @@ typedef struct {
     u8 b25F3;
     u8 pad25F4[0x28C8 - 0x25F4];
     u8 xp_shift;
-} H_004443E8;
+} KillRewardHero;
 typedef struct {
     u8 pad0[8];
     s32 w8;
@@ -217,64 +225,64 @@ typedef struct {
     s32 w34;
     s32 w38;
     s32 w3C;
-} S_004443E8;
+} KillRewardTotals;
 typedef struct {
     u8 pad0[0x7B];
     u8 b7B;
     u8 pad7C[0xE4 - 0x7C];
     u8 bE4;
-} T_004443E8;
+} KillRewardStoryFlags;
 typedef struct {
     u8 pad0[0x17];
     u8 b17;
-} R_004443E8;
+} KillDamageRecord;
 typedef struct {
     u8 pad0[1];
     u8 b1;
     u8 pad2[0xF0 - 2];
 } Rec_004443E8;
 
-extern H_004443E8 D_001A4BE0;
-extern u8 D_001426BA[];
-extern T_004443E8 D_001426E0;
-extern u8 D_001BBE90[];
-extern u8 D_001BBC40[];
-extern s32 D_00142DE0[];
-extern s32 D_001D545C;
-extern u8 D_L01_001D60C8[] __attribute__((section(".sdata")));
-extern u8 D_L01_001D60D0[] __attribute__((section(".sdata")));
-extern u8 D_L01_001D60D8[] __attribute__((section(".sdata")));
-extern u8 D_L01_001D60E0[] __attribute__((section(".sdata")));
-extern s16 D_L01_001D60E8;
-extern s16 D_L01_001D60EA;
-extern f32 D_L01_001DAA34;
+extern KillRewardHero hero;
+extern u8 challenge_bolt_mult[];
+extern KillRewardStoryFlags story_flags;
+extern u8 moby_kill_counts[];
+extern u8 progress_flags[];
+extern s32 item_xp[];
+extern s32 level_current;
+extern u8 kill_xp_pct_table[] __attribute__((section(".sdata")));
+extern u8 kill_xp_pct_table_flagged[] __attribute__((section(".sdata")));
+extern u8 kill_bolt_pct_table[] __attribute__((section(".sdata")));
+extern u8 kill_bolt_pct_table_flagged[] __attribute__((section(".sdata")));
+extern s16 challenge_kill_xp_min;
+extern s16 challenge_kill_xp_max;
+extern f32 challenge_mode_bolt_scale_alt;
 __asm__(".extern D_L01_001D7BE0, 4");
-extern s32 D_L01_001DFF40;
-extern u8 D_L01_001DFE80[] __attribute__((section(".sdata")));
-extern M_004443E8 *D_L01_001E0200[2];
-extern s32 D_L01_0021FF38[][0x9C];
+extern s32 free_moby_count;
+extern u8 level_progress_flags_copy[] __attribute__((section(".sdata")));
+extern KillRewardMoby *weapon_xp_tracked_mobys[2];
+extern s32 weapon_xp_damage_tallies[][0x9C];
 typedef struct {
     u8 p0[0x464];
     u8 x464[1];
-} K_004443E8;
-extern K_004443E8 D_L01_00236B90;
-extern K_004443E8 D_L01_00237800;
-extern f32 D_L01_002F1600[];
+} KillUidMarkTable;
+extern KillUidMarkTable checkpoint_live_record;
+extern KillUidMarkTable checkpoint_saved_record;
+extern f32 challenge_mode_bolt_scale_by_level[];
 
-extern s32 func_003C4B50(M_004443E8 *);
-extern R_004443E8 *func_00382348(M_004443E8 *);
-extern void func_003E4D10(s32);
-extern s32 func_00382498(s32, s32);
-extern f32 func_0038CF00(void *, void *);
-extern void func_L01_0044D360(M_004443E8 *, s32, s32, s32, f32, s32, s32);
-extern s32 func_00381FF0(s32);
-extern void func_L01_00415D40(s32, s32, s32, s32);
+extern s32 moby_is_class_500_to_540(KillRewardMoby *);
+extern KillDamageRecord *moby_damage_record(KillRewardMoby *);
+extern void hud_health_show(s32);
+extern s32 rand_int(s32, s32);
+extern f32 vec_distance(void *, void *);
+extern void bolts_drop(KillRewardMoby *, s32, s32, s32, f32, s32, s32);
+extern s32 text_get(s32);
+extern void overlay_screen_set_texts(s32, s32, s32, s32);
 extern void func_L01_00415C98(s32, s32);
-extern s32 func_003A0EC0(s32, s32, s32, s32, u8 *);
+extern s32 game_mode_push(s32, s32, s32, s32, u8 *);
 
 /* from rac2-decomp's func_002A6C58 */
-void func_L01_004443E8(M_004443E8 *moby, s32 hit_flags, s32 killer) {
-    S_004443E8 *bank_p;
+void moby_killed(KillRewardMoby *moby, s32 hit_flags, s32 killer) {
+    KillRewardTotals *bank_p;
     s32 xp_mult;
     u16 b6;
     s32 f400;
@@ -288,7 +296,7 @@ void func_L01_004443E8(M_004443E8 *moby, s32 hit_flags, s32 killer) {
     f32 xp;
     f32 hero_mult;
     s32 i;
-    R_004443E8 *damage;
+    KillDamageRecord *damage;
 
     if (moby->id < 0) {
         return;
@@ -299,11 +307,11 @@ void func_L01_004443E8(M_004443E8 *moby, s32 hit_flags, s32 killer) {
     moby->hits++;
     xp_mult = 1;
     if (moby->cls != 0 && moby->cls[0x46] == 5) {
-        xp_mult = (D_001426BA[0] + 1) << D_001A4BE0.xp_shift;
-        func_L01_00444288((u8 *)moby, 0);
-        func_L01_00444200();
-    } else if (func_003C4B50(moby) != 0) {
-        xp_mult = (D_001426BA[0] + 1) << D_001A4BE0.xp_shift;
+        xp_mult = (challenge_bolt_mult[0] + 1) << hero.xp_shift;
+        moby_class_tally_add((u8 *)moby, 0);
+        challenge_mult_kill();
+    } else if (moby_is_class_500_to_540(moby) != 0) {
+        xp_mult = (challenge_bolt_mult[0] + 1) << hero.xp_shift;
     }
     b6 = moby->b6;
     f100 = hit_flags & 0x100;
@@ -311,103 +319,103 @@ void func_L01_004443E8(M_004443E8 *moby, s32 hit_flags, s32 killer) {
     tracked = 1;
     f1000 = hit_flags & 0x1000;
     f400 = hit_flags & 0x400;
-    while (tracked >= 0 && moby != D_L01_001E0200[tracked]) {
+    while (tracked >= 0 && moby != weapon_xp_tracked_mobys[tracked]) {
         tracked--;
     }
-    if (b6 != 0 || D_L01_001D7BE0 != -1) {
-        if (D_001A4BE0.mode != 1 && D_001A4BE0.mode != 2) {
-            banked_bolts = (((S_004443E8 *)D_00142660)->w38 + 0x31) / 0x32;
-            if (D_L01_001D7BE0 != -1 && tracked < 0 && func_003C4B50(moby) == 0) {
-                bolts = func_L01_00444350();
+    if (b6 != 0 || challenge_current_index != -1) {
+        if (hero.mode != 1 && hero.mode != 2) {
+            banked_bolts = (((KillRewardTotals *)player_bolts)->w38 + 0x31) / 0x32;
+            if (challenge_current_index != -1 && tracked < 0 && moby_is_class_500_to_540(moby) == 0) {
+                bolts = challenge_kill_bolts();
             } else {
-                s32 b = D_001BBE90[(moby->id >> 1) + (D_001D545C << 10)];
+                s32 b = moby_kill_counts[(moby->id >> 1) + (level_current << 10)];
                 if ((moby->id & 1) ? (b >> 4) & 8 : b & 8) {
-                    bolts = func_L01_004006C8(D_L01_001D60E0, moby->b6, moby->id);
+                    bolts = moby_bolt_pct(kill_bolt_pct_table_flagged, moby->b6, moby->id);
                 } else {
-                    bolts = func_L01_004006C8(D_L01_001D60D8, moby->b6, moby->id);
+                    bolts = moby_bolt_pct(kill_bolt_pct_table, moby->b6, moby->id);
                 }
             }
-            bolts <<= D_001A4BE0.xp_shift;
-            if (func_L01_0041A4F0() != 0) {
+            bolts <<= hero.xp_shift;
+            if (challenge_mode_active() != 0) {
                 f32 fb = bolts;
                 s32 v;
-                if (D_001D545C != 7 || D_001426E0.b7B == 0) {
-                    v = fb * D_L01_002F1600[D_001D545C];
+                if (level_current != 7 || story_flags.b7B == 0) {
+                    v = fb * challenge_mode_bolt_scale_by_level[level_current];
                 } else {
-                    v = fb * D_L01_001DAA34;
+                    v = fb * challenge_mode_bolt_scale_alt;
                 }
                 bolts = v;
             }
-            damage = func_00382348(moby);
+            damage = moby_damage_record(moby);
             if (damage != 0 && damage->b17 != 0xFF &&
-                (func_L01_0041A4F0() != 0 || ((Rec_004443E8 *)D_L01_002C5600)[D_001425C0[damage->b17]].b1 != 4)) {
+                (challenge_mode_active() != 0 || ((Rec_004443E8 *)weapon_table_l01)[item_weapon_rows[damage->b17]].b1 != 4)) {
                 if (tracked >= 0) {
                     s32 total_damage = 0;
                     for (i = 0; i < 0x9C; i++) {
-                        total_damage += D_L01_0021FF38[tracked][i];
+                        total_damage += weapon_xp_damage_tallies[tracked][i];
                     }
                     if (total_damage != 0) {
                         f32 per_damage = (f32)(bolts + banked_bolts) * (1.0f / (f32)total_damage);
                         s32 j;
                         for (j = 0; j < 0x9C; j++) {
-                            f32 v = per_damage * (f32)D_L01_0021FF38[tracked][j];
+                            f32 v = per_damage * (f32)weapon_xp_damage_tallies[tracked][j];
                             if (v > 2147483648.0f) {
                                 v = 2147483648.0f;
                             }
-                            D_00142DE0[j] += (s32)v;
+                            item_xp[j] += (s32)v;
                         }
                     }
-                    D_L01_001E0200[tracked] = 0;
+                    weapon_xp_tracked_mobys[tracked] = 0;
                 } else {
-                    D_00142DE0[damage->b17] += bolts + banked_bolts;
+                    item_xp[damage->b17] += bolts + banked_bolts;
                 }
             }
-            bank_p = (S_004443E8 *)D_00142660;
+            bank_p = (KillRewardTotals *)player_bolts;
             bank_p->w38 -= banked_bolts;
-            if (func_L01_0041A4F0() != 0 || bank_p->w8 < 100) {
+            if (challenge_mode_active() != 0 || bank_p->w8 < 100) {
                 bank_p->w34 += bolts + banked_bolts;
             }
-            func_003E4D10(0x258);
+            hud_health_show(0x258);
         }
     }
     banked_xp = 0;
     if (f1000 == 0) {
-        banked_xp = (((S_004443E8 *)D_00142660)->w3C + 0x31) / 0x32;
-        ((S_004443E8 *)D_00142660)->w3C -= banked_xp;
+        banked_xp = (((KillRewardTotals *)player_bolts)->w3C + 0x31) / 0x32;
+        ((KillRewardTotals *)player_bolts)->w3C -= banked_xp;
     }
-    if (D_L01_001D7BE0 != -1) {
-        xp = func_00382498(D_L01_001D60E8, D_L01_001D60EA);
+    if (challenge_current_index != -1) {
+        xp = rand_int(challenge_kill_xp_min, challenge_kill_xp_max);
         if (tracked >= 0) {
             xp *= 10.0f;
         }
     } else {
-        s32 b = D_001BBE90[(moby->id >> 1) + (D_001D545C << 10)];
+        s32 b = moby_kill_counts[(moby->id >> 1) + (level_current << 10)];
         if ((moby->id & 1) ? (b >> 4) & 8 : b & 8) {
-            xp = func_L01_004006C8(D_L01_001D60D0, moby->b4, moby->id);
+            xp = moby_bolt_pct(kill_xp_pct_table_flagged, moby->b4, moby->id);
         } else {
-            xp = func_L01_004006C8(D_L01_001D60C8, moby->b4, moby->id);
+            xp = moby_bolt_pct(kill_xp_pct_table, moby->b4, moby->id);
         }
     }
     if (moby->id >= 0 && !(moby->flags & 0x80)) {
         s32 kind;
-        if (D_L01_001D7BE0 != -1 && func_003C4B50(moby) == 0) {
-            D_001A2018[D_L01_001D7BE0]++;
+        if (challenge_current_index != -1 && moby_is_class_500_to_540(moby) == 0) {
+            challenge_kill_counts[challenge_current_index]++;
         }
         if (moby->id & 1) {
-            u8 *p = &D_001BBE90[(moby->id >> 1) + (D_001D545C << 10)];
+            u8 *p = &moby_kill_counts[(moby->id >> 1) + (level_current << 10)];
             if (((*p >> 4) & 7) != 7) {
                 *p += 0x10;
             }
         } else {
-            u8 *p = &D_001BBE90[(moby->id >> 1) + (D_001D545C << 10)];
+            u8 *p = &moby_kill_counts[(moby->id >> 1) + (level_current << 10)];
             if ((*p & 7) != 7) {
                 *p += 1;
             }
         }
-        D_L01_00236B90.x464[moby->id] = moby->kind + 2;
+        checkpoint_live_record.x464[moby->id] = moby->kind + 2;
         kind = moby->kind;
-        if (kind == 0xFF || (!(D_L01_001DFE80[(u8)kind] & 0x80) && (D_001BBC40[(u8)kind + D_001D545C * 16] & 0x80))) {
-            D_L01_00237800.x464[moby->id] = kind + 2;
+        if (kind == 0xFF || (!(level_progress_flags_copy[(u8)kind] & 0x80) && (progress_flags[(u8)kind + level_current * 16] & 0x80))) {
+            checkpoint_saved_record.x464[moby->id] = kind + 2;
         }
     }
     xp *= hero_mult;
@@ -416,17 +424,17 @@ void func_L01_004443E8(M_004443E8 *moby, s32 hit_flags, s32 killer) {
     if (f100) {
         flags = 5;
     }
-    if (D_001A4BE0.b25F3 != 0 || (hit_flags & 0x200)) {
+    if (hero.b25F3 != 0 || (hit_flags & 0x200)) {
         flags |= 2;
     }
-    if (D_001A4BE0.state == 0x10 && func_0038CF00(D_001A4BE0.pos, moby->pos) < 4.0f) {
+    if (hero.state == 0x10 && vec_distance(hero.pos, moby->pos) < 4.0f) {
         flags |= 2;
     }
     if (f400) {
         flags |= 0x10;
     }
     flags |= 8;
-    if (D_L01_001DFF40 < 100) {
+    if (free_moby_count < 100) {
         flags |= 2;
     }
     if (xp < 0.0f) {
@@ -439,14 +447,14 @@ void func_L01_004443E8(M_004443E8 *moby, s32 hit_flags, s32 killer) {
         } else if (xp >= 2.0f) {
             spread = 1;
         }
-        func_L01_0044D360(moby, (s32)xp - spread, (s32)xp + spread, flags, 0.0f, -1, killer);
+        bolts_drop(moby, (s32)xp - spread, (s32)xp + spread, flags, 0.0f, -1, killer);
     }
-    if (D_001426E0.bE4 == 0 && func_L01_0041A4F0() != 0) {
-        s32 a = func_00381FF0(0x8DE);
-        func_L01_00415D40(a, 0, func_00381FF0(0x827), 1);
+    if (story_flags.bE4 == 0 && challenge_mode_active() != 0) {
+        s32 a = text_get(0x8DE);
+        overlay_screen_set_texts(a, 0, text_get(0x827), 1);
         func_L01_00415C98(0x40, 0);
-        func_003A0EC0(4, 1, 10, 0, 0);
-        D_001426E0.bE4 = 1;
+        game_mode_push(4, 1, 10, 0, 0);
+        story_flags.bE4 = 1;
     }
 }
 /* localdecomp:end func_L01_004443E8 */

@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_player_details_input.h"
 
 /* localdecomp:start func_L39_006B48C8 */
 typedef struct PlayerDetailsWidgetMethods {
@@ -101,53 +105,53 @@ __asm__(".extern D_L39_0024D760, 16");
 __asm__(".extern D_001DD8C4_sda, 4");
 __asm__(".extern D_001DC204_sda, 4");
 __asm__(".extern D_001E2050_sda, 4");
-extern PlayerDetailsAccountData *D_L39_0024D760;
-extern PlayerDetailsMenuStack *D_L39_00247914;
-extern s32 D_001DD8C4_sda;
-extern u8 *D_001DC204_sda;
-extern PlayerDetailsAccountData *D_001E2050_sda;
-extern PlayerDetailsActiveRef D_L39_00248FD8;
-extern u8 D_L39_00248FD0[];
-extern u8 D_L39_00249018[];
-extern char D_L39_00249020[];
-extern char D_L39_00249028[];
-extern char D_L39_00249030[];
+extern PlayerDetailsAccountData *mp_lobby_context;
+extern PlayerDetailsMenuStack *mp_menu_manager;
+extern s32 mp_player_details_ticks;
+extern u8 *mp_menu_manager_sda;
+extern PlayerDetailsAccountData *mp_lobby_context_sda;
+extern PlayerDetailsActiveRef mp_details_message_prefix;
+extern u8 mp_details_empty_text[];
+extern u8 mp_details_sent_box_text[];
+extern char mp_details_list_full_text[];
+extern char mp_details_clan_invite_format[];
+extern char mp_details_clan_notice_format[];
 
-extern s32 func_L39_0068AEF8(void *, s32);
-extern void func_L39_006B5D00(void *);
-extern void func_L39_006B5F20(void *);
-extern void func_L39_006B6158(void *);
-extern void func_L39_006B5498(void *);
-extern void func_L39_006CEA18(void *, s32);
-extern s32 func_L39_00688340(s32, s32, s32);
-extern PlayerDetailsRulesData *func_L39_006D4380(void *);
-extern u8 *func_L39_006DE380(void *, s32, s32);
-extern void func_L39_006CC120(void *);
-extern void func_L39_006CC4F8(void *, void *);
-extern s32 func_L39_006CC350(void *, s32);
-extern s32 func_L39_006DA680(void *, s32, u8 *);
-extern void func_L39_006BD408(void *, s32);
-extern void func_L39_006CC158(void *, s32);
-extern s32 func_L39_00687450(void *, u8 *, u8 *, s32, s32, s32, s32);
-extern s32 func_L39_006D9E68(void *, s32, void *, s32);
-extern void *func_00381FF0(s32);
-extern s32 func_L39_006872E8(void *, void *, void *, s32, f32, s32);
-extern void func_L39_006CDC30(void *, s32);
-extern void func_L39_006CDDB0(void *, s32);
-extern void func_L39_006D6210(void *, s32);
-extern void func_L39_006D6398(void *, s32);
-extern void func_L39_006CFEA8(void *, s32, void *);
-extern void func_L39_006D0078(void *, s32);
-extern void func_L39_006D0228(void *, s32);
-extern s32 func_00120048(void *, char *, ...);
-extern void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
+extern s32 mp_menu_input(void *, s32);
+extern void mp_player_details_refresh_buddy(void *);
+extern void mp_player_details_refresh_ignore(void *);
+extern void mp_player_details_refresh_clan(void *);
+extern void mp_player_details_refresh_account(void *);
+extern void mp_clan_refresh(void *, s32);
+extern s32 level_sound_play_now(s32, s32, s32);
+extern PlayerDetailsRulesData *mp_game_get_info(void *);
+extern u8 *mp_news_world_security(void *, s32, s32);
+extern void mp_game_settings_create(void *);
+extern void mp_game_settings_unpack(void *, void *);
+extern s32 mp_game_settings_get(void *, s32);
+extern s32 mp_channel_join(void *, s32, u8 *);
+extern void mp_city_set_channel(void *, s32);
+extern void mp_game_settings_dispose(void *, s32);
+extern s32 mp_menu_text_input(void *, u8 *, u8 *, s32, s32, s32, s32);
+extern s32 mp_player_lookup_send_private(void *, s32, void *, s32);
+extern void *text_get(s32);
+extern s32 mp_menu_message_box(void *, void *, void *, s32, f32, s32);
+extern void mp_buddies_add(void *, s32);
+extern void mp_buddies_remove(void *, s32);
+extern void mp_ignore_add(void *, s32);
+extern void mp_ignore_remove(void *, s32);
+extern void mp_clan_invite(void *, s32, void *);
+extern void mp_clan_revoke_invite(void *, s32);
+extern void mp_clan_remove_member(void *, s32);
+extern s32 mp_sprintf(void *, char *, ...);
+extern void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
 /* mp_player_details_input: (screen, event) Refresh presence and relationships. Follow or
  * message the player and handle buddy, ignore and clan commands. Return 1 for a handled event,
  * 0 otherwise. */
-s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
+s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
 {
-    PlayerDetailsAccountData *lobby = D_L39_0024D760;
+    PlayerDetailsAccountData *lobby = mp_lobby_context;
     PlayerDetailsClanIdData *clan = lobby->clan;
     PlayerDetailsWidget *widget;
     PlayerDetailsList *buddies;
@@ -165,16 +169,16 @@ s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
     f32 fx;
     f32 fy;
 
-    if (func_L39_0068AEF8(screen, event)) {
+    if (mp_menu_input(screen, event)) {
         return 1;
     }
 
     /* Stagger the relationship and presence requests over multiple frames. */
-    if ((D_001DD8C4_sda++ & 0x3F) == 0) {
-        func_L39_006B5D00(screen);
-        func_L39_006B5F20(screen);
-        func_L39_006B6158(screen);
-        func_L39_006B5498(screen);
+    if ((mp_player_details_ticks++ & 0x3F) == 0) {
+        mp_player_details_refresh_buddy(screen);
+        mp_player_details_refresh_ignore(screen);
+        mp_player_details_refresh_clan(screen);
+        mp_player_details_refresh_account(screen);
     }
 
     if (screen->clanPending == 0) {
@@ -203,25 +207,25 @@ s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
         }
     }
 
-    if ((D_001DD8C4_sda & 0x1FF) == 0) {
+    if ((mp_player_details_ticks & 0x1FF) == 0) {
         screen->requestAccount = 1;
         screen->requestClan = 1;
     }
 
     if (event == 6) {
-        func_L39_006CEA18(D_L39_0024D760->clan, 0);
-        func_L39_00688340(4, 0, 0);
+        mp_clan_refresh(mp_lobby_context->clan, 0);
+        level_sound_play_now(4, 0, 0);
         screen->requestBuddies = 1;
         screen->requestIgnore = 1;
         screen->requestClan = 1;
         screen->requestAccount = 1;
         screen->requestStats = 1;
     } else if (event == 7) {
-        func_L39_00688340(4, 0, 0);
-        buddies = D_L39_0024D760->buddies;
-        ignored = D_L39_0024D760->ignored;
-        clanService = D_L39_0024D760->clan;
-        messages = D_L39_0024D760->messages;
+        level_sound_play_now(4, 0, 0);
+        buddies = mp_lobby_context->buddies;
+        ignored = mp_lobby_context->ignored;
+        clanService = mp_lobby_context->clan;
+        messages = mp_lobby_context->messages;
         switch (screen->focus) {
         case 2:
             if (screen->worldId < 0) {
@@ -233,21 +237,21 @@ s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
                 s32 team;
                 s32 channelId;
 
-                game = func_L39_006D4380(D_L39_0024D760->games);
+                game = mp_game_get_info(mp_lobby_context->games);
                 if (game == 0) {
                     return 1;
                 }
                 team = 0;
-                invite = func_L39_006DE380(messages, 0, screen->worldId);
+                invite = mp_news_world_security(messages, 0, screen->worldId);
                 if (invite) {
                     team = *(s32 *)(invite + 0x24);
                 }
-                func_L39_006CC120(settings);
-                func_L39_006CC4F8(settings, game);
-                channelId = func_L39_006CC350(settings, 2);
-                if (func_L39_006DA680(D_L39_0024D760->channels, channelId, 0)) {
+                mp_game_settings_create(settings);
+                mp_game_settings_unpack(settings, game);
+                channelId = mp_game_settings_get(settings, 2);
+                if (mp_channel_join(mp_lobby_context->channels, channelId, 0)) {
                     if (game->rules == 1) {
-                        PlayerDetailsMenuStack *target = D_L39_00247914;
+                        PlayerDetailsMenuStack *target = mp_menu_manager;
                         s32 selection = screen->worldId;
                         s32 value = game->options;
                         PlayerDetailsScreen *details = target->gameInfo;
@@ -257,25 +261,25 @@ s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
                         details->joinOption = value;
                         target->nextScreen = 0x10;
                     } else {
-                        func_L39_006BD408(*(void **)(D_001DC204_sda + 0xE0), channelId);
-                        D_L39_00247914->nextScreen = 0x1F;
+                        mp_city_set_channel(*(void **)(mp_menu_manager_sda + 0xE0), channelId);
+                        mp_menu_manager->nextScreen = 0x1F;
                     }
                 }
-                func_L39_006CC158(settings, 2);
+                mp_game_settings_dispose(settings, 2);
             } else if (screen->presence == 2) {
-                if (func_L39_006DA680(D_L39_0024D760->channels, screen->worldId, D_L39_00248FD0)) {
-                    func_L39_006BD408(*(void **)(D_001DC204_sda + 0xE0), screen->worldId);
-                    D_L39_00247914->nextScreen = 0x1F;
+                if (mp_channel_join(mp_lobby_context->channels, screen->worldId, mp_details_empty_text)) {
+                    mp_city_set_channel(*(void **)(mp_menu_manager_sda + 0xE0), screen->worldId);
+                    mp_menu_manager->nextScreen = 0x1F;
                 }
             }
             return 1;
         case 3: {
-            *(PlayerDetailsActiveRef *)settings = D_L39_00248FD8;
-            func_L39_00687450(D_L39_00247914, D_L39_00248FD0, &settings[1], 0, 0x3E, 0, 0);
+            *(PlayerDetailsActiveRef *)settings = mp_details_message_prefix;
+            mp_menu_text_input(mp_menu_manager, mp_details_empty_text, &settings[1], 0, 0x3E, 0, 0);
             if (settings[1] != 0) {
-                if (func_L39_006D9E68(D_001E2050_sda->accounts, screen->accountId, settings, 0) != 0) {
-                    u8 *manager = D_001DC204_sda;
-                    func_L39_006872E8(manager, func_00381FF0(0x184E), D_L39_00249018, 4, 0.6f, 0);
+                if (mp_player_lookup_send_private(mp_lobby_context_sda->accounts, screen->accountId, settings, 0) != 0) {
+                    u8 *manager = mp_menu_manager_sda;
+                    mp_menu_message_box(manager, text_get(0x184E), mp_details_sent_box_text, 4, 0.6f, 0);
                 }
             }
             return 1;
@@ -290,19 +294,19 @@ s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
             if (entry->count < 0x40) {
                 screen->items[4]->methods->changeState(screen->items[4], 2, 0);
                 screen->items[6]->methods->changeState(screen->items[6], 2, 0);
-                func_L39_006CDC30(buddies, screen->accountId);
+                mp_buddies_add(buddies, screen->accountId);
                 screen->requestIgnore = 1;
                 screen->requestBuddies = 1;
                 return 1;
             }
-            func_00120048(settings, D_L39_00249020);
-            target = D_L39_00247914;
-            func_L39_006872E8(target, func_00381FF0(0x184D), settings, 4, 0.6f, 0);
+            mp_sprintf(settings, mp_details_list_full_text);
+            target = mp_menu_manager;
+            mp_menu_message_box(target, text_get(0x184D), settings, 4, 0.6f, 0);
             return 0;
         }
         case 5:
             screen->items[5]->methods->changeState(screen->items[5], 2, 0);
-            func_L39_006CDDB0(buddies, screen->accountId);
+            mp_buddies_remove(buddies, screen->accountId);
             screen->requestIgnore = 1;
             screen->requestBuddies = 1;
             return 1;
@@ -314,17 +318,17 @@ s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
             if (entry->count < 0x1A) {
                 screen->items[6]->methods->changeState(screen->items[6], 2, 0);
                 screen->items[4]->methods->changeState(screen->items[4], 2, 0);
-                func_L39_006D6210(ignored, screen->accountId);
+                mp_ignore_add(ignored, screen->accountId);
             } else {
-                PlayerDetailsMenuStack *target = D_L39_00247914;
-                func_L39_006872E8(target, func_00381FF0(0x18D3), D_L39_00248FD0, 4, 0.6f, 0);
+                PlayerDetailsMenuStack *target = mp_menu_manager;
+                mp_menu_message_box(target, text_get(0x18D3), mp_details_empty_text, 4, 0.6f, 0);
             }
             screen->requestIgnore = 1;
             screen->requestBuddies = 1;
             return 1;
         case 7:
             screen->items[7]->methods->changeState(screen->items[7], 2, 0);
-            func_L39_006D6398(ignored, screen->accountId);
+            mp_ignore_remove(ignored, screen->accountId);
             screen->requestIgnore = 1;
             screen->requestBuddies = 1;
             return 1;
@@ -334,8 +338,8 @@ s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
             }
             screen->items[8]->methods->changeState(screen->items[8], 0, 0);
             screen->items[9]->methods->changeState(screen->items[9], 2, 0);
-            func_00120048(settings, D_L39_00249028, clanService->clanName);
-            func_L39_006CFEA8(clanService, screen->accountId, settings);
+            mp_sprintf(settings, mp_details_clan_invite_format, clanService->clanName);
+            mp_clan_invite(clanService, screen->accountId, settings);
             screen->clanPending = 1;
             screen->requestClan = 1;
             return 1;
@@ -346,7 +350,7 @@ s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
             }
             screen->items[8]->methods->changeState(screen->items[8], 2, 0);
             screen->items[9]->methods->changeState(screen->items[9], 0, 0);
-            func_L39_006D0078(clanService, screen->accountId);
+            mp_clan_revoke_invite(clanService, screen->accountId);
             screen->clanPending = 1;
             screen->requestClan = 1;
             return 1;
@@ -357,15 +361,15 @@ s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
             if (clanService->clanId < 0 || clanService->isLeader == 0) {
                 return 1;
             }
-            func_00120048(settings, func_00381FF0(0x1038), screen->flag);
-            target = D_L39_00247914;
-            game = func_L39_006872E8(target, settings, func_00381FF0(0x1031), 3, 0.6f, 0);
+            mp_sprintf(settings, text_get(0x1038), screen->flag);
+            target = mp_menu_manager;
+            game = mp_menu_message_box(target, settings, text_get(0x1031), 3, 0.6f, 0);
             if (game == 1) {
-                func_00120048(message, D_L39_00249030, 0x4D, func_00381FF0(0x1732));
-                func_L39_006D9E68(D_L39_0024D760->accounts, screen->accountId, message, 1);
+                mp_sprintf(message, mp_details_clan_notice_format, 0x4D, text_get(0x1732));
+                mp_player_lookup_send_private(mp_lobby_context->accounts, screen->accountId, message, 1);
                 screen->items[10]->methods->changeState(screen->items[10], 0, 0);
                 screen->items[8]->methods->changeState(screen->items[8], 2, 0);
-                func_L39_006D0228(clanService, screen->accountId);
+                mp_clan_remove_member(clanService, screen->accountId);
                 screen->clanPending = game;
                 screen->requestClan = game;
             }
@@ -374,7 +378,7 @@ s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
         }
     }
     if (event == 5) {
-        func_L39_00688340(0x17, 0, 0);
+        level_sound_play_now(0x17, 0, 0);
     }
     if (screen->focus != -1) {
         widget = screen->items[screen->focus];
@@ -393,7 +397,7 @@ s32 func_L39_006B48C8(PlayerDetailsScreen11 *screen, s32 event)
         if (screen->focus != last) {
             flags |= 2;
         }
-        func_L39_0068A2D0(screen, flags, 3, 3, fx, fy);
+        mp_menu_highlight_move(screen, flags, 3, 3, fx, fy);
     }
     return 0;
 }

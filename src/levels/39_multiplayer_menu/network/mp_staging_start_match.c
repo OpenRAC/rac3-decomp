@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006C4448 */
 __asm__(".extern D_L39_00241640, 16");
@@ -10,58 +14,58 @@ typedef struct {
     void (*close)(void *);
 } StagingWidgetMethods;
 
-extern u8 *D_L39_00241640;
-extern s32 *D_L39_00241120;
-extern s32 D_L39_002404C0;
+extern u8 *mp_match_settings_ptr;
+extern s32 *mp_local_player_count;
+extern s32 mp_target_uid_mask;
 
-extern s32 func_L39_006C45C8(void *, s32, void **);
-extern void func_L39_0059A638(void *);
-extern void func_L39_00689A70(void);
-extern void func_L39_006C4148(void *);
-extern void func_0019BF20(void);
-extern void func_0019BEB8(s32);
-extern void func_0019CA28(s32);
-extern void func_L39_0059A578(s32, s32);
+extern s32 mp_staging_local_player(void *, s32, void **);
+extern void mp_local_profile_reapply(void *);
+extern void mp_menu_elements_free(void);
+extern void mp_staging_remember_players(void *);
+extern void net_stop_voice_timer(void);
+extern void net_start_voice_timer(s32);
+extern void voice_set_team_route(s32);
+extern void level_request_mp(s32, s32);
 
 /* mp_staging_start_match: (screen) Release staging resources, record recent players, shut down
  * menu voice and enter the selected map. */
-void func_L39_006C4448(u8 *screen) {
+void mp_staging_start_match(u8 *screen) {
     void *names;
     s32 i;
     s32 localPlayers;
 
-    if (D_L39_00241640 == 0) {
+    if (mp_match_settings_ptr == 0) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        if (func_L39_006C45C8(screen, i, &names) != 0) {
-            func_L39_0059A638(names);
+        if (mp_staging_local_player(screen, i, &names) != 0) {
+            mp_local_profile_reapply(names);
         }
     }
     (*(StagingWidgetMethods **)(screen + 0x60))->close(screen);
-    func_L39_00689A70();
-    func_L39_006C4148(screen);
-    localPlayers = *(s16 *)(D_L39_00241640 + 0x17C);
-    if (*D_L39_00241120 >= 2 && localPlayers <= 0x2D) {
+    mp_menu_elements_free();
+    mp_staging_remember_players(screen);
+    localPlayers = *(s16 *)(mp_match_settings_ptr + 0x17C);
+    if (*mp_local_player_count >= 2 && localPlayers <= 0x2D) {
         localPlayers += 10;
     }
-    func_0019BF20();
-    func_0019BEB8(0);
-    if (*(s32 *)(D_L39_00241640 + 0x180) != 2) {
-        func_0019CA28(0);
+    net_stop_voice_timer();
+    net_start_voice_timer(0);
+    if (*(s32 *)(mp_match_settings_ptr + 0x180) != 2) {
+        voice_set_team_route(0);
     }
-    func_L39_0059A578(localPlayers, 0);
-    D_L39_002404C0 = -1;
+    level_request_mp(localPlayers, 0);
+    mp_target_uid_mask = -1;
     {
         s32 j;
         s32 slot;
-        for (j = 0; j < 32 && D_L39_00241640 != 0; j++) {
-            D_L39_002404C0 ^= D_L39_00241640[j];
+        for (j = 0; j < 32 && mp_match_settings_ptr != 0; j++) {
+            mp_target_uid_mask ^= mp_match_settings_ptr[j];
             for (slot = 7; slot >= 0; slot--) {
-                if (D_L39_002404C0 & 1) {
-                    D_L39_002404C0 = (D_L39_002404C0 >> 1) ^ 0xEDB88320;
+                if (mp_target_uid_mask & 1) {
+                    mp_target_uid_mask = (mp_target_uid_mask >> 1) ^ 0xEDB88320;
                 } else {
-                    D_L39_002404C0 = D_L39_002404C0 >> 1;
+                    mp_target_uid_mask = mp_target_uid_mask >> 1;
                 }
             }
         }

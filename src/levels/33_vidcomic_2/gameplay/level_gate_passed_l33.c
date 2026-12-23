@@ -1,21 +1,25 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_17.h"
+#include "names/levels/level_33.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L33_003F26C8 */
-typedef struct { int key; int off; } S_003F26C8;
-extern int func_L01_0041A4F0(int, int);
-extern S_003F26C8 D_L33_002D12C0[];
-extern unsigned char D_0014271D[];
-extern unsigned char D_001D5570[] __attribute__((section(".sdata")));
+typedef struct { int key; int off; } LevelGateEntry;
+extern int challenge_mode_active(int, int);
+extern LevelGateEntry level_gate_table_l33[];
+extern unsigned char tyhrranosis_boss_defeated_flag[];
+extern unsigned char level_visited[] __attribute__((section(".sdata")));
 
-/* from func_L17_003F53F8 */
-int func_L33_003F26C8(int a, int b) {
+/* from `unlock_entry_available_crash_site` */
+int level_gate_passed_l33(int a, int b) {
     int i;
 
-    if (func_L01_0041A4F0(a, b) != 0) return 1;
-    if (a == 0x67) return D_0014271D[0] != 0;
-    for (i = 0; D_L33_002D12C0[i].key != 0; i++) {
-        if (a == D_L33_002D12C0[i].key) {
-            if (D_L33_002D12C0[i].off == b || D_001D5570[D_L33_002D12C0[i].off] != 0) return 1;
+    if (challenge_mode_active(a, b) != 0) return 1;
+    if (a == 0x67) return tyhrranosis_boss_defeated_flag[0] != 0;
+    for (i = 0; level_gate_table_l33[i].key != 0; i++) {
+        if (a == level_gate_table_l33[i].key) {
+            if (level_gate_table_l33[i].off == b || level_visited[level_gate_table_l33[i].off] != 0) return 1;
             return 0;
         }
     }

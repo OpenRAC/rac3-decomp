@@ -14,26 +14,26 @@ typedef struct {
     u32 sequence;
     u32 size;
     u8 data[0xF8];
-} AudioSlot_17C748;
+} PeerAudioSlot;
 
 /* An enum, not s32: retail loads state before the store through `stamp`, which only an alias
    set of its own allows. */
-typedef enum { RING_IDLE, RING_CLOSED, RING_DRAINING } RingState_17C748;
+typedef enum { RING_IDLE, RING_CLOSED, RING_DRAINING } PeerAudioRingState;
 
 typedef struct {
-    RingState_17C748 state;
+    PeerAudioRingState state;
     u32 codecType;
     u32 head;
     u32 count;
-    AudioSlot_17C748 slots[64];
-} AudioRing_17C748;
+    PeerAudioSlot slots[64];
+} PeerAudioRing;
 
 /* peer_read_audio: Copy whole packets from source into buffer up to capacity. Report codecType
  * and return the byte count, or 0 for a closed queue. A draining queue goes idle below four
  * packets. */
 s32 peer_read_audio(void *source, s32 *codecType, void *buffer, u32 capacity) {
-    AudioRing_17C748 *ring = source;
-    AudioSlot_17C748 *slot;
+    PeerAudioRing *ring = source;
+    PeerAudioSlot *slot;
     u32 total = 0;
     u32 size;
     s32 slotIndex;

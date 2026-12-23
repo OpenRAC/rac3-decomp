@@ -13,6 +13,8 @@ import re
 import sys
 
 import names
+import name_parts
+import srcnames
 import symbols
 
 ROOT = Path(names.ROOT)
@@ -210,7 +212,12 @@ def main():
                 mapping[real] = mapping.get(old, old)
     try:
         changed = changes(mapping, None if args.address_view else expected)
-        if not args.address_view:
+        if args.address_view:
+            for _, path in name_parts.sources():
+                text = path.read_text()
+                if '"names/' in text:
+                    changed[path] = srcnames.canon(text)
+        else:
             local = type_changes()
             if local.keys() & changed.keys():
                 raise ValueError("apply mp_core identifiers before local types in the same file")

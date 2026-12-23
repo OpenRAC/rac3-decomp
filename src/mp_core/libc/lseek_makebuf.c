@@ -25,7 +25,7 @@ extern long stdio_seek_cookie();
 typedef struct {
     u8 pad0[0x3C];
     void *cleanup;
-} BufferContext_119390;
+} StdioCleanupReent;
 typedef struct {
     u8 *current;
     s32 available;
@@ -46,14 +46,14 @@ typedef struct {
     u8 pad44[0x4C - 0x44];
     s32 blockSize;
     s32 offset;
-    BufferContext_119390 *context;
-} BufferedFile_119390;
+    StdioCleanupReent *context;
+} StdioFile;
 typedef struct {
     s16 device;
     u16 inode;
     u32 mode;
     u8 reserved[0x70 - 8];
-} FileStatus_119390;
+} FileStatus;
 extern s32 fstat_r();
 extern void *malloc_r();
 extern void stdio_cleanup();
@@ -61,9 +61,9 @@ extern s32 console_is_terminal();
 
 /* stdio_make_buffer: Choose a buffer for stream. Fall back to the embedded byte when
  * unbuffered or out of memory. Enable line buffering for a terminal. */
-void stdio_make_buffer(BufferedFile_119390 *stream)
+void stdio_make_buffer(StdioFile *stream)
 {
-    FileStatus_119390 status;
+    FileStatus status;
     s32 size;
     s32 mayBeTerminal;
     u8 *buffer;

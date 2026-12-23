@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00466B78 (src/levels/shared/L01_00465878.c) */
 #include "vu0.h"
 extern s32 func_003883C8(u8 *);
 #include "vu0.h"
-extern void func_L01_004C6EC8(void *, void *);
+extern void vec_copy_unless_flag(void *, void *);
 #include "vu0.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00463578 */
 #include "vu0.h"
-void func_L01_00463578(u8 *self) {
- extern void func_L01_004C6EC8(void *,void *);
+void particle_update_smoke_us(u8 *self) {
+ extern void vec_copy_unless_flag(void *,void *);
  extern s32 func_003883C8(u8 *);
  extern void func_003C7CE0(u8 *);
  u8 *s=self+0x20;
@@ -20,7 +21,7 @@ void func_L01_00463578(u8 *self) {
  self[8]+=s[8];
  vec_add_ab(self+0x10,self+0x10,self+0x30);
  if(*(f32 *)(self+0x1c)!=0.0f) {
-  if(*(f32 *)(self+0x1c)==2.0f) func_L01_004C6EC8(self+0x10,self+0x10);
+  if(*(f32 *)(self+0x1c)==2.0f) vec_copy_unless_flag(self+0x10,self+0x10);
   *(f32 *)(self+0x1c)=2.0f;
  }
  *(f32 *)(self+0xc)*=*(f32 *)(s+0xc);

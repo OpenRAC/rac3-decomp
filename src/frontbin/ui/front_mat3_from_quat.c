@@ -1,12 +1,13 @@
 #include "common.h"
+#include "names/frontbin.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_0038D810(void *, void *);
+extern void front_mat3_from_quat(void *, void *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D810 */
 /* from boot_elf's twin func_0038DBF0, with the pointers as operands */
-void func_0038D810(void *in, void *out) {
+void front_mat3_from_quat(void *in, void *out) {
     __asm__ __volatile__(
         "lqc2 $vf8, 0(%0)\n"
         "vcallms 0xE98\n"

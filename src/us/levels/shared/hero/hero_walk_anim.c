@@ -1,17 +1,19 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_005063E8 (src/levels/shared/L01_005063E8.c). */
 #include "common.h"
 
 /* localdecomp:start func_L01_005024B8 */
-typedef struct { f32 start, end, reserved0, reserved1; } Range_005063E8;
+typedef struct { f32 start, end, reserved0, reserved1; } WalkSpeedBand;
 __asm__(".extern D_L01_001DBD90, 4");
 __asm__(".extern D_L01_001DBE40, 4");
 __asm__(".extern D_L01_001DBE60, 4");
-extern f32 D_L01_001DBD90;
-extern Range_005063E8 D_L01_001DBE40[] __attribute__((section(".sdata")));
-extern s32 D_L01_001DBE60[][2] __attribute__((section(".sdata")));
-extern u8 D_001A4BE0[];
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
-extern void func_L01_0050BB98(s32, s32, f32);
+extern f32 hero_disguise_anim_rate_scale_us;
+extern WalkSpeedBand hero_walk_speed_bands_us[] __attribute__((section(".sdata")));
+extern s32 hero_walk_keyframe_offsets_us[][2] __attribute__((section(".sdata")));
+extern u8 hero_us[];
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern void hero_anim_set(s32, s32, f32);
 
 typedef struct {
     u8 pad0[0x170];
@@ -35,74 +37,74 @@ typedef struct {
     s32 frame;                     /* 0x25C8 */
     u8 pad25CC[0x25E4 - 0x25CC];
     u8 mode;                       /* 0x25E4 */
-} H_005063E8;
+} HeroWalkAnim;
 
 /* the moby class: its sequence table, each sequence's byte 0x10 its keyframe count */
-typedef struct { u8 pad[0x48]; u8 *entry[1]; } Seqs_005063E8;
+typedef struct { u8 pad[0x48]; u8 *entry[1]; } MobyClassSequences;
 
-void func_L01_005024B8(void) {
+void hero_walk_anim_us(void) {
     s32 old;
-    if (((H_005063E8 *)D_001A4BE0)->mode == 3) {
-        ((H_005063E8 *)D_001A4BE0)->anim_scale = ((H_005063E8 *)D_001A4BE0)->f170 * D_L01_001DBD90;
-        if (((H_005063E8 *)D_001A4BE0)->anim_scale < 0.7f) ((H_005063E8 *)D_001A4BE0)->anim_scale = 0.7f;
+    if (((HeroWalkAnim *)hero_us)->mode == 3) {
+        ((HeroWalkAnim *)hero_us)->anim_scale = ((HeroWalkAnim *)hero_us)->f170 * hero_disguise_anim_rate_scale_us;
+        if (((HeroWalkAnim *)hero_us)->anim_scale < 0.7f) ((HeroWalkAnim *)hero_us)->anim_scale = 0.7f;
         return;
     }
-    if (((H_005063E8 *)D_001A4BE0)->mode == 1) {
-        ((H_005063E8 *)D_001A4BE0)->anim_scale = ((H_005063E8 *)D_001A4BE0)->f170 * 90.0f;
-        if (((H_005063E8 *)D_001A4BE0)->anim_scale < 0.5f) ((H_005063E8 *)D_001A4BE0)->anim_scale = 0.5f;
+    if (((HeroWalkAnim *)hero_us)->mode == 1) {
+        ((HeroWalkAnim *)hero_us)->anim_scale = ((HeroWalkAnim *)hero_us)->f170 * 90.0f;
+        if (((HeroWalkAnim *)hero_us)->anim_scale < 0.5f) ((HeroWalkAnim *)hero_us)->anim_scale = 0.5f;
         return;
     }
-    if (((H_005063E8 *)D_001A4BE0)->h1434 != 0 || (((H_005063E8 *)D_001A4BE0)->camera_mode == 1 && func_L01_0045D358(0x28, 2, 0, 0) != 0)) {
-        if (((H_005063E8 *)D_001A4BE0)->b1436 != 0) {
-            if (((H_005063E8 *)D_001A4BE0)->moby[0x43] != 20)
-                func_L01_0050BB98(20, 0, 11.0f);
-            ((H_005063E8 *)D_001A4BE0)->anim_scale = ((H_005063E8 *)D_001A4BE0)->speed * 25.0f;
-            if (((H_005063E8 *)D_001A4BE0)->anim_scale < 0.7f) ((H_005063E8 *)D_001A4BE0)->anim_scale = 0.7f;
-            if (2.2f < ((H_005063E8 *)D_001A4BE0)->anim_scale) ((H_005063E8 *)D_001A4BE0)->anim_scale = 2.2f;
+    if (((HeroWalkAnim *)hero_us)->h1434 != 0 || (((HeroWalkAnim *)hero_us)->camera_mode == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
+        if (((HeroWalkAnim *)hero_us)->b1436 != 0) {
+            if (((HeroWalkAnim *)hero_us)->moby[0x43] != 20)
+                hero_anim_set(20, 0, 11.0f);
+            ((HeroWalkAnim *)hero_us)->anim_scale = ((HeroWalkAnim *)hero_us)->speed * 25.0f;
+            if (((HeroWalkAnim *)hero_us)->anim_scale < 0.7f) ((HeroWalkAnim *)hero_us)->anim_scale = 0.7f;
+            if (2.2f < ((HeroWalkAnim *)hero_us)->anim_scale) ((HeroWalkAnim *)hero_us)->anim_scale = 2.2f;
             return;
         }
     }
-    if (((H_005063E8 *)D_001A4BE0)->moby[0x43] == 20) {
-        func_L01_0050BB98(((H_005063E8 *)D_001A4BE0)->frame + 3, 0, 7.0f);
-    } else if (((H_005063E8 *)D_001A4BE0)->count_1C0 > 4 && ((H_005063E8 *)D_001A4BE0)->b3EE == 0) {
-        f32 time = ((H_005063E8 *)D_001A4BE0)->speed;
+    if (((HeroWalkAnim *)hero_us)->moby[0x43] == 20) {
+        hero_anim_set(((HeroWalkAnim *)hero_us)->frame + 3, 0, 7.0f);
+    } else if (((HeroWalkAnim *)hero_us)->count_1C0 > 4 && ((HeroWalkAnim *)hero_us)->b3EE == 0) {
+        f32 time = ((HeroWalkAnim *)hero_us)->speed;
         f32 start;
         s32 before_range;
-        start = D_L01_001DBE40[((H_005063E8 *)D_001A4BE0)->frame].start * 0.0166666675f;
+        start = hero_walk_speed_bands_us[((HeroWalkAnim *)hero_us)->frame].start * 0.0166666675f;
         before_range = time < start;
-        if (before_range || D_L01_001DBE40[((H_005063E8 *)D_001A4BE0)->frame].end * 0.0166666675f < time) {
-            old = ((H_005063E8 *)D_001A4BE0)->frame;
+        if (before_range || hero_walk_speed_bands_us[((HeroWalkAnim *)hero_us)->frame].end * 0.0166666675f < time) {
+            old = ((HeroWalkAnim *)hero_us)->frame;
             if (before_range) {
                 if (time < start) {
                     do {
-                        --((H_005063E8 *)D_001A4BE0)->frame;
-                    } while (time < D_L01_001DBE40[((H_005063E8 *)D_001A4BE0)->frame].start * 0.0166666675f);
+                        --((HeroWalkAnim *)hero_us)->frame;
+                    } while (time < hero_walk_speed_bands_us[((HeroWalkAnim *)hero_us)->frame].start * 0.0166666675f);
                 }
             } else {
-                while (D_L01_001DBE40[((H_005063E8 *)D_001A4BE0)->frame].end * 0.0166666675f < time) ((H_005063E8 *)D_001A4BE0)->frame++;
+                while (hero_walk_speed_bands_us[((HeroWalkAnim *)hero_us)->frame].end * 0.0166666675f < time) ((HeroWalkAnim *)hero_us)->frame++;
             }
-            if (((H_005063E8 *)D_001A4BE0)->frame < 0) ((H_005063E8 *)D_001A4BE0)->frame = 0;
-            if (((H_005063E8 *)D_001A4BE0)->frame > 1) ((H_005063E8 *)D_001A4BE0)->frame = 1;
-            if (old != ((H_005063E8 *)D_001A4BE0)->frame) {
-                u8 *object = ((H_005063E8 *)D_001A4BE0)->moby;
-                Seqs_005063E8 *frames = *(Seqs_005063E8 **)(object + 0x24);
+            if (((HeroWalkAnim *)hero_us)->frame < 0) ((HeroWalkAnim *)hero_us)->frame = 0;
+            if (((HeroWalkAnim *)hero_us)->frame > 1) ((HeroWalkAnim *)hero_us)->frame = 1;
+            if (old != ((HeroWalkAnim *)hero_us)->frame) {
+                u8 *object = ((HeroWalkAnim *)hero_us)->moby;
+                MobyClassSequences *frames = *(MobyClassSequences **)(object + 0x24);
                 s32 before = frames->entry[old + 3][0x10];
-                s32 after = frames->entry[((H_005063E8 *)D_001A4BE0)->frame + 3][0x10];
-                s32 offset = D_L01_001DBE60[old][((H_005063E8 *)D_001A4BE0)->frame];
-                func_L01_0050BB98(((H_005063E8 *)D_001A4BE0)->frame + 3, (object[0x41] * after / before + offset) % after, 8.0f);
+                s32 after = frames->entry[((HeroWalkAnim *)hero_us)->frame + 3][0x10];
+                s32 offset = hero_walk_keyframe_offsets_us[old][((HeroWalkAnim *)hero_us)->frame];
+                hero_anim_set(((HeroWalkAnim *)hero_us)->frame + 3, (object[0x41] * after / before + offset) % after, 8.0f);
             }
         }
     }
-    switch (((H_005063E8 *)D_001A4BE0)->frame) {
+    switch (((HeroWalkAnim *)hero_us)->frame) {
     case 0:
-        ((H_005063E8 *)D_001A4BE0)->anim_scale = ((H_005063E8 *)D_001A4BE0)->speed * 157.0f;
-        if (((H_005063E8 *)D_001A4BE0)->anim_scale < 0.6f) ((H_005063E8 *)D_001A4BE0)->anim_scale = 0.6f;
-        if (4.0f < ((H_005063E8 *)D_001A4BE0)->anim_scale) ((H_005063E8 *)D_001A4BE0)->anim_scale = 4.0f;
+        ((HeroWalkAnim *)hero_us)->anim_scale = ((HeroWalkAnim *)hero_us)->speed * 157.0f;
+        if (((HeroWalkAnim *)hero_us)->anim_scale < 0.6f) ((HeroWalkAnim *)hero_us)->anim_scale = 0.6f;
+        if (4.0f < ((HeroWalkAnim *)hero_us)->anim_scale) ((HeroWalkAnim *)hero_us)->anim_scale = 4.0f;
         break;
     case 1:
-        ((H_005063E8 *)D_001A4BE0)->anim_scale = ((H_005063E8 *)D_001A4BE0)->speed * 13.0f;
-        if (((H_005063E8 *)D_001A4BE0)->anim_scale < 0.6f) ((H_005063E8 *)D_001A4BE0)->anim_scale = 0.6f;
-        if (2.2f < ((H_005063E8 *)D_001A4BE0)->anim_scale) ((H_005063E8 *)D_001A4BE0)->anim_scale = 2.2f;
+        ((HeroWalkAnim *)hero_us)->anim_scale = ((HeroWalkAnim *)hero_us)->speed * 13.0f;
+        if (((HeroWalkAnim *)hero_us)->anim_scale < 0.6f) ((HeroWalkAnim *)hero_us)->anim_scale = 0.6f;
+        if (2.2f < ((HeroWalkAnim *)hero_us)->anim_scale) ((HeroWalkAnim *)hero_us)->anim_scale = 2.2f;
         break;
     }
 }

@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004CA2E8 */
-typedef struct { u8 pad[8]; unsigned long key; } SslCipherCodeCompareView_004CA2E8;
+typedef struct { u8 pad[8]; unsigned long key; } SslCipherIdView;
 
 /* ssl_cipher_code_compare: Compare cipher IDs without their version byte. Return -1, zero or 1. */
-s32 func_L39_004CA2E8(SslCipherCodeCompareView_004CA2E8 **left, SslCipherCodeCompareView_004CA2E8 **right) {
+s32 ssl_cipher_code_compare(SslCipherIdView **left, SslCipherIdView **right) {
     unsigned long mask = 0xFFFFFF;
     unsigned long first = (*left)->key;
     unsigned long second = (*right)->key;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004723B0 (src/levels/shared/L01_00470A28.c) */
 #include "vu0.h"
@@ -19,7 +20,7 @@ typedef struct {
     Sub sub;
 } Obj;
 extern void func_003886E8(void *, void *, f32);
-extern void func_L01_004C6EC8(void *, void *);
+extern void vec_copy_unless_flag(void *, void *);
 extern s32 func_003883C8(s16 *);
 extern s32 func_003883C8(s16 *);
 extern void func_003886E8(void *, void *, f32);
@@ -29,18 +30,18 @@ extern s32 func_003883C8(s16 *);
 extern s32 func_003883C8(s16 *);
 extern int func_003883C8(short *);
 extern s32 func_003883C8(s16 *);
-extern void func_L01_004C6EC8(void *, void *);
+extern void vec_copy_unless_flag(void *, void *);
 extern s32 func_003883C8(s16 *);
-extern void func_L01_004C6EC8(void *, void *);
+extern void vec_copy_unless_flag(void *, void *);
 
 /* localdecomp:start func_L01_0046EC60 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_4723B0;
-extern void func_L01_004C6EC8(void *, void *);
+extern void vec_copy_unless_flag(void *, void *);
 extern s32 func_003894A0(s32, s32, f32);
-extern f32 func_L01_00442070(f32);
-extern f32 func_L01_00442068(f32);
+extern f32 quad_ease_out(f32);
+extern f32 float_squared(f32);
 
-void func_L01_0046EC60(u8 *p)
+void particle_ember_smoke_update_us(u8 *p)
 {
     u8 *v = p + 0x20;
     V4_4723B0 a;
@@ -52,15 +53,15 @@ void func_L01_0046EC60(u8 *p)
     b.x = *(f32 *)(p + 0x20);
     b.y = *(f32 *)(v + 4);
     b.z = *(f32 *)(v + 8);
-    func_L01_004C6EC8(p + 0x10, p + 0x10);
+    vec_copy_unless_flag(p + 0x10, p + 0x10);
     t = (f32)*(s16 *)(p + 0xA) / (f32)v[0x11];
     k = 1.0f - t;
     if (v[0x13] == 0) {
         *(u32 *)(p + 4) = func_003894A0(0x103080, *(s32 *)(v + 0xC), k) | (v[0x12] << 24);
         *(f32 *)(p + 0xC) = *(f32 *)(v + 0x14) + (*(f32 *)(v + 0x18) - *(f32 *)(v + 0x14)) * k;
-        func_003886E8(&a, &b, *(f32 *)(v + 0x1C) * func_L01_00442070(k));
+        func_003886E8(&a, &b, *(f32 *)(v + 0x1C) * quad_ease_out(k));
     } else {
-        f32 x = func_L01_00442068(k);
+        f32 x = float_squared(k);
         f32 al = (f32)v[0x12];
         *(u32 *)(p + 4) = *(s32 *)(v + 0xC) | ((s32)(al - al * x) << 24);
         func_003886E8(&a, &b, *(f32 *)(v + 0x1C));

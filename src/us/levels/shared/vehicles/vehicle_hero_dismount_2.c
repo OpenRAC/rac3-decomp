@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_18.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L18_00351298 (src/levels/shared/L18_00351068.c): 60 Hz value (1/6 against 0.2f at +0x108) */
 /* localdecomp:start func_L18_00350698 */
@@ -10,7 +12,7 @@ typedef struct H_00350698 {
     void (*f4)(void);
     void (*f8)(void);
 } H_00350698;
-extern s32 D_001D545C;
+extern s32 level_current_us;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00351298;
 typedef struct {
     u8 pad0[0x10];
@@ -22,7 +24,7 @@ typedef struct {
     u8 pad6C[0x2C];
     s32 w98;
     s32 w9C;
-} O_00351298;
+} DismountSecondVehicleMoby;
 typedef struct {
     u8 pad0[0x80];
     V4_00351298 q80;
@@ -32,21 +34,21 @@ typedef struct {
     s32 w19E0;
     s16 h19E4;
     u8 pad19E6[0x25C0 - 0x19E6];
-    O_00351298 *x25C0;
+    DismountSecondVehicleMoby *x25C0;
     u8 pad25C4[0x25E5 - 0x25C4];
     u8 b25E5;
-} G_00351298;
-extern G_00351298 D_001A4BE0_00350698;
-extern Quad_00350698 D_L18_001E2AE0;
-extern Quad_00350698 D_L18_001EAB20;
-extern void func_L01_004FC518(s32, s32);
+} DismountSecondHeroView;
+extern DismountSecondHeroView D_001A4BE0_00350698;
+extern Quad_00350698 vehicle_dismount_direction_us;
+extern Quad_00350698 collision_hit_point_l18_us;
+extern void hero_change_state_us(s32, s32);
 extern void func_00388830(void *, void *, f32);
-extern H_00350698 *func_L01_00438488(s32, s32, s32);
+extern H_00350698 *class_vtable_get(s32, s32, s32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern s32 func_L01_003F9498(void *, s32, void *, f32);
-extern void func_L01_003F3918(s32, s32);
+extern s32 coll_sphere_push(void *, s32, void *, f32);
+extern void camera_reset_follow(s32, s32);
 
-void func_L18_00350698(O_00351298 *self) {
+void vehicle_hero_dismount_second_us(DismountSecondVehicleMoby *self) {
     u8 *vars;
     V4_00351298 t;
     void (**prof)(void);
@@ -54,8 +56,8 @@ void func_L18_00350698(O_00351298 *self) {
     vars = self->vars;
     vars[0x382] = 1;
     D_001A4BE0_00350698.b25E5 = 0;
-    ((s32 (*)(s32, s32))func_L01_004FC518)(0, 1);
-    t = *(V4_00351298 *)&D_L18_001E2AE0;
+    ((s32 (*)(s32, s32))hero_change_state_us)(0, 1);
+    t = *(V4_00351298 *)&vehicle_dismount_direction_us;
     D_001A4BE0_00350698.h19E4 = -1;
     D_001A4BE0_00350698.f108 = 0.16666667f;
     t.z = 0.0f;
@@ -64,18 +66,18 @@ void func_L18_00350698(O_00351298 *self) {
     t.z = 0.7f;
     vec_add_ab(&t, &self->pos, &t);
     self->w98 = 0;
-    prof = (void (**)(void))func_L01_00438488(0x1E6F, 0, 0xC);
+    prof = (void (**)(void))class_vtable_get(0x1E6F, 0, 0xC);
     if (prof != 0) {
         prof[1]();
     }
     if (func_003CE740(&D_001A4BE0_00350698.q80, &t, 2, D_001A4BE0_00350698.x25C0, 0) != 0) {
-        t = *(V4_00351298 *)&D_L18_001EAB20;
-        if (func_L01_003F9498(&t, 2, (u8 *)D_001A4BE0_00350698.x25C0, 0.4f) != 0) {
-            t = *(V4_00351298 *)&D_L18_001EAB20;
+        t = *(V4_00351298 *)&collision_hit_point_l18_us;
+        if (coll_sphere_push(&t, 2, (u8 *)D_001A4BE0_00350698.x25C0, 0.4f) != 0) {
+            t = *(V4_00351298 *)&collision_hit_point_l18_us;
         }
     }
     { V4_00351298 *q = &D_001A4BE0_00350698.q80; *q = t; }
-    if (D_001D545C == 0xB || D_001D545C == 0x44C) {
+    if (level_current_us == 0xB || level_current_us == 0x44C) {
         D_001A4BE0_00350698.q80.x = 152.18f;
         D_001A4BE0_00350698.q80.y = 395.98f;
         D_001A4BE0_00350698.q80.z = 227.5f;
@@ -83,7 +85,7 @@ void func_L18_00350698(O_00351298 *self) {
         self->pos.y = 394.52f;
         self->pos.z = 220.35f;
         *(V4_00351298 *)(vars + 0x420) = self->pos;
-        func_L01_003F3918(0, 1);
+        camera_reset_follow(0, 1);
     }
     self->w98 = *(s32 *)(self->def + 0x10);
     D_001A4BE0_00350698.x25C0->w9C = 0;

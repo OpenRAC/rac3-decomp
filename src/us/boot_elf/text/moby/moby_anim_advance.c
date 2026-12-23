@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* localdecomp:start func_U_003C7250 */
 /* FAKEMATCH: asm body: whole function. The original is hand-written assembly: NTSC-U's copy of PAL's ASM_FUNC func_003C7398
@@ -6,8 +7,8 @@
  * two 50 Hz speed scalings by 1.2f (lui/ori 0x3F99999A, mtc1, mul.s); NTSC-U adds $f3 unscaled. frontbin's
  * copy is src/us/frontbin/003C1A90.c. Hand-written on PAL ($at as data, add/addi/sub, short loop kept as a
  * raw .word), so no C form. */
-extern void func_U_003A5560();
-extern void func_U_003C2D10();
+extern void moby_play_sound();
+extern void moby_update_sound();
 __asm__(".extern D_U_001D9D80, 4");
 
 __asm__(

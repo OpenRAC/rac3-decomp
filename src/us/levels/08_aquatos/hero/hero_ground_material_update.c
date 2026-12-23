@@ -1,17 +1,19 @@
 #include "common.h"
+#include "names/us/levels/level_08.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L08_004C5898 */
 extern u8 D_1A4BE0[];
-extern s32 D_00142668[];
-extern u8 D_00142CAD[];
+extern s32 hero_max_health_us[];
+extern u8 gravity_boots_owned_us[];
 extern void func_00388468(void *, s32);
-extern void func_L01_004DC1C0(s32);
-extern void func_L08_004D8D78(s32, s32);
+extern void hero_damage_us(s32);
+extern void hero_change_state_aquatos_us(s32, s32);
 
 /* Resets the hero's 16-byte record at +0x1470 (keeping its mode and byte 0x147F), then sets hero
  * flags by mode: some modes enable bits, mode 0x11 costs health via hero_damage, and mode 0 flags a
  * timing window. */
-void func_L08_004C5898(void)
+void hero_ground_material_update_us(void)
 {
     u8 *p = D_1A4BE0;
     s16 mode = *(s16 *)(p + 0x1470);
@@ -34,7 +36,7 @@ void func_L08_004C5898(void)
         u8 *m = D_1A4BE0;
         if (*(s16 *)(m + 0x1DE) == 0 && (*(s16 *)(m + 0x36C) == 0 || *(f32 *)(m + 0x33C) < 2.5f)) {
             *(u8 *)(m + 0x1479) = 1;
-            if (*(u8 *)(m + 0x25E4) == 0 && D_00142CAD[0] != 0)
+            if (*(u8 *)(m + 0x25E4) == 0 && gravity_boots_owned_us[0] != 0)
                 *(s16 *)(m + 0x368) = 1;
         }
     }
@@ -42,9 +44,9 @@ void func_L08_004C5898(void)
         u8 *h = D_1A4BE0;
         if (*(s16 *)(h + 0x1DC) == 0 && *(s16 *)(h + 0x36C) == 0) {
             if (*(s32 *)(h + 0x25CC) != 7) {
-                func_L01_004DC1C0(D_00142668[0] / 8);
+                hero_damage_us(hero_max_health_us[0] / 8);
                 *(s16 *)(h + 0x1DC) = 0x5A;
-                func_L08_004D8D78(0xB1, 1);
+                hero_change_state_aquatos_us(0xB1, 1);
             }
         }
     }

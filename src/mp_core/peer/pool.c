@@ -67,26 +67,26 @@ MediaPool_17B840 *peer_allocate_media_pool(s32 peer, s32 capacity) {
 /* localdecomp:end peer_allocate_media_pool */
 
 /* A node of the resource's circular lists. */
-typedef struct MediaPoolLink_17B898 {
-    struct MediaPoolLink_17B898 *next;
-    struct MediaPoolLink_17B898 *prev;
+typedef struct PeerMediaPoolLink {
+    struct PeerMediaPoolLink *next;
+    struct PeerMediaPoolLink *prev;
     u32 pad08;
     void *data;
-} MediaPoolLink_17B898;
+} PeerMediaPoolLink;
 
 typedef struct {
     u32 pad00[2];
     s32 activeQueues;
     s32 idleQueues;
-    MediaPoolLink_17B898 *activeQueueList;
-    MediaPoolLink_17B898 *idleQueueList;
+    PeerMediaPoolLink *activeQueueList;
+    PeerMediaPoolLink *idleQueueList;
     s32 activeDecoders;
     s32 idleDecoders;
     s32 encoderBusy;
-    MediaPoolLink_17B898 *activeDecoderList;
-    MediaPoolLink_17B898 *idleDecoderList;
+    PeerMediaPoolLink *activeDecoderList;
+    PeerMediaPoolLink *idleDecoderList;
     void *encoder;
-} MediaPool_17B898;
+} PeerMediaPool;
 
 extern void peer_free_codec(void *);
 extern void peer_free_audio_ring(void *);
@@ -98,9 +98,9 @@ extern s32 dme_heap_free(void *);
 /* peer_free_media_pool: Free the cached encoder and the active and idle lists in resource.
  * Release each audio queue with func_0017C538 and each decoder with func_00178538 before freeing
  * its node and the pool. */
-void peer_free_media_pool(MediaPool_17B898 *resource) {
-    MediaPoolLink_17B898 *node;
-    MediaPoolLink_17B898 *other;
+void peer_free_media_pool(PeerMediaPool *resource) {
+    PeerMediaPoolLink *node;
+    PeerMediaPoolLink *other;
 
     if (resource->encoder != 0) {
         peer_free_codec(resource->encoder);
@@ -177,14 +177,14 @@ typedef struct {
     s32 busy;
     u8 pad24[0x2C - 0x24];
     void *cached;
-} EncoderPool_17BAD8;
+} PeerEncoderPool;
 
-typedef struct DecoderLink_17BBA8 {
-    struct DecoderLink_17BBA8 *prev;
-    struct DecoderLink_17BBA8 *next;
+typedef struct PeerDecoderLink {
+    struct PeerDecoderLink *prev;
+    struct PeerDecoderLink *next;
     u8 pad08[4];
     void *stream;
-} DecoderLink_17BBA8;
+} PeerDecoderLink;
 
 typedef struct {
     void *base;
@@ -193,9 +193,9 @@ typedef struct {
     s32 used;
     s32 idleCount;
     u8 pad20[4];
-    DecoderLink_17BBA8 *active;
-    DecoderLink_17BBA8 *idle;
-} DecoderPool_17BBA8;
+    PeerDecoderLink *active;
+    PeerDecoderLink *idle;
+} PeerDecoderPool;
 
 extern s32 peer_codec_type(void *p);
 extern s32 dme_heap_calloc(void *, unsigned long);
@@ -208,7 +208,7 @@ extern s32 peer_reset_codec(void *peer);
 /* peer_acquire_encoder: Reserve the single encoder in resource for type and memberCount. Reuse a
  * matching codec. Return null if busy, over capacity or unavailable. */
 void *peer_acquire_encoder(void *resource, s32 type, s32 memberCount) {
-    EncoderPool_17BAD8 *pool = resource;
+    PeerEncoderPool *pool = resource;
     void *stream;
 
     if (pool->busy != 0) {
@@ -238,10 +238,10 @@ void *peer_acquire_encoder(void *resource, s32 type, s32 memberCount) {
 /* peer_acquire_decoder: Move a matching idle decoder in resource to active or allocate one for
  * type. Return the reset decoder or null. */
 void *peer_acquire_decoder(void *resource, s32 type) {
-    DecoderPool_17BBA8 *cache = resource;
-    DecoderLink_17BBA8 *victim;
-    DecoderLink_17BBA8 *node;
-    DecoderLink_17BBA8 *link;
+    PeerDecoderPool *cache = resource;
+    PeerDecoderLink *victim;
+    PeerDecoderLink *node;
+    PeerDecoderLink *link;
     void *stream = 0;
 
     node = cache->idle;
@@ -276,7 +276,7 @@ void *peer_acquire_decoder(void *resource, s32 type) {
             dme_heap_free(&victim);
         }
         if (cache->used < cache->capacity) {
-            dme_heap_calloc(&node, sizeof(DecoderLink_17BBA8));
+            dme_heap_calloc(&node, sizeof(PeerDecoderLink));
             if (node != 0) {
                 node->stream = peer_create_codec(cache->base, type, 2);
                 if (node->stream == 0) {
@@ -379,21 +379,21 @@ void peer_return_codec(u32 poolAddress, void *item) {
 }
 /* localdecomp:end peer_return_codec */
 
-typedef struct AudioQueueLink_17BF08 {
-    struct AudioQueueLink_17BF08 *prev;
-    struct AudioQueueLink_17BF08 *next;
+typedef struct PeerAudioQueueLink {
+    struct PeerAudioQueueLink *prev;
+    struct PeerAudioQueueLink *next;
     u8 pad08[4];
     void *stream;
-} AudioQueueLink_17BF08;
+} PeerAudioQueueLink;
 
 typedef struct {
     u8 pad00[4];
     s32 capacity;
     s32 active;
     s32 idle;
-    AudioQueueLink_17BF08 *activeList;
-    AudioQueueLink_17BF08 *idleList;
-} AudioQueuePool_17BF08;
+    PeerAudioQueueLink *activeList;
+    PeerAudioQueueLink *idleList;
+} PeerAudioQueuePool;
 
 extern s32 dme_heap_calloc(void *, unsigned long);
 extern s32 dme_heap_free(void *pointer);
@@ -403,14 +403,14 @@ extern void peer_reset_audio_ring(ChannelSet *set);
 /* localdecomp:start peer_acquire_audio_queue */
 /* peer_acquire_audio_queue: Take a reset audio ring from cache, allocating within capacity when
  * necessary. Return null if unavailable. */
-void *peer_acquire_audio_queue(AudioQueuePool_17BF08 *cache) {
-    AudioQueueLink_17BF08 *node = 0;
-    AudioQueueLink_17BF08 *link;
+void *peer_acquire_audio_queue(PeerAudioQueuePool *cache) {
+    PeerAudioQueueLink *node = 0;
+    PeerAudioQueueLink *link;
     void *stream = 0;
 
     if (cache->idleList == 0) {
         if (cache->active < cache->capacity) {
-            dme_heap_calloc(&node, sizeof(AudioQueueLink_17BF08));
+            dme_heap_calloc(&node, sizeof(PeerAudioQueueLink));
             if (node != 0) {
                 node->stream = peer_allocate_audio_ring();
                 if (node->stream == 0) {
@@ -451,9 +451,9 @@ void *peer_acquire_audio_queue(AudioQueuePool_17BF08 *cache) {
 /* localdecomp:start peer_return_audio_queue */
 /* peer_return_audio_queue: Move stream from the active list to the idle list of owner. */
 void peer_return_audio_queue(u32 owner, void *stream) {
-    AudioQueuePool_17BF08 *cache = (AudioQueuePool_17BF08 *)owner;
-    AudioQueueLink_17BF08 *node;
-    AudioQueueLink_17BF08 *link;
+    PeerAudioQueuePool *cache = (PeerAudioQueuePool *)owner;
+    PeerAudioQueueLink *node;
+    PeerAudioQueueLink *link;
 
     node = cache->activeList;
     if (stream == 0) {

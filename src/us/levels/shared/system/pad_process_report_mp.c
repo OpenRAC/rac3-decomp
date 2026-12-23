@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_005C34A8 (src/levels/shared/L39_005C34A8.c). */
 /* localdecomp:start func_L39_005C1258 */
@@ -25,17 +27,17 @@ typedef struct {
     u8 b54D, b54E, b54F;
     u8 pad550[0x568 - 0x550];
     s32 f568;
-} S_005C34A8;
+} MpPadState;
 
-extern u8 D_L39_00241477 __attribute__((section(".data")));
+extern u8 pad_mirror_enabled_mp_us __attribute__((section(".data")));
 extern s32 D_L39_002412A8;
-extern s32 D_L39_00242B80;
+extern s32 split_screen_alternate_mp_us;
 extern f32 func_003887A0(f32 *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389468(f32, f32);
 
-void func_L39_005C1258(u8 *a0, u8 *a1, s32 n) {
-    S_005C34A8 *s = (S_005C34A8 *)a0;
+void pad_process_report_mp_us(u8 *a0, u8 *a1, s32 n) {
+    MpPadState *s = (MpPadState *)a0;
     s32 w;
     s32 w2;
     s32 m;
@@ -71,7 +73,7 @@ void func_L39_005C1258(u8 *a0, u8 *a1, s32 n) {
             s->g[s->idx][i] = (f32)a1[4 + i] * 0.003921569f;
         }
     }
-    if (D_L39_00241477 != 0) {
+    if (pad_mirror_enabled_mp_us != 0) {
         s->g[s->idx][2] = -s->g[s->idx][2];
         s->g[s->idx][0] = -s->g[s->idx][0];
         if (s->arr[s->idx] & 0x8000) {
@@ -143,7 +145,7 @@ void func_L39_005C1258(u8 *a0, u8 *a1, s32 n) {
     s->f1C8 = s->f1A8;
     s->f1C0 = w;
     s->f348 = w;
-    if (D_L39_00241477 != 0) {
+    if (pad_mirror_enabled_mp_us != 0) {
         s->b[2] = -s->b[2];
         s->b[0] = -s->b[0];
         if (s->f1C0 & 0x8000) {
@@ -168,7 +170,7 @@ void func_L39_005C1258(u8 *a0, u8 *a1, s32 n) {
         s->f1A8 &= ~0x5030;
         s->a[0] = 0.0f;
         s->a[1] = 0.0f;
-        if (D_L39_00242B80 != 0) {
+        if (split_screen_alternate_mp_us != 0) {
             s->f1CC = 0;
         }
     }
@@ -180,7 +182,7 @@ void func_L39_005C1258(u8 *a0, u8 *a1, s32 n) {
         s->f1D4 = 1;
         s->a[2] = 0.0f;
         s->a[3] = 0.0f;
-        if (D_L39_00242B80 != 0) {
+        if (split_screen_alternate_mp_us != 0) {
             s->f1CC = 0;
         }
     }

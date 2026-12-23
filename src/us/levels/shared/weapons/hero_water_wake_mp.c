@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_006453E8 */
 typedef struct {
@@ -17,14 +18,14 @@ extern f32 func_00389380(f32, f32);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
-extern f32 func_L39_005B2510(f32, f32);
-extern s32 func_L39_005B2498(s32);
-extern void func_L01_00467510(f32 *, f32 *, f32 *, f32, f32);
+extern f32 rand_range_mp_us(f32, f32);
+extern s32 rand_below_mp_us(s32);
+extern void particle_spawn_spinning_puff(f32 *, f32 *, f32 *, f32, f32);
 
 /* Counts calls in self->counter; once it exceeds arg2, spawns two particle effects
- * (func_L01_00467510) at the sides of its angle plus or minus 45 deg, with random size, mirrored
+ * (`particle_spawn_spinning_puff`) at the sides of its angle plus or minus 45 deg, with random size, mirrored
  * spin, then resets the counter to 0 or a random value from arg1. */
-void func_L39_006453E8(S_006453E8 *self, int arg1, int arg2)
+void hero_water_wake_mp(S_006453E8 *self, int arg1, int arg2)
 {
     f32 v[4] __attribute__((aligned(16)));
     f32 w[4] __attribute__((aligned(16)));
@@ -50,11 +51,11 @@ void func_L39_006453E8(S_006453E8 *self, int arg1, int arg2)
             v[2] = 0.0f;
             v[0] = v[0] - func_00388960(self->angle) * 0.0250000022f;
             v[1] = v[1] - func_00388978(self->angle) * 0.0250000022f;
-            r = func_L39_005B2510(0.4f, 0.5f);
+            r = rand_range_mp_us(0.4f, 0.5f);
             g = i == 0 ? 2.0f : -2.0f;
-            func_L01_00467510(w, v, &self->z, r, g);
+            particle_spawn_spinning_puff(w, v, &self->z, r, g);
             if (arg1 != 0)
-                self->counter = func_L39_005B2498(arg1);
+                self->counter = rand_below_mp_us(arg1);
             else
                 self->counter = 0;
         }

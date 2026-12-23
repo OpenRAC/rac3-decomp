@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -31,20 +32,20 @@ typedef int u128_3F1460 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Vec4_003F1538;
 
 /* localdecomp:start func_L40_003F11C8 */
-extern s32 *D_00241120;
-extern s32 D_001A5DF8[];
-extern u8 *func_L39_0061BF38(s32);
-extern s32 *func_L39_0066C2B8(void);
-extern s32 func_L39_0066C280(s32, s32, s32, s32, void *);
+extern s32 *local_player_count_ptr;
+extern s32 net_time[];
+extern u8 *hero_local_get(s32);
+extern s32 *net_msg_alloc(void);
+extern s32 net_msg_header(s32, s32, s32, s32, void *);
 
 /* squad_leader_send_release: When this console holds the player a squad leader follows, and that player is in state 2 (+0x1A11), sends the type-1 update with argument 6, which
  * makes every console release the squad (see squad_bot_handle_messages). Only leaders (0x539) with a followed player (+0x304 above 0) send it.
  * @param self the leader moby.
  * @param a1 the leader's guber UID.
  */
-void func_L40_003F11C8(Moby *moby, s32 uid) {
+void squad_leader_send_release(Moby *moby, s32 uid) {
     u8 *pvar = moby->pVar;
-    u8 *hero = 0;
+    u8 *ratchet = 0;
     s32 *msg;
     s32 i;
 
@@ -54,21 +55,21 @@ void func_L40_003F11C8(Moby *moby, s32 uid) {
     if (*(s32 *)(pvar + 0x304) <= 0) {
         return;
     }
-    for (i = 0; i < *D_00241120; i++) {
-        hero = func_L39_0061BF38(i);
-        if (*(s32 *)hero == *(s32 *)(pvar + 0x304)) {
+    for (i = 0; i < *local_player_count_ptr; i++) {
+        ratchet = hero_local_get(i);
+        if (*(s32 *)ratchet == *(s32 *)(pvar + 0x304)) {
             break;
         }
     }
-    if (i == *D_00241120) {
+    if (i == *local_player_count_ptr) {
         return;
     }
-    if (hero[0x1A11] != 2) {
+    if (ratchet[0x1A11] != 2) {
         return;
     }
-    msg = func_L39_0066C2B8();
+    msg = net_msg_alloc();
     if (msg != 0) {
-        *msg = func_L39_0066C280(1, uid, D_001A5DF8[0], 6, msg);
+        *msg = net_msg_header(1, uid, net_time[0], 6, msg);
     }
 }
 /* localdecomp:end func_L40_003F11C8 */

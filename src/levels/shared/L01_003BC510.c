@@ -9,7 +9,7 @@ typedef struct {
     int iA8;
     u8 padAC[0xB0 - 0xAC];
     u8 bB0[1];
-} V_3B9B00;
+} RailMemberVars;
 typedef struct {
     u8 pad0[0x20];
     u8 b20;
@@ -19,10 +19,10 @@ typedef struct {
     u8 pad32[2];
     u16 h34;
     u8 pad36[0x68 - 0x36];
-    V_3B9B00 *vars;
+    RailMemberVars *vars;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} M_3B9B00;
+} RailMemberMoby;
 typedef struct { u8 b[256]; } C_3B9B00;
 typedef struct {
     u8 pad0[0x1C];
@@ -33,7 +33,7 @@ typedef struct {
     int iA8;
     u8 padAC[0xB0 - 0xAC];
     u8 bB0[1];
-} V_3B9D08;
+} RailMemberVars1D94;
 typedef struct {
     u8 pad0[0x20];
     u8 b20;
@@ -43,10 +43,10 @@ typedef struct {
     u8 pad32[2];
     u16 h34;
     u8 pad36[0x68 - 0x36];
-    V_3B9D08 *vars;
+    RailMemberVars1D94 *vars;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} M_3B9D08;
+} RailMemberMoby1D94;
 typedef struct { u8 b[256]; } C_3B9D08;
 typedef struct {
     u8 pad0[28];
@@ -57,7 +57,7 @@ typedef struct {
     s32 i168;
     u8 pad3[4];
     u8 v176[16];
-} V_003B9F08;
+} RailMemberVars1C87;
 typedef struct {
     u8 pad0[32];
     u8 state;
@@ -67,11 +67,11 @@ typedef struct {
     u8 pad2[2];
     u16 h52;
     u8 pad3[50];
-    V_003B9F08 *vars;
+    RailMemberVars1C87 *vars;
     u8 pad4[62];
     s16 oclass;
     u8 pad5[84];
-} M_003B9F08;
+} RailMemberMoby1C87;
 typedef struct {
     u8 pad0[28];
     f32 f28;
@@ -81,7 +81,7 @@ typedef struct {
     s32 i168;
     u8 pad3[4];
     u8 v176[16];
-} V_003BA0F8;
+} RailMemberVars1A78;
 typedef struct {
     u8 pad0[32];
     u8 state;
@@ -91,11 +91,11 @@ typedef struct {
     u8 pad2[2];
     u16 h52;
     u8 pad3[50];
-    V_003BA0F8 *vars;
+    RailMemberVars1A78 *vars;
     u8 pad4[62];
     s16 oclass;
     u8 pad5[84];
-} M_003BA0F8;
+} RailMemberMoby1A78;
 typedef struct {
     u8 pad0[0x1C];
     f32 f1C;
@@ -105,7 +105,7 @@ typedef struct {
     int iA8;
     u8 padAC[0xB0 - 0xAC];
     u8 bB0[1];
-} V_3BA2E8;
+} RailMemberVars1C46;
 typedef struct {
     u8 pad0[0x20];
     u8 b20;
@@ -115,10 +115,10 @@ typedef struct {
     u8 pad32[2];
     u16 h34;
     u8 pad36[0x68 - 0x36];
-    V_3BA2E8 *vars;
+    RailMemberVars1C46 *vars;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} M_3BA2E8;
+} RailMemberMoby1C46;
 typedef struct { u8 b[256]; } C_3BA2E8;
 typedef struct {
     u8 pad0[0x1C];
@@ -129,7 +129,7 @@ typedef struct {
     int iA8;
     u8 padAC[0xB0 - 0xAC];
     u8 bB0[1];
-} V_3BA4F0;
+} RailMemberVars127D;
 typedef struct {
     u8 pad0[0x20];
     u8 b20;
@@ -139,10 +139,10 @@ typedef struct {
     u8 pad32[2];
     u16 h34;
     u8 pad36[0x68 - 0x36];
-    V_3BA4F0 *vars;
+    RailMemberVars127D *vars;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} M_3BA4F0;
+} RailMemberMoby127D;
 typedef struct { u8 b[256]; } C_3BA4F0;
 typedef struct {
     u8 pad0[0x1C];
@@ -153,7 +153,7 @@ typedef struct {
     int iA8;
     u8 padAC[0xB0 - 0xAC];
     u8 bB0[1];
-} V_3BA6D0;
+} RailMemberVars1C4D;
 typedef struct {
     u8 pad0[0x20];
     u8 b20;
@@ -163,10 +163,10 @@ typedef struct {
     u8 pad32[2];
     u16 h34;
     u8 pad36[0x68 - 0x36];
-    V_3BA6D0 *vars;
+    RailMemberVars1C4D *vars;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} M_3BA6D0;
+} RailMemberMoby1C4D;
 typedef struct { u8 b[256]; } C_3BA6D0;
 typedef struct {
     u8 pad0[28];
@@ -178,7 +178,7 @@ typedef struct {
     u8 padAC[4];
     u8 trail0[32];
     u8 trail1[32];
-} Vars_003BA8B0;
+} RailMemberVars1290;
 typedef struct {
     u8 pad0[32];
     u8 state;
@@ -188,11 +188,11 @@ typedef struct {
     u8 pad32[2];
     u16 flags;
     u8 pad36[104 - 54];
-    Vars_003BA8B0 *vars;
+    RailMemberVars1290 *vars;
     u8 pad6C[170 - 108];
     s16 oclass;
     u8 padAC[84];
-} Moby_003BA8B0;
+} RailMemberMoby1290;
 typedef struct {
     u8 pad[0x1C];
     f32 f1C;
@@ -220,43 +220,43 @@ typedef struct {
 typedef struct {
     u8 pad[0x24];
     f32 f24;
-} P_003B8B50;
+} RailMobyClass;
 typedef struct {
     u8 pad[0xC];
     s32 iC;
     u8 pad2[0xAC - 0x10];
     s16 hAC;
-} V_003B8B50;
+} RailGroupVars;
 typedef struct {
     u8 pad[0x20];
     u8 b20;
     u8 b21;
     u8 pad2[0x24 - 0x22];
-    P_003B8B50 *p24;
+    RailMobyClass *p24;
     u8 pad3[0x2C - 0x28];
     f32 f2C;
     u8 pad4[0x34 - 0x30];
     u16 h34;
     u8 pad5[0x68 - 0x36];
-    V_003B8B50 *v;
+    RailGroupVars *v;
     u8 pad6[0xAA - 0x6C];
     s16 hAA;
-} M_003B8B50;
+} RailGroupMoby;
 
 typedef struct {
     u8 pad0[0x84];
     s16 h84;
     u8 pad86[0x9C - 0x86];
     s32 i9C;
-} V_003BB258;
+} RailBlinkVars;
 typedef struct {
     u8 pad0[0x68];
-    V_003BB258 *vars;
+    RailBlinkVars *vars;
     u8 pad6C[0x78 - 0x6C];
     s32 i78;
     u8 pad7C[0xAA - 0x7C];
     s16 hAA;
-} M_003BB258;
+} RailBlinkMoby;
 
 
 /* localdecomp:start func_L01_003BC510 */

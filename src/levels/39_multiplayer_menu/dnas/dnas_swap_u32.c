@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004B5910 */
 /* dnas_swap_u32: Return value with its four bytes reversed for the DNAS wire format. */
-u32 func_L39_004B5910(u32 value) {
+u32 dnas_swap_u32(u32 value) {
     u32 swapped;
     u32 part;
     do { swapped = value << 24; } while (0);
@@ -20,7 +21,7 @@ u32 func_L39_004B5910(u32 value) {
 
 /* localdecomp:start func_L39_004B5938 */
 /* dnas_swap_u16: Return value with the two bytes exchanged for the wire. */
-u32 func_L39_004B5938(u32 value) {
+u32 dnas_swap_u16(u32 value) {
     u32 low;
     u32 high;
     if ((s32)value < 0) {

@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L02_003A29D0 (src/levels/shared/L02_003A29D0.c): 0.02 -> 0.0166667 */
 /* localdecomp:start func_L02_003A0BF0 */
 /* log: start from NTSC-U draft with PAL names */
 typedef struct V4_003A29D0 { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003A29D0;
-typedef struct Mesh_003A29D0 {
+typedef struct LayeredWaterPath {
     s32 count;
     u8 pad4[0xC];
     V4_003A29D0 pts[1];
-} Mesh_003A29D0;
-typedef struct Ent_003A29D0 { s32 w0; s32 w4; } Ent_003A29D0;
-typedef struct St_003A29D0 {
+} LayeredWaterPath;
+typedef struct LayeredWaterScrollOffset { s32 w0; s32 w4; } LayeredWaterScrollOffset;
+typedef struct LayeredWaterSetupVars {
     u8 pad0[0x14];
     s32 w14;
     u8 pad18[0x18];
@@ -25,23 +27,23 @@ typedef struct St_003A29D0 {
     f32 f54;
     f32 f58;
     u8 pad5C[4];
-    Ent_003A29D0 e60[4];
+    LayeredWaterScrollOffset e60[4];
     V4_003A29D0 v80;
     u8 pad90[8];
     s32 w98;
-} St_003A29D0;
+} LayeredWaterSetupVars;
 
-extern Mesh_003A29D0 *D_L02_0021C780[];
-extern u8 *D_L02_001DEA1C;
+extern LayeredWaterPath *map_path_table_florana_us[];
+extern u8 *moby_array_base_l02_us;
 __asm__(".extern D_L02_001DEA1C, 4");
 extern void func_003886C0(f32 *, f32 *, f32 *, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
-void func_L02_003A0BF0(u8 *a0, void *arg) {
-    St_003A29D0 *s = arg;
+void layered_water_init_us(u8 *a0, void *arg) {
+    LayeredWaterSetupVars *s = arg;
     V4_003A29D0 mn;
     V4_003A29D0 mx;
-    Mesh_003A29D0 *mesh;
+    LayeredWaterPath *mesh;
     s32 i;
     s32 k;
 
@@ -74,7 +76,7 @@ void func_L02_003A0BF0(u8 *a0, void *arg) {
     if (s->f58 != 0.0f) {
         s->f58 = s->f58 * 0.0166666675f;
     }
-    mesh = D_L02_0021C780[s->w3C];
+    mesh = map_path_table_florana_us[s->w3C];
     mn = mesh->pts[0];
     mx = mesh->pts[0];
     for (k = 1; k < mesh->count; k++) {
@@ -99,8 +101,8 @@ void func_L02_003A0BF0(u8 *a0, void *arg) {
     }
     func_003886C0((f32 *)&s->v80, (f32 *)&mn, (f32 *)&mx, 0.5f);
     if (s->w98 != -1) {
-        *(u16 *)(D_L02_001DEA1C + (s->w98 << 8) + 0x34) |= 0x41;
+        *(u16 *)(moby_array_base_l02_us + (s->w98 << 8) + 0x34) |= 0x41;
     }
-    func_L01_00441FB8(a0, 1, -1);
+    moby_set_state(a0, 1, -1);
 }
 /* localdecomp:end func_L02_003A0BF0 */

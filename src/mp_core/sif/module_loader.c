@@ -5,7 +5,7 @@
 
 typedef struct {
     u8 bytes[4];
-} LoaderTag_12BBB8;
+} ModuleLoaderTag;
 
 extern s32 mp_loader_status[];
 extern u8 mp_loader_client[];
@@ -32,7 +32,7 @@ s32 module_loader_bind(void)
                 if (sce_sif_call_rpc(mp_loader_client, 0xFF, 0, 0, 0, mp_loader_packet_12BBB8, 4, 0, 0) < 0) {
                     return 0xFFFEFFFF;
                 }
-                *(LoaderTag_12BBB8 *)mp_loader_tag = *(LoaderTag_12BBB8 *)mp_loader_packet_12BBB8;
+                *(ModuleLoaderTag *)mp_loader_tag = *(ModuleLoaderTag *)mp_loader_packet_12BBB8;
                 return 0;
             }
             delay = 0x100000;
@@ -84,13 +84,13 @@ typedef struct {
     s32 lengthOrStatus;
     char path[0xFC];
     char arguments[0xFC];
-} LoaderPacket_123ED8;
+} ModuleBufferPacket;
 
 typedef struct {
     char bytes[0xFC];
-} ModuleArguments_123ED8;
+} ModuleArgumentBlock;
 
-extern LoaderPacket_123ED8 mp_loader_packet;
+extern ModuleBufferPacket mp_loader_packet;
 extern u8 mp_loader_client[];
 extern s32 module_loader_bind();
 extern s32 loader_tag_mismatch();
@@ -111,7 +111,7 @@ s32 module_start_buffer(s32 address, s32 length, s32 arguments, s32 *status)
     if (arguments != 0) {
         /* The argument area occupies the last 252 bytes of this 512 byte packet. */
         if (length > 0xFC) {
-            *(ModuleArguments_123ED8 *)mp_loader_packet.arguments = *(ModuleArguments_123ED8 *)arguments;
+            *(ModuleArgumentBlock *)mp_loader_packet.arguments = *(ModuleArgumentBlock *)arguments;
             mp_loader_packet.lengthOrStatus = 0xFC;
         } else {
             func_0011D380(mp_loader_packet.arguments, (void *)arguments, length);
@@ -136,13 +136,13 @@ typedef struct {
     s32 lengthOrStatus;
     char path[0xFC];
     char arguments[0xFC];
-} LoaderPacket_12BF88;
+} ModuleControlPacket;
 
 typedef struct {
     char bytes[0xFC];
 } ModuleArguments_12BF88;
 
-extern LoaderPacket_12BF88 mp_loader_packet_0012BF88;
+extern ModuleControlPacket mp_loader_packet_0012BF88;
 extern u8 mp_loader_client[];
 extern s32 module_loader_bind();
 extern s32 loader_tag_mismatch();

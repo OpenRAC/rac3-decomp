@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006992D8 (src/levels/39_multiplayer_menu/L39_006992D8.c) */
 /* localdecomp:start func_L39_00696B10 */
@@ -51,15 +53,15 @@ typedef struct {
     f32 f4;
 } S_006992D8_lit;
 
-extern S_006992D8_lit D_L39_00248228;
-extern s32 D_001A4568[];
-extern void func_L39_00687358(void *, f32, f32, f32, f32, f32, f32, s32, s32, s32);
-extern s32 func_L39_00688638(void *, s32);
-extern void func_L39_00685798(s32, s32, s32);
-extern void func_L39_00688750(void *, s32, s32);
-extern s32 func_L39_00688350(void *, s32);
+extern S_006992D8_lit mp_message_box_left_button_x_us;
+extern s32 mp_first_card_type_us[];
+extern void mp_menu_highlight_set(void *, f32, f32, f32, f32, f32, f32, s32, s32, s32);
+extern s32 mp_menu_next_selectable(void *, s32);
+extern void level_sound_play_now(s32, s32, s32);
+extern void mp_menu_select_item_us(void *, s32, s32);
+extern s32 mp_menu_input(void *, s32);
 
-s32 func_L39_00696B10(u8 *arg0, s32 arg1)
+s32 mp_message_box_screen_input(u8 *arg0, s32 arg1)
 {
     S_006992D8_self *self = (S_006992D8_self *)arg0;
     S_006992D8_obj *o;
@@ -82,7 +84,7 @@ s32 func_L39_00696B10(u8 *arg0, s32 arg1)
         o = self->f110[0];
         o->vt->mD8(o, 0.0f, 0.0f);
         o = self->f11C;
-        o->vt->m28(o, D_L39_00248228.f4, 0.6125f);
+        o->vt->m28(o, mp_message_box_left_button_x_us.f4, 0.6125f);
     }
     if (self->f2B4 != 0) {
         o = self->f110[0];
@@ -95,30 +97,30 @@ s32 func_L39_00696B10(u8 *arg0, s32 arg1)
     if (self->f290 >= 0) {
         o = self->f110[self->f290];
         o->vt->m30(o, &x, &y);
-        func_L39_00687358(self, x, y, 0.2f, 0.05f, 0.0f, 0.0f, 0, 3, 3);
+        mp_menu_highlight_set(self, x, y, 0.2f, 0.05f, 0.0f, 0.0f, 0, 3, 3);
     }
 
     if (arg1 == 1 || arg1 == 2) {
         return 1;
     }
     if (arg1 == 3 || arg1 == 4) {
-        r = func_L39_00688638(self, -1);
+        r = mp_menu_next_selectable(self, -1);
         if (r != -1) {
-            func_L39_00685798(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
         }
-        func_L39_00688750(self, r, arg1);
+        mp_menu_select_item_us(self, r, arg1);
         return 1;
     }
-    if (func_L39_00688350(self, arg1) != 0) {
+    if (mp_menu_input(self, arg1) != 0) {
         return 1;
     }
-    if (self->f2B5 != 0 && D_001A4568[0] != 2) {
+    if (self->f2B5 != 0 && mp_first_card_type_us[0] != 2) {
         self->f2A8 = 0x40;
         D_L39_00247A74_00696B10->f284 = 0x2C;
         return 1;
     }
     if (arg1 == 7) {
-        func_L39_00685798(4, 0, 0);
+        level_sound_play_now(4, 0, 0);
         ok = 0;
         sel = self->f290;
         if (sel == 1) {
@@ -139,7 +141,7 @@ s32 func_L39_00696B10(u8 *arg0, s32 arg1)
         } else if (sel == 6) {
             self->f2A8 = 0x20;
             ok = 1;
-        } else if (D_001A4568[0] != 2) {
+        } else if (mp_first_card_type_us[0] != 2) {
             self->f2A8 = 0x40;
             ok = 1;
         }

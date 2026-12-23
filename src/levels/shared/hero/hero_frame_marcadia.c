@@ -1,4 +1,10 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_04.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_04.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/hero/hero_frame_marcadia.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L04_004F21E8 */
@@ -49,177 +55,177 @@ typedef struct {
     u8 b25F0;
     u8 pad25F1[0x21B];
     s32 f280C;
-} H_4EE108;
-extern H_4EE108 D_001A4BE0;
+} MarcadiaFrameHero;
+extern MarcadiaFrameHero hero;
 __asm__(".extern D_001A4BE0, 16");
-typedef struct { u8 p0[0x50]; u8 *f50; u8 p54[0x24C]; s16 h2A0; } X_4EE108;
-extern X_4EE108 D_L04_001E2840;
+typedef struct { u8 p0[0x50]; u8 *f50; u8 p54[0x24C]; s16 h2A0; } MarcadiaCameraView;
+extern MarcadiaCameraView camera_transform_marcadia;
 __asm__(".extern D_L04_001E2840, 16");
-extern s32 D_L04_001D673C;
-extern s32 D_L04_001D6694;
-extern s32 D_001D545C;
-extern u8 D_00142CAB[];
+extern s32 level_custom_gravity;
+extern s32 game_mode_current;
+extern s32 level_current;
+extern u8 item_owned_11[];
 typedef int u128_t __attribute__((mode(TI)));
-extern void func_L01_004E13A0(void);
-extern void func_L01_004E1F00(s32);
-extern void func_L01_004E1638(void);
-extern void func_L01_0050FF00(void);
-extern void func_L01_004EE4E0(void);
-extern void func_L04_004F7878(void);
-extern void func_L01_004E8318(void *, void *, void *);
-extern s32 func_L01_004606E8(s32, s32, s32, s32);
-extern void func_0038CE20(void *, void *, f32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern f32 func_0038CF38(void *, void *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DBA0(f32, f32);
-extern s32 func_L01_004FFF58(void);
-extern void func_L01_004FF780(void);
-extern void func_L01_004FFA10(void);
-extern void func_L01_004FFD00(void);
-extern void func_L04_00513880(void);
-extern void func_L01_005108C0(s32);
-extern void func_L01_00510AD0(void);
-extern void func_L01_005129A8(void *);
-extern void func_L01_00518D40_4F21E8(void);
-extern void func_L01_004F5010(void);
-extern void func_L01_004E7338(void);
-extern void func_L01_004E64C0(void);
-extern void func_L01_004E67F8(void);
-extern void func_L01_004E6D18(void);
+extern void hero_tick_other_body(void);
+extern void camera_hero_copy(s32);
+extern void hero_help_track(void);
+extern void hero_anim_update(void);
+extern void hero_update(void);
+extern void hero_floor_material_marcadia(void);
+extern void hero_detect_ledge(void *, void *, void *);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern void vec_scale(void *, void *, f32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern f32 vec_distance_xy(void *, void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_between(f32, f32);
+extern s32 hero_find_visible_target(void);
+extern void hero_find_swingshot_node(void);
+extern void hero_find_active_swingshot_node(void);
+extern void hero_find_blue_swingshot_target(void);
+extern void hero_transitions_marcadia(void);
+extern void set_hero_item_moby_flag_bit0(s32);
+extern void hero_update_item_visibility(void);
+extern void hero_model_color_pulse(void *);
+extern void gui_l01_container_create(void);
+extern void UpdateDelayedSounds(void);
+extern void hero_joint_and_point_effects(void);
+extern void hero_gun_arm_raise(void);
+extern void hero_idle_glance(void);
+extern void hero_head_look(void);
 extern void func_L01_0051D5F8_4F21E8(void);
-extern void func_L01_004E0618(void);
+extern void hero_eyes_follow(void);
 extern void func_L01_004E0920(void);
-extern void func_L01_004F2A08(void);
-extern void func_L01_004E04A0(void);
-extern void func_L01_004E45C8(void);
-extern void func_L01_004E52E0(s32);
-extern void func_L01_004ED328(void);
-extern void func_L01_004EAEE8(void);
-extern s32 func_L01_00513EF0(void);
-extern void func_L01_004E3148(void);
-extern void func_L01_004E2ED0(void);
-extern void func_L01_005138F8(void);
-extern void func_L01_004E1218(void);
-extern void func_L01_00512E68(void);
-extern s32 func_L01_004E26A0(void);
-extern void func_L01_00430118(void *);
-extern void func_L01_004436F4(void *);
+extern void hero_slope_lean(void);
+extern void hero_joint_springs_update(void);
+extern void hero_body_moby_sync(void);
+extern void hero_attach_matrices(s32);
+extern void hero_items_frame(void);
+extern void hero_hand_update(void);
+extern s32 hero_camera_allowed(void);
+extern void camera_pulse_update(void);
+extern void hero_scale_update(void);
+extern void xp_level_check(void);
+extern void hero_footsteps_update(void);
+extern void hero_camera_update(void);
+extern s32 hero_in_level_vehicle(void);
+extern void map_reveal_around(void *);
+extern void moby_env_transition_apply(void *);
 extern void func_L02_004B8AE0(void);
-extern void func_L01_004E48C8(void);
+extern void hero_shadow_update(void);
 
 /* The hero's frame routine on this level: the general hero update, floor material and ledge
    detection, then animation, attachments, items and camera. Ends early in some forms and camera
    modes. */
-void func_L04_004F21E8(void) {
+void hero_frame_marcadia(void) {
     s32 flag;
     s32 near;
     vu0_v4 point, line_start, line_end;
 
-    D_001A4BE0.h23D2 = 0;
-    D_001A4BE0.h23D0 = 0;
-    if (D_001A4BE0.b25E4 != 0) {
-        func_L01_004E13A0();
-        func_L01_004E1F00(0);
-        if (D_001A4BE0.b25E4 == 5) func_L01_004E1638();
+    hero.h23D2 = 0;
+    hero.h23D0 = 0;
+    if (hero.b25E4 != 0) {
+        hero_tick_other_body();
+        camera_hero_copy(0);
+        if (hero.b25E4 == 5) hero_help_track();
         return;
     }
     flag = 0;
-    func_L01_0050FF00();
-    func_L01_004EE4E0();
-    func_L04_004F7878();
-    func_L01_004E8318(&D_001A4BE0.v80, D_001A4BE0.v90, &D_001A4BE0.v500);
-    if (D_001A4BE0.f338 == 0.0f || 2.0f < D_001A4BE0.f308 - D_001A4BE0.f338 || D_001A4BE0.b147D ||
-        D_001A4BE0.b1476 || D_001A4BE0.b147E || D_001A4BE0.b1477 || D_001A4BE0.b1478) flag = 1;
-    if (func_L01_004606E8(0x20, 0x11, 0, 0) != 0) {
-        if (0.7f < D_001A4BE0.f33C && 0.100000009f < D_001A4BE0.f178) {
-            func_0038CE20(&point, &D_001A4BE0.v110, 20.0f);
+    hero_anim_update();
+    hero_update();
+    hero_floor_material_marcadia();
+    hero_detect_ledge(&hero.v80, hero.v90, &hero.v500);
+    if (hero.f338 == 0.0f || 2.0f < hero.f308 - hero.f338 || hero.b147D ||
+        hero.b1476 || hero.b147E || hero.b1477 || hero.b1478) flag = 1;
+    if (pad_pressed_within(0x20, 0x11, 0, 0) != 0) {
+        if (0.7f < hero.f33C && 0.100000009f < hero.f178) {
+            vec_scale(&point, &hero.v110, 20.0f);
             point.z = 0.0f;
-            vec_add_ba(&point, &point, &D_001A4BE0.v80);
+            vec_add_ba(&point, &point, &hero.v80);
             line_start = point;
             line_end = point;
             line_start.z += 1.0f;
             line_end.z -= 1.5f;
-            if (func_003D3CB0(&line_start, &line_end, 2, 0, 0) == 0) flag = 1;
+            if (coll_line(&line_start, &line_end, 2, 0, 0) == 0) flag = 1;
         }
     }
-    if (D_L04_001D673C != 0) flag = 0;
-    if (func_L01_004606E8(0x20, 4, 0, 0) != 0) {
-        if (D_001A4BE0.f1228 == 0xB) goto force;
-        near = D_001D545C == 5;
-        if (D_001D545C == 0x11) {
+    if (level_custom_gravity != 0) flag = 0;
+    if (pad_pressed_within(0x20, 4, 0, 0) != 0) {
+        if (hero.f1228 == 0xB) goto force;
+        near = level_current == 5;
+        if (level_current == 0x11) {
             *(u128_t *)&point = 0;
             point.x = 424.5f;
             point.y = 455.7f;
             point.z = 120.27f;
-            if (func_0038CF38(&D_001A4BE0.v80, &point) < 11.5f) {
-                if (func_0038DBA0(D_001A4BE0.f98, func_0038D160(point.x - D_001A4BE0.v80.x, point.y - D_001A4BE0.v80.y)) < 30.0f) near = 1;
+            if (vec_distance_xy(&hero.v80, &point) < 11.5f) {
+                if (angle_between(hero.f98, fast_atan2(point.x - hero.v80.x, point.y - hero.v80.y)) < 30.0f) near = 1;
             }
         }
         if (near) {
-            func_L01_004FFF58();
-            if (D_001A4BE0.fAC4 != 0) flag = 1;
+            hero_find_visible_target();
+            if (hero.fAC4 != 0) flag = 1;
         }
     }
-    if (D_001A4BE0.f1228 == 0xB || flag != 0) {
+    if (hero.f1228 == 0xB || flag != 0) {
 force:
-        func_L01_004FF780();
-        func_L01_004FFA10();
-        func_L01_004FFD00();
-        func_L01_004FFF58();
-        if ((D_001A4BE0.fA28 != 0 || D_001A4BE0.hA5E != 0 || D_001A4BE0.fAC4 != 0) && flag != 0 &&
-            D_001A4BE0.b25E8 == 0 && D_001A4BE0.b25F0 == 0 && D_00142CAB[0] != 0) {
-            D_001A4BE0.b25E7 = 1;
+        hero_find_swingshot_node();
+        hero_find_active_swingshot_node();
+        hero_find_blue_swingshot_target();
+        hero_find_visible_target();
+        if ((hero.fA28 != 0 || hero.hA5E != 0 || hero.fAC4 != 0) && flag != 0 &&
+            hero.b25E8 == 0 && hero.b25F0 == 0 && item_owned_11[0] != 0) {
+            hero.b25E7 = 1;
         }
     }
-    func_L04_00513880();
-    if (D_L04_001D6694 == 2 || D_L04_001D6694 == 6) {
-        if (D_001A4BE0.b25E5 != 0) func_L01_005108C0(0);
-        else func_L01_00510AD0();
-        func_L01_004E1F00(0);
+    hero_transitions_marcadia();
+    if (game_mode_current == 2 || game_mode_current == 6) {
+        if (hero.b25E5 != 0) set_hero_item_moby_flag_bit0(0);
+        else hero_update_item_visibility();
+        camera_hero_copy(0);
         return;
     }
-    func_L01_005129A8(D_001A4BE0.f25C0);
-    func_L01_00518D40_4F21E8();
-    if (D_001A4BE0.b25E4 != 0) {
-        func_L01_004E1F00(0);
+    hero_model_color_pulse(hero.f25C0);
+    gui_l01_container_create();
+    if (hero.b25E4 != 0) {
+        camera_hero_copy(0);
         return;
     }
-    func_L01_004F5010();
-    func_L01_004E7338();
-    func_L01_004E64C0();
-    func_L01_004E67F8();
-    func_L01_004E6D18();
+    UpdateDelayedSounds();
+    hero_joint_and_point_effects();
+    hero_gun_arm_raise();
+    hero_idle_glance();
+    hero_head_look();
     func_L01_0051D5F8_4F21E8();
-    func_L01_004E0618();
+    hero_eyes_follow();
     func_L01_004E0920();
-    func_L01_004F2A08();
-    func_L01_004E04A0();
-    func_L01_004E45C8();
-    func_L01_004E52E0(0);
-    func_L01_004ED328();
-    func_L01_004EAEE8();
-    if (D_001A4BE0.b25E5 != 0 || func_L01_00513EF0() == 2) {
-        if (func_L01_00513EF0() == 2 &&
-            (D_L04_001E2840.h2A0 != 0 || (D_L04_001E2840.f50 != 0 && *(s16 *)(D_L04_001E2840.f50 + 0x86) == 0))) {
-            func_L01_00510AD0();
+    hero_slope_lean();
+    hero_joint_springs_update();
+    hero_body_moby_sync();
+    hero_attach_matrices(0);
+    hero_items_frame();
+    hero_hand_update();
+    if (hero.b25E5 != 0 || hero_camera_allowed() == 2) {
+        if (hero_camera_allowed() == 2 &&
+            (camera_transform_marcadia.h2A0 != 0 || (camera_transform_marcadia.f50 != 0 && *(s16 *)(camera_transform_marcadia.f50 + 0x86) == 0))) {
+            hero_update_item_visibility();
         } else {
-            func_L01_005108C0(0);
+            set_hero_item_moby_flag_bit0(0);
         }
     } else {
-        func_L01_00510AD0();
+        hero_update_item_visibility();
     }
-    func_L01_004E3148();
-    func_L01_004E2ED0();
-    func_L01_004E1638();
-    func_L01_005138F8();
-    func_L01_004E1218();
-    func_L01_00512E68();
-    if (D_001A4BE0.f25C4 != 0x31 || func_L01_004E26A0() != 0) func_L01_00430118(&D_001A4BE0.v80);
-    func_L01_004436F4(D_001A4BE0.f25C0);
+    camera_pulse_update();
+    hero_scale_update();
+    hero_help_track();
+    xp_level_check();
+    hero_footsteps_update();
+    hero_camera_update();
+    if (hero.f25C4 != 0x31 || hero_in_level_vehicle() != 0) map_reveal_around(&hero.v80);
+    moby_env_transition_apply(hero.f25C0);
     func_L02_004B8AE0();
-    func_L01_004E48C8();
-    if (func_L01_00513EF0() != 0 && D_001A4BE0.f280C != 4 && D_001A4BE0.f280C != 0x51) D_001A4BE0.f280C = 0x20;
-    func_L01_004E1F00(0);
+    hero_shadow_update();
+    if (hero_camera_allowed() != 0 && hero.f280C != 4 && hero.f280C != 0x51) hero.f280C = 0x20;
+    camera_hero_copy(0);
 }
 /* localdecomp:end func_L04_004F21E8 */

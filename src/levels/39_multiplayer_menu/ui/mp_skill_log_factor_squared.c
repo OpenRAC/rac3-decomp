@@ -1,10 +1,14 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_skill_log_factor_squared.h"
 
 /* declared by functions of L39_006DC228.c, which this file was cut from */
-extern u8 D_001A5CD0[];
-extern void *D_001E2050_sda;
-extern void func_L39_006D6E50(s32, s32, s32, s32 *);
-extern void func_L39_006D6E30(s32, s32, s32 *);
+extern u8 mp_network_state[];
+extern void *mp_lobby_context;
+extern void mp_ladder_read_stats(s32, s32, s32, s32 *);
+extern void mp_ladder_write_stats(s32, s32, s32 *);
 typedef struct {
     s32 ids[8];
     f32 a[8];
@@ -18,18 +22,18 @@ typedef struct {
     s32 active[8];
     char pad2[0x2E8 - 0x120];
     S_006E0150_Ent ent[8];
-} S_006E0150;
-extern S_006E0150 D_001FD7E8;
+} MpSkillMatchResult;
+extern MpSkillMatchResult mp_results_block;
 
 /* localdecomp:start func_L39_006E0CF0 */
-f32 func_L39_006E0CC8();
+f32 mp_skill_log_factor();
 
 /* mp_skill_log_factor_squared: Return the square of the rating scale factor used by the
  * deviation and variance calculations. */
-f32 func_L39_006E0CF0(void) {
+f32 mp_skill_log_factor_squared(void) {
     f32 factor;
 
-    factor = func_L39_006E0CC8();
+    factor = mp_skill_log_factor();
     return factor * factor;
 }
 /* localdecomp:end func_L39_006E0CF0 */

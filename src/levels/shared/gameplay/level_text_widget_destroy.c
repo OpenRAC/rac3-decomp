@@ -1,13 +1,16 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/level_text_widget_destroy.h"
 
 /* localdecomp:start func_L01_004CD368 */
-extern void func_003AB168();
-extern u8 D_L01_001DB1F0_004CD368[];
+extern void widget_destroy();
+extern u8 level_text_widget_vtable[];
 
 /* Destructor of a widget subclass: restores this class's vtable, then runs the shared
    destructor. */
-void func_L01_004CD368(u8 *widget) {
-    *(void **)(widget + 0x24) = D_L01_001DB1F0_004CD368;
-    func_003AB168(widget);
+void level_text_widget_destroy(u8 *widget) {
+    *(void **)(widget + 0x24) = level_text_widget_vtable;
+    widget_destroy(widget);
 }
 /* localdecomp:end func_L01_004CD368 */

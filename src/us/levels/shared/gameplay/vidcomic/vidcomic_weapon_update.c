@@ -1,19 +1,21 @@
 #include "common.h"
+#include "names/us/levels/level_30.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L30_004E58F8 (src/levels/shared/L30_004E5370.c) */
 typedef struct {
     u8 pad0[0x25C0];
     u8 *p25C0;
     s32 w25C4;
-} S_004E6988;
-extern S_004E6988 D_001A4BE0;
+} VidcomicHeroStateView;
+extern VidcomicHeroStateView hero_us;
 #include "vu0.h"
-extern u8 *D_001D52FC;
+extern u8 *hero_pad_us;
 #include "vu0.h"
-extern u8 *D_001D52FC;
+extern u8 *hero_pad_us;
 
 /* localdecomp:start func_L30_004E19F8 */
-typedef struct S_004E58F8 {
+typedef struct VidcomicHeroAmmoView {
     u8 pad0[0x1B04];
     s32 x1B04;
     s32 x1B08;
@@ -27,91 +29,91 @@ typedef struct S_004E58F8 {
     u8 *x25C0;
     u8 pad5[0x25CC - 0x25C4];
     s32 x25CC;
-} S_004E58F8;
+} VidcomicHeroAmmoView;
 
-extern s32 D_L30_001DBE78[] __attribute__((section(".sdata")));
+extern s32 vidcomic_weapon_max_ammo_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L30_001DBE78, 8");
-extern s32 D_L30_001DBE90[] __attribute__((section(".sdata")));
+extern s32 vidcomic_weapon_cooldown_frames_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L30_001DBE90, 8");
-extern s32 D_L30_001DBEA8;
+extern s32 vidcomic_flamethrower_drain_interval_us;
 __asm__(".extern D_L30_001DBEA8, 4");
-extern s32 D_001D545C;
+extern s32 level_current_us;
 __asm__(".extern D_001D545C, 16");
 extern s32 D_L30_001DF2C0_004E19F8;
 __asm__(".extern D_L30_001DF2C0_004E19F8, 16");
 extern s32 D_L30_001DF2C0_004E19F8;
 __asm__(".extern D_L30_001DF2C0_004E19F8, 4");
-extern u8 *D_001D52FC;
+extern u8 *hero_pad_us;
 extern void func_003BD360(void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_0044CB08(void *, s32, s32, s32);
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
-extern s32 func_L01_004F1068(s32, s32);
-extern void func_L30_003505C8(s32);
-extern void func_L30_004E17D0(void);
-extern void func_L30_004E2BD0(s32);
+extern void moby_attach_to_joint(void *, s32, s32, s32);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern s32 hero_play_sound(s32, s32);
+extern void vidcomic_flamethrower_remove(s32);
+extern void vidcomic_spawn_weapon_us(void);
+extern void vidcomic_weapon_fire_us(s32);
 
 /* Per-frame update of the hero's current item (probably a weapon): creates or removes its held
  * moby, fires it on button press while ammo remains and spaced by a cooldown, and trims the ammo to
  * the cap for that item. */
-void func_L30_004E19F8(void) {
+void vidcomic_weapon_update_us(void) {
     u8 *obj;
     s32 v;
 
-    if (((S_004E58F8 *)&D_001A4BE0)->x1B04 != 0 && ((S_004E58F8 *)&D_001A4BE0)->x1B08 != 0 && ((S_004E58F8 *)&D_001A4BE0)->x1B24 == 0) {
-        func_L30_004E17D0();
+    if (((VidcomicHeroAmmoView *)&hero_us)->x1B04 != 0 && ((VidcomicHeroAmmoView *)&hero_us)->x1B08 != 0 && ((VidcomicHeroAmmoView *)&hero_us)->x1B24 == 0) {
+        vidcomic_spawn_weapon_us();
     }
-    if (((S_004E58F8 *)&D_001A4BE0)->x1B04 == 0) {
-        if (((S_004E58F8 *)&D_001A4BE0)->x1B24 != 0) {
-            func_003BD360(((S_004E58F8 *)&D_001A4BE0)->x1B24);
+    if (((VidcomicHeroAmmoView *)&hero_us)->x1B04 == 0) {
+        if (((VidcomicHeroAmmoView *)&hero_us)->x1B24 != 0) {
+            func_003BD360(((VidcomicHeroAmmoView *)&hero_us)->x1B24);
         }
-        ((S_004E58F8 *)&D_001A4BE0)->x1B24 = 0;
+        ((VidcomicHeroAmmoView *)&hero_us)->x1B24 = 0;
     }
-    obj = ((S_004E58F8 *)&D_001A4BE0)->x1B24;
+    obj = ((VidcomicHeroAmmoView *)&hero_us)->x1B24;
     if (obj != 0) {
         if (!((*(u8 **)(obj + 0x24))[0xC] < 2) && obj[0x43] != 0) {
             if (obj[0x60] & 2) {
                 func_003BE4F0(obj, 0, 0, 5);
             }
         }
-        if (((S_004E58F8 *)&D_001A4BE0)->x1B24 != 0) {
-            func_L01_0044CB08(((S_004E58F8 *)&D_001A4BE0)->x25C0, (s32)((S_004E58F8 *)&D_001A4BE0)->x1B24, 4, 0);
+        if (((VidcomicHeroAmmoView *)&hero_us)->x1B24 != 0) {
+            moby_attach_to_joint(((VidcomicHeroAmmoView *)&hero_us)->x25C0, (s32)((VidcomicHeroAmmoView *)&hero_us)->x1B24, 4, 0);
         }
     }
-    if (((S_004E58F8 *)&D_001A4BE0)->x1B04 != 0) {
-        v = D_L30_001DBE78[((S_004E58F8 *)&D_001A4BE0)->x1B04];
-        if (D_001D545C == 0x22) {
+    if (((VidcomicHeroAmmoView *)&hero_us)->x1B04 != 0) {
+        v = vidcomic_weapon_max_ammo_us[((VidcomicHeroAmmoView *)&hero_us)->x1B04];
+        if (level_current_us == 0x22) {
             v = 0x32;
         }
-        if (v < ((S_004E58F8 *)&D_001A4BE0)->x1B08) {
-            ((S_004E58F8 *)&D_001A4BE0)->x1B08 = v;
+        if (v < ((VidcomicHeroAmmoView *)&hero_us)->x1B08) {
+            ((VidcomicHeroAmmoView *)&hero_us)->x1B08 = v;
         }
     }
-    if (((S_004E58F8 *)&D_001A4BE0)->x25CC != 0x14 && ((S_004E58F8 *)&D_001A4BE0)->x25CC != 6 && ((S_004E58F8 *)&D_001A4BE0)->x25CC != 9 && ((S_004E58F8 *)&D_001A4BE0)->x25CC != 0x24 && ((S_004E58F8 *)&D_001A4BE0)->x25CC != 3) {
-        if (func_L01_0045D358(0x20, 4, 0, 0) != 0) {
-            if (((S_004E58F8 *)&D_001A4BE0)->x1B04 != 0 && ((S_004E58F8 *)&D_001A4BE0)->x1B08 > 0
-                && (((S_004E58F8 *)&D_001A4BE0)->x1B34 == -1 || ((S_004E58F8 *)&D_001A4BE0)->x1B34 + D_L30_001DBE90[((S_004E58F8 *)&D_001A4BE0)->x1B04] < D_L30_001DF2C0_004E19F8)) {
-                if (((S_004E58F8 *)&D_001A4BE0)->x1B24 == 0) {
-                    func_L30_004E17D0();
+    if (((VidcomicHeroAmmoView *)&hero_us)->x25CC != 0x14 && ((VidcomicHeroAmmoView *)&hero_us)->x25CC != 6 && ((VidcomicHeroAmmoView *)&hero_us)->x25CC != 9 && ((VidcomicHeroAmmoView *)&hero_us)->x25CC != 0x24 && ((VidcomicHeroAmmoView *)&hero_us)->x25CC != 3) {
+        if (pad_pressed_within(0x20, 4, 0, 0) != 0) {
+            if (((VidcomicHeroAmmoView *)&hero_us)->x1B04 != 0 && ((VidcomicHeroAmmoView *)&hero_us)->x1B08 > 0
+                && (((VidcomicHeroAmmoView *)&hero_us)->x1B34 == -1 || ((VidcomicHeroAmmoView *)&hero_us)->x1B34 + vidcomic_weapon_cooldown_frames_us[((VidcomicHeroAmmoView *)&hero_us)->x1B04] < D_L30_001DF2C0_004E19F8)) {
+                if (((VidcomicHeroAmmoView *)&hero_us)->x1B24 == 0) {
+                    vidcomic_spawn_weapon_us();
                 }
-                func_L30_004E2BD0(0);
-                ((S_004E58F8 *)&D_001A4BE0)->x1B08 = ((S_004E58F8 *)&D_001A4BE0)->x1B08 - 1;
-                ((S_004E58F8 *)&D_001A4BE0)->x1B34 = D_L30_001DF2C0_004E19F8;
-            } else if (((S_004E58F8 *)&D_001A4BE0)->x1B04 != 0 && ((S_004E58F8 *)&D_001A4BE0)->x1B08 <= 0
-                       && (((S_004E58F8 *)&D_001A4BE0)->x1B34 == -1 || ((S_004E58F8 *)&D_001A4BE0)->x1B34 + D_L30_001DBE90[((S_004E58F8 *)&D_001A4BE0)->x1B04] < D_L30_001DF2C0_004E19F8)) {
-                func_L01_004F1068(0xD, 0);
+                vidcomic_weapon_fire_us(0);
+                ((VidcomicHeroAmmoView *)&hero_us)->x1B08 = ((VidcomicHeroAmmoView *)&hero_us)->x1B08 - 1;
+                ((VidcomicHeroAmmoView *)&hero_us)->x1B34 = D_L30_001DF2C0_004E19F8;
+            } else if (((VidcomicHeroAmmoView *)&hero_us)->x1B04 != 0 && ((VidcomicHeroAmmoView *)&hero_us)->x1B08 <= 0
+                       && (((VidcomicHeroAmmoView *)&hero_us)->x1B34 == -1 || ((VidcomicHeroAmmoView *)&hero_us)->x1B34 + vidcomic_weapon_cooldown_frames_us[((VidcomicHeroAmmoView *)&hero_us)->x1B04] < D_L30_001DF2C0_004E19F8)) {
+                hero_play_sound(0xD, 0);
             }
         }
     }
-    if (((S_004E58F8 *)&D_001A4BE0)->x1B10 != 0) {
-        if (((S_004E58F8 *)&D_001A4BE0)->x1B04 != 4 || ((S_004E58F8 *)&D_001A4BE0)->x1B08 <= 0 || ((S_004E58F8 *)&D_001A4BE0)->x25CC == 0x14 || ((S_004E58F8 *)&D_001A4BE0)->x25CC == 6 || ((S_004E58F8 *)&D_001A4BE0)->x25CC == 9
-            || ((S_004E58F8 *)&D_001A4BE0)->x25CC == 0x24 || ((S_004E58F8 *)&D_001A4BE0)->x25CC == 3 || ((S_004E58F8 *)&D_001A4BE0)->x1B34 < 0
-            || !(*(s32 *)(D_001D52FC + 0x1A0) & 0x20)) {
-            func_L30_003505C8(((S_004E58F8 *)&D_001A4BE0)->x1B10);
-            ((S_004E58F8 *)&D_001A4BE0)->x1B10 = 0;
-            ((S_004E58F8 *)&D_001A4BE0)->x1B34 = -1;
-        } else if (D_L30_001DF2C0_004E19F8 % D_L30_001DBEA8 == 0) {
-            ((S_004E58F8 *)&D_001A4BE0)->x1B08 = ((S_004E58F8 *)&D_001A4BE0)->x1B08 - 1;
+    if (((VidcomicHeroAmmoView *)&hero_us)->x1B10 != 0) {
+        if (((VidcomicHeroAmmoView *)&hero_us)->x1B04 != 4 || ((VidcomicHeroAmmoView *)&hero_us)->x1B08 <= 0 || ((VidcomicHeroAmmoView *)&hero_us)->x25CC == 0x14 || ((VidcomicHeroAmmoView *)&hero_us)->x25CC == 6 || ((VidcomicHeroAmmoView *)&hero_us)->x25CC == 9
+            || ((VidcomicHeroAmmoView *)&hero_us)->x25CC == 0x24 || ((VidcomicHeroAmmoView *)&hero_us)->x25CC == 3 || ((VidcomicHeroAmmoView *)&hero_us)->x1B34 < 0
+            || !(*(s32 *)(hero_pad_us + 0x1A0) & 0x20)) {
+            vidcomic_flamethrower_remove(((VidcomicHeroAmmoView *)&hero_us)->x1B10);
+            ((VidcomicHeroAmmoView *)&hero_us)->x1B10 = 0;
+            ((VidcomicHeroAmmoView *)&hero_us)->x1B34 = -1;
+        } else if (D_L30_001DF2C0_004E19F8 % vidcomic_flamethrower_drain_interval_us == 0) {
+            ((VidcomicHeroAmmoView *)&hero_us)->x1B08 = ((VidcomicHeroAmmoView *)&hero_us)->x1B08 - 1;
         }
     }
 }

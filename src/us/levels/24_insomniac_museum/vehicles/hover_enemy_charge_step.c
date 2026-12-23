@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L24_0035A580 (src/levels/24_insomniac_museum/L24_0035A580.c) */
 /* localdecomp:start func_L24_00359490 */
@@ -18,7 +20,7 @@ typedef struct {
     f32 f1AC;
     u8 pad1B0[0x10];
     u8 f1C0[0x10];
-} S_35A580;
+} HoverEnemyChargePvars;
 typedef struct {
     u8 pad0[0x10];
     V4_35A580 pos;
@@ -26,40 +28,40 @@ typedef struct {
     u8 pad21[0x13];
     u16 f34;
     u8 pad36[0x68 - 0x36];
-    S_35A580 *vars;
+    HoverEnemyChargePvars *vars;
     u8 pad6C[0xC0 - 0x6C];
     V4_35A580 vC0;
     V4_35A580 vD0;
     V4_35A580 vE0;
-} O_35A580;
+} HoverEnemyMoby;
 
-extern void func_L24_00359460(void *, f32);
-extern s32 func_L24_003A3290(void *, void *, void *, f32);
-extern void func_L24_003A3790(void *, void *);
+extern void hover_enemy_shift_height(void *, f32);
+extern s32 mover_step(void *, void *, void *, f32);
+extern void mover_stop_and_fall(void *, void *);
 extern f32 func_00388800(void *, void *);
 extern void func_003BF6A8(void *, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E208(s32, s32);
 extern s32 func_0037E1D8(s32);
-extern u8 *func_L01_0046C468(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 extern void func_003BF2F8(void *, void *, f32);
 extern void func_00389118(void *, void *, void *);
 extern void func_003888C8(void *, void *, void *);
-extern s32 func_L01_00443648(void *, void *, s32, s32, f32, f32, f32, s32, s32);
-extern s32 func_L01_004435E8(void *);
-extern f32 D_L24_001DD600_00359490, D_L24_001DD604_00359490, D_L24_001DD608, D_L24_001DD60C, D_L24_001DD610_00359490;
+extern s32 ball_damage_pushed(void *, void *, s32, s32, f32, f32, f32, s32, s32);
+extern s32 moby_damageable(void *);
+extern f32 D_L24_001DD600_00359490, D_L24_001DD604_00359490, hover_enemy_charge_hit_height_us, hover_enemy_charge_hit_radius_us, D_L24_001DD610_00359490;
 __asm__(".extern D_L24_001DD600_00359490, 4");
 __asm__(".extern D_L24_001DD604_00359490, 4");
 __asm__(".extern D_L24_001DD608, 4");
 __asm__(".extern D_L24_001DD60C, 4");
 __asm__(".extern D_L24_001DD610_00359490, 4");
-extern s32 D_L24_001DD68C;
+extern s32 hover_enemy_charge_time_us;
 __asm__(".extern D_L24_001DD68C, 4");
 extern u8 *D_L24_0021F034_00359490[];
 extern void *D_L24_001ECFC0_00359490[];
 
-s32 func_L24_00359490(O_35A580 *self) {
-    S_35A580 *s;
+s32 hover_enemy_charge_step_us(HoverEnemyMoby *self) {
+    HoverEnemyChargePvars *s;
     V4_35A580 q;
     V4_35A580 v;
     V4_35A580 w;
@@ -73,11 +75,11 @@ s32 func_L24_00359490(O_35A580 *self) {
 
     s = self->vars;
     ret = 1;
-    func_L24_00359460(self, -s->v170.z);
+    hover_enemy_shift_height(self, -s->v170.z);
     vec_sub_ab(&self->pos, &self->pos, &s->v170);
     if ((u32)(self->state - 9) < 2) {
         q = self->pos;
-        if (func_L24_003A3290(s->f1C0, self, &s->v160, -1e13f) & 0xA) {
+        if (mover_step(s->f1C0, self, &s->v160, -1e13f) & 0xA) {
             ret = 0;
         }
         ang = func_00388800(&q, &self->pos) * D_L24_001DD610_00359490;
@@ -88,14 +90,14 @@ s32 func_L24_00359490(O_35A580 *self) {
             t.z = func_0037E250(0.25f, 1.0f) * 0.0166666675f;
             w = t;
             f = func_0037E250(0.3f, 1.0f) * 210000.0f;
-            rr = func_L01_0046C468(&v, &w, func_0037E208(0x23, 0x3C), 0x128090A0, func_0037E1D8(2) == 0 ? -1 : 1, 8, 0, f, f, 0, 0.0f);
+            rr = particle_spawn_flame(&v, &w, func_0037E208(0x23, 0x3C), 0x128090A0, func_0037E1D8(2) == 0 ? -1 : 1, 8, 0, f, f, 0, 0.0f);
             if (rr != 0) {
                 rr[2] = D_L24_0021F034_00359490[0][0];
                 rr[3] = 0x44;
             }
         }
     } else {
-        func_L24_003A3790(s->f1C0, self);
+        mover_stop_and_fall(s->f1C0, self);
         ang = s->f1AC;
     }
     self->f34 |= 0x100;
@@ -108,18 +110,18 @@ s32 func_L24_00359490(O_35A580 *self) {
     w.w = 1.0f;
     v = w;
     func_003888C8(&s->v170, &v, &self->vC0);
-    s->v170.z += D_L24_001DD608;
-    func_L24_00359460(self, s->v170.z);
+    s->v170.z += hover_enemy_charge_hit_height_us;
+    hover_enemy_shift_height(self, s->v170.z);
     w = self->pos;
     vec_add_ab(&self->pos, &self->pos, &s->v170);
     if (self->state != 9) {
         return ret;
     }
-    w.z += D_L24_001DD608;
-    cnt = func_L01_00443648(self, &w, 0x8010001, 0, D_L24_001DD60C, (f32)s->f44, 1.0f, 1, 0);
-    if (s->f196 < D_L24_001DD68C - (D_L24_001DD68C >> 2)) {
+    w.z += hover_enemy_charge_hit_height_us;
+    cnt = ball_damage_pushed(self, &w, 0x8010001, 0, hover_enemy_charge_hit_radius_us, (f32)s->f44, 1.0f, 1, 0);
+    if (s->f196 < hover_enemy_charge_time_us - (hover_enemy_charge_time_us >> 2)) {
         for (i = 0; i < cnt; i++) {
-            if (func_L01_004435E8(D_L24_001ECFC0_00359490[i]) == 0) {
+            if (moby_damageable(D_L24_001ECFC0_00359490[i]) == 0) {
                 ret = 0;
                 break;
             }

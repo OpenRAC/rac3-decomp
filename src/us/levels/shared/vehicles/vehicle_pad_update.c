@@ -1,18 +1,20 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_004133A8 (src/levels/shared/L40_004132C8.c): 12 -> 14; 350 -> 420; 100 -> 120 (twice) */
-extern u8 *D_L40_002485DC;
+extern u8 *moby_array_base_us;
 
 /* localdecomp:start func_L40_00412B88 */
 typedef int Q_004133A8 __attribute__((mode(TI)));
 
-typedef union Buf_004133A8 {
+typedef union VehiclePadDecodeBuffer {
     u8 b[8];
     u32 w[2];
     u16 h[4];
     f32 f[4];
     Q_004133A8 q;
-} Buf_004133A8;
+} VehiclePadDecodeBuffer;
 
 typedef struct Rec_004133A8 {
     s32 w0;
@@ -21,19 +23,19 @@ typedef struct Rec_004133A8 {
     u8 padC[0x10];
 } Rec_004133A8;
 
-typedef struct Sub_004133A8 {
+typedef struct VehiclePadVehicleVars {
     u8 pad0[0x1C];
     s32 w1C;
     u8 pad20[0x20];
     s32 w40;
-} Sub_004133A8;
+} VehiclePadVehicleVars;
 
-typedef struct Ent_004133A8 {
+typedef struct VehiclePadVehicleMoby {
     u8 pad0[0x68];
-    Sub_004133A8 *p68;
-} Ent_004133A8;
+    VehiclePadVehicleVars *p68;
+} VehiclePadVehicleMoby;
 
-typedef struct Own_004133A8 {
+typedef struct VehiclePadVars {
     s32 w0;
     u8 pad4[0x18];
     s32 w1C;
@@ -42,20 +44,20 @@ typedef struct Own_004133A8 {
     s32 w48[2];
     s32 w50[4];
     s32 w60[4];
-} Own_004133A8;
+} VehiclePadVars;
 
 extern u8 *D_L40_002417C0;
 extern s32 *D_L40_002412A0;
 typedef struct Tab_004133A8 { u8 pad0[0x88]; s32 w88[1]; } Tab_004133A8;
-extern Tab_004133A8 *D_L40_003575EC[];
+extern Tab_004133A8 *team_code_table_us[];
 extern Rec_004133A8 D_L40_003AA820[];
-extern u8 D_L40_003BFF60[];
+extern u8 scramble_table_us[];
 __asm__(".extern D_L40_002417C0, 16");
 __asm__(".extern D_L40_002412A0, 16");
 __asm__(".extern D_L40_002485DC, 16");
 
 static __inline__ u32 Decode_004133A8(u8 *q) {
-    Buf_004133A8 buf;
+    VehiclePadDecodeBuffer buf;
     s32 n, k, m, i;
     u32 r;
     u8 *d;
@@ -68,7 +70,7 @@ static __inline__ u32 Decode_004133A8(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L40_003BFF60[m + ((k + i) & 7) * 255];
+        *d++ = scramble_table_us[m + ((k + i) & 7) * 255];
     }
     buf.w[0] ^= (u32)q;
     buf.w[1] ^= buf.w[0];
@@ -91,17 +93,17 @@ static __inline__ s32 IsState_004133A8(u8 *o, u32 st) {
     return r;
 }
 
-void func_L40_00412B88(u8 *self) {
+void vehicle_pad_update(u8 *self) {
     extern void fe_func_003C2880(void *);
-    extern void func_L39_00669F20(void *, s32, s32);
-    extern void func_L01_00441FB8(void *, s32, s32);
-    extern u8 *func_L39_006197C0(s32);
+    extern void moby_make_guber(void *, s32, s32);
+    extern void moby_set_state(void *, s32, s32);
+    extern u8 *hero_local_get(s32);
     extern void fe_func_0038CB00(void *);
-    extern s32 func_L39_0065FDF0(void *, s32);
-    extern void func_L40_004129E0(void *, s32, void *, s32, f32);
-    extern s32 func_L01_004335E8(s32);
-    extern void func_L01_0044ECE0(s32, s32, s32);
-    Own_004133A8 *s3;
+    extern s32 guber_event_exists_mp(void *, s32);
+    extern void vehicle_pad_event_send_board(void *, s32, void *, s32, f32);
+    extern s32 hud_label_active(s32);
+    extern void message_show(s32, s32, s32);
+    VehiclePadVars *s3;
     u8 *s0;
     s32 fp;
     s32 s7;
@@ -110,7 +112,7 @@ void func_L40_00412B88(u8 *self) {
     u8 *ent;
     s32 j;
 
-    s3 = *(Own_004133A8 **)(self + 0x68);
+    s3 = *(VehiclePadVars **)(self + 0x68);
     if (*(u16 *)(self + 0x96) < 0x7FFD) {
         *(u16 *)(self + 0x96) = *(u16 *)(self + 0x96) + 1;
     }
@@ -120,11 +122,11 @@ void func_L40_00412B88(u8 *self) {
             fe_func_003C2880(self);
             return;
         }
-        func_L39_00669F20(self, -1, 1);
+        moby_make_guber(self, -1, 1);
         for (j = 3; j >= 0; j--) {
             s3->h40[j] = 0;
         }
-        func_L01_00441FB8(self, 1, -1);
+        moby_set_state(self, 1, -1);
         return;
     case 1:
         break;
@@ -138,12 +140,12 @@ void func_L40_00412B88(u8 *self) {
     ent = 0;
     s7 = 1;
     if (s3->w1C >= 0) {
-        Sub_004133A8 *sb;
+        VehiclePadVehicleVars *sb;
 
-        ent = D_L40_002485DC + s3->w1C * 256;
-        sb = ((Ent_004133A8 *)ent)->p68;
+        ent = moby_array_base_us + s3->w1C * 256;
+        sb = ((VehiclePadVehicleMoby *)ent)->p68;
         s7 = sb->w40;
-        fp = D_L40_003575EC[0]->w88[sb->w1C];
+        fp = team_code_table_us[0]->w88[sb->w1C];
         if (*(s32 *)(D_L40_002417C0 + 0x180) == 2) {
             s7 = 1;
         } else if (*(s32 *)(D_L40_002417C0 + 0x180) == 1) {
@@ -151,7 +153,7 @@ void func_L40_00412B88(u8 *self) {
         }
     }
     for (s5 = 0; s5 < *D_L40_002412A0; s5++) {
-        s0 = func_L39_006197C0(s5);
+        s0 = hero_local_get(s5);
         fe_func_0038CB00((u8 *)s3 + 0x40 + s0[0x24C9] * 2);
         if (s0 != 0) {
             s3->w50[s0[0x24C9]] = 0;
@@ -172,18 +174,18 @@ void func_L40_00412B88(u8 *self) {
                                 s3->w60[s0[0x24C9]] = 0xA41;
                             }
                             if ((*(s32 *)(*(u8 **)(s0 + 0x2534) + 0x1A4) & 0x10) != 0) {
-                                if (func_L39_0065FDF0(self, *(s32 *)(s0 + 0x2544)) != 0) {
+                                if (guber_event_exists_mp(self, *(s32 *)(s0 + 0x2544)) != 0) {
                                     return;
                                 }
                                 if ((Decode_004133A8(s0 + 0x19E4) ^ 0x66) == 0) {
                                     return;
                                 }
                                 {
-                                    Buf_004133A8 pos;
+                                    VehiclePadDecodeBuffer pos;
 
                                     pos.q = *(Q_004133A8 *)(self + 0x10);
                                     pos.f[2] = pos.f[2] + 0.2f;
-                                    func_L40_004129E0(self, *(s32 *)(s0 + 0x2544), &pos, ent != 0, *(f32 *)(*(u8 **)(s0 + 0x2524) + 0xF8));
+                                    vehicle_pad_event_send_board(self, *(s32 *)(s0 + 0x2544), &pos, ent != 0, *(f32 *)(*(u8 **)(s0 + 0x2524) + 0xF8));
                                 }
                                 return;
                             }
@@ -199,10 +201,10 @@ void func_L40_00412B88(u8 *self) {
                                 s3->w60[s0[0x24C9]] = 0xA3F;
                             }
                         }
-                        a1 = func_L01_004335E8(s0[0x24C9]);
+                        a1 = hud_label_active(s0[0x24C9]);
                         if (a1 == 0) {
                             if (s3->h40[s0[0x24C9]] == 0 && s3->w60[s0[0x24C9]] != -1) {
-                                func_L01_0044ECE0(s3->w60[s0[0x24C9]], -1, s0[0x24C9]);
+                                message_show(s3->w60[s0[0x24C9]], -1, s0[0x24C9]);
                                 s3->h40[s0[0x24C9]] = 0x1A4;
                                 continue;
                             }

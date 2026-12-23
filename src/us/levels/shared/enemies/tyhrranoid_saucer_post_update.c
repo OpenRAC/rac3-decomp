@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 typedef struct {
     void (*f0)(void *);
     void (*f4)(void *);
     u8 pad8[8];
     void (*f10)(u8 *);
-} Tbl_003A5118;
+} SaucerHandlerVtable;
 typedef struct {
     u8 pad0[576];
     s32 f240;
@@ -13,11 +15,11 @@ typedef struct {
     s32 ids[10];
     u8 pad388[32];
     s32 f3A8;
-} Vars_003A5118;
+} SaucerRemoveVars;
 typedef struct {
     u8 pad0[104];
-    Vars_003A5118 *vars;
-} Obj_003A5118;
+    SaucerRemoveVars *vars;
+} TyhrranoidSaucerMoby;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -33,19 +35,19 @@ typedef struct {
     s32 x6C;
     u8 p70[0x64];
     s32 xD4;
-} S_3A68C0;
+} MobyMoverVars;
 typedef struct {
     u8 p0[0xB2];
     u16 xB2;
-} O_3A68C0;
+} MobyMoverMoby;
 typedef struct {
     u8 p0[0x464];
     u8 x464[1];
-} T_3A68C0;
+} MoverSavedRecordView;
 typedef struct {
     u8 pad0[150];
     u16 timer;
-} Obj003A7510;
+} MuzzleFlashMoby;
 typedef int u128_t __attribute__((mode(TI)));
 typedef union {
     u128_t q;
@@ -59,12 +61,12 @@ typedef struct {
     int f18;
     f32 f1C;
     f32 f20;
-} V_3A7C18;
+} SaucerShotVars;
 typedef int u128_003A9A80 __attribute__((mode(TI)));
 typedef struct {
     u8 pad[0x64];
     u8 *w64;
-} Moby_003A9A80;
+} CarrierRiderVars;
 typedef struct {
     u8 pad[0x30];
     u8 b30;
@@ -96,17 +98,17 @@ typedef struct {
     u8 pad2[0x34 - 0x10];
     int n34;
     S_3A9AC0c *p38;
-} S_3A9AC0d;
+} CarrierRiderJointConfig;
 typedef struct {
     u8 pad[0xD0];
     u8 bD0;
     u8 pad2[0xDC - 0xD1];
     S_3A9AC0m *mDC;
-} S_3A9AC0e;
+} SaucerSoundSlot;
 typedef struct {
     u8 pad[0x64];
     S_3A9AC0m *m;
-    S_3A9AC0d *d;
+    CarrierRiderJointConfig *d;
     u8 pad2[0xBA0 - 0x6C];
     u8 xBA0[0xC48 - 0xBA0];
     int xC48;
@@ -120,32 +122,32 @@ typedef struct {
 typedef struct {
     u8 pad0[0x60];
     s32 group;
-} G_003AADB8;
+} CarrierGroupVars;
 
 
 /* localdecomp:start func_L01_003A5340 */
-extern f32 D_L01_001DE32C;
+extern f32 tyhrranoid_saucer_bob_height_us;
 __asm__(".extern D_L01_001DE32C, 4");
-extern f32 D_L01_001DE330;
+extern f32 tyhrranoid_saucer_bob_rate_us;
 __asm__(".extern D_L01_001DE330, 4");
-extern f32 D_L01_001DE334;
+extern f32 tyhrranoid_saucer_wobble_phase_rate_us;
 __asm__(".extern D_L01_001DE334, 4");
-extern f32 D_L01_001DE338;
+extern f32 tyhrranoid_saucer_wobble_turn_rate_us;
 __asm__(".extern D_L01_001DE338, 4");
-extern f32 D_L01_001DE33C;
+extern f32 tyhrranoid_saucer_wobble_angle_us;
 __asm__(".extern D_L01_001DE33C, 4");
-void func_L01_003A5340(u8 *obj) {
+void tyhrranoid_saucer_post_update(u8 *obj) {
     extern s32 func_L01_0040BA90(s32 *);
     extern void func_L01_0040BAC0(s32 *);
-    extern void func_L01_0044EB78(void *, void *, s32, s32, f32);
-    extern void func_L01_0044B860(void *, void *, void *, f32, f32, f32);
-    extern void func_L01_0044B920(void *, void *, void *, f32, f32, f32);
+    extern void joint_layer_target_scale_by_flag_us(void *, void *, s32, s32, f32);
+    extern void moby_bob(void *, void *, void *, f32, f32, f32);
+    extern void moby_wobble(void *, void *, void *, f32, f32, f32);
     u8 *v = *(u8 **)(obj + 0x68);
     func_L01_0040BA90((s32 *)(v + 0x2E0));
     func_L01_0040BAC0((s32 *)(v + 0x2E4));
     if (*(u16 *)(obj + 0x96) < 0xFFFF) ++*(u16 *)(obj + 0x96);
-    func_L01_0044EB78(obj, v + 0x250, 4, 1, 2.5f);
-    func_L01_0044B860(obj, v + 0x2EC, v + 0x2F0, D_L01_001DE32C, D_L01_001DE330 * 0.017453292f * 0.0166666675f, -1.0f);
-    func_L01_0044B920(obj, v + 0x2F4, v + 0x2F8, D_L01_001DE33C * 0.017453292f, D_L01_001DE334 * 0.017453292f * 0.0166666675f, D_L01_001DE338 * 0.017453292f * 0.0166666675f);
+    joint_layer_target_scale_by_flag_us(obj, v + 0x250, 4, 1, 2.5f);
+    moby_bob(obj, v + 0x2EC, v + 0x2F0, tyhrranoid_saucer_bob_height_us, tyhrranoid_saucer_bob_rate_us * 0.017453292f * 0.0166666675f, -1.0f);
+    moby_wobble(obj, v + 0x2F4, v + 0x2F8, tyhrranoid_saucer_wobble_angle_us * 0.017453292f, tyhrranoid_saucer_wobble_phase_rate_us * 0.017453292f * 0.0166666675f, tyhrranoid_saucer_wobble_turn_rate_us * 0.017453292f * 0.0166666675f);
 }
 /* localdecomp:end func_L01_003A5340 */

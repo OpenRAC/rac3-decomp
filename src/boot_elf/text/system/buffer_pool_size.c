@@ -1,54 +1,56 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/system/buffer_pool_size.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern s32 func_003BB8E8(s32);
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
+extern s32 buffer_pool_size(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3BB3B8.c's earlier functions (tools/port_from_us.py) */
-extern s32 D_0037FA44[];
+extern s32 screen_request_code[];
 typedef struct {
     char pad_0[0x74];
     s32 field_74;      
     s32 field_78;       
-} TargetStruct_0037BA20;
-extern TargetStruct_0037BA20 D_0037F9D0;
-extern s32 D_0037FA44[];
-extern s8 D_001D8BF0[1];
-typedef struct { u8 pad[0xC]; u8 *buf[4]; } S_3B5CA0;
-extern S_3B5CA0 D_0037F9D0_003BB538[];
+} SaveScreenRequestBlock;
+extern SaveScreenRequestBlock save_screen_request_block;
+extern s32 screen_request_code[];
+extern s8 level_save_picture_ids[1];
+typedef struct { u8 pad[0xC]; u8 *buf[4]; } SaveListTextBuffers;
+extern SaveListTextBuffers save_screen_request_block_003BB538[];
 extern u8 D_002D0040[];
-extern void func_0038CF58();
-typedef struct { u32 a; u32 b; } E_3B5D10;
-extern E_3B5D10 D_001DA1B0_003BB5A8[1];
-extern u8 D_001D5BDC;
-extern u8 D_00280FC0[];
-extern void *D_001DA1B0[];
-extern u32 D_001DA1B4[];
-extern void func_0038CF58();
-typedef struct { s32 id; s32 fl; } E_3B5F88;
-typedef struct { u8 pad[4]; s16 f4; } S_3B5F88;
-extern E_3B5F88 D_001DA1B0_003BB820[1];
-extern s32 D_001DA1B4_003BB820[2];
-extern s32 D_001DA1B4_003B5F88b[2];
-extern S_3B5F88 D_1CCFD0_003BB820[];
-extern void func_003A2958();
+extern void fill_words();
+typedef struct { u32 a; u32 b; } BufferPoolSlot;
+extern BufferPoolSlot buffer_pool_slots_003BB5A8[1];
+extern u8 front_end_active;
+extern u8 buffer_pool_memory[];
+extern void *buffer_pool_slots[];
+extern u32 buffer_pool_slot_flags[];
+extern void fill_words();
+typedef struct { s32 id; s32 fl; } BufferPoolEntry;
+typedef struct { u8 pad[4]; s16 f4; } MusicStreamView;
+extern BufferPoolEntry buffer_pool_slots_003BB820[1];
+extern s32 buffer_pool_slot_flags_003BB820[2];
+extern s32 buffer_pool_slot_flags_003B5F88b[2];
+extern MusicStreamView sound_stream_state[];
+extern void disc_read_cancel();
 
 /* localdecomp:start func_003BB8E8 */
-extern s32 D_001DA1B0_003BB8E8[];
-extern s32 D_001DA1B4_003BB8E8[];
+extern s32 buffer_pool_slots_003BB8E8[];
+extern s32 buffer_pool_slot_flags_003BB8E8[];
 /* Returns the size of the pool buffer at the given address (0x4F000 or 0x12C00), or -1 if it is
    not one. */
-s32 func_003BB8E8(s32 address) {
+s32 buffer_pool_size(s32 address) {
     s32 i = 0;
     s32 large_size = 0x4F000;
-    s32 *q = D_001DA1B4_003BB8E8;
-    s32 *p = D_001DA1B0_003BB8E8;
+    s32 *q = buffer_pool_slot_flags_003BB8E8;
+    s32 *p = buffer_pool_slots_003BB8E8;
     do {
         i++;
         if (p[0] == address) return (q[0] & 1) ? large_size : 0x12C00;

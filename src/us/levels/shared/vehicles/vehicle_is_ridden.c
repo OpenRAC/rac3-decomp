@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/us/levels/level_18.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 typedef int Quad_3543C8 __attribute__((mode(TI)));
-typedef struct Obj_3543C8 {
+typedef struct VehicleMoby {
     u8 pad0[0x10];
     Quad_3543C8 pos;
     u8 pad20[4];
@@ -20,8 +22,8 @@ typedef struct Obj_3543C8 {
     u8 state;
     u8 padBD[0x33];
     Quad_3543C8 pos2;
-} Obj_3543C8;
-typedef struct Vars_3543C8 {
+} VehicleMoby;
+typedef struct VehiclePvars {
     u8 pad0[0x30];
     f32 hp;
     s16 maxhp;
@@ -33,7 +35,7 @@ typedef struct Vars_3543C8 {
     u8 pad383[0x7D];
     Quad_3543C8 q400;
     Quad_3543C8 q410;
-} Vars_3543C8;
+} VehiclePvars;
 
 /* declared by functions of L18_00350FB0.c, which this file was cut from */
 extern void func_L18_0041EFF8(void *, void *, f32);
@@ -44,21 +46,21 @@ typedef struct {
     s32 f4;
     s32 f8;
     s32 fC;
-} S_003537E8;
+} VehicleHitFeedbackSlot;
 
-extern S_003537E8 D_L18_001E2B40[];
+extern VehicleHitFeedbackSlot game_camera_block_l18_us[];
 extern void func_L18_00402F60(s32, s32);
 extern s32 func_L18_004B9918(s32, s32, void *);
 
-void func_L18_00352BE0(void *obj) {
+void vehicle_hit_feedback(void *obj) {
     ((s32 (*)(s32, s32))func_L18_00402F60)(18, 0);
-    D_L18_001E2B40[2].f8 = 30;
-    D_L18_001E2B40[3].f8 = 30;
-    D_L18_001E2B40[2].f0 = 0.5f;
-    D_L18_001E2B40[3].f0 = 0.2f;
-    D_L18_001E2B40[4].f0 = 0.02f;
-    D_L18_001E2B40[4].f8 = 30;
-    D_L18_001E2B40[2].fC = 0;
+    game_camera_block_l18_us[2].f8 = 30;
+    game_camera_block_l18_us[3].f8 = 30;
+    game_camera_block_l18_us[2].f0 = 0.5f;
+    game_camera_block_l18_us[3].f0 = 0.2f;
+    game_camera_block_l18_us[4].f0 = 0.02f;
+    game_camera_block_l18_us[4].f8 = 30;
+    game_camera_block_l18_us[2].fC = 0;
     func_L18_004B9918(6, 0, obj);
 }
 /* localdecomp:end func_L18_00352BE0 */

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/particles/particle_glow_update.h"
 #include "vu0.h"
 
 typedef struct {
@@ -68,7 +71,7 @@ typedef struct {
     f32 unk0C;
     Vec4 unk10;
     S_468DC0_Sub sub;
-} S_468DC0;
+} DriftParticle;
 typedef int u128_469BA0 __attribute__((mode(TI)));
 typedef struct {
     f32 f0;
@@ -76,7 +79,7 @@ typedef struct {
     s32 x8;
     f32 fC;
     f32 f10;
-} Q_469BA0;
+} DriftingPuffData;
 typedef struct {
     u8 b0, b1, b2, b3;
     s32 x4;
@@ -84,8 +87,8 @@ typedef struct {
     s16 hA;
     f32 fC;
     u128_469BA0 v10;
-    Q_469BA0 q;
-} P_469BA0;
+    DriftingPuffData q;
+} DriftingPuffParticle;
 typedef struct {
     f32 v[3];
     s32 x0C;
@@ -107,7 +110,7 @@ typedef struct {
     f32 xC;
     s128 x10;
     S_469D90_Q q;
-} S_469D90;
+} OrbitTrailParticle;
 typedef struct {
     f32 *p;
     f32 radius;
@@ -115,7 +118,7 @@ typedef struct {
     f32 speed;
     f32 rise;
     u8 step;
-} Orbit_0046E408;
+} ParticleOrbit;
 typedef struct {
     u8 pad0[8];
     u8 b8;
@@ -125,48 +128,48 @@ typedef struct {
     f32 pad20;
     f32 f24;
     f32 pad28;
-    Orbit_0046E408 o;
-} Obj_0046E408;
+    ParticleOrbit o;
+} OrbitingParticle;
 
 /* localdecomp:start func_L01_00470A28 */
-typedef struct Motion_470A28 {
+typedef struct GlowParticleData {
     f32 x, y, z, gravity;
     s32 start_color, end_color;
     s16 total_life, sheds_sparks;
-} Motion_470A28;
-typedef struct Particle_470A28 {
+} GlowParticleData;
+typedef struct GlowParticle {
     u8 a, b, c, d;
     s32 color;
     s16 x, life;
     f32 size;
     vu0_v4 pos;
-    Motion_470A28 motion;
-} Particle_470A28;
-extern s32 D_L01_001DFB40_00470A28;
+    GlowParticleData motion;
+} GlowParticle;
+extern s32 frame_counter;
 __asm__(".extern D_L01_001DFB40_00470A28, 4");
 extern s32 func_L01_00447470_00470A28(s32, s32, f32);
-extern f32 func_003824E0(f32, f32), func_0038CEA8(void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern s32 func_00382498(s32, s32);
-extern void func_L01_00465738(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-extern void func_L01_004CAB30(void *, void *);
-extern s32 func_0038CB00(s16 *);
-extern void func_003CD250(Obj *);
+extern f32 rand_range(f32, f32), vec_length(void *);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_scale(void *, void *, f32);
+extern s32 rand_int(s32, s32);
+extern void particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern void vec_copy_unless_flag(void *, void *);
+extern s32 timer_tick_short(s16 *);
+extern void particle_free(Obj *);
 
 /* Update of the glow (particle type 0x5B): lerps its color over its life, moves it under gravity
    and with moving platforms, and either sheds a fire puff on odd frames or damps its velocity.
    Frees it when its timer runs out. */
-void func_L01_00470A28(Particle_470A28 *particle)
+void particle_glow_update(GlowParticle *particle)
 {
     vu0_v4 old_pos;
     vu0_v4 puff_velocity;
-    Motion_470A28 *velocity = &particle->motion;
+    GlowParticleData *velocity = &particle->motion;
     vu0_v4 *pos;
     f32 speed;
 
-    if (func_0038CB00(&particle->life)) {
-        func_003CD250((Obj *)particle);
+    if (timer_tick_short(&particle->life)) {
+        particle_free((Obj *)particle);
         return;
     }
     pos = &particle->pos;
@@ -176,24 +179,24 @@ void func_L01_00470A28(Particle_470A28 *particle)
     old_pos = particle->pos;
     if (particle->pos.w != 0.0f) {
         if (particle->pos.w == 2.0f) {
-            func_L01_004CAB30(pos, pos);
+            vec_copy_unless_flag(pos, pos);
         }
         particle->pos.w = 2.0f;
     }
-    if (velocity->sheds_sparks && (D_L01_001DFB40_00470A28 & 1)) {
+    if (velocity->sheds_sparks && (frame_counter & 1)) {
         vu0_v4 random_dir = {0.0f, 0.0f, 0.0f, 0.0f};
-        random_dir.x = func_003824E0(-1.0f, 1.0f);
-        random_dir.y = func_003824E0(-1.0f, 1.0f);
-        random_dir.z = func_003824E0(-1.0f, 1.0f);
+        random_dir.x = rand_range(-1.0f, 1.0f);
+        random_dir.y = rand_range(-1.0f, 1.0f);
+        random_dir.z = rand_range(-1.0f, 1.0f);
         puff_velocity = random_dir;
-        speed = func_0038CEA8(velocity);
-        func_0038CF68(&puff_velocity, &puff_velocity, speed * func_003824E0(0.15f, 0.25f));
+        speed = vec_length(velocity);
+        vec_set_length(&puff_velocity, &puff_velocity, speed * rand_range(0.15f, 0.25f));
         vec_add_ba(&puff_velocity, &puff_velocity, velocity);
-        func_0038CE20(&puff_velocity, &puff_velocity, func_003824E0(0.75f, 0.95f));
-        func_L01_00465738(pos, &puff_velocity, particle->color, velocity->end_color, (func_00382498(15, 30) * 5 + 2) / 6, 0,
+        vec_scale(&puff_velocity, &puff_velocity, rand_range(0.75f, 0.95f));
+        particle_spawn_fire_puff(pos, &puff_velocity, particle->color, velocity->end_color, (rand_int(15, 30) * 5 + 2) / 6, 0,
                           particle->c, particle->d, (s32)particle->pos.w, particle->size);
     } else {
-        func_0038CE20(velocity, velocity, 0.96f);
+        vec_scale(velocity, velocity, 0.96f);
     }
 }
 /* localdecomp:end func_L01_00470A28 */

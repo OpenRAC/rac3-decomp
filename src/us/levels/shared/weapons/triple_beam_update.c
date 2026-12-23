@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_05.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 /* localdecomp:start func_L05_0035C3C0 */
 extern void func_003BD9A0(void *,int,void *),func_003888F0(void *,void *,void *);
@@ -6,9 +8,9 @@ extern float func_00388A28(float,float),func_00389468(float,float),func_0037E2A8
 extern void func_003BEB58(void *,void *,void *,float),func_00388830(void *,void *,float),func_003886C0(void *,void *,void *,float);
 extern int func_003CE740(void *,void *,int,void *,int);
 extern void func_003D3FA0(void *,int,u32,int,float,float,float);
-extern void func_L05_0035C828(void *,int,int,int,float,float);
-extern vu0_v4 D_L05_001EA760;
-extern vu0_v4 D_L05_00285AA0[];
+extern void triple_beam_ribbon_draw(void *,int,int,int,float,float);
+extern vu0_v4 collision_hit_point_us;
+extern vu0_v4 triple_beam_points_us[];
 extern u8 D_001DD7B0_sda[8];
 __asm__(".extern D_001DD7B0_sda, 8");
 extern float D_001DD76C_sda,D_001DD768_sda,D_001DD7A4_sda,D_001DD790_sda,D_001DD79C_sda;
@@ -31,8 +33,8 @@ static __inline__ void add_to_second(void *dst,void *a,void *b) {
 
 /* Fires three beams from the moby's joints, aimed at the hero when facing it or straight ahead
  * otherwise; each beam is collision-tested with coll_line, spawns hit billboards, and is drawn
- * through func_L05_0035C828 as a wavy line. */
-void func_L05_0035C3C0(u8 *o) {
+ * through `triple_beam_ribbon_draw` as a wavy line. */
+void triple_beam_update(u8 *o) {
     vu0_v4 m[4],v1,v2,v3,end,delta,start,offset,gravity,seed;
     u8 *p=*(u8 **)(o+0x68);
     int i;
@@ -60,28 +62,28 @@ void func_L05_0035C3C0(u8 *o) {
             vec_add_ab(&end,&delta,&start);
         }
         if(func_003CE740(&start,&end,16,o,0)) {
-            end=D_L05_001EA760;
-            hit=*(u8 **)((u8 *)&D_L05_001EA760-8);
+            end=collision_hit_point_us;
+            hit=*(u8 **)((u8 *)&collision_hit_point_us-8);
             if(hit) {
                 if(*(u32 *)(p+0x3dc)==0xffffffffU || (u32)hit==*(u32 *)(p+0x3dc))*(u32 *)(p+0x3dc)=(u32)hit;
                 else *(u32 *)(p+0x3dc)=0;
-                func_003D3FA0(&D_L05_001EA760,57,0x4f2020ff,1,0.5f,0.24f,func_0037E2A8());
-                func_003D3FA0(&D_L05_001EA760,49,0x6f808080,1,0.25f,0.24f,func_0037E2A8());
+                func_003D3FA0(&collision_hit_point_us,57,0x4f2020ff,1,0.5f,0.24f,func_0037E2A8());
+                func_003D3FA0(&collision_hit_point_us,49,0x6f808080,1,0.25f,0.24f,func_0037E2A8());
             }else {
                 *(u32 *)(p+0x3dc)=0;
-                func_003D3FA0(&D_L05_001EA760,57,0x3f2020ff,1,0.3f,0.24f,func_0037E2A8());
-                func_003D3FA0(&D_L05_001EA760,49,0x4f808080,1,0.2f,0.24f,func_0037E2A8());
+                func_003D3FA0(&collision_hit_point_us,57,0x3f2020ff,1,0.3f,0.24f,func_0037E2A8());
+                func_003D3FA0(&collision_hit_point_us,49,0x4f808080,1,0.2f,0.24f,func_0037E2A8());
             }
         }
-        D_L05_00285AA0[0]=start;
-        func_003D3FA0(D_L05_00285AA0,49,0x153064ff,1,0.17f,0.0f,D_001DD7A4_sda);
-        func_003886C0(&v1,&start,&end,0.05f);D_L05_00285AA0[1]=v1;
+        triple_beam_points_us[0]=start;
+        func_003D3FA0(triple_beam_points_us,49,0x153064ff,1,0.17f,0.0f,D_001DD7A4_sda);
+        func_003886C0(&v1,&start,&end,0.05f);triple_beam_points_us[1]=v1;
         D_001DD7A4_sda=func_00389380(D_001DD7A4_sda,0.017453294f);
         q=func_00388978(D_001DD7A4_sda);
-        func_003886C0(&v2,&start,&end,((q*0.5f+0.5f)*0.4500000179f)+0.1f);D_L05_00285AA0[2]=v2;
+        func_003886C0(&v2,&start,&end,((q*0.5f+0.5f)*0.4500000179f)+0.1f);triple_beam_points_us[2]=v2;
         func_003886C0(&v3,&start,&end,0.66f);
-        D_L05_00285AA0[3]=v3;D_L05_00285AA0[4]=end;
-        func_L05_0035C828(D_L05_00285AA0,4,D_001DD794_sda,D_001DD798_sda,D_001DD790_sda,D_001DD79C_sda);
+        triple_beam_points_us[3]=v3;triple_beam_points_us[4]=end;
+        triple_beam_ribbon_draw(triple_beam_points_us,4,D_001DD794_sda,D_001DD798_sda,D_001DD790_sda,D_001DD79C_sda);
     }
     if(*(u32 *)(p+0x3dc)==0xffffffffU)*(u32 *)(p+0x3dc)=0;
 }

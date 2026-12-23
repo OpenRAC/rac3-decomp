@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_005A3888 */
 typedef struct {
@@ -15,16 +16,16 @@ typedef struct {
     s32 selected164;
     s32 field168;
     s32 extra16C;
-} State_L39_005A3888;
+} MpCardJobCancelView;
 
-extern State_L39_005A3888 D_001A4560;
+extern MpCardJobCancelView mp_memcard_block_us;
 extern s32 D_001D4CE8_sda;
 
 /* Sets the menu value D_001D4CE8_sda from the global state block (to 14, 4 or 21 depending on its
  * fields and a total under 600) when mode 2 has no selection; also writes 18 to a fixed address in
  * one case. */
-void func_L39_005A3888(void) {
-    State_L39_005A3888 *state = &D_001A4560;
+void save_card_state_search_wait(void) {
+    MpCardJobCancelView *state = &mp_memcard_block_us;
     s16 phase;
     if (state->mode15C != 2 || state->selected164 >= 0) {
         return;

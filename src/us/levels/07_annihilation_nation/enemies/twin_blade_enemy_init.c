@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L07_00351810 */
 typedef struct {
@@ -41,25 +43,25 @@ typedef struct {
     u8 b25f;
     u8 pad260[512];
     s32 f460;
-} Vars_00351810;
-void func_L07_00351810(u8 *self) {
-    extern s32 func_L07_003C01A8(void);
-    extern f32 func_L07_003C01F0(s32);
-    extern void func_L01_00442F20(void *, s32, s32);
-    extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-    extern void func_L07_00351D88(s32);
-    extern void func_L07_00351D58(s32);
-    Vars_00351810 *v = *(Vars_00351810 **)(self + 0x68);
-    s32 mode = func_L07_003C01A8();
+} TwinBladeEnemyVarsUs;
+void twin_blade_enemy_init_us(u8 *self) {
+    extern s32 arena_get_mode(void);
+    extern f32 annihilation_mode_scale(s32);
+    extern void moby_class_change(void *, s32, s32);
+    extern void walker_set_params(void *, f32, f32, f32, f32);
+    extern void twin_blade_enemy_activate(s32);
+    extern void twin_blade_enemy_spawn(s32);
+    TwinBladeEnemyVarsUs *v = *(TwinBladeEnemyVarsUs **)(self + 0x68);
+    s32 mode = arena_get_mode();
     u8 *p = (u8 *)v + 0x30;
-    f32 factor = func_L07_003C01F0(mode);
+    f32 factor = annihilation_mode_scale(mode);
     *(s16 *)(p + 4) = v->life * factor;
     v->hp = *(s16 *)(p + 4);
     p[0x14] = v->d0 * factor;
     p[0x15] = v->d1 * factor;
     p[0x16] = v->d2 * factor;
     if (mode == 1 || mode == 3) {
-        func_L01_00442F20(self, 0x1D8B, 0x1769);
+        moby_class_change(self, 0x1D8B, 0x1769);
     }
     p[0x28] = 20;
     p[0x2A] = 14;
@@ -78,10 +80,10 @@ void func_L07_00351810(u8 *self) {
     v->f180 = 0.7853982f;
     v->f17c = 0.0027222224f;
     v->f184 = 0.2f;
-    func_L01_00458A70(self, 0.0022222223f, 0.041666668f, 0.0034906587f, 0.104719765f);
+    walker_set_params(self, 0.0022222223f, 0.041666668f, 0.0034906587f, 0.104719765f);
     {
-        void (*cb244)(s32) = func_L07_00351D88;
-        void (*cb248)(s32) = func_L07_00351D58;
+        void (*cb244)(s32) = twin_blade_enemy_activate;
+        void (*cb248)(s32) = twin_blade_enemy_spawn;
         v->f460 = 0;
         v->cb248 = cb248;
         v->b25d = 2;
@@ -89,6 +91,6 @@ void func_L07_00351810(u8 *self) {
         v->b25f = 7;
         v->cb244 = cb244;
     }
-    func_L07_00351D58((s32)self);
+    twin_blade_enemy_spawn((s32)self);
 }
 /* localdecomp:end func_L07_00351810 */

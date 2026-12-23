@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/system/pad_update.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 typedef struct {
@@ -48,22 +50,22 @@ typedef struct {
     u8 repeat_timer;
     u8 pad550[0x18];
     s32 delay;
-} Pad_39DB38;
-extern s32 D_001D5B94;
-extern u8 D_001D5477[];
-extern f32 func_0038CED8(f32 *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DBA0(f32, f32);
+} PadInput;
+extern s32 game_mode;
+extern u8 mirror_mode_enabled[];
+extern f32 vec_length_xy(f32 *);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_between(f32, f32);
 #define SWAP_LR(x) \
     if ((x) & 0x8000) { (x) = ((x) & ~0x8000) | 0x2000; } \
     else if ((x) & 0x2000) { (x) = ((x) & ~0x2000) | 0x8000; }
 /* localdecomp:start func_003A2DC8 */
-extern u8 D_001D5470_003A2DC8;
+extern u8 cheat_big_clank;
 
 /* Turns a raw pad packet into input state: buttons, dead-zoned sticks and pressure values,
    delayed by a set number of frames, with pressed and released edges, a flag (0x10000) for a
    flick of the left stick and button auto-repeat. A mirror setting swaps left and right. */
-void func_003A2DC8(Pad_39DB38 *pad, u8 *raw, s32 length) {
+void pad_update(PadInput *pad, u8 *raw, s32 length) {
     f32 stick[2];
     s32 i, n, j, v, b;
     f32 magnitude, angle;
@@ -98,7 +100,7 @@ void func_003A2DC8(Pad_39DB38 *pad, u8 *raw, s32 length) {
             pad->an[pad->idx][i] = raw[i + 4] * 0.003921569f;
         }
     }
-    if ((&D_001D5470_003A2DC8)[7]) {
+    if ((&cheat_big_clank)[7]) {
         pad->an[pad->idx][2] = -pad->an[pad->idx][2];
         pad->an[pad->idx][0] = -pad->an[pad->idx][0];
         if (pad->btn[pad->idx] & 0x8000) {
@@ -110,7 +112,7 @@ void func_003A2DC8(Pad_39DB38 *pad, u8 *raw, s32 length) {
         }
         pad->btn2[pad->idx] = pad->btn[pad->idx];
     }
-    if (D_001D5B94 == 7) {
+    if (game_mode == 7) {
         if (pad->an[pad->idx][2] < 0.0f) {
             pad->btn[pad->idx] |= 0x8000;
         }
@@ -170,7 +172,7 @@ void func_003A2DC8(Pad_39DB38 *pad, u8 *raw, s32 length) {
     pad->x1C8 = ~b & pad->prev_held;
     pad->x1C0 = b;
     pad->x348 = b;
-    if ((&D_001D5470_003A2DC8)[7]) {
+    if ((&cheat_big_clank)[7]) {
         pad->prev[2] = -pad->prev[2];
         pad->prev[0] = -pad->prev[0];
         if ((pad->x1C0) & 0x8000) {
@@ -209,8 +211,8 @@ void func_003A2DC8(Pad_39DB38 *pad, u8 *raw, s32 length) {
     }
     stick[0] = pad->cur[2];
     stick[1] = pad->cur[3];
-    magnitude = func_0038CED8(stick);
-    angle = func_0038D160(stick[0], stick[1]);
+    magnitude = vec_length_xy(stick);
+    angle = fast_atan2(stick[0], stick[1]);
     pad->mag[pad->history_pos] = magnitude;
     pad->ang[pad->history_pos] = angle;
     if (magnitude > 0.9f) {
@@ -226,14 +228,14 @@ void func_003A2DC8(Pad_39DB38 *pad, u8 *raw, s32 length) {
         }
         if (!(pad->pressed & 0x10000)) {
             for (n = 1; n < 4; n++) {
-                if (func_0038DBA0(pad->ang[(pad->history_pos - n + 30) % 30], angle) > 0.959931076f) {
+                if (angle_between(pad->ang[(pad->history_pos - n + 30) % 30], angle) > 0.959931076f) {
                     pad->pressed |= 0x10000;
                     break;
                 }
             }
         }
     }
-    if (D_001D5B94 != -1) {
+    if (game_mode != -1) {
         pad->hist[pad->history_pos] = pad->pressed;
         pad->history_pos = (pad->history_pos + 1) % 30;
         if (++pad->history_count > 30) {
@@ -259,33 +261,33 @@ void func_003A2DC8(Pad_39DB38 *pad, u8 *raw, s32 length) {
 LINKER_REMNANT("asm/remnants", func_003A3738);
 
 /* localdecomp:start func_003A3740 */
-typedef struct P_39E4B0 {
+typedef struct PadDevice {
     u8 pad[0x188]; u8 f188; u8 f189; u8 pad18A[0x198 - 0x18A];
     s32 setup_step; s32 pad_state; s32 f1A0; u8 pad1A4[8]; s32 f1AC; s32 f1B0; u8 pad1B4[8]; s32 f1BC;
     u8 pad1C0[0x1DC - 0x1C0]; s32 f1DC; u8 pad1E0[0x348 - 0x1E0]; s32 f348;
     u8 pad34C[0x54C - 0x34C]; u8 port; u8 pad54D[3]; u8 f550; u8 f551[6]; u8 slot; u8 f558; u8 pad559[3];
     s32 f55C; s32 mode_id; s32 f564; u8 pad568[4];
-    void (*input_filter)(struct P_39E4B0 *, u8 *, s32, s32); s32 input_filter_arg; u8 f574; u8 f575;
-} P_39E4B0;
-extern P_39E4B0 *D_001D52FC_003A3740;
-extern u8 D_001D4CF4;
-extern u8 D_001D6DF0[8];
-extern void func_003A2DC8(Pad_39DB38 *, u8 *, s32);
-extern s32 func_12F470(s32, s32);
-extern s32 func_12F728(s32, s32, s32, s32);
-extern s32 func_12F860(s32, s32, s32, s32);
-extern s32 func_12F5A8(s32, s32);
-extern s32 func_12F608(s32, s32, s32, s32);
-extern s32 func_12F9E0(s32, s32, u8 *);
-extern s32 func_12FC18(s32, s32);
-extern s32 func_12FC78(s32, s32);
-extern s32 func_12EBB8(s32);
-extern s32 func_12F3F8(s32, s32, u8 *);
-extern s32 func_12F918(s32, s32, u8 *);
+    void (*input_filter)(struct PadDevice *, u8 *, s32, s32); s32 input_filter_arg; u8 f574; u8 f575;
+} PadDevice;
+extern PadDevice *pad_player;
+extern u8 pad_player_not_ready;
+extern u8 pad_raw_packet[8];
+extern void pad_update(PadInput *, u8 *, s32);
+extern s32 sce_pad_get_state(s32, s32);
+extern s32 sce_pad_info_mode(s32, s32, s32, s32);
+extern s32 sce_pad_set_main_mode(s32, s32, s32, s32);
+extern s32 sce_pad_get_req_state(s32, s32);
+extern s32 sce_pad_info_act(s32, s32, s32, s32);
+extern s32 sce_pad_set_actuator_align(s32, s32, u8 *);
+extern s32 sce_pad_has_full_button_mask(s32, s32);
+extern s32 sce_pad_enter_press_mode(s32, s32);
+extern s32 mtap_get_connection(s32);
+extern s32 sce_pad_read(s32, s32, u8 *);
+extern s32 sce_pad_set_actuators(s32, s32, u8 *);
 __asm__(".extern D_001D6DF0, 8");
 /* Per-frame update of one controller: follows its connection state, sets up analog and pressure
    modes, reads its data, processes the input and sends the vibration values. */
-void func_003A3740(P_39E4B0 *pad) {
+void pad_device_update(PadDevice *pad) {
     s32 port, slot, t, result;
     pad->f1A0 = 0;
     t = pad->f1B0;
@@ -294,23 +296,23 @@ void func_003A3740(P_39E4B0 *pad) {
     pad->f1B0 = 0;
     pad->f1AC = pad->f348;
     pad->f1BC = t;
-    result = func_12F470(port, slot);
+    result = sce_pad_get_state(port, slot);
     pad->pad_state = result;
     if (result == 0) pad->setup_step = 0;
-    if (pad == D_001D52FC_003A3740) D_001D4CF4 = 0;
+    if (pad == pad_player) pad_player_not_ready = 0;
     switch (pad->setup_step) {
     case 0:
-        if (pad == D_001D52FC_003A3740) D_001D4CF4 = 1;
+        if (pad == pad_player) pad_player_not_ready = 1;
         if (pad->pad_state != 6 && pad->pad_state != 2) {
-            if (pad->input_filter) pad->input_filter(pad, D_001D6DF0, 0x20, pad->input_filter_arg);
-            func_003A2DC8((Pad_39DB38 *)pad, D_001D6DF0, 0x20);
+            if (pad->input_filter) pad->input_filter(pad, pad_raw_packet, 0x20, pad->input_filter_arg);
+            pad_update((PadInput *)pad, pad_raw_packet, 0x20);
             pad->f558 = 0;
             break;
         }
-        result = func_12F728(port, slot, 1, 0);
+        result = sce_pad_info_mode(port, slot, 1, 0);
         pad->mode_id = result;
         if (result == 0) break;
-        result = func_12F728(port, slot, 2, 0);
+        result = sce_pad_info_mode(port, slot, 2, 0);
         pad->f564 = result;
         if (result > 0) pad->mode_id = result;
         pad->f55C = 0;
@@ -321,31 +323,31 @@ void func_003A3740(P_39E4B0 *pad) {
         }
         break;
     case 40:
-        if (func_12F728(port, slot, 2, 0) == 0) {
+        if (sce_pad_info_mode(port, slot, 2, 0) == 0) {
             pad->setup_step = 0x63;
             break;
         }
         pad->setup_step++;
     case 41:
-        if (func_12F860(port, slot, 1, 3) != 1) break;
+        if (sce_pad_set_main_mode(port, slot, 1, 3) != 1) break;
         pad->setup_step++;
         break;
     case 42:
-        if (func_12F5A8(port, slot) == 1) pad->setup_step--;
-        if (func_12F5A8(port, slot) == 0) pad->setup_step = 0;
+        if (sce_pad_get_req_state(port, slot) == 1) pad->setup_step--;
+        if (sce_pad_get_req_state(port, slot) == 0) pad->setup_step = 0;
         break;
     case 70: {
         s32 i;
-        if (func_12F608(port, slot, -1, 0) == 0) pad->setup_step = 0x63;
+        if (sce_pad_info_act(port, slot, -1, 0) == 0) pad->setup_step = 0x63;
         pad->f551[1] = 1;
         pad->f551[0] = 0;
         for (i = 2; i < 6; i++) pad->f551[i] = 0xFF;
-        if (func_12F9E0(port, slot, pad->f551) == 0) break;
+        if (sce_pad_set_actuator_align(port, slot, pad->f551) == 0) break;
         pad->setup_step++;
         break;
     }
     case 72:
-        if (func_12FC18(port, slot) == 0) {
+        if (sce_pad_has_full_button_mask(port, slot) == 0) {
             pad->f55C = 0;
             pad->setup_step = 0x63;
         } else {
@@ -353,7 +355,7 @@ void func_003A3740(P_39E4B0 *pad) {
         }
         break;
     case 76:
-        if (func_12FC78(port, slot) != 0) {
+        if (sce_pad_enter_press_mode(port, slot) != 0) {
             pad->setup_step++;
             break;
         }
@@ -361,25 +363,25 @@ void func_003A3740(P_39E4B0 *pad) {
         break;
     case 71:
     case 77:
-        if (func_12F5A8(port, slot) == 1) pad->setup_step--;
-        if (func_12F5A8(port, slot) != 0) break;
+        if (sce_pad_get_req_state(port, slot) == 1) pad->setup_step--;
+        if (sce_pad_get_req_state(port, slot) != 0) break;
         pad->setup_step++;
         break;
     case 78:
         pad->setup_step = 0x63;
         break;
     default:
-        if (pad->f558 == 0) pad->f550 = func_12EBB8(pad->port);
+        if (pad->f558 == 0) pad->f550 = mtap_get_connection(pad->port);
         pad->f558 = 1;
         if (pad->pad_state == 6 || pad->pad_state == 2) {
             u8 *buf = &pad->f574;
             s32 v;
-            if (func_12F3F8(port, slot, buf) == 0) break;
+            if (sce_pad_read(port, slot, buf) == 0) break;
             if (pad->f574 == 0) {
                 s32 n = (pad->f575 & 0xF) * 2 + 2;
                 if (n >= 21) n = 20;
                 if (pad->input_filter) pad->input_filter(pad, buf, n, pad->input_filter_arg);
-                func_003A2DC8((Pad_39DB38 *)pad, buf, n);
+                pad_update((PadInput *)pad, buf, n);
                 pad->f1DC = pad->f575;
             }
             v = pad->f1DC;
@@ -389,7 +391,7 @@ void func_003A3740(P_39E4B0 *pad) {
             } else if (v > 0) {
                 pad->f55C = v;
             }
-            func_12F918(port, slot, &pad->f188);
+            sce_pad_set_actuators(port, slot, &pad->f188);
             pad->f188 = 0;
             pad->f189 = 0;
         }

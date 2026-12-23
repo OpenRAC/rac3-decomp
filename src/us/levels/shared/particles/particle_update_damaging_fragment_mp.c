@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_005D50A0 (src/levels/shared/L39_005D50A0.c) */
 /* localdecomp:start func_L39_005D2B70 */
@@ -29,7 +30,7 @@ typedef struct {
     f32 pos[3];    /* 0x10 */
     f32 f1C;       /* 0x1C */
     S_005D50A0_sub sub; /* 0x20 */
-} S_005D50A0;
+} DamagingFragmentParticle;
 
 typedef struct {
     u8 pad[2];
@@ -43,16 +44,16 @@ typedef struct {
 
 extern s32 func_003883C8(void *);
 extern void func_003C7CE0(void *);
-extern s32 func_L39_005B2498(s32);
-extern s32 func_L39_005B24C8(s32, s32);
-extern f32 func_L39_005B2510(f32, f32);
+extern s32 rand_below_mp_us(s32);
+extern s32 rand_int_mp_us(s32, s32);
+extern f32 rand_range_mp_us(f32, f32);
 extern void func_003BF6A8(f32 *v, f32 r);
 extern f32 func_003887A0(void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern s32 func_003CF790(void *, s32, void *, s32, f32);
-extern S_005D50A0_part *func_L01_00471970(s32, void *, void *, u32, f32, f32, f32, s32, s32, s32, s32);
+extern S_005D50A0_part *particle_spawn_damaging_flame(s32, void *, void *, u32, f32, f32, f32, s32, s32, s32, s32);
 
 extern u8 D_001D7E80_sda;
 extern s32 D_001D7E7C_sda;
@@ -67,7 +68,7 @@ __asm__(".extern D_001D7E70_sda, 4");
 __asm__(".extern D_001D7E74_sda_005D2B70, 4");
 __asm__(".extern D_001D7E78_sda, 4");
 
-void func_L39_005D2B70(S_005D50A0 *p) {
+void particle_update_damaging_fragment_mp_us(DamagingFragmentParticle *p) {
     S_005D50A0_sub *q;
     f32 save;
     f32 t;
@@ -116,11 +117,11 @@ void func_L39_005D2B70(S_005D50A0 *p) {
             "sqc2 $vf1, %0\n"
             : "+m"(*(V_005D50A0 *)p->pos) : "m"(*(V_005D50A0 *)q));
     }
-    if (q->f1E != 0 && func_L39_005B2498(q->f1E) == 0) {
-        if (func_L39_005B2498(D_001D7E7C_sda) == 0) {
+    if (q->f1E != 0 && rand_below_mp_us(q->f1E) == 0) {
+        if (rand_below_mp_us(D_001D7E7C_sda) == 0) {
             *(u128_005D50A0 *)&v = 0;
             v.z = scale * 0.16666667f;
-            r = func_L01_00471970(q->f10, p->pos, &v, ((s32)(t * 64.0f) << 24) | 0x202020,
+            r = particle_spawn_damaging_flame(q->f10, p->pos, &v, ((s32)(t * 64.0f) << 24) | 0x202020,
                                   0.0f, p->fC, p->fC * 0.8f, 0x28, 0, 0, 1);
             if (r != 0) {
                 r->f3 = 0x44;
@@ -139,12 +140,12 @@ void func_L39_005D2B70(S_005D50A0 *p) {
             dp = &d;
             spread = D_001D7E6C_sda * scale;
             yaw = func_00388A28(q->x, q->y);
-            yaw2 = func_00389380(yaw, func_L39_005B2510(-(D_001D7E70_sda * rad), D_001D7E70_sda * rad));
+            yaw2 = func_00389380(yaw, rand_range_mp_us(-(D_001D7E70_sda * rad), D_001D7E70_sda * rad));
             pitch = func_00388A28(func_003887A0(q), q->z);
-            pitch = func_00389380(pitch, func_L39_005B2510(0.0f, D_001D7E70_sda * rad));
+            pitch = func_00389380(pitch, rand_range_mp_us(0.0f, D_001D7E70_sda * rad));
             func_0037E4B8(dp, spread, yaw2, pitch);
-            n = func_L39_005B24C8(D_001D7E74_sda_005D2B70, D_001D7E78_sda);
-            r = func_L01_00471970(q->f10, &v, dp, p->f4, 0.0f, p->fC, p->fC * D_001D7E68_sda, n, 0, 0, 0);
+            n = rand_int_mp_us(D_001D7E74_sda_005D2B70, D_001D7E78_sda);
+            r = particle_spawn_damaging_flame(q->f10, &v, dp, p->f4, 0.0f, p->fC, p->fC * D_001D7E68_sda, n, 0, 0, 0);
             if (r != 0) {
                 r->f2 = p->f2;
             }

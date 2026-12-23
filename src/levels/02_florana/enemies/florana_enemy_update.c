@@ -1,43 +1,50 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_02.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_02.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l02_001de99c.h"
+#include "names/variants/levels/02_florana/enemies/florana_enemy_update.h"
 
 /* localdecomp:start func_L02_003484D8 */
-/* func_L02_003484D8: Florana enemy update (an AI state machine on the moby state byte +0x20 with a
+/* `florana_enemy_update`: Florana enemy update (an AI state machine on the moby state byte +0x20 with a
    phase switch on +0x95 first), 15,032 bytes, one place (level 02). No rac1/rac2/rac4 twin; written
    from retail. Needs -mvu0-use-vf0-vf2 on this file's line (vec_add/vec_sub/qzero/fabs_asm/abs_asm
    from include/vu0.h). State 40's ground test is the game's integer abs (abs_asm: retail's
    blezl/neg pair) applied to the comparison, (pos.z - ground < 0.1f), as the original wrote it.
-   What it took: no pointer locals for field addresses except state 37's func_003C41A0 call, whose
+   What it took: no pointer locals for field addresses except state 37's `approach_eased` call, whose
    first and third arguments are block locals (its a1 is set before the f12 move); case-local
    temporaries; argument order decides precomputation; callees that return a value
-   (func_L01_0045BD10 returns s32) free v0 differently; in states 25 and 30 the ~1 mask comes
+   (`walker_turn_towards` returns s32) free v0 differently; in states 25 and 30 the ~1 mask comes
    before the f080 store. */
 #include "vu0.h"
 
-typedef struct Vec_3484D8 {
+typedef struct FloranaVec4 {
     f32 x, y, z, w;
-} __attribute__((aligned(16))) Vec_3484D8;
+} __attribute__((aligned(16))) FloranaVec4;
 
-typedef union PathEnt_3484D8 {
+typedef union FloranaPathEntry {
     s32 n;
-    Vec_3484D8 v;
-} PathEnt_3484D8;
+    FloranaVec4 v;
+} FloranaPathEntry;
 
-typedef struct Moby_3484D8 Moby_3484D8;
-typedef struct Pv_3484D8 Pv_3484D8;
+typedef struct FloranaEnemyMoby FloranaEnemyMoby;
+typedef struct FloranaEnemyVars FloranaEnemyVars;
 
-typedef struct Cls_3484D8 {
+typedef struct FloranaEnemyMobyClass {
     u8 pad0[0x10];
     s32 i010;
     u8 pad14[0x44 - 0x14];
     u16 H044;
-} Cls_3484D8;
+} FloranaEnemyMobyClass;
 
-struct Moby_3484D8 {
+struct FloranaEnemyMoby {
     /* 0x000 */ u8 pad0[0x10];
-    /* 0x010 */ Vec_3484D8 pos;
+    /* 0x010 */ FloranaVec4 pos;
     /* 0x020 */ u8 state;
     /* 0x021 */ u8 pad21[3];
-    /* 0x024 */ Cls_3484D8 *p024;
+    /* 0x024 */ FloranaEnemyMobyClass *p024;
     /* 0x028 */ u8 pad28[0x34 - 0x28];
     /* 0x034 */ union { u16 H; u8 b; } u34;
     /* 0x036 */ u8 pad36[0x42 - 0x36];
@@ -46,7 +53,7 @@ struct Moby_3484D8 {
     /* 0x044 */ u8 pad44[0x60 - 0x44];
     /* 0x060 */ u8 b060;
     /* 0x061 */ u8 pad61[0x68 - 0x61];
-    /* 0x068 */ Pv_3484D8 *pvars;
+    /* 0x068 */ FloranaEnemyVars *pvars;
     /* 0x06C */ u8 pad6C[0x94 - 0x6C];
     /* 0x094 */ u8 previous_state;
     /* 0x095 */ u8 substate;
@@ -59,32 +66,32 @@ struct Moby_3484D8 {
     /* 0x0AC */ u8 padAC[0xBC - 0xAC];
     /* 0x0BC */ u8 bBC;
     /* 0x0BD */ u8 padBD[3];
-    /* 0x0C0 */ Vec_3484D8 vC0;
-    /* 0x0D0 */ Vec_3484D8 vD0;
-    /* 0x0E0 */ Vec_3484D8 vE0;
+    /* 0x0C0 */ FloranaVec4 vC0;
+    /* 0x0D0 */ FloranaVec4 vD0;
+    /* 0x0E0 */ FloranaVec4 vE0;
     /* 0x0F0 */ s32 iF0;
     /* 0x0F4 */ s32 iF4;
     /* 0x0F8 */ f32 yaw;
     /* 0x0FC */ u8 padFC[4];
 };
 
-typedef struct Child_3484D8 {
-    Vec_3484D8 v00;
+typedef struct FloranaThrownVars {
+    FloranaVec4 v00;
     u8 pad10[4];
     f32 f14;
     u8 pad18[8];
-    Moby_3484D8 *m20;
+    FloranaEnemyMoby *m20;
     u8 pad24[0x30 - 0x24];
-    Vec_3484D8 v30;
-} Child_3484D8;
+    FloranaVec4 v30;
+} FloranaThrownVars;
 
-typedef struct Rec80_3484D8 {
+typedef struct FloranaCuboid {
     u8 pad0[0x30];
-    Vec_3484D8 v30;
+    FloranaVec4 v30;
     u8 pad40[0x40];
-} Rec80_3484D8;
+} FloranaCuboid;
 
-struct Pv_3484D8 {
+struct FloranaEnemyVars {
     /* 0x000 */ u8 pad0[0x40];
     /* 0x040 */ f32 f040;
     /* 0x044 */ u8 b044;
@@ -105,8 +112,8 @@ struct Pv_3484D8 {
     /* 0x160 */ u8 x160[0x17B - 0x160];
     /* 0x17B */ u8 b17B;
     /* 0x17C */ u8 pad17C[0x220 - 0x17C];
-    /* 0x220 */ Vec_3484D8 target_position;
-    /* 0x230 */ Moby_3484D8 *target;
+    /* 0x220 */ FloranaVec4 target_position;
+    /* 0x230 */ FloranaEnemyMoby *target;
     /* 0x234 */ s16 h234;
     /* 0x236 */ u8 pad236[0x2D0 - 0x236];
     /* 0x2D0 */ s32 i2D0;
@@ -114,15 +121,15 @@ struct Pv_3484D8 {
     /* 0x2D6 */ s16 h2D6;
     /* 0x2D8 */ s32 i2D8;
     /* 0x2DC */ s32 i2DC;
-    /* 0x2E0 */ Moby_3484D8 *held_moby;
+    /* 0x2E0 */ FloranaEnemyMoby *held_moby;
     /* 0x2E4 */ u8 pad2E4[0x958 - 0x2E4];
     /* 0x958 */ f32 f958;
     /* 0x95C */ u8 pad95C[0x9D8 - 0x95C];
     /* 0x9D8 */ f32 f9D8;
     /* 0x9DC */ u8 pad9DC[0x9F0 - 0x9DC];
-    /* 0x9F0 */ Vec_3484D8 v9F0;
-    /* 0xA00 */ Vec_3484D8 home;
-    /* 0xA10 */ Vec_3484D8 vA10;
+    /* 0x9F0 */ FloranaVec4 v9F0;
+    /* 0xA00 */ FloranaVec4 home;
+    /* 0xA10 */ FloranaVec4 vA10;
     /* 0xA20 */ s32 iA20;
     /* 0xA24 */ u8 xA24[8];
     /* 0xA2C */ s32 iA2C;
@@ -146,15 +153,15 @@ struct Pv_3484D8 {
     /* 0xA74 */ s32 iA74;
     /* 0xA78 */ s32 iA78;
     /* 0xA7C */ u8 padA7C[4];
-    /* 0xA80 */ Vec_3484D8 vA80;
-    /* 0xA90 */ Vec_3484D8 vA90;
-    /* 0xAA0 */ Vec_3484D8 vAA0;
+    /* 0xA80 */ FloranaVec4 vA80;
+    /* 0xA90 */ FloranaVec4 vA90;
+    /* 0xAA0 */ FloranaVec4 vAA0;
     /* 0xAB0 */ u8 padAB0[0x10];
     /* 0xAC0 */ s32 iAC0;
     /* 0xAC4 */ u8 padAC4[0xAD0 - 0xAC4];
-    /* 0xAD0 */ Moby_3484D8 *mAD0;
+    /* 0xAD0 */ FloranaEnemyMoby *mAD0;
     /* 0xAD4 */ u8 padAD4[0xAF0 - 0xAD4];
-    /* 0xAF0 */ Vec_3484D8 vAF0;
+    /* 0xAF0 */ FloranaVec4 vAF0;
     /* 0xB00 */ s32 iB00;
     /* 0xB04 */ s32 iB04;
     /* 0xB08 */ s32 iB08;
@@ -167,103 +174,103 @@ struct Pv_3484D8 {
     /* 0xB24 */ s32 iB24;
 };
 
-typedef struct Hit_3484D8 {
+typedef struct FloranaEnemyHitRecord {
     u8 pad0[0x18];
     s8 c18;
     s8 c19;
     u16 H1A;
     u8 pad1C[0x30 - 0x1C];
-} Hit_3484D8;
+} FloranaEnemyHitRecord;
 
-extern s32 D_001D6694_sda;
+extern s32 game_mode_current;
 __asm__(".extern D_001D6694_sda, 4");
-extern s32 D_001A71A4[];
-extern u8 D_1A4C60[];
-extern Moby_3484D8 *D_L02_001DE99C;
-extern Rec80_3484D8 *D_L02_001DEA80;
-extern PathEnt_3484D8 *D_L02_0021C700[];
-extern f32 D_L02_001DCF70;
+extern s32 hero_state[];
+extern u8 hero_position[];
+extern FloranaEnemyMoby *moby_array;
+extern FloranaCuboid *cuboids;
+extern FloranaPathEntry *map_path_table[];
+extern f32 florana_enemy_run_speed;
 __asm__(".extern D_L02_001DCF70, 4");
-extern f32 D_L02_001DCF74;
+extern f32 florana_enemy_walk_speed;
 __asm__(".extern D_L02_001DCF74, 4");
 
 extern int abs(int);
-extern f32 *func_00382348(void *);
-extern s32 func_00382468(s32);
-extern s32 func_00382498(s32, s32);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_00382538(void);
-extern s32 func_0038CAD0(void *);
-extern s32 func_0038CB00(void *);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038CF38(void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038DB00(f32, f32);
-extern f32 func_0038DBA0(f32, f32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern void func_003C2880(void *);
-extern void func_003C2EC0(void *, s32, void *);
-extern void func_003C2F58(void *, s32, void *);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern f32 func_003C3D30(void *, s32, void *, f32);
-extern void func_003C4138(f32 *, f32, f32);
-extern void func_003C41A0(f32 *, f32, void *, f32, f32, f32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern void func_003D4D00(void *, s32, void *, void *, f32);
-extern s32 func_003D5630(void);
-extern void func_L01_003016B0(void *, s32, f32, f32);
-extern void func_L01_00315900(void *, s32, s32);
-extern void func_L01_00404808(void *, void *);
-extern f32 func_L01_004395E0(void *);
-extern f32 func_L01_00443A18(f32, f32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern s32 func_L01_00445AD0(s32, s32, s32);
-extern void func_L01_00446760(void *, void *, s32, f32, void *);
-extern void func_L01_00446780(void *, void *, s32, f32, f32, f32, s32, s32, s32);
-extern f32 func_L01_00448890(void *, f32, void *, s32, f32, f32, f32);
-extern s32 func_L01_0044E1B8(void *, f32);
-extern void func_L01_0044FD88(void *, void *, s32, s32);
-extern f32 func_L01_004513A8(void *, s32, s32);
-extern s32 func_L01_00454370(void *, void *);
-extern s32 func_L01_004561B8(void *);
-extern s32 func_L01_004561E0(void *);
-extern s32 func_L01_00456500(void *, s32);
-extern void func_L01_00457F20(void *, void *, s32, s32, f32);
-extern void func_L01_00459188(void *, void *, void *);
-extern void func_L01_004591B8(void *, void *, void *);
-extern void func_L01_0045A748(void *, void *);
-extern void func_L01_0045A898(void *, void *, f32);
-extern s32 func_L01_0045AA10(void *, f32);
-extern void func_L01_0045AA30(void *, void *);
-extern s32 func_L01_0045BD10(void *, f32);
-extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
-extern s32 func_L01_0045BDE8(void *, s32);
-extern s32 func_L01_0045BE38(void *, void *);
-extern void func_L01_0045C150(void *, void *, s32, s32);
-extern s32 func_L01_0045D218(void *, void *);
-extern void func_L01_00468A68(void *, void *, s32, s32);
-extern void func_L01_0046A938(void *, void *, s32, f32, f32);
-extern void func_L01_004AA7E8(void *, s32);
-extern s32 func_L02_0034BF90(void *);
-extern void func_L02_0034C7B8(void *);
-extern void func_L02_0034C858(void *);
-extern s32 func_L02_0034C9F0(void *);
-extern void func_L02_00352208(void);
-extern void func_L02_00352320(void *);
-extern void func_L02_003523D0(void *);
-extern s32 func_L02_00431568(void *, void *, s32, f32, f32, f32, f32);
+extern f32 *moby_damage_record(void *);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
+extern s32 timer_tick(void *);
+extern s32 timer_tick_short(void *);
+extern void vec_scale(void *, void *, f32);
+extern f32 vec_distance_xy(void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 angle_between(f32, f32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern void moby_remove(void *);
+extern void moby_joint_matrix(void *, s32, void *);
+extern void moby_point_position(void *, s32, void *);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern f32 raycast_down_height_front(void *, s32, void *, f32);
+extern void approach_float(f32 *, f32, f32);
+extern void approach_eased(f32 *, f32, void *, f32, f32, f32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern void ball_damage(void *, s32, void *, void *, f32);
+extern s32 collision_hit_material(void);
+extern void fx_ring_spawn_level(void *, s32, f32, f32);
+extern void death_list_add(void *, s32, s32);
+extern void draw_callback2_add(void *, void *);
+extern f32 moby_anim_frame_number(void *);
+extern f32 rand_range_signed(f32, f32);
+extern void moby_set_state(void *, s32, s32);
+extern s32 moby_group_count(s32, s32, s32);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
+extern void ball_damage_pushed(void *, void *, s32, f32, f32, f32, s32, s32, s32);
+extern f32 angle_approach(void *, f32, void *, s32, f32, f32, f32);
+extern s32 anim_frame_reached(void *, f32);
+extern void moby_attach_to_joint(void *, void *, s32, s32);
+extern f32 height_above_ground(void *, s32, s32);
+extern s32 enemy_knockback_update(void *, void *);
+extern s32 moby_state_entered(void *);
+extern s32 moby_substate_entered(void *);
+extern s32 point_in_shape_group(void *, s32);
+extern void nav_find_waypoint(void *, void *, s32, s32, f32);
+extern void nav_goal_set_moby(void *, void *, void *);
+extern void nav_goal_set_point(void *, void *, void *);
+extern void walker_step_facing_point(void *, void *);
+extern void walker_step(void *, void *, f32);
+extern s32 walker_step_in_place_yaw(void *, f32);
+extern void walker_move_by(void *, void *);
+extern s32 walker_turn_towards(void *, f32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern s32 walker_follow_path_by_index(void *, s32);
+extern s32 walker_follow_path(void *, void *);
+extern void walker_set_path(void *, void *, s32, s32);
+extern s32 walker_frame_move_to(void *, void *);
+extern void particle_spawn_falling(void *, void *, s32, s32);
+extern void particle_spawn_ripple(void *, void *, s32, f32, f32);
+extern void moby_sounds_stop(void *, s32);
+extern s32 florana_enemy_pre_update(void *);
+extern void florana_enemy_die(void *);
+extern void florana_enemy_post_update(void *);
+extern s32 drop_ahead_check(void *);
+extern void florana_enemy_projectile_trail_draw(void);
+extern void florana_enemy_projectile_trail_record(void *);
+extern void florana_enemy_projectile_trail_reset(void *);
+extern s32 walker_step_with_params(void *, void *, s32, f32, f32, f32, f32);
 
-void func_L02_003484D8(Moby_3484D8 *moby) {
-    Vec_3484D8 a;
-    Vec_3484D8 b;
-    Vec_3484D8 c;
-    Vec_3484D8 d;
-    Hit_3484D8 hit;
-    Pv_3484D8 *pvars;
+void florana_enemy_update(FloranaEnemyMoby *moby) {
+    FloranaVec4 a;
+    FloranaVec4 b;
+    FloranaVec4 c;
+    FloranaVec4 d;
+    FloranaEnemyHitRecord hit;
+    FloranaEnemyVars *pvars;
     f32 angle;
     f32 distance;
     s32 i;
@@ -271,15 +278,15 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
     s32 n;
 
     pvars = moby->pvars;
-    if (func_L02_0034BF90(moby)) {
-        func_003C2880(moby);
+    if (florana_enemy_pre_update(moby)) {
+        moby_remove(moby);
         return;
     }
-    if (D_001D6694_sda == 2) {
+    if (game_mode_current == 2) {
         if ((moby->u34.b ^ 1) & 1) {
             moby->i098 = 0;
             moby->u34.H = (moby->u34.H | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(moby, 1);
+            moby_sounds_stop(moby, 1);
             pvars->iB1C = 1;
         }
         return;
@@ -290,7 +297,7 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
         moby->i098 = moby->p024->i010;
         pvars->iB1C = 0;
     }
-    if (D_001A71A4[0] == 0x74) {
+    if (hero_state[0] == 0x74) {
         return;
     }
 
@@ -298,50 +305,50 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
        switch, on the state (+0x20), then runs that behavior. */
     switch (moby->substate) {
     case 0: {
-        Moby_3484D8 *m;
+        FloranaEnemyMoby *m;
         f32 *health;
         s32 wake;
-        if (func_L01_004561E0(moby) && pvars->h2D6 == 0) {
-            pvars->h2D6 = (func_00382498(0, 30) * 5 + 2) / 6;
+        if (moby_substate_entered(moby) && pvars->h2D6 == 0) {
+            pvars->h2D6 = (rand_int(0, 30) * 5 + 2) / 6;
         }
         wake = 0;
-        if (pvars->iA50 == -1 || (m = &D_L02_001DE99C[pvars->iA50], health = func_00382348(m), m == 0) ||
+        if (pvars->iA50 == -1 || (m = &moby_array[pvars->iA50], health = moby_damage_record(m), m == 0) ||
             m->state == 0xFE || m->state == 0xFD || (health != 0 && *health <= 0.0f) ||
-            func_L01_00456500(D_1A4C60, pvars->iA48)) {
+            point_in_shape_group(hero_position, pvars->iA48)) {
             wake = 1;
         }
-        if (pvars->iA64 != 0xFF && func_L01_00445AD0(pvars->iA64, -1, 1)) {
+        if (pvars->iA64 != 0xFF && moby_group_count(pvars->iA64, -1, 1)) {
             wake = 0;
         }
-        if (wake && pvars->h234 == 1 && func_0038CB00(&pvars->h2D6)) {
+        if (wake && pvars->h234 == 1 && timer_tick_short(&pvars->h2D6)) {
             if (pvars->iA60) {
                 moby->bA8 = 0xFF;
-                func_L01_004450F0(moby, 0x18, 2);
+                moby_set_state(moby, 0x18, 2);
                 if (moby->b043 != 0xE) {
-                    func_003C3A10(moby, 0xE, 0, 5);
+                    moby_anim_blend(moby, 0xE, 0, 5);
                 }
             } else {
                 if (moby->b043 != 6) {
-                    func_003C3A10(moby, 6, func_00382498(0, 5), (func_00382498(6, 10) * 5 + 2) / 6);
+                    moby_anim_blend(moby, 6, rand_int(0, 5), (rand_int(6, 10) * 5 + 2) / 6);
                 }
-                func_L01_004450F0(moby, 8, 2);
+                moby_set_state(moby, 8, 2);
                 if (pvars->i2DC != -1) {
-                    func_L01_004450F0(moby, 0xA, -1);
+                    moby_set_state(moby, 0xA, -1);
                 }
                 if (pvars->iA30 != -1) {
-                    func_L01_004450F0(moby, 0x23, -1);
+                    moby_set_state(moby, 0x23, -1);
                     if (moby->b043 != 7) {
-                        func_003C3A10(moby, 7, 0, 8);
+                        moby_anim_blend(moby, 7, 0, 8);
                     }
-                    if (func_0038CF38(&moby->pos, &D_L02_0021C700[pvars->iA30][1]) > 0.5f) {
+                    if (vec_distance_xy(&moby->pos, &map_path_table[pvars->iA30][1]) > 0.5f) {
                         if (moby->b043 != 6) {
-                            func_003C3A10(moby, 6, 0, 8);
+                            moby_anim_blend(moby, 6, 0, 8);
                         }
-                        func_L01_004450F0(moby, 0x27, -1);
+                        moby_set_state(moby, 0x27, -1);
                     }
                 }
                 if (pvars->iA44 != -1) {
-                    func_L01_004450F0(moby, 0xB, -1);
+                    moby_set_state(moby, 0xB, -1);
                 }
                 if (pvars->iA58) {
                     pvars->iA58 = 0;
@@ -349,43 +356,43 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
                     moby->u34.H |= moby->p024->H044 & 0x1000;
                     moby->i098 = moby->p024->i010;
                     if (moby->b043 != 0xC) {
-                        func_003C3A10(moby, 0xC, 0, 8);
+                        moby_anim_blend(moby, 0xC, 0, 8);
                     }
-                    func_L01_004450F0(moby, 0x20, -1);
+                    moby_set_state(moby, 0x20, -1);
                     if (pvars->iA58 == 2) {
-                        func_L01_004450F0(moby, 0x21, -1);
+                        moby_set_state(moby, 0x21, -1);
                     }
                 }
             }
-        } else if (pvars->i2D8 && func_0038CB00(&pvars->h2D6) && wake) {
+        } else if (pvars->i2D8 && timer_tick_short(&pvars->h2D6) && wake) {
             if (pvars->iA60) {
                 moby->bA8 = 0xFF;
-                func_L01_004450F0(moby, 0x18, 2);
+                moby_set_state(moby, 0x18, 2);
                 if (moby->b043 != 0xE) {
-                    func_003C3A10(moby, 0xE, 0, 5);
+                    moby_anim_blend(moby, 0xE, 0, 5);
                 }
             } else {
                 if (moby->b043 != 6) {
-                    func_003C3A10(moby, 6, func_00382498(0, 5), (func_00382498(6, 10) * 5 + 2) / 6);
+                    moby_anim_blend(moby, 6, rand_int(0, 5), (rand_int(6, 10) * 5 + 2) / 6);
                 }
-                func_L01_004450F0(moby, 8, 2);
+                moby_set_state(moby, 8, 2);
                 if (pvars->i2DC != -1) {
-                    func_L01_004450F0(moby, 0xA, -1);
+                    moby_set_state(moby, 0xA, -1);
                 }
                 if (pvars->iA30 != -1) {
-                    func_L01_004450F0(moby, 0x23, -1);
+                    moby_set_state(moby, 0x23, -1);
                     if (moby->b043 != 7) {
-                        func_003C3A10(moby, 7, 0, 8);
+                        moby_anim_blend(moby, 7, 0, 8);
                     }
-                    if (func_0038CF38(&moby->pos, &D_L02_0021C700[pvars->iA30][1]) > 0.5f) {
+                    if (vec_distance_xy(&moby->pos, &map_path_table[pvars->iA30][1]) > 0.5f) {
                         if (moby->b043 != 6) {
-                            func_003C3A10(moby, 6, 0, 8);
+                            moby_anim_blend(moby, 6, 0, 8);
                         }
-                        func_L01_004450F0(moby, 0x27, -1);
+                        moby_set_state(moby, 0x27, -1);
                     }
                 }
                 if (pvars->iA44 != -1) {
-                    func_L01_004450F0(moby, 0xB, -1);
+                    moby_set_state(moby, 0xB, -1);
                 }
                 if (pvars->iA58) {
                     pvars->iA58 = 0;
@@ -393,17 +400,17 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
                     moby->u34.H |= moby->p024->H044 & 0x1000;
                     moby->i098 = moby->p024->i010;
                     if (moby->b043 != 0xC) {
-                        func_003C3A10(moby, 0xC, 0, 8);
+                        moby_anim_blend(moby, 0xC, 0, 8);
                     }
-                    func_L01_004450F0(moby, 0x20, -1);
+                    moby_set_state(moby, 0x20, -1);
                     if (pvars->iA58 == 2) {
-                        func_L01_004450F0(moby, 0x21, -1);
+                        moby_set_state(moby, 0x21, -1);
                     }
                 }
             }
             pvars->i2D8 = 0;
             if (pvars->i2D0 < 0xFA) {
-                pvars->i2D0 = (func_00382498(0x1E0, 0x258) * 5 + 2) / 6;
+                pvars->i2D0 = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
             }
         }
         break;
@@ -411,22 +418,22 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
     case 1:
         if (pvars->h234 == 1) {
             if (moby->b043 != 6) {
-                func_003C3A10(moby, 6, func_00382498(0, 5), (func_00382498(6, 10) * 5 + 2) / 6);
+                moby_anim_blend(moby, 6, rand_int(0, 5), (rand_int(6, 10) * 5 + 2) / 6);
             }
-            func_L01_004450F0(moby, 8, 2);
+            moby_set_state(moby, 8, 2);
             if (pvars->iA44 != -1) {
-                func_L01_004450F0(moby, 0xB, -1);
+                moby_set_state(moby, 0xB, -1);
             }
             if (pvars->iA30 != -1) {
-                func_L01_004450F0(moby, 0x23, -1);
+                moby_set_state(moby, 0x23, -1);
                 if (moby->b043 != 7) {
-                    func_003C3A10(moby, 7, 0, 8);
+                    moby_anim_blend(moby, 7, 0, 8);
                 }
-                if (func_0038CF38(&moby->pos, &D_L02_0021C700[pvars->iA30][1]) > 0.5f) {
+                if (vec_distance_xy(&moby->pos, &map_path_table[pvars->iA30][1]) > 0.5f) {
                     if (moby->b043 != 6) {
-                        func_003C3A10(moby, 6, 0, 8);
+                        moby_anim_blend(moby, 6, 0, 8);
                     }
-                    func_L01_004450F0(moby, 0x27, -1);
+                    moby_set_state(moby, 0x27, -1);
                 }
             }
         }
@@ -435,71 +442,71 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
         moby->pos.z -= 0.24000001f;
         break;
     case 2:
-        if (pvars->h234 != 1 && !func_L01_004561E0(moby) && moby->state < 0x1F && func_00382468(20) == 0) {
+        if (pvars->h234 != 1 && !moby_substate_entered(moby) && moby->state < 0x1F && rand_below(20) == 0) {
             if (moby->b043 != 0) {
-                func_003C3A10(moby, 0, 0, 8);
+                moby_anim_blend(moby, 0, 0, 8);
             }
-            func_L01_004450F0(moby, 7, 1);
+            moby_set_state(moby, 7, 1);
             if (pvars->iA78 || pvars->iA74 != -1) {
                 if (moby->b043 != 5) {
-                    func_003C3A10(moby, 5, func_00382468(2), (func_00382498(7, 15) * 5 + 2) / 6);
+                    moby_anim_blend(moby, 5, rand_below(2), (rand_int(7, 15) * 5 + 2) / 6);
                 }
-                func_L01_004450F0(moby, 6, 0);
+                moby_set_state(moby, 6, 0);
             }
-            pvars->i2D0 = (func_00382498(0x244, 0x258) * 5 + 2) / 6;
+            pvars->i2D0 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
         }
         break;
     case 3: {
         s32 n;
-        if (func_L01_004561E0(moby)) {
+        if (moby_substate_entered(moby)) {
             pvars->iA30 = -1;
         }
-        n = func_L01_00454370(moby, pvars->x160);
+        n = enemy_knockback_update(moby, pvars->x160);
         if (pvars->iB18 == 0 && pvars->b17B == 0 &&
-            fabs_asm(func_003C3D30(&moby->pos, 0, moby, 0.5f) - moby->pos.z) > 7.0f) {
-            func_003A52A0(10, 0, moby);
+            fabs_asm(raycast_down_height_front(&moby->pos, 0, moby, 0.5f) - moby->pos.z) > 7.0f) {
+            moby_play_sound(10, 0, moby);
             pvars->iB18 = 1;
         }
         if (pvars->iB24 == 0 && pvars->b17B) {
             pvars->iB24 = 1;
-            func_003A52A0(11, 0, moby);
+            moby_play_sound(11, 0, moby);
         }
         if (n & 1) {
-            func_L02_0034C7B8(moby);
-            func_L01_00315900(moby, 0, 0);
+            florana_enemy_die(moby);
+            death_list_add(moby, 0, 0);
             return;
         }
         if (n & 2) {
             if (pvars->h234 == 1) {
                 if (moby->b043 != 6) {
-                    func_003C3A10(moby, 6, func_00382498(0, 5), (func_00382498(8, 10) * 5 + 2) / 6);
+                    moby_anim_blend(moby, 6, rand_int(0, 5), (rand_int(8, 10) * 5 + 2) / 6);
                 }
-                func_L01_004450F0(moby, 8, 2);
+                moby_set_state(moby, 8, 2);
                 if (pvars->iA44 != -1) {
-                    func_L01_004450F0(moby, 0xB, -1);
+                    moby_set_state(moby, 0xB, -1);
                 } else if (moby->bBC) {
                     if (moby->b043 != 0x12) {
-                        func_003C3A10(moby, 0x12, 0, 8);
+                        moby_anim_blend(moby, 0x12, 0, 8);
                     }
-                    func_L01_004450F0(moby, 0x10, 2);
-                } else if (func_0038CF38(&moby->pos, &pvars->target_position) < 8.0f) {
-                    func_L01_004450F0(moby, 9, -1);
+                    moby_set_state(moby, 0x10, 2);
+                } else if (vec_distance_xy(&moby->pos, &pvars->target_position) < 8.0f) {
+                    moby_set_state(moby, 9, -1);
                     if (moby->b043 != 5) {
-                        func_003C3A10(moby, 5, 0, (func_00382498(10, 12) * 5 + 2) / 6);
+                        moby_anim_blend(moby, 5, 0, (rand_int(10, 12) * 5 + 2) / 6);
                     }
                 }
             } else {
                 if (moby->b043 != 0) {
-                    func_003C3A10(moby, 0, 0, 8);
+                    moby_anim_blend(moby, 0, 0, 8);
                 }
-                func_L01_004450F0(moby, 7, 1);
+                moby_set_state(moby, 7, 1);
                 if (pvars->iA78) {
                     if (moby->b043 != 5) {
-                        func_003C3A10(moby, 5, 0, 8);
+                        moby_anim_blend(moby, 5, 0, 8);
                     }
-                    func_L01_004450F0(moby, 6, 0);
+                    moby_set_state(moby, 6, 0);
                 }
-                pvars->i2D0 = (func_00382498(0x244, 0x258) * 5 + 2) / 6;
+                pvars->i2D0 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
             }
         }
         break;
@@ -510,125 +517,125 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
     case 1:
         break;
     case 3: {
-        PathEnt_3484D8 *path;
+        FloranaPathEntry *path;
         f32 t;
         s32 n;
-        func_L01_0045AA10(moby, moby->yaw);
+        walker_step_in_place_yaw(moby, moby->yaw);
         if (moby->b060 & 2) {
-            func_L01_004450F0(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
             if (moby->b043 != 5) {
-                func_003C3A10(moby, 5, 0, 8);
+                moby_anim_blend(moby, 5, 0, 8);
             }
             if (pvars->path_index != -1) {
-                path = D_L02_0021C700[pvars->path_index];
-                t = func_0038CF38(&moby->pos, &path[1]);
-                if (func_0038CF38(&moby->pos, &path[path[0].n]) < t) {
-                    func_L01_0045C150(moby, D_L02_0021C700[pvars->path_index], 0, path[0].n - 1);
+                path = map_path_table[pvars->path_index];
+                t = vec_distance_xy(&moby->pos, &path[1]);
+                if (vec_distance_xy(&moby->pos, &path[path[0].n]) < t) {
+                    walker_set_path(moby, map_path_table[pvars->path_index], 0, path[0].n - 1);
                 } else {
-                    func_L01_0045C150(moby, D_L02_0021C700[pvars->path_index], path[0].n - 1, 0);
+                    walker_set_path(moby, map_path_table[pvars->path_index], path[0].n - 1, 0);
                 }
-                func_L01_004450F0(moby, 5, -1);
+                moby_set_state(moby, 5, -1);
             }
         }
         break;
     }
     case 5:
-        if (func_L01_004561B8(moby)) {
-            func_L01_0045BD78(moby, 0.0064000003f, D_L02_001DCF74 * 0.020000001f, 0.010053097f, 0.50265485f);
+        if (moby_state_entered(moby)) {
+            walker_set_params(moby, 0.0064000003f, florana_enemy_walk_speed * 0.020000001f, 0.010053097f, 0.50265485f);
             if (pvars->iB04 && moby->b043 != 6) {
-                func_003C3A10(moby, 6, 0, 8);
+                moby_anim_blend(moby, 6, 0, 8);
             }
         }
-        if (func_L01_0045BE38(moby, D_L02_0021C700[pvars->path_index])) {
-            if (moby->b043 != func_00382468(2) + 1) {
-                func_003C3A10(moby, func_00382468(2) + 1, 0, 8);
+        if (walker_follow_path(moby, map_path_table[pvars->path_index])) {
+            if (moby->b043 != rand_below(2) + 1) {
+                moby_anim_blend(moby, rand_below(2) + 1, 0, 8);
             }
-            func_L01_004450F0(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 6: {
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             a = pvars->home;
-            func_L01_004591B8(moby, &a, &pvars->vA80);
+            nav_goal_set_point(moby, &a, &pvars->vA80);
             pvars->iA30 = -1;
             if (pvars->iA74 != -1) {
-                pvars->home = ((Rec80_3484D8 *)((u8 *)D_L02_001DEA80 + (pvars->iA74 << 7)))->v30;
+                pvars->home = ((FloranaCuboid *)((u8 *)cuboids + (pvars->iA74 << 7)))->v30;
             }
         }
-        func_L01_0045BD78(moby, 0.0064000003f, D_L02_001DCF74 * 0.020000001f, 0.0050265486f, 0.50265485f);
-        if (func_0038CF38(&moby->pos, &pvars->vA80) < 0.75f) {
+        walker_set_params(moby, 0.0064000003f, florana_enemy_walk_speed * 0.020000001f, 0.0050265486f, 0.50265485f);
+        if (vec_distance_xy(&moby->pos, &pvars->vA80) < 0.75f) {
             pvars->vAA0 = pvars->vA80 = pvars->vA90;
-            func_L01_00457F20(moby, &pvars->vA80, 1, 0, 6.0f);
+            nav_find_waypoint(moby, &pvars->vA80, 1, 0, 6.0f);
             pvars->vAF0 = moby->pos;
             pvars->iAC0 = 0;
         }
-        if (func_0038CF38(&moby->pos, &pvars->vAF0) > 4.0f) {
+        if (vec_distance_xy(&moby->pos, &pvars->vAF0) > 4.0f) {
             pvars->vAA0 = pvars->vA80 = pvars->vA90;
-            func_L01_00457F20(moby, &pvars->vA80, 1, 0, 6.0f);
+            nav_find_waypoint(moby, &pvars->vA80, 1, 0, 6.0f);
             pvars->vAF0 = moby->pos;
             pvars->iAC0 = 0;
         }
-        if (func_0038CF38(&moby->pos, &pvars->home) > 5.0f) {
-            func_L01_0045A748(moby, &pvars->vA80);
+        if (vec_distance_xy(&moby->pos, &pvars->home) > 5.0f) {
+            walker_step_facing_point(moby, &pvars->vA80);
         } else {
-            func_L01_0045A748(moby, &pvars->home);
+            walker_step_facing_point(moby, &pvars->home);
         }
-        if (func_L02_0034C9F0(moby) == 1) {
-            func_L01_004450F0(moby, 0x1F, -1);
+        if (drop_ahead_check(moby) == 1) {
+            moby_set_state(moby, 0x1F, -1);
             if (moby->b043 != 0xC) {
-                func_003C3A10(moby, 0xC, 5, 5);
+                moby_anim_blend(moby, 0xC, 5, 5);
             }
         }
-        if (func_0038CF38(&moby->pos, &pvars->home) <= 0.5f) {
-            func_L01_004450F0(moby, 4, -1);
+        if (vec_distance_xy(&moby->pos, &pvars->home) <= 0.5f) {
+            moby_set_state(moby, 4, -1);
         }
         break;
     }
     case 4: {
         f32 angle;
         f32 distance;
-        if (func_L01_004561B8(moby)) {
-            angle = func_00382538();
-            distance = func_003824E0(2.0f, 5.0f);
+        if (moby_state_entered(moby)) {
+            angle = rand_angle();
+            distance = rand_range(2.0f, 5.0f);
             qzero(&pvars->vA10);
-            pvars->vA10.x = func_0038D098(angle) * distance;
-            pvars->vA10.y = func_0038D0B0(angle) * distance;
+            pvars->vA10.x = fast_cos(angle) * distance;
+            pvars->vA10.y = fast_sin(angle) * distance;
             vec_add_ab(&pvars->vA10, &pvars->vA10, &pvars->home);
-            pvars->iA20 = func_00382498(300, 530);
-            if (pvars->iB00 != -1 && !func_L01_00456500(&pvars->vA10, pvars->iB00)) {
+            pvars->iA20 = rand_int(300, 530);
+            if (pvars->iB00 != -1 && !point_in_shape_group(&pvars->vA10, pvars->iB00)) {
                 pvars->vA10 = pvars->home;
             }
-            func_L01_0045BD78(moby, 0.0064000003f, D_L02_001DCF74 * 0.020000001f, 0.0018151426f, 0.12566371f);
+            walker_set_params(moby, 0.0064000003f, florana_enemy_walk_speed * 0.020000001f, 0.0018151426f, 0.12566371f);
         }
-        func_L01_00448890(&moby->yaw, func_0038D160(pvars->vA10.x - moby->pos.x, pvars->vA10.y - moby->pos.y), pvars->xA24, 0,
+        angle_approach(&moby->yaw, fast_atan2(pvars->vA10.x - moby->pos.x, pvars->vA10.y - moby->pos.y), pvars->xA24, 0,
                           0.0018151426f, 0.0018151426f, 0.02792527f);
-        func_L01_0045A898(moby, &pvars->vA10, moby->yaw);
-        if (func_0038CF38(&moby->pos, &pvars->vA10) < 0.75f) {
-            angle = func_00382538();
-            distance = func_003824E0(2.0f, 6.0f);
+        walker_step(moby, &pvars->vA10, moby->yaw);
+        if (vec_distance_xy(&moby->pos, &pvars->vA10) < 0.75f) {
+            angle = rand_angle();
+            distance = rand_range(2.0f, 6.0f);
             qzero(&pvars->vA10);
-            pvars->vA10.x = func_0038D098(angle) * distance;
-            pvars->vA10.y = func_0038D0B0(angle) * distance;
+            pvars->vA10.x = fast_cos(angle) * distance;
+            pvars->vA10.y = fast_sin(angle) * distance;
             vec_add_ab(&pvars->vA10, &pvars->vA10, &pvars->home);
         }
-        if (func_0038CAD0(&pvars->iA20)) {
-            if (moby->b043 != func_00382468(2) + 1) {
-                func_003C3A10(moby, func_00382468(2) + 1, 0, 8);
+        if (timer_tick(&pvars->iA20)) {
+            if (moby->b043 != rand_below(2) + 1) {
+                moby_anim_blend(moby, rand_below(2) + 1, 0, 8);
             }
-            func_L01_004450F0(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     }
     case 8: {
-        if (func_L01_004561B8(moby)) {
-            func_L01_00459188(moby, pvars->target, &pvars->vA80);
-            func_L01_0045BD78(moby, 0.016f, D_L02_001DCF70 * 0.020000001f, 0.010053097f, 0.25132743f);
+        if (moby_state_entered(moby)) {
+            nav_goal_set_moby(moby, pvars->target, &pvars->vA80);
+            walker_set_params(moby, 0.016f, florana_enemy_run_speed * 0.020000001f, 0.010053097f, 0.25132743f);
         }
-        if (pvars->iA5C && pvars->iB08 != -1 && pvars->iB0C != -1 && func_L01_00456500(&pvars->target_position, pvars->iB08)) {
-            func_L01_004450F0(moby, 0x1D, -1);
+        if (pvars->iA5C && pvars->iB08 != -1 && pvars->iB0C != -1 && point_in_shape_group(&pvars->target_position, pvars->iB08)) {
+            moby_set_state(moby, 0x1D, -1);
         }
         if (pvars->target != pvars->mAD0) {
-            func_L01_00459188(moby, pvars->target, &pvars->vA80);
+            nav_goal_set_moby(moby, pvars->target, &pvars->vA80);
         }
         if (pvars->mAD0 != 0) {
             pvars->vA90 = pvars->mAD0->pos;
@@ -636,333 +643,333 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
         } else {
             a = pvars->vA90;
         }
-        if (func_0038CF38(&pvars->vAA0, &a) > 1.0f) {
+        if (vec_distance_xy(&pvars->vAA0, &a) > 1.0f) {
             pvars->vAA0 = pvars->vA80 = pvars->vA90;
-            func_L01_00457F20(moby, &pvars->vA80, 1, 0, 6.0f);
+            nav_find_waypoint(moby, &pvars->vA80, 1, 0, 6.0f);
             pvars->vAF0 = moby->pos;
             pvars->iAC0 = 0;
         }
-        if (func_0038CF38(&moby->pos, &pvars->vA80) < 0.75f) {
+        if (vec_distance_xy(&moby->pos, &pvars->vA80) < 0.75f) {
             pvars->vAA0 = pvars->vA80 = pvars->vA90;
-            func_L01_00457F20(moby, &pvars->vA80, 1, 0, 6.0f);
+            nav_find_waypoint(moby, &pvars->vA80, 1, 0, 6.0f);
             pvars->vAF0 = moby->pos;
             pvars->iAC0 = 0;
         }
-        if (func_0038CF38(&moby->pos, &pvars->vAF0) > 4.0f || pvars->iAC0 >= 9) {
+        if (vec_distance_xy(&moby->pos, &pvars->vAF0) > 4.0f || pvars->iAC0 >= 9) {
             pvars->vAA0 = pvars->vA80 = pvars->vA90;
-            func_L01_00457F20(moby, &pvars->vA80, 1, 0, 6.0f);
+            nav_find_waypoint(moby, &pvars->vA80, 1, 0, 6.0f);
             pvars->vAF0 = moby->pos;
             pvars->iAC0 = 0;
         }
-        func_L01_0045A748(moby, &pvars->vA80);
+        walker_step_facing_point(moby, &pvars->vA80);
         if (pvars->f120 < pvars->f098 * 0.8f) {
             pvars->iAC0++;
         }
-        if (func_L02_0034C9F0(moby) == 1 &&
-            func_0038DBA0(moby->yaw, func_0038D160(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 1.3962634f) {
-            func_L01_004450F0(moby, 0x1F, -1);
+        if (drop_ahead_check(moby) == 1 &&
+            angle_between(moby->yaw, fast_atan2(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 1.3962634f) {
+            moby_set_state(moby, 0x1F, -1);
             if (moby->b043 != 0xC) {
-                func_003C3A10(moby, 0xC, 5, 5);
+                moby_anim_blend(moby, 0xC, 5, 5);
             }
         }
-        if (func_0038CF38(&moby->pos, &pvars->target_position) < 10.0f &&
-            func_0038DBA0(moby->yaw, func_0038D160(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.2617994f &&
+        if (vec_distance_xy(&moby->pos, &pvars->target_position) < 10.0f &&
+            angle_between(moby->yaw, fast_atan2(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.2617994f &&
             pvars->iA5C == 0) {
-            if (func_003D3CB0(&moby->pos, &pvars->target_position, 2, moby, 0) == 0) {
-                func_L01_004450F0(moby, 0xD, -1);
+            if (coll_line(&moby->pos, &pvars->target_position, 2, moby, 0) == 0) {
+                moby_set_state(moby, 0xD, -1);
                 if (moby->b043 != 0x11) {
-                    func_003C3A10(moby, 0x11, 0, (func_00382498(6, 8) * 5 + 2) / 6);
+                    moby_anim_blend(moby, 0x11, 0, (rand_int(6, 8) * 5 + 2) / 6);
                 }
             }
-            if (func_0038CF38(&moby->pos, &pvars->target_position) < 3.0f) {
-                func_L01_004450F0(moby, 0x14, -1);
+            if (vec_distance_xy(&moby->pos, &pvars->target_position) < 3.0f) {
+                moby_set_state(moby, 0x14, -1);
                 if (moby->b043 != 0x16) {
-                    func_003C3A10(moby, 0x16, 2, 6);
+                    moby_anim_blend(moby, 0x16, 2, 6);
                 }
             }
         }
-        if (pvars->iA5C && func_0038CF38(&moby->pos, &pvars->target_position) < 3.0f &&
-            func_0038DBA0(moby->yaw, func_0038D160(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.2617994f) {
-            func_L01_004450F0(moby, 0x14, -1);
+        if (pvars->iA5C && vec_distance_xy(&moby->pos, &pvars->target_position) < 3.0f &&
+            angle_between(moby->yaw, fast_atan2(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.2617994f) {
+            moby_set_state(moby, 0x14, -1);
             if (moby->b043 != 0x16) {
-                func_003C3A10(moby, 0x16, 2, 6);
+                moby_anim_blend(moby, 0x16, 2, 6);
             }
         }
         break;
     }
     case 29: {
-        Vec_3484D8 *goal;
-        goal = &((Rec80_3484D8 *)((u8 *)D_L02_001DEA80 + (pvars->iB0C << 7)))->v30;
-        if (func_0038CF38(&moby->pos, goal) > 0.75f) {
-            func_L01_0045A748(moby, goal);
+        FloranaVec4 *goal;
+        goal = &((FloranaCuboid *)((u8 *)cuboids + (pvars->iB0C << 7)))->v30;
+        if (vec_distance_xy(&moby->pos, goal) > 0.75f) {
+            walker_step_facing_point(moby, goal);
         } else {
-            func_L01_0045BD10(moby, func_0038D160(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y));
-            if (func_0038DBA0(moby->yaw, func_0038D160(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.2617994f) {
-                func_L01_004450F0(moby, 0xD, -1);
+            walker_turn_towards(moby, fast_atan2(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y));
+            if (angle_between(moby->yaw, fast_atan2(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.2617994f) {
+                moby_set_state(moby, 0xD, -1);
                 if (moby->b043 != 0x11) {
-                    func_003C3A10(moby, 0x11, 0, (func_00382498(6, 8) * 5 + 2) / 6);
+                    moby_anim_blend(moby, 0x11, 0, (rand_int(6, 8) * 5 + 2) / 6);
                 }
             }
         }
-        if (!func_L01_00456500(&pvars->target_position, pvars->iB08)) {
-            func_L01_004450F0(moby, 8, -1);
+        if (!point_in_shape_group(&pvars->target_position, pvars->iB08)) {
+            moby_set_state(moby, 8, -1);
             if (moby->b043 != 6) {
-                func_003C3A10(moby, 6, 0, 8);
+                moby_anim_blend(moby, 6, 0, 8);
             }
         }
         break;
     }
     case 9: {
-        if (func_L01_004561B8(moby)) {
-            func_L01_0045BD78(moby, 0.0064000003f, D_L02_001DCF74 * 0.020000001f, 0.010053097f, 0.25132743f);
+        if (moby_state_entered(moby)) {
+            walker_set_params(moby, 0.0064000003f, florana_enemy_walk_speed * 0.020000001f, 0.010053097f, 0.25132743f);
         }
-        func_L01_0045BD78(moby, 0.0064000003f, D_L02_001DCF74 * 0.020000001f, 0.010053097f, 0.25132743f);
-        func_L01_0045A748(moby, &pvars->target_position);
-        if (func_L02_0034C9F0(moby) == 1) {
-            func_L01_004450F0(moby, 0x1F, -1);
+        walker_set_params(moby, 0.0064000003f, florana_enemy_walk_speed * 0.020000001f, 0.010053097f, 0.25132743f);
+        walker_step_facing_point(moby, &pvars->target_position);
+        if (drop_ahead_check(moby) == 1) {
+            moby_set_state(moby, 0x1F, -1);
             if (moby->b043 != 0xC) {
-                func_003C3A10(moby, 0xC, 5, 5);
+                moby_anim_blend(moby, 0xC, 5, 5);
             }
         }
-        if (func_0038CF38(&moby->pos, &pvars->target_position) < 3.0f &&
-            func_0038DBA0(moby->yaw, func_0038D160(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.2617994f) {
-            func_L01_004450F0(moby, 0x14, -1);
+        if (vec_distance_xy(&moby->pos, &pvars->target_position) < 3.0f &&
+            angle_between(moby->yaw, fast_atan2(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.2617994f) {
+            moby_set_state(moby, 0x14, -1);
             if (moby->b043 != 0x16) {
-                func_003C3A10(moby, 0x16, 2, 6);
+                moby_anim_blend(moby, 0x16, 2, 6);
             }
         }
         break;
     }
     case 24:
-        if (func_L01_004561B8(moby)) {
-            func_L01_0045BD78(moby, 0.0064000003f, D_L02_001DCF74 * 0.020000001f, 0.0018151426f, 0.12566371f);
+        if (moby_state_entered(moby)) {
+            walker_set_params(moby, 0.0064000003f, florana_enemy_walk_speed * 0.020000001f, 0.0018151426f, 0.12566371f);
             pvars->i0A8 |= 4;
             pvars->f07C = pvars->f078 = 0.7f;
             moby->u34.H |= 0x100;
             pvars->f080 = 12.566371f;
             pvars->i0A8 |= 1;
         }
-        func_0038CF68(&a, &moby->vC0, 4.0f);
+        vec_set_length(&a, &moby->vC0, 4.0f);
         vec_add_ab(&a, &a, &moby->pos);
-        func_L01_0045D218(moby, &a);
+        walker_frame_move_to(moby, &a);
         b = moby->pos;
-        func_0038CF68(&c, &moby->vE0, 0.25f);
+        vec_set_length(&c, &moby->vE0, 0.25f);
         vec_add_ab(&b, &b, &c);
-        if (fabs_asm(func_003C3D30(&b, 0, moby, 0.5f) - moby->pos.z) < 5.0f) {
+        if (fabs_asm(raycast_down_height_front(&b, 0, moby, 0.5f) - moby->pos.z) < 5.0f) {
             if (moby->b043 != 0xF) {
-                func_003C3A10(moby, 0xF, 0, 8);
+                moby_anim_blend(moby, 0xF, 0, 8);
             }
-            func_L01_004450F0(moby, 0x19, -1);
+            moby_set_state(moby, 0x19, -1);
         }
         break;
     case 25: {
         f32 t;
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             pvars->i0A8 &= ~4;
             moby->u34.H &= 0xFEFF;
             pvars->i0A8 &= ~1;
             pvars->f080 = 12.566371f;
             moby->iF0 = 0;
             moby->iF4 = 0;
-            moby->yaw = func_0038DAB8(moby->yaw, 3.1415927f);
+            moby->yaw = angle_add(moby->yaw, 3.1415927f);
         }
-        if (func_L01_004395E0(moby) > 3.0f && moby->b042 == 0xF) {
+        if (moby_anim_frame_number(moby) > 3.0f && moby->b042 == 0xF) {
             c = moby->pos;
-            func_0038CF68(&d, &moby->vE0, 0.25f);
+            vec_set_length(&d, &moby->vE0, 0.25f);
             vec_add_ba(&c, &c, &d);
-            t = func_003C3D30(&c, 0, moby, 0.5f);
+            t = raycast_down_height_front(&c, 0, moby, 0.5f);
             a = moby->pos;
-            func_003C41A0(&a.z, t, &pvars->iA2C, 0.16666667f, 2.0f, 1.5f);
+            approach_eased(&a.z, t, &pvars->iA2C, 0.16666667f, 2.0f, 1.5f);
             vec_sub_ab(&b, &a, &moby->pos);
-            func_L01_0045AA30(moby, &b);
+            walker_move_by(moby, &b);
         }
         if (moby->b060 & 2) {
             if (moby->b043 != 6) {
-                func_003C3A10(moby, 6, 0, 5);
+                moby_anim_blend(moby, 6, 0, 5);
             }
-            func_L01_004450F0(moby, 8, -1);
+            moby_set_state(moby, 8, -1);
         }
         break;
     }
     case 30:
-        if (func_L01_004561B8(moby) && (u32)(moby->previous_state - 0x17) < 3) {
+        if (moby_state_entered(moby) && (u32)(moby->previous_state - 0x17) < 3) {
             pvars->i0A8 &= ~4;
             moby->u34.H &= 0xFEFF;
             pvars->i0A8 &= ~1;
             pvars->f080 = 12.566371f;
             moby->iF0 = 0;
             moby->iF4 = 0;
-            moby->yaw = func_0038DAB8(moby->yaw, 3.1415927f);
+            moby->yaw = angle_add(moby->yaw, 3.1415927f);
         }
         break;
     case 11: {
-        Rec80_3484D8 *cuboid;
-        if (func_L01_004561B8(moby)) {
-            func_L01_0045BD78(moby, 0.016f, D_L02_001DCF70 * 0.020000001f, 0.010053097f, 0.25132743f);
+        FloranaCuboid *cuboid;
+        if (moby_state_entered(moby)) {
+            walker_set_params(moby, 0.016f, florana_enemy_run_speed * 0.020000001f, 0.010053097f, 0.25132743f);
         }
-        cuboid = (Rec80_3484D8 *)((u8 *)D_L02_001DEA80 + (pvars->iA44 << 7));
-        func_L01_0045A748(moby, &cuboid->v30);
-        if (func_L02_0034C9F0(moby) == 1) {
-            func_L01_004450F0(moby, 0x1F, -1);
+        cuboid = (FloranaCuboid *)((u8 *)cuboids + (pvars->iA44 << 7));
+        walker_step_facing_point(moby, &cuboid->v30);
+        if (drop_ahead_check(moby) == 1) {
+            moby_set_state(moby, 0x1F, -1);
             if (moby->b043 != 0xC) {
-                func_003C3A10(moby, 0xC, 5, 5);
+                moby_anim_blend(moby, 0xC, 5, 5);
             }
         }
-        if (func_0038CF38(&moby->pos, &cuboid->v30) < 0.5f) {
-            func_L01_004450F0(moby, 0xC, -1);
+        if (vec_distance_xy(&moby->pos, &cuboid->v30) < 0.5f) {
+            moby_set_state(moby, 0xC, -1);
         }
         break;
     }
     case 12: {
-        func_L01_0045BD10(moby, func_0038D160(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y));
-        if (func_0038DBA0(moby->yaw, func_0038D160(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.2617994f) {
-            if (pvars->iA48 == -1 && func_003D3CB0(&moby->pos, &pvars->target_position, 2, moby, 0) == 0) {
-                func_L01_004450F0(moby, 0xD, -1);
+        walker_turn_towards(moby, fast_atan2(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y));
+        if (angle_between(moby->yaw, fast_atan2(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.2617994f) {
+            if (pvars->iA48 == -1 && coll_line(&moby->pos, &pvars->target_position, 2, moby, 0) == 0) {
+                moby_set_state(moby, 0xD, -1);
                 if (moby->b043 != 0x11) {
-                    func_003C3A10(moby, 0x11, 0, 5);
+                    moby_anim_blend(moby, 0x11, 0, 5);
                 }
-            } else if (func_L01_00456500(&pvars->target_position, pvars->iA48) && func_003D3CB0(&moby->pos, &pvars->target_position, 2, moby, 0) == 0) {
-                func_L01_004450F0(moby, 0xD, -1);
+            } else if (point_in_shape_group(&pvars->target_position, pvars->iA48) && coll_line(&moby->pos, &pvars->target_position, 2, moby, 0) == 0) {
+                moby_set_state(moby, 0xD, -1);
                 if (moby->b043 != 0x11) {
-                    func_003C3A10(moby, 0x11, 0, 5);
+                    moby_anim_blend(moby, 0x11, 0, 5);
                 }
                 if (pvars->iA5C) {
                     pvars->iA44 = -1;
-                    func_L01_004450F0(moby, 8, -1);
+                    moby_set_state(moby, 8, -1);
                     if (moby->b043 != 6) {
-                        func_003C3A10(moby, 6, 0, 8);
+                        moby_anim_blend(moby, 6, 0, 8);
                     }
                 }
             } else {
-                func_L01_004450F0(moby, 0x16, -1);
+                moby_set_state(moby, 0x16, -1);
                 if (moby->b043 != 3) {
-                    func_003C3A10(moby, 3, 0, 8);
+                    moby_anim_blend(moby, 3, 0, 8);
                 }
             }
         }
         break;
     }
     case 22: {
-        if (func_L01_00456500(&pvars->target_position, pvars->iA48) && func_00382468(5) == 0 && func_003D3CB0(&moby->pos, &pvars->target_position, 2, moby, 0) == 0) {
-            func_L01_004450F0(moby, 0xD, -1);
+        if (point_in_shape_group(&pvars->target_position, pvars->iA48) && rand_below(5) == 0 && coll_line(&moby->pos, &pvars->target_position, 2, moby, 0) == 0) {
+            moby_set_state(moby, 0xD, -1);
             if (moby->b043 != 0x11) {
-                func_003C3A10(moby, 0x11, 0, (func_00382498(6, 8) * 5 + 2) / 6);
+                moby_anim_blend(moby, 0x11, 0, (rand_int(6, 8) * 5 + 2) / 6);
             }
             if (pvars->iA5C) {
                 pvars->iA44 = -1;
-                func_L01_004450F0(moby, 8, -1);
+                moby_set_state(moby, 8, -1);
                 if (moby->b043 != 6) {
-                    func_003C3A10(moby, 6, 0, 8);
+                    moby_anim_blend(moby, 6, 0, 8);
                 }
             }
         }
         a = moby->pos;
         a.z += pvars->f040;
-        if (pvars->iA48 == -1 && func_003D3CB0(&a, &pvars->target_position, 2, moby, 0) == 0) {
-            func_L01_004450F0(moby, 0xD, -1);
+        if (pvars->iA48 == -1 && coll_line(&a, &pvars->target_position, 2, moby, 0) == 0) {
+            moby_set_state(moby, 0xD, -1);
             if (moby->b043 != 0x11) {
-                func_003C3A10(moby, 0x11, 0, (func_00382498(6, 8) * 5 + 2) / 6);
+                moby_anim_blend(moby, 0x11, 0, (rand_int(6, 8) * 5 + 2) / 6);
             }
             if (pvars->iA5C) {
                 pvars->iA44 = -1;
-                func_L01_004450F0(moby, 8, -1);
+                moby_set_state(moby, 8, -1);
                 if (moby->b043 != 6) {
-                    func_003C3A10(moby, 6, 0, 8);
+                    moby_anim_blend(moby, 6, 0, 8);
                 }
             }
         }
         break;
     }
     case 10:
-        if (func_L01_004561B8(moby)) {
-            func_L01_0045BD78(moby, 0.016f, D_L02_001DCF70 * 0.020000001f, 0.010053097f, 0.25132743f);
+        if (moby_state_entered(moby)) {
+            walker_set_params(moby, 0.016f, florana_enemy_run_speed * 0.020000001f, 0.010053097f, 0.25132743f);
         }
-        if (func_L01_0045BDE8(moby, pvars->i2DC) ||
-            (func_0038CF38(&moby->pos, &pvars->target_position) < 10.0f && pvars->iA5C == 0 && pvars->iA68 == 0) ||
-            (pvars->iA5C && func_0038CF38(&moby->pos, &pvars->target_position) < 4.0f && pvars->iA68 == 0)) {
-            func_L01_004450F0(moby, 8, -1);
+        if (walker_follow_path_by_index(moby, pvars->i2DC) ||
+            (vec_distance_xy(&moby->pos, &pvars->target_position) < 10.0f && pvars->iA5C == 0 && pvars->iA68 == 0) ||
+            (pvars->iA5C && vec_distance_xy(&moby->pos, &pvars->target_position) < 4.0f && pvars->iA68 == 0)) {
+            moby_set_state(moby, 8, -1);
         }
-        if (func_L02_0034C9F0(moby) == 1) {
-            func_L01_004450F0(moby, 0x1F, -1);
+        if (drop_ahead_check(moby) == 1) {
+            moby_set_state(moby, 0x1F, -1);
             if (moby->b043 != 0xC) {
-                func_003C3A10(moby, 0xC, 5, 5);
+                moby_anim_blend(moby, 0xC, 5, 5);
             }
         }
         break;
     case 13: {
-        Child_3484D8 *held_pvars;
-        if (func_L01_0044E1B8(moby, 18.0f) && moby->b042 == 0x11) {
-            held_pvars = (Child_3484D8 *)pvars->held_moby->pvars;
+        FloranaThrownVars *held_pvars;
+        if (anim_frame_reached(moby, 18.0f) && moby->b042 == 0x11) {
+            held_pvars = (FloranaThrownVars *)pvars->held_moby->pvars;
             moby->bBC = 1;
             pvars->held_moby->state = 0;
-            func_003C2EC0(moby, 0, &a);
+            moby_joint_matrix(moby, 0, &a);
             held_pvars->f14 = 0.25f;
-            if (func_0038CF38(&moby->pos, &pvars->target_position) < 6.0f) {
+            if (vec_distance_xy(&moby->pos, &pvars->target_position) < 6.0f) {
                 held_pvars->f14 = 0.32f;
             }
             held_pvars->v00 = b;
             held_pvars->v30 = pvars->target_position;
             held_pvars->m20 = pvars->target;
-            func_0038CF68(held_pvars, held_pvars, -1.0f);
-            func_0038CF68(held_pvars, held_pvars, 0.50000006f);
+            vec_set_length(held_pvars, held_pvars, -1.0f);
+            vec_set_length(held_pvars, held_pvars, 0.50000006f);
             pvars->held_moby->u34.H &= 0xFFFD;
             pvars->held_moby->u34.H &= 0xFFFB;
         }
-        if (func_L01_0044E1B8(moby, 23.0f)) {
+        if (anim_frame_reached(moby, 23.0f)) {
             if (moby->b043 != 0x13) {
-                func_003C3A10(moby, 0x13, 0, 8);
+                moby_anim_blend(moby, 0x13, 0, 8);
             }
-            func_L01_004450F0(moby, 0x11, -1);
-            if (func_00382468(2)) {
+            moby_set_state(moby, 0x11, -1);
+            if (rand_below(2)) {
                 if (moby->b043 != 0x14) {
-                    func_003C3A10(moby, 0x14, 0, 8);
+                    moby_anim_blend(moby, 0x14, 0, 8);
                 }
-                func_L01_004450F0(moby, 0x12, -1);
+                moby_set_state(moby, 0x12, -1);
             }
             if (pvars->iA70) {
                 if (moby->b043 != 0x12) {
-                    func_003C3A10(moby, 0x12, 0, 8);
+                    moby_anim_blend(moby, 0x12, 0, 8);
                 }
-                func_L01_004450F0(moby, 0x10, -1);
+                moby_set_state(moby, 0x10, -1);
             }
         }
         break;
     }
     case 17: {
-        Moby_3484D8 *m;
+        FloranaEnemyMoby *m;
         f32 t;
-        func_L01_0045BD78(moby, 0.0064000003f, 0.020000001f, 0.0018151426f, 0.12566371f);
+        walker_set_params(moby, 0.0064000003f, 0.020000001f, 0.0018151426f, 0.12566371f);
         m = pvars->held_moby;
-        t = func_0038DB00(func_0038D160(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y), moby->yaw) * 0.5f;
+        t = angle_sub(fast_atan2(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y), moby->yaw) * 0.5f;
         pvars->f958 = pvars->f9D8 = t;
         a = moby->vD0;
-        func_0038CF68(&a, &a, 5.0f);
+        vec_set_length(&a, &a, 5.0f);
         vec_add_ab(&a, &a, &moby->pos);
-        func_L02_00431568(moby, &a, 0x10, func_0038D160(a.x - moby->pos.x, a.y - moby->pos.y), -1.0f, -1.0f, -1.0f);
+        walker_step_with_params(moby, &a, 0x10, fast_atan2(a.x - moby->pos.x, a.y - moby->pos.y), -1.0f, -1.0f, -1.0f);
         if (moby->bBC == 0) {
-            func_L01_004450F0(moby, 0x13, -1);
+            moby_set_state(moby, 0x13, -1);
             if (moby->b043 != 0x15) {
-                func_003C3A10(moby, 0x15, 1, 2);
+                moby_anim_blend(moby, 0x15, 1, 2);
             }
             pvars->held_moby->u34.H |= 2;
         }
         break;
     }
     case 18: {
-        Moby_3484D8 *m;
+        FloranaEnemyMoby *m;
         f32 t;
-        func_L01_0045BD78(moby, 0.0064000003f, 0.020000001f, 0.0018151426f, 0.12566371f);
+        walker_set_params(moby, 0.0064000003f, 0.020000001f, 0.0018151426f, 0.12566371f);
         m = pvars->held_moby;
-        t = func_0038DB00(func_0038D160(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y), moby->yaw) * 0.5f;
+        t = angle_sub(fast_atan2(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y), moby->yaw) * 0.5f;
         pvars->f958 = pvars->f9D8 = t;
         a = moby->vD0;
-        func_0038CF68(&a, &a, -5.0f);
+        vec_set_length(&a, &a, -5.0f);
         vec_add_ab(&a, &a, &moby->pos);
-        func_L02_00431568(moby, &a, 0x10, func_0038D160(a.x - moby->pos.x, a.y - moby->pos.y), -1.0f, -1.0f, -1.0f);
+        walker_step_with_params(moby, &a, 0x10, fast_atan2(a.x - moby->pos.x, a.y - moby->pos.y), -1.0f, -1.0f, -1.0f);
         if (moby->bBC == 0) {
-            func_L01_004450F0(moby, 0x13, -1);
+            moby_set_state(moby, 0x13, -1);
             if (moby->b043 != 0x15) {
-                func_003C3A10(moby, 0x15, 1, 2);
+                moby_anim_blend(moby, 0x15, 1, 2);
             }
             pvars->held_moby->u34.H |= 2;
         }
@@ -971,145 +978,145 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
     case 14: {
         f32 angle;
         f32 distance;
-        if (func_L01_004561B8(moby)) {
-            angle = func_L01_00443A18(0.0f, 30.0f) * 0.017453292f;
-            angle = func_0038DAB8(func_0038DAB8(moby->yaw, 3.1415927f), angle);
-            distance = func_003824E0(7.0f, 8.0f);
+        if (moby_state_entered(moby)) {
+            angle = rand_range_signed(0.0f, 30.0f) * 0.017453292f;
+            angle = angle_add(angle_add(moby->yaw, 3.1415927f), angle);
+            distance = rand_range(7.0f, 8.0f);
             qzero(&pvars->v9F0);
-            pvars->v9F0.x = func_0038D098(angle) * distance;
-            pvars->v9F0.y = func_0038D0B0(angle) * distance;
+            pvars->v9F0.x = fast_cos(angle) * distance;
+            pvars->v9F0.y = fast_sin(angle) * distance;
             vec_add_ab(&pvars->v9F0, &moby->pos, &pvars->v9F0);
         }
-        func_L01_0045A748(moby, &pvars->v9F0);
-        if (func_0038CF38(&moby->pos, &pvars->v9F0) < 1.0f ||
-            (pvars->held_moby->state == 1 && func_0038CF38(&moby->pos, &pvars->held_moby->pos) < 12.0f)) {
-            func_L01_004450F0(moby, 0xF, -1);
+        walker_step_facing_point(moby, &pvars->v9F0);
+        if (vec_distance_xy(&moby->pos, &pvars->v9F0) < 1.0f ||
+            (pvars->held_moby->state == 1 && vec_distance_xy(&moby->pos, &pvars->held_moby->pos) < 12.0f)) {
+            moby_set_state(moby, 0xF, -1);
         }
         break;
     }
     case 15: {
-        Moby_3484D8 *m;
+        FloranaEnemyMoby *m;
         m = pvars->held_moby;
-        func_L01_0045BD10(moby, func_0038D160(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y));
-        if (func_0038DBA0(moby->yaw, func_0038D160(pvars->held_moby->pos.x - moby->pos.x, pvars->held_moby->pos.y - moby->pos.y)) < 0.61086524f) {
-            func_L01_004450F0(moby, 0x10, -1);
+        walker_turn_towards(moby, fast_atan2(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y));
+        if (angle_between(moby->yaw, fast_atan2(pvars->held_moby->pos.x - moby->pos.x, pvars->held_moby->pos.y - moby->pos.y)) < 0.61086524f) {
+            moby_set_state(moby, 0x10, -1);
             if (moby->b043 != 0x12) {
-                func_003C3A10(moby, 0x12, 0, 8);
+                moby_anim_blend(moby, 0x12, 0, 8);
             }
         }
         break;
     }
     case 16: {
-        Moby_3484D8 *m;
+        FloranaEnemyMoby *m;
         f32 t;
         m = pvars->held_moby;
-        t = func_0038DB00(func_0038D160(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y), moby->yaw) * 0.5f;
+        t = angle_sub(fast_atan2(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y), moby->yaw) * 0.5f;
         pvars->f958 = pvars->f9D8 = t;
         if (moby->bBC == 0) {
-            func_L01_004450F0(moby, 0x13, -1);
+            moby_set_state(moby, 0x13, -1);
             if (moby->b043 != 0x15) {
-                func_003C3A10(moby, 0x15, 1, 2);
+                moby_anim_blend(moby, 0x15, 1, 2);
             }
             pvars->held_moby->u34.H |= 2;
         }
         break;
     }
     case 19:
-        func_L02_00352320(pvars->held_moby);
-        func_L01_00404808(func_L02_00352208, pvars->held_moby);
-        func_L01_0044FD88(moby, pvars->held_moby, 0, 0);
-        if (func_L01_0044E1B8(moby, 27.0f) && moby->b042 == 0x15) {
-            func_L01_004450F0(moby, 8, -1);
+        florana_enemy_projectile_trail_record(pvars->held_moby);
+        draw_callback2_add(florana_enemy_projectile_trail_draw, pvars->held_moby);
+        moby_attach_to_joint(moby, pvars->held_moby, 0, 0);
+        if (anim_frame_reached(moby, 27.0f) && moby->b042 == 0x15) {
+            moby_set_state(moby, 8, -1);
             if (moby->b043 != 6) {
-                func_003C3A10(moby, 6, 0, 8);
+                moby_anim_blend(moby, 6, 0, 8);
             }
             if (pvars->iA44 != -1) {
-                if (func_0038CF38(&moby->pos, &((Rec80_3484D8 *)((u8 *)D_L02_001DEA80 + (pvars->iA44 << 7)))->v30) > 5.0f) {
+                if (vec_distance_xy(&moby->pos, &((FloranaCuboid *)((u8 *)cuboids + (pvars->iA44 << 7)))->v30) > 5.0f) {
                     if (moby->b043 != 6) {
-                        func_003C3A10(moby, 6, 0, 8);
+                        moby_anim_blend(moby, 6, 0, 8);
                     }
-                    func_L01_004450F0(moby, 0xB, -1);
+                    moby_set_state(moby, 0xB, -1);
                 } else {
-                    func_L01_004450F0(moby, 0xD, -1);
+                    moby_set_state(moby, 0xD, -1);
                     if (moby->b043 != 0x11) {
-                        func_003C3A10(moby, 0x11, 0, (func_00382498(6, 8) * 5 + 2) / 6);
+                        moby_anim_blend(moby, 0x11, 0, (rand_int(6, 8) * 5 + 2) / 6);
                     }
                 }
             }
-            func_L02_003523D0(pvars->held_moby);
+            florana_enemy_projectile_trail_reset(pvars->held_moby);
         }
         break;
     case 20:
         if (moby->b060 & 2) {
             if (moby->b043 != 4) {
-                func_003C3A10(moby, 4, 0, 8);
+                moby_anim_blend(moby, 4, 0, 8);
             }
-            func_L01_004450F0(moby, 0x1C, -1);
+            moby_set_state(moby, 0x1C, -1);
         }
-        if (func_L01_004395E0(moby) > 15.0f) {
-            func_003C2F58(pvars->held_moby, 0, &a);
-            func_0038CF68(&b, &moby->vC0, 0.5f);
-            func_0038CE20(&b, &b, 2.0f);
+        if (moby_anim_frame_number(moby) > 15.0f) {
+            moby_point_position(pvars->held_moby, 0, &a);
+            vec_set_length(&b, &moby->vC0, 0.5f);
+            vec_scale(&b, &b, 2.0f);
             b.w = 5627.925f;
             if (pvars->b05F == 0) {
-                func_L01_00446760(&hit, moby, 1, pvars->b044, &b);
+                damage_info_fill(&hit, moby, 1, pvars->b044, &b);
             } else {
-                func_L01_00446760(&hit, moby, 0x10001, pvars->b044, &b);
+                damage_info_fill(&hit, moby, 0x10001, pvars->b044, &b);
             }
             hit.c19 = 1;
             hit.H1A = moby->class_id;
             hit.c18 = 0;
-            func_003D4D00(&a, 0, moby, &hit, 0.6f);
+            ball_damage(&a, 0, moby, &hit, 0.6f);
         }
         break;
     case 28:
         if (moby->b060 & 2) {
             if (moby->b043 != 6) {
-                func_003C3A10(moby, 6, 0, 8);
+                moby_anim_blend(moby, 6, 0, 8);
             }
-            func_L01_004450F0(moby, 8, -1);
+            moby_set_state(moby, 8, -1);
         }
         break;
     case 31: {
         f32 t;
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             pvars->vA10.z = moby->pos.z;
         }
         if (moby->b042 == 0xC) {
-            t = func_L01_004395E0(moby);
+            t = moby_anim_frame_number(moby);
             if (t > 8.0f && t < 24.0f) {
-                func_0038CF68(&c, &moby->vC0, 0.21875f);
+                vec_set_length(&c, &moby->vC0, 0.21875f);
                 vec_add_ba(&a, &moby->pos, &c);
             }
             if (t > 8.0f && t < 16.0f) {
-                func_003C41A0(&a.z, pvars->vA10.z + 1.5f, &pvars->iA2C, 0.1875f, 0.375f, 0.1875f);
+                approach_eased(&a.z, pvars->vA10.z + 1.5f, &pvars->iA2C, 0.1875f, 0.375f, 0.1875f);
             }
             if (t == 16.0f) {
                 pvars->iA2C = 0;
             }
             if (t > 16.0f && t < 24.0f) {
-                func_003C41A0(&a.z, func_003C3D30(&moby->pos, 0, 0, 0.5f), &pvars->iA2C, 0.03125f, 0.375f, 0.28125f);
+                approach_eased(&a.z, raycast_down_height_front(&moby->pos, 0, 0, 0.5f), &pvars->iA2C, 0.03125f, 0.375f, 0.28125f);
             }
             if (t > 8.0f && t < 24.0f) {
                 vec_sub_ab(&b, &a, &moby->pos);
-                func_L01_0045AA30(moby, &b);
+                walker_move_by(moby, &b);
             }
         }
         if (moby->b060 & 2) {
             if (moby->b043 != 6) {
-                func_003C3A10(moby, 6, 0, 8);
+                moby_anim_blend(moby, 6, 0, 8);
             }
             if (moby->previous_state == 0xA) {
-                func_L01_004450F0(moby, 0xA, -1);
+                moby_set_state(moby, 0xA, -1);
             } else if (moby->previous_state == 0xB) {
-                func_L01_004450F0(moby, 0xB, -1);
+                moby_set_state(moby, 0xB, -1);
             } else {
-                func_L01_004450F0(moby, 8, -1);
+                moby_set_state(moby, 8, -1);
             }
             if (moby->previous_state == 6 || moby->substate == 0) {
-                func_L01_004450F0(moby, 6, -1);
+                moby_set_state(moby, 6, -1);
                 if (moby->b043 != 5) {
-                    func_003C3A10(moby, 5, 0, 8);
+                    moby_anim_blend(moby, 5, 0, 8);
                 }
             }
         }
@@ -1117,211 +1124,211 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
     }
     case 32: {
         f32 t;
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             pvars->vA10.z = moby->pos.z;
         }
         if (moby->b042 == 0xC) {
-            t = func_L01_004395E0(moby);
+            t = moby_anim_frame_number(moby);
             if (t > 8.0f && t < 24.0f) {
-                func_0038CF68(&c, &moby->vC0, 0.21875f);
+                vec_set_length(&c, &moby->vC0, 0.21875f);
                 vec_add_ba(&a, &moby->pos, &c);
             }
             if (t > 8.0f && t < 16.0f) {
-                func_003C41A0(&a.z, pvars->vA10.z + 1.5f + 3.0f, &pvars->iA2C, 0.5625f, 1.125f, 0.5625f);
+                approach_eased(&a.z, pvars->vA10.z + 1.5f + 3.0f, &pvars->iA2C, 0.5625f, 1.125f, 0.5625f);
             }
             if (t == 16.0f) {
                 pvars->iA2C = 0;
             }
             if (t > 16.0f && t < 24.0f) {
-                func_003C41A0(&a.z, func_003C3D30(&moby->pos, 0, 0, 0.5f), &pvars->iA2C, 0.09375f, 1.125f, 0.84375f);
+                approach_eased(&a.z, raycast_down_height_front(&moby->pos, 0, 0, 0.5f), &pvars->iA2C, 0.09375f, 1.125f, 0.84375f);
             }
             if (t > 8.0f && t < 24.0f) {
                 vec_sub_ab(&b, &a, &moby->pos);
-                func_L01_0045AA30(moby, &b);
+                walker_move_by(moby, &b);
             }
         }
         if (moby->b060 & 2) {
             if (moby->b043 != 6) {
-                func_003C3A10(moby, 6, 0, 8);
+                moby_anim_blend(moby, 6, 0, 8);
             }
             if (moby->previous_state == 0xA) {
-                func_L01_004450F0(moby, 0xA, -1);
+                moby_set_state(moby, 0xA, -1);
             } else if (moby->previous_state == 0xB) {
-                func_L01_004450F0(moby, 0xB, -1);
+                moby_set_state(moby, 0xB, -1);
             } else {
-                func_L01_004450F0(moby, 8, -1);
+                moby_set_state(moby, 8, -1);
             }
         }
         break;
     }
     case 33: {
         f32 t;
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             pvars->vA10.z = moby->pos.z;
         }
         if (moby->b042 == 0xC) {
-            t = func_L01_004395E0(moby);
+            t = moby_anim_frame_number(moby);
             if (t > 8.0f && t < 24.0f) {
-                func_0038CF68(&c, &moby->vC0, 0.21875f);
+                vec_set_length(&c, &moby->vC0, 0.21875f);
                 vec_add_ba(&a, &moby->pos, &c);
             }
             if (t > 8.0f && t < 16.0f) {
-                func_003C41A0(&a.z, pvars->vA10.z + 1.5f, &pvars->iA2C, 0.5625f, 1.125f, 0.5625f);
+                approach_eased(&a.z, pvars->vA10.z + 1.5f, &pvars->iA2C, 0.5625f, 1.125f, 0.5625f);
             }
             if (t == 16.0f) {
                 pvars->iA2C = 0;
             }
             if (t > 16.0f && t < 24.0f) {
-                func_003C41A0(&a.z, func_003C3D30(&moby->pos, 0, 0, 0.5f), &pvars->iA2C, 0.09375f, 1.125f, 0.84375f);
+                approach_eased(&a.z, raycast_down_height_front(&moby->pos, 0, 0, 0.5f), &pvars->iA2C, 0.09375f, 1.125f, 0.84375f);
             }
             if (t > 8.0f && t < 24.0f) {
                 vec_sub_ab(&b, &a, &moby->pos);
-                func_L01_0045AA30(moby, &b);
+                walker_move_by(moby, &b);
             }
         }
         if (moby->b060 & 2) {
             if (moby->b043 != 6) {
-                func_003C3A10(moby, 6, 0, 8);
+                moby_anim_blend(moby, 6, 0, 8);
             }
             if (moby->previous_state == 0xA) {
-                func_L01_004450F0(moby, 0xA, -1);
+                moby_set_state(moby, 0xA, -1);
             } else if (moby->previous_state == 0xB) {
-                func_L01_004450F0(moby, 0xB, -1);
+                moby_set_state(moby, 0xB, -1);
             } else {
-                func_L01_004450F0(moby, 8, -1);
+                moby_set_state(moby, 8, -1);
             }
         }
         break;
     }
     case 35: {
-        PathEnt_3484D8 *path;
-        if (func_L01_004395E0(moby) > 5.0f && moby->b042 == 7) {
-            path = D_L02_0021C700[pvars->iA30];
-            func_003C4138(&moby->pos.z, path[1].v.z - 3.75f, 0.40000004f);
-            func_L01_0045BD10(moby, func_0038D160(path[2].v.x - moby->pos.x, path[2].v.y - moby->pos.y));
+        FloranaPathEntry *path;
+        if (moby_anim_frame_number(moby) > 5.0f && moby->b042 == 7) {
+            path = map_path_table[pvars->iA30];
+            approach_float(&moby->pos.z, path[1].v.z - 3.75f, 0.40000004f);
+            walker_turn_towards(moby, fast_atan2(path[2].v.x - moby->pos.x, path[2].v.y - moby->pos.y));
         }
         if (moby->b060 & 2) {
             pvars->iA38 = 0;
-            func_L01_004450F0(moby, 0x24, -1);
+            moby_set_state(moby, 0x24, -1);
             if (moby->b043 != 8) {
-                func_003C3A10(moby, 8, 0, 8);
+                moby_anim_blend(moby, 8, 0, 8);
             }
             pvars->fA3C = 0.080000006f;
         }
         break;
     }
     case 36: {
-        PathEnt_3484D8 *path;
-        func_L01_00446780(moby, &moby->pos, 0x8000000, 0.75f, 1.0f, 1.0f, 0, 1, 0);
-        path = D_L02_0021C700[pvars->iA30];
+        FloranaPathEntry *path;
+        ball_damage_pushed(moby, &moby->pos, 0x8000000, 0.75f, 1.0f, 1.0f, 0, 1, 0);
+        path = map_path_table[pvars->iA30];
         b = moby->pos;
         b.z += 4.5f;
         vec_sub_ba(&a, &path[pvars->iA38 + 2], &path[pvars->iA38 + 1]);
-        func_0038CF68(&a, &a, pvars->fA3C);
+        vec_set_length(&a, &a, pvars->fA3C);
         vec_add_ba(&moby->pos, &a, &moby->pos);
         pvars->fA3C += 0.0024f;
         if (pvars->fA3C > 0.28000003f) {
             pvars->fA3C = 0.28000003f;
         }
-        func_0038CF38(&moby->pos, &path[pvars->iA38 + 2]);
-        if (func_0038CF38(&moby->pos, &path[pvars->iA38 + 2]) < 0.35f) {
+        vec_distance_xy(&moby->pos, &path[pvars->iA38 + 2]);
+        if (vec_distance_xy(&moby->pos, &path[pvars->iA38 + 2]) < 0.35f) {
             pvars->iA38++;
             if (pvars->iA38 >= path[0].n - 1) {
-                func_L01_004450F0(moby, 0x25, -1);
+                moby_set_state(moby, 0x25, -1);
                 if (moby->b043 != 0xB) {
-                    func_003C3A10(moby, 0xB, 0, 3);
+                    moby_anim_blend(moby, 0xB, 0, 3);
                 }
-                func_003C3D30(&moby->pos, 0, 0, 0.5f);
+                raycast_down_height_front(&moby->pos, 0, 0, 0.5f);
             }
         }
         break;
     }
     case 37: {
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             pvars->iA2C = 0;
         }
-        func_L01_00446780(moby, &moby->pos, 0x8000000, 0.75f, 1.0f, 1.0f, 0, 1, 0);
-        if (func_L01_004395E0(moby) < 16.0f || moby->b042 != 0xB) {
-            {f32 *z = &moby->pos.z; void *goal = &pvars->iA2C; func_003C41A0(z, func_003C3D30(&moby->pos, 0, 0, 0.5f), goal, 0.008f, 0.0156000005f, 0.42000002f);}
-            a.x = func_0038D098(moby->yaw) * pvars->fA3C;
-            a.y = func_0038D0B0(moby->yaw) * pvars->fA3C;
+        ball_damage_pushed(moby, &moby->pos, 0x8000000, 0.75f, 1.0f, 1.0f, 0, 1, 0);
+        if (moby_anim_frame_number(moby) < 16.0f || moby->b042 != 0xB) {
+            {f32 *z = &moby->pos.z; void *goal = &pvars->iA2C; approach_eased(z, raycast_down_height_front(&moby->pos, 0, 0, 0.5f), goal, 0.008f, 0.0156000005f, 0.42000002f);}
+            a.x = fast_cos(moby->yaw) * pvars->fA3C;
+            a.y = fast_sin(moby->yaw) * pvars->fA3C;
             a.z = 0.0f;
             pvars->fA3C -= 0.0024f;
             vec_add_ba(&moby->pos, &a, &moby->pos);
         }
-        func_L01_0044E1B8(moby, 10.0f);
-        if (func_L01_0044E1B8(moby, 18.0f) && moby->b042 == 0xB) {
+        anim_frame_reached(moby, 10.0f);
+        if (anim_frame_reached(moby, 18.0f) && moby->b042 == 0xB) {
             pvars->iA30 = -1;
-            func_L01_004450F0(moby, 8, -1);
+            moby_set_state(moby, 8, -1);
             if (moby->b043 != 6) {
-                func_003C3A10(moby, 6, 0, 5);
+                moby_anim_blend(moby, 6, 0, 5);
             }
             if (pvars->i2DC != -1) {
-                func_L01_004450F0(moby, 0xA, -1);
+                moby_set_state(moby, 0xA, -1);
             }
             if (pvars->iA4C == -1) {
-                if (func_0038DBA0(moby->yaw, func_0038D160(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.34906584f &&
-                    pvars->iA5C == 0 && func_003D3CB0(&moby->pos, &pvars->target_position, 2, moby, 0) == 0) {
+                if (angle_between(moby->yaw, fast_atan2(pvars->target_position.x - moby->pos.x, pvars->target_position.y - moby->pos.y)) < 0.34906584f &&
+                    pvars->iA5C == 0 && coll_line(&moby->pos, &pvars->target_position, 2, moby, 0) == 0) {
                     if (moby->b043 != 0x11) {
-                        func_003C3A10(moby, 0x11, 0, 5);
+                        moby_anim_blend(moby, 0x11, 0, 5);
                     }
-                    func_L01_004450F0(moby, 0xD, -1);
+                    moby_set_state(moby, 0xD, -1);
                 }
             } else {
-                func_L01_004450F0(moby, 0x27, -1);
+                moby_set_state(moby, 0x27, -1);
                 pvars->iA30 = pvars->iA4C;
             }
         }
         break;
     }
     case 40: {
-        func_L01_00446780(moby, &moby->pos, 0x8000000, 0.75f, 1.0f, 1.0f, 0, 1, 0);
-        func_003C4138(&moby->pos.z, func_003C3D30(&moby->pos, 0, 0, 0.5f), 0.70000005f);
-        a.x = func_0038D098(moby->yaw) * pvars->fA3C;
-        a.y = func_0038D0B0(moby->yaw) * pvars->fA3C;
+        ball_damage_pushed(moby, &moby->pos, 0x8000000, 0.75f, 1.0f, 1.0f, 0, 1, 0);
+        approach_float(&moby->pos.z, raycast_down_height_front(&moby->pos, 0, 0, 0.5f), 0.70000005f);
+        a.x = fast_cos(moby->yaw) * pvars->fA3C;
+        a.y = fast_sin(moby->yaw) * pvars->fA3C;
         a.z = 0.0f;
         vec_add_ba(&moby->pos, &a, &moby->pos);
-        if (abs_asm(moby->pos.z - func_003C3D30(&moby->pos, 0, 0, 0.5f) < 0.1f)) {
+        if (abs_asm(moby->pos.z - raycast_down_height_front(&moby->pos, 0, 0, 0.5f) < 0.1f)) {
             if (moby->b043 != 0xB) {
-                func_003C3A10(moby, 0xB, 0, 2);
+                moby_anim_blend(moby, 0xB, 0, 2);
             }
-            func_L01_004450F0(moby, 0x26, -1);
+            moby_set_state(moby, 0x26, -1);
         }
         break;
     }
     case 38: {
-        func_L01_00446780(moby, &moby->pos, 0x8000000, 0.75f, 1.0f, 1.0f, 0, 1, 0);
-        if (func_L01_004395E0(moby) < 5.0f || moby->b042 != 0xB) {
-            func_003C4138(&moby->pos.z, func_003C3D30(&moby->pos, 0, 0, 0.5f), 0.16000001f);
-            a.x = func_0038D098(moby->yaw) * pvars->fA3C;
-            a.y = func_0038D0B0(moby->yaw) * pvars->fA3C;
+        ball_damage_pushed(moby, &moby->pos, 0x8000000, 0.75f, 1.0f, 1.0f, 0, 1, 0);
+        if (moby_anim_frame_number(moby) < 5.0f || moby->b042 != 0xB) {
+            approach_float(&moby->pos.z, raycast_down_height_front(&moby->pos, 0, 0, 0.5f), 0.16000001f);
+            a.x = fast_cos(moby->yaw) * pvars->fA3C;
+            a.y = fast_sin(moby->yaw) * pvars->fA3C;
             a.z = 0.0f;
             vec_add_ba(&moby->pos, &a, &moby->pos);
         }
         if (moby->b060 & 2) {
-            func_L01_004450F0(moby, 8, -1);
+            moby_set_state(moby, 8, -1);
             if (moby->b043 != 6) {
-                func_003C3A10(moby, 6, 0, 8);
+                moby_anim_blend(moby, 6, 0, 8);
             }
             if (pvars->i2DC != -1) {
-                func_L01_004450F0(moby, 0xA, -1);
+                moby_set_state(moby, 0xA, -1);
             }
             if (pvars->iA4C != -1) {
-                func_L01_004450F0(moby, 0x27, -1);
+                moby_set_state(moby, 0x27, -1);
                 pvars->iA30 = pvars->iA4C;
             }
         }
         break;
     }
     case 39: {
-        Vec_3484D8 *goal;
-        goal = &D_L02_0021C700[pvars->iA30][1].v;
-        func_L01_0045A748(moby, goal);
-        if (func_0038CF38(&moby->pos, goal) <= pvars->f0A4) {
+        FloranaVec4 *goal;
+        goal = &map_path_table[pvars->iA30][1].v;
+        walker_step_facing_point(moby, goal);
+        if (vec_distance_xy(&moby->pos, goal) <= pvars->f0A4) {
             pvars->iA4C = -1;
-            func_L01_004450F0(moby, 0x23, -1);
+            moby_set_state(moby, 0x23, -1);
             if (moby->b043 != 7) {
-                func_003C3A10(moby, 7, 0, 8);
+                moby_anim_blend(moby, 7, 0, 8);
             }
         }
         break;
@@ -1330,111 +1337,111 @@ void func_L02_003484D8(Moby_3484D8 *moby) {
 
     /* Touching ground with material 0 or 1 (probably water): change to state 0x1B with a ring,
        ripples and droplets. */
-    if ((u32)(moby->state - 0x20) >= 2 && func_L01_004513A8(&moby->pos, 0, 0) < 0.1f && moby->substate != 4 && moby->substate != 3 &&
-        (func_003D5630() == 0 || func_003D5630() == 1)) {
-        func_L01_004450F0(moby, 0x1B, 4);
+    if ((u32)(moby->state - 0x20) >= 2 && height_above_ground(&moby->pos, 0, 0) < 0.1f && moby->substate != 4 && moby->substate != 3 &&
+        (collision_hit_material() == 0 || collision_hit_material() == 1)) {
+        moby_set_state(moby, 0x1B, 4);
         if (moby->b043 != 0xA) {
-            func_003C3A10(moby, 0xA, 0, 5);
+            moby_anim_blend(moby, 0xA, 0, 5);
         }
         a = moby->pos;
-        func_L01_003016B0(&a, 3, 3.25f, 1.025f);
+        fx_ring_spawn_level(&a, 3, 3.25f, 1.025f);
         for (i = 0; i < 3; i++) {
-            b.x = moby->pos.x + func_003824E0(-0.3f, 0.3f);
-            b.y = moby->pos.y + func_003824E0(-0.3f, 0.3f);
+            b.x = moby->pos.x + rand_range(-0.3f, 0.3f);
+            b.y = moby->pos.y + rand_range(-0.3f, 0.3f);
             b.z = moby->pos.z;
-            func_L01_0046A938(&b, &moby->pos.z, -1, func_003824E0(0.5f, 0.75f), 5250.0f);
+            particle_spawn_ripple(&b, &moby->pos.z, -1, rand_range(0.5f, 0.75f), 5250.0f);
         }
         for (j = 0; j < 16; j++) {
-            angle = func_00382538();
-            distance = func_003824E0(0.0f, 0.060000002f);
-            b.x = func_0038D098(angle) * distance;
-            b.y = func_0038D0B0(angle) * distance;
-            b.z = func_003824E0(0.060000002f, 0.16000001f);
+            angle = rand_angle();
+            distance = rand_range(0.0f, 0.060000002f);
+            b.x = fast_cos(angle) * distance;
+            b.y = fast_sin(angle) * distance;
+            b.z = rand_range(0.060000002f, 0.16000001f);
             c.x = moby->pos.x + b.x * 8.0f;
             c.y = moby->pos.y + b.x * 8.0f;
-            c.z = moby->pos.z - func_003824E0(0.0f, 0.2f);
-            n = func_00382468(2);
-            func_L01_00468A68(&c, &b, n, func_00382498(90, 120));
+            c.z = moby->pos.z - rand_range(0.0f, 0.2f);
+            n = rand_below(2);
+            particle_spawn_falling(&c, &b, n, rand_int(90, 120));
         }
     }
-    func_L02_0034C858(moby);
+    florana_enemy_post_update(moby);
 }
 /* localdecomp:end func_L02_003484D8 */
 
 /* localdecomp:start func_L02_0034BF90 */
-extern u8 D_L02_001D66B0;
-extern u8 D_L02_001E1300[];
+extern u8 zero_vector;
+extern u8 camera_transform_florana[];
 __asm__(".extern D_L02_001E1300, 16");
-s32 func_L02_0034C308(void *);
-void func_L02_0034C7B8(void *);
-void func_003C7C38(void *);
-void func_L01_0044FD88(void *, void *, s32, s32);
+s32 florana_enemy_init(void *);
+void florana_enemy_die(void *);
+void moby_update_bounds(void *);
+void moby_attach_to_joint(void *, void *, s32, s32);
 s32 func_L01_00452FB0(void *, void *, s32, s32, s32);
-void func_L01_003A6BB0(void *);
+void tyhrranoid_saucer_alert_group(void *);
 void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
-s32 func_L01_00452860(void *, void *, s32);
-void func_L01_00456BD0(void *, s32);
-void func_L01_00456C98(void *, s32, f32, void *, s32, s32, s32, s32, s32, f32, f32, s32, s32);
-f32 func_L01_0040E548(void *, void *);
-void func_L01_004472C0(void *);
+s32 enemy_infection_update(void *, void *, s32);
+void enemy_roster_add(void *, s32);
+void enemy_find_target(void *, s32, f32, void *, s32, s32, s32, s32, s32, f32, f32, s32, s32);
+f32 vec_distance_squared(void *, void *);
+void moby_ground_probe(void *);
 
 /* Common start of the level 2 enemy's frame: sets it up on state 0, handles hits, infection,
    debris and target search. Returns 1 if the enemy died this frame (or setup asks to stop), else
    0. */
-s32 func_L02_0034BF90(void *arg) {
+s32 florana_enemy_pre_update(void *arg) {
     u8 *moby = arg;
     u8 *pvars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] == 0 && func_L02_0034C308(moby) != 0) return 1;
+    if (moby[0x20] == 0 && florana_enemy_init(moby) != 0) return 1;
     if (*(u8 **)(pvars + 0xB14) != 0) {
         *(s32 *)(*(u8 **)(pvars + 0xB14) + 0x98) = *(s32 *)(*(u8 **)(*(u8 **)(pvars + 0xB14) + 0x24) + 0x10);
-        func_003C7C38(*(void **)(pvars + 0xB14));
+        moby_update_bounds(*(void **)(pvars + 0xB14));
     }
     if (pvars[0x3E] == 2) {
-        func_L02_0034C7B8(moby);
+        florana_enemy_die(moby);
         return 1;
     }
-    if (moby[0xBC] == 0) func_L01_0044FD88(moby, *(void **)(pvars + 0x2E0), 0, 0);
+    if (moby[0xBC] == 0) moby_attach_to_joint(moby, *(void **)(pvars + 0x2E0), 0, 0);
     if (moby[0x20] != 0x17) {
         if (func_L01_00452FB0(moby, pvars + 0x160, 0, 0, 0) != 0) {
             if (*(s32 *)(pvars + 0xA30) != -1) *(s32 *)(pvars + 0xA30) = -1;
-            func_L01_003A6BB0(moby);
+            tyhrranoid_saucer_alert_group(moby);
         }
     }
     if (*(u16 *)(moby + 0x7C) != 0) {
         if (*(f32 *)(pvars + 0x30) <= 2.0f) {
-            func_L01_00451FE0(moby, 0x38, &D_L02_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            func_L01_00451FE0(moby, 0x38, &zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
             *(u16 *)(moby + 0x7C) = 0;
         }
     }
     if (pvars[0x5E] != 0) {
-        func_L02_0034C7B8(moby);
+        florana_enemy_die(moby);
         return 1;
     }
     if (*(f32 *)(moby + 0x18) < 309.0f && 309.0f < *(f32 *)(pvars + 0xA08)) {
-        func_L02_0034C7B8(moby);
+        florana_enemy_die(moby);
         return 1;
     }
     if (*(f32 *)(pvars + 0xA08) < 309.0f && *(f32 *)(moby + 0x18) < 25.0f) {
-        func_L02_0034C7B8(moby);
+        florana_enemy_die(moby);
         return 1;
     }
-    func_L01_00452860(moby, pvars + 0x30, 0);
+    enemy_infection_update(moby, pvars + 0x30, 0);
     if (pvars[0x5F] != 0) {
-        func_L01_00456BD0(moby, 3);
+        enemy_roster_add(moby, 3);
         if (moby[0x95] == 0)
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C0), *(f32 *)(pvars + 0x2C4), pvars + 0xA00, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C0), *(f32 *)(pvars + 0x2C4), pvars + 0xA00, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
         else
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C8), *(f32 *)(pvars + 0x2CC), pvars + 0xA00, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C8), *(f32 *)(pvars + 0x2CC), pvars + 0xA00, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
     } else {
-        if (moby[0x20] != 0x1A) func_L01_00456BD0(moby, 3);
+        if (moby[0x20] != 0x1A) enemy_roster_add(moby, 3);
         if (moby[0x95] == 0)
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C0), *(f32 *)(pvars + 0x2C4), pvars + 0xA00, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C0), *(f32 *)(pvars + 0x2C4), pvars + 0xA00, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
         else
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C8), *(f32 *)(pvars + 0x2CC), pvars + 0xA00, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C8), *(f32 *)(pvars + 0x2CC), pvars + 0xA00, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
     }
     if (moby[0x31] != 0) {
-        if (func_L01_0040E548(D_L02_001E1300, moby + 0x10) < 576.0f) {
-            func_L01_004472C0(moby);
+        if (vec_distance_squared(camera_transform_florana, moby + 0x10) < 576.0f) {
+            moby_ground_probe(moby);
             moby[0x6F] = 0x16;
         }
     }
@@ -1526,28 +1533,28 @@ typedef struct S_0034C308 {
     /* 0xB20 */ s32 iB20;
 } S_0034C308;
 
-extern void *func_003C24B0(s32, s32);
-extern void func_L01_00456160(void *, void *);
-extern u8 D_L02_001E8060[];
+extern void *moby_spawn(s32, s32);
+extern void moby_follow_parent(void *, void *);
+extern u8 coll_hit_point_florana[];
 __asm__(".extern D_L02_001E8060, 16");
 __asm__(".extern D_L02_001DCF70, 4");
 
 /* Sets up the level 2 enemy: hit and walker parameters, its held moby of class 0x175C, a
    starting state from its path or flags, and optionally snaps it to the ground. Always returns
    0. */
-s32 func_L02_0034C308(void *arg) {
+s32 florana_enemy_init(void *arg) {
     u8 *moby = arg;
     S_0034C308 *pvars = *(S_0034C308 **)(moby + 0x68);
     vu0_v4 probe_end;
     f32 one;
 
-    if (func_00382468(2) != 0) *(u16 *)(moby + 0x34) |= 0x8000;
+    if (rand_below(2) != 0) *(u16 *)(moby + 0x34) |= 0x8000;
     if (pvars->iB10 != -1) {
-        pvars->pB14 = (u8 *)D_L02_001DE99C + (pvars->iB10 << 8);
+        pvars->pB14 = (u8 *)moby_array + (pvars->iB10 << 8);
         *(u16 *)(pvars->pB14 + 0x34) |= 0x41;
         *(u16 *)(pvars->pB14 + 0x34) &= 0xEFFF;
         *(s32 *)(pvars->pB14 + 0x98) = 0;
-        func_L01_004AA7E8(pvars->pB14, 1);
+        moby_sounds_stop(pvars->pB14, 1);
     }
     pvars->vA00 = *(vu0_v4 *)(moby + 0x10);
     pvars->b170 = 0x1E;
@@ -1583,10 +1590,10 @@ s32 func_L02_0034C308(void *arg) {
     pvars->b1DA = 0;
     pvars->f7C = one;
     pvars->iAC = pvars->iB20;
-    func_L01_0045BD78(moby, 0.016f, D_L02_001DCF70 * 0.020000001f, 0.010053097f, 0.25132743f);
+    walker_set_params(moby, 0.016f, florana_enemy_run_speed * 0.020000001f, 0.010053097f, 0.25132743f);
     pvars->b58 = 0x14;
     pvars->b5A = 0xE;
-    *(u16 *)(moby + 0x7C) = 1 << func_00382468(3);
+    *(u16 *)(moby + 0x7C) = 1 << rand_below(3);
     if (pvars->h34 == 0) {
         pvars->h34 = 4;
         pvars->f30 = 4.0f;
@@ -1595,52 +1602,52 @@ s32 func_L02_0034C308(void *arg) {
     pvars->b39 = 1;
     pvars->b3F = 0;
     pvars->b3E = 1;
-    pvars->m2E0 = func_003C24B0(0x175C, 0x80);
-    func_L01_00456160(pvars->m2E0, moby);
+    pvars->m2E0 = moby_spawn(0x175C, 0x80);
+    moby_follow_parent(pvars->m2E0, moby);
     *(void **)(pvars->m2E0 + 0xB8) = moby;
-    func_L01_0044FD88(moby, pvars->m2E0, 0, 0);
+    moby_attach_to_joint(moby, pvars->m2E0, 0, 0);
     *(u16 *)(pvars->m2E0 + 0x32) = *(u16 *)(moby + 0x32);
-    func_L01_004450F0(moby, 4, 0);
-    if (moby[0x43] != 5) func_003C3A10(moby, 5, func_00382498(0, 10), 0);
+    moby_set_state(moby, 4, 0);
+    if (moby[0x43] != 5) moby_anim_blend(moby, 5, rand_int(0, 10), 0);
     if (pvars->iA30 != -1) {
         pvars->iA34 = 1;
         if (pvars->iA74 == -1) pvars->iA78 = 0;
     }
     if (pvars->iA34 != 0) {
         s32 keyframe;
-        func_L01_004450F0(moby, 1, -1);
-        keyframe = func_00382498(1, 4) * 3;
-        if (moby[0x43] != 0x1C) func_003C3A10(moby, 0x1C, keyframe, (func_00382498(0, 10) * 5 + 2) / 6);
+        moby_set_state(moby, 1, -1);
+        keyframe = rand_int(1, 4) * 3;
+        if (moby[0x43] != 0x1C) moby_anim_blend(moby, 0x1C, keyframe, (rand_int(0, 10) * 5 + 2) / 6);
     }
     if (pvars->iA54 != -1) {
-        func_L01_004450F0(moby, 5, -1);
-        if (moby[0x43] != 5) func_003C3A10(moby, 5, func_00382498(0, 10), 0);
+        moby_set_state(moby, 5, -1);
+        if (moby[0x43] != 5) moby_anim_blend(moby, 5, rand_int(0, 10), 0);
     }
     if (pvars->iA60 != 0) {
-        if (moby[0x43] != 0xD) func_003C3A10(moby, 0xD, 0, 0);
-        func_L01_004450F0(moby, 0x17, -1);
-        func_0038CF68(&probe_end, moby + 0xE0, -1.0f);
+        if (moby[0x43] != 0xD) moby_anim_blend(moby, 0xD, 0, 0);
+        moby_set_state(moby, 0x17, -1);
+        vec_set_length(&probe_end, moby + 0xE0, -1.0f);
         vec_add_ab(&probe_end, &probe_end, moby + 0x10);
-        if (func_003D3CB0(moby + 0x10, &probe_end, 0, moby, 0) != 0) *(vu0_v4 *)(moby + 0x10) = *(vu0_v4 *)D_L02_001E8060;
+        if (coll_line(moby + 0x10, &probe_end, 0, moby, 0) != 0) *(vu0_v4 *)(moby + 0x10) = *(vu0_v4 *)coll_hit_point_florana;
     }
     if (pvars->iA58 != 0) {
         *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
         *(s32 *)(moby + 0x98) = 0;
-        func_L01_004AA7E8(moby, 1);
-        func_L01_004450F0(moby, 0x1A, -1);
+        moby_sounds_stop(moby, 1);
+        moby_set_state(moby, 0x1A, -1);
     }
     return 0;
 }
 /* localdecomp:end func_L02_0034C308 */
 
 /* localdecomp:start func_L02_0034C7B8 */
-void func_003C2880(void *);
-void func_003C7C38(void *);
-void func_L01_004443E8(void *, s32, s32);
+void moby_remove(void *);
+void moby_update_bounds(void *);
+void moby_killed(void *, s32, s32);
 
 /* Removes the enemy's held moby and that moby's two attachments, then reports the enemy as
    killed. */
-void func_L02_0034C7B8(void *moby) {
+void florana_enemy_die(void *moby) {
     void *first_attachment;
     void *second_attachment;
     void *held_pvars;
@@ -1651,48 +1658,48 @@ void func_L02_0034C7B8(void *moby) {
     held_pvars = *(void **)((u8 *)((*(void **)((u8 *)pvars + 0x2E0))) + 0x68);
     first_attachment = *(void **)((u8 *)held_pvars + 0x18);
     if (first_attachment != 0) {
-        func_003C2880(first_attachment);
+        moby_remove(first_attachment);
         *(void **)((u8 *)held_pvars + 0x18) = 0;
     }
     second_attachment = *(void **)((u8 *)held_pvars + 0x1C);
     if (second_attachment != 0) {
-        func_003C2880(second_attachment);
+        moby_remove(second_attachment);
         *(void **)((u8 *)held_pvars + 0x1C) = 0;
     }
-    func_003C2880((*(void **)((u8 *)pvars + 0x2E0)));
+    moby_remove((*(void **)((u8 *)pvars + 0x2E0)));
     linked_moby = *(void **)((u8 *)pvars + 0xB14);
     if (linked_moby != 0) {
         *(s32 *)((u8 *)linked_moby + 0x98) = 0;
-        func_003C7C38((*(void **)((u8 *)pvars + 0xB14)));
+        moby_update_bounds((*(void **)((u8 *)pvars + 0xB14)));
     }
-    func_L01_004443E8(moby, 0, 3);
+    moby_killed(moby, 0, 3);
 }
 /* localdecomp:end func_L02_0034C7B8 */
 
 /* localdecomp:start func_L02_0034C858 */
-s32 func_0038CAD0(void *);
-s32 func_0038CB00(void *);
-void func_L01_0044E850(void *, void *, s32, f32, f32);
-void func_L01_00451DF8(void *, void *, s32, s32, f32);
-void func_003C7C38(void *);
+s32 timer_tick(void *);
+s32 timer_tick_short(void *);
+void joint_layer_drive(void *, void *, s32, f32, f32);
+void joint_layer_target_scale_by_flag(void *, void *, s32, s32, f32);
+void moby_update_bounds(void *);
 
 /* End of the level 2 enemy's frame: ticks its timers, advances the counter at +0x96, drives its
    joint layers and updates the bounds of its linked moby. */
-void func_L02_0034C858(void *moby) {
+void florana_enemy_post_update(void *moby) {
     u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
     void *linked_moby;
-    func_0038CAD0(pvars + 0x2D0);
-    func_0038CB00(pvars + 0x2D4);
+    timer_tick(pvars + 0x2D0);
+    timer_tick_short(pvars + 0x2D4);
     if (*(u16 *)((u8 *)moby + 0x96) < 0xFFFF) {
         *(u16 *)((u8 *)moby + 0x96) = *(u16 *)((u8 *)moby + 0x96) + 1;
     }
-    func_L01_0044E850(moby, pvars + 0x970, 2, 0.0432f, 0.43200004f);
-    func_L01_0044E850(moby, pvars + 0x8F0, 1, 0.0432f, 0.43200004f);
-    func_L01_00451DF8(moby, pvars + 0x240, 2, 1, 2.5f);
+    joint_layer_drive(moby, pvars + 0x970, 2, 0.0432f, 0.43200004f);
+    joint_layer_drive(moby, pvars + 0x8F0, 1, 0.0432f, 0.43200004f);
+    joint_layer_target_scale_by_flag(moby, pvars + 0x240, 2, 1, 2.5f);
     linked_moby = *(void **)(pvars + 0xB14);
     if (linked_moby != 0) {
         *(s32 *)((u8 *)linked_moby + 0x98) = 0;
-        func_003C7C38(*(void **)(pvars + 0xB14));
+        moby_update_bounds(*(void **)(pvars + 0xB14));
     }
 }
 /* localdecomp:end func_L02_0034C858 */

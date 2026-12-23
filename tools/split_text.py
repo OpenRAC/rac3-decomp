@@ -22,6 +22,8 @@ written once. A file never sees declarations from later files, the same rule
 the single text.c had.
 """
 import argparse
+import csv
+from functools import lru_cache
 import os
 import re
 import sys
@@ -29,6 +31,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import memo  # noqa: E402
 import srcfiles as sf  # noqa: E402
+import srcnames
 
 HEADER = '#include "common.h"\n'
 
@@ -59,9 +62,35 @@ def header_types(prelude):
     return provided
 
 
-def external_declarations(stmts_before, need, provided=()):
+@lru_cache(None)
+def local_types():
+    """The same typedef may have been renamed only in the receiving file."""
+    types = {}
+    with open(os.path.join(sf.ROOT, "config/type_names.tsv")) as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            if "." not in row["old"]:
+                types.setdefault(row["file"], {})[row["old"]] = row["new"]
+    return types
+
+
+def last_definitions(stmts_before):
+    """The statements without the earlier ones of different structures that share a type name.
+    One name can stand for several layouts (config/type_names.tsv is per file), and C takes one."""
+    last, dropped = {}, set()
+    for i in range(len(stmts_before) - 1, -1, -1):
+        stmt, decl, _ = stmts_before[i]
+        if "{" not in stmt or not stmt.startswith(("typedef ", "struct ", "union ")):
+            continue
+        text = norm(stmt).rstrip("; ")
+        if any(last.setdefault(name, text) != text for name in decl):
+            dropped.add(i)
+    return [st for i, st in enumerate(stmts_before) if i not in dropped]
+
+
+def external_declarations(stmts_before, need, provided=(), rel=None):
     """Statements (from earlier files, in order) that a file needs, given the
     names it uses. stmts_before: [(stmt, declared names, used names)]."""
+    stmts_before = last_definitions(stmts_before)
     need = set(need).difference(provided)
     chosen = set()
     changed = True
@@ -75,6 +104,10 @@ def external_declarations(stmts_before, need, provided=()):
             if new:
                 need |= new
                 changed = True
+    # A second prototype from a different file may use the old typedef
+    # from its own header. Prefer the local prototype when both are present.
+    types = local_types().get(rel) if rel else None
+    prototypes = {norm(stmts_before[i][0]) for i in chosen} if types else set()
     out, seen = [], set()
     for i in sorted(chosen):
         stmt = stmts_before[i][0]
@@ -82,6 +115,10 @@ def external_declarations(stmts_before, need, provided=()):
             out.append(stmt)
             continue
         k = norm(stmt)
+        if types and stmt.startswith("extern "):
+            local = srcnames.rewrite(k, types)[0]
+            if local != k and local in prototypes:
+                continue
         if k in seen:
             continue
         seen.add(k)
@@ -97,9 +134,20 @@ def statements_of(chunks):
     return out
 
 
+def address_chunks(chunks, prelude):
+    """Match declaration dependencies by key, including arguments of ASM_FUNC."""
+    if not prelude or '"names/' not in prelude:
+        return chunks
+    table = srcnames.aliases(prelude + "".join(body for _, _, body in chunks if "__asm__" in body))
+    return [(addr, line, srcnames.rewrite(body, table, reverse=True)[0])
+            for addr, line, body in chunks]
+
+
 def render(ext, chunks, prelude=None):
     body = "".join(b for _, _, b in chunks)
     ext_text = "\n".join(ext)
+    names = {key: name for name, key in srcnames.aliases(prelude or "").items()}
+    ext_text = srcnames.rewrite(ext_text, names, srcnames.KEY)[0]
     section = sf.EXT_BEGIN + "\n" + (ext_text + "\n" if ext_text else "") + sf.EXT_END
     if prelude and sf.EXT_BEGIN in prelude and sf.EXT_END in prelude:
         head, rest = prelude.split(sf.EXT_BEGIN, 1)
@@ -129,9 +177,10 @@ def write_files(per_file, root, default_nl="\n"):
     stmts_before = []
     results = []
     for rel, chunks, prelude in per_file:
-        ext = external_declarations(stmts_before, file_needs(chunks), header_types(prelude))
+        keyed = address_chunks(chunks, prelude)
+        ext = external_declarations(stmts_before, file_needs(keyed), header_types(prelude), rel)
         results.append((rel, render(ext, chunks, prelude)))
-        stmts_before += statements_of(chunks)
+        stmts_before += statements_of(keyed)
     for rel, text in results:
         path = os.path.join(root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -193,7 +242,7 @@ def earlier_statements(rel, files=None, root=sf.ROOT):
 @memo.kept()
 def file_statements(rel, root=sf.ROOT):
     """statements_of() the chunks of one source file."""
-    _, _, chunks = sf.split_file(sf.read_source(rel, root))
+    _, _, chunks = sf.split_file(srcnames.canon(sf.read_source(rel, root)))
     return statements_of(chunks)
 
 
@@ -203,6 +252,8 @@ def extra_declarations(rel, src, files=None, root=sf.ROOT):
     code is saved. localdecomp and try_func.py put these in front of a test
     build so a function that uses another file's prototype compiles."""
     text = sf.read_source(rel, root)
+    src = srcnames.rewrite(src, srcnames.aliases(text), reverse=True)[0]
+    text = srcnames.canon(text)
     have = set(norm(x) for x in sf.declaration_statements(text))
     # names the new code or the file's own blocks declare come from those declarations
     blocks = "".join(b for _, _, b in sf.split_file(text)[2])
@@ -210,7 +261,7 @@ def extra_declarations(rel, src, files=None, root=sf.ROOT):
     for st in sf.declaration_statements(src) + sf.declaration_statements(blocks):
         own |= sf.declared_names(st)
     ext = external_declarations(earlier_statements(rel, files, root), sf.used_names(src) - own,
-                                header_types(sf.split_file(text)[0]))
+                                header_types(sf.split_file(text)[0]), rel)
     return [x for x in ext if x.startswith("#") or norm(x.rstrip(";")) not in have and norm(x) not in have]
 
 
@@ -219,7 +270,8 @@ def refresh_one(rel, files=None, root=sf.ROOT):
     files = files or sf.read_file_list()
     text = sf.read_source(rel, root)
     prelude, _, chunks = sf.split_file(with_section(text))
-    ext = external_declarations(earlier_statements(rel, files, root), file_needs(chunks), header_types(prelude))
+    ext = external_declarations(earlier_statements(rel, files, root), file_needs(address_chunks(chunks, prelude)),
+                                header_types(prelude), rel)
     new = render(ext, chunks, prelude)
     if new != text:
         write_keeping_newlines(os.path.join(root, rel), new)

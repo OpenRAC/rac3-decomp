@@ -49,7 +49,7 @@ extern s32 cd_acquire_special(s32);
 
 typedef struct {
     u8 bytes[8];
-} DiscClock_12BE28;
+} DiscClock;
 
 extern u8 mp_cd_special_reply[];
 extern s32 mp_cd_special_lock_00139328;
@@ -57,7 +57,7 @@ extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, 
 
 /* sce_cd_read_clock: Read the console clock through disc special command 1. Copy eight clock
  * bytes to clock and return the server status or zero on failure. */
-s32 sce_cd_read_clock(DiscClock_12BE28 *clock) {
+s32 sce_cd_read_clock(DiscClock *clock) {
     s32 result;
 
     if (cd_acquire_special(0xF) == 0) {
@@ -67,7 +67,7 @@ s32 sce_cd_read_clock(DiscClock_12BE28 *clock) {
         func_00126280(mp_cd_special_lock_00139328);
         return 0;
     }
-    *clock = *(DiscClock_12BE28 *)((u32)(mp_cd_special_reply + 4) | 0x20000000);
+    *clock = *(DiscClock *)((u32)(mp_cd_special_reply + 4) | 0x20000000);
     result = *(s32 *)((u32)mp_cd_special_reply | 0x20000000);
     func_00126280(mp_cd_special_lock_00139328);
     return result;

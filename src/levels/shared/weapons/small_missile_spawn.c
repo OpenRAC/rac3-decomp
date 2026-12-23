@@ -1,10 +1,13 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_00344A88 */
 #include "structs/moby.h"
 typedef int u128_344A88 __attribute__((mode(TI)));
 /* The small missile's pvars (class 0xA82). Named from open-rac-engine docs/research/weapons.md,
-   "The small missile", and from what this spawner and its update (func_L01_00343BD8) do with them;
+   "The small missile", and from what this spawner and its update (`small_missile_flight`) do with them;
    unk_ fields are ones neither says more about. */
 typedef struct {
     Vec4f velocity;                /* 0x00: the direction times speed / 50 */
@@ -17,7 +20,7 @@ typedef struct {
     u8 pad_64[0x68 - 0x64];
     f32 max_speed;                    /* 0x68 */
     u8 pad_6C[0x6E - 0x6C];
-    s16 light;                     /* 0x6E: func_L01_004C85C8's handle (effects.md: a light on the missile) */
+    s16 light;                     /* 0x6E: `projectile_curve_acquire`'s handle (effects.md: a light on the missile) */
     f32 acceleration;              /* 0x70 */
     f32 damage;                    /* 0x74 */
     u8 rgba[4];                    /* 0x78 */
@@ -29,26 +32,26 @@ typedef struct {
     u8 pad_82[0x84 - 0x82];
     f32 weave_phase;               /* 0x84: weapons.md: a phase moving 3-5 degrees a frame */
     f32 weave_rate;                /* 0x88 */
-} SmallMissile_344A88;
-extern s32 D_L01_001DFF40;
+} SmallMissileVars;
+extern s32 free_moby_count;
 /* small_missile_spawn: spawns a class-0xA82 small missile, the Decimator's seekers and the
    missiles of the V5 agents and the Megaturret (open-rac-engine docs/research/weapons.md). */
-struct Moby *func_L01_00344A88(u128_344A88 *position, Vec4f *direction, u8 r, u8 g, u8 puff_delay, u8 tight_homing, u16 flags, struct Moby *target, f32 speed, f32 max_speed, f32 acceleration, f32 damage, s32 weave, s32 hit_as_owner)
+struct Moby *small_missile_spawn(u128_344A88 *position, Vec4f *direction, u8 r, u8 g, u8 puff_delay, u8 tight_homing, u16 flags, struct Moby *target, f32 speed, f32 max_speed, f32 acceleration, f32 damage, s32 weave, s32 hit_as_owner)
 {
-    extern struct Moby *func_003C24B0(s32, s32);
-    extern void func_0038CF68(void *, void *, f32);
-    extern f32 func_00382538(void);
-    extern f32 func_L01_00443A18(f32, f32);
-    extern s32 func_L01_004C85C8(void *, s32, f32, f32, f32);
-    extern void func_003C7C38(void *);
+    extern struct Moby *moby_spawn(s32, s32);
+    extern void vec_set_length(void *, void *, f32);
+    extern f32 rand_angle(void);
+    extern f32 rand_range_signed(f32, f32);
+    extern s32 projectile_curve_acquire(void *, s32, f32, f32, f32);
+    extern void moby_update_bounds(void *);
     struct Moby *missile;
-    SmallMissile_344A88 *vars;
-    if (D_L01_001DFF40 < 17) return 0;
-    missile = func_003C24B0(0xA82, 0xC0);
+    SmallMissileVars *vars;
+    if (free_moby_count < 17) return 0;
+    missile = moby_spawn(0xA82, 0xC0);
     if (missile) {
         vars = missile->pvar;
         *(u128_344A88 *)&missile->position = *position;
-        func_0038CF68(&vars->velocity, direction, speed * 0.020000001f);
+        vec_set_length(&vars->velocity, direction, speed * 0.020000001f);
         missile->state = 0;
         {
             s32 full = 0xFF;
@@ -73,12 +76,12 @@ struct Moby *func_L01_00344A88(u128_344A88 *position, Vec4f *direction, u8 r, u8
         vars->weave = weave;
         missile->scale = weave ? 0.025f : 0.015f;
         *(u16 *)((u8 *)missile + 0x96) = 0;
-        vars->weave_phase = func_00382538();
-        vars->weave_rate = func_L01_00443A18(3.0f, 5.0f);
+        vars->weave_phase = rand_angle();
+        vars->weave_rate = rand_range_signed(3.0f, 5.0f);
         if (target == 0) vars->search = 1;
         else vars->search = 0;
-        vars->light = func_L01_004C85C8(missile, 0, 1.0f, 1.0f, 1.0f);
-        func_003C7C38(missile);
+        vars->light = projectile_curve_acquire(missile, 0, 1.0f, 1.0f, 1.0f);
+        moby_update_bounds(missile);
     }
     return missile;
 }

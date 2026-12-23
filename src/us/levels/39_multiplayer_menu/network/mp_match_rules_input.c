@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006A03B0 (src/levels/39_multiplayer_menu/L39_006A03B0.c) */
 /* localdecomp:start func_L39_0069DBA0 */
@@ -22,21 +24,21 @@ typedef struct {
 
 extern S_006A03B0_p *D_001D5F30_sda_0069DBA0;
 extern S_006A03B0_s *D_001DC1E4_sda;
-extern S_006A03B0_g D_001A5E50;
-extern void func_L39_0069DD30(void *);
-extern s32 func_L39_00688350(void *, s32);
+extern S_006A03B0_g mp_network_state_us;
+extern void mp_match_rules_send_slot_notices_us(void *);
+extern s32 mp_menu_input(void *, s32);
 
-/* Returns 1 when the entry is accepted: checks D_001D5F30 against D_001A5E50.w8 and sets D_001DC1E4
- * field 0x284 to 0x2C in some cases, or else returns whether func_L39_00688350 succeeds. */
-s32 func_L39_0069DBA0(void *a0, s32 a1) {
+/* Returns 1 when the entry is accepted: checks D_001D5F30 against `mp_network_state_us`.w8 and sets D_001DC1E4
+ * field 0x284 to 0x2C in some cases, or else returns whether `mp_menu_input` succeeds. */
+s32 mp_match_rules_input_us(void *a0, s32 a1) {
     s32 i;
     s32 idx;
 
-    func_L39_0069DD30(a0);
+    mp_match_rules_send_slot_notices_us(a0);
     if (D_001D5F30_sda_0069DBA0 != 0) {
         idx = -1;
         for (i = 0; i < 8; i++) {
-            if (D_001D5F30_sda_0069DBA0->hE0[i] == D_001A5E50.w8) {
+            if (D_001D5F30_sda_0069DBA0->hE0[i] == mp_network_state_us.w8) {
                 idx = i;
                 break;
             }
@@ -44,8 +46,8 @@ s32 func_L39_0069DBA0(void *a0, s32 a1) {
         if (idx < 0) {
             return 0;
         }
-        if ((D_001D5F30_sda_0069DBA0 != 0 && D_001D5F30_sda_0069DBA0->hF0[idx] == 5) || D_001A5E50.b169 != 0
-            || D_001A5E50.w2EC != 0 || (D_001D5F30_sda_0069DBA0 != 0 && D_001D5F30_sda_0069DBA0->hF0[0] >= 7)) {
+        if ((D_001D5F30_sda_0069DBA0 != 0 && D_001D5F30_sda_0069DBA0->hF0[idx] == 5) || mp_network_state_us.b169 != 0
+            || mp_network_state_us.w2EC != 0 || (D_001D5F30_sda_0069DBA0 != 0 && D_001D5F30_sda_0069DBA0->hF0[0] >= 7)) {
             D_001DC1E4_sda->f284 = 0x2C;
             return 1;
         }
@@ -54,6 +56,6 @@ s32 func_L39_0069DBA0(void *a0, s32 a1) {
         D_001DC1E4_sda->f284 = 0x2C;
         return 1;
     }
-    return func_L39_00688350(a0, a1) != 0;
+    return mp_menu_input(a0, a1) != 0;
 }
 /* localdecomp:end func_L39_0069DBA0 */

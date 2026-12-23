@@ -1,19 +1,20 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004DA968 */
-void *func_L39_004BEED8(s32);
-void func_L39_004BEF28(void *);
-void func_L39_004BC6C8(s32, s32, s32, s32, s32);
-s32 func_L39_004DA9E8(void *, s32);
+void *CRYPTO_malloc(s32);
+void CRYPTO_free(void *);
+void ERR_put_error(s32, s32, s32, s32, s32);
+s32 bio_init(void *, s32);
 /* bio_new: Allocate a BIO and initialize it with method. Return the BIO or null. */
-void *func_L39_004DA968(s32 method) {
-    void *bio = func_L39_004BEED8(0x48);
+void *bio_new(s32 method) {
+    void *bio = CRYPTO_malloc(0x48);
     if (bio == 0) {
-        func_L39_004BC6C8(0x20, 0x67, 0x21, 0, 0);
+        ERR_put_error(0x20, 0x67, 0x21, 0, 0);
         return 0;
     }
-    if (func_L39_004DA9E8(bio, method) == 0) {
-        func_L39_004BEF28(bio);
+    if (bio_init(bio, method) == 0) {
+        CRYPTO_free(bio);
         bio = 0;
     }
     return bio;
@@ -21,8 +22,8 @@ void *func_L39_004DA968(s32 method) {
 /* localdecomp:end func_L39_004DA968 */
 
 /* localdecomp:start func_L39_004DA9E8 */
-extern void *func_L39_004DBA08(void);
-extern void func_L39_004DEF48(s32, void *, void *);
+extern void *crypto_get_globals(void);
+extern void crypto_new_ex_data(s32, void *, void *);
 
 typedef struct {
     s32 method, callback, callback_arg, initialized, shutdown, flags, retry_reason, number, data, next, prev, references;
@@ -37,10 +38,10 @@ typedef struct {
 
 /* bio_init: Initialize target with method and one reference. Allocate extension data and run the
  * method constructor. Return 1 or zero on failure. */
-s32 func_L39_004DA9E8(void *target, s32 method) {
+s32 bio_init(void *target, s32 method) {
     BioInitView_004DA9E8 *bio = target;
     BioInitView2_004DA9E8 *ops = (BioInitView2_004DA9E8 *)method;
-    s32 ex_class = *(s32 *)func_L39_004DBA08();
+    s32 ex_class = *(s32 *)crypto_get_globals();
     void *extra;
     s32 result;
 
@@ -58,12 +59,12 @@ s32 func_L39_004DA9E8(void *target, s32 method) {
     bio->bytes_written = 0;
     bio->shutdown = 1;
     bio->references = 1;
-    extra = func_L39_004BEED8(8);
+    extra = CRYPTO_malloc(8);
     bio->extra = (void *)extra;
     if (extra == 0) {
         return 0;
     }
-    func_L39_004DEF48(ex_class, bio, extra);
+    crypto_new_ex_data(ex_class, bio, extra);
     if (ops->create != 0) {
         result = ops->create(bio);
         if (result == 0) {
@@ -75,10 +76,10 @@ s32 func_L39_004DA9E8(void *target, s32 method) {
 /* localdecomp:end func_L39_004DA9E8 */
 
 /* localdecomp:start func_L39_004DAAB0 */
-extern char D_L39_004761A0[];
-extern void *func_L39_004DBA08(void);
-extern s32 func_L39_004BECF0(void *, s32, s32, char *, s32);
-extern void func_L39_004DEE70(s32, void *, s32);
+extern char bio_free_lock_source[];
+extern void *crypto_get_globals(void);
+extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
+extern void crypto_free_ex_data(s32, void *, s32);
 
 typedef struct {
     char _p0[0x20];
@@ -95,28 +96,28 @@ typedef struct {
 
 /* bio_free: Drop a reference to bio and run its destruction hooks on final release. Return 1 on
  * success or a callback or failure status. */
-s32 func_L39_004DAAB0(BioFreeView2_004DAAB0 *bio) {
+s32 bio_free(BioFreeView2_004DAAB0 *bio) {
     s32 result;
-    s32 *globals = (s32 *)func_L39_004DBA08();
+    s32 *globals = (s32 *)crypto_get_globals();
     s32 ex_class = *globals;
 
     if (bio == 0) {
         return 0;
     }
-    if (func_L39_004BECF0(bio->references, -1, 0x12, D_L39_004761A0, 0x7F) > 0) {
+    if (crypto_add_lock(bio->references, -1, 0x12, bio_free_lock_source, 0x7F) > 0) {
         return 1;
     }
     if (bio->callback != 0 && (result = (s32)bio->callback(bio, 1, 0, 0, 0, 1)) <= 0) {
         return result;
     }
     if (bio->extra != 0) {
-        func_L39_004DEE70(ex_class, bio, (s32)bio->extra);
-        func_L39_004BEF28(bio->extra);
+        crypto_free_ex_data(ex_class, bio, (s32)bio->extra);
+        CRYPTO_free(bio->extra);
     }
     if (bio->method != 0) {
         if (bio->method->destroy != 0) {
             bio->method->destroy(bio);
-            func_L39_004BEF28(bio);
+            CRYPTO_free(bio);
         }
     }
     return 1;
@@ -124,16 +125,16 @@ s32 func_L39_004DAAB0(BioFreeView2_004DAAB0 *bio) {
 /* localdecomp:end func_L39_004DAAB0 */
 
 /* localdecomp:start func_L39_004DAB90 */
-/* OpenSSL's BIO_read (public source); see BIO_write (func_L39_004DACB0) in this file */
-typedef struct BioReadView_004DAB90 BioReadView_004DAB90;
+/* OpenSSL's BIO_read (public source); see BIO_write (`BIO_write`) in this file */
+typedef struct Bio Bio;
 typedef struct {
     s32 type;
     char *name;
-    s32 (*write)(BioReadView_004DAB90 *, const char *, s32);
-    s32 (*read)(BioReadView_004DAB90 *, char *, s32);
-} BioReadView2_004DAB90;
-struct BioReadView_004DAB90 {
-    BioReadView2_004DAB90 *method;
+    s32 (*write)(Bio *, const char *, s32);
+    s32 (*read)(Bio *, char *, s32);
+} BioMethod;
+struct Bio {
+    BioMethod *method;
     long (*callback)();
     char *callback_arg;
     s32 initialized;
@@ -142,8 +143,8 @@ struct BioReadView_004DAB90 {
     s32 retry_reason;
     s32 number;
     void *data;
-    BioReadView_004DAB90 *next;
-    BioReadView_004DAB90 *prev;
+    Bio *next;
+    Bio *prev;
     s32 references;
     unsigned long bytes_read;
     unsigned long bytes_written;
@@ -151,12 +152,12 @@ struct BioReadView_004DAB90 {
 
 /* BIO_read: Read up to outl bytes into out through bio. Notify callbacks and count successful
  * bytes. Return the result or -2 for an invalid method or state. */
-s32 func_L39_004DAB90(BioReadView_004DAB90 *bio, char *out, s32 outl) {
+s32 BIO_read(Bio *bio, char *out, s32 outl) {
     s32 result;
     long (*cb)();
 
     if ((bio == 0) || (bio->method == 0) || (bio->method->read == 0)) {
-        func_L39_004BC6C8(0x20, 0x69, 0x6F, 0, 0);
+        ERR_put_error(0x20, 0x69, 0x6F, 0, 0);
         return -2;
     }
     cb = bio->callback;
@@ -164,7 +165,7 @@ s32 func_L39_004DAB90(BioReadView_004DAB90 *bio, char *out, s32 outl) {
         return result;
     }
     if (!bio->initialized) {
-        func_L39_004BC6C8(0x20, 0x69, 0x6E, 0, 0);
+        ERR_put_error(0x20, 0x69, 0x6E, 0, 0);
         return -2;
     }
     result = bio->method->read(bio, out, outl);
@@ -179,8 +180,8 @@ s32 func_L39_004DAB90(BioReadView_004DAB90 *bio, char *out, s32 outl) {
 /* localdecomp:end func_L39_004DAB90 */
 
 /* localdecomp:start func_L39_004DACB0 */
-extern void func_L39_004BC6C8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern void func_L39_004DAE48(s32 arg0, s32 arg1, s32 arg2, s32 *arg3);
+extern void ERR_put_error(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void bio_ctrl(s32 arg0, s32 arg1, s32 arg2, s32 *arg3);
 
 typedef struct BioWriteView_004DACB0 BioWriteView_004DACB0;
 typedef struct {
@@ -208,7 +209,7 @@ struct BioWriteView_004DACB0 {
 /* OpenSSL's BIO_write (public source), with this build's extra flush and reference checks */
 /* BIO_write: Write inl bytes of in through bio. Notify callbacks, count bytes and flush if
  * requested. Return the result or a negative status. */
-s32 func_L39_004DACB0(BioWriteView_004DACB0 *bio, const char *in, s32 inl) {
+s32 BIO_write(BioWriteView_004DACB0 *bio, const char *in, s32 inl) {
     s32 result;
     long (*cb)();
 
@@ -217,14 +218,14 @@ s32 func_L39_004DACB0(BioWriteView_004DACB0 *bio, const char *in, s32 inl) {
     }
     cb = bio->callback;
     if ((bio->method == 0) || (bio->method->write == 0)) {
-        func_L39_004BC6C8(0x20, 0x6A, 0x6F, 0, 0);
+        ERR_put_error(0x20, 0x6A, 0x6F, 0, 0);
         return -2;
     }
     if ((cb != 0) && ((result = (s32)cb(bio, 3, in, inl, 0L, 1L)) <= 0)) {
         return result;
     }
     if (!bio->initialized) {
-        func_L39_004BC6C8(0x20, 0x6A, 0x6E, 0, 0);
+        ERR_put_error(0x20, 0x6A, 0x6E, 0, 0);
         return -2;
     }
     result = bio->method->write(bio, in, inl);
@@ -232,13 +233,13 @@ s32 func_L39_004DACB0(BioWriteView_004DACB0 *bio, const char *in, s32 inl) {
         bio->bytes_written += (unsigned long)result;
     }
     if (bio->flags & 0x10) {
-        result = (s32)((long (*)(BioWriteView_004DACB0 *, s32, long, void *))func_L39_004DAE48)(bio, 0xB, 0, 0);
+        result = (s32)((long (*)(BioWriteView_004DACB0 *, s32, long, void *))bio_ctrl)(bio, 0xB, 0, 0);
         if (result <= 0) {
             return result;
         }
     }
     if (bio->references <= 0) {
-        func_L39_004BC6C8(0x20, 0x6A, 0x2A, 0, 0);
+        ERR_put_error(0x20, 0x6A, 0x2A, 0, 0);
         return 0;
     }
     if (cb != 0) {

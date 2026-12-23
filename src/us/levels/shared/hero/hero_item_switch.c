@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004EC600 (src/levels/shared/L01_004E8EE0.c). */
 #include "common.h"
 typedef struct {
@@ -10,71 +12,71 @@ typedef struct {
     s32 flags;
     u8 pad34[0xF0 - 0x34];
 
-} Def_004EA7D8;
+} HeroWeaponRow;
 extern u8 D_00142CAE[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 *D_001D52FC;
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 *hero_pad_us;
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 #include "vu0.h"
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001425C0[];
-extern Def_004EA7D8 D_L01_002C5640[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 item_weapon_rows_us[];
+extern HeroWeaponRow weapon_table_l01_us[];
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern u8 D_001425C0[];
-extern Def_004EA7D8 D_L01_002C5640[];
-extern void func_L01_004E29F8(void);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 item_weapon_rows_us[];
+extern HeroWeaponRow weapon_table_l01_us[];
+extern void hero_glance_reset(void);
+extern u8 hero_us[];
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern u8 D_001425C0[];
-extern Def_004EA7D8 D_L01_002C5640[];
-extern void func_L01_004E6CB0(void);
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
-extern u8 D_001A4BE0[];
-extern u8 D_001425C0[];
-extern s32 D_001D4C40[2];
-extern s32 D_001D4C48[2];
-extern u8 D_00142660[];
-extern Def_004EA7D8 D_L01_002C5640[];
+extern u8 hero_us[];
+extern u8 item_weapon_rows_us[];
+extern HeroWeaponRow weapon_table_l01_us[];
+extern void hero_fire_stop(void);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern u8 hero_us[];
+extern u8 item_weapon_rows_us[];
+extern s32 equipped_gun_us[2];
+extern s32 equipped_suit_us[2];
+extern u8 player_bolts_us[];
+extern HeroWeaponRow weapon_table_l01_us[];
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 
 /* localdecomp:start func_L01_004E8830 */
-extern u8 D_001A4BE0[];
-extern u8 *D_001D52FC;
-extern u8 D_001425C0[];
-extern Def_004EA7D8 D_L01_002C5640[];
-extern s32 D_001D4C40[2];
-extern s32 D_001D4C48[2];
-extern u8 D_00142660[];
-extern u8 D_00142A60[];
-extern u8 D_00142CAD[];
+extern u8 hero_us[];
+extern u8 *hero_pad_us;
+extern u8 item_weapon_rows_us[];
+extern HeroWeaponRow weapon_table_l01_us[];
+extern s32 equipped_gun_us[2];
+extern s32 equipped_suit_us[2];
+extern u8 player_bolts_us[];
+extern u8 item_flags_us[];
+extern u8 gravity_boots_owned_us[];
 extern u8 D_00142CAE[];
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
-extern s32 func_L01_004E5540(void);
-extern s32 func_L01_0050FF18(void);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern s32 hero_hand_blocks_firing(void);
+extern s32 hero_camera_allowed(void);
 extern s32 func_0037DC58(void);
 extern s32 func_L01_004E87C8(void);
-extern void func_L01_004E8770(s32 a0);
-extern void func_L01_004E6CB0(void);
-extern void func_L01_004E29F8(void);
+extern void hero_item_layer_trigger_us(s32 a0);
+extern void hero_fire_stop(void);
+extern void hero_glance_reset(void);
 extern s32 func_0037E208();
-extern s32 func_L01_0040BAF0(void *);
+extern s32 fast_subtract_rotations_cf(void *);
 extern s32 func_00395E18(s32);
 extern void func_00395C48(s32);
-extern void func_L01_00340DD0(s32);
+extern void shield_charger_fire_us(s32);
 extern void func_003BE4F0(u8 *, s32, s32, s32);
 
 /* One of the hero's seven item slots (0 the hand, 1..6 the back, suit, boots and others) */
@@ -92,8 +94,8 @@ typedef struct {
     s32 hand_state;
     s32 item;
     u8 pad2C[0x50 - 0x2C];
-} Slot_4EC600;
-/* The hero's block seen from slot i's own place, D_001A4BE0 + i * 0x50 */
+} HeroEquipSlot;
+/* The hero's block seen from slot i's own place, `hero_us` + i * 0x50 */
 typedef struct {
     u8 pad0[0x1200];
     u8 *moby;
@@ -119,7 +121,7 @@ typedef struct {
     u8 padE78[0x1180 - 0xE78];
     s32 idle_timer;
     u8 pad1184[0x1200 - 0x1184];
-    Slot_4EC600 slot[7];
+    HeroEquipSlot slot[7];
     u8 pad1430[0x1479 - 0x1430];
     u8 walk_slow_flag;
     u8 pad147A[0x1660 - 0x147A];
@@ -151,7 +153,7 @@ typedef struct {
     u8 pad288E[0x28C9 - 0x288E];
     u8 b28C9;
     u8 b28CA;
-} H_4EC600;
+} HeroItemSwitchState;
 typedef struct {
     u8 pad0[0x30];
     u8 wrench_out;
@@ -176,7 +178,7 @@ typedef struct {
     u8 pad0[0x1A0];
     s32 held;
     s32 pressed;
-} Pad_4EC600;
+} HeroPadButtons;
 typedef struct {
     u8 pad0[0x24];
     u8 *cls;
@@ -185,7 +187,7 @@ typedef struct {
 /* hero_item_switch: brings out the item asked for in slot `slot`: Square the wrench, Circle the
    equipped gun, L2+R2 with the wrench out the gun when its lock-on mod is set; then the
    requests, the slot's change and the per-gun camera range. */
-void func_L01_004E8830(s32 slot)
+void hero_item_switch_us(s32 slot)
 {
     s32 changed;
     s32 locked;
@@ -197,111 +199,111 @@ void func_L01_004E8830(s32 slot)
     unsigned long flag_bits;
 
     if (slot == 0) {
-        if (((H_4EC600 *)D_001A4BE0)->b25E8 != 0 && ((H_4EC600 *)D_001A4BE0)->slot[0].item != 9) {
-            ((H_4EC600 *)D_001A4BE0)->gun_request = 0;
-            ((H_4EC600 *)D_001A4BE0)->wrench_request = 1;
+        if (((HeroItemSwitchState *)hero_us)->b25E8 != 0 && ((HeroItemSwitchState *)hero_us)->slot[0].item != 9) {
+            ((HeroItemSwitchState *)hero_us)->gun_request = 0;
+            ((HeroItemSwitchState *)hero_us)->wrench_request = 1;
         }
     }
     if (slot == 0) {
-        if (((H_4EC600 *)D_001A4BE0)->b25E8 != 0 && ((H_4EC600 *)D_001A4BE0)->slot[0].item == 9) {
-            if (((H_4EC600 *)D_001A4BE0)->state == 0xB0) {
-                ((H_4EC600 *)D_001A4BE0)->request[0] = 0;
+        if (((HeroItemSwitchState *)hero_us)->b25E8 != 0 && ((HeroItemSwitchState *)hero_us)->slot[0].item == 9) {
+            if (((HeroItemSwitchState *)hero_us)->state == 0xB0) {
+                ((HeroItemSwitchState *)hero_us)->request[0] = 0;
             }
-            if (((H_4EC600 *)D_001A4BE0)->request[0] == 0x16) {
-                func_L01_00340DD0(((Row_4EC600 *)D_L01_002C5640)[D_001425C0[0x16]].b1);
-                ((H_4EC600 *)D_001A4BE0)->request[0] = 0;
+            if (((HeroItemSwitchState *)hero_us)->request[0] == 0x16) {
+                shield_charger_fire_us(((Row_4EC600 *)weapon_table_l01_us)[item_weapon_rows_us[0x16]].b1);
+                ((HeroItemSwitchState *)hero_us)->request[0] = 0;
             }
         }
     }
-    if (((H_4EC600 *)D_001A4BE0)->no_firing != 0 && slot == 0
-        && (((H_4EC600 *)D_001A4BE0)->wrench_request == 0 || ((H_4EC600 *)D_001A4BE0)->slot[0].item == 9)) {
-        ((H_4EC600 *)D_001A4BE0)->wrench_request = 0;
-    } else if (((H_4EC600 *)D_001A4BE0)->b28C9 != 0 && slot == 0
-        && (((H_4EC600 *)D_001A4BE0)->wrench_request == 0 || ((H_4EC600 *)D_001A4BE0)->slot[0].item == 9)) {
-        ((H_4EC600 *)D_001A4BE0)->wrench_request = 0;
+    if (((HeroItemSwitchState *)hero_us)->no_firing != 0 && slot == 0
+        && (((HeroItemSwitchState *)hero_us)->wrench_request == 0 || ((HeroItemSwitchState *)hero_us)->slot[0].item == 9)) {
+        ((HeroItemSwitchState *)hero_us)->wrench_request = 0;
+    } else if (((HeroItemSwitchState *)hero_us)->b28C9 != 0 && slot == 0
+        && (((HeroItemSwitchState *)hero_us)->wrench_request == 0 || ((HeroItemSwitchState *)hero_us)->slot[0].item == 9)) {
+        ((HeroItemSwitchState *)hero_us)->wrench_request = 0;
     } else {
         changed = 0;
         /* Square: the wrench */
-        if (func_L01_0045D358(0x80, 3, 0, 0) != 0 || ((H_4EC600 *)D_001A4BE0)->wrench_request != 0) {
-            if (slot == 0 && ((H_4EC600 *)D_001A4BE0)->slot[0].item != 9 && ((H_4EC600 *)D_001A4BE0)->b28CA == 0) {
-                if (((H_4EC600 *)D_001A4BE0)->wrench_request != 0) {
-                    s32 gun = ((H_4EC600 *)D_001A4BE0)->slot[0].item;
+        if (pad_pressed_within(0x80, 3, 0, 0) != 0 || ((HeroItemSwitchState *)hero_us)->wrench_request != 0) {
+            if (slot == 0 && ((HeroItemSwitchState *)hero_us)->slot[0].item != 9 && ((HeroItemSwitchState *)hero_us)->b28CA == 0) {
+                if (((HeroItemSwitchState *)hero_us)->wrench_request != 0) {
+                    s32 gun = ((HeroItemSwitchState *)hero_us)->slot[0].item;
 
                     if (gun != 0 && gun != 0x1E && gun != 0x16) {
-                        ((H_4EC600 *)D_001A4BE0)->remembered[0] = gun;
+                        ((HeroItemSwitchState *)hero_us)->remembered[0] = gun;
                     }
                 }
-                ((H_4EC600 *)D_001A4BE0)->item[slot] = 9;
+                ((HeroItemSwitchState *)hero_us)->item[slot] = 9;
                 changed = 1;
             }
         }
-        ((H_4EC600 *)D_001A4BE0)->b28CA = 0;
-        if (((H_4EC600 *)D_001A4BE0)->gun_request != 0) {
-            s32 gun = ((H_4EC600 *)D_001A4BE0)->slot[0].item;
+        ((HeroItemSwitchState *)hero_us)->b28CA = 0;
+        if (((HeroItemSwitchState *)hero_us)->gun_request != 0) {
+            s32 gun = ((HeroItemSwitchState *)hero_us)->slot[0].item;
 
-            if (gun != 0xB && ((H_4EC600 *)D_001A4BE0)->item[0] != 0xB) {
+            if (gun != 0xB && ((HeroItemSwitchState *)hero_us)->item[0] != 0xB) {
                 if (gun != 0) {
-                    ((H_4EC600 *)D_001A4BE0)->remembered[0] = gun;
+                    ((HeroItemSwitchState *)hero_us)->remembered[0] = gun;
                 }
-                ((H_4EC600 *)D_001A4BE0)->item[0] = 0xB;
+                ((HeroItemSwitchState *)hero_us)->item[0] = 0xB;
                 changed = 1;
             }
         }
-        if (((H_4EC600 *)D_001A4BE0)->item[slot] == 9 && changed != 0 && ((H_4EC600 *)D_001A4BE0)->zip_found != 0
-            && ((H_4EC600 *)D_001A4BE0)->slot[0].item != 0 && ((H_4EC600 *)D_001A4BE0)->slot[0].item != 9) {
-            ((H_4EC600 *)D_001A4BE0)->remembered[0] = ((H_4EC600 *)D_001A4BE0)->slot[0].item;
+        if (((HeroItemSwitchState *)hero_us)->item[slot] == 9 && changed != 0 && ((HeroItemSwitchState *)hero_us)->zip_found != 0
+            && ((HeroItemSwitchState *)hero_us)->slot[0].item != 0 && ((HeroItemSwitchState *)hero_us)->slot[0].item != 9) {
+            ((HeroItemSwitchState *)hero_us)->remembered[0] = ((HeroItemSwitchState *)hero_us)->slot[0].item;
         }
         /* Circle (or R1): the equipped gun; L2+R2 with the lock-on mod */
         if (slot == 0) {
             locked = 0;
-            if (((H_4EC600 *)D_001A4BE0)->slot[0].item == 9 && D_001D4C40[0] != 0
-                && (((flag_bits = D_00142A60[D_001D4C40[0]]) >> 5) & 1) == 1
-                && (((Pad_4EC600 *)D_001D52FC)->held & 3) == 3) {
-                if ((((Pad_4EC600 *)D_001D52FC)->pressed & 3) != 0) {
+            if (((HeroItemSwitchState *)hero_us)->slot[0].item == 9 && equipped_gun_us[0] != 0
+                && (((flag_bits = item_flags_us[equipped_gun_us[0]]) >> 5) & 1) == 1
+                && (((HeroPadButtons *)hero_pad_us)->held & 3) == 3) {
+                if ((((HeroPadButtons *)hero_pad_us)->pressed & 3) != 0) {
                     locked = 1;
                 }
             }
-            if ((((Pad_4EC600 *)D_001D52FC)->pressed & 0x20) != 0
-                || ((((Pad_4EC600 *)D_001D52FC)->pressed & 8) != 0 && func_L01_0050FF18() != 0) || locked != 0) {
-                if (((H_4EC600 *)D_001A4BE0)->b25E8 == 0 && ((H_4EC600 *)D_001A4BE0)->gun_request == 0
-                    && ((H_4EC600 *)D_001A4BE0)->slot[0].item != D_001D4C40[slot] && D_001D4C40[slot] != 0) {
+            if ((((HeroPadButtons *)hero_pad_us)->pressed & 0x20) != 0
+                || ((((HeroPadButtons *)hero_pad_us)->pressed & 8) != 0 && hero_camera_allowed() != 0) || locked != 0) {
+                if (((HeroItemSwitchState *)hero_us)->b25E8 == 0 && ((HeroItemSwitchState *)hero_us)->gun_request == 0
+                    && ((HeroItemSwitchState *)hero_us)->slot[0].item != equipped_gun_us[slot] && equipped_gun_us[slot] != 0) {
                     changed = 1;
-                    ((H_4EC600 *)D_001A4BE0)->item[slot] = D_001D4C40[slot];
+                    ((HeroItemSwitchState *)hero_us)->item[slot] = equipped_gun_us[slot];
                 }
             }
         }
         busy = 0;
-        if (((G_4EC600 *)D_00142660)->h40 == 4 || func_0037DC58() > 0) {
+        if (((G_4EC600 *)player_bolts_us)->h40 == 4 || func_0037DC58() > 0) {
             busy = 1;
         }
         if (slot == 1 && busy == 0) {
-            if (((H_4EC600 *)D_001A4BE0)->state_type == 0xF && D_00142CAE[0] != 0
-                && (D_001D4C40[1] != 0xE || ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->item == 0)) {
-                ((H_4EC600 *)D_001A4BE0)->request[1] = 0xE;
-                if (((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->item == 0) {
-                    ((H_4EC600 *)D_001A4BE0)->remembered[slot] = 0xCC;
+            if (((HeroItemSwitchState *)hero_us)->state_type == 0xF && D_00142CAE[0] != 0
+                && (equipped_gun_us[1] != 0xE || ((HS_4EC600 *)(hero_us + slot * 0x50))->item == 0)) {
+                ((HeroItemSwitchState *)hero_us)->request[1] = 0xE;
+                if (((HS_4EC600 *)(hero_us + slot * 0x50))->item == 0) {
+                    ((HeroItemSwitchState *)hero_us)->remembered[slot] = 0xCC;
                 } else {
-                    ((H_4EC600 *)D_001A4BE0)->remembered[slot] = ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->item;
+                    ((HeroItemSwitchState *)hero_us)->remembered[slot] = ((HS_4EC600 *)(hero_us + slot * 0x50))->item;
                 }
             }
-            if (((H_4EC600 *)D_001A4BE0)->walk_slow_flag != 0 && D_00142CAD[0] != 0
-                && (D_001D4C40[1] != 0xD || ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->item == 0)) {
-                ((H_4EC600 *)D_001A4BE0)->request[1] = 0xD;
-                if (((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->item != 0) {
-                    ((H_4EC600 *)D_001A4BE0)->remembered[slot] = ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->item;
+            if (((HeroItemSwitchState *)hero_us)->walk_slow_flag != 0 && gravity_boots_owned_us[0] != 0
+                && (equipped_gun_us[1] != 0xD || ((HS_4EC600 *)(hero_us + slot * 0x50))->item == 0)) {
+                ((HeroItemSwitchState *)hero_us)->request[1] = 0xD;
+                if (((HS_4EC600 *)(hero_us + slot * 0x50))->item != 0) {
+                    ((HeroItemSwitchState *)hero_us)->remembered[slot] = ((HS_4EC600 *)(hero_us + slot * 0x50))->item;
                 } else {
-                    ((H_4EC600 *)D_001A4BE0)->remembered[slot] = 0xCC;
+                    ((HeroItemSwitchState *)hero_us)->remembered[slot] = 0xCC;
                 }
             }
         }
         if (slot == 2) {
-            u8 *moby = ((H_4EC600 *)D_001A4BE0)->slot[2].moby;
+            u8 *moby = ((HeroItemSwitchState *)hero_us)->slot[2].moby;
 
             if (moby != 0) {
-                if (((H_4EC600 *)D_001A4BE0)->state_type == 0x11 || ((H_4EC600 *)D_001A4BE0)->state == 0x78
-                    || ((H_4EC600 *)D_001A4BE0)->state == 0x6C || ((H_4EC600 *)D_001A4BE0)->state == 0x84
-                    || ((H_4EC600 *)D_001A4BE0)->b2878 != 0) {
-                    *(s16 *)(((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->moby + 0x7C) = 1;
+                if (((HeroItemSwitchState *)hero_us)->state_type == 0x11 || ((HeroItemSwitchState *)hero_us)->state == 0x78
+                    || ((HeroItemSwitchState *)hero_us)->state == 0x6C || ((HeroItemSwitchState *)hero_us)->state == 0x84
+                    || ((HeroItemSwitchState *)hero_us)->b2878 != 0) {
+                    *(s16 *)(((HS_4EC600 *)(hero_us + slot * 0x50))->moby + 0x7C) = 1;
                 } else {
                     *(s16 *)(moby + 0x7C) = 0;
                 }
@@ -309,28 +311,28 @@ void func_L01_004E8830(s32 slot)
         }
         forced = 0;
         if (slot == 3) {
-            if (func_L01_004E5540() != 0 || ((H_4EC600 *)D_001A4BE0)->state == 0x12) {
-                if (D_001D4C48[1] != 4 && ((H_4EC600 *)D_001A4BE0)->slot[3].item != 4) {
-                    ((H_4EC600 *)D_001A4BE0)->remembered[3] = ((H_4EC600 *)D_001A4BE0)->slot[3].item;
+            if (hero_hand_blocks_firing() != 0 || ((HeroItemSwitchState *)hero_us)->state == 0x12) {
+                if (equipped_suit_us[1] != 4 && ((HeroItemSwitchState *)hero_us)->slot[3].item != 4) {
+                    ((HeroItemSwitchState *)hero_us)->remembered[3] = ((HeroItemSwitchState *)hero_us)->slot[3].item;
                     forced = 1;
-                    ((H_4EC600 *)D_001A4BE0)->request[3] = 4;
+                    ((HeroItemSwitchState *)hero_us)->request[3] = 4;
                 }
-            } else if (((H_4EC600 *)D_001A4BE0)->slot[3].item == 4 && ((H_4EC600 *)D_001A4BE0)->remembered[3] != 0) {
-                ((H_4EC600 *)D_001A4BE0)->restore[3] = 1;
+            } else if (((HeroItemSwitchState *)hero_us)->slot[3].item == 4 && ((HeroItemSwitchState *)hero_us)->remembered[3] != 0) {
+                ((HeroItemSwitchState *)hero_us)->restore[3] = 1;
             }
-            if (((H_4EC600 *)D_001A4BE0)->state == 8 && D_001D4C40[slot] == 4) {
-                if (((G_4EC600 *)D_00142660)->b31 != 0) {
-                    ((H_4EC600 *)D_001A4BE0)->request[slot] = 3;
+            if (((HeroItemSwitchState *)hero_us)->state == 8 && equipped_gun_us[slot] == 4) {
+                if (((G_4EC600 *)player_bolts_us)->b31 != 0) {
+                    ((HeroItemSwitchState *)hero_us)->request[slot] = 3;
                 } else {
-                    ((H_4EC600 *)D_001A4BE0)->request[slot] = 2;
+                    ((HeroItemSwitchState *)hero_us)->request[slot] = 2;
                 }
             }
         }
         /* Put back the remembered item */
-        if (((H_4EC600 *)D_001A4BE0)->restore[slot] != 0) {
-            ((H_4EC600 *)D_001A4BE0)->restore[slot] = 0;
-            v = ((H_4EC600 *)D_001A4BE0)->remembered[slot];
-            if (v != 0 && v != ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->item) {
+        if (((HeroItemSwitchState *)hero_us)->restore[slot] != 0) {
+            ((HeroItemSwitchState *)hero_us)->restore[slot] = 0;
+            v = ((HeroItemSwitchState *)hero_us)->remembered[slot];
+            if (v != 0 && v != ((HS_4EC600 *)(hero_us + slot * 0x50))->item) {
                 s32 item = v;
 
                 if (v == 0xCC) {
@@ -338,164 +340,164 @@ void func_L01_004E8830(s32 slot)
                 }
 
                 if (v != 9) {
-                    D_001D4C40[slot] = item;
+                    equipped_gun_us[slot] = item;
                 }
-                ((H_4EC600 *)D_001A4BE0)->item[slot] = item;
-                ((H_4EC600 *)D_001A4BE0)->remembered[slot] = 0;
+                ((HeroItemSwitchState *)hero_us)->item[slot] = item;
+                ((HeroItemSwitchState *)hero_us)->remembered[slot] = 0;
                 if (slot == 0) {
-                    ((Row_4EC600 *)D_L01_002C5640)[D_001425C0[((H_4EC600 *)D_001A4BE0)->item[0]]].w20 = 0x20;
+                    ((Row_4EC600 *)weapon_table_l01_us)[item_weapon_rows_us[((HeroItemSwitchState *)hero_us)->item[0]]].w20 = 0x20;
                 }
                 changed = 1;
             }
         }
-        if (((H_4EC600 *)D_001A4BE0)->request[slot] == 0x1E) {
+        if (((HeroItemSwitchState *)hero_us)->request[slot] == 0x1E) {
             if (func_L01_004E87C8() != 0) {
-                if (((H_4EC600 *)D_001A4BE0)->guise_timer == 0) {
-                    ((H_4EC600 *)D_001A4BE0)->h2888 = 1;
-                    ((H_4EC600 *)D_001A4BE0)->guise_timer = 0x12;
-                    ((H_4EC600 *)D_001A4BE0)->h288A = 1;
+                if (((HeroItemSwitchState *)hero_us)->guise_timer == 0) {
+                    ((HeroItemSwitchState *)hero_us)->h2888 = 1;
+                    ((HeroItemSwitchState *)hero_us)->guise_timer = 0x12;
+                    ((HeroItemSwitchState *)hero_us)->h288A = 1;
                 }
                 changed = 1;
             }
-            ((H_4EC600 *)D_001A4BE0)->request[slot] = 0;
+            ((HeroItemSwitchState *)hero_us)->request[slot] = 0;
         }
-        if (((H_4EC600 *)D_001A4BE0)->request[slot] == 0x16) {
-            func_L01_00340DD0(((Row_4EC600 *)D_L01_002C5640)[D_001425C0[0x16]].b1);
-            ((H_4EC600 *)D_001A4BE0)->request[slot] = 0;
+        if (((HeroItemSwitchState *)hero_us)->request[slot] == 0x16) {
+            shield_charger_fire_us(((Row_4EC600 *)weapon_table_l01_us)[item_weapon_rows_us[0x16]].b1);
+            ((HeroItemSwitchState *)hero_us)->request[slot] = 0;
         }
-        if (((H_4EC600 *)D_001A4BE0)->request[slot] != 0) {
-            if (((H_4EC600 *)D_001A4BE0)->request[slot] != ((H_4EC600 *)D_001A4BE0)->item[slot]) {
+        if (((HeroItemSwitchState *)hero_us)->request[slot] != 0) {
+            if (((HeroItemSwitchState *)hero_us)->request[slot] != ((HeroItemSwitchState *)hero_us)->item[slot]) {
                 if (slot == 1
-                    && (((H_4EC600 *)D_001A4BE0)->h368 == 0 || ((H_4EC600 *)D_001A4BE0)->request[1] == 0xD)
-                    && ((H_4EC600 *)D_001A4BE0)->remembered[1] == 0) {
-                    ((G_4EC600 *)D_00142660)->h4C = ((H_4EC600 *)D_001A4BE0)->request[1];
-                    if (((G_4EC600 *)D_00142660)->h4C == 0xCC) {
-                        ((G_4EC600 *)D_00142660)->h4C = 0;
+                    && (((HeroItemSwitchState *)hero_us)->h368 == 0 || ((HeroItemSwitchState *)hero_us)->request[1] == 0xD)
+                    && ((HeroItemSwitchState *)hero_us)->remembered[1] == 0) {
+                    ((G_4EC600 *)player_bolts_us)->h4C = ((HeroItemSwitchState *)hero_us)->request[1];
+                    if (((G_4EC600 *)player_bolts_us)->h4C == 0xCC) {
+                        ((G_4EC600 *)player_bolts_us)->h4C = 0;
                     }
                 }
-                req = ((H_4EC600 *)D_001A4BE0)->request[slot];
+                req = ((HeroItemSwitchState *)hero_us)->request[slot];
                 if (req == 0xCC) {
-                    ((H_4EC600 *)D_001A4BE0)->item[slot] = 0;
-                    D_001D4C40[slot] = 0;
+                    ((HeroItemSwitchState *)hero_us)->item[slot] = 0;
+                    equipped_gun_us[slot] = 0;
                 } else {
-                    ((H_4EC600 *)D_001A4BE0)->item[slot] = req;
+                    ((HeroItemSwitchState *)hero_us)->item[slot] = req;
                     if (forced == 0 || req != 4) {
-                        D_001D4C40[slot] = req;
+                        equipped_gun_us[slot] = req;
                     }
                     if (slot == 0) {
-                        ((Row_4EC600 *)D_L01_002C5640)[D_001425C0[((H_4EC600 *)D_001A4BE0)->item[0]]].w20 = 0x20;
+                        ((Row_4EC600 *)weapon_table_l01_us)[item_weapon_rows_us[((HeroItemSwitchState *)hero_us)->item[0]]].w20 = 0x20;
                     }
                 }
                 changed = 1;
             } else {
-                ((H_4EC600 *)D_001A4BE0)->request[slot] = 0;
+                ((HeroItemSwitchState *)hero_us)->request[slot] = 0;
             }
         }
-        if (((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->b1C == 2) {
+        if (((HS_4EC600 *)(hero_us + slot * 0x50))->b1C == 2) {
             changed = 0;
         }
-        if (((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->b1C == 1 && ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->b19 == 0) {
-            ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->b19 = ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->b1D;
+        if (((HS_4EC600 *)(hero_us + slot * 0x50))->b1C == 1 && ((HS_4EC600 *)(hero_us + slot * 0x50))->b19 == 0) {
+            ((HS_4EC600 *)(hero_us + slot * 0x50))->b19 = ((HS_4EC600 *)(hero_us + slot * 0x50))->b1D;
         }
-        if (func_L01_0040BAF0(&((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->b19) == 0) {
+        if (fast_subtract_rotations_cf(&((HS_4EC600 *)(hero_us + slot * 0x50))->b19) == 0) {
             changed = 0;
         }
         /* A gadget waits until its class has streamed in */
         if (slot == 0) {
             if (changed != 0) {
-                ((H_4EC600 *)D_001A4BE0)->pending_gadget = ((H_4EC600 *)D_001A4BE0)->item[slot];
+                ((HeroItemSwitchState *)hero_us)->pending_gadget = ((HeroItemSwitchState *)hero_us)->item[slot];
                 changed = 0;
             }
-            if (((H_4EC600 *)D_001A4BE0)->pending_gadget != 0) {
-                s32 gadget = ((Row_4EC600 *)D_L01_002C5640)[D_001425C0[((H_4EC600 *)D_001A4BE0)->pending_gadget]].gadget;
+            if (((HeroItemSwitchState *)hero_us)->pending_gadget != 0) {
+                s32 gadget = ((Row_4EC600 *)weapon_table_l01_us)[item_weapon_rows_us[((HeroItemSwitchState *)hero_us)->pending_gadget]].gadget;
 
                 if (func_00395E18(gadget) == 0) {
                     func_00395C48(gadget);
                 } else {
                     changed = 1;
-                    ((H_4EC600 *)D_001A4BE0)->item[slot] = ((H_4EC600 *)D_001A4BE0)->pending_gadget;
-                    ((H_4EC600 *)D_001A4BE0)->pending_gadget = 0;
+                    ((HeroItemSwitchState *)hero_us)->item[slot] = ((HeroItemSwitchState *)hero_us)->pending_gadget;
+                    ((HeroItemSwitchState *)hero_us)->pending_gadget = 0;
                 }
             }
         }
         if (changed != 0) {
-            ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->held_frames = 3;
-            func_L01_004E29F8();
-            ((H_4EC600 *)D_001A4BE0)->idle_timer = func_0037E208(0x32, 0x5A);
-            func_L01_004E8770(((H_4EC600 *)D_001A4BE0)->item[slot]);
-            if (((H_4EC600 *)D_001A4BE0)->firing != 0) {
-                func_L01_004E6CB0();
+            ((HS_4EC600 *)(hero_us + slot * 0x50))->held_frames = 3;
+            hero_glance_reset();
+            ((HeroItemSwitchState *)hero_us)->idle_timer = func_0037E208(0x32, 0x5A);
+            hero_item_layer_trigger_us(((HeroItemSwitchState *)hero_us)->item[slot]);
+            if (((HeroItemSwitchState *)hero_us)->firing != 0) {
+                hero_fire_stop();
             }
             if (slot == 0) {
-                if (((H_4EC600 *)D_001A4BE0)->item[0] == 9) {
-                    ((G_4EC600 *)D_00142660)->wrench_out = 1;
+                if (((HeroItemSwitchState *)hero_us)->item[0] == 9) {
+                    ((G_4EC600 *)player_bolts_us)->wrench_out = 1;
                 } else {
-                    ((G_4EC600 *)D_00142660)->wrench_out = 0;
-                    switch (((H_4EC600 *)D_001A4BE0)->item[0]) {
+                    ((G_4EC600 *)player_bolts_us)->wrench_out = 0;
+                    switch (((HeroItemSwitchState *)hero_us)->item[0]) {
                     case 0x6F:
-                        ((H_4EC600 *)D_001A4BE0)->look_cam_range = 120.0f;
+                        ((HeroItemSwitchState *)hero_us)->look_cam_range = 120.0f;
                         break;
                     case 0x2F:
-                        ((H_4EC600 *)D_001A4BE0)->look_cam_range = 33.0f;
+                        ((HeroItemSwitchState *)hero_us)->look_cam_range = 33.0f;
                         break;
                     case 0x27:
-                        ((H_4EC600 *)D_001A4BE0)->look_cam_range = 20.0f;
+                        ((HeroItemSwitchState *)hero_us)->look_cam_range = 20.0f;
                         break;
                     case 0x37:
-                        ((H_4EC600 *)D_001A4BE0)->look_cam_range = 20.0f;
+                        ((HeroItemSwitchState *)hero_us)->look_cam_range = 20.0f;
                         break;
                     case 0x3F:
-                        ((H_4EC600 *)D_001A4BE0)->look_cam_range = 80.0f;
+                        ((HeroItemSwitchState *)hero_us)->look_cam_range = 80.0f;
                         break;
                     case 0x4F:
-                        ((H_4EC600 *)D_001A4BE0)->look_cam_range = 80.0f;
+                        ((HeroItemSwitchState *)hero_us)->look_cam_range = 80.0f;
                         break;
                     case 0x87:
-                        ((H_4EC600 *)D_001A4BE0)->look_cam_range = 40.0f;
+                        ((HeroItemSwitchState *)hero_us)->look_cam_range = 40.0f;
                         break;
                     case 0x97:
-                        ((H_4EC600 *)D_001A4BE0)->look_cam_range = 60.0f;
+                        ((HeroItemSwitchState *)hero_us)->look_cam_range = 60.0f;
                         break;
                     default:
-                        ((H_4EC600 *)D_001A4BE0)->look_cam_range = 60.0f;
+                        ((HeroItemSwitchState *)hero_us)->look_cam_range = 60.0f;
                         break;
                     }
                 }
             }
             if (slot == 3) {
-                if (((H_4EC600 *)D_001A4BE0)->slot[3].item == 3) {
-                    ((G_4EC600 *)D_00142660)->b31 = 1;
+                if (((HeroItemSwitchState *)hero_us)->slot[3].item == 3) {
+                    ((G_4EC600 *)player_bolts_us)->b31 = 1;
                 } else {
-                    ((G_4EC600 *)D_00142660)->b31 = 0;
+                    ((G_4EC600 *)player_bolts_us)->b31 = 0;
                 }
             }
-            ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->b1A = 0;
-            ((H_4EC600 *)D_001A4BE0)->request[slot] = 0;
-            ((H_4EC600 *)D_001A4BE0)->wrench_request = 0;
-            ((H_4EC600 *)D_001A4BE0)->gun_request = 0;
-            held = ((H_4EC600 *)D_001A4BE0)->item[slot];
+            ((HS_4EC600 *)(hero_us + slot * 0x50))->b1A = 0;
+            ((HeroItemSwitchState *)hero_us)->request[slot] = 0;
+            ((HeroItemSwitchState *)hero_us)->wrench_request = 0;
+            ((HeroItemSwitchState *)hero_us)->gun_request = 0;
+            held = ((HeroItemSwitchState *)hero_us)->item[slot];
             if (slot == 0
-                && ((Row_4EC600 *)D_L01_002C5640)[D_001425C0[held]].hold_type
-                       != ((H_4EC600 *)D_001A4BE0)->hold_type) {
-                if (((H_4EC600 *)D_001A4BE0)->hold_layer[0] != 0) {
-                    *(s32 *)(((H_4EC600 *)D_001A4BE0)->hold_layer[0] + 0x34) = 1;
+                && ((Row_4EC600 *)weapon_table_l01_us)[item_weapon_rows_us[held]].hold_type
+                       != ((HeroItemSwitchState *)hero_us)->hold_type) {
+                if (((HeroItemSwitchState *)hero_us)->hold_layer[0] != 0) {
+                    *(s32 *)(((HeroItemSwitchState *)hero_us)->hold_layer[0] + 0x34) = 1;
                 }
-                if (((H_4EC600 *)D_001A4BE0)->hold_layer[1] != 0) {
-                    *(s32 *)(((H_4EC600 *)D_001A4BE0)->hold_layer[1] + 0x34) = 1;
+                if (((HeroItemSwitchState *)hero_us)->hold_layer[1] != 0) {
+                    *(s32 *)(((HeroItemSwitchState *)hero_us)->hold_layer[1] + 0x34) = 1;
                 }
             }
-            if (((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->moby != 0
-                && ((Moby_4EC600 *)((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->moby)->cls[0xC] >= 3) {
-                func_003BE4F0(((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->moby, 2, 0, 2);
+            if (((HS_4EC600 *)(hero_us + slot * 0x50))->moby != 0
+                && ((Moby_4EC600 *)((HS_4EC600 *)(hero_us + slot * 0x50))->moby)->cls[0xC] >= 3) {
+                func_003BE4F0(((HS_4EC600 *)(hero_us + slot * 0x50))->moby, 2, 0, 2);
             }
-            if (((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->back_moby != 0 && slot != 3
-                && ((Moby_4EC600 *)((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->back_moby)->cls[0xC] >= 3) {
-                func_003BE4F0(((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->back_moby, 2, 0, 2);
+            if (((HS_4EC600 *)(hero_us + slot * 0x50))->back_moby != 0 && slot != 3
+                && ((Moby_4EC600 *)((HS_4EC600 *)(hero_us + slot * 0x50))->back_moby)->cls[0xC] >= 3) {
+                func_003BE4F0(((HS_4EC600 *)(hero_us + slot * 0x50))->back_moby, 2, 0, 2);
             }
-            ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->hand_state = 3;
+            ((HS_4EC600 *)(hero_us + slot * 0x50))->hand_state = 3;
         }
-        if (slot == 2 && D_001D4C48[0] == 0 && ((H_4EC600 *)D_001A4BE0)->slot[2].moby == 0) {
-            ((H_4EC600 *)D_001A4BE0)->request[2] = 0x17;
+        if (slot == 2 && equipped_suit_us[0] == 0 && ((HeroItemSwitchState *)hero_us)->slot[2].moby == 0) {
+            ((HeroItemSwitchState *)hero_us)->request[2] = 0x17;
         }
     }
 }

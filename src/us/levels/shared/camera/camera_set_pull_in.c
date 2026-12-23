@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L01_003E5728 */
 #include "vu0.h"
 
@@ -7,7 +8,7 @@ extern f32 func_00388770(void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_003886E8(void *, void *, f32);
 
-s32 func_L01_003E5728(u8 *a0, void *a1, s32 a2, s32 a3) {
+s32 camera_set_pull_in_us(u8 *a0, void *a1, s32 a2, s32 a3) {
     u8 *p = *(u8 **)(a0 + 0x70);
     u8 *e = D_L01_001E2C10 + *(s32 *)(a0 + 0x94) * 0x460;
     u8 *v = p + 0x180;

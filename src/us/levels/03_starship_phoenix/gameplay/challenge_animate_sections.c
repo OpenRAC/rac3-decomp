@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_0032F038 (src/levels/03_starship_phoenix/L03_0032F038.c) */
-extern u8 *D_L03_001DFA1C;
+extern u8 *moby_array_us;
 
 /* localdecomp:start func_L03_0032E978 */
 #include "vu0.h"
@@ -17,23 +19,23 @@ typedef struct {
     u8 bF6;
     u8 bF7;
     f32 fF8;
-} S_0032F038;
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; S_0032F038 *p68; } A_0032F038;
-extern u8 *D_L03_001DFA1C;
+} ArenaSectionPvars;
+typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; ArenaSectionPvars *p68; } ArenaConsoleMoby;
+extern u8 *moby_array_us;
 __asm__(".extern D_L03_001DFA1C, 16");
-extern void func_L01_00402498(void *, void *);
-extern void func_L03_00330378(void *);
-extern void func_L03_003307E8(void *);
+extern void draw_callback2_add(void *, void *);
+extern void challenge_draw_opening_fx(void *);
+extern void challenge_opening_sparks_us(void *);
 extern void func_003BEC60(f32 *, void *, f32, f32, f32, f32);
 extern f32 func_00388978(f32);
 extern f32 func_00388960(f32);
 extern f32 func_00389380(f32, f32);
-extern s32 func_L01_004A72A8(s32, s32, u8 *, s32);
+extern s32 class_sound_play(s32, s32, u8 *, s32);
 extern void func_0039FB08(s32);
 
-s32 func_L03_0032E978(void *arg) {
-    A_0032F038 *a = arg;
-    S_0032F038 *s = a->p68;
+s32 challenge_animate_sections(void *arg) {
+    ArenaConsoleMoby *a = arg;
+    ArenaSectionPvars *s = a->p68;
     s32 ret = 0;
     int i;
     vu0_v4 v0;
@@ -42,8 +44,8 @@ s32 func_L03_0032E978(void *arg) {
     if (s->bF7 != 0 && s->fF8 < 2.0f) {
         s->fF8 = s->fF8 + 0.03f;
         ret = 1;
-        func_L01_00402498(func_L03_00330378, a);
-        func_L03_003307E8(a);
+        draw_callback2_add(challenge_draw_opening_fx, a);
+        challenge_opening_sparks_us(a);
         if (s->fF8 < 1.0f) return 1;
     }
     for (i = 0; i < 5; i++) {
@@ -59,7 +61,7 @@ s32 func_L03_0032E978(void *arg) {
                 r = s->a80[4] * 10.5f;
                 z = s->a80[4] * -0.1f;
                 for (j = 0; j < 4; j++) {
-                    u8 *m = D_L03_001DFA1C + (s->ids[j] << 8);
+                    u8 *m = moby_array_us + (s->ids[j] << 8);
                     *(vu0_q *)&v1 = 0;
                     v1.x = r * func_00388978(ang);
                     v1.y = r * func_00388960(ang);
@@ -67,14 +69,14 @@ s32 func_L03_0032E978(void *arg) {
                     v0 = v1;
                     vec_add_ab(m + 0x10, &a->pos, &v0);
                     ang = func_00389380(ang, 1.5707964f);
-                    if (s->snd50[j] == -1) s->snd50[j] = func_L01_004A72A8(0, 4, m, 0x1936);
+                    if (s->snd50[j] == -1) s->snd50[j] = class_sound_play(0, 4, m, 0x1936);
                 }
             } else {
                 f32 k;
                 u8 *e0, *e1;
                 func_003BEC60(&s->a80[i], &s->a94[i], tgt, 0.01f, 0.01f, 0.01f);
-                e0 = D_L03_001DFA1C + (s->pair[i][0] << 8);
-                e1 = D_L03_001DFA1C + (s->pair[i][1] << 8);
+                e0 = moby_array_us + (s->pair[i][0] << 8);
+                e1 = moby_array_us + (s->pair[i][1] << 8);
                 k = s->a80[i] * 1.7f;
                 *(vu0_q *)&v0 = 0;
                 *(vu0_q *)&v1 = 0;
@@ -94,8 +96,8 @@ s32 func_L03_0032E978(void *arg) {
                 v2.z += -0.3f;
                 vec_sub_ba(e0 + 0x10, &v2, &v1);
                 vec_add_ab(e1 + 0x10, &v2, &v1);
-                if (s->snd30[i][0] == -1) s->snd30[i][0] = func_L01_004A72A8(1, 4, e1, 0x1936);
-                if (s->snd30[i][1] == -1) s->snd30[i][1] = func_L01_004A72A8(1, 4, e0, 0x1936);
+                if (s->snd30[i][0] == -1) s->snd30[i][0] = class_sound_play(1, 4, e1, 0x1936);
+                if (s->snd30[i][1] == -1) s->snd30[i][1] = class_sound_play(1, 4, e0, 0x1936);
             }
             ret = 1;
         } else if (i == 4) {

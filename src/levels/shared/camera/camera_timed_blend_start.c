@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_23.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L23_003D8628 */
 typedef struct {
@@ -7,14 +9,14 @@ typedef struct {
     f32 f12C;
     s32 w130;
     u8 pad134[0x460 - 0x134];
-} E_003D8628;
+} CameraTimedBlend;
 
-extern E_003D8628 D_L23_001E1A40[];
+extern CameraTimedBlend camera_transform_holostar[];
 
-/* Starts a timed blend on entry i of D_L23_001E1A40 (probably a camera) unless one is already
+/* Starts a timed blend on entry i of `camera_transform_holostar` (probably a camera) unless one is already
    running: records the mode, sets the progress to 1 and the per-frame step to 1 / duration. */
-void func_L23_003D8628(s32 i, s32 mode, f32 duration) {
-    E_003D8628 *entry = &D_L23_001E1A40[i];
+void camera_timed_blend_start(s32 i, s32 mode, f32 duration) {
+    CameraTimedBlend *entry = &camera_transform_holostar[i];
 
     if (entry->f12C == 0.0f) {
         entry->w130 = mode;

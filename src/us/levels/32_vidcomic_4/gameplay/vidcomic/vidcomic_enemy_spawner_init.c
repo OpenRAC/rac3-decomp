@@ -1,3 +1,5 @@
+#include "names/us/levels/level_32.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L32_003B7BE8 (src/levels/32_vidcomic_4/L32_003B7BE8.c). */
 #include "common.h"
 
@@ -12,13 +14,13 @@ typedef struct {
     f32 b[32];
     f32 c[32];
     f32 d[32];
-} E_003B7BE8;
+} SpawnerWave;
 
 typedef struct {
     u8 pad0[0x50];
     vu0_v4 f50;
     u8 pad60[0x20];
-    E_003B7BE8 e[4];
+    SpawnerWave e[4];
     s32 slot[4];
     s32 f8D0;
     s32 f8D4;
@@ -28,27 +30,27 @@ typedef struct {
     f32 f8E4;
     s32 f8E8;
     f32 f8EC;
-} V_003B7BE8;
+} SpawnerPathVars;
 
-extern void func_L31_00345E88(void *, void *);
-extern void func_L32_00347918(void *, void *, f32);
+extern void vidcomic_motion_reset(void *, void *);
+extern void path_l32_point_at(void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern f32 func_003887C8(void *, void *);
-extern s32 func_L01_003F9498(void *, f32, s32, void *);
-extern void func_L02_003B8758(void *, void *, void *, void *);
+extern s32 coll_sphere_push(void *, f32, s32, void *);
+extern void vec_split_along(void *, void *, void *, void *);
 extern f32 func_00388770(void *);
-extern void *D_L32_0021DF40[];
-extern vu0_v4 D_L32_001E99A0;
+extern void *vidcomic4_path_table[];
+extern vu0_v4 vidcomic4_coll_hit_point;
 extern f32 D_L32_001DE564_003B61B8;
 extern f32 D_L32_001DE57C_003B61B8;
-extern f32 D_L32_001DE598;
-extern s32 D_L32_001DEFC8;
+extern f32 vidcomic4_enemy_weave_width_us;
+extern s32 vidcomic4_path_push_max_tries_us;
 __asm__(".extern D_L32_001DEFC8, 4");
 
-void func_L32_003B61B8(u8 *a0) {
-    V_003B7BE8 *v = *(V_003B7BE8 **)(a0 + 0x68);
+void vidcomic_enemy_spawner_init_us(u8 *a0) {
+    SpawnerPathVars *v = *(SpawnerPathVars **)(a0 + 0x68);
     vu0_v4 A;
     vu0_v4 B;
     vu0_v4 C;
@@ -66,33 +68,33 @@ void func_L32_003B61B8(u8 *a0) {
     s32 k;
     s32 flag;
 
-    func_L31_00345E88(a0, &v->f50);
+    vidcomic_motion_reset(a0, &v->f50);
     r = D_L32_001DE564_003B61B8 * D_L32_001DE57C_003B61B8;
-    w = r + D_L32_001DE598;
+    w = r + vidcomic4_enemy_weave_width_us;
     qzero(&up);
     up.y = 1.0f;
     for (i = 0; i < 4; i++) {
         v->e[i].end = (v->e[i].end);
         v->e[i].start = (v->e[i].start);
         v->slot[i] = 0;
-        func_L32_00347918(D_L32_0021DF40[v->e[i].id], &A, 0.0f);
+        path_l32_point_at(vidcomic4_path_table[v->e[i].id], &A, 0.0f);
         v->e[i].a[0] = v->e[i].c[0] = A.x;
         v->e[i].b[0] = v->e[i].d[0] = A.z;
         for (j = 1; j < 32; j++) {
-            func_L32_00347918(D_L32_0021DF40[v->e[i].id], &B, (f32)j * 0.03125f);
+            path_l32_point_at(vidcomic4_path_table[v->e[i].id], &B, (f32)j * 0.03125f);
             vec_sub_ab(&C, &B, &A);
             func_00388758(&D, &C, &up);
             func_00388830(&E, &D, w);
             vec_add_ab(&F, &E, &B);
             if (func_003CE740(&B, &F, 2, 0, 0)) {
-                func_00388830(&E, &E, func_003887C8(&B, &D_L32_001E99A0) - r);
+                func_00388830(&E, &E, func_003887C8(&B, &vidcomic4_coll_hit_point) - r);
             }
             flag = 0;
-            for (k = 0; k < D_L32_001DEFC8 && flag == 0; k++) {
+            for (k = 0; k < vidcomic4_path_push_max_tries_us && flag == 0; k++) {
                 vec_add_ab(&F, &E, &B);
-                if (func_L01_003F9498(&F, r, 2, 0)) {
-                    vec_sub_ba(&G, &D_L32_001E99A0, &F);
-                    func_L02_003B8758(&G, &D, &H, &I);
+                if (coll_sphere_push(&F, r, 2, 0)) {
+                    vec_sub_ba(&G, &vidcomic4_coll_hit_point, &F);
+                    vec_split_along(&G, &D, &H, &I);
                     func_00388830(&E, &E, func_00388770(&E) - r + func_00388770(&H));
                 } else {
                     flag = 1;
@@ -108,14 +110,14 @@ void func_L32_003B61B8(u8 *a0) {
             func_00388830(&E, &D, -w);
             vec_add_ab(&F, &E, &B);
             if (func_003CE740(&B, &F, 2, 0, 0)) {
-                func_00388830(&E, &E, func_003887C8(&B, &D_L32_001E99A0) - r);
+                func_00388830(&E, &E, func_003887C8(&B, &vidcomic4_coll_hit_point) - r);
             }
             flag = 0;
-            for (k = 0; k < D_L32_001DEFC8 && flag == 0; k++) {
+            for (k = 0; k < vidcomic4_path_push_max_tries_us && flag == 0; k++) {
                 vec_add_ab(&F, &E, &B);
-                if (func_L01_003F9498(&F, r, 2, 0)) {
-                    vec_sub_ba(&G, &D_L32_001E99A0, &F);
-                    func_L02_003B8758(&G, &D, &H, &I);
+                if (coll_sphere_push(&F, r, 2, 0)) {
+                    vec_sub_ba(&G, &vidcomic4_coll_hit_point, &F);
+                    vec_split_along(&G, &D, &H, &I);
                     func_00388830(&E, &E, func_00388770(&E) - r + func_00388770(&H));
                 } else {
                     flag = 1;

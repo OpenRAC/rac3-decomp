@@ -1,10 +1,13 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_10.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L10_004F76E8 */
-extern s32 D_001A71A4[];
+extern s32 hero_state[];
 
 /* Returns the hero's current state. */
-s32 func_L10_004F76E8(void) {
-    return D_001A71A4[0];
+s32 hero_state_get(void) {
+    return hero_state[0];
 }
 /* localdecomp:end func_L10_004F76E8 */

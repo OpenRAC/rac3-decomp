@@ -1,15 +1,20 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
-typedef struct S_006A5FE0 {
+typedef struct MpInviteBuddyView {
     u8 pad0[0x2B1];
     u8 f2B1;
     u8 pad1[6];
     s32 f2B8;
     s32 f2BC[576];
     s32 fBBC[1];
-} S_006A5FE0;
+} MpInviteBuddyView;
 
-typedef struct S_006A6108 {
+typedef struct MpInviteClanView {
     u8 pad0[0xCBC];
     u8 f_CBC;
     u8 pad1[7];
@@ -17,14 +22,14 @@ typedef struct S_006A6108 {
     s32 f_CC8[1];
     u8 pad2[0x8FC];
     s32 f_15C8[1];
-} S_006A6108;
+} MpInviteClanView;
 
-typedef struct S_L39_006A6078 {
+typedef struct MpInviteRecentView {
     u8 pad0[0x16CC];
     s32 f16CC;
     s32 f16D0[11];
     s32 f16FC[1];
-} S_L39_006A6078;
+} MpInviteRecentView;
 
 /* localdecomp:start func_L39_006A74F8 */
 typedef struct ResultsWidgetMethods {
@@ -101,37 +106,37 @@ typedef struct ResultsPromptData {
     u8 leaving;
 } ResultsPromptData;
 
-extern ResultsAccountData *D_L39_0024D760;
-extern ResultsMenuStack *D_L39_00247914;
-extern ResultsAccountIdsData *D_L39_00241640;
-extern s32 *D_L39_00241120;
-extern ResultsBytesRef D_L39_00241648 __attribute__((section(".sdata")));
-extern ResultsLocalPlayersData D_001A5CD0;
-extern f32 D_L39_004B04E0[];
-extern u8 D_L39_002488C0[];
-extern u8 D_L39_002488C8[];
-extern u8 D_L39_002488D0[];
+extern ResultsAccountData *mp_lobby_context;
+extern ResultsMenuStack *mp_menu_manager;
+extern ResultsAccountIdsData *mp_match_settings_ptr;
+extern s32 *mp_local_player_count;
+extern ResultsBytesRef mp_match_option_bytes __attribute__((section(".sdata")));
+extern ResultsLocalPlayersData mp_network_state;
+extern f32 mp_results_prompt_text_offset[];
+extern u8 mp_results_empty_text[];
+extern u8 mp_rematch_invite_format[];
+extern u8 mp_results_blank_text[];
 
-extern void func_L39_006A8138(void *, s32);
-extern s32 func_L39_0068AEF8(void *, s32);
-extern void func_00199050(void);
-extern s32 func_L39_006D40B0(s32);
-extern s32 func_L39_006DA680(s32, s32, s32);
-extern void func_L39_006BD408(s32, s32);
-extern void func_L39_00688340(s32, s32, s32);
-extern void func_L39_0069B960(s32, s32, s32, s32, s32);
-extern s32 func_00120048(u8 *, u8 *, ...);
-extern void func_L39_006D9E68(s32, s32, u8 *, s32);
-extern s32 func_L39_006D34D8(s32, s32, u8 *, s32, s32, s32);
-extern s32 func_00381FF0(s32);
-extern void func_L39_006872E8(ResultsMenuStack *, void *, void *, s32, s32, f32);
-extern void func_L39_0059A578(s32, s32);
-extern void func_L39_006A7928(void);
+extern void mp_results_rematch_prompt(void *, s32);
+extern s32 mp_menu_input(void *, s32);
+extern void net_reset_room_data(void);
+extern s32 mp_game_leave(s32);
+extern s32 mp_channel_join(s32, s32, s32);
+extern void mp_city_set_channel(s32, s32);
+extern void level_sound_play_now(s32, s32, s32);
+extern void mp_create_prepare(s32, s32, s32, s32, s32);
+extern s32 mp_sprintf(u8 *, u8 *, ...);
+extern void mp_player_lookup_send_private(s32, s32, u8 *, s32);
+extern s32 mp_game_join(s32, s32, u8 *, s32, s32, s32);
+extern s32 text_get(s32);
+extern void mp_menu_message_box(ResultsMenuStack *, void *, void *, s32, s32, f32);
+extern void level_request_mp(s32, s32);
+extern void mp_results_return_to_city(void);
 
 /* mp_results_input: (screen, event) Send rematch invitations, follow the new host or return to
  * the lobby. Count down 30 frames before recreating a game. Return 1 for a handled event, 0
  * otherwise. */
-s32 func_L39_006A74F8(ResultsPromptData *screen, s32 event) {
+s32 mp_results_input(ResultsPromptData *screen, s32 event) {
     u8 invitation[0x10];
     s32 i;
     s32 accountId;
@@ -146,78 +151,78 @@ s32 func_L39_006A74F8(ResultsPromptData *screen, s32 event) {
     s32 hostCity;
     s32 joinCity;
 
-    func_L39_006A8138(screen, 0);
-    screen->prompt->methods->setTextOffset(screen->prompt, 1, D_L39_004B04E0[0], 0.0f);
-    if (func_L39_0068AEF8(screen, event) != 1) {
+    mp_results_rematch_prompt(screen, 0);
+    screen->prompt->methods->setTextOffset(screen->prompt, 1, mp_results_prompt_text_offset[0], 0.0f);
+    if (mp_menu_input(screen, event) != 1) {
         /* Give the invitation time to reach the other consoles before leaving. */
         if (screen->rematchDelay) {
             if (--screen->rematchDelay == 0) {
                 /* A rematch reuses the 0x16 option bytes from the previous match. */
-                D_L39_00241648 = D_L39_00241640->options;
-                func_00199050();
-                func_L39_006D40B0(D_L39_0024D760->games);
-                hostCity = D_L39_00247914->cityPage;
-                hostNet = &D_001A5CD0;
-                func_L39_006DA680(D_L39_0024D760->channels, hostNet->channelId, 0);
-                func_L39_006BD408(hostCity, hostNet->channelId);
-                D_L39_00247914->nextScreen = 0xC;
+                mp_match_option_bytes = mp_match_settings_ptr->options;
+                net_reset_room_data();
+                mp_game_leave(mp_lobby_context->games);
+                hostCity = mp_menu_manager->cityPage;
+                hostNet = &mp_network_state;
+                mp_channel_join(mp_lobby_context->channels, hostNet->channelId, 0);
+                mp_city_set_channel(hostCity, hostNet->channelId);
+                mp_menu_manager->nextScreen = 0xC;
             }
         } else {
-            network = &D_001A5CD0;
+            network = &mp_network_state;
             if (network->offline == 0) {
-                manager = D_L39_00247914;
-                lobby = D_L39_0024D760;
+                manager = mp_menu_manager;
+                lobby = mp_lobby_context;
                 if (event == 7) {
                     if (network->gameType == 0) {
                         if (screen->canOfferRematch && screen->inviter == -1) {
-                            func_L39_00688340(4, 0, 0);
-                            func_L39_0069B960(manager->createPage, 4, -1, -1, -1);
-                            func_00120048(invitation, D_L39_002488C8, 0x52, *D_L39_0024D760->account);
+                            level_sound_play_now(4, 0, 0);
+                            mp_create_prepare(manager->createPage, 4, -1, -1, -1);
+                            mp_sprintf(invitation, mp_rematch_invite_format, 0x52, *mp_lobby_context->account);
                             for (i = 0; i < 8; i++) {
-                                accountId = D_L39_00241640->accountIds[i];
-                                if (accountId != -1 && D_001A5CD0.accountId != accountId) {
-                                    func_L39_006D9E68(D_L39_0024D760->accounts, accountId, invitation, 1);
+                                accountId = mp_match_settings_ptr->accountIds[i];
+                                if (accountId != -1 && mp_network_state.accountId != accountId) {
+                                    mp_player_lookup_send_private(mp_lobby_context->accounts, accountId, invitation, 1);
                                 }
                             }
                             screen->rematchDelay = 0x1E;
                         } else if (screen->rematchWorld >= 0) {
-                            func_L39_00688340(4, 0, 0);
-                            func_00199050();
-                            func_L39_006D40B0(lobby->games);
-                            joinCity = D_L39_00247914->cityPage;
-                            joinNet = &D_001A5CD0;
-                            func_L39_006DA680(D_L39_0024D760->channels, joinNet->channelId, 0);
-                            func_L39_006BD408(joinCity, joinNet->channelId);
-                            if (func_L39_006D34D8(lobby->games, screen->rematchWorld, joinNet->password, joinNet->localPlayers, joinNet->team, screen->joinOption)) {
-                                D_L39_00247914->nextScreen = 0x21;
+                            level_sound_play_now(4, 0, 0);
+                            net_reset_room_data();
+                            mp_game_leave(lobby->games);
+                            joinCity = mp_menu_manager->cityPage;
+                            joinNet = &mp_network_state;
+                            mp_channel_join(mp_lobby_context->channels, joinNet->channelId, 0);
+                            mp_city_set_channel(joinCity, joinNet->channelId);
+                            if (mp_game_join(lobby->games, screen->rematchWorld, joinNet->password, joinNet->localPlayers, joinNet->team, screen->joinOption)) {
+                                mp_menu_manager->nextScreen = 0x21;
                             } else if (joinNet->joinError == 1) {
-                                errorMenu = D_L39_00247914;
-                                func_L39_006872E8(errorMenu, (void *)func_00381FF0(0x12F5), D_L39_002488C0, 4, 0, 0.6f);
-                            } else if (errorMenu = D_L39_00247914, joinNet->joinError == 3) {
-                                func_L39_006872E8(errorMenu, (void *)func_00381FF0(0x12F6), D_L39_002488C0, 4, 0, 0.6f);
+                                errorMenu = mp_menu_manager;
+                                mp_menu_message_box(errorMenu, (void *)text_get(0x12F5), mp_results_empty_text, 4, 0, 0.6f);
+                            } else if (errorMenu = mp_menu_manager, joinNet->joinError == 3) {
+                                mp_menu_message_box(errorMenu, (void *)text_get(0x12F6), mp_results_empty_text, 4, 0, 0.6f);
                             } else {
-                                func_L39_006872E8(errorMenu, (void *)func_00381FF0(0x1FCF), D_L39_002488D0, 4, 0, 0.6f);
+                                mp_menu_message_box(errorMenu, (void *)text_get(0x1FCF), mp_results_blank_text, 4, 0, 0.6f);
                             }
                         }
                     } else {
-                        mapId = D_L39_00241640->level;
-                        if (*D_L39_00241120 >= 2 && mapId <= 0x2D) {
+                        mapId = mp_match_settings_ptr->level;
+                        if (*mp_local_player_count >= 2 && mapId <= 0x2D) {
                             mapId += 10;
                         }
-                        func_L39_0059A578(mapId, 0);
+                        level_request_mp(mapId, 0);
                     }
                     return 1;
                 }
             }
             if (screen->leaving) {
-                choice = func_00381FF0(0x173A);
-                func_L39_006872E8(D_L39_00247914, D_L39_002488C0, (void *)choice, 4, 0, 0.6f);
+                choice = text_get(0x173A);
+                mp_menu_message_box(mp_menu_manager, mp_results_empty_text, (void *)choice, 4, 0, 0.6f);
                 screen->leaving = 0;
             } else {
                 if (event != 5) {
                     return 0;
                 }
-                func_L39_006A7928();
+                mp_results_return_to_city();
             }
         }
     }

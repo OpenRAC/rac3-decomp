@@ -75,14 +75,14 @@ typedef struct {
     u8 *tailDestination;
     u8 head[64];
     u8 tail[64];
-} ReadEdges_00137F50;
+} CdReadEdges;
 extern s32 mp_cd_command_00137F48;
 extern void cd_command_complete(s32 *);
 
 /* cd_finish_read: Copy the two partial cache lines from reply into the read buffer through
  * both cached and uncached addresses. Then report command completion. */
-void cd_finish_read(ReadEdges_00137F50 *reply) {
-    ReadEdges_00137F50 *uncached = (ReadEdges_00137F50 *)((u32)reply | 0x20000000);
+void cd_finish_read(CdReadEdges *reply) {
+    CdReadEdges *uncached = (CdReadEdges *)((u32)reply | 0x20000000);
     u8 *destination;
     u8 *uncachedDestination;
     s32 index;
@@ -117,7 +117,7 @@ typedef struct {
     int waitingThreads;
     u32 attributes;
     u32 option;
-} SemaParam_12AC40;
+} CdSemaphoreParams;
 extern volatile int mp_cd_callback_sema;
 extern volatile int mp_cd_normal_lock;
 extern volatile int mp_cd_special_lock;
@@ -133,7 +133,7 @@ extern int func_00126260();
  * for disc completion callbacks. Clear the busy state. */
 void cd_init_semaphores(void)
 {
-    SemaParam_12AC40 params;
+    CdSemaphoreParams params;
 
     if (mp_cd_normal_lock != -1 && mp_cd_special_lock != -1 && mp_cd_ready_lock != -1) {
         return;

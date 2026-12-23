@@ -1,22 +1,23 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
-typedef struct Node_0066C470 {
+typedef struct NetDestroyMsg {
     s32 f00;
     u8 pad[124];
-} Node_0066C470;
+} NetDestroyMsg;
 
 /* localdecomp:start func_L39_0066C470 */
-extern Node_0066C470 *func_L39_0066C2B8(void);
-extern s32 func_L39_0066C280(s32, void *, s32, void *, Node_0066C470 *);
-extern s32 D_001A5DF8[];
+extern NetDestroyMsg *net_msg_alloc(void);
+extern s32 net_msg_header(s32, void *, s32, void *, NetDestroyMsg *);
+extern s32 net_time[];
 
 /* Queues a destroy message (type 2) for a UID. */
-void func_L39_0066C470(void *uid) {
-    Node_0066C470 *msg;
+void net_msg_send_destroy(void *uid) {
+    NetDestroyMsg *msg;
 
-    msg = func_L39_0066C2B8();
+    msg = net_msg_alloc();
     if (msg != 0) {
-        msg->f00 = func_L39_0066C280(2, uid, D_001A5DF8[0], uid, msg);
+        msg->f00 = net_msg_header(2, uid, net_time[0], uid, msg);
     }
 }
 /* localdecomp:end func_L39_0066C470 */

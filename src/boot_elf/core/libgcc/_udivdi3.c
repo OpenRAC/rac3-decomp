@@ -1,3 +1,4 @@
+#include "names/boot_elf.h"
 /* boot_elf: libgcc, L_udivdi3 module (__udivdi3). From GCC 2.95.2's
    gcc/libgcc2.c, built the way Sony's prebuilt libgcc.a was: with Sony's ee-
    gcc 2.9-ee-991111 (@ee29 in targets/boot_elf/text_parts.txt). Changes from
@@ -46,7 +47,7 @@ Boston, MA 02111-1307, USA.  */
 /* localdecomp:start func_00127FB0 */
 UDItype __udivmoddi4 ();
 /* __udivdi3 */
-UDItype func_00127FB0 (UDItype n, UDItype d)
+UDItype libgcc_udivdi3 (UDItype n, UDItype d)
 {
   /* boot_elf: Sony's prebuilt libgcc.a was compiled by a 2.9-ee build that
      left a 16-byte dead stack slot here (a spilled register of the inlined

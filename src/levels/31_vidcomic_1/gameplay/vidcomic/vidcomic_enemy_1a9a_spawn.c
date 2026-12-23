@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_31.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L31_003A5958 */
@@ -7,7 +10,7 @@ typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3A5958;
 typedef struct {
     char _p0[0x24];
     f32 f24;
-} C_3A5958;
+} VidcomicEnemy1A9AClass;
 typedef struct {
     f32 health;
     s16 max_health;
@@ -30,31 +33,31 @@ typedef struct {
     s32 i1C8;
     char _p1CC[0x1D4 - 0x1CC];
     s32 i1D4;
-} X_3A5958;
+} VidcomicEnemy1A9AVars;
 typedef struct {
     char _p0[0x10];
     V4_3A5958 v10;
     char _p20[4];
-    C_3A5958 *f24;
+    VidcomicEnemy1A9AClass *f24;
     char _p28[4];
     f32 f2C;
     u8 f30;
     char _p31;
     s16 s32;
     char _p34[0x68 - 0x34];
-    X_3A5958 *f68;
-} M_3A5958;
+    VidcomicEnemy1A9AVars *f68;
+} VidcomicEnemy1A9AMoby;
 
-extern M_3A5958 *func_003C24B0(s32, s32);
-extern void func_L31_003A55A0(M_3A5958 *, s32);
+extern VidcomicEnemy1A9AMoby *moby_spawn(s32, s32);
+extern void vidcomic_enemy_enter_state(VidcomicEnemy1A9AMoby *, s32);
 
 /* Spawns a vid-comic enemy of class 0x1A9A at pos with cuboid a1, filling in default health and
    damage, and returns it, or 0 if no moby slot is free. */
-M_3A5958 *func_L31_003A5958(V4_3A5958 *pos, s32 cuboid) {
-    M_3A5958 *moby;
-    X_3A5958 *pvars;
+VidcomicEnemy1A9AMoby *vidcomic_enemy_1a9a_spawn(V4_3A5958 *pos, s32 cuboid) {
+    VidcomicEnemy1A9AMoby *moby;
+    VidcomicEnemy1A9AVars *pvars;
 
-    moby = func_003C24B0(0x1A9A, 0x1E0);
+    moby = moby_spawn(0x1A9A, 0x1E0);
     if (moby == 0) {
         return 0;
     }
@@ -79,7 +82,7 @@ M_3A5958 *func_L31_003A5958(V4_3A5958 *pos, s32 cuboid) {
     pvars->i1B0 = -1;
     pvars->i1C8 = 0;
     pvars->i1C0 = 0;
-    func_L31_003A55A0(moby, 0);
+    vidcomic_enemy_enter_state(moby, 0);
     return moby;
 }
 /* localdecomp:end func_L31_003A5958 */

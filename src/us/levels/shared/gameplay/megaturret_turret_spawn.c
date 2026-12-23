@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0032F8E8 (src/levels/shared/L01_0032F800.c). */
 #include "common.h"
 #include "vu0.h"
@@ -7,12 +8,12 @@ extern void func_00388830(void *, void *, f32);
 /* localdecomp:start func_L01_0032F3D8 */
 typedef int s128_0032F8E8 __attribute__((mode(TI)));
 
-extern s32 D_001A71A0[];
+extern s32 hero_moby[];
 extern s32 D_L01_001DCF08_0032F3D8;
 __asm__(".extern D_L01_001DCF08_0032F3D8, 4");
 extern u8 *func_003BCFB0(s32, s32);
 extern void func_00388BD0(void *, void *);
-extern void func_L01_004C41E8(void *, void *);
+extern void gravity_up(void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
 extern f32 func_00388730(void *, void *);
@@ -21,12 +22,12 @@ extern void func_003886E8(void *, void *, f32);
 extern f32 func_00388960(f32);
 extern void func_003890D8(void *, void *);
 extern void func_00388EB8(void *, void *, void *);
-extern s32 func_L01_004C4548(s32, s32);
+extern s32 joint_layer_alloc(s32, s32);
 extern void func_003BD360(void *);
-extern s32 func_L01_004C4A18(u8 *, s32, f32, f32, f32);
+extern s32 projectile_curve_acquire(u8 *, s32, f32, f32, f32);
 extern void func_003C26C8(void *);
 
-u8 *func_L01_0032F3D8(u8 *self, s128_0032F8E8 *pos, s128_0032F8E8 *rot) {
+u8 *megaturret_turret_spawn_us(u8 *self, s128_0032F8E8 *pos, s128_0032F8E8 *rot) {
     f32 tmp[4];
     f32 a[4];
     f32 c[4];
@@ -45,8 +46,8 @@ u8 *func_L01_0032F3D8(u8 *self, s128_0032F8E8 *pos, s128_0032F8E8 *rot) {
         v = *(u8 **)(m + 0x68);
         *(s128_0032F8E8 *)(m + 0x10) = *pos;
         *(s128_0032F8E8 *)v = *rot;
-        func_00388BD0(m + 0xC0, D_001A71A0[0] + 0xF0);
-        func_L01_004C41E8(p, tmp);
+        func_00388BD0(m + 0xC0, hero_moby[0] + 0xF0);
+        gravity_up(p, tmp);
         func_00388830(a, m + 0xE0, 1.0f);
         func_00388758(b, a, tmp);
         h = func_00388730(a, tmp) * 0.5f;
@@ -68,12 +69,12 @@ u8 *func_L01_0032F3D8(u8 *self, s128_0032F8E8 *pos, s128_0032F8E8 *rot) {
         *(s32 *)(v + 0x40) = cnt;
         *(s128_0032F8E8 *)(v + 0x20) = *(s128_0032F8E8 *)(v + 0x10);
         *(f32 *)(v + 0x58) = 0.0261799414f;
-        *(s32 *)(v + 0x48) = func_L01_004C4548((s32)m, 0);
+        *(s32 *)(v + 0x48) = joint_layer_alloc((s32)m, 0);
         if (*(s32 *)(v + 0x48) == -1) {
             func_003BD360(m);
             return 0;
         }
-        *(s8 *)(v + 0x4F) = func_L01_004C4A18(m, 0, 1.0f, 1.0f, 1.0f);
+        *(s8 *)(v + 0x4F) = projectile_curve_acquire(m, 0, 1.0f, 1.0f, 1.0f);
         *(s8 *)(v + 0x4E) = -1;
         *(s32 *)(v + 0x70) = 0;
         func_003C26C8(m);

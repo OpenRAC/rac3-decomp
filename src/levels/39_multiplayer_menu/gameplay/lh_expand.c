@@ -1,27 +1,28 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_004BCDE0.c, which this file was cut from */
-typedef struct S_004BCDE0 {
+typedef struct LhashRetrieveView {
     u8 _00[0x88];
     long f88;
     long f90;
     u8 _98[8];
     s32 fA0;
-} S_004BCDE0;
-extern s32 **func_L39_004BD178(S_004BCDE0 *, s32, s32 *);
+} LhashRetrieveView;
+extern s32 **lh_find_slot(LhashRetrieveView *, s32, s32 *);
 
 /* localdecomp:start func_L39_004BCED8 */
-extern void *func_L39_004BEF00(void *, s32, s32);
+extern void *crypto_realloc(void *, s32, s32);
 extern unsigned long func_130D30(unsigned long, unsigned long);
 
-typedef struct HashNode_004BCED8 {
+typedef struct LhashExpandNode {
     s32 pad0;
-    struct HashNode_004BCED8 *next;
+    struct LhashExpandNode *next;
     unsigned long key;
-} HashNode_004BCED8;
+} LhashExpandNode;
 
-typedef struct HashTable_004BCED8 {
-    HashNode_004BCED8 **buckets;
+typedef struct LhashExpandTable {
+    LhashExpandNode **buckets;
     s32 pad4;
     s32 pad8;
     s32 count;
@@ -35,15 +36,15 @@ typedef struct HashTable_004BCED8 {
     unsigned long shrinks;
     u8 pad58[0xA0 - 0x58];
     s32 fails;
-} HashTable_004BCED8;
+} LhashExpandTable;
 
 /* lh_expand: Split the next bucket of table. Grow its bucket array at the end of a split round. */
-void func_L39_004BCED8(HashTable_004BCED8 *table) {
+void lh_expand(LhashExpandTable *table) {
     u32 split;
-    HashNode_004BCED8 **new_bucket;
-    HashNode_004BCED8 **link;
-    HashNode_004BCED8 *node;
-    HashNode_004BCED8 **buckets;
+    LhashExpandNode **new_bucket;
+    LhashExpandNode **link;
+    LhashExpandNode *node;
+    LhashExpandNode **buckets;
     u32 newsize;
     u32 i;
     unsigned long size;
@@ -67,7 +68,7 @@ void func_L39_004BCED8(HashTable_004BCED8 *table) {
     }
     if (table->p >= table->maxp) {
         newsize = table->size * 2;
-        buckets = func_L39_004BEF00(table->buckets, table->size * 8, table->size * 4);
+        buckets = crypto_realloc(table->buckets, table->size * 8, table->size * 4);
         if (buckets == 0) {
             table->p = 0;
             table->fails++;
@@ -86,15 +87,15 @@ void func_L39_004BCED8(HashTable_004BCED8 *table) {
 /* localdecomp:end func_L39_004BCED8 */
 
 /* localdecomp:start func_L39_004BD050 */
-extern void *func_L39_004BEF00(void *, s32, s32);
-typedef struct HashNode_004BD050 {
+extern void *crypto_realloc(void *, s32, s32);
+typedef struct LhashContractNode {
     s32 pad0;
-    struct HashNode_004BD050 *next;
+    struct LhashContractNode *next;
     unsigned long key;
-} HashNode_004BD050;
+} LhashContractNode;
 
-typedef struct HashTable_004BD050 {
-    HashNode_004BD050 **buckets;
+typedef struct LhashContractTable {
+    LhashContractNode **buckets;
     s32 pad4;
     s32 pad8;
     s32 count;
@@ -106,19 +107,19 @@ typedef struct HashTable_004BD050 {
     unsigned long shrinks;
     u8 pad58[0xA0 - 0x58];
     s32 fails;
-} HashTable_004BD050;
+} LhashContractTable;
 
 /* lh_contract: Merge the last active bucket of table and shrink the array when a split round is
  * undone. */
-void func_L39_004BD050(HashTable_004BD050 *table) {
-    HashNode_004BD050 *last;
-    HashNode_004BD050 *node;
-    HashNode_004BD050 **buckets;
+void lh_contract(LhashContractTable *table) {
+    LhashContractNode *last;
+    LhashContractNode *node;
+    LhashContractNode **buckets;
 
     last = table->buckets[table->p + table->maxp - 1];
     table->buckets[table->p + table->maxp - 1] = 0;
     if (table->p == 0) {
-        buckets = func_L39_004BEF00(table->buckets, (table->size >> 1) * 4, table->size * 4);
+        buckets = crypto_realloc(table->buckets, (table->size >> 1) * 4, table->size * 4);
         if (buckets == 0) {
             table->fails++;
             return;
@@ -146,13 +147,13 @@ void func_L39_004BD050(HashTable_004BD050 *table) {
 /* localdecomp:end func_L39_004BD050 */
 
 /* localdecomp:start func_L39_004BD178 */
-typedef struct HashNode_004BD178 {
+typedef struct LhashFindNode {
     void *key;
-    struct HashNode_004BD178 *next;
+    struct LhashFindNode *next;
     unsigned long hash;
-} HashNode_004BD178;
+} LhashFindNode;
 typedef struct {
-    HashNode_004BD178 **buckets;
+    LhashFindNode **buckets;
     s32 (*cmp)(void *, void *);
     unsigned long (*hashfn)(void *);
     char _pC[4];
@@ -164,21 +165,21 @@ typedef struct {
     long comparisons;
     char _p68[0x98 - 0x68];
     long hash_comparisons;
-} HashTable_004BD178;
+} LhashFindTable;
 
 extern unsigned long func_130D30(unsigned long, unsigned long);
 
 /* lh_find_slot: Hash lookup into hash_out and walk the matching bucket of table. Return the link
  * to the node or insertion point. */
-s32 **func_L39_004BD178(S_004BCDE0 *table, s32 lookup, s32 *hash_out) {
-    HashTable_004BD178 *h = (HashTable_004BD178 *)table;
+s32 **lh_find_slot(LhashRetrieveView *table, s32 lookup, s32 *hash_out) {
+    LhashFindTable *h = (LhashFindTable *)table;
     void *key = (void *)lookup;
     unsigned long *hashp = (unsigned long *)hash_out;
     unsigned long hash;
     unsigned long bucket;
     s32 (*cmp)(void *, void *);
-    HashNode_004BD178 **slot;
-    HashNode_004BD178 *n;
+    LhashFindNode **slot;
+    LhashFindNode *n;
 
     hash = h->hashfn(key);
     h->hash_calls++;

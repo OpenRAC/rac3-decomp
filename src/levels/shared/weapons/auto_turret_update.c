@@ -1,21 +1,24 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_04.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L04_003E20D0 */
-extern s32 func_L01_004561B8(void *);
-extern s32 func_0038CAD0(void *);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern s32 func_L04_003E2550(s32, u8 *, s32);
-extern f32 func_00382538(void);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern void func_L04_003E26C8(void *, u8 *);
-extern s32 func_L01_0044E1B8(void *, f32);
-extern void func_L04_003E2818(void *, u8 *);
-extern void func_L04_003E25F8(void *, u8 *);
-extern void func_L01_004450F0(void *, s32, s32);
+extern s32 moby_state_entered(void *);
+extern s32 timer_tick(void *);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern s32 colour_lerp(s32, s32, f32);
+extern s32 auto_turret_find_target(s32, u8 *, s32);
+extern f32 rand_angle(void);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern void auto_turret_aim(void *, u8 *);
+extern s32 anim_frame_reached(void *, f32);
+extern void auto_turret_fire(void *, u8 *);
+extern void auto_turret_joints_update(void *, u8 *);
+extern void moby_set_state(void *, s32, s32);
 __asm__(".extern D_L04_001DF030, 4");
 __asm__(".extern D_L04_001DF034, 4");
 __asm__(".extern D_L04_001DF038, 4");
@@ -24,21 +27,21 @@ __asm__(".extern D_L04_001DF044, 4");
 __asm__(".extern D_L04_001DF048, 4");
 __asm__(".extern D_L04_001DF05C, 4");
 __asm__(".extern D_L04_001DF060, 4");
-extern s32 D_L04_001DF030;
-extern s32 D_L04_001DF034;
-extern s32 D_L04_001DF038;
-extern s32 D_L04_001DF03C;
-extern s32 D_L04_001DF044;
-extern s32 D_L04_001DF048;
-extern f32 D_L04_001DF05C;
-extern f32 D_L04_001DF060;
+extern s32 auto_turret_idle_colour;
+extern s32 auto_turret_active_colour;
+extern s32 auto_turret_idle_time;
+extern s32 auto_turret_spin_up_time;
+extern s32 auto_turret_sweep_time_min;
+extern s32 auto_turret_sweep_time_max;
+extern f32 auto_turret_sweep_pitch_min;
+extern f32 auto_turret_sweep_pitch_max;
 
 typedef struct {
     u8 pad_0[0x60];
     s32 timer;              /* 0x60 */
     f32 aim_yaw;            /* 0x64 */
     f32 aim_pitch;          /* 0x68 */
-} V_003E20D0;
+} AutoTurretVars;
 
 typedef struct {
     u8 pad_0[0x20];
@@ -50,109 +53,109 @@ typedef struct {
     u8 pad_4C[0x60 - 0x4C];
     u8 anim_flags;          /* 0x60 */
     u8 pad_61[0x68 - 0x61];
-    V_003E20D0 *pvar;       /* 0x68 */
+    AutoTurretVars *pvar;       /* 0x68 */
     u8 pad_6C[0x78 - 0x6C];
     s32 color;              /* 0x78 */
-} M_003E20D0;
+} AutoTurretMoby;
 
 /* Update for a small automatic turret: it idles (state 2), spins up (3), sweeps to random yaws
    while searching (4) and, with a target (6), aims at it and fires when the animation reaches
    its middle. */
-void func_L04_003E20D0(M_003E20D0 *moby) {
-    V_003E20D0 *pvars = moby->pvar;
+void auto_turret_update(AutoTurretMoby *moby) {
+    AutoTurretVars *pvars = moby->pvar;
     f32 spin_fraction;
 
     switch (moby->state) {
     case 1:
         break;
     case 2:
-        if (func_L01_004561B8(moby))
-            pvars->timer = D_L04_001DF038;
-        if (func_0038CAD0(&pvars->timer)) {
-            func_L01_004450F0(moby, 3, -1);
+        if (moby_state_entered(moby))
+            pvars->timer = auto_turret_idle_time;
+        if (timer_tick(&pvars->timer)) {
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 3:
-        if (func_L01_004561B8(moby)) {
-            pvars->timer = D_L04_001DF03C;
-            func_003C3A10(moby, 1, 0, 0);
+        if (moby_state_entered(moby)) {
+            pvars->timer = auto_turret_spin_up_time;
+            moby_anim_blend(moby, 1, 0, 0);
             moby->anim_speed = 0.25f;
         }
         if (moby->cur_seq == 1 && (moby->anim_flags & 2))
-            func_003C3A10(moby, 2, 0, 0);
-        if (func_0038CAD0(&pvars->timer) && moby->cur_seq != 1) {
-            moby->color = D_L04_001DF034;
-            pvars->aim_pitch = D_L04_001DF060 * 0.017453292f;
-            func_L01_004450F0(moby, 4, -1);
+            moby_anim_blend(moby, 2, 0, 0);
+        if (timer_tick(&pvars->timer) && moby->cur_seq != 1) {
+            moby->color = auto_turret_active_colour;
+            pvars->aim_pitch = auto_turret_sweep_pitch_max * 0.017453292f;
+            moby_set_state(moby, 4, -1);
         } else {
-            spin_fraction = 1.0f - (f32)pvars->timer / (f32)D_L04_001DF03C;
-            moby->color = func_0038DBD8(D_L04_001DF030, D_L04_001DF034, spin_fraction);
-            pvars->aim_pitch = spin_fraction * (D_L04_001DF060 * 0.017453292f);
+            spin_fraction = 1.0f - (f32)pvars->timer / (f32)auto_turret_spin_up_time;
+            moby->color = colour_lerp(auto_turret_idle_colour, auto_turret_active_colour, spin_fraction);
+            pvars->aim_pitch = spin_fraction * (auto_turret_sweep_pitch_max * 0.017453292f);
         }
         break;
     case 4:
-        if (func_L01_004561B8(moby)) {
-            func_003C3A10(moby, 2, 0, 5);
-            pvars->timer = D_L04_001DF044;
+        if (moby_state_entered(moby)) {
+            moby_anim_blend(moby, 2, 0, 5);
+            pvars->timer = auto_turret_sweep_time_min;
         }
-        if (func_L04_003E2550((s32)moby, (u8 *)pvars, 0)) {
-            func_L01_004450F0(moby, 6, -1);
-        } else if (func_0038CAD0(&pvars->timer)) {
-            pvars->aim_yaw = func_00382538();
-            pvars->aim_pitch = func_003824E0(D_L04_001DF05C * 0.017453292f, D_L04_001DF060 * 0.017453292f);
-            pvars->timer = func_00382498(D_L04_001DF044, D_L04_001DF048);
+        if (auto_turret_find_target((s32)moby, (u8 *)pvars, 0)) {
+            moby_set_state(moby, 6, -1);
+        } else if (timer_tick(&pvars->timer)) {
+            pvars->aim_yaw = rand_angle();
+            pvars->aim_pitch = rand_range(auto_turret_sweep_pitch_min * 0.017453292f, auto_turret_sweep_pitch_max * 0.017453292f);
+            pvars->timer = rand_int(auto_turret_sweep_time_min, auto_turret_sweep_time_max);
         }
         break;
     case 5:
         break;
     case 6:
-        if (func_L01_004561B8(moby))
-            func_003C3A10(moby, 3, 5, 5);
-        if (!func_L04_003E2550((s32)moby, (u8 *)pvars, 1)) {
-            func_L01_004450F0(moby, 4, -1);
+        if (moby_state_entered(moby))
+            moby_anim_blend(moby, 3, 5, 5);
+        if (!auto_turret_find_target((s32)moby, (u8 *)pvars, 1)) {
+            moby_set_state(moby, 4, -1);
         } else {
-            func_L04_003E26C8(moby, (u8 *)pvars);
-            if (func_L01_0044E1B8(moby, 0.5f))
-                func_L04_003E2818(moby, (u8 *)pvars);
+            auto_turret_aim(moby, (u8 *)pvars);
+            if (anim_frame_reached(moby, 0.5f))
+                auto_turret_fire(moby, (u8 *)pvars);
         }
         break;
     }
-    func_L04_003E25F8(moby, (u8 *)pvars);
+    auto_turret_joints_update(moby, (u8 *)pvars);
 }
 /* localdecomp:end func_L04_003E20D0 */
 
 /* localdecomp:start func_L04_003E2390 */
-extern u8 *func_003C24B0(s32, s32);
-extern void func_0038CB78(void *, s32, s32);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_0038D308(void *, void *);
-extern void func_L01_004450F0(void *, s32, s32);
+extern u8 *moby_spawn(s32, s32);
+extern void fill_words(void *, s32, s32);
+extern f32 angle_add(f32, f32);
+extern void mat3_from_euler_vu0(void *, void *);
+extern void moby_set_state(void *, s32, s32);
 __asm__(".extern D_L04_001DF040, 4");
 __asm__(".extern D_L04_001DF030, 4");
 __asm__(".extern D_L04_001DF064, 4");
-extern f32 D_L04_001DF040;
-extern s32 D_L04_001DF030;
-extern f32 D_L04_001DF064;
+extern f32 auto_turret_yaw_offset;
+extern s32 auto_turret_idle_colour;
+extern f32 auto_turret_default_shot_damage;
 /* Spawns the automatic turret (class 0x1B29) at a position and rotation and stores its search
    and attack settings. Returns the moby, or 0 if none could be spawned. */
-u8 *func_L04_003E2390(s32 owner, u128_t *pos, u128_t *rot, s32 search_arg, s32 attack_arg, f32 search_range, f32 attack_range, f32 shot_value) {
+u8 *auto_turret_spawn(s32 owner, u128_t *pos, u128_t *rot, s32 search_arg, s32 attack_arg, f32 search_range, f32 attack_range, f32 shot_value) {
     u8 *moby;
     u8 *pvars;
     u8 *moby_rot;
-    moby = func_003C24B0(0x1B29, 0x200);
+    moby = moby_spawn(0x1B29, 0x200);
     if (moby != 0) {
         *(s32 *)(moby + 0xB8) = owner;
         *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 2.0f;
         *(u16 *)(moby + 0x34) |= 0x20;
         pvars = *(u8 **)(moby + 0x68);
         *(u8 **)(pvars + 0xC) = pvars + 0x30;
-        func_0038CB78(pvars + 0x30, 0, 0x20);
+        fill_words(pvars + 0x30, 0, 0x20);
         *(u128_t *)(moby + 0x10) = *pos;
         moby_rot = moby + 0xF0;
         *(u128_t *)moby_rot = *rot;
-        *(f32 *)(moby + 0xF8) = func_0038DAB8(*(f32 *)(moby + 0xF8), D_L04_001DF040 * 0.017453292f);
-        func_0038D308(moby + 0xC0, moby_rot);
-        *(s32 *)(moby + 0x78) = D_L04_001DF030;
+        *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), auto_turret_yaw_offset * 0.017453292f);
+        mat3_from_euler_vu0(moby + 0xC0, moby_rot);
+        *(s32 *)(moby + 0x78) = auto_turret_idle_colour;
         *(s32 *)(pvars + 0x50) = search_arg;
         *(f32 *)(pvars + 0x54) = search_range;
         *(s32 *)(pvars + 0x58) = attack_arg;
@@ -162,11 +165,11 @@ u8 *func_L04_003E2390(s32 owner, u128_t *pos, u128_t *rot, s32 search_arg, s32 a
         if (shot_value != *(f32 *)(pvars + 0x68))
             *(f32 *)(pvars + 0x6C) = shot_value;
         else
-            *(f32 *)(pvars + 0x6C) = D_L04_001DF064;
-        func_0038CB78(pvars + 0x70, 0, 0x80);
-        func_0038CB78(pvars + 0xF0, 0, 0x80);
-        func_0038CB78(pvars + 0x170, 0, 0x80);
-        func_L01_004450F0(moby, 1, -1);
+            *(f32 *)(pvars + 0x6C) = auto_turret_default_shot_damage;
+        fill_words(pvars + 0x70, 0, 0x80);
+        fill_words(pvars + 0xF0, 0, 0x80);
+        fill_words(pvars + 0x170, 0, 0x80);
+        moby_set_state(moby, 1, -1);
     }
     return moby;
 }

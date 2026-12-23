@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L39_006461B0. */
@@ -9,12 +11,12 @@ typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_006461B0;
 extern s32 D_001A5E5C __attribute__((section(".data")));
 extern const f32 D_001DAA30_sda;
 extern f32 D_L39_002462C4;
-extern s32 D_L39_002412AC;
+extern s32 frame_count_mp_us;
 extern u8 D_L39_0049C990[];
-extern u8 D_L39_0025F860[];
+extern u8 coll_hit_point_mp_us[];
 
-extern void func_L39_006440C0(u8 *a, u8 *b);
-extern s32 func_L39_00637548(void *);
+extern void hero_hand_item_show_settled_mp(u8 *a, u8 *b);
+extern s32 hero_camera_option_active_mp_us(void *);
 extern void func_003C26C8(void *);
 extern void func_00388E38(void *, void *);
 extern void func_00388E58(void *, void *);
@@ -50,7 +52,7 @@ void func_L39_00643980(u8 *a) {
         return;
     }
     if (*(s16 *)(m + 0xAA) == 0x18AB) {
-        func_L39_006440C0(a, m);
+        hero_hand_item_show_settled_mp(a, m);
         return;
     }
     st = -1;
@@ -95,7 +97,7 @@ void func_L39_00643980(u8 *a) {
     *(f32 *)(a + 0x1320) = func_00389380(*(f32 *)(a + 0x1320), *(f32 *)(a + 0x1324));
     pos.z += func_00388978(*(f32 *)(a + 0x1320)) * 0.02f;
     func_003888F0(m + 0x10, &pos, mtx);
-    if (func_L39_00637548(a) == 0) {
+    if (hero_camera_option_active_mp_us(a) == 0) {
         vec_add_ab(m + 0x10, m + 0x10, a + 0x180);
     }
     func_00388BF0(rot, ent + 0x10);
@@ -111,7 +113,7 @@ void func_L39_00643980(u8 *a) {
         *(u16 *)(m + 0x34) &= 0xFFFE;
     }
     func_003C26C8(m);
-    if (((u8)D_L39_002412AC ^ 1) & 1) {
+    if (((u8)frame_count_mp_us ^ 1) & 1) {
         f32 s = 0.0009765625f;
         f32 h = *(f32 *)(m + 0xC) * s;
 
@@ -119,7 +121,7 @@ void func_L39_00643980(u8 *a) {
         func_00388830(&vA0, m + 0xD0, h * -1.2f);
         vec_add_ab(&vA0, &vA0, &v90);
         if (func_003CE740(*(void **)(a + 0x2530), &vA0, 0, *(void **)(a + 0x2524), 0)) {
-            *(f32 *)(a + 0x131C) = *(f32 *)(a + 0x1318) - h + func_003887C8(D_L39_0025F860, &v90);
+            *(f32 *)(a + 0x131C) = *(f32 *)(a + 0x1318) - h + func_003887C8(coll_hit_point_mp_us, &v90);
             if (*(f32 *)(a + 0x131C) > 0.0f) {
                 *(f32 *)(a + 0x131C) = 0.0f;
             } else if (*(f32 *)(a + 0x131C) < -1.5f) {

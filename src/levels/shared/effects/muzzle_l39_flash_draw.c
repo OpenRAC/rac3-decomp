@@ -1,27 +1,29 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     u128_t v0, v1, v2;
     u128_t matrix[3];
-} Local_51FC18;
+} DomeBlastOrientation;
 
 typedef struct __attribute__((packed)) { s32 values[2]; } Pair;
 
 /* declared by functions of L39_0051F740.c, which this file was cut from */
-extern void func_0038CF68(void *, void *, f32);
+extern void vec_set_length(void *, void *, f32);
 
 /* localdecomp:start func_L39_00521FE0 */
-extern s32 func_0038CB00(void *);
-extern void func_L39_00521DE8(void *);
-extern f32 func_L39_005B44C8(void);
-extern f32 func_L39_005B4410(f32, f32);
-extern void func_003D9508(void *, s32, u32, s32, f32, f32, f32);
+extern s32 timer_tick_short(void *);
+extern void mp_twin_gun_flash_quad_draw(void *);
+extern f32 rand_angle_mp(void);
+extern f32 rand_range_mp(f32, f32);
+extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
 
 /* Draw callback for a live moby of class 0x1094: while the timer at pvar +0x50 runs, draws its
-   quad twice (func_L39_00521DE8) and layered orange and white billboards, probably a muzzle
+   quad twice (`mp_twin_gun_flash_quad_draw`) and layered orange and white billboards, probably a muzzle
    flash. The flag at pvar +0x64 picks which of two points they are drawn at. */
-void func_L39_00521FE0(char *moby)
+void muzzle_l39_flash_draw(char *moby)
 {
     char *pvars;
 
@@ -36,21 +38,21 @@ void func_L39_00521FE0(char *moby)
     pvars = *(char **)(moby + 0x68);
     if (pvars == 0)
         return;
-    if (func_0038CB00(pvars + 0x50) != 0)
+    if (timer_tick_short(pvars + 0x50) != 0)
         return;
-    func_L39_00521DE8(moby);
-    func_L39_00521DE8(moby);
+    mp_twin_gun_flash_quad_draw(moby);
+    mp_twin_gun_flash_quad_draw(moby);
     if (*(s16 *)(pvars + 0x64) != 0) {
-        func_003D9508(pvars, 0x31, 0x3F204090, 1, 0.6f, 0.0f, func_L39_005B44C8());
-        func_003D9508(pvars, 0x31, 0x3F204090, 1, 0.6f, 0.0f, func_L39_005B44C8());
-        func_003D9508(pvars, 0xB, 0x3F204090, 1, 0.6f, 0.08f, 0.0f);
-        func_003D9508(pvars, 0x41, 0x3F909090, 1, 0.75f, 0.0f, func_L39_005B4410(30.0f, 60.0f) * 0.017453292f);
+        fx_billboard(pvars, 0x31, 0x3F204090, 1, 0.6f, 0.0f, rand_angle_mp());
+        fx_billboard(pvars, 0x31, 0x3F204090, 1, 0.6f, 0.0f, rand_angle_mp());
+        fx_billboard(pvars, 0xB, 0x3F204090, 1, 0.6f, 0.08f, 0.0f);
+        fx_billboard(pvars, 0x41, 0x3F909090, 1, 0.75f, 0.0f, rand_range_mp(30.0f, 60.0f) * 0.017453292f);
     } else {
         char *second_point = pvars + 0x10;
-        func_003D9508(second_point, 0x31, 0x3F204090, 1, 0.6f, 0.0f, func_L39_005B44C8());
-        func_003D9508(second_point, 0x31, 0x3F204090, 1, 0.6f, 0.0f, func_L39_005B44C8());
-        func_003D9508(second_point, 0xB, 0x3F204090, 1, 0.6f, 0.08f, 0.0f);
-        func_003D9508(second_point, 0x41, 0x3F909090, 1, 0.75f, 0.0f, func_L39_005B4410(30.0f, 60.0f) * 0.017453292f);
+        fx_billboard(second_point, 0x31, 0x3F204090, 1, 0.6f, 0.0f, rand_angle_mp());
+        fx_billboard(second_point, 0x31, 0x3F204090, 1, 0.6f, 0.0f, rand_angle_mp());
+        fx_billboard(second_point, 0xB, 0x3F204090, 1, 0.6f, 0.08f, 0.0f);
+        fx_billboard(second_point, 0x41, 0x3F909090, 1, 0.75f, 0.0f, rand_range_mp(30.0f, 60.0f) * 0.017453292f);
     }
 }
 /* localdecomp:end func_L39_00521FE0 */
@@ -58,14 +60,14 @@ void func_L39_00521FE0(char *moby)
 LINKER_REMNANT("asm/levels", func_L39_00522248);
 
 /* localdecomp:start func_L39_00522260 */
-typedef struct { f32 x, y, z; } V3_00522248;
+typedef struct { f32 x, y, z; } MuzzleFlashVec3;
 typedef struct { f32 x, y, z, w; } V4_00522248 __attribute__((aligned(16)));
 
 /* Answers a message of type 8 (msg[3]) with the moby's firing data: a position at msg +0xC (from
    one of two pvar points, chosen by the flag at +0x64), the vector at pvar +0x20 at msg +0x18,
    and the word at +0x5C at msg +8. When pvar +0x70 holds a moby, the position is replaced by the
    offset from that moby to the point at pvar +0x40. */
-void func_L39_00522260(u8 *moby, u8 *msg) {
+void muzzle_l39_flash_fire_data_reply(u8 *moby, u8 *msg) {
     u8 *pvars;
     u8 *linked_moby;
     V4_00522248 offset;
@@ -74,24 +76,24 @@ void func_L39_00522260(u8 *moby, u8 *msg) {
         pvars = *(u8 **)(moby + 0x68);
         if (*(s16 *)(pvars + 0x64) != 0) {
             {
-                V3_00522248 *a = (V3_00522248 *)(msg + 0xC);
-                V3_00522248 *b = (V3_00522248 *)(pvars + 0x10);
+                MuzzleFlashVec3 *a = (MuzzleFlashVec3 *)(msg + 0xC);
+                MuzzleFlashVec3 *b = (MuzzleFlashVec3 *)(pvars + 0x10);
                 a->x = b->x;
                 a->y = b->y;
                 a->z = b->z;
             }
         } else {
             {
-                V3_00522248 *a = (V3_00522248 *)(msg + 0xC);
-                V3_00522248 *b = (V3_00522248 *)pvars;
+                MuzzleFlashVec3 *a = (MuzzleFlashVec3 *)(msg + 0xC);
+                MuzzleFlashVec3 *b = (MuzzleFlashVec3 *)pvars;
                 a->x = b->x;
                 a->y = b->y;
                 a->z = b->z;
             }
         }
         {
-            V3_00522248 *a = (V3_00522248 *)(msg + 0x18);
-            V3_00522248 *b = (V3_00522248 *)(pvars + 0x20);
+            MuzzleFlashVec3 *a = (MuzzleFlashVec3 *)(msg + 0x18);
+            MuzzleFlashVec3 *b = (MuzzleFlashVec3 *)(pvars + 0x20);
             a->x = b->x;
             a->y = b->y;
             a->z = b->z;
@@ -106,8 +108,8 @@ void func_L39_00522260(u8 *moby, u8 *msg) {
                 "sqc2 $vf1, 0(%0)\n"
                 : : "r"(&offset), "r"(pvars), "r"(linked_moby) : "memory");
             {
-                V3_00522248 *a = (V3_00522248 *)(msg + 0xC);
-                V3_00522248 *b = (V3_00522248 *)&offset;
+                MuzzleFlashVec3 *a = (MuzzleFlashVec3 *)(msg + 0xC);
+                MuzzleFlashVec3 *b = (MuzzleFlashVec3 *)&offset;
                 a->x = b->x;
                 a->y = b->y;
                 a->z = b->z;

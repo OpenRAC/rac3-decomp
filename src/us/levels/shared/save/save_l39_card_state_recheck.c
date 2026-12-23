@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_005A35F0 */
 typedef struct {
@@ -7,13 +8,13 @@ typedef struct {
     s32 current;
 } State_L39_005A35F0;
 
-extern State_L39_005A35F0 D_001A4560;
+extern State_L39_005A35F0 mp_memcard_block_us;
 
-/* Sets the previous and current values of the global state record D_001A4560 to -1 and sets the
+/* Sets the previous and current values of the global state record `mp_memcard_block_us` to -1 and sets the
  * global at 0x240578 to 6. */
-void func_L39_005A35F0(void) {
-    D_001A4560.previous = -1;
+void save_l39_card_state_recheck(void) {
+    mp_memcard_block_us.previous = -1;
     *(s32 *)0x00240578 = 6;
-    D_001A4560.current = -1;
+    mp_memcard_block_us.current = -1;
 }
 /* localdecomp:end func_L39_005A35F0 */

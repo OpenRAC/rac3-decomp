@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
 
 #include "structs/moby.h"
 #include "vu0.h"
@@ -15,19 +16,19 @@ typedef struct {
     u8 b16;
     u8 b17;
 } R_003A5E00;
-extern s32 D_L07_001DE410;
+extern s32 whip_startup_frame_count_us;
 __asm__(".extern D_L07_001DE410, 4");
-extern f32 D_L07_001DE418;
+extern f32 whip_startup_velocity_scale_us;
 __asm__(".extern D_L07_001DE418, 4");
-extern void func_L07_003A62C8(R_003A5E00 *, f32, void *, void *);
-extern void func_L07_003A61F8(void *, void *, s32, s32, f32);
+extern void whip_shape_lerp(R_003A5E00 *, f32, void *, void *);
+extern void whip_constrain_points(void *, void *, s32, s32, f32);
 extern void func_U_0040CA00(void *, void *, f32);
 extern void func_U_0040C7A0(void *, void *, f32);
 extern void func_U_0044D078(struct Moby *, void *, s32, s32);
 extern void func_U_0040CBE0(void *, void *, void *);
 extern f32 func_U_0040C8A0(void *);
 
-void func_U_L07_003A5E00(void *object) {
+void whip_simulate_us(void *object) {
     u8 *o = object;
     u8 *s = *(u8 **)(o + 0x68);
     R_003A5E00 r;
@@ -51,9 +52,9 @@ void func_U_L07_003A5E00(void *object) {
     vu0_v4 *q2;
     vu0_v4 *p3;
 
-    func_L07_003A62C8(&r, (f32)*(u16 *)(o + 0x96) * *(f32 *)(s + 0x29C), *(void **)(s + 0x290), *(void **)(s + 0x294));
-    if (*(u16 *)(o + 0x96) < D_L07_001DE410) {
-        r.f8 = D_L07_001DE418;
+    whip_shape_lerp(&r, (f32)*(u16 *)(o + 0x96) * *(f32 *)(s + 0x29C), *(void **)(s + 0x290), *(void **)(s + 0x294));
+    if (*(u16 *)(o + 0x96) < whip_startup_frame_count_us) {
+        r.f8 = whip_startup_velocity_scale_us;
     }
     *(vu0_q *)&t = 0;
     t.z = r.f4;
@@ -86,7 +87,7 @@ void func_U_L07_003A5E00(void *object) {
                 for (;;) {
                     s32 ok;
                     f32 dist = (f32)m * r.f0;
-                    func_L07_003A61F8(p3, p3 + m, jj >= r.b15, jj + m >= r.b15, dist * dist);
+                    whip_constrain_points(p3, p3 + m, jj >= r.b15, jj + m >= r.b15, dist * dist);
                     m++;
                     ok = (jj + m < 20);
                     if (m > r.b17 || !ok) {

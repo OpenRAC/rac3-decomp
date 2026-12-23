@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00464910 (src/levels/shared/L01_00463538.c). */
 #include "common.h"
 #include "vu0.h"
@@ -13,7 +15,7 @@ typedef struct {
     u32 color0, color1;
     u8 spin, flags, generation, duration;
     f32 endsize;
-} Vars_00464910;
+} FireballData;
 typedef struct {
     u8 type, flags, texture, render;
     u32 color;
@@ -21,22 +23,22 @@ typedef struct {
     s16 life;
     f32 size;
     vu0_v4 position;
-    Vars_00464910 vars;
-} Particle_00464910;
+    FireballData vars;
+} FireballParticle;
 extern vu0_v4 D_L01_001E2A40_004613A8;
 __asm__(".extern D_L01_001DFBCC, 16");
-extern f32 D_L01_001DFBCC;
-void func_L01_004613A8(u8 *self) {
+extern f32 frame_load_ratio_l01_us;
+void particle_fireball_update_us(u8 *self) {
     extern void func_003886E8(void *, void *, f32);
     extern f32 func_L01_004408C0_004613A8(f32, f32);
     extern s32 func_L01_00440878_004613A8(s32, s32);
     extern void func_L01_00461128_004613A8(void *, void *, u32, u32, s32, s32, s32, f32, s32, f32);
     extern f32 func_003887C8(void *, void *);
     extern u32 func_003894A0(u32, u32, f32);
-    extern void func_L01_0040BAF0(void *);
+    extern void fast_subtract_rotations_cf(void *);
     extern void func_00388830(void *, void *, f32);
-    Particle_00464910 *p = (Particle_00464910 *)self;
-    Vars_00464910 *s = &p->vars;
+    FireballParticle *p = (FireballParticle *)self;
+    FireballData *s = &p->vars;
     s32 i, second, first;
     u8 *life_pointer;
     u8 *spin_pointer;
@@ -85,7 +87,7 @@ void func_L01_004613A8(u8 *self) {
         } else {
             p->color = func_003894A0(s->color1, s->color0, (f32)p->life / (f32)s->duration);
         }
-        func_L01_0040BAF0(spin_pointer);
+        fast_subtract_rotations_cf(spin_pointer);
         if (func_003883C8(life_pointer)) {
             if (s->flags & 2) {
                 s32 duration = s->duration * 3;
@@ -118,7 +120,7 @@ void func_L01_004613A8(u8 *self) {
             p->color = (p->color & 0xFFFFFF) | ((p->life * 15 / second) << 24);
         }
         life_pointer = (u8 *)&p->life;
-        if (D_L01_001DFBCC > 1.0f) func_003883C8(life_pointer);
+        if (frame_load_ratio_l01_us > 1.0f) func_003883C8(life_pointer);
         if (func_003883C8(life_pointer)) func_003C7CE0(self);
     }
 }

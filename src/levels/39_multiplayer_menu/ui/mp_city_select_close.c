@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 typedef void (*FnVt_006C7F08)(void *, s32, s32);
 
 /* localdecomp:start func_L39_006C8490 */
-extern void func_L39_0068ADC8(void *);
-extern s32 func_L39_0067F168();
+extern void mp_menu_close(void *);
+extern s32 mp_menu_slot_pop();
 
 /* mp_city_select_close: (screen) Close the widgets and invalidate all frame handles for the
  * next visit. */
-void func_L39_006C8490(void *screen) {
-    func_L39_0067F168(screen);
-    func_L39_0068ADC8(screen);
+void mp_city_select_close(void *screen) {
+    mp_menu_slot_pop(screen);
+    mp_menu_close(screen);
     *(s32 *)((u8 *)screen + 0x380) = -1;
     *(s32 *)((u8 *)screen + 0x384) = -1;
     *(s32 *)((u8 *)screen + 0x388) = -1;

@@ -1,11 +1,16 @@
 #include "common.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e001c.h"
+#include "names/levels/single/d_l01_001e0058.h"
+#include "names/levels/single/d_l01_0021de20.h"
 
 typedef struct {
     u8 pad[0x34];
     u16 h34;
     u8 pad36[0x32];
     s32 *w68;
-} Moby_003B3CC0;
+} MissionResultMoby;
 typedef struct {
     u8 pad0[0x10];
     s32 w10;
@@ -13,42 +18,42 @@ typedef struct {
     s32 w1C;
     u8 pad20[0x30 - 0x20];
     s32 w30;
-} S_3B4CC0b;
+} EnemySpawnerCounts;
 typedef struct {
     u8 pad0[0x68];
-    S_3B4CC0b *p68;
-} S_3B4CC0;
+    EnemySpawnerCounts *p68;
+} EnemySpawnerMoby;
 typedef int u128_3B5048 __attribute__((mode(TI)));
-typedef struct { u8 p0[0x10]; s32 w10; u8 p14[0x30]; u16 h44; } C_3B5048;
-typedef struct { u8 p0[0x81]; u8 b81; u16 h82; } V_3B5048;
+typedef struct { u8 p0[0x10]; s32 w10; u8 p14[0x30]; u16 h44; } PoolMobyClass;
+typedef struct { u8 p0[0x81]; u8 b81; u16 h82; } PoolMobySourceVars;
 typedef struct {
-    u8 p0[0x10]; u128_3B5048 pos; u8 b20; u8 b21; u8 p22[2]; C_3B5048 *w24; u8 p28[8];
-    u8 b30; u8 b31; u16 h32; u16 h34; u8 p36[0x32]; V_3B5048 *w68; u8 p6C[0x13]; u8 b7F; u8 p80[0x15]; u8 b95;
+    u8 p0[0x10]; u128_3B5048 pos; u8 b20; u8 b21; u8 p22[2]; PoolMobyClass *w24; u8 p28[8];
+    u8 b30; u8 b31; u16 h32; u16 h34; u8 p36[0x32]; PoolMobySourceVars *w68; u8 p6C[0x13]; u8 b7F; u8 p80[0x15]; u8 b95;
     u8 p96[2]; s32 w98; u8 p9C[0x24]; u8 vC0[0x30]; u128_3B5048 vF0;
-} M_3B5048;
-typedef struct { f32 f0; s16 h4; } A_3B5048;
-typedef struct { s16 h0; s16 h2; u8 b4; u8 b5; u8 b6; u8 p7[0x13]; u8 b1A; u8 p1B[0x1D]; s16 h38; } B_3B5048;
-typedef struct { u8 p0[8]; void *w8; } E_3B5048;
-typedef struct Obj_003B51A0 {
+} PoolMoby;
+typedef struct { f32 f0; s16 h4; } PoolMobyHealth;
+typedef struct { s16 h0; s16 h2; u8 b4; u8 b5; u8 b6; u8 p7[0x13]; u8 b1A; u8 p1B[0x1D]; s16 h38; } PoolMobyTint;
+typedef struct { u8 p0[8]; void *w8; } PoolMobyOwnerLink;
+typedef struct UpdatableMoby {
     u8 pad[0x24];
     s32 w24;
     u8 pad28[0x3C];
-    void (*fn64)(struct Obj_003B51A0 *);
-} Obj_003B51A0;
+    void (*fn64)(struct UpdatableMoby *);
+} UpdatableMoby;
 typedef void (*Fn_003B52B0)(u8 *, s32);
 
-extern void func_L01_004450F0(s32, s32, s32);
-extern u8 *D_L01_001E001C;
-extern void func_L01_003B3368(u8 *a0);
-extern u8 *func_L01_003B3430(u8 *a0);
-extern u8 *D_L01_001E0100[];
-extern void func_L01_004F50C8(u8 *, u8 *, s32, s32);
-extern void func_L01_003EE650(s32);
-extern s32 func_L01_003B3548(u8 *);
+extern void moby_set_state(s32, s32, s32);
+extern u8 *moby_array;
+extern void challenge_round_release_carriers(u8 *a0);
+extern u8 *challenge_next_round(u8 *a0);
+extern u8 *level_cuboids_l01[];
+extern void hero_teleport(u8 *, u8 *, s32, s32);
+extern void camera_fixed_reset(s32);
+extern s32 challenge_round_enemy_total(u8 *);
 
 /* declared by functions of L01_003B2F80.c, which this file was cut from */
-extern void func_L01_004450F0(s32, s32, s32);
-extern void func_L01_003B56B8(u8 *a0, u8 *a1);
+extern void moby_set_state(s32, s32, s32);
+extern void enemy_spawner_init(u8 *a0, u8 *a1);
 
 /* localdecomp:start func_L01_003B56B8 */
 typedef struct {
@@ -77,15 +82,15 @@ typedef struct {
     s32 aE0[4];
     u8 pF0[0x100 - 0xF0];
     s32 a100[4];
-} V_003B56B8;
-extern s16 *D_L01_0021DE20[];
-extern s32 D_L01_001E0058;
+} EnemySpawnerVars;
+extern s16 *moby_groups[];
+extern s32 moby_group_total;
 
 /* Sets up an enemy spawner from its placement data: computes the total spawn budget (-1 for
    endless), counts and compacts its two sets of spawn points, fills in default shares for the
    first set and enters state 1. */
-void func_L01_003B56B8(u8 *self, u8 *pvars) {
-    V_003B56B8 *spawner = (V_003B56B8 *)pvars;
+void enemy_spawner_init(u8 *self, u8 *pvars) {
+    EnemySpawnerVars *spawner = (EnemySpawnerVars *)pvars;
     s16 *entry;
     u8 *member;
     s32 first_set_count;
@@ -101,9 +106,9 @@ void func_L01_003B56B8(u8 *self, u8 *pvars) {
     }
     first_set_count = 0;
     if (spawner->w4 != -1) {
-        entry = D_L01_0021DE20[spawner->w4];
-        while ((spawner->w4 & 0xFF) != 0xFF && spawner->w4 <= D_L01_001E0058 && entry != 0 && (entry[-1] >= 0 || entry == D_L01_0021DE20[spawner->w4])) {
-            member = D_L01_001E001C + ((*(u16 *)entry & 0x7FFF) << 8);
+        entry = moby_groups[spawner->w4];
+        while ((spawner->w4 & 0xFF) != 0xFF && spawner->w4 <= moby_group_total && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[spawner->w4])) {
+            member = moby_array + ((*(u16 *)entry & 0x7FFF) << 8);
             if (member == 0) break;
             first_set_count++;
             entry++;
@@ -118,9 +123,9 @@ void func_L01_003B56B8(u8 *self, u8 *pvars) {
     for (i = 0; i < 4; i++) {
         spawner->a100[i] = 0;
         if (spawner->aD0[i] != -1) {
-            entry = D_L01_0021DE20[spawner->aD0[i]];
-            while ((spawner->aD0[i] & 0xFF) != 0xFF && spawner->aD0[i] <= D_L01_001E0058 && entry != 0 && (entry[-1] >= 0 || entry == D_L01_0021DE20[spawner->aD0[i]])) {
-                member = D_L01_001E001C + ((*(u16 *)entry & 0x7FFF) << 8);
+            entry = moby_groups[spawner->aD0[i]];
+            while ((spawner->aD0[i] & 0xFF) != 0xFF && spawner->aD0[i] <= moby_group_total && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[spawner->aD0[i]])) {
+                member = moby_array + ((*(u16 *)entry & 0x7FFF) << 8);
                 if (member == 0) break;
                 spawner->a100[i]++;
                 entry++;
@@ -175,6 +180,6 @@ void func_L01_003B56B8(u8 *self, u8 *pvars) {
     spawner->w54 = 0;
     spawner->w58 = 0;
     spawner->w78 = 0;
-    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 1, -1);
+    ((void (*)(u8 *, s32, s32))moby_set_state)(self, 1, -1);
 }
 /* localdecomp:end func_L01_003B56B8 */

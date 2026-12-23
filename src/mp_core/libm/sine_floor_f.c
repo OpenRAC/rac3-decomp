@@ -7,7 +7,7 @@ extern double func_00136998(double);
 typedef union {
     f32 value;
     u32 word;
-} FloatBits_136890;
+} LibmFloatWord;
 
 
 /* localdecomp:start sine_kernel_f */
@@ -17,7 +17,7 @@ f32 sine_kernel_f(f32 angle, f32 tail, s32 hasTail) {
     f32 square, polynomial, cube;
     s32 magnitude;
     do {
-        FloatBits_136890 input;
+        LibmFloatWord input;
         input.value = angle;
         magnitude = input.word;
     } while (0);
@@ -70,7 +70,7 @@ f32 func_001369D0(f32 value) {
     s32 bits, exponent;
     u32 fractionMask, magnitude;
     do {
-        FloatBits_136890 input;
+        LibmFloatWord input;
         input.value = value;
         bits = input.word;
     } while (0);
@@ -99,7 +99,7 @@ f32 func_001369D0(f32 value) {
         return value;
     }
     do {
-        FloatBits_136890 output;
+        LibmFloatWord output;
         output.word = bits;
         value = output.value;
     } while (0);

@@ -1,45 +1,50 @@
 #include "common.h"
+#include "names/levels/data_01.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e001c.h"
+#include "names/variants/levels/01_veldin/effects/scene_smoke_puff_update.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00423E20 */
-typedef struct { s16 f0; s16 pad; f32 f4; f32 f8; f32 fC; u32 f10; u32 f14; u32 f18; u32 f1C; } S_A_423E20;
+typedef struct { s16 f0; s16 pad; f32 f4; f32 f8; f32 fC; u32 f10; u32 f14; u32 f18; u32 f1C; } SmokePuffParams;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_423E20;
 typedef struct { V4_423E20 a; V4_423E20 b; } S_B_423E20;
 typedef struct { u8 p[0x10]; V4_423E20 v; u8 q[0x8A]; s16 fAA; u8 r[0x50]; } S_Obj_423E20;
-extern S_Obj_423E20 *D_L01_001E001C;
-extern S_Obj_423E20 *D_L01_001E0020;
-extern u32 D_L01_001E6F20[];
+extern S_Obj_423E20 *moby_array;
+extern S_Obj_423E20 *moby_array_end;
+extern u32 veldin_scene_mobys[];
 __asm__(".extern D_L01_001E6F20, 16");
-extern S_Obj_423E20 *D_001E0020_sda;
+extern S_Obj_423E20 *moby_array_end_sda;
 __asm__(".extern D_001E0020_sda, 4");
 extern u8 D_001D6AC0_sda;
 __asm__(".extern D_001D6AC0_sda, 4");
 extern f32 func_0040E518(void *, void *);
 extern s32 func_00443948(s32);
 extern void func_0044BF48(void *, f32);
-extern void func_L01_004637C8(void *, void *, u32, u32, s32, s32, s32, s32);
+extern void particle_spawn_smoke_puff(void *, void *, u32, u32, s32, s32, s32, s32);
 /* Finds the class 0x19B1 moby nearest to the scene's first moby and spawns a smoke puff just
    below it, with a little random drift and extra lifetime. */
-void func_L01_00423E20(void) {
-    S_Obj_423E20 *other = D_L01_001E001C;
-    u8 *lead_moby = (u8 *)D_L01_001E6F20[0];
+void scene_smoke_puff_update(void) {
+    S_Obj_423E20 *other = moby_array;
+    u8 *lead_moby = (u8 *)veldin_scene_mobys[0];
     S_Obj_423E20 *nearest = 0;
     f32 nearest_distance = 9999.0f;
-    S_A_423E20 puff;
+    SmokePuffParams puff;
     V4_423E20 position;
     V4_423E20 velocity;
     s32 extra_life;
-    if (other < D_L01_001E0020) {
+    if (other < moby_array_end) {
         do {
             if (other->fAA == 0x19B1) {
                 f32 distance = func_0040E518(lead_moby + 0x10, (u8 *)other + 0x10);
                 if (distance < nearest_distance) { nearest_distance = distance; nearest = other; }
             }
             other++;
-        } while (other < D_001E0020_sda);
+        } while (other < moby_array_end_sda);
     }
     if (nearest != 0) {
-        puff = *(S_A_423E20 *)&D_001D6AC0_sda;
+        puff = *(SmokePuffParams *)&D_001D6AC0_sda;
         puff.f14 = 0x20406070;
         puff.f18 = 0x152030;
         puff.f0 = 0x50;
@@ -52,7 +57,7 @@ void func_L01_00423E20(void) {
         qzero(&velocity);
         func_0044BF48(&velocity, puff.fC);
         velocity.z = 0;
-        func_L01_004637C8(&position, &velocity, puff.f14, puff.f18, puff.f0, (s32)(puff.f8 + extra_life), (s32)(puff.f4 + extra_life), func_00443948(2));
+        particle_spawn_smoke_puff(&position, &velocity, puff.f14, puff.f18, puff.f0, (s32)(puff.f8 + extra_life), (s32)(puff.f4 + extra_life), func_00443948(2));
     }
 }
 /* localdecomp:end func_L01_00423E20 */
@@ -70,7 +75,7 @@ extern void func_004AAC98(s32, s32, void *, s32);
 /* Sends one projectile or falling object (two kinds, chosen at random) at the moby's position
    plus offset: it starts 10 to 20 units higher and up to 15 to each side and heads back with
    some jitter. The second kind of roll may add a sound. */
-void func_L01_00424010(u8 *moby, V4_424010 *offset) {
+void scene_spawn_incoming(u8 *moby, V4_424010 *offset) {
     V4_424010 offset_copy;
     V4_424010 start;
     V4_424010 from_offset;

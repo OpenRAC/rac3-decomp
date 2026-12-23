@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00468828 (src/levels/shared/L01_00465878.c) */
 #include "vu0.h"
@@ -20,7 +21,7 @@ extern s32 func_003883C8(u8 *);
 /* localdecomp:start func_L01_004651D0 */
 #include "vu0.h"
 extern f32 D_L01_001E2A58_004651D0[];
-void func_L01_004651D0(u8 *self) {
+void particle_update_bubble_us(u8 *self) {
     extern s32 func_003883C8(u8 *);
     extern void func_003C7CE0(u8 *);
     extern s32 func_0037E1D8(s32);

@@ -1,59 +1,61 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/libc/libc_sprint_float.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 116F80.c's earlier functions */
-extern void func_0011B240(s32);
-extern void func_0013AFE8(s32) __attribute__((noreturn));
+extern void libc_raise(s32);
+extern void program_terminate(s32) __attribute__((noreturn));
 
-typedef struct Reent_116F98 {
+typedef struct AssertReent {
     u8 pad0[0xC];
     void *err;
-} Reent_116F98;
-extern void *D_0013D770[];
-extern char D_00150080[];
-extern s32 func_00118950(void *, char *, ...);
-extern void func_00116F80(void);
+} AssertReent;
+extern void *libc_impure_ptr[];
+extern char libc_assert_format[];
+extern s32 libc_fprintf(void *, char *, ...);
+extern void libc_abort(void);
 
-typedef struct At_116FD0 {
-    struct At_116FD0 *next;
+typedef struct AtexitBlock {
+    struct AtexitBlock *next;
     s32 ind;
     void (*fns[32])(void);
-} At_116FD0;
+} AtexitBlock;
 typedef struct {
     u8 pad148[0x148];
-    At_116FD0 *atexit;
-    At_116FD0 atexit0;
-} Reent_116FD0;
-extern void *D_0013D770[];
-extern void *func_001194E8(u32);
+    AtexitBlock *atexit;
+    AtexitBlock atexit0;
+} AtexitReent;
+extern void *libc_impure_ptr[];
+extern void *libc_malloc(u32);
 
-extern long func_0011BFD8(s32, s32, s32);
+extern long libc_strtol(s32, s32, s32);
 
 extern s32 func_0011A160();
 
-typedef struct Bigint_1171C8 {
-    struct Bigint_1171C8 *next;
+typedef struct Bigint {
+    struct Bigint *next;
     s32 k;
     s32 maxwds;
     s32 sign;
     s32 wds;
     u32 x[1];
-} Bigint_1171C8;
-extern s32 func_0011ABB8(Bigint_1171C8 *, Bigint_1171C8 *);
+} Bigint;
+extern s32 libc_bigint_compare(Bigint *, Bigint *);
 
-/* func_00118660: returns the global pointer stored at D_0013D770.
-   Retail reaches D_0013D770 through lui/%lo, so the global is declared as an
+/* `get_reent`: returns the global pointer stored at `libc_impure_ptr`.
+   Retail reaches `libc_impure_ptr` through lui/%lo, so the global is declared as an
    unsized array (never small data) and read at offset 0. */
 
-extern void *D_0013D770[];
+extern void *libc_impure_ptr[];
 
-typedef struct Reent_00118720 {
+typedef struct CleanupReent {
     u8 pad0[0x38];
     void *cleanup;
-} Reent_00118720;
-typedef struct File_00118720 {
+} CleanupReent;
+typedef struct FflushFile {
     u8 *p;
     s32 r;
     s32 w;
@@ -68,47 +70,47 @@ typedef struct File_00118720 {
     void *seek;
     void *close;
     u8 pad30[0x24];
-    Reent_00118720 *data;
-} File_00118720;
-extern void *D_0013D770[];
-extern void func_001188C0(Reent_00118720 *);
-extern s32 func_00119258(void *, void *);
+    CleanupReent *data;
+} FflushFile;
+extern void *libc_impure_ptr[];
+extern void sinit(CleanupReent *);
+extern s32 libc_fwalk(void *, void *);
 
-typedef struct { u8 *p; s32 r; s32 w; s16 flags; s16 file; u8 *base; s32 size; s32 lbfsize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *data; } F_118838;
-extern s32 func_0011B378();
-extern s32 func_0011B3E0();
-extern long func_0011B460();
-extern s32 func_0011B4C8();
+typedef struct { u8 *p; s32 r; s32 w; s16 flags; s16 file; u8 *base; s32 size; s32 lbfsize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *data; } StdStream;
+extern s32 sread();
+extern s32 swrite();
+extern long sseek();
+extern s32 sclose();
 
-extern s32 func_00118720(File_00118720 *);
+extern s32 libc_fflush(FflushFile *);
 
-extern s32 func_0011C108();
+extern s32 libc_vfiprintf();
 
-typedef struct Chunk_001189B0 {
+typedef struct MallocChunk {
     u32 prev_size;
     u32 size;
-    struct Chunk_001189B0 *fd;
-    struct Chunk_001189B0 *bk;
-} Chunk_001189B0;
-extern Chunk_001189B0 *D_0013D778[];
-extern unsigned long D_0013DB80;
-extern unsigned long D_0013DB88;
-extern void func_0011A328(void *);
-extern void func_0011A3A8(void *);
-extern s32 func_00118CA8(void *, u32);
+    struct MallocChunk *fd;
+    struct MallocChunk *bk;
+} MallocChunk;
+extern MallocChunk *libc_malloc_bins[];
+extern unsigned long libc_malloc_trim_threshold;
+extern unsigned long libc_malloc_top_pad;
+extern void malloc_lock(void *);
+extern void malloc_unlock(void *);
+extern s32 libc_malloc_trim_r(void *, u32);
 
-extern s32 func_0011F5A8();
-extern s32 D_1D48C0[];
+extern s32 libc_glue_fstat();
+extern s32 libc_errno[];
 
 typedef struct {
     u8 *base;
     u32 len;
-} Iov_118E78;
+} WriteIovec;
 typedef struct {
-    Iov_118E78 *iov;
+    WriteIovec *iov;
     s32 iovcnt;
     s32 resid;
-} Uio_118E78;
+} WriteUio;
 typedef struct {
     u8 *p;
     s32 r;
@@ -121,33 +123,33 @@ typedef struct {
     void *cookie;
     void *read;
     s32 (*write)(void *, u8 *, s32);
-} F_118E78;
-extern s32 func_0011E8C0(F_118E78 *);
-extern u8 *func_00119F3C(u8 *, s32, u32);
+} SfvwriteFile;
+extern s32 libc_swsetup(SfvwriteFile *);
+extern u8 *libc_memchr(u8 *, s32, u32);
 
 typedef struct {
     u8 pad0[0xC];
     s16 flags;
     u8 padE[0x58 - 0xE];
-} F_119258;
-typedef struct G_119258 {
-    struct G_119258 *next;
+} FwalkFile;
+typedef struct StreamGlue {
+    struct StreamGlue *next;
     s32 niobs;
-    F_119258 *iobs;
-} G_119258;
+    FwalkFile *iobs;
+} StreamGlue;
 typedef struct {
     u8 pad0[0x1D8];
-    G_119258 glue;
-} R_119258;
+    StreamGlue glue;
+} FwalkReent;
 
-extern void *D_0013D770[];
-extern void *func_001192F8(void *);
+extern void *libc_impure_ptr[];
+extern void *localeconv_r(void *);
 
-extern long func_0011B460();
+extern long sseek();
 typedef struct {
     u8 pad0[0x3C];
     void *cleanup;
-} R_119390;
+} SmakebufReent;
 typedef struct {
     u8 *p;
     s32 r;
@@ -168,38 +170,38 @@ typedef struct {
     u8 pad44[0x4C - 0x44];
     s32 blksize;
     s32 offset;
-    R_119390 *data;
-} F_119390;
+    SmakebufReent *data;
+} SmakebufFile;
 typedef struct {
     s16 st_dev;
     u16 st_ino;
     u32 st_mode;
     u8 rest[0x70 - 8];
-} St_119390;
-extern s32 func_00118E18();
-extern void *func_001197E0();
-extern void func_00118898();
-extern s32 func_0011F5A0();
+} SmakebufStat;
+extern s32 libc_fstat_r();
+extern void *libc_malloc_r();
+extern void cleanup_r();
+extern s32 libc_glue_isatty();
 
-extern void *D_0013D770[];
-extern void func_0011A328(void *);
-extern void *func_001197E0(void *, u32);
-extern void func_0011A3A8(void *);
+extern void *libc_impure_ptr[];
+extern void malloc_lock(void *);
+extern void *libc_malloc_r(void *, u32);
+extern void malloc_unlock(void *);
 
-extern void func_0011A328();
-extern void func_001189B0();
-extern void func_0011A3A8();
+extern void malloc_lock();
+extern void libc_free_r();
+extern void malloc_unlock();
 
-extern s32 D_0013DBD0;
-extern s32 D_0013DBD4;
-extern s32 D_0013E310;
-extern s32 func_0011ED10(void);
-extern void func_0011EE60(s32);
+extern s32 malloc_lock_owner_thread;
+extern s32 malloc_lock_depth;
+extern s32 malloc_lock_semaphore;
+extern s32 get_thread_id_syscall(void);
+extern void wait_sema_syscall(s32);
 
-extern s32 D_0013DBD0;
-extern s32 D_0013DBD4;
-extern s32 D_0013E310;
-extern void func_0011EE40(s32);
+extern s32 malloc_lock_owner_thread;
+extern s32 malloc_lock_depth;
+extern s32 malloc_lock_semaphore;
+extern void signal_sema_syscall(s32);
 
 typedef struct Big_11A3F8 {
     struct Big_11A3F8 *next;
@@ -212,11 +214,11 @@ typedef struct Big_11A3F8 {
 typedef struct {
     u8 pad[0x4C];
     Big_11A3F8 **freelist;
-} Reent_11A3F8;
-extern void *func_001170B8();
+} BigintAllocReent;
+extern void *libc_calloc_r();
 
-typedef struct N_11A4A0 { struct N_11A4A0 *next; s32 idx; } N_11A4A0;
-typedef struct { u8 pad[0x4C]; N_11A4A0 **tab; } S_11A4A0;
+typedef struct BigintFreeNode { struct BigintFreeNode *next; s32 idx; } BigintFreeNode;
+typedef struct { u8 pad[0x4C]; BigintFreeNode **tab; } BigintFreeReent;
 
 typedef struct Big_11A718 {
     struct Big_11A718 *next;
@@ -226,7 +228,7 @@ typedef struct Big_11A718 {
     s32 wds;
     u32 x[1];
 } Big_11A718;
-extern void *func_0011A3F8();
+extern void *bigint_alloc();
 
 typedef struct Bigint_0011A750 {
     struct Bigint_0011A750 *next;
@@ -236,7 +238,7 @@ typedef struct Bigint_0011A750 {
     s32 wds;
     u32 x[1];
 } Bigint_0011A750;
-extern void *func_0011A3F8();
+extern void *bigint_alloc();
 
 typedef struct Bigint_0011AA60 {
     struct Bigint_0011AA60 *next;
@@ -246,8 +248,8 @@ typedef struct Bigint_0011AA60 {
     s32 wds;
     u32 x[1];
 } Bigint_0011AA60;
-extern void *func_0011A3F8();
-extern void func_0011A4A0();
+extern void *bigint_alloc();
+extern void _Bfree();
 
 typedef struct Bigint_0011AC20 {
     struct Bigint_0011AC20 *next;
@@ -257,8 +259,8 @@ typedef struct Bigint_0011AC20 {
     s32 wds;
     u32 x[1];
 } Bigint_0011AC20;
-extern s32 func_0011ABB8();
-extern void *func_0011A3F8();
+extern s32 libc_bigint_compare();
+extern void *bigint_alloc();
 
 typedef struct Big_11ADB0 {
     struct Big_11ADB0 *next;
@@ -271,18 +273,18 @@ typedef struct Big_11ADB0 {
 typedef union {
     double d;
     u32 L[2];
-} Dbl_11ADB0;
+} D2bDouble;
 
-typedef struct Reent_11AF48 {
+typedef struct StdoutReent {
     u8 pad0[8];
-    F_118838 *out;
-} Reent_11AF48;
-typedef __builtin_va_list va_list_11AF48;
-extern void *D_0013D770[];
-extern s32 func_0011CE78(F_118838 *, const char *, va_list_11AF48);
+    StdStream *out;
+} StdoutReent;
+typedef __builtin_va_list PrintfArgList;
+extern void *libc_impure_ptr[];
+extern s32 libc_vfprintf(StdStream *, const char *, PrintfArgList);
 
-extern s32 D_1D48C0[];
-extern s32 func_0011F468();
+extern s32 libc_errno[];
+extern s32 libc_glue_read();
 
 typedef union {
     double value;
@@ -300,31 +302,31 @@ typedef union {
     } parts;
 } Dbl_11B060;
 
-extern s32 func_0011F4F0();
-extern s32 D_1D48C0[];
+extern s32 libc_glue_sbrk();
+extern s32 libc_errno[];
 
 typedef struct {
     u8 pad0[0x1D4];
     u32 *freelist;
-} R_11B0F8;
-extern void *func_001197E0();
+} SignalTableReent;
+extern void *libc_malloc_r();
 
 typedef void (*SigFn_11B168)(s32);
 typedef struct {
     s32 err;
     u8 pad4[0x1D0];
     SigFn_11B168 *sig_func;
-} Reent_11B168;
-extern s32 func_0011B0F8();
-extern s32 func_0011B2D0(void *);
-extern s32 func_0011B270(s32 *, s32, s32);
+} RaiseReent;
+extern s32 init_signal_r();
+extern s32 libc_getpid_r(void *);
+extern s32 libc_kill_r(s32 *, s32, s32);
 
-extern s32 func_0011B168(void *, s32);
+extern s32 libc_raise_r(void *, s32);
 
-extern s32 func_0011F5C8(s32, s32);
-extern s32 D_1D48C0[];
+extern s32 libc_glue_kill(s32, s32);
+extern s32 libc_errno[];
 
-extern s32 func_0011F5C0(void);
+extern s32 libc_glue_getpid(void);
 
 typedef struct {
     u8 *p;
@@ -336,9 +338,9 @@ typedef struct {
     s32 size;
     u8 pad18[0x54 - 0x18];
     void *data;
-} F_11B2E8;
-extern void *D_0013D770[];
-extern s32 func_0011CE78();
+} SprintfFile;
+extern void *libc_impure_ptr[];
+extern s32 libc_vfprintf();
 
 typedef struct {
     u8 pad0[0xC];
@@ -347,8 +349,8 @@ typedef struct {
     u8 pad10[0x40];
     s32 off;
     void *reent;
-} F_11B378;
-extern long func_0011AFB8(void *, s32, void *, s32);
+} SreadFile;
+extern long libc_read_r(void *, s32, void *, s32);
 
 typedef struct {
     u8 pad0[0xC];
@@ -356,39 +358,39 @@ typedef struct {
     s16 file;
     u8 pad10[0x44];
     void *reent;
-} F_11B3E0;
-extern long func_00119330(void *, s32, s32, s32);
-extern long func_0011E860(void *, s32, char *, s32);
+} SwriteFile;
+extern long libc_lseek_r(void *, s32, s32, s32);
+extern long libc_write_r(void *, s32, char *, s32);
 
-extern s32 func_00117170(void *, s32);
+extern s32 libc_close_r(void *, s32);
 
-extern void *D_0013D770[];
-extern long func_0011BDA0(void *, s32, s32, s32);
+extern void *libc_impure_ptr[];
+extern long libc_strtol_r(void *, s32, s32, s32);
 
-extern s32 func_0011C180(void *, F_118838 *, const char *, va_list_11AF48);
+extern s32 libc_vfiprintf_r(void *, StdStream *, const char *, PrintfArgList);
 
-extern void *D_0013D770[];
-extern s32 D_0013D774[];
-extern char D_00150390[];
-extern char D_001503A0[];
-extern char D_001503B0[];
-extern char D_001503C8[];
-extern char D_001503D0[];
-extern char D_001503E8[];
-extern s32 func_0011C050();
-extern s32 func_0011B868();
+extern void *libc_impure_ptr[];
+extern s32 libc_mb_cur_max[];
+extern char libc_printf_blank_pad[];
+extern char libc_printf_zero_pad[];
+extern char libc_hex_digits_lower[];
+extern char libc_null_string_text[];
+extern char libc_hex_digits_upper[];
+extern char libc_bad_base_message[];
+extern s32 libc_sbprintf();
+extern s32 libc_strlen();
 
 /* localdecomp:start func_0011CD78 */
 /* Writes out the pieces gathered in uio to the stream and empties the list; the floating-point
    formatter's copy of the same helper. Returns 0 at once when there is nothing to write,
    otherwise the writer's result. */
-s32 func_0011CD78(F_118E78 *fp, Uio_118E78 *uio) {
+s32 libc_sprint_float(SfvwriteFile *fp, WriteUio *uio) {
     s32 result;
     if (uio->resid == 0) {
         uio->iovcnt = 0;
         return 0;
     }
-    result = func_00118E78(fp, uio);
+    result = sfvwrite(fp, uio);
     uio->resid = 0;
     uio->iovcnt = 0;
     return result;
@@ -396,41 +398,41 @@ s32 func_0011CD78(F_118E78 *fp, Uio_118E78 *uio) {
 /* localdecomp:end func_0011CD78 */
 
 /* localdecomp:start func_0011CDC0 */
-typedef struct Sbuf_0011CDC0 {
+typedef struct StdioBuffer {
     u8 *_base;
     int _size;
-} Sbuf_0011CDC0;
-typedef struct File_0011CDC0 {
+} StdioBuffer;
+typedef struct SbprintfFile {
     u8 *_p;
     int _r;
     int _w;
     short _flags;
     short _file;
-    Sbuf_0011CDC0 _bf;
+    StdioBuffer _bf;
     int _lbfsize;
     void *_cookie;
     int (*_read)();
     int (*_write)();
     int (*_seek)();
     int (*_close)();
-    Sbuf_0011CDC0 _ub;
+    StdioBuffer _ub;
     u8 *_up;
     int _ur;
     u8 _ubuf[3];
     u8 _nbuf[1];
-    Sbuf_0011CDC0 _lb;
+    StdioBuffer _lb;
     int _blksize;
     int _offset;
-    Reent_00118720 *_data;
-} File_0011CDC0;
+    CleanupReent *_data;
+} SbprintfFile;
 
 /* Formats into an unbuffered stream through a temporary 1024-byte buffer, using the
    floating-point formatter. Returns the character count, or -1 if flushing fails, and copies the
    error flag back to the stream. */
-s32 func_0011CDC0(File_0011CDC0 *fp, const char *format, va_list_11AF48 args)
+s32 libc_sbprintf_float(SbprintfFile *fp, const char *format, PrintfArgList args)
 {
     s32 result;
-    File_0011CDC0 buffered;
+    SbprintfFile buffered;
     u8 buf[1024];
 
     buffered._data = fp->_data;
@@ -441,8 +443,8 @@ s32 func_0011CDC0(File_0011CDC0 *fp, const char *format, va_list_11AF48 args)
     buffered._bf._base = buffered._p = buf;
     buffered._bf._size = buffered._w = sizeof(buf);
     buffered._lbfsize = 0;
-    result = func_0011CE78((F_118838 *)&buffered, format, args);
-    if (result >= 0 && func_00118720((File_00118720 *)&buffered)) {
+    result = libc_vfprintf((StdStream *)&buffered, format, args);
+    if (result >= 0 && libc_fflush((FflushFile *)&buffered)) {
         result = -1;
     }
     if (buffered._flags & 0x40) {
@@ -453,56 +455,56 @@ s32 func_0011CDC0(File_0011CDC0 *fp, const char *format, va_list_11AF48 args)
 /* localdecomp:end func_0011CDC0 */
 
 /* localdecomp:start func_0011CE78 */
-extern s32 func_0011CEF0(void *, F_118838 *, const char *, va_list_11AF48);
+extern s32 libc_vfprintf_r(void *, StdStream *, const char *, PrintfArgList);
 
 /* Formatted print to a stream, floating point included: makes sure the stream has its library
    state set up, then runs the formatter. Returns the formatter's result. */
-s32 func_0011CE78(F_118838 *fp, const char *format, va_list_11AF48 args)
+s32 libc_vfprintf(StdStream *fp, const char *format, PrintfArgList args)
 {
     do {
         if (fp->data == 0) {
-            fp->data = D_0013D770[0];
+            fp->data = libc_impure_ptr[0];
         }
-        if (((Reent_00118720 *)fp->data)->cleanup == 0) {
-            func_001188C0(fp->data);
+        if (((CleanupReent *)fp->data)->cleanup == 0) {
+            sinit(fp->data);
         }
     } while (0);
-    return func_0011CEF0(fp->data, fp, format, args);
+    return libc_vfprintf_r(fp->data, fp, format, args);
 }
 /* localdecomp:end func_0011CE78 */
 
 /* localdecomp:start func_0011CEF0 */
-extern char D_00150580[];
-extern char D_00150590[];
-extern char D_001505A0[];
-extern char D_001505A8[];
-extern char D_001505B0[];
-extern char D_001505C8[];
-extern char D_001505D0[];
-extern char D_001505E8[];
-extern char D_00150608[];
-extern char D_00150610[];
+extern char libc_float_printf_blank_pad[];
+extern char libc_float_printf_zero_pad[];
+extern char libc_float_printf_inf_string[];
+extern char libc_float_printf_nan_string[];
+extern char libc_float_printf_hex_digits_lower[];
+extern char libc_float_printf_null_string_text[];
+extern char libc_float_printf_hex_digits_upper[];
+extern char libc_float_printf_bad_base_message[];
+extern char libc_float_printf_zero_string[];
+extern char libc_float_printf_point_string[];
 
 /* The full printf formatter, including the e, f and g conversions. Parses format, converts each
    argument and writes the pieces to the stream. Returns the number of characters written, or -1
    on a stream error. */
-s32 func_0011CEF0(void *reent, F_118838 *fp, const char *format, va_list_11AF48 args)
+s32 libc_vfprintf_r(void *reent, StdStream *fp, const char *format, PrintfArgList args)
 {
-    extern void *func_00119310(void);
-    extern s32 func_00119F08();
-    extern s32 func_0011B868();
-    extern s32 func_0011B018(double);
-    extern s32 func_0011B060(double);
-    extern char *func_0011E560(void *, double, s32, s32, char *, s32 *, s32, s32 *);
-    extern s32 func_0011E720(char *, s32, s32);
+    extern void *libc_localeconv(void);
+    extern s32 libc_mbtowc_r();
+    extern s32 libc_strlen();
+    extern s32 libc_isinf(double);
+    extern s32 libc_isnan(double);
+    extern char *libc_cvt(void *, double, s32, s32, char *, s32 *, s32, s32 *);
+    extern s32 libc_exponent(char *, s32, s32);
     extern u64 func_00128580();
-    extern u64 func_00127FB0();
+    extern u64 libgcc_udivdi3();
     char *cursor;
     s32 ch;
     s32 n;
     s32 m;
     char *cp;
-    Iov_118E78 *iovp;
+    WriteIovec *iovp;
     s32 flags;
     s32 ret;
     s32 width;
@@ -523,20 +525,20 @@ s32 func_0011CEF0(void *reent, F_118838 *fp, const char *format, va_list_11AF48 
     s32 realsz;
     s32 size;
     char *xdigs;
-    Uio_118E78 uio;
-    Iov_118E78 iov[8];
+    WriteUio uio;
+    WriteIovec iov[8];
     char buf[348];
     char prefix[2];
 
-    decimal_point = *(char **)func_00119310();
+    decimal_point = *(char **)libc_localeconv();
     state = 0;
     if (!(fp->flags & 8) || fp->base == 0) {
-        if (func_0011E8C0((F_118E78 *)fp)) {
+        if (libc_swsetup((SfvwriteFile *)fp)) {
             return -1;
         }
     }
     if ((fp->flags & 0x1A) == 0xA && fp->file >= 0) {
-        return func_0011CDC0((File_0011CDC0 *)fp, format, args);
+        return libc_sbprintf_float((SbprintfFile *)fp, format, args);
     }
     cursor = (char *)format;
     uio.iov = iovp = iov;
@@ -545,7 +547,7 @@ s32 func_0011CEF0(void *reent, F_118838 *fp, const char *format, va_list_11AF48 
     ret = 0;
     for (;;) {
         cp = cursor;
-        while ((n = func_00119F08(D_0013D770[0], &wide_char, cursor, D_0013D774[0], &state)) > 0) {
+        while ((n = libc_mbtowc_r(libc_impure_ptr[0], &wide_char, cursor, libc_mb_cur_max[0], &state)) > 0) {
             cursor += n;
             if (wide_char == '%') {
                 cursor--;
@@ -559,7 +561,7 @@ s32 func_0011CEF0(void *reent, F_118838 *fp, const char *format, va_list_11AF48 
                 uio.resid += (m);
                 iovp++;
                 if (++uio.iovcnt >= 8) {
-                    if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                    if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                         goto error;
                     }
                     iovp = iov;
@@ -687,21 +689,21 @@ reswitch:
             } else {
                 float_value = __builtin_va_arg(args, double);
             }
-            if (func_0011B018(float_value)) {
+            if (libc_isinf(float_value)) {
                 if (float_value < 0) {
                     sign = '-';
                 }
-                cp = D_001505A0;
+                cp = libc_float_printf_inf_string;
                 size = 3;
                 break;
             }
-            if (func_0011B060(float_value)) {
-                cp = D_001505A8;
+            if (libc_isnan(float_value)) {
+                cp = libc_float_printf_nan_string;
                 size = 3;
                 break;
             }
             flags |= 0x100;
-            cp = func_0011E560(reent, float_value, prec, flags, &negative, &exponent, ch, &digit_count);
+            cp = libc_cvt(reent, float_value, prec, flags, &negative, &exponent, ch, &digit_count);
             if (ch == 'g' || ch == 'G') {
                 if (exponent <= -4 || exponent > prec) {
                     ch = (ch == 'g') ? 'e' : 'E';
@@ -711,7 +713,7 @@ reswitch:
             }
             if (ch <= 'e') {
                 --exponent;
-                exponent_length = func_0011E720(exponent_text, exponent, ch);
+                exponent_length = libc_exponent(exponent_text, exponent, ch);
                 size = exponent_length + digit_count;
                 if (digit_count > 1 || flags & 1) {
                     ++size;
@@ -761,16 +763,16 @@ reswitch:
         case 'p':
             uquad = (u64)(long)__builtin_va_arg(args, void *);
             base = HEX;
-            xdigs = D_001505B0;
+            xdigs = libc_float_printf_hex_digits_lower;
             flags |= 2;
             ch = 'x';
             goto nosign;
         case 's':
             if ((cp = __builtin_va_arg(args, char *)) == 0) {
-                cp = D_001505C8;
+                cp = libc_float_printf_null_string_text;
             }
             if (prec >= 0) {
-                char *p = (char *)func_00119F3C((u8 *)cp, 0, prec);
+                char *p = (char *)libc_memchr((u8 *)cp, 0, prec);
                 if (p != 0) {
                     size = p - cp;
                     if (size > prec) {
@@ -780,7 +782,7 @@ reswitch:
                     size = prec;
                 }
             } else {
-                size = func_0011B868(cp);
+                size = libc_strlen(cp);
             }
             sign = '\0';
             break;
@@ -797,10 +799,10 @@ reswitch:
             base = DEC;
             goto nosign;
         case 'X':
-            xdigs = D_001505D0;
+            xdigs = libc_float_printf_hex_digits_upper;
             goto hex;
         case 'x':
-            xdigs = D_001505B0;
+            xdigs = libc_float_printf_hex_digits_lower;
 hex:
             if (flags & 0x10) {
                 uquad = __builtin_va_arg(args, u64);
@@ -834,7 +836,7 @@ number:
                 case DEC:
                     while (uquad >= 10) {
                         *--cp = func_00128580(uquad, 10) + '0';
-                        uquad = func_00127FB0(uquad, 10);
+                        uquad = libgcc_udivdi3(uquad, 10);
                     }
                     *--cp = uquad + '0';
                     break;
@@ -845,8 +847,8 @@ number:
                     } while (uquad);
                     break;
                 default:
-                    cp = D_001505E8;
-                    size = func_0011B868(cp);
+                    cp = libc_float_printf_bad_base_message;
+                    size = libc_strlen(cp);
                     goto skipsize;
                 }
             }
@@ -873,12 +875,12 @@ skipsize:
             if ((n = (width - realsz)) > 0) {
                 while (n > 16) {
                     {
-                        iovp->base = (u8 *)(D_00150580);
+                        iovp->base = (u8 *)(libc_float_printf_blank_pad);
                         iovp->len = (16);
                         uio.resid += (16);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
-                            if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                            if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                 goto error;
                             }
                             iovp = iov;
@@ -887,12 +889,12 @@ skipsize:
                     n -= 16;
                 }
                 {
-                    iovp->base = (u8 *)(D_00150580);
+                    iovp->base = (u8 *)(libc_float_printf_blank_pad);
                     iovp->len = (n);
                     uio.resid += (n);
                     iovp++;
                     if (++uio.iovcnt >= 8) {
-                        if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                        if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                             goto error;
                         }
                         iovp = iov;
@@ -907,7 +909,7 @@ skipsize:
                 uio.resid += (1);
                 iovp++;
                 if (++uio.iovcnt >= 8) {
-                    if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                    if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                         goto error;
                     }
                     iovp = iov;
@@ -922,7 +924,7 @@ skipsize:
                 uio.resid += (2);
                 iovp++;
                 if (++uio.iovcnt >= 8) {
-                    if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                    if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                         goto error;
                     }
                     iovp = iov;
@@ -933,12 +935,12 @@ skipsize:
             if ((n = (width - realsz)) > 0) {
                 while (n > 16) {
                     {
-                        iovp->base = (u8 *)(D_00150590);
+                        iovp->base = (u8 *)(libc_float_printf_zero_pad);
                         iovp->len = (16);
                         uio.resid += (16);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
-                            if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                            if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                 goto error;
                             }
                             iovp = iov;
@@ -947,12 +949,12 @@ skipsize:
                     n -= 16;
                 }
                 {
-                    iovp->base = (u8 *)(D_00150590);
+                    iovp->base = (u8 *)(libc_float_printf_zero_pad);
                     iovp->len = (n);
                     uio.resid += (n);
                     iovp++;
                     if (++uio.iovcnt >= 8) {
-                        if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                        if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                             goto error;
                         }
                         iovp = iov;
@@ -963,12 +965,12 @@ skipsize:
         if ((n = (dprec - size)) > 0) {
             while (n > 16) {
                 {
-                    iovp->base = (u8 *)(D_00150590);
+                    iovp->base = (u8 *)(libc_float_printf_zero_pad);
                     iovp->len = (16);
                     uio.resid += (16);
                     iovp++;
                     if (++uio.iovcnt >= 8) {
-                        if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                        if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                             goto error;
                         }
                         iovp = iov;
@@ -977,12 +979,12 @@ skipsize:
                 n -= 16;
             }
             {
-                iovp->base = (u8 *)(D_00150590);
+                iovp->base = (u8 *)(libc_float_printf_zero_pad);
                 iovp->len = (n);
                 uio.resid += (n);
                 iovp++;
                 if (++uio.iovcnt >= 8) {
-                    if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                    if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                         goto error;
                     }
                     iovp = iov;
@@ -998,7 +1000,7 @@ skipsize:
                 uio.resid += (size);
                 iovp++;
                 if (++uio.iovcnt >= 8) {
-                    if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                    if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                         goto error;
                     }
                     iovp = iov;
@@ -1008,12 +1010,12 @@ skipsize:
             if (ch >= 'f') {
                 if (float_value == 0) {
                     {
-                        iovp->base = (u8 *)(D_00150608);
+                        iovp->base = (u8 *)(libc_float_printf_zero_string);
                         iovp->len = (1);
                         uio.resid += (1);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
-                            if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                            if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                 goto error;
                             }
                             iovp = iov;
@@ -1026,7 +1028,7 @@ skipsize:
                             uio.resid += (1);
                             iovp++;
                             if (++uio.iovcnt >= 8) {
-                                if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                     goto error;
                                 }
                                 iovp = iov;
@@ -1035,12 +1037,12 @@ skipsize:
                         if ((n = (digit_count - 1)) > 0) {
                             while (n > 16) {
                                 {
-                                    iovp->base = (u8 *)(D_00150590);
+                                    iovp->base = (u8 *)(libc_float_printf_zero_pad);
                                     iovp->len = (16);
                                     uio.resid += (16);
                                     iovp++;
                                     if (++uio.iovcnt >= 8) {
-                                        if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                        if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                             goto error;
                                         }
                                         iovp = iov;
@@ -1049,12 +1051,12 @@ skipsize:
                                 n -= 16;
                             }
                             {
-                                iovp->base = (u8 *)(D_00150590);
+                                iovp->base = (u8 *)(libc_float_printf_zero_pad);
                                 iovp->len = (n);
                                 uio.resid += (n);
                                 iovp++;
                                 if (++uio.iovcnt >= 8) {
-                                    if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                    if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                         goto error;
                                     }
                                     iovp = iov;
@@ -1064,12 +1066,12 @@ skipsize:
                     }
                 } else if (exponent <= 0) {
                     {
-                        iovp->base = (u8 *)(D_00150608);
+                        iovp->base = (u8 *)(libc_float_printf_zero_string);
                         iovp->len = (1);
                         uio.resid += (1);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
-                            if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                            if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                 goto error;
                             }
                             iovp = iov;
@@ -1082,7 +1084,7 @@ skipsize:
                             uio.resid += (1);
                             iovp++;
                             if (++uio.iovcnt >= 8) {
-                                if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                     goto error;
                                 }
                                 iovp = iov;
@@ -1091,12 +1093,12 @@ skipsize:
                         if ((n = (-exponent)) > 0) {
                             while (n > 16) {
                                 {
-                                    iovp->base = (u8 *)(D_00150590);
+                                    iovp->base = (u8 *)(libc_float_printf_zero_pad);
                                     iovp->len = (16);
                                     uio.resid += (16);
                                     iovp++;
                                     if (++uio.iovcnt >= 8) {
-                                        if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                        if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                             goto error;
                                         }
                                         iovp = iov;
@@ -1105,12 +1107,12 @@ skipsize:
                                 n -= 16;
                             }
                             {
-                                iovp->base = (u8 *)(D_00150590);
+                                iovp->base = (u8 *)(libc_float_printf_zero_pad);
                                 iovp->len = (n);
                                 uio.resid += (n);
                                 iovp++;
                                 if (++uio.iovcnt >= 8) {
-                                    if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                    if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                         goto error;
                                     }
                                     iovp = iov;
@@ -1123,7 +1125,7 @@ skipsize:
                             uio.resid += (digit_count);
                             iovp++;
                             if (++uio.iovcnt >= 8) {
-                                if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                     goto error;
                                 }
                                 iovp = iov;
@@ -1137,7 +1139,7 @@ skipsize:
                         uio.resid += (digit_count);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
-                            if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                            if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                 goto error;
                             }
                             iovp = iov;
@@ -1146,12 +1148,12 @@ skipsize:
                     if ((n = (exponent - digit_count)) > 0) {
                         while (n > 16) {
                             {
-                                iovp->base = (u8 *)(D_00150590);
+                                iovp->base = (u8 *)(libc_float_printf_zero_pad);
                                 iovp->len = (16);
                                 uio.resid += (16);
                                 iovp++;
                                 if (++uio.iovcnt >= 8) {
-                                    if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                    if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                         goto error;
                                     }
                                     iovp = iov;
@@ -1160,12 +1162,12 @@ skipsize:
                             n -= 16;
                         }
                         {
-                            iovp->base = (u8 *)(D_00150590);
+                            iovp->base = (u8 *)(libc_float_printf_zero_pad);
                             iovp->len = (n);
                             uio.resid += (n);
                             iovp++;
                             if (++uio.iovcnt >= 8) {
-                                if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                     goto error;
                                 }
                                 iovp = iov;
@@ -1174,12 +1176,12 @@ skipsize:
                     }
                     if (flags & 1) {
                         {
-                            iovp->base = (u8 *)(D_00150610);
+                            iovp->base = (u8 *)(libc_float_printf_point_string);
                             iovp->len = (1);
                             uio.resid += (1);
                             iovp++;
                             if (++uio.iovcnt >= 8) {
-                                if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                     goto error;
                                 }
                                 iovp = iov;
@@ -1193,7 +1195,7 @@ skipsize:
                         uio.resid += (exponent);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
-                            if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                            if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                 goto error;
                             }
                             iovp = iov;
@@ -1201,12 +1203,12 @@ skipsize:
                     }
                     cp += exponent;
                     {
-                        iovp->base = (u8 *)(D_00150610);
+                        iovp->base = (u8 *)(libc_float_printf_point_string);
                         iovp->len = (1);
                         uio.resid += (1);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
-                            if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                            if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                 goto error;
                             }
                             iovp = iov;
@@ -1218,7 +1220,7 @@ skipsize:
                         uio.resid += (digit_count - exponent);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
-                            if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                            if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                 goto error;
                             }
                             iovp = iov;
@@ -1235,7 +1237,7 @@ skipsize:
                         uio.resid += (2);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
-                            if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                            if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                 goto error;
                             }
                             iovp = iov;
@@ -1248,7 +1250,7 @@ skipsize:
                             uio.resid += (digit_count - 1);
                             iovp++;
                             if (++uio.iovcnt >= 8) {
-                                if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                     goto error;
                                 }
                                 iovp = iov;
@@ -1258,12 +1260,12 @@ skipsize:
                         if ((n = (digit_count - 1)) > 0) {
                             while (n > 16) {
                                 {
-                                    iovp->base = (u8 *)(D_00150590);
+                                    iovp->base = (u8 *)(libc_float_printf_zero_pad);
                                     iovp->len = (16);
                                     uio.resid += (16);
                                     iovp++;
                                     if (++uio.iovcnt >= 8) {
-                                        if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                        if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                             goto error;
                                         }
                                         iovp = iov;
@@ -1272,12 +1274,12 @@ skipsize:
                                 n -= 16;
                             }
                             {
-                                iovp->base = (u8 *)(D_00150590);
+                                iovp->base = (u8 *)(libc_float_printf_zero_pad);
                                 iovp->len = (n);
                                 uio.resid += (n);
                                 iovp++;
                                 if (++uio.iovcnt >= 8) {
-                                    if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                                    if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                         goto error;
                                     }
                                     iovp = iov;
@@ -1292,7 +1294,7 @@ skipsize:
                         uio.resid += (1);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
-                            if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                            if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                 goto error;
                             }
                             iovp = iov;
@@ -1305,7 +1307,7 @@ skipsize:
                     uio.resid += (exponent_length);
                     iovp++;
                     if (++uio.iovcnt >= 8) {
-                        if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                        if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                             goto error;
                         }
                         iovp = iov;
@@ -1317,12 +1319,12 @@ skipsize:
             if ((n = (width - realsz)) > 0) {
                 while (n > 16) {
                     {
-                        iovp->base = (u8 *)(D_00150580);
+                        iovp->base = (u8 *)(libc_float_printf_blank_pad);
                         iovp->len = (16);
                         uio.resid += (16);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
-                            if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                            if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                                 goto error;
                             }
                             iovp = iov;
@@ -1331,12 +1333,12 @@ skipsize:
                     n -= 16;
                 }
                 {
-                    iovp->base = (u8 *)(D_00150580);
+                    iovp->base = (u8 *)(libc_float_printf_blank_pad);
                     iovp->len = (n);
                     uio.resid += (n);
                     iovp++;
                     if (++uio.iovcnt >= 8) {
-                        if (func_0011CD78((F_118E78 *)fp, &uio)) {
+                        if (libc_sprint_float((SfvwriteFile *)fp, &uio)) {
                             goto error;
                         }
                         iovp = iov;
@@ -1345,14 +1347,14 @@ skipsize:
             }
         }
         ret += width > realsz ? width : realsz;
-        if (uio.resid && func_0011CD78((F_118E78 *)fp, &uio)) {
+        if (uio.resid && libc_sprint_float((SfvwriteFile *)fp, &uio)) {
             goto error;
         }
         uio.iovcnt = 0;
         iovp = iov;
     }
 done:
-    if (uio.resid && func_0011CD78((F_118E78 *)fp, &uio)) {
+    if (uio.resid && libc_sprint_float((SfvwriteFile *)fp, &uio)) {
         goto error;
     }
     uio.iovcnt = 0;
@@ -1370,12 +1372,12 @@ typedef union {
         s32 hi;
     } w;
 } Dbl_11E560;
-extern char *func_001173F8();
+extern char *libc_dtoa_r();
 
 /* Converts a number to a digit string for the e, f and g conversions. Stores the sign character
    in sign, the decimal point position in decpt and the digit count in length, and pads with
    trailing zeros to the requested precision (not for g without the # flag). */
-char *func_0011E560(void *reent, double value, s32 precision, s32 flags, char *sign, s32 *decpt, s32 conversion, s32 *length)
+char *libc_cvt(void *reent, double value, s32 precision, s32 flags, char *sign, s32 *decpt, s32 conversion, s32 *length)
 {
     Dbl_11E560 bits;
     s32 mode;
@@ -1399,7 +1401,7 @@ char *func_0011E560(void *reent, double value, s32 precision, s32 flags, char *s
     } else {
         *sign = 0;
     }
-    digits = func_001173F8(reent, value, mode, precision, decpt, &digits_negative, &digits_end);
+    digits = libc_dtoa_r(reent, value, mode, precision, decpt, &digits_negative, &digits_end);
     if ((conversion != 'g' && conversion != 'G') || (flags & 1)) {
         pad_end = digits + precision;
         if (conversion == 'f') {
@@ -1423,7 +1425,7 @@ char *func_0011E560(void *reent, double value, s32 precision, s32 flags, char *s
 /* localdecomp:start func_0011E720 */
 /* Writes an exponent suffix into out: the exponent letter, a sign and at least two digits.
    Returns the number of characters written. */
-s32 func_0011E720(char *out, s32 exponent, s32 letter)
+s32 libc_exponent(char *out, s32 exponent, s32 letter)
 {
     char *cursor;
     char *digit;

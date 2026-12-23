@@ -569,7 +569,7 @@ typedef struct {
     char address[16];
     u32 port;
     s32 async;
-} PeerConnect_1764C8;
+} PeerConnectState;
 
 /* Aligned to 8 (like GameOptions in 19AE60.c): retail clears it with one sd. */
 typedef struct {
@@ -586,7 +586,7 @@ extern s32 peer_update(void *);
 
 /* peer_connect_server: Start a connection from peer to host and port. Unless async is set, poll
  * every 20 ms until the state changes. Return 0 or -1 for bad input or a failed start. */
-s32 peer_connect_server(PeerConnect_1764C8 *peer, const char *host, u32 port, s32 async) {
+s32 peer_connect_server(PeerConnectState *peer, const char *host, u32 port, s32 async) {
     PeerAddress_1764C8 address;
 
     if (peer == 0 || host == 0 || func_00120884(host) == 0 || port == 0) {
@@ -738,17 +738,17 @@ extern s32 peer_receive_control();
  * 0x3000 test fills its slot from the 0x4000 test as a beql. for, while and else-if loop forms are
  * no closer. Retail's instructions, with symbol names. */
 #if 0 /* C version (4 diffs) */
-typedef struct MediaEntry_1767C8 {
-    struct MediaEntry_1767C8 *prev;
-    struct MediaEntry_1767C8 *next;
+typedef struct PeerMediaMember {
+    struct PeerMediaMember *prev;
+    struct PeerMediaMember *next;
     u8 pad08[0x14];
     u32 sent;
-} MediaEntry_1767C8;
+} PeerMediaMember;
 
 typedef struct {
     u8 pad00[0x50];
     s32 pending;
-} PeerView_1767C8;
+} PeerImageSendView;
 
 /* peer_update: Poll transport and channel state for session, then service audio and image queues.
  * Return 0. */
@@ -763,13 +763,13 @@ s32 peer_update(void *session) {
     extern u32 peer_media_flags(const u32 *session);
     extern void peer_unmark_media(u32 *session, u32 mask);
     extern void peer_mark_media(u32 *session, u32 mask);
-    extern s32 peer_decode_image(PeerState *ctx, MediaEntry_1767C8 *entry);
-    extern s32 peer_drain_audio(PeerState *ctx, MediaEntry_1767C8 *entry);
+    extern s32 peer_decode_image(PeerState *ctx, PeerMediaMember *entry);
+    extern s32 peer_drain_audio(PeerState *ctx, PeerMediaMember *entry);
     PeerState *ctx = session;
     u32 now = peer_clock();
     u32 audioBytes;
     void *link;
-    MediaEntry_1767C8 *entry;
+    PeerMediaMember *entry;
     u32 flags;
 
     if (peer_receive_packets(ctx) == 0 && peer_refresh_routes(ctx) == 0 && ctx->current > 0) {
@@ -782,11 +782,11 @@ s32 peer_update(void *session) {
     if (ctx->receive != 0) {
         audioBytes = peer_poll_audio(ctx, now);
     }
-    if (audioBytes <= 8000 && ((PeerView_1767C8 *)ctx)->pending != 0) {
+    if (audioBytes <= 8000 && ((PeerImageSendView *)ctx)->pending != 0) {
         peer_send_image(ctx);
     }
     if (ctx->current != 0 && peer_find_channel((s32 *)ctx, ctx->current) != 0) {
-        entry = (MediaEntry_1767C8 *)ctx->entries;
+        entry = (PeerMediaMember *)ctx->entries;
         goto next;
 loop:
         /* FAKEMATCH: barrier: keeps the argument move of func_0017B4D8 out of the loop test */
@@ -809,7 +809,7 @@ loop:
         }
 next:
         entry = entry->next;
-        if (entry != 0 && entry != (MediaEntry_1767C8 *)ctx->record) {
+        if (entry != 0 && entry != (PeerMediaMember *)ctx->record) {
             goto loop;
         }
     }
@@ -979,13 +979,13 @@ s32 peer_refresh_routes(PeerState *peer) {
 /* localdecomp:start peer_create_channel */
 typedef struct {
     u8 bytes[16];
-} ChannelHeader_176A68;
+} PeerChannelPacketHeader;
 
 typedef struct {
     u16 recordSize;
     u16 index;
     u8 data[0x40];
-} ChannelInfo_176A68;
+} PeerChannelRecord;
 
 extern void *peer_previous_room_link(void *);
 extern u8 *peer_room_name(u8 *);
@@ -1000,8 +1000,8 @@ extern s32 peer_broadcast(void *, u32, u8 *, const void *, u32);
 /* peer_create_channel: Create a named channel on peer with mode and return its number in id.
  * Reject missing or duplicate names with 1. Otherwise return the announcement result. */
 s32 peer_create_channel(PeerState *peer, u32 mode, s32 *id, char *name) {
-    ChannelHeader_176A68 header;
-    ChannelInfo_176A68 info;
+    PeerChannelPacketHeader header;
+    PeerChannelRecord info;
     void *link = peer->channels;
     LobbyNode *node;
 
@@ -1352,7 +1352,7 @@ typedef struct {
     u16 size;
     u16 source;
     u16 sequence;
-} PeerHeader_1777C0;
+} PeerImageHeader;
 
 extern void *peer_image_channel(s32 *state);
 extern s32 peer_room_id(void *p);
@@ -1361,17 +1361,17 @@ extern u32 peer_next_packet_sequence(u32 *state);
 extern s32 peer_send_image_packet(PeerState *peer, u8 *data, s32 size);
 
 /* localdecomp:start peer_decode_audio */
-typedef struct Peer_1773E0 {
+typedef struct PeerAudioReceiver {
     u8 pad00[0x4C];
-    void (*deliver)(struct Peer_1773E0 *peer, s32 id, s32 tag, void *data, s32 size);
-} Peer_1773E0;
+    void (*deliver)(struct PeerAudioReceiver *peer, s32 id, s32 tag, void *data, s32 size);
+} PeerAudioReceiver;
 
 typedef struct {
     u8 pad00[0x34];
     s32 tag;
     u8 pad38[0x84C - 0x38];
     void *binding;
-} Packet_1773E0;
+} PeerAudioSource;
 
 extern u32 peer_get_media_pool(const u32 *state);
 extern s32 peer_codec_type(void *p);
@@ -1385,8 +1385,8 @@ extern void peer_unmark_media(u32 *session, u32 mask);
  * output and return its byte count. A final empty call releases the binding. */
 s32 peer_decode_audio(void *session, void *packet, s32 id, void *data, s32 length) {
     u8 buffer[0x800];
-    Peer_1773E0 *peer = session;
-    Packet_1773E0 *entry = packet;
+    PeerAudioReceiver *peer = session;
+    PeerAudioSource *entry = packet;
     s32 received = 0;
     s32 decodedBytes = 0;
     void *binding;
@@ -1435,7 +1435,7 @@ typedef struct {
     u16 size;
     u16 source;
     u16 sequence;
-} PeerHeader_177580;
+} PeerAudioHeader;
 
 typedef struct {
     u8 pad00[0x5C];
@@ -1445,7 +1445,7 @@ typedef struct {
     u32 localId;
     u8 pad7c[0x90 - 0x7C];
     s32 type;
-} Session_177580;
+} PeerAudioSendState;
 
 extern s32 peer_room_member_count(u8 *record);
 extern void *peer_acquire_encoder(void *pool, s32 type, s32 size);
@@ -1457,8 +1457,8 @@ extern PeerRoom *peer_audio_channel(PeerState *ctx);
 /* peer_send_audio: Encode data of the given type for peer. A size of -1 drains queued input and
  * zero closes the stream. Return encoded bytes. */
 s32 peer_send_audio(PeerState *peer, s32 type, void *data, s32 size) {
-    Session_177580 *session = (Session_177580 *)peer;
-    PeerHeader_177580 header;
+    PeerAudioSendState *session = (PeerAudioSendState *)peer;
+    PeerAudioHeader header;
     u8 buffer[0x1E0];
     void *channel;
     LobbyNode *stream;
@@ -1552,7 +1552,7 @@ s32 peer_send_audio(PeerState *peer, s32 type, void *data, s32 size) {
 /* peer_send_image_packet: Send size bytes of image data on the current channel of peer. Return
  * size or 0 without a channel. Zero size resets image numbering. */
 s32 peer_send_image_packet(PeerState *peer, u8 *data, s32 size) {
-    PeerHeader_1777C0 header;
+    PeerImageHeader header;
     void *channel;
     u32 type = 0xB0;
 

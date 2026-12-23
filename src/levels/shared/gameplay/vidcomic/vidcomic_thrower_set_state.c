@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_31.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     f32 f0;
@@ -17,11 +20,11 @@ typedef struct {
     Vec_00349D18 *w68;
 } Obj_00349D18;
 
-extern f32 D_L31_001DD018;
-extern float D_L31_001DD09C;
-extern float D_L31_001DD0A0;
-extern u8 D_L31_001D66B0[8];
-extern void func_L30_0034CB68(s32, u8 *, s32, s32, s32, s32, float, float);
+extern f32 vidcomic_target_height_margin;
+extern float vidcomic_hazard_damage;
+extern float vidcomic_hazard_radius;
+extern u8 zero_vector_vidcomic_boss[8];
+extern void vidcomic_ball_damage(s32, u8 *, s32, s32, s32, s32, float, float);
 
 /* localdecomp:start func_L31_0034AA20 */
 typedef struct {
@@ -32,24 +35,24 @@ typedef struct {
     f32 f44;
     f32 f48;
     f32 f4C;
-} M_0034AA20;
+} VidcomicThrowerSetStateMoby;
 
-extern f32 D_L31_001DD120;
-extern f32 D_L31_001DD130;
-extern f32 D_L31_001DD134;
-extern f32 D_L31_001DD138;
-extern s32 D_L31_001DD13C;
-extern f32 D_L31_001DD148;
-extern f32 D_L31_001DD14C;
-extern s32 D_L31_001DD154;
-extern f32 D_L31_001DD158;
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_003C3A10(void *, s32, s32, s32);
+extern f32 vidcomic_thrower_turn_anim_speed;
+extern f32 vidcomic_thrower_death_anim_speed;
+extern f32 vidcomic_thrower_idle_anim_speed;
+extern f32 vidcomic_thrower_throw_anim_speed;
+extern s32 vidcomic_thrower_anim_blend_frames;
+extern f32 vidcomic_thrower_hurt_anim_frame;
+extern f32 vidcomic_thrower_hurt_anim_blend_frames;
+extern s32 vidcomic_thrower_death_anim_blend_frames;
+extern f32 vidcomic_thrower_death_anim_frame;
+extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_blend(void *, s32, s32, s32);
 
 /* Puts the throwing enemy into state arg and starts the matching animation and playback speed;
    hurt and dying states also push the animation on by one step. */
-void func_L31_0034AA20(M_0034AA20 *moby, s32 state) {
-    func_L01_004450F0(moby, state, -1);
+void vidcomic_thrower_set_state(VidcomicThrowerSetStateMoby *moby, s32 state) {
+    moby_set_state(moby, state, -1);
     switch (moby->state) {
     case 0:
         break;
@@ -58,32 +61,32 @@ void func_L31_0034AA20(M_0034AA20 *moby, s32 state) {
         break;
     case 1:
         if (moby->anim != 6) {
-            func_003C3A10(moby, 6, D_L31_001DD158, D_L31_001DD154);
+            moby_anim_blend(moby, 6, vidcomic_thrower_death_anim_frame, vidcomic_thrower_death_anim_blend_frames);
         }
-        moby->f48 = D_L31_001DD130;
+        moby->f48 = vidcomic_thrower_death_anim_speed;
         moby->f44 += moby->f4C;
         break;
     case 2:
         if (moby->anim != 4) {
-            func_003C3A10(moby, 4, 0, (D_L31_001DD13C * 5 + 2) / 6);
+            moby_anim_blend(moby, 4, 0, (vidcomic_thrower_anim_blend_frames * 5 + 2) / 6);
         }
-        moby->f48 = D_L31_001DD138;
+        moby->f48 = vidcomic_thrower_throw_anim_speed;
         break;
     case 3:
         if (moby->anim != 1) {
-            func_003C3A10(moby, 1, 0, (D_L31_001DD13C * 5 + 2) / 6);
+            moby_anim_blend(moby, 1, 0, (vidcomic_thrower_anim_blend_frames * 5 + 2) / 6);
         }
-        moby->f48 = D_L31_001DD134;
+        moby->f48 = vidcomic_thrower_idle_anim_speed;
         break;
     case 4:
-        func_003C3A10(moby, 5, D_L31_001DD148, D_L31_001DD14C);
+        moby_anim_blend(moby, 5, vidcomic_thrower_hurt_anim_frame, vidcomic_thrower_hurt_anim_blend_frames);
         moby->f44 += moby->f4C;
         break;
     case 5:
         if (moby->anim != 1) {
-            func_003C3A10(moby, 1, 0, (D_L31_001DD13C * 5 + 2) / 6);
+            moby_anim_blend(moby, 1, 0, (vidcomic_thrower_anim_blend_frames * 5 + 2) / 6);
         }
-        moby->f48 = D_L31_001DD120;
+        moby->f48 = vidcomic_thrower_turn_anim_speed;
         break;
     }
 }
@@ -93,48 +96,48 @@ void func_L31_0034AA20(M_0034AA20 *moby, s32 state) {
 typedef struct {
     u8 pad[0x15C];
     s32 n;
-} Vars_0034ABB8;
+} VidcomicPieceLightVars;
 
 typedef struct {
     u8 pad[0x10];
     u8 pos[0x58];
-    Vars_0034ABB8 *vars;
-} Moby_0034ABB8;
+    VidcomicPieceLightVars *vars;
+} VidcomicPieceLightMoby;
 
 typedef struct {
     f32 r;
     f32 g;
     f32 b;
     u8 pad[0x14];
-} Light_0034ABB8;
+} VidcomicPieceLight;
 
-extern s32 func_L01_00424B88(void *, s32, f32, f32);
-extern s32 D_L31_001DD2A8[] __attribute__((section(".sdata")));
+extern s32 light_add(void *, s32, f32, f32);
+extern s32 vidcomic_boss_piece_light_ids[] __attribute__((section(".sdata")));
 __asm__(".extern D_L31_001DD2A8, 4");
-extern s32 D_L31_001DD2C8[] __attribute__((section(".sdata")));
+extern s32 vidcomic_boss_piece_light_slots[] __attribute__((section(".sdata")));
 __asm__(".extern D_L31_001DD2C8, 4");
-extern s32 D_L31_001DD304;
+extern s32 vidcomic_piece_light_color;
 __asm__(".extern D_L31_001DD304, 4");
-extern Light_0034ABB8 D_L31_001F01C0[];
+extern VidcomicPieceLight vidcomic_light_array[];
 
 /* Adds a blue point light at the moby, tints it, records it in the light table and remembers
    which slot belongs to piece idx. */
-void func_L31_0034ABB8(Moby_0034ABB8 *moby, s32 idx) {
-    Vars_0034ABB8 *vars;
+void vidcomic_add_piece_light(VidcomicPieceLightMoby *moby, s32 idx) {
+    VidcomicPieceLightVars *vars;
     s32 light;
     s32 colour;
-    Light_0034ABB8 *entry;
+    VidcomicPieceLight *entry;
     f32 r, g, b;
 
     vars = moby->vars;
-    light = func_L01_00424B88(moby->pos, 0x4080FF, 10.5f, 0.0f);
-    colour = D_L31_001DD304;
-    entry = &D_L31_001F01C0[light];
-    D_L31_001DD2A8[vars->n] = light;
+    light = light_add(moby->pos, 0x4080FF, 10.5f, 0.0f);
+    colour = vidcomic_piece_light_color;
+    entry = &vidcomic_light_array[light];
+    vidcomic_boss_piece_light_ids[vars->n] = light;
     entry->r = (colour & 0xFF) * 0.0078125f;
     entry->g = ((colour >> 8) & 0xFF) * 0.0078125f;
     entry->b = ((colour >> 16) & 0xFF) * 0.0078125f;
-    D_L31_001DD2C8[idx] = vars->n;
+    vidcomic_boss_piece_light_slots[idx] = vars->n;
     vars->n++;
 }
 /* localdecomp:end func_L31_0034ABB8 */

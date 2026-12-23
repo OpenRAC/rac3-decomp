@@ -29,14 +29,14 @@ typedef struct {
     s32 blockSize;
     s32 offset;
     StdioState *context;
-} SeekStream_11B570;
+} FseekStream;
 typedef struct {
     s32 device;
     u32 mode;
     s32 pad08[2];
     long size;
     u8 pad18[0x58];
-} FileStatus_11B570;
+} FseekFileStatus;
 extern void *mp_libc_context[];
 extern void stdio_init(void *);
 extern s32 func_0011A8A0(StdioFile *);
@@ -55,7 +55,7 @@ s32 func_0011B570(StdioFile *stream, s32 displacement, s32 whence) {
     long offset;
     long target, currentOffset;
     u32 buffered;
-    FileStatus_11B570 status;
+    FseekFileStatus status;
     s32 havePosition;
 
     offset = displacement;
@@ -120,7 +120,7 @@ s32 func_0011B570(StdioFile *stream, s32 displacement, s32 whence) {
             stream->flags |= 0x800;
             goto dumb;
         }
-        ((SeekStream_11B570 *)stream)->blockSize = 1024;
+        ((FseekStream *)stream)->blockSize = 1024;
         stream->flags |= 0x400;
     }
 
@@ -171,7 +171,7 @@ s32 func_0011B570(StdioFile *stream, s32 displacement, s32 whence) {
         return 0;
     }
 
-    currentOffset = target & ~(((SeekStream_11B570 *)stream)->blockSize - 1);
+    currentOffset = target & ~(((FseekStream *)stream)->blockSize - 1);
     if (seek(stream->cookie, currentOffset, 0) == -1L)
         goto dumb;
     stream->available = 0;

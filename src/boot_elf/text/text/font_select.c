@@ -1,46 +1,48 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/text/font_select.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_0038E530(s32);
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void font_select(s32);
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 38E518.c's earlier functions */
-extern u8 *D_001D5B38;
-extern u8 *D_001D5B3C;
-extern s32 D_001D55E8;
+extern u8 *font_active_pages;
+extern u8 *font_active_palettes;
+extern s32 font_current_index;
 
-extern s32 D_001D55D0[];
-extern s32 D_001D55D8[];
-extern s32 D_001D55E0[];
-extern s32 D_001D55C0;
-extern s32 D_001D55C4_0038E530;
-extern s32 D_001D55C8;
-extern u8 D_0031CF50[];
-extern u8 D_0031CFD0[];
-extern u8 *D_001D5B38;
-extern u8 *D_001D5B3C;
-extern s32 D_001D55E8;
+extern s32 font_headers[];
+extern s32 font_glyph_tables[];
+extern s32 font_kerning_tables[];
+extern s32 font_current_header;
+extern s32 font_current_glyphs;
+extern s32 font_current_kerning;
+extern u8 font_page_handles[];
+extern u8 font_palette_handles[];
+extern u8 *font_active_pages;
+extern u8 *font_active_palettes;
+extern s32 font_current_index;
 /* localdecomp:start func_0038E530 */
 __asm__(".extern D_001D5B38, 4");
 __asm__(".extern D_001D5B3C, 4");
 __asm__(".extern D_001D55E8, 4");
-extern s32 D_001D55D0_0038E530[2];
-extern s32 D_001D55D8_0038E530[2];
-extern s32 D_001D55E0_0038E530[2];
+extern s32 font_headers_0038E530[2];
+extern s32 font_glyph_tables_0038E530[2];
+extern s32 font_kerning_tables_0038E530[2];
 /* Makes font `index` current: its texture header, glyph table, kerning lists and uploaded
    texture and palette handles. */
-void func_0038E530(s32 index) {
-    D_001D55E8 = index;
-    D_001D55C0 = D_001D55D0_0038E530[index];
-    D_001D55C4_0038E530 = D_001D55D8_0038E530[index];
-    D_001D55C8 = D_001D55E0_0038E530[index];
-    D_001D5B38 = D_0031CF50 + index * 64;
-    D_001D5B3C = D_0031CFD0 + index * 64;
+void font_select(s32 index) {
+    font_current_index = index;
+    font_current_header = font_headers_0038E530[index];
+    font_current_glyphs = font_glyph_tables_0038E530[index];
+    font_current_kerning = font_kerning_tables_0038E530[index];
+    font_active_pages = font_page_handles + index * 64;
+    font_active_palettes = font_palette_handles + index * 64;
 }
 /* localdecomp:end func_0038E530 */

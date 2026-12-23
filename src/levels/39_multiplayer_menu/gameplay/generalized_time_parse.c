@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_0050DE78.c, which this file was cut from */
 typedef struct {
@@ -7,9 +8,9 @@ typedef struct {
 } Cursor;
 
 /* declared by functions of L39_0050DFA0.c, which this file was cut from */
-extern s32 D_L39_0046F414[];
-extern void func_L39_004F74E8(void *, s32, s32);
-extern s32 func_L39_0050F1C0(void *);
+extern s32 days_in_month_by_number[];
+extern void mem_set_checked(void *, s32, s32);
+extern s32 date_record_normalise_to_utc(void *);
 
 /* localdecomp:start func_L39_0050EC58 */
 typedef struct {
@@ -22,13 +23,13 @@ typedef struct {
     u32 fraction;
     s16 offset;
     s16 pad;
-} S_0050EC58;
+} DateRecord;
 
-extern s32 func_L39_0050F358(void *, const u8 *, u32, u32 *, u32);
+extern s32 generalized_time_parse_fraction(void *, const u8 *, u32, u32 *, u32);
 
-/* generalized_time_parse: Parses a GeneralizedTime string (YYYYMMDDHH, then optional minutes and seconds, an optional fraction after . or , and a zone of Z or +/-HHMM) into a date record, checking each field. The record is validated at the end with func_L39_0050F1C0.
+/* generalized_time_parse: Parses a GeneralizedTime string (YYYYMMDDHH, then optional minutes and seconds, an optional fraction after . or , and a zone of Z or +/-HHMM) into a date record, checking each field. The record is validated at the end with `date_record_normalise_to_utc`.
  * Parameters: out the date record, s the text, len its length. Returns 0 or 0x804. */
-s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *text, u32 len)
+s32 generalized_time_parse(DateRecord *out, const u8 *text, u32 len)
 {
     u32 pos;
     s32 state;
@@ -36,7 +37,7 @@ s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *text, u32 len)
     s32 rc;
 
     end = 0;
-    ((s32 (*)(void *, s32, s32))func_L39_004F74E8)(out, 0, 0x14);
+    ((s32 (*)(void *, s32, s32))mem_set_checked)(out, 0, 0x14);
     rc = 0;
     state = 1;
     if (!((u8)(text[0] - '0') < 10 && (u8)(text[1] - '0') < 10 && (u8)(text[2] - '0') < 10 && (u8)(text[3] - '0') < 10 &&
@@ -54,7 +55,7 @@ s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *text, u32 len)
     out->hour = (text[8] - '0') * 10;
     out->hour += text[9] - '0';
     if (out->year >= 10000 || out->month == 0 || out->month > 12 || out->day == 0 ||
-        out->day > ((out->year % 4 == 0 && out->month == 2) ? 29 : (u32)D_L39_0046F414[out->month]) ||
+        out->day > ((out->year % 4 == 0 && out->month == 2) ? 29 : (u32)days_in_month_by_number[out->month]) ||
         out->hour >= 24)
         return 0x804;
     pos = 10;
@@ -67,7 +68,7 @@ s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *text, u32 len)
         case ',':
         case '.':
             pos++;
-            rc = func_L39_0050F358(out, text, len, &pos, state);
+            rc = generalized_time_parse_fraction(out, text, len, &pos, state);
             if (rc)
                 return 0x804;
             state = 3;
@@ -138,6 +139,6 @@ s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *text, u32 len)
     }
     if (rc)
         return rc;
-    return func_L39_0050F1C0(out);
+    return date_record_normalise_to_utc(out);
 }
 /* localdecomp:end func_L39_0050EC58 */

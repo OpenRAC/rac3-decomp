@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_0068A8F8.c, which this file was cut from */
-s32 func_L39_0068B3C0();
+s32 mp_menu_fix_highlight();
 
 /* localdecomp:start func_L39_0068B178 */
 /*
@@ -19,7 +20,7 @@ typedef struct S_68B178_A {
 } S_68B178_A;
 
 /* from rac4-decomp's func_L00_0071B768 */
-s32 func_L39_0068B178(S_68B178_A *menu) {
+s32 mp_menu_first_selectable(S_68B178_A *menu) {
     s32 found = -1;
     s32 i;
     for (i = 0; i < menu->widget_count; i++) {
@@ -40,7 +41,7 @@ s32 func_L39_0068B178(S_68B178_A *menu) {
 typedef struct { u8 pad0[4]; s32 state; } E_0068B1E0;
 typedef struct { u8 pad0[0x10C]; s32 count; E_0068B1E0 *items[1]; } L_0068B1E0;
 
-s32 func_L39_0068B1E0(L_0068B1E0 *menu, s32 start) {
+s32 mp_menu_next_selectable(L_0068B1E0 *menu, s32 start) {
     s32 found = -1;
     s32 i;
     s32 index;
@@ -62,8 +63,8 @@ s32 func_L39_0068B1E0(L_0068B1E0 *menu, s32 start) {
  * there is none.
  */
 typedef struct { s32 unk0; s32 state; } S_0068B260_E;
-typedef struct { u8 pad[0x10C]; s32 widget_count; S_0068B260_E *widgets[(0x290 - 0x110) / 4]; s32 highlighted; } S_0068B260;
-s32 func_L39_0068B260(S_0068B260 *menu, s32 start) {
+typedef struct { u8 pad[0x10C]; s32 widget_count; S_0068B260_E *widgets[(0x290 - 0x110) / 4]; s32 highlighted; } MpMenu;
+s32 mp_menu_prev_selectable(MpMenu *menu, s32 start) {
     s32 found = -1;
     s32 i;
     if (start == -1) {
@@ -90,15 +91,15 @@ s32 func_L39_0068B260(S_0068B260 *menu, s32 start) {
  * message 4 with arg; if the new widget's state is below 3 the highlight becomes -1. Returns
  * the old index. The port calls it to choose a row.
  */
-typedef struct E_0068B2F8 E_0068B2F8;
-typedef struct { u8 pad0[0x1C]; void (*message)(E_0068B2F8 *, s32, s32); } V_0068B2F8;
-struct E_0068B2F8 { u8 pad0[4]; s32 state; u8 pad8[0x58]; V_0068B2F8 *vt; };
-typedef struct { u8 pad0[0x110]; E_0068B2F8 *items[1]; } L_0068B2F8;
+typedef struct MpMenuWidget MpMenuWidget;
+typedef struct { u8 pad0[0x1C]; void (*message)(MpMenuWidget *, s32, s32); } MpMenuWidgetVtable;
+struct MpMenuWidget { u8 pad0[4]; s32 state; u8 pad8[0x58]; MpMenuWidgetVtable *vt; };
+typedef struct { u8 pad0[0x110]; MpMenuWidget *items[1]; } L_0068B2F8;
 extern void func_L01_0041BE20(s32);
 
-s32 func_L39_0068B2F8(L_0068B2F8 *menu, s32 index, s32 message_arg) {
+s32 mp_menu_select_item(L_0068B2F8 *menu, s32 index, s32 message_arg) {
     s32 old_index = *(s32 *)((u8 *)menu + 0x290);
-    E_0068B2F8 *widget;
+    MpMenuWidget *widget;
 
     if (old_index >= 0) {
         widget = menu->items[old_index];
@@ -135,27 +136,27 @@ typedef struct {
     S1_68B3C0 *widgets[(0x290 - 0x110) / 4];
     s32 highlighted;
 } S0_68B3C0;
-s32 func_L39_0068B1E0();
-s32 func_L39_0068B2F8();
+s32 mp_menu_next_selectable();
+s32 mp_menu_select_item();
 
 /* from rac4-decomp's func_L00_0071B9B0 */
-s32 func_L39_0068B3C0(S0_68B3C0 *menu) {
+s32 mp_menu_fix_highlight(S0_68B3C0 *menu) {
     s32 old_index;
     s32 state;
     s32 index;
     old_index = menu->highlighted;
     if (old_index == -1) {
-        index = func_L39_0068B178((S_68B178_A *)menu);
+        index = mp_menu_first_selectable((S_68B178_A *)menu);
         goto block_4;
     }
     state = menu->widgets[old_index]->state;
     if (state < 3) {
-        index = func_L39_0068B1E0(menu, -1);
+        index = mp_menu_next_selectable(menu, -1);
 block_4:
-        func_L39_0068B2F8(menu, index, 0);
+        mp_menu_select_item(menu, index, 0);
         return old_index;
     }
-    if (state < 4) func_L39_0068B2F8(menu, old_index, 0);
+    if (state < 4) mp_menu_select_item(menu, old_index, 0);
     return old_index;
 }
 /* localdecomp:end func_L39_0068B3C0 */

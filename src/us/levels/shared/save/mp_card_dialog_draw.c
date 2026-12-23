@@ -1,22 +1,24 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_005E31D8 (src/levels/shared/L39_005E31D8.c) */
 /* localdecomp:start func_L39_005E0C70 */
 extern s32 D_L39_00240578;
-typedef struct { s32 w; s32 h; s32 x; s32 y; } Scr_005E31D8;
-extern Scr_005E31D8 D_L39_00240480 __attribute__((section(".sdata")));
+typedef struct { s32 w; s32 h; s32 x; s32 y; } ScreenLayout;
+extern ScreenLayout D_L39_00240480 __attribute__((section(".sdata")));
 extern u8 D_L39_00242B2C;
 extern u8 D_L39_0024BF70_005E0C70;
 extern char D_L39_00243B38[];
-extern char D_L39_00243B40[];
-extern char D_L39_00243B50[];
+extern char card_dialog_message_format_mp_us[];
+extern char card_dialog_message_buffer_mp_us[];
 extern char D_L39_00243B68[];
 extern char D_L39_002B5D70[];
 extern u8 D_L39_00242B2D;
 extern char *func_0037DF98(s32);
 extern s32 func_00120048(char *, char *, ...);
 extern void func_00389FB8(f32, f32, unsigned long, char *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
-void func_L39_005E0C70(void) {
+void mp_card_dialog_draw_us(void) {
     char *a = D_L39_00243B38;
     char *b = 0;
     s32 ok = 1;
@@ -71,7 +73,7 @@ void func_L39_005E0C70(void) {
             break;
         }
         if (D_L39_00242B2C != 0) {
-            func_00120048(D_L39_002B5D70, D_L39_00243B40, D_L39_00243B50, 1, 1, func_0037DF98(0x19A));
+            func_00120048(D_L39_002B5D70, card_dialog_message_format_mp_us, card_dialog_message_buffer_mp_us, 1, 1, func_0037DF98(0x19A));
             a = D_L39_002B5D70;
             b = func_0037DF98(0x8E2);
             c = func_0037DF98(0x8DF);
@@ -91,7 +93,7 @@ void func_L39_005E0C70(void) {
     case 27:
         b = func_0037DF98(0x8E2);
         c = func_0037DF98(0x8DF);
-        func_00120048(D_L39_002B5D70, D_L39_00243B40, D_L39_00243B68, 1, 1, func_0037DF98(0x11E8));
+        func_00120048(D_L39_002B5D70, card_dialog_message_format_mp_us, D_L39_00243B68, 1, 1, func_0037DF98(0x11E8));
         a = D_L39_002B5D70;
         break;
     case 26:

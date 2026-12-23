@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_006D4ED8 */
 typedef struct RoomSlotUpdateSettings {
@@ -33,21 +35,21 @@ typedef struct RoomSlotUpdateLobby {
     s32 firstError;
 } RoomSlotUpdateLobby;
 
-extern u8 D_001A5CD0[];
+extern u8 mp_network_state[];
 __asm__(".extern D_L39_0024D760, 16");
-extern void *D_L39_0024D760;
+extern void *mp_lobby_context;
 __asm__(".extern D_L39_00241640, 16");
-extern RoomSlotUpdateSettings *D_L39_00241640;
+extern RoomSlotUpdateSettings *mp_match_settings_ptr;
 __asm__(".extern D_L39_00240640, 16");
-extern s32 D_L39_00240640;
-s32 func_0019B788(void);
-void *func_00120D28(void *, void *, s32);
-void func_0014AD08(s32, s32, s32, s32, s32, void *);
+extern s32 mp_slot_update_channel;
+s32 net_world_reporting_enabled(void);
+void *mp_strncpy(void *, void *, s32);
+void dme_send_app(s32, s32, s32, s32, s32, void *);
 
 /* mp_room_slot_update: (screen, localIndex, name, skin, team, state, clanTag) Find this
  * console's nth player. Update the host's slot locally or send the new fields to the host.
  * Return 0 if absent, otherwise 1. */
-s32 func_L39_006D4ED8(void *screen, s32 localIndex, char *name, s32 skin, s32 team, s32 state, char *clanTag)
+s32 mp_room_slot_update(void *screen, s32 localIndex, char *name, s32 skin, s32 team, s32 state, char *clanTag)
 {
     RoomSlotUpdateMessage update;
     RoomSlotUpdateLobby *lobby;
@@ -57,9 +59,9 @@ s32 func_L39_006D4ED8(void *screen, s32 localIndex, char *name, s32 skin, s32 te
 
     slot = -1;
     localCount = 0;
-    lobby = (RoomSlotUpdateLobby *)D_L39_0024D760;
+    lobby = (RoomSlotUpdateLobby *)mp_lobby_context;
     for (i = 0; i < 8; i++) {
-        if (D_L39_00241640->ids[i] == ((RoomSlotUpdateNetwork *)D_001A5CD0)->clientId) {
+        if (mp_match_settings_ptr->ids[i] == ((RoomSlotUpdateNetwork *)mp_network_state)->clientId) {
             /* Split-screen players share a client id. Count only this console's matches. */
             if (localCount++ == localIndex) {
                 slot = i;
@@ -74,28 +76,28 @@ s32 func_L39_006D4ED8(void *screen, s32 localIndex, char *name, s32 skin, s32 te
         }
         return 0;
     }
-    if (func_0019B788() != 0) {
-        func_00120D28(D_L39_00241640->names[slot], name, 0x10);
-        D_L39_00241640->names[slot][15] = 0;
+    if (net_world_reporting_enabled() != 0) {
+        mp_strncpy(mp_match_settings_ptr->names[slot], name, 0x10);
+        mp_match_settings_ptr->names[slot][15] = 0;
         if (clanTag != 0) {
-            func_00120D28(D_L39_00241640->tags[slot], clanTag, 4);
-            D_L39_00241640->tags[slot][4] = 0;
+            mp_strncpy(mp_match_settings_ptr->tags[slot], clanTag, 4);
+            mp_match_settings_ptr->tags[slot][4] = 0;
         } else {
-            D_L39_00241640->tags[slot][0] = 0;
+            mp_match_settings_ptr->tags[slot][0] = 0;
         }
-        D_L39_00241640->teams[slot] = team;
-        D_L39_00241640->skins[slot] = skin;
-        D_L39_00241640->states[slot] = state;
+        mp_match_settings_ptr->teams[slot] = team;
+        mp_match_settings_ptr->skins[slot] = skin;
+        mp_match_settings_ptr->states[slot] = state;
     } else {
         update.state = state;
         update.localIndex = localIndex;
         update.skin = skin;
         update.team = team;
-        func_00120D28(update.name, name, 0x10);
+        mp_strncpy(update.name, name, 0x10);
         update.name[15] = 0;
-        func_00120D28(update.Message, clanTag, 4);
+        mp_strncpy(update.Message, clanTag, 4);
         update.Message[4] = 0;
-        func_0014AD08(0x50, ((RoomSlotUpdateNetwork *)D_001A5CD0)->connection, ((RoomSlotUpdateNetwork *)D_001A5CD0)->hostId, D_L39_00240640, 0x20, &update);
+        dme_send_app(0x50, ((RoomSlotUpdateNetwork *)mp_network_state)->connection, ((RoomSlotUpdateNetwork *)mp_network_state)->hostId, mp_slot_update_channel, 0x20, &update);
     }
     return 1;
 }
@@ -126,13 +128,13 @@ typedef struct {
     s32 pool;
     s32 pointers;
 } InitializeState;
-s32 func_L39_006E16A0(s32, s32, s32, s32);
-s32 func_L39_006E1648(s32, s32, s32, s32);
-void func_0011D534(s32 *, s32, s32);
+s32 block_pool_bytes_needed(s32, s32, s32, s32);
+s32 block_pool_create(s32, s32, s32, s32);
+void mp_memset(s32 *, s32, s32);
 
 /* mp_game_list_initialize: (storage, size, capacity) Build two pages sharing a pool of 400-byte
  * records and set the default interval to ten seconds. Return the list address. */
-s32 func_L39_006D50F0(s32 storage, s32 size, s32 capacity) {
+s32 mp_game_list_initialize(s32 storage, s32 size, s32 capacity) {
     InitializeState *list = (InitializeState *)storage;
     u32 cursor;
     u32 alignment;
@@ -158,8 +160,8 @@ s32 func_L39_006D50F0(s32 storage, s32 size, s32 capacity) {
         base += alignment - remainder;
     }
     cursor = base;
-    poolBytes = func_L39_006E16A0(cursor, capacity * 2, 400, 4);
-    list->pool = func_L39_006E1648(cursor, poolBytes, 400, 4);
+    poolBytes = block_pool_bytes_needed(cursor, capacity * 2, 400, 4);
+    list->pool = block_pool_create(cursor, poolBytes, 400, 4);
     cursor += poolBytes;
     remainder = cursor % alignment;
     aligned = cursor;
@@ -170,7 +172,7 @@ s32 func_L39_006D50F0(s32 storage, s32 size, s32 capacity) {
     list->pointers = cursor;
     firstPage = &list->firstPage;
     secondPage = &list->secondPage;
-    func_0011D534((s32 *)cursor, 0, list->capacity * 8);
+    mp_memset((s32 *)cursor, 0, list->capacity * 8);
     firstPage->compare = 0;
     firstPage->entries = list->pointers;
     firstPage->count = 0;

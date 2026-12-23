@@ -1,25 +1,27 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0067F3B8 (src/levels/39_multiplayer_menu/L39_0067F3B8.c) */
 extern s32 func_00120884(char *);
 extern void func_0011D534(void *, s32, s32);
 extern char *func_001206F4(void *, void *);
-extern void func_L39_0067C898(s32, char *);
+extern void mp_chat_text_add(s32, char *);
 
 /* localdecomp:start func_L39_0067C898 */
-extern s32 D_L39_002415F0;
-extern f32 D_L39_00245DB8;
-extern s32 D_L39_0024D868;
-extern s32 D_L39_0024D86C;
-extern char D_L39_003CE840[128][0x70];
-extern s32 D_L39_003D2040[128];
+extern s32 font_index_mp_us;
+extern f32 mp_text_screen_width_us;
+extern s32 mp_city_chat_count_us;
+extern s32 mp_city_chat_pending_us;
+extern char mp_chat_log_lines_us[128][0x70];
+extern s32 mp_city_chat_line_owners_us[128];
 extern void func_00389920(s32);
-extern s32 func_L01_004871B8(char *, s32, f32);
+extern s32 galaxy_map_screen_pre_draw(char *, s32, f32);
 extern void func_00120D28(char *, char *, s32);
 
-/* Word-wraps `text` into lines of at most 0.38 of a width value (measured with func_L01_004871B8)
+/* Word-wraps `text` into lines of at most 0.38 of a width value (measured with `galaxy_map_screen_pre_draw`)
  * and appends them to a 128-line log with the given owner, dropping the oldest lines when full. */
-void func_L39_0067C898(s32 owner, char *text) {
+void mp_chat_text_add(s32 owner, char *text) {
     char buf[10][0x70];
     s32 i;
     char *line;
@@ -38,13 +40,13 @@ void func_L39_0067C898(s32 owner, char *text) {
     n = 1;
     len = func_00120884(text);
     total = 0;
-    saved = D_L39_002415F0;
+    saved = font_index_mp_us;
     k = 1;
     lines = 0;
     space = -1;
     func_00389920(1);
-    func_L01_004871B8(text, len, 1.0f);
-    maxw = D_L39_00245DB8 * 0.38f;
+    galaxy_map_screen_pre_draw(text, len, 1.0f);
+    maxw = mp_text_screen_width_us * 0.38f;
     if (len > 0) {
         line = buf[0];
         do {
@@ -53,7 +55,7 @@ void func_L39_0067C898(s32 owner, char *text) {
             }
             func_0011D534(line, 0, 0x70);
             func_00120D28(line, text, k);
-            if (func_L01_004871B8(line, len, 1.0f) >= maxw) {
+            if (galaxy_map_screen_pre_draw(line, len, 1.0f) >= maxw) {
                 if (space != -1) {
                     k = space;
                 }
@@ -72,19 +74,19 @@ void func_L39_0067C898(s32 owner, char *text) {
         } while (total + k <= len);
     }
     func_00389920(saved);
-    if (D_L39_0024D868 + n >= 0x80) {
+    if (mp_city_chat_count_us + n >= 0x80) {
         for (i = 0; i < 0x80 - n; i++) {
-            func_00120D28(D_L39_003CE840[i], D_L39_003CE840[i + n], 0x6F);
-            D_L39_003CE840[i][0x6F] = 0;
+            func_00120D28(mp_chat_log_lines_us[i], mp_chat_log_lines_us[i + n], 0x6F);
+            mp_chat_log_lines_us[i][0x6F] = 0;
         }
-        D_L39_0024D868 -= n;
+        mp_city_chat_count_us -= n;
     }
     for (k = 0; k < n; k++) {
-        D_L39_003D2040[D_L39_0024D868] = owner;
-        func_001206F4(D_L39_003CE840[D_L39_0024D868], buf[k]);
-        D_L39_003CE840[D_L39_0024D868][0x6F] = 0;
-        D_L39_0024D868++;
-        D_L39_0024D86C++;
+        mp_city_chat_line_owners_us[mp_city_chat_count_us] = owner;
+        func_001206F4(mp_chat_log_lines_us[mp_city_chat_count_us], buf[k]);
+        mp_chat_log_lines_us[mp_city_chat_count_us][0x6F] = 0;
+        mp_city_chat_count_us++;
+        mp_city_chat_pending_us++;
     }
 }
 /* localdecomp:end func_L39_0067C898 */

@@ -1,30 +1,32 @@
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L02_0034F958 (src/levels/02_florana/L02_0034C9F0.c). */
 #include "common.h"
 #include "vu0.h"
-extern u8 D_001BBE90[];
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L01_0044CB08(void *, s32, s32, s32);
-extern s32 func_L02_0034E8F8(void *);
-extern void func_L01_0044CB08(void *, s32, s32, s32);
+extern u8 moby_kill_counts_us[];
+extern void moby_set_state(void *, s32, s32);
+extern void moby_sounds_stop(void *, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_attach_to_joint(void *, s32, s32, s32);
+extern s32 florana_thrower_init_us(void *);
+extern void moby_attach_to_joint(void *, s32, s32, s32);
 
 /* localdecomp:start func_L02_0034E8F8 */
-extern void func_L01_00452E70(s32, void *);
-extern void func_L01_0044CB08(void *, s32, s32, s32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L02_0034EDB0(void *);
+extern void moby_follow_parent(s32, void *);
+extern void moby_attach_to_joint(void *, s32, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void florana_thrower_groups_hide(void *);
 extern s32 func_003BCFB0(s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
-typedef struct { u8 pad[0x464]; u8 spent[1]; } S_34F958;
-extern S_34F958 D_L02_002348C0;
+extern void moby_sounds_stop(void *, s32);
+typedef struct { u8 pad[0x464]; u8 spent[1]; } UidSpentTable;
+extern UidSpentTable moby_spent_by_uid_florana_us;
 __asm__(".extern D_L02_002348C0, 16");
 __asm__(".extern D_001BBE90, 16");
-extern s32 D_001D545C;
+extern s32 level_current_us;
 
-s32 func_L02_0034E8F8(void *self)
+s32 florana_thrower_init_us(void *self)
 {
     u8 *a0 = self;
     u8 *p;
@@ -37,7 +39,7 @@ s32 func_L02_0034E8F8(void *self)
     *(s32 *)(p + 0x920) = 0;
     a0[0x30] = 0xFF;
     if (*(s32 *)(p + 0x938) != 0) {
-        func_L01_00452E70(*(s32 *)(p + 0x938), a0);
+        moby_follow_parent(*(s32 *)(p + 0x938), a0);
         *(u16 *)(*(u8 **)(p + 0x938) + 0x32) = *(u16 *)(a0 + 0x32);
     }
     p[0x1DB] = 0xFF;
@@ -64,9 +66,9 @@ s32 func_L02_0034E8F8(void *self)
     *(f32 *)(p + 0x80) = 1.4835298f;
     *(f32 *)(p + 0xA0) = 0.34906584f;
     *(f32 *)(p + 0x9C) = 0.00272222236f;
-    func_L01_00458A70(a0, 0.00222222228f, 0.0500000045f, 0.00698131742f, 0.209439531f);
+    walker_set_params(a0, 0.00222222228f, 0.0500000045f, 0.00698131742f, 0.209439531f);
     *(s32 *)(p + 0xAC) = *(s32 *)(p + 0x924);
-    func_L02_0034EDB0(a0);
+    florana_thrower_groups_hide(a0);
     p[0x58] = 0x14;
     p[0x5A] = 0xE;
     if (*(s16 *)(p + 0x34) == 0) {
@@ -78,20 +80,20 @@ s32 func_L02_0034E8F8(void *self)
     p[0x3F] = 0;
     *(f32 *)(p + 0x40) = 2.0f;
     *(s32 *)(p + 0x2EC) = func_003BCFB0(0x1743, 0x80);
-    func_L01_00452E70(*(s32 *)(p + 0x2EC), a0);
+    moby_follow_parent(*(s32 *)(p + 0x2EC), a0);
     *(u8 **)(*(u8 **)(p + 0x2EC) + 0xB8) = a0;
-    func_L01_0044CB08(a0, *(s32 *)(p + 0x2EC), 0, 0);
-    func_L01_00441FB8(a0, 3, 0);
+    moby_attach_to_joint(a0, *(s32 *)(p + 0x2EC), 0, 0);
+    moby_set_state(a0, 3, 0);
     if (a0[0x43] != 0xC) func_003BE4F0(a0, 0xC, 0, 0);
     if (*(s32 *)(p + 0x2C0) != -1) {
-        func_L01_00441FB8(a0, 0x16, 7);
+        moby_set_state(a0, 0x16, 7);
         *(s32 *)(a0 + 0x98) = 0;
         *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & 0xEFFF;
-        func_L01_004A6DF8(a0, 1);
+        moby_sounds_stop(a0, 1);
     }
     id = *(u16 *)(a0 + 0xB2);
-    if (D_L02_002348C0.spent[(s16)id] == 0) {
-        v = D_001BBE90[((s16)id >> 1) + (D_001D545C << 10)];
+    if (moby_spent_by_uid_florana_us.spent[(s16)id] == 0) {
+        v = moby_kill_counts_us[((s16)id >> 1) + (level_current_us << 10)];
         if (id & 1) {
             if (((v >> 4) & 7) == 0) return 0;
         } else {

@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_006A04F8 */
 /* mp_match_rules_load: (screen, mode, minutes, killLimit, nodes, captures, style, weapons,
  * ruleFour, ruleTwo, ruleThree, ruleSix, teams) Store the rule values and borrow the weapon
  * flags for display. */
-void func_L39_006A04F8(u8 *screen, s32 mode, s32 minutes, s32 killLimit, u8 nodes, s32 captures, s32 style, s32 weapons, u8 ruleFour, u8 ruleTwo, u8 ruleThree, u8 ruleSix, u8 teams)
+void mp_match_rules_load(u8 *screen, s32 mode, s32 minutes, s32 killLimit, u8 nodes, s32 captures, s32 style, s32 weapons, u8 ruleFour, u8 ruleTwo, u8 ruleThree, u8 ruleSix, u8 teams)
 {
     *(u8 *)(screen + 0x2C4) = teams;
     *(s32 *)(screen + 0x2A8) = minutes;
@@ -39,23 +41,23 @@ typedef struct MatchRulesNetworkData {
     s32 destinations[8];
 } MatchRulesNetworkData;
 
-extern MatchRulesNetworkData D_001A5CD0;
-extern s32 D_L39_00241640;
+extern MatchRulesNetworkData mp_network_state;
+extern s32 mp_match_settings_ptr;
 __asm__(".extern D_L39_00241640, 16");
-extern s32 D_L39_00240640;
+extern s32 mp_slot_update_channel;
 __asm__(".extern D_L39_00240640, 16");
-extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
+extern void dme_send_app(s32, s32, s32, s32, s32, void *);
 
 /* mp_match_rules_send_slot_notices: As host, send the seven pending slot notifications on
  * channel 17. Mark each sent destination free with -1. */
-void func_L39_006A0540(void) {
+void mp_match_rules_send_slot_notices(void) {
     MatchRulesHeaderData update;
     s32 i;
 
-    if (D_L39_00241640 != 0) {
-        if (D_001A5CD0.isHost != 0) {
+    if (mp_match_settings_ptr != 0) {
+        if (mp_network_state.isHost != 0) {
             for (i = 0; i < 7; i++) {
-                s32 *destination = &D_001A5CD0.destinations[i];
+                s32 *destination = &mp_network_state.destinations[i];
 
                 if (*destination != -1) {
                     update.state = *(u8 *)(destination + 8);
@@ -63,7 +65,7 @@ void func_L39_006A0540(void) {
                     update.flags = 0;
                     update.localIndex = 0;
                     /* Send the 32-byte slot update reliably to one client. */
-                    func_0014AD08(0x50, D_001A5CD0.connection, *destination, D_L39_00240640, 0x20, &update);
+                    dme_send_app(0x50, mp_network_state.connection, *destination, mp_slot_update_channel, 0x20, &update);
                     *destination = -1;
                 }
             }

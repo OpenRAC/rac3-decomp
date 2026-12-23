@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L06_0034A0E0 */
 typedef struct { u8 pad0[0x8F0]; u32 colors[4]; u8 pad900[0x938 - 0x900]; s32 red; s32 green; s32 blue; } S;
 typedef struct { u8 pad0[0x68]; S *p; } O;
 /* Sets the moby's four packed colors and an RGB triple at pvars +0x938 from the variant at
    +0x904: 0 red, 1 green, 2 blue, 3 olive, 4 purple, 5 orange, anything else red. */
-void func_L06_0034A0E0(O *moby) {
+void moby_set_variant_colors(O *moby) {
     S *pvars = moby->p;
     s32 variant = *(s32 *)((u8 *)pvars + 0x904);
     if (variant == 0) {

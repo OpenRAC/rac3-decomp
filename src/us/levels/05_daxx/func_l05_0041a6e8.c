@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_05.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L05_0041A6E8 */
 typedef struct {
@@ -36,18 +38,18 @@ __asm__(".extern D_L05_001D6BA0, 4");
 extern s32 D_L05_001D6BB8;
 __asm__(".extern D_L05_001D6BB8, 4");
 extern s32 D_L05_001D6B74;
-extern s32 D_001D545C;
+extern s32 level_current_us;
 extern Tbl_41A6E8 D_L05_002E92E0;
-extern Sel_41A6E8 D_L05_001E6AC0;
+extern Sel_41A6E8 playing_scene_daxx_us;
 extern u8 D_L05_002E9330[];
 extern Ent_41A6E8 D_L05_002E93A0;
 extern u8 D_L05_002E9400[];
 extern u8 D_L05_002E9460[];
 extern void func_L01_004203A8(void *, void *, void *, s32, s32, s32, s32);
-extern void func_L03_0040DA90(void *, void *, void *, s32);
+extern void cutscene_screen_setup_corners_us(void *, void *, void *, s32);
 
 /* Picks a target and parameters from the current mode (case 0, 1 or 2 of a level-state field) and a
- * threshold compare, then calls func_L01_004203A8 or func_L03_0040DA90 with them when the game mode
+ * threshold compare, then calls func_L01_004203A8 or `cutscene_screen_setup_corners_us` with them when the game mode
  * is 5. */
 void func_L05_0041A6E8(void) {
     void *obj = 0;
@@ -60,18 +62,18 @@ void func_L05_0041A6E8(void) {
     D_L05_002E92E0.f20 = &D_L05_001D6AB0;
     D_L05_002E92E0.f30 = 1;
     D_L05_001D6AA5 = 0;
-    if (D_001D545C == 5) {
-        switch (D_L05_001E6AC0.f30) {
+    if (level_current_us == 5) {
+        switch (playing_scene_daxx_us.f30) {
         case 0:
             other = D_L05_002E9330;
             dst = &D_L05_001D6B88;
-            if (D_L05_001E6AC0.f34 < D_L05_001D6B74) {
+            if (playing_scene_daxx_us.f34 < D_L05_001D6B74) {
                 dst = &D_L05_001D6B70;
             }
             break;
         case 1:
             D_L05_001D6B44 = -1.0f;
-            if (D_L05_001E6AC0.f34 < D_L05_002E93A0.f3C) {
+            if (playing_scene_daxx_us.f34 < D_L05_002E93A0.f3C) {
                 obj = &D_L05_002E93A0;
             } else {
                 obj = D_L05_002E9400;
@@ -80,7 +82,7 @@ void func_L05_0041A6E8(void) {
         case 2:
             D_L05_001D6AA4 = 1;
             other = D_L05_002E9460;
-            if (D_L05_001E6AC0.f34 >= D_L05_001D6BB8) {
+            if (playing_scene_daxx_us.f34 >= D_L05_001D6BB8) {
                 flag = 1;
             } else {
                 dst = &D_L05_001D6BA0;
@@ -92,7 +94,7 @@ void func_L05_0041A6E8(void) {
     if (obj != 0) {
         func_L01_004203A8(obj, dst, src, flag, 0, 1, 0);
     } else if (other != 0) {
-        func_L03_0040DA90(other, dst, src, flag);
+        cutscene_screen_setup_corners_us(other, dst, src, flag);
     }
 }
 /* localdecomp:end func_L05_0041A6E8 */

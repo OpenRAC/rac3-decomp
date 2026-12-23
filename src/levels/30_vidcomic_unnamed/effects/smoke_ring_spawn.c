@@ -1,18 +1,21 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L30_00427F30 */
 typedef int u128_t_00427F30 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00427F30;
-extern f32 func_L01_00443A18(f32, f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038D098(f32);
-extern s32 func_00382498(s32, s32);
-extern f32 func_003824E0(f32, f32);
-extern u8 *func_L01_004669B0(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 fast_sin(f32);
+extern f32 fast_cos(f32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 
 /* Spawns n smoke particles flying outwards in an even ring in the x-y plane from pos. radius is
    their outward speed, spread a random addition to it, lo and hi the size range. */
-void func_L30_00427F30(void *pos, s32 n, u32 colour, f32 radius, f32 spread, f32 lo, f32 hi) {
+void smoke_ring_spawn(void *pos, s32 n, u32 colour, f32 radius, f32 spread, f32 lo, f32 hi) {
     V4_00427F30 velocity;
     s32 i;
     s32 texture;
@@ -28,12 +31,12 @@ void func_L30_00427F30(void *pos, s32 n, u32 colour, f32 radius, f32 spread, f32
     for (i = 0; i < n; i++) {
         tau = 6.2831855f;
         angle = (f32)i / (f32)n * tau;
-        speed = radius * 0.020000001f + func_L01_00443A18(0.0f, spread * 0.020000001f);
-        velocity.x = speed * func_0038D0B0(angle);
-        velocity.y = speed * func_0038D098(angle);
-        texture = func_00382498(0, 2) - 1;
+        speed = radius * 0.020000001f + rand_range_signed(0.0f, spread * 0.020000001f);
+        velocity.x = speed * fast_sin(angle);
+        velocity.y = speed * fast_cos(angle);
+        texture = rand_int(0, 2) - 1;
         size_scale = 210000.0f;
-        particle = func_L01_004669B0(pos, 0.1f, 1.0f, 1.0f, func_003824E0(lo, hi) * size_scale, texture, &velocity,
+        particle = particle_spawn_smoke(pos, 0.1f, 1.0f, 1.0f, rand_range(lo, hi) * size_scale, texture, &velocity,
                               colour | 0x7F7F7F, 0);
         if (particle != 0) {
             particle_data = particle + 0x20;

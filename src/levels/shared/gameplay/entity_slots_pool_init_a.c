@@ -1,11 +1,14 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_004D9EE8 */
-void func_003A8220(void *);
-extern u8 D_L01_002D16D0[];
+void init_particle_pool(void *);
+extern u8 entity_slots[];
 
-/* Initializes the particle pool at D_L01_002D16D0, freeing all 512 entries. */
-void func_L01_004D9EE8(void) {
-    func_003A8220(D_L01_002D16D0);
+/* Initializes the particle pool at `entity_slots`, freeing all 512 entries. */
+void entity_slots_pool_init_a(void) {
+    init_particle_pool(entity_slots);
 }
 /* localdecomp:end func_L01_004D9EE8 */

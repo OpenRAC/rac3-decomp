@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00466678 (src/levels/shared/L01_00465878.c) */
 #include "vu0.h"
@@ -14,7 +15,7 @@ typedef struct {
     s16 f18;
     s16 f1A;
     f32 f1C;
-} Sub_00462FD0;
+} TrailingSparkVars;
 typedef struct {
     u8 f0;
     u8 f1;
@@ -26,13 +27,13 @@ typedef struct {
     s16 fA;
     f32 fC;
     s128_00462FD0 f10;
-    Sub_00462FD0 sub;
-} Part_00462FD0;
+    TrailingSparkVars sub;
+} TrailingSparkParticle;
 
 /* localdecomp:start func_L01_004630C0 */
 #include "vu0.h"
 extern u32 D_L01_001DFBC0_004630C0;
-void func_L01_004630C0(u8 *p) {
+void particle_update_trailing_spark_us(u8 *p) {
     extern s32 func_003883C8(u8 *);
     extern void func_003C7CE0(u8 *);
     extern s32 func_L01_00444338_004630C0(s32, s32, f32);
@@ -41,7 +42,7 @@ void func_L01_004630C0(u8 *p) {
     extern void func_00388830(void *, void *, f32);
     extern void func_003886E8(void *, void *, f32);
     extern s32 func_0037E208(s32, s32);
-    extern Part_00462FD0 *func_L01_00462FD0(s128_00462FD0 *, s128_00462FD0 *, s32, s32, s32, s32, f32);
+    extern TrailingSparkParticle *particle_spawn_trailing_spark(s128_00462FD0 *, s128_00462FD0 *, s32, s32, s32, s32, f32);
     vu0_v4 old;
     vu0_v4 velocity;
     vu0_v4 random;
@@ -68,7 +69,7 @@ void func_L01_004630C0(u8 *p) {
         func_00388830(&velocity, &velocity, speed * func_0037E250(0.21f, 0.25f));
         vec_add_ab(&velocity, &velocity, v);
         func_003886E8(&velocity, &velocity, func_0037E250(0.75f, 0.95f));
-        func_L01_00462FD0((s128_00462FD0 *)(p + 0x10), (s128_00462FD0 *)&velocity, *(s32 *)(p + 4), *(s32 *)(v + 0x14), func_0037E208(15,20), 0, *(f32 *)(p + 0xC));
+        particle_spawn_trailing_spark((s128_00462FD0 *)(p + 0x10), (s128_00462FD0 *)&velocity, *(s32 *)(p + 4), *(s32 *)(v + 0x14), func_0037E208(15,20), 0, *(f32 *)(p + 0xC));
     } else {
         func_003886E8(v, v, 0.96f);
     }

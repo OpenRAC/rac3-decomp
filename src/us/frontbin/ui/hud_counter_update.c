@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 #include "vu0.h"
 
 /* NTSC-U counter update. The timer and animation steps use the 60 Hz values. */
@@ -24,10 +25,10 @@ typedef struct {
     s32 timer;
 } CounterState;
 
-extern s32 func_U_00391B70(AnimationState *state);
+extern s32 hud_anim_frame(AnimationState *state);
 extern int abs(int);
 
-void func_U_0038F0F8(CounterState *state)
+void hud_counter_update(CounterState *state)
 {
     u8 *anim = state->b70;
     s32 difference;
@@ -82,6 +83,6 @@ void func_U_0038F0F8(CounterState *state)
         else if (anim[0] != 0)
             anim[0]--;
     }
-    func_U_00391B70(&state->animation);
+    hud_anim_frame(&state->animation);
 }
 /* localdecomp:end func_U_0038F0F8 */

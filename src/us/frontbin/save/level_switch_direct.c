@@ -1,19 +1,20 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* NTSC-U counterpart of func_003BCDA8 (frontbin). */
-extern s32 func_0013B620(void);
+extern s32 snd_Pump(void);
 
 /* localdecomp:start func_U_003B78C8 */
-/* func_U_003B78C8 (PAL, boot_elf). Based on the US draft of rac3-uya-decomp func_003BD088,
+/* `level_switch_direct_us` (PAL, boot_elf). Based on the US draft of rac3-uya-decomp func_003BD088,
    commit 13cf5c5, names moved to PAL addresses where known. Matches with the source
    file's own flags; the only PAL difference from the US draft was the argument of
    func_U_00385B60_003B78C8 (5 here, 6 in the US). */
 
 
-typedef struct { u8 p0[0x18]; s16 f18; u8 p1A[0x142]; s32 f15C; s32 f160; s32 f164; u8 p168[0x14]; s32 f17C; } S_142430_3B78C8_003BCDA8;
-typedef struct { u8 p0[7]; u8 f7; u8 p8[8]; } S_1CCFD0_3B78C8_003BCDA8;
+typedef struct { u8 p0[0x18]; s16 f18; u8 p1A[0x142]; s32 f15C; s32 f160; s32 f164; u8 p168[0x14]; s32 f17C; } MemcardStateDirectUs;
+typedef struct { u8 p0[7]; u8 f7; u8 p8[8]; } SoundStreamFlagUs;
 typedef struct { u8 p0[0x10]; u32 f10; } S_2276C0_3B78C8_003BCDA8;
-typedef struct { u8 p0[0x90]; s32 f90[6]; } S_1A30B0_3B78C8_003BCDA8;
+typedef struct { u8 p0[0x90]; s32 f90[6]; } SoundStateHandlesUs;
 extern s32 D_U_001D5B94_003B78C8;
 extern s32 D_U_001D9DAC_003B78C8;
 extern s32 D_001D4CEC_003B78C8;
@@ -21,9 +22,9 @@ extern s32 D_001D545C_003B78C8;
 extern s32 D_U_001D9D84_003B78C8;
 extern u8 D_U_00227500_003B78C8[];
 extern S_2276C0_3B78C8_003BCDA8 D_U_002276C0_003B78C8;
-extern S_1A30B0_3B78C8_003BCDA8 D_001A30B0_003B78C8;
-extern S_142430_3B78C8_003BCDA8 D_00142430_003B78C8;
-extern S_1CCFD0_3B78C8_003BCDA8 D_001CCFD0_003B78C8;
+extern SoundStateHandlesUs D_001A30B0_003B78C8;
+extern MemcardStateDirectUs D_00142430_003B78C8;
+extern SoundStreamFlagUs D_001CCFD0_003B78C8;
 extern void func_U_00388440_003B78C8();
 extern void func_U_003BD868_003B78C8();
 extern void func_0011F0A0_003B78C8();
@@ -41,7 +42,7 @@ extern void func_U_00385B60_003B78C8(s32);
 extern void func_U_00395360_003B78C8(void);
 extern void func_0013CDF0_003B78C8(s32);
 extern void func_U_003A4580_003B78C8(void);
-void func_U_003B78C8(void) {
+void level_switch_direct_us(void) {
     s32 i;
     func_U_00388440_003B78C8(D_U_00227500_003B78C8, -1, 0x80);
     D_U_002276C0_003B78C8.f10 |= 0x80000000;
@@ -50,7 +51,7 @@ void func_U_003B78C8(void) {
     func_0011F0A0_003B78C8(0);
     func_0013CF80_003B78C8(2, 0, 0, 0, 0);
     func_0013CA28_003B78C8();
-    func_0013B620();
+    snd_Pump();
     func_U_003A0010_003B78C8();
     func_U_0039CBA0_003B78C8();
     D_001CCFD0_003B78C8.f7 = 1;
@@ -72,7 +73,7 @@ void func_U_003B78C8(void) {
     func_0013CF40_003B78C8(0);
     D_001CCFD0_003B78C8.f7 = 0;
     func_U_0039D6C8_003B78C8(1);
-    do {} while (((s32 (*)(void))func_0013B620)());
+    do {} while (((s32 (*)(void))snd_Pump)());
     D_001CCFD0_003B78C8.f7 = 1;
     func_U_00385B60_003B78C8(6);
     D_001D545C_003B78C8 = D_U_001D9D84_003B78C8;

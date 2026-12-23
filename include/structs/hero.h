@@ -90,7 +90,7 @@ struct Hero {
     u8 pad_2F0[0x300 - 0x2F0];
     Vec4f last_ground;             /* 0x300: [0x1A4EE0] Ground point last stood on; the flip looks for ground near its z */
     u8 pad_310[0x33C - 0x310];
-    f32 height_above_ground;       /* 0x33C: [0x1A4F1C] From the ground probe: distance down to the ground, 32 if none */
+    f32 ground_clearance;       /* 0x33C: [0x1A4F1C] From the ground probe: distance down to the ground, 32 if none */
     f32 ground_slope;              /* 0x340: [0x1A4F20] Ground's angle from the horizontal, radians */
     u8 pad_344[0x350 - 0x344];
     f32 water_height;              /* 0x350: [0x1A4F30] Water surface height under him (ground probe) */
@@ -344,7 +344,7 @@ struct Hero {
     f32 stick_x;                   /* 0x2260: [0x1A6E40] Left stick x after the pad's dead zone, as the hero sees it. Match... */
     f32 stick_y;                   /* 0x2264: [0x1A6E44] Left stick y (forward positive), as stick_x */
     u8 pad_2268[0x25C0 - 0x2268];
-    struct Moby *hero_moby;        /* 0x25C0: [0x1A71A0] The hero's moby (hero struct + 0x25E0); the holo shield copies its... */
+    struct Moby *body_moby;        /* 0x25C0: [0x1A71A0] The hero's moby (hero struct + 0x25E0); the holo shield copies its... */
     s32 state;                     /* 0x25C4: [0x1A71A4] Hero state. Verified: 24 (ledge idle) in the ledge savestate, and... */
     s32 substate;                  /* 0x25C8: [0x1A71A8] meaning not checked */
     s32 state_type;                /* 0x25CC: [0x1A71AC] State category. Verified pairs: walk=1, crouch=12, all jump states... */

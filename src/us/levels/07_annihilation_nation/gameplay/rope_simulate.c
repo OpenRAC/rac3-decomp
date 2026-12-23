@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
 #include "vu0.h"
 #include "structs/moby.h"
 
@@ -15,20 +16,20 @@ typedef struct {
     u8 anchor_start;
     u8 max_span;
     u8 pad18[8];
-} RopeParams_003DC0C8;
+} RopeParams;
 
 typedef struct {
     vu0_v4 link[8];
     vu0_v4 prev[8];
     vu0_v4 anchor;
-    RopeParams_003DC0C8 *params_from;
-    RopeParams_003DC0C8 *params_to;
+    RopeParams *params_from;
+    RopeParams *params_to;
     s32 joint;
     u8 pad11C[12];
     f32 floor_z;
-} RopeState_003DC0C8;
+} RopeState;
 
-extern void func_U_003DA918(RopeParams_003DC0C8 *, RopeParams_003DC0C8 *, RopeParams_003DC0C8 *, f32);
+extern void func_U_003DA918(RopeParams *, RopeParams *, RopeParams *, f32);
 extern void func_U_0040CA00(void *, void *, f32);
 extern void func_U_0044D078(struct Moby *, struct Moby *, s32, s32);
 extern void func_U_0040C7A0(void *, void *, f32);
@@ -36,11 +37,11 @@ extern void func_U_003DA848(void *, void *, s32, s32, f32);
 extern void func_U_0040CBE0(void *, void *, void *);
 extern f32 func_U_0040C8A0(void *);
 
-void func_U_L07_003DA448(void *moby) {
+void rope_simulate_us(void *moby) {
     struct Moby *obj = moby;
-    RopeParams_003DC0C8 params;
+    RopeParams params;
     vu0_v4 gravity, step, saved, delta, scaled;
-    RopeState_003DC0C8 *state;
+    RopeState *state;
     f32 radius_sq, correction;
     s32 i, index, pass, span, next_index;
     vu0_v4 *link, *previous, *first, *next_first;

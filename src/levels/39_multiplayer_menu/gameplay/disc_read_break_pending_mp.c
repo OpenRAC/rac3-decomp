@@ -1,24 +1,26 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_005C2960 */
 /*
- * If the first record of D_00225660 has a nonzero value at +4, calls func_00194AF8 and sets the
- * record's byte at +6 to 1. Run by the start-up (func_L39_0059D978).
+ * If the first record of `mp_stream_state` has a nonzero value at +4, calls `sound_disc_break` and sets the
+ * record's byte at +6 to 1. Run by the start-up (`mp_startup`).
  */
-typedef struct S_005C2960 {
+typedef struct DiscReadBreakRecord {
     s16 pad0;
     s16 pad2;
     s16 f4;
     u8 f6;
-} S_005C2960;
-extern S_005C2960 D_00225660[];
-extern s32 func_00194AF8(void);
+} DiscReadBreakRecord;
+extern DiscReadBreakRecord mp_stream_state[];
+extern s32 sound_disc_break(void);
 
-void func_L39_005C2960(void)
+void disc_read_break_pending_mp(void)
 {
-    S_005C2960 *rec = D_00225660;
+    DiscReadBreakRecord *rec = mp_stream_state;
     if (rec->f4 != 0) {
-        func_00194AF8();
+        sound_disc_break();
         rec->f6 = 1;
     }
 }

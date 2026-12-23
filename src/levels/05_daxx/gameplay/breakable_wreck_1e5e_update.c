@@ -1,122 +1,125 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_05.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L05_003DBE18 */
 typedef int u128_t_3DBE18 __attribute__((mode(TI)));
-extern f32 D_L05_001DF168;
+extern f32 breakable_1e5e_blast_offset_x;
 __asm__(".extern D_L05_001DF168, 4");
-extern f32 D_L05_001DF16C;
+extern f32 breakable_1e5e_blast_size;
 __asm__(".extern D_L05_001DF16C, 4");
-extern s32 D_L05_001DF160;
+extern s32 breakable_1e5e_blast_color;
 __asm__(".extern D_L05_001DF160, 4");
-extern s32 D_L05_001DF164;
+extern s32 breakable_1e5e_blast_glow_color;
 __asm__(".extern D_L05_001DF164, 4");
-extern s32 func_L01_00447490(void *, s32, s32);
-extern s32 func_003A52A0(s32, s32, void *);
+extern s32 damage_queue_get(void *, s32, s32);
+extern s32 moby_play_sound(s32, s32, void *);
 extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
-extern u8 *func_L01_00452460(void *, s32, s32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L02_003E2E38(void *, void *, f32, void *, s32, s32, s32, f32, f32, f32, f32);
-extern void func_0038D000(void *, void *, void *);
-extern s32 func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern u8 *moby_spawn_at_moby(void *, s32, s32);
+extern void vec_scale(void *, void *, f32);
+extern void vec_set_length(void *, void *, f32);
+extern void moby_particle_spray(void *, void *, f32, void *, s32, s32, s32, f32, f32, f32, f32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_L01_00451E78(void *, s32, f32);
-extern void func_003C2880(void *);
+extern void moby_remove(void *);
 
 /* Update of a breakable object: when hit it throws debris, spawns a moby of class 0x1E5E, sprays
    particles, explodes at a point on the object, drops bolts and is removed. */
-void func_L05_003DBE18(u8 *moby) {
+void breakable_wreck_1e5e_update(u8 *moby) {
     vu0_v4 debris_velocity;
     vu0_v4 point;
     vu0_v4 temp;
     vu0_v4 *velocity_ptr;
     u8 *axes;
 
-    if (func_L01_00447490(moby, -1, 0) != 0) {
+    if (damage_queue_get(moby, -1, 0) != 0) {
         velocity_ptr = &debris_velocity;
         axes = moby + 0xC0;
         debris_velocity = *(vu0_v4 *)axes;
         debris_velocity.z -= 0.5f;
-        func_0038CF68(velocity_ptr, velocity_ptr, 0.120000005f);
+        vec_set_length(velocity_ptr, velocity_ptr, 0.120000005f);
         func_L01_00451FE0(moby, 0x7F, velocity_ptr, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-        func_003A52A0(0, 0, moby);
-        func_L01_00452460(moby, 0x1E5E, 0);
+        moby_play_sound(0, 0, moby);
+        moby_spawn_at_moby(moby, 0x1E5E, 0);
         *(u128_t_3DBE18 *)&temp = 0;
-        temp.x = D_L05_001DF168;
+        temp.x = breakable_1e5e_blast_offset_x;
         point = temp;
-        func_0038CE20(&point, &point, 15.651901f);
+        vec_scale(&point, &point, 15.651901f);
         *(u128_t_3DBE18 *)&temp = 0;
         temp.z = -0.14000001f;
-        func_L02_003E2E38(moby, &point, 0.1f, &temp, 0x14, 0, 0, 0.18f, 1.5f, 20.0f, 1.0f);
-        func_0038CE20(&point, &point, *(f32 *)(moby + 0x2C));
-        func_0038D000(&point, &point, axes);
+        moby_particle_spray(moby, &point, 0.1f, &temp, 0x14, 0, 0, 0.18f, 1.5f, 20.0f, 1.0f);
+        vec_scale(&point, &point, *(f32 *)(moby + 0x2C));
+        vec_rotate_by_matrix(&point, &point, axes);
         vec_add_ab(&point, &point, moby + 0x10);
-        func_L01_003303B8(&point, 0, 0, 0, 0, 2, 5, 0, D_L05_001DF16C * 15.651901f * 0.06389f, 0.0f, 0.0f, 0.0f,
-                          0, 0, 0, 0, 0, 0, 0x1000000, 0, D_L05_001DF160, D_L05_001DF160, 0, 0, 0, 0,
-                          D_L05_001DF164, D_L05_001DF164, 0, 0);
+        explosion_spawn(&point, 0, 0, 0, 0, 2, 5, 0, breakable_1e5e_blast_size * 15.651901f * 0.06389f, 0.0f, 0.0f, 0.0f,
+                          0, 0, 0, 0, 0, 0, 0x1000000, 0, breakable_1e5e_blast_color, breakable_1e5e_blast_color, 0, 0, 0, 0,
+                          breakable_1e5e_blast_glow_color, breakable_1e5e_blast_glow_color, 0, 0);
         func_L01_00451E78(moby, 1, 0.0f);
-        func_003C2880(moby);
+        moby_remove(moby);
     }
 }
 /* localdecomp:end func_L05_003DBE18 */
 
 /* localdecomp:start func_L05_003DC0B0 */
 typedef int u128_t_3DC0B0 __attribute__((mode(TI)));
-extern u8 D_L05_001D66B0[8];
+extern u8 triple_beam_aim_offset_from[8];
 __asm__(".extern D_L05_001D66B0, 16");
-extern f32 D_L05_001DF170;
+extern f32 breakable_1e85_blast_offset_y;
 __asm__(".extern D_L05_001DF170, 4");
-extern f32 D_L05_001DF174;
+extern f32 breakable_1e85_blast_offset_z;
 __asm__(".extern D_L05_001DF174, 4");
-extern f32 D_L05_001DF178;
+extern f32 breakable_1e85_blast_size;
 __asm__(".extern D_L05_001DF178, 4");
-extern s32 func_L01_00447490(void *, s32, s32);
-extern s32 func_003A52A0(s32, s32, void *);
+extern s32 damage_queue_get(void *, s32, s32);
+extern s32 moby_play_sound(s32, s32, void *);
 extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
-extern u8 *func_L01_00452460(void *, s32, s32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_L02_003E2E38(void *, void *, f32, void *, s32, s32, s32, f32, f32, f32, f32);
-extern void func_0038D000(void *, void *, void *);
-extern s32 func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern u8 *moby_spawn_at_moby(void *, s32, s32);
+extern void vec_scale(void *, void *, f32);
+extern void moby_particle_spray(void *, void *, f32, void *, s32, s32, s32, f32, f32, f32, f32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_L01_00451E78(void *, s32, f32);
-extern void func_003C2880(void *);
+extern void moby_remove(void *);
 
 /* Update of another breakable object: when hit it throws debris, spawns a moby of class 0x1E85,
    sprays particles, explodes, drops bolts and is removed. */
-void func_L05_003DC0B0(u8 *moby) {
+void breakable_wreck_1e85_update(u8 *moby) {
     vu0_v4 point;
     vu0_v4 temp;
 
-    if (func_L01_00447490(moby, -1, 0) != 0) {
-        func_003A52A0(0, 0, moby);
-        func_L01_00451FE0(moby, 0x7F, D_L05_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-        func_L01_00452460(moby, 0x1E85, 0);
+    if (damage_queue_get(moby, -1, 0) != 0) {
+        moby_play_sound(0, 0, moby);
+        func_L01_00451FE0(moby, 0x7F, triple_beam_aim_offset_from, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+        moby_spawn_at_moby(moby, 0x1E85, 0);
         *(u128_t_3DC0B0 *)&temp = 0;
-        temp.y = D_L05_001DF170;
-        temp.z = D_L05_001DF174;
+        temp.y = breakable_1e85_blast_offset_y;
+        temp.z = breakable_1e85_blast_offset_z;
         point = temp;
-        func_0038CE20(&point, &point, 5.7342734f);
+        vec_scale(&point, &point, 5.7342734f);
         *(u128_t_3DC0B0 *)&temp = 0;
         temp.z = -0.14000001f;
-        func_L02_003E2E38(moby, &point, 0.1f, &temp, 0x14, 0, 0, 0.18f, 1.5f, 20.0f, 1.0f);
-        func_0038CE20(&point, &point, *(f32 *)(moby + 0x2C));
-        func_0038D000(&point, &point, moby + 0xC0);
+        moby_particle_spray(moby, &point, 0.1f, &temp, 0x14, 0, 0, 0.18f, 1.5f, 20.0f, 1.0f);
+        vec_scale(&point, &point, *(f32 *)(moby + 0x2C));
+        vec_rotate_by_matrix(&point, &point, moby + 0xC0);
         vec_add_ab(&point, &point, moby + 0x10);
-        func_L01_003303B8(&point, 0, 0, 0, 0, 2, 5, 0, D_L05_001DF178 * 5.7342734f * 0.17439000f, 0.0f, 0.0f, 0.0f,
+        explosion_spawn(&point, 0, 0, 0, 0, 2, 5, 0, breakable_1e85_blast_size * 5.7342734f * 0.17439000f, 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 0, 0, 0x1000000, 0, 0x27B2F3, 0xBDFFF, 0, 0, 0, 0, 0x7F27B2F3, 0x280BDFFF, 0, 0);
         func_L01_00451E78(moby, 1, 0.0f);
-        func_003C2880(moby);
+        moby_remove(moby);
     }
 }
 /* localdecomp:end func_L05_003DC0B0 */
 
 /* localdecomp:start func_L05_003DC320 */
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) V4_003DC320;
-extern void func_0038D000(void *, void *, void *);
-extern s32 func_00382498(s32, s32);
-extern void func_L02_003E2E38(void *, void *, f32, void *, s32, s32, s32, f32, f32, f32, f32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern s32 rand_int(s32, s32);
+extern void moby_particle_spray(void *, void *, f32, void *, s32, s32, s32, f32, f32, f32, f32);
 extern f32 D_001DF17C_sda;
 __asm__(".extern D_001DF17C_sda, 4");
 extern f32 D_001DF180_sda;
@@ -124,7 +127,7 @@ __asm__(".extern D_001DF180_sda, 4");
 
 /* Sprays particles to both sides of the moby from a point above its origin, then stores a random
    wait of 90 to 180 sixtieths of a second (in 50 Hz frames) in the first pvars word. */
-void func_L05_003DC320(u8 *moby) {
+void jet_emitter_spray(u8 *moby) {
     V4_003DC320 point;
     V4_003DC320 velocity;
     s32 value;
@@ -137,15 +140,15 @@ void func_L05_003DC320(u8 *moby) {
     velocity = (V4_003DC320){0.0f, 0.0f, 0.0f, 0.0f};
     velocity.x = 0.040000003f;
     velocity.z = 0.040000003f;
-    func_0038D000(&velocity, &velocity, moby + 0xC0);
-    value = func_00382498(3, 6);
-    func_L02_003E2E38(moby, &point, 0.0f, &velocity, value, 0, 0, 0.040000003f, 0.9f, 15.0f, 1.0f);
+    vec_rotate_by_matrix(&velocity, &velocity, moby + 0xC0);
+    value = rand_int(3, 6);
+    moby_particle_spray(moby, &point, 0.0f, &velocity, value, 0, 0, 0.040000003f, 0.9f, 15.0f, 1.0f);
     velocity.x = -0.040000003f;
     velocity.z = 0.048000004f;
-    func_0038D000(&velocity, &velocity, moby + 0xC0);
-    value = func_00382498(3, 6);
-    func_L02_003E2E38(moby, &point, 0.0f, &velocity, value, 1, 0, 0.040000003f, 0.9f, 15.0f, 1.0f);
-    value = func_00382498(90, 180);
+    vec_rotate_by_matrix(&velocity, &velocity, moby + 0xC0);
+    value = rand_int(3, 6);
+    moby_particle_spray(moby, &point, 0.0f, &velocity, value, 1, 0, 0.040000003f, 0.9f, 15.0f, 1.0f);
+    value = rand_int(90, 180);
     *timer = (value * 5 + 2) / 6;
 }
 /* localdecomp:end func_L05_003DC320 */

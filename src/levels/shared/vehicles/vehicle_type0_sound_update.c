@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00531668 */
 typedef int Q_00531668 __attribute__((mode(TI)));
@@ -8,20 +11,20 @@ typedef struct {
     u8 bD0;
     u8 padD1[0xB];
     void *pDC;
-} Slot_00531668;
+} VehicleSoundSlot;
 
 typedef struct {
     u8 pad0[0x270];
     f32 v270[4];
     u8 pad280[0x80];
     u8 airborne;
-} Obj_00531668;
+} VehicleType0Body;
 
 typedef struct {
     u8 pad0[0x6B0];
     f32 f6B0[4];
     u8 pad6C0[0x10];
-    Obj_00531668 *p6D0;
+    VehicleType0Body *p6D0;
     u8 pad6D4[0x78];
     f32 f74C;
     u8 pad750[0x28];
@@ -35,35 +38,35 @@ typedef struct {
     f32 f790[4];
     s16 h7A0;
     s16 h7A2;
-} Sub_00531668;
+} VehicleType0Vars;
 
 typedef struct {
     u8 pad0[0x68];
-    Sub_00531668 *sub;
+    VehicleType0Vars *sub;
     u8 pad6C[0x50];
     u8 state;
     u8 padBD[0x3B];
     f32 fF8;
-} Self_00531668;
+} VehicleType0Moby;
 
-extern u8 D_001FE020[];
-extern s32 func_L39_00531640(s32 a0);
-extern s32 func_L39_005F33E0(s32, s32, void *);
-extern void func_L39_005F3088(s32);
-extern void func_L39_005F3788(s32, s32);
-extern void func_L39_005F3760(s32, s32);
-extern s32 func_0038CB00(s16 *);
-extern f32 func_0038CEA8(void *);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_00382760(void *, f32, f32, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_0038CE68(void *, void *);
+extern u8 mp_sound_state[];
+extern s32 vehicle_has_local_driver(s32 a0);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern void sound_stop_mp(s32);
+extern void sound_set_pitch_mp(s32, s32);
+extern void sound_set_volume_mp(s32, s32);
+extern s32 timer_tick_short(s16 *);
+extern f32 vec_length(void *);
+extern f32 angle_add(f32, f32);
+extern void dir_from_angles(void *, f32, f32, f32);
+extern void vec_set_length(void *, void *, f32);
+extern f32 vec3_dot(void *, void *);
 
 /* Runs the vehicle's sounds as a three-state machine (unoccupied, driven, wrecked): engine,
    boost, skid and suspension-bump sounds, with pitch and volume following speed and the start
    and stop fades. */
-void func_L39_00531668(Self_00531668 *moby) {
-    Sub_00531668 *pvars = moby->sub;
+void vehicle_type0_sound_update(VehicleType0Moby *moby) {
+    VehicleType0Vars *pvars = moby->sub;
     s32 pitch;
     s32 volume;
     f32 fade;
@@ -74,12 +77,12 @@ void func_L39_00531668(Self_00531668 *moby) {
     s32 i;
 
     if (pvars->sound_state == 1) {
-        if (func_L39_00531640((s32)moby)) {
-            func_L39_005F33E0(4, 0, moby);
+        if (vehicle_has_local_driver((s32)moby)) {
+            moby_play_sound_mp(4, 0, moby);
             {
                 s32 sound_slot = pvars->h77C;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->sound_state = 0;
@@ -87,32 +90,32 @@ void func_L39_00531668(Self_00531668 *moby) {
             return;
         }
         if (moby->state == 10) {
-            func_L39_005F33E0(9, 0, moby);
+            moby_play_sound_mp(9, 0, moby);
             {
                 s32 sound_slot = pvars->h778;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h778 = -1;
             {
                 s32 sound_slot = pvars->h77C;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h77C = -1;
             {
                 s32 sound_slot = pvars->h780;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h780 = -1;
             {
                 s32 sound_slot = pvars->h784;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h784 = -1;
@@ -121,52 +124,52 @@ void func_L39_00531668(Self_00531668 *moby) {
         }
         {
             s32 sound_slot = pvars->h780;
-            if (!(sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0)) {
-                pvars->h780 = func_L39_005F33E0(5, 4, moby);
+            if (!(sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0)) {
+                pvars->h780 = moby_play_sound_mp(5, 4, moby);
             }
         }
-        if (func_0038CB00(&pvars->h7A2) == 0) {
+        if (timer_tick_short(&pvars->h7A2) == 0) {
             fade = (f32)pvars->h7A2 * 0.016666668f;
             pitch = (s32)(fade * (f32)(pvars->h7A0 + 0x17D)) - 0x17D;
             volume = (s32)(fade * 1024.0f);
             {
                 s32 sound_slot = pvars->h77C;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3788(sound_slot, pitch);
-                    func_L39_005F3760(pvars->h77C, volume);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_set_pitch_mp(sound_slot, pitch);
+                    sound_set_volume_mp(pvars->h77C, volume);
                 }
             }
             {
                 s32 sound_slot = pvars->h780;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3760(sound_slot, 0x400 - volume);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_set_volume_mp(sound_slot, 0x400 - volume);
                 }
             }
             return;
         }
         {
             s32 sound_slot = pvars->h77C;
-            if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                func_L39_005F3088(sound_slot);
+            if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                sound_stop_mp(sound_slot);
             }
         }
         pvars->h77C = -1;
         return;
     }
     if (pvars->sound_state == 0) {
-        if (func_L39_00531640((s32)moby) == 0) {
+        if (vehicle_has_local_driver((s32)moby) == 0) {
             pvars->h7A2 = 0x3C;
             {
                 s32 sound_slot = pvars->h778;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h778 = -1;
             {
                 s32 sound_slot = pvars->h784;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h784 = -1;
@@ -174,32 +177,32 @@ void func_L39_00531668(Self_00531668 *moby) {
             return;
         }
         if (moby->state == 10) {
-            func_L39_005F33E0(9, 0, moby);
+            moby_play_sound_mp(9, 0, moby);
             {
                 s32 sound_slot = pvars->h778;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h778 = -1;
             {
                 s32 sound_slot = pvars->h77C;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h77C = -1;
             {
                 s32 sound_slot = pvars->h780;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h780 = -1;
             {
                 s32 sound_slot = pvars->h784;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h784 = -1;
@@ -208,8 +211,8 @@ void func_L39_00531668(Self_00531668 *moby) {
         }
         {
             s32 sound_slot = pvars->h780;
-            if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                func_L39_005F3088(sound_slot);
+            if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                sound_stop_mp(sound_slot);
             }
         }
         pvars->h780 = -1;
@@ -225,31 +228,31 @@ void func_L39_00531668(Self_00531668 *moby) {
             volume = (s32)(fade * 1016.0f) - 0xFE;
             {
                 s32 sound_slot = pvars->h778;
-                if (!(sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0)) {
-                    pvars->h778 = func_L39_005F33E0(7, 4, moby);
+                if (!(sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0)) {
+                    pvars->h778 = moby_play_sound_mp(7, 4, moby);
                 }
             }
             {
                 s32 sound_slot = pvars->h778;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3788(sound_slot, volume);
-                    func_L39_005F3760(pvars->h778, 400);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_set_pitch_mp(sound_slot, volume);
+                    sound_set_volume_mp(pvars->h778, 400);
                 }
             }
         } else {
             {
                 s32 sound_slot = pvars->h778;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h778 = -1;
         }
-        speed = func_0038CEA8(pvars->p6D0->v270);
+        speed = vec_length(pvars->p6D0->v270);
         {
             s32 sound_slot = pvars->h77C;
-            if (!(sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0)) {
-                pvars->h77C = func_L39_005F33E0(6, 4, moby);
+            if (!(sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0)) {
+                pvars->h77C = moby_play_sound_mp(6, 4, moby);
             }
         }
         if (pvars->p6D0->airborne == 0) {
@@ -257,36 +260,36 @@ void func_L39_00531668(Self_00531668 *moby) {
         }
         {
             s32 sound_slot = pvars->h77C;
-            if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                func_L39_005F3788(sound_slot, pvars->h7A0);
+            if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                sound_set_pitch_mp(sound_slot, pvars->h7A0);
             }
         }
-        func_00382760(heading, 1.0f, func_0038DAB8(moby->fF8, pvars->f74C), 0.0f);
-        func_0038CF68(move_dir, pvars->p6D0->v270, 1.0f);
-        forward_dot = __builtin_fabsf(func_0038CE68(heading, move_dir));
+        dir_from_angles(heading, 1.0f, angle_add(moby->fF8, pvars->f74C), 0.0f);
+        vec_set_length(move_dir, pvars->p6D0->v270, 1.0f);
+        forward_dot = __builtin_fabsf(vec3_dot(heading, move_dir));
         if (speed > 0.1f && pvars->p6D0->airborne == 0 && forward_dot < 0.5f) {
             {
                 s32 sound_slot = pvars->h784;
-                if (!(sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0)) {
-                    s32 new_slot = func_L39_005F33E0(8, 4, moby);
+                if (!(sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0)) {
+                    s32 new_slot = moby_play_sound_mp(8, 4, moby);
                     pvars->h784 = new_slot;
-                    if (new_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (new_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (new_slot << 7)))->bD0 != 0) {
-                        func_L39_005F3788(new_slot, -0x3F8);
+                    if (new_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (new_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (new_slot << 7)))->bD0 != 0) {
+                        sound_set_pitch_mp(new_slot, -0x3F8);
                     }
                 }
             }
         } else {
             {
                 s32 sound_slot = pvars->h784;
-                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                    func_L39_005F3088(sound_slot);
+                if (sound_slot != -1 && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((VehicleSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                    sound_stop_mp(sound_slot);
                 }
             }
             pvars->h784 = -1;
         }
         for (i = 0; i < 4; i++) {
             if (__builtin_fabsf(pvars->f6B0[i] - pvars->f790[i]) > 0.25f) {
-                func_L39_005F33E0(1, 0, moby);
+                moby_play_sound_mp(1, 0, moby);
                 break;
             }
         }

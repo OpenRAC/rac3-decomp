@@ -1,8 +1,12 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_04.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L04_004FFC48 */
-typedef struct Cam_004C6068 {
+typedef struct HeroMovementView {
     u8 pad0[0x80];
     vu0_v4 position;
     vu0_v4 rotation;
@@ -30,7 +34,7 @@ typedef struct Cam_004C6068 {
     u8 pad290[0x2A7 - 0x290];
     u8 b2A7;
     u8 pad2A8[0x33C - 0x2A8];
-    f32 height_above_ground;
+    f32 ground_clearance;
     u8 pad340[0x538 - 0x340];
     s32 platform;
     u8 pad53C[0x9E0 - 0x53C];
@@ -39,48 +43,48 @@ typedef struct Cam_004C6068 {
     s32 state;
     u8 pad25C8[4];
     s32 state_type;
-} Cam_004C6068;
+} HeroMovementView;
 
-extern Cam_004C6068 D_001A4BE0;
-extern void func_L01_00511B50(s32, void *, void *);
-extern f32 func_L01_00511408(void *);
-extern void func_L01_00511588(void *, void *, f32);
-extern f32 func_L01_005114B0(void *);
-extern void func_L01_00511508(void *, void *, f32);
-extern f32 func_0038CEA8(void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038CE68(void *, void *);
-extern void func_L01_00511320(void *, void *);
-extern void func_L01_004F0AB0(void);
-extern void func_L04_004FE9E0(void);
-extern void func_L01_004F02D8(void);
-extern f32 func_L01_004F05F0(void *);
+extern HeroMovementView hero;
+extern void hero_platform_carry(s32, void *, void *);
+extern f32 hero_frame_length_xy(void *);
+extern void hero_frame_set_length_xy(void *, void *, f32);
+extern f32 hero_up_component(void *);
+extern void hero_set_up_component(void *, void *, f32);
+extern f32 vec_length(void *);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_scale(void *, void *, f32);
+extern f32 vec3_dot(void *, void *);
+extern void hero_remove_up_component(void *, void *);
+extern void hero_collide_with_rewind(void);
+extern void hero_l04_ground_probe(void);
+extern void hero_ease_to_ground(void);
+extern f32 hero_forward_dot(void *);
 
 /* Moves the hero for this frame: caps his velocity, adds it and any push to his position,
    resolves collision (again after any platform carry) and records how far he actually moved and
    the speeds and slope derived from that. */
-void func_L04_004FFC48(void) {
+void hero_l04_apply_movement(void) {
     vu0_v4 start_pos;
     vu0_v4 tmp;
     vu0_v4 up_part;
     s32 state;
 
-    *(vu0_q *)&start_pos = *(vu0_q *)&D_001A4BE0.position;
-    func_L01_00511B50(D_001A4BE0.platform, &D_001A4BE0.platform_carry, &D_001A4BE0.rotation);
-    state = D_001A4BE0.state;
+    *(vu0_q *)&start_pos = *(vu0_q *)&hero.position;
+    hero_platform_carry(hero.platform, &hero.platform_carry, &hero.rotation);
+    state = hero.state;
     if (state == 0x14 || state == 0x5F || state == 0x5C || state == 0xA2 || state == 0x86) {
-        if (D_001A4BE0.no_cap_timer == 0) {
-            f32 length = func_L01_00511408(&D_001A4BE0.velocity);
-            f32 max_move = D_001A4BE0.radius - 0.02f;
+        if (hero.no_cap_timer == 0) {
+            f32 length = hero_frame_length_xy(&hero.velocity);
+            f32 max_move = hero.radius - 0.02f;
             if (max_move < length) {
-                func_L01_00511588(&D_001A4BE0.velocity, &D_001A4BE0.velocity, max_move);
+                hero_frame_set_length_xy(&hero.velocity, &hero.velocity, max_move);
             }
         }
         {
-            f32 up_speed = func_L01_005114B0(&D_001A4BE0.velocity);
+            f32 up_speed = hero_up_component(&hero.velocity);
             if (up_speed < 0.0f) {
-                f32 ground_drop = -D_001A4BE0.height_above_ground;
+                f32 ground_drop = -hero.ground_clearance;
                 if (up_speed < ground_drop) {
                     f32 min_up_speed = ground_drop - 0.1f;
                     if (up_speed < min_up_speed) {
@@ -89,112 +93,112 @@ void func_L04_004FFC48(void) {
                     if (0.0f < up_speed) {
                         up_speed = 0.0f;
                     }
-                    func_L01_00511508(&D_001A4BE0.velocity, &D_001A4BE0.velocity, up_speed);
+                    hero_set_up_component(&hero.velocity, &hero.velocity, up_speed);
                 }
             }
         }
-        if (D_001A4BE0.state == 0x14) {
-            f32 length = func_0038CEA8(&D_001A4BE0.velocity);
-            f32 max_move = D_001A4BE0.radius - 0.02f;
+        if (hero.state == 0x14) {
+            f32 length = vec_length(&hero.velocity);
+            f32 max_move = hero.radius - 0.02f;
             if (max_move < length) {
-                func_0038CE20(&D_001A4BE0.velocity, &D_001A4BE0.velocity, max_move / length);
+                vec_scale(&hero.velocity, &hero.velocity, max_move / length);
             }
         }
-    } else if (D_001A4BE0.state_type == 0xD) {
-    } else if (D_001A4BE0.state_type == 0xE) {
+    } else if (hero.state_type == 0xD) {
+    } else if (hero.state_type == 0xE) {
     } else if (state == 0x44) {
-    } else if (D_001A4BE0.no_cap_timer == 0) {
-        f32 length = func_0038CEA8(&D_001A4BE0.velocity);
-        f32 max_move = D_001A4BE0.radius - 0.02f;
+    } else if (hero.no_cap_timer == 0) {
+        f32 length = vec_length(&hero.velocity);
+        f32 max_move = hero.radius - 0.02f;
         if (max_move < length) {
-            func_0038CF68(&D_001A4BE0.velocity, &D_001A4BE0.velocity, max_move);
+            vec_set_length(&hero.velocity, &hero.velocity, max_move);
         }
     }
-    vec_add_ab(&D_001A4BE0.position, &D_001A4BE0.position, &D_001A4BE0.velocity);
+    vec_add_ab(&hero.position, &hero.position, &hero.velocity);
     /* A one-frame push, cleared once applied. */
-    vec_add_ab(&D_001A4BE0.position, &D_001A4BE0.position, &D_001A4BE0.push);
-    qzero(&D_001A4BE0.push);
-    D_001A4BE0.b2A7 = 0;
-    D_001A4BE0.moby_touched = 0;
-    if (func_0038CEA8(&D_001A4BE0.platform_carry) <= 0.0001f) {
-        func_L01_004F0AB0();
-        func_L04_004FE9E0();
-        vec_sub_ab(&D_001A4BE0.displacement, &D_001A4BE0.position, &start_pos);
-        func_L01_004F02D8();
+    vec_add_ab(&hero.position, &hero.position, &hero.push);
+    qzero(&hero.push);
+    hero.b2A7 = 0;
+    hero.moby_touched = 0;
+    if (vec_length(&hero.platform_carry) <= 0.0001f) {
+        hero_collide_with_rewind();
+        hero_l04_ground_probe();
+        vec_sub_ab(&hero.displacement, &hero.position, &start_pos);
+        hero_ease_to_ground();
     } else {
-        func_L04_004FE9E0();
+        hero_l04_ground_probe();
     }
-    vec_sub_ba(&D_001A4BE0.moved_velocity, &D_001A4BE0.position, &start_pos);
-    *(vu0_q *)&D_001A4BE0.level_velocity = *(vu0_q *)&D_001A4BE0.moved_velocity;
-    *(vu0_q *)&D_001A4BE0.vertical_velocity = *(vu0_q *)&D_001A4BE0.moved_velocity;
-    func_0038CF68(&D_001A4BE0.moved_velocity, &D_001A4BE0.moved_velocity, 1.0f);
+    vec_sub_ba(&hero.moved_velocity, &hero.position, &start_pos);
+    *(vu0_q *)&hero.level_velocity = *(vu0_q *)&hero.moved_velocity;
+    *(vu0_q *)&hero.vertical_velocity = *(vu0_q *)&hero.moved_velocity;
+    vec_set_length(&hero.moved_velocity, &hero.moved_velocity, 1.0f);
     {
-        f32 along = func_0038CE68(&D_001A4BE0.moved_velocity, &D_001A4BE0.velocity);
+        f32 along = vec3_dot(&hero.moved_velocity, &hero.velocity);
         if (along < 0.0f) {
             along = 0.0f;
         }
-        func_0038CF68(&D_001A4BE0.moved_velocity, &D_001A4BE0.velocity, along);
+        vec_set_length(&hero.moved_velocity, &hero.velocity, along);
     }
-    *(vu0_q *)&tmp = *(vu0_q *)&D_001A4BE0.velocity;
-    func_L01_00511320(&tmp, &tmp);
-    func_L01_00511320(&D_001A4BE0.level_velocity, &D_001A4BE0.level_velocity);
-    func_0038CF68(&D_001A4BE0.level_velocity, &D_001A4BE0.level_velocity, 1.0f);
+    *(vu0_q *)&tmp = *(vu0_q *)&hero.velocity;
+    hero_remove_up_component(&tmp, &tmp);
+    hero_remove_up_component(&hero.level_velocity, &hero.level_velocity);
+    vec_set_length(&hero.level_velocity, &hero.level_velocity, 1.0f);
     {
-        f32 along = func_0038CE68(&D_001A4BE0.level_velocity, &tmp);
+        f32 along = vec3_dot(&hero.level_velocity, &tmp);
         if (along < 0.0f) {
             along = 0.0f;
         }
-        func_0038CF68(&D_001A4BE0.level_velocity, &tmp, along);
+        vec_set_length(&hero.level_velocity, &tmp, along);
     }
-    *(vu0_q *)&up_part = *(vu0_q *)&D_001A4BE0.velocity;
-    func_L01_00511588(&up_part, &up_part, 0.0f);
-    func_L01_00511588(&D_001A4BE0.vertical_velocity, &D_001A4BE0.vertical_velocity, 0.0f);
-    func_0038CF68(&D_001A4BE0.vertical_velocity, &D_001A4BE0.vertical_velocity, 1.0f);
+    *(vu0_q *)&up_part = *(vu0_q *)&hero.velocity;
+    hero_frame_set_length_xy(&up_part, &up_part, 0.0f);
+    hero_frame_set_length_xy(&hero.vertical_velocity, &hero.vertical_velocity, 0.0f);
+    vec_set_length(&hero.vertical_velocity, &hero.vertical_velocity, 1.0f);
     {
-        f32 along = func_0038CE68(&D_001A4BE0.vertical_velocity, &up_part);
+        f32 along = vec3_dot(&hero.vertical_velocity, &up_part);
         if (along < 0.0f) {
             along = 0.0f;
         }
-        func_0038CF68(&D_001A4BE0.vertical_velocity, &up_part, along);
+        vec_set_length(&hero.vertical_velocity, &up_part, along);
     }
-    D_001A4BE0.speed = func_0038CEA8(&D_001A4BE0.moved_velocity);
-    D_001A4BE0.level_speed = func_L01_00511408(&D_001A4BE0.moved_velocity);
-    *(vu0_q *)&tmp = *(vu0_q *)&D_001A4BE0.moved_velocity;
-    D_001A4BE0.forward_speed = func_L01_004F05F0(&tmp);
-    D_001A4BE0.up_speed = func_L01_005114B0(&D_001A4BE0.moved_velocity);
-    if (D_001A4BE0.forward_speed < 0.0f) {
-        D_001A4BE0.forward_speed = 0.0f;
+    hero.speed = vec_length(&hero.moved_velocity);
+    hero.level_speed = hero_frame_length_xy(&hero.moved_velocity);
+    *(vu0_q *)&tmp = *(vu0_q *)&hero.moved_velocity;
+    hero.forward_speed = hero_forward_dot(&tmp);
+    hero.up_speed = hero_up_component(&hero.moved_velocity);
+    if (hero.forward_speed < 0.0f) {
+        hero.forward_speed = 0.0f;
     }
-    *(vu0_q *)&tmp = *(vu0_q *)&D_001A4BE0.position;
-    if (0.0001f < func_0038CEA8(&D_001A4BE0.platform_carry)) {
+    *(vu0_q *)&tmp = *(vu0_q *)&hero.position;
+    if (0.0001f < vec_length(&hero.platform_carry)) {
         f32 carry_w;
-        vec_add_ba(&D_001A4BE0.position, &D_001A4BE0.position, &D_001A4BE0.platform_carry);
-        carry_w = D_001A4BE0.platform_carry.w;
-        qzero(&D_001A4BE0.platform_carry);
-        D_001A4BE0.platform_carry.w = carry_w;
-        func_L01_004F0AB0();
-        func_L04_004FE9E0();
-        vec_sub_ab(&D_001A4BE0.displacement, &D_001A4BE0.position, &start_pos);
-        func_L01_004F02D8();
+        vec_add_ba(&hero.position, &hero.position, &hero.platform_carry);
+        carry_w = hero.platform_carry.w;
+        qzero(&hero.platform_carry);
+        hero.platform_carry.w = carry_w;
+        hero_collide_with_rewind();
+        hero_l04_ground_probe();
+        vec_sub_ab(&hero.displacement, &hero.position, &start_pos);
+        hero_ease_to_ground();
     }
-    vec_sub_ba(&D_001A4BE0.carried_move, &D_001A4BE0.position, &tmp);
-    D_001A4BE0.carried_distance = func_0038CEA8(&D_001A4BE0.carried_move);
-    D_001A4BE0.carried_move.w = D_001A4BE0.platform_carry.w;
-    D_001A4BE0.platform_carry.w = 0.0f;
-    vec_sub_ba(&D_001A4BE0.displacement, &D_001A4BE0.position, &start_pos);
-    D_001A4BE0.slope = 0.0f;
-    if (0.004f < D_001A4BE0.level_speed) {
-        f32 slope_ratio = D_001A4BE0.displacement.z / D_001A4BE0.level_speed;
-        D_001A4BE0.slope = slope_ratio;
+    vec_sub_ba(&hero.carried_move, &hero.position, &tmp);
+    hero.carried_distance = vec_length(&hero.carried_move);
+    hero.carried_move.w = hero.platform_carry.w;
+    hero.platform_carry.w = 0.0f;
+    vec_sub_ba(&hero.displacement, &hero.position, &start_pos);
+    hero.slope = 0.0f;
+    if (0.004f < hero.level_speed) {
+        f32 slope_ratio = hero.displacement.z / hero.level_speed;
+        hero.slope = slope_ratio;
         if (0.5f < slope_ratio) {
-            D_001A4BE0.slope = 0.5f;
+            hero.slope = 0.5f;
         } else if (slope_ratio < -0.5f) {
-            D_001A4BE0.slope = -0.5f;
+            hero.slope = -0.5f;
         }
     }
-    if (1.0400001f < D_001A4BE0.speed) {
-        func_0038CE20(&D_001A4BE0.displacement, &D_001A4BE0.displacement, 1.0400001f / D_001A4BE0.speed);
-        D_001A4BE0.speed = 1.0400001f;
+    if (1.0400001f < hero.speed) {
+        vec_scale(&hero.displacement, &hero.displacement, 1.0400001f / hero.speed);
+        hero.speed = 1.0400001f;
     }
 }
 /* localdecomp:end func_L04_004FFC48 */

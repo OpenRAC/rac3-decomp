@@ -1,29 +1,30 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_002FFCA8 (src/levels/shared/L01_002FFCA8.c): animation blend of 10 frames for 8 */
 /* localdecomp:start func_L01_002FFC50 */
 extern void func_003BE4F0(u8 *, s32, s32, s32);
-struct O_002FFC50;
+struct HookMoby;
 typedef struct {
     u8 pad0[0x14];
-    struct O_002FFC50 *f14;
+    struct HookMoby *f14;
     u8 pad18[0xC];
     s32 f24;
-} R_002FFC50;
+} HookGadgetOwnerVars;
 typedef struct {
     u8 pad0[0x20];
     u8 b20;
     u8 pad21[0x34 - 0x21];
     u16 h34;
     u8 pad36[0x68 - 0x36];
-    R_002FFC50 *f68;
+    HookGadgetOwnerVars *f68;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} Q_002FFC50;
+} HookGadgetMoby;
 typedef struct {
-    Q_002FFC50 *f0;
-} S_002FFC50;
-typedef struct O_002FFC50 {
+    HookGadgetMoby *f0;
+} HookMobyVars;
+typedef struct HookMoby {
     u8 pad0[0x20];
     u8 b20;
     u8 pad21[0x34 - 0x21];
@@ -35,14 +36,14 @@ typedef struct O_002FFC50 {
     u8 pad4C[0x60 - 0x4C];
     u8 b60;
     u8 pad61[7];
-    S_002FFC50 *f68;
-} O_002FFC50;
+    HookMobyVars *f68;
+} HookMoby;
 extern void func_003BD360(void *);
 extern void func_003C2868(void *);
-extern u8 D_001A71D0[];
+extern u8 hero_no_hold_level_us[];
 
-void func_L01_002FFC50(O_002FFC50 *p) {
-    S_002FFC50 *s;
+void hook_gadget_hook_update_us(HookMoby *p) {
+    HookMobyVars *s;
 
     if (p != 0) {
         s = p->f68;
@@ -51,7 +52,7 @@ void func_L01_002FFC50(O_002FFC50 *p) {
                 s->f0->f68->f14 != p) {
                 func_003BD360(p);
             } else {
-                if ((s->f0->h34 & 1) != 0 || D_001A71D0[0] != 0) {
+                if ((s->f0->h34 & 1) != 0 || hero_no_hold_level_us[0] != 0) {
                     p->h34 |= 0x41;
                 } else {
                     p->h34 &= 0xFFBE;

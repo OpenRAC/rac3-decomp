@@ -1,67 +1,71 @@
 #include "common.h"
+#include "names/levels/data_40.h"
+#include "names/levels/level_40.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L40_00423E90 */
 typedef int Q_00423E90 __attribute__((mode(TI)));
 
-typedef union Buf_00423E90 {
+typedef union PickupScrambleBuf {
     u8 b[8];
     u32 w[2];
     u16 h[4];
     f32 f[4];
     Q_00423E90 q;
-} Buf_00423E90;
+} PickupScrambleBuf;
 
-typedef struct Ent_00423E90 {
+typedef struct PickupWeaponRow {
     s16 h0;
     u8 pad2[0x1E - 0x2];
     s16 h1E;
     u8 pad20;
     s8 b21;
     u8 pad22[0x80 - 0x22];
-} Ent_00423E90;
+} PickupWeaponRow;
 
-typedef struct V_00423E90 {
+typedef struct PickupContentVars {
     u8 pad0[0x78];
     s32 w78;
     s32 w7C;
     s32 w80;
-} V_00423E90;
+} PickupContentVars;
 
 typedef struct G_00423E90 {
     u8 pad0[8];
     u32 w8;
 } G_00423E90;
 
-extern G_00423E90 D_001A5CD0;
-extern u8 D_L40_003BFE20[];
-extern u8 D_L40_003BFE21[];
-extern u8 D_L40_003AA040[];
-extern u8 D_L40_003AA041[];
+extern G_00423E90 mp_network_state;
+extern u8 scramble_table[];
+extern u8 scramble_spare_key[];
+extern u8 hero_weapon_bits_decode_table[];
+extern u8 hero_weapon_bits_spare_handle[];
 __asm__(".extern D_L40_00247EC8, 16");
-extern u32 D_L40_00247EC8;
-extern Ent_00423E90 D_L40_003C2ED0[];
+extern u32 scramble_key_multiplier;
+extern PickupWeaponRow weapon_info_table[];
 
-extern s32 func_L39_005F3488(s32, s32, void *, s32);
-extern s32 func_L39_005F3718(s32, void *);
-extern s32 func_L40_004224E0(u8 *a0);
-extern s32 func_L40_00422540(u8 *a0);
-extern s32 func_L40_00422550(u8 *);
-extern s32 func_L40_00422560(u8 *a0);
-extern void func_L39_00673540(void *, s32, s32);
-extern s32 func_L39_00648AE0(u8 *, s32);
-extern void func_L01_00451F60(s32, s32, s32);
-extern void func_L40_003DA6A8(s32, u8 *);
-extern s32 func_L39_00648840(void *, s32);
-extern void func_L39_00648960(void *, s32);
+extern s32 class_sound_play_mp(s32, s32, void *, s32);
+extern s32 sound_set_offset_mp(s32, void *);
+extern s32 moby_has_attachment(u8 *a0);
+extern s32 moby_is_class_1f1e(u8 *a0);
+extern s32 moby_is_class_1af2(u8 *);
+extern s32 moby_is_class_1b0b(u8 *a0);
+extern void mp_weapon_give(void *, s32, s32);
+extern s32 hero_weapon_upgraded_mp(u8 *, s32);
+extern void message_show(s32, s32, s32);
+extern void orb_trail_init(s32, u8 *);
+extern s32 mp_profile_flag_test(void *, s32);
+extern void help_show_mp(void *, s32);
 
 /* Gives a pickup's content to a player. For a weapon pickup it adds the weapon's ammo
-   (func_L39_00673540) and writes the new count in the scrambled field; for the health pickup it
+   (`mp_weapon_give`) and writes the new count in the scrambled field; for the health pickup it
    raises health to the maximum and shows a hint. It plays the pickup sound for the local
    console. The static decoders read values the game keeps scrambled in the player struct
    (+0x19E4, +0x19E6, +0x2476, +0x2554). @param pickup the pickup moby @param player the player
    @return 1 when given, 0 when the player is missing or dead */
-s32 func_L40_00423E90(u8 *pickup, u8 *player) {
-    V_00423E90 *pvar = *(V_00423E90 **)(pickup + 0x68);
+s32 pickup_give_to_player(u8 *pickup, u8 *player) {
+    PickupContentVars *pvar = *(PickupContentVars **)(pickup + 0x68);
     f32 health;
     f32 max_health;
     u32 x;
@@ -71,7 +75,7 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
     f32 zero = 0.0f;
     {
         u8 *q = player + 0x2476;
-        Buf_00423E90 buf;
+        PickupScrambleBuf buf;
         s32 n, k, m, i;
         u8 *d;
         if (*q == 0) {
@@ -82,7 +86,7 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+                *d++ = scramble_table[m + ((k + i) & 7) * 255];
             }
             buf.w[0] ^= (u32)q;
             buf.w[1] ^= buf.w[0];
@@ -93,7 +97,7 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
     if ((u8)is_alive) {
     {
         u8 *q = player + 0x19E6;
-        Buf_00423E90 buf;
+        PickupScrambleBuf buf;
         s32 n, k, m, i;
         u8 *d;
         if (*q == 0) {
@@ -104,7 +108,7 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+                *d++ = scramble_table[m + ((k + i) & 7) * 255];
             }
             buf.w[0] ^= (u32)q;
             buf.w[1] ^= buf.w[0];
@@ -112,30 +116,30 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
         }
     }
     if ((x ^ 20) != 0) {
-    if ((*(u32 *)player >> 28) == D_001A5CD0.w8) {
-        s32 sound_handle = func_L39_005F3488(1, 0, pickup, 0x1ABA);
+    if ((*(u32 *)player >> 28) == mp_network_state.w8) {
+        s32 sound_handle = class_sound_play_mp(1, 0, pickup, 0x1ABA);
         {
-            Buf_00423E90 sound_offset;
+            PickupScrambleBuf sound_offset;
             sound_offset.q = 0;
             sound_offset.f[2] = 0.5f;
-            func_L39_005F3718(sound_handle, &sound_offset);
+            sound_set_offset_mp(sound_handle, &sound_offset);
         }
     }
-    if (func_L40_004224E0(pickup)) {
-        Ent_00423E90 *weapon_row;
+    if (moby_has_attachment(pickup)) {
+        PickupWeaponRow *weapon_row;
         s32 i;
-        func_L39_00673540(player + 0x1A40, pvar->w7C, 0);
+        mp_weapon_give(player + 0x1A40, pvar->w7C, 0);
         i = pvar->w7C;
-        if (func_L39_00648AE0(player, i)) {
-            weapon_row = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
+        if (hero_weapon_upgraded_mp(player, i)) {
+            weapon_row = weapon_info_table + weapon_info_table[i].b21;
         } else {
-            weapon_row = &D_L40_003C2ED0[i];
+            weapon_row = &weapon_info_table[i];
         }
         {
             u8 *q;
             s16 ammo;
             u8 *hk;
-            Buf_00423E90 buf;
+            PickupScrambleBuf buf;
             u32 key;
             s32 k, m, j, swap;
             u8 *dp;
@@ -144,13 +148,13 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
             ammo = weapon_row->h1E;
             hk = q;
             if (*q == 0) {
-                *q = ++D_L40_003AA040[0];
+                *q = ++hero_weapon_bits_decode_table[0];
             } else {
                 swap = *q;
-                *q = D_L40_003AA041[0];
-                D_L40_003AA041[0] = swap;
+                *q = hero_weapon_bits_spare_handle[0];
+                hero_weapon_bits_spare_handle[0] = swap;
             }
-            key = ((u32 *)D_L40_003AA040)[((u32)hk * D_L40_00247EC8) % 418];
+            key = ((u32 *)hero_weapon_bits_decode_table)[((u32)hk * scramble_key_multiplier) % 418];
             k = ((u32)q - *q) & 7;
             buf.h[2] = ammo;
             buf.w[0] = (u32)q ^ key;
@@ -158,34 +162,34 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
             m = *q + 1;
             dp = buf.b;
             for (j = 0; j < 24; j += 3) {
-                D_L40_003AA040[((k + j) & 7) * 209 + m] = *dp++;
+                hero_weapon_bits_decode_table[((k + j) & 7) * 209 + m] = *dp++;
             }
         }
         if (player[0x1A14] != 0) {
-            Ent_00423E90 *weapon_row2;
+            PickupWeaponRow *weapon_row2;
             i = pvar->w7C;
-            if (func_L39_00648AE0(player, i)) {
-                weapon_row2 = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
+            if (hero_weapon_upgraded_mp(player, i)) {
+                weapon_row2 = weapon_info_table + weapon_info_table[i].b21;
             } else {
-                weapon_row2 = &D_L40_003C2ED0[i];
+                weapon_row2 = &weapon_info_table[i];
             }
-            func_L01_00451F60(weapon_row2->h0, -1, player[0x24C9]);
+            message_show(weapon_row2->h0, -1, player[0x24C9]);
         }
-    } else if (func_L40_00422540(pickup)) {
-        Ent_00423E90 *weapon_row;
+    } else if (moby_is_class_1f1e(pickup)) {
+        PickupWeaponRow *weapon_row;
         s32 i;
-        func_L39_00673540(player + 0x1A40, pvar->w80, 0);
+        mp_weapon_give(player + 0x1A40, pvar->w80, 0);
         i = pvar->w80;
-        if (func_L39_00648AE0(player, i)) {
-            weapon_row = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
+        if (hero_weapon_upgraded_mp(player, i)) {
+            weapon_row = weapon_info_table + weapon_info_table[i].b21;
         } else {
-            weapon_row = &D_L40_003C2ED0[i];
+            weapon_row = &weapon_info_table[i];
         }
         {
             u8 *q;
             s16 ammo;
             u8 *hk;
-            Buf_00423E90 buf;
+            PickupScrambleBuf buf;
             u32 key;
             s32 k, m, j, swap;
             u8 *dp;
@@ -194,13 +198,13 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
             ammo = weapon_row->h1E;
             hk = q;
             if (*q == 0) {
-                *q = ++D_L40_003AA040[0];
+                *q = ++hero_weapon_bits_decode_table[0];
             } else {
                 swap = *q;
-                *q = D_L40_003AA041[0];
-                D_L40_003AA041[0] = swap;
+                *q = hero_weapon_bits_spare_handle[0];
+                hero_weapon_bits_spare_handle[0] = swap;
             }
-            key = ((u32 *)D_L40_003AA040)[((u32)hk * D_L40_00247EC8) % 418];
+            key = ((u32 *)hero_weapon_bits_decode_table)[((u32)hk * scramble_key_multiplier) % 418];
             k = ((u32)q - *q) & 7;
             buf.h[2] = ammo;
             buf.w[0] = (u32)q ^ key;
@@ -208,27 +212,27 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
             m = *q + 1;
             dp = buf.b;
             for (j = 0; j < 24; j += 3) {
-                D_L40_003AA040[((k + j) & 7) * 209 + m] = *dp++;
+                hero_weapon_bits_decode_table[((k + j) & 7) * 209 + m] = *dp++;
             }
         }
         if (player[0x1A14] != 0) {
-            Ent_00423E90 *weapon_row2;
+            PickupWeaponRow *weapon_row2;
             i = pvar->w80;
-            if (func_L39_00648AE0(player, i)) {
-                weapon_row2 = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
+            if (hero_weapon_upgraded_mp(player, i)) {
+                weapon_row2 = weapon_info_table + weapon_info_table[i].b21;
             } else {
-                weapon_row2 = &D_L40_003C2ED0[i];
+                weapon_row2 = &weapon_info_table[i];
             }
-            func_L01_00451F60(weapon_row2->h0, -1, player[0x24C9]);
+            message_show(weapon_row2->h0, -1, player[0x24C9]);
         }
-    } else if (func_L40_00422550(pickup)) {
+    } else if (moby_is_class_1af2(pickup)) {
         if (pvar->w78 != 0) {
-            func_L40_003DA6A8(pvar->w78, player);
+            orb_trail_init(pvar->w78, player);
             pvar->w78 = 0;
         }
         {
             u8 *q = player + 0x2554;
-            Buf_00423E90 buf;
+            PickupScrambleBuf buf;
             s32 n, k, m, i;
             u8 *d;
             if (*q == 0) {
@@ -239,7 +243,7 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+                    *d++ = scramble_table[m + ((k + i) & 7) * 255];
                 }
                 buf.w[0] ^= (u32)q;
                 buf.w[1] ^= buf.w[0];
@@ -249,18 +253,18 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
         {
             u8 *q = player + 0x2476;
             u8 *hk = q;
-            Buf_00423E90 buf;
+            PickupScrambleBuf buf;
             u32 key;
             s32 k, m, i, swap;
             u8 *d;
             if (*q == 0) {
-                *q = ++D_L40_003BFE20[0];
+                *q = ++scramble_table[0];
             } else {
                 swap = *q;
-                *q = D_L40_003BFE21[0];
-                D_L40_003BFE21[0] = swap;
+                *q = scramble_spare_key[0];
+                scramble_spare_key[0] = swap;
             }
-            key = ((u32 *)D_L40_003BFE20)[((u32)hk * D_L40_00247EC8) % 510];
+            key = ((u32 *)scramble_table)[((u32)hk * scramble_key_multiplier) % 510];
             k = ((u32)q - *q) & 7;
             buf.w[0] = (u32)q ^ key;
             buf.f[1] = max_health;
@@ -268,19 +272,19 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
             m = *q + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                D_L40_003BFE20[m + ((k + i) & 7) * 255] = *d++;
+                scramble_table[m + ((k + i) & 7) * 255] = *d++;
             }
         }
         if (player[0x1A14] != 0) {
             *(s32 *)(player + 0x2514) = 300;
-            if (func_L39_00648840(player, 15) == 0) {
-                func_L39_00648960(player, 15);
+            if (mp_profile_flag_test(player, 15) == 0) {
+                help_show_mp(player, 15);
             } else {
-                func_L01_00451F60(0x1250, -1, player[0x24C9]);
+                message_show(0x1250, -1, player[0x24C9]);
             }
         }
     } else {
-        func_L40_00422560(pickup);
+        moby_is_class_1b0b(pickup);
     }
     return 1;
     }
@@ -294,13 +298,13 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
 /* localdecomp:start func_L40_00424540 */
 #include "vu0.h"
 
-extern s32 D_L40_0024112C;
-extern s32 D_L40_00249848;
+extern s32 frame_counter;
+extern s32 pickup_break_sound_frame;
 extern s32 D_L40_0024984C;
 extern s32 D_L40_00248380;
-extern s32 D_L40_00247710;
+extern s32 pickup_debris_last_frame;
 __asm__(".extern D_L40_00247710, 4");
-extern s32 D_L40_00247714;
+extern s32 pickup_debris_recent_count;
 __asm__(".extern D_L40_00247714, 4");
 
 struct L40_00424540_obj {
@@ -309,15 +313,15 @@ struct L40_00424540_obj {
 };
 
 /* Effects of a pickup being broken or taken: a sound, expanding rings and, depending on how many
-   were used recently (counters D_L40_00247714 and D_L40_00248380), debris pieces; then sets
+   were used recently (counters `pickup_debris_recent_count` and D_L40_00248380), debris pieces; then sets
    state 3 and clears the word at +0x98. @param moby the pickup moby @param unused not used
    @param source the hitting moby, or 0 */
-void func_L40_00424540(u8 *moby, s32 unused, u8 *source) {
-    extern s32 func_L39_005F33E0(s32, s32, void *);
-    extern u8 *func_L01_004653B8(void *, s32, s32, f32, f32, f32, f32, f32);
-    extern f32 func_L01_00448248(s32 *, s32, s32);
+void pickup_collect_effects(u8 *moby, s32 unused, u8 *source) {
+    extern s32 moby_play_sound_mp(s32, s32, void *);
+    extern u8 *particle_spawn_dust(void *, s32, s32, f32, f32, f32, f32, f32);
+    extern f32 int_approach(s32 *, s32, s32);
     extern void func_L01_00451FE0(void *, s32, u8 *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
-    extern void func_L01_004450F0(void *, s32, s32);
+    extern void moby_set_state(void *, s32, s32);
     vu0_v4 pos;
     vu0_v4 dir;
     vu0_v4 zero;
@@ -327,21 +331,21 @@ void func_L40_00424540(u8 *moby, s32 unused, u8 *source) {
     s32 frames_since_last;
     s32 sound_handle;
 
-    if (abs_asm(D_L40_0024112C - D_L40_00249848) >= 2) {
-        sound_handle = func_L39_005F33E0(0, 0, moby);
+    if (abs_asm(frame_counter - pickup_break_sound_frame) >= 2) {
+        sound_handle = moby_play_sound_mp(0, 0, moby);
         *(vu0_q *)&dir = 0;
         dir.z = 0.5f;
-        func_L39_005F3718(sound_handle, &dir);
-        D_L40_00249848 = D_L40_0024112C;
+        sound_set_offset_mp(sound_handle, &dir);
+        pickup_break_sound_frame = frame_counter;
     }
-    if (abs_asm(D_L40_0024112C - D_L40_0024984C) >= 2) {
-        D_L40_0024984C = D_L40_0024112C;
+    if (abs_asm(frame_counter - D_L40_0024984C) >= 2) {
+        D_L40_0024984C = frame_counter;
     }
     *(vu0_q *)&pos = *(vu0_q *)(moby + 0x10);
     pos.z = pos.z + 0.3f;
-    func_L01_004653B8(&pos, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
+    particle_spawn_dust(&pos, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
     for (i = 0; i < 5; i++) {
-        func_L01_004653B8(&pos, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
+        particle_spawn_dust(&pos, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
     }
     if (source != 0) {
         *(vu0_q *)&dir = *(vu0_q *)(source + 0x10);
@@ -349,29 +353,29 @@ void func_L40_00424540(u8 *moby, s32 unused, u8 *source) {
         qzero(&dir);
         dir.z = 1.0f;
     }
-    frames_since_last = abs_asm(D_L40_0024112C - D_L40_00247710);
+    frames_since_last = abs_asm(frame_counter - pickup_debris_last_frame);
     if (frames_since_last >= 0xC9) {
-        D_L40_00247710 = D_L40_0024112C;
-        D_L40_00247714 = 0;
-    } else if (D_L40_0024112C != D_L40_00247710) {
-        func_L01_00448248(&D_L40_00247714, 0, frames_since_last >> 2);
-        D_L40_00247710 = D_L40_0024112C;
+        pickup_debris_last_frame = frame_counter;
+        pickup_debris_recent_count = 0;
+    } else if (frame_counter != pickup_debris_last_frame) {
+        int_approach(&pickup_debris_recent_count, 0, frames_since_last >> 2);
+        pickup_debris_last_frame = frame_counter;
     }
-    if (D_L40_00248380 >= 0xFB && D_L40_00247714 < 5) {
+    if (D_L40_00248380 >= 0xFB && pickup_debris_recent_count < 5) {
         debris_count = 4;
-    } else if (D_L40_00248380 >= 0xC9 && D_L40_00247714 < 10) {
+    } else if (D_L40_00248380 >= 0xC9 && pickup_debris_recent_count < 10) {
         debris_count = 3;
-    } else if (D_L40_00248380 >= 0x97 && D_L40_00247714 < 15) {
+    } else if (D_L40_00248380 >= 0x97 && pickup_debris_recent_count < 15) {
         debris_count = 2;
     } else {
         debris_count = 0;
         if (D_L40_00248380 >= 0x65) {
-            debris_count = D_L40_00247714 < 20;
+            debris_count = pickup_debris_recent_count < 20;
         }
     }
     if (debris_count != 0) {
         debris_mask = 0;
-        D_L40_00247714 = D_L40_00247714 + debris_count;
+        pickup_debris_recent_count = pickup_debris_recent_count + debris_count;
         switch (((struct L40_00424540_obj *)moby)->type) {
         case 0x1FF:
         case 0x1ABA:
@@ -414,7 +418,7 @@ void func_L40_00424540(u8 *moby, s32 unused, u8 *source) {
         }
     }
     *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) | 1;
-    func_L01_004450F0(moby, 3, -1);
+    moby_set_state(moby, 3, -1);
     *(s32 *)(moby + 0x98) = 0;
     moby[0xBC] = 0xC;
 }

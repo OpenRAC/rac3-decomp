@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_0045F1E8 */
-extern u8 D_L01_001CCFD0[];
+extern u8 music_state[];
 
 /* Asks the music state for a track: nothing if it is already playing with no request pending;
    otherwise sets it directly when idle, or stores it with argument as the pending request. */
-void func_L01_0045F1E8(s32 track, s32 argument)
+void music_request_track(s32 track, s32 argument)
 {
-    u8 *music = D_L01_001CCFD0;
+    u8 *music = music_state;
 
     if (*(s16 *)(music + 0x48) == track && *(s16 *)(music + 0x3C) == -1)
         return;
@@ -21,7 +23,7 @@ void func_L01_0045F1E8(s32 track, s32 argument)
         return;
     }
     {
-        u8 *pending = D_L01_001CCFD0;
+        u8 *pending = music_state;
 
         *(s16 *)(pending + 0x3C) = track;
         *(s16 *)(pending + 0x3E) = argument;

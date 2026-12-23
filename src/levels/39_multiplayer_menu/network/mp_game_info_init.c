@@ -1,7 +1,10 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* declared by functions of L39_006A29D0.c, which this file was cut from */
-extern void *func_00381FF0(s32);
+extern void *text_get(s32);
 
 /* localdecomp:start func_L39_006A2F50 */
 typedef struct GameInfoItem {
@@ -71,16 +74,16 @@ typedef struct GameInfoPage {
     void *items[0x60];
 } GameInfoPage;
 
-extern u8 D_L39_0047D858[];
-extern char D_L39_00248698[];
-extern const f32 D_L39_004B0430[];
-extern s32 D_L39_002487C0[8] __attribute__((section(".sdata")));
+extern u8 mp_game_info_methods[];
+extern char mp_game_info_empty_text[];
+extern const f32 mp_game_info_field_layout[];
+extern s32 mp_game_info_weapon_image_ids[8] __attribute__((section(".sdata")));
 
 /* item_006A2F50: (item, text, x, y, width, height) Prepare the base item description. */
 static __inline__ void item_006A2F50(void *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
-    extern void func_L39_0068CD28(u8 *, s32, f32, f32, f32, f32);
+    extern void mp_menu_item_init(u8 *, s32, f32, f32, f32, f32);
     ((GameInfoItem *)item)->type = 0;
-    func_L39_0068CD28(item, text, x, y, width, height);
+    mp_menu_item_init(item, text, x, y, width, height);
 }
 
 /* cell_006A2F50: (item) Prepare the image cell description. */
@@ -113,13 +116,13 @@ static __inline__ void l1_006A2F50(GameInfoLabel *item, s32 text, f32 x, f32 y, 
     item->base.type = 1;
 }
 
-extern void func_00120D28(void *, void *, s32);
+extern void mp_strncpy(void *, void *, s32);
 /* t7_006A2F50: (item, text, x, y, width, height, label) Prepare the text display description. */
 static __inline__ void t7_006A2F50(GameInfoLabel3 *item, s32 text, f32 x, f32 y, f32 width, f32 height, char *label) {
     item_006A2F50(item, text, x, y, width, height);
     item->base.type = 7;
     if (label != 0) {
-        func_00120D28(item->text, label, 0x4F);
+        mp_strncpy(item->text, label, 0x4F);
         item->text[0x4F] = 0;
     } else {
         item->text[0] = 0;
@@ -176,9 +179,9 @@ static __inline__ void p4_006A2F50(GameInfoLabel *item, s32 text, f32 x, f32 y, 
 
 /* mp_game_info_init: (screen) Screen 16 (Game Info). Build the selected game's details, roster
  * and join controls. Return the initialized screen. */
-void *func_L39_006A2F50(u8 *screen) {
-    extern void *func_L39_00688388(void *);
-    extern void func_L39_00689670(void *, void *);
+void *mp_game_info_init(u8 *screen) {
+    extern void *mp_menu_init(void *);
+    extern void mp_menu_build_items(void *, void *);
     GameInfoLabel box;
     GameInfoChoice skillIcons[4];
     GameInfoChoice weaponIcons[8];
@@ -197,11 +200,11 @@ void *func_L39_006A2F50(u8 *screen) {
     s32 i;
     void *data;
 
-    func_L39_00688388(screen);
+    mp_menu_init(screen);
     *(u8 **)(screen + 0x2A4) = screen + 0x340;
-    *(void **)(screen + 0x60) = D_L39_0047D858;
+    *(void **)(screen + 0x60) = mp_game_info_methods;
 
-    p4_006A2F50(&box, D_L39_00248698, 0.50025f, 0.2175f, 0.815f, 0.15f, -1);
+    p4_006A2F50(&box, mp_game_info_empty_text, 0.50025f, 0.2175f, 0.815f, 0.15f, -1);
 
     {
         GameInfoChoice *itemPtr = skillIcons;
@@ -220,21 +223,21 @@ void *func_L39_006A2F50(u8 *screen) {
         } while (--itemIndex != -1);
     }
 
-    f8_006A2F50(&gameName, func_00381FF0(0xFE6), D_L39_004B0430[0], D_L39_004B0430[5] * 0.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3], 0x20, 0, 0, 0);
-    f8_006A2F50(&map, func_00381FF0(0xFE9), D_L39_004B0430[0], D_L39_004B0430[5] + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3], 0x20, 0, 0, 0);
-    f8_006A2F50(&type, func_00381FF0(0xFEA), D_L39_004B0430[0], D_L39_004B0430[5] * 2.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3], 0x20, 0, 0, 0);
-    f8_006A2F50(&city, func_00381FF0(0x116C), D_L39_004B0430[0], D_L39_004B0430[5] * 3.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3], 0x20, 0, 0, 0);
-    t7_006A2F50(&mode, func_00381FF0(0x1607), D_L39_004B0430[0], D_L39_004B0430[5] * 4.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3], D_L39_00248698);
-    f8_006A2F50(&weapons, func_00381FF0(0x116D), D_L39_004B0430[0], D_L39_004B0430[5] * 5.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3], 0x20, 0, 0, 0);
-    l1_006A2F50(&rules, func_00381FF0(0x169D), D_L39_004B0430[0], D_L39_004B0430[5] * 10.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    l1_006A2F50(&players, D_L39_00248698, 0.0f, 0.0f, 0.0f, 0.0f);
+    f8_006A2F50(&gameName, text_get(0xFE6), mp_game_info_field_layout[0], mp_game_info_field_layout[5] * 0.0f + mp_game_info_field_layout[1], mp_game_info_field_layout[2], mp_game_info_field_layout[3], 0x20, 0, 0, 0);
+    f8_006A2F50(&map, text_get(0xFE9), mp_game_info_field_layout[0], mp_game_info_field_layout[5] + mp_game_info_field_layout[1], mp_game_info_field_layout[2], mp_game_info_field_layout[3], 0x20, 0, 0, 0);
+    f8_006A2F50(&type, text_get(0xFEA), mp_game_info_field_layout[0], mp_game_info_field_layout[5] * 2.0f + mp_game_info_field_layout[1], mp_game_info_field_layout[2], mp_game_info_field_layout[3], 0x20, 0, 0, 0);
+    f8_006A2F50(&city, text_get(0x116C), mp_game_info_field_layout[0], mp_game_info_field_layout[5] * 3.0f + mp_game_info_field_layout[1], mp_game_info_field_layout[2], mp_game_info_field_layout[3], 0x20, 0, 0, 0);
+    t7_006A2F50(&mode, text_get(0x1607), mp_game_info_field_layout[0], mp_game_info_field_layout[5] * 4.0f + mp_game_info_field_layout[1], mp_game_info_field_layout[2], mp_game_info_field_layout[3], mp_game_info_empty_text);
+    f8_006A2F50(&weapons, text_get(0x116D), mp_game_info_field_layout[0], mp_game_info_field_layout[5] * 5.0f + mp_game_info_field_layout[1], mp_game_info_field_layout[2], mp_game_info_field_layout[3], 0x20, 0, 0, 0);
+    l1_006A2F50(&rules, text_get(0x169D), mp_game_info_field_layout[0], mp_game_info_field_layout[5] * 10.0f + mp_game_info_field_layout[1], mp_game_info_field_layout[2], mp_game_info_field_layout[3]);
+    l1_006A2F50(&players, mp_game_info_empty_text, 0.0f, 0.0f, 0.0f, 0.0f);
 
-    data = func_00381FF0(0x1015);
-    n5_006A2F50(&roster, D_L39_00248698, 0.69f, 0.86f, 0.335f, 1.0f, data);
+    data = text_get(0x1015);
+    n5_006A2F50(&roster, mp_game_info_empty_text, 0.69f, 0.86f, 0.335f, 1.0f, data);
 
-    k6_006A2F50(&localPlayers, func_00381FF0(0xFE7), D_L39_004B0430[12], D_L39_004B0430[17] * 0.0f + D_L39_004B0430[13], D_L39_004B0430[14], D_L39_004B0430[15], 1, 1, 2, 1, -1, -1, -1);
+    k6_006A2F50(&localPlayers, text_get(0xFE7), mp_game_info_field_layout[12], mp_game_info_field_layout[17] * 0.0f + mp_game_info_field_layout[13], mp_game_info_field_layout[14], mp_game_info_field_layout[15], 1, 1, 2, 1, -1, -1, -1);
 
-    l1_006A2F50(&join, func_00381FF0(0xF8C), 0.695f, 0.834f, 1.0f, 1.0f);
+    l1_006A2F50(&join, text_get(0xF8C), 0.695f, 0.834f, 1.0f, 1.0f);
 
     m_006A2F50(&menu);
     menu.itemCount = 24;
@@ -244,7 +247,7 @@ void *func_L39_006A2F50(u8 *screen) {
         menu.items[1 + i] = &skillIcons[i];
     }
     for (i = 0; i < 8; i++) {
-        weaponIcons[i].imageId = D_L39_002487C0[i];
+        weaponIcons[i].imageId = mp_game_info_weapon_image_ids[i];
         menu.items[5 + i] = &weaponIcons[i];
     }
     menu.items[13] = &gameName;
@@ -258,7 +261,7 @@ void *func_L39_006A2F50(u8 *screen) {
     menu.items[21] = &roster;
     menu.items[22] = &localPlayers;
     menu.items[23] = &join;
-    func_L39_00689670(screen, &menu);
+    mp_menu_build_items(screen, &menu);
     *(s32 *)(screen + 0x310) = 1;
     *(s32 *)(screen + 0x2C0) = 0;
     return screen;
@@ -268,15 +271,15 @@ void *func_L39_006A2F50(u8 *screen) {
 LINKER_REMNANT("asm/levels", func_L39_006A3660);
 
 /* localdecomp:start func_L39_006A3668 */
-extern u8 D_L39_0047D858[];
-extern void func_L39_00688400(u8 *, s32);
+extern u8 mp_game_info_methods[];
+extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
 /* mp_game_info_destroy: (screen, flags) Restore the Game Info method table and call the base
  * destructor with the supplied flags. */
-void func_L39_006A3668(void *screen, s32 flags)
+void mp_game_info_destroy(void *screen, s32 flags)
 {
-    *(void **)((u8 *)screen + 96) = D_L39_0047D858;
-    func_L39_00688400(screen, flags);
+    *(void **)((u8 *)screen + 96) = mp_game_info_methods;
+    mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006A3668 */

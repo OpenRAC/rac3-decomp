@@ -1,166 +1,168 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/ui/options_screen_exit.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 func_00381FF0(s32);
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern s32 func_00381FF0();
-extern void func_003B57C8(void);
-extern void func_003B54D8();
-extern void func_003B5810(void);
-extern void func_003B5830(void);
+extern s32 text_get(s32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
+extern s32 text_get();
+extern void options_screen_exit(void);
+extern void front_options_screen_update();
+extern void options_screen_empty_callback(void);
+extern void options_screen_overlay_draw(void);
 /* --- end of declarations from other files --- */
 
-typedef struct { u8 p[0x1C0]; u32 f1C0; u32 f1C4; } P_3AFF20;
-extern s32 D_001D89E4;
-extern s32 D_001D89E8;
-extern s32 D_001D89EC;
+typedef struct { u8 p[0x1C0]; u32 f1C0; u32 f1C4; } OptionsPad;
+extern s32 options_screen_state;
+extern s32 display_confirm_frame_timer;
+extern s32 display_confirm_seconds_left;
 extern s32 D_001D89B0;
-extern s32 D_001D89B4;
-extern s32 D_001D89FC;
-extern s32 D_001D5520_003B54D8;
-extern s32 D_001D5520_g_003B54D8;
-extern P_3AFF20 *D_001D52FC_003B54D8;
-extern P_3AFF20 *D_001D52FC_g_003B54D8;
-extern u8 D_0037F690[];
-extern char D_001D89F0[];
-extern s32 func_003B97B0(void);
-extern s32 func_003B96D0(void);
-extern s32 func_003B9700();
-extern void func_003B96D8();
-extern void func_003B6438(void);
-extern void func_003B9890(void);
-extern void func_00391408(s32, s32, s32);
-extern void func_003BA4F8(void *, s32);
-extern void func_11B2E8();
+extern s32 display_confirm_frames_per_second;
+extern s32 screen_move_repeat_timer;
+extern s32 display_wide_buffer_enabled_003B54D8;
+extern s32 display_wide_buffer_enabled_g_003B54D8;
+extern OptionsPad *pad_player_003B54D8;
+extern OptionsPad *pad_player_g_003B54D8;
+extern u8 options_message_buffer[];
+extern char display_confirm_message_format[];
+extern s32 popup_update_input(void);
+extern s32 popup_get_result(void);
+extern s32 popup_open();
+extern void popup_set_buttons();
+extern void options_apply_display_mode(void);
+extern void popup_reset(void);
+extern void display_position_adjust(s32, s32, s32);
+extern void list_widget_update(void *, s32);
+extern void libc_sprintf();
 /* localdecomp:start func_003B54D8 */
-extern s32 D_001D89E4;
-extern s32 D_001D89E8;
-extern s32 D_001D89EC;
+extern s32 options_screen_state;
+extern s32 display_confirm_frame_timer;
+extern s32 display_confirm_seconds_left;
 extern s32 D_001D89B0;
-extern s32 D_001D89B4;
-extern s32 D_001D89FC;
-extern s32 D_001D5520_003B54D8 __attribute__((section(".data")));
-extern s32 D_001D5520_g_003B54D8;
-extern P_3AFF20 *D_001D52FC_003B54D8 __attribute__((section(".data")));
-extern P_3AFF20 *D_001D52FC_g_003B54D8;
-extern u8 D_0037F690[];
-extern char D_001D89F0[];
-extern s32 func_003B97B0(void);
-extern s32 func_003B96D0(void);
-extern s32 func_003B9700();
-extern void func_003B96D8();
-extern void func_003B6438(void);
-extern void func_003B9890(void);
-extern void func_00391408(s32, s32, s32);
-extern void func_003BA4F8(void *, s32);
-extern void func_003B5CD8(void);
-extern void func_003B5BC0(s32, s32);
-extern void func_11B2E8();
-extern s32 *func_003B9BD0(s32);
-extern void func_003B6018(void);
-/* Runs one frame of the options screen. D_001D89E4 selects what is happening: normal list input,
+extern s32 display_confirm_frames_per_second;
+extern s32 screen_move_repeat_timer;
+extern s32 display_wide_buffer_enabled_003B54D8 __attribute__((section(".data")));
+extern s32 display_wide_buffer_enabled_g_003B54D8;
+extern OptionsPad *pad_player_003B54D8 __attribute__((section(".data")));
+extern OptionsPad *pad_player_g_003B54D8;
+extern u8 options_message_buffer[];
+extern char display_confirm_message_format[];
+extern s32 popup_update_input(void);
+extern s32 popup_get_result(void);
+extern s32 popup_open();
+extern void popup_set_buttons();
+extern void options_apply_display_mode(void);
+extern void popup_reset(void);
+extern void display_position_adjust(s32, s32, s32);
+extern void list_widget_update(void *, s32);
+extern void options_update_preview(void);
+extern void options_handle_buttons(s32, s32);
+extern void libc_sprintf();
+extern s32 *list_widget_get(s32);
+extern void options_refresh_values(void);
+/* Runs one frame of the options screen. `options_screen_state` selects what is happening: normal list input,
    the display mode confirmation with its countdown (the mode is switched back if not confirmed),
    or moving the picture with the directional buttons. */
-void func_003B54D8(s32 screen) {
-    switch (D_001D89E4) {
+void front_options_screen_update(s32 screen) {
+    switch (options_screen_state) {
     case 1:
-        if (func_003B97B0() != 0) break;
-        switch (func_003B96D0()) {
+        if (popup_update_input() != 0) break;
+        switch (popup_get_result()) {
         case 1: {
             u8 *message; char *format;
             s32 x, y, z;
-            D_001D89EC = D_001D89B0;
-            D_001D89E8 = D_001D89B4;
-            message = D_0037F690;
-            format = D_001D89F0;
-            x = func_00381FF0(0x511);
-            y = func_00381FF0(0x512);
-            z = func_00381FF0(0x513);
-            func_11B2E8(message, format, x, y, D_001D89EC, z);
+            display_confirm_seconds_left = D_001D89B0;
+            display_confirm_frame_timer = display_confirm_frames_per_second;
+            message = options_message_buffer;
+            format = display_confirm_message_format;
+            x = text_get(0x511);
+            y = text_get(0x512);
+            z = text_get(0x513);
+            libc_sprintf(message, format, x, y, display_confirm_seconds_left, z);
             {
-                s32 yes_text = func_00381FF0(0x8E3);
-                func_003B9700(0, yes_text, func_00381FF0(0x8DF), message, 0);
+                s32 yes_text = text_get(0x8E3);
+                popup_open(0, yes_text, text_get(0x8DF), message, 0);
             }
-            func_003B96D8(0x20, 0x10);
-            D_001D89E4 = 2;
+            popup_set_buttons(0x20, 0x10);
+            options_screen_state = 2;
             break;
         }
         case 2:
-            D_001D89E4 = 0;
+            options_screen_state = 0;
             break;
         }
         break;
     case 2:
-        D_001D5520_g_003B54D8 = D_001D5520_003B54D8 == 0;
-        func_003B6438();
-        D_001D89E4 = 3;
+        display_wide_buffer_enabled_g_003B54D8 = display_wide_buffer_enabled_003B54D8 == 0;
+        options_apply_display_mode();
+        options_screen_state = 3;
         break;
     case 3: {
         u8 *message; char *format;
         s32 x, y, z;
-        message = D_0037F690;
-        format = D_001D89F0;
-        x = func_00381FF0(0x511);
-        y = func_00381FF0(0x512);
-        z = func_00381FF0(0x513);
-        func_11B2E8(message, format, x, y, D_001D89EC, z);
-        if (func_003B97B0() == 0) {
-            switch (func_003B96D0()) {
+        message = options_message_buffer;
+        format = display_confirm_message_format;
+        x = text_get(0x511);
+        y = text_get(0x512);
+        z = text_get(0x513);
+        libc_sprintf(message, format, x, y, display_confirm_seconds_left, z);
+        if (popup_update_input() == 0) {
+            switch (popup_get_result()) {
             case 1:
-                D_001D89E4 = 0;
+                options_screen_state = 0;
                 break;
             case 2:
-                D_001D89E4 = 4;
+                options_screen_state = 4;
                 break;
             }
         } else {
-            if (--D_001D89E8 > 0) break;
-            if (--D_001D89EC <= 0) {
-                ((s32 (*)(void))func_003B9890)();
-                D_001D89E4 = 4;
+            if (--display_confirm_frame_timer > 0) break;
+            if (--display_confirm_seconds_left <= 0) {
+                ((s32 (*)(void))popup_reset)();
+                options_screen_state = 4;
             }
-            D_001D89E8 = D_001D89B4;
+            display_confirm_frame_timer = display_confirm_frames_per_second;
         }
         break;
     }
     case 4:
-        D_001D5520_g_003B54D8 = D_001D5520_003B54D8 == 0;
-        func_003B6438();
-        D_001D89E4 = 0;
+        display_wide_buffer_enabled_g_003B54D8 = display_wide_buffer_enabled_003B54D8 == 0;
+        options_apply_display_mode();
+        options_screen_state = 0;
         break;
     case 5: {
         u32 held;
-        if (func_003B97B0() == 0) {
-            D_001D89E4 = 0;
+        if (popup_update_input() == 0) {
+            options_screen_state = 0;
             break;
         }
-        held = D_001D52FC_g_003B54D8->f1C0;
+        held = pad_player_g_003B54D8->f1C0;
         if (held & 0xF000) {
             s32 dx, dy;
             u32 q;
-            if (++D_001D89FC < 3) break;
-            D_001D89FC = 0;
+            if (++screen_move_repeat_timer < 3) break;
+            screen_move_repeat_timer = 0;
             if (held & 0x8000) dx = -2;
             else dx = (held & 0x2000) ? 2 : 0;
-            q = D_001D52FC_003B54D8->f1C0;
+            q = pad_player_003B54D8->f1C0;
             if (q & 0x1000) dy = -1;
             else if (q & 0x4000) dy = 1;
             else dy = 0;
-            func_00391408(dx, dy, 1);
+            display_position_adjust(dx, dy, 1);
         }
         break;
     }
     case 0: {
-        s32 pressed = D_001D52FC_003B54D8->f1C4;
-        func_003BA4F8(func_003B9BD0(0), pressed);
-        func_003B5CD8();
-        func_003B5BC0(screen, pressed);
-        func_003B6018();
+        s32 pressed = pad_player_003B54D8->f1C4;
+        list_widget_update(list_widget_get(0), pressed);
+        options_update_preview();
+        options_handle_buttons(screen, pressed);
+        options_refresh_values();
         break;
     }
     }
@@ -168,35 +170,35 @@ void func_003B54D8(s32 screen) {
 /* localdecomp:end func_003B54D8 */
 
 /* localdecomp:start func_003B57C8 */
-extern s32 func_003E85A8();
-extern void func_003B5B90(void);
-extern s32 func_003A2750(s32);
-extern void func_003B9890(void);
+extern s32 gui_slot_release_current_page();
+extern void options_release_images(void);
+extern s32 disc_read_update(s32);
+extern void popup_reset(void);
 /* Closes the options screen: releases its GUI slots and image loader and closes any dialog. */
-void func_003B57C8(void) {
-    func_003E85A8(0x10);
-    func_003E85A8(0x11);
-    func_003E85A8(0x14);
-    func_003B5B90();
-    func_003A2750(1);
-    func_003B9890();
+void options_screen_exit(void) {
+    gui_slot_release_current_page(0x10);
+    gui_slot_release_current_page(0x11);
+    gui_slot_release_current_page(0x14);
+    options_release_images();
+    disc_read_update(1);
+    popup_reset();
 }
 /* localdecomp:end func_003B57C8 */
 
 /* localdecomp:start func_003B5810 */
 /* Options screen callback that calls the empty func_00381D38. */
-void func_003B5810(void) {
+void options_screen_empty_callback(void) {
     func_00381D38();
 }
 /* localdecomp:end func_003B5810 */
 
 /* localdecomp:start func_003B5830 */
 extern s32 func_00381D40(void);
-extern void func_003B98A0();
+extern void popup_draw();
  
-/* Options screen callback that calls func_00381D40 and func_003B98A0. */
-void func_003B5830(void) {
+/* Options screen callback that calls func_00381D40 and `popup_draw`. */
+void options_screen_overlay_draw(void) {
     func_00381D40();
-    func_003B98A0();
+    popup_draw();
 }
 /* localdecomp:end func_003B5830 */

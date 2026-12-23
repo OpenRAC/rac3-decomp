@@ -1,9 +1,14 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0052D1C0 */
 #include "vu0.h"
 
-typedef struct Obj_0052D1C0 {
+typedef struct VehicleType2AnimPvars {
     u8 pad0[0x30];
     u8 b30[1];
     u8 pad31[0xD0 - 0x31];
@@ -25,38 +30,38 @@ typedef struct Obj_0052D1C0 {
     f32 f240;
     u8 pad244[0x260 - 0x244];
     f32 f260;
-} Obj_0052D1C0;
+} VehicleType2AnimPvars;
 
-typedef struct Slot_0052D1C0 {
+typedef struct VehicleType2SoundSlot {
     u8 pad0[0xD0];
     u8 bD0;
     u8 padD1[0xB];
     void *wDC;
-} Slot_0052D1C0;
+} VehicleType2SoundSlot;
 
-typedef struct Self_0052D1C0 {
+typedef struct VehicleType2AnimMoby {
     u8 pad0[0x10];
     vu0_q q10;
     u8 pad20[0x68 - 0x20];
-    Obj_0052D1C0 *p68;
+    VehicleType2AnimPvars *p68;
     u8 pad6C[0xF0 - 0x6C];
     vu0_q qF0;
     f32 fF8_;
-} Self_0052D1C0;
+} VehicleType2AnimMoby;
 
-extern u8 D_001FE020[];
-extern u8 D_L39_00242930[8];
+extern u8 mp_sound_state[];
+extern u8 zero_vector[8];
 __asm__(".extern D_L39_00242930, 16");
-extern void func_L01_0044E850(void *, void *, s32, f32, f32);
-extern s32 func_L39_005F33E0(s32, s32, void *);
-extern void func_L39_005F3088(s32);
-extern void func_003C4DA8(void *, void *, void *, void *);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern void sound_stop_mp(s32);
+extern void moby_record_motion(void *, void *, void *, void *);
 
 /* Applies the driven vehicle's yaw and animation values to the moby and its two joint layers,
    keeps a looping sound running while either of the pvars values at 0x1D0 and 0x1D4 is non-zero,
    and updates the state at pvars+0x30 from the old and new rotation. */
-void func_L39_0052D1C0(Self_0052D1C0 *moby) {
-    Obj_0052D1C0 *pvars;
+void vehicle_type2_animate(VehicleType2AnimMoby *moby) {
+    VehicleType2AnimPvars *pvars;
     struct {
         vu0_q a;
         vu0_q b;
@@ -70,21 +75,21 @@ void func_L39_0052D1C0(Self_0052D1C0 *moby) {
     pvars->f1E0 = pvars->f260;
     pvars->f138 = pvars->f260;
     pvars->f1B8 = pvars->f260;
-    func_L01_0044E850(moby, pvars->bD0, 2, 1.0f, 0.0f);
-    func_L01_0044E850(moby, pvars->b150, 3, 1.0f, 0.0f);
+    joint_layer_drive(moby, pvars->bD0, 2, 1.0f, 0.0f);
+    joint_layer_drive(moby, pvars->b150, 3, 1.0f, 0.0f);
     if (fabs_asm(pvars->f1D0) > 0.0f || fabs_asm(pvars->f1D4) > 0.0f) {
         s32 sound_slot = pvars->w1F4;
-        if (sound_slot == -1 || ((Slot_0052D1C0 *)(D_001FE020 + (sound_slot << 7)))->wDC != moby || ((Slot_0052D1C0 *)(D_001FE020 + (sound_slot << 7)))->bD0 == 0) {
-            pvars->w1F4 = func_L39_005F33E0(4, 4, moby);
+        if (sound_slot == -1 || ((VehicleType2SoundSlot *)(mp_sound_state + (sound_slot << 7)))->wDC != moby || ((VehicleType2SoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 == 0) {
+            pvars->w1F4 = moby_play_sound_mp(4, 4, moby);
         }
     } else {
         s32 old_sound_slot = pvars->w1F4;
-        if (old_sound_slot != -1 && ((Slot_0052D1C0 *)(D_001FE020 + (old_sound_slot << 7)))->wDC == moby && ((Slot_0052D1C0 *)(D_001FE020 + (old_sound_slot << 7)))->bD0 != 0) {
-            func_L39_005F3088(old_sound_slot);
+        if (old_sound_slot != -1 && ((VehicleType2SoundSlot *)(mp_sound_state + (old_sound_slot << 7)))->wDC == moby && ((VehicleType2SoundSlot *)(mp_sound_state + (old_sound_slot << 7)))->bD0 != 0) {
+            sound_stop_mp(old_sound_slot);
         }
         pvars->w1F4 = -1;
     }
     vec_sub_ba(&prev.c, &moby->q10, &prev.a);
-    func_003C4DA8(pvars->b30, D_L39_00242930, &prev.b, &moby->qF0);
+    moby_record_motion(pvars->b30, zero_vector, &prev.b, &moby->qF0);
 }
 /* localdecomp:end func_L39_0052D1C0 */

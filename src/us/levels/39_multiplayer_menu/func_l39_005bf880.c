@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* localdecomp:start func_L39_005BF880 */
-extern u8 D_L39_002257E0[];
+extern u8 mp_stream_state_level_us[];
 extern void func_00388550(void *, void *, s32);
 extern void func_00388440(void *, s32, s32);
 extern void func_00194978(s32);
@@ -10,7 +11,7 @@ extern void func_00194978(s32);
  * moves that 0x28-byte entry to +0x6C, clears the old one, marks it taken, sets +0x76 to 4 and
  * returns 1; else returns 0. */
 s32 func_L39_005BF880(void) {
-    u8 *state = D_L39_002257E0;
+    u8 *state = mp_stream_state_level_us;
     if (*(s16 *)(state + 0x76) == 0) {
         if (*(s16 *)(state + 0x9E) == 3) {
             if (*(s32 *)(state + 0x94) != 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_00625720 */
 typedef struct {
@@ -10,12 +11,12 @@ typedef struct {
     u8 flagE;
 } Payload_L39_00625720;
 
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
 /* Sends a message with func_0014AD08 (type 16) carrying a 3-float vector, bytes from the object and
  * its inner block, and an enabled flag (0x40) unless the global block's flag at +0x170 is set. */
-void func_L39_00625720(u8 *object, f32 *vector, s32 enabled) {
+void hero_push_send_mp_us(u8 *object, f32 *vector, s32 enabled) {
     Payload_L39_00625720 payload;
     u8 *inner;
     u8 *global;
@@ -26,7 +27,7 @@ void func_L39_00625720(u8 *object, f32 *vector, s32 enabled) {
     if (enabled != 0) {
         payload.flagE |= 0x40;
     }
-    global = D_001A5E50;
+    global = mp_network_state_us;
     payload.first = vector[0];
     payload.second = vector[1];
     payload.third = vector[2];

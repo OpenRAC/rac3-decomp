@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00593468 (src/levels/shared/L39_00593468.c) */
 /* localdecomp:start func_L39_005921C0 */
@@ -17,9 +19,9 @@ typedef struct {
     s16 dy;     /* 0x16 */
     s16 f18;    /* 0x18 */
     s16 f1A;    /* 0x1A */
-} S_00593468;
-typedef struct { u32 w0; u32 w4; } G_00593468;
-typedef struct { s16 ch; s8 adj; u8 end; } K_00593468;
+} FontPrintWindow;
+typedef struct { u32 w0; u32 w4; } FontGlyph;
+typedef struct { s16 ch; s8 adj; u8 end; } FontKerningPair;
 
 extern s32 func_003898C0(u8 *p, s32 off, s32 *out);
 extern s32 func_00389D18(u8 *, s32, f32);
@@ -27,23 +29,23 @@ extern void func_00389FB8(f32 x, f32 y, s32 a, s32 b, s32 c, f32 sx, f32 sy, s32
 extern void func_003A3FB0(s32, s32, s32, s32);
 
 extern s32 D_L39_002412A8;
-extern s32 D_L39_00240480, D_L39_00240484, D_L39_00240488, D_L39_0024048C;
+extern s32 D_L39_00240480, D_L39_00240484, screen_center_x_mp_us, screen_center_y_mp_us;
 __asm__(".extern D_L39_00240480, 16");
 __asm__(".extern D_L39_00240484, 16");
 __asm__(".extern D_L39_00240488, 16");
 __asm__(".extern D_L39_0024048C, 16");
-extern s32 D_L39_002415CC;
+extern s32 font_current_glyphs_mp_us;
 __asm__(".extern D_L39_002415CC, 16");
-extern u8 *D_L39_002415D0;
+extern u8 *font_current_kerning_mp_us;
 __asm__(".extern D_L39_002415D0, 16");
-extern s32 D_L39_0024BBA0;
-extern s16 D_L39_0024BBA8[] __attribute__((section(".sdata")));
+extern s32 font_window_cached_line_count_us;
+extern s16 font_window_cached_line_starts_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024BBA8, 24");
 extern s16 D_L39_0024BBC0_005921C0[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024BBC0_005921C0, 24");
-extern s16 D_L39_0024BBD8[] __attribute__((section(".sdata")));
+extern s16 font_window_cached_line_colors_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024BBD8, 24");
-extern s16 D_L39_0024BBF0[] __attribute__((section(".sdata")));
+extern s16 font_window_cached_line_widths_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024BBF0, 24");
 extern u8 D_001D7118_sda_005921C0;
 __asm__(".extern D_001D7118_sda_005921C0, 1");
@@ -59,8 +61,8 @@ __asm__(".extern D_001D7140_sda_005921C0, 4");
 /* Lays out and draws a string of text in a rectangle: word-wraps it using glyph widths and kerning,
  * tracks color codes, trims to the box, optionally centers lines, and draws each visible line with
  * func_00389FB8. */
-void func_L39_005921C0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6) {
-    S_00593468 *s = (S_00593468 *)arg;
+void font_print_window_mp(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6) {
+    FontPrintWindow *s = (FontPrintWindow *)arg;
     u8 *str = (u8 *)text;
     s16 starts[504];
     s16 ends[504];
@@ -87,8 +89,8 @@ void func_L39_005921C0(void *arg, f32 sx, f32 sy, long color, char *text, s32 le
     kern = 0.0f;
     idx = 0;
     if (D_L39_002412A8 != 1 && !(s->flags & 0x10)) {
-        s32 a = (s32)((f32)D_L39_00240488 - (f32)D_L39_00240480 * 0.5f);
-        s32 b = (s32)((f32)D_L39_0024048C - (f32)D_L39_00240484 * 0.5f);
+        s32 a = (s32)((f32)screen_center_x_mp_us - (f32)D_L39_00240480 * 0.5f);
+        s32 b = (s32)((f32)screen_center_y_mp_us - (f32)D_L39_00240484 * 0.5f);
         func_003A3FB0(s->left + a, s->right - 1 + a, s->top + b, s->bottom - 1 + b);
     }
     D_001D7119_sda_005921C0 = 1;
@@ -141,10 +143,10 @@ void func_L39_005921C0(void *arg, f32 sx, f32 sy, long color, char *text, s32 le
                         cont = 0;
                         i--;
                     } else {
-                        G_00593468 *e;
+                        FontGlyph *e;
                         s32 nx;
                         i += func_003898C0(str, i, &idx);
-                        e = (G_00593468 *)(idx * 8 + D_L39_002415CC);
+                        e = (FontGlyph *)(idx * 8 + font_current_glyphs_mp_us);
                         if (e->w4 & 0x1F800000) {
                             f32 b = (f32)(s32)(((e->w0 >> 25) + 2) & 0xFC) * q;
                             f32 adv = (kern + (f32)(((e->w4 >> 29) + 2) & 0xFC)) * q + (f32)((e->w4 >> 23) & 0x3F) * sx;
@@ -160,7 +162,7 @@ void func_L39_005921C0(void *arg, f32 sx, f32 sy, long color, char *text, s32 le
                                 if (nx != 0) {
                                     x += adv + kern;
                                     if (e->w0 & 0xFFF0) {
-                                        K_00593468 *kp = (K_00593468 *)(D_L39_002415D0 + ((e->w0 >> 2) & 0x3FFC));
+                                        FontKerningPair *kp = (FontKerningPair *)(font_current_kerning_mp_us + ((e->w0 >> 2) & 0x3FFC));
                                         s32 r;
                                         if (kp != 0) {
                                             s32 j2;
@@ -230,18 +232,18 @@ void func_L39_005921C0(void *arg, f32 sx, f32 sy, long color, char *text, s32 le
     }
     if (D_001D7140_sda_005921C0 != 0) {
         if (D_001D7140_sda_005921C0 == 1) {
-            D_L39_0024BBA0 = nlines;
+            font_window_cached_line_count_us = nlines;
             for (j = 0; j < nlines && j < 12; j++) {
-                D_L39_0024BBA8[j] = starts[j];
+                font_window_cached_line_starts_us[j] = starts[j];
                 D_L39_0024BBC0_005921C0[j] = ends[j];
-                D_L39_0024BBD8[j] = colors[j];
+                font_window_cached_line_colors_us[j] = colors[j];
             }
         } else {
-            nlines = D_L39_0024BBA0;
+            nlines = font_window_cached_line_count_us;
             for (m = 0; m < nlines && m < 12; m++) {
-                starts[m] = D_L39_0024BBA8[m];
+                starts[m] = font_window_cached_line_starts_us[m];
                 ends[m] = D_L39_0024BBC0_005921C0[m];
-                colors[m] = D_L39_0024BBD8[m];
+                colors[m] = font_window_cached_line_colors_us[m];
             }
         }
     }
@@ -260,9 +262,9 @@ void func_L39_005921C0(void *arg, f32 sx, f32 sy, long color, char *text, s32 le
         if (D_001D7140_sda_005921C0 != 2) w = func_00389D18(str + starts[k], n, sx);
         if (D_001D7140_sda_005921C0 != 0) {
             if (D_001D7140_sda_005921C0 == 1) {
-                D_L39_0024BBF0[k] = w;
+                font_window_cached_line_widths_us[k] = w;
             } else {
-                w = D_L39_0024BBF0[k];
+                w = font_window_cached_line_widths_us[k];
             }
         }
         if (s->maxw < w) s->maxw = w;

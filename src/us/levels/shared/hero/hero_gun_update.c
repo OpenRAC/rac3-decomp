@@ -1,7 +1,9 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004EAB10 (src/levels/shared/L01_004E8EE0.c). */
 #include "common.h"
 typedef int s128 __attribute__((mode(TI)));
-typedef struct M004E9888 {
+typedef struct HeroAnimatedMoby {
     u8 pad0[16];
     s128 pos;
     u8 pad20[52 - 32];
@@ -16,7 +18,7 @@ typedef struct M004E9888 {
     s32 w92;
     u8 pad60[156 - 96];
     s32 w156;
-} M004E9888;
+} HeroAnimatedMoby;
 typedef int u128_t __attribute__((mode(TI)));
 typedef union {
     u128_t q;
@@ -32,47 +34,47 @@ typedef struct {
     s32 flags;
     u8 pad34[0xF0 - 0x34];
 
-} Def_004EA7D8;
+} HeroWeaponRow;
 typedef struct {
     u8 first[0x600];
     u8 second[0x600];
-} Buf_004EA7D8;
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern s32 func_L01_004E5470();
-extern s32 func_L01_004E5470();
-extern s32 func_L01_004E5470();
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+} HeroLayerPoseBuffers;
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern s32 hero_item_in_slot();
+extern s32 hero_item_in_slot();
+extern s32 hero_item_in_slot();
+extern u8 hero_us[];
+extern u8 hero_us[];
 extern f32 func_00388A28(f32 a, f32 b);
 #include "vu0.h"
 extern f32 func_00388A28(f32 a, f32 b);
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern void func_L01_00436C90(M004E9888 *, s32 *);
-extern void func_L01_00436D30(u8 *, u8 *);
-extern u8 D_001A4BE0[];
-extern void func_L01_00436C90(M004E9888 *, s32 *);
-extern void func_L01_00436D30(u8 *, u8 *);
+extern void moby_anim_layer_free(HeroAnimatedMoby *, s32 *);
+extern void moby_anim_layer_update(u8 *, u8 *);
+extern u8 hero_us[];
+extern void moby_anim_layer_free(HeroAnimatedMoby *, s32 *);
+extern void moby_anim_layer_update(u8 *, u8 *);
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern u8 D_001A4BE0[];
-extern u8 D_001425C0[];
-extern Def_004EA7D8 D_L01_002C5640[];
-extern Buf_004EA7D8 D_L01_00255900[];
-extern s32 func_L01_004E5470();
-extern void func_L01_00437108(void *, u8 *, s32, s32, s32, s32);
+extern u8 hero_us[];
+extern u8 item_weapon_rows_us[];
+extern HeroWeaponRow weapon_table_l01_us[];
+extern HeroLayerPoseBuffers hero_fire_layer_pose_buffers_us[];
+extern s32 hero_item_in_slot();
+extern void moby_anim_layer_set(void *, u8 *, s32, s32, s32, s32);
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern u8 D_001425C0[];
-extern Def_004EA7D8 D_L01_002C5640[];
-extern Buf_004EA7D8 D_L01_00255900[];
-extern void func_L01_00436C90(M004E9888 *, s32 *);
-extern void func_L01_00437108(void *, u8 *, s32, s32, s32, s32);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 item_weapon_rows_us[];
+extern HeroWeaponRow weapon_table_l01_us[];
+extern HeroLayerPoseBuffers hero_fire_layer_pose_buffers_us[];
+extern void moby_anim_layer_free(HeroAnimatedMoby *, s32 *);
+extern void moby_anim_layer_set(void *, u8 *, s32, s32, s32, s32);
+extern u8 hero_us[];
 
 
 /* localdecomp:start func_L01_004E6D40 */
@@ -115,76 +117,76 @@ typedef struct {
     u8 pad25F5[0x2830 - 0x25F5];
     s32 anim;
     s32 item;
-} H_004EAB10;
-extern u8 D_001A4BE0[];
-extern u8 D_001425C0[];
-extern Def_004EA7D8 D_L01_002C5640[];
-extern Buf_004EA7D8 D_L01_00255900[];
-extern u8 D_L01_002F4580[];
-extern s32 func_L01_0050DA08(s32);
-extern void func_L01_004E6CB0(void);
-extern s32 func_L01_004E5470();
-extern void func_L01_00437108(void *, u8 *, s32, s32, s32, s32);
-extern void func_L01_00436D30(u8 *, u8 *);
+} HeroGunState;
+extern u8 hero_us[];
+extern u8 item_weapon_rows_us[];
+extern HeroWeaponRow weapon_table_l01_us[];
+extern HeroLayerPoseBuffers hero_fire_layer_pose_buffers_us[];
+extern u8 hero_joint_springs_us[];
+extern s32 ammo_get(s32);
+extern void hero_fire_stop(void);
+extern s32 hero_item_in_slot();
+extern void moby_anim_layer_set(void *, u8 *, s32, s32, s32, s32);
+extern void moby_anim_layer_update(u8 *, u8 *);
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern void func_L01_00436C90(M004E9888 *, s32 *);
+extern void moby_anim_layer_free(HeroAnimatedMoby *, s32 *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern void func_00388BD0(void *, void *);
 extern void func_003888C8(void *, void *, void *);
 extern void func_00388EB8(void *, void *, void *);
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
 /* hero_gun_update: runs the two arm layers of the firing animation (fading in at 0.24 a frame,
  * out at 0.084, or 0.3 when cut), stops firing when the held gun is done, and sets the fire
  * direction (gun_matrix, gun_rot) from the hero's matrix and angles: toward the target in mode 15,
  * else with the yaw turned by the camera's unless in first person. */
-void func_L01_004E6D40(void) {
+void hero_gun_update_us(void) {
     u128_t matrix[3];
     Vec4 v;
-    H_004EAB10 *hero;
+    HeroGunState *hero;
     s32 i;
     f32 angle;
 
-    if (((H_004EAB10 *)D_001A4BE0)->active && ((H_004EAB10 *)D_001A4BE0)->flags && !func_L01_0050DA08(-1)) {
-        func_L01_004E6CB0();
+    if (((HeroGunState *)hero_us)->active && ((HeroGunState *)hero_us)->flags && !ammo_get(-1)) {
+        hero_fire_stop();
     }
     for (i = 0; i < 2; i++) {
         s32 item;
-        if (!((H_004EAB10 *)D_001A4BE0)->hands[i]) continue;
-        *(u8 **)(((H_004EAB10 *)D_001A4BE0)->hands[i] + 0x38) = D_L01_00255900[i].first;
-        *(u8 **)(((H_004EAB10 *)D_001A4BE0)->hands[i] + 0x3C) = D_L01_00255900[i].second;
-        item = func_L01_004E5470(0);
-        if (item == ((H_004EAB10 *)D_001A4BE0)->item) {
-            Def_004EA7D8 *def = &D_L01_002C5640[D_001425C0[item]];
+        if (!((HeroGunState *)hero_us)->hands[i]) continue;
+        *(u8 **)(((HeroGunState *)hero_us)->hands[i] + 0x38) = hero_fire_layer_pose_buffers_us[i].first;
+        *(u8 **)(((HeroGunState *)hero_us)->hands[i] + 0x3C) = hero_fire_layer_pose_buffers_us[i].second;
+        item = hero_item_in_slot(0);
+        if (item == ((HeroGunState *)hero_us)->item) {
+            HeroWeaponRow *def = &weapon_table_l01_us[item_weapon_rows_us[item]];
             s32 anim = def->held;
-            if (((H_004EAB10 *)D_001A4BE0)->mode == 12) anim = def->alternate;
-            if (anim != -1 && ((H_004EAB10 *)D_001A4BE0)->hands[i][0x23] != anim) {
-                ((H_004EAB10 *)D_001A4BE0)->anim = anim;
-                func_L01_00437108(((H_004EAB10 *)D_001A4BE0)->moby, ((H_004EAB10 *)D_001A4BE0)->hands[i], anim, 0, 8, 1);
+            if (((HeroGunState *)hero_us)->mode == 12) anim = def->alternate;
+            if (anim != -1 && ((HeroGunState *)hero_us)->hands[i][0x23] != anim) {
+                ((HeroGunState *)hero_us)->anim = anim;
+                moby_anim_layer_set(((HeroGunState *)hero_us)->moby, ((HeroGunState *)hero_us)->hands[i], anim, 0, 8, 1);
             }
         }
-        func_L01_00436D30((u8 *)((H_004EAB10 *)D_001A4BE0)->moby, ((H_004EAB10 *)D_001A4BE0)->hands[i]);
-        if (((H_004EAB10 *)D_001A4BE0)->holster) {
-            if (((H_004EAB10 *)D_001A4BE0)->holster == 2) {
-                func_003BEBF8((f32 *)(((H_004EAB10 *)D_001A4BE0)->hands[i] + 8), 0.0f, 0.25f);
+        moby_anim_layer_update((u8 *)((HeroGunState *)hero_us)->moby, ((HeroGunState *)hero_us)->hands[i]);
+        if (((HeroGunState *)hero_us)->holster) {
+            if (((HeroGunState *)hero_us)->holster == 2) {
+                func_003BEBF8((f32 *)(((HeroGunState *)hero_us)->hands[i] + 8), 0.0f, 0.25f);
             } else {
-                func_003BEBF8((f32 *)(((H_004EAB10 *)D_001A4BE0)->hands[i] + 8), 0.0f, 0.0700000003f);
+                func_003BEBF8((f32 *)(((HeroGunState *)hero_us)->hands[i] + 8), 0.0f, 0.0700000003f);
             }
-            if (*(f32 *)(((H_004EAB10 *)D_001A4BE0)->hands[i] + 8) == 0.0f) {
-                func_L01_00436C90((M004E9888 *)((H_004EAB10 *)D_001A4BE0)->moby, (s32 *)&((H_004EAB10 *)D_001A4BE0)->hands[i]);
+            if (*(f32 *)(((HeroGunState *)hero_us)->hands[i] + 8) == 0.0f) {
+                moby_anim_layer_free((HeroAnimatedMoby *)((HeroGunState *)hero_us)->moby, (s32 *)&((HeroGunState *)hero_us)->hands[i]);
                 return;
             }
         } else {
-            func_003BEBF8((f32 *)(((H_004EAB10 *)D_001A4BE0)->hands[i] + 8), 1.0f, 0.200000003f);
-            if ((((H_004EAB10 *)D_001A4BE0)->hands[i][5] & 2) && !((H_004EAB10 *)D_001A4BE0)->flags) {
-                ((H_004EAB10 *)D_001A4BE0)->holster = 1;
-                *(s32 *)(((H_004EAB10 *)D_001A4BE0)->hands[i] + 0x28) = 0;
-                ((H_004EAB10 *)D_001A4BE0)->active = 0;
+            func_003BEBF8((f32 *)(((HeroGunState *)hero_us)->hands[i] + 8), 1.0f, 0.200000003f);
+            if ((((HeroGunState *)hero_us)->hands[i][5] & 2) && !((HeroGunState *)hero_us)->flags) {
+                ((HeroGunState *)hero_us)->holster = 1;
+                *(s32 *)(((HeroGunState *)hero_us)->hands[i] + 0x28) = 0;
+                ((HeroGunState *)hero_us)->active = 0;
                 return;
             }
         }
     }
-    hero = (H_004EAB10 *)D_001A4BE0;
+    hero = (HeroGunState *)hero_us;
     if (hero->mode == 15) {
         u8 *target = hero->target;
         u128_t *m;
@@ -199,7 +201,7 @@ void func_L01_004E6D40(void) {
             ((f32 *)&hero->gun_rot)[2] = func_00389380(hero->yaw, hero->target_yaw);
             ((f32 *)&hero->gun_rot)[1] = -hero->pitch;
         }
-        m = ((H_004EAB10 *)D_001A4BE0)->gun_matrix;
+        m = ((HeroGunState *)hero_us)->gun_matrix;
         func_00388BD0(m, m + 4);
         qzero(m + 3);
         *(f32 *)(m + 3) = 1.0f;
@@ -207,8 +209,8 @@ void func_L01_004E6D40(void) {
         return;
     }
     angle = 0.0f;
-    if (hero->lock == 0 && (hero->camera_mode != 1 || !func_L01_0045D358(40, 2, 0, 0))) {
-        u8 *camera = D_L01_002F4580;
+    if (hero->lock == 0 && (hero->camera_mode != 1 || !pad_pressed_within(40, 2, 0, 0))) {
+        u8 *camera = hero_joint_springs_us;
         f32 yaw = *(f32 *)(camera + 0xF8);
         angle = func_00389380(*(f32 *)(camera + 0x1A8), yaw);
     }
@@ -216,19 +218,19 @@ void func_L01_004E6D40(void) {
     v.f[2] = angle;
     func_00388BD0(matrix, &v);
     {
-        u128_t *m = ((H_004EAB10 *)D_001A4BE0)->gun_matrix;
+        u128_t *m = ((HeroGunState *)hero_us)->gun_matrix;
         u8 *moby;
         func_00388EB8(m, m, matrix);
-        moby = ((H_004EAB10 *)D_001A4BE0)->moby;
+        moby = ((HeroGunState *)hero_us)->moby;
         m[0] = *(u128_t *)(moby + 0xC0);
         m[1] = *(u128_t *)(moby + 0xD0);
         m[2] = *(u128_t *)(moby + 0xE0);
-        qzero(&((H_004EAB10 *)D_001A4BE0)->gun_pos);
-        *(f32 *)&((H_004EAB10 *)D_001A4BE0)->gun_pos = 1.0f;
-        func_003888C8(&((H_004EAB10 *)D_001A4BE0)->gun_pos, &((H_004EAB10 *)D_001A4BE0)->gun_pos, ((H_004EAB10 *)D_001A4BE0)->gun_matrix);
-        ((H_004EAB10 *)D_001A4BE0)->gun_rot = ((H_004EAB10 *)D_001A4BE0)->rot;
-        if (!((H_004EAB10 *)D_001A4BE0)->first_person) {
-            ((f32 *)&((H_004EAB10 *)D_001A4BE0)->gun_rot)[2] = func_00389380(((f32 *)&((H_004EAB10 *)D_001A4BE0)->gun_rot)[2], angle);
+        qzero(&((HeroGunState *)hero_us)->gun_pos);
+        *(f32 *)&((HeroGunState *)hero_us)->gun_pos = 1.0f;
+        func_003888C8(&((HeroGunState *)hero_us)->gun_pos, &((HeroGunState *)hero_us)->gun_pos, ((HeroGunState *)hero_us)->gun_matrix);
+        ((HeroGunState *)hero_us)->gun_rot = ((HeroGunState *)hero_us)->rot;
+        if (!((HeroGunState *)hero_us)->first_person) {
+            ((f32 *)&((HeroGunState *)hero_us)->gun_rot)[2] = func_00389380(((f32 *)&((HeroGunState *)hero_us)->gun_rot)[2], angle);
         }
     }
 }

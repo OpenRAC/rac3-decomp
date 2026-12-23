@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003D2A18 (src/levels/shared/L01_003D0D48.c). */
 #include "common.h"
 #include "vu0.h"
@@ -11,7 +12,7 @@
 
 
 /* localdecomp:start func_L01_003D1068 */
-extern s32 D_001A71A0 __attribute__((section(".data")));
+extern s32 hero_moby __attribute__((section(".data")));
 typedef struct {
     u8 pad0[0x30];
     f32 t;              /* 0x30 */
@@ -20,10 +21,10 @@ typedef struct {
     u8 pad2[0xB4];      /* 0x3C */
     f32 times[4];       /* 0xF0 */
     s32 values[4];      /* 0x100 */
-} S_003D2A18;
+} RideHeroShotVars;
 
-void func_L01_003D1068(void *obj, void *sv) {
-    S_003D2A18 *s = sv;
+void ride_fire_at_hero(void *obj, void *sv) {
+    RideHeroShotVars *s = sv;
     extern s32 func_00388398(s32 *);
     s32 i;
 
@@ -33,7 +34,7 @@ void func_L01_003D1068(void *obj, void *sv) {
     } else if (!func_00388398(&s->sel)) {
         return;
     }
-    func_L01_003D0C28(obj, (u8 *)s, (void *)D_001A71A0);
+    ride_fire_shot(obj, (u8 *)s, (void *)hero_moby);
     for (i = 1; i < 4; i++) {
         if (s->t < s->times[i]) {
             f32 lower = s->times[i - 1];

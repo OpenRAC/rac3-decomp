@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003DEFE8 (src/levels/shared/L01_003D9510.c) */
 #include "vu0.h"
@@ -32,15 +34,15 @@ typedef struct {
     u8 padBC[4];
     u8 matrix[0x30];
     f32 rotation[4];
-} Obj_003DC268;
+} HomingShotMoby;
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003DD390 */
 extern vu0_v4 D_L01_001E2A40_003DD390;
-extern s32 D_L01_001DF590;
+extern s32 ryno_sun_ray_texture_us;
 __asm__(".extern D_L01_001DF590, 4");
-u8 *func_L01_003DD390(u128_t *position) {
-    extern Obj_003DC268 *func_003BCFB0(s32,s32);
+u8 *ryno_sun_spawn_us(u128_t *position) {
+    extern HomingShotMoby *func_003BCFB0(s32,s32);
     extern void func_00388830(void *,void *,f32);
     extern void func_003BFC18(void *,void *,s32);
     extern void func_00388758(void *,void *,void *);
@@ -73,7 +75,7 @@ u8 *func_L01_003DD390(u128_t *position) {
         *(s32 *)(vars+0x18)=-1;
         *(s32 *)(vars+0x28)=0;
         for(i=0;i<24;i++) {
-            func_L01_003DDB38(obj,obj+0x10,0.03490658476948738f,0.3f,1.1f,D_L01_001DF590,0x204080ff,0x204080ff,4.0f,255,255);
+            func_L01_003DDB38(obj,obj+0x10,0.03490658476948738f,0.3f,1.1f,ryno_sun_ray_texture_us,0x204080ff,0x204080ff,4.0f,255,255);
         }
     }
     return obj;

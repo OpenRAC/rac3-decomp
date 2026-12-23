@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L24_0034ED28 (src/levels/24_insomniac_museum/L24_0034ED28.c) */
 /* localdecomp:start func_L24_0034DE58 */
 #include "vu0.h"
 extern f32 func_003BE7F0(void *, s32, void *, f32);
 extern void func_003886E8(void *, void *, f32);
-extern s32 func_L01_003F9498(void *, s32, u8 *, f32);
-extern void func_L01_0040C188(void *, void *, f32);
+extern s32 coll_sphere_push(void *, s32, u8 *, f32);
+extern void clamp_vector_length(void *, void *, f32);
 extern void func_00389018(void *, s32, f32);
 __asm__(".extern D_L24_001DD414_0034DE58, 4");
 __asm__(".extern D_L24_001DD418_0034DE58, 4");
@@ -20,7 +22,7 @@ extern f32 D_L24_001DD418_0034DE58;
 extern f32 D_L24_001DD41C_0034DE58;
 extern f32 D_L24_001DD420_0034DE58;
 extern f32 D_L24_001DD424_0034DE58;
-extern f32 D_L24_001DD430;
+extern f32 museum_hover_max_speed_us;
 extern f32 D_L24_001DD4F8_0034DE58;
 typedef struct {
     u8 p0[0x18];
@@ -30,8 +32,8 @@ typedef struct {
     f32 x28;
     u8 p2C[4];
     vu0_v4 x30;
-} S_34ED28;
-extern S_34ED28 D_L24_001E8F40_0034DE58;
+} MuseumCollisionResult;
+extern MuseumCollisionResult D_L24_001E8F40_0034DE58;
 
 static __inline__ vu0_q vadd1_ab_34ED28(void *d1, void *a, void *b) {
     vu0_q qa, qb, qr;
@@ -51,7 +53,7 @@ static __inline__ vu0_q vadd1_ba_34ED28(void *d1, void *a, void *b) {
     return qr;
 }
 
-s32 func_L24_0034DE58(u8 *obj) {
+s32 vehicle_hover_physics(u8 *obj) {
     u8 *s = *(u8 **)(obj + 0x68);
     f32 v[4] __attribute__((aligned(16)));
     f32 d[4] __attribute__((aligned(16)));
@@ -81,7 +83,7 @@ s32 func_L24_0034DE58(u8 *obj) {
     *(f32 *)(s + 0x108) = *(f32 *)(s + 0x108) - D_L24_001DD41C_0034DE58 * 0.00027777778f;
     *(vu0_q *)v = *(vu0_q *)(obj + 0x10);
     v[2] = v[2] + z;
-    if (func_L01_003F9498(v, 0, obj, w) != 0) {
+    if (coll_sphere_push(v, 0, obj, w) != 0) {
         if (*(f32 *)(obj + 0x18) < D_L24_001E8F40_0034DE58.x28) {
             if (D_L24_001E8F40_0034DE58.x18 != 0 && D_L24_001E8F40_0034DE58.x1C < 0 && D_L24_001E8F40_0034DE58.x30.z > v[2]) {
                 D_L24_001E8F40_0034DE58.x30.z = v[2];
@@ -90,7 +92,7 @@ s32 func_L24_0034DE58(u8 *obj) {
             vec_sub_ab(e, &D_L24_001E8F40_0034DE58.x30, obj + 0x10);
             *(vu0_q *)t = *(vu0_q *)e;
             *(vu0_q *)d = *(vu0_q *)e;
-            func_L01_0040C188(d, d, (D_L24_001DD430 + D_L24_001DD430) * 0.016666668f);
+            clamp_vector_length(d, d, (museum_hover_max_speed_us + museum_hover_max_speed_us) * 0.016666668f);
             d[2] = 0.0f;
             *(vu0_q *)t = vadd1_ba_34ED28(s + 0x100, s + 0x100, d);
             *(vu0_q *)t = vadd1_ab_34ED28(obj + 0x10, obj + 0x10, d);

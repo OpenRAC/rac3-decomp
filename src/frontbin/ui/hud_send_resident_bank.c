@@ -1,51 +1,53 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/ui/hud_send_resident_bank.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00393168 */
-struct HudTexCounts_00393168 {
+struct HudTexBankCounts {
     u8 pad0[0x14];
     s32 mid_ends[8];
     s32 ends[16];
     s32 loaded[16];
 };
-struct HudTexPage_00393168 {
+struct HudTexPage {
     u32 source_address;
     u16 gs_block_offset;
     u8 width_log2;
     u8 height_log2;
 };
-struct HudState_00393168 {
+struct HudState {
     s32 serial;
     s32 unk4;
     s32 unk8;
     s32 z;
     s32 heap_cur;
     s32 heap_end;
-    struct HudTexCounts_00393168 *counts;
+    struct HudTexBankCounts *counts;
     void *anim_defs;
     void *frame_refs;
-    struct HudTexPage_00393168 *image_pages;
-    struct HudTexPage_00393168 *palette_pages;
+    struct HudTexPage *image_pages;
+    struct HudTexPage *palette_pages;
 };
-extern struct HudState_00393168 D_001D9E88_00393168 __attribute__((section(".sdata")));
+extern struct HudState D_001D9E88_00393168 __attribute__((section(".sdata")));
 extern s32 D_001A1F08_00393168x[];
-extern u32 D_001D5D50;
-extern void func_00392FD0(s32, s32);
-extern void func_00397980(s32, s32, s32, s32, s32, s32);
+extern u32 hud_vram_next_address;
+extern void hud_link_bank(s32, s32);
+extern void gs_upload_image(s32, s32, s32, s32, s32, s32);
 
 /* Links a HUD texture bank to its data if needed and uploads its images to video memory one
    after another, recording each image's block number. immediate is passed to the upload routine. */
-void func_00393168(s32 bank, s32 base, s32 immediate)
+void hud_upload_bank(s32 bank, s32 base, s32 immediate)
 {
-    struct HudTexCounts_00393168 *counts;
+    struct HudTexBankCounts *counts;
     s32 address;
     s32 bank_offset;
     s32 first;
@@ -56,7 +58,7 @@ void func_00393168(s32 bank, s32 base, s32 immediate)
     s32 height_log2;
     s32 size;
     if (D_001D9E88_00393168.counts->loaded[bank] == 0) {
-        func_00392FD0(0, base);
+        hud_link_bank(0, base);
         address = D_001A1F08_00393168x[0];
     } else {
         address = D_001A1F08_00393168x[0];
@@ -72,11 +74,11 @@ void func_00393168(s32 bank, s32 base, s32 immediate)
             width_log2 = D_001D9E88_00393168.image_pages[i].width_log2;
             height_log2 = D_001D9E88_00393168.image_pages[i].height_log2;
             size = 1 << (width_log2 + height_log2);
-            func_00397980(D_001D9E88_00393168.image_pages[i].source_address, page, 0x1B, width_log2,
+            gs_upload_image(D_001D9E88_00393168.image_pages[i].source_address, page, 0x1B, width_log2,
                           height_log2, immediate);
             address += size * 4;
             D_001D9E88_00393168.image_pages[i].gs_block_offset = page;
-            D_001D5D50 = address;
+            hud_vram_next_address = address;
         }
     } while (0);
 }

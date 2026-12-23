@@ -1,10 +1,12 @@
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/libgcc/_eh.h"
 /* boot_elf: libgcc, _eh.o, the C++ exception runtime: GCC 2.95.2's
    gcc/libgcc2.c built with -DL_eh, the way Sony's prebuilt libgcc.a was:
    with Sony's ee-gcc 2.9-ee-991111 (@ee29 in
    targets/boot_elf/text_parts.txt). Changes from GCC's text are marked
    "boot_elf:". GCC's build compiles this module with -fexceptions, and so
    does this range (targets/boot_elf/text_parts.txt). Every function of the
-   module is C, from its first, __default_terminate (func_001267E0, after
+   module is C, from its first, __default_terminate (`default_terminate_handler`, after
    the linker's fill word that ends _divdi3.c). See src/libgcc/README.md.  */
 
 /* More subroutines needed by GCC output code on some machines.  */
@@ -79,13 +81,13 @@ typedef unsigned int size_t;
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_001267E0 */
-/* boot_elf: what tsystem.h declares; abort is newlib's (func_00116F80) */
+/* boot_elf: what tsystem.h declares; abort is newlib's (`libc_abort`) */
 extern void abort (void) __attribute__ ((__noreturn__));
 
 /* This is the default terminate function.  */
 
 /* __default_terminate */
-void func_001267E0 ()
+void default_terminate_handler ()
 {
   abort ();
 }
@@ -96,7 +98,7 @@ void func_001267E0 ()
 extern void (*__terminate_func)();
 
 /* __terminate */
-void func_001267F0 ()
+void call_terminate_handler ()
 {
   (*__terminate_func)();
 }
@@ -104,7 +106,7 @@ void func_001267F0 ()
 
 /* localdecomp:start func_00126818 */
 /* __throw_type_match */
-void * func_00126818 (void *catch_type, void *throw_type, void *obj)
+void * exception_type_match (void *catch_type, void *throw_type, void *obj)
 {
 #if 0
  printf ("__throw_type_match (): catch_type = %s, throw_type = %s\n",
@@ -118,7 +120,7 @@ void * func_00126818 (void *catch_type, void *throw_type, void *obj)
 
 /* localdecomp:start func_00126848 */
 /* __empty */
-void func_00126848 ()
+void exception_empty ()
 {
 }
 /* localdecomp:end func_00126848 */
@@ -180,7 +182,7 @@ void * func_001268A8 ()
 /* Get and set the language specific info pointer. */
 
 /* __get_eh_info */
-void ** func_001268D0 ()
+void ** get_exception_info ()
 {
   struct eh_context *eh = (*get_eh_context) ();
   return &eh->info;
@@ -193,7 +195,7 @@ void ** func_001268D0 ()
    pointer to another routine. */
 
 /* eh_context_initialize */
-static struct eh_context * func_001268F8 ()
+static struct eh_context * libgcc_eh_context_init ()
 {
 #if __GTHREADS
 
@@ -227,17 +229,17 @@ static struct eh_context * func_00126920 ()
 {
   /* boot_elf: three statics, `eh`, `initialized` and `top_elt[2]`;
      retail has them in .bss */
-  extern struct eh_context D_15A0D0;
-  extern int D_15A0E0;
-  extern void *D_15A0E8[2];
+  extern struct eh_context eh_static_context;
+  extern int eh_static_initialized;
+  extern void *eh_static_top_elt[2];
 
-  if (! D_15A0E0)
+  if (! eh_static_initialized)
     {
-      D_15A0E0 = 1;
-      memset (&D_15A0D0, 0, sizeof D_15A0D0);
-      D_15A0D0.dynamic_handler_chain = D_15A0E8;
+      eh_static_initialized = 1;
+      memset (&eh_static_context, 0, sizeof eh_static_context);
+      eh_static_context.dynamic_handler_chain = eh_static_top_elt;
     }
-  return &D_15A0D0;
+  return &eh_static_context;
 }
 /* localdecomp:end func_00126920 */
 
@@ -246,7 +248,7 @@ static struct eh_context * func_00126920 ()
    use for exception handling. */
 
 /* __get_dynamic_handler_chain */
-void *** func_00126988 ()
+void *** get_dynamic_handler_chain ()
 {
   struct eh_context *eh = (*get_eh_context) ();
   return &eh->dynamic_handler_chain;
@@ -424,7 +426,7 @@ __eh_rtime_match (void *rtime)
 /* Return the table version of an exception descriptor */
 
 /* __get_eh_table_version */
-short func_00126C88 (exception_descriptor *table) 
+short get_eh_table_version (exception_descriptor *table) 
 {
   return table->lang.version;
 }
@@ -434,7 +436,7 @@ short func_00126C88 (exception_descriptor *table)
 /* Return the originating table language of an exception descriptor */
 
 /* __get_eh_table_language */
-short func_00126C90 (exception_descriptor *table)
+short get_eh_table_language (exception_descriptor *table)
 {
   return table->lang.language;
 }
@@ -652,7 +654,7 @@ static void * func_00126FC0 (void *pc, frame_state *udata, frame_state *caller_u
 /* localdecomp:start func_00127050 */
 /* Hook to call before __terminate if only cleanup handlers remain. */
 /* __unwinding_cleanup */
-void func_00127050 ()
+void exception_unwinding_cleanup ()
 {
 }
 /* localdecomp:end func_00127050 */
@@ -737,10 +739,10 @@ void *func_00127058(struct eh_context *eh, void *pc, frame_state *my_udata,
       handler = handler_p;
       pc = pc_p;
       if (only_cleanup)
-        func_00127050 ();
+        exception_unwinding_cleanup ();
     }
   if (! handler)
-    func_001267F0 ();
+    call_terminate_handler ();
   eh->handler_label = handler;
   if (pc == saved_pc)
     udata = my_udata;
@@ -775,7 +777,7 @@ void *func_00127058(struct eh_context *eh, void *pc, frame_state *my_udata,
 /* localdecomp:end func_00127058 */
 
 /* localdecomp:start func_00127388 */
-extern void func_001267F0(void);
+extern void call_terminate_handler(void);
 extern void *memcpy(void *, const void *, unsigned int);
 extern void *func_00127058(struct eh_context *, void *, frame_state *,
 			   frame_state **);
@@ -784,17 +786,17 @@ extern void *func_00127058(struct eh_context *, void *, frame_state *,
    __builtin_eh_return. Terminates if there is no exception or frame information. */
 void func_00127388(void)
 {
-  struct eh_context *eh = (struct eh_context *)(*D_0013F2B8) ();
+  struct eh_context *eh = (struct eh_context *)(*libgcc_eh_context_getter) ();
   void *pc, *handler;
   frame_state ustruct;
   frame_state *udata = &ustruct;
   frame_state my_ustruct, *my_udata = &my_ustruct;
   if (! eh->info)
-    func_001267F0 ();
+    call_terminate_handler ();
 label:
   udata = func_0012A5F0 (&&label, udata);
   if (! udata)
-    func_001267F0 ();
+    call_terminate_handler ();
   udata->cfa = __builtin_dwarf_cfa ();
   memcpy (my_udata, udata, sizeof (*udata));
   __builtin_unwind_init ();
@@ -813,21 +815,21 @@ extern void *func_00127058(struct eh_context *, void *, frame_state *,
 
 /* GCC's __rethrow: like __throw, but resumes the search from the exception table entry given by
    index. */
-void func_00127568(void *index)
+void __rethrow(void *index)
 {
-    extern void func_001267F0(void);
-  struct eh_context *eh = (struct eh_context *)(*D_0013F2B8) ();
+    extern void call_terminate_handler(void);
+  struct eh_context *eh = (struct eh_context *)(*libgcc_eh_context_getter) ();
   void *pc, *handler;
   frame_state ustruct;
   frame_state *udata = &ustruct;
   frame_state my_ustruct, *my_udata = &my_ustruct;
   if (! eh->info)
-    func_001267F0 ();
+    call_terminate_handler ();
   eh->table_index = index;
 label:
   udata = func_0012A5F0 (&&label, udata);
   if (! udata)
-    func_001267F0 ();
+    call_terminate_handler ();
   udata->cfa = __builtin_dwarf_cfa ();
   memcpy (my_udata, udata, sizeof (*udata));
   __builtin_unwind_init ();

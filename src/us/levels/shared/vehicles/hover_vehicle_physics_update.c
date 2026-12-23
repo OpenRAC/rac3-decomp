@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_09.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L09_003C92E0: 60 Hz values (1/60 and 1/3600 for 0.02 and 0.0004, no 1.44 velocity
  * scales, frame counts 0x14/0x1A/11/0x1E/0x15/0x1F for 0x11/0x16/9/0x19/0x12/0x1A, 20.0f, turn rates 5/6 of PAL's). */
@@ -7,65 +9,65 @@
 extern s32 func_0038CB00_003C92E0(void *);
 #include "vu0.h"
 
-/* func_L09_003C78E0: the hover vehicle's per-frame physics (the player's vehicle). Same routine as
+/* `hover_vehicle_physics_update_us`: the hover vehicle's per-frame physics (the player's vehicle). Same routine as
  * the multiplayer menu's func_L39_0052EE60 (src/levels/shared/L39_0052DF20.c), with the player
  * (hero globals) where that one has a rider pointer. */
 
-extern u8 *D_L09_001E011C;
-extern u8 *D_001D52FC;
-extern s32 D_001D545C;
-extern u8 D_001A4BE0[];
-extern u8 *D_L09_001ED9C0[];
-extern vu0_v4 D_L09_001D9BA0 __attribute__((section(".sdata")));
+extern u8 *moby_array_base_tyhrranosis_us;
+extern u8 *hero_pad_us;
+extern s32 level_current_us;
+extern u8 hero_us[];
+extern u8 *coll_query_mobys_tyhrranosis_us[];
+extern vu0_v4 world_up_axis_tyhrranosis_us __attribute__((section(".sdata")));
 __asm__(".extern D_L09_001D9BA0, 16");
-extern vu0_v4 D_L09_001DE910[] __attribute__((section(".sdata")));
+extern vu0_v4 hover_vehicle_probe_offsets_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L09_001DE910, 4");
 __asm__(".extern D_L09_001DE990, 8");
-extern vu0_v4 D_L09_001DE990 __attribute__((section(".sdata")));
+extern vu0_v4 hover_vehicle_tilt_pivot_us __attribute__((section(".sdata")));
 
 extern void func_0038D5B0(void *, void *);
 extern f32 func_0038DB00(f32, f32);
 extern f32 func_0038DAB8(f32, f32);
-extern void func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
-extern f32 func_L01_00442070(f32);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 quad_ease_out(f32);
 extern f32 func_003C4088(f32, f32, f32);
 extern f32 func_0038D160(f32, f32);
 extern f32 func_0038DBA0(f32, f32);
-extern f32 func_L01_004455F0(void *, f32, void *, f32, f32, f32, s32);
+extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
 extern void func_00382760(void *, f32, f32, f32);
 extern void func_0038CE20(void *, void *, f32);
 extern s32 func_L01_0040C1F8(void *, void *, f32);
-extern void func_L01_0040C188(void *, void *, f32);
+extern void clamp_vector_length(void *, void *, f32);
 extern s32 func_003D4D00(void *, f32, s32, void *, s32);
 extern s32 func_003C4B50(void *);
-extern f32 func_L01_0040C018(void *, void *);
+extern f32 vec_distance_squared(void *, void *);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
-extern void func_L01_00443938(void *, void *, s32, void *, void *, f32);
-extern void func_L09_003C6758(u8 *);
+extern void damage_queue_add(void *, void *, s32, void *, void *, f32);
+extern void hover_vehicle_suspension_update_us(u8 *);
 extern void func_0038CE90(void *, void *, void *);
 extern void func_003C7C38(void *);
 extern f32 func_003C4138(f32 *, f32, f32);
-extern s32 func_L09_003C6D40(u8 *m, vu0_v4 *result, vu0_v4 *velocity, vu0_v4 *hit, s32 *unused, s32 side, vu0_v4 *origin,
+extern s32 hover_vehicle_corner_collide_us(u8 *m, vu0_v4 *result, vu0_v4 *velocity, vu0_v4 *hit, s32 *unused, s32 side, vu0_v4 *origin,
                              f32 speed, f32 unusedf, f32 radius);
 
-typedef struct E_003C92E0 {
+typedef struct HoverVehicleLinkedMoby {
     u8 pad0[0x24];
     u8 *f24;
     u8 pad28[0x2C];
-    struct E_003C92E0 *f54;
+    struct HoverVehicleLinkedMoby *f54;
     u8 pad58[0x10];
-    struct E_003C92E0 *f68;
+    struct HoverVehicleLinkedMoby *f68;
     u8 pad6C[0x2C];
     s32 f98;
     s32 f9C;
     u8 padA0[0x60];
-} E_003C92E0;
-typedef struct M_003C92E0 {
+} HoverVehicleLinkedMoby;
+typedef struct HoverVehiclePad {
     u8 pad0[0x1A0];
     s32 f1A0;
-} M_003C92E0;
-typedef struct H_003C92E0 {
+} HoverVehiclePad;
+typedef struct HoverVehicleHero {
     u8 pad0[0x80];
     vu0_v4 pos;
     vu0_v4 rot;
@@ -76,11 +78,11 @@ typedef struct H_003C92E0 {
     u8 pad1A4[0x20BC];
     vu0_v4 vel;
     u8 pad2270[0x350];
-    E_003C92E0 *f25C0;
+    HoverVehicleLinkedMoby *f25C0;
     u8 pad25C4[0x274];
     f32 f2838;
-} H_003C92E0;
-typedef struct C_003C92E0 {
+} HoverVehicleHero;
+typedef struct HoverVehicleMotion {
     u8 pad0[0xC0];
     vu0_v4 vel;
     u8 padD0[0x8];
@@ -90,8 +92,8 @@ typedef struct C_003C92E0 {
     s16 f12A;
     u8 pad12C[0xC];
     f32 f138;
-} C_003C92E0;
-typedef struct S_003C92E0 {
+} HoverVehicleMotion;
+typedef struct HoverVehicleHandling {
     f32 f00;
     f32 f04;
     f32 f08;
@@ -127,8 +129,8 @@ typedef struct S_003C92E0 {
     f32 f80;
     f32 f84;
     f32 f88;
-} S_003C92E0;
-typedef struct G_003C92E0 {
+} HoverVehicleHandling;
+typedef struct HoverVehiclePhysicsVars {
     u8 pad0[0x620];
     vu0_v4 v620;
     u8 pad630[0x20];
@@ -141,7 +143,7 @@ typedef struct G_003C92E0 {
     f32 f6A4;
     f32 f6A8;
     u8 pad6AC[0x24];
-    C_003C92E0 *c;
+    HoverVehicleMotion *c;
     f32 f6D4;
     f32 f6D8;
     f32 f6DC;
@@ -159,20 +161,20 @@ typedef struct G_003C92E0 {
     s16 f71A;
     s16 f71C;
     s16 f71E;
-    S_003C92E0 *s;
+    HoverVehicleHandling *s;
     u8 pad724[0x68];
     u16 f78C;
     u8 pad78E[0x21];
     u8 f7AF;
     s32 f7B0;
     s32 f7B4[7];
-} G_003C92E0;
-typedef struct A_003C92E0 {
+} HoverVehiclePhysicsVars;
+typedef struct HoverVehicleMoby09 {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 f20;
     u8 pad21[0x47];
-    G_003C92E0 *g;
+    HoverVehiclePhysicsVars *g;
     u8 pad6C[0x50];
     u8 fBC;
     u8 padBD[0x3];
@@ -180,7 +182,7 @@ typedef struct A_003C92E0 {
     f32 fF0;
     f32 fF4;
     f32 fF8;
-} A_003C92E0;
+} HoverVehicleMoby09;
 
 typedef s32 (*Probe_003C92E0)(u8 *, vu0_v4 *, vu0_v4 *, vu0_v4 *, f32, f32, s32 *, f32, s32, vu0_v4 *);
 
@@ -188,7 +190,7 @@ static __inline__ void vzero_003C92E0(vu0_v4 *v) {
     qzero(v);
 }
 
-void func_L09_003C78E0(u8 *a0) {
+void hover_vehicle_physics_update_us(u8 *a0) {
     vu0_v4 v0;
     vu0_v4 v10;
     vu0_v4 oldpos;
@@ -201,12 +203,12 @@ void func_L09_003C78E0(u8 *a0) {
     s32 out;
     /* FAKEMATCH: g declared after s and only o's dead initialiser kept (c/yaw0's dropped): the gcse hash order of the
      * hoisted addresses &g->f6D8, &g->f6F8, &outv[2], &out (their spill-slot order) comes out as on NTSC-U. */
-    A_003C92E0 *o = 0;
-    C_003C92E0 *c;
-    S_003C92E0 *s = 0;
-    G_003C92E0 *g;
-    M_003C92E0 *m;
-    E_003C92E0 *u = 0;
+    HoverVehicleMoby09 *o = 0;
+    HoverVehicleMotion *c;
+    HoverVehicleHandling *s = 0;
+    HoverVehiclePhysicsVars *g;
+    HoverVehiclePad *m;
+    HoverVehicleLinkedMoby *u = 0;
     u8 *e = 0;
     u8 *r = 0;
     u8 *base = 0;
@@ -224,7 +226,7 @@ void func_L09_003C78E0(u8 *a0) {
     f32 turn = 0.0f;
     f32 lim = 0.0f;
 
-    o = (A_003C92E0 *)a0;
+    o = (HoverVehicleMoby09 *)a0;
     neg = 0;
     m = 0;
     yawp = 0;
@@ -239,7 +241,7 @@ void func_L09_003C78E0(u8 *a0) {
     if (o->fBC == 0xB && (g->f710 & 8)) {
         return;
     }
-    base = (u8 *)D_L09_001E011C;
+    base = (u8 *)moby_array_base_tyhrranosis_us;
     for (i = 0; i < 7; i++) {
         if (g->f7B4[i] != -1) {
             e = base + (g->f7B4[i] << 8);
@@ -247,25 +249,25 @@ void func_L09_003C78E0(u8 *a0) {
         }
     }
     if (g->f7B0 != -1) {
-        u = ((E_003C92E0 *)(D_L09_001E011C + (g->f7B0 << 8)))->f68;
+        u = ((HoverVehicleLinkedMoby *)(moby_array_base_tyhrranosis_us + (g->f7B0 << 8)))->f68;
         if (u->f54 != 0) {
             u->f54->f98 = *(s32 *)(u->f54->f24 + 0x10);
             func_003C7C38(u->f54);
         }
     }
     if (o->f20 == 3) {
-        ((H_003C92E0 *)D_001A4BE0)->f25C0->f9C = -1;
-        func_003C7C38(((H_003C92E0 *)D_001A4BE0)->f25C0);
+        ((HoverVehicleHero *)hero_us)->f25C0->f9C = -1;
+        func_003C7C38(((HoverVehicleHero *)hero_us)->f25C0);
     }
     /* FAKEMATCH: c/o->mtx pinned to $4/$5 and the vel copy through a $3 temp, with a volatile barrier before the
      * store, so retail's order (move a0; lq; addiu fp; lwc1 f20; lui/lw s2; jal; sq in the delay slot) comes out. */
     {
         register void *r4 __asm__("$4") = c;
         register void *r5 __asm__("$5") = o->mtx;
-        register vu0_q t __asm__("$3") = *(vu0_q *)&((H_003C92E0 *)D_001A4BE0)->vel;
-    a = ((H_003C92E0 *)D_001A4BE0)->f2838;
-    yawp = &((H_003C92E0 *)D_001A4BE0)->yaw;
-    m = (M_003C92E0 *)D_001D52FC;
+        register vu0_q t __asm__("$3") = *(vu0_q *)&((HoverVehicleHero *)hero_us)->vel;
+    a = ((HoverVehicleHero *)hero_us)->f2838;
+    yawp = &((HoverVehicleHero *)hero_us)->yaw;
+    m = (HoverVehiclePad *)hero_pad_us;
         __asm__ volatile(""); /* FAKEMATCH: barrier, sq after the m load */
         *(vu0_q *)&vel = t;
         func_0038D5B0(r4, r5);
@@ -293,7 +295,7 @@ void func_L09_003C78E0(u8 *a0) {
             g->f78C += 1;
             a = s->f30;
             b = s->f34;
-            if (D_001D545C == 0x15CC || D_001D545C == 0xBC2 || D_001D545C == 0x18) {
+            if (level_current_us == 0x15CC || level_current_us == 0xBC2 || level_current_us == 0x18) {
                 if ((m->f1A0 & 4) || (g->f710 & 2)) {
                     if (func_0038CB00_003C92E0(&g->f71E) != 0) { /* per-caller name: the file declares func_0038CB00 void, retail tests its return */
                         g->f710 &= ~2;
@@ -310,7 +312,7 @@ void func_L09_003C78E0(u8 *a0) {
                 b = 0.1f;
                 accel = 23.5f;
             }
-            func_L01_00445168(&c->f138, &g->f6D4, accel * 0.016666668f, a, b, s->f2C * 0.00027777778f);
+            game_spring(&c->f138, &g->f6D4, accel * 0.016666668f, a, b, s->f2C * 0.00027777778f);
         } else {
             g->f78C -= 2;
         }
@@ -321,18 +323,18 @@ void func_L09_003C78E0(u8 *a0) {
         }
         if ((((m->f1A0 & 0x80) && !(g->f710 & 8)) || ((g->f710 & 8) && 0.0f < c->f138)) && c->f128 == 0) {
             if (c->f138 <= 0.0f) {
-                func_L01_00445168(&c->f138, &g->f6D4, s->f14 * 0.016666668f, s->f3C, s->f40, s->f38 * 0.00027777778f);
+                game_spring(&c->f138, &g->f6D4, s->f14 * 0.016666668f, s->f3C, s->f40, s->f38 * 0.00027777778f);
             } else if ((m->f1A0 & 0x40) && !(g->f710 & 8)) {
-                func_L01_00445168(&c->f138, &g->f6D4, s->f0C * 0.6f * 0.016666668f, s->f30, s->f34, s->f2C * 0.00027777778f);
+                game_spring(&c->f138, &g->f6D4, s->f0C * 0.6f * 0.016666668f, s->f30, s->f34, s->f2C * 0.00027777778f);
             } else {
-                func_L01_00445168(&c->f138, &g->f6D4, 0.0f, s->f54, s->f58, s->f50 * 0.00027777778f);
+                game_spring(&c->f138, &g->f6D4, 0.0f, s->f54, s->f58, s->f50 * 0.00027777778f);
             }
         }
         if (!(m->f1A0 & 0xC0)) {
-            func_L01_00445168(&c->f138, &g->f6D4, 0.0f, s->f48, s->f4C, s->f44 * 0.00027777778f);
+            game_spring(&c->f138, &g->f6D4, 0.0f, s->f48, s->f4C, s->f44 * 0.00027777778f);
         }
     } else if (c->f128 == 0) {
-        func_L01_00445168(&c->f138, &g->f6D4, 0.0f, s->f54, s->f58, s->f50 * 0.00027777778f);
+        game_spring(&c->f138, &g->f6D4, 0.0f, s->f54, s->f58, s->f50 * 0.00027777778f);
     }
     if (c->f138 < 0.0f) {
         neg = 1;
@@ -353,7 +355,7 @@ void func_L09_003C78E0(u8 *a0) {
     } else if (c->f128) {
         a = s->f74;
     } else {
-        tmp = func_L01_00442070(fabs_asm(vel.x));
+        tmp = quad_ease_out(fabs_asm(vel.x));
         if (g->f710 & 1) {
             g->f71C += 1;
             a = func_003C4088(s->f70, s->f74, tmp);
@@ -426,13 +428,13 @@ void func_L09_003C78E0(u8 *a0) {
                 o->fF8 = func_0038DAB8(o->fF8, c->fD8);
             } else {
                 tmp = c->fD8;
-                func_L01_004455F0(&o->fF8, *yawp, &tmp, a, b, g->f6F8, 0);
+                angle_spring(&o->fF8, *yawp, &tmp, a, b, g->f6F8, 0);
                 if (tmp != 0.0f) {
                     c->fD8 = tmp;
                 }
             }
         } else {
-            func_L01_004455F0(&o->fF8, *yawp, &c->fD8, a, b, g->f6F8, 0);
+            angle_spring(&o->fF8, *yawp, &c->fD8, a, b, g->f6F8, 0);
         }
     } else {
         c->fD8 -= c->fD8 * 0.016666668f;
@@ -468,7 +470,7 @@ void func_L09_003C78E0(u8 *a0) {
         if (c->vel.z < s->f28 * -3.0f * 0.016666668f) {
             c->vel.z = s->f28 * -3.0f * 0.016666668f;
         }
-        func_L01_0040C188(&c->vel, &c->vel, spd);
+        clamp_vector_length(&c->vel, &c->vel, spd);
     }
     *(vu0_q *)&g->v620 = *(vu0_q *)&c->vel;
     g->f6A0 -= g->f6A0 * 0.058333337f;
@@ -486,20 +488,20 @@ void func_L09_003C78E0(u8 *a0) {
     vec_add_ab(&c->vel, &c->vel, &g->f6A0);
     n = func_003D4D00(&o->pos, 4.0f, 0, a0, 0);
     for (i = 0; i < n; i++) {
-        if (func_003C4B50(D_L09_001ED9C0[i]) != 0) {
-            if (func_L01_0040C018(D_L09_001ED9C0[i] + 0x10, &o->pos) < 4.0f) {
+        if (func_003C4B50(coll_query_mobys_tyhrranosis_us[i]) != 0) {
+            if (vec_distance_squared(coll_query_mobys_tyhrranosis_us[i] + 0x10, &o->pos) < 4.0f) {
                 v80.x = func_0038D098(o->fF8) * 0.2f;
                 v80.y = func_0038D0B0(o->fF8) * 0.2f;
                 v80.z = 0.0f;
-                func_L01_00443938(D_L09_001ED9C0[i], a0, 0x10000, &o->pos, &v80, 1.0f);
+                damage_queue_add(coll_query_mobys_tyhrranosis_us[i], a0, 0x10000, &o->pos, &v80, 1.0f);
             }
         }
     }
     g->f714 = 0;
     g->f7AF = 0;
-    g->f7AF |= ((Probe_003C92E0)func_L09_003C6D40)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f138), 0.2f, &out, 1.5f, 0, &outv[0]);
-    g->f7AF |= ((Probe_003C92E0)func_L09_003C6D40)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f138), 0.2f, &out, 1.5f, 1, &outv[1]) << 1;
-    g->f7AF |= ((Probe_003C92E0)func_L09_003C6D40)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f138), 0.2f, &out, 1.5f, 2, &outv[2]) << 2;
+    g->f7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide_us)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f138), 0.2f, &out, 1.5f, 0, &outv[0]);
+    g->f7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide_us)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f138), 0.2f, &out, 1.5f, 1, &outv[1]) << 1;
+    g->f7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide_us)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f138), 0.2f, &out, 1.5f, 2, &outv[2]) << 2;
     /* FAKEMATCH: a0, &v10 and the raw c->f138 pinned to $4/$7/$f12 and tied in one empty asm, so the fourth
      * probe call sets up lw a3; move a0; ...; lwc1 f12; addiu t1; lw t0; abs.s; jal; lw t2 as in retail. */
     {
@@ -507,13 +509,13 @@ void func_L09_003C78E0(u8 *a0) {
         register vu0_v4 *r7 __asm__("$7") = &v10;
         register f32 f12 __asm__("$f12") = c->f138;
         __asm__("" : "+r"(r4), "+r"(r7), "+f"(f12));
-        g->f7AF |= ((Probe_003C92E0)func_L09_003C6D40)(r4, &o->pos, &c->vel, r7, __builtin_fabsf(f12), 0.2f, &out, 1.5f, 3, &outv[3]) << 3;
+        g->f7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide_us)(r4, &o->pos, &c->vel, r7, __builtin_fabsf(f12), 0.2f, &out, 1.5f, 3, &outv[3]) << 3;
     }
     vec_add_ab(&o->pos, &o->pos, &c->vel);
-    func_L09_003C6758((u8 *)g);
+    hover_vehicle_suspension_update_us((u8 *)g);
     if (c->f128) {
         if (!neg) {
-            func_0038CE20(&v0, &D_L09_001D9BA0, -0.0015f);
+            func_0038CE20(&v0, &world_up_axis_tyhrranosis_us, -0.0015f);
             vec_add_ba(&g->v660[0], &g->v660[0], &v0);
             vec_add_ab(&g->v660[1], &g->v660[1], &v0);
         }
@@ -534,7 +536,7 @@ void func_L09_003C78E0(u8 *a0) {
         g->f6DC = o->pos.z;
     }
     for (j = 0; j < 4; j++) {
-        vec_sub_ba(&v0, &D_L09_001DE910[j], &D_L09_001DE990);
+        vec_sub_ba(&v0, &hover_vehicle_probe_offsets_us[j], &hover_vehicle_tilt_pivot_us);
         func_0038CE90(&v30, &g->v660[j], &v0);
         g->f650 = func_0038DAB8(g->f650, v30.x);
         g->f654 = func_0038DAB8(g->f654, v30.y);
@@ -582,26 +584,26 @@ void func_L09_003C78E0(u8 *a0) {
     }
     o->fF8 = func_0038DAB8(o->fF8, g->f658);
     if (o->f20 == 2) {
-        *(vu0_q *)&((H_003C92E0 *)D_001A4BE0)->pos = *(vu0_q *)&o->pos;
-        *(vu0_q *)&((H_003C92E0 *)D_001A4BE0)->rot = *(vu0_q *)&o->fF0;
-        *(vu0_q *)((u8 *)((H_003C92E0 *)D_001A4BE0)->f25C0 + 0x10) = *(vu0_q *)&o->pos;
-        *(vu0_q *)((u8 *)((H_003C92E0 *)D_001A4BE0)->f25C0 + 0xF0) = *(vu0_q *)&o->fF0;
-        *(vu0_q *)&((H_003C92E0 *)D_001A4BE0)->campos = *(vu0_q *)&o->pos;
-        ((H_003C92E0 *)D_001A4BE0)->campos.z += 0.5f;
+        *(vu0_q *)&((HoverVehicleHero *)hero_us)->pos = *(vu0_q *)&o->pos;
+        *(vu0_q *)&((HoverVehicleHero *)hero_us)->rot = *(vu0_q *)&o->fF0;
+        *(vu0_q *)((u8 *)((HoverVehicleHero *)hero_us)->f25C0 + 0x10) = *(vu0_q *)&o->pos;
+        *(vu0_q *)((u8 *)((HoverVehicleHero *)hero_us)->f25C0 + 0xF0) = *(vu0_q *)&o->fF0;
+        *(vu0_q *)&((HoverVehicleHero *)hero_us)->campos = *(vu0_q *)&o->pos;
+        ((HoverVehicleHero *)hero_us)->campos.z += 0.5f;
     }
     if (g->f7B0 != -1) {
-        r = *(u8 **)(D_L09_001E011C + (g->f7B0 << 8) + 0x68);
+        r = *(u8 **)(moby_array_base_tyhrranosis_us + (g->f7B0 << 8) + 0x68);
         if (*(u8 **)(r + 0x54) != 0) {
             *(s32 *)(*(u8 **)(r + 0x54) + 0x98) = 0;
         }
     }
     if (o->f20 == 3) {
-        ((H_003C92E0 *)D_001A4BE0)->f25C0->f9C = 0;
-        func_003C7C38(((H_003C92E0 *)D_001A4BE0)->f25C0);
+        ((HoverVehicleHero *)hero_us)->f25C0->f9C = 0;
+        func_003C7C38(((HoverVehicleHero *)hero_us)->f25C0);
     }
     for (i = 0; i < 7; i++) {
         if (g->f7B4[i] != -1) {
-            ((E_003C92E0 *)(D_L09_001E011C + (g->f7B4[i] << 8)))->f98 = 0;
+            ((HoverVehicleLinkedMoby *)(moby_array_base_tyhrranosis_us + (g->f7B4[i] << 8)))->f98 = 0;
         }
     }
 }

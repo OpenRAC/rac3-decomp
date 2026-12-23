@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef struct {
@@ -13,14 +14,14 @@ typedef struct {
     S_311A18m *p68;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} S_311A18;
+} ExplosionDrawMoby;
 
 
 /* localdecomp:start func_L01_00310998 */
 /* Sets up a textured quad packet: the four corners of a 2 by 2 square in the y-z plane, texture
    coordinates covering the whole image and the default GS register values. Colors and texture
    are left to the caller. */
-void func_L01_00310998(u8 *quad)
+void fx_quad_init_square(u8 *quad)
 {
     *(unsigned long *)(quad + 128) = 0xFF9000000260;
     *(unsigned long *)(quad + 112) = 0;

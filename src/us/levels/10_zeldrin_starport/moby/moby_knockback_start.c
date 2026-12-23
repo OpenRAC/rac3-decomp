@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_10.h"
 
 /* NTSC-U counterpart of func_L10_003B9570 (src/levels/10_zeldrin_starport/L10_003B9570.c) */
 #include "vu0.h"
@@ -15,13 +16,13 @@ typedef struct {
     f32 e;
     f32 f;
     f32 g;
-} Out_3B9570;
+} KnockbackMotion;
 
 extern s32 D_L10_001D673C_003B74A0;
 __asm__(".extern D_L10_001D673C_003B74A0, 4");
 
 extern s32 func_003C0B10(void *, s32, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void func_L10_003B6FC0(void *, s32, s32, s32);
+extern void armed_walker_anim_blend(void *, s32, s32, s32);
 extern void func_003BF4F8(void *, void *);
 extern f32 func_003BFB80(void *, void *, s32);
 extern void func_003BFC18(void *, void *, s32);
@@ -36,9 +37,9 @@ extern void func_003C0E10(void *, void *, void *, f32, f32, f32);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389380(f32, f32);
 
-s32 func_L10_003B74A0(u8 *m, u8 *hit, u8 *vec, s32 type) {
+s32 moby_knockback_start(u8 *m, u8 *hit, u8 *vec, s32 type) {
     V4_3B9570 buf[4];
-    Out_3B9570 o;
+    KnockbackMotion o;
     s32 ok;
     f32 f20;
     f32 f21;
@@ -58,14 +59,14 @@ s32 func_L10_003B74A0(u8 *m, u8 *hit, u8 *vec, s32 type) {
         hit[7] = 0xFF;
         if (m[0x95] != 5) {
             if (func_003C0B10(m, 0, &o.id, &o.a, &o.b, &o.c, &o.d, &o.e, &o.f, &o.g, &buf[0]) != 0) {
-                func_L10_003B6FC0(m, o.id, 3, 3);
+                armed_walker_anim_blend(m, o.id, 3, 3);
             } else if (func_003C0B10(m, 1, &o.id, &o.a, &o.b, &o.c, &o.d, &o.e, &o.f, &o.g, &buf[0]) != 0) {
             } else if (hit[0x11] != 0xFF) {
                 o.a = o.a * 0.5f;
                 o.b = o.b * 0.5f;
                 o.e = (f32) * (s8 *)(hit + 0x6C);
                 o.f = (f32) * (s8 *)(hit + 0x6D);
-                func_L10_003B6FC0(m, hit[0x11], 3, 3);
+                armed_walker_anim_blend(m, hit[0x11], 3, 3);
             } else {
                 ok = 0;
             }
@@ -77,15 +78,15 @@ s32 func_L10_003B74A0(u8 *m, u8 *hit, u8 *vec, s32 type) {
         hit[7] = 0xFF;
         if (m[0x95] != 5) {
             if (func_003C0B10(m, 1, &o.id, &o.a, &o.b, &o.c, &o.d, &o.e, &o.f, &o.g, &buf[0]) != 0) {
-                func_L10_003B6FC0(m, o.id, 0, 3);
+                armed_walker_anim_blend(m, o.id, 0, 3);
             } else if (func_003C0B10(m, 0, &o.id, &o.a, &o.b, &o.c, &o.d, &o.e, &o.f, &o.g, &buf[0]) != 0) {
-                func_L10_003B6FC0(m, o.id, 3, 3);
+                armed_walker_anim_blend(m, o.id, 3, 3);
             } else if (hit[0x12] != 0xFF) {
                 o.a = o.a * 0.75f;
                 o.b = o.b * 0.75f;
                 o.e = (f32) * (s8 *)(hit + 0x6E);
                 o.f = (f32) * (s8 *)(hit + 0x6F);
-                func_L10_003B6FC0(m, hit[0x12], 3, 3);
+                armed_walker_anim_blend(m, hit[0x12], 3, 3);
             } else {
                 ok = 0;
             }
@@ -96,7 +97,7 @@ s32 func_L10_003B74A0(u8 *m, u8 *hit, u8 *vec, s32 type) {
     case 6:
         hit[7] = 0xFF;
         if (m[0x95] != 5 && func_003C0B10(m, 5, &o.id, &o.a, &o.b, &o.c, &o.d, &o.e, &o.f, &o.g, &buf[0]) != 0) {
-            func_L10_003B6FC0(m, o.id, 0, 3);
+            armed_walker_anim_blend(m, o.id, 0, 3);
         } else {
             ok = 0;
         }
@@ -108,11 +109,11 @@ s32 func_L10_003B74A0(u8 *m, u8 *hit, u8 *vec, s32 type) {
         *(u16 *)(m + 0x34) &= 0xEFFF;
         if (m[0x95] != 5) {
             if (func_003C0B10(m, 3, &o.id, &o.a, &o.b, &o.c, &o.d, &o.e, &o.f, &o.g, &buf[0]) != 0) {
-                func_L10_003B6FC0(m, o.id, 3, 3);
+                armed_walker_anim_blend(m, o.id, 3, 3);
             } else if (hit[0x16] != 0xFF) {
                 o.e = (f32) * (s8 *)(hit + 0x72);
                 o.f = (f32) * (s8 *)(hit + 0x73);
-                func_L10_003B6FC0(m, hit[0x16], 3, 3);
+                armed_walker_anim_blend(m, hit[0x16], 3, 3);
             } else {
                 ok = 0;
             }
@@ -127,13 +128,13 @@ s32 func_L10_003B74A0(u8 *m, u8 *hit, u8 *vec, s32 type) {
         *(u16 *)(m + 0x34) &= 0xEFFF;
         if (m[0x95] != 5) {
             if (func_003C0B10(m, 4, &o.id, &o.a, &o.b, &o.c, &o.d, &o.e, &o.f, &o.g, &buf[0]) != 0) {
-                func_L10_003B6FC0(m, o.id, 0, 3);
+                armed_walker_anim_blend(m, o.id, 0, 3);
             } else if (hit[0x17] != 0xFF) {
                 o.a = o.a * 1.5f;
                 o.b = o.b * 1.5f;
                 o.e = (f32) * (s8 *)(hit + 0x72);
                 o.f = (f32) * (s8 *)(hit + 0x73);
-                func_L10_003B6FC0(m, hit[0x17], 0, 3);
+                armed_walker_anim_blend(m, hit[0x17], 0, 3);
             } else {
                 ok = 0;
             }

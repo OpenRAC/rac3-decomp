@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0066E378 */
 #include "vu0.h"
@@ -18,36 +21,36 @@ typedef struct {
     M_0066E378 mat;
 } Mo_0066E378;
 
-extern void func_0038D000(void *, void *, void *);
-extern void func_003C2EC0(void *, s32, void *);
-extern void func_003C2F58(void *, s32, void *);
-extern u8 *func_00382348(void *);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038CEA8(void *);
-extern void func_00382760(void *, f32, f32, f32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void moby_joint_matrix(void *, s32, void *);
+extern void moby_point_position(void *, s32, void *);
+extern u8 *moby_damage_record(void *);
+extern void vec_scale(void *, void *, f32);
+extern f32 vec_length(void *);
+extern void dir_from_angles(void *, f32, f32, f32);
 /* the spawn call: ABI-identical to the callee's (.., s32, u32, f32, f32); with the colour last the
    colour load is scheduled after the float arguments, as in retail */
-extern u8 *func_L07_003CAE10(void *, void *, void *, s32, void *, s32, f32, f32, u32);
-extern void func_L39_005FE6A0(void *, void *, void *, void *, void *, f32, f32, f32, f32);
-extern u8 *func_L39_0054D4B0(s32, void *, void *, s32, s32, s32);
-extern s32 func_L39_005F33E0(s32, s32, void *);
-extern u8 *func_L39_0061D7B0(void *);
-extern u8 *func_L39_00668620(void *);
-extern void func_L39_00545740(void *, void *, s32);
-extern void func_L39_005455C8(void *, void *, s32);
-extern void func_L39_0052CE80(void *, void *, s32, s32, s32, s32);
-extern V_0066E378 D_L39_0024ABF0[] __attribute__((section(".sdata")));
-extern f32 D_L39_0024ABD4;
-extern f32 D_L39_0024ABDC;
-extern s32 D_L39_0024ABE0;
-extern s32 D_L39_0024ABE4;
-extern f32 D_L39_0024AB3C;
+extern u8 *laser_bolt_spawn(void *, void *, void *, s32, void *, s32, f32, f32, u32);
+extern void throw_velocity_solve_mp(void *, void *, void *, void *, void *, f32, f32, f32, f32);
+extern u8 *deploy_canister_spawn_mp(s32, void *, void *, s32, s32, s32);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern u8 *moby_get_guber(void *);
+extern u8 *vehicle_find_by_moby(void *);
+extern void hover_vehicle_fire_missile(void *, void *, s32);
+extern void hover_vehicle_drop_bomb(void *, void *, s32);
+extern void vehicle_type2_shot_replay(void *, void *, s32, s32, s32, s32);
+extern V_0066E378 vehicle_type0_muzzle_offsets[] __attribute__((section(".sdata")));
+extern f32 vehicle_type0_bolt_damage;
+extern f32 vehicle_type0_turret_bolt_damage;
+extern s32 vehicle_type0_bolt_lifetime;
+extern s32 vehicle_type0_turret_bolt_lifetime;
+extern f32 vehicle_type0_shot_lead;
 __asm__(".extern D_L39_0024AB3C, 4");
 
 /* Replays a remote player's shot from its event record: launches the projectile or calls the
    firing routine that matches the event kind, aiming kinds 6 and 7 ahead of the target when
    there is one. */
-void func_L39_0066E378(void *unused, u8 *shot, u8 *target) {
+void shot_event_replay(void *unused, u8 *shot, u8 *target) {
     V_0066E378 launch_pos;
     V_0066E378 forward;
     V_0066E378 launch_velocity;
@@ -69,7 +72,7 @@ void func_L39_0066E378(void *unused, u8 *shot, u8 *target) {
     qzero(&forward);
     forward.x = 1.0f;
     flags = 0x80000000;
-    func_0038D000(&forward, &forward, shooter + 0x20);
+    vec_rotate_by_matrix(&forward, &forward, shooter + 0x20);
     if (sound_source == 0) {
         return;
     }
@@ -80,14 +83,14 @@ void func_L39_0066E378(void *unused, u8 *shot, u8 *target) {
         if (g == 0) {
             break;
         }
-        func_003C2EC0(*(void **)(g + 0x2D0), 2, &joint_matrix);
+        moby_joint_matrix(*(void **)(g + 0x2D0), 2, &joint_matrix);
         aim_point.pos = *(V_0066E378 *)(shot + 0x10);
         launch_pos = joint_matrix.r[3];
         aim_point.mat = joint_matrix;
-        func_L39_005FE6A0(0, &launch_velocity, &launch_pos, &aim_point, &aim_point, 0.0f, 0.0f, 0.94000006f, 0.008f);
-        *(u8 **)(shot + 0x28) = func_L39_0054D4B0(*(s32 *)(*(u8 **)(shooter + 0x2528) + 0x2D0), &launch_pos, &launch_velocity,
+        throw_velocity_solve_mp(0, &launch_velocity, &launch_pos, &aim_point, &aim_point, 0.0f, 0.0f, 0.94000006f, 0.008f);
+        *(u8 **)(shot + 0x28) = deploy_canister_spawn_mp(*(s32 *)(*(u8 **)(shooter + 0x2528) + 0x2D0), &launch_pos, &launch_velocity,
                                                   *(s32 *)(shot + 0x58), *(s32 *)(shooter + 0x2524), (s32)shooter);
-        func_L39_005F33E0(0, 0, sound_source);
+        moby_play_sound_mp(0, 0, sound_source);
         break;
     }
     case 6: {
@@ -102,7 +105,7 @@ void func_L39_0066E378(void *unused, u8 *shot, u8 *target) {
         if (q != 0) {
             target_index = *(s32 *)(q + 0x2544);
         }
-        func_0038D000(&muzzle, &D_L39_0024ABF0[*(u8 *)(g + 0x2FE)], *(u8 **)(g + 0x2D0) + 0xC0);
+        vec_rotate_by_matrix(&muzzle, &vehicle_type0_muzzle_offsets[*(u8 *)(g + 0x2FE)], *(u8 **)(g + 0x2D0) + 0xC0);
         vec_add_ab(&muzzle, &muzzle, *(u8 **)(*(u8 **)(shooter + 0x2528) + 0x2D0) + 0x10);
         if (target != 0) {
             u8 *sz;
@@ -110,16 +113,16 @@ void func_L39_0066E378(void *unused, u8 *shot, u8 *target) {
             u8 *x;
 
             distance = 0.1f;
-            sz = func_00382348(target);
+            sz = moby_damage_record(target);
             if (sz != 0) {
                 distance = *(f32 *)(sz + 0x10);
             }
-            func_0038CE20(&aim_at, target + 0xE0, distance);
+            vec_scale(&aim_at, target + 0xE0, distance);
             vec_add_ba(&aim_at, target + 0x10, &aim_at);
             vec_sub_ab(&velocity, &aim_at, &muzzle);
-            distance = func_0038CEA8(&velocity);
+            distance = vec_length(&velocity);
             qzero(&target_velocity);
-            t = func_L39_0061D7B0(target);
+            t = moby_get_guber(target);
             x = 0;
             if (t != 0 && !(t[3] & 0xF)) {
                 x = t;
@@ -127,28 +130,28 @@ void func_L39_0066E378(void *unused, u8 *shot, u8 *target) {
             if (x != 0) {
                 target_velocity = *(V_0066E378 *)(x + 0x140);
             } else if (*(s16 *)(target + 0xAA) == 0x107C) {
-                target_velocity = *(V_0066E378 *)(func_L39_00668620(target) + 0x270);
+                target_velocity = *(V_0066E378 *)(vehicle_find_by_moby(target) + 0x270);
             }
             if (0.0f < distance) {
-                func_0038CE20(&target_velocity, &target_velocity, D_L39_0024AB3C / distance);
-                func_0038CE20(&velocity, &velocity, (*(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f) / distance);
+                vec_scale(&target_velocity, &target_velocity, vehicle_type0_shot_lead / distance);
+                vec_scale(&velocity, &velocity, (*(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f) / distance);
             } else {
-                func_0038CE20(&target_velocity, &target_velocity, D_L39_0024AB3C);
-                func_0038CE20(&velocity, &velocity, *(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f);
+                vec_scale(&target_velocity, &target_velocity, vehicle_type0_shot_lead);
+                vec_scale(&velocity, &velocity, *(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f);
             }
             vec_add_ab(&velocity, &velocity, &target_velocity);
         } else {
             u8 *h = *(u8 **)(shooter + 0x2528);
             u8 *m = *(u8 **)(h + 0x2D0);
 
-            func_00382760(&velocity, *(f32 *)(h + 0x310) + 1.8000001f, *(f32 *)(m + 0xF8), -(*(f32 *)(m + 0xF4) + 0.03f));
+            dir_from_angles(&velocity, *(f32 *)(h + 0x310) + 1.8000001f, *(f32 *)(m + 0xF8), -(*(f32 *)(m + 0xF4) + 0.03f));
         }
-        func_L39_005F33E0(3, 0, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0));
-        r = func_L07_003CAE10(&muzzle, &velocity, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), 1, &flags, target_index,
-                              4.0f, D_L39_0024ABD4, *(u32 *)(shot + 0x58));
+        moby_play_sound_mp(3, 0, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0));
+        r = laser_bolt_spawn(&muzzle, &velocity, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), 1, &flags, target_index,
+                              4.0f, vehicle_type0_bolt_damage, *(u32 *)(shot + 0x58));
         *(u8 **)(shot + 0x28) = r;
         if (r != 0) {
-            s32 n = D_L39_0024ABE0;
+            s32 n = vehicle_type0_bolt_lifetime;
 
             *(s32 *)(r + 0x90) = *(s32 *)shooter;
             *(s32 *)(*(u8 **)(*(u8 **)(shot + 0x28) + 0x68) + 0x24) = (n * 5 + 2) / 6;
@@ -169,23 +172,23 @@ void func_L39_0066E378(void *unused, u8 *shot, u8 *target) {
         if (q != 0) {
             target_index = *(s32 *)(q + 0x2544);
         }
-        func_003C2F58(*(void **)(g + 0x2D0), *(u8 *)(g + 0x2FF) ? 0x12 : 0x11, &muzzle);
+        moby_point_position(*(void **)(g + 0x2D0), *(u8 *)(g + 0x2FF) ? 0x12 : 0x11, &muzzle);
         if (target != 0) {
             u8 *sz;
             u8 *t;
             u8 *x;
 
             distance = 0.1f;
-            sz = func_00382348(target);
+            sz = moby_damage_record(target);
             if (sz != 0) {
                 distance = *(f32 *)(sz + 0x10);
             }
-            func_0038CE20(&aim_at, target + 0xE0, distance);
+            vec_scale(&aim_at, target + 0xE0, distance);
             vec_add_ba(&aim_at, target + 0x10, &aim_at);
             vec_sub_ab(&velocity, &aim_at, &muzzle);
-            distance = func_0038CEA8(&velocity);
+            distance = vec_length(&velocity);
             qzero(&target_velocity);
-            t = func_L39_0061D7B0(target);
+            t = moby_get_guber(target);
             x = 0;
             if (t != 0 && !(t[3] & 0xF)) {
                 x = t;
@@ -193,25 +196,25 @@ void func_L39_0066E378(void *unused, u8 *shot, u8 *target) {
             if (x != 0) {
                 target_velocity = *(V_0066E378 *)(x + 0x140);
             } else if (*(s16 *)(target + 0xAA) == 0x107C) {
-                target_velocity = *(V_0066E378 *)(func_L39_00668620(target) + 0x270);
+                target_velocity = *(V_0066E378 *)(vehicle_find_by_moby(target) + 0x270);
             }
             if (0.0f < distance) {
-                func_0038CE20(&target_velocity, &target_velocity, D_L39_0024AB3C / distance);
-                func_0038CE20(&velocity, &velocity, (*(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f) / distance);
+                vec_scale(&target_velocity, &target_velocity, vehicle_type0_shot_lead / distance);
+                vec_scale(&velocity, &velocity, (*(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f) / distance);
             } else {
-                func_0038CE20(&target_velocity, &target_velocity, D_L39_0024AB3C);
-                func_0038CE20(&velocity, &velocity, *(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f);
+                vec_scale(&target_velocity, &target_velocity, vehicle_type0_shot_lead);
+                vec_scale(&velocity, &velocity, *(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f);
             }
             vec_add_ab(&velocity, &velocity, &target_velocity);
         } else {
             velocity = *(V_0066E378 *)(shot + 0x10);
         }
-        func_L39_005F33E0(3, 0, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0));
-        r = func_L07_003CAE10(&muzzle, &velocity, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), 1, &flags, target_index,
-                              4.0f, D_L39_0024ABDC, *(u32 *)(shot + 0x58));
+        moby_play_sound_mp(3, 0, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0));
+        r = laser_bolt_spawn(&muzzle, &velocity, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), 1, &flags, target_index,
+                              4.0f, vehicle_type0_turret_bolt_damage, *(u32 *)(shot + 0x58));
         *(u8 **)(shot + 0x28) = r;
         if (r != 0) {
-            s32 n = D_L39_0024ABE4;
+            s32 n = vehicle_type0_turret_bolt_lifetime;
 
             *(s32 *)(r + 0x90) = *(s32 *)shooter;
             *(s32 *)(*(u8 **)(*(u8 **)(shot + 0x28) + 0x68) + 0x24) = (n * 5 + 2) / 6;
@@ -223,18 +226,18 @@ void func_L39_0066E378(void *unused, u8 *shot, u8 *target) {
     /* Kinds 8 and above hand the shot to the vehicle weapon routines. */
     case 8:
         if (*(u8 **)(shooter + 0x2528) != 0) {
-            func_L39_00545740(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58));
+            hover_vehicle_fire_missile(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58));
         }
         break;
     case 9:
         if (*(u8 **)(shooter + 0x2528) != 0) {
-            func_L39_005455C8(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58));
+            hover_vehicle_drop_bomb(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58));
         }
         break;
     case 10:
     case 11:
         if (*(u8 **)(shooter + 0x2528) != 0) {
-            func_L39_0052CE80(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58),
+            vehicle_type2_shot_replay(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58),
                               (s16)*(u16 *)(shot + 0x34), *(s32 *)(shooter + 0x2548), *(s32 *)shooter);
         }
         break;
@@ -249,9 +252,9 @@ typedef struct { u8 pad[0x20]; u8 b20; } Src_0066EAA8;
 typedef struct { u8 pad[0x2524]; u8 *target; } OwnA_0066EAA8;
 typedef struct { u8 pad[0x2D0]; u8 *target; } OwnB_0066EAA8;
 typedef struct { u8 pad[0x1C]; u8 *target; } OwnC_0066EAA8;
-typedef struct Node_0066EAA8 {
+typedef struct ShotEvent {
     u8 pad0[0x24];
-    struct Node_0066EAA8 *next;
+    struct ShotEvent *next;
     Src_0066EAA8 *src;
     u8 pad2C[0x36 - 0x2C];
     s16 state;
@@ -263,23 +266,23 @@ typedef struct Node_0066EAA8 {
     u8 *moby;
     u8 pad50[0x64 - 0x50];
     s32 spawned;
-} Node_0066EAA8;
+} ShotEvent;
 
-extern Node_0066EAA8 *D_L39_0024CF7C;
-extern Node_0066EAA8 *func_L39_0066DF98(Node_0066EAA8 *);
+extern ShotEvent *shot_event_active_list;
+extern ShotEvent *shot_event_free(ShotEvent *);
 
 /* Updates every active shot event: counts down a local shot's lifetime, replays a remote one
    once, then waits for the projectile to disappear (or 251 frames) and frees the record. */
-void func_L39_0066EAA8(void)
+void shot_events_update(void)
 {
-    Node_0066EAA8 *shot;
+    ShotEvent *shot;
     vu0_v4 muzzle;
     vu0_v4 offset;
     u8 *target_moby;
     s32 value;
     long done = 3;
 
-    shot = D_L39_0024CF7C;
+    shot = shot_event_active_list;
     while (shot != 0) {
         switch (shot->state) {
         case 0:
@@ -293,9 +296,9 @@ void func_L39_0066EAA8(void)
                 value = shot->spawned;
                 if (value == 0) {
                     muzzle = *(vu0_v4 *)(shot->moby + 0xA0);
-                    func_0038CE20(&offset, shot->moby + 0x40, 0.5f);
+                    vec_scale(&offset, shot->moby + 0x40, 0.5f);
                     vec_add_ab(&muzzle, &muzzle, &offset);
-                    func_0038CE20(&offset, shot->moby + 0x20, 0.5f);
+                    vec_scale(&offset, shot->moby + 0x20, 0.5f);
                     vec_add_ab(&muzzle, &muzzle, &offset);
                     target_moby = 0;
                     if (shot->ownA != 0) {
@@ -307,7 +310,7 @@ void func_L39_0066EAA8(void)
                     if (shot->ownC != 0) {
                         target_moby = shot->ownC->target;
                     }
-                    func_L39_0066E378(&muzzle, (u8 *)shot, target_moby);
+                    shot_event_replay(&muzzle, (u8 *)shot, target_moby);
                 }
                 value = 2;
                 shot->state = value;
@@ -325,7 +328,7 @@ void func_L39_0066EAA8(void)
             shot = shot->next;
             break;
         case 3:
-            shot = func_L39_0066DF98(shot);
+            shot = shot_event_free(shot);
             break;
         }
     }

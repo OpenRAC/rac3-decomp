@@ -1,8 +1,14 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_18.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_18.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/vehicles/vehicle_hero_dismount.h"
 #include "vu0.h"
 
 typedef int Quad_3543C8 __attribute__((mode(TI)));
-typedef struct Obj_3543C8 {
+typedef struct VehicleMoby {
     u8 pad0[0x10];
     Quad_3543C8 pos;
     u8 pad20[4];
@@ -20,8 +26,8 @@ typedef struct Obj_3543C8 {
     u8 state;
     u8 padBD[0x33];
     Quad_3543C8 pos2;
-} Obj_3543C8;
-typedef struct Vars_3543C8 {
+} VehicleMoby;
+typedef struct VehiclePvars {
     u8 pad0[0x30];
     f32 hp;
     s16 maxhp;
@@ -33,20 +39,20 @@ typedef struct Vars_3543C8 {
     u8 pad383[0x7D];
     Quad_3543C8 q400;
     Quad_3543C8 q410;
-} Vars_3543C8;
+} VehiclePvars;
 
 /* declared by functions of L18_00350FB0.c, which this file was cut from */
-extern s32 D_001D545C;
+extern s32 level_current;
 
 /* localdecomp:start func_L18_00351068 */
 typedef int Quad_00351068 __attribute__((mode(TI)));
-typedef union QF_00351068 {
+typedef union DismountQuadFloat {
     Quad_00351068 q;
     f32 f[4];
-} QF_00351068;
-typedef struct Obj_00351068 {
+} DismountQuadFloat;
+typedef struct DismountVehicleMoby {
     u8 pad00[0x10];
-    QF_00351068 pos;
+    DismountQuadFloat pos;
     u8 pad20[4];
     u8 *def;
     u8 pad28[0x68 - 0x28];
@@ -54,85 +60,85 @@ typedef struct Obj_00351068 {
     u8 pad6C[0x98 - 0x6C];
     s32 w98;
     s32 w9C;
-} Obj_00351068;
-typedef struct G_00351068 {
+} DismountVehicleMoby;
+typedef struct DismountHeroView {
     u8 pad00[0x80];
-    QF_00351068 q80;
+    DismountQuadFloat q80;
     u8 pad90[0x108 - 0x90];
     f32 f108;
     u8 pad10C[0x19E0 - 0x10C];
     s32 w19E0;
     s16 h19E4;
     u8 pad19E6[0x25C0 - 0x19E6];
-    Obj_00351068 *x25C0;
+    DismountVehicleMoby *x25C0;
     s32 x25C4;
     u8 pad25C8[0x25E5 - 0x25C8];
     u8 b25E5;
-} G_00351068;
-typedef struct H_00351068 {
+} DismountHeroView;
+typedef struct DismountClassHooks {
     s32 w0;
     void (*f4)(void);
     void (*f8)(void);
-} H_00351068;
+} DismountClassHooks;
 
-extern G_00351068 D_001A4BE0_00351068;
-extern Quad_00351068 D_L18_001E2A60;
-extern Quad_00351068 D_L18_001EAAA0;
-extern s32 D_001D545C;
-extern void func_L01_005003D0(s32, s32);
-extern void func_0038CF68(void *, void *, f32);
-extern H_00351068 *func_L01_0043B568(s32, s32, s32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern s32 func_L01_003FB640(void *, s32, void *, f32);
-extern void func_L01_003F5AC0(s32, s32);
+extern DismountHeroView hero_00351068;
+extern Quad_00351068 vehicle_dismount_direction;
+extern Quad_00351068 collision_hit_point;
+extern s32 level_current;
+extern void hero_change_state(s32, s32);
+extern void vec_set_length(void *, void *, f32);
+extern DismountClassHooks *class_vtable_get(s32, s32, s32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern s32 coll_sphere_push(void *, s32, void *, f32);
+extern void camera_reset_follow(s32, s32);
 
 /* Takes the hero off the vehicle: finds a spot beside it, pushes it out of any collision, moves
    the hero there and turns the vehicle's collision back on. Two levels use fixed positions
    instead. */
-void func_L18_00351068(Obj_00351068 *vehicle) {
+void vehicle_hero_dismount(DismountVehicleMoby *vehicle) {
     u8 *pvars = vehicle->vars;
-    H_00351068 *hooks;
-    QF_00351068 exit_pos;
-    QF_00351068 *hero_pos;
+    DismountClassHooks *hooks;
+    DismountQuadFloat exit_pos;
+    DismountQuadFloat *hero_pos;
 
     pvars[0x382] = 1;
-    D_001A4BE0_00351068.b25E5 = 0;
-    if (D_001A4BE0_00351068.x25C4 == 0x31) {
-        func_L01_005003D0(0, 1);
+    hero_00351068.b25E5 = 0;
+    if (hero_00351068.x25C4 == 0x31) {
+        hero_change_state(0, 1);
     }
-    D_001A4BE0_00351068.h19E4 = -1;
-    exit_pos.q = D_L18_001E2A60;
-    D_001A4BE0_00351068.f108 = 0.20000002f;
+    hero_00351068.h19E4 = -1;
+    exit_pos.q = vehicle_dismount_direction;
+    hero_00351068.f108 = 0.20000002f;
     exit_pos.f[2] = 0.0f;
-    D_001A4BE0_00351068.w19E0 = 0;
-    func_0038CF68(&exit_pos, &exit_pos, 2.5f);
+    hero_00351068.w19E0 = 0;
+    vec_set_length(&exit_pos, &exit_pos, 2.5f);
     exit_pos.f[2] = 0.7f;
     vec_add_ab(&exit_pos, &vehicle->pos, &exit_pos);
     vehicle->w98 = 0;
-    hooks = func_L01_0043B568(0x1E6F, 0, 0xC);
+    hooks = class_vtable_get(0x1E6F, 0, 0xC);
     if (hooks != 0) {
         hooks->f4();
     }
-    if (func_003D3CB0(&D_001A4BE0_00351068.q80, &exit_pos, 2, D_001A4BE0_00351068.x25C0, 0) != 0) {
-        exit_pos.q = D_L18_001EAAA0;
-        if (func_L01_003FB640(&exit_pos, 2, D_001A4BE0_00351068.x25C0, 0.4f) != 0) {
-            exit_pos.q = D_L18_001EAAA0;
+    if (coll_line(&hero_00351068.q80, &exit_pos, 2, hero_00351068.x25C0, 0) != 0) {
+        exit_pos.q = collision_hit_point;
+        if (coll_sphere_push(&exit_pos, 2, hero_00351068.x25C0, 0.4f) != 0) {
+            exit_pos.q = collision_hit_point;
         }
     }
-    hero_pos = &D_001A4BE0_00351068.q80;
+    hero_pos = &hero_00351068.q80;
     hero_pos->q = exit_pos.q;
-    if (D_001D545C == 0xB || D_001D545C == 0x44C) {
-        D_001A4BE0_00351068.q80.f[0] = 524.33f;
-        D_001A4BE0_00351068.q80.f[1] = 151.41f;
-        D_001A4BE0_00351068.q80.f[2] = 825.34f;
+    if (level_current == 0xB || level_current == 0x44C) {
+        hero_00351068.q80.f[0] = 524.33f;
+        hero_00351068.q80.f[1] = 151.41f;
+        hero_00351068.q80.f[2] = 825.34f;
         vehicle->pos.f[0] = 522.42f;
         vehicle->pos.f[1] = 151.61f;
         vehicle->pos.f[2] = 828.06f;
         *(Quad_00351068 *)(pvars + 0x420) = vehicle->pos.q;
-        func_L01_003F5AC0(0, 1);
+        camera_reset_follow(0, 1);
     }
     vehicle->w98 = *(s32 *)(vehicle->def + 0x10);
-    D_001A4BE0_00351068.x25C0->w9C = 0;
+    hero_00351068.x25C0->w9C = 0;
     if (hooks != 0) {
         hooks->f8();
     }
@@ -151,7 +157,7 @@ typedef struct {
     u8 pad6C[0x2C];
     s32 w98;
     s32 w9C;
-} O_00351298;
+} DismountSecondVehicleMoby;
 typedef struct {
     u8 pad0[0x80];
     V4_00351298 q80;
@@ -161,63 +167,63 @@ typedef struct {
     s32 w19E0;
     s16 h19E4;
     u8 pad19E6[0x25C0 - 0x19E6];
-    O_00351298 *x25C0;
+    DismountSecondVehicleMoby *x25C0;
     u8 pad25C4[0x25E5 - 0x25C4];
     u8 b25E5;
-} G_00351298;
-extern G_00351298 D_001A4BE0_00351298;
-extern Quad_00351068 D_L18_001E2A60;
-extern Quad_00351068 D_L18_001EAAA0;
-extern void func_L01_005003D0(s32, s32);
-extern void func_0038CF68(void *, void *, f32);
-extern H_00351068 *func_L01_0043B568(s32, s32, s32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern s32 func_L01_003FB640(void *, s32, void *, f32);
-extern void func_L01_003F5AC0(s32, s32);
+} DismountSecondHeroView;
+extern DismountSecondHeroView hero_00351298;
+extern Quad_00351068 vehicle_dismount_direction;
+extern Quad_00351068 collision_hit_point;
+extern void hero_change_state(s32, s32);
+extern void vec_set_length(void *, void *, f32);
+extern DismountClassHooks *class_vtable_get(s32, s32, s32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern s32 coll_sphere_push(void *, s32, void *, f32);
+extern void camera_reset_follow(s32, s32);
 
 /* Takes the hero off the vehicle, like the function above but with other fixed positions for the
    special levels. */
-void func_L18_00351298(O_00351298 *vehicle) {
+void vehicle_hero_dismount_second(DismountSecondVehicleMoby *vehicle) {
     u8 *pvars;
     V4_00351298 exit_pos;
     void (**hooks)(void);
 
     pvars = vehicle->vars;
     pvars[0x382] = 1;
-    D_001A4BE0_00351298.b25E5 = 0;
-    ((s32 (*)(s32, s32))func_L01_005003D0)(0, 1);
-    exit_pos = *(V4_00351298 *)&D_L18_001E2A60;
-    D_001A4BE0_00351298.h19E4 = -1;
-    D_001A4BE0_00351298.f108 = 0.20000002f;
+    hero_00351298.b25E5 = 0;
+    ((s32 (*)(s32, s32))hero_change_state)(0, 1);
+    exit_pos = *(V4_00351298 *)&vehicle_dismount_direction;
+    hero_00351298.h19E4 = -1;
+    hero_00351298.f108 = 0.20000002f;
     exit_pos.z = 0.0f;
-    D_001A4BE0_00351298.w19E0 = 0;
-    func_0038CF68(&exit_pos, &exit_pos, 2.5f);
+    hero_00351298.w19E0 = 0;
+    vec_set_length(&exit_pos, &exit_pos, 2.5f);
     exit_pos.z = 0.7f;
     vec_add_ab(&exit_pos, &vehicle->pos, &exit_pos);
     vehicle->w98 = 0;
-    hooks = (void (**)(void))func_L01_0043B568(0x1E6F, 0, 0xC);
+    hooks = (void (**)(void))class_vtable_get(0x1E6F, 0, 0xC);
     if (hooks != 0) {
         hooks[1]();
     }
-    if (func_003D3CB0(&D_001A4BE0_00351298.q80, &exit_pos, 2, D_001A4BE0_00351298.x25C0, 0) != 0) {
-        exit_pos = *(V4_00351298 *)&D_L18_001EAAA0;
-        if (func_L01_003FB640(&exit_pos, 2, (u8 *)D_001A4BE0_00351298.x25C0, 0.4f) != 0) {
-            exit_pos = *(V4_00351298 *)&D_L18_001EAAA0;
+    if (coll_line(&hero_00351298.q80, &exit_pos, 2, hero_00351298.x25C0, 0) != 0) {
+        exit_pos = *(V4_00351298 *)&collision_hit_point;
+        if (coll_sphere_push(&exit_pos, 2, (u8 *)hero_00351298.x25C0, 0.4f) != 0) {
+            exit_pos = *(V4_00351298 *)&collision_hit_point;
         }
     }
-    { V4_00351298 *q = &D_001A4BE0_00351298.q80; *q = exit_pos; }
-    if (D_001D545C == 0xB || D_001D545C == 0x44C) {
-        D_001A4BE0_00351298.q80.x = 152.18f;
-        D_001A4BE0_00351298.q80.y = 395.98f;
-        D_001A4BE0_00351298.q80.z = 227.5f;
+    { V4_00351298 *q = &hero_00351298.q80; *q = exit_pos; }
+    if (level_current == 0xB || level_current == 0x44C) {
+        hero_00351298.q80.x = 152.18f;
+        hero_00351298.q80.y = 395.98f;
+        hero_00351298.q80.z = 227.5f;
         vehicle->pos.x = 149.16f;
         vehicle->pos.y = 394.52f;
         vehicle->pos.z = 220.35f;
         *(V4_00351298 *)(pvars + 0x420) = vehicle->pos;
-        func_L01_003F5AC0(0, 1);
+        camera_reset_follow(0, 1);
     }
     vehicle->w98 = *(s32 *)(vehicle->def + 0x10);
-    D_001A4BE0_00351298.x25C0->w9C = 0;
+    hero_00351298.x25C0->w9C = 0;
     if (hooks != 0) {
         hooks[2]();
     }

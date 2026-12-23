@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004E27A8 (src/levels/shared/L01_004E27A8.c) */
 typedef struct {
@@ -8,8 +9,8 @@ typedef struct {
     s32 f1278;
     u8 pad127C[4932];
     s32 f25C0;
-} G_4DD4B0;
-extern G_4DD4B0 D_001A4BE0;
+} HeroBlock;
+extern HeroBlock hero_us;
 extern s32 D_L01_001DFBC0_004DEA08;
 extern f32 func_00388978(f32);
 
@@ -19,7 +20,7 @@ extern s32 func_003894A0(s32, s32, f32);
 
 /* pulses the moby colour: each channel waves by its amplitude around base + amplitude / 2, over a
    period of frames * 5 / 6 (PAL), then fades the moby's colour (0x78) toward it */
-void func_L01_004DEA08(u8 *obj, s32 red, s32 green, s32 blue, s32 alpha, s32 wave_r, s32 wave_g,
+void moby_color_pulse_us(u8 *obj, s32 red, s32 green, s32 blue, s32 alpha, s32 wave_r, s32 wave_g,
                        s32 wave_b, s32 frames) {
     s32 period;
     f32 s;
@@ -36,7 +37,7 @@ void func_L01_004DEA08(u8 *obj, s32 red, s32 green, s32 blue, s32 alpha, s32 wav
     if (red > 255) red = 255;
     color = (alpha << 24) | (blue << 16) | (green << 8) | red;
     speed = 0.07f;
-    if ((*(Hero_004E27A8 *)&D_001A4BE0).mode) speed = 0.037f;
+    if ((*(Hero_004E27A8 *)&hero_us).mode) speed = 0.037f;
     *(s32 *)(obj + 0x78) = func_003894A0(*(s32 *)(obj + 0x78), color, speed);
 }
 /* localdecomp:end func_L01_004DEA08 */

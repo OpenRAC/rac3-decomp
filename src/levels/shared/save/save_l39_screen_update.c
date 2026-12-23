@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/save/save_l39_screen_update.h"
 
 ASM_FUNC("asm/levels", func_L39_005A5000);
 
@@ -16,34 +20,34 @@ typedef struct {
     int load_errors;
     char pad28[0x144];
     int error_code;
-} S_5A5010;
-extern S_5A5010 D_001A43E0;
-extern char D_L39_0024BE78;
-extern int D_L39_0024BE74;
-extern int D_L39_002403FC;
-extern int D_L39_002403F8;
-extern int D_001D4CE8_sda __attribute__((section(".sdata")));
-extern void (*D_L39_004992B8[])(void);
+} SaveScreenCardState;
+extern SaveScreenCardState mp_memcard_block;
+extern char save_card_trouble_mp;
+extern int save_state_frame_count_mp;
+extern int card_dialog_flags_mp;
+extern int card_dialog_state_mp;
+extern int card_dialog_state_mp_sda __attribute__((section(".sdata")));
+extern void (*save_state_handlers_mp[])(void);
 
 /* Runs the level's save screen once per frame: notes card trouble, moves to the failure states
    when a save or load has failed, calls the current state's handler and counts the frames spent
    in that state. */
-void func_L39_005A5010(void) {
+void save_l39_screen_update(void) {
     int previous_state;
-    if (D_001A43E0.error_code != 0 || (D_001A43E0.card_type == 2 && D_001A43E0.info_result != 0) || D_001A43E0.load_errors > 0)
-        D_L39_0024BE78 = 1;
-    previous_state = D_001D4CE8_sda;
-    if (D_L39_002403FC & 0x80) {
-        D_L39_002403F8 = 24;
-        D_L39_002403FC = (D_L39_002403FC & ~0x80) | 0x40;
+    if (mp_memcard_block.error_code != 0 || (mp_memcard_block.card_type == 2 && mp_memcard_block.info_result != 0) || mp_memcard_block.load_errors > 0)
+        save_card_trouble_mp = 1;
+    previous_state = card_dialog_state_mp_sda;
+    if (card_dialog_flags_mp & 0x80) {
+        card_dialog_state_mp = 24;
+        card_dialog_flags_mp = (card_dialog_flags_mp & ~0x80) | 0x40;
     }
-    if (D_L39_002403FC & 0x100) {
-        D_L39_002403F8 = 22;
-        D_L39_002403FC = (D_L39_002403FC & ~0x100) | 0x40;
+    if (card_dialog_flags_mp & 0x100) {
+        card_dialog_state_mp = 22;
+        card_dialog_flags_mp = (card_dialog_flags_mp & ~0x100) | 0x40;
     }
-    D_L39_004992B8[D_L39_002403F8]();
-    D_L39_0024BE74++;
-    if (D_L39_002403F8 != previous_state)
-        D_L39_0024BE74 = 0;
+    save_state_handlers_mp[card_dialog_state_mp]();
+    save_state_frame_count_mp++;
+    if (card_dialog_state_mp != previous_state)
+        save_state_frame_count_mp = 0;
 }
 /* localdecomp:end func_L39_005A5010 */

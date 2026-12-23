@@ -1,10 +1,14 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_skill_log_factor.h"
 
 /* declared by functions of L39_006DC228.c, which this file was cut from */
-extern u8 D_001A5CD0[];
-extern void *D_001E2050_sda;
-extern void func_L39_006D6E50(s32, s32, s32, s32 *);
-extern void func_L39_006D6E30(s32, s32, s32 *);
+extern u8 mp_network_state[];
+extern void *mp_lobby_context;
+extern void mp_ladder_read_stats(s32, s32, s32, s32 *);
+extern void mp_ladder_write_stats(s32, s32, s32 *);
 typedef struct {
     s32 ids[8];
     f32 a[8];
@@ -18,15 +22,15 @@ typedef struct {
     s32 active[8];
     char pad2[0x2E8 - 0x120];
     S_006E0150_Ent ent[8];
-} S_006E0150;
-extern S_006E0150 D_001FD7E8;
+} MpSkillMatchResult;
+extern MpSkillMatchResult mp_results_block;
 
 /* localdecomp:start func_L39_006E0CC8 */
-extern f32 D_001A6A44 __attribute__((section(".data")));
+extern f32 mp_skill_rating_scale __attribute__((section(".data")));
 
 /* mp_skill_log_factor: Return the natural logarithm of ten divided by the rating scale for the
  * expected score calculation. */
-f32 func_L39_006E0CC8(void) {
-    return 2.3025851f / D_001A6A44;
+f32 mp_skill_log_factor(void) {
+    return 2.3025851f / mp_skill_rating_scale;
 }
 /* localdecomp:end func_L39_006E0CC8 */

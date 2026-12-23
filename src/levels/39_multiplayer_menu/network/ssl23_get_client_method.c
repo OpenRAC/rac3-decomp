@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_004BEF58 */
 /* OpenSSL's ssl23 get-method by version: SSL2_VERSION, SSL3_VERSION, TLS1_VERSION */
-extern void *func_L39_004BFF90(void);
-extern void *func_L39_004C6250(void);
-extern void *func_L39_004CC5B8(void);
+extern void *SSLv2_client_method(void);
+extern void *SSLv3_client_method(void);
+extern void *TLSv1_client_method(void);
 
 /* ssl23_get_client_method: Select the client method for SSLv2, SSLv3 or TLS 1.0 by version.
  * Return null if unsupported. */
-void *func_L39_004BEF58(s32 version) {
+void *ssl23_get_client_method(s32 version) {
     if (version == 2) {
-        return func_L39_004BFF90();
+        return SSLv2_client_method();
     } else if (version == 0x300) {
-        return func_L39_004C6250();
+        return SSLv3_client_method();
     } else if (version == 0x301) {
-        return func_L39_004CC5B8();
+        return TLSv1_client_method();
     } else {
         return 0;
     }
@@ -22,43 +24,43 @@ void *func_L39_004BEF58(s32 version) {
 /* localdecomp:end func_L39_004BEF58 */
 
 /* localdecomp:start func_L39_004BEFB8 */
-typedef struct Sslv23ClientMethodView_004BEFB8 {
+typedef struct Ssl23ClientMethod {
     s32 version;
     void *f04[4];
     s32 (*ssl_connect)();
     void *f18[13];
     void *(*get_ssl_method)();
     void *f50[3];
-} Sslv23ClientMethodView_004BEFB8;
+} Ssl23ClientMethod;
 
-extern s32 D_L39_004648B0 __attribute__((section(".data")));
-extern Sslv23ClientMethodView_004BEFB8 D_L39_00443630;
-extern Sslv23ClientMethodView_004BEFB8 *func_L39_004BFB18(void);
-extern s32 func_L39_004BF110();
-extern void *func_L39_004BEF58();
+extern s32 ssl23_client_first_call __attribute__((section(".data")));
+extern Ssl23ClientMethod ssl23_client_methods;
+extern Ssl23ClientMethod *ssl23_base_method(void);
+extern s32 ssl23_connect();
+extern void *ssl23_get_client_method();
 
 /* OpenSSL's SSLv23_client_method */
 /* SSLv23_client_method: Initialize the negotiating client method once and return its address. */
-Sslv23ClientMethodView_004BEFB8 *func_L39_004BEFB8(void) {
-    if (D_L39_004648B0) {
-        D_L39_004648B0 = 0;
-        D_L39_00443630 = *func_L39_004BFB18();
-        D_L39_00443630.ssl_connect = func_L39_004BF110;
-        D_L39_00443630.get_ssl_method = func_L39_004BEF58;
+Ssl23ClientMethod *SSLv23_client_method(void) {
+    if (ssl23_client_first_call) {
+        ssl23_client_first_call = 0;
+        ssl23_client_methods = *ssl23_base_method();
+        ssl23_client_methods.ssl_connect = ssl23_connect;
+        ssl23_client_methods.get_ssl_method = ssl23_get_client_method;
     }
-    return &D_L39_00443630;
+    return &ssl23_client_methods;
 }
 /* localdecomp:end func_L39_004BEFB8 */
 
 /* localdecomp:start func_L39_004BF110 */
-typedef struct Ssl23ConnectView_004BF110 {
+typedef struct Ssl23ConnectContext {
     u8 pad0[0x4C];
     s32 sess_connect;
     u8 pad50[0x7C - 0x50];
     void (*info_callback)();
-} Ssl23ConnectView_004BF110;
+} Ssl23ConnectContext;
 
-typedef struct Ssl23ConnectView2_004BF110 {
+typedef struct Ssl23ConnectConnection {
     u8 pad0[0x4];
     s32 type;
     u8 pad8[0x10 - 0x8];
@@ -78,37 +80,37 @@ typedef struct Ssl23ConnectView2_004BF110 {
     u8 padB4[0xC0 - 0xB4];
     void (*info_callback)();
     u8 padC4[0xDC - 0xC4];
-    Ssl23ConnectView_004BF110 *ctx;
+    Ssl23ConnectContext *ctx;
     s32 debug;
-} Ssl23ConnectView2_004BF110;
+} Ssl23ConnectConnection;
 
-extern s32 func_L39_004E5090(void);
-extern void func_L39_004E5058(s32, s32);
-extern void func_L39_004DE0C8(void);
-extern s32 *func_0011A6E0(void);
-extern s32 func_L39_004C4EE0(Ssl23ConnectView2_004BF110 *);
-extern void func_L39_004C3688(Ssl23ConnectView2_004BF110 *);
-extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void *func_L39_004DB110(void);
-extern s32 func_L39_004DB1C0(void *, s32);
-extern s32 func_L39_004C21E0(Ssl23ConnectView2_004BF110 *);
-extern s32 func_L39_004C23A0(Ssl23ConnectView2_004BF110 *);
-extern s32 func_L39_004BF3A0(Ssl23ConnectView2_004BF110 *);
-extern s32 func_L39_004BF630(Ssl23ConnectView2_004BF110 *);
-extern s32 func_L39_004DAE48(void *, s32, s32, s32);
+extern s32 crypto_get_random_method(void);
+extern void crypto_random_reseed(s32, s32);
+extern void err_clear_error(void);
+extern s32 *libc_context_slot(void);
+extern s32 SSL_state(Ssl23ConnectConnection *);
+extern void func_L39_004C3688(Ssl23ConnectConnection *);
+extern void ERR_put_error(s32, s32, s32, s32, s32);
+extern void *buf_mem_new(void);
+extern s32 buf_mem_grow(void *, s32);
+extern s32 ssl3_setup_buffers(Ssl23ConnectConnection *);
+extern s32 ssl3_init_finished_hashes(Ssl23ConnectConnection *);
+extern s32 ssl23_client_hello(Ssl23ConnectConnection *);
+extern s32 ssl23_get_server_hello(Ssl23ConnectConnection *);
+extern s32 bio_ctrl(void *, s32, s32, s32);
 
 /* OpenSSL's ssl23_connect */
 /* ssl23_connect: Drive the version negotiation on ssl through both hello messages. Return the
  * selected handshake result or an I/O status. */
-s32 func_L39_004BF110(Ssl23ConnectView2_004BF110 *ssl) {
+s32 ssl23_connect(Ssl23ConnectConnection *ssl) {
     void *buf;
     void (*cb)() = 0;
     s32 ret = -1;
     s32 new_state, state;
 
-    func_L39_004E5058(func_L39_004E5090(), 2);
-    func_L39_004DE0C8();
-    *func_0011A6E0() = 0;
+    crypto_random_reseed(crypto_get_random_method(), 2);
+    err_clear_error();
+    *libc_context_slot() = 0;
 
     if (ssl->info_callback != 0) {
         cb = ssl->info_callback;
@@ -116,7 +118,7 @@ s32 func_L39_004BF110(Ssl23ConnectView2_004BF110 *ssl) {
         cb = ssl->ctx->info_callback;
     }
 
-    if (!(func_L39_004C4EE0(ssl) & 0x3000) || (func_L39_004C4EE0(ssl) & 0x4000)) {
+    if (!(SSL_state(ssl) & 0x3000) || (SSL_state(ssl) & 0x4000)) {
         func_L39_004C3688(ssl);
     }
     ssl->in_handshake++;
@@ -130,7 +132,7 @@ s32 func_L39_004BF110(Ssl23ConnectView2_004BF110 *ssl) {
         case 0x5000:
         case 0x1003:
             if (ssl->session != 0) {
-                func_L39_004BC6C8(0x14, 0x75, 0xDD, 0, 0);
+                ERR_put_error(0x14, 0x75, 0xDD, 0, 0);
                 ret = -1;
                 goto end;
             }
@@ -140,21 +142,21 @@ s32 func_L39_004BF110(Ssl23ConnectView2_004BF110 *ssl) {
             }
             ssl->type = 0x1000;
             if (ssl->init_buf == 0) {
-                if ((buf = func_L39_004DB110()) == 0) {
+                if ((buf = buf_mem_new()) == 0) {
                     ret = -1;
                     goto end;
                 }
-                if (!func_L39_004DB1C0(buf, 0x800)) {
+                if (!buf_mem_grow(buf, 0x800)) {
                     ret = -1;
                     goto end;
                 }
                 ssl->init_buf = buf;
             }
-            if (!func_L39_004C21E0(ssl)) {
+            if (!ssl3_setup_buffers(ssl)) {
                 ret = -1;
                 goto end;
             }
-            if (!func_L39_004C23A0(ssl)) {
+            if (!ssl3_init_finished_hashes(ssl)) {
                 ret = -1;
                 goto end;
             }
@@ -167,7 +169,7 @@ s32 func_L39_004BF110(Ssl23ConnectView2_004BF110 *ssl) {
         case 0x1210:
         case 0x1211:
             ssl->shutdown = 0;
-            ret = func_L39_004BF3A0(ssl);
+            ret = ssl23_client_hello(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -178,20 +180,20 @@ s32 func_L39_004BF110(Ssl23ConnectView2_004BF110 *ssl) {
         /* The reply selects the protocol-specific state machine. */
         case 0x1220:
         case 0x1221:
-            ret = func_L39_004BF630(ssl);
+            ret = ssl23_get_server_hello(ssl);
             if (ret >= 0) {
                 cb = 0;
             }
             goto end;
 
         default:
-            func_L39_004BC6C8(0x14, 0x75, 0xFF, 0, 0);
+            ERR_put_error(0x14, 0x75, 0xFF, 0, 0);
             ret = -1;
             goto end;
         }
 
         if (ssl->debug) {
-            func_L39_004DAE48(ssl->wbio, 0xB, 0, 0);
+            bio_ctrl(ssl->wbio, 0xB, 0, 0);
         }
 
         if (cb != 0 && ssl->state != state) {

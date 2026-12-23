@@ -1,12 +1,15 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0060AA28 */
-void func_0011E718(void *, s32);
-extern u8 D_L39_00245800[];
+void mp_printf(void *, s32);
+extern u8 movie_mpeg_error_format_mp[];
 
 /* MPEG error callback: prints the error message and returns 1. */
-s32 func_L39_0060AA28(s32 mpeg, void *error_data) {
-    func_0011E718(D_L39_00245800, (*(s32 *)((u8 *)error_data + 4)));
+s32 video_dec_error_callback_mp(s32 mpeg, void *error_data) {
+    mp_printf(movie_mpeg_error_format_mp, (*(s32 *)((u8 *)error_data + 4)));
     return 1;
 }
 /* localdecomp:end func_L39_0060AA28 */

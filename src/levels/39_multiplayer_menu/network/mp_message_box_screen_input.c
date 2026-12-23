@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_message_box_screen_input.h"
 
 /* localdecomp:start func_L39_006992D8 */
 /*
@@ -8,7 +11,7 @@
  * are swallowed, Left and Right move the highlight to the next enabled button (move sound 3).
  * Cross (7) picks the highlighted button and stores its result in +0x2A8: 1 Yes, 2 No, 4 OK, 8
  * Cancel, 0x10 Retry, 0x20 Disconnect; then the box closes (request 0x2C). If the extra flag
- * (+0x2B5) is set and the connection state D_001A43E8[0] is not 2, any event closes it with the
+ * (+0x2B5) is set and the connection state `mp_first_card_type`[0] is not 2, any event closes it with the
  * result 0x40 (connection lost). Triangle (5) is swallowed when there are two or more buttons,
  * so a question cannot be dismissed that way.
  */
@@ -49,8 +52,8 @@ typedef struct {
     s32 f284;
 } S_006992D8_g;
 
-extern S_006992D8_g *D_L39_00247914;
-extern S_006992D8_g *D_001DC204_sda;
+extern S_006992D8_g *mp_menu_manager;
+extern S_006992D8_g *mp_menu_manager_sda;
 extern f32 D_001DC9AC_sda;
 extern f32 D_001DC9B0_sda;
 __asm__(".extern D_001DC204_sda, 4");
@@ -61,15 +64,15 @@ typedef struct {
     f32 f4;
 } S_006992D8_lit;
 
-extern S_006992D8_lit D_L39_002480D0;
-extern s32 D_001A43E8[];
-extern void func_L39_00689F00(void *, f32, f32, f32, f32, f32, f32, s32, s32, s32);
-extern s32 func_L39_0068B1E0(void *, s32);
-extern void func_L39_00688340(s32, s32, s32);
-extern void func_L39_0068B2F8(void *, s32, s32);
-extern s32 func_L39_0068AEF8(void *, s32);
+extern S_006992D8_lit mp_message_box_left_button_x;
+extern s32 mp_first_card_type[];
+extern void mp_menu_highlight_set(void *, f32, f32, f32, f32, f32, f32, s32, s32, s32);
+extern s32 mp_menu_next_selectable(void *, s32);
+extern void level_sound_play_now(s32, s32, s32);
+extern void mp_menu_select_item(void *, s32, s32);
+extern s32 mp_menu_input(void *, s32);
 
-s32 func_L39_006992D8(u8 *menu_bytes, s32 event)
+s32 mp_message_box_screen_input(u8 *menu_bytes, s32 event)
 {
     S_006992D8_self *menu = (S_006992D8_self *)menu_bytes;
     S_006992D8_obj *widget;
@@ -92,7 +95,7 @@ s32 func_L39_006992D8(u8 *menu_bytes, s32 event)
         widget = menu->f110[0];
         widget->vt->mD8(widget, 0.0f, 0.0f);
         widget = menu->f11C;
-        widget->vt->m28(widget, D_L39_002480D0.f4, 0.6125f);
+        widget->vt->m28(widget, mp_message_box_left_button_x.f4, 0.6125f);
     }
     if (menu->is_tall != 0) {
         widget = menu->f110[0];
@@ -105,30 +108,30 @@ s32 func_L39_006992D8(u8 *menu_bytes, s32 event)
     if (menu->focus >= 0) {
         widget = menu->f110[menu->focus];
         widget->vt->m30(widget, &x, &y);
-        func_L39_00689F00(menu, x, y, 0.2f, 0.05f, 0.0f, 0.0f, 0, 3, 3);
+        mp_menu_highlight_set(menu, x, y, 0.2f, 0.05f, 0.0f, 0.0f, 0, 3, 3);
     }
 
     if (event == 1 || event == 2) {
         return 1;
     }
     if (event == 3 || event == 4) {
-        next_focus = func_L39_0068B1E0(menu, -1);
+        next_focus = mp_menu_next_selectable(menu, -1);
         if (next_focus != -1) {
-            func_L39_00688340(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
         }
-        func_L39_0068B2F8(menu, next_focus, event);
+        mp_menu_select_item(menu, next_focus, event);
         return 1;
     }
-    if (func_L39_0068AEF8(menu, event) != 0) {
+    if (mp_menu_input(menu, event) != 0) {
         return 1;
     }
-    if (menu->close_on_disconnect != 0 && D_001A43E8[0] != 2) {
+    if (menu->close_on_disconnect != 0 && mp_first_card_type[0] != 2) {
         menu->result = 0x40;
-        D_L39_00247914->f284 = 0x2C;
+        mp_menu_manager->f284 = 0x2C;
         return 1;
     }
     if (event == 7) {
-        func_L39_00688340(4, 0, 0);
+        level_sound_play_now(4, 0, 0);
         chosen = 0;
         focus = menu->focus;
         if (focus == 1) {
@@ -149,12 +152,12 @@ s32 func_L39_006992D8(u8 *menu_bytes, s32 event)
         } else if (focus == 6) {
             menu->result = 0x20;
             chosen = 1;
-        } else if (D_001A43E8[0] != 2) {
+        } else if (mp_first_card_type[0] != 2) {
             menu->result = 0x40;
             chosen = 1;
         }
         if (chosen) {
-            D_001DC204_sda->f284 = 0x2C;
+            mp_menu_manager_sda->f284 = 0x2C;
             return 1;
         }
         return 0;

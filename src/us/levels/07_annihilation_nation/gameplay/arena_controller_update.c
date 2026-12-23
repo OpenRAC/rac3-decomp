@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L07_0032EE68 */
 typedef struct {
@@ -25,48 +27,48 @@ typedef struct {
 } Obj_0032EE68;
 typedef struct { s16 h0; u8 pad2[14]; } Row_0032EE68;
 
-extern f32 D_L07_001DED50;
+extern f32 annihilation_screen_fade_us;
 extern f32 D_001DED50_sda;
 __asm__(".extern D_001DED50_sda, 4");
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern u8 *D_L07_001DF41C_0032EE68;
 extern u16 D_001A7466[];
-extern f32 D_001A7404[];
+extern f32 pickup_radius_us[];
 extern u8 D_L07_002B0D40_0032EE68[];
-extern void func_L07_0032F258(void *);
-extern void func_L07_0032F698(void *);
-extern void func_L01_004282C0(s32, s32);
-extern void func_L07_00330270(void *);
-extern void func_L01_00475A28(void);
-extern void func_L01_00477BD0(void);
-extern void func_L01_00478140(void);
-extern void func_L01_004FC518(s32, s32);
-extern void func_L07_003300F8(void *);
-extern void func_L07_00331CB8(void *);
-extern void func_L07_00331958(void *);
-extern void func_L07_00331470(void *);
-extern void func_L07_003317A8(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L07_00330B48(void *);
-extern f32 func_L01_0040C018(void *, void *);
+extern void arena_controller_init(void *);
+extern void arena_challenge_rules_update_us(void *);
+extern void level_chunk_load(s32, s32);
+extern void arena_challenge_intro(void *);
+extern void hud_bolts_resume(void);
+extern void hud_health_resume(void);
+extern void hud_weapon_resume(void);
+extern void hero_change_state_us(s32, s32);
+extern void arena_challenge_begin(void *);
+extern void arena_obstacles_set_for_round_us(void *);
+extern void arena_items_dispense_us(void *);
+extern void arena_wave_spawn(void *);
+extern void arena_boss_spawn(void *);
+extern void moby_set_state(void *, s32, s32);
+extern void arena_share_all_group_tokens(void *);
+extern f32 vec_distance_squared(void *, void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389380(f32, f32);
-extern f32 func_L03_0032F4A0(f32);
-extern s32 func_L07_003AFCC0(void *);
+extern f32 angle_to_positive(f32);
+extern s32 enemy_spawner_is_open(void *);
 extern f32 func_00389468(f32, f32);
-extern s32 func_L07_00331F98(void *);
-extern s32 func_L07_00331860(void *);
-extern s32 func_L07_00330EC0(void *);
-extern void func_L07_00330370(void *);
-extern void func_L07_00334AF0(void *);
-extern void func_L07_003307F0(void *);
-extern s32 func_L01_00452F60(void *);
-extern void func_L07_00330858(void *);
+extern s32 arena_obstacles_unsettled(void *);
+extern s32 arena_spawners_busy(void *);
+extern s32 arena_enemies_alive(void *);
+extern void arena_round_setup_us(void *);
+extern void arena_announce_win_us(void *);
+extern void arena_challenge_end(void *);
+extern s32 moby_is_triggered(void *);
+extern void arena_challenge_cleanup(void *);
 
 /* Steps a controller moby's state machine: state 2 fades a global value up by 0.08 and state 3
  * fades it down, then calls the setup functions and hero_change_state(0, 1). States 4 and 5 set up
  * and run the level scene, including hero distance checks. */
-void func_L07_0032EE68(Obj_0032EE68 *a) {
+void arena_controller_update_us(Obj_0032EE68 *a) {
     St_0032EE68 *s;
     f32 ang;
     f32 d;
@@ -74,100 +76,100 @@ void func_L07_0032EE68(Obj_0032EE68 *a) {
     s32 idx;
 
     if (a->b20 == 0) {
-        func_L07_0032F258(a);
+        arena_controller_init(a);
     }
-    func_L07_0032F698(a);
+    arena_challenge_rules_update_us(a);
     s = a->p68;
     switch (a->b20) {
     case 1:
         break;
     case 2:
-        if (D_L07_001DED50 < 1.0f) {
-            D_001DED50_sda = D_L07_001DED50 + 0.08f;
+        if (annihilation_screen_fade_us < 1.0f) {
+            D_001DED50_sda = annihilation_screen_fade_us + 0.08f;
         } else {
-            D_L07_001DED50 = 1.0f;
-            func_L01_004282C0(1, 0);
-            func_L07_00330270(a);
+            annihilation_screen_fade_us = 1.0f;
+            level_chunk_load(1, 0);
+            arena_challenge_intro(a);
         }
         break;
     case 3:
-        D_001DED50_sda = D_L07_001DED50 - 0.08f;
+        D_001DED50_sda = annihilation_screen_fade_us - 0.08f;
         if (D_001DED50_sda <= 0.0f) {
             D_001DED50_sda = 0.0f;
-            func_L01_00475A28();
-            func_L01_00477BD0();
-            func_L01_00478140();
-            func_L01_004FC518(0, 1);
-            func_L07_003300F8(a);
+            hud_bolts_resume();
+            hud_health_resume();
+            hud_weapon_resume();
+            hero_change_state_us(0, 1);
+            arena_challenge_begin(a);
         }
         break;
     case 4:
-        func_L07_00331CB8(a);
-        func_L07_00331958(a);
-        func_L07_00331470(a);
-        func_L07_003317A8(a);
-        func_L01_00441FB8(a, 5, -1);
+        arena_obstacles_set_for_round_us(a);
+        arena_items_dispense_us(a);
+        arena_wave_spawn(a);
+        arena_boss_spawn(a);
+        moby_set_state(a, 5, -1);
         break;
     case 5:
         a->h96 = a->h96 + 1;
         if (a->h96 >= 0x1F) {
-            func_L07_00330B48(a);
+            arena_share_all_group_tokens(a);
             a->h96 = 0;
         }
-        d = func_L01_0040C018(D_001A4BE0 + 0x80, (u8 *)a + 0x10);
+        d = vec_distance_squared(hero_us + 0x80, (u8 *)a + 0x10);
         if (d > 576.0f && d < 615.04f) {
-            u8 *hero = D_001A4BE0;
+            u8 *hero = hero_us;
             ang = func_00388A28(*(f32 *)(hero + 0x80) - a->f10, *(f32 *)(hero + 0x84) - a->f14);
-            k = (s32)(func_L03_0032F4A0(func_00389380(ang, 0.3926991f)) / 0.3926991f) >> 1;
+            k = (s32)(angle_to_positive(func_00389380(ang, 0.3926991f)) / 0.3926991f) >> 1;
             if ((k & 3) != 2) {
                 if (k < 7) {
                     idx = k - (k >= 3);
                 } else {
                     idx = k - 2;
                 }
-                if (func_L07_003AFCC0(D_L07_001DF41C_0032EE68 + (s->w[idx] << 8)) != 0) {
+                if (enemy_spawner_is_open(D_L07_001DF41C_0032EE68 + (s->w[idx] << 8)) != 0) {
                     if (func_00389468(ang, (f32)k * 0.785398f) < 0.12217305f) {
                         D_001A7466[0] = s->h7C;
                     }
                 }
             }
         }
-        if (func_L07_00331F98(a) != 0) {
+        if (arena_obstacles_unsettled(a) != 0) {
             break;
         }
-        if (func_L07_00331860(a) != 0) {
+        if (arena_spawners_busy(a) != 0) {
             break;
         }
-        func_L01_00441FB8(a, 6, -1);
+        moby_set_state(a, 6, -1);
         break;
     case 6:
         a->h96 = a->h96 + 1;
         if (a->h96 >= 0x1F) {
-            func_L07_00330B48(a);
+            arena_share_all_group_tokens(a);
             a->h96 = 0;
         }
-        if (func_L07_00330EC0(a) != 0) {
+        if (arena_enemies_alive(a) != 0) {
             break;
         }
-        func_L01_00441FB8(a, 7, -1);
+        moby_set_state(a, 7, -1);
         break;
     case 7:
         if (s->b9F < ((Row_0032EE68 *)((s->b9E << 4) + (s32)D_L07_002B0D40_0032EE68))->h0 - 1) {
-            func_L07_00330370(a);
-            func_L01_00441FB8(a, 4, -1);
+            arena_round_setup_us(a);
+            moby_set_state(a, 4, -1);
             break;
         }
         if (s->bAA == 0) {
-            func_L07_00334AF0(a);
+            arena_announce_win_us(a);
         }
         s->bA8 = 0;
-        func_L07_003307F0(a);
+        arena_challenge_end(a);
         break;
     case 8:
-        D_001A7404[0] = 200.0f;
-        if (func_L01_00452F60(a) != 0) {
-            func_L07_00330858(a);
-            func_L01_00441FB8(a, 1, -1);
+        pickup_radius_us[0] = 200.0f;
+        if (moby_is_triggered(a) != 0) {
+            arena_challenge_cleanup(a);
+            moby_set_state(a, 1, -1);
         }
         break;
     }

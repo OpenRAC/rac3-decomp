@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L01_004638C8 (src/levels/shared/L01_00462978.c): drag factor 0.98 (PAL 0.976) */
 /* localdecomp:start func_L01_00460418 */
 extern vu0_v4 D_L01_001D7EA0_00460418 __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D7EA0_00460418, 0");
-void func_L01_00460418(u8 *self) {
+void particle_smoke_puff_update_us(u8 *self) {
     extern void func_003886E8(void *, void *, f32);
     extern s32 func_L01_00444338_00460418(s32, s32, f32);
     extern s32 func_003883C8(u8 *);

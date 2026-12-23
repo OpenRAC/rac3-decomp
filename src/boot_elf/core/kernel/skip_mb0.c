@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/kernel/skip_mb0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 func_00132AD8();
+extern s32 _skipMB0();
 /* --- end of declarations from other files --- */
 
 /* declarations of 1301D8.c's earlier functions (tools/port_from_us.py) */
@@ -41,10 +43,10 @@ typedef struct {
     u8 pad808[0x820 - 0x808];
     int f820;
 } S_130AA0;
-extern char D_00151CF0[];
-void func_0013A150(void *s, char *fmt, int x);
-void func_00130398(S_130AA0 *s, int x, int y, int flags, int mode, int *mv, int *fs, int *dmvec);
-void func_00132D48();
+extern char mpeg_invalid_motion_type_message[];
+void mpeg_error_format(void *s, char *fmt, int x);
+void _getAllRefs(S_130AA0 *s, int x, int y, int flags, int mode, int *mv, int *fs, int *dmvec);
+void mpeg_start_reference_fetch();
 typedef struct {
     s32 x00;                        
     s32 x04;                        
@@ -59,16 +61,16 @@ typedef struct {
     s32 x134;                       
     s32 x138;                       
     s32 x13C;                       
-} E_131178;
+} MpegMacroblock;
 typedef struct {
     u8 pad0[0x5A0];
-    E_131178 e[2];                  
+    MpegMacroblock e[2];                  
     u8 pad820[0x830 - 0x820];
     s32 x830;                       
 } S_131178;
-extern s32 func_0013A0F8();
-extern char D_00151D18[];
-extern void func_00132B98();
+extern s32 _Error();
+extern char mpeg_intra_skipped_mb_message[];
+extern void mpeg_add_prediction_idct();
 typedef struct {
     u8 pad0[0x13C];
     int f13C;
@@ -86,14 +88,14 @@ typedef struct {
     u8 pad86C[0x878 - 0x86C];
     int f878;
 } S_131398;
-extern char D_00151D30[];
-int func_001315D8_00131398(void *s, int n);
-void func_00132A98_00131398(void *s);
-int func_00135DC8(int x);
-void func_00139F90(void);
-void func_0013A030(void *s);
-void func_00131178_00131398(void *s, int first);
-extern s32 func_0013A0F8();
+extern char mpeg_skip_picture_message[];
+int mpeg_decode_slice_boot(void *s, int n);
+void mpeg_ipu_sync_00131398(void *s);
+int mpeg_dispatch_nodata_callback(int x);
+void mpeg_abort_ipu_dma(void);
+void mpeg_recover_from_bdec_error(void *s);
+void _doMC_00131398(void *s, int first);
+extern s32 _Error();
 typedef struct {
     u8 pad0[0x12C];
     s32 x12C;           
@@ -109,18 +111,18 @@ typedef struct {
     u8 pad86C[0x878 - 0x86C];
     s32 x878;           
 } S_1315D8;
-extern s32 func_00133C58();
-extern void func_00132A98();
-extern int func_00135DC8_001315D8();
-extern void func_00139F90();
-extern void func_0013A030();
-extern s32 func_00132970();
-extern s32 func_00132428();
+extern s32 mpeg_read_slice_header();
+extern void mpeg_ipu_sync();
+extern int mpeg_dispatch_nodata_callback_001315D8();
+extern void mpeg_abort_ipu_dma();
+extern void mpeg_recover_from_bdec_error();
+extern s32 mpeg_peek_bits_boot();
+extern s32 mpeg_read_mb_address_increment();
 extern s32 func_00131ED0();
-extern s32 func_00130AA0();
-extern void func_00131178();
-extern s32 func_0013A0F8();
-extern char D_00151D50[];
+extern s32 _motionComp0();
+extern void _doMC();
+extern s32 _Error();
+extern char mpeg_too_many_macroblocks_message[];
 typedef struct {
     u8 pad0[0x12C];
     s32 x12C;
@@ -131,18 +133,18 @@ typedef struct {
     s32 x848;
     s32 x84C;
 } S_131908;
-extern void func_00132A98_00131908(S_131908 *);
-extern u64 func_00132708_00131908(S_131908 *);
-extern s32 func_00132888_00131908(S_131908 *, s32);
+extern void mpeg_ipu_sync_00131908(S_131908 *);
+extern u64 mpeg_ipu_wait_result_00131908(S_131908 *);
+extern s32 mpeg_get_bits_00131908(S_131908 *, s32);
 #define IPU_CMD_131908 ((volatile u32 *)0x10002000)
 #define IPU_BP_131908  ((volatile u32 *)0x10002020)
 #define IPU_TOP_131908 ((volatile s64 *)0x10002030)
 typedef struct {
     s32 x;
     s32 y;
-} Mv_131D30;
-extern s32 func_00132888_00131D30();
-extern void func_00131908();
+} MpegMotionVector;
+extern s32 mpeg_get_bits_00131D30();
+extern void mpeg_decode_motion_vector_boot();
 typedef struct {
     s32 f0;
     u8 pad4[0x138 - 4];
@@ -181,16 +183,16 @@ typedef struct {
     s32 f84C;
     u8 pad850[0x858 - 0x850];
     s32 f858;
-} S_131ED0;
-extern void func_00132A98();
-extern long func_00132708();
-extern s32 func_0013A0F8();
-extern s32 func_00132888_00131ED0();
-extern void func_00131D30();
-extern void func_00131908();
-extern void func_00132AD0();
-extern void func_00133BB8();
-extern char D_00151DA0[];
+} MpegDecoder;
+extern void mpeg_ipu_sync();
+extern long mpeg_ipu_wait_result();
+extern s32 _Error();
+extern s32 mpeg_get_bits_00131ED0();
+extern void motion_vectors();
+extern void mpeg_decode_motion_vector_boot();
+extern void mpeg_flush_bits();
+extern void mpeg_start_ipu_output_dma();
+extern char mpeg_invalid_mb_type_message[];
 typedef struct {
     u8 pad0[0x12C];
     s32 x12C;           
@@ -203,12 +205,12 @@ typedef struct {
     u8 pad850[0x858 - 0x850];
     s32 x858;           
 } S_132428;
-extern void func_00132A98_00132428(S_132428 *);
-extern long func_00132708_00132428(S_132428 *);
-extern s32 func_00132970(S_132428 *, s32);
-extern void func_00132AD0(S_132428 *, s32);
-extern void func_0013A150_00132428(S_132428 *, char *, s32);
-extern char D_00151DC0[];
+extern void mpeg_ipu_sync_00132428(S_132428 *);
+extern long mpeg_ipu_wait_result_00132428(S_132428 *);
+extern s32 mpeg_peek_bits_boot(S_132428 *, s32);
+extern void mpeg_flush_bits(S_132428 *, s32);
+extern void mpeg_error_format_00132428(S_132428 *, char *, s32);
+extern char mpeg_invalid_mb_increment_message[];
 typedef struct {
     u8 pad0[0x82C];
     int f82C;
@@ -217,8 +219,8 @@ typedef struct {
     u8 pad86C[0x878 - 0x86C];
     int f878;
 } S_1325A0;
-int func_00135DC8(int x);
-void func_00139F90(void);
+int mpeg_dispatch_nodata_callback(int x);
+void mpeg_abort_ipu_dma(void);
 typedef struct {
     u8 pad0[0x82C];
     s32 f82C;
@@ -227,11 +229,11 @@ typedef struct {
     u8 pad86C[0x878 - 0x86C];
     s32 f878;
 } S_132708;
-extern s32 func_00135DC8_00132708(s32);
-extern void func_00139F90(void);
-extern void func_00132A98();
-extern long func_00132708();
-extern void func_00132A98();
+extern s32 mpeg_dispatch_nodata_callback_00132708(s32);
+extern void mpeg_abort_ipu_dma(void);
+extern void mpeg_ipu_sync();
+extern long mpeg_ipu_wait_result();
+extern void mpeg_ipu_sync();
 
 /* localdecomp:start func_00132AD8 */
 typedef struct {
@@ -259,13 +261,13 @@ typedef struct {
     s32 x14;
 } Rect_132AD8;
 
-extern char D_00151D70[];
-extern s32 func_0013A0F8();
+extern char mpeg_skipped_i_picture_message[];
+extern s32 _Error();
 
 /* Sets up a skipped macroblock: no residual, zero forward vectors in P pictures, and frame or
    same-parity field prediction. Returns 0 with an error report if this is an I picture,
    otherwise 1. */
-s32 func_00132AD8(Dec_132AD8 *dec, Rect_132AD8 *pmv, s32 *motion_type, s32 *field_select, s32 *mb_type) {
+s32 _skipMB0(Dec_132AD8 *dec, Rect_132AD8 *pmv, s32 *motion_type, s32 *field_select, s32 *mb_type) {
     s32 result;
     s32 bottom_field;
 
@@ -287,7 +289,7 @@ s32 func_00132AD8(Dec_132AD8 *dec, Rect_132AD8 *pmv, s32 *motion_type, s32 *fiel
         field_select[0] = bottom_field;
     }
     if (dec->picture_coding_type == 1) {
-        func_0013A0F8(dec, D_00151D70);
+        _Error(dec, mpeg_skipped_i_picture_message);
         result = 0;
     }
     *mb_type &= ~1;

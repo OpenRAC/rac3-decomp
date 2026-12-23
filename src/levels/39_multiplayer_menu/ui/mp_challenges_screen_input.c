@@ -1,34 +1,37 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_challenges_screen_input.h"
 
 /* declared by functions of L39_006921B8.c, which this file was cut from */
 typedef struct {
     u8 pad[0x34];
     u8 on;
-} M_006921E0;
+} ChallengesClanService;
 typedef struct {
     u8 pad[0x38];
-    M_006921E0 *mgr;
-} G_006921E0;
-extern G_006921E0 *D_L39_0024D760;
+    ChallengesClanService *mgr;
+} ChallengesLobbyContext;
+extern ChallengesLobbyContext *mp_lobby_context;
 
 /* localdecomp:start func_L39_00692420 */
 /*
  * mp_challenges_screen_input: Handles one menu event for the CHALLENGES screen (screen 5,
- * vtable D_L39_0047C968) (msg is the event code) and returns 1 when used. The screen has three
+ * vtable `mp_challenges_screen_vtable`) (msg is the event code) and returns 1 when used. The screen has three
  * tabs (state 0 to 2) over lists of challenges. Cross (7) acts on the selected entry according
- * to the tab: state 4 and 1 accept or decline through the challenge calls (func_L39_006CF920,
- * func_L39_006CFAF0, func_L39_006CFCD0), after a confirmation box, while state 2 cancels one of
- * the player's own (func_L39_006D2FA0). Event 8 (Square) switches between the tabs. The helpers
- * func_L39_00692918, func_L39_00692C38 and func_L39_00692F20 refresh the three lists.
+ * to the tab: state 4 and 1 accept or decline through the challenge calls (`mp_clan_challenge`,
+ * `mp_clan_answer_challenge`, `mp_clan_revoke_challenge`), after a confirmation box, while state 2 cancels one of
+ * the player's own (`mp_clan_find_by_name`). Event 8 (Square) switches between the tabs. The helpers
+ * `mp_challenges_list_a_refresh`, `mp_challenges_list_b_refresh` and `mp_challenges_list_c_refresh` refresh the three lists.
  */
-extern char D_L39_00247DD8[];
-extern char D_L39_00247DE0[];
-extern char D_L39_00247DF8[];
-extern char D_L39_00247E08[];
-extern char D_L39_00247E20[];
-extern char D_L39_00247E38[];
-extern char D_L39_00247E78[];
-extern u8 D_L39_0047C920[];
+extern char mp_challenges_empty_text[];
+extern char mp_challenge_send_message[];
+extern char mp_challenge_accept_message[];
+extern char mp_challenge_leader_offline_format[];
+extern char mp_challenge_leader_must_start_format[];
+extern char mp_challenge_leader_must_start_text[];
+extern char mp_challenge_decline_message[];
+extern u8 mp_challenge_leaders_offline_text[];
 __asm__(".extern D_L39_00247914, 16");
 
 typedef struct S_00692420_obj S_00692420_obj;
@@ -97,42 +100,42 @@ typedef struct S_00692420_rec {
     s32 f1C;
 } S_00692420_rec;
 
-extern S_00692420_sda204 *D_001DC204_sda;
-extern s32 *D_L39_00247914;
+extern S_00692420_sda204 *mp_menu_manager_sda;
+extern s32 *mp_menu_manager;
 
-extern s32 func_00120048(char *, char *, ...);
-extern s32 func_001205B0(s32, char *);
-extern s32 func_L39_006928D0(void);
-extern void func_L39_00692918(void *);
-extern void func_L39_00692C38(void *);
-extern void func_L39_00692F20(void *);
-extern s32 func_L39_0068AEF8(void *, s32);
-extern S_00692420_rec *func_L39_006D2FA0(void *, s32);
-extern s32 func_L39_006CF920(void *, s32, char *);
-extern void func_L39_006CFAF0(void *, s32, s32, char *);
-extern void *func_L39_006D98C8(void *, s32);
-extern s32 func_L39_006872E8(s32 *, char *, u8 *, s32, s32, f32);
-extern void func_L39_0069B960(s32, s32, s32, s32, s32);
-extern void func_L39_006CFCD0(void *, s32);
+extern s32 mp_sprintf(char *, char *, ...);
+extern s32 mp_strcmp(s32, char *);
+extern s32 mp_challenges_screen_go_back(void);
+extern void mp_challenges_list_a_refresh(void *);
+extern void mp_challenges_list_b_refresh(void *);
+extern void mp_challenges_list_c_refresh(void *);
+extern s32 mp_menu_input(void *, s32);
+extern S_00692420_rec *mp_clan_find_by_name(void *, s32);
+extern s32 mp_clan_challenge(void *, s32, char *);
+extern void mp_clan_answer_challenge(void *, s32, s32, char *);
+extern void *mp_player_lookup_find_by_id(void *, s32);
+extern s32 mp_menu_message_box(s32 *, char *, u8 *, s32, s32, f32);
+extern void mp_create_prepare(s32, s32, s32, s32, s32);
+extern void mp_clan_revoke_challenge(void *, s32);
 
-s32 func_L39_00692420(S_00692420_self *menu, s32 event)
+s32 mp_challenges_screen_input(S_00692420_self *menu, s32 event)
 {
     char message[64];
-    M_006921E0 *clan;
+    ChallengesClanService *clan;
 
-    if (func_L39_006928D0() != 0) {
+    if (mp_challenges_screen_go_back() != 0) {
         return 1;
     }
-    func_L39_00692918(menu);
-    func_L39_00692C38(menu);
-    func_L39_00692F20(menu);
-    clan = D_L39_0024D760->mgr;
+    mp_challenges_list_a_refresh(menu);
+    mp_challenges_list_b_refresh(menu);
+    mp_challenges_list_c_refresh(menu);
+    clan = mp_lobby_context->mgr;
 
     if (clan->on != 0 && menu->sent_count < 16) {
         if (menu->name_field->f4 < 3) {
             menu->name_field->f60->f1C(menu->name_field, 3, 0);
         }
-        if (func_001205B0(menu->name_field->f60->fC4(menu->name_field), D_L39_00247DD8) != 0) {
+        if (mp_strcmp(menu->name_field->f60->fC4(menu->name_field), mp_challenges_empty_text) != 0) {
             if (menu->send_button->f4 < 3) {
                 menu->send_button->f60->f1C(menu->send_button, 3, 0);
             }
@@ -142,7 +145,7 @@ s32 func_L39_00692420(S_00692420_self *menu, s32 event)
             }
         }
     } else {
-        menu->name_field->f60->fB8(menu->name_field, D_L39_00247DD8);
+        menu->name_field->f60->fB8(menu->name_field, mp_challenges_empty_text);
         if (menu->name_field->f4 >= 3) {
             menu->name_field->f60->f1C(menu->name_field, 2, 0);
         }
@@ -151,7 +154,7 @@ s32 func_L39_00692420(S_00692420_self *menu, s32 event)
         }
     }
 
-    if (func_L39_0068AEF8(menu, event) == 1) {
+    if (mp_menu_input(menu, event) == 1) {
         return 1;
     }
     if (event == 7) {
@@ -160,9 +163,9 @@ s32 func_L39_00692420(S_00692420_self *menu, s32 event)
         s32 widget_index = menu->highlighted_widget;
         if (widget_index == 4) {
             s32 clan_name = menu->name_field->f60->fC4(menu->name_field);
-            if (func_001205B0(clan_name, D_L39_00247DD8) != 0) {
-                S_00692420_rec *other_clan = func_L39_006D2FA0(clan, clan_name);
-                if (other_clan != 0 && other_clan->f18 == 0 && func_L39_006CF920(clan, other_clan->f1C, D_L39_00247DE0) != 0) {
+            if (mp_strcmp(clan_name, mp_challenges_empty_text) != 0) {
+                S_00692420_rec *other_clan = mp_clan_find_by_name(clan, clan_name);
+                if (other_clan != 0 && other_clan->f18 == 0 && mp_clan_challenge(clan, other_clan->f1C, mp_challenge_send_message) != 0) {
                     menu->sent_dirty = 1;
                 }
             }
@@ -177,7 +180,7 @@ s32 func_L39_00692420(S_00692420_self *menu, s32 event)
                 challenge_id = menu->received_ids[row];
             }
             if (challenge_id >= 0) {
-                func_L39_006CFAF0(clan, challenge_id, 1, D_L39_00247DF8);
+                mp_clan_answer_challenge(clan, challenge_id, 1, mp_challenge_accept_message);
             }
             menu->received_dirty = 1;
             return 1;
@@ -193,17 +196,17 @@ s32 func_L39_00692420(S_00692420_self *menu, s32 event)
             if (menu->f140C[row] == 1) {
                 if (challenge_id >= 0) {
                     s32 contact_id = menu->f145C[row];
-                    if (func_L39_006D98C8(((S_00692420_glob *)D_L39_0024D760)->f48, contact_id) == 0) {
-                        func_00120048(message, D_L39_00247E08, menu->f149C[row]);
-                        func_L39_006872E8(D_L39_00247914, message, D_L39_0047C920, 4, 0, 0.6f);
+                    if (mp_player_lookup_find_by_id(((S_00692420_glob *)mp_lobby_context)->f48, contact_id) == 0) {
+                        mp_sprintf(message, mp_challenge_leader_offline_format, menu->f149C[row]);
+                        mp_menu_message_box(mp_menu_manager, message, mp_challenge_leaders_offline_text, 4, 0, 0.6f);
                     } else {
-                        func_L39_0069B960(D_001DC204_sda->f94, 3, challenge_id, menu->f141C[row], contact_id);
-                        D_L39_00247914[0x284 / 4] = 12;
+                        mp_create_prepare(mp_menu_manager_sda->f94, 3, challenge_id, menu->f141C[row], contact_id);
+                        mp_menu_manager[0x284 / 4] = 12;
                     }
                 }
             } else {
-                func_00120048(message, D_L39_00247E20, menu->f149C[row]);
-                func_L39_006872E8(D_L39_00247914, message, D_L39_00247E38, 4, 0, 0.6f);
+                mp_sprintf(message, mp_challenge_leader_must_start_format, menu->f149C[row]);
+                mp_menu_message_box(mp_menu_manager, message, mp_challenge_leader_must_start_text, 4, 0, 0.6f);
             }
             return 1;
         }
@@ -222,7 +225,7 @@ s32 func_L39_00692420(S_00692420_self *menu, s32 event)
                 challenge_id = menu->sent_ids[row];
             }
             if (challenge_id >= 0) {
-                func_L39_006CFCD0(clan, challenge_id);
+                mp_clan_revoke_challenge(clan, challenge_id);
                 menu->name_field->f60->fB8(menu->name_field, menu->sent_list->f60->f98(menu->sent_list));
             }
             menu->sent_dirty = 1;
@@ -237,7 +240,7 @@ s32 func_L39_00692420(S_00692420_self *menu, s32 event)
                 challenge_id = menu->received_ids[row];
             }
             if (challenge_id >= 0) {
-                func_L39_006CFAF0(clan, challenge_id, 3, D_L39_00247E78);
+                mp_clan_answer_challenge(clan, challenge_id, 3, mp_challenge_decline_message);
             }
             menu->received_dirty = widget_index;
             return 1;

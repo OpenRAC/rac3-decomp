@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_18.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L18_00351548 (src/levels/shared/L18_00351548.c): 60 Hz values (25, 60, pi/72 turn rate) */
@@ -9,23 +11,23 @@ extern void func_00388830(void *, void *, f32);
 typedef struct {
     f32 v[4];
 } __attribute__((aligned(16))) V_00350948;
-extern s32 func_L01_00417EA0(void);
-extern void func_L01_00437350(void *, s32, void *);
+extern s32 challenge_mode_active(void);
+extern void joint_layer_hook(void *, s32, void *);
 extern void func_00388B40(void *);
-extern void *func_L01_00438468(s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L18_003508B8(u8 *);
-extern s32 D_001D545C;
+extern void *class_vtable_get_kind0(s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void vehicle_align_to_up(u8 *);
+extern s32 level_current_us;
 extern s32 D_001D545C_00350948;
 __asm__(".extern D_001D545C_00350948, 16");
-extern u8 D_0014275B[];
-extern f32 D_L18_001DA938;
-extern f32 D_L18_002F1F70[];
-extern u128_t D_L18_001D9AA0 __attribute__((section(".sdata")));
-extern s32 D_L18_001D678C;
-extern V_00350948 D_L18_001DFDD0 __attribute__((section(".sdata")));
+extern u8 annihilation_alt_scale_flag_us[];
+extern f32 vehicle_health_scale_annihilation_alt_us;
+extern f32 vehicle_health_scale_by_level_us[];
+extern u128_t vehicle_default_up_us __attribute__((section(".sdata")));
+extern s32 level_custom_gravity_vehicle_us;
+extern V_00350948 vehicle_gravity_center_us __attribute__((section(".sdata")));
 
-void func_L18_00350948(void *arg) {
+void vehicle_state_init_us(void *arg) {
     u8 *o = arg;
     u8 *v = *(u8 **)(o + 0x68);
     f32 scale;
@@ -42,9 +44,9 @@ void func_L18_00350948(void *arg) {
     qzero(v + 0x2A0);
     qzero(v + 0x2B0);
     qzero(v + 0x3F0);
-    if (func_L01_00417EA0() != 0) {
-        level = D_001D545C;
-        scale = level == 7 && D_0014275B[0] ? D_L18_001DA938 : D_L18_002F1F70[level];
+    if (challenge_mode_active() != 0) {
+        level = level_current_us;
+        scale = level == 7 && annihilation_alt_scale_flag_us[0] ? vehicle_health_scale_annihilation_alt_us : vehicle_health_scale_by_level_us[level];
     }
     id = D_001D545C_00350948;
     if (id == 0x12) {
@@ -101,35 +103,35 @@ void func_L18_00350948(void *arg) {
     *(s32 *)(v + 0x3E8) = 0;
     for (i = 0; i < 2; i++) {
         if (v[0x91 + i * 0x40] == 0) {
-            func_L01_00437350(o, i + 4, v + 0x90 + i * 0x40);
+            joint_layer_hook(o, i + 4, v + 0x90 + i * 0x40);
         }
         if (v[0x111 + i * 0x40] == 0) {
-            func_L01_00437350(o, i + 2, v + 0x110 + i * 0x40);
+            joint_layer_hook(o, i + 2, v + 0x110 + i * 0x40);
         }
         if (v[0x191 + i * 0x40] == 0) {
-            func_L01_00437350(o, i + 9, v + 0x190 + i * 0x40);
+            joint_layer_hook(o, i + 9, v + 0x190 + i * 0x40);
         }
     }
     func_00388B40(v + 0x2D0);
-    *(u128_t *)(v + 0x3C0) = D_L18_001D9AA0;
-    *(s32 *)(v + 0x3BC) = D_L18_001D678C == 0;
+    *(u128_t *)(v + 0x3C0) = vehicle_default_up_us;
+    *(s32 *)(v + 0x3BC) = level_custom_gravity_vehicle_us == 0;
     if (*(s32 *)(v + 0x3BC) == 0) {
-        vec_sub_ab(&d, o + 0x10, &D_L18_001DFDD0);
+        vec_sub_ab(&d, o + 0x10, &vehicle_gravity_center_us);
         func_00388830(&d, &d, 1.0f);
         *(u128_t *)(v + 0x3C0) = *(u128_t *)&d;
-        func_L18_003508B8(o);
+        vehicle_align_to_up(o);
     }
     if (*(f32 *)(v + 0x444) <= 0.0f) {
         *(f32 *)(v + 0x444) = 3.0f;
     }
     if (*(s32 *)(v + 0x80) > 0) {
-        void *t = func_L01_00438468(0x19E1, 0x6C);
+        void *t = class_vtable_get_kind0(0x19E1, 0x6C);
         *(s32 *)(v + 0x80) = -1;
         v[0x8E] = 1;
         v[0x8F] = 9;
         ((void (*)(void *))(*(void **)t))(o);
     } else {
-        func_L01_00441FB8(o, 0, 1);
+        moby_set_state(o, 0, 1);
     }
     *(u128_t *)(v + 0x420) = *(u128_t *)(o + 0x10);
     *(u128_t *)(v + 0x2D0) = *(u128_t *)(o + 0xC0);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_11.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L11_003AE290 (src/levels/11_obani_moons/L11_003AE1B0.c) */
 #include "vu0.h"
@@ -7,7 +9,7 @@ extern s32 D_L11_001D6694_003AC568;
 /* localdecomp:start func_L11_003AC568 */
 typedef int q_3AE290 __attribute__((mode(TI)));
 extern s32 D_L11_001D6694_003AC568;
-extern u8 D_001D5470;
+extern u8 cheat_big_clank_us;
 
 extern u8 D_001D5545;
 typedef struct {
@@ -17,21 +19,21 @@ typedef struct {
     u8 pad0F0[0x20];
     u8 f110[0x250];
     s32 f360;
-} P_3AE290;
-extern P_3AE290 D_001A4BE0;
+} LookNpcHeroView;
+extern LookNpcHeroView hero_us;
 extern vu0_v4 D_L11_001E84E0_003AC568;
 extern u8 *D_L11_001DEE1C_003AC568;
 extern u8 D_L11_001E1780_003AC568[];
-extern s32 func_L01_004B6C68(void);
-extern void func_L11_003AC488(u8 *);
+extern s32 game_mode_in_cutscene(void);
+extern void cutscene_joint_scale_by_class_obani(u8 *);
 extern void func_003BFC18(void *, void *, s32);
-extern void func_L01_0044E358(void *, void *, void *);
+extern void matrix_align_to_down(void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BD360(void *);
-extern f32 func_L01_0040C018(void *, void *);
-extern void func_L01_00452F40(void *, s32);
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_set_triggered(void *, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern s32 func_00388398(void *);
 extern f32 func_00388800(void *, void *);
@@ -43,10 +45,10 @@ extern f32 func_00389380(f32, f32);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_003887A0(void *);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
-extern void func_L01_00444188(void *);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
+extern void moby_ground_probe(void *);
 
-void func_L11_003AC568(u8 *a0)
+void obani_look_at_hero_npc_update_us(u8 *a0)
 {
     u8 *v = *(u8 **)(a0 + 0x68);
     vu0_v4 tgt;
@@ -66,16 +68,16 @@ void func_L11_003AC568(u8 *a0)
         *(u16 *)(a0 + 0x34) |= 1;
         return;
     }
-    if (func_L01_004B6C68() == 0) {
+    if (game_mode_in_cutscene() == 0) {
         a0[0x31] = 1;
         *(u16 *)(a0 + 0x34) &= 0xFFFE;
     }
-    func_L11_003AC488(a0);
+    cutscene_joint_scale_by_class_obani(a0);
     switch (a0[0x20]) {
     case 0: {
         q_3AE290 qa, qb, qp;
         func_003BFC18(a0 + 0x10, &tgt, 0);
-        func_L01_0044E358(a0 + 0xC0, &tgt, &pos);
+        matrix_align_to_down(a0 + 0xC0, &tgt, &pos);
         func_00388830(&p0, a0 + 0xE0, 0.5f);
         func_00388830(&p1, a0 + 0xE0, -4.0f);
         __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(*(vu0_v4 *)(a0 + 0x10)));
@@ -88,9 +90,9 @@ void func_L11_003AC568(u8 *a0)
         if (func_003CE740(&p0, &p1, 2, (s32)a0, 0) != 0) {
             *(vu0_v4 *)(a0 + 0x10) = D_L11_001E84E0_003AC568;
             func_003BFC18(a0 + 0x10, &p2, 0);
-            func_L01_0044E358(a0 + 0xC0, &p2, &p3);
+            matrix_align_to_down(a0 + 0xC0, &p2, &p3);
         }
-        func_L01_00441FB8(a0, 1, -1);
+        moby_set_state(a0, 1, -1);
         if (D_001D5545 != 0) {
             func_003BD360(a0);
             return;
@@ -98,10 +100,10 @@ void func_L11_003AC568(u8 *a0)
         break;
     }
     case 1:
-        if (func_L01_0040C018(a0 + 0x10, D_001A4BE0.f80) < 100.0f) {
-            if (D_001A4BE0.f360 != 0) {
-                func_L01_00452F40(D_L11_001DEE1C_003AC568 + (*(s32 *)(v + 0x120) << 8), 1);
-                func_L01_00441FB8(a0, 2, -1);
+        if (vec_distance_squared(a0 + 0x10, hero_us.f80) < 100.0f) {
+            if (hero_us.f360 != 0) {
+                moby_set_triggered(D_L11_001DEE1C_003AC568 + (*(s32 *)(v + 0x120) << 8), 1);
+                moby_set_state(a0, 2, -1);
             }
         }
         break;
@@ -124,11 +126,11 @@ void func_L11_003AC568(u8 *a0)
     if (a0[0x43] == 0) {
         f32 ang;
         flag = 1;
-        if (func_00388800(a0 + 0x10, D_001A4BE0.f80) < 8.0f) {
-            ang = func_00388A28(D_001A4BE0.fE0.x - *(f32 *)(a0 + 0x10), D_001A4BE0.fE0.y - *(f32 *)(a0 + 0x14));
+        if (func_00388800(a0 + 0x10, hero_us.f80) < 8.0f) {
+            ang = func_00388A28(hero_us.fE0.x - *(f32 *)(a0 + 0x10), hero_us.fE0.y - *(f32 *)(a0 + 0x14));
             ang = func_00389468(*(f32 *)(a0 + 0xF8), ang);
             if (ang < 1.5707964f) {
-                if (0.01f < func_00388770(D_001A4BE0.f110)) {
+                if (0.01f < func_00388770(hero_us.f110)) {
                     *(s32 *)(v + 0x114) = 120;
                 } else {
                     func_00388398(v + 0x114);
@@ -140,7 +142,7 @@ void func_L11_003AC568(u8 *a0)
 z:
             if (*(s32 *)(v + 0x114) != 0) {
                 *(s32 *)(v + 0x114) = 0;
-                *(q_3AE290 *)(v + 0x100) = *(q_3AE290 *)&D_001A4BE0.fE0;
+                *(q_3AE290 *)(v + 0x100) = *(q_3AE290 *)&hero_us.fE0;
             }
         }
         if (func_00388398(v + 0x118) != 0) {
@@ -159,7 +161,7 @@ z:
         if (*(s32 *)(v + 0x114) != 0) {
             s0 = 0.04f;
             s1 = 0.3f;
-            *(q_3AE290 *)&tgt = *(q_3AE290 *)&D_001A4BE0.fE0;
+            *(q_3AE290 *)&tgt = *(q_3AE290 *)&hero_us.fE0;
         } else {
             tgt = *(vu0_v4 *)(v + 0x100);
         }
@@ -185,14 +187,14 @@ z:
         *(f32 *)(v + 0x68) = ang * 0.6f;
         *(f32 *)(v + 0xE8) = ang * 0.4f;
     }
-    if ((&D_001D5470)[1] != 0) {
+    if ((&cheat_big_clank_us)[1] != 0) {
         *(f32 *)(v + 0x70) = 2.75f;
     }
-    func_L01_0044B5C8(a0, v, 0, s0, s1);
-    func_L01_0044B5C8(a0, v + 0x80, 1, s0, s1);
+    joint_layer_drive(a0, v, 0, s0, s1);
+    joint_layer_drive(a0, v + 0x80, 1, s0, s1);
     if (a0[0x31] != 0) {
-        if (func_L01_0040C018(D_L11_001E1780_003AC568, a0 + 0x10) < 1024.0f) {
-            func_L01_00444188(a0);
+        if (vec_distance_squared(D_L11_001E1780_003AC568, a0 + 0x10) < 1024.0f) {
+            moby_ground_probe(a0);
             a0[0x6F] = 30;
         }
     }

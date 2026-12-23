@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 typedef struct S_00504410 {
     u8 pad[0x20];
@@ -23,7 +24,7 @@ typedef struct Type1 {
 /* from rac4-decomp's func_L00_005403B8, renamed */
 /* EVP_DecodeInit: Prepares a base64 decoding context: clears the pending count, the line number and the newline flag, and sets the line length to 30 bytes.
  * Parameter arg0 is the context. */
-void func_L39_005045A8(Type1 *ctx) {
+void EVP_DecodeInit(Type1 *ctx) {
     ctx->f5C = 0;
     ctx->f0 = 0;
     ctx->f58 = 0;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0051CEF8 (src/levels/shared/L39_0051CEF8.c) */
 /* localdecomp:start func_L39_0051CB88 */
@@ -9,7 +11,7 @@ typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0051CEF8;
 typedef struct {
     u8 pad0[0xAA];
     s16 type;
-} T_0051CEF8;
+} MorphCreatureTouchedMoby;
 
 typedef struct {
     u8 pad0[0x7C];
@@ -20,7 +22,7 @@ typedef struct {
     s32 f90;
     u8 pad94[0x8];
     s32 f9C;
-} P_0051CEF8;
+} MorphCreatureVars;
 
 typedef struct {
     u8 pad0[0x10];
@@ -35,18 +37,18 @@ typedef struct {
     u8 pad4C[0x14];
     u8 b60;
     u8 pad61[0x7];
-    P_0051CEF8 *pv;
+    MorphCreatureVars *pv;
     u8 pad6C[0x3];
     u8 b6F;
     u8 pad70[0x38];
     u8 bA8;
     u8 padA9[0x47];
     V4_0051CEF8 vF0;
-} M_0051CEF8;
+} MorphCreatureMoby;
 
 typedef struct {
     u8 pad0[0x240];
-    M_0051CEF8 *f240;
+    MorphCreatureMoby *f240;
     u8 pad244[0x10];
     s32 f254;
     u8 pad258[0x23];
@@ -58,7 +60,7 @@ typedef struct {
     s32 f1A4;
     u8 pad1A8[0x2C];
     s32 f1D4;
-} G_0051CEF8;
+} MorphCreaturePad;
 
 typedef struct {
     u8 pad0[0x20];
@@ -80,28 +82,28 @@ typedef struct {
     s32 f24D0;
     u8 pad24D4[0x5C];
     C_0051CEF8 *f2530;
-    G_0051CEF8 *f2534;
+    MorphCreaturePad *f2534;
     u8 pad2538[0x10];
     s32 f2548;
     u8 pad254C[0x27E4];
     V4_0051CEF8 v4D30;
-} Pl_0051CEF8;
+} MorphCreaturePlayer;
 
-typedef struct O_0051CEF8 O_0051CEF8;
+typedef struct MorphCreatureAttacker MorphCreatureAttacker;
 typedef struct {
     u8 pad0[0x1C];
-    s32 (*f1C)(O_0051CEF8 *, s32);
-} VT_0051CEF8;
-struct O_0051CEF8 {
+    s32 (*f1C)(MorphCreatureAttacker *, s32);
+} MorphCreatureAttackerVtbl;
+struct MorphCreatureAttacker {
     u32 f0;
     u8 pad4[0x10];
-    VT_0051CEF8 *vt;
+    MorphCreatureAttackerVtbl *vt;
 };
 
 typedef struct {
     u8 pad0[0x20];
-    T_0051CEF8 *f20;
-} H_0051CEF8;
+    MorphCreatureTouchedMoby *f20;
+} MorphCreatureHit;
 
 typedef struct {
     u32 f0;
@@ -112,20 +114,20 @@ typedef struct {
     I_0051CEF8 *f2D8;
     u8 pad2DC[0x34];
     f32 f310;
-} R_0051CEF8;
+} MorphCreatureVehicleGuber;
 
 typedef struct {
     V4_0051CEF8 a;
     V4_0051CEF8 b;
-} Q_0051CEF8;
+} MorphCreatureMove;
 
-extern Pl_0051CEF8 *D_L39_0024CF20[8] __attribute__((section(".sdata")));
+extern MorphCreaturePlayer *mp_player_objects_us[8] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024CF20, 32");
-extern u8 D_L39_0024DF80[];
-extern T_0051CEF8 *D_L39_0025F858 __attribute__((section(".data")));
-extern f32 D_L39_0024A970;
+extern u8 mp_game_cameras_us[];
+extern MorphCreatureTouchedMoby *coll_hit_moby_mp_us __attribute__((section(".data")));
+extern f32 morph_creature_move_speed_us;
 __asm__(".extern D_L39_0024A970, 4");
-extern f32 D_L39_0024A974;
+extern f32 morph_creature_accel_us;
 __asm__(".extern D_L39_0024A974, 4");
 extern f32 D_L39_0024A978_0051CB88;
 __asm__(".extern D_L39_0024A978_0051CB88, 4");
@@ -138,59 +140,59 @@ __asm__(".extern D_L39_0024A984_0051CB88, 4");
 extern f32 D_L39_0024A988_0051CB88;
 __asm__(".extern D_L39_0024A988_0051CB88, 4");
 
-extern void func_L39_0051D918(void *, s32, s32);
-extern void *func_L01_00444358(void *, s32, s32);
-extern O_0051CEF8 *func_L39_0061A728(void *);
-extern void func_L01_00444070(void *, f32);
+extern void mp_morph_creature_remove(void *, s32, s32);
+extern void *damage_queue_get(void *, s32, s32);
+extern MorphCreatureAttacker *moby_owner_guber(void *);
+extern void blob_shadow_add(void *, f32);
 extern s32 func_00388398(void *);
-extern void func_L39_0061E358(void *, s32, s32, s32);
+extern void hero_morph_end_send_mp(void *, s32, s32, s32);
 extern void func_00388BF0(void *, void *);
-extern f32 func_L01_0040C018(void *, void *);
-extern void func_L01_00444188(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L39_005B24C8(s32, s32);
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(void *);
+extern void moby_set_state(void *, s32, s32);
+extern s32 rand_int_mp_us(s32, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern s32 func_L39_005C2098(s32, s32);
-extern f32 func_L39_005B2510(f32, f32);
-extern s32 func_L01_003F9498(void *, s32, void *, f32);
-extern R_0051CEF8 *func_L39_0061B038(void *);
-extern void func_L39_00635C68(void *);
-extern s32 func_L39_005B2498(s32);
-extern void func_L39_00630530(void *, s32, f32);
-extern void func_L39_00630AC0(void *, s32, f32, f32, f32);
-extern void func_L39_00630DD8(void *, f32, f32);
-extern void func_L39_00630E28(void *, f32);
-extern s32 func_L39_00554508(void *, void *, void *, f32, f32, f32, f32);
+extern s32 hero_pad_button_for_mp_us(s32, s32);
+extern f32 rand_range_mp_us(f32, f32);
+extern s32 coll_sphere_push(void *, s32, void *, f32);
+extern MorphCreatureVehicleGuber *moby_get_guber(void *);
+extern void mp_hero_clear_move_speeds(void *);
+extern s32 rand_below_mp_us(s32);
+extern void hero_stick_move_mp(void *, s32, f32);
+extern void hero_turn_towards_mp_us(void *, s32, f32, f32, f32);
+extern void hero_approach_speed_mp(void *, f32, f32);
+extern void hero_set_velocity_mp(void *, f32);
+extern s32 moby_move_collide_mp(void *, void *, void *, f32, f32, f32, f32);
 extern f32 func_003BE7F0(void *, s32, void *, f32);
 extern void func_003886E8(void *, void *, f32);
-extern s32 func_L01_00452EC8(void *);
-extern void func_L39_0062DD00(void *);
-extern void func_L39_00638860(void *);
+extern s32 moby_state_entered(void *);
+extern void hero_l39_ground_probe_mp(void *);
+extern void hero_camera_publish_mp(void *);
 
-void func_L39_0051CB88(M_0051CEF8 *a0) {
-    P_0051CEF8 *pv = a0->pv;
-    Pl_0051CEF8 *pl = D_L39_0024CF20[pv->f9C];
-    O_0051CEF8 *o;
-    H_0051CEF8 *h;
-    R_0051CEF8 *r;
-    T_0051CEF8 *t;
+void mp_morph_creature_update(MorphCreatureMoby *a0) {
+    MorphCreatureVars *pv = a0->pv;
+    MorphCreaturePlayer *pl = mp_player_objects_us[pv->f9C];
+    MorphCreatureAttacker *o;
+    MorphCreatureHit *h;
+    MorphCreatureVehicleGuber *r;
+    MorphCreatureTouchedMoby *t;
     s32 bits;
     s32 m;
     u8 is_local;
     s32 res;
     f32 rnd;
-    Q_0051CEF8 q;
+    MorphCreatureMove q;
     V4_0051CEF8 d;
 
     if (pv->f84 > 0 || pl == 0 || pl->f2458 == 0) {
-        func_L39_0051D918(a0, pv->f84 == 2, pv->f84 == 3);
+        mp_morph_creature_remove(a0, pv->f84 == 2, pv->f84 == 3);
         return;
     }
     if (pl->b1A14 != 0) {
-        h = func_L01_00444358(a0, 0xB030001, 0);
+        h = damage_queue_get(a0, 0xB030001, 0);
         if (h != 0) {
             if (h->f20 != 0) {
-                o = func_L39_0061A728(h->f20);
+                o = moby_owner_guber(h->f20);
             } else {
                 o = 0;
             }
@@ -198,16 +200,16 @@ void func_L39_0051CB88(M_0051CEF8 *a0) {
                 || (h->f20 != 0 && h->f20->type == 0x18AB)) {
                 pl->f24CC = o != 0 ? o->f0 : 0xFFFFFFFF;
                 pl->f24D0 = -1;
-                func_L39_0061E358(pl, 0, 0, 0);
+                hero_morph_end_send_mp(pl, 0, 0, 0);
                 return;
             }
         }
     }
     a0->bA8 = 0xFF;
-    func_L01_00444070(a0, 0.5f);
+    blob_shadow_add(a0, 0.5f);
     func_00388398(&pv->f80);
     if (pv->f80 == 0 && pl != 0 && pl->b1A14 != 0) {
-        func_L39_0061E358(pl, 1, 0, 0);
+        hero_morph_end_send_mp(pl, 1, 0, 0);
         return;
     }
     is_local = pl->b1A14;
@@ -217,53 +219,53 @@ void func_L39_0051CB88(M_0051CEF8 *a0) {
         pl->vB0 = a0->vF0;
         pl->b1A0A = 2;
         func_00388BF0(pl->v20, &pl->vB0);
-        if (a0->b31 != 0 && func_L01_0040C018(D_L39_0024DF80, pos) < 144.0f) {
-            func_L01_00444188(a0);
+        if (a0->b31 != 0 && vec_distance_squared(mp_game_cameras_us, pos) < 144.0f) {
+            moby_ground_probe(a0);
             a0->b6F = 11;
         }
     } else {
-        if (a0->b31 != 0 && func_L01_0040C018(D_L39_0024DF80, &a0->pos) < 144.0f) {
-            func_L01_00444188(a0);
+        if (a0->b31 != 0 && vec_distance_squared(mp_game_cameras_us, &a0->pos) < 144.0f) {
+            moby_ground_probe(a0);
             a0->b6F = 11;
         }
     }
 
     switch (a0->b20) {
     case 0:
-        func_L01_00441FB8(a0, 1, -1);
+        moby_set_state(a0, 1, -1);
         break;
     case 1:
         a0->f48 = 1.0f;
         if (pl->f2534->f1D4 == 0) {
-            func_L01_00441FB8(a0, 4, -1);
-            pv->f90 = func_L39_005B24C8(400, 600);
+            moby_set_state(a0, 4, -1);
+            pv->f90 = rand_int_mp_us(400, 600);
             if (a0->b43 != 2) {
                 func_003BE4F0(a0, 2, 0, 4);
             }
             a0->f48 = D_L39_0024A978_0051CB88;
         } else {
-            m = func_L39_005C2098(0x40, 0);
+            m = hero_pad_button_for_mp_us(0x40, 0);
             bits = pl->f2534->f1A4;
             if (bits & m) {
-                func_L01_00441FB8(a0, 6, -1);
-                pv->f90 = func_L39_005B24C8(180, 360);
+                moby_set_state(a0, 6, -1);
+                pv->f90 = rand_int_mp_us(180, 360);
                 if (a0->b43 != 5) {
                     func_003BE4F0(a0, 5, 0, 4);
                 }
             } else if (bits & 0x80) {
-                func_L01_00441FB8(a0, 5, -1);
-                pv->f90 = func_L39_005B24C8(180, 360);
+                moby_set_state(a0, 5, -1);
+                pv->f90 = rand_int_mp_us(180, 360);
                 if (a0->b43 != 3) {
                     func_003BE4F0(a0, 3, 0, 10);
                 }
             } else if (bits & 0x20) {
-                func_L01_00441FB8(a0, 7, -1);
-                pv->f90 = func_L39_005B24C8(180, 360);
+                moby_set_state(a0, 7, -1);
+                pv->f90 = rand_int_mp_us(180, 360);
                 if (a0->b43 != 4) {
                     func_003BE4F0(a0, 4, 0, 10);
                 }
             } else if (a0->b60 & 2) {
-                rnd = func_L39_005B2510(0.0f, 100.0f);
+                rnd = rand_range_mp_us(0.0f, 100.0f);
                 if (0.0f <= rnd && rnd < 50.0f) {
                     if (a0->b43 != 0) {
                         func_003BE4F0(a0, 0, 0, 10);
@@ -278,103 +280,103 @@ void func_L39_0051CB88(M_0051CEF8 *a0) {
         }
         q.a = a0->pos;
         q.a.z += 0.5f;
-        if (func_L01_003F9498(&q.a, 4, a0, D_L39_0024A984_0051CB88) == 0) {
+        if (coll_sphere_push(&q.a, 4, a0, D_L39_0024A984_0051CB88) == 0) {
             break;
         }
-        t = D_L39_0025F858;
+        t = coll_hit_moby_mp_us;
         if (t == 0) {
             break;
         }
         if (t->type != 0x107C && t->type != 0x107E) {
             break;
         }
-        r = func_L39_0061B038(t);
+        r = moby_get_guber(t);
         if (fabs_asm(r->f310) > 0.05000000447034836f) {
             pl->f24CC = r->f2D8 != 0 ? r->f2D8->f0 : 0xFFFFFFFF;
             pl->f24D0 = -1;
-            func_L39_0061E358(pl, 0, 1, 0);
+            hero_morph_end_send_mp(pl, 0, 1, 0);
         }
         break;
     case 5:
-        func_L39_00635C68(pl);
+        mp_hero_clear_move_speeds(pl);
         if ((a0->b60 & 2) && a0->b43 != 3) {
             func_003BE4F0(a0, 3, 0, 10);
         }
         if (func_00388398(&pv->f90) != 0) {
-            func_L01_00441FB8(a0, 1, -1);
-            pv->f90 = func_L39_005B24C8(120, 600);
-            if (a0->b43 != func_L39_005B2498(2)) {
-                func_003BE4F0(a0, func_L39_005B2498(2), 0, 10);
+            moby_set_state(a0, 1, -1);
+            pv->f90 = rand_int_mp_us(120, 600);
+            if (a0->b43 != rand_below_mp_us(2)) {
+                func_003BE4F0(a0, rand_below_mp_us(2), 0, 10);
             }
         }
         break;
     case 6:
         if (a0->b60 & 2) {
-            func_L01_00441FB8(a0, 1, -1);
-            pv->f90 = func_L39_005B24C8(120, 600);
-            if (a0->b43 != func_L39_005B2498(2)) {
-                func_003BE4F0(a0, func_L39_005B2498(2), 0, 10);
+            moby_set_state(a0, 1, -1);
+            pv->f90 = rand_int_mp_us(120, 600);
+            if (a0->b43 != rand_below_mp_us(2)) {
+                func_003BE4F0(a0, rand_below_mp_us(2), 0, 10);
             }
         }
         do {
             goto tail4;
         } while (0);
     case 7:
-        func_L39_00635C68(pl);
+        mp_hero_clear_move_speeds(pl);
         if (a0->b60 & 2) {
-            func_L01_00441FB8(a0, 1, -1);
-            pv->f90 = func_L39_005B24C8(120, 600);
-            if (a0->b43 != func_L39_005B2498(2)) {
-                func_003BE4F0(a0, func_L39_005B2498(2), 0, 10);
+            moby_set_state(a0, 1, -1);
+            pv->f90 = rand_int_mp_us(120, 600);
+            if (a0->b43 != rand_below_mp_us(2)) {
+                func_003BE4F0(a0, rand_below_mp_us(2), 0, 10);
             }
         }
         break;
     case 4:
         if (pl->f2534->f1D4 != 0) {
-            func_L01_00441FB8(a0, 1, -1);
-            pv->f90 = func_L39_005B24C8(400, 600);
+            moby_set_state(a0, 1, -1);
+            pv->f90 = rand_int_mp_us(400, 600);
         }
         a0->f48 = D_L39_0024A978_0051CB88;
-        m = func_L39_005C2098(0x40, 0);
+        m = hero_pad_button_for_mp_us(0x40, 0);
         bits = pl->f2534->f1A4;
         if (bits & m) {
-            func_L01_00441FB8(a0, 6, -1);
-            pv->f90 = func_L39_005B24C8(180, 360);
+            moby_set_state(a0, 6, -1);
+            pv->f90 = rand_int_mp_us(180, 360);
             if (a0->b43 != 5) {
                 func_003BE4F0(a0, 5, 0, 10);
             }
         } else if (bits & 0x80) {
-            func_L01_00441FB8(a0, 5, -1);
-            pv->f90 = func_L39_005B24C8(180, 360);
+            moby_set_state(a0, 5, -1);
+            pv->f90 = rand_int_mp_us(180, 360);
             if (a0->b43 != 3) {
                 func_003BE4F0(a0, 3, 0, 10);
             }
         } else if (bits & 0x20) {
-            func_L01_00441FB8(a0, 7, -1);
-            pv->f90 = func_L39_005B24C8(180, 360);
+            moby_set_state(a0, 7, -1);
+            pv->f90 = rand_int_mp_us(180, 360);
             if (a0->b43 != 4) {
                 func_003BE4F0(a0, 4, 0, 10);
             }
         }
     tail4:
-        func_L39_00630530(pl, 0, D_L39_0024A970 * 0.016666668f);
-        func_L39_00630AC0(pl, 0, 0.1f, 0.25f, 0.2036217451f);
+        hero_stick_move_mp(pl, 0, morph_creature_move_speed_us * 0.016666668f);
+        hero_turn_towards_mp_us(pl, 0, 0.1f, 0.25f, 0.2036217451f);
         a0->vF0.z = pl->vB0.z;
-        func_L39_00630DD8(pl, D_L39_0024A974 * 0.0102777779f, D_L39_0024A974 * 0.008333334f);
-        func_L39_00630E28(pl, 99999.0f);
+        hero_approach_speed_mp(pl, morph_creature_accel_us * 0.0102777779f, morph_creature_accel_us * 0.008333334f);
+        hero_set_velocity_mp(pl, 99999.0f);
         vec_add_ba(&q.a, &a0->pos, &pl->v120);
         q.b = a0->pos;
         pv->f7C = -0.03333333507f;
         q.a.z += pv->f7C;
-        res = func_L39_00554508(a0, &q, pl, D_L39_0024A984_0051CB88, D_L39_0024A988_0051CB88, D_L39_0024A980_0051CB88, -1.0f);
+        res = moby_move_collide_mp(a0, &q, pl, D_L39_0024A984_0051CB88, D_L39_0024A988_0051CB88, D_L39_0024A980_0051CB88, -1.0f);
         if (res >= 3) {
-            func_L39_0061E358(pl, 0, 1, res == 4);
+            hero_morph_end_send_mp(pl, 0, 1, res == 4);
             return;
         }
         if (pv->f7C < 0.0f && (res == 0 || res == 1)) {
             if (D_L39_0024A97C_0051CB88 < a0->pos.z - func_003BE7F0(&a0->pos, 0, a0, 0.5f)) {
                 pv->f7C = 0.0f;
-                func_L01_00441FB8(a0, 3, -1);
+                moby_set_state(a0, 3, -1);
             }
         }
         if (pl->b1A14 == 0) {
@@ -384,15 +386,15 @@ void func_L39_0051CB88(M_0051CEF8 *a0) {
         }
         break;
     case 3:
-        if (func_L01_00452EC8(a0) != 0) {
+        if (moby_state_entered(a0) != 0) {
             pv->f7C = 0.0f;
         }
         pv->f7C -= 0.0027222223579883575f;
-        func_L39_00630530(pl, 0, D_L39_0024A970 * 0.5f * 0.016666668f);
-        func_L39_00630AC0(pl, 0, 0.1f, 0.25f, 0.2036217451f);
+        hero_stick_move_mp(pl, 0, morph_creature_move_speed_us * 0.5f * 0.016666668f);
+        hero_turn_towards_mp_us(pl, 0, 0.1f, 0.25f, 0.2036217451f);
         a0->vF0.z = pl->vB0.z;
-        func_L39_00630DD8(pl, D_L39_0024A974 * 0.0102777779f, D_L39_0024A974 * 0.008333334f);
-        func_L39_00630E28(pl, 99999.0f);
+        hero_approach_speed_mp(pl, morph_creature_accel_us * 0.0102777779f, morph_creature_accel_us * 0.008333334f);
+        hero_set_velocity_mp(pl, 99999.0f);
         vec_add_ba(&q.a, &a0->pos, &pl->v120);
         if (0.0f < pl->fFB4 && a0->pos.z - func_003BE7F0(&a0->pos, 0, 0, 0.5f) < 0.4f) {
             if (a0->b43 != 2) {
@@ -404,14 +406,14 @@ void func_L39_0051CB88(M_0051CEF8 *a0) {
             }
         }
         q.a.z += pv->f7C;
-        res = func_L39_00554508(a0, &q, pl, D_L39_0024A984_0051CB88, D_L39_0024A988_0051CB88, D_L39_0024A980_0051CB88, -1.0f);
+        res = moby_move_collide_mp(a0, &q, pl, D_L39_0024A984_0051CB88, D_L39_0024A988_0051CB88, D_L39_0024A980_0051CB88, -1.0f);
         if (res >= 3) {
-            func_L39_0061E358(pl, 0, 1, res == 4);
+            hero_morph_end_send_mp(pl, 0, 1, res == 4);
             return;
         }
         if (res == 2) {
             pv->f7C = 0.0f;
-            func_L01_00441FB8(a0, 0, -1);
+            moby_set_state(a0, 0, -1);
         }
         break;
     }
@@ -419,14 +421,14 @@ void func_L39_0051CB88(M_0051CEF8 *a0) {
     if (a0->b20 == 1 || a0->b20 == 7 || a0->b20 == 5) {
         if (D_L39_0024A97C_0051CB88 < a0->pos.z - func_003BE7F0(&a0->pos, 0, a0, 0.5f)) {
             pv->f7C = 0.0f;
-            func_L01_00441FB8(a0, 3, -1);
+            moby_set_state(a0, 3, -1);
         }
     }
     if (pl != 0) {
         pl->vA0 = a0->pos;
         pl->vB0 = a0->vF0;
-        func_L39_0062DD00(pl);
-        func_L39_00638860(pl);
+        hero_l39_ground_probe_mp(pl);
+        hero_camera_publish_mp(pl);
         pl->f2530->f240 = a0;
         pl->f2530->f254 = 0;
         pl->f2530->b27B = 1;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 typedef struct S_00504410 {
     u8 pad[0x20];
@@ -26,36 +28,36 @@ typedef struct {
     s32 f80;
     u8 pad84[0x88 - 0x84];
     s64 f88;
-} S_00504A58;
+} EvpCipherCtx;
 
-extern void *func_0011D534(void *, s32, s32);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void *func_L39_004BEED8(s32);
-extern void func_L39_004BEF28(void *);
+extern void *mp_memset(void *, s32, s32);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern void *CRYPTO_malloc(s32);
+extern void CRYPTO_free(void *);
 
 /* evp_ctx_set_cipher: Attaches a cipher to a context: clears and, when the size differs, frees the old per-cipher data block, allocates a new one of the cipher's context size (+0x1C) and clears it, stores the cipher, and resets the counters at +0x80 and +0x88. Returns 1, or 0 when out of memory (ERR reason 0x21).
  * Parameters: arg0 the context, arg1 the cipher. */
-s32 func_L39_00504A58(S_00504A58 *ctx, S_00504A58_B *cipher) {
+s32 evp_ctx_set_cipher(EvpCipherCtx *ctx, S_00504A58_B *cipher) {
     if (ctx->f0 != 0) {
         if (ctx->f78 != 0) {
-            func_0011D534(ctx->f78, 0, ctx->f74);
+            mp_memset(ctx->f78, 0, ctx->f74);
         }
         if (cipher == 0 || ctx->f74 != cipher->f1C) {
-            func_L39_004BEF28(ctx->f78);
+            CRYPTO_free(ctx->f78);
             ctx->f78 = 0;
         }
     }
     if (cipher != 0 && ctx->f78 == 0 && cipher->f1C > 0) {
-        ctx->f78 = func_L39_004BEED8(cipher->f1C);
+        ctx->f78 = CRYPTO_malloc(cipher->f1C);
         if (ctx->f78 == 0) {
-            func_L39_004BC6C8(6, 0x6E, 0x21, 0, 0);
+            ERR_put_error(6, 0x6E, 0x21, 0, 0);
             return 0;
         }
     }
     if (cipher != 0) {
         ctx->f74 = cipher->f1C;
         if (cipher->f1C > 0) {
-            func_0011D534(ctx->f78, 0, cipher->f1C);
+            mp_memset(ctx->f78, 0, cipher->f1C);
         }
         ctx->f0 = cipher;
     }

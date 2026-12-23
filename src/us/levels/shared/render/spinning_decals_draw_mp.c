@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_005FE358 (src/levels/shared/L39_005FE2E0.c) */
 /* localdecomp:start func_L39_005FBBC0 */
@@ -12,11 +14,11 @@ typedef struct {
     long r78;
     long c80;
     long c88;
-} S_005FE358;
+} SpinningDecalPacket;
 
 extern s32 D_L39_002412A8;
 __asm__(".extern D_L39_002412A8, 16");
-extern s32 D_L39_002412AC;
+extern s32 frame_count_mp_us;
 __asm__(".extern D_L39_002412AC, 16");
 extern s32 D_001D9928_sda_005FBBC0[2];
 __asm__(".extern D_001D9928_sda_005FBBC0, 8");
@@ -27,10 +29,10 @@ extern void func_00388BF0(void *, void *);
 extern void func_00388F08(void *, void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_003CD830(void *, void *, s32);
-extern long func_L39_00588720(s32);
+extern long texture_tex0_get_us(s32);
 
-void func_L39_005FBBC0(u8 *a0, u8 *a1, void *a2, s32 a3, f32 scale) {
-    S_005FE358 s;
+void spinning_decals_draw_mp_us(u8 *a0, u8 *a1, void *a2, s32 a3, f32 scale) {
+    SpinningDecalPacket s;
     u128_t m1[4];
     u128_t m2[4];
     f32 e1[4];
@@ -50,7 +52,7 @@ void func_L39_005FBBC0(u8 *a0, u8 *a1, void *a2, s32 a3, f32 scale) {
         e1[1] = func_00388A28(((f32 *)a1)[2], ((f32 *)a1)[0]);
         e1[2] = 0.0f;
         e1[3] = 0.0f;
-        r = (f32)(D_L39_002412AC % 180) * 6.2831855f / 180.0f;
+        r = (f32)(frame_count_mp_us % 180) * 6.2831855f / 180.0f;
         e2[0] = 0.0f;
         r = func_00389410(r);
         b = i & 1;
@@ -74,9 +76,9 @@ void func_L39_005FBBC0(u8 *a0, u8 *a1, void *a2, s32 a3, f32 scale) {
             }
         }
         if (a3) {
-            s.r78 = func_L39_00588720((i & 1) ? 0x57 : 0x58);
+            s.r78 = texture_tex0_get_us((i & 1) ? 0x57 : 0x58);
         } else {
-            s.r78 = func_L39_00588720((i & 1) ? 0x12 : 0x11);
+            s.r78 = texture_tex0_get_us((i & 1) ? 0x12 : 0x11);
         }
         s.c80 = 0xFF9000000260L;
         s.c88 = 0x8000000044L;

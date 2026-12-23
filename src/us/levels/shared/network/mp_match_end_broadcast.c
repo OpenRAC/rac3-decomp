@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00670C50 (src/levels/shared/L39_00670968.c) */
 /* localdecomp:start func_L39_0066E300 */
@@ -41,7 +42,7 @@ typedef struct {
     T8_00670C50 f50;
     T8_00670C50 f58;
     T8_00670C50 f60;
-} P_00670C50;
+} MpMatchEndMessage;
 
 typedef struct {
     u8 pad0[4];
@@ -54,18 +55,18 @@ typedef struct {
     u8 b7D4;
 } S_00670C50;
 
-extern S_00670C50 D_001A5E50;
+extern S_00670C50 mp_network_state_us;
 extern G_00670C50 D_L39_00352A40_0066E300;
 extern s32 D_L39_0024073C;
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
-extern void func_L39_0066E440(s32);
+extern void mp_match_finish_us(s32);
 
-/* When the global network state D_001A5E50 is active, packs a 0x68-byte message from the session
+/* When the global network state `mp_network_state_us` is active, packs a 0x68-byte message from the session
  * data (position fields, counters, three small byte blocks and two shorts from the linked struct),
- * sends it with func_0014AD08 if not blocked, then calls func_L39_0066E440. */
-void func_L39_0066E300(s32 arg0) {
-    P_00670C50 s;
-    if (D_001A5E50.b168 != 0) {
+ * sends it with func_0014AD08 if not blocked, then calls `mp_match_finish_us`. */
+void mp_match_end_broadcast_us(s32 arg0) {
+    MpMatchEndMessage s;
+    if (mp_network_state_us.b168 != 0) {
         s.bC = 0x82;
         s.bD = D_L39_00352A40_0066E300.bC;
         s.f4 = D_L39_00352A40_0066E300.f0;
@@ -79,10 +80,10 @@ void func_L39_0066E300(s32 arg0) {
         s.f50 = D_L39_00352A40_0066E300.f38;
         s.f58 = D_L39_00352A40_0066E300.f48;
         s.f60 = D_L39_00352A40_0066E300.f50;
-        if (D_001A5E50.w170 == 0) {
-            func_0014AD08(D_001A5E50.b7D4 | 0x40, D_001A5E50.w4, -1, D_L39_0024073C, 0x68, &s);
+        if (mp_network_state_us.w170 == 0) {
+            func_0014AD08(mp_network_state_us.b7D4 | 0x40, mp_network_state_us.w4, -1, D_L39_0024073C, 0x68, &s);
         }
-        func_L39_0066E440(arg0);
+        mp_match_finish_us(arg0);
     }
 }
 /* localdecomp:end func_L39_0066E300 */

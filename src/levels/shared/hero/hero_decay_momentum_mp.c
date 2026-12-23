@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0062D0C8 */
 /* log:
@@ -6,25 +9,25 @@
  */
 #include "vu0.h"
 
-extern f32 func_L39_006325D8(void *, void *);
-extern void func_L39_00632558(void *, void *, void *, f32);
-extern void func_L39_00632298(void *, void *, void *, f32);
+extern f32 hero_flat_length_mp(void *, void *);
+extern void hero_set_up_component_mp(void *, void *, void *, f32);
+extern void hero_set_flat_length_mp(void *, void *, void *, f32);
 
 /* Shortens the horizontal momentum kept at +0x190 by decel and adds what is left to the
    velocity; once it is under 0.001 the vector is cleared. */
-void func_L39_0062D0C8(u8 *hero, f32 decel) {
-    u8 *momentum = hero + 0x190;
-    f32 speed = func_L39_006325D8(hero, momentum);
+void hero_decay_momentum_mp(u8 *ratchet, f32 decel) {
+    u8 *momentum = ratchet + 0x190;
+    f32 speed = hero_flat_length_mp(ratchet, momentum);
     f32 new_speed;
 
     if (0.001f < speed) {
-        func_L39_00632558(hero, momentum, momentum, 0.0f);
+        hero_set_up_component_mp(ratchet, momentum, momentum, 0.0f);
         new_speed = speed - decel;
         if (new_speed < 0.0f) {
             new_speed = 0.0f;
         }
-        func_L39_00632298(hero, momentum, momentum, new_speed);
-        vec_add_ab(hero + 0x120, hero + 0x120, momentum);
+        hero_set_flat_length_mp(ratchet, momentum, momentum, new_speed);
+        vec_add_ab(ratchet + 0x120, ratchet + 0x120, momentum);
     } else {
         qzero(momentum);
     }
@@ -40,7 +43,7 @@ typedef union {
     q_0062D190 q;
     u8 b[8];
     u32 w[2];
-} Buf_0062D190;
+} HeroValueDecodeBuffer;
 
 typedef struct {
     u8 pad0[0x120];
@@ -74,40 +77,40 @@ typedef struct {
     u8 b1A06;
     u8 pad1A07[0x2534 - 0x1A07];
     s32 w2534;
-} G_0062D190;
+} HeroMp;
 
-extern u8 D_L39_004997E0[];
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038CED8(void *);
-extern void func_0038CFB8(void *, void *, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_0038CE68(void *, void *);
-extern f32 func_L39_00632818(void *, void *);
-extern s32 func_L01_004606E8(s32, s32, s32, s32);
-extern s32 func_L39_006212E8(void *);
-extern f32 func_L39_006325D8(void *, void *);
-extern void func_L39_00632558(void *, void *, void *, f32);
-extern void func_L39_00632298(void *, void *, void *, f32);
+extern u8 hero_value_decode_table[];
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern f32 vec_length_xy(void *);
+extern void set_vector_length_xy(void *, void *, f32);
+extern void vec_set_length(void *, void *, f32);
+extern f32 vec3_dot(void *, void *);
+extern f32 hero_forward_component_mp(void *, void *);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern s32 hero_held_item_mp(void *);
+extern f32 hero_flat_length_mp(void *, void *);
+extern void hero_set_up_component_mp(void *, void *, void *, f32);
+extern void hero_set_flat_length_mp(void *, void *, void *, f32);
 
 /* Steers the hero's velocity toward the stick's target (move angle and target speed, or the move
    vector under other gravity) by at most accel a tick, up to 3 times that when turning against
    it, and updates his current speed at +0xFB4. */
-void func_L39_0062D190(G_0062D190 *hero, f32 accel) {
+void hero_steer_velocity_mp(HeroMp *ratchet, f32 accel) {
     vu0_v4 target;
-    Buf_0062D190 tmp;
+    HeroValueDecodeBuffer tmp;
     vu0_v4 flat_velocity;
     f32 move_angle;
     f32 factor;
     f32 target_length;
     f32 velocity_length;
 
-    switch (hero->b1A06) {
+    switch (ratchet->b1A06) {
     case 0:
-        move_angle = hero->move_angle;
-        factor = hero->target_speed;
+        move_angle = ratchet->move_angle;
+        factor = ratchet->target_speed;
         {
-            u8 *handle = &hero->b19E6;
+            u8 *handle = &ratchet->b19E6;
             u32 value;
             if (*handle == 0) {
                 value = 0;
@@ -125,7 +128,7 @@ void func_L39_0062D190(G_0062D190 *hero, f32 accel) {
                 column = slot + 1;
                 out = tmp.b;
                 for (i = 0; i < 40; i += 5) {
-                    *out++ = D_L39_004997E0[column + ((rotation + i) & 7) * 255];
+                    *out++ = hero_value_decode_table[column + ((rotation + i) & 7) * 255];
                 }
                 accel = tmp.w[0] ^ (u32)handle;
                 word = tmp.w[1] ^ accel;
@@ -133,13 +136,13 @@ void func_L39_0062D190(G_0062D190 *hero, f32 accel) {
                 tmp.w[1] = word;
                 value = word;
             }
-            if ((value ^ 4) == 0 && hero->h1534 != 0 && hero->b216 != 0) {
+            if ((value ^ 4) == 0 && ratchet->h1534 != 0 && ratchet->b216 != 0) {
                 factor = 0.10000001f;
             }
         }
-        if (hero->h2DA != 0) {
+        if (ratchet->h2DA != 0) {
             {
-                u8 *handle = &hero->b19E4;
+                u8 *handle = &ratchet->b19E4;
                 u32 value;
                 if (*handle == 0) {
                     value = 0;
@@ -157,7 +160,7 @@ void func_L39_0062D190(G_0062D190 *hero, f32 accel) {
                     column = slot + 1;
                     out = tmp.b;
                     for (i = 0; i < 40; i += 5) {
-                        *out++ = D_L39_004997E0[column + ((rotation + i) & 7) * 255];
+                        *out++ = hero_value_decode_table[column + ((rotation + i) & 7) * 255];
                     }
                     accel = tmp.w[0] ^ (u32)handle;
                     word = tmp.w[1] ^ accel;
@@ -170,12 +173,12 @@ void func_L39_0062D190(G_0062D190 *hero, f32 accel) {
                 }
             }
         }
-        target.x = func_0038D098(move_angle) * factor;
-        target.y = func_0038D0B0(move_angle) * factor;
-        target.z = hero->velocity.z;
-        factor = -(hero->velocity.x * target.x + hero->velocity.y * target.y);
-        target_length = func_0038CED8(&target);
-        velocity_length = func_0038CED8(&hero->velocity);
+        target.x = fast_cos(move_angle) * factor;
+        target.y = fast_sin(move_angle) * factor;
+        target.z = ratchet->velocity.z;
+        factor = -(ratchet->velocity.x * target.x + ratchet->velocity.y * target.y);
+        target_length = vec_length_xy(&target);
+        velocity_length = vec_length_xy(&ratchet->velocity);
         if (target_length == 0.0f || velocity_length == 0.0f) {
             factor = 0.0f;
         } else {
@@ -190,18 +193,18 @@ void func_L39_0062D190(G_0062D190 *hero, f32 accel) {
         if (factor < 1.0f) {
             factor = 1.0f;
         }
-        vec_sub_ab(&target, &target, &hero->velocity);
+        vec_sub_ab(&target, &target, &ratchet->velocity);
         accel *= factor;
-        if (accel < func_0038CED8(&target)) {
-            func_0038CFB8(&target, &target, accel);
+        if (accel < vec_length_xy(&target)) {
+            set_vector_length_xy(&target, &target, accel);
         }
-        vec_add_ab(&hero->velocity, &hero->velocity, &target);
-        tmp.q = hero->q15A0;
-        hero->speed = hero->f1A8 - func_L39_00632818(hero, &tmp);
-        if (hero->h3E4 != 0 ||
-            (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->w2534) != 0 && func_L39_006212E8(hero) != 10)) {
+        vec_add_ab(&ratchet->velocity, &ratchet->velocity, &target);
+        tmp.q = ratchet->q15A0;
+        ratchet->speed = ratchet->f1A8 - hero_forward_component_mp(ratchet, &tmp);
+        if (ratchet->h3E4 != 0 ||
+            (ratchet->w1310 == 1 && pad_pressed_within(0x28, 2, 0, ratchet->w2534) != 0 && hero_held_item_mp(ratchet) != 10)) {
             {
-                u8 *handle = &hero->b19E4;
+                u8 *handle = &ratchet->b19E4;
                 u32 value;
                 if (*handle == 0) {
                     value = 0;
@@ -219,7 +222,7 @@ void func_L39_0062D190(G_0062D190 *hero, f32 accel) {
                     column = slot + 1;
                     out = tmp.b;
                     for (i = 0; i < 40; i += 5) {
-                        *out++ = D_L39_004997E0[column + ((rotation + i) & 7) * 255];
+                        *out++ = hero_value_decode_table[column + ((rotation + i) & 7) * 255];
                     }
                     accel = tmp.w[0] ^ (u32)handle;
                     word = tmp.w[1] ^ accel;
@@ -228,21 +231,21 @@ void func_L39_0062D190(G_0062D190 *hero, f32 accel) {
                     value = word;
                 }
                 if ((value ^ 0x10) != 0) {
-                    hero->speed = hero->f1A4;
+                    ratchet->speed = ratchet->f1A4;
                 }
             }
         }
         break;
     case 1:
     case 2:
-        tmp.q = hero->move_vector;
-        factor = hero->target_speed;
-        func_L39_00632558(hero, &target, &tmp, 0.0f);
-        func_0038CF68(&target, &target, factor);
-        func_L39_00632558(hero, &flat_velocity, &hero->velocity, 0.0f);
-        factor = -func_0038CE68(&flat_velocity, &target);
-        target_length = func_L39_006325D8(hero, &target);
-        velocity_length = func_L39_006325D8(hero, &hero->velocity);
+        tmp.q = ratchet->move_vector;
+        factor = ratchet->target_speed;
+        hero_set_up_component_mp(ratchet, &target, &tmp, 0.0f);
+        vec_set_length(&target, &target, factor);
+        hero_set_up_component_mp(ratchet, &flat_velocity, &ratchet->velocity, 0.0f);
+        factor = -vec3_dot(&flat_velocity, &target);
+        target_length = hero_flat_length_mp(ratchet, &target);
+        velocity_length = hero_flat_length_mp(ratchet, &ratchet->velocity);
         if (target_length == 0.0f || velocity_length == 0.0f) {
             factor = 0.0f;
         } else {
@@ -257,19 +260,19 @@ void func_L39_0062D190(G_0062D190 *hero, f32 accel) {
         if (factor < 1.0f) {
             factor = 1.0f;
         }
-        vec_sub_ab(&target, &target, &hero->velocity);
-        func_L39_00632558(hero, &target, &target, 0.0f);
+        vec_sub_ab(&target, &target, &ratchet->velocity);
+        hero_set_up_component_mp(ratchet, &target, &target, 0.0f);
         accel *= factor;
-        if (accel < func_L39_006325D8(hero, &target)) {
-            func_L39_00632298(hero, &target, &target, accel);
+        if (accel < hero_flat_length_mp(ratchet, &target)) {
+            hero_set_flat_length_mp(ratchet, &target, &target, accel);
         }
-        vec_add_ab(&hero->velocity, &hero->velocity, &target);
-        hero->speed = hero->f1A8;
-        if (hero->h3E4 != 0 ||
-            (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->w2534) != 0 && func_L39_006212E8(hero) != 10)) {
+        vec_add_ab(&ratchet->velocity, &ratchet->velocity, &target);
+        ratchet->speed = ratchet->f1A8;
+        if (ratchet->h3E4 != 0 ||
+            (ratchet->w1310 == 1 && pad_pressed_within(0x28, 2, 0, ratchet->w2534) != 0 && hero_held_item_mp(ratchet) != 10)) {
             {
-                u8 *handle = &hero->b19E4;
-                Buf_0062D190 tmp;
+                u8 *handle = &ratchet->b19E4;
+                HeroValueDecodeBuffer tmp;
                 u32 value;
                 if (*handle == 0) {
                     value = 0;
@@ -287,7 +290,7 @@ void func_L39_0062D190(G_0062D190 *hero, f32 accel) {
                     column = slot + 1;
                     out = tmp.b;
                     for (i = 0; i < 40; i += 5) {
-                        *out++ = D_L39_004997E0[column + ((rotation + i) & 7) * 255];
+                        *out++ = hero_value_decode_table[column + ((rotation + i) & 7) * 255];
                     }
                     accel = tmp.w[0] ^ (u32)handle;
                     word = tmp.w[1] ^ accel;
@@ -296,7 +299,7 @@ void func_L39_0062D190(G_0062D190 *hero, f32 accel) {
                     value = word;
                 }
                 if ((value ^ 0x10) != 0) {
-                    hero->speed = hero->f1A4;
+                    ratchet->speed = ratchet->f1A4;
                 }
             }
         }

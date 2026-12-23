@@ -1,3 +1,5 @@
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L39_005C94D0 (src/levels/shared/L39_005C94D0.c). */
 #include "common.h"
 #include "vu0.h"
@@ -16,18 +18,18 @@ typedef struct {
     f32 fC;
     f32 pos[4] __attribute__((aligned(16)));
     S_005C94D0_v v;
-} S_005C94D0;
-extern vu0_q D_L39_0025F860;
-extern s32 D_L39_00242B3C;
+} StickOnHitParticle;
+extern vu0_q coll_hit_point_mp_us;
+extern s32 non_flat_gravity_mp_us;
 __asm__(".extern D_L39_00242B3C, 16");
 
-void func_L39_005C7158(S_005C94D0 *o) {
+void particle_update_stick_on_hit_mp_us(StickOnHitParticle *o) {
     extern s32 func_003CE740(void *, void *, s32, void *, s32);
-    extern void func_L39_005BA378(void *, void *, s32);
+    extern void gravity_up_at_mp(void *, void *, s32);
     extern void func_003886E8(f32 *, f32 *, f32);
     extern s32 func_003883C8(void *);
     extern void func_003C7CE0(void *);
-    extern s32 func_L01_00445B88(f32, f32, f32, f32);
+    extern s32 colour_from_floats(f32, f32, f32, f32);
     S_005C94D0_v *v;
     f32 *p;
     f32 a, b, c;
@@ -54,14 +56,14 @@ void func_L39_005C7158(S_005C94D0 *o) {
         if (v->x0 != 0.0f || v->x4 != 0.0f || v->x8 != 0.0f) {
             p = o->pos;
             if (func_003CE740(p, newpos, 6, 0, 0) != 0) {
-                *(vu0_q *)o->pos = D_L39_0025F860;
+                *(vu0_q *)o->pos = coll_hit_point_mp_us;
                 qzero(v);
                 o->fC = o->fC + o->fC;
             } else {
-                s32 flag = D_L39_00242B3C;
+                s32 flag = non_flat_gravity_mp_us;
                 *(vu0_q *)o->pos = *(vu0_q *)newpos;
                 if (flag != 0) {
-                    func_L39_005BA378(p, tmp, 0);
+                    gravity_up_at_mp(p, tmp, 0);
                     if (v->xC != 0.0f) {
                         func_003886E8(tmp, tmp, -v->xC);
                         vec_add_ab(v, v, tmp);
@@ -111,7 +113,7 @@ void func_L39_005C7158(S_005C94D0 *o) {
         if (v->f1C < 0.0f) {
             v->f1C = 0.0f;
         }
-        o->f4 = func_L01_00445B88(a, b, c, v->f1C);
+        o->f4 = colour_from_floats(a, b, c, v->f1C);
         if (neg > 0) {
             v->f10 = -a;
             v->f14 = -b;

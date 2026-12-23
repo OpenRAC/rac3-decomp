@@ -1,9 +1,12 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_006932E8 */
 /*
  * mp_clan_screen_init: Constructor of the CLAN MEMBERS and CLAN STATS screen (screen 6, vtable
- * D_L39_0047CA68). Runs the menu base constructor, sets the vtable and arena and builds its
+ * `mp_clan_screen_vtable`). Runs the menu base constructor, sets the vtable and arena and builds its
  * items (the clan's name heading, the member list and stats rows: texts 0xFC6, 0xF8A, 0x1101,
  * 0x1654, 0x1334, 0x1336, 0x1691, 0x1171, 0x1172, 0x1395 and 0x1010) into widgets through
  * mp_menu_build_items.
@@ -15,70 +18,70 @@ typedef struct {
     /* 0x3C */ f32 y;
     /* 0x40 */ f32 w;
     /* 0x44 */ f32 h;
-} Base_006932E8;
+} MpClanMembersItem;
 
 typedef struct {
-    Base_006932E8 b;
+    MpClanMembersItem b;
     u8 pad48[8];
-} Plain_006932E8;
+} MpClanMembersLabelItem;
 
 typedef struct {
-    Base_006932E8 b;
+    MpClanMembersItem b;
     s32 f48, f4C, f50, f54, f58, f5C, f60, f64;
     u8 pad68[8];
-} List_006932E8;
+} MpClanMembersListItem;
 
 typedef struct {
-    Base_006932E8 b;
+    MpClanMembersItem b;
     char text[0x50];
     u8 pad98[8];
-} Text_006932E8;
+} MpClanMembersTextItem;
 
 typedef struct {
-    Base_006932E8 b;
+    MpClanMembersItem b;
     char text[0x400];
     u8 pad448[8];
-} Big_006932E8;
+} MpClanMembersLongTextItem;
 
 typedef struct {
-    Base_006932E8 b;
+    MpClanMembersItem b;
     s32 f48;
     s32 count;
-    Base_006932E8 *items[12];
+    MpClanMembersItem *items[12];
     u8 pad80[0x150];
-} Page_006932E8;
+} MpClanMembersPageItem;
 
-extern char D_L39_00247EE0[];
-extern u8 D_L39_0047CA68[];
-extern void *func_L39_00688388(void *);
-extern s32 func_00381FF0(s32);
-extern void func_L39_0068CD28(u8 *, s32, f32, f32, f32, f32);
-extern void func_00120D28(s32, s32, s32);
-extern void func_L39_00689670(void *, void *);
+extern char mp_clan_screen_blank_text[];
+extern u8 mp_clan_screen_vtable[];
+extern void *mp_menu_init(void *);
+extern s32 text_get(s32);
+extern void mp_menu_item_init(u8 *, s32, f32, f32, f32, f32);
+extern void mp_strncpy(s32, s32, s32);
+extern void mp_menu_build_items(void *, void *);
 
 
 /* The menu items are C++ objects built on the stack; their constructors are inlined here.
- * Base: type 0, then the shared init (func_L39_0068CD28). */
-static __inline__ void base_006932E8(Base_006932E8 *item, s32 label, f32 x, f32 y, f32 width, f32 height)
+ * Base: type 0, then the shared init (`mp_menu_item_init`). */
+static __inline__ void base_006932E8(MpClanMembersItem *item, s32 label, f32 x, f32 y, f32 width, f32 height)
 {
     item->type = 0;
-    func_L39_0068CD28((u8 *)item, label, x, y, width, height);
+    mp_menu_item_init((u8 *)item, label, x, y, width, height);
 }
 
 /* Initializes a plain label (type 1). */
-static __inline__ void plain_006932E8(Plain_006932E8 *item, s32 label, f32 x, f32 y, f32 width, f32 height)
+static __inline__ void plain_006932E8(MpClanMembersLabelItem *item, s32 label, f32 x, f32 y, f32 width, f32 height)
 {
     base_006932E8(&item->b, label, x, y, width, height);
     item->b.type = 1;
 }
 
 /* Initializes a text item (type 7) with up to 0x4F characters or an empty string. */
-static __inline__ void text_006932E8(Text_006932E8 *item, s32 label, f32 x, f32 y, f32 width, f32 height, char *initial_text)
+static __inline__ void text_006932E8(MpClanMembersTextItem *item, s32 label, f32 x, f32 y, f32 width, f32 height, char *initial_text)
 {
     base_006932E8(&item->b, label, x, y, width, height);
     item->b.type = 7;
     if (initial_text != 0) {
-        func_00120D28((s32)item->text, (s32)initial_text, 0x4F);
+        mp_strncpy((s32)item->text, (s32)initial_text, 0x4F);
         item->text[0x4F] = 0;
     } else {
         item->text[0] = 0;
@@ -86,21 +89,21 @@ static __inline__ void text_006932E8(Text_006932E8 *item, s32 label, f32 x, f32 
 }
 
 /* Initializes a long text item (type 9) with up to 0x3FF characters or an empty string. */
-static __inline__ void big_006932E8(Big_006932E8 *item, s32 label, f32 x, f32 y, f32 width, f32 height, char *initial_text)
+static __inline__ void big_006932E8(MpClanMembersLongTextItem *item, s32 label, f32 x, f32 y, f32 width, f32 height, char *initial_text)
 {
     base_006932E8(&item->b, label, x, y, width, height);
     item->b.type = 9;
     if (initial_text == 0) {
         item->text[0] = 0;
     } else {
-        func_00120D28((s32)item->text, (s32)initial_text, 0x3FF);
+        mp_strncpy((s32)item->text, (s32)initial_text, 0x3FF);
         item->text[0x3FF] = 0;
     }
 }
 
 /* Initializes a scrolling list (type 5) with the requested number of visible rows and the
    initial selection. */
-static __inline__ void list_006932E8(List_006932E8 *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 visible_rows, s32 selected_row)
+static __inline__ void list_006932E8(MpClanMembersListItem *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 visible_rows, s32 selected_row)
 {
     base_006932E8(&item->b, label, x, y, width, height);
     item->b.type = 5;
@@ -115,7 +118,7 @@ static __inline__ void list_006932E8(List_006932E8 *item, s32 label, f32 x, f32 
 }
 
 /* Initializes an empty menu page with unit width and height. */
-static __inline__ void page_006932E8(Page_006932E8 *page)
+static __inline__ void page_006932E8(MpClanMembersPageItem *page)
 {
     base_006932E8(&page->b, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->f48 = 0x2E;
@@ -126,41 +129,41 @@ static __inline__ void page_006932E8(Page_006932E8 *page)
     page->b.h = 1.0f;
 }
 
-void *func_L39_006932E8(u8 *menu)
+void *mp_clan_screen_init(u8 *menu)
 {
-    Plain_006932E8 title;
-    List_006932E8 member_list;
-    Text_006932E8 t0;
-    Text_006932E8 t1;
-    Plain_006932E8 h0;
-    Text_006932E8 t2;
-    Text_006932E8 t3;
-    Text_006932E8 t4;
-    Plain_006932E8 h1;
-    Plain_006932E8 h2;
-    Plain_006932E8 h3;
-    Big_006932E8 long_text;
-    Page_006932E8 page;
+    MpClanMembersLabelItem title;
+    MpClanMembersListItem member_list;
+    MpClanMembersTextItem t0;
+    MpClanMembersTextItem t1;
+    MpClanMembersLabelItem h0;
+    MpClanMembersTextItem t2;
+    MpClanMembersTextItem t3;
+    MpClanMembersTextItem t4;
+    MpClanMembersLabelItem h1;
+    MpClanMembersLabelItem h2;
+    MpClanMembersLabelItem h3;
+    MpClanMembersLongTextItem long_text;
+    MpClanMembersPageItem page;
 
-    func_L39_00688388(menu);
+    mp_menu_init(menu);
     *(u8 **)(menu + 0x2A4) = menu + 0x3D8;
-    *(u8 **)(menu + 0x60) = D_L39_0047CA68;
+    *(u8 **)(menu + 0x60) = mp_clan_screen_vtable;
 
-    plain_006932E8(&title, func_00381FF0(0xFC6), 0.274f, 0.17499998f, 0.32500002f, 0.05f);
+    plain_006932E8(&title, text_get(0xFC6), 0.274f, 0.17499998f, 0.32500002f, 0.05f);
 
-    list_006932E8(&member_list, (s32)D_L39_00247EE0, 0.274f, 0.525f, 0.32500002f, 0.6500001f, 13, -1);
+    list_006932E8(&member_list, (s32)mp_clan_screen_blank_text, 0.274f, 0.525f, 0.32500002f, 0.6500001f, 13, -1);
 
-    text_006932E8(&t0, func_00381FF0(0xF8A), 0.48550004f, 0.17316666f, 0.405f, 0.05f, D_L39_00247EE0);
-    text_006932E8(&t1, func_00381FF0(0x1101), 0.48550004f, 0.2195f, 0.405f, 0.05f, D_L39_00247EE0);
-    plain_006932E8(&h0, func_00381FF0(0x1654), 0.688f, 0.26583335f, 0.405f, 0.05f);
-    text_006932E8(&t2, func_00381FF0(0x1334), 0.48550004f, 0.31216666f, 0.405f, 0.05f, D_L39_00247EE0);
-    text_006932E8(&t3, func_00381FF0(0x1336), 0.48550004f, 0.3585f, 0.405f, 0.05f, D_L39_00247EE0);
-    text_006932E8(&t4, func_00381FF0(0x1691), 0.48550004f, 0.40483335f, 0.405f, 0.05f, D_L39_00247EE0);
-    plain_006932E8(&h1, func_00381FF0(0x1171), 0.688f, 0.47999996f, 0.405f, 0.05f);
-    plain_006932E8(&h2, func_00381FF0(0x1172), 0.688f, 0.525f, 0.405f, 0.05f);
-    plain_006932E8(&h3, func_00381FF0(0x1395), 0.688f, 0.57f, 0.405f, 0.05f);
+    text_006932E8(&t0, text_get(0xF8A), 0.48550004f, 0.17316666f, 0.405f, 0.05f, mp_clan_screen_blank_text);
+    text_006932E8(&t1, text_get(0x1101), 0.48550004f, 0.2195f, 0.405f, 0.05f, mp_clan_screen_blank_text);
+    plain_006932E8(&h0, text_get(0x1654), 0.688f, 0.26583335f, 0.405f, 0.05f);
+    text_006932E8(&t2, text_get(0x1334), 0.48550004f, 0.31216666f, 0.405f, 0.05f, mp_clan_screen_blank_text);
+    text_006932E8(&t3, text_get(0x1336), 0.48550004f, 0.3585f, 0.405f, 0.05f, mp_clan_screen_blank_text);
+    text_006932E8(&t4, text_get(0x1691), 0.48550004f, 0.40483335f, 0.405f, 0.05f, mp_clan_screen_blank_text);
+    plain_006932E8(&h1, text_get(0x1171), 0.688f, 0.47999996f, 0.405f, 0.05f);
+    plain_006932E8(&h2, text_get(0x1172), 0.688f, 0.525f, 0.405f, 0.05f);
+    plain_006932E8(&h3, text_get(0x1395), 0.688f, 0.57f, 0.405f, 0.05f);
 
-    big_006932E8(&long_text, (s32)D_L39_00247EE0, 0.688f, 0.734f, 0.405f, 0.20699999f, (char *)func_00381FF0(0x1010));
+    big_006932E8(&long_text, (s32)mp_clan_screen_blank_text, 0.688f, 0.734f, 0.405f, 0.20699999f, (char *)text_get(0x1010));
 
     page_006932E8(&page);
     page.items[0] = &title.b;
@@ -176,7 +179,7 @@ void *func_L39_006932E8(u8 *menu)
     page.items[10] = &h3.b;
     page.items[11] = &long_text.b;
     page.count = 12;
-    func_L39_00689670(menu, &page);
+    mp_menu_build_items(menu, &page);
     return menu;
 }
 /* localdecomp:end func_L39_006932E8 */

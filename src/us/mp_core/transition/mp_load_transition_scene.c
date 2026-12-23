@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
 /* NTSC-U version of func_00294A58 (src/mp_core/transition/scene.c): 5 -> 6 */
 
@@ -25,10 +26,10 @@ typedef struct {
     s32 f0; s32 f4; s32 f8; u8 pC[4]; s32 f10; s32 f14; s32 f18; s32 f1C; s32 f20; s32 f24; s32 f28; u8 p2C[4];
     s32 f30; u8 p34[4]; s32 f38; s32 f3C; s32 f40; s32 f44; s32 f48; s32 f4C; s32 f50; s32 f54; s32 f58;
     s32 f5C; s32 f60; s32 f64; s32 f68; u8 p6C[0x28]; s32 f94; s32 f98;
-} Hdr_0060AE30;
-typedef struct { s32 f0; u16 f4; u8 p6[0xA]; } Tex_0060AE30;
-typedef struct { s32 f0; s32 f4; s32 f8; u8 pC[4]; u8 f10[0x10]; } Obj_0060AE30;
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; f32 f18; f32 f1C; f32 f20; f32 f24; } Env_0060AE30;
+} TransitionSceneHeaderMp;
+typedef struct { s32 f0; u16 f4; u8 p6[0xA]; } TransitionTextureEntryMp;
+typedef struct { s32 f0; s32 f4; s32 f8; u8 pC[4]; u8 f10[0x10]; } TransitionMobyClassEntryMp;
+typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; f32 f18; f32 f1C; f32 f20; f32 f24; } TransitionFogSettingsMp;
 
 extern f32 D_U_00244390[] __attribute__((section(".sdata")));
 __asm__(".extern D_U_00244390, 16");
@@ -37,10 +38,10 @@ __asm__(".extern D_U_00244398, 16");
 extern s32 D_U_00240470;
 extern s32 D_U_00240474;
 extern s32 D_U_00247680[];
-typedef struct { u8 p0[0x20]; s32 f20; u8 p24[0x10]; s32 f34; } G_001FC450_0060AE30;
-extern G_001FC450_0060AE30 D_U_001FC5D0;
-typedef struct { u8 p0[0x2E]; s16 f2E; u8 p30[8]; unsigned long f38; } G_001FC340_0060AE30;
-extern G_001FC340_0060AE30 D_U_001FC4C0;
+typedef struct { u8 p0[0x20]; s32 f20; u8 p24[0x10]; s32 f34; } VramLayoutSceneMp;
+extern VramLayoutSceneMp D_U_001FC5D0;
+typedef struct { u8 p0[0x2E]; s16 f2E; u8 p30[8]; unsigned long f38; } TransitionStateSceneMp;
+extern TransitionStateSceneMp mp_core_transition_state_us;
 typedef struct { u8 p0[0x1284]; s32 f1284; u8 p1288[0x30]; struct { s32 a; s32 b; } f12B8[1]; } G_001F0A00_0060AE30;
 extern G_001F0A00_0060AE30 D_U_001F0B80;
 extern s32 D_U_002437E4;
@@ -103,7 +104,7 @@ void func_U_00294A48(s32 a0, s32 a1) {
     s32 i;
     s32 base;
     s32 buf;
-    Hdr_0060AE30 *h;
+    TransitionSceneHeaderMp *h;
     s32 data;
     s32 tex;
     s32 m;
@@ -124,7 +125,7 @@ void func_U_00294A48(s32 a0, s32 a1) {
     func_U_00298EE8();
     func_U_00195AE8();
     func_U_0028D9D8(D_U_00247680[6] + 0x400000,
-                      D_U_001F0B80.f12B8[D_U_001FC4C0.f2E].a + D_U_001F0B80.f1284, D_U_001F0B80.f12B8[D_U_001FC4C0.f2E].b);
+                      D_U_001F0B80.f12B8[mp_core_transition_state_us.f2E].a + D_U_001F0B80.f1284, D_U_001F0B80.f12B8[mp_core_transition_state_us.f2E].b);
     func_U_00195AE8();
     func_U_0027EC58(6);
     func_U_00195AE8();
@@ -134,7 +135,7 @@ void func_U_00294A48(s32 a0, s32 a1) {
     base = func_U_0028BBA0(D_U_00247680[6] + 0x400000, D_U_00247680[6]);
     func_U_001264E0(0);
     func_U_00195AE8();
-    h = (Hdr_0060AE30 *)D_U_00247680[6];
+    h = (TransitionSceneHeaderMp *)D_U_00247680[6];
     buf = (s32)h + base;
     data = (s32)h + h->f8;
     lights = (s32)h + h->f4;
@@ -143,7 +144,7 @@ void func_U_00294A48(s32 a0, s32 a1) {
     D_U_002437E4 = h->f0;
     func_U_00286C48(lights, h->f10, 0, (s32)h + h->f14);
     if (D_U_002437E4 & 4) {
-        Tex_0060AE30 *t = (Tex_0060AE30 *)((s32)h + h->f3C);
+        TransitionTextureEntryMp *t = (TransitionTextureEntryMp *)((s32)h + h->f3C);
         s32 n = h->f38;
         D_U_00244A4C = n;
         for (i = 0; i < n; i++) {
@@ -156,7 +157,7 @@ void func_U_00294A48(s32 a0, s32 a1) {
     }
     func_U_00195AE8();
     if (D_U_002437E4 & 4) {
-        Obj_0060AE30 *o = (Obj_0060AE30 *)((s32)h + h->f30);
+        TransitionMobyClassEntryMp *o = (TransitionMobyClassEntryMp *)((s32)h + h->f30);
         D_U_00244A40 = 0;
         for (i = 0; i < h->f28; i++, o++) {
             m = 0;
@@ -168,7 +169,7 @@ void func_U_00294A48(s32 a0, s32 a1) {
             }
             if (o->f8 != 0) {
                 D_U_0024D0C0[1] = 0xFFA0000000E0;
-                D_U_0024D0C0[0] = D_U_001FC4C0.f38;
+                D_U_0024D0C0[0] = mp_core_transition_state_us.f38;
                 D_U_0024D0C0[2] = 0x0040000400004000;
                 func_U_002872F8(m, 0, D_U_00242190, o->f4);
                 D_U_0025A5F0[D_U_00244A40 - 1] = 0xFFFC0000;
@@ -217,7 +218,7 @@ void func_U_00294A48(s32 a0, s32 a1) {
     func_U_00280198(D_U_0024D580, 0x200);
     D_U_002437F0 = h->f98;
     if (h->f94 != 0) {
-        Env_0060AE30 *s = (Env_0060AE30 *)((s32)h + h->f94);
+        TransitionFogSettingsMp *s = (TransitionFogSettingsMp *)((s32)h + h->f94);
         u8 *b = D_U_00246200;
         *(s32 *)(b + 0x25C) = s->f0;
         *(s32 *)(b + 0x260) = s->f4;

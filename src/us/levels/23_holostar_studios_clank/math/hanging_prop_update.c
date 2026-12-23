@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_23.h"
+#include "names/us/levels/shared.h"
 #include "structs/hero.h"
 #include "vu0.h"
 
@@ -51,29 +53,29 @@ typedef struct {
     u8 x50[0x10];
 } Vars_3A8028;
 
-extern struct Hero D_001A4BE0;
-extern u8 D_001A30B0[];
-extern Rec14 D_L23_002BC878[];
-extern u8 D_L23_001E1AC0[];
-extern s32 D_L23_001DECC0;
+extern struct Hero hero_us;
+extern u8 sound_slots_base_us[];
+extern Rec14 falling_scenery_kinds_us[];
+extern u8 camera_transform_holostar_us[];
+extern s32 frame_counter_holostar;
 __asm__(".extern D_L23_001DECC0, 16");
 extern s32 D_L23_001DECC0_3A6870;
 __asm__(".extern D_L23_001DECC0_3A6870, 4");
-extern s32 D_L23_001DE170;
+extern s32 shake_duration_holostar_us;
 __asm__(".extern D_L23_001DE170, 4");
-extern s32 D_L23_001DE174;
+extern s32 prop_hit_sound_ready_frame_holostar_us;
 __asm__(".extern D_L23_001DE174, 4");
-extern V4 D_L23_001DE180[] __attribute__((section(".sdata")));
+extern V4 falling_scenery_smoke_offsets_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L23_001DE180, 4");
-extern s32 D_L23_001D66B0[2];
+extern s32 zero_vector_holostar_l23[2];
 __asm__(".extern D_L23_001D66B0, 16");
-extern u16 **D_L23_001D6764;
+extern u16 **scenery_groups_holostar;
 __asm__(".extern D_L23_001D6764, 16");
-extern u16 **D_L23_001D676C;
+extern u16 **shrub_groups_holostar_us;
 __asm__(".extern D_L23_001D676C, 16");
-extern u8 *D_L23_001DFF88;
+extern u8 *shrub_instances_holostar_us;
 __asm__(".extern D_L23_001DFF88, 16");
-extern u8 *D_L23_001E0094;
+extern u8 *scenery_instances_holostar;
 __asm__(".extern D_L23_001E0094, 16");
 
 extern void func_U_003A7F48(Moby_3A8028 *);
@@ -110,7 +112,7 @@ extern s32 func_U_0032FF28(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f3
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_0013D3E0(void);
 
-void func_U_L23_003A6870(Moby_3A8028 *self)
+void hanging_prop_update_us(Moby_3A8028 *self)
 {
     Vars_3A8028 *v = (Vars_3A8028 *)*(void **)((u8 *)self + 0x68);
     Hit_3A8028 *h;
@@ -129,10 +131,10 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
         break;
     case 1:
         func_U_003EE938(&v->x18);
-        if (D_L23_002BC878[v->x20].id == 0x1D20 &&
-            (D_L23_001DECC0 & 3) == (((s32)self >> 8) & 3)) {
+        if (falling_scenery_kinds_us[v->x20].id == 0x1D20 &&
+            (frame_counter_holostar & 3) == (((s32)self >> 8) & 3)) {
             for (i = 0; i < 3; i++) {
-                func_U_003EED68(&a, &D_L23_001DE180[i], self->scale / self->cls->x24);
+                func_U_003EED68(&a, &falling_scenery_smoke_offsets_us[i], self->scale / self->cls->x24);
                 func_U_003EF1A8(&a, &a, &self->xC0);
                 vec_add_ab(&a, &a, &self->pos);
                 b.x = func_U_00423608(0.0f, 0.0050000004f);
@@ -146,23 +148,23 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
         }
         h = (Hit_3A8028 *)func_U_00426F80(self, -1, 0);
         if (h != 0) {
-            if (D_L23_001DECC0_3A6870 >= D_L23_001DE174 && v->x18 <= 0 && 3.0f < h->x2C) {
+            if (D_L23_001DECC0_3A6870 >= prop_hit_sound_ready_frame_holostar_us && v->x18 <= 0 && 3.0f < h->x2C) {
                 func_U_00488B48(1, 0x10, self);
                 v->xC -= h->x2C;
-                v->x18 = D_L23_001DE170;
-                D_L23_001DE174 = D_L23_001DECC0 + v->x18;
+                v->x18 = shake_duration_holostar_us;
+                prop_hit_sound_ready_frame_holostar_us = frame_counter_holostar + v->x18;
                 self->x34 &= ~0x10;
-                if (D_001A4BE0.pos.z - v->x8 < 0.5f) {
+                if (hero_us.pos.z - v->x8 < 0.5f) {
                     f32 ra, rs, rt;
 
-                    ra = func_U_003EF368(D_001A4BE0.hand_history[14][1].x - self->pos.x, D_001A4BE0.hand_history[14][1].y - self->pos.y);
+                    ra = func_U_003EF368(hero_us.hand_history[14][1].x - self->pos.x, hero_us.hand_history[14][1].y - self->pos.y);
                     rs = self->scale * 0.5f / self->cls->x24;
                     rt = rs * rs;
                     rt = sqrt_asm(rt + rt);
                     a.x = self->pos.x + rt * func_U_003EF2A0(ra);
                     a.y = self->pos.y + rt * func_U_003EF2B8(ra);
-                    a.z = D_001A4BE0.hand_history[14][1].z < self->pos.z + rs * 20.0f ? D_001A4BE0.hand_history[14][1].z : self->pos.z + rs * 20.0f;
-                    vec_sub_ab(&b, &D_001A4BE0.hand_history[14][1], &a);
+                    a.z = hero_us.hand_history[14][1].z < self->pos.z + rs * 20.0f ? hero_us.hand_history[14][1].z : self->pos.z + rs * 20.0f;
+                    vec_sub_ab(&b, &hero_us.hand_history[14][1], &a);
                     func_U_003EEFC8(&b, &b, 1.0f);
                     *(vu0_q *)&c = 0;
                     c.z = 1.0f;
@@ -172,7 +174,7 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
                     func_U_003EEDF8(&e, &g, &d);
                     qzero(&c);
                     vec_sub_ab(&f, &a, &self->pos);
-                    func_U_00432478(self, &a, 1.0f, 10, 1, D_L23_001D66B0, 3.0f, 1.75f, 2.25f, 0x50604040, 0, 0xB4);
+                    func_U_00432478(self, &a, 1.0f, 10, 1, zero_vector_holostar_l23, 3.0f, 1.75f, 2.25f, 0x50604040, 0, 0xB4);
                     for (j = 7; j >= 0; j--) {
                         f32 an = func_U_004235B0(-3.1415927f, 3.1415927f);
                         f32 zf;
@@ -195,7 +197,7 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
         if (v->x18 > 0) {
             f32 an = func_U_004235B0(-3.1415927f, 3.1415927f);
             f32 ss;
-            f32 tt = (f32)(v->x18 - 1) / (f32)D_L23_001DE170;
+            f32 tt = (f32)(v->x18 - 1) / (f32)shake_duration_holostar_us;
             tt = tt * 0.20000002f;
             a.x = v->x30 - self->pos.x + tt * func_U_003EF2A0(an);
             a.y = v->x34 - self->pos.y + tt * func_U_003EF2B8(an);
@@ -233,7 +235,7 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
 
             v->x1C = func_U_00488B48(0, 0x14, self);
             v->x14 = 0;
-            st = D_L23_001E1AC0;
+            st = camera_transform_holostar_us;
             self->x30 = 0xFF;
             *(f32 *)(st + 0x20) = 0.1f;
             *(s32 *)(st + 0x28) = 300;
@@ -248,7 +250,7 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
         vec_add_ab(&self->pos, &self->pos, &a);
         func_U_0042F510(self, v->x50);
         s = self->scale * 0.5f / self->cls->x24;
-        if ((D_L23_001DECC0 & 7) == (((s32)self >> 8) & 7)) {
+        if ((frame_counter_holostar & 7) == (((s32)self >> 8) & 7)) {
             f32 z;
 
             func_U_004197E0(self, &i1, &i2);
@@ -264,7 +266,7 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
             func_U_003EEFC8(&e, &e, func_U_004235B0(0.016666668f, 0.13333334f));
             e.w = 1.0f;
             lim = func_U_004235B0(-10.0f, 10.0f);
-            if (D_L23_002BC878[v->x20].x10 != 0 && func_U_00423538(2) != 0) {
+            if (falling_scenery_kinds_us[v->x20].x10 != 0 && func_U_00423538(2) != 0) {
                 func_U_003D8A68(self, 2, self->xAA, r, &c, &d, &e, 0xFF, lim, 10.0f, 0xB4, 0, 0x80);
             } else {
                 g = c;
@@ -275,7 +277,7 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
                     g.y += (f32)(func_U_00423568(0, 1) * 2 - 1) * s;
                     g.x += func_U_004235B0(-s, s);
                 }
-                func_U_00432478(self, &g, 1.0f, 2, 1, D_L23_001D66B0, 3.0f, 1.75f, 3.25f, 0x50604040, 0, 0xB4);
+                func_U_00432478(self, &g, 1.0f, 2, 1, zero_vector_holostar_l23, 3.0f, 1.75f, 3.25f, 0x50604040, 0, 0xB4);
             }
             if (func_U_00423538(2) != 0) {
                 func_U_0032FF28((u8 *)&b, 0, 10, 10, 0, 10, 10, 1, func_U_004235B0(0.2f, 0.5f), 0.0f, 0.0f, 0.0f,
@@ -305,7 +307,7 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
             func_U_003EEFC8(&e, &e, func_U_004235B0(0.0f, 0.13333334f));
             e.w = func_U_004235B0(0.05f, 0.2f);
             func_U_00441630(&b, &c, &d, 0x75000000, 0x60404040, 5, 10, 10, -1);
-            if (D_L23_001DECC0 & 1) {
+            if (frame_counter_holostar & 1) {
                 f32 zf = v->x8 - 1.0f;
 
                 func_U_0044FD88(&b, &e, 0, 0x80606060, e.w, zf, func_U_00423568(1, 2), 0.0027777778f);
@@ -330,7 +332,7 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
         break;
     case 3:
         if (func_U_00436868((u8 *)self) != 0) {
-            u8 *st = D_L23_001E1AC0;
+            u8 *st = camera_transform_holostar_us;
 
             *(s32 *)(st + 0x28) = 60;
             *(f32 *)(st + 0x20) = 0.25f;
@@ -340,17 +342,17 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
             self->x7C = 0;
             self->x34 &= 0xFFBE;
             self->pos.z = v->x8 + self->scale / self->cls->x24 * 0.094f;
-            self->scale *= D_L23_002BC878[v->x20].xC;
+            self->scale *= falling_scenery_kinds_us[v->x20].xC;
             if (v->x1C != -1) {
-                q = D_001A30B0 + (v->x1C << 7);
+                q = sound_slots_base_us + (v->x1C << 7);
                 if (*(void **)(q + 0xDC) == self && q[0xD0] != 0)
                     func_U_004887D0(v->x1C);
             }
             v->x1C = -1;
             if (v->x4 >= 0) {
-                p = D_L23_001D676C[v->x4];
-                while (p != 0 && ((s16)p[-1] >= 0 || p == D_L23_001D676C[v->x4])) {
-                    u8 *ent = D_L23_001DFF88 + ((*p & 0x7FFF) << 5);
+                p = shrub_groups_holostar_us[v->x4];
+                while (p != 0 && ((s16)p[-1] >= 0 || p == shrub_groups_holostar_us[v->x4])) {
+                    u8 *ent = shrub_instances_holostar_us + ((*p & 0x7FFF) << 5);
 
                     if (ent == 0)
                         break;
@@ -358,9 +360,9 @@ void func_U_L23_003A6870(Moby_3A8028 *self)
                     p++;
                 }
             }
-            p = D_L23_001D6764[v->id];
-            while (p != 0 && ((s16)p[-1] >= 0 || p == D_L23_001D6764[v->id])) {
-                u8 *ent = D_L23_001E0094 + ((*p & 0x7FFF) << 5);
+            p = scenery_groups_holostar[v->id];
+            while (p != 0 && ((s16)p[-1] >= 0 || p == scenery_groups_holostar[v->id])) {
+                u8 *ent = scenery_instances_holostar + ((*p & 0x7FFF) << 5);
 
                 if (ent == 0)
                     break;

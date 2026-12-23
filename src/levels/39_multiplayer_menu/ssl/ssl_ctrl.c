@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004C3E28 */
-typedef struct SslCtrlView_004C3E28 SslCtrlView_004C3E28;
+typedef struct SslCtrlConnection SslCtrlConnection;
 typedef struct {
     char _p0[0x30];
-    s64 (*ctrl)(SslCtrlView_004C3E28 *, s32, s64, s32);
-} SslCtrlView2_004C3E28;
-struct SslCtrlView_004C3E28 {
+    s64 (*ctrl)(SslCtrlConnection *, s32, s64, s32);
+} SslCtrlMethod;
+struct SslCtrlConnection {
     char _p0[0x8];
-    SslCtrlView2_004C3E28 *method;
+    SslCtrlMethod *method;
     char _pC[0x58 - 0xC];
     s32 read_ahead;
     char _p5C[0xE0 - 0x5C];
@@ -25,7 +26,7 @@ struct SslCtrlView_004C3E28 {
 
 /* SSL_ctrl: Apply a connection command to ssl with value and selector. Return the setting,
  * counter or method result. */
-s64 func_L39_004C3E28(SslCtrlView_004C3E28 *ssl, s32 command, s64 value, s32 selector) {
+s64 SSL_ctrl(SslCtrlConnection *ssl, s32 command, s64 value, s32 selector) {
     s64 ret;
 
     switch (command) {
@@ -88,22 +89,22 @@ s64 func_L39_004C3E28(SslCtrlView_004C3E28 *ssl, s32 command, s64 value, s32 sel
 /* localdecomp:end func_L39_004C3E28 */
 
 /* localdecomp:start func_L39_004C3F68 */
-/* OpenSSL's SSL_CTX_ctrl; its sibling SSL_ctrl is func_L39_004C3E28 above */
-typedef struct SslCtxCtrlView_004C3F68 SslCtxCtrlView_004C3F68;
+/* OpenSSL's SSL_CTX_ctrl; its sibling SSL_ctrl is `SSL_ctrl` above */
+typedef struct SslCtxCtrlContext SslCtxCtrlContext;
 typedef struct {
     char _p0[0x34];
-    s64 (*ctrl)(SslCtxCtrlView_004C3F68 *, s32, s64, s32);
-} SslCtxCtrlView2_004C3F68;
+    s64 (*ctrl)(SslCtxCtrlContext *, s32, s64, s32);
+} SslCtxCtrlMethod;
 typedef struct {
     char _p0[0x30];
     s64 count;
-} SslCtxCtrlView3_004C3F68;
-struct SslCtxCtrlView_004C3F68 {
-    SslCtxCtrlView2_004C3F68 *method;
+} SslSessionHash;
+struct SslCtxCtrlContext {
+    SslCtxCtrlMethod *method;
     char _p4[0x8 - 0x4];
     s64 options;
     char _p10[0x1C - 0x10];
-    SslCtxCtrlView3_004C3F68 *sessions;
+    SslSessionHash *sessions;
     s64 cache_size;
     char _p28[0x30 - 0x28];
     s32 cache_mode;
@@ -132,7 +133,7 @@ struct SslCtxCtrlView_004C3F68 {
 
 /* SSL_CTX_ctrl: Handle a context command using value and selector. Return the requested setting,
  * cache statistic or method result. */
-s64 func_L39_004C3F68(SslCtxCtrlView_004C3F68 *ctx, s32 command, s64 value, s32 selector) {
+s64 SSL_CTX_ctrl(SslCtxCtrlContext *ctx, s32 command, s64 value, s32 selector) {
     s64 ret;
 
     switch (command) {
@@ -229,10 +230,10 @@ s64 func_L39_004C3F68(SslCtxCtrlView_004C3F68 *ctx, s32 command, s64 value, s32 
 LINKER_REMNANT("asm/levels", func_L39_004C4128);
 
 /* localdecomp:start func_L39_004C4130 */
-typedef struct { char _p[8]; s64 id; } SslCipherIdCompareView_004C4130;
+typedef struct { char _p[8]; s64 id; } SslCipherIdKey;
 /* ssl_cipher_id_compare: Compare two cipher pointers by ID. Return -1, zero or 1 for the sort
  * and lookup routines. */
-s32 func_L39_004C4130(SslCipherIdCompareView_004C4130 **left, SslCipherIdCompareView_004C4130 **right) {
+s32 ssl_cipher_id_compare(SslCipherIdKey **left, SslCipherIdKey **right) {
     s64 difference = (*left)->id - (*right)->id;
     if (difference == 0) return 0;
     return difference > 0 ? 1 : -1;
@@ -243,17 +244,17 @@ s32 func_L39_004C4130(SslCipherIdCompareView_004C4130 **left, SslCipherIdCompare
 typedef struct {
     char _p0[0x10];
     void *ciphers;
-} SslGetCiphersView_004C4168;
+} SslCipherListContext;
 typedef struct {
     char _p0[0x60];
     void *ciphers;
     char _p64[0xDC - 0x64];
-    SslGetCiphersView_004C4168 *ctx;
-} SslGetCiphersView2_004C4168;
+    SslCipherListContext *ctx;
+} SslCipherListConnection;
 
 /* ssl_get_ciphers: Return the active cipher preferences of ssl, falling back to the context
  * list. */
-void *func_L39_004C4168(SslGetCiphersView2_004C4168 *ssl) {
+void *ssl_get_ciphers(SslCipherListConnection *ssl) {
     if (ssl != 0 && ssl->ciphers != 0) {
         return ssl->ciphers;
     }

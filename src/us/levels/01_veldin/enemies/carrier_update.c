@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003AF290 (src/levels/01_veldin/L01_003AF290.c) */
 #include "vu0.h"
@@ -82,26 +84,26 @@ typedef struct { u8 pad0[0x25C0]; s32 x25C0; } DH;
 typedef struct { s32 n; s32 p4[3]; } Q16;
 
 /* localdecomp:start func_L01_003ADAC0 */
-extern s32 func_L01_003AECC8(O *);
-extern s32 func_L01_00452EF0(void *);
-extern s32 func_L01_00452EC8(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_00441FF8(void *, s32, s32);
-extern s32 func_L01_00453210(void *, s32);
-extern void func_L01_004539A8(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern s32 func_L01_00458A08(void *, f32);
-extern s32 func_L01_00458AE0(void *, s32);
-extern void func_L01_00458E48(void *, void *, s32, s32);
-extern void func_L01_00457728(void *, void *);
-extern void func_L01_00445758(void *, void *, f32, f32, f32, f32, s32);
-extern void func_L01_00443A90(void *, void *, s32, void *, f32);
-extern f32 func_L01_0040C040(void *, void *);
-extern s32 func_L01_00451078(void *, void *);
+extern s32 carrier_pre_update(O *);
+extern s32 moby_substate_entered(void *);
+extern s32 moby_state_entered(void *);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_change_state(void *, s32, s32);
+extern s32 point_in_shape_group(void *, s32);
+extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern s32 walker_turn_towards(void *, f32);
+extern s32 walker_follow_path_by_index(void *, s32);
+extern void walker_set_path(void *, void *, s32, s32);
+extern void walker_move_by(void *, void *);
+extern void angle_approach(void *, void *, f32, f32, f32, f32, s32);
+extern void damage_queue_add_unpushed(void *, void *, s32, void *, f32);
+extern f32 dist2_xy(void *, void *);
+extern s32 enemy_knockback_update(void *, void *);
 extern void func_L01_003AF630(u8 *, void *);
-extern void func_L01_003AF490(S_0C60_O *);
-extern void func_L01_003AF958(void *);
-extern void func_L01_0040AE68(void *o, s32 n, s32 *arr, f32 sc);
+extern void carrier_update_visuals_us(S_0C60_O *);
+extern void carrier_destroy(void *);
+extern void moby_points_smoke_and_explode(void *o, s32 n, s32 *arr, f32 sc);
 extern s32 func_0039FE80(s32, s32, void *);
 extern void func_0039FB08(s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
@@ -122,8 +124,8 @@ extern f32 func_00388A28(f32, f32);
 extern void func_00389158(void *, void *, void *, f32);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_00389468(f32, f32);
-extern u8 D_001A30B0[];
-extern u8 D_001A4C60[];
+extern u8 sound_slots_base_us[];
+extern u8 hero_position_us[];
 extern u8 D_001426E1[];
 extern s32 D_001D545C_sda_003ADAC0;
 __asm__(".extern D_001D545C_sda_003ADAC0, 4");
@@ -132,7 +134,7 @@ __asm__(".extern D_001DE560_sda, 4");
 extern DH D_001A4BE0_3AF290;
 extern Q16 *D_L01_0021F740_3AF290[];
 
-void func_L01_003ADAC0(AO *o) {
+void carrier_update_us(AO *o) {
     AP *p = (AP *)o->p68;
     vu0_v4 a, b, c, d, e;
     Q16 *q, *q11, *q12;
@@ -141,56 +143,56 @@ void func_L01_003ADAC0(AO *o) {
     u8 bb;
     f32 f20, f21, f, fa, fn;
 
-    if (func_L01_003AECC8((O *)o) != 0) return;
+    if (carrier_pre_update((O *)o) != 0) return;
     i = p->s334;
-    if (i == -1 || *(void **)((m = D_001A30B0 + (i << 7)) + 0xDC) != o || m[0xD0] == 0)
+    if (i == -1 || *(void **)((m = sound_slots_base_us + (i << 7)) + 0xDC) != o || m[0xD0] == 0)
         p->s334 = func_0039FE80(1, 4, o);
     switch (o->b95) {
     case 0:
         if (o->b20 == 0xD) break;
-        if (func_L01_00452EF0(o) != 0 || o->b20 == 3) {
-            if (o->b20 != 0xB) func_L01_00441FB8(o, 2, -1);
+        if (moby_substate_entered(o) != 0 || o->b20 == 3) {
+            if (o->b20 != 0xB) moby_set_state(o, 2, -1);
         }
         u = p->s2F0;
         if (u != -1 && p->h2F4 == 0) {
             if (o->b20 == 9) break;
-            if (func_L01_00453210(D_001A4C60, u) == 0) break;
+            if (point_in_shape_group(hero_position_us, u) == 0) break;
             if (D_001D545C_sda_003ADAC0 == 1 && D_001426E1[0] == 0) break;
             p->fA8 &= ~0x400;
-            func_L01_00441FB8(o, 9, -1);
+            moby_set_state(o, 9, -1);
             break;
         }
         if (p->h234 != 1 && p->s358 == 0) break;
         p->fA8 &= ~0x400;
-        if (p->s348 != -1) func_L01_00441FB8(o, 1, 2);
-        else func_L01_00441FB8(o, 1, 1);
+        if (p->s348 != -1) moby_set_state(o, 1, 2);
+        else moby_set_state(o, 1, 1);
         break;
     case 1:
         if (o->b20 == 0xD) break;
-        if (func_L01_00452EF0(o) != 0 || o->b20 == 1) {
-            func_L01_00441FB8(o, 4, -1);
-            if (p->s340 != -1 && p->h2F4 == 0) func_L01_00441FB8(o, 0xC, -1);
+        if (moby_substate_entered(o) != 0 || o->b20 == 1) {
+            moby_set_state(o, 4, -1);
+            if (p->s340 != -1 && p->h2F4 == 0) moby_set_state(o, 0xC, -1);
         }
         if (p->s358 != 0 && p->h234 != 1)
-            func_L01_004539A8(o, -1, 0, 0, 0, 0, 1, 0, 0, 0, 100.0f, 10.0f, 1.0f);
+            enemy_find_target(o, -1, 0, 0, 0, 0, 1, 0, 0, 0, 100.0f, 10.0f, 1.0f);
         if (p->h234 == 1) {
             if (o->b20 == 0xC) break;
             if (func_00388800(&o->v10, &p->v220) < 10.0f) {
-                func_L01_00441FF8(o, 7, -1);
+                moby_change_state(o, 7, -1);
                 break;
             }
             if (o->b20 == 5) {
-                func_L01_00441FB8(o, 6, -1);
+                moby_set_state(o, 6, -1);
                 break;
             }
-            if (o->b20 == 8) func_L01_00441FB8(o, 1, 0);
+            if (o->b20 == 8) moby_set_state(o, 1, 0);
             break;
         }
-        if (o->b20 == 4 || o->b20 == 5 || o->b20 == 8) func_L01_00441FB8(o, 1, 0);
+        if (o->b20 == 4 || o->b20 == 5 || o->b20 == 8) moby_set_state(o, 1, 0);
         break;
     case 2:
         if (o->b20 == 0xD) break;
-        if (func_L01_00452EF0(o) != 0 || o->b20 == 1) func_L01_00441FF8(o, 6, -1);
+        if (moby_substate_entered(o) != 0 || o->b20 == 1) moby_change_state(o, 6, -1);
         if (p->s348 != -1 && p->s354 == -1) {
             a.x = func_00388960(func_00388A28(p->v220.x - o->v10.x, p->v220.y - o->v10.y));
             a.y = func_00388978(func_00388A28(p->v220.x - o->v10.x, p->v220.y - o->v10.y));
@@ -209,80 +211,80 @@ void func_L01_003ADAC0(AO *o) {
                 func_003BEE20(&p->f33C, fa, 0.027777778f, 0.027777778f, 0.5f);
                 func_00388830(&b, &b, p->f33C);
                 c = o->v10;
-                func_L01_00457728(o, &b);
+                walker_move_by(o, &b);
                 vec_sub_ba(&c, &o->v10, &c);
                 vec_add_ab(&p->v300, &p->v300, &c);
             }
-            func_L01_00445758(&o->fF8, &p->b124, p->f328, 0.027777778f, 0.027777778f, 1.6666667f, 0);
+            angle_approach(&o->fF8, &p->b124, p->f328, 0.027777778f, 0.027777778f, 1.6666667f, 0);
             if (func_00389468(o->fF8, p->f328) < 0.034906585f) {
                 if (func_00388730(&o->vC0, &a) < 0.0f)
-                    func_L01_00443A90(o, 0, 0x10000, &o->v10, 500.0f);
+                    damage_queue_add_unpushed(o, 0, 0x10000, &o->v10, 500.0f);
             }
         }
         if (p->s358 != 0 && p->h234 != 1)
-            func_L01_004539A8(o, -1, 0, 0, 0, 0, 1, 0, 0, 0, 100.0f, 10.0f, 1.0f);
+            enemy_find_target(o, -1, 0, 0, 0, 0, 1, 0, 0, 0, 100.0f, 10.0f, 1.0f);
         if (p->h234 == 1) {
             if (o->b20 != 0xC) {
                 if (func_00388800(&o->v10, &p->v220) < 10.0f) {
-                    func_L01_00441FF8(o, 7, -1);
+                    moby_change_state(o, 7, -1);
                     break;
                 }
                 if (o->b20 == 5) {
-                    func_L01_00441FB8(o, 6, -1);
+                    moby_set_state(o, 6, -1);
                     break;
                 }
                 if (o->b20 != 8) break;
-                func_L01_00441FB8(o, 1, 0);
+                moby_set_state(o, 1, 0);
                 break;
             }
         }
-        if (o->b20 == 4 || o->b20 == 5 || o->b20 == 8) func_L01_00441FB8(o, 1, 0);
+        if (o->b20 == 4 || o->b20 == 5 || o->b20 == 8) moby_set_state(o, 1, 0);
         break;
     }
     switch (o->b20) {
     case 2:
         if (o->b43 != 1) func_003BE4F0(o, 1, 0, 10);
         if (!(o->b60 & 2)) break;
-        func_L01_00441FB8(o, 3, -1);
+        moby_set_state(o, 3, -1);
         break;
     case 11:
-        if (func_L01_00452EC8(o) != 0) {
+        if (moby_state_entered(o) != 0) {
             p->fA8 |= 0x400;
             if (o->b43 != 1) func_003BE4F0(o, 1, 0, 10);
         }
-        if (func_L01_00458AE0(o, p->s344) == 0) break;
+        if (walker_follow_path_by_index(o, p->s344) == 0) break;
         q11 = D_L01_0021F740_3AF290[p->s344];
         f20 = func_00388800(&o->v10, q11 + 1);
-        if (func_00388800(&o->v10, q11 + q11->n) < f20) func_L01_00458E48(o, q11, 0, q11->n - 1);
-        else func_L01_00458E48(o, q11, q11->n - 1, 0);
+        if (func_00388800(&o->v10, q11 + q11->n) < f20) walker_set_path(o, q11, 0, q11->n - 1);
+        else walker_set_path(o, q11, q11->n - 1, 0);
         break;
     case 4:
-        if (func_L01_00452EC8(o) != 0) {
+        if (moby_state_entered(o) != 0) {
             if (o->b43 != 1) func_003BE4F0(o, 1, 0, 10);
-            func_L01_00458A70(o, 0.0016666667f, 0.06666667f, 0.0008726647f, 0.029088823f);
+            walker_set_params(o, 0.0016666667f, 0.06666667f, 0.0008726647f, 0.029088823f);
         }
-        func_L01_00458A08(o, func_00388A28(p->v220.x - o->v10.x, p->v220.y - o->v10.y));
+        walker_turn_towards(o, func_00388A28(p->v220.x - o->v10.x, p->v220.y - o->v10.y));
         if (func_00389468(o->fF8, func_00388A28(p->v220.x - o->v10.x, p->v220.y - o->v10.y)) < 0.017453292f)
-            func_L01_00441FB8(o, 5, -1);
+            moby_set_state(o, 5, -1);
         break;
     case 12:
-        if (func_L01_00452EC8(o) != 0) {
+        if (moby_state_entered(o) != 0) {
             p->fA8 |= 0x400;
             if (o->b43 != 1) func_003BE4F0(o, 1, 0, 10);
             if (p->s134 == 0) {
                 q12 = D_L01_0021F740_3AF290[p->s340];
                 f20 = func_00388800(&o->v10, q12 + 1);
-                if (func_00388800(&o->v10, q12 + q12->n) < f20) func_L01_00458E48(o, q12, 0, 0);
-                else func_L01_00458E48(o, q12, q12->n - 1, 0);
+                if (func_00388800(&o->v10, q12 + q12->n) < f20) walker_set_path(o, q12, 0, 0);
+                else walker_set_path(o, q12, q12->n - 1, 0);
             }
         }
-        if (func_L01_00458AE0(o, p->s340) != 0) {
+        if (walker_follow_path_by_index(o, p->s340) != 0) {
             p->h2F4 = 1;
-            func_L01_00441FB8(o, 1, -1);
+            moby_set_state(o, 1, -1);
         }
         break;
     case 6:
-        r = func_L01_00452EC8(o);
+        r = moby_state_entered(o);
         if (r != 0) {
             if (o->b43 != 0) func_003BE4F0(o, 0, 0, 10);
             p->h330 = 10;
@@ -294,7 +296,7 @@ void func_L01_003ADAC0(AO *o) {
             p->f2FC = 0.003030303f;
             p->h2F6 = 1;
             t1 = p->s338;
-            if (t1 == -1 || *(void **)((m = D_001A30B0 + (t1 << 7)) + 0xDC) != o || m[0xD0] == 0)
+            if (t1 == -1 || *(void **)((m = sound_slots_base_us + (t1 << 7)) + 0xDC) != o || m[0xD0] == 0)
                 p->s338 = func_0039FE80(0, 4, o);
         }
         d = (vu0_v4){0.0f, 0.0f, 1.0f, 0.0f};
@@ -338,10 +340,10 @@ void func_L01_003ADAC0(AO *o) {
         p->f2A8 = f;
         if (func_00388398(&p->s2F8) != 0) {
             t2 = p->s338;
-            if (t2 != -1 && *(void **)((m = D_001A30B0 + (t2 << 7)) + 0xDC) == o && m[0xD0] != 0)
+            if (t2 != -1 && *(void **)((m = sound_slots_base_us + (t2 << 7)) + 0xDC) == o && m[0xD0] != 0)
                 func_0039FB08(t2);
             p->s338 = -1;
-            func_L01_00441FB8(o, 8, -1);
+            moby_set_state(o, 8, -1);
         } else {
             f = func_003BE6A8(8.0f, -2.0f, f21);
             h6 = p->h2F6;
@@ -355,25 +357,25 @@ void func_L01_003ADAC0(AO *o) {
         p->h332 = 5;
         break;
     case 7:
-        if (func_L01_00452EC8(o) != 0) {
+        if (moby_state_entered(o) != 0) {
             if (o->b43 != 0) func_003BE4F0(o, 0, 0, 10);
             p->h330 = 10;
             p->h332 = 5;
             t3 = p->s338;
-            if (t3 == -1 || *(void **)((m = D_001A30B0 + (t3 << 7)) + 0xDC) != o || m[0xD0] == 0)
+            if (t3 == -1 || *(void **)((m = sound_slots_base_us + (t3 << 7)) + 0xDC) != o || m[0xD0] == 0)
                 p->s338 = func_0039FE80(0, 4, o);
         }
-        if (func_L01_0040C040(&o->v10, &p->v220) < 81.0f) {
-            func_L01_00458A70(o, 0.0016666667f, 0.06666667f, 0.019392548f, 1.1635529f);
+        if (dist2_xy(&o->v10, &p->v220) < 81.0f) {
+            walker_set_params(o, 0.0016666667f, 0.06666667f, 0.019392548f, 1.1635529f);
             if (p->s230 == D_001A4BE0_3AF290.x25C0) {
                 func_003886E8(&a, (u8 *)&D_001A4BE0_3AF290 + 0x110, 10.0f);
                 vec_add_ab(&p->v220, (u8 *)&D_001A4BE0_3AF290 + 0x80, &a);
             }
         } else {
-            func_L01_00458A70(o, 0.0016666667f, 0.06666667f, 0.004848137f, 0.29088822f);
+            walker_set_params(o, 0.0016666667f, 0.06666667f, 0.004848137f, 0.29088822f);
         }
         if (p->s348 == -1)
-            func_L01_00458A08(o, func_00388A28(p->v220.x - o->v10.x, p->v220.y - o->v10.y));
+            walker_turn_towards(o, func_00388A28(p->v220.x - o->v10.x, p->v220.y - o->v10.y));
         func_003BDA38(o, 0, &a);
         f20 = func_003893C8(func_00388A28(func_00388800(&p->v220, &a), a.z - p->v220.z), o->fF4);
         f = func_003893C8(func_00388A28(p->v220.x - a.x, p->v220.y - a.y), o->fF8);
@@ -384,38 +386,38 @@ void func_L01_003ADAC0(AO *o) {
         p->h332 = 5;
         if (p->h330-- > 0) break;
         t4 = p->s338;
-        if (t4 != -1 && *(void **)((m = D_001A30B0 + (t4 << 7)) + 0xDC) == o && m[0xD0] != 0)
+        if (t4 != -1 && *(void **)((m = sound_slots_base_us + (t4 << 7)) + 0xDC) == o && m[0xD0] != 0)
             func_0039FB08(t4);
         p->s338 = -1;
-        func_L01_00441FB8(o, 8, -1);
+        moby_set_state(o, 8, -1);
         break;
     case 9:
-        if (func_L01_00452EC8(o) != 0) p->h332 = 60;
+        if (moby_state_entered(o) != 0) p->h332 = 60;
         if (func_003883C8(&p->h332) != 0) {
             o->s98 = *(s32 *)(o->p24 + 0x10);
             p->h2F4 = 1;
-            func_L01_00441FB8(o, 10, -1);
+            moby_set_state(o, 10, -1);
         } else {
             *(f32 *)((u8 *)o + 0x18) = func_003BE6A8(p->f318 + 5.0f, p->f318, (f32)p->h332 / 60.0f);
         }
         break;
     case 13:
-        if (func_L01_00452EC8(o) != 0) func_0039FE80(3, 0, o);
-        r = func_L01_00451078(o, (u8 *)p + 0x160);
+        if (moby_state_entered(o) != 0) func_0039FE80(3, 0, o);
+        r = enemy_knockback_update(o, (u8 *)p + 0x160);
         t5 = p->s338;
         if (t5 != -1) {
-            if (*(void **)((m = D_001A30B0 + (t5 << 7)) + 0xDC) == o && m[0xD0] != 0)
+            if (*(void **)((m = sound_slots_base_us + (t5 << 7)) + 0xDC) == o && m[0xD0] != 0)
                 func_0039FB08(t5);
             p->s338 = -1;
         }
         if ((r & 1) || p->f30 <= 0.0f) {
-            func_L01_003AF958(o);
+            carrier_destroy(o);
             return;
         }
-        if (r & 2) func_L01_00441FB8(o, 1, o->b95);
+        if (r & 2) moby_set_state(o, 1, o->b95);
         break;
     }
-    if (o->b95 != 0) func_L01_0040AE68(o, p->h66, &D_001DE560_sda, 1.0f);
-    func_L01_003AF490((S_0C60_O *)o);
+    if (o->b95 != 0) moby_points_smoke_and_explode(o, p->h66, &D_001DE560_sda, 1.0f);
+    carrier_update_visuals_us((S_0C60_O *)o);
 }
 /* localdecomp:end func_L01_003ADAC0 */

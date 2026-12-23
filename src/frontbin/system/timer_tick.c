@@ -1,21 +1,23 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/system/timer_tick.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_0038CB78(void *, s32, s32);
-extern s32 func_0038CB00(void *);
-void func_0038CD28(void *, void *, s32);
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern s32 func_0038CAD0(void *);
-extern void func_0038CD28();
-extern void func_0038CB78();
-extern void func_0038CBA0();
-extern void func_0038CD50();
-extern void func_0038CC88();
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void fill_words(void *, s32, s32);
+extern s32 timer_tick_short(void *);
+void copy_qwords(void *, void *, s32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern s32 timer_tick(void *);
+extern void copy_qwords();
+extern void fill_words();
+extern void zero_qwords();
+extern void or_qwords();
+extern void copy_memory_aligned();
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 ASM_FUNC("asm/handwritten", func_0038CA08);

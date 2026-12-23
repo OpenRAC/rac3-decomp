@@ -1,9 +1,12 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005BA0F8 */
 typedef struct {
     s32 index;
-} S_005BA0F8;
+} VideoStandardFlag;
 
 __asm__(".extern D_L39_00241180, 16");
 __asm__(".extern D_L39_00241184, 16");
@@ -14,13 +17,13 @@ __asm__(".extern D_L39_00241194, 16");
 __asm__(".extern D_L39_00241198, 16");
 __asm__(".extern D_L39_0024119C, 16");
 
-extern S_005BA0F8 D_001A5810[];
-extern f32 D_L39_00241180;
-extern f32 D_L39_00241184;
-extern f32 D_L39_00241188;
-extern f32 D_L39_0024118C;
-extern f32 D_L39_00241190;
-extern f32 D_L39_00241194;
+extern VideoStandardFlag mp_player_settings[];
+extern f32 frame_time_scale_mp;
+extern f32 frame_time_scale_squared_mp;
+extern f32 frame_time_scale_inverse_mp;
+extern f32 video_frame_seconds;
+extern f32 frame_seconds_squared_mp;
+extern f32 frame_seconds_cubed_mp;
 extern s32 D_L39_00241198;
 extern f32 D_L39_0024119C;
 
@@ -28,23 +31,23 @@ extern f32 D_L39_0024119C;
    scale and its square and inverse, and the frame duration with its square and cube. */
 void func_L39_005BA0F8(s32 is_pal) {
     if (is_pal == 0) {
-        D_001A5810[0].index = 0;
-        D_L39_00241180 = 1.0f;
-        D_L39_00241184 = 1.0f;
-        D_L39_00241188 = 1.0f;
-        D_L39_0024118C = 0.0166666675f;
-        D_L39_00241190 = 0.000277777785f;
-        D_L39_00241194 = 4.62962953e-06f;
+        mp_player_settings[0].index = 0;
+        frame_time_scale_mp = 1.0f;
+        frame_time_scale_squared_mp = 1.0f;
+        frame_time_scale_inverse_mp = 1.0f;
+        video_frame_seconds = 0.0166666675f;
+        frame_seconds_squared_mp = 0.000277777785f;
+        frame_seconds_cubed_mp = 4.62962953e-06f;
         D_L39_00241198 = 5;
         D_L39_0024119C = 0.0166666675f;
     } else {
-        D_001A5810[0].index = 1;
-        D_L39_00241180 = 1.20000005f;
-        D_L39_00241184 = 1.44000006f;
-        D_L39_00241188 = 0.833333313f;
-        D_L39_0024118C = 0.0200000014f;
-        D_L39_00241190 = 0.000400000019f;
-        D_L39_00241194 = 7.99999998e-06f;
+        mp_player_settings[0].index = 1;
+        frame_time_scale_mp = 1.20000005f;
+        frame_time_scale_squared_mp = 1.44000006f;
+        frame_time_scale_inverse_mp = 0.833333313f;
+        video_frame_seconds = 0.0200000014f;
+        frame_seconds_squared_mp = 0.000400000019f;
+        frame_seconds_cubed_mp = 7.99999998e-06f;
         D_L39_00241198 = 6;
         D_L39_0024119C = 0.0199999996f;
     }

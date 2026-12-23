@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00608818 (src/levels/shared/L39_006086F8.c) */
 /* localdecomp:start func_L39_00606118 */
@@ -10,7 +11,7 @@ extern u32 func_00194E90();
 /* from rac4-decomp's func_004EFE28, renamed */
 /* Advances a ring-buffer streaming state: for modes 1 and 2 it works out how much data is ready (in
  * 1024 blocks), calls func_003B0530 to transfer it, and updates the counters; mode 3 does nothing. */
-void func_L39_00606118(s32 *arg0) {
+void audio_dec_send_ring_mp_us(s32 *arg0) {
     Type1 *o = (Type1 *)arg0;
     s32 s0, s1, s2, s3;
     s32 n = 0;

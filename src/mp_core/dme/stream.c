@@ -60,15 +60,15 @@ typedef struct {
     u16 chunk;
     u32 sent;
     DmeRing buffer;
-} OutgoingStream_171878;
+} DmeOutgoingStream;
 
 typedef struct {
     u8 pad[0xF5D0];
     s32 relayViaHost[256];
-} StreamRouteTable_171878;
+} DmeStreamRouteTable;
 
 extern DmeConnection *dme_session_connection;
-extern StreamRouteTable_171878 *dme_session_api;
+extern DmeStreamRouteTable *dme_session_api;
 extern DmeRuntime *dme_runtime;
 extern u8 dme_stream_packet_buffer[];
 extern ClientInfo *dme_get_client_info(DmeConnection *connection, s32 index);
@@ -90,7 +90,7 @@ void dme_flush_streams(void) {
     s32 host = 0x100;
     u32 streamIndex;
     ClientInfo *info;
-    OutgoingStream_171878 *stream;
+    DmeOutgoingStream *stream;
     u32 count;
     u32 payloadBytes;
     u32 chunkBytes;
@@ -117,7 +117,7 @@ void dme_flush_streams(void) {
     }
     for (streamIndex = 0; streamIndex < info->streamCount; streamIndex++) {
         id = streamIndex + info->streamBase;
-        stream = (OutgoingStream_171878 *)dme_get_stream_slot(id);
+        stream = (DmeOutgoingStream *)dme_get_stream_slot(id);
         if (stream == 0) {
             continue;
         }

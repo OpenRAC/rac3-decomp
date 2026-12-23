@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004EDE10 (src/levels/shared/L01_004E7338.c): 750 -> 900; 1500 -> 1800; 13 -> 16 */
 typedef struct {
@@ -7,32 +8,32 @@ typedef struct {
     u8 pad21[0x64 - 0x21];
     void (*fn64)(void);
 } S_4E8698o;
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_00142660[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 player_bolts_us[];
 extern s32 D_L01_001DFBC0_004EA040;
 extern void func_003C2880(S_4E8698o *a0);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern void func_003C2880(S_4E8698o *a0);
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern s32 D_001D545C;
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern s32 level_current_us;
 extern void func_003C2880(S_4E8698o *a0);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 
 /* localdecomp:start func_L01_004EA040 */
 typedef struct {
@@ -48,7 +49,7 @@ typedef struct {
     u8 f28C9;
     u8 pad28CA[0x28CC - 0x28CA];
     S_4E8698o *f28CC;
-} Hero_4EDE10;
+} HeroDeathState;
 typedef struct {
     u8 pad0[0x40];
     u16 h40;
@@ -58,57 +59,57 @@ typedef struct {
     u8 pad5C[0x78 - 0x5C];
     u16 h78;
 } Stats_4EDE10;
-extern u8 D_001A4BE0[];
-extern s32 D_00143D70[];
-extern s32 D_001D4CA0;
-extern s32 D_001D545C;
+extern u8 hero_us[];
+extern s32 level_death_counts_us[];
+extern s32 hero_death_count_us;
+extern s32 level_current_us;
 extern s32 D_L01_001DFBC0_004EA040;        /* a sized extern with no hint: Ps2EeAs reads it with `lui` */
-extern u8 D_001BBC40[][16];
-extern s32 D_001C5290[][16];
-extern s32 D_001D4CA8[] __attribute__((section(".sdata"))); /* deaths per area: small data to the compiler (one `la`) */
-extern u8 D_00142660[];
-extern void func_L01_004180F8(void);
+extern u8 progress_flags_us[][16];
+extern s32 area_deaths_us[][16];
+extern s32 area_death_counts_us[] __attribute__((section(".sdata"))); /* deaths per area: small data to the compiler (one `la`) */
+extern u8 player_bolts_us[];
+extern void help_records_clear_high_bit(void);
 extern void func_0038A238(s32);
-extern void func_L01_00422C60(s32 restore);
+extern void hero_mesh_swap(s32 restore);
 extern void func_003C2880(S_4E8698o *a0);
-extern s32 func_L01_00417EA0(void);
+extern s32 challenge_mode_active(void);
 
 /* hero_death_done: counts the death in the stats and asks the level to bring him back */
-void func_L01_004EA040(void) {
+void hero_death_done_us(void) {
     s32 from;
     u8 area;
 
-    D_00143D70[D_001D545C]++;
-    D_001D4CA0++;
-    func_L01_004180F8();
-    if (((Hero_4EDE10 *)D_001A4BE0)->area != 0xFF) {
-        if (((Hero_4EDE10 *)D_001A4BE0)->state == 0x79 || ((Hero_4EDE10 *)D_001A4BE0)->state == 0x7E) {
+    level_death_counts_us[level_current_us]++;
+    hero_death_count_us++;
+    help_records_clear_high_bit();
+    if (((HeroDeathState *)hero_us)->area != 0xFF) {
+        if (((HeroDeathState *)hero_us)->state == 0x79 || ((HeroDeathState *)hero_us)->state == 0x7E) {
             from = 1800;
         } else {
             from = 900;
         }
         if (D_L01_001DFBC0_004EA040 >= from) {
-            area = ((Hero_4EDE10 *)D_001A4BE0)->area;
-            if (!(D_001BBC40[D_001D545C][area] & 0x80)) {
-                D_001C5290[D_001D545C][area & 0xF]++;
+            area = ((HeroDeathState *)hero_us)->area;
+            if (!(progress_flags_us[level_current_us][area] & 0x80)) {
+                area_deaths_us[level_current_us][area & 0xF]++;
             }
         }
-        D_001D4CA8[((Hero_4EDE10 *)D_001A4BE0)->area & 0xF]++;
+        area_death_counts_us[((HeroDeathState *)hero_us)->area & 0xF]++;
     }
     func_0038A238(16);
-    if (((Hero_4EDE10 *)D_001A4BE0)->f234 != 0) {
-        ((Stats_4EDE10 *)D_00142660)->h40 = ((Stats_4EDE10 *)D_00142660)->h78;
-        func_L01_00422C60(0);
-        ((Hero_4EDE10 *)D_001A4BE0)->f28C9 = 0;
-        if (((Hero_4EDE10 *)D_001A4BE0)->f28CC != 0) {
-            func_003C2880(((Hero_4EDE10 *)D_001A4BE0)->f28CC);
-            ((Hero_4EDE10 *)D_001A4BE0)->f28CC = 0;
+    if (((HeroDeathState *)hero_us)->f234 != 0) {
+        ((Stats_4EDE10 *)player_bolts_us)->h40 = ((Stats_4EDE10 *)player_bolts_us)->h78;
+        hero_mesh_swap(0);
+        ((HeroDeathState *)hero_us)->f28C9 = 0;
+        if (((HeroDeathState *)hero_us)->f28CC != 0) {
+            func_003C2880(((HeroDeathState *)hero_us)->f28CC);
+            ((HeroDeathState *)hero_us)->f28CC = 0;
         }
     }
-    if (func_L01_00417EA0() != 0) {
-        ((Stats_4EDE10 *)D_00142660)->b5A = 0;
-        ((Stats_4EDE10 *)D_00142660)->b5B = 0;
+    if (challenge_mode_active() != 0) {
+        ((Stats_4EDE10 *)player_bolts_us)->b5A = 0;
+        ((Stats_4EDE10 *)player_bolts_us)->b5B = 0;
     }
-    ((Hero_4EDE10 *)D_001A4BE0)->respawn = 1;
+    ((HeroDeathState *)hero_us)->respawn = 1;
 }
 /* localdecomp:end func_L01_004EA040 */

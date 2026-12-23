@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_0044A850 */
 #include "vu0.h"
@@ -7,7 +8,7 @@ extern void func_L01_0040E3C0_0044A850(void *, void *, f32);
 
 /* For each axis on which b is negative, pulls b back along the line from a to where that
    coordinate is 0.1. */
-void func_L01_0044A850(vu0_v4 *from, vu0_v4 *to)
+void coll_segment_clip_positive(vu0_v4 *from, vu0_v4 *to)
 {
     vu0_v4 start = *from;
     vu0_v4 delta;

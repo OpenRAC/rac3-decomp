@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_0041B2D0 (src/levels/shared/L40_0041B2D0.c): 150 -> 180 */
 /* localdecomp:start func_L40_0041AA98 */
@@ -28,7 +30,7 @@ typedef struct {
     s32 w2544;
     u8 pad2548[0x10];
     SB_0041B2D0 *p2558;
-} SP_0041B2D0;
+} CrankPlayer;
 
 typedef struct {
     f32 f0;
@@ -49,7 +51,7 @@ typedef struct {
     s32 w50;
     u8 pad54[8];
     s32 w5C;
-} SV_0041B2D0;
+} CrankVars;
 
 typedef struct {
     u8 pad0[0x20];
@@ -57,32 +59,32 @@ typedef struct {
     u8 pad21[0xF];
     u8 b30;
     u8 pad31[0x37];
-    SV_0041B2D0 *vars;
-} SM_0041B2D0;
+    CrankVars *vars;
+} CrankMoby;
 
 typedef struct {
     u32 w0;
     s32 w4;
 } SMsg_0041B2D0;
 
-extern SP_0041B2D0 *D_L40_002494B0[8] __attribute__((section(".sdata")));
-extern u8 D_L40_0024A140[];
-extern u8 *D_L40_00248680;
-extern void func_L39_00660240(void *, void *, s32);
-extern void func_L40_0041AFE8(void *, s32);
-extern void func_L39_0056F4F0(s32, void *, void *, s32, s32, s32);
-extern void func_L01_003E9510(s32, void *);
-extern void func_L01_003E94A0(s32, void *);
+extern CrankPlayer *mp_player_table_us[8] __attribute__((section(".sdata")));
+extern u8 mp_game_cameras_l40_us[];
+extern u8 *level_cuboids_l40_us;
+extern void guber_event_read(void *, void *, s32);
+extern void crank_release_player(void *, s32);
+extern void camera_scripted_set_mp(s32, void *, void *, s32, s32, s32);
+extern void camera_scripted_set_angles(s32, void *);
+extern void camera_scripted_set_position(s32, void *);
 extern void func_L04_003FB828(s32, f32, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Handles a received network message for a moby: for kind 1 it reads two values, decides whether
  * the new sender takes over (by the larger value, then the lower id) and sets up the player's
  * camera and state with moby_set_state. */
-void func_L40_0041AA98(SM_0041B2D0 *m, SMsg_0041B2D0 *msg) {
-    SV_0041B2D0 *vars;
+void crank_net_event(CrankMoby *m, SMsg_0041B2D0 *msg) {
+    CrankVars *vars;
     s32 kind;
-    SP_0041B2D0 *p;
+    CrankPlayer *p;
     s32 doit;
     u8 reset;
     s32 a;
@@ -95,12 +97,12 @@ void func_L40_0041AA98(SM_0041B2D0 *m, SMsg_0041B2D0 *msg) {
     vars = m->vars;
     switch (kind) {
     case 1:
-        func_L39_00660240(msg, &a, 4);
-        func_L39_00660240(msg, &b, 4);
+        guber_event_read(msg, &a, 4);
+        guber_event_read(msg, &b, 4);
         if (a == -1) {
             if (b > vars->wC) {
                 vars->wC = b;
-                func_L40_0041AFE8(m, 0);
+                crank_release_player(m, 0);
             }
             break;
         }
@@ -114,10 +116,10 @@ void func_L40_0041AA98(SM_0041B2D0 *m, SMsg_0041B2D0 *msg) {
                 doit = 1;
             }
             if (doit) {
-                func_L40_0041AFE8(m, 0);
+                crank_release_player(m, 0);
             }
         }
-        p = D_L40_002494B0[a];
+        p = mp_player_table_us[a];
         if (doit && p != 0) {
             vars->wC = b;
             vars->w14 = 0;
@@ -125,18 +127,18 @@ void func_L40_0041AA98(SM_0041B2D0 *m, SMsg_0041B2D0 *msg) {
             p->vt->fn34(p, 0x37, 1, 1, 1);
             m->b30 = 0xFF;
             if (p->b1A14) {
-                func_L39_0056F4F0(p->b24C9, D_L40_0024A140 + p->b24C9 * 0x460, D_L40_0024A140 + p->b24C9 * 0x460 + 0x10, 3, 0xB4, 0);
-                func_L01_003E9510(p->b24C9, D_L40_00248680 + vars->w20 * 128 + 0x70);
-                func_L01_003E94A0(p->b24C9, D_L40_00248680 + vars->w20 * 128 + 0x30);
+                camera_scripted_set_mp(p->b24C9, mp_game_cameras_l40_us + p->b24C9 * 0x460, mp_game_cameras_l40_us + p->b24C9 * 0x460 + 0x10, 3, 0xB4, 0);
+                camera_scripted_set_angles(p->b24C9, level_cuboids_l40_us + vars->w20 * 128 + 0x70);
+                camera_scripted_set_position(p->b24C9, level_cuboids_l40_us + vars->w20 * 128 + 0x30);
                 func_L04_003FB828(p->b24C9, vars->f28, vars->f2C);
             }
             if (vars->w34 == 0) {
-                func_L01_00441FB8(m, 3, -1);
+                moby_set_state(m, 3, -1);
                 if (p->p2558->c->w40 == 0) {
-                    func_L01_00441FB8(m, 4, -1);
+                    moby_set_state(m, 4, -1);
                 }
             } else {
-                func_L01_00441FB8(m, 3, -1);
+                moby_set_state(m, 3, -1);
             }
             vars->w24 = 0;
             vars->f18 = vars->f0 * (vars->f30 * 6.28318548f);
@@ -145,17 +147,17 @@ void func_L40_0041AA98(SM_0041B2D0 *m, SMsg_0041B2D0 *msg) {
         }
         break;
     case 0:
-        func_L39_00660240(msg, &f, 4);
-        func_L39_00660240(msg, &g, 4);
-        func_L39_00660240(msg, &h, 4);
-        func_L39_00660240(msg, &reset, 1);
+        guber_event_read(msg, &f, 4);
+        guber_event_read(msg, &g, 4);
+        guber_event_read(msg, &h, 4);
+        guber_event_read(msg, &reset, 1);
         if (reset) {
-            func_L40_0041AFE8(m, 0);
+            crank_release_player(m, 0);
         }
         if (vars->w8 < (s32)(msg->w4 + (msg->w0 >> 13))) {
-            SP_0041B2D0 *q = 0;
+            CrankPlayer *q = 0;
             if (vars->w50 >= 0) {
-                q = D_L40_002494B0[vars->w50];
+                q = mp_player_table_us[vars->w50];
             }
             if (g != 0 || q == 0 || q->b1A14 == 0) {
                 vars->f0 = f;
@@ -167,9 +169,9 @@ void func_L40_0041AA98(SM_0041B2D0 *m, SMsg_0041B2D0 *msg) {
             }
             if (vars->w34 != 0 && g != 0) {
                 if (vars->f0 == 1.0f) {
-                    func_L01_00441FB8(m, 5, -1);
+                    moby_set_state(m, 5, -1);
                 } else if (m->b20 == 5) {
-                    func_L01_00441FB8(m, 1, -1);
+                    moby_set_state(m, 1, -1);
                 }
             }
         }

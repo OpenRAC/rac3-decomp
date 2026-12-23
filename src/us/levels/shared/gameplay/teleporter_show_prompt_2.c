@@ -1,34 +1,36 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L02_00318F28 (src/levels/shared/L02_00318910.c) */
-extern u8 D_001A4BE0[];
-extern u8 D_L02_0021E158[];
+extern u8 hero_us[];
+extern u8 particle_type_textures_florana_us[];
 extern void func_00388830(void *, void *, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 hero_us[];
+extern u8 hero_us[];
 
 /* localdecomp:start func_L02_003189C0 */
 #include "vu0.h"
 
-typedef struct { u8 p0[0x18]; f32 f18; f32 f1C; u8 p20[0x24]; f32 f44; f32 f48; f32 f4C; } S_318F28;
-typedef struct { u8 p0[0x10]; vu0_v4 pos; u8 p20[0x14]; u16 f34; u8 p36[0x32]; S_318F28 *s; u8 p6C[0x74]; vu0_q vE0; } M_318F28;
+typedef struct { u8 p0[0x18]; f32 f18; f32 f1C; u8 p20[0x24]; f32 f44; f32 f48; f32 f4C; } TeleporterPadDepartureVars;
+typedef struct { u8 p0[0x10]; vu0_v4 pos; u8 p20[0x14]; u16 f34; u8 p36[0x32]; TeleporterPadDepartureVars *s; u8 p6C[0x74]; vu0_q vE0; } TeleporterPadDepartureMoby;
 
-extern u8 D_001A4BE0[];
-extern u8 D_L02_0021E158[];
-extern s32 D_L02_001DC6F0[] __attribute__((section(".sdata")));
+extern u8 hero_us[];
+extern u8 particle_type_textures_florana_us[];
+extern s32 teleporter_pad_spark_colors_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L02_001DC6F0, 8");
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern void func_00388830(void *, void *, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 #define F28_FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 /* one burst at angle `ang` on the ring of radius s->r; NEWV recomputes the velocity */
@@ -52,10 +54,10 @@ extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, 
 #define F28_NEWV v = m->vE0; func_00388830(&v, &v, 0.033333335f);
 #define F28_SAMEV
 
-void func_L02_003189C0(M_318F28 *m) {
+void teleporter_pad_departure_effect_us(TeleporterPadDepartureMoby *m) {
     vu0_v4 pos;
     vu0_q v;
-    S_318F28 *s;
+    TeleporterPadDepartureVars *s;
     f32 b;
     s32 a;
     f32 f;
@@ -80,9 +82,9 @@ void func_L02_003189C0(M_318F28 *m) {
     s->f18 = s->f18 - 0.0016666668f;
     if (s->f18 < 0.2f) s->f18 = 0.2f;
     if (s->f4C < 0.3f) {
-        F28_FLD(D_001A4BE0, s16, 0x2888) = 1;
-        F28_FLD(D_001A4BE0, f32, 0x22D0) = F28_FLD(D_001A4BE0, f32, 0x22D4) = s->f1C;
-        F28_FLD(D_001A4BE0, f32, 0x22D8) = 1.0f;
+        F28_FLD(hero_us, s16, 0x2888) = 1;
+        F28_FLD(hero_us, f32, 0x22D0) = F28_FLD(hero_us, f32, 0x22D4) = s->f1C;
+        F28_FLD(hero_us, f32, 0x22D8) = 1.0f;
         s->f1C = s->f1C - 0.025000002f;
     }
 }

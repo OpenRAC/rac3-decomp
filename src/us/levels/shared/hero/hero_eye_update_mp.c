@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00646B98 (src/levels/shared/L39_00646980.c): the easing rates scaled for 60 Hz */
 /* localdecomp:start func_L39_00644368 */
 #include "vu0.h"
 
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 
-extern void func_L39_0062FD10(void *, void *, void *, f32);
-extern f32 func_L39_0062FE30(u8 *, f32 *);
+extern void hero_set_up_component_mp(void *, void *, void *, f32);
+extern f32 hero_up_component_mp(u8 *, f32 *);
 extern f32 func_003887C8(void *, void *);
 extern void func_003BEC60(void *, f32, f32, f32, f32, void *);
 extern void func_00388830(void *, s32, f32);
@@ -35,7 +37,7 @@ static __inline__ u32 Dec_00644368(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -60,7 +62,7 @@ static __inline__ void Move_00644368(u8 *o, f32 t) {
         : : "r"(o) : "memory");
 }
 
-void func_L39_00644368(u8 *o) {
+void hero_eye_update_mp_us(u8 *o) {
     f32 t;
     f32 d;
 
@@ -86,8 +88,8 @@ void func_L39_00644368(u8 *o) {
             *(s32 *)(o + 0x1334) = 0;
         } else if (!DecEq_00644368(o + 0x19E4, 0x83)) {
             if (*(f32 *)(o + 0x2AC) < 3.0f && *(s32 *)(o + 0x1334) == 0) {
-                func_L39_0062FD10(o, o + 0x1170, o + 0x140, 0.0f);
-                *(f32 *)(o + 0x132C) -= func_L39_0062FE30(o, (f32 *)(o + 0x140));
+                hero_set_up_component_mp(o, o + 0x1170, o + 0x140, 0.0f);
+                *(f32 *)(o + 0x132C) -= hero_up_component_mp(o, (f32 *)(o + 0x140));
                 d = func_003887C8(o + 0x260, o + 0xA0);
                 if (d > 1.0f) {
                     d = *(f32 *)(o + 0x2AC);

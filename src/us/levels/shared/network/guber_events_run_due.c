@@ -1,30 +1,32 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00662748 (src/levels/shared/L39_00662678.c) */
-typedef struct N_65FDA0 { u32 w0; s32 w4; s32 w8; u8 p0[0x49]; u8 b55; u8 p1x; struct N_65FDA0 *next; } N_65FDA0;
-extern N_65FDA0 *D_L39_00246374;
-extern void func_L39_00660140(u8 *a0);
-extern N_65FDA0 *D_L39_00246374;
+typedef struct GuberEvent { u32 w0; s32 w4; s32 w8; u8 p0[0x49]; u8 b55; u8 p1x; struct GuberEvent *next; } GuberEvent;
+extern GuberEvent *guber_event_active_list_us;
+extern void guber_event_free(u8 *a0);
+extern GuberEvent *guber_event_active_list_us;
 
 /* localdecomp:start func_L39_0065FE70 */
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 __asm__(".extern D_L39_0024D85C, 16");
-extern s32 D_L39_0024D85C;
-extern void func_L39_006600D8(u8 *a0);
+extern s32 guber_client_index_us;
+extern void guber_event_deliver(u8 *a0);
 
 /* Walks the linked list of timed nodes, unlinks those that are finished (time plus offset not past
- * the current time and flag byte 0x55 clear), then runs func_L39_006600D8 on the matching ones and
- * frees each with func_L39_00660140. */
-void func_L39_0065FE70(void) {
-    N_65FDA0 *p = D_L39_00246374;
-    N_65FDA0 *prev = 0;
-    N_65FDA0 *rem = 0;
+ * the current time and flag byte 0x55 clear), then runs `guber_event_deliver` on the matching ones and
+ * frees each with `guber_event_free`. */
+void guber_events_run_due_us(void) {
+    GuberEvent *p = guber_event_active_list_us;
+    GuberEvent *prev = 0;
+    GuberEvent *rem = 0;
     while (p) {
-        u8 *g = D_001A5E50;
+        u8 *g = mp_network_state_us;
         if (p->b55 == 0 && p->w4 + (s32)(p->w0 >> 13) <= *(s32 *)(g + 0x128)) {
-            N_65FDA0 *n = p->next;
+            GuberEvent *n = p->next;
             if (prev == 0) {
-                D_L39_00246374 = n;
+                guber_event_active_list_us = n;
             } else {
                 prev->next = n;
             }
@@ -38,11 +40,11 @@ void func_L39_0065FE70(void) {
     }
     while (rem) {
         p = rem;
-        if (*(s32 *)((u8 *)rem + 0x50) == -1 || *(s32 *)((u8 *)rem + 0x50) == D_L39_0024D85C) {
-            func_L39_006600D8((u8 *)rem);
+        if (*(s32 *)((u8 *)rem + 0x50) == -1 || *(s32 *)((u8 *)rem + 0x50) == guber_client_index_us) {
+            guber_event_deliver((u8 *)rem);
         }
         rem = rem->next;
-        func_L39_00660140((u8 *)p);
+        guber_event_free((u8 *)p);
     }
 }
 /* localdecomp:end func_L39_0065FE70 */

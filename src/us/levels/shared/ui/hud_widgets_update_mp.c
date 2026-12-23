@@ -1,21 +1,23 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0059C5F0 (src/levels/shared/L39_0059C5F0.c): 8 -> 10 */
 /* localdecomp:start func_L39_0059B260 */
-extern u8 D_L39_00498BD0[];
-extern s32 D_L39_0024BDE4;
+extern u8 mp_hud_item_table_us[];
+extern s32 hud_widgets_force_show_us;
 __asm__(".extern D_L39_0024BDE4, 16");
 extern void func_00393450_0059B260(void *);
 
 /* Updates an array of 0x90-byte slots: sets a timer to 10 when a flag is set, counts down timers,
  * adjusts a second counter between -5 and 30, calls a callback per slot when asked, and returns how
  * many slots are still active. */
-s32 func_L39_0059B260(s32 a0) {
+s32 hud_widgets_update_mp(s32 a0) {
     s32 n = 0;
-    u8 *e = D_L39_00498BD0;
+    u8 *e = mp_hud_item_table_us;
     s32 v;
     do {
-        if ((*(s32 *)(e + 4) & 0x10) || D_L39_0024BDE4 != 0) {
+        if ((*(s32 *)(e + 4) & 0x10) || hud_widgets_force_show_us != 0) {
             if (*(s32 *)(e + 0x7C) < 10) {
                 *(s32 *)(e + 0x7C) = 10;
             }
@@ -36,7 +38,7 @@ s32 func_L39_0059B260(s32 a0) {
             ((void (*)(void *))*(void **)(e + 0x14))(e);
         }
         e += 0x90;
-    } while ((s32)e < (s32)D_L39_00498BD0 + 0x750);
+    } while ((s32)e < (s32)mp_hud_item_table_us + 0x750);
     return n;
 }
 /* localdecomp:end func_L39_0059B260 */

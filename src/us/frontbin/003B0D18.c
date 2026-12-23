@@ -1,3 +1,4 @@
+#include "names/us/frontbin.h"
 
 #include "common.h"
 
@@ -10,7 +11,7 @@ typedef struct {
 } Settings_003B0D18;
 
 extern Settings_003B0D18 D_00143950;
-extern void func_U_003B0DA0(void);
+extern void options_reload_language(void);
 
 void func_U_003B0D18(void)
 {
@@ -25,6 +26,6 @@ void func_U_003B0D18(void)
         settings->language = 0;
     }
 
-    func_U_003B0DA0();
+    options_reload_language();
 }
 /* localdecomp:end func_U_003B0D18 */

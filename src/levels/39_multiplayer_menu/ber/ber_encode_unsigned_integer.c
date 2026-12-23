@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_0050DE78.c, which this file was cut from */
 typedef struct {
@@ -7,12 +8,12 @@ typedef struct {
 } Cursor;
 
 /* localdecomp:start func_L39_0050DFA0 */
-extern s32 func_L39_0050CC00(void *, u32, u32, u8 *, u32);
-extern u8 D_L39_0046F448[];
+extern s32 cert_list_add_checked(void *, u32, u32, u8 *, u32);
+extern u8 ber_zero_byte[];
 
 /* ber_encode_unsigned_integer: Encodes an unsigned INTEGER from its big endian bytes: leading zeros are dropped, and a zero byte is added in front when the top bit would make it negative (or the value is empty).
  * Parameters: a0 the output, a1 and a2 the type and flag, in the bytes (data, count). */
-s32 func_L39_0050DFA0(void *out, u32 type, u32 flag, const Cursor *value)
+s32 ber_encode_unsigned_integer(void *out, u32 type, u32 flag, const Cursor *value)
 {
     Cursor c;
     s32 r;
@@ -23,22 +24,22 @@ s32 func_L39_0050DFA0(void *out, u32 type, u32 flag, const Cursor *value)
         c.data++;
     }
     if (!c.remaining || (*c.data & 0x80)) {
-        r = func_L39_0050CC00(out, type | 0x800, flag, D_L39_0046F448, 1);
+        r = cert_list_add_checked(out, type | 0x800, flag, ber_zero_byte, 1);
         if (r)
             return r;
     }
-    return func_L39_0050CC00(out, type, flag, c.data, c.remaining);
+    return cert_list_add_checked(out, type, flag, c.data, c.remaining);
 }
 /* localdecomp:end func_L39_0050DFA0 */
 
 LINKER_REMNANT("asm/levels", func_L39_0050E080);
 
 /* localdecomp:start func_L39_0050E0C8 */
-extern s32 D_L39_0046F418[];
+extern s32 days_in_month_from_january[];
 
 /* utc_time_from_seconds: Formats a time in seconds since 1970 as a 13 byte UTCTime string (YYMMDDHHMMSSZ). The year is found by taking 365 or 366 days off in turn, then the month and day. Years of 2070 or later give 0x804.
  * Parameters: out receives the text, outlen its length (13), t the seconds. Returns 0 or 0x804. */
-s32 func_L39_0050E0C8(u8 *out, s32 *outlen, u32 seconds) {
+s32 utc_time_from_seconds(u8 *out, s32 *outlen, u32 seconds) {
     s32 year;
     s8 leap;
     u32 cur;
@@ -61,7 +62,7 @@ s32 func_L39_0050E0C8(u8 *out, s32 *outlen, u32 seconds) {
         return 0x804;
     }
     leap = year & 3;
-    tab = D_L39_0046F418;
+    tab = days_in_month_from_january;
     month = 1;
     for (;;) {
         mon = (leap == 0 && month == 2) ? 29 * 86400 : *tab * 86400;
@@ -100,11 +101,11 @@ s32 func_L39_0050E0C8(u8 *out, s32 *outlen, u32 seconds) {
 /* localdecomp:end func_L39_0050E0C8 */
 
 /* localdecomp:start func_L39_0050E330 */
-extern s32 D_L39_0046F414[];
+extern s32 days_in_month_by_number[];
 
 /* utc_time_to_seconds: Parses a UTCTime string (YYMMDDHHMM[SS] then Z or +/-HHMM) into seconds since 1970, checking every field and applying the zone offset. A bad string gives 0x801.
  * Parameters: out receives the seconds, str the text, len its length. */
-s32 func_L39_0050E330(u32 *out, u8 *str, s32 len)
+s32 utc_time_to_seconds(u32 *out, u8 *str, s32 len)
 {
     s32 tzMin = 0;
     s32 tzHour = 0;
@@ -139,7 +140,7 @@ s32 func_L39_0050E330(u32 *out, u8 *str, s32 len)
     }
 
     if (year < 0 || year >= 100 || month <= 0 || month >= 13 || day <= 0 ||
-        day > (((year & 3) != 0 || month != 2) ? D_L39_0046F414[month] : 29) ||
+        day > (((year & 3) != 0 || month != 2) ? days_in_month_by_number[month] : 29) ||
         hour < 0 || hour >= 24 || minute < 0 || minute >= 60 || second < 0 || second >= 60) {
         return 0x801;
     }
@@ -184,13 +185,13 @@ s32 func_L39_0050E330(u32 *out, u8 *str, s32 len)
                 month += 12;
                 year--;
             }
-            day += (((year & 3) != 0 || month != 2) ? D_L39_0046F414[month] : 29);
+            day += (((year & 3) != 0 || month != 2) ? days_in_month_by_number[month] : 29);
         }
     } else if (hour >= 24) {
         hour -= 24;
         day++;
-        if (day > (((year & 3) != 0 || month != 2) ? D_L39_0046F414[month] : 29)) {
-            day -= (((year & 3) != 0 || month != 2) ? D_L39_0046F414[month] : 29);
+        if (day > (((year & 3) != 0 || month != 2) ? days_in_month_by_number[month] : 29)) {
+            day -= (((year & 3) != 0 || month != 2) ? days_in_month_by_number[month] : 29);
             month++;
             if (month >= 13) {
                 year++;
@@ -202,7 +203,7 @@ s32 func_L39_0050E330(u32 *out, u8 *str, s32 len)
 
     *out = (u32)second + minute * 60 + hour * 3600 + (day - 1) * 86400;
     for (; month >= 2; month--) {
-        *out += (((year & 3) != 0 || month - 1 != 2) ? D_L39_0046F414[month - 1] : 29) * 86400;
+        *out += (((year & 3) != 0 || month - 1 != 2) ? days_in_month_by_number[month - 1] : 29) * 86400;
     }
     while (year > 70) {
         *out += (((year - 1) & 3) != 0 ? 365 : 366) * 86400;
@@ -213,8 +214,8 @@ s32 func_L39_0050E330(u32 *out, u8 *str, s32 len)
 /* localdecomp:end func_L39_0050E330 */
 
 /* localdecomp:start func_L39_0050E948 */
-extern void func_L39_004F74E8(void *, s32, s32);
-extern s32 func_L39_0050F1C0(void *);
+extern void mem_set_checked(void *, s32, s32);
+extern s32 date_record_normalise_to_utc(void *);
 
 typedef struct {
     u16 year;
@@ -225,17 +226,17 @@ typedef struct {
     u16 second;
     u32 micro;
     s16 zone;
-} S_0050E948;
+} DateRecord;
 
-/* generalized_time_format: Formats a date record as a GeneralizedTime string (YYYYMMDDHHMMSS, an optional fraction of up to six digits with trailing zeros removed, then Z) after validating it with func_L39_0050F1C0.
+/* generalized_time_format: Formats a date record as a GeneralizedTime string (YYYYMMDDHHMMSS, an optional fraction of up to six digits with trailing zeros removed, then Z) after validating it with `date_record_normalise_to_utc`.
  * Parameters: out the 26 byte buffer, outLen receives the length, in the date record. Returns 0 or the validation error. */
-s32 func_L39_0050E948(u8 *out, s32 *outLen, S_0050E948 *in)
+s32 generalized_time_format(u8 *out, s32 *outLen, DateRecord *in)
 {
     s32 status;
     s32 len;
 
-    func_L39_004F74E8(out, 0, 26);
-    status = func_L39_0050F1C0(in);
+    mem_set_checked(out, 0, 26);
+    status = date_record_normalise_to_utc(in);
     if (status != 0) return status;
 
     out[0] = in->year / 1000 + '0';

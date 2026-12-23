@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L39_00644D08. */
@@ -11,14 +13,14 @@ typedef union Buf_00644D08 {
     u32 w[2];
 } Buf_00644D08;
 
-typedef struct Glob_00644D08 {
+typedef struct MpPlayerCameraSettings {
     u8 pad0[0xA4];
     u8 bA4[4];
-} Glob_00644D08;
+} MpPlayerCameraSettings;
 
-extern Glob_00644D08 D_001A5990;
-extern s32 D_L39_00241278[] __attribute__((section(".sdata")));
-extern u8 D_L39_004998A0[];
+extern MpPlayerCameraSettings mp_player_settings_us;
+extern s32 camera_requested_mode_us[] __attribute__((section(".sdata")));
+extern u8 hero_value_decode_table_us[];
 
 extern void func_00388550(void *, void *, s32);
 extern void func_003886E8(void *, void *, f32);
@@ -30,16 +32,16 @@ extern f32 func_00388A28(f32, f32);
 extern void func_00388B68(void *);
 extern void func_00388BD0(void *, void *);
 extern void func_00388E78(void *, void *);
-extern void func_L01_00410A90(u8 *);
-extern void func_L01_00410AA0(u8 *);
-extern void func_L39_00594968(void *, void *, void *, void *, void *, s32, f32);
+extern void fps_cam_frame_matrix_on(u8 *);
+extern void fps_cam_frame_matrix_off(u8 *);
+extern void fps_cam_update_mp(void *, void *, void *, void *, void *, s32, f32);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern s32 func_L39_005C2098(s32, s32);
-extern s32 func_L39_00637548(void *);
+extern s32 hero_pad_button_for_mp_us(s32, s32);
+extern s32 hero_camera_option_active_mp_us(void *);
 extern void func_L39_00643980(u8 *);
-extern void func_L39_00644368(void *);
-extern void func_L39_00644920(u8 *, s32);
+extern void hero_eye_update_mp_us(void *);
+extern void hero_camera_set_mp_us(u8 *, s32);
 
 static __inline__ u32 Dec_00644D08(u8 *q) {
     Buf_00644D08 buf;
@@ -59,7 +61,7 @@ static __inline__ u32 Dec_00644D08(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -82,7 +84,7 @@ static __inline__ void Steer_00644D08(u8 *a, s32 v, f32 scale) {
 
     func_003886E8(&tmp, a + 0x1120, 0.7f);
     vec_add_ab(&tmp, &tmp, a + 0xA0);
-    func_L39_00594968(a + 0x11A0, *(void **)(a + 0x2534), a + 0x1180, a + 0x1170, &tmp, v, scale);
+    fps_cam_update_mp(a + 0x11A0, *(void **)(a + 0x2534), a + 0x1180, a + 0x1170, &tmp, v, scale);
 }
 
 void func_L39_006424D8(u8 *a) {
@@ -100,41 +102,41 @@ void func_L39_006424D8(u8 *a) {
     old = *(s32 *)(a + 0x1310);
     if (a[0x1A14] != 0) {
         if (DecEq_00644D08(a + 0x19E4, 0x76)) {
-            if (D_001A5990.bA4[*(s32 *)(a + 0x2544)] != 0) {
-                D_001A5990.bA4[*(s32 *)(a + 0x2544)] = 0;
-                func_L39_00644920(a, 0);
+            if (mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)] != 0) {
+                mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)] = 0;
+                hero_camera_set_mp_us(a, 0);
                 if (*(u8 **)(a + 0x2558) != 0) {
                     *(u16 *)(*(u8 **)(*(u8 **)(a + 0x2558) + 4) + 0x86) = 0;
                 }
             }
         } else {
-            if (D_L39_00241278[*(s32 *)(a + 0x2544)] != D_001A5990.bA4[*(s32 *)(a + 0x2544)] &&
+            if (camera_requested_mode_us[*(s32 *)(a + 0x2544)] != mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)] &&
                 !DecEq_00644D08(a + 0x19E6, 0x14) && !DecEq_00644D08(a + 0x19E4, 0x7A) &&
                 !DecEq_00644D08(a + 0x19E4, 1) && !DecEq_00644D08(a + 0x19E4, 0x1D)) {
-                D_001A5990.bA4[*(s32 *)(a + 0x2544)] = D_L39_00241278[*(s32 *)(a + 0x2544)];
-                func_L39_00644920(a, D_L39_00241278[*(s32 *)(a + 0x2544)]);
+                mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)] = camera_requested_mode_us[*(s32 *)(a + 0x2544)];
+                hero_camera_set_mp_us(a, camera_requested_mode_us[*(s32 *)(a + 0x2544)]);
                 if (*(u8 **)(a + 0x2558) != 0) {
                     *(u16 *)(*(u8 **)(*(u8 **)(a + 0x2558) + 4) + 0x86) =
-                        D_L39_00241278[*(s32 *)(a + 0x2544)];
+                        camera_requested_mode_us[*(s32 *)(a + 0x2544)];
                 }
             }
         }
     } else {
-        if (D_001A5990.bA4[*(s32 *)(a + 0x2544)] != *(u16 *)(*(u8 **)(*(u8 **)(a + 0x2558) + 4) + 0x86)) {
-            D_L39_00241278[*(s32 *)(a + 0x2544)] = *(u16 *)(*(u8 **)(*(u8 **)(a + 0x2558) + 4) + 0x86);
-            D_001A5990.bA4[*(s32 *)(a + 0x2544)] = D_L39_00241278[*(s32 *)(a + 0x2544)];
-            func_L39_00644920(a, D_L39_00241278[*(s32 *)(a + 0x2544)]);
+        if (mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)] != *(u16 *)(*(u8 **)(*(u8 **)(a + 0x2558) + 4) + 0x86)) {
+            camera_requested_mode_us[*(s32 *)(a + 0x2544)] = *(u16 *)(*(u8 **)(*(u8 **)(a + 0x2558) + 4) + 0x86);
+            mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)] = camera_requested_mode_us[*(s32 *)(a + 0x2544)];
+            hero_camera_set_mp_us(a, camera_requested_mode_us[*(s32 *)(a + 0x2544)]);
         }
     }
     *(u16 *)(a + 0x1280) &= 0xFFF7;
     if (*(s32 *)(a + 0x1310) != 0) {
-        c = *(u32 *)(*(u8 **)(a + 0x2534) + 0x1A0) & func_L39_005C2098(4, *(s32 *)(a + 0x2544));
+        c = *(u32 *)(*(u8 **)(a + 0x2534) + 0x1A0) & hero_pad_button_for_mp_us(4, *(s32 *)(a + 0x2544));
         if (c != 0 && *(s32 *)(a + 0x1310) == 1 && (busy = Busy_00644D08(a)) != 0) {
-            func_L39_00644920(a, 2);
+            hero_camera_set_mp_us(a, 2);
             *(u16 *)(a + 0x1280) |= 8;
         } else if (c == 0 && *(s32 *)(a + 0x1310) == 2 &&
-                   D_001A5990.bA4[*(s32 *)(a + 0x2544)] == 1) {
-            func_L39_00644920(a, 1);
+                   mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)] == 1) {
+            hero_camera_set_mp_us(a, 1);
         }
     }
     if (a[0x1A14] != 0) {
@@ -160,11 +162,11 @@ void func_L39_006424D8(u8 *a) {
             *(u16 *)(a + 0x1282) = *(u16 *)(a + 0x2548);
             if (*(f32 *)(a + 0x48) > 0.99999f || DecEq_00644D08(a + 0x19E4, 0x2B) ||
                 DecEq_00644D08(a + 0x19E4, 0x2C)) {
-                func_L01_00410AA0(a + 0x11A0);
+                fps_cam_frame_matrix_off(a + 0x11A0);
             } else {
-                func_L01_00410A90(a + 0x11A0);
+                fps_cam_frame_matrix_on(a + 0x11A0);
             }
-            v = D_L39_00241278[*(s32 *)(a + 0x2544)];
+            v = camera_requested_mode_us[*(s32 *)(a + 0x2544)];
             if (v == 0) {
                 busy = Busy_00644D08(a);
                 if (busy) {
@@ -187,9 +189,9 @@ void func_L39_006424D8(u8 *a) {
                 }
             }
             Steer_00644D08(a, v, scale);
-            func_L39_00644368(a);
+            hero_eye_update_mp_us(a);
         } else {
-            func_L39_00644368(a);
+            hero_eye_update_mp_us(a);
             func_00388550(a + 0x11A0, a + 0x23C0, 0x30);
             *(f32 *)(a + 0x1200) = *(f32 *)(a + 0x23B4);
             *(f32 *)(a + 0x11E0) = *(f32 *)(a + 0x23B8);
@@ -210,7 +212,7 @@ void func_L39_006424D8(u8 *a) {
             func_00388830(a + 0x12B0, a + 0x11A0, *(f32 *)(a + 0x12C0));
             vec_add_ab(a + 0x12B0, a + 0x12B0, a + 0x1180);
         }
-        if (D_001A5990.bA4[*(s32 *)(a + 0x2544)] == 0) {
+        if (mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)] == 0) {
             *(s16 *)(a + 0x3E4) = 0;
         } else if (*(s32 *)(a + 0x1310) == 2) {
             *(s16 *)(a + 0x3E4) = 2;
@@ -226,7 +228,7 @@ void func_L39_006424D8(u8 *a) {
         *(V4_00644D08 *)(a + 0x1290) = *(V4_00644D08 *)(a + 0x11A0);
         func_00388830(a + 0x11D0, a + 0x40, *(f32 *)(a + 0x132C));
         vec_add_ab(a + 0x11D0, a + 0x11D0, a + 0xA0);
-        if (D_001A5990.bA4[*(s32 *)(a + 0x2544)] == 1) {
+        if (mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)] == 1) {
             V4_00644D08 tmp;
 
             func_00388830(&tmp, a + 0x1260, *(f32 *)(a + 0x12C4));
@@ -234,17 +236,17 @@ void func_L39_006424D8(u8 *a) {
             vec_add_ab(a + 0x11D0, a + 0x11D0, &tmp);
         }
     }
-    if (func_L39_00637548(a) != 0 ||
+    if (hero_camera_option_active_mp_us(a) != 0 ||
         ((busy = Busy_00644D08(a)) != 0 &&
          ((a[0x1A0A] != 0 && a[0x1A14] != 0) || (a[0x1A14] == 0 && *(s32 *)(a + 0x2F0) >= 11)))) {
         if (*(s32 *)(a + 0x1310) == 0) {
-            *(s32 *)(a + 0x1310) = D_001A5990.bA4[*(s32 *)(a + 0x2544)] != 0 ? D_001A5990.bA4[*(s32 *)(a + 0x2544)] : 2;
+            *(s32 *)(a + 0x1310) = mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)] != 0 ? mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)] : 2;
             *(s32 *)(a + 0x1308) = 0;
             *(s32 *)(a + 0x130C) = 0;
             *(s32 *)(a + 0x131C) = 0;
         }
     } else if ((busy = Busy_00644D08(a)) == 0 && *(s32 *)(a + 0x1310) != 0) {
-        *(s32 *)(a + 0x1310) = D_001A5990.bA4[*(s32 *)(a + 0x2544)];
+        *(s32 *)(a + 0x1310) = mp_player_settings_us.bA4[*(s32 *)(a + 0x2544)];
         if (!DecEq_00644D08(a + 0x19E4, 0x90)) {
             *(u16 *)(*(u8 **)(a + 0x424) + 0x34) &= 0xFFFE;
             a[0x1A0A] = 0;

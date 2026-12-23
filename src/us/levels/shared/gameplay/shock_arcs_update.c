@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0034D2F0 (src/levels/shared/L01_0034D2F0.c). */
 #include "common.h"
 typedef struct {
@@ -6,15 +8,15 @@ typedef struct {
     u8 pad128[8];
     s32 f136;
     u8 pad140[20];
-} Sub_0034CC80;
+} ShockArcTip;
 typedef struct {
     u8 pad0[48];
-    Sub_0034CC80 sub;
+    ShockArcTip sub;
 } Entry_0034CC80;
 /* localdecomp:start func_L01_0034C870 */
 #include "vu0.h"
-extern Entry_0034CC80 D_L01_0027FBA0[];
-void func_L01_0034C870(u8 *owner) {
+extern Entry_0034CC80 shock_arcs_us[];
+void shock_arcs_update_us(u8 *owner) {
     extern u8 *func_0037E0B8(void *);
     extern void func_003BFC18(void *, f32 *, s32);
     extern void func_003886E8(f32 *, f32 *, f32);
@@ -24,15 +26,15 @@ void func_L01_0034C870(u8 *owner) {
     extern void func_003886C0(void *, void *, void *, f32);
     extern s32 func_00388398(void *);
     extern void func_00388830(void *, void *, f32);
-    extern void func_L01_00443628(void *, void *, s32, f32, void *);
-    extern void func_L01_00443840(void *, void *);
-    extern void func_L01_0034D600(void *, s32, s32);
+    extern void damage_info_fill(void *, void *, s32, f32, void *);
+    extern void damage_queue(void *, void *);
+    extern void shock_arc_sparks_us(void *, s32, s32);
     vu0_v4 delta;
     vu0_q damage[3];
     vu0_v4 first, second, temporary;
     s32 i;
     for (i = 0; i < 48; i++) {
-        u8 *p = (u8 *)&D_L01_0027FBA0[i];
+        u8 *p = (u8 *)&shock_arcs_us[i];
         u8 *info;
         if (*(u8 **)(p + 0xAC) != owner) continue;
         *(vu0_q *)(p + 0x20) = *(vu0_q *)(p + 0x40);
@@ -114,14 +116,14 @@ void func_L01_0034C870(u8 *owner) {
                 {
                     f32 dmg = *(f32 *)(p + 0xC8);
                     *(s32 *)(owner + 0xB8) = *(s32 *)(*(u8 **)(p + 0xCC) + 0x20);
-                    func_L01_00443628(damage, owner, 0x410000, dmg, &delta);
+                    damage_info_fill(damage, owner, 0x410000, dmg, &delta);
                 }
                 ((u8 *)damage)[0x18] = 5;
                 ((u8 *)damage)[0x19] = 3;
                 *(u16 *)((u8 *)damage + 0x1A) = *(u16 *)(owner + 0xAA);
-                func_L01_00443840(*(u8 **)(p + 0xB0), damage);
+                damage_queue(*(u8 **)(p + 0xB0), damage);
                 *(s32 *)(p + 0xC0) = 1;
-                func_L01_0034D600(p + 0x30, 10, 1);
+                shock_arc_sparks_us(p + 0x30, 10, 1);
             }
             if (func_00388398(p + 0xA8)) *(s32 *)(p + 0xAC) = 0;
         }

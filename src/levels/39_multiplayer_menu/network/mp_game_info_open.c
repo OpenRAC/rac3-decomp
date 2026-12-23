@@ -1,7 +1,10 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* declared by functions of L39_006A29D0.c, which this file was cut from */
-extern void *func_00381FF0(s32);
+extern void *text_get(s32);
 
 /* localdecomp:start func_L39_006A3690 */
 typedef struct GameInfoWidgetMethods {
@@ -28,53 +31,53 @@ typedef struct GameInfoScreen {
 } GameInfoScreen;
 
 __asm__(".extern D_L39_002486A4, 16");
-extern f32 D_L39_002486A4;
+extern f32 mp_game_info_frame0_y;
 __asm__(".extern D_L39_002486A8, 16");
-extern f32 D_L39_002486A8;
+extern f32 mp_game_info_frame0_width;
 __asm__(".extern D_L39_002486AC, 16");
-extern f32 D_L39_002486AC;
+extern f32 mp_game_info_frame0_height;
 __asm__(".extern D_L39_002486C4, 16");
-extern f32 D_L39_002486C4;
+extern f32 mp_game_info_frame1_y;
 __asm__(".extern D_L39_002486C8, 16");
-extern f32 D_L39_002486C8;
+extern f32 mp_game_info_frame1_width;
 __asm__(".extern D_L39_002486CC, 16");
-extern f32 D_L39_002486CC;
+extern f32 mp_game_info_frame1_height;
 __asm__(".extern D_L39_002486E4, 16");
-extern f32 D_L39_002486E4;
+extern f32 mp_game_info_rows1_x;
 __asm__(".extern D_L39_002486E8, 16");
-extern f32 D_L39_002486E8;
+extern f32 mp_game_info_rows1_y;
 __asm__(".extern D_L39_002486EC, 16");
-extern f32 D_L39_002486EC;
+extern f32 mp_game_info_rows1_row_step;
 __asm__(".extern D_L39_002486F0, 16");
-extern f32 D_L39_002486F0;
+extern f32 mp_game_info_rows1_width;
 __asm__(".extern D_L39_00248704, 16");
-extern f32 D_L39_00248704;
+extern f32 mp_game_info_frame2_y;
 __asm__(".extern D_L39_00248708, 16");
-extern f32 D_L39_00248708;
+extern f32 mp_game_info_frame2_width;
 __asm__(".extern D_L39_0024870C, 16");
-extern f32 D_L39_0024870C;
+extern f32 mp_game_info_frame2_height;
 __asm__(".extern D_L39_00248724, 16");
-extern f32 D_L39_00248724;
+extern f32 mp_game_info_rows3_x;
 __asm__(".extern D_L39_00248728, 16");
-extern f32 D_L39_00248728;
+extern f32 mp_game_info_rows3_y;
 __asm__(".extern D_L39_0024872C, 16");
-extern f32 D_L39_0024872C;
+extern f32 mp_game_info_rows3_row_step;
 __asm__(".extern D_L39_00248730, 16");
-extern f32 D_L39_00248730;
+extern f32 mp_game_info_rows3_width;
 __asm__(".extern D_L39_0024873C, 16");
-extern f32 D_L39_0024873C;
+extern f32 mp_game_info_rows5_x;
 __asm__(".extern D_L39_00248740, 16");
-extern f32 D_L39_00248740;
+extern f32 mp_game_info_rows5_y;
 __asm__(".extern D_L39_00248744, 16");
-extern f32 D_L39_00248744;
+extern f32 mp_game_info_rows5_row_step;
 __asm__(".extern D_L39_00248748, 16");
-extern f32 D_L39_00248748;
+extern f32 mp_game_info_rows5_width;
 __asm__(".extern D_L39_00248754, 16");
-extern f32 D_L39_00248754;
+extern f32 mp_game_info_frame3_y;
 __asm__(".extern D_L39_00248758, 16");
-extern f32 D_L39_00248758;
+extern f32 mp_game_info_frame3_width;
 __asm__(".extern D_L39_0024875C, 16");
-extern f32 D_L39_0024875C;
+extern f32 mp_game_info_frame3_height;
 __asm__(".extern D_001DCF90_sda, 4");
 extern f32 D_001DCF90_sda __attribute__((section(".sdata")));
 __asm__(".extern D_001DCFB0_sda, 4");
@@ -91,23 +94,23 @@ __asm__(".extern D_001DD028_sda, 4");
 extern f32 D_001DD028_sda __attribute__((section(".sdata")));
 __asm__(".extern D_001DD040_sda, 4");
 extern f32 D_001DD040_sda __attribute__((section(".sdata")));
-extern s32 func_L39_0067F100(s32);
-extern void func_L39_0068A9B8(s32);
-extern void *func_00381FF0(s32);
-extern void func_L39_00689BD8(void *, void *);
-extern void func_L39_00689D28(void *, void *);
-extern void func_L39_00689DB8(void *, void *);
-extern void func_L39_00689B80(void *);
-extern void *func_0011D534(void *, s32, s32);
-extern void func_L39_006A4510(void *, s32);
-extern void func_L39_0068AAB8(void *);
-extern void func_L39_0068A6D0(void *, s32, u32, f32, f32, f32, f32);
-extern void func_L39_0068A4A8(void *, s32, s32, u32, f32, f32, f32, f32);
-extern void func_L39_006A4CB8(void *);
+extern s32 mp_menu_slot_push(s32);
+extern void mp_menu_frame_reset(s32);
+extern void *text_get(s32);
+extern void mp_menu_set_title(void *, void *);
+extern void mp_menu_set_footer_left(void *, void *);
+extern void mp_menu_set_footer_right(void *, void *);
+extern void mp_menu_status_line_hide(void *);
+extern void *mp_memset(void *, s32, s32);
+extern void mp_game_info_refresh(void *, s32);
+extern void mp_menu_enter(void *);
+extern void mp_menu_scroll_arrow_set(void *, s32, u32, f32, f32, f32, f32);
+extern void mp_menu_row_bars_set(void *, s32, s32, u32, f32, f32, f32, f32);
+extern void mp_game_info_layout(void *);
 
 /* mp_game_info_open: (screen) Screen 16 (Game Info). Request a fresh listing and lay out the
  * two panels with Join focused. */
-void func_L39_006A3690(GameInfoScreen *screen) {
+void mp_game_info_open(GameInfoScreen *screen) {
     s32 i;
     s32 j;
 
@@ -123,28 +126,28 @@ void func_L39_006A3690(GameInfoScreen *screen) {
         j = i + 1;
         screen->items[j]->methods->setScale(screen->items[j], 0.0f, 0.0f);
     }
-    func_L39_0067F100(0x310000);
-    func_L39_0068A9B8(0);
-    func_L39_00689BD8(screen, func_00381FF0(0xFF0));
-    func_L39_00689D28(screen, func_00381FF0(0x124));
-    func_L39_00689DB8(screen, func_00381FF0(0xCD5));
-    func_L39_00689B80(screen);
+    mp_menu_slot_push(0x310000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_title(screen, text_get(0xFF0));
+    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_right(screen, text_get(0xCD5));
+    mp_menu_status_line_hide(screen);
     screen->level = -1;
-    func_0011D534(screen->weapons, 0, 8);
-    func_L39_006A4510(screen, 1);
-    func_L39_0068AAB8(screen);
+    mp_memset(screen->weapons, 0, 8);
+    mp_game_info_refresh(screen, 1);
+    mp_menu_enter(screen);
     for (i = 13; i < 19; i++) {
-        screen->items[i]->methods->setTextOffset(screen->items[i], D_L39_002486C8 - 0.02f, 0.0f, 1);
+        screen->items[i]->methods->setTextOffset(screen->items[i], mp_game_info_frame1_width - 0.02f, 0.0f, 1);
     }
-    func_L39_0068A6D0(screen, 0, 0x332299DE, D_001DCF90_sda, D_L39_002486A4, D_L39_002486A8, D_L39_002486AC);
-    func_L39_0068A6D0(screen, 1, 0x332299DE, D_001DCFB0_sda, D_L39_002486C4, D_L39_002486C8, D_L39_002486CC);
-    func_L39_0068A4A8(screen, 1, D_001DCFD0_sda, 0x332299DE, D_L39_002486E4, D_L39_002486E8, D_L39_002486EC, D_L39_002486F0);
-    func_L39_0068A4A8(screen, 2, 1, 0x332299DE, D_L39_002486E4, D_001DCFE4_sda, D_L39_002486EC, D_L39_002486F0);
-    func_L39_0068A6D0(screen, 2, 0x332299DE, D_001DCFF0_sda, D_L39_00248704, D_L39_00248708, D_L39_0024870C);
-    func_L39_0068A4A8(screen, 3, D_001DD010_sda, 0x192299DE, D_L39_00248724, D_L39_00248728, D_L39_0024872C, D_L39_00248730);
-    func_L39_0068A4A8(screen, 4, 1, 0x332299DE, D_L39_00248724, 0.3575f, D_L39_0024872C, D_L39_00248730);
-    func_L39_0068A6D0(screen, 3, 0x332299DE, D_001DD040_sda, D_L39_00248754, D_L39_00248758, D_L39_0024875C);
-    func_L39_0068A4A8(screen, 5, D_001DD028_sda, 0x332299DE, D_L39_0024873C, D_L39_00248740, D_L39_00248744, D_L39_00248748);
-    func_L39_006A4CB8(screen);
+    mp_menu_scroll_arrow_set(screen, 0, 0x332299DE, D_001DCF90_sda, mp_game_info_frame0_y, mp_game_info_frame0_width, mp_game_info_frame0_height);
+    mp_menu_scroll_arrow_set(screen, 1, 0x332299DE, D_001DCFB0_sda, mp_game_info_frame1_y, mp_game_info_frame1_width, mp_game_info_frame1_height);
+    mp_menu_row_bars_set(screen, 1, D_001DCFD0_sda, 0x332299DE, mp_game_info_rows1_x, mp_game_info_rows1_y, mp_game_info_rows1_row_step, mp_game_info_rows1_width);
+    mp_menu_row_bars_set(screen, 2, 1, 0x332299DE, mp_game_info_rows1_x, D_001DCFE4_sda, mp_game_info_rows1_row_step, mp_game_info_rows1_width);
+    mp_menu_scroll_arrow_set(screen, 2, 0x332299DE, D_001DCFF0_sda, mp_game_info_frame2_y, mp_game_info_frame2_width, mp_game_info_frame2_height);
+    mp_menu_row_bars_set(screen, 3, D_001DD010_sda, 0x192299DE, mp_game_info_rows3_x, mp_game_info_rows3_y, mp_game_info_rows3_row_step, mp_game_info_rows3_width);
+    mp_menu_row_bars_set(screen, 4, 1, 0x332299DE, mp_game_info_rows3_x, 0.3575f, mp_game_info_rows3_row_step, mp_game_info_rows3_width);
+    mp_menu_scroll_arrow_set(screen, 3, 0x332299DE, D_001DD040_sda, mp_game_info_frame3_y, mp_game_info_frame3_width, mp_game_info_frame3_height);
+    mp_menu_row_bars_set(screen, 5, D_001DD028_sda, 0x332299DE, mp_game_info_rows5_x, mp_game_info_rows5_y, mp_game_info_rows5_row_step, mp_game_info_rows5_width);
+    mp_game_info_layout(screen);
 }
 /* localdecomp:end func_L39_006A3690 */

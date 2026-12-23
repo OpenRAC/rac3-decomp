@@ -1,19 +1,20 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_005192F8 */
 /*
  * net_errno_ptr: Returns the address of the calling thread's errno word (context +0xC), or the
- * shared one (D_L39_0046F55C) when it has no context. This is the socket layer's __errno().
+ * shared one (`net_shared_errno`) when it has no context. This is the socket layer's __errno().
  */
-extern s32 func_L39_005190E8(s32);
-extern void func_L39_005190C8(void);
-extern s32 D_L39_0046F55C[];
-s32 *func_L39_005192F8(void) {
-    s32 ctx = func_L39_005190E8(1);
+extern s32 net_context_get(s32);
+extern void net_unlock(void);
+extern s32 net_shared_errno[];
+s32 *net_errno_ptr(void) {
+    s32 ctx = net_context_get(1);
     if (ctx == 0) {
-        return D_L39_0046F55C;
+        return net_shared_errno;
     }
-    func_L39_005190C8();
+    net_unlock();
     return (s32 *)(ctx + 0xC);
 }
 /* localdecomp:end func_L39_005192F8 */
@@ -21,17 +22,17 @@ s32 *func_L39_005192F8(void) {
 /* localdecomp:start func_L39_00519340 */
 /*
  * net_h_errno_ptr: Returns the address of the calling thread's resolver error word (context
- * +0x10, the h_errno of gethostbyname), or the shared one (D_L39_0046F560).
+ * +0x10, the h_errno of gethostbyname), or the shared one (`net_shared_h_errno`).
  */
-extern s32 func_L39_005190E8(s32);
-extern void func_L39_005190C8(void);
-extern s32 D_L39_0046F560[];
-s32 *func_L39_00519340(void) {
-    s32 ctx = func_L39_005190E8(1);
+extern s32 net_context_get(s32);
+extern void net_unlock(void);
+extern s32 net_shared_h_errno[];
+s32 *net_h_errno_ptr(void) {
+    s32 ctx = net_context_get(1);
     if (ctx == 0) {
-        return D_L39_0046F560;
+        return net_shared_h_errno;
     }
-    func_L39_005190C8();
+    net_unlock();
     return (s32 *)(ctx + 0x10);
 }
 /* localdecomp:end func_L39_00519340 */

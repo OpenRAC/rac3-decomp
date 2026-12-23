@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_004E5210.c, which this file was cut from */
-void func_L39_004EACC8_004EACC8(s32 a0) __asm__("func_L39_004EACC8");
-void func_L39_004EACD8_004EACD8(s32 a0) __asm__("func_L39_004EACD8");
-void func_L39_004EACE8_004EACE8(s32 a0) __asm__("func_L39_004EACE8");
+void rsa_set_sign_callback_004EACC8(s32 a0) __asm__("func_L39_004EACC8");
+void rsa_set_octet_sign_callback_004EACD8(s32 a0) __asm__("func_L39_004EACD8");
+void rsa_set_verify_callback_004EACE8(s32 a0) __asm__("func_L39_004EACE8");
 
 /* localdecomp:start func_L39_004EB840 */
 /* ssl_verify_error_to_alert: Map a certificate verification error to its fatal handshake alert.
  * Use certificate unknown for an unlisted error. */
-s32 func_L39_004EB840(long error)
+s32 ssl_verify_error_to_alert(long error)
 {
     switch (error) {
     case 2: case 3: case 18: case 19: case 20: case 21: case 22:

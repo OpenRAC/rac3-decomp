@@ -1,63 +1,67 @@
 #include "common.h"
+#include "names/levels/data_48.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_48.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L48_003DFAD0 */
 #include "vu0.h"
-typedef struct { f32 x, y; } F2_3DFAD0;
-typedef struct { f32 x, y, z; } F3_3DFAD0;
+typedef struct { f32 x, y; } SewerWaterVec2;
+typedef struct { f32 x, y, z; } SewerWaterVec3;
 typedef struct {
     u8 p0[3]; u8 b3; u8 p4[4];
     u8 col0[4]; u8 col1[4];
     s32 w10; s32 layer_count; f32 cell_size; s32 texture_base; f32 f20; u8 p24[4]; f32 f28; f32 height;
     u8 p30[0x20]; s32 w50;
-} S_3DFAD0;
-typedef struct { u8 p0[0x68]; S_3DFAD0 *s; } M_3DFAD0;
-typedef struct { u8 p0[0x140]; f32 x, y, z; } C_3DFAD0;
+} SewerWaterVars;
+typedef struct { u8 p0[0x68]; SewerWaterVars *s; } SewerWaterDrawMoby;
+typedef struct { u8 p0[0x140]; f32 x, y, z; } SewerWaterCamera;
 typedef struct { u8 p0[0x238]; f32 f238; f32 f23C; } G_3DFAD0;
 __asm__(".extern D_L48_002412DC, 16");
-extern s32 D_L48_002412DC;
+extern s32 mp_map_id;
 __asm__(".extern D_L48_002424A8, 16");
 extern u8 D_L48_002424A8;
 extern G_3DFAD0 D_L48_00259500;
-extern C_3DFAD0 D_L48_00249A00;
-extern vu0_v4 D_L48_00249B40;
-extern F2_3DFAD0 D_L48_00246A40[1];
+extern SewerWaterCamera camera_view;
+extern vu0_v4 camera_position;
+extern SewerWaterVec2 water_plane_strip_offsets_sewers[1];
 __asm__(".extern D_L48_00246A40, 8");
-extern F2_3DFAD0 D_L48_00246A60[1];
+extern SewerWaterVec2 water_plane_strip_offsets_high_sewers[1];
 __asm__(".extern D_L48_00246A60, 8");
-extern f32 D_L48_002469B0[2];
+extern f32 water_plane_uv_scales_sewers[2];
 __asm__(".extern D_L48_002469B0, 8");
-extern f32 D_L48_002469C0[2];
+extern f32 water_plane_uv_scales_paired_sewers[2];
 __asm__(".extern D_L48_002469C0, 8");
-extern f32 D_L48_00246A10[2];
+extern f32 water_plane_layer_fade_heights_sewers[2];
 __asm__(".extern D_L48_00246A10, 8");
-extern f32 D_L48_00246A20[2];
+extern f32 water_plane_layer_alphas_sewers[2];
 __asm__(".extern D_L48_00246A20, 8");
-extern f32 D_L48_00246A30[2];
+extern f32 water_plane_layer_grid_scales_sewers[2];
 __asm__(".extern D_L48_00246A30, 8");
-extern F3_3DFAD0 D_L48_003973A0[];
-extern s32 D_L48_00249330[] __attribute__((section(".sdata")));
-extern F2_3DFAD0 D_L48_00249310[1];
-extern F2_3DFAD0 D_L48_00397B30[];
-extern f32 D_L48_00397460[][2];
-extern f32 D_L48_00397640[];
-extern F3_3DFAD0 D_L48_00397730[];
-extern s32 D_L48_00397A30[];
-extern F2_3DFAD0 D_L48_00397BB0[];
-extern void func_003A9440(s32, unsigned long);
-extern long func_L39_00589890(s32);
-extern void func_0038C750(void);
-extern void func_L02_00326FC0(void *, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038CC88(void *, void *, s32);
-extern void func_003D3A24(s32, void *, void *, void *, s32);
-extern s32 func_0038DBD8(u32, u32, f32);
+extern SewerWaterVec3 water_plane_strip_positions_sewers[];
+extern s32 water_plane_strip_colors_sewers[] __attribute__((section(".sdata")));
+extern SewerWaterVec2 water_plane_scroll_offsets[1];
+extern SewerWaterVec2 water_plane_strip_uvs_sewers[];
+extern f32 water_plane_grid_points_sewers[][2];
+extern f32 water_plane_grid_weights_sewers[];
+extern SewerWaterVec3 water_plane_vertex_positions_sewers[];
+extern s32 water_plane_vertex_colors_sewers[];
+extern SewerWaterVec2 water_plane_vertex_uvs_sewers[];
+extern void packet_set_gs_register(s32, unsigned long);
+extern long texture_tex0_get(s32);
+extern void fx_strip_vu1_setup(void);
+extern void camera_heading_axes(void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern void copy_memory_aligned(void *, void *, s32);
+extern void fx_strip(s32, void *, void *, void *, s32);
+extern s32 colour_lerp(u32, u32, f32);
 
-/* from func_L02_00327038 (src/levels/shared/L02_00326C90.c), the same routine in 18 single-player levels */
-/* water_plane_draw_sewers: draw callback of the sewers' water plane (from func_L02_00327038, shared by 18 single-player levels): a strip of 6 quads in front of the camera, then up to pVar +0x14 layers of a 60-vertex disc around the camera,
- * textured by layer (+0x1C + 100 + j) and scrolled by D_L48_00249310, fading with the camera's height above the plane. Does nothing in level 5.
+/* from `layered_water_draw` (src/levels/shared/L02_00326C90.c), the same routine in 18 single-player levels */
+/* water_plane_draw_sewers: draw callback of the sewers' water plane (from `layered_water_draw`, shared by 18 single-player levels): a strip of 6 quads in front of the camera, then up to pVar +0x14 layers of a 60-vertex disc around the camera,
+ * textured by layer (+0x1C + 100 + j) and scrolled by `water_plane_scroll_offsets`, fading with the camera's height above the plane. Does nothing in level 5.
  * @param moby the plane */
-void func_L48_003DFAD0(M_3DFAD0 *moby) {
-    S_3DFAD0 *pvars;
+void water_plane_draw_sewers(SewerWaterDrawMoby *moby) {
+    SewerWaterVars *pvars;
     vu0_v4 t;
     vu0_v4 forward;
     vu0_v4 side;
@@ -68,8 +72,8 @@ void func_L48_003DFAD0(M_3DFAD0 *moby) {
     u32 color0;
     u32 color1;
     f32 *layer_scales;
-    F2_3DFAD0 *corner_offsets;
-    F2_3DFAD0 *scroll;
+    SewerWaterVec2 *corner_offsets;
+    SewerWaterVec2 *scroll;
     f32 (*grid)[2];
     f32 saved_fog_far;
     f32 saved_fog_near;
@@ -85,7 +89,7 @@ void func_L48_003DFAD0(M_3DFAD0 *moby) {
     s32 layer;
     s32 vertex;
 
-    if (D_L48_002412DC == 5) return;
+    if (mp_map_id == 5) return;
     saved_fog_near = D_L48_00259500.f238;
     saved_fog_far = D_L48_00259500.f23C;
     pvars = moby->s;
@@ -93,32 +97,32 @@ void func_L48_003DFAD0(M_3DFAD0 *moby) {
         D_L48_00259500.f238 = 255.0f;
         D_L48_00259500.f23C = 249.9f;
     }
-    func_003A9440(0x42, 0x3200000044UL);
-    func_003A9440(8, 0);
-    func_003A9440(0x14, 0xFF9000000260UL);
+    packet_set_gs_register(0x42, 0x3200000044UL);
+    packet_set_gs_register(8, 0);
+    packet_set_gs_register(0x14, 0xFF9000000260UL);
     if (pvars->b3 & 0x80) {
-        func_003A9440(0x47, 0x5310B);
+        packet_set_gs_register(0x47, 0x5310B);
     } else {
-        func_003A9440(0x47, 0x513F1);
+        packet_set_gs_register(0x47, 0x513F1);
     }
-    func_003A9440(6, func_L39_00589890(0x16));
-    func_0038C750();
-    func_L02_00326FC0(&forward, &side);
-    corner_offsets = D_L48_00246A40;
-    if (D_L48_00249A00.z - pvars->f20 > 200.0f) {
-        corner_offsets = D_L48_00246A60;
+    packet_set_gs_register(6, texture_tex0_get(0x16));
+    fx_strip_vu1_setup();
+    camera_heading_axes(&forward, &side);
+    corner_offsets = water_plane_strip_offsets_sewers;
+    if (camera_view.z - pvars->f20 > 200.0f) {
+        corner_offsets = water_plane_strip_offsets_high_sewers;
     }
     for (i = 0; i < 4; i++) {
-        func_0038CE20(&corners[i], &forward, corner_offsets[i].x);
-        func_0038CE20(&t, &side, corner_offsets[i].y);
+        vec_scale(&corners[i], &forward, corner_offsets[i].x);
+        vec_scale(&t, &side, corner_offsets[i].y);
         if (i & 1) {
-            func_0038CE20(&skew, &forward, pvars->f28);
+            vec_scale(&skew, &forward, pvars->f28);
             vec_add_ab(&t, &skew, &t);
         }
         vec_add_ab(&corners[i], &corners[i], &t);
     }
     for (i = 0; i < 4; i++) {
-        vec_add_ab(&corners[i], &corners[i], &D_L48_00249B40);
+        vec_add_ab(&corners[i], &corners[i], &camera_position);
         corners[i].z = pvars->height;
     }
     vec_sub_ba(&near_edge, &corners[1], &corners[0]);
@@ -126,30 +130,30 @@ void func_L48_003DFAD0(M_3DFAD0 *moby) {
     for (i = 0; i < 12; i += 2) {
         f = i;
         f /= 10.0f;
-        func_0038CE20(&t, &near_edge, f);
+        vec_scale(&t, &near_edge, f);
         vec_add_ab(&t, &t, &corners[0]);
-        func_0038CC88(&D_L48_003973A0[i], &t, 12);
-        func_0038CE20(&t, &far_edge, f);
+        copy_memory_aligned(&water_plane_strip_positions_sewers[i], &t, 12);
+        vec_scale(&t, &far_edge, f);
         vec_add_ab(&t, &t, &corners[2]);
-        func_0038CC88(&D_L48_003973A0[i + 1], &t, 12);
+        copy_memory_aligned(&water_plane_strip_positions_sewers[i + 1], &t, 12);
     }
-    func_003D3A24(12, D_L48_003973A0, D_L48_00249330, D_L48_00397B30, 1);
+    fx_strip(12, water_plane_strip_positions_sewers, water_plane_strip_colors_sewers, water_plane_strip_uvs_sewers, 1);
     color0 = (pvars->col0[3] << 24) | (pvars->col0[2] << 16) | (pvars->col0[1] << 8) | pvars->col0[0];
     color1 = (pvars->col1[3] << 24) | (pvars->col1[2] << 16) | (pvars->col1[1] << 8) | pvars->col1[0];
     if (pvars->w10 != 0 && pvars->layer_count >= 3) {
-        layer_scales = D_L48_002469C0;
+        layer_scales = water_plane_uv_scales_paired_sewers;
     } else {
-        layer_scales = D_L48_002469B0;
+        layer_scales = water_plane_uv_scales_sewers;
     }
     if (pvars->w10 != 0) {
-        func_003A9440(6, func_L39_00589890(pvars->texture_base + 100));
+        packet_set_gs_register(6, texture_tex0_get(pvars->texture_base + 100));
     } else {
-        func_003A9440(0x42, 0x8000000048UL);
+        packet_set_gs_register(0x42, 0x8000000048UL);
     }
-    func_003A9440(8, 0);
-    func_003A9440(0x14, 0xFF9000000260UL);
-    func_003A9440(0x47, 0x513F1);
-    height_dist = fabs_asm(D_L48_00249A00.z - pvars->height);
+    packet_set_gs_register(8, 0);
+    packet_set_gs_register(0x14, 0xFF9000000260UL);
+    packet_set_gs_register(0x47, 0x513F1);
+    height_dist = fabs_asm(camera_view.z - pvars->height);
     cell_size = pvars->cell_size;
     size = cell_size * 2.5f;
     if (height_dist < 10.0f) {
@@ -162,12 +166,12 @@ void func_L48_003DFAD0(M_3DFAD0 *moby) {
         lift = height_dist * cell_size * 2e-5f;
         if (lift < 0.125f) lift = 0.125f;
     }
-    if (D_L48_00249A00.z < pvars->height) {
+    if (camera_view.z < pvars->height) {
         lift = -lift;
     }
     for (layer = 0; layer < pvars->layer_count; layer++) {
-        if (D_L48_00246A10[layer] < height_dist) continue;
-        layer_alpha = (1.0f - height_dist / D_L48_00246A10[layer]) * D_L48_00246A20[layer];
+        if (water_plane_layer_fade_heights_sewers[layer] < height_dist) continue;
+        layer_alpha = (1.0f - height_dist / water_plane_layer_fade_heights_sewers[layer]) * water_plane_layer_alphas_sewers[layer];
         if (1.0f < layer_alpha) {
             layer_alpha = 1.0f;
         } else if (layer_alpha < 0.0f) {
@@ -186,35 +190,35 @@ void func_L48_003DFAD0(M_3DFAD0 *moby) {
             if ((pvars->layer_count & 1) && layer == pvars->layer_count - 1) continue;
             if (layer & 1) {
                 if (pvars->w50 != 0) {
-                    func_003A9440(0x42, 0x8000000051UL);
+                    packet_set_gs_register(0x42, 0x8000000051UL);
                 } else {
-                    func_003A9440(0x42, 0x8000000058UL);
+                    packet_set_gs_register(0x42, 0x8000000058UL);
                 }
             } else {
-                func_003A9440(0x42, 0x800000006AUL);
+                packet_set_gs_register(0x42, 0x800000006AUL);
             }
         } else {
-            func_003A9440(6, func_L39_00589890(pvars->texture_base + 100 + layer));
+            packet_set_gs_register(6, texture_tex0_get(pvars->texture_base + 100 + layer));
         }
         uv_scale = layer_scales[layer] / size;
-        xy_scale = D_L48_00246A30[layer];
-        scroll = &D_L48_00249310[layer];
-        grid = D_L48_00397460;
+        xy_scale = water_plane_layer_grid_scales_sewers[layer];
+        scroll = &water_plane_scroll_offsets[layer];
+        grid = water_plane_grid_points_sewers;
         for (vertex = 0; vertex < 60; vertex++) {
-            s32 vertex_color = func_0038DBD8(color1, color0, D_L48_00397640[vertex] * layer_alpha);
+            s32 vertex_color = colour_lerp(color1, color0, water_plane_grid_weights_sewers[vertex] * layer_alpha);
             f32 x = grid[vertex][0];
             f32 y = grid[vertex][1];
-            D_L48_00397A30[vertex] = vertex_color;
-            D_L48_00397BB0[vertex].x = x * uv_scale + scroll->x;
-            D_L48_00397BB0[vertex].y = y * uv_scale + scroll->y;
-            D_L48_00397730[vertex].x = x * xy_scale + D_L48_00249A00.x;
-            D_L48_00397730[vertex].y = y * xy_scale + D_L48_00249A00.y;
-            D_L48_00397730[vertex].z = pvars->height + lift;
+            water_plane_vertex_colors_sewers[vertex] = vertex_color;
+            water_plane_vertex_uvs_sewers[vertex].x = x * uv_scale + scroll->x;
+            water_plane_vertex_uvs_sewers[vertex].y = y * uv_scale + scroll->y;
+            water_plane_vertex_positions_sewers[vertex].x = x * xy_scale + camera_view.x;
+            water_plane_vertex_positions_sewers[vertex].y = y * xy_scale + camera_view.y;
+            water_plane_vertex_positions_sewers[vertex].z = pvars->height + lift;
         }
-        func_003D3A24(60, D_L48_00397730, D_L48_00397A30, D_L48_00397BB0, 1);
+        fx_strip(60, water_plane_vertex_positions_sewers, water_plane_vertex_colors_sewers, water_plane_vertex_uvs_sewers, 1);
     }
     D_L48_00259500.f238 = saved_fog_near;
     D_L48_00259500.f23C = saved_fog_far;
-    func_003A9440(0x47, 0x5360B);
+    packet_set_gs_register(0x47, 0x5360B);
 }
 /* localdecomp:end func_L48_003DFAD0 */

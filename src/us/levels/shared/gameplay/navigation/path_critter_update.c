@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L02_003067B8 (src/levels/shared/L02_003067B8.c) */
 /* localdecomp:start func_L02_00306530 */
@@ -14,44 +16,44 @@ typedef struct {
     s32 flag;      /* 0x90 */
     f32 dt;        /* 0x94 */
     s32 timer;     /* 0x98 */
-} S_003067B8;
+} PathCritterVars;
 
-extern s32 *D_L02_0021C780[];
-extern s32 D_L02_001DE540;
-extern f32 D_L02_001DC524;
+extern s32 *map_path_table_florana_us[];
+extern s32 level_frame_count_florana_us;
+extern f32 path_critter_speed_us;
 __asm__(".extern D_L02_001DC524, 4");
-extern f32 D_L02_001DC528;
+extern f32 path_critter_scale_us;
 __asm__(".extern D_L02_001DC528, 4");
-extern s32 D_L02_001DC52C;
+extern s32 path_critter_hit_count_us;
 __asm__(".extern D_L02_001DC52C, 4");
-extern s32 D_L02_001DC530;
+extern s32 path_critter_sound_frame_us;
 __asm__(".extern D_L02_001DC530, 4");
-extern s32 D_001D545C;
+extern s32 level_current_us;
 __asm__(".extern D_001D545C, 16");
-extern u8 D_001A4C60[];
+extern u8 hero_position_us[];
 
 extern f32 func_003887C8(void *, void *);
 extern f32 func_00388800(void *, void *);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0039FE80(s32, s32, void *);
-extern void func_L01_00474140(void *, f32, s32, void *, void *, s32);
+extern void spline_sample(void *, f32, s32, void *, void *, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern s32 func_L01_00444358(void *, s32, s32);
+extern s32 damage_queue_get(void *, s32, s32);
 extern void func_003888C8(void *, void *, void *);
-extern void func_L01_00456960(s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L01_00452EC8(void *);
-extern void func_L01_004488B8(void *, void *, s32, f32, f32);
+extern void skill_point_award(s32);
+extern void moby_set_state(void *, s32, s32);
+extern s32 moby_state_entered(void *);
+extern void small_blast_spawn_us(void *, void *, s32, f32, f32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
 extern s32 func_00388398(void *);
 extern void func_003BD360(void *);
-extern void func_L02_00306A00(u8 *);
+extern void water_splash_spawn(u8 *);
 extern void func_L01_0044EBF8(void *, s32, f32);
 
-void func_L02_00306530(u8 *o) {
-    S_003067B8 *v = *(S_003067B8 **)(o + 0x68);
-    s32 *path = D_L02_0021C780[v->path];
+void path_critter_update_us(u8 *o) {
+    PathCritterVars *v = *(PathCritterVars **)(o + 0x68);
+    s32 *path = map_path_table_florana_us[v->path];
     f32 z;
     f32 d;
 
@@ -61,27 +63,27 @@ void func_L02_00306530(u8 *o) {
             func_003BD360(o);
             return;
         }
-        D_L02_001DC530 = -1800;
-        D_L02_001DC52C = 0;
+        path_critter_sound_frame_us = -1800;
+        path_critter_hit_count_us = 0;
         z = func_003887C8(path + 4, path + 8);
         d = func_003887C8(path + 4, path + path[0] * 4);
-        v->dt = D_L02_001DC524 * 0.016666668f / z;
+        v->dt = path_critter_speed_us * 0.016666668f / z;
         v->flag = fabs_asm(z - d) < 1.0f;
         v->t = v->speed * (f32)path[0];
         *(u8 *)(o + 0x20) = 1;
-        *(f32 *)(o + 0x2C) = *(f32 *)(o + 0x2C) * D_L02_001DC528;
+        *(f32 *)(o + 0x2C) = *(f32 *)(o + 0x2C) * path_critter_scale_us;
         *(u8 *)(o + 0x30) = 0xFF;
     case 1:
-        if (D_L02_001DC530 + 900 < D_L02_001DE540) {
-            if (func_00388800(o + 0x10, D_001A4C60) < 20.0f) {
+        if (path_critter_sound_frame_us + 900 < level_frame_count_florana_us) {
+            if (func_00388800(o + 0x10, hero_position_us) < 20.0f) {
                 if (func_0037E1D8(300) == 0) {
                     func_0039FE80(0, 0, o);
-                    D_L02_001DC530 = D_L02_001DE540;
+                    path_critter_sound_frame_us = level_frame_count_florana_us;
                 }
             }
         }
         z = *(f32 *)(o + 0x18);
-        func_L01_00474140(path, v->t, v->flag, o + 0x10, o + 0xF0, 0);
+        spline_sample(path, v->t, v->flag, o + 0x10, o + 0xF0, 0);
         *(f32 *)(o + 0xF4) = *(f32 *)(o + 0xF4) * 0.5f;
         *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) + v->dz;
         v->t = v->t + v->dt;
@@ -97,20 +99,20 @@ void func_L02_00306530(u8 *o) {
                 func_003BE4F0(o, 1, 0, 10);
             }
         }
-        if (func_L01_00444358(o, 0x10000, 0)) {
-            v->vel.x = D_L02_001DC524 * 0.016666668f * 0.5f;
+        if (damage_queue_get(o, 0x10000, 0)) {
+            v->vel.x = path_critter_speed_us * 0.016666668f * 0.5f;
             func_003888C8(&v->vel, &v->vel, o + 0xC0);
             v->vel.z = -0.050000004f;
-            D_L02_001DC52C++;
-            if (D_L02_001DC52C >= 10 && D_001D545C == 0x11) {
-                func_L01_00456960(20);
+            path_critter_hit_count_us++;
+            if (path_critter_hit_count_us >= 10 && level_current_us == 0x11) {
+                skill_point_award(20);
             }
-            func_L01_00441FB8(o, 2, -1);
+            moby_set_state(o, 2, -1);
         }
         break;
     case 2:
-        if (func_L01_00452EC8(o)) {
-            func_L01_004488B8(o, o + 0x10, -1, 0.5f, 13.0f);
+        if (moby_state_entered(o)) {
+            small_blast_spawn_us(o, o + 0x10, -1, 0.5f, 13.0f);
             func_0039FE80(1, 0, o);
             v->timer = 600;
         }
@@ -122,15 +124,15 @@ void func_L02_00306530(u8 *o) {
         *(f32 *)(o + 0xF0) = func_00389380(-3.1415927f, (*(f32 *)(o + 0xF0) + 3.1415927f) * 0.95f);
         if (fabs_asm(((f32 (*)(void *, s32, f32, void *))func_003BE7F0)(o + 0x10, 0, 0.5f, 0) - *(f32 *)(o + 0x18)) < 0.5f) {
             v->timer = 30;
-            func_L01_00441FB8(o, 3, -1);
+            moby_set_state(o, 3, -1);
         }
         if (func_00388398(&v->timer)) {
             func_003BD360(o);
         }
         break;
     case 3:
-        if (func_L01_00452EC8(o)) {
-            func_L02_00306A00(o);
+        if (moby_state_entered(o)) {
+            water_splash_spawn(o);
             func_L01_0044EBF8(o, 1, 0.0f);
         }
         *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) + v->vel.z;

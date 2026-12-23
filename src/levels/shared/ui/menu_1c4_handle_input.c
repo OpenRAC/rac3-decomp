@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/menu_1c4_handle_input.h"
 
 typedef struct {
     u8 pad0[0x34];
@@ -6,7 +11,7 @@ typedef struct {
     u8 pad36[0xB2 - 0x36];
     s16 fB2;
     u8 padB4[0x100 - 0xB4];
-} Type_004A3A90;
+} GameModeHandlerLeaveMoby;
 
 typedef struct {
     u8 pad0[0x4954];
@@ -15,16 +20,16 @@ typedef struct {
     u8 f4B90[1];
     u8 pad2[0x6D28 - 0x4B91];
     u8 fX[1];
-} S_func_0049A930;
-typedef struct O_49A988 O_49A988;
-typedef struct { u8 p0[0xC]; void (*fn)(O_49A988 *); } VT_49A988;
-struct O_49A988 { s32 w0; VT_49A988 *vt; };
+} MenuDiscTableView;
+typedef struct ImageLoader ImageLoader;
+typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
+struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
 typedef struct {
     s32 f0;
     s32 f4;
     s32 f8;
     s32 pad[3];
-} Ent_0049AB20;
+} Menu1c4RowText;
 typedef struct {
     s32 f0;
     s32 f4;
@@ -33,11 +38,11 @@ typedef struct {
     s32 f10;
     u8 f14;
     u8 pad[3];
-} S_2EC7A8;
-typedef struct { u8 b[16]; } V16_48DCD8;
+} Menu1c4RowView;
+typedef struct { u8 b[16]; } PauseOptionsScreenTable;
 typedef struct {
     s32 v[12][3];
-} S_236B80;
+} OptionsButtonLabels;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -46,7 +51,7 @@ typedef struct {
     s32 x10;
     u8 x14;
     u8 pad[3];
-} E_49E5B8;
+} UnlockMenuRow;
 typedef struct {
     s32 offset;
     s32 data;
@@ -54,11 +59,11 @@ typedef struct {
     s16 kind;
     s16 arg1;
     s16 arg0;
-} Entry_4A0270;
+} GuiLayoutEntry;
 typedef struct {
     s32 count;
-    Entry_4A0270 entries[1];
-} Table_4A0270;
+    GuiLayoutEntry entries[1];
+} GuiLayoutTable;
 
 typedef struct {
     s32 f0;
@@ -66,55 +71,55 @@ typedef struct {
     s32 f8;
     u8 fC;
     u8 pad[11];
-} S_2EC760_0049E648;
+} Menu1c4RowPictureView;
 
 /* localdecomp:start func_L01_0049E228 */
-extern s32 D_L01_001D94C4;
-extern s32 D_L01_001D94C8;
+extern s32 menu_1c4_locked_rows_browsable;
+extern s32 menu_1c4_selected_row;
 __asm__(".extern D_L01_001D94C4, 4");
 __asm__(".extern D_L01_001D94C8, 4");
-extern E_49E5B8 D_L01_002EC758[];
-extern u8 *D_001D52FC;
-extern void func_L01_0049E000(void *);
-extern void *func_L01_0049B550(void);
-extern void func_L01_00517748(void *);
-extern void func_L01_00516090_0049E228(void *);
+extern UnlockMenuRow menu_1c4_rows[];
+extern u8 *hero_pad;
+extern void menu_1c4_activate_row(void *);
+extern void *unlock_menu_screen_get(void);
+extern void gui_screen_set_next(void *);
+extern void gui_screen_set_stopped(void *);
 
 /* Input handling of the menu titled with text 0x1C4: left or L1 and right or R1 step to the
-   previous or next row, skipping locked rows unless D_L01_001D94C4 is set; cross activates the
+   previous or next row, skipping locked rows unless `menu_1c4_locked_rows_browsable` is set; cross activates the
    row; triangle, select or start goes back. */
-void func_L01_0049E228(void *screen) {
+void menu_1c4_handle_input(void *screen) {
     s32 searching = 1;
-    s32 previous_row = D_L01_001D94C8;
+    s32 previous_row = menu_1c4_selected_row;
 
     if (previous_row >= 0) {
-        if (*(unsigned long *)(D_001D52FC + 0x1C0) & 0x800400000000UL) {
+        if (*(unsigned long *)(hero_pad + 0x1C0) & 0x800400000000UL) {
             do {
-                D_L01_001D94C8--;
-                if (D_L01_001D94C8 < 0) {
-                    D_L01_001D94C8 = previous_row;
+                menu_1c4_selected_row--;
+                if (menu_1c4_selected_row < 0) {
+                    menu_1c4_selected_row = previous_row;
                     searching = 0;
-                } else if (D_L01_002EC758[D_L01_001D94C8].x14 != 0 || D_L01_001D94C4 != 0) {
+                } else if (menu_1c4_rows[menu_1c4_selected_row].x14 != 0 || menu_1c4_locked_rows_browsable != 0) {
                     searching = 0;
                 }
             } while (searching);
-        } else if (*(unsigned long *)(D_001D52FC + 0x1C0) & 0x200800000000UL) {
+        } else if (*(unsigned long *)(hero_pad + 0x1C0) & 0x200800000000UL) {
             do {
-                D_L01_001D94C8++;
-                if (D_L01_002EC758[D_L01_001D94C8].x0 == 0) {
-                    D_L01_001D94C8 = previous_row;
+                menu_1c4_selected_row++;
+                if (menu_1c4_rows[menu_1c4_selected_row].x0 == 0) {
+                    menu_1c4_selected_row = previous_row;
                     searching = 0;
-                } else if (D_L01_002EC758[D_L01_001D94C8].x14 != 0 || D_L01_001D94C4 != 0) {
+                } else if (menu_1c4_rows[menu_1c4_selected_row].x14 != 0 || menu_1c4_locked_rows_browsable != 0) {
                     searching = 0;
                 }
             } while (searching);
-        } else if (*(s32 *)(D_001D52FC + 0x1C4) & 0x40) {
-            func_L01_0049E000(screen);
+        } else if (*(s32 *)(hero_pad + 0x1C4) & 0x40) {
+            menu_1c4_activate_row(screen);
         }
     }
-    if (*(s32 *)(D_001D52FC + 0x1C4) & 0x910) {
-        func_L01_00517748(func_L01_0049B550());
-        func_L01_00516090_0049E228(screen);
+    if (*(s32 *)(hero_pad + 0x1C4) & 0x910) {
+        gui_screen_set_next(unlock_menu_screen_get());
+        gui_screen_set_stopped(screen);
     }
 }
 /* localdecomp:end func_L01_0049E228 */

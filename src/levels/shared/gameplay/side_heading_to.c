@@ -1,9 +1,12 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_31.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L31_003A5B00 */
 /* Returns the side-view heading from the moby towards pos: 0 if pos has the larger x, pi
    otherwise. */
-f32 func_L31_003A5B00(void *moby, f32 *pos) {
+f32 side_heading_to(void *moby, f32 *pos) {
     if (pos[0] > *(f32 *)((u8 *)moby + 0x10)) {
         return 0.0f;
     }
@@ -13,22 +16,22 @@ f32 func_L31_003A5B00(void *moby, f32 *pos) {
 
 /* localdecomp:start func_L31_003A5B30 */
 #include "vu0.h"
-extern f32 D_L31_001DE980;
+extern f32 vidcomic_enemy_ledge_probe_distance;
 __asm__(".extern D_L31_001DE980, 4");
-extern f32 D_L31_001DE9A0;
+extern f32 vidcomic_enemy_ledge_probe_height;
 __asm__(".extern D_L31_001DE9A0, 4");
-extern f32 D_L31_001DE9B0;
+extern f32 vidcomic_enemy_body_radius;
 __asm__(".extern D_L31_001DE9B0, 4");
-extern vu0_v4 D_L31_001E91A0;
-extern u8 *D_L31_001ED200[];
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern s32 func_003D4D00(void *, s32, void *, void *, f32);
+extern vu0_v4 coll_hit_point_vidcomic_l31;
+extern u8 *coll_sphere_mobys_vidcomic[];
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern s32 ball_damage(void *, s32, void *, void *, f32);
 extern s32 func_L30_003445B8(u8 *);
-extern s32 func_L30_00343830(u8 *, void *, void *, f32);
+extern s32 platform_box_edge_point(u8 *, void *, void *, f32);
 
 /* Returns 1 if there is something to stand on just ahead of the enemy: ground near its own
    height, or a suitable moby there. */
-s32 func_L31_003A5B30(u8 *moby) {
+s32 vidcomic_enemy_has_ground_ahead(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0x68);
     vu0_v4 top;
     vu0_v4 bottom;
@@ -45,27 +48,27 @@ s32 func_L31_003A5B30(u8 *moby) {
     top = *(vu0_v4 *)(moby + 0x10);
     x = top.x;
     if (*(f32 *)(moby + 0x10) < *(f32 *)(vars + 0x180)) {
-        step = D_L31_001DE980;
+        step = vidcomic_enemy_ledge_probe_distance;
         ahead_x = x + step;
     } else {
-        step = -D_L31_001DE980;
+        step = -vidcomic_enemy_ledge_probe_distance;
         ahead_x = x + step;
     }
     top.x = ahead_x;
     bottom = top;
     probe = top;
-    half_height = D_L31_001DE9A0 * 0.5f;
+    half_height = vidcomic_enemy_ledge_probe_height * 0.5f;
     top.z += half_height;
     bottom.z -= half_height;
-    if (func_003D3CB0(&top, &bottom, 2, moby, 0) != 0
-        && fabs_asm(D_L31_001E91A0.z - *(f32 *)(moby + 0x18)) < D_L31_001DE9B0) {
+    if (coll_line(&top, &bottom, 2, moby, 0) != 0
+        && fabs_asm(coll_hit_point_vidcomic_l31.z - *(f32 *)(moby + 0x18)) < vidcomic_enemy_body_radius) {
         return 1;
     }
-    found_count = func_003D4D00(&probe, 0, moby, 0, D_L31_001DE9B0);
+    found_count = ball_damage(&probe, 0, moby, 0, vidcomic_enemy_body_radius);
     if (found_count != 0) {
         for (i = 0; i < found_count; i++) {
-            other = D_L31_001ED200[i];
-            if (func_L30_003445B8(other) != 0 && func_L30_00343830(other, &hit_point, &probe, D_L31_001DE9B0) != 0) {
+            other = coll_sphere_mobys_vidcomic[i];
+            if (func_L30_003445B8(other) != 0 && platform_box_edge_point(other, &hit_point, &probe, vidcomic_enemy_body_radius) != 0) {
                 return 1;
             }
         }

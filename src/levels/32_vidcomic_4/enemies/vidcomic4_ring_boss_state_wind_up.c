@@ -1,45 +1,48 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_32.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L32_003A0228.c, which this file was cut from */
-extern f32 func_L03_0034B440(s32, s32, s32, f32, f32, f32);
-extern void func_L03_0034B248(void *, void *);
-extern void func_L30_0034C8A8(void *, void *);
-extern void func_L32_003A25B0(void *, f32, f32);
-extern void func_L32_003A2508(void *, f32, s32);
-extern void func_L32_003A14C8(void *, s32);
-extern s32 func_0038CAD0(void *);
-extern f32 D_L32_001DE6CC;
-extern f32 D_L32_001DE6C8;
-extern u8 D_L32_001E2240[];
-extern u8 D_L32_001E2280[] __attribute__((section(".sdata")));
+extern f32 cycle_phase_curve(s32, s32, s32, f32, f32, f32);
+extern void particle_l03_emitter_update(void *, void *);
+extern void particle_emitter_update(void *, void *);
+extern void vidcomic4_ring_boss_place_orbiters(void *, f32, f32);
+extern void vidcomic4_ring_boss_set_orbiter_mode(void *, f32, s32);
+extern void vidcomic4_ring_boss_set_ring_state(void *, s32);
+extern s32 timer_tick(void *);
+extern f32 ring_spin_up_speed;
+extern f32 ring_radius;
+extern u8 ring_glow_particle_emitter[];
+extern u8 ring_arc_emitter[] __attribute__((section(".sdata")));
 
 /* localdecomp:start func_L32_003A09F0 */
-extern f32 func_L03_0034B440(s32, s32, s32, f32, f32, f32);
-extern f32 func_003C4088(f32, f32, f32);
-extern void func_L03_0034B248(void *, void *);
-extern void func_L30_0034C8A8(void *, void *);
-extern void func_L32_003A25B0(void *, f32, f32);
-extern void func_L32_003A2508(void *, f32, s32);
-extern void func_L32_003A14C8(void *, s32);
-extern s32 func_0038CAD0(void *);
-extern s32 D_L32_001DE6E8;
-extern f32 D_L32_001DE6CC;
-extern f32 D_L32_001DE6D0;
-extern f32 D_L32_001DE6C8;
-extern f32 D_L32_001DE6C4;
+extern f32 cycle_phase_curve(s32, s32, s32, f32, f32, f32);
+extern f32 lerp(f32, f32, f32);
+extern void particle_l03_emitter_update(void *, void *);
+extern void particle_emitter_update(void *, void *);
+extern void vidcomic4_ring_boss_place_orbiters(void *, f32, f32);
+extern void vidcomic4_ring_boss_set_orbiter_mode(void *, f32, s32);
+extern void vidcomic4_ring_boss_set_ring_state(void *, s32);
+extern s32 timer_tick(void *);
+extern s32 ring_wind_up_frames;
+extern f32 ring_spin_up_speed;
+extern f32 ring_beam_spin_speed;
+extern f32 ring_radius;
+extern f32 ring_beam_radius;
 extern f32 D_L32_001DE784;
 extern f32 D_L32_001E2284[];
-extern u8 D_L32_001E2280[];
-extern u8 D_L32_001E2240[];
+extern u8 ring_arc_emitter[];
+extern u8 ring_glow_particle_emitter[];
 
 /* Updates the ring boss's particle emitter for the given moby. */
 static __inline__ void emitter_003A09F0(void *moby) {
-    func_L30_0034C8A8(D_L32_001E2240, moby);
+    particle_emitter_update(ring_glow_particle_emitter, moby);
 }
 
 /* Ring state 3: over the state timer, moves the ring's spin and radius towards the beam attack's
    settings, updates the emitters and then starts ring state 2. */
-void func_L32_003A09F0(void *moby) {
+void vidcomic4_ring_boss_state_wind_up(void *moby) {
     void *pvars;
     f32 one;
     f32 progress;
@@ -47,16 +50,16 @@ void func_L32_003A09F0(void *moby) {
 
     pvars = *(void **)((u8 *)moby + 0x68);
     one = 1.0f;
-    progress = func_L03_0034B440(1, 0, 0, (f32)*(s32 *)((u8 *)pvars + 0x220), (f32)D_L32_001DE6E8, one);
-    spin = func_003C4088(D_L32_001DE6CC, D_L32_001DE6D0, progress);
-    func_L32_003A25B0(moby, spin, func_003C4088(D_L32_001DE6C8, D_L32_001DE6C4, progress));
-    func_L32_003A2508(moby, one, 2);
+    progress = cycle_phase_curve(1, 0, 0, (f32)*(s32 *)((u8 *)pvars + 0x220), (f32)ring_wind_up_frames, one);
+    spin = lerp(ring_spin_up_speed, ring_beam_spin_speed, progress);
+    vidcomic4_ring_boss_place_orbiters(moby, spin, lerp(ring_radius, ring_beam_radius, progress));
+    vidcomic4_ring_boss_set_orbiter_mode(moby, one, 2);
     D_L32_001E2284[0] = D_L32_001DE784;
-    func_L03_0034B248(D_L32_001E2280, moby);
+    particle_l03_emitter_update(ring_arc_emitter, moby);
     emitter_003A09F0(moby);
     emitter_003A09F0(moby);
-    if (func_0038CAD0((u8 *)pvars + 0x220) != 0) {
-        func_L32_003A14C8(moby, 2);
+    if (timer_tick((u8 *)pvars + 0x220) != 0) {
+        vidcomic4_ring_boss_set_ring_state(moby, 2);
     }
 }
 /* localdecomp:end func_L32_003A09F0 */

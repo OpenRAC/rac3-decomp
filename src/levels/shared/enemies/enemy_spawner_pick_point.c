@@ -1,11 +1,17 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e001c.h"
+#include "names/levels/single/d_l01_0021de20.h"
+#include "names/variants/levels/shared/enemies/enemy_spawner_pick_point.h"
 
 typedef struct {
     u8 pad[0x34];
     u16 h34;
     u8 pad36[0x32];
     s32 *w68;
-} Moby_003B3CC0;
+} MissionResultMoby;
 typedef struct {
     u8 pad0[0x10];
     s32 w10;
@@ -13,38 +19,38 @@ typedef struct {
     s32 w1C;
     u8 pad20[0x30 - 0x20];
     s32 w30;
-} S_3B4CC0b;
+} EnemySpawnerCounts;
 typedef struct {
     u8 pad0[0x68];
-    S_3B4CC0b *p68;
-} S_3B4CC0;
+    EnemySpawnerCounts *p68;
+} EnemySpawnerMoby;
 typedef int u128_3B5048 __attribute__((mode(TI)));
-typedef struct { u8 p0[0x10]; s32 w10; u8 p14[0x30]; u16 h44; } C_3B5048;
-typedef struct { u8 p0[0x81]; u8 b81; u16 h82; } V_3B5048;
+typedef struct { u8 p0[0x10]; s32 w10; u8 p14[0x30]; u16 h44; } PoolMobyClass;
+typedef struct { u8 p0[0x81]; u8 b81; u16 h82; } PoolMobySourceVars;
 typedef struct {
-    u8 p0[0x10]; u128_3B5048 pos; u8 b20; u8 b21; u8 p22[2]; C_3B5048 *w24; u8 p28[8];
-    u8 b30; u8 b31; u16 h32; u16 h34; u8 p36[0x32]; V_3B5048 *w68; u8 p6C[0x13]; u8 b7F; u8 p80[0x15]; u8 b95;
+    u8 p0[0x10]; u128_3B5048 pos; u8 b20; u8 b21; u8 p22[2]; PoolMobyClass *w24; u8 p28[8];
+    u8 b30; u8 b31; u16 h32; u16 h34; u8 p36[0x32]; PoolMobySourceVars *w68; u8 p6C[0x13]; u8 b7F; u8 p80[0x15]; u8 b95;
     u8 p96[2]; s32 w98; u8 p9C[0x24]; u8 vC0[0x30]; u128_3B5048 vF0;
-} M_3B5048;
-typedef struct { f32 f0; s16 h4; } A_3B5048;
-typedef struct { s16 h0; s16 h2; u8 b4; u8 b5; u8 b6; u8 p7[0x13]; u8 b1A; u8 p1B[0x1D]; s16 h38; } B_3B5048;
-typedef struct { u8 p0[8]; void *w8; } E_3B5048;
-typedef struct Obj_003B51A0 {
+} PoolMoby;
+typedef struct { f32 f0; s16 h4; } PoolMobyHealth;
+typedef struct { s16 h0; s16 h2; u8 b4; u8 b5; u8 b6; u8 p7[0x13]; u8 b1A; u8 p1B[0x1D]; s16 h38; } PoolMobyTint;
+typedef struct { u8 p0[8]; void *w8; } PoolMobyOwnerLink;
+typedef struct UpdatableMoby {
     u8 pad[0x24];
     s32 w24;
     u8 pad28[0x3C];
-    void (*fn64)(struct Obj_003B51A0 *);
-} Obj_003B51A0;
+    void (*fn64)(struct UpdatableMoby *);
+} UpdatableMoby;
 typedef void (*Fn_003B52B0)(u8 *, s32);
 
-extern void func_L01_004450F0(s32, s32, s32);
-extern u8 *D_L01_001E001C;
-extern void func_L01_003B3368(u8 *a0);
-extern u8 *func_L01_003B3430(u8 *a0);
-extern u8 *D_L01_001E0100[];
-extern void func_L01_004F50C8(u8 *, u8 *, s32, s32);
-extern void func_L01_003EE650(s32);
-extern s32 func_L01_003B3548(u8 *);
+extern void moby_set_state(s32, s32, s32);
+extern u8 *moby_array;
+extern void challenge_round_release_carriers(u8 *a0);
+extern u8 *challenge_next_round(u8 *a0);
+extern u8 *level_cuboids_l01[];
+extern void hero_teleport(u8 *, u8 *, s32, s32);
+extern void camera_fixed_reset(s32);
+extern s32 challenge_round_enemy_total(u8 *);
 
 /* localdecomp:start func_L01_003B64F0 */
 typedef struct {
@@ -53,7 +59,7 @@ typedef struct {
 typedef struct {
     u8 p0[0x10];
     V4_003B64F0 pos;
-} Mob_003B64F0;
+} SpawnPointMoby;
 typedef struct {
     s32 w0;
     s32 group;
@@ -72,24 +78,24 @@ typedef struct {
     s32 groups[4];
     s32 singles[8];
     s32 sizes[8];
-} S_003B64F0;
+} SpawnPointVars;
 
-extern s16 *D_L01_0021DE20[];
-extern u8 *D_L01_001E001C_003B64F0;
+extern s16 *moby_groups[];
+extern u8 *moby_array_003B64F0;
 __asm__(".extern D_L01_001E001C_003B64F0, 16");
-extern s32 func_00382468(s32);
-extern s32 func_L01_003FB640(void *, f32, s32, void *);
+extern s32 rand_below(s32);
+extern s32 coll_sphere_push(void *, f32, s32, void *);
 
 /* Returns the moby a group list entry refers to: the low 15 bits are its index. */
 static __inline__ u8 *MobyFromHandle_003B64F0(s32 handle) {
-    return D_L01_001E001C_003B64F0 + ((handle & 0x7FFF) << 8);
+    return moby_array_003B64F0 + ((handle & 0x7FFF) << 8);
 }
 
 /* Picks the next spawn point moby, from the first or second set so that the first set's share
    stays near first_set_share, randomly or in turn. Skips points blocked within clearance.
    Returns 0 if none is free; out receives -1 for the first set, else the group or single index. */
-u8 *func_L01_003B64F0(u8 *pvars, f32 first_set_share, f32 clearance, s32 *out) {
-    S_003B64F0 *spawner = (S_003B64F0 *)pvars;
+u8 *enemy_spawner_pick_point(u8 *pvars, f32 first_set_share, f32 clearance, s32 *out) {
+    SpawnPointVars *spawner = (SpawnPointVars *)pvars;
     f32 used_share;
     s32 idx;
     s32 i;
@@ -107,20 +113,20 @@ u8 *func_L01_003B64F0(u8 *pvars, f32 first_set_share, f32 clearance, s32 *out) {
             *out = -1;
         }
         if (spawner->random != 0) {
-            idx = func_00382468(spawner->count);
+            idx = rand_below(spawner->count);
         } else {
             idx = spawner->used % spawner->count;
         }
         for (i = 0; i < spawner->count; i++) {
             V4_003B64F0 v;
             if (idx == spawner->oneIdx) {
-                point = D_L01_001E001C_003B64F0 + (spawner->one << 8);
+                point = moby_array_003B64F0 + (spawner->one << 8);
             } else {
-                point = MobyFromHandle_003B64F0(*(u16 *)((u8 *)D_L01_0021DE20[spawner->group] + (idx << 1)));
+                point = MobyFromHandle_003B64F0(*(u16 *)((u8 *)moby_groups[spawner->group] + (idx << 1)));
             }
-            v = ((Mob_003B64F0 *)point)->pos;
+            v = ((SpawnPointMoby *)point)->pos;
             v.z += clearance;
-            if (clearance == 0.0f || func_L01_003FB640(&v, clearance, 1, 0) == 0) {
+            if (clearance == 0.0f || coll_sphere_push(&v, clearance, 1, 0) == 0) {
                 spawner->used++;
                 return point;
             }
@@ -131,7 +137,7 @@ u8 *func_L01_003B64F0(u8 *pvars, f32 first_set_share, f32 clearance, s32 *out) {
             *out = 0;
         }
         if (spawner->random != 0) {
-            idx = func_00382468(spawner->count2);
+            idx = rand_below(spawner->count2);
         } else {
             idx = spawner->used2 % spawner->count2;
         }
@@ -143,20 +149,20 @@ u8 *func_L01_003B64F0(u8 *pvars, f32 first_set_share, f32 clearance, s32 *out) {
             s32 j;
             for (j = 0; j < spawner->nGroups; j++) {
                 if (k < spawner->sizes[j]) {
-                    point = MobyFromHandle_003B64F0(*(u16 *)((u8 *)D_L01_0021DE20[spawner->groups[j]] + (k << 1)));
+                    point = MobyFromHandle_003B64F0(*(u16 *)((u8 *)moby_groups[spawner->groups[j]] + (k << 1)));
                     break;
                 }
                 k -= spawner->sizes[j];
             }
             if (j == spawner->nGroups) {
-                point = D_L01_001E001C_003B64F0 + (spawner->singles[k] << 8);
+                point = moby_array_003B64F0 + (spawner->singles[k] << 8);
                 if (out != 0) {
                     *out = k;
                 }
             } else if (out != 0) {
                 *out = j;
             }
-            if (func_L01_003FB640(point + 0x10, clearance, 1, 0) == 0) {
+            if (coll_sphere_push(point + 0x10, clearance, 1, 0) == 0) {
                 spawner->used2++;
                 return point;
             }

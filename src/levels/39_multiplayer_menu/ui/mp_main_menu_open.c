@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006B09C0 */
 typedef struct MainMenuWidget MainMenuWidget;
@@ -29,7 +33,7 @@ typedef struct MainMenuScreen {
 
 typedef struct { u8 pad0[0x280]; u8 displayFlag; } MainMenuDisplayFlagData;
 __asm__(".extern D_L39_00247914, 16");
-extern MainMenuDisplayFlagData *D_L39_00247914;
+extern MainMenuDisplayFlagData *mp_menu_manager;
 typedef struct {
     u8 pad0[0x120];
     s32 mode;
@@ -40,58 +44,58 @@ typedef struct {
     u8 pad2CA[0x63C - 0x2CA];
     s32 flags;
 } MainMenuModeData;
-extern MainMenuModeData D_001A5CD0;
-extern s32 D_L39_003D2880[];
-s32 func_L39_0067F100(s32);
-void func_L39_0068A9B8(s32);
-void func_L39_0068A4A8(void *, s32, s32, f32, f32, f32, f32, s32);
-void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-void func_L39_00689B80(void *);
-void func_L39_0068AAB8(void *);
-s32 func_L01_005169C8(s32, f32);
-s32 func_00381FF0(s32);
-s32 func_L39_0068B2F8(void *, s32, s32);
+extern MainMenuModeData mp_network_state;
+extern s32 mp_menu_frame_elements[];
+s32 mp_menu_slot_push(s32);
+void mp_menu_frame_reset(s32);
+void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
+void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+void mp_menu_status_line_hide(void *);
+void mp_menu_enter(void *);
+s32 gui_model_set_frame(s32, f32);
+s32 text_get(s32);
+s32 mp_menu_select_item(void *, s32, s32);
 
 /* mp_main_menu_open: (screen) Screen 24 (multiplayer main menu). Restore the menu appearance
  * and reset network state before choosing a play mode. */
-void func_L39_006B09C0(MainMenuScreen *screen)
+void mp_main_menu_open(MainMenuScreen *screen)
 {
     s32 i;
-    MainMenuDisplayFlagData *manager = D_L39_00247914;
+    MainMenuDisplayFlagData *manager = mp_menu_manager;
     u8 previous = manager->displayFlag;
 
     manager->displayFlag = 1;
     screen->displayState = 0;
     screen->savedFlag = previous;
-    func_L39_0067F100(0x380000);
-    func_L39_0068A9B8(1);
-    func_L39_0068A4A8(screen, 0, 3, 0.501f, 0.4257500171661377f, 0.07825002074241638f, 0.432f, 0x332299DE);
-    func_L39_00689F00(screen, 0, 3, 3, 1.5f, 1.5f, 0.432f, 0.057f, 0.057f, 0.1f);
-    func_L39_00689B80(screen);
-    func_L39_0068AAB8(screen);
-    func_L01_005169C8(D_L39_003D2880[0], 0.5f);
-    func_L01_005169C8(D_L39_003D2880[1], 0.5f);
-    func_L01_005169C8(D_L39_003D2880[2], 0.5f);
-    func_L01_005169C8(D_L39_003D2880[3], 0.5f);
+    mp_menu_slot_push(0x380000);
+    mp_menu_frame_reset(1);
+    mp_menu_row_bars_set(screen, 0, 3, 0.501f, 0.4257500171661377f, 0.07825002074241638f, 0.432f, 0x332299DE);
+    mp_menu_highlight_set(screen, 0, 3, 3, 1.5f, 1.5f, 0.432f, 0.057f, 0.057f, 0.1f);
+    mp_menu_status_line_hide(screen);
+    mp_menu_enter(screen);
+    gui_model_set_frame(mp_menu_frame_elements[0], 0.5f);
+    gui_model_set_frame(mp_menu_frame_elements[1], 0.5f);
+    gui_model_set_frame(mp_menu_frame_elements[2], 0.5f);
+    gui_model_set_frame(mp_menu_frame_elements[3], 0.5f);
     for (i = 0; i < 4; i++) {
         screen->items[i]->methods->setFlags(screen->items[i], 0x40, 1);
         screen->items[i]->methods->setTextOffset(screen->items[i], 1, 0.432f, 0.0f);
     }
-    if (D_001A5CD0.networkFlag != 0) {
+    if (mp_network_state.networkFlag != 0) {
         screen->description->methods->setState(screen->description, 0, 0);
     } else {
         screen->description->methods->setState(screen->description, 1, 0);
-        screen->description->methods->setEditText(screen->description, func_00381FF0(0x1A5F));
+        screen->description->methods->setEditText(screen->description, text_get(0x1A5F));
         screen->description->methods->setAlignment(screen->description, 3, 3);
     }
-    if (D_001A5CD0.networkFlag == 0) {
+    if (mp_network_state.networkFlag == 0) {
         screen->items[0]->methods->setState(screen->items[0], 2, 0);
-        func_L39_0068B2F8(screen, 1, 0);
+        mp_menu_select_item(screen, 1, 0);
     } else {
-        func_L39_0068B2F8(screen, 0, 0);
+        mp_menu_select_item(screen, 0, 0);
     }
-    D_001A5CD0.mode = 2;
-    D_001A5CD0.clock = 0;
-    D_001A5CD0.flags = 0;
+    mp_network_state.mode = 2;
+    mp_network_state.clock = 0;
+    mp_network_state.flags = 0;
 }
 /* localdecomp:end func_L39_006B09C0 */

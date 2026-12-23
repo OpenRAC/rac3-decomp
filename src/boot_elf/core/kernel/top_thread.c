@@ -1,50 +1,49 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/kernel/top_thread.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0011FA10 */
-typedef struct {
-    u8 type;
-    u8 id;
-} Ent_11FA10;
+#include "structs/kernel_request.h"
 
 typedef struct {
     s32 read_index;
     s32 x4;
-    Ent_11FA10 ent[0x200];
-} Q_11FA10;
+    KernelRequest ent[0x200];
+} KernelRequestQueue;
 
-extern s32 D_152800;
-extern char D_00150788[];
-extern s32 func_0011EE60_0011FA10(s32);
-extern void func_0011ED50(s32);
-extern void func_0011ECD0(s32);
-extern void func_0011ED90(s32);
-extern void func_001217E0(const char *, ...);
+extern s32 kernel_request_sema;
+extern char kernel_request_error_message[];
+extern s32 wait_sema_syscall(s32);
+extern void wakeup_thread_syscall(s32);
+extern void rotate_thread_ready_queue_syscall(s32);
+extern void suspend_thread_syscall(s32);
+extern void boot_serial_printf(const char *, ...);
 
 /* Thread body that serves a ring of deferred requests: waits on the semaphore, takes the next
    entry and calls one of three kernel routines on its id according to its type, reporting
    unknown types. Never returns. */
-void func_0011FA10(Q_11FA10 *queue) {
+void topThread(KernelRequestQueue *queue) {
     s32 index;
 
     while (1) {
-        func_0011EE60_0011FA10(D_152800);
+        wait_sema_syscall(kernel_request_sema);
         index = queue->read_index & 0x1FF;
         queue->read_index = index + 1;
         switch (queue->ent[index].type) {
         case 0:
-            func_0011ED50(queue->ent[index].id);
+            wakeup_thread_syscall(queue->ent[index].id);
             break;
         case 1:
-            func_0011ECD0(queue->ent[index].id);
+            rotate_thread_ready_queue_syscall(queue->ent[index].id);
             break;
         case 2:
-            func_0011ED90(queue->ent[index].id);
+            suspend_thread_syscall(queue->ent[index].id);
             break;
         default:
-            func_001217E0(D_00150788);
+            boot_serial_printf(kernel_request_error_message);
             break;
         }
     }
@@ -52,73 +51,55 @@ void func_0011FA10(Q_11FA10 *queue) {
 /* localdecomp:end func_0011FA10 */
 
 /* localdecomp:start func_0011FAE8 */
-typedef struct {
-    int status;
-    void *entry;
-    void *stack;
-    int stackSize;
-    void *gpReg;
-    int initPriority;
-    int currentPriority;
-    u32 attr;
-    u32 option;
-    u8 pad24[0x30 - 0x24];
-} ThreadParam_11FAE8;
-typedef struct {
-    int count;
-    int max_count;
-    int init_count;
-    int wait_threads;
-    u32 attr;
-    u32 option;
-} SemaParam_11FAE8;
-extern int D_0013DBF0;
-extern int D_152800;
-extern int D_152808[];
-extern u8 D_152400[];
-extern u8 D_1DC8B0[];
-extern char D_001507B0[];
-extern int func_0011EE20();
-extern int func_0011EE30();
-extern int func_0011EC20();
-extern int func_0011FD40();
-extern int func_0011ED10();
-extern int func_0011ECB0();
-extern void func_0011FA10();
+#include "structs/kernel_thread_params.h"
+#include "structs/kernel_semaphore_params.h"
+extern int kernel_request_thread_id;
+extern int kernel_request_sema;
+extern int kernel_request_queue[];
+extern u8 kernel_request_stack[];
+extern u8 boot_gp[];
+extern char kernel_request_name[];
+extern int create_sema_syscall();
+extern int delete_sema_syscall();
+extern int create_thread_syscall();
+extern int start_thread_clean_context();
+extern int get_thread_id_syscall();
+extern int change_thread_priority_syscall();
+extern void topThread();
 
 /* Creates the request semaphore and the thread that serves the request queue, empties the queue,
    starts the thread and changes the calling thread's priority to 1. Returns the thread id, or -1
    if it already exists or cannot be created. */
 int func_0011FAE8(void)
 {
-    ThreadParam_11FAE8 thread_param;
-    SemaParam_11FAE8 sema_param;
+    KernelThreadParams thread_param;
+    KernelSemaphoreParams sema_param;
 
-    if (D_0013DBF0 > 0) {
+    if (kernel_request_thread_id > 0) {
         return -1;
     }
     sema_param.max_count = 0xFF;
     sema_param.init_count = 0;
-    sema_param.option = (u32)D_001507B0;
-    D_152800 = func_0011EE20(&sema_param);
-    if (D_152800 < 0) {
+    sema_param.option = (u32)kernel_request_name;
+    kernel_request_sema = create_sema_syscall(&sema_param);
+    if (kernel_request_sema < 0) {
         return -1;
     }
-    thread_param.entry = func_0011FA10;
-    thread_param.stack = D_152400;
+    thread_param.entry = topThread;
+    thread_param.stack = kernel_request_stack;
     thread_param.stackSize = 0x400;
-    thread_param.gpReg = D_1DC8B0;
+    thread_param.gpReg = boot_gp;
     thread_param.initPriority = 0;
-    thread_param.option = (u32)D_001507B0;
-    D_0013DBF0 = func_0011EC20(&thread_param);
-    if (D_0013DBF0 < 0) {
-        func_0011EE30(D_152800);
+    thread_param.option = (u32)kernel_request_name;
+    kernel_request_thread_id = create_thread_syscall(&thread_param);
+    if (kernel_request_thread_id < 0) {
+        delete_sema_syscall(kernel_request_sema);
         return -1;
     }
-    D_152808[0] = 0;
-    D_152808[1] = 0;
-    func_0011FD40(D_0013DBF0, D_152808);
-    func_0011ECB0(func_0011ED10(), 1);
-    return D_0013DBF0;
+    kernel_request_queue[0] = 0;
+    kernel_request_queue[1] = 0;
+    start_thread_clean_context(kernel_request_thread_id, kernel_request_queue);
+    change_thread_priority_syscall(get_thread_id_syscall(), 1);
+    return kernel_request_thread_id;
 }
 /* localdecomp:end func_0011FAE8 */

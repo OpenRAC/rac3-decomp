@@ -1,26 +1,29 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_00437AF8 */
-extern u8 *D_L01_002E99F0[];
+extern u8 *level_objective_records[];
 
-/* Returns the 48-byte record `index` of level `level` (below 96) in the table D_L01_002E99F0, or
+/* Returns the 48-byte record `index` of level `level` (below 96) in the table `level_objective_records`, or
    0. Probably a mission record. */
-u8 *func_L01_00437AF8(u32 level, s32 index) {
+u8 *objective_record_get(u32 level, s32 index) {
     u8 *record = 0;
     if (level < 96) {
-        record = D_L01_002E99F0[level] + index * 48;
+        record = level_objective_records[level] + index * 48;
     }
     return record;
 }
 /* localdecomp:end func_L01_00437AF8 */
 
 /* localdecomp:start func_L01_00437B38 */
-extern u8 *func_L01_00437AF8(u32 a0, s32 a1);
+extern u8 *objective_record_get(u32 a0, s32 a1);
 
-/* Looks up the record named by a byte pair (level plus one, index) through func_L01_00437AF8. */
-void func_L01_00437B38(unsigned char *pair)
+/* Looks up the record named by a byte pair (level plus one, index) through `objective_record_get`. */
+void objective_record_get_by_pair(unsigned char *pair)
 {
-    ((void (*)(int, int))func_L01_00437AF8)(pair[0] - 1, pair[1]);
+    ((void (*)(int, int))objective_record_get)(pair[0] - 1, pair[1]);
 }
 /* localdecomp:end func_L01_00437B38 */
 
@@ -37,7 +40,7 @@ typedef struct {
     s32 wC;
     u8 b10;
     u8 pad11[3];
-} O_00437B68;
+} MissionListEntry;
 
 typedef struct {
     s16 h0;
@@ -49,38 +52,38 @@ typedef struct {
     s16 a1C[8];
     s16 h2C;
     s16 h2E;
-} M_00437B68;
+} ObjectiveRecord;
 
 typedef struct {
     u8 *p[4];
-} L_00437B68;
+} ObjectivePairLists;
 
-extern L_00437B68 D_L01_001D7B48;
-extern s32 func_0039F4B0(u8 *);
+extern ObjectivePairLists mission_objective_pair_lists;
+extern s32 objective_slot_empty(u8 *);
 
 /* Walks up to four lists of (level, index) byte pairs and fills `entries` with an entry for each
    visible record, optionally only those of one level. Returns 1 if it found between 1 and
    `max_count` entries. Probably builds the mission list. */
-s32 func_L01_00437B68(O_00437B68 *entries, s32 *out_count, s32 max_count, s32 level_filter) {
-    L_00437B68 lists = D_L01_001D7B48;
+s32 mission_screen_list_build(MissionListEntry *entries, s32 *out_count, s32 max_count, s32 level_filter) {
+    ObjectivePairLists lists = mission_objective_pair_lists;
     s32 i;
     s32 j;
     u8 *pair;
     s32 level_plus_one;
     s32 index;
-    M_00437B68 *record;
+    ObjectiveRecord *record;
     s32 excluded;
     s32 h;
     s32 text;
-    O_00437B68 *p;
+    MissionListEntry *p;
 
     *out_count = 0;
     for (i = 0; lists.p[i] != 0; i++) {
-        for (j = 0; !func_0039F4B0(lists.p[i] + j * 2) && *out_count < max_count; j++) {
+        for (j = 0; !objective_slot_empty(lists.p[i] + j * 2) && *out_count < max_count; j++) {
             pair = (u8 *)(j * 2 + (s32)lists.p[i]);
             level_plus_one = pair[0];
             index = pair[1];
-            record = (M_00437B68 *)(D_L01_002E99F0[level_plus_one - 1] + index * 48);
+            record = (ObjectiveRecord *)(level_objective_records[level_plus_one - 1] + index * 48);
             if (record->flags & 2) {
                 continue;
             }

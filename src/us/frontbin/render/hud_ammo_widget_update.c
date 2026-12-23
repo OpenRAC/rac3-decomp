@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* The NTSC-U counterpart stores 5 in the hold state. */
 /* localdecomp:start func_U_003932B0 */
@@ -13,8 +14,8 @@ typedef struct {
     s32 f74;
     u8 pad78[4];
     s32 f7C;
-} S_003932B0;
-void func_U_003932B0(S_003932B0 *p) {
+} HudAmmoWidget;
+void hud_ammo_widget_update_us(HudAmmoWidget *p) {
     u8 *b = p->b;
     s32 t = *p->fC;
     s32 a = p->f8;

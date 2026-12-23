@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_online_navigate.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L39_006B2120 */
@@ -23,27 +27,27 @@ typedef struct {
     u8 pad2B4[0x494 - 0x2B4];
     s32 buddyCount;
 } OnlineScreen;
-void func_L39_0068B2F8();
+void mp_menu_select_item();
 
 /* mp_online_navigate: (screen, event) Switch focus between the actions and buddy list and wrap
  * at their ends. Return 1 for handled movement or 0 to delegate. */
-s32 func_L39_006B2120(OnlineScreen *screen, s32 event) {
+s32 mp_online_navigate(OnlineScreen *screen, s32 event) {
     if (event == 3 || event == 4) {
         if (screen->focus == 10) {
-            func_L39_0068B2F8(screen, screen->lastAction, 0);
+            mp_menu_select_item(screen, screen->lastAction, 0);
             return 1;
         }
         if (screen->buddyCount > 0) {
-            func_L39_0068B2F8(screen, 10, 0);
+            mp_menu_select_item(screen, 10, 0);
             return 1;
         }
     }
     if (event == 1 && screen->focus == 0) {
-        func_L39_0068B2F8(screen, 6, 0);
+        mp_menu_select_item(screen, 6, 0);
         return 1;
     }
     if (event == 2 && screen->focus == 6) {
-        func_L39_0068B2F8(screen, 0, 0);
+        mp_menu_select_item(screen, 0, 0);
         return 1;
     }
     if (screen->focus == 10) {
@@ -72,50 +76,50 @@ typedef struct {
 } OnlineChannelsData;
 
 __asm__(".extern D_L39_0024D760_006B22B0, 16");
-extern OnlineChannelsData *D_L39_0024D760_006B22B0;
-extern long func_0012DCB0(void);
+extern OnlineChannelsData *mp_lobby_context_006B22B0;
+extern long timer_ticks(void);
 extern long func_00130760(long, long);
-void func_00195410(void);
-void func_L39_006DC148(s32, s32);
-s32 func_L39_006DAFC8(OnlinePendingData *);
-s32 func_L39_006DB948(OnlinePendingData *, s32, s32, s32, s32);
+void mp_net_pump(void);
+void mp_channel_filter_city(s32, s32);
+s32 mp_channel_request_list(OnlinePendingData *);
+s32 mp_channel_auto_pick(OnlinePendingData *, s32, s32, s32, s32);
 void func_L04_00523E58(OnlinePendingData *);
 
 /* mp_online_choose_channel: (screen, unused, channelOut, cityId) Wait up to 15 seconds for a
  * pending list, then try twice to find an available channel in the city. Return success. */
-s32 func_L39_006B22B0(s32 screen, s32 unused, s32 channelOut, s32 cityId) {
+s32 mp_online_choose_channel(s32 screen, s32 unused, s32 channelOut, s32 cityId) {
     s32 ok = 1;
-    OnlinePendingData *channels = D_L39_0024D760_006B22B0->channels;
+    OnlinePendingData *channels = mp_lobby_context_006B22B0->channels;
     s32 i;
 
     {
-        s32 startTime = (s32)func_00130760(func_0012DCB0(), 0x24000);
+        s32 startTime = (s32)func_00130760(timer_ticks(), 0x24000);
         while (channels->pending != 0) {
-            func_00195410();
-            if ((s32)func_00130760(func_0012DCB0(), 0x24000) - startTime > 15000) {
+            mp_net_pump();
+            if ((s32)func_00130760(timer_ticks(), 0x24000) - startTime > 15000) {
                 ok = 0;
                 break;
             }
         }
     }
     if (ok) {
-        ok = ((s32 (*)(OnlinePendingData *, s32))func_L39_006DC148)(channels, cityId);
+        ok = ((s32 (*)(OnlinePendingData *, s32))mp_channel_filter_city)(channels, cityId);
     }
     /* Retry the channel list once if the first pass finds no room. */
     for (i = 2; i != 0; i--) {
         if (ok) {
-            ok = func_L39_006DAFC8(channels);
+            ok = mp_channel_request_list(channels);
             if (ok) {
-                s32 startTime = (s32)func_00130760(func_0012DCB0(), 0x24000);
+                s32 startTime = (s32)func_00130760(timer_ticks(), 0x24000);
                 while (channels->pending != 0) {
-                    func_00195410();
-                    if ((s32)func_00130760(func_0012DCB0(), 0x24000) - startTime > 15000) {
+                    mp_net_pump();
+                    if ((s32)func_00130760(timer_ticks(), 0x24000) - startTime > 15000) {
                         ok = 0;
                         break;
                     }
                 }
                 if (ok) {
-                    ok = func_L39_006DB948(channels, cityId, channelOut, -1, 0);
+                    ok = mp_channel_auto_pick(channels, cityId, channelOut, -1, 0);
                     if (ok) {
                         break;
                     }
@@ -130,16 +134,16 @@ s32 func_L39_006B22B0(s32 screen, s32 unused, s32 channelOut, s32 cityId) {
 
 /* localdecomp:start func_L39_006B2450 */
 __asm__(".extern D_L39_00247914, 16");
-extern s32 *D_L39_00247914;
-extern char *D_001DC204_sda;
-void func_L39_006BD408(s32);
+extern s32 *mp_menu_manager;
+extern char *mp_menu_manager_sda;
+void mp_city_set_channel(s32);
 
 /* mp_online_prepare_city: (screen, channel, openNow) Prepare the city screen and optionally
  * request it as the next page. Return 1. */
-s32 func_L39_006B2450(s32 screen, s32 channel, s32 openNow) {
-    func_L39_006BD408(D_L39_00247914[0xE0 / 4]);
+s32 mp_online_prepare_city(s32 screen, s32 channel, s32 openNow) {
+    mp_city_set_channel(mp_menu_manager[0xE0 / 4]);
     if (openNow != 0) {
-        *(s32 *)(D_001DC204_sda + 0x284) = 0x1F;
+        *(s32 *)(mp_menu_manager_sda + 0x284) = 0x1F;
     }
     return 1;
 }
@@ -197,75 +201,75 @@ typedef struct {
     f32 second[4];
 } OnlineGame;
 
-extern OnlineHub *D_L39_0024D760;
+extern OnlineHub *mp_lobby_context;
 __asm__(".extern D_L39_0024D760, 16");
-extern OnlineGame D_L39_001A5CD0;
-extern u8 D_L39_00248EA0[];
+extern OnlineGame mp_network_state;
+extern u8 mp_online_empty_text[];
 __asm__(".extern D_L39_00247914, 16");
-extern s32 *D_L39_00247914;
-extern char *D_001DC204_sda;
-extern long func_0012DCB0(void);
+extern s32 *mp_menu_manager;
+extern char *mp_menu_manager_sda;
+extern long timer_ticks(void);
 extern long func_00130760(long, long);
 
 /* mp_online_quick_play: (screen) Ask for a mode and search for a suitable game by skill. Return
  * nonzero while busy or when the picker is canceled. */
-s32 func_L39_006B2498(OnlineScreen6 *screen) {
-    extern char *func_00381FF0(s32);
-    extern s32 func_L39_00687800(void *, char *, char **, s32, s32);
-    extern void func_L39_006CC188(void *);
-    extern void func_L39_006CC8F0(void *, s32, s32, s32);
-    extern s32 func_L39_006DF598(f32, f32);
-    extern s32 func_L39_006CC930(void *);
-    extern s32 func_L39_006D5AB8(OnlineBrowser *);
-    extern void *func_L39_006CC120(void *);
-    extern void func_L39_006CC158(void *, s32);
-    extern s32 func_L39_006CCA88(void *, OnlineData *, s32);
-    extern s32 func_L39_006CC238(s32, s32);
-    extern void func_L39_006CC648(void *, OnlineData *);
-    extern s32 func_L39_006CC350(void *, s32);
-    extern s32 func_L39_006872E8(void *, char *, u8 *, s32, s32, f32);
-    OnlineBrowser *browser = D_L39_0024D760->browser;
+s32 mp_online_quick_play(OnlineScreen6 *screen) {
+    extern char *text_get(s32);
+    extern s32 mp_menu_titled_list(void *, char *, char **, s32, s32);
+    extern void mp_game_settings_reset(void *);
+    extern void mp_game_settings_set_filter(void *, s32, s32, s32);
+    extern s32 mp_skill_icon_count(f32, f32);
+    extern s32 mp_game_settings_apply_filters(void *);
+    extern s32 mp_game_list_refresh(OnlineBrowser *);
+    extern void *mp_game_settings_create(void *);
+    extern void mp_game_settings_dispose(void *, s32);
+    extern s32 mp_game_settings_matches(void *, OnlineData *, s32);
+    extern s32 mp_game_settings_extract_option(s32, s32);
+    extern void mp_game_settings_unpack_listing(void *, OnlineData *);
+    extern s32 mp_game_settings_get(void *, s32);
+    extern s32 mp_menu_message_box(void *, char *, u8 *, s32, s32, f32);
+    OnlineBrowser *browser = mp_lobby_context->browser;
 
     if (screen->searchState == 1) {
         if (browser->busy == 0) {
-            char *choices[4] = { func_00381FF0(0xFBF), func_00381FF0(0x1024), func_00381FF0(0x10E2), func_00381FF0(0x1026) };
-            char *menu = D_001DC204_sda;
-            char *title = func_00381FF0(0xFEA);
-            s32 choice = func_L39_00687800(menu, title, choices, 4, 0);
+            char *choices[4] = { text_get(0xFBF), text_get(0x1024), text_get(0x10E2), text_get(0x1026) };
+            char *menu = mp_menu_manager_sda;
+            char *title = text_get(0xFEA);
+            s32 choice = mp_menu_titled_list(menu, title, choices, 4, 0);
 
             if (choice < 0) {
                 screen->searchState = 0;
                 return 1;
             }
             screen->mode = 3;
-            func_L39_006CC188(screen->query);
-            func_L39_006CC8F0(screen->query, 12, 2, 0);
+            mp_game_settings_reset(screen->query);
+            mp_game_settings_set_filter(screen->query, 12, 2, 0);
             if (choice == 1) {
-                func_L39_006CC8F0(screen->query, 17, 2, 0);
+                mp_game_settings_set_filter(screen->query, 17, 2, 0);
                 screen->mode = 0;
             } else if (choice == 2) {
-                func_L39_006CC8F0(screen->query, 17, 2, 1);
+                mp_game_settings_set_filter(screen->query, 17, 2, 1);
                 screen->mode = 2;
             } else if (choice == 3) {
-                func_L39_006CC8F0(screen->query, 17, 2, 2);
+                mp_game_settings_set_filter(screen->query, 17, 2, 2);
                 screen->mode = 1;
             }
-            func_L39_006CC8F0(screen->query, 3, 0, func_L39_006DF598(D_L39_001A5CD0.first[screen->mode], D_L39_001A5CD0.second[screen->mode]) + 2);
-            func_L39_006CC930(screen->query);
-            func_L39_006D5AB8(browser);
-            screen->searchTime = (s32)func_00130760(func_0012DCB0(), 0x24000);
+            mp_game_settings_set_filter(screen->query, 3, 0, mp_skill_icon_count(mp_network_state.first[screen->mode], mp_network_state.second[screen->mode]) + 2);
+            mp_game_settings_apply_filters(screen->query);
+            mp_game_list_refresh(browser);
+            screen->searchTime = (s32)func_00130760(timer_ticks(), 0x24000);
             screen->searchState = 2;
         } else {
-            if ((s32)func_00130760(func_0012DCB0(), 0x24000) - screen->searchTime > 15000) {
+            if ((s32)func_00130760(timer_ticks(), 0x24000) - screen->searchTime > 15000) {
                 screen->searchState = 0;
             }
         }
         if (screen->searchState == 0) {
             u8 query[0x1E0];
 
-            func_L39_006CC120(query);
-            func_L39_006CC930(query);
-            func_L39_006CC158(query, 2);
+            mp_game_settings_create(query);
+            mp_game_settings_apply_filters(query);
+            mp_game_settings_dispose(query, 2);
         }
     }
     if (screen->searchState == 2) {
@@ -282,7 +286,7 @@ s32 func_L39_006B2498(OnlineScreen6 *screen) {
                 s32 skill;
 
                 screen->searchState = 0;
-                skill = func_L39_006DF598(D_L39_001A5CD0.first[screen->mode], D_L39_001A5CD0.second[screen->mode]);
+                skill = mp_skill_icon_count(mp_network_state.first[screen->mode], mp_network_state.second[screen->mode]);
                 for (; i < group->count; i++) {
                     OnlineData *entry = group->entries[i];
                     s32 id = entry->id;
@@ -291,9 +295,9 @@ s32 func_L39_006B2498(OnlineScreen6 *screen) {
                     u16 max = entry->max;
                     s32 type = entry->type;
 
-                    if (id >= 0 && flags == 0 && max >= min + D_L39_001A5CD0.clients && type == 1 &&
-                        func_L39_006CCA88(screen->query, entry, 0)) {
-                        s32 delta = abs_asm(func_L39_006CC238(3, entry->version) - skill);
+                    if (id >= 0 && flags == 0 && max >= min + mp_network_state.clients && type == 1 &&
+                        mp_game_settings_matches(screen->query, entry, 0)) {
+                        s32 delta = abs_asm(mp_game_settings_extract_option(3, entry->version) - skill);
 
                         if (best == -1 || delta < best) {
                             best = delta;
@@ -313,43 +317,43 @@ s32 func_L39_006B2498(OnlineScreen6 *screen) {
                     u8 *screenValue;
                     s32 *menu;
 
-                    func_L39_006CC120(query);
-                    func_L39_006CC648(query, selected);
-                    screenValue = (u8 *)D_L39_00247914[0xA4 / 4];
-                    value = func_L39_006CC350(query, 2);
+                    mp_game_settings_create(query);
+                    mp_game_settings_unpack_listing(query, selected);
+                    screenValue = (u8 *)mp_menu_manager[0xA4 / 4];
+                    value = mp_game_settings_get(query, 2);
                     mode = selected->mode;
-                    menu = D_L39_00247914;
+                    menu = mp_menu_manager;
                     *(s32 *)(screenValue + 0x2A8) = id;
                     *(s32 *)(screenValue + 0x2AC) = flags;
                     *(s32 *)(screenValue + 0x2B0) = value;
                     *(s32 *)(screenValue + 0x2B4) = mode;
                     menu[0x284 / 4] = 16;
                     screen->searchState = 2;
-                    func_L39_006CC158(query, 2);
+                    mp_game_settings_dispose(query, 2);
                 } else {
-                    s32 *menu = D_L39_00247914;
-                    char *message = func_00381FF0(0x1766);
+                    s32 *menu = mp_menu_manager;
+                    char *message = text_get(0x1766);
 
-                    func_L39_006872E8(menu, message, D_L39_00248EA0, 4, 0, 0.6f);
+                    mp_menu_message_box(menu, message, mp_online_empty_text, 4, 0, 0.6f);
                 }
             } else {
-                s32 *menu = D_L39_00247914;
-                char *message = func_00381FF0(0x1766);
+                s32 *menu = mp_menu_manager;
+                char *message = text_get(0x1766);
 
-                func_L39_006872E8(menu, message, D_L39_00248EA0, 4, 0, 0.6f);
+                mp_menu_message_box(menu, message, mp_online_empty_text, 4, 0, 0.6f);
                 screen->searchState = 0;
             }
         } else {
-            if ((s32)func_00130760(func_0012DCB0(), 0x24000) - screen->searchTime > 15000) {
+            if ((s32)func_00130760(timer_ticks(), 0x24000) - screen->searchTime > 15000) {
                 screen->searchState = 0;
             }
         }
         if (screen->searchState == 0) {
             u8 query[0x1E0];
 
-            func_L39_006CC120(query);
-            func_L39_006CC930(query);
-            func_L39_006CC158(query, 2);
+            mp_game_settings_create(query);
+            mp_game_settings_apply_filters(query);
+            mp_game_settings_dispose(query, 2);
         }
     }
     return screen->searchState != 0;

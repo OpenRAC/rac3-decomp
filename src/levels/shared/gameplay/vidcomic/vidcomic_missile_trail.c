@@ -1,10 +1,13 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L30_0034EB98.c, which this file was cut from */
-extern void func_L01_004450F0(void *, s32, s32);
-typedef struct { u8 pad[0x4]; s32 x4; f32 x8; f32 xC; u8 pad10[0x30 - 0x10]; u8 x30[1]; } V_3501B0;
-typedef struct { u8 pad[0x10]; u8 x10[0x10]; u8 x20; u8 pad21[0x34 - 0x21]; u16 x34; u8 pad36[0x68 - 0x36]; V_3501B0 *x68; u8 pad6C[0x98 - 0x6C]; s32 x98; } O_3501B0;
-extern void func_L30_003509A8(O_3501B0 *);
+extern void moby_set_state(void *, s32, s32);
+typedef struct { u8 pad[0x4]; s32 x4; f32 x8; f32 xC; u8 pad10[0x30 - 0x10]; u8 x30[1]; } VidcomicMissileVars;
+typedef struct { u8 pad[0x10]; u8 x10[0x10]; u8 x20; u8 pad21[0x34 - 0x21]; u16 x34; u8 pad36[0x68 - 0x36]; VidcomicMissileVars *x68; u8 pad6C[0x98 - 0x6C]; s32 x98; } VidcomicMissile;
+extern void vidcomic_missile_move(VidcomicMissile *);
 
 /* localdecomp:start func_L30_00350A30 */
 #include "vu0.h"
@@ -15,16 +18,16 @@ typedef struct {
     f32 second_accumulator;
     u8 p10[0x20];
     u8 velocity[0x10];
-} V_00350A30;
+} VidcomicMissileTrailVars;
 typedef struct {
     u8 p0[0x10];
     u8 x10[0x10];
     u8 p20[0x48];
-    V_00350A30 *x68;
+    VidcomicMissileTrailVars *x68;
     u8 p6C[0x84];
     f32 xF0;
     f32 xF4;
-} O_00350A30;
+} VidcomicMissileTrailMoby;
 __asm__(".extern D_L30_001DD74C, 4");
 __asm__(".extern D_L30_001DD75C, 4");
 __asm__(".extern D_L30_001DD760, 4");
@@ -56,58 +59,58 @@ __asm__(".extern D_L30_001DD7C4, 4");
 __asm__(".extern D_L30_001DD7C8, 4");
 __asm__(".extern D_L30_001DD7CC, 4");
 __asm__(".extern D_L30_001DD7D0, 4");
-extern f32 D_L30_001DD74C;
-extern s32 D_L30_001DD75C;
-extern s32 D_L30_001DD760;
-extern s32 D_L30_001DD764;
-extern s32 D_L30_001DD768;
-extern s32 D_L30_001DD76C;
-extern s32 D_L30_001DD770;
-extern s32 D_L30_001DD774;
-extern f32 D_L30_001DD778;
-extern f32 D_L30_001DD77C;
-extern f32 D_L30_001DD780;
-extern f32 D_L30_001DD784;
-extern s32 D_L30_001DD788;
-extern f32 D_L30_001DD78C;
-extern f32 D_L30_001DD790;
-extern f32 D_L30_001DD794;
-extern f32 D_L30_001DD798;
-extern s32 D_L30_001DD79C;
-extern s32 D_L30_001DD7A0;
-extern s32 D_L30_001DD7A4;
-extern u8 D_L30_001DD7A8;
-extern s32 D_L30_001DD7AC;
-extern s32 D_L30_001DD7B0;
-extern s32 D_L30_001DD7B4;
-extern f32 D_L30_001DD7B8;
-extern f32 D_L30_001DD7BC;
-extern f32 D_L30_001DD7C0;
-extern f32 D_L30_001DD7C4;
-extern s32 D_L30_001DD7C8;
-extern f32 D_L30_001DD7CC;
-extern f32 D_L30_001DD7D0;
-extern u8 *D_L30_0021F098[];
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038CEA8(void *);
-extern f32 func_0038D0B0(f32);
+extern f32 vidcomic_missile_spin_rate;
+extern s32 vidcomic_missile_trail_end_color_a;
+extern s32 vidcomic_missile_trail_start_color_a;
+extern s32 vidcomic_missile_trail_end_color_b;
+extern s32 vidcomic_missile_trail_start_color_b;
+extern s32 vidcomic_missile_trail_life_max;
+extern s32 vidcomic_missile_trail_life_min;
+extern s32 vidcomic_missile_trail_spin_range;
+extern f32 vidcomic_missile_trail_size;
+extern f32 vidcomic_missile_trail_end_scale_max;
+extern f32 vidcomic_missile_trail_end_scale_min;
+extern f32 vidcomic_missile_trail_rate;
+extern s32 vidcomic_missile_trail_texture;
+extern f32 vidcomic_missile_trail_velocity_scale;
+extern f32 vidcomic_missile_trail_offset_max;
+extern f32 vidcomic_missile_trail_offset_min;
+extern f32 vidcomic_missile_swirl_angle_jitter;
+extern s32 vidcomic_missile_swirl_start_color_a;
+extern s32 vidcomic_missile_swirl_start_color_b;
+extern s32 vidcomic_missile_swirl_end_color;
+extern u8 vidcomic_missile_swirl_blend;
+extern s32 vidcomic_missile_swirl_life_max;
+extern s32 vidcomic_missile_swirl_life_min;
+extern s32 vidcomic_missile_swirl_spin_range;
+extern f32 vidcomic_missile_swirl_size;
+extern f32 vidcomic_missile_swirl_end_scale_max;
+extern f32 vidcomic_missile_swirl_end_scale_min;
+extern f32 vidcomic_missile_swirl_rate;
+extern s32 vidcomic_missile_swirl_texture;
+extern f32 vidcomic_missile_swirl_speed_scale;
+extern f32 vidcomic_missile_swirl_offset;
+extern u8 *crawler_particle_texture_table[];
+extern f32 angle_add(f32, f32);
+extern f32 rand_range(f32, f32);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_scale(void *, void *, f32);
+extern s32 rand_int(s32, s32);
+extern s32 colour_lerp(s32, s32, f32);
+extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern f32 fast_cos(f32);
+extern f32 vec_length(void *);
+extern f32 fast_sin(f32);
 
 /* Spins the flying shot and emits its trail: two particle streams, each fed by its own
    accumulator so that the rate can be fractional. */
-void func_L30_00350A30(O_3501B0 *moby) {
-    O_00350A30 *self = (O_00350A30 *)moby;
-    V_00350A30 *vars = self->x68;
+void vidcomic_missile_trail(VidcomicMissile *moby) {
+    VidcomicMissileTrailMoby *self = (VidcomicMissileTrailMoby *)moby;
+    VidcomicMissileTrailVars *vars = self->x68;
 
     self->xF4 = -vars->angle;
-    self->xF0 = func_0038DAB8(self->xF0, D_L30_001DD74C);
-    vars->first_accumulator += D_L30_001DD784;
+    self->xF0 = angle_add(self->xF0, vidcomic_missile_spin_rate);
+    vars->first_accumulator += vidcomic_missile_trail_rate;
     if (vars->first_accumulator > 1.0f) {
         do {
             f32 a[4] __attribute__((aligned(16)));
@@ -120,23 +123,23 @@ void func_L30_00350A30(O_3501B0 *moby) {
             u8 *r;
 
             vars->first_accumulator -= 1.0f;
-            func_0038CF68(a, vars->velocity, func_003824E0(D_L30_001DD794, D_L30_001DD790));
+            vec_set_length(a, vars->velocity, rand_range(vidcomic_missile_trail_offset_min, vidcomic_missile_trail_offset_max));
             vec_add_ab(a, a, self->x10);
-            func_0038CE20(b, vars->velocity, D_L30_001DD78C);
-            c0 = func_00382498(D_L30_001DD770, D_L30_001DD76C);
-            c1 = func_00382498(-D_L30_001DD774, D_L30_001DD774);
-            t = func_003824E0(0.0f, 1.0f);
-            c2 = func_0038DBD8(D_L30_001DD760, D_L30_001DD768, t);
-            c3 = func_0038DBD8(D_L30_001DD75C, D_L30_001DD764, t);
-            r = func_L01_00475C60(a, b, c0, c1, c2, c3,
-                                  D_L30_001DD778, D_L30_001DD778 * func_003824E0(D_L30_001DD780, D_L30_001DD77C), 0.0f, 0);
+            vec_scale(b, vars->velocity, vidcomic_missile_trail_velocity_scale);
+            c0 = rand_int(vidcomic_missile_trail_life_min, vidcomic_missile_trail_life_max);
+            c1 = rand_int(-vidcomic_missile_trail_spin_range, vidcomic_missile_trail_spin_range);
+            t = rand_range(0.0f, 1.0f);
+            c2 = colour_lerp(vidcomic_missile_trail_start_color_a, vidcomic_missile_trail_start_color_b, t);
+            c3 = colour_lerp(vidcomic_missile_trail_end_color_a, vidcomic_missile_trail_end_color_b, t);
+            r = particle_spawn_spinning_sprite(a, b, c0, c1, c2, c3,
+                                  vidcomic_missile_trail_size, vidcomic_missile_trail_size * rand_range(vidcomic_missile_trail_end_scale_min, vidcomic_missile_trail_end_scale_max), 0.0f, 0);
             if (r != 0) {
-                r[2] = D_L30_0021F098[117][D_L30_001DD788];
+                r[2] = crawler_particle_texture_table[117][vidcomic_missile_trail_texture];
                 r[3] = 0x48;
             }
         } while (vars->first_accumulator > 1.0f);
     }
-    vars->second_accumulator += D_L30_001DD7C4;
+    vars->second_accumulator += vidcomic_missile_swirl_rate;
     if (vars->second_accumulator > 1.0f) {
         do {
             f32 a[4] __attribute__((aligned(16)));
@@ -149,20 +152,20 @@ void func_L30_00350A30(O_3501B0 *moby) {
             u8 *r;
 
             vars->second_accumulator -= 1.0f;
-            ang = func_0038DAB8(vars->angle, func_003824E0(-D_L30_001DD798, D_L30_001DD798));
-            func_0038CF68(a, vars->velocity, D_L30_001DD7D0);
+            ang = angle_add(vars->angle, rand_range(-vidcomic_missile_swirl_angle_jitter, vidcomic_missile_swirl_angle_jitter));
+            vec_set_length(a, vars->velocity, vidcomic_missile_swirl_offset);
             vec_add_ab(a, a, self->x10);
-            b[0] = func_0038D098(ang) * func_0038CEA8(vars->velocity) * D_L30_001DD7CC;
-            b[2] = func_0038D0B0(ang) * func_0038CEA8(vars->velocity) * D_L30_001DD7CC;
+            b[0] = fast_cos(ang) * vec_length(vars->velocity) * vidcomic_missile_swirl_speed_scale;
+            b[2] = fast_sin(ang) * vec_length(vars->velocity) * vidcomic_missile_swirl_speed_scale;
             b[1] = 0.0f;
-            c0 = func_00382498(D_L30_001DD7B0, D_L30_001DD7AC);
-            c1 = func_00382498(-D_L30_001DD7B4, D_L30_001DD7B4);
-            c2 = func_0038DBD8(D_L30_001DD79C, D_L30_001DD7A0, func_003824E0(0.0f, 1.0f));
-            scale = func_003824E0(D_L30_001DD7C0, D_L30_001DD7BC);
-            r = func_L01_00475C60(a, b, c0, c1, c2, D_L30_001DD7A4, D_L30_001DD7B8, D_L30_001DD7B8 * scale, 0.0f, 0);
+            c0 = rand_int(vidcomic_missile_swirl_life_min, vidcomic_missile_swirl_life_max);
+            c1 = rand_int(-vidcomic_missile_swirl_spin_range, vidcomic_missile_swirl_spin_range);
+            c2 = colour_lerp(vidcomic_missile_swirl_start_color_a, vidcomic_missile_swirl_start_color_b, rand_range(0.0f, 1.0f));
+            scale = rand_range(vidcomic_missile_swirl_end_scale_min, vidcomic_missile_swirl_end_scale_max);
+            r = particle_spawn_spinning_sprite(a, b, c0, c1, c2, vidcomic_missile_swirl_end_color, vidcomic_missile_swirl_size, vidcomic_missile_swirl_size * scale, 0.0f, 0);
             if (r != 0) {
-                r[2] = D_L30_0021F098[117][D_L30_001DD7C8];
-                r[3] = D_L30_001DD7A8;
+                r[2] = crawler_particle_texture_table[117][vidcomic_missile_swirl_texture];
+                r[3] = vidcomic_missile_swirl_blend;
             }
         } while (vars->second_accumulator > 1.0f);
     }
@@ -178,59 +181,59 @@ __asm__(".extern D_L30_001DD820, 4");
 __asm__(".extern D_L30_001DD824, 4");
 __asm__(".extern D_L30_001DD848, 4");
 __asm__(".extern D_L30_001DD84C, 4");
-extern s32 D_L30_001DD744;
-extern f32 D_L30_001DD748;
-extern f32 D_L30_001DD750;
-extern s32 D_L30_001DD820;
-extern s32 D_L30_001DD824;
-extern f32 D_L30_001DD848;
-extern s32 D_L30_001DD84C;
-extern u8 D_L30_001E1340[] __attribute__((section(".sdata")));
-extern s32 D_L30_001E1350;
-extern u8 D_L30_001E9020[];
-extern void *func_003C24B0(s32, s32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern void func_L30_003502D0();
-extern void func_L03_0034B218(void *, s32, s32, f32, s32, void *);
-extern s32 func_L30_0034DB30(void *);
-extern void func_L01_004450F0(void *, s32, s32);
+extern s32 vidcomic_missile_emitter_ready;
+extern f32 vidcomic_missile_scale;
+extern f32 vidcomic_missile_speed;
+extern s32 vidcomic_missile_emitter_max_life;
+extern s32 vidcomic_missile_emitter_min_life;
+extern f32 vidcomic_missile_emitter_rate;
+extern s32 vidcomic_missile_emitter_texture;
+extern u8 vidcomic_explosion_emitter[] __attribute__((section(".sdata")));
+extern s32 vidcomic_explosion_emitter_blend;
+extern u8 crawler_coll_hit_point[];
+extern void *moby_spawn(s32, s32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern void vidcomic_explosion_particle_update();
+extern void particle_emitter_init(void *, s32, s32, f32, s32, void *);
+extern s32 vidcomic_moby_behind_wall(void *);
+extern void moby_set_state(void *, s32, s32);
 
 /* Spawns a vid-comic exploding shot at the given position, traveling at angle f in the x/z
    plane, and returns it (0 if no moby slot is free). If something lies between it and the hero's
    x it starts at the hit point and explodes at once; the first call also sets up the blast's
    particle emitter. */
-void *func_L30_00350DB0(u8 *position, f32 angle) {
+void *vidcomic_missile_spawn(u8 *position, f32 angle) {
     u8 *shot;
     u8 *vars;
     f32 velocity_z;
     s32 emitter_ready;
-    shot = func_003C24B0(0x1679, 0x80);
+    shot = moby_spawn(0x1679, 0x80);
     if (shot == 0) {
         return 0;
     }
     *(q_00350DB0 *)(shot + 0x10) = *(q_00350DB0 *)position;
     shot[0x30] = 0xFF;
     *(u16 *)(shot + 0x32) = 0x40;
-    *(f32 *)(shot + 0x2C) = D_L30_001DD748 * *(f32 *)(*(u8 **)(shot + 0x24) + 0x24);
+    *(f32 *)(shot + 0x2C) = vidcomic_missile_scale * *(f32 *)(*(u8 **)(shot + 0x24) + 0x24);
     vars = *(u8 **)(shot + 0x68);
     *(f32 *)vars = angle;
     *(s32 *)(vars + 0x10) = -1;
-    *(f32 *)(vars + 0x30) = func_0038D098(angle) * D_L30_001DD750;
-    velocity_z = func_0038D0B0(*(f32 *)vars) * D_L30_001DD750;
-    emitter_ready = D_L30_001DD744;
+    *(f32 *)(vars + 0x30) = fast_cos(angle) * vidcomic_missile_speed;
+    velocity_z = fast_sin(*(f32 *)vars) * vidcomic_missile_speed;
+    emitter_ready = vidcomic_missile_emitter_ready;
     *(s32 *)(vars + 0x34) = 0;
     *(f32 *)(vars + 0x38) = velocity_z;
     if (emitter_ready == 0) {
-        D_L30_001DD744 = 1;
-        func_L03_0034B218(D_L30_001E1340, D_L30_001DD820, D_L30_001DD824, D_L30_001DD848, D_L30_001DD84C, func_L30_003502D0);
-        D_L30_001E1350 = 0x44;
+        vidcomic_missile_emitter_ready = 1;
+        particle_emitter_init(vidcomic_explosion_emitter, vidcomic_missile_emitter_max_life, vidcomic_missile_emitter_min_life, vidcomic_missile_emitter_rate, vidcomic_missile_emitter_texture, vidcomic_explosion_particle_update);
+        vidcomic_explosion_emitter_blend = 0x44;
     }
-    if (func_L30_0034DB30(shot)) {
-        *(q_00350DB0 *)(shot + 0x10) = *(q_00350DB0 *)D_L30_001E9020;
-        func_L01_004450F0(shot, 1, -1);
+    if (vidcomic_moby_behind_wall(shot)) {
+        *(q_00350DB0 *)(shot + 0x10) = *(q_00350DB0 *)crawler_coll_hit_point;
+        moby_set_state(shot, 1, -1);
     } else {
-        func_L01_004450F0(shot, 0, -1);
+        moby_set_state(shot, 0, -1);
     }
     return shot;
 }

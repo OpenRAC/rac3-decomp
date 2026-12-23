@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_003A9788 (src/levels/19_thran_asteroid_belt/L19_003A96A8.c) */
 extern s32 D_L19_001D66D4_003A7C20;
@@ -7,25 +9,25 @@ extern s32 D_L19_001D66D4_003A7C20;
 #include "vu0.h"
 typedef int u128_t_3A9788 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3A9788;
-extern u8 D_001A4BE0[];
-extern u8 D_001D5470;
+extern u8 hero_us[];
+extern u8 cheat_big_clank_us;
 extern u32 D_00142C54[];
 typedef struct { s32 x0; s32 x4; } S_3A9788;
 __asm__(".extern D_L19_001DF434_003A7C20, 16");
 extern S_3A9788 D_L19_001DF434_003A7C20;
 extern u8 *D_L19_001DF800_003A7C20;
 extern u8 D_L19_001E8C00_003A7C20[];
-extern void func_L19_003A7B40(u8 *);
+extern void thran_weapon_character_big_head(u8 *);
 extern void func_003BD360(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE4F0(u8 *, s32, s32, s32);
-extern s32 func_L04_0046C8D0(u8 *, s32, f32);
-extern void func_L01_0047BB50(void *);
+extern s32 moby_hero_interact_ready(u8 *, s32, f32);
+extern void pause_menu_open_weapons(void *);
 extern s32 func_0038E2E8(void *, s32);
 extern s32 func_0038E440(void *);
-extern s32 func_L01_004B6C68(void);
-extern void func_L01_004F12C0(void *, void *, s32, s32);
-extern void func_L01_0049FDB0(void *, void *);
+extern s32 game_mode_in_cutscene(void);
+extern void hero_teleport(void *, void *, s32, s32);
+extern void checkpoint_save(void *, void *);
 extern s32 func_00388398(void *);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_00388800(void *, void *);
@@ -36,7 +38,7 @@ extern f32 func_00389380(f32, f32);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_003887A0(void *);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
 /* hb is the hero base, passed in so that it stays one short-lived temp (retail rebuilds it as the position pointer
    minus 0x80) instead of folding into the position pointer's offsets. */
@@ -45,7 +47,7 @@ static __inline__ f32 aim_3A9788(u8 *obj, u8 *hb) {
                                                               *(f32 *)(hb + 0xE4) - *(f32 *)(obj + 0x14)));
 }
 
-void func_L19_003A7C20(u8 *obj) {
+void thran_weapon_character_update_us(u8 *obj) {
     u8 *p = *(u8 **)(obj + 0x68);
     s32 one = 1;
     s32 aim;
@@ -57,7 +59,7 @@ void func_L19_003A7C20(u8 *obj) {
     V4_3A9788 o;
     V4_3A9788 d;
 
-    func_L19_003A7B40(obj);
+    thran_weapon_character_big_head(obj);
     switch (obj[0x20]) {
     case 0:
         if (D_00142C54[0] & 0x400000) {
@@ -65,23 +67,23 @@ void func_L19_003A7C20(u8 *obj) {
             return;
         }
         if (D_00142C54[0] & 0x200000) {
-            func_L01_00441FB8(obj, 3, -1);
+            moby_set_state(obj, 3, -1);
             if (obj[0x43] != 0)
                 func_003BE4F0(obj, 0, 0, 0);
             *(u128_t_3A9788 *)(obj + 0x10) = *(u128_t_3A9788 *)(D_L19_001DF800_003A7C20 + *(s32 *)(p + 0x128) * 0x80 + 0x30);
             *(u128_t_3A9788 *)(obj + 0xF0) = *(u128_t_3A9788 *)(D_L19_001DF800_003A7C20 + *(s32 *)(p + 0x128) * 0x80 + 0x70);
         } else {
-            func_L01_00441FB8(obj, 1, -1);
+            moby_set_state(obj, 1, -1);
             if (obj[0x43] != 2)
                 func_003BE4F0(obj, 2, 0, 0);
         }
         break;
     case 1:
-        if (func_L04_0046C8D0(obj, 0xA, 2.5f) != 0) {
-            func_L01_0047BB50(obj);
+        if (moby_hero_interact_ready(obj, 0xA, 2.5f) != 0) {
+            pause_menu_open_weapons(obj);
             if (!(D_00142C54[0] & 0x200000) && func_0038E2E8(D_L19_001E8C00_003A7C20, 0xB5) != 0) {
                 func_0038E440(D_L19_001E8C00_003A7C20);
-                func_L01_00441FB8(obj, 2, -1);
+                moby_set_state(obj, 2, -1);
             }
         }
         break;
@@ -91,11 +93,11 @@ void func_L19_003A7C20(u8 *obj) {
             *(u16 *)(obj + 0x34) |= 1;
         }
         D_L19_001DF434_003A7C20.x4 = one;
-        if (func_L01_004B6C68() == 0) {
+        if (game_mode_in_cutscene() == 0) {
             if (*(s32 *)(p + 0x124) >= 0)
-                func_L01_004F12C0(D_L19_001DF800_003A7C20 + *(s32 *)(p + 0x124) * 0x80 + 0x30,
+                hero_teleport(D_L19_001DF800_003A7C20 + *(s32 *)(p + 0x124) * 0x80 + 0x30,
                                   D_L19_001DF800_003A7C20 + *(s32 *)(p + 0x124) * 0x80 + 0x70, 0, 1);
-            func_L01_0049FDB0(D_001A4BE0 + 0x80, D_001A4BE0 + 0x90);
+            checkpoint_save(hero_us + 0x80, hero_us + 0x90);
             if (obj[0x43] != 0)
                 func_003BE4F0(obj, 0, 0, 0);
             *(u128_t_3A9788 *)(obj + 0x10) = *(u128_t_3A9788 *)(D_L19_001DF800_003A7C20 + *(s32 *)(p + 0x128) * 0x80 + 0x30);
@@ -103,7 +105,7 @@ void func_L19_003A7C20(u8 *obj) {
             D_L19_001DF434_003A7C20.x4 = 0;
             obj[0x31] = one;
             *(u16 *)(obj + 0x34) &= 0xFFFE;
-            func_L01_00441FB8(obj, 3, -1);
+            moby_set_state(obj, 3, -1);
         }
         break;
     }
@@ -120,18 +122,18 @@ void func_L19_003A7C20(u8 *obj) {
     fb = 0.3f;
     aim = 0;
     if (obj[0x43] == 0) {
-        u8 *hp = D_001A4BE0 + 0x80;
+        u8 *hp = hero_us + 0x80;
         aim = 1;
         if (func_00388800(obj + 0x10, hp) < 8.0f &&
             aim_3A9788(obj, hp - 0x80) < 1.5707964f &&
             (D_00142C54[0] & 0x200000)) {
-            if (0.01f < func_00388770(D_001A4BE0 + 0x110))
+            if (0.01f < func_00388770(hero_us + 0x110))
                 *(s32 *)(p + 0x114) = 0x78;
             else
                 func_00388398(p + 0x114);
         } else if (*(s32 *)(p + 0x114) != 0) {
             *(s32 *)(p + 0x114) = 0;
-            *(u128_t_3A9788 *)(p + 0x100) = *(u128_t_3A9788 *)(D_001A4BE0 + 0xE0);
+            *(u128_t_3A9788 *)(p + 0x100) = *(u128_t_3A9788 *)(hero_us + 0xE0);
         }
         if (func_00388398(p + 0x118) != 0) {
             *(s32 *)(p + 0x118) = (s32)func_0037E250(180.0f, 300.0f);
@@ -149,7 +151,7 @@ void func_L19_003A7C20(u8 *obj) {
         if (*(s32 *)(p + 0x114) != 0) {
             fa = 0.04f;
             fb = 0.3f;
-            tgt = *(V4_3A9788 *)(D_001A4BE0 + 0xE0);
+            tgt = *(V4_3A9788 *)(hero_us + 0xE0);
         } else {
             tgt = *(V4_3A9788 *)(p + 0x100);
         }
@@ -172,11 +174,11 @@ void func_L19_003A7C20(u8 *obj) {
         *(f32 *)(p + 0xE8) = yaw * 0.6f;
         *(f32 *)(p + 0x68) = yaw * 0.4f;
     }
-    if ((&D_001D5470)[1] != 0)
+    if ((&cheat_big_clank_us)[1] != 0)
         *(f32 *)(p + 0x70) = 2.75f;
     if (obj[0x20] != 3)
         *(f32 *)(p + 0xE4) = 0.2f;
-    func_L01_0044B5C8(obj, p, 1, fa, fb);
-    func_L01_0044B5C8(obj, p + 0x80, 0, fa, fb);
+    joint_layer_drive(obj, p, 1, fa, fb);
+    joint_layer_drive(obj, p + 0x80, 0, fa, fb);
 }
 /* localdecomp:end func_L19_003A7C20 */

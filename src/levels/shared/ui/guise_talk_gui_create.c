@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/data_22.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_22.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/guise_talk_gui_create.h"
 
 typedef struct {
     u8 p0[4];
@@ -9,20 +14,20 @@ typedef struct {
 } Rec188;
 
 /* localdecomp:start func_L22_003B7380 */
-extern s32 D_L22_001DE510;
-extern f32 D_L22_001DE4B8;
-extern f32 D_L22_001DE4BC;
-extern f32 D_L22_001DE4C0;
-extern f32 D_L22_001DE4C4;
-extern f32 D_L22_001DE4C8;
-extern f32 D_L22_001DE4CC;
-extern f32 D_L22_001DE4D0;
-extern f32 D_L22_001DE4D4;
-extern f32 D_L22_001DE4D8;
-extern f32 D_L22_001DE514;
-extern f32 D_L22_001DE4A0;
-extern f32 D_L22_001DE4A4;
-extern s32 D_L22_001DE4FC;
+extern s32 guise_talk_panel_color;
+extern f32 guise_talk_line_center_x;
+extern f32 guise_talk_line_center_y;
+extern f32 guise_talk_end_marker_width;
+extern f32 guise_talk_left_marker_x;
+extern f32 guise_talk_right_marker_x;
+extern f32 guise_talk_end_marker_y;
+extern f32 guise_talk_center_marker_width;
+extern f32 guise_talk_center_marker_x;
+extern f32 guise_talk_center_marker_y;
+extern f32 guise_talk_sprite_aspect;
+extern f32 guise_talk_note_icon_size;
+extern f32 guise_talk_note_bar_size;
+extern s32 guise_talk_icon_shadow_color;
 __asm__(".extern D_L22_001DE510, 4");
 __asm__(".extern D_L22_001DE4B8, 4");
 __asm__(".extern D_L22_001DE4BC, 4");
@@ -38,130 +43,130 @@ __asm__(".extern D_L22_001DE4A0, 4");
 __asm__(".extern D_L22_001DE4A4, 4");
 __asm__(".extern D_L22_001DE4FC, 4");
 extern void func_L01_004D8BB0_003B7380(s32);
-extern s32 func_003B5060(s32);
-extern s32 func_003E8630(s32, s32);
-extern s32 func_003E8EF0(s32, s32, s32, f32, f32, f32, f32, f32);
-extern s32 func_003E51F8(s32);
-extern s32 func_L01_005170B8(s32, s32);
-extern s32 func_L01_00517538(s32, f32, f32);
-extern s32 func_L01_00516470(s32, f32, f32);
-extern s32 func_L01_00517190(s32, s32);
+extern s32 gui_container_create(s32);
+extern s32 gui_container_add(s32, s32);
+extern s32 gui_model_create(s32, s32, s32, f32, f32, f32, f32, f32);
+extern s32 gui_create_sprite(s32);
+extern s32 gui_element_set_colour(s32, s32);
+extern s32 gui_element_set_size(s32, f32, f32);
+extern s32 gui_element_set_position(s32, f32, f32);
+extern s32 gui_element_set_sprite(s32, s32);
 extern s32 func_L01_00516B90(s32, s32, s32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern s32 func_003E8348(s32, s32);
+extern s32 colour_lerp(s32, s32, f32);
+extern s32 gui_slot_assign(s32, s32);
 
 /* Creates the GUI elements of the button conversation under one root group: the text panel, two
    time-line backgrounds, the center markers and two rows of 16 note slots (the pattern to play
    and the player's own input). */
-void func_L22_003B7380(void) {
+void guise_talk_gui_create(void) {
     s32 i;
 
     func_L01_004D8BB0_003B7380(0);
-    func_003B5060(0x120094);
-    func_003B5060(0x120093);
-    func_003E8630(0x120094, 0x120093);
-    func_003B5060(0x120076);
-    func_003E8630(0x120094, 0x120076);
-    func_003B5060(0x120087);
-    func_003E8630(0x120094, 0x120087);
-    func_003B5060(0x120065);
-    func_003E8630(0x120094, 0x120065);
-    func_003B5060(0x120054);
-    func_003E8630(0x120094, 0x120054);
-    func_003B5060(0x120032);
-    func_003E8630(0x120094, 0x120032);
-    func_003B5060(0x120043);
-    func_003E8630(0x120094, 0x120043);
-    func_003B5060(0x120021);
-    func_003E8630(0x120094, 0x120021);
-    func_003B5060(0x120010);
-    func_003E8630(0x120094, 0x120010);
-    func_003E8EF0(0x120091, 0x7B, D_L22_001DE510, D_L22_001DE4B8, D_L22_001DE4BC, 1.0f, 1.0f, 0.0f);
-    func_003E8630(0x120093, 0x120091);
-    func_003E8EF0(0x120089, 0x7A, 0x331465B7, D_L22_001DE4B8, D_L22_001DE4BC, 1.0f, 1.0f, 0.0f);
-    func_003E8630(0x120093, 0x120089);
-    func_003E8EF0(0x120088, 0x78, 0x332299DE, D_L22_001DE4B8, D_L22_001DE4BC, 1.0f, 1.0f, 0.0f);
-    func_003E8630(0x120093, 0x120088);
-    func_003E8EF0(0x12008A, 0x79, 0x8066CCFF, D_L22_001DE4B8, D_L22_001DE4BC, 1.0f, 1.0f, 0.0f);
-    func_003E8630(0x120093, 0x12008A);
-    func_003E51F8(0x12008B);
-    func_L01_005170B8(0x12008B, 0x8066CCFF);
-    func_L01_00517538(0x12008B, D_L22_001DE4C0, D_L22_001DE4C0 * D_L22_001DE514);
-    func_L01_00516470(0x12008B, D_L22_001DE4C4, D_L22_001DE4CC);
-    func_L01_00517190(0x12008B, 0xED43);
+    gui_container_create(0x120094);
+    gui_container_create(0x120093);
+    gui_container_add(0x120094, 0x120093);
+    gui_container_create(0x120076);
+    gui_container_add(0x120094, 0x120076);
+    gui_container_create(0x120087);
+    gui_container_add(0x120094, 0x120087);
+    gui_container_create(0x120065);
+    gui_container_add(0x120094, 0x120065);
+    gui_container_create(0x120054);
+    gui_container_add(0x120094, 0x120054);
+    gui_container_create(0x120032);
+    gui_container_add(0x120094, 0x120032);
+    gui_container_create(0x120043);
+    gui_container_add(0x120094, 0x120043);
+    gui_container_create(0x120021);
+    gui_container_add(0x120094, 0x120021);
+    gui_container_create(0x120010);
+    gui_container_add(0x120094, 0x120010);
+    gui_model_create(0x120091, 0x7B, guise_talk_panel_color, guise_talk_line_center_x, guise_talk_line_center_y, 1.0f, 1.0f, 0.0f);
+    gui_container_add(0x120093, 0x120091);
+    gui_model_create(0x120089, 0x7A, 0x331465B7, guise_talk_line_center_x, guise_talk_line_center_y, 1.0f, 1.0f, 0.0f);
+    gui_container_add(0x120093, 0x120089);
+    gui_model_create(0x120088, 0x78, 0x332299DE, guise_talk_line_center_x, guise_talk_line_center_y, 1.0f, 1.0f, 0.0f);
+    gui_container_add(0x120093, 0x120088);
+    gui_model_create(0x12008A, 0x79, 0x8066CCFF, guise_talk_line_center_x, guise_talk_line_center_y, 1.0f, 1.0f, 0.0f);
+    gui_container_add(0x120093, 0x12008A);
+    gui_create_sprite(0x12008B);
+    gui_element_set_colour(0x12008B, 0x8066CCFF);
+    gui_element_set_size(0x12008B, guise_talk_end_marker_width, guise_talk_end_marker_width * guise_talk_sprite_aspect);
+    gui_element_set_position(0x12008B, guise_talk_left_marker_x, guise_talk_end_marker_y);
+    gui_element_set_sprite(0x12008B, 0xED43);
     func_L01_00516B90(0x12008B, 3, 3);
-    func_003E8630(0x120093, 0x12008B);
-    func_003E51F8(0x12008C);
-    func_L01_005170B8(0x12008C, 0x8066CCFF);
-    func_L01_00517538(0x12008C, -D_L22_001DE4C0, D_L22_001DE4C0 * D_L22_001DE514);
-    func_L01_00516470(0x12008C, D_L22_001DE4C8, D_L22_001DE4CC);
-    func_L01_00517190(0x12008C, 0xED43);
+    gui_container_add(0x120093, 0x12008B);
+    gui_create_sprite(0x12008C);
+    gui_element_set_colour(0x12008C, 0x8066CCFF);
+    gui_element_set_size(0x12008C, -guise_talk_end_marker_width, guise_talk_end_marker_width * guise_talk_sprite_aspect);
+    gui_element_set_position(0x12008C, guise_talk_right_marker_x, guise_talk_end_marker_y);
+    gui_element_set_sprite(0x12008C, 0xED43);
     func_L01_00516B90(0x12008C, 3, 3);
-    func_003E8630(0x120093, 0x12008C);
-    func_003E51F8(0x12008D);
-    func_L01_005170B8(0x12008D, func_0038DBD8(0x8066CCFF, 0x80008000, 0.75f));
-    func_L01_00517538(0x12008D, D_L22_001DE4D0, D_L22_001DE4D0 * D_L22_001DE514);
-    func_L01_00516470(0x12008D, D_L22_001DE4D4, D_L22_001DE4D8);
-    func_L01_00517190(0x12008D, 0xED44);
+    gui_container_add(0x120093, 0x12008C);
+    gui_create_sprite(0x12008D);
+    gui_element_set_colour(0x12008D, colour_lerp(0x8066CCFF, 0x80008000, 0.75f));
+    gui_element_set_size(0x12008D, guise_talk_center_marker_width, guise_talk_center_marker_width * guise_talk_sprite_aspect);
+    gui_element_set_position(0x12008D, guise_talk_center_marker_x, guise_talk_center_marker_y);
+    gui_element_set_sprite(0x12008D, 0xED44);
     func_L01_00516B90(0x12008D, 3, 3);
-    func_003E8630(0x120093, 0x12008D);
-    func_003E51F8(0x12008E);
-    func_L01_005170B8(0x12008E, func_0038DBD8(0x8066CCFF, 0x80000080, 0.75f));
-    func_L01_00517538(0x12008E, D_L22_001DE4D0, D_L22_001DE4D0 * D_L22_001DE514);
-    func_L01_00516470(0x12008E, D_L22_001DE4D4, D_L22_001DE4D8);
-    func_L01_00517190(0x12008E, 0xED45);
+    gui_container_add(0x120093, 0x12008D);
+    gui_create_sprite(0x12008E);
+    gui_element_set_colour(0x12008E, colour_lerp(0x8066CCFF, 0x80000080, 0.75f));
+    gui_element_set_size(0x12008E, guise_talk_center_marker_width, guise_talk_center_marker_width * guise_talk_sprite_aspect);
+    gui_element_set_position(0x12008E, guise_talk_center_marker_x, guise_talk_center_marker_y);
+    gui_element_set_sprite(0x12008E, 0xED45);
     func_L01_00516B90(0x12008E, 3, 3);
-    func_003E8630(0x120093, 0x12008E);
+    gui_container_add(0x120093, 0x12008E);
     for (i = 0; i < 16; i++) {
-        func_003E51F8(i + 0x120044);
-        func_L01_00517538(i + 0x120044, D_L22_001DE4A0, D_L22_001DE4A0);
-        func_003E8630(0x120054, i + 0x120044);
-        func_003E51F8(i + 0x120055);
-        func_L01_00517538(i + 0x120055, D_L22_001DE4A0, D_L22_001DE4A0);
-        func_L01_005170B8(i + 0x120055, D_L22_001DE4FC);
-        func_003E8630(0x120065, i + 0x120055);
-        func_003E8EF0(i + 0x120066, 0x7C, 0x332299DE, -1.0f, -1.0f, D_L22_001DE4A4, D_L22_001DE4A4, 0.0f);
-        func_003E8630(0x120076, i + 0x120066);
-        func_003E8EF0(i + 0x120077, 0x7D, 0x332299DE, -1.0f, -1.0f, D_L22_001DE4A4, D_L22_001DE4A4, 0.0f);
-        func_003E8630(0x120087, i + 0x120077);
-        func_003E51F8(i + 0x120000);
-        func_L01_00517538(i + 0x120000, D_L22_001DE4A0, D_L22_001DE4A0);
-        func_003E8630(0x120010, i + 0x120000);
-        func_003E51F8(i + 0x120011);
-        func_L01_00517538(i + 0x120011, D_L22_001DE4A0, D_L22_001DE4A0);
-        func_L01_005170B8(i + 0x120011, D_L22_001DE4FC);
-        func_003E8630(0x120021, i + 0x120011);
-        func_003E8EF0(i + 0x120022, 0x7C, 0x332299DE, -1.0f, -1.0f, D_L22_001DE4A4, D_L22_001DE4A4, 0.0f);
-        func_003E8630(0x120032, i + 0x120022);
-        func_003E8EF0(i + 0x120033, 0x7D, 0x332299DE, -1.0f, -1.0f, D_L22_001DE4A4, D_L22_001DE4A4, 0.0f);
-        func_003E8630(0x120043, i + 0x120033);
+        gui_create_sprite(i + 0x120044);
+        gui_element_set_size(i + 0x120044, guise_talk_note_icon_size, guise_talk_note_icon_size);
+        gui_container_add(0x120054, i + 0x120044);
+        gui_create_sprite(i + 0x120055);
+        gui_element_set_size(i + 0x120055, guise_talk_note_icon_size, guise_talk_note_icon_size);
+        gui_element_set_colour(i + 0x120055, guise_talk_icon_shadow_color);
+        gui_container_add(0x120065, i + 0x120055);
+        gui_model_create(i + 0x120066, 0x7C, 0x332299DE, -1.0f, -1.0f, guise_talk_note_bar_size, guise_talk_note_bar_size, 0.0f);
+        gui_container_add(0x120076, i + 0x120066);
+        gui_model_create(i + 0x120077, 0x7D, 0x332299DE, -1.0f, -1.0f, guise_talk_note_bar_size, guise_talk_note_bar_size, 0.0f);
+        gui_container_add(0x120087, i + 0x120077);
+        gui_create_sprite(i + 0x120000);
+        gui_element_set_size(i + 0x120000, guise_talk_note_icon_size, guise_talk_note_icon_size);
+        gui_container_add(0x120010, i + 0x120000);
+        gui_create_sprite(i + 0x120011);
+        gui_element_set_size(i + 0x120011, guise_talk_note_icon_size, guise_talk_note_icon_size);
+        gui_element_set_colour(i + 0x120011, guise_talk_icon_shadow_color);
+        gui_container_add(0x120021, i + 0x120011);
+        gui_model_create(i + 0x120022, 0x7C, 0x332299DE, -1.0f, -1.0f, guise_talk_note_bar_size, guise_talk_note_bar_size, 0.0f);
+        gui_container_add(0x120032, i + 0x120022);
+        gui_model_create(i + 0x120033, 0x7D, 0x332299DE, -1.0f, -1.0f, guise_talk_note_bar_size, guise_talk_note_bar_size, 0.0f);
+        gui_container_add(0x120043, i + 0x120033);
     }
-    func_003E8348(0, 0x120094);
+    gui_slot_assign(0, 0x120094);
 }
 /* localdecomp:end func_L22_003B7380 */
 
 /* localdecomp:start func_L22_003B7A70 */
-extern void func_0038E150(s32);
-extern s32 func_0038E548(u8 *, s32, f32);
-extern u8 D_L22_002A21B0[];
-extern s32 D_L22_001DE518;
+extern void font_select(s32);
+extern s32 font_string_width(u8 *, s32, f32);
+extern u8 guise_talk_text_buffer[];
+extern s32 guise_talk_line_max_width;
 __asm__(".extern D_L22_001DE518, 4");
 
-/* Copies a string into the buffer D_L22_002A21B0 (at most 255 bytes), breaking lines at spaces
-   with byte 1 so that no line is wider than D_L22_001DE518 pixels. Bytes with the top bit set
+/* Copies a string into the buffer `guise_talk_text_buffer` (at most 255 bytes), breaking lines at spaces
+   with byte 1 so that no line is wider than `guise_talk_line_max_width` pixels. Bytes with the top bit set
    start a two-byte character. */
-void func_L22_003B7A70(s32 text) {
+void text_wrap_to_buffer(s32 text) {
     u8 *src;
     u8 *text_start;
     s32 line_width;
     u8 *dst;
     u8 *dst_end;
 
-    func_0038E150(1);
+    font_select(1);
     src = (u8 *)text;
     text_start = src;
     line_width = 0;
-    dst = D_L22_002A21B0;
+    dst = guise_talk_text_buffer;
     dst_end = dst + 0xFF;
     for (; *src != 0 && dst != dst_end; dst++) {
         *dst = *src;
@@ -179,12 +184,12 @@ void func_L22_003B7A70(s32 text) {
                 dst[1] = 0;
             }
         }
-        if (func_0038E548(dst, (*dst & 0x80) ? 2 : 1, 1.0f) <= 20) {
-            line_width += func_0038E548(dst, (*dst & 0x80) ? 2 : 1, 1.0f);
+        if (font_string_width(dst, (*dst & 0x80) ? 2 : 1, 1.0f) <= 20) {
+            line_width += font_string_width(dst, (*dst & 0x80) ? 2 : 1, 1.0f);
         } else {
             line_width += 20;
         }
-        if (D_L22_001DE518 < line_width) {
+        if (guise_talk_line_max_width < line_width) {
             if (*src != ' ') {
                 if (src == text_start) {
                     *dst = 0;
@@ -212,39 +217,39 @@ void func_L22_003B7A70(s32 text) {
 /* localdecomp:end func_L22_003B7A70 */
 
 /* localdecomp:start func_L22_003B7C20 */
-extern s32 func_L01_00516AA0(s32, s32, s32);
-extern s32 func_0038DBD8_003B7C20(s32, s32, f32);
-extern f32 func_0038D0B0(f32);
-extern s32 func_L01_00517190(s32, s32);
-extern s32 func_L01_005170B8(s32, s32);
-extern s32 func_L01_005168F0(s32, f32);
-extern s32 func_L01_00516470(s32, f32, f32);
-extern s32 func_L01_005169C8(s32, f32);
-extern s32 D_L22_001DF8C0;
+extern s32 gui_element_set_flags(s32, s32, s32);
+extern s32 colour_lerp_003B7C20(s32, s32, f32);
+extern f32 fast_sin(f32);
+extern s32 gui_element_set_sprite(s32, s32);
+extern s32 gui_element_set_colour(s32, s32);
+extern s32 gui_element_set_rotation(s32, f32);
+extern s32 gui_element_set_position(s32, f32, f32);
+extern s32 gui_model_set_frame(s32, f32);
+extern s32 level_frame_count;
 __asm__(".extern D_L22_001DF8C0, 16");
-extern s32 D_L22_001DE490;
+extern s32 guise_talk_arrow_icon_color;
 __asm__(".extern D_L22_001DE490, 4");
-extern f32 D_L22_001DE494;
+extern f32 guise_talk_fade_width;
 __asm__(".extern D_L22_001DE494, 4");
-extern f32 D_L22_001DE498;
+extern f32 guise_talk_line_left;
 __asm__(".extern D_L22_001DE498, 4");
-extern f32 D_L22_001DE49C;
+extern f32 guise_talk_line_right;
 __asm__(".extern D_L22_001DE49C, 4");
-extern f32 D_L22_001DE4A8;
+extern f32 guise_talk_icon_offset_x;
 __asm__(".extern D_L22_001DE4A8, 4");
-extern f32 D_L22_001DE4AC;
+extern f32 guise_talk_icon_offset_y;
 __asm__(".extern D_L22_001DE4AC, 4");
-extern f32 D_L22_001DE4B0;
+extern f32 guise_talk_shadow_offset_x;
 __asm__(".extern D_L22_001DE4B0, 4");
-extern f32 D_L22_001DE4B4;
+extern f32 guise_talk_shadow_offset_y;
 __asm__(".extern D_L22_001DE4B4, 4");
-extern f32 D_L22_001DE4F8;
+extern f32 guise_talk_bar_width_scale;
 __asm__(".extern D_L22_001DE4F8, 4");
-extern s32 D_L22_001DE51C;
+extern s32 guise_talk_shadow_id_offset;
 __asm__(".extern D_L22_001DE51C, 4");
-extern s32 D_L22_001DE520;
+extern s32 guise_talk_bar_id_offset;
 __asm__(".extern D_L22_001DE520, 4");
-extern s32 D_L22_001DE524;
+extern s32 guise_talk_bar_top_id_offset;
 __asm__(".extern D_L22_001DE524, 4");
 
 /* Lowers *alpha to the fraction (from - to) / fade_width where that is smaller. */
@@ -258,7 +263,7 @@ static __inline__ void fade_003B7C20(f32 *alpha, f32 from, f32 to, f32 fade_widt
 /* Draws one note of the conversation time-line as an icon and a bar from x0 to x1 (screen
    fractions), fading it near the ends of the line. kind picks the button icon (1 to 8; 0 or -1
    hides the note) and pulse makes the bar flash red. */
-void func_L22_003B7C20(s32 id, s32 kind, s32 pulse, f32 x0, f32 x1, f32 y) {
+void guise_talk_note_draw(s32 id, s32 kind, s32 pulse, f32 x0, f32 x1, f32 y) {
     f32 alpha;
     f32 pulse_amount;
     f32 icon_angle;
@@ -271,15 +276,15 @@ void func_L22_003B7C20(s32 id, s32 kind, s32 pulse, f32 x0, f32 x1, f32 y) {
     s32 bar_colour2;
 
     alpha = 1.0f;
-    if (x0 < D_L22_001DE498 + D_L22_001DE494) {
-        fade_003B7C20(&alpha, x1, D_L22_001DE498, D_L22_001DE494);
-        if (x0 < D_L22_001DE498) {
-            x0 = D_L22_001DE498;
+    if (x0 < guise_talk_line_left + guise_talk_fade_width) {
+        fade_003B7C20(&alpha, x1, guise_talk_line_left, guise_talk_fade_width);
+        if (x0 < guise_talk_line_left) {
+            x0 = guise_talk_line_left;
         }
-    } else if (D_L22_001DE49C - D_L22_001DE494 < x1) {
-        fade_003B7C20(&alpha, D_L22_001DE49C, x0, D_L22_001DE494);
-        if (D_L22_001DE49C < x1) {
-            x1 = D_L22_001DE49C;
+    } else if (guise_talk_line_right - guise_talk_fade_width < x1) {
+        fade_003B7C20(&alpha, guise_talk_line_right, x0, guise_talk_fade_width);
+        if (guise_talk_line_right < x1) {
+            x1 = guise_talk_line_right;
         }
     }
 
@@ -310,52 +315,52 @@ void func_L22_003B7C20(s32 id, s32 kind, s32 pulse, f32 x0, f32 x1, f32 y) {
         break;
     case 5:
         sprite = 0xED2B;
-        icon_colour = D_L22_001DE490;
+        icon_colour = guise_talk_arrow_icon_color;
         break;
     case 6:
         sprite = 0xED2B;
         icon_angle = -1.5707964f;
-        icon_colour = D_L22_001DE490;
+        icon_colour = guise_talk_arrow_icon_color;
         break;
     case 7:
         sprite = 0xED2B;
         icon_angle = 3.1415927f;
-        icon_colour = D_L22_001DE490;
+        icon_colour = guise_talk_arrow_icon_color;
         break;
     case 8:
-        icon_colour = D_L22_001DE490;
+        icon_colour = guise_talk_arrow_icon_color;
         sprite = 0xED2B;
         icon_angle = 1.5707964f;
         break;
     }
 
     if (alpha <= 0.0f || !visible) {
-        func_L01_00516AA0(id, 1, 0);
-        func_L01_00516AA0(id + 0x11, 1, 0);
-        func_L01_00516AA0(id + 0x22, 1, 0);
-        func_L01_00516AA0(id + 0x33, 1, 0);
+        gui_element_set_flags(id, 1, 0);
+        gui_element_set_flags(id + 0x11, 1, 0);
+        gui_element_set_flags(id + 0x22, 1, 0);
+        gui_element_set_flags(id + 0x33, 1, 0);
         return;
     }
 
-    func_L01_00516AA0(id, 1, 1);
-    func_L01_00516AA0(id + 0x11, 1, 1);
-    func_L01_00516AA0(id + 0x22, 1, 1);
-    func_L01_00516AA0(id + 0x33, 1, 1);
+    gui_element_set_flags(id, 1, 1);
+    gui_element_set_flags(id + 0x11, 1, 1);
+    gui_element_set_flags(id + 0x22, 1, 1);
+    gui_element_set_flags(id + 0x33, 1, 1);
     bar_colour = 0x332299DE;
-    bar_colour2 = func_0038DBD8_003B7C20(0x8066CCFF, 0x332299DE, 0.5f);
+    bar_colour2 = colour_lerp_003B7C20(0x8066CCFF, 0x332299DE, 0.5f);
     if (pulse) {
-        pulse_amount = (func_0038D0B0((f32)(D_L22_001DF8C0 % 60) / 60.0f * 6.2831855f - 3.1415927f) * 0.5f + 0.5f) * 0.75f;
-        bar_colour = func_0038DBD8_003B7C20(0x332299DE, 0x80000080, pulse_amount);
-        bar_colour2 = func_0038DBD8_003B7C20(bar_colour2, 0x80000080, pulse_amount * 0.75f);
+        pulse_amount = (fast_sin((f32)(level_frame_count % 60) / 60.0f * 6.2831855f - 3.1415927f) * 0.5f + 0.5f) * 0.75f;
+        bar_colour = colour_lerp_003B7C20(0x332299DE, 0x80000080, pulse_amount);
+        bar_colour2 = colour_lerp_003B7C20(bar_colour2, 0x80000080, pulse_amount * 0.75f);
     }
-    func_L01_00517190(id, sprite);
-    func_L01_00517190(id + D_L22_001DE51C, sprite);
-    func_L01_005170B8(id, func_0038DBD8_003B7C20(icon_colour & 0xFFFFFF, icon_colour, alpha));
-    func_L01_005170B8(id + D_L22_001DE51C, func_0038DBD8_003B7C20(0, 0, alpha));
-    func_L01_005170B8(id + D_L22_001DE520, func_0038DBD8_003B7C20(bar_colour & 0xFFFFFF, bar_colour, alpha));
-    func_L01_005170B8(id + D_L22_001DE524, func_0038DBD8_003B7C20(bar_colour2 & 0xFFFFFF, bar_colour2, alpha));
-    func_L01_005168F0(id, icon_angle);
-    func_L01_005168F0(id + D_L22_001DE51C, icon_angle);
+    gui_element_set_sprite(id, sprite);
+    gui_element_set_sprite(id + guise_talk_shadow_id_offset, sprite);
+    gui_element_set_colour(id, colour_lerp_003B7C20(icon_colour & 0xFFFFFF, icon_colour, alpha));
+    gui_element_set_colour(id + guise_talk_shadow_id_offset, colour_lerp_003B7C20(0, 0, alpha));
+    gui_element_set_colour(id + guise_talk_bar_id_offset, colour_lerp_003B7C20(bar_colour & 0xFFFFFF, bar_colour, alpha));
+    gui_element_set_colour(id + guise_talk_bar_top_id_offset, colour_lerp_003B7C20(bar_colour2 & 0xFFFFFF, bar_colour2, alpha));
+    gui_element_set_rotation(id, icon_angle);
+    gui_element_set_rotation(id + guise_talk_shadow_id_offset, icon_angle);
     if (0.5f < x0) {
         icon_x = x0;
     } else if (0.5f < x1) {
@@ -364,11 +369,11 @@ void func_L22_003B7C20(s32 id, s32 kind, s32 pulse, f32 x0, f32 x1, f32 y) {
         icon_x = x1;
     }
     length = x1 - x0;
-    func_L01_00516470(id, icon_x + D_L22_001DE4A8, y + D_L22_001DE4AC);
-    func_L01_00516470(id + D_L22_001DE51C, icon_x + D_L22_001DE4B0, y + D_L22_001DE4B4);
-    func_L01_00516470(id + D_L22_001DE520, x0, y);
-    func_L01_00516470(id + D_L22_001DE524, x0, y);
-    func_L01_005169C8(id + D_L22_001DE520, length * D_L22_001DE4F8);
-    func_L01_005169C8(id + D_L22_001DE524, length * D_L22_001DE4F8);
+    gui_element_set_position(id, icon_x + guise_talk_icon_offset_x, y + guise_talk_icon_offset_y);
+    gui_element_set_position(id + guise_talk_shadow_id_offset, icon_x + guise_talk_shadow_offset_x, y + guise_talk_shadow_offset_y);
+    gui_element_set_position(id + guise_talk_bar_id_offset, x0, y);
+    gui_element_set_position(id + guise_talk_bar_top_id_offset, x0, y);
+    gui_model_set_frame(id + guise_talk_bar_id_offset, length * guise_talk_bar_width_scale);
+    gui_model_set_frame(id + guise_talk_bar_top_id_offset, length * guise_talk_bar_width_scale);
 }
 /* localdecomp:end func_L22_003B7C20 */

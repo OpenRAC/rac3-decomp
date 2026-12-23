@@ -1,44 +1,47 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005E6610 */
 __asm__(".extern D_001D8470_sda, 4");
 extern s32 D_001D8470_sda;
 __asm__(".extern D_L39_002429AC, 16");
 extern u8 D_L39_002429AC;
-extern s32 func_L01_00517688(void);
-extern u8 *func_L39_0061BF38(s32);
-extern void func_L39_005D6A78(s32, s32);
-extern s32 func_003B9BD0(s32);
-extern void func_L39_005E8598(s32, s32);
-extern void func_L39_005E6C78(void);
-extern void func_L39_005E6B08(s32, s32);
-extern void func_L39_005E7248(void);
-extern s32 func_003B97B0(void);
-extern s32 func_L01_003BEAA0(void);
-extern void func_L39_0059A578(s32, s32);
-extern void func_00195008(s32);
+extern s32 gui_context_index(void);
+extern u8 *hero_local_get(s32);
+extern void mp_request_slot_hold(s32, s32);
+extern s32 list_widget_get(s32);
+extern void list_widget_update_mp(s32, s32);
+extern void pause_list_track_selection(void);
+extern void pause_list_handle_buttons(s32, s32);
+extern void mp_option_rows_refresh(void);
+extern s32 popup_update_input(void);
+extern s32 level_custom_gravity_get(void);
+extern void level_request_mp(s32, s32);
+extern void mp_set_menu_value(s32);
 extern s32 func_L01_00432F50(void);
 extern void func_L01_0041A508(void);
 extern void func_L01_00353C80(s32);
-extern s32 func_00381CC0(void);
-extern void func_L01_00517748(s32);
+extern s32 gui_empty_screen_get(void);
+extern void gui_screen_set_next(s32);
 
 /* Update callback of the same menu: in state 0 it moves the option list with the player's
    buttons and handles the choice; in state 1 it waits for the open popup to close and may then
    request level -1 (leaving the game, probably). Finally it closes the screen if a close was
    flagged. */
-void func_L39_005E6610(s32 screen) {
+void pause_screen_update_mp(s32 screen) {
     s32 context = 0;
     s32 pressed;
-    u8 *hero;
-    hero = func_L39_0061BF38(func_L01_00517688());
+    u8 *ratchet;
+    ratchet = hero_local_get(gui_context_index());
     pressed = D_001D8470_sda;
     switch (pressed) {
     case 0:
-        *(s32 *)(*(u8 **)(hero + 0x2534) + 0x1CC) = 2;
-        pressed = *(s32 *)(*(u8 **)(hero + 0x2534) + 0x1C4);
-        func_L39_005D6A78(func_L01_00517688(), 10);
-        switch (func_L01_00517688()) {
+        *(s32 *)(*(u8 **)(ratchet + 0x2534) + 0x1CC) = 2;
+        pressed = *(s32 *)(*(u8 **)(ratchet + 0x2534) + 0x1C4);
+        mp_request_slot_hold(gui_context_index(), 10);
+        switch (gui_context_index()) {
         case 0:
             context = 0;
             break;
@@ -52,17 +55,17 @@ void func_L39_005E6610(s32 screen) {
             context = 3;
             break;
         }
-        func_L39_005E8598(func_003B9BD0(context), pressed);
-        func_L39_005E6C78();
-        func_L39_005E6B08(screen, pressed);
-        func_L39_005E7248();
+        list_widget_update_mp(list_widget_get(context), pressed);
+        pause_list_track_selection();
+        pause_list_handle_buttons(screen, pressed);
+        mp_option_rows_refresh();
         break;
     case 1:
-        if (func_003B97B0() == 0) {
+        if (popup_update_input() == 0) {
             D_001D8470_sda = 0;
-            if (func_L01_003BEAA0() == 1) {
-                func_L39_0059A578(-1, 1);
-                func_00195008(8);
+            if (level_custom_gravity_get() == 1) {
+                level_request_mp(-1, 1);
+                mp_set_menu_value(8);
             }
         }
         break;
@@ -71,7 +74,7 @@ void func_L39_005E6610(s32 screen) {
         func_L01_0041A508();
         func_L01_00353C80(screen);
         if (D_L39_002429AC == 0) {
-            func_L01_00517748(func_00381CC0());
+            gui_screen_set_next(gui_empty_screen_get());
         }
     }
 }

@@ -1,3 +1,5 @@
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L39_005210A0 (src/levels/shared/L39_005203E0.c): PAL's C with NTSC-U names and 60 Hz values (1.4f -> 1.1666667f; 19, 17, 13, 8, 18 -> 23, 20, 16, 9, 21). */
 #include "common.h"
 
@@ -5,32 +7,32 @@ typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     u128_t v0, v1, v2;
     u128_t matrix[3];
-} Local_51FC18;
+} DomeBlastOrientation;
 
 typedef struct __attribute__((packed)) { s32 values[2]; } Pair;
 
 /* declared by functions of L39_0051F740.c, which this file was cut from */
-extern void func_L39_005BA378(void *, void *, s32);
+extern void gravity_up_at_mp(void *, void *, s32);
 extern void func_00388830(void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
 extern void func_003886E8(void *, void *, f32);
-extern void func_L39_0051FF78(char *);
-extern void func_L39_005201C8(char *);
+extern void mp_blast_dome_outer_draw(char *);
+extern void mp_blast_dome_inner_draw(char *);
 
 #include "vu0.h"
 #include "structs/moby.h"
 /* localdecomp:start func_L39_00520C08 */
-typedef struct Player_005210A0 Player_005210A0;
-typedef union { vu0_v4 v; u32 w[4]; u8 b[16]; } Buf_005210A0;
+typedef struct TwinGunPlayer TwinGunPlayer;
+typedef union { vu0_v4 v; u32 w[4]; u8 b[16]; } TwinGunScratchBuf;
 typedef struct {
     u8 pad0[0x10];
     struct Moby *(*object)(void *);
     u8 pad14[0x20];
     void (*set)(void *,s32,s32,s32,s32);
-} VTable_005210A0;
-struct Player_005210A0 {
+} TwinGunObjectVTable;
+struct TwinGunPlayer {
     u8 pad0[0x14];
-    VTable_005210A0 *vtable;
+    TwinGunObjectVTable *vtable;
     u8 pad18[0x2F4];
     s32 f30C;
     u8 pad310[0xA0];
@@ -69,58 +71,58 @@ typedef struct {
     vu0_v4 target_pos;
     s16 h50,h52;
     s32 sound;
-    Player_005210A0 *player;
+    TwinGunPlayer *player;
     u32 target_id;
     s16 h60,h62,h64,h66;
     s32 f68,counter;
     struct Moby *target;
-} P_005210A0;
+} TwinGunVars;
 typedef struct {
     u8 pad0[0x2C];
     u32 target_id;
     f32 point[3], normal[3];
     u8 pad48[8];
-} Hit_005210A0;
-typedef struct { u8 pad0[0x21]; s8 b21; u8 pad22[0x30 - 0x22]; f32 f30; u8 pad34[0x80 - 0x34]; } Cfg_005210A0;
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_004702E0[];
-extern Cfg_005210A0 D_L39_0049C950[];
-extern vu0_v4 D_L39_0025F860;
-extern f32 D_L39_0024AAB0,D_L39_0024AAC0;
+} TwinGunShotEvent;
+typedef struct { u8 pad0[0x21]; s8 b21; u8 pad22[0x30 - 0x22]; f32 f30; u8 pad34[0x80 - 0x34]; } TwinGunWeaponRow;
+extern u8 hero_value_decode_table_us[];
+extern u8 mp_twin_gun_rumble_us[];
+extern TwinGunWeaponRow mp_weapon_table_us[];
+extern vu0_v4 coll_hit_point_mp_us;
+extern f32 mp_twin_gun_muzzle_offset_0_us,mp_twin_gun_muzzle_offset_1_us;
 __asm__(".extern D_L39_0024AAB0, 4");
 __asm__(".extern D_L39_0024AAC0, 4");
-extern void func_L39_00619D58(void *,void *);
-extern void func_L01_00441E00(void *,s32,s32,s32,s32);
+extern void mp_player_find_by_moby(void *,void *);
+extern void moby_anim_blend_flags(void *,s32,s32,s32,s32);
 extern void func_003888C8(void *,void *,void *);
 extern void func_00388830(void *,void *,f32);
 extern void func_003886E8(void *,void *,f32);
 extern void func_00388550(void *,void *,s32);
-extern s32 func_L39_005FD580(void *,void *,s32,f32);
-extern void func_L01_003F4D78(s32,void *,u32,void *,s32,s32,s32,f32,f32,f32,f32,f32,f32,f32);
+extern s32 pulse_color_step_us(void *,void *,s32,f32);
+extern void reticle_marker_add(s32,void *,u32,void *,s32,s32,s32,f32,f32,f32,f32,f32,f32,f32);
 extern f32 func_00388730(void *,void *);
-extern struct Moby *func_L39_00644AA0(void *,void *,void *,f32,f32,f32,f32,f32,s32);
+extern struct Moby *hero_aim_target_mp(void *,void *,void *,f32,f32,f32,f32,f32,s32);
 extern u8 *func_0037E0B8(void *);
-extern s32 func_L39_00637548(void *);
+extern s32 hero_camera_option_active_mp_us(void *);
 extern u32 func_003894A0(u32,u32,f32);
 extern f32 func_003887C8(void *,void *);
-extern u32 func_L39_0061B008(void *);
-extern s32 func_L39_00670988(void *,s32,s32,void *);
-extern s32 func_L39_00670B50(void *,s32);
-extern void func_L39_0061F5C0(void *,s32);
+extern u32 moby_guber_uid(void *);
+extern s32 gadget_event_take(void *,s32,s32,void *);
+extern s32 gadget_event_firing_active(void *,s32);
+extern void hero_fire_anim_start_mp(void *,s32);
 extern void func_003BE4F0(void *,s32,s32,s32);
-extern s32 func_L01_003F0118(void *,void *);
-extern void *func_L39_0061AA60(u32);
-extern void func_L39_005F0CE0(s32,s32,void *);
+extern s32 rumble_start(void *,void *);
+extern void *guber_find(u32);
+extern void moby_play_sound_mp(s32,s32,void *);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
 extern f32 func_00388770(void *);
-extern s32 func_L39_00646268(void *,s32);
-extern void func_L39_00533110(void *,void *,void *,void *,s32,s32,f32);
-extern void func_L39_00521B48(void *);
-extern void func_L01_004026A0(void (*)(void *),void *);
-extern void func_L39_00521728();
-extern void func_L39_0061FAE8(void *);
-extern void func_L01_003F0338(s32,void *);
-extern s32 func_L01_003F0080(s32,void *);
+extern s32 hero_weapon_upgraded_mp(void *,s32);
+extern void vehicle_shot_spawn(void *,void *,void *,void *,s32,s32,f32);
+extern void muzzle_l39_flash_draw(void *);
+extern void draw_callback_add(void (*)(void *),void *);
+extern void mp_twin_gun_muzzle_flash();
+extern void hero_fire_anim_stop_mp(void *);
+extern void rumble_stop(s32,void *);
+extern s32 rumble_step_active(s32,void *);
 #define DECODE_005210A0(out, keyp, buf) DECODE_TO_005210A0(out, keyp, buf, (buf).b)
 #define DECODE_TO_005210A0(out, keyp, buf, dst) { \
     u8 *key = (keyp); u8 *dst_; s32 n_, k_, m_, i_; \
@@ -134,19 +136,19 @@ extern s32 func_L01_003F0080(s32,void *);
         out = (buf).w[1]; \
     } }
 
-static __inline__ Cfg_005210A0 *cfg_005210A0(void *g, s32 id) {
-    return func_L39_00646268(g, id) ? &D_L39_0049C950[D_L39_0049C950[id].b21] : &D_L39_0049C950[id];
+static __inline__ TwinGunWeaponRow *cfg_005210A0(void *g, s32 id) {
+    return hero_weapon_upgraded_mp(g, id) ? &mp_weapon_table_us[mp_weapon_table_us[id].b21] : &mp_weapon_table_us[id];
 }
 
-static __inline__ void sprite_005210A0(Player_005210A0 *g, void *self, u32 col, void *pos, s32 id, f32 scale) {
-    if (g->b1A14) func_L01_003F4D78(g->b24C9, self, col, pos, id, -1, 4, scale, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+static __inline__ void sprite_005210A0(TwinGunPlayer *g, void *self, u32 col, void *pos, s32 id, f32 scale) {
+    if (g->b1A14) reticle_marker_add(g->b24C9, self, col, pos, id, -1, 4, scale, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
 }
 
-void func_L39_00520C08(struct Moby *o) {
-    Buf_005210A0 a;
+void mp_twin_barrel_gun_update(struct Moby *o) {
+    TwinGunScratchBuf a;
     vu0_v4 b;
-    Buf_005210A0 c;
-    Hit_005210A0 hit;
+    TwinGunScratchBuf c;
+    TwinGunShotEvent hit;
     vu0_v4 previous, aim;
     struct Moby *target;
     struct Moby *other;
@@ -160,8 +162,8 @@ void func_L39_00520C08(struct Moby *o) {
     u8 *cb;
     vu0_v4 *second;
     Vec4f *right;
-    P_005210A0 *p = o->pvar;
-    Player_005210A0 *player;
+    TwinGunVars *p = o->pvar;
+    TwinGunPlayer *player;
     u32 decoded;
     f32 ratio;
     f32 f;
@@ -171,7 +173,7 @@ void func_L39_00520C08(struct Moby *o) {
         p->sound = -1;
         p->h52 = 0;
         o->state = 1;
-        func_L39_00619D58(o, &p->player);
+        mp_player_find_by_moby(o, &p->player);
         p->h66 = 1;
     }
     player = p->player;
@@ -179,12 +181,12 @@ void func_L39_00520C08(struct Moby *o) {
     second = &p->origin[1];
     right = &o->matrix[1];
     if ((decoded ^ 1) == 0) player->vtable->set(player, 0x1D, 1, 0, 1);
-    if (o->prev_seq == o->cur_seq && (o->anim_flags & 2)) func_L01_00441E00(o, 1, 0, 2, 0);
+    if (o->prev_seq == o->cur_seq && (o->anim_flags & 2)) moby_anim_blend_flags(o, 1, 0, 2, 0);
     target = 0;
-    func_003888C8(&a.v, &D_L39_0024AAB0, o->matrix);
+    func_003888C8(&a.v, &mp_twin_gun_muzzle_offset_0_us, o->matrix);
     vec_add_ab(&a.v, &a.v, &o->position);
     p->origin[0] = a.v;
-    func_003888C8(&b, &D_L39_0024AAC0, o->matrix);
+    func_003888C8(&b, &mp_twin_gun_muzzle_offset_1_us, o->matrix);
     eight = 8; /* FAKEMATCH: stand-in operand for the constant 8 in the status tests (permuter) */
     vec_add_ab(&b, &b, &o->position);
     p->origin[1] = b;
@@ -194,10 +196,10 @@ void func_L39_00520C08(struct Moby *o) {
         func_00388550(&c.v, p->h64 ? second : &p->origin[0], 0x10);
         vec_sub_ab(&p->direction, &player->v12B0, &c.v);
         if (player->f1250 > 0.8f) {
-            sprite_005210A0(player, o, func_L39_005FD580(&player->f1338, &player->f133C, 1, 150.0f), 0, 0x56, 0.7f);
+            sprite_005210A0(player, o, pulse_color_step_us(&player->f1338, &player->f133C, 1, 150.0f), 0, 0x56, 0.7f);
             target = player->target;
         } else {
-            sprite_005210A0(player, o, func_L39_005FD580(&player->f1338, &player->f133C, 0, 150.0f), 0, 0x56, 0.7f);
+            sprite_005210A0(player, o, pulse_color_step_us(&player->f1338, &player->f133C, 0, 150.0f), 0, 0x56, 0.7f);
             if (func_00388730(direction, right) > 0.0f) func_00388830(direction, player->camera + 0x200, 20.0f);
             else func_00388830(direction, direction, 20.0f);
         }
@@ -205,7 +207,7 @@ void func_L39_00520C08(struct Moby *o) {
         direction2 = direction; /* FAKEMATCH: second name for direction, read before the store (permuter) */
         p->direction = player->v3B0;
         func_00388830(direction2, direction, 20.0f);
-        target = func_L39_00644AA0(player, p, direction, 0.05235988f, 0.05235988f, 35.0f, 0.7853982f, 0.6108652353286743f, 1);
+        target = hero_aim_target_mp(player, p, direction, 0.05235988f, 0.05235988f, 35.0f, 0.7853982f, 0.6108652353286743f, 1);
     }
     if (player->b1A08) {
         func_00388830(direction, right, -20.0f);
@@ -224,7 +226,7 @@ void func_L39_00520C08(struct Moby *o) {
             ratio = (player->f1250 - 0.8f) / 0.19999999f;
             if (ratio > 1.0f) ratio = 1.0f;
             else if (ratio < 0.0f) ratio = 0.0f;
-            charged = func_L39_00637548(player);
+            charged = hero_camera_option_active_mp_us(player);
             {
             register s32 col __asm__("$16");
             register void *tpos __asm__("$22");
@@ -247,7 +249,7 @@ void func_L39_00520C08(struct Moby *o) {
                 func_00388550(&c.v, p->h64 ? second : &p->origin[0], 0x10);
                 vec_sub_ba(&p->direction, &p->target_pos, &c.v);
                 func_00388830(&p->direction, &p->direction, 20.0f);
-                p->target_id = func_L39_0061B008(target);
+                p->target_id = moby_guber_uid(target);
                 p->target = target;
             } else {
                 if (target_data) {
@@ -258,14 +260,14 @@ void func_L39_00520C08(struct Moby *o) {
                 func_00388550(&c.v, p->h64 ? second : &p->origin[0], 0x10);
                 vec_sub_ba(&p->direction, &p->target_pos, &c.v);
                 func_00388830(&p->direction, &p->direction, 20.0f);
-                p->target_id = func_L39_0061B008(target);
+                p->target_id = moby_guber_uid(target);
                 p->target = target;
             }
         } else {
             func_00388550(&c.v, p->h64 ? second : &p->origin[0], 0x10);
             vec_sub_ba(&p->direction, &p->target_pos, &c.v);
             func_00388830(&p->direction, &p->direction, 20.0f);
-            p->target_id = func_L39_0061B008(target);
+            p->target_id = moby_guber_uid(target);
             p->target = target;
         }
     } else {
@@ -273,8 +275,8 @@ void func_L39_00520C08(struct Moby *o) {
         p->target_id = 0xFFFFFFFF;
     }
     /* FAKEMATCH: colour (dead here) reused for the status result, a stand-in for a separate local (permuter) */
-    colour = func_L39_00670988(player->a1A40, 0, 1, &hit);
-    if (((u8)func_L39_00670B50(player->a1A40, 0) && player->f470 >= 23) || colour == eight || colour == 4) {
+    colour = gadget_event_take(player->a1A40, 0, 1, &hit);
+    if (((u8)gadget_event_firing_active(player->a1A40, 0) && player->f470 >= 23) || colour == eight || colour == 4) {
         /* FAKEMATCH: 20 (PAL 17) pinned to $a0 (statement-expression pin), as in retail */
         p->h50 = ({ register s32 k __asm__("$4") = 20; k; });
         /* FAKEMATCH: h52 loaded into a $v1 pin (block scope; costs no extra insn) */
@@ -283,16 +285,16 @@ void func_L39_00520C08(struct Moby *o) {
         __asm__ volatile("");
         p->counter = 0;
         if (colour == eight) {
-            func_L39_0061F5C0(player, -1);
+            hero_fire_anim_start_mp(player, -1);
             o->anim_speed = 3.0f;
             if (o->cur_seq != 2) func_003BE4F0(o, 2, 0, 0);
             o->anim_speed = 3.0f;
             p->h66 = 1;
-            p->sound = func_L01_003F0118(D_L39_004702E0, player->sound);
+            p->sound = rumble_start(mp_twin_gun_rumble_us, player->sound);
             other = 0;
             if (hit.target_id != 0xFFFFFFFF) {
-                handle = func_L39_0061AA60(hit.target_id);
-                if (handle) other = (*(VTable_005210A0 **)((u8 *)handle + 0x14))->object(handle);
+                handle = guber_find(hit.target_id);
+                if (handle) other = (*(TwinGunObjectVTable **)((u8 *)handle + 0x14))->object(handle);
             }
             func_00388550(&previous, p->h64 ? second : &p->origin[0], 0x10);
             p->h64 = !p->h64;
@@ -308,33 +310,33 @@ void func_L39_00520C08(struct Moby *o) {
                 if (func_00388730(&c.v, &aim) < 0.866f) c.v = aim;
                 func_003886E8(&c.v, &c.v, 1.1666667f);
             }
-            func_L39_005F0CE0(3, 0, o);
-            if (func_003CE740(&o->position, &previous, 0, (void *)({ register Player_005210A0 *pl __asm__("$3") = p->player; pl->f424; }), 0)) {
-                vec_sub_ba(&aim, &D_L39_0025F860, &o->position);
+            moby_play_sound_mp(3, 0, o);
+            if (func_003CE740(&o->position, &previous, 0, (void *)({ register TwinGunPlayer *pl __asm__("$3") = p->player; pl->f424; }), 0)) {
+                vec_sub_ba(&aim, &coll_hit_point_mp_us, &o->position);
                 f = func_00388770(&aim);
                 func_00388830(&aim, &aim, f - 0.05f);
                 vec_add_ab(&previous, &aim, &o->position);
                 func_00388830(&c.v, right, -1.1666667f);
             }
-            func_L39_00533110(o, player, &previous, &c.v, 0x10001, 1, cfg_005210A0(player, 1)->f30);
-            func_L01_004026A0(func_L39_00521B48, o);
-            func_L39_00521728(o);
+            vehicle_shot_spawn(o, player, &previous, &c.v, 0x10001, 1, cfg_005210A0(player, 1)->f30);
+            draw_callback_add(muzzle_l39_flash_draw, o);
+            mp_twin_gun_muzzle_flash(o);
         } else if (colour == 4 && p->h66 == 1) {
-            func_L39_005F0CE0(4, 0, o);
+            moby_play_sound_mp(4, 0, o);
             p->h66 = 0;
         }
     } else {
         p->counter++;
-        if (player->f30C >= 16 && p->counter >= 9) func_L39_0061FAE8(player);
+        if (player->f30C >= 16 && p->counter >= 9) hero_fire_anim_stop_mp(player);
         if (p->counter >= 21) p->h66 = 1;
         if (p->h50 <= 0) p->h52 = 0;
     }
     if (colour != eight || !player->b1A07) {
         if (p->sound >= 0) {
-            func_L01_003F0338(p->sound, player->sound);
+            rumble_stop(p->sound, player->sound);
             p->sound = -1;
         }
     }
-    if (p->sound > 0 && !func_L01_003F0080(p->sound - 1, player->sound)) p->sound = -1;
+    if (p->sound > 0 && !rumble_step_active(p->sound - 1, player->sound)) p->sound = -1;
 }
 /* localdecomp:end func_L39_00520C08 */

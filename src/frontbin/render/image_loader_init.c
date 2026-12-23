@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/frontbin.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 3B3750.c's earlier functions */
-extern void **func_003B4438();
+extern void **image_loader_init();
 
-extern u8 D_001D88F8[];
+extern u8 image_loader_vtable[];
 /* localdecomp:start func_003B4438 */
 /* Constructs an image loader: state 1 (idle), its vtable and no buffers. Returns it. */
-void **func_003B4438(void **loader) {
+void **image_loader_init(void **loader) {
     loader[0] = (void *)1;
-    loader[1] = D_001D88F8;
+    loader[1] = image_loader_vtable;
     loader[2] = 0;
     loader[3] = 0;
     loader[4] = 0;

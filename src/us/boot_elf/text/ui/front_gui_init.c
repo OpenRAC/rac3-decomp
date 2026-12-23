@@ -1,26 +1,27 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* NTSC-U counterpart of func_003B3208 (src/boot_elf/text/3B3208.c): func_003E7670 is called with 0, not 1 */
 /* localdecomp:start func_U_003B3068 */
-extern void func_U_003A9F18(s32);
-extern s32 func_U_003E96C8(void);
-extern void func_U_003E7528(s32);
-extern void *func_U_003E6E78();
-extern u8 D_U_001DA9B8[];
-extern s32 func_U_003E5D10();
-extern s32 func_U_003E6F48();
-extern s32 *func_U_003B44C8();
-extern void *func_U_003B4500(s32);
-extern s32 *func_U_003B4588();
-extern s32 *func_U_003B45B8();
-extern s32 func_U_003E6C20();
-extern s32 func_U_003E6F80();
-extern s32 func_U_003E7080();
-extern u8 D_U_0022E8A0[];
-extern u8 D_U_0022E4A0[];
-extern s32 *func_U_003B2FE0(s32 idx);
+extern void widget3d_set_aspect_correction(s32);
+extern s32 gui_handlers_register(void);
+extern void gui_screen_metrics_setup(s32);
+extern void *gui_manager_init();
+extern u8 gui_manager_us[];
+extern s32 gui_page_init();
+extern s32 gui_manager_add_page();
+extern s32 *icon_source_get();
+extern void *image_loader_get(s32);
+extern s32 *image_source_get();
+extern s32 *image_unpacker_get();
+extern s32 gui_manager_set_image_source();
+extern s32 gui_manager_init_pool();
+extern s32 gui_manager_select_page();
+extern u8 front_gui_heap_0_buffer_us[];
+extern u8 front_gui_heap_1_buffer_us[];
+extern s32 *gui_context_get(s32 idx);
 
-s32 func_U_003B3068(void) {
+s32 gui_init(void) {
     s32 ok = 1;
     void *p;
     s32 i;
@@ -28,36 +29,36 @@ s32 func_U_003B3068(void) {
     s32 t;
     u8 *x;
 
-    func_U_003A9F18(1);
-    func_U_003E96C8();
-    func_U_003E7528(0);
-    func_U_003E6E78();
-    x = D_U_001DA9B8;
+    widget3d_set_aspect_correction(1);
+    gui_handlers_register();
+    gui_screen_metrics_setup(0);
+    gui_manager_init();
+    x = gui_manager_us;
     if (*(s32 *)(x + 4) != 0) {
         p = x;
     } else {
-        p = func_U_003E6E78();
+        p = gui_manager_init();
     }
     r = ok != 0;
     for (i = 0; i < 1; i++) {
-        func_U_003E5D10(func_U_003B2FE0(i), i);
-        func_U_003E6F48(p, i, func_U_003B2FE0(i));
+        gui_page_init(gui_context_get(i), i);
+        gui_manager_add_page(p, i, gui_context_get(i));
     }
-    func_U_003E6C20(p, 0, func_U_003B44C8());
-    func_U_003E6C20(p, 1, func_U_003B4500(0));
-    func_U_003E6C20(p, 2, func_U_003B4500(1));
-    func_U_003E6C20(p, 3, func_U_003B4500(2));
-    func_U_003E6C20(p, 4, func_U_003B4500(3));
-    func_U_003E6C20(p, 5, func_U_003B4588());
-    func_U_003E6C20(p, 6, func_U_003B45B8(0));
-    func_U_003E6C20(p, 7, func_U_003B45B8(1));
-    func_U_003E6C20(p, 8, func_U_003B45B8(2));
-    func_U_003E6C20(p, 9, func_U_003B45B8(3));
-    t = func_U_003E6F80(p, 0, 0x400, D_U_0022E8A0, 0x10) != 0;
+    gui_manager_set_image_source(p, 0, icon_source_get());
+    gui_manager_set_image_source(p, 1, image_loader_get(0));
+    gui_manager_set_image_source(p, 2, image_loader_get(1));
+    gui_manager_set_image_source(p, 3, image_loader_get(2));
+    gui_manager_set_image_source(p, 4, image_loader_get(3));
+    gui_manager_set_image_source(p, 5, image_source_get());
+    gui_manager_set_image_source(p, 6, image_unpacker_get(0));
+    gui_manager_set_image_source(p, 7, image_unpacker_get(1));
+    gui_manager_set_image_source(p, 8, image_unpacker_get(2));
+    gui_manager_set_image_source(p, 9, image_unpacker_get(3));
+    t = gui_manager_init_pool(p, 0, 0x400, front_gui_heap_0_buffer_us, 0x10) != 0;
     ok = r & t;
-    t = func_U_003E6F80(p, 1, 0x12000, D_U_0022E4A0, 0xC0) != 0;
+    t = gui_manager_init_pool(p, 1, 0x12000, front_gui_heap_1_buffer_us, 0xC0) != 0;
     ok = ok & t;
-    func_U_003E7080(p, 0);
+    gui_manager_select_page(p, 0);
     return ok;
 }
 /* localdecomp:end func_U_003B3068 */

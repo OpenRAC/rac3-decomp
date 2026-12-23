@@ -9,7 +9,7 @@ extern f32 func_00136BA8(f32);
 typedef union {
     f32 value;
     u32 word;
-} FloatBits_136AA8;
+} CosfFloatBits;
 
 extern s32 reduce_half_pi_f(f32, f32 *);
 extern f32 cosine_kernel_f(f32, f32);
@@ -22,7 +22,7 @@ f32 func_00136AA8(f32 angle) {
     f32 remainder[2], zero = 0.0f;
     s32 quadrant, magnitude;
     do {
-        FloatBits_136AA8 input;
+        CosfFloatBits input;
         input.value = angle;
         magnitude = input.word;
     } while (0);
@@ -50,12 +50,12 @@ TEXT_FILL(1);
 f32 func_00136B80(f32 value) {
     u32 bits;
     do {
-        FloatBits_136AA8 input;
+        CosfFloatBits input;
         input.value = value;
         bits = input.word;
     } while (0);
     do {
-        FloatBits_136AA8 output;
+        CosfFloatBits output;
         output.word = bits & 0x7fffffff;
         value = output.value;
     } while (0);
@@ -69,7 +69,7 @@ f32 func_00136BA8(f32 value) {
     s32 bits, exponent;
     u32 fractionMask, magnitude;
     do {
-        FloatBits_136AA8 input;
+        CosfFloatBits input;
         input.value = value;
         bits = input.word;
     } while (0);
@@ -98,7 +98,7 @@ f32 func_00136BA8(f32 value) {
         return value;
     }
     do {
-        FloatBits_136AA8 output;
+        CosfFloatBits output;
         output.word = bits;
         value = output.value;
     } while (0);

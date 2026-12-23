@@ -1,37 +1,42 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/map_icon_label.h"
 
-typedef struct Row_00431150 {
+typedef struct MapIconRow {
     /* 0x00 */ u8 pad0[0xA];
     /* 0x0A */ s16 text_id;
     /* 0x0C */ s16 mapped_key;
     /* 0x0E */ u8 pad1[0x28 - 0xE];
-} Row_00431150;
-typedef struct Table_00431150 {
+} MapIconRow;
+typedef struct MapIconTable {
     /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ Row_00431150 *rows;
-} Table_00431150;
-typedef struct Rec_00431150 {
+    /* 0x20 */ MapIconRow *rows;
+} MapIconTable;
+typedef struct MapIconWeaponRow {
     /* 0x00 */ u8 pad0[0x7C];
     /* 0x7C */ s32 amount;
     /* 0x80 */ u8 pad1[0xF0 - 0x80];
-} Rec_00431150;
+} MapIconWeaponRow;
 
 /* localdecomp:start func_L01_00431150 */
-extern Table_00431150 D_L01_001F3FA0;
-extern Rec_00431150 D_L01_002C5600[];
-extern u8 D_1425C0[];
+extern MapIconTable map_state;
+extern MapIconWeaponRow weapon_table_l01[];
+extern u8 item_weapon_rows[];
 extern char D_L01_001D7268[];
 extern char D_L01_001D7270[];
-extern u8 *func_00381FF0(s32);
-extern void func_11B2E8(char *, char *, ...);
+extern u8 *text_get(s32);
+extern void libc_sprintf(char *, char *, ...);
 
 /* Writes the label text of map icon `icon` to `out`, filling a `%` escape: `%b` becomes the
    amount from the item's weapon-table row. The text is cut off at the escape if nothing follows
    it. */
-void func_L01_00431150(int icon, unsigned char *out)
+void map_icon_label(int icon, unsigned char *out)
 {
     unsigned char insert[80];
-    const unsigned char *text = func_00381FF0(D_L01_001F3FA0.rows[icon].text_id);
+    const unsigned char *text = text_get(map_state.rows[icon].text_id);
     unsigned char *p = insert;
     if (!text)
         return;
@@ -43,11 +48,11 @@ void func_L01_00431150(int icon, unsigned char *out)
     }
     ++text;
     if (*text == 'b') {
-        int item = D_L01_001F3FA0.rows[icon].mapped_key;
-        Rec_00431150 *row = &D_L01_002C5600[D_1425C0[item]];
-        func_11B2E8((char *)insert, D_L01_001D7268, row->amount);
+        int item = map_state.rows[icon].mapped_key;
+        MapIconWeaponRow *row = &weapon_table_l01[item_weapon_rows[item]];
+        libc_sprintf((char *)insert, D_L01_001D7268, row->amount);
     } else {
-        func_11B2E8((char *)insert, D_L01_001D7270);
+        libc_sprintf((char *)insert, D_L01_001D7270);
     }
     ++text;
     while (*p)
@@ -60,16 +65,16 @@ void func_L01_00431150(int icon, unsigned char *out)
 
 /* localdecomp:start func_L01_004312D8 */
 __asm__(".extern D_001D545C, 16");
-extern int D_001D545C;
-extern int D_L01_002F14B0[];
-extern int D_L01_001EFE20[];
+extern int level_current;
+extern int map_icon_level_first_slot[];
+extern int map_icon_mobys[];
 
 /* from rac2-decomp's func_L00_00309140 */
-void func_L01_004312D8(int value, int slot) {
-    int level = D_001D545C;
+void store_current_level_table_value(int value, int slot) {
+    int level = level_current;
     if (level < 19) {
-        slot += D_L01_002F14B0[level];
-        D_L01_001EFE20[slot] = value;
+        slot += map_icon_level_first_slot[level];
+        map_icon_mobys[slot] = value;
     }
 }
 /* localdecomp:end func_L01_004312D8 */

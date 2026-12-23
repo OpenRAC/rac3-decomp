@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d673c.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_004501E8 */
@@ -13,50 +18,50 @@ typedef struct {
     u16 flags;
     u8 pad36[0xAA - 0x36];
     s16 id;
-} M_4501E8;
+} GunAimMoby;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_4501E8;
-typedef struct Node_4501E8 {
-    M_4501E8 *m;
+typedef struct GunAimCandidate {
+    GunAimMoby *m;
     f32 score;
-    struct Node_4501E8 *next;
-    struct Node_4501E8 **link;
+    struct GunAimCandidate *next;
+    struct GunAimCandidate **link;
     V4_4501E8 pos;
-} Node_4501E8;
+} GunAimCandidate;
 
-extern M_4501E8 *D_L01_0021E860[];
-extern f32 *func_00382348(M_4501E8 *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038CED8(void *);
-extern s32 func_003C4B50(void *);
-extern void func_L01_00439880(void *, s32 *, s32 *);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038CEA8(void *);
-extern f32 func_0038CE68(void *, void *);
-extern f32 func_0038D0C8(f32);
-extern f32 func_0038DBA0(f32, f32);
-extern f32 func_L01_004451D0(f32, f32, f32, f32, f32);
-extern void func_003C5180(void *, void *, s32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern Node_4501E8 D_L01_00220420[];
-extern s16 D_001A4F48[];
-extern s32 D_L01_001D673C;
+extern GunAimMoby *target_mobys[];
+extern f32 *moby_damage_record(GunAimMoby *);
+extern f32 fast_atan2(f32, f32);
+extern f32 vec_length_xy(void *);
+extern s32 moby_is_class_500_to_540(void *);
+extern void moby_class_bangles(void *, s32 *, s32 *);
+extern void vec_scale(void *, void *, f32);
+extern f32 vec_length(void *);
+extern f32 vec3_dot(void *, void *);
+extern f32 fast_asin(f32);
+extern f32 angle_between(f32, f32);
+extern f32 scalar_cubic(f32, f32, f32, f32, f32);
+extern void gravity_direction(void *, void *, s32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern GunAimCandidate gun_aim_candidates[];
+extern s16 hero_on_gravity_boots[];
+extern s32 level_custom_gravity;
 
 /* The guns' aim assist: returns the best target in a cone around the aim direction, or 0. The
    yaw and pitch limits ease from the near values to the far values with distance; candidates are
    sorted by score and the first with a clear line from the firing point wins. When out is given
    it also receives up to max targets, the best first, ending with 0. */
-M_4501E8 *func_L01_004501E8(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitch, f32 range, f32 near_pitch, f32 near_yaw, s32 *count, M_4501E8 **out, s32 max_out, M_4501E8 **skip_mobys,
+GunAimMoby *gun_aim_target(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitch, f32 range, f32 near_pitch, f32 near_yaw, s32 *count, GunAimMoby **out, s32 max_out, GunAimMoby **skip_mobys,
                             s32 flag, s32 *skip_classes, s16 s0, s16 use_up_axis, s16 include_bangle_targets)
 {
     V4_4501E8 v00, v10, d, v30, v40, v50, v60, v70, v80;
     s32 raw90, raw94;
-    Node_4501E8 *head[1];
-    Node_4501E8 *tail;
-    Node_4501E8 *n;
-    Node_4501E8 *p;
-    M_4501E8 *m;
-    M_4501E8 *best;
-    M_4501E8 *first;
+    GunAimCandidate *head[1];
+    GunAimCandidate *tail;
+    GunAimCandidate *n;
+    GunAimCandidate *p;
+    GunAimMoby *m;
+    GunAimMoby *best;
+    GunAimMoby *first;
     f32 bestscore;
     f32 aim_yaw, aim_pitch;
     f32 dist, score, limit, ratio;
@@ -72,23 +77,23 @@ M_4501E8 *func_L01_004501E8(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitc
     *count = 0;
     head[0] = 0;
     if (use_up_axis == -1) {
-        use_up_axis = D_001A4F48[0];
+        use_up_axis = hero_on_gravity_boots[0];
     }
     if (far_yaw == 0.0f) return 0;
     if (far_pitch == 0.0f) return 0;
     if (range == 0.0f) return 0;
 
-    aim_yaw = func_0038D160(aim[0], aim[1]);
-    aim_pitch = func_0038D160(func_0038CED8(aim), aim[2]);
+    aim_yaw = fast_atan2(aim[0], aim[1]);
+    aim_pitch = fast_atan2(vec_length_xy(aim), aim[2]);
 
-    for (i = 0; (m = D_L01_0021E860[i]) != 0; i++) {
+    for (i = 0; (m = target_mobys[i]) != 0; i++) {
         if (s0 != 0 && m->b31 == 0) continue;
         boosted = 0;
         if (m->id == 0x1A90 || m->id == 0x1ADE) boosted = 1;
         has_bangles = 0;
-        isenemy = func_003C4B50(m);
+        isenemy = moby_is_class_500_to_540(m);
         if (m != 0 && m->cls != 0 && m->cls[0x46] == 0x16 && (m->flags & 0x4000) && m->b31 != 0) {
-            func_L01_00439880(m, &raw90, &raw94);
+            moby_class_bangles(m, &raw90, &raw94);
             if (raw94 > 0) {
                 boosted = 1;
                 has_bangles = 1;
@@ -96,7 +101,7 @@ M_4501E8 *func_L01_004501E8(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitc
         }
         if (isenemy != 0 && flag == 0) continue;
         if (has_bangles != 0 && include_bangle_targets == 0) continue;
-        health = func_00382348(m);
+        health = moby_damage_record(m);
         if ((health == 0 || (health[0] <= 0.0f && isenemy == 0)) && has_bangles == 0) continue;
         if (!((m != 0 && m->cls != 0 && m->cls[0x46] == 5) || isenemy != 0 || has_bangles != 0)) continue;
 
@@ -116,63 +121,63 @@ M_4501E8 *func_L01_004501E8(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitc
 
         v10 = *(V4_4501E8 *)((u8 *)m + 0x10);
         if (health != 0) {
-            if (D_L01_001D673C != 0 || use_up_axis != 0) {
-                func_0038CE20(&v00, (u8 *)m + 0xE0, health[4]);
+            if (level_custom_gravity != 0 || use_up_axis != 0) {
+                vec_scale(&v00, (u8 *)m + 0xE0, health[4]);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
                 v10.z = v10.z + health[4];
             }
         } else {
-            if (D_L01_001D673C != 0 || use_up_axis != 0) {
-                func_0038CE20(&v00, (u8 *)m + 0xE0, *(f32 *)((u8 *)m + 0xC) * 0.0009765625f);
+            if (level_custom_gravity != 0 || use_up_axis != 0) {
+                vec_scale(&v00, (u8 *)m + 0xE0, *(f32 *)((u8 *)m + 0xC) * 0.0009765625f);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
                 v10.z = v10.z + *(f32 *)((u8 *)m + 0xC) * 0.0009765625f;
             }
         }
         vec_sub_ab(&d, &v10, from);
-        dist = func_0038CEA8(&d);
+        dist = vec_length(&d);
         if (range < dist) continue;
         if (dist < 0.1f) continue;
         zero = 0.0f;
-        ratio = func_L01_004451D0(-2.0f, zero, 1.0f, zero, dist / range);
+        ratio = scalar_cubic(-2.0f, zero, 1.0f, zero, dist / range);
         f23 = zero;
         f22 = f23;
         if (far_yaw < 3.1415927f || far_pitch < 3.1415927f) {
-            if (D_L01_001D673C == 0) {
-                f22 = func_0038DBA0(func_0038D160(d.x, d.y), aim_yaw);
+            if (level_custom_gravity == 0) {
+                f22 = angle_between(fast_atan2(d.x, d.y), aim_yaw);
                 limit = far_yaw;
                 if (zero < near_yaw) limit = near_yaw + (limit - near_yaw) * ratio;
                 if (limit <= f22) continue;
-                f23 = func_0038DBA0(func_0038D160(func_0038CED8(&d), d.z), aim_pitch);
+                f23 = angle_between(fast_atan2(vec_length_xy(&d), d.z), aim_pitch);
                 limit = far_pitch;
                 if (zero < near_pitch) limit = near_pitch + (limit - near_pitch) * ratio;
                 if (limit <= f23) continue;
             } else {
-                func_003C5180(from, &v30, 1);
-                dot = func_0038CE68(&v30, &d);
-                func_0038CE20(&v40, &v30, dot);
+                gravity_direction(from, &v30, 1);
+                dot = vec3_dot(&v30, &d);
+                vec_scale(&v40, &v30, dot);
                 vec_sub_ab(&v50, &d, &v40);
-                dot = func_0038CE68(&v30, aim);
-                func_0038CE20(&v60, &v30, dot);
+                dot = vec3_dot(&v30, aim);
+                vec_scale(&v60, &v30, dot);
                 vec_sub_ba(&v70, aim, &v60);
                 {
-                    f32 dot2 = func_0038CE68(&v70, &v50);
+                    f32 dot2 = vec3_dot(&v70, &v50);
                     if (dot2 < 0.0f) continue;
-                    f21 = func_0038CEA8(&v50);
+                    f21 = vec_length(&v50);
                     if (f21 == 0.0f) continue;
-                    f20 = func_0038CEA8(&v70);
+                    f20 = vec_length(&v70);
                     if (f20 == 0.0f) continue;
-                    f22 = 1.5707964f - func_0038D0C8(dot2 / (f21 * f20));
+                    f22 = 1.5707964f - fast_asin(dot2 / (f21 * f20));
                 }
                 limit = far_yaw;
                 if (zero < near_yaw) limit = near_yaw + (limit - near_yaw) * ratio;
                 if (limit <= f22) continue;
-                func_0038CE20(&v80, &v50, f20 / f21);
+                vec_scale(&v80, &v50, f20 / f21);
                 vec_add_ab(&v80, &v80, &v60);
                 {
-                    f32 len2 = func_0038CEA8(&v80);
-                    f23 = 1.5707964f - func_0038D0C8(func_0038CE68(&v80, &d) / (len2 * dist));
+                    f32 len2 = vec_length(&v80);
+                    f23 = 1.5707964f - fast_asin(vec3_dot(&v80, &d) / (len2 * dist));
                 }
                 limit = far_pitch;
                 if (zero < near_pitch) limit = near_pitch + (limit - near_pitch) * ratio;
@@ -184,7 +189,7 @@ M_4501E8 *func_L01_004501E8(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitc
             score = score * (range * 0.8f);
         }
         if (node_count < 0x20) {
-            n = &D_L01_00220420[node_count];
+            n = &gun_aim_candidates[node_count];
             node_count++;
         } else {
             n = tail;
@@ -220,7 +225,7 @@ M_4501E8 *func_L01_004501E8(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitc
     while (head[0] != 0) {
         m = head[0]->m;
         if (head[0]->score < bestscore) {
-            if (func_003D3CB0(from, &head[0]->pos, 0x12, m, 0) != 0) {
+            if (coll_line(from, &head[0]->pos, 0x12, m, 0) != 0) {
                 head[0] = head[0]->next;
                 continue;
             }

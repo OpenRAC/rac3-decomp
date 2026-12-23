@@ -1,24 +1,29 @@
 #include "common.h"
+#include "names/levels/data_19.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_19.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/19_thran_asteroid_belt/moby/moby_burst_debris_thran.h"
 
 typedef struct { u8 p0[0x64]; s32 f64; } S_44BFC8_R;
 typedef struct { u8 p0[0x7C]; s16 bangle_mask; u8 p7E[0x1A]; s32 f98; } S_44BFC8_O;
 
 extern void func_L01_00451E78(void *, s32, f32);
-extern void func_L01_00439880(void *, u16 *, s32 *);
-extern void func_003A52A0(s32, s32, void *);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_L01_00443A18(f32, f32);
-extern void func_0038D000(float *, float *, void *);
+extern void moby_class_bangles(void *, u16 *, s32 *);
+extern void moby_play_sound(s32, s32, void *);
+extern f32 rand_range(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern void vec_rotate_by_matrix(float *, float *, void *);
 extern S_44BFC8_R *func_L01_003F79D8(void *, s32, s32, s32, void *, void *, void *, s32, f32, f32, s32, s32, s32);
 
 /* localdecomp:start func_L19_0044BFC8 */
 extern s32 D_001D7BF4_sda;
 __asm__(".extern D_001D7BF4_sda, 4");
-extern s32 D_001DF918_sda;
+extern s32 debris_bursts_this_frame_thran_sda;
 __asm__(".extern D_001DF918_sda, 4");
-extern s32 D_L19_001DF240;
+extern s32 frame_counter;
 __asm__(".extern D_L19_001DF240, 16");
-extern s32 D_L19_001DF918;
+extern s32 debris_bursts_this_frame_thran;
 __asm__(".extern D_L19_001DF918, 16");
 
 /* Throws the pieces (bangles) of a moby apart: clears its bangle mask and spawns a debris drop
@@ -26,7 +31,7 @@ __asm__(".extern D_L19_001DF918, 16");
    taken from the given ranges. It first drops the level's bolts unless flags bit 0 is set (more
    of them with 0x10 or 0x20), plays sound_id unless it is -1, and counts its calls in the
    current frame. */
-void func_L19_0044BFC8(S_44BFC8_O *moby, f32 *velocity_range, f32 *spin_range, f32 *gravity_range, s32 second_kind_mask, s32 sound_id, s32 skip_piece, s32 flags, s32 piece_mask, u8 sound, s32 extra) {
+void moby_burst_debris_thran(S_44BFC8_O *moby, f32 *velocity_range, f32 *spin_range, f32 *gravity_range, s32 second_kind_mask, s32 sound_id, s32 skip_piece, s32 flags, s32 piece_mask, u8 sound, s32 extra) {
     f32 velocity[4];
     u16 bangle_info;
     s32 piece_count;
@@ -35,11 +40,11 @@ void func_L19_0044BFC8(S_44BFC8_O *moby, f32 *velocity_range, f32 *spin_range, f
     f32 spin;
     S_44BFC8_R *drop;
 
-    if (D_001D7BF4_sda != D_L19_001DF240) {
-        D_001D7BF4_sda = D_L19_001DF240;
-        D_L19_001DF918 = 0;
+    if (D_001D7BF4_sda != frame_counter) {
+        D_001D7BF4_sda = frame_counter;
+        debris_bursts_this_frame_thran = 0;
     }
-    D_001DF918_sda = D_L19_001DF918 + 1;
+    debris_bursts_this_frame_thran_sda = debris_bursts_this_frame_thran + 1;
     if (moby == 0) {
         return;
     }
@@ -53,9 +58,9 @@ void func_L19_0044BFC8(S_44BFC8_O *moby, f32 *velocity_range, f32 *spin_range, f
     } else if (flags & 0x20) {
         func_L01_00451E78(moby, 2, 0.0f);
     }
-    func_L01_00439880(moby, &bangle_info, &piece_count);
+    moby_class_bangles(moby, &bangle_info, &piece_count);
     if (sound_id != -1) {
-        func_003A52A0(sound_id, 0, moby);
+        moby_play_sound(sound_id, 0, moby);
     }
     for (i = 0; i < piece_count; i++) {
         if (skip_piece == i) {
@@ -64,23 +69,23 @@ void func_L19_0044BFC8(S_44BFC8_O *moby, f32 *velocity_range, f32 *spin_range, f
         if (((piece_mask >> i) ^ 1) & 1) {
             continue;
         }
-        gravity = func_003824E0(gravity_range[0], gravity_range[1]);
-        spin = func_003824E0(spin_range[0], spin_range[1]);
+        gravity = rand_range(gravity_range[0], gravity_range[1]);
+        spin = rand_range(spin_range[0], spin_range[1]);
         /* Flags: 2 and 4 give x and y a random sign; 8 leaves the velocity unrotated by the
            moby's matrix. */
         if (flags & 2) {
-            velocity[0] = func_L01_00443A18(velocity_range[0], velocity_range[4]) * 0.020000001f;
+            velocity[0] = rand_range_signed(velocity_range[0], velocity_range[4]) * 0.020000001f;
         } else {
-            velocity[0] = func_003824E0(velocity_range[0], velocity_range[4]) * 0.020000001f;
+            velocity[0] = rand_range(velocity_range[0], velocity_range[4]) * 0.020000001f;
         }
         if (flags & 4) {
-            velocity[1] = func_L01_00443A18(velocity_range[1], velocity_range[5]) * 0.020000001f;
+            velocity[1] = rand_range_signed(velocity_range[1], velocity_range[5]) * 0.020000001f;
         } else {
-            velocity[1] = func_003824E0(velocity_range[1], velocity_range[5]) * 0.020000001f;
+            velocity[1] = rand_range(velocity_range[1], velocity_range[5]) * 0.020000001f;
         }
-        velocity[2] = func_003824E0(velocity_range[2], velocity_range[6]) * 0.020000001f;
+        velocity[2] = rand_range(velocity_range[2], velocity_range[6]) * 0.020000001f;
         if (!(flags & 8)) {
-            func_0038D000(velocity, velocity, (u8 *)moby + 0xC0);
+            vec_rotate_by_matrix(velocity, velocity, (u8 *)moby + 0xC0);
         }
         if ((second_kind_mask >> i) & 1) {
             drop = func_L01_003F79D8(moby, 2, *(s16 *)((u8 *)moby + 0xAA), i, (u8 *)moby + 0x10, (u8 *)moby + 0xF0, velocity, sound, spin, gravity, 0xB4, 0, 0x80);

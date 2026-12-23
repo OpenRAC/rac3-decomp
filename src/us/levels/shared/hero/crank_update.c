@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_0041B9F0 (src/levels/shared/L40_0041B820.c) */
-extern u8 *D_L40_002494B0[8] __attribute__((section(".sdata")));
-extern u8 D_L40_003BFF60[];
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L40_0041AE80(void *moby, s32 type, s32 val, f32 f);
+extern u8 *mp_player_table_us[8] __attribute__((section(".sdata")));
+extern u8 scramble_table_us[];
+extern void moby_set_state(void *, s32, s32);
+extern void crank_event_send_progress(void *moby, s32 type, s32 val, f32 f);
 
 /* localdecomp:start func_L40_0041B1B8 */
 #include "vu0.h"
@@ -15,7 +17,7 @@ typedef struct {
     u8 pad18[0x30 - 0x18];
     void (*fn30)(void *);
     void (*fn34)(void *, s32, s32, s32, s32);
-} VT_0041B9F0;
+} HeroVtable;
 
 typedef struct {
     u8 pad0[0x34];
@@ -25,7 +27,7 @@ typedef struct {
     u8 b43;
     u8 pad44[0xF8 - 0x44];
     f32 fF8;
-} W_0041B9F0;
+} HeroMoby;
 
 typedef struct {
     u8 pad0[0x18];
@@ -36,7 +38,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x14];
-    VT_0041B9F0 *vt;
+    HeroVtable *vt;
     u8 pad18[0xA0 - 0x18];
     vu0_v4 pos;
     f32 fB0;
@@ -69,14 +71,14 @@ typedef struct {
     u8 pad23BC[0x251C - 0x23BC];
     s32 w251C;
     u8 pad2520[4];
-    W_0041B9F0 *w;
+    HeroMoby *w;
     u8 pad2528[0x2530 - 0x2528];
     H_0041B9F0 *h;
     s32 w2534;
     u8 pad2538[0x2548 - 0x2538];
     s32 team;
     s32 w254C;
-} P_0041B9F0;
+} CrankPlayer;
 
 typedef struct {
     f32 f0;
@@ -99,27 +101,27 @@ typedef struct {
     f32 f54;
     f32 f58;
     s32 w5C;
-} V_0041B9F0;
+} CrankVars;
 
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 state;
     u8 pad21[0x68 - 0x21];
-    V_0041B9F0 *pv;
+    CrankVars *pv;
     u8 pad6C[0x96 - 0x6C];
     u16 h96;
     u8 pad98[0xF8 - 0x98];
     f32 fF8;
-} M_0041B9F0;
+} CrankMoby;
 
 typedef union {
     vu0_v4 v;
     u8 b[8];
     u32 w[2];
-} Buf_0041B9F0;
+} ProtectedValueBuf;
 
-extern vu0_v4 D_L40_0025BB20;
+extern vu0_v4 coll_line_hit_point_us;
 extern f32 func_00389380(f32, f32);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_00389468(f32, f32);
@@ -133,20 +135,20 @@ extern f32 func_00388800(void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_003888F0(void *, void *, void *);
 extern void func_00388BF0(void *, void *);
-extern void func_L01_0040BED8(void *, void *, f32);
+extern void divide_vector_xyz(void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
-extern void func_L01_00445168(f32 *, f32, f32, f32, f32, f32 *);
-extern void func_L01_00445558(void *, f32, f32, s32);
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
-extern void func_L39_00628CD0(void *, s32, s32, s32, f32);
-extern s32 func_L39_00669F20(void *, s32, s32);
-extern s32 func_L39_0055F748(void *);
-extern void func_L40_0041AF38(void *, s32);
-extern void func_L40_0041AFE8(u8 *, s32);
+extern void game_spring(f32 *, f32, f32, f32, f32, f32 *);
+extern void StepAngleTowardTarget(void *, f32, f32, s32);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern void hero_anim_set_mp(void *, s32, s32, s32, f32);
+extern s32 moby_make_guber(void *, s32, s32);
+extern s32 pickup_contents_event_pending(void *);
+extern void crank_event_send_grab(void *, s32);
+extern void crank_release_player(u8 *, s32);
 
 static inline u32 Dec_0041B9F0(u8 *q) {
-    Buf_0041B9F0 buf;
+    ProtectedValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -163,7 +165,7 @@ static inline u32 Dec_0041B9F0(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L40_003BFF60[m + ((k + i) & 7) * 255];
+        *d++ = scramble_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -184,9 +186,9 @@ static inline u32 Dec_0041B9F0(u8 *q) {
     } \
     r_; })
 
-void func_L40_0041B1B8(M_0041B9F0 *m) {
-    V_0041B9F0 *pv = m->pv;
-    P_0041B9F0 *g;
+void crank_update(CrankMoby *m) {
+    CrankVars *pv = m->pv;
+    CrankPlayer *g;
 
     if (pv == 0) {
         m->fF8 = func_00389380(m->fF8, 0.104719765f);
@@ -194,15 +196,15 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
     }
     g = 0;
     if (pv->w50 >= 0) {
-        g = (P_0041B9F0 *)D_L40_002494B0[pv->w50];
+        g = (CrankPlayer *)mp_player_table_us[pv->w50];
     }
     if (g != 0) {
         if ((Dec_0041B9F0(&g->b19E4) ^ 0x37) != 0) {
-            func_L40_0041AFE8((u8 *)m, 1);
+            crank_release_player((u8 *)m, 1);
             return;
         }
         if ((u8)Out_0041B9F0(g)) {
-            func_L40_0041AFE8((u8 *)m, 1);
+            crank_release_player((u8 *)m, 1);
             return;
         }
     }
@@ -210,19 +212,19 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
         s32 a = pv->f58 * 10.0f;
         s32 b = pv->f0 * 10.0f;
         if ((u32)(m->state - 3) < 2 && a != b) {
-            ((void (*)(void *, s32, s32, s32, f32))func_L40_0041AE80)(m, 0, 0, 250, pv->f0);
+            ((void (*)(void *, s32, s32, s32, f32))crank_event_send_progress)(m, 0, 0, 250, pv->f0);
         }
     }
     pv->f58 = pv->f0;
     if (g == 0 && pv->w50 >= 0) {
         pv->w50 = -1;
         if ((u32)(m->state - 3) < 2) {
-            func_L01_00441FB8(m, 1, -1);
+            moby_set_state(m, 1, -1);
         }
     }
     switch (m->state) {
     case 0:
-        func_L39_00669F20(m, -1, 1);
+        moby_make_guber(m, -1, 1);
         {
             vu0_v4 a;
             vu0_v4 b;
@@ -231,7 +233,7 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
             a.z += 0.5f;
             b.z -= 0.5f;
             if (func_003CE740(&a, &b, 0x12, m, 0)) {
-                m->pos = D_L40_0025BB20;
+                m->pos = coll_line_hit_point_us;
                 m->pos.z -= 0.3f;
             }
         }
@@ -239,7 +241,7 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
         m->pos.z = pv->f3C;
         pv->wC = 0;
         pv->f4 = pv->f0;
-        func_L01_00441FB8(m, 1, -1);
+        moby_set_state(m, 1, -1);
         qzero(&pv->v40);
         pv->w5C = -1;
         pv->w50 = -1;
@@ -257,7 +259,7 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
             f32 dz;
             f32 dist;
             s32 pressed;
-            g = (P_0041B9F0 *)D_L40_002494B0[i];
+            g = (CrankPlayer *)mp_player_table_us[i];
             if (g == 0 || g->b1A14 == 0) {
                 continue;
             }
@@ -269,7 +271,7 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
             }
             ang = func_00389468(g->fB8, func_00388A28(m->pos.x - g->pos.x, m->pos.y - g->pos.y));
             dz = fabs_asm(g->pos.z - 0.3f - m->pos.z);
-            pressed = func_L01_0045D358(0x80, 12, 0, g->w2534);
+            pressed = pad_pressed_within(0x80, 12, 0, g->w2534);
             dist = func_00388800(&m->pos, &g->pos);
             if (dist < 3.0f && g->b46A == 0) {
                 if (ang < 1.9198622f && dz < 0.2f && pv->w14 >= 0x5B && g->w478 == 10 && g->w450 != 0 &&
@@ -278,7 +280,7 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
                     s32 j;
                     pv->f54 = 0.0f;
                     for (j = 0; j < 8; j++) {
-                        P_0041B9F0 *o = (P_0041B9F0 *)D_L40_002494B0[j];
+                        CrankPlayer *o = (CrankPlayer *)mp_player_table_us[j];
                         if (o == 0 || o == g || o->team == g->team) {
                             continue;
                         }
@@ -291,8 +293,8 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
                         }
                     }
                     if (ok) {
-                        if (func_L39_0055F748(m) == 0) {
-                            func_L40_0041AF38(m, i);
+                        if (pickup_contents_event_pending(m) == 0) {
+                            crank_event_send_grab(m, i);
                         }
                         break;
                     }
@@ -337,14 +339,14 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
                 rot.z = g->h->f18;
             }
             yaw = func_00388A28(m->pos.x - g->pos.x, m->pos.y - g->pos.y);
-            if ((func_L01_0045D358(0x80, 7, 0, g->w2534) && g->w2F0 >= 0x3D) ||
+            if ((pad_pressed_within(0x80, 7, 0, g->w2534) && g->w2F0 >= 0x3D) ||
                 func_00388800(&m->pos, &g->pos) >= 4.0f || (u8)Out_0041B9F0(g)) {
                 if (g->b1A14 != 0) {
-                    func_L40_0041AFE8((u8 *)m, 1);
+                    crank_release_player((u8 *)m, 1);
                     if (pv->w34 != 0 && pv->f0 == 1.0f) {
-                        func_L01_00441FB8(m, 5, -1);
+                        moby_set_state(m, 5, -1);
                     } else {
-                        func_L01_00441FB8(m, 1, -1);
+                        moby_set_state(m, 1, -1);
                     }
                     return;
                 }
@@ -355,7 +357,7 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
             }
             len = func_003887A0(&dir);
             if (1.0f < len) {
-                func_L01_0040BED8(&dir, &dir, len);
+                divide_vector_xyz(&dir, &dir, len);
             }
             func_00388BF0(mat, &rot);
             func_003888F0(&dir, &dir, mat);
@@ -383,22 +385,22 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
             func_00388830(&step, &fwd, pv->f1C);
             if (g->w618 & 2) {
                 if (g->w->b43 == 0x33) {
-                    func_L39_00628CD0(g, 0x2F, 0, 0, 7.0f);
+                    hero_anim_set_mp(g, 0x2F, 0, 0, 7.0f);
                 }
             }
             if (g->w->b43 != 0x33 && g->w61C == 0) {
                 if (g->w->b42 == 0x30 && fabs_asm(pv->f1C) == 0.0f) {
-                    func_L39_00628CD0(g, 0x2F, 0, 0, 14.0f);
+                    hero_anim_set_mp(g, 0x2F, 0, 0, 14.0f);
                 } else if (g->w->b42 == 0x2F) {
                     if (0.0f < pv->f1C && pv->f0 != 1.0f) {
-                        func_L39_00628CD0(g, 0x30, 0, 0, 14.0f);
+                        hero_anim_set_mp(g, 0x30, 0, 0, 14.0f);
                     }
                 } else if (g->w->b42 == 0x30 && 0.037000004f < pv->f1C) {
-                    func_L39_00628CD0(g, 0x31, 0, 0, 14.0f);
+                    hero_anim_set_mp(g, 0x31, 0, 0, 14.0f);
                 } else if (g->w->b42 == 0x31 && pv->f1C < 0.024666669f) {
-                    func_L39_00628CD0(g, 0x30, 0, 0, 16.0f);
+                    hero_anim_set_mp(g, 0x30, 0, 0, 16.0f);
                 } else if (pv->f0 == 1.0f) {
-                    func_L39_00628CD0(g, 0x2F, 0, 0, 14.0f);
+                    hero_anim_set_mp(g, 0x2F, 0, 0, 14.0f);
                 }
             }
             z = g->pos.z;
@@ -414,13 +416,13 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
                 vec_sub_ab(&off, &tgt, &g->pos);
                 off.z = 0.0f;
                 sp = -func_003887A0(&off);
-                func_L01_00445168(&sp, 0.0f, 0.015f, 0.3f, 0.116666675f, &pv->f54);
+                game_spring(&sp, 0.0f, 0.015f, 0.3f, 0.116666675f, &pv->f54);
                 func_00388830(&off, &off, pv->f54);
                 vec_add_ba(&g->pos, &g->pos, &off);
             }
             g->pos.z = z;
             g->fFD0 = func_00389380(1.5707964f, ang);
-            func_L01_00445558(&g->fB8, g->fFD0, 0.104719765f, 0);
+            StepAngleTowardTarget(&g->fB8, g->fFD0, 0.104719765f, 0);
             pv->f24 = pv->f24 + 0.0027222224f;
             g->pos.z = g->pos.z - (pv->f24 - 2.0f);
             {
@@ -433,7 +435,7 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
             }
             if (g->w->b43 != 0x33) {
                 t = func_00389380(-0.2617994f, ang);
-                func_L01_00445558(&m->fF8, t, 0.052359883f, 0);
+                StepAngleTowardTarget(&m->fF8, t, 0.052359883f, 0);
                 if (1.0471976f < func_003893C8(m->fF8, t)) {
                     m->fF8 = func_003893C8(m->fF8, 1.0471976f);
                 } else if (func_003893C8(m->fF8, t) < -1.0471976f) {
@@ -464,11 +466,11 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
                     k = 0;
                 }
                 if ((k + 0x3C) < m->h96 && g->b1A14 != 0) {
-                    func_L40_0041AFE8((u8 *)m, 1);
+                    crank_release_player((u8 *)m, 1);
                     if (pv->w34 != 0) {
-                        func_L01_00441FB8(m, 5, -1);
+                        moby_set_state(m, 5, -1);
                     } else {
-                        func_L01_00441FB8(m, 1, -1);
+                        moby_set_state(m, 1, -1);
                     }
                 }
             }
@@ -502,11 +504,11 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
                 rot.z = g->h->f18;
             }
             yaw = func_00389380(func_00388A28(m->pos.x - g->pos.x, m->pos.y - g->pos.y), 3.1415927f);
-            if ((func_L01_0045D358(0x80, 7, 0, g->w2534) && g->w2F0 >= 0x3D) ||
+            if ((pad_pressed_within(0x80, 7, 0, g->w2534) && g->w2F0 >= 0x3D) ||
                 func_00388800(&m->pos, &g->pos) >= 4.0f || (u8)Out_0041B9F0(g)) {
                 if (g->b1A14 != 0) {
-                    func_L40_0041AFE8((u8 *)m, 1);
-                    func_L01_00441FB8(m, 1, -1);
+                    crank_release_player((u8 *)m, 1);
+                    moby_set_state(m, 1, -1);
                     return;
                 }
             }
@@ -516,7 +518,7 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
             }
             len = func_003887A0(&dir);
             if (1.0f < len) {
-                func_L01_0040BED8(&dir, &dir, len);
+                divide_vector_xyz(&dir, &dir, len);
             }
             func_00388BF0(mat, &rot);
             func_003888F0(&dir, &dir, mat);
@@ -544,22 +546,22 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
             func_00388830(&step, &fwd, pv->f1C);
             if (g->w618 & 2) {
                 if (g->w->b43 == 0x33) {
-                    func_L39_00628CD0(g, 0x2F, 0, 0, 7.0f);
+                    hero_anim_set_mp(g, 0x2F, 0, 0, 7.0f);
                 }
             }
             if (g->w->b43 != 0x33 && g->w61C == 0) {
                 if (g->w->b42 == 0x30 && fabs_asm(pv->f1C) == 0.0f) {
-                    func_L39_00628CD0(g, 0x2F, 0, 0, 14.0f);
+                    hero_anim_set_mp(g, 0x2F, 0, 0, 14.0f);
                 } else if (g->w->b42 == 0x2F) {
                     if (0.0f < pv->f1C && 0.0f < pv->f0) {
-                        func_L39_00628CD0(g, 0x30, 0, 0, 14.0f);
+                        hero_anim_set_mp(g, 0x30, 0, 0, 14.0f);
                     }
                 } else if (g->w->b42 == 0x30 && 0.037000004f < pv->f1C) {
-                    func_L39_00628CD0(g, 0x31, 0, 0, 14.0f);
+                    hero_anim_set_mp(g, 0x31, 0, 0, 14.0f);
                 } else if (g->w->b42 == 0x31 && pv->f1C < 0.024666669f) {
-                    func_L39_00628CD0(g, 0x30, 0, 0, 16.0f);
+                    hero_anim_set_mp(g, 0x30, 0, 0, 16.0f);
                 } else if (pv->f0 == 0.0f) {
-                    func_L39_00628CD0(g, 0x2F, 0, 0, 14.0f);
+                    hero_anim_set_mp(g, 0x2F, 0, 0, 14.0f);
                 }
             }
             z = g->pos.z;
@@ -575,13 +577,13 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
                 vec_sub_ab(&off, &tgt, &g->pos);
                 off.z = 0.0f;
                 sp = -func_003887A0(&off);
-                func_L01_00445168(&sp, 0.0f, 0.015f, 0.3f, 0.116666675f, &pv->f54);
+                game_spring(&sp, 0.0f, 0.015f, 0.3f, 0.116666675f, &pv->f54);
                 func_00388830(&off, &off, pv->f54);
                 vec_add_ba(&g->pos, &g->pos, &off);
             }
             g->pos.z = z;
             g->fFD0 = func_00389380(1.5707964f, ang);
-            func_L01_00445558(&g->fB8, g->fFD0, 0.104719765f, 0);
+            StepAngleTowardTarget(&g->fB8, g->fFD0, 0.104719765f, 0);
             pv->f24 = pv->f24 + 0.0027222224f;
             g->pos.z = g->pos.z - (pv->f24 - 2.0f);
             {
@@ -594,7 +596,7 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
             }
             if (g->w->b43 != 0x33) {
                 t = func_00389380(0.2617994f, ang);
-                func_L01_00445558(&m->fF8, t, 0.052359883f, 0);
+                StepAngleTowardTarget(&m->fF8, t, 0.052359883f, 0);
                 if (1.0471976f < func_003893C8(m->fF8, t)) {
                     m->fF8 = func_003893C8(m->fF8, 1.0471976f);
                 } else if (func_003893C8(m->fF8, t) < -1.0471976f) {
@@ -625,8 +627,8 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
                 }
                 pv->w5C = pv->w50;
                 if (m->h96 >= (k + 0x3C) && g->b1A14 != 0) {
-                    func_L40_0041AFE8((u8 *)m, 1);
-                    func_L01_00441FB8(m, 1, -1);
+                    crank_release_player((u8 *)m, 1);
+                    moby_set_state(m, 1, -1);
                 }
             }
         }
@@ -640,7 +642,7 @@ void func_L40_0041B1B8(M_0041B9F0 *m) {
         if (m->pos.z < lo) {
             m->pos.z = lo;
         }
-        func_L40_0041AFE8((u8 *)m, 0);
+        crank_release_player((u8 *)m, 0);
         break;
     }
     }

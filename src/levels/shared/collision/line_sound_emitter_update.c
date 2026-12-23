@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_004AB3E8 */
 #include "vu0.h"
@@ -15,21 +19,21 @@ typedef struct {
     char _p1C[0x40 - 0x1C];
     vu0_q start;
     vu0_q end;
-} S_005F3B18;
+} LineSoundEmitterMp;
 
-extern u8 D_001A30B0[];
-extern u8 D_L01_001E2A40[];
-s32 func_L01_004AAC98(s32, s32, char *, s32);
-s32 func_003A52A0(s32, s32, char *);
-void func_003A4F28(s32);
-s32 func_003A53E8(u32, s32);
-void func_L01_004464C8(void *, void *, void *, void *);
-f32 func_L01_0040E548(void *, void *);
+extern u8 sound_slots_base[];
+extern u8 camera_transform[];
+s32 class_sound_play(s32, s32, char *, s32);
+s32 moby_play_sound(s32, s32, char *);
+void sound_stop(s32);
+s32 sound_set_volume(u32, s32);
+void segment_closest_point_xy(void *, void *, void *, void *);
+f32 vec_distance_squared(void *, void *);
 
 /* Updates a sound that runs along a line segment: keeps three looping voices alive, puts one at
    the point of the segment nearest the camera and one at each end, and fades them with distance.
    Beyond the radius all three are stopped. */
-void func_L01_004AB3E8(S_005F3B18 *emitter) {
+void line_sound_emitter_update(LineSoundEmitterMp *emitter) {
     vu0_q nearest;
     f32 distance_sq;
     f32 distance_ratio;
@@ -42,26 +46,26 @@ void func_L01_004AB3E8(S_005F3B18 *emitter) {
     q = &emitter->s[0];
     for (i = 0, p = q; i < 3; i++, p++) {
         if (*p != -1) {
-            u8 *g = D_001A30B0 + (*p << 7);
+            u8 *g = sound_slots_base + (*p << 7);
             if (*(char **)(g + 0xDC) == emitter->owner && g[0xD0] != 0) {
                 continue;
             }
         }
         if (emitter->class_id != -1) {
-            *p = func_L01_004AAC98(emitter->sound_index, 0x1C, emitter->owner, emitter->class_id);
+            *p = class_sound_play(emitter->sound_index, 0x1C, emitter->owner, emitter->class_id);
         } else {
-            *p = func_003A52A0(emitter->sound_index, 0x1C, emitter->owner);
+            *p = moby_play_sound(emitter->sound_index, 0x1C, emitter->owner);
         }
     }
-    func_L01_004464C8(&nearest, &emitter->start, &emitter->end, D_L01_001E2A40);
-    distance_sq = func_L01_0040E548(&nearest, D_L01_001E2A40);
+    segment_closest_point_xy(&nearest, &emitter->start, &emitter->end, camera_transform);
+    distance_sq = vec_distance_squared(&nearest, camera_transform);
     if (emitter->radius * emitter->radius < distance_sq) {
         s8 none = -1;
         for (i = 0, p = q; i < 3; i++, p++) {
             if (*p != none) {
-                u8 *g = D_001A30B0 + (*p << 7);
+                u8 *g = sound_slots_base + (*p << 7);
                 if (*(char **)(g + 0xDC) == emitter->owner && g[0xD0] != 0) {
-                    func_003A4F28(*p);
+                    sound_stop(*p);
                 }
             }
             *p = -1;
@@ -75,24 +79,24 @@ void func_L01_004AB3E8(S_005F3B18 *emitter) {
     }
     volume = (s32)(fade * 1024.0f);
     if (emitter->s[0] != -1) {
-        u8 *g = D_001A30B0 + (emitter->s[0] << 7);
+        u8 *g = sound_slots_base + (emitter->s[0] << 7);
         if (*(char **)(g + 0xDC) == emitter->owner && g[0xD0] != 0) {
-            func_003A53E8(emitter->s[0], volume);
-            *(vu0_q *)(D_001A30B0 + (emitter->s[0] << 7) + 0xE0) = nearest;
+            sound_set_volume(emitter->s[0], volume);
+            *(vu0_q *)(sound_slots_base + (emitter->s[0] << 7) + 0xE0) = nearest;
         }
     }
     if (emitter->s[1] != -1) {
-        u8 *g = D_001A30B0 + (emitter->s[1] << 7);
+        u8 *g = sound_slots_base + (emitter->s[1] << 7);
         if (*(char **)(g + 0xDC) == emitter->owner && g[0xD0] != 0) {
-            func_003A53E8(emitter->s[1], volume);
-            *(vu0_q *)(D_001A30B0 + (emitter->s[1] << 7) + 0xE0) = emitter->start;
+            sound_set_volume(emitter->s[1], volume);
+            *(vu0_q *)(sound_slots_base + (emitter->s[1] << 7) + 0xE0) = emitter->start;
         }
     }
     if (emitter->s[2] != -1) {
-        u8 *g = D_001A30B0 + (emitter->s[2] << 7);
+        u8 *g = sound_slots_base + (emitter->s[2] << 7);
         if (*(char **)(g + 0xDC) == emitter->owner && g[0xD0] != 0) {
-            func_003A53E8(emitter->s[2], volume);
-            *(vu0_q *)(D_001A30B0 + (emitter->s[2] << 7) + 0xE0) = emitter->end;
+            sound_set_volume(emitter->s[2], volume);
+            *(vu0_q *)(sound_slots_base + (emitter->s[2] << 7) + 0xE0) = emitter->end;
         }
     }
 }

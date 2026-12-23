@@ -1,30 +1,32 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00633CF8 (src/levels/shared/L39_00633CF8.c) */
 /* localdecomp:start func_L39_006314B0 */
 #include "vu0.h"
-typedef union Buf_00633CF8 {
+typedef union HeroValueDecodeBuffer {
     u8 b[8];
     u32 w[2];
-} Buf_00633CF8;
+} HeroValueDecodeBuffer;
 
-extern u8 D_L39_004998A0[];
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
-extern s32 func_L39_0061EB48(void *);
-extern f32 func_L39_00631430(void *, void *, s32);
+extern u8 hero_value_decode_table_us[];
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern s32 hero_held_item_mp(void *);
+extern f32 hero_local_heading_mp(void *, void *, s32);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388978(f32);
 extern f32 func_00388960(f32);
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern void func_L39_006325D0(u8 *, f32, f32);
-extern void func_L39_006325E0(u8 *, f32, f32);
-extern void func_L39_006325F0(u8 *, f32, f32);
-extern void func_L39_00632600(u8 *, f32, f32);
+extern void hero_root_spring_set_gains_mp(u8 *, f32, f32);
+extern void hero_waist_spring_set_gains_mp(u8 *, f32, f32);
+extern void hero_chest_spring_set_gains_mp(u8 *, f32, f32);
+extern void hero_neck_spring_set_gains_mp(u8 *, f32, f32);
 
 /* reads an obfuscated 32-bit state stored as an index byte at q */
 static __inline__ s32 get_state_00633CF8(u8 *q) {
-    Buf_00633CF8 buf;
+    HeroValueDecodeBuffer buf;
     u8 *b;
     s32 m;
     s32 k;
@@ -41,7 +43,7 @@ static __inline__ s32 get_state_00633CF8(u8 *q) {
     k = ((s32)q - n) & 7;
     b = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *b++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *b++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     buf.w[0] ^= (u32)q;
     buf.w[1] ^= buf.w[0];
@@ -50,7 +52,7 @@ static __inline__ s32 get_state_00633CF8(u8 *q) {
 
 /* reads an obfuscated 8-bit flag stored as an index byte at q */
 static __inline__ s32 get_flag_00633CF8(u8 *q) {
-    Buf_00633CF8 buf;
+    HeroValueDecodeBuffer buf;
     u8 *b;
     s32 m;
     s32 k;
@@ -69,7 +71,7 @@ static __inline__ s32 get_flag_00633CF8(u8 *q) {
     k = ((s32)q - n) & 7;
     b = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *b++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *b++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     c = buf.w[1] ^ a;
@@ -78,7 +80,7 @@ static __inline__ s32 get_flag_00633CF8(u8 *q) {
     return buf.b[4];
 }
 
-void func_L39_006314B0(u8 *o) {
+void hero_joint_lean_mp(u8 *o) {
     f32 v;
     f32 d1;
     f32 g1;
@@ -95,8 +97,8 @@ void func_L39_006314B0(u8 *o) {
     s32 c;
 
     if (*(s16 *)(o + 0x3E4) != 0 ||
-        (*(s32 *)(o + 0x1310) == 1 && func_L01_0045D358(0x28, 2, 0, *(s32 *)(o + 0x2534)) != 0 &&
-        func_L39_0061EB48(o) != 0xA)) {
+        (*(s32 *)(o + 0x1310) == 1 && pad_pressed_within(0x28, 2, 0, *(s32 *)(o + 0x2534)) != 0 &&
+        hero_held_item_mp(o) != 0xA)) {
         if ((get_state_00633CF8(o + 0x19E4) ^ 0x10) != 0 && *(f32 *)(o + 0x2468) > 0.15f) {
             if ((get_state_00633CF8(o + 0x19E4) ^ 0xB) != 0 && o[0x3E6] == 0) {
                 f32 g;
@@ -105,7 +107,7 @@ void func_L39_006314B0(u8 *o) {
                 *(f32 *)(o + 0x8B4) = 0.025f;
                 *(f32 *)(o + 0x8B8) = 0.27f;
                 if (o[0x1A06] != 0) {
-                    g = func_L39_00631430(o, o + 0x3D0, 0);
+                    g = hero_local_heading_mp(o, o + 0x3D0, 0);
                 } else {
                     g = func_003893C8(*(f32 *)(o + 0x3E8), *(f32 *)(o + 0xB8));
                 }
@@ -116,10 +118,10 @@ void func_L39_006314B0(u8 *o) {
         }
     }
     if ((get_state_00633CF8(o + 0x19E4) ^ 2) == 0) {
-        func_L39_006325D0(o, 0.04f, 0.2f);
-        func_L39_006325E0(o, 0.04f, 0.2f);
-        func_L39_006325F0(o, 0.04f, 0.2f);
-        func_L39_00632600(o, 0.02f, 0.2f);
+        hero_root_spring_set_gains_mp(o, 0.04f, 0.2f);
+        hero_waist_spring_set_gains_mp(o, 0.04f, 0.2f);
+        hero_chest_spring_set_gains_mp(o, 0.04f, 0.2f);
+        hero_neck_spring_set_gains_mp(o, 0.02f, 0.2f);
         if ((get_state_00633CF8(o + 0x19E5) ^ 1) == 0) {
             f = *(f32 *)(o + 0xFD4) * 17.0f;
             if (f > 1.4f) {
@@ -138,8 +140,8 @@ void func_L39_006314B0(u8 *o) {
                 } else if (f < -1.1f) {
                     f = -1.1f;
                 }
-                func_L39_006325E0(o, 0.055f, 0.3f);
-                func_L39_00632600(o, 0.07f, 0.3f);
+                hero_waist_spring_set_gains_mp(o, 0.055f, 0.3f);
+                hero_neck_spring_set_gains_mp(o, 0.07f, 0.3f);
                 if (fabs_asm(*(f32 *)(o + 0xFD8)) < f) {
                     f = fabs_asm(*(f32 *)(o + 0xFD8));
                 } else if (f < -fabs_asm(*(f32 *)(o + 0xFD8))) {
@@ -186,10 +188,10 @@ void func_L39_006314B0(u8 *o) {
         }
     } else {
         if ((get_state_00633CF8(o + 0x19E4) ^ 8) == 0) {
-            func_L39_006325D0(o, 0.008f, 0.08f);
-            func_L39_006325E0(o, 0.015f, 0.08f);
-            func_L39_006325F0(o, 0.015f, 0.08f);
-            func_L39_00632600(o, 0.008f, 0.1f);
+            hero_root_spring_set_gains_mp(o, 0.008f, 0.08f);
+            hero_waist_spring_set_gains_mp(o, 0.015f, 0.08f);
+            hero_chest_spring_set_gains_mp(o, 0.015f, 0.08f);
+            hero_neck_spring_set_gains_mp(o, 0.008f, 0.1f);
             f3 = *(f32 *)(o + 0xFD8) * 1.6f;
             if (f3 > 1.25f) {
                 f3 = 1.25f;
@@ -219,10 +221,10 @@ void func_L39_006314B0(u8 *o) {
             *(f32 *)(o + 0x9D0) = fabs_asm(f3) * 0.16f;
         } else {
             if ((get_state_00633CF8(o + 0x19E4) ^ 0x84) == 0) {
-                func_L39_006325D0(o, 0.017f, 0.33f);
-                func_L39_006325E0(o, 0.015f, 0.25f);
-                func_L39_006325F0(o, 0.015f, 0.25f);
-                func_L39_00632600(o, 0.008f, 0.25f);
+                hero_root_spring_set_gains_mp(o, 0.017f, 0.33f);
+                hero_waist_spring_set_gains_mp(o, 0.015f, 0.25f);
+                hero_chest_spring_set_gains_mp(o, 0.015f, 0.25f);
+                hero_neck_spring_set_gains_mp(o, 0.008f, 0.25f);
                 f4 = *(f32 *)(o + 0xFD8) * 0.7f;
                 if (f4 > 1.2f) {
                     f4 = 1.2f;
@@ -300,10 +302,10 @@ void func_L39_006314B0(u8 *o) {
                 }
             } else {
                 if ((get_state_00633CF8(o + 0x19E6) ^ 2) == 0 || (get_state_00633CF8(o + 0x19E6) ^ 4) == 0) {
-                    func_L39_006325D0(o, 0.04f, 0.2f);
-                    func_L39_006325E0(o, 0.04f, 0.2f);
-                    func_L39_006325F0(o, 0.04f, 0.2f);
-                    func_L39_00632600(o, 0.02f, 0.2f);
+                    hero_root_spring_set_gains_mp(o, 0.04f, 0.2f);
+                    hero_waist_spring_set_gains_mp(o, 0.04f, 0.2f);
+                    hero_chest_spring_set_gains_mp(o, 0.04f, 0.2f);
+                    hero_neck_spring_set_gains_mp(o, 0.02f, 0.2f);
                     f5 = *(f32 *)(o + 0xFD8);
                     if (f5 > 1.4f) {
                         f5 = 1.4f;

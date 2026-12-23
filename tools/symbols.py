@@ -1,6 +1,6 @@
 """Translate between PAL source/linker identifiers and stable address keys.
 
-Only rows explicitly assigned to a program participate. In particular an address
+Only mp_core uses real linker names. In particular an address
 in boot_elf says nothing about the symbol at the same address in mp_core. The
 level catalogue and NTSC-U's own names have separate namespaces.
 """
@@ -21,7 +21,7 @@ def bindings(rows):
     NTSC-U values. Keep their linkage distinct, including short data labels.
     """
     for row in rows:
-        if not row["program"] or row["tier"] not in names.RELIABLE:
+        if row["program"] != "mp_core" or row["tier"] not in names.RELIABLE:
             continue
         original = row["symbol"]
         for i, old in enumerate(row["spellings"].split(",") if row["spellings"] else [original]):

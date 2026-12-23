@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_04.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L04_003D3228 (src/levels/shared/L04_003D3228.c): 5 -> 6; 0.0432 -> 0.03; 0.432 -> 0.3; 15 -> 18 */
 #include "vu0.h"
@@ -20,42 +22,42 @@ typedef struct {
     f32 f138;
     u8 pad13C[0x7C];
     f32 f1B8;
-} St_3D3228;
+} TurretDamageVars;
 
 typedef struct {
     u8 pad0[0x19E0];
     u8 *p19E0;
     u8 pad19E4[0xFFC];
-} Hero_3D3228;
+} TurretDamageHeroView;
 
-extern u8 *D_L04_001DFE1C;
+extern u8 *moby_array_base_marcadia_us;
 __asm__(".extern D_L04_001DFE1C, 4");
 extern f32 D_L04_001DEBC0_003D1350;
 __asm__(".extern D_L04_001DEBC0_003D1350, 4");
-extern f32 D_L04_001DEBF4;
+extern f32 turret_gunner_damage_scale_us;
 __asm__(".extern D_L04_001DEBF4, 4");
-extern Hero_3D3228 D_001A4BE0;
-extern void func_L01_004479A8(void *, void *);
+extern TurretDamageHeroView hero_us;
+extern void moby_colour_pulse_update_us(void *, void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00443A90(void *, void *, s32, void *, f32);
+extern void damage_queue_add_unpushed(void *, void *, s32, void *, f32);
 extern s32 func_00388398(void *);
-extern void func_L01_004EA040(void);
-extern void func_L01_00452F40(void *, s32);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
-extern u8 *func_L01_00444358(void *, s32, s32);
+extern void hero_death_done_us(void);
+extern void moby_set_triggered(void *, s32);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
+extern u8 *damage_queue_get(void *, s32, s32);
 extern void func_003BF4F8(void *, void *);
-extern void func_L04_003D1920(void *, void *);
-extern void func_L04_003D1648(void *, void *);
+extern void turret_wreck_smoke(void *, void *);
+extern void turret_destroy(void *, void *);
 
-s32 func_L04_003D1350(u8 *o, u8 *s) {
-    St_3D3228 *st = (St_3D3228 *)s;
+s32 turret_damage_update(u8 *o, u8 *s) {
+    TurretDamageVars *st = (TurretDamageVars *)s;
     u8 *a;
     u8 *h;
     s32 b;
     s32 idx;
     f32 f;
 
-    func_L01_004479A8(o, s + 0x1F0);
+    moby_colour_pulse_update_us(o, s + 0x1F0);
     if (o[0x20] == 5) {
         *(s32 *)(o + 0x78) = 0;
         b = o[0x43];
@@ -69,19 +71,19 @@ s32 func_L04_003D1350(u8 *o, u8 *s) {
             if (idx == -1) {
                 st->wD4 = 0;
             } else {
-                a = D_L04_001DFE1C + (idx << 8);
+                a = moby_array_base_marcadia_us + (idx << 8);
                 if (a == 0 || a[0x20] == 0xFE || a[0x20] == 0xFD) {
                     st->wD4 = 0;
                 } else {
-                    func_L01_00443A90(a, o, 0x10001, o + 0x10, 9999.0f);
+                    damage_queue_add_unpushed(a, o, 0x10001, o + 0x10, 9999.0f);
                 }
             }
         }
         if (st->w90 != 0) {
             if (st->w98 != 0) {
                 if (func_00388398(&st->w98) != 0) {
-                    func_L01_004EA040();
-                    func_L01_00452F40(o, 0);
+                    hero_death_done_us();
+                    moby_set_triggered(o, 0);
                     st->w98 = 0;
                 }
             }
@@ -92,18 +94,18 @@ s32 func_L04_003D1350(u8 *o, u8 *s) {
                 st->f138 = 0.6981317f;
             }
             st->f1B8 = st->f138;
-            func_L01_0044B5C8(o, s + 0xF0, 2, 0.0299999993f, 0.300000012f);
-            func_L01_0044B5C8(o, s + 0x170, 3, 0.0299999993f, 0.300000012f);
+            joint_layer_drive(o, s + 0xF0, 2, 0.0299999993f, 0.300000012f);
+            joint_layer_drive(o, s + 0x170, 3, 0.0299999993f, 0.300000012f);
         }
         *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) + (st->fB8 - D_L04_001DEBC0_003D1350 - *(f32 *)(o + 0x18)) * 0.11f;
-        func_L04_003D1920(o, s);
+        turret_wreck_smoke(o, s);
         return 0;
     }
-    h = func_L01_00444358(o, 1, 0);
+    h = damage_queue_get(o, 1, 0);
     if (h != 0) {
         if (func_00388398(s + 0x84) != 0) {
             if (o[0x20] == 3) {
-                *(f32 *)(h + 0x2C) = *(f32 *)(h + 0x2C) * D_L04_001DEBF4;
+                *(f32 *)(h + 0x2C) = *(f32 *)(h + 0x2C) * turret_gunner_damage_scale_us;
             }
             f = *(f32 *)(s + 0x30) - *(f32 *)(h + 0x2C);
             *(f32 *)(s + 0x30) = f;
@@ -112,14 +114,14 @@ s32 func_L04_003D1350(u8 *o, u8 *s) {
             }
             s[0x1F7] = 0xFF;
             func_003BF4F8(o, s + 0x1F0);
-            if (D_001A4BE0.p19E0 == o) {
-                *(s16 *)((u8 *)&D_001A4BE0 + 0x21C) = 0x12;
+            if (hero_us.p19E0 == o) {
+                *(s16 *)((u8 *)&hero_us + 0x21C) = 0x12;
             }
             st->w84 = 0x1E;
         }
         o[0xA8] = 0xFF;
         if (*(f32 *)(s + 0x30) == 0.0f) {
-            func_L04_003D1648(o, s);
+            turret_destroy(o, s);
             return 0;
         }
         return 1;

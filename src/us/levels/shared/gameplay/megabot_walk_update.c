@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L06_00356C80 (src/levels/shared/L06_00356C80.c): the four func_L01_00458A70 rates for 60 Hz */
+/* NTSC-U counterpart of func_L06_00356C80 (src/levels/shared/L06_00356C80.c): the four `walker_set_params` rates for 60 Hz */
 /* localdecomp:start func_L06_00355F80 */
 #include "vu0.h"
 
@@ -33,7 +34,7 @@ typedef struct {
     s32 stuck;                 /* 0x394 */
     u8 pad_398[0x4A0 - 0x398];
     vu0_v4 end;                /* 0x4A0 */
-} Vars_00355F80;
+} MegabotWalkVars;
 typedef struct {
     u8 pad_0[0x10];
     vu0_v4 pos;                /* 0x10 */
@@ -42,15 +43,15 @@ typedef struct {
     u8 pad_44[0x48 - 0x44];
     f32 f48;                   /* 0x48 */
     u8 pad_4C[0x68 - 0x4C];
-    Vars_00355F80 *vars;         /* 0x68 */
+    MegabotWalkVars *vars;         /* 0x68 */
     u8 pad_6C[0x95 - 0x6C];
     u8 b95;                    /* 0x95 */
-} Moby_00355F80;
+} MegabotWalkMoby;
 
 extern int func_L01_00452EC8_00355F80(u8 *);
 extern void func_L01_00472C40_00355F80(s32 *, f32 *, s32 *, f32 *, s32, f32);
 extern void func_00388830(void *, void *, f32);
-extern s32 func_L06_00352120_00355F80(Vars_00355F80 *, s32, s32, void *);
+extern s32 func_L06_00352120_00355F80(MegabotWalkVars *, s32, s32, void *);
 extern void func_003886C0(void *, void *, void *, f32);
 extern f32 func_00388800(void *, void *);
 extern void func_L06_00457BC0_00355F80(void *, void *, void *, void *);
@@ -70,9 +71,9 @@ extern s32 func_L06_00350528_00355F80(u8 *, u8 *);
 extern void func_L06_00350D10_00355F80(u8 *, u8 *, s32);
 extern void func_L06_00350C38_00355F80(u8 *, u8 *, int, int, int);
 
-s32 func_L06_00355F80(Moby_00355F80 *moby)
+s32 megabot_walk_update(MegabotWalkMoby *moby)
 {
-    Vars_00355F80 *vars = moby->vars;
+    MegabotWalkVars *vars = moby->vars;
     vu0_v4 dir;
     vu0_v4 pt;
     vu0_v4 near;

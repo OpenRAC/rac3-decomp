@@ -1,33 +1,39 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l39_0025f740.h"
+#include "names/variants/levels/shared/render/transition_draw_scene_mp.h"
 
 /* declared by functions of L39_0060B428.c, which this file was cut from */
-extern void func_003861F0(void);
+extern void view_matrices_update(void);
 extern s32 D_L39_0024BB58;
 
 /* localdecomp:start func_L39_0060B560 */
-extern void func_L39_005872D8(void);
-extern void func_003861F0(void);
-extern void func_L39_0060B6F8(void);
-extern void func_L39_00589538(s32);
-extern void func_L01_00404858(void);
-extern void func_L01_004C5E28(void);
-extern void func_003A9440(s32, unsigned long);
-extern void func_001264E0(s32);
-extern void func_003CD3D8(void);
-extern void func_003A8F90(void *);
-extern void func_00389370(void);
-extern void func_L01_00404A60(void);
-extern void func_003864C0(s32);
-extern void func_003D85C0(s32);
-extern void func_003D8640(void);
-extern void func_003D9260(s32);
-typedef struct { u8 p0[8]; s32 w8; } Cfg_0060B560;
-extern Cfg_0060B560 D_001FC450;
-extern u8 D_00100AE0[];
+extern void view_projection_setup_mp(void);
+extern void view_matrices_update(void);
+extern void transition_sky_draw_mp(void);
+extern void texture_paging_begin_mp(s32);
+extern void draw_callbacks2_run(void);
+extern void gs_alpha_blend_state_add(void);
+extern void packet_set_gs_register(s32, unsigned long);
+extern void mp_flush_cache(s32);
+extern void particle_draw_all(void);
+extern void vif0_send_chain(void *);
+extern void dma_close_draw_section(void);
+extern void draw_callbacks_run(void);
+extern void fog_apply(s32);
+extern void glow_draw_blur(s32);
+extern void glow_draw_composite(void);
+extern void depth_blur_draw(s32);
+typedef struct { u8 p0[8]; s32 w8; } GsBufferAddresses;
+extern GsBufferAddresses mp_vram_layout;
+extern u8 mp_scene_vif0_chain[];
 extern s32 D_001DA124_sda;
-extern s32 D_001DA4BC_sda;
-extern s32 D_L39_00245BB0;
-extern s32 D_L39_00245BCC;
+extern s32 depth_blur_pending_mp_sda;
+extern s32 glow_pending_mp;
+extern s32 depth_blur_pending_mp;
 extern s32 D_L39_0024BA08;
 extern s32 D_L39_0024BA0C;
 extern s32 D_L39_0024BB58;
@@ -39,71 +45,71 @@ __asm__(".extern D_L39_0024BB58, 16");
 
 /* The default render callback: draws the transition scene's parts as its flags select (sky,
    particles, extra passes), then the glow and depth blur effects when enabled. */
-void func_L39_0060B560(void) {
+void transition_draw_scene_mp(void) {
     s32 draw_depth_blur;
-    D_L39_00245BB0 = 0;
-    func_L39_005872D8();
-    func_003861F0();
+    glow_pending_mp = 0;
+    view_projection_setup_mp();
+    view_matrices_update();
     if (D_001DA124_sda & 1) {
-        func_L39_0060B6F8();
+        transition_sky_draw_mp();
     }
-    func_L39_00589538(1);
+    texture_paging_begin_mp(1);
     if (D_L39_0024BA08 != 0) {
-        func_L01_00404858();
+        draw_callbacks2_run();
     }
-    func_L01_004C5E28();
-    func_003A9440(8, 5);
-    func_003A9440(0x47, 0x53001);
-    func_001264E0(0);
-    func_003CD3D8();
+    gs_alpha_blend_state_add();
+    packet_set_gs_register(8, 5);
+    packet_set_gs_register(0x47, 0x53001);
+    mp_flush_cache(0);
+    particle_draw_all();
     D_L39_0024BB58 = 9;
-    func_003A9440(0x47, 0x5360B);
-    func_003A8F90(D_00100AE0);
-    func_001264E0(0);
-    func_00389370();
+    packet_set_gs_register(0x47, 0x5360B);
+    vif0_send_chain(mp_scene_vif0_chain);
+    mp_flush_cache(0);
+    dma_close_draw_section();
     if (D_L39_0024BA0C != 0) {
-        func_L39_00589538(1);
-        func_003A9440(0x4E, ((long)(D_001FC450.w8 >> 13) | 0x31000000) | (1L << 32));
-        func_L01_004C5E28();
-        func_L01_00404A60();
-        func_003A9440(0x4E, 0x31000000 | (D_001FC450.w8 >> 13));
-        func_00389370();
+        texture_paging_begin_mp(1);
+        packet_set_gs_register(0x4E, ((long)(mp_vram_layout.w8 >> 13) | 0x31000000) | (1L << 32));
+        gs_alpha_blend_state_add();
+        draw_callbacks_run();
+        packet_set_gs_register(0x4E, 0x31000000 | (mp_vram_layout.w8 >> 13));
+        dma_close_draw_section();
     }
-    func_003864C0(0);
-    if (D_L39_00245BB0 != 0) {
-        func_003D85C0(0);
-        func_003D8640();
-        draw_depth_blur = D_L39_00245BCC;
+    fog_apply(0);
+    if (glow_pending_mp != 0) {
+        glow_draw_blur(0);
+        glow_draw_composite();
+        draw_depth_blur = depth_blur_pending_mp;
     } else {
-        draw_depth_blur = D_001DA4BC_sda;
+        draw_depth_blur = depth_blur_pending_mp_sda;
     }
     if (draw_depth_blur != 0) {
-        func_003D9260(0);
-        D_L39_00245BCC = 0;
+        depth_blur_draw(0);
+        depth_blur_pending_mp = 0;
     }
 }
 /* localdecomp:end func_L39_0060B560 */
 
 /* localdecomp:start func_L39_0060B6F8 */
-extern void func_003CE250(void);
-extern void func_003CE1B0(void);
-extern void func_003CE2C0(void);
-extern void func_003A9440(s32, unsigned long);
-extern s32 D_001FC458[];
+extern void sky_draw_begin(void);
+extern void sky_draw_shells(void);
+extern void do_gif_paging(void);
+extern void packet_set_gs_register(s32, unsigned long);
+extern s32 mp_depth_frame_base[];
 
 /* Draws the sky and then sets the GS test and depth-buffer registers. */
-void func_L39_0060B6F8(void)
+void transition_sky_draw_mp(void)
 {
-    func_003CE250();
-    func_003CE1B0();
-    func_003CE2C0();
-    func_003A9440(0x47, 0x5360B);
-    func_003A9440(0x4E, 0x1000000 | (D_001FC458[0] >> 13));
+    sky_draw_begin();
+    sky_draw_shells();
+    do_gif_paging();
+    packet_set_gs_register(0x47, 0x5360B);
+    packet_set_gs_register(0x4E, 0x1000000 | (mp_depth_frame_base[0] >> 13));
 }
 /* localdecomp:end func_L39_0060B6F8 */
 
 /* localdecomp:start func_L39_0060B750 */
-typedef struct S_0060B750 {
+typedef struct MemcardShutdownState {
     u8 pad0[0x18];
     s16 h18;
     u8 pad1A[0x15C - 0x1A];
@@ -112,96 +118,96 @@ typedef struct S_0060B750 {
     s32 f164;
     u8 pad168[0x17C - 0x168];
     s32 f17C;
-} S_0060B750;
+} MemcardShutdownState;
 
 typedef struct T_0060B750 {
     u8 pad0[7];
     u8 b7;
 } T_0060B750;
 
-extern void func_0038CB78(void *, s32, s32);
-extern void func_L39_005BF798(s32, s32, s32, s32, s32);
-extern void func_L39_005BF490(void);
-extern void func_001264E0(s32);
-extern void func_00194BC8(s32, s32, s32, s32, s32);
-extern void func_00194670(void);
-extern s32 func_00193590(void);
-extern void func_L39_005F3948(void);
-extern void func_L39_005C1E10(void);
-extern void func_00193B80(s32);
-extern void func_00193B50(void);
-extern void func_L39_005A61D8(void);
-extern void func_L39_005A5010(void);
-extern s32 func_00194B88(s32);
-extern void func_L39_005C2B10(s32);
-extern void func_001959F8(void);
-extern void func_L39_0058A5D0(s32);
+extern void fill_words(void *, s32, s32);
+extern void game_mode_push_mp(s32, s32, s32, s32, s32);
+extern void game_mode_apply_pending_mp(void);
+extern void mp_flush_cache(s32);
+extern void sound_set_reverb(s32, s32, s32, s32, s32);
+extern void sound_before_pump_stub(void);
+extern s32 sound_pump(void);
+extern void sound_stop_all_mp(void);
+extern void stream_reset_mp(void);
+extern void sound_unload_bank(s32);
+extern void sound_resolve_bank_references(void);
+extern void memcard_l39_update(void);
+extern void save_l39_screen_update(void);
+extern s32 sound_set_disc_callback(s32);
+extern void stream_pump_mp(s32);
+extern void net_update(void);
+extern void fade_to_black_mp(s32);
 extern void func_L39_005A3D98(void);
-extern void func_00194A38(s32);
+extern void sound_disc_sync(s32);
 extern void func_L39_005FD6F8(void);
 
 extern u8 D_L39_0025F580[];
-extern s32 D_L39_0025F740[];
-extern u8 D_00225660[];
-extern s32 D_001FE020[];
-extern S_0060B750 D_001A43E0;
-extern s32 D_L39_0024BB6C;
+extern s32 coll_result[];
+extern u8 mp_stream_state[];
+extern s32 mp_sound_state[];
+extern MemcardShutdownState mp_memcard_block;
+extern s32 mp_level_sound_defs;
 __asm__(".extern D_L39_0024BB6C, 16");
-extern s32 D_L39_0024BB40;
+extern s32 requested_level_mp;
 __asm__(".extern D_L39_0024BB40, 16");
-extern s32 D_L39_002403FC;
+extern s32 card_dialog_flags_mp;
 __asm__(".extern D_L39_002403FC, 16");
-extern s32 D_001D4CEC_sda;
+extern s32 card_dialog_flags_mp_sda;
 extern s32 D_001D5BCC_sda;
 
 /* Shuts the current level down without a transition screen: stops sound and banks, waits for the
    memory card and disc, fades to black and stops the display DMA. */
-void func_L39_0060B750(void) {
+void level_transition_shutdown_mp(void) {
     s32 i;
     s32 *p;
 
-    func_0038CB78(D_L39_0025F580, -1, 0x80);
-    func_L39_005BF798(6, 2, 0, 0, 0);
-    func_L39_005BF490();
-    D_L39_0025F740[4] |= 0x80000000;
-    func_001264E0(0);
-    func_00194BC8(2, 0, 0, 0, 0);
-    func_00194670();
-    func_00193590();
-    func_L39_005F3948();
-    func_L39_005C1E10();
-    D_00225660[7] = 1;
+    fill_words(D_L39_0025F580, -1, 0x80);
+    game_mode_push_mp(6, 2, 0, 0, 0);
+    game_mode_apply_pending_mp();
+    coll_result[4] |= 0x80000000;
+    mp_flush_cache(0);
+    sound_set_reverb(2, 0, 0, 0, 0);
+    sound_before_pump_stub();
+    sound_pump();
+    sound_stop_all_mp();
+    stream_reset_mp();
+    mp_stream_state[7] = 1;
     for (i = 0; i < 6; i++) {
-        if (D_001FE020[36 + i] != 0) {
-            func_00193B80(D_001FE020[36 + i]);
-            func_00193B50();
-            D_L39_0024BB6C = 0;
-            D_001FE020[36 + i] = 0;
+        if (mp_sound_state[36 + i] != 0) {
+            sound_unload_bank(mp_sound_state[36 + i]);
+            sound_resolve_bank_references();
+            mp_level_sound_defs = 0;
+            mp_sound_state[36 + i] = 0;
         }
     }
-    while (D_001A43E0.f15C >= 3 || D_001A43E0.f164 >= 0) {
-        func_L39_005A61D8();
-        func_L39_005A5010();
+    while (mp_memcard_block.f15C >= 3 || mp_memcard_block.f164 >= 0) {
+        memcard_l39_update();
+        save_l39_screen_update();
     }
-    if (D_001A43E0.f17C != 0) {
-        D_001A43E0.f17C = 0;
+    if (mp_memcard_block.f17C != 0) {
+        mp_memcard_block.f17C = 0;
     }
-    if (D_001A43E0.h18 >= 0) {
-        D_001A43E0.h18 = -1;
+    if (mp_memcard_block.h18 >= 0) {
+        mp_memcard_block.h18 = -1;
     }
-    D_001D4CEC_sda = D_L39_002403FC & ~0x200;
-    func_00194B88(0);
-    D_00225660[7] = 0;
-    func_L39_005C2B10(1);
-    while (func_00193590() != 0) {
-        func_001959F8();
+    card_dialog_flags_mp_sda = card_dialog_flags_mp & ~0x200;
+    sound_set_disc_callback(0);
+    mp_stream_state[7] = 0;
+    stream_pump_mp(1);
+    while (sound_pump() != 0) {
+        net_update();
     }
-    D_00225660[7] = 1;
-    func_L39_0058A5D0(5);
-    D_001D5BCC_sda = D_L39_0024BB40;
+    mp_stream_state[7] = 1;
+    fade_to_black_mp(5);
+    D_001D5BCC_sda = requested_level_mp;
     func_L39_005A3D98();
-    func_00194A38(0);
-    D_00225660[7] = 0;
+    sound_disc_sync(0);
+    mp_stream_state[7] = 0;
     func_L39_005FD6F8();
 }
 /* localdecomp:end func_L39_0060B750 */

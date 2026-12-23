@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00349C58 (src/levels/shared/L01_00348620.c). */
 #include "common.h"
 
@@ -6,10 +8,10 @@ typedef int s128 __attribute__((mode(TI)));
 /* localdecomp:start func_L01_003492A8 */
 #include "vu0.h"
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_00349C58;
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
-void func_L01_003492A8(u8 *m) {
+extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
+void big_blast_update(u8 *m) {
     extern void func_L01_004C6EC8_003492A8(void *, void *);
-    extern void func_L01_0034B920(u8 *);
+    extern void blast_fog_flash_update(u8 *);
     extern f32 func_00389380(f32, f32);
     extern s32 func_003883C8(void *);
     extern s32 func_00388398(void *);
@@ -23,13 +25,13 @@ void func_L01_003492A8(u8 *m) {
     extern void func_00389118(void *, void *, void *);
     extern s32 func_L01_00440878_003492A8(s32, s32);
     extern void func_L01_004C6F70_003492A8(void *, void *, void *);
-    extern void *func_L01_0046CF70(void *, void *, s32, f32);
+    extern void *particle_spawn_glare_us(void *, void *, s32, f32);
     extern f32 func_L01_00440978_003492A8(void);
     extern void func_0037E4B8(void *, f32, f32, f32);
     extern void func_00388758(void *, void *, void *);
     extern void func_00388830(void *, void *, f32);
     extern u8 *func_L01_0046D1D0_003492A8(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
-    extern u8 *func_L01_004633E8(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+    extern u8 *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
     extern s32 func_L01_00440848_003492A8(s32);
     u8 *v = *(u8 **)(m + 0x68);
     Vec_00349C58 q10, q20, q30, q40, q50, q60;
@@ -37,7 +39,7 @@ void func_L01_003492A8(u8 *m) {
     f32 t, d, e, lim, nf, f, vy;
 
     func_L01_004C6EC8_003492A8(m + 0x10, m + 0x10);
-    func_L01_0034B920(v);
+    blast_fog_flash_update(v);
     *(f32 *)(v + 0x00) = func_00389380(*(f32 *)(v + 0x00), 0.05235987901687622f);
     *(f32 *)(v + 0x04) = func_00389380(*(f32 *)(v + 0x04), 0.003490658476948738f);
     *(f32 *)(v + 0x08) = func_00389380(*(f32 *)(v + 0x08), 0.004363323096185923f);
@@ -79,7 +81,7 @@ void func_L01_003492A8(u8 *m) {
             func_00389118(&q20, &q20, &q30);
             j = func_L01_00440878_003492A8(0x14, 0x28);
             func_L01_004C6F70_003492A8(&q20, &q20, m + 0x10);
-            func_L01_0046CF70(m + 0x10, &q20, j, 0.00405555591f);
+            particle_spawn_glare_us(m + 0x10, &q20, j, 0.00405555591f);
         }
     }
 
@@ -140,7 +142,7 @@ void func_L01_003492A8(u8 *m) {
             u8 *o;
             if (neg != 0) r = -r;
             f = func_L01_004408C0_003492A8(0.20000000298023224f, 1.5f);
-            o = func_L01_004633E8(&q40, 0.30000001192092896f, 1.0f, 0.8999999761581421f, f * 210000.0f, r, D_L01_001D66B0, 0x7F204080, 1);
+            o = particle_spawn_smoke_us(&q40, 0.30000001192092896f, 1.0f, 0.8999999761581421f, f * 210000.0f, r, zero_vector_us_l01, 0x7F204080, 1);
             vec_add_ab(&q40, &q40, &q60);
             if (o != 0) {
                 s32 rr;

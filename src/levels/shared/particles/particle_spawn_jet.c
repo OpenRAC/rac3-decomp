@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_005CF720 */
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
-extern void *func_003CD108(s32);
-extern s32 func_0019D510();
-extern void func_0038D5B0(void *, void *);
-extern void func_0038D028(void *, void *, void *);
+extern void *part_alloc(s32);
+extern s32 mp_rand();
+extern void matrix_transpose_rotation(void *, void *);
+extern void vec4_transform(void *, void *, void *);
 extern u8 *D_L39_00296940[];
 
 /* Spawns a type 74 particle with color and lifetime taken from a descriptor. With an owner moby
    it also records its position in the owner's local frame. */
 void *func_L39_005CF720(u8 *owner, u128_t *position, f32 *velocity, u8 *desc, s32 additive) {
-    u8 *particle = func_003CD108(0x4A);
+    u8 *particle = part_alloc(0x4A);
     u8 *data;
     vu0_v4 local_pos;
     vu0_v4 inverse[4];
@@ -24,7 +26,7 @@ void *func_L39_005CF720(u8 *owner, u128_t *position, f32 *velocity, u8 *desc, s3
         particle[3] = additive ? 0x48 : 0x44;
         particle[1] = 0;
         particle[2] = D_L39_00296940[0][0];
-        particle[8] = func_0019D510();
+        particle[8] = mp_rand();
         *(s32 *)(particle + 0xC) = 0;
         *(u128_t *)(particle + 0x10) = *position;
         data = particle + 0x20;
@@ -37,8 +39,8 @@ void *func_L39_005CF720(u8 *owner, u128_t *position, f32 *velocity, u8 *desc, s3
             qzero(&inverse[1]);
             qzero(&inverse[2]);
             qzero(&inverse[3]);
-            func_0038D5B0(inverse, owner + 0xC0);
-            func_0038D028(&local_pos, &local_pos, inverse);
+            matrix_transpose_rotation(inverse, owner + 0xC0);
+            vec4_transform(&local_pos, &local_pos, inverse);
             *(f32 *)(data + 0x10) = local_pos.x;
             *(f32 *)(data + 0x14) = local_pos.y;
             *(f32 *)(data + 0x18) = local_pos.z;

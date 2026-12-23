@@ -1,30 +1,32 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003B4D80 (src/levels/shared/L01_003B4D80.c) */
-extern void func_L01_003B3580(u8 *, u8 *);
+extern void challenge_hud_update(u8 *, u8 *);
 extern s32 D_L01_001DE674_003B3580;
 
 /* localdecomp:start func_L01_003B3580 */
-extern s32 func_0011B2E8(char *, char *, ...);
-extern s32 func_L01_00512FE8(s32, char *);
-extern s32 func_L01_003B3018(void *a, u8 *b);
+extern s32 libc_sprintf(char *, char *, ...);
+extern s32 gui_element_set_text(s32, char *);
+extern s32 challenge_has_extra_hud(void *a, u8 *b);
 extern s32 D_L01_001DFBC0_003B3580;
 __asm__(".extern D_L01_001DFBC0_003B3580, 16");
 extern char D_L01_001DE760_003B3580[];
 extern char D_L01_001DE768_003B3580[];
 extern char D_L01_001DE778_003B3580[];
-extern char D_L01_001DE780[];
-extern char D_L01_001E21B0[] __attribute__((section(".sdata")));
+extern char challenge_hud_count_format_us[];
+extern char challenge_hud_clock_text_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E21B0, 4");
-extern char D_L01_001E21F0[] __attribute__((section(".sdata")));
+extern char challenge_hud_count_text_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E21F0, 4");
-extern s32 D_L01_001E00D8;
+extern s32 moby_group_total_us;
 __asm__(".extern D_L01_001E00D8, 4");
-extern s16 *D_L01_0021DEA0[];
+extern s16 *moby_groups_us[];
 extern u8 *D_L01_001E009C_003B3580;
 __asm__(".extern D_L01_001E009C_003B3580, 16");
 
-void func_L01_003B3580(u8 *a0, u8 *a1) {
+void challenge_hud_update(u8 *a0, u8 *a1) {
     s32 t;
     s32 rem;
     s32 mins;
@@ -51,10 +53,10 @@ void func_L01_003B3580(u8 *a0, u8 *a1) {
             secs = 0;
         }
     }
-    func_0011B2E8(D_L01_001E21B0, D_L01_001DE768_003B3580, mins < 10 ? D_L01_001DE778_003B3580 : D_L01_001DE760_003B3580, mins,
+    libc_sprintf(challenge_hud_clock_text_us, D_L01_001DE768_003B3580, mins < 10 ? D_L01_001DE778_003B3580 : D_L01_001DE760_003B3580, mins,
                   secs < 10 ? D_L01_001DE778_003B3580 : D_L01_001DE760_003B3580, secs);
-    func_L01_00512FE8(0x140004, D_L01_001E21B0);
-    if (func_L01_003B3018(a0, a1) == 0) {
+    gui_element_set_text(0x140004, challenge_hud_clock_text_us);
+    if (challenge_has_extra_hud(a0, a1) == 0) {
         return;
     }
     if ((u8 *)D_L01_001DE674_003B3580 != 0) {
@@ -66,12 +68,12 @@ void func_L01_003B3580(u8 *a0, u8 *a1) {
                 break;
             }
         }
-        func_0011B2E8(D_L01_001E21F0, D_L01_001DE780, diff);
-        func_L01_00512FE8(0x140007, D_L01_001E21F0);
+        libc_sprintf(challenge_hud_count_text_us, challenge_hud_count_format_us, diff);
+        gui_element_set_text(0x140007, challenge_hud_count_text_us);
     } else {
         if (*(s32 *)(a1 + 0xC) != -1) {
             diff = 0;
-            for (q = D_L01_0021DEA0[*(s32 *)(a1 + 0xC)]; (*(s32 *)(a1 + 0xC) & 0xFF) != 0xFF && *(s32 *)(a1 + 0xC) <= D_L01_001E00D8 && q != 0 && (q[-1] >= 0 || q == D_L01_0021DEA0[*(s32 *)(a1 + 0xC)]); q++) {
+            for (q = moby_groups_us[*(s32 *)(a1 + 0xC)]; (*(s32 *)(a1 + 0xC) & 0xFF) != 0xFF && *(s32 *)(a1 + 0xC) <= moby_group_total_us && q != 0 && (q[-1] >= 0 || q == moby_groups_us[*(s32 *)(a1 + 0xC)]); q++) {
                 n = D_L01_001E009C_003B3580 + ((*(u16 *)q & 0x7FFF) << 8);
                 if (n == 0) break;
                 s = *(u8 **)(n + 0x68);
@@ -80,10 +82,10 @@ void func_L01_003B3580(u8 *a0, u8 *a1) {
                     break;
                 }
             }
-            func_0011B2E8(D_L01_001E21F0, D_L01_001DE780, diff);
-            func_L01_00512FE8(0x140007, D_L01_001E21F0);
+            libc_sprintf(challenge_hud_count_text_us, challenge_hud_count_format_us, diff);
+            gui_element_set_text(0x140007, challenge_hud_count_text_us);
         } else {
-            func_L01_00512FE8(0x140007, D_L01_001DE778_003B3580);
+            gui_element_set_text(0x140007, D_L01_001DE778_003B3580);
         }
     }
 }

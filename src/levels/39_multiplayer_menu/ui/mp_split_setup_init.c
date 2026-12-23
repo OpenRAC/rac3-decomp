@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006AF810 */
 typedef struct SplitSetupItem {
@@ -43,35 +45,35 @@ typedef struct SplitSetupWidget {
 typedef struct SplitSetupWidget8 {
     u8 pad[0x60];
     void **methods;
-} SplitSetupWidget8; /* the type-1 widget built by func_L39_00689670 (vtable D_L39_0047B6C0); slot 0x1C is func_L39_0067EF00, which returns s32 */
+} SplitSetupWidget8; /* the type-1 widget built by `mp_menu_build_items` (vtable `mp_label_vtable`); slot 0x1C is `mp_widget_state_set`, which returns s32 */
 
 __asm__(".extern D_001DD58C_sda, 4");
 __asm__(".extern D_001DD5EC_sda, 4");
 __asm__(".extern D_001DD59C_sda, 4");
 __asm__(".extern D_001DD5A0_sda, 4");
-extern u8 D_L39_0047DFA0[];
-extern char D_L39_00248D38[];
+extern u8 mp_split_setup_methods[];
+extern char mp_split_setup_empty_text[];
 extern f32 D_001DD58C_sda;
 extern f32 D_001DD5EC_sda;
 extern f32 D_001DD59C_sda;
 extern f32 D_001DD5A0_sda;
-void *func_L39_00688388(void *);
-extern s32 func_00381FF0(s32);
-void func_L39_00689670(void *, void *);
-void func_L39_0068CD28(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+void *mp_menu_init(void *);
+extern s32 text_get(s32);
+void mp_menu_build_items(void *, void *);
+void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 
 /* item_006AF810: (item, text, x, y, width, height) Prepare the base item description and return
  * its address. */
 static __inline__ void *item_006AF810(void *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
     ((SplitSetupItem *)item)->type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, text, x, y, width, height);
     return item;
 }
 
 /* list_006AF810: (page) Prepare the page description. */
 static __inline__ void list_006AF810(SplitSetupPage *page) {
     page->base.type = 0;
-    func_L39_0068CD28((u8 *)page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    mp_menu_item_init((u8 *)page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
     page->itemCount = 0;
     page->base.x = 0.0f;
@@ -83,14 +85,14 @@ static __inline__ void list_006AF810(SplitSetupPage *page) {
 /* mp_split_setup_init: (screen) Screen 22 (split screen staging). Build the team and skin
  * selectors for four local slots. Hide the unused controls initially. Return the initialized
  * screen. */
-void *func_L39_006AF810(void *const screen) {
-    func_L39_00688388(screen);
-    *(void **)((u8 *)screen + 0x60) = D_L39_0047DFA0;
+void *mp_split_setup_init(void *const screen) {
+    mp_menu_init(screen);
+    *(void **)((u8 *)screen + 0x60) = mp_split_setup_methods;
     {
-    SplitSetupLabelsRef teamNames = { { func_00381FF0(0xF22), func_00381FF0(0xF23), func_00381FF0(0xF24), func_00381FF0(0xF25),
-                          func_00381FF0(0xF26), func_00381FF0(0xF27), func_00381FF0(0xF28) } };
-    SplitSetupLabelsRef6 skinNames = { { func_00381FF0(0xF1A), func_00381FF0(0xF1B), func_00381FF0(0xF1C), func_00381FF0(0xF1D),
-                          func_00381FF0(0xF1E), func_00381FF0(0xF1F), func_00381FF0(0xF20), func_00381FF0(0xF21) } };
+    SplitSetupLabelsRef teamNames = { { text_get(0xF22), text_get(0xF23), text_get(0xF24), text_get(0xF25),
+                          text_get(0xF26), text_get(0xF27), text_get(0xF28) } };
+    SplitSetupLabelsRef6 skinNames = { { text_get(0xF1A), text_get(0xF1B), text_get(0xF1C), text_get(0xF1D),
+                          text_get(0xF1E), text_get(0xF1F), text_get(0xF20), text_get(0xF21) } };
     SplitSetupLabel title, heading, start;
     SplitSetupChoice teamOne, teamTwo, teamThree, teamFour, skinOne, skinTwo, skinThree, skinFour;
     SplitSetupLabel labelOne, labelTwo, labelThree, labelFour;
@@ -110,19 +112,19 @@ void *func_L39_006AF810(void *const screen) {
     y2 = 0.7f;
     titlePtr = &title;
     ((SplitSetupWidget *)screen)->list = ((SplitSetupWidget *)screen)->items;
-    item_006AF810(titlePtr, (s32)D_L39_00248D38, D_001DD58C_sda, 0.25f, 1.0f, 1.0f);
+    item_006AF810(titlePtr, (s32)mp_split_setup_empty_text, D_001DD58C_sda, 0.25f, 1.0f, 1.0f);
     title.base.type = 1;
     column_spacing = D_001DD5EC_sda;
-    label_text = func_00381FF0(0x1330);
+    label_text = text_get(0x1330);
     headingPtr = &heading;
     item_006AF810(headingPtr, label_text, 0.5f, 0.5f, 3.0f, 3.0f);
     heading.base.type = 1;
-    label_text = func_00381FF0(0xFF9);
+    label_text = text_get(0xFF9);
     startPtr = &start;
     item_006AF810(startPtr, label_text, D_001DD59C_sda, D_001DD5A0_sda, 1.0f, 1.0f);
     start.base.type = 1;
 
-    label_text = func_00381FF0(0xF12);
+    label_text = text_get(0xF12);
     teamOnePtr = &teamOne;
     item_006AF810(teamOnePtr, label_text, column_x, y0, 0.5f, 0.05f);
     column_x += column_spacing;
@@ -130,7 +132,7 @@ void *func_L39_006AF810(void *const screen) {
     teamOnePtr->choiceCount = 8;
     teamOnePtr->choices = skinNames.labels;
     teamOne.selection = 0;
-    label_text = func_00381FF0(0xF12);
+    label_text = text_get(0xF12);
     teamTwoPtr = &teamTwo;
     item_006AF810(teamTwoPtr, label_text, column_x, y0, 0.5f, 0.05f);
     column_x += column_spacing;
@@ -138,7 +140,7 @@ void *func_L39_006AF810(void *const screen) {
     teamTwoPtr->choiceCount = 8;
     teamTwoPtr->choices = skinNames.labels;
     teamTwo.selection = 0;
-    label_text = func_00381FF0(0xF12);
+    label_text = text_get(0xF12);
     teamThreePtr = &teamThree;
     item_006AF810(teamThreePtr, label_text, column_x, y0, 0.5f, 0.05f);
     column_x += column_spacing;
@@ -146,7 +148,7 @@ void *func_L39_006AF810(void *const screen) {
     teamThreePtr->choiceCount = 8;
     teamThreePtr->choices = skinNames.labels;
     teamThree.selection = 0;
-    label_text = func_00381FF0(0xF12);
+    label_text = text_get(0xF12);
     teamFourPtr = &teamFour;
     item_006AF810(teamFourPtr, label_text, column_x, y0, 0.5f, 0.05f);
     column_x = 0.1f;
@@ -155,7 +157,7 @@ void *func_L39_006AF810(void *const screen) {
     teamFourPtr->choices = skinNames.labels;
     teamFour.selection = 0;
 
-    label_text = func_00381FF0(0xF13);
+    label_text = text_get(0xF13);
     skinOnePtr = &skinOne;
     item_006AF810(skinOnePtr, label_text, column_x, y1, 0.5f, 0.05f);
     column_x += column_spacing;
@@ -163,7 +165,7 @@ void *func_L39_006AF810(void *const screen) {
     skinOnePtr->choiceCount = 7;
     skinOne.choices = teamNames.labels;
     skinOne.selection = 0;
-    label_text = func_00381FF0(0xF13);
+    label_text = text_get(0xF13);
     skinTwoPtr = &skinTwo;
     item_006AF810(skinTwoPtr, label_text, column_x, y1, 0.5f, 0.05f);
     column_x += column_spacing;
@@ -171,7 +173,7 @@ void *func_L39_006AF810(void *const screen) {
     skinTwoPtr->choiceCount = 7;
     skinTwo.choices = teamNames.labels;
     skinTwo.selection = 0;
-    label_text = func_00381FF0(0xF13);
+    label_text = text_get(0xF13);
     skinThreePtr = &skinThree;
     item_006AF810(skinThreePtr, label_text, column_x, y1, 0.5f, 0.05f);
     column_x += column_spacing;
@@ -179,7 +181,7 @@ void *func_L39_006AF810(void *const screen) {
     skinThreePtr->choiceCount = 7;
     skinThree.choices = teamNames.labels;
     skinThree.selection = 0;
-    label_text = func_00381FF0(0xF13);
+    label_text = text_get(0xF13);
     skinFourPtr = &skinFour;
     item_006AF810(skinFourPtr, label_text, column_x, y1, 0.5f, 0.05f);
     column_x = 0.1f;
@@ -188,22 +190,22 @@ void *func_L39_006AF810(void *const screen) {
     skinFour.choices = teamNames.labels;
     skinFour.selection = 0;
 
-    label_text = func_00381FF0(0x1102);
+    label_text = text_get(0x1102);
     labelOnePtr = &labelOne;
     item_006AF810(labelOnePtr, label_text, column_x, y2, 1.0f, 1.0f);
     column_x += column_spacing;
     labelOne.base.type = 1;
-    label_text = func_00381FF0(0x1102);
+    label_text = text_get(0x1102);
     labelTwoPtr = &labelTwo;
     item_006AF810(labelTwoPtr, label_text, column_x, y2, 1.0f, 1.0f);
     column_x += column_spacing;
     labelTwo.base.type = 1;
-    label_text = func_00381FF0(0x1102);
+    label_text = text_get(0x1102);
     labelThreePtr = &labelThree;
     item_006AF810(labelThreePtr, label_text, column_x, y2, 1.0f, 1.0f);
     column_x += column_spacing;
     labelThree.base.type = 1;
-    label_text = func_00381FF0(0x1102);
+    label_text = text_get(0x1102);
     labelFourPtr = &labelFour;
     item_006AF810(labelFourPtr, label_text, column_x, y2, 1.0f, 1.0f);
     labelFour.base.type = 1;
@@ -226,7 +228,7 @@ void *func_L39_006AF810(void *const screen) {
     menu.items[12] = labelTwoPtr;
     menu.items[13] = labelThreePtr;
     menu.items[14] = labelFourPtr;
-    func_L39_00689670(screen, page);
+    mp_menu_build_items(screen, page);
     widget = *(SplitSetupWidget8 **)((u8 *)screen + 0x114);
     ((s32 (*)(void *, s32, s32))widget->methods[0x1C / 4])(widget, 0, 0);
     }

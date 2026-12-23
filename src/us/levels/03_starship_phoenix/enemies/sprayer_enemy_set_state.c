@@ -1,17 +1,19 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_0039ECA0 (src/levels/03_starship_phoenix/L03_0039E470.c) */
-void func_L03_0039D4C8(void *, s32);
-void func_L03_0039D4C8(void *, s32);
+void sprayer_enemy_set_state_us(void *, s32);
+void sprayer_enemy_set_state_us(void *, s32);
 
 /* localdecomp:start func_L03_0039D4C8 */
 void func_003BE4F0(void *, s32, s32, s32);
-void func_L03_0032CFF8(void *);
-void func_L01_00441FB8(void *, s32, s32);
+void enemy_group_spread_angle(void *);
+void moby_set_state(void *, s32, s32);
 
 /* Handles a state change for a moby: per new state it switches the animation with moby_anim_blend
  * or adjusts the moby's speed parameters, then calls moby_set_state. */
-void func_L03_0039D4C8(void *arg0, s32 arg1) {
+void sprayer_enemy_set_state_us(void *arg0, s32 arg1) {
     u8 *p = arg0;
     f32 *r;
     f32 *r2;
@@ -42,7 +44,7 @@ void func_L03_0039D4C8(void *arg0, s32 arg1) {
         r[9] = 0.00083333335f;
         q[0x310] = 0;
         q[0x309] = 0;
-        func_L03_0032CFF8(arg0);
+        enemy_group_spread_angle(arg0);
         if (p[0x43] != 1) {
             func_003BE4F0(arg0, 1, 0, 3);
             break;
@@ -64,6 +66,6 @@ void func_L03_0039D4C8(void *arg0, s32 arg1) {
         }
         break;
     }
-    func_L01_00441FB8(arg0, arg1, -1);
+    moby_set_state(arg0, arg1, -1);
 }
 /* localdecomp:end func_L03_0039D4C8 */

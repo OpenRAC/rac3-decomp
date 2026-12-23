@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_0040D7D0 (src/levels/shared/L40_0040A4D0.c) */
 #include "vu0.h"
@@ -7,7 +8,7 @@ extern f32 func_00388800(void *a, void *b);
 extern f32 func_00388A28(f32 x, f32 y);
 extern f32 func_00389468(f32 a, f32 b);
 extern void func_003886E8(void *d, void *s, f32 k);
-extern void func_L01_00445758(void *a0, f32 f12, f32 f13, f32 f14, f32 f15, void *a1, s32 a2);
+extern void angle_approach(void *a0, f32 f12, f32 f13, f32 f14, f32 f15, void *a1, s32 a2);
 extern void func_003886E8(void *d, void *s, f32 k);
 extern f32 func_003887A0(void *v);
 
@@ -16,7 +17,7 @@ extern f32 func_00388730(void *a, void *b);
 extern void func_003BEE20(void *p, f32 target, f32 a, f32 b, f32 c);
 
 /* Steer the walker towards `yaw` and the path (pVar+0x310), and keep it on the ground. */
-void func_L40_0040D0E8(u8 *m, u8 *w, void *target, f32 yaw, vu0_v4 *a, vu0_v4 *b) {
+void ranger_walker_steer(u8 *m, u8 *w, void *target, f32 yaw, vu0_v4 *a, vu0_v4 *b) {
     u8 *v = *(u8 **)(m + 0x68);
     vu0_v4 z;
     vu0_v4 d;
@@ -25,7 +26,7 @@ void func_L40_0040D0E8(u8 *m, u8 *w, void *target, f32 yaw, vu0_v4 *a, vu0_v4 *b
     f32 h;
 
     if (!(*(s32 *)(w + 0x38) & 0x10)) {
-        func_L01_00445758(m + 0xF8, yaw, *(f32 *)(w + 0x14), *(f32 *)(w + 0x18), *(f32 *)(w + 0x1C), w + 0xB4, 0);
+        angle_approach(m + 0xF8, yaw, *(f32 *)(w + 0x14), *(f32 *)(w + 0x18), *(f32 *)(w + 0x1C), w + 0xB4, 0);
     }
     diff = func_00389468(*(f32 *)(m + 0xF8), yaw);
     if (!(*(s32 *)(w + 0x38) & 0x10) && diff > *(f32 *)(w + 0x30)) {

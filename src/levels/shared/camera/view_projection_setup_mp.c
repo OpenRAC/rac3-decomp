@@ -1,59 +1,64 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/camera/view_projection_setup_mp.h"
 
 /* localdecomp:start func_L39_005872D8 */
 typedef int Q_005872D8 __attribute__((mode(TI)));
-typedef union { Q_005872D8 q; f32 f[4]; s32 i[4]; } V_005872D8;
+typedef union { Q_005872D8 q; f32 f[4]; s32 i[4]; } ViewVectorMp;
 typedef struct {
     s32 fog_color; s32 unk4; s32 unk8; s32 unkC;     /* 0x00 */
-    V_005872D8 regs[5];                               /* 0x10 */
-    V_005872D8 gif[4];                                /* 0x60 */
+    ViewVectorMp regs[5];                               /* 0x10 */
+    ViewVectorMp gif[4];                                /* 0x60 */
     f32 near_clip, far_clip, aspect_x, aspect_y;      /* 0xA0 */
-    V_005872D8 fov;                                   /* 0xB0 */
+    ViewVectorMp fov;                                   /* 0xB0 */
     f32 proj[16];                                     /* 0xC0 */
     f32 proj2[16];                                    /* 0x100 */
     f32 proj3[16];                                    /* 0x140 */
-    V_005872D8 inverse_screen_scale;                  /* 0x180 */
-    V_005872D8 screen_scale;                          /* 0x190 */
-    V_005872D8 screen_bias;                           /* 0x1A0 */
-    V_005872D8 inverse_projection_scale;              /* 0x1B0 */
-    V_005872D8 viewport_aspect;                       /* 0x1C0 */
-    V_005872D8 inverse_viewport_aspect;               /* 0x1D0 */
-    V_005872D8 aspect_scale;                          /* 0x1E0 */
-    V_005872D8 clip_scale;                            /* 0x1F0 */
-    V_005872D8 clip_distances;                        /* 0x200 */
+    ViewVectorMp inverse_screen_scale;                  /* 0x180 */
+    ViewVectorMp screen_scale;                          /* 0x190 */
+    ViewVectorMp screen_bias;                           /* 0x1A0 */
+    ViewVectorMp inverse_projection_scale;              /* 0x1B0 */
+    ViewVectorMp viewport_aspect;                       /* 0x1C0 */
+    ViewVectorMp inverse_viewport_aspect;               /* 0x1D0 */
+    ViewVectorMp aspect_scale;                          /* 0x1E0 */
+    ViewVectorMp clip_scale;                            /* 0x1F0 */
+    ViewVectorMp clip_distances;                        /* 0x200 */
     f32 half_width, half_height, scr_x, scr_y;        /* 0x210 */
     f32 fog_mul, fog_add, fog_near_dist, fog_far_dist; /* 0x220 */
     f32 fog_slope, fog_base, fog_near_int, fog_far_int; /* 0x230 */
     u8 pad240[0x28];
     s32 f268;                                         /* 0x268 */
-} S_005872D8;
-typedef struct { u8 pad[0x28]; s32 mul, max, far_int, near_int; u8 pad38[8]; V_005872D8 scale, bias; } F_005872D8;
-typedef struct { u8 pad[0x10]; s32 mul, far_int, near_int; u8 pad1c[0x44]; V_005872D8 constants[3]; u8 pad90[0x10]; s32 x, y; } T_005872D8;
+} ViewProjectionMp;
+typedef struct { u8 pad[0x28]; s32 mul, max, far_int, near_int; u8 pad38[8]; ViewVectorMp scale, bias; } VuFogScaleTableMp;
+typedef struct { u8 pad[0x10]; s32 mul, far_int, near_int; u8 pad1c[0x44]; ViewVectorMp constants[3]; u8 pad90[0x10]; s32 x, y; } VuViewConstantTableMp;
 
-typedef struct { s32 pal; u8 pad4[0xA9]; u8 fAD; } P_005872D8;
-extern s32 D_L39_001A5810[];
-extern s32 D_L39_00242914_005872D8;
-extern s32 D_L39_00241128_005872D8;
-extern V_005872D8 D_L39_0025D980_005872D8[4];
+typedef struct { s32 pal; u8 pad4[0xA9]; u8 fAD; } ViewVideoSettingsMp;
+extern s32 video_pal_flag_mp[];
+extern s32 mp_last_local_player_index;
+extern s32 mp_current_mode;
+extern ViewVectorMp D_L39_0025D980_005872D8[4];
 extern f32 D_L39_0049C150_005872D8[];
 extern f32 D_L39_0049BD10_005872D8[];
 extern f32 D_L39_00244890_005872D8;
-extern F_005872D8 D_L39_0049B130_005872D8;
-extern F_005872D8 D_L39_0049B0E0_005872D8;
-extern T_005872D8 D_L39_0049A8C0_005872D8;
+extern VuFogScaleTableMp D_L39_0049B130_005872D8;
+extern VuFogScaleTableMp D_L39_0049B0E0_005872D8;
+extern VuViewConstantTableMp D_L39_0049A8C0_005872D8;
 extern f32 D_L39_00244320_005872D8[4];
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038D098(f32);
-extern void func_003CEDF8(void);
-extern void func_0038CC88(void *, void *, s32);
+extern f32 fast_atan2(f32, f32);
+extern f32 fast_cos(f32);
+extern void tfrag_build_distance_blend_table(void);
+extern void copy_memory_aligned(void *, void *, s32);
 
 /* Rebuilds the view's projection: the vertical field of view from the horizontal one (PAL and
    widescreen change the ratio), the clip scales, the fog constants and the three projection
    matrices, and copies the results into the VU constant tables. */
-void func_L39_005872D8(void) {
-    extern S_005872D8 D_L39_0025D6C0_005872D8;
-    S_005872D8 *view;
-    S_005872D8 *clip_view;
+void view_projection_setup_mp(void) {
+    extern ViewProjectionMp mp_view_context_005872D8;
+    ViewProjectionMp *view;
+    ViewProjectionMp *clip_view;
     f32 depth_scale;
     f32 depth_bias;
     f32 horizontal_clip_scale;
@@ -75,28 +80,28 @@ void func_L39_005872D8(void) {
 
     depth_scale = -8388080.0f;
     depth_bias = 8388112.0f;
-    if (((P_005872D8 *)D_L39_001A5810)->pal != 0) {
-        D_L39_0025D6C0_005872D8.fov.f[1] = D_L39_0025D6C0_005872D8.fov.f[0] * 0.756f;
+    if (((ViewVideoSettingsMp *)video_pal_flag_mp)->pal != 0) {
+        mp_view_context_005872D8.fov.f[1] = mp_view_context_005872D8.fov.f[0] * 0.756f;
     } else {
-        D_L39_0025D6C0_005872D8.fov.f[1] = D_L39_0025D6C0_005872D8.fov.f[0] * 0.775f;
+        mp_view_context_005872D8.fov.f[1] = mp_view_context_005872D8.fov.f[0] * 0.775f;
     }
-    if (((P_005872D8 *)D_L39_001A5810)->fAD || (D_L39_00242914_005872D8 == 1 && D_L39_0025D6C0_005872D8.f268 != 0)) {
-        D_L39_0025D6C0_005872D8.fov.f[1] /= 1.3333333f;
+    if (((ViewVideoSettingsMp *)video_pal_flag_mp)->fAD || (mp_last_local_player_index == 1 && mp_view_context_005872D8.f268 != 0)) {
+        mp_view_context_005872D8.fov.f[1] /= 1.3333333f;
     }
-    view = &D_L39_0025D6C0_005872D8;
+    view = &mp_view_context_005872D8;
     view->aspect_x = view->scr_x / view->half_width;
     view->aspect_y = view->scr_y / view->half_height;
-    view->fov.f[2] = 1.0f / func_0038D098(func_0038D160(1.0f, view->fov.f[0]));
-    view->fov.f[3] = 1.0f / func_0038D098(func_0038D160(1.0f, view->fov.f[1]));
-    horizontal_clip_scale = 1.0f / func_0038D098(func_0038D160(1.0f, view->fov.f[0] * view->aspect_x));
-    vertical_clip_scale = 1.0f / func_0038D098(func_0038D160(1.0f, view->fov.f[1] * view->aspect_y));
+    view->fov.f[2] = 1.0f / fast_cos(fast_atan2(1.0f, view->fov.f[0]));
+    view->fov.f[3] = 1.0f / fast_cos(fast_atan2(1.0f, view->fov.f[1]));
+    horizontal_clip_scale = 1.0f / fast_cos(fast_atan2(1.0f, view->fov.f[0] * view->aspect_x));
+    vertical_clip_scale = 1.0f / fast_cos(fast_atan2(1.0f, view->fov.f[1] * view->aspect_y));
     horizontal_clip_scale /= view->fov.f[2];
     vertical_clip_scale /= view->fov.f[3];
     horizontal_clip_scale += vertical_clip_scale;
     horizontal_clip_scale *= 0.5f;
-    if (D_L39_00241128_005872D8 == 2 && view->fov.f[0] < 0.62f)
+    if (mp_current_mode == 2 && view->fov.f[0] < 0.62f)
         horizontal_clip_scale *= 1.15f;
-    clip_view = &D_L39_0025D6C0_005872D8;
+    clip_view = &mp_view_context_005872D8;
     clip_view->aspect_scale.f[2] = 1.0f / clip_view->aspect_x;
     clip_view->aspect_scale.f[3] = 1.0f / clip_view->aspect_y;
     clip_view->clip_scale.f[0] = clip_view->fov.f[2];
@@ -141,7 +146,7 @@ void func_L39_005872D8(void) {
     D_L39_0049B130_005872D8.near_int = near_bits;
     D_L39_0049B0E0_005872D8.max = 0x437EFFFF;
     D_L39_0049B130_005872D8.max = 0x437EFFFF;
-    func_003CEDF8();
+    tfrag_build_distance_blend_table();
 
     near_clip = clip_view->near_clip;
     far_clip = clip_view->far_clip;
@@ -170,9 +175,9 @@ void func_L39_005872D8(void) {
     clip_view->proj[13] = 0.0f;
     clip_view->proj[14] = -2.0f * near_clip * far_clip / (near_clip * (far_clip - near_clip)) * depth_scale;
     clip_view->proj[15] = 0.0f;
-    func_0038CC88(clip_view->proj2, clip_view->proj, 0x40);
+    copy_memory_aligned(clip_view->proj2, clip_view->proj, 0x40);
     clip_view->proj2[11] = 1.0f / clip_view->near_clip;
-    func_0038CC88(clip_view->proj3, clip_view->proj2, 0x40);
+    copy_memory_aligned(clip_view->proj3, clip_view->proj2, 0x40);
     clip_view->proj3[0] /= clip_view->scr_x;
     clip_view->proj3[5] /= clip_view->scr_y;
     clip_view->proj3[10] /= depth_scale;
@@ -236,121 +241,121 @@ void func_L39_005872D8(void) {
 /* localdecomp:end func_L39_005872D8 */
 
 /* localdecomp:start func_L39_00587A30 */
-typedef struct { s32 display, frame, zbuffer, tex_base, f10, f14, f18, f1C, f20; } Vram_00587A30;
-typedef struct { u8 pad[0x150]; s16 display_width, display_height, psm, fbp0, storage_width, storage_height; } FsAa_00587A30;
-typedef struct { s32 x0, x1, y0, y1; } Rect_00587A30;
-typedef struct { u8 pad[0x240]; Rect_00587A30 scissor; } View_00587A30;
+typedef struct { s32 display, frame, zbuffer, tex_base, f10, f14, f18, f1C, f20; } VramLayoutVideoMp;
+typedef struct { u8 pad[0x150]; s16 display_width, display_height, psm, fbp0, storage_width, storage_height; } VideoStateSizesMp;
+typedef struct { s32 x0, x1, y0, y1; } ScissorRectMp;
+typedef struct { u8 pad[0x240]; ScissorRectMp scissor; } View_00587A30;
 typedef struct {
     unsigned long pad0[2];
     unsigned long frame1, pad18, frame2, pad28, zbuf1, pad38, zbuf2, pad48, xyoffset1, pad58, xyoffset2;
-} DrawEnv_00587A30;
-typedef struct { u8 b[0x60]; } LoadImage_00587A30;
+} DrawEnvironmentRegistersMp;
+typedef struct { u8 b[0x60]; } GsImageLoadPacketMp;
 
-extern Vram_00587A30 D_001FC450;
-extern FsAa_00587A30 D_00228580;
-extern s32 D_001A5810[];
-extern s32 D_L39_002413A0; __asm__(".extern D_L39_002413A0, 16");
-extern View_00587A30 D_L39_0025D6C0;
-extern DrawEnv_00587A30 D_001A40D0;
-extern unsigned long D_001A42A0[];
-extern unsigned long D_001A4310[];
-extern unsigned long D_L39_002411B0[];
-extern u8 D_L39_0025F7C0[];
-extern s32 D_L39_002402F0; __asm__(".extern D_L39_002402F0, 16");
-extern s32 D_L39_002402F4; __asm__(".extern D_L39_002402F4, 16");
-typedef struct { s32 width, height, half_width, half_height, left, top, right, bottom; } Extent_00587A30;
-extern Extent_00587A30 D_L39_00240300 __attribute__((section(".sdata")));
-extern void func_001264E0(s32);
-extern s32 func_001331A0(s32, s32);
-extern void func_00139EA0(LoadImage_00587A30 *, s16, s16, s16, s16, s16, s16, s16);
-extern void func_0013A1C8(LoadImage_00587A30 *, u8 *);
+extern VramLayoutVideoMp mp_vram_layout;
+extern VideoStateSizesMp mp_video_state;
+extern s32 mp_player_settings[];
+extern s32 video_mode_flag_mp; __asm__(".extern D_L39_002413A0, 16");
+extern View_00587A30 mp_view_context;
+extern DrawEnvironmentRegistersMp mp_draw_environment_packet;
+extern unsigned long mp_writable_depth_buffer[];
+extern unsigned long mp_masked_depth_buffer[];
+extern unsigned long scissor_packet_mp[];
+extern u8 vram_upload_buffer_mp[];
+extern s32 vram_alloc_next_mp; __asm__(".extern D_L39_002402F0, 16");
+extern s32 texture_allocation_base_mp; __asm__(".extern D_L39_002402F4, 16");
+typedef struct { s32 width, height, half_width, half_height, left, top, right, bottom; } ScreenExtentMp;
+extern ScreenExtentMp screen_width_l39 __attribute__((section(".sdata")));
+extern void mp_flush_cache(s32);
+extern s32 sce_gs_sync_path(s32, s32);
+extern void sce_gs_set_def_load_image(GsImageLoadPacketMp *, s16, s16, s16, s16, s16, s16, s16);
+extern void sce_gs_exec_load_image(GsImageLoadPacketMp *, u8 *);
 extern void func_L39_00597230(s32, s32, s32, s32, s32, s32);
-extern void func_L39_00597E70(void);
-extern void func_00392350(s32);
-extern void func_L39_00597E48(void);
-extern void func_0038CB78(void *, s32, s32);
-extern void func_003D9338(void);
+extern void gfx_put_draw_env_mp(void);
+extern void queue_clear_packet(s32);
+extern void draw_env_put_mp(void);
+extern void fill_words(void *, s32, s32);
+extern void screen_effects_init(void);
 
 /* Sets up the video buffers for PAL, progressive or NTSC output: VRAM addresses, screen size and
    offsets, scissor and the FRAME, ZBUF and XYOFFSET registers of the draw environments. With
    clear set it also clears the buffers and zeroes all of VRAM through repeated uploads. From
    rac2-decomp's func_0027B440 (SetPalMode). */
-void func_L39_00587A30(s32 clear) {
-    LoadImage_00587A30 load_image;
+void video_setup_mp(s32 clear) {
+    GsImageLoadPacketMp load_image;
     s32 block_count;
     s32 i;
     unsigned long zbuf;
     unsigned long frame;
 
-    func_001264E0(0);
-    if (D_001A5810[0] != 0) {
-        D_001FC450.zbuffer = 0x100000;
-        D_001FC450.frame = 0x1E0000;
-        D_001FC450.display = 0;
-        D_001FC450.tex_base = 0x2C0000;
+    mp_flush_cache(0);
+    if (mp_player_settings[0] != 0) {
+        mp_vram_layout.zbuffer = 0x100000;
+        mp_vram_layout.frame = 0x1E0000;
+        mp_vram_layout.display = 0;
+        mp_vram_layout.tex_base = 0x2C0000;
         func_L39_00597230(0x200, 0x1C0, 0x200, 0x200, 4, 0);
-    } else if (D_L39_002413A0 != 0) {
-        D_001FC450.zbuffer = 0x118000;
-        D_001FC450.frame = 0x1E8000;
-        D_001FC450.display = 0;
-        D_001FC450.tex_base = 0x2C0000;
+    } else if (video_mode_flag_mp != 0) {
+        mp_vram_layout.zbuffer = 0x118000;
+        mp_vram_layout.frame = 0x1E8000;
+        mp_vram_layout.display = 0;
+        mp_vram_layout.tex_base = 0x2C0000;
         func_L39_00597230(0x200, 0x1A0, 0x280, 0x1C0, 0, 0);
     } else {
-        D_001FC450.zbuffer = 0x118000;
-        D_001FC450.frame = 0x1E8000;
-        D_001FC450.display = 0;
-        D_001FC450.tex_base = 0x2C0000;
+        mp_vram_layout.zbuffer = 0x118000;
+        mp_vram_layout.frame = 0x1E8000;
+        mp_vram_layout.display = 0;
+        mp_vram_layout.tex_base = 0x2C0000;
         func_L39_00597230(0x200, 0x1A0, 0x200, 0x1C0, 0, 0);
     }
-    D_001FC450.f10 = D_001FC450.tex_base;
-    D_001FC450.f14 = D_001FC450.tex_base + 0x1000;
-    D_001FC450.f18 = D_001FC450.tex_base + 0x1400;
-    D_001FC450.f1C = D_001FC450.tex_base + 0x1800;
-    D_001FC450.f20 = D_001FC450.tex_base + 0x1C00;
-    D_L39_00240300.width = D_00228580.display_width;
-    D_L39_00240300.height = D_00228580.display_height;
-    D_L39_00240300.half_width = D_L39_00240300.width >> 1;
-    D_L39_00240300.half_height = D_L39_00240300.height >> 1;
-    D_L39_00240300.left = (0x800 - D_L39_00240300.half_width) << 4;
-    D_L39_00240300.top = (0x800 - D_L39_00240300.half_height) << 4;
-    D_L39_00240300.right = (D_L39_00240300.half_width + 0x800) << 4;
-    D_L39_00240300.bottom = (D_L39_00240300.half_height + 0x800) << 4;
-    D_L39_0025D6C0.scissor.x0 = 0;
-    D_L39_0025D6C0.scissor.x1 = D_L39_00240300.width - 1;
-    D_L39_0025D6C0.scissor.y0 = 0;
-    D_L39_0025D6C0.scissor.y1 = D_L39_00240300.height - 1;
-    frame = (D_001FC450.frame >> 13) | ((unsigned long)(D_L39_00240300.width >> 6) << 16);
-    D_001A40D0.frame1 = frame;
-    zbuf = (D_001FC450.zbuffer >> 13) | 0x1000000;
-    D_001A40D0.frame2 = frame;
-    D_001A40D0.xyoffset1 = D_L39_00240300.left | ((unsigned long)D_L39_00240300.top << 32);
-    D_001A40D0.zbuf1 = zbuf;
-    D_001A40D0.zbuf2 = zbuf;
-    D_001A40D0.xyoffset2 = D_L39_00240300.left | ((unsigned long)D_L39_00240300.top << 32);
-    D_L39_002411B0[2] = D_L39_0025D6C0.scissor.x0 | ((unsigned long)D_L39_0025D6C0.scissor.x1 << 16) | ((unsigned long)D_L39_0025D6C0.scissor.y0 << 32) | ((unsigned long)D_L39_0025D6C0.scissor.y1 << 48);
-    D_001A4310[0] = zbuf | ((unsigned long)0x8000 << 17);
-    D_001A42A0[0] = zbuf;
-    D_L39_002411B0[4] = D_L39_0025D6C0.scissor.x0 | ((unsigned long)D_L39_0025D6C0.scissor.x1 << 16) | ((unsigned long)D_L39_0025D6C0.scissor.y0 << 32) | ((unsigned long)D_L39_0025D6C0.scissor.y1 << 48);
+    mp_vram_layout.f10 = mp_vram_layout.tex_base;
+    mp_vram_layout.f14 = mp_vram_layout.tex_base + 0x1000;
+    mp_vram_layout.f18 = mp_vram_layout.tex_base + 0x1400;
+    mp_vram_layout.f1C = mp_vram_layout.tex_base + 0x1800;
+    mp_vram_layout.f20 = mp_vram_layout.tex_base + 0x1C00;
+    screen_width_l39.width = mp_video_state.display_width;
+    screen_width_l39.height = mp_video_state.display_height;
+    screen_width_l39.half_width = screen_width_l39.width >> 1;
+    screen_width_l39.half_height = screen_width_l39.height >> 1;
+    screen_width_l39.left = (0x800 - screen_width_l39.half_width) << 4;
+    screen_width_l39.top = (0x800 - screen_width_l39.half_height) << 4;
+    screen_width_l39.right = (screen_width_l39.half_width + 0x800) << 4;
+    screen_width_l39.bottom = (screen_width_l39.half_height + 0x800) << 4;
+    mp_view_context.scissor.x0 = 0;
+    mp_view_context.scissor.x1 = screen_width_l39.width - 1;
+    mp_view_context.scissor.y0 = 0;
+    mp_view_context.scissor.y1 = screen_width_l39.height - 1;
+    frame = (mp_vram_layout.frame >> 13) | ((unsigned long)(screen_width_l39.width >> 6) << 16);
+    mp_draw_environment_packet.frame1 = frame;
+    zbuf = (mp_vram_layout.zbuffer >> 13) | 0x1000000;
+    mp_draw_environment_packet.frame2 = frame;
+    mp_draw_environment_packet.xyoffset1 = screen_width_l39.left | ((unsigned long)screen_width_l39.top << 32);
+    mp_draw_environment_packet.zbuf1 = zbuf;
+    mp_draw_environment_packet.zbuf2 = zbuf;
+    mp_draw_environment_packet.xyoffset2 = screen_width_l39.left | ((unsigned long)screen_width_l39.top << 32);
+    scissor_packet_mp[2] = mp_view_context.scissor.x0 | ((unsigned long)mp_view_context.scissor.x1 << 16) | ((unsigned long)mp_view_context.scissor.y0 << 32) | ((unsigned long)mp_view_context.scissor.y1 << 48);
+    mp_masked_depth_buffer[0] = zbuf | ((unsigned long)0x8000 << 17);
+    mp_writable_depth_buffer[0] = zbuf;
+    scissor_packet_mp[4] = mp_view_context.scissor.x0 | ((unsigned long)mp_view_context.scissor.x1 << 16) | ((unsigned long)mp_view_context.scissor.y0 << 32) | ((unsigned long)mp_view_context.scissor.y1 << 48);
     if (clear) {
-        D_L39_002402F0 = D_001FC450.tex_base;
-        D_L39_002402F4 = D_001FC450.tex_base;
-        func_001264E0(0);
-        func_001331A0(0, 0);
-        func_001264E0(0);
-        func_L39_00597E70();
-        func_00392350(0);
-        func_001264E0(0);
-        func_001331A0(0, 0);
-        func_L39_00597E48();
-        func_0038CB78(D_L39_0025F7C0, 0, 0x1000);
-        block_count = (D_00228580.storage_width * D_00228580.storage_height) >> 10;
+        vram_alloc_next_mp = mp_vram_layout.tex_base;
+        texture_allocation_base_mp = mp_vram_layout.tex_base;
+        mp_flush_cache(0);
+        sce_gs_sync_path(0, 0);
+        mp_flush_cache(0);
+        gfx_put_draw_env_mp();
+        queue_clear_packet(0);
+        mp_flush_cache(0);
+        sce_gs_sync_path(0, 0);
+        draw_env_put_mp();
+        fill_words(vram_upload_buffer_mp, 0, 0x1000);
+        block_count = (mp_video_state.storage_width * mp_video_state.storage_height) >> 10;
         for (i = 0; i < block_count; i++) {
-            func_00139EA0(&load_image, i << 4, 1, 0, 0, 0, 32, 32);
-            func_001264E0(0);
-            func_0013A1C8(&load_image, D_L39_0025F7C0);
-            func_001331A0(0, 0);
+            sce_gs_set_def_load_image(&load_image, i << 4, 1, 0, 0, 0, 32, 32);
+            mp_flush_cache(0);
+            sce_gs_exec_load_image(&load_image, vram_upload_buffer_mp);
+            sce_gs_sync_path(0, 0);
         }
     }
-    func_003D9338();
+    screen_effects_init();
 }
 /* localdecomp:end func_L39_00587A30 */

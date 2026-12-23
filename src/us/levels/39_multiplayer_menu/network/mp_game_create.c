@@ -1,29 +1,31 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006D3A30 (src/levels/39_multiplayer_menu/L39_006D3A30.c) */
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 void *func_001206F4(void *, void *);
 long func_0012DCB0(void);
 long func_00130760(long, long);
 void func_00195500(void);
-s32 func_L39_006D5F80(u8 *);
+s32 net_request_check_timeout_us(u8 *);
 extern void *func_001206F4(void *, void *);
 void func_0014B008(void *);
 extern void func_0011D534(void *, s32, s32);
 extern void *func_001206F4(void *, void *);
 extern void func_0014B008(void *);
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
 void func_0011D534(void *, s32, s32);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern s32 func_00183CCC(void);
-extern void func_L39_005945F0(s32, s32, s32);
+extern void text_to_utf8_n(s32, s32, s32);
 extern void func_00195500(void);
-extern u8 D_001A5E50[];
-extern s32 func_L39_006D5F80(u8 *);
+extern u8 mp_network_state_us[];
+extern s32 net_request_check_timeout_us(u8 *);
 
 /* localdecomp:start func_L39_006D12A8 */
 typedef struct {
@@ -42,7 +44,7 @@ typedef struct {
     s32 *f38;
     u8 pad3C[0x14];
     void *f50;
-} G_006D3A30;
+} CreateLobby;
 
 typedef struct {
     u8 pad0;
@@ -51,7 +53,7 @@ typedef struct {
     u8 f3;
     u8 pad4[0xD];
     u8 f11;
-} A_006D3A30;
+} CreateState;
 
 typedef struct {
     u8 name[0x20];
@@ -65,7 +67,7 @@ typedef struct {
     s32 f178;
     s32 f17C;
     s32 f180;
-} E_006D3A30;
+} CreateGameInfo;
 
 typedef struct {
     u8 name[0x140];
@@ -80,7 +82,7 @@ typedef struct {
     s32 f180;
     s32 f184;
     s32 f188;
-} P_006D3A30;
+} CreateSettings;
 
 typedef struct {
     u8 pad0[4];
@@ -145,46 +147,46 @@ typedef struct {
     s32 fC;
     u8 pad10[0x10];
     s32 f20;
-} N_006D3A30;
-extern N_006D3A30 D_L39_002407A8 __attribute__((section(".sdata")));
+} CreateRoomOptions;
+extern CreateRoomOptions mp_match_rules_us __attribute__((section(".sdata")));
 __asm__(".extern D_L39_002417C0, 16");
-extern u8 *D_L39_002417C0;
-extern u8 D_L39_00249DC0[];
-extern u8 D_L39_00249DC8[];
-extern u8 D_001A5E50[];
+extern u8 *mp_match_settings_ptr_us;
+extern u8 mp_guest_name_format_us[];
+extern u8 mp_guest_long_name_format_us[];
+extern u8 mp_network_state_us[];
 __asm__(".extern D_L39_0024D860, 16");
-extern void *D_L39_0024D860;
-extern u16 D_L39_00249DB8[];
-s32 func_L39_006D1A00(u8 *);
-s32 func_L39_006D1928(void);
+extern void *mp_lobby_context_us;
+extern u16 mp_game_message_id_us[];
+s32 mp_game_request_info_us(u8 *);
+s32 mp_game_leave_us(void);
 
-s32 func_L39_006C9968(s32, P_006D3A30 *);
-s32 func_L39_006D25C0();
+s32 mp_game_settings_extract_request(s32, CreateSettings *);
+s32 mp_game_drain_queries_us();
 s32 func_0019B708(void);
 s32 func_00120048(u8 *, u8 *, ...);
-s32 func_L39_006D0D50(A_006D3A30 *, s32, void *, s32, s32, s32);
-s32 func_L39_006D5F80(u8 *);
+s32 mp_game_join_us(CreateState *, s32, void *, s32, s32, s32);
+s32 net_request_check_timeout_us(u8 *);
 extern void func_0011D534(void *, s32, s32);
 s32 func_00183CCC(void);
 s32 func_00120884(void *);
 s32 func_0017E788(void *, void *, s32);
-void func_L39_006D18A8();
+void mp_game_create_reply_us();
 void func_00195500(void);
 void func_0019B728(s32);
 void func_00196558(void);
 s32 func_00195900(void);
 void func_0014AD08(s32, s32, s32, s32, s32, void *);
-void func_00196470(P_006D3A30 *, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_00196470(CreateSettings *, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_00196568(s32);
 s32 func_001205B0(void *, void *);
 void func_0019BFF8(s32);
 void func_0019CB68(s32);
 
-s32 func_L39_006D12A8(A_006D3A30 *arg0, P_006D3A30 *arg1, s32 arg2, s32 arg3) {
-    G_006D3A30 *g;
-    G_006D3A30 *h;
+s32 mp_game_create_us(CreateState *arg0, CreateSettings *arg1, s32 arg2, s32 arg3) {
+    CreateLobby *g;
+    CreateLobby *h;
     D_006D3A30 *p;
-    E_006D3A30 *ent;
+    CreateGameInfo *ent;
     void *name;
     u8 *q;
     s32 ok;
@@ -194,27 +196,27 @@ s32 func_L39_006D12A8(A_006D3A30 *arg0, P_006D3A30 *arg1, s32 arg2, s32 arg3) {
     u16 y;
     B_006D3A30 buf;
 
-    ok = func_L39_006D25C0(arg0);
+    ok = mp_game_drain_queries_us(arg0);
     if (ok == 0) {
         return 0;
     }
     arg0->f2 = 0;
     arg0->f11 = 0;
-    h = (G_006D3A30 *)D_L39_0024D860;
-    D_L39_002407A8.f0 = func_L39_006C9968(0x11, arg1);
-    D_L39_002407A8.f4 = func_L39_006C9968(0xC, arg1);
-    D_L39_002407A8.fC = func_L39_006C9968(0x16, arg1);
-    if (D_L39_002407A8.f4 == 2) {
-        arg3 = *h->f38 != func_L39_006C9968(0xD, arg1);
+    h = (CreateLobby *)mp_lobby_context_us;
+    mp_match_rules_us.f0 = mp_game_settings_extract_request(0x11, arg1);
+    mp_match_rules_us.f4 = mp_game_settings_extract_request(0xC, arg1);
+    mp_match_rules_us.fC = mp_game_settings_extract_request(0x16, arg1);
+    if (mp_match_rules_us.f4 == 2) {
+        arg3 = *h->f38 != mp_game_settings_extract_request(0xD, arg1);
     }
-    g = (G_006D3A30 *)D_L39_0024D860;
+    g = (CreateLobby *)mp_lobby_context_us;
     name = g->f50;
     func_0011D534(&buf, 0, 0xD4);
     buf.a.f28 = func_00183CCC();
     buf.a.f34 = arg1->f16C;
-    buf.a.fCC = ((D_006D3A30 *)D_001A5E50)->f2C8 ? 4 : 0;
-    func_L39_005945F0((s32)buf.a.f38, (s32)arg1, func_00120884(arg1));
-    func_L39_005945F0((s32)buf.a.f78, (s32)arg1->f140, func_00120884(arg1->f140));
+    buf.a.fCC = ((D_006D3A30 *)mp_network_state_us)->f2C8 ? 4 : 0;
+    text_to_utf8_n((s32)buf.a.f38, (s32)arg1, func_00120884(arg1));
+    text_to_utf8_n((s32)buf.a.f78, (s32)arg1->f140, func_00120884(arg1->f140));
     buf.a.fC0 = arg1->f178;
     buf.a.fC4 = arg1->f17C;
     buf.a.fC8 = arg1->f180;
@@ -223,11 +225,11 @@ s32 func_L39_006D12A8(A_006D3A30 *arg0, P_006D3A30 *arg1, s32 arg2, s32 arg3) {
     buf.a.fB8 = arg1->f170;
     buf.a.fBC = arg1->f174;
     func_001206F4(buf.a.f15, name);
-    buf.a.f0 = D_L39_00249DB8[0];
+    buf.a.f0 = mp_game_message_id_us[0];
     arg0->f1 = 1;
     g->f1 = 1;
     g->f8 = (s32)func_00130760(func_0012DCB0(), 0x24000);
-    if (func_0017E788(&buf, func_L39_006D18A8, 0) != 0) {
+    if (func_0017E788(&buf, mp_game_create_reply_us, 0) != 0) {
         arg0->f1 = 0;
         g->f10 = 0x29;
         if (g->f14 == 0) {
@@ -239,7 +241,7 @@ s32 func_L39_006D12A8(A_006D3A30 *arg0, P_006D3A30 *arg1, s32 arg2, s32 arg3) {
         g->f1C = 1;
         func_00195500();
         g->f1C = 0;
-        if (func_L39_006D5F80((u8 *)g) == 0) {
+        if (net_request_check_timeout_us((u8 *)g) == 0) {
             ok = 0;
             break;
         }
@@ -253,11 +255,11 @@ s32 func_L39_006D12A8(A_006D3A30 *arg0, P_006D3A30 *arg1, s32 arg2, s32 arg3) {
     if (ok == 0) {
         goto fail;
     }
-    ok = func_L39_006D0D50(arg0, func_0019B708(), arg1->f140, arg2, arg3, buf.a.fCC);
+    ok = mp_game_join_us(arg0, func_0019B708(), arg1->f140, arg2, arg3, buf.a.fCC);
     if (ok == 0) {
         goto fail;
     }
-    p = (D_006D3A30 *)D_001A5E50;
+    p = (D_006D3A30 *)mp_network_state_us;
     func_0019B728(1);
     func_00196558();
     p->fC = arg2;
@@ -268,10 +270,10 @@ s32 func_L39_006D12A8(A_006D3A30 *arg0, P_006D3A30 *arg1, s32 arg2, s32 arg3) {
     p->f13C = arg1->f188;
     p->f140 = arg1->f184;
     p->f144 = arg1->f188;
-    p->f14 = func_L39_006C9968(0x10, arg1) + 0x27;
+    p->f14 = mp_game_settings_extract_request(0x10, arg1) + 0x27;
     func_001206F4(p->fFE, arg1->f140);
-    if (D_L39_002417C0 != 0) {
-        *(u16 *)(D_L39_002417C0 + 0x17C) = p->f14;
+    if (mp_match_settings_ptr_us != 0) {
+        *(u16 *)(mp_match_settings_ptr_us + 0x17C) = p->f14;
     }
     if (p->f17C != 0) {
         if (func_00195900() != 0) {
@@ -292,24 +294,24 @@ s32 func_L39_006D12A8(A_006D3A30 *arg0, P_006D3A30 *arg1, s32 arg2, s32 arg3) {
     buf.b.f2E = y;
     func_001206F4(buf.b.f30, q);
     if ((u32)func_00120884(q) < 0xA) {
-        func_00120048(buf.b.f40, D_L39_00249DC0, q, 2);
+        func_00120048(buf.b.f40, mp_guest_name_format_us, q, 2);
     } else {
-        func_00120048(buf.b.f40, D_L39_00249DC8, q, 2);
+        func_00120048(buf.b.f40, mp_guest_long_name_format_us, q, 2);
     }
-    func_0014AD08(0x50, ((D_006D3A30 *)D_001A5E50)->f4, -1, D_L39_002407A8.f20, 0x58, &buf);
+    func_0014AD08(0x50, ((D_006D3A30 *)mp_network_state_us)->f4, -1, mp_match_rules_us.f20, 0x58, &buf);
     func_00196470(arg1, arg1->f168, arg1->f164, arg1->f16C, arg1->f170, arg1->f174, arg1->f178, arg1->f17C, arg1->f180);
     func_0014B008(&handle);
     ok = func_00196568(handle);
     if (ok == 0) {
         goto fail;
     }
-    ent = arg0->f2 ? (E_006D3A30 *)((u8 *)arg0 + 0xE4) : 0;
+    ent = arg0->f2 ? (CreateGameInfo *)((u8 *)arg0 + 0xE4) : 0;
     i = 0;
-    func_L39_005945F0((s32)&buf, (s32)arg1, func_00120884(arg1));
+    text_to_utf8_n((s32)&buf, (s32)arg1, func_00120884(arg1));
     while (ent == 0 || func_001205B0(ent->f134, &buf) != 0) {
         i++;
         if (arg0->f3 == 0) {
-            ok = func_L39_006D1A00((u8 *)arg0);
+            ok = mp_game_request_info_us((u8 *)arg0);
         } else {
             h->f1 = 1;
             h->f8 = (s32)func_00130760(func_0012DCB0(), 0x24000);
@@ -318,13 +320,13 @@ s32 func_L39_006D12A8(A_006D3A30 *arg0, P_006D3A30 *arg1, s32 arg2, s32 arg3) {
             h->f1C = 1;
             func_00195500();
             h->f1C = 0;
-            if (func_L39_006D5F80((u8 *)h) == 0) {
+            if (net_request_check_timeout_us((u8 *)h) == 0) {
                 ok = 0;
                 break;
             }
         }
         h->f1 = 0;
-        ent = arg0->f2 ? (E_006D3A30 *)((u8 *)arg0 + 0xE4) : 0;
+        ent = arg0->f2 ? (CreateGameInfo *)((u8 *)arg0 + 0xE4) : 0;
         if (ent != 0 && (ent->f180 != arg1->f180 || ent->f17C != arg1->f17C
                 || ent->f178 != arg1->f178 || ent->f2C != arg1->f170
                 || ent->f174 != arg1->f174 || ent->f28 != arg1->f16C
@@ -342,7 +344,7 @@ s32 func_L39_006D12A8(A_006D3A30 *arg0, P_006D3A30 *arg1, s32 arg2, s32 arg3) {
     }
     if (ok == 0) {
 fail:
-        ((s32 (*)(A_006D3A30 *))func_L39_006D1928)(arg0);
+        ((s32 (*)(CreateState *))mp_game_leave_us)(arg0);
         return ok;
     }
     func_0019BFF8(6);

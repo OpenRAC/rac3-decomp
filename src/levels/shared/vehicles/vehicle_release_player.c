@@ -1,19 +1,22 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/vehicles/vehicle_release_player.h"
 
 typedef struct { u8 pad[0x2D8]; s32 driver; s32 gunner; u8 pad2E0[0x2F8 - 0x2E0]; s32 flags; } X_006683F8;
 typedef struct { u8 pad[0x2528]; X_006683F8 *vehicle; u8 pad2[0x254C - 0x252C]; s32 seat_state; } P_006683F8;
 
 /* declared by functions of L39_00666F88.c, which this file was cut from */
-extern s32 D_L39_002461F8;
-extern char D_L39_00337700[];
+extern s32 mp_vehicle_count;
+extern char mp_vehicles[];
 
 /* localdecomp:start func_L39_006683F8 */
-extern s32 D_001A5CD8[];
+extern s32 net_client_index[];
 
 /* Detaches a departing client's player from his vehicle and empties his seat. When this console
    is the next client after the departing one and the player was driving, the vehicle gets flags
    4 and 2 and loses 0x20. */
-void func_L39_006683F8(P_006683F8 *player, s32 next_client) {
+void vehicle_release_player(P_006683F8 *player, s32 next_client) {
     X_006683F8 *vehicle;
     s32 seat_state;
 
@@ -24,7 +27,7 @@ void func_L39_006683F8(P_006683F8 *player, s32 next_client) {
     seat_state = player->seat_state;
     if (seat_state == 5 || seat_state == 3) {
         vehicle->driver = 0;
-        if (D_001A5CD8[0] == next_client) {
+        if (net_client_index[0] == next_client) {
             player->vehicle->flags |= 4;
             player->vehicle->flags |= 2;
             player->vehicle->flags &= 0xFFFFFFDF;
@@ -48,12 +51,12 @@ typedef struct {
     s32 time;
     s32 uid;
     u8 flags;
-} Msg_006684A0;
+} VehicleStateMsg;
 
 typedef struct {
     u8 pad0[0x10];
     V4_006684A0 pos;
-} Mob_006684A0;
+} VehicleStateMoby;
 
 typedef struct {
     u8 pad0[0x1F0];
@@ -64,7 +67,7 @@ typedef struct {
     u8 pad230[0x80];
     V4_006684A0 v2B0;
     V4_006684A0 v2C0;
-    Mob_006684A0 *moby;
+    VehicleStateMoby *moby;
     u8 pad2D4[0xC];
     s32 w2E0;
     s32 w2E4;
@@ -74,11 +77,11 @@ typedef struct {
     u8 b301;
     u8 pad302[0x16];
     s32 blend_frames;
-} E_006684A0;
+} MpVehicle;
 
-/* func_L39_006685D8 is defined later in this file, returning a pointer to a typedef of its own
+/* `vehicle_find` is defined later in this file, returning a pointer to a typedef of its own
  * block (E_665D00), so it cannot be prototyped here under its name: an alias of it. */
-extern void *func_L39_006685D8_006684A0(s32);
+extern void *vehicle_find_006684A0(s32);
 
 /* Copies three floats from s into the vector d and sets its w to 0. */
 static __inline__ void Set_006684A0(V4_006684A0 *dst, f32 *src) {
@@ -91,9 +94,9 @@ static __inline__ void Set_006684A0(V4_006684A0 *dst, f32 *src) {
 /* Applies a received vehicle state message: an aim-only message stores the aim vector, otherwise
    it stores the target position and angles and marks them new, to snap (flag 1) or to blend the
    position over 25 frames (flag 2). */
-void func_L39_006684A0(void *packet) {
-    Msg_006684A0 *msg = packet;
-    E_006684A0 *vehicle = (E_006684A0 *)func_L39_006685D8_006684A0(msg->uid);
+void vehicle_receive_state(void *packet) {
+    VehicleStateMsg *msg = packet;
+    MpVehicle *vehicle = (MpVehicle *)vehicle_find_006684A0(msg->uid);
     u8 msg_flags;
     s32 flags;
 
@@ -135,14 +138,14 @@ void func_L39_006684A0(void *packet) {
 /* localdecomp:end func_L39_006684A0 */
 
 /* localdecomp:start func_L39_006685D8 */
-extern char D_L39_00337700[];
-typedef struct { s32 id; u8 p4[0x2CC]; s32 w2D0; u8 p2D4[0x340 - 0x2D4]; } E_665D00;
-extern s32 D_L39_002461F8;
+extern char mp_vehicles[];
+typedef struct { s32 id; u8 p4[0x2CC]; s32 w2D0; u8 p2D4[0x340 - 0x2D4]; } MpVehicleEntry;
+extern s32 mp_vehicle_count;
 /* Returns the vehicle with the given UID, or 0. */
-E_665D00 *func_L39_006685D8(s32 uid) {
+MpVehicleEntry *vehicle_find(s32 uid) {
     s32 i;
-    for (i = 0; i < D_L39_002461F8; i++) {
-        if (((E_665D00 *)&D_L39_00337700)[i].id == uid) return &((E_665D00 *)&D_L39_00337700)[i];
+    for (i = 0; i < mp_vehicle_count; i++) {
+        if (((MpVehicleEntry *)&mp_vehicles)[i].id == uid) return &((MpVehicleEntry *)&mp_vehicles)[i];
     }
     return 0;
 }

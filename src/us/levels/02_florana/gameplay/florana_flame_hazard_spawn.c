@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
 
 /* NTSC-U counterpart of func_L02_003A23C8 (src/levels/02_florana/L02_003A0EE8.c): 0.0314159 -> 0.0261799; 0.125664 -> 0.10472; 100 -> 120; 0.00392 -> 0.00272222; 50 -> 60 */
 /* localdecomp:start func_L02_003A05E8 */
@@ -17,7 +18,7 @@ extern void func_003C7C38(O_3A23C8 *o);
 
 /* Spawns a moby (class 0x1976) with a timer of 120, a random turn rate and a colour, and places it
  * at one of three fixed positions chosen by arg0, with arg1 (0 or 1) selecting the near or far set. */
-void func_L02_003A05E8(int arg0, int arg1) {
+void florana_flame_hazard_spawn(int arg0, int arg1) {
     O_3A23C8 *o;
     P_3A23C8 *p;
     V4_3A23C8 t;

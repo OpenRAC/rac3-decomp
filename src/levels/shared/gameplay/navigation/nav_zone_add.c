@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/level_40.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/navigation/nav_zone_add.h"
 
 typedef int u128_48EF48 __attribute__((mode(TI)));
 typedef struct {
@@ -7,25 +10,25 @@ typedef struct {
     f32 x14;
     f32 x18;
     s32 x1C;
-} E_48EF48;
+} NavZone;
 
 /* localdecomp:start func_L40_00490E98 */
 
 
-extern void func_L01_004A0A78_00490E98(void *);
-extern s32 D_L40_00248624;
-extern u8 D_L40_002433D8[];
-extern E_48EF48 D_L40_002916E0[];
+extern void options_menu_open_stub(void *);
+extern s32 nav_zone_count;
+extern u8 nav_zone_full_message[];
+extern NavZone nav_zone_table[];
 
-/* nav_zone_add: adds a circular zone to the list D_L40_002916E0 (128 entries; func_L01_004A0A78
+/* nav_zone_add: adds a circular zone to the list `nav_zone_table` (128 entries; `options_menu_open_stub`
    is called when it is full): a position and three floats. The callers pass a fifth of the size
    as the radius. Returns the entry's id word. */
-s32 func_L40_00490E98(u128_48EF48 *pos, f32 radius, f32 size, f32 f14) {
-    E_48EF48 *zone;
-    if (D_L40_00248624 >= 128) {
-        func_L01_004A0A78_00490E98(D_L40_002433D8);
+s32 nav_zone_add(u128_48EF48 *pos, f32 radius, f32 size, f32 f14) {
+    NavZone *zone;
+    if (nav_zone_count >= 128) {
+        options_menu_open_stub(nav_zone_full_message);
     }
-    zone = &D_L40_002916E0[D_L40_00248624++];
+    zone = &nav_zone_table[nav_zone_count++];
     zone->pos = *pos;
     zone->x10 = radius;
     zone->x14 = size;

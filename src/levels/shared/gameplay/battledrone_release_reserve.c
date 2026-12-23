@@ -1,4 +1,12 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_14.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_14.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l14_001df71c.h"
+#include "names/levels/single/d_l14_001df758.h"
+#include "names/levels/single/d_l14_0021cce0.h"
 
 typedef struct {
     u8 p00[0x10];
@@ -20,7 +28,7 @@ typedef struct {
     u8 mode;
     u8 p96[2];
     s32 w98;
-} Moby_0035E1C0;
+} BattleDroneMoby;
 typedef struct {
     u8 p00[0x30];
     f32 health;
@@ -59,24 +67,24 @@ typedef struct {
     u8 p324[4];
     s32 in_reserve;
     s32 released_by;
-} Vars_0035E1C0;
+} BattleDroneVars;
 
 /* localdecomp:start func_L14_0035E0E8 */
-extern u16 *D_L14_0021CCE0[];
-extern u8 *D_L14_001DF71C;
+extern u16 *moby_groups[];
+extern u8 *moby_array;
 __asm__(".extern D_L14_001DF71C, 16");
-extern s32 D_L14_001DF758;
+extern s32 moby_group_total;
 
 /* Wakes one reserve member of the dying moby's group: the first of the same class that is
    waiting is told who died, stops waiting and is made visible. */
-void func_L14_0035E0E8(u8 *moby) {
+void battledrone_release_reserve(u8 *moby) {
     u16 *member;
     u8 *other;
     if (moby[0x21] == 0xFF) return;
-    member = D_L14_0021CCE0[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= D_L14_001DF758 && member != 0 &&
-           ((s16)member[-1] >= 0 || member == D_L14_0021CCE0[moby[0x21]])) {
-        other = D_L14_001DF71C + ((*member & 0x7FFF) << 8);
+    member = moby_groups[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= moby_group_total && member != 0 &&
+           ((s16)member[-1] >= 0 || member == moby_groups[moby[0x21]])) {
+        other = moby_array + ((*member & 0x7FFF) << 8);
         if (other == 0) break;
         member++;
         if (*(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA)) {
@@ -97,150 +105,150 @@ void func_L14_0035E0E8(u8 *moby) {
 
 
 __asm__(".extern D_L14_001DF71C, 16");
-extern u8 *D_L14_001DF71C;
-extern s32 D_L14_001DF240;
-extern u8 *D_L14_0021DF80[];
-extern u8 D_L14_001D66B0;
+extern u8 *moby_array;
+extern s32 frame_counter;
+extern u8 *path_table[];
+extern u8 zero_vector;
 
-extern s32 func_L14_0035F2F8(u8*a0);
-extern void func_L14_0035E0E8(u8*a0);
-extern s32 func_L14_0035F928(Moby_0035E1C0 *);
-extern void func_L14_0035F7B8(Moby_0035E1C0 *);
-extern s32 func_0038CAD0(void *);
-extern void func_003C2880(void *);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern s32 func_L01_00454370(void *, void *);
-extern void func_L02_003516A8(void *);
+extern s32 battledrone_perceive(u8*a0);
+extern void battledrone_release_reserve(u8*a0);
+extern s32 battledrone_has_clear_shot(BattleDroneMoby *);
+extern void battledrone_tick(BattleDroneMoby *);
+extern s32 timer_tick(void *);
+extern void moby_remove(void *);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern s32 enemy_knockback_update(void *, void *);
+extern void moby_killed_default(void *);
 extern s32 func_L01_00451FE0(void *, s32, u8 *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
-extern void func_003A52A0(s32, s32, void *);
-extern s32 func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382468(s32);
-extern void func_L01_004AA7E8(void *, s32);
-extern void func_L01_00409598(void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
-extern f32 func_003C3D30(void *, s32, void *, f32);
-extern f32 *func_00382348(void *);
-extern void func_L01_0045A748(void *, void *);
-extern f32 func_0038D160(f32, f32);
-extern s32 func_L01_0045BD10(void *, f32);
-extern f32 func_0038CF38(void *, void *);
-extern s32 func_L01_0045BDE8(void *, s32);
-extern s32 func_L01_0044E1B8(void *, f32);
-extern void func_003C2F58(void *, s32, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_L09_00350968(void *, f32, void *, void *, s32);
-extern s32 func_L01_004561B8(void *);
-extern f32 func_00382538(void);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
-extern void func_L01_00451388(void *, void *, void *, f32);
-extern void func_L01_0045C150(void *, void *, s32, s32);
+extern void moby_play_sound(s32, s32, void *);
+extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern void moby_sounds_stop(void *, s32);
+extern void teleport_fade_start(void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
+extern f32 raycast_down_height_front(void *, s32, void *, f32);
+extern f32 *moby_damage_record(void *);
+extern void walker_step_facing_point(void *, void *);
+extern f32 fast_atan2(f32, f32);
+extern s32 walker_turn_towards(void *, f32);
+extern f32 vec_distance_xy(void *, void *);
+extern s32 walker_follow_path_by_index(void *, s32);
+extern s32 anim_frame_reached(void *, f32);
+extern void moby_point_position(void *, s32, void *);
+extern void vec_set_length(void *, void *, f32);
+extern s32 enemy_streak_shot_spawn(void *, f32, void *, void *, s32);
+extern s32 moby_state_entered(void *);
+extern f32 rand_angle(void);
+extern f32 rand_range(f32, f32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_offset_along_gravity(void *, void *, void *, f32);
+extern void walker_set_path(void *, void *, s32, s32);
 
 /* Per-frame update of the battle drone. The mode reacts to seeing or losing a target, hits and
    release from reserve; the state then runs the behavior: idling, walking to a point or along a
    path, wandering around its spot and shooting at the target when it has a clear line. */
-void func_L14_0035E1C0(Moby_0035E1C0 *moby) {
-    Vars_0035E1C0 *pvars = moby->pvars;
+void battledrone_update(BattleDroneMoby *moby) {
+    BattleDroneVars *pvars = moby->pvars;
     vu0_v4 muzzle_pos;
     vu0_v4 shot_velocity;
 
-    if (func_L14_0035F2F8(moby)) {
-        func_003C2880(moby);
+    if (battledrone_perceive(moby)) {
+        moby_remove(moby);
         return;
     }
     switch (moby->mode) {
     case 0:
-        if (pvars->s234 == 1 && func_0038CAD0(&pvars->t2DC)) {
-            func_L01_004450F0(moby, 3, 2);
+        if (pvars->s234 == 1 && timer_tick(&pvars->t2DC)) {
+            moby_set_state(moby, 3, 2);
             if (pvars->approach_path != -1) {
-                func_L01_004450F0(moby, 6, -1);
+                moby_set_state(moby, 6, -1);
                 if (pvars->f2F0 != 0 && moby->target_anim != 5) {
-                    func_003C3A10(moby, 5, 0, 6);
+                    moby_anim_blend(moby, 5, 0, 6);
                 }
             } else {
                 if (moby->target_anim != 5) {
-                    func_003C3A10(moby, 5, 0, 6);
+                    moby_anim_blend(moby, 5, 0, 6);
                 }
-                func_L01_004450F0(moby, 4, -1);
+                moby_set_state(moby, 4, -1);
             }
             break;
         }
-        if (pvars->f2E0 != 0 && func_0038CAD0(&pvars->t2DC)) {
+        if (pvars->f2E0 != 0 && timer_tick(&pvars->t2DC)) {
             pvars->f2E0 = 0;
             if (pvars->f2D4 < 250) {
-                pvars->f2D4 = (func_00382498(0x1E0, 600) * 5 + 2) / 6;
+                pvars->f2D4 = (rand_int(0x1E0, 600) * 5 + 2) / 6;
             }
         }
         break;
     case 1:
         if (pvars->s234 == 1) {
-            func_L01_004450F0(moby, 3, 2);
+            moby_set_state(moby, 3, 2);
             if (pvars->approach_path != -1) {
-                func_L01_004450F0(moby, 6, -1);
+                moby_set_state(moby, 6, -1);
                 if (pvars->f2F0 != 0 && moby->target_anim != 5) {
-                    func_003C3A10(moby, 5, 0, 6);
+                    moby_anim_blend(moby, 5, 0, 6);
                 }
             } else {
                 if (moby->target_anim != 5) {
-                    func_003C3A10(moby, 5, 0, 6);
+                    moby_anim_blend(moby, 5, 0, 6);
                 }
-                func_L01_004450F0(moby, 4, -1);
+                moby_set_state(moby, 4, -1);
             }
         }
         break;
     case 2:
         if (pvars->s234 != 1) {
             if (moby->target_anim != 0) {
-                func_003C3A10(moby, 0, 0, 8);
+                moby_anim_blend(moby, 0, 0, 8);
             }
-            func_L01_004450F0(moby, 2, 1);
-            pvars->f2D4 = (func_00382498(0x244, 600) * 5 + 2) / 6;
+            moby_set_state(moby, 2, 1);
+            pvars->f2D4 = (rand_int(0x244, 600) * 5 + 2) / 6;
         }
         break;
     case 3: {
-        s32 knockback_flags = func_L01_00454370(moby, pvars->v160);
+        s32 knockback_flags = enemy_knockback_update(moby, pvars->v160);
         s32 path_index;
         if ((knockback_flags & 1) || pvars->health <= 0.0f) {
-            func_L02_003516A8(moby);
-            func_L14_0035E0E8(moby);
-            func_L01_00451FE0(moby, 0x7FFF, &D_L14_001D66B0, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
-            func_003A52A0(0xE, 0, moby);
-            func_L01_003303B8(&moby->x10, 0, 3, 3, 3, 5, 3, 0, 0.85f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_003C2880(moby);
+            moby_killed_default(moby);
+            battledrone_release_reserve(moby);
+            func_L01_00451FE0(moby, 0x7FFF, &zero_vector, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
+            moby_play_sound(0xE, 0, moby);
+            explosion_spawn(&moby->x10, 0, 3, 3, 3, 5, 3, 0, 0.85f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
+            moby_remove(moby);
             return;
         }
         if (knockback_flags & 2) {
             if (pvars->s234 == 1) {
                 if (moby->target_anim != 0) {
-                    func_003C3A10(moby, 0, 0, 8);
+                    moby_anim_blend(moby, 0, 0, 8);
                 }
                 path_index = pvars->approach_path;
                 if (path_index != -1) {
-                    func_L01_004450F0(moby, 6, 2);
+                    moby_set_state(moby, 6, 2);
                     if (pvars->f2F0 != 0 && moby->target_anim != 5) {
-                        func_003C3A10(moby, 5, 0, 6);
+                        moby_anim_blend(moby, 5, 0, 6);
                     }
                 } else {
-                    func_L01_004450F0(moby, 4, 2);
+                    moby_set_state(moby, 4, 2);
                     if (moby->target_anim != 5) {
-                        func_003C3A10(moby, 5, 0, 8);
+                        moby_anim_blend(moby, 5, 0, 8);
                     }
                     if (pvars->patrol_path != path_index) {
                         if (moby->target_anim != 5) {
-                            func_003C3A10(moby, 5, 0, 8);
+                            moby_anim_blend(moby, 5, 0, 8);
                         }
-                        func_L01_004450F0(moby, 7, 2);
+                        moby_set_state(moby, 7, 2);
                     }
                 }
             } else {
                 if (moby->target_anim != 0) {
-                    func_003C3A10(moby, 0, 0, 8);
+                    moby_anim_blend(moby, 0, 0, 8);
                 }
-                func_L01_004450F0(moby, 2, 1);
-                pvars->f2D4 = (func_00382498(0x244, 600) * 5 + 2) / 6;
+                moby_set_state(moby, 2, 1);
+                pvars->f2D4 = (rand_int(0x244, 600) * 5 + 2) / 6;
             }
         }
         break;
@@ -248,29 +256,29 @@ void func_L14_0035E1C0(Moby_0035E1C0 *moby) {
     case 7:
         moby->w98 = 0;
         moby->flags34 = (moby->flags34 | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(moby, 1);
+        moby_sounds_stop(moby, 1);
         if (pvars->released_by != 0) {
             pvars->in_reserve = 0;
-            func_L01_004450F0(moby, 3, 2);
+            moby_set_state(moby, 3, 2);
             if (pvars->approach_path != -1) {
-                func_L01_004450F0(moby, 6, -1);
+                moby_set_state(moby, 6, -1);
                 if (pvars->f2F0 != 0 && moby->target_anim != 5) {
-                    func_003C3A10(moby, 5, 0, 6);
+                    moby_anim_blend(moby, 5, 0, 6);
                 }
             } else {
                 if (moby->target_anim != 5) {
-                    func_003C3A10(moby, 5, 0, 6);
+                    moby_anim_blend(moby, 5, 0, 6);
                 }
-                func_L01_004450F0(moby, 4, -1);
+                moby_set_state(moby, 4, -1);
             }
-            func_L01_00409598(moby, &moby->x10, (u8 *)moby + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
+            teleport_fade_start(moby, &moby->x10, (u8 *)moby + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
         }
         break;
     case 5:
         if (pvars->f2D0 == 2) {
-            func_L01_004450F0(moby, 1, 0);
+            moby_set_state(moby, 1, 0);
         } else {
-            f32 h = func_003C3D30(&moby->x10, 0, moby, 1.0f);
+            f32 h = raycast_down_height_front(&moby->x10, 0, moby, 1.0f);
             if (h > 0.0f) {
                 moby->z18 = h;
             }
@@ -284,267 +292,267 @@ void func_L14_0035E1C0(Moby_0035E1C0 *moby) {
     case 9:
         break;
     case 2:
-        if (moby->anim == 0 && func_00382468(100) == 0) {
+        if (moby->anim == 0 && rand_below(100) == 0) {
             if (moby->target_anim != 1) {
-                func_003C3A10(moby, 1, 0, 8);
+                moby_anim_blend(moby, 1, 0, 8);
             }
         }
         if (moby->anim == 1 && (moby->b60 & 2) && moby->target_anim != 0) {
-            func_003C3A10(moby, 0, 0, 8);
+            moby_anim_blend(moby, 0, 0, 8);
         }
         break;
     case 10:
-        if (D_L14_001DF240 >= 3) {
-            u8 *watched_moby = D_L14_001DF71C + (pvars->watched_moby_index << 8);
-            f32 *health_ptr = func_00382348(watched_moby);
+        if (frame_counter >= 3) {
+            u8 *watched_moby = moby_array + (pvars->watched_moby_index << 8);
+            f32 *health_ptr = moby_damage_record(watched_moby);
             if (watched_moby == 0 || watched_moby[0x20] == 0xFE || watched_moby[0x20] == 0xFD || *health_ptr <= 0.0f) {
-                func_L01_004450F0(moby, 1, 0);
-                func_L01_00409598(moby, &moby->x10, (u8 *)moby + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
+                moby_set_state(moby, 1, 0);
+                teleport_fade_start(moby, &moby->x10, (u8 *)moby + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
             }
         }
         break;
     case 3:
         if (pvars->f2E4 == 2) {
-            func_L01_0045A748(moby, pvars->target_pos);
+            walker_step_facing_point(moby, pvars->target_pos);
         } else {
-            func_L01_0045BD10(moby, func_0038D160(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
+            walker_turn_towards(moby, fast_atan2(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
         }
-        if (func_0038CF38(&moby->x10, pvars->target_pos) < 10.0f) {
+        if (vec_distance_xy(&moby->x10, pvars->target_pos) < 10.0f) {
             if (moby->target_anim != 5) {
-                func_003C3A10(moby, 5, 0, 8);
+                moby_anim_blend(moby, 5, 0, 8);
             }
-            func_L01_004450F0(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 6: {
-        u8 *path = D_L14_0021DF80[pvars->approach_path];
-        func_L01_0045BDE8(moby, pvars->approach_path);
-        if (func_0038CF38(&moby->x10, path + (*(s32 *)path << 4)) < (f32)pvars->f2E4 * 0.5f) {
+        u8 *path = path_table[pvars->approach_path];
+        walker_follow_path_by_index(moby, pvars->approach_path);
+        if (vec_distance_xy(&moby->x10, path + (*(s32 *)path << 4)) < (f32)pvars->f2E4 * 0.5f) {
             s32 five = 5;
-            func_L01_004450F0(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
             if (moby->target_anim != five) {
-                func_003C3A10(moby, 5, 0, 8);
+                moby_anim_blend(moby, 5, 0, 8);
             }
             if (pvars->patrol_path != -1) {
                 if (moby->target_anim != five) {
-                    func_003C3A10(moby, 5, 0, 8);
+                    moby_anim_blend(moby, 5, 0, 8);
                 }
-                func_L01_004450F0(moby, 7, -1);
+                moby_set_state(moby, 7, -1);
             }
         }
         if (moby->anim == 5) {
             pvars->fA8 |= 0x10;
-            func_L01_0045BD10(moby, func_0038D160(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
-            if (func_L14_0035F928(moby) && moby->target_anim != 6) {
-                func_003C3A10(moby, 6, 0, 2);
+            walker_turn_towards(moby, fast_atan2(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
+            if (battledrone_has_clear_shot(moby) && moby->target_anim != 6) {
+                moby_anim_blend(moby, 6, 0, 2);
             }
         }
         if (moby->anim == 6) {
             pvars->fA8 |= 0x10;
-            func_L01_0045BD10(moby, func_0038D160(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
-            if (func_L01_0044E1B8(moby, 1.0f)) {
-                func_003C2F58(moby, 0, &muzzle_pos);
+            walker_turn_towards(moby, fast_atan2(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
+            if (anim_frame_reached(moby, 1.0f)) {
+                moby_point_position(moby, 0, &muzzle_pos);
                 vec_sub_ab(&shot_velocity, pvars->target_pos, &muzzle_pos);
-                func_0038CF68(&shot_velocity, &shot_velocity, 0.3f);
-                func_L09_00350968(moby, (f32)pvars->b44, &shot_velocity, &muzzle_pos, 0);
+                vec_set_length(&shot_velocity, &shot_velocity, 0.3f);
+                enemy_streak_shot_spawn(moby, (f32)pvars->b44, &shot_velocity, &muzzle_pos, 0);
             }
             if ((moby->b60 & 2) && moby->target_anim != 5) {
-                func_003C3A10(moby, 5, 0, 2);
+                moby_anim_blend(moby, 5, 0, 2);
             }
         }
         break;
     }
     case 4:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             f32 h, k;
             *(vu0_q *)pvars->wander_center = *(vu0_q *)&moby->x10;
-            h = func_00382538();
-            k = func_003824E0(2.0f, 2.5f);
+            h = rand_angle();
+            k = rand_range(2.0f, 2.5f);
             qzero(pvars->wander_goal);
-            pvars->wander_goal[0] = func_0038D098(h) * k;
-            pvars->wander_goal[1] = func_0038D0B0(h) * k;
+            pvars->wander_goal[0] = fast_cos(h) * k;
+            pvars->wander_goal[1] = fast_sin(h) * k;
             vec_add_ab(pvars->wander_goal, pvars->wander_center, pvars->wander_goal);
-            func_L01_0045BD78(moby, 0.002f, 0.030000001f, 0.010053097f, 0.25132743f);
+            walker_set_params(moby, 0.002f, 0.030000001f, 0.010053097f, 0.25132743f);
         }
         {
             f32 h;
-            func_L01_0045BD10(moby, func_0038D160(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
-            h = func_003C3D30(&moby->x10, 0, 0, 0.5f);
+            walker_turn_towards(moby, fast_atan2(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
+            h = raycast_down_height_front(&moby->x10, 0, 0, 0.5f);
             if (h < moby->z18) {
-                func_L01_00451388(moby, pvars->v110, pvars->v110, pvars->f9C);
+                moby_offset_along_gravity(moby, pvars->v110, pvars->v110, pvars->f9C);
                 if (moby->z18 < h) {
                     moby->z18 = h;
                 }
             }
         }
         pvars->fA8 |= 0x10;
-        func_L01_0045A748(moby, pvars->wander_goal);
-        if (func_0038CF38(&moby->x10, pvars->wander_goal) < 0.5f || pvars->fF0 >= 20) {
+        walker_step_facing_point(moby, pvars->wander_goal);
+        if (vec_distance_xy(&moby->x10, pvars->wander_goal) < 0.5f || pvars->fF0 >= 20) {
             f32 h, k;
-            h = func_00382538();
-            k = func_003824E0(2.0f, 2.5f);
+            h = rand_angle();
+            k = rand_range(2.0f, 2.5f);
             qzero(pvars->wander_goal);
-            pvars->wander_goal[0] = func_0038D098(h) * k;
-            pvars->wander_goal[1] = func_0038D0B0(h) * k;
+            pvars->wander_goal[0] = fast_cos(h) * k;
+            pvars->wander_goal[1] = fast_sin(h) * k;
             vec_add_ab(pvars->wander_goal, pvars->wander_center, pvars->wander_goal);
         }
-        if (func_L14_0035F928(moby) && func_0038CAD0(&pvars->shot_timer) && moby->anim == 5) {
+        if (battledrone_has_clear_shot(moby) && timer_tick(&pvars->shot_timer) && moby->anim == 5) {
             if (moby->target_anim != 6) {
-                func_003C3A10(moby, 6, 0, 2);
+                moby_anim_blend(moby, 6, 0, 2);
             }
         } else if (moby->anim != 6 && moby->target_anim != 6 && moby->target_anim != 5) {
-            func_003C3A10(moby, 5, 0, 2);
+            moby_anim_blend(moby, 5, 0, 2);
         }
-        if (func_L01_0044E1B8(moby, 1.0f) && moby->anim == 6) {
-            func_003C2F58(moby, 0, &muzzle_pos);
+        if (anim_frame_reached(moby, 1.0f) && moby->anim == 6) {
+            moby_point_position(moby, 0, &muzzle_pos);
             vec_sub_ba(&shot_velocity, pvars->target_pos, &muzzle_pos);
-            func_0038CF68(&shot_velocity, &shot_velocity, 0.3f);
-            func_L09_00350968(moby, (f32)pvars->b44, &shot_velocity, &muzzle_pos, 0);
+            vec_set_length(&shot_velocity, &shot_velocity, 0.3f);
+            enemy_streak_shot_spawn(moby, (f32)pvars->b44, &shot_velocity, &muzzle_pos, 0);
             pvars->shot_timer = 100;
         }
-        if (func_L01_0044E1B8(moby, 25.0f) && moby->anim == 6) {
+        if (anim_frame_reached(moby, 25.0f) && moby->anim == 6) {
             if (moby->target_anim != 0xB) {
-                func_003C3A10(moby, 0xB, 0, 4);
+                moby_anim_blend(moby, 0xB, 0, 4);
             }
-            func_L01_004450F0(moby, 0xB, -1);
+            moby_set_state(moby, 0xB, -1);
         }
         break;
     case 11:
         if (moby->b60 & 2) {
-            func_L01_004450F0(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
             if (moby->target_anim != 5) {
-                func_003C3A10(moby, 5, 0, 5);
+                moby_anim_blend(moby, 5, 0, 5);
             }
             pvars->shot_timer = 100;
         }
         break;
     case 7: {
         f32 h;
-        func_L01_0045BD10(moby, func_0038D160(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
-        h = func_003C3D30(&moby->x10, 0, 0, 0.5f);
-        func_L01_00451388(moby, pvars->v110, pvars->v110, pvars->f9C);
+        walker_turn_towards(moby, fast_atan2(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
+        h = raycast_down_height_front(&moby->x10, 0, 0, 0.5f);
+        moby_offset_along_gravity(moby, pvars->v110, pvars->v110, pvars->f9C);
         if (moby->z18 < h) {
             moby->z18 = h;
         }
-        if (func_L14_0035F928(moby) && func_0038CAD0(&pvars->shot_timer)) {
+        if (battledrone_has_clear_shot(moby) && timer_tick(&pvars->shot_timer)) {
             if (moby->target_anim != 6) {
-                func_003C3A10(moby, 6, 0, 2);
+                moby_anim_blend(moby, 6, 0, 2);
             }
         } else if (moby->target_anim != 5) {
-            func_003C3A10(moby, 5, 0, 2);
+            moby_anim_blend(moby, 5, 0, 2);
         }
-        if (func_L01_0044E1B8(moby, 3.5f) && moby->anim == 6) {
-            func_003C2F58(moby, 0, &muzzle_pos);
+        if (anim_frame_reached(moby, 3.5f) && moby->anim == 6) {
+            moby_point_position(moby, 0, &muzzle_pos);
             vec_sub_ab(&shot_velocity, pvars->target_pos, &muzzle_pos);
-            func_0038CF68(&shot_velocity, &shot_velocity, 0.3f);
-            func_L09_00350968(moby, (f32)pvars->b44, &shot_velocity, &muzzle_pos, 0);
+            vec_set_length(&shot_velocity, &shot_velocity, 0.3f);
+            enemy_streak_shot_spawn(moby, (f32)pvars->b44, &shot_velocity, &muzzle_pos, 0);
         }
         if ((moby->b60 & 2) && moby->anim == 6) {
             u8 *p;
             f32 d1, d2;
             pvars->shot_timer = 50;
-            func_L01_004450F0(moby, 8, -1);
+            moby_set_state(moby, 8, -1);
             if (moby->target_anim != 0) {
-                func_003C3A10(moby, 0, 0, 8);
+                moby_anim_blend(moby, 0, 0, 8);
             }
-            p = D_L14_0021DF80[pvars->patrol_path];
-            d1 = func_0038CF38(&moby->x10, p + 0x10);
-            d2 = func_0038CF38(&moby->x10, p + (*(s32 *)p << 4));
+            p = path_table[pvars->patrol_path];
+            d1 = vec_distance_xy(&moby->x10, p + 0x10);
+            d2 = vec_distance_xy(&moby->x10, p + (*(s32 *)p << 4));
             if (d2 < d1) {
-                func_L01_0045C150(moby, D_L14_0021DF80[pvars->patrol_path], 0, *(s32 *)p - 1);
+                walker_set_path(moby, path_table[pvars->patrol_path], 0, *(s32 *)p - 1);
             } else {
-                func_L01_0045C150(moby, D_L14_0021DF80[pvars->patrol_path], *(s32 *)p - 1, 0);
+                walker_set_path(moby, path_table[pvars->patrol_path], *(s32 *)p - 1, 0);
             }
             if (pvars->f2F4 != 0) {
-                func_L01_004450F0(moby, 8, -1);
+                moby_set_state(moby, 8, -1);
                 if (moby->target_anim != 5) {
-                    func_003C3A10(moby, 5, 0, 6);
+                    moby_anim_blend(moby, 5, 0, 6);
                 }
             }
         }
         break;
     }
     case 8:
-        if (func_L01_0045BDE8(moby, pvars->patrol_path)) {
-            func_L01_004450F0(moby, 7, -1);
+        if (walker_follow_path_by_index(moby, pvars->patrol_path)) {
+            moby_set_state(moby, 7, -1);
             if (moby->target_anim != 5) {
-                func_003C3A10(moby, 5, 0, 8);
+                moby_anim_blend(moby, 5, 0, 8);
             }
         }
         if (moby->anim == 5) {
             pvars->fA8 |= 0x10;
-            func_L01_0045BD10(moby, func_0038D160(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
-            if ((func_L01_0044E1B8(moby, 1.0f) || func_L01_0044E1B8(moby, 10.0f) || func_L01_0044E1B8(moby, 20.0f)) && func_L14_0035F928(moby)) {
-                func_003C2F58(moby, 0, &muzzle_pos);
+            walker_turn_towards(moby, fast_atan2(pvars->target_pos[0] - moby->x10, pvars->target_pos[1] - moby->y14));
+            if ((anim_frame_reached(moby, 1.0f) || anim_frame_reached(moby, 10.0f) || anim_frame_reached(moby, 20.0f)) && battledrone_has_clear_shot(moby)) {
+                moby_point_position(moby, 0, &muzzle_pos);
                 vec_sub_ab(&shot_velocity, pvars->target_pos, &muzzle_pos);
-                func_0038CF68(&shot_velocity, &shot_velocity, 0.3f);
-                func_L09_00350968(moby, (f32)pvars->b44, &shot_velocity, &muzzle_pos, 0);
+                vec_set_length(&shot_velocity, &shot_velocity, 0.3f);
+                enemy_streak_shot_spawn(moby, (f32)pvars->b44, &shot_velocity, &muzzle_pos, 0);
             }
         }
         break;
     }
-    func_L14_0035F7B8(moby);
+    battledrone_tick(moby);
 }
 /* localdecomp:end func_L14_0035E1C0 */
 
 /* localdecomp:start func_L14_0035F2F8 */
-extern s32 func_L14_0035F538(u8 *);
+extern s32 battledrone_init(u8 *);
 extern s32 func_L01_00452FB0(void *, void *, s32, s32, s32);
-extern void func_L01_003A6BB0(void *);
-extern s32 func_L01_00452860(void *, void *, s32);
-extern void func_L02_003516A8(void *);
-extern void func_L01_00456BD0(void *, s32);
-extern void func_L01_00459C50(s32);
-extern void func_L01_00456C98(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern s32 D_001D545C;
-extern s32 D_001D67C4;
+extern void tyhrranoid_saucer_alert_group(void *);
+extern s32 enemy_infection_update(void *, void *, s32);
+extern void moby_killed_default(void *);
+extern void enemy_roster_add(void *, s32);
+extern void skill_point_award(s32);
+extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern s32 level_current;
+extern s32 battledrone_kill_count;
 
 /* The battle drone's senses and damage handling. Sets the drone up on its first frame, processes
    hits and infection and looks for a target. Returns 1 when the drone is dead and should be
    removed, otherwise 0. */
-s32 func_L14_0035F2F8(u8 *moby)
+s32 battledrone_perceive(u8 *moby)
 {
     u8 *pvars = *(u8 **)(moby + 0x68);
 
-    if (moby[0x20] == 0 && func_L14_0035F538(moby) != 0) {
+    if (moby[0x20] == 0 && battledrone_init(moby) != 0) {
         return 1;
     }
     if (pvars[0x3E] == 2) {
         goto die;
     }
     if (func_L01_00452FB0(moby, pvars + 0x160, 0, 0, 0) != 0) {
-        func_L01_003A6BB0(moby);
+        tyhrranoid_saucer_alert_group(moby);
     }
     if (pvars[0x5E] != 0) {
 die:
-        func_L02_003516A8(moby);
+        moby_killed_default(moby);
         return 1;
     }
-    func_L01_00452860(moby, pvars + 0x30, 0);
+    enemy_infection_update(moby, pvars + 0x30, 0);
     if (pvars[0x5F] != 0) {
-        if (D_001D545C == 0x16 && *(s32 *)(pvars + 0x330) == 0) {
-            s32 kill_count = D_001D67C4;
+        if (level_current == 0x16 && *(s32 *)(pvars + 0x330) == 0) {
+            s32 kill_count = battledrone_kill_count;
             *(s32 *)(pvars + 0x330) = 1;
             kill_count++;
-            D_001D67C4 = kill_count;
+            battledrone_kill_count = kill_count;
             if (kill_count >= 15) {
-                func_L01_00459C50(0x17);
+                skill_point_award(0x17);
             }
         }
-        func_L01_00456BD0(moby, 5);
+        enemy_roster_add(moby, 5);
         if (moby[0x95] == 0) {
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
         } else {
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
         }
     } else {
-        func_L01_00456BD0(moby, 3);
+        enemy_roster_add(moby, 3);
         if (moby[0x95] == 0) {
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
         } else if (*(s32 *)(pvars + 0x324) != 0) {
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
         } else {
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 4, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 4, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
         }
     }
     return 0;
@@ -552,22 +560,22 @@ die:
 /* localdecomp:end func_L14_0035F2F8 */
 
 /* localdecomp:start func_L14_0035F538 */
-extern s32 func_00382468(s32);
-extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_004AA7E8(void *, s32);
+extern s32 rand_below(s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_sounds_stop(void *, s32);
 
 /* Initializes the battle drone: walking, damage and joint settings, health, and the starting
    state (normal, waiting on another moby, or held in reserve and hidden). Returns 0. */
-s32 func_L14_0035F538(u8 *moby_bytes)
+s32 battledrone_init(u8 *moby_bytes)
 {
-    Moby_0035E1C0 *moby = (Moby_0035E1C0 *)moby_bytes;
+    BattleDroneMoby *moby = (BattleDroneMoby *)moby_bytes;
     u8 *pvars = moby->pvars;
     s32 n;
 
     *(s32 *)(pvars + 0x2FC) = 0x32;
-    n = func_00382468(2);
+    n = rand_below(2);
     pvars[0x1D7] = 1;
     *(f32 *)(pvars + 0x78) = 1.0f;
     *(f32 *)(pvars + 0x7C) = 1.0f;
@@ -583,7 +591,7 @@ s32 func_L14_0035F538(u8 *moby_bytes)
     *(f32 *)(pvars + 0x80) = 1.48352981f;
     *(f32 *)(pvars + 0xA0) = 0.34906584f;
     *(f32 *)(pvars + 0x9C) = 0.00352000026f;
-    func_L01_0045BD78(moby, 0.00720000034f, 0.120000005f, 0.010053097f, 0.25132743f);
+    walker_set_params(moby, 0.00720000034f, 0.120000005f, 0.010053097f, 0.25132743f);
     pvars[0x58] = 0x14;
     pvars[0x5A] = 0xE;
     if (*(s16 *)(pvars + 0x34) == 0) {
@@ -598,7 +606,7 @@ s32 func_L14_0035F538(u8 *moby_bytes)
         *(s32 *)(pvars + 0x2E4) = n * 2;
     }
     if (moby->target_anim != 0) {
-        func_003C3A10(moby, 0, 0, 0);
+        moby_anim_blend(moby, 0, 0, 0);
     }
     if (*(s32 *)(pvars + 0x2D0) != 0) {
         n = *(s32 *)(pvars + 0x2D0);
@@ -607,23 +615,23 @@ s32 func_L14_0035F538(u8 *moby_bytes)
         } else if (n < 0) {
             *(s32 *)(pvars + 0x2D0) = 0;
         }
-        func_L01_004450F0(moby, 1, 4);
+        moby_set_state(moby, 1, 4);
         moby->w98 = 0;
         moby->flags34 = (moby->flags34 | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(moby, 1);
+        moby_sounds_stop(moby, 1);
     } else if (*(s32 *)(pvars + 0x320) != -1) {
-        func_L01_004450F0(moby, 0xA, 6);
+        moby_set_state(moby, 0xA, 6);
         moby->w98 = 0;
         moby->flags34 = (moby->flags34 | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(moby, 1);
+        moby_sounds_stop(moby, 1);
     } else {
-        func_L01_004450F0(moby, 1, 0);
+        moby_set_state(moby, 1, 0);
     }
     if (*(s32 *)(pvars + 0x328) != 0) {
-        func_L01_004450F0(moby, 0xC, 7);
+        moby_set_state(moby, 0xC, 7);
         moby->w98 = 0;
         moby->flags34 = (moby->flags34 | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(moby, 1);
+        moby_sounds_stop(moby, 1);
         moby->flags34 |= 2;
     }
     *(s32 *)(pvars + 0x330) = 0;

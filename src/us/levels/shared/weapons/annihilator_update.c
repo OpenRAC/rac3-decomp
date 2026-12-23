@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_0036D5A0 */
@@ -32,7 +34,7 @@ typedef struct {
     s16 h2874;                 /* 0x2874 */
     u8 pad_2876[0x28BC - 0x2876];
     s32 aiming_fire_wait;      /* 0x28BC */
-} Hero_0036E578;
+} AnnihilatorHero;
 typedef struct {
     f32 timer;                 /* 0x00 */
     u8 pad_4[0xC - 4];
@@ -46,54 +48,54 @@ typedef struct {
     s32 lock_wait;             /* 0x24 */
     s32 aiming;                /* 0x28 */
     s32 rumble;                /* 0x2C */
-} Vars_0036E578;
-typedef struct { u8 pad_0; u8 kind; u8 pad_2[0x50 - 2]; f32 rate; u8 pad_54[0xF0 - 0x54]; } Row_0036E578;
-typedef struct { f32 r, g, b, pad; vu0_v4 pos; } Light_0036E578;
-extern Hero_0036E578 D_001A4BE0_0036E578;
-extern u8 *D_001D52FC;
-extern u8 D_00142A60[];
-extern u8 D_001425C0[];
-typedef struct { u8 pad[0x18]; u8 *hit; u8 pad1C[4]; vu0_v4 pos; } Hit_0036C828;
-extern Hit_0036C828 D_L01_001EAA80;
-extern s32 D_L01_001D6694;
+} AnnihilatorVars;
+typedef struct { u8 pad_0; u8 kind; u8 pad_2[0x50 - 2]; f32 rate; u8 pad_54[0xF0 - 0x54]; } AnnihilatorWeaponRow;
+typedef struct { f32 r, g, b, pad; vu0_v4 pos; } LightSlot;
+extern AnnihilatorHero D_001A4BE0_0036E578;
+extern u8 *hero_pad_us;
+extern u8 item_flags_us[];
+extern u8 item_weapon_rows_us[];
+typedef struct { u8 pad[0x18]; u8 *hit; u8 pad1C[4]; vu0_v4 pos; } CollisionResult;
+extern CollisionResult coll_result_us;
+extern s32 game_mode_current_us;
 extern s32 D_L01_001E1DA4_0036D5A0;
-extern u8 D_L01_002B39C0[];
-extern Row_0036E578 D_L01_002C5640_0036E578[];
-extern u8 *D_L01_001EEB00[];
-extern Light_0036E578 D_L01_001F1BC0[];
+extern u8 annihilator_rumble_pattern_us[];
+extern AnnihilatorWeaponRow D_L01_002C5640_0036E578[];
+extern u8 *ball_touched_mobys_us[];
+extern LightSlot light_slots_us[];
 extern vu0_v4 D_L01_001E2A40_0036E578;
 
-void func_L01_0036D5A0(u8 *self)
+void annihilator_update_us(u8 *self)
 {
-    extern void func_L01_0036CEF8(u8 *);
+    extern void annihilator_muzzle_smoke(u8 *);
     extern void func_L01_0036D168(u8 *);
     extern void func_003886E8(void *, void *, f32);
     extern f32 func_00389380(f32, f32);
     extern void func_003BDA38(void *, s32, void *);
-    extern s32 func_L01_0040BB20(void *);
-    extern void func_L01_004FC518(s32, s32);
-    extern void func_L01_00441E00(u8 *, s32, s32, s32, s32);
-    extern u32 func_L01_004C7588(f32, f32);
-    extern void func_L01_003F4D78(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
-    extern u8 *func_L01_0044D930(void *, void *, f32, f32, f32, f32, f32, s32);
+    extern s32 timer_tick_seconds(void *);
+    extern void hero_change_state_us(s32, s32);
+    extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
+    extern u32 crosshair_colour_us(f32, f32);
+    extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+    extern u8 *gun_target(void *, void *, f32, f32, f32, f32, f32, s32);
     extern u8 *func_0037E0B8(void *);
     extern s32 func_00388398(void *);
     extern f32 func_003887C8(void *, void *);
-    extern void func_L01_004C74C0(void *, void *, s32);
+    extern void target_mark_draw(void *, void *, s32);
     extern void func_003BE4F0(void *, s32, s32, s32);
-    extern s32 func_L01_0050D8F8(s32, s32);
+    extern s32 ammo_use(s32, s32);
     extern s32 func_003CF790(void *, s32, void *, s32, f32);
     extern s32 func_003BF5E0(void *);
     extern s32 func_0039FE80(s32, s32, void *);
-    extern void func_L01_004E6A08(s32);
-    extern s32 func_L01_003F0118(void *, s32);
-    extern s32 func_L01_0050DA08(s32);
-    extern void func_L01_003F0338(s32, s32);
-    extern s32 func_L01_00421F08(void *, f32, f32, f32, f32, f32);
+    extern void hero_fire_anim_us(s32);
+    extern s32 rumble_start(void *, s32);
+    extern s32 ammo_get(s32);
+    extern void rumble_stop(s32, s32);
+    extern s32 light_add_floats(void *, f32, f32, f32, f32, f32);
     extern void func_003883C8(void *);
-    extern void func_L01_00421FE0(s32);
-    extern void func_L01_0036E150(u8 *);
-    Vars_0036E578 *v;
+    extern void light_remove(s32);
+    extern void annihilator_fire(u8 *);
+    AnnihilatorVars *v;
     u8 *target;
     u8 *info;
     u8 *c;
@@ -113,7 +115,7 @@ void func_L01_0036D5A0(u8 *self)
     vu0_v4 off;
     vu0_v4 off2;
 
-    v = *(Vars_0036E578 **)(self + 0x68);
+    v = *(AnnihilatorVars **)(self + 0x68);
     if (self[0x20] == 0) {
         self[0x20] = 1;
         v->light = -1;
@@ -124,20 +126,20 @@ void func_L01_0036D5A0(u8 *self)
         v->last = 0;
         v->aiming = 0;
     }
-    if ((D_L01_002C5640_0036E578 + D_001425C0[0x3F])->kind >= 2)
-        D_00142A60[0x3F] |= 2;
-    if ((D_L01_002C5640_0036E578 + D_001425C0[0x3F])->kind >= 3)
-        D_00142A60[0x3F] |= 0x20;
-    func_L01_0036CEF8(self);
-    func_L01_0040BB20(&v->timer);
+    if ((D_L01_002C5640_0036E578 + item_weapon_rows_us[0x3F])->kind >= 2)
+        item_flags_us[0x3F] |= 2;
+    if ((D_L01_002C5640_0036E578 + item_weapon_rows_us[0x3F])->kind >= 3)
+        item_flags_us[0x3F] |= 0x20;
+    annihilator_muzzle_smoke(self);
+    timer_tick_seconds(&v->timer);
     if (D_001A4BE0_0036E578.state == 1)
-        func_L01_004FC518(0x1D, 1);
+        hero_change_state_us(0x1D, 1);
     if (self[0x42] == self[0x43] && (self[0x60] & 2))
-        func_L01_00441E00(self, 1, 0, 2, 0);
+        moby_anim_blend_flags(self, 1, 0, 2, 0);
     if (D_001A4BE0_0036E578.lockon_target != 0)
         D_001A4BE0_0036E578.last_lockon = D_001A4BE0_0036E578.lockon_target;
     {
-        u8 kind = (D_L01_002C5640_0036E578 + D_001425C0[0x3F])->kind;
+        u8 kind = (D_L01_002C5640_0036E578 + item_weapon_rows_us[0x3F])->kind;
         if (kind == 2)
             *(s16 *)(self + 0x7C) = 3;
         else if (kind == 1)
@@ -152,7 +154,7 @@ void func_L01_0036D5A0(u8 *self)
             v->lock_wait = 5;
         }
         v->aiming = 1;
-        func_L01_003F4D78(0, self, func_L01_004C7588(0.97f, 150.0f), 0, 0x44, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f,
+        reticle_marker_add(0, self, crosshair_colour_us(0.97f, 150.0f), 0, 0x44, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f,
                           40.0f, 40.0f);
         cone = cone2 = 0.06981317f;
         if (D_001A4BE0_0036E578.h2874 != 0 && D_001A4BE0_0036E578.i16B0 != 2) {
@@ -178,7 +180,7 @@ void func_L01_0036D5A0(u8 *self)
         func_003886E8(&b, D_001A4BE0_0036E578.moby + 0xE0, 0.75f);
         vec_add_ab(&b, &D_001A4BE0_0036E578.pos, &b);
     }
-    target = func_L01_0044D930(&b, &a, cone, cone2, 30.0f, cone, cone, 1);
+    target = gun_target(&b, &a, cone, cone2, 30.0f, cone, cone, 1);
     if (v->target != 0) {
         info = func_0037E0B8(v->target);
         c = v->target;
@@ -196,9 +198,9 @@ void func_L01_0036D5A0(u8 *self)
             v->lose_wait = 5;
             if (D_001A4BE0_0036E578.i16B0 == 0) {
                 d = func_003887C8(&D_L01_001E2A40_0036E578, target + 0x10) / 150.0f;
-                func_L01_004C74C0(&w, target, 0);
+                target_mark_draw(&w, target, 0);
                 v->spin = func_00389380(v->spin, 0.034906585f);
-                func_L01_003F4D78(0, self, 0xFF0FFF0F, &w, 0x26, -1, 4, fabs_asm(0.9f - d * 0.65f), -v->spin, 90.0f,
+                reticle_marker_add(0, self, 0xFF0FFF0F, &w, 0x26, -1, 4, fabs_asm(0.9f - d * 0.65f), -v->spin, 90.0f,
                                   0.5f, 0.5f, 40.0f, 40.0f);
             }
             D_001A4BE0_0036E578.last_lockon = target;
@@ -227,14 +229,14 @@ void func_L01_0036D5A0(u8 *self)
     } else {
         D_001A4BE0_0036E578.aiming_fire_wait = 40;
     }
-    if (D_L01_001D6694 != 2 && v->timer == 0.0f && D_001A4BE0_0036E578.no_firing == 0 && self[0x42] < 2 &&
+    if (game_mode_current_us != 2 && v->timer == 0.0f && D_001A4BE0_0036E578.no_firing == 0 && self[0x42] < 2 &&
         D_001A4BE0_0036E578.i1220 >= 28 &&
-        ((*(s32 *)(D_001D52FC + 0x1A0) & D_001A4BE0_0036E578.fire_button) ||
-         ((*(s32 *)(D_001D52FC + 0x1A0) & 8) && D_001A4BE0_0036E578.state == 0x1D)) &&
+        ((*(s32 *)(hero_pad_us + 0x1A0) & D_001A4BE0_0036E578.fire_button) ||
+         ((*(s32 *)(hero_pad_us + 0x1A0) & 8) && D_001A4BE0_0036E578.state == 0x1D)) &&
         can_fire) {
         if (self[0x43] == 0)
             func_003BE4F0(self, 1, 0, 4);
-        if (func_L01_0050D8F8(-1, 1)) {
+        if (ammo_use(-1, 1)) {
             D_L01_001E1DA4_0036D5A0 = 1;
             if (target == 0) {
                 func_003886E8(&pos, self + 0xD0, -1.0f);
@@ -244,7 +246,7 @@ void func_L01_0036D5A0(u8 *self)
                 n = func_003CF790(&pos, 1, D_001A4BE0_0036E578.moby, 0, 1.0f);
                 if (n != 0) {
                     for (i = 0; i < n; i++) {
-                        u8 *m = D_L01_001EEB00[i];
+                        u8 *m = ball_touched_mobys_us[i];
                         u8 *mi = func_0037E0B8(m);
                         u8 *t;
                         if (m[0x31] != 0 && *(s16 *)(m + 0x32) > 0 && m != 0 && m[0x20] != 0xFE &&
@@ -253,7 +255,7 @@ void func_L01_0036D5A0(u8 *self)
                             (0.0f < *(f32 *)mi || func_003BF5E0(m) != 0)) {
                             t = *(u8 **)(m + 0x24);
                             if (t == 0 || t[0x46] != 5) {
-                                target = D_L01_001EAA80.hit;
+                                target = coll_result_us.hit;
                                 v->target = target;
                                 break;
                             }
@@ -264,22 +266,22 @@ void func_L01_0036D5A0(u8 *self)
             v->flash = 15;
             func_L01_0036D168(self);
             func_0039FE80(0, 0, self);
-            func_L01_0036E150(self);
-            func_L01_004E6A08(-1);
+            annihilator_fire(self);
+            hero_fire_anim_us(-1);
             func_003BE4F0(self, 2, 0, 0);
-            if ((D_L01_002C5640_0036E578 + D_001425C0[0x3F])->kind >= 4)
+            if ((D_L01_002C5640_0036E578 + item_weapon_rows_us[0x3F])->kind >= 4)
                 *(f32 *)(self + 0x48) = 2.0f;
-            v->rumble = func_L01_003F0118(D_L01_002B39C0, 0);
-            v->timer = 1.0f / (D_L01_002C5640_0036E578 + D_001425C0[0x3F])->rate;
-        } else if ((*(s32 *)(D_001D52FC + 0x1A4) & D_001A4BE0_0036E578.fire_button) || D_L01_001E1DA4_0036D5A0 == 1) {
+            v->rumble = rumble_start(annihilator_rumble_pattern_us, 0);
+            v->timer = 1.0f / (D_L01_002C5640_0036E578 + item_weapon_rows_us[0x3F])->rate;
+        } else if ((*(s32 *)(hero_pad_us + 0x1A4) & D_001A4BE0_0036E578.fire_button) || D_L01_001E1DA4_0036D5A0 == 1) {
             func_0039FE80(1, 0, self);
             D_L01_001E1DA4_0036D5A0 = 0;
         }
-        if (!(((*(s32 *)(D_001D52FC + 0x1A0) & D_001A4BE0_0036E578.fire_button) ||
-               ((*(s32 *)(D_001D52FC + 0x1A0) & 8) && D_001A4BE0_0036E578.state == 0x1D)) &&
-              func_L01_0050DA08(-1) && D_001A4BE0_0036E578.b25E9 != 0) &&
+        if (!(((*(s32 *)(hero_pad_us + 0x1A0) & D_001A4BE0_0036E578.fire_button) ||
+               ((*(s32 *)(hero_pad_us + 0x1A0) & 8) && D_001A4BE0_0036E578.state == 0x1D)) &&
+              ammo_get(-1) && D_001A4BE0_0036E578.b25E9 != 0) &&
             v->rumble >= 0) {
-            func_L01_003F0338(v->rumble, 0);
+            rumble_stop(v->rumble, 0);
             v->rumble = -1;
         }
     }
@@ -307,9 +309,9 @@ void func_L01_0036D5A0(u8 *self)
         func_003886E8(&off2, D_001A4BE0_0036E578.moby + 0xE0, 0.3f);
         vec_add_ab(&pos, &pos, &off2);
         if (v->light == -1) {
-            v->light = func_L01_00421F08(&pos, 8.0f, 0.0f, cr, cg, cb);
+            v->light = light_add_floats(&pos, 8.0f, 0.0f, cr, cg, cb);
         } else {
-            Light_0036E578 *l = &D_L01_001F1BC0[v->light];
+            LightSlot *l = &light_slots_us[v->light];
             l->pos = pos;
             l->pos.w = 8.0f;
             l->r = cr;
@@ -318,13 +320,13 @@ void func_L01_0036D5A0(u8 *self)
         }
         func_003883C8(&v->flash);
     } else if (v->light != -1) {
-        func_L01_00421FE0(v->light);
+        light_remove(v->light);
         v->light = -1;
         v->flash = 0;
     }
     if (self[0x43] == 2) {
         if (v->light != -1)
-            func_L01_00421FE0(v->light);
+            light_remove(v->light);
         v->light = -1;
         v->flash = 0;
     }

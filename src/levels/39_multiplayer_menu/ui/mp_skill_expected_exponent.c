@@ -1,39 +1,43 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_skill_expected_exponent.h"
 
 /* declared by functions of L39_006DC228.c, which this file was cut from */
-s32 func_001205B0(s32, s32);
-s32 func_L39_006E1478(s32, s32);
+s32 mp_strcmp(s32, s32);
+s32 mp_skill_apply_setting(s32, s32);
 
 /* localdecomp:start func_L39_006E0D90 */
 __asm__(".extern D_L39_0024A0C0, 16");
-extern void *D_L39_0024A0C0;
-extern f32 D_L39_001A6A44[];
+extern void *mp_skill_deviation_callback;
+extern f32 mp_skill_rating_scale[];
 
 /* mp_skill_expected_exponent: (rating, opponentRating, opponentDeviation) Return the negative
  * weighted rating gap divided by the rating scale for the base-ten exponent. */
-f32 func_L39_006E0D90(f32 rating, f32 opponentRating, f32 opponentDeviation) {
-    f32 (*weightForDeviation)(f32) = (f32 (*)(f32))D_L39_0024A0C0;
+f32 mp_skill_expected_exponent(f32 rating, f32 opponentRating, f32 opponentDeviation) {
+    f32 (*weightForDeviation)(f32) = (f32 (*)(f32))mp_skill_deviation_callback;
     f32 weight;
 
     weight = weightForDeviation(opponentDeviation);
-    return (-weight) * (rating - opponentRating) / D_L39_001A6A44[0];
+    return (-weight) * (rating - opponentRating) / mp_skill_rating_scale[0];
 }
 /* localdecomp:end func_L39_006E0D90 */
 
 /* localdecomp:start func_L39_006E0DE8 */
 __asm__(".extern D_L39_0024A0C4, 16");
-extern void *D_L39_0024A0C4;
+extern void *mp_skill_exponent_callback;
 double func_001321C8(f32);
-double func_00136C98(double, double);
+double pow_wrapper(double, double);
 double func_00131680(double, double);
 double func_001319E8(double, double);
 f32 func_00131ED8(double);
 
 /* mp_skill_expected_score: Compute one over one plus ten raised to the weighted exponent. The
  * matched void definition ends with the float conversion. */
-void func_L39_006E0DE8(void) {
-    double term = func_001321C8(((f32 (*)(void))D_L39_0024A0C4)());
-    term = func_00136C98(10.0, term);
+void mp_skill_expected_score(void) {
+    double term = func_001321C8(((f32 (*)(void))mp_skill_exponent_callback)());
+    term = pow_wrapper(10.0, term);
     term = func_00131680(term, 1.0);
     term = func_001319E8(1.0, term);
     func_00131ED8(term);
@@ -42,50 +46,50 @@ void func_L39_006E0DE8(void) {
 
 /* localdecomp:start func_L39_006E0E58 */
 __asm__(".extern D_L39_0024A0C0, 16");
-extern void *D_L39_0024A0C0;
+extern void *mp_skill_deviation_callback;
 __asm__(".extern D_L39_0024A0C8, 16");
-extern void *D_L39_0024A0C8;
+extern void *mp_skill_expectation_callback;
 __asm__(".extern D_L39_0024A0BC, 16");
-extern void *D_L39_0024A0BC;
+extern void *mp_skill_squared_factor_callback;
 
 /* mp_skill_variance: (rating, opponentRating, opponentDeviation) Return the rating variance
  * term from the opponent weight and the expected score. */
-f32 func_L39_006E0E58(f32 rating, f32 opponentRating, f32 opponentDeviation) {
-    f32 weight = ((f32 (*)(f32))D_L39_0024A0C0)(opponentDeviation);
-    f32 expected = ((f32 (*)(f32, f32, f32))D_L39_0024A0C8)(rating, opponentRating, opponentDeviation);
-    f32 factorSquared = ((f32 (*)(void))D_L39_0024A0BC)();
+f32 mp_skill_variance(f32 rating, f32 opponentRating, f32 opponentDeviation) {
+    f32 weight = ((f32 (*)(f32))mp_skill_deviation_callback)(opponentDeviation);
+    f32 expected = ((f32 (*)(f32, f32, f32))mp_skill_expectation_callback)(rating, opponentRating, opponentDeviation);
+    f32 factorSquared = ((f32 (*)(void))mp_skill_squared_factor_callback)();
     return 1.0f / (factorSquared * (weight * weight) * expected * (1.0f - expected));
 }
 /* localdecomp:end func_L39_006E0E58 */
 
 /* localdecomp:start func_L39_006E0EF0 */
 __asm__(".extern D_L39_0024A0CC, 16");
-extern void *D_L39_0024A0CC;
+extern void *mp_skill_variance_callback;
 __asm__(".extern D_L39_0024A0C0, 16");
-extern void *D_L39_0024A0C0;
-extern void *D_001DE9A8_sda;
+extern void *mp_skill_deviation_callback;
+extern void *mp_skill_factor_callback;
 
 /* mp_skill_update_scale: (rating, opponentRating, deviation, opponentDeviation) Return the
  * multiplier for a score residual using both players' rating deviations. */
-f32 func_L39_006E0EF0(f32 rating, f32 opponentRating, f32 deviation, f32 opponentDeviation) {
-    f32 variance = ((f32 (*)(f32, f32, f32))D_L39_0024A0CC)(rating, opponentRating, opponentDeviation);
-    f32 weight = ((f32 (*)(f32))D_L39_0024A0C0)(opponentDeviation);
-    f32 factor = ((f32 (*)(void))D_001DE9A8_sda)();
+f32 mp_skill_update_scale(f32 rating, f32 opponentRating, f32 deviation, f32 opponentDeviation) {
+    f32 variance = ((f32 (*)(f32, f32, f32))mp_skill_variance_callback)(rating, opponentRating, opponentDeviation);
+    f32 weight = ((f32 (*)(f32))mp_skill_deviation_callback)(opponentDeviation);
+    f32 factor = ((f32 (*)(void))mp_skill_factor_callback)();
     return factor / (1.0f / (deviation * deviation) + 1.0f / variance) * weight;
 }
 /* localdecomp:end func_L39_006E0EF0 */
 
 /* localdecomp:start func_L39_006E0F78 */
 __asm__(".extern D_L39_0024A0D0, 16");
-extern void *D_L39_0024A0D0;
+extern void *mp_skill_scale_callback;
 __asm__(".extern D_L39_0024A0C8, 16");
-extern void *D_L39_0024A0C8;
+extern void *mp_skill_expectation_callback;
 
 /* mp_skill_delta: (rating, opponentRating, deviation, opponentDeviation, outcome) Return the
  * change in rating as the scaled difference between actual and expected score. */
-f32 func_L39_006E0F78(f32 rating, f32 opponentRating, f32 deviation, f32 opponentDeviation, f32 outcome) {
-    f32 scale = ((f32 (*)(f32, f32, f32, f32))D_L39_0024A0D0)(rating, opponentRating, deviation, opponentDeviation);
-    f32 expected = ((f32 (*)(f32, f32, f32))D_L39_0024A0C8)(rating, opponentRating, opponentDeviation);
+f32 mp_skill_delta(f32 rating, f32 opponentRating, f32 deviation, f32 opponentDeviation, f32 outcome) {
+    f32 scale = ((f32 (*)(f32, f32, f32, f32))mp_skill_scale_callback)(rating, opponentRating, deviation, opponentDeviation);
+    f32 expected = ((f32 (*)(f32, f32, f32))mp_skill_expectation_callback)(rating, opponentRating, opponentDeviation);
     return scale * (outcome - expected);
 }
 /* localdecomp:end func_L39_006E0F78 */
@@ -93,7 +97,7 @@ f32 func_L39_006E0F78(f32 rating, f32 opponentRating, f32 deviation, f32 opponen
 /* localdecomp:start func_L39_006E0FF8 */
 /* mp_skill_mean: (count, values) Return the arithmetic mean of the supplied floats. The caller
  * supplies a positive count. */
-f32 func_L39_006E0FF8(s32 count, f32 *values) {
+f32 mp_skill_mean(s32 count, f32 *values) {
     f32 sum = 0.0f;
     s32 remaining;
     if (count > 0) {
@@ -108,29 +112,29 @@ f32 func_L39_006E0FF8(s32 count, f32 *values) {
 /* localdecomp:end func_L39_006E0FF8 */
 
 /* localdecomp:start func_L39_006E1040 */
-f32 func_L39_006E0FF8(s32, f32 *);
+f32 mp_skill_mean(s32, f32 *);
 double func_001321C8(f32);
-double func_00136CB0(double);
+double sqrt_wrapper(double);
 f32 func_00131ED8(double);
 
 /* mp_skill_standard_deviation: (count, values) Return the population standard deviation,
  * dividing squared differences by the full count. */
-f32 func_L39_006E1040(s32 count, f32 *values) {
-    f32 mean = func_L39_006E0FF8(count, values);
+f32 mp_skill_standard_deviation(s32 count, f32 *values) {
+    f32 mean = mp_skill_mean(count, values);
     f32 sum = 0.0f;
     s32 i;
     for (i = 0; i < count; i++) {
         f32 difference = values[i] - mean;
         sum += difference * difference;
     }
-    return func_00131ED8(func_00136CB0(func_001321C8(sum / count)));
+    return func_00131ED8(sqrt_wrapper(func_001321C8(sum / count)));
 }
 /* localdecomp:end func_L39_006E1040 */
 
 /* localdecomp:start func_L39_006E10D0 */
 /* mp_skill_name_hash: (name) Return a base-37 rolling hash of the name bytes for the match
  * report. */
-s32 func_L39_006E10D0(u8 *name) {
+s32 mp_skill_name_hash(u8 *name) {
     s32 hash;
     u8 *cursor;
     u8 character;
@@ -224,24 +228,24 @@ typedef struct {
     char pad80D[3];
     u8 map;
 } SendSummaryMatch;
-extern SendSummaryMatch D_001FD7E8;
-extern SendSummaryProfile D_001A5D58;
+extern SendSummaryMatch mp_results_block;
+extern SendSummaryProfile mp_local_skill_profile;
 __asm__(".extern D_L39_00240400, 16");
-extern u8 D_L39_00240400;
-extern char D_L39_0024A0E8[];
+extern u8 mp_previous_level_mp;
+extern char mp_match_hash_format[];
 extern u8 D_001FD9A0[];
 extern u8 D_001FD9B0[];
-extern char D_001A5EB2[];
-void func_0011D534(void *, s32, s32);
-s32 func_00120048(char *, char *, ...);
-s32 func_00120884(void *);
-void func_0014C280(char *, char *);
-void func_0014AB98(s32, char *, s32, s32, s32, void *);
-s32 func_L39_006E10D0(u8 *arg0);
+extern char mp_match_summary_destination[];
+void mp_memset(void *, s32, s32);
+s32 mp_sprintf(char *, char *, ...);
+s32 mp_strlen(void *);
+void dme_parse_ipv4(char *, char *);
+void dme_send_to_address(s32, char *, s32, s32, s32, void *);
+s32 mp_skill_name_hash(u8 *arg0);
 
 /* mp_skill_send_summary: Gather ratings, performance, name hashes and combat totals for up to
  * eight players. Send the report if a destination is configured. */
-void func_L39_006E1108(void) {
+void mp_skill_send_summary(void) {
     SendSummaryReport report;
     char destination[0x10];
     s32 i;
@@ -249,67 +253,67 @@ void func_L39_006E1108(void) {
     s32 nameHash;
 
     i = 0;
-    func_0011D534(&report, 0, sizeof(report));
-    report.hdr.first = D_001A5D58.hdr.first;
-    report.hdr.second = D_001A5D58.hdr.second;
-    report.winner = D_001FD7E8.winner;
-    report.target = D_001FD7E8.target;
-    report.mode = D_001FD7E8.mode;
-    report.map = D_001FD7E8.map;
-    report.matchFlag = D_L39_00240400;
-    report.playerFlag = D_001A5D58.playerFlag;
+    mp_memset(&report, 0, sizeof(report));
+    report.hdr.first = mp_local_skill_profile.hdr.first;
+    report.hdr.second = mp_local_skill_profile.hdr.second;
+    report.winner = mp_results_block.winner;
+    report.target = mp_results_block.target;
+    report.mode = mp_results_block.mode;
+    report.map = mp_results_block.map;
+    report.matchFlag = mp_previous_level_mp;
+    report.playerFlag = mp_local_skill_profile.playerFlag;
     for (; i < 8; i++) {
-        for (member = 0; member < D_001FD7E8.teamResults[i].count; member++) {
-            s32 slot = D_001FD7E8.teamResults[i].ids[member];
-            report.ratings[slot] = D_001FD7E8.teamResults[i].ratings[member];
-            report.deviations[slot] = D_001FD7E8.teamResults[i].deviations[member];
-            report.performance[slot] = D_001FD7E8.teamResults[i].performance[member];
+        for (member = 0; member < mp_results_block.teamResults[i].count; member++) {
+            s32 slot = mp_results_block.teamResults[i].ids[member];
+            report.ratings[slot] = mp_results_block.teamResults[i].ratings[member];
+            report.deviations[slot] = mp_results_block.teamResults[i].deviations[member];
+            report.performance[slot] = mp_results_block.teamResults[i].performance[member];
         }
-        nameHash = func_L39_006E10D0(D_001FD7E8.names[i]);
-        func_00120048(report.names[i], D_L39_0024A0E8, nameHash);
-        report.active[i] = D_001FD7E8.active[i].value;
-        report.teams[i] = D_001FD7E8.teams[i].value;
-        report.combat[i].kills = D_001FD7E8.combat[i].killsLow;
-        report.combat[i].deaths = D_001FD7E8.combat[i].deathsLow;
-        report.objectives[i] = D_001FD7E8.objectives[i];
-        report.secondaryObjectives[i] = D_001FD7E8.secondaryObjectives[i];
-        report.contribution[i] = D_001FD7E8.contribution[i];
-        report.captures[i] = D_001FD7E8.captures[i];
-        report.returns[i] = D_001FD7E8.returns[i];
-        report.suicides[i] = D_001FD7E8.suicides[i];
+        nameHash = mp_skill_name_hash(mp_results_block.names[i]);
+        mp_sprintf(report.names[i], mp_match_hash_format, nameHash);
+        report.active[i] = mp_results_block.active[i].value;
+        report.teams[i] = mp_results_block.teams[i].value;
+        report.combat[i].kills = mp_results_block.combat[i].killsLow;
+        report.combat[i].deaths = mp_results_block.combat[i].deathsLow;
+        report.objectives[i] = mp_results_block.objectives[i];
+        report.secondaryObjectives[i] = mp_results_block.secondaryObjectives[i];
+        report.contribution[i] = mp_results_block.contribution[i];
+        report.captures[i] = mp_results_block.captures[i];
+        report.returns[i] = mp_results_block.returns[i];
+        report.suicides[i] = mp_results_block.suicides[i];
         for (member = 0; member < 9; member++) {
-            report.weaponStats[i][member].kills = D_001FD7E8.weaponStats[i][member * 4];
-            report.weaponStats[i][member].deaths = D_001FD7E8.weaponStats[i][member * 4 + 2];
+            report.weaponStats[i][member].kills = mp_results_block.weaponStats[i][member * 4];
+            report.weaponStats[i][member].deaths = mp_results_block.weaponStats[i][member * 4 + 2];
         }
     }
-    if (func_00120884(D_001A5EB2) != 0) {
-        func_0014C280(destination, D_001A5EB2);
-        func_0014AB98(0, destination, 2, 0, sizeof(report), &report);
+    if (mp_strlen(mp_match_summary_destination) != 0) {
+        dme_parse_ipv4(destination, mp_match_summary_destination);
+        dme_send_to_address(0, destination, 2, 0, sizeof(report), &report);
     }
 }
 /* localdecomp:end func_L39_006E1108 */
 
 /* localdecomp:start func_L39_006E1478 */
 typedef struct { s32 key; f32 *ptr; } ApplySettingRecord;
-extern ApplySettingRecord D_L39_004B2258[];
-s32 func_00118F70(s32);
+extern ApplySettingRecord mp_skill_setting_table[];
+s32 mp_atof(s32);
 f32 func_00131ED8(double);
-s32 func_001205B0(s32, s32);
+s32 mp_strcmp(s32, s32);
 
 /* mp_skill_apply_setting: (key, text) Parse a floating-point setting and write it through the
  * matching table entry. Return 1 for a recognized key, otherwise 0. */
-s32 func_L39_006E1478(s32 key, s32 text) {
+s32 mp_skill_apply_setting(s32 key, s32 text) {
     s32 matched = 0;
     s32 i;
     f32 value;
 
     if (key != 0 && text != 0) {
         i = 0;
-        value = ((f32 (*)(s32))func_00131ED8)(func_00118F70(text));
-        while (D_L39_004B2258[i].key != 0) {
-            if (func_001205B0(key, D_L39_004B2258[i].key) == 0) {
+        value = ((f32 (*)(s32))func_00131ED8)(mp_atof(text));
+        while (mp_skill_setting_table[i].key != 0) {
+            if (mp_strcmp(key, mp_skill_setting_table[i].key) == 0) {
                 matched = 1;
-                *D_L39_004B2258[i].ptr = value;
+                *mp_skill_setting_table[i].ptr = value;
                 break;
             }
             i++;
@@ -323,7 +327,7 @@ s32 func_L39_006E1478(s32 key, s32 text) {
 /* Round arg0 up to a multiple of arg1 (divu remainder, then add the gap). */
 /* mp_block_pool_align: (address, alignment) Return the first aligned address at or above the
  * input. */
-s32 func_L39_006E1538(u32 address, u32 alignment) {
+s32 mp_block_pool_align(u32 address, u32 alignment) {
     u32 remainder = address % alignment;
     if (remainder != 0) {
         address += alignment - remainder;
@@ -333,7 +337,7 @@ s32 func_L39_006E1538(u32 address, u32 alignment) {
 /* localdecomp:end func_L39_006E1538 */
 
 /* localdecomp:start func_L39_006E1558 */
-s32 func_L39_006E1538(u32, u32);
+s32 mp_block_pool_align(u32, u32);
 
 typedef struct {
     s32 header;
@@ -348,7 +352,7 @@ typedef struct {
 
 /* mp_block_pool_initialize: (memory, size, blockSize, alignment) Place a free list after the
  * header and link every complete block by its trailing pointer. Return the pool address. */
-s32 func_L39_006E1558(s32 memory, s32 size, s32 blockSize, s32 alignment) {
+s32 mp_block_pool_initialize(s32 memory, s32 size, s32 blockSize, s32 alignment) {
     InitializePool *pool = (InitializePool *)memory;
     u8 *block;
     u8 *previous;
@@ -358,10 +362,10 @@ s32 func_L39_006E1558(s32 memory, s32 size, s32 blockSize, s32 alignment) {
 
     pool->blockSize = blockSize;
     /* Round the payload to a word boundary before reserving the next pointer. */
-    pool->linkOffset = func_L39_006E1538(blockSize, 4);
-    pool->stride = func_L39_006E1538(pool->linkOffset + 4, alignment);
+    pool->linkOffset = mp_block_pool_align(blockSize, 4);
+    pool->stride = mp_block_pool_align(pool->linkOffset + 4, alignment);
     pool->freeCount = 0;
-    firstOffset = func_L39_006E1538(memory + 0x20, alignment) - memory;
+    firstOffset = mp_block_pool_align(memory + 0x20, alignment) - memory;
     block = pool->first = (u8 *)memory + firstOffset;
     remaining = size - firstOffset;
     previous = 0;
@@ -385,27 +389,27 @@ s32 func_L39_006E1558(s32 memory, s32 size, s32 blockSize, s32 alignment) {
 /* localdecomp:end func_L39_006E1558 */
 
 /* localdecomp:start func_L39_006E1648 */
-s32 func_L01_00521C90(s32, s32);
-s32 func_L39_006E1558(s32, s32, s32, s32);
+s32 placement_new(s32, s32);
+s32 mp_block_pool_initialize(s32, s32, s32, s32);
 
 /* block_pool_create: (memory, size, blockSize, alignment) Construct a fixed-size block pool in
  * caller storage. Callers use the pool address despite this wrapper's void declaration. */
-void func_L39_006E1648(s32 memory, s32 size, s32 blockSize, s32 alignment) {
-    func_L39_006E1558(func_L01_00521C90(0x20, memory), size, blockSize, alignment);
+void block_pool_create(s32 memory, s32 size, s32 blockSize, s32 alignment) {
+    mp_block_pool_initialize(placement_new(0x20, memory), size, blockSize, alignment);
 }
 /* localdecomp:end func_L39_006E1648 */
 
 /* localdecomp:start func_L39_006E16A0 */
 /* block_pool_bytes_needed: (memory, count, blockSize, alignment) Return the bytes from the
  * start of the header through the last aligned block, including free-list links. */
-s32 func_L39_006E16A0(s32 memory, s32 count, s32 blockSize, s32 alignment) {
+s32 block_pool_bytes_needed(s32 memory, s32 count, s32 blockSize, s32 alignment) {
     s32 stride;
     s32 aligned;
 
-    aligned = func_L39_006E1538(blockSize, 4);
-    stride = func_L39_006E1538(aligned + 4, alignment);
+    aligned = mp_block_pool_align(blockSize, 4);
+    stride = mp_block_pool_align(aligned + 4, alignment);
     /* The pool header occupies 0x20 bytes before alignment. */
-    aligned = func_L39_006E1538(memory + 0x20, alignment);
+    aligned = mp_block_pool_align(memory + 0x20, alignment);
     return aligned + stride * count - memory;
 }
 /* localdecomp:end func_L39_006E16A0 */

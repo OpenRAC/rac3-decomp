@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00595C18 (src/levels/shared/L39_00595C18.c) */
 /* localdecomp:start func_L39_00594968 */
@@ -12,7 +14,7 @@ typedef struct {
     s8 pad0[0x424];
     f32 f424;
     s8 pad428[0x460 - 0x428];
-} S_00595C18;
+} MpFpsCamGameCamera;
 
 __asm__(".extern D_001D7168_sda_00594968, 4");
 __asm__(".extern D_001D7160_sda_00594968, 4");
@@ -20,20 +22,20 @@ __asm__(".extern D_001D7164_sda_00594968, 4");
 extern f32 D_001D7168_sda_00594968;
 extern f32 D_001D7160_sda_00594968;
 extern f32 D_001D7164_sda_00594968;
-extern S_00595C18 D_L39_0024DF80[];
-extern s32 D_001A5B10[][8];
-extern s32 D_001A5A50[][8];
-extern s32 D_001A5AB0[][8];
+extern MpFpsCamGameCamera mp_game_cameras_us[];
+extern s32 net_camera_speeds_us[][8];
+extern s32 net_camera_invert_y_us[][8];
+extern s32 net_camera_invert_x_us[][8];
 
 extern f32 func_003BEBF8(f32 *, f32, f32);
 extern f32 func_00388770(void *);
 extern f32 func_003BEB48(f32, f32, f32);
-extern void func_L39_00595758(void *);
+extern void fps_cam_find_target_mp(void *);
 extern s32 func_003883C8(void *);
 extern void func_003888C8(void *, void *, void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_003887A0(void *);
-extern s32 func_L01_004114B0(u8 *, f32);
+extern s32 fps_cam_target_side(u8 *, f32);
 extern f32 func_003893C8(f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_003887C8(void *, void *);
@@ -42,9 +44,9 @@ extern f32 func_00389380(f32, f32);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern void func_00388758(void *, void *, void *);
 extern void func_00388BD0(void *, void *);
-extern void func_L39_00595380(void *, void *, void *);
+extern void camera_boom_collide_mp(void *, void *, void *);
 
-void func_L39_00594968(u8 *o, u8 *pad, V4_00595C18 *pos, V4_00595C18 *tgt, V4_00595C18 *up, s32 idx, f32 dt) {
+void fps_cam_update_mp(u8 *o, u8 *pad, V4_00595C18 *pos, V4_00595C18 *tgt, V4_00595C18 *up, s32 idx, f32 dt) {
     f32 scale;
     f32 sx, sy;
     f32 yawIn;
@@ -63,9 +65,9 @@ void func_L39_00594968(u8 *o, u8 *pad, V4_00595C18 *pos, V4_00595C18 *tgt, V4_00
     } else {
         i = idx;
     }
-    scale = (&D_L39_0024DF80[*(s32 *)(o + 0x12C)])->f424 / 1.11002934f;
-    scale *= func_003BEB48(0.25f, 1.25f, (f32)D_001A5B10[i][*(s32 *)(o + 0x138)] * 0.015625f);
-    func_L39_00595758(o);
+    scale = (&mp_game_cameras_us[*(s32 *)(o + 0x12C)])->f424 / 1.11002934f;
+    scale *= func_003BEB48(0.25f, 1.25f, (f32)net_camera_speeds_us[i][*(s32 *)(o + 0x138)] * 0.015625f);
+    fps_cam_find_target_mp(o);
     func_003883C8(o + 0x86);
     if (*(void **)(o + 0xE8) != 0 && !(*(u16 *)(o + 0xE0) & 2)) {
         func_003888C8(o + 0xF0, o + 0xF0, *(void **)(o + 0xEC));
@@ -93,17 +95,17 @@ void func_L39_00594968(u8 *o, u8 *pad, V4_00595C18 *pos, V4_00595C18 *tgt, V4_00
             sx = right;
         }
     }
-    if (D_001A5A50[i][*(s32 *)(o + 0x138)] != 0) {
+    if (net_camera_invert_y_us[i][*(s32 *)(o + 0x138)] != 0) {
         sy = -sy;
     }
-    if (!(*(u16 *)(o + 0xE0) & 8) && D_001A5AB0[i][*(s32 *)(o + 0x138)] != 0) {
+    if (!(*(u16 *)(o + 0xE0) & 8) && net_camera_invert_x_us[i][*(s32 *)(o + 0x138)] != 0) {
         sx = -sx;
     }
     sx = sx * fabs_asm(sx);
     sy = sy * fabs_asm(sy);
     yawIn = sx;
     if (*(s16 *)(o + 0x86) != 0 && fabs_asm(sx) < fabs_asm(*(f32 *)(o + 0x88))) {
-        if (func_L01_004114B0(o, *(f32 *)(o + 0x44)) != 0) {
+        if (fps_cam_target_side(o, *(f32 *)(o + 0x44)) != 0) {
             sx = *(f32 *)(o + 0x88);
         } else {
             *(s16 *)(o + 0x86) = 0;
@@ -128,12 +130,12 @@ void func_L39_00594968(u8 *o, u8 *pad, V4_00595C18 *pos, V4_00595C18 *tgt, V4_00
         break;
     }
     if (0.850000024f <= fabs_asm(yawIn)) {
-        if (func_L01_004114B0(o, sx)) {
+        if (fps_cam_target_side(o, sx)) {
             *(f32 *)(o + 0x88) = sx;
             *(s16 *)(o + 0x86) = 7;
         }
     } else if (*(s16 *)(o + 0x86) != 0) {
-        if (func_L01_004114B0(o, *(f32 *)(o + 0x44)) == 0) {
+        if (fps_cam_target_side(o, *(f32 *)(o + 0x44)) == 0) {
             *(s16 *)(o + 0x86) = 0;
         }
     }
@@ -280,6 +282,6 @@ apply:
     }
     a = *pos;
     b = *up;
-    func_L39_00595380(o, &a, &b);
+    camera_boom_collide_mp(o, &a, &b);
 }
 /* localdecomp:end func_L39_00594968 */

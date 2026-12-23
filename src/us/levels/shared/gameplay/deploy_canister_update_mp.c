@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
@@ -6,9 +8,9 @@ typedef int u128_t __attribute__((mode(TI)));
 /* localdecomp:start func_L39_0054C760 */
 #include "vu0.h"
 
-typedef struct M_0054D078 M_0054D078;
-typedef struct { u8 pad0[0x46]; u8 f46; } T_0054D078;
-typedef struct { u8 pad0[0x2544]; s32 f2544; } W_0054D078;
+typedef struct CanisterMoby CanisterMoby;
+typedef struct { u8 pad0[0x46]; u8 f46; } CanisterHitClass;
+typedef struct { u8 pad0[0x2544]; s32 f2544; } CanisterOwner;
 typedef struct {
     u128_t vel;
     f32 f10;
@@ -18,32 +20,32 @@ typedef struct {
     s32 f30;
     s32 f34;
     s32 f38;
-    M_0054D078 *f3C;
-    W_0054D078 *f40;
-} S_0054D078;
-struct M_0054D078 {
+    CanisterMoby *f3C;
+    CanisterOwner *f40;
+} CanisterVars;
+struct CanisterMoby {
     u8 pad0[0x10];
     u128_t pos;
     u8 state;
     u8 pad21[3];
-    T_0054D078 *f24;
+    CanisterHitClass *f24;
     u8 pad28[0x34 - 0x28];
     u16 f34;
     u8 pad36[0x68 - 0x36];
-    S_0054D078 *f68;
+    CanisterVars *f68;
     u8 pad6C[0xB8 - 0x6C];
     s32 fB8;
     u8 padBC[0xF0 - 0xBC];
     f32 fF0;
     f32 fF4;
 };
-typedef struct { s32 a; s32 b; s32 pad[2]; } F_0054D078;
+typedef struct { s32 a; s32 b; s32 pad[2]; } CanisterSweepFilter;
 typedef struct {
     u128_t q0;
     u128_t q1;
     u128_t q2;
-    M_0054D078 *hit;
-    F_0054D078 *filter;
+    CanisterMoby *hit;
+    CanisterSweepFilter *filter;
     s32 f38;
     f32 f3C;
     f32 f40;
@@ -53,55 +55,55 @@ typedef struct {
     s32 pad50[2];
     s32 f58;
     s32 pad5C;
-} C_0054D078;
-typedef struct { u128_t q0; u128_t q1; u128_t q2; } D_0054D078;
-typedef struct { u8 pad0[0x28]; M_0054D078 *f28; } P_0054D078;
+} CanisterSweep;
+typedef struct { u128_t q0; u128_t q1; u128_t q2; } CanisterHitPoint;
+typedef struct { u8 pad0[0x28]; CanisterMoby *f28; } CanisterShotEvent;
 
 extern f32 D_L39_0024B198;
 __asm__(".extern D_L39_0024B198, 4");
 extern f32 D_L39_0024B19C;
 __asm__(".extern D_L39_0024B19C, 4");
-extern D_0054D078 D_L39_0025F860;
-extern void func_L39_005BA378(void *, void *, s32);
+extern CanisterHitPoint coll_hit_point_mp_us;
+extern void gravity_up_at_mp(void *, void *, s32);
 extern void func_L19_003AFE00(s32, void *, s32);
-extern void func_L39_005FC8C0(void *, void *, f32 *, f32);
-extern s32 func_L39_005FCAD0(C_0054D078 *, s32);
+extern void gravity_apply_mp(void *, void *, f32 *, f32);
+extern s32 projectile_collide_step_mp(CanisterSweep *, s32);
 extern s32 func_0037E0B8(void *);
-extern void func_L39_005FC9F8(void *, void *, void *);
+extern void gravity_up_mp(void *, void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern s32 func_L39_005F0CE0(s32, s32, void *);
-extern M_0054D078 *func_L39_0051F7B0(void *, void *, s32, void *);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern CanisterMoby *mp_dome_blast_spawn(void *, void *, s32, void *);
 extern s32 func_L39_00576AD8(void);
-extern P_0054D078 *func_L39_0066BA18(s32);
-extern void func_L01_004C4AB8(s32);
+extern CanisterShotEvent *shot_event_find(s32);
+extern void projectile_curve_release(s32);
 extern void func_003BD360(s32);
 extern f32 func_00389380(f32, f32);
-extern void func_L01_00444070(void *, f32);
+extern void blob_shadow_add(void *, f32);
 
-void func_L39_0054C760(M_0054D078 *obj) {
-    S_0054D078 *st = obj->f68;
+void func_L39_0054C760(CanisterMoby *obj) {
+    CanisterVars *st = obj->f68;
     vu0_v4 start;
-    F_0054D078 filter;
+    CanisterSweepFilter filter;
     vu0_v4 out;
-    C_0054D078 c;
+    CanisterSweep c;
     vu0_v4 d;
     vu0_v4 a;
     vu0_v4 b;
     s32 r;
     void *t;
-    M_0054D078 *m;
+    CanisterMoby *m;
 
     switch (obj->state) {
     case 0:
         obj->state = 1;
     case 1:
         *(u128_t *)&start = obj->pos;
-        func_L39_005BA378(&start, &out, 1);
+        gravity_up_at_mp(&start, &out, 1);
         vec_add_ba(&obj->pos, &obj->pos, st);
         func_L19_003AFE00(st->f34, st, 0);
-        func_L39_005FC8C0(st->f40, &obj->pos, (f32 *)st, 0.0055555557f);
+        gravity_apply_mp(st->f40, &obj->pos, (f32 *)st, 0.0055555557f);
         filter.b = 0x107F;
         c.q0 = *(u128_t *)&start;
         c.q1 = obj->pos;
@@ -116,7 +118,7 @@ void func_L39_0054C760(M_0054D078 *obj) {
         c.f48 = 0;
         c.f4C = 0;
         c.f58 = 0;
-        r = func_L39_005FCAD0(&c, st->f40->f2544);
+        r = projectile_collide_step_mp(&c, st->f40->f2544);
         if (c.hit != 0 && c.hit == st->f3C) {
             c.q0 = *(u128_t *)&start;
             c.q1 = obj->pos;
@@ -139,7 +141,7 @@ void func_L39_0054C760(M_0054D078 *obj) {
         if (c.hit != 0 && c.hit != st->f3C) {
             if (c.hit->f24->f46 == 5 || c.hit->f24->f46 == 9 || (c.hit->f34 & 0x4000)) {
                 t = (void *)func_0037E0B8(c.hit);
-                func_L39_005FC9F8(st->f40, &c.hit->pos, &a);
+                gravity_up_mp(st->f40, &c.hit->pos, &a);
                 *(u128_t *)&d = obj->pos;
                 if (t != 0) {
                     func_003886E8(&b, &a, *(f32 *)((u8 *)t + 0x10));
@@ -148,38 +150,38 @@ void func_L39_0054C760(M_0054D078 *obj) {
                 func_003886E8(&a, &a, -3.0f);
                 obj->state = 2;
                 vec_add_ab(&a, &a, &d);
-                obj->pos = D_L39_0025F860.q0;
-                st->f20 = D_L39_0025F860.q2;
+                obj->pos = coll_hit_point_mp_us.q0;
+                st->f20 = coll_hit_point_mp_us.q2;
                 func_00388830(&st->f20, &st->f20, 1.0f);
                 if (func_003CE740(&d, &a, 6, c.hit, 0) != 0) {
-                    obj->pos = D_L39_0025F860.q0;
-                    st->f20 = D_L39_0025F860.q2;
+                    obj->pos = coll_hit_point_mp_us.q0;
+                    st->f20 = coll_hit_point_mp_us.q2;
                     func_00388830(&st->f20, &st->f20, 1.0f);
                 }
             }
         }
         break;
     case 2:
-        func_L39_005F0CE0(0, 0, obj);
-        m = func_L39_0051F7B0(&obj->pos, &st->f20, st->f38, st->f40);
+        moby_play_sound_mp(0, 0, obj);
+        m = mp_dome_blast_spawn(&obj->pos, &st->f20, st->f38, st->f40);
         if (func_L39_00576AD8() != 0 && m != 0) {
-            P_0054D078 *p = func_L39_0066BA18(st->f38);
+            CanisterShotEvent *p = shot_event_find(st->f38);
             if (p != 0) {
                 p->f28 = m;
             }
         }
         m->fB8 = st->f30;
-        func_L01_004C4AB8(st->f34);
+        projectile_curve_release(st->f34);
         func_003BD360((s32)obj);
         return;
     }
     obj->fF0 = func_00389380(obj->fF0, st->f10);
     obj->fF4 = func_00389380(obj->fF4, st->f14);
-    func_L01_00444070(obj, 0.2f);
+    blob_shadow_add(obj, 0.2f);
     if (((f32 *)&obj->pos)[0] < 2.0f || 1021.0f < ((f32 *)&obj->pos)[0] ||
         ((f32 *)&obj->pos)[1] < 2.0f || 1021.0f < ((f32 *)&obj->pos)[1] ||
         ((f32 *)&obj->pos)[2] < 2.0f || 1021.0f < ((f32 *)&obj->pos)[2]) {
-        func_L01_004C4AB8(st->f34);
+        projectile_curve_release(st->f34);
         func_003BD360((s32)obj);
     }
 }

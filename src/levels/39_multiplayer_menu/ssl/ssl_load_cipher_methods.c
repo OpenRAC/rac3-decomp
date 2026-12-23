@@ -1,30 +1,32 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_004CA328 */
-extern void func_L39_004DEB50(s32);
-extern void func_L01_00353880(s32);
-extern s32 D_L39_004656F8 __attribute__((section(".data")));
-extern s32 D_L39_00465108[];
-extern s32 D_L39_00465128[];
-extern char D_L39_00475D90[];
-extern char D_L39_00475D98[];
-extern char D_L39_00475D08[];
-extern char D_L39_00475DA8[];
-extern char D_L39_00475DB0[];
-extern char D_L39_00475CE0[];
-extern char D_L39_00475CD8[];
+extern void evp_get_cipher_by_name(s32);
+extern void tyhrranoid_one_eyed_death_callback(s32);
+extern s32 ssl_cipher_methods_pending __attribute__((section(".data")));
+extern s32 ssl_cipher_methods[];
+extern s32 ssl_digest_methods[];
+extern char ssl_des_method_name[];
+extern char ssl_triple_des_method_name[];
+extern char ssl_rc4_method_name[];
+extern char ssl_rc2_method_name[];
+extern char ssl_idea_method_name[];
+extern char ssl_md5_method_name[];
+extern char ssl_sha1_method_name[];
 
 /* ssl_load_cipher_methods: Resolve the bulk ciphers and digest methods used to build SSL cipher
  * preferences. */
-void func_L39_004CA328(void) {
-    D_L39_004656F8 = 0;
-    D_L39_00465108[0] = ((s32 (*)(char *))func_L39_004DEB50)(D_L39_00475D90);
-    D_L39_00465108[1] = ((s32 (*)(char *))func_L39_004DEB50)(D_L39_00475D98);
-    D_L39_00465108[2] = ((s32 (*)(char *))func_L39_004DEB50)(D_L39_00475D08);
-    D_L39_00465108[3] = ((s32 (*)(char *))func_L39_004DEB50)(D_L39_00475DA8);
-    D_L39_00465108[4] = ((s32 (*)(char *))func_L39_004DEB50)(D_L39_00475DB0);
-    D_L39_00465128[0] = ((s32 (*)(char *))func_L01_00353880)(D_L39_00475CE0);
-    D_L39_00465128[1] = ((s32 (*)(char *))func_L01_00353880)(D_L39_00475CD8);
+void ssl_load_cipher_methods(void) {
+    ssl_cipher_methods_pending = 0;
+    ssl_cipher_methods[0] = ((s32 (*)(char *))evp_get_cipher_by_name)(ssl_des_method_name);
+    ssl_cipher_methods[1] = ((s32 (*)(char *))evp_get_cipher_by_name)(ssl_triple_des_method_name);
+    ssl_cipher_methods[2] = ((s32 (*)(char *))evp_get_cipher_by_name)(ssl_rc4_method_name);
+    ssl_cipher_methods[3] = ((s32 (*)(char *))evp_get_cipher_by_name)(ssl_rc2_method_name);
+    ssl_cipher_methods[4] = ((s32 (*)(char *))evp_get_cipher_by_name)(ssl_idea_method_name);
+    ssl_digest_methods[0] = ((s32 (*)(char *))tyhrranoid_one_eyed_death_callback)(ssl_md5_method_name);
+    ssl_digest_methods[1] = ((s32 (*)(char *))tyhrranoid_one_eyed_death_callback)(ssl_sha1_method_name);
 }
 /* localdecomp:end func_L39_004CA328 */
 
@@ -32,13 +34,13 @@ void func_L39_004CA328(void) {
 typedef struct {
     char _p0[0x10];
     unsigned long algorithms;
-} SslCipherGetEvpView_004CA3D0;
+} SslCipher;
 
-extern s32 func_L39_004DDEE0(void);
+extern s32 evp_enc_null(void);
 
 /* ssl_cipher_get_evp: Resolve the cipher and digest outputs for suite. Return 1 when the
  * requested algorithms are available or zero. */
-s32 func_L39_004CA3D0(SslCipherGetEvpView_004CA3D0 *suite, s32 *cipher, s32 *digest) {
+s32 ssl_cipher_get_evp(SslCipher *suite, s32 *cipher, s32 *digest) {
     s32 index;
 
     if (suite == 0) return 0;
@@ -55,9 +57,9 @@ s32 func_L39_004CA3D0(SslCipherGetEvpView_004CA3D0 *suite, s32 *cipher, s32 *dig
     if (index < 0 || index >= 8) {
         *cipher = 0;
     } else if (index == 6) {
-        *cipher = func_L39_004DDEE0();
+        *cipher = evp_enc_null();
     } else {
-        *cipher = D_L39_00465108[index];
+        *cipher = ssl_cipher_methods[index];
     }
 
     switch (suite->algorithms & 0x60000) {
@@ -68,7 +70,7 @@ s32 func_L39_004CA3D0(SslCipherGetEvpView_004CA3D0 *suite, s32 *cipher, s32 *dig
     if (index < 0 || index >= 3) {
         *digest = 0;
     } else {
-        *digest = D_L39_00465128[index];
+        *digest = ssl_digest_methods[index];
     }
 
     if (*cipher != 0 && *digest != 0) {

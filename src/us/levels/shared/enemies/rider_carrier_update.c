@@ -1,3 +1,7 @@
+#include "names/us/levels/data_14.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/level_14.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003AA658 (src/levels/shared/L01_003A4970.c). */
 #include "common.h"
 
@@ -6,7 +10,7 @@ typedef struct {
     void (*f4)(void *);
     u8 pad8[8];
     void (*f10)(u8 *);
-} Tbl_003A5118;
+} SaucerHandlerVtable;
 typedef struct {
     u8 pad0[576];
     s32 f240;
@@ -14,11 +18,11 @@ typedef struct {
     s32 ids[10];
     u8 pad388[32];
     s32 f3A8;
-} Vars_003A5118;
+} SaucerRemoveVars;
 typedef struct {
     u8 pad0[104];
-    Vars_003A5118 *vars;
-} Obj_003A5118;
+    SaucerRemoveVars *vars;
+} TyhrranoidSaucerMoby;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -34,19 +38,19 @@ typedef struct {
     s32 x6C;
     u8 p70[0x64];
     s32 xD4;
-} S_3A68C0;
+} MobyMoverVars;
 typedef struct {
     u8 p0[0xB2];
     u16 xB2;
-} O_3A68C0;
+} MobyMoverMoby;
 typedef struct {
     u8 p0[0x464];
     u8 x464[1];
-} T_3A68C0;
+} MoverSavedRecordView;
 typedef struct {
     u8 pad0[150];
     u16 timer;
-} Obj003A7510;
+} MuzzleFlashMoby;
 typedef int u128_t __attribute__((mode(TI)));
 typedef union {
     u128_t q;
@@ -60,12 +64,12 @@ typedef struct {
     int f18;
     f32 f1C;
     f32 f20;
-} V_3A7C18;
+} SaucerShotVars;
 typedef int u128_003A9A80 __attribute__((mode(TI)));
 typedef struct {
     u8 pad[0x64];
     u8 *w64;
-} Moby_003A9A80;
+} CarrierRiderVars;
 typedef struct {
     u8 pad[0x30];
     u8 b30;
@@ -97,17 +101,17 @@ typedef struct {
     u8 pad2[0x34 - 0x10];
     int n34;
     S_3A9AC0c *p38;
-} S_3A9AC0d;
+} CarrierRiderJointConfig;
 typedef struct {
     u8 pad[0xD0];
     u8 bD0;
     u8 pad2[0xDC - 0xD1];
     S_3A9AC0m *mDC;
-} S_3A9AC0e;
+} SaucerSoundSlot;
 typedef struct {
     u8 pad[0x64];
     S_3A9AC0m *m;
-    S_3A9AC0d *d;
+    CarrierRiderJointConfig *d;
     u8 pad2[0xBA0 - 0x6C];
     u8 xBA0[0xC48 - 0xBA0];
     int xC48;
@@ -121,7 +125,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x60];
     s32 group;
-} G_003AADB8;
+} CarrierGroupVars;
 
 #include "vu0.h"
 #define MU8(p, o) (*(u8 *)((u8 *)(p) + (o)))
@@ -130,22 +134,22 @@ typedef struct {
 #define MS32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define MF32(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define MPTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
-typedef struct { u8 p[0x12]; s16 n; u8 p14[0xC]; s32 *list; u8 p24[0xC]; } Grp_003A4970;
-typedef struct { s32 count; u8 p4[0x1C]; Grp_003A4970 recs[1]; } Hdr_003A4970;
-typedef struct { u8 b[0x30]; vu0_v4 pos; u8 b40[0x40]; } Rec_003A4970;
-typedef union { u8 b[0x400]; s16 h[0x200]; u16 uh[0x200]; s32 i[0x100]; f32 f[0x100]; u8 *ptr[0x100]; } V_003A4970;
-typedef struct { void (*f0)(u8 *, void *); } Tbl_003A4970;
-extern u8 D_001426E0[];
-extern u8 D_001A30B0[];
-extern s32 D_001D545C;
-extern u8 D_L01_001D66B0[8];
-extern Hdr_003A4970 *D_L01_001DFC4C;
+typedef struct { u8 p[0x12]; s16 n; u8 p14[0xC]; s32 *list; u8 p24[0xC]; } SaucerCuboidGroup;
+typedef struct { s32 count; u8 p4[0x1C]; SaucerCuboidGroup recs[1]; } SaucerCuboidGroupTable;
+typedef struct { u8 b[0x30]; vu0_v4 pos; u8 b40[0x40]; } SaucerCuboid;
+typedef union { u8 b[0x400]; s16 h[0x200]; u16 uh[0x200]; s32 i[0x100]; f32 f[0x100]; u8 *ptr[0x100]; } SaucerVarsView;
+typedef struct { void (*f0)(u8 *, void *); } SaucerDropVtable;
+extern u8 story_flags_us[];
+extern u8 sound_slots_base_us[];
+extern s32 level_current_us;
+extern u8 zero_vector_us_l01[8];
+extern SaucerCuboidGroupTable *D_L01_001DFC4C;
 extern u8 *D_L01_001E001C;
-extern u8 *D_L01_001E0100;
+extern u8 *hero_shadow_light_dir;
 extern u8 *D_L01_0021F6C0[];
 extern s32 D_L01_001DE2B8;
 extern s32 func_L01_003A62F8(u8 *);
-extern void func_L01_003A6898(Obj_003A5118 *, s32);
+extern void func_L01_003A6898(TyhrranoidSaucerMoby *, s32);
 extern void func_L01_003A6990(void *);
 extern void func_L01_003A6AC0(u8 *);
 extern u8 *func_L01_003A8CF0(u8 *, Vec4 *, Vec4 *, f32);
@@ -160,14 +164,14 @@ extern f32 fe_func_0038D0B0(f32);
 extern f32 fe_func_0038D160(f32, f32);
 extern f32 fe_func_0038DBA0(f32, f32);
 extern void fe_func_003C2F58(void *, s32, void *);
-extern Tbl_003A5118 *func_L01_0043B548(s32, s32);
+extern SaucerHandlerVtable *func_L01_0043B548(s32, s32);
 extern f32 *fe_func_00382348(u8 *);
 extern s32 fe_func_00382380(void *, s32, s32);
 extern s32 fe_func_00382498(s32, s32);
 extern f32 fe_func_003824E0(f32, f32);
 extern f32 fe_func_00382538(void);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(S_3A9AC0m *, int, int);
+extern void moby_set_state(S_3A9AC0m *, int, int);
 extern f32 fe_func_003C3BE8(f32, f32, f32);
 extern s32 func_L01_00445AD0(s32, s32, s32);
 extern s32 func_L01_00446058(void *, s32, s32);
@@ -177,7 +181,7 @@ extern f32 func_L01_00448890(void *, f32, void *, f32, f32, f32, s32);
 extern s32 func_L01_0044E1B8(void *, f32);
 extern s32 func_L01_00454370(void *, void *);
 extern s32 func_L01_004561B8(void *);
-extern s32 func_L01_00452EF0(u8 *);
+extern s32 moby_substate_entered(u8 *);
 extern s32 func_L01_00456500(void *, s32);
 extern void func_L01_0045A748(void *, void *);
 extern void func_L01_0045A898(void *, void *, f32);
@@ -206,7 +210,7 @@ extern void func_L01_003A6990(void *);
 extern void func_L01_00456BD0(void *, s32);
 extern void func_L01_00456C98(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32);
 extern u8 D_L01_001E2A40[];
-extern s32 D_001D545C;
+extern s32 level_current_us;
 extern s32 D_L01_001DFB40;
 typedef int Q_003A65F0 __attribute__((mode(TI)));
 typedef struct {
@@ -282,30 +286,30 @@ typedef struct {
     u8 pad38C[0x1C];
     s32 f3A8;
     f32 f3AC;
-} Vars_003A65F0;
+} TyhrranoidSaucerVars;
 extern u8 *D_L01_001E001C;
-extern Tbl_003A5118 *func_L01_0043B548(s32, s32);
-extern void func_L01_003A6F80(Obj_003A5118 *);
-extern void fe_func_003C2880(Obj_003A5118 *);
-extern s32 D_001D545C;
+extern SaucerHandlerVtable *func_L01_0043B548(s32, s32);
+extern void func_L01_003A6F80(TyhrranoidSaucerMoby *);
+extern void fe_func_003C2880(TyhrranoidSaucerMoby *);
+extern s32 level_current_us;
 extern s32 D_L01_001D67B4;
 extern s32 D_L01_001D67C0;
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
+extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
 extern f32 D_L01_001DE2EC;
 extern f32 D_L01_001DE2F0;
 extern f32 D_L01_001DE2F4;
-extern f32 D_L01_001DE2F8;
+extern f32 tyhrranoid_saucer_height_ease_frames_us;
 extern f32 D_L01_001DE2FC;
 extern u16 *D_L01_0021DE20[];
 extern u8 *D_L01_001E001C;
 extern s32 D_L01_001E0058;
 extern u8 *D_L14_001DF71C;
-extern s32 D_L14_001DF758;
-extern u16 *D_L14_0021CCE0[];
+extern s32 moby_group_total;
+extern u16 *moby_groups[];
 extern u8 *D_L02_001DE99C;
 extern s32 D_L02_001DE9D8;
 extern u16 *D_L02_0021B460[];
-extern void func_L01_003A6898_003A6D88(Obj_003A5118 *o, s32 flag);
+extern void func_L01_003A6898_003A6D88(TyhrranoidSaucerMoby *o, s32 flag);
 extern void func_L01_003A6D88(void *p);
 extern void func_L01_003A6D88(void *);
 typedef struct {
@@ -313,14 +317,14 @@ typedef struct {
     s32 f318;
     u8 p31C[0x44];
     s32 arr[10];
-} P_003A6DA8;
+} SaucerPassengerVars;
 #include "vu0.h"
 #include "vu0.h"
 typedef int Q_003A78E8 __attribute__((mode(TI)));
-typedef union { Q_003A78E8 q; f32 f[4]; } V_003A78E8;
+typedef union { Q_003A78E8 q; f32 f[4]; } N60FlameVec;
 extern s32 D_L01_001DE360_003A78E8;
-extern s32 D_L01_001DE340;
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
+extern s32 n60_muzzle_offset_first_us;
+extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
 extern u8 *D_L01_00221098[];
 typedef struct {
     u8 pad_0[0x10];
@@ -328,11 +332,11 @@ typedef struct {
     u8 muzzle_b[0x10];
     u8 pad_30[0x54 - 0x30];
     s32 timer;
-} N60Vars_3A7B38;
+} N60MuzzleVars;
 typedef struct {
     u8 pad_0[0x68];
-    N60Vars_3A7B38 *vars;
-} N60Moby_3A7B38;
+    N60MuzzleVars *vars;
+} N60MuzzleMoby;
 extern s32 D_L01_001DE360;
 extern s32 func_00388398(s32 *);
 extern f32 fe_func_00382538(void);
@@ -343,42 +347,42 @@ extern void func_L01_003A8288(u8 *, u8 *);
 #include "vu0.h"
 extern u8 *D_L01_001E001C_003A7DC0;
 extern s32 D_001D545C_003A7DC0;
-extern u8 D_001BBC40[];
-extern u8 D_001BBB18[];
+extern u8 progress_flags_us[];
+extern u8 rt_client_static_data_us[];
 extern s32 func_L01_00456250(void *);
 extern s32 func_00388398(s32 *);
 extern void func_L01_004AADE8(s32, s32, void *, s32);
 extern u8 *D_L01_001E001C;
-extern s32 D_001D545C;
+extern s32 level_current_us;
 extern s32 D_L01_001DE370;
-extern T_3A68C0 D_L01_00237800;
-extern u8 D_001BBE90[];
+extern MoverSavedRecordView D_L01_00237800;
+extern u8 moby_kill_counts_us[];
 extern u8 *D_L01_001E001C;
-extern u8 D_001A30B0[];
+extern u8 sound_slots_base_us[];
 #include "vu0.h"
 typedef struct {
     u8 header[0x40];
     s32 colors[4];
     f32 uv[8];
     u8 pad70[0x20];
-} Primitive_003A8850;
+} MuzzleFlashQuad;
 extern s32 D_L01_001DBCA0;
-extern u8 D_001A4EC0[];
-extern Vec4 D_L01_001D7C50[];
-extern void fe_func_003C2880(Obj_003A5118 *);
-extern void func_L01_003A8850(Obj003A7510 *);
-extern void func_L01_00404808(void (*)(Obj003A7510 *), Obj003A7510 *);
-extern u8 D_001A4EC0[];
+extern u8 hero_gravity_down_us[];
+extern Vec4 billboard_quad_corners_us[];
+extern void fe_func_003C2880(TyhrranoidSaucerMoby *);
+extern void func_L01_003A8850(MuzzleFlashMoby *);
+extern void func_L01_00404808(void (*)(MuzzleFlashMoby *), MuzzleFlashMoby *);
+extern u8 hero_gravity_down_us[];
 extern u8 *fe_func_003C24B0(s32, s32);
 extern void fe_func_0038CF68(u8 *, Vec4 *, f32);
 extern void fe_func_0038CE90(u8 *, u8 *, u8 *);
-typedef struct { u8 pad[0x18]; u8 b18,b19; u16 h1A; u8 tail[0x14]; } Hit_003A8E50;
+typedef struct { u8 pad[0x18]; u8 b18,b19; u16 h1A; u8 tail[0x14]; } SaucerShotDamageInfo;
 extern u8 *D_L01_001EAA18[];
 extern u8 *fe_func_003C24B0(int, int);
 extern f32 fe_func_00382538(void);
 extern void func_00388BD0(void *, void *);
 #include "vu0.h"
-extern u8 D_L01_001DE498[8];
+extern u8 rig_muzzle_ember_size_min[8];
 extern u8 D_L01_001DE478[8];
 
 
@@ -394,141 +398,141 @@ typedef struct {
     s32 xCF8;
     u8 padCFC[0xD0C - 0xCFC];
     s32 xD0C;
-} V_003AA658;
-extern void func_L01_003A96F8(u8 *, u8 *);
-extern s32 func_L01_003AB5B0(u8 *, u8 *);
-extern s32 func_L01_00452EF0(u8 *);
+} CarrierWaypointTimers;
+extern void rider_carrier_init(u8 *, u8 *);
+extern s32 rig_update_body(u8 *, u8 *);
+extern s32 moby_substate_entered(u8 *);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_003ABC90(u8 *, u8 *);
-extern void func_L01_00442038(u8 *, s32);
-extern s32 func_L01_003A9CE8(s32, u8 *);
-extern void func_L01_003A9630(u8 *, G_003AADB8 *);
-extern void func_L01_00441FB8(S_3A9AC0m *, int, int);
-extern void func_L01_003AA008(u8 *, u8 *);
+extern void rig_fire_muzzles(u8 *, u8 *);
+extern void moby_set_substate(u8 *, s32);
+extern s32 rider_carrier_start_condition(s32, u8 *);
+extern void rider_carrier_attach_from_group(u8 *, CarrierGroupVars *);
+extern void moby_set_state(S_3A9AC0m *, int, int);
+extern void rider_carrier_next_waypoint(u8 *, u8 *);
 extern s32 func_00388398(s32 *);
-extern s32 func_L01_004A6D20(void *, s32);
-extern s32 func_L01_003AA878(u8 *, u8 *);
-extern void func_L01_003AC078(u8 *, u8 *);
-extern s32 func_L01_003AC2E0(u8 *, u8 *);
-extern void func_L01_003AC458(u8 *, u8 *, s32);
-extern void func_L01_003AB348(u8 *, s32);
-extern void func_L01_003A9E48();
+extern s32 sound_slot_active_for_moby(void *, s32);
+extern s32 rider_carrier_move(u8 *, u8 *);
+extern void rig_pulse_start(u8 *, u8 *);
+extern s32 rig_request_group_item(u8 *, u8 *);
+extern void rig_deploy_member(u8 *, u8 *, s32);
+extern void rig_setup(u8 *, s32);
+extern void rider_carrier_hover();
 extern f32 func_00389380(f32, f32);
-extern void func_L01_003AB138(u8 *, u8 *, void *);
-extern void func_L01_003AC110(u8 *, u8 *);
-extern void func_L01_003AB888(u8 *, u8 *);
-extern void func_L01_003A9A80(u8 *, Moby_003A9A80 *);
-extern u8 *func_L01_00458650(u8 *);
-void func_L01_003A8ED0(u8 *m) {
+extern void rig_update_lean_and_jets(u8 *, u8 *, void *);
+extern void rig_pulse_update(u8 *, u8 *);
+extern void rig_aim_joints(u8 *, u8 *);
+extern void rider_carrier_place_rider(u8 *, CarrierRiderVars *);
+extern u8 *moby_get_walker(u8 *);
+void rider_carrier_update(u8 *m) {
     u128_t saved[2];
     f32 dz, rx, ry;
     u8 *v = *(u8 **)(m + 0x68);
-    V_003AA658 *w = (V_003AA658 *)v;
+    CarrierWaypointTimers *w = (CarrierWaypointTimers *)v;
     u8 *cfg2;
     u8 *out;
     u8 *rot;
     s32 r;
-    if (m[0x20] == 0) { func_L01_003A96F8(m, v); return; }
-    if (func_L01_003AB5B0(m, v)) return;
+    if (m[0x20] == 0) { rider_carrier_init(m, v); return; }
+    if (rig_update_body(m, v)) return;
     saved[0] = *(u128_t *)(m + 0x10); saved[1] = *(u128_t *)(m + 0xf0);
     *(u128_t *)(m + 0x10) = *(u128_t *)(v + 0x80);
     *(u128_t *)(m + 0xf0) = *(u128_t *)(v + 0x90);
     switch (m[0x95]) {
     case 0: case 4: break;
     case 1:
-        if (func_L01_00452EF0(m)) {
+        if (moby_substate_entered(m)) {
             func_003BE4F0(*(u8 **)(v + 0x64), *(s32 *)(*(u8 **)(v + 0x68) + 0x68), 0, 10);
             *(f32 *)(*(u8 **)(v + 0x64) + 0x48) = 1.0f;
         }
         break;
     case 2:
-        if (func_L01_00452EF0(m)) {
+        if (moby_substate_entered(m)) {
             func_003BE4F0(*(u8 **)(v + 0x64), *(s32 *)(*(u8 **)(v + 0x68) + 0x6c), *(s32 *)(*(u8 **)(v + 0x68) + 0x78), 5);
             *(f32 *)(*(u8 **)(v + 0x64) + 0x48) = *(f32 *)(*(u8 **)(v + 0x68) + 0x7c);
         }
-        func_L01_003ABC90(m, v); break;
+        rig_fire_muzzles(m, v); break;
     case 3:
-        if (func_L01_00452EF0(m)) {
+        if (moby_substate_entered(m)) {
             func_003BE4F0(*(u8 **)(v + 0x64), *(s32 *)(*(u8 **)(v + 0x68) + 0x70), 0, 10);
             *(f32 *)(*(u8 **)(v + 0x64) + 0x48) = 1.0f;
             if (*(s32 *)(*(u8 **)(v + 0x68) + 0x74) >= 0) func_0039FE80(*(s32 *)(*(u8 **)(v + 0x68) + 0x74), 0, *(u8 **)(v + 0x64));
         }
         if ((*(u8 **)(v + 0x64))[0x60] & 2) {
-            func_L01_00442038(m, 1);
+            moby_set_substate(m, 1);
             func_003BE4F0(*(u8 **)(v + 0x64), *(s32 *)(*(u8 **)(v + 0x68) + 0x68), 0, 0);
         }
         break;
     }
     switch (m[0x20]) {
     case 1:
-        if (!func_L01_003A9CE8((s32)m, v)) return;
-        func_L01_003A9630(m, (G_003AADB8 *)v);
-        func_L01_00441FB8((S_3A9AC0m *)m, 1, 1);
+        if (!rider_carrier_start_condition((s32)m, v)) return;
+        rider_carrier_attach_from_group(m, (CarrierGroupVars *)v);
+        moby_set_state((S_3A9AC0m *)m, 1, 1);
         *(s32 *)(v + 0xd0c) = -1;
-        func_L01_003AA008(m, v);
+        rider_carrier_next_waypoint(m, v);
         break;
     case 2:
-        if (func_L01_003A9CE8((s32)m, v) && func_00388398((s32 *)(v + 0xcf4))) {
+        if (rider_carrier_start_condition((s32)m, v) && func_00388398((s32 *)(v + 0xcf4))) {
             *(s32 *)(v + 0xd0c) = -1;
-            func_L01_003AA008(m, v);
+            rider_carrier_next_waypoint(m, v);
             *(s32 *)(v + 0xd18) = 0;
         }
         break;
     case 3:
-        /*SND3*/if (*(s32 *)(*(u8 **)(v + 0x68) + 0x64) >= 0 && !func_L01_004A6D20(*(u8 **)(v + 0x64), *(s32 *)(v + 0xd1c))) {
+        /*SND3*/if (*(s32 *)(*(u8 **)(v + 0x68) + 0x64) >= 0 && !sound_slot_active_for_moby(*(u8 **)(v + 0x64), *(s32 *)(v + 0xd1c))) {
             *(s32 *)(v + 0xd1c) = ((s32 (*)(s32, s32, void *))func_0039FE80)(*(s32 *)(*(u8 **)(v + 0x68) + 0x64), 4, *(u8 **)(v + 0x64));
         }
-        r = func_L01_003AA878(m, v);
+        r = rider_carrier_move(m, v);
         if (r && w->xC90[w->xD0C] == -1) {
             /*C3A*/if (w->xCB0[w->xD0C] <= 0) {
-                func_L01_003AA008(m, v);
+                rider_carrier_next_waypoint(m, v);
             } else {
-                func_L01_00441FB8((S_3A9AC0m *)m, 4, -1);
+                moby_set_state((S_3A9AC0m *)m, 4, -1);
                 *(s32 *)(v + 0xcf4) = w->xCB0[w->xD0C];
             }/*C3B*/
         } else if (r == 2) {
             cfg2 = *(u8 **)(v + 0x68);
-            func_L01_003AC078(m, v);
-            func_L01_00441FB8((S_3A9AC0m *)m, 4, -1);
+            rig_pulse_start(m, v);
+            moby_set_state((S_3A9AC0m *)m, 4, -1);
             *(s32 *)(v + 0xcf4) = w->xCB0[w->xD0C];
             *(s32 *)(v + 0xcf8) = *(s32 *)(v + 0x6c) % *(s32 *)(cfg2 + 0x34);
         }
         break;
     case 4:
-        /*SND4*/if (*(s32 *)(*(u8 **)(v + 0x68) + 0x64) >= 0 && !func_L01_004A6D20(*(u8 **)(v + 0x64), *(s32 *)(v + 0xd1c))) {
+        /*SND4*/if (*(s32 *)(*(u8 **)(v + 0x68) + 0x64) >= 0 && !sound_slot_active_for_moby(*(u8 **)(v + 0x64), *(s32 *)(v + 0xd1c))) {
             *(s32 *)(v + 0xd1c) = ((s32 (*)(s32, s32, void *))func_0039FE80)(*(s32 *)(*(u8 **)(v + 0x68) + 0x64), 4, *(u8 **)(v + 0x64));
         }
         /*C4A*/if (func_00388398((s32 *)(v + 0xcf4))) {
             s32 n;
-            if (w->xC90[w->xD0C] != -1 && (n = func_L01_003AC2E0(m, v))) {
-                func_L01_003AC458(m, v, n);
-                if (func_L01_003AC2E0(m, v)) *(s32 *)(v + 0xcf4) = w->xCC0[w->xD0C];
+            if (w->xC90[w->xD0C] != -1 && (n = rig_request_group_item(m, v))) {
+                rig_deploy_member(m, v, n);
+                if (rig_request_group_item(m, v)) *(s32 *)(v + 0xcf4) = w->xCC0[w->xD0C];
                 else *(s32 *)(v + 0xcf4) = w->xCD0[w->xD0C];
-            } else func_L01_003AA008(m, v);
+            } else rider_carrier_next_waypoint(m, v);
         }/*C4B*/
         break;
     case 5:
-        /*SND5*/if (*(s32 *)(*(u8 **)(v + 0x68) + 0x64) >= 0 && !func_L01_004A6D20(*(u8 **)(v + 0x64), *(s32 *)(v + 0xd1c))) {
+        /*SND5*/if (*(s32 *)(*(u8 **)(v + 0x68) + 0x64) >= 0 && !sound_slot_active_for_moby(*(u8 **)(v + 0x64), *(s32 *)(v + 0xd1c))) {
             *(s32 *)(v + 0xd1c) = ((s32 (*)(s32, s32, void *))func_0039FE80)(*(s32 *)(*(u8 **)(v + 0x68) + 0x64), 4, *(u8 **)(v + 0x64));
         }
-        /*C5A*/if (func_L01_003AA878(m, v) && *(s32 *)(v + 0xc5c)) { func_L01_003AB348(m, 1); return; }/*C5B*/
+        /*C5A*/if (rider_carrier_move(m, v) && *(s32 *)(v + 0xc5c)) { rig_setup(m, 1); return; }/*C5B*/
         break;
     case 6: break;
     }
     *(u128_t *)(v + 0x80) = *(u128_t *)(m + 0x10);
     rot = m + 0xf0;
     *(u128_t *)(v + 0x90) = *(u128_t *)rot;
-    func_L01_003A9E48(m, v, &dz, &rx, &ry);
+    rider_carrier_hover(m, v, &dz, &rx, &ry);
     *(f32 *)(m + 0x18) += dz;
     *(f32 *)(m + 0xf0) = func_00389380(*(f32 *)(m + 0xf0), rx);
     *(f32 *)(m + 0xf4) = func_00389380(*(f32 *)(m + 0xf4), ry);
     func_00388BD0(m + 0xc0, rot);
-    func_L01_003AB138(m, v, saved);
-    func_L01_003AC110(m, v);
-    func_L01_003AB888(m, v);
+    rig_update_lean_and_jets(m, v, saved);
+    rig_pulse_update(m, v);
+    rig_aim_joints(m, v);
     if (*(u8 **)(v + 0x64)) {
-        if (m[0x20] != 1) func_L01_003A9A80(m, (Moby_003A9A80 *)v);
-        out = func_L01_00458650(*(u8 **)(v + 0x64));
+        if (m[0x20] != 1) rider_carrier_place_rider(m, (CarrierRiderVars *)v);
+        out = moby_get_walker(*(u8 **)(v + 0x64));
         __asm__("lqc2 $vf1,%1\n\tlqc2 $vf2,%2\n\tvsub.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0"
           : "=m"(*(Vec4 *)(out + 0xa0))
           : "m"(*(Vec4 *)(m + 0x10)), "m"(*(Vec4 *)&saved[0]) : "vf1", "vf2");

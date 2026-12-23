@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 typedef struct S_0067EF00 {
     s32 f0;
@@ -7,33 +11,33 @@ typedef struct S_0067EF00 {
 } S_0067EF00;
 
 /* declared by functions of L39_0067EF00.c, which this file was cut from */
-extern s32 func_00120884(char *);
-extern void func_0011D534(void *, s32, s32);
-extern char *func_001206F4(void *, void *);
-extern void func_L39_0067F3B8(s32, char *);
+extern s32 mp_strlen(char *);
+extern void mp_memset(void *, s32, s32);
+extern char *mp_strcpy(void *, void *);
+extern void mp_chat_text_add(s32, char *);
 
 /* localdecomp:start func_L39_0067F3B8 */
 /*
  * mp_chat_text_add: Word-wraps text into lines and appends them to the chat log. A line is as
- * long as fits in 0.38 of the screen width D_L39_00245C38 at the font size of
- * func_L01_0048AA30; the break goes at the last space seen, else at the character that
+ * long as fits in 0.38 of the screen width `mp_text_screen_width` at the font size of
+ * `galaxy_map_screen_pre_draw`; the break goes at the last space seen, else at the character that
  * overflowed. The text is cut into at most 10 lines of 0x70 bytes. When the log
- * (D_L39_003CE740, 0x80 lines of 0x70 bytes) would overflow it first scrolls up by the number
- * of new lines. Each new line gets the owner id in D_L39_003D1F40 and is counted in
- * D_L39_0024D768 (lines) and D_L39_0024D76C (added since the last read). Does nothing for a
+ * (`mp_chat_log_lines`, 0x80 lines of 0x70 bytes) would overflow it first scrolls up by the number
+ * of new lines. Each new line gets the owner id in `mp_city_chat_line_owners` and is counted in
+ * `mp_city_chat_count` (lines) and `mp_city_chat_pending` (added since the last read). Does nothing for a
  * null text.
  */
-extern s32 D_L39_00241470;
-extern f32 D_L39_00245C38;
-extern s32 D_L39_0024D768;
-extern s32 D_L39_0024D76C;
-extern char D_L39_003CE740[128][0x70];
-extern s32 D_L39_003D1F40[128];
-extern void func_0038E150(s32);
-extern s32 func_L01_0048AA30(char *, s32, f32);
-extern void func_00120D28(char *, char *, s32);
+extern s32 font_index_mp;
+extern f32 mp_text_screen_width;
+extern s32 mp_city_chat_count;
+extern s32 mp_city_chat_pending;
+extern char mp_chat_log_lines[128][0x70];
+extern s32 mp_city_chat_line_owners[128];
+extern void font_select(s32);
+extern s32 galaxy_map_screen_pre_draw(char *, s32, f32);
+extern void mp_strncpy(char *, char *, s32);
 
-void func_L39_0067F3B8(s32 owner, char *text) {
+void mp_chat_text_add(s32 owner, char *text) {
     char lines_buf[10][0x70];
     s32 scroll_row;
     char *line_ptr;
@@ -50,15 +54,15 @@ void func_L39_0067F3B8(s32 owner, char *text) {
         return;
     }
     line_count = 1;
-    text_len = func_00120884(text);
+    text_len = mp_strlen(text);
     consumed = 0;
-    saved_font = D_L39_00241470;
+    saved_font = font_index_mp;
     line_len = 1;
     lines_done = 0;
     last_space = -1;
-    func_0038E150(1);
-    func_L01_0048AA30(text, text_len, 1.0f);
-    max_width = D_L39_00245C38 * 0.38f;
+    font_select(1);
+    galaxy_map_screen_pre_draw(text, text_len, 1.0f);
+    max_width = mp_text_screen_width * 0.38f;
     if (text_len > 0) {
         line_ptr = lines_buf[0];
         do {
@@ -66,16 +70,16 @@ void func_L39_0067F3B8(s32 owner, char *text) {
             if (((u8 *)text)[line_len - 1] == ' ') {
                 last_space = line_len;
             }
-            func_0011D534(line_ptr, 0, 0x70);
-            func_00120D28(line_ptr, text, line_len);
-            if (func_L01_0048AA30(line_ptr, text_len, 1.0f) >= max_width) {
+            mp_memset(line_ptr, 0, 0x70);
+            mp_strncpy(line_ptr, text, line_len);
+            if (galaxy_map_screen_pre_draw(line_ptr, text_len, 1.0f) >= max_width) {
                 if (last_space != -1) {
                     line_len = last_space;
                 }
-                func_0011D534(line_ptr, 0, 0x70);
+                mp_memset(line_ptr, 0, 0x70);
                 consumed += line_len;
                 last_space = -1;
-                func_00120D28(line_ptr, text, line_len);
+                mp_strncpy(line_ptr, text, line_len);
                 text += line_len;
                 line_ptr += 0x70;
                 lines_done = line_count;
@@ -85,20 +89,20 @@ void func_L39_0067F3B8(s32 owner, char *text) {
             }
         } while (consumed + line_len <= text_len);
     }
-    func_0038E150(saved_font);
-    if (D_L39_0024D768 + line_count >= 0x80) {
+    font_select(saved_font);
+    if (mp_city_chat_count + line_count >= 0x80) {
         for (scroll_row = 0; scroll_row < 0x80 - line_count; scroll_row++) {
-            func_00120D28(D_L39_003CE740[scroll_row], D_L39_003CE740[scroll_row + line_count], 0x6F);
-            D_L39_003CE740[scroll_row][0x6F] = 0;
+            mp_strncpy(mp_chat_log_lines[scroll_row], mp_chat_log_lines[scroll_row + line_count], 0x6F);
+            mp_chat_log_lines[scroll_row][0x6F] = 0;
         }
-        D_L39_0024D768 -= line_count;
+        mp_city_chat_count -= line_count;
     }
     for (line_len = 0; line_len < line_count; line_len++) {
-        D_L39_003D1F40[D_L39_0024D768] = owner;
-        func_001206F4(D_L39_003CE740[D_L39_0024D768], lines_buf[line_len]);
-        D_L39_003CE740[D_L39_0024D768][0x6F] = 0;
-        D_L39_0024D768++;
-        D_L39_0024D76C++;
+        mp_city_chat_line_owners[mp_city_chat_count] = owner;
+        mp_strcpy(mp_chat_log_lines[mp_city_chat_count], lines_buf[line_len]);
+        mp_chat_log_lines[mp_city_chat_count][0x6F] = 0;
+        mp_city_chat_count++;
+        mp_city_chat_pending++;
     }
 }
 /* localdecomp:end func_L39_0067F3B8 */

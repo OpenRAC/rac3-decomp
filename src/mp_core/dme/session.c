@@ -29,7 +29,7 @@ typedef struct {
     u32 refreshInterval;
     u32 lastSent;
     void **copies;
-} NetObjectTimes_171B78;
+} DmeNetObjectTimes;
 
 extern SessionApi dme_session_state;
 extern DmeRuntime *dme_runtime;
@@ -43,8 +43,8 @@ extern void dme_send_full_object(s32, s32);
  * before publishing changes. */
 void dme_publish_objects(void) {
     DmeConnection *connection = dme_session_state.connection;
-    NetObjectTimes_171B78 *object;
-    NetObjectTimes_171B78 *copy;
+    DmeNetObjectTimes *object;
+    DmeNetObjectTimes *copy;
     s32 localClient;
     s32 objectId;
     s32 client;
@@ -57,7 +57,7 @@ void dme_publish_objects(void) {
     for (objectId = 0; objectId < dme_session_state.fielddc; objectId++) {
         if (dme_session_state.objectState.states[objectId] != 2)
             continue;
-        object = (NetObjectTimes_171B78 *)dme_object_at(objectId);
+        object = (DmeNetObjectTimes *)dme_object_at(objectId);
         if (object == 0)
             continue;
         if (localClient != object->owner && (object->owner != -1 || localClient != object->creator))
@@ -70,7 +70,7 @@ void dme_publish_objects(void) {
         for (client = 0; client < connection->capacity; client++) {
             if (dme_get_client_info(connection, client) == 0)
                 continue;
-            copy = (NetObjectTimes_171B78 *)dme_object_at(objectId);
+            copy = (DmeNetObjectTimes *)dme_object_at(objectId);
             if (copy == 0)
                 continue;
             if (client == localClient)
@@ -87,11 +87,11 @@ void dme_publish_objects(void) {
 typedef struct {
     u8 pad00[0x408];
     u32 host;
-} HostConnection_171D18;
+} DmeHostConnection;
 
 /* localdecomp:start dme_set_session_host */
 /* dme_set_session_host: Store hostId in connection. Return 0 or 23 for a null connection. */
-s32 dme_set_session_host(HostConnection_171D18 *connection, u32 hostId) {
+s32 dme_set_session_host(DmeHostConnection *connection, u32 hostId) {
     if (!connection) {
         return 23;
     }
@@ -191,7 +191,7 @@ typedef struct {
     void *hostUser;
     s32 running;
     s32 joinComplete;
-} SessionTail_171EE8;
+} DmeSessionCallbacks;
 /* The connection is the first member of an owner session (173558.c's RequestSession). */
 typedef struct {
     DmeConnection connection;
@@ -199,8 +199,8 @@ typedef struct {
     void *ownerContext;
     s32 (*onOwnerRequest)(void *request);
     void *requestContext;
-} OwnerSession_171EE8;
-extern SessionTail_171EE8 *dme_session_api_00171EE8;
+} DmeOwnerConnection;
+extern DmeSessionCallbacks *dme_session_api_00171EE8;
 extern SessionApi dme_session_state;
 extern s32 dme_set_transport_value(DmeConnection *connection, s32 value);
 extern s32 dme_client_byte(s32 client);
@@ -210,7 +210,7 @@ extern s32 dme_clear_objects(void);
 extern void dme_clear_client_info(DmeConnection *connection);
 extern void dme_send_client_status(DmeConnection *connection, s32 target);
 extern DmeConnection *dme_connection_at(u32 slot);
-extern s32 dme_set_session_host(HostConnection_171D18 *, u32);
+extern s32 dme_set_session_host(DmeHostConnection *, u32);
 
 /* dme_leave_session: Announce departure from connection with message 0x12. Drop the objects,
  * reset the local client to state 2 and clear the hosts and session callbacks. Return 23 for a
@@ -246,10 +246,10 @@ s32 dme_leave_session(DmeConnection *connection) {
         if (listedConnection != 0) {
             /* 256 means that no client is host. */
             dme_set_session_host(listedConnection, 256);
-            ((OwnerSession_171EE8 *)connection)->onOwnerChange = 0;
-            ((OwnerSession_171EE8 *)connection)->ownerContext = 0;
-            ((OwnerSession_171EE8 *)connection)->onOwnerRequest = 0;
-            ((OwnerSession_171EE8 *)connection)->requestContext = 0;
+            ((DmeOwnerConnection *)connection)->onOwnerChange = 0;
+            ((DmeOwnerConnection *)connection)->ownerContext = 0;
+            ((DmeOwnerConnection *)connection)->onOwnerRequest = 0;
+            ((DmeOwnerConnection *)connection)->requestContext = 0;
         }
     }
     dme_session_state.fielddc = 0;
@@ -294,16 +294,16 @@ typedef struct {
     DmeConnection *connection;
     s32 client;
     void *user;
-} ClientEvent_1720B0;
+} DmeClientJoinEvent;
 
 typedef struct {
     u8 pad00[0xF8];
-    void (*onClient)(ClientEvent_1720B0 *event);
+    void (*onClient)(DmeClientJoinEvent *event);
     void *clientUser;
-} Session_1720B0;
+} DmeJoinCallbackView;
 
 extern DmeRuntime *dme_runtime;
-extern Session_1720B0 *dme_session_api_001720B0;
+extern DmeJoinCallbackView *dme_session_api_001720B0;
 extern ClientInfo *dme_get_client_info(DmeConnection *connection, s32 client);
 extern ClientInfo *dme_alloc_client_info(DmeConnection *connection, s32 client);
 extern DmeClient *dme_client_at(DmeConnection *connection, s32 client);
@@ -315,7 +315,7 @@ extern s32 dme_send_client_info(DmeConnection *connection, s32 target);
  * report event 0 before sending it the local record. */
 void dme_notify_client_join(DmeConnection *connection, u32 client) {
     ClientInfo *info;
-    ClientEvent_1720B0 event;
+    DmeClientJoinEvent event;
 
     if (client >= 0x100) {
         return;
@@ -405,10 +405,10 @@ typedef struct {
     s32 hostContext;
     s32 running;
     s32 joinComplete;
-} SessionDispatch_172248;
+} DmeSessionApiTable;
 
-extern SessionDispatch_172248 dme_session_state_00172248;
-extern SessionDispatch_172248 *dme_session_api_00172248;
+extern DmeSessionApiTable dme_session_state_00172248;
+extern DmeSessionApiTable *dme_session_api_00172248;
 
 extern void dme_get_client_info(void);
 extern void dme_handle_session_start(void);
@@ -433,7 +433,7 @@ extern void dme_stream_free_space(void);
 extern void dme_flush_streams(void);
 extern void dme_send_object_changes(void);
 extern void dme_publish_objects(void);
-extern s32 dme_set_session_host(HostConnection_171D18 *, u32);
+extern s32 dme_set_session_host(DmeHostConnection *, u32);
 extern void dme_finish_session_join(void);
 extern void dme_leave_session(void);
 extern void dme_activate_client(void);
@@ -464,7 +464,7 @@ s32 dme_init_session_api(void) {
     extern void dme_register_session_value(void);
     extern void dme_set_object_callbacks_impl(void);
     extern void dme_register_stream_type(void);
-    SessionDispatch_172248 *api = &dme_session_state_00172248;
+    DmeSessionApiTable *api = &dme_session_state_00172248;
 
     api->fn[0] = (ApiFn_172248)dme_stream_free_space;
     api->fn[1] = (ApiFn_172248)dme_write_stream;
@@ -885,7 +885,7 @@ typedef struct {
     void *user;
 } HostEvent;
 
-extern s32 dme_set_session_host(HostConnection_171D18 *, u32);
+extern s32 dme_set_session_host(DmeHostConnection *, u32);
 
 /* dme_elect_session_host: Skip departingClient and choose the member of connection in state 4
  * with the lowest nonzero join order. Promote it to state 5 and write its ID to host. Return 23
@@ -1089,7 +1089,7 @@ extern void dme_notify_object_update(s32, s32, s32);
 extern DmeClient *dme_client_at(DmeConnection *connection, s32 client);
 extern ClientInfo *dme_get_client_info(DmeConnection *connection, s32 index);
 extern void dme_send_client_status(DmeConnection *connection, s32 target);
-extern s32 dme_set_session_host(HostConnection_171D18 *, u32);
+extern s32 dme_set_session_host(DmeHostConnection *, u32);
 extern void dme_activate_client(DmeConnection *connection, s32 client);
 extern s32 dme_set_transport_value(DmeConnection *connection, s32 value);
 
@@ -1490,12 +1490,12 @@ typedef struct {
     u8 count;
     u16 id;
     u8 data[1];
-} UpdatePacket_173210;
+} DmeObjectChangesPacket;
 
 /* dme_receive_object_changes: Apply the indexed fields from client to both object copies and
  * notify the owner hook. Return packet bytes consumed or -1 for a bad client, object or field.
  * connection and index are unused. */
-s32 dme_receive_object_changes(DmeConnection *connection, s32 index, u32 client, UpdatePacket_173210 *packet) {
+s32 dme_receive_object_changes(DmeConnection *connection, s32 index, u32 client, DmeObjectChangesPacket *packet) {
     SessionApi *api;
     ObjectType *type;
     ObjectField *field;

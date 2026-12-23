@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_003DA6A8 (src/levels/shared/L40_003DA6A8.c) */
 extern void func_00389158(void *, void *, void *, f32);
@@ -10,18 +11,18 @@ extern void func_00388830(void *, void *, f32);
 extern void func_003886E8(void *, void *, f32);
 extern void func_003BFD10(void *, void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
-extern s32 func_L39_005B24C8(s32, s32);
+extern s32 rand_int_mp_us(s32, s32);
 
-typedef struct { f32 x, y, z; } Vec3_003DA6A8;
+typedef struct { f32 x, y, z; } OrbTrailVec3;
 typedef struct {
     u8 pad0[0x1C];
     s16 t0;
     s16 t1;
-} S_003DA6A8;
+} OrbTrailParticleLife;
 
 /* Starts a four-piece effect on a moby aimed at moby a1: sets state 3 and a 300-frame timer, and
  * positions each piece in a ring around the line between them with a random 20 to 80 timer. */
-void func_L40_003DA4A0(s32 arg0, u8 *a1) {
+void orb_trail_init(s32 arg0, u8 *a1) {
     u8 *a0 = (u8 *)arg0;
     vu0_v4 side;
     vu0_v4 off;
@@ -33,10 +34,10 @@ void func_L40_003DA4A0(s32 arg0, u8 *a1) {
     u8 *vars;
     u8 **pp;
     u8 *p;
-    S_003DA6A8 *q;
-    Vec3_003DA6A8 *src;
-    Vec3_003DA6A8 *d;
-    Vec3_003DA6A8 *e;
+    OrbTrailParticleLife *q;
+    OrbTrailVec3 *src;
+    OrbTrailVec3 *d;
+    OrbTrailVec3 *e;
     s32 i;
     s32 r;
 
@@ -59,19 +60,19 @@ void func_L40_003DA4A0(s32 arg0, u8 *a1) {
     for (i = 0; i < 4; i++, pp++) {
         p = *pp;
         if (p != 0) {
-            q = (S_003DA6A8 *)(p + 0x20);
+            q = (OrbTrailParticleLife *)(p + 0x20);
             func_00389158(&off, &side, &dir, i * 0.44854963f);
             vec_add_ab(&pos, &half, &off);
-            d = (Vec3_003DA6A8 *)(p + 0x24);
+            d = (OrbTrailVec3 *)(p + 0x24);
             d->x = pos.x;
             d->y = pos.y;
             d->z = pos.z;
-            e = (Vec3_003DA6A8 *)(p + 0x30);
-            src = (Vec3_003DA6A8 *)(*pp + 0x10);
+            e = (OrbTrailVec3 *)(p + 0x30);
+            src = (OrbTrailVec3 *)(*pp + 0x10);
             e->x = src->x;
             e->y = src->y;
             e->z = src->z;
-            r = func_L39_005B24C8(20, 80);
+            r = rand_int_mp_us(20, 80);
             q->t0 = r;
             q->t1 = r;
         }

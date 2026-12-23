@@ -1,45 +1,49 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_07.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/07_annihilation_nation/enemies/jumping_boss_aim_joints.h"
 #include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L07_003B6800 */
-extern f32 func_0038CF38(void *a, void *b);
-extern f32 func_0038D160(f32 x, f32 y);
+extern f32 vec_distance_xy(void *a, void *b);
+extern f32 fast_atan2(f32 x, f32 y);
 
 /* Pitches two joint layers so the boss aims from joint pvars[0x31D]+2 at its home point. */
-void func_L07_003B6800(u8 *moby) {
+void jumping_boss_aim_joints(u8 *moby) {
     u8 *pvars;
     f32 joint_position[3];
     f32 pitch;
 
     pvars = *(u8 **)(moby + 0x68);
-    func_003C2F58(moby, (u8)(pvars[0x31D] + 2), joint_position);
-    pitch = -func_0038D160(func_0038CF38(joint_position, pvars + 0x80), *(f32 *)(pvars + 0x88) - joint_position[2]);
+    moby_point_position(moby, (u8)(pvars[0x31D] + 2), joint_position);
+    pitch = -fast_atan2(vec_distance_xy(joint_position, pvars + 0x80), *(f32 *)(pvars + 0x88) - joint_position[2]);
     *(f32 *)(pvars + 0x294) = pitch;
     *(f32 *)(pvars + 0x214) = pitch * 1.4f;
 }
 /* localdecomp:end func_L07_003B6800 */
 
 /* localdecomp:start func_L07_003B6870 */
-extern void func_L01_0044E850(void *, void *, s32, f32, f32);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
 /* Updates the joint layers at pvars+0x1B0 and +0x230 (joints 0 and 1). */
-void func_L07_003B6870(u8 *moby) {
+void jumping_boss_update_joint_layers(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
 
-    func_L01_0044E850(moby, pvars + 0x1B0, 0, 0.0432f, 0.43200004f);
-    func_L01_0044E850(moby, pvars + 0x230, 1, 0.0432f, 0.43200004f);
+    joint_layer_drive(moby, pvars + 0x1B0, 0, 0.0432f, 0.43200004f);
+    joint_layer_drive(moby, pvars + 0x230, 1, 0.0432f, 0.43200004f);
 }
 /* localdecomp:end func_L07_003B6870 */
 
 /* localdecomp:start func_L07_003B68F0 */
-extern f32 func_0038D160(f32, f32);
-extern void func_L01_00448890(char *a0, char *a1, int a2, float f12, float f13,
+extern f32 fast_atan2(f32, f32);
+extern void angle_approach(char *a0, char *a1, int a2, float f12, float f13,
                               float f14, float f15);
 
 /* Turns the boss towards either the tracked target or its home point, picked by bit 0 of
    pvars+0x323 while pvars+0x148 is positive and bit 1 otherwise. */
-void func_L07_003B68F0(u8 *moby) {
+void jumping_boss_face(u8 *moby) {
     u8 *pvars;
     u8 *look_at;
     u8 *yaw;
@@ -62,98 +66,98 @@ void func_L07_003B68F0(u8 *moby) {
         }
     }
     yaw = moby + 0xF8;
-    target_yaw = func_0038D160(*(f32 *)look_at - *(f32 *)(moby + 0x10),
+    target_yaw = fast_atan2(*(f32 *)look_at - *(f32 *)(moby + 0x10),
                       *(f32 *)(look_at + 4) - *(f32 *)(moby + 0x14));
-    func_L01_00448890((char *)yaw, (char *)pvars + 0x154, 0, target_yaw,
+    angle_approach((char *)yaw, (char *)pvars + 0x154, 0, target_yaw,
                       *(f32 *)(pvars + 0xB4), *(f32 *)(pvars + 0xB8), *(f32 *)(pvars + 0xBC));
 }
 /* localdecomp:end func_L07_003B68F0 */
 
 /* localdecomp:start func_L07_003B6998 */
-extern f32 func_0038D160(f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038DB00(f32, f32);
-extern void func_L03_0032FAF0(f32 *, f32 *, f32, f32);
-extern void func_L07_003B64D0(u8 *, s32);
+extern f32 fast_atan2(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern void vec_offset_by_angle_xy(f32 *, f32 *, f32, f32);
+extern void jumping_boss_set_state(u8 *, s32);
 
 /* Picks a leap destination 20 units from the target, turned 80 to 160 degrees from the current
    side towards home and snapped to 45-degree steps, then starts the leap (state 19). */
-void func_L07_003B6998(u8 *moby) {
+void jumping_boss_leap_around(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
-    f32 home_angle = func_0038D160(
+    f32 home_angle = fast_atan2(
         *(f32 *)(pvars + 0x80) - *(f32 *)(*(u8 **)(pvars + 0x190) + 0x10),
         *(f32 *)(pvars + 0x84) - *(f32 *)(*(u8 **)(pvars + 0x190) + 0x14));
-    f32 self_angle = func_0038D160(
+    f32 self_angle = fast_atan2(
         *(f32 *)(moby + 0x10) - *(f32 *)(*(u8 **)(pvars + 0x190) + 0x10),
         *(f32 *)(moby + 0x14) - *(f32 *)(*(u8 **)(pvars + 0x190) + 0x14));
-    f32 angle = func_003824E0(1.3962633609771729f, 2.7925267219543457f);
+    f32 angle = rand_range(1.3962633609771729f, 2.7925267219543457f);
 
-    if (0.0f < func_0038DB00(self_angle, home_angle)) {
-        angle = func_0038DAB8(self_angle, angle);
+    if (0.0f < angle_sub(self_angle, home_angle)) {
+        angle = angle_add(self_angle, angle);
     } else {
-        angle = func_0038DB00(self_angle, angle);
+        angle = angle_sub(self_angle, angle);
     }
-    func_L03_0032FAF0((f32 *)(pvars + 0x2F0), (f32 *)(*(u8 **)(pvars + 0x190) + 0x10),
+    vec_offset_by_angle_xy((f32 *)(pvars + 0x2F0), (f32 *)(*(u8 **)(pvars + 0x190) + 0x10),
                       (f32)(s32)(angle / 0.785398006439209f) * 0.785398006439209f,
                       20.0f);
     pvars[0x323] = 0;
     pvars[0x322] = 0xFF;
-    func_L07_003B64D0(moby, 0x13);
+    jumping_boss_set_state(moby, 0x13);
 }
 /* localdecomp:end func_L07_003B6998 */
 
 /* localdecomp:start func_L07_003B6AE8 */
 typedef int u128_t __attribute__((mode(TI)));
-extern u8 *D_L07_001DF500_003B6AE8;
-extern void func_L07_003B64D0(u8 *, s32);
+extern u8 *annihilation_cuboids;
+extern void jumping_boss_set_state(u8 *, s32);
 
 /* Leaps to the level point given by the index at pvars+0x30C (probably a cuboid), with state 22
    to follow. */
-void func_L07_003B6AE8(u8 *moby) {
+void jumping_boss_leap_to_point(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
 
     pvars[0x324] = 0;
-    *(u128_t *)(pvars + 0x2F0) = *(u128_t *)(&D_L07_001DF500_003B6AE8[(*(s32 *)(pvars + 0x30C) << 7) + 0x30]);
+    *(u128_t *)(pvars + 0x2F0) = *(u128_t *)(&annihilation_cuboids[(*(s32 *)(pvars + 0x30C) << 7) + 0x30]);
     pvars[0x323] = 2;
     pvars[0x322] = 0x16;
-    func_L07_003B64D0(moby, 0x13);
+    jumping_boss_set_state(moby, 0x13);
 }
 /* localdecomp:end func_L07_003B6AE8 */
 
 #include "vu0.h"
 
 /* localdecomp:start func_L07_003B6B38 */
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L07_003B64D0(u8 *, s32);
+extern void vec_set_length(void *, void *, f32);
+extern void jumping_boss_set_state(u8 *, s32);
 
 /* Leaps to a point 20 units from the target on the side the boss is now, made solid again, with
    state 11 to follow. */
-void func_L07_003B6B38(u8 *moby) {
+void jumping_boss_leap_back(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
 
     vec_sub_ab(pvars + 0x2F0, moby + 0x10, *(u8 **)(pvars + 0x190) + 0x10);
     *(s32 *)(pvars + 0x2F8) = 0;
-    func_0038CF68(pvars + 0x2F0, pvars + 0x2F0, 20.0f);
+    vec_set_length(pvars + 0x2F0, pvars + 0x2F0, 20.0f);
     vec_add_ba(pvars + 0x2F0, *(u8 **)(pvars + 0x190) + 0x10, pvars + 0x2F0);
     pvars[0x324] = 1;
     *(u16 *)(moby + 0x34) |= 0x5000;
     pvars[0x322] = 0xB;
     pvars[0x323] = 1;
-    func_L07_003B64D0(moby, 0x13);
+    jumping_boss_set_state(moby, 0x13);
     moby[0xBC] = 0;
 }
 /* localdecomp:end func_L07_003B6B38 */
 
 /* localdecomp:start func_L07_003B6BD8 */
-extern void func_L07_003B64D0(u8 *, s32);
-extern s32 func_L07_003A2380(u8, s32, u8, s16);
-extern s32 func_00382468(s32);
-extern void func_L01_00456230(void *, s32);
+extern void jumping_boss_set_state(u8 *, s32);
+extern s32 sound_stream_queue_add(u8, s32, u8, s16);
+extern s32 rand_below(s32);
+extern void moby_set_triggered(void *, s32);
 
 /* Starts attack_set (0 or 1): switching sets restarts the counters, and the set's first state is
    used right after a switch or one time in four, its second state otherwise. */
-void func_L07_003B6BD8(u8 *moby, s32 attack_set) {
+void jumping_boss_start_attack(u8 *moby, s32 attack_set) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     u32 difference = (u32)pvars[0x31F] ^ (u32)attack_set;
     s32 changed = difference != 0;
@@ -166,35 +170,35 @@ void func_L07_003B6BD8(u8 *moby, s32 attack_set) {
         pvars[0x320] = 0;
     }
     if (attack_set == 0) {
-        if (changed || func_00382468(4) == 0) {
-            func_L07_003B64D0(moby, 6);
+        if (changed || rand_below(4) == 0) {
+            jumping_boss_set_state(moby, 6);
         } else {
-            func_L07_003B64D0(moby, 7);
+            jumping_boss_set_state(moby, 7);
         }
     } else if (attack_set == 1) {
         if (*(s16 *)(pvars + 0x328) == 0) {
-            func_L07_003A2380(4, (s32)moby, 0, 0x64);
+            sound_stream_queue_add(4, (s32)moby, 0, 0x64);
             *(s16 *)(pvars + 0x328) = 0x1F4;
         }
-        if (changed || func_00382468(4) == 0) {
-            func_L07_003B64D0(moby, 0xB);
+        if (changed || rand_below(4) == 0) {
+            jumping_boss_set_state(moby, 0xB);
         } else {
-            func_L07_003B64D0(moby, 0xC);
+            jumping_boss_set_state(moby, 0xC);
         }
     }
-    func_L01_00456230(moby, 0);
+    moby_set_triggered(moby, 0);
 }
 /* localdecomp:end func_L07_003B6BD8 */
 
 /* localdecomp:start func_L07_003B6CD8 */
-extern u8 *D_L07_001DF41C_003B6CD8;
-extern s32 func_L01_00456250(void *);
-extern s32 func_L07_003A2380(u8, s32, u8, s16);
+extern u8 *annihilation_moby_base;
+extern s32 moby_is_triggered(void *);
+extern s32 sound_stream_queue_add(u8, s32, u8, s16);
 
 /* In the first stage, returns 1 when the boss should break off: after four attacks, when
    triggered, or (unless ignore_damage) after losing more than 10 percent health since the set
    began. */
-s32 func_L07_003B6CD8(u8 *moby, u8 ignore_damage) {
+s32 jumping_boss_should_switch(u8 *moby, u8 ignore_damage) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     u8 *helper;
     f32 health_lost;
@@ -205,13 +209,13 @@ s32 func_L07_003B6CD8(u8 *moby, u8 ignore_damage) {
     if (pvars[0x320] >= 4) {
         return 1;
     }
-    if (func_L01_00456250(moby) != 0) {
+    if (moby_is_triggered(moby) != 0) {
         if (*(s16 *)(pvars + 0x32A) == 0) {
-            helper = D_L07_001DF41C_003B6CD8 + (*(s32 *)(pvars + 0x300) << 8);
+            helper = annihilation_moby_base + (*(s32 *)(pvars + 0x300) << 8);
             if (helper[0xBC] == 0) {
                 helper[0xBC] = 1;
             }
-            func_L07_003A2380(0xC, (s32)helper, 0, 0x64);
+            sound_stream_queue_add(0xC, (s32)helper, 0, 0x64);
             *(s16 *)(pvars + 0x32A) = 0x3E8;
         }
         return 1;
@@ -228,27 +232,27 @@ s32 func_L07_003B6CD8(u8 *moby, u8 ignore_damage) {
 /* localdecomp:end func_L07_003B6CD8 */
 
 /* localdecomp:start func_L07_003B6DC8 */
-extern f32 func_0038CF38(void *a, void *b);
-extern f32 func_0038D160(f32 x, f32 y);
-extern f32 func_0038DAB8(f32 a, f32 b);
+extern f32 vec_distance_xy(void *a, void *b);
+extern f32 fast_atan2(f32 x, f32 y);
+extern f32 angle_add(f32 a, f32 b);
 
 /* Returns the yaw from the moby to point, offset by up to 10 degrees, more the closer it is
    (nothing is left of the offset much past 50 units). */
-f32 func_L07_003B6DC8(u8 *moby, u8 *point) {
+f32 jumping_boss_lead_yaw(u8 *moby, u8 *point) {
     f32 closeness;
     f32 offset;
     f32 yaw;
 
-    closeness = func_0038CF38(moby + 0x10, point) / 50.0f;
+    closeness = vec_distance_xy(moby + 0x10, point) / 50.0f;
     if (closeness > 1.0f) {
         closeness = 1.0f;
     } else if (closeness < 0.0f) {
         closeness = 0.0f;
     }
     offset = closeness * -0.139626339f + 0.17453292f;
-    yaw = func_0038D160(*(f32 *)(point + 0) - *(f32 *)(moby + 0x10),
+    yaw = fast_atan2(*(f32 *)(point + 0) - *(f32 *)(moby + 0x10),
                       *(f32 *)(point + 4) - *(f32 *)(moby + 0x14));
-    return func_0038DAB8(yaw, offset);
+    return angle_add(yaw, offset);
 }
 /* localdecomp:end func_L07_003B6DC8 */
 
@@ -256,13 +260,13 @@ f32 func_L07_003B6DC8(u8 *moby, u8 *point) {
 typedef struct V4_3B6E98 {
     f32 x, y, z, w;
 } __attribute__((aligned(16))) V4_3B6E98;
-typedef struct Obj_3B6E98 {
+typedef struct JumpingBossMoby {
     u8 pad0[0x68];
     u8 *vars;
     u8 pad6C[0xF8 - 0x6C];
     f32 fF8;
-} Obj_3B6E98;
-typedef struct Vars_3B6E98 {
+} JumpingBossMoby;
+typedef struct JumpingBossAimVars {
     u8 pad0[0x44];
     u8 b44;
     u8 pad45[0x80 - 0x45];
@@ -271,24 +275,24 @@ typedef struct Vars_3B6E98 {
     s16 h31A;
     u8 pad31C;
     u8 b31D;
-} Vars_3B6E98;
-extern void func_003C2F58(void *, s32, void *);
-extern f32 func_L07_003B6DC8(u8 *, u8 *);
-extern f32 func_0038DBA0(f32, f32);
-extern f32 func_003C3BE8(f32, f32, f32);
-extern f32 func_0038CF38(void *, void *);
-extern f32 func_0038D160(f32, f32);
+} JumpingBossAimVars;
+extern void moby_point_position(void *, s32, void *);
+extern f32 jumping_boss_lead_yaw(u8 *, u8 *);
+extern f32 angle_between(f32, f32);
+extern f32 cosine_ease(f32, f32, f32);
+extern f32 vec_distance_xy(void *, void *);
+extern f32 fast_atan2(f32, f32);
 typedef int Quad_003B1958 __attribute__((mode(TI)));
-extern u8 *func_L07_003B1958(void *, Quad_003B1958 *, f32, f32, u8);
-extern void func_L07_00473C80(void *, s32, u32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *beam_shot_spawn(void *, Quad_003B1958 *, f32, f32, u8);
+extern void joint_effect_spawn(void *, s32, u32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Fires a beam shot from joint shot+2 towards a point below home (lower the further the moby has
    to turn to face it), lifts the pitch while the timer at pvars+0x31A runs, and flashes four
    effects at the joint. */
-void func_L07_003B6E98(Obj_3B6E98 *obj, s32 shot) {
+void jumping_boss_fire_beam(JumpingBossMoby *obj, s32 shot) {
     V4_3B6E98 joint_position;
     V4_3B6E98 aim_point;
-    Vars_3B6E98 *pvars = (Vars_3B6E98 *)obj->vars;
+    JumpingBossAimVars *pvars = (JumpingBossAimVars *)obj->vars;
     s32 joint = (u8)(shot + 2);
     f32 one;
     f32 turn_ratio;
@@ -296,28 +300,28 @@ void func_L07_003B6E98(Obj_3B6E98 *obj, s32 shot) {
     f32 height;
     f32 drop;
 
-    func_003C2F58(obj, joint, &joint_position);
+    moby_point_position(obj, joint, &joint_position);
     one = 1.0f;
-    turn_ratio = func_0038DBA0(func_L07_003B6DC8((u8 *)obj, (u8 *)&pvars->q80), obj->fF8) / 0.5235988f;
+    turn_ratio = angle_between(jumping_boss_lead_yaw((u8 *)obj, (u8 *)&pvars->q80), obj->fF8) / 0.5235988f;
     if (turn_ratio > one) {
         turn_ratio = one;
     }
     height = -0.5f;
-    drop = func_003C3BE8(height, -2.0f, turn_ratio);
+    drop = cosine_ease(height, -2.0f, turn_ratio);
     aim_point = pvars->q80;
     aim_point.z = aim_point.z + drop;
-    pitch = func_0038D160(func_0038CF38(&joint_position, &aim_point), aim_point.z - joint_position.z);
+    pitch = fast_atan2(vec_distance_xy(&joint_position, &aim_point), aim_point.z - joint_position.z);
     if (pvars->h31A != 0) {
         pitch = pitch * ((f32)pvars->h31A / 90.0f + one);
     }
-    func_L07_003B1958(obj, (Quad_003B1958 *)&joint_position, obj->fF8, -pitch, pvars->b44);
+    beam_shot_spawn(obj, (Quad_003B1958 *)&joint_position, obj->fF8, -pitch, pvars->b44);
     if ((u8)(pvars->b31D - 1) < 2) {
         height = 0.5f;
     }
-    func_L07_00473C80(obj, joint, 0xBF804020, 0, 7, 0, 1, 0x35, 0, 735000.0f, 21000.0f, height);
-    func_L07_00473C80(obj, joint, 0xBFA04020, 0, 7, 0, 1, 0x35, 0, 525000.0f, 21000.0f, height);
-    func_L07_00473C80(obj, joint, 0xC0FFFFFF, 0, 7, 0, 1, 0x35, 0, 367500.0f, 21000.0f, height);
-    func_L07_00473C80(obj, joint, 0xB0FFFFFF, 0, 7, 0, 1, 0x35, 0, 262500.0f, 21000.0f, height);
+    joint_effect_spawn(obj, joint, 0xBF804020, 0, 7, 0, 1, 0x35, 0, 735000.0f, 21000.0f, height);
+    joint_effect_spawn(obj, joint, 0xBFA04020, 0, 7, 0, 1, 0x35, 0, 525000.0f, 21000.0f, height);
+    joint_effect_spawn(obj, joint, 0xC0FFFFFF, 0, 7, 0, 1, 0x35, 0, 367500.0f, 21000.0f, height);
+    joint_effect_spawn(obj, joint, 0xB0FFFFFF, 0, 7, 0, 1, 0x35, 0, 262500.0f, 21000.0f, height);
 }
 /* localdecomp:end func_L07_003B6E98 */
 
@@ -325,11 +329,11 @@ void func_L07_003B6E98(Obj_3B6E98 *obj, s32 shot) {
 typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_003B70F0;
 /* For each set bit of mask, throws a projectile from joint bit+6 (the last three in the opposite
    direction); some are randomly flagged as variants. */
-void func_L07_003B70F0(u8 *moby, u8 mask) {
-    extern void func_003C2EC0(void *, s32, void *);
-    extern void func_0038CF68(void *, void *, f32);
-    extern s32 func_00382468(s32);
-    extern s32 func_L07_003D41D8(void *, void *, void *, s32, f32);
+void jumping_boss_throw(u8 *moby, u8 mask) {
+    extern void moby_joint_matrix(void *, s32, void *);
+    extern void vec_set_length(void *, void *, f32);
+    extern s32 rand_below(s32);
+    extern s32 mortar_shell_spawn(void *, void *, void *, s32, f32);
     V_003B70F0 matrix[4];
     V_003B70F0 start;
     V_003B70F0 direction;
@@ -338,15 +342,15 @@ void func_L07_003B70F0(u8 *moby, u8 mask) {
     for (i=0;i<6;i++) {
         if ((mask >> i) & 1) {
             u8 flags;
-            func_003C2EC0(moby, i+6, matrix);
+            moby_joint_matrix(moby, i+6, matrix);
             start=matrix[3];
-            func_0038CF68(&direction, &matrix[1], i>=3 ? -0.40000003576278687f : 0.40000003576278687f);
-            flags=func_00382468(20)==0;
+            vec_set_length(&direction, &matrix[1], i>=3 ? -0.40000003576278687f : 0.40000003576278687f);
+            flags=rand_below(20)==0;
             if (pvars[0x321]==5) flags |= 2;
             if (pvars[0x321]==5 || pvars[0x321]==2) {
-                if (func_00382468(3)==0) flags |= 4;
+                if (rand_below(3)==0) flags |= 4;
             }
-            *(s32 *)(pvars+0x308)=func_L07_003D41D8(moby,&start,&direction,flags,(f32)pvars[0x45]);
+            *(s32 *)(pvars+0x308)=mortar_shell_spawn(moby,&start,&direction,flags,(f32)pvars[0x45]);
         }
     }
 }
@@ -368,17 +372,17 @@ typedef struct {
     s32 f20;
     f32 f24;
     s32 f28;
-} S_003B7230;
+} DamageInfo;
 
-extern void func_0038CE20(void *, void *, f32);
-extern void func_003C2F58(void *, s32, void *);
-extern s32 func_003D4D00(void *, s32, f32, void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern void moby_point_position(void *, s32, void *);
+extern s32 ball_damage(void *, s32, f32, void *, void *);
 
 /* Melee hit: applies damage spheres at joints 1, 12 and 13, pushing along the moby's axis and
    upwards. */
-void func_L07_003B7230(u8 *moby) {
+void jumping_boss_strike(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
-    S_003B7230 damage;
+    DamageInfo damage;
     V4_003B7230 center;
 
     damage.owner = moby;
@@ -390,30 +394,30 @@ void func_L07_003B7230(u8 *moby) {
     damage.f19 = 2;
     damage.f28 = -1;
     damage.f18 = 0;
-    func_0038CE20(&damage.v, moby + 0xC0, 6.0f);
+    vec_scale(&damage.v, moby + 0xC0, 6.0f);
     damage.v.z = 2.0f;
     damage.v.w = 5627.925f;
-    func_003C2F58(moby, 1, &center);
-    func_003D4D00(&center, 0, 2.0f, moby, &damage);
-    func_003C2F58(moby, 0xC, &center);
-    func_003D4D00(&center, 0, 2.5f, moby, &damage);
-    func_003C2F58(moby, 0xD, &center);
-    func_003D4D00(&center, 0, 2.5f, moby, &damage);
+    moby_point_position(moby, 1, &center);
+    ball_damage(&center, 0, 2.0f, moby, &damage);
+    moby_point_position(moby, 0xC, &center);
+    ball_damage(&center, 0, 2.5f, moby, &damage);
+    moby_point_position(moby, 0xD, &center);
+    ball_damage(&center, 0, 2.5f, moby, &damage);
 }
 /* localdecomp:end func_L07_003B7230 */
 
 /* localdecomp:start func_L07_003B7378 */
-extern void func_L07_003B7408(void *, s32, f32, f32);
+extern void arena_boss_joint_jets_angled(void *, s32, f32, f32);
 
 /* Emits the three thruster jets, at joints 14, 15 and 16. */
-void func_L07_003B7378(void *moby) {
+void jumping_boss_thrusters(void *moby) {
     f32 scale;
     f32 amount;
 
-    func_L07_003B7408(moby, 14, 1.0f, 0.43633232f);
+    arena_boss_joint_jets_angled(moby, 14, 1.0f, 0.43633232f);
     scale = 0.4f;
     amount = 0.7853982f;
-    func_L07_003B7408(moby, 15, scale, amount);
-    func_L07_003B7408(moby, 16, scale, amount);
+    arena_boss_joint_jets_angled(moby, 15, scale, amount);
+    arena_boss_joint_jets_angled(moby, 16, scale, amount);
 }
 /* localdecomp:end func_L07_003B7378 */

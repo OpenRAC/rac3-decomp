@@ -1,56 +1,59 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_31.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L31_003A06D0.c, which this file was cut from */
-extern s32 func_0038DBD8(f32, s32, s32);
+extern s32 colour_lerp(f32, s32, s32);
 
 /* localdecomp:start func_L31_003A0D30 */
 #include "vu0.h"
 __asm__(".extern D_L31_001DE6EC, 4");
-extern s32 D_L31_001DE6EC;
+extern s32 vidcomic_l31_shot_fade_frames;
 __asm__(".extern D_L31_001DE72C, 4");
-extern f32 D_L31_001DE72C;
+extern f32 vidcomic_l31_shot_spark_rate;
 __asm__(".extern D_L31_001DE710, 4");
-extern f32 D_L31_001DE710;
+extern f32 vidcomic_l31_shot_spark_along_spread;
 __asm__(".extern D_L31_001DE714, 4");
-extern f32 D_L31_001DE714;
+extern f32 vidcomic_l31_shot_spark_side_spread;
 __asm__(".extern D_L31_001DE71C, 4");
-extern s32 D_L31_001DE71C;
+extern s32 vidcomic_l31_shot_spark_life_min;
 __asm__(".extern D_L31_001DE720, 4");
-extern s32 D_L31_001DE720;
+extern s32 vidcomic_l31_shot_spark_life_max;
 __asm__(".extern D_L31_001DE764, 4");
-extern s32 D_L31_001DE764;
+extern s32 vidcomic_l31_shot_spark_color_lerp;
 __asm__(".extern D_L31_001DE724, 4");
-extern f32 D_L31_001DE724;
+extern f32 vidcomic_l31_shot_spark_size_min;
 __asm__(".extern D_L31_001DE728, 4");
-extern f32 D_L31_001DE728;
+extern f32 vidcomic_l31_shot_spark_size_max;
 __asm__(".extern D_L31_001DE718, 4");
 extern f32 D_L31_001DE718;
 __asm__(".extern D_L31_001DE730, 4");
-extern s32 D_L31_001DE730;
+extern s32 vidcomic_l31_shot_spark_texture;
 __asm__(".extern D_L31_001DE75C, 1");
-extern u8 D_L31_001DE75C;
+extern u8 vidcomic_l31_shot_spark_blend;
 __asm__(".extern D_L31_001DE704, 4");
-extern f32 D_L31_001DE704;
+extern f32 vidcomic_l31_shot_puff_rate;
 __asm__(".extern D_L31_001DE6F0, 4");
-extern f32 D_L31_001DE6F0;
+extern f32 vidcomic_l31_shot_puff_spread;
 __asm__(".extern D_L31_001DE6E8, 4");
-extern f32 D_L31_001DE6E8;
+extern f32 vidcomic_l31_shot_puff_offset_y;
 __asm__(".extern D_L31_001DE70C, 4");
-extern f32 D_L31_001DE70C;
+extern f32 vidcomic_l31_shot_puff_velocity_scale;
 __asm__(".extern D_L31_001DE768, 4");
-extern s32 D_L31_001DE768;
+extern s32 vidcomic_l31_shot_puff_color_lerp;
 __asm__(".extern D_L31_001DE700, 4");
-extern f32 D_L31_001DE700;
+extern f32 vidcomic_l31_shot_puff_size_min;
 __asm__(".extern D_L31_001DE6FC, 4");
-extern f32 D_L31_001DE6FC;
+extern f32 vidcomic_l31_shot_puff_size_max;
 __asm__(".extern D_L31_001DE6F8, 4");
-extern s32 D_L31_001DE6F8;
+extern s32 vidcomic_l31_shot_puff_life;
 __asm__(".extern D_L31_001DE6F4, 4");
 extern f32 D_L31_001DE6F4;
 __asm__(".extern D_L31_001DE708, 4");
-extern s32 D_L31_001DE708;
+extern s32 vidcomic_l31_shot_puff_texture;
 __asm__(".extern D_L31_001DE760, 1");
-extern u8 D_L31_001DE760;
+extern u8 vidcomic_l31_shot_puff_blend;
 typedef int u128_003A0D30 __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[0x10];
@@ -66,22 +69,22 @@ typedef struct {
     f32 acc0;
     f32 acc1;
     f32 scale;
-} V_003A0D30;
-extern s32 func_L01_00456250(void *);
-extern s32 func_L30_0034D8D8(void *, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_003824E0(f32, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern s32 func_0038DBD8(f32, s32, s32);
-extern s32 func_L30_0034DBA0(s32, s32);
-extern s32 func_00382498(s32, s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+} VidcomicShotParticleVars;
+extern s32 moby_is_triggered(void *);
+extern s32 vidcomic_point_in_view(void *, f32);
+extern void vec_set_length(void *, void *, f32);
+extern f32 rand_range(f32, f32);
+extern void vec_scale(void *, void *, f32);
+extern s32 colour_lerp(f32, s32, s32);
+extern s32 rand_color_between(s32, s32);
+extern s32 rand_int(s32, s32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Emits the shot's two particle streams while it is in view: sparks scattered along and across
    its path, and a second puff around it that drifts with its velocity. Secondary shots emit
    smaller particles that fade with age. */
-void func_L31_003A0D30(u8 *moby) {
-    V_003A0D30 *vars = *(V_003A0D30 **)(moby + 0x68);
+void vidcomic_shot_particles(u8 *moby) {
+    VidcomicShotParticleVars *vars = *(VidcomicShotParticleVars **)(moby + 0x68);
     vu0_v4 offset;
     vu0_v4 spawn_pos;
     vu0_v4 velocity;
@@ -100,7 +103,7 @@ void func_L31_003A0D30(u8 *moby) {
         scale = 1.0f;
     }
     if (vars->x3C == 0) {
-        opacity = (f32)*(u16 *)(moby + 0x96) / (f32)D_L31_001DE6EC;
+        opacity = (f32)*(u16 *)(moby + 0x96) / (f32)vidcomic_l31_shot_fade_frames;
         if (1.0f < opacity) {
             opacity = 1.0f;
         }
@@ -112,62 +115,62 @@ void func_L31_003A0D30(u8 *moby) {
     if (moby[0x20] == 3) {
         opacity = 0.0f;
     }
-    if (func_L01_00456250(moby) == 0) {
+    if (moby_is_triggered(moby) == 0) {
         scale *= 0.5f;
     }
-    if (func_L30_0034D8D8(moby + 0x10, 1.1f) == 0) {
+    if (vidcomic_point_in_view(moby + 0x10, 1.1f) == 0) {
         return;
     }
-    vars->acc0 += D_L31_001DE72C * scale;
+    vars->acc0 += vidcomic_l31_shot_spark_rate * scale;
     while (1.0f < vars->acc0) {
         vars->acc0 -= 1.0f;
         *(u128_003A0D30 *)&spawn_pos = *(u128_003A0D30 *)(moby + 0x10);
-        func_0038CF68(&offset, &vars->vel, 1.0f);
-        func_0038CE20(&offset, &offset, func_003824E0(-D_L31_001DE710 * scale, D_L31_001DE710 * scale));
+        vec_set_length(&offset, &vars->vel, 1.0f);
+        vec_scale(&offset, &offset, rand_range(-vidcomic_l31_shot_spark_along_spread * scale, vidcomic_l31_shot_spark_along_spread * scale));
         vec_add_ab(&spawn_pos, &offset, &spawn_pos);
-        func_0038CF68(&offset, &vars->vel, 1.0f);
+        vec_set_length(&offset, &vars->vel, 1.0f);
         swap = offset.x;
         offset.x = -offset.z;
         offset.z = swap;
         offset.y = 0.0f;
-        side_random = func_003824E0(-1.0f, 1.0f);
-        func_0038CE20(&offset, &offset, D_L31_001DE714 * side_random * scale);
+        side_random = rand_range(-1.0f, 1.0f);
+        vec_scale(&offset, &offset, vidcomic_l31_shot_spark_side_spread * side_random * scale);
         vec_add_ab(&spawn_pos, &offset, &spawn_pos);
         qzero(&velocity);
-        life = D_L31_001DE71C + (s32)((f32)(D_L31_001DE720 - D_L31_001DE71C) * fabs_asm(side_random));
-        if (D_L31_001DE764 != 0) {
-            color = func_0038DBD8(func_003824E0(0.0f, 1.0f), vars->col0a, vars->col0b);
+        life = vidcomic_l31_shot_spark_life_min + (s32)((f32)(vidcomic_l31_shot_spark_life_max - vidcomic_l31_shot_spark_life_min) * fabs_asm(side_random));
+        if (vidcomic_l31_shot_spark_color_lerp != 0) {
+            color = colour_lerp(rand_range(0.0f, 1.0f), vars->col0a, vars->col0b);
         } else {
-            color = func_L30_0034DBA0(vars->col0a, vars->col0b);
+            color = rand_color_between(vars->col0a, vars->col0b);
         }
-        size = func_003824E0(D_L31_001DE724 * scale, D_L31_001DE728 * scale);
-        particle = func_L01_004713C8(&spawn_pos, &velocity, life, color, func_00382498(-4, 4), opacity < 64.0f ? 64 : (s32)opacity, 0, size, 0.0f, D_L31_001DE718, D_L31_001DE730);
+        size = rand_range(vidcomic_l31_shot_spark_size_min * scale, vidcomic_l31_shot_spark_size_max * scale);
+        particle = particle_spawn_sprite(&spawn_pos, &velocity, life, color, rand_int(-4, 4), opacity < 64.0f ? 64 : (s32)opacity, 0, size, 0.0f, D_L31_001DE718, vidcomic_l31_shot_spark_texture);
         if (particle != 0) {
-            particle[3] = D_L31_001DE75C;
+            particle[3] = vidcomic_l31_shot_spark_blend;
         }
     }
-    vars->acc1 += D_L31_001DE704;
+    vars->acc1 += vidcomic_l31_shot_puff_rate;
     while (1.0f < vars->acc1) {
         vars->acc1 -= 1.0f;
         qzero(&spawn_pos);
-        spawn_pos.x = func_003824E0(-D_L31_001DE6F0 * scale, D_L31_001DE6F0 * scale);
-        spawn_pos.y = D_L31_001DE6E8;
-        spawn_pos.z = func_003824E0(-D_L31_001DE6F0 * scale, D_L31_001DE6F0 * scale);
+        spawn_pos.x = rand_range(-vidcomic_l31_shot_puff_spread * scale, vidcomic_l31_shot_puff_spread * scale);
+        spawn_pos.y = vidcomic_l31_shot_puff_offset_y;
+        spawn_pos.z = rand_range(-vidcomic_l31_shot_puff_spread * scale, vidcomic_l31_shot_puff_spread * scale);
         vec_add_ba(&spawn_pos, &spawn_pos, moby + 0x10);
         *(u128_003A0D30 *)&velocity = *(u128_003A0D30 *)&vars->vel;
-        func_0038CE20(&velocity, &velocity, D_L31_001DE70C);
+        vec_scale(&velocity, &velocity, vidcomic_l31_shot_puff_velocity_scale);
         if (moby[0x20] == 3) {
             qzero(&velocity);
         }
-        if (D_L31_001DE768 != 0) {
-            color = func_0038DBD8(func_003824E0(0.0f, 1.0f), vars->col1a, vars->col1b);
+        if (vidcomic_l31_shot_puff_color_lerp != 0) {
+            color = colour_lerp(rand_range(0.0f, 1.0f), vars->col1a, vars->col1b);
         } else {
-            color = func_L30_0034DBA0(vars->col1a, vars->col1b);
+            color = rand_color_between(vars->col1a, vars->col1b);
         }
-        size = func_003824E0(D_L31_001DE700 * scale, D_L31_001DE6FC * scale);
-        particle = func_L01_004713C8(&spawn_pos, &velocity, D_L31_001DE6F8, color, func_00382498(-4, 4), (s32)opacity, 0, size, 0.0f, D_L31_001DE6F4, D_L31_001DE708);
+        size = rand_range(vidcomic_l31_shot_puff_size_min * scale, vidcomic_l31_shot_puff_size_max * scale);
+        particle = particle_spawn_sprite(&spawn_pos, &velocity, vidcomic_l31_shot_puff_life, color, rand_int(-4, 4), (s32)opacity, 0, size, 0.0f, D_L31_001DE6F4, vidcomic_l31_shot_puff_texture);
         if (particle != 0) {
-            particle[3] = D_L31_001DE760;
+            particle[3] = vidcomic_l31_shot_puff_blend;
         }
     }
 }

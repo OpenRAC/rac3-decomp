@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
-/* NTSC-U version of func_00282470 (src/mp_core/ui/text_box.c): `fitted` starts at 0 where PAL reads D_00241D1C (NTSC-U's func_U_00297630 no longer sets that flag) */
+/* NTSC-U version of func_00282470 (src/mp_core/ui/text_box.c): `fitted` starts at 0 where PAL reads `mp_fit_text_box` (NTSC-U's `mp_draw_loading_tip_us` no longer sets that flag) */
 
 extern void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6);
 
@@ -20,9 +21,9 @@ typedef struct {
     s16 dy;     /* 0x16 */
     s16 f18;    /* 0x18 */
     s16 f1A;    /* 0x1A */
-} S_00593468;
-typedef struct { u32 w0; u32 w4; } G_00593468;
-typedef struct { s16 ch; s8 adj; u8 end; } K_00593468;
+} FontPrintWindow;
+typedef struct { u32 w0; u32 w4; } FontGlyph;
+typedef struct { s16 ch; s8 adj; u8 end; } FontKerningPair;
 
 extern s32 func_U_00280D30(u8 *p, s32 off, s32 *out);
 extern s32 func_U_00280FE0(u8 *, s32, f32);
@@ -30,7 +31,7 @@ extern void func_U_00281280(f32 x, f32 y, s32 a, s32 b, s32 c, f32 sx, f32 sy, s
 extern void func_U_002991F8(s32, s32, s32, s32);
 
 extern s32 D_U_002412A8;
-extern s32 D_U_00240480, D_U_00240484, D_U_00240488, D_U_0024048C;
+extern s32 mp_screen_width_us, mp_screen_height_us, D_U_00240488, D_U_0024048C;
 __asm__(".extern D_U_00240480, 16");
 __asm__(".extern D_U_00240484, 16");
 __asm__(".extern D_U_00240488, 16");
@@ -60,7 +61,7 @@ extern s32 D_U_00241E98;
 __asm__(".extern D_U_00241E98, 4");
 
 void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6) {
-    S_00593468 *s = (S_00593468 *)arg;
+    FontPrintWindow *s = (FontPrintWindow *)arg;
     u8 *str = (u8 *)text;
     s16 starts[504];
     s16 ends[504];
@@ -87,8 +88,8 @@ void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len,
     kern = 0.0f;
     idx = 0;
     if (D_U_002412A8 != 1 && !(s->flags & 0x10)) {
-        s32 a = (s32)((f32)D_U_00240488 - (f32)D_U_00240480 * 0.5f);
-        s32 b = (s32)((f32)D_U_0024048C - (f32)D_U_00240484 * 0.5f);
+        s32 a = (s32)((f32)D_U_00240488 - (f32)mp_screen_width_us * 0.5f);
+        s32 b = (s32)((f32)D_U_0024048C - (f32)mp_screen_height_us * 0.5f);
         func_U_002991F8(s->left + a, s->right - 1 + a, s->top + b, s->bottom - 1 + b);
     }
     D_U_00241E71 = 1;
@@ -141,10 +142,10 @@ void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len,
                         cont = 0;
                         i--;
                     } else {
-                        G_00593468 *e;
+                        FontGlyph *e;
                         s32 nx;
                         i += func_U_00280D30(str, i, &idx);
-                        e = (G_00593468 *)(idx * 8 + D_U_002415CC);
+                        e = (FontGlyph *)(idx * 8 + D_U_002415CC);
                         if (e->w4 & 0x1F800000) {
                             f32 b = (f32)(s32)(((e->w0 >> 25) + 2) & 0xFC) * q;
                             f32 adv = (kern + (f32)(((e->w4 >> 29) + 2) & 0xFC)) * q + (f32)((e->w4 >> 23) & 0x3F) * sx;
@@ -160,7 +161,7 @@ void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len,
                                 if (nx != 0) {
                                     x += adv + kern;
                                     if (e->w0 & 0xFFF0) {
-                                        K_00593468 *kp = (K_00593468 *)(D_U_002415D0 + ((e->w0 >> 2) & 0x3FFC));
+                                        FontKerningPair *kp = (FontKerningPair *)(D_U_002415D0 + ((e->w0 >> 2) & 0x3FFC));
                                         s32 r;
                                         if (kp != 0) {
                                             s32 j2;
@@ -293,7 +294,7 @@ void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len,
     }
     D_U_00241E71 = 0;
     if (D_U_002412A8 != 1 && !(s->flags & 0x10)) {
-        func_U_002991F8(0, D_U_00240480 - 1, 0, D_U_00240484 - 1);
+        func_U_002991F8(0, mp_screen_width_us - 1, 0, mp_screen_height_us - 1);
     }
     D_U_00241E98 = 0;
 }

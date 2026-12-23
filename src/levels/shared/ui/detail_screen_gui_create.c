@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/detail_screen_gui_create.h"
 
 typedef struct Obj_4917A0 Obj_4917A0;
 typedef struct {
@@ -23,20 +26,20 @@ struct Obj_492EE8 {
 };
 
 /* localdecomp:start func_L01_00496B00 */
-typedef struct { s32 a, b, c, d; } Q_496B00;
-extern Q_496B00 D_L01_001D91B8;
-extern s32 func_L01_00518D40_00496B00(s32);
-extern void func_L01_00496B60(s32, Q_496B00 *);
+typedef struct { s32 a, b, c, d; } GuiRect;
+extern GuiRect detail_screen_rect;
+extern s32 gui_l01_container_create(s32);
+extern void detail_screen_frame_and_content_create(s32, GuiRect *);
 extern void func_L01_005176C8(s32, s32);
 
 /* Creates the root container 0x470000, builds the screen's layout inside the rectangle from
-   D_L01_001D91B8 and puts the root in GUI slot 0xE. */
-void func_L01_00496B00(void) {
-    Q_496B00 rect;
+   `detail_screen_rect` and puts the root in GUI slot 0xE. */
+void detail_screen_gui_create(void) {
+    GuiRect rect;
 
-    func_L01_00518D40_00496B00(0x470000);
-    rect = D_L01_001D91B8;
-    func_L01_00496B60(0x470000, &rect);
+    gui_l01_container_create(0x470000);
+    rect = detail_screen_rect;
+    detail_screen_frame_and_content_create(0x470000, &rect);
     func_L01_005176C8(0xE, 0x470000);
 }
 /* localdecomp:end func_L01_00496B00 */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_0068C4E0. */
 /* localdecomp:start func_L39_00689A88 */
@@ -31,7 +32,7 @@ typedef struct {
 } Menu_00689A88;
 
 extern Entry_00689A88 D_L39_001FC84D[];
-extern Network_00689A88 *D_L39_0024D860;
+extern Network_00689A88 *mp_lobby_context_us;
 extern void *D_001DC204_sda;
 __asm__(".extern D_001DC204_sda, 4");
 extern void *D_L39_00247A74_00689A88;
@@ -40,14 +41,14 @@ extern void func_0011D534(void *, s32, s32);
 extern void func_00120D28(void *, const void *, s32);
 extern s32 func_00120884(const void *);
 extern char *func_0037DF98(s32);
-extern s32 func_L39_00684930(void *, char *, void *, s32, s32, s32, s32);
-extern s32 func_L39_006847C8(void *, char *, char *, s32, f32, s32);
-extern void func_L39_00686F20(void *, char *);
+extern s32 mp_menu_text_input(void *, char *, void *, s32, s32, s32, s32);
+extern s32 mp_menu_message_box(void *, char *, char *, s32, f32, s32);
+extern void mp_menu_status_line_set(void *, char *);
 extern s32 func_L39_006CA580(void *, void *, void *);
-extern s32 func_L39_006DB4D0(void *);
-extern s32 func_L39_006CC290(void *, s32);
-extern void func_L39_006D0768(void *, s32, s32);
-extern void func_L39_00599390(s32, s32);
+extern s32 mp_news_chat_mode_zero_us(void *);
+extern s32 mp_clan_refresh_us(void *, s32);
+extern void mp_clan_set_opponent(void *, s32, s32);
+extern void mp_local_profile_assign(s32, s32);
 extern s32 func_L39_00689D88(void *, void *, char *);
 
 s32 func_L39_00689A88(Menu_00689A88 *menu, s32 index)
@@ -65,53 +66,53 @@ s32 func_L39_00689A88(Menu_00689A88 *menu, s32 index)
     } else {
         while (!func_00120884(name)) {
             void *ui = D_001DC204_sda;
-            func_L39_00684930(ui, func_0037DF98(0x1183), name, 3, 0x11, 0, 0);
+            mp_menu_text_input(ui, func_0037DF98(0x1183), name, 3, 0x11, 0, 0);
             if (!func_00120884(name)) {
                 ui = D_001DC204_sda;
-                func_L39_006847C8(ui, 0, func_0037DF98(0x1B9E), 4, 0.6f, 0);
+                mp_menu_message_box(ui, 0, func_0037DF98(0x1B9E), 4, 0.6f, 0);
             }
         }
     }
 
     do {
-        func_L39_00686F20(menu, func_0037DF98(0xF76));
-        result = func_L39_006CA580(D_L39_0024D860->connection, entry, name);
+        mp_menu_status_line_set(menu, func_0037DF98(0xF76));
+        result = func_L39_006CA580(mp_lobby_context_us->connection, entry, name);
         if (result != 0) {
             menu->connected = 1;
-            func_L39_006DB4D0(D_L39_0024D860->p54);
-            func_L39_006CC290(D_L39_0024D860->p38, 1);
-            player = D_L39_0024D860->p38;
+            mp_news_chat_mode_zero_us(mp_lobby_context_us->p54);
+            mp_clan_refresh_us(mp_lobby_context_us->p38, 1);
+            player = mp_lobby_context_us->p38;
             if (*(s32 *)player >= 0 && player[0x34]) {
-                func_L39_006D0768(player, -1, -1);
+                mp_clan_set_opponent(player, -1, -1);
             }
-            func_L39_00599390(index, 0);
+            mp_local_profile_assign(index, 0);
             repeat = 0;
-            func_L39_00686F20(menu, func_0037DF98(0xF77));
+            mp_menu_status_line_set(menu, func_0037DF98(0xF77));
         } else {
-            switch (D_L39_0024D860->connection->error) {
+            switch (mp_lobby_context_us->connection->error) {
             case -0x3E6: {
                 char *prompt;
                 void *ui;
 
-                func_L39_00686F20(menu, func_0037DF98(0x12D5));
+                mp_menu_status_line_set(menu, func_0037DF98(0x12D5));
                 prompt = func_0037DF98(0xF61);
                 ui = D_L39_00247A74_00689A88;
-                func_L39_006847C8(ui, D_L39_00247C70, func_0037DF98(0x12D5), 4, 0.6f, 0);
-                if (func_L39_006847C8(D_L39_00247A74_00689A88, D_L39_00247C70, prompt, 3, 0.6f, 0) == 2) {
+                mp_menu_message_box(ui, D_L39_00247C70, func_0037DF98(0x12D5), 4, 0.6f, 0);
+                if (mp_menu_message_box(D_L39_00247A74_00689A88, D_L39_00247C70, prompt, 3, 0.6f, 0) == 2) {
                     repeat = 0;
-                    func_L39_00686F20(menu, func_0037DF98(0xF78));
+                    mp_menu_status_line_set(menu, func_0037DF98(0xF78));
                 } else if (func_L39_00689D88(menu, entry, name) == 0) {
                     repeat = 0;
-                    func_L39_00686F20(menu, func_0037DF98(0xF78));
+                    mp_menu_status_line_set(menu, func_0037DF98(0xF78));
                 }
                 break;
             }
             case -0x3D2:
                 repeat = 0;
-                func_L39_00686F20(menu, func_0037DF98(0x12D0));
+                mp_menu_status_line_set(menu, func_0037DF98(0x12D0));
                 break;
             default:
-                func_L39_00686F20(menu, func_0037DF98(0xF78));
+                mp_menu_status_line_set(menu, func_0037DF98(0xF78));
                 repeat = 0;
                 break;
             }

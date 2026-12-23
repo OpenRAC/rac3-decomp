@@ -1,24 +1,29 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l39_0025f740.h"
 
 /* localdecomp:start func_L39_005FF198 */
 #include "vu0.h"
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern s32 func_003D5630(void);
+extern void vec_set_length(void *, void *, f32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern s32 collision_hit_material(void);
 
 /* Writes the up direction at a point into a2: the hero's body up while he is on a magnetic
    surface and that surface is still below the point, otherwise straight up (0, 0, 1). */
-void func_L39_005FF198(u8 *hero, vu0_v4 *point, vu0_v4 *up) {
+void gravity_up_mp(u8 *ratchet, vu0_v4 *point, vu0_v4 *up) {
     vu0_v4 start;
     vu0_v4 end;
 
-    if (hero != 0 && *(s16 *)(hero + 0x2D8) != 0) {
-        *up = *(vu0_v4 *)(*(u8 **)(hero + 0x2524) + 0xE0);
-        func_0038CF68(&start, up, 0.1f);
+    if (ratchet != 0 && *(s16 *)(ratchet + 0x2D8) != 0) {
+        *up = *(vu0_v4 *)(*(u8 **)(ratchet + 0x2524) + 0xE0);
+        vec_set_length(&start, up, 0.1f);
         vec_add_ba(&start, &start, point);
-        func_0038CF68(&end, up, -6.0f);
+        vec_set_length(&end, up, -6.0f);
         vec_add_ba(&end, &end, point);
-        if (func_003D3CB0(&start, &end, 2, 0, 0) != 0 && func_003D5630() == 2) {
+        if (coll_line(&start, &end, 2, 0, 0) != 0 && collision_hit_material() == 2) {
             return;
         }
     }
@@ -37,28 +42,28 @@ typedef int q_005FF270 __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[0x18];
     u8 *f18;
-} S_005FF270;
+} ProjectileCollResult;
 
-extern u8 *D_L39_0024CE20[] __attribute__((section(".sdata")));
-extern S_005FF270 D_L39_0025F740;
-extern q_005FF270 D_L39_0025F760;
-extern q_005FF270 D_L39_0025F770;
-extern vu0_v4 D_L39_0025F780;
-extern void func_L39_005FF198(u8 *, vu0_v4 *, vu0_v4 *);
-extern void func_L39_005FFDF8(s32);
-extern void func_L39_005FFE78(void);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038CE68(void *, void *);
-extern void func_L01_0040E790(f32 *, f32 *, f32 *);
-extern s32 func_L01_003FB640(f32, void *, s32, u8 *);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern s32 func_003D5630(void);
+extern u8 *mp_player_objects[] __attribute__((section(".sdata")));
+extern ProjectileCollResult coll_result;
+extern q_005FF270 coll_hit_point_mp;
+extern q_005FF270 coll_hit_position;
+extern vu0_v4 coll_hit_normal;
+extern void gravity_up_mp(u8 *, vu0_v4 *, vu0_v4 *);
+extern void player_moby_lists_coll_on(s32);
+extern void player_moby_lists_coll_off(void);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_scale(void *, void *, f32);
+extern f32 vec3_dot(void *, void *);
+extern void vec_reflect(f32 *, f32 *, f32 *);
+extern s32 coll_sphere_push(f32, void *, s32, u8 *);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern s32 collision_hit_material(void);
 
 /* Moves a projectile's collision test one step and resolves any hit: returns 0 for no hit or an
    ignored moby class, 1 when it bounced off a steep surface or a type-5 moby, 2 when it came to
    rest. The hit moby, material and normal are written back into the record. */
-s32 func_L39_005FF270(u8 *shot, s32 a1)
+s32 projectile_collide_step_mp(u8 *shot, s32 a1)
 {
     vu0_v4 up;
     vu0_v4 sweep_end;
@@ -72,9 +77,9 @@ s32 func_L39_005FF270(u8 *shot, s32 a1)
     u8 *owner;
     f32 len;
 
-    func_L39_005FF198(D_L39_0024CE20[a1], (vu0_v4 *)(*(u8 **)(shot + 0x30) + 0x10), &up);
+    gravity_up_mp(mp_player_objects[a1], (vu0_v4 *)(*(u8 **)(shot + 0x30) + 0x10), &up);
     if (*(s32 *)(shot + 0x58) != 0) {
-        func_0038CF68(&sweep_end, *(u8 **)(shot + 0x30) + 0xE0, *(f32 *)(shot + 0x5C));
+        vec_set_length(&sweep_end, *(u8 **)(shot + 0x30) + 0xE0, *(f32 *)(shot + 0x5C));
         pp = &sweep_end;
         __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(sweep_end));
         __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(vu0_v4 *)(shot + 0x10)));
@@ -84,57 +89,57 @@ s32 func_L39_005FF270(u8 *shot, s32 a1)
         *(q_005FF270 *)&sweep_end = *(q_005FF270 *)(shot + 0x10);
         pp = &sweep_end;
     }
-    owner = D_L39_0024CE20[a1];
+    owner = mp_player_objects[a1];
     a1 = -1;
     if (owner != 0) {
         a1 = *(s32 *)(owner + 0x2548);
     }
-    func_L39_005FFDF8(a1);
-    if (func_L01_003FB640(*(f32 *)(shot + 0x3C), pp, *(s32 *)(shot + 0x4C), *(u8 **)(shot + 0x30))) {
+    player_moby_lists_coll_on(a1);
+    if (coll_sphere_push(*(f32 *)(shot + 0x3C), pp, *(s32 *)(shot + 0x4C), *(u8 **)(shot + 0x30))) {
         hit_kind = 1;
-    } else if (func_003D3CB0(shot, shot + 0x10, *(s32 *)(shot + 0x4C), *(void **)(shot + 0x30), 0) != 0) {
+    } else if (coll_line(shot, shot + 0x10, *(s32 *)(shot + 0x4C), *(void **)(shot + 0x30), 0) != 0) {
         hit_kind = 2;
     } else {
         hit_kind = 0;
     }
-    func_L39_005FFE78();
+    player_moby_lists_coll_off();
     *(u8 **)(shot + 0x30) = 0;
     if (hit_kind != 0) {
-        *(s32 *)(shot + 0x54) = func_003D5630();
-        if (D_L39_0025F740.f18 != 0) {
+        *(s32 *)(shot + 0x54) = collision_hit_material();
+        if (coll_result.f18 != 0) {
             for (i = 0; i < *(s32 *)(shot + 0x38); i++) {
-                if (*(s16 *)(D_L39_0025F740.f18 + 0xAA) == (*(s32 **)(shot + 0x34))[i]) {
+                if (*(s16 *)(coll_result.f18 + 0xAA) == (*(s32 **)(shot + 0x34))[i]) {
                     return 0;
                 }
             }
-            *(u8 **)(shot + 0x30) = D_L39_0025F740.f18;
+            *(u8 **)(shot + 0x30) = coll_result.f18;
         }
         if (hit_kind == 1) {
-            *(q_005FF270 *)(shot + 0x10) = D_L39_0025F770;
+            *(q_005FF270 *)(shot + 0x10) = coll_hit_position;
         } else {
-            *(q_005FF270 *)(shot + 0x10) = D_L39_0025F760;
+            *(q_005FF270 *)(shot + 0x10) = coll_hit_point_mp;
         }
-        func_0038CE20(shot, &D_L39_0025F780, 1.0f / 1024.0f);
-        func_0038CF68(shot, shot, 1.0f);
-        if (func_0038CE68(&up, shot) < *(f32 *)(shot + 0x44)
+        vec_scale(shot, &coll_hit_normal, 1.0f / 1024.0f);
+        vec_set_length(shot, shot, 1.0f);
+        if (vec3_dot(&up, shot) < *(f32 *)(shot + 0x44)
             || (*(u8 **)(shot + 0x30) != 0 && *(*(u8 **)(*(u8 **)(shot + 0x30) + 0x24) + 0x46) == 5
                 && *(s32 *)(shot + 0x50) != 0)) {
-            func_L01_0040E790((f32 *)(shot + 0x20), (f32 *)(shot + 0x20), (f32 *)shot);
+            vec_reflect((f32 *)(shot + 0x20), (f32 *)(shot + 0x20), (f32 *)shot);
             result = 1;
-            len = func_0038CE68(shot + 0x20, shot);
-            func_0038CE20(&a, shot, len);
+            len = vec3_dot(shot + 0x20, shot);
+            vec_scale(&a, shot, len);
             __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(a));
             __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(vu0_v4 *)(shot + 0x20)));
             __asm__("vsub.xyz %0, %1, %2" : "=j"(q1) : "j"(q1), "j"(q2));
             __asm__("sqc2 %1, %0" : "=m"(b) : "j"(q1));
-            func_0038CE20(shot + 0x20, &a, *(f32 *)(shot + 0x40));
+            vec_scale(shot + 0x20, &a, *(f32 *)(shot + 0x40));
             __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(*(vu0_v4 *)(shot + 0x20)));
             __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(b));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(q1) : "j"(q1), "j"(q2));
             __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)(shot + 0x20)) : "j"(q1));
         } else {
             result = 2;
-            *(q_005FF270 *)(shot + 0x10) = D_L39_0025F760;
+            *(q_005FF270 *)(shot + 0x10) = coll_hit_point_mp;
         }
     }
     return result;

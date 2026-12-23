@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L01_00362758. */
@@ -75,38 +76,38 @@ __asm__(".extern D_L01_001E1B64_003619C8, 16");
 
 void func_L01_003619C8(u8 *o) {
     extern void func_00388830(void *, void *, f32);
-    extern void func_L01_00441FB8(void *, s32, s32);
+    extern void moby_set_state(void *, s32, s32);
     extern void func_003BDA38(void *, s32, void *);
     extern void func_0039FB08(s32);
-    extern void func_L01_004E6CB0(void);
-    extern void func_L01_003F4D78(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
-    extern void func_L01_003654B8(void *);
+    extern void hero_fire_stop(void);
+    extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+    extern void suck_vortex_release(void *);
     extern s32 func_0039FE80_003619C8(s32, s32, void *);
     extern s32 func_00388398(void *);
-    extern s32 func_L01_004FC518(s32, s32);
-    extern void func_L01_004E6A08(s32);
-    extern u32 func_L01_004C7588(f32, f32);
-    extern s32 func_L01_004C74C0(vu0_v4 *, u8 *, s32);
-    extern s32 func_L01_004B6C68(void);
-    extern s32 func_L01_004A6D20(void *, s32);
-    extern void *func_L01_00454190(s32, s32);
-    extern s32 func_L01_00453FC0(u8 *, void (*)(void *), s32 *);
-    extern s32 func_L01_0044EAB8(f32 *, s32, s32, f32);
-    extern u8 *func_L01_0044D930(void *, void *, f32, f32, f32, f32, f32, s32);
-    extern void func_L01_00441E00(void *, s32, s32, s32, s32);
-    extern void func_L01_0041F258(s32, s32, s32, s32, f32);
-    extern void *func_L01_00395480(void *, s32, void *, void *, s32, s32);
-    extern void *func_L01_00382830(void *, void *, void *, void *, s32, s32, f32);
-    extern void func_L01_00363E98(void *, void *);
+    extern s32 hero_change_state_us(s32, s32);
+    extern void hero_fire_anim_us(s32);
+    extern u32 crosshair_colour_us(f32, f32);
+    extern s32 target_mark_draw(vu0_v4 *, u8 *, s32);
+    extern s32 game_mode_in_cutscene(void);
+    extern s32 sound_slot_active_for_moby(void *, s32);
+    extern void *entity_slot_data(s32, s32);
+    extern s32 AcquireEntitySlot(u8 *, void (*)(void *), s32 *);
+    extern s32 colour_pulse_step(f32 *, s32, s32, f32);
+    extern u8 *gun_target(void *, void *, f32, f32, f32, f32, f32, s32);
+    extern void moby_anim_blend_flags(void *, s32, s32, s32, s32);
+    extern void screen_gauge_show(s32, s32, s32, s32, f32);
+    extern void *agent_comet_spawn(void *, s32, void *, void *, s32, s32);
+    extern void *suck_shot_spawn(void *, void *, void *, void *, s32, s32, f32);
+    extern void suck_vortex_update_us(void *, void *);
     /* The same three queries receive o from the paired PAL caller. */
-    extern s32 func_L01_00363048();
-    extern s32 func_L01_00363008();
-    extern void func_L01_00362E68(void *);
-    extern void func_L01_00362908(void *);
-    extern void func_L01_003626E0(void *);
-    extern void func_L01_00362440(void *);
-    extern s32 func_L01_003623E8(s32 *);
-    extern s32 func_L01_003623B0();
+    extern s32 suck_cannon_reeling();
+    extern s32 suck_held_empty();
+    extern void suck_cannon_collect_bolt_coins(void *);
+    extern void suck_cannon_reel_in_us(void *);
+    extern void suck_take_in_sparkles_us(void *);
+    extern void suck_crate_grab(void *);
+    extern s32 suck_held_take(s32 *);
+    extern s32 suck_held_count();
     extern f32 func_003BEB48(f32, f32, f32);
     extern void func_003BE4F0(void *, s32, s32, s32);
     extern f32 func_00389380(f32, f32);
@@ -139,8 +140,8 @@ void func_L01_003619C8(u8 *o) {
             D_L01_001E1B64_003619C8 = 1.0f;
             D_L01_001E1BB4_003619C8[i] = func_0037E2A8();
         }
-        s->w50 = func_L01_00453FC0(o, 0, &slot_reused);
-        s->model_data = func_L01_00454190(*(s16 *)(o + 0xAA), s->w50);
+        s->w50 = AcquireEntitySlot(o, 0, &slot_reused);
+        s->model_data = entity_slot_data(*(s16 *)(o + 0xAA), s->w50);
     }
     b1 = D_L01_002C5640_003619C8[D_001425C0_003619C8[0x87]].b1;
     if (b1 == 0) {
@@ -163,13 +164,13 @@ void func_L01_003619C8(u8 *o) {
     }
     if (o[0x42] == o[0x43]) {
         if (o[0x60] & 2) {
-            func_L01_00441E00(o, 1, 0, 2, 0);
+            moby_anim_blend_flags(o, 1, 0, 2, 0);
         }
     }
     if ((*(s32 *)(D_001D52FC_003619C8 + 0x1A0) & D_001A4BE0_003619C8.w1210) == 0) {
         if (D_001A4BE0_003619C8.st != 0x7D) {
-            if (func_L01_00363008(o) != 0 || func_L01_00363048(o) != 0) {
-                func_L01_00441FB8(o, 1, -1);
+            if (suck_held_empty(o) != 0 || suck_cannon_reeling(o) != 0) {
+                moby_set_state(o, 1, -1);
             } else {
                 n = s->w4;
                 if (n != -1) {
@@ -179,12 +180,12 @@ void func_L01_003619C8(u8 *o) {
                     }
                 }
                 s->w4 = -1;
-                func_L01_004E6CB0();
-                func_L01_00441FB8(o, 2, -1);
+                hero_fire_stop();
+                moby_set_state(o, 2, -1);
             }
         }
     }
-    if (D_L01_001D6694_003619C8 == 6 || func_L01_004B6C68() != 0 || D_001A4BE0_003619C8.st == 0x65 ||
+    if (D_L01_001D6694_003619C8 == 6 || game_mode_in_cutscene() != 0 || D_001A4BE0_003619C8.st == 0x65 ||
         D_001A4BE0_003619C8.st == 0x74) {
         n = s->w4;
         if (n != -1) {
@@ -216,10 +217,10 @@ void func_L01_003619C8(u8 *o) {
         }
         func_003BDA38(o, 0, &s->pos);
         if (D_L01_001E1BA8_003619C8 == 0x13) {
-            func_L01_004E6A08(-1);
+            hero_fire_anim_us(-1);
         }
-        func_L01_00363E98(o, &s->pos);
-        if (func_L01_004A6D20(o, s->w4) == 0 && D_L01_001D6694_003619C8 == 0) {
+        suck_vortex_update_us(o, &s->pos);
+        if (sound_slot_active_for_moby(o, s->w4) == 0 && D_L01_001D6694_003619C8 == 0) {
             if (D_001A4BE0_003619C8.st != 0x74) {
                 s->w4 = func_0039FE80_003619C8(0, 4, o);
             }
@@ -229,9 +230,9 @@ void func_L01_003619C8(u8 *o) {
         }
         if (func_00388398(&D_L01_001E1BA8_003619C8) != 0) {
             if ((D_L01_001DFBC0_003619C8 & 3) == 0) {
-                func_L01_00362440(o);
+                suck_crate_grab(o);
             }
-            func_L01_00362E68(o);
+            suck_cannon_collect_bolt_coins(o);
         }
         goto l4cc;
     l474:
@@ -243,23 +244,23 @@ void func_L01_003619C8(u8 *o) {
             }
         }
         s->w4 = -1;
-        func_L01_004E6CB0();
+        hero_fire_stop();
         D_L01_001E1BA8_003619C8 = 20;
-        func_L01_003654B8(o);
+        suck_vortex_release(o);
     }
 l4cc:
     func_00388398(&s->w34);
     if (o[0x20] == 2) {
         if (D_001A4BE0_003619C8.st == 1) {
-            func_L01_004FC518(0x1D, 1);
+            hero_change_state_us(0x1D, 1);
         }
-        func_L01_003654B8(o);
+        suck_vortex_release(o);
         func_003BDA38(o, 0, &s->pos);
         func_00388830(&v00, D_001A4BE0_003619C8.moby + 0xC0, 1.0f);
-        r = func_L01_0044D930(&s->pos, &v00, 0.122173049f, 0.139626339f, 35.0f, 0.785398185f, 0.610865235f, 0);
+        r = gun_target(&s->pos, &v00, 0.122173049f, 0.139626339f, 35.0f, 0.785398185f, 0.610865235f, 0);
         if (r != 0) {
             D_L01_001E1BA4_003619C8 = (s32)r;
-            func_L01_004C74C0(&v10, r, 0);
+            target_mark_draw(&v10, r, 0);
             vec_sub_ba(&v00, &v10, &s->pos);
             func_00388830(&v00, &v00, 20.0f);
             vec_add_ab(&s->v40, &v00, &s->pos);
@@ -267,20 +268,20 @@ l4cc:
                 d = func_003887C8(D_L01_001E2A40_003619C8, &v10) / 150.0f;
                 a = func_00389380(s->f58, 0.0349065848f);
                 s->f58 = a;
-                func_L01_003F4D78(0, o, 0x600FFF0F, &v10, 0x26, -1, 4, fabs_asm(0.9f - d * 0.65f), -a, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+                reticle_marker_add(0, o, 0x600FFF0F, &v10, 0x26, -1, 4, fabs_asm(0.9f - d * 0.65f), -a, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
             }
         } else {
             D_L01_001E1BA4_003619C8 = 0;
         }
         if (D_001A4BE0_003619C8.st == 0x1D || D_001A4BE0_003619C8.w16b0 != 0) {
             func_00388830(&v00, D_L01_001E2A60_003619C8, 20.0f);
-            color = func_L01_004C7588(0.97f, 150.0f);
+            color = crosshair_colour_us(0.97f, 150.0f);
             if (0.98f < D_001A4BE0_003619C8.f15f0) {
                 D_L01_001E1BA4_003619C8 = D_001A4BE0_003619C8.w15cc;
             } else {
                 D_L01_001E1BA4_003619C8 = 0;
             }
-            func_L01_003F4D78(0, o, color, 0, 0x44, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+            reticle_marker_add(0, o, color, 0, 0x44, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         } else {
             if (r == 0) {
                 D_001A4BE0_003619C8.w16d4 = 0;
@@ -297,29 +298,29 @@ l4cc:
             func_00388830(&v10, &v00, 0.5f);
             vec_add_ba(&v20, &s->pos, &v10);
             func_00388830(&v00, &v00, 0.666666687f);
-            h = func_L01_003623E8(&queued_data);
+            h = suck_held_take(&queued_data);
             if (h == -1) {
-                func_L01_00441FB8(o, 1, -1);
+                moby_set_state(o, 1, -1);
             } else {
-                func_L01_003626E0(o);
+                suck_take_in_sparkles_us(o);
                 func_0039FE80_003619C8(2, 0, o);
                 row = (Row_00362758 *)(D_001425C0_003619C8[0x87] * sizeof(Row_00362758) + (s32)D_L01_002C5640_003619C8);
                 if (row->b1 >= 4) {
-                    func_L01_00395480(o, s->w50, &v20, &v00, 0, D_L01_001E1BA4_003619C8);
+                    agent_comet_spawn(o, s->w50, &v20, &v00, 0, D_L01_001E1BA4_003619C8);
                     D_L01_001E1BA4_003619C8 = 0;
                 } else {
-                    func_L01_00382830(o, &v00, &v20, (u8 *)&D_001A4BE0_003619C8 + 0x90, h, D_L01_001E1BA4_003619C8, row->f6c);
+                    suck_shot_spawn(o, &v00, &v20, (u8 *)&D_001A4BE0_003619C8 + 0x90, h, D_L01_001E1BA4_003619C8, row->f6c);
                     D_L01_001E1BA4_003619C8 = 0;
                 }
             }
             s->w34 = 30;
         }
     }
-    n = func_L01_003623B0(o);
+    n = suck_held_count(o);
     D_L01_001DD7E8 = 1.0f - (f32)n / (f32)D_L01_001DD7D0;
     a = func_003BEB48(D_L01_001DD7E0, D_L01_001DD7E4_003619C8, D_L01_001DD7E8);
-    n = func_L01_0044EAB8(&s->f38, D_L01_001DD7D8, D_L01_001DD7DC_003619C8, a * 0.017453292f * 0.016666668f);
-    func_L01_0041F258(1, n, 0, 0, D_L01_001DD7E8);
-    func_L01_00362908(o);
+    n = colour_pulse_step(&s->f38, D_L01_001DD7D8, D_L01_001DD7DC_003619C8, a * 0.017453292f * 0.016666668f);
+    screen_gauge_show(1, n, 0, 0, D_L01_001DD7E8);
+    suck_cannon_reel_in_us(o);
 }
 /* localdecomp:end func_L01_003619C8 */

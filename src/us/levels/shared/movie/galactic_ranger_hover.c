@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003CBB40 (src/levels/shared/L01_003C8DE8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -9,7 +10,7 @@
 #define F32(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define Q128(p, o) (*(vu0_q *)((u8 *)(p) + (o)))
-extern void func_L01_003CA2A8(u8 *, u8 *);
+extern void galactic_ranger_hover(u8 *, u8 *);
 #undef U8
 #undef U16
 #undef S16
@@ -20,7 +21,7 @@ extern void func_L01_003CA2A8(u8 *, u8 *);
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003CA2A8 */
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern void func_00388830(void *, void *, f32);
@@ -30,7 +31,7 @@ extern f32 func_003887A0(void *);
 extern void func_003BEE20(f32 *, f32, f32, f32, f32);
 extern f32 func_003BE7F0(void *, s32, void *, f32);
 
-void func_L01_003CA2A8(u8 *obj, u8 *q) {
+void galactic_ranger_hover(u8 *obj, u8 *q) {
     vu0_v4 t;
     vu0_v4 d;
     vu0_v4 u;
@@ -74,7 +75,7 @@ void func_L01_003CA2A8(u8 *obj, u8 *q) {
             *(f32 *)(q + 0x238) = -0.0833333358f;
     } else {
         *(f32 *)(q + 0x238) = old;
-        h = D_001A4BE0;
+        h = hero_us;
         if (*(s32 *)(h + 0x25C4) == 0xB0 && (ad = fabs_asm(*(f32 *)(h + 0x88) - *(f32 *)(obj + 0x18))) < 2.25f) {
             if (*(f32 *)(obj + 0x18) < *(f32 *)(h + 0x88)) {
                 *(f32 *)(q + 0x238) = old - 0.013888889f;

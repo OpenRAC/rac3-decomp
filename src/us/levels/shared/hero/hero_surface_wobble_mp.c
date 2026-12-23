@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_0062F468 */
-typedef union Buf_00631AD8 {
+typedef union SurfaceWobbleScrambleBuf {
     u8 b[8];
     u32 w[2];
-} Buf_00631AD8;
+} SurfaceWobbleScrambleBuf;
 
-extern u8 D_L39_004998A0[];
-extern void func_L01_0044B920(void *, void *, void *, f32, f32, f32);
+extern u8 hero_value_decode_table_us[];
+extern void moby_wobble(void *, void *, void *, f32, f32, f32);
 
 /* Decodes the scrambled value at +0x19E4 of the object and, only if it equals 0x7E, calls
- * func_L01_0044B920 with the object's field at +0x2524 and fixed angle limits. */
-void func_L39_0062F468(u8 *s) {
-    Buf_00631AD8 buf;
+ * `moby_wobble` with the object's field at +0x2524 and fixed angle limits. */
+void hero_surface_wobble_mp(u8 *s) {
+    SurfaceWobbleScrambleBuf buf;
     u32 dec;
     s32 eq;
 
@@ -36,7 +38,7 @@ void func_L39_0062F468(u8 *s) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
             }
             a = buf.w[0] ^ (u32)q;
             b = buf.w[1] ^ a;
@@ -65,7 +67,7 @@ void func_L39_0062F468(u8 *s) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -96,7 +98,7 @@ void func_L39_0062F468(u8 *s) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -110,6 +112,6 @@ void func_L39_0062F468(u8 *s) {
             return;
         }
     }
-    func_L01_0044B920(*(void **)(s + 0x2524), s + 0x1400, s + 0x1404, 0.174532920122f, 0.0261799413711f, 0.0349065884948f);
+    moby_wobble(*(void **)(s + 0x2524), s + 0x1400, s + 0x1404, 0.174532920122f, 0.0261799413711f, 0.0349065884948f);
 }
 /* localdecomp:end func_L39_0062F468 */

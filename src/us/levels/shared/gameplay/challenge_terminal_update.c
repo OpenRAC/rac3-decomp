@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003B1F50 (src/levels/shared/L01_003B1F50.c) */
 /* localdecomp:start func_L01_003B0780 */
@@ -12,7 +14,7 @@ typedef struct {
     s32 (*f38)(void);
     s32 (*f3C)(s32);
     s32 (*f40)(void);
-} V_003B0780;
+} ChallengeTerminalInterface;
 
 typedef struct {
     u8 p0[0x10];
@@ -27,7 +29,7 @@ typedef struct {
     u8 b50;
     u8 p51[0x13];
     s32 w64;
-} P_003B0780;
+} ChallengeTerminalVars;
 
 typedef struct {
     u8 p0[0x20];
@@ -35,39 +37,39 @@ typedef struct {
     u8 p21[0x13];
     u16 h34;
     u8 p36[0x32];
-    P_003B0780 *p68;
-} M_003B0780;
+    ChallengeTerminalVars *p68;
+} ChallengeTerminalMoby;
 
 extern u8 *D_L01_001E009C_3B1F50;
 __asm__(".extern D_L01_001E009C_3B1F50, 4");
-extern f32 D_L01_001DF9D0;
+extern f32 screen_fade_level_us;
 __asm__(".extern D_L01_001DF9D0, 16");
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 static __inline__ u8 *hero_base(void) {
-    return D_001A4BE0;
+    return hero_us;
 }
 
-extern void func_L01_003B0EB8(void *, void *);
-extern void func_L01_003B12D0(void *, void *);
-extern void func_L01_003B1618(void *, void *);
+extern void challenge_terminal_init(void *, void *);
+extern void challenge_start(void *, void *);
+extern void challenge_terminal_show_help_us(void *, void *);
 extern s32 func_00388398(void *);
-extern V_003B0780 *func_L01_00438468(s32, s32);
+extern ChallengeTerminalInterface *class_vtable_get_kind0(s32, s32);
 extern s32 func_L01_00326F08(void);
-extern void func_L01_00452F40(void *, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L01_004B6C68(void);
-extern s32 func_L01_00452EC8(void *);
-extern s32 func_L01_0050DAC0(void);
+extern void moby_set_triggered(void *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern s32 game_mode_in_cutscene(void);
+extern s32 moby_state_entered(void *);
+extern s32 hero_move_to_status(void);
 
-void func_L01_003B0780(M_003B0780 *m) {
-    P_003B0780 *p;
-    V_003B0780 *v;
+void challenge_terminal_update(ChallengeTerminalMoby *m) {
+    ChallengeTerminalVars *p;
+    ChallengeTerminalInterface *v;
     s32 id;
     u8 *ent;
 
     p = m->p68;
     if (m->state == 0) {
-        func_L01_003B0EB8(m, p);
+        challenge_terminal_init(m, p);
     }
     switch (m->state) {
     case 1:
@@ -76,12 +78,12 @@ void func_L01_003B0780(M_003B0780 *m) {
     case 2:
         if (p->w64 != 0) {
             if (func_00388398(&p->w64)) {
-                D_L01_001DF9D0 = 0.0f;
+                screen_fade_level_us = 0.0f;
             } else {
-                D_L01_001DF9D0 = (f32)p->w64 / 20.0f * 1.1f;
+                screen_fade_level_us = (f32)p->w64 / 20.0f * 1.1f;
             }
         }
-        v = func_L01_00438468(0x19E1, 0x6C);
+        v = class_vtable_get_kind0(0x19E1, 0x6C);
         if (!v->f38()) {
             return;
         }
@@ -89,9 +91,9 @@ void func_L01_003B0780(M_003B0780 *m) {
             ent = D_L01_001E009C_3B1F50 + (p->w3C << 8);
             ent[0x30] = 0xFF;
             *(u16 *)(ent + 0x34) &= 0xFFFD;
-            func_L01_00452F40(ent, 1);
-            func_L01_00441FB8(m, 4, -1);
-            D_L01_001DF9D0 = 2.0f;
+            moby_set_triggered(ent, 1);
+            moby_set_state(m, 4, -1);
+            screen_fade_level_us = 2.0f;
             break;
         }
         id = -2;
@@ -102,36 +104,36 @@ void func_L01_003B0780(M_003B0780 *m) {
             }
         }
         if (id == -3 || v->f30(id)) {
-            func_L01_003B12D0(m, p);
+            challenge_start(m, p);
             return;
         }
         if (v->f3C(id)) {
-            D_L01_001DF9D0 = 2.0f;
+            screen_fade_level_us = 2.0f;
             p->w64 = 0x14;
-            func_L01_00441FB8(m, 3, -1);
+            moby_set_state(m, 3, -1);
             return;
         }
-        func_L01_003B12D0(m, p);
+        challenge_start(m, p);
         return;
     case 3:
         if (p->w64 != 0) {
             if (func_00388398(&p->w64)) {
-                D_L01_001DF9D0 = 0.0f;
+                screen_fade_level_us = 0.0f;
             } else {
-                D_L01_001DF9D0 = (f32)p->w64 / 20.0f * 1.1f;
+                screen_fade_level_us = (f32)p->w64 / 20.0f * 1.1f;
             }
         }
-        if (func_L01_00438468(0x19E1, 0x6C)->f40()) {
-            D_L01_001DF9D0 = 2.0f;
-            func_L01_003B12D0(m, p);
+        if (class_vtable_get_kind0(0x19E1, 0x6C)->f40()) {
+            screen_fade_level_us = 2.0f;
+            challenge_start(m, p);
             return;
         }
         break;
     case 4:
-        if (func_L01_004B6C68()) {
+        if (game_mode_in_cutscene()) {
             return;
         }
-        D_L01_001DF9D0 = 2.0f;
+        screen_fade_level_us = 2.0f;
         if (func_L01_00326F08()) {
             id = -2;
             if (p->w30 != 0) {
@@ -140,116 +142,116 @@ void func_L01_003B0780(M_003B0780 *m) {
                     id = p->w34;
                 }
             }
-            v = func_L01_00438468(0x19E1, 0x6C);
+            v = class_vtable_get_kind0(0x19E1, 0x6C);
             if (!v->f30(id)) {
                 if (v->f34()) {
                     p->w64 = 0x14;
-                    func_L01_00441FB8(m, 2, -1);
+                    moby_set_state(m, 2, -1);
                     return;
                 }
             }
         }
-        func_L01_003B12D0(m, p);
+        challenge_start(m, p);
         return;
     case 5:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             p->w64 = 0x14;
         }
-        v = func_L01_00438468(0x19E1, 0x6C);
-        if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && v->f1C() && !func_L01_0050DAC0()) {
+        v = class_vtable_get_kind0(0x19E1, 0x6C);
+        if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && v->f1C() && !hero_move_to_status()) {
             v->f2C(0, -100.0f);
         }
         if (func_00388398(&p->w64)) {
-            D_L01_001DF9D0 = 0.0f;
+            screen_fade_level_us = 0.0f;
             if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && v->f1C()) {
-                func_L01_00441FB8(m, 6, -1);
+                moby_set_state(m, 6, -1);
             } else {
-                func_L01_00441FB8(m, 9, -1);
+                moby_set_state(m, 9, -1);
             }
             return;
         }
-        D_L01_001DF9D0 = (f32)p->w64 / 20.0f * 1.1f;
+        screen_fade_level_us = (f32)p->w64 / 20.0f * 1.1f;
         break;
     case 6:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             p->w64 = 0x3C;
         }
-        if (!func_L01_0050DAC0()) {
-            func_L01_00438468(0x19E1, 0x6C)->f2C(0, -100.0f);
+        if (!hero_move_to_status()) {
+            class_vtable_get_kind0(0x19E1, 0x6C)->f2C(0, -100.0f);
         }
         if (func_00388398(&p->w64)) {
-            func_L01_00438468(0x19E1, 0x6C)->f2C(0, p->f2C);
-            func_L01_00441FB8(m, 9, -1);
+            class_vtable_get_kind0(0x19E1, 0x6C)->f2C(0, p->f2C);
+            moby_set_state(m, 9, -1);
             return;
         }
         break;
     case 7:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             p->w64 = 0x14;
         }
         if (p->w10 == -1) {
-            v = func_L01_00438468(0x19E1, 0x6C);
-            if (v->f1C() && !func_L01_0050DAC0()) {
+            v = class_vtable_get_kind0(0x19E1, 0x6C);
+            if (v->f1C() && !hero_move_to_status()) {
                 v->f2C(0, -100.0f);
             }
         }
         if (func_00388398(&p->w64)) {
-            D_L01_001DF9D0 = 0.0f;
-            v = func_L01_00438468(0x19E1, 0x6C);
+            screen_fade_level_us = 0.0f;
+            v = class_vtable_get_kind0(0x19E1, 0x6C);
             if (p->w10 == -1 && v->f1C()) {
-                func_L01_00441FB8(m, 8, -1);
+                moby_set_state(m, 8, -1);
             } else {
-                func_L01_00441FB8(m, 9, -1);
+                moby_set_state(m, 9, -1);
             }
-            func_L01_003B1618(m, p);
+            challenge_terminal_show_help_us(m, p);
             return;
         }
-        D_L01_001DF9D0 = (f32)p->w64 / 20.0f * 1.1f;
+        screen_fade_level_us = (f32)p->w64 / 20.0f * 1.1f;
         break;
     case 8:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             p->w64 = 0x3C;
         }
-        if (!func_L01_0050DAC0()) {
-            func_L01_00438468(0x19E1, 0x6C)->f2C(0, -100.0f);
+        if (!hero_move_to_status()) {
+            class_vtable_get_kind0(0x19E1, 0x6C)->f2C(0, -100.0f);
         }
         if (!func_00388398(&p->w64)) {
             return;
         }
         if (p->w30 == 0 || p->f2C != 0.0f) {
-            func_L01_00438468(0x19E1, 0x6C)->f2C(0, p->f2C);
+            class_vtable_get_kind0(0x19E1, 0x6C)->f2C(0, p->f2C);
         }
-        func_L01_00441FB8(m, 9, -1);
+        moby_set_state(m, 9, -1);
         return;
     case 11:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             p->w64 = 0x14;
         }
-        v = func_L01_00438468(0x19E1, 0x6C);
-        if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && v->f1C() && !func_L01_0050DAC0()) {
+        v = class_vtable_get_kind0(0x19E1, 0x6C);
+        if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && v->f1C() && !hero_move_to_status()) {
             v->f2C(0, -100.0f);
         }
         if (func_00388398(&p->w64)) {
-            D_L01_001DF9D0 = 0.0f;
+            screen_fade_level_us = 0.0f;
             if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && v->f1C()) {
-                func_L01_00441FB8(m, 0xC, -1);
+                moby_set_state(m, 0xC, -1);
             } else {
-                func_L01_00441FB8(m, 0xA, -1);
+                moby_set_state(m, 0xA, -1);
             }
             return;
         }
-        D_L01_001DF9D0 = (f32)p->w64 / 20.0f * 1.1f;
+        screen_fade_level_us = (f32)p->w64 / 20.0f * 1.1f;
         break;
     case 12:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             p->w64 = 0x3C;
         }
-        if (!func_L01_0050DAC0()) {
-            func_L01_00438468(0x19E1, 0x6C)->f2C(0, -100.0f);
+        if (!hero_move_to_status()) {
+            class_vtable_get_kind0(0x19E1, 0x6C)->f2C(0, -100.0f);
         }
         if (func_00388398(&p->w64)) {
-            func_L01_00438468(0x19E1, 0x6C)->f2C(D_001A4BE0, p->f2C);
-            func_L01_00441FB8(m, 0xA, -1);
+            class_vtable_get_kind0(0x19E1, 0x6C)->f2C(hero_us, p->f2C);
+            moby_set_state(m, 0xA, -1);
             return;
         }
         break;

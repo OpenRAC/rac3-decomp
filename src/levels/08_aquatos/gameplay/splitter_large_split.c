@@ -1,35 +1,41 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_08.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_08.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/08_aquatos/gameplay/splitter_large_split.h"
 
-/* types of func_L08_0039C480, from upstream's L08_0039B088.c */
+/* types of `splitter_large_split`, from upstream's L08_0039B088.c */
 typedef int s128_0039AA50 __attribute__((mode(TI)));
 
 /* declared by functions of L08_0039B088.c, which this file was cut from */
-extern void func_L08_0039C480(u8 *self);
-extern s32 D_001D545C;
-extern void func_L01_004450F0(void *, s32, s32);
+extern void splitter_large_split(u8 *self);
+extern s32 level_current;
+extern void moby_set_state(void *, s32, s32);
 
-/* declarations func_L08_0039C480's C had before it in L08_0039B088.c */
-extern void func_0038CF68(f32, void *, void *);
+/* declarations `splitter_large_split`'s C had before it in L08_0039B088.c */
+extern void vec_set_length(f32, void *, void *);
 /* localdecomp:start func_L08_0039C480 */
 /* PAL port of the NTSC-U match src/us/levels/func_L08_0039AA50.c */
 #include "vu0.h"
 
-extern s32 D_001D545C;
-extern f32 D_L08_001DA8B8;
-extern u8 D_1426E0[];
-extern f32 D_L08_002F0F30[];
-extern s32 func_003A52A0(s32, s32, void *);
-extern u8 *func_003C24B0(s32, s32);
-extern void func_L01_00456160(void *, void *);
-extern void func_L01_0044A7D0(void *);
-extern s32 func_L01_0041A4F0(void);
-extern void func_L08_0039E658(void *);
-extern void func_003C3938(void *, s32, s32);
-extern void func_L01_004443E8(void *, s32, s32);
+extern s32 level_current;
+extern f32 challenge_damage_scale_alt;
+extern u8 story_flags[];
+extern f32 challenge_damage_scales[];
+extern s32 moby_play_sound(s32, s32, void *);
+extern u8 *moby_spawn(s32, s32);
+extern void moby_follow_parent(void *, void *);
+extern void moby_lights_from_hero(void *);
+extern s32 challenge_mode_active(void);
+extern void splitter_medium_init(void *);
+extern void moby_anim_cut(void *, s32, s32);
+extern void moby_killed(void *, s32, s32);
 
 /* Splits the large enemy: plays two sounds and spawns two mobys of class 0x1968 to either side,
    passing on its target settings, then counts the kill. */
-void func_L08_0039C480(u8 *moby) {
+void splitter_large_split(u8 *moby) {
     vu0_v4 side_offset;
     u8 *pvars;
     u8 *child_pvars;
@@ -39,15 +45,15 @@ void func_L08_0039C480(u8 *moby) {
     s32 i;
 
     pvars = *(u8 **)(moby + 0x68);
-    func_003A52A0(0, 0, moby);
-    func_003A52A0(1, 0, moby);
+    moby_play_sound(0, 0, moby);
+    moby_play_sound(1, 0, moby);
     for (i = 0; i < 2; i++) {
-        child = func_003C24B0(0x1968, 0x260);
+        child = moby_spawn(0x1968, 0x260);
         if (child != 0) {
             *(s128_0039AA50 *)(child + 0xF0) = *(s128_0039AA50 *)(moby + 0xF0);
-            func_L01_00456160(child, moby);
+            moby_follow_parent(child, moby);
             *(u16 *)(child + 0x34) = *(u16 *)(child + 0x34) | 0x20;
-            func_L01_0044A7D0(child);
+            moby_lights_from_hero(child);
             child[0xB0] = moby[0xB0];
             child_pvars = *(u8 **)(child + 0x68);
             *(s32 *)(child_pvars + 0x180) = *(s32 *)(pvars + 0x2C0);
@@ -59,51 +65,51 @@ void func_L08_0039C480(u8 *moby) {
             *(u8 **)(child_pvars + 0x0) = child_pvars + 0x30;
             *(s16 *)(child_pvars + 0x36) = 25;
             f = (f32)child_pvars[0x44];
-            if (func_L01_0041A4F0() != 0) {
-                if (D_001D545C != 7 || D_1426E0[0x7B] == 0) {
-                    g = f * D_L08_002F0F30[D_001D545C];
+            if (challenge_mode_active() != 0) {
+                if (level_current != 7 || story_flags[0x7B] == 0) {
+                    g = f * challenge_damage_scales[level_current];
                 } else {
-                    g = f * D_L08_001DA8B8;
+                    g = f * challenge_damage_scale_alt;
                 }
             } else {
                 g = f;
             }
             child_pvars[0x44] = (s32)g;
             f = (f32)child_pvars[0x45];
-            if (func_L01_0041A4F0() != 0) {
-                if (D_001D545C != 7 || D_1426E0[0x7B] == 0) {
-                    g = f * D_L08_002F0F30[D_001D545C];
+            if (challenge_mode_active() != 0) {
+                if (level_current != 7 || story_flags[0x7B] == 0) {
+                    g = f * challenge_damage_scales[level_current];
                 } else {
-                    g = f * D_L08_001DA8B8;
+                    g = f * challenge_damage_scale_alt;
                 }
             } else {
                 g = f;
             }
             child_pvars[0x45] = (s32)g;
-            func_L08_0039E658(child);
+            splitter_medium_init(child);
             *(f32 *)(child + 0x18) = *(f32 *)(child + 0x18) + 0.5f;
-            func_L01_004450F0(child, 2, 1);
+            moby_set_state(child, 2, 1);
             *(s128_0039AA50 *)(child_pvars + 0x1E0) = *(s128_0039AA50 *)(pvars + 0x330);
-            func_003C3938(child, 6, 0);
+            moby_anim_cut(child, 6, 0);
             *(s32 *)(child_pvars + 0x1DC) = i;
             *(s32 *)(child_pvars + 0x190) = 500;
             if (i == 0) {
-                if (D_001D545C == 0x1C) {
-                    func_0038CF68(1.0f, &side_offset, moby + 0xD0);
+                if (level_current == 0x1C) {
+                    vec_set_length(1.0f, &side_offset, moby + 0xD0);
                 } else {
-                    func_0038CF68(0.57f, &side_offset, moby + 0xD0);
+                    vec_set_length(0.57f, &side_offset, moby + 0xD0);
                 }
             } else {
-                if (D_001D545C == 0x1C) {
-                    func_0038CF68(-1.0f, &side_offset, moby + 0xD0);
+                if (level_current == 0x1C) {
+                    vec_set_length(-1.0f, &side_offset, moby + 0xD0);
                 } else {
-                    func_0038CF68(-0.57f, &side_offset, moby + 0xD0);
+                    vec_set_length(-0.57f, &side_offset, moby + 0xD0);
                 }
             }
             vec_add_ab(child + 0x10, &side_offset, moby + 0x10);
             *(s16 *)(child + 0xB6) = 0x14;
         }
     }
-    func_L01_004443E8(moby, 0, 3);
+    moby_killed(moby, 0, 3);
 }
 /* localdecomp:end func_L08_0039C480 */

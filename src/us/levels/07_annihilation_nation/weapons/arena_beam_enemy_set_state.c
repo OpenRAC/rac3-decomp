@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003AAA50 (src/levels/07_annihilation_nation/L07_003AA9C0.c) */
 #include "vu0.h"
-void func_L07_003A9210(void *, s32);
-void func_L07_003A9210(void *, s32);
+void arena_beam_enemy_set_state(void *, s32);
+void arena_beam_enemy_set_state(void *, s32);
 
 /* localdecomp:start func_L07_003A9210 */
 typedef struct {
@@ -19,16 +21,16 @@ typedef struct {
     u8 b533;
     s32 w534;
     s32 w538;
-} Sub_003AAA50;
+} ArenaBeamEnemyVars;
 
-void func_L07_003A9210(void *arg0, s32 state) {
+void arena_beam_enemy_set_state(void *arg0, s32 state) {
     extern void func_003BE4F0(void *, s32, s32, s32);
     extern s32 func_0037E1D8(s32);
-    extern void func_L01_004A72A8(s32, s32, void *, s32);
-    extern void func_L07_003A9758(u8 *);
-    extern void func_L01_00441FB8(void *, s32, s32);
+    extern void class_sound_play(s32, s32, void *, s32);
+    extern void arena_beam_enemy_pick_aim(u8 *);
+    extern void moby_set_state(void *, s32, s32);
     u8 *obj = arg0;
-    Sub_003AAA50 *s = *(Sub_003AAA50 **)(obj + 0x68);
+    ArenaBeamEnemyVars *s = *(ArenaBeamEnemyVars **)(obj + 0x68);
 
     switch (state) {
     case 1:
@@ -88,7 +90,7 @@ void func_L07_003A9210(void *arg0, s32 state) {
         }
         break;
     case 10:
-        func_L01_004A72A8(2, 0, obj, 0x19BD);
+        class_sound_play(2, 0, obj, 0x19BD);
         s->h530 = 0x2D;
         if (s->b533 == 0) {
             if (obj[0x43] != 6) {
@@ -101,7 +103,7 @@ void func_L07_003A9210(void *arg0, s32 state) {
         }
         break;
     case 11:
-        func_L07_003A9758(obj);
+        arena_beam_enemy_pick_aim(obj);
         s->h530 = 0x2D;
         if (s->b533 == 0) {
             if (obj[0x43] != 7) {
@@ -140,6 +142,6 @@ void func_L07_003A9210(void *arg0, s32 state) {
         }
         break;
     }
-    func_L01_00441FB8(obj, state, -1);
+    moby_set_state(obj, state, -1);
 }
 /* localdecomp:end func_L07_003A9210 */

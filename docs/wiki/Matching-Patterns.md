@@ -1,4 +1,4 @@
-> **Rule (2026-11-06):** matched C may not use `volatile`, inline asm (other than `__asm__(".extern X, N")` size hints), `#define` aliases or hardcoded addresses, except `volatile` where it describes the memory (AGENTS.md) and, since 2026-11-14, EE hardware registers (`0x1000xxxx`) and the scratchpad (`0x70000000`) read and written at their literal addresses (`*(volatile u32 *)0x10000800`). Entries below marked as history record what once reproduced retail's bytes; they are no longer acceptable, and a function that needs one stays a near miss in `nonmatching/`.
+> **Rule (2026-11-06):** matched C may not use `volatile`, inline asm (other than `__asm__(".extern X, N")` size hints), hand-written `#define` aliases or hardcoded addresses, except `volatile` where it describes the memory (AGENTS.md) and, since 2026-11-14, EE hardware registers (`0x1000xxxx`) and the scratchpad (`0x70000000`) read and written at their literal addresses (`*(volatile u32 *)0x10000800`). Entries below marked as history record what once reproduced retail's bytes; they are no longer acceptable, and a function that needs one stays a near miss in `nonmatching/`.
 
 # Matching patterns
 

@@ -1,24 +1,26 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/system/vram_reserve.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003D6A20 */
 /* Rounds the VRAM address *next_free up to a multiple of 0x2000 and advances it by size. Callers
    use the rounded address as the result. */
-void func_003D6A20(s32 *next_free, s32 size) { s32 address = *next_free; address = (address + 0x1FFF) & -0x2000; *next_free = address + size; }
+void vram_reserve(s32 *next_free, s32 size) { s32 address = *next_free; address = (address + 0x1FFF) & -0x2000; *next_free = address + size; }
 /* localdecomp:end func_003D6A20 */
 
 /* localdecomp:start func_003D6A40 */
 /* Appends an untextured rectangle from (x0, y0) to (x1, y1) at depth z, cut into strips about
    512 units (32 pixels) wide. */
-void func_003D6A40(long **packet, s32 x0, s32 y0, s32 x1, s32 y1, s32 z) {
+void emit_rect_strips(long **packet, s32 x0, s32 y0, s32 x1, s32 y1, s32 z) {
     s32 strips, strip_width, i, width;
     unsigned long *p, *q;
     s32 x;
@@ -47,7 +49,7 @@ void func_003D6A40(long **packet, s32 x0, s32 y0, s32 x1, s32 y1, s32 z) {
 /* localdecomp:start func_003D6AE0 */
 /* Appends a textured rectangle from (x0, y0) to (x1, y1) with texture coordinates (u0, v0) to
    (u1, v1), cut into strips about 32 pixels wide. */
-void func_003D6AE0(long **packet, s32 x0, s32 y0, s32 u0, s32 v0, s32 x1, s32 y1, s32 u1, s32 v1) {
+void emit_textured_rect_strips(long **packet, s32 x0, s32 y0, s32 u0, s32 v0, s32 x1, s32 y1, s32 u1, s32 v1) {
     s32 strips, strip_width, strip_u_width, i;
     unsigned long *p, *q;
     s32 x, u, nu, nx;

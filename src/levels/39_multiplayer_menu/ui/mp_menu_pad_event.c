@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 typedef s32 (*FnVcall_006826C0)(void *, s32, s32);
 
@@ -10,23 +12,23 @@ typedef struct {
     s32 f6C;
     s32 f70;
     s32 f74;
-} S_00683550;
+} MpButtonWidget;
 typedef struct {
     u8 pad0[0x48];
     s32 f48;
-} T_00683550;
+} MpButtonItem;
 
-typedef struct Vt_00685D48 {
+typedef struct MpWidgetVtable {
     u8 pad_00[0x30];
     s32 (*f30)(void *, void *, void *);
     s32 (*f34)(void *, void *, void *);
-} Vt_00685D48;
+} MpWidgetVtable;
 
 typedef void (*Fn_00686768)(void *);
-typedef struct S_00686768 {
+typedef struct MpMenuManager {
     u8 pad[0x110];
     u8 *arr[1];
-} S_00686768;
+} MpMenuManager;
 
 /* localdecomp:start func_L39_00686138 */
 /*
@@ -43,9 +45,9 @@ typedef struct {
     u32 f1C0;
     u32 f1C4;
     u8 pad1C8[0x5C0 - 0x1C8];
-} Pad_00686138;
+} MpMenuPad;
 
-extern Pad_00686138 D_00225780[];
+extern MpMenuPad mp_controllers[];
 extern s32 D_001DC210_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001DC210_sda, 8");
 extern s32 D_001DC230_sda[] __attribute__((section(".sdata")));
@@ -55,9 +57,9 @@ __asm__(".extern D_001DC250_sda, 8");
 extern s32 D_001DC270_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001DC270_sda, 8");
 
-s32 func_L39_00686138(u8 *self, Pad_00686138 *pad) {
+s32 mp_menu_pad_event(u8 *self, MpMenuPad *pad) {
     s32 event = 0;
-    s32 pad_index = pad - D_00225780;
+    s32 pad_index = pad - mp_controllers;
 
     if (*(s32 *)(self + 0x270) >= 0 || *(s32 *)(self + 0x274) >= 0) {
         if (pad->f1C4 & 0x40) {

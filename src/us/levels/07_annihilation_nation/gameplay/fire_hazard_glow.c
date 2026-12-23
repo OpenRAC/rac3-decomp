@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U timing counterpart of func_L07_003A6FC8. */
 /* localdecomp:start func_L07_003A57F0 */
 extern s32 func_00388398(void *);
-extern f32 func_L01_00442070(f32);
+extern f32 quad_ease_out(f32);
 
 void func_L07_003A57F0(u8 *arg0, s32 arg1) {
     u8 *p = *(u8 **)(arg0 + 0x68);
@@ -23,7 +24,7 @@ void func_L07_003A57F0(u8 *arg0, s32 arg1) {
     } else if (t < 0.0f) {
         t = 0.0f;
     }
-    func_L01_00442070(t);
+    quad_ease_out(t);
     q = (u8 **)(p + 0x130);
     for (i = 8; i >= 0; i--) {
         o = *q;

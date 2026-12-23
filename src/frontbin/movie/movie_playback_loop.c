@@ -1,53 +1,55 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/movie/movie_playback_loop.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3AF2A0.c's earlier functions */
-extern s32 D_001DA088_003AF890;
-extern s32 D_001DA0B4_003AF890;
-extern s32 D_001DA0B8_003AF890;
-extern s32 D_001D4D40;
-extern s32 func_003AFA58();
+extern s32 movie_vo_buf;
+extern s32 movie_video_decoder;
+extern s32 movie_audio_decoder;
+extern s32 movie_play_flags;
+extern s32 movie_playback_loop();
 
-typedef struct { u8 p0[0x1A0]; s32 f1A0; s32 f1A4; } P_3AA4B0;
-extern P_3AA4B0 *D_001D52FC_003AFA58;
-extern s32 D_001D4D40;
-extern volatile s32 D_001DA0CC;
-extern s32 D_001DA088_003AF890;
-extern s32 D_001DA0B4_003AF890;
-extern s32 D_001DA0B8_003AF890;
-extern void func_003A3B70(void);
-extern void func_003B0130();
-extern void func_003B2620(void *);
-extern s32 func_003B1328(u8 *, void **);
-extern s32 func_003B1440();
-extern void func_003B1358(u8 *, s32);
-extern s32 func_003B1398(u8 *, u8 **);
+typedef struct { u8 p0[0x1A0]; s32 f1A0; s32 f1A4; } MoviePadButtons;
+extern MoviePadButtons *pad_player;
+extern s32 movie_play_flags;
+extern volatile s32 movie_shown_field_count;
+extern s32 movie_vo_buf;
+extern s32 movie_video_decoder;
+extern s32 movie_audio_decoder;
+extern void update_all_pads(void);
+extern void audio_decoder_start();
+extern void video_dec_abort(void *);
+extern s32 read_buf_begin_put(u8 *, void **);
+extern s32 movie_file_read();
+extern void read_buffer_end_put(u8 *, s32);
+extern s32 read_buf_begin_get(u8 *, u8 **);
 extern s32 func_139A70(void *, u8 *, s32, u8 *, s32);
-extern s32 func_003B13D8();
-extern void func_003B0048(void);
-extern s32 func_003B2C68(void *);
-extern s32 func_003AFDA8_003AFA58(void);
-extern void func_003B0F90(s32);
-extern s32 func_003B2630(void *);
-extern s32 func_003B26B0();
-extern s32 func_003B2780(void *);
-extern void func_003B0FE0(void);
-extern void func_003B01D0(s32 *);
+extern s32 read_buf_end_get();
+extern void movie_audio_update(void);
+extern s32 vo_buf_is_full(void *);
+extern s32 movie_audio_is_ready(void);
+extern void movie_display_start(s32);
+extern s32 video_dec_get_state(void *);
+extern s32 video_dec_flush();
+extern s32 video_dec_is_flushed(void *);
+extern void movie_display_stop(void);
+extern void audio_decoder_reset(s32 *);
 /* localdecomp:start func_003AFA58 */
-extern void func_003AFD88(void);
+extern void movie_yield(void);
 /* Movie playback loop: feeds file data into the read buffer, demultiplexes it to the video and
    audio decoders and handles the skip button, until the data runs out or the video decoder stops
-   (state 3). Audio starts once D_001DA0CC reaches 10. Returns nonzero if the player skipped the
+   (state 3). Audio starts once `movie_shown_field_count` reaches 10. Returns nonzero if the player skipped the
    movie. */
-s32 func_003AFA58(void *video_decoder, u8 *read_buffer, s32 *movie_file) {
+s32 movie_playback_loop(void *video_decoder, u8 *read_buffer, s32 *movie_file) {
     void *put_ptr;
     u8 *get_ptr;
     s32 skipped;
@@ -69,67 +71,67 @@ s32 func_003AFA58(void *video_decoder, u8 *read_buffer, s32 *movie_file) {
     skipped = 0;
     bp = read_buffer + 0x50000;
     bytes_to_read = bytes_left;
-    D_001DA0CC = 0;
-    while (bytes_left >= 5 && func_003B2630(video_decoder) != 3) {
-        func_003A3B70();
+    movie_shown_field_count = 0;
+    while (bytes_left >= 5 && video_dec_get_state(video_decoder) != 3) {
+        update_all_pads();
         skip_requested = 0;
-        if (D_001D52FC_003AFA58->f1A0 == 0 && audio_started && display_started) can_skip = 1;
-        if (can_skip && !(D_001D4D40 & 0x80)) {
-            s32 pad_mode = D_001D4D40 & ~0xC0;
+        if (pad_player->f1A0 == 0 && audio_started && display_started) can_skip = 1;
+        if (can_skip && !(movie_play_flags & 0x80)) {
+            s32 pad_mode = movie_play_flags & ~0xC0;
             if (pad_mode != 2) {
-                if (pad_mode == 0 && D_001D52FC_003AFA58->f1A0 != 0 && D_001D52FC_003AFA58->f1A4 == 0) skip_requested = 1;
-                else if (D_001D52FC_003AFA58->f1A4 & 0x800) skip_requested = 1;
+                if (pad_mode == 0 && pad_player->f1A0 != 0 && pad_player->f1A4 == 0) skip_requested = 1;
+                else if (pad_player->f1A4 & 0x800) skip_requested = 1;
             }
         }
-        if (!audio_started && D_001DA0CC >= 10) {
+        if (!audio_started && movie_shown_field_count >= 10) {
             audio_started = 1;
-            func_003B0130(D_001DA0B8_003AF890);
+            audio_decoder_start(movie_audio_decoder);
         }
         if (skip_requested && !skipped) {
             skipped = 1;
-            func_003B2620((void *)D_001DA0B4_003AF890);
+            video_dec_abort((void *)movie_video_decoder);
         }
-        if (!audio_started && D_001DA0CC >= 10) {
+        if (!audio_started && movie_shown_field_count >= 10) {
             audio_started = 1;
-            func_003B0130(D_001DA0B8_003AF890);
+            audio_decoder_start(movie_audio_decoder);
         }
-        put_space = func_003B1328(read_buffer, &put_ptr);
+        put_space = read_buf_begin_put(read_buffer, &put_ptr);
         if (bytes_to_read > 0 && put_space > 0xFFFF) {
-            count = func_003B1440(movie_file, put_ptr, 0x10000);
+            count = movie_file_read(movie_file, put_ptr, 0x10000);
             bytes_to_read -= count;
-            func_003B1358(read_buffer, count);
+            read_buffer_end_put(read_buffer, count);
         }
-        func_003AFD88();
-        if (!audio_started && D_001DA0CC >= 10) {
+        movie_yield();
+        if (!audio_started && movie_shown_field_count >= 10) {
             audio_started = 1;
-            func_003B0130(D_001DA0B8_003AF890);
+            audio_decoder_start(movie_audio_decoder);
         }
-        get_size = func_003B1398(read_buffer, &get_ptr);
+        get_size = read_buf_begin_get(read_buffer, &get_ptr);
         if (get_size > 0) {
             count = func_139A70(video_decoder, get_ptr, get_size, read_buffer, *(s32 *)(bp + 8));
             bytes_left -= count;
-            func_003B13D8(read_buffer, count);
+            read_buf_end_get(read_buffer, count);
         }
-        func_003B0048();
-        if (!audio_started && D_001DA0CC >= 10) {
+        movie_audio_update();
+        if (!audio_started && movie_shown_field_count >= 10) {
             audio_started = 1;
-            func_003B0130(D_001DA0B8_003AF890);
+            audio_decoder_start(movie_audio_decoder);
         }
-        if (!display_started && func_003B2C68((void *)D_001DA088_003AF890) && func_003AFDA8_003AFA58()) {
-            func_003B0F90(1);
+        if (!display_started && vo_buf_is_full((void *)movie_vo_buf) && movie_audio_is_ready()) {
+            movie_display_start(1);
             display_started = 1;
         }
     }
-    while (func_003B26B0(video_decoder) == 0) {
-        func_003B0048();
-        func_003AFD88();
+    while (video_dec_flush(video_decoder) == 0) {
+        movie_audio_update();
+        movie_yield();
     }
-    while (func_003B2780(video_decoder) == 0 && func_003B2630(video_decoder) != 3) {
-        func_003B0048();
-        func_003AFD88();
+    while (video_dec_is_flushed(video_decoder) == 0 && video_dec_get_state(video_decoder) != 3) {
+        movie_audio_update();
+        movie_yield();
     }
-    func_003B0FE0();
-    func_003B01D0((s32 *)D_001DA0B8_003AF890);
+    movie_display_stop();
+    audio_decoder_reset((s32 *)movie_audio_decoder);
     return skipped;
 }
 /* localdecomp:end func_003AFA58 */

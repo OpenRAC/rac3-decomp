@@ -1,17 +1,20 @@
 #include "common.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/popup_answer_get.h"
 
 /* localdecomp:start func_L01_00498108 */
-extern s32 D_L01_001D92B0_00498108;
+extern s32 popup_answer_00498108;
 
-/* Clears D_L01_001D92B0, probably the last popup's result. */
-void func_L01_00498108(void) { D_L01_001D92B0_00498108 = 0; }
+/* Clears `popup_answer`, probably the last popup's result. */
+void popup_answer_clear(void) { popup_answer_00498108 = 0; }
 /* localdecomp:end func_L01_00498108 */
 
 /* localdecomp:start func_L01_00498110 */
-extern s32 D_L01_001D92B0_00498110;
-/* Returns D_L01_001D92B0, probably the last popup's result; menus compare it with 2 after their
+extern s32 popup_answer_00498110;
+/* Returns `popup_answer`, probably the last popup's result; menus compare it with 2 after their
    popup closes. */
-s32 func_L01_00498110(void) {
-    return D_L01_001D92B0_00498110;
+s32 popup_answer_get(void) {
+    return popup_answer_00498110;
 }
 /* localdecomp:end func_L01_00498110 */

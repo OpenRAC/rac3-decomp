@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_40.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -31,23 +33,23 @@ typedef int u128_3F1460 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Vec4_003F1538;
 
 /* localdecomp:start func_L40_003F1958 */
-extern f32 D_L40_00246E70;
-extern f32 D_L40_00246E74;
+extern f32 ranger_bot_height_spring_gain;
+extern f32 ranger_bot_height_spring_max_speed;
 __asm__(".extern D_L40_00246E70, 4");
 __asm__(".extern D_L40_00246E74, 4");
-extern void func_L01_004482A0(f32 *, f32 *, f32, f32, f32, f32);
-extern s32 func_L40_003F1908(u8 *a0, u128_3F1460 *a1);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
+extern s32 unit_position_is_clear(u8 *a0, u128_3F1460 *a1);
 
-/* ranger_bot_height_spring: springs the unit's height (pos.z) towards the target height at pVar +0x268 (rate +0x2E8); undoes it when the new position is blocked (func_L40_003F1908). */
-void func_L40_003F1958(Moby *moby) {
+/* ranger_bot_height_spring: springs the unit's height (pos.z) towards the target height at pVar +0x268 (rate +0x2E8); undoes it when the new position is blocked (`unit_position_is_clear`). */
+void ranger_bot_height_spring(Moby *moby) {
     u8 *vars = moby->pVar;
     f32 old_z = moby->pos.z;
-    f32 gain = D_L40_00246E70 * 0.00040000002f;
+    f32 gain = ranger_bot_height_spring_gain * 0.00040000002f;
     u128_3F1460 tmp;
 
-    func_L01_004482A0(&moby->pos.z, (f32 *)(vars + 0x268), *(f32 *)(vars + 0x2E8), gain, gain, D_L40_00246E74 * 0.020000001f);
+    game_spring(&moby->pos.z, (f32 *)(vars + 0x268), *(f32 *)(vars + 0x2E8), gain, gain, ranger_bot_height_spring_max_speed * 0.020000001f);
     tmp = *(u128_3F1460 *)&moby->pos;
-    if (func_L40_003F1908((u8 *)moby, &tmp) == 0) {
+    if (unit_position_is_clear((u8 *)moby, &tmp) == 0) {
         moby->pos.z = old_z;
     }
 }

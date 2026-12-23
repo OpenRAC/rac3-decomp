@@ -1,21 +1,23 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct { u128_t q; } V128;
 
 /* localdecomp:start func_L05_00323AC0 */
-extern u8 *func_003C24B0(s32, s32);
+extern u8 *moby_spawn(s32, s32);
 
 /* Fires one projectile (class 0xD1B) for an enemy, copying the owner's lighting and storing the
    two vectors and two parameters in its pvars. Returns it, or 0 if none could be spawned. */
-u8 *func_L05_00323AC0(u8 *owner, u128_t *start, u128_t *velocity_vec, float param_a, float param_b) {
+u8 *machine_gun_enemy_fire(u8 *owner, u128_t *start, u128_t *velocity_vec, float param_a, float param_b) {
     u128_t vectors[2];
     u8 *shot;
     u8 *pvars;
 
     vectors[0] = *start;
     vectors[1] = *velocity_vec;
-    shot = func_003C24B0(0xD1B, 0x80);
+    shot = moby_spawn(0xD1B, 0x80);
 
     if (shot != 0) {
         shot[0x30] = 0xFF;

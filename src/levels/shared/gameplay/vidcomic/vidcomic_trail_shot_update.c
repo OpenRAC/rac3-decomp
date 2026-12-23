@@ -1,36 +1,37 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L32_0034A198 */
 extern f32 D_L32_001DD03C;
-extern void func_L32_0034A428(void *);
-extern s32 func_L32_0034A460(void *);
-extern void func_L01_004450F0(void *, s32, s32);
+extern void vidcomic_trail_shot_clear_state(void *);
+extern s32 vidcomic_trail_shot_step(void *);
+extern void moby_set_state(void *, s32, s32);
 extern void func_L01_005195E0(void *);
-extern void func_L01_00404808(void *, void *);
+extern void draw_callback2_add(void *, void *);
 extern void func_L01_003B2DC8(void);
-extern s32 func_L01_004561B8(void *);
-extern void func_L04_00325460(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
-extern void func_L01_0038B988(void *);
+extern s32 moby_state_entered(void *);
+extern void explosion_l04_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
+extern void annihilator_v5_update(void *);
 /* Update of a moving vidcomic moby: state 0 sets it up, state 1 moves it until it hits
-   something, and state 2 fires an effect on entry and then runs func_L01_0038B988. */
-void func_L32_0034A198(u8 *moby) {
+   something, and state 2 fires an effect on entry and then runs `annihilator_v5_update`. */
+void vidcomic_trail_shot_update(u8 *moby) {
     switch (moby[0x20]) {
     case 0:
-        func_L32_0034A428(moby);
-        func_L01_004450F0(moby, 1, -1);
+        vidcomic_trail_shot_clear_state(moby);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (func_L32_0034A460(moby) != 0) {
-            func_L01_004450F0(moby, 2, -1);
+        if (vidcomic_trail_shot_step(moby) != 0) {
+            moby_set_state(moby, 2, -1);
         }
         func_L01_005195E0(moby);
-        func_L01_00404808(func_L01_003B2DC8, moby);
+        draw_callback2_add(func_L01_003B2DC8, moby);
         break;
     case 2:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L04_00325460(moby + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, D_L32_001DD03C, 20.0f, 1, 1, 0, 0);
+        if (moby_state_entered(moby) != 0) {
+            explosion_l04_spawn(moby + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, D_L32_001DD03C, 20.0f, 1, 1, 0, 0);
         }
-        func_L01_0038B988(moby);
+        annihilator_v5_update(moby);
         break;
     }
 }

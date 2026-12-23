@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 /* localdecomp:start func_L05_00359E80 */
 static __inline__ void offset_direction_359E80(vu0_v4 *position, vu0_v4 *offset, vu0_v4 *target, vu0_v4 *source, vu0_v4 *direction) {
@@ -21,11 +22,11 @@ __asm__(".extern D_001DD690_sda, 8");
 extern void func_003BDA38(void *,int,void *),func_003BD9A0(void *,int,void *),func_003888F0(void *,void *,void *),func_00388830(void *,void *,float),func_003BF6A8(void *,float),func_003888C8(void *,void *,void *);
 extern float func_0037E250(float,float);
 extern int func_0037E1D8(int);
-extern void func_L05_00465110(void *,void *,void *,int,int);
+extern void particle_spawn_type_56(void *,void *,void *,int,int);
 
 /* Spawns five particles at each of two attachment points of the moby, jittered and with a random
  * downward velocity rotated by the moby's matrix, using a random sprite kind. */
-void func_L05_00359E80(void *moby) {
+void soldier_bot_thruster_particles(void *moby) {
     vu0_v4 velocity={0,0,0,0}; vu0_v4 position; vu0_v4 matrix[4]; vu0_v4 transformed,direction,target;
     void *data=*(void **)((char *)moby+0x68); int i,j,a; void *scratch=&transformed;
     for(i=0;i<2;i++) {
@@ -42,7 +43,7 @@ void func_L05_00359E80(void *moby) {
             velocity.z=func_0037E250(-15.0f,-16.0f)*0.016666668f;
             func_003888C8(&velocity,&velocity,(char *)moby+0xc0);
             a=func_0037E1D8(2);
-            func_L05_00465110(&position,&velocity,D_001DD690_sda,a,func_0037E1D8(3)-1);
+            particle_spawn_type_56(&position,&velocity,D_001DD690_sda,a,func_0037E1D8(3)-1);
         }
     }
 }

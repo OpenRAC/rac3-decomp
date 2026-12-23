@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 typedef struct {
     unsigned long *f0;
     s32 f4;
-} BitSet_004FCA98;
+} BigNumTopView;
 
 /* localdecomp:start func_L39_004FCD30 */
 typedef struct Type1 Type1;
@@ -18,7 +19,7 @@ struct Type1 {
 /* from rac4-decomp's func_L00_0051EE28 */
 /* method_call_finish: Calls the method at +0x14 of the object's method table with the object itself.
  * Parameter arg0 is the object. */
-void func_L39_004FCD30(Type1 *obj) {
+void method_call_finish(Type1 *obj) {
     obj->f0->f14(obj);
 }
 /* localdecomp:end func_L39_004FCD30 */

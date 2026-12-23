@@ -1,16 +1,20 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006AD978 */
-extern u8 D_L39_0047DDA0[];
-extern void func_L39_00688400(u8 *, s32);
+extern u8 mp_local_players_methods[];
+extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
 /* mp_local_players_destroy: (screen, flags) Restore the local staging method table and call the
  * base destructor with the supplied flags. */
-void func_L39_006AD978(void *screen, s32 flags)
+void mp_local_players_destroy(void *screen, s32 flags)
 {
-    *(void **)((u8 *)screen + 96) = D_L39_0047DDA0;
-    func_L39_00688400(screen, flags);
+    *(void **)((u8 *)screen + 96) = mp_local_players_methods;
+    mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006AD978 */
 
@@ -67,9 +71,9 @@ typedef struct LocalPlayersLabelsRef { s32 labels[10]; } LocalPlayersLabelsRef;
 typedef union LocalPlayersNamesData { char buf[0x50]; LocalPlayersLabelsRef names; } LocalPlayersNamesData;
 
 typedef struct LocalPlayersWordsRef { s32 words[4]; } LocalPlayersWordsRef;
-extern LocalPlayersWordsRef D_L39_00240628 __attribute__((section(".sdata")));
+extern LocalPlayersWordsRef mp_match_rules __attribute__((section(".sdata")));
 __asm__(".extern D_L39_00241640, 16");
-extern LocalPlayersLevelData *D_L39_00241640;
+extern LocalPlayersLevelData *mp_match_settings_ptr;
 extern f32 D_001DD3F4_sda;
 extern f32 D_001DD3F8_sda;
 extern f32 D_001DD3FC_sda;
@@ -95,40 +99,40 @@ extern f32 D_001DD44C_sda;
 extern f32 D_L39_00248B74[] __attribute__((section(".sdata")));
 extern f32 D_L39_00248B78[] __attribute__((section(".sdata")));
 extern f32 D_001DD460_sda;
-extern char D_L39_00248B90[];
+extern char mp_local_players_footer_text[];
 extern char D_L39_00248B98[];
 extern char D_L39_00248BA0[];
 extern char D_L39_00248BA8[];
-extern char D_L39_00248BB0[];
-extern char D_001A5D8E[];
-extern s32 func_L39_0067F100(s32);
-extern void func_L39_0068A9B8(s32);
-extern s32 func_00381FF0(s32);
-extern void func_L39_00689BD8(LocalPlayersScreen *, s32);
-extern void func_L39_00689D28(LocalPlayersScreen *, s32);
-extern void func_L39_00689E58(LocalPlayersScreen *, char *, u32, f32, f32);
-extern void func_L39_00689DB8(LocalPlayersScreen *, s32);
-extern void func_L39_0068A6D0(LocalPlayersScreen *, s32, u32, f32, f32, f32, f32);
-extern void func_L39_0068A4A8(LocalPlayersScreen *, s32, s32, u32, f32, f32, f32, f32);
-extern void func_L39_0068AAB8(LocalPlayersScreen *);
-extern s32 func_00120048(char *, const char *, ...);
-extern void func_0038CBC8(char *, s32);
-extern void func_00120D28(char *, s32, s32);
-extern void func_L39_006AE8F8(LocalPlayersScreen *, s32, s32);
-extern void func_L39_006AEF20(u8 *);
-extern void func_L39_005C1A60(s32, s32, s32);
+extern char mp_local_player_name_format[];
+extern char mp_current_game_name[];
+extern s32 mp_menu_slot_push(s32);
+extern void mp_menu_frame_reset(s32);
+extern s32 text_get(s32);
+extern void mp_menu_set_title(LocalPlayersScreen *, s32);
+extern void mp_menu_set_footer_left(LocalPlayersScreen *, s32);
+extern void mp_menu_footer_centre_set(LocalPlayersScreen *, char *, u32, f32, f32);
+extern void mp_menu_set_footer_right(LocalPlayersScreen *, s32);
+extern void mp_menu_scroll_arrow_set(LocalPlayersScreen *, s32, u32, f32, f32, f32, f32);
+extern void mp_menu_row_bars_set(LocalPlayersScreen *, s32, s32, u32, f32, f32, f32, f32);
+extern void mp_menu_enter(LocalPlayersScreen *);
+extern s32 mp_sprintf(char *, const char *, ...);
+extern void fast_mem_zero(char *, s32);
+extern void mp_strncpy(char *, s32, s32);
+extern void mp_local_players_load_profiles(LocalPlayersScreen *, s32, s32);
+extern void mp_local_players_enable_start(u8 *);
+extern void music_play_random_mp(s32, s32, s32);
 
 /* label_006AD9A0: (slot, fmt, id) Format a localized label in the buffer and install it on the
  * widget. */
 static __inline__ void label_006AD9A0(LocalPlayersWidget **slot, char *fmt, s32 id) {
     char buffer[0x50];
-    func_00120048(buffer, fmt, func_00381FF0(id));
+    mp_sprintf(buffer, fmt, text_get(id));
     (*slot)->methods->setText(*slot, (s32)buffer);
 }
 
 /* mp_local_players_open: (screen) Screen 23 (local staging). Show the map and mode and prepare
  * the four local slots. Allow eight team choices for Deathmatch, two otherwise. */
-void func_L39_006AD9A0(LocalPlayersScreen *screen) {
+void mp_local_players_open(LocalPlayersScreen *screen) {
     s32 caption;
     f32 spacing;
     s32 i;
@@ -136,23 +140,23 @@ void func_L39_006AD9A0(LocalPlayersScreen *screen) {
     s32 slot;
     LocalPlayersWidget **column;
 
-    func_L39_0067F100(0x410000);
-    func_L39_0068A9B8(0);
-    func_L39_00689BD8(screen, func_00381FF0(0xFF4));
-    func_L39_00689D28(screen, func_00381FF0(0x124));
-    func_L39_00689E58(screen, D_L39_00248B90, 0x706EC8FF, 1.0f, 1.0f);
-    func_L39_00689DB8(screen, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(screen, 0, 0x332299DE, D_001DD3F4_sda, D_001DD3F8_sda, D_001DD3FC_sda, D_001DD400_sda);
-    func_L39_0068A6D0(screen, 1, 0x332299DE, D_001DD404_sda, D_001DD408_sda, D_001DD40C_sda, D_001DD410_sda);
-    func_L39_0068A6D0(screen, 2, 0x332299DE, D_001DD414_sda, D_001DD418_sda, D_001DD41C_sda, D_001DD420_sda);
-    func_L39_0068A6D0(screen, 3, 0x332299DE, D_001DD424_sda, D_001DD428_sda, D_001DD42C_sda, D_001DD430_sda);
-    func_L39_0068A6D0(screen, 4, 0x332299DE, D_001DD434_sda, D_001DD438_sda, D_001DD43C_sda, D_001DD440_sda);
+    mp_menu_slot_push(0x410000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_title(screen, text_get(0xFF4));
+    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_footer_centre_set(screen, mp_local_players_footer_text, 0x706EC8FF, 1.0f, 1.0f);
+    mp_menu_set_footer_right(screen, text_get(0xCD5));
+    mp_menu_scroll_arrow_set(screen, 0, 0x332299DE, D_001DD3F4_sda, D_001DD3F8_sda, D_001DD3FC_sda, D_001DD400_sda);
+    mp_menu_scroll_arrow_set(screen, 1, 0x332299DE, D_001DD404_sda, D_001DD408_sda, D_001DD40C_sda, D_001DD410_sda);
+    mp_menu_scroll_arrow_set(screen, 2, 0x332299DE, D_001DD414_sda, D_001DD418_sda, D_001DD41C_sda, D_001DD420_sda);
+    mp_menu_scroll_arrow_set(screen, 3, 0x332299DE, D_001DD424_sda, D_001DD428_sda, D_001DD42C_sda, D_001DD430_sda);
+    mp_menu_scroll_arrow_set(screen, 4, 0x332299DE, D_001DD434_sda, D_001DD438_sda, D_001DD43C_sda, D_001DD440_sda);
     spacing = D_001DD440_sda - D_001DD444_sda;
-    func_L39_0068A4A8(screen, 1, 4, 0x332299DE, D_001DD434_sda,
+    mp_menu_row_bars_set(screen, 1, 4, 0x332299DE, D_001DD434_sda,
                       D_001DD438_sda + spacing * -1.5f / 5.0f + D_001DD44C_sda,
                       (D_001DD438_sda + -spacing / 5.0f) - (D_001DD438_sda + spacing * -2.0f / 5.0f),
                       D_001DD43C_sda - (D_001DD444_sda + D_001DD444_sda));
-    func_L39_0068AAB8(screen);
+    mp_menu_enter(screen);
 
     label_006AD9A0(&screen->item5, D_L39_00248B98, 0x1332);
     label_006AD9A0(&screen->item6, D_L39_00248BA0, 0x1631);
@@ -171,7 +175,7 @@ void func_L39_006AD9A0(LocalPlayersScreen *screen) {
         column[0]->methods->setFont(column[0], 1);
     }
 
-    screen->item4->methods->setImage(screen->item4, D_L39_00241640->level % 10 + 0x25);
+    screen->item4->methods->setImage(screen->item4, mp_match_settings_ptr->level % 10 + 0x25);
     screen->firstItem->methods->setState(screen->firstItem, 1, 0);
     screen->item1->methods->setState(screen->item1, 1, 0);
     screen->item1->methods->setFont(screen->item1, 1);
@@ -190,31 +194,31 @@ void func_L39_006AD9A0(LocalPlayersScreen *screen) {
 
     {
     LocalPlayersLabelsRef names = {{
-        func_00381FF0(0xBB1), func_00381FF0(0xBB2), func_00381FF0(0xDA),
-        func_00381FF0(0xBB4), func_00381FF0(0xD8), func_00381FF0(0xD4),
-        func_00381FF0(0x18C4), func_00381FF0(0x18C5), func_00381FF0(0x18C6),
-        func_00381FF0(0x18C7)
+        text_get(0xBB1), text_get(0xBB2), text_get(0xDA),
+        text_get(0xBB4), text_get(0xD8), text_get(0xD4),
+        text_get(0x18C4), text_get(0x18C5), text_get(0x18C6),
+        text_get(0x18C7)
     }};
-    caption = names.labels[D_L39_00241640->level % 10];
+    caption = names.labels[mp_match_settings_ptr->level % 10];
     screen->item1->methods->setText(screen->item1, caption);
     }
 
-    caption = func_00381FF0(0x1328);
-    switch (D_L39_00240628.words[0]) {
-    case 0: caption = func_00381FF0(0x1024); break;
-    case 1: caption = func_00381FF0(0x10E2); break;
-    case 2: caption = func_00381FF0(0x1026); break;
+    caption = text_get(0x1328);
+    switch (mp_match_rules.words[0]) {
+    case 0: caption = text_get(0x1024); break;
+    case 1: caption = text_get(0x10E2); break;
+    case 2: caption = text_get(0x1026); break;
     }
     screen->item2->methods->setText(screen->item2, caption);
-    screen->firstItem->methods->setText(screen->firstItem, func_00381FF0(0xF58));
-    func_0038CBC8(D_001A5D8E, 0x40);
-    func_00120D28(D_001A5D8E, func_00381FF0(0xF58), 0x10);
+    screen->firstItem->methods->setText(screen->firstItem, text_get(0xF58));
+    fast_mem_zero(mp_current_game_name, 0x40);
+    mp_strncpy(mp_current_game_name, text_get(0xF58), 0x10);
 
     for (i = 0; i < 4; i++) {
         screen->active[i] = 0;
-        func_00120048(screen->playerNames[i], D_L39_00248BB0, func_00381FF0(0x1424), i + 1);
+        mp_sprintf(screen->playerNames[i], mp_local_player_name_format, text_get(0x1424), i + 1);
         screen->skins[i] = 0;
-        if (D_L39_00241640->mode == 2 && D_L39_00241640->teamPlay == 0) {
+        if (mp_match_settings_ptr->mode == 2 && mp_match_settings_ptr->teamPlay == 0) {
             screen->teams[i] = i;
         } else {
             screen->teams[i] = i % 2;
@@ -228,27 +232,27 @@ void func_L39_006AD9A0(LocalPlayersScreen *screen) {
     screen->padPorts[0] = 0;
     screen->active[0] = 1;
     screen->playersByPort[0] = 0;
-    if (D_L39_00241640->mode == 2) {
+    if (mp_match_settings_ptr->mode == 2) {
         screen->teamCount = 8;
     } else {
         screen->teamCount = 2;
     }
     screen->skinCount = 0x16;
-    func_L39_006AE8F8(screen, 1, -1);
-    func_L39_006AEF20((u8 *)screen);
-    func_L39_005C1A60(1, 1, 0x400);
+    mp_local_players_load_profiles(screen, 1, -1);
+    mp_local_players_enable_start((u8 *)screen);
+    music_play_random_mp(1, 1, 0x400);
 }
 /* localdecomp:end func_L39_006AD9A0 */
 
 /* localdecomp:start func_L39_006AE208 */
-extern void func_L39_0068ADC8(void *);
-extern void func_L39_006AE208(void *);
+extern void mp_menu_close(void *);
+extern void mp_local_players_close(void *);
 
-extern void func_L39_0067F168();
+extern void mp_menu_slot_pop();
 /* mp_local_players_close: (screen) Pop the GUI slot and close the local staging widgets. */
-void func_L39_006AE208(void *screen) {
-    func_L39_0067F168(screen);
-    func_L39_0068ADC8(screen);
+void mp_local_players_close(void *screen) {
+    mp_menu_slot_pop(screen);
+    mp_menu_close(screen);
 }
 /* localdecomp:end func_L39_006AE208 */
 
@@ -271,14 +275,14 @@ typedef struct LocalPlayersScreen11 {
     u8 pad120[0x170];
     s32 focus;
 } LocalPlayersScreen11;
-extern void func_L39_006AEF20(u8 *);
-extern void func_L39_006AED18(void *);
-extern void func_L39_006AF070(void *);
-extern void func_L39_00688340(s32, s32, s32);
-extern void func_L39_006AEF70(void *, s32, s32, s32);
-extern s32 func_L39_0068AEF8(void *, s32);
-extern void func_L39_006AE3D8(void *);
-extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+extern void mp_local_players_enable_start(u8 *);
+extern void mp_local_players_refresh_rows(void *);
+extern void mp_local_players_start(void *);
+extern void level_sound_play_now(s32, s32, s32);
+extern void mp_local_players_leave(void *, s32, s32, s32);
+extern s32 mp_menu_input(void *, s32);
+extern void mp_local_players_poll_pads(void *);
+extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 extern f32 D_001DD414_sda;
 extern f32 D_001DD41C_sda;
 extern f32 D_001DD444_sda;
@@ -288,7 +292,7 @@ extern f32 D_001DD478_sda;
 /* mp_local_players_input: (screen, event) Refresh the slots, start the local game or ask to
  * leave. Poll individual controllers between commands. Return 1 for a handled event, 0
  * otherwise. */
-s32 func_L39_006AE238(LocalPlayersScreen11 *screen, s32 event) {
+s32 mp_local_players_input(LocalPlayersScreen11 *screen, s32 event) {
     s32 x;
     f32 y;
     s32 first;
@@ -298,21 +302,21 @@ s32 func_L39_006AE238(LocalPlayersScreen11 *screen, s32 event) {
     s32 arrows;
     LocalPlayersWidget10 *focus;
 
-    func_L39_006AEF20((u8 *)screen);
-    func_L39_006AED18(screen);
+    mp_local_players_enable_start((u8 *)screen);
+    mp_local_players_refresh_rows(screen);
     if (event == 7 && screen->focus == 3) {
-        func_L39_006AF070(screen);
+        mp_local_players_start(screen);
         return 1;
     }
     if (event == 5) {
-        func_L39_00688340(0x17, 0, 0);
-        func_L39_006AEF70(screen, 0, 1, -1);
+        level_sound_play_now(0x17, 0, 0);
+        mp_local_players_leave(screen, 0, 1, -1);
         return 1;
     }
-    if (func_L39_0068AEF8(screen, event)) {
+    if (mp_menu_input(screen, event)) {
         return 1;
     }
-    func_L39_006AE3D8(screen);
+    mp_local_players_poll_pads(screen);
     focus = screen->items[screen->focus];
     focus->methods->getPosition(focus, &x, &y);
     first = -1;
@@ -329,7 +333,7 @@ s32 func_L39_006AE238(LocalPlayersScreen11 *screen, s32 event) {
     if (screen->focus != last) {
         arrows |= 2;
     }
-    func_L39_00689F00(screen, arrows, 3, 3, D_001DD414_sda, y, D_001DD41C_sda - D_001DD444_sda, D_001DD474_sda, D_001DD478_sda, 1.0f);
+    mp_menu_highlight_set(screen, arrows, 3, 3, D_001DD414_sda, y, D_001DD41C_sda - D_001DD444_sda, D_001DD474_sda, D_001DD478_sda, 1.0f);
     return 0;
 }
 /* localdecomp:end func_L39_006AE238 */

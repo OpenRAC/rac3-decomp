@@ -1,80 +1,55 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/sif/sce_sif_exit_cmd.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 11FA10.c's earlier functions (tools/port_from_us.py) */
-typedef struct {
-    u8 type;
-    u8 id;
-} Ent_11FA10;
+#include "structs/kernel_request.h"
 typedef struct {
     s32 x0;
     s32 x4;
-    Ent_11FA10 ent[0x200];
-} Q_11FA10;
-extern s32 D_152800;
-extern char D_00150788[];
-extern s32 func_0011EE60_0011FA10(s32);
-extern void func_0011ED50(s32);
-extern void func_0011ECD0(s32);
-extern void func_0011ED90(s32);
-extern void func_001217E0(const char *, ...);
-typedef struct {
-    int status;
-    void *entry;
-    void *stack;
-    int stackSize;
-    void *gpReg;
-    int initPriority;
-    int currentPriority;
-    u32 attr;
-    u32 option;
-    u8 pad24[0x30 - 0x24];
-} ThreadParam_11FAE8;
-typedef struct {
-    int count;
-    int max_count;
-    int init_count;
-    int wait_threads;
-    u32 attr;
-    u32 option;
-} SemaParam_11FAE8;
-extern int D_0013DBF0;
-extern int D_152800;
-extern int D_152808[];
-extern u8 D_152400[];
-extern u8 D_1DC8B0[];
-extern char D_001507B0[];
-extern int func_0011EE20();
-extern int func_0011EE30();
-extern int func_0011EC20();
-extern int func_0011FD40();
-extern int func_0011ED10();
-extern int func_0011ECB0();
-extern void func_0011FA10();
-typedef struct {
-    s32 status;
-    void *entry;
-    u8 *stack;
-    s32 stackSize;
-    s32 pad[8];
-} ThreadInfo_11FD40;
-extern s32 func_0011F860(void);
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-extern s32 func_0011ED20(s32, ThreadInfo_11FD40 *);
-extern s32 func_0011EC40(s32, s32);
-extern s32 func_0011F250(s32, s32 *);
-extern u8 D_152C10[];
-extern s32 func_0011F250(s32, s32 *);
-extern s32 func_0011F250(s32, s32 *);
-extern s32 func_0011F250(s32, s32 *);
-extern s32 func_0011F250(s32, s32 *);
-extern s32 func_0011F250(s32, s32 *);
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; u8 x10[0x10]; } S_120038;
-extern S_120038 D_152C40;
-typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } R_120060;
+    KernelRequest ent[0x200];
+} KernelRequestQueue;
+extern s32 kernel_request_sema;
+extern char kernel_request_error_message[];
+extern s32 wait_sema_syscall(s32);
+extern void wakeup_thread_syscall(s32);
+extern void rotate_thread_ready_queue_syscall(s32);
+extern void suspend_thread_syscall(s32);
+extern void boot_serial_printf(const char *, ...);
+#include "structs/kernel_thread_params.h"
+#include "structs/kernel_semaphore_params.h"
+extern int kernel_request_thread_id;
+extern int kernel_request_sema;
+extern int kernel_request_queue[];
+extern u8 kernel_request_stack[];
+extern u8 boot_gp[];
+extern char kernel_request_name[];
+extern int create_sema_syscall();
+extern int delete_sema_syscall();
+extern int create_thread_syscall();
+extern int start_thread_clean_context();
+extern int get_thread_id_syscall();
+extern int change_thread_priority_syscall();
+extern void topThread();
+#include "structs/kernel_thread_status.h"
+extern s32 interrupts_disabled_boot(void);
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+extern s32 refer_thread_status_syscall(s32, KernelThreadStatus *);
+extern s32 start_thread_syscall(s32, s32);
+extern s32 deci2_call_syscall(s32, s32 *);
+extern u8 deci2_open_work_buffer[];
+extern s32 deci2_call_syscall(s32, s32 *);
+extern s32 deci2_call_syscall(s32, s32 *);
+extern s32 deci2_call_syscall(s32, s32 *);
+extern s32 deci2_call_syscall(s32, s32 *);
+extern s32 deci2_call_syscall(s32, s32 *);
+typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; u8 x10[0x10]; } TtyInputRingHeader;
+extern TtyInputRingHeader tty_input_ring;
+typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } ByteRing;
 typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } R_1200A0;
 typedef struct {
     s32 fd;
@@ -83,27 +58,27 @@ typedef struct {
     volatile s32 xC;
     u8 *ptr;
     u8 *buf;
-    R_120060 *ring;
-} S_1200E0;
-extern char D_001507E0[];
-extern char D_00150808[];
-extern char D_00150820[];
-extern char D_00150838[];
-extern void func_00120060_001200E0();
-extern void func_001217E0(const char *, ...);
+    ByteRing *ring;
+} TtyState;
+extern char tty_receive_overflow_message[];
+extern char tty_receive_error_message[];
+extern char tty_send_error_message[];
+extern char tty_unsent_message[];
+extern void tty_queue_write_advance();
+extern void boot_serial_printf(const char *, ...);
 typedef struct {
     s32 sock;
     volatile s32 len;
     s32 pad8;
     volatile s32 busy;
     s8 *pkt;
-} St_120278;
-extern volatile St_120278 D_152D50;
-extern u8 D_152D80[];
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-extern s32 func_0011FF30(s32, s8);
-extern s32 func_0011FF60(s32);
+} TtySendState;
+extern volatile TtySendState tty_state;
+extern u8 tty_send_packet[];
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+extern s32 sceDeci2ReqSend(s32, s8);
+extern s32 sceDeci2Poll(s32);
 typedef struct {
     int f0;
     volatile int f4;
@@ -113,28 +88,28 @@ typedef struct {
     u8 pad0[0x18];
     Ring_1203F0 *f18;
 } Sio_1203F0;
-extern Sio_1203F0 D_152D50_001203F0;
-extern void func_001200A0();
-extern int D_0013DBF4;
-extern char D_153000[];
-extern s32 func_00120010();
-extern void func_001205B8(s32);
-extern void func_00120668(s32);
-extern s32 func_00120908_00121718(void *, void *, s32, s32, void *);
-extern void func_00121620(void);
-extern s32 func_00121678();
-extern s32 func_00120908();
-extern s32 func_00124920();
-extern s32 func_00124970();
-extern s32 func_001216A0();
-extern s32 func_00120908();
-extern s32 func_00124920();
-extern s32 func_00124970();
-typedef struct { u8 pad[0x10]; s32 x10; s32 x14; } A_121860;
-typedef struct { u8 pad[0x1C]; s32 *x1C; } B_121860;
-typedef struct { u8 pad[0x10]; s32 x10; } A_121880;
-typedef struct { u8 pad[0x8]; s32 x8; } B_121880;
-extern s32 D_153300[];
+extern Sio_1203F0 tty_state_001203F0;
+extern void tty_queue_read_advance();
+extern int deci2_line_length;
+extern char deci2_line_buffer[];
+extern s32 kputs();
+extern void deci2Putchar(s32);
+extern void serialPutchar(s32);
+extern s32 kprintf_format_00121718(void *, void *, s32, s32, void *);
+extern void kprintf_string_putc(void);
+extern s32 deci2_putchar_output();
+extern s32 kprintf_format();
+extern s32 DIntr();
+extern s32 EIntr();
+extern s32 serial_putchar_output();
+extern s32 kprintf_format();
+extern s32 DIntr();
+extern s32 EIntr();
+typedef struct { u8 pad[0x10]; s32 x10; s32 x14; } SifSetSregPacket;
+typedef struct { u8 pad[0x1C]; s32 *x1C; } SifSregCmdData;
+typedef struct { u8 pad[0x10]; s32 x10; } SifChangeAddrPacket;
+typedef struct { u8 pad[0x8]; s32 x8; } SifAddrCmdData;
+extern s32 sif_sreg[];
 typedef struct {
     void *f0;
     void *f4;
@@ -144,49 +119,49 @@ typedef struct {
     s32 f14;
     s32 f18;
     s32 *f1C;
-} S_1218B8;
+} SifCmdData;
 typedef struct {
     void (*fn)(void *, void *);
     void *arg;
     s32 pad;
-} H_1218B8;
+} SifCmdHandler;
 typedef struct {
     u8 pad0[0xC];
     s32 fC;
     void *f10;
-} P_1218B8;
-extern s32 D_0013DBF8[];
-extern s32 D_153300[];
-extern s32 D_153154[];
-extern u8 D_153080[];
-extern u8 D_153100[];
-extern S_1218B8 D_153158;
-extern H_1218B8 D_153180[];
-extern P_1218B8 D_153140;
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-extern void func_0011F0A0(s32);
-extern void func_0011F200(void);
-extern s32 func_0011EB30(s32, void *, s32);
-extern s32 func_0011F9A8(s32);
-extern u32 func_0011F230();
-extern s32 func_0011F220(s32, s32);
-extern s32 func_00121D70(s32, s32, s32, s32, s32, s32);
-extern void func_00121880();
-extern void func_00121860();
-extern void func_00121DF0();
+} SifCmdInitPacket;
+extern s32 sif_cmd_initialized[];
+extern s32 sif_sreg[];
+extern s32 sif_cmd_dma_handler_id[];
+extern u8 sif_cmd_receive_buffer[];
+extern u8 sif_cmd_send_buffer[];
+extern SifCmdData sif_cmd_data;
+extern SifCmdHandler sif_cmd_system_table[];
+extern SifCmdInitPacket sif_cmd_init_packet;
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+extern void flush_cache_syscall(s32);
+extern void sif_set_d_chain_syscall(void);
+extern s32 add_dmac_handler_syscall(s32, void *, s32);
+extern s32 unmask_dma_interrupt_boot(s32);
+extern u32 sif_get_reg_syscall();
+extern s32 sif_set_reg_syscall(s32, s32);
+extern s32 sceSifSendCmd(s32, s32, s32, s32, s32, s32);
+extern void sif_cmd_change_addr();
+extern void sif_cmd_set_sreg();
+extern void sif_cmd_interrupt_handler();
 
 /* localdecomp:start func_00121B38 */
-extern s32 func_0011F940(s32);
-extern s32 func_0011EB50(s32, s32);
-extern s32 D_153154[];
-extern s32 D_0013DBF8[];
+extern s32 mask_dma_interrupt_boot(s32);
+extern s32 remove_dmac_handler_syscall(s32, s32);
+extern s32 sif_cmd_dma_handler_id[];
+extern s32 sif_cmd_initialized[];
 /* Shuts down SIF commands: disables DMA channel 5, removes its handler and clears the
    initialized flag. */
-void func_00121B38(void) {
-    func_0011F940(5);
-    func_0011EB50(5, D_153154[0]);
-    D_0013DBF8[0] = 0;
+void sceSifExitCmd(void) {
+    mask_dma_interrupt_boot(5);
+    remove_dmac_handler_syscall(5, sif_cmd_dma_handler_id[0]);
+    sif_cmd_initialized[0] = 0;
 }
 /* localdecomp:end func_00121B38 */
 
@@ -195,33 +170,33 @@ void func_00121B38(void) {
 typedef struct { s32 a; s32 b; void *c; } E_00121B70;
 /* Registers a SIF command handler and its data for a command id, saving the caller's $gp with
    it. Ids with the top bit set go in the system table, others in the user table. */
-void func_00121B70(s32 cmd_id, s32 handler, s32 data) {
+void sif_add_cmd_handler(s32 cmd_id, s32 handler, s32 data) {
     if (cmd_id < 0) {
         u32 index = cmd_id & 0x7FFFFFFF;
-        E_00121B70 *table = D_153158.fC;
+        E_00121B70 *table = sif_cmd_data.fC;
         table[index].a = handler;
         table[index].b = data;
-        ((E_00121B70 *)D_153158.fC)[index].c = CpuGetGp();
+        ((E_00121B70 *)sif_cmd_data.fC)[index].c = CpuGetGp();
     } else {
-        E_00121B70 *table = (E_00121B70 *)D_153158.f14;
+        E_00121B70 *table = (E_00121B70 *)sif_cmd_data.f14;
         table[cmd_id].a = handler;
         table[cmd_id].b = data;
-        ((E_00121B70 *)D_153158.f14)[cmd_id].c = CpuGetGp();
+        ((E_00121B70 *)sif_cmd_data.f14)[cmd_id].c = CpuGetGp();
     }
 }
 /* localdecomp:end func_00121B70 */
 
 /* localdecomp:start func_00121BE8 */
-typedef struct { s32 a; s32 b; s32 c; } E_121BE8;
-extern E_121BE8 *D_153164[];
-extern E_121BE8 *D_15316C[];
+typedef struct { s32 a; s32 b; s32 c; } SifCmdHandlerEntry;
+extern SifCmdHandlerEntry *sif_cmd_system_table_ptr[];
+extern SifCmdHandlerEntry *sif_cmd_user_table_ptr[];
 /* Removes the SIF command handler for a command id by clearing its function pointer. Ids with
    the top bit set are in the system table. */
-void func_00121BE8(s32 cmd_id) {
+void sif_remove_cmd_handler(s32 cmd_id) {
     if (cmd_id < 0) {
-        D_153164[0][cmd_id & 0x7FFFFFFF].a = 0;
+        sif_cmd_system_table_ptr[0][cmd_id & 0x7FFFFFFF].a = 0;
     } else {
-        D_15316C[0][cmd_id].a = 0;
+        sif_cmd_user_table_ptr[0][cmd_id].a = 0;
     }
 }
 /* localdecomp:end func_00121BE8 */

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_14.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L14_0035F7B8 */
 typedef struct {
@@ -13,26 +16,26 @@ typedef struct {
     u16 timer;
 } Moby;
 
-extern char D_L14_001E2140[];
-extern void func_0038CAD0(void *);
-extern void func_L01_00451DF8(Moby *, void *, s32, s32, f32);
-extern f32 func_L01_0040E548(void *, void *);
-extern void func_L01_004472C0(Moby *);
+extern char camera_transform_koros[];
+extern void timer_tick(void *);
+extern void joint_layer_target_scale_by_flag(Moby *, void *, s32, s32, f32);
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(Moby *);
 
 /* Housekeeping each frame: ticks two timers and the moby's age counter, drives the joint layer,
-   and if the byte at 0x31 is set and the moby is within 32 units of the point at D_L14_001E2140,
+   and if the byte at 0x31 is set and the moby is within 32 units of the point at `camera_transform_koros`,
    probes the ground and sets the byte at 0x6F to 30. */
-void func_L14_0035F7B8(Moby *moby) {
+void battledrone_tick(Moby *moby) {
     char *pvars = moby->vars;
 
-    func_0038CAD0(pvars + 724);
-    func_0038CAD0(pvars + 728);
+    timer_tick(pvars + 724);
+    timer_tick(pvars + 728);
     if (moby->timer < 0xFFFF) {
         moby->timer++;
     }
-    func_L01_00451DF8(moby, pvars + 576, 1, 1, 2.5f);
-    if (moby->unk31 != 0 && func_L01_0040E548(D_L14_001E2140, moby->pos) < 1024.0f) {
-        func_L01_004472C0(moby);
+    joint_layer_target_scale_by_flag(moby, pvars + 576, 1, 1, 2.5f);
+    if (moby->unk31 != 0 && vec_distance_squared(camera_transform_koros, moby->pos) < 1024.0f) {
+        moby_ground_probe(moby);
         moby->state = 30;
     }
 }

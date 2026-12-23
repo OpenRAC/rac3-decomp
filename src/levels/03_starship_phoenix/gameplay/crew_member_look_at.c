@@ -1,27 +1,31 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_03.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L03_003B11C8.c, which this file was cut from */
-extern s32 func_0038CAD0(void *);
-extern f32 func_003824E0(f32, f32);
-extern void func_L03_003B1520(void *);
+extern s32 timer_tick(void *);
+extern f32 rand_range(f32, f32);
+extern void crew_member_look_at(void *);
 
 /* localdecomp:start func_L03_003B1520 */
 #include "vu0.h"
 
-extern u8 D_001A4BE0[];
-extern f32 func_0038CF38(void *, void *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DBA0(f32, f32);
-extern f32 func_0038CEA8(void *);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_00382760(void *, f32, f32, f32);
-extern f32 func_0038DB00(f32, f32);
-extern f32 func_0038CED8(void *);
-extern void func_L01_0044E850(void *, void *, s32, f32, f32);
+extern u8 hero[];
+extern f32 vec_distance_xy(void *, void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_between(f32, f32);
+extern f32 vec_length(void *);
+extern f32 angle_add(f32, f32);
+extern void dir_from_angles(void *, f32, f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 vec_length_xy(void *);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
 /* Turns the character's head and upper body towards a forced point, the hero when close and in
    front, or a random point picked every few seconds, within angle limits. */
-void func_L03_003B1520(void *moby_ptr) {
+void crew_member_look_at(void *moby_ptr) {
     u8 *moby = moby_ptr;
     u8 *pvars;
     f32 spring = 0.02f;
@@ -42,38 +46,38 @@ void func_L03_003B1520(void *moby_ptr) {
             __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(*(vu0_v4 *)(moby + 0x10)));
             __asm__("lqc2 %0, %1" : "=j"(qt) : "m"(*(vu0_v4 *)(pvars + 0x100)));
         } else {
-            if (func_0038CF38(moby + 0x10, D_001A4BE0 + 0x80) < 8.0f) {
-                u8 *hero = D_001A4BE0;
-                f32 ang = func_0038D160(*(f32 *)(hero + 0xE0) - *(f32 *)(moby + 0x10),
-                                        *(f32 *)(hero + 0xE4) - *(f32 *)(moby + 0x14));
-                if (func_0038DBA0(*(f32 *)(moby + 0xF8), ang) < 1.5707964f) {
-                    if (func_0038CEA8(D_001A4BE0 + 0x110) > 0.01f) {
+            if (vec_distance_xy(moby + 0x10, hero + 0x80) < 8.0f) {
+                u8 *ratchet = hero;
+                f32 ang = fast_atan2(*(f32 *)(ratchet + 0xE0) - *(f32 *)(moby + 0x10),
+                                        *(f32 *)(ratchet + 0xE4) - *(f32 *)(moby + 0x14));
+                if (angle_between(*(f32 *)(moby + 0xF8), ang) < 1.5707964f) {
+                    if (vec_length(hero + 0x110) > 0.01f) {
                         *(s32 *)(pvars + 0x114) = 100;
                     } else {
-                        func_0038CAD0(pvars + 0x114);
+                        timer_tick(pvars + 0x114);
                     }
                     goto timer;
                 }
             }
             if (*(s32 *)(pvars + 0x114) != 0) {
                 *(s32 *)(pvars + 0x114) = 0;
-                *(vu0_q *)(pvars + 0x100) = *(vu0_q *)(D_001A4BE0 + 0xE0);
+                *(vu0_q *)(pvars + 0x100) = *(vu0_q *)(hero + 0xE0);
             }
         timer:
-            if (func_0038CAD0(pvars + 0x118)) {
+            if (timer_tick(pvars + 0x118)) {
                 f32 r = 6.0f;
                 f32 h;
                 f32 p;
-                *(s32 *)(pvars + 0x118) = (func_003824E0(180.0f, 300.0f) * 5.0f + 2.0f) / r;
-                h = func_0038DAB8(*(f32 *)(moby + 0xF8), func_003824E0(-90.0f, 90.0f) * 0.017453292f);
-                p = func_003824E0(0.0f, 30.0f) * 0.017453292f;
-                func_00382760(pvars + 0x100, r, h, p);
+                *(s32 *)(pvars + 0x118) = (rand_range(180.0f, 300.0f) * 5.0f + 2.0f) / r;
+                h = angle_add(*(f32 *)(moby + 0xF8), rand_range(-90.0f, 90.0f) * 0.017453292f);
+                p = rand_range(0.0f, 30.0f) * 0.017453292f;
+                dir_from_angles(pvars + 0x100, r, h, p);
                 vec_add_ab(pvars + 0x100, pvars + 0x100, moby + 0x10);
             }
             if (*(s32 *)(pvars + 0x114) != 0) {
                 spring = 0.04f;
                 max_step = 0.3f;
-                *(vu0_q *)&target = *(vu0_q *)(D_001A4BE0 + 0xE0);
+                *(vu0_q *)&target = *(vu0_q *)(hero + 0xE0);
             } else {
                 *(vu0_q *)&target = *(vu0_q *)(pvars + 0x100);
             }
@@ -84,8 +88,8 @@ void func_L03_003B1520(void *moby_ptr) {
         }
         __asm__("vsub.xyz %0, %1, %2" : "=j"(qd) : "j"(qt), "j"(qp));
         __asm__("sqc2 %1, %0" : "=m"(to_target) : "j"(qd));
-        yaw = func_0038DB00(func_0038D160(to_target.x, to_target.y), *(f32 *)(moby + 0xF8));
-        pitch = -func_0038D160(func_0038CED8(&to_target), to_target.z);
+        yaw = angle_sub(fast_atan2(to_target.x, to_target.y), *(f32 *)(moby + 0xF8));
+        pitch = -fast_atan2(vec_length_xy(&to_target), to_target.z);
     }
     if (yaw > 1.2217305f) {
         yaw = 1.2217305f;
@@ -100,7 +104,7 @@ void func_L03_003B1520(void *moby_ptr) {
     *(f32 *)(pvars + 0x68) = yaw * 0.8f;
     *(f32 *)(pvars + 0xE8) = yaw * 0.2f;
     *(f32 *)(pvars + 0x64) = pitch;
-    func_L01_0044E850(moby, pvars, 0, spring * 1.44f, max_step * 1.44f);
-    func_L01_0044E850(moby, pvars + 0x80, 1, spring * 1.44f, max_step * 1.44f);
+    joint_layer_drive(moby, pvars, 0, spring * 1.44f, max_step * 1.44f);
+    joint_layer_drive(moby, pvars + 0x80, 1, spring * 1.44f, max_step * 1.44f);
 }
 /* localdecomp:end func_L03_003B1520 */

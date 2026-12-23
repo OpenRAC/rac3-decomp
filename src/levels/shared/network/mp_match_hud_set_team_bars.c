@@ -1,27 +1,31 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005D8D18 */
-extern u8 D_L39_0024362C;
+extern u8 mp_match_hud_open_flag;
 extern s32 D_L39_00243628;
-extern s32 *D_L39_00241120[];
-extern f32 D_L39_0024C2A8[];
-extern f32 D_L39_0024C2AC[];
-extern f32 D_L39_0024C2B0[];
-extern f32 D_L39_0024C2B4[];
-extern void func_003E82F8(s32);
-extern s32 func_L01_00516AA0(s32, s32, s32);
+extern s32 *mp_local_player_count[];
+extern f32 mp_hud_bar_fraction_team0[];
+extern f32 mp_hud_bar_fraction_team1[];
+extern f32 mp_hud_bar_flash_team0[];
+extern f32 mp_hud_bar_flash_team1[];
+extern void gui_context_select(s32);
+extern s32 gui_element_set_flags(s32, s32, s32);
 
 /* While the match HUD is open, stores the two teams' bar fractions and flash amounts for its
    update and shows the screen. */
-void func_L39_005D8D18(s32 value, f32 *fractions, f32 *flashes) {
-    if (D_L39_0024362C) {
-        func_003E82F8(*D_L39_00241120[0] < 2 ? 0 : 4);
+void mp_match_hud_set_team_bars(s32 value, f32 *fractions, f32 *flashes) {
+    if (mp_match_hud_open_flag) {
+        gui_context_select(*mp_local_player_count[0] < 2 ? 0 : 4);
         D_L39_00243628 = value;
-        D_L39_0024C2A8[0] = fractions[0];
-        D_L39_0024C2AC[0] = fractions[1];
-        D_L39_0024C2B0[0] = flashes[0];
-        D_L39_0024C2B4[0] = flashes[1];
-        func_L01_00516AA0(0x70000, 1, 1);
+        mp_hud_bar_fraction_team0[0] = fractions[0];
+        mp_hud_bar_fraction_team1[0] = fractions[1];
+        mp_hud_bar_flash_team0[0] = flashes[0];
+        mp_hud_bar_flash_team1[0] = flashes[1];
+        gui_element_set_flags(0x70000, 1, 1);
     }
 }
 /* localdecomp:end func_L39_005D8D18 */

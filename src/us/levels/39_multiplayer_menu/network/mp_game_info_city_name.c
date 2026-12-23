@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006A55B0 (src/levels/39_multiplayer_menu/L39_006A4510.c) */
 /* localdecomp:start func_L39_006A2DA0 */
@@ -29,20 +31,20 @@ typedef struct S_006A55B0_g {
     S_006A55B0_net *f78;
 } S_006A55B0_g;
 
-extern S_006A55B0_g *D_L39_0024D860;
-extern u8 D_L39_00248790[];
-extern u8 D_L39_00248798[];
-extern u8 *func_L39_006D8BF8(void *);
-extern s32 func_001200E0(void *, void *, ...);
+extern S_006A55B0_g *mp_lobby_context_us;
+extern u8 mp_city_code_detail_format_us[];
+extern u8 mp_city_code_format_us[];
+extern u8 *mp_channel_get_info_us(void *);
+extern s32 sceTtyHandler(void *, void *, ...);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
-extern void func_L39_006D4888(S_006A55B0_net *);
+extern void mp_cities_request_us(S_006A55B0_net *);
 extern void func_00195500(void);
-extern void func_L39_006D6030(S_006A55B0_g *);
+extern void mp_lobby_update_us(S_006A55B0_g *);
 
 /* Looks up a name record, parses two numbers from its text, then waits (up to about 15000 ticks)
  * for the list to load and returns the entry whose id matches the first number plus 0x28, or 0. */
-u8 *func_L39_006A2DA0(void)
+u8 *mp_game_info_city_name_us(void)
 {
     s32 x;
     s32 y;
@@ -57,9 +59,9 @@ u8 *func_L39_006A2DA0(void)
     s32 *px;
     s32 *py;
 
-    net = D_L39_0024D860->f78;
+    net = mp_lobby_context_us->f78;
     list = net->fD ? &net->f14 : 0;
-    r = func_L39_006D8BF8(D_L39_0024D860->f4C);
+    r = mp_channel_get_info_us(mp_lobby_context_us->f4C);
     if (r == 0) {
         return 0;
     }
@@ -69,17 +71,17 @@ u8 *func_L39_006A2DA0(void)
     if (name[0] == 'C') {
         c = name[1];
         if (c == 'Y' || c == 'R') {
-            func_001200E0(r + 0x1E, D_L39_00248790, px, py);
+            sceTtyHandler(r + 0x1E, mp_city_code_detail_format_us, px, py);
         } else if (c == 'C') {
-            func_001200E0(r + 0x1E, D_L39_00248798, px);
+            sceTtyHandler(r + 0x1E, mp_city_code_format_us, px);
         }
     } else if (name[0] == 'H') {
-        func_001200E0(r + 0x1E, D_L39_00248790, px, py);
+        sceTtyHandler(r + 0x1E, mp_city_code_detail_format_us, px, py);
     }
     id = x + 0x28;
     start = func_00130760(func_0012DCB0(), 0x24000);
     while (list == 0) {
-        func_L39_006D4888(net);
+        mp_cities_request_us(net);
         c = net->f0;
         if (c) {
             do {
@@ -87,8 +89,8 @@ u8 *func_L39_006A2DA0(void)
                 if ((s32)func_00130760(func_0012DCB0(), 0x24000) - start > 15000) {
                     return 0;
                 }
-                if (D_L39_0024D860 != 0) {
-                    func_L39_006D6030(D_L39_0024D860);
+                if (mp_lobby_context_us != 0) {
+                    mp_lobby_update_us(mp_lobby_context_us);
                 }
             } while (net->f0);
         }

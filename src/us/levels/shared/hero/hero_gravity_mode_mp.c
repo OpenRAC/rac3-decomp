@@ -1,21 +1,23 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_0062A5B0 */
 typedef union { u8 b[8]; u16 h[4]; u32 w[2]; } Buffer_0062A5B0;
-extern s32 D_L39_00242B3C;
+extern s32 non_flat_gravity_mp_us;
 __asm__(".extern D_L39_00242B3C, 16");
 extern s32 D_001D72B0_sda;
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_00483AC0[];
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_weapon_bits_decode_table_us[];
 
 /* Computes a status value from a moby's fields: starts from the short at +0x2D8, decodes a
  * scrambled value at +0x19E4 against several checks, and returns 1 or 2 in some cases; returns 0
  * when a flag at +0x378 is set. */
-s32 func_L39_0062A5B0(u8 *s) {
+s32 hero_gravity_mode_mp(u8 *s) {
     Buffer_0062A5B0 buf;
     u32 dec;
     s32 result = *(s16 *)(s + 0x2D8);
-    if (D_L39_00242B3C) { if (D_001D72B0_sda == 0) result = 2; }
+    if (non_flat_gravity_mp_us) { if (D_001D72B0_sda == 0) result = 2; }
     if (D_001D72B0_sda) goto force_one;
     else {
     {
@@ -31,7 +33,7 @@ s32 func_L39_0062A5B0(u8 *s) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
             }
 
             a = buf.w[0] ^ (u32)q;
@@ -56,7 +58,7 @@ s32 func_L39_0062A5B0(u8 *s) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
             }
 
             a = buf.w[0] ^ (u32)q;
@@ -81,7 +83,7 @@ s32 func_L39_0062A5B0(u8 *s) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
             }
 
             a = buf.w[0] ^ (u32)q;
@@ -108,7 +110,7 @@ s32 func_L39_0062A5B0(u8 *s) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 24; i += 3) {
-                *d++ = D_L39_00483AC0[m + ((k + i) & 7) * 209];
+                *d++ = hero_weapon_bits_decode_table_us[m + ((k + i) & 7) * 209];
             }
 
             a = buf.w[0] ^ (u32)q;
@@ -133,7 +135,7 @@ s32 func_L39_0062A5B0(u8 *s) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
             }
 
             a = buf.w[0] ^ (u32)q;

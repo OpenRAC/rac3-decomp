@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00344A88 (src/levels/shared/L01_00344A88.c): 0.02 -> 0.0166667 */
 /* localdecomp:start func_L01_003441D0 */
@@ -18,7 +20,7 @@ typedef struct {
     u8 pad_64[0x68 - 0x64];
     f32 unk_68;                    /* 0x68 */
     u8 pad_6C[0x6E - 0x6C];
-    s16 light;                     /* 0x6E: func_L01_004C4A18's handle (effects.md: a light on the missile) */
+    s16 light;                     /* 0x6E: `projectile_curve_acquire`'s handle (effects.md: a light on the missile) */
     f32 unk_70;                    /* 0x70 */
     f32 unk_74;                    /* 0x74 */
     u8 rgba[4];                    /* 0x78 */
@@ -30,21 +32,21 @@ typedef struct {
     u8 pad_82[0x84 - 0x82];
     f32 weave_phase;               /* 0x84: weapons.md: a phase moving 3-5 degrees a frame */
     f32 weave_rate;                /* 0x88 */
-} SmallMissile_344A88;
-extern s32 D_L01_001DFFC0;
+} SmallMissileVars;
+extern s32 free_moby_count_us;
 /* small_missile_spawn: spawns a class-0xA82 small missile, the Decimator's seekers and the
    missiles of the V5 agents and the Megaturret (open-rac-engine docs/research/weapons.md). */
-struct Moby *func_L01_003441D0(u128_344A88 *position, Vec4f *direction, u8 r, u8 g, u8 b, u8 a, u16 flags, struct Moby *target, f32 speed, f32 unk_68, f32 unk_70, f32 unk_74, s32 weave, s32 unk_81)
+struct Moby *small_missile_spawn_us(u128_344A88 *position, Vec4f *direction, u8 r, u8 g, u8 b, u8 a, u16 flags, struct Moby *target, f32 speed, f32 unk_68, f32 unk_70, f32 unk_74, s32 weave, s32 unk_81)
 {
     extern struct Moby *func_003BCFB0(s32, s32);
     extern void func_00388830(void *, void *, f32);
     extern f32 func_0037E2A8(void);
-    extern f32 func_L01_00440918(f32, f32);
-    extern s32 func_L01_004C4A18(void *, s32, f32, f32, f32);
+    extern f32 rand_range_signed(f32, f32);
+    extern s32 projectile_curve_acquire(void *, s32, f32, f32, f32);
     extern void func_003C26C8(void *);
     struct Moby *missile;
-    SmallMissile_344A88 *vars;
-    if (D_L01_001DFFC0 < 17) return 0;
+    SmallMissileVars *vars;
+    if (free_moby_count_us < 17) return 0;
     missile = func_003BCFB0(0xA82, 0xC0);
     if (missile) {
         vars = missile->pvar;
@@ -75,10 +77,10 @@ struct Moby *func_L01_003441D0(u128_344A88 *position, Vec4f *direction, u8 r, u8
         missile->scale = weave ? 0.025f : 0.015f;
         *(u16 *)((u8 *)missile + 0x96) = 0;
         vars->weave_phase = func_0037E2A8();
-        vars->weave_rate = func_L01_00440918(3.0f, 5.0f);
+        vars->weave_rate = rand_range_signed(3.0f, 5.0f);
         if (target == 0) vars->search = 1;
         else vars->search = 0;
-        vars->light = func_L01_004C4A18(missile, 0, 1.0f, 1.0f, 1.0f);
+        vars->light = projectile_curve_acquire(missile, 0, 1.0f, 1.0f, 1.0f);
         func_003C26C8(missile);
     }
     return missile;

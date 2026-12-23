@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L19_003AB7D0.c, which this file was cut from */
-typedef struct { f32 x; f32 y; f32 z; f32 w; } V4_3A9BF8;
+typedef struct { f32 x; f32 y; f32 z; f32 w; } SearchlightPoint;
 typedef struct {
-    u8 p0[0x10]; V4_3A9BF8 pos; u8 b20; u8 p21[0x47]; void *w68; u8 p6C[0x29]; u8 b95; u8 p96[0x14]; s16 hAA;
-} M_3A9BF8;
-extern void func_L19_003AB928(M_3A9BF8 *);
+    u8 p0[0x10]; SearchlightPoint pos; u8 b20; u8 p21[0x47]; void *w68; u8 p6C[0x29]; u8 b95; u8 p96[0x14]; s16 hAA;
+} SearchlightSenseMoby;
+extern void searchlight_drone_init(SearchlightSenseMoby *);
 
 /* localdecomp:start func_L19_003AB928 */
 typedef int Q_003AB928 __attribute__((mode(TI)));
@@ -65,16 +66,16 @@ typedef struct {
     u8 pad280[0x10];
     Q_003AB928 q290;
     u8 b2A0[0x10];
-} S_003AB928;
+} SearchlightInitVars;
 
-extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
-extern void func_L01_0043A430(void *, s32, void *);
-extern void func_L01_004450F0(void *, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void joint_layer_hook(void *, s32, void *);
+extern void moby_set_state(void *, s32, s32);
 
 /* Initializes the searchlight enemy's pvars: walker speeds, health (100 unless preset), cleared
    timers and sound slot, its starting position and a joint layer, then enters state 1. */
-void func_L19_003AB928(M_3A9BF8 *moby) {
-    S_003AB928 *pvars = moby->w68;
+void searchlight_drone_init(SearchlightSenseMoby *moby) {
+    SearchlightInitVars *pvars = moby->w68;
     s32 seven;
     pvars->b1D7 = 1;
     pvars->b1D8 = 0;
@@ -94,7 +95,7 @@ void func_L19_003AB928(M_3A9BF8 *moby) {
     pvars->f7C = 1.0f;
     pvars->f80 = 1.5707964f;
     pvars->fA0 = 0.34906584f;
-    func_L01_0045BD78(moby, 0.0024f, 0.060000002f, 0.0033510325f, 0.12566371f);
+    walker_set_params(moby, 0.0024f, 0.060000002f, 0.0033510325f, 0.12566371f);
     pvars->b58 = 20;
     pvars->b5A = 14;
     if (pvars->h34 == 0) {
@@ -117,7 +118,7 @@ void func_L19_003AB928(M_3A9BF8 *moby) {
     pvars->w268 = 0;
     pvars->w27C = 0;
     pvars->q290 = *(Q_003AB928 *)&moby->pos;
-    func_L01_0043A430(moby, 0, pvars->b2A0);
-    func_L01_004450F0(moby, 1, 1);
+    joint_layer_hook(moby, 0, pvars->b2A0);
+    moby_set_state(moby, 1, 1);
 }
 /* localdecomp:end func_L19_003AB928 */

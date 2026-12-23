@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_13.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_13.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L13_003C5BA0 */
@@ -18,50 +22,50 @@ typedef struct {
     V4_3C5BA0 vC0;
 } M_3C5BA0;
 
-extern s32 func_L01_00447490(void *, s32, s32);
-extern s32 func_003A52A0(s32, s32, void *);
+extern s32 damage_queue_get(void *, s32, s32);
+extern s32 moby_play_sound(s32, s32, void *);
 extern void func_L01_00451FE0(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_L02_003E2E38(void *, void *, f32, void *, s32, s32, s32, f32, f32, f32, f32);
-extern void func_0038D000(void *, void *, void *);
-extern s32 func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern void vec_scale(void *, void *, f32);
+extern void moby_particle_spray(void *, void *, f32, void *, s32, s32, s32, f32, f32, f32, f32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_L01_00451E78(void *, s32, f32);
-extern void func_003C2880(void *);
-extern u8 D_L13_001D66B0[8];
+extern void moby_remove(void *);
+extern u8 zero_vector[8];
 __asm__(".extern D_L13_001DEBA4, 4");
 __asm__(".extern D_L13_001DEBA0, 4");
-extern f32 D_L13_001DEBA4;
-extern f32 D_L13_001DEBA0;
+extern f32 holostar_breakable_b_spray_size;
+extern f32 holostar_breakable_b_explosion_size;
 
 /* Update of a breakable object: once hit it plays its first sound, throws pieces (mask 0xF),
    sprays particles and sets off an explosion at a point in its own frame, drops the level's
    bolts and deletes itself. */
-void func_L13_003C5BA0(M_3C5BA0 *moby) {
+void holostar_breakable_update_b(M_3C5BA0 *moby) {
     V4_3C5BA0 point;
     V4_3C5BA0 velocity;
     f32 inverse_scale;
 
-    if (func_L01_00447490(moby, -1, 0) == 0) {
+    if (damage_queue_get(moby, -1, 0) == 0) {
         return;
     }
-    func_003A52A0(0, 0, moby);
-    func_L01_00451FE0(moby, 0xF, D_L13_001D66B0, 0xFF, 0xB4, 0, 0, 0x23, 0, 3, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f);
+    moby_play_sound(0, 0, moby);
+    func_L01_00451FE0(moby, 0xF, zero_vector, 0xFF, 0xB4, 0, 0, 0x23, 0, 3, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f);
     inverse_scale = 1.0f / moby->f24->f24;
     *(vu0_q *)&point = 0;
     point.x = -2.2f;
     point.y = -0.64f;
     point.z = 15.1f;
-    func_0038CE20(&point, &point, inverse_scale);
+    vec_scale(&point, &point, inverse_scale);
     *(vu0_q *)&velocity = 0;
     velocity.z = -0.14000002f;
-    func_L02_003E2E38(moby, &point, 0.1f, &velocity, 0x14, 0, 0, 0.18f, D_L13_001DEBA4 * inverse_scale * moby->f2C, 20.0f, 1.0f);
-    func_0038CE20(&point, &point, moby->f2C);
-    func_0038D000(&point, &point, &moby->vC0);
+    moby_particle_spray(moby, &point, 0.1f, &velocity, 0x14, 0, 0, 0.18f, holostar_breakable_b_spray_size * inverse_scale * moby->f2C, 20.0f, 1.0f);
+    vec_scale(&point, &point, moby->f2C);
+    vec_rotate_by_matrix(&point, &point, &moby->vC0);
     vec_add_ab(&point, &point, &moby->v10);
-    func_L01_003303B8((u8 *)&point, 0, 0, 0, 0, 2, 5, 0, D_L13_001DEBA0 * inverse_scale * moby->f2C, 0.0f, 0.0f, 0.0f,
+    explosion_spawn((u8 *)&point, 0, 0, 0, 0, 2, 5, 0, holostar_breakable_b_explosion_size * inverse_scale * moby->f2C, 0.0f, 0.0f, 0.0f,
                       0, 1, 0, 0, 0, 0, 0x1000000, 0, 0xFFA939, 0xFFD092, 0, 0, 0, 0, 0x7FFFA939, 0x28FFD092, 0, 0);
     func_L01_00451E78(moby, 1, 0.0f);
-    func_003C2880(moby);
+    moby_remove(moby);
 }
 /* localdecomp:end func_L13_003C5BA0 */

@@ -1,12 +1,19 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d6694.h"
+#include "names/variants/levels/shared/ui/append_screen_rect_packet.h"
 
 LINKER_REMNANT("asm/levels", func_L01_00421730);
 
 /* localdecomp:start func_L01_00421738 */
-extern long *D_L01_001E1068;
+extern long *dma_packet_cursor;
 __asm__(".extern D_L01_001E1068, 16");
-extern s32 D_001D4BD0;
-extern s32 D_001D4BD4;
+extern s32 screen_offset_x;
+extern s32 screen_offset_y;
 __asm__(".extern D_001D4BD0, 16");
 __asm__(".extern D_001D4BD4, 16");
 
@@ -14,24 +21,24 @@ __asm__(".extern D_001D4BD4, 16");
    the display list. Coordinates are whole pixels, or 1/16 pixels when p5 is nonzero. */
 void func_L01_00421738(s32 x0, s32 y0, s32 x1, s32 y1, long color, s32 subpixel) {
     long *packet;
-    *(s32 *)((u8 *)D_L01_001E1068 + 0) = 0x10000003;
-    *(s32 *)((u8 *)D_L01_001E1068 + 4) = 0;
-    *(s32 *)((u8 *)D_L01_001E1068 + 8) = 0;
-    *(s32 *)((u8 *)D_L01_001E1068 + 12) = 0x50000003;
-    packet = D_L01_001E1068;
-    D_L01_001E1068 = packet + 2;
+    *(s32 *)((u8 *)dma_packet_cursor + 0) = 0x10000003;
+    *(s32 *)((u8 *)dma_packet_cursor + 4) = 0;
+    *(s32 *)((u8 *)dma_packet_cursor + 8) = 0;
+    *(s32 *)((u8 *)dma_packet_cursor + 12) = 0x50000003;
+    packet = dma_packet_cursor;
+    dma_packet_cursor = packet + 2;
     packet[2] = 0x4400000000008001L;
     packet[3] = 0x4410;
     packet[4] = 70;
     packet[5] = color;
     if (subpixel != 0) {
-        packet[6] = (x0 + D_001D4BD0 - 8) | ((long)(y0 + D_001D4BD4 - 8) << 16) | 0xFFFFF000000000L;
-        packet[7] = (x1 + D_001D4BD0 - 8) | ((long)(y1 + D_001D4BD4 - 8) << 16) | 0xFFFFF000000000L;
+        packet[6] = (x0 + screen_offset_x - 8) | ((long)(y0 + screen_offset_y - 8) << 16) | 0xFFFFF000000000L;
+        packet[7] = (x1 + screen_offset_x - 8) | ((long)(y1 + screen_offset_y - 8) << 16) | 0xFFFFF000000000L;
     } else {
-        packet[6] = ((x0 << 4) + D_001D4BD0 - 16) | ((long)((y0 << 4) + D_001D4BD4 - 16) << 16) | 0xFFFFF000000000L;
-        packet[7] = ((x1 << 4) + D_001D4BD0 - 16) | ((long)((y1 << 4) + D_001D4BD4 - 16) << 16) | 0xFFFFF000000000L;
+        packet[6] = ((x0 << 4) + screen_offset_x - 16) | ((long)((y0 << 4) + screen_offset_y - 16) << 16) | 0xFFFFF000000000L;
+        packet[7] = ((x1 << 4) + screen_offset_x - 16) | ((long)((y1 << 4) + screen_offset_y - 16) << 16) | 0xFFFFF000000000L;
     }
-    D_L01_001E1068 = D_L01_001E1068 + 6;
+    dma_packet_cursor = dma_packet_cursor + 6;
 }
 /* localdecomp:end func_L01_00421738 */
 
@@ -43,29 +50,29 @@ __asm__(".extern D_L01_001D6A0C, 4");
 __asm__(".extern D_L01_001D6A10, 4");
 __asm__(".extern D_L01_001D6A14, 4");
 __asm__(".extern D_L01_001D6A18, 4");
-extern s32 D_L01_001D6A08;
-extern s32 D_L01_001D6A0C;
-extern f32 D_L01_001D6A10;
-extern s32 D_L01_001D6A14;
-extern s32 D_L01_001D6A18;
-extern u8 func_L01_00422338(void);
-extern u8 func_L01_00421A30(void);
-extern void func_L01_00436070(void *, void *, s32);
-extern void func_L01_00448248(s32 *, s32, s32);
+extern s32 screen_gauge_timer;
+extern s32 screen_gauge_kind;
+extern f32 screen_gauge_fill;
+extern s32 screen_gauge_color;
+extern s32 screen_gauge_second_color;
+extern u8 screen_gauge_update(void);
+extern u8 screen_gauge_draw(void);
+extern void hud_callback_pair_set(void *, void *, s32);
+extern void int_approach(s32 *, s32, s32);
 
 /* Shows or refreshes the vertical on-screen gauge: registers its callbacks if it is not up (kind
    2 also takes over from another kind), and for the current kind stores the two colors and fill
    and fades it in. */
-void func_L01_00421988(s32 kind, s32 color, s32 second_color, f32 fill) {
-    if (D_L01_001D6A08 == 0 || (D_L01_001D6A0C != 2 && kind == 2)) {
-        D_L01_001D6A0C = kind;
-        func_L01_00436070(func_L01_00422338, func_L01_00421A30, 1);
+void screen_gauge_show(s32 kind, s32 color, s32 second_color, f32 fill) {
+    if (screen_gauge_timer == 0 || (screen_gauge_kind != 2 && kind == 2)) {
+        screen_gauge_kind = kind;
+        hud_callback_pair_set(screen_gauge_update, screen_gauge_draw, 1);
     }
-    if (kind == D_L01_001D6A0C) {
-        D_L01_001D6A14 = color;
-        D_L01_001D6A18 = second_color;
-        D_L01_001D6A10 = fill;
-        func_L01_00448248(&D_L01_001D6A08, 10, 2);
+    if (kind == screen_gauge_kind) {
+        screen_gauge_color = color;
+        screen_gauge_second_color = second_color;
+        screen_gauge_fill = fill;
+        int_approach(&screen_gauge_timer, 10, 2);
     }
 }
 /* localdecomp:end func_L01_00421988 */
@@ -78,61 +85,61 @@ __asm__(".extern D_L01_001D6A14, 4");
 __asm__(".extern D_L01_001D6A18, 4");
 extern u8 D_L01_001D6808;
 __asm__(".extern D_L01_001D6808, 1");
-extern u8 *D_L01_001D67C8;
-extern s32 D_L01_002E5F30[];
+extern u8 *hud_object;
+extern s32 help_state[];
 typedef struct { u8 pad[0xB0]; f32 fB0; } G_00421A30;
-extern G_00421A30 D_L01_001E7580;
-extern f32 D_L01_001E11A4;
+extern G_00421A30 fog_flash_view_settings;
+extern f32 screen_scale_y;
 __asm__(".extern D_L01_001E11A4, 16");
-extern s32 D_L01_001E11A0_00421A30;
+extern s32 level_gui_aspect_mode;
 __asm__(".extern D_L01_001E11A0_00421A30, 16");
-extern void func_003873C0(void);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern void *func_003ABDD8(void *, s32);
-extern void func_003AA320(void *, s32, f32, f32, f32, f32, f32);
-extern void func_0038AF30(s32, s32, s32, s32, s32);
+extern void view_projection_setup(void);
+extern s32 colour_lerp(s32, s32, f32);
+extern void *widget3d_archive_find(void *, s32);
+extern void widget3d_draw_scaled(void *, s32, f32, f32, f32, f32, f32);
+extern void fx_screen_rect(s32, s32, s32, s32, s32);
 
 static __inline__ s32 scale_00421A30(f32 v) {
     f32 z0 = 0.0f, z1 = 0.0f;
-    return (s32)(v * D_L01_001E11A4 + 0.5f + (D_L01_001E11A0_00421A30 == 1 ? z0 : z1));
+    return (s32)(v * screen_scale_y + 0.5f + (level_gui_aspect_mode == 1 ? z0 : z1));
 }
 
 /* Draw callback of the on-screen gauge: draws its frame and the filled segments for its kind,
    faded by the show timer, unless a help message is up or pending. */
-u8 func_L01_00421A30(void) {
+u8 screen_gauge_draw(void) {
     f32 saved_view_width, fade;
     s32 i, frame_color, c1, c2, c3, limit_y;
     s32 *help;
 
-    if (D_L01_001D67C8 != 0) {
-        help = D_L01_002E5F30;
+    if (hud_object != 0) {
+        help = help_state;
         if (help[0] == 0 && help[9] == -1) {
-            saved_view_width = D_L01_001E7580.fB0;
-            D_L01_001E7580.fB0 = 0.62f;
-            func_003873C0();
-            fade = (f32)D_L01_001D6A08 * 0.1f;
-            frame_color = func_0038DBD8(0x1465B7, 0x331465B7, fade);
-            c1 = func_0038DBD8(0x2299DE, 0x332299DE, fade);
-            if (D_L01_001D6A0C == 3) {
-                func_003AA320(func_003ABDD8(D_L01_001D67C8 + 0x7090, 0x10), frame_color, 484.0f, (f32)scale_00421A30(174.0f), 1.0f, 1.0f, 0.0f);
-                func_003AA320(func_003ABDD8(D_L01_001D67C8 + 0x7090, 0x11), c1, 484.0f, (f32)scale_00421A30(174.0f), 1.0f, 1.0f, 0.0f);
+            saved_view_width = fog_flash_view_settings.fB0;
+            fog_flash_view_settings.fB0 = 0.62f;
+            view_projection_setup();
+            fade = (f32)screen_gauge_timer * 0.1f;
+            frame_color = colour_lerp(0x1465B7, 0x331465B7, fade);
+            c1 = colour_lerp(0x2299DE, 0x332299DE, fade);
+            if (screen_gauge_kind == 3) {
+                widget3d_draw_scaled(widget3d_archive_find(hud_object + 0x7090, 0x10), frame_color, 484.0f, (f32)scale_00421A30(174.0f), 1.0f, 1.0f, 0.0f);
+                widget3d_draw_scaled(widget3d_archive_find(hud_object + 0x7090, 0x11), c1, 484.0f, (f32)scale_00421A30(174.0f), 1.0f, 1.0f, 0.0f);
             } else {
-                func_003AA320(func_003ABDD8(D_L01_001D67C8 + 0x7090, 0x10), frame_color, 484.0f, (f32)scale_00421A30(206.0f), 1.0f, 1.0f, 0.0f);
-                func_003AA320(func_003ABDD8(D_L01_001D67C8 + 0x7090, 0x11), c1, 484.0f, (f32)scale_00421A30(206.0f), 1.0f, 1.0f, 0.0f);
+                widget3d_draw_scaled(widget3d_archive_find(hud_object + 0x7090, 0x10), frame_color, 484.0f, (f32)scale_00421A30(206.0f), 1.0f, 1.0f, 0.0f);
+                widget3d_draw_scaled(widget3d_archive_find(hud_object + 0x7090, 0x11), c1, 484.0f, (f32)scale_00421A30(206.0f), 1.0f, 1.0f, 0.0f);
             }
-            switch (D_L01_001D6A0C) {
+            switch (screen_gauge_kind) {
             case 3: {
                 f32 a, b, c, k;
-                c1 = func_0038DBD8(D_L01_001D6A14 & 0xFFFFFF, D_L01_001D6A14, fade);
+                c1 = colour_lerp(screen_gauge_color & 0xFFFFFF, screen_gauge_color, fade);
                 a = (f32)scale_00421A30(253.0f);
-                b = (f32)scale_00421A30(253.0f - (1.0f - D_L01_001D6A10) * 157.0f);
+                b = (f32)scale_00421A30(253.0f - (1.0f - screen_gauge_fill) * 157.0f);
                 k = (f32)scale_00421A30(96.0f) * 0.2f;
                 c = a - k + 1.0f;
                 for (i = 0; i < 10; i++) {
                     if (c <= b) {
                         c = b;
                     }
-                    func_0038AF30((s32)c, (s32)a, 0x1DD, 0x1E9, c1);
+                    fx_screen_rect((s32)c, (s32)a, 0x1DD, 0x1E9, c1);
                     a -= k;
                     c -= k;
                     if (a <= b) {
@@ -143,10 +150,10 @@ u8 func_L01_00421A30(void) {
             }
             case 0: {
                 f32 a, b, c, k, k2;
-                if (D_L01_001D6A10 >= 0.0f && D_L01_001D6A10 <= 1.0f) {
-                    c2 = func_0038DBD8(D_L01_001D6A14 & 0xFFFFFF, D_L01_001D6A14, fade);
-                    c3 = func_0038DBD8(D_L01_001D6A18 & 0xFFFFFF, D_L01_001D6A18, fade);
-                    limit_y = scale_00421A30((f32)(0x11D - (s32)((1.0f - D_L01_001D6A10) * 157.0f)));
+                if (screen_gauge_fill >= 0.0f && screen_gauge_fill <= 1.0f) {
+                    c2 = colour_lerp(screen_gauge_color & 0xFFFFFF, screen_gauge_color, fade);
+                    c3 = colour_lerp(screen_gauge_second_color & 0xFFFFFF, screen_gauge_second_color, fade);
+                    limit_y = scale_00421A30((f32)(0x11D - (s32)((1.0f - screen_gauge_fill) * 157.0f)));
                     b = (f32)scale_00421A30(128.0f) * 0.25f;
                     a = (f32)scale_00421A30(285.0f);
                     c = a - b + 1.0f;
@@ -155,7 +162,7 @@ u8 func_L01_00421A30(void) {
                         if (c <= k) {
                             c = k;
                         }
-                        func_0038AF30((s32)c, (s32)a, 0x1DD, 0x1E9, c2);
+                        fx_screen_rect((s32)c, (s32)a, 0x1DD, 0x1E9, c2);
                         a -= b;
                         c -= b;
                         if (a <= k) {
@@ -169,7 +176,7 @@ u8 func_L01_00421A30(void) {
                         if (k2 <= a) {
                             a = k2;
                         }
-                        func_0038AF30((s32)c, (s32)a, 0x1DC, 0x1E8, c3);
+                        fx_screen_rect((s32)c, (s32)a, 0x1DC, 0x1E8, c3);
                         c += b;
                         a += b;
                         if (k2 <= c) {
@@ -182,8 +189,8 @@ u8 func_L01_00421A30(void) {
             case 1:
             case 2: {
                 f32 a, b, c, k;
-                c2 = func_0038DBD8(D_L01_001D6A14 & 0xFFFFFF, D_L01_001D6A14, fade);
-                limit_y = scale_00421A30((f32)(0x11D - (s32)((1.0f - D_L01_001D6A10) * 157.0f)));
+                c2 = colour_lerp(screen_gauge_color & 0xFFFFFF, screen_gauge_color, fade);
+                limit_y = scale_00421A30((f32)(0x11D - (s32)((1.0f - screen_gauge_fill) * 157.0f)));
                 b = (f32)scale_00421A30(128.0f) * 0.25f;
                 a = (f32)scale_00421A30(285.0f);
                 c = a - b + 1.0f;
@@ -192,7 +199,7 @@ u8 func_L01_00421A30(void) {
                     if (c <= k) {
                         c = k;
                     }
-                    func_0038AF30((s32)c, (s32)a, 0x1DC, 0x1E8, c2);
+                    fx_screen_rect((s32)c, (s32)a, 0x1DC, 0x1E8, c2);
                     a -= b;
                     c -= b;
                     if (a <= k) {
@@ -202,8 +209,8 @@ u8 func_L01_00421A30(void) {
                 break;
             }
             }
-            D_L01_001E7580.fB0 = saved_view_width;
-            func_003873C0();
+            fog_flash_view_settings.fB0 = saved_view_width;
+            view_projection_setup();
         }
     }
     return D_L01_001D6808;
@@ -214,17 +221,17 @@ u8 func_L01_00421A30(void) {
 __asm__(".extern D_L01_001D6A08, 4");
 __asm__(".extern D_L01_001D6808, 1");
 extern u8 D_L01_001D6808;
-extern s32 D_L01_001D6694[] __attribute__((section(".sdata")));
-extern s32 func_0038CAD0(void *);
-extern void func_L01_004360B8(s32);
+extern s32 game_mode_current[] __attribute__((section(".sdata")));
+extern s32 timer_tick(void *);
+extern void hud_callback_pair_clear(s32);
 
 /* Update callback of the on-screen gauge: in game modes 0 and 7 counts down its timer and
    removes the callbacks when it runs out. */
-u8 func_L01_00422338(void) {
-    s32 game_mode = D_L01_001D6694[0];
+u8 screen_gauge_update(void) {
+    s32 game_mode = game_mode_current[0];
     if (game_mode == 0 || game_mode == 7) {
-        if (func_0038CAD0(&D_L01_001D6A08)) {
-            func_L01_004360B8(1);
+        if (timer_tick(&screen_gauge_timer)) {
+            hud_callback_pair_clear(1);
         }
     }
     return D_L01_001D6808;

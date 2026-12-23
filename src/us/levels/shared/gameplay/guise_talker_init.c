@@ -1,24 +1,25 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L22_003B6698 (src/levels/shared/L22_003B6698.c) */
 /* localdecomp:start func_L22_003B4E48 */
-/* from the NTSC-U draft (func_L22_003B4E48) with PAL names and constants; the 0x40 store is a struct field so it does not depend on the D_001D545C load (sched order) */
+/* from the NTSC-U draft (`guise_talker_init`) with PAL names and constants; the 0x40 store is a struct field so it does not depend on the `level_current_us` load (sched order) */
 typedef int Q_003B6698 __attribute__((mode(TI)));
 extern s32 func_0037E1D8(s32);
-extern f32 func_L01_00440918(f32, f32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
 extern u8 *func_003BCFB0(s32, s32);
-extern void func_L01_00452E70(void *, void *);
+extern void moby_follow_parent(void *, void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-typedef struct { u8 pad[0x464]; u8 spent[1]; } S_003B6698;
-extern S_003B6698 D_L22_00236640_003B4E48;
-typedef struct { u8 pad[0x40]; f32 f40; } P_003B6698;
-extern u8 D_001BBE90[];
-extern s32 D_001D545C;
+extern void moby_set_state(void *, s32, s32);
+typedef struct { u8 pad[0x464]; u8 spent[1]; } GuiseTalkerSpentRecord;
+extern GuiseTalkerSpentRecord D_L22_00236640_003B4E48;
+typedef struct { u8 pad[0x40]; f32 f40; } GuiseTalkerPvarsScale;
+extern u8 moby_kill_counts_us[];
+extern s32 level_current_us;
 __asm__(".extern D_001D545C, 16");
 
-s32 func_L22_003B4E48(u8 *m) {
+s32 guise_talker_init(u8 *m) {
     u8 *p;
     s32 id, b, c;
 
@@ -30,7 +31,7 @@ s32 func_L22_003B4E48(u8 *m) {
     }
     *(Q_003B6698 *)(p + 0x4E0) = *(Q_003B6698 *)(m + 0x10);
     *(Q_003B6698 *)(p + 0x4F0) = *(Q_003B6698 *)(m + 0x10);
-    *(f32 *)(p + 0x448) = func_L01_00440918(0.0f, 20.0f) * 0.017453292f;
+    *(f32 *)(p + 0x448) = rand_range_signed(0.0f, 20.0f) * 0.017453292f;
     p[0x170] = 17;
     *(s32 *)(p + 0x390) = 120;
     *(s32 *)(p + 0x394) = 200;
@@ -70,7 +71,7 @@ s32 func_L22_003B4E48(u8 *m) {
     *(f32 *)(p + 0xA0) = 0.17453292f;
     *(f32 *)(p + 0x9C) = 0.0013888889f;
     *(f32 *)(p + 0xA4) = 0.3f;
-    func_L01_00458A70(m, 0.0022222223f, 0.041666668f, 0.0034906587f, 0.104719765f);
+    walker_set_params(m, 0.0022222223f, 0.041666668f, 0.0034906587f, 0.104719765f);
     p[0x58] = 20;
     p[0x5A] = 14;
     if (*(s16 *)(p + 0x34) == 0) {
@@ -78,14 +79,14 @@ s32 func_L22_003B4E48(u8 *m) {
         *(u16 *)(p + 0x34) = 1;
     }
     id = *(u16 *)(m + 0xB2);
-    if (D_L22_00236640_003B4E48.spent[(s16)id] || (b = D_001BBE90[((s16)id >> 1) + (D_001D545C << 10)], b = (id & 1) ? (b >> 4) & 7 : b & 7)) {
+    if (D_L22_00236640_003B4E48.spent[(s16)id] || (b = moby_kill_counts_us[((s16)id >> 1) + (level_current_us << 10)], b = (id & 1) ? (b >> 4) & 7 : b & 7)) {
         p[0x3E] = 1;
     } else {
         p[0x3E] = 3;
     }
     p[0x39] = 1;
-    ((P_003B6698 *)p)->f40 = 0.5f;
-    if (D_001D545C == 22) {
+    ((GuiseTalkerPvarsScale *)p)->f40 = 0.5f;
+    if (level_current_us == 22) {
         p[0x64] = 0;
         p[0x3F] = 0;
     }
@@ -106,13 +107,13 @@ s32 func_L22_003B4E48(u8 *m) {
     *(s32 *)(p + 0x48C) = 0;
     *(s32 *)(p + 0x47C) = 0;
     id = *(u16 *)(m + 0xB2);
-    if (D_L22_00236640_003B4E48.spent[(s16)id] || (c = D_001BBE90[((s16)id >> 1) + (D_001D545C << 10)], (id & 1) ? (c >> 4) & 7 : c & 7)) {
+    if (D_L22_00236640_003B4E48.spent[(s16)id] || (c = moby_kill_counts_us[((s16)id >> 1) + (level_current_us << 10)], (id & 1) ? (c >> 4) & 7 : c & 7)) {
         (*(s32 *)(p + 0x4A0))++;
     }
     if (*(s32 *)(p + 0x488)) {
         *(u8 **)(p + 0x48C) = func_003BCFB0(0x1A3C, 128);
         if (*(u8 **)(p + 0x48C)) {
-            func_L01_00452E70(*(u8 **)(p + 0x48C), m);
+            moby_follow_parent(*(u8 **)(p + 0x48C), m);
             (*(u8 **)(p + 0x48C))[0x30] = 0;
             *(u16 *)(*(u8 **)(p + 0x48C) + 0x32) = *(u16 *)(m + 0x32);
             *(s32 *)(*(u8 **)(p + 0x48C) + 0x98) = 0;
@@ -122,10 +123,10 @@ s32 func_L22_003B4E48(u8 *m) {
     func_0037E1D8(10);
     if (*(s32 *)(p + 0x470) != -1) {
         func_003BE4F0(m, 0, func_0037E1D8((*(u8 **)(*(u8 **)(m + 0x24) + 0x48))[0x10]), 0);
-        func_L01_00441FB8(m, 1, 0);
+        moby_set_state(m, 1, 0);
     } else {
         func_003BE4F0(m, 0, func_0037E1D8((*(u8 **)(*(u8 **)(m + 0x24) + 0x48))[0x10]), 0);
-        func_L01_00441FB8(m, 4, 1);
+        moby_set_state(m, 4, 1);
     }
     return 0;
 }

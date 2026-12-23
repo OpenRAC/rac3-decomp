@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L14_0040B7B8 */
 typedef struct {
@@ -24,7 +25,7 @@ extern Rec_L14_0040B7B8 D_L14_002E8710;
 extern Rec_L14_0040B7B8 D_L14_002E8650;
 extern Rec_L14_0040B7B8 D_L14_002E85F0;
 extern Rec_L14_0040B7B8 D_L14_002E86B0;
-extern s32 D_001D545C;
+extern s32 level_current_us;
 extern u8 D_L14_001D6AB0;
 extern f32 D_L14_001D6B44;
 extern u8 D_L14_001D6AA5;
@@ -45,7 +46,7 @@ void func_L14_0040B7B8(void) {
     D_L14_002E85A0.f20 = &D_L14_001D6AB0;
     D_L14_002E85A0.f30 = 1;
     D_L14_001D6AA5 = 0;
-    if (D_001D545C == 0xE && D_L14_001E6480_0040B7B8.f30 == 1) {
+    if (level_current_us == 0xE && D_L14_001E6480_0040B7B8.f30 == 1) {
         if (D_L14_001E6480_0040B7B8.f34 >= D_L14_002E8710.lo && D_L14_001E6480_0040B7B8.f34 <= D_L14_002E8710.hi) {
             extra = &D_L14_001D6B70;
             rec = &D_L14_002E8710;

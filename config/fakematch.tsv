@@ -4,7 +4,7 @@ src/boot_elf/core/cdvd/sce_cd_init.c	func_0012B300	volatile access orders this s
 src/boot_elf/core/cdvd/sce_cd_init.c	func_0012B300	volatile access orders this store for sched1 (all four D_0013F924/938 stores needed)
 src/boot_elf/core/cdvd/sce_cd_init.c	func_0012B300	volatile access orders this store for sched1 (all four D_0013F924/938 stores needed)
 src/boot_elf/core/cdvd/sce_cd_init.c	func_0012B300	volatile access orders this store for sched1 (all four D_0013F924/938 stores needed)
-src/boot_elf/core/kernel/sce_read.c	func_00123840	dead store of slot; gcse PRE reuses its high(D_0013DC00) so the lui leads i = 0
+src/boot_elf/core/kernel/sce_read.c	func_00123840	dead store of slot; gcse PRE reuses its high(D_0013DC00_00123840) so the lui leads i = 0
 src/boot_elf/core/kernel/sce_read.c	func_00123840	dead store of slot; its high(D_155840) comes before async = 0 for gcse PRE
 src/boot_elf/core/kernel/sce_read.c	func_00123840	nested do { } while (0) groups keep the async copy below the call (sched barriers)
 src/boot_elf/text/hero/clank_ring_draw.c	func_00395858	do { } while (0) group, as rac2 src/pal/game/0034F068-menu-g8.c: its loop notes
@@ -15,7 +15,7 @@ src/frontbin/hero/clank_ring_draw.c	func_00395478	do { } while (0) group, as rac
 src/frontbin/ui/container_widget_set_flag.c	func_003EE760	empty asm barrier; keeps object live in $s0 to the end
 src/frontbin/ui/container_widget_set_flag.c	func_003EE760	empty asm barrier; keeps the result move before the vtable store
 src/frontbin/ui/container_widget_set_flag.c	func_003EE760	register pins; plain C leaves the vtable in $v0 and the result move after its store (every plain wording tried gave 4-6 differences)
-src/levels/09_tyhrranosis/gameplay/tyhrranosis_objective_update.c	game_bit	D_142BA0 (not D_00142BA0) and D_143D70 (not D_00143D70) are spelled for gcse's name hash, which
+src/levels/09_tyhrranosis/gameplay/tyhrranosis_objective_update.c	game_bit	D_142BA0 (not D_142BA0) and D_143D70 (not D_143D70) are spelled for gcse's name hash, which
 src/levels/09_tyhrranosis/gameplay/tyhrranosis_objective_update.c	game_bit	spelling chosen for gcse's name hash (see D_142BA0)
 src/levels/39_multiplayer_menu/ui/mp_challenges_list_a_refresh.c	func_L39_00692918	dead ?: initialiser of count (overwritten before any read); its test and load steer register choice and the sched2 block split of the prologue, then flow2 deletes them
 src/levels/39_multiplayer_menu/ui/mp_city_swap_names.c	item_base_006BE7E0	asm body: whole function (coordinator-approved last resort, as func_L39_00605EF8). The C version

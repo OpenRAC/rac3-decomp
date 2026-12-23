@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U source previously tracked in nonmatching/levels/func_L39_00633748.c. */
 #include "common.h"
 #include "vu0.h"
@@ -14,7 +15,7 @@ extern f32 func_00388A28(f32, f32);
 extern void func_0013D528(void *, void *);
 extern void func_003886E8(void *, void *, f32);
 
-void func_L39_00630F00(u8 *o) {
+void hero_slide_off_steep_mp(u8 *o) {
     V_00630F00 v;
     f32 f;
 

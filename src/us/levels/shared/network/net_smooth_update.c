@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0061ED80: the speeds lose PAL's 1.44 factor and the frame time is
  * 1.0f / 60.0f instead of 1.2f / 60.0f. */
@@ -41,14 +43,14 @@ typedef struct {
     vu0_v4 q160;
     vu0_v4 q170;
     vu0_v4 q180;
-} U_0061ED80;
+} NetSmoothTrack;
 typedef struct { u8 p0[0x128]; s32 f128; } T_0061ED80;
 
 extern T_0061ED80 D_001A5CD0_0061ED80;
-extern f32 D_L39_0024130C;
+extern f32 video_frame_seconds_us;
 
-void func_L39_0061C608(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
-    extern void func_L39_0061CE00();
+void net_smooth_update(NetSmoothTrack *k, vu0_q *vec, s32 *tp) {
+    extern void net_smooth_add_sample();
     extern f32 fe_func_0038CF00(void *, void *);
     extern f32 fe_func_0038CEA8(void *);
     extern f32 fe_func_0038CED8(void *);
@@ -89,13 +91,13 @@ void func_L39_0061C608(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
         k->i158 = *tp;
         k->iE8 = 0;
         k->i148 &= ~0x80U;
-        func_L39_0061CE00(k, vec, *tp, 0);
+        net_smooth_add_sample(k, vec, *tp, 0);
     }
     now = D_001A5CD0_0061ED80.f128 - k->i144;
     if ((k->i148 & 0x40) && now >= k->i140) {
         k->iE8 = 0;
         k->i148 &= ~0x80U;
-        func_L39_0061CE00(k, &k->q110[k->i138], k->pend[k->i138], 1);
+        net_smooth_add_sample(k, &k->q110[k->i138], k->pend[k->i138], 1);
     }
     old90 = k->v90;
     pA = &k->vA0;
@@ -136,7 +138,7 @@ void func_L39_0061C608(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
     } else if (k->i148 & 1) {
         f32 s74;
         tt = now - k->t[(k->idx + 1) % 2];
-        tt = tt / (D_L39_0024130C * 1000.0f);
+        tt = tt / (video_frame_seconds_us * 1000.0f);
         cap = k->pF0[6];
         fe_func_0038CE20(&p20, &k->v30, tt);
         fe_func_0038CE20(&p30, &k->v40, tt * 0.5f * tt);
@@ -165,7 +167,7 @@ void func_L39_0061C608(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
     } else {
         f32 s78;
         tt = now - k->iF4;
-        tt = tt / (D_L39_0024130C * 1000.0f);
+        tt = tt / (video_frame_seconds_us * 1000.0f);
         cap = k->pF0[7];
         fe_func_0038CE20(&p20, &k->v50, tt);
         fe_func_0038CE20(&p30, &k->v60, tt * 0.5f * tt);
@@ -194,7 +196,7 @@ void func_L39_0061C608(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
     }
     if (now != k->iFC) {
         f32 inv;
-        inv = 1.0f / ((f32)(now - k->iFC) / (D_L39_0024130C * 1000.0f));
+        inv = 1.0f / ((f32)(now - k->iFC) / (video_frame_seconds_us * 1000.0f));
         vec_sub_ab(&k->vA0, &old90, &k->v90);
         fe_func_0038CE20(&k->vA0, &k->vA0, inv);
         vec_sub_ba(&k->vB0, &oldA0, &k->vA0);

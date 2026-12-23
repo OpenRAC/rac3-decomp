@@ -1,21 +1,24 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003F79D8 */
-extern void func_L01_00439880(u8 *, s32 *, s32 *);
-extern s32 func_L01_00439A68(u8 *, s32);
-extern u8 *func_003C24B0(s32, s32);
-extern u8 *func_L01_00448FF0(u8 *);
-extern void func_L01_00456160(u8 *, u8 *);
-extern void func_L01_0044E820(u8 *, s32);
-extern void func_0038D308(u8 *, u8 *);
-extern void func_003C7DD8(u8 *);
-extern f32 func_0038D0B0(f32);
-extern void func_L01_00443B88(f32 *, f32, f32);
-extern void func_003C29B0(u8 *);
-extern void func_003C6FE0(u8 *);
-extern u8 D_L01_002FFF00[];
-extern void func_L01_003F7CE0(u8 *m, s32 mode, s32 index, vu0_q *a, vu0_q *b, f32 f, s32 byte, s32 half);
+extern void moby_class_bangles(u8 *, s32 *, s32 *);
+extern s32 moby_has_bangle_points(u8 *, s32);
+extern u8 *moby_spawn(s32, s32);
+extern u8 *moby_reaction_vars(u8 *);
+extern void moby_follow_parent(u8 *, u8 *);
+extern void moby_set_colour_packed(u8 *, s32);
+extern void mat3_from_euler_vu0(u8 *, u8 *);
+extern void refresh_moby_spatial_bounds_from_basis(u8 *);
+extern f32 fast_sin(f32);
+extern void vec_random_direction_length(f32 *, f32, f32);
+extern void moby_anim_keys(u8 *);
+extern void moby_anim_advance(u8 *);
+extern u8 bangle_debris_update[];
+extern void debris_init(u8 *m, s32 mode, s32 index, vu0_q *a, vu0_q *b, f32 f, s32 byte, s32 half);
 
 /* Spawns a debris moby broken off parent: takes its lights and color, places it at pos and rot,
    gives it a random spin (spin_degrees per second) and sets its flight variables. For kinds 1
@@ -29,17 +32,17 @@ u8 *func_L01_003F79D8(u8 *parent, s32 kind, s32 class_id, s32 bangle, vu0_q *pos
     s32 colour;
 
     if (class_id != 0xCDB && (u32)(kind - 1) < 2) {
-        func_L01_00439880(parent, &bangle_info[0], &bangle_info[1]);
+        moby_class_bangles(parent, &bangle_info[0], &bangle_info[1]);
         if (((bangle_info[0] >> bangle) ^ 1) & 1) {
             return 0;
         }
-        if (kind == 2 && func_L01_00439A68(parent, bangle) == 0) {
+        if (kind == 2 && moby_has_bangle_points(parent, bangle) == 0) {
             return 0;
         }
     }
-    moby = func_003C24B0(class_id, pvar_size);
+    moby = moby_spawn(class_id, pvar_size);
     colour = 0;
-    colour_bytes = func_L01_00448FF0(parent);
+    colour_bytes = moby_reaction_vars(parent);
     if (colour_bytes != 0) {
         {
             s32 hi = 0x80000000;
@@ -48,17 +51,17 @@ u8 *func_L01_003F79D8(u8 *parent, s32 kind, s32 class_id, s32 bangle, vu0_q *pos
         }
     }
     if (moby != 0) {
-        func_L01_00456160(moby, parent);
+        moby_follow_parent(moby, parent);
         if (colour != 0) {
-            func_L01_0044E820(moby, colour);
+            moby_set_colour_packed(moby, colour);
         }
         *(vu0_q *)(moby + 0x10) = *pos;
         *(vu0_q *)(moby + 0xF0) = *rot;
-        func_0038D308(moby + 0xC0, moby + 0xF0);
+        mat3_from_euler_vu0(moby + 0xC0, moby + 0xF0);
         if (parent != 0) {
             *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * (*(f32 *)(parent + 0x2C) / *(f32 *)(*(u8 **)(parent + 0x24) + 0x24));
         }
-        func_003C7DD8(moby);
+        refresh_moby_spatial_bounds_from_basis(moby);
         {
             u32 h = *(u16 *)(moby + 0x34) & 0xABDB;
             *(u16 *)(moby + 0x34) = h | 0x140;
@@ -75,8 +78,8 @@ u8 *func_L01_003F79D8(u8 *parent, s32 kind, s32 class_id, s32 bangle, vu0_q *pos
         }
         *(s32 *)(moby + 0x98) = 0;
         *(u8 **)(*(u8 **)(moby + 0x68) + 0x54) = parent;
-        spin_degrees = func_0038D0B0(spin_degrees * 0.017453292f * 0.020000001f * 0.5f);
-        func_L01_00443B88(&spin.x, spin_degrees, spin_degrees);
+        spin_degrees = fast_sin(spin_degrees * 0.017453292f * 0.020000001f * 0.5f);
+        vec_random_direction_length(&spin.x, spin_degrees, spin_degrees);
         spin_degrees = spin_degrees * spin_degrees;
         spin.w = sqrt_asm(1.0f - spin_degrees);
         if (kind == 1) {
@@ -84,18 +87,18 @@ u8 *func_L01_003F79D8(u8 *parent, s32 kind, s32 class_id, s32 bangle, vu0_q *pos
                 moby[0x42] = parent[0x43];
                 moby[0x43] = parent[0x43];
             }
-            func_003C29B0(moby);
+            moby_anim_keys(moby);
             *(s32 *)(moby + 0x48) = 0;
             *(s32 *)(moby + 0x44) = 0;
-            func_003C6FE0(moby);
+            moby_anim_advance(moby);
         }
-        func_L01_003F7CE0(moby, kind, bangle, vel, (vu0_q *)&spin, gravity, sound, life);
+        debris_init(moby, kind, bangle, vel, (vu0_q *)&spin, gravity, sound, life);
         if (*(u16 *)(moby + 0x7C) & 0x8000) {
             if (*(u16 *)(moby + 0x34) & 0x10) {
                 *(u16 *)(moby + 0x34) &= 0xFFEF;
             }
         }
-        *(u8 **)(moby + 0x64) = D_L01_002FFF00;
+        *(u8 **)(moby + 0x64) = bangle_debris_update;
         *(u16 *)(moby + 0x34) &= 0xFFFD;
     }
     return moby;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_04.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L04_003CEF60 (src/levels/04_marcadia/L04_003CE760.c) */
 #include "vu0.h"
@@ -7,7 +9,7 @@ extern f32 func_00388730(void *, void *);
 extern f32 func_003887A0(void *);
 
 /* localdecomp:start func_L04_003CD0D8 */
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern void func_00388830(void *, void *, f32);
@@ -20,7 +22,7 @@ extern f32 func_003BE7F0(void *, s32, void *, f32);
 /* Steers a moby's velocity toward a point on a circle around a centre (angle at +0x318, radius
  * +0x31C) with clamped acceleration and a speed limit, and adjusts its vertical speed according to
  * its state. */
-void func_L04_003CD0D8(u8 *obj, u8 *q) {
+void galactic_ranger_solo_hover(u8 *obj, u8 *q) {
     vu0_v4 t;
     vu0_v4 d;
     vu0_v4 u;
@@ -63,7 +65,7 @@ void func_L04_003CD0D8(u8 *obj, u8 *q) {
             *(f32 *)(q + 0x118) = -0.0833333358168602f;
     } else {
         *(f32 *)(q + 0x118) = old;
-        h = D_001A4BE0;
+        h = hero_us;
         if (*(s32 *)(h + 0x25C4) == 0xB0 && fabs_asm(*(f32 *)(h + 0x88) - *(f32 *)(obj + 0x18)) < 2.25f) {
             if (*(f32 *)(obj + 0x18) < *(f32 *)(h + 0x88)) {
                 *(f32 *)(q + 0x118) = old - 0.013888888992369175f;

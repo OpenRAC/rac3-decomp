@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00675830 */
-typedef struct S_00675830 {
+typedef struct MpQuickSelectItem {
     u8 pad0[0x48];
     s16 h48;
     s16 h4A;
@@ -13,30 +15,30 @@ typedef struct S_00675830 {
     s32 w74;
     s32 w78;
     u8 pad7C[0x14];
-} S_00675830;
+} MpQuickSelectItem;
 
-extern S_00675830 D_L39_00498B10[];
-extern u8 D_L39_00246510[8];
-extern u8 *func_L39_0061BF38(s32);
-extern s32 func_L39_005C42E8(s32, s32);
-extern void func_L39_00674F50(u8 *);
+extern MpQuickSelectItem mp_hud_item_table[];
+extern u8 quick_select_second_page_timers_mp[8];
+extern u8 *hero_local_get(s32);
+extern s32 hero_pad_button_for_mp(s32, s32);
+extern void mp_quick_select_fill(u8 *);
 
 /* Opens a player's quick select menu: picks the page from the held button, fills the entries and
    resets the menu's animation fields. */
-void func_L39_00675830(S_00675830 *menu) {
-    s32 player = menu - D_L39_00498B10 - 8;
-    u8 *hero = func_L39_0061BF38(player);
+void mp_quick_select_open(MpQuickSelectItem *menu) {
+    s32 player = menu - mp_hud_item_table - 8;
+    u8 *ratchet = hero_local_get(player);
     u8 *pad;
-    s32 page_buttons = func_L39_005C42E8(8, *(s32 *)(hero + 0x2544)) | 2;
+    s32 page_buttons = hero_pad_button_for_mp(8, *(s32 *)(ratchet + 0x2544)) | 2;
 
-    pad = *(u8 **)(hero + 0x2534);
+    pad = *(u8 **)(ratchet + 0x2534);
     if ((*(u32 *)(pad + 0x1C0) & page_buttons) != 0) {
         *(s32 *)(pad + 0x1C4) = 0;
-        D_L39_00246510[player] = 4;
+        quick_select_second_page_timers_mp[player] = 4;
     } else {
-        D_L39_00246510[player] = 0;
+        quick_select_second_page_timers_mp[player] = 0;
     }
-    func_L39_00674F50(hero);
+    mp_quick_select_fill(ratchet);
     menu->w58 = 0xD2;
     menu->w5C = 0xC8;
     menu->w74 = -2;

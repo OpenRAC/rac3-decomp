@@ -1,7 +1,11 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L39_0062BC30.c, which this file was cut from */
-extern u8 D_L39_004997E0[];
+extern u8 hero_value_decode_table[];
 
 /* localdecomp:start func_L39_0062BE20 */
 typedef struct {
@@ -26,23 +30,23 @@ typedef struct {
     u8 *p3C;
 } S_0062BE20;
 
-extern s32 D_L39_002460E8[2];
-extern s32 D_L39_00246148[2];
-extern u8 D_L39_00272590[];
-extern s32 D_L39_00271B40[];
-extern S_0062BE20 *func_L39_005AAD08(void *, s32, void *, s32);
-extern void func_L39_005AAE60(void *, void *);
+extern s32 hero_anim_layer_points[2];
+extern s32 hero_anim_layer_mask_classes[2];
+extern u8 mp_moby_class_slot_by_id[];
+extern s32 mp_moby_class_headers[];
+extern S_0062BE20 *moby_anim_layer_add_mp(void *, s32, void *, s32);
+extern void moby_anim_layer_update_mp(void *, void *);
 
 /* Creates the hero moby's animation layer i if it does not exist yet, with weight 0, the given
    sequence and keyframe and its two pose buffers; with masked set it also takes the layer's bone
    mask. */
-void func_L39_0062BE20(u8 *hero, s32 layer, s32 masked, s32 sequence, s32 keyframe) {
-    S_0062BE20 **layers = (S_0062BE20 **)(hero + 0x740);
+void hero_anim_layer_create_mp(u8 *ratchet, s32 layer, s32 masked, s32 sequence, s32 keyframe) {
+    S_0062BE20 **layers = (S_0062BE20 **)(ratchet + 0x740);
     S_0062BE20 **slot = layers + layer;
     S_0062BE20 *anim_layer;
     if (*slot == 0) {
-        s32 chain = D_L39_002460E8[layer];
-        anim_layer = func_L39_005AAD08(*(void **)(hero + 0x2524), chain, hero + (layer * 0x3C0 + 0x2580), 0x3C0);
+        s32 chain = hero_anim_layer_points[layer];
+        anim_layer = moby_anim_layer_add_mp(*(void **)(ratchet + 0x2524), chain, ratchet + (layer * 0x3C0 + 0x2580), 0x3C0);
         *slot = anim_layer;
         anim_layer->w8 = 0;
         anim_layer->b32 = 0;
@@ -50,17 +54,17 @@ void func_L39_0062BE20(u8 *hero, s32 layer, s32 masked, s32 sequence, s32 keyfra
         anim_layer->b20 = keyframe;
         anim_layer->b23 = sequence;
         anim_layer->b21 = keyframe;
-        anim_layer->p38 = hero + (layer * 0x800 + 0x2D00);
-        anim_layer->p3C = hero + (layer * 0x800 + 0x3100);
+        anim_layer->p38 = ratchet + (layer * 0x800 + 0x2D00);
+        anim_layer->p3C = ratchet + (layer * 0x800 + 0x3100);
         anim_layer->b6 = masked;
         anim_layer->b7 = masked;
         anim_layer->w24 = 0;
         anim_layer->w28 = 0;
         anim_layer->w2C = 0;
         if (masked) {
-            anim_layer->w18 = D_L39_00271B40[D_L39_00272590[D_L39_00246148[layer]]];
+            anim_layer->w18 = mp_moby_class_headers[mp_moby_class_slot_by_id[hero_anim_layer_mask_classes[layer]]];
         }
-        func_L39_005AAE60(*(void **)(hero + 0x2524), anim_layer);
+        moby_anim_layer_update_mp(*(void **)(ratchet + 0x2524), anim_layer);
     }
 }
 /* localdecomp:end func_L39_0062BE20 */
@@ -83,7 +87,7 @@ typedef struct {
     u8 b33;
     s32 w34;
     u8 *p38[2];
-} Obj_0062BF58;
+} HeroAnimLayer;
 
 typedef struct {
     u8 pad0[0x40];
@@ -99,8 +103,8 @@ typedef struct {
     u8 pad618[8];
     s32 w620;
     u8 pad624[0x740 - 0x624];
-    Obj_0062BF58 *objA[2];
-    Obj_0062BF58 *objB[2];
+    HeroAnimLayer *objA[2];
+    HeroAnimLayer *objB[2];
     u8 pad750[4];
     s32 w754;
     u8 pad758[0xD44 - 0x758];
@@ -117,26 +121,26 @@ typedef struct {
     Pl_0062BF58 *pl;
     u8 pad2528[0x2D00 - 0x2528];
     u8 buf[4][0x400];
-} G_0062BF58;
+} HeroBodyLayersState;
 
-extern s32 D_L39_002460F0[4] __attribute__((section(".sdata")));
-extern s32 D_L39_00246148[2];
-extern u8 D_L39_00272590[];
-extern s32 D_L39_00271B40[];
-extern void func_L39_0062BE20(u8 *, s32, s32, s32, s32);
-extern void func_L39_005AAE60(void *, void *);
-extern s32 func_L39_0062BC30(void *, s32, s32);
-extern s32 func_L39_00631A08(void *, void *, s32);
-extern s32 func_L39_00631A20(void *, s32, f32 *);
-extern f32 func_003C4138(f32 *, f32, f32);
-extern void func_L01_00439D70(void *, void *);
-extern void func_L01_0043A250(u8 *, u8 *, s32, s32, s32, s32);
+extern s32 hero_anim_layer_blend_ticks[4] __attribute__((section(".sdata")));
+extern s32 hero_anim_layer_mask_classes[2];
+extern u8 mp_moby_class_slot_by_id[];
+extern s32 mp_moby_class_headers[];
+extern void hero_anim_layer_create_mp(u8 *, s32, s32, s32, s32);
+extern void moby_anim_layer_update_mp(void *, void *);
+extern s32 hero_anim_layer_needed_mp(void *, s32, s32);
+extern s32 hero_layer_sequence_or_default_mp(void *, void *, s32);
+extern s32 hero_sequence_forced_pitch_mp(void *, s32, f32 *);
+extern f32 approach_float(f32 *, f32, f32);
+extern void moby_anim_layer_free(void *, void *);
+extern void moby_anim_layer_blend_from_pose(u8 *, u8 *, s32, s32, s32, s32);
 
 /* Per-tick update of the hero's two body animation layers: creates them when the current
    sequence needs them, fades their weights in or out, keeps their sequence and keyframe in step
    with the moby and frees them when faded out. */
-void func_L39_0062BF58(G_0062BF58 *hero) {
-    Obj_0062BF58 *anim_layer;
+void hero_body_layers_update_mp(HeroBodyLayersState *ratchet) {
+    HeroAnimLayer *anim_layer;
     s32 i;
     s32 j;
     s32 k;
@@ -153,146 +157,146 @@ void func_L39_0062BF58(G_0062BF58 *hero) {
 
     for (i = 0; i < 2; i++) {
         just_created = 0;
-        flags = func_L39_0062BC30(hero, i, hero->pl->b42[1]);
+        flags = hero_anim_layer_needed_mp(ratchet, i, ratchet->pl->b42[1]);
         masked = (flags & 0x40) > 0;
-        if (hero->objA[i] != 0 && hero->objA[i]->w34 != 0) {
-            if (func_003C4138(hero->objA[i]->v8, 0.0f, 0.12000000476837158f) == 0.0f) {
-                func_L01_00439D70(hero->pl, &hero->objA[i]);
+        if (ratchet->objA[i] != 0 && ratchet->objA[i]->w34 != 0) {
+            if (approach_float(ratchet->objA[i]->v8, 0.0f, 0.12000000476837158f) == 0.0f) {
+                moby_anim_layer_free(ratchet->pl, &ratchet->objA[i]);
             }
         } else if (flags != 0) {
-            if (hero->objA[i] == 0) {
+            if (ratchet->objA[i] == 0) {
                 just_created = 1;
                 if (flags & 0x20) {
-                    ((void (*)(u8 *, s32, s32, s32, s32, s32))func_L39_0062BE20)((u8 *)hero, i, masked, 0, 0, 0xC);
+                    ((void (*)(u8 *, s32, s32, s32, s32, s32))hero_anim_layer_create_mp)((u8 *)ratchet, i, masked, 0, 0, 0xC);
                 } else {
-                    s32 v = func_L39_00631A08(hero, hero->pl, hero->pl->b42[1]);
+                    s32 v = hero_layer_sequence_or_default_mp(ratchet, ratchet->pl, ratchet->pl->b42[1]);
                     s32 a;
-                    if (hero->w620 < 0) {
-                        a = 1.0f / hero->f614;
+                    if (ratchet->w620 < 0) {
+                        a = 1.0f / ratchet->f614;
                     } else {
-                        a = D_L39_002460F0[hero->w620];
+                        a = hero_anim_layer_blend_ticks[ratchet->w620];
                     }
-                    ((void (*)(u8 *, s32, s32, s32, s32, s32))func_L39_0062BE20)((u8 *)hero, i, masked, v, hero->pl->b41, a);
+                    ((void (*)(u8 *, s32, s32, s32, s32, s32))hero_anim_layer_create_mp)((u8 *)ratchet, i, masked, v, ratchet->pl->b41, a);
                 }
             }
         } else {
-            if (hero->objA[i] == 0) {
+            if (ratchet->objA[i] == 0) {
                 continue;
             }
-            if (hero->objA[i]->b32 == 0) {
-                hero->objA[i]->w34 = one;
-                if (func_003C4138(hero->objA[i]->v8, 0.0f, 0.18f) == 0.0f) {
-                    func_L01_00439D70(hero->pl, &hero->objA[i]);
+            if (ratchet->objA[i]->b32 == 0) {
+                ratchet->objA[i]->w34 = one;
+                if (approach_float(ratchet->objA[i]->v8, 0.0f, 0.18f) == 0.0f) {
+                    moby_anim_layer_free(ratchet->pl, &ratchet->objA[i]);
                 }
             }
         }
         {
-            Obj_0062BF58 *current_layer = hero->objA[i];
+            HeroAnimLayer *current_layer = ratchet->objA[i];
             if (current_layer == 0) {
                 continue;
             }
             if (masked && current_layer->w18 == 0) {
-                mask_table = D_L39_00272590;
-                current_layer->w18 = D_L39_00271B40[mask_table[D_L39_00246148[i]]];
+                mask_table = mp_moby_class_slot_by_id;
+                current_layer->w18 = mp_moby_class_headers[mask_table[hero_anim_layer_mask_classes[i]]];
             }
         }
-        anim_layer = hero->objA[i];
+        anim_layer = ratchet->objA[i];
         if (anim_layer == 0) {
             continue;
         }
-        changing = (hero->pl->b42[0] ^ hero->pl->b42[1]) != 0;
-        if (hero->objB[i] != 0 && hero->w754 == 0) {
-            func_003C4138(anim_layer->v8, 0.0f, 0.18f);
-        } else if (hero->pl->b42[1] == 0x2B) {
-            func_003C4138(anim_layer->v8, 0.0f, 0.18f);
+        changing = (ratchet->pl->b42[0] ^ ratchet->pl->b42[1]) != 0;
+        if (ratchet->objB[i] != 0 && ratchet->w754 == 0) {
+            approach_float(anim_layer->v8, 0.0f, 0.18f);
+        } else if (ratchet->pl->b42[1] == 0x2B) {
+            approach_float(anim_layer->v8, 0.0f, 0.18f);
         } else if (anim_layer->w34 == 0) {
-            func_003C4138(anim_layer->v8, 1.0f, 0.3f);
+            approach_float(anim_layer->v8, 1.0f, 0.3f);
         }
         anim_layer->s30 = 0;
-        r = func_L39_00631A20(hero, hero->pl->b42[1], &twist);
+        r = hero_sequence_forced_pitch_mp(ratchet, ratchet->pl->b42[1], &twist);
         if (r != 0 || anim_layer->b32 != 0) {
             if (twist != 0.0f) {
                 twist_stiffness = 0.07200000435113907f;
                 twist_damping = 0.4320000410079956f;
-                hero->fE34 = twist_stiffness;
-                hero->fE38 = twist_damping;
-                hero->fDF4 = twist;
-                hero->fD44 = twist;
-                hero->fD84 = twist_stiffness;
-                hero->fD88 = twist_damping;
+                ratchet->fE34 = twist_stiffness;
+                ratchet->fE38 = twist_damping;
+                ratchet->fDF4 = twist;
+                ratchet->fD44 = twist;
+                ratchet->fD84 = twist_stiffness;
+                ratchet->fD88 = twist_damping;
             }
             if (r != 0 && (anim_layer->b32 == 0 || anim_layer->b22[1] != 0)) {
                 if (just_created == 0) {
-                    func_L01_0043A250((u8 *)hero->pl, (u8 *)anim_layer, 0, 0, 0xC, 0);
+                    moby_anim_layer_blend_from_pose((u8 *)ratchet->pl, (u8 *)anim_layer, 0, 0, 0xC, 0);
                 }
                 anim_layer->b33 = 0;
                 anim_layer->b32 = 1;
             }
             if (r == 0) {
-                s32 v = func_L39_00631A08(hero, hero->pl, hero->pl->b42[1]);
+                s32 v = hero_layer_sequence_or_default_mp(ratchet, ratchet->pl, ratchet->pl->b42[1]);
                 if (anim_layer->b33 == 0) {
                     s32 a;
                     anim_layer->b33 = 1;
-                    if (hero->w620 < 0) {
-                        a = 1.0f / hero->f614;
+                    if (ratchet->w620 < 0) {
+                        a = 1.0f / ratchet->f614;
                     } else {
-                        a = D_L39_002460F0[hero->w620];
+                        a = hero_anim_layer_blend_ticks[ratchet->w620];
                     }
-                    func_L01_0043A250((u8 *)hero->pl, (u8 *)anim_layer, v, hero->pl->b41, a, 0);
+                    moby_anim_layer_blend_from_pose((u8 *)ratchet->pl, (u8 *)anim_layer, v, ratchet->pl->b41, a, 0);
                     if (flags != 0) {
                         anim_layer->b32 = 0;
                     }
                 } else if (anim_layer->b22[1] != v && changing) {
                     s32 a;
-                    if (hero->w620 < 0) {
-                        a = 1.0f / hero->f614;
+                    if (ratchet->w620 < 0) {
+                        a = 1.0f / ratchet->f614;
                     } else {
-                        a = D_L39_002460F0[hero->w620];
+                        a = hero_anim_layer_blend_ticks[ratchet->w620];
                     }
-                    func_L01_0043A250((u8 *)hero->pl, (u8 *)anim_layer, v, hero->pl->b41, a, 0);
+                    moby_anim_layer_blend_from_pose((u8 *)ratchet->pl, (u8 *)anim_layer, v, ratchet->pl->b41, a, 0);
                 } else if (!changing) {
                     anim_layer->b32 = 0;
                     anim_layer->w34 = one;
                 }
             }
             for (j = 0; j < 2; j++) {
-                anim_layer->p38[j] = hero->buf[i * 2 + j];
+                anim_layer->p38[j] = ratchet->buf[i * 2 + j];
                 if (anim_layer->b22[j] < 0x17 && masked) {
                     anim_layer->b6[j] = 1;
                 } else if (anim_layer->b22[j] != 0xFF) {
                     anim_layer->b6[j] = 0;
                 }
             }
-            func_L39_005AAE60(hero->pl, anim_layer);
+            moby_anim_layer_update_mp(ratchet->pl, anim_layer);
         } else {
             if (just_created == 0) {
-                s32 v = func_L39_00631A08(hero, hero->pl, hero->pl->b42[1]);
+                s32 v = hero_layer_sequence_or_default_mp(ratchet, ratchet->pl, ratchet->pl->b42[1]);
                 if (!changing && anim_layer->b22[0] != 0xFF) {
                     for (k = 0; k < 2; k++) {
-                        anim_layer->b22[k] = func_L39_00631A08(hero, hero->pl, hero->pl->b42[k]);
+                        anim_layer->b22[k] = hero_layer_sequence_or_default_mp(ratchet, ratchet->pl, ratchet->pl->b42[k]);
                     }
                 } else if (anim_layer->b22[1] != v && flags != 0) {
                     s32 a;
-                    if (hero->w620 < 0) {
-                        a = 1.0f / hero->f614;
+                    if (ratchet->w620 < 0) {
+                        a = 1.0f / ratchet->f614;
                     } else {
-                        a = D_L39_002460F0[hero->w620];
+                        a = hero_anim_layer_blend_ticks[ratchet->w620];
                     }
-                    func_L01_0043A250((u8 *)hero->pl, (u8 *)anim_layer, v, hero->pl->b41, a, 0);
+                    moby_anim_layer_blend_from_pose((u8 *)ratchet->pl, (u8 *)anim_layer, v, ratchet->pl->b41, a, 0);
                 }
                 if (!changing && anim_layer->b22[0] != 0xFF) {
-                    anim_layer->b20 = hero->pl->b40;
-                    anim_layer->b21 = hero->pl->b41;
-                    anim_layer->f24 = hero->pl->f44;
+                    anim_layer->b20 = ratchet->pl->b40;
+                    anim_layer->b21 = ratchet->pl->b41;
+                    anim_layer->f24 = ratchet->pl->f44;
                     anim_layer->w28 = 0;
                 } else if (anim_layer->b22[0] != 0xFF && flags != 0) {
-                    anim_layer->b21 = hero->pl->b41;
-                    anim_layer->f24 = hero->pl->f44;
+                    anim_layer->b21 = ratchet->pl->b41;
+                    anim_layer->f24 = ratchet->pl->f44;
                     anim_layer->w28 = 0;
                 }
             }
             for (j = 0; j < 2; j++) {
-                anim_layer->p38[j] = hero->buf[i * 2 + j];
+                anim_layer->p38[j] = ratchet->buf[i * 2 + j];
                 if (anim_layer->b22[j] != 0xFF) {
                     if (anim_layer->b22[j] < 0x17 && masked) {
                         anim_layer->b6[j] = 1;
@@ -301,7 +305,7 @@ void func_L39_0062BF58(G_0062BF58 *hero) {
                     }
                 }
             }
-            func_L39_005AAE60(hero->pl, anim_layer);
+            moby_anim_layer_update_mp(ratchet->pl, anim_layer);
         }
     }
 }
@@ -335,7 +339,7 @@ typedef struct {
     u8 pad12[0x21 - 0x12];
     s8 b21;
     u8 pad22[0x80 - 0x22];
-} Ent_0062C6A0;
+} WeaponAnimRow;
 
 typedef struct {
     u8 pad0[0x10];
@@ -405,50 +409,50 @@ typedef struct {
     s32 w2534;
 } G_0062C6A0;
 
-extern Ent_0062C6A0 D_L39_0049C890[];
-extern u8 D_L39_004997E0[];
-extern s32 func_L39_00620CF8(u8 *, s32);
-extern void func_L39_00622288(void *);
-extern s32 func_L39_00648AE0(u8 *, s32);
-extern void func_L01_0043A250(u8 *, u8 *, s32, s32, s32, s32);
-extern void func_L39_005AAE60(void *, void *);
-extern f32 func_003C4138(f32 *, f32, f32);
-extern void func_L01_00439D70(void *, void *);
-extern s32 func_L01_004606E8(s32, s32, s32, s32);
-extern s32 func_L39_006212E8(void *);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_0038D000(void *, void *, void *);
+extern WeaponAnimRow mp_weapon_table[];
+extern u8 hero_value_decode_table[];
+extern s32 hero_ammo_mp(u8 *, s32);
+extern void hero_fire_anim_stop_mp(void *);
+extern s32 hero_weapon_upgraded_mp(u8 *, s32);
+extern void moby_anim_layer_blend_from_pose(u8 *, u8 *, s32, s32, s32, s32);
+extern void moby_anim_layer_update_mp(void *, void *);
+extern f32 approach_float(f32 *, f32, f32);
+extern void moby_anim_layer_free(void *, void *);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern s32 hero_held_item_mp(void *);
+extern f32 angle_add(f32, f32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
 
 /* Per-tick update of the held weapon's animation layers (+0x748): picks the weapon's hold
    sequence, fades the layers in or out; then refreshes the hero's aim frame at +0x380 to +0x3CF
    from the vehicle, the camera or the hero moby. */
-void func_L39_0062C6A0(G_0062C6A0 *hero) {
+void hero_weapon_layers_update_mp(G_0062C6A0 *ratchet) {
     Buf_0062C6A0 buf;
     s32 layer;
     s32 item;
     f32 body_twist;
 
-    if (hero->b1A07 != 0 && hero->b1A05 != 0 && func_L39_00620CF8((u8 *)hero, -1) == 0) {
-        func_L39_00622288(hero);
+    if (ratchet->b1A07 != 0 && ratchet->b1A05 != 0 && hero_ammo_mp((u8 *)ratchet, -1) == 0) {
+        hero_fire_anim_stop_mp(ratchet);
     }
     for (layer = 0; layer < 2; layer++) {
-        if (hero->objs[layer] == 0) {
+        if (ratchet->objs[layer] == 0) {
             continue;
         }
-        item = (hero->w474 == 2) ? hero->w478 : -1;
-        if (item == hero->w244C) {
-            Ent_0062C6A0 *weapon;
+        item = (ratchet->w474 == 2) ? ratchet->w478 : -1;
+        if (item == ratchet->w244C) {
+            WeaponAnimRow *weapon;
             s32 sequence;
             u8 *handle;
             u32 value;
 
-            if (func_L39_00648AE0((u8 *)hero, item) != 0) {
-                weapon = &D_L39_0049C890[D_L39_0049C890[item].b21];
+            if (hero_weapon_upgraded_mp((u8 *)ratchet, item) != 0) {
+                weapon = &mp_weapon_table[mp_weapon_table[item].b21];
             } else {
-                weapon = &D_L39_0049C890[item];
+                weapon = &mp_weapon_table[item];
             }
             sequence = weapon->hE;
-            handle = &hero->b19E6;
+            handle = &ratchet->b19E6;
             if (*handle == 0) {
                 value = 0;
             } else {
@@ -465,7 +469,7 @@ void func_L39_0062C6A0(G_0062C6A0 *hero) {
                 column = slot + 1;
                 out = buf.b;
                 for (j = 0; j < 40; j += 5) {
-                    *out++ = D_L39_004997E0[column + ((rotation + j) & 7) * 255];
+                    *out++ = hero_value_decode_table[column + ((rotation + j) & 7) * 255];
                 }
                 key = buf.w[0] ^ (u32)handle;
                 word = buf.w[1] ^ key;
@@ -474,37 +478,37 @@ void func_L39_0062C6A0(G_0062C6A0 *hero) {
                 value = word;
             }
             if ((value ^ 0xC) == 0) {
-                Ent_0062C6A0 *weapon_crouch;
-                if (func_L39_00648AE0((u8 *)hero, item) != 0) {
-                    weapon_crouch = &D_L39_0049C890[D_L39_0049C890[item].b21];
+                WeaponAnimRow *weapon_crouch;
+                if (hero_weapon_upgraded_mp((u8 *)ratchet, item) != 0) {
+                    weapon_crouch = &mp_weapon_table[mp_weapon_table[item].b21];
                 } else {
-                    weapon_crouch = &D_L39_0049C890[item];
+                    weapon_crouch = &mp_weapon_table[item];
                 }
                 sequence = weapon_crouch->h10;
             }
-            if (sequence != -1 && hero->objs[layer]->b23 != sequence) {
-                hero->w2448 = sequence;
-                func_L01_0043A250((u8 *)hero->p2524, (u8 *)hero->objs[layer], sequence, 0, 7, 0);
+            if (sequence != -1 && ratchet->objs[layer]->b23 != sequence) {
+                ratchet->w2448 = sequence;
+                moby_anim_layer_blend_from_pose((u8 *)ratchet->p2524, (u8 *)ratchet->objs[layer], sequence, 0, 7, 0);
             }
         }
-        func_L39_005AAE60(hero->p2524, hero->objs[layer]);
-        if (hero->w754 != 0) {
-            if (hero->w754 == 2) {
-                func_003C4138(&hero->objs[layer]->f8, 0.0f, 0.3f);
+        moby_anim_layer_update_mp(ratchet->p2524, ratchet->objs[layer]);
+        if (ratchet->w754 != 0) {
+            if (ratchet->w754 == 2) {
+                approach_float(&ratchet->objs[layer]->f8, 0.0f, 0.3f);
             } else {
-                func_003C4138(&hero->objs[layer]->f8, 0.0f, 0.084000006f);
+                approach_float(&ratchet->objs[layer]->f8, 0.0f, 0.084000006f);
             }
-            if (hero->objs[layer]->f8 == 0.0f) {
-                func_L01_00439D70(hero->p2524, &hero->objs[layer]);
+            if (ratchet->objs[layer]->f8 == 0.0f) {
+                moby_anim_layer_free(ratchet->p2524, &ratchet->objs[layer]);
                 return;
             }
         } else {
-            func_003C4138(&hero->objs[layer]->f8, 1.0f, 0.24000001f);
-            if ((hero->objs[layer]->b5 & 2) != 0 && hero->b1A05 == 0) {
+            approach_float(&ratchet->objs[layer]->f8, 1.0f, 0.24000001f);
+            if ((ratchet->objs[layer]->b5 & 2) != 0 && ratchet->b1A05 == 0) {
                 s32 item_2;
                 s32 fast_fade;
-                hero->w754 = 1;
-                item_2 = (hero->w474 == 2) ? hero->w478 : -1;
+                ratchet->w754 = 1;
+                item_2 = (ratchet->w474 == 2) ? ratchet->w478 : -1;
                 switch (item_2) {
                 case 6:
                 case 12:
@@ -515,17 +519,17 @@ void func_L39_0062C6A0(G_0062C6A0 *hero) {
                     break;
                 }
                 if (fast_fade) {
-                    hero->w754 = 2;
+                    ratchet->w754 = 2;
                 }
-                hero->objs[layer]->w28 = 0;
-                hero->b1A07 = 0;
+                ratchet->objs[layer]->w28 = 0;
+                ratchet->b1A07 = 0;
                 return;
             }
         }
     }
     body_twist = 0.0f;
-    if (hero->h3E4 != 0 || (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->w2534) != 0 && func_L39_006212E8(hero) != 10)) {
-        u8 *handle = &hero->b19E4;
+    if (ratchet->h3E4 != 0 || (ratchet->w1310 == 1 && pad_pressed_within(0x28, 2, 0, ratchet->w2534) != 0 && hero_held_item_mp(ratchet) != 10)) {
+        u8 *handle = &ratchet->b19E4;
         u32 value;
 
         if (*handle == 0) {
@@ -544,7 +548,7 @@ void func_L39_0062C6A0(G_0062C6A0 *hero) {
             column = slot + 1;
             out = buf.b;
             for (j = 0; j < 40; j += 5) {
-                *out++ = D_L39_004997E0[column + ((rotation + j) & 7) * 255];
+                *out++ = hero_value_decode_table[column + ((rotation + j) & 7) * 255];
             }
             key = buf.w[0] ^ (u32)handle;
             word = buf.w[1] ^ key;
@@ -556,38 +560,38 @@ void func_L39_0062C6A0(G_0062C6A0 *hero) {
             goto skip;
         }
     }
-    body_twist = func_0038DAB8(hero->f908, hero->f858);
+    body_twist = angle_add(ratchet->f908, ratchet->f858);
 skip:
-    if (hero->w1310 < 3) {
-        if (hero->w1310 > 0) {
-            if (hero->b1A14 != 0) {
-                Src_0062C6A0 *source = hero->p2530;
-                hero->q380 = source->q380;
-                hero->q390 = source->q390;
-                hero->q3A0 = source->q3A0;
-                hero->u3B0.q = source->q380;
-                hero->u3C0.q = source->q10;
+    if (ratchet->w1310 < 3) {
+        if (ratchet->w1310 > 0) {
+            if (ratchet->b1A14 != 0) {
+                Src_0062C6A0 *source = ratchet->p2530;
+                ratchet->q380 = source->q380;
+                ratchet->q390 = source->q390;
+                ratchet->q3A0 = source->q3A0;
+                ratchet->u3B0.q = source->q380;
+                ratchet->u3C0.q = source->q10;
             } else {
-                hero->q380 = hero->q23C0;
-                hero->q390 = hero->q23D0;
-                hero->q3A0 = hero->q23E0;
-                hero->u3B0.q = hero->q23C0;
-                hero->u3C0.q = hero->q23B0;
+                ratchet->q380 = ratchet->q23C0;
+                ratchet->q390 = ratchet->q23D0;
+                ratchet->q3A0 = ratchet->q23E0;
+                ratchet->u3B0.q = ratchet->q23C0;
+                ratchet->u3C0.q = ratchet->q23B0;
             }
             return;
         }
     }
     {
-        Src_0062C6A0 *source = hero->p2524;
-        hero->q380 = source->qC0;
-        hero->q390 = source->qD0;
-        hero->q3A0 = source->qE0;
-        qzero(&hero->u3B0);
-        hero->u3B0.f[0] = 1.0f;
-        func_0038D000(&hero->u3B0, &hero->u3B0, &hero->q380);
-        hero->u3C0.q = hero->qB0;
-        if (hero->b1A06 == 0) {
-            hero->u3C0.f[2] = func_0038DAB8(hero->u3C0.f[2], body_twist);
+        Src_0062C6A0 *source = ratchet->p2524;
+        ratchet->q380 = source->qC0;
+        ratchet->q390 = source->qD0;
+        ratchet->q3A0 = source->qE0;
+        qzero(&ratchet->u3B0);
+        ratchet->u3B0.f[0] = 1.0f;
+        vec_rotate_by_matrix(&ratchet->u3B0, &ratchet->u3B0, &ratchet->q380);
+        ratchet->u3C0.q = ratchet->qB0;
+        if (ratchet->b1A06 == 0) {
+            ratchet->u3C0.f[2] = angle_add(ratchet->u3C0.f[2], body_twist);
         }
     }
 }
@@ -624,23 +628,23 @@ typedef struct {
     void *p2524;
 } G_0062CB60;
 
-extern u8 D_L39_004997E0[];
-extern s32 D_L39_002460E8[2];
-extern void func_L01_0043A1E8(void *, void *, s32, s32, s32, s32);
+extern u8 hero_value_decode_table[];
+extern s32 hero_anim_layer_points[2];
+extern void moby_anim_layer_set(void *, void *, s32, s32, s32, s32);
 
 /* Creates the held weapon's animation layers at +0x748 with the weapon's hold sequence, while
    the weapon is out; the second one only when the protected byte at +0x1A17 is 2. */
-void func_L39_0062CB60(G_0062CB60 *hero, s32 arg_19e7, s32 state) {
+void hero_weapon_layers_create_mp(G_0062CB60 *ratchet, s32 arg_19e7, s32 state) {
     s32 item;
     s32 i;
-    Ent_0062C6A0 *weapon;
+    WeaponAnimRow *weapon;
     s16 sequence;
     Obj_0062CB60 *anim_layer;
 
-    if (hero->b1A07 == 0) {
+    if (ratchet->b1A07 == 0) {
         return;
     }
-    if (hero->b1A05 == 0) {
+    if (ratchet->b1A05 == 0) {
         return;
     }
     if (arg_19e7 != 0) {
@@ -650,25 +654,25 @@ void func_L39_0062CB60(G_0062CB60 *hero, s32 arg_19e7, s32 state) {
         return;
     }
     item = -1;
-    if (hero->w474 == 2) {
-        item = hero->w478;
+    if (ratchet->w474 == 2) {
+        item = ratchet->w478;
     }
     if (item == -1 || item == 0) {
         return;
     }
-    if (func_L39_00648AE0((u8 *)hero, item)) {
-        weapon = &D_L39_0049C890[D_L39_0049C890[item].b21];
+    if (hero_weapon_upgraded_mp((u8 *)ratchet, item)) {
+        weapon = &mp_weapon_table[mp_weapon_table[item].b21];
     } else {
-        weapon = &D_L39_0049C890[item];
+        weapon = &mp_weapon_table[item];
     }
     sequence = weapon->hE;
     if (sequence == -1) {
         return;
     }
     for (i = 0; i < 2; i++) {
-        if (hero->objs[i] == 0) {
+        if (ratchet->objs[i] == 0) {
             if (i == 1) {
-                u8 *handle = &hero->b1A17;
+                u8 *handle = &ratchet->b1A17;
                 u8 mode;
 
                 if (*handle == 0) {
@@ -688,7 +692,7 @@ void func_L39_0062CB60(G_0062CB60 *hero, s32 arg_19e7, s32 state) {
                     column = slot + 1;
                     out = buf.b;
                     for (j = 0; j < 24; j += 3) {
-                        *out++ = D_L39_004997E0[column + ((rotation + j) & 7) * 255];
+                        *out++ = hero_value_decode_table[column + ((rotation + j) & 7) * 255];
                     }
                     key = buf.w[0] ^ (u32)handle;
                     word = buf.w[1] ^ key;
@@ -700,12 +704,12 @@ void func_L39_0062CB60(G_0062CB60 *hero, s32 arg_19e7, s32 state) {
                     return;
                 }
             }
-            anim_layer = (Obj_0062CB60 *)func_L39_005AAD08(hero->p2524, D_L39_002460E8[i], (u8 *)hero + (i * 0x3C0 + 0x2580), 0x3C0);
-            hero->objs[i] = anim_layer;
+            anim_layer = (Obj_0062CB60 *)moby_anim_layer_add_mp(ratchet->p2524, hero_anim_layer_points[i], (u8 *)ratchet + (i * 0x3C0 + 0x2580), 0x3C0);
+            ratchet->objs[i] = anim_layer;
             if (anim_layer != 0) {
-                hero->w754 = 0;
+                ratchet->w754 = 0;
                 anim_layer->w8 = 0;
-                func_L01_0043A1E8(hero->p2524, anim_layer, sequence, 0, 12, 1);
+                moby_anim_layer_set(ratchet->p2524, anim_layer, sequence, 0, 12, 1);
                 anim_layer->f28 = 1.0f;
             }
         }
@@ -734,11 +738,11 @@ typedef struct {
     u8 b19E4;
     u8 pad19E5[0x1A40 - 0x19E5];
     u8 b1A40;
-} S_0062CD88;
+} HeroGravityModeState;
 
-extern u8 D_L39_004997E0[];
-extern u8 D_L39_00483A00[];
-extern s32 D_L39_002429BC;
+extern u8 hero_value_decode_table[];
+extern u8 hero_weapon_bits_decode_table[];
+extern s32 non_flat_gravity_mp;
 extern s32 D_001D72B0_sda;
 
 /* Reads a protected 32-bit value: gathers its bytes from the pool column the handle selects and
@@ -761,7 +765,7 @@ static __inline__ u32 Dec_0062CD88(u8 *handle) {
     column = slot + 1;
     out = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *out++ = D_L39_004997E0[column + ((rotation + i) & 7) * 255];
+        *out++ = hero_value_decode_table[column + ((rotation + i) & 7) * 255];
     }
     key = buf.w[0] ^ (u32)handle;
     word = buf.w[1] ^ key;
@@ -795,7 +799,7 @@ static __inline__ u16 Dec2_0062CD88(u8 *handle) {
     column = slot + 1;
     out = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *out++ = D_L39_00483A00[((rotation + i) & 7) * 209 + column];
+        *out++ = hero_weapon_bits_decode_table[((rotation + i) & 7) * 209 + column];
     }
     key = buf.w[0] ^ (u32)handle;
     word = buf.w[1] ^ key;
@@ -806,20 +810,20 @@ static __inline__ u16 Dec2_0062CD88(u8 *handle) {
 
 /* Returns the gravity mode the hero should use this tick (0 world up, 1 or 2 a frame of its
    own), from +0x2D8 and a few states and flags that force it. */
-s32 func_L39_0062CD88(S_0062CD88 *hero) {
-    s32 mode = hero->h2D8;
+s32 hero_gravity_mode_mp(HeroGravityModeState *ratchet) {
+    s32 mode = ratchet->h2D8;
 
-    if (D_L39_002429BC != 0 && D_001D72B0_sda == 0) {
+    if (non_flat_gravity_mp != 0 && D_001D72B0_sda == 0) {
         mode = 2;
     }
-    if (D_001D72B0_sda != 0 || DecEq_0062CD88(&hero->b19E4, 0x3B) ||
-        (DecEq_0062CD88(&hero->b19E4, 0x70) && hero->b378 == 0) ||
-        DecEq_0062CD88(&hero->b19E4, 0x6F) || hero->h33E != 0 ||
-        (hero->b377 != 0 && ((Dec2_0062CD88(&hero->b1A40) >> 14) & 1) &&
-         DecEq_0062CD88(&hero->b19E4, 0) && hero->h2DE < 3)) {
+    if (D_001D72B0_sda != 0 || DecEq_0062CD88(&ratchet->b19E4, 0x3B) ||
+        (DecEq_0062CD88(&ratchet->b19E4, 0x70) && ratchet->b378 == 0) ||
+        DecEq_0062CD88(&ratchet->b19E4, 0x6F) || ratchet->h33E != 0 ||
+        (ratchet->b377 != 0 && ((Dec2_0062CD88(&ratchet->b1A40) >> 14) & 1) &&
+         DecEq_0062CD88(&ratchet->b19E4, 0) && ratchet->h2DE < 3)) {
         mode = 1;
     }
-    if (mode == 1 && hero->b378 != 0) {
+    if (mode == 1 && ratchet->b378 != 0) {
         mode = 0;
     }
     return mode;

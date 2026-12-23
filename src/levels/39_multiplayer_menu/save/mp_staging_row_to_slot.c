@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/save/mp_staging_row_to_slot.h"
 
 /* localdecomp:start func_L39_006C46F0 */
 typedef struct {
@@ -6,22 +11,22 @@ typedef struct {
     u8 pad[0x60];
     s16 clients[8];
 } StagingClientsData;
-extern StagingClientsData *D_001D5F30_sda;
-extern s32 func_001205B0(s32, s32);
+extern StagingClientsData *mp_match_settings_ptr;
+extern s32 mp_strcmp(s32, s32);
 
 /* mp_staging_row_to_slot: (screen, row) Return the occupied match slot with the row's displayed
  * name, or -1 if none matches. */
-s32 func_L39_006C46F0(u8 *screen, s32 row) {
+s32 mp_staging_row_to_slot(u8 *screen, s32 row) {
     u8 *name;
     s32 i;
     row += 15;
     screen += row * 4;
     name = *(u8 **)(screen + 0x110) + 0x14;
     for (i = 0; i < 8; i++) {
-        StagingClientsData *settings = D_001D5F30_sda;
+        StagingClientsData *settings = mp_match_settings_ptr;
         if (settings == 0) continue;
         if (settings->clients[i] == -1) continue;
-        if (func_001205B0((s32)name, (s32)settings->name[i]) == 0) {
+        if (mp_strcmp((s32)name, (s32)settings->name[i]) == 0) {
             return i;
         }
     }
@@ -30,22 +35,22 @@ s32 func_L39_006C46F0(u8 *screen, s32 row) {
 /* localdecomp:end func_L39_006C46F0 */
 
 /* localdecomp:start func_L39_006C4788 */
-extern s32 D_001A5CD8[];
+extern s32 net_client_index[];
 
 /* mp_staging_local_row: (screen, localIndex) Return the compacted row for this console's nth
  * player or -1 if absent. */
-s32 func_L39_006C4788(s32 screen, s32 localIndex) {
+s32 mp_staging_local_row(s32 screen, s32 localIndex) {
     s32 row;
     s32 i;
-    if (D_001D5F30_sda == 0) {
+    if (mp_match_settings_ptr == 0) {
         return -1;
     }
     row = -1;
     for (i = 0; i < 8; i++) {
-        if (D_001D5F30_sda->clients[i] != -1) {
+        if (mp_match_settings_ptr->clients[i] != -1) {
             row++;
         }
-        if (D_001D5F30_sda->clients[i] == D_001A5CD8[0]) {
+        if (mp_match_settings_ptr->clients[i] == net_client_index[0]) {
             if (localIndex == 0) {
                 return row;
             }
@@ -100,15 +105,15 @@ typedef struct {
     u8 pad0[0x1C];
     void (*setState)(void *, s32, s32);
 } StatsWidgetMethods;
-extern void func_L39_00688388(u8 *);
-extern void func_L39_0068CD28(void *, u8 *, f32, f32, f32, f32);
-extern u8 *func_00381FF0(s32);
-extern void func_00120D28(u8 *, u8 *, s32);
-extern void func_L39_00689670(u8 *, StatsPage *);
-extern u8 D_L39_0047EAA0[];
-extern u8 D_00249758[];
+extern void mp_menu_init(u8 *);
+extern void mp_menu_item_init(void *, u8 *, f32, f32, f32, f32);
+extern u8 *text_get(s32);
+extern void mp_strncpy(u8 *, u8 *, s32);
+extern void mp_menu_build_items(u8 *, StatsPage *);
+extern u8 mp_stats_methods[];
+extern u8 mp_stats_blank_cell[];
 __asm__(".extern D_001DE008_sda, 4");
-extern s32 D_001DE008_sda[] __attribute__((section(".sdata")));
+extern s32 mp_stats_tab_labels[] __attribute__((section(".sdata")));
 __asm__(".extern D_001DDF18_sda, 4");
 extern f32 D_001DDF18_sda;
 __asm__(".extern D_001DDF1C_sda, 4");
@@ -132,7 +137,7 @@ extern f32 D_001DDFC8_sda;
 /* base_006C4818: (item, text, x, y, width, height) Prepare the item description. */
 static __inline__ void base_006C4818(void *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     *(s32 *)item = 0;
-    func_L39_0068CD28(item, text, x, y, width, height);
+    mp_menu_item_init(item, text, x, y, width, height);
 }
 
 /* plain_006C4818: (item, text, x, y, width, height) Prepare the label description. */
@@ -147,7 +152,7 @@ static __inline__ void label_006C4818(StatsLabel3 *item, u8 *text, f32 x, f32 y,
     base_006C4818(item, text, x, y, width, height);
     item->type = 7;
     if (content != 0) {
-        func_00120D28(item->str, content, 0x4F);
+        mp_strncpy(item->str, content, 0x4F);
         item->str[0x4F] = 0;
     } else {
         item->str[0] = 0;
@@ -191,7 +196,7 @@ static __inline__ void page_006C4818(StatsPage *page) {
 
 /* mp_stats_init: (storage) Screen 35 (Stats). Build leaderboard panels, category choices and
  * result rows. Return the initialized screen. */
-u8 *func_L39_006C4818(s32 storage) {
+u8 *mp_stats_init(s32 storage) {
     u8 *screen = (u8 *)storage;
     StatsLabel categories[8];
     StatsChoice statList;
@@ -207,81 +212,81 @@ u8 *func_L39_006C4818(s32 storage) {
     f32 step;
     s32 rows = 0xD;
 
-    func_L39_00688388(screen);
+    mp_menu_init(screen);
     *(u8 **)(screen + 0x2A4) = screen + 0xD54;
-    *(u8 **)(screen + 0x60) = D_L39_0047EAA0;
+    *(u8 **)(screen + 0x60) = mp_stats_methods;
     x = 0.292f;
     step = 0.05f;
-    plain_006C4818(&categories[0], func_00381FF0(0x18B7), x, 0.19f, 0.4f, 0.05f);
+    plain_006C4818(&categories[0], text_get(0x18B7), x, 0.19f, 0.4f, 0.05f);
     y = 0.264f;
-    plain_006C4818(&categories[1], func_00381FF0(D_001DE008_sda[0]), x, y, 0.4f, 0.05f);
+    plain_006C4818(&categories[1], text_get(mp_stats_tab_labels[0]), x, y, 0.4f, 0.05f);
     y += step;
-    plain_006C4818(&categories[2], func_00381FF0(D_001DE008_sda[1]), x, y, 0.4f, 0.05f);
+    plain_006C4818(&categories[2], text_get(mp_stats_tab_labels[1]), x, y, 0.4f, 0.05f);
     y += step;
-    plain_006C4818(&categories[3], func_00381FF0(D_001DE008_sda[2]), x, y, 0.4f, 0.05f);
+    plain_006C4818(&categories[3], text_get(mp_stats_tab_labels[2]), x, y, 0.4f, 0.05f);
     y += step;
-    plain_006C4818(&categories[4], func_00381FF0(D_001DE008_sda[3]), x, y, 0.4f, 0.05f);
+    plain_006C4818(&categories[4], text_get(mp_stats_tab_labels[3]), x, y, 0.4f, 0.05f);
     y += step;
-    plain_006C4818(&categories[5], func_00381FF0(D_001DE008_sda[4]), x, y, 0.4f, 0.05f);
+    plain_006C4818(&categories[5], text_get(mp_stats_tab_labels[4]), x, y, 0.4f, 0.05f);
     y += step;
-    plain_006C4818(&categories[6], func_00381FF0(D_001DE008_sda[5]), x, y, 0.4f, 0.05f);
+    plain_006C4818(&categories[6], text_get(mp_stats_tab_labels[5]), x, y, 0.4f, 0.05f);
     y += step;
-    plain_006C4818(&categories[7], func_00381FF0(D_001DE008_sda[6]), x, y, 0.4f, 0.05f);
+    plain_006C4818(&categories[7], text_get(mp_stats_tab_labels[6]), x, y, 0.4f, 0.05f);
     y += step;
-    list_006C4818(&statList, D_00249758, 0.37f, 0.67f, 0.31f, 1.0f, D_00249758, rows, -1);
-    label_006C4818(&title, D_00249758, 0.3f, 0.18f, 0.4f, 0.05f, D_00249758);
-    box_006C4818(&box0, D_00249758, D_001DDF18_sda, D_001DDF1C_sda, D_001DDF20_sda, D_001DDF24_sda, 6);
-    box_006C4818(&box1, D_00249758, D_001DDF28_sda, D_001DDF2C_sda, D_001DDF30_sda, D_001DDF34_sda, 0x49);
-    label_006C4818(&captions[0], D_00249758, 0.71f, 0.18f, 0.2f, 0.05f, func_00381FF0(0xF89));
-    label_006C4818(&captions[1], D_00249758, 0.893f, 0.18f, 0.2f, 0.05f, func_00381FF0(0x133F));
-    label_006C4818(&captions[2], D_00249758, 0.71f, 0.23f, 0.2f, 0.05f, D_00249758);
-    label_006C4818(&captions[3], D_00249758, 0.515f, 0.77f, 0.2f, 0.05f, D_00249758);
-    label_006C4818(&captions[4], D_00249758, 0.515f, 0.82f, 0.2f, 0.05f, D_00249758);
+    list_006C4818(&statList, mp_stats_blank_cell, 0.37f, 0.67f, 0.31f, 1.0f, mp_stats_blank_cell, rows, -1);
+    label_006C4818(&title, mp_stats_blank_cell, 0.3f, 0.18f, 0.4f, 0.05f, mp_stats_blank_cell);
+    box_006C4818(&box0, mp_stats_blank_cell, D_001DDF18_sda, D_001DDF1C_sda, D_001DDF20_sda, D_001DDF24_sda, 6);
+    box_006C4818(&box1, mp_stats_blank_cell, D_001DDF28_sda, D_001DDF2C_sda, D_001DDF30_sda, D_001DDF34_sda, 0x49);
+    label_006C4818(&captions[0], mp_stats_blank_cell, 0.71f, 0.18f, 0.2f, 0.05f, text_get(0xF89));
+    label_006C4818(&captions[1], mp_stats_blank_cell, 0.893f, 0.18f, 0.2f, 0.05f, text_get(0x133F));
+    label_006C4818(&captions[2], mp_stats_blank_cell, 0.71f, 0.23f, 0.2f, 0.05f, mp_stats_blank_cell);
+    label_006C4818(&captions[3], mp_stats_blank_cell, 0.515f, 0.77f, 0.2f, 0.05f, mp_stats_blank_cell);
+    label_006C4818(&captions[4], mp_stats_blank_cell, 0.515f, 0.82f, 0.2f, 0.05f, mp_stats_blank_cell);
     x = 0.523f;
     y = 0.28f;
     step = D_001DDFC8_sda;
-    plain_006C4818(&names[0], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&names[0], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&names[1], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&names[1], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&names[2], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&names[2], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&names[3], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&names[3], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&names[4], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&names[4], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&names[5], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&names[5], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&names[6], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&names[6], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&names[7], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&names[7], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&names[8], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&names[8], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&names[9], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&names[9], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
     x = 0.89f;
     y = 0.28f;
     step = D_001DDFC8_sda;
-    plain_006C4818(&values[0], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&values[0], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&values[1], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&values[1], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&values[2], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&values[2], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&values[3], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&values[3], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&values[4], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&values[4], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&values[5], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&values[5], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&values[6], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&values[6], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&values[7], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&values[7], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&values[8], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&values[8], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
-    plain_006C4818(&values[9], D_00249758, x, y, 0.2f, 0.05f);
+    plain_006C4818(&values[9], mp_stats_blank_cell, x, y, 0.2f, 0.05f);
     y += step;
     page_006C4818(&page);
     page.itemCount = 0x25;
@@ -322,7 +327,7 @@ u8 *func_L39_006C4818(s32 storage) {
     page.items[34] = &values[9];
     page.items[35] = &box0;
     page.items[36] = &box1;
-    func_L39_00689670(screen, &page);
+    mp_menu_build_items(screen, &page);
     *(s32 *)(screen + 0x2A8) = 0;
     screen[0x2B4] = 0;
     {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 typedef void (*FnVt_006C7F08)(void *, s32, s32);
 
@@ -25,20 +26,20 @@ typedef struct {
     s32 mode;
 } CitySelectScreen;
 __asm__(".extern D_L39_00247914, 16");
-extern u8 *D_L39_00247914;
+extern u8 *mp_menu_manager;
 __asm__(".extern D_L39_00249874, 16");
-extern f32 D_L39_00249874;
-void func_L39_006C89D8(CitySelectScreen *);
-void func_L39_006C87E8(CitySelectScreen *);
-s32 func_L39_0068AEF8(CitySelectScreen *, s32);
-void func_L39_00688340(s32, s32, s32);
-void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
+extern f32 mp_city_select_row_width;
+void mp_city_select_filter(CitySelectScreen *);
+void mp_city_select_refresh(CitySelectScreen *);
+s32 mp_menu_input(CitySelectScreen *, s32);
+void level_sound_play_now(s32, s32, s32);
+void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
 /* mp_city_select_input: (screen, event) Refresh the list, draw scroll arrows and return the
  * chosen city id through the screen. Back dismisses without a selection. Return 1 for a handled
  * event, 0 otherwise. */
-s32 func_L39_006C84E8(CitySelectScreen *screen, s32 event) {
+s32 mp_city_select_input(CitySelectScreen *screen, s32 event) {
     f32 x, y, width, height;
     s32 current;
     s32 row;
@@ -49,11 +50,11 @@ s32 func_L39_006C84E8(CitySelectScreen *screen, s32 event) {
     CitySelectWidget *list;
 
     if ((u32)(screen->mode - 2) < 2) {
-        func_L39_006C89D8(screen);
+        mp_city_select_filter(screen);
     } else {
-        func_L39_006C87E8(screen);
+        mp_city_select_refresh(screen);
     }
-    if (func_L39_0068AEF8(screen, event) == 1) {
+    if (mp_menu_input(screen, event) == 1) {
         return 1;
     }
     if (event == 7) {
@@ -62,16 +63,16 @@ s32 func_L39_006C84E8(CitySelectScreen *screen, s32 event) {
             choice = list->methods->getSelection(list);
             if (choice >= 0) {
                 cityId = screen->cityIds[choice];
-                if (screen->mode == 0 || screen->mode == 3 || screen->mode == 2) *(s32 *)(D_L39_00247914 + 0x284) = 0x2C;
-                else *(s32 *)(D_L39_00247914 + 0x284) = 0x2C;
+                if (screen->mode == 0 || screen->mode == 3 || screen->mode == 2) *(s32 *)(mp_menu_manager + 0x284) = 0x2C;
+                else *(s32 *)(mp_menu_manager + 0x284) = 0x2C;
                 screen->result = cityId;
-                func_L39_00688340(4, 0, 0);
+                level_sound_play_now(4, 0, 0);
             }
             return 1;
         }
     } else if (event == 5) {
-        func_L39_00688340(0x17, 0, 0);
-        *(s32 *)(D_L39_00247914 + 0x284) = 0x2C;
+        level_sound_play_now(0x17, 0, 0);
+        *(s32 *)(mp_menu_manager + 0x284) = 0x2C;
         return 1;
     } else {
         current = screen->focus;
@@ -84,7 +85,7 @@ s32 func_L39_006C84E8(CitySelectScreen *screen, s32 event) {
                 return 0;
             }
             y = y + 0.003f;
-            func_L39_00689F00(screen, 0, 3, 3, x + 0.0f, y, D_L39_00249874, height * 0.65f, 0.04f, 1.0f);
+            mp_menu_highlight_set(screen, 0, 3, 3, x + 0.0f, y, mp_city_select_row_width, height * 0.65f, 0.04f, 1.0f);
             arrows = 3;
             row = screen->items[screen->focus]->methods->getSelection(screen->items[screen->focus]);
             last = screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1;
@@ -96,11 +97,11 @@ s32 func_L39_006C84E8(CitySelectScreen *screen, s32 event) {
             } else if (row == screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1) {
                 arrows = 1;
             }
-            func_L39_0068A2D0(screen, arrows, 3, 3, x, y);
+            mp_menu_highlight_move(screen, arrows, 3, 3, x, y);
             goto end;
         }
     }
-    func_L39_0068A2D0(screen, 0, 3, 3, 2.0f, 2.0f);
+    mp_menu_highlight_move(screen, 0, 3, 3, 2.0f, 2.0f);
 end:
     return 0;
 }

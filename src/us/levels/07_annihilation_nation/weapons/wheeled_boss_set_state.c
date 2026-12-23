@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003B37D0 (src/levels/07_annihilation_nation/L07_003AF398.c) */
-extern void func_L07_003B1F10(u8 *, s32);
+extern void wheeled_boss_set_state(u8 *, s32);
 
 /* localdecomp:start func_L07_003B1F10 */
 typedef struct Obj_3B37D0 {
@@ -33,13 +35,13 @@ typedef struct Vars_3B37D0 {
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
-extern void func_L01_00452F40(void *, s32);
+extern void moby_set_triggered(void *, s32);
 extern f32 func_0037E250(f32, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Handles entering state N for a moby: per state sets animation (moby_anim_blend), random timers
  * and speeds in its vars, and flags; e.g. state 5 picks a timer and animation 3 or 1. */
-void func_L07_003B1F10(u8 *arg0, s32 state) {
+void wheeled_boss_set_state(u8 *arg0, s32 state) {
     Obj_3B37D0 *obj = (Obj_3B37D0 *)arg0;
     Vars_3B37D0 *vars = (Vars_3B37D0 *)obj->vars;
 
@@ -75,7 +77,7 @@ void func_L07_003B1F10(u8 *arg0, s32 state) {
         vars->h660 = func_0037E1D8(0x1E) + 0x3C;
         break;
     case 7:
-        func_L01_00452F40(obj, 0);
+        moby_set_triggered(obj, 0);
         vars->b66A = 0;
         vars->fC8 = (func_0037E250(0.0f, 1.0f) + 3.0f) * 0.016666668f;
         vars->f658 = func_0037E250(0.0f, 2.0f);
@@ -92,7 +94,7 @@ void func_L07_003B1F10(u8 *arg0, s32 state) {
         vars->h660 = func_0037E1D8(0x1E) + 0x3C;
         break;
     case 10:
-        func_L01_00452F40(obj, 0);
+        moby_set_triggered(obj, 0);
         if (obj->b43 != 4) {
             func_003BE4F0(obj, 4, 0, 0);
         }
@@ -110,6 +112,6 @@ void func_L07_003B1F10(u8 *arg0, s32 state) {
         }
         break;
     }
-    func_L01_00441FB8(obj, state, -1);
+    moby_set_state(obj, state, -1);
 }
 /* localdecomp:end func_L07_003B1F10 */

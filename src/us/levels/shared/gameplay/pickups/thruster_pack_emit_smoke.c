@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_002FC3E8 (src/levels/shared/L01_002F7800.c). */
 #include "common.h"
 #include "vu0.h"
@@ -9,20 +10,20 @@ extern f32 func_0037E250(f32, f32);
 /* localdecomp:start func_L01_002FC3C0 */
 #include "vu0.h"
 #include "structs/hero.h"
-extern vu0_v4 D_001A4D30;
+extern vu0_v4 hero_carried_us;
 extern s32 D_L01_001DFBC0_002FC3C0;
 __asm__(".extern D_L01_001DFBC0_002FC3C0, 16");
-void func_L01_002FC3C0(u8 *obj) {
+void thruster_pack_emit_smoke_us(u8 *obj) {
     extern f32 func_0037E2A8(void);
     extern f32 func_00388960(f32);
     extern f32 func_00388978(f32);
     extern f32 func_0037E250(f32,f32);
     extern void func_003888C8(void *,void *,void *);
-    extern u8 *func_L01_00462FD0(void *,void *,s32,s32,s32,s32,f32);
+    extern u8 *particle_spawn_trailing_spark(void *,void *,s32,s32,s32,s32,f32);
     extern f32 func_003887C8(void *,void *);
     extern void func_00388830(void *,void *,f32);
     extern s32 func_0037E1D8(s32);
-    extern u8 *func_L01_004633E8(void *,f32,f32,f32,f32,s32,void *,s32,s32);
+    extern u8 *particle_spawn_smoke_us(void *,f32,f32,f32,f32,s32,void *,s32,s32);
     vu0_v4 velocity, pos, delta, step;
     u8 *vars=*(u8 **)(obj+0x68);
     struct Hero *hero;
@@ -34,12 +35,12 @@ void func_L01_002FC3C0(u8 *obj) {
     velocity.z=0.0f;
     velocity.z=-func_0037E250(0.01f,0.03f);
     func_003888C8(&velocity,&velocity,obj+0xC0);
-    vec_add_ba(&velocity,&velocity,&D_001A4D30);
+    vec_add_ba(&velocity,&velocity,&hero_carried_us);
     *(vu0_q *)&pos=*(vu0_q *)(obj+0x10);
-    if(*(s32 *)((u8 *)&D_001A4D30+0x2474)==128) {
-        if(D_L01_001DFBC0_002FC3C0%3==0)func_L01_00462FD0(&pos,&velocity,0x4F007FFF,0x1FFFFFFF,10,1,10000.0f);
+    if(*(s32 *)((u8 *)&hero_carried_us+0x2474)==128) {
+        if(D_L01_001DFBC0_002FC3C0%3==0)particle_spawn_trailing_spark(&pos,&velocity,0x4F007FFF,0x1FFFFFFF,10,1,10000.0f);
     } else {
-        func_L01_00462FD0(&pos,&velocity,0x4F007FFF,0x1FFFFFFF,10,1,10000.0f);
+        particle_spawn_trailing_spark(&pos,&velocity,0x4F007FFF,0x1FFFFFFF,10,1,10000.0f);
     }
     if(*(s32 *)(vars+0xC)) {
         distance=func_003887C8(vars+0x10,&pos)*0.5f;
@@ -47,7 +48,7 @@ void func_L01_002FC3C0(u8 *obj) {
         for(i=1;i<2;i++) {
             func_00388830(&step,&delta,distance*(f32)i);
             vec_add_ab(&step,&pos,&step);
-            func_L01_00462FD0(&step,&velocity,0x4F007FFF,0x1FFFFFFF,10,1,10000.0f);
+            particle_spawn_trailing_spark(&step,&velocity,0x4F007FFF,0x1FFFFFFF,10,1,10000.0f);
         }
     }
     *(s32 *)vars=func_0037E1D8(10);
@@ -63,8 +64,8 @@ void func_L01_002FC3C0(u8 *obj) {
     velocity.y=0.0f;
     func_003888C8(&velocity,&velocity,obj+0xC0);
     velocity.z=0.025f;
-    vec_add_ab(&velocity,&velocity,&D_001A4D30);
-    hero=(struct Hero *)((u8 *)&D_001A4D30-0x150);
+    vec_add_ab(&velocity,&velocity,&hero_carried_us);
+    hero=(struct Hero *)((u8 *)&hero_carried_us-0x150);
     color=0x808080;
     growth=1.075f;
     if(hero->state==8) {
@@ -78,7 +79,7 @@ void func_L01_002FC3C0(u8 *obj) {
         growth=1.037f;
     }
     {
-        particle=func_L01_004633E8(&pos,0.05f,1.01f,growth,30000.0f,6,&velocity,color,0);
+        particle=particle_spawn_smoke_us(&pos,0.05f,1.01f,growth,30000.0f,6,&velocity,color,0);
         if(particle)particle[3]=68;
     }
     if(*(s32 *)(vars+0xC)) {
@@ -90,7 +91,7 @@ void func_L01_002FC3C0(u8 *obj) {
         for(i=1;i<count;i++) {
             func_00388830(&step,&delta,distance*(f32)i);
             vec_add_ab(&step,&pos,&step);
-            particle=func_L01_004633E8(&step,0.05f,1.01f,growth,30000.0f,6,&velocity,color,0);
+            particle=particle_spawn_smoke_us(&step,0.05f,1.01f,growth,30000.0f,6,&velocity,color,0);
             if(particle)particle[3]=68;
         }
     }

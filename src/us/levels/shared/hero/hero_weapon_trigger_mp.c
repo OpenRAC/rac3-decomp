@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006606E0 (src/levels/shared/L39_0065D0A0.c) */
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_004998A0[];
-extern s32 D_L39_002412AC;
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_value_decode_table_us[];
+extern s32 frame_count_mp_us;
 
 /* localdecomp:start func_L39_0065DE08 */
-typedef struct Ent_006606E0 {
+typedef struct HeroHandSlot {
     /* 0x00 */ u8 b0;
     /* 0x01 */ u8 pad1[7];
     /* 0x08 */ s32 f8;
@@ -17,9 +19,9 @@ typedef struct Ent_006606E0 {
     /* 0x1C */ s32 f1C;
     /* 0x20 */ s32 f20;
     /* 0x24 */ u8 pad24[0x50 - 0x24];
-} Ent_006606E0;
+} HeroHandSlot;
 
-typedef struct Tab_006606E0 {
+typedef struct MpWeaponFireRow {
     /* 0x00 */ u8 pad0[0xB];
     /* 0x0B */ s8 b0B;
     /* 0x0C */ u8 pad0C[0x21 - 0xC];
@@ -27,9 +29,9 @@ typedef struct Tab_006606E0 {
     /* 0x22 */ u8 pad22[0x28 - 0x22];
     /* 0x28 */ f32 f28;
     /* 0x2C */ u8 pad2C[0x80 - 0x2C];
-} Tab_006606E0;
+} MpWeaponFireRow;
 
-typedef struct Self_006606E0 {
+typedef struct HeroHandFire {
     /* 0x000 */ u8 pad0[0x2F0];
     /* 0x2F0 */ s32 s2F0;
     /* 0x2F4 */ u8 pad2F4[0x320 - 0x2F4];
@@ -37,7 +39,7 @@ typedef struct Self_006606E0 {
     /* 0x322 */ u8 pad322[0x328 - 0x322];
     /* 0x328 */ f32 f328;
     /* 0x32C */ u8 pad32C[0x458 - 0x32C];
-    /* 0x458 */ Ent_006606E0 ent[1];
+    /* 0x458 */ HeroHandSlot ent[1];
     /* 0x4A8 */ u8 pad4A8[0x628 - 0x4A8];
     /* 0x628 */ f32 f628;
     /* 0x62C */ u8 pad62C[0x14E4 - 0x62C];
@@ -59,18 +61,18 @@ typedef struct Self_006606E0 {
     /* 0x2488 */ s16 h2488;
     /* 0x248A */ u8 pad248A[0x2534 - 0x248A];
     /* 0x2534 */ void *p2534;
-} Self_006606E0;
+} HeroHandFire;
 
-typedef union Buf_006606E0 {
+typedef union HeroFireDecodeBuf {
     u8 b[8];
     u32 w[2];
     u16 h[4];
-} Buf_006606E0;
+} HeroFireDecodeBuf;
 
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 
 static inline u32 Dec_006606E0(u8 *q) {
-    Buf_006606E0 buf;
+    HeroFireDecodeBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -87,7 +89,7 @@ static inline u32 Dec_006606E0(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -101,28 +103,28 @@ static inline s32 DecEq_006606E0(u8 *q, s32 v) {
 }
 
 __asm__(".extern D_L39_002412AC, 16");
-extern s32 D_L39_002412AC;
-extern u32 D_L39_0024BAC8;
-extern u8 D_L39_0049AB80[];
-extern u8 D_L39_0049AB81[];
-extern Tab_006606E0 D_L39_0049C950[];
+extern s32 frame_count_mp_us;
+extern u32 mp_menu_frame_count_us;
+extern u8 hero_fire_frame_decode_table_us[];
+extern u8 hero_fire_frame_spare_handle_us[];
+extern MpWeaponFireRow mp_weapon_table_us[];
 
-extern s32 func_L39_005C0F08(void *);
-extern s32 func_L39_0061E558(void *, s32);
-extern s32 func_L39_0061E688(void *, s32, s32);
-extern s32 func_L39_00646268(u8 *, s32);
-extern void func_L39_00670488(void *, s32, s32, s32, s32, s32);
+extern s32 pad_buttons_latest_mp(void *);
+extern s32 hero_ammo_mp(void *, s32);
+extern s32 hero_ammo_use_mp(void *, s32, s32);
+extern s32 hero_weapon_upgraded_mp(u8 *, s32);
+extern void gadget_event_add(void *, s32, s32, s32, s32, s32);
 
-static inline Self_006606E0 *Slot_006606E0(Self_006606E0 *s, s32 i) {
-    return (Self_006606E0 *)((u8 *)s + i * 0x50);
+static inline HeroHandFire *Slot_006606E0(HeroHandFire *s, s32 i) {
+    return (HeroHandFire *)((u8 *)s + i * 0x50);
 }
 
-static inline Tab_006606E0 *TabGet_006606E0(Self_006606E0 *s, s32 mode) {
-    Tab_006606E0 *e;
-    if (func_L39_00646268((u8 *)s, mode)) {
-        e = &D_L39_0049C950[((Tab_006606E0 *)((u8 *)D_L39_0049C950 + (mode << 7)))->b21];
+static inline MpWeaponFireRow *TabGet_006606E0(HeroHandFire *s, s32 mode) {
+    MpWeaponFireRow *e;
+    if (hero_weapon_upgraded_mp((u8 *)s, mode)) {
+        e = &mp_weapon_table_us[((MpWeaponFireRow *)((u8 *)mp_weapon_table_us + (mode << 7)))->b21];
     } else {
-        e = (Tab_006606E0 *)((u8 *)D_L39_0049C950 + (mode << 7));
+        e = (MpWeaponFireRow *)((u8 *)mp_weapon_table_us + (mode << 7));
     }
     return e;
 }
@@ -130,17 +132,17 @@ static inline Tab_006606E0 *TabGet_006606E0(Self_006606E0 *s, s32 mode) {
 static inline void Prep_006606E0(u8 *q) {
     s32 t;
     if (*q == 0) {
-        *q = ++D_L39_0049AB80[0];
+        *q = ++hero_fire_frame_decode_table_us[0];
     } else {
         t = *q;
-        *q = D_L39_0049AB81[0];
-        D_L39_0049AB81[0] = t;
+        *q = hero_fire_frame_spare_handle_us[0];
+        hero_fire_frame_spare_handle_us[0] = t;
     }
 }
 
 static inline void SetW_006606E0(u8 *q, s32 v) {
     u8 *hk = q;
-    Buf_006606E0 buf;
+    HeroFireDecodeBuf buf;
     u32 key;
     s32 k;
     s32 m;
@@ -148,23 +150,23 @@ static inline void SetW_006606E0(u8 *q, s32 v) {
     u8 *d;
 
     Prep_006606E0(q);
-    key = ((u32 *)D_L39_0049AB80)[((u32)hk * D_L39_0024BAC8) % 0x182];
+    key = ((u32 *)hero_fire_frame_decode_table_us)[((u32)hk * mp_menu_frame_count_us) % 0x182];
     k = ((u32)q - *q) & 7;
     buf.w[0] = (u32)q ^ key;
     buf.w[1] = v ^ key;
     m = *q + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        D_L39_0049AB80[m + ((k + i) & 7) * 0xC1] = *d++;
+        hero_fire_frame_decode_table_us[m + ((k + i) & 7) * 0xC1] = *d++;
     }
 }
 
-void func_L39_0065DE08(Self_006606E0 *s, s32 i) {
+void hero_weapon_trigger_mp(HeroHandFire *s, s32 i) {
     s32 mode = Slot_006606E0(s, i)->ent[0].f20;
     s32 ok;
     s32 f;
-    Tab_006606E0 *t;
-    Self_006606E0 *e;
+    MpWeaponFireRow *t;
+    HeroHandFire *e;
 
     if (i == 0) {
         if (mode != 10 && s->h320 == 0 && s->ent[0].f18 >= 5) {
@@ -175,20 +177,20 @@ void func_L39_0065DE08(Self_006606E0 *s, s32 i) {
                 DecEq_006606E0(&s->b19E4, 0x64) || s->h2488 != 0) {
                 f = 1;
             }
-            if (f == 0 && (func_L39_005C0F08(s->p2534) & (e = Slot_006606E0(s, i))->ent[0].f8) != 0) {
+            if (f == 0 && (pad_buttons_latest_mp(s->p2534) & (e = Slot_006606E0(s, i))->ent[0].f8) != 0) {
                 ok = 1;
-                if (func_L39_0061E558(s, mode)) {
+                if (hero_ammo_mp(s, mode)) {
                     if (e->ent[0].b0 == 0) {
                         e->ent[0].b0 = 1;
-                        func_L39_00670488(&s->b1A40, 1, -1, -1, 0, 0);
+                        gadget_event_add(&s->b1A40, 1, -1, -1, 0, 0);
                     }
                 } else if (e->ent[0].b0 == 1) {
                     e->ent[0].b0 = 0;
-                    func_L39_00670488(&s->b1A40, 2, -1, -1, 0, 0);
+                    gadget_event_add(&s->b1A40, 2, -1, -1, 0, 0);
                 }
             } else if (Slot_006606E0(s, i)->ent[0].b0 == 1) {
                 Slot_006606E0(s, i)->ent[0].b0 = 0;
-                func_L39_00670488(&s->b1A40, 2, -1, -1, 0, 0);
+                gadget_event_add(&s->b1A40, 2, -1, -1, 0, 0);
             }
             if (f != 0) {
                 return;
@@ -221,18 +223,18 @@ void func_L39_0065DE08(Self_006606E0 *s, s32 i) {
                  s->b1A07 == 0) ||
                 (DecEq_006606E0(&s->b19E4, 0x22) && 20.0f < s->f628)) {
                 t = TabGet_006606E0(s, mode);
-                if ((t->b0B == 0 && func_L39_0061E558(s, -1)) || func_L39_0061E688(s, -1, 1)) {
-                    func_L39_00670488(&s->b1A40, 8, -1, -1, 0, 0);
+                if ((t->b0B == 0 && hero_ammo_mp(s, -1)) || hero_ammo_use_mp(s, -1, 1)) {
+                    gadget_event_add(&s->b1A40, 8, -1, -1, 0, 0);
                     t = TabGet_006606E0(s, mode);
                     if (t->b0B == 0) {
                         s->ent[0].b11 = 0x14;
                     }
                 } else {
-                    func_L39_00670488(&s->b1A40, 4, -1, -1, 0, 0);
+                    gadget_event_add(&s->b1A40, 4, -1, -1, 0, 0);
                 }
                 t = TabGet_006606E0(s, mode);
                 s->f328 = 1.0f / t->f28;
-                SetW_006606E0(&s->b1A42[mode], D_L39_002412AC);
+                SetW_006606E0(&s->b1A42[mode], frame_count_mp_us);
             }
         }
     }

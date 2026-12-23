@@ -1,8 +1,10 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00391BD0 (src/levels/shared/L01_003916E8.c). */
 #include "common.h"
-extern u8 D_L01_002C5640[];
-extern u8 D_001A4BE0[];
-extern u8 D_001425C0[];
+extern u8 weapon_table_l01_us[];
+extern u8 hero_us[];
+extern u8 item_weapon_rows_us[];
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -17,26 +19,26 @@ typedef struct {
     s32 f30, f34, color, life, start;
     u8 *owner;
     s32 f48, f4C;
-} Effect_00391BD0;
-extern Effect_00391BD0 D_L01_0029F260[];
-extern u8 D_001A4BE0[];
-extern u8 D_001425C0[];
-extern u8 D_L01_002C5640[];
-void func_L01_003907A0(u8 *obj, Q_00391BD0 *pos, s32 kind)
+} WeaponUpgradeGlow;
+extern WeaponUpgradeGlow weapon_upgrade_fx_glows_us[];
+extern u8 hero_us[];
+extern u8 item_weapon_rows_us[];
+extern u8 weapon_table_l01_us[];
+void weapon_upgrade_fx_glow_spawn_us(u8 *obj, Q_00391BD0 *pos, s32 kind)
 {
     extern f32 func_0037E250(f32, f32);
     extern s32 func_0037E208(s32, s32);
     extern f32 func_0037E2A8(void);
-    extern f32 func_L01_00440918(f32, f32);
+    extern f32 rand_range_signed(f32, f32);
     s32 *vars = *(s32 **)(obj + 0x68);
-    u8 *base = (u8 *)D_L01_0029F260;
-    u8 *hero = D_001A4BE0;
-    u8 *map = D_001425C0;
-    u8 *weapons = D_L01_002C5640;
+    u8 *base = (u8 *)weapon_upgrade_fx_glows_us;
+    u8 *hero = hero_us;
+    u8 *map = item_weapon_rows_us;
+    u8 *weapons = weapon_table_l01_us;
     s32 i;
-    Effect_00391BD0 *p;
+    WeaponUpgradeGlow *p;
     for (i = 0; i < 128; ++i) {
-        p = (Effect_00391BD0 *)(i * 80 + base);
+        p = (WeaponUpgradeGlow *)(i * 80 + base);
         if (p->owner == 0) {
             p->owner = obj;
             p->f30 = kind;
@@ -54,7 +56,7 @@ void func_L01_003907A0(u8 *obj, Q_00391BD0 *pos, s32 kind)
             p->life = (func_0037E208(25, 40));
             p->start = p->life;
             p->f2C = func_0037E2A8();
-            p->f28 = func_L01_00440918(180.0f, 360.0f) * 0.017453292f * 0.0166666675f;
+            p->f28 = rand_range_signed(180.0f, 360.0f) * 0.017453292f * 0.0166666675f;
             ++*vars;
             break;
         }

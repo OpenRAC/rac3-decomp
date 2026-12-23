@@ -1,19 +1,23 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_23.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     u8 p0[0x34];
     u16 h34;
     u8 p36[0x66];
     s32 w9C;
-} M_004CF590;
+} EnterBodyMoby;
 typedef struct {
     u8 p0[0x1A0];
     s32 w1A0;
-} P_004CF590;
+} EnterBodyPad;
 typedef struct {
     u8 p0[0xBF4];
-    M_004CF590 *wBF4;
-    M_004CF590 *wBF8;
+    EnterBodyMoby *wBF4;
+    EnterBodyMoby *wBF8;
     u8 pBFC[4];
     f32 fC00;
     f32 fC04;
@@ -28,7 +32,7 @@ typedef struct {
     u8 p1A88[0x108];
     u8 a1B90[0x150];
     u8 a1CE0[0x8E0];
-    M_004CF590 *w25C0;
+    EnterBodyMoby *w25C0;
     u8 p25C4[0x20];
     u8 b25E4;
     u8 p25E5;
@@ -37,80 +41,80 @@ typedef struct {
     s32 w2850;
     s32 w2854;
     u16 h2858;
-} G_004CF590;
+} HeroEnterBody;
 
 /* localdecomp:start func_L23_004CF590 */
 /* Ps2EeAs only uses $gp for this if it knows the size before the use. */
 __asm__(".extern D_001DBD18, 4");
-extern G_004CF590 D_001A4BE0;
-extern P_004CF590 *D_001D52FC;
-extern s32 D_001D545C;
-extern s32 D_001D4BA0;
-extern f32 D_001DBD18;
-extern void func_00394F48();
-extern void func_00394F90();
-extern void func_00395478();
-extern void func_00393348(s32, s32, void *, void *, void *, s32, s32);
-extern void func_L01_0041C828(s32);
-extern void func_L01_00425FE0(s32);
-extern void func_L01_0044E740(void *);
-extern void func_L01_004436F4(void *);
-extern void func_L01_004E04E8(void);
-extern void func_L01_004E1560(void);
-extern void func_L01_004E2ED0(void);
-extern void func_L01_004EAA80(void);
-extern void func_L01_004ED188(void);
-extern void func_L01_0050FDD8(s32, s32);
-extern void func_L01_0050FED0(void);
-extern void func_L01_005108C0(s32);
-extern void func_L23_004CF810(s32);
-extern void func_L23_004D0308(s32);
-extern void func_L23_004E3428(s32, s32);
+extern HeroEnterBody hero;
+extern EnterBodyPad *hero_pad;
+extern s32 level_current;
+extern s32 clank_texture_state;
+extern f32 giant_clank_eye_height_holostar;
+extern void clank_ring_init();
+extern void clank_ring_update();
+extern void clank_ring_draw();
+extern void front_hud_widget_set(s32, s32, void *, void *, void *, s32, s32);
+extern void hud_run_slot_callback(s32);
+extern void clank_texture_load(s32);
+extern void clear_moby_transform_history(void *);
+extern void moby_env_transition_apply(void *);
+extern void hero_joint_springs_reset(void);
+extern void hero_sounds_stop(void);
+extern void hero_scale_update(void);
+extern void hero_fire_stop(void);
+extern void hand_slots_update(void);
+extern void hero_anim_cut(s32, s32);
+extern void hero_clear_queued_sequence(void);
+extern void set_hero_item_moby_flag_bit0(s32);
+extern void hero_leave_body(s32);
+extern void hero_collision_size_update(s32);
+extern void hero_change_state_holostar_clank(s32, s32);
 
 /* Switches control to another body: `body_kind` is the body kind, `moby` the moby to control and
    `state` the state to start in. It leaves any current body first; does nothing if that kind is
    already active. */
-void func_L23_004CF590(s32 body_kind, s32 state, M_004CF590 *moby) {
-    G_004CF590 *hero = &D_001A4BE0;
+void hero_enter_body(s32 body_kind, s32 state, EnterBodyMoby *moby) {
+    HeroEnterBody *ratchet = &hero;
 
-    if (hero->b25E4 != body_kind) {
-        if (hero->b25E4 != 0) {
-            func_L23_004CF810(0);
+    if (ratchet->b25E4 != body_kind) {
+        if (ratchet->b25E4 != 0) {
+            hero_leave_body(0);
         }
         moby->h34 &= 0xFFBE;
-        func_L01_004EAA80();
-        hero->b25E6 = 1;
-        func_L01_004ED188();
-        hero->w25C0 = hero->wBF8;
-        func_L01_0044E740(hero->a1B90);
-        func_L01_0044E740(hero->a1CE0);
-        hero->w25C0->w9C = -1;
-        func_L01_005108C0(1);
-        func_L01_004E1560();
-        func_L01_004E04E8();
-        hero->b25E4 = body_kind;
-        hero->wBF4 = moby;
-        hero->w25C0 = moby;
-        if (hero->b25E4 == 2) {
-            hero->f16CC = D_001DBD18;
+        hero_fire_stop();
+        ratchet->b25E6 = 1;
+        hand_slots_update();
+        ratchet->w25C0 = ratchet->wBF8;
+        clear_moby_transform_history(ratchet->a1B90);
+        clear_moby_transform_history(ratchet->a1CE0);
+        ratchet->w25C0->w9C = -1;
+        set_hero_item_moby_flag_bit0(1);
+        hero_sounds_stop();
+        hero_joint_springs_reset();
+        ratchet->b25E4 = body_kind;
+        ratchet->wBF4 = moby;
+        ratchet->w25C0 = moby;
+        if (ratchet->b25E4 == 2) {
+            ratchet->f16CC = giant_clank_eye_height_holostar;
         }
-        if (hero->b25E4 == 1) {
-            hero->f16CC = 1.1f;
-            if (D_001D52FC->w1A0 & 0x10) {
-                func_00393348(0x23, 0, func_00394F48, func_00394F90, func_00395478, 0, 0);
-                func_L01_0041C828(3);
+        if (ratchet->b25E4 == 1) {
+            ratchet->f16CC = 1.1f;
+            if (hero_pad->w1A0 & 0x10) {
+                front_hud_widget_set(0x23, 0, clank_ring_init, clank_ring_update, clank_ring_draw, 0, 0);
+                hud_run_slot_callback(3);
             }
         }
-        func_L23_004D0308(1);
+        hero_collision_size_update(1);
         {
-            G_004CF590 *hero_again = &D_001A4BE0;
+            HeroEnterBody *hero_again = &hero;
 
             hero_again->w25C0->h34 |= 6;
             hero_again->fC00 = 1.0f;
             hero_again->fC04 = 1.0f;
-            func_L01_0050FED0();
-            func_L01_004436F4(hero_again->w25C0);
-            func_L01_004E2ED0();
+            hero_clear_queued_sequence();
+            moby_env_transition_apply(hero_again->w25C0);
+            hero_scale_update();
             switch (body_kind) {
             case 1:
                 hero_again->h2858 = *(u16 *)&hero_again->w2850;
@@ -120,10 +124,10 @@ void func_L23_004CF590(s32 body_kind, s32 state, M_004CF590 *moby) {
                 }
                 hero_again->w1A50 = 0;
                 hero_again->w1A58 = 0;
-                if (D_001D545C == 0x17 && D_001D4BA0 != body_kind) {
-                    func_L01_00425FE0(1);
+                if (level_current == 0x17 && clank_texture_state != body_kind) {
+                    clank_texture_load(1);
                 }
-                func_L01_0050FDD8(0x14, 0);
+                hero_anim_cut(0x14, 0);
                 break;
             case 2:
                 hero_again->w1A84 = 0x5DC;
@@ -131,7 +135,7 @@ void func_L23_004CF590(s32 body_kind, s32 state, M_004CF590 *moby) {
             case 3:
                 break;
             }
-            func_L23_004E3428(state, 2);
+            hero_change_state_holostar_clank(state, 2);
         }
     }
 }

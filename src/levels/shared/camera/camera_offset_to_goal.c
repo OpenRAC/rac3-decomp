@@ -1,52 +1,53 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     u8 pad[1120];
 } Ent1120;
 typedef int q128 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x120]; f32 x120[3]; } V_3E3730;
-typedef struct { u8 pad[0x70]; V_3E3730 *x70; } O_3E3730;
+typedef struct { u8 pad[0x120]; f32 x120[3]; } SpringFollowData;
+typedef struct { u8 pad[0x70]; SpringFollowData *x70; } SpringCameraObject;
 typedef struct {
     u8 pad[80];
     u8 *p50;
     u8 pad2[1036];
-} Entry_3E6C58;
+} CameraCurrentView;
 typedef struct {
     u8 pad[80];
     u8 *p50;
     u8 pad2[1036];
-} Entry_3E6CA8;
+} CameraClaimView;
 typedef struct {
     u8 pad[28];
     u8 *p1C;
-} M_3E6CA8;
+} CameraClaimRecord;
 typedef struct {
     u8 pad[80];
     u8 *p;
     u8 pad2[1120 - 84];
-} S_003E7430;
+} CameraTurnSlot;
 typedef struct {
     u8 pad[588];
     s32 v;
     u8 pad2[1120 - 592];
-} Unk003E8810;
+} CameraRequestView;
 typedef int s128_003E8C50 __attribute__((mode(TI)));
 typedef struct {
     u8 pad[512];
     u8 data[48];
     s128_003E8C50 q;
     u8 pad2[1120 - 576];
-} Slot_003E8C50;
+} CameraSavedPoseView;
 typedef struct {
     u8 pad[56];
     u8 a38[4];
     u8 a3C[4];
-} Base_003E8C50;
+} LookRestoreFlags;
 typedef struct {
     u8 pad[28];
-    Base_003E8C50 *p;
-} Ent_003E8C50;
+    LookRestoreFlags *p;
+} CameraInstancePvarsEntry;
 typedef struct {
     u8 pad[48];
     s128_003E8C50 q30;
@@ -58,11 +59,11 @@ typedef struct {
     s16 h84;
     u8 pad5[14];
     s32 f94;
-} Obj_003E8C50;
+} CameraObject;
 typedef int u128_3E8D18 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x200]; u8 x200[0x30]; u128_3E8D18 x230; u8 pad240[0x2A0 - 0x240]; s16 x2A0; u8 pad2A2[0x2C0 - 0x2A2]; f32 x2C0; u8 pad2C4[1120 - 0x2C4]; } E_3E8D18;
-typedef struct { u8 pad[0x25E5]; u8 x25E5; } G_3E8D18;
-typedef struct { u8 pad[0x30]; u128_3E8D18 x30; u8 pad40[0x94 - 0x40]; s32 x94; } O_3E8D18;
+typedef struct { u8 pad[0x200]; u8 x200[0x30]; u128_3E8D18 x230; u8 pad240[0x2A0 - 0x240]; s16 x2A0; u8 pad2A2[0x2C0 - 0x2A2]; f32 x2C0; u8 pad2C4[1120 - 0x2C4]; } CameraLookBlendView;
+typedef struct { u8 pad[0x25E5]; u8 x25E5; } LookHeroView;
+typedef struct { u8 pad[0x30]; u128_3E8D18 x30; u8 pad40[0x94 - 0x40]; s32 x94; } LookCameraPoseView;
 typedef struct {
     u8 pad0[292];
     s32 w124;
@@ -75,18 +76,18 @@ typedef struct {
     u8 pad2BC[712 - 700];
     f32 f2C8;
     u8 pad2CC[1120 - 716];
-} Entry_3E92A8;
+} CameraBlendRates;
 typedef int u128_003E94A0 __attribute__((mode(TI)));
-typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } Slot_003E94A0;
+typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } CameraScriptedPositionView;
 typedef int u128_003E9510 __attribute__((mode(TI)));
-typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } Slot_003E9510;
+typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } CameraScriptedAnglesView;
 
 typedef struct {
     u8 pad[0x70];
     u8 *x70;
     u8 pad2[0x86 - 0x74];
     s16 h86;
-} Q_003E8F20;
+} ArmSweepCamera;
 
 typedef struct {
     u8 pad00[0x10];
@@ -96,22 +97,22 @@ typedef struct {
     f32 f1C;
     u8 pad20[4];
     f32 f24;
-} Input_003E92F8;
+} CameraStickState;
 typedef struct {
     u8 pad00[0x134];
     f32 *p134;
-} Ent_003E92F8;
+} CameraStickHeroView;
 typedef struct {
     u8 pad00[0x60];
     u16 count;
     u8 pad62[2];
     u32 best;
     u32 flags;
-} Counter_003E92F8;
+} CameraStickStats;
 typedef struct {
     s32 v;
     u8 pad[0x1C];
-} Pad_003E92F8;
+} CameraOptionRow;
 
 typedef struct {
     u8 pad0[0x24C];
@@ -128,7 +129,7 @@ typedef struct {
     f32 f2C8;
     f32 f2CC;
     u8 pad4[1120 - 0x2D0];
-} Ent_003EB200;
+} CameraLookEndView;
 
 /* localdecomp:start func_L01_003E5638 */
 #include "vu0.h"
@@ -147,8 +148,8 @@ static __inline__ void store_003E5638(void *d, vu0_q q) {
 
 /* Writes the offset vector at src plus a base point to dst: the hero's position in vertical mode
    1, otherwise the camera's follow point. Returns 0 for modes 3 to 7, else 1. */
-s32 func_L01_003E5638(u8 *camera, s32 offset, void *dst, s32 mode) {
-    vu0_v4 hero_position;
+s32 camera_offset_to_goal(u8 *camera, s32 offset, void *dst, s32 mode) {
+    vu0_v4 ratchet_position;
     vu0_q base_point, sum;
     vu0_v4 *follow_point = (vu0_v4 *)(*(u8 **)(camera + 0x70) + 0x60);
     s32 result = 1;
@@ -177,9 +178,9 @@ s32 func_L01_003E5638(u8 *camera, s32 offset, void *dst, s32 mode) {
     }
     case 1: {
         vu0_q a;
-        func_L01_003E4028(camera, (u128_t *)&hero_position);
+        camera_hero_position(camera, (u128_t *)&ratchet_position);
         __asm__("lqc2 %0, %1" : "=j"(a) : "m"(*(vu0_v4 *)offset));
-        __asm__("lqc2 %0, %1" : "=j"(base_point) : "m"(hero_position));
+        __asm__("lqc2 %0, %1" : "=j"(base_point) : "m"(ratchet_position));
         sum = add_003E5638(a, base_point);
         store_003E5638(dst, sum);
         break;

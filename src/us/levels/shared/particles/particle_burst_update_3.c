@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00471BF0 (src/levels/shared/L01_0046A938.c) */
 /* localdecomp:start func_L01_0046E4D8 */
 typedef int u128_t __attribute__((mode(TI)));
 extern u8 *D_L01_002212B0[];
-extern u8 *func_L01_0045E438(s32);
+extern u8 *particle_alloc(s32);
 extern float func_0037E250(float, float);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
@@ -14,8 +15,8 @@ extern float func_003BE7F0(void *, float, s32, s32);
 /* Allocates a particle (type 0x66) at the given position and velocity with the given lifetime, a
  * random size and speed, and a ground height from ground_height_below; returns it, or 0 when none
  * is free. */
-u8 *func_L01_0046E4D8(u128_t *position, u128_t *velocity, s32 lifetime) {
-    u8 *particle = func_L01_0045E438(0x66);
+u8 *particle_spawn_ash_flake_us(u128_t *position, u128_t *velocity, s32 lifetime) {
+    u8 *particle = particle_alloc(0x66);
     u8 *motion;
     u8 *pos;
     if (particle) {

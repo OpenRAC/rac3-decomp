@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0046E1B8 (src/levels/shared/L01_0046A938.c). */
 #include "common.h"
 #include "vu0.h"
@@ -50,21 +52,21 @@ typedef struct {
     s16 h8;
     s16 hA;
     s32 wC;
-} Cfg_0046E1B8;
+} JetPuffConfig;
 
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 b20;
-} Target_0046E1B8;
+} JetPuffOwner;
 
 typedef struct {
     f32 f0;
     f32 f4;
     f32 f8;
-    Target_0046E1B8 *target;
+    JetPuffOwner *target;
     f32 vx, vy, vz;
-    Cfg_0046E1B8 *cfg;
+    JetPuffConfig *cfg;
 } Sub_0046E1B8;
 
 typedef struct {
@@ -76,18 +78,18 @@ typedef struct {
     f32 fC;
     vu0_v4 pos;
     Sub_0046E1B8 sub;
-} Obj_0046E1B8;
+} JetPuffParticle;
 
-extern s32 D_L01_001D6694;
+extern s32 game_mode_current_us;
 extern void func_003886E8(void *, void *, f32);
 extern void func_003888C8(void *, void *, void *);
 extern void func_003C7CE0(Obj *);
 extern s32 func_L01_00444338(s32, s32, f32);
 extern s32 func_003883C8(s16 *);
 
-void func_L01_0046AB08(Obj_0046E1B8 *obj) {
+void particle_jet_update_us(JetPuffParticle *obj) {
     Sub_0046E1B8 *sub = &obj->sub;
-    Cfg_0046E1B8 *cfg;
+    JetPuffConfig *cfg;
     vu0_v4 v0;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -103,7 +105,7 @@ void func_L01_0046AB08(Obj_0046E1B8 *obj) {
         sub->f0 = v0.x;
         sub->f4 = v0.y;
         sub->f8 = v0.z;
-        if (D_L01_001D6694 == 0 && sub->target != 0) {
+        if (game_mode_current_us == 0 && sub->target != 0) {
             if (sub->target->b20 == 0xFE) {
                 goto kill;
             }

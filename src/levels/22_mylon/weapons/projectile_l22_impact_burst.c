@@ -1,24 +1,28 @@
 #include "common.h"
+#include "names/levels/data_22.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_22.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L22_00343800 */
-extern vu0_v4 D_L22_001E2A80;
-extern u8 D_L22_001D66B0[8];
+extern vu0_v4 guise_talk_camera_points;
+extern u8 zero_vector[8];
 extern u8 *D_L22_0021FFAC[];
-extern f32 func_0038D160(f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern void func_003C5180(void *, void *, s32);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_L01_00443A18(f32, f32);
-extern u8 *func_L01_004669B0(void *, f32, f32, f32, f32, s32, void *, u32, s32);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_00382760(void *, f32, f32, f32);
-extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern s32 func_00382468(s32);
+extern f32 fast_atan2(f32, f32);
+extern f32 rand_range(f32, f32);
+extern void gravity_direction(void *, void *, s32);
+extern void vec_scale(void *, void *, f32);
+extern f32 rand_range_signed(f32, f32);
+extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern f32 angle_add(f32, f32);
+extern void dir_from_angles(void *, f32, f32, f32);
+extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern s32 rand_below(s32);
 
 /* Spawns an explosion burst of 20 smoke puffs and ember sparks at pos, thrown away from a fixed
    target; with big set to 1 it also adds two glare sprites. */
-void func_L22_00343800(vu0_v4 *pos, s32 unused, s32 big) {
+void projectile_l22_impact_burst(vu0_v4 *pos, s32 unused, s32 big) {
     vu0_v4 away;
     vu0_v4 vel;
     vu0_v4 jitter_dir;
@@ -33,18 +37,18 @@ void func_L22_00343800(vu0_v4 *pos, s32 unused, s32 big) {
     u8 *particle;
     u8 *particle_data;
 
-    vec_sub_ab(&away, &D_L22_001E2A80, pos);
-    heading = func_0038D160(away.x, away.y);
+    vec_sub_ab(&away, &guise_talk_camera_points, pos);
+    heading = fast_atan2(away.x, away.y);
     for (i = 0; i < 20; i++) {
-        speed = func_003824E0(0.2f, 3.0f);
-        func_003C5180(pos, &jitter_dir, 1);
-        func_0038CE20(&vel, &jitter_dir, -(speed * 0.020000001f));
-        color_seed = func_L01_00443A18(1.0f, 2.0f);
-        size = func_003824E0(0.3f, 0.75f) * 210000.0f;
-        spawn_pos.x = pos->x + func_L01_00443A18(0.0f, 0.2f);
-        spawn_pos.y = pos->y + func_L01_00443A18(0.0f, 0.2f);
-        spawn_pos.z = pos->z + func_L01_00443A18(0.0f, 0.2f);
-        particle = func_L01_004669B0(&spawn_pos, 0.0f, 1.0f, 1.01f, size, color_seed, &vel, 0x7F202020, 1);
+        speed = rand_range(0.2f, 3.0f);
+        gravity_direction(pos, &jitter_dir, 1);
+        vec_scale(&vel, &jitter_dir, -(speed * 0.020000001f));
+        color_seed = rand_range_signed(1.0f, 2.0f);
+        size = rand_range(0.3f, 0.75f) * 210000.0f;
+        spawn_pos.x = pos->x + rand_range_signed(0.0f, 0.2f);
+        spawn_pos.y = pos->y + rand_range_signed(0.0f, 0.2f);
+        spawn_pos.z = pos->z + rand_range_signed(0.0f, 0.2f);
+        particle = particle_spawn_smoke(&spawn_pos, 0.0f, 1.0f, 1.01f, size, color_seed, &vel, 0x7F202020, 1);
         if (particle != 0) {
             particle[3] = 0x44;
             *(s16 *)(particle + 0xA) = 0x4B;
@@ -55,22 +59,22 @@ void func_L22_00343800(vu0_v4 *pos, s32 unused, s32 big) {
             particle_data[0xA] = 0x30;
             particle_data[0xB] = particle[0xA];
         }
-        speed = func_003824E0(1.0f, 2.0f);
-        tilt = func_003824E0(0.0f, 1.3962634f);
-        yaw = func_0038DAB8(heading, func_L01_00443A18(0.0f, 1.3962634f));
-        func_00382760(&vel, speed * 0.020000001f, yaw, tilt);
-        spawn_pos.x = pos->x + func_L01_00443A18(0.0f, 0.1f);
-        spawn_pos.y = pos->y + func_L01_00443A18(0.0f, 0.1f);
-        spawn_pos.z = pos->z + func_L01_00443A18(0.0f, 0.1f);
-        func_L01_0046A610(&spawn_pos, &vel, 0x19, 0x7F, 0x7F7F7F, color_seed, func_003824E0(0.1f, 0.5f) * 210000.0f, 500.0f, 1.0f, 0.0f, 1.0f);
+        speed = rand_range(1.0f, 2.0f);
+        tilt = rand_range(0.0f, 1.3962634f);
+        yaw = angle_add(heading, rand_range_signed(0.0f, 1.3962634f));
+        dir_from_angles(&vel, speed * 0.020000001f, yaw, tilt);
+        spawn_pos.x = pos->x + rand_range_signed(0.0f, 0.1f);
+        spawn_pos.y = pos->y + rand_range_signed(0.0f, 0.1f);
+        spawn_pos.z = pos->z + rand_range_signed(0.0f, 0.1f);
+        particle_spawn_ember(&spawn_pos, &vel, 0x19, 0x7F, 0x7F7F7F, color_seed, rand_range(0.1f, 0.5f) * 210000.0f, 500.0f, 1.0f, 0.0f, 1.0f);
     }
     if (big == 1) {
-        color_seed = func_00382468(0xFF);
-        particle = func_L01_0046A610(pos, D_L22_001D66B0, 4, 0x7F, 0x207080, color_seed, 525000.0f, 0.0f, 1.0f, 0.0f, 1.0f);
+        color_seed = rand_below(0xFF);
+        particle = particle_spawn_ember(pos, zero_vector, 4, 0x7F, 0x207080, color_seed, 525000.0f, 0.0f, 1.0f, 0.0f, 1.0f);
         if (particle != 0) {
             particle[2] = *D_L22_0021FFAC[0];
         }
-        particle = func_L01_0046A610(pos, D_L22_001D66B0, 4, 0x7F, 0x207080, (color_seed + 0x80) & 0xFF, 525000.0f, 0.0f, 1.0f, 0.0f, 1.0f);
+        particle = particle_spawn_ember(pos, zero_vector, 4, 0x7F, 0x207080, (color_seed + 0x80) & 0xFF, 525000.0f, 0.0f, 1.0f, 0.0f, 1.0f);
         if (particle != 0) {
             particle[2] = *D_L22_0021FFAC[0];
         }
@@ -91,35 +95,35 @@ typedef struct {
     f32 turn_rate;
 } S_343C18v;
 
-extern u8 D_L22_001D66B0[8];
-extern u8 *D_L22_001E9858[];
-extern vu0_v4 D_L22_001E9860[];
-extern void func_L22_00343800(vu0_v4 *, s32, s32);
-extern u8 *func_00382348(s32);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_0038CE68(void *, void *);
-extern f32 func_0038D0C8(f32);
-extern f32 func_0038DB48(f32);
-extern void func_003C4098(void *, void *, void *, f32);
-extern f32 func_0038CEA8(void *);
-extern void func_L01_00446760(void *, void *, s32, f32, void *);
-extern void func_L01_004CB320(void);
-extern void func_L01_004CB358(void);
-extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
-extern void func_L01_004AA7E8(void *, s32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern s32 func_0038CB00(void *);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382468(s32);
-extern void func_L01_00443B88(void *, f32, f32);
-extern u8 *func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern void func_003C2880(void *);
+extern u8 zero_vector[8];
+extern u8 *coll_hit_moby[];
+extern vu0_v4 coll_hit_point_mylon[];
+extern void projectile_l22_impact_burst(vu0_v4 *, s32, s32);
+extern u8 *moby_damage_record(s32);
+extern void vec_set_length(void *, void *, f32);
+extern f32 vec3_dot(void *, void *);
+extern f32 fast_asin(f32);
+extern f32 angle_wrap_front(f32);
+extern void math_lerp_vec4(void *, void *, void *, f32);
+extern f32 vec_length(void *);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
+extern void moby_list_coll_on(void);
+extern void moby_list_coll_off(void);
+extern s32 coll_line(void *, void *, s32, void *, void *);
+extern void moby_sounds_stop(void *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern s32 timer_tick_short(void *);
+extern void vec_scale(void *, void *, f32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_below(s32);
+extern void vec_random_direction_length(void *, f32, f32);
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern void moby_remove(void *);
 
 /* Update of a homing projectile: turns toward its target (dropped once dead), sweeps a collision
    line to the new position and trails flame particles. On a hit or timeout it goes to state 1,
    which removes it after a short countdown. */
-void func_L22_00343C18(u8 *moby) {
+void homing_projectile_update(u8 *moby) {
     vu0_v4 new_pos;
     vu0_v4 v10;
     vu0_v4 dir;
@@ -143,7 +147,7 @@ void func_L22_00343C18(u8 *moby) {
         *(u16 *)(moby + 0x96) += 1;
         target = pvars->target;
         if (target != 0) {
-            damage_record = func_00382348((s32)target);
+            damage_record = moby_damage_record((s32)target);
             if (target[0x20] == 0xFE) {
                 pvars->target = 0;
             } else if (target[0x20] == 0xFD) {
@@ -154,53 +158,53 @@ void func_L22_00343C18(u8 *moby) {
                 dir = *(vu0_v4 *)(target + 0x10);
                 dir.z += *(f32 *)(target + 0xC) * 0.0009765625f;
                 vec_sub_ba(&dir, &dir, moby + 0x10);
-                func_0038CF68(&dir, &dir, 1.0f);
-                func_0038CF68(&v10, pvars, 1.0f);
-                angle = func_0038DB48(func_0038D0C8(func_0038CE68(&dir, &v10)) + 1.5707964f);
+                vec_set_length(&dir, &dir, 1.0f);
+                vec_set_length(&v10, pvars, 1.0f);
+                angle = angle_wrap_front(fast_asin(vec3_dot(&dir, &v10)) + 1.5707964f);
                 blend = 1.0f;
                 if (pvars->turn_rate < angle) {
                     blend = pvars->turn_rate / angle;
                 }
-                func_003C4098(&dir, &v10, &dir, blend);
-                func_0038CF68(pvars, &dir, func_0038CEA8(pvars));
+                math_lerp_vec4(&dir, &v10, &dir, blend);
+                vec_set_length(pvars, &dir, vec_length(pvars));
             }
         }
         vec_add_ba(&new_pos, moby + 0x10, pvars);
         if (pvars->trail_length < 12) {
             pvars->trail_length++;
         }
-        func_L01_00446760(damage_info, moby, 0x10001, pvars->damage, D_L22_001D66B0);
+        damage_info_fill(damage_info, moby, 0x10001, pvars->damage, zero_vector);
         owner = pvars->owner;
-        func_L01_004CB320();
-        hit = func_003D3CB0(moby + 0x10, &new_pos, 0, owner, damage_info);
+        moby_list_coll_on();
+        hit = coll_line(moby + 0x10, &new_pos, 0, owner, damage_info);
         if (hit != 0) {
-            hit_moby = D_L22_001E9858[0];
+            hit_moby = coll_hit_moby[0];
             /* Hitting a Holo Shield (class 0x186D) puts it in its hit reaction state. */
             if (hit_moby != 0 && *(s16 *)(hit_moby + 0xAA) == 0x186D && hit_moby[0x20] != 2 && hit_moby[0x20] != 5) {
                 hit_moby[0x20] = 4;
             }
         }
-        func_L01_004CB358();
+        moby_list_coll_off();
         if (hit != 0) {
             *(s32 *)(moby + 0x98) = 0;
             *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(moby, 1);
-            func_L01_004450F0(moby, 1, -1);
-            func_L22_00343800(D_L22_001E9860, 0xA, 1);
-        } else if (func_0038CB00(&pvars->lifetime) != 0) {
+            moby_sounds_stop(moby, 1);
+            moby_set_state(moby, 1, -1);
+            projectile_l22_impact_burst(coll_hit_point_mylon, 0xA, 1);
+        } else if (timer_tick_short(&pvars->lifetime) != 0) {
             *(s32 *)(moby + 0x98) = 0;
             *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(moby, 1);
-            func_L01_004450F0(moby, 1, -1);
+            moby_sounds_stop(moby, 1);
+            moby_set_state(moby, 1, -1);
         } else {
             v10 = *(vu0_v4 *)(moby + 0x10);
-            func_0038CE20(&dir, pvars, 0.2f);
+            vec_scale(&dir, pvars, 0.2f);
             for (i = 0; i < 5; i++) {
-                sz = func_003824E0(0.1f, 0.3f) * pvars->particle_scale;
-                n = func_00382468(0xFF);
-                func_L01_00443B88(&v60, 0.0f, 0.1f);
+                sz = rand_range(0.1f, 0.3f) * pvars->particle_scale;
+                n = rand_below(0xFF);
+                vec_random_direction_length(&v60, 0.0f, 0.1f);
                 vec_add_ba(&v60, &v60, &v10);
-                func_L01_0046FB40(&v60, D_L22_001D66B0, 0xC, pvars->color, n, 0x20, 0, sz * 210000.0f, sz * 0.2f * 210000.0f, 0.0f, 0);
+                particle_spawn_flame(&v60, zero_vector, 0xC, pvars->color, n, 0x20, 0, sz * 210000.0f, sz * 0.2f * 210000.0f, 0.0f, 0);
                 vec_add_ab(&v10, &v10, &dir);
             }
         }
@@ -208,7 +212,7 @@ void func_L22_00343C18(u8 *moby) {
         break;
     case 1:
         if (--pvars->trail_length == -1) {
-            func_003C2880(moby);
+            moby_remove(moby);
         }
         break;
     }
@@ -217,25 +221,25 @@ void func_L22_00343C18(u8 *moby) {
 
 /* localdecomp:start func_L22_00344050 */
 typedef int u128_t __attribute__((mode(TI)));
-extern u8 *func_003C24B0(s32, s32);
-extern void func_L01_00456160(void *, s32);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038CED8(f32 *);
-extern u8 *func_00382348(s32);
-extern f32 D_L22_001DD0BC;
+extern u8 *moby_spawn(s32, s32);
+extern void moby_follow_parent(void *, s32);
+extern f32 fast_atan2(f32, f32);
+extern f32 vec_length_xy(f32 *);
+extern u8 *moby_damage_record(s32);
+extern f32 homing_projectile_default_scale_factor;
 __asm__(".extern D_L22_001DD0BC, 4");
 /* Spawns a homing projectile (class 0xA72) from parent at a position, aimed along a velocity,
    with the given damage, flame color, target, scale and turn rate. Returns it, or 0. */
-u8 *func_L22_00344050(s32 parent, u128_t *position, f32 *velocity, s32 damage, s32 color, s32 target, f32 scale, f32 turn_rate) {
-    u8 *moby = func_003C24B0(0xA72, 0x80);
+u8 *homing_projectile_spawn(s32 parent, u128_t *position, f32 *velocity, s32 damage, s32 color, s32 target, f32 scale, f32 turn_rate) {
+    u8 *moby = moby_spawn(0xA72, 0x80);
     u8 *pvars;
     u8 *damage_record;
     if (moby != 0) {
         pvars = *(u8 **)(moby + 0x68);
-        func_L01_00456160(moby, parent);
+        moby_follow_parent(moby, parent);
         *(u128_t *)(moby + 0x10) = *position;
-        *(f32 *)(moby + 0xF8) = func_0038D160(velocity[0], velocity[1]);
-        *(f32 *)(moby + 0xF4) = -func_0038D160(func_0038CED8(velocity), velocity[2]);
+        *(f32 *)(moby + 0xF8) = fast_atan2(velocity[0], velocity[1]);
+        *(f32 *)(moby + 0xF4) = -fast_atan2(vec_length_xy(velocity), velocity[2]);
         *(u128_t *)pvars = *(u128_t *)velocity;
         *(u16 *)(pvars + 0x10) = 0x4B;
         *(s32 *)(pvars + 0x14) = parent;
@@ -245,7 +249,7 @@ u8 *func_L22_00344050(s32 parent, u128_t *position, f32 *velocity, s32 damage, s
         *(u16 *)(pvars + 0x12) = 0;
         *(f32 *)(pvars + 0x20) = scale;
         if (target != 0) {
-            damage_record = func_00382348(target);
+            damage_record = moby_damage_record(target);
             if (damage_record != 0) {
                 *(u16 *)(damage_record + 0x1E) = *(u16 *)(damage_record + 0x1E) | 0x80;
                 if (damage_record[0xB] != 0) {
@@ -258,7 +262,7 @@ u8 *func_L22_00344050(s32 parent, u128_t *position, f32 *velocity, s32 damage, s
             }
         }
         if (scale == 1.0f) {
-            *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * D_L22_001DD0BC;
+            *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * homing_projectile_default_scale_factor;
         } else {
             *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * scale;
         }

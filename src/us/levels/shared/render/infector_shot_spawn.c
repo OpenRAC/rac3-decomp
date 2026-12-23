@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L01_00368F58 */
 typedef struct {
@@ -19,7 +20,7 @@ extern void *func_L01_003DE3A8(void *, void *, s32);
 
 /* Sets the owner's inner value to a random 15..45, shrinks the second vector to 0.2 of its size,
  * calls func_L01_003DE3A8 on both, and copies the owner's field 0xB8 into any result. */
-void func_L01_00368F58(Owner_L01_00368F58 *owner, void *first, void *second) {
+void infector_shot_spawn(Owner_L01_00368F58 *owner, void *first, void *second) {
     Inner_L01_00368F58 *inner = owner->inner;
     Owner_L01_00368F58 *result;
     s32 value = func_0037E208(15, 45);

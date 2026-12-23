@@ -1,6 +1,8 @@
 #include "common.h"
+#include "names/us/levels/level_08.h"
+#include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L08_0039C930 (src/levels/08_aquatos/L08_0039C930.c) */
+/* NTSC-U counterpart of `splitter_medium_upkeep` (src/levels/08_aquatos/L08_0039C930.c) */
 
 /* localdecomp:start func_U_L08_0039AF00 */
 #include "vu0.h"
@@ -9,9 +11,9 @@ extern f32 func_0037E2A8(void);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
-extern void func_L01_00467BD8(f32, f32, void *, s32, s32, s32);
+extern void particle_spawn_gas_cloud(f32, f32, void *, s32, s32, s32);
 
-void func_U_L08_0039AF00(u8 *a0)
+void splitter_large_trail_us(u8 *a0)
 {
     vu0_v4 v;
     f32 mid = 1.0f;
@@ -30,7 +32,7 @@ void func_U_L08_0039AF00(u8 *a0)
             v.y = func_00388978(ang) * r;
             v.z = 0.0f;
             vec_add_ba(&v, &v, a0 + 0x10);
-            func_L01_00467BD8(a, b, &v, 0x40005840, 0x5840, n);
+            particle_spawn_gas_cloud(a, b, &v, 0x40005840, 0x5840, n);
         }
         if (func_0037E1D8(4) == 0) {
             f32 ang, r, a, b;
@@ -45,7 +47,7 @@ void func_U_L08_0039AF00(u8 *a0)
             v.y = func_00388978(ang) * r;
             v.z = 0.0f;
             vec_add_ba(&v, &v, a0 + 0x10);
-            func_L01_00467BD8(a, b, &v, 0x30005840, 0x7040, n);
+            particle_spawn_gas_cloud(a, b, &v, 0x30005840, 0x7040, n);
         }
     }
 }

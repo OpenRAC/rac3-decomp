@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 typedef int Quad_3543C8 __attribute__((mode(TI)));
-typedef struct Obj_3543C8 {
+typedef struct DriftVehicleMoby {
     u8 pad0[0x10];
     Quad_3543C8 pos;
     u8 pad20[4];
@@ -20,8 +21,8 @@ typedef struct Obj_3543C8 {
     u8 state;
     u8 padBD[0x33];
     Quad_3543C8 pos2;
-} Obj_3543C8;
-typedef struct Vars_3543C8 {
+} DriftVehicleMoby;
+typedef struct DriftVehicleVars {
     u8 pad0[0x30];
     f32 hp;
     s16 maxhp;
@@ -33,20 +34,20 @@ typedef struct Vars_3543C8 {
     u8 pad383[0x7D];
     Quad_3543C8 q400;
     Quad_3543C8 q410;
-} Vars_3543C8;
+} DriftVehicleVars;
 
 /* localdecomp:start func_L18_00351688 */
-typedef struct G_352288 {
+typedef struct DriftHeroView {
     u8 pad0[0x19E0];
     void *x19E0;
     u8 pad19E4[0xBE0];
     s32 x25C4;
-} G_352288;
+} DriftHeroView;
 
-extern void func_L18_00350D08(void *);
-extern G_352288 D_001A4BE0;
+extern void vehicle_move_and_collide(void *);
+extern DriftHeroView hero_us;
 
-void func_L18_00351688(void *arg0) {
+void vehicle_drift_update(void *arg0) {
     u8 *v = *(u8 **)((u8 *)arg0 + 0x68);
 
     *(f32 *)(v + 0x290) = *(f32 *)(v + 0x290) - *(f32 *)(v + 0x290) * 0.0500000045f;
@@ -58,9 +59,9 @@ void func_L18_00351688(void *arg0) {
         *(f32 *)(v + 0x294) = 0.0f;
     }
     *(f32 *)(v + 0x298) -= 0.00272222236f;
-    if (D_001A4BE0.x25C4 != 0x31 || D_001A4BE0.x19E0 != arg0) {
+    if (hero_us.x25C4 != 0x31 || hero_us.x19E0 != arg0) {
         *(f32 *)(v + 0x298) -= 0.00272222236f;
     }
-    func_L18_00350D08(arg0);
+    vehicle_move_and_collide(arg0);
 }
 /* localdecomp:end func_L18_00351688 */

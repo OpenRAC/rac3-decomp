@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
-typedef struct { u32 f0; s16 f4; s16 f6; s16 f8; s16 fA; s16 fC; u8 fE[2]; } S_005C1F38;
+typedef struct { u32 f0; s16 f4; s16 f6; s16 f8; s16 fA; s16 fC; u8 fE[2]; } MpStreamChannelState;
 
 /* localdecomp:start func_L39_005BFEF0 */
 extern void func_193D98(s32);
@@ -18,7 +19,7 @@ extern void func_0039D800(s32, long);
 
 /* Updates a music stream slot: moves its state between 5, 6 and 0, pauses or resumes the stream by
  * a flag bit, and registers the ready and remaining-time callbacks while it plays. */
-void func_L39_005BFEF0(S_005C1F38 *s) {
+void stream_channel_update_mp_us(MpStreamChannelState *s) {
     s32 h;
     if (s->fA != 9 && s->f0 != 0 && s->f0 != 0xFFFFFFFF) {
         if (s->fA == 5) {

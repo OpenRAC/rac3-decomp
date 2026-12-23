@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/frontbin.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -9,7 +10,7 @@ ASM_FUNC("asm/handwritten", func_003D2C80);
 /* Writes to the first argument the point on the segment from a (second) to b (third) closest to
    the point p (fourth), and returns in f0 the unclamped position of p's projection along the
    segment (0 at a, 1 at b). */
-void func_003D2D40(void) {
+void closest_point_on_segment_vu0(void) {
     __asm__ __volatile__(
         "vaddw.xyz $vf24, $vf0, $vf0w\n"
         "lqc2 $vf1, 0($5)\n"

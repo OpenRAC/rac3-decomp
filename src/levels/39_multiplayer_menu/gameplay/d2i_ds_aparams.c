@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 typedef struct S_00504410 {
     u8 pad[0x20];
@@ -12,7 +14,7 @@ typedef struct S_00504410 {
 } S_00504410;
 
 /* localdecomp:start func_L39_005013E0 */
-typedef struct ASN1_CTX_005013E0 {
+typedef struct Asn1DecodeContext {
     u8 *p;
     s32 eos;
     s32 error;
@@ -24,13 +26,13 @@ typedef struct ASN1_CTX_005013E0 {
     u8 *q;
     u8 **pp;
     s32 line;
-} ASN1_CTX_005013E0;
+} Asn1DecodeContext;
 
-typedef struct ASN1_STRING_005013E0 {
+typedef struct Asn1String {
     s32 length;
     s32 type;
     u8 *data;
-} ASN1_STRING_005013E0;
+} Asn1String;
 
 typedef struct DSA_005013E0 {
     s32 pad0;
@@ -41,30 +43,30 @@ typedef struct DSA_005013E0 {
     void *g;
 } DSA_005013E0;
 
-extern DSA_005013E0 *func_L39_004DD808(void);
-extern s32 func_L39_004FA2A8(ASN1_CTX_005013E0 *, s64 *);
-extern void *func_L39_004F94F0(ASN1_STRING_005013E0 **, u8 **, s64);
-extern void *func_L39_004FC780(u8 *, s32, void *);
-extern void func_L39_004FA4E8(ASN1_STRING_005013E0 *);
-extern s32 func_L39_004FA228(ASN1_CTX_005013E0 *);
-extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void func_L39_004DDA88(DSA_005013E0 *);
+extern DSA_005013E0 *dsa_new(void);
+extern s32 asn1_GetSequence(Asn1DecodeContext *, s64 *);
+extern void *d2i_ASN1_INTEGER(Asn1String **, u8 **, s64);
+extern void *BN_bin2bn(u8 *, s32, void *);
+extern void ASN1_STRING_free(Asn1String *);
+extern s32 asn1_Finish(Asn1DecodeContext *);
+extern void ERR_put_error(s32, s32, s32, s32, s32);
+extern void dsa_free(DSA_005013E0 *);
 
 /* OpenSSL's d2i_DSAparams */
 /* d2i_DSAparams: Decodes DER DSA parameters: a SEQUENCE of the three INTEGERs p, q and g, into a DSA object.
  * Parameters: a is an optional in/out object, pp the in/out read pointer, length the bytes available.
  * Returns the DSA object, or 0 on error. */
-DSA_005013E0 *func_L39_005013E0(DSA_005013E0 **a, u8 **pp, s64 length) {
+DSA_005013E0 *d2i_DSAparams(DSA_005013E0 **a, u8 **pp, s64 length) {
     s32 i = 4;
-    ASN1_STRING_005013E0 *bs = 0;
+    Asn1String *bs = 0;
     DSA_005013E0 *ret = 0;
-    ASN1_CTX_005013E0 c;
+    Asn1DecodeContext c;
 
     c.pp = pp;
     c.q = *pp;
     c.error = 4;
     if (a == 0 || *a == 0) {
-        if ((ret = func_L39_004DD808()) == 0) {
+        if ((ret = dsa_new()) == 0) {
             c.line = 0x25;
             goto err;
         }
@@ -73,33 +75,33 @@ DSA_005013E0 *func_L39_005013E0(DSA_005013E0 **a, u8 **pp, s64 length) {
     }
     c.p = *pp;
     c.max = (length == 0) ? 0 : c.p + length;
-    if (!func_L39_004FA2A8(&c, &length)) {
+    if (!asn1_GetSequence(&c, &length)) {
         c.line = 0x28;
         goto err;
     }
     c.q = c.p;
-    if (func_L39_004F94F0(&bs, &c.p, c.slen) == 0) {
+    if (d2i_ASN1_INTEGER(&bs, &c.p, c.slen) == 0) {
         c.line = 0x29;
         goto err;
     }
     c.slen -= (c.p - c.q);
-    if ((ret->p = func_L39_004FC780(bs->data, bs->length, ret->p)) == 0) goto err_bn;
+    if ((ret->p = BN_bin2bn(bs->data, bs->length, ret->p)) == 0) goto err_bn;
     c.q = c.p;
-    if (func_L39_004F94F0(&bs, &c.p, c.slen) == 0) {
+    if (d2i_ASN1_INTEGER(&bs, &c.p, c.slen) == 0) {
         c.line = 0x2B;
         goto err;
     }
     c.slen -= (c.p - c.q);
-    if ((ret->q = func_L39_004FC780(bs->data, bs->length, ret->q)) == 0) goto err_bn;
+    if ((ret->q = BN_bin2bn(bs->data, bs->length, ret->q)) == 0) goto err_bn;
     c.q = c.p;
-    if (func_L39_004F94F0(&bs, &c.p, c.slen) == 0) {
+    if (d2i_ASN1_INTEGER(&bs, &c.p, c.slen) == 0) {
         c.line = 0x2D;
         goto err;
     }
     c.slen -= (c.p - c.q);
-    if ((ret->g = func_L39_004FC780(bs->data, bs->length, ret->g)) == 0) goto err_bn;
-    func_L39_004FA4E8(bs);
-    if (!func_L39_004FA228(&c)) {
+    if ((ret->g = BN_bin2bn(bs->data, bs->length, ret->g)) == 0) goto err_bn;
+    ASN1_STRING_free(bs);
+    if (!asn1_Finish(&c)) {
         c.line = 0x32;
         goto err;
     }
@@ -109,61 +111,61 @@ DSA_005013E0 *func_L39_005013E0(DSA_005013E0 **a, u8 **pp, s64 length) {
 err_bn:
     i = 0x803;
 err:
-    func_L39_004BC6C8(0xD, 0x89, i, 0, 0);
-    if (ret != 0 && (a == 0 || *a != ret)) func_L39_004DDA88(ret);
-    if (bs != 0) func_L39_004FA4E8(bs);
+    ERR_put_error(0xD, 0x89, i, 0, 0);
+    if (ret != 0 && (a == 0 || *a != ret)) dsa_free(ret);
+    if (bs != 0) ASN1_STRING_free(bs);
     return 0;
 }
 /* localdecomp:end func_L39_005013E0 */
 
 /* localdecomp:start func_L39_00501658 */
-typedef struct S_00501658 {
+typedef struct EvpPkey {
     s32 f0;
     s32 f4;
     s32 f8;
     s32 fC;
-} S_00501658;
+} EvpPkey;
 
-extern S_00501658 *func_L39_004E10B0(void);
-extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern s32 func_L39_004E1160(s32);
-extern s32 func_L39_00505AE8(s32, s32, s32);
-extern s32 func_L39_005017A0(s32, s32, s32);
-extern void func_L39_004E1200(S_00501658 *);
+extern EvpPkey *evp_pkey_new(void);
+extern void ERR_put_error(s32, s32, s32, s32, s32);
+extern s32 evp_pkey_type(s32);
+extern s32 d2i_RSAPublicKey(s32, s32, s32);
+extern s32 d2i_DSAPublicKey(s32, s32, s32);
+extern void evp_pkey_free(EvpPkey *);
 
 /* d2i_PublicKey: Decodes a DER public key of the given type into an EVP_PKEY: RSA (type 6) through d2i_RSAPublicKey, DSA (type 0x74) through d2i_DSAPublicKey; other types fail.
  * Parameters: arg0 the key type, arg1 an optional in/out key, arg2 the in/out read pointer, arg3 the bytes available.
  * Returns the key, or 0 on error (reasons 0x8F unknown type, 0x80D decode failed). */
-S_00501658 *func_L39_00501658(s32 type, S_00501658 **out_key, s32 pp, s32 length) {
-    S_00501658 *pkey;
+EvpPkey *d2i_PublicKey(s32 type, EvpPkey **out_key, s32 pp, s32 length) {
+    EvpPkey *pkey;
     s32 key_data;
 
     if (out_key != 0 && *out_key != 0) {
         pkey = *out_key;
     } else {
-        pkey = func_L39_004E10B0();
+        pkey = evp_pkey_new();
         if (pkey == 0) {
-            func_L39_004BC6C8(0xD, 0x9C, 0x806, 0, 0);
+            ERR_put_error(0xD, 0x9C, 0x806, 0, 0);
             return 0;
         }
     }
     pkey->f4 = type;
-    pkey->f0 = func_L39_004E1160(type);
+    pkey->f0 = evp_pkey_type(type);
     switch (pkey->f0) {
     case 6:
-        key_data = func_L39_00505AE8(0, pp, length);
+        key_data = d2i_RSAPublicKey(0, pp, length);
         pkey->fC = key_data;
         break;
     case 0x74:
-        key_data = func_L39_005017A0(0, pp, length);
+        key_data = d2i_DSAPublicKey(0, pp, length);
         pkey->fC = key_data;
         break;
     default:
-        func_L39_004BC6C8(0xD, 0x9C, 0x8F, 0, 0);
+        ERR_put_error(0xD, 0x9C, 0x8F, 0, 0);
         goto fail;
     }
     if (key_data == 0) {
-        func_L39_004BC6C8(0xD, 0x9C, 0x80D, 0, 0);
+        ERR_put_error(0xD, 0x9C, 0x80D, 0, 0);
         goto fail;
     }
     if (out_key != 0) {
@@ -172,15 +174,15 @@ S_00501658 *func_L39_00501658(s32 type, S_00501658 **out_key, s32 pp, s32 length
     return pkey;
 fail:
     if (out_key == 0 || *out_key != pkey) {
-        func_L39_004E1200(pkey);
+        evp_pkey_free(pkey);
     }
     return 0;
 }
 /* localdecomp:end func_L39_00501658 */
 
 /* localdecomp:start func_L39_005017A0 */
-/* DSA with the public key too; the callees (declared by func_L39_005013E0 in this file) take its DSA_005013E0, so casts at the calls */
-typedef struct DSA_005017A0 {
+/* DSA with the public key too; the callees (declared by `d2i_DSAparams` in this file) take its DSA_005013E0, so casts at the calls */
+typedef struct DsaKey {
     s32 pad0;
     s32 version;
     s32 write_params;
@@ -188,27 +190,27 @@ typedef struct DSA_005017A0 {
     void *q;
     void *g;
     void *pub_key;
-} DSA_005017A0;
+} DsaKey;
 
 /* d2i_DSAPublicKey: decodes a DER DSA public key into a DSA object. Input starting with an
    INTEGER tag holds only the public value; otherwise it is a SEQUENCE of the INTEGERs public
    value, p, q and g (with OpenSSL's own mix-up of p and the public value kept). Parameters:
    key_addr an optional in/out DSA object, read_ptr_addr the in/out read pointer, available the
    bytes left. Returns the DSA object, or 0 on error. */
-s32 func_L39_005017A0(s32 key_addr, s32 read_ptr_addr, s32 available) {
-    DSA_005017A0 **key_ref = (DSA_005017A0 **)key_addr;
+s32 d2i_DSAPublicKey(s32 key_addr, s32 read_ptr_addr, s32 available) {
+    DsaKey **key_ref = (DsaKey **)key_addr;
     s64 length = available;
     s32 reason = 0x82;
-    ASN1_STRING_005013E0 *integer;
-    DSA_005017A0 *dsa = 0;
-    ASN1_CTX_005013E0 asn1;
+    Asn1String *integer;
+    DsaKey *dsa = 0;
+    Asn1DecodeContext asn1;
 
     asn1.error = 4;
     integer = 0;
     asn1.pp = (u8 **)read_ptr_addr;
     asn1.q = *(u8 **)read_ptr_addr;
     if (key_ref == 0 || *key_ref == 0) {
-        if ((dsa = (DSA_005017A0 *)func_L39_004DD808()) == 0) {
+        if ((dsa = (DsaKey *)dsa_new()) == 0) {
             asn1.line = 0x24;
             goto err;
         }
@@ -220,51 +222,51 @@ s32 func_L39_005017A0(s32 key_addr, s32 read_ptr_addr, s32 available) {
     if (length != 0 && (*asn1.p & ~0x20) == 2) {
         asn1.slen = length;
         asn1.q = asn1.p;
-        if (func_L39_004F94F0(&integer, &asn1.p, asn1.slen) == 0) {
+        if (d2i_ASN1_INTEGER(&integer, &asn1.p, asn1.slen) == 0) {
             asn1.line = 0x2B;
             goto err;
         }
         asn1.slen -= (asn1.p - asn1.q);
-        if ((dsa->pub_key = func_L39_004FC780(integer->data, integer->length, dsa->pub_key)) == 0) goto err_bn;
+        if ((dsa->pub_key = BN_bin2bn(integer->data, integer->length, dsa->pub_key)) == 0) goto err_bn;
         dsa->write_params = 0;
     } else {
-        if (!func_L39_004FA2A8(&asn1, &length)) {
+        if (!asn1_GetSequence(&asn1, &length)) {
             asn1.line = 0x32;
             goto err;
         }
         asn1.q = asn1.p;
-        if (func_L39_004F94F0(&integer, &asn1.p, asn1.slen) == 0) {
+        if (d2i_ASN1_INTEGER(&integer, &asn1.p, asn1.slen) == 0) {
             asn1.line = 0x33;
             goto err;
         }
         asn1.slen -= (asn1.p - asn1.q);
-        if ((dsa->pub_key = func_L39_004FC780(integer->data, integer->length, dsa->p)) == 0) goto err_bn;
+        if ((dsa->pub_key = BN_bin2bn(integer->data, integer->length, dsa->p)) == 0) goto err_bn;
         asn1.q = asn1.p;
-        if (func_L39_004F94F0(&integer, &asn1.p, asn1.slen) == 0) {
+        if (d2i_ASN1_INTEGER(&integer, &asn1.p, asn1.slen) == 0) {
             asn1.line = 0x38;
             goto err;
         }
         asn1.slen -= (asn1.p - asn1.q);
-        if ((dsa->p = func_L39_004FC780(integer->data, integer->length, dsa->p)) == 0) goto err_bn;
+        if ((dsa->p = BN_bin2bn(integer->data, integer->length, dsa->p)) == 0) goto err_bn;
         asn1.q = asn1.p;
-        if (func_L39_004F94F0(&integer, &asn1.p, asn1.slen) == 0) {
+        if (d2i_ASN1_INTEGER(&integer, &asn1.p, asn1.slen) == 0) {
             asn1.line = 0x3B;
             goto err;
         }
         asn1.slen -= (asn1.p - asn1.q);
-        if ((dsa->q = func_L39_004FC780(integer->data, integer->length, dsa->q)) == 0) goto err_bn;
+        if ((dsa->q = BN_bin2bn(integer->data, integer->length, dsa->q)) == 0) goto err_bn;
         asn1.q = asn1.p;
-        if (func_L39_004F94F0(&integer, &asn1.p, asn1.slen) == 0) {
+        if (d2i_ASN1_INTEGER(&integer, &asn1.p, asn1.slen) == 0) {
             asn1.line = 0x3E;
             goto err;
         }
         asn1.slen -= (asn1.p - asn1.q);
-        if ((dsa->g = func_L39_004FC780(integer->data, integer->length, dsa->g)) == 0) goto err_bn;
+        if ((dsa->g = BN_bin2bn(integer->data, integer->length, dsa->g)) == 0) goto err_bn;
         dsa->write_params = 1;
     }
-    func_L39_004FA4E8(integer);
+    ASN1_STRING_free(integer);
     integer = 0;
-    if (!func_L39_004FA228(&asn1)) {
+    if (!asn1_Finish(&asn1)) {
         asn1.line = 0x46;
         goto err;
     }
@@ -274,20 +276,20 @@ s32 func_L39_005017A0(s32 key_addr, s32 read_ptr_addr, s32 available) {
 err_bn:
     reason = 0x803;
 err:
-    func_L39_004BC6C8(0xD, 0x8B, reason, 0, 0);
-    if (dsa != 0 && (key_ref == 0 || *key_ref != dsa)) func_L39_004DDA88((DSA_005013E0 *)dsa);
-    if (integer != 0) func_L39_004FA4E8(integer);
+    ERR_put_error(0xD, 0x8B, reason, 0, 0);
+    if (dsa != 0 && (key_ref == 0 || *key_ref != dsa)) dsa_free((DSA_005013E0 *)dsa);
+    if (integer != 0) ASN1_STRING_free(integer);
     return 0;
 }
 /* localdecomp:end func_L39_005017A0 */
 
 /* localdecomp:start func_L39_00501B08 */
-typedef struct S_00501B08 {
+typedef struct DesSpTables {
     u8 pad[0x240];
     u64 sp[8][64];
-} S_00501B08;
+} DesSpTables;
 
-extern S_00501B08 *func_L39_004DBA08(void);
+extern DesSpTables *crypto_get_globals(void);
 
 /* des_encrypt: encrypts or decrypts one 64-bit DES block in place with the key schedule, using
    the eight SP tables; enc only chooses the order of the subkeys. Parameters: data the block, ks
@@ -295,7 +297,7 @@ extern S_00501B08 *func_L39_004DBA08(void);
 /* OpenSSL's DES_encrypt1 (DES_LONG is 64-bit here) */
 /* des_encrypt: One DES block pass over a 64-bit block with the key schedule, in place. enc selects encryption or decryption (the subkey order). Uses the eight SP tables.
  * Parameters: data the block, ks the key schedule, enc 1 to encrypt, 0 to decrypt. */
-void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
+void des_encrypt(u64 *data, u64 *ks, s32 enc) {
     u64 left, right, swap, even_word, odd_word;
     u64 *subkeys;
     s32 i;
@@ -314,7 +316,7 @@ void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
         subkeys = ks;
         for (i = 0; i < 32; i += 8) {
         {
-        S_00501B08 *sp = func_L39_004DBA08();
+        DesSpTables *sp = crypto_get_globals();
         even_word = left ^ subkeys[0];
         odd_word = left ^ subkeys[1];
         odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -322,7 +324,7 @@ void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
             ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
-        S_00501B08 *sp = func_L39_004DBA08();
+        DesSpTables *sp = crypto_get_globals();
         even_word = right ^ subkeys[2];
         odd_word = right ^ subkeys[3];
         odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -330,7 +332,7 @@ void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
             ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
-        S_00501B08 *sp = func_L39_004DBA08();
+        DesSpTables *sp = crypto_get_globals();
         even_word = left ^ subkeys[4];
         odd_word = left ^ subkeys[5];
         odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -338,7 +340,7 @@ void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
             ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
-        S_00501B08 *sp = func_L39_004DBA08();
+        DesSpTables *sp = crypto_get_globals();
         even_word = right ^ subkeys[6];
         odd_word = right ^ subkeys[7];
         odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -351,7 +353,7 @@ void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
         subkeys = ks + 30;
         for (i = 30; i > 0; i -= 8) {
         {
-        S_00501B08 *sp = func_L39_004DBA08();
+        DesSpTables *sp = crypto_get_globals();
         even_word = left ^ subkeys[0];
         odd_word = left ^ subkeys[1];
         odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -359,7 +361,7 @@ void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
             ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
-        S_00501B08 *sp = func_L39_004DBA08();
+        DesSpTables *sp = crypto_get_globals();
         even_word = right ^ subkeys[-2];
         odd_word = right ^ subkeys[-1];
         odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -367,7 +369,7 @@ void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
             ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
-        S_00501B08 *sp = func_L39_004DBA08();
+        DesSpTables *sp = crypto_get_globals();
         even_word = left ^ subkeys[-4];
         odd_word = left ^ subkeys[-3];
         odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -375,7 +377,7 @@ void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
             ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
-        S_00501B08 *sp = func_L39_004DBA08();
+        DesSpTables *sp = crypto_get_globals();
         even_word = right ^ subkeys[-6];
         odd_word = right ^ subkeys[-5];
         odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -399,10 +401,10 @@ void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
 
 /* localdecomp:start func_L39_00502618 */
 /* OpenSSL's DES_encrypt1 (DES_LONG is 64-bit here, SP tables via a global accessor) */
-/* uses the file's S_00501B08 (same layout) and its func_L39_004DBA08 declaration */
+/* uses the file's S_00501B08 (same layout) and its `crypto_get_globals` declaration */
 /* des_encrypt2: The variant of des_encrypt used inside triple DES: the same rounds without the initial and final permutations.
  * Parameters: data the block, ks the key schedule, enc 1 to encrypt, 0 to decrypt. */
-void func_L39_00502618(u64 *data, void *ks, s32 enc) {
+void des_encrypt2(u64 *data, void *ks, s32 enc) {
     u64 left, right, even_word, odd_word;
     s32 i;
     u64 *subkeys = ks;
@@ -414,7 +416,7 @@ void func_L39_00502618(u64 *data, void *ks, s32 enc) {
     if (enc) {
         for (i = 0; i < 32; i += 8) {
             {
-                S_00501B08 *tables = func_L39_004DBA08();
+                DesSpTables *tables = crypto_get_globals();
                 even_word = right ^ subkeys[i + 0];
                 odd_word = right ^ subkeys[i + 0 + 1];
                 odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -422,7 +424,7 @@ void func_L39_00502618(u64 *data, void *ks, s32 enc) {
                     ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *tables = func_L39_004DBA08();
+                DesSpTables *tables = crypto_get_globals();
                 even_word = left ^ subkeys[i + 2];
                 odd_word = left ^ subkeys[i + 2 + 1];
                 odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -430,7 +432,7 @@ void func_L39_00502618(u64 *data, void *ks, s32 enc) {
                     ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *tables = func_L39_004DBA08();
+                DesSpTables *tables = crypto_get_globals();
                 even_word = right ^ subkeys[i + 4];
                 odd_word = right ^ subkeys[i + 4 + 1];
                 odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -438,7 +440,7 @@ void func_L39_00502618(u64 *data, void *ks, s32 enc) {
                     ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *tables = func_L39_004DBA08();
+                DesSpTables *tables = crypto_get_globals();
                 even_word = left ^ subkeys[i + 6];
                 odd_word = left ^ subkeys[i + 6 + 1];
                 odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -449,7 +451,7 @@ void func_L39_00502618(u64 *data, void *ks, s32 enc) {
     } else {
         for (i = 30; i > 0; i -= 8) {
             {
-                S_00501B08 *tables = func_L39_004DBA08();
+                DesSpTables *tables = crypto_get_globals();
                 even_word = right ^ subkeys[i - 0];
                 odd_word = right ^ subkeys[i - 0 + 1];
                 odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -457,7 +459,7 @@ void func_L39_00502618(u64 *data, void *ks, s32 enc) {
                     ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *tables = func_L39_004DBA08();
+                DesSpTables *tables = crypto_get_globals();
                 even_word = left ^ subkeys[i - 2];
                 odd_word = left ^ subkeys[i - 2 + 1];
                 odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -465,7 +467,7 @@ void func_L39_00502618(u64 *data, void *ks, s32 enc) {
                     ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *tables = func_L39_004DBA08();
+                DesSpTables *tables = crypto_get_globals();
                 even_word = right ^ subkeys[i - 4];
                 odd_word = right ^ subkeys[i - 4 + 1];
                 odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -473,7 +475,7 @@ void func_L39_00502618(u64 *data, void *ks, s32 enc) {
                     ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *tables = func_L39_004DBA08();
+                DesSpTables *tables = crypto_get_globals();
                 even_word = left ^ subkeys[i - 6];
                 odd_word = left ^ subkeys[i - 6 + 1];
                 odd_word = (odd_word >> 4) + (odd_word << 28);
@@ -488,12 +490,12 @@ void func_L39_00502618(u64 *data, void *ks, s32 enc) {
 /* localdecomp:end func_L39_00502618 */
 
 /* localdecomp:start func_L39_00502FF8 */
-extern void func_L39_00502618(u64 *, void *, s32);
+extern void des_encrypt2(u64 *, void *, s32);
 
 /* OpenSSL's DES_encrypt3 (DES_LONG is 64-bit here) */
 /* des_encrypt3: Triple DES encryption of one block in place: encrypt with ks1, decrypt with ks2, encrypt with ks3 (EDE).
  * Parameters: data the block, ks1, ks2, ks3 the key schedules. */
-void func_L39_00502FF8(u64 *data, void *ks1, void *ks2, void *ks3) {
+void des_encrypt3(u64 *data, void *ks1, void *ks2, void *ks3) {
     u64 l, r, tt;
 
     l = data[0];
@@ -505,9 +507,9 @@ void func_L39_00502FF8(u64 *data, void *ks1, void *ks2, void *ks3) {
     tt = ((r >> 1) ^ l) & 0x55555555; l ^= tt; r ^= tt << 1;
     data[0] = l;
     data[1] = r;
-    func_L39_00502618(data, ks1, 1);
-    func_L39_00502618(data, ks2, 0);
-    func_L39_00502618(data, ks3, 1);
+    des_encrypt2(data, ks1, 1);
+    des_encrypt2(data, ks2, 0);
+    des_encrypt2(data, ks3, 1);
     l = data[0];
     r = data[1];
     tt = ((r >> 1) ^ l) & 0x55555555; l ^= tt; r ^= tt << 1;
@@ -521,12 +523,12 @@ void func_L39_00502FF8(u64 *data, void *ks1, void *ks2, void *ks3) {
 /* localdecomp:end func_L39_00502FF8 */
 
 /* localdecomp:start func_L39_005031A8 */
-extern void func_L39_00502618(u64 *, void *, s32);
+extern void des_encrypt2(u64 *, void *, s32);
 
 /* OpenSSL's DES_decrypt3 (DES_LONG is 64-bit here) */
 /* des_decrypt3: Triple DES decryption of one block in place: decrypt with ks3, encrypt with ks2, decrypt with ks1.
  * Parameters: data the block, ks1, ks2, ks3 the key schedules. */
-void func_L39_005031A8(u64 *data, void *ks1, void *ks2, void *ks3) {
+void des_decrypt3(u64 *data, void *ks1, void *ks2, void *ks3) {
     u64 l, r, tt;
 
     l = data[0];
@@ -538,9 +540,9 @@ void func_L39_005031A8(u64 *data, void *ks1, void *ks2, void *ks3) {
     tt = ((r >> 1) ^ l) & 0x55555555; l ^= tt; r ^= tt << 1;
     data[0] = l;
     data[1] = r;
-    func_L39_00502618(data, ks3, 0);
-    func_L39_00502618(data, ks2, 1);
-    func_L39_00502618(data, ks1, 0);
+    des_encrypt2(data, ks3, 0);
+    des_encrypt2(data, ks2, 1);
+    des_encrypt2(data, ks1, 0);
     l = data[0];
     r = data[1];
     tt = ((r >> 1) ^ l) & 0x55555555; l ^= tt; r ^= tt << 1;
@@ -558,12 +560,12 @@ void func_L39_005031A8(u64 *data, void *ks1, void *ks2, void *ks3) {
  * First draft (in/out as params): 119 diff. Local in/out copied from input/output
  * params (libdes style) -> 12 diff (only $t5/$t6 temp swap). Declaration order of the
  * locals (in,out first, then tin, xor, tout) -> MATCH. ee29 file: permuter unavailable. */
-extern void func_L39_00501B08(u64 *, u64 *, s32);
+extern void des_encrypt(u64 *, u64 *, s32);
 
 /* OpenSSL's DES_ncbc_encrypt (DES_LONG is 64-bit here) */
 /* des_ncbc_encrypt: DES in CBC mode over a buffer, updating the initialisation vector. enc selects encryption or decryption; the last partial block is padded with the data already there.
  * Parameters: input and output the buffers, length the byte count, schedule the key schedule, ivec the 8-byte IV (updated), enc 1 to encrypt, 0 to decrypt. */
-void func_L39_00503360(u8 *input, u8 *output, long length, void *schedule, u8 *ivec, s32 enc) {
+void des_ncbc_encrypt(u8 *input, u8 *output, long length, void *schedule, u8 *ivec, s32 enc) {
     u8 *in, *out;
     u64 tin0, tin1;
     u64 xor0, xor1;
@@ -597,7 +599,7 @@ void func_L39_00503360(u8 *input, u8 *output, long length, void *schedule, u8 *i
             tin[0] = tin0;
             tin1 ^= tout1;
             tin[1] = tin1;
-            func_L39_00501B08(tin, schedule, 1);
+            des_encrypt(tin, schedule, 1);
             tout0 = tin[0];
             *out++ = (u8)(tout0 & 0xff);
             *out++ = (u8)((tout0 >> 8) & 0xff);
@@ -626,7 +628,7 @@ void func_L39_00503360(u8 *input, u8 *output, long length, void *schedule, u8 *i
             tin[0] = tin0;
             tin1 ^= tout1;
             tin[1] = tin1;
-            func_L39_00501B08(tin, schedule, 1);
+            des_encrypt(tin, schedule, 1);
             tout0 = tin[0];
             *out++ = (u8)(tout0 & 0xff);
             *out++ = (u8)((tout0 >> 8) & 0xff);
@@ -667,7 +669,7 @@ void func_L39_00503360(u8 *input, u8 *output, long length, void *schedule, u8 *i
             tin1 |= (u64)*in++ << 16;
             tin1 |= (u64)*in++ << 24;
             tin[1] = tin1;
-            func_L39_00501B08(tin, schedule, 0);
+            des_encrypt(tin, schedule, 0);
             tout0 = tin[0] ^ xor0;
             tout1 = tin[1] ^ xor1;
             *out++ = (u8)(tout0 & 0xff);
@@ -692,7 +694,7 @@ void func_L39_00503360(u8 *input, u8 *output, long length, void *schedule, u8 *i
             tin1 |= (u64)*in++ << 16;
             tin1 |= (u64)*in++ << 24;
             tin[1] = tin1;
-            func_L39_00501B08(tin, schedule, 0);
+            des_encrypt(tin, schedule, 0);
             tout0 = tin[0] ^ xor0;
             tout1 = tin[1] ^ xor1;
             out += l + 8;
@@ -725,13 +727,13 @@ void func_L39_00503360(u8 *input, u8 *output, long length, void *schedule, u8 *i
 /* localdecomp:end func_L39_00503360 */
 
 /* localdecomp:start func_L39_00503B20 */
-extern void func_L39_00502FF8(u64 *data, void *ks1, void *ks2, void *ks3);
-extern void func_L39_005031A8(u64 *data, void *ks1, void *ks2, void *ks3);
+extern void des_encrypt3(u64 *data, void *ks1, void *ks2, void *ks3);
+extern void des_decrypt3(u64 *data, void *ks1, void *ks2, void *ks3);
 
 /* OpenSSL's DES_ede3_cbc_encrypt (DES_LONG is 64-bit here) */
 /* des_ede3_cbc_encrypt: Triple DES (EDE) in CBC mode over a buffer, updating the initialisation vector.
  * Parameters: input and output the buffers, length the byte count, ks1, ks2, ks3 the key schedules, ivec the 8-byte IV (updated), enc 1 to encrypt, 0 to decrypt. */
-void func_L39_00503B20(u8 *input, u8 *output, long length, void *ks1, void *ks2, void *ks3, u8 *ivec, s32 enc) {
+void des_ede3_cbc_encrypt(u8 *input, u8 *output, long length, void *ks1, void *ks2, void *ks3, u8 *ivec, s32 enc) {
     u64 tin0, tin1, tout0, tout1, xor0, xor1;
     u8 *in;
     u8 *out;
@@ -764,7 +766,7 @@ void func_L39_00503B20(u8 *input, u8 *output, long length, void *ks1, void *ks2,
             tin1 ^= tout1;
             tin[0] = tin0;
             tin[1] = tin1;
-            func_L39_00502FF8(tin, ks1, ks2, ks3);
+            des_encrypt3(tin, ks1, ks2, ks3);
             tout0 = tin[0];
             tout1 = tin[1];
             *(out++) = (u8)(tout0 & 0xff);
@@ -793,7 +795,7 @@ void func_L39_00503B20(u8 *input, u8 *output, long length, void *ks1, void *ks2,
             tin1 ^= tout1;
             tin[0] = tin0;
             tin[1] = tin1;
-            func_L39_00502FF8(tin, ks1, ks2, ks3);
+            des_encrypt3(tin, ks1, ks2, ks3);
             tout0 = tin[0];
             tout1 = tin[1];
             *(out++) = (u8)(tout0 & 0xff);
@@ -838,7 +840,7 @@ void func_L39_00503B20(u8 *input, u8 *output, long length, void *ks1, void *ks2,
             t1 = tin1;
             tin[0] = tin0;
             tin[1] = tin1;
-            func_L39_005031A8(tin, ks1, ks2, ks3);
+            des_decrypt3(tin, ks1, ks2, ks3);
             tout0 = tin[0];
             tout1 = tin[1];
             tout0 ^= xor0;
@@ -867,7 +869,7 @@ void func_L39_00503B20(u8 *input, u8 *output, long length, void *ks1, void *ks2,
             t1 = tin1;
             tin[0] = tin0;
             tin[1] = tin1;
-            func_L39_005031A8(tin, ks1, ks2, ks3);
+            des_decrypt3(tin, ks1, ks2, ks3);
             tout0 = tin[0];
             tout1 = tin[1];
             tout0 ^= xor0;
@@ -910,50 +912,50 @@ typedef struct S_005042F8 {
     s32 f14;
 } S_005042F8;
 
-extern void *func_L39_004BEED8(s32);
-extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void func_0011D534(void *, s32, s32);
-extern void *func_L39_004E2D20(void);
-extern s32 func_L39_004E47A8(void);
-extern s32 func_L39_004E5090(void);
-extern s32 func_L39_004E48A8(s32, s32, s32, s32, s32, s32, s32);
-extern void func_L39_004E2D68(void *);
-extern void func_L39_004E47F8(s32);
-extern void func_L39_004BEF28(void *);
+extern void *CRYPTO_malloc(s32);
+extern void ERR_put_error(s32, s32, s32, s32, s32);
+extern void mp_memset(void *, s32, s32);
+extern void *crypto_method_ctx_new(void);
+extern s32 crypto_attrs_new(void);
+extern s32 crypto_get_random_method(void);
+extern s32 crypto_attrs_set(s32, s32, s32, s32, s32, s32, s32);
+extern void crypto_method_ctx_free(void *);
+extern void crypto_attrs_free(s32);
+extern void CRYPTO_free(void *);
 
-/* object_with_state_new: Allocates a 0x18-byte record for a non-null owner arg0 and fills it with two sub-objects, one from func_L39_004E2D20 and one from func_L39_004E47A8 (the latter configured with func_L39_004E48A8). On any failure the parts made so far are freed.
+/* object_with_state_new: Allocates a 0x18-byte record for a non-null owner arg0 and fills it with two sub-objects, one from `crypto_method_ctx_new` and one from `crypto_attrs_new` (the latter configured with `crypto_attrs_set`). On any failure the parts made so far are freed.
  * Parameter arg0 the owner. Returns the record, or 0 on failure (reasons 0xE null argument, 0x21 out of memory). */
-S_005042F8 *func_L39_005042F8(s32 owner) {
+S_005042F8 *object_with_state_new(s32 owner) {
     S_005042F8 *result = 0;
     S_005042F8 *rec;
 
     if (owner == 0) {
-        func_L39_004BC6C8(5, 0x69, 0xE, 0, 0);
+        ERR_put_error(5, 0x69, 0xE, 0, 0);
         return 0;
     }
-    rec = func_L39_004BEED8(0x18);
+    rec = CRYPTO_malloc(0x18);
     if (rec == 0) {
-        func_L39_004BC6C8(5, 0x69, 0x21, 0, 0);
+        ERR_put_error(5, 0x69, 0x21, 0, 0);
         return 0;
     }
-    func_0011D534(rec, 0, 0x18);
+    mp_memset(rec, 0, 0x18);
     rec->f8 = owner;
-    if ((rec->fC = func_L39_004E2D20()) != 0) {
-        if ((rec->f4 = func_L39_004E47A8()) != 0) {
+    if ((rec->fC = crypto_method_ctx_new()) != 0) {
+        if ((rec->f4 = crypto_attrs_new()) != 0) {
             rec->f10 = 1;
-            func_L39_004E48A8(rec->f4, 1, 2, 0, func_L39_004E5090(), 0, 0);
+            crypto_attrs_set(rec->f4, 1, 2, 0, crypto_get_random_method(), 0, 0);
             result = rec;
             rec = 0;
         }
     }
     if (rec != 0) {
         if (rec->fC != 0) {
-            func_L39_004E2D68(rec->fC);
+            crypto_method_ctx_free(rec->fC);
         }
         if (rec->f4 != 0) {
-            func_L39_004E47F8(rec->f4);
+            crypto_attrs_free(rec->f4);
         }
-        func_L39_004BEF28(rec);
+        CRYPTO_free(rec);
     }
     return result;
 }

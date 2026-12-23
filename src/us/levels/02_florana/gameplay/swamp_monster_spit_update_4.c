@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L02_0039D7D0 (src/levels/02_florana/L02_0039C730.c) */
@@ -6,7 +8,7 @@
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_39BB50;
 typedef struct { u8 p0[0x18]; u8 b18; u8 b19; u16 h1A; u8 p1C[0x14]; } __attribute__((aligned(16))) M_39BB50;
-typedef struct { u8 p0[0x9C]; s32 w9C; } B_39BB50;
+typedef struct { u8 p0[0x9C]; s32 w9C; } LungingHeadTrapVars;
 typedef struct {
     u8 p0[0x90];
     f32 rot[4];
@@ -20,10 +22,10 @@ typedef struct {
     f32 f22D4;
     f32 f22D8;
     u8 p22DC[0x25C0 - 0x22DC];
-    B_39BB50 *body;
+    LungingHeadTrapVars *body;
     u8 p25C4[0x2888 - 0x25C4];
     s16 h2888;
-} H_39BB50;
+} HeroTrapFields;
 typedef struct {
     s32 w0;
     s32 f4;
@@ -52,67 +54,67 @@ typedef struct {
 typedef struct { u8 p0[0x10]; V4_39BB50 pos; u8 p20[0x8A]; s16 hAA; } Mob_39BB50;
 typedef struct { u8 p0[0x5C]; u8 *p5C; } T_39BB50;
 typedef struct { V4_39BB50 a, b, c; } VV_39BB50;
-typedef union { M_39BB50 m; VV_39BB50 v; } U_39BB50;
+typedef union { M_39BB50 m; VV_39BB50 v; } SoundSlot;
 
-extern H_39BB50 D_001A4BE0;
-extern u8 D_001A30B0[];
-extern f32 D_L02_002EF270[];
-extern Mob_39BB50 *D_L02_001EC140[];
-extern T_39BB50 D_L02_0021E158;
-extern V4_39BB50 D_L02_001E1380;
+extern HeroTrapFields hero_us;
+extern u8 sound_slots_base_us[];
+extern f32 challenge_mode_damage_by_level_us[];
+extern Mob_39BB50 *collision_sphere_hits_us[];
+extern T_39BB50 particle_type_textures_florana_us;
+extern V4_39BB50 camera_transform_florana_us;
 extern s32 D_001D545C_sda_0039BB50;
 __asm__(".extern D_001D545C_sda_0039BB50, 4");
 extern f32 D_001DDC38_sda;
 __asm__(".extern D_001DDC38_sda, 4");
 
-extern void func_L02_0039C568(void *);
-extern s32 func_L01_00417EA0(void);
-extern void func_L01_00443610(void *, void *, s32, f32);
-extern void func_L01_00443628(void *, void *, s32, f32, void *);
-extern void func_L01_00443840(void *, void *);
+extern void lunging_head_trap_init(void *);
+extern s32 challenge_mode_active(void);
+extern void damage_info_fill_unpushed(void *, void *, s32, f32);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
+extern void damage_queue(void *, void *);
 extern s32 func_00388398(void *);
 extern s32 func_0039FE80(s32, s32, void *);
 extern void func_0039FB08(s32);
 extern f32 func_003BEB48(f32, f32, f32);
 extern f32 func_003BE6A8(f32, f32, f32);
 extern void func_003888C8(void *, void *, void *);
-extern void func_L02_004CF3B8(s32, s32);
+extern void hero_change_state_florana_us(s32, s32);
 extern f32 func_00388730(void *, void *);
 extern f32 func_00389380(f32, f32);
 extern s32 func_003CF790(void *, s32, f32, s32, s32);
-extern s32 func_L01_00453210(void *, s32);
-extern s32 func_L01_004F1068(s32, s32);
-extern s32 func_L01_003EFFE0(s32, s32);
+extern s32 point_in_shape_group(void *, s32);
+extern s32 hero_play_sound(s32, s32);
+extern s32 rumble_start_id(s32, s32);
 extern f32 func_00388800(void *, void *);
 extern f32 func_0037E250(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
-extern f32 func_L01_00447C00(f32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 angle_wrap(f32);
 extern void func_003BF2F8(void *, void *, f32);
 extern void func_00389118(void *, void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046C468(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_003BF6A8(void *, f32);
-extern void func_L01_0046CF70(void *, void *, s32, f32);
-extern s32 func_L01_004A6D20(void *, s32);
+extern void particle_spawn_glare_us(void *, void *, s32, f32);
+extern s32 sound_slot_active_for_moby(void *, s32);
 
 /* Updates a hero-damaging moby: damages the hero while it is held, steps its timed states with
  * sounds, beam and flame particles, and hits mobs in range with damage_queue, shaking the hero's
  * body when it connects. */
-void func_L02_0039BB50(O_39BB50 *o) {
-    U_39BB50 u0;
-    U_39BB50 u1;
+void lunging_head_trap_update_us(O_39BB50 *o) {
+    SoundSlot u0;
+    SoundSlot u1;
     S_39BB50 *st;
 
-    func_L02_0039C568(o);
+    lunging_head_trap_init(o);
     st = o->st;
-    if (D_001A4BE0.f35C == o && D_001A4BE0.f360 >= 2) {
-        func_L01_00443610(&u0.m, o, 0x10001, func_L01_00417EA0() != 0 ? D_L02_002EF270[D_001D545C_sda_0039BB50] : 1.0f);
+    if (hero_us.f35C == o && hero_us.f360 >= 2) {
+        damage_info_fill_unpushed(&u0.m, o, 0x10001, challenge_mode_active() != 0 ? challenge_mode_damage_by_level_us[D_001D545C_sda_0039BB50] : 1.0f);
         u0.m.b19 = 1;
         u0.m.h1A = o->hAA;
         u0.m.b18 = 0;
-        func_L01_00443840(D_001A4BE0.body, &u0.m);
+        damage_queue(hero_us.body, &u0.m);
     }
     switch (o->b20) {
     case 2:
@@ -142,17 +144,17 @@ void func_L02_0039BB50(O_39BB50 *o) {
             func_003888C8(&u0.v.a, &u0.v.a, (u8 *)o + 0xC0);
             vec_add_ab(&o->pos, &st->pos, &u0.v.a);
             if (st->w24 != 0 && st->bC != 0) {
-                func_L02_004CF3B8(0x31, 1);
-                D_001A4BE0.body->w9C = -1;
-                if (0.0f < func_00388730((u8 *)o + 0xF0, D_001A4BE0.rot)) {
-                    D_001A4BE0.rot[2] = func_00389380(o->fF8, 1.5707964f);
+                hero_change_state_florana_us(0x31, 1);
+                hero_us.body->w9C = -1;
+                if (0.0f < func_00388730((u8 *)o + 0xF0, hero_us.rot)) {
+                    hero_us.rot[2] = func_00389380(o->fF8, 1.5707964f);
                 } else {
-                    D_001A4BE0.rot[2] = func_00389380(o->fF8, -1.5707964f);
+                    hero_us.rot[2] = func_00389380(o->fF8, -1.5707964f);
                 }
-                D_001A4BE0.f22D4 = 0.2f;
-                D_001A4BE0.f22D8 = 1.3f;
-                D_001A4BE0.f22D0 = 1.3f;
-                D_001A4BE0.h2888 = 1;
+                hero_us.f22D4 = 0.2f;
+                hero_us.f22D8 = 1.3f;
+                hero_us.f22D0 = 1.3f;
+                hero_us.h2888 = 1;
             }
         }
         if (st->w24 != 0) {
@@ -175,32 +177,32 @@ void func_L02_0039BB50(O_39BB50 *o) {
                     u0.v.c.y = 1.0f;
                     u0.v.c.w = 5627.925f;
                     for (i = 0; i < n; i++) {
-                        if (D_L02_001EC140[i]->hAA == 0x18BD) {
+                        if (collision_sphere_hits_us[i]->hAA == 0x18BD) {
                             continue;
                         }
-                        if (func_L01_00453210(&D_L02_001EC140[i]->pos, st->w0) == 0) {
+                        if (point_in_shape_group(&collision_sphere_hits_us[i]->pos, st->w0) == 0) {
                             continue;
                         }
-                        if (D_L02_001EC140[i]->hAA == 0) {
+                        if (collision_sphere_hits_us[i]->hAA == 0) {
                             st->bC = 1;
                         }
                         mp = &u1.m;
-                        w = func_L01_00417EA0() != 0 ? D_L02_002EF270[D_001D545C_sda_0039BB50] : 1.0f;
-                        func_L01_00443628(mp, o, 0x10001, w, &u0.v.c);
+                        w = challenge_mode_active() != 0 ? challenge_mode_damage_by_level_us[D_001D545C_sda_0039BB50] : 1.0f;
+                        damage_info_fill(mp, o, 0x10001, w, &u0.v.c);
                         u1.m.h1A = o->hAA;
                         u1.m.b18 = 0;
                         u1.m.b19 = 1;
                         found = 1;
-                        func_L01_00443840(D_L02_001EC140[i], &u1.m);
+                        damage_queue(collision_sphere_hits_us[i], &u1.m);
                     }
                 }
             }
             if (found) {
                 func_0039FE80(3, 0, o);
                 if (st->bC != 0) {
-                    func_L01_004F1068(0x14, 0);
-                    func_L01_003EFFE0(0x12, 0);
-                    D_001A4BE0.h20E = 0x2D;
+                    hero_play_sound(0x14, 0);
+                    rumble_start_id(0x12, 0);
+                    hero_us.h20E = 0x2D;
                 }
             }
         }
@@ -213,7 +215,7 @@ void func_L02_0039BB50(O_39BB50 *o) {
             cnt = 0x4B;
             func_003888C8(&u0.v.a, &u0.v.a, (u8 *)o + 0xC0);
             vec_add_ba(&u0.v.a, &o->pos, &u0.v.a);
-            if (20.0f < func_00388800(&o->pos, &D_L02_001E1380)) {
+            if (20.0f < func_00388800(&o->pos, &camera_transform_florana_us)) {
                 cnt = 0x19;
             }
             for (i = 0; i < cnt; i++) {
@@ -222,28 +224,28 @@ void func_L02_0039BB50(O_39BB50 *o) {
                 u8 *r;
                 s32 k;
                 spd = func_0037E250(0.25f, 1.5f) * 210000.0f;
-                ang = func_L01_00440918(0.0f, 0.06981317f);
-                func_003BF2F8(&u1, (u8 *)o + 0xC0, func_L01_00447C00((f32)i * 0.41887903f + ang));
+                ang = rand_range_signed(0.0f, 0.06981317f);
+                func_003BF2F8(&u1, (u8 *)o + 0xC0, angle_wrap((f32)i * 0.41887903f + ang));
                 func_00389118(&u0.v.c, (u8 *)o + 0xE0, &u1);
                 vec_add_ab(&u0.v.b, &u0.v.a, &u0.v.c);
                 func_003886E8(&u0.v.c, &u0.v.c, func_0037E250(3.0f, 5.0f) * 0.016666668f);
                 k = func_0037E1D8(3) - 1;
-                r = func_L01_0046C468(&u0.v.b, &u0.v.c, func_0037E208(40, 70), 0x7F7F7F, k, 0x40, 0, spd, spd, 0.0f, 0);
+                r = particle_spawn_flame(&u0.v.b, &u0.v.c, func_0037E208(40, 70), 0x7F7F7F, k, 0x40, 0, spd, spd, 0.0f, 0);
                 if (r != 0) {
-                    u8 pv = *D_L02_0021E158.p5C;
+                    u8 pv = *particle_type_textures_florana_us.p5C;
                     r[3] = 0x44;
                     r[2] = pv;
                 }
                 if (func_0037E1D8(3) == 0) {
                     func_003886E8(&u0.v.c, &u0.v.c, 4.0f);
                     func_003BF6A8(&u0.v.c, 0.033333335f);
-                    func_L01_0046CF70(&u0.v.b, &u0.v.c, func_0037E208(10, 20), 0.0f);
+                    particle_spawn_glare_us(&u0.v.b, &u0.v.c, func_0037E208(10, 20), 0.0f);
                 }
             }
-            if (func_L01_004A6D20(o, st->w20) != 0) {
+            if (sound_slot_active_for_moby(o, st->w20) != 0) {
                 s32 h = st->w20;
                 if (h != -1) {
-                    u8 *slot = D_001A30B0 + (h << 7);
+                    u8 *slot = sound_slots_base_us + (h << 7);
                     if (*(void **)(slot + 0xDC) == o && *(u8 *)(slot + 0xD0) != 0) {
                         func_0039FB08(h);
                     }
@@ -261,10 +263,10 @@ void func_L02_0039BB50(O_39BB50 *o) {
             } else {
                 o->b20 = 1;
             }
-            if (func_L01_004A6D20(o, st->w20) != 0) {
+            if (sound_slot_active_for_moby(o, st->w20) != 0) {
                 s32 h = st->w20;
                 if (h != -1) {
-                    u8 *slot = D_001A30B0 + (h << 7);
+                    u8 *slot = sound_slots_base_us + (h << 7);
                     if (*(void **)(slot + 0xDC) == o && *(u8 *)(slot + 0xD0) != 0) {
                         func_0039FB08(h);
                     }
@@ -272,7 +274,7 @@ void func_L02_0039BB50(O_39BB50 *o) {
                 st->w20 = -1;
             }
         } else {
-            if (func_L01_004A6D20(o, st->w20) == 0) {
+            if (sound_slot_active_for_moby(o, st->w20) == 0) {
                 st->w20 = func_0039FE80(2, 4, o);
             }
             *(u128_t *)&u0.v.b = 0;
@@ -285,31 +287,31 @@ void func_L02_0039BB50(O_39BB50 *o) {
             if (st->f4 < 60) {
                 if (st->f4 >= 41) {
                     f32 t;
-                    func_L02_004CF3B8(0x74, 1);
-                    D_001A4BE0.body->w9C = -1;
+                    hero_change_state_florana_us(0x74, 1);
+                    hero_us.body->w9C = -1;
                     t = 1.0f / (f32)(st->f4 - 40);
-                    D_001A4BE0.f22D8 = 1.3f - t * 0.3f;
-                    D_001A4BE0.f22D4 = t * 0.8f + 0.2f;
-                    D_001A4BE0.f22D0 = 1.3f - t * 0.3f;
-                    D_001A4BE0.h2888 = 1;
+                    hero_us.f22D8 = 1.3f - t * 0.3f;
+                    hero_us.f22D4 = t * 0.8f + 0.2f;
+                    hero_us.f22D0 = 1.3f - t * 0.3f;
+                    hero_us.h2888 = 1;
                 } else {
-                    func_L02_004CF3B8(0, 1);
-                    D_001A4BE0.body->w9C = 0;
-                    D_001A4BE0.h2888 = 0;
+                    hero_change_state_florana_us(0, 1);
+                    hero_us.body->w9C = 0;
+                    hero_us.h2888 = 0;
                     st->bC = 0;
                 }
             } else {
-                func_L02_004CF3B8(0x31, 1);
-                D_001A4BE0.body->w9C = -1;
-                if (0.0f < func_00388730((u8 *)o + 0xF0, D_001A4BE0.rot)) {
-                    D_001A4BE0.rot[2] = func_00389380(o->fF8, 1.5707964f);
+                hero_change_state_florana_us(0x31, 1);
+                hero_us.body->w9C = -1;
+                if (0.0f < func_00388730((u8 *)o + 0xF0, hero_us.rot)) {
+                    hero_us.rot[2] = func_00389380(o->fF8, 1.5707964f);
                 } else {
-                    D_001A4BE0.rot[2] = func_00389380(o->fF8, -1.5707964f);
+                    hero_us.rot[2] = func_00389380(o->fF8, -1.5707964f);
                 }
-                D_001A4BE0.f22D4 = 0.2f;
-                D_001A4BE0.f22D8 = 1.3f;
-                D_001A4BE0.f22D0 = 1.3f;
-                D_001A4BE0.h2888 = 1;
+                hero_us.f22D4 = 0.2f;
+                hero_us.f22D8 = 1.3f;
+                hero_us.f22D0 = 1.3f;
+                hero_us.h2888 = 1;
             }
         }
         break;

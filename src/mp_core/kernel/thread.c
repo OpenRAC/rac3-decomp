@@ -16,7 +16,7 @@ typedef struct {
     u32 attr;
     u32 option;
     u8 pad24[0x30 - 0x24];
-} ThreadParam_11FAE8;
+} ThreadParam;
 typedef struct {
     int count;
     int maximum;
@@ -24,7 +24,7 @@ typedef struct {
     int waitingThreads;
     u32 attr;
     u32 option;
-} SemaParam_11FAE8;
+} SemaParam;
 extern int mp_thread_worker_id;
 extern int mp_thread_request_sema;
 extern int mp_thread_request_queue[];
@@ -43,8 +43,8 @@ extern void thread_request_worker();
  * empty queue and raise the caller's priority. Return the worker ID or -1. */
 int thread_request_init(void)
 {
-    ThreadParam_11FAE8 thread;
-    SemaParam_11FAE8 semaphore;
+    ThreadParam thread;
+    SemaParam semaphore;
 
     if (mp_thread_worker_id > 0) {
         return -1;

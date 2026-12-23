@@ -1,4 +1,10 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_08.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_08.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/moby/shifted_moby_slide_back_update.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L08_003A8388 */
@@ -25,7 +31,7 @@ typedef struct {
     s16 class_id;
     u8 pAC[0xB0 - 0xAC];
     u8 bB0;
-} M_3A8388;
+} SlideBackMoby;
 
 typedef struct {
     u8 p0[0x80];
@@ -35,41 +41,41 @@ typedef struct {
     s32 trigger_index;
     f32 start_x;
     f32 start_y;
-} C_3A8388;
+} SlideBackVars;
 
-extern s32 D_001D545C;
+extern s32 level_current;
 __asm__(".extern D_001D545C, 4");
-extern u8 D_001BBC40[];
-extern u8 *D_L08_001DF21C;
+extern u8 progress_flags[];
+extern u8 *moby_array;
 __asm__(".extern D_L08_001DF21C, 16");
-extern u8 *D_L08_001DF21C_003A8388;
+extern u8 *moby_array_003A8388;
 __asm__(".extern D_L08_001DF21C_003A8388, 4");
-extern s32 func_L01_0044C108(void *);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_00456230(void *, s32);
-extern s32 func_L01_00456250(void *);
-extern s32 func_L01_004561B8(void *);
-extern void func_003A52A0(s32, s32, void *);
-extern void func_L01_004AA760(s32, void *);
-extern void func_003C4DA8(void *, void *, void *, void *);
+extern s32 level_chunk_is_current_at(void *);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_set_triggered(void *, s32);
+extern s32 moby_is_triggered(void *);
+extern s32 moby_state_entered(void *);
+extern void moby_play_sound(s32, s32, void *);
+extern void class_sounds_stop(s32, void *);
+extern void moby_record_motion(void *, void *, void *, void *);
 
 /* Update of a moby that starts hidden, shifted in x or y, and once its trigger moby fires slides
    back to its placed position at 0.1 a frame. It stays in place from the start if it has no
    trigger or its progress flag is set. */
-void func_L08_003A8388(M_3A8388 *moby) {
-    C_3A8388 *pvars;
+void shifted_moby_slide_back_update(SlideBackMoby *moby) {
+    SlideBackVars *pvars;
     vu0_v4 movement;
     f32 step;
     f32 new_coord;
 
-    if (func_L01_0044C108((u8 *)moby + 0x10) == 0) {
+    if (level_chunk_is_current_at((u8 *)moby + 0x10) == 0) {
         return;
     }
-    pvars = (C_3A8388 *)moby->pvars;
+    pvars = (SlideBackVars *)moby->pvars;
     switch (moby->state) {
     case 0:
-        if (pvars->trigger_index == -1 || (D_001BBC40[moby->bB0 + (D_001D545C << 4)] & 0x80) != 0) {
-            func_L01_004450F0(moby, 3, -1);
+        if (pvars->trigger_index == -1 || (progress_flags[moby->bB0 + (level_current << 4)] & 0x80) != 0) {
+            moby_set_state(moby, 3, -1);
         } else {
             *(vu0_v4 *)((u8 *)pvars + 0x80) = *(vu0_v4 *)((u8 *)moby + 0x10);
             if (pvars->start_x != -1.0f) {
@@ -81,40 +87,40 @@ void func_L08_003A8388(M_3A8388 *moby) {
                 moby->w98 = 0;
                 moby->h34 |= 0x41;
             }
-            func_L01_004450F0(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 1:
-        if (func_L01_00456250(D_L08_001DF21C + (pvars->trigger_index << 8)) != 0) {
+        if (moby_is_triggered(moby_array + (pvars->trigger_index << 8)) != 0) {
             moby->h34 &= 0xFFBE;
             moby->w98 = moby->p24->w10;
-            func_L01_004450F0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (func_L01_004561B8(moby) != 0 && D_001D545C == 8 && pvars->trigger_index != -1 &&
-            *(s16 *)(D_L08_001DF21C_003A8388 + (pvars->trigger_index << 8) + 0xAA) != moby->class_id) {
-            func_003A52A0(0, 0x14, moby);
+        if (moby_state_entered(moby) != 0 && level_current == 8 && pvars->trigger_index != -1 &&
+            *(s16 *)(moby_array_003A8388 + (pvars->trigger_index << 8) + 0xAA) != moby->class_id) {
+            moby_play_sound(0, 0x14, moby);
         }
         if (pvars->start_x != -1.0f) {
             new_coord = moby->x + (pvars->start_x < pvars->home_x ? 0.1f : -0.1f);
             moby->x = new_coord;
             if (fabs_asm(new_coord - pvars->start_x) >= 1.95f) {
-                func_L01_00456230(moby, 1);
+                moby_set_triggered(moby, 1);
             }
             if (fabs_asm(moby->x - pvars->home_x) < 0.05f) {
-                func_L01_004AA760(0, moby);
-                func_L01_004450F0(moby, 3, -1);
+                class_sounds_stop(0, moby);
+                moby_set_state(moby, 3, -1);
             }
         } else if (pvars->start_y != -1.0f) {
             new_coord = moby->y + (pvars->start_y < pvars->home_y ? 0.1f : -0.1f);
             moby->y = new_coord;
             if (fabs_asm(new_coord - pvars->start_y) >= 1.95f) {
-                func_L01_00456230(moby, 1);
+                moby_set_triggered(moby, 1);
             }
             if (fabs_asm(moby->y - pvars->home_y) < 0.05f) {
-                func_L01_004AA760(0, moby);
-                func_L01_004450F0(moby, 3, -1);
+                class_sounds_stop(0, moby);
+                moby_set_state(moby, 3, -1);
             }
         }
         break;
@@ -122,7 +128,7 @@ void func_L08_003A8388(M_3A8388 *moby) {
     /* Passes this frame's movement to the pvars record at +0x30, probably so that whatever
        stands on the moby is carried along. */
     vec_sub_ab(&movement, (u8 *)moby + 0x10, (u8 *)pvars + 0x70);
-    func_003C4DA8((u8 *)pvars + 0x30, &movement, (u8 *)moby + 0xF0, (u8 *)moby + 0xF0);
+    moby_record_motion((u8 *)pvars + 0x30, &movement, (u8 *)moby + 0xF0, (u8 *)moby + 0xF0);
     *(vu0_v4 *)((u8 *)pvars + 0x70) = *(vu0_v4 *)((u8 *)moby + 0x10);
 }
 /* localdecomp:end func_L08_003A8388 */

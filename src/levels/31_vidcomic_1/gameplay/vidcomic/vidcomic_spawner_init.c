@@ -1,13 +1,14 @@
 #include "common.h"
+#include "names/levels/level_31.h"
 
-typedef struct SubA_L31_00344F00 {
+typedef struct VidcomicSpawnEntry {
     u8 f0;
     u8 f1;
     u8 weight;
     u8 pad[0x2D];
-} SubA_L31_00344F00;
-typedef struct Blk_L31_00344F00 {
-    SubA_L31_00344F00 a[8];
+} VidcomicSpawnEntry;
+typedef struct VidcomicSpawnerPvars {
+    VidcomicSpawnEntry a[8];
     s16 delays[8];
     s32 f190;
     s32 total_weight;
@@ -16,19 +17,19 @@ typedef struct Blk_L31_00344F00 {
     s32 period;
     u8 entry_count;
     u8 delay_count;
-} Blk_L31_00344F00;
-typedef struct Outer_L31_00344F00 {
+} VidcomicSpawnerPvars;
+typedef struct VidcomicSpawnerMoby {
     u8 pad[0x68];
-    Blk_L31_00344F00 *f68;
-} Outer_L31_00344F00;
+    VidcomicSpawnerPvars *f68;
+} VidcomicSpawnerMoby;
 
 /* localdecomp:start func_L31_00344F00 */
 /* Totals a spawner's tables: the number of spawn entries (up to the first weight of 0xFF) with
    the sum of their weights, and the number of delays (up to the first that is not positive) with
    their sum, the period. Also resets its counters. */
-void func_L31_00344F00(Outer_L31_00344F00 *moby) {
-    Blk_L31_00344F00 *pvars = moby->f68;
-    SubA_L31_00344F00 *entries = pvars->a;
+void vidcomic_spawner_init(VidcomicSpawnerMoby *moby) {
+    VidcomicSpawnerPvars *pvars = moby->f68;
+    VidcomicSpawnEntry *entries = pvars->a;
     s32 i;
 
     pvars->entry_count = 8;

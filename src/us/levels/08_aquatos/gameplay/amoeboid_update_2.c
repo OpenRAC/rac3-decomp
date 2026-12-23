@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/us/levels/level_08.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L08_003A56E8 */
 typedef struct {
     u8 p0[0x24];
     f32 f24;
-} T_003A56E8;
+} AquatosWalkerClass;
 
 typedef struct {
     u8 p0[0x30];
@@ -61,13 +63,13 @@ typedef struct {
     s32 w32C;
     u8 p330[0x1C];
     s32 w34C;
-} P_003A56E8;
+} AquatosWalkerVars;
 
 typedef struct {
     u8 p0[0x10];
     vu0_v4 pos;
     u8 p20[4];
-    T_003A56E8 *p24;
+    AquatosWalkerClass *p24;
     u8 p28[4];
     f32 f2C;
     u8 p30[4];
@@ -75,26 +77,26 @@ typedef struct {
     u8 p36[0xD];
     u8 b43;
     u8 p44[0x24];
-    P_003A56E8 *p68;
+    AquatosWalkerVars *p68;
     u8 p6C[0x2C];
     s32 w98;
     u8 p9C[0x20];
     u8 bBC;
-} M_003A56E8;
+} AquatosWalkerMoby;
 
 extern f32 D_001DE2DC_sda;
 __asm__(".extern D_001DE2DC_sda, 4");
 extern f32 func_0037E2A8(void);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_sounds_stop(void *, s32);
 
 /* Initialises a walking enemy moby's state block: sets default speeds, angles and flags, calls
  * walker_set_params, scales the moby from its class, blends to animation 5 and sets state 0xD (or 1
  * when flagged); returns 0. */
-s32 func_L08_003A56E8(M_003A56E8 *m) {
-    P_003A56E8 *p;
+s32 aquatos_walker_enemy_init_us(AquatosWalkerMoby *m) {
+    AquatosWalkerVars *p;
 
     p = m->p68;
     p->f310 = func_0037E2A8();
@@ -122,7 +124,7 @@ s32 func_L08_003A56E8(M_003A56E8 *m) {
     p->f80 = 1.4835298f;
     p->fA0 = 0.34906584f;
     p->wA8 |= 5;
-    func_L01_00458A70(m, 0.0044444446f, 0.125f, 0.0069813174f, 0.20943953f);
+    walker_set_params(m, 0.0044444446f, 0.125f, 0.0069813174f, 0.20943953f);
     p->b58 = 0x14;
     p->b5A = 0xE;
     if (p->h34 == 0) {
@@ -137,14 +139,14 @@ s32 func_L08_003A56E8(M_003A56E8 *m) {
     if (m->b43 != 5) {
         func_003BE4F0(m, 5, 0, 10);
     }
-    func_L01_00441FB8(m, 0xD, -1);
+    moby_set_state(m, 0xD, -1);
     if (p->w324 != -1) {
         m->w98 = 0;
         m->h34 = (m->h34 | 0x41) & 0xEFFF;
-        func_L01_004A6DF8(m, 1);
+        moby_sounds_stop(m, 1);
     }
     if (p->w2DC != 0) {
-        func_L01_00441FB8(m, 1, 0);
+        moby_set_state(m, 1, 0);
         if (m->b43 != 0) {
             func_003BE4F0(m, 0, 0, 10);
         }

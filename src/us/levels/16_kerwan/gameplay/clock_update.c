@@ -1,41 +1,43 @@
 #include "common.h"
+#include "names/us/levels/level_16.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L16_0035C1C0 (src/levels/16_kerwan/L16_0035C1C0.c) */
 /* localdecomp:start func_L16_0035B6C0 */
 typedef int TI_0035C1C0 __attribute__((mode(TI)));
 
-typedef struct V_0035C1C0 {
+typedef struct ClockVars {
     s32 hour;
     s32 sec;
     s32 min;
     s32 timer;
-    struct M_0035C1C0 *minHand;
-    struct M_0035C1C0 *hourHand;
+    struct ClockMoby *minHand;
+    struct ClockMoby *hourHand;
     s32 sound;
     s32 pad1C;
     s32 chimes;
     s32 i24;
     s32 i28;
-} V_0035C1C0;
+} ClockVars;
 
-typedef struct C_0035C1C0 {
+typedef struct ClockMobyClass {
     u8 pad0[0x10];
     s32 i10;
     u8 pad14[0x30];
     u16 h44;
-} C_0035C1C0;
+} ClockMobyClass;
 
-typedef struct Q_0035C1C0 {
+typedef struct ClockThreeOclockVars {
     u8 pad0[0x38];
     s32 i38;
-} Q_0035C1C0;
+} ClockThreeOclockVars;
 
-typedef struct M_0035C1C0 {
+typedef struct ClockMoby {
     u8 pad0[0x10];
     TI_0035C1C0 q10;
     u8 b20;
     u8 pad21[3];
-    C_0035C1C0 *p24;
+    ClockMobyClass *p24;
     u8 pad28[8];
     u8 b30;
     u8 b31;
@@ -55,25 +57,25 @@ typedef struct M_0035C1C0 {
         TI_0035C1C0 q;
         f32 f[4];
     } rF0;
-} M_0035C1C0;
+} ClockMoby;
 
 extern u8 *D_L16_001E015C_0035B6C0;
-extern void func_0012BE28(void *);
-extern void func_0013AD58(void *);
-extern M_0035C1C0 *func_003BCFB0(s32, s32);
+extern void boot_sce_cd_read_clock(void *);
+extern void sce_scf_get_local_time_from_rtc(void *);
+extern ClockMoby *func_003BCFB0(s32, s32);
 extern void func_00388BD0(void *, void *);
-extern f32 func_L01_0040CFE8(f32, f32);
+extern f32 fast_fmod(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern void func_003C26C8(void *);
 extern s32 func_00388398(void *);
-extern s32 func_L01_004A6D20(void *, s32);
-extern s32 func_L01_004A73F8(s32, s32, void *, s32);
-extern void func_L01_004A6DF8(void *, s32);
+extern s32 sound_slot_active_for_moby(void *, s32);
+extern s32 level_l01_sound_play(s32, s32, void *, s32);
+extern void moby_sounds_stop(void *, s32);
 
-void func_L16_0035B6C0(M_0035C1C0 *m) {
-    V_0035C1C0 *p = m->p68;
+void clock_update_us(ClockMoby *m) {
+    ClockVars *p = m->p68;
     u8 clock[8];
-    M_0035C1C0 *o;
+    ClockMoby *o;
     f32 hf;
     s32 h;
     s32 sec;
@@ -89,8 +91,8 @@ void func_L16_0035B6C0(M_0035C1C0 *m) {
         m->h32 = 0x320;
         p->timer = 0;
         p->chimes = 0;
-        func_0012BE28(clock);
-        func_0013AD58(clock);
+        boot_sce_cd_read_clock(clock);
+        sce_scf_get_local_time_from_rtc(clock);
         p->minHand = func_003BCFB0(0xE9F, 0x80);
         if (p->minHand != 0) {
             p->minHand->b30 = 0xFF;
@@ -127,9 +129,9 @@ void func_L16_0035B6C0(M_0035C1C0 *m) {
         p->hour = clock[3];
         p->min = clock[2];
         p->sec = clock[1];
-        sec = p->sec / 16 * 10 + (s32)func_L01_0040CFE8((f32)p->sec, 16.0f);
-        min = p->min / 16 * 10 + (s32)func_L01_0040CFE8((f32)p->min, 16.0f);
-        hr = p->hour / 16 * 10 + (s32)func_L01_0040CFE8((f32)p->hour, 16.0f);
+        sec = p->sec / 16 * 10 + (s32)fast_fmod((f32)p->sec, 16.0f);
+        min = p->min / 16 * 10 + (s32)fast_fmod((f32)p->min, 16.0f);
+        hr = p->hour / 16 * 10 + (s32)fast_fmod((f32)p->hour, 16.0f);
         p->min = min;
         p->sec = sec;
         p->hour = hr;
@@ -157,7 +159,7 @@ void func_L16_0035B6C0(M_0035C1C0 *m) {
         if (k == 0 || k == 2 || k == 4 || k == 6 || k == 8 || k == 10 || k == 12) {
             if (p->i28 != -1) {
                 u8 *b = D_L16_001E015C_0035B6C0 + (p->i28 << 8);
-                M_0035C1C0 *e = (M_0035C1C0 *)b;
+                ClockMoby *e = (ClockMoby *)b;
                 e->h34 &= 0xFFBE;
                 e->h34 |= e->p24->h44 & 0x1000;
                 e->i98 = e->p24->i10;
@@ -165,30 +167,30 @@ void func_L16_0035B6C0(M_0035C1C0 *m) {
             }
         } else {
             if (p->i28 != -1) {
-                M_0035C1C0 *e = (M_0035C1C0 *)(D_L16_001E015C_0035B6C0 + (p->i28 << 8));
+                ClockMoby *e = (ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->i28 << 8));
                 e->i98 = 0;
                 e->h34 = (e->h34 | 0x41) & 0xEFFF;
-                func_L01_004A6DF8(e, 1);
+                moby_sounds_stop(e, 1);
                 e->h34 |= 2;
             }
         }
         if (h == 3) {
             if (p->i24 != -1) {
-                Q_0035C1C0 *q = ((M_0035C1C0 *)(D_L16_001E015C_0035B6C0 + (p->i24 << 8)))->p68;
+                ClockThreeOclockVars *q = ((ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->i24 << 8)))->p68;
                 if (q->i38 == 0) {
                     q->i38 = 1;
                 }
             }
         } else {
             if (p->i24 != -1) {
-                Q_0035C1C0 *q = ((M_0035C1C0 *)(D_L16_001E015C_0035B6C0 + (p->i24 << 8)))->p68;
+                ClockThreeOclockVars *q = ((ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->i24 << 8)))->p68;
                 if (q->i38 != 0) {
                     q->i38 = 0;
                 }
             }
         }
         if (p->sec == 0 && p->min == 0) {
-            p->sound = func_L01_004A73F8(0x10, 0x21, m, 0);
+            p->sound = level_l01_sound_play(0x10, 0x21, m, 0);
             p->chimes = (s32)hf;
             p->timer = 10;
         }
@@ -212,9 +214,9 @@ void func_L16_0035B6C0(M_0035C1C0 *m) {
     if (m->h96 < 0xFFFF) {
         m->h96++;
     }
-    if (func_00388398(&p->timer) && p->chimes != 0 && !func_L01_004A6D20(m, p->sound)) {
+    if (func_00388398(&p->timer) && p->chimes != 0 && !sound_slot_active_for_moby(m, p->sound)) {
         p->sound = -1;
-        func_L01_004A73F8(0x11, 0x21, m, 0);
+        level_l01_sound_play(0x11, 0x21, m, 0);
         p->timer = 120;
         p->chimes--;
     }

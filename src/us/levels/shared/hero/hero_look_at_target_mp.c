@@ -1,38 +1,40 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0063C840 (src/levels/shared/L39_0063BDE0.c): 0.05328 -> 0.037; 0.432 -> 0.3; 0.03024 -> 0.021; 0.3888 -> 0.27; 0.02016 -> 0.014 */
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 #include "vu0.h"
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 extern f32 func_00389468(f32, f32);
-extern u8 D_L39_004998A0[];
-extern void func_L39_00632600(u8 *, f32, f32);
-extern void func_L39_006325E0(u8 *, f32, f32);
+extern u8 hero_value_decode_table_us[];
+extern void hero_neck_spring_set_gains_mp(u8 *, f32, f32);
+extern void hero_waist_spring_set_gains_mp(u8 *, f32, f32);
 
 /* localdecomp:start func_L39_00639FF8 */
-typedef union Buf_0063C840 {
+typedef union MpProtectedValueBuf {
     u8 b[8];
     u16 h[4];
     u32 w[2];
-} Buf_0063C840;
+} MpProtectedValueBuf;
 
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0063C840;
 
-extern u8 *D_L39_00292D20[];
+extern u8 *mp_target_mobys_us[];
 __asm__(".extern D_L39_002412AC, 16");
-extern s32 D_L39_002412AC;
+extern s32 frame_count_mp_us;
 extern u8 *func_0037E0B8(void *);
 extern f32 func_00388800(void *, void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_003893C8(f32, f32);
-extern void func_L39_0062F938(void *, void *, s32, f32, f32, f32);
-extern void func_L01_0050D180(void *, void *, void *, f32);
+extern void hero_point_local_mp(void *, void *, s32, f32, f32, f32);
+extern void hero_raise_along_up(void *, void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern void func_L39_006325F0(u8 *, f32, f32);
+extern void hero_chest_spring_set_gains_mp(u8 *, f32, f32);
 
 /* reads an obfuscated 32-bit state stored as an index byte at q */
 static __inline__ u32 DecU_0063C840(u8 *q) {
-    Buf_0063C840 buf;
+    MpProtectedValueBuf buf;
     u32 a;
     s32 n;
     s32 k;
@@ -48,7 +50,7 @@ static __inline__ u32 DecU_0063C840(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     buf.w[0] = a;
@@ -58,7 +60,7 @@ static __inline__ u32 DecU_0063C840(u8 *q) {
 
 /* reads an obfuscated 16-bit value stored as an index byte at q */
 static __inline__ s16 Dec16_0063C840(u8 *q) {
-    Buf_0063C840 buf;
+    MpProtectedValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -75,7 +77,7 @@ static __inline__ s16 Dec16_0063C840(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -89,7 +91,7 @@ static __inline__ s32 Gt16_0063C840(u8 *q, s16 v) {
     return Dec16_0063C840(q) > v;
 }
 
-void func_L39_00639FF8(u8 *o) {
+void hero_look_at_target_mp(u8 *o) {
     s32 v;
     u8 *m;
     u8 *r;
@@ -119,11 +121,11 @@ void func_L39_00639FF8(u8 *o) {
         V4_0063C840 tmp;
 
     if (!v) {
-        if (((D_L39_002412AC + 4) & 7) == *(s32 *)(o + 0x2544)) {
+        if (((frame_count_mp_us + 4) & 7) == *(s32 *)(o + 0x2544)) {
             bestScore = 100000000.0f;
             bestPri = 0.0f;
             best = 0;
-            for (i = 0; (m = D_L39_00292D20[i]) != 0; i++) {
+            for (i = 0; (m = mp_target_mobys_us[i]) != 0; i++) {
                 r = func_0037E0B8(m);
                 if (r == 0) {
                     continue;
@@ -164,9 +166,9 @@ void func_L39_00639FF8(u8 *o) {
             *(u8 **)(o + 0x2454) = best;
         }
         if (*(u8 **)(o + 0x2454) != 0) {
-            func_L39_0062F938(o, &pos, 1, 0.0f, 0.0f, 1.2000000476837158f);
+            hero_point_local_mp(o, &pos, 1, 0.0f, 0.0f, 1.2000000476837158f);
             tmp = *(V4_0063C840 *)(*(u8 **)(o + 0x2454) + 0x10);
-            func_L01_0050D180(o, &tmp, &tmp, 0.5f);
+            hero_raise_along_up(o, &tmp, &tmp, 0.5f);
             if (func_003CE740(&pos, &tmp, 2, 0, 0)) {
                 *(u8 **)(o + 0x2454) = 0;
             }
@@ -184,9 +186,9 @@ void func_L39_00639FF8(u8 *o) {
         }
     }
     if (v) {
-        func_L39_0062F938(o, &tmp, 1, 0.5f, 0.0f, 0.550000011920929f);
+        hero_point_local_mp(o, &tmp, 1, 0.5f, 0.0f, 0.550000011920929f);
     } else {
-        func_L39_0062F938(o, &tmp, 1, 0.30000001192092896f, 0.0f, 0.8500000238418579f);
+        hero_point_local_mp(o, &tmp, 1, 0.30000001192092896f, 0.0f, 0.8500000238418579f);
     }
     a = func_003893C8(func_00388A28(pos.x - tmp.x, pos.y - tmp.y), *(f32 *)(o + 0xB8));
     b = func_00388A28(func_00388800(&pos, &tmp), tmp.z - pos.z);
@@ -210,15 +212,15 @@ void func_L39_00639FF8(u8 *o) {
         b = 0.0f;
     }
     if (v) {
-        func_L39_006325F0(o, 0.0370000005f, 0.300000012f);
+        hero_chest_spring_set_gains_mp(o, 0.0370000005f, 0.300000012f);
         *(f32 *)(o + 0x928) = a;
-        func_L39_006325E0(o, 0.0370000005f, 0.300000012f);
+        hero_waist_spring_set_gains_mp(o, 0.0370000005f, 0.300000012f);
         *(f32 *)(o + 0x874) = b;
     } else {
-        func_L39_00632600(o, 0.0209999997f, 0.270000011f);
+        hero_neck_spring_set_gains_mp(o, 0.0209999997f, 0.270000011f);
         *(f32 *)(o + 0x9D4) = b;
         *(f32 *)(o + 0x9D8) = a * 0.699999988079071f;
-        func_L39_006325F0(o, 0.0140000004f, 0.300000012f);
+        hero_chest_spring_set_gains_mp(o, 0.0140000004f, 0.300000012f);
         *(f32 *)(o + 0x928) = *(f32 *)(o + 0x9D8) * 0.550000011920929f;
     }
     }

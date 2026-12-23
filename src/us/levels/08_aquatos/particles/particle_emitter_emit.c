@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_08.h"
 
 /* localdecomp:start func_U_L08_0037B8B8 */
 #include "vu0.h"
 
-typedef struct V_0037CE30 {
+typedef struct EmitterVectorUs {
     f32 x, y, z, w;
-} __attribute__((aligned(16))) V_0037CE30;
+} __attribute__((aligned(16))) EmitterVectorUs;
 
 extern u8 *D_L08_0021EBA0_0037B8B8[];
 
@@ -18,10 +19,10 @@ extern s32 func_U_L08_00422D68(s32, s32);
 extern void func_U_L08_003EF580(void *, void *, void *);
 extern u8 *func_U_L08_0044B380(void *, void *, u32, f32, s32, u8, s32, s32, s32);
 
-void func_U_L08_0037B8B8(void *ov) {
+void particle_emitter_emit_us(void *ov) {
     u8 *o = ov;
-    V_0037CE30 a;
-    V_0037CE30 b;
+    EmitterVectorUs a;
+    EmitterVectorUs b;
     u8 *p;
     u8 *q;
     f32 ang;

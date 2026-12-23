@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006774C8 */
 /*
- * Part of the per-player GUI setup run at the lobby screens (see func_L39_0067C408): calls
- * func_L39_005DEDD8 and then func_L39_005DBF90 with -1.
+ * Part of the per-player GUI setup run at the lobby screens (see `mp_menu_start`): calls
+ * `mp_scoreboard_hide` and then `mp_map_screen_hide` with -1.
  */
-void func_L39_005DBF90(s32);
-void func_L39_005DEDD8();
+void mp_map_screen_hide(s32);
+void mp_scoreboard_hide();
 
-void func_L39_006774C8(void) {
-    func_L39_005DEDD8();
-    func_L39_005DBF90(-1);
+void mp_overlay_screens_hide(void) {
+    mp_scoreboard_hide();
+    mp_map_screen_hide(-1);
 }
 /* localdecomp:end func_L39_006774C8 */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005F1130 */
 typedef struct {
@@ -7,13 +8,13 @@ typedef struct {
     s32 near_volume;
     u8 pad10[9];
     u8 flags;
-} S_005F1130;
+} SoundDistanceDef;
 extern s32 func_L39_00577818(void);
 
 /* Returns a sound's volume at distance x: the definition's near volume up to near_distance, its
    far volume beyond far_distance, falling off in between quadratically (flag bit 0 or squared)
    or linearly. In some levels the far volume is 0. */
-s32 func_L39_005F1130(S_005F1130 *def, s32 squared, f32 distance, f32 near_distance, f32 far_distance) {
+s32 sound_volume_at_distance(SoundDistanceDef *def, s32 squared, f32 distance, f32 near_distance, f32 far_distance) {
     s32 far_volume = def->far_volume;
     s32 volume;
     if (func_L39_00577818()) {

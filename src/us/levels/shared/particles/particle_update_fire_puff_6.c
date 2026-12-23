@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004682B8 (src/levels/shared/L01_00465878.c) */
 #include "vu0.h"
@@ -18,7 +19,7 @@ __asm__(".extern D_L01_001D7F14_00464C98, 4");
 __asm__(".extern D_L01_001D7F18_00464C98, 4");
 extern f32 D_L01_001D7F14_00464C98 __attribute__((section(".sdata")));
 extern f32 D_L01_001D7F18_00464C98 __attribute__((section(".sdata")));
-void func_L01_00464C98(u8 *self) {
+void particle_update_absorbed_streak_us(u8 *self) {
     extern s32 func_003883C8(u8 *);
     extern void func_003C7CE0(u8 *);
     extern void func_003886E8(void *, void *, f32);

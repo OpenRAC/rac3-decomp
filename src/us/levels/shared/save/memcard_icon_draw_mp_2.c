@@ -1,32 +1,34 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00576B28 (src/levels/shared/L39_005768C8.c) */
-extern s32 D_L39_0024BAC8;
+extern s32 mp_menu_frame_count_us;
 
 /* localdecomp:start func_L39_00575DE8 */
-extern s32 D_001A5990[];
+extern s32 mp_player_settings_us[];
 extern s8 D_L39_0025D021[];
 extern s32 D_L39_002412A8[];
 __asm__(".extern D_001D6330_sda_00575DE8, 4");
 extern s32 D_001D6330_sda_00575DE8;
 __asm__(".extern D_001D6334_sda_00575DE8, 4");
 extern s32 D_001D6334_sda_00575DE8;
-/* the frame counter D_L39_0024BAC8, stored here through $gp (the prelude's .extern 16 makes the plain name lui) */
+/* the frame counter `mp_menu_frame_count_us`, stored here through $gp (the prelude's .extern 16 makes the plain name lui) */
 __asm__(".extern D_L39_0024BAC8_00575DE8, 4");
 extern s32 D_L39_0024BAC8_00575DE8;
-extern void func_L01_0045E370(void);
-extern void func_L39_005F9780(void);
+extern void pads_update_all(void);
+extern void mp_gameplay_update_us(void);
 extern void func_L39_005F9EF0(void);
 extern void func_L39_00577308(void);
 extern s32 func_00139E08(s32);
 
-void func_L39_00575DE8(void) {
+void frame_end_vsync_mp_us(void) {
     s32 limit;
     s32 t;
 
     t = *(volatile s32 *)0x10000800; /* T0_COUNT */
     limit = 0x2580;
-    if (D_001A5990[0] != 0) {
+    if (mp_player_settings_us[0] != 0) {
         limit = 0x2D00;
     }
     if (D_001D6330_sda_00575DE8 == 0) {
@@ -51,17 +53,17 @@ void func_L39_00575DE8(void) {
     D_001D6334_sda_00575DE8++;
     if (D_001D6330_sda_00575DE8 != 0) {
         if (D_001D6330_sda_00575DE8 == 1) {
-            D_L39_0024BAC8_00575DE8 = D_L39_0024BAC8 + 1;
+            D_L39_0024BAC8_00575DE8 = mp_menu_frame_count_us + 1;
             return;
         } else if (D_001D6330_sda_00575DE8 == 2) {
             if (limit < t) {
                 D_001D6334_sda_00575DE8 = 0;
             }
             if (D_L39_002412A8[0] == 0) {
-                func_L01_0045E370();
-                func_L39_005F9780();
+                pads_update_all();
+                mp_gameplay_update_us();
             } else if (D_L39_002412A8[0] == 2 && D_L39_0025D021[0] == 0) {
-                func_L01_0045E370();
+                pads_update_all();
                 func_L39_005F9EF0();
             }
             func_L39_00577308();
@@ -72,6 +74,6 @@ void func_L39_00575DE8(void) {
         }
     }
     func_00139E08(0);
-    D_L39_0024BAC8++;
+    mp_menu_frame_count_us++;
 }
 /* localdecomp:end func_L39_00575DE8 */

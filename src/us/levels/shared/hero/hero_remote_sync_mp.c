@@ -1,28 +1,30 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00664760 (src/levels/shared/L39_00663950.c): 60 Hz timer limits and turn rates, core callee at 0x19B5B8 */
 /* localdecomp:start func_L39_00661E88 */
 #include "vu0.h"
 
-typedef union Buf_00661E88 {
+typedef union HeroRemoteSyncDecodeBuf {
     u8 b[8];
     u32 w[2];
-} Buf_00661E88;
+} HeroRemoteSyncDecodeBuf;
 
 extern s32 D_001D5A1C_sda;
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 extern void func_00388550(void *, void *, s32);
-extern void func_L39_005B8460(void *, void *);
-extern s32 func_L39_006346E8(u8 *, s32, s32);
+extern void unpack_angles_mp(void *, void *);
+extern s32 hero_recent_state_mp(u8 *, s32, s32);
 extern f32 func_00389468(f32, f32);
 extern void func_00388BD0(f32 *, f32 *);
-extern void func_L39_00630AC0(void *, s32, f32, f32, f32);
-extern s32 func_L02_003E4788(f32, void *, void *);
-extern void func_L39_00635680(void *, void *, void *, s32, s32, s32, s32);
+extern void hero_turn_towards_mp_us(void *, s32, f32, f32, f32);
+extern s32 points_within_radius(f32, void *, void *);
+extern void hero_place_mp_us(void *, void *, void *, s32, s32, s32, s32);
 extern void func_0019B5B8(void *);
 
 static __inline__ u32 decode_00661E88(u8 *p) {
-    Buf_00661E88 buf;
+    HeroRemoteSyncDecodeBuf buf;
     s32 n;
     s32 k;
     s32 m;
@@ -37,7 +39,7 @@ static __inline__ u32 decode_00661E88(u8 *p) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     buf.w[0] ^= (u32)p;
     buf.w[1] ^= buf.w[0];
@@ -65,7 +67,7 @@ static __inline__ s32 flag_00661E88(u8 *o, u32 st) {
     return r;
 }
 
-void func_L39_00661E88(u8 *o) {
+void hero_remote_sync_mp(u8 *o) {
     u8 *a = *(u8 **)(o + 0x2558);
     u8 *q = *(u8 **)(a + 0xC44);
     u8 *t;
@@ -153,7 +155,7 @@ void func_L39_00661E88(u8 *o) {
                         goto copy;
                     }
                 }
-                if (func_L39_006346E8(o, 0x8F, 10)) {
+                if (hero_recent_state_mp(o, 0x8F, 10)) {
                     goto copy;
                 }
                 if ((decode_00661E88(o + 0x19E4) ^ 0x16) == 0 && *(s32 *)(o + 0x2F0) < 38) {
@@ -169,7 +171,7 @@ copy:
                 s32 b4;
 
                 func_00388550(&b4, r + 0x68, 4);
-                func_L39_005B8460(&w, &b4);
+                unpack_angles_mp(&w, &b4);
                 ((s32 *)&w)[3] = 0;
                 if ((decode_00661E88(o + 0x19E6) ^ 0xE) != 0 &&
                     func_00389468(*(f32 *)(o + 0xB8), ((f32 *)&w)[2]) > 229.18311f) {
@@ -178,7 +180,7 @@ copy:
                     *(f32 *)(o + 0xFD0) = ((f32 *)&w)[2];
                     func_00388BD0((f32 *)n, (f32 *)&w);
                     *(vu0_q *)(o + 0xFC0) = *(vu0_q *)&n[0];
-                    func_L39_00630AC0(o, 0, 0.2f, 0.45f, 0.40724349f);
+                    hero_turn_towards_mp_us(o, 0, 0.2f, 0.45f, 0.40724349f);
                 }
                 }
             } else {
@@ -192,7 +194,7 @@ copy:
             }
             vec_sub_ab(o + 0x4D50, o + 0x4D30, &v);
             if ((decode_00661E88(o + 0x19E6) ^ 0xE) != 0) {
-                if (func_L02_003E4788(f, o + 0xA0, &v) == 0) {
+                if (points_within_radius(f, o + 0xA0, &v) == 0) {
                     o[0x4D23] = 4;
                     vec_sub_ab(o + 0x4D50, o + 0x4D30, o + 0x4D40);
                     goto end;
@@ -215,7 +217,7 @@ end:
                 if (o[0x255D] != 0x39 ||
                     ((decode_00661E88(o + 0x19E4) ^ 0x8F) != 0 && (decode_00661E88(o + 0x19E4) ^ 0x39) != 0 &&
                      (decode_00661E88(o + 0x19E7) ^ 0x8F) != 0)) {
-                    func_L39_00635680(o, &v0, &v1, o[0x255D], 0, 0, 0);
+                    hero_place_mp_us(o, &v0, &v1, o[0x255D], 0, 0, 0);
                 }
             }
         }

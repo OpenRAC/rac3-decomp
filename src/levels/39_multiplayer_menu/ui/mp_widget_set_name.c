@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 LINKER_REMNANT("asm/levels", func_L39_0067F8A8);
 
@@ -7,10 +9,10 @@ LINKER_REMNANT("asm/levels", func_L39_0067F8A8);
  * If arg1 is not 0 copies up to 0x33 characters of it to the name text at +0x14 of the widget
  * arg0 and ends it at +0x47.
  */
-void func_00120D28(s32, s32, s32);
-void func_L39_0067F8B0(void *widget, s32 text) {
+void mp_strncpy(s32, s32, s32);
+void mp_widget_set_name(void *widget, s32 text) {
     if (text != 0) {
-        func_00120D28(widget + 0x14, text, 0x33);
+        mp_strncpy(widget + 0x14, text, 0x33);
         *(s8 *)((u8 *)widget + 0x47) = 0;
     }
 }
@@ -24,9 +26,9 @@ void func_L39_0067F8B0(void *widget, s32 text) {
  */
 typedef struct S_0067F8E8_V { u8 pad0[0x30]; void (*get_position)(void *, f32 *, f32 *); } S_0067F8E8_V;
 typedef struct S_0067F8E8_O { u8 pad0[0x60]; S_0067F8E8_V *vtable; } S_0067F8E8_O;
-typedef struct S_0067F8E8 { u8 pad0[0x10]; S_0067F8E8_O *parent; u8 pad14[0x3C]; f32 offset_x; f32 offset_y; } S_0067F8E8;
+typedef struct MpWidgetPlacement { u8 pad0[0x10]; S_0067F8E8_O *parent; u8 pad14[0x3C]; f32 offset_x; f32 offset_y; } MpWidgetPlacement;
 
-void func_L39_0067F8E8(S_0067F8E8 *widget, f32 *x_out, f32 *y_out) {
+void mp_widget_get_position(MpWidgetPlacement *widget, f32 *x_out, f32 *y_out) {
     *x_out = 0.0f;
     *y_out = 0.0f;
     if (widget->parent != 0) {
@@ -41,7 +43,7 @@ void func_L39_0067F8E8(S_0067F8E8 *widget, f32 *x_out, f32 *y_out) {
 /*
  * Returns the widget's scale (+0x58, +0x5C) through the two pointers.
  */
-void func_L39_0067F968(void *widget, f32 *scale_x, f32 *scale_y) {
+void mp_widget_get_scale(void *widget, f32 *scale_x, f32 *scale_y) {
     *scale_x = *(f32 *)((u8 *)widget + 0x58);
     *scale_y = *(f32 *)((u8 *)widget + 0x5C);
 }
@@ -53,7 +55,7 @@ LINKER_REMNANT("asm/levels", func_L39_0067F980);
 /*
  * Returns 0. A do-nothing class method.
  */
-s32 func_L39_0067F988(void) {
+s32 mp_widget_set_size(void) {
     return 0;
 }
 /* localdecomp:end func_L39_0067F988 */

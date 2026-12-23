@@ -1,44 +1,48 @@
 #include "common.h"
+#include "names/levels/data_12.h"
+#include "names/levels/level_12.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/shield_list_build.h"
 
 typedef struct {
     void (*f0)(void *);
     void (*f4)(void *);
-} S_3E40A0;
+} Class19E1Interface;
 
 /* localdecomp:start func_L12_003E6790 */
-typedef struct Var_003E6790 {
+typedef struct ShieldListPvars {
     u8 pad00[0x62];
     u8 b62;
     u8 pad63;
     void *w64;
-} Var_003E6790;
+} ShieldListPvars;
 
-typedef struct Obj_003E6790 {
+typedef struct ShieldListMoby {
     u8 pad00[0x68];
-    Var_003E6790 *vars;
+    ShieldListPvars *vars;
     u8 pad6C[0xAA - 0x6C];
     s16 id;
     u8 padAC[0x100 - 0xAC];
-} Obj_003E6790;
+} ShieldListMoby;
 
-extern Obj_003E6790 *D_L12_001DFD1C;
+extern ShieldListMoby *moby_array;
 __asm__(".extern D_L12_001DFD1C, 16");
-extern Obj_003E6790 *D_L12_001DFD20;
+extern ShieldListMoby *moby_array_end;
 __asm__(".extern D_L12_001DFD20, 16");
-extern void *D_L12_001DF2F4;
+extern void *shield_list_head;
 
 /* Rebuilds the linked list of shields (class 0x1E6F) that have the flag at pvars +0x62 set,
    linked through pvars +0x64. */
-void func_L12_003E6790(void) {
-    Obj_003E6790 *moby;
+void shield_list_build(void) {
+    ShieldListMoby *moby;
 
-    D_L12_001DF2F4 = 0;
-    for (moby = D_L12_001DFD1C; moby < D_L12_001DFD20; moby++) {
+    shield_list_head = 0;
+    for (moby = moby_array; moby < moby_array_end; moby++) {
         if (moby->id == 0x1E6F) {
-            Var_003E6790 *pvars = moby->vars;
+            ShieldListPvars *pvars = moby->vars;
             if (pvars->b62 != 0) {
-                pvars->w64 = D_L12_001DF2F4;
-                D_L12_001DF2F4 = moby;
+                pvars->w64 = shield_list_head;
+                shield_list_head = moby;
             }
         }
     }
@@ -46,11 +50,11 @@ void func_L12_003E6790(void) {
 /* localdecomp:end func_L12_003E6790 */
 
 /* localdecomp:start func_L12_003E67F0 */
-extern u8 *D_L12_001DF2F4_003E67F0;
+extern u8 *shield_list_head_003E67F0;
 
 /* Turns on collision for every solid shield in the list that is in states 2 to 4. */
-void func_L12_003E67F0(void) {
-    u8 *moby = D_L12_001DF2F4_003E67F0;
+void shield_list_coll_on(void) {
+    u8 *moby = shield_list_head_003E67F0;
     u8 *pvars;
 
     while (moby != 0) {
@@ -65,14 +69,14 @@ void func_L12_003E67F0(void) {
 /* localdecomp:end func_L12_003E67F0 */
 
 /* localdecomp:start func_L12_003E6840 */
-extern void *D_L12_001DF2F4;
+extern void *shield_list_head;
 
 /* Turns off collision again for the solid shields in the list. */
-void func_L12_003E6840(void) {
+void shield_list_coll_off(void) {
     void *pvars;
     void *moby;
 
-    moby = D_L12_001DF2F4;
+    moby = shield_list_head;
     if (moby != 0) {
         do {
             pvars = *(void **)((u8 *)moby + 0x68);
@@ -88,7 +92,7 @@ void func_L12_003E6840(void) {
 /* localdecomp:start func_L12_003E6870 */
 /* Copies a shield's settings from the pvars of source into those of moby: the three scales (-1
    means 1), the ring count if non-zero, and the on and off switch mobys. */
-void func_L12_003E6870(void *moby, void *source) {
+void shield_copy_settings(void *moby, void *source) {
     f32 scale_x;
     f32 scale_y;
     f32 scale_z;
@@ -126,13 +130,13 @@ void func_L12_003E6870(void *moby, void *source) {
 /* localdecomp:end func_L12_003E6870 */
 
 /* localdecomp:start func_L12_003E6938 */
-extern void func_L12_003E6160_003E6938(u8 *m, s32 b);
-extern void func_L12_003E6938(void *p);
-extern void func_L12_003E6938(void *);
+extern void shield_l12_remove(u8 *m, s32 b);
+extern void shield_remove_without_second_handler(void *p);
+extern void shield_remove_without_second_handler(void *);
 
  
-/* Removes the moby through func_L12_003E6160 without running the second handler. */
-void func_L12_003E6938(void *moby) {
-    ((void (*)(void *, s32))func_L12_003E6160_003E6938)(moby, 0);
+/* Removes the moby through `shield_l12_remove` without running the second handler. */
+void shield_remove_without_second_handler(void *moby) {
+    ((void (*)(void *, s32))shield_l12_remove)(moby, 0);
 }
 /* localdecomp:end func_L12_003E6938 */

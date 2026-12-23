@@ -1,3 +1,4 @@
+#include "names/boot_elf.h"
 /* boot_elf: libgcc, _pure.o (__pure_virtual). From GCC 2.95.2's
    gcc/libgcc2.c, built the way Sony's prebuilt libgcc.a was: with Sony's
    ee-gcc 2.9-ee-991111 (@ee29 in targets/boot_elf/text_parts.txt), without
@@ -47,7 +48,7 @@ Boston, MA 02111-1307, USA.  */
 #define MESSAGE "pure virtual method called\n"
 
 /* __pure_virtual */
-void func_00127FA8 ()
+void __pure_virtual ()
 {
 #ifndef inhibit_libc
   write (2, MESSAGE, sizeof (MESSAGE) - 1);

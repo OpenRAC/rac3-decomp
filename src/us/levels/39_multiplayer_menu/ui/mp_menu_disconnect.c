@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_00688108 (src/levels/39_multiplayer_menu/L39_006879E0.c) */
 typedef struct S_006879E0_slot {
@@ -7,7 +8,7 @@ typedef struct S_006879E0_slot {
     u8 padA8[0x284 - 0xA8];
     s32 f284;
 } S_006879E0_slot;
-extern s32 *D_L39_0024D860;
+extern s32 *mp_lobby_context_us;
 extern u8 *D_001E1FD0_sda;
 extern S_006879E0_slot *D_001DC1E4_sda;
 
@@ -43,20 +44,20 @@ typedef struct S_00688108_slot {
 
 __asm__(".extern D_001DC1E4_sda, 4");
 __asm__(".extern D_L39_0024D860, 16");
-extern s32 func_L39_006D1928(s32);
+extern s32 mp_game_leave_us(s32);
 extern s32 func_L01_003A2FD8(s32);
-extern void func_L39_006D9F70(s32, s32);
-extern void func_L39_006D62D8(void *);
+extern void mp_session_close_session_us(s32, s32);
+extern void mp_lobby_stop_us(void *);
 extern void func_001986B8(void);
 extern void *func_001375B0(void *, void *, s32);
-extern s32 func_L39_0067C078(void);
+extern s32 mp_net_timer_start(void);
 extern void func_00195500(void);
-extern void func_L39_00686F20(s32, void *);
-extern int func_L39_0067C0B0(void);
+extern void mp_menu_status_line_set(s32, void *);
+extern int mp_net_timer_elapsed(void);
 extern void func_00199190(void);
 extern void func_001986A0(void);
 
-void func_L39_006855C8(S_00688108_obj *arg0, S_00688108_in *arg1, void *arg2) {
+void mp_menu_disconnect(S_00688108_obj *arg0, S_00688108_in *arg1, void *arg2) {
     S_00688108_buf buf;
     S_00688108_buf *b = &buf;
     s32 saved;
@@ -70,29 +71,29 @@ void func_L39_006855C8(S_00688108_obj *arg0, S_00688108_in *arg1, void *arg2) {
     slot = (S_00688108_slot *)D_001DC1E4_sda;
     b->in = *arg1;
     v = slot->f280;
-    g = D_L39_0024D860;
+    g = mp_lobby_context_us;
     slot->f280 = 1;
     p = slot->f64;
     saved = v;
-    v = func_L39_006D1928(D_L39_0024D860[0x3C / 4]);
+    v = mp_game_leave_us(mp_lobby_context_us[0x3C / 4]);
     if (p[0x2B9] != 0) {
         func_L01_003A2FD8(g[0x30 / 4]);
     }
     if (p[0x2B8] != 0) {
-        func_L39_006D9F70(g[0x50 / 4], 0);
+        mp_session_close_session_us(g[0x50 / 4], 0);
     }
-    func_L39_006D62D8(D_001E1FD0_sda);
+    mp_lobby_stop_us(D_001E1FD0_sda);
     func_001986B8();
     func_001375B0(b, arg2, 0x40);
     if (b->in.w[0x30 / 4] != 5) {
-        func_L39_0067C078();
+        mp_net_timer_start();
     }
     do {
         func_00195500();
         func_001375B0(b, arg2, 0x40);
         idx = arg0->f270;
-        func_L39_00686F20(arg0->ids[idx], arg2);
-        if (func_L39_0067C0B0() > 30000) {
+        mp_menu_status_line_set(arg0->ids[idx], arg2);
+        if (mp_net_timer_elapsed() > 30000) {
             break;
         }
     } while (b->in.w[0x30 / 4] != 5);

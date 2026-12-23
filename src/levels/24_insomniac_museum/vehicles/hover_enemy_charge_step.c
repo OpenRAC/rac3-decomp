@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_24.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L24_0035A580 */
 #include "vu0.h"
@@ -17,7 +20,7 @@ typedef struct {
     f32 f1AC;
     u8 pad1B0[0x10];
     u8 f1C0[0x10];
-} S_35A580;
+} HoverEnemyChargePvars;
 typedef struct {
     u8 pad0[0x10];
     V4_35A580 pos;
@@ -25,43 +28,43 @@ typedef struct {
     u8 pad21[0x13];
     u16 f34;
     u8 pad36[0x68 - 0x36];
-    S_35A580 *vars;
+    HoverEnemyChargePvars *vars;
     u8 pad6C[0xC0 - 0x6C];
     V4_35A580 vC0;
     V4_35A580 vD0;
     V4_35A580 vE0;
-} O_35A580;
+} HoverEnemyMoby;
 
-extern void func_L24_0035A550(void *, f32);
-extern s32 func_L24_003A4E60(void *, void *, void *, f32);
-extern void func_L24_003A5360(void *, void *);
-extern f32 func_0038CF38(void *, void *);
-extern void func_003C4C18(void *, f32);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382468(s32);
-extern u8 *func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
-extern void func_003C4840(void *, void *, f32);
-extern void func_0038D850(void *, void *, void *);
-extern void func_0038D000(void *, void *, void *);
-extern s32 func_L01_00446780(void *, void *, s32, s32, f32, f32, f32, s32, s32);
-extern s32 func_L01_00446720(void *);
-extern f32 D_L24_001DD5C0, D_L24_001DD5C4, D_L24_001DD5C8, D_L24_001DD5CC, D_L24_001DD5D0;
+extern void hover_enemy_shift_height(void *, f32);
+extern s32 mover_step(void *, void *, void *, f32);
+extern void mover_stop_and_fall(void *, void *);
+extern f32 vec_distance_xy(void *, void *);
+extern void vec_jitter(void *, f32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern void quaternion_from_axis_angle(void *, void *, f32);
+extern void quat_rotate_vec(void *, void *, void *);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern s32 ball_damage_pushed(void *, void *, s32, s32, f32, f32, f32, s32, s32);
+extern s32 moby_damageable(void *);
+extern f32 hover_enemy_charge_forward_speed, hover_enemy_charge_rise_speed, hover_enemy_height_offset, hover_enemy_charge_hit_radius, hover_enemy_charge_spin_per_unit;
 __asm__(".extern D_L24_001DD5C0, 4");
 __asm__(".extern D_L24_001DD5C4, 4");
 __asm__(".extern D_L24_001DD5C8, 4");
 __asm__(".extern D_L24_001DD5CC, 4");
 __asm__(".extern D_L24_001DD5D0, 4");
-extern s32 D_L24_001DD64C;
+extern s32 hover_enemy_charge_time;
 __asm__(".extern D_L24_001DD64C, 4");
-extern u8 *D_L24_0021F034[];
-extern void *D_L24_001ECFC0[];
+extern u8 *charge_flame_texture_museum[];
+extern void *damage_hit_mobys_museum[];
 
 /* Moves the hovering enemy for one frame of its charge: turns its orientation, flies it forward,
    leaves exhaust flames and damages what it touches. Returns 0 when it has run into something
    and the charge should end. */
-s32 func_L24_0035A580(O_35A580 *moby) {
-    S_35A580 *pvars;
+s32 hover_enemy_charge_step(HoverEnemyMoby *moby) {
+    HoverEnemyChargePvars *pvars;
     V4_35A580 q;
     V4_35A580 v;
     V4_35A580 w;
@@ -75,53 +78,53 @@ s32 func_L24_0035A580(O_35A580 *moby) {
 
     pvars = moby->vars;
     keep_flying = 1;
-    func_L24_0035A550(moby, -pvars->v170.z);
+    hover_enemy_shift_height(moby, -pvars->v170.z);
     vec_sub_ab(&moby->pos, &moby->pos, &pvars->v170);
     if ((u32)(moby->state - 9) < 2) {
         q = moby->pos;
-        if (func_L24_003A4E60(pvars->f1C0, moby, &pvars->v160, -1e13f) & 0xA) {
+        if (mover_step(pvars->f1C0, moby, &pvars->v160, -1e13f) & 0xA) {
             keep_flying = 0;
         }
-        turn_angle = func_0038CF38(&q, &moby->pos) * D_L24_001DD5D0;
+        turn_angle = vec_distance_xy(&q, &moby->pos) * hover_enemy_charge_spin_per_unit;
         if (pvars->f196 >= 9) {
             v = moby->pos;
-            func_003C4C18(&v, 0.2f);
+            vec_jitter(&v, 0.2f);
             *(u128_35A580 *)&t = 0;
-            t.z = func_003824E0(0.25f, 1.0f) * 0.020000001f;
+            t.z = rand_range(0.25f, 1.0f) * 0.020000001f;
             w = t;
-            size = func_003824E0(0.3f, 1.0f) * 210000.0f;
-            flame = func_L01_0046FB40(&v, &w, (func_00382498(0x23, 0x3C) * 5 + 2) / 6, 0x128090A0, func_00382468(2) == 0 ? -1 : 1, 8, 0, size, size, 0, 0.0f);
+            size = rand_range(0.3f, 1.0f) * 210000.0f;
+            flame = particle_spawn_flame(&v, &w, (rand_int(0x23, 0x3C) * 5 + 2) / 6, 0x128090A0, rand_below(2) == 0 ? -1 : 1, 8, 0, size, size, 0, 0.0f);
             if (flame != 0) {
-                flame[2] = D_L24_0021F034[0][0];
+                flame[2] = charge_flame_texture_museum[0][0];
                 flame[3] = 0x44;
             }
         }
     } else {
-        func_L24_003A5360(pvars->f1C0, moby);
+        mover_stop_and_fall(pvars->f1C0, moby);
         turn_angle = pvars->f1AC;
     }
     moby->f34 |= 0x100;
-    func_003C4840(&q, &moby->vD0, turn_angle);
-    func_0038D850(&moby->vC0, &moby->vC0, &q);
-    func_0038D850(&moby->vE0, &moby->vE0, &q);
+    quaternion_from_axis_angle(&q, &moby->vD0, turn_angle);
+    quat_rotate_vec(&moby->vC0, &moby->vC0, &q);
+    quat_rotate_vec(&moby->vE0, &moby->vE0, &q);
     *(u128_35A580 *)&w = 0;
-    w.x = D_L24_001DD5C0;
-    w.z = D_L24_001DD5C4;
+    w.x = hover_enemy_charge_forward_speed;
+    w.z = hover_enemy_charge_rise_speed;
     w.w = 1.0f;
     v = w;
-    func_0038D000(&pvars->v170, &v, &moby->vC0);
-    pvars->v170.z += D_L24_001DD5C8;
-    func_L24_0035A550(moby, pvars->v170.z);
+    vec_rotate_by_matrix(&pvars->v170, &v, &moby->vC0);
+    pvars->v170.z += hover_enemy_height_offset;
+    hover_enemy_shift_height(moby, pvars->v170.z);
     w = moby->pos;
     vec_add_ab(&moby->pos, &moby->pos, &pvars->v170);
     if (moby->state != 9) {
         return keep_flying;
     }
-    w.z += D_L24_001DD5C8;
-    hit_count = func_L01_00446780(moby, &w, 0x8010001, 0, D_L24_001DD5CC, (f32)pvars->f44, 1.0f, 1, 0);
-    if (pvars->f196 < (D_L24_001DD64C * 5 + 2) / 6 - ((D_L24_001DD64C >> 2) * 5 + 2) / 6) {
+    w.z += hover_enemy_height_offset;
+    hit_count = ball_damage_pushed(moby, &w, 0x8010001, 0, hover_enemy_charge_hit_radius, (f32)pvars->f44, 1.0f, 1, 0);
+    if (pvars->f196 < (hover_enemy_charge_time * 5 + 2) / 6 - ((hover_enemy_charge_time >> 2) * 5 + 2) / 6) {
         for (i = 0; i < hit_count; i++) {
-            if (func_L01_00446720(D_L24_001ECFC0[i]) == 0) {
+            if (moby_damageable(damage_hit_mobys_museum[i]) == 0) {
                 keep_flying = 0;
                 break;
             }

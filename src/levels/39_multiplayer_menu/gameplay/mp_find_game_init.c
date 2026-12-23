@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 typedef struct { char pad[0x70]; char *f70; } T;
 
@@ -37,30 +40,30 @@ typedef struct {
     s32 imageId;
     u32 color;
 } FindGameChoice8;
-extern u8 D_L39_0047D730[];
+extern u8 mp_find_game_methods[];
 /* The option list and five captions share the same empty string. The
  * one-byte hint lets Ps2EeAs expand the caption addresses relative to $gp
- * while the list uses a full address, as in func_L39_0068E160. */
+ * while the list uses a full address, as in `mp_ignore_list_screen_init`. */
 __asm__(".extern D_L39_002485E0, 1");
-extern char D_L39_002485E0[];
-extern char D_L39_002485E8[];
-extern char D_L39_002485F0[];
-extern char D_L39_002485F8[];
-extern char D_L39_00248600[];
-extern char D_L39_00248608[];
-extern char D_L39_00248610[];
-extern char D_L39_00248618[];
-extern void *func_L39_00688388(void *);
-extern void *func_L39_006CC120(void *);
-extern char *func_00381FF0(s32);
-extern void func_00120D28(void *, void *, s32);
-extern void func_L39_0068CD28(void *, char *, f32, f32, f32, f32);
-extern void func_L39_00689670(void *, void *);
+extern char mp_find_game_empty_text[];
+extern char mp_find_game_capacity_2_text[];
+extern char mp_find_game_capacity_3_text[];
+extern char mp_find_game_capacity_4_text[];
+extern char mp_find_game_capacity_5_text[];
+extern char mp_find_game_capacity_6_text[];
+extern char mp_find_game_capacity_7_text[];
+extern char mp_find_game_capacity_8_text[];
+extern void *mp_menu_init(void *);
+extern void *mp_game_settings_create(void *);
+extern char *text_get(s32);
+extern void mp_strncpy(void *, void *, s32);
+extern void mp_menu_item_init(void *, char *, f32, f32, f32, f32);
+extern void mp_menu_build_items(void *, void *);
 
 /* base_006A0E80: (item, text, x, y, width, height) Prepare the base item description. */
 static __inline__ void base_006A0E80(FindGameItem *item, char *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
-    func_L39_0068CD28(item, text, x, y, width, height);
+    mp_menu_item_init(item, text, x, y, width, height);
 }
 
 /* select_006A0E80: (item, text, y, count, options) Prepare the choice list description and
@@ -88,7 +91,7 @@ static __inline__ FindGameLabel *text_006A0E80(FindGameLabel *item, char *label,
     base_006A0E80(&item->base, label, x, y, width, height);
     item->base.type = 7;
     if (value) {
-        func_00120D28(item->text, value, 79);
+        mp_strncpy(item->text, value, 79);
         item->text[79] = 0;
     } else item->text[0] = 0;
     return item;
@@ -137,22 +140,22 @@ static __inline__ void root_006A0E80(FindGamePage *item) {
  * The menu constructor copies the completed widget tree from this frame. */
 /* mp_find_game_init: (screen) Screen 15 (Find Game). Build the search fields, four skill
  * markers and the game list. Keep three sets of filters. Return the initialized screen. */
-void *func_L39_006A0E80(u8 *screen) {
-    func_L39_00688388(screen);
-    *(void **)(screen + 0x60) = D_L39_0047D730;
-    func_L39_006CC120(screen + 0x10C4);
-    func_L39_006CC120(screen + 0x1298);
-    func_L39_006CC120(screen + 0x146C);
+void *mp_find_game_init(u8 *screen) {
+    mp_menu_init(screen);
+    *(void **)(screen + 0x60) = mp_find_game_methods;
+    mp_game_settings_create(screen + 0x10C4);
+    mp_game_settings_create(screen + 0x1298);
+    mp_game_settings_create(screen + 0x146C);
     *(void **)(screen + 0x2A4) = screen + 0x1644;
     {
-        char *mapNames[11] = { func_00381FF0(0xFBF), func_00381FF0(0xBB1), func_00381FF0(0xBB2), func_00381FF0(0xDA),
-                        func_00381FF0(0xBB4), func_00381FF0(0xD8), func_00381FF0(0xD4), func_00381FF0(0x18C4),
-                        func_00381FF0(0x18C5), func_00381FF0(0x18C6), func_00381FF0(0x18C7) };
-        char *modeNames[4] = { func_00381FF0(0xFBF), func_00381FF0(0x1024), func_00381FF0(0x10E2), func_00381FF0(0x1026) };
-        char *ruleNames[2] = { func_00381FF0(0x116C), func_00381FF0(0xF67) };
-        char *cityLabel[1] = { D_L39_002485E0 };
-        char *capacities[8] = { func_00381FF0(0xFBF), D_L39_002485E8, D_L39_002485F0, D_L39_002485F8, D_L39_00248600,
-                       D_L39_00248608, D_L39_00248610, D_L39_00248618 };
+        char *mapNames[11] = { text_get(0xFBF), text_get(0xBB1), text_get(0xBB2), text_get(0xDA),
+                        text_get(0xBB4), text_get(0xD8), text_get(0xD4), text_get(0x18C4),
+                        text_get(0x18C5), text_get(0x18C6), text_get(0x18C7) };
+        char *modeNames[4] = { text_get(0xFBF), text_get(0x1024), text_get(0x10E2), text_get(0x1026) };
+        char *ruleNames[2] = { text_get(0x116C), text_get(0xF67) };
+        char *cityLabel[1] = { mp_find_game_empty_text };
+        char *capacities[8] = { text_get(0xFBF), mp_find_game_capacity_2_text, mp_find_game_capacity_3_text, mp_find_game_capacity_4_text, mp_find_game_capacity_5_text,
+                       mp_find_game_capacity_6_text, mp_find_game_capacity_7_text, mp_find_game_capacity_8_text };
         FindGameChoice rules;
         FindGameChoice map;
         FindGameChoice mode;
@@ -168,20 +171,20 @@ void *func_L39_006A0E80(u8 *screen) {
         FindGameChoice8 starFour;
         FindGamePage root;
 
-        select_006A0E80(&rules, func_00381FF0(0xFEA), 0.20383331f, 2, ruleNames);
-        select_006A0E80(&map, func_00381FF0(0xFBA), 0.3055f, 11, mapNames);
-        select_006A0E80(&mode, func_00381FF0(0xFBB), 0.40716666f, 4, modeNames);
-        text_006A0E80(&skill, func_00381FF0(0x160B), 0.10500002f, 0.50883335f, 0.39f, 0.05f,
-                      func_00381FF0(0xFBF));
-        select_006A0E80(&capacity, func_00381FF0(0xFB8), 0.6105f, 8, capacities);
-        select_006A0E80(&city, func_00381FF0(0x116C), 0.71216667f, 1, cityLabel);
-        small_006A0E80(&search, func_00381FF0(0x10E9), 0.3f, 0.82f, 0.39f, 0.05f);
-        small_006A0E80(&heading, func_00381FF0(0x10EA), 0.715f, 0.19f, 1.0f, 1.0f);
-        spin_006A0E80(&games, D_L39_002485E0, func_00381FF0(0x1016), 0.716f, 0.52f, 0.36f, 0.6f, 12, -1);
-        cell_006A0E80(&starOne, D_L39_002485E0, 0.48f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
-        cell_006A0E80(&starTwo, D_L39_002485E0, 0.445f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
-        cell_006A0E80(&starThree, D_L39_002485E0, 0.405f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
-        cell_006A0E80(&starFour, D_L39_002485E0, 0.37f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
+        select_006A0E80(&rules, text_get(0xFEA), 0.20383331f, 2, ruleNames);
+        select_006A0E80(&map, text_get(0xFBA), 0.3055f, 11, mapNames);
+        select_006A0E80(&mode, text_get(0xFBB), 0.40716666f, 4, modeNames);
+        text_006A0E80(&skill, text_get(0x160B), 0.10500002f, 0.50883335f, 0.39f, 0.05f,
+                      text_get(0xFBF));
+        select_006A0E80(&capacity, text_get(0xFB8), 0.6105f, 8, capacities);
+        select_006A0E80(&city, text_get(0x116C), 0.71216667f, 1, cityLabel);
+        small_006A0E80(&search, text_get(0x10E9), 0.3f, 0.82f, 0.39f, 0.05f);
+        small_006A0E80(&heading, text_get(0x10EA), 0.715f, 0.19f, 1.0f, 1.0f);
+        spin_006A0E80(&games, mp_find_game_empty_text, text_get(0x1016), 0.716f, 0.52f, 0.36f, 0.6f, 12, -1);
+        cell_006A0E80(&starOne, mp_find_game_empty_text, 0.48f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
+        cell_006A0E80(&starTwo, mp_find_game_empty_text, 0.445f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
+        cell_006A0E80(&starThree, mp_find_game_empty_text, 0.405f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
+        cell_006A0E80(&starFour, mp_find_game_empty_text, 0.37f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
         root_006A0E80(&root);
         root.itemCount = 13;
         root.items[0] = &rules;
@@ -197,7 +200,7 @@ void *func_L39_006A0E80(u8 *screen) {
         root.items[10] = &starTwo;
         root.items[11] = &starThree;
         root.items[12] = &starFour;
-        func_L39_00689670(screen, &root);
+        mp_menu_build_items(screen, &root);
     }
     screen[0x2A8] = 0;
     *(s32 *)(screen + 0x2B0) = 0;
@@ -210,17 +213,17 @@ void *func_L39_006A0E80(u8 *screen) {
 LINKER_REMNANT("asm/levels", func_L39_006A1728);
 
 /* localdecomp:start func_L39_006A1730 */
-void func_L39_00688400(void *, s32);
-void func_L39_006CC158(void *, s32);
-extern u8 D_L39_0047D730[];
+void mp_menu_destroy(void *, s32);
+void mp_game_settings_dispose(void *, s32);
+extern u8 mp_find_game_methods[];
 
 /* mp_find_game_destroy: (screen, flags) Release all three filter sets in reverse order and
  * forward the destruction flags. */
-void func_L39_006A1730(void *screen, s32 flags) {
-    *(void **)((u8 *)screen + 0x60) = D_L39_0047D730;
-    func_L39_006CC158(screen + 0x146C, 2);
-    func_L39_006CC158(screen + 0x1298, 2);
-    func_L39_006CC158(screen + 0x10C4, 2);
-    func_L39_00688400(screen, flags);
+void mp_find_game_destroy(void *screen, s32 flags) {
+    *(void **)((u8 *)screen + 0x60) = mp_find_game_methods;
+    mp_game_settings_dispose(screen + 0x146C, 2);
+    mp_game_settings_dispose(screen + 0x1298, 2);
+    mp_game_settings_dispose(screen + 0x10C4, 2);
+    mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006A1730 */

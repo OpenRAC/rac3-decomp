@@ -1,23 +1,25 @@
 #include "common.h"
+#include "names/levels/data_22.h"
+#include "names/levels/level_22.h"
 
 /* localdecomp:start func_L22_003B6C58 */
-extern s16 *D_L22_0021CC60[];
-extern u8 *D_L22_001DFD9C;
+extern s16 *moby_group_lists_mylon[];
+extern u8 *moby_array;
 __asm__(".extern D_L22_001DFD9C, 16");
-extern s32 D_L22_001DFDD8;
+extern s32 moby_group_last_index;
 
 /* Walks the moby group named by byte +0x21 and sets the word at pvars +0x45C to 1 on every
    member of the same class as this moby. */
-void func_L22_003B6C58(u8 *moby) {
+void moby_group_flag_same_class_mylon(u8 *moby) {
     s16 *member_ref;
     u8 *member;
 
     if (moby[0x21] == 0xFF) {
         return;
     }
-    member_ref = D_L22_0021CC60[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= D_L22_001DFDD8 && member_ref != 0 && (member_ref[-1] >= 0 || member_ref == D_L22_0021CC60[moby[0x21]])) {
-        member = D_L22_001DFD9C + ((*(u16 *)member_ref & 0x7FFF) << 8);
+    member_ref = moby_group_lists_mylon[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= moby_group_last_index && member_ref != 0 && (member_ref[-1] >= 0 || member_ref == moby_group_lists_mylon[moby[0x21]])) {
+        member = moby_array + ((*(u16 *)member_ref & 0x7FFF) << 8);
         if (member == 0) {
             break;
         }

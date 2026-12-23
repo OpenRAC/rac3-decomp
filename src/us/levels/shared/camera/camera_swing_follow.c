@@ -1,12 +1,14 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003EC1A0 (src/levels/shared/L01_003EB9C8.c). */
 #include "common.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003EA2F0 */
-extern u8 D_L01_001E2AC0[];
-extern u16 *D_L01_0021DEA0[];
-extern u8 *D_L01_001E009C;
-extern s32 D_L01_001D545C;
+extern u8 camera_transform_us[];
+extern u16 *moby_groups_us[];
+extern u8 *moby_array_base_veldin_us;
+extern s32 level_current_veldin;
 extern f32 func_003BEBF8(void *, f32, f32);
 extern f32 func_0037E9B0(f32, f32, f32 *, f32, f32, f32);
 extern f32 func_00388960(f32);
@@ -17,7 +19,7 @@ extern f32 func_00388A28(f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_003883C8(void *);
 
-void func_L01_003EA2F0(u8 *o)
+void camera_swing_follow_us(u8 *o)
 {
     vu0_v4 v0;
     vu0_v4 v10;
@@ -43,7 +45,7 @@ void func_L01_003EA2F0(u8 *o)
     f32 x;
 
     p = *(u8 **)(o + 0x70);
-    ent = D_L01_001E2AC0 + *(s32 *)(o + 0x94) * 0x460;
+    ent = camera_transform_us + *(s32 *)(o + 0x94) * 0x460;
     q = p + 0x40;
     e = ent + 0x150;
     pa = (f32 *)(p + 0xA0);
@@ -68,16 +70,16 @@ void func_L01_003EA2F0(u8 *o)
     func_003BEBF8(*(u8 **)(*(u8 **)(ent + 0x50) + 0x70) + 0xB0, h, 0.0666666701f);
     func_003BEBF8(*(u8 **)(*(u8 **)(ent + 0x50) + 0x70) + 0x8C, h - 0.5f, 0.13333334f);
     if (*(s32 *)(e + 0x100) == 0x2B) {
-        if ((D_L01_001D545C != 0xE && D_L01_001D545C != 7 && D_L01_001D545C != 9)
+        if ((level_current_veldin != 0xE && level_current_veldin != 7 && level_current_veldin != 9)
             || ((tgt = *(u8 **)(e + 0x138)) != 0 && tgt[0x21] == 0xFF)) {
             *ang = func_0037E9B0(*ang, *(f32 *)(e + 0x58), ang + 1, 0.00125f, 0.175f, 0.0f);
         } else {
             best = 0;
             bd = 1000.0f;
-            l = D_L01_0021DEA0[tgt[0x21]];
+            l = moby_groups_us[tgt[0x21]];
             if (l != 0) {
                 do {
-                    mob = D_L01_001E009C + ((*l & 0x7FFF) << 8);
+                    mob = moby_array_base_veldin_us + ((*l & 0x7FFF) << 8);
                     if (mob != tgt) {
                         if (*(s16 *)(mob + 0xAA) == 0x323 || *(s16 *)(mob + 0xAA) == 0x2F6 || *(s16 *)(mob + 0xAA) == 0x19C4) {
                             vec_sub_ab(&v10, mob + 0x10, tgt + 0x10);

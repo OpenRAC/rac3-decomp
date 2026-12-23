@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     u8 pad0[8128];
     f32 hist[224];
     s32 head;
     s32 count;
-} S_0062F240;
+} HeroHistoryView;
 typedef int u128_t __attribute__((mode(TI)));
 typedef union {
     u128_t q;
@@ -17,16 +19,16 @@ typedef struct {
     f32 m1[4][4];
     u8 pad[0x1A06 - 0xA0];
     u8 mode;
-} Obj62FA50;
+} HeroGravityFrame;
 typedef struct {
     u8 pad[32];
     u8 m20[64];
     u8 m60[6662 - 96];
     u8 mode;
-} S_62FD10;
+} HeroWallGravityView;
 
 /* declared by functions of L39_0062D7C8.c, which this file was cut from */
-extern void func_0038D000(f32 *, f32 *, u8 *);
+extern void vec_rotate_by_matrix(f32 *, f32 *, u8 *);
 
 /* localdecomp:start func_L39_00631E90 */
 #include "vu0.h"
@@ -38,21 +40,21 @@ extern void func_0038D000(f32 *, f32 *, u8 *);
  */
 typedef struct {
     f32 m[3][4];
-} M_00631E90;
+} HeroScaleMatrix;
 
-extern void func_0038D278(void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038D5F0(void *, void *, void *);
-extern void func_0038D000(f32 *, f32 *, u8 *);
-extern f32 func_003C4138(f32 *, f32, f32);
+extern void mat3_identity(void *);
+extern void vec_set_length(void *, void *, f32);
+extern void matrix_multiply(void *, void *, void *);
+extern void vec_rotate_by_matrix(f32 *, f32 *, u8 *);
+extern f32 approach_float(f32 *, f32, f32);
 
 /* While the flag at +0x2488 is set, applies the hero's scale vector (+0xF0) in his own frame to
    his body moby and his attached mobys, then eases the scale back to 1 and clears the flag once
    it arrives. */
-void func_L39_00631E90(u8 *hero) {
-    M_00631E90 scale_matrix;
+void hero_squash_stretch_mp(u8 *hero) {
+    HeroScaleMatrix scale_matrix;
     Vec4 scale;
-    M_00631E90 world_scale;
+    HeroScaleMatrix world_scale;
     Vec4 offset;
     s32 i;
     s32 j;
@@ -60,7 +62,7 @@ void func_L39_00631E90(u8 *hero) {
     if (*(s16 *)(hero + 0x2488) == 0) {
         return;
     }
-    func_0038D278(&scale_matrix);
+    mat3_identity(&scale_matrix);
     scale.q = *(u128_t *)(hero + 0xF0);
     if (scale.f[0] < 0.0f) {
         scale.f[0] = 0.0f;
@@ -71,12 +73,12 @@ void func_L39_00631E90(u8 *hero) {
     if (scale.f[2] < 0.0f) {
         scale.f[2] = 0.0f;
     }
-    func_0038CF68(scale_matrix.m[0], scale_matrix.m[0], scale.f[0]);
-    func_0038CF68(scale_matrix.m[1], scale_matrix.m[1], scale.f[1]);
-    func_0038CF68(scale_matrix.m[2], scale_matrix.m[2], scale.f[2]);
-    func_0038D5F0(&world_scale, &scale_matrix, hero + 0x60);
-    func_0038D5F0(&world_scale, hero + 0x20, &world_scale);
-    func_0038D5F0((u8 *)*(s32 *)(hero + 0x2524) + 0xC0, (u8 *)*(s32 *)(hero + 0x2524) + 0xC0, &scale_matrix);
+    vec_set_length(scale_matrix.m[0], scale_matrix.m[0], scale.f[0]);
+    vec_set_length(scale_matrix.m[1], scale_matrix.m[1], scale.f[1]);
+    vec_set_length(scale_matrix.m[2], scale_matrix.m[2], scale.f[2]);
+    matrix_multiply(&world_scale, &scale_matrix, hero + 0x60);
+    matrix_multiply(&world_scale, hero + 0x20, &world_scale);
+    matrix_multiply((u8 *)*(s32 *)(hero + 0x2524) + 0xC0, (u8 *)*(s32 *)(hero + 0x2524) + 0xC0, &scale_matrix);
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 2; j++) {
             u8 *moby = *(u8 **)(hero + i * 0x50 + 0x450);
@@ -84,9 +86,9 @@ void func_L39_00631E90(u8 *hero) {
                 moby = *(u8 **)(hero + i * 0x50 + 0x454);
             }
             if (moby != 0) {
-                func_0038D5F0(moby + 0xC0, &world_scale, moby + 0xC0);
+                matrix_multiply(moby + 0xC0, &world_scale, moby + 0xC0);
                 vec_sub_ba(&offset, moby + 0x10, hero + 0xA0);
-                func_0038D000(offset.f, offset.f, (u8 *)&world_scale);
+                vec_rotate_by_matrix(offset.f, offset.f, (u8 *)&world_scale);
                 vec_add_ab(moby + 0x10, &offset, hero + 0xA0);
             }
         }
@@ -94,8 +96,8 @@ void func_L39_00631E90(u8 *hero) {
     if (*(f32 *)(hero + 0xF0) == 1.0f && *(f32 *)(hero + 0xF4) == 1.0f && *(f32 *)(hero + 0xF8) == 1.0f) {
         *(s16 *)(hero + 0x2488) = 0;
     }
-    func_003C4138((f32 *)(hero + 0xF0), 1.0f, 0.0800000057f);
-    func_003C4138((f32 *)(hero + 0xF4), 1.0f, 0.0800000057f);
-    func_003C4138((f32 *)(hero + 0xF8), 1.0f, 0.0800000057f);
+    approach_float((f32 *)(hero + 0xF0), 1.0f, 0.0800000057f);
+    approach_float((f32 *)(hero + 0xF4), 1.0f, 0.0800000057f);
+    approach_float((f32 *)(hero + 0xF8), 1.0f, 0.0800000057f);
 }
 /* localdecomp:end func_L39_00631E90 */

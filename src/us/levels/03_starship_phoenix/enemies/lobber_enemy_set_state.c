@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_003A1158 (src/levels/03_starship_phoenix/L03_0039E470.c) */
 /* localdecomp:start func_L03_0039F970 */
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern void func_L03_0032D348_0039F970(void *);
-extern void func_L03_0032CFF8(void *);
+extern void enemy_group_spread_angle(void *);
 extern s32 func_0037E1D8(s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Handles a moby's switch to a new state: per state it blends to an animation and sets spring
  * constants or a random timer, then calls moby_set_state. */
-void func_L03_0039F970(u8 *self, s32 state) {
+void lobber_enemy_set_state(u8 *self, s32 state) {
     u8 *s = *(u8 **)(self + 0x68);
 
     switch (state) {
@@ -41,7 +43,7 @@ void func_L03_0039F970(u8 *self, s32 state) {
         break;
     }
     case 7:
-        func_L03_0032CFF8(self);
+        enemy_group_spread_angle(self);
         if (self[0x43] != 3) {
             func_003BE4F0(self, 3, 0, 3);
         }
@@ -57,7 +59,7 @@ void func_L03_0039F970(u8 *self, s32 state) {
         *(s32 *)(g + 0x38) |= 0x10;
         *(f32 *)(g + 0x28) = 0.050000004f;
         *(f32 *)(g + 0x24) = 0.00083333335f;
-        func_L03_0032CFF8(self);
+        enemy_group_spread_angle(self);
         if (self[0x43] != 1) {
             func_003BE4F0(self, 1, 0, 8);
         }
@@ -95,6 +97,6 @@ void func_L03_0039F970(u8 *self, s32 state) {
         break;
     }
     }
-    func_L01_00441FB8(self, state, -1);
+    moby_set_state(self, state, -1);
 }
 /* localdecomp:end func_L03_0039F970 */

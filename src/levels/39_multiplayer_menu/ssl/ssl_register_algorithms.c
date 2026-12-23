@@ -1,46 +1,48 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/variants/levels/39_multiplayer_menu/ssl/ssl_register_algorithms.h"
 
 /* localdecomp:start func_L39_004C32C8 */
-extern void *func_L39_004DDD68(void);
-extern void *func_L39_004DDBF0(void);
-extern void *func_L39_004DDFB0(void);
-extern void *func_L39_004DDDD8(void);
-extern void *func_L39_004DF678(void);
-extern void *func_L39_004DF688(void);
-extern void *func_L39_004DF6B8(void);
-extern void *func_L39_004DF668(void);
-extern void func_L39_004DEA00(void *);
-extern void func_L39_004DEA68(void *);
-extern void func_L39_004DEBB8(char *, char *);
-extern void func_L39_004DDAE8(void);
-extern void func_L39_004DD668(void);
-extern void func_L39_004EA3C8(void);
-extern s32 func_L39_004C4F08_004C32C8(s32);
-extern char D_L39_00475A00[];
-extern char D_L39_00475A08[];
-extern char D_L39_00475A18[];
-extern char D_L39_00475A28[];
-extern char D_L39_00475A30[];
+extern void *evp_des_cbc(void);
+extern void *evp_des_ede3_cbc(void);
+extern void *evp_rc4(void);
+extern void *evp_rc2_cbc(void);
+extern void *evp_digest_registration_first(void);
+extern void *evp_digest_registration_second(void);
+extern void *evp_digest_registration_third(void);
+extern void *evp_digest_registration_last(void);
+extern void evp_add_cipher(void *);
+extern void evp_add_digest(void *);
+extern void evp_add_digest_alias(char *, char *);
+extern void dsa_register_default_methods(void);
+extern void dh_register_default_method(void);
+extern void rsa_register_sign_methods(void);
+extern s32 ssl_enable_algorithms(s32);
+extern char ssl_digest_alias_pair_target[];
+extern char ssl_digest_alias_pair_first[];
+extern char ssl_digest_alias_pair_second[];
+extern char ssl_digest_single_alias_target[];
+extern char ssl_digest_single_alias[];
 
 /* ssl_register_algorithms: Install the available ciphers, digests and aliases and mark supported
  * families. Return 1. */
-s32 func_L39_004C32C8(void) {
-    func_L39_004DEA00(func_L39_004DDD68());
-    func_L39_004DEA00(func_L39_004DDBF0());
-    func_L39_004DEA00(func_L39_004DDFB0());
-    func_L39_004DEA00(func_L39_004DDDD8());
-    func_L39_004DEA68(func_L39_004DF678());
-    func_L39_004DEA68(func_L39_004DF688());
-    func_L39_004DEBB8(D_L39_00475A00, D_L39_00475A08);
-    func_L39_004DEBB8(D_L39_00475A00, D_L39_00475A18);
-    func_L39_004DEA68(func_L39_004DF6B8());
-    func_L39_004DEBB8(D_L39_00475A28, D_L39_00475A30);
-    func_L39_004DEA68(func_L39_004DF668());
-    func_L39_004DDAE8();
-    func_L39_004C4F08_004C32C8(2);
-    func_L39_004DD668();
-    func_L39_004C4F08_004C32C8(1);
-    func_L39_004EA3C8();
+s32 ssl_register_algorithms(void) {
+    evp_add_cipher(evp_des_cbc());
+    evp_add_cipher(evp_des_ede3_cbc());
+    evp_add_cipher(evp_rc4());
+    evp_add_cipher(evp_rc2_cbc());
+    evp_add_digest(evp_digest_registration_first());
+    evp_add_digest(evp_digest_registration_second());
+    evp_add_digest_alias(ssl_digest_alias_pair_target, ssl_digest_alias_pair_first);
+    evp_add_digest_alias(ssl_digest_alias_pair_target, ssl_digest_alias_pair_second);
+    evp_add_digest(evp_digest_registration_third());
+    evp_add_digest_alias(ssl_digest_single_alias_target, ssl_digest_single_alias);
+    evp_add_digest(evp_digest_registration_last());
+    dsa_register_default_methods();
+    ssl_enable_algorithms(2);
+    dh_register_default_method();
+    ssl_enable_algorithms(1);
+    rsa_register_sign_methods();
     return 1;
 }
 /* localdecomp:end func_L39_004C32C8 */

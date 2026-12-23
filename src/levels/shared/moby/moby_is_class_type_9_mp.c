@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005B8928 */
-extern u8 *D_L39_0024BF5C;
-extern u8 *D_L39_0024BF64;
+extern u8 *mp_moby_instances;
+extern u8 *mp_moby_instances_last;
 
 /* Returns 1 if obj is a pointer inside the moby table and its class has type 9 (byte +0x46). */
-s32 func_L39_005B8928(u8 *moby)
+s32 moby_is_class_type_9_mp(u8 *moby)
 {
     u8 *moby_class;
     u8 class_type;
@@ -16,10 +18,10 @@ s32 func_L39_005B8928(u8 *moby)
 fail:
     return 0;
 check:
-    if (moby < D_L39_0024BF5C) {
+    if (moby < mp_moby_instances) {
         goto fail;
     }
-    if (moby > D_L39_0024BF64) {
+    if (moby > mp_moby_instances_last) {
         goto fail;
     }
     moby_class = *(u8 **)(moby + 0x24);

@@ -1,5 +1,109 @@
 # Names in C
 
+## Using a name
+
+Look up a name or address with `python3 tools/names.py class_sounds_stop`.
+Use the name for the C definition, prototypes, calls and data. For example,
+the level code calls `class_sounds_stop` and reads `coll_result`. The generated
+headers under `include/names/` give the compiler these definitions.
+
+```c
+#define class_sounds_stop func_L01_004AA760
+#define coll_result D_L01_001EAA00
+```
+
+Keep the address key in both `localdecomp` markers, in assembly macros such as
+`INCLUDE_ASM` and in assembler labels. The linker and reports use those keys too.
+You can start with address keys in new C. Run these commands from the repository root.
+
+    python3 tools/names.py header
+    python3 tools/names.py apply
+    python3 tools/names.py apply-suffixes
+    python3 tools/gen_bytematch_names.py
+    python3 tools/names.py check
+
+`header` reads `config/names.tsv` and `config/source_names.tsv`. The second table
+gives a name to just one program. An address can mean different things in the
+two front ends or on different discs. For a front-end function, put `frontbin` or
+`boot_elf` in column seven of `names.tsv`. Use separate rows when both programs
+have a function at the address. Level code uses the frontbin name when
+`config/levels/functions.tsv` lists the key as `frontbin`. Only
+`config/frontend_pairs.tsv` links the same routine across the two programs.
+The frontbin name wins for a pair. US code uses its own parts. A PAL name
+can carry across through a recorded US placement.
+
+`apply` adds the includes each file needs. A level file can use shared names
+and names from several levels. In comments, backticks mark references so a
+rename can tell a symbol from a word in a sentence. To change
+just the function definitions, use `apply-defs`. Both commands can run again.
+Use the same data name for the same variable in different levels. Each level
+gets its own header. When a file needs both, the tool adds a planet or level
+name from the level list.
+A name that clashes with a local identifier can still work in another file.
+The tool gives it a separate include and leaves the key at the clash.
+Keep the key if the name is reserved or in a common header. Never edit a generated header by hand.
+
+### Short addresses and suffixed labels
+
+Run `apply-suffixes` after `header` and `apply`. It looks for declarations.
+A short address can use the same name as a zero-padded one. A suffix
+can distinguish types or select a caller's copy of a symbol. The generated
+header under `include/names/variants/` maps each spelling back to the
+exact token in that file. Include this part last.
+
+Use the plain name when the file needs only one declaration and the
+name is free. Keep the suffix when several spellings meet. For example,
+a file that uses two views of `hero` can have this definition in its part.
+
+```c
+#define hero_005003D0 D_001A4BE0_005003D0
+```
+
+Keep the string inside `__asm__` exactly as it is. A US label can differ
+from the PAL key. Check the recorded placement before naming it.
+
+`_sda` marks an offset from the program's `$gp`. Look up the address
+for the levels that use the file. A multiplayer slot can also have its own
+`levels/mp_core` row in `source_names.tsv` when the code identifies it.
+See [Globals](../build/globals.md). Compare the compiler's assembly before
+and after this pass.
+
+### NTSC-U files use NTSC-U names
+
+A file under `src/us` must use the names its own headers define. They end
+in `_us` for NTSC-U's functions and data. A PAL name there is an
+undefined symbol, and no PAL build sees it. `names.py check` reports every
+declaration of such a name.
+
+### Changing a name
+
+If you change or remove an existing name, run `python3 tools/names.py rename`
+**before** regenerating the headers. It uses the old headers to find the old
+spellings. If you run `header` first, it restores keys in files that include
+a part losing a binding. Run `apply` and `apply-suffixes` to finish the change.
+Then refresh ByteMatch and run the checks above. Tools that need
+address keys can call `srcnames.canon(text)` on each file before splitting it.
+
+### Finding the next name
+
+Run `python3 tools/names.py left > ../left.tsv` to list the remaining PAL
+spellings, most used first. The counts skip comments, literals, the arguments
+of the assembly macros (`INCLUDE_ASM`, `DNAS_BEGIN`), US code and
+`src/mp_core`. Each row gives the exact spelling, uses, number of files
+and the path to the function's definition when known. For data and unknown
+functions, the path leads to the file with the most uses. Break ties by path.
+
+## PAL multiplayer
+
+For level files, check every function's placements in the level catalogue.
+If all are in levels 39 through 53, the file uses the resident names in
+`levels/mp_core.h`. Story and mixed files use `levels/boot_elf.h`.
+Use `levels/mp_core` in `source_names.tsv` for a name supported by the
+level callers when the linker spelling in `src/mp_core` must stay as it is.
+For resident data shared with boot or the front end, record the other
+program's name in `source_names.tsv`. Check that the address belongs
+to the same resident program first.
+
 In `src/mp_core/` a reliable name is the identifier in the C, the object and the linker script.
 Use that spelling for the definition, declarations, calls, assembly references, `INCLUDE_ASM`
 and both `localdecomp` markers. Keep the file name and compiler flags. For example, the block
@@ -7,30 +111,29 @@ at PAL `0x00186A78` in `src/mp_core/voice/quantize_pair.c` starts with
 `/* localdecomp:start voice_quantize_pair */`. Its NTSC-U twin is at `0x00186B68`.
 For file moves, see [Moving multiplayer sources](../build/targets.md#moving-multiplayer-sources).
 
-The stable key for tools and reports is still `(program, PAL address)`. The same address can
-belong to different functions in `boot_elf` and `mp_core`. Level sources continue to use their
-`func_LNN_XXXXXXXX` catalogue names. Other core sources still use `func_XXXXXXXX` and
-`D_XXXXXXXX`. Never add a `#define` alias to matched code or change flags to make a name fit.
+The stable key for tools and reports is still `(program, PAL address)`.
+Use the separate multiplayer procedure below for this directory.
 
 ## Tiers
 
-| Tier | In a migrated program | Evidence |
+| Tier | In C | Evidence |
 | --- | --- | --- |
-| recovered | real identifier | The original identifier is known. |
-| descriptive | real identifier | Matched code or observed behaviour supports the description. |
+| recovered | readable name | The original identifier is known. |
+| descriptive | readable name | Matched code or observed behaviour supports the description. |
 | candidate | address spelling | Tentative, inferred from another game or held back because the name conflicts. |
 
 Library names such as `memcpy` may already have compiler semantics or a definition elsewhere.
-Keep an uncertain match as a candidate. Where the evidence is good, choose a distinct spelling
-such as `mp_sscanf` and record the familiar spelling in `alternatives`. Front-end copies in
-`frontbin` and `boot_elf` still have separate addresses and remain outside this migration.
+For matched C, check the body and callers. If only a name clash held the row
+back, choose words that describe the difference, such as the weapon or the planet.
+Keep a low-confidence row or an unconfirmed match from another game as a candidate. Where the evidence is good, choose a distinct spelling
+such as `mp_sscanf` and record the familiar spelling in `alternatives`. Check the program before naming a front-end copy.
 
 ## The table
 
 Edit `config/names.tsv`. The first six tab-separated fields are `symbol` (the canonical PAL
 address key), `name`, `tier`, `source`, `evidence` and `alternatives` (comma-separated).
-Column seven, `program`, is `mp_core` for this program. A blank program keeps a reference-only
-row. Entries are unique by program and key. A candidate never creates a binding.
+Column seven, `program`, selects the front end or `mp_core` for real multiplayer identifiers.
+Leave it blank for level keys and ordinary resident names. Entries are unique by program and key. A candidate never creates a binding.
 
 Column eight, `spellings`, is optional. Leave it empty for a single canonical spelling.
 For a short label or several declarations of the same address under different types, list the
@@ -50,12 +153,11 @@ address keys and publishes the generated assembly with the source labels and fil
 resolves shared C through the PAL table before looking up its NTSC-U placement. See
 [versions.md](../build/versions.md).
 
-Neither generated index is a build input. `include/names.h` lists reliable **unscoped**
-reference names. `include/bytematch_names.h` takes report keys back to source definitions for
+`include/bytematch_names.h` is outside the build. It links report keys to C definitions for
 ByteMatch. It has one namespace for both discs. A definition already using an address key
 wins over a readable name at that address, then PAL takes precedence over a US twin.
 
-## Changing a name
+## Changing a PAL multiplayer name
 
 1. Look up the address and the proposed name. Save the old table before editing a spelling,
    program, tier or list of variants.
@@ -145,8 +247,7 @@ evidence. The export is disposable and neither game build uses it.
 - **matched C** (this repository's own matched C): a symbol named from reading its matched
   C, the names of its callees and its call sites, without a test in the running game. The source
   column says `matched C`; the evidence says what the function takes and does, names its callees
-  by their rows here, and ends with "Read in FILE.c". Tier: descriptive (a front-end function stays
-  a candidate, above).
+  by their rows here, and ends with "Read in FILE.c". Tier: descriptive.
 - **OpenSSL source** (OpenSSL 0.9.x, which the DNAS library in level 39 links): a level 39 function
   whose matched C follows a function of OpenSSL's public source (`openssl-0.9.6.tar.gz` from
   openssl.org; 0.9.4 where 0.9.6 builds the function from a macro) gets that function's name, in

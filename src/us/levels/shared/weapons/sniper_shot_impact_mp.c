@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_005510B0 (src/levels/shared/L39_00550D48.c) */
 /* localdecomp:start func_L39_00550780 */
@@ -33,17 +35,17 @@ typedef struct {
     vu0_v4 b;
 } __attribute__((aligned(16))) L_005510B0;
 
-extern S_005510B0 D_L39_0049C950[];
-extern G_005510B0 D_L39_0025F840;
-extern u8 D_L39_00483AC0[];
-extern s32 func_L39_005BC958(void *, s32, f32);
+extern S_005510B0 mp_weapon_table_us[];
+extern G_005510B0 coll_result_mp_us;
+extern u8 hero_weapon_bits_decode_table_us[];
+extern s32 sphere_in_view_mp(void *, s32, f32);
 extern s32 func_L01_0032FE90_00550780(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern f32 func_L39_005B2510(f32, f32);
-extern s32 func_L39_005B24C8(s32, s32);
+extern f32 rand_range_mp_us(f32, f32);
+extern s32 rand_int_mp_us(s32, s32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_0046CF70(void *, void *, s32, f32);
-extern s32 func_L39_00646268(void *, s32);
+extern void particle_spawn_glare_us(void *, void *, s32, f32);
+extern s32 hero_weapon_upgraded_mp(void *, s32);
 extern s32 func_003CF790(void *, s32, void *, void *, f32);
 
 static __inline__ void init_005510B0(L_005510B0 *s, vu0_v4 *pos, vu0_q *v) {
@@ -74,7 +76,7 @@ static __inline__ s32 chk_005510B0(u8 *o, s32 sh) {
         do {
             t = (base + i) & 7;
             i += 3;
-            *dst++ = D_L39_00483AC0[t * 209 + m];
+            *dst++ = hero_weapon_bits_decode_table_us[t * 209 + m];
         } while (i < 24);
         a = buf[0] ^ (u32)p;
         b = buf[1] ^ a;
@@ -86,7 +88,7 @@ static __inline__ s32 chk_005510B0(u8 *o, s32 sh) {
     return ((s16)x >> sh) & 1;
 }
 
-void func_L39_00550780(u8 *a0, void *a1) {
+void sniper_shot_impact_mp(u8 *a0, void *a1) {
     L_005510B0 seg;
     u8 *st;
     S_005510B0 *p;
@@ -96,7 +98,7 @@ void func_L39_00550780(u8 *a0, void *a1) {
     init_005510B0(&seg, (vu0_v4 *)(a0 + 0x10), (vu0_q *)a1);
     st = *(u8 **)(a0 + 0x68);
     seg.b.w = 1.5f;
-    if (func_L39_005BC958(&seg.b, 0, 96.0f) >= 0 || st[0x38] == 1) {
+    if (sphere_in_view_mp(&seg.b, 0, 96.0f) >= 0 || st[0x38] == 1) {
         vu0_v4 dir;
 
         func_L01_0032FE90_00550780(&seg, 0, 0xC, 4, 5, 5, 0, 0, 0.13f, 0.0f, 0.0f, 0.0f,
@@ -109,28 +111,28 @@ void func_L39_00550780(u8 *a0, void *a1) {
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(*(u8 **)(st + 0x3C) + 0x23A0)));
             __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
             __asm__("sqc2 %1, %0" : "=m"(dir) : "j"(qr));
-            func_00388830(&dir, &dir, func_L39_005B2510(0.1f, 0.2f));
+            func_00388830(&dir, &dir, rand_range_mp_us(0.1f, 0.2f));
             for (i = 0; i < 2; i++) {
-                dir.x += func_L39_005B2510(-0.05f, 0.05f);
-                dir.y += func_L39_005B2510(-0.05f, 0.05f);
-                dir.z += func_L39_005B2510(-0.05f, 0.05f);
-                func_L01_0046CF70(&seg, &dir, func_L39_005B24C8(0x19, 0x28), 0.004055556f);
+                dir.x += rand_range_mp_us(-0.05f, 0.05f);
+                dir.y += rand_range_mp_us(-0.05f, 0.05f);
+                dir.z += rand_range_mp_us(-0.05f, 0.05f);
+                particle_spawn_glare_us(&seg, &dir, rand_int_mp_us(0x19, 0x28), 0.004055556f);
             }
         }
     }
     vis = *(s32 *)(st + 0x4C);
-    if ((vis == 0 || vis == D_L39_0025F840.f18) && !chk_005510B0(*(u8 **)(st + 0x3C), 3)) {
+    if ((vis == 0 || vis == coll_result_mp_us.f18) && !chk_005510B0(*(u8 **)(st + 0x3C), 3)) {
         return;
     }
     {
     A_005510B0 args;
     args.p10 = a0;
     args.i14 = 0x1010001;
-    if (func_L39_00646268(*(void **)(st + 0x3C), 3)) {
-        S_005510B0 *tb = D_L39_0049C950;
+    if (hero_weapon_upgraded_mp(*(void **)(st + 0x3C), 3)) {
+        S_005510B0 *tb = mp_weapon_table_us;
         p = tb + tb[3].b21;
     } else {
-        p = D_L39_0049C950;
+        p = mp_weapon_table_us;
         p += 3;
     }
     args.f1C = p->f34;

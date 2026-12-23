@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005D50A0 */
 #include "vu0.h"
@@ -28,7 +30,7 @@ typedef struct {
     f32 pos[3];         /* 0x10 */
     f32 inv_life;       /* 0x1C */
     S_005D50A0_sub sub; /* 0x20 */
-} S_005D50A0;
+} DamagingFragmentParticle;
 
 typedef struct {
     u8 pad[2];
@@ -40,18 +42,18 @@ typedef struct {
     f32 x, y, z, w;
 } __attribute__((aligned(16))) V_005D50A0;
 
-extern s32 func_0038CB00(void *);
-extern void func_003CD250(void *);
-extern s32 func_L39_005B4398(s32);
-extern s32 func_L39_005B43C8(s32, s32);
-extern f32 func_L39_005B4410(f32, f32);
-extern void func_003C4C18(f32 *v, f32 r);
-extern f32 func_0038CED8(void *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_00382760(void *, f32, f32, f32);
-extern s32 func_003D4D00(void *, s32, void *, s32, f32);
-extern S_005D50A0_part *func_L01_00475128(s32, void *, void *, u32, f32, f32, f32, s32, s32, s32, s32);
+extern s32 timer_tick_short(void *);
+extern void particle_free(void *);
+extern s32 rand_below_mp(s32);
+extern s32 rand_int_mp(s32, s32);
+extern f32 rand_range_mp(f32, f32);
+extern void vec_jitter(f32 *v, f32 r);
+extern f32 vec_length_xy(void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_add(f32, f32);
+extern void dir_from_angles(void *, f32, f32, f32);
+extern s32 ball_damage(void *, s32, void *, s32, f32);
+extern S_005D50A0_part *particle_spawn_damaging_flame(s32, void *, void *, u32, f32, f32, f32, s32, s32, s32, s32);
 
 extern u8 D_001D7EC0_sda;
 extern s32 D_001D7EBC_sda;
@@ -69,7 +71,7 @@ __asm__(".extern D_001D7EB8_sda, 4");
 /* Updates a type 124 particle (probably a burning fragment): fades and resizes it over its life,
    moves it and settles it on its floor height, sometimes sheds smoke or sparks, and can damage
    what it touches while still visible. */
-void func_L39_005D50A0(S_005D50A0 *particle) {
+void particle_update_damaging_fragment_mp(DamagingFragmentParticle *particle) {
     S_005D50A0_sub *data;
     f32 inv_life;
     f32 life_frac;
@@ -82,8 +84,8 @@ void func_L39_005D50A0(S_005D50A0 *particle) {
     V_005D50A0 spawn_pos;
     V_005D50A0 spawn_vel;
 
-    if (func_0038CB00(&particle->life) != 0) {
-        func_003CD250(particle);
+    if (timer_tick_short(&particle->life) != 0) {
+        particle_free(particle);
         return;
     }
     data = &particle->sub;
@@ -120,11 +122,11 @@ void func_L39_005D50A0(S_005D50A0 *particle) {
             "sqc2 $vf1, %0\n"
             : "+m"(*(V_005D50A0 *)particle->pos) : "m"(*(V_005D50A0 *)data));
     }
-    if (data->shed_chance != 0 && func_L39_005B4398(data->shed_chance) == 0) {
-        if (func_L39_005B4398(D_001D7EBC_sda) == 0) {
+    if (data->shed_chance != 0 && rand_below_mp(data->shed_chance) == 0) {
+        if (rand_below_mp(D_001D7EBC_sda) == 0) {
             *(u128_005D50A0 *)&spawn_pos = 0;
             spawn_pos.z = radius * 0.20000002f;
-            child = func_L01_00475128(data->source, particle->pos, &spawn_pos, ((s32)(life_frac * 64.0f) << 24) | 0x202020,
+            child = particle_spawn_damaging_flame(data->source, particle->pos, &spawn_pos, ((s32)(life_frac * 64.0f) << 24) | 0x202020,
                                   0.0f, particle->size, particle->size * 0.8f, 0x21, 0, 0, 1);
             if (child != 0) {
                 child->f3 = 0x44;
@@ -138,24 +140,24 @@ void func_L39_005D50A0(S_005D50A0 *particle) {
             f32 pitch;
 
             spawn_pos = *(V_005D50A0 *)particle->pos;
-            func_003C4C18(&spawn_pos.x, radius);
+            vec_jitter(&spawn_pos.x, radius);
             deg_to_rad = 0.017453292f;
             spawn_vel_ptr = &spawn_vel;
             speed = D_001D7EAC_sda * 1.2f * radius;
-            yaw = func_0038D160(data->x, data->y);
-            yaw2 = func_0038DAB8(yaw, func_L39_005B4410(-(D_001D7EB0_sda * deg_to_rad), D_001D7EB0_sda * deg_to_rad));
-            pitch = func_0038D160(func_0038CED8(data), data->z);
-            pitch = func_0038DAB8(pitch, func_L39_005B4410(0.0f, D_001D7EB0_sda * deg_to_rad));
-            func_00382760(spawn_vel_ptr, speed, yaw2, pitch);
-            count = func_L39_005B43C8((D_001D7EB4_sda * 5 + 2) / 6, (D_001D7EB8_sda * 5 + 2) / 6);
-            child = func_L01_00475128(data->source, &spawn_pos, spawn_vel_ptr, particle->color, 0.0f, particle->size, particle->size * D_001D7EA8_sda, count, 0, 0, 0);
+            yaw = fast_atan2(data->x, data->y);
+            yaw2 = angle_add(yaw, rand_range_mp(-(D_001D7EB0_sda * deg_to_rad), D_001D7EB0_sda * deg_to_rad));
+            pitch = fast_atan2(vec_length_xy(data), data->z);
+            pitch = angle_add(pitch, rand_range_mp(0.0f, D_001D7EB0_sda * deg_to_rad));
+            dir_from_angles(spawn_vel_ptr, speed, yaw2, pitch);
+            count = rand_int_mp((D_001D7EB4_sda * 5 + 2) / 6, (D_001D7EB8_sda * 5 + 2) / 6);
+            child = particle_spawn_damaging_flame(data->source, &spawn_pos, spawn_vel_ptr, particle->color, 0.0f, particle->size, particle->size * D_001D7EA8_sda, count, 0, 0, 0);
             if (child != 0) {
                 child->f2 = particle->texture;
             }
         }
     }
     if (data->damages != 0 && alpha >= 15) {
-        count = func_003D4D00(particle->pos, 1, (void *)data->source, 0, radius);
+        count = ball_damage(particle->pos, 1, (void *)data->source, 0, radius);
         for (i = 0; i < count; i++) {
         }
     }

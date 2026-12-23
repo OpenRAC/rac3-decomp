@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004CA710 (src/levels/shared/L01_004C6618.c): frame counts not scaled by 5/6 */
 typedef struct {
@@ -31,12 +33,12 @@ typedef struct {
     u8 pad[64];
     s32 handle;
     u8 pad2[12];
-} Ent_004C45F8;
+} JointLayerSlot;
 typedef struct {
     s32 w0;
     s32 w4;
     s32 pad8[2];
-} E_4C46A8;
+} TargetClaim;
 typedef struct {
     s32 a;
     s32 b;
@@ -50,13 +52,13 @@ typedef struct {
     f32 x14;
     f32 x18;
     u8 *x1C;
-} E_4C4A18;
+} ProjectileCurve;
 typedef struct {
     u8 pad0[872];
     s16 x368;
     u8 pad36A[8790];
     u8 *x25C0;
-} S_4C4A18;
+} NitroArcHero;
 typedef struct {
     f32 x, y, z, w;
 } __attribute__((aligned(16))) Vec4_004C4AD8;
@@ -87,7 +89,7 @@ typedef struct {
     s32 f4608;
     u8 pad4612[36];
     s32 f4648;
-} Game_004C5038;
+} HeroHeldItemView;
 typedef struct {
     u8 pad0[28];
     s32 f28;
@@ -103,12 +105,12 @@ typedef struct {
     u16 h34;
     u8 pad36[98];
     s32 f98;
-} Obj_4C5DE0;
+} DisplayMoby;
 typedef struct {
     u8 pad0[336];
     s16 unk150;
     s16 unk152;
-} G4C67B8;
+} ScreenSize;
 typedef struct { u8 pad[336]; s16 a; s16 b; } Ent_004C6A70;
 typedef struct {
     int a[64];
@@ -117,12 +119,12 @@ typedef struct {
     int n220;
     int n224;
     int n228;
-} S_4C7228;
+} MobyList;
 
 typedef struct {
     s32 x,y,z;
     u16 width,height;
-} Box_004C6620;
+} WaterTileBounds;
 typedef struct {
     f32 x,y;
     u8 pad8[0x1E - 8];
@@ -140,13 +142,13 @@ typedef struct {
     f32 w2[16];
     f32 c[6];
     u8 pad598[0x28];
-} Layer_004C67A0;
+} WaterLayer;
 typedef struct {
     f32 x, y, z;
     u8 nb[8];
     u8 pad14[0x3C];
-    Layer_004C67A0 b[3];
-} Tile_004C67A0;
+    WaterLayer b[3];
+} WaterTile;
 typedef struct {
     f32 grid[16][16];
     u8 pad400[0x80];
@@ -169,9 +171,9 @@ typedef struct {
     u32 color[4];
     f32 uv[4][2];
     unsigned long zero, texture, tag, prim;
-} Work_004C70A8;
+} LandingMarkerQuad;
 #include "vu0.h"
-typedef struct { u8 pad[0x368]; s16 state; u8 gap[0x25C0-0x36A]; u8 *camera; s32 mode; u8 gap2[0x25ED-0x25C8]; u8 disabled; } Hero_004C7438;
+typedef struct { u8 pad[0x368]; s16 state; u8 gap[0x25C0-0x36A]; u8 *camera; s32 mode; u8 gap2[0x25ED-0x25C8]; u8 disabled; } NitroAimHero;
 #include "vu0.h"
 typedef struct {
     u8 pad0[0x18];
@@ -192,13 +194,13 @@ typedef struct {
     f32 radius, blend, min_dot;
     s32 unused48, mask, allow_type5, stamp, offset_enabled;
     f32 offset;
-} State_004C7E70;
+} BounceShot;
 typedef struct {
     u8 pad[0x18];
     u8 *target;
     u8 pad1C[4];
     Vec4_004C4AD8 near_pos, hit_pos, direction;
-} Collision_004C7E70;
+} CollisionResult;
 #include "vu0.h"
 extern void fe_func_0038CE20(Vec4_004C4AD8 *, Vec4_004C4AD8 *, f32);
 typedef struct { u8 pad[0x400]; s32 count; } Table_004C88C8;
@@ -223,7 +225,7 @@ typedef struct {
     u8 flag34;
     u8 flag35;
     s16 fade;
-} Ctl_004C9500;
+} WeaponUpgradeState;
 #include "vu0.h"
 typedef int Q_004C99F8 __attribute__((mode(TI)));
 typedef struct {
@@ -231,7 +233,7 @@ typedef struct {
     f32 position[4];
     f32 rotation[4];
     f32 forward[4];
-} Cam_004C99F8;
+} UpgradeCameraPose;
 typedef struct {
     u8 pad00[0x34];
     u16 x34;
@@ -261,7 +263,7 @@ typedef struct {
     u8 flag35;
     s16 fade;
 } Ctl_004C99F8;
-extern Ctl_004C99F8 D_L01_001E1180 __attribute__((section(".sdata")));
+extern Ctl_004C99F8 weapon_upgrade_state_us __attribute__((section(".sdata")));
 #include "vu0.h"
 typedef struct {
     u8 pad0[0x10];
@@ -270,10 +272,10 @@ typedef struct {
     s16 class_id;
     u8 padAC[0x44];
     Vec4_004C4AD8 rotation;
-} Moby_004CA088;
+} UpgradeModelMoby;
 extern Vec4_004C4AD8 D_L01_001E2A40_004C6AD8[];
 typedef int Q_004CA270 __attribute__((mode(TI)));
-typedef struct { u8 pad[8]; s32 slot; u8 pC[4]; s32 id; u8 p14[0xF0 - 0x14]; } R_004CA270;
+typedef struct { u8 pad[8]; s32 slot; u8 pC[4]; s32 id; u8 p14[0xF0 - 0x14]; } WeaponTableRow;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_004CA270;
 typedef struct { u8 pad[0x20]; u8 *moby; u8 pad24[0x50 - 0x24]; } Item_004CA270;
 typedef struct { u8 p[0x11E0]; Item_004CA270 items[7]; u8 gap[0x2614 - 0x1410]; s32 slots[7]; } H_004CA270;
@@ -289,24 +291,24 @@ __asm__(".extern D_L01_001DB06C, 4");
 __asm__(".extern D_L01_001DB070, 4");
 __asm__(".extern D_L01_001DB074, 4");
 __asm__(".extern D_L01_001DB078, 4");
-void func_L01_004C6AD8(void) {
+void upgrade_arcs_draw_us(void) {
     extern void fe_func_0038CE20(Vec4_004C4AD8 *, Vec4_004C4AD8 *, f32);
-    extern void func_L01_00440A88(void *, f32, f32);
+    extern void vec_random_direction_length(void *, f32, f32);
     extern s32 fe_func_00382498(s32, s32);
-    extern void func_L01_0031BD78(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
+    extern void beam_effect_spawn(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
     Vec4_004C4AD8 temp, start, end, offset;
     s32 i;
     i=5; do {
         fe_func_0038CE20(&temp, &D_L01_001E2A40_004C6AD8[2], 9.0f);
         vec_add_ba(&start, &D_L01_001E2A40_004C6AD8[0], &temp);
-        func_L01_00440A88(&end, 0.1f, 3.0f);
+        vec_random_direction_length(&end, 0.1f, 3.0f);
         fe_func_0038CE20(&temp, &D_L01_001E2A40_004C6AD8[2], 3.0f);
         vec_add_ba(&offset, &D_L01_001E2A40_004C6AD8[0], &temp);
         vec_add_ab(&end, &offset, &end);
-        if (D_L01_001E1180.state>=3) {
-            func_L01_0031BD78(&start,&end,fe_func_00382498(8,12),D_L01_001DB06C,D_L01_001DB070,D_L01_001DB074,D_L01_001DB078,0x808080,0x808080,0xFF105F,0x1010FF,0x1010FF);
+        if (weapon_upgrade_state_us.state>=3) {
+            beam_effect_spawn(&start,&end,fe_func_00382498(8,12),D_L01_001DB06C,D_L01_001DB070,D_L01_001DB074,D_L01_001DB078,0x808080,0x808080,0xFF105F,0x1010FF,0x1010FF);
         } else {
-            func_L01_0031BD78(&start,&end,fe_func_00382498(8,12),D_L01_001DB06C,D_L01_001DB070,D_L01_001DB074,D_L01_001DB078,0x808080,0x808080,0x5F10FF,0xFF1010,0xFF1010);
+            beam_effect_spawn(&start,&end,fe_func_00382498(8,12),D_L01_001DB06C,D_L01_001DB070,D_L01_001DB074,D_L01_001DB078,0x808080,0x808080,0x5F10FF,0xFF1010,0xFF1010);
         }
     } while (--i >= 0);
 }

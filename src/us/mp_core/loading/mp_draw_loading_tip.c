@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
-/* NTSC-U version of func_00297640 (src/mp_core/loading/match_screen.c): it does not set D_00241D1C around the call; the record D_U_0024E9C0 laid out as NTSC-U has it */
+/* NTSC-U version of func_00297640 (src/mp_core/loading/match_screen.c): it does not set `mp_fit_text_box` around the call; the record `mp_match_loading_screen_us` laid out as NTSC-U has it */
 
-extern s32 D_U_00240480;
-extern s32 D_U_00240484;
+extern s32 mp_screen_width_us;
+extern s32 mp_screen_height_us;
 void func_U_00294A48(s32, s32);
 typedef struct {
     u8 pad0[0xC];
@@ -64,7 +65,7 @@ typedef struct {
     u8 f6AD;
     u8 f6AE;
     u8 f6AF;
-} G_00677FD8;
+} MpMatchLoadingScreen;
 typedef struct {
     u8 pad0[0x17C];
     s16 f17C;
@@ -86,19 +87,19 @@ typedef struct {
     s8 f19C;
     u8 pad19D[2];
     u8 f19F;
-} P_00677FD8;
+} MpLoadingMatchSettings;
 typedef struct {
     u8 pad0[0x170];
     s32 f170;
     u8 pad174[0x604 - 0x174];
     s32 f604;
-} R_00677FD8;
+} MpLoadingNetworkState;
 #include "vu0.h"
 typedef struct {
     u8 b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, bA;
     u8 pad[0x6A8 - 0xB];
     s32 f6A4;
-} T_006787B0;
+} MpPreviewHiddenRows;
 typedef struct {
     u8 pad0[0x180];
     s32 f180;
@@ -114,34 +115,34 @@ typedef struct {
     s8 s19C;
     u8 pad19D[2];
     u8 u19F;
-} O_006787B0;
+} MpTipGameSettings;
 typedef struct {
     u8 pad0[0x10];
     s32 f10;
     s32 f14;
-} S_006788F8;
+} MpLoadingFade;
 /* localdecomp:start func_U_00297630 */
 extern s32 func_U_00120884(char *);
 extern void func_U_00282F20(s32, s32, s32, s32, unsigned long, char *, s32);
-extern f32 D_U_00243C0C;
+extern f32 mp_tip_box_left_us;
 __asm__(".extern D_U_00243C0C, 4");
-extern f32 D_U_00243C10;
+extern f32 mp_tip_box_top_us;
 __asm__(".extern D_U_00243C10, 4");
-extern f32 D_U_00243C14;
+extern f32 mp_tip_box_width_us;
 __asm__(".extern D_U_00243C14, 4");
-extern f32 D_U_00243C18;
+extern f32 mp_tip_box_height_us;
 __asm__(".extern D_U_00243C18, 4");
-extern s32 D_U_00240480;
-extern s32 D_U_00240484;
-extern char D_U_0024EF60[];
+extern s32 mp_screen_width_us;
+extern s32 mp_screen_height_us;
+extern char mp_match_tip_text_us[];
 
-void func_U_00297630(void) {
-    f32 w = (f32)D_U_00240480;
-    f32 h = (f32)D_U_00240484;
-    s32 x = (s32)(D_U_00243C0C * w);
-    s32 y = (s32)(D_U_00243C10 * h);
-    s32 ww = (s32)(D_U_00243C14 * w);
-    s32 hh = (s32)(D_U_00243C18 * h);
-    func_U_00282F20(x, y, ww, hh, 0x8066CCFF, D_U_0024EF60, func_U_00120884(D_U_0024EF60));
+void mp_draw_loading_tip_us(void) {
+    f32 w = (f32)mp_screen_width_us;
+    f32 h = (f32)mp_screen_height_us;
+    s32 x = (s32)(mp_tip_box_left_us * w);
+    s32 y = (s32)(mp_tip_box_top_us * h);
+    s32 ww = (s32)(mp_tip_box_width_us * w);
+    s32 hh = (s32)(mp_tip_box_height_us * h);
+    func_U_00282F20(x, y, ww, hh, 0x8066CCFF, mp_match_tip_text_us, func_U_00120884(mp_match_tip_text_us));
 }
 /* localdecomp:end func_U_00297630 */

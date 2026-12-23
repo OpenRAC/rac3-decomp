@@ -1,22 +1,27 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_22.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/guise_talker_can_start.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L22_003B6D30 */
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DBA0(f32, f32);
-extern f32 func_L01_0040E548(void *, void *);
-typedef struct { u8 p0[0x80]; f32 x; f32 y; u8 p1[0x25C0 - 0x88]; u8 *hero; } G_003B6D30;
-extern G_003B6D30 D_1A4BE0;
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_between(f32, f32);
+extern f32 vec_distance_squared(void *, void *);
+typedef struct { u8 p0[0x80]; f32 x; f32 y; u8 p1[0x25C0 - 0x88]; u8 *body_moby; } G_003B6D30;
+extern G_003B6D30 hero;
 typedef struct { u8 p[0x30]; f32 x; f32 y; u8 q[0x48]; } R_003B6D30;
-extern R_003B6D30 *D_L22_001DFE80;
+extern R_003B6D30 *level_cuboids_mylon;
 __asm__(".extern D_L22_001DFE80, 16");
 
 /* Returns 1 when a conversation can start: the hero moby is the disguise, the target is within 5
    units and playing sequence 18 or 23, and, while the creature still has phrases to give, the
    hero is within 120 degrees of the direction the creature will face. */
-s32 func_L22_003B6D30(u8 *moby, u8 *target) {
+s32 guise_talker_can_start(u8 *moby, u8 *target) {
     u8 *pvars;
-    u8 *hero_moby;
+    u8 *ratchet_moby;
     f32 talk_yaw;
     s32 r;
     s32 r2;
@@ -25,19 +30,19 @@ s32 func_L22_003B6D30(u8 *moby, u8 *target) {
     if (target == 0 || moby == 0 || *(s32 *)(pvars + 0x460) != 0) {
         return 0;
     }
-    hero_moby = D_1A4BE0.hero;
-    if (hero_moby == 0) {
+    ratchet_moby = hero.body_moby;
+    if (ratchet_moby == 0) {
         return 0;
     }
-    if (*(s16 *)(hero_moby + 0xAA) != 0x173B && *(s16 *)(hero_moby + 0xAA) != 0x1A4E) {
+    if (*(s16 *)(ratchet_moby + 0xAA) != 0x173B && *(s16 *)(ratchet_moby + 0xAA) != 0x1A4E) {
         return 0;
     }
     if (*(s32 *)(pvars + 0x4C0) > 0 && *(s32 *)(pvars + 0x4A0) == 0) {
         r = 0;
-        talk_yaw = func_0038D160(D_L22_001DFE80[*(s32 *)(pvars + 0x4B8)].x - *(f32 *)(moby + 0x10), D_L22_001DFE80[*(s32 *)(pvars + 0x4B8)].y - *(f32 *)(moby + 0x14));
-        if (func_0038DBA0(func_0038D160(D_1A4BE0.x - *(f32 *)(moby + 0x10),
-                                        D_1A4BE0.y - *(f32 *)(moby + 0x14)), talk_yaw) < 2.0943952f) {
-            if (func_L01_0040E548(target + 0x10, moby + 0x10) < 25.0f) {
+        talk_yaw = fast_atan2(level_cuboids_mylon[*(s32 *)(pvars + 0x4B8)].x - *(f32 *)(moby + 0x10), level_cuboids_mylon[*(s32 *)(pvars + 0x4B8)].y - *(f32 *)(moby + 0x14));
+        if (angle_between(fast_atan2(hero.x - *(f32 *)(moby + 0x10),
+                                        hero.y - *(f32 *)(moby + 0x14)), talk_yaw) < 2.0943952f) {
+            if (vec_distance_squared(target + 0x10, moby + 0x10) < 25.0f) {
                 if (target[0x43] == 0x12 || target[0x43] == 0x17) {
                     r = 1;
                 }
@@ -46,7 +51,7 @@ s32 func_L22_003B6D30(u8 *moby, u8 *target) {
         return r;
     }
     r2 = 0;
-    if (func_L01_0040E548(target + 0x10, moby + 0x10) < 25.0f) {
+    if (vec_distance_squared(target + 0x10, moby + 0x10) < 25.0f) {
         if (target[0x43] == 0x12 || target[0x43] == 0x17) {
             r2 = 1;
         }
@@ -58,34 +63,34 @@ s32 func_L22_003B6D30(u8 *moby, u8 *target) {
 /* localdecomp:start func_L22_003B6EE8 */
 #include "vu0.h"
 
-typedef struct { u8 pad[0x30]; vu0_q v; u8 pad2[0x40]; } E_003B6EE8;
-extern E_003B6EE8 *D_L22_001DFE80_003B6EE8;
-extern vu0_v4 D_L22_001E2A80[];
-extern s32 D_001D52FC;
+typedef struct { u8 pad[0x30]; vu0_q v; u8 pad2[0x40]; } LevelCuboid;
+extern LevelCuboid *level_cuboids_mylon_003B6EE8;
+extern vu0_v4 guise_talk_camera_points[];
+extern s32 hero_pad;
 __asm__(".extern D_001D52FC, 4");
-extern f32 func_0038D160(f32, f32);
-extern f32 func_L05_00441508(f32, f32, f32);
-extern void func_L01_00511A40(void *, s32, f32);
-extern void func_003C4098(void *, void *, void *, f32);
-extern f32 func_0038CF38(void *, void *);
-extern void func_L01_003EB438(s32, void *, void *, s32, s32, s32);
-extern void func_L01_003EB350(s32, void *);
-extern void func_L01_003EB3C0(s32, void *);
-extern void func_L22_003F21E8(s32, f32, f32, f32, f32, f32, f32);
-extern void func_L22_003B7380(void *);
-extern void func_L22_003B8100(void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_lerp(f32, f32, f32);
+extern void hero_move_to(void *, s32, f32);
+extern void math_lerp_vec4(void *, void *, void *, f32);
+extern f32 vec_distance_xy(void *, void *);
+extern void camera_scripted_set(s32, void *, void *, s32, s32, s32);
+extern void camera_scripted_set_position(s32, void *);
+extern void camera_scripted_set_angles(s32, void *);
+extern void camera_scripted_set_tuning(s32, f32, f32, f32, f32, f32, f32);
+extern void guise_talk_gui_create(void *);
+extern void guise_talk_gui_update(void *);
 extern void func_L01_00460200(f32);
-extern void func_L01_003EB5E0(s32, s32);
-extern void func_L01_005003D0(s32, s32);
+extern void camera_end_current(s32, s32);
+extern void hero_change_state(s32, s32);
 extern void func_L03_00503D00(void *);
-extern void func_L01_004606A8(s32);
-extern void func_L01_004450F0(void *, s32, s32);
+extern void pad_history_clear(s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Starts (start != 0) or ends the conversation view. Starting moves the hero to face the
    creature, places the camera from three cuboids and builds the conversation GUI; ending removes
    the camera, returns the hero to normal control and puts the creature back in its idle state.
    Does nothing unless the creature is in state group 5. */
-void func_L22_003B6EE8(u8 *moby, s32 start) {
+void guise_talk_set_active(u8 *moby, s32 start) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     vu0_v4 hero_cuboid __attribute__((aligned(16)));
     vu0_v4 mid_cuboid __attribute__((aligned(16)));
@@ -98,43 +103,43 @@ void func_L22_003B6EE8(u8 *moby, s32 start) {
         return;
     }
     if (start != 0) {
-        *(vu0_q *)&hero_cuboid = D_L22_001DFE80_003B6EE8[*(s32 *)(pvars + 0x4B4)].v;
-        *(vu0_q *)&mid_cuboid = D_L22_001DFE80_003B6EE8[*(s32 *)(pvars + 0x4B8)].v;
-        *(vu0_q *)&camera_cuboid = D_L22_001DFE80_003B6EE8[*(s32 *)(pvars + 0x4BC)].v;
-        a = func_0038D160(hero_cuboid.x - mid_cuboid.x, hero_cuboid.y - mid_cuboid.y);
-        b = func_0038D160(camera_cuboid.x - mid_cuboid.x, camera_cuboid.y - mid_cuboid.y);
-        a = func_L05_00441508(a, b, 0.25f);
-        func_L01_00511A40(&mid_cuboid, 0, a);
-        func_003C4098(&look_at, &hero_cuboid, &mid_cuboid, 0.5f);
+        *(vu0_q *)&hero_cuboid = level_cuboids_mylon_003B6EE8[*(s32 *)(pvars + 0x4B4)].v;
+        *(vu0_q *)&mid_cuboid = level_cuboids_mylon_003B6EE8[*(s32 *)(pvars + 0x4B8)].v;
+        *(vu0_q *)&camera_cuboid = level_cuboids_mylon_003B6EE8[*(s32 *)(pvars + 0x4BC)].v;
+        a = fast_atan2(hero_cuboid.x - mid_cuboid.x, hero_cuboid.y - mid_cuboid.y);
+        b = fast_atan2(camera_cuboid.x - mid_cuboid.x, camera_cuboid.y - mid_cuboid.y);
+        a = angle_lerp(a, b, 0.25f);
+        hero_move_to(&mid_cuboid, 0, a);
+        math_lerp_vec4(&look_at, &hero_cuboid, &mid_cuboid, 0.5f);
         qzero(&camera_rotation);
         look_at.z += 0.25f;
-        d = func_0038CF38(&camera_cuboid, &look_at);
-        camera_rotation.y = -func_0038D160(d, look_at.z - camera_cuboid.z);
-        camera_rotation.z = func_0038D160(look_at.x - camera_cuboid.x, look_at.y - camera_cuboid.y);
-        func_L01_003EB438(0, &D_L22_001E2A80[0], &D_L22_001E2A80[1], 0, 0, 0);
-        func_L01_003EB350(0, &camera_cuboid);
-        func_L01_003EB3C0(0, &camera_rotation);
-        func_L22_003F21E8(0, 0.75f, 0.025f, 0.1f, 0.5f, 0.015f, 0.017453292f);
-        func_L22_003B7380(moby);
-        func_L22_003B8100(moby);
+        d = vec_distance_xy(&camera_cuboid, &look_at);
+        camera_rotation.y = -fast_atan2(d, look_at.z - camera_cuboid.z);
+        camera_rotation.z = fast_atan2(look_at.x - camera_cuboid.x, look_at.y - camera_cuboid.y);
+        camera_scripted_set(0, &guise_talk_camera_points[0], &guise_talk_camera_points[1], 0, 0, 0);
+        camera_scripted_set_position(0, &camera_cuboid);
+        camera_scripted_set_angles(0, &camera_rotation);
+        camera_scripted_set_tuning(0, 0.75f, 0.025f, 0.1f, 0.5f, 0.015f, 0.017453292f);
+        guise_talk_gui_create(moby);
+        guise_talk_gui_update(moby);
         func_L01_00460200(0.5f);
     } else {
-        func_L01_003EB5E0(0, 2);
-        func_L01_005003D0(0x51, 1);
+        camera_end_current(0, 2);
+        hero_change_state(0x51, 1);
         func_L03_00503D00(moby);
-        func_L01_004606A8(D_001D52FC);
-        func_L01_004450F0(moby, 4, 1);
+        pad_history_clear(hero_pad);
+        moby_set_state(moby, 4, 1);
         func_L01_00460200(1.0f);
     }
 }
 /* localdecomp:end func_L22_003B6EE8 */
 
 /* localdecomp:start func_L22_003B7150 */
-extern void func_003D9508(void *, s32, u32, s32, f32, f32, f32);
+extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
 
 /* Draw callback: when the pvars value at +0x46C is not negative, draws item 100 + that value
    above the moby (probably a prompt over its head). */
-void func_L22_003B7150(u8 *moby) {
+void guise_talker_prompt_icon_draw(u8 *moby) {
     vu0_v4 pos;
     u8 *pvars;
     f32 height = *(f32 *)(moby + 0xC) / 500.0f;
@@ -143,7 +148,7 @@ void func_L22_003B7150(u8 *moby) {
     pos.z += height;
     pvars = *(u8 **)(moby + 0x68);
     if (*(s32 *)(pvars + 0x46C) >= 0) {
-        func_003D9508(&pos, *(s32 *)(pvars + 0x46C) + 100, 0x7F7F7F7F, 0, 0.3f, 0.08f, 0.0f);
+        fx_billboard(&pos, *(s32 *)(pvars + 0x46C) + 100, 0x7F7F7F7F, 0, 0.3f, 0.08f, 0.0f);
     }
 }
 /* localdecomp:end func_L22_003B7150 */

@@ -42,6 +42,7 @@ import argparse
 import collections
 import hashlib
 import os
+import srcnames
 import symbols
 import re
 import struct
@@ -323,7 +324,7 @@ def native_owner_prefix(name, owner, rows):
     return None
 
 
-def native_joined_context(rel, m=None):
+def native_joined_context(rel, m=None, *, sources=None, native=None):
     """(sources, context) of a native level file config/us/joins.txt lists (docs/build/versions.md,
     "Native C compiled after other functions"): its PAL counterpart is in a joined file or a
     real original C prefix, compiled after the functions before it in its unit. On NTSC-U the
@@ -334,7 +335,9 @@ def native_joined_context(rel, m=None):
     import level_catalogue as lc
     import level_tree
     m = m or load()
-    symbol = next((s for (p, s), r in us_sources().items() if r == rel and p == "levels"), None)
+    if native is None:
+        native = native_sources_by_us_name()
+    symbol = next((s for (p, _), (s, r) in native.items() if r == rel and p == "levels"), None)
     if symbol is None:
         raise ValueError("%s defines no NTSC-U level function" % rel)
     raw = us_name(symbol)
@@ -348,7 +351,8 @@ def native_joined_context(rel, m=None):
     # A newly documented regional counterpart may not have a generated map row yet.
     pals.update(p for p, u in distinct_level_pairs() if u == raw)
     pal = next(iter(pals)) if len(pals) == 1 else None
-    sources = level_tree.source_entries()
+    if sources is None:
+        sources = level_tree.source_entries()
     owner = sources.get(pal, (None, None))[0] if pal else None
     joined = owner in level_tree.read_joins()
     pal_rows = lc.read_catalogue(cat_path("pal"))
@@ -367,7 +371,6 @@ def native_joined_context(rel, m=None):
             counterpart[r["us"]].add(r["pal"])
             if r["status"] == "match" and sources.get(r["pal"], (None, None))[1] == "C":
                 twin[r["us"]] = r["pal"]
-    native = native_sources_by_us_name()
     places = sorted((a, r[0]) for r in rows for n, a in r[5] if n == number)
     before = c_run_before(places, places.index((address, raw)),
                           lambda n: next(iter(counterpart[n])) if len(counterpart[n]) == 1 else None,
@@ -397,7 +400,7 @@ def native_joined_context(rel, m=None):
                                                  else "levels/text_parts.txt and config/us/text_parts.txt"))
         if src.startswith("src/us/"):
             with open(os.path.join(ROOT, src)) as fh:
-                piece = fh.read().rstrip("\n") + "\n\n"
+                piece = srcnames.canon(fh.read()).rstrip("\n") + "\n\n"
         else:
             # PAL's level names spelled apart (pal_): they never meet the native file's NTSC-U names,
             # which can spell another value the same way; the context's code is not kept
@@ -630,8 +633,8 @@ def shifted_extents(program, secs, pal_secs, states):
 
 # --- PAL's state ----------------------------------------------------------------------------
 
-def file_hashes():
-    """{source file: hash of its text and its flags line}"""
+def file_hashes(*, legacy_levels=None):
+    """Hash address-spelled C and its flags, independent of readable names."""
     out = {}
     import level_tree
     parts = level_tree.read_parts()
@@ -643,20 +646,30 @@ def file_hashes():
                     rel = os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, "/")
                     with open(os.path.join(d, f), "rb") as fh:
                         data = fh.read()
-                    h = hashlib.sha1(data)
-                    h.update(parts.get(rel, "").encode())
-                    h.update(native_parts.get(rel, "").encode())
+                    named = b'"names/' in data
+                    if named:
+                        data = srcnames.canon(data.decode()).encode()
+                    suffix = parts.get(rel, "").encode() + native_parts.get(rel, "").encode()
                     if b"DNAS_BEGIN(" in data:
                         # C with protected DNAS blocks also depends on both discs' tables of their
                         # random words (tools/dnas.py): a table written again is a change to carry
-                        h.update(dnas_tables())
-                    out[rel] = h
+                        suffix += dnas_tables()
+                    out[rel] = hashlib.sha1(data + suffix)
+                    # .gitattributes converts older level files to LF on their
+                    # first edit. Check the old CRLF representation with exactly
+                    # the same flags and tables until the next carry writes LF.
+                    if legacy_levels is not None and named and rel in parts and b"\r" not in data:
+                        legacy_levels[rel] = hashlib.sha1(data.replace(b"\n", b"\r\n") + suffix).hexdigest()[:12]
     # a native file config/us/joins.txt lists also depends on the C it is compiled after
     source_hashes = {rel: h.digest() for rel, h in out.items()}
-    for rel in us_joins():
+    # Read the owners on each disc once for the entire set of joined files.
+    joins = us_joins()
+    if joins:
+        pal, native = level_tree.source_entries(), native_sources_by_us_name()
+    for rel in joins:
         if rel in out:
             try:
-                sources, context = native_joined_context(rel)
+                sources, context = native_joined_context(rel, sources=pal, native=native)
                 out[rel].update(context.encode())
                 for src in sources:
                     out[rel].update(src.encode() + b"\0" + source_hashes[src])
@@ -1154,7 +1167,7 @@ def chunk_text(program, rel, name, block_only=False):
         _, chunks = level_tree.parse_source(rel)
         return next(body for n, _, body in chunks if n == name)
     import srcfiles as sf
-    _, _, chunks = sf.split_file(sf.read_source(rel))
+    _, _, chunks = sf.split_file(srcnames.canon(sf.read_source(rel)))
     addr = symbols.function_address(name)
     return "".join(body for a, _, body in chunks if a == addr)
 
@@ -1273,6 +1286,7 @@ def write(a):
         if r["us"] == "-" and r["state"] != "near" and (r["program"], r["pal"]) in cp:
             r["us"], r["place"], us_size = cp[(r["program"], r["pal"])]
             r["status"] = "differs"
+            r["counterpart"] = True
             # a function with protected DNAS blocks (tools/dnas.py): Sony's tool drew other random
             # words for each disc, so the stored bytes differ where the code is the same. With the
             # same blocks at the same places on both discs it is a twin when the shared C checks
@@ -1438,6 +1452,11 @@ def write(a):
                     print("%s %s: checked in the build's object: %s" % (r["program"], r["pal"],
                           "MATCH" if res[r["pal"]][0] else "%d diff" % res[r["pal"]][1]), flush=True)
                     apply(r, *res[r["pal"]])
+    # a check without a result, or one through the build's object, says nothing about src/us/: PAL's C
+    # at an NTSC-U function with other bytes still differs there
+    for r in rows:
+        if r.get("counterpart") and r["status"] == "nomatch":
+            r["status"] = "differs"
     save(rows)
     c = collections.Counter((r["state"] if r["state"] != "near" else "near", r["status"]) for r in rows)
     for k in sorted(c):
@@ -1473,7 +1492,8 @@ def check():
     if not m.rows:
         return ["config/us/map.tsv is missing (python3 tools/version_map.py --write)"]
     states = pal_states()
-    hashes = file_hashes()
+    legacy_levels = {}
+    hashes = file_hashes(legacy_levels=legacy_levels)
     problems = []
     seen = set()
     exc = exceptions()
@@ -1536,7 +1556,7 @@ def check():
             problems.append("%s %s is %s in src/ but %s in config/us/map.tsv: not carried to NTSC-U"
                             % (key + (st[0], r["state"])))
             continue
-        if st[0] == "C" and hashes.get(st[1], "-") != r["hash"]:
+        if st[0] == "C" and r["hash"] not in (hashes.get(st[1], "-"), legacy_levels.get(st[1])):
             problems.append("%s %s: %s changed since config/us/map.tsv was written: not carried to NTSC-U"
                             % (key + (st[1],)))
         if key in exc:

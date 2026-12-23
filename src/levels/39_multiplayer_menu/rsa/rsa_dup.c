@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004EAB38 */
 /* log: v1 natural OpenSSL-like dup */
@@ -6,7 +7,7 @@ typedef struct {
     s32 a;
     s32 b;
     s32 c;
-} RsaExtraData_004EAB38;
+} RsaExtraData;
 
 typedef struct {
     s32 f0;
@@ -15,27 +16,27 @@ typedef struct {
     s32 ctx;
     s32 references;
     s32 flags;
-    RsaExtraData_004EAB38 *extra;
-} RsaKey_004EAB38;
+    RsaExtraData *extra;
+} RsaWrapper;
 
-extern void *func_L39_005059C0(void *);
-s32 func_L39_004E4688(s32, s32, s32);
-extern void *func_L39_004BEED8(s32);
-extern void func_L39_004EA410(void *);
+extern void *rsa_new_from_method(void *);
+s32 crypto_attrs_copy(s32, s32, s32);
+extern void *CRYPTO_malloc(s32);
+extern void rsa_free(void *);
 
 /* rsa_dup: Copy the method, attributes and optional extra data of rsa. Return a new wrapper or
  * null. */
-RsaKey_004EAB38 *func_L39_004EAB38(RsaKey_004EAB38 *rsa) {
-    RsaKey_004EAB38 *copy;
+RsaWrapper *rsa_dup(RsaWrapper *rsa) {
+    RsaWrapper *copy;
 
-    if ((copy = func_L39_005059C0(rsa->method)) == 0) {
+    if ((copy = rsa_new_from_method(rsa->method)) == 0) {
         return 0;
     }
-    if (!func_L39_004E4688(copy->attrs, rsa->attrs, 0x12)) {
+    if (!crypto_attrs_copy(copy->attrs, rsa->attrs, 0x12)) {
         goto err;
     }
     if (rsa->extra != 0) {
-        copy->extra = func_L39_004BEED8(sizeof(RsaExtraData_004EAB38));
+        copy->extra = CRYPTO_malloc(sizeof(RsaExtraData));
         if (copy->extra == 0) {
             goto err;
         }
@@ -46,7 +47,7 @@ RsaKey_004EAB38 *func_L39_004EAB38(RsaKey_004EAB38 *rsa) {
     return copy;
 err:
     if (copy != 0) {
-        func_L39_004EA410(copy);
+        rsa_free(copy);
     }
     return 0;
 }
@@ -59,7 +60,7 @@ typedef struct RsaGetFlagsView_004EABF0 {
 } RsaGetFlagsView_004EABF0;
 
 /* rsa_get_flags: Return the flags of rsa or zero if absent. */
-s32 func_L39_004EABF0(RsaGetFlagsView_004EABF0 *rsa) {
+s32 rsa_get_flags(RsaGetFlagsView_004EABF0 *rsa) {
     s32 flags = 0;
     if (rsa != 0) {
         flags = rsa->flags;
@@ -76,24 +77,24 @@ typedef struct RsaGetMethodCtxView_004EAC08 {
     /* 0x0C */ void *ctx;
 } RsaGetMethodCtxView_004EAC08;
 
-extern s32 func_L39_004BECC0(s32, s32, char *, s32);
-extern void *func_L39_004E2D20(void);
-extern s32 func_L39_004E2DD0(void *, s32, s32, s32, s32);
-extern void func_L39_004E2D68(void *);
-extern char D_L39_00477598[];
+extern s32 crypto_lock(s32, s32, char *, s32);
+extern void *crypto_method_ctx_new(void);
+extern s32 crypto_method_init(void *, s32, s32, s32, s32);
+extern void crypto_method_ctx_free(void *);
+extern char rsa_context_lock_source[];
 
 /* rsa_get_method_ctx: Return the cached context of rsa, initializing it under the RSA lock if
  * needed. Return null on failure. */
-void *func_L39_004EAC08(RsaGetMethodCtxView_004EAC08 *rsa) {
+void *rsa_get_method_ctx(RsaGetMethodCtxView_004EAC08 *rsa) {
     void *ctx;
 
     if (rsa->ctx == 0) {
-        func_L39_004BECC0(9, 9, D_L39_00477598, 0x352);
+        crypto_lock(9, 9, rsa_context_lock_source, 0x352);
         if (rsa->ctx == 0) {
-            ctx = func_L39_004E2D20();
+            ctx = crypto_method_ctx_new();
             if (ctx != 0) {
-                if (func_L39_004E2DD0(ctx, rsa->method, rsa->attrs, 0, 0) != 0) {
-                    func_L39_004E2D68(ctx);
+                if (crypto_method_init(ctx, rsa->method, rsa->attrs, 0, 0) != 0) {
+                    crypto_method_ctx_free(ctx);
                     ctx = 0;
                 } else {
                     rsa->ctx = ctx;
@@ -102,7 +103,7 @@ void *func_L39_004EAC08(RsaGetMethodCtxView_004EAC08 *rsa) {
         } else {
             ctx = rsa->ctx;
         }
-        func_L39_004BECC0(10, 9, D_L39_00477598, 0x367);
+        crypto_lock(10, 9, rsa_context_lock_source, 0x367);
     } else {
         ctx = rsa->ctx;
     }

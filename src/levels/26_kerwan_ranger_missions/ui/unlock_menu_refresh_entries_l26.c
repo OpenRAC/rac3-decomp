@@ -1,55 +1,58 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_26.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L26_004A4A90 */
-typedef struct S_4A4A90 {
+typedef struct UnlockMenuRowL26 {
     int a0;
     int a4;
     int a8;
     unsigned c;
     int kind;
     unsigned char flag;
-} S_4A4A90;
-extern S_4A4A90 D_L26_002EBD18[];
+} UnlockMenuRowL26;
+extern UnlockMenuRowL26 unlock_menu_rows_l26[];
 __asm__(".extern D_L26_002EBD18, 16");
-extern unsigned D_00142BA0[];
+extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
 extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
-int func_L01_0041A4F0(void);
+int challenge_mode_active(void);
 
 /* Refreshes the unlocked flag of each entry in a table ended by a zero first word. By kind: a
    progress bit (0 also passes in challenge mode, 2 does not), all bits of a list (1), or
    challenge mode alone, except that entry 0x1C3 is always set. */
-void func_L26_004A4A90(void) {
+void unlock_menu_refresh_entries_l26(void) {
     int i;
     int j;
-    for (i = 0; D_L26_002EBD18[i].a0; i++) {
-        switch (D_L26_002EBD18[i].kind) {
+    for (i = 0; unlock_menu_rows_l26[i].a0; i++) {
+        switch (unlock_menu_rows_l26[i].kind) {
         case 0:
-            D_L26_002EBD18[i].flag = func_L01_0041A4F0() ||
-                (D_00142BA0[D_L26_002EBD18[i].c >> 2] & (1 << (D_L26_002EBD18[i].c & 0x1F)));
+            unlock_menu_rows_l26[i].flag = challenge_mode_active() ||
+                (popup_seen_bits[unlock_menu_rows_l26[i].c >> 2] & (1 << (unlock_menu_rows_l26[i].c & 0x1F)));
             break;
         case 1:
-            D_L26_002EBD18[i].flag = 1;
-            for (j = 0; ((unsigned *)D_L26_002EBD18[i].c)[j]; j++) {
-                D_L26_002EBD18[i].flag = func_L01_0041A4F0() ||
-                    (D_L26_002EBD18[i].flag &&
-                     (D_00142BA0[((unsigned *)D_L26_002EBD18[i].c)[j] >> 2] & (1 << (((unsigned *)D_L26_002EBD18[i].c)[j] & 0x1F))));
+            unlock_menu_rows_l26[i].flag = 1;
+            for (j = 0; ((unsigned *)unlock_menu_rows_l26[i].c)[j]; j++) {
+                unlock_menu_rows_l26[i].flag = challenge_mode_active() ||
+                    (unlock_menu_rows_l26[i].flag &&
+                     (popup_seen_bits[((unsigned *)unlock_menu_rows_l26[i].c)[j] >> 2] & (1 << (((unsigned *)unlock_menu_rows_l26[i].c)[j] & 0x1F))));
             }
             break;
         case 2:
-            D_L26_002EBD18[i].flag = (D_00142BA0[D_L26_002EBD18[i].c >> 2] & (1 << (D_L26_002EBD18[i].c & 0x1F))) != 0;
+            unlock_menu_rows_l26[i].flag = (popup_seen_bits[unlock_menu_rows_l26[i].c >> 2] & (1 << (unlock_menu_rows_l26[i].c & 0x1F))) != 0;
             break;
         case 3:
-            D_L26_002EBD18[i].flag = D_00142693[0] != 0;
-            D_L26_002EBD18[i].flag = func_L01_0041A4F0();
+            unlock_menu_rows_l26[i].flag = D_00142693[0] != 0;
+            unlock_menu_rows_l26[i].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (D_L26_002EBD18[i].a0 == 0x1C3) D_L26_002EBD18[i].flag = 1;
+            if (unlock_menu_rows_l26[i].a0 == 0x1C3) unlock_menu_rows_l26[i].flag = 1;
             else {
-                D_L26_002EBD18[i].flag = D_00142693[0] != 0;
-                D_L26_002EBD18[i].flag = func_L01_0041A4F0();
+                unlock_menu_rows_l26[i].flag = D_00142693[0] != 0;
+                unlock_menu_rows_l26[i].flag = challenge_mode_active();
             }
             break;
         }

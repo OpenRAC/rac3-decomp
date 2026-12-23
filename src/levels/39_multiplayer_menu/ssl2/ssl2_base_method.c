@@ -1,33 +1,34 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004C1BE8 */
-void func_L39_004C1BA8();
-extern u8 D_L39_00464A68[];
+void ssl2_init_method();
+extern u8 ssl2_common_methods[];
 
 /* ssl2_base_method: Initialize and return the shared SSLv2 method table. */
-void *func_L39_004C1BE8(void) {
-    func_L39_004C1BA8();
-    return D_L39_00464A68;
+void *ssl2_base_method(void) {
+    ssl2_init_method();
+    return ssl2_common_methods;
 }
 /* localdecomp:end func_L39_004C1BE8 */
 
 /* localdecomp:start func_L39_004C1C10 */
 /* ssl2_cipher_count: Return the eight entries in the SSLv2 cipher table. */
-s32 func_L39_004C1C10(void) {
+s32 ssl2_cipher_count(void) {
     return 8;
 }
 /* localdecomp:end func_L39_004C1C10 */
 
 /* localdecomp:start func_L39_004C1C18 */
-typedef struct { u8 pad[0x28]; } S_004C1C18;
-extern S_004C1C18 D_L39_00464928[];
+typedef struct { u8 pad[0x28]; } Ssl2CipherEntry;
+extern Ssl2CipherEntry ssl2_cipher_table[];
 
 /* ssl2_cipher_at: Return the SSLv2 cipher at preference index or null outside the table. */
-S_004C1C18 *func_L39_004C1C18(u32 index) {
+Ssl2CipherEntry *ssl2_cipher_at(u32 index) {
     if (index >= 8) {
         return 0;
     }
-    return &D_L39_00464928[7 - index];
+    return &ssl2_cipher_table[7 - index];
 }
 /* localdecomp:end func_L39_004C1C18 */
 
@@ -35,15 +36,15 @@ S_004C1C18 *func_L39_004C1C18(u32 index) {
 typedef struct {
     u8 _p0[0x48];
     s32 pending;
-} Ssl2State_004C1C50;
+} Ssl2PendingState;
 
 typedef struct {
     u8 _p0[0x50];
-    Ssl2State_004C1C50 *ssl2;
-} SslConnection_004C1C50;
+    Ssl2PendingState *ssl2;
+} Ssl2PendingConnection;
 
 /* ssl2_pending: Return the unread byte count in the SSLv2 record of ssl. */
-s32 func_L39_004C1C50(SslConnection_004C1C50 *ssl) {
+s32 ssl2_pending(Ssl2PendingConnection *ssl) {
     return ssl->ssl2->pending;
 }
 /* localdecomp:end func_L39_004C1C50 */

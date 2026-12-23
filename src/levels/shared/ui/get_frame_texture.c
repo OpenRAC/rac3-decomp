@@ -1,11 +1,14 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/shared/ui/get_frame_texture.h"
 
 typedef struct {
     u32 data;
     u16 vram_block;
     u8 log2_width;
     u8 log2_height;
-} TextureEntry_0059C910;
+} HudTextureEntry;
 typedef struct {
     u32 palette;
     s16 zero;
@@ -14,47 +17,47 @@ typedef struct {
     u8 width;
     u8 height;
     s16 imageAddress;
-} Upload_0059C910;
-typedef struct { s32 w0; s32 w4; u8 p8[0x38]; } Cfg_0059C910;
+} HudTextureUpload;
+typedef struct { s32 w0; s32 w4; u8 p8[0x38]; } MpVramLayoutView;
 
 /* localdecomp:start func_L39_0059C910 */
-extern s32 *D_L39_0024BD00;
-extern TextureEntry_0059C910 *D_L39_0024BD04;
-extern TextureEntry_0059C910 *D_L39_0024BD08;
-extern s32 D_L39_0024B9FC;
-extern Upload_0059C910 D_L39_0025D9C0[];
-extern s32 D_L39_002402F0;
-extern s32 D_001D4BE0_sda;
+extern s32 *hud_frame_refs_mp;
+extern HudTextureEntry *hud_image_pages_mp;
+extern HudTextureEntry *hud_palette_pages_mp;
+extern s32 texture_upload_count_mp;
+extern HudTextureUpload texture_upload_queue_mp[];
+extern s32 vram_alloc_next_mp;
+extern s32 vram_alloc_next_mp_sda;
 
-extern Cfg_0059C910 D_001FC450;
+extern MpVramLayoutView mp_vram_layout;
 
 /* Returns the GS TEX0 register value for a HUD texture. A palette or image not yet in VRAM is
    given space there and queued for upload; at most 64 uploads are queued. */
 unsigned long func_L39_0059C910(int texture)
 {
     int queued = 0;
-    short *pair = (short *)((texture << 2) + (u32)D_L39_0024BD00);
-    TextureEntry_0059C910 *palette = D_L39_0024BD08 + pair[0];
-    TextureEntry_0059C910 *image = D_L39_0024BD04 + pair[1];
+    short *pair = (short *)((texture << 2) + (u32)hud_frame_refs_mp);
+    HudTextureEntry *palette = hud_palette_pages_mp + pair[0];
+    HudTextureEntry *image = hud_image_pages_mp + pair[1];
     int buffer_width, psm;
     unsigned long result;
     unsigned long palette_bits;
 
     if (!palette->vram_block || !image->vram_block) {
-        Upload_0059C910 *slot = D_L39_0025D9C0 + D_L39_0024B9FC;
+        HudTextureUpload *slot = texture_upload_queue_mp + texture_upload_count_mp;
         slot->palette = palette->data;
         slot->zero = 0;
         slot->paletteAddress = 0x3ff0;
-        D_L39_0025D9C0[D_L39_0024B9FC].image = palette->data;
+        texture_upload_queue_mp[texture_upload_count_mp].image = palette->data;
         slot->width = 5;
         slot->height = 5;
         slot->imageAddress = 0x3ff0;
     }
     if (!palette->vram_block) {
-        palette->vram_block = D_L39_002402F0 >> 8;
-        D_001D4BE0_sda = D_L39_002402F0 + 0x400;
-        if (D_L39_0024B9FC < 64) {
-            Upload_0059C910 *slot = D_L39_0025D9C0 + D_L39_0024B9FC;
+        palette->vram_block = vram_alloc_next_mp >> 8;
+        vram_alloc_next_mp_sda = vram_alloc_next_mp + 0x400;
+        if (texture_upload_count_mp < 64) {
+            HudTextureUpload *slot = texture_upload_queue_mp + texture_upload_count_mp;
             queued = 1;
             slot->palette = palette->data;
             slot->zero = 0;
@@ -62,31 +65,31 @@ unsigned long func_L39_0059C910(int texture)
         }
     }
     if (!image->vram_block) {
-        int base = D_001D4BE0_sda;
+        int base = vram_alloc_next_mp_sda;
         u8 ih = image->log2_height;
         u8 iw = image->log2_width;
         image->vram_block = base >> 8;
         if (ih < iw) {
             ih += iw - ih;
         }
-        D_001D4BE0_sda = base + (1 << (ih * 2));
-        if (D_L39_0024B9FC < 64) {
-            Upload_0059C910 *slot = D_L39_0025D9C0 + D_L39_0024B9FC;
+        vram_alloc_next_mp_sda = base + (1 << (ih * 2));
+        if (texture_upload_count_mp < 64) {
+            HudTextureUpload *slot = texture_upload_queue_mp + texture_upload_count_mp;
             queued = 1;
-            *(u32 *)((u8 *)D_L39_0025D9C0 + D_L39_0024B9FC * 16 + 8) = image->data;
+            *(u32 *)((u8 *)texture_upload_queue_mp + texture_upload_count_mp * 16 + 8) = image->data;
             slot->width = image->log2_width;
             slot->height = image->log2_height;
             slot->imageAddress = image->vram_block;
         }
     }
     if (queued)
-        D_L39_0024B9FC++;
+        texture_upload_count_mp++;
     buffer_width = image->log2_width - 6;
     if (buffer_width < 0)
         buffer_width = 0;
     buffer_width = 1 << buffer_width;
     psm = 0x13;
-    if (image->vram_block < (D_001FC450.w4 >> 8))
+    if (image->vram_block < (mp_vram_layout.w4 >> 8))
         psm = 0x1b;
     result = image->vram_block | ((unsigned long)buffer_width << 14);
     result |= (unsigned long)psm << 20;

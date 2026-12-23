@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0038E9C8 (src/levels/shared/L01_0038BB10.c): 4 -> 5 */
 #include "vu0.h"
 
 /* localdecomp:start func_L01_0038D640 */
 #include "vu0.h"
-extern s32 D_L01_0029EED0[];
+extern s32 glow_strand_burst_timer_us[];
 extern u8 D_L01_0038D7F8[];
-void func_L01_0038D640(u8 *obj) {
-    extern void func_L01_0038E070(u8 *);
+void glow_strand_update(u8 *obj) {
+    extern void glow_strands_init(u8 *);
     extern s32 func_00388398(s32 *);
     extern f32 func_0037E250(f32, f32);
     extern u8 *func_L01_00462B40(void *, void *);
@@ -19,12 +21,12 @@ void func_L01_0038D640(u8 *obj) {
     u8 *vars = *(u8 **)(obj + 0x68);
     s32 i;
     if (!obj[0x20]) {
-        func_L01_0038E070(obj);
+        glow_strands_init(obj);
         obj[0x20] = 1;
-        D_L01_0029EED0[0] = 5;
+        glow_strand_burst_timer_us[0] = 5;
         *(f32 *)(vars + 4) = 0.5f;
     }
-    if (!func_00388398(D_L01_0029EED0) && !*(s32 *)(vars + 8)) {
+    if (!func_00388398(glow_strand_burst_timer_us) && !*(s32 *)(vars + 8)) {
         u8 *pos = obj + 0x10;
         for (i = 9; i >= 0; i--) {
             v.x = func_0037E250(-0.3f, 0.3f) * *(f32 *)(vars + 4);

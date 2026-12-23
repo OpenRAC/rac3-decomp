@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_40.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L40_00413158 */
 typedef int u128_412938 __attribute__((mode(TI)));
@@ -8,13 +10,13 @@ typedef union {
     u128_412938 q;
 } __attribute__((aligned(16))) Vec4;
 
-extern u8 *D_L40_002497F8[];
-extern void func_L01_00446BC8(u8 *, s32, s32, Vec4 *, f32);
+extern u8 *unit_linked_mobys[];
+extern void damage_queue_add_unpushed(u8 *, s32, s32, Vec4 *, f32);
 
-/* unit_hit_linked_moby: finds the moby in the 16-entry table D_L40_002497F8 whose pVar +0x160 is the unit moby (the callers pass the new unit and its class, but the definition only declares the first)
+/* unit_hit_linked_moby: finds the moby in the 16-entry table `unit_linked_mobys` whose pVar +0x160 is the unit moby (the callers pass the new unit and its class, but the definition only declares the first)
  * and queues a 5.0 hit on it with flag 0x10000 and a white colour (damage_queue_add_unpushed). Called by the class create callbacks.
  * @param unit_moby the unit just created */
-void func_L40_00413158(s32 unit_moby)
+void unit_hit_linked_moby(s32 unit_moby)
 {
     s32 index;
     u8 *linked;
@@ -23,7 +25,7 @@ void func_L40_00413158(s32 unit_moby)
         return;
     }
     for (index = 0; index < 16; index++) {
-        linked = D_L40_002497F8[index];
+        linked = unit_linked_mobys[index];
         if (linked != 0 && *(s32 *)(*(u8 **)(linked + 104) + 352) == unit_moby) {
             Vec4 colour;
 
@@ -32,7 +34,7 @@ void func_L40_00413158(s32 unit_moby)
             colour.v[1] = 1.0f;
             colour.v[2] = 1.0f;
             colour.v[3] = 1.0f;
-            func_L01_00446BC8(linked, unit_moby, 0x10000, &colour, 5.0f);
+            damage_queue_add_unpushed(linked, unit_moby, 0x10000, &colour, 5.0f);
             return;
         }
     }

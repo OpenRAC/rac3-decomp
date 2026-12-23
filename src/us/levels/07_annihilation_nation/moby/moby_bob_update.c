@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
 
 typedef struct {
     f32 current;
     f32 delta;
     f32 target;
-} Angle_L07_003E1980;
+} MobyBobAngleUs;
 
 typedef struct {
     u8 pad0[0x18];
@@ -12,8 +13,8 @@ typedef struct {
     u8 pad1[4];
     u8 initialized;
     u8 pad2[0x47];
-    Angle_L07_003E1980 *angle;
-} Object_L07_003E1980;
+    MobyBobAngleUs *angle;
+} MobyBobMobyUs;
 
 /* localdecomp:start func_L07_003E1980 */
 extern f32 func_L07_00440EE8(void);
@@ -23,8 +24,8 @@ extern f32 func_L07_0040CCF0(f32);
 
 /* Wobbles a moby's angle value: on first call seeds a random target between 2 and 4 degrees, then
  * each call eases the current value toward the target and applies the change to the moby. */
-void func_L07_003E1980(Object_L07_003E1980 *object) {
-    Angle_L07_003E1980 *angle = object->angle;
+void moby_bob_update_us(MobyBobMobyUs *object) {
+    MobyBobAngleUs *angle = object->angle;
     f32 value;
     if (object->initialized == 0) {
         ((s32 *)angle)[1] = 0;

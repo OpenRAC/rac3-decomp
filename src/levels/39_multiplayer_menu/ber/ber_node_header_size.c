@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_005185D0 */
 typedef struct {
     u64 length;
     u32 tag;
     u8 flags;
-} S_005185D0;
+} BerNode;
 
 /* Computes the size of the BER header of a node: the tag bytes (1 to 4 by the tag value) plus
    the length bytes (1 for a value below 0x80, up to 5), or one byte for indefinite length.
    Parameter node is the node. Returns the size. */
-s32 func_L39_005185D0(S_005185D0 *node) {
+s32 ber_node_header_size(BerNode *node) {
     s32 size;
     u32 tag = node->tag;
     s32 length;

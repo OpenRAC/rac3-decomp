@@ -1,18 +1,19 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00518020 */
-typedef struct S_00518020 {
+typedef struct BerNode {
     u64 length;
     u8 pad8[0x10 - 0x8];
     u32 tag;
     u8 flags;
-} S_00518020;
+} BerNode;
 
 /* Writes the BER header of a node: the tag byte (class bits plus the tag, or 0x1F followed by
    one to three 7-bit groups for tags of 0x1F and more) and the length (short form, long form
    0x81 to 0x84, or one byte for indefinite length, written as 0x50, probably meant to be 0x80).
    Returns the header size. Parameters: out the output, node the node (length, tag and flags). */
-s32 func_L39_00518020(u8 *out, S_00518020 *node) {
+s32 ber_node_write_header(u8 *out, BerNode *node) {
     u32 tag = node->tag;
     u8 class_bits = node->flags & 0xE0;
     u8 *cursor;

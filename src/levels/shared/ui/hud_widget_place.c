@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/hud_widget_place.h"
 
-typedef struct Obj_004CE458 Obj_004CE458;
+typedef struct HudWidget HudWidget;
 typedef struct {
     u8 pad[8];
-    void (*fn8)(Obj_004CE458 *);
-} Vt_004CE458;
-struct Obj_004CE458 {
+    void (*fn8)(HudWidget *);
+} HudWidgetMethods;
+struct HudWidget {
     u8 pad[36];
-    Vt_004CE458 *vt;
+    HudWidgetMethods *vt;
     u8 pad2[20];
 };
 
@@ -20,21 +22,21 @@ void func_L01_004D2110(void) {
 
 /* localdecomp:start func_L01_004D2118 */
 
-extern f32 *func_L01_004CC748_004D2118(Obj_004CE458 *);
-extern void func_L01_004CCE00(Obj_004CE458 *, s32, s32);
-extern void func_L01_004CCE40(Obj_004CE458 *, s32, s32);
-extern void func_L01_004CD640(Obj_004CE458 *, s32);
+extern f32 *level_widget_get_position(HudWidget *);
+extern void hud_widget_set_alpha_low_pair(HudWidget *, s32, s32);
+extern void hud_widget_set_alpha_high_pair(HudWidget *, s32, s32);
+extern void hud_widget_set_tint(HudWidget *, s32);
 
 /* Places widget `index` of row `row` (26 widgets a row): sets its position to (x, y) and its
    corner and tint alpha to `alpha`, then calls the method at +8 of its vtable (probably draw). */
-void func_L01_004D2118(Obj_004CE458 (*widgets)[26], s32 row, s32 index, s32 x, s32 y, s32 alpha) {
-    Obj_004CE458 *widget = &widgets[row][index];
+void hud_widget_place(HudWidget (*widgets)[26], s32 row, s32 index, s32 x, s32 y, s32 alpha) {
+    HudWidget *widget = &widgets[row][index];
 
-    func_L01_004CC748_004D2118(widget)[0] = x;
-    func_L01_004CC748_004D2118(widget)[1] = y;
-    func_L01_004CCE00(widget, alpha, alpha);
-    func_L01_004CCE40(widget, alpha, alpha);
-    func_L01_004CD640(widget, alpha << 24);
+    level_widget_get_position(widget)[0] = x;
+    level_widget_get_position(widget)[1] = y;
+    hud_widget_set_alpha_low_pair(widget, alpha, alpha);
+    hud_widget_set_alpha_high_pair(widget, alpha, alpha);
+    hud_widget_set_tint(widget, alpha << 24);
     widget->vt->fn8(widget);
 }
 /* localdecomp:end func_L01_004D2118 */

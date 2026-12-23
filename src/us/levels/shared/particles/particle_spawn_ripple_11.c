@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 typedef int s128 __attribute__((mode(TI)));
-typedef struct S_46ECB8 S_46ECB8;
+typedef struct FlameEmitterParticle FlameEmitterParticle;
 
 /* NTSC-U counterpart of func_L01_0046EEA0. */
 /* localdecomp:start func_L01_0046B7D0 */
@@ -14,7 +15,7 @@ typedef struct {
     s16 e;
     f32 f;
     s32 g;
-} S_0046EEA0;
+} FlameDamageInfo;
 
 extern s32 func_003883C8(s16 *);
 extern void func_003C7CE0(void *);
@@ -23,18 +24,18 @@ extern void func_003BF6A8(void *, f32);
 extern s32 func_0013D3E0(void);
 extern u8 *D_L01_00221200_0046B7D0[];
 extern u8 *D_L01_001E02F8_0046B7D0;
-extern S_46ECB8 *func_L01_0046B5E8_0046B7D0(s128 *pos, u8 a1, u8 a2, s16 a3, u8 a4, u8 a5, s32 a6, f32 sx, f32 sy);
+extern FlameEmitterParticle *func_L01_0046B5E8_0046B7D0(s128 *pos, u8 a1, u8 a2, s16 a3, u8 a4, u8 a5, s32 a6, f32 sx, f32 sy);
 extern s32 func_003CF790(void *, s32, void *, void *, f32);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern s32 D_L01_001DFBC0_0046B7D0;
 
-static __inline__ s32 hero_moby(u8 *h) { return *(s32 *)(h + 0x25C0); }
+static __inline__ s32 read_ratchet_moby(u8 *h) { return *(s32 *)(h + 0x25C0); }
 
 void func_L01_0046B7D0(u8 *o)
 {
     u8 *c = o + 0x20;
     vu0_v4 t;
-    S_0046EEA0 s;
+    FlameDamageInfo s;
     f32 f;
     f32 sc;
     s32 i;
@@ -59,7 +60,7 @@ void func_L01_0046B7D0(u8 *o)
             func_003C7CE0(o);
         }
         qzero(&s.q);
-        s.hero = hero_moby(D_001A4BE0);
+        s.hero = read_ratchet_moby(hero_us);
         s.b = 0x10000;
         s.c = 2;
         s.e = 0x820;

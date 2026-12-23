@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_32.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L32_003554C0 */
 typedef struct {
@@ -6,40 +10,40 @@ typedef struct {
     long f78;
     u8 pad80[0x8];
     long f88;
-} S_003554C0;
+} VidcomicEdgeBandSprite;
 
-extern u8 D_001A4BE0[];
-extern S_003554C0 D_L32_00284700;
+extern u8 hero[];
+extern VidcomicEdgeBandSprite vidcomic_edge_band_sprite;
 __asm__(".extern D_L32_001DD6A0, 4");
 __asm__(".extern D_L32_001DD6A8, 4");
-extern f32 D_L32_001DD6A0;
-extern s32 D_L32_001DD6A8;
-extern void func_L30_0034CDC0(f32 *, f32 *, f32 *, f32 *, f32);
-extern void func_L24_00358F70(f32 *m, s32 a1, f32 a, f32 b, f32 c, f32 d, f32 e);
-extern void func_L30_0034C460(void *, s32, s32, s32, s32);
-extern void func_L30_0034C428(void *);
-extern long func_00389598(s32);
-extern void func_003D2DA0(void *, void *, s32);
+extern f32 vidcomic_edge_band_height_scale;
+extern s32 vidcomic_edge_band_texture;
+extern void vidcomic_view_bounds(f32 *, f32 *, f32 *, f32 *, f32);
+extern void quad_set_rect(f32 *m, s32 a1, f32 a, f32 b, f32 c, f32 d, f32 e);
+extern void fx_quad_set_colors(void *, s32, s32, s32, s32);
+extern void fx_quad_set_render_state(void *);
+extern long fx_tex0(s32);
+extern void fx_quad_draw(void *, void *, s32);
 
 /* Draws a textured band along the top and the bottom edge of the vid-comic view, just in front
    of the hero's plane; their height grows with the value at pvars +0xD0. */
-void func_L32_003554C0(u8 *moby) {
+void vidcomic_edge_bands_draw(u8 *moby) {
     f32 left, right, bottom, top;
     f32 height;
-    u8 *hero;
+    u8 *ratchet;
     u8 *pvars = *(u8 **)(moby + 0x68);
 
-    func_L30_0034CDC0(&left, &right, &bottom, &top, 1.0f);
-    height = *(f32 *)(pvars + 0xD0) * D_L32_001DD6A0 * (top - bottom);
-    func_L24_00358F70((f32 *)&D_L32_00284700, 1, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
-    func_L30_0034C460(&D_L32_00284700, 0x80808080, -1, -1, -1);
-    func_L30_0034C428(&D_L32_00284700);
-    D_L32_00284700.f78 = func_00389598(D_L32_001DD6A8);
-    D_L32_00284700.f88 = (0x8000L << 24) | 0x8A;
-    hero = D_001A4BE0;
-    func_L24_00358F70((f32 *)&D_L32_00284700, 0, left, right, top, top - height, *(f32 *)(hero + 0x84) - 3.0f);
-    func_003D2DA0(&D_L32_00284700, 0, 0);
-    func_L24_00358F70((f32 *)&D_L32_00284700, 0, left, right, bottom + height, bottom, *(f32 *)(hero + 0x84) - 3.0f);
-    func_003D2DA0(&D_L32_00284700, 0, 0);
+    vidcomic_view_bounds(&left, &right, &bottom, &top, 1.0f);
+    height = *(f32 *)(pvars + 0xD0) * vidcomic_edge_band_height_scale * (top - bottom);
+    quad_set_rect((f32 *)&vidcomic_edge_band_sprite, 1, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
+    fx_quad_set_colors(&vidcomic_edge_band_sprite, 0x80808080, -1, -1, -1);
+    fx_quad_set_render_state(&vidcomic_edge_band_sprite);
+    vidcomic_edge_band_sprite.f78 = fx_tex0(vidcomic_edge_band_texture);
+    vidcomic_edge_band_sprite.f88 = (0x8000L << 24) | 0x8A;
+    ratchet = hero;
+    quad_set_rect((f32 *)&vidcomic_edge_band_sprite, 0, left, right, top, top - height, *(f32 *)(ratchet + 0x84) - 3.0f);
+    fx_quad_draw(&vidcomic_edge_band_sprite, 0, 0);
+    quad_set_rect((f32 *)&vidcomic_edge_band_sprite, 0, left, right, bottom + height, bottom, *(f32 *)(ratchet + 0x84) - 3.0f);
+    fx_quad_draw(&vidcomic_edge_band_sprite, 0, 0);
 }
 /* localdecomp:end func_L32_003554C0 */

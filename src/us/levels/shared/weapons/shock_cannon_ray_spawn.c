@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00389B00 (src/levels/shared/L01_00386B38.c). */
 #include "common.h"
 #include "vu0.h"
@@ -20,8 +21,8 @@ typedef struct {
     u8 pad_40[0x10];
     vu0_v4 back;               /* 0x50 */
     f32 value;                 /* 0x60 */
-} Vars_00389B00;
-typedef struct Moby_00389B00 {
+} ShockRayVars;
+typedef struct ShockRayMoby {
     u8 pad_0[0x10];
     s128 pos;                  /* 0x10 */
     u8 b20;                    /* 0x20 */
@@ -31,17 +32,17 @@ typedef struct Moby_00389B00 {
     u16 h32;                   /* 0x32 */
     u16 h34;                   /* 0x34 */
     u8 pad_36[0x68 - 0x36];
-    Vars_00389B00 *vars;       /* 0x68 */
-} Moby_00389B00;
+    ShockRayVars *vars;       /* 0x68 */
+} ShockRayMoby;
 extern u8 *func_003BCFB0(s32, s32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00389198(void *);
+extern void shock_cannon_hit_sparks(void *);
 
-Moby_00389B00 *func_L01_003887F8(s128 *position, void *direction, s128 *rotation, s32 owner, f32 value)
+ShockRayMoby *shock_cannon_ray_spawn_us(s128 *position, void *direction, s128 *rotation, s32 owner, f32 value)
 {
-    Moby_00389B00 *moby = (Moby_00389B00 *)func_003BCFB0(0x1883, 0x80);
+    ShockRayMoby *moby = (ShockRayMoby *)func_003BCFB0(0x1883, 0x80);
     if (moby != 0) {
-        Vars_00389B00 *vars = moby->vars;
+        ShockRayVars *vars = moby->vars;
         s128 *pos = &moby->pos;
         vu0_v4 back;
         moby->b30 = 0xFF;
@@ -58,7 +59,7 @@ Moby_00389B00 *func_L01_003887F8(s128 *position, void *direction, s128 *rotation
         vars->owner = owner;
         vars->fade = 0.0500000007f;
         vars->life = 20;
-        func_L01_00389198(pos);
+        shock_cannon_hit_sparks(pos);
     }
     return moby;
 }

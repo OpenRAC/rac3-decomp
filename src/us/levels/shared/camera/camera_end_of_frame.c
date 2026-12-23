@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003E5E50 (src/levels/shared/L01_003E5700.c). */
 #include "common.h"
 extern f32 func_L01_003F13A8_003E4008(f32 *, f32, f32, f32, f32, f32);
@@ -10,15 +12,15 @@ __asm__(".extern D_L01_001DF6A4, 4");
 __asm__(".extern D_L01_001DF6A8, 4");
 __asm__(".extern D_L01_001DF6AC, 4");
 __asm__(".extern D_L01_001DF6B0, 4");
-extern f32 D_L01_001DF6A4;
+extern f32 camera_look_spring_h_gain_us;
 extern f32 D_L01_001DF6A8;
-extern f32 D_L01_001DF6AC;
-extern s32 D_L01_001DF6B0;
-extern f32 D_L01_001D5FF0[2];
-extern s32 D_L01_001DF8A0[2];      /* one per player: 8 bytes, so its address is one `la` */
+extern f32 camera_look_spring_damping_us;
+extern s32 camera_look_blend_frames_us;
+extern f32 camera_stick_turn_speeds[2];
+extern s32 camera_sweep_coll_masks_us[2];      /* one per player: 8 bytes, so its address is one `la` */
 extern f32 func_L01_003F13A8_003E4008(f32 *, f32, f32, f32, f32, f32);
 extern void func_003BEC60(f32 *, f32 *, f32, f32, f32, f32);
-extern void func_L01_003E6F38(s32, f32, f32);
+extern void camera_look_springs_h(s32, f32, f32);
 
 typedef struct {
     s16 x0;
@@ -32,7 +34,7 @@ typedef struct {
     f32 velocity;              /* 0x30 */
     f32 x34;
     f32 x38;
-} View_3E5E50;
+} FollowCameraLookUp;
 typedef struct {
     u8 pad_0[0xD0];
     f32 height;                /* 0xD0 */
@@ -61,7 +63,7 @@ typedef struct {
     f32 height_velocity;       /* 0x50 */
     f32 height_gain;           /* 0x54 */
     f32 rest_distance;         /* 0x58 */
-} Springs_3E5E50;
+} FollowCameraArm;
 typedef struct {
     u8 pad_0[0x10];
     s32 x10;
@@ -90,26 +92,26 @@ typedef struct {
     u8 pad_0[0x10];
     s16 x10;
     u8 pad_12[0x20 - 0x12];
-    View_3E5E50 view;          /* 0x20 */
+    FollowCameraLookUp view;          /* 0x20 */
     u8 pad_5C[0x60 - 0x5C];
     Look_3E5E50 look;          /* 0x60 */
     u8 pad_170[0x180 - 0x170];
-    Springs_3E5E50 springs;    /* 0x180 */
+    FollowCameraArm springs;    /* 0x180 */
     u8 pad_1DC[0x1E0 - 0x1DC];
     Stick_3E5E50 stick;        /* 0x1E0 */
     u8 pad_208[0x210 - 0x208];
     Steer_3E5E50 steer;        /* 0x210 */
     Approach_3E5E50 approach;  /* 0x260 */
-} Follow_3E5E50;
+} FollowCameraData;
 typedef struct {
     u8 pad_0[0x70];
-    Follow_3E5E50 *follow;     /* 0x70 */
+    FollowCameraData *follow;     /* 0x70 */
     u8 pad_74[0x94 - 0x74];
     s32 player;                /* 0x94 */
 } Update_3E5E50;
 typedef struct {
     u8 pad_0[0x70];
-    Follow_3E5E50 *follow;     /* 0x70 */
+    FollowCameraData *follow;     /* 0x70 */
     u8 pad_74[0xB0 - 0x74];
 } Slot_3E5E50;
 extern u8 D_L01_001E5150[];
@@ -120,18 +122,18 @@ extern u8 D_L01_001E5150[];
    the look-spring defaults ahead of the stores around them. */
 void func_U_L01_003E4008(Update_3E5E50 *update) {
     Stick_3E5E50 *stick = &update->follow->stick;
-    Follow_3E5E50 *follow;
-    Springs_3E5E50 *springs;
+    FollowCameraData *follow;
+    FollowCameraArm *springs;
     Look_3E5E50 *look;
-    Follow_3E5E50 *rest;
+    FollowCameraData *rest;
     Look_3E5E50 *rest_look;
-    Springs_3E5E50 *rest_springs;
-    View_3E5E50 *view;
+    FollowCameraArm *rest_springs;
+    FollowCameraLookUp *view;
     Steer_3E5E50 *steer;
     Approach_3E5E50 *approach;
 
     /* the virtual stick */
-    stick->x14 = D_L01_001D5FF0[update->player];
+    stick->x14 = camera_stick_turn_speeds[update->player];
     stick->x1C = 0.0f;
     stick->x20 = 0.0f;
     stick->x10 = 0;
@@ -190,17 +192,17 @@ void func_U_L01_003E4008(Update_3E5E50 *update) {
     view->target = 0.0f;
 
     /* the look point's springs back to their defaults */
-    func_L01_003E6F38(update->player, D_L01_001DF6A4, D_L01_001DF6AC);
+    camera_look_springs_h(update->player, camera_look_spring_h_gain_us, camera_look_spring_damping_us);
     look->spring_gain = D_L01_001DF6A8;
-    look->spring_damping = D_L01_001DF6AC;
+    look->spring_damping = camera_look_spring_damping_us;
     look->xF9 = 0;
-    look->spring_frames = (D_L01_001DF6B0);
+    look->spring_frames = (camera_look_blend_frames_us);
 
     steer = &update->follow->steer;
     steer->x44 = 0.1f;
     steer->x3C = 1.0f;
     steer->x40 = 8.0f;
-    steer->x48 = D_L01_001DF8A0[update->player];
+    steer->x48 = camera_sweep_coll_masks_us[update->player];
     steer->x4E = 0;
     /* the approach's far distance, and its per-frame switch */
     approach = &update->follow->approach;

@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_00510BA8.c, which this file was cut from */
-typedef struct { s32 cap; s32 n; unsigned long *d; } S_00511540;
-extern s32 func_L39_00511848(void *, u32, u32 *, u8 *);
+typedef struct { s32 cap; s32 n; unsigned long *d; } BigNum;
+extern s32 bigint_to_bytes(void *, u32, u32 *, u8 *);
 
 /* localdecomp:start func_L39_00511848 */
 /* Writes a big number as big endian bytes without leading zeros (one 0 byte for the value 0). A
    buffer that is too small gives 0x105. Parameters: num the number, size the buffer size, outLen
    receives the length, buf the output. */
-s32 func_L39_00511848(void *num, u32 size, u32 *outLen, u8 *buf) {
-    S_00511540 *number = num;
+s32 bigint_to_bytes(void *num, u32 size, u32 *outLen, u8 *buf) {
+    BigNum *number = num;
     s32 word_count = number->n;
     unsigned long *word_pos;
     unsigned long word;
@@ -63,13 +64,13 @@ s32 func_L39_00511848(void *num, u32 size, u32 *outLen, u8 *buf) {
 
 /* localdecomp:start func_L39_005119F0 */
 typedef struct { s32 cap; s32 n; long *d; } S_005119F0;
-extern s32 func_L39_00512A40(s32);
+extern s32 bigint_grow_discard(s32);
 /* Sets a big number to a single word value, growing it when it has no room. Parameters: value
    the word, num the number. Returns 0 or the grow error. */
-s32 func_L39_005119F0(long value, S_005119F0 *num) {
+s32 bigint_set_word(long value, S_005119F0 *num) {
     s32 status;
     if (num->cap <= 0) {
-        status = func_L39_00512A40(2);
+        status = bigint_grow_discard(2);
         if (status != 0) return status;
     }
     num->d[0] = value;

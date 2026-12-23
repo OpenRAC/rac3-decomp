@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_0069D2D8 */
 typedef struct ControlsItem {
@@ -50,19 +52,19 @@ typedef struct ControlsAlignmentData {
     s32 alignment;
 } ControlsAlignmentData;
 
-extern u8 D_L39_0047D210[];
-extern u8 D_L39_00248338[];
-extern u8 D_L39_00248340[];
-extern ControlsAlignmentData D_L39_004B03A0[];
-void *func_L39_00688388(void *);
-void func_L39_0068CD28(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-s32 func_00381FF0(s32);
-void func_L39_00689670(void *, void *);
+extern u8 mp_controls_methods[];
+extern u8 mp_controls_image_text[];
+extern u8 mp_controls_empty_text[];
+extern ControlsAlignmentData mp_control_label_positions[];
+void *mp_menu_init(void *);
+void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+s32 text_get(s32);
+void mp_menu_build_items(void *, void *);
 
 /* lab_0069D2D8: (item, text, x, y, width, height) Prepare the base item description. */
 static __inline__ void lab_0069D2D8(ControlsItem *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
 /* S_init_0069D2D8: (item, text, x, y, width, height, count, values) Prepare the choice list
@@ -109,7 +111,7 @@ static __inline__ void N_init_0069D2D8(ControlsSlider *item, s32 text, f32 x, f3
 
 /* I_init_0069D2D8: (item, x, y, value) Prepare the controller label description. */
 static __inline__ void I_init_0069D2D8(ControlsLabel *item, f32 x, f32 y, s32 value) {
-    lab_0069D2D8(&item->base, (s32)D_L39_00248340, x, y, 1.0f, 1.0f);
+    lab_0069D2D8(&item->base, (s32)mp_controls_empty_text, x, y, 1.0f, 1.0f);
     item->base.type = 0xB;
     item->textMode = value;
 }
@@ -127,15 +129,15 @@ static __inline__ void D_init_0069D2D8(ControlsPage *page) {
 
 /* mp_controls_init: (screen) Screen 42 (Controls and Camera). Build the control scheme
  * selector, camera options and twelve controller labels. Return the initialized screen. */
-void *func_L39_0069D2D8(u8 *const screen)
+void *mp_controls_init(u8 *const screen)
 {
-    func_L39_00688388(screen);
-    *(void **)(screen + 0x60) = D_L39_0047D210;
+    mp_menu_init(screen);
+    *(void **)(screen + 0x60) = mp_controls_methods;
     *(void **)(screen + 0x2A4) = screen + 0x2CC;
     {
-        s32 layouts[3] = { func_00381FF0(0xF2A), func_00381FF0(0xF2B), func_00381FF0(0xF29) };
-        s32 secondAxisChoices[2] = { func_00381FF0(0xF2D), func_00381FF0(0xF2C) };
-        s32 firstAxisChoices[2] = { func_00381FF0(0xF2C), func_00381FF0(0xF2D) };
+        s32 layouts[3] = { text_get(0xF2A), text_get(0xF2B), text_get(0xF29) };
+        s32 secondAxisChoices[2] = { text_get(0xF2D), text_get(0xF2C) };
+        s32 firstAxisChoices[2] = { text_get(0xF2C), text_get(0xF2D) };
         ControlsChoice layout, axisOne, axisTwo;
         ControlsLabel sensitivityLabel, toggle;
         ControlsLabel4 diagram;
@@ -143,25 +145,25 @@ void *func_L39_0069D2D8(u8 *const screen)
         ControlsLabel diagramLabels[12];
         ControlsPage page;
 
-        S_init_0069D2D8(&layout, func_00381FF0(0x18C9), 0.11f, 0.598f, 0.78f, 0.04f, 3, layouts);
-        S_init_0069D2D8(&axisOne, func_00381FF0(0x191), 0.11f, 0.654f, 0.78f, 0.04f, 2, firstAxisChoices);
-        S_init_0069D2D8(&axisTwo, func_00381FF0(0x190), 0.11f, 0.71f, 0.78f, 0.04f, 2, secondAxisChoices);
-        A_init_0069D2D8(&sensitivityLabel, func_00381FF0(0x18CA), 0.11f, 0.766f, 0.78f, 0.04f);
-        C_init_0069D2D8(&toggle, func_00381FF0(0x149), 0.11f, 0.82199997f, 0.78f, 0.04f);
-        B_init_0069D2D8(&diagram, (s32)D_L39_00248338, 0.5f, 0.346f, 0.8f, 0.39f, 0x47);
-        N_init_0069D2D8(&sensitivity, func_00381FF0(0x18CA), 0.7875f, 0.766f, 0.195f, 0.04f, 100, 5, 5);
-        I_init_0069D2D8(&diagramLabels[0], D_L39_004B03A0[0].x, D_L39_004B03A0[0].y, D_L39_004B03A0[0].alignment);
-        I_init_0069D2D8(&diagramLabels[1], D_L39_004B03A0[1].x, D_L39_004B03A0[1].y, D_L39_004B03A0[1].alignment);
-        I_init_0069D2D8(&diagramLabels[2], D_L39_004B03A0[2].x, D_L39_004B03A0[2].y, D_L39_004B03A0[2].alignment);
-        I_init_0069D2D8(&diagramLabels[3], D_L39_004B03A0[3].x, D_L39_004B03A0[3].y, D_L39_004B03A0[3].alignment);
-        I_init_0069D2D8(&diagramLabels[4], D_L39_004B03A0[4].x, D_L39_004B03A0[4].y, D_L39_004B03A0[4].alignment);
-        I_init_0069D2D8(&diagramLabels[5], D_L39_004B03A0[5].x, D_L39_004B03A0[5].y, D_L39_004B03A0[5].alignment);
-        I_init_0069D2D8(&diagramLabels[6], D_L39_004B03A0[6].x, D_L39_004B03A0[6].y, D_L39_004B03A0[6].alignment);
-        I_init_0069D2D8(&diagramLabels[7], D_L39_004B03A0[7].x, D_L39_004B03A0[7].y, D_L39_004B03A0[7].alignment);
-        I_init_0069D2D8(&diagramLabels[8], D_L39_004B03A0[8].x, D_L39_004B03A0[8].y, D_L39_004B03A0[8].alignment);
-        I_init_0069D2D8(&diagramLabels[9], D_L39_004B03A0[9].x, D_L39_004B03A0[9].y, D_L39_004B03A0[9].alignment);
-        I_init_0069D2D8(&diagramLabels[10], D_L39_004B03A0[10].x, D_L39_004B03A0[10].y, D_L39_004B03A0[10].alignment);
-        I_init_0069D2D8(&diagramLabels[11], D_L39_004B03A0[11].x, D_L39_004B03A0[11].y, D_L39_004B03A0[11].alignment);
+        S_init_0069D2D8(&layout, text_get(0x18C9), 0.11f, 0.598f, 0.78f, 0.04f, 3, layouts);
+        S_init_0069D2D8(&axisOne, text_get(0x191), 0.11f, 0.654f, 0.78f, 0.04f, 2, firstAxisChoices);
+        S_init_0069D2D8(&axisTwo, text_get(0x190), 0.11f, 0.71f, 0.78f, 0.04f, 2, secondAxisChoices);
+        A_init_0069D2D8(&sensitivityLabel, text_get(0x18CA), 0.11f, 0.766f, 0.78f, 0.04f);
+        C_init_0069D2D8(&toggle, text_get(0x149), 0.11f, 0.82199997f, 0.78f, 0.04f);
+        B_init_0069D2D8(&diagram, (s32)mp_controls_image_text, 0.5f, 0.346f, 0.8f, 0.39f, 0x47);
+        N_init_0069D2D8(&sensitivity, text_get(0x18CA), 0.7875f, 0.766f, 0.195f, 0.04f, 100, 5, 5);
+        I_init_0069D2D8(&diagramLabels[0], mp_control_label_positions[0].x, mp_control_label_positions[0].y, mp_control_label_positions[0].alignment);
+        I_init_0069D2D8(&diagramLabels[1], mp_control_label_positions[1].x, mp_control_label_positions[1].y, mp_control_label_positions[1].alignment);
+        I_init_0069D2D8(&diagramLabels[2], mp_control_label_positions[2].x, mp_control_label_positions[2].y, mp_control_label_positions[2].alignment);
+        I_init_0069D2D8(&diagramLabels[3], mp_control_label_positions[3].x, mp_control_label_positions[3].y, mp_control_label_positions[3].alignment);
+        I_init_0069D2D8(&diagramLabels[4], mp_control_label_positions[4].x, mp_control_label_positions[4].y, mp_control_label_positions[4].alignment);
+        I_init_0069D2D8(&diagramLabels[5], mp_control_label_positions[5].x, mp_control_label_positions[5].y, mp_control_label_positions[5].alignment);
+        I_init_0069D2D8(&diagramLabels[6], mp_control_label_positions[6].x, mp_control_label_positions[6].y, mp_control_label_positions[6].alignment);
+        I_init_0069D2D8(&diagramLabels[7], mp_control_label_positions[7].x, mp_control_label_positions[7].y, mp_control_label_positions[7].alignment);
+        I_init_0069D2D8(&diagramLabels[8], mp_control_label_positions[8].x, mp_control_label_positions[8].y, mp_control_label_positions[8].alignment);
+        I_init_0069D2D8(&diagramLabels[9], mp_control_label_positions[9].x, mp_control_label_positions[9].y, mp_control_label_positions[9].alignment);
+        I_init_0069D2D8(&diagramLabels[10], mp_control_label_positions[10].x, mp_control_label_positions[10].y, mp_control_label_positions[10].alignment);
+        I_init_0069D2D8(&diagramLabels[11], mp_control_label_positions[11].x, mp_control_label_positions[11].y, mp_control_label_positions[11].alignment);
         D_init_0069D2D8(&page);
         page.itemCount = 19;
         page.items[0] = &layout;
@@ -183,7 +185,7 @@ void *func_L39_0069D2D8(u8 *const screen)
         page.items[16] = &diagramLabels[9];
         page.items[17] = &diagramLabels[10];
         page.items[18] = &diagramLabels[11];
-        func_L39_00689670(screen, &page);
+        mp_menu_build_items(screen, &page);
     }
     return screen;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00631E90 (src/levels/shared/L39_00631E90.c): 0.08 -> 0.0666667 */
 typedef int u128_t __attribute__((mode(TI)));
@@ -18,7 +19,7 @@ extern void func_003888C8(f32 *, f32 *, u8 *);
  */
 typedef struct {
     f32 m[3][4];
-} M_00631E90;
+} HeroScaleMatrix;
 
 extern void func_00388B40(void *);
 extern void func_00388830(void *, void *, f32);
@@ -29,10 +30,10 @@ extern f32 func_003BEBF8(f32 *, f32, f32);
 /* Builds a transform from the clamped scale vector at +0xF0 and the matrices at +0x20 and +0x60 and
  * stores the product into the linked object at +0x2524; returns early when the field at +0x2488 is
  * 0. */
-void func_L39_0062F648(u8 *s) {
-    M_00631E90 m;
+void hero_squash_stretch_mp(u8 *s) {
+    HeroScaleMatrix m;
     Vec4 t;
-    M_00631E90 r;
+    HeroScaleMatrix r;
     Vec4 d;
     s32 i;
     s32 j;

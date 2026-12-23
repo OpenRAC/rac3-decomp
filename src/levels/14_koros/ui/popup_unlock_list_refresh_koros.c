@@ -1,55 +1,59 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_14.h"
+#include "names/levels/level_14.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L14_004864F0 */
-typedef struct S_4864F0 {
+typedef struct PopupUnlockEntry {
     int label_id;
     int a4;
     int a8;
     unsigned bits;
     int kind;
     unsigned char unlocked;
-} S_4864F0;
-extern S_4864F0 D_L14_002EDC98[];
+} PopupUnlockEntry;
+extern PopupUnlockEntry popup_unlock_list[];
 __asm__(".extern D_L14_002EDC98, 16");
-extern unsigned D_00142BA0[];
+extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
 extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
-int func_L01_0041A4F0(void);
+int challenge_mode_active(void);
 
 /* Refreshes the flag byte of each entry in a zero-ended table (probably menu rows): by kind,
    from a game bit, all bits of a list or D_00142693, with challenge mode overriding all but kind
    2; entry 0x1C3 is always set. */
-void func_L14_004864F0(void) {
+void popup_unlock_list_refresh_koros(void) {
     int i;
     int j;
-    for (i = 0; D_L14_002EDC98[i].label_id; i++) {
-        switch (D_L14_002EDC98[i].kind) {
+    for (i = 0; popup_unlock_list[i].label_id; i++) {
+        switch (popup_unlock_list[i].kind) {
         case 0:
-            D_L14_002EDC98[i].unlocked = func_L01_0041A4F0() ||
-                (D_00142BA0[D_L14_002EDC98[i].bits >> 2] & (1 << (D_L14_002EDC98[i].bits & 0x1F)));
+            popup_unlock_list[i].unlocked = challenge_mode_active() ||
+                (popup_seen_bits[popup_unlock_list[i].bits >> 2] & (1 << (popup_unlock_list[i].bits & 0x1F)));
             break;
         case 1:
-            D_L14_002EDC98[i].unlocked = 1;
-            for (j = 0; ((unsigned *)D_L14_002EDC98[i].bits)[j]; j++) {
-                D_L14_002EDC98[i].unlocked = func_L01_0041A4F0() ||
-                    (D_L14_002EDC98[i].unlocked &&
-                     (D_00142BA0[((unsigned *)D_L14_002EDC98[i].bits)[j] >> 2] & (1 << (((unsigned *)D_L14_002EDC98[i].bits)[j] & 0x1F))));
+            popup_unlock_list[i].unlocked = 1;
+            for (j = 0; ((unsigned *)popup_unlock_list[i].bits)[j]; j++) {
+                popup_unlock_list[i].unlocked = challenge_mode_active() ||
+                    (popup_unlock_list[i].unlocked &&
+                     (popup_seen_bits[((unsigned *)popup_unlock_list[i].bits)[j] >> 2] & (1 << (((unsigned *)popup_unlock_list[i].bits)[j] & 0x1F))));
             }
             break;
         case 2:
-            D_L14_002EDC98[i].unlocked = (D_00142BA0[D_L14_002EDC98[i].bits >> 2] & (1 << (D_L14_002EDC98[i].bits & 0x1F))) != 0;
+            popup_unlock_list[i].unlocked = (popup_seen_bits[popup_unlock_list[i].bits >> 2] & (1 << (popup_unlock_list[i].bits & 0x1F))) != 0;
             break;
         case 3:
-            D_L14_002EDC98[i].unlocked = D_00142693[0] != 0;
-            D_L14_002EDC98[i].unlocked = func_L01_0041A4F0();
+            popup_unlock_list[i].unlocked = D_00142693[0] != 0;
+            popup_unlock_list[i].unlocked = challenge_mode_active();
             break;
         case 4:
         default:
-            if (D_L14_002EDC98[i].label_id == 0x1C3) D_L14_002EDC98[i].unlocked = 1;
+            if (popup_unlock_list[i].label_id == 0x1C3) popup_unlock_list[i].unlocked = 1;
             else {
-                D_L14_002EDC98[i].unlocked = D_00142693[0] != 0;
-                D_L14_002EDC98[i].unlocked = func_L01_0041A4F0();
+                popup_unlock_list[i].unlocked = D_00142693[0] != 0;
+                popup_unlock_list[i].unlocked = challenge_mode_active();
             }
             break;
         }

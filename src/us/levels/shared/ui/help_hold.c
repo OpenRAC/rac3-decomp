@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L01_00418260 */
 typedef struct {
@@ -7,19 +9,19 @@ typedef struct {
     s16 active38;
     u8 reserved3A[2];
     s32 timer3C;
-} State_L01_00418260;
+} HelpHoldState;
 
-extern State_L01_00418260 D_L01_002E5F70;
-extern void func_L01_00417ED8(void);
+extern HelpHoldState help_state_us;
+extern void dismiss_help(void);
 
 /* Once only: sets the active flag, a 60-frame timer and calls dismiss_help, and defaults value0 to
  * 8 if it was 0. */
-void func_L01_00418260(void) {
-    State_L01_00418260 *state = &D_L01_002E5F70;
+void help_hold_us(void) {
+    HelpHoldState *state = &help_state_us;
     if (state->active38 == 0) {
         state->active38 = 1;
         state->timer3C = 60;
-        func_L01_00417ED8();
+        dismiss_help();
         if (state->value0 == 0) {
             state->value0 = 8;
         }

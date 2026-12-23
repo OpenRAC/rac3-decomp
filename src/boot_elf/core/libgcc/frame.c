@@ -1,3 +1,4 @@
+#include "names/boot_elf.h"
 /* boot_elf: libgcc, frame.o: GCC 2.95.2's gcc/frame.c (the DWARF2 frame
    unwinder), built the way Sony's prebuilt libgcc.a was: with Sony's
    ee-gcc 2.9-ee-991111 (@ee29 in targets/boot_elf/text_parts.txt). Changes
@@ -587,8 +588,8 @@ static fde * func_0012A068 (void *pc)
 /* localdecomp:start func_0012A150 */
 /* boot_elf: the strings "" and "eh" below; retail has them in .rdata,
    which is not built from C.  */
-extern char D_001511F0[];
-extern char D_001511F8[];
+extern char cie_augmentation_empty[];
+extern char cie_augmentation_eh[];
 
 /* Returns the CIE an FDE belongs to, found by stepping back from the FDE's CIE_delta field by
    that many bytes. */
@@ -611,14 +612,14 @@ static void * func_0012A150 (fde *f, struct cie_info *info)
 
   info->augmentation = get_cie (f)->augmentation;
 
-  if (strcmp (info->augmentation, D_001511F0) != 0
-      && strcmp (info->augmentation, D_001511F8) != 0
+  if (strcmp (info->augmentation, cie_augmentation_empty) != 0
+      && strcmp (info->augmentation, cie_augmentation_eh) != 0
       && info->augmentation[0] != 'z')
     return 0;
 
   cursor = info->augmentation + strlen (info->augmentation) + 1;
 
-  if (strcmp (info->augmentation, D_001511F8) == 0)
+  if (strcmp (info->augmentation, cie_augmentation_eh) == 0)
     {
       info->eh_ptr = read_pointer (cursor);
       cursor += sizeof (void *);

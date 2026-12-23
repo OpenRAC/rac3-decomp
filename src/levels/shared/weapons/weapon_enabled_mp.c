@@ -1,17 +1,19 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0067A748 */
-extern u8 *D_L39_00241640[];
-extern s32 func_L39_0067A6D0(void);
+extern u8 *mp_match_settings_ptr[];
+extern s32 weapon_mask_bit_mp(void);
 
 /* Returns 1 if the weapon is enabled in the match settings (mask byte at +0x199), or if there
-   are no settings. The weapon id passed in goes straight to func_L39_0067A6D0. */
-s32 func_L39_0067A748(void) {
-    u8 *settings = D_L39_00241640[0];
+   are no settings. The weapon id passed in goes straight to `weapon_mask_bit_mp`. */
+s32 weapon_enabled_mp(void) {
+    u8 *settings = mp_match_settings_ptr[0];
     s32 enabled = 1;
     if (settings != 0) {
         s32 mask = settings[409];
-        enabled = (mask >> func_L39_0067A6D0()) & 1;
+        enabled = (mask >> weapon_mask_bit_mp()) & 1;
     }
     return enabled;
 }

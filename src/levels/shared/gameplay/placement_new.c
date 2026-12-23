@@ -1,18 +1,19 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_00521C88 */
 /* Does nothing; the element destructors call it to free an object. */
-void func_L01_00521C88(void) {
+void placement_delete(void) {
 
 }
 /* localdecomp:end func_L01_00521C88 */
 
 /* localdecomp:start func_L01_00521C90 */
-extern s32 func_L01_00521C90(s32, s32);
-extern s32 func_L01_00521C90();
+extern s32 placement_new(s32, s32);
+extern s32 placement_new();
 
 /* Placement new: ignores the size and returns the memory it was given. */
-s32 func_L01_00521C90(s32 size, s32 memory) {
+s32 placement_new(s32 size, s32 memory) {
     return memory;
 }
 /* localdecomp:end func_L01_00521C90 */

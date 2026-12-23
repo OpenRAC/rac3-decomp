@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L07_0030FDF0 */
 #include "vu0.h"
 #include "vu0.h"
@@ -11,21 +13,21 @@ typedef struct {
     u16 id;
     f32 f;
     s32 g;
-} Hit_00310160;
+} ConeWaveDamage;
 typedef union {
-    Hit_00310160 hit;
+    ConeWaveDamage hit;
     vu0_v4 v[4];
-} U_00310160;
-extern u8 *D_L07_001ECC80[];
+} ConeWaveWork;
+extern u8 *sphere_hit_mobys_l07_us[];
 typedef struct {
     f32 w[0x1C];
     f32 f70;
     s32 t74;
     f32 f78;
     u8 b7C;
-} S_00310160;
-typedef struct { u8 p0[0x25C0]; u8 *moby; } H_00310160;
-extern H_00310160 D_001A4BE0;
+} ConeWaveVars;
+typedef struct { u8 p0[0x25C0]; u8 *moby; } ConeWaveHeroView;
+extern ConeWaveHeroView hero_us;
 extern f32 func_00389410(f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
@@ -36,18 +38,18 @@ static inline f32 Angle_00310160(u8 *e, u8 *m) {
     return func_00388A28(*(f32 *)(e + 0x10) - *(f32 *)(m + 0x10), *(f32 *)(e + 0x14) - *(f32 *)(m + 0x14));
 }
 
-void func_L07_0030FDF0(void *arg0, void *arg1) {
+void cone_wave_damage(void *arg0, void *arg1) {
     extern s32 func_003CF790(f32, void *, s32, void *, s32);
     extern f32 func_00388A28(f32, f32);
     extern f32 func_00389468(f32, f32);
-    extern f32 func_L01_0040C040(void *, void *);
-    extern void func_L01_00443840(void *, void *);
+    extern f32 dist2_xy(void *, void *);
+    extern void damage_queue(void *, void *);
     extern f32 func_00389380(f32, f32);
-    extern void func_L01_00452F40(void *, s32);
+    extern void moby_set_triggered(void *, s32);
     extern s32 func_003CE740(void *, void *, s32, void *, s32);
-    U_00310160 tmp;
+    ConeWaveWork tmp;
     u8 *m = arg0;
-    S_00310160 *s = arg1;
+    ConeWaveVars *s = arg1;
     f32 r;
     f32 dz;
     f32 lim;
@@ -66,13 +68,13 @@ void func_L07_0030FDF0(void *arg0, void *arg1) {
     }
     n = func_003CF790(r, m + 0x10, 0x10, *(void **)(m + 0xB8), 0);
     for (i = 0; i < n; i++) {
-        if (D_L07_001ECC80[i] == *(u8 **)(m + 0xB8)) {
+        if (sphere_hit_mobys_l07_us[i] == *(u8 **)(m + 0xB8)) {
             continue;
         }
         if (s->f78 > 0.0f) {
-            if (0.7417649f < func_00389468(Angle_00310160(D_L07_001ECC80[i], m),
+            if (0.7417649f < func_00389468(Angle_00310160(sphere_hit_mobys_l07_us[i], m),
                                            *(f32 *)(m + 0xF8))) continue;
-            dz = *(f32 *)(D_L07_001ECC80[i] + 0x18) - *(f32 *)(m + 0x18);
+            dz = *(f32 *)(sphere_hit_mobys_l07_us[i] + 0x18) - *(f32 *)(m + 0x18);
             if (0.2f < dz) {
                 continue;
             }
@@ -80,7 +82,7 @@ void func_L07_0030FDF0(void *arg0, void *arg1) {
                 continue;
             }
             lim = r * 0.95f;
-            if (func_L01_0040C040(m + 0x10, D_L07_001ECC80[i] + 0x10) < lim * lim) {
+            if (dist2_xy(m + 0x10, sphere_hit_mobys_l07_us[i] + 0x10) < lim * lim) {
                 continue;
             }
         }
@@ -91,15 +93,15 @@ void func_L07_0030FDF0(void *arg0, void *arg1) {
         tmp.hit.a = 2;
         tmp.hit.b = 3;
         tmp.hit.id = *(u16 *)(m + 0xAA);
-        ang = Angle_00310160(D_L07_001ECC80[i], m);
+        ang = Angle_00310160(sphere_hit_mobys_l07_us[i], m);
         tmp.hit.dir.x = func_00388960(ang);
         tmp.hit.dir.y = func_00388978(ang);
         tmp.hit.dir.z = 1.0f;
         tmp.hit.dir.w = 5627.9248f;
-        if (D_L07_001ECC80[i] == D_001A4BE0.moby) {
-            func_L01_00452F40(*(void **)(m + 0xB8), 1);
+        if (sphere_hit_mobys_l07_us[i] == hero_us.moby) {
+            moby_set_triggered(*(void **)(m + 0xB8), 1);
         }
-        func_L01_00443840(D_L07_001ECC80[i], &tmp.hit);
+        damage_queue(sphere_hit_mobys_l07_us[i], &tmp.hit);
     }
     for (k = 0; k < 2; k++) {
         sgn = (k & 1) ? 1.0f : -1.0f;

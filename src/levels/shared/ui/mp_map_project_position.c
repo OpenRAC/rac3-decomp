@@ -1,19 +1,21 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005DC338 */
 typedef struct { f32 f[4]; } V_005DC338 __attribute__((aligned(16)));
-typedef struct { V_005DC338 lo, hi; } S_005DC338;
-extern S_005DC338 D_L39_0049A020[];
-extern s32 D_L39_002412DC;
+typedef struct { V_005DC338 lo, hi; } MpMapLevelBounds;
+extern MpMapLevelBounds mp_map_level_bounds[];
+extern s32 current_level_mp;
 
 /* Converts a world x, y position into map screen coordinates between 0 and 1, using the bounding
    box of the current level (one of the first seven entries of the table). */
-void func_L39_005DC338(f32 *position, f32 *out_x, f32 *out_y) {
+void mp_map_project_position(f32 *position, f32 *out_x, f32 *out_y) {
     V_005DC338 lo, hi;
-    s32 level_index = D_L39_002412DC % 10;
+    s32 level_index = current_level_mp % 10;
     if (level_index >= 7) level_index = 0;
-    lo = *(V_005DC338 *)((u8 *)D_L39_0049A020 + level_index * 32);
-    hi = ((V_005DC338 *)((u8 *)D_L39_0049A020 + level_index * 32))[1];
+    lo = *(V_005DC338 *)((u8 *)mp_map_level_bounds + level_index * 32);
+    hi = ((V_005DC338 *)((u8 *)mp_map_level_bounds + level_index * 32))[1];
     *out_x = (position[0] - lo.f[0]) / (hi.f[0] - lo.f[0]);
     *out_y = (position[1] - lo.f[1]) / (hi.f[1] - lo.f[1]);
     *out_x = *out_x * 0.8f;

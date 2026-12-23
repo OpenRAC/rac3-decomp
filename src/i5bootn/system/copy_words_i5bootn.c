@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/i5bootn.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_008010A8 */
 /* Sony 2.9-ee library code: word copy of n bytes (n rounded down to whole words). */
-int func_008010A8(unsigned int *d, unsigned int *s, unsigned int n) {
+int copy_words_i5bootn(unsigned int *d, unsigned int *s, unsigned int n) {
     unsigned int i;
     n >>= 2;
     for (i = 0; i < n; i++)

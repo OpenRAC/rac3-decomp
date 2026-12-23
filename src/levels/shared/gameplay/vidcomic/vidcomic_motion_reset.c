@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L31_00346998 */
 #include "vu0.h"
@@ -6,18 +7,18 @@
 typedef struct {
     u8 pad0[0x10];
     vu0_q pos;
-} Src_00346998;
+} MotionSourceMoby;
 
 typedef struct {
     vu0_q pos;
     vu0_q vel;
     u8 pad20[0x8];
     s32 f28;
-} Dst_00346998;
+} VidcomicMotion;
 
 /* Resets a motion record: position copied from the moby, velocity zeroed and the flags word at
    +0x28 cleared. */
-void func_L31_00346998(Src_00346998 *moby, Dst_00346998 *motion) {
+void vidcomic_motion_reset(MotionSourceMoby *moby, VidcomicMotion *motion) {
     vu0_q pos = moby->pos;
 
     motion->f28 = 0;

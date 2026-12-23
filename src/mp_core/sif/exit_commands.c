@@ -28,23 +28,23 @@ typedef struct {
     s32 userHandlers;
     s32 userCount;
     s32 *registers;
-} SifCommandState_1218B8;
-extern SifCommandState_1218B8 mp_sif_command_state;
-typedef struct { s32 callback; s32 argument; void *globalPointer; } HandlerEntry_00121B70;
+} SifCommandState;
+extern SifCommandState mp_sif_command_state;
+typedef struct { s32 callback; s32 argument; void *globalPointer; } SifCommandHandler;
 /* sif_register_handler: Install callback and argument for command with the current global
  * pointer. The high bit selects the system table. */
 void sif_register_handler(s32 command, s32 callback, s32 argument) {
     if (command < 0) {
         u32 index = command & 0x7FFFFFFF;
-        HandlerEntry_00121B70 *handlers = mp_sif_command_state.systemHandlers;
+        SifCommandHandler *handlers = mp_sif_command_state.systemHandlers;
         handlers[index].callback = callback;
         handlers[index].argument = argument;
-        ((HandlerEntry_00121B70 *)mp_sif_command_state.systemHandlers)[index].globalPointer = CpuGetGp();
+        ((SifCommandHandler *)mp_sif_command_state.systemHandlers)[index].globalPointer = CpuGetGp();
     } else {
-        HandlerEntry_00121B70 *handlers = (HandlerEntry_00121B70 *)mp_sif_command_state.userHandlers;
+        SifCommandHandler *handlers = (SifCommandHandler *)mp_sif_command_state.userHandlers;
         handlers[command].callback = callback;
         handlers[command].argument = argument;
-        ((HandlerEntry_00121B70 *)mp_sif_command_state.userHandlers)[command].globalPointer = CpuGetGp();
+        ((SifCommandHandler *)mp_sif_command_state.userHandlers)[command].globalPointer = CpuGetGp();
     }
 }
 /* localdecomp:end sif_register_handler */

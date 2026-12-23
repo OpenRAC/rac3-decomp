@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0051F6B8 */
 typedef int u128_t __attribute__((mode(TI)));
@@ -7,12 +9,12 @@ typedef union {
     f32 f[4];
 } Vec4;
 
-extern s32 func_L01_00457458(s32, s32);
-extern void func_003C2880(u8 *);
+extern s32 entity_slot_is_held(s32, s32);
+extern void moby_remove(u8 *);
 
 /* Draw callback of the explosion moby: removes it if its entity slot is no longer held. It draws
    nothing. */
-void func_L39_0051F6B8(u8 *moby) {
+void mp_blast_draw(u8 *moby) {
     Vec4 v;
     u8 *pvars;
 
@@ -29,8 +31,8 @@ void func_L39_0051F6B8(u8 *moby) {
     if (pvars == 0) {
         return;
     }
-    if (!func_L01_00457458(*(s16 *)(moby + 170), *(s32 *)(pvars + 40))) {
-        func_003C2880(moby);
+    if (!entity_slot_is_held(*(s16 *)(moby + 170), *(s32 *)(pvars + 40))) {
+        moby_remove(moby);
     } else {
         v.q = *(u128_t *)(moby + 16);
         v.f[3] = 2.0f;

@@ -1,55 +1,57 @@
 #include "common.h"
+#include "names/us/levels/level_16.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L16_004A9220 */
-typedef struct S_46FCE0 {
+typedef struct UnlockMenuEntryVidcomic {
     int a0;
     int a4;
     int a8;
     unsigned c;
     int kind;
     unsigned char flag;
-} S_46FCE0;
-extern S_46FCE0 D_L16_002F78C8[];
+} UnlockMenuEntryVidcomic;
+extern UnlockMenuEntryVidcomic unlock_menu_entries_kerwan_us[];
 __asm__(".extern D_L16_002F78C8, 16");
-extern unsigned D_00142BA0[];
+extern unsigned popup_seen_bits_us[];
 __asm__(".extern D_00142BA0, 16");
 extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
-int func_L01_00417EA0(void);
+int challenge_mode_active(void);
 
 /* Walks the level's condition table and sets each entry's flag from global bit flags (single bit,
  * list of bits, or fixed byte, by entry kind), also true when challenge_mode_active returns
  * nonzero. */
-void func_L16_004A9220(void) {
+void unlock_menu_refresh_entries_kerwan_us(void) {
     int i;
     int j;
-    for (i = 0; D_L16_002F78C8[i].a0; i++) {
-        switch (D_L16_002F78C8[i].kind) {
+    for (i = 0; unlock_menu_entries_kerwan_us[i].a0; i++) {
+        switch (unlock_menu_entries_kerwan_us[i].kind) {
         case 0:
-            D_L16_002F78C8[i].flag = func_L01_00417EA0() ||
-                (D_00142BA0[D_L16_002F78C8[i].c >> 2] & (1 << (D_L16_002F78C8[i].c & 0x1F)));
+            unlock_menu_entries_kerwan_us[i].flag = challenge_mode_active() ||
+                (popup_seen_bits_us[unlock_menu_entries_kerwan_us[i].c >> 2] & (1 << (unlock_menu_entries_kerwan_us[i].c & 0x1F)));
             break;
         case 1:
-            D_L16_002F78C8[i].flag = 1;
-            for (j = 0; ((unsigned *)D_L16_002F78C8[i].c)[j]; j++) {
-                D_L16_002F78C8[i].flag = func_L01_00417EA0() ||
-                    (D_L16_002F78C8[i].flag &&
-                     (D_00142BA0[((unsigned *)D_L16_002F78C8[i].c)[j] >> 2] & (1 << (((unsigned *)D_L16_002F78C8[i].c)[j] & 0x1F))));
+            unlock_menu_entries_kerwan_us[i].flag = 1;
+            for (j = 0; ((unsigned *)unlock_menu_entries_kerwan_us[i].c)[j]; j++) {
+                unlock_menu_entries_kerwan_us[i].flag = challenge_mode_active() ||
+                    (unlock_menu_entries_kerwan_us[i].flag &&
+                     (popup_seen_bits_us[((unsigned *)unlock_menu_entries_kerwan_us[i].c)[j] >> 2] & (1 << (((unsigned *)unlock_menu_entries_kerwan_us[i].c)[j] & 0x1F))));
             }
             break;
         case 2:
-            D_L16_002F78C8[i].flag = (D_00142BA0[D_L16_002F78C8[i].c >> 2] & (1 << (D_L16_002F78C8[i].c & 0x1F))) != 0;
+            unlock_menu_entries_kerwan_us[i].flag = (popup_seen_bits_us[unlock_menu_entries_kerwan_us[i].c >> 2] & (1 << (unlock_menu_entries_kerwan_us[i].c & 0x1F))) != 0;
             break;
         case 3:
-            D_L16_002F78C8[i].flag = D_00142693[0] != 0;
-            D_L16_002F78C8[i].flag = func_L01_00417EA0();
+            unlock_menu_entries_kerwan_us[i].flag = D_00142693[0] != 0;
+            unlock_menu_entries_kerwan_us[i].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (D_L16_002F78C8[i].a0 == 0x1C3) D_L16_002F78C8[i].flag = 1;
+            if (unlock_menu_entries_kerwan_us[i].a0 == 0x1C3) unlock_menu_entries_kerwan_us[i].flag = 1;
             else {
-                D_L16_002F78C8[i].flag = D_00142693[0] != 0;
-                D_L16_002F78C8[i].flag = func_L01_00417EA0();
+                unlock_menu_entries_kerwan_us[i].flag = D_00142693[0] != 0;
+                unlock_menu_entries_kerwan_us[i].flag = challenge_mode_active();
             }
             break;
         }

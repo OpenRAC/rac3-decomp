@@ -4,13 +4,13 @@
 extern void *realloc_r(void *, void *, u32);
 /* --- end of declarations from other files --- */
 
-typedef struct HeapChunk_11F240 {
+typedef struct HeapChunk {
     u32 previousSize;
     u32 size;
-    struct HeapChunk_11F240 *nextFree;
-    struct HeapChunk_11F240 *previousFree;
-} HeapChunk_11F240;
-extern HeapChunk_11F240 *mp_heap_bins[];
+    struct HeapChunk *nextFree;
+    struct HeapChunk *previousFree;
+} HeapChunk;
+extern HeapChunk *mp_heap_bins[];
 extern void *malloc_r(void *, u32);
 extern void free_r();
 extern void heap_lock();
@@ -23,19 +23,19 @@ extern void *func_0011D380(void *, const void *, u32);
 void *realloc_r(void *context, void *memory, u32 bytes)
 {
     u32 required;
-    HeapChunk_11F240 *oldChunk;
+    HeapChunk *oldChunk;
     u32 oldSize;
-    HeapChunk_11F240 *chunk;
+    HeapChunk *chunk;
     u32 size;
     void *replacement;
-    HeapChunk_11F240 *next;
+    HeapChunk *next;
     u32 nextSize;
-    HeapChunk_11F240 *previous;
+    HeapChunk *previous;
     u32 previousSize;
-    HeapChunk_11F240 *tail;
+    HeapChunk *tail;
     u32 tailSize;
-    HeapChunk_11F240 *before;
-    HeapChunk_11F240 *after;
+    HeapChunk *before;
+    HeapChunk *after;
 
     if (memory == 0) {
         return malloc_r(context, bytes);
@@ -43,20 +43,20 @@ void *realloc_r(void *context, void *memory, u32 bytes)
 
     heap_lock(context);
 
-    chunk = oldChunk = (HeapChunk_11F240 *)((char *)memory - 8);
+    chunk = oldChunk = (HeapChunk *)((char *)memory - 8);
     size = oldSize = oldChunk->size & ~3;
 
     required = (bytes + 4 + 15 < 16 + 15) ? 16 : (bytes + 4 + 15) & ~15;
 
     if ((long)oldSize < (long)required) {
-        next = (HeapChunk_11F240 *)((char *)oldChunk + oldSize);
-        if (next == ((HeapChunk_11F240 *)((char *)&mp_heap_bins[2] - 8))->nextFree || !(((HeapChunk_11F240 *)((char *)next + (next->size & ~1)))->size & 1)) {
+        next = (HeapChunk *)((char *)oldChunk + oldSize);
+        if (next == ((HeapChunk *)((char *)&mp_heap_bins[2] - 8))->nextFree || !(((HeapChunk *)((char *)next + (next->size & ~1)))->size & 1)) {
             nextSize = next->size & ~3;
-            if (next == ((HeapChunk_11F240 *)((char *)&mp_heap_bins[2] - 8))->nextFree) {
+            if (next == ((HeapChunk *)((char *)&mp_heap_bins[2] - 8))->nextFree) {
                 if ((long)(nextSize + size) >= (long)(required + 16)) {
                     size += nextSize;
-                    ((HeapChunk_11F240 *)((char *)&mp_heap_bins[2] - 8))->nextFree = (HeapChunk_11F240 *)((char *)oldChunk + required);
-                    ((HeapChunk_11F240 *)((char *)&mp_heap_bins[2] - 8))->nextFree->size = (size - required) | 1;
+                    ((HeapChunk *)((char *)&mp_heap_bins[2] - 8))->nextFree = (HeapChunk *)((char *)oldChunk + required);
+                    ((HeapChunk *)((char *)&mp_heap_bins[2] - 8))->nextFree->size = (size - required) | 1;
                     oldChunk->size = (oldChunk->size & 1) | required;
                     heap_unlock(context);
                     return (char *)oldChunk + 8;
@@ -75,11 +75,11 @@ void *realloc_r(void *context, void *memory, u32 bytes)
         }
 
         if (!(oldChunk->size & 1)) {
-            previous = (HeapChunk_11F240 *)((char *)oldChunk - oldChunk->previousSize);
+            previous = (HeapChunk *)((char *)oldChunk - oldChunk->previousSize);
             previousSize = previous->size & ~3;
 
             if (next != 0) {
-                if (next == ((HeapChunk_11F240 *)((char *)&mp_heap_bins[2] - 8))->nextFree) {
+                if (next == ((HeapChunk *)((char *)&mp_heap_bins[2] - 8))->nextFree) {
                     if ((long)(nextSize + previousSize + size) >= (long)(required + 16)) {
                         before = previous->previousFree;
                         after = previous->nextFree;
@@ -111,8 +111,8 @@ void *realloc_r(void *context, void *memory, u32 bytes)
                             } else
                                 func_0011D380(replacement, memory, copyBytes);
                         } while (0);
-                        ((HeapChunk_11F240 *)((char *)&mp_heap_bins[2] - 8))->nextFree = (HeapChunk_11F240 *)((char *)chunk + required);
-                        ((HeapChunk_11F240 *)((char *)&mp_heap_bins[2] - 8))->nextFree->size = (size - required) | 1;
+                        ((HeapChunk *)((char *)&mp_heap_bins[2] - 8))->nextFree = (HeapChunk *)((char *)chunk + required);
+                        ((HeapChunk *)((char *)&mp_heap_bins[2] - 8))->nextFree->size = (size - required) | 1;
                         chunk->size = (chunk->size & 1) | required;
                         heap_unlock(context);
                         return replacement;
@@ -198,7 +198,7 @@ void *realloc_r(void *context, void *memory, u32 bytes)
             return 0;
         }
 
-        if ((chunk = (HeapChunk_11F240 *)((char *)replacement - 8)) == (HeapChunk_11F240 *)((char *)oldChunk + (oldChunk->size & ~1))) {
+        if ((chunk = (HeapChunk *)((char *)replacement - 8)) == (HeapChunk *)((char *)oldChunk + (oldChunk->size & ~1))) {
             size += chunk->size & ~3;
             chunk = oldChunk;
             goto split;
@@ -237,14 +237,14 @@ split:
 
     /* Only split off a tail large enough to hold a free chunk. */
     if (tailSize >= (long)16) {
-        tail = (HeapChunk_11F240 *)((char *)chunk + required);
+        tail = (HeapChunk *)((char *)chunk + required);
         chunk->size = (chunk->size & 1) | required;
         tail->size = tailSize | 1;
-        ((HeapChunk_11F240 *)((char *)tail + tailSize))->size |= 1;
+        ((HeapChunk *)((char *)tail + tailSize))->size |= 1;
         free_r(context, (char *)tail + 8);
     } else {
         chunk->size = (chunk->size & 1) | size;
-        ((HeapChunk_11F240 *)((char *)chunk + size))->size |= 1;
+        ((HeapChunk *)((char *)chunk + size))->size |= 1;
     }
 
     heap_unlock(context);

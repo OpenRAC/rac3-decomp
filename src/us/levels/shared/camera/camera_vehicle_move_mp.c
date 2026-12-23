@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_00571780 */
 #include "vu0.h"
@@ -10,18 +12,18 @@ typedef struct {
     u8 pad30[0x30];
     f32 f60[4], f70[4], f80[4], f90[4], fA0[4], fB0[4], fC0[4], fD0[4], fE0[4], fF0[4];
     s32 i100[4];
-} Cam_00571780;
-typedef struct { u8 pad0[0x1C]; Cam_00571780 *cam; } Row_00571780;
+} VehicleCameraVarsMp;
+typedef struct { u8 pad0[0x1C]; VehicleCameraVarsMp *cam; } LevelCameraRecordMp;
 typedef struct { u8 pad0[0x18]; u8 *obj; u8 pad1C[4]; V_00571780 v20,v30,v40; } Hit_00571780;
-extern Row_00571780 *D_L39_0024B950;
+extern LevelCameraRecordMp *level_cameras_mp_us;
 __asm__(".extern D_L39_0024B950, 16");
-extern V_00571780 D_L39_00474940[];
+extern V_00571780 vehicle_camera_offsets_mp_us[];
 __asm__(".extern D_001DFFE0_sda, 4");
 extern f32 D_001DFFE0_sda;
-extern Hit_00571780 D_L39_0025F840;
-extern u8 *func_L39_006197C0(s32);
-extern u8 *func_L39_00665D48(u8 *);
-extern void func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
+extern Hit_00571780 coll_result_mp_us;
+extern u8 *hero_local_get(s32);
+extern u8 *vehicle_find_by_moby(u8 *);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 func_00388978(f32);
 extern f32 func_00388960(f32);
 extern void func_003886E8(void *, void *, f32);
@@ -31,35 +33,35 @@ extern void func_003888F0(void *, void *, void *);
 extern void func_003886C0(void *, void *, void *, f32);
 extern u8 *func_0037E0B8(void *);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern s32 func_L01_003F9498(void *, s32, void *, f32);
+extern s32 coll_sphere_push(void *, s32, void *, f32);
 
 /* Positions the camera behind the player's target object (a vehicle or other class by id), working
  * out an offset, up vector and angle, and pushing the result out of collisions with
  * coll_sphere_push and game_spring smoothing. */
-void func_L39_00571780(u8 *a0)
+void camera_vehicle_move_mp(u8 *a0)
 {
     V_00571780 off, pos, up, targetPos, oldPos, temp, axis, side, basis[2], delta, last;
     s32 p, smooth, hit;
-    Cam_00571780 *cam;
+    VehicleCameraVarsMp *cam;
     u8 *pl, *obj, *state, *vehicle, *move, *tgt, *m, *data;
     f32 *h;
     f32 angle, height, extra, sn, cs, x, z;
     p = *(s32 *)(a0 + 0x94);
     smooth = 0;
-    cam = D_L39_0024B950[*(s16 *)(a0 + 0x84)].cam;
+    cam = level_cameras_mp_us[*(s16 *)(a0 + 0x84)].cam;
     angle = 0.0f;
     extra = 0.0f;
     height = 0.0f;
     *(Q_00571780 *)&up = 0;
     up.z = 1.0f;
     up.w = 1.0f;
-    pl = func_L39_006197C0(p);
+    pl = hero_local_get(p);
     qzero(&off);
     tgt = cam->target[p];
     if (tgt != 0) {
         obj = tgt;
-        state = func_L39_00665D48(obj);
-        off = D_L39_00474940[*(s16 *)(state + 0x2FC)];
+        state = vehicle_find_by_moby(obj);
+        off = vehicle_camera_offsets_mp_us[*(s16 *)(state + 0x2FC)];
         if (*(s16 *)(obj + 0xAA) == 0x107E) {
             m = *(u8 **)(obj + 0x68);
             angle = *(f32 *)(m + 0x350);
@@ -75,14 +77,14 @@ void func_L39_00571780(u8 *a0)
                 off.z = 2.5f;
                 off.w = 1.0f;
             } else {
-                off = D_L39_00474940[*(s16 *)(state + 0x2FC)];
+                off = vehicle_camera_offsets_mp_us[*(s16 *)(state + 0x2FC)];
             }
             if (*(u8 *)(state + 0x300)) {
                 x = 15.0f;
                 height = 1.5f;
             }
-            func_L01_00445168(&cam->f60[p], &cam->f70[p], x, 0.0014544411096721888f, 0.019392548f, 0.0f);
-            func_L01_00445168(&cam->f80[p], &cam->f90[p], height, 0.0035f, 0.1f, 0.0f);
+            game_spring(&cam->f60[p], &cam->f70[p], x, 0.0014544411096721888f, 0.019392548f, 0.0f);
+            game_spring(&cam->f80[p], &cam->f90[p], height, 0.0035f, 0.1f, 0.0f);
             extra = cam->f80[p];
             angle = cam->f60[p] * 0.017453292f;
             cam->i100[p]++;
@@ -105,7 +107,7 @@ void func_L39_00571780(u8 *a0)
     }
     targetPos = *(V_00571780 *)(obj + 0x10);
     if (smooth) {
-        func_L01_00445168(&cam->fE0[*(s32 *)(a0 + 0x94)], &cam->fF0[*(s32 *)(a0 + 0x94)], targetPos.z, 0.11111111f, 0.041666668f, 0.0f);
+        game_spring(&cam->fE0[*(s32 *)(a0 + 0x94)], &cam->fF0[*(s32 *)(a0 + 0x94)], targetPos.z, 0.11111111f, 0.041666668f, 0.0f);
         targetPos.z = cam->fE0[*(s32 *)(a0 + 0x94)];
     } else {
         cam->fE0[*(s32 *)(a0 + 0x94)] = targetPos.z;
@@ -140,25 +142,25 @@ void func_L39_00571780(u8 *a0)
     vec_add_ab(&pos, &pos, &targetPos);
     hit = 0;
     if (func_003CE740(&pos, a0 + 0x30, 4, obj, 0)) {
-        if (!D_L39_0025F840.obj || *(s16 *)(D_L39_0025F840.obj + 0xAA) == 0x1AD6) {
-            vec_sub_ab(&temp, &pos, &D_L39_0025F840.v20);
+        if (!coll_result_mp_us.obj || *(s16 *)(coll_result_mp_us.obj + 0xAA) == 0x1AD6) {
+            vec_sub_ab(&temp, &pos, &coll_result_mp_us.v20);
             func_00388830(&up, &temp, 0.02f);
             hit = 1;
-            vec_add_ab(a0 + 0x30, &D_L39_0025F840.v20, &up);
+            vec_add_ab(a0 + 0x30, &coll_result_mp_us.v20, &up);
         }
     }
     if (!hit && func_003CE740(&oldPos, a0 + 0x30, 4, 0, 0)) {
-        if (!D_L39_0025F840.obj || *(s16 *)(D_L39_0025F840.obj + 0xAA) == 0x1AD6) {
-            vec_sub_ab(&temp, &oldPos, &D_L39_0025F840.v20);
+        if (!coll_result_mp_us.obj || *(s16 *)(coll_result_mp_us.obj + 0xAA) == 0x1AD6) {
+            vec_sub_ab(&temp, &oldPos, &coll_result_mp_us.v20);
             func_00388830(&up, &temp, 0.02f);
-            vec_add_ab(a0 + 0x30, &D_L39_0025F840.v20, &up);
+            vec_add_ab(a0 + 0x30, &coll_result_mp_us.v20, &up);
         }
     }
-    if (func_L01_003F9498(a0 + 0x30, 4, 0, 0.25f)) {
-        if (!D_L39_0025F840.obj)
-            *(V_00571780 *)(a0 + 0x30) = D_L39_0025F840.v30;
-        if (D_L39_0025F840.obj && *(s16 *)(D_L39_0025F840.obj + 0xAA) == 0x1AD6) {
-            func_00388830(&last, &D_L39_0025F840.v40, 1.0f);
+    if (coll_sphere_push(a0 + 0x30, 4, 0, 0.25f)) {
+        if (!coll_result_mp_us.obj)
+            *(V_00571780 *)(a0 + 0x30) = coll_result_mp_us.v30;
+        if (coll_result_mp_us.obj && *(s16 *)(coll_result_mp_us.obj + 0xAA) == 0x1AD6) {
+            func_00388830(&last, &coll_result_mp_us.v40, 1.0f);
             func_003886E8(&last, &last, 0.25f);
             vec_add_ab(a0 + 0x30, a0 + 0x30, &last);
         }

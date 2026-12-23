@@ -1,9 +1,14 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_player_details_select.h"
 
 /* localdecomp:start func_L39_006B5288 */
 /* mp_player_details_select: (screen, accountId, allowFollow) Set the target account and follow
  * permission. Clear presence and request a new lookup. */
-void func_L39_006B5288(void *screen, s32 accountId, s8 allowFollow) {
+void mp_player_details_select(void *screen, s32 accountId, s8 allowFollow) {
     *(s8 *)((u8 *)screen + 0x2B4) = allowFollow;
     *(s8 *)((u8 *)screen + 0x2B6) = 1;
     *(s32 *)((u8 *)screen + 0x2A8) = accountId;
@@ -27,21 +32,21 @@ typedef struct PlayerDetailsScreen {
     u8 allowFollow;
 } PlayerDetailsScreen;
 
-extern PlayerDetailsClanData *D_001E2050_sda;
-extern char D_00248F10[];
-extern char D_00248F18[];
-extern void *func_L39_006D4380(void *);
-extern void func_L39_006CC120(void *);
-extern void func_L39_006CC4F8(void *, void *);
-extern s32 func_L39_006CC350(void *, s32);
-extern void func_L39_006CC158(void *, s32);
-extern u8 *func_L39_006DB750(s32 *, s32);
-extern void func_001200E0(s32 type, s32 n, void *s);
+extern PlayerDetailsClanData *mp_lobby_context_sda;
+extern char mp_channel_clan_scan_format[];
+extern char mp_channel_clan_pair_scan_format[];
+extern void *mp_game_get_info(void *);
+extern void mp_game_settings_create(void *);
+extern void mp_game_settings_unpack(void *, void *);
+extern s32 mp_game_settings_get(void *, s32);
+extern void mp_game_settings_dispose(void *, s32);
+extern u8 *mp_channel_get_info(s32 *, s32);
+extern void mp_sscanf(s32 type, s32 n, void *s);
 
 /* mp_player_details_can_follow: (screen) Return 1 if following is enabled and the destination
  * is a city or an accessible clan channel. Otherwise return 0. */
-s32 func_L39_006B52A0(PlayerDetailsScreen *screen) {
-    PlayerDetailsClanData *lobby = D_001E2050_sda;
+s32 mp_player_details_can_follow(PlayerDetailsScreen *screen) {
+    PlayerDetailsClanData *lobby = mp_lobby_context_sda;
     u8 result = 0;
     s32 worldId = screen->worldId;
     u8 settings[0x1E0];
@@ -58,15 +63,15 @@ s32 func_L39_006B52A0(PlayerDetailsScreen *screen) {
     if (worldId >= 0 && worldId != *lobby->channels && screen->allowFollow != 0) {
         channelId = worldId;
         if (screen->presence == 3) {
-            game = func_L39_006D4380(lobby->games);
+            game = mp_game_get_info(lobby->games);
             if (game != 0) {
-                func_L39_006CC120(settings);
-                func_L39_006CC4F8(settings, game);
-                channelId = func_L39_006CC350(settings, 2);
-                func_L39_006CC158(settings, 2);
+                mp_game_settings_create(settings);
+                mp_game_settings_unpack(settings, game);
+                channelId = mp_game_settings_get(settings, 2);
+                mp_game_settings_dispose(settings, 2);
             }
         }
-        channel = func_L39_006DB750(lobby->channels, channelId);
+        channel = mp_channel_get_info(lobby->channels, channelId);
         if (channel != 0) {
             prefix = channel + 0x1C;
             firstOut = &firstClan;
@@ -75,20 +80,20 @@ s32 func_L39_006B52A0(PlayerDetailsScreen *screen) {
             if (prefix[0] == 'C') {
                 if (prefix[1] == 'Y') {
                     kind = 1;
-                    ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(prefix + 2, D_00248F10, firstOut, secondOut);
+                    ((void (*)(u8 *, char *, s32 *, s32 *))mp_sscanf)(prefix + 2, mp_channel_clan_scan_format, firstOut, secondOut);
 
                 } else if (prefix[1] == 'R') {
                     kind = 4;
-                    ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(prefix + 2, D_00248F10, firstOut, secondOut);
+                    ((void (*)(u8 *, char *, s32 *, s32 *))mp_sscanf)(prefix + 2, mp_channel_clan_scan_format, firstOut, secondOut);
 
                 } else if (prefix[1] == 'C') {
                     kind = 2;
-                    ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(prefix + 2, D_00248F18, firstOut, secondOut);
+                    ((void (*)(u8 *, char *, s32 *, s32 *))mp_sscanf)(prefix + 2, mp_channel_clan_pair_scan_format, firstOut, secondOut);
 
                 }
             } else if (prefix[0] == 'H') {
                 kind = 6;
-                ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(prefix + 2, D_00248F10, firstOut, secondOut);
+                ((void (*)(u8 *, char *, s32 *, s32 *))mp_sscanf)(prefix + 2, mp_channel_clan_scan_format, firstOut, secondOut);
 
             }
             clan = lobby->clan;
@@ -211,24 +216,24 @@ typedef struct PlayerDetailsScreen11 {
 
 struct PlayerDetailsAccountData23;
 __asm__(".extern D_L39_0024D760, 16");
-extern struct PlayerDetailsAccountData23 *D_L39_0024D760;
-extern char D_L39_00249038[];
+extern struct PlayerDetailsAccountData23 *mp_lobby_context;
+extern char mp_player_details_number_format[];
 extern char D_001E1B28_sda[] __attribute__((section(".sdata")));
 extern char D_001DD930_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001E1B28_sda, 8");
 __asm__(".extern D_001DD930_sda, 8");
-extern PlayerDetailsAccountInfo *func_L39_006D98C8(void *, s32);
-extern PlayerDetailsAccountInfo *func_L39_006D9328(void *, s32);
-extern s32 func_L39_006DF598(f32, f32);
-extern s32 func_L39_006D6E50(void *, s32, s32, s32 *);
-extern PlayerDetailsAccountInfo *func_L39_006D6CF8(void *, s32, s32, s32);
-extern u8 *func_L39_006D31B8(void *, s32, s32);
-extern void func_L39_005958F8(char *, char *, s32);
-extern char *func_00381FF0(s32);
-extern void func_00120D28(char *, char *, s32);
-extern s32 func_00120048(char *, char *, ...);
-extern s32 func_00120884(char *);
-extern s32 func_L39_006B52A0(PlayerDetailsScreen *);
+extern PlayerDetailsAccountInfo *mp_player_lookup_find_by_id(void *, s32);
+extern PlayerDetailsAccountInfo *mp_player_lookup_account_info(void *, s32);
+extern s32 mp_skill_icon_count(f32, f32);
+extern s32 mp_ladder_read_stats(void *, s32, s32, s32 *);
+extern PlayerDetailsAccountInfo *mp_ladder_get_position(void *, s32, s32, s32);
+extern u8 *mp_clan_find_by_id(void *, s32, s32);
+extern void text_from_utf8_n(char *, char *, s32);
+extern char *text_get(s32);
+extern void mp_strncpy(char *, char *, s32);
+extern s32 mp_sprintf(char *, char *, ...);
+extern s32 mp_strlen(char *);
+extern s32 mp_player_details_can_follow(PlayerDetailsScreen *);
 
 /* id_006B5498: (record) Return the record id. */
 static __inline__ s32 id_006B5498(PlayerDetailsClanIdData *record) {
@@ -237,8 +242,8 @@ static __inline__ s32 id_006B5498(PlayerDetailsClanIdData *record) {
 
 /* mp_player_details_refresh_account: (screen) Wait for list requests to finish, then update the
  * player's name, skill, career, clan and location. Enable actions based on presence. */
-void func_L39_006B5498(PlayerDetailsScreen11 *screen) {
-    PlayerDetailsAccountData *lobby = (PlayerDetailsAccountData *)D_L39_0024D760;
+void mp_player_details_refresh_account(PlayerDetailsScreen11 *screen) {
+    PlayerDetailsAccountData *lobby = (PlayerDetailsAccountData *)mp_lobby_context;
     void *accounts;
     PlayerDetailsAccountInfo *location;
     PlayerDetailsAccountInfo *account;
@@ -255,11 +260,11 @@ void func_L39_006B5498(PlayerDetailsScreen11 *screen) {
     }
 
     accounts = lobby->accounts;
-    location = func_L39_006D98C8(accounts, screen->accountId);
-    account = func_L39_006D9328(accounts, screen->accountId);
+    location = mp_player_lookup_find_by_id(accounts, screen->accountId);
+    account = mp_player_lookup_account_info(accounts, screen->accountId);
     screen->requestAccount = 0;
     if (account != 0) {
-        func_00120D28(screen->name, account->name, 0x20);
+        mp_strncpy(screen->name, account->name, 0x20);
         screen->unavailable = 0;
         screen->presence = account->presence;
     } else {
@@ -267,7 +272,7 @@ void func_L39_006B5498(PlayerDetailsScreen11 *screen) {
     }
     name = screen->name;
     if (location != 0) {
-        func_00120D28(name, account->name, 0x20);
+        mp_strncpy(name, account->name, 0x20);
         screen->unavailable = 0;
         screen->worldId = location->worldId;
         if (location->presence == 0) {
@@ -288,7 +293,7 @@ void func_L39_006B5498(PlayerDetailsScreen11 *screen) {
         clanId = stats.clanId;
         for (i = 0; i < 4; i++) {
             if (stats.rating[i] > 0.0f) {
-                skill = (func_L39_006DF598(stats.rating[i], stats.deviation[i]) < skill) ? skill : func_L39_006DF598(stats.rating[i], stats.deviation[i]);
+                skill = (mp_skill_icon_count(stats.rating[i], stats.deviation[i]) < skill) ? skill : mp_skill_icon_count(stats.rating[i], stats.deviation[i]);
             }
         }
         screen->skillOne->methods->setState(screen->skillOne, skill > 0, 0);
@@ -304,36 +309,36 @@ void func_L39_006B5498(PlayerDetailsScreen11 *screen) {
         PlayerDetailsAccountInfo *record;
         u8 *clan;
 
-        if (func_L39_006D6E50(rankings, screen->accountId, 0, career) != 0) {
+        if (mp_ladder_read_stats(rankings, screen->accountId, 0, career) != 0) {
             screen->requestStats = 0;
-            func_00120048(settings, D_L39_00249038, career[2]);
+            mp_sprintf(settings, mp_player_details_number_format, career[2]);
             screen->statOne->methods->setEditText(screen->statOne, settings);
-            func_00120048(settings, D_L39_00249038, career[3]);
+            mp_sprintf(settings, mp_player_details_number_format, career[3]);
             screen->statTwo->methods->setEditText(screen->statTwo, settings);
-            func_00120048(settings, D_L39_00249038, career[5]);
+            mp_sprintf(settings, mp_player_details_number_format, career[5]);
             screen->statThree->methods->setEditText(screen->statThree, settings);
-            func_00120048(settings, D_L39_00249038, career[6]);
+            mp_sprintf(settings, mp_player_details_number_format, career[6]);
             screen->statFour->methods->setEditText(screen->statFour, settings);
-            func_00120048(settings, D_L39_00249038, career[10]);
+            mp_sprintf(settings, mp_player_details_number_format, career[10]);
             screen->statFive->methods->setEditText(screen->statFive, settings);
-            func_00120048(settings, D_L39_00249038, career[11]);
+            mp_sprintf(settings, mp_player_details_number_format, career[11]);
             screen->statSix->methods->setEditText(screen->statSix, settings);
-            record = func_L39_006D6CF8(rankings, screen->accountId, 1, 0);
+            record = mp_ladder_get_position(rankings, screen->accountId, 1, 0);
             if (record != 0) {
-                func_00120048(settings, D_L39_00249038, *(s32 *)record->name);
+                mp_sprintf(settings, mp_player_details_number_format, *(s32 *)record->name);
             } else {
                 settings[0] = 0;
             }
             screen->statSeven->methods->setEditText(screen->statSeven, settings);
             clan = 0;
             if (clanId != -1) {
-                clan = func_L39_006D31B8(lobby->clan, screen->accountId, clanId);
+                clan = mp_clan_find_by_id(lobby->clan, screen->accountId, clanId);
             }
             if (clan != 0) {
                 char *text = (char *)clan + 0x20;
 
                 screen->clanFlag = 1;
-                func_L39_005958F8(D_001E1B28_sda, text, func_00120884(text));
+                text_from_utf8_n(D_001E1B28_sda, text, mp_strlen(text));
                 screen->clanName->methods->setEditText(screen->clanName, D_001E1B28_sda);
             } else {
                 screen->clanFlag = 0;
@@ -342,27 +347,27 @@ void func_L39_006B5498(PlayerDetailsScreen11 *screen) {
         }
     }
 
-    func_L39_005958F8(D_001DD930_sda, name, func_00120884(name));
+    text_from_utf8_n(D_001DD930_sda, name, mp_strlen(name));
     screen->playerName->methods->setEditText(screen->playerName, D_001DD930_sda);
 
-    if (*((PlayerDetailsAccountData *)D_L39_0024D760)->account == screen->accountId) {
-        screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAE));
-        screen->location->methods->setEditText(screen->location, func_00381FF0(0xFAC));
+    if (*((PlayerDetailsAccountData *)mp_lobby_context)->account == screen->accountId) {
+        screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAE));
+        screen->location->methods->setEditText(screen->location, text_get(0xFAC));
         screen->follow->methods->changeState(screen->follow, 2, 0);
     } else if (screen->presence == 0) {
-        screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAD));
-        screen->location->methods->setEditText(screen->location, func_00381FF0(0xFAD));
+        screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAD));
+        screen->location->methods->setEditText(screen->location, text_get(0xFAD));
         screen->follow->methods->changeState(screen->follow, 2, 0);
         screen->message->methods->changeState(screen->message, 2, 0);
     } else if (screen->presence == 1) {
-        screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAE));
-        screen->location->methods->setEditText(screen->location, func_00381FF0(0xF76));
+        screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAE));
+        screen->location->methods->setEditText(screen->location, text_get(0xF76));
         screen->follow->methods->changeState(screen->follow, 2, 0);
         screen->message->methods->changeState(screen->message, 2, 0);
     } else if (screen->presence == 2) {
-        s32 avail = func_L39_006B52A0((PlayerDetailsScreen *)screen);
-        screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAE));
-        screen->location->methods->setEditText(screen->location, func_00381FF0(0xFAF));
+        s32 avail = mp_player_details_can_follow((PlayerDetailsScreen *)screen);
+        screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAE));
+        screen->location->methods->setEditText(screen->location, text_get(0xFAF));
         screen->follow->methods->changeState(screen->follow, avail ? 3 : 2, 0);
         ok = screen->isIgnored;
         screen->message->methods->changeState(screen->message, ok ? 2 : 3, 0);
@@ -371,44 +376,44 @@ void func_L39_006B5498(PlayerDetailsScreen11 *screen) {
         u8 ready = 0;
 
         if (screen->worldId >= 0) {
-            PlayerDetailsRank *game = ((void *(*)(void *, s32))func_L39_006D4380)(lobby->games, screen->worldId);
+            PlayerDetailsRank *game = ((void *(*)(void *, s32))mp_game_get_info)(lobby->games, screen->worldId);
             if (game != 0) {
                 u8 settings[0x1E0];
                 PlayerDetailsClanIdData *channel = lobby->clan;
                 s32 skill;
                 s32 room;
 
-                func_L39_006CC120(settings);
-                func_L39_006CC4F8(settings, game);
-                switch (func_L39_006CC350(settings, 0xC)) {
+                mp_game_settings_create(settings);
+                mp_game_settings_unpack(settings, game);
+                switch (mp_game_settings_get(settings, 0xC)) {
                 case 0:
                     ready = 1;
                     break;
                 case 2:
-                    ready = (id_006B5498(channel) == func_L39_006CC350(settings, 0xD) || id_006B5498(channel) == func_L39_006CC350(settings, 0xE));
+                    ready = (id_006B5498(channel) == mp_game_settings_get(settings, 0xD) || id_006B5498(channel) == mp_game_settings_get(settings, 0xE));
                     break;
                 case 1:
-                    ready = (id_006B5498(channel) == func_L39_006CC350(settings, 0xD));
+                    ready = (id_006B5498(channel) == mp_game_settings_get(settings, 0xD));
                     break;
                 }
-                skill = func_L39_006CC350(settings, 3);
+                skill = mp_game_settings_get(settings, 3);
                 room = game->account < game->clanId;
                 ok = (skill > 7) ? 0 : (ready != 0);
                 ready = room ? ok : 0;
                 if (!ready) {
-                    avail = func_L39_006B52A0((PlayerDetailsScreen *)screen);
+                    avail = mp_player_details_can_follow((PlayerDetailsScreen *)screen);
                 }
-                func_L39_006CC158(settings, 2);
+                mp_game_settings_dispose(settings, 2);
             }
         }
         if (ready) {
-            screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAE));
-            screen->location->methods->setEditText(screen->location, func_00381FF0(0xFB0));
+            screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAE));
+            screen->location->methods->setEditText(screen->location, text_get(0xFB0));
             screen->follow->methods->changeState(screen->follow, 3, 0);
             screen->message->methods->changeState(screen->message, 2, 0);
         } else {
-            screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAE));
-            screen->location->methods->setEditText(screen->location, func_00381FF0(0xFB1));
+            screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAE));
+            screen->location->methods->setEditText(screen->location, text_get(0xFB1));
             screen->follow->methods->changeState(screen->follow, avail ? 3 : 2, 0);
             screen->message->methods->changeState(screen->message, 2, 0);
         }
@@ -478,13 +483,13 @@ typedef struct PlayerDetailsAccountData19 {
 } PlayerDetailsAccountData19;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern struct PlayerDetailsAccountData23 *D_L39_0024D760;
-extern s32 func_L39_006CD768(void *);
+extern struct PlayerDetailsAccountData23 *mp_lobby_context;
+extern s32 mp_buddies_request(void *);
 
 /* mp_player_details_refresh_buddy: (screen) Check the latest buddy list for the target and
  * update the add and remove actions. */
-void func_L39_006B5D00(PlayerDetailsAddBuddyData *screen) {
-    PlayerDetailsAccountData19 *lobby = (PlayerDetailsAccountData19 *)D_L39_0024D760;
+void mp_player_details_refresh_buddy(PlayerDetailsAddBuddyData *screen) {
+    PlayerDetailsAccountData19 *lobby = (PlayerDetailsAccountData19 *)mp_lobby_context;
     PlayerDetailsBuddyList *buddies = lobby->buddies;
     PlayerDetailsBuddyPage *group;
     PlayerDetailsActiveRef ready;
@@ -493,7 +498,7 @@ void func_L39_006B5D00(PlayerDetailsAddBuddyData *screen) {
 
     if (screen->requestBuddies != 0) {
         if (buddies->pending == 0) {
-            func_L39_006CD768(buddies);
+            mp_buddies_request(buddies);
             screen->requestBuddies = 0;
         }
     }
@@ -609,13 +614,13 @@ typedef struct PlayerDetailsMessageData {
 } PlayerDetailsMessageData;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern PlayerDetailsAccountData23 *D_L39_0024D760;
-extern void func_L39_006D5D68(PlayerDetailsIgnoreList *);
+extern PlayerDetailsAccountData23 *mp_lobby_context;
+extern void mp_ignore_request(PlayerDetailsIgnoreList *);
 
 /* mp_player_details_refresh_ignore: (screen) Update ignore membership and disable conflicting
  * buddy actions. */
-void func_L39_006B5F20(PlayerDetailsMessageData *screen) {
-    PlayerDetailsAccountData23 *lobby = D_L39_0024D760;
+void mp_player_details_refresh_ignore(PlayerDetailsMessageData *screen) {
+    PlayerDetailsAccountData23 *lobby = mp_lobby_context;
     PlayerDetailsIgnoreList *ignored = lobby->ignored;
     PlayerDetailsIgnorePage *group;
     PlayerDetailsActiveRef24 ready;
@@ -624,7 +629,7 @@ void func_L39_006B5F20(PlayerDetailsMessageData *screen) {
 
     if (screen->requestIgnore != 0) {
         if (ignored->pending == 0) {
-            func_L39_006D5D68(ignored);
+            mp_ignore_request(ignored);
             screen->requestIgnore = 0;
         }
     }
@@ -730,14 +735,14 @@ typedef struct PlayerDetailsScreen34 {
 
 struct PlayerDetailsAccountData23;
 __asm__(".extern D_L39_0024D760, 16");
-extern struct PlayerDetailsAccountData23 *D_L39_0024D760;
-extern void func_L39_006D1658(PlayerDetailsClanIdData31 *);
-extern void func_L39_006D08E8(PlayerDetailsClanIdData31 *);
+extern struct PlayerDetailsAccountData23 *mp_lobby_context;
+extern void mp_clan_request_sent_invites(PlayerDetailsClanIdData31 *);
+extern void mp_clan_request_members(PlayerDetailsClanIdData31 *);
 
 /* mp_player_details_refresh_clan: (screen) Compare the account with both the invitation and
  * membership lists after their revisions change. */
-void func_L39_006B6158(PlayerDetailsScreen34 *screen) {
-    PlayerDetailsClanIdData31 *clan = ((PlayerDetailsClanData32 *)D_L39_0024D760)->clan;
+void mp_player_details_refresh_clan(PlayerDetailsScreen34 *screen) {
+    PlayerDetailsClanIdData31 *clan = ((PlayerDetailsClanData32 *)mp_lobby_context)->clan;
     PlayerDetailsClanPage *invitations;
     PlayerDetailsClanPage *members;
     PlayerDetailsActiveRef33 ready;
@@ -748,8 +753,8 @@ void func_L39_006B6158(PlayerDetailsScreen34 *screen) {
 
     if (screen->requestClan != 0) {
         if (clan->clanId >= 0 && clan->invitations.pending == 0 && clan->members.pending == 0) {
-            func_L39_006D1658(clan);
-            func_L39_006D08E8(clan);
+            mp_clan_request_sent_invites(clan);
+            mp_clan_request_members(clan);
             screen->requestClan = 0;
         }
     }

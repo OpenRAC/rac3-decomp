@@ -1,4 +1,10 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e29c0.h"
 #include "vu0.h"
 
 typedef struct {
@@ -11,7 +17,7 @@ typedef struct {
     long x70, x78, x80, x88;
     f32 r[4][4];
     f32 rot[4];
-} S_35A8A0;
+} FxQuadPacket;
 typedef struct {
     f32 v[4];
     s32 owner;
@@ -22,30 +28,30 @@ typedef struct {
     s32 w36;
     f32 f40;
     f32 f44;
-} S_0030CD20;
+} CoilLightningRay;
 typedef int s128_00309B80 __attribute__((mode(TI)));
-extern u8 D_001A4C60[];
-extern void func_0038CF68(S_0030CD20 *, S_0030CD20 *, f32);
-extern long func_00389598(s32);
-extern f32 func_0038CEA8(void *);
-extern f32 func_0038D160(f32, f32);
-extern void func_0038D328(f32 *, f32 *);
-extern u8 *func_003C24B0(s32, s32);
-extern void func_003D2DA0(S_35A8A0 *, f32 *, s32);
-extern s32 func_L01_004C85C8(u8 *ball, s32 a1, f32 x, f32 y, f32 z);
-extern void func_L01_004CAC78();
-extern u8 *D_L01_001E1724;
-extern S_0030CD20 *D_L01_001E1720;
-extern void func_L01_0030CFC0(s32);
+extern u8 hero_position[];
+extern void vec_set_length(CoilLightningRay *, CoilLightningRay *, f32);
+extern long fx_tex0(s32);
+extern f32 vec_length(void *);
+extern f32 fast_atan2(f32, f32);
+extern void matrix_from_angles(f32 *, f32 *);
+extern u8 *moby_spawn(s32, s32);
+extern void fx_quad_draw(FxQuadPacket *, f32 *, s32);
+extern s32 projectile_curve_acquire(u8 *ball, s32 a1, f32 x, f32 y, f32 z);
+extern void aim_bend_to_point();
+extern u8 *coil_arcs;
+extern CoilLightningRay *coil_lightning_rays;
+extern void coil_ray_add(s32);
 
 /* localdecomp:start func_L01_0030D258 */
 /* Frees every lightning ray that belongs to the owner. */
-void func_L01_0030D258(s32 owner) {
+void coil_rays_release(s32 owner) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        if (D_L01_001E1720[i].owner == owner) {
-            D_L01_001E1720[i].owner = 0;
+        if (coil_lightning_rays[i].owner == owner) {
+            coil_lightning_rays[i].owner = 0;
         }
     }
 }
@@ -53,28 +59,28 @@ void func_L01_0030D258(s32 owner) {
 
 /* localdecomp:start func_L01_0030D288 */
 #include "vu0.h"
-extern S_0030CD20 *D_L01_001E1720;
+extern CoilLightningRay *coil_lightning_rays;
 /* Draws the lightning rays of one owner from its center, each with a random alpha that fades in
    and out over the ray's life. */
-void func_L01_0030D288(void *ball) {
-    extern void func_0038CF68(S_0030CD20 *, S_0030CD20 *, f32);
-    extern s32 func_00382498(s32, s32);
-    extern f32 func_0038D098(f32);
-    extern void func_L01_0030DC38(void *,void *,s32,f32,f32,s32,f32,s32,s32);
+void coil_rays_draw(void *ball) {
+    extern void vec_set_length(CoilLightningRay *, CoilLightningRay *, f32);
+    extern s32 rand_int(s32, s32);
+    extern f32 fast_cos(f32);
+    extern void coil_ball_rays(void *,void *,s32,f32,f32,s32,f32,s32,s32);
     vu0_v4 tip;
-    S_0030CD20 *ray;
+    CoilLightningRay *ray;
     s32 i;
     s32 alpha;
     f32 fade;
     for (i=0; i<64; i++) {
-        ray=(S_0030CD20 *)(i*sizeof(S_0030CD20)+(u32)D_L01_001E1720);
+        ray=(CoilLightningRay *)(i*sizeof(CoilLightningRay)+(u32)coil_lightning_rays);
         if (ray->owner == (s32)ball) {
             *(f32 *)&ray->w36=6.2831855f-((f32)ray->frames_left*6.2831855f)/(f32)(ray->frames_total-1);
-            func_0038CF68((S_0030CD20 *)&tip,ray,ray->length);
-            alpha=func_00382498(48,80);
-            fade=(func_0038D098(*(f32 *)&ray->w36-3.1415927f)+1.0f)*0.5f;
+            vec_set_length((CoilLightningRay *)&tip,ray,ray->length);
+            alpha=rand_int(48,80);
+            fade=(fast_cos(*(f32 *)&ray->w36-3.1415927f)+1.0f)*0.5f;
             vec_add_ab(&tip,&tip,(u8 *)ball+0x10);
-            func_L01_0030DC38((u8 *)ball+0x10,&tip,0x800000,*(f32 *)(*(u8 **)((u8 *)ball+0x68)+0x18)*0.25f,0.0f,(s32)(alpha*fade),ray->u_scroll,47,2);
+            coil_ball_rays((u8 *)ball+0x10,&tip,0x800000,*(f32 *)(*(u8 **)((u8 *)ball+0x68)+0x18)*0.25f,0.0f,(s32)(alpha*fade),ray->u_scroll,47,2);
         }
     }
 }
@@ -94,65 +100,65 @@ typedef struct {
     s32 level;      /* 0x3C */
     s32 gun_class;  /* 0x40 */
     s32 shadow;     /* 0x44 */
-} CoilBall_0030D408;
+} CoilBallVars;
 typedef struct {
     u8 pad0[0x8C];
     s32 used;       /* 0x8C */
     u8 pad90[0x10];
-} CoilArc_0030D408;
+} CoilArc;
 __asm__(".extern D_L01_001DC650, 4");
 __asm__(".extern D_L01_001DC654, 4");
-extern s32 D_L01_001DC650;
-extern s32 D_L01_001DC654;
-extern s32 D_L01_00271AF0[];
-extern s32 func_L01_0030D678(void);
-extern u8 *func_L01_00457410(u8 *);
+extern s32 coil_ball_count;
+extern s32 coil_ball_buffers_ready;
+extern s32 coil_ball_slots[];
+extern s32 coil_balls_at_limit(void);
+extern u8 *align_l01_up_16(u8 *);
 /* coil_ball_spawn: the Plasma Coil's ball (class 0xA9B) from pos at velocity x 1.2 (PAL's
    frame), in the first free of 5 slots; none while 4 are out. In the aiming camera modes it
    bends toward the aim point. The first one also clears the sparks' and arcs' slots; each
    ball gets 20 sparks. One pointer holds the gun's vars, read before the once-only test, and
    then the buffer they point to: it conflicts with $a0 that way and gets $v0. */
-u8 *func_L01_0030D408(u8 *gun, s32 level, s128_00309B80 *pos, f32 *velocity)
+u8 *coil_ball_spawn(u8 *gun, s32 level, s128_00309B80 *pos, f32 *velocity)
 {
     u8 *ball;
-    CoilBall_0030D408 *pvars;
+    CoilBallVars *pvars;
     f32 start_position[4];
     s128_00309B80 *place;
     s32 i;
     u8 *buf;
-    if (func_L01_0030D678() != 0) {
+    if (coil_balls_at_limit() != 0) {
         return 0;
     }
     for (i = 0; i < 5; i++) {
-        if (D_L01_00271AF0[i * 4] == 0) {
+        if (coil_ball_slots[i * 4] == 0) {
             break;
         }
     }
-    ball = func_003C24B0(0xA9B, 0x80);
+    ball = moby_spawn(0xA9B, 0x80);
     if (ball != 0) {
         ball[0x20] = 0;
         *(u16 *)(ball + 0x32) = 0xFF;
         ball[0x30] = 0xFF;
-        pvars = *(CoilBall_0030D408 **)(ball + 0x68);
+        pvars = *(CoilBallVars **)(ball + 0x68);
         place = (s128_00309B80 *)(ball + 0x10);
         *place = *pos;
         *(s128_00309B80 *)start_position = *place;
         /* its shadow made at the hero, then put where it starts */
-        *place = *(s128_00309B80 *)D_001A4C60;
-        pvars->shadow = func_L01_004C85C8(ball, 0, 1.0f, 1.0f, 1.0f);
+        *place = *(s128_00309B80 *)hero_position;
+        pvars->shadow = projectile_curve_acquire(ball, 0, 1.0f, 1.0f, 1.0f);
         *place = *(s128_00309B80 *)start_position;
-        func_0038CF68((S_0030CD20 *)pvars, (S_0030CD20 *)velocity, 1.2f);
+        vec_set_length((CoilLightningRay *)pvars, (CoilLightningRay *)velocity, 1.2f);
         /* the hero's camera mode: not the follow camera */
-        if (*(s32 *)(D_001A4C60 + 0x1630) != 0) {
+        if (*(s32 *)(hero_position + 0x1630) != 0) {
             /* within 35 u, turned at most 80 degrees */
-            ((void (*)(void *, void *, f32, f32, f32))func_L01_004CAC78)(pvars, place, func_0038CEA8(pvars), 35.0f, 1.3962634f);
+            ((void (*)(void *, void *, f32, f32, f32))aim_bend_to_point)(pvars, place, vec_length(pvars), 35.0f, 1.3962634f);
         }
         /* 133 frames: the US's 160 */
         pvars->life = 133;
         pvars->sound = 17;
         pvars->slot = i;
-        D_L01_00271AF0[i * 4] = (s32)ball;
-        D_L01_001DC650++;
+        coil_ball_slots[i * 4] = (s32)ball;
+        coil_ball_count++;
         pvars->radius = 2.5f;
         pvars->level = level;
         pvars->x1C = 0;
@@ -160,21 +166,21 @@ u8 *func_L01_0030D408(u8 *gun, s32 level, s128_00309B80 *pos, f32 *velocity)
         pvars->x38 = 0;
         pvars->gun_class = *(s16 *)(gun + 0xAA);
         buf = *(u8 **)(gun + 0x68);
-        if (D_L01_001DC654 == 0) {
+        if (coil_ball_buffers_ready == 0) {
             buf = *(u8 **)(buf + 8);
-            D_L01_001E1720 = (S_0030CD20 *)buf;
-            D_L01_001E1724 = func_L01_00457410(buf + 0xC00);
-            func_L01_00457410(D_L01_001E1724 + 0x780);
-            D_L01_001DC654 = 1;
+            coil_lightning_rays = (CoilLightningRay *)buf;
+            coil_arcs = align_l01_up_16(buf + 0xC00);
+            align_l01_up_16(coil_arcs + 0x780);
+            coil_ball_buffers_ready = 1;
             for (i = 63; i >= 0; i--) {
-                D_L01_001E1720[i].owner = 0;
+                coil_lightning_rays[i].owner = 0;
             }
             for (i = 0; i < 12; i++) {
-                ((CoilArc_0030D408 *)D_L01_001E1724)[i].used = 0;
+                ((CoilArc *)coil_arcs)[i].used = 0;
             }
         }
         for (i = 0; i < 20; i++) {
-            func_L01_0030CFC0((s32)ball);
+            coil_ray_add((s32)ball);
         }
     }
     return ball;
@@ -183,52 +189,52 @@ u8 *func_L01_0030D408(u8 *gun, s32 level, s128_00309B80 *pos, f32 *velocity)
 
 /* localdecomp:start func_L01_0030D678 */
 __asm__(".extern D_L01_001DC650, 4");
-extern s32 D_L01_001DC650;
+extern s32 coil_ball_count;
 
 /* True when four Plasma Coil balls are out, which is the most allowed. */
-s32 func_L01_0030D678(void) {
-    return D_L01_001DC650 == 4;
+s32 coil_balls_at_limit(void) {
+    return coil_ball_count == 4;
 }
 /* localdecomp:end func_L01_0030D678 */
 
 /* localdecomp:start func_L01_0030D688 */
-extern s32 D_L01_00271AF0[];
-extern s32 D_L01_001DC650;
+extern s32 coil_ball_slots[];
+extern s32 coil_ball_count;
 /* Frees all five coil ball slots and zeroes the ball count. */
-void func_L01_0030D688(void) {
+void coil_balls_reset(void) {
     s32 i;
     for (i = 4; i >= 0; i--) {
-        D_L01_00271AF0[i * 4] = 0;
+        coil_ball_slots[i * 4] = 0;
     }
-    D_L01_001DC650 = 0;
+    coil_ball_count = 0;
 }
 /* localdecomp:end func_L01_0030D688 */
 
 /* localdecomp:start func_L01_0030D6B8 */
-extern s32 D_L01_00271AF0[];
+extern s32 coil_ball_slots[];
 __asm__(".extern D_L01_001DC650, 4");
-extern s32 D_L01_001DC650;
-extern void func_L01_0030D258(s32);
-extern void func_L01_004C8668(s32);
-extern void func_003C2880(void *);
+extern s32 coil_ball_count;
+extern void coil_rays_release(s32);
+extern void projectile_curve_release(s32);
+extern void moby_remove(void *);
 
 /* Removes a Plasma Coil ball: frees its slot, rays and curve handle, then the moby. */
-void func_L01_0030D6B8(u8 *ball) {
+void coil_ball_remove(u8 *ball) {
     u8 *pvars = *(u8 **)(ball + 0x68);
     s32 slot = *(s32 *)(pvars + 0x14);
 
-    D_L01_001DC650--;
-    D_L01_00271AF0[slot * 4] = 0;
-    ((void (*)(void *))func_L01_0030D258)(ball);
-    func_L01_004C8668(*(s32 *)(pvars + 0x44));
-    func_003C2880(ball);
+    coil_ball_count--;
+    coil_ball_slots[slot * 4] = 0;
+    ((void (*)(void *))coil_rays_release)(ball);
+    projectile_curve_release(*(s32 *)(pvars + 0x44));
+    moby_remove(ball);
 }
 /* localdecomp:end func_L01_0030D6B8 */
 
 /* localdecomp:start func_L01_0030D720 */
 /* Initializes a textured quad packet: a 4 by 4 square in the x = 0 plane with unit UVs and the
    default GS state. */
-void func_L01_0030D720(u8 *quad)
+void coil_quad_init(u8 *quad)
 {
     *(unsigned long *)(quad + 128) = 0xFF9000000260;
     *(unsigned long *)(quad + 112) = 0;
@@ -293,27 +299,27 @@ void func_L01_0030D7A8(f32 *out, f32 *start, f32 *end, f32 *control0, f32 *contr
 /* localdecomp:end func_L01_0030D7A8 */
 
 /* localdecomp:start func_L01_0030D8C0 */
-extern void func_0038CE20(f32 *, f32 *, f32);
+extern void vec_scale(f32 *, f32 *, f32);
 /* Scales all four rows of a 4x4 matrix by scale. */
-void func_L01_0030D8C0(f32 *matrix, f32 scale) {
-    func_0038CE20(matrix, matrix, scale);
-    func_0038CE20(matrix + 4, matrix + 4, scale);
-    func_0038CE20(matrix + 8, matrix + 8, scale);
-    func_0038CE20(matrix + 12, matrix + 12, scale);
+void matrix_scale_rows(f32 *matrix, f32 scale) {
+    vec_scale(matrix, matrix, scale);
+    vec_scale(matrix + 4, matrix + 4, scale);
+    vec_scale(matrix + 8, matrix + 8, scale);
+    vec_scale(matrix + 12, matrix + 12, scale);
 }
 /* localdecomp:end func_L01_0030D8C0 */
 
 /* localdecomp:start func_L01_0030D928 */
-extern void func_L01_0030DAD0(u8 *, s32, s32, s32, s32, f32, f32);
-extern void func_L01_0030CEB8(u8 *m);
-extern void func_003A9440(int, long);
-extern void func_L01_0030D288(void *);
-extern s32 func_00382498(s32, s32);
-extern f32 func_00382538(void);
+extern void fx_facing_quad_draw(u8 *, s32, s32, s32, s32, f32, f32);
+extern void coil_ball_arcs_draw(u8 *m);
+extern void packet_set_gs_register(int, long);
+extern void coil_rays_draw(void *);
+extern s32 rand_int(s32, s32);
+extern f32 rand_angle(void);
 
 /* Draw callback of a Plasma Coil ball: draws its arcs and rays, then four additive glows at its
    position sized from its radius. */
-void func_L01_0030D928(u8 *ball) {
+void coil_ball_draw(u8 *ball) {
     u8 *pvars = *(u8 **)(ball + 104);
     u8 *position;
     f32 size;
@@ -321,23 +327,23 @@ void func_L01_0030D928(u8 *ball) {
     if (pvars == 0) {
         return;
     }
-    ((void (*)(s32, unsigned long))func_003A9440)(71, 0x53001);
-    ((void (*)(void *))func_L01_0030CEB8)(ball);
-    func_L01_0030D288(ball);
+    ((void (*)(s32, unsigned long))packet_set_gs_register)(71, 0x53001);
+    ((void (*)(void *))coil_ball_arcs_draw)(ball);
+    coil_rays_draw(ball);
     position = ball + 16;
     size = *(f32 *)(pvars + 24);
     size *= 0.5f;
-    ((void (*)(void *, s32, f32, s32, f32, s32, s32))func_L01_0030DAD0)(position, 0x103080, size, func_00382498(80, 96), func_00382538(), 49, 2);
+    ((void (*)(void *, s32, f32, s32, f32, s32, s32))fx_facing_quad_draw)(position, 0x103080, size, rand_int(80, 96), rand_angle(), 49, 2);
     size = *(f32 *)(pvars + 24);
     size *= 0.3f;
-    ((void (*)(void *, s32, f32, s32, f32, s32, s32))func_L01_0030DAD0)(position, 0xFFFFFF, size, func_00382498(80, 96), func_00382538(), 49, 2);
+    ((void (*)(void *, s32, f32, s32, f32, s32, s32))fx_facing_quad_draw)(position, 0xFFFFFF, size, rand_int(80, 96), rand_angle(), 49, 2);
     size = *(f32 *)(pvars + 24);
     size *= 0.7f;
-    ((void (*)(void *, s32, f32, s32, f32, s32, s32))func_L01_0030DAD0)(position, 0x803010, size, func_00382498(8, 22), func_00382538(), 11, 2);
+    ((void (*)(void *, s32, f32, s32, f32, s32, s32))fx_facing_quad_draw)(position, 0x803010, size, rand_int(8, 22), rand_angle(), 11, 2);
     size = *(f32 *)(pvars + 24);
     size *= 0.45f;
-    ((void (*)(void *, s32, f32, s32, f32, s32, s32))func_L01_0030DAD0)(position, 0x803010, size, func_00382498(32, 64), func_00382538(), 11, 2);
-    ((void (*)(s32, unsigned long))func_003A9440)(71, 0x5360B);
+    ((void (*)(void *, s32, f32, s32, f32, s32, s32))fx_facing_quad_draw)(position, 0x803010, size, rand_int(32, 64), rand_angle(), 11, 2);
+    ((void (*)(s32, unsigned long))packet_set_gs_register)(71, 0x5360B);
 }
 /* localdecomp:end func_L01_0030D928 */
 
@@ -346,11 +352,11 @@ void func_L01_0030D928(u8 *ball) {
 
 /* Draws one textured quad at position, turned to face the camera and rolled by the angle roll:
    color is the RGB, opacity the alpha, texture the texture number and scale the size. */
-void func_L01_0030DAD0(u8 *position, s32 color, s32 opacity, s32 texture, s32 clamp_setting, f32 scale, f32 roll)
+void fx_facing_quad_draw(u8 *position, s32 color, s32 opacity, s32 texture, s32 clamp_setting, f32 scale, f32 roll)
 {
-    extern void func_L01_0030D8C0(f32 *, f32);
-    extern f32 D_L01_001E2880[];
-    extern f32 func_0038CF38(void *, void *);
+    extern void matrix_scale_rows(f32 *, f32);
+    extern f32 game_camera[];
+    extern f32 vec_distance_xy(void *, void *);
 
     unsigned char quad[0xE0];
     unsigned int rgba;
@@ -359,8 +365,8 @@ void func_L01_0030DAD0(u8 *position, s32 color, s32 opacity, s32 texture, s32 cl
     float pitch;
     float xy_distance;
 
-    func_L01_0030D720(quad);
-    *(long *)(quad + 0x78) = func_00389598(texture);
+    coil_quad_init(quad);
+    *(long *)(quad + 0x78) = fx_tex0(texture);
 
     clamp_bits = ((unsigned long)clamp_setting << 2) | 0x0000008000000040UL;
     *(long *)(quad + 0x88) = clamp_bits;
@@ -374,44 +380,44 @@ void func_L01_0030DAD0(u8 *position, s32 color, s32 opacity, s32 texture, s32 cl
     *(long *)(quad + 0x70) = 0;
 
     *(int *)(quad + 0xDC) = 0;
-    yaw = func_0038D160(D_L01_001E2880[0x140 / 4] - *(float *)(position + 0),
-                                D_L01_001E2880[0x144 / 4] - *(float *)(position + 4));
+    yaw = fast_atan2(game_camera[0x140 / 4] - *(float *)(position + 0),
+                                game_camera[0x144 / 4] - *(float *)(position + 4));
     *(float *)(quad + 0xD8) = yaw;
 
-    xy_distance = func_0038CF38(position, &D_L01_001E2880[0x140 / 4]);
-    pitch = func_0038D160(xy_distance, D_L01_001E2880[0x148 / 4] - *(float *)(position + 8));
+    xy_distance = vec_distance_xy(position, &game_camera[0x140 / 4]);
+    pitch = fast_atan2(xy_distance, game_camera[0x148 / 4] - *(float *)(position + 8));
     *(float *)(quad + 0xD0) = roll;
     *(float *)(quad + 0xD4) = -pitch;
 
-    func_0038D328((f32 *)(quad + 0x90), (f32 *)(quad + 0xD0));
+    matrix_from_angles((f32 *)(quad + 0x90), (f32 *)(quad + 0xD0));
     *(float *)(quad + 0xC0) = *(float *)(position + 0);
     *(float *)(quad + 0xC4) = *(float *)(position + 4);
     *(float *)(quad + 0xC8) = *(float *)(position + 8);
     *(float *)(quad + 0xCC) = 1.0f;
-    func_L01_0030D8C0((f32 *)quad, scale);
-    func_003D2DA0((S_35A8A0 *)quad, (f32 *)(quad + 0x90), 0);
+    matrix_scale_rows((f32 *)quad, scale);
+    fx_quad_draw((FxQuadPacket *)quad, (f32 *)(quad + 0x90), 0);
 }
 /* localdecomp:end func_L01_0030DAD0 */
 
 /* localdecomp:start func_L01_0030DC38 */
-typedef struct { vu0_v4 vertices[4]; u32 colors[4]; vu0_v4 uv[2]; unsigned long zero,texture,alpha,mode; } Packet_0030DC38;
-extern vu0_v4 D_L01_001E29C0;
+typedef struct { vu0_v4 vertices[4]; u32 colors[4]; vu0_v4 uv[2]; unsigned long zero,texture,alpha,mode; } CoilRayPacket;
+extern vu0_v4 camera_position;
 /* Draws one lightning ray from start to end as two camera-facing quads, a blue one of texture 47
    and a white one of texture 48, half as wide at the far end; alpha fades it and scroll offsets
    the texture. */
-void func_L01_0030DC38(vu0_v4 *start, vu0_v4 *end, s32 unused2, s32 alpha, s32 unused4, s32 clamp_setting, f32 width, f32 unused13, f32 scroll) {
-    extern long func_00389598(s32);
-    extern void func_L01_0030D720(u8 *);
-    extern void func_0038CF68(S_0030CD20 *, S_0030CD20 *, f32);
-    extern void func_0038CE90(f32 *, f32 *, f32 *);
-    extern void func_0038CE20(f32 *, f32 *, f32);
-    extern void func_0038D028(void *, void *, void *);
-    extern void func_003D2DA0(S_35A8A0 *, f32 *, s32);
-    Packet_0030DC38 blue_quad,white_quad;
+void coil_ball_rays(vu0_v4 *start, vu0_v4 *end, s32 unused2, s32 alpha, s32 unused4, s32 clamp_setting, f32 width, f32 unused13, f32 scroll) {
+    extern long fx_tex0(s32);
+    extern void coil_quad_init(u8 *);
+    extern void vec_set_length(CoilLightningRay *, CoilLightningRay *, f32);
+    extern void vec3_cross(f32 *, f32 *, f32 *);
+    extern void vec_scale(f32 *, f32 *, f32);
+    extern void vec4_transform(void *, void *, void *);
+    extern void fx_quad_draw(FxQuadPacket *, f32 *, s32);
+    CoilRayPacket blue_quad,white_quad;
     vu0_v4 basis[4];
     vu0_v4 blue_width,white_width;
     u32 color;
-    blue_quad.texture=func_00389598(47);
+    blue_quad.texture=fx_tex0(47);
     blue_quad.alpha=0xFF9000000260UL;
     alpha<<=24;
     color=alpha+0x800000;
@@ -421,7 +427,7 @@ void func_L01_0030DC38(vu0_v4 *start, vu0_v4 *end, s32 unused2, s32 alpha, s32 u
     blue_quad.colors[0]=color;
     blue_quad.mode=((unsigned long)clamp_setting<<2)|0x8000000040UL;
     blue_quad.zero=0;
-    white_quad.texture=func_00389598(48);
+    white_quad.texture=fx_tex0(48);
     white_quad.alpha=0xFF9000000260UL;
     white_quad.mode=0x8000000048UL;
     alpha+=0xffffff;
@@ -437,8 +443,8 @@ void func_L01_0030DC38(vu0_v4 *start, vu0_v4 *end, s32 unused2, s32 alpha, s32 u
     white_width.w=1.0f;
     blue_width.z=width;
     white_width.z=width;
-    func_L01_0030D720((u8 *)&blue_quad);
-    func_L01_0030D720((u8 *)&white_quad);
+    coil_quad_init((u8 *)&blue_quad);
+    coil_quad_init((u8 *)&white_quad);
     blue_quad.uv[0].x=scroll;
     blue_quad.uv[0].y=0.0f;
     blue_quad.uv[0].z=scroll;
@@ -456,33 +462,33 @@ void func_L01_0030DC38(vu0_v4 *start, vu0_v4 *end, s32 unused2, s32 alpha, s32 u
     white_quad.uv[1].z=scroll+1.0f;
     white_quad.uv[1].w=1.0f;
     vec_sub_ba(&basis[0],end,start);
-    func_0038CF68((S_0030CD20 *)&basis[0],(S_0030CD20 *)&basis[0],1.0f);
-    vec_sub_ba(&basis[1],&D_L01_001E29C0,start);
-    func_0038CE90((f32 *)&basis[2],(f32 *)&basis[1],(f32 *)&basis[0]);
-    func_0038CF68((S_0030CD20 *)&basis[2],(S_0030CD20 *)&basis[2],1.0f);
-    func_0038CE90((f32 *)&basis[1],(f32 *)&basis[0],(f32 *)&basis[2]);
+    vec_set_length((CoilLightningRay *)&basis[0],(CoilLightningRay *)&basis[0],1.0f);
+    vec_sub_ba(&basis[1],&camera_position,start);
+    vec3_cross((f32 *)&basis[2],(f32 *)&basis[1],(f32 *)&basis[0]);
+    vec_set_length((CoilLightningRay *)&basis[2],(CoilLightningRay *)&basis[2],1.0f);
+    vec3_cross((f32 *)&basis[1],(f32 *)&basis[0],(f32 *)&basis[2]);
     basis[3]=*start;
     *(vu0_q *)&blue_quad.vertices[0]=*(vu0_q *)&blue_width;
     *(vu0_q *)&white_quad.vertices[0]=*(vu0_q *)&white_width;
-    func_0038CE20((f32 *)&blue_quad.vertices[1],(f32 *)&blue_quad.vertices[0],-1.0f);
-    func_0038CE20((f32 *)&white_quad.vertices[1],(f32 *)&white_quad.vertices[0],-1.0f);
-    func_0038D028(&blue_quad.vertices[0],&blue_quad.vertices[0],basis);
-    func_0038D028(&blue_quad.vertices[1],&blue_quad.vertices[1],basis);
-    func_0038D028(&white_quad.vertices[0],&white_quad.vertices[0],basis);
-    func_0038D028(&white_quad.vertices[1],&white_quad.vertices[1],basis);
+    vec_scale((f32 *)&blue_quad.vertices[1],(f32 *)&blue_quad.vertices[0],-1.0f);
+    vec_scale((f32 *)&white_quad.vertices[1],(f32 *)&white_quad.vertices[0],-1.0f);
+    vec4_transform(&blue_quad.vertices[0],&blue_quad.vertices[0],basis);
+    vec4_transform(&blue_quad.vertices[1],&blue_quad.vertices[1],basis);
+    vec4_transform(&white_quad.vertices[0],&white_quad.vertices[0],basis);
+    vec4_transform(&white_quad.vertices[1],&white_quad.vertices[1],basis);
     blue_width.z*=0.5f;
     white_width.z*=0.5f;
     basis[3]=*end;
     *(vu0_q *)&white_quad.vertices[2]=*(vu0_q *)&white_width;
     *(vu0_q *)&blue_quad.vertices[2]=*(vu0_q *)&blue_width;
-    func_0038CE20((f32 *)&blue_quad.vertices[3],(f32 *)&blue_quad.vertices[2],-1.0f);
-    func_0038CE20((f32 *)&white_quad.vertices[3],(f32 *)&white_quad.vertices[2],-1.0f);
-    func_0038D028(&blue_quad.vertices[2],&blue_quad.vertices[2],basis);
-    func_0038D028(&blue_quad.vertices[3],&blue_quad.vertices[3],basis);
-    func_0038D028(&white_quad.vertices[2],&white_quad.vertices[2],basis);
-    func_0038D028(&white_quad.vertices[3],&white_quad.vertices[3],basis);
-    func_003D2DA0((S_35A8A0 *)&blue_quad,0,0);
-    func_003D2DA0((S_35A8A0 *)&white_quad,0,0);
+    vec_scale((f32 *)&blue_quad.vertices[3],(f32 *)&blue_quad.vertices[2],-1.0f);
+    vec_scale((f32 *)&white_quad.vertices[3],(f32 *)&white_quad.vertices[2],-1.0f);
+    vec4_transform(&blue_quad.vertices[2],&blue_quad.vertices[2],basis);
+    vec4_transform(&blue_quad.vertices[3],&blue_quad.vertices[3],basis);
+    vec4_transform(&white_quad.vertices[2],&white_quad.vertices[2],basis);
+    vec4_transform(&white_quad.vertices[3],&white_quad.vertices[3],basis);
+    fx_quad_draw((FxQuadPacket *)&blue_quad,0,0);
+    fx_quad_draw((FxQuadPacket *)&white_quad,0,0);
 }
 /* localdecomp:end func_L01_0030DC38 */
 
@@ -491,11 +497,11 @@ void func_L01_0030DC38(vu0_v4 *start, vu0_v4 *end, s32 unused2, s32 alpha, s32 u
 /* Builds 24 points along one coil arc's cubic, moves each 0.075 units in a random direction and
    draws them as a 25-point strip, with alpha 64 to 128 when arc+0x88 is at least 8, else 0 to
    64. */
-void func_L01_0030DF88(u8 *ball, u8 *arc) {
+void coil_arc_strip_draw(u8 *ball, u8 *arc) {
 
-    extern f32 func_003824E0(f32, f32);
-    extern void func_0038CF68(S_0030CD20 *, S_0030CD20 *, f32);
-    extern s32 func_00382498(s32, s32);
+    extern f32 rand_range(f32, f32);
+    extern void vec_set_length(CoilLightningRay *, CoilLightningRay *, f32);
+    extern s32 rand_int(s32, s32);
     extern void func_L01_0030E198(u8 *, s32, vu0_v4 *, s32);
     vu0_v4 points[25];
     vu0_v4 control0, control1, jitter;
@@ -507,16 +513,16 @@ void func_L01_0030DF88(u8 *ball, u8 *arc) {
         vec_add_ba(&control1, &control1, arc + 0x30);
         func_L01_0030D7A8((f32 *)&points[i], (f32 *)(arc + 0x20), (f32 *)(arc + 0x30), (f32 *)&control0, (f32 *)&control1, (f32)i / 23.0f);
         jitter.w = 0.0f;
-        jitter.x = func_003824E0(-0.1f, 0.1f);
-        jitter.y = func_003824E0(-0.1f, 0.1f);
-        jitter.z = func_003824E0(-0.1f, 0.1f);
-        func_0038CF68((S_0030CD20 *)&jitter, (S_0030CD20 *)&jitter, 0.075f);
+        jitter.x = rand_range(-0.1f, 0.1f);
+        jitter.y = rand_range(-0.1f, 0.1f);
+        jitter.z = rand_range(-0.1f, 0.1f);
+        vec_set_length((CoilLightningRay *)&jitter, (CoilLightningRay *)&jitter, 0.075f);
         vec_add_ab(&points[i], &points[i], &jitter);
     }
     if (*(s32 *)(arc + 0x88) >= 8) {
-        func_L01_0030E198(ball, func_00382498(64, 128), points, 25);
+        func_L01_0030E198(ball, rand_int(64, 128), points, 25);
     } else {
-        func_L01_0030E198(ball, func_00382498(0, 64), points, 25);
+        func_L01_0030E198(ball, rand_int(0, 64), points, 25);
     }
 }
 /* localdecomp:end func_L01_0030DF88 */
@@ -524,7 +530,7 @@ void func_L01_0030DF88(u8 *ball, u8 *arc) {
 /* localdecomp:start func_L01_0030E158 */
 /* Sets points[count - 1] by stepping from points[count - 2] by the same amount as from
    points[count - 3], extending a strip of points by one. */
-void func_L01_0030E158(vu0_v4 *points, s32 count) {
+void coil_strip_extrapolate(vu0_v4 *points, s32 count) {
     vu0_v4 step;
     vec_sub_ab(&step, &points[count - 2], &points[count - 3]);
     vec_add_ab(&points[count - 1], &points[count - 2], &step);
@@ -538,35 +544,35 @@ typedef struct {
     u32 color[4];
     f32 uv[4][2];
     long tag70, texture, tag80, tag88;
-} Packet_0030E198;
-extern vu0_v4 D_L01_001E29C0;
+} CoilArcPacket;
+extern vu0_v4 camera_position;
 /* Draws an arc through points[0..count) as two camera-facing ribbons, a grey core and a wider
    blue glow at a third of the alpha, with random widths each call and the glow's u advancing
    along the strip. */
 void func_L01_0030E198(u8 *owner, s32 alpha, vu0_v4 *points, s32 count) {
-    extern long func_00389598(s32);
-    extern f32 func_003824E0(f32, f32);
-    extern void func_L01_0030E158(vu0_v4 *, s32);
-    extern void func_L01_0030D720(u8 *);
-    extern void func_0038CF68(S_0030CD20 *, S_0030CD20 *, f32);
-    extern void func_0038CE90(f32 *, f32 *, f32 *);
-    extern void func_0038CE20(f32 *, f32 *, f32);
-    extern void func_0038D028(void *, void *, void *);
-    extern void func_003D2DA0(S_35A8A0 *, f32 *, s32);
-    Packet_0030E198 core, glow;
+    extern long fx_tex0(s32);
+    extern f32 rand_range(f32, f32);
+    extern void coil_strip_extrapolate(vu0_v4 *, s32);
+    extern void coil_quad_init(u8 *);
+    extern void vec_set_length(CoilLightningRay *, CoilLightningRay *, f32);
+    extern void vec3_cross(f32 *, f32 *, f32 *);
+    extern void vec_scale(f32 *, f32 *, f32);
+    extern void vec4_transform(void *, void *, void *);
+    extern void fx_quad_draw(FxQuadPacket *, f32 *, s32);
+    CoilArcPacket core, glow;
     vu0_v4 basis[4];
     vu0_v4 core_width, glow_width;
     s32 i;
     u32 glow_color;
     f32 u0, u1, k;
-    core.texture = func_00389598(43);
+    core.texture = fx_tex0(43);
     core.tag80 = 0xFF9000000260L;
     core.tag88 = ((unsigned long)alpha << 32) | 0x68;
     core.tag70 = 0;
     core.color[1] = 0x7FAFAFAF;
     core.color[0] = 0x7FAFAFAF;
     i = 1;
-    glow.texture = func_00389598(43);
+    glow.texture = fx_tex0(43);
     glow.tag88 = ((unsigned long)(alpha / 3) << 32) | 0x68;
     glow.tag80 = 0xFF9000000260L;
     glow_color = 0x80FF0000U;
@@ -577,11 +583,11 @@ void func_L01_0030E198(u8 *owner, s32 alpha, vu0_v4 *points, s32 count) {
     *(vu0_q *)&glow_width = 0;
     core_width.w = 1.0f;
     glow_width.w = 1.0f;
-    core_width.z = func_003824E0(0.02f, 0.1f);
-    glow_width.z = func_003824E0(0.15f, 0.3f);
-    func_L01_0030E158(points, count);
-    func_L01_0030D720((u8 *)&core);
-    func_L01_0030D720((u8 *)&glow);
+    core_width.z = rand_range(0.02f, 0.1f);
+    glow_width.z = rand_range(0.15f, 0.3f);
+    coil_strip_extrapolate(points, count);
+    coil_quad_init((u8 *)&core);
+    coil_quad_init((u8 *)&glow);
     core.uv[0][0] = 0.0f;
     core.uv[0][1] = 0.0f;
     core.uv[1][0] = 0.0f;
@@ -599,41 +605,41 @@ void func_L01_0030E198(u8 *owner, s32 alpha, vu0_v4 *points, s32 count) {
     glow.uv[3][0] = 0.33f;
     glow.uv[3][1] = 1.0f;
     vec_sub_ba(&basis[0], &points[1], &points[0]);
-    func_0038CF68((S_0030CD20 *)&basis[0], (S_0030CD20 *)&basis[0], 1.0f);
-    vec_sub_ba(&basis[1], &D_L01_001E29C0, &points[0]);
-    func_0038CE90((f32 *)&basis[2], (f32 *)&basis[1], (f32 *)&basis[0]);
-    func_0038CF68((S_0030CD20 *)&basis[2], (S_0030CD20 *)&basis[2], 1.0f);
-    func_0038CE90((f32 *)&basis[1], (f32 *)&basis[0], (f32 *)&basis[2]);
+    vec_set_length((CoilLightningRay *)&basis[0], (CoilLightningRay *)&basis[0], 1.0f);
+    vec_sub_ba(&basis[1], &camera_position, &points[0]);
+    vec3_cross((f32 *)&basis[2], (f32 *)&basis[1], (f32 *)&basis[0]);
+    vec_set_length((CoilLightningRay *)&basis[2], (CoilLightningRay *)&basis[2], 1.0f);
+    vec3_cross((f32 *)&basis[1], (f32 *)&basis[0], (f32 *)&basis[2]);
     *(vu0_q *)&basis[3] = *(vu0_q *)&points[0];
     *(vu0_q *)&core.v[0] = *(vu0_q *)&core_width;
-    func_0038CE20((f32 *)&core.v[1], (f32 *)&core.v[0], -1.0f);
-    func_0038D028(&core.v[0], &core.v[0], basis);
-    func_0038D028(&core.v[1], &core.v[1], basis);
+    vec_scale((f32 *)&core.v[1], (f32 *)&core.v[0], -1.0f);
+    vec4_transform(&core.v[0], &core.v[0], basis);
+    vec4_transform(&core.v[1], &core.v[1], basis);
     *(vu0_q *)&glow.v[0] = *(vu0_q *)&glow_width;
-    func_0038CE20((f32 *)&glow.v[1], (f32 *)&glow.v[0], -1.0f);
-    func_0038D028(&glow.v[0], &glow.v[0], basis);
-    func_0038D028(&glow.v[1], &glow.v[1], basis);
+    vec_scale((f32 *)&glow.v[1], (f32 *)&glow.v[0], -1.0f);
+    vec4_transform(&glow.v[0], &glow.v[0], basis);
+    vec4_transform(&glow.v[1], &glow.v[1], basis);
     for (; i < count - 1; i++) {
         *(vu0_q *)&core.v[2] = *(vu0_q *)&core_width;
-        func_0038CE20((f32 *)&core.v[3], (f32 *)&core.v[2], -1.0f);
+        vec_scale((f32 *)&core.v[3], (f32 *)&core.v[2], -1.0f);
         *(vu0_q *)&glow.v[2] = *(vu0_q *)&glow_width;
-        func_0038CE20((f32 *)&glow.v[3], (f32 *)&glow.v[2], -1.0f);
+        vec_scale((f32 *)&glow.v[3], (f32 *)&glow.v[2], -1.0f);
         vec_sub_ab(&basis[0], &points[i + 1], &points[i]);
-        func_0038CF68((S_0030CD20 *)&basis[0], (S_0030CD20 *)&basis[0], 1.0f);
-        vec_sub_ab(&basis[1], &D_L01_001E29C0, &points[i]);
-        func_0038CE90((f32 *)&basis[2], (f32 *)&basis[1], (f32 *)&basis[0]);
-        func_0038CF68((S_0030CD20 *)&basis[2], (S_0030CD20 *)&basis[2], 1.0f);
-        func_0038CE90((f32 *)&basis[1], (f32 *)&basis[0], (f32 *)&basis[2]);
+        vec_set_length((CoilLightningRay *)&basis[0], (CoilLightningRay *)&basis[0], 1.0f);
+        vec_sub_ab(&basis[1], &camera_position, &points[i]);
+        vec3_cross((f32 *)&basis[2], (f32 *)&basis[1], (f32 *)&basis[0]);
+        vec_set_length((CoilLightningRay *)&basis[2], (CoilLightningRay *)&basis[2], 1.0f);
+        vec3_cross((f32 *)&basis[1], (f32 *)&basis[0], (f32 *)&basis[2]);
         *(vu0_q *)&basis[3] = *(vu0_q *)(&points[i]);
-        func_0038D028(&core.v[2], &core.v[2], basis);
-        func_0038D028(&core.v[3], &core.v[3], basis);
-        func_0038D028(&glow.v[2], &glow.v[2], basis);
-        func_0038D028(&glow.v[3], &glow.v[3], basis);
+        vec4_transform(&core.v[2], &core.v[2], basis);
+        vec4_transform(&core.v[3], &core.v[3], basis);
+        vec4_transform(&glow.v[2], &glow.v[2], basis);
+        vec4_transform(&glow.v[3], &glow.v[3], basis);
         core.color[2] = core.color[3] = 0x7FAFAFAF;
         glow.color[2] = glow.color[3] = glow_color;
         k = 0.33f;
-        func_003D2DA0((S_35A8A0 *)&core, 0, 0);
-        func_003D2DA0((S_35A8A0 *)&glow, 0, 0);
+        fx_quad_draw((FxQuadPacket *)&core, 0, 0);
+        fx_quad_draw((FxQuadPacket *)&glow, 0, 0);
         u0 = (f32)i * k;
         u1 = u0 + k;
         if (u0 >= 1.0f) { u0 -= 1.0f; u1 -= 1.0f; }

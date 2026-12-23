@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003CFB08 (src/levels/shared/L01_003CFB08.c). */
 #include "common.h"
 /* localdecomp:start func_L01_003CE1F8 */
@@ -13,7 +15,7 @@ typedef struct {
     vu0_v4 mtx[3];           /* 0xC0 */
     u8 padF0[0xF8 - 0xF0];
     f32 fF8;                 /* 0xF8 */
-} Self_003CFB08;
+} RideMoby;
 
 typedef struct {
     s32 i0;                  /* 0x00 */
@@ -47,9 +49,9 @@ typedef struct {
     u8 pad138[0x140 - 0x138];
     vu0_v4 v140;             /* 0x140 */
     vu0_v4 v150;             /* 0x150 */
-} Obj_003CFB08;
+} RideVars;
 
-typedef struct { u8 pad[0xAA]; u16 oClass; } Moby_003CFB08;
+typedef struct { u8 pad[0xAA]; u16 oClass; } RideHeroStandMoby;
 
 typedef struct {
     u8 pad_0[0x80];
@@ -57,7 +59,7 @@ typedef struct {
     u8 pad_90[0x33C - 0x90];
     f32 f33C;                  /* 0x33C */
     u8 pad_340[0x35C - 0x340];
-    Moby_003CFB08 *m35C;       /* 0x35C */
+    RideHeroStandMoby *m35C;       /* 0x35C */
     s32 i360;                  /* 0x360 */
     u8 pad_364[0x36E - 0x364];
     s16 h36E;                  /* 0x36E */
@@ -65,18 +67,18 @@ typedef struct {
     s32 state;                 /* 0x25C4 */
     u8 pad_25C8[0x2850 - 0x25C8];
     s32 i2850;                 /* 0x2850 */
-} Hero_003CFB08;
+} RideHeroView;
 
-typedef struct { u8 pad[0x30]; vu0_v4 pos; u8 pad40[0x30]; vu0_v4 v70; } Ent_003CFB08;
-typedef struct { u8 pad[0x10]; vu0_v4 pos; u8 pad20[0x14]; u16 flags; u8 pad36[0x100 - 0x36]; } Spot_003CFB08;
+typedef struct { u8 pad[0x30]; vu0_v4 pos; u8 pad40[0x30]; vu0_v4 v70; } RideCuboid;
+typedef struct { u8 pad[0x10]; vu0_v4 pos; u8 pad20[0x14]; u16 flags; u8 pad36[0x100 - 0x36]; } RideLinkedMoby;
 typedef struct { u8 pad[0xD0]; u8 playing; u8 padD1[0xDC - 0xD1]; void *owner; } Chan_003CFB08;
 
-extern Hero_003CFB08 D_001A4BE0;
-extern u8 D_001A30B0[];
-extern Ent_003CFB08 *D_L01_001E0180;
-extern Spot_003CFB08 *D_L01_001E009C;
+extern RideHeroView hero_us;
+extern u8 sound_slots_base_us[];
+extern RideCuboid *level_cuboids_l01_us;
+extern RideLinkedMoby *moby_array_base_veldin_us;
 extern s32 D_L01_001DFBC0_003CE1F8;
-extern f32 D_L01_001DF2E8, D_L01_001DF2FC, D_L01_001DF300, D_L01_001DF304;
+extern f32 ride_camera_slow_speed_us, ride_start_distance_us, ride_exit_distance_us, ride_exit_distance_alt_us;
 __asm__(".extern D_L01_001DF2E8, 4");
 __asm__(".extern D_L01_001DF2FC, 4");
 __asm__(".extern D_L01_001DF300, 4");
@@ -88,42 +90,42 @@ __asm__(".extern D_L01_001DF304, 4");
 /* Update of a Veldin-style interactive object: a 12-state machine (0 init, 1 wait for its trigger,
  * 2 arm and check the hero's zone, 3-9 activation and cool-down phases, 10 a looping sound while the
  * hero rides it, 11 wait for the linked spot, 12 shut down). Each state ends by setting the next one
- * (func_L01_00441FB8). */
-void func_L01_003CE1F8(Self_003CFB08 *self) {
-    extern s32 func_L01_003CEC20();
-    extern s32 func_L01_003CEDD0();
-    extern void func_L01_003CEF40();
-    extern void func_L01_003CF0C0();
-    extern void func_L01_003CF260();
-    extern void func_L01_003CF2C0();
-    extern void func_L01_003CF438();
-    extern void func_L01_003CF8C0();
-    extern void func_L01_003CFEF8();
-    extern void func_L01_003CFF70();
-    extern void func_L01_003D0100();
-    extern void func_L01_003D02F8();
-    extern void func_L01_003D07C0();
-    extern void func_L01_003D08E0();
-    extern void func_L01_003D0910();
-    extern void func_L01_003D16B8();
+ * (`moby_set_state`). */
+void ride_update_us(RideMoby *self) {
+    extern s32 ride_init();
+    extern s32 ride_group_activate();
+    extern void ride_group_launch();
+    extern void ride_group_place_on_slots();
+    extern void ride_camera_reset();
+    extern void ride_camera_steer();
+    extern void ride_camera_update();
+    extern void ride_hero_and_group_update();
+    extern void ride_update_progress();
+    extern void ride_particles_tick();
+    extern void ride_particles_emit();
+    extern void ride_particles_prefill();
+    extern void ride_held_moby_place();
+    extern void ride_held_moby_layer_remove();
+    extern void ride_block_look();
+    extern void ride_attacks_update();
     extern s32 func_00388398(void *);
     extern void func_003886E8(void *, void *, f32);
     extern f32 func_00388730(void *, void *);
     extern void func_003BD360(void *);
     extern s32 func_0037E0F0(void *, s32, s32);
     extern void func_0039FB08(s32);
-    extern void func_L01_00438430(s32);
-    extern void func_L01_00441FB8(void *, s32, s32);
-    extern void func_L01_0044F2E8(s32, s32, s32, s32, s32, s32, s32);
-    extern s32 func_L01_00452EC8(void *);
-    extern s32 func_L01_004A72A8(s32, s32, void *, s32);
-    extern void func_L01_004F12C0(void *, void *, s32, s32);
+    extern void progress_flag_set(s32);
+    extern void moby_set_state(void *, s32, s32);
+    extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
+    extern s32 moby_state_entered(void *);
+    extern s32 class_sound_play(s32, s32, void *, s32);
+    extern void hero_teleport(void *, void *, s32, s32);
     extern s32 func_L01_004FC518_003CE1F8(s32, s32);
-    extern void func_L01_0050DA68(void *, s32, f32);
-    Obj_003CFB08 *obj = (Obj_003CFB08 *)*(void **)((u8 *)self + 0x68);
+    extern void hero_move_to(void *, s32, f32);
+    RideVars *obj = (RideVars *)*(void **)((u8 *)self + 0x68);
     vu0_v4 v;
     vu0_v4 *m;
-    Ent_003CFB08 *ent;
+    RideCuboid *ent;
     s32 t;
     s32 state;
     s32 h1, h2, h3;
@@ -131,13 +133,13 @@ void func_L01_003CE1F8(Self_003CFB08 *self) {
     f32 d;
 
     if (self->state == 0) {
-        func_L01_003CEC20(self, obj);
+        ride_init(self, obj);
         return;
     }
     switch (self->state) {
     case 1:
-        if ((obj->i2C == -1 && obj->i40 == -1) || func_L01_003CEDD0(self, obj)) {
-            func_L01_00441FB8(self, 2, -1);
+        if ((obj->i2C == -1 && obj->i40 == -1) || ride_group_activate(self, obj)) {
+            moby_set_state(self, 2, -1);
         }
         break;
     case 2:
@@ -147,89 +149,89 @@ void func_L01_003CE1F8(Self_003CFB08 *self) {
         }
         if (obj->iB4 == D_L01_001DFBC0_003CE1F8 - 1) {
         if (obj->i6C != -1 && func_0037E0F0(&HERO.pos, obj->i6C, 0)) {
-            ent = &D_L01_001E0180[obj->i68];
+            ent = &level_cuboids_l01_us[obj->i68];
             if (obj->i60) {
-                func_L01_003D07C0(self, obj);
-                func_L01_004F12C0(&ent->pos, &ent->v70, 0x74, 1);
-                func_L01_003CFEF8(self, obj);
-                func_L01_003CF0C0(self, obj);
-                func_L01_003D02F8(self, obj);
-                func_L01_003CF260(self, obj);
-                func_L01_003CF2C0(self, obj);
-                func_L01_00441FB8(self, 6, -1);
+                ride_held_moby_place(self, obj);
+                hero_teleport(&ent->pos, &ent->v70, 0x74, 1);
+                ride_update_progress(self, obj);
+                ride_group_place_on_slots(self, obj);
+                ride_particles_prefill(self, obj);
+                ride_camera_reset(self, obj);
+                ride_camera_steer(self, obj);
+                moby_set_state(self, 6, -1);
                 break;
             }
             if (obj->i64 != -1) {
-                func_L01_003D07C0(self, obj);
+                ride_held_moby_place(self, obj);
             }
-            func_L01_004F12C0(&ent->pos, &ent->v70, 0xB0, 1);
-            func_L01_003CFEF8(self, obj);
-            func_L01_003CF0C0(self, obj);
-            func_L01_003CF260(self, obj);
+            hero_teleport(&ent->pos, &ent->v70, 0xB0, 1);
+            ride_update_progress(self, obj);
+            ride_group_place_on_slots(self, obj);
+            ride_camera_reset(self, obj);
             self->b30 = 0xFF;
             obj->i38 = 0;
             obj->v150 = obj->v140;
             obj->f134 = obj->f54;
             obj->i44 = 0;
-            func_L01_00441FB8(self, 9, -1);
+            moby_set_state(self, 9, -1);
             break;
         }
         if (func_0037E0F0(&HERO.pos, obj->i0, 0)) {
-            func_L01_003CFEF8(self, obj);
-            func_L01_003CF0C0(self, obj);
-            func_L01_003D0100(self, obj);
-            func_L01_003CF260(self, obj);
-            func_L01_00441FB8(self, 3, -1);
+            ride_update_progress(self, obj);
+            ride_group_place_on_slots(self, obj);
+            ride_particles_emit(self, obj);
+            ride_camera_reset(self, obj);
+            moby_set_state(self, 3, -1);
         }
         } else {
             if ((obj->i6C != -1 && func_0037E0F0(&HERO.pos, obj->i6C, 0)) || func_0037E0F0(&HERO.pos, obj->i0, 0)) {
-                func_L01_003D0910(self);
+                ride_block_look(self);
             }
             obj->iB4 = D_L01_001DFBC0_003CE1F8;
             obj->bB1 = 0;
         }
         break;
     case 3:
-        t = func_L01_00452EC8(self);
+        t = moby_state_entered(self);
         m = self->mtx;
         if (t) {
             if (obj->i28 != -1) {
-                obj->f130 = func_00388730(&D_L01_001E009C[obj->i28].pos, m);
+                obj->f130 = func_00388730(&moby_array_base_veldin_us[obj->i28].pos, m);
             } else {
                 obj->f130 = func_00388730(&self->pos, m);
             }
         }
-        func_L01_003CFEF8(self, obj);
-        func_L01_003CF2C0(self, obj);
-        func_L01_003CF0C0(self, obj);
-        func_L01_003CFF70(self, obj);
+        ride_update_progress(self, obj);
+        ride_camera_steer(self, obj);
+        ride_group_place_on_slots(self, obj);
+        ride_particles_tick(self, obj);
         d = func_00388730(&HERO.pos, m) - obj->f130;
-        if (D_L01_001DF2FC < d) {
+        if (ride_start_distance_us < d) {
             func_003886E8(&v, m, 20.0f);
-            vec_add_ab(&v, &v, &D_L01_001E0180[obj->i0].pos);
-            func_L01_0050DA68(&v, 0, self->fF8);
-            func_L01_003CEF40(self, obj);
-            func_L01_00441FB8(self, 4, -1);
+            vec_add_ab(&v, &v, &level_cuboids_l01_us[obj->i0].pos);
+            hero_move_to(&v, 0, self->fF8);
+            ride_group_launch(self, obj);
+            moby_set_state(self, 4, -1);
         }
         break;
     case 4:
-        func_L01_003CFEF8(self, obj);
-        func_L01_003CF2C0(self, obj);
-        func_L01_003CFF70(self, obj);
+        ride_update_progress(self, obj);
+        ride_camera_steer(self, obj);
+        ride_particles_tick(self, obj);
         d = func_00388730(&HERO.pos, self->mtx) - obj->f130;
-        if (D_L01_001DF300 < d || (obj->i60 && D_L01_001DF304 < d)) {
+        if (ride_exit_distance_us < d || (obj->i60 && ride_exit_distance_alt_us < d)) {
             func_L01_004FC518_003CE1F8(0x69, 1);
-            func_L01_00441FB8(self, 5, -1);
+            moby_set_state(self, 5, -1);
         }
         break;
     case 5:
-        func_L01_003CFEF8(self, obj);
-        func_L01_003CF2C0(self, obj);
-        func_L01_003CFF70(self, obj);
-        if (HERO.pos.z < D_L01_001E0180[obj->i0].pos.z && 3.0f < HERO.f33C) {
+        ride_update_progress(self, obj);
+        ride_camera_steer(self, obj);
+        ride_particles_tick(self, obj);
+        if (HERO.pos.z < level_cuboids_l01_us[obj->i0].pos.z && 3.0f < HERO.f33C) {
             func_L01_004FC518_003CE1F8(0xB0, 1);
             self->b30 = 0xFF;
-            func_L01_00441FB8(self, 10, -1);
+            moby_set_state(self, 10, -1);
             obj->v150 = obj->v140;
             obj->f134 = obj->f54;
             obj->i38 = 0;
@@ -237,46 +239,46 @@ void func_L01_003CE1F8(Self_003CFB08 *self) {
         }
         break;
     case 6:
-        if (func_L01_00452EC8(self)) {
+        if (moby_state_entered(self)) {
             if (obj->i28 != -1) {
-                obj->f130 = func_00388730(&D_L01_001E009C[obj->i28].pos, self->mtx);
+                obj->f130 = func_00388730(&moby_array_base_veldin_us[obj->i28].pos, self->mtx);
             } else {
                 obj->f130 = func_00388730(&self->pos, self->mtx);
             }
             obj->iB4 = 0x50;
         }
-        func_L01_003CFEF8(self, obj);
-        func_L01_003CF2C0(self, obj);
-        func_L01_003CF0C0(self, obj);
-        func_L01_003CFF70(self, obj);
+        ride_update_progress(self, obj);
+        ride_camera_steer(self, obj);
+        ride_group_place_on_slots(self, obj);
+        ride_particles_tick(self, obj);
         if (func_00388398(&obj->iB4)) {
             func_003886E8(&v, self->mtx, 20.0f);
-            vec_add_ab(&v, &v, &D_L01_001E0180[obj->i0].pos);
-            func_L01_0050DA68(&v, 0, self->fF8);
-            func_L01_00441FB8(self, 7, -1);
+            vec_add_ab(&v, &v, &level_cuboids_l01_us[obj->i0].pos);
+            hero_move_to(&v, 0, self->fF8);
+            moby_set_state(self, 7, -1);
         }
         break;
     case 7:
-        func_L01_003CFEF8(self, obj);
-        func_L01_003CF2C0(self, obj);
-        func_L01_003CF0C0(self, obj);
-        func_L01_003CFF70(self, obj);
+        ride_update_progress(self, obj);
+        ride_camera_steer(self, obj);
+        ride_group_place_on_slots(self, obj);
+        ride_particles_tick(self, obj);
         d = func_00388730(&HERO.pos, self->mtx) - obj->f130;
-        if (D_L01_001DF300 < d || (obj->i60 && D_L01_001DF304 < d)) {
+        if (ride_exit_distance_us < d || (obj->i60 && ride_exit_distance_alt_us < d)) {
             func_L01_004FC518_003CE1F8(0x69, 1);
-            func_L01_00441FB8(self, 8, -1);
+            moby_set_state(self, 8, -1);
         }
         break;
     case 8:
-        func_L01_003CFEF8(self, obj);
-        func_L01_003CF2C0(self, obj);
-        func_L01_003CF0C0(self, obj);
-        func_L01_003CFF70(self, obj);
-        if (HERO.pos.z < D_L01_001E0180[obj->i0].pos.z && 3.0f < HERO.f33C) {
-            func_L01_003D08E0(self, obj);
+        ride_update_progress(self, obj);
+        ride_camera_steer(self, obj);
+        ride_group_place_on_slots(self, obj);
+        ride_particles_tick(self, obj);
+        if (HERO.pos.z < level_cuboids_l01_us[obj->i0].pos.z && 3.0f < HERO.f33C) {
+            ride_held_moby_layer_remove(self, obj);
             func_L01_004FC518_003CE1F8(0xB0, 1);
             self->b30 = 0xFF;
-            func_L01_00441FB8(self, 9, -1);
+            moby_set_state(self, 9, -1);
             obj->v150 = obj->v140;
             obj->f134 = obj->f54;
             obj->i38 = 0;
@@ -284,75 +286,75 @@ void func_L01_003CE1F8(Self_003CFB08 *self) {
         }
         break;
     case 9:
-        func_L01_003CFEF8(self, obj);
-        if (func_L01_00452EC8(self)) {
+        ride_update_progress(self, obj);
+        if (moby_state_entered(self)) {
             obj->iB4 = obj->iB8;
-            func_L01_003D0100(self, obj);
+            ride_particles_emit(self, obj);
         }
-        func_L01_003CF0C0(self, obj);
-        func_L01_003CFF70(self, obj);
-        func_L01_003CF8C0(self, obj);
-        func_L01_003CF438(self, obj, 1);
+        ride_group_place_on_slots(self, obj);
+        ride_particles_tick(self, obj);
+        ride_hero_and_group_update(self, obj);
+        ride_camera_update(self, obj, 1);
         if (func_00388398(&obj->iB4)) {
-            func_L01_003CEF40(self, obj);
-            func_L01_00441FB8(self, 10, -1);
+            ride_group_launch(self, obj);
+            moby_set_state(self, 10, -1);
         }
         break;
     case 10:
-        func_L01_0044F2E8(0, 5, 0, 1, 0, 0, 0);
-        func_L01_003CFEF8(self, obj);
+        message_slot_show(0, 5, 0, 1, 0, 0, 0);
+        ride_update_progress(self, obj);
         state = HERO.state;
         if (state != 0xB0 && state != 0x16 && state != 0x39) {
             if (obj->i24 != -1 && HERO.i2850 > 0) {
-                func_L01_00438430(obj->i24);
+                progress_flag_set(obj->i24);
             }
-            func_L01_003CF438(self, obj, 0);
+            ride_camera_update(self, obj, 0);
             h1 = obj->sound;
             if (h1 != -1 && CHAN(h1)->owner == self && CHAN(h1)->playing) {
                 func_0039FB08(h1);
             }
             obj->sound = -1;
-            func_L01_00441FB8(self, 12, -1);
+            moby_set_state(self, 12, -1);
             break;
         }
-        func_L01_003CF8C0(self, obj);
-        if (D_L01_001DF2E8 < HERO.f33C ||
+        ride_hero_and_group_update(self, obj);
+        if (ride_camera_slow_speed_us < HERO.f33C ||
             (HERO.m35C != 0 && (u32)(HERO.m35C->oClass - 0x191F) < 2)) {
-            func_L01_003CF438(self, obj, 1);
+            ride_camera_update(self, obj, 1);
             h2 = obj->sound;
             if (h2 == -1 || CHAN(h2)->owner != self || !CHAN(h2)->playing) {
-                obj->sound = func_L01_004A72A8(2, 4, self, 0x1D84);
+                obj->sound = class_sound_play(2, 4, self, 0x1D84);
             }
         } else {
-            func_L01_003CF438(self, obj, 0);
+            ride_camera_update(self, obj, 0);
             h3 = obj->sound;
             if (h3 != -1 && CHAN(h3)->owner == self && CHAN(h3)->playing) {
                 func_0039FB08(h3);
             }
             obj->sound = -1;
         }
-        func_L01_003D16B8(self, obj);
-        func_L01_003CFF70(self, obj);
+        ride_attacks_update(self, obj);
+        ride_particles_tick(self, obj);
         break;
     case 11:
         idx = obj->i40;
         if (idx != -1) {
-            if (((Spot_003CFB08 *)((u8 *)D_L01_001E009C + (idx << 8)))->flags & 2) {
-                func_L01_00441FB8(self, 1, -1);
+            if (((RideLinkedMoby *)((u8 *)moby_array_base_veldin_us + (idx << 8)))->flags & 2) {
+                moby_set_state(self, 1, -1);
             }
         } else {
-            func_L01_00441FB8(self, 1, -1);
+            moby_set_state(self, 1, -1);
         }
         break;
     case 12:
         if (HERO.i360 != 0 && HERO.h36E == 0) {
             if (obj->bB0 != 0 || obj->i40 != -1) {
-                func_L01_00441FB8(self, 11, -1);
+                moby_set_state(self, 11, -1);
             } else {
                 func_003BD360(self);
             }
         } else {
-            func_L01_0044F2E8(0, 5, 0, 1, 0, 0, 0);
+            message_slot_show(0, 5, 0, 1, 0, 0, 0);
         }
         break;
     }

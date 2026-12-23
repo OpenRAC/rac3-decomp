@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_skill_update_teams.h"
 
 /* localdecomp:start func_L39_006E0298 */
 #include "vu0.h"
@@ -44,63 +48,63 @@ typedef struct {
     f32 deviationStep;
 } UpdateTeamsSettings;
 
-extern UpdateTeamsResults D_001FD7E8_006E0298;
-extern UpdateTeamsNetwork D_001A5CD0_006E0298;
-extern UpdateTeamsSettings D_001A6950_006E0298;
+extern UpdateTeamsResults mp_results_block;
+extern UpdateTeamsNetwork mp_network_state;
+extern UpdateTeamsSettings net_rating_settings_006E0298;
 __asm__(".extern D_L39_0024A0D4, 16");
-extern f32 (*D_L39_0024A0D4)(f32, f32, f32, f32, f32);
+extern f32 (*mp_skill_delta_callback)(f32, f32, f32, f32, f32);
 
 /* mp_skill_update_teams: (ratingOut, deviationOut, playerCount, teamCount, slot, memberIndex,
  * mode) Update a two-team rating from the outcome and relative performance. A draw scores one
  * half. Bound the new deviation by the configured limits. */
-void func_L39_006E0298(f32 *ratingOut, f32 *deviationOut, s32 playerCount, s32 teamCount, s32 slot, s32 memberIndex, s32 mode)
+void mp_skill_update_teams(f32 *ratingOut, f32 *deviationOut, s32 playerCount, s32 teamCount, s32 slot, s32 memberIndex, s32 mode)
 {
     s32 team;
     s32 opponent;
     f32 rating, deviation, opponentRating, opponentDeviation, outcome, delta, adjustment, meanScore, scoreSpread, performance, weight, factor, upperBound, lowerBound;
 
-    team = D_001FD7E8_006E0298.teams[slot];
+    team = mp_results_block.teams[slot];
     opponent = team == 0;
-    rating = D_001A5CD0_006E0298.ratings[mode];
-    deviation = D_001A5CD0_006E0298.deviations[mode];
-    opponentRating = D_001FD7E8_006E0298.teamResults[opponent].meanRating;
-    opponentDeviation = D_001FD7E8_006E0298.teamResults[opponent].meanDeviation;
+    rating = mp_network_state.ratings[mode];
+    deviation = mp_network_state.deviations[mode];
+    opponentRating = mp_results_block.teamResults[opponent].meanRating;
+    opponentDeviation = mp_results_block.teamResults[opponent].meanDeviation;
     *ratingOut = rating;
     *deviationOut = deviation;
     outcome = 0.0f;
-    if (D_001FD7E8_006E0298.winner == D_001FD7E8_006E0298.teams[slot]) {
+    if (mp_results_block.winner == mp_results_block.teams[slot]) {
         outcome = 1.0f;
-    } else if (D_001FD7E8_006E0298.winner == -1) {
+    } else if (mp_results_block.winner == -1) {
         outcome = 0.5f;
     }
-    if (opponentDeviation < D_001FD7E8_006E0298.teamResults[opponent].ratingSpread) {
-        opponentDeviation = D_001FD7E8_006E0298.teamResults[opponent].ratingSpread;
+    if (opponentDeviation < mp_results_block.teamResults[opponent].ratingSpread) {
+        opponentDeviation = mp_results_block.teamResults[opponent].ratingSpread;
     }
-    if (D_001A6950_006E0298.maxDeviation < opponentDeviation) {
-        opponentDeviation = D_001A6950_006E0298.maxDeviation;
+    if (net_rating_settings_006E0298.maxDeviation < opponentDeviation) {
+        opponentDeviation = net_rating_settings_006E0298.maxDeviation;
     }
-    if (opponentDeviation < D_001A6950_006E0298.minDeviation) {
-        opponentDeviation = D_001A6950_006E0298.minDeviation;
+    if (opponentDeviation < net_rating_settings_006E0298.minDeviation) {
+        opponentDeviation = net_rating_settings_006E0298.minDeviation;
     }
-    delta = D_L39_0024A0D4(rating, opponentRating, deviation, opponentDeviation, outcome);
+    delta = mp_skill_delta_callback(rating, opponentRating, deviation, opponentDeviation, outcome);
 
-    adjustment = delta * D_001A6950_006E0298.resultScale[mode];
+    adjustment = delta * net_rating_settings_006E0298.resultScale[mode];
     if (0.0f < adjustment) {
-        adjustment = adjustment * D_001A6950_006E0298.winScale[mode];
+        adjustment = adjustment * net_rating_settings_006E0298.winScale[mode];
     } else {
-        adjustment = adjustment * D_001A6950_006E0298.lossScale[mode];
+        adjustment = adjustment * net_rating_settings_006E0298.lossScale[mode];
     }
     *ratingOut = *ratingOut + adjustment;
 
-    weight = fabs_asm(delta) * D_001A6950_006E0298.performanceScale[mode];
-    meanScore = D_001FD7E8_006E0298.teamResults[team].meanScore;
-    scoreSpread = D_001FD7E8_006E0298.teamResults[team].scoreSpread;
-    performance = D_001FD7E8_006E0298.teamResults[team].performance[memberIndex];
+    weight = fabs_asm(delta) * net_rating_settings_006E0298.performanceScale[mode];
+    meanScore = mp_results_block.teamResults[team].meanScore;
+    scoreSpread = mp_results_block.teamResults[team].scoreSpread;
+    performance = mp_results_block.teamResults[team].performance[memberIndex];
     lowerBound = meanScore - scoreSpread;
     upperBound = meanScore + scoreSpread;
     factor = 0.5f;
     /* Split-screen players keep the neutral performance factor. */
-    if (D_001A5CD0_006E0298.localPlayers < 2) {
+    if (mp_network_state.localPlayers < 2) {
         if (performance < upperBound) {
             factor = 0.0f;
         } else if (upperBound <= performance && performance <= lowerBound) {
@@ -114,20 +118,20 @@ void func_L39_006E0298(f32 *ratingOut, f32 *deviationOut, s32 playerCount, s32 t
     factor = factor - 0.5f;
     adjustment = weight * factor;
     if (0.0f < adjustment) {
-        adjustment = adjustment * D_001A6950_006E0298.bonusScale[mode];
+        adjustment = adjustment * net_rating_settings_006E0298.bonusScale[mode];
     } else {
-        adjustment = adjustment * D_001A6950_006E0298.penaltyScale[mode];
+        adjustment = adjustment * net_rating_settings_006E0298.penaltyScale[mode];
     }
     *ratingOut = *ratingOut + adjustment;
 
-    if (D_001A6950_006E0298.minDeviation < deviation) {
-        *deviationOut = deviation - D_001A6950_006E0298.deviationStep;
+    if (net_rating_settings_006E0298.minDeviation < deviation) {
+        *deviationOut = deviation - net_rating_settings_006E0298.deviationStep;
     }
-    if (*deviationOut > D_001A6950_006E0298.maxDeviation) {
-        *deviationOut = D_001A6950_006E0298.maxDeviation;
+    if (*deviationOut > net_rating_settings_006E0298.maxDeviation) {
+        *deviationOut = net_rating_settings_006E0298.maxDeviation;
     }
-    if (*deviationOut < D_001A6950_006E0298.minDeviation) {
-        *deviationOut = D_001A6950_006E0298.minDeviation;
+    if (*deviationOut < net_rating_settings_006E0298.minDeviation) {
+        *deviationOut = net_rating_settings_006E0298.minDeviation;
     }
 }
 /* localdecomp:end func_L39_006E0298 */
@@ -145,13 +149,13 @@ typedef struct {
     s32 teams[0x1C8 / 4];
     OpponentRatingRecord teamResults[8];
 } OpponentRatingRecord6;
-extern OpponentRatingRecord6 D_001FD908;
-extern f32 D_001A6950[];
+extern OpponentRatingRecord6 mp_results_team_view;
+extern f32 net_rating_settings[];
 
 /* mp_skill_opponent_rating: (slot) Return the mean opposing rating, giving more weight to
  * opponents with lower deviation. */
-f32 func_L39_006E05C0(s32 slot) {
-    s32 ownTeam = D_001FD908.teams[slot];
+f32 mp_skill_opponent_rating(s32 slot) {
+    s32 ownTeam = mp_results_team_view.teams[slot];
     f32 weightedSum = 0.0f;
     f32 totalWeight = weightedSum;
     s32 i;
@@ -159,9 +163,9 @@ f32 func_L39_006E05C0(s32 slot) {
     for (i = 0; i < 8; i++) {
         s32 j;
         if (ownTeam != i) {
-            for (j = 0; j < *(&D_001FD908.teamResults[i].count); j++) {
-                f32 weight = D_001A6950[0xDC / 4] - (D_001FD908.teamResults + i)->deviations[j] + D_001A6950[0xE4 / 4];
-                weightedSum += D_001FD908.teamResults[i].ratings[j] * weight;
+            for (j = 0; j < *(&mp_results_team_view.teamResults[i].count); j++) {
+                f32 weight = net_rating_settings[0xDC / 4] - (mp_results_team_view.teamResults + i)->deviations[j] + net_rating_settings[0xE4 / 4];
+                weightedSum += mp_results_team_view.teamResults[i].ratings[j] * weight;
                 totalWeight += weight;
             }
         }
@@ -173,16 +177,16 @@ f32 func_L39_006E05C0(s32 slot) {
 /* localdecomp:start func_L39_006E0688 */
 /* mp_skill_opponent_deviation: (slot) Return the mean rating deviation over players outside the
  * selected slot's team. */
-f32 func_L39_006E0688(s32 slot) {
-    s32 ownTeam = D_001FD908.teams[slot];
+f32 mp_skill_opponent_deviation(s32 slot) {
+    s32 ownTeam = mp_results_team_view.teams[slot];
     f32 sum = 0.0f;
     s32 total = 0;
     s32 i;
     s32 j;
-    OpponentRatingRecord *teams = D_001FD908.teamResults;
+    OpponentRatingRecord *teams = mp_results_team_view.teamResults;
     for (i = 0; i < 8; i++) {
         if (ownTeam != i) {
-            for (j = 0; j < D_001FD908.teamResults[i].count; j++) {
+            for (j = 0; j < mp_results_team_view.teamResults[i].count; j++) {
                 total++;
                 sum += teams[i].deviations[j];
             }

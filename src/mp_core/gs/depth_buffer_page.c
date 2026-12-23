@@ -35,7 +35,7 @@ s16 gs_depth_buffer_page(s16 format, s16 width, s16 height)
 typedef struct {
     u64 alphaTestEnabled : 1;
     u64 pad : 63;
-} AlphaTest_12C638;
+} GsSwitchRegister;
 typedef struct {
     u64 frame1;
     u64 frame1addr;
@@ -45,20 +45,20 @@ typedef struct {
     u64 xyoffset1addr;
     u64 scissor1;
     u64 scissor1addr;
-    AlphaTest_12C638 prmodecont;
+    GsSwitchRegister prmodecont;
     u64 prmodecontaddr;
-    AlphaTest_12C638 colclamp;
+    GsSwitchRegister colclamp;
     u64 colclampaddr;
-    AlphaTest_12C638 dthe;
+    GsSwitchRegister dthe;
     u64 dtheaddr;
     u64 test1;
     u64 test1addr;
-} DrawEnvironment_12C638;
+} GsDrawEnv;
 short gs_depth_buffer_page(short psm, short w, short h);
 
 /* sce_gs_set_def_draw_env: Build draw for a width by height surface with color format,
  * depthTest and depthFormat. Return the eight register writes needed for this environment. */
-int sce_gs_set_def_draw_env(DrawEnvironment_12C638 *draw, short format, short width, short height, short depthTest, short depthFormat)
+int sce_gs_set_def_draw_env(GsDrawEnv *draw, short format, short width, short height, short depthTest, short depthFormat)
 {
     draw->frame1addr = 0x4C;
     draw->frame1 = ((u64)(((width + 63) >> 6) & 0x3F) << 16) | ((u64)(format & 0xF) << 24);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00638F50 (src/levels/shared/L39_00638DF0.c) */
 /* localdecomp:start func_L39_00636708 */
@@ -13,12 +15,12 @@ extern f32 func_00389468(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
-extern V4_00638F50 D_L39_0025F860;
+extern V4_00638F50 coll_hit_point_mp_us;
 
 /* Returns 1 when the view's speed is high enough, its heading is within 30 degrees of its target
  * direction, and a collision line ahead and below hits ground within a 0.37 height difference; else
  * 0. */
-s32 func_L39_00636708(u8 *g) {
+s32 hero_ground_ahead_mp(u8 *g) {
     V4_00638F50 a;
     V4_00638F50 b;
     f32 d;
@@ -41,7 +43,7 @@ s32 func_L39_00636708(u8 *g) {
     if (func_003CE740(&a, &b, 2, *(void **)(g + 0x2524), 0) == 0) {
         return 0;
     }
-    d = D_L39_0025F860.f[2] - *(f32 *)(g + 0xA8);
+    d = coll_hit_point_mp_us.f[2] - *(f32 *)(g + 0xA8);
     if (d < 0.37f && -1.0f < d) {
         return 1;
     }

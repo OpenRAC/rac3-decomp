@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003AEAA0 (src/levels/07_annihilation_nation/L07_003ADF68.c) */
-void func_L07_003AD248(s32, s32);
+void arena_hover_enemy_set_state_us(s32, s32);
 
 /* localdecomp:start func_L07_003AD248 */
 typedef int Quad_003AEAA0 __attribute__((mode(TI)));
 extern void func_003BE4F0(u8 *, s32, s32, s32);
-extern void func_L07_003AD9C8(void *);
-extern void func_L01_00441FB8(u8 *, s32, s32);
+extern void arena_hover_enemy_pick_circle_spot(void *);
+extern void moby_set_state(u8 *, s32, s32);
 
-void func_L07_003AD248(s32 arg0, s32 state) {
+void arena_hover_enemy_set_state_us(s32 arg0, s32 state) {
     u8 *obj = (u8 *)arg0;
     u8 *p = *(u8 **)(obj + 0x68);
 
@@ -39,7 +41,7 @@ void func_L07_003AD248(s32 arg0, s32 state) {
         *(f32 *)(p + 0x50) = 0.0033333334f;
         *(f32 *)(p + 0x54) = 0.0033333334f;
         *(f32 *)(p + 0x58) = 0.20000002f;
-        func_L07_003AD9C8(obj);
+        arena_hover_enemy_pick_circle_spot(obj);
         break;
     case 7:
         *(s32 *)(p + 0x68) = (*(s32 *)(p + 0x68) | 0x404) & ~0x10;
@@ -77,6 +79,6 @@ void func_L07_003AD248(s32 arg0, s32 state) {
         *(s16 *)(p + 0x284) = 30;
         break;
     }
-    func_L01_00441FB8(obj, state, -1);
+    moby_set_state(obj, state, -1);
 }
 /* localdecomp:end func_L07_003AD248 */

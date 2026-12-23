@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 typedef struct {
     u32 handle;
@@ -11,24 +12,24 @@ typedef struct {
     u8 padE[2];
     s32 poll_interval;
     s32 sample_rate;
-} Channel_005C1CB8;
+} MpTransitionStreamChannel;
 typedef struct {
     u8 pad0[0xBC];
-    Channel_005C1CB8 channel[1];
-} Stream_005C1CB8;
+    MpTransitionStreamChannel channel[1];
+} MpTransitionStreamState;
 typedef struct {
     s32 offset;
     s32 size;
-} SoundEntry_005C1CB8;
+} MpTransitionSoundEntry;
 typedef struct {
     u8 pad0[0x7A04];
     s32 base;
-    SoundEntry_005C1CB8 entries[1];
-} SoundTable_005C1CB8;
+    MpTransitionSoundEntry entries[1];
+} MpTransitionSoundDirectory;
 
 /* localdecomp:start func_L39_005BFC70 */
-extern Stream_005C1CB8 D_225660;
-extern SoundTable_005C1CB8 D_1F0A00;
+extern MpTransitionStreamState D_225660;
+extern MpTransitionSoundDirectory D_1F0A00;
 extern void func_0039D920(s32 a0, long a1);
 extern s32 func_194768(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7,
                        s32 a8, s32 a9, void *a10, long a11);
@@ -36,9 +37,9 @@ extern s32 func_194768(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s
 /* Starts streaming an audio track on channel 0 if it is idle: looks up the table entry for the
  * index, fills the channel record (48000 Hz, volume, flags) and calls func_194768. Returns 1 on
  * start, else 0. */
-s32 func_L39_005BFC70(s32 track, s32 index, s32 mode, s32 volume) {
-    Stream_005C1CB8 *st = &D_225660;
-    SoundTable_005C1CB8 *d;
+s32 music_transition_start_mp_us(s32 track, s32 index, s32 mode, s32 volume) {
+    MpTransitionStreamState *st = &D_225660;
+    MpTransitionSoundDirectory *d;
     long first;
     s32 offset;
 

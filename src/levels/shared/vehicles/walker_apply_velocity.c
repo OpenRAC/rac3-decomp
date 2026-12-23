@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
@@ -7,7 +10,7 @@ typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
-} M_45AF28;
+} WalkerVelocityMoby;
 typedef struct {
     u8 pad0[0x28];
     f32 max_speed;
@@ -23,20 +26,20 @@ typedef struct {
     u8 pad94[0xC];
     vu0_v4 velocity;
     f32 speed_limit;
-} S_45AF28;
-extern u128_t D_L01_001E0240[] __attribute__((section(".sdata")));
-extern s32 func_L01_0045B968(u8 *, u8 *);
-extern s32 func_L01_0045BAC0(u8 *, u8 *);
-extern f32 func_0038CEA8(u8 *);
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_0038CAD0(void *);
+} WalkerVelocityVars;
+extern u128_t walker_saved_position[] __attribute__((section(".sdata")));
+extern s32 walker_collide_sphere(u8 *, u8 *);
+extern s32 walker_collide_boundary(u8 *, u8 *);
+extern f32 vec_length(u8 *);
+extern void vec_set_length(void *, void *, f32);
+extern s32 timer_tick(void *);
 
 /* Adds the walker's velocity to the moby's position and pushes it out of the level and its
    boundary in up to 8 passes; then derives the velocity actually achieved, keeps the moby above
    the ground and counts blocked frames. */
-void func_L01_0045AF28(u8 *moby, u8 *walker) {
-    M_45AF28 *body = (M_45AF28 *)moby;
-    S_45AF28 *vars = (S_45AF28 *)walker;
+void walker_apply_velocity(u8 *moby, u8 *walker) {
+    WalkerVelocityMoby *body = (WalkerVelocityMoby *)moby;
+    WalkerVelocityVars *vars = (WalkerVelocityVars *)walker;
     vu0_q start_position;
     s32 hit_any;
     s32 pass;
@@ -52,18 +55,18 @@ void func_L01_0045AF28(u8 *moby, u8 *walker) {
     vars->touched_moby = 0;
     qzero(&vars->contact);
     for (pass = 0; pass < 8; pass++) {
-        hit = func_L01_0045B968(moby, walker);
-        hit |= func_L01_0045BAC0(moby, walker);
+        hit = walker_collide_sphere(moby, walker);
+        hit |= walker_collide_boundary(moby, walker);
         hit_any |= hit;
         if (hit == 0) {
             break;
         }
     }
     if (hit_any) {
-        vec_sub_ab(&vars->velocity, &body->pos, (vu0_v4 *)D_L01_001E0240);
-        moved = func_0038CEA8((u8 *)&vars->velocity);
+        vec_sub_ab(&vars->velocity, &body->pos, (vu0_v4 *)walker_saved_position);
+        moved = vec_length((u8 *)&vars->velocity);
         if (vars->speed_limit < moved) {
-            func_0038CF68(&vars->velocity, &vars->velocity, vars->speed_limit);
+            vec_set_length(&vars->velocity, &vars->velocity, vars->speed_limit);
         } else {
             vars->speed_limit = moved;
         }
@@ -73,8 +76,8 @@ void func_L01_0045AF28(u8 *moby, u8 *walker) {
                     body->pos.z = vars->ground_z;
                 }
             } else {
-                if (body->pos.z < ((vu0_v4 *)D_L01_001E0240)->z) {
-                    body->pos.z = ((vu0_v4 *)D_L01_001E0240)->z;
+                if (body->pos.z < ((vu0_v4 *)walker_saved_position)->z) {
+                    body->pos.z = ((vu0_v4 *)walker_saved_position)->z;
                 }
             }
             if (vars->velocity.z < 0.0f) {
@@ -84,10 +87,10 @@ void func_L01_0045AF28(u8 *moby, u8 *walker) {
         if (vars->speed_limit < vars->max_speed * 0.5f) {
             vars->blocked_frames++;
         } else {
-            func_0038CAD0(&vars->blocked_frames);
+            timer_tick(&vars->blocked_frames);
         }
     } else {
-        func_0038CAD0(&vars->blocked_frames);
+        timer_tick(&vars->blocked_frames);
     }
     vec_sub_ab(&vars->movement, &body->pos, &start_position);
 }

@@ -1,9 +1,11 @@
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L40_00413978 (src/levels/shared/L40_00413978.c). */
 #include "common.h"
 #include "vu0.h"
 /* localdecomp:start func_U_L40_00413158 */
 
-typedef union { u8 b[8]; u32 w[2]; } Buf_00413978;
+typedef union { u8 b[8]; u32 w[2]; } DecodeBuffer;
 typedef struct {
     s32 target;
     s32 path;
@@ -17,22 +19,22 @@ typedef struct {
     s32 a170[8];
     u8 *owner[8];
     f32 len[8];
-} V_00413978;
-typedef struct { u8 p0[0xD0]; u8 bD0; u8 pD1[0xB]; u8 *pDC; } Slot_00413978;
+} SwingshotAnchorVars;
+typedef struct { u8 p0[0xD0]; u8 bD0; u8 pD1[0xB]; u8 *pDC; } SwingSoundSlotView;
 
 extern s32 D_L40_002412A8;
-extern u8 *D_L40_00248680;
+extern u8 *level_cuboids_l40_us;
 __asm__(".extern D_L40_00248680, 4");
-extern u8 *D_L40_002485DC;
+extern u8 *moby_array_base_us;
 __asm__(".extern D_L40_002485DC, 4");
 extern u8 D_L40_001FE1A0[];
-extern u8 *D_L40_002494B0[] __attribute__((section(".sdata")));
-extern u8 D_L40_003BFF60[];
+extern u8 *mp_player_table_us[] __attribute__((section(".sdata")));
+extern u8 scramble_table_us[];
 extern f32 D_L40_00247600[] __attribute__((section(".sdata")));
 extern f32 D_L40_00247610[] __attribute__((section(".sdata")));
 
 static __inline__ u32 decode_00413978(u8 *q) {
-    Buf_00413978 buf;
+    DecodeBuffer buf;
     s32 n, k, m, i;
     u8 *d;
     u32 a, b;
@@ -43,7 +45,7 @@ static __inline__ u32 decode_00413978(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L40_003BFF60[m + ((k + i) & 7) * 255];
+        *d++ = scramble_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -61,14 +63,14 @@ void func_U_L40_00413158(u8 *m) {
     extern void func_00388880(void *, void *, f32);
     extern f32 func_00388960(f32);
     extern f32 func_00388978(f32);
-    extern void func_L01_00441FB8(void *, s32, s32);
-    extern s32 func_L39_005F0CE0(s32, s32, void *);
-    extern void func_L01_003F0980(s32, s32);
-    extern void func_L40_004139C8(void *, void *);
-    extern s32 func_L39_00645FE0(void *, s32);
-    extern void func_L39_006460E8(void *, s32);
-    extern void func_L11_00347DA0(void *);
-    V_00413978 *v = *(V_00413978 **)(m + 0x68);
+    extern void moby_set_state(void *, s32, s32);
+    extern s32 moby_play_sound_mp(s32, s32, void *);
+    extern void camera_volume_remove(s32, s32);
+    extern void moby_link_position_get(void *, void *);
+    extern s32 mp_profile_flag_test_us(void *, s32);
+    extern void help_show_mp_us(void *, s32);
+    extern void moby_triangle_glare_spawn_us(void *);
+    SwingshotAnchorVars *v = *(SwingshotAnchorVars **)(m + 0x68);
     s32 i;
     s32 j;
     u8 *e;
@@ -80,14 +82,14 @@ void func_U_L40_00413158(u8 *m) {
     switch (m[0x20]) {
     case 0:
         if (v->target != -1) {
-            e = (u8 *)(v->target * 128 + (s32)D_L40_00248680);
+            e = (u8 *)(v->target * 128 + (s32)level_cuboids_l40_us);
             *(f32 *)(m + 0xF8) = func_00388A28(*(f32 *)(m + 0x10) - *(f32 *)(e + 0x30),
                                                *(f32 *)(m + 0x14) - *(f32 *)(e + 0x34));
         } else if (v->path == v->target) {
             func_003BD360(m);
             return;
         } else {
-            e = (u8 *)((v->path << 8) + (s32)D_L40_002485DC);
+            e = (u8 *)((v->path << 8) + (s32)moby_array_base_us);
             *(f32 *)(m + 0xF8) = func_00388A28(*(f32 *)(m + 0x10) - *(f32 *)(e + 0x10),
                                                *(f32 *)(m + 0x14) - *(f32 *)(e + 0x14));
         }
@@ -102,16 +104,16 @@ void func_U_L40_00413158(u8 *m) {
         *(s16 *)(m + 0x32) = 0x80;
         m[0x62] = 0x40;
         v->sound = -1;
-        func_L01_00441FB8(m, 1, -1);
+        moby_set_state(m, 1, -1);
         break;
     case 1:
-        if (v->sound == -1 || ((Slot_00413978 *)(D_L40_001FE1A0 + (v->sound << 7)))->pDC != m
-            || ((Slot_00413978 *)(D_L40_001FE1A0 + (v->sound << 7)))->bD0 == 0) {
-            v->sound = func_L39_005F0CE0(0, 4, m);
+        if (v->sound == -1 || ((SwingSoundSlotView *)(D_L40_001FE1A0 + (v->sound << 7)))->pDC != m
+            || ((SwingSoundSlotView *)(D_L40_001FE1A0 + (v->sound << 7)))->bD0 == 0) {
+            v->sound = moby_play_sound_mp(0, 4, m);
         }
         half = 0.5f;
         for (i = 0; i < 8; i++) {
-            u8 *p = D_L40_002494B0[i];
+            u8 *p = mp_player_table_us[i];
             f32 f20, f21;
 
             if (p == 0) {
@@ -142,7 +144,7 @@ void func_U_L40_00413158(u8 *m) {
                     if (v->a150[i] != 0) {
                         *(s16 *)(v->a170[i] + 0x1A) = 0;
                         if (p[0x1A14] != 0) {
-                            func_L01_003F0980(p[0x24C9], v->a170[i]);
+                            camera_volume_remove(p[0x24C9], v->a170[i]);
                         }
                         v->a150[i] = 0;
                     }
@@ -151,17 +153,17 @@ void func_U_L40_00413158(u8 *m) {
                 continue;
             }
             if (*(u8 **)(p + 0x2CC) == m) {
-                func_L40_004139C8(m, &v->spot[i]);
+                moby_link_position_get(m, &v->spot[i]);
                 *(f32 *)(p + 0x2498) = (v->spot[i].z - *(f32 *)(p + 0xA8)) + 6.0f;
-                if (func_L39_00645FE0(p, 0x13) == 0) {
-                    func_L39_006460E8(p, 0x13);
+                if (mp_profile_flag_test_us(p, 0x13) == 0) {
+                    help_show_mp_us(p, 0x13);
                 }
             }
             if ((decode_00413978(p + 0x19E4) ^ 0x83) == 0 && *(u8 **)(p + 0x2CC) == m && *(s32 *)(p + 0x2F0) == 0) {
                 vu0_v4 tmp;
                 vu0_v4 tmp2;
 
-                func_L39_005F0CE0(1, 0, m);
+                moby_play_sound_mp(1, 0, m);
                 if (++v->step[i] >= 12) {
                     v->step[i] = 0;
                 }
@@ -187,7 +189,7 @@ void func_U_L40_00413158(u8 *m) {
         break;
     }
     if (m[0x31] != 0) {
-        func_L11_00347DA0(m);
+        moby_triangle_glare_spawn_us(m);
     }
 }
 /* localdecomp:end func_U_L40_00413158 */

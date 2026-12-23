@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/levels/level_35.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L35_003A53C0 */
-extern void func_L35_003A4EA8(s32);
-extern void func_L35_003A5100(s32);
-extern void func_L35_003A5238(s32);
-/* Calls func_L35_003A4EA8, func_L35_003A5100 and func_L35_003A5238 on the same moby. */
-void func_L35_003A53C0(s32 moby) {
-    func_L35_003A4EA8(moby);
-    func_L35_003A5100(moby);
-    func_L35_003A5238(moby);
+extern void vidcomic_rocket_fire_trail(s32);
+extern void vidcomic_rocket_sparks(s32);
+extern void vidcomic_rocket_glow(s32);
+/* Calls `vidcomic_rocket_fire_trail`, `vidcomic_rocket_sparks` and `vidcomic_rocket_glow` on the same moby. */
+void vidcomic_rocket_trail_effects(s32 moby) {
+    vidcomic_rocket_fire_trail(moby);
+    vidcomic_rocket_sparks(moby);
+    vidcomic_rocket_glow(moby);
 }
 /* localdecomp:end func_L35_003A53C0 */

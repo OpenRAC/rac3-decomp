@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0063ED28 */
 typedef struct {
@@ -8,16 +9,16 @@ typedef struct {
     f32 b;
     f32 c;
     u8 pad[0xB0 - 0x10];
-} S_0063ED28;
+} MpHeroJointSpring;
 
 typedef struct {
     u8 pad[0x800];
-    S_0063ED28 s[12];
-} A_0063ED28;
+    MpHeroJointSpring s[12];
+} MpHeroJointSpringOwner;
 
 /* Sets up the hero's twelve joint springs: each one's joint number, moby slot, gain, damping and
    scale. */
-void func_L39_0063ED28(A_0063ED28 *hero) {
+void hero_joint_springs_init_mp(MpHeroJointSpringOwner *hero) {
     hero->s[0].id = 9;
     hero->s[0].x = 0;
     hero->s[0].a = 0;

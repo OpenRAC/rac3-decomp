@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/us/levels/level_05.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L05_003C63A8 (src/levels/shared/L05_003C4F88.c) */
 /* localdecomp:start func_L05_003C42B0 */
-struct V_3C42B0;
+struct MachineGunEnemyVars;
 typedef struct {
     u8 pad0[0x68];
-    struct V_3C42B0 *v68;
+    struct MachineGunEnemyVars *v68;
     u8 pad6C[0x10];
     s16 h7C;
-} O_3C42B0;
-typedef struct V_3C42B0 {
+} MachineGunEnemyMoby;
+typedef struct MachineGunEnemyVars {
     u8 pad0[0x30];
     f32 f30;
     s16 h34;
@@ -56,41 +58,41 @@ typedef struct V_3C42B0 {
     s32 w420;
     s32 w424;
     s16 h428;
-} V_3C42B0;
-extern s32 D_L05_001D673C;
-extern s32 D_L05_001DF740;
-extern s32 D_L05_001D67BC;
-extern vu0_v4 D_L05_001EA760;
+} MachineGunEnemyVars;
+extern s32 has_varying_gravity_us;
+extern s32 frame_counter_daxx_us;
+extern s32 machine_gun_enemy_kill_count_us;
+extern vu0_v4 collision_hit_point_us;
 extern void func_003BFC18(void *, void *, s32);
-extern void func_L01_0044E358(void *, void *, void *);
+extern void matrix_align_to_down(void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
+extern void moby_sounds_stop(void *, s32);
 
-s32 func_L05_003C42B0(u8 *o) {
-    V_3C42B0 *v = ((O_3C42B0 *)o)->v68;
+s32 machine_gun_enemy_init_us(u8 *o) {
+    MachineGunEnemyVars *v = ((MachineGunEnemyMoby *)o)->v68;
     vu0_v4 m[4];
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 m2[4];
 
-    ((O_3C42B0 *)o)->h7C = 0x7F;
-    if (D_L05_001D673C != 0) {
+    ((MachineGunEnemyMoby *)o)->h7C = 0x7F;
+    if (has_varying_gravity_us != 0) {
         *(s16 *)(o + 0x32) = 0xFF;
         *(u16 *)(o + 0x34) |= 0x100;
         func_003BFC18(o + 0x10, m, 0);
-        func_L01_0044E358(o + 0xC0, &m[0], &m[1]);
+        matrix_align_to_down(o + 0xC0, &m[0], &m[1]);
         func_00388830(&a, o + 0xE0, 0.5f);
         func_00388830(&b, o + 0xE0, -4.0f);
         vec_add_ba(&a, &a, o + 0x10);
         vec_add_ba(&b, &b, o + 0x10);
         if (func_003CE740(&a, &b, 2, o, 0) != 0) {
-            *(vu0_v4 *)(o + 0x10) = D_L05_001EA760;
+            *(vu0_v4 *)(o + 0x10) = collision_hit_point_us;
             func_003BFC18(o + 0x10, m2, 0);
-            func_L01_0044E358(o + 0xC0, &m2[0], &m2[1]);
+            matrix_align_to_down(o + 0xC0, &m2[0], &m2[1]);
         }
         v->h428 = 0;
     }
@@ -108,14 +110,14 @@ s32 func_L05_003C42B0(u8 *o) {
     v->f80 = 0.7853982f;
     v->fA0 = 0.34906584f;
     v->u9C.f = 0.0027222224f;
-    if (D_L05_001D673C != 0) {
+    if (has_varying_gravity_us != 0) {
         v->u9C.i = 0;
     }
     v->wA8 |= 4;
-    if (D_L05_001D673C == 0) {
+    if (has_varying_gravity_us == 0) {
         v->wA8 |= 0x14;
     }
-    func_L01_00458A70(o, 0.008333334f, 0.16666667f, 0.0069813174f, 0.20943953f);
+    walker_set_params(o, 0.008333334f, 0.16666667f, 0.0069813174f, 0.20943953f);
     v->b58 = 0x14;
     v->b5A = 0xE;
     if (v->h34 == 0) {
@@ -128,14 +130,14 @@ s32 func_L05_003C42B0(u8 *o) {
     v->b64 = 0;
     v->w420 = -1;
     v->f40 = 2.0f;
-    func_L01_00441FB8(o, 1, 0);
+    moby_set_state(o, 1, 0);
     if (o[0x43] != 0) {
         func_003BE4F0(o, 0, 0, 0);
     }
     if (v->w424 != 0) {
         *(s32 *)(o + 0x98) = 0;
         *(u16 *)(o + 0x34) = (*(u16 *)(o + 0x34) | 0x41) & 0xEFFF;
-        func_L01_004A6DF8(o, 1);
+        moby_sounds_stop(o, 1);
     }
     if (v->h428 != 0) {
         v->wA8 |= 4;
@@ -143,8 +145,8 @@ s32 func_L05_003C42B0(u8 *o) {
         v->f80 = 12.566371f;
         v->wA8 |= 1;
     }
-    if (D_L05_001DF740 == 0) {
-        D_L05_001D67BC = 0;
+    if (frame_counter_daxx_us == 0) {
+        machine_gun_enemy_kill_count_us = 0;
     }
     return 0;
 }

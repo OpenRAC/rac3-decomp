@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_00645998 */
 typedef struct {
@@ -10,7 +11,7 @@ typedef struct {
     u8 b6AD;
     u8 pad6AE[0x7B0 - 0x6AE];
     s32 w7B0[1];
-} G_00645998;
+} MpHeroHeardState;
 
 typedef struct {
     u8 pad00[0x1A14];
@@ -19,21 +20,21 @@ typedef struct {
     s32 *p2558;
 } P_00645998;
 
-extern G_00645998 D_001A5E50;
+extern MpHeroHeardState mp_network_state_us;
 
-/* Returns 1 when D_001A5E50 field 0x170 is set; otherwise, for non-null p returns 1 or tests
- * whether a difference of D_001A5E50 values is under 0x97, else 0. */
-s32 func_L39_00645998(P_00645998 *p) {
+/* Returns 1 when `mp_network_state_us` field 0x170 is set; otherwise, for non-null p returns 1 or tests
+ * whether a difference of `mp_network_state_us` values is under 0x97, else 0. */
+s32 mp_hero_is_connected_us(P_00645998 *p) {
     s32 r = 0;
     s32 t;
 
-    if (D_001A5E50.f170 != 0) {
+    if (mp_network_state_us.f170 != 0) {
         return 1;
     }
     if (p != 0) {
         r = 1;
         if (p->b1A14 == 0) {
-            t = D_001A5E50.f128 - D_001A5E50.w7B0[((u8 *)&D_001A5E50)[*p->p2558 + 0x6AD]];
+            t = mp_network_state_us.f128 - mp_network_state_us.w7B0[((u8 *)&mp_network_state_us)[*p->p2558 + 0x6AD]];
             r = t < 0x97;
         }
     }

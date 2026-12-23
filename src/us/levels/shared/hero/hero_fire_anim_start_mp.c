@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00621D60 (src/levels/shared/L39_00621D30.c) */
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_0061F5C0 */
 typedef struct {
@@ -14,19 +16,19 @@ typedef struct {
     u8 b20;
     s8 b21;
     u8 pad22[0x80 - 0x22];
-} E_00621D60;
+} HeroFireWeaponRow;
 
 typedef struct {
     u8 pad0[8];
     f32 f8;
-} N_00621D60;
+} HeroFireLayer;
 
 typedef struct {
     u8 pad0[0x474];
     s32 f474;
     s32 f478;
     u8 pad47C[0x748 - 0x47C];
-    N_00621D60 *f748[2];
+    HeroFireLayer *f748[2];
     s32 f750;
     s32 f754;
     u8 pad758[0x10A0 - 0x758];
@@ -49,31 +51,31 @@ typedef struct {
     s32 f2524;
     u8 pad2528[0x2580 - 0x2528];
     u8 b2580[1];
-} O_00621D60;
+} HeroFireStartState;
 
 typedef union {
     u32 w[2];
     u8 b[8];
 } B_00621D60;
 
-extern E_00621D60 D_L39_0049C950_0061F5C0[];
-extern u8 D_L39_004998A0[];
-extern s32 D_L39_00246268[] __attribute__((section(".sdata")));
+extern HeroFireWeaponRow D_L39_0049C950_0061F5C0[];
+extern u8 hero_value_decode_table_us[];
+extern s32 hero_anim_layer_points_us[] __attribute__((section(".sdata")));
 
-extern s32 func_L39_00646268(u8 *, s32);
+extern s32 hero_weapon_upgraded_mp(u8 *, s32);
 extern void func_L39_0061F590(void *);
-extern s32 func_L39_005B24C8(s32, s32);
-extern void func_L39_00628CD0(void *, s32, s32, s32, f32);
-extern void func_L01_00436C90(s32, void *);
-extern N_00621D60 *func_L39_005A8E28(s32, s32, void *, s32);
-extern void func_L01_00437108(s32, void *, s32, s32, s32, s32);
+extern s32 rand_int_mp_us(s32, s32);
+extern void hero_anim_set_mp(void *, s32, s32, s32, f32);
+extern void moby_anim_layer_free(s32, void *);
+extern HeroFireLayer *moby_anim_layer_add_mp(s32, s32, void *, s32);
+extern void moby_anim_layer_set(s32, void *, s32, s32, s32, s32);
 
-/* the weapon table entry of idx (its upgraded row when func_L39_00646268 says so) */
-static __inline__ E_00621D60 *ent_00621D60(O_00621D60 *o, s32 idx) {
-    if (func_L39_00646268((u8 *)o, idx)) {
-        return &D_L39_0049C950_0061F5C0[((E_00621D60 *)((u8 *)D_L39_0049C950_0061F5C0 + (idx << 7)))->b21];
+/* the weapon table entry of idx (its upgraded row when `hero_weapon_upgraded_mp` says so) */
+static __inline__ HeroFireWeaponRow *ent_00621D60(HeroFireStartState *o, s32 idx) {
+    if (hero_weapon_upgraded_mp((u8 *)o, idx)) {
+        return &D_L39_0049C950_0061F5C0[((HeroFireWeaponRow *)((u8 *)D_L39_0049C950_0061F5C0 + (idx << 7)))->b21];
     }
-    return (E_00621D60 *)((u8 *)D_L39_0049C950_0061F5C0 + (idx << 7));
+    return (HeroFireWeaponRow *)((u8 *)D_L39_0049C950_0061F5C0 + (idx << 7));
 }
 
 static __inline__ u32 Dec_00621D60(u8 *p) {
@@ -94,7 +96,7 @@ static __inline__ u32 Dec_00621D60(u8 *p) {
         kk = ((s32)p - n) & 7;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004998A0[m + ((kk + i) & 7) * 255];
+            *d++ = hero_value_decode_table_us[m + ((kk + i) & 7) * 255];
         }
         buf.w[0] ^= (u32)p;
         buf.w[1] ^= buf.w[0];
@@ -116,7 +118,7 @@ static __inline__ u32 DecB_00621D60(u8 *p) {
         u8 *d = buf.b;
         s32 i;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004998A0[m + ((kk + i) & 7) * 255];
+            *d++ = hero_value_decode_table_us[m + ((kk + i) & 7) * 255];
         }
         buf.w[0] ^= (u32)p;
         buf.w[1] ^= buf.w[0];
@@ -140,7 +142,7 @@ static __inline__ u32 DecC_00621D60(u8 *p2) {
         u8 *d = buf.b;
         s32 i;
         for (i = 0; i < 24; i += 3) {
-            *d++ = D_L39_004998A0[m + ((kk + i) & 7) * 255];
+            *d++ = hero_value_decode_table_us[m + ((kk + i) & 7) * 255];
         }
         aa = buf.w[0] ^ (u32)p2;
         bb = buf.w[1] ^ aa;
@@ -151,8 +153,8 @@ static __inline__ u32 DecC_00621D60(u8 *p2) {
     return r;
 }
 
-void func_L39_0061F5C0(void *self, s32 idx) {
-    O_00621D60 *o = self;
+void hero_fire_anim_start_mp(void *self, s32 idx) {
+    HeroFireStartState *o = self;
     s32 stk;
     s32 x;
     s32 z;
@@ -198,39 +200,39 @@ void func_L39_0061F5C0(void *self, s32 idx) {
         b = 11;
     }
     func_L39_0061F590(o);
-    o->f10A0 = func_L39_005B24C8(0x5A, 0x78);
+    o->f10A0 = rand_int_mp_us(0x5A, 0x78);
     z = DecB_00621D60((u8 *)o + 0x19E6);
     if (z == 0 && o->b1A08 == 0 && o->b24FD == 0) {
         o->f2448 = h12;
-        func_L39_00628CD0(o, h12, stk, 0, (f32)a);
+        hero_anim_set_mp(o, h12, stk, 0, (f32)a);
         o->f754 = 1;
         return;
     }
     if (h14 == -1) {
         for (k = 0; k < 2; k++) {
             if (o->f748[k] != 0) {
-                func_L01_00436C90(o->f2524, &o->f748[k]);
+                moby_anim_layer_free(o->f2524, &o->f748[k]);
             }
         }
         return;
     }
     for (k = 0; k < 2; k++) {
-        N_00621D60 *q;
+        HeroFireLayer *q;
         if (k == 1) {
             if ((DecC_00621D60(&o->b1A17) ^ 2) != 0) {
                 return;
             }
         }
         if (o->f748[k] != 0) {
-            func_L01_00436C90(o->f2524, &o->f748[k]);
+            moby_anim_layer_free(o->f2524, &o->f748[k]);
         }
-        q = func_L39_005A8E28(o->f2524, D_L39_00246268[k], &o->b2580[k * 0x3C0], 0x3C0);
+        q = moby_anim_layer_add_mp(o->f2524, hero_anim_layer_points_us[k], &o->b2580[k * 0x3C0], 0x3C0);
         o->f748[k] = q;
         if (q != 0) {
             o->f2448 = h14;
             o->f754 = 0;
             q->f8 = 1.0f;
-            func_L01_00437108(o->f2524, q, o->f2448, 0, b, 1);
+            moby_anim_layer_set(o->f2524, q, o->f2448, 0, b, 1);
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0056F368 (src/levels/shared/L39_0056F368.c). */
 /* localdecomp:start func_L39_0056E670 */
@@ -13,7 +14,7 @@ typedef struct {
     u8 pad74[0x20];
     s32 idx;
     f32 unk98;
-} Moby_0056F368;
+} MpFollowCameraObject;
 
 typedef struct {
     u8 pad0[0x1C0];
@@ -21,17 +22,17 @@ typedef struct {
     u8 pad1D0[0x410 - 0x1D0];
     vu0_v4 unk410;
     u8 pad420[0x460 - 0x420];
-} Cam_0056F368;
+} MpFollowCameraCarryView;
 
 typedef struct {
     u8 pad0[0xA4];
     u8 unkA4[1];
-} G_0056F368;
+} CameraSpeedSelections;
 
-extern G_0056F368 D_001A5990;
-extern s32 D_001A5B10[][8];
+extern CameraSpeedSelections mp_player_settings_us;
+extern s32 net_camera_speeds_us[][8];
 extern f32 D_L39_00242518_0056F368[] __attribute__((section(".sdata")));
-extern Cam_0056F368 D_L39_0024DF80_0056F368[];
+extern MpFollowCameraCarryView D_L39_0024DF80_0056F368[];
 extern s32 D_L39_00242B3C_0056F368;
 __asm__(".extern D_L39_00242B3C_0056F368, 16");
 extern s32 D_L39_0024B790_0056F368;
@@ -41,19 +42,19 @@ __asm__(".extern D_L39_0024B794_0056F368, 4");
 extern f32 D_L39_0024B7FC_0056F368;
 __asm__(".extern D_L39_0024B7FC_0056F368, 4");
 
-extern void func_003BF2A0(void *, Moby_0056F368 *);
-extern u8 *func_L39_006197C0(s32);
+extern void func_003BF2A0(void *, MpFollowCameraObject *);
+extern u8 *hero_local_get(s32);
 extern f32 func_00389380(f32, f32);
-extern void func_L01_003E2790(Moby_0056F368 *, void *);
-extern void func_L39_0056A3A8(Moby_0056F368 *);
-extern void func_L39_00569AF8(Moby_0056F368 *);
-extern void func_L01_003E87B0(Moby_0056F368 *);
-extern void func_U_L01_003E4008(Moby_0056F368 *);
+extern void camera_platform_ride_us(MpFollowCameraObject *, void *);
+extern void camera_follow_settings_mp(MpFollowCameraObject *);
+extern void camera_follow_update_mp(MpFollowCameraObject *);
+extern void camera_follow_arm_update(MpFollowCameraObject *);
+extern void func_U_L01_003E4008(MpFollowCameraObject *);
 extern void func_00388F90(void *, void *, void *, f32);
 extern void func_003890F8(void *, void *);
-extern void func_00388E58(Moby_0056F368 *, void *);
+extern void func_00388E58(MpFollowCameraObject *, void *);
 
-void func_L39_0056E670(Moby_0056F368 *m)
+void func_L39_0056E670(MpFollowCameraObject *m)
 {
     vu0_v4 q0;
     vu0_v4 q1;
@@ -69,9 +70,9 @@ void func_L39_0056E670(Moby_0056F368 *m)
 
     p = m->unk70 + 0x60;
     func_003BF2A0(&q0, m);
-    i = *(s32 *)(func_L39_006197C0(m->idx) + 0x2544);
+    i = *(s32 *)(hero_local_get(m->idx) + 0x2544);
     D_L39_00242518_0056F368[m->idx] =
-        ((f32)D_001A5B10[D_001A5990.unkA4[i]][i] / 100.0f) * 0.0567232035f + 0.021816615f;
+        ((f32)net_camera_speeds_us[mp_player_settings_us.unkA4[i]][i] / 100.0f) * 0.0567232035f + 0.021816615f;
     src = &D_L39_0024DF80_0056F368[m->idx].unk1C0;
     pos = *src;
     d = pos.z - m->unk98;
@@ -97,10 +98,10 @@ void func_L39_0056E670(Moby_0056F368 *m)
         f = 0.0f;
     }
     v.w = func_00389380(f, D_L39_0024DF80_0056F368[m->idx].unk410.w);
-    func_L01_003E2790(m, &v);
-    func_L39_0056A3A8(m);
-    func_L39_00569AF8(m);
-    func_L01_003E87B0(m);
+    camera_platform_ride_us(m, &v);
+    camera_follow_settings_mp(m);
+    camera_follow_update_mp(m);
+    camera_follow_arm_update(m);
     func_U_L01_003E4008(m);
     if ((s8)p[0x10F] > 0) {
         p[0x10F]--;

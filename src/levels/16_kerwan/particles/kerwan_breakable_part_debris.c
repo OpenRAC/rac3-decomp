@@ -1,13 +1,16 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_16.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L16_003E2B18 */
 typedef int u128_t __attribute__((mode(TI)));
 
-void func_L16_003E2C28(u8 *, u128_t *, s32);
+void kerwan_breakable_pieces_throw(u8 *, u128_t *, s32);
 
 /* Throws pieces from one of three fixed offsets on the moby, chosen by an index from 1 to 3. */
-void func_L16_003E2B18(void *moby, s32 index) {
+void kerwan_breakable_part_debris(void *moby, s32 index) {
     vu0_v4 point;
     vu0_v4 offsets[3];
 
@@ -32,23 +35,23 @@ void func_L16_003E2B18(void *moby, s32 index) {
     if (index == 3) {
         vec_add_ba(&point, (u8 *)moby + 0x10, &offsets[2]);
     }
-    func_L16_003E2C28(moby, (u128_t *)&point, 7);
+    kerwan_breakable_pieces_throw(moby, (u128_t *)&point, 7);
 }
 /* localdecomp:end func_L16_003E2B18 */
 
 /* localdecomp:start func_L16_003E2C28 */
 
-void func_L16_003E2518(u8 *, u128_t *, s32, s32, s32, s32, s32, f32, f32);
+void kerwan_breakable_flutter_pieces_throw(u8 *, u128_t *, s32, s32, s32, s32, s32, f32, f32);
 
 /* Throws the given number of pieces of kinds 0x68 and 0x69 from half a unit above a point. */
-void func_L16_003E2C28(u8 *moby, u128_t *point, s32 count) {
+void kerwan_breakable_pieces_throw(u8 *moby, u128_t *point, s32 count) {
     u128_t raised;
     f32 *fp;
 
     raised = *point;
     fp = (f32 *)&raised;
     fp[2] = fp[2] + 0.5f;
-    func_L16_003E2518(moby, &raised, 0x68, 0x69, count, 0, 2, 1.0f, 0.6f);
+    kerwan_breakable_flutter_pieces_throw(moby, &raised, 0x68, 0x69, count, 0, 2, 1.0f, 0.6f);
 }
 /* localdecomp:end func_L16_003E2C28 */
 
@@ -57,16 +60,16 @@ void func_L16_003E2C28(u8 *moby, u128_t *point, s32 count) {
 #include "vu0.h"
 
 
-extern void func_L01_00443B88(f32 *, f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382468(s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-extern u8 *D_L16_002206D8[];
+extern void vec_random_direction_length(f32 *, f32, f32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 *kerwan_particle_texture_lists[];
 
 /* Spawns two dust or smoke sprites drifting upward from the point's x and y, at 1.179 above the
    object's height. */
-void func_L16_003E2C88(u8 *moby, u128_t *point)
+void kerwan_breakable_dust(u8 *moby, u128_t *point)
 {
     f32 velocity[4];
     f32 pos[4];
@@ -78,14 +81,14 @@ void func_L16_003E2C88(u8 *moby, u128_t *point)
     *(u128_t *)pos = *point;
     pos[2] = *(f32 *)(moby + 0x18) + 1.179f;
     for (i = 1; i >= 0; i--) {
-        func_L01_00443B88(velocity, 0.040000003f, 0.07000001f);
+        vec_random_direction_length(velocity, 0.040000003f, 0.07000001f);
         f20 = fabs_asm(velocity[2]);
-        velocity[2] = f20 + func_003824E0(1.0f, 2.5f) * 0.020000001f;
-        f20 = func_003824E0(0.08f, 0.14f);
-        a2 = (func_00382498(0x5A, 0x96) * 5 + 2) / 6;
-        particle = func_L01_004713C8(pos, velocity, a2, 0x827770, -1, 0x7F, 0x7F, f20 * 210000.0f, f20 * 210000.0f, 0.0038400004f, 0);
+        velocity[2] = f20 + rand_range(1.0f, 2.5f) * 0.020000001f;
+        f20 = rand_range(0.08f, 0.14f);
+        a2 = (rand_int(0x5A, 0x96) * 5 + 2) / 6;
+        particle = particle_spawn_sprite(pos, velocity, a2, 0x827770, -1, 0x7F, 0x7F, f20 * 210000.0f, f20 * 210000.0f, 0.0038400004f, 0);
         if (particle != 0) {
-            particle[2] = D_L16_002206D8[0x61][func_00382468(3) + 0xA];
+            particle[2] = kerwan_particle_texture_lists[0x61][rand_below(3) + 0xA];
             particle[3] = 0x44;
         }
     }
@@ -93,18 +96,18 @@ void func_L16_003E2C88(u8 *moby, u128_t *point)
 /* localdecomp:end func_L16_003E2C88 */
 
 /* localdecomp:start func_L16_003E2E30 */
-extern u8 D_002206D8[];
+extern u8 particle_type_texture_lists[];
 extern s32 D_001DF3C0_sda;
 __asm__(".extern D_001DF3C0_sda, 4");
-extern void func_L01_00443B88(f32 *, f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382468(s32);
-extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern void vec_random_direction_length(f32 *, f32, f32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Spawns one large spinning sprite and twenty small ones with random upward velocities at the
    point, 1.179 above the object's height. */
-void func_L16_003E2E30(u8 *moby, u128_t *point) {
+void kerwan_breakable_sparks(u8 *moby, u128_t *point) {
     f32 velocity[4];
     vu0_v4 pos;
     u8 *particle;
@@ -112,23 +115,23 @@ void func_L16_003E2E30(u8 *moby, u128_t *point) {
 
     *(u128_t *)&pos = *point;
     pos.z = *(f32 *)(moby + 0x18) + 1.179f;
-    func_L01_00443B88(velocity, 0.0300000012f, 0.0500000045f);
-    velocity[2] = fabs_asm(velocity[2]) + func_003824E0(0.7f, 1.5f) * 0.020000001f;
-    particle = func_L01_00475C60(&pos, velocity, (func_00382498(0x5A, 0x96) * 5 + 2) / 6, -1, D_001DF3C0_sda,
+    vec_random_direction_length(velocity, 0.0300000012f, 0.0500000045f);
+    velocity[2] = fabs_asm(velocity[2]) + rand_range(0.7f, 1.5f) * 0.020000001f;
+    particle = particle_spawn_spinning_sprite(&pos, velocity, (rand_int(0x5A, 0x96) * 5 + 2) / 6, -1, D_001DF3C0_sda,
                           D_001DF3C0_sda & 0xFFFFFF, 16800.0f, 16800.0f, 5.6f, 0);
     if (particle != 0) {
-        particle[2] = (*(u8 **)(D_002206D8 + 0x184))[func_00382468(3) + 0xA];
+        particle[2] = (*(u8 **)(particle_type_texture_lists + 0x184))[rand_below(3) + 0xA];
         particle[3] = 0x44;
     }
     for (i = 0; i < 20; i++) {
         u8 *spark;
 
-        func_L01_00443B88(velocity, 0.004f, 0.007f);
-        velocity[2] = fabs_asm(velocity[2]) + func_003824E0(0.3f, 1.1f) * 0.020000001f;
-        spark = func_L01_00475C60(&pos, velocity, 0x32, -1, D_001DF3C0_sda, D_001DF3C0_sda & 0xFFFFFF, 25200.0f, 48300.0f,
+        vec_random_direction_length(velocity, 0.004f, 0.007f);
+        velocity[2] = fabs_asm(velocity[2]) + rand_range(0.3f, 1.1f) * 0.020000001f;
+        spark = particle_spawn_spinning_sprite(&pos, velocity, 0x32, -1, D_001DF3C0_sda, D_001DF3C0_sda & 0xFFFFFF, 25200.0f, 48300.0f,
                               0.0f, 0);
         if (spark != 0) {
-            u8 *g = D_002206D8;
+            u8 *g = particle_type_texture_lists;
 
             spark[2] = **(u8 **)(g + 0x10);
             spark[3] = 0x44;
@@ -138,14 +141,14 @@ void func_L16_003E2E30(u8 *moby, u128_t *point) {
 /* localdecomp:end func_L16_003E2E30 */
 
 /* localdecomp:start func_L16_003E3068 */
-extern void func_L16_003E2B18(void *, s32);
+extern void kerwan_breakable_part_debris(void *, s32);
 
 /* Removes one breakable part: clears its bit in the moby's part mask, lowers the remaining part
    count and throws pieces for it. */
-void func_L16_003E3068(char *moby, int part)
+void kerwan_breakable_part_remove(char *moby, int part)
 {
     *(unsigned short *)(moby + 0x7C) &= ~(1 << part);
     (*(unsigned short **)(moby + 0x68))[0x36 / 2]--;
-    func_L16_003E2B18(moby, part);
+    kerwan_breakable_part_debris(moby, part);
 }
 /* localdecomp:end func_L16_003E3068 */

@@ -1,54 +1,59 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_03.h"
+#include "names/levels/level_07.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/07_annihilation_nation/enemies/enemy_group_kill.h"
 
-typedef struct S_L07_00331EE8 {
+typedef struct ArenaChallengeBossView {
     s32 f0;
     s32 f4;
     s32 f8;
     s32 fC;
-} S_L07_00331EE8;
+} ArenaChallengeBossView;
 
 /* localdecomp:start func_L07_003315B0 */
-extern int *func_L07_00333918(void *);
-extern void func_L01_004443E8(void *, int, int);
-extern s32 func_L07_00333D40(void *, void *);
+extern int *enemy_group_block(void *);
+extern void moby_killed(void *, int, int);
+extern s32 arena_call_moby_callback(void *, void *);
 /* Kills an arena enemy with moby_killed (no hit flags, up to 3 bolt coins), then runs the
    removal callback in its group block. */
-void func_L07_003315B0(void *moby) {
-    int *block = func_L07_00333918(moby);
-    func_L01_004443E8(moby, 0, 3);
-    func_L07_00333D40((void *)block[2], moby);
+void enemy_group_kill(void *moby) {
+    int *block = enemy_group_block(moby);
+    moby_killed(moby, 0, 3);
+    arena_call_moby_callback((void *)block[2], moby);
 }
 /* localdecomp:end func_L07_003315B0 */
 
 /* localdecomp:start func_L07_00331600 */
 #include "vu0.h"
-typedef struct { u8 pad[0x1C]; s32 groups[7]; s32 single[3]; } Vars_00331600;
-extern u16 *D_L07_0021C020[];
-extern s32 D_L07_001DF458;
-extern u8 *D_L07_001DF41C;
+typedef struct { u8 pad[0x1C]; s32 groups[7]; s32 single[3]; } ArenaAliveCheckVars;
+extern u16 *annihilation_group_members[];
+extern s32 annihilation_last_group_id;
+extern u8 *annihilation_moby_base;
 /* Returns 1 while any arena enemy is still alive. A live enemy more than 40 above or below the
    controller, or about 56.5 units away across the ground, is killed as a stray. */
-s32 func_L07_00331600(u8 *controller) {
-    extern void func_L07_003315B0(void *a);
-    extern f32 func_L01_0040E570(void *, void *);
-    Vars_00331600 *pvars = *(Vars_00331600 **)(controller + 0x68);
+s32 arena_enemies_alive(u8 *controller) {
+    extern void enemy_group_kill(void *a);
+    extern f32 dist2_xy(void *, void *);
+    ArenaAliveCheckVars *pvars = *(ArenaAliveCheckVars **)(controller + 0x68);
     s32 any_alive = 0;
     s32 i;
 
     for (i = 0; i < 7;) {
         s32 next = i + 1;
         if ((u32)(i - 3) >= 2) {
-            u16 *p = D_L07_0021C020[pvars->groups[i]];
-            while ((pvars->groups[i] & 0xFF) != 0xFF && pvars->groups[i] <= D_L07_001DF458 && p) {
+            u16 *p = annihilation_group_members[pvars->groups[i]];
+            while ((pvars->groups[i] & 0xFF) != 0xFF && pvars->groups[i] <= annihilation_last_group_id && p) {
                 u8 *moby;
-                if ((s16)p[-1] < 0 && p != D_L07_0021C020[pvars->groups[i]]) break;
-                moby = D_L07_001DF41C + ((*p & 0x7FFF) << 8);
+                if ((s16)p[-1] < 0 && p != annihilation_group_members[pvars->groups[i]]) break;
+                moby = annihilation_moby_base + ((*p & 0x7FFF) << 8);
                 if (moby == 0) break;
                 if (moby[0x20] != 1) {
                     any_alive = 1;
                     if (fabs_asm(*(f32 *)(controller + 0x18) - *(f32 *)(moby + 0x18)) > 40.0f ||
-                        func_L01_0040E570(controller + 0x10, moby + 0x10) > 3192.25f) {
-                        func_L07_003315B0(moby);
+                        dist2_xy(controller + 0x10, moby + 0x10) > 3192.25f) {
+                        enemy_group_kill(moby);
                     }
                 }
                 p++;
@@ -61,12 +66,12 @@ s32 func_L07_00331600(u8 *controller) {
     s32 count;
     count = 2;
     do {
-        u8 *moby = D_L07_001DF41C + (*lone_enemy << 8);
+        u8 *moby = annihilation_moby_base + (*lone_enemy << 8);
         if (moby[0x20] != one) {
             any_alive = 1;
             if (fabs_asm(*(f32 *)(controller + 0x18) - *(f32 *)(moby + 0x18)) > 40.0f ||
-                func_L01_0040E570(controller + 0x10, moby + 0x10) > 3192.25f) {
-                func_L07_003315B0(moby);
+                dist2_xy(controller + 0x10, moby + 0x10) > 3192.25f) {
+                enemy_group_kill(moby);
             }
         }
         lone_enemy++;
@@ -77,30 +82,30 @@ s32 func_L07_00331600(u8 *controller) {
 /* localdecomp:end func_L07_00331600 */
 
 /* localdecomp:start func_L07_00331890 */
-void func_L03_0032ED88(s32);
-void func_L07_003318D8(s32);
-void func_L07_00331908();
-void func_L07_00331B10(s32);
-void func_L07_00332298(s32);
+void challenge_reset_spawners(s32);
+void arena_tracked_mobys_clear(s32);
+void arena_enemies_remove_all();
+void arena_spawners_reset(s32);
+void arena_obstacles_reset(s32);
 
 /* Resets the arena: removes its enemies, resets the spawners and obstacles and clears the two
    tracked-moby slots. */
-void func_L07_00331890(s32 controller) {
-    func_L07_00331908();
-    func_L07_00331B10(controller);
-    func_L03_0032ED88(controller);
-    func_L07_00332298(controller);
-    func_L07_003318D8(controller);
+void arena_reset(s32 controller) {
+    arena_enemies_remove_all();
+    arena_spawners_reset(controller);
+    challenge_reset_spawners(controller);
+    arena_obstacles_reset(controller);
+    arena_tracked_mobys_clear(controller);
 }
 /* localdecomp:end func_L07_00331890 */
 
 /* localdecomp:start func_L07_003318D8 */
-extern s32 D_L07_001DF600;
+extern s32 arena_tracked_mobys;
 
-/* Clears the two tracked-moby slots at D_L07_001DF600 and their count in pvars. */
-void func_L07_003318D8(s32 controller) {
+/* Clears the two tracked-moby slots at `arena_tracked_mobys` and their count in pvars. */
+void arena_tracked_mobys_clear(s32 controller) {
     u8 *pvars = *(u8 **)((u8 *)controller + 0x68);
-    s32 *slot = &D_L07_001DF600;
+    s32 *slot = &arena_tracked_mobys;
     s32 i;
 
     for (i = 1; i >= 0; i--) {
@@ -114,15 +119,15 @@ void func_L07_003318D8(s32 controller) {
 /* localdecomp:end func_L07_003318D8 */
 
 /* localdecomp:start func_L07_00331908 */
-extern void func_L07_003319C8(void *, s32);
-extern int *func_L07_00333918(void *);
-extern s32 func_L07_00333D40(void *, void *);
-extern u8 *D_L07_001DF41C;
+extern void arena_enemy_group_remove(void *, s32);
+extern int *enemy_group_block(void *);
+extern s32 arena_call_moby_callback(void *, void *);
+extern u8 *annihilation_moby_base;
 __asm__(".extern D_L07_001DF41C, 16");
 
 /* Removes every arena enemy: each enemy group, then the three lone enemies in moby state 2 or
    higher. */
-void func_L07_00331908(u8 *controller) {
+void arena_enemies_remove_all(u8 *controller) {
     s32 i;
     s32 k;
     s32 *lone_enemy;
@@ -132,14 +137,14 @@ void func_L07_00331908(u8 *controller) {
     pvars = *(u8 **)(controller + 0x68);
     for (i = 0; i < 7; i++) {
         if ((u32)(i - 3) >= 2) {
-            func_L07_003319C8(controller, i);
+            arena_enemy_group_remove(controller, i);
         }
     }
     lone_enemy = (s32 *)(pvars + 0x38);
     for (k = 2; k >= 0; k--) {
-        moby = D_L07_001DF41C + (*lone_enemy++ << 8);
+        moby = annihilation_moby_base + (*lone_enemy++ << 8);
         if (moby[0x20] >= 2) {
-            func_L07_00333D40((void *)func_L07_00333918(moby)[2], moby);
+            arena_call_moby_callback((void *)enemy_group_block(moby)[2], moby);
         }
     }
 }
@@ -149,34 +154,34 @@ void func_L07_00331908(u8 *controller) {
 typedef struct {
     u8 pad0[0x1C];
     s32 ids[7];
-} Grp_003319C8;
+} ArenaEnemyGroupIds;
 
 /* localdecomp:start func_L07_003319C8 */
-extern u16 *D_L07_0021C020[];
-extern s32 D_L07_001DF458;
-extern u8 *D_L07_001DF41C;
+extern u16 *annihilation_group_members[];
+extern s32 annihilation_last_group_id;
+extern u8 *annihilation_moby_base;
 __asm__(".extern D_L07_001DF41C, 16");
-extern int *func_L07_00333918(void *);
-extern s32 func_L07_00333D40(void *, void *);
+extern int *enemy_group_block(void *);
+extern s32 arena_call_moby_callback(void *, void *);
 
 /* Runs the removal callback of every member, in moby state 2 or higher, of the controller's
    enemy group i. */
-void func_L07_003319C8(void *controller, s32 group) {
-    Grp_003319C8 *pvars = *(Grp_003319C8 **)((u8 *)controller + 0x68);
+void arena_enemy_group_remove(void *controller, s32 group) {
+    ArenaEnemyGroupIds *pvars = *(ArenaEnemyGroupIds **)((u8 *)controller + 0x68);
     u16 *member;
     u8 *moby;
 
-    member = D_L07_0021C020[pvars->ids[group]];
-    while ((pvars->ids[group] & 0xFF) != 0xFF && pvars->ids[group] <= D_L07_001DF458 && member != 0) {
-        if ((s16)member[-1] < 0 && member != D_L07_0021C020[pvars->ids[group]]) {
+    member = annihilation_group_members[pvars->ids[group]];
+    while ((pvars->ids[group] & 0xFF) != 0xFF && pvars->ids[group] <= annihilation_last_group_id && member != 0) {
+        if ((s16)member[-1] < 0 && member != annihilation_group_members[pvars->ids[group]]) {
             break;
         }
-        moby = D_L07_001DF41C + ((*member & 0x7FFF) << 8);
+        moby = annihilation_moby_base + ((*member & 0x7FFF) << 8);
         if (moby == 0) {
             break;
         }
         if (moby[0x20] >= 2) {
-            func_L07_00333D40((void *)func_L07_00333918(moby)[2], moby);
+            arena_call_moby_callback((void *)enemy_group_block(moby)[2], moby);
         }
         member++;
     }
@@ -185,47 +190,47 @@ void func_L07_003319C8(void *controller, s32 group) {
 /* localdecomp:end func_L07_003319C8 */
 
 /* localdecomp:start func_L07_00331B10 */
-extern s32 func_L07_00333B68(void *);
-extern s32 func_L07_00333D40(void *, void *);
-extern u8 *D_L07_001DF41C;
+extern s32 arena_spawner_block(void *);
+extern s32 arena_call_moby_callback(void *, void *);
+extern u8 *annihilation_moby_base;
 __asm__(".extern D_L07_001DF41C, 16");
 
 /* Runs the reset callback of all seven enemy spawners. */
-void func_L07_00331B10(s32 controller) {
+void arena_spawners_reset(s32 controller) {
     s32 *pvars = *(s32 **)(controller + 0x68);
     s32 *spawner = pvars;
     u8 *moby;
     s32 k;
 
     for (k = 5; k >= 0; k--) {
-        moby = D_L07_001DF41C;
+        moby = annihilation_moby_base;
         moby += *spawner++ << 8;
-        func_L07_00333D40(*(void **)(func_L07_00333B68(moby) + 4), moby);
+        arena_call_moby_callback(*(void **)(arena_spawner_block(moby) + 4), moby);
     }
-    moby = D_L07_001DF41C;
+    moby = annihilation_moby_base;
     moby += pvars[6] << 8;
-    func_L07_00333D40(*(void **)(func_L07_00333B68(moby) + 4), moby);
+    arena_call_moby_callback(*(void **)(arena_spawner_block(moby) + 4), moby);
 }
 /* localdecomp:end func_L07_00331B10 */
 
 /* localdecomp:start func_L07_00331BB0 */
-extern S_L07_00331EE8 D_L07_002B0D40[];
-extern u8 *D_L07_001DF41C;
+extern ArenaChallengeBossView arena_challenge_table[];
+extern u8 *annihilation_moby_base;
 extern void *func_0011A264(void *, s32, s32);
-extern s32 func_L07_003343E8(s32);
-extern void func_L07_00334318(void *, s32 *, s32 *);
-extern s32 func_L07_00333B68(void *);
-extern s32 func_00382468(s32);
-extern s32 func_L07_00333D70(u8 *, s32, s32, s32);
-extern s32 func_L07_00333D40(void *, void *);
+extern s32 arena_wave_type_group(s32);
+extern void arena_first_spawner_pick(void *, s32 *, s32 *);
+extern s32 arena_spawner_block(void *);
+extern s32 rand_below(s32);
+extern s32 arena_pick_weighted(u8 *, s32, s32, s32);
+extern s32 arena_call_moby_callback(void *, void *);
 
-typedef struct { s32 f0; s32 f4; void *f8; u8 got[7]; } V_00331BB0;
+typedef struct { s32 f0; s32 f4; void *f8; u8 got[7]; } ArenaSpawnerBlock;
 
 /* Splits the round's enemy counts (seven types) over idle spawners, using a quarter of the
    larger total (rounded up) per spawner. Starts at the spawner nearest the camera's view and
    alternates to either side, picking types at random in proportion to what is left, then starts
    each spawner. */
-void func_L07_00331BB0(void *controller) {
+void arena_wave_spawn(void *controller) {
     s32 left[2];
     u8 type_counts[7];
     s32 quotient[2];
@@ -237,13 +242,13 @@ void func_L07_00331BB0(void *controller) {
     s32 empty = 1;
     s32 i, j, k, share, type, spawner_count;
     u8 *moby;
-    V_00331BB0 *spawner_block;
-    wave = (u8 *)D_L07_002B0D40[pvars[0x9E]].f4 + pvars[0x9F] * 12;
+    ArenaSpawnerBlock *spawner_block;
+    wave = (u8 *)arena_challenge_table[pvars[0x9E]].f4 + pvars[0x9F] * 12;
     func_0011A264(left, 0, 8);
     wave += 2;
     for (i = 0; i < 7; i++) {
         type_counts[i] = wave[i];
-        left[func_L07_003343E8(i)] += wave[i];
+        left[arena_wave_type_group(i)] += wave[i];
         if (type_counts[i]) empty = 0;
     }
     if (empty) return;
@@ -253,20 +258,20 @@ void func_L07_00331BB0(void *controller) {
         quotient[k] = left[k] / spawner_count;
         remainder[k] = left[k] % spawner_count;
     }
-    func_L07_00334318(controller, &spawner, &direction);
+    arena_first_spawner_pick(controller, &spawner, &direction);
     for (pass = 1; (left[0] > 0 || left[1] > 0) && pass < 6; pass++) {
-        moby = D_L07_001DF41C + (*(s32 *)(pvars + (spawner << 2)) << 8);
+        moby = annihilation_moby_base + (*(s32 *)(pvars + (spawner << 2)) << 8);
         if (moby[0x20] == 1) {
-            spawner_block = (V_00331BB0 *)func_L07_00333B68(moby);
+            spawner_block = (ArenaSpawnerBlock *)arena_spawner_block(moby);
             for (i = 0; i < 2; i++) {
                 share = quotient[i];
                 if (remainder[i] > 0) { share++; remainder[i]--; }
                 for (j = 0; j < share; j++) {
-                    s32 roll = func_00382468(left[i]);
+                    s32 roll = rand_below(left[i]);
                     if (i == 1) {
-                        type = func_L07_00333D70(type_counts, roll, 1, 6);
+                        type = arena_pick_weighted(type_counts, roll, 1, 6);
                     } else {
-                        type = func_L07_00333D70(type_counts, roll, 6, 0);
+                        type = arena_pick_weighted(type_counts, roll, 6, 0);
                     }
                     if (type != -1) {
                         spawner_block->got[type]++;
@@ -275,7 +280,7 @@ void func_L07_00331BB0(void *controller) {
                     }
                 }
             }
-            func_L07_00333D40(spawner_block->f8, moby);
+            arena_call_moby_callback(spawner_block->f8, moby);
         }
         spawner += pass * direction;
         if (spawner < 0) spawner += 6;
@@ -286,14 +291,14 @@ void func_L07_00331BB0(void *controller) {
 /* localdecomp:end func_L07_00331BB0 */
 
 /* localdecomp:start func_L07_00331EE8 */
-extern S_L07_00331EE8 D_L07_002B0D40[];
-extern s32 D_001DF41C;
-extern s32 func_L07_00333B68(void *);
-extern s32 func_L07_00333D40(void *, void *);
+extern ArenaChallengeBossView arena_challenge_table[];
+extern s32 level_moby_base;
+extern s32 arena_spawner_block(void *);
+extern s32 arena_call_moby_callback(void *, void *);
 
 /* If the round's record has a boss, flags the first of the three kinds in the seventh spawner
    and starts it. */
-s32 func_L07_00331EE8(void *controller) {
+s32 arena_boss_spawn(void *controller) {
     s32 i;
     u8 *bosses;
     s32 challenge;
@@ -303,13 +308,13 @@ s32 func_L07_00331EE8(void *controller) {
 
     pvars = *(void **)((u8 *)controller + 0x68);
     challenge = *(u8 *)((u8 *)pvars + 0x9E);
-    bosses = (u8 *)(D_L07_002B0D40[challenge].f4) + (*(u8 *)((u8 *)pvars + 0x9F) * 12) + 9;
+    bosses = (u8 *)(arena_challenge_table[challenge].f4) + (*(u8 *)((u8 *)pvars + 0x9F) * 12) + 9;
     for (i = 0; i < 3; i++) {
         if (bosses[i] != 0) {
-            spawner = (u8 *)D_001DF41C + (*(s32 *)((u8 *)pvars + 0x18) << 8);
-            block = func_L07_00333B68(spawner);
+            spawner = (u8 *)level_moby_base + (*(s32 *)((u8 *)pvars + 0x18) << 8);
+            block = arena_spawner_block(spawner);
             *((u8 *)block + i + 0x13) = 1;
-            return func_L07_00333D40((void *)*(s32 *)((u8 *)block + 8), spawner);
+            return arena_call_moby_callback((void *)*(s32 *)((u8 *)block + 8), spawner);
         }
     }
     return (s32)(bosses + i);
@@ -317,30 +322,30 @@ s32 func_L07_00331EE8(void *controller) {
 /* localdecomp:end func_L07_00331EE8 */
 
 /* localdecomp:start func_L07_00331FA0 */
-extern s32 D_L07_001DF41C_00331FA0;
+extern s32 annihilation_moby_base_00331FA0;
 __asm__(".extern D_L07_001DF41C_00331FA0, 16");
-extern s32 func_L07_00331FF0(u8 *);
+extern s32 arena_first_six_spawners_busy(u8 *);
 
 /* Returns 1 while any of the seven spawners is busy (not in moby state 1). */
-s32 func_L07_00331FA0(void *controller) {
+s32 arena_spawners_busy(void *controller) {
     u8 *pvars = *(u8 **)((u8 *)controller + 0x68);
 
-    if (func_L07_00331FF0(controller) != 0) {
+    if (arena_first_six_spawners_busy(controller) != 0) {
         return 1;
     }
-    return *(u8 *)((u8 *)D_L07_001DF41C_00331FA0 + (*(s32 *)(pvars + 0x18) << 8) + 0x20) != 1;
+    return *(u8 *)((u8 *)annihilation_moby_base_00331FA0 + (*(s32 *)(pvars + 0x18) << 8) + 0x20) != 1;
 }
 /* localdecomp:end func_L07_00331FA0 */
 
 /* localdecomp:start func_L07_00331FF0 */
-extern u8 *D_L07_001DF41C_00331FF0;
+extern u8 *annihilation_moby_base_00331FF0;
 __asm__(".extern D_L07_001DF41C_00331FF0, 16");
 /* Returns 1 if any of the first six spawners is not in moby state 1. */
-s32 func_L07_00331FF0(u8 *controller) {
+s32 arena_first_six_spawners_busy(u8 *controller) {
     s32 *spawner = *(s32 **)(controller + 0x68);
     s32 i;
     for (i = 0; i < 6; i++) {
-        if ((D_L07_001DF41C_00331FF0 + (spawner[i] << 8))[0x20] != 1) {
+        if ((annihilation_moby_base_00331FF0 + (spawner[i] << 8))[0x20] != 1) {
             return 1;
         }
     }

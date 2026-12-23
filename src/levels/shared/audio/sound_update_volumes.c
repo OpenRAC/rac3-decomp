@@ -1,31 +1,34 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005F1470 */
-typedef struct { s32 volumes[8]; s32 previous[8]; u8 pad40[0x1B20 - 0x40]; s32 changed_mask; } S_005F1470;
-extern u8 D_001FE020[];
-extern s32 D_001A5810[];
-extern void func_0038CD28(void *, void *, s32);
+typedef struct { s32 volumes[8]; s32 previous[8]; u8 pad40[0x1B20 - 0x40]; s32 changed_mask; } SoundStateVolumes;
+extern u8 mp_sound_state[];
+extern s32 mp_player_settings[];
+extern void copy_qwords(void *, void *, s32);
 
 /* Recomputes the six channel master volumes from the player settings and flags in the change
    mask each one that differs from before. */
-void func_L39_005F1470(void) {
+void sound_update_volumes(void) {
     s32 i;
-    func_0038CD28(((S_005F1470 *)D_001FE020)->previous, ((S_005F1470 *)D_001FE020)->volumes, 0x20);
-    ((S_005F1470 *)D_001FE020)->volumes[0] = D_001A5810[4] * 7 / 10;
-    ((S_005F1470 *)D_001FE020)->volumes[1] = D_001A5810[3];
-    ((S_005F1470 *)D_001FE020)->volumes[2] = D_001A5810[4];
-    ((S_005F1470 *)D_001FE020)->volumes[3] = D_001A5810[4] * 6 / 10;
-    ((S_005F1470 *)D_001FE020)->volumes[4] = D_001A5810[4] * 6 / 10;
-    ((S_005F1470 *)D_001FE020)->volumes[5] = D_001A5810[4] * 25 / 32;
+    copy_qwords(((SoundStateVolumes *)mp_sound_state)->previous, ((SoundStateVolumes *)mp_sound_state)->volumes, 0x20);
+    ((SoundStateVolumes *)mp_sound_state)->volumes[0] = mp_player_settings[4] * 7 / 10;
+    ((SoundStateVolumes *)mp_sound_state)->volumes[1] = mp_player_settings[3];
+    ((SoundStateVolumes *)mp_sound_state)->volumes[2] = mp_player_settings[4];
+    ((SoundStateVolumes *)mp_sound_state)->volumes[3] = mp_player_settings[4] * 6 / 10;
+    ((SoundStateVolumes *)mp_sound_state)->volumes[4] = mp_player_settings[4] * 6 / 10;
+    ((SoundStateVolumes *)mp_sound_state)->volumes[5] = mp_player_settings[4] * 25 / 32;
     {
-        s32 *previous = ((S_005F1470 *)D_001FE020)->previous;
-        s32 *current = ((S_005F1470 *)D_001FE020)->volumes;
+        s32 *previous = ((SoundStateVolumes *)mp_sound_state)->previous;
+        s32 *current = ((SoundStateVolumes *)mp_sound_state)->volumes;
         for (i = 0; i < 6; i++) {
             s32 changed = 1;
             if (*previous++ == *current++) {
                 changed = 0;
             }
-            ((S_005F1470 *)D_001FE020)->changed_mask |= changed << i;
+            ((SoundStateVolumes *)mp_sound_state)->changed_mask |= changed << i;
         }
     }
 }
@@ -33,28 +36,28 @@ void func_L39_005F1470(void) {
 
 /* localdecomp:start func_L39_005F1560 */
 #include "vu0.h"
-typedef struct { s32 a; s32 b; s32 c; s32 d; s32 e; } S_005F1560;
-extern u8 D_001FE020[];
-extern s32 D_001A5810[];
-extern void func_00193368(s32);
-extern void func_00193C60(s32);
-extern void func_00193CE8(s32);
-extern void func_00193CA8(s32, s32, s32);
-extern void func_00193BB0(s32, s32);
-extern void func_00193BE8(s32, S_005F1560 *);
-extern void func_003A5620(void);
-extern void func_L39_005F1470(void);
+typedef struct { s32 a; s32 b; s32 c; s32 d; s32 e; } SoundReverbAttributes;
+extern u8 mp_sound_state[];
+extern s32 mp_player_settings[];
+extern void sound_initialize(s32);
+extern void sound_set_playback_mode(s32);
+extern void sound_set_voice_mode(s32);
+extern void sound_set_voice_range(s32, s32, s32);
+extern void sound_set_master_volume(s32, s32);
+extern void sound_set_effect_settings(s32, SoundReverbAttributes *);
+extern void sound_records_reset_front(void);
+extern void sound_update_volumes(void);
 
 /* Initializes the sound state: clears the listener history and sound slots, sets the driver's
    playback mode and voice ranges, applies the master volumes and sets up reverb. */
-void func_L39_005F1560(void) {
+void sound_init_mp(void) {
     s32 i;
-    S_005F1560 effect;
+    SoundReverbAttributes effect;
     for (i = 0; i < 4; i++) {
-        qzero(D_001FE020 + 0x50 + i * 16);
+        qzero(mp_sound_state + 0x50 + i * 16);
     }
     {
-        u8 *state = D_001FE020;
+        u8 *state = mp_sound_state;
         u8 *slot;
         *(s32 *)(state + 0x48) = 0;
         *(s32 *)(state + 0x4C) = 0;
@@ -65,38 +68,38 @@ void func_L39_005F1560(void) {
             slot += 0x80;
         }
     }
-    func_00193368(2);
-    func_00193C60(D_001A5810[2] == 0);
-    func_00193CE8(1);
-    func_00193CA8(1, 0x18, 0x2F);
-    func_00193CA8(2, 0x18, 0x2F);
-    func_00193CA8(4, 0x18, 0x2F);
-    func_00193CA8(5, 0x18, 0x2F);
-    func_00193CA8(6, 0x18, 0x2F);
-    func_L39_005F1470();
-    func_00193BB0(0, *(s32 *)D_001FE020);
-    func_00193BB0(1, *(s32 *)(D_001FE020 + 4));
-    func_00193BB0(2, *(s32 *)(D_001FE020 + 8));
-    func_00193BB0(3, *(s32 *)(D_001FE020 + 0xC));
-    func_00193BB0(4, *(s32 *)(D_001FE020 + 0x10));
-    func_00193BB0(5, *(s32 *)(D_001FE020 + 0x14));
-    func_00193BB0(6, *(s32 *)(D_001FE020 + 8));
+    sound_initialize(2);
+    sound_set_playback_mode(mp_player_settings[2] == 0);
+    sound_set_voice_mode(1);
+    sound_set_voice_range(1, 0x18, 0x2F);
+    sound_set_voice_range(2, 0x18, 0x2F);
+    sound_set_voice_range(4, 0x18, 0x2F);
+    sound_set_voice_range(5, 0x18, 0x2F);
+    sound_set_voice_range(6, 0x18, 0x2F);
+    sound_update_volumes();
+    sound_set_master_volume(0, *(s32 *)mp_sound_state);
+    sound_set_master_volume(1, *(s32 *)(mp_sound_state + 4));
+    sound_set_master_volume(2, *(s32 *)(mp_sound_state + 8));
+    sound_set_master_volume(3, *(s32 *)(mp_sound_state + 0xC));
+    sound_set_master_volume(4, *(s32 *)(mp_sound_state + 0x10));
+    sound_set_master_volume(5, *(s32 *)(mp_sound_state + 0x14));
+    sound_set_master_volume(6, *(s32 *)(mp_sound_state + 8));
     effect.a = 6;
     effect.b = 0x3B;
     effect.c = 0x6666;
     effect.d = 0x8000;
     effect.e = 0x8000;
-    func_00193BE8(0, &effect);
-    func_003A5620();
+    sound_set_effect_settings(0, &effect);
+    sound_records_reset_front();
 }
 /* localdecomp:end func_L39_005F1560 */
 
 /* localdecomp:start func_L39_005F16F0 */
-void func_00194C08(s32, s32);
-extern s32 D_001F83AC[];
+void sound_reserve_reverb(s32, s32);
+extern s32 mp_menu_sound_parameter[];
 
 /* Reserves reverb for core 2 using the menu sound parameter. */
-void func_L39_005F16F0(void) {
-    func_00194C08(2, D_001F83AC[0]);
+void sound_reserve_menu_reverb(void) {
+    sound_reserve_reverb(2, mp_menu_sound_parameter[0]);
 }
 /* localdecomp:end func_L39_005F16F0 */

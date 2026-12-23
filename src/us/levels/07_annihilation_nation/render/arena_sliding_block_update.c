@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L07_003A8908. */
 /* localdecomp:start func_U_L07_003A7110 */
-extern f32 D_001A4C64[];
-extern u8 D_001A30B0[];
+extern f32 hero_position_y[];
+extern u8 sound_slots_base_us[];
 extern s32 func_U_003B9310(u8 *, s32);
 extern s32 func_U_00453488(u8 *);
 extern void func_U_00442528(void *, s32, s32);
@@ -16,7 +18,7 @@ extern f32 func_U_00442700(f32, f32, f32);
 extern void func_U_0040C7A0(f32 *, void *, f32);
 extern void func_U_0044A2D0(void *, void *, void *, void *);
 
-void func_U_L07_003A7110(u8 *obj) {
+void arena_sliding_block_update_us(u8 *obj) {
     u8 *s = *(u8 **)(obj + 0x68);
     u8 *c = *(u8 **)(s + 0xC8);
     f32 q[4] __attribute__((aligned(16)));
@@ -59,7 +61,7 @@ void func_U_L07_003A7110(u8 *obj) {
             u8 *row = s + h * 2;
             *(u16 *)(s + 0xC4) = *(u16 *)(row + 0xB0);
         }
-        if (func_U_0040C3D0(s + 0xC4) != 0 && D_001A4C64[0] < *(f32 *)(obj + 0x14) + 1.0f) {
+        if (func_U_0040C3D0(s + 0xC4) != 0 && hero_position_y[0] < *(f32 *)(obj + 0x14) + 1.0f) {
             func_U_00442528(obj, 3, -1);
         }
         break;
@@ -71,7 +73,7 @@ void func_U_L07_003A7110(u8 *obj) {
             *(u16 *)(s + 0xC4) = t;
             *(f32 *)(s + 0xC0) = 1.0f / (f32)(s16)t;
             if (id == -1 ||
-                (e = (u8 *)((id << 7) + (s32)D_001A30B0),
+                (e = (u8 *)((id << 7) + (s32)sound_slots_base_us),
                  *(u8 **)(e + 0xDC) != obj || e[0xD0] == 0)) {
                 *(s32 *)(s + 0xCC) = func_U_004A60E0(0, 4, obj);
             }
@@ -79,7 +81,7 @@ void func_U_L07_003A7110(u8 *obj) {
         if (func_U_0040C3D0(s + 0xC4) != 0) {
             s32 release_id = *(s32 *)(s + 0xCC);
             if (release_id != -1) {
-                u8 *entry = (u8 *)((release_id << 7) + (s32)D_001A30B0);
+                u8 *entry = (u8 *)((release_id << 7) + (s32)sound_slots_base_us);
                 if (*(u8 **)(entry + 0xDC) == obj && entry[0xD0] != 0) {
                     func_U_004A5D68(release_id);
                 }
@@ -106,7 +108,7 @@ void func_U_L07_003A7110(u8 *obj) {
             *(u16 *)(s + 0xC4) = t;
             *(f32 *)(s + 0xC0) = 1.0f / (f32)(s16)t;
             if (id == -1 ||
-                (e = (u8 *)((id << 7) + (s32)D_001A30B0),
+                (e = (u8 *)((id << 7) + (s32)sound_slots_base_us),
                  *(u8 **)(e + 0xDC) != obj || e[0xD0] == 0)) {
                 *(s32 *)(s + 0xCC) = func_U_004A60E0(1, 4, obj);
             }
@@ -114,7 +116,7 @@ void func_U_L07_003A7110(u8 *obj) {
         if (func_U_0040C3D0(s + 0xC4) != 0) {
             s32 release_id = *(s32 *)(s + 0xCC);
             if (release_id != -1) {
-                u8 *entry = (u8 *)((release_id << 7) + (s32)D_001A30B0);
+                u8 *entry = (u8 *)((release_id << 7) + (s32)sound_slots_base_us);
                 if (*(u8 **)(entry + 0xDC) == obj && entry[0xD0] != 0) {
                     func_U_004A5D68(release_id);
                 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0062AD60 */
 typedef int q128 __attribute__((mode(TI)));
@@ -13,22 +14,22 @@ typedef struct {
     s32 count;
 } Obj;
 
-extern s32 func_L39_0062AE10(Obj *, s32);
+extern s32 hero_collision_pass_mp(Obj *, s32);
 
 /* Runs the hero's collision pass, and while it fails (up to 16 tries) steps back through his
    position history and tries from there. */
-void func_L39_0062AD60(Obj *hero) {
+void hero_collide_or_rewind_mp(Obj *ratchet) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (func_L39_0062AE10(hero, i) == 1) {
+        if (hero_collision_pass_mp(ratchet, i) == 1) {
             return;
         }
-        if (hero->count >= 2) {
-            hero->count--;
-            hero->pos = (hero->pos + 31) % 32;
+        if (ratchet->count >= 2) {
+            ratchet->count--;
+            ratchet->pos = (ratchet->pos + 31) % 32;
         }
-        hero->cur = ((Obj *)((char *)hero + hero->pos * 16))->hist[0];
+        ratchet->cur = ((Obj *)((char *)ratchet + ratchet->pos * 16))->hist[0];
     }
 }
 /* localdecomp:end func_L39_0062AD60 */

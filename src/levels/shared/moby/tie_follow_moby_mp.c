@@ -1,92 +1,98 @@
 #include "common.h"
+#include "names/levels/data_40.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_03.h"
+#include "names/levels/level_40.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/moby/tie_follow_moby_mp.h"
 
 /* localdecomp:start func_L40_00489BC0 */
-/* from func_L03_0043C610 (the story levels' copy), with the multiplayer loops */
+/* from `tie_follow_moby` (the story levels' copy), with the multiplayer loops */
 typedef int u128_t_00489BC0 __attribute__((mode(TI)));
-typedef struct { u8 p0[0x10]; f32 x, y, z; u8 p1c[0x18]; u16 fl34; u8 p36[0x42]; s32 w78; u8 p7c[0x78]; f32 f4, f8; } A_00489BC0;
-typedef struct { u8 p0[0x14]; f32 f14, f18; u8 p1c[4]; s32 s20, s24, s28; s16 h2c, h2e; } B_00489BC0;
-typedef struct { u8 p0[0x30]; f32 x, y, z; u8 p3c[4]; } E_00489BC0;
-extern s32 func_L03_0043C438(void *, s32);
-extern s32 func_L39_005B43C8(s32, s32);
-extern f32 func_0038CF00(void *, void *);
-extern void func_0038D308(void *, void *);
-extern void func_L39_005F62A0(s32, s32);
-extern void func_L01_004B7FE8(void *, s32, s32, s32);
-extern E_00489BC0 *D_L40_00248EFC;
-extern s32 D_L40_0024112C;
+typedef struct { u8 p0[0x10]; f32 x, y, z; u8 p1c[0x18]; u16 fl34; u8 p36[0x42]; s32 w78; u8 p7c[0x78]; f32 f4, f8; } TieCarrierMoby;
+typedef struct { u8 p0[0x14]; f32 f14, f18; u8 p1c[4]; s32 s20, s24, s28; s16 h2c, h2e; } TieFollowState;
+typedef struct { u8 p0[0x30]; f32 x, y, z; u8 p3c[4]; } TieMatrixRow;
+extern s32 tie_nearest(void *, s32);
+extern s32 rand_int_mp(s32, s32);
+extern f32 vec_distance(void *, void *);
+extern void mat3_from_euler_vu0(void *, void *);
+extern void instance_update_bounds(s32, s32);
+extern void tie_set_colour(void *, s32, s32, s32);
+extern TieMatrixRow *tie_instances;
+extern s32 frame_counter;
 __asm__(".extern D_L40_0024112C, 4");
-extern u8 *D_L40_00248EF4;
+extern u8 *tie_bounds;
 __asm__(".extern D_L40_00248EF4, 4");
-extern u8 *D_L40_00248EF4_00489BC0;
-extern s32 *D_00241120;
-extern u8 *D_L40_00248F48[];
-extern s32 D_L40_00248F68[];
-extern s32 D_L40_00248F04;
+extern u8 *tie_bounds_00489BC0;
+extern s32 *local_player_count_ptr;
+extern u8 *tie_bounds_views[];
+extern s32 tie_colour_data_views_l40[];
+extern s32 tie_colour_data_l40;
 
-/* moby_light_sync: keeps a light attached to a moby (the story levels' copy, with the multiplayer split screens' loops): on the first call it finds a light slot (func_L03_0043C438), then each frame, when the moby moved or its colour
- * (+0x78..+0x7A) changed, it moves the light row (D_L40_00248EFC), updates the light of every split-screen view and sets its colour in the colour tables (func_L01_004B7FE8). The light is stored as a 32-byte row with its last position and colour.
+/* tie_follow_moby_mp: moves a tie along with a moby (the story levels' copy, with the multiplayer split screens' loops): on the first call it finds the nearest tie (`tie_nearest`), then each frame, when the moby moved or its colour
+ * (+0x78..+0x7A) changed, it moves the tie's matrix (`tie_instances`), updates the tie of every split-screen view and sets its colour in the colour tables (`tie_set_colour`). The state keeps the moby's last position, rotation and colour.
  * @param moby the moby
- * @param light_state the light's state block
+ * @param follow_state what the tie last followed
  * @param point the model point to attach to */
-void func_L40_00489BC0(A_00489BC0 *moby, B_00489BC0 *light_state, s32 point) {
-    s32 moved, colour_changed, light_slot, visible, i, j;
+void tie_follow_moby_mp(TieCarrierMoby *moby, TieFollowState *follow_state, s32 point) {
+    s32 moved, colour_changed, tie, visible, i, j;
     s32 *view_count;
     u8 r, g, b;
-    E_00489BC0 *light_row;
+    TieMatrixRow *tie_matrix;
 
-    if (light_state->s20 == 0) {
-        light_slot = func_L03_0043C438(moby, point);
-        if (light_slot != -1) {
-            light_state->s24 = light_slot;
-            light_state->s20 = 1;
+    if (follow_state->s20 == 0) {
+        tie = tie_nearest(moby, point);
+        if (tie != -1) {
+            follow_state->s24 = tie;
+            follow_state->s20 = 1;
         }
-        if (light_state->s20 != 0) {
+        if (follow_state->s20 != 0) {
             moby->fl34 |= 0x41;
-            light_state->h2c = 8;
-            light_state->h2e = func_L39_005B43C8(0, 7);
-            *(u128_t_00489BC0 *)light_state = *(u128_t_00489BC0 *)((u8 *)moby + 0x10);
-            *(u128_t_00489BC0 *)((u8 *)light_state + 0x10) = *(u128_t_00489BC0 *)((u8 *)moby + 0xF0);
-            light_state->s28 = moby->w78;
+            follow_state->h2c = 8;
+            follow_state->h2e = rand_int_mp(0, 7);
+            *(u128_t_00489BC0 *)follow_state = *(u128_t_00489BC0 *)((u8 *)moby + 0x10);
+            *(u128_t_00489BC0 *)((u8 *)follow_state + 0x10) = *(u128_t_00489BC0 *)((u8 *)moby + 0xF0);
+            follow_state->s28 = moby->w78;
         } else {
-            light_state->s20 = -1;
+            follow_state->s20 = -1;
         }
-    } else if (light_state->s20 != -1) {
-        moved = func_0038CF00((u8 *)moby + 0x10, light_state) > 0.0001f;
-        moved |= (moby->f8 != light_state->f18 || moby->f4 != light_state->f14);
-        colour_changed = moby->w78 != light_state->s28;
+    } else if (follow_state->s20 != -1) {
+        moved = vec_distance((u8 *)moby + 0x10, follow_state) > 0.0001f;
+        moved |= (moby->f8 != follow_state->f18 || moby->f4 != follow_state->f14);
+        colour_changed = moby->w78 != follow_state->s28;
         if (moved || colour_changed) {
             if (moved) {
-                light_row = D_L40_00248EFC + light_state->s24;
-                light_row->x = moby->x;
-                light_row->y = moby->y;
-                light_row->z = moby->z;
-                func_0038D308(light_row, (u8 *)moby + 0xF0);
-                if (light_state->h2c == 0) visible = 1; else visible = (D_L40_0024112C % light_state->h2c) == light_state->h2e;
-                func_L39_005F62A0(light_state->s24, visible);
+                tie_matrix = tie_instances + follow_state->s24;
+                tie_matrix->x = moby->x;
+                tie_matrix->y = moby->y;
+                tie_matrix->z = moby->z;
+                mat3_from_euler_vu0(tie_matrix, (u8 *)moby + 0xF0);
+                if (follow_state->h2c == 0) visible = 1; else visible = (frame_counter % follow_state->h2c) == follow_state->h2e;
+                instance_update_bounds(follow_state->s24, visible);
             }
             if (colour_changed) {
                 b = ((u8 *)moby)[0x7A];
                 g = ((u8 *)moby)[0x79];
                 r = ((u8 *)moby)[0x78];
-                func_L01_004B7FE8(D_L40_00248EF4 + light_state->s24 * 32, r, g, b);
-                if (*D_00241120 >= 2) {
-                    for (i = 1; i < *D_00241120; i++) {
-                        D_L40_00248F04 = D_L40_00248F68[i];
-                        func_L01_004B7FE8(D_L40_00248F48[i] + light_state->s24 * 32, r, g, b);
+                tie_set_colour(tie_bounds + follow_state->s24 * 32, r, g, b);
+                if (*local_player_count_ptr >= 2) {
+                    for (i = 1; i < *local_player_count_ptr; i++) {
+                        tie_colour_data_l40 = tie_colour_data_views_l40[i];
+                        tie_set_colour(tie_bounds_views[i] + follow_state->s24 * 32, r, g, b);
                     }
-                    D_L40_00248F04 = D_L40_00248F68[0];
+                    tie_colour_data_l40 = tie_colour_data_views_l40[0];
                 }
             }
-            *(u128_t_00489BC0 *)light_state = *(u128_t_00489BC0 *)((u8 *)moby + 0x10);
-            *(u128_t_00489BC0 *)((u8 *)light_state + 0x10) = *(u128_t_00489BC0 *)((u8 *)moby + 0xF0);
-            light_state->s28 = moby->w78;
+            *(u128_t_00489BC0 *)follow_state = *(u128_t_00489BC0 *)((u8 *)moby + 0x10);
+            *(u128_t_00489BC0 *)((u8 *)follow_state + 0x10) = *(u128_t_00489BC0 *)((u8 *)moby + 0xF0);
+            follow_state->s28 = moby->w78;
         }
     }
-    view_count = D_00241120;
-    *(s16 *)(D_L40_00248EF4_00489BC0 + light_state->s24 * 32 + 0x10) = 0x7F80;
+    view_count = local_player_count_ptr;
+    *(s16 *)(tie_bounds_00489BC0 + follow_state->s24 * 32 + 0x10) = 0x7F80;
     if (*view_count >= 2) {
         for (j = 1; j < *view_count; j++) {
-            *(s16 *)(D_L40_00248F48[j] + light_state->s24 * 32 + 0x10) = 0x7F80;
+            *(s16 *)(tie_bounds_views[j] + follow_state->s24 * 32 + 0x10) = 0x7F80;
         }
     }
 }

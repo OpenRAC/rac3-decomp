@@ -1,45 +1,47 @@
 #include "common.h"
+#include "names/levels/level_17.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L17_003B8B18 */
-extern f32 D_L17_001DE59C;
+extern f32 jagged_beam_scroll;
 __asm__(".extern D_L17_001DE59C, 4");
-extern f32 D_L17_001DE5A0;
+extern f32 jagged_beam_scroll_speed;
 __asm__(".extern D_L17_001DE5A0, 4");
-extern s32 D_L17_001DE58C;
+extern s32 jagged_beam_core_alpha;
 __asm__(".extern D_L17_001DE58C, 4");
-extern s32 D_L17_001DE590;
+extern s32 jagged_beam_halo_alpha;
 __asm__(".extern D_L17_001DE590, 4");
-extern f32 D_L17_001DE5AC;
+extern f32 jagged_beam_core_width;
 __asm__(".extern D_L17_001DE5AC, 4");
-extern f32 D_L17_001DE5B0;
+extern f32 jagged_beam_halo_width;
 __asm__(".extern D_L17_001DE5B0, 4");
-extern f32 D_L17_001DE5C8;
+extern f32 jagged_beam_end_extend;
 __asm__(".extern D_L17_001DE5C8, 4");
-extern s32 D_L17_001DE5B4;
+extern s32 jagged_beam_second_core_alpha;
 __asm__(".extern D_L17_001DE5B4, 4");
-extern s32 D_L17_001DE5B8;
+extern s32 jagged_beam_second_halo_alpha;
 __asm__(".extern D_L17_001DE5B8, 4");
 extern f32 D_L17_001DE5BC;
 __asm__(".extern D_L17_001DE5BC, 4");
-extern f32 D_L17_001DE5C0;
+extern f32 jagged_beam_second_halo_width;
 __asm__(".extern D_L17_001DE5C0, 4");
-extern f32 D_L17_001DE5CC;
+extern f32 jagged_beam_second_end_extend;
 __asm__(".extern D_L17_001DE5CC, 4");
-extern u8 D_L17_002A3270[];
-extern void func_L17_003B8BF8(void *, s32, s32, s32, f32, f32, f32);
+extern u8 jagged_beam_points[];
+extern void jagged_beam_strip_draw(void *, s32, s32, s32, f32, f32, f32);
 
 /* Draw callback of the beam: scrolls the texture offset (wrapping every 8 units) and draws the
    two point strips with their own settings. */
 void func_L17_003B8B18(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
-    f32 scroll = D_L17_001DE59C - D_L17_001DE5A0 * 1.2f;
-    D_L17_001DE59C = scroll;
+    f32 scroll = jagged_beam_scroll - jagged_beam_scroll_speed * 1.2f;
+    jagged_beam_scroll = scroll;
     if (scroll <= -8.0f) {
-        D_L17_001DE59C = scroll + 8.0f;
+        jagged_beam_scroll = scroll + 8.0f;
     }
-    func_L17_003B8BF8(D_L17_002A3270 + *(s32 *)(pvars + 0x38) * 640, D_L17_001DE58C, D_L17_001DE590,
-                      *(s32 *)(pvars + 0x2C) - 2, D_L17_001DE5AC, D_L17_001DE5B0, D_L17_001DE5C8);
-    func_L17_003B8BF8(D_L17_002A3270 + 0x140 + *(s32 *)(pvars + 0x38) * 640, D_L17_001DE5B4, D_L17_001DE5B8,
-                      *(s32 *)(pvars + 0x2C), D_L17_001DE5BC, D_L17_001DE5C0, D_L17_001DE5CC);
+    jagged_beam_strip_draw(jagged_beam_points + *(s32 *)(pvars + 0x38) * 640, jagged_beam_core_alpha, jagged_beam_halo_alpha,
+                      *(s32 *)(pvars + 0x2C) - 2, jagged_beam_core_width, jagged_beam_halo_width, jagged_beam_end_extend);
+    jagged_beam_strip_draw(jagged_beam_points + 0x140 + *(s32 *)(pvars + 0x38) * 640, jagged_beam_second_core_alpha, jagged_beam_second_halo_alpha,
+                      *(s32 *)(pvars + 0x2C), D_L17_001DE5BC, jagged_beam_second_halo_width, jagged_beam_second_end_extend);
 }
 /* localdecomp:end func_L17_003B8B18 */

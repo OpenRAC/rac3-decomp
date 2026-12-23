@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 typedef struct {
     u8 pad0[152];
@@ -14,7 +15,7 @@ typedef struct {
     s32 mode;
     u8 pad5[9716 - 5812];
     u8 b25F4;
-} Veldin1A4BE0;
+} HeroStrafeView;
 typedef int s128 __attribute__((mode(TI)));
 typedef struct {
     f32 x;
@@ -30,7 +31,7 @@ typedef struct {
     u8 pad0[28];
     s32 x28;
     f32 f32;
-} Pvar_4FB8C8;
+} SwingNodePvars;
 typedef struct {
     u8 pad0[16];
     s128 pos;
@@ -39,8 +40,8 @@ typedef struct {
     u8 pad50[2];
     u16 h52;
     u8 pad54[50];
-    Pvar_4FB8C8 *pv;
-} Moby_4FB8C8;
+    SwingNodePvars *pv;
+} SwingNodeMoby;
 typedef struct {
     u8 pad0[128];
     s128 v128;
@@ -49,14 +50,14 @@ typedef struct {
     u8 pad156[374];
     s16 h530;
     u8 pad532[2108];
-    Moby_4FB8C8 *target;
+    SwingNodeMoby *target;
     u8 pad2644[4];
     f32 f2648;
     u8 pad2652[2];
     s16 h2654;
     u8 pad2656[7012];
     s32 x9668;
-} Player_4FB8C8;
+} HeroSwingNodeView;
 typedef struct {
     u8 p0[16];
     s128 pos;
@@ -66,7 +67,7 @@ typedef struct {
     u16 h52;
     u8 p54[116];
     s16 h170;
-} M_4FBE48;
+} SwingTargetMoby;
 typedef struct {
     u8 p0[128];
     s128 v128;
@@ -75,15 +76,15 @@ typedef struct {
     u8 p9C[1360];
     float f1516;
     u8 p5F0[1184];
-    M_4FBE48 *f2704;
+    SwingTargetMoby *f2704;
     s32 f2708;
     u8 pA98[6964];
     s32 f9676;
-} G_4FBE48;
+} HeroSwingTargetView;
 typedef struct {
     u8 p0[9540];
     s32 f9540;
-} H_4FBE48;
+} HeroPositionView;
 typedef struct {
     u8 pad0[0x1B8];
     s32 x1B8;
@@ -101,7 +102,7 @@ typedef struct {
     s32 x25D8;
     s32 x25DC;
     s32 x25E0;
-} G_4FC2D0;
+} HeroStateHistoryView;
 typedef struct {
     u8 pad0[440];
     s32 start;
@@ -109,7 +110,7 @@ typedef struct {
     s32 ids[32];
     s32 lens[16];
     s32 count;
-} S_4FC388;
+} HeroStateAgeView;
 typedef struct {
     u8 p0[0x1A0];
     s32 w1A0;
@@ -142,7 +143,7 @@ typedef struct {
     s32 object;
     u8 pad25C4[0x25EE - 0x25C4];
     u8 gate;
-} Gate_004FE668;
+} HeroWallDropView;
 typedef struct {
     u8 pad0[0x18];
     s32 object;
@@ -150,9 +151,9 @@ typedef struct {
     f32 hit_position[4];
     u8 pad30[0x10];
     f32 direction[4];
-} Dir_004FE668;
+} CollLineResult;
 
-extern Gate_004FE668 D_1A4BE0;
+extern HeroWallDropView D_1A4BE0;
 extern f32 fe_func_0038CED8(f32 *);
 extern f32 fe_func_0038D160(f32, f32);
 extern f32 fe_func_0038CF00(void *, void *);
@@ -164,12 +165,12 @@ extern f32 func_00388800(void *, void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
-extern void func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 
 /* Pushes the hero toward a target around a point: when slow and in one of a few states it arms a
  * counter, and while armed it eases a speed toward the target direction and writes it to the hero's
  * velocity. */
-void func_L01_004FB518(void)
+void hero_push_off_point(void)
 {
     u8 *p = (u8 *)&D_1A4BE0;
     f32 v;
@@ -206,7 +207,7 @@ void func_L01_004FB518(void)
             if (dist < *(f32 *)(p + 0x284) * 0.05f)
                 ang = *(f32 *)(p + 0x98);
             v = dist - range;
-            func_L01_00445168(&v, (f32 *)(p + 0x294), 0.0f, 0.0299999993f, 0.300000012f, 0.0466666669f);
+            game_spring(&v, (f32 *)(p + 0x294), 0.0f, 0.0299999993f, 0.300000012f, 0.0466666669f);
             *(f32 *)(p + 0x100) = func_00388960(ang) * *(f32 *)(p + 0x294);
             *(f32 *)(p + 0x104) = func_00388978(ang) * *(f32 *)(p + 0x294);
             *(f32 *)(p + 0x108) = 0.0f;

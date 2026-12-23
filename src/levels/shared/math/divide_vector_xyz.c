@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_0040E408 */
 /* Divides the x, y and z of the vector at src by f and writes the result to dst, using VU0. */
-void func_L01_0040E408(f32 *dst, f32 *src, f32 divisor) {
+void divide_vector_xyz(f32 *dst, f32 *src, f32 divisor) {
     __asm__ __volatile__(
         ".set noat\n\t"
         "mfc1 $at, %2\n\t"

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/level_40.h"
 
 /* NTSC-U counterpart of func_L40_0042CE98. */
 
@@ -40,15 +42,15 @@ typedef struct Moby_0042CE98 {
     f32 fF8;
 } Moby_0042CE98;
 
-extern s32 D_L40_00247AA0;
+extern s32 shock_bolt_lifetime_ticks_us;
 __asm__(".extern D_L40_00247AA0, 4");
-extern s16 D_L40_00249B40[] __attribute__((section(".sdata")));
+extern s16 shock_bolt_light_slots_us[] __attribute__((section(".sdata")));
 extern s16 D_L40_00249B50[] __attribute__((section(".sdata")));
 
 extern u8 *func_003BCFB0(s32, s32);
-extern f32 func_U_L39_005B25C8(void);
+extern f32 rand_angle_mp_us(void);
 
-void *func_U_L40_0042C490(void *pos, void *parent, s32 a2, void *home, s32 a4, f32 f) {
+void *shock_bolt_spawn_us(void *pos, void *parent, s32 a2, void *home, s32 a4, f32 f) {
     Moby_0042CE98 *m;
     S2_0042CE98 *v;
     s32 n;
@@ -64,20 +66,20 @@ void *func_U_L40_0042C490(void *pos, void *parent, s32 a2, void *home, s32 a4, f
         v = m->f68;
         *(u128_0042CE98 *)&v->f30 = *(u128_0042CE98 *)home;
         *(u128_0042CE98 *)&m->pos = *(u128_0042CE98 *)pos;
-        n = D_L40_00247AA0;
+        n = shock_bolt_lifetime_ticks_us;
         v->f1C = a4;
         v->f10 = n;
         v->f14 = 1.0f / n;
-        m->fF0 = func_U_L39_005B25C8();
-        m->fF4 = func_U_L39_005B25C8();
-        m->fF8 = func_U_L39_005B25C8();
-        v->f0 = func_U_L39_005B25C8();
-        v->f4 = func_U_L39_005B25C8();
-        v->f8 = func_U_L39_005B25C8();
+        m->fF0 = rand_angle_mp_us();
+        m->fF4 = rand_angle_mp_us();
+        m->fF8 = rand_angle_mp_us();
+        v->f0 = rand_angle_mp_us();
+        v->f4 = rand_angle_mp_us();
+        v->f8 = rand_angle_mp_us();
         m->fB8 = parent;
         v->fC = f;
         for (i = 0; i < 3; i++) {
-            D_L40_00249B40[i] = -1;
+            shock_bolt_light_slots_us[i] = -1;
             D_L40_00249B50[i] = 0x18;
         }
         m->state = 0;

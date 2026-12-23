@@ -1,54 +1,56 @@
 #include "common.h"
+#include "names/us/levels/level_04.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L04_004A8A00 */
-typedef struct S_4961F0 {
+typedef struct UnlockListEntry {
     int a0;
     int a4;
     int a8;
     unsigned c;
     int kind;
     unsigned char flag;
-} S_4961F0;
-extern S_4961F0 D_L04_002ECC38[];
+} UnlockListEntry;
+extern UnlockListEntry menu_1c3_rows_marcadia_us[];
 __asm__(".extern D_L04_002ECC38, 16");
-extern unsigned D_00142BA0[];
+extern unsigned popup_seen_bits_us[];
 __asm__(".extern D_00142BA0, 16");
 extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
-int func_L01_00417EA0(void);
+int challenge_mode_active(void);
 
 /* Recomputes the flag byte of each entry of a table (until a zero id) by its kind: set when any of
  * its listed bits is set in the global bit array, or a global byte is set, or challenge_mode_active
  * is true. */
-void func_L04_004A8A00(void) {
+void menu_1c3_refresh_rows_marcadia_us(void) {
     int i;
     int j;
     int n;
     i = 0;
-    while (D_L04_002ECC38[i].a0) {
-        switch (D_L04_002ECC38[i].kind) {
+    while (menu_1c3_rows_marcadia_us[i].a0) {
+        switch (menu_1c3_rows_marcadia_us[i].kind) {
         case 0:
-            D_L04_002ECC38[i].flag = (D_00142BA0[D_L04_002ECC38[i].c >> 2] & (1 << (D_L04_002ECC38[i].c & 0x1F))) || func_L01_00417EA0();
+            menu_1c3_rows_marcadia_us[i].flag = (popup_seen_bits_us[menu_1c3_rows_marcadia_us[i].c >> 2] & (1 << (menu_1c3_rows_marcadia_us[i].c & 0x1F))) || challenge_mode_active();
             n = i + 1;
             break;
         case 1:
-            D_L04_002ECC38[i].flag = 0;
+            menu_1c3_rows_marcadia_us[i].flag = 0;
             n = i + 1;
-            for (j = 0; ((unsigned *)D_L04_002ECC38[i].c)[j]; j++) {
-                D_L04_002ECC38[i].flag = D_L04_002ECC38[i].flag ||
-                    (D_00142BA0[((unsigned *)D_L04_002ECC38[i].c)[j] >> 2] & (1 << (((unsigned *)D_L04_002ECC38[i].c)[j] & 0x1F))) ||
-                    func_L01_00417EA0();
+            for (j = 0; ((unsigned *)menu_1c3_rows_marcadia_us[i].c)[j]; j++) {
+                menu_1c3_rows_marcadia_us[i].flag = menu_1c3_rows_marcadia_us[i].flag ||
+                    (popup_seen_bits_us[((unsigned *)menu_1c3_rows_marcadia_us[i].c)[j] >> 2] & (1 << (((unsigned *)menu_1c3_rows_marcadia_us[i].c)[j] & 0x1F))) ||
+                    challenge_mode_active();
             }
             i = n;
             continue;
         case 2:
-            D_L04_002ECC38[i].flag = (D_00142BA0[D_L04_002ECC38[i].c >> 2] & (1 << (D_L04_002ECC38[i].c & 0x1F))) || func_L01_00417EA0();
+            menu_1c3_rows_marcadia_us[i].flag = (popup_seen_bits_us[menu_1c3_rows_marcadia_us[i].c >> 2] & (1 << (menu_1c3_rows_marcadia_us[i].c & 0x1F))) || challenge_mode_active();
             n = i + 1;
             break;
         case 3:
         case 4:
         default:
-            D_L04_002ECC38[i].flag = D_00142693[0] || func_L01_00417EA0();
+            menu_1c3_rows_marcadia_us[i].flag = D_00142693[0] || challenge_mode_active();
             n = i + 1;
             break;
         }

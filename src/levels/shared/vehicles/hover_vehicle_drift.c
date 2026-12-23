@@ -1,38 +1,43 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/vehicles/hover_vehicle_drift.h"
 
 /* localdecomp:start func_L39_00544580 */
 #include "vu0.h"
 
-typedef struct S_00544580 S_00544580;
-struct S_00544580 {
+typedef struct HoverDriftVars HoverDriftVars;
+struct HoverDriftVars {
     u8 pad0[0x290];
     f32 f290;
     f32 f294;
     f32 f298;
     u8 pad1[0x384 - 0x29C];
-    struct T_00544580 *vehicle;
+    struct HoverDriftVehicle *vehicle;
 };
-struct T_00544580 {
+struct HoverDriftVehicle {
     u8 pad0[0x2D8];
     s32 driver;
     s32 gunner;
     u8 pad1[0x300 - 0x2E0];
     u8 moving;
 };
-typedef struct T_00544580 T_00544580;
+typedef struct HoverDriftVehicle HoverDriftVehicle;
 
 typedef struct {
     u8 pad0[0x68];
-    S_00544580 *f68;
-} A_00544580;
+    HoverDriftVars *f68;
+} HoverDriftMoby;
 
-extern s32 func_L39_00543AA8(void *);
+extern s32 hover_vehicle_collide_move(void *);
 
 /* Physics of a vehicle that is not being flown: damps its velocity and lets it fall (twice as
    fast when empty; with a gunner aboard the fall is damped instead), moves it, and records
    whether it is still in motion. Returns 1 if it hit something. */
-s32 func_L39_00544580(A_00544580 *moby) {
-    S_00544580 *pvars = moby->f68;
+s32 hover_vehicle_drift(HoverDriftMoby *moby) {
+    HoverDriftVars *pvars = moby->f68;
     s32 hit;
 
     pvars->f290 -= pvars->f290 * 0.060000002f;
@@ -54,7 +59,7 @@ s32 func_L39_00544580(A_00544580 *moby) {
             pvars->f298 -= 0.00392f;
         }
     }
-    hit = func_L39_00543AA8(moby);
+    hit = hover_vehicle_collide_move(moby);
     if (hit != 0 && pvars->f298 == 0.0f) {
         pvars->vehicle->moving = 0;
     } else {
@@ -74,7 +79,7 @@ typedef struct {
     f32 f104;
     u8 pad108[0x1A0 - 0x108];
     s32 f1A0;
-} Pad_005446C0;
+} HoverFlyPad;
 typedef struct {
     u8 pad0[0x110];
     f32 f110;
@@ -86,20 +91,20 @@ typedef struct {
     u8 pad322[0x1A14 - 0x322];
     u8 f1A14;
     u8 pad1A15[0x2534 - 0x1A15];
-    Pad_005446C0 *f2534;
+    HoverFlyPad *f2534;
     u8 pad2538[0x2544 - 0x2538];
     s32 f2544;
-} P_005446C0;
+} HoverFlyDriver;
 typedef struct {
     u8 pad0[0x270];
     u128_005446C0 q270;
     u8 pad280[0x2D8 - 0x280];
-    P_005446C0 *f2D8;
+    HoverFlyDriver *f2D8;
     u8 pad2DC[0x2F8 - 0x2DC];
     s32 f2F8;
     u8 pad2FC[0x310 - 0x2FC];
     f32 f310;
-} T_005446C0;
+} HoverFlyVehicle;
 typedef struct {
     u8 pad0[0x290];
     vu0_v4 v290;
@@ -112,7 +117,7 @@ typedef struct {
     u8 pad2B8[0x350 - 0x2B8];
     f32 f350;
     u8 pad354[0x384 - 0x354];
-    T_005446C0 *f384;
+    HoverFlyVehicle *f384;
     u8 pad388[0x390 - 0x388];
     f32 f390;
     f32 f394;
@@ -120,47 +125,47 @@ typedef struct {
     f32 f39C;
     u8 pad3A0[0x3BC - 0x3A0];
     s32 f3BC;
-} O_005446C0;
+} HoverFlyVars;
 typedef struct {
     u8 pad0[0x68];
-    O_005446C0 *f68;
+    HoverFlyVars *f68;
     u8 pad6C[0xC0 - 0x6C];
     u8 mC0[0x30];
     f32 fF0;
     f32 fF4;
     f32 fF8;
-} A_005446C0;
+} HoverFlyMoby;
 typedef struct {
     u8 pad[0xA4];
     u8 fA4[4];
 } G_005446C0;
 
-extern Pad_005446C0 *D_001D5A54_sda;
+extern HoverFlyPad *mp_active_pad;
 __asm__(".extern D_001D5A54_sda, 4");
-extern s32 D_L39_0024BB90;
-extern G_005446C0 D_001A5810_005446C0;
-extern s32 D_001A58D0[][8];
-extern s32 D_001A5930[][8];
+extern s32 local_hero_vehicle_view_mode;
+extern G_005446C0 mp_player_settings_005446C0;
+extern s32 net_camera_invert_y[][8];
+extern s32 net_camera_invert_x[][8];
 
 /* Flight model of a piloted vehicle: reads the driver's pad (turning, thrust, climb and look),
    applies drag and speed limits, moves it with collision, and tilts the body to match. Returns 1
    if it hit something. */
-s32 func_L39_005446C0(A_005446C0 *moby) {
-    extern void func_0038D5B0(void *, void *);
-    extern void func_0038D028(void *, void *, void *);
-    extern void func_0038D328(void *, void *);
-    extern void func_0038CE20(void *, void *, f32);
-    extern f32 func_0038CED8(void *);
-    extern f32 func_0038DAB8(f32, f32);
-    extern s32 func_L39_00543AA8(void *);
-    extern f32 func_L01_00448728(f32 *pos, f32 target, f32 *vel, f32 moby, f32 b, f32 c, s32 mode);
-    O_005446C0 *pvars = moby->f68;
-    Pad_005446C0 *pad = D_001D5A54_sda;
-    T_005446C0 *g;
-    T_005446C0 *g2;
-    P_005446C0 *driver;
-    P_005446C0 *p2;
-    P_005446C0 *p3;
+s32 hover_vehicle_fly(HoverFlyMoby *moby) {
+    extern void matrix_transpose_rotation(void *, void *);
+    extern void vec4_transform(void *, void *, void *);
+    extern void matrix_from_angles(void *, void *);
+    extern void vec_scale(void *, void *, f32);
+    extern f32 vec_length_xy(void *);
+    extern f32 angle_add(f32, f32);
+    extern s32 hover_vehicle_collide_move(void *);
+    extern f32 angle_spring(f32 *pos, f32 target, f32 *vel, f32 moby, f32 b, f32 c, s32 mode);
+    HoverFlyVars *pvars = moby->f68;
+    HoverFlyPad *pad = mp_active_pad;
+    HoverFlyVehicle *g;
+    HoverFlyVehicle *g2;
+    HoverFlyDriver *driver;
+    HoverFlyDriver *p2;
+    HoverFlyDriver *p3;
     vu0_v4 *vec;
     vu0_v4 m0[4];
     vu0_v4 lv40;
@@ -196,7 +201,7 @@ s32 func_L39_005446C0(A_005446C0 *moby) {
         driver = g->f2D8;
         if (driver != 0) {
             if (driver->f1A14 != 0) {
-                D_L39_0024BB90 = 2;
+                local_hero_vehicle_view_mode = 2;
                 g->f2F8 |= 0x800;
             }
             pad = pvars->f384->f2D8->f2534;
@@ -204,31 +209,31 @@ s32 func_L39_005446C0(A_005446C0 *moby) {
     }
     vec = &pvars->v290;
     if (pvars->f3BC != 0) {
-        func_0038D5B0(m0, moby->mC0);
-        func_0038D028(&lv40, vec, m0);
+        matrix_transpose_rotation(m0, moby->mC0);
+        vec4_transform(&lv40, vec, m0);
     }
 
     t1 = pvars->f2A8 * 0.9f;
     climb = pvars->v290.z;
     climb *= 0.95f;
     pvars->f2A8 = t1;
-    func_0038CE20(vec, vec, 0.98f);
+    vec_scale(vec, vec, 0.98f);
     pvars->v290.z = climb;
 
     p2 = pvars->f384->f2D8;
     idx = p2->f2544;
     t0 = p2->f110;
-    b = D_001A5810_005446C0.fA4[idx];
+    b = mp_player_settings_005446C0.fA4[idx];
     if (pvars->f3BC != 0) {
         t0 = -t0;
     }
     strafe = t0;
     look_sign = -1.0f;
-    if (D_001A58D0[b][idx] != 0) {
+    if (net_camera_invert_y[b][idx] != 0) {
         look_sign = 1.0f;
     }
     turn_sign = 1.0f;
-    if (D_001A5930[b][idx] != 0) {
+    if (net_camera_invert_x[b][idx] != 0) {
         turn_sign = -1.0f;
     }
     p2->f2D0 = 0;
@@ -280,7 +285,7 @@ s32 func_L39_005446C0(A_005446C0 *moby) {
     } else {
         climb *= 0.014f;
     }
-    x = func_0038DAB8(pvars->f2A8, turn);
+    x = angle_add(pvars->f2A8, turn);
     pvars->f2A8 = x;
     if (0.20943952f < x) {
         pvars->f2A8 = 0.20943952f;
@@ -288,16 +293,16 @@ s32 func_L39_005446C0(A_005446C0 *moby) {
         pvars->f2A8 = -0.20943952f;
     }
     if (pvars->f3BC != 0) {
-        moby->fF8 = func_0038DAB8(moby->fF8, pvars->f2A8);
+        moby->fF8 = angle_add(moby->fF8, pvars->f2A8);
     }
     lv60.x = thrust;
     lv60.y = strafe;
     lv60.z = climb;
     qzero(&q80);
     q80.z = moby->fF8;
-    func_0038D328(m70, &q80);
+    matrix_from_angles(m70, &q80);
     strafe = 0.48000002f;
-    func_0038D028(&lv60, &lv60, m70);
+    vec4_transform(&lv60, &lv60, m70);
     {
         vu0_q qa, qb, qr;
         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pvars->v290));
@@ -306,7 +311,7 @@ s32 func_L39_005446C0(A_005446C0 *moby) {
         __asm__("sqc2 %1, %0" : "=m"(pvars->v290) : "j"(qr));
         *(vu0_q *)&tmp = qr;
     }
-    thrust = func_0038CED8(vec);
+    thrust = vec_length_xy(vec);
     if (strafe < thrust) {
         climb = strafe / thrust;
         pvars->v290.x *= climb;
@@ -321,14 +326,14 @@ s32 func_L39_005446C0(A_005446C0 *moby) {
         pvars->v290.z = -0.28000003f;
     }
     pvars->f384->q270 = *(u128_005446C0 *)&pvars->v290;
-    hit = func_L39_00543AA8(moby);
+    hit = hover_vehicle_collide_move(moby);
 
     if (pvars->f3BC != 0) {
         turn = (pvars->f394 - pvars->f39C) * -0.8f;
     } else {
         turn = (pvars->f39C - pvars->f394) * -0.8f;
     }
-    func_L01_00448728(&pvars->f2B0, turn, &pvars->f2A0, 0.01008f, 0.28800002f, 0.024434611f, 0);
+    angle_spring(&pvars->f2B0, turn, &pvars->f2A0, 0.01008f, 0.28800002f, 0.024434611f, 0);
     if (0.3f < pvars->f2B0) {
         pvars->f2B0 = 0.3f;
     }
@@ -354,7 +359,7 @@ s32 func_L39_005446C0(A_005446C0 *moby) {
     if (pvars->f3BC != 0) {
         moby->fF4 = pvars->f350;
         if (pvars->f3BC != 0) {
-            func_0038D028(&lv50, vec, m0);
+            vec4_transform(&lv50, vec, m0);
         }
     }
     turn = (lv50.x - lv40.x) * 45.0f;
@@ -362,7 +367,7 @@ s32 func_L39_005446C0(A_005446C0 *moby) {
     if (fabs_asm(turn) <= 0.001f) {
         thrust = 0.000800000038f;
     }
-    func_L01_00448728(&pvars->f2B4, turn, &pvars->f2A4, thrust * 1.44f, 0.28800002f, 0.034906588f, 0);
+    angle_spring(&pvars->f2B4, turn, &pvars->f2A4, thrust * 1.44f, 0.28800002f, 0.034906588f, 0);
     if (0.55f < pvars->f2B4) {
         pvars->f2B4 = 0.55f;
     }
@@ -370,7 +375,7 @@ s32 func_L39_005446C0(A_005446C0 *moby) {
         pvars->f2B4 = -0.5f;
     }
     if (pvars->f3BC != 0) {
-        moby->fF4 = func_0038DAB8(moby->fF4, pvars->f2B4);
+        moby->fF4 = angle_add(moby->fF4, pvars->f2B4);
     }
     return hit;
 }
@@ -382,29 +387,29 @@ typedef struct {
     f32 v[4];
 } __attribute__((aligned(16))) V_00544DF8;
 
-extern f32 func_0038DB00(f32, f32);
-extern void func_003C2F58(void *, s32, void *);
-extern void func_003C4C18(void *, f32);
-extern f32 func_L39_005B4410(f32, f32);
-extern void func_00382760(void *, f32, f32, f32);
+extern f32 angle_sub(f32, f32);
+extern void moby_point_position(void *, s32, void *);
+extern void vec_jitter(void *, f32);
+extern f32 rand_range_mp(f32, f32);
+extern void dir_from_angles(void *, f32, f32, f32);
 extern s32 func_L39_005CF720(void *, void *, void *, void *, s32);
-extern void func_0038CE20(void *, void *, f32);
+extern void vec_scale(void *, void *, f32);
 __asm__(".extern D_L39_0024AEE0, 8");
-extern V_00544DF8 D_L39_0024AEE0[][3] __attribute__((section(".sdata")));
+extern V_00544DF8 hover_vehicle_exhaust_particle_types[][3] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024AF10, 4");
-extern f32 D_L39_0024AF10;
+extern f32 hover_vehicle_exhaust_jitter;
 __asm__(".extern D_L39_0024AF14, 4");
-extern f32 D_L39_0024AF14;
+extern f32 hover_vehicle_exhaust_speed_min;
 __asm__(".extern D_L39_0024AF18, 4");
-extern f32 D_L39_0024AF18;
+extern f32 hover_vehicle_exhaust_speed_max;
 __asm__(".extern D_L39_0024AF1C, 4");
-extern f32 D_L39_0024AF1C;
+extern f32 hover_vehicle_exhaust_speed_scale_min;
 __asm__(".extern D_L39_0024AF20, 4");
-extern f32 D_L39_0024AF20;
+extern f32 hover_vehicle_exhaust_speed_scale_max;
 
 /* Spawns the exhaust particles of a vehicle: three streams from each of its two nozzle points (6
    and 7), thrown faster the faster it moves. */
-void func_L39_00544DF8(u8 *moby) {
+void hover_vehicle_exhaust_spawn(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     f32 yaw;
     f32 pitch;
@@ -417,7 +422,7 @@ void func_L39_00544DF8(u8 *moby) {
     V_00544DF8 v3;
     V_00544DF8 v4;
 
-    yaw = func_0038DB00(*(f32 *)(moby + 0xF4), *(f32 *)(pvars + 0x2C4));
+    yaw = angle_sub(*(f32 *)(moby + 0xF4), *(f32 *)(pvars + 0x2C4));
     pitch = *(f32 *)(pvars + 0x2C8);
     *(u128_00544DF8 *)&particle_velocity = 0;
     speed_scale = *(f32 *)(*(u8 **)(pvars + 0x384) + 0x310) / 0.48000002f;
@@ -428,27 +433,27 @@ void func_L39_00544DF8(u8 *moby) {
     }
     color_row = 0;
     for (i = 0; i < 2; i++) {
-        func_003C2F58(moby, i == 0 ? 6 : 7, &v1);
+        moby_point_position(moby, i == 0 ? 6 : 7, &v1);
         v1.v[3] = 0.0f;
         *(u128_00544DF8 *)&v2 = *(u128_00544DF8 *)&v1;
         *(u128_00544DF8 *)&v3 = *(u128_00544DF8 *)&v1;
         *(u128_00544DF8 *)&v4 = *(u128_00544DF8 *)&v1;
-        func_003C4C18(&v2, D_L39_0024AF10);
-        func_003C4C18(&v3, D_L39_0024AF10);
-        func_003C4C18(&v4, D_L39_0024AF10);
-        func_00382760(&particle_velocity, -(func_L39_005B4410(D_L39_0024AF14, D_L39_0024AF18) * 0.020000001f) * speed_scale, pitch, yaw);
-        func_L39_005CF720(moby, &v2, &particle_velocity, &D_L39_0024AEE0[color_row][0], 1);
-        func_0038CE20(&particle_velocity, &particle_velocity, func_L39_005B4410(D_L39_0024AF1C, D_L39_0024AF20));
-        func_L39_005CF720(moby, &v3, &particle_velocity, &D_L39_0024AEE0[color_row][1], 1);
-        func_0038CE20(&particle_velocity, &particle_velocity, func_L39_005B4410(D_L39_0024AF1C, D_L39_0024AF20));
-        func_L39_005CF720(moby, &v4, &particle_velocity, &D_L39_0024AEE0[color_row][2], 1);
+        vec_jitter(&v2, hover_vehicle_exhaust_jitter);
+        vec_jitter(&v3, hover_vehicle_exhaust_jitter);
+        vec_jitter(&v4, hover_vehicle_exhaust_jitter);
+        dir_from_angles(&particle_velocity, -(rand_range_mp(hover_vehicle_exhaust_speed_min, hover_vehicle_exhaust_speed_max) * 0.020000001f) * speed_scale, pitch, yaw);
+        func_L39_005CF720(moby, &v2, &particle_velocity, &hover_vehicle_exhaust_particle_types[color_row][0], 1);
+        vec_scale(&particle_velocity, &particle_velocity, rand_range_mp(hover_vehicle_exhaust_speed_scale_min, hover_vehicle_exhaust_speed_scale_max));
+        func_L39_005CF720(moby, &v3, &particle_velocity, &hover_vehicle_exhaust_particle_types[color_row][1], 1);
+        vec_scale(&particle_velocity, &particle_velocity, rand_range_mp(hover_vehicle_exhaust_speed_scale_min, hover_vehicle_exhaust_speed_scale_max));
+        func_L39_005CF720(moby, &v4, &particle_velocity, &hover_vehicle_exhaust_particle_types[color_row][2], 1);
     }
 }
 /* localdecomp:end func_L39_00544DF8 */
 
 /* localdecomp:start func_L39_00545028 */
 typedef int u128_00545028 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x100]; f32 f100; } Q_00545028;
+typedef struct { u8 pad[0x100]; f32 f100; } HoverJointPad;
 typedef struct {
     u8 pad0[0x110];
     f32 f110;
@@ -456,11 +461,11 @@ typedef struct {
     u8 pad118[0x320 - 0x118];
     s16 f320;
     u8 pad322[0x2534 - 0x322];
-    Q_00545028 *f2534;
+    HoverJointPad *f2534;
     u8 pad2538[0x2544 - 0x2538];
     s32 f2544;
-} P_00545028;
-typedef struct { u8 pad0[0x2D8]; P_00545028 *f2D8; } T_00545028;
+} HoverJointDriver;
+typedef struct { u8 pad0[0x2D8]; HoverJointDriver *f2D8; } HoverJointVehicle;
 typedef struct {
     u8 pad0[0xA0];
     u8 mA0[0x40];
@@ -478,7 +483,7 @@ typedef struct {
     u8 pad2CC[0x350 - 0x2CC];
     f32 f350;
     u8 pad354[0x384 - 0x354];
-    T_00545028 *f384;
+    HoverJointVehicle *f384;
     f32 f388;
     f32 f38C;
     f32 f390;
@@ -490,27 +495,27 @@ typedef struct {
     f32 f3A8;
     u8 pad3AC[0x3BC - 0x3AC];
     s32 f3BC;
-} O_00545028;
+} HoverJointVars;
 
-typedef struct { u8 pad[0xA4]; u8 fA4[4]; } G_00545028;
-extern G_00545028 D_001A5810;
-extern s32 D_001A5930[][8];
-extern f32 func_003C4138(f32 *, f32, f32);
-extern void func_L39_00544DF8(u8 *);
-extern f32 func_0038DB00(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_0038D750(void *, s32, f32);
-extern f32 func_L01_00448728(f32 *pos, f32 target, f32 *vel, f32 a, f32 b, f32 c, s32 mode);
-extern void func_003C3FC0(void *, void *);
+typedef struct { u8 pad[0xA4]; u8 fA4[4]; } PlayerCameraRowView;
+extern PlayerCameraRowView mp_player_settings;
+extern s32 net_camera_invert_x[][8];
+extern f32 approach_float(f32 *, f32, f32);
+extern void hover_vehicle_exhaust_spawn(u8 *);
+extern f32 angle_sub(f32, f32);
+extern f32 angle_add(f32, f32);
+extern void quat_from_axis_rotation(void *, s32, f32);
+extern f32 angle_spring(f32 *pos, f32 target, f32 *vel, f32 a, f32 b, f32 c, s32 mode);
+extern void matrix_from_angles_xyz(void *, void *);
 
 /* Animates a vehicle's movable joints from the driver's pad: eases two pairs of joint angles
    toward targets set by the sticks, springs the body joint, and spawns the exhaust while there
    is a driver record. */
-void func_L39_00545028(u8 *moby) {
-    O_00545028 *pvars = *(O_00545028 **)(moby + 0x68);
-    P_00545028 *driver;
-    Q_00545028 *pad;
-    P_00545028 *r;
+void hover_vehicle_joints_update(u8 *moby) {
+    HoverJointVars *pvars = *(HoverJointVars **)(moby + 0x68);
+    HoverJointDriver *driver;
+    HoverJointPad *pad;
+    HoverJointDriver *r;
     f32 left_target = 0.0f;
     f32 right_target = 0.0f;
     f32 roll_target = 0.0f;
@@ -529,7 +534,7 @@ void func_L39_00545028(u8 *moby) {
             pad = driver->f2534;
         }
         if (pvars->f384->f2D8 == 0) {
-            func_003C4138(&pvars->f390, 0.05235988f, 0.0034906587f);
+            approach_float(&pvars->f390, 0.05235988f, 0.0034906587f);
         } else {
             f = driver->f110;
             m = fabs_asm(f);
@@ -559,9 +564,9 @@ void func_L39_00545028(u8 *moby) {
             }
 
             r = pvars->f384->f2D8;
-            b = D_001A5810.fA4[r->f2544];
+            b = mp_player_settings.fA4[r->f2544];
             sgn = 1.0f;
-            if (D_001A5930[b][r->f2544] != 0) {
+            if (net_camera_invert_x[b][r->f2544] != 0) {
                 sgn = -1.0f;
             }
             if (b == 0) {
@@ -604,21 +609,21 @@ void func_L39_00545028(u8 *moby) {
                 left_target = t;
             }
         }
-        func_L39_00544DF8(moby);
+        hover_vehicle_exhaust_spawn(moby);
     }
     k = 0.03490659f;
-    pvars->f388 = func_0038DB00(pvars->f388, pvars->f390);
-    pvars->f38C = func_0038DAB8(pvars->f38C, pvars->f390);
-    func_0038D750(pvars->mA0, 2, pvars->f388);
-    func_0038D750(pvars->mE0, 2, pvars->f38C);
-    func_003C4138(&pvars->f394, right_target, k);
-    func_003C4138(&pvars->f39C, left_target, k);
-    func_0038D750(pvars->m120, 1, pvars->f394);
-    func_0038D750(pvars->m160, 1, pvars->f39C);
-    v = func_0038DAB8(pvars->f350, pvars->f2B4);
-    func_L01_00448728(&pvars->f2C4, -v, &pvars->f3A4, 0.028800001f, 0.21600002f, k, 0);
-    func_L01_00448728(&pvars->f2C8, pvars->f3BC != 0 ? -roll_target : roll_target, &pvars->f3A8, 0.011520001f, 0.28800002f, k, 0);
-    func_003C3FC0(pvars->m1A0, &pvars->f2C0);
+    pvars->f388 = angle_sub(pvars->f388, pvars->f390);
+    pvars->f38C = angle_add(pvars->f38C, pvars->f390);
+    quat_from_axis_rotation(pvars->mA0, 2, pvars->f388);
+    quat_from_axis_rotation(pvars->mE0, 2, pvars->f38C);
+    approach_float(&pvars->f394, right_target, k);
+    approach_float(&pvars->f39C, left_target, k);
+    quat_from_axis_rotation(pvars->m120, 1, pvars->f394);
+    quat_from_axis_rotation(pvars->m160, 1, pvars->f39C);
+    v = angle_add(pvars->f350, pvars->f2B4);
+    angle_spring(&pvars->f2C4, -v, &pvars->f3A4, 0.028800001f, 0.21600002f, k, 0);
+    angle_spring(&pvars->f2C8, pvars->f3BC != 0 ? -roll_target : roll_target, &pvars->f3A8, 0.011520001f, 0.28800002f, k, 0);
+    matrix_from_angles_xyz(pvars->m1A0, &pvars->f2C0);
     pvars->m1E0[0] = pvars->m1A0[0];
 }
 /* localdecomp:end func_L39_00545028 */

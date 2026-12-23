@@ -1,9 +1,10 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L05_0035D078 (src/levels/shared/L05_0035B308.c). */
 #include "common.h"
 #include "vu0.h"
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L05_0035BEB0(u8 *);
+extern void moby_set_state(void *, s32, s32);
+extern s32 sharpshooter_init_us(u8 *);
 
 
 /* localdecomp:start func_L05_0035BEB0 */
@@ -72,17 +73,17 @@ typedef struct {
  s32 f3a0;
  u8 pad3a4[0xc];
  Q_35D078 f3b0;
-} Data_35D078;
+} SharpshooterVars;
 extern float D_L05_001DD7F0_0035BEB0;
 __asm__(".extern D_L05_001DD7F0_0035BEB0, 4");
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-s32 func_L05_0035BEB0(u8 *m) {
+s32 sharpshooter_init_us(u8 *m) {
  float half_time=0.5f;
  float long_time=0.4000000059604645f;
  float short_time=0.20000000298023224f;
- Data_35D078 *d=*(Data_35D078 **)(m+0x68);
+ SharpshooterVars *d=*(SharpshooterVars **)(m+0x68);
  d->f170=13;
  d->f171=10;
  d->f172=11;
@@ -119,16 +120,16 @@ s32 func_L05_0035BEB0(u8 *m) {
  d->f080=1.483529806137085f;
  d->f0a0=0.3490658402442932f;
  d->f09c=0.00272222236f;
- func_L01_00458A70(m,0.00666666683f,0.125f,0.00698131742f,0.209439531f);
+ walker_set_params(m,0.00666666683f,0.125f,0.00698131742f,0.209439531f);
  d->f058=20; d->f05a=14;
  d->f3b0=*(Q_35D078 *)(m+0x10);
  if(d->f034==0) { d->f034=8; d->f030=8.0f; }
  d->f039=1; d->f03e=1; d->f03f=0; d->f040=1.0f;
  *(float *)(m+0x2c)*=D_L05_001DD7F0_0035BEB0;
- func_L01_00441FB8(m,1,0);
+ moby_set_state(m,1,0);
  if(m[0x43]) func_003BE4F0(m,0,0,0);
  if(d->f3a0!=-1) {
-  func_L01_00441FB8(m,2,-1);
+  moby_set_state(m,2,-1);
   if(m[0x43]!=3) func_003BE4F0(m,3,0,0);
  }
  return 0;

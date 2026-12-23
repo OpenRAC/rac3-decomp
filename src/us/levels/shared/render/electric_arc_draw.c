@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0033E0C8 (src/levels/shared/L01_0033E0C8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -9,15 +10,15 @@ typedef struct {
     s32 timer, kind;
     u8 *owner;
     s32 remaining, duration, finished;
-} Effect_0033E0C8;
+} EnergyArc;
 #include "vu0.h"
 void func_L01_0033D9D0(u8 *owner, void *in) {
-    extern void func_L01_004420D0(void *, void *, void *, void *, void *, f32);
+    extern void vec_cubic(void *, void *, void *, void *, void *, f32);
     extern f32 func_0037E250(f32, f32);
     extern void func_00388830(void *, void *, f32);
     extern s32 func_0037E208(s32, s32);
     extern void func_L01_0033DBD8(void *, s32, void *, s32);
-    Effect_0033E0C8 *input = (Effect_0033E0C8 *)in;
+    EnergyArc *input = (EnergyArc *)in;
     vu0_q points[25];
     vu0_v4 a, b, random;
     vu0_q *out = points;
@@ -36,7 +37,7 @@ void func_L01_0033D9D0(u8 *owner, void *in) {
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)&b));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qb) : "j"(qb), "j"(qe));
         __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&b) : "j"(qb));
-        func_L01_004420D0(out, input->origin, input->attached, &a, &b, (f32)i / 23.0f);
+        vec_cubic(out, input->origin, input->attached, &a, &b, (f32)i / 23.0f);
         random.w = 0.0f;
         random.x = func_0037E250(-1.0f, 1.0f);
         random.y = func_0037E250(-1.0f, 1.0f);

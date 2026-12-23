@@ -1,3 +1,4 @@
+#include "names/us/levels/level_07.h"
 /* NTSC-U counterpart of func_L07_003B0FE0 (src/levels/07_annihilation_nation/L07_003AF600.c). */
 #include "common.h"
 #include "structs/moby.h"
@@ -18,22 +19,22 @@ extern void func_003BDA38(void *, s32, void *);
 
 /* localdecomp:start func_L07_003AF740 */
 #include "vu0.h"
-extern u8 *D_L07_001DF41C;
-extern s32 D_L07_001DF458;
-extern s16 *D_L07_0021C020[];
-typedef struct { void *owner; u8 pad[8]; u8 counts[7]; u8 pad13[13]; u8 *group[4]; u8 *special[4]; } Vars_003B0FE0;
-void func_L07_003AF740(u8 *self) {
+extern u8 *annihilation_moby_base_us;
+extern s32 annihilation_last_group_id_us;
+extern s16 *annihilation_group_members_us[];
+typedef struct { void *owner; u8 pad[8]; u8 counts[7]; u8 pad13[13]; u8 *group[4]; u8 *special[4]; } EnemySpawnerVars;
+void enemy_spawner_release(u8 *self) {
     extern void func_003BDA38(void *, s32, void *);
-    extern s32 func_L07_003335A0(void *, s32);
-    extern u8 *func_L07_003331D8(void *);
+    extern s32 arena_enemy_group_id(void *, s32);
+    extern u8 *enemy_group_block(void *);
     extern s32 func_0037E208(s32, s32);
-    extern s32 func_L07_00333CA8(s32);
+    extern s32 arena_wave_type_group(s32);
     extern f32 func_00388960(f32);
     extern f32 func_00388978(f32);
     extern f32 func_00389380(f32, f32);
-    extern void func_L07_00333600(void *, void *);
+    extern void arena_call_moby_callback(void *, void *);
     extern f32 func_00388A28(f32, f32);
-    Vars_003B0FE0 *vars=*(Vars_003B0FE0 **)(self+0x68);
+    EnemySpawnerVars *vars=*(EnemySpawnerVars **)(self+0x68);
     vu0_v4 pos, delta;
     f32 angle0, angle1;
     u8 **group=vars->group;
@@ -53,25 +54,25 @@ void func_L07_003AF740(u8 *self) {
     angle0=angle1=*(f32 *)(self+0xF8);
     for(i=0;i<7;i++) {
         if (vars->counts[i]) {
-            list=D_L07_0021C020[func_L07_003335A0(vars->owner,i)];
+            list=annihilation_group_members_us[arena_enemy_group_id(vars->owner,i)];
             goto test;
             do {
 body:
-                m=D_L07_001DF41C+((*(u16 *)list & 0x7FFF)<<8);
+                m=annihilation_moby_base_us+((*(u16 *)list & 0x7FFF)<<8);
                 if (!m) break;
                 if(m[0x20]==1) {
-                    state=func_L07_003331D8(m);
+                    state=enemy_group_block(m);
                     angle=0;
                     *(s16 *)(state+0xE)=((func_0037E208(-10,10)+20));
                     state[0x1E]=0;
                     state[0x1D]=i;
                     qzero(&delta);
-                    if(func_L07_00333CA8(i)==1) {
+                    if(arena_wave_type_group(i)==1) {
                         vars->special[n]=m;
                         n++;
                         delta.z=3.0f;
                         angle=&angle0;
-                    } else if(func_L07_00333CA8(i)==0) {
+                    } else if(arena_wave_type_group(i)==0) {
                         *out++=m;
                         angle=&angle1;
                     }
@@ -79,17 +80,17 @@ body:
                     delta.y=func_00388978(*angle)*2.0f;
                     *angle=func_00389380(*angle,1.5707963705062866f);
                     vec_add_ab(m+0x10,&pos,&delta);
-                    func_L07_00333600(*(void **)(state+4),m);
+                    arena_call_moby_callback(*(void **)(state+4),m);
                     *(f32 *)(m+0xF8)=func_00388A28(*(f32 *)(*(u8 **)vars+0x10)-*(f32 *)(m+0x10),*(f32 *)(*(u8 **)vars+0x14)-*(f32 *)(m+0x14));
                     if(--vars->counts[i]==0) break;
                 }
                 list++;
 test:
-                if ((u8)func_L07_003335A0(vars->owner,i)==255) break;
-                if (func_L07_003335A0(vars->owner,i)>D_L07_001DF458) break;
+                if ((u8)arena_enemy_group_id(vars->owner,i)==255) break;
+                if (arena_enemy_group_id(vars->owner,i)>annihilation_last_group_id_us) break;
                 if (!list) break;
                 if (list[-1]>=0) goto body;
-            } while (list==D_L07_0021C020[func_L07_003335A0(vars->owner,i)]);
+            } while (list==annihilation_group_members_us[arena_enemy_group_id(vars->owner,i)]);
         }
     }
 }

@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0045D788 (src/levels/shared/L01_0045D248.c): 0.016 -> 0.0111111 */
 #include "vu0.h"
-extern void func_L01_0045A480(u8 *, u8 *, u8 *, s32, void *, void *, void *);
+extern void walker_frame_steer(u8 *, u8 *, u8 *, s32, void *, void *, void *);
 extern void func_00388830(f32, void *, void *);
 extern f32 func_00388730(void *, void *);
 #include "vu0.h"
@@ -23,7 +24,7 @@ extern void func_L01_0044E108_0045A480(u8 *, void *, void *, f32);
 extern f32 func_003BFB80(u8 *, u8 *, void *);
 extern void func_003BEE20(f32 *, f32, f32, f32, f32);
 
-void func_L01_0045A480(u8 *a, u8 *o, u8 *b, s32 c, void *e, void *f, void *mp) {
+void walker_frame_steer(u8 *a, u8 *o, u8 *b, s32 c, void *e, void *f, void *mp) {
     vu0_v4 t;
     vu0_v4 u;
     f32 w;

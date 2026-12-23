@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003E8360 (src/levels/shared/L01_003E5700.c). */
 #include "common.h"
 
@@ -105,22 +106,22 @@ __asm__(".extern D_L01_001D7BE0_003E64E0, 4");
 
 extern void func_003886C0(void *, void *, void *, f32);
 extern s32 func_003CF790(void *, s32, void *, void *, f32);
-extern void func_L01_003E70A0(s32, f32, f32, f32);
-extern s32 func_L01_004435E8(char *);
+extern void camera_set_arm_sweep(s32, f32, f32, f32);
+extern s32 moby_damageable(char *);
 extern f32 func_00388730(void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388990(f32);
 extern void func_00388758(void *, void *, void *);
 extern void func_00389158(void *, void *, void *, f32);
-extern s32 func_L01_003E6128(u8 *);
-extern s32 func_L01_003E5C20(void *);
-extern s32 func_L01_003E5930(void *);
+extern s32 camera_arm_sweep_us(u8 *);
+extern s32 camera_obstacle_none(void *);
+extern s32 camera_end_sphere(void *);
 extern s32 func_003883C8(void *);
 extern f32 func_003BE6A8(f32, f32, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern s32 func_L01_003E2378(void *);
-extern void func_L01_003F3918(s32, s32);
+extern s32 point_in_camera_collider(void *);
+extern void camera_reset_follow(s32, s32);
 extern f32 func_00388770(void *);
 
 void func_L01_003E64E0(u8 *a0) {
@@ -157,9 +158,9 @@ void func_L01_003E64E0(u8 *a0) {
         for (i = 0; i < n; i++) {
             M_003E8360 *m = D_L01_001EEB00_003E64E0[i];
             if (m->hAA == 0x191F || m->hAA == 0x1920) {
-                func_L01_003E70A0(self->idx, -1.0f, -1.0f, D_L01_001DF6C0_003E64E0);
+                camera_set_arm_sweep(self->idx, -1.0f, -1.0f, D_L01_001DF6C0_003E64E0);
             }
-            if (m->w98 != 0 && (!func_L01_004435E8((char *)m) || m->hAA == 0xB6B)) {
+            if (m->w98 != 0 && (!moby_damageable((char *)m) || m->hAA == 0xB6B)) {
                 if (m->hAA != 0x477 && m->hAA != 0xB && m->hAA != 0x1AD6 && m->hAA != 0x1ADA &&
                     m->hAA != 0x1944 && m->hAA != 0x18DE && m->hAA != 0x1F89 && m->hAA != 0x1CAA &&
                     m->hAA != 0x109E && m->hAA != 0x109F) {
@@ -185,14 +186,14 @@ void func_L01_003E64E0(u8 *a0) {
     }
 
     if (e->h4E == 0) {
-        if (func_L01_003E6128((u8 *)self)) {
+        if (camera_arm_sweep_us((u8 *)self)) {
             flag = 1;
         }
-        if (func_L01_003E5C20(self)) {
+        if (camera_obstacle_none(self)) {
             flag = 1;
         }
     }
-    if (func_L01_003E5930(self)) {
+    if (camera_end_sphere(self)) {
         flag = 1;
     }
     x = d->f2C;
@@ -233,9 +234,9 @@ void func_L01_003E64E0(u8 *a0) {
     }
     if (r->w100 != 0x31 && D_L01_001D7BE0_003E64E0 == -1 && e->h4E == 0 &&
         func_003CE740(&c->pos, &v10, D_L01_001DF890_003E64E0[self->idx], r->pF0, 0) &&
-        !func_L01_003E2378(&D_L01_001EAAA0_003E64E0)) {
+        !point_in_camera_collider(&D_L01_001EAAA0_003E64E0)) {
         if (++e->h4C >= 30) {
-            func_L01_003F3918(self->idx, 1);
+            camera_reset_follow(self->idx, 1);
         }
     } else {
         e->h4C = 0;
@@ -248,7 +249,7 @@ void func_L01_003E64E0(u8 *a0) {
     if ((30.0f < dist && p->w454 >= 9) ||
         (!r->b12B && (D_L01_001D7BE0_003E64E0 == -1 || D_001A5EF8_003E64E0[0] != 3) && r->w11C > 0 && func_00388730(&v20, &r->v80) > 0.0f && dist < 20.0f &&
          func_003CE740(&self->pos, &v10, D_L01_001DF890_003E64E0[self->idx], r->pF0, 0))) {
-        func_L01_003F3918(self->idx, 0);
+        camera_reset_follow(self->idx, 0);
     }
     if (set) {
         D_L01_001DF890_003E64E0[self->idx] &= ~0x20;

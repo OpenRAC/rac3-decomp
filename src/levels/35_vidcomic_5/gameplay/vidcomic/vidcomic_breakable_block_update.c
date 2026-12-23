@@ -1,26 +1,31 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_35.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_35.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L35_003A29A8.c, which this file was cut from */
-extern u8 D_001A4BE0[];
-extern void func_0038CE20(s32, s32, f32);
+extern u8 hero[];
+extern void vec_scale(s32, s32, f32);
 
 /* localdecomp:start func_L35_003A2D30 */
 #include "vu0.h"
 
-extern u8 D_001A4BE0[];
-extern u8 D_L35_001D66B0[8];
-extern s32 D_L35_001E1D60;
+extern u8 hero[];
+extern u8 vidcomic_zero_vector[8];
+extern s32 vidcomic_block_emitter;
 __asm__(".extern D_L35_001E1D60, 16");
-extern f32 D_L35_001E1D64;
+extern f32 vidcomic_block_emitter_rate;
 __asm__(".extern D_L35_001E1D64, 16");
-extern u8 D_L35_0021F258[];
-extern s32 D_L35_001DE9A8;
-extern const f32 D_L35_001DE990;
-extern s32 D_L35_001DE9B8;
-extern s32 D_L35_001DE9C4;
-extern s32 D_L35_001DE9C0;
-extern f32 D_L35_001DE9AC;
-extern s32 D_L35_001DE9A0;
+extern u8 particle_type_textures[];
+extern s32 vidcomic_block_break_frames;
+extern const f32 vidcomic_block_break_emitter_rate;
+extern s32 vidcomic_block_chain_delay_frames;
+extern s32 vidcomic_block_gone_frames;
+extern s32 vidcomic_block_regrow_frames;
+extern f32 vidcomic_block_solid_fraction;
+extern s32 vidcomic_block_stand_frames;
 __asm__(".extern D_L35_001DE9A8, 4");
 __asm__(".extern D_L35_001DE990, 4");
 __asm__(".extern D_L35_001DE9B8, 4");
@@ -28,32 +33,32 @@ __asm__(".extern D_L35_001DE9C4, 4");
 __asm__(".extern D_L35_001DE9C0, 4");
 __asm__(".extern D_L35_001DE9AC, 4");
 __asm__(".extern D_L35_001DE9A0, 4");
-extern void func_L35_003A3758(u8 *);
-extern void func_L35_003A3500(u8 *);
-extern void func_L35_003A3828(u8 *);
-extern void func_L35_003A3498(u8 *);
-extern void func_L01_004450F0(u8 *moby, s32 a, s32 b);
-extern s32 func_L01_004561B8(u8 *);
-extern void func_003C4DA8(void *, void *, void *, void *);
-extern s32 func_L01_004AAC98(s32, s32, u8 *, s32);
-extern void func_L01_00456230(void *, s32);
-extern void func_L01_004AA7E8(void *, s32);
+extern void vidcomic_block_init(u8 *);
+extern void vidcomic_block_intact_update(u8 *);
+extern void vidcomic_block_chain_break(u8 *);
+extern void vidcomic_block_dispose(u8 *);
+extern void moby_set_state(u8 *moby, s32 a, s32 b);
+extern s32 moby_state_entered(u8 *);
+extern void moby_record_motion(void *, void *, void *, void *);
+extern s32 class_sound_play(s32, s32, u8 *, s32);
+extern void moby_set_triggered(void *, s32);
+extern void moby_sounds_stop(void *, s32);
 extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
-extern f32 func_L03_0034B440(s32, s32, s32, f32, f32, f32);
-extern s32 func_L30_0034D8D8(void *, f32);
-extern void func_L30_0034C8A8(void *, void *);
-extern void func_00382580(void *, f32, f32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382468(s32);
-extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-extern s32 func_0038CAD0(void *);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern void func_L01_0044E820(void *, s32);
+extern f32 cycle_phase_curve(s32, s32, s32, f32, f32, f32);
+extern s32 vidcomic_point_in_view(void *, f32);
+extern void particle_emitter_update(void *, void *);
+extern void rand_direction(void *, f32, f32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern s32 timer_tick(void *);
+extern s32 colour_lerp(s32, s32, f32);
+extern void moby_set_colour_packed(void *, s32);
 
 /* Update of a breakable vid-comic block: intact (state 1), breaking with debris and sparks (2),
    gone (3) and growing back (4). The variant without pvars+0x98 is removed for good and sets off
    neighboring blocks. */
-void func_L35_003A2D30(u8 *moby) {
+void vidcomic_breakable_block_update(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     vu0_v4 old_pos = *(vu0_v4 *)(moby + 0x10);
     vu0_v4 old_angles = *(vu0_v4 *)(moby + 0xF0);
@@ -63,21 +68,21 @@ void func_L35_003A2D30(u8 *moby) {
     u8 *particle;
     s32 i;
     f32 fraction;
-    u8 *hero;
+    u8 *ratchet;
     u8 *textures;
 
     switch (moby[0x20]) {
     case 0:
-        func_L35_003A3758(moby);
-        func_L01_004450F0(moby, 1, -1);
+        vidcomic_block_init(moby);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             moby[0x23] = 0x80;
         }
         if (*(s32 *)(pvars + 0x98) != 0) {
-            hero = D_001A4BE0;
-            if (*(f32 *)(hero + 0x88) < *(f32 *)(moby + 0x18) && *(u8 **)(hero + 0x35C) != moby) {
+            ratchet = hero;
+            if (*(f32 *)(ratchet + 0x88) < *(f32 *)(moby + 0x18) && *(u8 **)(ratchet + 0x35C) != moby) {
                 *(s32 *)(moby + 0x98) = 0;
             } else {
                 *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
@@ -85,77 +90,77 @@ void func_L35_003A2D30(u8 *moby) {
         } else {
             *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
         }
-        func_L35_003A3500(moby);
+        vidcomic_block_intact_update(moby);
         vec_sub_ba(&movement, moby + 0x10, &old_pos);
-        func_003C4DA8(pvars + 0x30, &movement, &old_angles, moby + 0xF0);
+        moby_record_motion(pvars + 0x30, &movement, &old_angles, moby + 0xF0);
         break;
     case 2:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L01_004AAC98(1, 0, moby, 0x1D64);
+        if (moby_state_entered(moby) != 0) {
+            class_sound_play(1, 0, moby, 0x1D64);
             if (*(void **)(pvars + 0xA4) != 0) {
-                func_L01_00456230(*(void **)(pvars + 0xA4), 1);
+                moby_set_triggered(*(void **)(pvars + 0xA4), 1);
             }
-            *(s32 *)(pvars + 0xB0) = D_L35_001DE9A8;
-            D_L35_001E1D64 = D_L35_001DE990;
+            *(s32 *)(pvars + 0xB0) = vidcomic_block_break_frames;
+            vidcomic_block_emitter_rate = vidcomic_block_break_emitter_rate;
             *(s32 *)(moby + 0x98) = 0;
             *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(moby, 1);
-            func_L01_00451FE0(moby, 7, D_L35_001D66B0, 3.0f, 5.0f, 3.0f, 5.0f, 0xFF, 25.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            moby_sounds_stop(moby, 1);
+            func_L01_00451FE0(moby, 7, vidcomic_zero_vector, 3.0f, 5.0f, 3.0f, 5.0f, 0xFF, 25.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
         }
-        *(f32 *)(pvars + 0xB4) = func_L03_0034B440(1, 0, 0, (f32)*(s32 *)(pvars + 0xB0), (f32)D_L35_001DE9A8, 1.0f);
-        if (func_L30_0034D8D8(moby + 0x10, 1.2f) != 0) {
-            func_L30_0034C8A8(&D_L35_001E1D60, moby);
+        *(f32 *)(pvars + 0xB4) = cycle_phase_curve(1, 0, 0, (f32)*(s32 *)(pvars + 0xB0), (f32)vidcomic_block_break_frames, 1.0f);
+        if (vidcomic_point_in_view(moby + 0x10, 1.2f) != 0) {
+            particle_emitter_update(&vidcomic_block_emitter, moby);
         }
-        textures = D_L35_0021F258;
+        textures = particle_type_textures;
         for (i = 0; i < 10; i++) {
-            func_00382580(&spark_velocity, 0.0300000012f, 0.0600000024f);
-            func_00382580(&spark_pos, 0.0f, 1.5f);
+            rand_direction(&spark_velocity, 0.0300000012f, 0.0600000024f);
+            rand_direction(&spark_pos, 0.0f, 1.5f);
             vec_add_ab(&spark_pos, &spark_pos, moby + 0x10);
-            particle = func_L01_00475C60(&spark_pos, &spark_velocity, 0x19, func_00382498(-3, 3), 0x7FFFF38F, 0x10FFF38F, 63000.004f, 42000.0f, 20.0f, 0);
+            particle = particle_spawn_spinning_sprite(&spark_pos, &spark_velocity, 0x19, rand_int(-3, 3), 0x7FFFF38F, 0x10FFF38F, 63000.004f, 42000.0f, 20.0f, 0);
             if (particle != 0) {
-                particle[2] = func_00382468(3) != 0 ? (*(u8 **)(textures + 0x1FC))[func_00382498(1, 3)] : **(u8 **)(textures + 0xD4);
-                particle[3] = func_00382468(2) != 0 ? 0x44 : 0x48;
+                particle[2] = rand_below(3) != 0 ? (*(u8 **)(textures + 0x1FC))[rand_int(1, 3)] : **(u8 **)(textures + 0xD4);
+                particle[3] = rand_below(2) != 0 ? 0x44 : 0x48;
             }
         }
-        if (*(s32 *)(pvars + 0x98) == 0 && *(s32 *)(pvars + 0xB0) < D_L35_001DE9A8 - D_L35_001DE9B8) {
-            func_L35_003A3828(moby);
+        if (*(s32 *)(pvars + 0x98) == 0 && *(s32 *)(pvars + 0xB0) < vidcomic_block_break_frames - vidcomic_block_chain_delay_frames) {
+            vidcomic_block_chain_break(moby);
         }
-        if (func_0038CAD0(pvars + 0xB0) != 0) {
-            func_L35_003A3498(moby);
+        if (timer_tick(pvars + 0xB0) != 0) {
+            vidcomic_block_dispose(moby);
         }
         break;
     case 3:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             *(s32 *)(moby + 0x98) = 0;
             *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(moby, 1);
-            *(s32 *)(pvars + 0xB0) = D_L35_001DE9C4;
+            moby_sounds_stop(moby, 1);
+            *(s32 *)(pvars + 0xB0) = vidcomic_block_gone_frames;
         }
-        if (func_0038CAD0(pvars + 0xB0) != 0) {
-            func_L01_004450F0(moby, 4, -1);
+        if (timer_tick(pvars + 0xB0) != 0) {
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             u8 *class_data = *(u8 **)(moby + 0x24);
-            s32 frames = D_L35_001DE9C0 - 1;
+            s32 frames = vidcomic_block_regrow_frames - 1;
             *(u16 *)(moby + 0x34) &= 0xFFBE;
             *(u16 *)(moby + 0x34) |= *(u16 *)(class_data + 0x44) & 0x1000;
             *(s32 *)(moby + 0x98) = *(s32 *)(class_data + 0x10);
             *(s32 *)(pvars + 0xB0) = frames;
         }
-        fraction = func_L03_0034B440(1, 0, 0, (f32)*(s32 *)(pvars + 0xB0), (f32)D_L35_001DE9C0, 1.0f);
+        fraction = cycle_phase_curve(1, 0, 0, (f32)*(s32 *)(pvars + 0xB0), (f32)vidcomic_block_regrow_frames, 1.0f);
         *(f32 *)(pvars + 0xB4) = fraction;
         moby[0x23] = (s32)(fraction * 128.0f);
-        func_L01_0044E820(moby, func_0038DBD8(0x8000C4C4, 0x80808080, *(f32 *)(pvars + 0xB4)));
-        if (*(f32 *)(pvars + 0xB4) > D_L35_001DE9AC) {
+        moby_set_colour_packed(moby, colour_lerp(0x8000C4C4, 0x80808080, *(f32 *)(pvars + 0xB4)));
+        if (*(f32 *)(pvars + 0xB4) > vidcomic_block_solid_fraction) {
             *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
         } else {
             *(s32 *)(moby + 0x98) = 0;
         }
-        if (func_0038CAD0(pvars + 0xB0) != 0) {
-            *(s32 *)(pvars + 0x90) = D_L35_001DE9A0;
-            func_L01_004450F0(moby, 1, -1);
+        if (timer_tick(pvars + 0xB0) != 0) {
+            *(s32 *)(pvars + 0x90) = vidcomic_block_stand_frames;
+            moby_set_state(moby, 1, -1);
         }
         break;
     }
@@ -175,7 +180,7 @@ typedef struct {
     u8 pad_f;
     f32 vx;
     f32 vz;
-} P_003A3240;
+} VidcomicBlockParticleInfo;
 
 typedef struct {
     s32 pad_0;
@@ -188,40 +193,40 @@ typedef struct {
     f32 y;
     f32 z;
     f32 w;
-} S_003A3240;
+} VidcomicBlockParticle;
 
-extern f32 D_L35_001DE9A4;
+extern f32 vidcomic_block_half_size;
 __asm__(".extern D_L35_001DE9A4, 4");
-extern f32 D_L35_001DE980;
+extern f32 vidcomic_block_particle_side_scale;
 __asm__(".extern D_L35_001DE980, 4");
-extern f32 D_L35_001DE970;
+extern f32 vidcomic_block_particle_outward_speed;
 __asm__(".extern D_L35_001DE970, 4");
-extern s32 D_L35_001DE968;
+extern s32 vidcomic_block_particle_color;
 __asm__(".extern D_L35_001DE968, 4");
-extern s32 D_L35_001DE964;
+extern s32 vidcomic_block_particle_break_color;
 __asm__(".extern D_L35_001DE964, 4");
-extern f32 D_L35_001DE988;
+extern f32 vidcomic_block_particle_size_min;
 __asm__(".extern D_L35_001DE988, 4");
-extern f32 D_L35_001DE984;
+extern f32 vidcomic_block_particle_size_max;
 __asm__(".extern D_L35_001DE984, 4");
-extern f32 D_L35_001DE96C;
+extern f32 vidcomic_block_particle_break_size_scale;
 __asm__(".extern D_L35_001DE96C, 4");
-extern f32 D_L35_001DE960;
+extern f32 vidcomic_block_particle_end_alpha;
 __asm__(".extern D_L35_001DE960, 4");
-extern f32 D_L35_001DE974;
+extern f32 vidcomic_block_particle_z_accel;
 __asm__(".extern D_L35_001DE974, 4");
-extern void func_L30_0034C958(vu0_v4 *, f32);
-extern void func_L02_003BA9F8(void *, void *, void *, void *);
-extern f32 func_003824E0(f32, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_L03_0034B440(s32, s32, s32, f32, f32, f32);
-extern f32 func_003C4088(f32, f32, f32);
+extern void vec_jitter_disc_xz(vu0_v4 *, f32);
+extern void vec_split_along(void *, void *, void *, void *);
+extern f32 rand_range(f32, f32);
+extern void vec_set_length(void *, void *, f32);
+extern f32 cycle_phase_curve(s32, s32, s32, f32, f32, f32);
+extern f32 lerp(f32, f32, f32);
 
 /* Particle update for the block's effect: a new particle is placed around the block (drifting
    outward while it breaks); each tick it fades, drifts and shrinks. */
-void func_L35_003A3240(u8 *particle, u8 *data) {
-    S_003A3240 *spark = (S_003A3240 *)particle;
-    P_003A3240 *info = (P_003A3240 *)data;
+void vidcomic_block_particle_update(u8 *particle, u8 *data) {
+    VidcomicBlockParticle *spark = (VidcomicBlockParticle *)particle;
+    VidcomicBlockParticleInfo *info = (VidcomicBlockParticleInfo *)data;
     u8 *moby;
     u8 *pvars;
     s32 tex;
@@ -242,31 +247,31 @@ void func_L35_003A3240(u8 *particle, u8 *data) {
         return;
     if (info->flags & 1) {
         qzero(&offset);
-        func_L30_0034C958(&offset, D_L35_001DE9A4);
+        vec_jitter_disc_xz(&offset, vidcomic_block_half_size);
         if (*(s32 *)(pvars + 0x98) != 0) {
-            func_L02_003BA9F8(&offset, pvars + 0x80, &r0, &r1);
-            func_0038CE20((s32)&r1, (s32)&r1, D_L35_001DE980);
+            vec_split_along(&offset, pvars + 0x80, &r0, &r1);
+            vec_scale((s32)&r1, (s32)&r1, vidcomic_block_particle_side_scale);
             vec_add_ab(&offset, &r0, &r1);
-            offset.y = func_003824E0(-D_L35_001DE9A4, D_L35_001DE9A4);
+            offset.y = rand_range(-vidcomic_block_half_size, vidcomic_block_half_size);
         }
         vec_add_ab(&spark->x, moby + 0x10, &offset);
         if (moby[0x20] == 2) {
             vec_sub_ba(&outward, &spark->x, moby + 0x10);
-            func_0038CF68(&outward, &outward, (1.0f - *(f32 *)(pvars + 0xB4)) * D_L35_001DE970);
+            vec_set_length(&outward, &outward, (1.0f - *(f32 *)(pvars + 0xB4)) * vidcomic_block_particle_outward_speed);
             info->vx = outward.x;
             info->vz = outward.z;
         }
-        spark->rgba = moby[0x20] == 2 ? D_L35_001DE964 : D_L35_001DE968;
+        spark->rgba = moby[0x20] == 2 ? vidcomic_block_particle_break_color : vidcomic_block_particle_color;
         spark->alpha = info->alpha;
-        size = func_003824E0(D_L35_001DE988, D_L35_001DE984);
+        size = rand_range(vidcomic_block_particle_size_min, vidcomic_block_particle_size_max);
         spark->size = size;
         if (moby[0x20] == 2) {
-            spark->size = size * D_L35_001DE96C;
+            spark->size = size * vidcomic_block_particle_break_size_scale;
         }
     }
-    fade = func_L03_0034B440(1, 0, 0, (f32)spark->age, (f32)info->life, 1.0f);
-    spark->rgba = (spark->rgba & 0xFFFFFF) | ((s32)func_003C4088(D_L35_001DE960, 128.0f, fade) << 24);
-    info->vz += D_L35_001DE974;
+    fade = cycle_phase_curve(1, 0, 0, (f32)spark->age, (f32)info->life, 1.0f);
+    spark->rgba = (spark->rgba & 0xFFFFFF) | ((s32)lerp(vidcomic_block_particle_end_alpha, 128.0f, fade) << 24);
+    info->vz += vidcomic_block_particle_z_accel;
     spark->x += info->vx;
     age = spark->age;
     spark->z += info->vz;

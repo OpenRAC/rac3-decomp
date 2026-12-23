@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L02_003A4CC0 (src/levels/shared/L02_003A3988.c) */
 #include "vu0.h"
 #include "vu0.h"
 extern f32 func_0037E2A8(void);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern s32 func_L02_003A2DA8(void *);
-extern s32 D_001D545C;
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern s32 florana_flyer_init_us(void *);
+extern s32 level_current_us;
 
 /* localdecomp:start func_L02_003A2DA8 */
-/* from the NTSC-U draft nonmatching/levels/func_L02_003A2DA8.c (func_L02_003A2DA8), with PAL names and constants */
+/* from the NTSC-U draft nonmatching/levels/`florana_flyer_init_us`.c (`florana_flyer_init_us`), with PAL names and constants */
 typedef struct {
     u8 pad000[0x30];
     f32 f030;
@@ -72,35 +73,35 @@ typedef struct {
     f32 f308;
     u8 pad30C[0x4];
     f32 f310;
-} Vars_003A4CC0;
+} FlyingEnemyInitVars;
 typedef struct {
     u8 pad000[0x24];
     f32 scale;
-} Class_003A4CC0;
+} FlyingEnemyScaleClass;
 typedef struct {
     u8 pad000[0x10];
     vu0_v4 pos;
     u8 pad020[0x4];
-    Class_003A4CC0 *cls;
+    FlyingEnemyScaleClass *cls;
     u8 pad028[0x4];
     f32 scale;
     u8 pad030[0x13];
     u8 anim;
     u8 pad044[0x24];
-    Vars_003A4CC0 *vars;
-} Object_003A4CC0;
+    FlyingEnemyInitVars *vars;
+} FlyingEnemyInitMoby;
 extern s32 D_L02_001D67B0_003A2DA8;
 __asm__(".extern D_L02_001D67B0_003A2DA8, 4");
-extern s32 D_001D545C;
+extern s32 level_current_us;
 extern s32 D_001D545C_003A2DA8;
 __asm__(".extern D_001D545C_003A2DA8, 16");
 extern f32 func_0037E2A8(void);
 extern f32 func_003BE7F0(void *, s32, f32, void *);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 
-s32 func_L02_003A2DA8(void *arg) {
-    Object_003A4CC0 *obj = arg;
-    Vars_003A4CC0 *v = obj->vars;
+s32 florana_flyer_init_us(void *arg) {
+    FlyingEnemyInitMoby *obj = arg;
+    FlyingEnemyInitVars *v = obj->vars;
     vu0_v4 *pos = &obj->pos;
 
     v->home = obj->pos;
@@ -110,10 +111,10 @@ s32 func_L02_003A2DA8(void *arg) {
     if (obj->pos.z < 2.0f) {
         obj->pos.z = v->home.z;
     }
-    if (v->f2C4 < 1.0f && D_001D545C == 2) {
+    if (v->f2C4 < 1.0f && level_current_us == 2) {
         return 1;
     }
-    v->f310 = func_L01_00440918(15.0f, 35.0f) * 0.017453292f;
+    v->f310 = rand_range_signed(15.0f, 35.0f) * 0.017453292f;
     v->b170 = 6;
     v->b176 = 0;
     v->b1D6 = 1;
@@ -154,7 +155,7 @@ s32 func_L02_003A2DA8(void *arg) {
     v->f080 = 0.7853982f;
     v->f0A0 = 0.34906584f;
     v->f09C = 0.0027222224f;
-    func_L01_00458A70(obj, 0.0044444446f, 0.10000001f, 0.0069813174f, 0.20943953f);
+    walker_set_params(obj, 0.0044444446f, 0.10000001f, 0.0069813174f, 0.20943953f);
     v->b058 = 20;
     v->b05A = 14;
     if (v->h034 == 0) {
@@ -164,7 +165,7 @@ s32 func_L02_003A2DA8(void *arg) {
     v->b039 = 1;
     v->b03E = 1;
     v->f040 = 0.3f;
-    func_L01_00441FB8(obj, 1, 0);
+    moby_set_state(obj, 1, 0);
     if (obj->anim != 1) {
         func_003BE4F0(obj, 1, 0, 0);
     }

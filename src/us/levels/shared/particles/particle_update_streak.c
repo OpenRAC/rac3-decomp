@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004747C0 (src/levels/shared/L01_00472C98.c). */
 #include "common.h"
 #include "vu0.h"
@@ -14,9 +16,9 @@ extern void func_003C7CE0(u8 *a0);
 
 /* localdecomp:start func_L01_00471040 */
 #include "vu0.h"
-extern f32 D_L01_001D7F88;
+extern f32 streak_tail_speed_scale;
 __asm__(".extern D_L01_001D7F88, 4");
-void func_L01_00471040(u8 *p) {
+void particle_update_streak_us(u8 *p) {
     extern s32 func_003883C8(void *);
     extern void func_003C7CE0(u8 *);
     extern void func_00388830(void *, void *, f32);
@@ -38,7 +40,7 @@ void func_L01_00471040(u8 *p) {
     delta.w = 0;
     func_00388830(&delta, &delta, *(f32 *)s);
     vec_add_ba(pos, pos, &delta);
-    func_00388830(&delta, &delta, *(f32 *)s * D_L01_001D7F88);
+    func_00388830(&delta, &delta, *(f32 *)s * streak_tail_speed_scale);
     vec_add_ba(tail, tail, &delta);
     func_L01_004C6EC8_00471040(pos, pos);
     func_L01_004C6EC8_00471040(tail, tail);

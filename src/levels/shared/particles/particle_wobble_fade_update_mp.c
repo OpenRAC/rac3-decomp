@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005D4A80 */
 #include "vu0.h"
@@ -12,7 +16,7 @@ typedef struct {
     u8 p0C[4];
     vu0_v4 pos;
     vu0_v4 vel;
-} S_005D4A80;
+} WobbleParticleMp;
 typedef struct {
     u8 p0[8];
     f32 vz;
@@ -22,36 +26,36 @@ typedef struct {
     u8 spin;
     u8 p17[5];
     f32 phase;
-} V_005D4A80;
+} WobbleParticleDataMp;
 
 __asm__(".extern D_L39_0024112C, 16");
-extern s32 D_L39_0024112C;
-extern f32 D_L39_0024DCC0[];
-extern void func_L39_005FFB48(void *, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038D0B0(f32);
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_0038CB00(void *);
-extern void func_003CD250(void *);
+extern s32 frame_count_mp;
+extern f32 game_camera[];
+extern void vec_copy_unless_flag_mp(void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern f32 angle_add(f32, f32);
+extern f32 fast_sin(f32);
+extern void vec_set_length(void *, void *, f32);
+extern s32 timer_tick_short(void *);
+extern void particle_free(void *);
 
 /* Updates a type 121 particle: damps and pulls its velocity, wobbles it every tenth tick, fades
    it over the last frames of its life and spins it. Frees it when its lifetime ends. */
-void func_L39_005D4A80(S_005D4A80 *particle) {
+void particle_wobble_fade_update_mp(WobbleParticleMp *particle) {
     vu0_v4 wobble;
     f32 strength;
-    V_005D4A80 *data = (V_005D4A80 *)&particle->vel;
+    WobbleParticleDataMp *data = (WobbleParticleDataMp *)&particle->vel;
     vu0_v4 *position = &particle->pos;
 
-    func_L39_005FFB48(position, position);
-    func_0038CE20(data, data, 0.9f);
+    vec_copy_unless_flag_mp(position, position);
+    vec_scale(data, data, 0.9f);
     data->vz = data->vz - data->gravity;
     vec_add_ab(&particle->pos, &particle->pos, &particle->vel);
-    func_L39_005FFB48(position, position);
-    if (D_L39_0024112C % 10 == 0) {
-        data->phase = func_0038DAB8(data->phase, 1.0f);
-        strength = func_0038D0B0(data->phase) * 0.0075f;
-        func_0038CF68(&wobble, D_L39_0024DCC0, strength);
+    vec_copy_unless_flag_mp(position, position);
+    if (frame_count_mp % 10 == 0) {
+        data->phase = angle_add(data->phase, 1.0f);
+        strength = fast_sin(data->phase) * 0.0075f;
+        vec_set_length(&wobble, game_camera, strength);
         vec_add_ab(&particle->vel, &particle->vel, &wobble);
     }
     if (particle->life < data->fade_frames) {
@@ -60,8 +64,8 @@ void func_L39_005D4A80(S_005D4A80 *particle) {
         particle->color = 0x4F204040;
     }
     particle->roll += data->spin;
-    if (func_0038CB00(&particle->life) != 0) {
-        func_003CD250(particle);
+    if (timer_tick_short(&particle->life) != 0) {
+        particle_free(particle);
     }
 }
 /* localdecomp:end func_L39_005D4A80 */

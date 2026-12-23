@@ -1,4 +1,11 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_03.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_03.h"
+#include "names/levels/level_05.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/03_starship_phoenix/gameplay/challenge_enemy_think.h"
 
 typedef struct S_0032FD50 {
     f32 f00;
@@ -19,15 +26,15 @@ typedef struct S_0032FD50 {
     s32 fD8;
 } S_0032FD50;
 
-typedef struct S_00330A58 {
+typedef struct ChallengeOpeningFxVars {
     u8 pad[0xF8];
     f32 f0F8;
-} S_00330A58;
+} ChallengeOpeningFxVars;
 
 /* localdecomp:start func_L03_0032FBA8 */
 /* Returns the console's word at pvars+0xC8, or -1 while it is in state 9. Enemies pass it to
    their target search. */
-int func_L03_0032FBA8(char *console) {
+int challenge_target_zone(char *console) {
     char *pvars = *(char **)(console + 0x68);
     if (*(unsigned char *)(console + 0x20) == 9)
         return -1;
@@ -36,100 +43,100 @@ int func_L03_0032FBA8(char *console) {
 /* localdecomp:end func_L03_0032FBA8 */
 
 /* localdecomp:start func_L03_0032FBC8 */
-typedef struct S_0032FBC8a { u8 pad00[0x10]; s32 f10; s16 f14; } S_0032FBC8a;
-typedef struct S_0032FBC8b { u8 pad00[0x2F]; u8 f2F; } S_0032FBC8b;
-typedef struct S_0032FBC8c { s32 f00; u8 pad04[8]; s32 fC; u8 pad10[0xC]; u8 f1C; } S_0032FBC8c;
-extern void *func_L01_00449020(void *);
-extern void *func_00382348(void *);
-extern void *func_L03_0032F6A8();
-extern s32 func_L01_00452860(void *, void *, s32);
-extern void func_L03_0032D640(s32, void *);
-extern void func_L01_00404A10_0032FBC8(void *, s32);
-extern void func_L01_00456C98(void *, s32, f32, f32, s32, s32, s32, s32, f32, s32, s32, s32, s32);
-extern s32 func_L03_0032FBA8_0032FBC8(s32);
-extern s32 D_L03_001DF4C0;
+typedef struct ChallengeTargetInfo { u8 pad00[0x10]; s32 f10; s16 f14; } ChallengeTargetInfo;
+typedef struct ChallengeThinkDamage { u8 pad00[0x2F]; u8 f2F; } ChallengeThinkDamage;
+typedef struct ChallengeEnemyRecord { s32 f00; u8 pad04[8]; s32 fC; u8 pad10[0xC]; u8 f1C; } ChallengeEnemyRecord;
+extern void *moby_target_info(void *);
+extern void *moby_damage_record(void *);
+extern void *challenge_enemy_record();
+extern s32 enemy_infection_update(void *, void *, s32);
+extern void enemy_group_token_give_back(s32, void *);
+extern void draw_callback_add(void *, s32);
+extern void enemy_find_target(void *, s32, f32, f32, s32, s32, s32, s32, f32, s32, s32, s32, s32);
+extern s32 challenge_target_zone_0032FBC8(s32);
+extern s32 level_frame_count;
 /* Per-frame targeting of a challenge enemy: updates infection, registers a draw callback and
    searches for a target. An infected enemy also gives back its attack token and goes to record
    state 3. */
-void func_L03_0032FBC8(void *moby) {
-    S_0032FBC8a *target_info;
-    S_0032FBC8b *damage;
-    S_0032FBC8c *record;
+void challenge_enemy_think(void *moby) {
+    ChallengeTargetInfo *target_info;
+    ChallengeThinkDamage *damage;
+    ChallengeEnemyRecord *record;
 
-    target_info = func_L01_00449020(moby);
-    damage = func_00382348(moby);
-    record = func_L03_0032F6A8(moby);
-    if (damage->f2F == 0 && target_info->f14 == 1 && (D_L03_001DF4C0 & 7) != 0) return;
-    func_L01_00452860(moby, damage, 0);
+    target_info = moby_target_info(moby);
+    damage = moby_damage_record(moby);
+    record = challenge_enemy_record(moby);
+    if (damage->f2F == 0 && target_info->f14 == 1 && (level_frame_count & 7) != 0) return;
+    enemy_infection_update(moby, damage, 0);
     if (damage->f2F != 0) {
-        if (record->f1C == 1) func_L03_0032D640(record->f00, moby);
+        if (record->f1C == 1) enemy_group_token_give_back(record->f00, moby);
         record->f1C = 3;
-        func_L01_00404A10_0032FBC8(moby, 5);
-        func_L01_00456C98(moby, func_L03_0032FBA8_0032FBC8(record->f00), 0, 0, 0, 1, 0, 0, 1.0f, 3, 0, 0, 0);
+        draw_callback_add(moby, 5);
+        enemy_find_target(moby, challenge_target_zone_0032FBC8(record->f00), 0, 0, 0, 1, 0, 0, 1.0f, 3, 0, 0, 0);
     } else {
-        func_L01_00404A10_0032FBC8(moby, 3);
-        func_L01_00456C98(moby, func_L03_0032FBA8_0032FBC8(record->f00), 0, 0, 0, 1, 0, 0, 1.0f, 1, 0, 0, 0);
+        draw_callback_add(moby, 3);
+        enemy_find_target(moby, challenge_target_zone_0032FBC8(record->f00), 0, 0, 0, 1, 0, 0, 1.0f, 1, 0, 0, 0);
     }
     if (target_info->f14 == 1) record->fC = target_info->f10; else record->fC = 0;
 }
 /* localdecomp:end func_L03_0032FBC8 */
 
 /* localdecomp:start func_L03_0032FD50 */
-extern void *func_L01_0045B958(void *);
-extern void *func_00382348(void *);
-extern void *func_L01_00448FF0(void *);
-extern void func_L01_004AA7E8(void *, s32);
-extern void func_L03_0032F600(void *);
-extern void *func_L03_0032F6A8(void *);
-extern void func_L03_0032DA08(void *);
-extern void func_L03_0032D640(s32, void *);
+extern void *moby_get_walker(void *);
+extern void *moby_damage_record(void *);
+extern void *moby_reaction_vars(void *);
+extern void moby_sounds_stop(void *, s32);
+extern void moby_sound_slots_release(void *);
+extern void *challenge_enemy_record(void *);
+extern void enemy_group_attack_order_release(void *);
+extern void enemy_group_token_give_back(s32, void *);
 
 /* Takes a challenge enemy out of play: restores its health, hides it, stops its sounds and gives
    up its place in line and its token. */
-void func_L03_0032FD50(S_0032FD50 *moby) {
+void challenge_enemy_retire(S_0032FD50 *moby) {
     void *record;
     S_0032FD50 *damage;
     S_0032FD50 *target_info;
 
     moby->f7F = 0;
-    ((S_0032FD50 *)func_L01_0045B958(moby))->fD8 = -1;
-    damage = func_00382348(moby);
+    ((S_0032FD50 *)moby_get_walker(moby))->fD8 = -1;
+    damage = moby_damage_record(moby);
     damage->f00 = (f32)damage->f04;
-    target_info = func_L01_00448FF0(moby);
+    target_info = moby_reaction_vars(moby);
     target_info->f38 = 0;
     target_info->f07 = 0;
     target_info->f09 = 0;
     target_info->f08 = 0;
     moby->f98 = 0;
     moby->f34 = (moby->f34 | 0x41) & 0xEFFF;
-    func_L01_004AA7E8(moby, 1);
+    moby_sounds_stop(moby, 1);
     moby->f34 = moby->f34 | 6;
-    func_L03_0032F600(moby);
-    record = func_L03_0032F6A8(moby);
-    func_L03_0032DA08(moby);
-    func_L03_0032D640(((s32 *)record)[0], moby);
+    moby_sound_slots_release(moby);
+    record = challenge_enemy_record(moby);
+    enemy_group_attack_order_release(moby);
+    enemy_group_token_give_back(((s32 *)record)[0], moby);
 }
 /* localdecomp:end func_L03_0032FD50 */
 
 /* localdecomp:start func_L03_0032FE10 */
 #include "vu0.h"
-typedef struct S_0032FE10 {
+typedef struct ChallengeReviveClass {
     u8 pad00[0x10];
     s32 f10;
     u8 pad14[0x10];
     f32 f24;
-} S_0032FE10;
-typedef struct S_0032FE10b {
+} ChallengeReviveClass;
+typedef struct ChallengeReviveDamage {
     u8 pad00[0xE];
     u8 fE;
     u8 pad0F[0x1F];
     u8 f2E;
     u8 f2F;
     u8 f30;
-} S_0032FE10b;
-typedef struct S_0032FE10c {
+} ChallengeReviveDamage;
+typedef struct ChallengeReviveMoby {
     u8 pad00[0x24];
-    S_0032FE10 *f24;
+    ChallengeReviveClass *f24;
     u8 pad28[4];
     f32 f2C;
     u8 pad30[4];
@@ -138,12 +145,12 @@ typedef struct S_0032FE10c {
     s32 f98;
     u8 pad9C[0x54];
     u8 fF0[16];
-} S_0032FE10c;
-extern void *func_00382348(void *);
+} ChallengeReviveMoby;
+extern void *moby_damage_record(void *);
 /* Brings a hidden challenge enemy back into play: clears its damage flags and hiding mode bits
    and restores collision and scale from its class. */
-void func_L03_0032FE10(S_0032FE10c *moby) {
-    S_0032FE10b *damage = func_00382348(moby);
+void challenge_enemy_revive(ChallengeReviveMoby *moby) {
+    ChallengeReviveDamage *damage = moby_damage_record(moby);
     damage->f2E = 0;
     damage->f30 = 0;
     damage->f2F = 0;
@@ -157,32 +164,32 @@ void func_L03_0032FE10(S_0032FE10c *moby) {
 
 /* localdecomp:start func_L03_0032FE70 */
 /* PAL port of the NTSC-U match src/us/levels/func_L03_0032F7A0.c */
-/* NTSC-U counterpart of func_L03_0032FE70 (src/levels/03_starship_phoenix/L03_0032FBA8.c).
- * In the buttons & 0x40 arm 'r = 1' is written AFTER the last call: with r = 1 right after func_003A5348(4, 0, 0)
+/* NTSC-U counterpart of `challenge_menu_update` (src/levels/03_starship_phoenix/L03_0032FBA8.c).
+ * In the buttons & 0x40 arm 'r = 1' is written AFTER the last call: with r = 1 right after `level_sound_play`(4, 0, 0)
  * sched2 orders the argument moves a0, a1, a2 instead of retail's a2, a0, a1 (3 differing words). */
 
-extern u8 *D_001D52FC;
-extern u8 *D_L03_001DD104;
+extern u8 *hero_pad;
+extern u8 *challenge_menu_moby;
 __asm__(".extern D_L03_001DD104, 4");
-extern u8 D_L03_001DD108;
+extern u8 challenge_menu_scroll;
 __asm__(".extern D_L03_001DD108, 1");
-extern u8 D_L03_001DD109;
+extern u8 challenge_menu_cursor;
 __asm__(".extern D_L03_001DD109, 1");
 extern s32 D_L03_001DF514;
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_003A2CD8(void *);
-extern s32 func_003A5348(s32, s32, s32);
-extern void func_L03_00330140(void *);
-extern void func_L03_0032CFE8(void *, s32);
-extern void func_L01_00516558(s32, f32 *, f32 *);
-extern s32 func_L01_00516470(s32, f32, f32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern s32 func_L01_005170B8(s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void pad_reset_input(void *);
+extern s32 level_sound_play(s32, s32, s32);
+extern void challenge_menu_refresh(void *);
+extern void vr_course_begin(void *, s32);
+extern void gui_element_get_position(s32, f32 *, f32 *);
+extern s32 gui_element_set_position(s32, f32, f32);
+extern s32 colour_lerp(s32, s32, f32);
+extern s32 gui_element_set_colour(s32, s32);
 
 /* Handles input for the challenge menu: up and down move the cursor and scroll the five visible
    rows, cross starts the chosen challenge and triangle (probably) leaves. Also pulses the
    cursor's color. Returns 1 when the menu closes. */
-s32 func_L03_0032FE70(void) {
+s32 challenge_menu_update(void) {
     s32 closed;
     u8 *console;
     u8 *pvars;
@@ -194,40 +201,40 @@ s32 func_L03_0032FE70(void) {
     f32 buf[2];
 
     closed = 0;
-    console = D_L03_001DD104;
+    console = challenge_menu_moby;
     pvars = *(u8 **)(console + 0x68);
-    if (*(s32 *)(D_001D52FC + 0x1C4) & 0x10) {
+    if (*(s32 *)(hero_pad + 0x1C4) & 0x10) {
         D_L03_001DF514 = 2;
-        func_L01_004450F0(console, 12, -1);
+        moby_set_state(console, 12, -1);
         closed = 1;
-        func_003A2CD8(D_001D52FC);
+        pad_reset_input(hero_pad);
     }
-    buttons = *(s32 *)(D_001D52FC + 0x1C4);
+    buttons = *(s32 *)(hero_pad + 0x1C4);
     if (buttons & 0x1000) {
-        if (D_L03_001DD109 != 0) {
-            func_003A5348(3, 0, 0);
-            D_L03_001DD109 = D_L03_001DD109 - 1;
-            if (D_L03_001DD109 < D_L03_001DD108) {
-                D_L03_001DD108 = D_L03_001DD108 - 1;
+        if (challenge_menu_cursor != 0) {
+            level_sound_play(3, 0, 0);
+            challenge_menu_cursor = challenge_menu_cursor - 1;
+            if (challenge_menu_cursor < challenge_menu_scroll) {
+                challenge_menu_scroll = challenge_menu_scroll - 1;
             }
-            func_L03_00330140(console);
-            func_003A2CD8(D_001D52FC);
+            challenge_menu_refresh(console);
+            pad_reset_input(hero_pad);
         }
     } else if (buttons & 0x4000) {
-        if (D_L03_001DD109 < pvars[0x112] - 1) {
-            func_003A5348(3, 0, 0);
-            D_L03_001DD109 = D_L03_001DD109 + 1;
-            if (D_L03_001DD109 - D_L03_001DD108 >= 5) {
-                D_L03_001DD108 = D_L03_001DD108 + 1;
+        if (challenge_menu_cursor < pvars[0x112] - 1) {
+            level_sound_play(3, 0, 0);
+            challenge_menu_cursor = challenge_menu_cursor + 1;
+            if (challenge_menu_cursor - challenge_menu_scroll >= 5) {
+                challenge_menu_scroll = challenge_menu_scroll + 1;
             }
-            func_L03_00330140(console);
-            func_003A2CD8(D_001D52FC);
+            challenge_menu_refresh(console);
+            pad_reset_input(hero_pad);
         }
     } else if (buttons & 0x40) {
         D_L03_001DF514 = 2;
-        func_003A5348(4, 0, 0);
-        func_L03_0032CFE8(console, pvars[0xFF]);
-        func_003A2CD8(D_001D52FC);
+        level_sound_play(4, 0, 0);
+        vr_course_begin(console, pvars[0xFF]);
+        pad_reset_input(hero_pad);
         closed = 1;
     }
     next_phase = *(f32 *)(pvars + 0x100) + 0.060000002f;
@@ -235,91 +242,91 @@ s32 func_L03_0032FE70(void) {
     if (2.0f < next_phase) {
         *(f32 *)(pvars + 0x100) = next_phase - 2.0f;
     }
-    element = 0x470024 + (D_L03_001DD109 - D_L03_001DD108);
-    func_L01_00516558(element, &buf[0], &buf[1]);
-    func_L01_00516470(0x470023, buf[0], buf[1]);
+    element = 0x470024 + (challenge_menu_cursor - challenge_menu_scroll);
+    gui_element_get_position(element, &buf[0], &buf[1]);
+    gui_element_set_position(0x470023, buf[0], buf[1]);
     phase = *(f32 *)(pvars + 0x100);
     blend = (phase <= 1.0f) ? phase : 2.0f - phase;
-    func_L01_005170B8(element, func_0038DBD8(0x66D6EEFA, 0x80FFFFFF, blend));
+    gui_element_set_colour(element, colour_lerp(0x66D6EEFA, 0x80FFFFFF, blend));
     return closed;
 }
 /* localdecomp:end func_L03_0032FE70 */
 
 /* localdecomp:start func_L03_003300A0 */
-typedef struct { char pad[0x10E]; s16 a, b, c; } S_003300A0;
-typedef struct { char pad[0x68]; S_003300A0 *p; } T_003300A0;
-extern T_003300A0 *D_001DD104_sda;
+typedef struct { char pad[0x10E]; s16 a, b, c; } ChallengeMenuMasks;
+typedef struct { char pad[0x68]; ChallengeMenuMasks *p; } ChallengeMenuOpenMoby;
+extern ChallengeMenuOpenMoby *challenge_menu_moby_sda;
 __asm__(".extern D_001DD104_sda, 4");
-extern u8 D_001DD108_sda;
+extern u8 challenge_menu_scroll_sda;
 __asm__(".extern D_001DD108_sda, 1");
-extern u8 D_001DD109_sda;
+extern u8 challenge_menu_cursor_sda;
 __asm__(".extern D_001DD109_sda, 1");
-extern int D_L03_001E11F8;
-extern int D_L03_001E11F0;
-extern void func_L01_00516FD8(int, void *);
-extern int func_00381FF0(int);
-extern void func_L01_00516AA0(int, int, int);
-extern void func_L03_0032F810(void *, void *, void *);
-extern void func_L03_00330140(void *);
+extern int challenge_menu_prize_text;
+extern int challenge_menu_win_count_text;
+extern void gui_element_set_text(int, void *);
+extern int text_get(int);
+extern void gui_element_set_flags(int, int, int);
+extern void challenge_menu_masks(void *, void *, void *);
+extern void challenge_menu_refresh(void *);
 
 /* Opens the challenge menu: sets the fixed texts, computes which challenges are won and open,
    puts the cursor at the top and fills the list. */
-void func_L03_003300A0(void) {
-    T_003300A0 *console = D_001DD104_sda;
-    S_003300A0 *pvars = console->p;
-    func_L01_00516FD8(0x47001E, &D_L03_001E11F8);
-    func_L01_00516FD8(0x47001A, &D_L03_001E11F0);
-    func_L01_00516FD8(0x470007, (void *)func_00381FF0(0xC44));
-    func_L01_00516AA0(0x470014, 1, 0);
-    func_L03_0032F810(&pvars->a, &pvars->b, &pvars->c);
-    D_001DD108_sda = 0;
-    D_001DD109_sda = 0;
-    func_L03_00330140(console);
+void challenge_menu_open(void) {
+    ChallengeMenuOpenMoby *console = challenge_menu_moby_sda;
+    ChallengeMenuMasks *pvars = console->p;
+    gui_element_set_text(0x47001E, &challenge_menu_prize_text);
+    gui_element_set_text(0x47001A, &challenge_menu_win_count_text);
+    gui_element_set_text(0x470007, (void *)text_get(0xC44));
+    gui_element_set_flags(0x470014, 1, 0);
+    challenge_menu_masks(&pvars->a, &pvars->b, &pvars->c);
+    challenge_menu_scroll_sda = 0;
+    challenge_menu_cursor_sda = 0;
+    challenge_menu_refresh(console);
 }
 /* localdecomp:end func_L03_003300A0 */
 
 /* localdecomp:start func_L03_00330140 */
-typedef struct S_00330140 { u8 pad00[0xFF]; u8 fFF; u8 pad100[0x10E - 0x100]; s16 f10E; s16 f110; } S_00330140;
-extern u8 D_L03_002AE4D0[];
-extern int D_L03_001DD148[];
+typedef struct ChallengeMenuVars { u8 pad00[0xFF]; u8 fFF; u8 pad100[0x10E - 0x100]; s16 f10E; s16 f110; } ChallengeMenuVars;
+extern u8 challenge_table[];
+extern int challenge_menu_number_format[];
 __asm__(".extern D_L03_001DD148, 16");
-extern void func_L03_00330438_00330140(void *, int, int *, int);
-extern void func_L01_00517190(int, int);
-extern int func_L03_0032FA50(int);
-extern int func_L03_0032F948(int);
-extern void func_L03_0032FA78(int, int *, int *);
-extern void func_0011B2E8();
+extern void challenge_menu_list_rows_00330140(void *, int, int *, int);
+extern void gui_element_set_sprite(int, int);
+extern int challenge_win_count(int);
+extern int challenge_prize(int);
+extern void challenge_rule_icons(int, int *, int *);
+extern void libc_sprintf();
 
 /* Refreshes the challenge menu: lists the open challenges and then the won ones, and shows the
    selected one's texts, win count, prize and rule icons. */
-void func_L03_00330140(void *console) {
-    S_00330140 *pvars = *(S_00330140 **)((u8 *)console + 0x68);
+void challenge_menu_refresh(void *console) {
+    ChallengeMenuVars *pvars = *(ChallengeMenuVars **)((u8 *)console + 0x68);
     int row;
     int v[3];
     int *p;
     int i, id;
 
     row = 0;
-    func_L03_00330438_00330140(console, pvars->f110, &row, 0x8066CCFF);
-    func_L03_00330438_00330140(console, pvars->f10E, &row, 0x80808080);
+    challenge_menu_list_rows_00330140(console, pvars->f110, &row, 0x8066CCFF);
+    challenge_menu_list_rows_00330140(console, pvars->f10E, &row, 0x80808080);
     {
-        u8 *e = D_L03_002AE4D0 + pvars->fFF * 0x28;
-        func_L01_00516FD8(0x47000F, (void *)func_00381FF0(*(int *)(e + 0x20)));
-        func_L01_00516FD8(0x470012, (void *)func_00381FF0(*(int *)(e + 0x24)));
+        u8 *e = challenge_table + pvars->fFF * 0x28;
+        gui_element_set_text(0x47000F, (void *)text_get(*(int *)(e + 0x20)));
+        gui_element_set_text(0x470012, (void *)text_get(*(int *)(e + 0x24)));
     }
-    func_L01_00516FD8(0x470019, (void *)func_00381FF0(0xC45));
-    func_0011B2E8(&D_L03_001E11F0, D_L03_001DD148, func_L03_0032FA50(pvars->fFF));
-    func_0011B2E8(&D_L03_001E11F8, D_L03_001DD148, func_L03_0032F948(pvars->fFF));
-    func_L01_00517190(0x47001C, pvars->fFF + 1);
+    gui_element_set_text(0x470019, (void *)text_get(0xC45));
+    libc_sprintf(&challenge_menu_win_count_text, challenge_menu_number_format, challenge_win_count(pvars->fFF));
+    libc_sprintf(&challenge_menu_prize_text, challenge_menu_number_format, challenge_prize(pvars->fFF));
+    gui_element_set_sprite(0x47001C, pvars->fFF + 1);
     p = &v[1];
-    func_L03_0032FA78(pvars->fFF, p, &v[2]);
+    challenge_rule_icons(pvars->fFF, p, &v[2]);
     id = 0x470015;
     for (i = 1; i >= 0; i--, p++) {
         if (*p == 0) {
-            func_L01_00516AA0(id, 1, 0);
+            gui_element_set_flags(id, 1, 0);
         } else {
-            func_L01_00516AA0(id, 1, 1);
-            func_L01_00517190(id, *p);
+            gui_element_set_flags(id, 1, 1);
+            gui_element_set_sprite(id, *p);
         }
         id++;
     }
@@ -327,88 +334,88 @@ void func_L03_00330140(void *console) {
 /* localdecomp:end func_L03_00330140 */
 
 /* localdecomp:start func_L03_003302D0 */
-typedef struct { u8 pad00[0xF1]; u8 bF1; } S_003302D0;
-extern u8 D_L03_002AE4D0_003302D0[];
-extern u8 D_L03_001E1218[4];
-extern u8 D_L03_001E1228[4];
-extern void func_L03_003AECB0();
-extern void func_L01_00516FD8(s32, void *);
-extern void func_L01_00517190(s32, s32);
-extern void func_L03_003AF098(s32);
-extern void func_L03_00330380(u8 *);
+typedef struct { u8 pad00[0xF1]; u8 bF1; } ChallengeHudVars;
+extern u8 challenge_table_003302D0[];
+extern u8 challenge_hud_round_text[4];
+extern u8 challenge_hud_time_text[4];
+extern void segment_gauge_create();
+extern void gui_element_set_text(s32, void *);
+extern void gui_element_set_sprite(s32, s32);
+extern void segment_gauge_set(s32);
+extern void challenge_l03_hud_update(u8 *);
 /* Sets up the in-challenge HUD: texts, the clock icon for a timed challenge, and the first round
    and time values. */
-void func_L03_003302D0(void *console) {
+void challenge_hud_open(void *console) {
     s32 timed = 0;
     u8 *row;
-    S_003302D0 *pvars = *(S_003302D0 **)((u8 *)console + 0x68);
-    func_L03_003AECB0();
-    func_L01_00516FD8(0x150006, D_L03_001E1218);
-    func_L01_00516FD8(0x150007, D_L03_001E1228);
-    row = D_L03_002AE4D0_003302D0 + pvars->bF1 * 0x28;
+    ChallengeHudVars *pvars = *(ChallengeHudVars **)((u8 *)console + 0x68);
+    segment_gauge_create();
+    gui_element_set_text(0x150006, challenge_hud_round_text);
+    gui_element_set_text(0x150007, challenge_hud_time_text);
+    row = challenge_table_003302D0 + pvars->bF1 * 0x28;
     if (*(s32 *)(row + 0x14) != -1) {
-        func_L01_00517190(0x150008, 0xEC5A);
+        gui_element_set_sprite(0x150008, 0xEC5A);
         timed = 1;
     }
-    func_L03_003AF098(timed);
-    func_L03_00330380(console);
+    segment_gauge_set(timed);
+    challenge_l03_hud_update(console);
 }
 /* localdecomp:end func_L03_003302D0 */
 
 /* localdecomp:start func_L03_00330380 */
-extern u8 D_L03_002AE4D0[];
-extern u8 D_L03_001DD150[];
-extern u8 D_L03_001DD158[];
-extern u8 D_L03_001E1218[4];
-extern u8 D_L03_001E1228[4];
-extern s32 func_00381FF0(s32);
-extern void func_L03_0032FAB8(s32, s32 *, s32 *);
-extern void func_0011B2E8();
+extern u8 challenge_table[];
+extern u8 challenge_hud_round_format[];
+extern u8 challenge_hud_time_format[];
+extern u8 challenge_hud_round_text[4];
+extern u8 challenge_hud_time_text[4];
+extern s32 text_get(s32);
+extern void frames_to_minutes_seconds(s32, s32 *, s32 *);
+extern void libc_sprintf();
 
 /* Updates the HUD's round counter (current of total) and, for a timed challenge, the time left. */
-void func_L03_00330380(u8 *console) {
+void challenge_l03_hud_update(u8 *console) {
     s32 first;
     s32 second;
     u8 *pvars;
     u8 *row;
 
     pvars = *(u8 **)(console + 0x68);
-    row = D_L03_002AE4D0 + pvars[0xF1] * 0x28;
-    func_0011B2E8(D_L03_001E1218, D_L03_001DD150, pvars[0xF0] + 1, *(s16 *)row);
+    row = challenge_table + pvars[0xF1] * 0x28;
+    libc_sprintf(challenge_hud_round_text, challenge_hud_round_format, pvars[0xF0] + 1, *(s16 *)row);
     if (*(s32 *)(row + 0x14) != -1) {
-        func_L03_0032FAB8(*(s32 *)(pvars + 0xEC), &first, &second);
-        func_0011B2E8(D_L03_001E1228, D_L03_001DD158, first, second);
+        frames_to_minutes_seconds(*(s32 *)(pvars + 0xEC), &first, &second);
+        libc_sprintf(challenge_hud_time_text, challenge_hud_time_format, first, second);
     } else {
-        func_0011B2E8(D_L03_001E1228, func_00381FF0(0x1921));
+        libc_sprintf(challenge_hud_time_text, text_get(0x1921));
     }
 }
 /* localdecomp:end func_L03_00330380 */
 
 /* localdecomp:start func_L03_00330438 */
-typedef struct S_00330438 { u8 pad00[0x20]; s32 f20; u8 pad24[0x28-0x24]; } S_00330438;
-typedef struct S_00330438b { u8 pad00[0x68]; u8 *f68; } S_00330438b;
-extern S_00330438 D_L03_002AE4D0_00330438[];
-extern u8 D_001DD108_sda;
+typedef struct ChallengeTableRow { u8 pad00[0x20]; s32 f20; u8 pad24[0x28-0x24]; } ChallengeTableRow;
+typedef struct ChallengeMenuListMoby { u8 pad00[0x68]; u8 *f68; } ChallengeMenuListMoby;
+extern ChallengeTableRow challenge_table_00330438[];
+extern u8 challenge_menu_scroll_sda;
 __asm__(".extern D_001DD108_sda, 1");
-extern u8 D_001DD109_sda;
+extern u8 challenge_menu_cursor_sda;
 __asm__(".extern D_001DD109_sda, 1");
-extern s32 func_00381FF0(s32);
-extern void func_L01_00516FD8_00330438(s32, s32);
-extern s32 func_L01_005170B8(s32, s32);
+extern s32 text_get(s32);
+extern void gui_element_set_text_00330438(s32, s32);
+extern s32 gui_element_set_colour(s32, s32);
 /* Writes the names of the challenges set in mask into the menu rows that are in view, counting
    rows in c, and stores the one under the cursor in pvars+0xFF. */
-void func_L03_00330438(S_00330438b *console, s16 mask, s32 *row, s32 color) {
+void challenge_menu_list_rows(ChallengeMenuListMoby *console, s16 mask, s32 *row, s32 color) {
     u8 *pvars = console->f68;
     s32 i;
     for (i = 0; i < 9; i++) {
         if ((mask >> i) & 1) {
-            s32 visible_row = *row - D_001DD108_sda;
+            s32 visible_row = *row - challenge_menu_scroll_sda;
             if ((u32)visible_row < 5) {
                 s32 element = visible_row + 0x470024;
-                s32 text = func_00381FF0(D_L03_002AE4D0_00330438[i].f20);
-                func_L01_00516FD8_00330438(element, text);
-                func_L01_005170B8(element, color);
-                if (*row == D_001DD109_sda) pvars[0xFF] = i;
+                s32 text = text_get(challenge_table_00330438[i].f20);
+                gui_element_set_text_00330438(element, text);
+                gui_element_set_colour(element, color);
+                if (*row == challenge_menu_cursor_sda) pvars[0xFF] = i;
             }
             *row = *row + 1;
         }
@@ -418,29 +425,29 @@ void func_L03_00330438(S_00330438b *console, s16 mask, s32 *row, s32 color) {
 
 /* localdecomp:start func_L03_00330530 */
 /* localdecomp:start func_L03_00330530 */
-typedef struct S_00330530 { u8 pad00[0x68]; u8 *f68; } S_00330530;
-extern s32 func_00381FF0(s32);
-extern void func_0011B2E8();
-extern void func_003910C0(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-extern void func_0038FA18(u16 *, long, char *, s32, unsigned long, f32, f32);
-extern void func_0038C3B0(s32, s32, s32, s32, s32, s32);
-extern void func_L01_00436020(s32, s32, f32, f32, f32, f32);
-extern u8 D_L03_001DD168[];
-extern u8 D_L03_001DD170[];
-extern f32 D_L03_001E0B24;
+typedef struct ChallengeResultMoby { u8 pad00[0x68]; u8 *f68; } ChallengeResultMoby;
+extern s32 text_get(s32);
+extern void libc_sprintf();
+extern void font_set_window_forward(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
+extern void text_box_draw(u16 *, long, char *, s32, unsigned long, f32, f32);
+extern void draw_rounded_box(s32, s32, s32, s32, s32, s32);
+extern void hud_box_frame_draw(s32, s32, f32, f32, f32, f32);
+extern u8 challenge_result_text_format[];
+extern u8 challenge_result_prize_format[];
+extern f32 screen_y_scale;
 extern s32 D_L03_001E0B20;
-extern s32 D_001D4BC8;
+extern s32 screen_center_x;
 __asm__(".extern D_001D4BC8, 16");
 extern s32 D_L03_001D64E8;
 
 static __inline__ s32 scale_00330530(f32 v) {
     f32 z0 = 0.0f, z1 = 0.0f;
-    return (s32)(v * D_L03_001E0B24 + 0.5f + (D_L03_001E0B20 == 1 ? z0 : z1));
+    return (s32)(v * screen_y_scale + 0.5f + (D_L03_001E0B20 == 1 ? z0 : z1));
 }
 
 /* Draws the result message box of a finished challenge: the bolt prize, or another text when
    pvars+0x108 is -2 or 0. Draws nothing when it is -1. */
-void func_L03_00330530(S_00330530 *console) {
+void challenge_draw_result(ChallengeResultMoby *console) {
     char buf[0x400];
     u16 m[16];
     s32 *pvars = (s32 *)console->f68;
@@ -449,26 +456,26 @@ void func_L03_00330530(S_00330530 *console) {
 
     if (prize == -1) return;
     if (prize == -2) {
-        func_0011B2E8(buf, D_L03_001DD168, func_00381FF0(0x269));
+        libc_sprintf(buf, challenge_result_text_format, text_get(0x269));
     } else if (prize == 0) {
-        func_0011B2E8(buf, D_L03_001DD168, func_00381FF0(0x58B));
+        libc_sprintf(buf, challenge_result_text_format, text_get(0x58B));
     } else {
-        u8 *fmt = D_L03_001DD170;
-        s32 a = func_00381FF0(0x269);
-        s32 b = func_00381FF0(0x125C);
-        s32 c = func_00381FF0(0x282);
-        func_0011B2E8(buf, fmt, a, b, pvars[0x108 / 4], c);
+        u8 *fmt = challenge_result_prize_format;
+        s32 a = text_get(0x269);
+        s32 b = text_get(0x125C);
+        s32 c = text_get(0x282);
+        libc_sprintf(buf, fmt, a, b, pvars[0x108 / 4], c);
     }
     m[12] = 2;
     m[13] = 2;
-    func_003910C0((s16 *)m, scale_00330530(256.0f), scale_00330530(384.0f), D_001D4BC8 - 0x90, D_001D4BC8 + 0x90, D_001D4BC8, 0x140, 0x10, 0x27);
-    func_0038FA18(m, 0x8066CCFFL, buf, -1, 0x80000000UL, 1.0f, 1.0f);
+    font_set_window_forward((s16 *)m, scale_00330530(256.0f), scale_00330530(384.0f), screen_center_x - 0x90, screen_center_x + 0x90, screen_center_x, 0x140, 0x10, 0x27);
+    text_box_draw(m, 0x8066CCFFL, buf, -1, 0x80000000UL, 1.0f, 1.0f);
     w = ((s16)m[6] >> 1) + 8;
     h = ((s16)m[7] >> 1) + 8;
-    func_0038C3B0(((s16)m[5]) - h, ((s16)m[5]) + h, ((s16)m[4]) - w, ((s16)m[4]) + w, 0x33, 0x331465B7);
-    func_L01_00436020(0x33, 0x332299DE, (s16)m[5] - h, (s16)m[5] + h, (s16)m[4] - w, (s16)m[4] + w);
+    draw_rounded_box(((s16)m[5]) - h, ((s16)m[5]) + h, ((s16)m[4]) - w, ((s16)m[4]) + w, 0x33, 0x331465B7);
+    hud_box_frame_draw(0x33, 0x332299DE, (s16)m[5] - h, (s16)m[5] + h, (s16)m[4] - w, (s16)m[4] + w);
     m[9] &= 0xFFFB;
-    func_0038FA18(m, 0x8066CCFFL, buf, -1, 0x80000000UL, 1.0f, 1.0f);
+    text_box_draw(m, 0x8066CCFFL, buf, -1, 0x80000000UL, 1.0f, 1.0f);
     D_L03_001D64E8 = 1;
 }
 /* localdecomp:end func_L03_00330530 */
@@ -476,20 +483,20 @@ void func_L03_00330530(S_00330530 *console) {
 
 /* localdecomp:start func_L03_003307D0 */
 #include "vu0.h"
-/* the quad descriptor of func_003D2DA0, laid out as in func_L05_003B27F8 */
+/* the quad descriptor of `fx_quad_draw`, laid out as in `orbit_boss_death_glow_square_draw` */
 typedef struct {
     vu0_v4 v[4];
     s32 color[4];
     f32 uv[4][2];
     long x70, x78, x80, x88;
-} Q_003307D0;
-typedef struct { u8 pad0[0xE0]; f32 scroll[2]; u8 padE8[0xFC - 0xE8]; u8 bFC; } S_003307D0;
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; S_003307D0 *p68; } A_003307D0;
+} ChallengePlaneQuad;
+typedef struct { u8 pad0[0xE0]; f32 scroll[2]; u8 padE8[0xFC - 0xE8]; u8 bFC; } ChallengePlaneVars;
+typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; ChallengePlaneVars *p68; } ChallengePlaneMoby;
 extern f32 D_001DD110_sda[2];
 __asm__(".extern D_001DD110_sda, 8");
-extern long func_00389598(s32);
-extern void func_003A9440(s32, unsigned long);
-extern void func_003D2DA0(void *, s32, s32);
+extern long fx_tex0(s32);
+extern void packet_set_gs_register(s32, unsigned long);
+extern void fx_quad_draw(void *, s32, s32);
 
 /* corner i of the quad: 0 and 1 on the left, 1 and 3 at the top */
 static __inline__ s32 left_003307D0(s32 i) { return i < 2; }
@@ -497,11 +504,11 @@ static __inline__ s32 top_003307D0(s32 i) { return i & 1; }
 
 /* Draws a large flat four-cornered surface centered on the moby (corners 75 units out along x
    and y): a still layer and then a scrolling one. */
-void func_L03_003307D0(void *moby_arg) {
-    A_003307D0 *moby = moby_arg;
-    S_003307D0 *pvars = moby->p68;
+void challenge_draw_scrolling_plane(void *moby_arg) {
+    ChallengePlaneMoby *moby = moby_arg;
+    ChallengePlaneVars *pvars = moby->p68;
     vu0_v4 pos;
-    Q_003307D0 quad;
+    ChallengePlaneQuad quad;
     f32 offset[4];
     s32 i;
     s32 j;
@@ -513,7 +520,7 @@ void func_L03_003307D0(void *moby_arg) {
         if (pvars->scroll[i] > 1.0f) pvars->scroll[i] = pvars->scroll[i] - 1.0f;
     }
     pos = moby->pos;
-    quad.x78 = func_00389598(pvars->bFC + 0x64);
+    quad.x78 = fx_tex0(pvars->bFC + 0x64);
     quad.x80 = 0xFF9000000260L;
     quad.x88 = 0x800000006AL;
     quad.x70 = 0;
@@ -534,62 +541,62 @@ void func_L03_003307D0(void *moby_arg) {
         }
         vec_add_ab(&quad.v[k], &pos, offset);
     }
-    func_003A9440(0x47, 0x51001);
-    func_003D2DA0(&quad, 0, 0);
-    quad.x78 = func_00389598(pvars->bFC + 0x64);
+    packet_set_gs_register(0x47, 0x51001);
+    fx_quad_draw(&quad, 0, 0);
+    quad.x78 = fx_tex0(pvars->bFC + 0x64);
     quad.x88 = 0x8000000058L;
     for (m = 0; m < 4; m++) {
         quad.uv[m][0] = pvars->scroll[0] + (left_003307D0(m) ? -6.0f : 6.0f);
         quad.uv[m][1] = pvars->scroll[1] + (top_003307D0(m) ? -6.0f : 6.0f);
     }
-    func_003D2DA0(&quad, 0, 0);
-    func_003A9440(0x47, 0x5360B);
+    fx_quad_draw(&quad, 0, 0);
+    packet_set_gs_register(0x47, 0x5360B);
 }
 /* localdecomp:end func_L03_003307D0 */
 
 /* localdecomp:start func_L03_00330A58 */
-extern void func_L03_00330B18(void *p, s32 n, f32 a, f32 b);
+extern void challenge_draw_beam_set(void *p, s32 n, f32 a, f32 b);
 
 /* Draw callback for the section-opening effect: draws both beam sets, growing with the effect
    timer and fading during its second half. */
-void func_L03_00330A58(void *console) {
+void challenge_draw_opening_fx(void *console) {
     u8 *pvars;
     f32 radius;
     f32 alpha;
     f32 t;
 
     pvars = *(u8 **)((u8 *)console + 0x68);
-    if (1.0f < ((S_00330A58 *)pvars)->f0F8) {
+    if (1.0f < ((ChallengeOpeningFxVars *)pvars)->f0F8) {
         radius = 6.0f;
     } else {
-        radius = ((S_00330A58 *)pvars)->f0F8 * 6.0f;
+        radius = ((ChallengeOpeningFxVars *)pvars)->f0F8 * 6.0f;
     }
-    t = 2.0f - ((S_00330A58 *)pvars)->f0F8;
+    t = 2.0f - ((ChallengeOpeningFxVars *)pvars)->f0F8;
     if (1.0f < t) {
         alpha = 1.0f;
     } else {
         alpha = t;
     }
-    func_L03_00330B18(console, 0, radius, alpha);
-    func_L03_00330B18(console, 1, radius, alpha);
+    challenge_draw_beam_set(console, 0, radius, alpha);
+    challenge_draw_beam_set(console, 1, radius, alpha);
 }
 /* localdecomp:end func_L03_00330A58 */
 
 /* localdecomp:start func_L03_00330B18 */
-typedef struct S_00330B18b { u8 pad00[0xF7]; u8 fF7; u8 padF8[5]; u8 fFD; } S_00330B18b;
-typedef struct S_00330B18a { u8 pad00[0x68]; S_00330B18b *f68; } S_00330B18a;
-typedef struct S_00330B18c { u8 pad[0x40]; s32 c0; s32 c1; s32 c2; s32 c3; s32 z0; s32 z1; s32 z2; f32 g0; f32 g1; s32 z3; f32 g2; f32 g3; } S_00330B18c;
-extern void func_003D93B0(void *, s32, s32, s32);
-extern void func_L03_00330CD0_00330B18(void *a, void *b, s32 n, f32 x, f32 y, f32 z, f32 w);
+typedef struct ChallengeBeamVars { u8 pad00[0xF7]; u8 fF7; u8 padF8[5]; u8 fFD; } ChallengeBeamVars;
+typedef struct ChallengeBeamMoby { u8 pad00[0x68]; ChallengeBeamVars *f68; } ChallengeBeamMoby;
+typedef struct ChallengeBeamQuad { u8 pad[0x40]; s32 c0; s32 c1; s32 c2; s32 c3; s32 z0; s32 z1; s32 z2; f32 g0; f32 g1; s32 z3; f32 g2; f32 g3; } ChallengeBeamQuad;
+extern void fx_quad_setup(void *, s32, s32, s32);
+extern void challenge_draw_beam_arch_00330B18(void *a, void *b, s32 n, f32 x, f32 y, f32 z, f32 w);
 /* Draws one beam set (n is 0 or 1) over the sections that have just opened. */
-void func_L03_00330B18(void *console, s32 n, f32 radius, f32 alpha) {
-    S_00330B18a *console_obj = console;
-    S_00330B18b *pvars = console_obj->f68;
-    S_00330B18c quad;
+void challenge_draw_beam_set(void *console, s32 n, f32 radius, f32 alpha) {
+    ChallengeBeamMoby *console_obj = console;
+    ChallengeBeamVars *pvars = console_obj->f68;
+    ChallengeBeamQuad quad;
     char buf[32];
     s32 color;
     f32 from, to;
-    func_003D93B0(&quad, pvars->fFD + 100, 1, 128);
+    fx_quad_setup(&quad, pvars->fFD + 100, 1, 128);
     color = ((s32)(alpha * 64.0f) << 24) | 0xFF2020;
     quad.c1 = color; quad.c0 = color;
     quad.c3 = 0xFF2020; quad.c2 = 0xFF2020;
@@ -598,30 +605,30 @@ void func_L03_00330B18(void *console, s32 n, f32 radius, f32 alpha) {
     if (pvars->fF7 & 0x10) {
         from = 10.5f; if ((pvars->fF7 >> n) & 1) from = 22.83f;
         to = -10.5f; if ((pvars->fF7 >> (n + 2)) & 1) to = -22.83f;
-        func_L03_00330CD0_00330B18(console_obj, &quad, n, radius, alpha, from, to);
+        challenge_draw_beam_arch_00330B18(console_obj, &quad, n, radius, alpha, from, to);
     } else {
-        if ((pvars->fF7 >> n) & 1) func_L03_00330CD0_00330B18(console_obj, &quad, n, radius, alpha, 10.5f, 22.83f);
-        if ((pvars->fF7 >> (n + 2)) & 1) func_L03_00330CD0_00330B18(console_obj, &quad, n, radius, alpha, -10.5f, -22.83f);
+        if ((pvars->fF7 >> n) & 1) challenge_draw_beam_arch_00330B18(console_obj, &quad, n, radius, alpha, 10.5f, 22.83f);
+        if ((pvars->fF7 >> (n + 2)) & 1) challenge_draw_beam_arch_00330B18(console_obj, &quad, n, radius, alpha, -10.5f, -22.83f);
     }
 }
 /* localdecomp:end func_L03_00330B18 */
 
 /* localdecomp:start func_L03_00330CD0 */
 typedef int u128_t __attribute__((mode(TI)));
-typedef struct S_00330CD0 { f32 a[4]; f32 b[4]; } S_00330CD0;
-extern void func_L03_00330DC0(void *a, s32 i, f32 b, f32 c);
-extern f32 func_0038DB00(f32, f32);
+typedef struct ChallengeBeamEnds { f32 a[4]; f32 b[4]; } ChallengeBeamEnds;
+extern void challenge_draw_beam_quad(void *a, s32 i, f32 b, f32 c);
+extern f32 angle_sub(f32, f32);
 /* Places a beam's two end points at offsets c and d along axis i from the source position and
    draws the arch at angle b times a quarter turn, plus its mirror image while b is not 1. */
-void func_L03_00330CD0(u128_t *source, S_00330CD0 *quad, s32 axis, f32 radius, f32 progress, f32 from, f32 to) {
+void challenge_draw_beam_arch(u128_t *source, ChallengeBeamEnds *quad, s32 axis, f32 radius, f32 progress, f32 from, f32 to) {
     f32 angle = progress * 1.5707964f;
     *(u128_t *)quad->a = source[1];
     quad->a[axis] += from;
     *(u128_t *)quad->b = source[1];
     quad->b[axis] += to;
-    func_L03_00330DC0(quad, axis, radius, angle);
+    challenge_draw_beam_quad(quad, axis, radius, angle);
     if (progress != 1.0f) {
-        func_L03_00330DC0(quad, axis, radius, func_0038DB00(3.1415927f, angle));
+        challenge_draw_beam_quad(quad, axis, radius, angle_sub(3.1415927f, angle));
     }
 }
 /* localdecomp:end func_L03_00330CD0 */
@@ -629,44 +636,44 @@ void func_L03_00330CD0(u128_t *source, S_00330CD0 *quad, s32 axis, f32 radius, f
 /* localdecomp:start func_L03_00330DC0 */
 #include "vu0.h"
 typedef struct { f32 f[4]; } __attribute__((aligned(16))) V_00330DC0;
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_003D2DA0(void *, s32, s32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern void vec_set_length(void *, void *, f32);
+extern void fx_quad_draw(void *, s32, s32);
 /* Draws a beam quad twice, with its two edges offset from the end points by a vector at angle c
    around the beam axis: first at radius b, then 0.66 of it. */
-void func_L03_00330DC0(void *quad, s32 axis, f32 radius, f32 angle) {
+void challenge_draw_beam_quad(void *quad, s32 axis, f32 radius, f32 angle) {
     V_00330DC0 offset;
     f32 k;
     f32 *q = &offset.f[1 - axis];
     qzero(&offset);
     k = radius * 0.66f;
-    *q = func_0038D098(angle);
-    offset.f[2] = func_0038D0B0(angle);
-    func_0038CF68(&offset, &offset, radius);
+    *q = fast_cos(angle);
+    offset.f[2] = fast_sin(angle);
+    vec_set_length(&offset, &offset, radius);
     vec_add_ba((u8 *)quad + 0x20, quad, &offset);
     vec_add_ba((u8 *)quad + 0x30, (u8 *)quad + 0x10, &offset);
-    func_003D2DA0(quad, 0, 0);
-    func_0038CF68(&offset, &offset, k);
+    fx_quad_draw(quad, 0, 0);
+    vec_set_length(&offset, &offset, k);
     vec_add_ba((u8 *)quad + 0x20, quad, &offset);
     vec_add_ba((u8 *)quad + 0x30, (u8 *)quad + 0x10, &offset);
-    func_003D2DA0(quad, 0, 0);
+    fx_quad_draw(quad, 0, 0);
 }
 /* localdecomp:end func_L03_00330DC0 */
 
 /* localdecomp:start func_L03_00330EC8 */
 #include "vu0.h"
-typedef struct S_00330EC8b { u8 pad00[0xF7]; u8 fF7; f32 fF8; } S_00330EC8b;
-typedef struct S_00330EC8a { u8 pad00[0x10]; vu0_v4 pos; u8 pad20[0x48]; S_00330EC8b *f68; } S_00330EC8a;
-extern s32 func_00382468(s32);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_00382538(void);
-extern void func_00382760(void *, f32, f32, f32);
-extern void func_L01_00474078(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+typedef struct ChallengeSparkVars { u8 pad00[0xF7]; u8 fF7; f32 fF8; } ChallengeSparkVars;
+typedef struct ChallengeSparkMoby { u8 pad00[0x10]; vu0_v4 pos; u8 pad20[0x48]; ChallengeSparkVars *f68; } ChallengeSparkMoby;
+extern s32 rand_below(s32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
+extern void dir_from_angles(void *, f32, f32, f32);
+extern void particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
 
 /* 0 or 1 at random */
 static __inline__ s32 coin_00330EC8(void) {
-    return func_00382468(2);
+    return rand_below(2);
 }
 
 /* 1 or -1: the sign sg, or a random one when sg is -1 */
@@ -695,16 +702,16 @@ static __inline__ s32 pick_00330EC8(s32 ax) {
 
 /* a random length between lo and hi, with sign s */
 static __inline__ f32 rand_len_00330EC8(f32 lo, f32 hi, s32 s) {
-    f32 d = func_003824E0(lo, hi);
+    f32 d = rand_range(lo, hi);
 
     return d * (f32)s;
 }
 
 /* Throws random sparks along the sections that have just opened: four per door section and eight
    for the ring, fewer in height as the effect ends. */
-void func_L03_00330EC8(void *console) {
-    S_00330EC8a *moby = console;
-    S_00330EC8b *pvars = moby->f68;
+void challenge_opening_sparks(void *console) {
+    ChallengeSparkMoby *moby = console;
+    ChallengeSparkVars *pvars = moby->f68;
     vu0_v4 offset;
     f32 t;
     f32 spread;
@@ -756,11 +763,11 @@ void func_L03_00330EC8(void *console) {
                     vu0_v4 u;
 
                     {
-                        f32 r = func_00382538();
+                        f32 r = rand_angle();
 
-                        func_00382760(&u, 0.40000004f, r, func_003824E0(1.0f, spread) * 1.5707964f);
+                        dir_from_angles(&u, 0.40000004f, r, rand_range(1.0f, spread) * 1.5707964f);
                     }
-                    func_L01_00474078(&w, &u, 0x11, 0.08f, 2.0f, 1.5f, 1.0f, 0x80FF2020, 0x80404040, 10, 0);
+                    particle_spawn_moving_ray(&w, &u, 0x11, 0.08f, 2.0f, 1.5f, 1.0f, 0x80FF2020, 0x80404040, 10, 0);
                 }
             }
         }

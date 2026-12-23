@@ -4,7 +4,7 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start runtime_init_semaphores */
-typedef struct { s32 pad0; s32 heapMax; s32 heapInitial; s32 heapWaiters; s32 heapAttributes; void *heapOption; s32 reserved18; s32 reserved1C; s32 secondCount; s32 secondMax; s32 secondInitial; s32 secondWaiters; s32 secondAttributes; void *secondOption; } LockParameters_124988;
+typedef struct { s32 pad0; s32 heapMax; s32 heapInitial; s32 heapWaiters; s32 heapAttributes; void *heapOption; s32 reserved18; s32 reserved1C; s32 secondCount; s32 secondMax; s32 secondInitial; s32 secondWaiters; s32 secondAttributes; void *secondOption; } RuntimeSemaphoreParams;
 extern s32 mp_heap_semaphore[];
 extern s32 mp_runtime_second_sema[];
 extern u8 mp_heap_lock_option[];
@@ -13,7 +13,7 @@ extern s32 func_00126260(void *);
 /* runtime_init_semaphores: Create two initially available binary semaphores for the runtime.
  * The allocator takes the first one. */
 void runtime_init_semaphores(void) {
-    LockParameters_124988 params;
+    RuntimeSemaphoreParams params;
     params.heapMax = 1;
     params.heapInitial = 1;
     params.heapOption = mp_heap_lock_option;

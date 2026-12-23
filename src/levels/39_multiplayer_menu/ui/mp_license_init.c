@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -35,26 +38,26 @@ typedef struct {
     void *body;
     u8 pad58[0x1D0 - 0x58];
 } LicensePage;
-extern u8 D_L39_0047DEA0[];
+extern u8 mp_license_methods[];
 extern u8 D_L39_00248C28[];
 extern u8 D_L39_00248C30[];
-extern void *func_L39_00688388(void *);
-extern void func_L39_0068CD28(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-extern void func_L39_00689670(void *, void *);
-extern u8 *func_00381FF0(s32);
-extern void func_00120D28(void *, void *, s32);
+extern void *mp_menu_init(void *);
+extern void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+extern void mp_menu_build_items(void *, void *);
+extern u8 *text_get(s32);
+extern void mp_strncpy(void *, void *, s32);
 
 /* construct a label with its text and colour */
 /* label_init_006AF168: (item, text, x, y, width, height) Prepare the base item description. */
 static __inline__ void label_init_006AF168(LicenseItem *item, u8 *text, f32 x, f32 y, f32 width, f32 height)
 {
     item->type = 0;
-    func_L39_0068CD28((u8 *)item, (s32)text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, (s32)text, x, y, width, height);
 }
 
 /* mp_license_init: (screen) Screen 20 (license agreement). Build a heading and a scrollable
  * text panel for the license. Return the initialized screen. */
-void *func_L39_006AF168(u8 *screen) {
+void *mp_license_init(u8 *screen) {
     LicenseLabel heading;
     LicenseLabel5 body;
     LicensePage page;
@@ -62,21 +65,21 @@ void *func_L39_006AF168(u8 *screen) {
     u8 *caption;
     s32 style = 0x21;
 
-    func_L39_00688388(screen);
-    *(void **)(screen + 0x60) = D_L39_0047DEA0;
+    mp_menu_init(screen);
+    *(void **)(screen + 0x60) = mp_license_methods;
     *(void **)(screen + 0x2A4) = screen + 0x2AC;
     label_init_006AF168(&heading.base, D_L39_00248C28, 0.5f, 0.235f, 0.8f, 0.165f);
     heading.imageIndex = style;
     heading.base.type = 4;
     heading.textMode = 0;
-    caption = func_00381FF0(0x117C);
+    caption = text_get(0x117C);
     body.base.type = 0;
-    func_L39_0068CD28((u8 *)&body, (s32)D_L39_00248C30, 0.5f, 0.6f, 0.78f, 0.44f);
+    mp_menu_item_init((u8 *)&body, (s32)D_L39_00248C30, 0.5f, 0.6f, 0.78f, 0.44f);
     body.base.type = 9;
     if (caption == 0) {
         body.text[0] = 0;
     } else {
-        func_00120D28(body.text, caption, 0x3FF);
+        mp_strncpy(body.text, caption, 0x3FF);
         body.text[0x3FF] = 0;
     }
     description = &page;
@@ -90,7 +93,7 @@ void *func_L39_006AF168(u8 *screen) {
     page.body = &body;
     page.itemCount = 2;
     page.heading = &heading;
-    func_L39_00689670(screen, description);
+    mp_menu_build_items(screen, description);
     return screen;
 }
 /* localdecomp:end func_L39_006AF168 */

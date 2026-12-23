@@ -55,16 +55,16 @@ typedef struct {
     u16 transferWords;
     void *ringBase;
     u32 ringMask;
-} DmaEnvironment_12D758;
+} DmaEnvironment;
 
 extern u8 mp_dma_stall_sources[];
 extern u8 mp_dma_stall_destinations[];
 extern u8 mp_dma_fifo_drains[];
-extern DmaEnvironment_12D758 mp_dma_environment;
+extern DmaEnvironment mp_dma_environment;
 
 /* dma_set_environment: Validate environment and apply the DMA stall, FIFO, release cycle and
  * ring settings. Return zero or a negative error identifying the invalid selector. */
-s32 dma_set_environment(DmaEnvironment_12D758 *environment)
+s32 dma_set_environment(DmaEnvironment *environment)
 {
     u32 control;
     u32 priority;
@@ -115,11 +115,11 @@ s32 dma_set_environment(DmaEnvironment_12D758 *environment)
 LINKER_REMNANT("asm/mp_core/remnants", func_0013AE30);
 
 /* localdecomp:start mp_sce_dma_send */
-typedef struct { s32 control; u8 pad4[0x1C]; s32 quadwordCount; u8 pad24[0xC]; u32 tagAddress; } DmaChannel_12D938;
-extern void dma_wait_idle(DmaChannel_12D938 *);
+typedef struct { s32 control; u8 pad4[0x1C]; s32 quadwordCount; u8 pad24[0xC]; u32 tagAddress; } DmaChannelRegs;
+extern void dma_wait_idle(DmaChannelRegs *);
 /* mp_sce_dma_send: Wait for channel to become idle and start a send from the tag chain,
  * translating scratchpad addresses. */
-void mp_sce_dma_send(DmaChannel_12D938 *channel, s32 chain) {
+void mp_sce_dma_send(DmaChannelRegs *channel, s32 chain) {
     s32 address = dma_encode_address(chain);
     dma_wait_idle(channel);
     if (channel->tagAddress != 0xFFFFFFFF) {

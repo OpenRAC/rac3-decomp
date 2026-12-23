@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004E60E8 (src/levels/shared/L01_004E2988.c) */
 typedef struct {
@@ -8,25 +9,25 @@ typedef struct {
     s32 f1278;
     u8 pad127C[4932];
     s32 f25C0;
-} G_4DD4B0;
+} HeroBlock;
 typedef int s128 __attribute__((mode(TI)));
-extern G_4DD4B0 D_001A4BE0;
+extern HeroBlock hero_us;
 extern s32 func_003883C8(void *);
 extern f32 func_00388978(f32);
 extern s32 func_0037E208(s32, s32);
 #include "vu0.h"
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
 #include "vu0.h"
-extern G_4DD4B0 D_001A4BE0;
+extern HeroBlock hero_us;
 #include "vu0.h"
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
@@ -36,37 +37,37 @@ extern f32 func_0037E2A8(void);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern s32 func_0037E208(s32, s32);
-extern G_4DD4B0 D_001A4BE0;
+extern HeroBlock hero_us;
 
 /* localdecomp:start func_L01_004E2320 */
 typedef struct {
     u8 p0[0x80]; s128 position; f32 rotation[4];
     u8 pA0[0x1B8-0xA0]; s32 timer;
     u8 p1BC[0x4EC-0x1BC]; s16 emit; s16 trail;
-} Hero_004E60E8;
-extern s16 D_001A50CE[];
-void func_L01_004E2320(void) {
+} HeroBurn;
+extern s16 hero_burn_spark_timer_us[];
+void hero_burn_particles(void) {
     extern s32 func_003883C8(void *);
-    extern f32 func_L01_00440918(f32, f32);
-    extern void func_L01_00463938(f32 *, f32 *, s32, f32, f32);
+    extern f32 rand_range_signed(f32, f32);
+    extern void particle_spawn_spark_us(f32 *, f32 *, s32, f32, f32);
     extern void func_0037E4B8(f32 *, f32, f32, f32);
-    extern void func_L01_00460318(f32 *, f32 *, s32, s32, s32, s32, s32, s32);
+    extern void particle_spawn_smoke_puff(f32 *, f32 *, s32, s32, s32, s32, s32, s32);
     f32 position[4] __attribute__((aligned(16)));
     f32 velocity[4] __attribute__((aligned(16)));
-    s16 *trail = D_001A50CE;
+    s16 *trail = hero_burn_spark_timer_us;
     f32 angle, radius, factor, alpha, r1, r2;
     s32 color, a, b, i;
     s32 intensity;
     if (func_003883C8(trail)) {
-        Hero_004E60E8 *hero = (Hero_004E60E8 *)((u8 *)trail - 0x4EE);
+        HeroBurn *hero = (HeroBurn *)((u8 *)trail - 0x4EE);
         *(s128 *)position = *(s128 *)((u8 *)trail - 0x46E);
         angle = func_00389380(hero->rotation[2], 1.5707964f);
-        radius = func_L01_00440918(0.0033333336f, 0.011666667f);
+        radius = rand_range_signed(0.0033333336f, 0.011666667f);
         velocity[0] = func_00388960(angle) * radius;
         velocity[1] = func_00388978(angle) * radius;
         velocity[2] = 0.0f;
         velocity[3] = -0.0022222223f;
-        func_L01_00463938(position, velocity, 0, -1.0f, velocity[2]);
+        particle_spawn_spark_us(position, velocity, 0, -1.0f, velocity[2]);
         hero->trail = func_0037E208(2, 3);
     }
     if (func_003883C8(trail - 1)) {
@@ -89,9 +90,9 @@ void func_L01_004E2320(void) {
             r1 = func_0037E2A8();
             r2 = func_0037E2A8();
             func_0037E4B8(out, alpha, r1, r2);
-            func_L01_00460318(position, out, color, 0x70F0, 40, a, b, 1);
+            particle_spawn_smoke_puff(position, out, color, 0x70F0, 40, a, b, 1);
         }
-        ((Hero_004E60E8 *)&D_001A4BE0)->emit = func_0037E208(3, 7);
+        ((HeroBurn *)&hero_us)->emit = func_0037E208(3, 7);
     }
 }
 /* localdecomp:end func_L01_004E2320 */

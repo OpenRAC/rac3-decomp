@@ -46,3 +46,34 @@ Shared definitions live under include/structs or include/enums.
 * text formats and displays strings and fonts.
 * animation poses characters and plays animations.
 * network handles connections and multiplayer messages.
+
+## Moving and checking a source
+
+Record the first source key and both full paths in config/file_names.tsv.
+Use one row per file. Keep a native key exactly as the source marker spells it.
+Check the proposed paths before applying them.
+
+    python3 tools/move_src.py --layout --dry-run
+    python3 tools/move_src.py --layout
+    python3 tools/move_src.py --check
+
+Use --reverse with --layout to restore paths. Keep path changes and identifier
+edits in separate commits. Regenerate objdiff.json with
+tools/objdiff/gen_objdiff_units.py. Run the version carry and refresh both
+progress reports as described in docs/build/versions.md. A native join
+depends on prerequisite paths even when all source text is unchanged.
+
+Use config/type_names.tsv for file-local types, tags and Type.field entries.
+A shared header replaces an exact declaration at the original point of use.
+Check the defining source and every copy. Run tools/rename.py --write and
+--check. Use config/source_names.tsv for native or program-specific reference
+labels that keep their address spelling in C.
+
+    python3 tools/names.py --source-map > build/source_map.tsv
+
+The map lists each source marker, including unnamed entries, its key, display
+name when known, PAL counterpart and both paths. Interpret keys within the
+program and release. Use config/names.tsv to check the evidence and tier.
+A native counterpart may differ from the PAL version. The address view from
+tools/rename.py remains the overlay for readers that expect mp_core address
+identifiers.

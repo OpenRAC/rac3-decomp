@@ -1,73 +1,78 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/level_state_reset_mp.h"
 
 /* localdecomp:start func_L39_0059DB38 */
-extern s32 D_001FC45C[];
-extern s32 D_L39_002402F4;
+extern s32 mp_vram_texture_base[];
+extern s32 texture_allocation_base_mp;
 __asm__(".extern D_L39_002402F4, 16");
-extern s32 D_001D4BE0_sda;
+extern s32 vram_alloc_next_mp;
 extern s32 D_001D5BCC_sda;
-extern s32 D_L39_002412DC;
+extern s32 current_level_mp;
 __asm__(".extern D_L39_002412DC, 16");
 extern u8 D_L39_0024BBC0[];
-extern u8 D_L39_00272590[];
-extern u8 D_L39_002757B0[];
+extern u8 mp_moby_class_slot_by_id[];
+extern u8 moby_class_remaps_mp[];
 extern u8 D_L39_00275030[];
-extern u8 D_L39_002BA740[];
-extern u8 D_L39_002C1B40[];
-extern u8 D_L39_002C1740[];
-extern u8 D_L39_002B6BA0[];
-extern u8 D_L39_002B89A0[];
-extern u8 D_L39_002B83A0[];
+extern u8 tie_class_slot_table[];
+extern u8 tie_class_remaps_mp[];
+extern u8 tie_class_scales_mp[];
+extern u8 shrub_class_slot_table[];
+extern u8 shrub_class_remaps_mp[];
+extern u8 shrub_class_scales_mp[];
 extern s32 D_L39_002431F0;
 __asm__(".extern D_L39_002431F0, 16");
-extern void func_0038CB78(void *, s32, s32);
-extern void func_00387268(void);
-extern void func_L39_005C1460(void);
-extern void func_L39_005FCC58(void);
-extern void func_L39_0059DDB0(void);
-extern void func_L39_005872D8(void);
-extern void func_L01_004077D0(void);
-extern void func_003A9108(void);
-extern void func_L39_005C5428(void);
+extern void fill_words(void *, s32, s32);
+extern void screen_params_init(void);
+extern void stream_set_disc_callback_mp(void);
+extern void mp_video_buffers_init(void);
+extern void mem_slots_init_mp(void);
+extern void view_projection_setup_mp(void);
+extern void pixel_queries_clear(void);
+extern void packet_buffers_reset(void);
+extern void particle_update_table_init_mp(void);
 extern void func_L39_005FD668(void);
-extern void func_L01_0043B5C8(void);
+extern void moby_groups_reset(void);
 extern s32 func_L39_00577818(void);
-extern void func_L01_003E32E8_0059DB38(void);
+extern void vidcomic_level31_update_stub(void);
 extern void func_L39_005B9F40(s32 a);
 extern void func_L08_004EE6F8_0059DB38(void);
 
 /* from rac2-decomp's func_00290758 */
-void func_L39_0059DB38(void) {
+void level_state_reset_mp(void) {
     s32 v;
     s32 a;
-    func_L39_005C1460();
-    func_L39_005FCC58();
-    func_L39_0059DDB0();
-    v = D_001FC45C[0];
-    D_001D4BE0_sda = v;
-    D_L39_002402F4 = v;
-    func_0038CB78(D_L39_0024BBC0, 0x87654321, 0x10);
-    func_0038CB78(D_L39_00272590, -1, 0x2000);
-    func_0038CB78(D_L39_002757B0, -1, 0xF00);
-    func_0038CB78(D_L39_00275030, 0, 0xF0);
-    func_0038CB78(D_L39_002BA740, -1, 0x2000);
-    func_0038CB78(D_L39_002C1B40, -1, 0x800);
-    func_0038CB78(D_L39_002C1740, 0, 0x80);
-    func_0038CB78(D_L39_002B6BA0, -1, 0x1000);
-    func_0038CB78(D_L39_002B89A0, -1, 0x400);
-    func_0038CB78(D_L39_002B83A0, 0, 0x40);
-    func_00387268();
-    func_L39_005872D8();
-    func_L01_004077D0();
-    func_003A9108();
-    func_L39_005C5428();
+    stream_set_disc_callback_mp();
+    mp_video_buffers_init();
+    mem_slots_init_mp();
+    v = mp_vram_texture_base[0];
+    vram_alloc_next_mp = v;
+    texture_allocation_base_mp = v;
+    fill_words(D_L39_0024BBC0, 0x87654321, 0x10);
+    fill_words(mp_moby_class_slot_by_id, -1, 0x2000);
+    fill_words(moby_class_remaps_mp, -1, 0xF00);
+    fill_words(D_L39_00275030, 0, 0xF0);
+    fill_words(tie_class_slot_table, -1, 0x2000);
+    fill_words(tie_class_remaps_mp, -1, 0x800);
+    fill_words(tie_class_scales_mp, 0, 0x80);
+    fill_words(shrub_class_slot_table, -1, 0x1000);
+    fill_words(shrub_class_remaps_mp, -1, 0x400);
+    fill_words(shrub_class_scales_mp, 0, 0x40);
+    screen_params_init();
+    view_projection_setup_mp();
+    pixel_queries_clear();
+    packet_buffers_reset();
+    particle_update_table_init_mp();
     func_L39_005FD668();
-    func_L01_0043B5C8();
+    moby_groups_reset();
     if (func_L39_00577818() != 0) {
         a = D_001D5BCC_sda;
     } else {
-        func_L01_003E32E8_0059DB38();
-        a = D_L39_002412DC;
+        vidcomic_level31_update_stub();
+        a = current_level_mp;
     }
     if (a != 0) {
         func_L39_005B9F40(a % 0x3C);

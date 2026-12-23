@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_34.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L34_003B2A38 with 60 Hz spawn timing. */
 /* localdecomp:start func_L34_003B0F90 */
@@ -27,7 +29,7 @@ typedef struct {
     s32 f1B08;
 } Player_003B0F90;
 
-extern Player_003B0F90 D_001A4BE0;
+extern Player_003B0F90 hero_us;
 __asm__(".extern D_L34_001DF828, 4");
 __asm__(".extern D_L34_001DF81C, 4");
 extern u8 *D_L34_001DF828;
@@ -36,14 +38,14 @@ extern u8 *D_L34_001DF81C;
 extern s32 func_0037E0F0(void *, s32, s32);
 extern s32 func_00388398(void *);
 extern f32 func_0037E250(f32, f32);
-extern void func_L31_0034D450(void *, s32, s32, s32, s32);
-extern s32 func_L34_00350EF8(s32);
+extern void vidcomic_weapon_pickup_spawn(void *, s32, s32, s32, s32);
+extern s32 vidcomic_gunship_spawn(s32);
 extern s32 func_0037E208(s32, s32);
 extern s32 func_0037E1D8(s32);
 extern void func_003C26C8(void *);
-extern void func_L34_003512F8(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_00452F40(u8 *, s32);
+extern void vidcomic_gunship_strafe_init_us(void *);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_set_triggered(u8 *, s32);
 
 void func_L34_003B0F90(u8 *a0) {
     Vars_003B0F90 *v = *(Vars_003B0F90 **)(a0 + 0x68);
@@ -57,12 +59,12 @@ void func_L34_003B0F90(u8 *a0) {
 
     switch (a0[0x20]) {
     case 0:
-        func_L01_00441FB8(a0, 1, -1);
+        moby_set_state(a0, 1, -1);
         break;
     case 1:
-        if (func_0037E0F0(&D_001A4BE0.pos, v->f70, 0)) {
-            if (__builtin_fabsf(*(f32 *)(a0 + 0x10) - D_001A4BE0.pos.x) > 2.5f) {
-                func_L01_00441FB8(a0, 2, -1);
+        if (func_0037E0F0(&hero_us.pos, v->f70, 0)) {
+            if (__builtin_fabsf(*(f32 *)(a0 + 0x10) - hero_us.pos.x) > 2.5f) {
+                moby_set_state(a0, 2, -1);
             }
         }
         break;
@@ -75,7 +77,7 @@ void func_L34_003B0F90(u8 *a0) {
                 break;
             }
         }
-        if (func_00388398(&v->timer2) && D_001A4BE0.f1B08 < 5) {
+        if (func_00388398(&v->timer2) && hero_us.f1B08 < 5) {
             s32 busy = 0;
             u8 *q;
             for (q = D_L34_001DF828; q != 0; q = *(u8 **)(q + 0x28)) {
@@ -87,14 +89,14 @@ void func_L34_003B0F90(u8 *a0) {
             if (!busy) {
                 v->timer2 = 0x28;
                 pos = *(V_003B0F90 *)(a0 + 0x10);
-                pos.y = D_001A4BE0.pos.y;
+                pos.y = hero_us.pos.y;
                 pos.z = 132.5f;
                 pos.x = func_0037E250(290.0f, 303.0f);
-                func_L31_0034D450(&pos, 1, 0x14, 1, -1);
+                vidcomic_weapon_pickup_spawn(&pos, 1, 0x14, 1, -1);
             }
         }
         if (idx != -1 && func_00388398(&v->timer)) {
-            e = (u8 *)func_L34_00350EF8((s32)a0);
+            e = (u8 *)vidcomic_gunship_spawn((s32)a0);
             if (e != 0) {
                 s32 slot;
 
@@ -115,11 +117,11 @@ void func_L34_003B0F90(u8 *a0) {
                 }
                 m = *(u8 **)(e + 0x68);
                 *(s32 *)(m + 0x140) = v->f68;
-                func_L34_003512F8(e);
+                vidcomic_gunship_strafe_init_us(e);
                 e[0x20] = 1;
                 *(f32 *)(m + 0x16C) = v->f[idx];
                 if (--v->count <= 0) {
-                    func_L01_00441FB8(a0, 3, -1);
+                    moby_set_state(a0, 3, -1);
                 }
             }
         }
@@ -134,7 +136,7 @@ void func_L34_003B0F90(u8 *a0) {
             }
         }
         if (done && v->f6C != -1) {
-            func_L01_00452F40(D_L34_001DF81C + (v->f6C << 8), 1);
+            moby_set_triggered(D_L34_001DF81C + (v->f6C << 8), 1);
         }
         break;
     }

@@ -1,14 +1,18 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_20.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/20_final_boss/gameplay/soldier_bot_l20_init.h"
 
-typedef struct { u8 pad0[0x394]; s32 x394; u8 pad1[0x5C]; s16 x3F4; } T_003FB630;
-typedef struct { u8 pad0[0x68]; T_003FB630 *x68; } O_003FB630;
+typedef struct { u8 pad0[0x394]; s32 x394; u8 pad1[0x5C]; s16 x3F4; } SoldierBotL20AnimVars;
+typedef struct { u8 pad0[0x68]; SoldierBotL20AnimVars *x68; } SoldierBotL20Moby;
 
 /* declared by functions of L20_003FB630.c, which this file was cut from */
-extern void func_L05_0035AA68(void *, s32, s32, s32);
-extern s32 func_L20_003FE3D0(void *);
-extern void func_003C2880(void *);
-extern void func_0038D308(void *, void *);
-extern void func_003C3A10(void *, s32, s32, s32);
+extern void soldier_bot_anim_blend(void *, s32, s32, s32);
+extern s32 soldier_bot_l20_init(void *);
+extern void moby_remove(void *);
+extern void mat3_from_euler_vu0(void *, void *);
+extern void moby_anim_blend(void *, s32, s32, s32);
 
 /* localdecomp:start func_L20_003FE3D0 */
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) V_003FE3D0;
@@ -28,43 +32,43 @@ typedef struct {
     s32 x39C; s32 x3A0; s32 x3A4; s32 x3A8; s32 x3AC; u8 p3B0[4]; f32 f3B4; s16 h3B8; u8 p3BA[6]; s32 x3C0;
     u8 p3C4[4]; s32 x3C8; u8 p3CC[0xE]; s16 h3DA; u8 p3DC[0x10]; M_003FE3D0 *x3EC; u8 p3F0[6]; s16 h3F6;
     u8 p3F8[4]; s32 x3FC;
-} P_003FE3D0;
+} SoldierBotL20InitVars;
 extern f32 D_001DF5FC_sda;
 __asm__(".extern D_001DF5FC_sda, 4");
 extern u8 D_001DF600_sda;
 __asm__(".extern D_001DF600_sda, 1");
-extern f32 D_001DF5C0_sda;
+extern f32 soldier_bot_l20_combat_speed;
 __asm__(".extern D_001DF5C0_sda, 4");
-extern f32 D_001DF5C4_sda;
+extern f32 soldier_bot_l20_combat_accel;
 __asm__(".extern D_001DF5C4_sda, 4");
-extern f32 D_001DF5C8_sda;
+extern f32 soldier_bot_l20_combat_turn_speed;
 __asm__(".extern D_001DF5C8_sda, 4");
-extern f32 D_001DF5CC_sda;
+extern f32 soldier_bot_l20_combat_turn_accel;
 __asm__(".extern D_001DF5CC_sda, 4");
-extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
-extern u8 *func_003C24B0(s32, s32);
-extern void func_003C7C38(void *);
-extern void func_L20_003FF358(void *);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_004AA7E8(void *, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern u8 *moby_spawn(s32, s32);
+extern void moby_update_bounds(void *);
+extern void soldier_bot_l20_pick_mode(void *);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_sounds_stop(void *, s32);
 
-static __inline__ void activate_003FE3D0(M_003FE3D0 *a0, P_003FE3D0 *p) {
+static __inline__ void activate_003FE3D0(M_003FE3D0 *a0, SoldierBotL20InitVars *p) {
     a0->x98 = 0;
     a0->h34 |= 0x41;
     a0->h34 &= ~0x1000;
-    func_L01_004AA7E8(a0, 1);
+    moby_sounds_stop(a0, 1);
     p->x3EC->h34 |= 0x41;
     p->x3EC->h34 &= ~0x1000;
     p->x3EC->x98 = 0;
-    func_L01_004AA7E8(p->x3EC, 1);
+    moby_sounds_stop(p->x3EC, 1);
 }
 
 /* Sets up this moby's movement, health and behavior pvars and spawns its companion moby (class
    0x1610), then picks the starting state from which trigger ids and flags the pvars carry.
    Returns 1 if the companion cannot be spawned (the moby is removed), else 0. */
-s32 func_L20_003FE3D0(void *moby_arg) {
+s32 soldier_bot_l20_init(void *moby_arg) {
     M_003FE3D0 *moby = moby_arg;
-    P_003FE3D0 *pvars = *(P_003FE3D0 **)((u8 *)moby + 0x68);
+    SoldierBotL20InitVars *pvars = *(SoldierBotL20InitVars **)((u8 *)moby + 0x68);
     f32 scale;
 
     pvars->b1A8 = 3;
@@ -98,8 +102,8 @@ s32 func_L20_003FE3D0(void *moby_arg) {
     pvars->h198 = 0;
     pvars->fA0 = 0.34906584f;
     pvars->f9C = 0.00392f;
-    func_L01_0045BD78(moby, D_001DF5C4_sda * 0.00040000002f, D_001DF5C0_sda * 0.020000001f,
-                      D_001DF5CC_sda * 0.017453292f * 0.00040000002f, D_001DF5C8_sda * 0.017453292f * 0.020000001f);
+    walker_set_params(moby, soldier_bot_l20_combat_accel * 0.00040000002f, soldier_bot_l20_combat_speed * 0.020000001f,
+                      soldier_bot_l20_combat_turn_accel * 0.017453292f * 0.00040000002f, soldier_bot_l20_combat_turn_speed * 0.017453292f * 0.020000001f);
     pvars->b58 = 0x14;
     pvars->b5A = 0xE;
     if (pvars->h34 == 0) {
@@ -112,58 +116,58 @@ s32 func_L20_003FE3D0(void *moby_arg) {
     pvars->f40 = 1.0f;
     pvars->b39 = D_001DF600_sda;
     pvars->b3E = 1;
-    pvars->x3EC = (M_003FE3D0 *)func_003C24B0(0x1610, 0x80);
+    pvars->x3EC = (M_003FE3D0 *)moby_spawn(0x1610, 0x80);
     if (pvars->x3EC == 0) {
-        func_003C2880(moby);
+        moby_remove(moby);
         return 1;
     }
     pvars->x3EC->xB8 = moby;
     pvars->x3EC->pos = moby->pos;
     pvars->x3EC->vF0 = moby->vF0;
     pvars->x3EC->d38 = moby->d38;
-    func_003C7C38(pvars->x3EC);
+    moby_update_bounds(pvars->x3EC);
     pvars->x3EC->h32 = moby->h32;
     pvars->x3EC->b30 = moby->b30;
     pvars->x3EC->h34 |= 0x100;
     pvars->x3EC->pos = moby->pos;
     pvars->x3EC->vF0 = moby->vF0;
-    func_0038D308(&pvars->x3EC->vC0, &pvars->x3EC->vF0);
+    mat3_from_euler_vu0(&pvars->x3EC->vC0, &pvars->x3EC->vF0);
     pvars->x240 = pvars->x3EC;
     pvars->x240->h7C = 7;
     pvars->h3F6 = 1;
     scale = D_001DF5FC_sda;
     moby->f2C = moby->x24->f24 * scale;
     pvars->x3EC->f2C = pvars->x3EC->x24->f24 * scale;
-    func_L20_003FF358(moby);
+    soldier_bot_l20_pick_mode(moby);
     if (pvars->h3B8 != 0) {
         pvars->v360 = moby->pos;
         pvars->f3B4 = moby->vF0.v[2];
-        func_L01_004450F0(moby, 7, 4);
+        moby_set_state(moby, 7, 4);
         activate_003FE3D0(moby, pvars);
         pvars->x3EC->h34 |= 2;
         pvars->x3EC->h34 |= 4;
     } else if (pvars->x3A4 != -1) {
-        func_L01_004450F0(moby, 3, 4);
+        moby_set_state(moby, 3, 4);
         activate_003FE3D0(moby, pvars);
         pvars->x3EC->h34 |= 2;
         pvars->x3EC->h34 |= 4;
     } else if (pvars->x3A8 != -1) {
         if (pvars->x3AC != 0) {
-            func_L01_004450F0(moby, 4, 4);
+            moby_set_state(moby, 4, 4);
             pvars->x3EC->h34 |= 2;
             pvars->x3EC->h34 |= 4;
         } else {
-            func_L01_004450F0(moby, 5, 4);
+            moby_set_state(moby, 5, 4);
             pvars->x39C = 0;
         }
         activate_003FE3D0(moby, pvars);
         pvars->x3EC->h34 |= 2;
         pvars->x3EC->h34 |= 4;
     } else {
-        func_L01_004450F0(moby, 1, 0);
-        func_L05_0035AA68(moby, 0, 0, 0);
+        moby_set_state(moby, 1, 0);
+        soldier_bot_anim_blend(moby, 0, 0, 0);
         if (pvars->x3A0 != 0) {
-            func_L01_004450F0(moby, 7, 0);
+            moby_set_state(moby, 7, 0);
             activate_003FE3D0(moby, pvars);
             pvars->x3EC->h34 |= 2;
             pvars->x3EC->h34 |= 4;
@@ -171,7 +175,7 @@ s32 func_L20_003FE3D0(void *moby_arg) {
     }
     if (pvars->x3C8 != 0) {
         activate_003FE3D0(moby, pvars);
-        func_L01_004450F0(moby, 7, 4);
+        moby_set_state(moby, 7, 4);
         pvars->x3EC->h34 |= 2;
         pvars->x3EC->h34 |= 4;
     }
@@ -187,10 +191,10 @@ s32 func_L20_003FE3D0(void *moby_arg) {
         pvars->x394 = 1;
         pvars->f1BC = 1.0f;
         pvars->f1B8 = 0.2f;
-        func_003C3A10(moby, 0x13, 0, 0);
-        func_003C3A10(pvars->x3EC, 2, 0, 0);
-        func_003C3A10(moby, 0x13, 0, 1);
-        func_003C3A10(pvars->x3EC, 2, 0, 1);
+        moby_anim_blend(moby, 0x13, 0, 0);
+        moby_anim_blend(pvars->x3EC, 2, 0, 0);
+        moby_anim_blend(moby, 0x13, 0, 1);
+        moby_anim_blend(pvars->x3EC, 2, 0, 1);
         pvars->xA8 |= 0x404;
     }
     return 0;

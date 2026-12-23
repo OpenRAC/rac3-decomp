@@ -1,15 +1,18 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/mp_morph_list_clear.h"
 
 /* localdecomp:start func_L39_0051E200 */
-extern s32 D_L39_0024D48C[];
+extern s32 mp_morph_moby_list_last[];
 
-/* Clears the 16 slots of the live morph creature list (D_L39_0024D450). Carried over from
+/* Clears the 16 slots of the live morph creature list (`mp_morph_moby_list`). Carried over from
    rac4-decomp's func_004F4E58. */
-void func_L39_0051E200(void) {
+void mp_morph_list_clear(void) {
     s32 i;
     s32 *p;
     i = 0xF;
-    p = &D_L39_0024D48C[0];
+    p = &mp_morph_moby_list_last[0];
     do {
         *p = 0;
         i -= 1;
@@ -19,13 +22,13 @@ void func_L39_0051E200(void) {
 /* localdecomp:end func_L39_0051E200 */
 
 /* localdecomp:start func_L39_0051E230 */
-extern s32 D_L39_0024D450[];
+extern s32 mp_morph_moby_list[];
 
 /* Returns 1 if all 16 slots of the live morph creature list are taken, else 0. */
-s32 func_L39_0051E230(void) {
+s32 mp_morph_list_is_full(void) {
     s32 i;
     for (i = 0; i < 16; i++) {
-        if (D_L39_0024D450[i] == 0) {
+        if (mp_morph_moby_list[i] == 0) {
             return 0;
         }
     }
@@ -34,14 +37,14 @@ s32 func_L39_0051E230(void) {
 /* localdecomp:end func_L39_0051E230 */
 
 /* localdecomp:start func_L39_0051E268 */
-extern s32 D_L39_0024D490[];
-extern s32 D_L39_0024D450[];
-extern s32 D_L39_0024D490_b;
+extern s32 mp_morph_moby_count[];
+extern s32 mp_morph_moby_list[];
+extern s32 mp_morph_moby_count_b;
 /* Removes moby a0 from the live morph creature list and stores the new count. */
-void func_L39_0051E268(s32 moby) {
-    s32 count = D_L39_0024D490[0];
+void mp_morph_list_remove(s32 moby) {
+    s32 count = mp_morph_moby_count[0];
     s32 i = 0;
-    s32 *slot = D_L39_0024D450;
+    s32 *slot = mp_morph_moby_list;
     do {
         if (*slot == moby) {
             *slot = 0;
@@ -51,6 +54,6 @@ void func_L39_0051E268(s32 moby) {
         i++;
         slot++;
     } while (i < 16);
-    D_L39_0024D490_b = count;
+    mp_morph_moby_count_b = count;
 }
 /* localdecomp:end func_L39_0051E268 */

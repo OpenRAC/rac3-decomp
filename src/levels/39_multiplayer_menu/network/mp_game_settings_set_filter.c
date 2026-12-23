@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_006CC8F0 */
 typedef struct { s8 enabled; s32 comparison; s32 value; } SetFilterCondition;
 typedef struct { u8 pad[0x74]; SetFilterCondition filters[1]; } SetFilterSettings;
 /* mp_game_settings_set_filter: (settings, option, comparison, value) Enable an option filter
  * and record its comparison and operand. */
-void func_L39_006CC8F0(SetFilterSettings *settings, s32 option, s32 comparison, s32 value) {
+void mp_game_settings_set_filter(SetFilterSettings *settings, s32 option, s32 comparison, s32 value) {
     settings->filters[option].enabled = 1;
     settings->filters[option].comparison = comparison;
     settings->filters[option].value = value;
@@ -15,7 +17,7 @@ void func_L39_006CC8F0(SetFilterSettings *settings, s32 option, s32 comparison, 
 /* localdecomp:start func_L39_006CC918 */
 /* mp_game_settings_clear_filter: (settings, option) Disable a filter without overwriting its
  * saved comparison or operand. */
-void func_L39_006CC918(s32 settings, s32 option) {
+void mp_game_settings_clear_filter(s32 settings, s32 option) {
     *(s8 *)((u8 *)(((option * 0xC) + settings)) + 0x74) = 0;
 }
 /* localdecomp:end func_L39_006CC918 */
@@ -24,37 +26,37 @@ void func_L39_006CC918(s32 settings, s32 option) {
 typedef struct { s32 id; s32 field; s32 mask; u8 serverFilter; } ApplyFiltersDescriptor;
 typedef struct { u8 enabled; s32 comparison; s32 value; } ApplyFiltersCondition;
 typedef struct { u8 pad[0x74]; ApplyFiltersCondition filters[1]; } ApplyFiltersSettings;
-extern ApplyFiltersDescriptor D_L39_0047F0C0[];
-extern s32 func_L39_006D5460(s32, s32);
-extern s32 func_L39_006D52D0(s32, s32, s32, s32);
-extern void func_L39_006CC2A8(s32, s32, s32);
+extern ApplyFiltersDescriptor mp_game_option_descriptors[];
+extern s32 mp_game_list_remove_filter(s32, s32);
+extern s32 mp_game_list_add_filter(s32, s32, s32, s32);
+extern void mp_game_settings_insert_option(s32, s32, s32);
 __asm__(".extern D_L39_0024D760, 16");
-extern u8 *D_L39_0024D760;
+extern u8 *mp_lobby_context;
 
 /* mp_game_settings_apply_filters: (settings) Remove unused server filters before installing
  * active comparisons. Return 0 on the first failure, otherwise 1. */
-s32 func_L39_006CC930(void *settings) {
+s32 mp_game_settings_apply_filters(void *settings) {
     ApplyFiltersSettings *options = settings;
-    s32 filters = *(s32 *)(D_L39_0024D760 + 0x70);
+    s32 filters = *(s32 *)(mp_lobby_context + 0x70);
     s32 success = 1;
     s32 i;
     s32 packedValue;
 
     for (i = 0; i < 29 && success; i++) {
-        s32 id = D_L39_0047F0C0[i].id;
-        if (D_L39_0047F0C0[i].serverFilter && !options->filters[id].enabled) {
-            success = func_L39_006D5460(filters, D_L39_0047F0C0[id].field);
+        s32 id = mp_game_option_descriptors[i].id;
+        if (mp_game_option_descriptors[i].serverFilter && !options->filters[id].enabled) {
+            success = mp_game_list_remove_filter(filters, mp_game_option_descriptors[id].field);
         }
     }
     {
         /* Only options marked by the descriptor can be sent to the server. */
         s32 j;
         for (j = 0; j < 29 && success; j++) {
-            s32 option = D_L39_0047F0C0[j].id;
-            if (D_L39_0047F0C0[j].serverFilter && options->filters[option].enabled) {
+            s32 option = mp_game_option_descriptors[j].id;
+            if (mp_game_option_descriptors[j].serverFilter && options->filters[option].enabled) {
                 packedValue = 0;
-                func_L39_006CC2A8(option, (s32)&packedValue, options->filters[option].value);
-                success = func_L39_006D52D0(filters, D_L39_0047F0C0[j].field, options->filters[option].comparison, packedValue);
+                mp_game_settings_insert_option(option, (s32)&packedValue, options->filters[option].value);
+                success = mp_game_list_add_filter(filters, mp_game_option_descriptors[j].field, options->filters[option].comparison, packedValue);
             }
         }
     }
@@ -71,12 +73,12 @@ typedef struct {
 
 /* mp_game_settings_matches: (settings, listing, requiredField) Return 1 if the listing passes
  * every active comparison, otherwise 0. Field 5 can also require a particular nonzero value. */
-s32 func_L39_006CCA88(ApplyFiltersSettings *settings, MatchesListing *listing, s32 requiredField) {
+s32 mp_game_settings_matches(ApplyFiltersSettings *settings, MatchesListing *listing, s32 requiredField) {
     s32 matches = 1;
     s32 i;
 
     for (i = 0; i < 29 && matches; i++) {
-        ApplyFiltersDescriptor *descriptor = &D_L39_0047F0C0[i];
+        ApplyFiltersDescriptor *descriptor = &mp_game_option_descriptors[i];
         ApplyFiltersCondition *filter = &settings->filters[descriptor->id];
         s32 checkRequired = 0;
         if (filter->enabled) {
@@ -129,7 +131,7 @@ LINKER_REMNANT("asm/levels", func_L39_006CCC48);
 /* localdecomp:start func_L39_006CCC58 */
 /* mp_account_initialize: (account) Mark the account id invalid and clear the location and
  * pending flags. Return the account. */
-void *func_L39_006CCC58(void *account) {
+void *mp_account_initialize(void *account) {
     *(s32 *)((u8 *)account + 0x28) = 0;
     (*(s32 *)account) = -1;
     *(s8 *)((u8 *)account + 0x2C) = 0;
@@ -143,11 +145,11 @@ void *func_L39_006CCC58(void *account) {
 /* localdecomp:end func_L39_006CCC58 */
 
 /* localdecomp:start func_L39_006CCC88 */
-void func_0011D534(void *, s32, s32);
+void mp_memset(void *, s32, s32);
 
 /* mp_account_reset: (account) Invalidate the account and clear its flags, name and cached
  * profile buffers for the next login. */
-void func_L39_006CCC88(void *account) {
+void mp_account_reset(void *account) {
     *(s32 *)((u8 *)account + 0x28) = 0;
     *(s8 *)((u8 *)account + 0x2C) = 0;
     *(s8 *)((u8 *)account + 0x2D) = 0;
@@ -156,8 +158,8 @@ void func_L39_006CCC88(void *account) {
     *(s8 *)((u8 *)account + 0x30) = 0;
     *(s8 *)((u8 *)account + 0x31) = 0;
     (*(s32 *)account) = -1;
-    func_0011D534(account + 0x34, 0, 0x20);
-    func_0011D534(account + 0x54, 0, 0xC4);
-    func_0011D534(account + 0x118, 0, 0x1C);
+    mp_memset(account + 0x34, 0, 0x20);
+    mp_memset(account + 0x54, 0, 0xC4);
+    mp_memset(account + 0x118, 0, 0x1C);
 }
 /* localdecomp:end func_L39_006CCC88 */

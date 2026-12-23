@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_19.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_19.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* declared by functions of L19_003553A0.c, which this file was cut from */
@@ -12,22 +16,22 @@ typedef struct {
     char pad0[0x68];
     Vars *vars;
 } Obj;
-extern void func_L01_004450F0(Obj *, int, int);
+extern void moby_set_state(Obj *, int, int);
 
 /* localdecomp:start func_L19_00355ED0 */
-extern void func_L01_004450F0(Obj *, int, int);
-extern void func_003C2880(u8 *);
-extern s32 func_L19_0044A0C0(u8 *, u8 *, u8 *, s32);
+extern void moby_set_state(Obj *, int, int);
+extern void moby_remove(u8 *);
+extern s32 route_graph_build(u8 *, u8 *, u8 *, s32);
 /* Initializes a route network moby in state 0: builds its node graph from the path ids at the
    start of its pvars and goes to state 1. A moby with no pvars is removed. */
-void func_L19_00355ED0(u8 *moby) {
+void route_network_init(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 104);
     if (moby[32] == 0) {
         if (pvars == 0) {
-            func_003C2880(moby);
+            moby_remove(moby);
         } else {
-            *(s32 *)(pvars + 1152) = func_L19_0044A0C0(moby, pvars, pvars + 128, 32);
-            ((void (*)(u8 *, s32, s32))func_L01_004450F0)(moby, 1, -1);
+            *(s32 *)(pvars + 1152) = route_graph_build(moby, pvars, pvars + 128, 32);
+            ((void (*)(u8 *, s32, s32))moby_set_state)(moby, 1, -1);
         }
     }
 }
@@ -38,28 +42,28 @@ typedef struct {
     u8 pad0[12];
     u16 flags;
     u8 pad1[18];
-} Slot354F48;
+} RouteNetworkNode;
 
 typedef struct {
     u8 pad0[128];
-    Slot354F48 slots[32];
+    RouteNetworkNode slots[32];
     s32 count;
-} Vars354F48;
+} RouteNetworkVars;
 
-extern u8 *D_L19_001DF71C[];
-extern void func_L19_00355ED0(u8 *);
-extern s32 func_L19_0044A9A0(s32, Slot354F48 *, s32, s32 *);
+extern u8 *moby_array[];
+extern void route_network_init(u8 *);
+extern s32 func_L19_0044A9A0(s32, RouteNetworkNode *, s32, s32 *);
 
 /* Enables (on nonzero) or blocks the route node that contains a point, in the route network moby
    with the given index, initializing the network first if needed. */
-void func_L19_00355F40(s32 moby_index, s32 point, s32 enable) {
-    u8 *moby = D_L19_001DF71C[0] + (moby_index << 8);
-    Vars354F48 *pvars;
+void route_node_set_enabled(s32 moby_index, s32 point, s32 enable) {
+    u8 *moby = moby_array[0] + (moby_index << 8);
+    RouteNetworkVars *pvars;
     s32 node;
 
-    pvars = *(Vars354F48 **)(moby + 104);
+    pvars = *(RouteNetworkVars **)(moby + 104);
     if (moby[32] == 0) {
-        func_L19_00355ED0(moby);
+        route_network_init(moby);
     }
     node = -1;
     if (func_L19_0044A9A0(point, pvars->slots, pvars->count, &node) != 0) {
@@ -75,12 +79,12 @@ void func_L19_00355F40(s32 moby_index, s32 point, s32 enable) {
 LINKER_REMNANT("asm/levels", func_L19_00355FF0);
 
 /* localdecomp:start func_L19_00356008 */
-extern u8 *D_L19_001DF71C[];
+extern u8 *moby_array[];
 extern s32 func_L19_00356030(s32, u8 *, u8 *);
 /* Asks the route network moby with the given index whether a route leads from position to
    target; callers read the result of func_L19_00356030, which is left as the return value. */
-void func_L19_00356008(s32 moby_index, u8 *position, u8 *target) {
-    func_L19_00356030(((s32 *)&D_L19_001DF71C)[0] + (moby_index << 8), position, target);
+void route_check_points_by_index(s32 moby_index, u8 *position, u8 *target) {
+    func_L19_00356030(((s32 *)&moby_array)[0] + (moby_index << 8), position, target);
 }
 /* localdecomp:end func_L19_00356008 */
 
@@ -107,7 +111,7 @@ s32 func_L19_00356030(s32 network, u8 *position, u8 *target) {
 /* localdecomp:end func_L19_00356030 */
 
 /* localdecomp:start func_L19_00356088 */
-/* D_L19_001DF71C and func_L19_0044A9A0 are already declared earlier in the target file (u8 *D_L19_001DF71C[]; callee (s32, Slot354F48 *, s32, s32 *)) */
+/* `moby_array` and func_L19_0044A9A0 are already declared earlier in the target file (u8 *`moby_array`[]; callee (s32, Slot354F48 *, s32, s32 *)) */
 typedef struct {
     u8 pad[0x80];
     u8 nodes[0x400];
@@ -117,8 +121,8 @@ typedef struct {
 /* from rac2-decomp's func_L03_00419C58 */
 /* Returns the index of the route node that contains the point, in the route network moby with
    the given index, or -1. */
-s32 func_L19_00356088(u32 moby_index, f32 *point) {
-    S_356088 *pvars = *(S_356088 **)(D_L19_001DF71C[0] + (moby_index << 8) + 0x68);
+s32 FindRouteNodeIndex(u32 moby_index, f32 *point) {
+    S_356088 *pvars = *(S_356088 **)(moby_array[0] + (moby_index << 8) + 0x68);
     s32 node = -1;
     func_L19_0044A9A0((s32)point, (void *)pvars->nodes, pvars->count, &node);
     return node;

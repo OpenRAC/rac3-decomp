@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_0039F960 (src/levels/03_starship_phoenix/L03_0039E470.c) */
 #include "vu0.h"
-extern void func_L03_0039E188(u8 *);
+extern void lunger_enemy_init(u8 *);
 
 /* localdecomp:start func_L03_0039E188 */
-void func_L03_0039E5F8(void *);
-void func_L03_0039E658(void *);
-void func_L01_00458A70(u8 *a0, f32 a, f32 b, f32 c, f32 d);
+void lunger_enemy_reset(void *);
+void lunger_enemy_activate(void *);
+void walker_set_params(u8 *a0, f32 a, f32 b, f32 c, f32 d);
 
-void func_L03_0039E188(u8 *arg0) {
+void lunger_enemy_init(u8 *arg0) {
     u8 *s;
     if (arg0[0x20] == 0) {
         s = *(u8 **)(arg0 + 0x68);
@@ -43,12 +45,12 @@ void func_L03_0039E188(u8 *arg0) {
         *(f32 *)(s + 0x17C) = 0.16333334147930145f;
         *(f32 *)(s + 0x15C) = 0.5f;
         *(f32 *)(s + 0x184) = 0.5f;
-        *(void **)(s + 0x254) = func_L03_0039E658;
-        *(void **)(s + 0x258) = func_L03_0039E5F8;
+        *(void **)(s + 0x254) = lunger_enemy_activate;
+        *(void **)(s + 0x258) = lunger_enemy_reset;
         s[0x26D] = 2;
-        func_L01_00458A70(arg0, 0.0008333333535119891f, 0.05000000447034836f, 0.0008726646774448454f, 0.05235988274216652f);
+        walker_set_params(arg0, 0.0008333333535119891f, 0.05000000447034836f, 0.0008726646774448454f, 0.05235988274216652f);
         *(s16 *)(s + 0x26A) = -1;
-        func_L03_0039E5F8(arg0);
+        lunger_enemy_reset(arg0);
         *(s32 *)(s + 0x450) = 0;
     }
 }

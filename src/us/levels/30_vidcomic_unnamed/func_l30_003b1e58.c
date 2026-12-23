@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L30_003B1E58 */
@@ -29,10 +30,10 @@ extern f32 func_0037E250(f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_004708F8(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern u8 *particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
 
 /* Spawns count particles near obj with random downward-leaning velocities, lifetimes and parameters
- * from small-data globals, calling func_L01_004708F8 and setting a byte on each from a global
+ * from small-data globals, calling `particle_spawn_moving_ray` and setting a byte on each from a global
  * table. */
 void func_L30_003B1E58(u8 *obj, s32 count) {
     f32 a[4] __attribute__((aligned(16)));
@@ -51,7 +52,7 @@ void func_L30_003B1E58(u8 *obj, s32 count) {
         func_0037E2F0(a, 0.1f, 1.5f);
         vec_add_ab(a, a, obj + 0x10);
         lifetime = func_0037E208(D_001DED54_sda, D_001DED58_sda_003B1E58);
-        p = func_L01_004708F8(a, b, lifetime, D_001DED60_sda, D_001DED64_sda, D_001DED68_sda, D_001DED6C_sda,
+        p = particle_spawn_moving_ray(a, b, lifetime, D_001DED60_sda, D_001DED64_sda, D_001DED68_sda, D_001DED6C_sda,
                               D_001DED4C_sda, D_001DED50_sda, func_0037E208(D_001DED54_sda - 5, D_001DED54_sda), 0);
         if (p != 0) {
             p[2] = *D_L30_0021F098.f188;

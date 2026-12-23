@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L02_004B7370 (src/levels/shared/L02_004B7370.c) */
 /* localdecomp:start func_L02_004B31E0 */
@@ -19,55 +21,55 @@ typedef struct {
     s16 h288C;
 } H_004B31E0;
 
-extern H_004B31E0 D_001A4BE0;
+extern H_004B31E0 hero_us;
 __asm__(".extern D_001A4BE0, 16");
-extern void func_L01_0050BF58(void);
-extern void func_L01_004EA708(void);
-extern void func_L02_004B97B8(void);
-extern void func_L02_004D5DE0(void);
+extern void hero_anim_update_us(void);
+extern void hero_update(void);
+extern void hero_floor_material_florana_us(void);
+extern void hero_transitions_florana(void);
 extern void func_L01_004E5688_004B31E0(void);
-extern void func_L01_004F1208(void);
-extern void func_L01_004DC790(void);
-extern void func_L01_004E09A8(void);
-extern void func_L01_004DF380(void);
-extern void func_L01_0050EE90(void);
-extern void func_L01_004DF108(void);
-extern void func_L01_0042D288(void *);
-extern void func_L01_004E0B00(void);
-extern void func_L01_004405F4(void *);
+extern void UpdateDelayedSounds(void);
+extern void hero_joint_springs_update(void);
+extern void hero_alt_body_moby_sync(void);
+extern void camera_pulse_update(void);
+extern void hero_camera_update_us(void);
+extern void hero_scale_update(void);
+extern void map_reveal_around(void *);
+extern void hero_shadow_update(void);
+extern void moby_env_transition_apply(void *);
 
 /* Runs one frame of hero updates in order (hero_anim_update, hero_update, sounds, springs, camera
  * and others) while the hero's mode byte allows, and sets a short flag block when it is 3 and field
  * 0x25F8 is set. */
-void func_L02_004B31E0(void) {
-    func_L01_0050BF58();
-    func_L01_004EA708();
-    func_L02_004B97B8();
-    D_001A4BE0.w238 = 4;
-    func_L02_004D5DE0();
+void hero_critter_body_tick_us(void) {
+    hero_anim_update_us();
+    hero_update();
+    hero_floor_material_florana_us();
+    hero_us.w238 = 4;
+    hero_transitions_florana();
     func_L01_004E5688_004B31E0();
-    if (D_001A4BE0.b25E4 != 0) {
-        func_L01_004F1208();
-        func_L01_004DC790();
-        if (D_001A4BE0.b25E4 != 0) {
-            func_L01_004E09A8();
-            func_L01_004DF380();
-            func_L01_0050EE90();
-            func_L01_004DF108();
-            func_L01_0042D288(D_001A4BE0.v80);
-            if (D_001A4BE0.b25E4 == 3) {
-                if (D_001A4BE0.w25F8 != 0 && D_001A4BE0.w25F8 != 0x1E) {
-                    if (D_001A4BE0.h288C == 0) {
-                        D_001A4BE0.h2888 = 1;
-                        D_001A4BE0.h288C = 0x12;
-                        D_001A4BE0.h288A = 1;
+    if (hero_us.b25E4 != 0) {
+        UpdateDelayedSounds();
+        hero_joint_springs_update();
+        if (hero_us.b25E4 != 0) {
+            hero_alt_body_moby_sync();
+            camera_pulse_update();
+            hero_camera_update_us();
+            hero_scale_update();
+            map_reveal_around(hero_us.v80);
+            if (hero_us.b25E4 == 3) {
+                if (hero_us.w25F8 != 0 && hero_us.w25F8 != 0x1E) {
+                    if (hero_us.h288C == 0) {
+                        hero_us.h2888 = 1;
+                        hero_us.h288C = 0x12;
+                        hero_us.h288A = 1;
                     }
                 } else {
-                    D_001A4BE0.w25F8 = 0;
+                    hero_us.w25F8 = 0;
                 }
             }
-            func_L01_004E0B00();
-            func_L01_004405F4(D_001A4BE0.p25C0);
+            hero_shadow_update();
+            moby_env_transition_apply(hero_us.p25C0);
         }
     }
 }

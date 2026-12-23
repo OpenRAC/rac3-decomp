@@ -1,9 +1,13 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/weapons/weapon_menu_draw_icon_xp_bars.h"
 
 typedef struct {
     int f0;
     char pad[64];
-} S_002EA318;
+} WeaponMenuCell;
 typedef struct {
     s32 item;
     u8 pad[0x40];
@@ -43,7 +47,7 @@ typedef struct {
     u8 pad[56];
     u16 unk38;
     u8 pad2[182];
-} S_002C5640;
+} VendorPricedRow;
 typedef struct {
     u8 pad0[56];
     u16 f56;
@@ -53,63 +57,63 @@ typedef struct {
     s32 id;
     u8 flag;
     u8 pad[0xAB];
-} Ent4876B0;
+} GalaxyMapEntry;
 typedef struct {
     s32 obj;
     u8 pad[81];
     char name[91];
 } Slot_00487740;
-typedef struct VObj_487AC0 VObj_487AC0;
+typedef struct ImageLoaderObject ImageLoaderObject;
 typedef struct {
     u8 pad[12];
-    void (*fn)(VObj_487AC0 *self);
-} VTbl_487AC0;
-struct VObj_487AC0 {
+    void (*fn)(ImageLoaderObject *self);
+} ImageLoaderVtable;
+struct ImageLoaderObject {
     s32 pad;
-    VTbl_487AC0 *vtbl;
+    ImageLoaderVtable *vtbl;
 };
 
 /* declared by functions of L01_004838A0.c, which this file was cut from */
-extern S_002EA318 D_L01_002EA2D8[];
-extern s32 func_L01_00485A10(s32, s32, s32);
-extern s32 D_L01_001D8560;
-extern s32 D_L01_001D855C;
+extern WeaponMenuCell weapon_menu_grid[];
+extern s32 weapon_menu_element_id(s32, s32, s32);
+extern s32 weapon_menu_row;
+extern s32 weapon_menu_column;
 
 /* localdecomp:start func_L01_004861C0 */
-extern s32 D_L01_001D855C;
-extern s32 D_L01_001D8560;
-extern f32 D_L01_001D857C;
-extern f32 D_L01_001D8580;
-extern u8 D_00142CA0[];
-extern int func_L01_00485A38(int, int);
-extern void func_L01_00516AA0(s32, s32, s32);
-extern void func_L01_004784C0(s32, s32, f32, f32);
+extern s32 weapon_menu_column;
+extern s32 weapon_menu_row;
+extern f32 weapon_menu_xp_bar_width;
+extern f32 weapon_menu_xp_bar_height;
+extern u8 item_owned[];
+extern int weapon_menu_item_at(int, int);
+extern void gui_element_set_flags(s32, s32, s32);
+extern void hud_weapon_xp_bar_set(s32, s32, f32, f32);
 
 /* Draws the experience bar of the selected weapon in the info panel, or hides it when the item
    is not owned. */
-void func_L01_004861C0(void) {
+void weapon_menu_draw_xp_bar(void) {
     s32 item;
 
-    item = func_L01_00485A38(D_L01_001D855C, D_L01_001D8560);
-    if (D_00142CA0[item] != 0) {
-        func_L01_00516AA0(0xE0009, 1, 1);
-        func_L01_004784C0(item, 0xE0009, D_L01_001D857C, D_L01_001D8580);
+    item = weapon_menu_item_at(weapon_menu_column, weapon_menu_row);
+    if (item_owned[item] != 0) {
+        gui_element_set_flags(0xE0009, 1, 1);
+        hud_weapon_xp_bar_set(item, 0xE0009, weapon_menu_xp_bar_width, weapon_menu_xp_bar_height);
     } else {
-        func_L01_00516AA0(0xE0009, 1, 0);
+        gui_element_set_flags(0xE0009, 1, 0);
     }
 }
 /* localdecomp:end func_L01_004861C0 */
 
 /* localdecomp:start func_L01_00486248 */
-extern f32 D_L01_001D85A4_00486248;
-extern f32 D_L01_001D85A8_00486248;
-extern u8 D_00142CA0[];
-extern int func_L01_00485A38_00486248(int, int);
-extern void func_L01_00516AA0_00486248(s32, s32, s32);
-extern void func_L01_004784C0_00486248(s32, s32, f32, f32);
+extern f32 weapon_menu_icon_bar_width;
+extern f32 weapon_menu_icon_bar_height;
+extern u8 item_owned[];
+extern int weapon_menu_item_at_00486248(int, int);
+extern void gui_element_set_flags_00486248(s32, s32, s32);
+extern void hud_weapon_xp_bar_set_00486248(s32, s32, f32, f32);
 
 /* Draws the experience bar under each owned item in the 10 by 2 grid and hides the others. */
-void func_L01_00486248(void) {
+void weapon_menu_draw_icon_xp_bars(void) {
     int row;
     int column;
     int item;
@@ -123,12 +127,12 @@ void func_L01_00486248(void) {
         }
         for (column = 0; column < 10; column++) {
             element_id = first_id + column;
-            item = func_L01_00485A38_00486248(column, row);
-            if (D_00142CA0[item] != 0) {
-                func_L01_00516AA0_00486248(element_id, 1, 1);
-                func_L01_004784C0_00486248(item, element_id, D_L01_001D85A4_00486248, D_L01_001D85A8_00486248);
+            item = weapon_menu_item_at_00486248(column, row);
+            if (item_owned[item] != 0) {
+                gui_element_set_flags_00486248(element_id, 1, 1);
+                hud_weapon_xp_bar_set_00486248(item, element_id, weapon_menu_icon_bar_width, weapon_menu_icon_bar_height);
             } else {
-                func_L01_00516AA0_00486248(element_id, 1, 0);
+                gui_element_set_flags_00486248(element_id, 1, 0);
             }
         }
     }
@@ -136,21 +140,21 @@ void func_L01_00486248(void) {
 /* localdecomp:end func_L01_00486248 */
 
 /* localdecomp:start func_L01_00486340 */
-extern S_002EA318 D_L01_002EA2D8[];
+extern WeaponMenuCell weapon_menu_grid[];
 
-extern u8 D_00142CA0[];
-extern s32 func_L01_00485A10(s32, s32, s32);
-extern void func_L01_00516AA0(s32, s32, s32);
+extern u8 item_owned[];
+extern s32 weapon_menu_element_id(s32, s32, s32);
+extern void gui_element_set_flags(s32, s32, s32);
 
 /* Shows the grid icons of owned items and hides the rest. */
-void func_L01_00486340(void) {
+void weapon_menu_show_owned_icons(void) {
     s32 i;
     for (i = 0; i < 20; i++) {
-        s32 element_id = func_L01_00485A10(i, 0xE002D, 0xE0038);
-        if (D_00142CA0[((S_482AE0 *)&D_L01_002EA2D8)[i].item]) {
-            func_L01_00516AA0(element_id, 1, 1);
+        s32 element_id = weapon_menu_element_id(i, 0xE002D, 0xE0038);
+        if (item_owned[((S_482AE0 *)&weapon_menu_grid)[i].item]) {
+            gui_element_set_flags(element_id, 1, 1);
         } else {
-            func_L01_00516AA0(element_id, 1, 0);
+            gui_element_set_flags(element_id, 1, 0);
         }
     }
 }

@@ -1,28 +1,30 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006217C0 (src/levels/shared/L39_006217C0.c) */
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_0061F020 */
 /* log: v1 (shared locals across the three decode blocks) 127 diff, of which ~1 nop before div.s
    (needs config/levels/divs_nops.txt row, not mine to add). v2: per-block locals. */
-typedef union Buf_006217C0 {
+typedef union AimPitchScrambleBuf {
     u8 b[8];
     u32 w[2];
-} Buf_006217C0;
+} AimPitchScrambleBuf;
 
 typedef int u128_6217C0 __attribute__((mode(TI)));
-extern u8 D_L39_004998A0[];
-extern s32 D_L39_0025F858 __attribute__((section(".data")));
-extern u128_6217C0 D_L39_0025F860[];
-extern s32 func_L39_0062F1D8(u8 *, s32, f32 *);
+extern u8 hero_value_decode_table_us[];
+extern s32 coll_hit_moby_mp_us __attribute__((section(".data")));
+extern u128_6217C0 coll_hit_point_mp_us[];
+extern s32 hero_sequence_forced_pitch_mp(u8 *, s32, f32 *);
 extern f32 func_00389380(f32, f32);
 extern f32 func_003887C8(void *, void *);
-extern s32 func_L39_00632610(u8 *, s32, f32, f32);
-extern s32 func_L39_005B6970(s32);
-extern s32 func_L39_0061EB48(void *);
+extern s32 hero_probe_forward_mp(u8 *, s32, f32, f32);
+extern s32 moby_is_class_type_9_mp(s32);
+extern s32 hero_held_item_mp(void *);
 
-void func_L39_0061F020(u8 *g) {
+void hero_aim_pitch_update_mp(u8 *g) {
     f32 ang;
     f32 tmp;
     f32 f2;
@@ -34,7 +36,7 @@ void func_L39_0061F020(u8 *g) {
 
     g[0x1A08] = 0;
     {
-        Buf_006217C0 buf;
+        AimPitchScrambleBuf buf;
         u8 *p = g + 0x1A17;
         if (*p == 0) {
             x1 = 0;
@@ -46,7 +48,7 @@ void func_L39_0061F020(u8 *g) {
             s32 i;
             u32 b;
             for (i = 0; i < 24; i += 3) {
-                *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
             }
             buf.w[0] ^= (u32)p;
             b = buf.w[1] ^ buf.w[0];
@@ -59,7 +61,7 @@ void func_L39_0061F020(u8 *g) {
     if (g[0x1A0B] != 0) return;
     ang = 0.0f;
     tmp = ang;
-    func_L39_0062F1D8(g, (*(u8 **)(g + 0x2524))[0x43], &tmp);
+    hero_sequence_forced_pitch_mp(g, (*(u8 **)(g + 0x2524))[0x43], &tmp);
     if (tmp != ang) return;
     lim = g[0x1A08] ? 1.5999999f : 1.3f;
     sc = g[0x1A07] ? 0.7f : 0.57f;
@@ -69,9 +71,9 @@ void func_L39_0061F020(u8 *g) {
         if (ang < -1.3962634f) ang = -1.3962634f;
         if (g[0x1A05] != 0) ang = func_00389380(ang, -0.15707964f);
     } else {
-        if (func_L39_00632610(g, 0, sc, lim)) {
-            if (!(g[0x1A07] && D_L39_0025F858 && func_L39_005B6970(D_L39_0025F858))) {
-                ang = func_003887C8(g + 0xA0, D_L39_0025F860);
+        if (hero_probe_forward_mp(g, 0, sc, lim)) {
+            if (!(g[0x1A07] && coll_hit_moby_mp_us && moby_is_class_type_9_mp(coll_hit_moby_mp_us))) {
+                ang = func_003887C8(g + 0xA0, coll_hit_point_mp_us);
                 ang = (1.3f - (ang - *(f32 *)(g + 0x1F4))) / 1.3f * 1.25f * -1.2217305f;
                 if (ang > -0.5235988f) ang = -0.5235988f;
                 if (ang < -1.2217305f) ang = -1.2217305f;
@@ -89,7 +91,7 @@ void func_L39_0061F020(u8 *g) {
                     ang = lo;
                 }
                 g[0x1A08] = 0;
-                v = func_L39_0061EB48(g);
+                v = hero_held_item_mp(g);
                 if (g[0x1A05] != 0) {
                     ang = func_00389380(ang, -0.1134464f);
                 } else {
@@ -98,14 +100,14 @@ void func_L39_0061F020(u8 *g) {
                     if (*p == 0) {
                         x2 = 0;
                     } else {
-                        Buf_006217C0 buf;
+                        AimPitchScrambleBuf buf;
                         s32 n = *p;
                         s32 m = n + 1;
                         s32 k = ((s32)p - n) & 7;
                         u8 *d = buf.b;
                         s32 i;
                         for (i = 0; i < 40; i += 5) {
-                            *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                            *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                         }
                         buf.w[0] ^= (u32)p;
                         buf.w[1] ^= buf.w[0];
@@ -139,7 +141,7 @@ void func_L39_0061F020(u8 *g) {
     *(f32 *)(g + 0xDF0) = f2;
     {
         s32 x3;
-        Buf_006217C0 buf;
+        AimPitchScrambleBuf buf;
         u8 *p = g + 0x1A17;
         if (*p == 0) {
             x3 = 0;
@@ -151,7 +153,7 @@ void func_L39_0061F020(u8 *g) {
             s32 i;
             u32 b;
             for (i = 0; i < 24; i += 3) {
-                *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
             }
             buf.w[0] ^= (u32)p;
             b = buf.w[1] ^ buf.w[0];

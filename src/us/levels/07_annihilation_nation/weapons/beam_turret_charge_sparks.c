@@ -1,23 +1,25 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of PAL func_L07_003B0738. */
 /* localdecomp:start func_L07_003AEEB8 */
 #include "vu0.h"
 
-typedef struct V4_3B0738 {
+typedef struct ChargeSparkVector {
     f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_3B0738;
+} __attribute__((aligned(16))) ChargeSparkVector;
 extern f32 func_0037E250(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern void func_003BDA38(void *, s32, void *);
 extern s32 func_0037E208(s32, s32);
 extern void func_003886E8(void *, void *, f32);
-extern void func_L01_004708F8(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern void particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
 
-void func_L07_003AEEB8(u8 *obj) {
-    V4_3B0738 w;
-    V4_3B0738 q;
+void beam_turret_charge_sparks_us(u8 *obj) {
+    ChargeSparkVector w;
+    ChargeSparkVector q;
     u8 *vars;
     f32 t;
     f32 scale;
@@ -42,7 +44,7 @@ void func_L07_003AEEB8(u8 *obj) {
             }
             vec_add_ab(&q, &q, &w);
             func_003886E8(&w, &w, -1.0f / (f32)s);
-            func_L01_004708F8(&q, &w, s, 0.15f, 0.75f, 1.2f, 1.0f, 0x8020FF40, 0x40A0FFA0, 0, 0);
+            particle_spawn_moving_ray(&q, &w, s, 0.15f, 0.75f, 1.2f, 1.0f, 0x8020FF40, 0x40A0FFA0, 0, 0);
         }
     }
 }

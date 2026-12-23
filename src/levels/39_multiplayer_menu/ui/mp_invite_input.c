@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_006A5CE0 */
 typedef struct InviteSP {
@@ -6,24 +8,24 @@ typedef struct InviteSP {
     s16 id[8];
     s16 state[8];
 } InviteSP;
-extern InviteSP *D_L39_00241640;
-extern u8 *D_L39_00247914;
+extern InviteSP *mp_match_settings_ptr;
+extern u8 *mp_menu_manager;
 typedef struct InviteConnectionData {
     s32 state;
     s32 connection;
     s32 clientId;
 } InviteConnectionData;
-extern InviteConnectionData D_001A5CD0;
-extern void func_L39_006A5F30(void *);
-extern void func_L39_006A65B8(void *);
-extern void func_L39_006A6778(void *);
-extern void func_L39_006A6470(void *);
-extern void func_L39_006A5FE0(void *);
-extern void func_L39_006A6108(void *);
-extern void func_L39_006A6078(void *);
-extern void func_L39_006A61A0(void *);
-extern s32 func_L39_0068AEF8(void *, s32);
-void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
+extern InviteConnectionData mp_network_state;
+extern void mp_invite_send_slot_notices(void *);
+extern void mp_invite_refresh_buddies(void *);
+extern void mp_invite_refresh_clan(void *);
+extern void mp_invite_refresh_recent(void *);
+extern void mp_invite_pick_buddy(void *);
+extern void mp_invite_pick_member(void *);
+extern void mp_invite_pick_recent(void *);
+extern void mp_invite_find_player(void *);
+extern s32 mp_menu_input(void *, s32);
+void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
 typedef struct InviteWidgetMethods {
     u8 pad[0x30];
@@ -33,7 +35,7 @@ typedef struct InviteWidgetMethods {
 /* mp_invite_input: (screen, event) Check for removal from the game and refresh the three lists
  * before routing Cross to the selected player source. Return 1 for a handled event, 0
  * otherwise. */
-s32 func_L39_006A5CE0(u8 *screen, s32 event)
+s32 mp_invite_input(u8 *screen, s32 event)
 {
     u8 *item;
     s32 i;
@@ -47,41 +49,41 @@ s32 func_L39_006A5CE0(u8 *screen, s32 event)
     f32 position[2];
     f32 y;
 
-    func_L39_006A5F30(screen);
+    mp_invite_send_slot_notices(screen);
     localSlot = -1;
     for (i = 0; i < 8; i++) {
-        if (D_L39_00241640->id[i] == D_001A5CD0.clientId) {
+        if (mp_match_settings_ptr->id[i] == mp_network_state.clientId) {
             localSlot = i;
             break;
         }
     }
-    if (D_L39_00241640 != 0 && localSlot >= 0 && D_L39_00241640->state[localSlot] == 5) {
-        *(s32 *)(D_L39_00247914 + 0x284) = 0x2C;
+    if (mp_match_settings_ptr != 0 && localSlot >= 0 && mp_match_settings_ptr->state[localSlot] == 5) {
+        *(s32 *)(mp_menu_manager + 0x284) = 0x2C;
         return 1;
     }
-    func_L39_006A65B8(screen);
-    func_L39_006A6778(screen);
-    func_L39_006A6470(screen);
+    mp_invite_refresh_buddies(screen);
+    mp_invite_refresh_clan(screen);
+    mp_invite_refresh_recent(screen);
     if (event == 7) {
         switch (*(u32 *)(screen + 0x290)) {
         case 0:
-            func_L39_006A5FE0(screen);
+            mp_invite_pick_buddy(screen);
             return 1;
         case 1:
-            func_L39_006A6108(screen);
+            mp_invite_pick_member(screen);
             return 1;
         case 2:
-            func_L39_006A6078(screen);
+            mp_invite_pick_recent(screen);
             return 1;
         case 3:
-            func_L39_006A61A0(screen);
+            mp_invite_find_player(screen);
             return 1;
         case 4:
-            *(s32 *)(D_L39_00247914 + 0x284) = 0x2C;
+            *(s32 *)(mp_menu_manager + 0x284) = 0x2C;
             return 1;
         }
     }
-    if (func_L39_0068AEF8(screen, event)) {
+    if (mp_menu_input(screen, event)) {
         return 1;
     }
     selection = *(s32 *)(screen + 0x290);
@@ -116,7 +118,7 @@ s32 func_L39_006A5CE0(u8 *screen, s32 event)
         flags |= 2;
     }
     y = position[1];
-    func_L39_0068A2D0(screen, flags, 3, 3, position[0], y);
+    mp_menu_highlight_move(screen, flags, 3, 3, position[0], y);
     return 0;
 }
 /* localdecomp:end func_L39_006A5CE0 */

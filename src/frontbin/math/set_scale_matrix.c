@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/frontbin.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_0038D6C8(void *, void *, void *, f32);
-extern void func_0038D590(void *, void *);
-extern void func_0038D5F0(void *, void *, void *);
-extern void func_0038D640();
+extern void quat_nlerp_shortest(void *, void *, void *, f32);
+extern void copy_matrix_rows3(void *, void *);
+extern void matrix_multiply(void *, void *, void *);
+extern void mat4_multiply();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D2D0 */
 /* the boot_elf twin func_0038D6B0's VU0 block, with the matrix and the scale as operands: a
    scale matrix, diag(s, s, s, 1) */
-void func_0038D2D0(void *m, f32 s) {
+void mat4_scale_uniform(void *m, f32 s) {
     __asm__ __volatile__(
         ".set noat\n"
         "mfc1 $at, %1\n"
@@ -32,11 +33,11 @@ void func_0038D2D0(void *m, f32 s) {
 /* localdecomp:end func_0038D2D0 */
 
 /* localdecomp:start func_0038D308 */
-/* func_0038D308 log: the boot_elf twin func_0038D6E8 (src/boot_elf/text/38D6B0.c) with its name moved; vu0 macro-mode
+/* `mat3_from_euler_vu0` log: the boot_elf twin func_0038D6E8 (src/boot_elf/text/38D6B0.c) with its name moved; vu0 macro-mode
    code (lqc2/vcallms/qmfc2.i/sqc2) in asm, as the twin and the file's other vu0 functions. The `qmfc2.i $at`
    line is wrapped in `.set noat` (SN's ps2as, this code's assembler before 38D278.c was cut at 0x0038D2D0,
    rejects it without), and `.set noreorder` keeps the return's delay slot empty, as in the twin. */
-void func_0038D308(void) {
+void mat3_from_euler_vu0(void) {
     __asm__ __volatile__(
         ".set noreorder\n"
         "lqc2 $vf1, 0($5)\n"
@@ -55,7 +56,7 @@ void func_0038D308(void) {
 /* localdecomp:start func_0038D328 */
 /* the boot_elf twin func_0038D6E8's sequence with a fourth row: the micro subroutine at 0xC80
    builds the rotation from the angles in vf1, then four rows out */
-void func_0038D328(void *out, void *in) {
+void matrix_from_angles(void *out, void *in) {
     __asm__ __volatile__(
         ".set noat\n"
         "lqc2 $vf1, 0(%1)\n"

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L24_003A7CE8 (src/levels/24_insomniac_museum/L24_003A7AA8.c) */
 #include "vu0.h"
@@ -14,14 +16,14 @@ extern void func_003BEB58(void *, void *, void *, f32);
 extern void func_003BD9A0(void *, s32, void *);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_0037E208(s32, s32);
-extern void func_L01_00462FD0(void *, void *, s32, s32, s32, s32, f32);
+extern void particle_spawn_trailing_spark(void *, void *, s32, s32, s32, s32, f32);
 extern f32 func_0037E250(f32, f32);
 extern void func_003BEB58(void *, void *, void *, f32);
 extern void func_003BDA38(void *, s32, void *);
 extern s32 func_0037E1D8(s32);
-extern void func_L01_00460318(void *, void *, s32, s32, s32, s32, s32, s32);
+extern void particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
 
-void func_L24_003A6110(void *a0, u8 *a1) {
+void exhibit_fighter_emit_particles(void *a0, u8 *a1) {
     f32 a[4] __attribute__((aligned(16)));
     f32 b[4] __attribute__((aligned(16)));
     f32 c[4] __attribute__((aligned(16)));
@@ -35,7 +37,7 @@ void func_L24_003A6110(void *a0, u8 *a1) {
     *(vu0_q *)a = *(vu0_q *)e;
     func_00388830(a, a, 0.3f);
     vec_add_ab(a, a, &e[12]);
-    func_L01_00462FD0(a, d, 0x70000FF, 0x10000FF, func_0037E208(10, 15), 1, 50000.0f);
+    particle_spawn_trailing_spark(a, d, 0x70000FF, 0x10000FF, func_0037E208(10, 15), 1, 50000.0f);
     if (*(s32 *)(a1 + 0x980) != 0) {
         n = *(s32 *)(a1 + 0x980) - 1;
         func_003BDA38(a0, 2, b);
@@ -50,7 +52,7 @@ void func_L24_003A6110(void *a0, u8 *a1) {
             }
             d[2] = func_0037E250(0.05f, 0.1f);
             a[2] = a[2] - 0.5f;
-            func_L01_00460318(a, d, *(s32 *)&D_L24_002B9460_003A6110[n].pad0[0], *(s32 *)&D_L24_002B9460_003A6110[n].pad0[4], *(s32 *)&D_L24_002B9460_003A6110[n].pad0[16], *(s32 *)&D_L24_002B9460_003A6110[n].pad0[8], *(s32 *)&D_L24_002B9460_003A6110[n].pad0[12], 1);
+            particle_spawn_smoke_puff(a, d, *(s32 *)&D_L24_002B9460_003A6110[n].pad0[0], *(s32 *)&D_L24_002B9460_003A6110[n].pad0[4], *(s32 *)&D_L24_002B9460_003A6110[n].pad0[16], *(s32 *)&D_L24_002B9460_003A6110[n].pad0[8], *(s32 *)&D_L24_002B9460_003A6110[n].pad0[12], 1);
         }
     }
 }

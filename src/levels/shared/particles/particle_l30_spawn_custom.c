@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L30_00442950 */
 typedef struct {
@@ -8,7 +11,7 @@ typedef struct {
     u8 state;                      /* 0x09 */
     s16 seed;                      /* 0x0A */
     s32 xC;                        /* 0x0C */
-} Sub_00442950;
+} CustomRoutineData;
 
 typedef struct {
     u8 type;                       /* 0x00 */
@@ -21,20 +24,20 @@ typedef struct {
     s16 life;                      /* 0x0A */
     u32 end_rgba;                  /* 0x0C */
     u8 pad_10[0x20];
-    Sub_00442950 sub;              /* 0x30 */
-} P_00442950;
+    CustomRoutineData sub;              /* 0x30 */
+} CustomRoutineParticle;
 
-extern u8 *D_L30_0021F278[];
-extern P_00442950 *func_L01_004618E0(s32 type);
-extern s32 func_00382498(s32, s32);
-extern void func_L01_00474968(u8 *a0);
+extern u8 *particle_texture_list_l30[];
+extern CustomRoutineParticle *particle_alloc(s32 type);
+extern s32 rand_int(s32, s32);
+extern void particle_update_custom_extended(u8 *a0);
 
 /* Spawns a type 0x78 particle, which runs its own routine each frame (the function at
    handler+0x14), with a life rounded to a multiple of 4 frames and a random seed; runs the
    routine once at once with bit 0 of the state byte set. Returns it, or 0. */
-P_00442950 *func_L30_00442950(s32 context, s32 handler, s32 life, s32 texture_index) {
-    P_00442950 *particle = func_L01_004618E0(0x78);
-    Sub_00442950 *data;
+CustomRoutineParticle *particle_l30_spawn_custom(s32 context, s32 handler, s32 life, s32 texture_index) {
+    CustomRoutineParticle *particle = particle_alloc(0x78);
+    CustomRoutineData *data;
     s32 seed_high;
     s32 seed_low;
 
@@ -46,7 +49,7 @@ P_00442950 *func_L30_00442950(s32 context, s32 handler, s32 life, s32 texture_in
     particle->render2 = 0x22;
     particle->end_rgba = 0x80808080;
     particle->flags = 3;
-    particle->texture = D_L30_0021F278[0][texture_index];
+    particle->texture = particle_texture_list_l30[0][texture_index];
     data->context = context;
     data->handler = handler;
     particle->render = 0x48;
@@ -56,11 +59,11 @@ P_00442950 *func_L30_00442950(s32 context, s32 handler, s32 life, s32 texture_in
     }
     particle->life = data->n << 2;
     data->xC = 0;
-    seed_high = func_00382498(0, 0x100);
-    seed_low = func_00382498(0, 0x100);
+    seed_high = rand_int(0, 0x100);
+    seed_low = rand_int(0, 0x100);
     data->state = 1;
     data->seed = (seed_high << 8) + seed_low;
-    func_L01_00474968((u8 *)particle);
+    particle_update_custom_extended((u8 *)particle);
     data->state &= 0xFE;
     return particle;
 }

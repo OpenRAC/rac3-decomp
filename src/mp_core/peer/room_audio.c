@@ -58,7 +58,7 @@ void peer_update_room_audio(PeerRoom *room) {
 /* localdecomp:start peer_offer_room_slots */
 typedef struct {
     u32 words[4];
-} RoomHeader_0017AB18;
+} PeerRoomOfferHeader;
 
 typedef struct {
     u16 type;
@@ -66,7 +66,7 @@ typedef struct {
     u16 count;
     u16 pad;
     u32 localId;
-} RoomCount_0017AB18;
+} PeerRoomSlotOffer;
 
 extern s32 peer_get_local_id(const u32 *session, u32 *out);
 extern u32 peer_current_channel_id(const u32 *session);
@@ -76,8 +76,8 @@ extern s32 peer_send_packet(PeerState *, u32, const void *, const void *, u32);
 /* peer_offer_room_slots: Tell target how many slots it can use in room. Send even an empty offer
  * when force is set. Return the send result or 0 when skipped. */
 s32 peer_offer_room_slots(PeerRoom *room, u32 target, s32 force) {
-    RoomHeader_0017AB18 header;
-    RoomCount_0017AB18 payload;
+    PeerRoomOfferHeader header;
+    PeerRoomSlotOffer payload;
     u32 localId = 0xFFFF;
     s32 remaining;
     s32 count;

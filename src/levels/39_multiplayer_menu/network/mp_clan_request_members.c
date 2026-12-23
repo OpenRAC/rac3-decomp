@@ -1,31 +1,34 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
-typedef struct S_006CD768 {
+typedef struct BuddyListFetch {
     u8 f0;
     u8 pad1[7];
     u8 f8;
     u8 pad9[3];
     s32 fC;
-} S_006CD768;
+} BuddyListFetch;
 
 /* declared by functions of L39_006CCE90.c, which this file was cut from */
-extern void *D_L39_0024D760;
-extern u8 D_001A5CD0[];
-extern long func_0012DCB0(void);
+extern void *mp_lobby_context;
+extern u8 mp_network_state[];
+extern long timer_ticks(void);
 extern long func_00130760(long, long);
-extern void func_001961E8(s32);
-extern s32 func_001961F8(void);
-void func_00120D28(s32, s32, s32);
-void *func_001206F4(void *, void *);
-long func_0012DCB0(void);
+extern void net_set_request_status(s32);
+extern s32 net_get_request_status(void);
+void mp_strncpy(s32, s32, s32);
+void *mp_strcpy(void *, void *);
+long timer_ticks(void);
 long func_00130760(long, long);
-void func_001961E8(s32);
-s32 func_001961F8(void);
-void func_00195410(void);
-s32 func_L39_006D8AD8(u8 *);
-void func_L39_006D2EF0(void *, s32, s32);
-extern u16 D_L39_00249C18[];
-extern void *func_001206F4(void *, void *);
+void net_set_request_status(s32);
+s32 net_get_request_status(void);
+void mp_net_pump(void);
+s32 net_request_check_timeout(u8 *);
+void mp_clan_set_opponent(void *, s32, s32);
+extern u16 mp_clan_message_id[];
+extern void *mp_strcpy(void *, void *);
 
 /* localdecomp:start func_L39_006D08E8 */
 typedef struct RequestMembersRequest {
@@ -37,29 +40,29 @@ typedef struct RequestMembersRequest {
     u8 pad24[0xC];
     u8 timestamp[16];
 } RequestMembersRequest;
-extern u16 D_L39_00249C18[];
-extern u8 D_001978D0[];
-void func_0014B008(void *);
-s32 func_0017D990(void *, void *, s32);
-void func_001961E8(s32);
-s32 func_001961F8(void);
+extern u16 mp_clan_message_id[];
+extern u8 net_clan_member_list_callback[];
+void dme_get_time(void *);
+s32 medius_send_clan_member_list(void *, void *, s32);
+void net_set_request_status(s32);
+s32 net_get_request_status(void);
 
 /* mp_clan_request_members: (clan) Request the current clan's membership when enabled. Return 0
  * for a send failure, 1 otherwise. */
-s32 func_L39_006D08E8(u8 *clan) {
+s32 mp_clan_request_members(u8 *clan) {
     RequestMembersRequest request;
     s32 result = 1;
 
     if (clan[0x3B4] != 0) {
-        request.messageId = D_L39_00249C18[0];
+        request.messageId = mp_clan_message_id[0];
         request.clanId = *(s32 *)clan;
         clan[0x3BC] = 1;
         request.first = 0;
         request.limit = 0;
-        *(s32 *)(clan + 0x3C0) = (s32) func_00130760(func_0012DCB0(), 0x24000);
-        func_0014B008(request.timestamp);
-        func_001961E8(func_0017D990(&request, D_001978D0, 0));
-        if (func_001961F8() != 0) {
+        *(s32 *)(clan + 0x3C0) = (s32) func_00130760(timer_ticks(), 0x24000);
+        dme_get_time(request.timestamp);
+        net_set_request_status(medius_send_clan_member_list(&request, net_clan_member_list_callback, 0));
+        if (net_get_request_status() != 0) {
             result = 0;
         }
     }
@@ -68,7 +71,7 @@ s32 func_L39_006D08E8(u8 *clan) {
 /* localdecomp:end func_L39_006D08E8 */
 
 /* localdecomp:start func_L39_006D0990 */
-/* log: adapted from the matched twin func_L39_006D2AC0 (same file), offsets for this one. */
+/* log: adapted from the matched twin `mp_clan_receive_history` (same file), offsets for this one. */
 __asm__(".extern D_L39_0024D760, 16");
 typedef s32 (*Cmp_006D0990)(void *, void *);
 typedef struct ReceiveMemberPage {
@@ -109,12 +112,12 @@ typedef struct ReceiveMemberReply {
     u8 pad1C[0x1D8 - 0x1C];
     u8 endOfList;
 } ReceiveMemberReply;
-extern void func_0011D534(void *, s32, s32);
+extern void mp_memset(void *, s32, s32);
 
 /* mp_clan_receive_member: (reply) Collect member records in the inactive page and publish it at
  * the end of the list. Return old entries to the pool. */
-void func_L39_006D0990(ReceiveMemberReply *reply) {
-    u8 *lobby = D_L39_0024D760;
+void mp_clan_receive_member(ReceiveMemberReply *reply) {
+    u8 *lobby = mp_lobby_context;
     ReceiveMemberState *lists = *(ReceiveMemberState **)(lobby + 0x38);
     ReceiveMemberPage *incoming;
     ReceiveMemberPage *previous;
@@ -160,10 +163,10 @@ void func_L39_006D0990(ReceiveMemberReply *reply) {
         }
     } else if (reply->status != 1) {
         if (reply->endOfList != 0) {
-            func_0011D534(reply, 0, 0x1DC);
+            mp_memset(reply, 0, 0x1DC);
             reply->endOfList = 1;
         } else {
-            func_0011D534(reply, 0, 0x1DC);
+            mp_memset(reply, 0, 0x1DC);
         }
     } else {
         reply->endOfList = 1;
@@ -252,15 +255,15 @@ typedef struct {
     s32 messagesCapacity;
 } RequestMessagesState;
 __asm__(".extern D_L39_0024D760, 16");
-extern u16 D_L39_00249C18[];
-extern u8 D_00197808[];
-extern u8 D_001978F8[];
-extern s32 func_0017D780(void *, u8 *, s32);
-extern s32 func_0017D2F8(void *, u8 *, s32);
+extern u16 mp_clan_message_id[];
+extern u8 net_clan_all_messages_callback[];
+extern u8 net_clan_message_list_callback[];
+extern s32 medius_send_clan_all_messages(void *, u8 *, s32);
+extern s32 medius_send_clan_message_list(void *, u8 *, s32);
 
 /* mp_clan_request_messages: (clan) Request all messages for a leader or this clan's messages
  * for a member. Return 0 on dispatch failure, otherwise 1. */
-s32 func_L39_006D0DD0(u8 *clan) {
+s32 mp_clan_request_messages(u8 *clan) {
     RequestMessagesState *state = (RequestMessagesState *)clan;
     s32 result = 1;
     RequestMessagesRequest allRequest;
@@ -268,28 +271,28 @@ s32 func_L39_006D0DD0(u8 *clan) {
     u8 scratch[0x10];
 
     if (state->messagesActive != 0) {
-        void *sessionKey = *(void **)((u8 *)D_L39_0024D760 + 0x50);
+        void *sessionKey = *(void **)((u8 *)mp_lobby_context + 0x50);
         state->messagesPending = 1;
-        ((s32 (*)(void *))func_0014B008)(scratch);
+        ((s32 (*)(void *))dme_get_time)(scratch);
         if (state->isLeader != 0) {
-            allRequest.messageId = D_L39_00249C18[0];
-            func_001206F4(allRequest.sessionKey, sessionKey);
+            allRequest.messageId = mp_clan_message_id[0];
+            mp_strcpy(allRequest.sessionKey, sessionKey);
             allRequest.first = 1;
             allRequest.limit = state->messagesCapacity;
-            state->messagesStartedAt = (s32) func_00130760(func_0012DCB0(), 0x24000);
-            func_001961E8(func_0017D780(&allRequest, D_00197808, 0));
-            if (func_001961F8() != 0) {
+            state->messagesStartedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+            net_set_request_status(medius_send_clan_all_messages(&allRequest, net_clan_all_messages_callback, 0));
+            if (net_get_request_status() != 0) {
                 result = 0;
             }
         } else {
-            clanRequest.messageId = D_L39_00249C18[0];
-            func_001206F4(clanRequest.sessionKey, sessionKey);
+            clanRequest.messageId = mp_clan_message_id[0];
+            mp_strcpy(clanRequest.sessionKey, sessionKey);
             clanRequest.first = 1;
             clanRequest.clanId = state->clanId;
             clanRequest.limit = state->messagesCapacity;
-            state->messagesStartedAt = (s32) func_00130760(func_0012DCB0(), 0x24000);
-            func_001961E8(func_0017D2F8(&clanRequest, D_001978F8, 0));
-            if (func_001961F8() != 0) {
+            state->messagesStartedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+            net_set_request_status(medius_send_clan_message_list(&clanRequest, net_clan_message_list_callback, 0));
+            if (net_get_request_status() != 0) {
                 result = 0;
             }
         }
@@ -344,13 +347,13 @@ typedef struct ReceiveLeaderMessageRequest {
     s32 messageId;
     s32 metadata;
 } ReceiveLeaderMessageRequest;
-extern void func_L39_005958F8(s32, s32, s32);
-extern void func_0011D534(void *, s32, s32);
+extern void text_from_utf8_n(s32, s32, s32);
+extern void mp_memset(void *, s32, s32);
 
 /* mp_clan_receive_leader_message: (reply) Decode a message and retain its management fields for
  * the leader. Publish the completed page on the last reply. */
-void func_L39_006D0F08(ReceiveLeaderMessageReply *reply) {
-    u8 *lobby = D_L39_0024D760;
+void mp_clan_receive_leader_message(ReceiveLeaderMessageReply *reply) {
+    u8 *lobby = mp_lobby_context;
     ReceiveLeaderMessageState *lists = *(ReceiveLeaderMessageState **)(lobby + 0x38);
     ReceiveLeaderMessagePage *incoming;
     ReceiveLeaderMessagePage *previous;
@@ -382,7 +385,7 @@ void func_L39_006D0F08(ReceiveLeaderMessageReply *reply) {
                 ReceiveLeaderMessageRequest *message = __nw(0xD4, entry);
                 s32 i;
                 message->editable = 1;
-                func_L39_005958F8((s32)message, (s32)reply->text, 0xC8);
+                text_from_utf8_n((s32)message, (s32)reply->text, 0xC8);
                 { s32 messageId = reply->messageId; s32 metadata = reply->metadata; message->messageId = messageId; message->metadata = metadata; }
                 i = incoming->count++;
                 incoming->entries[i] = message;
@@ -405,10 +408,10 @@ void func_L39_006D0F08(ReceiveLeaderMessageReply *reply) {
         }
     } else if (reply->status != 1) {
         if (reply->endOfList != 0) {
-            func_0011D534(reply, 0, 0xF0);
+            mp_memset(reply, 0, 0xF0);
             reply->endOfList = 1;
         } else {
-            func_0011D534(reply, 0, 0xF0);
+            mp_memset(reply, 0, 0xF0);
         }
     } else {
         reply->endOfList = 1;
@@ -510,8 +513,8 @@ typedef struct ReceiveMessageRecord {
 
 /* mp_clan_receive_message: (reply) Decode a member's message without edit controls and swap
  * list pages after the final reply. */
-void func_L39_006D12C8(ReceiveMessageReply *reply) {
-    u8 *lobby = D_L39_0024D760;
+void mp_clan_receive_message(ReceiveMessageReply *reply) {
+    u8 *lobby = mp_lobby_context;
     ReceiveMessageState *lists = *(ReceiveMessageState **)(lobby + 0x38);
     ReceiveMessagePage *incoming;
     ReceiveMessagePage *previous;
@@ -543,7 +546,7 @@ void func_L39_006D12C8(ReceiveMessageReply *reply) {
                 ReceiveMessageRecord *message = __nw(0xD4, entry);
                 s32 i;
                 message->editable = 0;
-                func_L39_005958F8((s32)message, (s32)reply->text, 0xC8);
+                text_from_utf8_n((s32)message, (s32)reply->text, 0xC8);
                 i = incoming->count++;
                 incoming->entries[i] = message;
                 if (incoming->compare != 0) {
@@ -559,10 +562,10 @@ void func_L39_006D12C8(ReceiveMessageReply *reply) {
         }
     } else if (reply->status != 1) {
         if (reply->endOfList != 0) {
-            func_0011D534(reply, 0, 0xEC);
+            mp_memset(reply, 0, 0xEC);
             reply->endOfList = 1;
         } else {
-            func_0011D534(reply, 0, 0xEC);
+            mp_memset(reply, 0, 0xEC);
         }
     } else {
         reply->endOfList = 1;
@@ -641,30 +644,30 @@ typedef struct {
     u8 pad434[4];
     s32 sentCapacity;
 } RequestSentInvitesState;
-extern u16 D_L39_00249C18[];
-extern u8 D_00197920[];
-extern void *func_001206F4(void *, void *);
-extern void func_0014B008(void *);
-extern s32 func_0017D178(void *, u8 *, s32);
+extern u16 mp_clan_message_id[];
+extern u8 net_clan_invitations_sent_callback[];
+extern void *mp_strcpy(void *, void *);
+extern void dme_get_time(void *);
+extern s32 medius_send_clan_invitations_sent(void *, u8 *, s32);
 
 /* mp_clan_request_sent_invites: (clan) Request outstanding invitations from the first page up
  * to capacity. Return 0 on send failure, otherwise 1. */
-s32 func_L39_006D1658(u8 *clan) {
+s32 mp_clan_request_sent_invites(u8 *clan) {
     RequestSentInvitesState *state = (RequestSentInvitesState *)clan;
     s32 result = 1;
     RequestSentInvitesRequest request;
 
     if (state->sentActive != 0) {
-        void *sessionKey = *(void **)((u8 *)D_L39_0024D760 + 0x50);
-        request.messageId = D_L39_00249C18[0];
-        func_001206F4(request.sessionKey, sessionKey);
+        void *sessionKey = *(void **)((u8 *)mp_lobby_context + 0x50);
+        request.messageId = mp_clan_message_id[0];
+        mp_strcpy(request.sessionKey, sessionKey);
         state->sentPending = 1;
         request.first = 1;
         request.limit = state->sentCapacity;
-        state->sentStartedAt = (s32) func_00130760(func_0012DCB0(), 0x24000);
-        func_0014B008(request.timestamp);
-        func_001961E8(func_0017D178(&request, D_00197920, 0));
-        if (func_001961F8() != 0) {
+        state->sentStartedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+        dme_get_time(request.timestamp);
+        net_set_request_status(medius_send_clan_invitations_sent(&request, net_clan_invitations_sent_callback, 0));
+        if (net_get_request_status() != 0) {
             result = 0;
         }
     }
@@ -719,13 +722,13 @@ typedef struct ReceiveSentInviteLobby {
 } ReceiveSentInviteLobby;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern void *D_L39_0024D760;
-void func_0011D534(void *, s32, s32);
+extern void *mp_lobby_context;
+void mp_memset(void *, s32, s32);
 
 /* mp_clan_receive_sent_invite: (reply) Append an outgoing invite to the spare page. At end of
  * list release the old entries and publish the new revision. */
-void func_L39_006D1710(ReceiveSentInviteReply *reply) {
-    ReceiveSentInviteLobby *lobby = (ReceiveSentInviteLobby *)D_L39_0024D760;
+void mp_clan_receive_sent_invite(ReceiveSentInviteReply *reply) {
+    ReceiveSentInviteLobby *lobby = (ReceiveSentInviteLobby *)mp_lobby_context;
     ReceiveSentInviteState *lists = lobby->clans;
     ReceiveSentInvitePage *incoming;
     ReceiveSentInvitePage *previous;
@@ -777,10 +780,10 @@ void func_L39_006D1710(ReceiveSentInviteReply *reply) {
         }
     } else if (reply->status != 1) {
         if (reply->endOfList != 0) {
-            func_0011D534(reply, 0, 0x114);
+            mp_memset(reply, 0, 0x114);
             reply->endOfList = 1;
         } else {
-            func_0011D534(reply, 0, 0x114);
+            mp_memset(reply, 0, 0x114);
         }
     } else {
         reply->endOfList = 1;
@@ -856,30 +859,30 @@ typedef struct {
     u8 pad46C[4];
     s32 invitesCapacity;
 } RequestInvitationsState;
-extern u16 D_L39_00249C18[];
-extern u8 D_001978A8[];
-extern void *func_001206F4(void *, void *);
-extern void func_0014B008(void *);
-extern s32 func_0017D0F8(void *, u8 *, s32);
+extern u16 mp_clan_message_id[];
+extern u8 net_clan_invitation_list_callback[];
+extern void *mp_strcpy(void *, void *);
+extern void dme_get_time(void *);
+extern s32 medius_send_clan_invitation_list(void *, u8 *, s32);
 
 /* mp_clan_request_invitations: (clan) Request invitations addressed to the current player.
  * Return 0 on send failure, otherwise 1. */
-s32 func_L39_006D1B40(u8 *clan) {
+s32 mp_clan_request_invitations(u8 *clan) {
     RequestInvitationsState *state = (RequestInvitationsState *)clan;
     s32 result = 1;
     RequestInvitationsRequest request;
 
     if (state->invitesActive != 0) {
-        void *sessionKey = *(void **)((u8 *)D_L39_0024D760 + 0x50);
-        request.messageId = D_L39_00249C18[0];
-        func_001206F4(request.sessionKey, sessionKey);
+        void *sessionKey = *(void **)((u8 *)mp_lobby_context + 0x50);
+        request.messageId = mp_clan_message_id[0];
+        mp_strcpy(request.sessionKey, sessionKey);
         state->invitesPending = 1;
         request.first = 1;
         request.limit = state->invitesCapacity;
-        state->invitesStartedAt = (s32) func_00130760(func_0012DCB0(), 0x24000);
-        func_0014B008(request.timestamp);
-        func_001961E8(func_0017D0F8(&request, D_001978A8, 0));
-        if (func_001961F8() != 0) {
+        state->invitesStartedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+        dme_get_time(request.timestamp);
+        net_set_request_status(medius_send_clan_invitation_list(&request, net_clan_invitation_list_callback, 0));
+        if (net_get_request_status() != 0) {
             result = 0;
         }
     }
@@ -924,12 +927,12 @@ typedef struct ReceiveInvitationReply {
     u8 pad1C[0x114 - 0x1C];
     u8 endOfList;
 } ReceiveInvitationReply;
-extern void func_0011D534(void *, s32, s32);
+extern void mp_memset(void *, s32, s32);
 
 /* mp_clan_receive_invitation: (reply) Buffer an incoming invitation and swap pages on the final
  * response so the picker sees a complete list. */
-void func_L39_006D1BF8(ReceiveInvitationReply *reply) {
-    u8 *lobby = D_L39_0024D760;
+void mp_clan_receive_invitation(ReceiveInvitationReply *reply) {
+    u8 *lobby = mp_lobby_context;
     ReceiveInvitationState *lists = *(ReceiveInvitationState **)(lobby + 0x38);
     ReceiveInvitationPage *incoming;
     ReceiveInvitationPage *previous;
@@ -975,10 +978,10 @@ void func_L39_006D1BF8(ReceiveInvitationReply *reply) {
         }
     } else if (reply->status != 1) {
         if (reply->endOfList != 0) {
-            func_0011D534(reply, 0, 0x118);
+            mp_memset(reply, 0, 0x118);
             reply->endOfList = 1;
         } else {
-            func_0011D534(reply, 0, 0x118);
+            mp_memset(reply, 0, 0x118);
         }
     } else {
         reply->endOfList = 1;
@@ -1058,18 +1061,18 @@ typedef struct {
     u8 pad4AC[4];
     s32 ladderCapacity;
 } RequestRanksState;
-extern u16 D_L39_00249C18[];
-extern u8 D_00197948[];
-extern long func_0012DCB0(void);
+extern u16 mp_clan_message_id[];
+extern u8 net_clan_ladder_callback[];
+extern long timer_ticks(void);
 extern long func_00130760(long, long);
-extern void func_0014B008(void *);
-extern s32 func_0017D908(void *, u8 *, s32);
-extern void func_001961E8(s32);
-extern s32 func_001961F8(void);
+extern void dme_get_time(void *);
+extern s32 medius_send_clan_ladder(void *, u8 *, s32);
+extern void net_set_request_status(s32);
+extern s32 net_get_request_status(void);
 
 /* mp_clan_request_ranks: (clan, statId, ladderType, firstRank) Request a page of clan standings
  * and retain the sort parameters for retries. Return 0 on dispatch failure, 1 otherwise. */
-s32 func_L39_006D2030(RequestRanksState *clan, s32 statId, s32 ladderType, s32 firstRank) {
+s32 mp_clan_request_ranks(RequestRanksState *clan, s32 statId, s32 ladderType, s32 firstRank) {
     s32 result = 1;
     RequestRanksRequest request;
     u8 scratch[0x10];
@@ -1077,16 +1080,16 @@ s32 func_L39_006D2030(RequestRanksState *clan, s32 statId, s32 ladderType, s32 f
     if (clan->ladderActive != 0) {
         clan->ladderType = ladderType;
         clan->statId = statId;
-        request.messageId = D_L39_00249C18[0];
+        request.messageId = mp_clan_message_id[0];
         request.statId = statId;
         request.ladderType = ladderType;
         request.firstRank = firstRank;
         request.limit = clan->ladderCapacity;
         clan->ladderPending = 1;
-        clan->ladderStartedAt = (s32) func_00130760(func_0012DCB0(), 0x24000);
-        func_0014B008(scratch);
-        func_001961E8(func_0017D908(&request, D_00197948, 0));
-        if (func_001961F8() != 0) {
+        clan->ladderStartedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+        dme_get_time(scratch);
+        net_set_request_status(medius_send_clan_ladder(&request, net_clan_ladder_callback, 0));
+        if (net_get_request_status() != 0) {
             result = 0;
         }
     }
@@ -1095,7 +1098,7 @@ s32 func_L39_006D2030(RequestRanksState *clan, s32 statId, s32 ladderType, s32 f
 /* localdecomp:end func_L39_006D2030 */
 
 /* localdecomp:start func_L39_006D20E8 */
-/* from func_L39_006D25E0 / func_L39_006D2AC0 (same file), offsets changed. */
+/* from `mp_clan_receive_challenge` / `mp_clan_receive_history` (same file), offsets changed. */
 __asm__(".extern D_L39_0024D760, 16");
 typedef struct ReceiveRankPage {
     s32 (*compare)(void *, void *);
@@ -1131,12 +1134,12 @@ typedef struct ReceiveRankEntry {
     s32 status;
     u8 endOfList;
 } ReceiveRankEntry;
-extern void func_0011D534(void *, s32, s32);
+extern void mp_memset(void *, s32, s32);
 
 /* mp_clan_receive_rank: (reply) Collect clan ladder records up to capacity, then publish the
  * completed page for the stats screen. */
-void func_L39_006D20E8(ReceiveRankEntry *reply) {
-    u8 *lobby = D_L39_0024D760;
+void mp_clan_receive_rank(ReceiveRankEntry *reply) {
+    u8 *lobby = mp_lobby_context;
     ReceiveRankState *lists = *(ReceiveRankState **)(lobby + 0x38);
     ReceiveRankPage *incoming;
     ReceiveRankPage *previous;
@@ -1182,10 +1185,10 @@ void func_L39_006D20E8(ReceiveRankEntry *reply) {
         }
     } else if (reply->status != 1) {
         if (reply->endOfList != 0) {
-            func_0011D534(reply, 0, 0x48);
+            mp_memset(reply, 0, 0x48);
             reply->endOfList = 1;
         } else {
-            func_0011D534(reply, 0, 0x48);
+            mp_memset(reply, 0, 0x48);
         }
     } else {
         reply->endOfList = 1;
@@ -1276,39 +1279,39 @@ typedef struct {
     s32 status;
     s32 filter;
 } RequestChallengesRequest46;
-extern long func_0012DCB0(void);
+extern long timer_ticks(void);
 extern long func_00130760(long, long);
-extern void func_0014B008(void *);
-extern void *func_0017D678(void *, void *, s32);
-extern s32 func_001961F8(void);
-extern u16 D_L39_00249C18[];
-extern u8 D_00197858[];
+extern void dme_get_time(void *);
+extern void *medius_send_clan_challenge_list(void *, void *, s32);
+extern s32 net_get_request_status(void);
+extern u16 mp_clan_message_id[];
+extern u8 net_clan_challenge_list_callback[];
 __asm__(".extern D_L39_0024D760, 16");
 
 /* mp_clan_request_challenges: (clan, filter, status) Save both search criteria for retries and
  * request this clan's challenges. Return 0 on send failure, 1 otherwise. */
-s32 func_L39_006D2500(RequestChallengesState *clan, s32 filter, s32 status) {
+s32 mp_clan_request_challenges(RequestChallengesState *clan, s32 filter, s32 status) {
     s32 result = 1;
     RequestChallengesRequest46 request;
     u8 scratch[0x10];
     s32 sessionKey;
 
     if (clan->challengesActive != 0) {
-        sessionKey = ((RequestChallengesLobby *)D_L39_0024D760)->connection;
+        sessionKey = ((RequestChallengesLobby *)mp_lobby_context)->connection;
         clan->challengeStatus = status;
         clan->challengeFilter = filter;
-        request.messageId = D_L39_00249C18[0];
-        func_001206F4((u8 *)&request + 0x15, (void *)sessionKey);
+        request.messageId = mp_clan_message_id[0];
+        mp_strcpy((u8 *)&request + 0x15, (void *)sessionKey);
         request.clanId = *(s32 *)clan;
         request.limit = clan->challengesCapacity;
         request.status = clan->challengeStatus;
         clan->challengesPending = 1;
         request.first = 1;
         request.filter = filter;
-        clan->challengesStartedAt = (s32) func_00130760(func_0012DCB0(), 0x24000);
-        func_0014B008(scratch);
-        func_001961E8((s32)func_0017D678(&request, D_00197858, 0));
-        if (func_001961F8() != 0) {
+        clan->challengesStartedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+        dme_get_time(scratch);
+        net_set_request_status((s32)medius_send_clan_challenge_list(&request, net_clan_challenge_list_callback, 0));
+        if (net_get_request_status() != 0) {
             result = 0;
         }
     }
@@ -1353,12 +1356,12 @@ typedef struct ReceiveChallengeReply {
     u8 pad1C[0x1BC - 0x1C];
     u8 endOfList;
 } ReceiveChallengeReply;
-extern void func_0011D534(void *, s32, s32);
+extern void mp_memset(void *, s32, s32);
 
 /* mp_clan_receive_challenge: (reply) Accumulate challenges, then release the previous page and
  * clear the pending flag at end of list. */
-void func_L39_006D25E0(ReceiveChallengeReply *reply) {
-    u8 *lobby = D_L39_0024D760;
+void mp_clan_receive_challenge(ReceiveChallengeReply *reply) {
+    u8 *lobby = mp_lobby_context;
     ReceiveChallengeState *lists = *(ReceiveChallengeState **)(lobby + 0x38);
     ReceiveChallengePage *incoming;
     ReceiveChallengePage *previous;
@@ -1404,10 +1407,10 @@ void func_L39_006D25E0(ReceiveChallengeReply *reply) {
         }
     } else if (reply->status != 1) {
         if (reply->endOfList != 0) {
-            func_0011D534(reply, 0, 0x1C4);
+            mp_memset(reply, 0, 0x1C4);
             reply->endOfList = 1;
         } else {
-            func_0011D534(reply, 0, 0x1C4);
+            mp_memset(reply, 0, 0x1C4);
         }
     } else {
         reply->endOfList = 1;
@@ -1483,38 +1486,38 @@ typedef struct RequestHistoryLobby {
     u8 pad0[0x50];
     void *connection;
 } RequestHistoryLobby;
-extern u16 D_L39_00249C18[];
-extern u8 D_00197880[];
+extern u16 mp_clan_message_id[];
+extern u8 net_clan_challenge_history_callback[];
 __asm__(".extern D_L39_0024D760, 16");
-extern void *D_L39_0024D760;
-extern long func_0012DCB0(void);
+extern void *mp_lobby_context;
+extern long timer_ticks(void);
 extern long func_00130760(long, long);
-extern void *func_001206F4(void *, void *);
-extern void func_0014B008(void *);
-extern s32 func_0017D800(void *, u8 *, s32);
-extern void func_001961E8(s32);
-extern s32 func_001961F8(void);
+extern void *mp_strcpy(void *, void *);
+extern void dme_get_time(void *);
+extern s32 medius_send_clan_challenge_history(void *, u8 *, s32);
+extern void net_set_request_status(s32);
+extern s32 net_get_request_status(void);
 
 /* mp_clan_request_history: (clan, filter) Request challenge history with the saved capacity.
  * Return 0 on send failure, otherwise 1. */
-s32 func_L39_006D29F0(RequestHistoryState *clan, s32 filter) {
+s32 mp_clan_request_history(RequestHistoryState *clan, s32 filter) {
     s32 result = 1;
     struct { u16 messageId[1]; u8 pad2[0x13]; u8 sessionKey[0x13]; s32 clanId; s32 filter; s32 first; s32 limit; u8 pad3[8]; u8 timestamp[0x10]; } request;
 
     if (clan->historyActive != 0) {
-        void *sessionKey = ((RequestHistoryLobby *)D_L39_0024D760)->connection;
+        void *sessionKey = ((RequestHistoryLobby *)mp_lobby_context)->connection;
         clan->historyFilter = filter;
-        request.messageId[0] = D_L39_00249C18[0];
-        func_001206F4(request.sessionKey, sessionKey);
+        request.messageId[0] = mp_clan_message_id[0];
+        mp_strcpy(request.sessionKey, sessionKey);
         clan->historyPending = 1;
         request.clanId = clan->clanId;
         request.filter = clan->historyFilter;
         request.first = 1;
         request.limit = clan->historyCapacity;
-        clan->historyStartedAt = (s32) func_00130760(func_0012DCB0(), 0x24000);
-        func_0014B008(request.timestamp);
-        func_001961E8(func_0017D800(&request, D_00197880, 0));
-        if (func_001961F8() != 0) {
+        clan->historyStartedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+        dme_get_time(request.timestamp);
+        net_set_request_status(medius_send_clan_challenge_history(&request, net_clan_challenge_history_callback, 0));
+        if (net_get_request_status() != 0) {
             result = 0;
         }
     }
@@ -1560,12 +1563,12 @@ typedef struct ReceiveHistoryReply {
     u8 pad1C[0x24 - 0x1C];
     u8 endOfList;
 } ReceiveHistoryReply;
-extern void func_0011D534(void *, s32, s32);
+extern void mp_memset(void *, s32, s32);
 
 /* mp_clan_receive_history: (reply) Buffer challenge history records and replace the visible
  * page when the final response arrives. */
-void func_L39_006D2AC0(ReceiveHistoryReply *reply) {
-    u8 *lobby = D_L39_0024D760;
+void mp_clan_receive_history(ReceiveHistoryReply *reply) {
+    u8 *lobby = mp_lobby_context;
     ReceiveHistoryState *lists = *(ReceiveHistoryState **)(lobby + 0x38);
     ReceiveHistoryPage *incoming;
     ReceiveHistoryPage *previous;
@@ -1611,10 +1614,10 @@ void func_L39_006D2AC0(ReceiveHistoryReply *reply) {
         }
     } else if (reply->status != 1) {
         if (reply->endOfList != 0) {
-            func_0011D534(reply, 0, 0x28);
+            mp_memset(reply, 0, 0x28);
             reply->endOfList = 1;
         } else {
-            func_0011D534(reply, 0, 0x28);
+            mp_memset(reply, 0, 0x28);
         }
     } else {
         reply->endOfList = 1;
@@ -1674,45 +1677,45 @@ void func_L39_006D2AC0(ReceiveHistoryReply *reply) {
 /* localdecomp:end func_L39_006D2AC0 */
 
 /* localdecomp:start func_L39_006D2E80 */
-extern void func_00196F18(s32, u8 *);
+extern void net_upload_clan_stats(s32, u8 *);
 
 /* mp_clan_publish_metadata: (clan, words) Format the three clan words and submit the resulting
  * text for the current clan. */
-void func_L39_006D2E80(s32 clan, s32 words) {
+void mp_clan_publish_metadata(s32 clan, s32 words) {
     u8 text[0x100];
 
-    func_L39_006CECA0(text, (s32 *)words);
-    func_00196F18(*(s32 *)clan, text);
+    mp_clan_format_metadata(text, (s32 *)words);
+    net_upload_clan_stats(*(s32 *)clan, text);
 }
 /* localdecomp:end func_L39_006D2E80 */
 
 /* localdecomp:start func_L39_006D2EB8 */
-void func_00120D28(s32, s32, s32);
-void func_L39_006D2E80(s32, s32);
+void mp_strncpy(s32, s32, s32);
+void mp_clan_publish_metadata(s32, s32);
 
 /* mp_clan_set_tag: (clan, tag) Replace the four-byte clan tag and publish all three metadata
  * fields. */
-void func_L39_006D2EB8(s32 clan, s32 tag) {
-    func_00120D28(clan + 0x30, tag, 4);
-    func_L39_006D2E80(clan, clan + 0x28);
+void mp_clan_set_tag(s32 clan, s32 tag) {
+    mp_strncpy(clan + 0x30, tag, 4);
+    mp_clan_publish_metadata(clan, clan + 0x28);
 }
 /* localdecomp:end func_L39_006D2EB8 */
 
 /* localdecomp:start func_L39_006D2EF0 */
-void func_L39_006D2E80(s32, s32);
+void mp_clan_publish_metadata(s32, s32);
 /* mp_clan_set_opponent: (clan, opponentId, leaderId) Publish the challenge opponent and leader
  * account with the existing clan tag. */
-void func_L39_006D2EF0(void *clan, s32 opponentId, s32 leaderId) {
+void mp_clan_set_opponent(void *clan, s32 opponentId, s32 leaderId) {
     *(s32 *)((u8 *)clan + 0x28) = opponentId;
     *(s32 *)((u8 *)clan + 0x2C) = leaderId;
-    func_L39_006D2E80((s32) clan, (s32) (clan + 0x28));
+    mp_clan_publish_metadata((s32) clan, (s32) (clan + 0x28));
 }
 /* localdecomp:end func_L39_006D2EF0 */
 
 /* localdecomp:start func_L39_006D2F18 */
 typedef struct { u8 pad[0x40]; s32 online; } GetOpponentPresence;
 typedef struct { u8 pad[0x48]; void *players; } GetOpponentLobby;
-GetOpponentPresence *func_L39_006D9328(void *, s32);
+GetOpponentPresence *mp_player_lookup_account_info(void *, s32);
 typedef struct { u8 pad[0x28]; s32 opponentId; s32 leaderId; u8 pad30[5]; u8 leaderOnline; } GetOpponentRecord;
 __asm__(".extern D_L39_0024D760, 16");
 
@@ -1727,7 +1730,7 @@ static __inline__ void setReady_006D2F18(u8 active, GetOpponentRecord *self, s32
 
 /* mp_clan_get_opponent: (clan, opponentOut, leaderOut) Return the two stored ids through the
  * outputs. Return 1 when the opponent's leader is online and this clan is ready, otherwise 0. */
-s32 func_L39_006D2F18(void *clan, void *opponentOut, void *leaderOut) {
+s32 mp_clan_get_opponent(void *clan, void *opponentOut, void *leaderOut) {
     GetOpponentRecord *state = clan;
     s32 *opponent = opponentOut;
     s32 *leader = leaderOut;
@@ -1736,7 +1739,7 @@ s32 func_L39_006D2F18(void *clan, void *opponentOut, void *leaderOut) {
     *opponent = state->opponentId;
     *leader = state->leaderId;
     if (*opponent >= 0) {
-        GetOpponentPresence *player = func_L39_006D9328(((GetOpponentLobby *)D_L39_0024D760)->players, *leader);
+        GetOpponentPresence *player = mp_player_lookup_account_info(((GetOpponentLobby *)mp_lobby_context)->players, *leader);
         setReady_006D2F18(player != 0 && player->online != 0, state, &result);
     }
     return result;
@@ -1778,36 +1781,36 @@ typedef struct {
 } FindByNameNetwork;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern s32 func_00183BDC(void);
-extern void func_L39_005958A0(s32, s32, s32);
-extern s32 func_0017CE78(void *, void *, s32);
-extern void func_00197740(void);
-extern void func_00195410(void);
-extern u8 D_001A5CD0[];
+extern s32 medius_get_application_id(void);
+extern void text_to_utf8_n(s32, s32, s32);
+extern s32 medius_send_clan_by_name(void *, void *, s32);
+extern void net_forward_clan_by_name(void);
+extern void mp_net_pump(void);
+extern u8 mp_network_state[];
 
 /* mp_clan_find_by_name: (clan, name) Wait for a lookup by application and clan name. Return the
  * cached reply or null on failure. */
-void *func_L39_006D2FA0(FindByNameState *clan, void *name) {
+void *mp_clan_find_by_name(FindByNameState *clan, void *name) {
     FindByNameRequest request;
     FindByNameLobby *lobby;
     FindByNameNetwork *network;
     s32 success;
     void *sessionKey;
 
-    lobby = D_L39_0024D760;
+    lobby = mp_lobby_context;
     sessionKey = lobby->connection;
-    request.messageId = D_L39_00249C18[0];
-    func_001206F4(request.sessionKey, sessionKey);
-    request.appId = func_00183BDC();
-    func_L39_005958A0((s32)request.clanName, (s32)name, 0x20);
+    request.messageId = mp_clan_message_id[0];
+    mp_strcpy(request.sessionKey, sessionKey);
+    request.appId = medius_get_application_id();
+    text_to_utf8_n((s32)request.clanName, (s32)name, 0x20);
     clan->namePending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = func_00130760(func_0012DCB0(), 0x24000);
-    func_001961E8(func_0017CE78(&request, func_00197740, 0));
-    network = (FindByNameNetwork *)D_001A5CD0;
+    lobby->startedAt = func_00130760(timer_ticks(), 0x24000);
+    net_set_request_status(medius_send_clan_by_name(&request, net_forward_clan_by_name, 0));
+    network = (FindByNameNetwork *)mp_network_state;
     while (clan->namePending != 0) {
-        if (func_001961F8() != 0 || network->disconnected != 0) {
+        if (net_get_request_status() != 0 || network->disconnected != 0) {
             lobby->error = 0x26;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x26;
@@ -1816,9 +1819,9 @@ void *func_L39_006D2FA0(FindByNameState *clan, void *name) {
             break;
         }
         lobby->pumping = 1;
-        func_00195410();
+        mp_net_pump();
         lobby->pumping = 0;
-        if (func_L39_006D8AD8((u8 *)lobby) == 0) {
+        if (net_request_check_timeout((u8 *)lobby) == 0) {
             success = 0;
             break;
         }
@@ -1841,8 +1844,8 @@ typedef struct { u8 pad[0xD4]; u8 namePending; u8 pad2[3]; NameReplyBlock nameRe
 typedef struct { u8 pad[0x38]; NameReplyState *clans; } NameReplyLobby;
 
 /* mp_clan_name_reply: (reply) Save the result of the clan name lookup and clear its wait flag. */
-void func_L39_006D30F8(NameReplyBlock *reply) {
-    NameReplyState *clan = ((NameReplyLobby *)D_L39_0024D760)->clans;
+void mp_clan_name_reply(NameReplyBlock *reply) {
+    NameReplyState *clan = ((NameReplyLobby *)mp_lobby_context)->clans;
     clan->namePending = 0;
     clan->nameReply = *reply;
 }
@@ -1881,17 +1884,17 @@ typedef struct {
     u8 pad[0x2DC];
     s32 disconnected;
 } FindByIdNetwork;
-extern u8 D_00197768[];
-extern u8 D_001A5CD0[];
-extern s32 func_0017CEF8(void *, u8 *, s32);
-extern void func_00195410(void);
-extern s32 func_L39_006D8AD8(u8 *);
+extern u8 net_clan_by_id_callback[];
+extern u8 mp_network_state[];
+extern s32 medius_send_clan_by_id(void *, u8 *, s32);
+extern void mp_net_pump(void);
+extern s32 net_request_check_timeout(u8 *);
 
-/* follows func_L39_006DCAD0 */
+/* follows `mp_session_close_session` */
 /* mp_clan_find_by_id: (clan, appId, clanId) Wait for the specified clan in this application.
  * Return the reply pointer or null on failure. */
-void *func_L39_006D31B8(FindByIdState *clan, s32 appId, s32 clanId) {
-    FindByIdLobby *lobby = D_L39_0024D760;
+void *mp_clan_find_by_id(FindByIdState *clan, s32 appId, s32 clanId) {
+    FindByIdLobby *lobby = mp_lobby_context;
     FindByIdNetwork *network;
     s32 success;
     FindByIdRequest request;
@@ -1899,18 +1902,18 @@ void *func_L39_006D31B8(FindByIdState *clan, s32 appId, s32 clanId) {
     s32 one;
 
     sessionKey = lobby->connection;
-    request.messageId = D_L39_00249C18[0];
-    func_001206F4(request.sessionKey, sessionKey);
+    request.messageId = mp_clan_message_id[0];
+    mp_strcpy(request.sessionKey, sessionKey);
     request.appId = appId;
     request.clanId = clanId;
     clan->idPending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = (s32) func_00130760(func_0012DCB0(), 0x24000);
-    func_001961E8(func_0017CEF8(&request, D_00197768, 0));
-    network = (FindByIdNetwork *)D_001A5CD0;
+    lobby->startedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+    net_set_request_status(medius_send_clan_by_id(&request, net_clan_by_id_callback, 0));
+    network = (FindByIdNetwork *)mp_network_state;
     while (clan->idPending != 0) {
-        if (func_001961F8() != 0 || network->disconnected != 0) {
+        if (net_get_request_status() != 0 || network->disconnected != 0) {
             lobby->error = 0x27;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x27;
@@ -1919,9 +1922,9 @@ void *func_L39_006D31B8(FindByIdState *clan, s32 appId, s32 clanId) {
             break;
         }
         lobby->pumping = 1;
-        func_00195410();
+        mp_net_pump();
         lobby->pumping = 0;
-        if (func_L39_006D8AD8((u8 *)lobby) == 0) {
+        if (net_request_check_timeout((u8 *)lobby) == 0) {
             success = 0;
             break;
         }
@@ -1946,11 +1949,11 @@ typedef struct { u8 bytes[0x168]; } __attribute__((packed)) IdReplyBlock;
 typedef struct { u8 pad[0x220]; u8 idPending; u8 pad221[3]; IdReplyBlock idReply; } IdReplyState;
 typedef struct { u8 pad[0x38]; IdReplyState *clans; } IdReplyLobby;
 __asm__(".extern D_L39_0024D760, 16");
-extern void *D_L39_0024D760;
+extern void *mp_lobby_context;
 
 /* mp_clan_id_reply: (reply) Copy the clan id lookup result and end the wait. */
-void func_L39_006D3318(IdReplyBlock *reply) {
-    IdReplyState *clan = ((IdReplyLobby *)D_L39_0024D760)->clans;
+void mp_clan_id_reply(IdReplyBlock *reply) {
+    IdReplyState *clan = ((IdReplyLobby *)mp_lobby_context)->clans;
     clan->idPending = 0;
     clan->idReply = *reply;
 }
@@ -1966,8 +1969,8 @@ typedef struct { u8 pad[0x38]; ReceiveSlot31State *clans; } ReceiveSlot31Lobby;
 
 /* mp_clan_receive_slot_31: (reply) Store the block delivered to clan callback 31 and clear the
  * pending byte at 0x38C. */
-void func_L39_006D33E0(ReceiveSlot31Block *reply) {
-    ReceiveSlot31State *clan = ((ReceiveSlot31Lobby *)D_L39_0024D760)->clans;
+void mp_clan_receive_slot_31(ReceiveSlot31Block *reply) {
+    ReceiveSlot31State *clan = ((ReceiveSlot31Lobby *)mp_lobby_context)->clans;
     clan->pending = 0;
     clan->reply = *reply;
 }
@@ -1976,7 +1979,7 @@ void func_L39_006D33E0(ReceiveSlot31Block *reply) {
 /* localdecomp:start func_L39_006D3440 */
 /* mp_game_initialize: (game) Clear join, create, details and player list flags and counts.
  * Return the initialized game service. */
-void *func_L39_006D3440(void *game) {
+void *mp_game_initialize(void *game) {
     (*(s8 *)game) = 0;
     *(s8 *)((u8 *)game + 1) = 0;
     *(s8 *)((u8 *)game + 2) = 0;
@@ -2016,7 +2019,7 @@ typedef struct ResetState {
 
 /* mp_game_reset: (game) Clear game queries, polling intervals, timestamps and cached player
  * counts on disconnect. */
-void func_L39_006D3490(ResetState *game) {
+void mp_game_reset(ResetState *game) {
     game->joinPending = 0;
     game->createPending = 0;
     game->infoValid = 0;
@@ -2101,67 +2104,67 @@ typedef struct {
     u8 pad631[3];
     s32 joinResult;
 } JoinNetwork;
-extern u8 D_001A5CD0[];
-extern u16 D_L39_00249C78[];
-extern u8 D_L39_00249C80[];
-extern u8 D_L39_00249C88[];
-extern s32 D_L39_00240648;
-extern u8 D_00197B50[];
-extern s32 func_L39_006D4D48(void *);
-extern void func_0011D534(void *, s32, s32);
-extern u32 func_00120884(void *);
-extern void func_L39_005958A0(s32, s32, s32);
-extern s32 func_0017E828(void *, void *, s32);
-extern void func_00195410(void);
-extern s32 func_L39_006D8AD8(u8 *);
-extern s32 func_00195530(void *);
-extern s32 func_00195810(void);
-extern s32 func_0019B788(void);
-s32 func_L39_006D40B0(void);
-extern s32 func_00120048(u8 *, u8 *, ...);
-extern s32 func_L39_006D45B8(u8 *);
-extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
-extern void func_0019B5B8(s32);
-extern void func_0019BEB8(s32);
-extern void func_0019CA28(s32);
+extern u8 mp_network_state[];
+extern u16 mp_game_message_id[];
+extern u8 mp_guest_name_format[];
+extern u8 mp_guest_long_name_format[];
+extern s32 mp_room_join_message;
+extern u8 net_game_join_callback[];
+extern s32 mp_game_drain_queries(void *);
+extern void mp_memset(void *, s32, s32);
+extern u32 mp_strlen(void *);
+extern void text_to_utf8_n(s32, s32, s32);
+extern s32 medius_send_game_join(void *, void *, s32);
+extern void mp_net_pump(void);
+extern s32 net_request_check_timeout(u8 *);
+extern s32 net_connect_target(void *);
+extern s32 net_join_session(void);
+extern s32 net_world_reporting_enabled(void);
+s32 mp_game_leave(void);
+extern s32 mp_sprintf(u8 *, u8 *, ...);
+extern s32 mp_game_request_players(u8 *);
+extern void dme_send_app(s32, s32, s32, s32, s32, void *);
+extern void net_set_world_id(s32);
+extern void net_start_voice_timer(s32);
+extern void voice_set_team_route(s32);
 
 /* pump_006D34D8: (lobby) Mark the network update in progress and return the timeout check. */
 static __inline__ s32 pump_006D34D8(JoinLobby *lobby) {
     lobby->pumping = 1;
-    func_00195410();
+    mp_net_pump();
     lobby->pumping = 0;
-    return func_L39_006D8AD8((u8 *)lobby);
+    return net_request_check_timeout((u8 *)lobby);
 }
 
 /* mp_game_join: (game, worldId, password, localPlayers, team, hostType) Join the lobby world
  * and DME session. A guest sends room message 16 and waits for host approval. Return 1 on
  * success, 0 on failure. */
-s32 func_L39_006D34D8(u8 *game, s32 worldId, u8 *password, s32 localPlayers, s32 team, s32 hostType) {
+s32 mp_game_join(u8 *game, s32 worldId, u8 *password, s32 localPlayers, s32 team, s32 hostType) {
     JoinLobby *lobby;
     JoinRequest request;
     JoinRoomRequest joinRequest;
     s32 success;
     u8 *playerName;
 
-    success = func_L39_006D4D48(game);
+    success = mp_game_drain_queries(game);
     if (success == 0) {
         return 0;
     }
     game[2] = 0;
     game[0x11] = 0;
-    lobby = (JoinLobby *)D_L39_0024D760;
-    func_0011D534(&request, 0, sizeof(request));
-    request.messageId = D_L39_00249C78[0];
-    func_001206F4(request.sessionKey, lobby->connection);
+    lobby = (JoinLobby *)mp_lobby_context;
+    mp_memset(&request, 0, sizeof(request));
+    request.messageId = mp_game_message_id[0];
+    mp_strcpy(request.sessionKey, lobby->connection);
     request.worldId = worldId;
-    func_L39_005958A0((s32)request.password, (s32)password, func_00120884(password));
+    text_to_utf8_n((s32)request.password, (s32)password, mp_strlen(password));
     request.hostType = hostType;
     game[0] = 1;
     lobby->pending = 1;
-    lobby->startedAt = (s32)func_00130760(func_0012DCB0(), 0x24000);
-    func_001961E8(func_0017E828(&request, D_00197B50, 0));
+    lobby->startedAt = (s32)func_00130760(timer_ticks(), 0x24000);
+    net_set_request_status(medius_send_game_join(&request, net_game_join_callback, 0));
     while (game[0] != 0) {
-        if (func_001961F8() != 0 || ((JoinNetwork *)D_001A5CD0)->disconnected != 0) {
+        if (net_get_request_status() != 0 || ((JoinNetwork *)mp_network_state)->disconnected != 0) {
             lobby->error = 0x28;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x28;
@@ -2177,51 +2180,51 @@ s32 func_L39_006D34D8(u8 *game, s32 worldId, u8 *password, s32 localPlayers, s32
     lobby->pending = 0;
     game[0] = 0;
     if (success != 0) {
-        if (func_00195530(game + 0x48) != 0) {
+        if (net_connect_target(game + 0x48) != 0) {
             success = 0;
         }
         if (success != 0) {
-            ((JoinNetwork *)D_001A5CD0)->localPlayers = localPlayers;
-            ((JoinNetwork *)D_001A5CD0)->team = team;
-            if (func_00195810() != 0) {
+            ((JoinNetwork *)mp_network_state)->localPlayers = localPlayers;
+            ((JoinNetwork *)mp_network_state)->team = team;
+            if (net_join_session() != 0) {
                 success = 0;
             }
         }
     }
     /* The host does not wait for a room admission reply from itself. */
-    if (func_0019B788() != 0) {
+    if (net_world_reporting_enabled() != 0) {
         if (success == 0) {
-            ((s32 (*)(u8 *))func_L39_006D40B0)(game);
+            ((s32 (*)(u8 *))mp_game_leave)(game);
         }
         return success;
     }
-    ((JoinNetwork *)D_001A5CD0)->awaitingHost = 1;
+    ((JoinNetwork *)mp_network_state)->awaitingHost = 1;
     if (success != 0) {
-        playerName = ((JoinNetwork *)D_001A5CD0)->name;
+        playerName = ((JoinNetwork *)mp_network_state)->name;
         joinRequest.accountId = *lobby->account;
-        joinRequest.localPlayers = ((JoinNetwork *)D_001A5CD0)->localPlayers;
-        joinRequest.team0 = ((JoinNetwork *)D_001A5CD0)->team;
-        joinRequest.skin0 = ((JoinNetwork *)D_001A5CD0)->skin;
-        joinRequest.team1 = ((JoinNetwork *)D_001A5CD0)->team;
-        joinRequest.skin1 = ((JoinNetwork *)D_001A5CD0)->skin;
-        func_001206F4(joinRequest.name, playerName);
-        func_001206F4(joinRequest.clanTag, ((JoinNetwork *)D_001A5CD0)->tag);
+        joinRequest.localPlayers = ((JoinNetwork *)mp_network_state)->localPlayers;
+        joinRequest.team0 = ((JoinNetwork *)mp_network_state)->team;
+        joinRequest.skin0 = ((JoinNetwork *)mp_network_state)->skin;
+        joinRequest.team1 = ((JoinNetwork *)mp_network_state)->team;
+        joinRequest.skin1 = ((JoinNetwork *)mp_network_state)->skin;
+        mp_strcpy(joinRequest.name, playerName);
+        mp_strcpy(joinRequest.clanTag, ((JoinNetwork *)mp_network_state)->tag);
         joinRequest.clanTag[4] = 0;
-        if (func_00120884(playerName) < 10) {
-            func_00120048(joinRequest.guestName, D_L39_00249C80, playerName, 2);
+        if (mp_strlen(playerName) < 10) {
+            mp_sprintf(joinRequest.guestName, mp_guest_name_format, playerName, 2);
         } else {
-            func_00120048(joinRequest.guestName, D_L39_00249C88, playerName, 2);
+            mp_sprintf(joinRequest.guestName, mp_guest_long_name_format, playerName, 2);
         }
-        joinRequest.statsA = *(JoinBlock84 *)(D_001A5CD0 + 0x88);
-        joinRequest.statsB = *(JoinBlock84 *)(D_001A5CD0 + 0x98);
-        func_0014AD08(0x50, ((JoinNetwork *)D_001A5CD0)->connection, -1, D_L39_00240648, 0x58, &joinRequest);
-        func_0019B5B8(worldId);
+        joinRequest.statsA = *(JoinBlock84 *)(mp_network_state + 0x88);
+        joinRequest.statsB = *(JoinBlock84 *)(mp_network_state + 0x98);
+        dme_send_app(0x50, ((JoinNetwork *)mp_network_state)->connection, -1, mp_room_join_message, 0x58, &joinRequest);
+        net_set_world_id(worldId);
         if (success != 0) {
             lobby->pending = 1;
-            lobby->startedAt = (s32)func_00130760(func_0012DCB0(), 0x24000);
+            lobby->startedAt = (s32)func_00130760(timer_ticks(), 0x24000);
             /* After the lobby join, the host still has to accept the local slots. */
-            while (((JoinNetwork *)D_001A5CD0)->awaitingHost != 0) {
-                if (func_001961F8() != 0 || ((JoinNetwork *)D_001A5CD0)->disconnected != 0) {
+            while (((JoinNetwork *)mp_network_state)->awaitingHost != 0) {
+                if (net_get_request_status() != 0 || ((JoinNetwork *)mp_network_state)->disconnected != 0) {
                     lobby->error = 0x28;
                     if (lobby->firstError == 0) {
                         lobby->firstError = 0x28;
@@ -2237,49 +2240,49 @@ s32 func_L39_006D34D8(u8 *game, s32 worldId, u8 *password, s32 localPlayers, s32
             lobby->pending = 0;
         }
     }
-    ((JoinNetwork *)D_001A5CD0)->awaitingHost = 0;
+    ((JoinNetwork *)mp_network_state)->awaitingHost = 0;
     if (success != 0) {
-        if (((JoinNetwork *)D_001A5CD0)->joinResult == 4) {
+        if (((JoinNetwork *)mp_network_state)->joinResult == 4) {
             lobby->error = 0x31;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x31;
             }
-            ((s32 (*)(u8 *))func_L39_006D40B0)(game);
+            ((s32 (*)(u8 *))mp_game_leave)(game);
             success = 0;
-        } else if (((JoinNetwork *)D_001A5CD0)->joinResult == 1) {
+        } else if (((JoinNetwork *)mp_network_state)->joinResult == 1) {
             lobby->error = 0x32;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x32;
             }
-            ((s32 (*)(u8 *))func_L39_006D40B0)(game);
+            ((s32 (*)(u8 *))mp_game_leave)(game);
             success = 0;
-        } else if (((JoinNetwork *)D_001A5CD0)->joinResult == 3) {
+        } else if (((JoinNetwork *)mp_network_state)->joinResult == 3) {
             lobby->error = 0x33;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x33;
             }
-            ((s32 (*)(u8 *))func_L39_006D40B0)(game);
+            ((s32 (*)(u8 *))mp_game_leave)(game);
             success = 0;
-        } else if (((JoinNetwork *)D_001A5CD0)->joinResult == 5) {
+        } else if (((JoinNetwork *)mp_network_state)->joinResult == 5) {
             lobby->error = 0x34;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x34;
             }
-            ((s32 (*)(u8 *))func_L39_006D40B0)(game);
+            ((s32 (*)(u8 *))mp_game_leave)(game);
             success = 0;
-        } else if (((JoinNetwork *)D_001A5CD0)->joinResult == 2) {
+        } else if (((JoinNetwork *)mp_network_state)->joinResult == 2) {
             success = 0;
         }
         if (success != 0 && game[0x12] == 0) {
-            success = func_L39_006D45B8(game);
+            success = mp_game_request_players(game);
         }
     }
-    func_001206F4(((JoinNetwork *)D_001A5CD0)->password, password);
+    mp_strcpy(((JoinNetwork *)mp_network_state)->password, password);
     if (success == 0) {
-        ((s32 (*)(u8 *))func_L39_006D40B0)(game);
+        ((s32 (*)(u8 *))mp_game_leave)(game);
     } else {
-        func_0019BEB8(6);
-        func_0019CA28(1);
+        net_start_voice_timer(6);
+        voice_set_team_route(1);
     }
     return success;
 }
@@ -2293,8 +2296,8 @@ __asm__(".extern D_L39_0024D760, 16");
 
 /* mp_game_join_reply: (reply) Save the lobby connection reply for the DME join and release the
  * waiting request. */
-void func_L39_006D3950(JoinReplyBlock *reply) {
-    JoinReplyState *game = ((JoinReplyLobby *)D_L39_0024D760)->game;
+void mp_game_join_reply(JoinReplyBlock *reply) {
+    JoinReplyState *game = ((JoinReplyLobby *)mp_lobby_context)->game;
     game->reply = *reply;
     game->pending = 0;
 }

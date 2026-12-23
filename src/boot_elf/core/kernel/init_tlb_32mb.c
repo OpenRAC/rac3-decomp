@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-extern s32 func_00124920();
-extern s32 func_00124970();
-extern void func_001245A0(void);
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+extern s32 DIntr();
+extern s32 EIntr();
+extern void init_tlb_32mb(void);
 /* --- end of declarations from other files --- */
 
 ASM_FUNC("asm/boot_elf/handwritten", func_001245A0);

@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_006062A0 */
 extern u8 D_L39_002DD5E0[];
-extern u8 D_L39_002E54E0[];
+extern u8 audio_dec_send_block_buffer_us[];
 extern s32 func_00194EE8(void);
-extern void func_L39_00606078(void *obj, u8 *buf, s32 size, s32 off);
+extern void audio_dec_send_block_mp_us(void *obj, u8 *buf, s32 size, s32 off);
 
 /* Copies buffered stream data in 0x100 byte blocks into a destination buffer for the object,
  * depending on its mode (1 or 2), and updates its position fields. */
-void func_L39_006062A0(void *object) {
+void audio_dec_send_channels_mp_us(void *object) {
     s32 *o = object;
     s32 t = 0;
     s32 next, i, count;
@@ -32,7 +34,7 @@ void func_L39_006062A0(void *object) {
     while (t >= 0x100 && o[15] >= o[6] * 256) {
         next = t - 0x100;
         for (i = 0; i < o[6]; i++) {
-            dst = D_L39_002E54E0;
+            dst = audio_dec_send_block_buffer_us;
             count = 0;
             src = (u8 *)o[13] + (o[14] - o[15] + o[16]) % o[16];
             src += i * o[7];
@@ -51,7 +53,7 @@ void func_L39_006062A0(void *object) {
                 p[1] = 6;
                 p[0x11] = 2;
             }
-            func_L39_00606078(o, D_L39_002E54E0, 0x100, (i << 12) + o[24]);
+            audio_dec_send_block_mp_us(o, audio_dec_send_block_buffer_us, 0x100, (i << 12) + o[24]);
         }
         t = next;
         o[15] -= o[6] * 256;

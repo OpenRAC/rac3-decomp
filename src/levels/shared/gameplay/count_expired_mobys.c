@@ -1,56 +1,62 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001dfb40.h"
 
 /* localdecomp:start func_L01_00438D40 */
 typedef struct {
     unsigned char id;
     unsigned char pad;
-} Slot00435C80;
+} ObjectiveLogEntry;
 
-extern Slot00435C80 D_00143B30[];
-extern int func_0039F4B0(Slot00435C80 *p);
+extern ObjectiveLogEntry objective_log_open_category1[];
+extern int objective_slot_empty(ObjectiveLogEntry *p);
 
-/* Returns the first non-empty pair in the 96-entry list D_00143B30 whose level byte matches
+/* Returns the first non-empty pair in the 96-entry list `objective_log_open_category1` whose level byte matches
    `id`, or 0. With id -1 returns the start of the list. */
-Slot00435C80 *func_L01_00438D40(int id)
+ObjectiveLogEntry *objective_log_find_open_category1(int id)
 {
-    Slot00435C80 *found = 0;
+    ObjectiveLogEntry *found = 0;
     int i;
 
     if (id != -1) {
         for (i = 0; i < 96; i++) {
-            if (func_0039F4B0(&D_00143B30[i]) == 0 && D_00143B30[i].id - 1 == id) {
-                found = &D_00143B30[i];
+            if (objective_slot_empty(&objective_log_open_category1[i]) == 0 && objective_log_open_category1[i].id - 1 == id) {
+                found = &objective_log_open_category1[i];
                 break;
             }
         }
     } else {
-        found = &D_00143B30[0];
+        found = &objective_log_open_category1[0];
     }
     return found;
 }
 /* localdecomp:end func_L01_00438D40 */
 
 /* localdecomp:start func_L01_00438DD8 */
-extern Slot00435C80 D_00143BF0[];
+extern ObjectiveLogEntry objective_log_open_other[];
 
-/* Like func_L01_00438D40, but searches the list at D_00143BF0. */
-Slot00435C80 *func_L01_00438DD8(int id)
+/* Like `objective_log_find_open_category1`, but searches the list at `objective_log_open_other`. */
+ObjectiveLogEntry *objective_log_find_open_other(int id)
 {
-    Slot00435C80 *found = 0;
-    Slot00435C80 *entry;
+    ObjectiveLogEntry *found = 0;
+    ObjectiveLogEntry *entry;
     int i;
 
     if (id != -1) {
-        entry = D_00143BF0;
+        entry = objective_log_open_other;
         for (i = 0; i < 96; i++) {
-            if (func_0039F4B0(entry) == 0 && entry->id - 1 == id) {
+            if (objective_slot_empty(entry) == 0 && entry->id - 1 == id) {
                 found = entry;
                 break;
             }
             entry++;
         }
     } else {
-        found = D_00143BF0;
+        found = objective_log_open_other;
     }
     return found;
 }
@@ -94,19 +100,19 @@ s32 func_L01_00438E98(void) {
 /* localdecomp:end func_L01_00438E98 */
 
 /* localdecomp:start func_L01_00438EA0 */
-extern unsigned char *D_L01_001E0020;
-extern unsigned char *D_L01_001E0024;
-extern unsigned int D_L01_001DFB40;
-extern unsigned int D_L01_001DFF40;
+extern unsigned char *moby_array_end;
+extern unsigned char *moby_list_last;
+extern unsigned int frame_counter;
+extern unsigned int free_moby_count;
 /* from rac2-decomp's func_L00_00310048 */
 void func_L01_00438EA0(void)
 {
     unsigned char *moby;
     int past_end = 0;
-    D_L01_001DFF40 = 0;
-    for (moby = D_L01_001E0020; moby < D_L01_001E0024; moby += 256) {
-        if ((moby[32] >= 254 && *(unsigned int *)(moby + 160) <= D_L01_001DFB40) || past_end) {
-            D_L01_001DFF40++;
+    free_moby_count = 0;
+    for (moby = moby_array_end; moby < moby_list_last; moby += 256) {
+        if ((moby[32] >= 254 && *(unsigned int *)(moby + 160) <= frame_counter) || past_end) {
+            free_moby_count++;
             if (moby[32] == 0xff)
                 past_end = 1;
         }

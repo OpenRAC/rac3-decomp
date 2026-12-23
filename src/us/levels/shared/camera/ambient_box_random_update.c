@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003EEF30 (src/levels/shared/L01_003EB9C8.c) */
 #include "vu0.h"
@@ -16,27 +17,27 @@ typedef struct {
     s32 w8;
     s32 wC;
     s32 w10;
-} Sub_003EEF30;
+} AmbientBoxRandomVars;
 typedef struct { f32 x, y, z; s32 w; } __attribute__((aligned(16))) V_003EEF30;
 
 extern u8 D_001A30B0_003ECFF0[];
 extern void func_003888C8(void *, void *, void *);
 extern f32 func_0037E250(f32, f32);
 
-void func_L01_003ECFF0(u8 *self) {
+void ambient_box_random_update(u8 *self) {
     V_003EEF30 a;
     V_003EEF30 b;
     V_003EEF30 ra;
     V_003EEF30 rb;
     V_003EEF30 v;
     vu0_q qa, qs, qv, qp;
-    Sub_003EEF30 *sub;
+    AmbientBoxRandomVars *sub;
     f32 s;
     u8 *slot;
     s32 n;
 
     { __asm__("lqc2 %0, %1" : "=j"(qs) : "m"(*(vu0_v4 *)D_L01_001E2A40_003ECFF0)); }
-    sub = *(Sub_003EEF30 **)(self + 8);
+    sub = *(AmbientBoxRandomVars **)(self + 8);
     s = *(f32 *)(self + 0xC);
     b.x = s;
     b.y = s;

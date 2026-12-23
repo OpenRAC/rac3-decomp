@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_23.h"
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
 
 __asm__(".extern D_L23_001DE274, 4");
-extern s32 D_L23_001DE274;
+extern s32 blade_enemy_trail_points;
 typedef struct {
     V4 v[4];
     s32 c40;
@@ -21,17 +23,17 @@ typedef struct {
     long x78;
     long x80;
     long x88;
-} S_3B0708;
+} RibbonTrailQuad;
 
-extern long func_00389598(s32);
-extern void func_003D2DA0(void *, void *, s32);
+extern long fx_tex0(s32);
+extern void fx_quad_draw(void *, void *, s32);
 
 /* localdecomp:start func_L23_003B0708 */
 /* Draws a ribbon trail as count - 1 quads between two ring buffers of edge points, starting at
    entry idx and going backwards, with each edge's alpha fading linearly to 0. a8 is the effect
    texture; a4 is not used. */
-void func_L23_003B0708(void *first_edge, void *second_edge, s32 point_count, s32 head, s32 unused, s32 rgb, s32 first_alpha, s32 second_alpha, s32 texture) {
-    S_3B0708 quad;
+void ribbon_trail_draw(void *first_edge, void *second_edge, s32 point_count, s32 head, s32 unused, s32 rgb, s32 first_alpha, s32 second_alpha, s32 texture) {
+    RibbonTrailQuad quad;
     s32 i;
     s32 last;
     s32 x;
@@ -40,7 +42,7 @@ void func_L23_003B0708(void *first_edge, void *second_edge, s32 point_count, s32
 
     last = point_count - 1;
     i = 1;
-    quad.x78 = func_00389598(texture);
+    quad.x78 = fx_tex0(texture);
     quad.x50 = 0;
     quad.x54 = 0;
     quad.x58 = 0;
@@ -63,7 +65,7 @@ void func_L23_003B0708(void *first_edge, void *second_edge, s32 point_count, s32
         head--;
         do {
             if (head < 0) {
-                head = D_L23_001DE274 - 1;
+                head = blade_enemy_trail_points - 1;
             }
             y = first_alpha * (last - i) / last;
             x = second_alpha * (last - i) / last;
@@ -78,7 +80,7 @@ void func_L23_003B0708(void *first_edge, void *second_edge, s32 point_count, s32
                 quad.v[2] = ((V4 *)second_edge)[head];
                 quad.v[3] = ((V4 *)first_edge)[head];
             }
-            func_003D2DA0(&quad, 0, 1);
+            fx_quad_draw(&quad, 0, 1);
             head--;
             i++;
         } while (i <= last);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0045AAD8 (src/levels/shared/L01_0045AAD8.c) */
 #include "vu0.h"
@@ -15,7 +16,7 @@ typedef struct {
 
 extern f32 D_L01_001D7DD0_45AAD8;
 __asm__(".extern D_L01_001D7DD0_45AAD8, 4");
-extern void func_L01_00445758(void *, f32, f32, f32, f32, void *, s32);
+extern void angle_approach(void *, f32, f32, f32, f32, void *, s32);
 extern f32 func_00389468(f32, f32);
 extern f32 func_003887C8(void *, void *);
 extern f32 func_00388800(void *, void *);
@@ -31,7 +32,7 @@ extern f32 func_00388770(void *);
 extern f32 func_003887A0(void *);
 extern void func_003BEE20(void *, f32, f32, f32, f32);
 
-void func_L01_004577D0(u8 *self, u8 *d, f32 *tgt, f32 ang) {
+void walker_move_to_us(u8 *self, u8 *d, f32 *tgt, f32 ang) {
     f32 v0[4];
     f32 v1[4];
     f32 gap;
@@ -42,7 +43,7 @@ void func_L01_004577D0(u8 *self, u8 *d, f32 *tgt, f32 ang) {
     f32 *pos;
 
     if ((*(u32 *)(d + 0x38) & 0x10) == 0) {
-        func_L01_00445758(self + 0xF8, ang, *(f32 *)(d + 0x14), *(f32 *)(d + 0x18), *(f32 *)(d + 0x1C), d + 0xB4, 0);
+        angle_approach(self + 0xF8, ang, *(f32 *)(d + 0x14), *(f32 *)(d + 0x18), *(f32 *)(d + 0x1C), d + 0xB4, 0);
     }
     gap = func_00389468(*(f32 *)(self + 0xF8), ang);
     if ((*(u32 *)(d + 0x38) & 0x10) == 0 && *(f32 *)(d + 0x30) < gap) {

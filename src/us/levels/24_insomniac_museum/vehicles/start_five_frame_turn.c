@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
 
 /* localdecomp:start func_L24_0035A0C8 */
 typedef struct {
@@ -12,7 +13,7 @@ extern f32 func_00388730(u8 *, V4_35A0C8 *);
 
 /* Sets a sideways turn step: stores x / 5, negated when the vector at s+0x1B0 lies on the positive
  * side of the moby's axis, and sets a 5 tick counter. */
-void func_L24_0035A0C8(u8 *obj, f32 x) {
+void start_five_frame_turn_us(u8 *obj, f32 x) {
     u8 *s = *(u8 **)(obj + 0x68);
     V4_35A0C8 v;
     f32 side;

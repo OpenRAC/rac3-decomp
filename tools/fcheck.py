@@ -96,6 +96,7 @@ default assembler, which changes no behaviour), asm/ from tools/setup_asm.py, an
 import argparse
 import datetime
 import os
+import srcnames
 import symbols
 import re
 import shutil
@@ -380,15 +381,10 @@ def source_of(program, name):
     """The src/ file whose INCLUDE_ASM or C definition is NAME's."""
     import targets
     t = targets.ALL[program]
-    for u in t.units:
-        d = os.path.join(ROOT, u.src_dir)
-        for f in sorted(os.listdir(d)):
-            if f.endswith(".c"):
-                text = open(os.path.join(d, f), errors="ignore").read()
-                if re.search(r"\b%s\b" % name, text) and (
-                        re.search(r'(INCLUDE_ASM|ASM_FUNC|DNAS_KEY_TABLE)\("[^"]*",\s*%s\)' % name, text)
-                        or re.search(r"^[^\n;]*\b%s\s*\([^;]*\)\s*\{" % name, text, re.M)):
-                    return os.path.join(d, f)
+    import srcfiles
+    found = srcfiles.find_function(name, srcfiles.read_file_list(t.path("files")))
+    if found:
+        return os.path.join(ROOT, found[0])
     return None
 
 
@@ -397,7 +393,7 @@ def own_c(program, name):
     path = source_of(program, name)
     if path is None:
         return None
-    text = open(path).read()
+    text = srcnames.canon(open(path).read())
     m = re.search(r"/\* localdecomp:start %s \*/\n(.*?)/\* localdecomp:end %s \*/" % (name, name), text, re.S)
     return m.group(1) if m else None
 

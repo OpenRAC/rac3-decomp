@@ -1,17 +1,19 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
-typedef struct S_006CD768 {
+typedef struct BuddyListFetch {
     u8 f0;
     u8 pad1[7];
     u8 f8;
     u8 pad9[3];
     s32 fC;
-} S_006CD768;
+} BuddyListFetch;
 
 /* declared by functions of L39_006CCE90.c, which this file was cut from */
-extern long func_0012DCB0(void);
+extern long timer_ticks(void);
 extern long func_00130760(long, long);
-long func_0012DCB0(void);
+long timer_ticks(void);
 long func_00130760(long, long);
 
 /* localdecomp:start func_L39_006D05A0 */
@@ -74,76 +76,76 @@ typedef struct {
     s32 historyStartedAt;
 } RetryListsState;
 
-long func_0012DCB0(void);
+long timer_ticks(void);
 long func_00130760(long, long);
-s32 func_L39_006D08E8(u8 *);
-s32 func_L39_006D0DD0(u8 *);
-s32 func_L39_006D1658(u8 *);
-s32 func_L39_006D1B40(u8 *);
-s32 func_L39_006D2030();
-void func_L39_006D2500(void *, s32, s32);
-s32 func_L39_006D29F0();
-void func_L39_006DF168(void);
-extern u8 D_L39_0024A0E4;
-extern s32 D_L39_002467DC __attribute__((section(".data")));
-extern s32 D_L39_002467E0 __attribute__((section(".data")));
+s32 mp_clan_request_members(u8 *);
+s32 mp_clan_request_messages(u8 *);
+s32 mp_clan_request_sent_invites(u8 *);
+s32 mp_clan_request_invitations(u8 *);
+s32 mp_clan_request_ranks();
+void mp_clan_request_challenges(void *, s32, s32);
+s32 mp_clan_request_history();
+void mp_skill_update_clan(void);
+extern u8 mp_clan_skill_update_gate;
+extern s32 mp_menu_frame_depth __attribute__((section(".data")));
+extern s32 mp_menu_frame_simple_depth __attribute__((section(".data")));
 
 /* mp_clan_retry_lists: (clan) Retry clan lists pending for more than 15 seconds and service
  * deferred member notifications. Return 0 if any request expired, otherwise 1. */
-s32 func_L39_006D05A0(RetryListsState *clan) {
+s32 mp_clan_retry_lists(RetryListsState *clan) {
     s32 result = 1;
     RetryListsPage *members;
 
     if (clan->membersActive != 0 && clan->membersPending != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->membersStartedAt >= 15001) {
+        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->membersStartedAt >= 15001) {
         clan->membersPending = 0;
         result = 0;
-        func_L39_006D08E8((u8 *)clan);
+        mp_clan_request_members((u8 *)clan);
     }
     if (clan->messagesActive != 0 && clan->messagesPending != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->messagesStartedAt >= 15001) {
+        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->messagesStartedAt >= 15001) {
         clan->messagesPending = 0;
         result = 0;
-        func_L39_006D0DD0((u8 *)clan);
+        mp_clan_request_messages((u8 *)clan);
     }
     if (clan->sentActive != 0 && clan->sentPending != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->sentStartedAt >= 15001) {
+        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->sentStartedAt >= 15001) {
         clan->sentPending = 0;
         result = 0;
-        func_L39_006D1658((u8 *)clan);
+        mp_clan_request_sent_invites((u8 *)clan);
     }
     if (clan->invitesActive != 0 && clan->invitesPending != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->invitesStartedAt >= 15001) {
+        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->invitesStartedAt >= 15001) {
         clan->invitesPending = 0;
         result = 0;
-        func_L39_006D1B40((u8 *)clan);
+        mp_clan_request_invitations((u8 *)clan);
     }
     /* Retry the ladder from rank one with the saved stat and type. */
     if (clan->ladderActive != 0 && clan->ladderPending != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->ladderStartedAt >= 15001) {
+        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->ladderStartedAt >= 15001) {
         clan->ladderPending = 0;
         result = 0;
-        func_L39_006D2030(clan, clan->statId, clan->ladderType, 1);
+        mp_clan_request_ranks(clan, clan->statId, clan->ladderType, 1);
     }
     if (clan->challengesActive != 0 && clan->challengesPending != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->challengesStartedAt >= 15001) {
+        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->challengesStartedAt >= 15001) {
         clan->challengesPending = 0;
         result = 0;
-        func_L39_006D2500(clan, clan->challengeFilter, clan->challengeStatus);
+        mp_clan_request_challenges(clan, clan->challengeFilter, clan->challengeStatus);
     }
     if (clan->historyActive != 0 && clan->historyPending != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->historyStartedAt >= 15001) {
+        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->historyStartedAt >= 15001) {
         clan->historyPending = 0;
         result = 0;
-        func_L39_006D29F0(clan, clan->historyFilter);
+        mp_clan_request_history(clan, clan->historyFilter);
     }
-    if (D_L39_0024A0E4 != 0 && clan->membersPending == 0 && D_L39_002467DC == 0 && D_L39_002467E0 == 0) {
+    if (mp_clan_skill_update_gate != 0 && clan->membersPending == 0 && mp_menu_frame_depth == 0 && mp_menu_frame_simple_depth == 0) {
         members = 0;
         if (clan->membersActive != 0 && clan->membersCurrent >= 0) {
             members = &clan->members[clan->membersCurrent];
         }
         if (members != 0 && members->count > 0) {
-            func_L39_006DF168();
+            mp_skill_update_clan();
         }
     }
     return result;

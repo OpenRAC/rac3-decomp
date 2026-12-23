@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0046A430 (src/levels/shared/L01_00465878.c) */
 #include "vu0.h"
@@ -19,7 +20,7 @@
 
 /* localdecomp:start func_L01_00466DB8 */
 #include "vu0.h"
-void func_L01_00466DB8(u8 *self)
+void particle_update_rising_fade_us(u8 *self)
 {
     extern void func_003C7CE0(u8 *);
     u8 *vars = self + 0x20;

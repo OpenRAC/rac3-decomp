@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_006D88F8 */
 typedef struct {
@@ -10,7 +12,7 @@ typedef struct {
     s32 f24;
     s32 f28;
     s32 f2C;
-} Loc_6D88F8;
+} SetFilterRequest;
 typedef struct {
     char _p0[0x1];
     u8 f1;
@@ -21,22 +23,22 @@ typedef struct {
     s32 f14;
     char _p18[0x1C - 0x18];
     u8 f1C;
-} G_6D88F8;
+} SetFilterState;
 typedef struct {
     char _p0[0xE4];
     u8 fE4;
     char _pE5[0xE8 - 0xE5];
     s32 fE8;
-} S_6D88F8;
+} SetFilterLobby;
 typedef struct {
     char _p0[0x2DC];
     s32 f2DC;
-} P_6D88F8;
+} SetFilterNetwork;
 
-extern G_6D88F8 *D_001E1FD0_sda;
+extern SetFilterState *D_001E1FD0_sda;
 __asm__(".extern D_001E1FD0_sda, 4");
-extern u16 D_L39_0024A050[];
-extern u8 D_001A5E50[];
+extern u16 mp_channel_message_id_us[];
+extern u8 mp_network_state_us[];
 extern s32 func_0012DCB0(void);
 extern long func_00130760(s32, long);
 extern s32 func_0017FCB8(void *, void *, s32);
@@ -44,18 +46,18 @@ extern void func_00197F88(void);
 extern void func_001962D8(s32);
 extern s32 func_001962E8();
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
+extern s32 net_request_check_timeout_us(u8 *);
 
 /* Starts a request from a local record of four arguments and a flag, pumps the system until it
  * completes or fails, and returns 1 on success or 0 on failure with error code 0x46 in the global
  * state. */
-s32 func_L39_006D88F8(S_6D88F8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    Loc_6D88F8 loc;
-    G_6D88F8 *g;
-    P_6D88F8 *p;
+s32 mp_channel_set_filter_us(SetFilterLobby *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    SetFilterRequest loc;
+    SetFilterState *g;
+    SetFilterNetwork *p;
     s32 r;
 
-    loc.f00 = D_L39_0024A050[0];
+    loc.f00 = mp_channel_message_id_us[0];
     loc.f18 = arg2;
     loc.f1C = arg3;
     loc.f20 = arg4;
@@ -72,7 +74,7 @@ s32 func_L39_006D88F8(S_6D88F8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s3
     r = 1;
     g->f8 = func_00130760(func_0012DCB0(), 0x24000);
     func_001962D8(func_0017FCB8(&loc, func_00197F88, 0));
-    p = (P_6D88F8 *)D_001A5E50;
+    p = (SetFilterNetwork *)mp_network_state_us;
     while (arg0->fE4 != 0) {
         if (func_001962E8() != 0 || p->f2DC != 0) {
             g->f10 = 0x46;
@@ -85,7 +87,7 @@ s32 func_L39_006D88F8(S_6D88F8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s3
         g->f1C = 1;
         func_00195500();
         g->f1C = 0;
-        if (func_L39_006D5F80((u8 *)g) == 0) {
+        if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }

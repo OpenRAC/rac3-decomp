@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0046C790 (src/levels/shared/L01_0046A938.c). */
 #include "common.h"
 #include "vu0.h"
@@ -47,7 +49,7 @@ typedef struct {
     s16 h0E;
     f32 f10;
     f32 f14;
-} Sub_0046C790;
+} PointGlowData;
 typedef struct {
     u8 pad0[2];
     u8 b2;
@@ -58,18 +60,18 @@ typedef struct {
     s16 hA;
     f32 fC;
     Vec4 pos;
-    Sub_0046C790 sub;
-} T_0046C790;
+    PointGlowData sub;
+} PointGlowParticle;
 
-extern u8 *D_L01_0022120C[];
+extern u8 *point_glow_textures_us[];
 extern u8 D_L01_001E2A40_004690E0[];
 extern s32 func_003883C8(s16 *);
 extern void func_003C7CE0(Obj *);
 extern void func_003BDA38(void *, s32, void *);
 extern void func_00388830(void *, void *, f32);
 
-void func_L01_004690E0(T_0046C790 *p) {
-    Sub_0046C790 *s;
+void particle_point_glow_update_us(PointGlowParticle *p) {
+    PointGlowData *s;
     Vec4 a;
     Vec4 b;
 
@@ -95,7 +97,7 @@ void func_L01_004690E0(T_0046C790 *p) {
     }
     s->f08 += 0.00100000005f;
     p->b8 = (s32)(s->f08 * 255.0f);
-    p->b2 = D_L01_0022120C[0][s->h0C];
+    p->b2 = point_glow_textures_us[0][s->h0C];
     if (p->fC <= 159600.0f || s->f10 > 0.0f) {
         s->f04 += s->f10;
     }

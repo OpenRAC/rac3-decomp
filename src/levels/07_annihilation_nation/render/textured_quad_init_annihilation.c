@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels/level_07.h"
 
 /* localdecomp:start func_L07_0040E0E8 */
 /* Initializes a textured quad: four corners of a 2 by 2 square in the y-z plane, their texture
    coordinates and two GS register values. */
-void func_L07_0040E0E8(u8 *quad)
+void textured_quad_init_annihilation(u8 *quad)
 {
     *(unsigned long *)(quad + 128) = 0xFF9000000260;
     *(unsigned long *)(quad + 112) = 0;

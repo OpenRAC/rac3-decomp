@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     s32 id;
@@ -6,25 +9,25 @@ typedef struct {
     u8 b16;
     u8 b17;
     u8 pad18[2];
-} Slot_004B6C98;
+} VendorPriceSlot;
 typedef struct {
     u8 pad0[128];
     s32 cur;
     u8 pad84[188];
-    Slot_004B6C98 slots[79];
+    VendorPriceSlot slots[79];
     u8 pad76C[16];
     s32 unk77C;
-} S_00244740;
+} VendorScreenState;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} S_002C5640;
+} VendorPricedRow;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} Info_004B6C98;
+} VendorPriceRow;
 typedef struct {
     u8 active;
     u8 pad[0xEF];
@@ -75,9 +78,9 @@ typedef struct {
 } Ent4BD808;
 
 /* declared by functions of L01_004BA278.c, which this file was cut from */
-extern S_00244740 D_L01_002446C0[];
-extern u8 D_001425C0[];
-extern S_002C5640 D_L01_002C5600[];
+extern VendorScreenState vendor_screen[];
+extern u8 item_weapon_rows[];
+extern VendorPricedRow weapon_table_l01[];
 
 /* localdecomp:start func_L01_004BAA20 */
 typedef struct {
@@ -87,14 +90,14 @@ typedef struct {
     u8 b16;
     u8 p17[2];
     u8 b19;
-} E_004BAA20;
+} VendorListRow;
 typedef struct {
     u8 pad0[0x5C];
     s32 f5C;
     u8 pad60[0x20];
     s32 cur;
     u8 pad84[0xBC];
-    E_004BAA20 e[76];
+    VendorListRow e[76];
     u8 pad730[0x10];
     s32 count;
     s32 f744;
@@ -102,7 +105,7 @@ typedef struct {
     s32 f770;
     u8 pad774[8];
     s32 f77C;
-} Menu_004BAA20;
+} VendorListMenu;
 typedef struct {
     u8 p0;
     u8 b1;
@@ -111,24 +114,24 @@ typedef struct {
     u8 p86[4];
     u16 h8A;
     u8 p8C[0x64];
-} Ent_004BAA20;
-extern S_00244740 D_L01_002446C0[];
-extern S_002C5640 D_L01_002C5600[];
-extern u8 D_001425C0[];
-extern u16 D_001D54D8[] __attribute__((section(".sdata")));
-extern s32 D_001427F0[];
-extern u8 D_00142CA0[];
-extern s32 D_001D545C;
-extern s32 func_L01_0041A4F0(void);
-extern void func_L01_004BA990(void);
-extern void func_L01_004BA8F8(s32 i, s32 id, u8 b4, u8 b17);
-extern void func_L01_004BA940(s32 i, s32 type);
-extern void func_L01_004BF660(void);
-extern s32 func_L01_004BB0F0(s32 a0);
+} VendorListWeaponRow;
+extern VendorScreenState vendor_screen[];
+extern VendorPricedRow weapon_table_l01[];
+extern u8 item_weapon_rows[];
+extern u16 vendor_stock[] __attribute__((section(".sdata")));
+extern s32 item_ammo[];
+extern u8 item_owned[];
+extern s32 level_current;
+extern s32 challenge_mode_active(void);
+extern void vendor_stock_add_upgrades(void);
+extern void vendor_row_set(s32 i, s32 id, u8 b4, u8 b17);
+extern void vendor_special_rows_set(s32 i, s32 type);
+extern void vendor_flags_refresh(void);
+extern s32 skin_available(s32 a0);
 
 /* Rebuilds the vendor's list: ammo rows for items short of ammo, a special row, then weapons not
    yet owned and, in challenge mode, upgrades. The cursor stays on the previously selected item. */
-void func_L01_004BAA20(s32 remote_ammo_only) {
+void vendor_weapon_list(s32 remote_ammo_only) {
     s32 ammo_only;
     s32 selected_item;
     s32 i;
@@ -137,17 +140,17 @@ void func_L01_004BAA20(s32 remote_ammo_only) {
     u32 owned;
 
     ammo_only = 1;
-    if (((Menu_004BAA20 *)D_L01_002446C0)->f5C == 0) {
+    if (((VendorListMenu *)vendor_screen)->f5C == 0) {
         ammo_only = remote_ammo_only;
     }
-    ((Menu_004BAA20 *)D_L01_002446C0)->count = 0;
-    selected_item = ((Menu_004BAA20 *)D_L01_002446C0)->e[((Menu_004BAA20 *)D_L01_002446C0)->cur].type;
-    if (func_L01_0041A4F0() != 0) {
-        func_L01_004BA990();
+    ((VendorListMenu *)vendor_screen)->count = 0;
+    selected_item = ((VendorListMenu *)vendor_screen)->e[((VendorListMenu *)vendor_screen)->cur].type;
+    if (challenge_mode_active() != 0) {
+        vendor_stock_add_upgrades();
     }
-    if (((Menu_004BAA20 *)D_L01_002446C0)->f744 == 0) {
+    if (((VendorListMenu *)vendor_screen)->f744 == 0) {
         for (i = 0; i < 32; i++) {
-            stock_entry = D_001D54D8[i];
+            stock_entry = vendor_stock[i];
             if ((u16)stock_entry == 0xFFFF) {
                 continue;
             }
@@ -156,22 +159,22 @@ void func_L01_004BAA20(s32 remote_ammo_only) {
             if (!owned) {
                 continue;
             }
-            if (((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[item]].h84 == 0) {
+            if (((VendorListWeaponRow *)weapon_table_l01)[item_weapon_rows[item]].h84 == 0) {
                 continue;
             }
-            if (D_001427F0[item] >= ((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[item]].h8A) {
+            if (item_ammo[item] >= ((VendorListWeaponRow *)weapon_table_l01)[item_weapon_rows[item]].h8A) {
                 continue;
             }
-            if (((Menu_004BAA20 *)D_L01_002446C0)->f5C != 0 && (item == 16 || item == 17 || item == 19 || item == 21 || item == 22)) {
+            if (((VendorListMenu *)vendor_screen)->f5C != 0 && (item == 16 || item == 17 || item == 19 || item == 21 || item == 22)) {
                 continue;
             }
-            func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, item, 1, 0);
-            ((Menu_004BAA20 *)D_L01_002446C0)->count++;
+            vendor_row_set(((VendorListMenu *)vendor_screen)->count, item, 1, 0);
+            ((VendorListMenu *)vendor_screen)->count++;
         }
-        func_L01_004BA940(((Menu_004BAA20 *)D_L01_002446C0)->count, 0);
-        ((Menu_004BAA20 *)D_L01_002446C0)->count++;
+        vendor_special_rows_set(((VendorListMenu *)vendor_screen)->count, 0);
+        ((VendorListMenu *)vendor_screen)->count++;
         for (i = 0; i < 32; i++) {
-            stock_entry = D_001D54D8[i];
+            stock_entry = vendor_stock[i];
             if ((u16)stock_entry == 0xFFFF) {
                 continue;
             }
@@ -179,42 +182,42 @@ void func_L01_004BAA20(s32 remote_ammo_only) {
             item = stock_entry & 0x3FFF;
             if (!owned && ammo_only == 0 && !(stock_entry & 0x4000)
                 && (!(item == 16 || item == 17 || item == 19 || item == 21 || item == 22)
-                    || (func_L01_0041A4F0() != 0 && ((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[item]].b1 != 4))) {
-                func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, item, 0, 0);
-                ((Menu_004BAA20 *)D_L01_002446C0)->count++;
-            } else if (ammo_only == 0 && (D_001D54D8[i] & 0x8000) && func_L01_0041A4F0() != 0
-                       && ((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[item]].b1 == 4 && item != 151) {
-                func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, item, 0, 1);
-                ((Menu_004BAA20 *)D_L01_002446C0)->count++;
+                    || (challenge_mode_active() != 0 && ((VendorListWeaponRow *)weapon_table_l01)[item_weapon_rows[item]].b1 != 4))) {
+                vendor_row_set(((VendorListMenu *)vendor_screen)->count, item, 0, 0);
+                ((VendorListMenu *)vendor_screen)->count++;
+            } else if (ammo_only == 0 && (vendor_stock[i] & 0x8000) && challenge_mode_active() != 0
+                       && ((VendorListWeaponRow *)weapon_table_l01)[item_weapon_rows[item]].b1 == 4 && item != 151) {
+                vendor_row_set(((VendorListMenu *)vendor_screen)->count, item, 0, 1);
+                ((VendorListMenu *)vendor_screen)->count++;
             }
         }
     } else {
         for (i = 0; i < 32; i++) {
-            if (D_001D54D8[i] == 0xFFFF) {
+            if (vendor_stock[i] == 0xFFFF) {
                 continue;
             }
-            item = D_001D54D8[i] & 0x3FFF;
+            item = vendor_stock[i] & 0x3FFF;
             if (item == 16 || item == 17 || item == 19 || item == 21 || item == 22) {
-                func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, item, D_00142CA0[item] != 0, 0);
-                ((Menu_004BAA20 *)D_L01_002446C0)->count++;
+                vendor_row_set(((VendorListMenu *)vendor_screen)->count, item, item_owned[item] != 0, 0);
+                ((VendorListMenu *)vendor_screen)->count++;
             }
         }
     }
-    func_L01_004BF660();
-    if ((((Menu_004BAA20 *)D_L01_002446C0)->f744 != 0 && ((Menu_004BAA20 *)D_L01_002446C0)->f770 == 0)
-        || (((Menu_004BAA20 *)D_L01_002446C0)->f744 == 0 && (((Menu_004BAA20 *)D_L01_002446C0)->f77C == 0 || func_L01_004BB0F0(5) == 0) && (D_001D545C == 3 || D_001D545C == 6))) {
-        func_L01_004BA940(((Menu_004BAA20 *)D_L01_002446C0)->count, 1);
-        ((Menu_004BAA20 *)D_L01_002446C0)->count++;
+    vendor_flags_refresh();
+    if ((((VendorListMenu *)vendor_screen)->f744 != 0 && ((VendorListMenu *)vendor_screen)->f770 == 0)
+        || (((VendorListMenu *)vendor_screen)->f744 == 0 && (((VendorListMenu *)vendor_screen)->f77C == 0 || skin_available(5) == 0) && (level_current == 3 || level_current == 6))) {
+        vendor_special_rows_set(((VendorListMenu *)vendor_screen)->count, 1);
+        ((VendorListMenu *)vendor_screen)->count++;
     }
-    for (i = 0; i < ((Menu_004BAA20 *)D_L01_002446C0)->count; i++) {
-        if (((Menu_004BAA20 *)D_L01_002446C0)->e[i].type == selected_item) {
-            ((Menu_004BAA20 *)D_L01_002446C0)->cur = i;
+    for (i = 0; i < ((VendorListMenu *)vendor_screen)->count; i++) {
+        if (((VendorListMenu *)vendor_screen)->e[i].type == selected_item) {
+            ((VendorListMenu *)vendor_screen)->cur = i;
         }
     }
-    if (((Menu_004BAA20 *)D_L01_002446C0)->cur > ((Menu_004BAA20 *)D_L01_002446C0)->count - 1) {
-        ((Menu_004BAA20 *)D_L01_002446C0)->cur = ((Menu_004BAA20 *)D_L01_002446C0)->count - 1;
-    } else if (((Menu_004BAA20 *)D_L01_002446C0)->cur < 0) {
-        ((Menu_004BAA20 *)D_L01_002446C0)->cur = 0;
+    if (((VendorListMenu *)vendor_screen)->cur > ((VendorListMenu *)vendor_screen)->count - 1) {
+        ((VendorListMenu *)vendor_screen)->cur = ((VendorListMenu *)vendor_screen)->count - 1;
+    } else if (((VendorListMenu *)vendor_screen)->cur < 0) {
+        ((VendorListMenu *)vendor_screen)->cur = 0;
     }
 }
 /* localdecomp:end func_L01_004BAA20 */

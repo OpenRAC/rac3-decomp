@@ -1,63 +1,65 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/moby/moby_clear_scratch_table.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void func_003C36C0(void);
-extern void func_003C3638(void);
-extern void func_003C3660(void);
-extern void func_003C3690(void);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void moby_draw_setup(void);
+extern void moby_clear_scratch_table(void);
+extern void moby_save_scratch_table(void);
+extern void moby_restore_scratch_table(void);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003C3638 */
-extern void func_0038CB78();
+extern void fill_words();
  
 /* Fills the 0x3C0-byte scratchpad table at 0x70003A00 with the word 0x40000000. */
-void func_003C3638(void) {
-    func_0038CB78(0x70003A00, 0x40000000, 0x3C0);
+void moby_clear_scratch_table(void) {
+    fill_words(0x70003A00, 0x40000000, 0x3C0);
 }
 /* localdecomp:end func_003C3638 */
 
 /* localdecomp:start func_003C3660 */
-extern void func_0038CD28();
-extern u8 D_002DA380[];
+extern void copy_qwords();
+extern u8 moby_scratch_table_backup[];
  
-/* Saves the 0x3C0-byte scratchpad table at 0x70003A00 to D_002DA380. */
-void func_003C3660(void) {
-    func_0038CD28((s32)D_002DA380, 0x70003A00, 0x3C0);
+/* Saves the 0x3C0-byte scratchpad table at 0x70003A00 to `moby_scratch_table_backup`. */
+void moby_save_scratch_table(void) {
+    copy_qwords((s32)moby_scratch_table_backup, 0x70003A00, 0x3C0);
 }
 /* localdecomp:end func_003C3660 */
 
 /* localdecomp:start func_003C3690 */
-extern void func_0038CD28();
- extern u8 D_002DA380[];
+extern void copy_qwords();
+ extern u8 moby_scratch_table_backup[];
 
-/* Restores the 0x3C0-byte scratchpad table at 0x70003A00 from D_002DA380. */
-void func_003C3690(void) {
-    func_0038CD28(0x70003A00, (s32)D_002DA380, 0x3C0);
+/* Restores the 0x3C0-byte scratchpad table at 0x70003A00 from `moby_scratch_table_backup`. */
+void moby_restore_scratch_table(void) {
+    copy_qwords(0x70003A00, (s32)moby_scratch_table_backup, 0x3C0);
 }
 /* localdecomp:end func_003C3690 */
 
-extern void func_003A8F90(void *);
-extern u8 D_002FC1A0[];
-extern void func_003A9338();
-extern void func_003A9440(s32, unsigned long);
-extern u8 D_00110790[];
-extern u8 D_00100080[];
-extern u16 D_00110780[];
-extern s32 D_001D9D1C_003C36C0;
-extern s32 D_001DA050_003C36C0;
-extern s32 D_001D9D38_003C36C0;
-extern s32 D_001D9D30_003C36C0;
-extern s32 D_001DA490_003C36C0;
-extern u8 *D_001DA530_003C36C0;
+extern void vif0_send_chain(void *);
+extern u8 moby_palette_queue[];
+extern void packet_add_dma_ref();
+extern void packet_set_gs_register(s32, unsigned long);
+extern u8 moby_vu1_tables[];
+extern u8 moby_vu1_program[];
+extern u16 moby_vu1_tables_size[];
+extern s32 loaded_vu1_program;
+extern s32 front_dma_cursor;
+extern s32 packet_early_limit;
+extern s32 packet_limit;
+extern s32 moby_texture_link_slot;
+extern u8 *moby_palette_queue_end;
 extern s32 D_001DA054_003C36C0;
-extern s32 D_001DA498_003C36C0;
-extern s32 D_001DA4E4_003C36C0;
+extern s32 moby_packet_cursor;
+extern s32 moby_shadow_tag_slot;
 /* localdecomp:start func_003C36C0 */
 __asm__(".extern D_001D9D1C_003C36C0, 16");
 __asm__(".extern D_001DA050_003C36C0, 16");
@@ -70,28 +72,28 @@ __asm__(".extern D_001DA498_003C36C0, 16");
 __asm__(".extern D_001DA4E4_003C36C0, 16");
 __asm__(".extern D_001D4BB4_003C36C0, 16");
 __asm__(".extern D_001D4BB0_003C36C0, 16");
-extern s32 D_001D4BB4_003C36C0;
-extern s32 D_001D4BB0_003C36C0;
+extern s32 front_vram_free_start;
+extern s32 front_vram_next_free;
 
 /* Sets up moby drawing: loads the VU1 program and GS TEST register, reserves a quadword at the
    current DMA write position, empties the palette upload queue and resets the drawing pointers. */
-void func_003C36C0(void) {
+void moby_draw_setup(void) {
     s32 dma_ptr, b, c, d;
-    func_003A9338(D_00110790, D_00110780[0]);
-    D_001D9D1C_003C36C0 = 6;
-    func_003A8F90(D_00100080);
-    func_003A9440(0x47, 0x5360B);
-    dma_ptr = D_001DA050_003C36C0;
-    b = D_001D9D38_003C36C0;
-    c = D_001D4BB4_003C36C0;
-    D_001DA490_003C36C0 = dma_ptr;
-    d = D_001D9D30_003C36C0;
-    D_001D4BB0_003C36C0 = c;
+    packet_add_dma_ref(moby_vu1_tables, moby_vu1_tables_size[0]);
+    loaded_vu1_program = 6;
+    vif0_send_chain(moby_vu1_program);
+    packet_set_gs_register(0x47, 0x5360B);
+    dma_ptr = front_dma_cursor;
+    b = packet_early_limit;
+    c = front_vram_free_start;
+    moby_texture_link_slot = dma_ptr;
+    d = packet_limit;
+    front_vram_next_free = c;
     dma_ptr += 0x10;
-    D_001DA050_003C36C0 = dma_ptr;
-    D_001DA530_003C36C0 = D_002FC1A0;
+    front_dma_cursor = dma_ptr;
+    moby_palette_queue_end = moby_palette_queue;
     D_001DA054_003C36C0 = b + 0xFFFF0000;
-    D_001DA498_003C36C0 = d;
-    D_001DA4E4_003C36C0 = 0;
+    moby_packet_cursor = d;
+    moby_shadow_tag_slot = 0;
 }
 /* localdecomp:end func_003C36C0 */

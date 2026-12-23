@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_0069F650 */
 typedef struct {
@@ -30,17 +31,17 @@ typedef struct {
     u8 pad90[0x1D0 - 0x90];
 } MatchRulesPage;
 
-extern u8 D_L39_0047D510[];
-extern u8 D_L39_00248508[];
-extern void *func_L39_00688388(void *);
-extern void func_L39_0068CD28(u8 *arg0, u8 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-extern void func_L39_00689670(void *, void *);
+extern u8 mp_match_rules_methods[];
+extern u8 mp_match_rules_empty_text[];
+extern void *mp_menu_init(void *);
+extern void mp_menu_item_init(u8 *arg0, u8 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+extern void mp_menu_build_items(void *, void *);
 
 /* btn_init_0069F650: (item, text, x, y, width, height) Prepare the label description. */
 static __inline__ void btn_init_0069F650(MatchRulesBtn *item, u8 *text, f32 x, f32 y, f32 width, f32 height)
 {
     item->type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, text, x, y, width, height);
     item->type = 1;
 }
 
@@ -48,7 +49,7 @@ static __inline__ void btn_init_0069F650(MatchRulesBtn *item, u8 *text, f32 x, f
 static __inline__ void lbl_init_0069F650(MatchRulesIcon *item, u8 *text, f32 x, f32 y, s32 id)
 {
     item->type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, 0.05f, 0.05f);
+    mp_menu_item_init((u8 *)item, text, x, y, 0.05f, 0.05f);
     item->type = 0xC;
     item->imageId = id;
     item->u0 = 0;
@@ -62,7 +63,7 @@ static __inline__ void lbl_init_0069F650(MatchRulesIcon *item, u8 *text, f32 x, 
 static __inline__ void list_init_0069F650(MatchRulesPage *page)
 {
     page->type = 0;
-    func_L39_0068CD28((u8 *)page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    mp_menu_item_init((u8 *)page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
     page->itemCount = 0;
     page->x = 0;
@@ -73,17 +74,17 @@ static __inline__ void list_init_0069F650(MatchRulesPage *page)
 
 /* mp_match_rules_init: (screen) Screen 39 (match rules). Build eight rule lines and the
  * corresponding strip of weapon icons. Return the initialized screen. */
-void *func_L39_0069F650(u8 *const screen)
+void *mp_match_rules_init(u8 *const screen)
 {
     MatchRulesBtn lines[8];
     MatchRulesIcon weaponIcons[8];
     MatchRulesPage page;
     u8 *caption;
 
-    func_L39_00688388(screen);
-    *(void **)(screen + 0x60) = D_L39_0047D510;
+    mp_menu_init(screen);
+    *(void **)(screen + 0x60) = mp_match_rules_methods;
     *(u8 **)(screen + 0x2A4) = screen + 0x2CC;
-    caption = D_L39_00248508;
+    caption = mp_match_rules_empty_text;
 
     btn_init_0069F650(&lines[0], caption, 0.502f, 0.24129999f, 0.435f, 0.05f);
     btn_init_0069F650(&lines[1], caption, 0.502f, 0.2999f, 0.435f, 0.05f);
@@ -121,7 +122,7 @@ void *func_L39_0069F650(u8 *const screen)
     page.items[13] = &weaponIcons[5];
     page.items[14] = &weaponIcons[6];
     page.items[15] = &weaponIcons[7];
-    func_L39_00689670(screen, &page);
+    mp_menu_build_items(screen, &page);
     return screen;
 }
 /* localdecomp:end func_L39_0069F650 */

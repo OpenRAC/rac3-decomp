@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003E7D00 (src/levels/20_final_boss/L20_003E6150.c) */
 #include "vu0.h"
@@ -34,44 +36,44 @@ typedef struct {
     u8 pad30[0xC50 - 0x30];
     V4_003E7D00 q[12];          /* 0xC50 */
     f32 r[12];                  /* 0xD10 */
-} V_003E7D00;
+} RedOrbPvars;
 
 typedef struct {
     u8 pad0[0x80];
     f32 x;                      /* 0x80 */
     f32 y;                      /* 0x84 */
-} G_003E7D00;
+} RedOrbHeroView;
 
 extern void func_003BD360(void *);
 extern f32 func_00388A28(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern f32 func_0037E250(f32, f32);
 extern void func_00388830(void *, void *, f32);
-extern s32 func_L01_004A72A8(s32, s32, void *, s32);
+extern s32 class_sound_play(s32, s32, void *, s32);
 extern u8 *func_L20_003E9448_003E5EB8(void *, void *, f32 *, f32, s32);
-extern void func_L20_003E45C8(void *);
+extern void red_orb_lightning_build(void *);
 extern s32 func_003883C8(void *);
 extern void func_00388758(void *, void *, void *);
 extern f32 func_0037E2A8(void);
 extern void func_00389158(void *, void *, void *, f32);
 extern void func_0037E2F0(void *, f32, f32);
-extern u8 *func_L01_0046FE70(void *, void *, s32, f32);
-extern void func_L01_004026A0(void *, void *);
-extern void func_L20_003E4EE8(u8 *m);
-extern void func_L20_003E5140(void);
-extern void func_L20_003E5B40(u8 *p);
-extern void func_L20_003E5C28(u8 *a0);
+extern u8 *particle_spawn_ray_us(void *, void *, s32, f32);
+extern void draw_callback_add(void *, void *);
+extern void red_orb_lightning_update(u8 *m);
+extern void red_orb_lightning_draw(void);
+extern void red_orb_warp_draw(u8 *p);
+extern void red_orb_glow_draw_us(u8 *a0);
 extern s32 D_L20_001DFD40_003E5EB8;
-extern G_003E7D00 D_001A4BE0_003E5EB8;
+extern RedOrbHeroView D_001A4BE0_003E5EB8;
 __asm__(".extern D_L20_001E2E00_003E5EB8, 16");
 extern s32 D_L20_001DF1A4_003E5EB8;
 __asm__(".extern D_L20_001DF1A4_003E5EB8, 4");
 
-void func_L20_003E5EB8(u8 *p) {
-    V_003E7D00 *v = *(V_003E7D00 **)(p + 0x68);
+void red_orb_update(u8 *p) {
+    RedOrbPvars *v = *(RedOrbPvars **)(p + 0x68);
     V4_003E7D00 pos;
     V4_003E7D00 dir;
     V4_003E7D00 a;
@@ -89,13 +91,13 @@ void func_L20_003E5EB8(u8 *p) {
         pos = *(V4_003E7D00 *)(p + 0x10);
         a.x = func_00388960(func_00389380(func_00388A28(D_001A4BE0_003E5EB8.x - *(f32 *)(p + 0x10),
                                                         D_001A4BE0_003E5EB8.y - *(f32 *)(p + 0x14)),
-                                          func_L01_00440918(5.0f, 25.0f) * 0.017453292f));
+                                          rand_range_signed(5.0f, 25.0f) * 0.017453292f));
         a.y = func_00388978(func_00389380(func_00388A28(D_001A4BE0_003E5EB8.x - *(f32 *)(p + 0x10),
                                                         D_001A4BE0_003E5EB8.y - *(f32 *)(p + 0x14)),
-                                          func_L01_00440918(5.0f, 25.0f) * 0.017453292f));
+                                          rand_range_signed(5.0f, 25.0f) * 0.017453292f));
         a.z = 0.0f;
         func_00388830(&dir, &a, func_0037E250(10.0f, 15.0f) * 0.0166666675f);
-        func_L01_004A72A8(0x14, 0, p, 0x1AFD);
+        class_sound_play(0x14, 0, p, 0x1AFD);
         func_L20_003E9448_003E5EB8(p, &pos, &dir.x, 45.0f, 0);
     }
     v->f0 = func_00389380(v->f0, 0.0290888231f);
@@ -114,7 +116,7 @@ void func_L20_003E5EB8(u8 *p) {
             func_00388830(&v->q[i], &v->q[i], v->f2C);
             func_00389158(&v->q[i], &v->q[i], &dir, func_0037E2A8());
         }
-        func_L20_003E45C8(p);
+        red_orb_lightning_build(p);
         v->timer = v->i1C;
         p[0x20] = 2;
         v->fC = 2.5f;
@@ -125,7 +127,7 @@ void func_L20_003E5EB8(u8 *p) {
         if (func_003883C8(&v->timer)) {
             p[0x20] = 3;
             v->timer = (u16)v->h14;
-            func_L20_003E45C8(p);
+            red_orb_lightning_build(p);
         }
         break;
     case 3:
@@ -137,7 +139,7 @@ void func_L20_003E5EB8(u8 *p) {
                 v->timer = 5;
             }
         } else if (v->h22 == 0) {
-            func_L20_003E45C8(p);
+            red_orb_lightning_build(p);
         }
         break;
     }
@@ -151,7 +153,7 @@ void func_L20_003E5EB8(u8 *p) {
         __asm__("vsub.xyz %0, %1, %2" : "=j"(qd) : "j"(qx), "j"(qy));
         __asm__("sqc2 %1, %0" : "=m"(dir) : "j"(qd));
         func_00388830(&dir, &dir, 0.0125000011f);
-        e = func_L01_0046FE70(&pos, &dir, 0xF, 3.0f);
+        e = particle_spawn_ray_us(&pos, &dir, 0xF, 3.0f);
         if (e != 0) {
             *(u32 *)(e + 4) = 0xFF2020FF;
         }
@@ -166,17 +168,17 @@ void func_L20_003E5EB8(u8 *p) {
         __asm__("vsub.xyz %0, %1, %2" : "=j"(qd) : "j"(qx), "j"(qy));
         __asm__("sqc2 %1, %0" : "=m"(dir) : "j"(qd));
         func_00388830(&dir, &dir, 0.0125000011f);
-        e = func_L01_0046FE70(&pos, &dir, 0xF, 1.5f);
+        e = particle_spawn_ray_us(&pos, &dir, 0xF, 1.5f);
         if (e != 0) {
             *(u32 *)(e + 4) = 0x7FFFFFFF;
         }
     }
-    func_L01_004026A0(func_L20_003E5B40, p);
-    func_L01_004026A0(func_L20_003E5C28, p);
+    draw_callback_add(red_orb_warp_draw, p);
+    draw_callback_add(red_orb_glow_draw_us, p);
     if (v->h22 != 0) {
-        func_L20_003E4EE8(p);
+        red_orb_lightning_update(p);
         if (D_L20_001DF1A4_003E5EB8 < v->h22) {
-            func_L01_004026A0(func_L20_003E5140, p);
+            draw_callback_add(red_orb_lightning_draw, p);
         }
     }
 }

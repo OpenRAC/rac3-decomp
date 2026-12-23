@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
 /* NTSC-U version of func_0027B1C0 (src/mp_core/mp/front_end.c): the loop does not call func_0027B100, which NTSC-U does not have */
 
@@ -8,9 +9,9 @@ typedef struct {
     u8 pad[0xB7];
     u8 fB7;
 } Cfg_0027B1C0;
-extern u8 D_U_00241F2C;
+extern u8 mp_front_end_card_prompts_us;
 __asm__(".extern D_U_00241F2C, 1");
-extern s32 D_U_00244388;
+extern s32 mp_hidden_word_key_multiplier_us;
 __asm__(".extern D_U_00244388, 4");
 extern s32 D_U_00244388_0027B1C0;
 __asm__(".extern D_U_00244388_0027B1C0, 16");
@@ -28,9 +29,9 @@ extern u8 D_U_0024151D;
 __asm__(".extern D_U_0024151D, 16");
 extern unsigned long D_U_00240380;
 __asm__(".extern D_U_00240380, 16");
-extern s32 D_U_00240484;
+extern s32 mp_screen_height_us;
 __asm__(".extern D_U_00240484, 16");
-extern s32 D_U_00240480;
+extern s32 mp_screen_width_us;
 __asm__(".extern D_U_00240480, 16");
 extern char *D_U_00243BA8[] __attribute__((section(".sdata")));
 extern Cfg_0027B1C0 D_U_001A5990;
@@ -67,14 +68,14 @@ void func_U_0027B200(void) {
     s32 done = 0;
     s32 mem;
 
-    D_U_00241F2C = 1;
+    mp_front_end_card_prompts_us = 1;
     func_U_00285AA8();
     func_U_0027DED0();
     func_U_0028DAA8(1);
     func_U_0027B738();
     func_U_00294880();
     func_U_0027EC58(2);
-    D_U_00244388 = 0;
+    mp_hidden_word_key_multiplier_us = 0;
     func_U_00139E08(0);
     func_U_002842F8();
     if (D_U_0024151D < 2) {
@@ -96,7 +97,7 @@ void func_U_0027B200(void) {
         } else {
             /* The colour as a 64-bit value, as func_U_002824B0 takes it: an SImode constant is
                split into lui/ori before scheduling, retail's DImode one stays one li issued last. */
-            ((void (*)(s32, s32, long, s32, s32, f32))func_U_00283068)(D_U_00240480 >> 1, (s32)((f32)D_U_00240484 * 0.61f), (s32)0x8066CCFF,
+            ((void (*)(s32, s32, long, s32, s32, f32))func_U_00283068)(mp_screen_width_us >> 1, (s32)((f32)mp_screen_height_us * 0.61f), (s32)0x8066CCFF,
                           (s32)D_U_00243BA8[D_U_001A5990.fB7], -1, 1.2f);
             if ((u8)++D_U_00241B8C >= 5) {
                 done = 1;
@@ -106,7 +107,7 @@ void func_U_0027B200(void) {
         func_U_00287B18();
         func_U_002990D0(1);
         func_U_0027E0A0();
-        D_U_00244388 = D_U_00244388_0027B1C0 + 1;
+        mp_hidden_word_key_multiplier_us = D_U_00244388_0027B1C0 + 1;
         func_U_00139E08(0);
     } while (done == 0);
     mem = func_U_0012B9B0(0, 0x26000, 0);

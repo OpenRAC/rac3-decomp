@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/us/levels/level_33.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L33_0034FEE8 (src/levels/33_vidcomic_2/L33_0034FC00.c): level data 0x40/0x80 higher, rate -1/180 for -0.008 */
 /* localdecomp:start func_L33_0034F2C8 */
 /* Caller aliases distinguish NTSC-U objects from other callers' same-name data. */
 extern u8 *func_003BCFB0(s32, s32);
-extern void func_L01_00452E70(u8 *, u8 *);
+extern void moby_follow_parent(u8 *, u8 *);
 extern void func_003C2868(void *);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_00389410(f32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L03_0034A658(u8 *, s32, s32, f32, s32, void *);
+extern void moby_set_state(void *, s32, s32);
+extern void particle_emitter_init(u8 *, s32, s32, f32, s32, void *);
 extern s32 func_0039FE80(s32, s32, void *);
-void func_L33_0034EDB8(u8 *, f32, f32, s32, s32, s32, f32, f32, f32);
-extern void func_L31_003AA4A8(u8 *, u8 *);
-void func_L33_0034EFE0(u8 *, u8 *);
+void vidcomic_glob_set_split(u8 *, f32, f32, s32, s32, s32, f32, f32, f32);
+extern void vidcomic_debris_particle_update(u8 *, u8 *);
+void vidcomic_glob_trail_particle_update(u8 *, u8 *);
 
 typedef struct {
     f32 x, y, z, w;
@@ -23,11 +25,11 @@ typedef struct {
 typedef struct {
     u8 obj[0x10];
     s32 val;
-} E_0034FEE8;
+} GlobEmitter;
 
-extern E_0034FEE8 D_L33_001E1890 __attribute__((section(".sdata")));
-extern E_0034FEE8 D_L33_001E18B0 __attribute__((section(".sdata")));
-extern s32 D_L33_001DD810;
+extern GlobEmitter vidcomic_glob_burst_emitter_us __attribute__((section(".sdata")));
+extern GlobEmitter vidcomic_glob_trail_emitter_us __attribute__((section(".sdata")));
+extern s32 vidcomic_glob_emitters_ready_us;
 __asm__(".extern D_L33_001DD810, 4");
 extern s32 D_L33_001DD814_0034F2C8;
 __asm__(".extern D_L33_001DD814_0034F2C8, 4");
@@ -37,21 +39,21 @@ extern f32 D_L33_001DD820_0034F2C8;
 __asm__(".extern D_L33_001DD820_0034F2C8, 4");
 extern s32 D_L33_001DD838_0034F2C8;
 __asm__(".extern D_L33_001DD838_0034F2C8, 4");
-extern s32 D_L33_001DD83C;
+extern s32 vidcomic_glob_burst_min_life_us;
 __asm__(".extern D_L33_001DD83C, 4");
 extern f32 D_L33_001DD84C_0034F2C8;
 __asm__(".extern D_L33_001DD84C_0034F2C8, 4");
 extern s32 D_L33_001DD850_0034F2C8;
 __asm__(".extern D_L33_001DD850_0034F2C8, 4");
-extern s32 D_L33_001DD864;
+extern s32 vidcomic_glob_trail_blend_us;
 __asm__(".extern D_L33_001DD864, 4");
-extern s32 D_L33_001DD868;
+extern s32 vidcomic_glob_trail_max_life_us;
 __asm__(".extern D_L33_001DD868, 4");
-extern s32 D_L33_001DD86C;
+extern s32 vidcomic_glob_trail_min_life_us;
 __asm__(".extern D_L33_001DD86C, 4");
-extern f32 D_L33_001DD87C;
+extern f32 vidcomic_glob_trail_rate_us;
 __asm__(".extern D_L33_001DD87C, 4");
-extern s32 D_L33_001DD880;
+extern s32 vidcomic_glob_trail_texture_us;
 __asm__(".extern D_L33_001DD880, 4");
 
 typedef struct {
@@ -65,7 +67,7 @@ typedef struct {
     f32 f28;
     u8 pad2C[0x10];
     s32 f3C;
-} P_0034FEE8;
+} GlobVars;
 
 typedef struct {
     u8 pad0[0x10];
@@ -78,24 +80,24 @@ typedef struct {
     u8 pad30[4];
     u16 flags;
     u8 pad36[0x68 - 0x36];
-    P_0034FEE8 *pvars;
+    GlobVars *pvars;
     u8 pad6C[0x98 - 0x6C];
     s32 f98;
     u8 pad9C[0xF0 - 0x9C];
     f32 rotX;
     f32 rotY;
     f32 rotZ;
-} M_0034FEE8;
+} GlobMoby;
 
-void *func_L33_0034F2C8(void *pos, void *src, void *owner, s32 flag, s32 snd, f32 alpha, f32 f1, f32 f2, f32 scale, f32 f3) {
-    M_0034FEE8 *m;
-    P_0034FEE8 *v;
+void *vidcomic_glob_spawn_us(void *pos, void *src, void *owner, s32 flag, s32 snd, f32 alpha, f32 f1, f32 f2, f32 scale, f32 f3) {
+    GlobMoby *m;
+    GlobVars *v;
 
-    m = (M_0034FEE8 *)func_003BCFB0(0x174B, 0x80);
+    m = (GlobMoby *)func_003BCFB0(0x174B, 0x80);
     if (m == 0) {
         return 0;
     }
-    func_L01_00452E70((u8 *)m, 0);
+    moby_follow_parent((u8 *)m, 0);
     m->pos = *(V_0034FEE8 *)pos;
     func_003C2868(m);
     m->flags &= ~5;
@@ -117,21 +119,21 @@ void *func_L33_0034F2C8(void *pos, void *src, void *owner, s32 flag, s32 snd, f3
     v->f28 = f3;
     v->f3C = -1;
     m->f98 = 0;
-    func_L01_00441FB8(m, 1, -1);
-    if (D_L33_001DD810 == 0) {
-        func_L03_0034A658(D_L33_001E1890.obj, D_L33_001DD838_0034F2C8, D_L33_001DD83C, D_L33_001DD84C_0034F2C8, D_L33_001DD850_0034F2C8, (void *)func_L31_003AA4A8);
-        func_L03_0034A658(D_L33_001E18B0.obj, D_L33_001DD868, D_L33_001DD86C, D_L33_001DD87C, D_L33_001DD880, (void *)func_L33_0034EFE0);
-        D_L33_001DD810 = 1;
-        D_L33_001E18B0.val = D_L33_001DD864;
+    moby_set_state(m, 1, -1);
+    if (vidcomic_glob_emitters_ready_us == 0) {
+        particle_emitter_init(vidcomic_glob_burst_emitter_us.obj, D_L33_001DD838_0034F2C8, vidcomic_glob_burst_min_life_us, D_L33_001DD84C_0034F2C8, D_L33_001DD850_0034F2C8, (void *)vidcomic_debris_particle_update);
+        particle_emitter_init(vidcomic_glob_trail_emitter_us.obj, vidcomic_glob_trail_max_life_us, vidcomic_glob_trail_min_life_us, vidcomic_glob_trail_rate_us, vidcomic_glob_trail_texture_us, (void *)vidcomic_glob_trail_particle_update);
+        vidcomic_glob_emitters_ready_us = 1;
+        vidcomic_glob_trail_emitter_us.val = vidcomic_glob_trail_blend_us;
     }
     if (flag) {
-        func_L33_0034EDB8((u8 *)m, 0.5f, -0.00555555569f, 3, 5, 0x174B, 0.4f, 0.3f, 0.7f);
-        func_L01_00441FB8(m, 2, -1);
+        vidcomic_glob_set_split((u8 *)m, 0.5f, -0.00555555569f, 3, 5, 0x174B, 0.4f, 0.3f, 0.7f);
+        moby_set_state(m, 2, -1);
     } else {
         if (snd) {
             func_0039FE80(0, 0, m);
         }
-        func_L01_00441FB8(m, 1, -1);
+        moby_set_state(m, 1, -1);
     }
     return m;
 }

@@ -1,42 +1,45 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005D5840 */
 #include "vu0.h"
 
-typedef struct V_005D5840 {
+typedef struct BlendGravityUpVector {
     f32 x, y, z, w;
-} __attribute__((aligned(16))) V_005D5840;
+} __attribute__((aligned(16))) BlendGravityUpVector;
 
-extern s32 func_0038CB00(void *);
-extern void func_003CD250(void *);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern void func_L39_005FFB48(void *, void *);
-extern void func_L39_005FF198(void *, void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern s32 D_L39_002429BC;
+extern s32 timer_tick_short(void *);
+extern void particle_free(void *);
+extern s32 colour_lerp(s32, s32, f32);
+extern void vec_copy_unless_flag_mp(void *, void *);
+extern void gravity_up_mp(void *, void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern s32 non_flat_gravity_mp;
 __asm__(".extern D_L39_002429BC, 16");
 
 /* Updates a type 127 particle: blends its color over its life, moves it by its velocity, applies
    gravity, and advances its roll and size. Frees it when its lifetime ends. */
-void func_L39_005D5840(u8 *particle) {
-    V_005D5840 up;
+void particle_update_blend_gravity_mp(u8 *particle) {
+    BlendGravityUpVector up;
     u8 *data;
     u8 *position;
 
-    if (func_0038CB00(particle + 0xA)) {
-        func_003CD250(particle);
+    if (timer_tick_short(particle + 0xA)) {
+        particle_free(particle);
         return;
     }
     data = particle + 0x20;
     position = particle + 0x10;
-    *(s32 *)(particle + 4) = func_0038DBD8(*(s32 *)(data + 0x1C), *(s32 *)(data + 0x18), (f32)*(s16 *)(particle + 0xA) * *(f32 *)(data + 0xC));
+    *(s32 *)(particle + 4) = colour_lerp(*(s32 *)(data + 0x1C), *(s32 *)(data + 0x18), (f32)*(s16 *)(particle + 0xA) * *(f32 *)(data + 0xC));
     vec_add_ab(particle + 0x10, particle + 0x10, particle + 0x20);
-    func_L39_005FFB48(position, position);
-    if (D_L39_002429BC == 0) {
+    vec_copy_unless_flag_mp(position, position);
+    if (non_flat_gravity_mp == 0) {
         *(f32 *)(data + 8) -= (f32)*(s16 *)(data + 0x16) * 0.0078125f * 0.00040000002f;
     } else {
-        func_L39_005FF198(0, position, &up);
-        func_0038CF68(&up, &up, -((f32)*(s16 *)(data + 0x16) * 0.0078125f * 0.00040000002f));
+        gravity_up_mp(0, position, &up);
+        vec_set_length(&up, &up, -((f32)*(s16 *)(data + 0x16) * 0.0078125f * 0.00040000002f));
         vec_add_ab(particle + 0x10, particle + 0x10, &up);
     }
     particle[8] += data[0x14];

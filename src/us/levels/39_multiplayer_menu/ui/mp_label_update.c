@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0067FD38 (src/levels/39_multiplayer_menu/L39_0067FAE8.c): 37 -> 45 */
-s32 func_L01_00512AB0(s32, s32, s32);
-s32 func_L01_005130C8(s32, s32);
+s32 gui_element_set_flags(s32, s32, s32);
+s32 gui_element_set_colour(s32, s32);
 
 /* localdecomp:start func_L39_0067D218 */
-s32 func_L01_00512FE8(s32, void *);
-s32 func_L01_00512AB0(s32, s32, s32);
-s32 func_L01_005130C8(s32, s32);
+s32 gui_element_set_text(s32, void *);
+s32 gui_element_set_flags(s32, s32, s32);
+s32 gui_element_set_colour(s32, s32);
 u32 func_003825F8(u32, u32, s32, s32, s32, s32);
-s32 func_L01_00512480(s32, f32, f32);
+s32 gui_element_set_position(s32, f32, f32);
 
 /* Draws one menu element's sprite: hides it when its state is 0, otherwise sets its colour from its
  * state and base colour (with a fade for state 4), and positions it at the point the element's
  * virtual method gives. */
-void func_L39_0067D218(void *arg0) {
+void mp_label_update(void *arg0) {
     u8 *p = arg0;
     u32 color;
     f32 x, y;
@@ -25,12 +27,12 @@ void func_L39_0067D218(void *arg0) {
         return;
     }
     color = 0x8066CCFF;
-    func_L01_00512FE8(*(s32 *)(p + 0x64), p + 0x14);
+    gui_element_set_text(*(s32 *)(p + 0x64), p + 0x14);
     if (*(s32 *)(p + 0x4) == 0) {
-        func_L01_00512AB0(*(s32 *)(p + 0x64), 1, 0);
+        gui_element_set_flags(*(s32 *)(p + 0x64), 1, 0);
         return;
     }
-    func_L01_00512AB0(*(s32 *)(p + 0x64), 1, 1);
+    gui_element_set_flags(*(s32 *)(p + 0x64), 1, 1);
     base = *(u32 *)(p + 0x68);
     st = *(s32 *)(p + 0x4);
     if (base == 0) {
@@ -48,8 +50,8 @@ void func_L39_0067D218(void *arg0) {
     } else {
         color = base;
     }
-    func_L01_005130C8(*(s32 *)(p + 0x64), color);
+    gui_element_set_colour(*(s32 *)(p + 0x64), color);
     (*(void (**)(void *, f32 *, f32 *))(*(u8 **)(p + 0x60) + 0x30))(p, &x, &y);
-    func_L01_00512480(*(s32 *)(p + 0x64), x, y);
+    gui_element_set_position(*(s32 *)(p + 0x64), x, y);
 }
 /* localdecomp:end func_L39_0067D218 */

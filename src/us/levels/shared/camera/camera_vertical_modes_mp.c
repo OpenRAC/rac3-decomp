@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00569868 (src/levels/shared/L39_00569868.c) */
 /* localdecomp:start func_L39_00568C00 */
@@ -22,7 +24,7 @@ typedef struct {
     s16 rise_frames;            /* +0x154: also the frames mode 10 waits */
     u8 padF6;
     u8 rise_tick;               /* +0x157 */
-} Vertical_00569868;
+} CameraVerticalState;
 
 typedef struct {
     u8 pad0[0x20];
@@ -30,23 +32,23 @@ typedef struct {
     u8 pad22[0x44 - 0x22];
     f32 view_ease_rate;
     u8 pad48[0x60 - 0x48];
-    Vertical_00569868 v;
-} Follow_00569868;
+    CameraVerticalState v;
+} MpFollowData;
 
 typedef struct {
     q128_00569868 position;
     u8 pad10[0x40 - 0x10];
     q128_00569868 view_from;
     u8 pad50[0x70 - 0x50];
-    Follow_00569868 *follow;
+    MpFollowData *follow;
     u8 pad74[0x94 - 0x74];
     s32 player;
-} Cam_00569868;
+} MpVerticalCamera;
 
 typedef struct {
     u8 pad0[0x104];
     f32 right_y;
-} Pad_00569868;
+} CameraPadStick;
 
 typedef struct {
     u8 pad0[0x100];
@@ -59,26 +61,26 @@ typedef struct {
     u8 pad128[0x12A - 0x128];
     u8 past_apex;
     u8 pad12B[0x134 - 0x12B];
-    Pad_00569868 *pad;
-} Hero_00569868;
+    CameraPadStick *pad;
+} MpCameraHeroState;
 
 __asm__(".extern D_L39_0024B7B4, 4");
-extern s32 D_L39_0024B7B4;
-extern Entry_00569868 D_L39_0024DF80[];
-extern void func_L01_003E2A38(Entry_00569868 *entry, q128_00569868 *target, f32 height, s32 from_ground);
+extern s32 camera_vertical_skip_frame_mp_us;
+extern Entry_00569868 mp_game_cameras_us[];
+extern void camera_rise_target(Entry_00569868 *entry, q128_00569868 *target, f32 height, s32 from_ground);
 extern s32 func_003883C8(u8 *);
 
 /* camera_vertical_modes: the follow point's vertical mode (follow +0x144) by the hero's
    state: 1 falls, 2 jump hold, 3 heli (15), 5 rocket and double jump (13, 14), 6/7 flip (11),
    8 crouch flip (12), 9/10 jump attack (20); 3, 5, 6 and 7 are timed rises. */
-void func_L39_00568C00(Cam_00569868 *cam) {
-    Follow_00569868 *follow = cam->follow;
-    Vertical_00569868 *v = &follow->v;
-    Entry_00569868 *entry = &D_L39_0024DF80[cam->player];
-    Hero_00569868 *hero = (Hero_00569868 *)((u8 *)entry + 0x150);
+void camera_vertical_modes_mp_us(MpVerticalCamera *cam) {
+    MpFollowData *follow = cam->follow;
+    CameraVerticalState *v = &follow->v;
+    Entry_00569868 *entry = &mp_game_cameras_us[cam->player];
+    MpCameraHeroState *hero = (MpCameraHeroState *)((u8 *)entry + 0x150);
 
-    if (D_L39_0024B7B4 != 0) { /* skip one frame */
-        D_L39_0024B7B4 = 0;
+    if (camera_vertical_skip_frame_mp_us != 0) { /* skip one frame */
+        camera_vertical_skip_frame_mp_us = 0;
         return;
     }
     if (v->mode == 0) {
@@ -96,7 +98,7 @@ void func_L39_00568C00(Cam_00569868 *cam) {
             v->blend_frames = 30;
             v->blend_rate = 1.0f / v->blend_frames;
             v->rise_height = 3.0f;
-            func_L01_003E2A38(entry, &follow->v.rise_target, 3.0f, 1);
+            camera_rise_target(entry, &follow->v.rise_target, 3.0f, 1);
             follow->v.height_start = follow->v.height;
         } else if (hero->state == 12) {
             v->old_mode = v->mode;
@@ -114,7 +116,7 @@ void func_L39_00568C00(Cam_00569868 *cam) {
                 v->blend_frames = 30;
                 v->blend_rate = 1.0f / v->blend_frames;
                 v->rise_height = 1.0f;
-                func_L01_003E2A38(entry, &follow->v.rise_target, 1.0f, 0);
+                camera_rise_target(entry, &follow->v.rise_target, 1.0f, 0);
                 follow->v.height_start = follow->v.height;
             }
         } else if (hero->state == 13 || hero->state == 14) {
@@ -126,7 +128,7 @@ void func_L39_00568C00(Cam_00569868 *cam) {
             v->blend_frames = 30;
             v->blend_rate = 1.0f / v->blend_frames;
             v->rise_height = 3.5f;
-            func_L01_003E2A38(entry, &follow->v.rise_target, 3.5f, 1);
+            camera_rise_target(entry, &follow->v.rise_target, 3.5f, 1);
             follow->v.height_start = follow->v.height;
         } else if (hero->type == 4) {
             v->old_mode = v->mode;
@@ -152,7 +154,7 @@ void func_L39_00568C00(Cam_00569868 *cam) {
         v->rise_rate = 1.0f / v->rise_frames;
         v->blend_rate = 1.0f;
         v->rise_height = 1.5f;
-        func_L01_003E2A38(entry, &v->rise_target, 1.5f, 1);
+        camera_rise_target(entry, &v->rise_target, 1.5f, 1);
         v->height_start = v->height;
         return;
     }
@@ -199,7 +201,7 @@ void func_L39_00568C00(Cam_00569868 *cam) {
         v->blend_frames = 30;
         v->blend_rate = 1.0f / v->blend_frames;
         v->rise_height = 1.0f;
-        func_L01_003E2A38(entry, &v->rise_target, 1.0f, 1);
+        camera_rise_target(entry, &v->rise_target, 1.0f, 1);
         v->height_start = v->height;
         return;
     }
@@ -239,7 +241,7 @@ void func_L39_00568C00(Cam_00569868 *cam) {
         v->blend_frames = 20;
         v->blend_rate = 1.0f / v->blend_frames;
         {
-            Follow_00569868 *f = cam->follow;
+            MpFollowData *f = cam->follow;
             f->view_ease_frames = 90;
             f->view_ease_rate = 1.0f / f->view_ease_frames;
         }

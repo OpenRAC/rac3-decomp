@@ -1,16 +1,19 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L39_006C99F0.c, which this file was cut from */
-extern s32 *D_L39_0024D760;
-extern u8 *D_L39_00247914;
+extern s32 *mp_lobby_context;
+extern u8 *mp_menu_manager;
 
 /* localdecomp:start func_L39_006CA060 */
-extern s32 D_001A5D04[];
-extern u8 D_L39_002498D0[];
-extern s32 func_00381FF0(s32);
-s32 func_L39_006872E8(s32 *, s32, s32, s32, s32, f32);
-s32 func_L39_006D6E50(void *, s32, s32, void *);
-void func_L39_006CFEA8(void *, s32, void *);
+extern s32 mp_local_account_id[];
+extern u8 mp_clan_invites_empty_text[];
+extern s32 text_get(s32);
+s32 mp_menu_message_box(s32 *, s32, s32, s32, s32, f32);
+s32 mp_ladder_read_stats(void *, s32, s32, void *);
+void mp_clan_invite(void *, s32, void *);
 
 typedef struct ClanInvitesHeaderData {
     s32 header;
@@ -20,7 +23,7 @@ typedef struct ClanInvitesHeaderData {
 
 /* mp_clan_invites_send: (screen, accountId) Check membership and ignore status before inviting
  * someone. Return 1 for a new or existing invitation, 0 for an ineligible or unknown account. */
-s32 func_L39_006CA060(u8 *screen, s32 accountId)
+s32 mp_clan_invites_send(u8 *screen, s32 accountId)
 {
     u8 stats[0x190];
     u8 *lobby;
@@ -37,18 +40,18 @@ s32 func_L39_006CA060(u8 *screen, s32 accountId)
     s32 *ignoreDialog;
     s32 *errorDialog;
 
-    if (accountId == D_001A5D04[0]) {
+    if (accountId == mp_local_account_id[0]) {
         return 0;
     }
-    lobby = (u8 *)D_L39_0024D760;
+    lobby = (u8 *)mp_lobby_context;
     clan = *(s32 **)(lobby + 0x38);
-    if (func_L39_006D6E50(*(void **)(lobby + 0x44), accountId, 0, stats)) {
+    if (mp_ladder_read_stats(*(void **)(lobby + 0x44), accountId, 0, stats)) {
         if (*(s32 *)(stats + 0x30) == *clan) {
             return 0;
         }
         if (*(s32 *)(stats + 0x30) >= 0) {
-            membershipDialog = (s32 *)D_L39_00247914;
-            func_L39_006872E8(membershipDialog, func_00381FF0(0xFA5), func_00381FF0(0x1874), 4, 0, 0.6f);
+            membershipDialog = (s32 *)mp_menu_manager;
+            mp_menu_message_box(membershipDialog, text_get(0xFA5), text_get(0x1874), 4, 0, 0.6f);
             return 0;
         }
         ignoreList = *(u8 **)(lobby + 0x40);
@@ -67,8 +70,8 @@ s32 func_L39_006CA060(u8 *screen, s32 accountId)
         }
         found = hit;
         if (found) {
-            ignoreDialog = (s32 *)D_L39_00247914;
-            func_L39_006872E8(ignoreDialog, func_00381FF0(0xFA5), func_00381FF0(0x1875), 4, 0, 0.6f);
+            ignoreDialog = (s32 *)mp_menu_manager;
+            mp_menu_message_box(ignoreDialog, text_get(0xFA5), text_get(0x1875), 4, 0, 0.6f);
             return 0;
         }
         inviteCount = *(s32 *)(screen + 0x2B0);
@@ -79,12 +82,12 @@ s32 func_L39_006CA060(u8 *screen, s32 accountId)
         if (duplicate) {
             return 1;
         }
-        func_L39_006CFEA8(clan, accountId, clan + 1);
+        mp_clan_invite(clan, accountId, clan + 1);
         screen[0x2A8] = 1;
         return 1;
     }
-    errorDialog = (s32 *)D_L39_00247914;
-    func_L39_006872E8(errorDialog, func_00381FF0(0xFA5), (s32)D_L39_002498D0, 4, 0, 0.6f);
+    errorDialog = (s32 *)mp_menu_manager;
+    mp_menu_message_box(errorDialog, text_get(0xFA5), (s32)mp_clan_invites_empty_text, 4, 0, 0.6f);
     return 0;
 }
 /* localdecomp:end func_L39_006CA060 */

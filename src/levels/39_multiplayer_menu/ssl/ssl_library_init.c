@@ -1,23 +1,24 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004C3278 */
-s32 func_L39_004C32C8();
-s32 func_L39_004C4EF8(void);
-s32 func_L39_004CC7A8(void);
-s32 func_L39_004DB0D8();
-s32 func_L39_004DB660();
-s32 func_L39_004E4F28(s32);
-void *func_L39_004E9D70(s32);
+s32 ssl_register_algorithms();
+s32 ssl_clear_algorithm_flags(void);
+s32 ssl_register_time_methods(void);
+s32 ssl_register_method_ranges_once();
+s32 ssl_register_x509_methods();
+s32 crypto_set_random_method(s32);
+void *crypto_random_default(s32);
 
 /* ssl_library_init: Register algorithms, certificate methods and random services for the SSL
  * library. Return 1. */
-s32 func_L39_004C3278(void) {
-    func_L39_004C4EF8();
-    func_L39_004C32C8();
-    func_L39_004DB660();
-    func_L39_004DB0D8();
-    func_L39_004E4F28(func_L39_004E9D70(0));
-    func_L39_004CC7A8();
+s32 ssl_library_init(void) {
+    ssl_clear_algorithm_flags();
+    ssl_register_algorithms();
+    ssl_register_x509_methods();
+    ssl_register_method_ranges_once();
+    crypto_set_random_method(crypto_random_default(0));
+    ssl_register_time_methods();
     return 1;
 }
 /* localdecomp:end func_L39_004C3278 */

@@ -64,6 +64,7 @@ parsed again, and the report says so.
 import argparse
 import json
 import os
+import srcnames
 import symbols
 import re
 import shutil
@@ -443,7 +444,7 @@ def scan(rel, root, mirror, clang, fe=frozenset()):
     """Parse one source file (its parser copy in `mirror`); its declarations and clang's errors.
     Where clang crashes (a stack overflow: Windows gives a program a fixed stack), the line it was
     parsing is blanked in the parser copy and the file parsed again (result["blanked"])."""
-    text = read(os.path.join(root, rel))
+    text = srcnames.canon(read(os.path.join(root, rel)), keep_lines=True)
     if rel.startswith("src/levels/"):
         text = level_names(text, fe)
     copy = neutralize(text)

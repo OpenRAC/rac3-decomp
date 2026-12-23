@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_005C1BB8 (src/levels/shared/L39_005C14A0.c) */
-extern u8 D_L39_002257E0[];
-extern u8 D_L39_002257E0[];
-extern int D_L39_001F0B80[];
+extern u8 mp_stream_state_level_us[];
+extern u8 mp_stream_state_level_us[];
+extern int mp_disc_directory_level_us[];
 extern int func_00194858(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
-extern u8 D_L39_002257E0[];
+extern u8 mp_stream_state_level_us[];
 typedef struct { int offset, size; } SoundEntry;
 typedef struct { char pad[0x7a04]; int base; SoundEntry entries[1]; } SoundTable;
 typedef struct {
@@ -16,7 +18,7 @@ typedef struct {
     char tail[8];
 } StreamChannel;
 typedef struct { u8 pad[0x44]; StreamChannel channel[3]; } StreamState;
-extern int D_L39_001F0B80[];
+extern int mp_disc_directory_level_us[];
 extern int func_00194858(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
 
@@ -27,16 +29,16 @@ extern void func_0039D970(int, long);
 /* Switches the playing stream on channel 0 to entry index (state 9) when it is active: sets the
  * track, mode, volume, rate 48000 and poll interval, then starts func_00194858 over the entry's
  * range with a crossfade into the running handle. */
-void func_L39_005BFB70(int index, int mode, int volume)
+void music_replace_mp_us(int index, int mode, int volume)
 {
-    StreamState *s = (StreamState *)D_L39_002257E0;
+    StreamState *s = (StreamState *)mp_stream_state_level_us;
     SoundTable *d;
     long first, second;
     int offset;
 
     if (s->channel[0].state == 9) return;
     if (s->channel[0].handle == 0 || s->channel[0].handle == 0xffffffffU) return;
-    d = (SoundTable *)D_L39_001F0B80;
+    d = (SoundTable *)mp_disc_directory_level_us;
     offset = d->entries[index + 1].offset;
     if (!offset) return;
     s->channel[0].track = index;

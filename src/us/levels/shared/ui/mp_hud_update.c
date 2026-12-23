@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L39_00674398. */
@@ -32,7 +34,7 @@ typedef struct {
     s32 s2DC;
     u8 pad2E0[0x2FC - 0x2E0];
     s16 h2FC;
-} Obj_00674398;
+} MpHudVehicle;
 
 typedef struct {
     u8 pad0[0x1A4];
@@ -40,7 +42,7 @@ typedef struct {
     u8 pad1A8[0x1C0 - 0x1A8];
     s32 s1C0;
     s32 s1C4;
-} Aux_00674398;
+} MpHudPad;
 
 typedef struct {
     u8 pad0[0x19E4];
@@ -57,14 +59,14 @@ typedef struct {
     s32 s2514;
     u8 b2518;
     u8 pad2519[0x2528 - 0x2519];
-    Obj_00674398 *p2528;
+    MpHudVehicle *p2528;
     u8 pad252C[0x2534 - 0x252C];
-    Aux_00674398 *p2534;
+    MpHudPad *p2534;
     u8 pad2538[0x254C - 0x2538];
     s32 s254C;
     u8 pad2550[0x44F0 - 0x2550];
     u8 b44F0;
-} P_00674398;
+} MpHudHero;
 
 typedef struct {
     u8 pad0[8];
@@ -76,7 +78,7 @@ typedef struct {
     u8 pad20;
     s8 b21;
     u8 pad22[0x80 - 0x22];
-} E_00674398;
+} MpHudWeapon;
 
 typedef struct {
     u8 pad0[0x108];
@@ -85,12 +87,12 @@ typedef struct {
     f32 f128[2];
     u8 pad130[0x148 - 0x130];
     f32 f148[2];
-} T_00674398;
+} MpHudTeamValues;
 
 typedef struct {
     s32 s0;
     u8 pad4[0x20C - 4];
-    T_00674398 *p20C;
+    MpHudTeamValues *p20C;
     struct {
         u8 pad0[8];
         s32 s8;
@@ -103,22 +105,22 @@ typedef struct {
     s32 s180;
     u8 pad184[0x198 - 0x184];
     s8 b198;
-} H_00674398;
+} MpHudMatchSettings;
 
 typedef struct {
     u8 pad0[0x4D];
     u8 b4D;
     u8 pad4E[0x1F0 - 0x4E];
-} R_00674398;
+} MpHudProfile;
 
 extern s32 *D_001D5A10_sda;
-extern H_00674398 *D_L39_002417C0;
+extern MpHudMatchSettings *mp_match_settings_ptr_us;
 extern G_00674398 D_L39_00352A40;
-extern E_00674398 D_L39_0049C950[];
-extern u8 D_L39_00483AC0[];
-extern u8 D_L39_004998A0[];
-extern s32 D_L39_002404F0[] __attribute__((section(".sdata")));
-extern R_00674398 D_L39_001FC830[];
+extern MpHudWeapon mp_weapon_table_us[];
+extern u8 hero_weapon_bits_decode_table_us[];
+extern u8 hero_value_decode_table_us[];
+extern s32 mp_local_profile_indices_us[] __attribute__((section(".sdata")));
+extern MpHudProfile mp_player_profiles_us_l39[];
 extern s32 D_L39_00246628[2];
 extern s32 D_L39_00246608[2];
 extern s32 D_L39_00246648;
@@ -128,27 +130,27 @@ __asm__(".extern D_L39_00246608, 8");
 __asm__(".extern D_L39_00246648, 4");
 __asm__(".extern D_L39_0024664C, 4");
 
-extern P_00674398 *func_L39_006197C0_00671A50(s32);
-extern s32 func_L39_0061EB48(void *);
-extern s32 func_L39_00646268(void *, s32);
-extern void func_L39_005D4D78(s32, void *);
-extern void func_L39_005D82E0(s32, s32, s32, s32);
-extern void func_L39_005D8850(s32, s32, s32);
-extern void func_L39_005D8218(s32, s32);
-extern void func_L39_005D8708(s32, s32, s32);
-extern void func_L39_005D8910(s32, void *);
-extern s32 func_L01_0040BAF0(void *);
+extern MpHudHero *func_L39_006197C0_00671A50(s32);
+extern s32 hero_held_item_mp(void *);
+extern s32 hero_weapon_upgraded_mp(void *, s32);
+extern void mp_health_readout_show(s32, void *);
+extern void mp_hud_text_line_set(s32, s32, s32, s32);
+extern void mp_hud_ammo_counter_set(s32, s32, s32);
+extern void mp_weapon_hud_keep_alive(s32, s32);
+extern void mp_hud_button_prompt_show_us(s32, s32, s32);
+extern void mp_hud_weapon_upgrade_gauge_set(s32, void *);
+extern s32 fast_subtract_rotations_cf(void *);
 extern void func_00388398(s32 *);
-extern s32 func_L39_006749B0(s32);
-extern void func_L39_006749F8(s32, s32);
-extern s32 func_L39_00674A48(s32);
-extern void func_L39_00674A90(s32, s32);
-extern void func_L39_005DDEF8(s32, s32);
-extern void func_L39_005DFB40(s32, s32);
-extern void func_L39_005DFAA8(void);
-extern void func_L39_005D67A8(s32, f32 *, f32 *);
-extern void func_L39_005DC628(s32);
-extern void func_L39_005DC6C0(s32);
+extern s32 overlay_get_second_flag_mp(s32);
+extern void overlay_set_second_flag_mp(s32, s32);
+extern s32 overlay_is_requested_mp(s32);
+extern void overlay_hold_mp(s32, s32);
+extern void mp_radar_keep_alive(s32, s32);
+extern void mp_match_timer_keep_alive(s32, s32);
+extern void mp_match_timer_dismiss(void);
+extern void mp_match_hud_set_team_bars(s32, f32 *, f32 *);
+extern void mp_splitscreen_filler_show_2p(s32);
+extern void mp_splitscreen_filler_show_3p(s32);
 
 static inline u8 DecB_00674398(u8 *qp) {
     u8 *q;
@@ -173,7 +175,7 @@ static inline u8 DecB_00674398(u8 *qp) {
         s32 row;
 
         row = ((k + i) & 7) * 209;
-        *d++ = D_L39_00483AC0[row + m];
+        *d++ = hero_weapon_bits_decode_table_us[row + m];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -205,7 +207,7 @@ static inline u16 DecH_00674398(u8 *qp) {
         s32 row;
 
         row = ((k + i) & 7) * 209;
-        *d++ = D_L39_00483AC0[row + m];
+        *d++ = hero_weapon_bits_decode_table_us[row + m];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -234,7 +236,7 @@ static inline u32 DecW_00674398(u8 *qp) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -255,21 +257,21 @@ void func_L39_00671A50(void) {
 
     found = 0;
     for (i = 0; i < *D_001D5A10_sda; i++) {
-        P_00674398 *p;
+        MpHudHero *p;
         s32 idx;
-        E_00674398 *e;
-        Obj_00674398 *obj;
+        MpHudWeapon *e;
+        MpHudVehicle *obj;
 
         p = func_L39_006197C0_00671A50(i);
         if (p->b2518 != 0) {
-            func_L39_005D4D78(0, p);
+            mp_health_readout_show(0, p);
             found = 1;
             continue;
         }
-        idx = func_L39_0061EB48(p);
+        idx = hero_held_item_mp(p);
         e = 0;
         if (idx != -1) {
-            e = &D_L39_0049C950[idx];
+            e = &mp_weapon_table_us[idx];
         }
         obj = p->p2528;
         if (obj != 0) {
@@ -293,43 +295,43 @@ void func_L39_00671A50(void) {
             } else {
                 z = 5;
             }
-            func_L39_005D82E0(x, 0, 0, p->b24C9);
-            func_L39_005D82E0(-1, 0, 1, p->b24C9);
-            func_L39_005D8850(z, y, p->b24C9);
-            func_L39_005D8218(p->b24C9, 10);
-            func_L39_005D4D78(10, p);
-            func_L39_005D8708(x, p->p2528->s2D8 != 0, p->p2528->s2DC != 0);
+            mp_hud_text_line_set(x, 0, 0, p->b24C9);
+            mp_hud_text_line_set(-1, 0, 1, p->b24C9);
+            mp_hud_ammo_counter_set(z, y, p->b24C9);
+            mp_weapon_hud_keep_alive(p->b24C9, 10);
+            mp_health_readout_show(10, p);
+            mp_hud_button_prompt_show_us(x, p->p2528->s2D8 != 0, p->p2528->s2DC != 0);
         } else if (e != 0) {
             for (k = 0; k < 3; k++) {
                 if ((v = DecB_00674398(&p->b1A32[k])) != 0) {
-                    E_00674398 *e2;
+                    MpHudWeapon *e2;
 
-                    if (func_L39_00646268(p, v)) {
-                        e2 = &D_L39_0049C950[D_L39_0049C950[v].b21];
+                    if (hero_weapon_upgraded_mp(p, v)) {
+                        e2 = &mp_weapon_table_us[mp_weapon_table_us[v].b21];
                     } else {
-                        e2 = &D_L39_0049C950[v];
+                        e2 = &mp_weapon_table_us[v];
                     }
-                    func_L39_005D82E0(e2->h12, ((s16)DecH_00674398(&p->b1A41) >> v) & 1, k, p->b24C9);
+                    mp_hud_text_line_set(e2->h12, ((s16)DecH_00674398(&p->b1A41) >> v) & 1, k, p->b24C9);
                     if (k == 0) {
                         if (v != 9) {
                             s16 w;
-                            E_00674398 *e3;
+                            MpHudWeapon *e3;
 
                             w = DecH_00674398(&p->b1A52[v]);
-                            if (func_L39_00646268(p, v)) {
-                                e3 = &D_L39_0049C950[D_L39_0049C950[v].b21];
+                            if (hero_weapon_upgraded_mp(p, v)) {
+                                e3 = &mp_weapon_table_us[mp_weapon_table_us[v].b21];
                             } else {
-                                e3 = &D_L39_0049C950[v];
+                                e3 = &mp_weapon_table_us[v];
                             }
-                            func_L39_005D8850(w, e3->h1E, p->b24C9);
+                            mp_hud_ammo_counter_set(w, e3->h1E, p->b24C9);
                         }
-                        func_L39_005D8910(v, p);
-                        if (D_L39_0049C950[idx].b8 != 0 || idx == 12) {
-                            func_L39_005D8218(p->b24C9, 10);
+                        mp_hud_weapon_upgrade_gauge_set(v, p);
+                        if (mp_weapon_table_us[idx].b8 != 0 || idx == 12) {
+                            mp_weapon_hud_keep_alive(p->b24C9, 10);
                         }
                     }
                 } else {
-                    func_L39_005D82E0(0, 0, k, p->b24C9);
+                    mp_hud_text_line_set(0, 0, k, p->b24C9);
                 }
             }
         }
@@ -341,16 +343,16 @@ void func_L39_00671A50(void) {
             }
         }
         if (p->b2518 == 0) {
-            R_00674398 *r;
+            MpHudProfile *r;
             s32 t;
             s32 flag;
 
             if (p->s2514 > 0) {
-                func_L39_005D4D78(p->s2514, p);
+                mp_health_readout_show(p->s2514, p);
                 p->s2514 = 0;
             }
-            t = D_L39_002404F0[p->b24C9];
-            r = D_L39_001FC830;
+            t = mp_local_profile_indices_us[p->b24C9];
+            r = mp_player_profiles_us_l39;
             flag = 0;
             switch (r[t].b4D) {
             case 0:
@@ -366,25 +368,25 @@ void func_L39_00671A50(void) {
             if (flag) {
                 p->b44F0 = 10;
                 if (p->p2534->s1C4 & 0x100) {
-                    func_L39_006749F8(i, (func_L39_006749B0(i) ^ 1) & 0xFF);
+                    overlay_set_second_flag_mp(i, (overlay_get_second_flag_mp(i) ^ 1) & 0xFF);
                 }
-            } else if (func_L01_0040BAF0(&p->b44F0) == 2) {
+            } else if (fast_subtract_rotations_cf(&p->b44F0) == 2) {
                 if (p->p2534->s1C0 & 0x400) {
-                    func_L39_006749F8(i, (func_L39_006749B0(i) ^ 1) & 0xFF);
+                    overlay_set_second_flag_mp(i, (overlay_get_second_flag_mp(i) ^ 1) & 0xFF);
                 }
             }
-            if (func_L39_00674A48(i) == 0) {
-                func_L39_005DDEF8(i, 10);
+            if (overlay_is_requested_mp(i) == 0) {
+                mp_radar_keep_alive(i, 10);
                 if (D_L39_00352A40.s0 != -1) {
-                    func_L39_005DFB40(i, 10);
+                    mp_match_timer_keep_alive(i, 10);
                 }
             } else {
-                func_L39_00674A90(i, 10);
+                overlay_hold_mp(i, 10);
             }
         }
     }
     ok = 1;
-    if (D_L39_002417C0->s180 == 0) {
+    if (mp_match_settings_ptr_us->s180 == 0) {
         for (j = 0; j < 2; j++) {
             if (D_L39_00352A40.p20C->f128[j] != D_L39_00352A40.p20C->f148[j]) {
                 D_L39_00246628[j] = D_L39_00246648;
@@ -404,13 +406,13 @@ void func_L39_00671A50(void) {
             func_00388398(&D_L39_00246608[j]);
             func_00388398(&D_L39_00246628[j]);
         }
-    } else if (D_L39_002417C0->s180 == 1) {
+    } else if (mp_match_settings_ptr_us->s180 == 1) {
         f32 f;
         f32 x;
 
         f = 3.0f;
-        if (D_L39_002417C0->b198 > 0) {
-            f = D_L39_002417C0->b198;
+        if (mp_match_settings_ptr_us->b198 > 0) {
+            f = mp_match_settings_ptr_us->b198;
         } else {
             x = D_L39_00352A40.p210->s8;
             f = x < f ? f : x;
@@ -438,18 +440,18 @@ void func_L39_00671A50(void) {
     }
     if (ok) {
         if (found == 0 || *D_001D5A10_sda == 2) {
-            func_L39_005D67A8(10, a, b);
+            mp_match_hud_set_team_bars(10, a, b);
         }
     }
     if (*D_001D5A10_sda == 2) {
-        func_L39_005DC628(10);
+        mp_splitscreen_filler_show_2p(10);
     } else if (*D_001D5A10_sda == 3) {
-        func_L39_005DC6C0(10);
+        mp_splitscreen_filler_show_3p(10);
     }
     if (D_L39_00352A40.s0 != -1 && (found == 0 || *D_001D5A10_sda == 2) && *D_001D5A10_sda < 3) {
-        func_L39_005DFB40(0, 10);
+        mp_match_timer_keep_alive(0, 10);
     } else {
-        func_L39_005DFAA8();
+        mp_match_timer_dismiss();
     }
 }
 /* localdecomp:end func_L39_00671A50 */

@@ -1,12 +1,13 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_0069CE50 */
 __asm__(".extern D_L39_00247914, 16");
-extern s32 *D_L39_00247914;
-void func_L39_006B7E90(s32, s32, s32, s32, s32);
-s32 func_L39_0068AEF8(void *, s32);
-s32 func_L39_00688340(s32, s32, s32);
-void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
+extern s32 *mp_menu_manager;
+void mp_profile_editor_set_preview_clip(s32, s32, s32, s32, s32);
+s32 mp_menu_input(void *, s32);
+s32 level_sound_play_now(s32, s32, s32);
+void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
 typedef struct RulesWidget RulesWidget;
 typedef struct {
@@ -51,7 +52,7 @@ typedef struct {
 
 /* mp_rules_input: (screen, event) Read back the active rule widgets and update the navigation
  * arrows. Back returns to the calling screen. Return 1 for a handled event, 0 otherwise. */
-s32 func_L39_0069CE50(RulesScreen *screen, s32 event) {
+s32 mp_rules_input(RulesScreen *screen, s32 event) {
     f32 x;
     f32 y;
     s32 value;
@@ -60,8 +61,8 @@ s32 func_L39_0069CE50(RulesScreen *screen, s32 event) {
     s32 last;
     s32 state;
 
-    func_L39_006B7E90(1, 0, 0x190, 0, 0x82);
-    if (func_L39_0068AEF8(screen, event)) {
+    mp_profile_editor_set_preview_clip(1, 0, 0x190, 0, 0x82);
+    if (mp_menu_input(screen, event)) {
         switch (screen->focus) {
         case 0:
             screen->noVehicles = screen->items[0]->methods->isChecked(screen->items[0]) == 0;
@@ -118,8 +119,8 @@ s32 func_L39_0069CE50(RulesScreen *screen, s32 event) {
         return 1;
     }
     if ((u32)(event - 5) < 2) {
-        func_L39_00688340(0x17, 0, 0);
-        D_L39_00247914[0x284 / 4] = 0x2C;
+        level_sound_play_now(0x17, 0, 0);
+        mp_menu_manager[0x284 / 4] = 0x2C;
         return 1;
     }
     screen->items[screen->focus]->methods->getPosition(screen->items[screen->focus], &x, &y);
@@ -133,7 +134,7 @@ s32 func_L39_0069CE50(RulesScreen *screen, s32 event) {
             last = i;
         }
     }
-    func_L39_0068A2D0(screen, (screen->focus != first) | ((screen->focus != last) ? 2 : 0), 3, 3, 0.602f, y + -0.0015f);
+    mp_menu_highlight_move(screen, (screen->focus != first) | ((screen->focus != last) ? 2 : 0), 3, 3, 0.602f, y + -0.0015f);
     return 0;
 }
 /* localdecomp:end func_L39_0069CE50 */

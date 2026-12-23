@@ -1,22 +1,23 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
-/* NTSC-U counterpart of func_L39_006D7138 (src/levels/39_multiplayer_menu/L39_006D5208.c) */
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
+/* NTSC-U counterpart of `mp_player_lookup_account_by_name` (src/levels/39_multiplayer_menu/L39_006D5208.c) */
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
 
 /* localdecomp:start func_L39_006D49A8 */
 /* NTSC-U has one default entry (0x63), replacing PAL's five fixed entries. */
 void *memcpy(void *, const void *, unsigned int);
 __asm__(".extern D_L39_0024D860, 16");
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
 typedef struct {
     u8 pad0[0x18];
     s32 f18;
@@ -24,19 +25,19 @@ typedef struct {
     s32 f5C;
     u8 f60;
     u8 pad61[3];
-} Item_006D7138;
+} ReceiveReply62;
 typedef struct {
     u8 pad0[0xC];
     s32 fC;
     u8 pad10[8];
     s32 f18;
-    Item_006D7138 *f1C;
-} Pool_006D7138;
+    ReceiveReply62 *f1C;
+} ReceivePool63;
 typedef struct {
-    s32 (*cmp)(Item_006D7138 *, Item_006D7138 *);
+    s32 (*cmp)(ReceiveReply62 *, ReceiveReply62 *);
     s32 count;
-    Item_006D7138 **arr;
-} Heap_006D7138;
+    ReceiveReply62 **arr;
+} ReceivePage64;
 typedef struct {
     u8 f0;
     u8 pad1[3];
@@ -46,38 +47,38 @@ typedef struct {
     u8 fD;
     u8 padE[2];
     s32 f10;
-    Heap_006D7138 heap;
-    Pool_006D7138 *pool;
-} Q_006D7138;
+    ReceivePage64 heap;
+    ReceivePool63 *pool;
+} ReceiveCityList;
 typedef struct {
     u8 pad0[0x1D];
     u8 f1D;
     u8 pad1E[0x78 - 0x1E];
-    Q_006D7138 *f78;
-} G_006D7138;
-extern char D_L39_00249F48[6] __attribute__((aligned(4), section(".data")));
+    ReceiveCityList *f78;
+} ReceiveLobby66;
+extern char mp_fallback_city_79_us[6] __attribute__((aligned(4), section(".data")));
 
 /* Pushes an item onto the priority heap of the global queue: takes an item from the pool, sets its
  * value to 0x63 and copies a name, then sifts it up. Does nothing when a flag is set or the item
  * does not qualify. */
-void func_L39_006D49A8(Item_006D7138 *arg0) {
-    G_006D7138 *g = D_L39_0024D860;
-    Q_006D7138 *q = g->f78;
-    Item_006D7138 *item;
-    Heap_006D7138 *h;
+void mp_cities_receive_us(ReceiveReply62 *arg0) {
+    ReceiveLobby66 *g = mp_lobby_context_us;
+    ReceiveCityList *q = g->f78;
+    ReceiveReply62 *item;
+    ReceivePage64 *h;
 
     if (g->f1D != 0) {
         return;
     }
     if (arg0->f5C == 0 && (u32)(arg0->f18 - 0x28) < 0x3C) {
-        Heap_006D7138 *h1 = &q->heap;
+        ReceivePage64 *h1 = &q->heap;
         if (h1->count < q->f10) {
             {
-                Pool_006D7138 *pl = q->pool;
-                Item_006D7138 *aa = pl->f1C;
-                Item_006D7138 *it1;
+                ReceivePool63 *pl = q->pool;
+                ReceiveReply62 *aa = pl->f1C;
+                ReceiveReply62 *it1;
                 if (aa != 0) {
-                    Item_006D7138 *nx = *(Item_006D7138 **)((u8 *)aa + pl->fC);
+                    ReceiveReply62 *nx = *(ReceiveReply62 **)((u8 *)aa + pl->fC);
                     pl->f18--;
                     pl->f1C = nx;
                 }
@@ -85,14 +86,14 @@ void func_L39_006D49A8(Item_006D7138 *arg0) {
                 if (it1 != 0) {
                     *it1 = *arg0;
                     {
-                        Heap_006D7138 *ph = &q->heap;
+                        ReceivePage64 *ph = &q->heap;
                         s32 i = ph->count++;
                         s32 p;
                         ph->arr[i] = it1;
                         if (ph->cmp != 0) {
                             p = i / 2;
                             while (i > 0 && (u8)ph->cmp(ph->arr[p], ph->arr[i])) {
-                                Item_006D7138 *t = ph->arr[p];
+                                ReceiveReply62 *t = ph->arr[p];
                                 ph->arr[p] = ph->arr[i];
                                 ph->arr[i] = t;
                                 i = p;
@@ -107,26 +108,26 @@ void func_L39_006D49A8(Item_006D7138 *arg0) {
         h = &q->heap;
         if (h->count == 0 && q->f10 > 0) {
             {
-                Pool_006D7138 *pl = q->pool;
-                Item_006D7138 *aa = pl->f1C;
+                ReceivePool63 *pl = q->pool;
+                ReceiveReply62 *aa = pl->f1C;
                 if (aa != 0) {
-                    Item_006D7138 *nx = *(Item_006D7138 **)((u8 *)aa + pl->fC);
+                    ReceiveReply62 *nx = *(ReceiveReply62 **)((u8 *)aa + pl->fC);
                     pl->f18--;
                     pl->f1C = nx;
                 }
                 item = aa;
                 if (item != 0) {
                     item->f18 = 0x63;
-                    memcpy(item->name, D_L39_00249F48, 6);
+                    memcpy(item->name, mp_fallback_city_79_us, 6);
                     {
-                        Heap_006D7138 *ph = &q->heap;
+                        ReceivePage64 *ph = &q->heap;
                         s32 i = ph->count++;
                         s32 p;
                         ph->arr[i] = item;
                         if (ph->cmp != 0) {
                             p = i / 2;
                             while (i > 0 && (u8)ph->cmp(ph->arr[p], ph->arr[i])) {
-                                Item_006D7138 *t = ph->arr[p];
+                                ReceiveReply62 *t = ph->arr[p];
                                 ph->arr[p] = ph->arr[i];
                                 ph->arr[i] = t;
                                 i = p;

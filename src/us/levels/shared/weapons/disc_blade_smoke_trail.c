@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00372430 (src/levels/shared/L01_0036B670.c): 1/60 s frame times instead
  * of 1/50, the particle lifetime passed unscaled (PAL's (life * 5 + 2) / 6 is gone), and the tail's
@@ -8,10 +10,10 @@
 typedef struct {
     u8 pad0[104];
     u8 *inner;
-} Obj3899C0;
+} NitroMarkerMoby;
 typedef struct {
     u8 b[8];
-} Pair_371CB8;
+} LandingMarkerColours;
 typedef struct {
     u8 pad0[16];
     f32 pos[4];
@@ -20,7 +22,7 @@ typedef struct {
     s32 i40;
     u8 pad44[4];
     f32 f48;
-} Obj_371CB8;
+} HoloMarkerVars;
 typedef struct {
     u8 pad_0[0x80];
     f32 x;                     /* 0x80: position */
@@ -36,25 +38,25 @@ typedef struct {
     s16 mode;                  /* 0x2874 */
     u8 pad_2876[0x28BC - 0x2876];
     s32 aiming_fire_wait;      /* 0x28BC: 40 outside state 29 */
-} Hero_3727B8;
+} HoloGloveHero;
 
 #include "vu0.h"
-typedef struct { u8 pad[0x54]; s32 mode; } Vars_0036C828;
-typedef struct { u8 pad[0x18]; u8 *hit; u8 pad1C[4]; vu0_v4 pos; } Hit_0036C828;
-typedef struct { u8 p0; u8 effect; u8 p2[0x6A]; f32 damage; u8 p70[0x80]; } Weapon_0036C828;
+typedef struct { u8 pad[0x54]; s32 mode; } ShockRayVars;
+typedef struct { u8 pad[0x18]; u8 *hit; u8 pad1C[4]; vu0_v4 pos; } CollisionResult;
+typedef struct { u8 p0; u8 effect; u8 p2[0x6A]; f32 damage; u8 p70[0x80]; } ShockRayWeaponRow;
 #include "vu0.h"
 typedef struct {
     f32 x, y, z, w;
 } __attribute__((aligned(16))) V4_0036CB08;
 extern void fe_func_0038CE20(void *, void *, f32);
 extern f32 fe_func_003824E0(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
-extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 fe_func_00382498(s32, s32);
-extern u8 *func_L01_00462190(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-typedef struct { u8 p0[0x110]; u8 v110[0x250]; s32 f360; u8 p364[0x6C0 - 0x364]; u8 v6C0[0x10]; u8 v6D0[0x10]; } H_0036CB08;
+extern u8 *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+typedef struct { u8 p0[0x110]; u8 v110[0x250]; s32 f360; u8 p364[0x6C0 - 0x364]; u8 v6C0[0x10]; u8 v6D0[0x10]; } ShockMuzzleHero;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Vec_0036D018;
-typedef struct { Vec_0036D018 p[4]; s32 c[4]; f32 uv[8]; long t70, t78, t80, t88; } Quad_0036D018;
+typedef struct { Vec_0036D018 p[4]; s32 c[4]; f32 uv[8]; long t70, t78, t80, t88; } SpriteQuad;
 typedef struct {
     u8 pad0[8];
     s16 count;
@@ -70,32 +72,32 @@ typedef struct {
     f32 f44;
     u8 pad48[0x54 - 0x48];
     s32 i54;
-} Vars_0036D018;
-typedef struct { u8 pad[0x80]; f32 x; f32 y; } Hero_0036D018;
-typedef struct { u8 pad[0x5C]; u8 *p5C; } T_221098_0036D018;
-typedef struct { u8 pad_0[0x150]; s16 width; s16 height; } Screen_0036D018;
+} ShockShotDrawVars;
+typedef struct { u8 pad[0x80]; f32 x; f32 y; } ShockShotHero;
+typedef struct { u8 pad[0x5C]; u8 *p5C; } ShockShotTextures;
+typedef struct { u8 pad_0[0x150]; s16 width; s16 height; } ShockFlashExtent;
 #include "vu0.h"
 typedef int Q_0036D8C8 __attribute__((mode(TI)));
-typedef union { Q_0036D8C8 q; f32 f[4]; } V_0036D8C8;
+typedef union { Q_0036D8C8 q; f32 f[4]; } ChargeRingVector;
 typedef struct {
     u8 pad[0x25C0];
     u8 *camera;
     u8 pad25C4[0x2874-0x25C4];
     s16 mode;
-} Hero_0036D8C8;
+} ChargeRingHero;
 typedef struct {
     u8 pad_0[0x150];
     s16 width;                 
     s16 height;                
-} Screen_36DB78;
+} ScreenWarpExtent;
 #include "vu0.h"
 extern void fe_func_0038CE20(void *, void *, f32);
 #include "vu0.h"
 extern f32 fe_func_003824E0(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern void fe_func_0038CE20(void *, void *, f32);
-typedef struct { u8 p0[0x110]; u8 v110[0x250]; s32 f360; u8 p364[0x6C0 - 0x364]; u8 v6C0[0x10]; u8 v6D0[0x10]; } H_0036E120;
-extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+typedef struct { u8 p0[0x110]; u8 v110[0x250]; s32 f360; u8 p364[0x6C0 - 0x364]; u8 v6C0[0x10]; u8 v6D0[0x10]; } AnnihilatorMuzzleHero;
+extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 #include "vu0.h"
 typedef struct {
     u8 pad_0[0x80];
@@ -126,7 +128,7 @@ typedef struct {
     s16 h2874;                 
     u8 pad_2876[0x28BC - 0x2876];
     s32 aiming_fire_wait;      
-} Hero_0036E578;
+} AnnihilatorHero;
 typedef struct {
     f32 timer;                 
     u8 pad_4[0xC - 4];
@@ -140,21 +142,21 @@ typedef struct {
     s32 lock_wait;             
     s32 aiming;                
     s32 rumble;                
-} Vars_0036E578;
-typedef struct { u8 pad_0; u8 kind; u8 pad_2[0x50 - 2]; f32 rate; u8 pad_54[0xF0 - 0x54]; } Row_0036E578;
-typedef struct { f32 r, g, b, pad; vu0_v4 pos; } Light_0036E578;
+} AnnihilatorVars;
+typedef struct { u8 pad_0; u8 kind; u8 pad_2[0x50 - 2]; f32 rate; u8 pad_54[0xF0 - 0x54]; } AnnihilatorWeaponRow;
+typedef struct { f32 r, g, b, pad; vu0_v4 pos; } LightSlot;
 #include "vu0.h"
 typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) Vec_0036F120;
 typedef struct {
     u8 pad0[0x10]; void *target; u8 pad14[0x30-0x14];
     Vec_0036F120 direction, endpoint;
-} Vars_0036F120;
+} AnnihilatorFireVars;
 typedef struct {
     u8 pad0[0x1430]; s32 f1430; u8 pad1434[0x16B0-0x1434]; s32 f16B0;
     u8 pad16B4[0x16D4-0x16B4]; s32 f16D4,f16D8;
     u8 pad16DC[0x25C0-0x16DC]; u8 *f25C0; s32 f25C4;
     u8 pad25C8[0x2874-0x25C8]; s16 f2874;
-} Hero_0036F120;
+} AnnihilatorFireHero;
 #include "vu0.h"
 typedef struct {
     f32 x, y, z, w;
@@ -180,7 +182,7 @@ typedef struct {
     u8 no_firing;              
     u8 pad_25EE[0x28BC - 0x25EE];
     s32 aiming_fire_wait;      
-} Hero_0036F330;
+} NitroHero;
 typedef struct {
     u8 pad_0[0x10];
     u8 landing[0x10];          
@@ -188,7 +190,7 @@ typedef struct {
     s32 w24;                   
     s32 w28;                   
     s32 rumble;                
-} Vars_0036F330;
+} NitroVars;
 typedef struct {
     u8 pad_0[0x10];
     Vec_0036F330 pos;          
@@ -199,11 +201,11 @@ typedef struct {
     u8 pad_44[0x60 - 0x44];
     u8 b60;                    
     u8 pad_61[0x68 - 0x61];
-    Vars_0036F330 *vars;       
+    NitroVars *vars;       
     u8 pad_6C[0x7C - 0x6C];
     s16 h7C;                   
-} Moby_0036F330;
-typedef struct { u8 pad_0; u8 kind; u8 pad_2[0x50 - 2]; f32 rate; u8 pad_54[0xF0 - 0x54]; } Row_0036F330;
+} NitroMoby;
+typedef struct { u8 pad_0; u8 kind; u8 pad_2[0x50 - 2]; f32 rate; u8 pad_54[0xF0 - 0x54]; } NitroWeaponRow;
 #include "vu0.h"
 typedef int u128_4C4A18 __attribute__((mode(TI)));
 typedef struct {
@@ -212,13 +214,13 @@ typedef struct {
     f32 x14;
     f32 x18;
     u8 *x1C;
-} E_4C4A18;
+} ProjectileCurve;
 typedef struct {
     u8 pad0[872];
     s16 x368;
     u8 pad36A[8790];
     u8 *x25C0;
-} S_4C4A18;
+} NitroArcHero;
 typedef struct {
     f32 x, y, z, w;
 } __attribute__((aligned(16))) Vec4_004C4AD8;
@@ -237,7 +239,7 @@ typedef struct {
     f32 x18;
     O_004C4AD8 *x1C;
 } T_004C4AD8;
-typedef struct { u8 pad[0x368]; s16 state; u8 gap[0x25C0-0x36A]; u8 *camera; s32 mode; u8 gap2[0x25ED-0x25C8]; u8 disabled; } Hero_004C7438;
+typedef struct { u8 pad[0x368]; s16 state; u8 gap[0x25C0-0x36A]; u8 *camera; s32 mode; u8 gap2[0x25ED-0x25C8]; u8 disabled; } NitroAimHero;
 #include "vu0.h"
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Vec_0036FF90;
 typedef struct {
@@ -252,8 +254,8 @@ typedef struct {
     void *vars;
     u8 pad6C[0x7C - 0x6C];
     s16 bangles;
-} Moby_0036FF90;
-typedef struct { s32 timer; f32 angle; } Vars_0036FF90;
+} DiscGunMoby;
+typedef struct { s32 timer; f32 angle; } DiscGunVars;
 typedef struct {
     u8 pad0[0x1210];
     s32 fire_button;
@@ -275,13 +277,13 @@ typedef struct {
     u8 no_firing;
     u8 pad25EE[0x2874 - 0x25EE];
     s16 f2874;
-} Hero_0036FF90;
-typedef struct { u8 pad0[0x1A0]; s32 w1A0; s32 w1A4; } Pad_0036FF90;
-typedef struct { u8 p0; u8 kind; u8 p2[0x6A]; f32 damage; u8 p70[0xF0 - 0x70]; } Row_0036FF90;
+} DiscGunHero;
+typedef struct { u8 pad0[0x1A0]; s32 w1A0; s32 w1A4; } DiscGunPad;
+typedef struct { u8 p0; u8 kind; u8 p2[0x6A]; f32 damage; u8 p70[0xF0 - 0x70]; } DiscGunWeaponRow;
 typedef int Q_003706F0 __attribute__((mode(TI)));
-typedef struct { u8 bytes[0xF0]; } WeaponRow_003706F0;
-typedef struct { Q_003706F0 rows[3]; } Basis_003706F0;
-typedef struct { u8 pad0[0x368]; s16 h368; u8 pad36A[0x16B0-0x36A]; s32 i16B0; u8 pad16B4[0x25C0-0x16B4]; u8 *p25C0; s32 i25C4; } Hero_003706F0;
+typedef struct { u8 bytes[0xF0]; } DiscSpawnWeaponRow;
+typedef struct { Q_003706F0 rows[3]; } DiscBasis;
+typedef struct { u8 pad0[0x368]; s16 h368; u8 pad36A[0x16B0-0x36A]; s32 i16B0; u8 pad16B4[0x25C0-0x16B4]; u8 *p25C0; s32 i25C4; } DiscSpawnHero;
 #include "vu0.h"
 typedef struct {
     u8 pad0[0x80];
@@ -292,12 +294,12 @@ typedef struct {
     u8 pad16B4[0x25C0 - 0x16B4];
     u8 *p25C0;
     s32 i25C4;
-} Hero_00370A48;
+} DiscFlightHero;
 typedef struct {
     u8 pad0[0x6C];
     f32 damage;
     u8 pad70[0xF0 - 0x70];
-} Row_00370A48;
+} DiscWeaponRow;
 typedef struct {
     vu0_v4 v;
     u8 pad10[8];
@@ -305,7 +307,7 @@ typedef struct {
     u8 b19;
     u16 h1A;
     u8 pad1C[0x14];
-} Probe_00370A48;
+} DiscDamageRecord;
 typedef int Q_00370A48 __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[0x18];
@@ -314,12 +316,12 @@ typedef struct {
     Q_00370A48 pos;
     u8 pad30[0x10];
     vu0_v4 normal;
-} Hit_00370A48;
+} DiscCollisionResult;
 extern void fe_func_0038CE20(void *, void *, f32);
 extern f32 fe_func_003824E0(f32, f32);
 extern void fe_func_0038CF68(void *dst, void *src, f32 s);
 extern f32 fe_func_0038CEA8(void *);
-void func_L01_00371430(u8 *p, vu0_v4 *from_ptr, vu0_v4 *to_ptr);
+void disc_blade_smoke_trail_us(u8 *p, vu0_v4 *from_ptr, vu0_v4 *to_ptr);
 typedef struct {
     vu0_v4 v0;
     vu0_v4 v10;
@@ -341,7 +343,7 @@ typedef struct {
     s32 i2D4;
     s32 i2D8;
     u8 *p2DC;
-} Vars_00370A48;
+} DiscFlightVars;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
@@ -351,7 +353,7 @@ typedef struct {
     u8 pad30[4];
     u16 h34;
     u8 pad36[0x68 - 0x36];
-    Vars_00370A48 *vars;
+    DiscFlightVars *vars;
     u8 pad6C[0xAA - 0x6C];
     u16 hAA;
     u8 padAC[0xC0 - 0xAC];
@@ -359,7 +361,7 @@ typedef struct {
     vu0_v4 vD0;
     vu0_v4 vE0;
     vu0_v4 vF0;
-} Moby_00370A48;
+} DiscMoby;
 #include "vu0.h"
 typedef int u128_372128 __attribute__((mode(TI)));
 typedef struct {
@@ -374,52 +376,52 @@ typedef struct {
     f32 share;                 
     u8 pad_2CC[0x2D4 - 0x2CC];
     s32 level;                 
-} DiscVars_372128;
+} DiscRibbonVars;
 typedef struct {
     u8 pad_0[0x10];
     u128_372128 position;
     u8 pad_20[0x68 - 0x20];
-    DiscVars_372128 *vars;
+    DiscRibbonVars *vars;
     u8 pad_6C[0xF0 - 0x6C];
     u128_372128 rotation;
-} Moby_372128;
+} DiscRibbonMoby;
 typedef struct {
     u8 pad_0[0x180];
     f32 phase;                 
     u8 pad_184[0x2D4 - 0x184];
     s32 level;                 
-} DiscVars_372240;
+} DiscSpritesVars;
 typedef struct {
     u8 pad_0[0x10];
     u8 position[0x10];
     u8 pad_20[0x68 - 0x20];
-    DiscVars_372240 *vars;
-} Moby_372240;
+    DiscSpritesVars *vars;
+} DiscSpritesMoby;
 
 /* localdecomp:start func_L01_00371430 */
 #include "vu0.h"
-typedef struct { u8 pad0[0x2D4]; s32 level; } Vars_00372240;
-extern u8 *D_L01_00221118[];
-extern u8 *D_L01_002211EC[];
-extern f32 D_001A4EC0[];
-void func_L01_00371430(u8 *p, vu0_v4 *from_ptr, vu0_v4 *to_ptr) {
+typedef struct { u8 pad0[0x2D4]; s32 level; } DiscSmokeVars;
+extern u8 *particle_type_textures_us[];
+extern u8 *sparkle_textures_us[];
+extern f32 hero_gravity_down_us[];
+void disc_blade_smoke_trail_us(u8 *p, vu0_v4 *from_ptr, vu0_v4 *to_ptr) {
     extern f32 fe_func_0038CEA8(void *);
     extern void fe_func_0038CF68(void *, void *, f32);
-    extern f32 func_L01_00440918(f32, f32);
+    extern f32 rand_range_signed(f32, f32);
     extern f32 fe_func_003824E0(f32, f32);
     extern void fe_func_0038CE20(void *, void *, f32);
     extern s32 fe_func_00382498(s32, s32);
     extern s32 func_0013D3E0(void);
-    extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern s32 fe_func_00382468(s32);
     extern void fe_func_003C4C18(void *, f32);
-    extern u8 *func_L01_00462190(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+    extern u8 *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
     s32 spin;
     s32 colour1=0x407FFF, colour2=0x4040FF;
     vu0_v4 from=*from_ptr;
     vu0_v4 to=*to_ptr;
     vu0_v4 velocity, position, step, tail;
-    Vars_00372240 *v=*(Vars_00372240 **)(p+0x68);
+    DiscSmokeVars *v=*(DiscSmokeVars **)(p+0x68);
     f32 length=fe_func_0038CEA8(v);
     s32 count=length/0.1f;
     s32 i;
@@ -431,15 +433,15 @@ void func_L01_00371430(u8 *p, vu0_v4 *from_ptr, vu0_v4 *to_ptr) {
         for(i=0;i<count;++i) {
             s32 life, alpha, colour;
             u8 *particle;
-            spin=func_L01_00440918(1.0f,3.0f);
-            {f32 sp_=fe_func_003824E0(0.1f,0.2f); fe_func_0038CE20(&velocity,D_001A4EC0,-(sp_*0.01666666753590107f));}
+            spin=rand_range_signed(1.0f,3.0f);
+            {f32 sp_=fe_func_003824E0(0.1f,0.2f); fe_func_0038CE20(&velocity,hero_gravity_down_us,-(sp_*0.01666666753590107f));}
             life=fe_func_00382498(3,6);
             if (func_0013D3E0()&2) {alpha=64;colour=colour1;}
             else {alpha=96;colour=colour2;}
-            particle=func_L01_00466F98(&position,&velocity,life,alpha,colour,spin,63000.00390625f,10000.0f,1.0f,0.0f,0.0f);
+            particle=particle_spawn_ember_us(&position,&velocity,life,alpha,colour,spin,63000.00390625f,10000.0f,1.0f,0.0f,0.0f);
             vec_add_ab(&position,&position,&step);
             if (particle) {
-                particle[2]=*D_L01_00221118[23];
+                particle[2]=*particle_type_textures_us[23];
                 particle[3]=alpha==64?0x48:0x44;
             }
         }
@@ -454,10 +456,10 @@ void func_L01_00371430(u8 *p, vu0_v4 *from_ptr, vu0_v4 *to_ptr) {
             fe_func_003C4C18(&tail,0.10000000894069672f);
             tail.z+=0.05000000447034836f;
             colour=fe_func_00382468(2)?colour1:colour2;
-            particle=func_L01_00462190(p+0x10,&tail,colour,alpha,fe_func_00382498(10,20),0,-1,-1,0,94500.0f);
+            particle=particle_spawn_fire_puff_us(p+0x10,&tail,colour,alpha,fe_func_00382498(10,20),0,-1,-1,0,94500.0f);
             if (particle) {
                 *(f32 *)(particle+0x2C)=0.0016666667070239782f;
-                particle[2]=*D_L01_002211EC[0];
+                particle[2]=*sparkle_textures_us[0];
             }
         }
     }

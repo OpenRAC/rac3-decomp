@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
 
 /* NTSC-U counterpart of func_L03_0039A1F8 (src/levels/03_starship_phoenix/L03_00399D30.c): 0.02 -> 0.0166667 */
 /* localdecomp:start func_L03_00398B18 */
 #include "vu0.h"
-typedef struct { f32 ang; f32 spin; f32 h; f32 dh; } E_0039A1F8;
-typedef struct { E_0039A1F8 e[4]; u8 pad40[0x7F - 0x40]; u8 b7F; u8 b80; } S_0039A1F8;
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; S_0039A1F8 *p68; } A_0039A1F8;
+typedef struct { f32 ang; f32 spin; f32 h; f32 dh; } ChallengeSpawnerArc;
+typedef struct { ChallengeSpawnerArc e[4]; u8 pad40[0x7F - 0x40]; u8 b7F; u8 b80; } ChallengeSpawnerArcVars;
+typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; ChallengeSpawnerArcVars *p68; } A_0039A1F8;
 extern f32 func_0037E2A8(void);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E1D8(s32);
@@ -13,15 +14,15 @@ extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern f32 func_00389380(f32, f32);
 extern void func_003D3FA0(void *, s32, s32, s32, f32, f32, f32);
-extern void func_L03_00398EF0(void *, void *);
-extern void func_L03_00398DE8(void *);
+extern void draw_lightning_bolt(void *, void *);
+extern void challenge_spawner_draw_floor_bolts(void *);
 
 /* Draws the effect for four orbiting sparks around a moby: three fx_billboard glows above it, then
  * each spark rises and falls with random height, spin and angle, linked to the moby by
- * func_L03_00398EF0. */
-void func_L03_00398B18(void *arg) {
+ * `draw_lightning_bolt`. */
+void challenge_spawner_draw(void *arg) {
     A_0039A1F8 *a = arg;
-    S_0039A1F8 *s = a->p68;
+    ChallengeSpawnerArcVars *s = a->p68;
     vu0_v4 pos;
     int i;
     pos = a->pos;
@@ -30,7 +31,7 @@ void func_L03_00398B18(void *arg) {
     func_003D3FA0(&pos, 0x31, 0x80802020, 1, 1.0f, 0.0f, func_0037E2A8());
     func_003D3FA0(&pos, 0x2C, 0xA0A0A0A0, 1, 0.2f, 0.0f, func_0037E2A8());
     for (i = 0; i < 4; i++) {
-        E_0039A1F8 *e = &s->e[i];
+        ChallengeSpawnerArc *e = &s->e[i];
         vu0_v4 w;
         vu0_v4 v;
         if (((s->b80 >> i) ^ 1) & 1) {
@@ -56,9 +57,9 @@ void func_L03_00398B18(void *arg) {
             v.z = e->h;
             w = v;
             vec_add_ab(&w, &w, &pos);
-            func_L03_00398EF0(&pos, &w);
+            draw_lightning_bolt(&pos, &w);
         }
     }
-    if (s->b80 != 0) func_L03_00398DE8(a);
+    if (s->b80 != 0) challenge_spawner_draw_floor_bolts(a);
 }
 /* localdecomp:end func_L03_00398B18 */

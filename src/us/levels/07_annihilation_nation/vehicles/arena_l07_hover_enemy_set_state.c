@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003BCB10 (src/levels/07_annihilation_nation/L07_003BB360.c) */
 /* localdecomp:start func_L07_003BB200 */
 extern void func_003BE4F0(u8 *, s32, s32, s32);
-extern void func_L01_00441FB8(u8 *, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
 
 /* Switches a moby to the given state: first blends to anim 0 (states 1-10), anim 1 (state 11) or
  * anim 3 (states 12-14) when not already playing it, then calls moby_set_state. */
-void func_L07_003BB200(u8 *obj, s32 state) {
+void arena_l07_hover_enemy_set_state(u8 *obj, s32 state) {
     switch (state) {
     case 1:
     case 2:
@@ -40,6 +42,6 @@ void func_L07_003BB200(u8 *obj, s32 state) {
         }
         break;
     }
-    func_L01_00441FB8(obj, state, -1);
+    moby_set_state(obj, state, -1);
 }
 /* localdecomp:end func_L07_003BB200 */

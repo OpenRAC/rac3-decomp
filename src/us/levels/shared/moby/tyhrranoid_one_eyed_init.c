@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00352E60 (src/levels/shared/L01_003500B8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -7,19 +9,19 @@ typedef struct {
     s32 x2E8;
     u8 pad2EC[0x2F8 - 0x2EC];
     s32 x2F8;
-} V_00352B58;
+} TyhrranoidGroupVars;
 typedef struct {
     u8 pad0[33];
     u8 x21;
     u8 pad22[104 - 34];
-    V_00352B58 *x68;
+    TyhrranoidGroupVars *x68;
     u8 pad6C[170 - 108];
     s16 xAA;
-} M_00352B58;
+} TyhrranoidGroupMember;
 typedef struct {
     void (*f0)(u8 *);
     void (*f4)(u8 *);
-} Cls_00352C58;
+} Class19E1Interface;
 
 typedef struct S_351E18o {
     u8 pad0[0x10];
@@ -61,20 +63,20 @@ typedef struct {
     u8 pad9C[0x0E];
     s16 xAA;
     u8 padAC[0x54];
-} E_00352E60;
+} TyhrranoidHelperMoby;
 extern s32 func_0037E208(s32, s32);
 extern s32 func_0037E1D8(s32);
 extern f32 func_0037E250(f32, f32);
-extern void func_L01_00455F28(u8 *, u8 *, s32, u8 *);
-extern f32 func_L01_00440918(f32, f32);
-extern void func_L01_00458A70(u8 *, f32, f32, f32, f32);
-extern Cls_00352C58 *func_L01_00438468(s32, s32);
+extern void path_node_collect(u8 *, u8 *, s32, u8 *);
+extern f32 rand_range_signed(f32, f32);
+extern void walker_set_params(u8 *, f32, f32, f32, f32);
+extern Class19E1Interface *class_vtable_get_kind0(s32, s32);
 extern void func_003BE4F0(u8 *, s32, s32, s32);
-extern void func_L01_00441FB8(u8 *, s32, s32);
-extern void func_L01_004A6DF8(u8 *, s32);
-extern s32 D_001D545C;
-extern u8 *D_L01_001E009C;
-extern u8 *D_L01_001E00A0;
+extern void moby_set_state(u8 *, s32, s32);
+extern void moby_sounds_stop(u8 *, s32);
+extern s32 level_current_us;
+extern u8 *moby_array_base_veldin_us;
+extern u8 *moby_array_end_veldin_us;
 
 typedef struct {
     u8 pad0[0x17C];
@@ -86,17 +88,17 @@ typedef struct {
     s16 h1AA;
     u8 pad1AC[0x2C];
     u8 b1D8, b1D9, b1DA, b1DB;
-} T_00352E60;
+} TyhrranoidMoveSettings;
 
-s32 func_L01_00352328(S_351E18m *m) {
+s32 tyhrranoid_one_eyed_init(S_351E18m *m) {
     u8 *obj = (u8 *)m;
     u8 *p = *(u8 **)(obj + 0x68);
-    T_00352E60 *state = (T_00352E60 *)p;
-    E_00352E60 *e;
+    TyhrranoidMoveSettings *state = (TyhrranoidMoveSettings *)p;
+    TyhrranoidHelperMoby *e;
     s32 i;
     s32 k;
     f32 a, b, r;
-    Cls_00352C58 *t;
+    Class19E1Interface *t;
     u8 **w;
     u8 *c1;
     u8 *c2;
@@ -116,28 +118,28 @@ s32 func_L01_00352328(S_351E18m *m) {
     for (k = 7; k >= 0; k--) {
         w[k] = 0;
     }
-    for (e = (E_00352E60 *)D_L01_001E009C; (u8 *)e < D_L01_001E00A0; e++) {
+    for (e = (TyhrranoidHelperMoby *)moby_array_base_veldin_us; (u8 *)e < moby_array_end_veldin_us; e++) {
         if (e->xAA == 0x1BAF || e->xAA == 0x1BBE || e->xAA == 0x1E8D) {
             w[i] = (u8 *)e;
             e->x98 = 0;
             e->x34 = (e->x34 | 0x41) & 0xEFFF;
-            func_L01_004A6DF8((u8 *)e, 1);
+            moby_sounds_stop((u8 *)e, 1);
             i++;
             if (i >= 8) {
                 break;
             }
         }
     }
-    if (*(s32 *)(p + 0x240) != 0 && D_001D545C == 1) {
-        *(s32 *)(p + 0x478) = D_001D545C;
+    if (*(s32 *)(p + 0x240) != 0 && level_current_us == 1) {
+        *(s32 *)(p + 0x478) = level_current_us;
     } else {
         *(s32 *)(p + 0x478) = 0;
     }
     *(s32 *)(p + 0x3E8) = 0;
-    func_L01_00455F28(obj, c1, 12, c2);
+    path_node_collect(obj, c1, 12, c2);
     *(u128_00352E60 *)(p + 0x2F0) = *(u128_00352E60 *)(obj + 0x10);
     *(u128_00352E60 *)(p + 0x310) = *(u128_00352E60 *)(obj + 0x10);
-    *(f32 *)(p + 0x308) = func_L01_00440918(0.0f, 15.0f) * 0.01745329238474369f;
+    *(f32 *)(p + 0x308) = rand_range_signed(0.0f, 15.0f) * 0.01745329238474369f;
     p[0x170] = 0x10;
     p[0x1A8] = 4;
     *(f32 *)(p + 0x190) = 0.5f;
@@ -164,7 +166,7 @@ s32 func_L01_00352328(S_351E18m *m) {
     state->b1D9 = 0;
     state->b1A9 = 1;
     state->f1A0 = m->x18 - 10.0f;
-    if (D_001D545C == 12) {
+    if (level_current_us == 12) {
         state->h1AA = 0x280B;
     }
     b = 0.5f;
@@ -176,7 +178,7 @@ s32 func_L01_00352328(S_351E18m *m) {
     *(f32 *)(p + 0x80) = 1.39626336f;
     *(f32 *)(p + 0xA0) = 0.34906584f;
     *(f32 *)(p + 0x9C) = 0.00138888892f;
-    func_L01_00458A70(obj, 0.00333333341f, 0.0666666701f, 0.00349065871f, 0.104719765f);
+    walker_set_params(obj, 0.00333333341f, 0.0666666701f, 0.00349065871f, 0.104719765f);
     p[0x58] = 0x14;
     p[0x5A] = 0xE;
     if (*(s16 *)(p + 0x34) == 0) {
@@ -204,7 +206,7 @@ s32 func_L01_00352328(S_351E18m *m) {
     if (*(s32 *)(p + 0x240) != 0) {
         obj[0x62] = 0;
     }
-    if (D_001D545C == 1) {
+    if (level_current_us == 1) {
         s32 h = *(s16 *)(obj + 0xB2);
         if (h == 10) {
             obj[0x62] = 0;
@@ -213,7 +215,7 @@ s32 func_L01_00352328(S_351E18m *m) {
         }
     }
     if (*(s32 *)(p + 0x240) > 0) {
-        t = func_L01_00438468(0x19E1, 0x6C);
+        t = class_vtable_get_kind0(0x19E1, 0x6C);
         *(s32 *)(p + 0x240) = -1;
         if (obj[0x43] != 0) {
             func_003BE4F0(obj, 0, 0, 0);
@@ -225,23 +227,23 @@ s32 func_L01_00352328(S_351E18m *m) {
         if (obj[0x43] != 0) {
             func_003BE4F0(obj, 0, 0, 0);
         }
-        func_L01_00441FB8(obj, 0x12, 7);
+        moby_set_state(obj, 0x12, 7);
         *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
         *(s32 *)(obj + 0x98) = 0;
-        func_L01_004A6DF8(obj, 1);
+        moby_sounds_stop(obj, 1);
         *(s16 *)(p + 0x2E6) = 0xF;
     } else if (*(s16 *)(p + 0x344) != 0) {
-        func_L01_00441FB8(obj, 0x12, 7);
+        moby_set_state(obj, 0x12, 7);
         *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
         *(s32 *)(obj + 0x98) = 0;
-        func_L01_004A6DF8(obj, 1);
+        moby_sounds_stop(obj, 1);
     } else if (*(s32 *)(p + 0x334) != -1) {
-        func_L01_00441FB8(obj, 1, 0);
+        moby_set_state(obj, 1, 0);
         if (obj[0x43] != 0) {
             func_003BE4F0(obj, 0, func_0037E208(0, 10), 0);
         }
     } else {
-        func_L01_00441FB8(obj, 4, 1);
+        moby_set_state(obj, 4, 1);
         if (obj[0x43] != 3) {
             func_003BE4F0(obj, 3, func_0037E208(0, 10), 0);
         }
@@ -250,7 +252,7 @@ s32 func_L01_00352328(S_351E18m *m) {
             if (obj[0x43] != 2) {
                 func_003BE4F0(obj, 2, x << 1, 0);
             }
-            func_L01_00441FB8(obj, 2, -1);
+            moby_set_state(obj, 2, -1);
         }
     }
     return 0;

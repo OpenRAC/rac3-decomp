@@ -1,114 +1,118 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005D6508 */
 __asm__(".extern D_L39_002412DC, 16");
-typedef struct { u8 p0[4]; s32 f4; } O_005D6508;
-extern O_005D6508 D_L39_0024CD50 __attribute__((section(".data")));
-extern u8 D_L39_00296F80[];
-extern u8 D_L39_00296B80[];
-extern s32 D_L39_002412DC;
+typedef struct { u8 p0[4]; s32 f4; } MpGuiManagerHeader;
+extern MpGuiManagerHeader mp_gui_manager __attribute__((section(".data")));
+extern u8 mp_gui_pool_small_memory[];
+extern u8 mp_gui_pool_large_memory[];
+extern s32 current_level_mp;
 extern u8 D_001A46D4[];
-extern void func_L01_00430110(s32);
-extern void func_003E9470(void);
-extern void func_003E72B8(s32);
-extern void *func_003E6C08(void);
-extern s32 *func_003B2DC8(s32);
-extern s32 func_003E5AA0(void *, u32);
-extern s32 func_003E6CD8(void *, u32, s32);
-extern s32 func_003B42C0(void);
-extern s32 func_003B42F8(s32);
-extern s32 func_003B4380(void);
-extern s32 func_003B43B0(s32);
-extern void func_003E69B0(void *, s32, s32);
-extern s32 func_003E6D10(void *, s32, s32, void *, s32);
-extern void func_003E6E10(void *, s32);
-extern void func_L39_005D6730(void);
+extern void map_reveal_set_disabled(s32);
+extern void gui_handlers_register(void);
+extern void gui_screen_metrics_setup(s32);
+extern void *gui_manager_init(void);
+extern s32 *gui_context_get(s32);
+extern s32 gui_page_init(void *, u32);
+extern s32 gui_manager_add_page(void *, u32, s32);
+extern s32 icon_source_get(void);
+extern s32 image_loader_get(s32);
+extern s32 image_source_get(void);
+extern s32 image_unpacker_get(s32);
+extern void gui_manager_set_image_source(void *, s32, s32);
+extern s32 gui_manager_init_pool(void *, s32, s32, void *, s32);
+extern void gui_manager_select_page(void *, s32);
+extern void mp_gui_screens_reopen(void);
 
 /* Sets up the multiplayer GUI: registers the element types, creates five contexts and their
-   buffer objects and allocates two pools. When the current level is 39 and D_L39_002412DC is
-   not, it then calls func_L39_005D6730. Returns 1 if both pools were made. */
-s32 func_L39_005D6508(void) {
+   buffer objects and allocates two pools. When the current level is 39 and `current_level_mp` is
+   not, it then calls `mp_gui_screens_reopen`. Returns 1 if both pools were made. */
+s32 mp_gui_setup(void) {
     s32 ok = 1;
     void *obj;
     s32 i;
 
-    func_L01_00430110(1);
-    func_003E9470();
-    func_003E72B8(1);
-    func_003E6C08();
-    if (D_L39_0024CD50.f4 != 0) {
-        obj = &D_L39_0024CD50;
+    map_reveal_set_disabled(1);
+    gui_handlers_register();
+    gui_screen_metrics_setup(1);
+    gui_manager_init();
+    if (mp_gui_manager.f4 != 0) {
+        obj = &mp_gui_manager;
     } else {
-        obj = func_003E6C08();
+        obj = gui_manager_init();
     }
     for (i = 0; i < 5; i++) {
-        func_003E5AA0(func_003B2DC8(i), i);
-        func_003E6CD8(obj, i, (s32)func_003B2DC8(i));
+        gui_page_init(gui_context_get(i), i);
+        gui_manager_add_page(obj, i, (s32)gui_context_get(i));
     }
-    func_003E69B0(obj, 0, func_003B42C0());
-    func_003E69B0(obj, 1, func_003B42F8(0));
-    func_003E69B0(obj, 2, func_003B42F8(1));
-    func_003E69B0(obj, 3, func_003B42F8(2));
-    func_003E69B0(obj, 4, func_003B42F8(3));
-    func_003E69B0(obj, 5, func_003B4380());
-    func_003E69B0(obj, 6, func_003B43B0(0));
-    func_003E69B0(obj, 7, func_003B43B0(1));
-    func_003E69B0(obj, 8, func_003B43B0(1));
-    func_003E69B0(obj, 9, func_003B43B0(1));
-    ok = (ok != 0) & (func_003E6D10(obj, 0, 0x400, D_L39_00296F80, 0x10) != 0);
-    ok = (ok != 0) & (func_003E6D10(obj, 1, 0x1E800, D_L39_00296B80, 0x64) != 0);
-    func_003E6E10(obj, 0);
-    if (D_L39_002412DC != 0x27 && D_001A46D4[0] == 0x27) {
-        func_L39_005D6730();
+    gui_manager_set_image_source(obj, 0, icon_source_get());
+    gui_manager_set_image_source(obj, 1, image_loader_get(0));
+    gui_manager_set_image_source(obj, 2, image_loader_get(1));
+    gui_manager_set_image_source(obj, 3, image_loader_get(2));
+    gui_manager_set_image_source(obj, 4, image_loader_get(3));
+    gui_manager_set_image_source(obj, 5, image_source_get());
+    gui_manager_set_image_source(obj, 6, image_unpacker_get(0));
+    gui_manager_set_image_source(obj, 7, image_unpacker_get(1));
+    gui_manager_set_image_source(obj, 8, image_unpacker_get(1));
+    gui_manager_set_image_source(obj, 9, image_unpacker_get(1));
+    ok = (ok != 0) & (gui_manager_init_pool(obj, 0, 0x400, mp_gui_pool_small_memory, 0x10) != 0);
+    ok = (ok != 0) & (gui_manager_init_pool(obj, 1, 0x1E800, mp_gui_pool_large_memory, 0x64) != 0);
+    gui_manager_select_page(obj, 0);
+    if (current_level_mp != 0x27 && D_001A46D4[0] == 0x27) {
+        mp_gui_screens_reopen();
     }
     return ok;
 }
 /* localdecomp:end func_L39_005D6508 */
 
 /* localdecomp:start func_L39_005D6730 */
-extern s32 *D_L39_00241120;
+extern s32 *mp_local_player_count;
 __asm__(".extern D_L39_00241120, 16");
-extern s32 func_L39_005D9730(s32);
-extern s32 func_003E6FE0(s32);
-extern s32 *func_L01_0047C4A8(s32);
-extern void func_003E82F8(s32);
-extern s32 func_003E8440(s32);
-extern void *func_L39_005DED68(s32);
-extern s32 func_L01_00479578(s32);
-extern s32 func_L01_0047B638(s32);
-extern s32 func_L39_005E1ED0(s32);
-extern s32 func_L01_0047C368(s32);
-extern s32 func_L39_005E0310(s32);
-extern void func_L39_005D6468(s32, s32);
+extern s32 mp_match_hud_screen(s32);
+extern s32 gui_screen_reset_state(s32);
+extern s32 *hud_gauges_screen(s32);
+extern void gui_context_select(s32);
+extern s32 gui_screen_open(s32);
+extern void *mp_splitscreen_filler_screen_get(s32);
+extern s32 hud_bolts_screen(s32);
+extern s32 hud_health_screen(s32);
+extern s32 mp_radar_screen_get(s32);
+extern s32 hud_weapon_screen(s32);
+extern s32 mp_scoreboard_screen_get(s32);
+extern void mp_player_menu_open_set(s32, s32);
 
-/* Runs func_003E6FE0 and then func_003E8440 on the multiplayer screen records, the shared ones
+/* Runs `gui_screen_reset_state` and then `gui_screen_open` on the multiplayer screen records, the shared ones
    and those of each local player, selecting each player's GUI context in turn (probably
-   resetting and re-registering the screens). Also clears each player's byte in D_L39_002435E0. */
-void func_L39_005D6730(void) {
+   resetting and re-registering the screens). Also clears each player's byte in `mp_player_menu_open`. */
+void mp_gui_screens_reopen(void) {
     s32 i;
     s32 shared_context;
 
-    shared_context = (*D_L39_00241120 < 2) ? 0 : 4;
-    func_003E6FE0(func_L39_005D9730(0));
-    func_003E6FE0(func_L01_0047C4A8(0));
-    func_003E82F8(shared_context);
-    func_003E8440(func_L39_005D9730(0));
-    func_003E8440(func_L01_0047C4A8(0));
-    func_003E8440(func_L39_005DED68(0));
-    for (i = 0; i < *D_L39_00241120; i++) {
-        func_003E6FE0(func_L01_00479578(i));
-        func_003E6FE0(func_L01_0047B638(i));
-        func_003E6FE0(func_L39_005E1ED0(i));
-        func_003E6FE0(func_L01_0047C368(i));
-        func_003E6FE0(func_L39_005E0310(i));
-        func_L39_005D6468(i, 0);
-        func_003E82F8(i);
-        func_003E8440(func_L01_00479578(i));
-        func_003E8440(func_L01_0047B638(i));
-        func_003E8440(func_L39_005E1ED0(i));
-        func_003E8440(func_L01_0047C368(i));
-        func_003E8440(func_L39_005E0310(i));
+    shared_context = (*mp_local_player_count < 2) ? 0 : 4;
+    gui_screen_reset_state(mp_match_hud_screen(0));
+    gui_screen_reset_state(hud_gauges_screen(0));
+    gui_context_select(shared_context);
+    gui_screen_open(mp_match_hud_screen(0));
+    gui_screen_open(hud_gauges_screen(0));
+    gui_screen_open(mp_splitscreen_filler_screen_get(0));
+    for (i = 0; i < *mp_local_player_count; i++) {
+        gui_screen_reset_state(hud_bolts_screen(i));
+        gui_screen_reset_state(hud_health_screen(i));
+        gui_screen_reset_state(mp_radar_screen_get(i));
+        gui_screen_reset_state(hud_weapon_screen(i));
+        gui_screen_reset_state(mp_scoreboard_screen_get(i));
+        mp_player_menu_open_set(i, 0);
+        gui_context_select(i);
+        gui_screen_open(hud_bolts_screen(i));
+        gui_screen_open(hud_health_screen(i));
+        gui_screen_open(mp_radar_screen_get(i));
+        gui_screen_open(hud_weapon_screen(i));
+        gui_screen_open(mp_scoreboard_screen_get(i));
     }
-    func_003E82F8(0);
+    gui_context_select(0);
 }
 /* localdecomp:end func_L39_005D6730 */

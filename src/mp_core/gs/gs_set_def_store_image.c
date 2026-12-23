@@ -17,10 +17,10 @@ typedef struct {
     unsigned long registerCount : 4;
     unsigned long firstRegister : 4;
     unsigned long otherRegisters : 60;
-} GifTag_12C9A0;
+} GifTag;
 typedef struct {
     u32 vifCommands[4];
-    GifTag_12C9A0 tag;
+    GifTag tag;
     long bitbltbuf;
     long bitbltbufaddr;
     long trxpos;
@@ -31,12 +31,12 @@ typedef struct {
     long finishaddr;
     long trxdir;
     long trxdiraddr;
-} ReadbackPacket_12CB88;
+} GsStoreImagePacket;
 
 /* sce_gs_set_def_store_image: Build a GS readback packet for the source base, bufferWidth and
  * format. Select the width by height rectangle at x and y. Return the packet length of seven
  * quadwords. */
-int sce_gs_set_def_store_image(ReadbackPacket_12CB88 *packet, short basePage, short bufferWidth, short format, short x, short y, short width, short height)
+int sce_gs_set_def_store_image(GsStoreImagePacket *packet, short basePage, short bufferWidth, short format, short x, short y, short width, short height)
 {
     packet->vifCommands[0] = 0;
     packet->finish = 0;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006DB948 (src/levels/39_multiplayer_menu/L39_006D9FD8.c) */
 /* localdecomp:start func_L39_006D8DF0 */
@@ -18,14 +20,14 @@ typedef struct L_006DB948 {
     E_006DB948 **items;
 } L_006DB948;
 
-typedef struct G_006DB948 { u8 pad[0x78]; s32 f78; } G_006DB948;
-extern G_006DB948 D_001A5E50_006D8DF0;
-extern u8 D_L39_0024A048[];
+typedef struct AutoPickRecord57 { u8 pad[0x78]; s32 f78; } AutoPickRecord57;
+extern AutoPickRecord57 D_001A5E50_006D8DF0;
+extern u8 mp_channel_number_format_us[];
 s32 func_00120884(void *);
-s32 func_001200E0(void *, void *, s32 *);
-s32 func_L39_006D9388();
+s32 sceTtyHandler(void *, void *, s32 *);
+s32 mp_channel_get_or_create();
 
-s32 func_L39_006D8DF0(u8 *obj, s32 arg1, s32 *out, s32 target, s32 mode) {
+s32 mp_channel_auto_pick_us(u8 *obj, s32 arg1, s32 *out, s32 target, s32 mode) {
     s32 result = 0;
     L_006DB948 *list;
 
@@ -56,7 +58,7 @@ s32 func_L39_006D8DF0(u8 *obj, s32 arg1, s32 *out, s32 target, s32 mode) {
                             n = 0;
                             goto have;
                         }
-                        func_001200E0(e->f47, D_L39_0024A048, &num);
+                        sceTtyHandler(e->f47, mp_channel_number_format_us, &num);
                     }
                     n = num;
                 have:
@@ -97,46 +99,46 @@ s32 func_L39_006D8DF0(u8 *obj, s32 arg1, s32 *out, s32 target, s32 mode) {
             }
             if (target != -1) {
                 if (sel != -1) {
-                    result = func_L39_006D7B28((void *)obj, sel, 0);
+                    result = mp_channel_join_us((void *)obj, sel, 0);
                     if (result) {
                         *out = sel;
                     }
                 }
             } else if (found) {
-                result = func_L39_006D7B28((void *)obj, D_001A5E50_006D8DF0.f78, 0);
+                result = mp_channel_join_us((void *)obj, D_001A5E50_006D8DF0.f78, 0);
                 if (result) {
                     *out = D_001A5E50_006D8DF0.f78;
                 }
             } else if (best0 != -1) {
-                result = func_L39_006D7B28((void *)obj, best0, 0);
+                result = mp_channel_join_us((void *)obj, best0, 0);
                 if (result) {
                     *out = best0;
                 }
             } else if (best1 != -1) {
-                result = func_L39_006D7B28((void *)obj, best1, 0);
+                result = mp_channel_join_us((void *)obj, best1, 0);
                 if (result) {
                     *out = best1;
                 }
             } else if (list->count >= 256 && best2 != -1) {
-                result = func_L39_006D7B28((void *)obj, best2, 0);
+                result = mp_channel_join_us((void *)obj, best2, 0);
                 if (result) {
                     *out = best2;
                 }
             } else if (any != -1) {
-                result = func_L39_006D7B28((void *)obj, any, 0);
+                result = mp_channel_join_us((void *)obj, any, 0);
                 if (result) {
                     *out = any;
                 }
             } else {
-                result = func_L39_006D9388(obj, arg1, out);
+                result = mp_channel_get_or_create(obj, arg1, out);
                 if (result != 0 || *(s32 *)(obj + 0xDC) == -0x3CE) {
-                    result = func_L39_006D7B28((void *)obj, *out, 0);
+                    result = mp_channel_join_us((void *)obj, *out, 0);
                 }
             }
         } else {
-            result = func_L39_006D9388(obj, arg1, out);
+            result = mp_channel_get_or_create(obj, arg1, out);
             if (result != 0 || *(s32 *)(obj + 0xDC) == -0x3CE) {
-                result = func_L39_006D7B28((void *)obj, *out, 0);
+                result = mp_channel_join_us((void *)obj, *out, 0);
             }
         }
     }

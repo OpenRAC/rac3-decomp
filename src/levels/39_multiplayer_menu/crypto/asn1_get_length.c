@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004F9F38 */
 /* asn1_get_length: Reads a DER length: 0x80 means indefinite (the flag in indefinite is set), a
@@ -6,7 +7,7 @@
    in/out read pointer, length_out receives the length and bytes_left is the number of bytes
    available. Returns 1 on success and 0 when the data is too short or the length is negative or
    too wide. */
-s32 func_L39_004F9F38(u8 **pp, s32 *indefinite, long *length_out, s32 bytes_left) {
+s32 asn1_get_length(u8 **pp, s32 *indefinite, long *length_out, s32 bytes_left) {
     u8 *cursor;
     long value;
     s32 byte_count;

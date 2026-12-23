@@ -43,41 +43,41 @@ typedef struct StreamFile_00118720 {
 extern s32 func_0011A8A0(StreamFile_00118720 *);
 typedef __builtin_va_list va_list_001226D0;
 extern s32 func_001227D0_00122718(FormatFile_118838 *, const char *, va_list_001226D0);
-typedef struct FormatBuffer_0011C050 {
+typedef struct StdioBuffer {
     u8 *start;
     int capacity;
-} FormatBuffer_0011C050;
-typedef struct FormatStream_0011C050 {
+} StdioBuffer;
+typedef struct StdioStream {
     u8 *cursor;
     int unread;
     int space;
     short mode;
     short descriptor;
-    FormatBuffer_0011C050 buffer;
+    StdioBuffer buffer;
     int lineLimit;
     void *userData;
     int (*readFn)();
     int (*writeFn)();
     int (*seekFn)();
     int (*closeFn)();
-    FormatBuffer_0011C050 pushback;
+    StdioBuffer pushback;
     u8 *savedPosition;
     int savedCount;
     u8 pushbackBytes[3];
     u8 singleByte[1];
-    FormatBuffer_0011C050 lineBuffer;
+    StdioBuffer lineBuffer;
     int blockSize;
     int position;
     StreamContext_00118720 *context;
-} FormatStream_0011C050;
+} StdioStream;
 
 /* integer_format_buffered: Give unbuffered output a temporary 1024 byte stream while printing
  * format with arguments. Return the character count or -1 on failure. */
 s32 integer_format_buffered(FormatFile_118838 *output, const char *format, va_list_001226D0 arguments)
 {
-    FormatStream_0011C050 *stream = (FormatStream_0011C050 *)output;
+    StdioStream *stream = (StdioStream *)output;
     s32 count;
-    FormatStream_0011C050 temporary;
+    StdioStream temporary;
     u8 buffer[1024];
 
     temporary.context = stream->context;
@@ -121,7 +121,7 @@ s32 func_001227D0(FormatFile_118838 *stream, const char *format, va_list_001227D
 }
 /* localdecomp:end func_001227D0 */
 
-typedef __builtin_va_list va_list_11AF48;
+typedef __builtin_va_list PrintfArgList;
 extern void *mp_libc_context[];
 extern s32 mp_multibyte_limit[];
 extern s32 stdio_prepare_write(OutputStream_118E78 *);
@@ -140,7 +140,7 @@ extern char mp_integer_base_error[];
 /* integer_format_r: Format integers, pointers, characters and strings from arguments onto
  * stream in context. Follow formatString and return the character count or -1 on stream
  * error. */
-s32 integer_format_r(void *context, FormatFile_118838 *stream, const char *formatString, va_list_11AF48 arguments)
+s32 integer_format_r(void *context, FormatFile_118838 *stream, const char *formatString, PrintfArgList arguments)
 {
     extern s32 mbtowc_r();
     extern s32 func_00120884();

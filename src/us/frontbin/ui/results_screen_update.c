@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* Adapted from the PAL draft in nonmatching/frontbin/func_003C1728.c. */
 /* localdecomp:start func_U_003BC218 */
@@ -9,107 +10,107 @@ typedef struct {
     f32 f50;
     u8 pad54[0xC];
     u8 f60;
-} State_003BC218;
-extern State_003BC218 D_U_002CE0E0[];
-extern s32 D_U_001D90C4;
-extern f32 D_U_001D9074;
-extern u8 *D_001D52FC;
+} ResultsScreenPanel;
+extern ResultsScreenPanel results_screen_state_us[];
+extern s32 results_tally_sound_interval_us;
+extern f32 results_panel_angle_step_us;
+extern u8 *hero_pad_us;
 __asm__(".extern D_001D52FC, 16");
-extern void func_U_003B6368(s32);
-extern s32 func_U_00388398(void *);
-extern s32 func_U_003B8A20();
-extern void func_U_003B6488();
-extern s32 func_U_003B8E08(void);
-extern void func_U_003B6410(s32, f32);
-extern f32 func_U_00389380(f32, f32);
+extern void screen_sound_play(s32);
+extern s32 timer_tick(void *);
+extern s32 level_load_past_step_2();
+extern void screen_sound_banks_unload();
+extern s32 level_load_is_done(void);
+extern void screen_sound_set_volume(s32, f32);
+extern f32 angle_add(f32, f32);
 
-s32 func_U_003BC218(void)
+s32 results_screen_update_us(void)
 {
     s32 done = 0;
 
-    if (D_U_002CE0E0->f60 == 0) {
-        func_U_003B6368(2);
-        D_U_002CE0E0->f60 = 1;
+    if (results_screen_state_us->f60 == 0) {
+        screen_sound_play(2);
+        results_screen_state_us->f60 = 1;
     }
-    if (D_U_002CE0E0->f40) {
-        switch (D_U_002CE0E0->f48) {
+    if (results_screen_state_us->f40) {
+        switch (results_screen_state_us->f48) {
         case 0:
-            D_U_002CE0E0->f30 = 1.0f - (f32)D_U_002CE0E0->f4C / 60.0f;
-            if (func_U_00388398(&D_U_002CE0E0->f4C)) {
-                D_U_002CE0E0->f48 = 1;
-                D_U_002CE0E0->f4C = 90;
+            results_screen_state_us->f30 = 1.0f - (f32)results_screen_state_us->f4C / 60.0f;
+            if (timer_tick(&results_screen_state_us->f4C)) {
+                results_screen_state_us->f48 = 1;
+                results_screen_state_us->f4C = 90;
             }
             break;
         case 1:
-            if (func_U_00388398(&D_U_002CE0E0->f4C)) {
-                D_U_002CE0E0->f48 = 2;
-                D_U_002CE0E0->f4C = D_U_002CE0E0->f34 * 4;
+            if (timer_tick(&results_screen_state_us->f4C)) {
+                results_screen_state_us->f48 = 2;
+                results_screen_state_us->f4C = results_screen_state_us->f34 * 4;
             }
             break;
         case 2:
-            D_U_002CE0E0->f30 = 1.0f;
-            if ((D_U_002CE0E0->f34 * 4 - D_U_002CE0E0->f4C) % D_U_001D90C4 == 0) {
-                func_U_003B6368(0);
+            results_screen_state_us->f30 = 1.0f;
+            if ((results_screen_state_us->f34 * 4 - results_screen_state_us->f4C) % results_tally_sound_interval_us == 0) {
+                screen_sound_play(0);
             }
-            if (func_U_00388398(&D_U_002CE0E0->f4C)) {
-                D_U_002CE0E0->f48 = 3;
-                D_U_002CE0E0->f4C = 90;
-                func_U_003B6368(1);
+            if (timer_tick(&results_screen_state_us->f4C)) {
+                results_screen_state_us->f48 = 3;
+                results_screen_state_us->f4C = 90;
+                screen_sound_play(1);
             }
             break;
         case 3:
-            D_U_002CE0E0->f30 = 1.0f;
-            if (func_U_00388398(&D_U_002CE0E0->f4C)) {
-                D_U_002CE0E0->f48 = 4;
-                D_U_002CE0E0->f4C = 120;
+            results_screen_state_us->f30 = 1.0f;
+            if (timer_tick(&results_screen_state_us->f4C)) {
+                results_screen_state_us->f48 = 4;
+                results_screen_state_us->f4C = 120;
             }
-            if (*(u32 *)(D_001D52FC + 0x1C4) & 0x40) {
-                D_U_002CE0E0->f4C = 0;
+            if (*(u32 *)(hero_pad_us + 0x1C4) & 0x40) {
+                results_screen_state_us->f4C = 0;
             }
             break;
         case 4:
-            if (func_U_003B8A20()) {
-                func_U_003B6488();
+            if (level_load_past_step_2()) {
+                screen_sound_banks_unload();
             }
-            if (func_U_003B8E08()) {
-                if (func_U_00388398(&D_U_002CE0E0->f4C)) {
-                    D_U_002CE0E0->f48 = 5;
-                    D_U_002CE0E0->f4C = 60;
+            if (level_load_is_done()) {
+                if (timer_tick(&results_screen_state_us->f4C)) {
+                    results_screen_state_us->f48 = 5;
+                    results_screen_state_us->f4C = 60;
                 }
             }
             break;
         case 5:
-            done = (func_U_00388398(&D_U_002CE0E0->f4C) == 1);
-            D_U_002CE0E0->f30 = (f32)D_U_002CE0E0->f4C / 60.0f;
-            func_U_003B6410(2, D_U_002CE0E0->f30);
+            done = (timer_tick(&results_screen_state_us->f4C) == 1);
+            results_screen_state_us->f30 = (f32)results_screen_state_us->f4C / 60.0f;
+            screen_sound_set_volume(2, results_screen_state_us->f30);
             break;
         }
     } else {
-        switch (D_U_002CE0E0->f48) {
+        switch (results_screen_state_us->f48) {
         case 0:
-            D_U_002CE0E0->f30 = 1.0f - (f32)D_U_002CE0E0->f4C / 60.0f;
-            if (func_U_00388398(&D_U_002CE0E0->f4C)) {
-                D_U_002CE0E0->f48 = 1;
-                D_U_002CE0E0->f4C = 120;
+            results_screen_state_us->f30 = 1.0f - (f32)results_screen_state_us->f4C / 60.0f;
+            if (timer_tick(&results_screen_state_us->f4C)) {
+                results_screen_state_us->f48 = 1;
+                results_screen_state_us->f4C = 120;
             }
             break;
         case 1:
-            D_U_002CE0E0->f30 = 1.0f;
-            if (func_U_003B8E08()) {
-                if (func_U_00388398(&D_U_002CE0E0->f4C)) {
-                    D_U_002CE0E0->f48 = 2;
-                    D_U_002CE0E0->f4C = 60;
+            results_screen_state_us->f30 = 1.0f;
+            if (level_load_is_done()) {
+                if (timer_tick(&results_screen_state_us->f4C)) {
+                    results_screen_state_us->f48 = 2;
+                    results_screen_state_us->f4C = 60;
                 }
             }
             break;
         case 2:
-            if (func_U_00388398(&D_U_002CE0E0->f4C) == 1) {
+            if (timer_tick(&results_screen_state_us->f4C) == 1) {
                 done = 1;
             }
-            D_U_002CE0E0->f30 = (f32)D_U_002CE0E0->f4C / 60.0f;
+            results_screen_state_us->f30 = (f32)results_screen_state_us->f4C / 60.0f;
             break;
         }
-        D_U_002CE0E0->f50 = func_U_00389380(D_U_002CE0E0->f50, D_U_001D9074);
+        results_screen_state_us->f50 = angle_add(results_screen_state_us->f50, results_panel_angle_step_us);
     }
     return done;
 }

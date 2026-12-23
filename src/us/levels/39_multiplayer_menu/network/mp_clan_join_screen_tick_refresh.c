@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* localdecomp:start func_L39_006933F0 */
 typedef struct {
@@ -9,7 +10,7 @@ typedef struct {
 
 /* Increments a counter in the state, and when it exceeds 900 resets it to 0 and sets an overflow
  * byte to 1. */
-void func_L39_006933F0(State_L39_006933F0 *state) {
+void mp_clan_join_screen_tick_refresh_us(State_L39_006933F0 *state) {
     s32 next = state->count + 1;
     state->count = next;
     if ((f32)next > 900.0f) {

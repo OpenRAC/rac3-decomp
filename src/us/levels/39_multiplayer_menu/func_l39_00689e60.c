@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* localdecomp:start func_L39_00689E60 */
 typedef struct {
@@ -22,7 +23,7 @@ typedef struct {
     s32 f338;
 } Menu_L39_00689E60;
 
-extern G_L39_00689E60 *D_L39_0024D860;
+extern G_L39_00689E60 *mp_lobby_context_us;
 extern G_L39_00689E60 *D_001E1FD0_sda;
 __asm__(".extern D_L39_0024D860, 16");
 __asm__(".extern D_L39_00247A74_00689E60, 16");
@@ -33,11 +34,11 @@ extern Rec_L39_00689E60 *func_L39_006D7138_00689E60(void *, u8 *);
 extern void func_0011D534(void *, s32, s32);
 extern void func_00120D28(void *, void *, s32);
 extern char *func_0037DF98(s32);
-extern void func_L39_00684930(void *, char *, void *, s32, s32, s32, s32);
-extern void func_L39_00686F20(void *, char *);
+extern void mp_menu_text_input(void *, char *, void *, s32, s32, s32, s32);
+extern void mp_menu_status_line_set(void *, char *);
 extern s32 func_L39_006CA3F8(void *, u8 *, void *);
-extern void func_L39_006DA8D8(void *);
-extern void func_L39_006CA198(void *);
+extern void mp_news_reset(void *);
+extern void mp_account_reset(void *);
 
 /* Probably handles one entry of a menu: looks up a record for entry idx, builds a name, and runs a
  * command whose outcome prints messages from text_get strings; returns 1 early when the record is
@@ -51,7 +52,7 @@ s32 func_L39_00689E60(Menu_L39_00689E60 *obj, s32 idx) {
     s32 ret;
 
     obj->f338++;
-    rec = func_L39_006D7138_00689E60(D_L39_0024D860->f48, entry);
+    rec = func_L39_006D7138_00689E60(mp_lobby_context_us->f48, entry);
     ok = 0;
     if (rec != 0) {
         ok = rec->f18 >= 0;
@@ -65,20 +66,20 @@ s32 func_L39_00689E60(Menu_L39_00689E60 *obj, s32 idx) {
     } else {
         void *p = D_L39_00247A74_00689E60;
 
-        func_L39_00684930(p, func_0037DF98(0x1183), local, 3, 0x11, 0, 0);
+        mp_menu_text_input(p, func_0037DF98(0x1183), local, 3, 0x11, 0, 0);
     }
-    func_L39_00686F20(obj, func_0037DF98(0xF73));
-    ret = func_L39_006CA3F8(D_L39_0024D860->f30, entry, local);
+    mp_menu_status_line_set(obj, func_0037DF98(0xF73));
+    ret = func_L39_006CA3F8(mp_lobby_context_us->f30, entry, local);
     if (ret == 0) {
         if (D_001E1FD0_sda->f30->f130 == -0x3D2) {
-            func_L39_00686F20(obj, func_0037DF98(0x12D0));
-            func_L39_006DA8D8(D_L39_0024D860->f54);
-            func_L39_006CA198(D_L39_0024D860->f30);
+            mp_menu_status_line_set(obj, func_0037DF98(0x12D0));
+            mp_news_reset(mp_lobby_context_us->f54);
+            mp_account_reset(mp_lobby_context_us->f30);
         } else {
-            func_L39_00686F20(obj, func_0037DF98(0xF75));
+            mp_menu_status_line_set(obj, func_0037DF98(0xF75));
         }
     } else {
-        func_L39_00686F20(obj, func_0037DF98(0xF74));
+        mp_menu_status_line_set(obj, func_0037DF98(0xF74));
     }
     obj->f338--;
     return ret;

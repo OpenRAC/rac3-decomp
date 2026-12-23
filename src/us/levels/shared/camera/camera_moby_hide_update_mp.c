@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00573580 (src/levels/shared/L39_00573580.c) */
 typedef struct {
     u8 pad0[0x1C];
     u8 *p1C;
     u8 pad20[0x20 - 0x20];
-} Slot_005732E0;
-extern Slot_005732E0 *D_L39_0024B950;
+} CameraModeRecordMp;
+extern CameraModeRecordMp *level_cameras_mp_us;
 extern void func_00388550(void *, void *, s32);
 
 /* localdecomp:start func_L39_00572858 */
-/* LOG: matches (instruction for instruction; only branch offsets differ) with --flags="-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division" plus a config/levels/divs_nops.txt row `func_L39_00572858 2 2` (retail has 2 nops before each div.s).
+/* LOG: matches (instruction for instruction; only branch offsets differ) with --flags="-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division" plus a config/levels/divs_nops.txt row ``camera_moby_hide_update_mp_us` 2 2` (retail has 2 nops before each div.s).
    Levers: D_B9D0 declared as an unsized sdata array (keeps the lhu decrement after the swc1), two float temps v/w (second block gets its own reg), o->h48++ before func_0037E568, struct-field store p->h34 |= 1. */
 typedef struct {
     u8 pad0[0x40];
@@ -20,7 +22,7 @@ typedef struct {
     s16 h84;
     u8 pad86[0x94 - 0x86];
     s32 w94;
-} Obj_00573580;
+} CameraMobyHideObjectMp;
 
 
 typedef struct {
@@ -28,7 +30,7 @@ typedef struct {
     s16 h44;
     s16 h46;
     u16 h48;
-} Sub_00573580;
+} CameraMobyHideVarsMp;
 
 typedef struct {
     u8 pad0[0x34];
@@ -36,25 +38,25 @@ typedef struct {
     u8 pad36[0xAA - 0x36];
     s16 hAA;
     u8 padAC[0x100 - 0xAC];
-} Ent_00573580;
+} CameraHiddenMobyViewMp;
 
-extern Ent_00573580 *D_L39_0024C05C;
-extern Ent_00573580 *D_L39_0024C064;
-extern f32 D_L39_0024BAD0[] __attribute__((section(".sdata")));
+extern CameraHiddenMobyViewMp *mp_moby_instances_us;
+extern CameraHiddenMobyViewMp *mp_moby_instances_last_us;
+extern f32 screen_fade_mp_us[] __attribute__((section(".sdata")));
 extern f32 func_00389380(f32, f32);
 extern void func_0037E568(s32, s32, s32, f32, f32, f32, f32);
 extern void func_00388BF0(void *, void *);
 extern void func_00388550(void *, void *, s32);
 
-void func_L39_00572858(Obj_00573580 *self) {
+void camera_moby_hide_update_mp_us(CameraMobyHideObjectMp *self) {
     f32 buf[16];
-    Sub_00573580 *o;
-    Ent_00573580 *p;
+    CameraMobyHideVarsMp *o;
+    CameraHiddenMobyViewMp *p;
     f32 v;
     f32 w;
     if (self->w94 > 0) return;
-    o = (Sub_00573580 *)D_L39_0024B950[self->h84].p1C;
-    for (p = D_L39_0024C05C; p < D_L39_0024C064; p++) {
+    o = (CameraMobyHideVarsMp *)level_cameras_mp_us[self->h84].p1C;
+    for (p = mp_moby_instances_us; p < mp_moby_instances_last_us; p++) {
         s16 h = p->hAA;
         if (h == 0x171C || h == 0x18CB || h == 0x18CC || h == 0x18CF || h == 0x18CD ||
             h == 0x1ADC || h == 0x16DB || h == 0x1CFC || h == 0x1E68 || h == 0x1E07 ||
@@ -75,14 +77,14 @@ void func_L39_00572858(Obj_00573580 *self) {
         v = (f32)o->h44 / 30.0f;
         if (v > 1.0f) v = 1.0f;
         if (v < 0.0f) v = 0.0f;
-        D_L39_0024BAD0[0] = v;
+        screen_fade_mp_us[0] = v;
         o->h44--;
     }
     if (o->h46 >= 0) {
         w = (f32)o->h46 / 30.0f;
         if (w > 1.0f) w = 1.0f;
         if (w < 0.0f) w = 0.0f;
-        D_L39_0024BAD0[0] = 1.0f - w;
+        screen_fade_mp_us[0] = 1.0f - w;
         o->h46--;
     }
     func_00388BF0(buf, self->f40);

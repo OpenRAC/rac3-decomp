@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003BE3A8 (src/levels/07_annihilation_nation/L07_003BCDD0.c) */
-extern void func_L07_003BCA60(void *, int);
+extern void arena_blade_enemy_set_state_us(void *, int);
 
 /* localdecomp:start func_L07_003BCA60 */
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Switches the moby to the animation that matches the given kind (1-17), blending over 8 frames
- * unless it is already playing, then calls func_L01_00441FB8 with the kind. */
-void func_L07_003BCA60(void *arg0, s32 kind) {
+ * unless it is already playing, then calls `moby_set_state` with the kind. */
+void arena_blade_enemy_set_state_us(void *arg0, s32 kind) {
     u8 *obj = (u8 *)arg0;
 
     switch (kind) {
@@ -86,6 +88,6 @@ void func_L07_003BCA60(void *arg0, s32 kind) {
         }
         break;
     }
-    func_L01_00441FB8(obj, kind, -1);
+    moby_set_state(obj, kind, -1);
 }
 /* localdecomp:end func_L07_003BCA60 */

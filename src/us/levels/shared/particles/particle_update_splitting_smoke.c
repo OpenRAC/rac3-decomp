@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004693D8 (src/levels/shared/L01_00465878.c). */
 #include "common.h"
 #include "structs/hero.h"
@@ -5,27 +7,27 @@
 /* localdecomp:start func_L01_00465D80 */
 #include "vu0.h"
 typedef struct { vu0_v4 v; f32 x10; s16 h14; s16 h16; u8 b18; u8 b19; u8 pad1A[2]; s32 x1C; } Motion_004693D8;
-typedef struct { u8 pad0[2]; u8 b2; u8 pad3; u32 x4; u8 b8; u8 pad9; s16 hA; f32 fC; vu0_v4 pos; Motion_004693D8 e; } Puff_004693D8;
-typedef struct { vu0_v4 v; s32 x10; s32 x14; s32 x18; f32 x1C; s32 x20; } Coll_004693D8;
+typedef struct { u8 pad0[2]; u8 b2; u8 pad3; u32 x4; u8 b8; u8 pad9; s16 hA; f32 fC; vu0_v4 pos; Motion_004693D8 e; } SplittingSmokeParticle;
+typedef struct { vu0_v4 v; s32 x10; s32 x14; s32 x18; f32 x1C; s32 x20; } SmokeCollQuery;
 
-extern u8 *D_L01_00221148[];
+extern u8 *particle_split_smoke_textures_us[];
 extern vu0_v4 D_L01_001EAAA0_00465D80[];
 extern s32 func_003883C8(u8 *);
 extern void func_003C7CE0(u8 *);
 extern f32 func_L01_004408C0_00465D80(f32, f32);
 extern void func_003886E8(void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_0040C260(void *, void *, void *);
+extern void vec_reflect(void *, void *, void *);
 extern u8 *func_L01_00465BB8_00465D80(vu0_q *, vu0_q *, u8, s32, u8, s32);
 extern s32 func_003CE740(void *, void *, s32, s32, void *);
 
-void func_L01_00465D80(Puff_004693D8 *m)
+void particle_update_splitting_smoke(SplittingSmokeParticle *m)
 {
     Motion_004693D8 *e = &m->e;
     vu0_v4 v, p;
-    Coll_004693D8 c;
+    SmokeCollQuery c;
     vu0_v4 n;
-    Puff_004693D8 *child;
+    SplittingSmokeParticle *child;
     f32 r, nr, a, s, lo, hi, sign;
     s32 hit;
     u8 fl;
@@ -43,7 +45,7 @@ void func_L01_00465D80(Puff_004693D8 *m)
         v.x += func_L01_004408C0_00465D80(-e->v.x * 0.2f, e->v.x * 0.2f);
         v.y += func_L01_004408C0_00465D80(-e->v.y * 0.2f, e->v.y * 0.2f);
         v.z += func_L01_004408C0_00465D80(-e->v.z * 0.2f, 0.0f);
-        child = (Puff_004693D8 *)func_L01_00465BB8_00465D80((vu0_q *)&p, (vu0_q *)&v, (e->b18 & 0x10) | 0x88, e->x1C, e->b19, 0x80);
+        child = (SplittingSmokeParticle *)func_L01_00465BB8_00465D80((vu0_q *)&p, (vu0_q *)&v, (e->b18 & 0x10) | 0x88, e->x1C, e->b19, 0x80);
         if (child) {
             child->hA = 2;
             child->fC = m->fC;
@@ -57,7 +59,7 @@ void func_L01_00465D80(Puff_004693D8 *m)
         m->pos.z += func_L01_004408C0_00465D80(nr, r);
     }
     hit = 0;
-    tab = D_L01_00221148[0];
+    tab = particle_split_smoke_textures_us[0];
     { s32 index = m->b2 - tab[0];
     m->b2 = tab[(m->hA + e->h16 + index) & 7]; }
     vec_add_ab(&v, &m->pos, e);
@@ -83,7 +85,7 @@ void func_L01_00465D80(Puff_004693D8 *m)
     }
     if (hit) {
         func_00388830(&n, &D_L01_001EAAA0_00465D80[2], 1.0f);
-        func_L01_0040C260(e, e, &D_L01_001EAAA0_00465D80[2]);
+        vec_reflect(e, e, &D_L01_001EAAA0_00465D80[2]);
         func_003886E8(e, e, 0.02f);
         func_00388830(&n, &D_L01_001EAAA0_00465D80[2], 0.055f);
         vec_add_ab(&m->pos, &D_L01_001EAAA0_00465D80[0], &n);

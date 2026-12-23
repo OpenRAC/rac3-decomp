@@ -1,8 +1,10 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00413138 (src/levels/shared/L01_00412FE0.c). */
 #include "common.h"
 #include "vu0.h"
 extern void func_00388BD0(void *, void *);
-extern void func_L01_00411538(void *, void *, void *);
+extern void fps_cam_place_us(void *, void *, void *);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern f32 func_003887A0(void *v);
 extern f32 func_00388A28(f32 a, f32 b);
@@ -16,28 +18,28 @@ typedef struct {
     s8 pad0[0x424];
     f32 f424;
     s8 pad428[0x460 - 0x428];
-} S_00413138;
+} FpsCamViewRecord;
 
 __asm__(".extern D_L01_001D6530, 4");
 __asm__(".extern D_L01_001D6528, 4");
 __asm__(".extern D_L01_001D652C, 4");
-extern f32 D_L01_001D6530;
-extern f32 D_L01_001D6528;
-extern f32 D_L01_001D652C;
-extern S_00413138 D_L01_001E2AC0[];
-extern s32 D_00143AD0[][8];
-extern s32 D_00143A10[][8];
-extern s32 D_00143A70[][8];
+extern f32 fps_cam_probe_radius_us;
+extern f32 fps_cam_pitch_assist_full_distance_us;
+extern f32 fps_cam_pitch_assist_zero_distance_us;
+extern FpsCamViewRecord camera_transform_us[];
+extern s32 camera_speed_options[][8];
+extern s32 camera_invert_v_options_us[][8];
+extern s32 camera_invert_h_options_us[][8];
 
 extern f32 func_003BEBF8(f32 *, f32, f32);
 extern f32 func_00388770(void *);
 extern f32 func_003BEB48(f32, f32, f32);
-extern void func_L01_00411918(u8 *);
+extern void fps_cam_find_target(u8 *);
 extern s32 func_003883C8(void *);
 extern void func_003888C8(void *, void *, void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_003887A0(void *);
-extern s32 func_L01_004114B0(u8 *, f32);
+extern s32 fps_cam_target_side(u8 *, f32);
 extern f32 func_003893C8(f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_003887C8(void *, void *);
@@ -46,9 +48,9 @@ extern f32 func_00389380(f32, f32);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern void func_00388758(void *, void *, void *);
 extern void func_00388BD0(void *, void *);
-extern void func_L01_00411538(void *, void *, void *);
+extern void fps_cam_place_us(void *, void *, void *);
 
-void func_L01_00410B08(u8 *o, u8 *pad, V4_00413138 *pos, V4_00413138 *tgt, V4_00413138 *up, s32 idx, f32 dt) {
+void fps_cam_update_us(u8 *o, u8 *pad, V4_00413138 *pos, V4_00413138 *tgt, V4_00413138 *up, s32 idx, f32 dt) {
     f32 scale;
     f32 sx, sy;
     f32 yawIn;
@@ -61,15 +63,15 @@ void func_L01_00410B08(u8 *o, u8 *pad, V4_00413138 *pos, V4_00413138 *tgt, V4_00
     V4_00413138 a;
     V4_00413138 b;
 
-    func_003BEBF8((f32 *)(o + 0x134), dt * D_L01_001D6530, 0.03333333507180214f);
+    func_003BEBF8((f32 *)(o + 0x134), dt * fps_cam_probe_radius_us, 0.03333333507180214f);
     if (idx == -1) {
         i = (func_00388770(o + 0xC0) != 0.0f) ? 1 : 2;
     } else {
         i = idx;
     }
-    scale = (&D_L01_001E2AC0[*(s32 *)(o + 0x12C)])->f424 / 1.11002934f;
-    scale *= func_003BEB48(0.25f, 1.25f, (f32)D_00143AD0[i][*(s32 *)(o + 0x138)] * 0.015625f);
-    func_L01_00411918(o);
+    scale = (&camera_transform_us[*(s32 *)(o + 0x12C)])->f424 / 1.11002934f;
+    scale *= func_003BEB48(0.25f, 1.25f, (f32)camera_speed_options[i][*(s32 *)(o + 0x138)] * 0.015625f);
+    fps_cam_find_target(o);
     func_003883C8(o + 0x86);
     if (*(void **)(o + 0xE8) != 0 && !(*(u16 *)(o + 0xE0) & 2)) {
         func_003888C8(o + 0xF0, o + 0xF0, *(void **)(o + 0xEC));
@@ -97,17 +99,17 @@ void func_L01_00410B08(u8 *o, u8 *pad, V4_00413138 *pos, V4_00413138 *tgt, V4_00
             sx = right;
         }
     }
-    if (D_00143A10[i][*(s32 *)(o + 0x138)] != 0) {
+    if (camera_invert_v_options_us[i][*(s32 *)(o + 0x138)] != 0) {
         sy = -sy;
     }
-    if (!(*(u16 *)(o + 0xE0) & 8) && D_00143A70[i][*(s32 *)(o + 0x138)] != 0) {
+    if (!(*(u16 *)(o + 0xE0) & 8) && camera_invert_h_options_us[i][*(s32 *)(o + 0x138)] != 0) {
         sx = -sx;
     }
     sx = sx * fabs_asm(sx);
     sy = sy * fabs_asm(sy);
     yawIn = sx;
     if (*(s16 *)(o + 0x86) != 0 && fabs_asm(sx) < fabs_asm(*(f32 *)(o + 0x88))) {
-        if (func_L01_004114B0(o, *(f32 *)(o + 0x44)) != 0) {
+        if (fps_cam_target_side(o, *(f32 *)(o + 0x44)) != 0) {
             sx = *(f32 *)(o + 0x88);
         } else {
             *(s16 *)(o + 0x86) = 0;
@@ -132,12 +134,12 @@ void func_L01_00410B08(u8 *o, u8 *pad, V4_00413138 *pos, V4_00413138 *tgt, V4_00
         break;
     }
     if (0.850000024f <= fabs_asm(yawIn)) {
-        if (func_L01_004114B0(o, sx)) {
+        if (fps_cam_target_side(o, sx)) {
             *(f32 *)(o + 0x88) = sx;
             *(s16 *)(o + 0x86) = 7;
         }
     } else if (*(s16 *)(o + 0x86) != 0) {
-        if (func_L01_004114B0(o, *(f32 *)(o + 0x44)) == 0) {
+        if (fps_cam_target_side(o, *(f32 *)(o + 0x44)) == 0) {
             *(s16 *)(o + 0x86) = 0;
         }
     }
@@ -239,8 +241,8 @@ void func_L01_00410B08(u8 *o, u8 *pad, V4_00413138 *pos, V4_00413138 *tgt, V4_00
         yawRate += fabs_asm(d);
         k = *(f32 *)(o + 0x78);
         yaw += d;
-        if (dist < D_L01_001D6528) {
-            f32 t = (dist - D_L01_001D652C) / (D_L01_001D6528 - D_L01_001D652C);
+        if (dist < fps_cam_pitch_assist_full_distance_us) {
+            f32 t = (dist - fps_cam_pitch_assist_zero_distance_us) / (fps_cam_pitch_assist_full_distance_us - fps_cam_pitch_assist_zero_distance_us);
             if (t < 0.0f) {
                 t = 0.0f;
             }
@@ -287,6 +289,6 @@ apply:
     }
     a = *pos;
     b = *up;
-    func_L01_00411538(o, &a, &b);
+    fps_cam_place_us(o, &a, &b);
 }
 /* localdecomp:end func_L01_00410B08 */

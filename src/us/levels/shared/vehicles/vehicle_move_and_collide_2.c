@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_18.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L18_00351908 (src/levels/shared/L18_00351548.c): 60 Hz step constants (0.00025f, 0.075f, 1/60.0f) */
@@ -9,67 +11,67 @@ typedef struct {
 } __attribute__((aligned(16))) V_00350D08;
 typedef struct {
     V_00350D08 r[3];
-} M3_00350D08;
+} VehicleCollideBasis;
 typedef struct {
     u8 pad0[0x12];
     s16 count;
     u8 pad14[0xC];
     s32 *list;
     u8 pad24[0xC];
-} Path_00350D08;
+} VehicleCollidePath;
 typedef struct {
     u8 pad0[0x20];
-    Path_00350D08 paths[1];
-} Paths_00350D08;
+    VehicleCollidePath paths[1];
+} VehicleCollidePathSet;
 typedef struct {
     u8 pad0[4];
     void (*begin)(void);
     void (*end)(void);
-} Timer_00350D08;
+} VehicleCollideHooks;
 
-extern u8 *D_001A71A0[];
-extern V_00350D08 D_L18_001DFDD0 __attribute__((section(".sdata")));
+extern u8 *hero_moby[];
+extern V_00350D08 vehicle_gravity_center_us __attribute__((section(".sdata")));
 typedef struct {
     u8 pad0[0x24];
     u8 *cls;
     u8 pad28[0x70];
     s32 x98;
     u8 pad9C[0x64];
-} Moby_00350D08;
-extern Moby_00350D08 *D_L18_001E011C;
+} VehicleCollideMoby;
+extern VehicleCollideMoby *vehicle_moby_instances_us;
 __asm__(".extern D_L18_001E011C, 16");
-extern u8 *D_L18_001E0200;
+extern u8 *vehicle_level_cuboids_us;
 __asm__(".extern D_L18_001E0200, 16");
-extern Paths_00350D08 *D_L18_001DFDCC;
+extern VehicleCollidePathSet *vehicle_level_paths_us;
 __asm__(".extern D_L18_001DFDCC, 16");
-extern V_00350D08 D_L18_001EAB30;
-extern V_00350D08 D_L18_001EAB40;
+extern V_00350D08 coll_resolved_position_vehicle_us;
+extern V_00350D08 coll_hit_normal_vehicle_us;
 typedef struct {
     u8 pad0[0x19E0];
     void *x19E0;
     u8 pad19E4[0xBE0];
     s32 x25C4;
-} G_00350D08;
-extern G_00350D08 D_001A4BE0_00350D08;
+} VehicleCollideHeroView;
+extern VehicleCollideHeroView D_001A4BE0_00350D08;
 
-extern Timer_00350D08 *func_L01_00438488(s32, s32, s32);
+extern VehicleCollideHooks *class_vtable_get(s32, s32, s32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L18_003508B8(u8 *);
-extern void func_L18_00352508(u8 *);
+extern void vehicle_align_to_up(u8 *);
+extern void vehicle_restore_position(u8 *);
 extern s32 func_0037E0F0(void *, s32, s32);
-extern s32 func_L01_00453210(void *, s32);
-extern f32 func_L01_0040C040(void *, void *);
-extern void func_L01_00443390(void *, void *, void *, void *);
+extern s32 point_in_shape_group(void *, s32);
+extern f32 dist2_xy(void *, void *);
+extern void segment_closest_point_xy(void *, void *, void *, void *);
 extern f32 func_00388770(void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_003BE860(void *, void *, s32, void *, f32);
-extern f32 func_L01_00443D00(void *, void *, s32, f32, void *);
+extern f32 coll_sphere_cast(void *, void *, s32, f32, void *);
 extern f32 func_00388730(void *, void *);
 extern void func_003888C8(void *, void *, void *);
-extern s32 func_L01_003F9498(void *, s32, u8 *, f32);
+extern s32 coll_sphere_push(void *, s32, u8 *, f32);
 extern s32 func_L01_003FBAF8(void *, s32, f32);
 
-s32 func_L18_00350D08(void *arg) {
+s32 vehicle_move_and_collide(void *arg) {
     u8 *a0 = arg;
     u8 *s = *(u8 **)(a0 + 0x68);
     V_00350D08 target;
@@ -86,7 +88,7 @@ s32 func_L18_00350D08(void *arg) {
     s32 again = 0;
     s32 tries = 0;
     s32 locked = 0;
-    Timer_00350D08 *timer;
+    VehicleCollideHooks *timer;
     vu0_q start;
     s32 *ids;
     s32 i = 0;
@@ -97,38 +99,38 @@ s32 func_L18_00350D08(void *arg) {
     s32 j = 0;
 
     if (a0[0x20] != 5) {
-        u8 *p = D_001A71A0[0];
+        u8 *p = hero_moby[0];
         if (*(s32 *)(p + 0x9C) != 0 || *(s32 *)(p + 0x98) != 0) {
             locked = 1;
             *(s32 *)(p + 0x9C) = -1;
         }
     }
-    timer = func_L01_00438488(0x1E6F, 0, 12);
+    timer = class_vtable_get(0x1E6F, 0, 12);
     if (timer != 0) {
         timer->begin();
     }
     ids = (s32 *)(s + 0x308);
-    func_L18_00352508(a0);
+    vehicle_restore_position(a0);
     for (k = 0; k < 18; k++) {
         if (ids[k] != -1) {
-            Moby_00350D08 *m = &D_L18_001E011C[ids[k]];
+            VehicleCollideMoby *m = &vehicle_moby_instances_us[ids[k]];
             m->x98 = *(s32 *)(m->cls + 0x10);
         }
     }
     if (*(s32 *)(s + 0x3BC) != 0) {
         if (*(s32 *)(s + 0x3EC) != -1 && func_0037E0F0(a0 + 0x10, *(s32 *)(s + 0x3EC), 0) == 0) {
-            vec_sub_ba(&v, D_L18_001E0200 + ((*(s32 *)(s + 0x3EC) << 7) + 0x30), a0 + 0x10);
+            vec_sub_ba(&v, vehicle_level_cuboids_us + ((*(s32 *)(s + 0x3EC) << 7) + 0x30), a0 + 0x10);
             v.z = 0.0f;
             func_00388830(&v, &v, 0.00025f);
             vec_add_ab(s + 0x3F0, s + 0x3F0, &v);
-        } else if (*(s32 *)(s + 0x43C) != -1 && func_L01_00453210(a0 + 0x10, *(s32 *)(s + 0x43C)) == 0) {
-            Path_00350D08 *e = &D_L18_001DFDCC->paths[*(s32 *)(s + 0x43C)];
+        } else if (*(s32 *)(s + 0x43C) != -1 && point_in_shape_group(a0 + 0x10, *(s32 *)(s + 0x43C)) == 0) {
+            VehicleCollidePath *e = &vehicle_level_paths_us->paths[*(s32 *)(s + 0x43C)];
             s32 best = -1;
             s32 second = -1;
             f32 d1 = 999999.0f;
             f32 d2 = 999999.0f;
             for (i = 0; i < e->count; i++) {
-                f32 dist = func_L01_0040C040(D_L18_001E0200 + (e->list[i] << 7) + 0x30, a0 + 0x10);
+                f32 dist = dist2_xy(vehicle_level_cuboids_us + (e->list[i] << 7) + 0x30, a0 + 0x10);
                 if (dist < d1) {
                     second = best;
                     d2 = d1;
@@ -139,7 +141,7 @@ s32 func_L18_00350D08(void *arg) {
                     second = i;
                 }
             }
-            func_L01_00443390(&t90, D_L18_001E0200 + (best << 7) + 0x30, D_L18_001E0200 + (second << 7) + 0x30, a0 + 0x10);
+            segment_closest_point_xy(&t90, vehicle_level_cuboids_us + (best << 7) + 0x30, vehicle_level_cuboids_us + (second << 7) + 0x30, a0 + 0x10);
             vec_sub_ba(&v, &t90, a0 + 0x10);
             v.z = 0.0f;
             func_00388830(&v, &v, 0.00025f);
@@ -170,22 +172,22 @@ s32 func_L18_00350D08(void *arg) {
             }
         }
     } else {
-        vec_sub_ab(&v, a0 + 0x10, &D_L18_001DFDD0);
+        vec_sub_ab(&v, a0 + 0x10, &vehicle_gravity_center_us);
         len = func_00388770(&v);
         func_003886E8(&dir, &v, 1.0f / len);
         if (len < *(f32 *)(s + 0x304)) {
             func_003886E8(&t60, &dir, *(f32 *)(s + 0x304));
-            vec_add_ab(a0 + 0x10, &D_L18_001DFDD0, &t60);
+            vec_add_ab(a0 + 0x10, &vehicle_gravity_center_us, &t60);
         } else if (*(f32 *)(s + 0x300) < len) {
             func_003886E8(&t60, &dir, *(f32 *)(s + 0x300));
-            vec_add_ab(a0 + 0x10, &D_L18_001DFDD0, &t60);
+            vec_add_ab(a0 + 0x10, &vehicle_gravity_center_us, &t60);
         }
         func_003BE860(&t60, a0 + 0x10, 0, a0, 3.0f);
         func_003886E8(&v, &dir, 1.9f);
         vec_add_ab(&t60, &t60, &v);
         *(V_00350D08 *)(s + 0x3C0) = dir;
-        func_L18_003508B8(a0);
-        *(M3_00350D08 *)(a0 + 0xC0) = *(M3_00350D08 *)(s + 0x2D0);
+        vehicle_align_to_up(a0);
+        *(VehicleCollideBasis *)(a0 + 0xC0) = *(VehicleCollideBasis *)(s + 0x2D0);
     }
     if (*(s32 *)(s + 0x3BC) != 0) {
         v = *(V_00350D08 *)(s + 0x290);
@@ -210,10 +212,10 @@ s32 func_L18_00350D08(void *arg) {
         __asm__("sqc2 %1, %0" : "=m"(delta) : "j"(qr));
     }
 retry:
-    frac = func_L01_00443D00(a0 + 0x10, &target, 0x84, 2.5f, a0);
+    frac = coll_sphere_cast(a0 + 0x10, &target, 0x84, 2.5f, a0);
     if (0.0f <= frac && frac < 1.0f) {
     collide:
-        func_00388830(&normal, &D_L18_001EAB40, 1.0f);
+        func_00388830(&normal, &coll_hit_normal_vehicle_us, 1.0f);
         func_003886E8(&t90, &normal, 0.008f);
         vec_add_ab(a0 + 0x10, a0 + 0x10, &t90);
         if (frac == 0.0f) {
@@ -236,7 +238,7 @@ retry:
         if (again == 0) {
             func_003886E8(&delta, s + 0x290, 1.0f - frac);
             vec_add_ba(&t90, a0 + 0x10, &delta);
-            frac = func_L01_00443D00(a0 + 0x10, &t90, 0x84, 2.5f, a0);
+            frac = coll_sphere_cast(a0 + 0x10, &t90, 0x84, 2.5f, a0);
             if (frac < 1.0f) {
                 if (0.0f <= frac) {
                     again = 1;
@@ -251,12 +253,12 @@ retry:
     }
     for (j = 0; j < 4; j++) {
         s32 hit = 0;
-        if (func_L01_003F9498(a0 + 0x10, 4, a0, 2.5f)) {
-            *(V_00350D08 *)(a0 + 0x10) = D_L18_001EAB30;
+        if (coll_sphere_push(a0 + 0x10, 4, a0, 2.5f)) {
+            *(V_00350D08 *)(a0 + 0x10) = coll_resolved_position_vehicle_us;
             hit = 1;
         }
         if (func_L01_003FBAF8(a0 + 0x10, 0, 2.5f)) {
-            *(V_00350D08 *)(a0 + 0x10) = D_L18_001EAB30;
+            *(V_00350D08 *)(a0 + 0x10) = coll_resolved_position_vehicle_us;
             hit = 1;
         }
         if (!hit) {
@@ -288,12 +290,12 @@ retry:
     }
     for (k = 0; k < 18; k++) {
         if (ids[k] != -1) {
-            Moby_00350D08 *m = &D_L18_001E011C[ids[k]];
+            VehicleCollideMoby *m = &vehicle_moby_instances_us[ids[k]];
             m->x98 = 0;
         }
     }
     if (locked != 0 && a0[0x20] != 5) {
-        *(s32 *)(D_001A71A0[0] + 0x9C) = 0;
+        *(s32 *)(hero_moby[0] + 0x9C) = 0;
     }
     if (timer != 0) {
         timer->end();

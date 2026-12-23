@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0064D4A8 (src/levels/shared/L39_0064D4A8.c) */
 /* localdecomp:start func_L39_0064AC00 */
@@ -13,22 +14,22 @@ typedef struct {
     f32 fC;
     u8 p10[0x34 - 0x10];
     s32 w34;
-} M_0064D4A8;
+} SwingTargetData;
 
 typedef struct {
     u8 p0[0x10];
     V_0064D4A8 pos;
     u8 p20[0x68 - 0x20];
-    M_0064D4A8 *w68;
+    SwingTargetData *w68;
     u8 p6C[0xF8 - 0x6C];
     f32 fF8;
-} T_0064D4A8;
+} SwingTarget;
 
 typedef struct {
     u8 p0[0x42];
     u8 b42;
     u8 b43;
-} A_0064D4A8;
+} HeroBodyMoby;
 
 typedef struct {
     u8 p0[0xA0];
@@ -52,7 +53,7 @@ typedef struct {
     u8 p61C[0xFD0 - 0x61C];
     f32 fFD0;
     u8 pFD4[0x15E4 - 0xFD4];
-    T_0064D4A8 *w15E4;
+    SwingTarget *w15E4;
     u8 p15E8[4];
     s16 h15EC;
     u8 p15EE[2];
@@ -72,34 +73,34 @@ typedef struct {
     u8 p1620[0x2468 - 0x1620];
     f32 f2468;
     u8 p246C[0x2524 - 0x246C];
-    A_0064D4A8 *w2524;
+    HeroBodyMoby *w2524;
 } S_0064D4A8;
 
-extern void func_L39_00628CD0(void *, s32, s32, s32, f32);
+extern void hero_anim_set_mp(void *, s32, s32, s32, f32);
 extern f32 func_00389468(f32, f32);
 extern f32 func_00389380(f32, f32);
-extern f32 func_L01_004455F0(f32 *, f32 *, f32, f32, f32, f32, s32);
-extern void func_L39_00630AC0(void *, s32, f32, f32, f32);
+extern f32 angle_spring(f32 *, f32 *, f32, f32, f32, f32, s32);
+extern void hero_turn_towards_mp_us(void *, s32, f32, f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern void func_00388BF0(void *, void *);
 extern void func_00388E78(void *, void *);
 extern void func_003888F0(void *, void *, void *);
 extern f32 func_00388A28(f32, f32);
-extern void func_L39_00630530(void *, s32, f32);
+extern void hero_stick_move_mp(void *, s32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern f32 func_00388800(void *, void *);
-extern void func_L39_006301D8(void *, void *, void *, f32);
-extern f32 func_L39_0062FE30(u8 *, f32 *);
+extern void hero_apply_gravity_mp(void *, void *, void *, f32);
+extern f32 hero_up_component_mp(u8 *, f32 *);
 extern f32 func_00388770(void *);
 extern void func_003886E8(void *, void *, f32);
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern f32 func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 func_003887A0(void *);
-extern f32 func_L39_0062FFD0(void *, void *);
-extern void func_L39_00628F68(void *, f32, f32, f32, f32);
+extern f32 hero_forward_component_mp(void *, void *);
+extern void hero_anim_speed_to_frame_mp(void *, f32, f32, f32, f32);
 
-void func_L39_0064AC00(S_0064D4A8 *p)
+void hero_state_swing_mp(S_0064D4A8 *p)
 {
     V_0064D4A8 dir;
     V_0064D4A8 ang;
@@ -123,7 +124,7 @@ void func_L39_0064AC00(S_0064D4A8 *p)
 
     if (p->w618 & 2) {
         if (p->w2524->b43 == 0x2C) {
-            func_L39_00628CD0(p, 0x2D, 10, 0, 12.0f);
+            hero_anim_set_mp(p, 0x2D, 10, 0, 12.0f);
             p->f610 = 0.300000012f;
         }
     }
@@ -136,10 +137,10 @@ void func_L39_0064AC00(S_0064D4A8 *p)
         if (90.0f < func_00389468(h, p->rot.z)) {
             h = func_00389380(h, 3.14159274f);
         }
-        func_L01_004455F0(&p->f15FC, &p->f1608, h, 0.019999999553f, 0.300000011921f, 0.0f, 0);
+        angle_spring(&p->f15FC, &p->f1608, h, 0.019999999553f, 0.300000011921f, 0.0f, 0);
     }
     p->fFD0 = p->f15FC;
-    func_L39_00630AC0(p, 0, 0.019999999553f, 0.300000011921f, 0.0785398185253f);
+    hero_turn_towards_mp_us(p, 0, 0.019999999553f, 0.300000011921f, 0.0785398185253f);
 
     vec_sub_ba(&dir, &p->w15E4->pos, &p->pos);
     func_00388830(&dir, &dir, 1.0f);
@@ -154,8 +155,8 @@ void func_L39_0064AC00(S_0064D4A8 *p)
     func_003888F0(&dir, &dir, inv);
     ang.x = -func_00388A28(sqrt_asm(dir.x * dir.x + dir.z * dir.z), dir.y);
     ang.y = func_00388A28(dir.z, dir.x);
-    func_L01_004455F0(&p->rot.y, &p->rotv.y, ang.y, 0.0399999991059f, 0.20000000298f, 0.15998852253f, 0);
-    func_L01_004455F0(&p->rot.x, &p->rotv.x, ang.x, 0.0399999991059f, 0.20000000298f, 0.15998852253f, 0);
+    angle_spring(&p->rot.y, &p->rotv.y, ang.y, 0.0399999991059f, 0.20000000298f, 0.15998852253f, 0);
+    angle_spring(&p->rot.x, &p->rotv.x, ang.x, 0.0399999991059f, 0.20000000298f, 0.15998852253f, 0);
     if (!(p->pos.z < p->w15E4->pos.z)) {
         above = 0;
     }
@@ -163,7 +164,7 @@ void func_L39_0064AC00(S_0064D4A8 *p)
         if (above != 0 && p->w2F0 >= 0x29) {
             if (0.25f < p->f2468) {
                 f32 k;
-                func_L39_00630530(p, 0, 1.0f);
+                hero_stick_move_mp(p, 0, 1.0f);
                 k = p->f2468 * 0.00350000010803f;
                 if (0.0833333358169f < k) {
                     k = 0.0833333358169f;
@@ -176,11 +177,11 @@ void func_L39_0064AC00(S_0064D4A8 *p)
         }
         if (p->h15EC != 0) {
             if (func_00388800(&p->pos, &p->w15E4->pos) < p->f15F0 * 1.57000005f || 1.5f < p->f2AC) {
-                func_L39_006301D8(p, &p->vel, &p->v140, 0.0111111113802f);
+                hero_apply_gravity_mp(p, &p->vel, &p->v140, 0.0111111113802f);
                 if (p->h160E != 0) {
-                    if (0.0f < func_L39_0062FE30((u8 *)p, (f32 *)&p->vel)) {
+                    if (0.0f < hero_up_component_mp((u8 *)p, (f32 *)&p->vel)) {
                         vec_sub_ab(&v, &p->pos, &p->w15E4->pos);
-                        func_L39_006301D8(p, &p->vel, &p->vel, 0.0158333331347f);
+                        hero_apply_gravity_mp(p, &p->vel, &p->vel, 0.0158333331347f);
                     }
                 }
             }
@@ -193,7 +194,7 @@ void func_L39_0064AC00(S_0064D4A8 *p)
         }
     }
     if (p->w15E4 != 0) {
-        M_0064D4A8 *m = p->w15E4->w68;
+        SwingTargetData *m = p->w15E4->w68;
         if (m != 0) {
             spd = func_00388770(&p->vel);
             if (m->fC < spd) {
@@ -214,7 +215,7 @@ void func_L39_0064AC00(S_0064D4A8 *p)
     vec_add_ba(&v, &p->w15E4->pos, &d);
     vec_sub_ab(&p->vel, &v, &w);
     old = p->f15F4;
-    func_L01_00445168(&p->f15F4, &p->f15F8, p->f15F0, p->f1614, p->f1618, p->f161C);
+    game_spring(&p->f15F4, &p->f15F8, p->f15F0, p->f1614, p->f1618, p->f161C);
     len = p->f15F4 - old;
     if (p->f15F4 < func_00388770(&d)) {
         func_00388830(&d, &d, len);
@@ -225,7 +226,7 @@ void func_L39_0064AC00(S_0064D4A8 *p)
         s = func_003887A0(&p->vel);
         if (s < k) {
             f32 z = 0.0f;
-            func_L01_00445168(&s, &p->f1604, k, 0.0469999983907f, 0.300000011921f, z);
+            game_spring(&s, &p->f1604, k, 0.0469999983907f, 0.300000011921f, z);
             v.x = func_00388960(p->f15FC) * p->f1604;
             v.y = func_00388978(p->f15FC) * p->f1604;
             v.z = z;
@@ -244,22 +245,22 @@ void func_L39_0064AC00(S_0064D4A8 *p)
         hit = p->h160C == 1;
     } else {
         v = p->v140;
-        hit = 0.0f < func_L39_0062FFD0(p, &v);
+        hit = 0.0f < hero_forward_component_mp(p, &v);
     }
     if (hit) {
         if (p->w2524->b43 != 0x2D) {
-            func_L39_00628CD0(p, 0x2D, 6, 0, 17.0f);
+            hero_anim_set_mp(p, 0x2D, 6, 0, 17.0f);
             p->h160C = 1;
         } else if (p->w2524->b42 == p->w2524->b43) {
-            func_L39_00628F68(p, 42.0f, t, 0.5f, -1.0f);
+            hero_anim_speed_to_frame_mp(p, 42.0f, t, 0.5f, -1.0f);
             p->h160C = 0;
         }
     } else {
         if (p->w2524->b43 != 0x2D) {
-            func_L39_00628CD0(p, 0x2D, 0x15, 0, 9.0f);
+            hero_anim_set_mp(p, 0x2D, 0x15, 0, 9.0f);
             p->h160C = 2;
         } else if (p->w2524->b42 == p->w2524->b43) {
-            func_L39_00628F68(p, 12.0f, t, 0.5f, -1.0f);
+            hero_anim_speed_to_frame_mp(p, 12.0f, t, 0.5f, -1.0f);
             p->h160C = 0;
         }
     }

@@ -1,13 +1,14 @@
+#include "names/levels/shared.h"
 #include "vu0.h"
 #include "common.h"
 
 /* declared by functions of L06_003506E0.c, which this file was cut from */
-extern void func_L06_00350BB8(void *arg0, u8 *arg1);
+extern void megabot_place_turret(void *arg0, u8 *arg1);
 
 /* localdecomp:start func_L06_00350D60 */
 /* Clamps a cannon's three aim angles: zeroes the first, limits the second to 60 degrees either
    way, and limits the third to -45..28 degrees for side 0 (mirrored for side 1). */
-void func_L06_00350D60(s32 moby, s32 pvars, s32 side, f32 *angles) {
+void megabot_cannon_clamp_angles(s32 moby, s32 pvars, s32 side, f32 *angles) {
     f32 angle;
     f32 limit;
     *(s32 *)angles = 0;

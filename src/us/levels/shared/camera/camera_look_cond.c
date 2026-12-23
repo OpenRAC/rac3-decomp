@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003EAC70 (src/levels/shared/L01_003E5700.c). */
 #include "common.h"
 typedef int u128_t __attribute__((mode(TI)));
@@ -12,7 +14,7 @@ typedef int u128_t __attribute__((mode(TI)));
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern void func_L01_003F3918(s32, s32);
+extern void camera_reset_follow(s32, s32);
 #include "vu0.h"
 extern f32 func_00388990(f32);
 #include "vu0.h"
@@ -67,11 +69,11 @@ typedef struct {
     s16 h30[4];
     u8 p38[4];
     u8 b3C[4];
-} R_003EAC70;
+} LookCameraVars;
 typedef struct {
     u8 p0[0x1C];
-    R_003EAC70 *r;
-} Row_003EAC70;
+    LookCameraVars *r;
+} CameraInstanceEntry;
 typedef struct {
     u8 p0[0x198];
     u16 h198;
@@ -85,14 +87,14 @@ typedef struct {
 } H_003EAC70;
 
 
-extern Row_003EAC70 *D_L01_001DF884;
-extern E_003EAC70 D_L01_001E2AC0[];
+extern CameraInstanceEntry *D_L01_001DF884;
+extern E_003EAC70 camera_transform_us[];
 extern s32 D_L01_001DF740_003E8DD8[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DF740_003E8DD8, 4");
-extern St_003EAC70 D_001A7C10;
-extern s32 D_001D4C38;
-extern s32 D_001D545C;
-extern H_003EAC70 *func_L01_003F51A8(void *, f32);
+extern St_003EAC70 usage_records_us;
+extern s32 play_time_ticks_us;
+extern s32 level_current_us;
+extern H_003EAC70 *camera_collider_at(void *, f32);
 extern f32 func_00388730(void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern f32 func_00388770(void *);
@@ -100,22 +102,22 @@ extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern f32 func_00388990(f32);
 extern s32 func_003883C8(void *);
-extern void func_L01_003E73D0(s32, f32 *, f32, f32);
-extern void func_L01_003F3918(s32, s32);
+extern void camera_steer_at(s32, f32 *, f32, f32);
+extern void camera_reset_follow(s32, s32);
 
-s32 func_L01_003E8DD8(M_003EAC70 *o, M_003EAC70 *a) {
+s32 camera_look_cond_us(M_003EAC70 *o, M_003EAC70 *a) {
     V_003EAC70 v;
     V_003EAC70 d1;
     V_003EAC70 d2;
     E_003EAC70 *e;
     F_003EAC70 *f;
-    R_003EAC70 *r;
+    LookCameraVars *r;
     M_003EAC70 *p;
     s32 *slot;
     f32 len;
     s32 n;
 
-    e = &D_L01_001E2AC0[o->w94];
+    e = &camera_transform_us[o->w94];
     slot = &D_L01_001DF740_003E8DD8[o->w94];
     r = D_L01_001DF884[o->h84].r;
     f = &e->f150;
@@ -130,7 +132,7 @@ s32 func_L01_003E8DD8(M_003EAC70 *o, M_003EAC70 *a) {
             (a->h86 == 0x20 || p->h86 == 0 || p->h86 == 10 || p->h86 == 14 || p->h86 == 2)) {
             H_003EAC70 *h;
             *(u128_t *)&v = f->q40;
-            h = func_L01_003F51A8(&v, 0.25f);
+            h = camera_collider_at(&v, 0.25f);
             if (h != 0 && (h->w18 & 1)) {
                 return 0;
             }
@@ -154,7 +156,7 @@ s32 func_L01_003E8DD8(M_003EAC70 *o, M_003EAC70 *a) {
             v.x = func_00388960(f->f58);
             v.y = func_00388978(f->f58);
             v.z = 0.0f;
-            func_L01_003E73D0(o->w94, &v.x, 0.06981317f, v.z);
+            camera_steer_at(o->w94, &v.x, 0.06981317f, v.z);
         } else {
             r->h20[o->w94] = 0;
             r->h28[o->w94] = 0;
@@ -164,14 +166,14 @@ s32 func_L01_003E8DD8(M_003EAC70 *o, M_003EAC70 *a) {
         if (r->h28[o->w94] != 0) {
             r->h28[o->w94] = 0;
             if (e->p50->h86 == 0) {
-                if (D_001A7C10.h198 < 0xFFFF) {
-                    D_001A7C10.h198++;
+                if (usage_records_us.h198 < 0xFFFF) {
+                    usage_records_us.h198++;
                 }
-                n = (D_001D4C38);
-                if (D_001A7C10.w19C < n) {
-                    D_001A7C10.w19C = n;
+                n = (play_time_ticks_us);
+                if (usage_records_us.w19C < n) {
+                    usage_records_us.w19C = n;
                 }
-                D_001A7C10.w1A0 = D_001A7C10.w1A0 | (1 << D_001D545C) | 0x80000000;
+                usage_records_us.w1A0 = usage_records_us.w1A0 | (1 << level_current_us) | 0x80000000;
                 func_003886E8(&v, &e->v90, func_00388730(&e->v90, e->p50));
                 vec_sub_ba(&d1, &e->p50->pos, &v);
                 func_003886E8(&v, &e->v90, func_00388730(&e->v90, &f->pF0->vC0));
@@ -182,7 +184,7 @@ s32 func_L01_003E8DD8(M_003EAC70 *o, M_003EAC70 *a) {
                 }
                 if (len != 0.0f) {
                     if (1.5707964f - func_00388990(func_00388730(&d2, &d1) / len) >= 1.3962634f) {
-                        func_L01_003F3918(o->w94, 1);
+                        camera_reset_follow(o->w94, 1);
                         return 0;
                     }
                 }
@@ -195,7 +197,7 @@ s32 func_L01_003E8DD8(M_003EAC70 *o, M_003EAC70 *a) {
         v.x = func_00388960(f->f58);
         v.y = func_00388978(f->f58);
         v.z = 0.0f;
-        func_L01_003E73D0(o->w94, &v.x, 0.13962634f, v.z);
+        camera_steer_at(o->w94, &v.x, 0.13962634f, v.z);
     }
     return 0;
 }

@@ -1,30 +1,39 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d66b0.h"
+#include "names/levels/single/d_l01_001e29c0.h"
+#include "names/levels/single/d_l01_001eaa00.h"
+#include "names/levels/single/d_l01_00221098.h"
 #include "vu0.h"
 #include "structs/weapon.h"
 
 /* localdecomp:start func_L01_00374630 */
-extern s32 func_0038CAD0(void *);
-extern void func_L01_003743C8(void *);
-extern f32 func_00382538(void);
-extern f32 func_003824E0(f32, f32);
-extern void func_003D9508(void *, s32, s32, s32, f32, f32, f32);
+extern s32 timer_tick(void *);
+extern void rift_fire_flame_draw(void *);
+extern f32 rand_angle(void);
+extern f32 rand_range(f32, f32);
+extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
 
 /* Draws the Rift Inducer's muzzle flash (two flames, sparkles, a glow and a star) until the
    timer in its pvars (+0x54) has run out. */
-void func_L01_00374630(u8 *obj) {
+void rift_fire_flash_draw(u8 *obj) {
     u8 *pvars = *(u8 **)(obj + 104);
     u8 *muzzle_position;
 
-    if (func_0038CAD0(pvars + 84) != 0) {
+    if (timer_tick(pvars + 84) != 0) {
         return;
     }
-    func_L01_003743C8(obj);
-    func_L01_003743C8(obj);
+    rift_fire_flame_draw(obj);
+    rift_fire_flame_draw(obj);
     muzzle_position = pvars + 16;
-    func_003D9508(muzzle_position, 49, 0x3F204090, 1, 0.9f, 0.0f, func_00382538());
-    func_003D9508(muzzle_position, 49, 0x3F204090, 1, 0.9f, 0.0f, func_00382538());
-    func_003D9508(muzzle_position, 11, 0x3F204090, 1, 0.9f, 0.08f, 0.0f);
-    func_003D9508(muzzle_position, 65, 0x3F909090, 1, 1.0f, 0.0f, func_003824E0(30.0f, 60.0f) * 0.017453292f);
+    fx_billboard(muzzle_position, 49, 0x3F204090, 1, 0.9f, 0.0f, rand_angle());
+    fx_billboard(muzzle_position, 49, 0x3F204090, 1, 0.9f, 0.0f, rand_angle());
+    fx_billboard(muzzle_position, 11, 0x3F204090, 1, 0.9f, 0.08f, 0.0f);
+    fx_billboard(muzzle_position, 65, 0x3F909090, 1, 1.0f, 0.0f, rand_range(30.0f, 60.0f) * 0.017453292f);
 }
 /* localdecomp:end func_L01_00374630 */
 
@@ -76,19 +85,19 @@ typedef struct {
     s32 x98;
 } M_374790;
 
-extern u8 *func_003C24B0(s32, s32);
-extern f32 func_00382538(void);
-extern void func_L01_004C7D98(void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_L01_004C85C8(void *, f32, f32, f32, s32);
-extern f32 func_003824E0(f32, f32);
-extern void func_L01_004AA7E8(void *, s32);
+extern u8 *moby_spawn(s32, s32);
+extern f32 rand_angle(void);
+extern void gravity_up(void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern s32 projectile_curve_acquire(void *, f32, f32, f32, s32);
+extern f32 rand_range(f32, f32);
+extern void moby_sounds_stop(void *, s32);
 typedef struct { s32 w[0x2900 / 4]; } Hw_374790;
-extern Hw_374790 D_001A4BE0;
+extern Hw_374790 hero;
 
 /* rift_spawn: spawn the Rift Inducer's rift (class 0x186B) from the gun */
-M_374790 *func_L01_00374790(void *owner, u128_374790 *pos, u128_374790 *dir, f32 size) {
-    M_374790 *rift = (M_374790 *)func_003C24B0(0x186B, 0x700);
+M_374790 *rift_spawn(void *owner, u128_374790 *pos, u128_374790 *dir, f32 size) {
+    M_374790 *rift = (M_374790 *)moby_spawn(0x186B, 0x700);
     R_374790 *vars;
     u128_374790 *rift_position;
     u128_374790 colour;
@@ -102,11 +111,11 @@ M_374790 *func_L01_00374790(void *owner, u128_374790 *pos, u128_374790 *dir, f32
         rift->pos = *pos;
         *(u128_374790 *)vars = *dir;
         vars->owner = owner;
-        vars->f30 = func_00382538();
+        vars->f30 = rand_angle();
         vars->x34 = 0;
-        func_L01_004C7D98(rift_position, &vars->pad10);
-        func_0038CF68(&vars->pad10, &vars->pad10, 0.1f);
-        colour = *(u128_374790 *)((u8 *)D_001A4BE0.w[0x25C0 / 4] + 0xD0);
+        gravity_up(rift_position, &vars->pad10);
+        vec_set_length(&vars->pad10, &vars->pad10, 0.1f);
+        colour = *(u128_374790 *)((u8 *)hero.w[0x25C0 / 4] + 0xD0);
         vars->size = size;
         vars->x4c = 0;
         vars->x54 = 0;
@@ -119,26 +128,26 @@ M_374790 *func_L01_00374790(void *owner, u128_374790 *pos, u128_374790 *dir, f32
         vars->x74 = 2.25f;
         vars->x6c = -1;
         vars->color = colour;
-        vars->x8c = func_L01_004C85C8(rift, 1.0f, 1.0f, 1.0f, 0);
-        vars->f90 = func_003824E0(7.0f, 23.0f);
+        vars->x8c = projectile_curve_acquire(rift, 1.0f, 1.0f, 1.0f, 0);
+        vars->f90 = rand_range(7.0f, 23.0f);
         vars->x94 = 0;
         rift->x98 = 0;
         rift->flags = (rift->flags | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(rift, 1);
+        moby_sounds_stop(rift, 1);
     }
     return rift;
 }
 /* localdecomp:end func_L01_00374790 */
 
 /* localdecomp:start func_L01_00374908 */
-typedef struct S_3738B0 S_3738B0;
+typedef struct OpenRiftMoby OpenRiftMoby;
 
 typedef struct {
     u8 pad0[0x54];
-    S_3738B0 *w54;
+    OpenRiftMoby *w54;
 } S_3738B0m;
 
-struct S_3738B0 {
+struct OpenRiftMoby {
     u8 pad0[0x10];
     f32 pos[4];
     u8 pad20[0x68 - 0x20];
@@ -146,15 +155,15 @@ struct S_3738B0 {
 };
 
 /* the six rift slots are reached from the first one: a scalar here, so the compiler leaves its address to the assembler (lui/addiu in one register) */
-extern S_3738B0 *D_L01_001E10E0;
-extern f32 func_L01_0040E548(f32 *a0, f32 *a1);
+extern OpenRiftMoby *open_rifts;
+extern f32 vec_distance_squared(f32 *a0, f32 *a1);
 
 /* Lets an open rift take an enemy as its target. If another open rift already holds that enemy,
    it is handed over only when this rift is closer; otherwise nothing changes. */
-void func_L01_00374908(S_3738B0 *rift, S_3738B0 *target) {
+void rift_target_take(OpenRiftMoby *rift, OpenRiftMoby *target) {
     S_3738B0m *vars;
     S_3738B0m *other_vars;
-    S_3738B0 **slot;
+    OpenRiftMoby **slot;
     f32 distance;
     s32 i;
 
@@ -163,7 +172,7 @@ void func_L01_00374908(S_3738B0 *rift, S_3738B0 *target) {
     }
     vars = rift->p68;
     for (i = 0; i < 6; i++) {
-        slot = &D_L01_001E10E0 + i;
+        slot = &open_rifts + i;
         if (*slot == 0) {
             continue;
         }
@@ -174,8 +183,8 @@ void func_L01_00374908(S_3738B0 *rift, S_3738B0 *target) {
         if (vars == 0) {
             return;
         }
-        distance = func_L01_0040E548(rift->pos, target->pos);
-        if (distance < func_L01_0040E548((*slot)->pos, target->pos)) {
+        distance = vec_distance_squared(rift->pos, target->pos);
+        if (distance < vec_distance_squared((*slot)->pos, target->pos)) {
             vars->w54 = target;
             other_vars->w54 = 0;
         }
@@ -237,75 +246,75 @@ typedef struct {
     vu0_v4 f10;
 } SoundRow;
 
-extern u8 D_001A30B0[];
-extern u8 D_001425C0[];
-extern u8 D_00142DE0[];
-extern vu0_v4 D_001A4C60[];
-extern vu0_v4 D_L01_001E29C0[];
-extern vu0_v4 D_L01_001E2A40[];
-extern vu0_v4 D_L01_001E2DC0[];
-extern Hit_EAA00 D_L01_001EAA00;
-extern SoundRow D_L01_001F1B40[];
-extern u8 D_L01_001D66B0;
-extern u8 *D_L01_00221098[];
-extern u8 *D_L01_001EEA80[];
-extern struct WeaponRow D_L01_002C5600[];
-extern u32 D_L01_001D7BE0;
+extern u8 sound_slots_base[];
+extern u8 item_weapon_rows[];
+extern u8 item_xp[];
+extern vu0_v4 hero_position[];
+extern vu0_v4 camera_position[];
+extern vu0_v4 camera_transform[];
+extern vu0_v4 camera_matrix[];
+extern Hit_EAA00 coll_result;
+extern SoundRow light_slots[];
+extern u8 zero_vector;
+extern u8 *particle_type_textures[];
+extern u8 *ball_touched_mobys[];
+extern struct WeaponRow weapon_table_l01[];
+extern u32 challenge_current_index;
 __asm__(".extern D_L01_001D7BE0, 4");
 
-extern s32 func_L01_004CB2D8(void);
-extern void func_L01_004CAB30(void *, void *);
-extern f32 func_0038CEA8(void *);
-extern void func_L01_004C8688(void *, void *, s32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038D0B0(f32);
-extern void func_L01_00424D88(s32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern s32 func_L01_00424CB0(void *, f32, f32, f32, f32, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, f32, void *);
-extern s32 func_003D4D00(void *, s32, f32, void *, void *);
-extern void func_L01_004450F0(void *, s32, s32);
-extern s32 func_0038DC20(void *, f32);
-extern void func_L01_00404A10(void (*)(void *), void *);
-extern void func_L01_003770A8(void *);
-extern void func_L01_00376490(void *);
-extern void func_L01_00376D08(void *);
-extern void func_L01_003773C0(void *, void *, void *);
-extern f32 func_003824E0(f32, f32);
-extern void func_00382580(void *, f32, f32);
-extern void func_0038CE90(void *, void *, void *);
-extern s32 func_L01_00377908(void);
-extern void func_L01_00377940(void);
-extern void func_L01_003778D0(void *);
-extern s32 func_L01_004AA710(void *, s32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern void func_003A4F28(s32);
-extern f32 func_L01_00443A18(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382468(s32);
-extern f32 func_00382538(void);
-extern void func_0038D890(void *, void *, void *, f32);
-extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern void func_L01_004C7D98(void *, void *);
-extern u8 *func_00382348(void *);
-extern s32 func_003C4B50(void *);
-extern void func_L01_0034E558(void *, s32, void *, void *, s32);
-extern u8 **func_L01_00448FB8(void *);
-extern f32 func_L01_00448340(void *, void *, void *, f32, f32, f32);
-extern void func_0038D308(void *, void *);
-extern void func_003C7C38(void *);
-extern f32 func_0038CF00(void *, void *);
-extern s32 func_L01_00444350(void);
-extern void func_L01_0033D0E8(void *);
-extern void func_L01_003779C8(void *);
-extern void func_L01_004C8668(void *);
-extern void func_003C2880(void *);
+extern s32 hero_ground_carry_check(void);
+extern void vec_copy_unless_flag(void *, void *);
+extern f32 vec_length(void *);
+extern void projectile_curve_update(void *, void *, s32);
+extern f32 angle_add(f32, f32);
+extern f32 fast_sin(f32);
+extern void light_remove(s32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern s32 light_add_floats(void *, f32, f32, f32, f32, f32);
+extern void vec_scale(void *, void *, f32);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
+extern s32 ball_damage(void *, s32, f32, void *, void *);
+extern void moby_set_state(void *, s32, s32);
+extern s32 sphere_frustum_classify(void *, f32);
+extern void draw_callback_add(void (*)(void *), void *);
+extern void rift_flight_draw(void *);
+extern void rift_open_draw(void *);
+extern void rift_close_draw(void *);
+extern void rift_flight_trail(void *, void *, void *);
+extern f32 rand_range(f32, f32);
+extern void rand_direction(void *, f32, f32);
+extern void vec3_cross(void *, void *, void *);
+extern s32 rift_slots_full(void);
+extern void rift_slot_evict(void);
+extern void rift_slot_add(void *);
+extern s32 sound_slot_active_for_moby(void *, s32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern void sound_stop(s32);
+extern f32 rand_range_signed(f32, f32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern f32 rand_angle(void);
+extern void vec_rotate_axis(void *, void *, void *, f32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern void gravity_up(void *, void *);
+extern u8 *moby_damage_record(void *);
+extern s32 moby_is_class_500_to_540(void *);
+extern void lightning_bolt_spawn(void *, s32, void *, void *, s32);
+extern u8 **moby_linked_moby_ref(void *);
+extern f32 vec_spring(void *, void *, void *, f32, f32, f32);
+extern void mat3_from_euler_vu0(void *, void *);
+extern void moby_update_bounds(void *);
+extern f32 vec_distance(void *, void *);
+extern s32 challenge_kill_bolts(void);
+extern void crate_deactivate(void *);
+extern void rift_slot_remove(void *);
+extern void projectile_curve_release(void *);
+extern void moby_remove(void *);
 
 /* A Veldin projectile's update (shared by 34 levels): state 0 flies and collides, 1 sets up the 24
  * vector pairs, 2 spawns particles and hunts a target, 3 and 4 wind down. The particle chains are
  * per-instruction VU0 asm with TImode operands, as in L03_003AF848.c. */
-void func_L01_003749E8(u8 *self) {
+void rift_update(u8 *self) {
     UpdateState *state = *(UpdateState **)(self + 0x68);
     u8 *target;
     u8 *sound_entry;
@@ -316,64 +325,64 @@ void func_L01_003749E8(u8 *self) {
     u8 *p, *m, *q, *cls, *xp;
     f32 zf;
 
-    if (func_L01_004CB2D8()) {
-        func_L01_004CAB30((self + 0x10), (self + 0x10));
+    if (hero_ground_carry_check()) {
+        vec_copy_unless_flag((self + 0x10), (self + 0x10));
     }
 
     switch (self[0x20]) {
     case 0:
         *(vu0_q *)&f[0] = *(vu0_q *)(self + 0x10);
-        scale = func_0038CEA8(&state->velocity);
-        func_L01_004C8688(state->effect, state, 0);
+        scale = vec_length(&state->velocity);
+        projectile_curve_update(state->effect, state, 0);
         vec_add_ba((self + 0x10), &state->velocity, (self + 0x10));
-        state->rotation = func_0038DAB8(state->rotation, 0.6981317400932312f);
-        func_0038CF68(&state->directionA, &state->directionA,
-                      func_0038D0B0(state->rotation) * 0.05f);
-        func_0038CF68(&state->directionB, &state->directionB,
-                      func_0038D0B0(state->rotation) * 0.05f);
+        state->rotation = angle_add(state->rotation, 0.6981317400932312f);
+        vec_set_length(&state->directionA, &state->directionA,
+                      fast_sin(state->rotation) * 0.05f);
+        vec_set_length(&state->directionB, &state->directionB,
+                      fast_sin(state->rotation) * 0.05f);
         vec_add_ba(&state->velocity, &state->directionA, &state->velocity);
         vec_add_ba(&state->velocity, &state->directionB, &state->velocity);
-        func_0038CF68(&state->velocity, &state->velocity, scale);
-        func_0038CF68(&state->velocity, &state->velocity, scale * 0.9040000438690186f);
+        vec_set_length(&state->velocity, &state->velocity, scale);
+        vec_set_length(&state->velocity, &state->velocity, scale * 0.9040000438690186f);
         if (*(f32 *)(self + 0x10) < 2.0f || 1021.0f < *(f32 *)(self + 0x10) ||
             *(f32 *)(self + 0x14) < 2.0f || 1021.0f < *(f32 *)(self + 0x14) ||
             *(f32 *)(self + 0x18) < 2.0f || 1021.0f < *(f32 *)(self + 0x18)) {
             if (state->sound != -1) {
-                func_L01_00424D88(state->sound);
+                light_remove(state->sound);
             }
             state->sound = -1;
-            func_L01_004C8668(state->effect);
-            func_003C2880(self);
+            projectile_curve_release(state->effect);
+            moby_remove(self);
             return;
         }
         state->timer++;
-        if (func_003D3CB0(&f[0], (self + 0x10), 0, self, 0)) {
-            *(vu0_q *)(self + 0x10) = *(vu0_q *)D_L01_001EAA00.f20;
-            *(vu0_q *)&f[1] = *(vu0_q *)(D_L01_001EAA00.f20 + 0x20);
-            func_0038CF68(&f[1], &f[1], 0.5f);
+        if (coll_line(&f[0], (self + 0x10), 0, self, 0)) {
+            *(vu0_q *)(self + 0x10) = *(vu0_q *)coll_result.f20;
+            *(vu0_q *)&f[1] = *(vu0_q *)(coll_result.f20 + 0x20);
+            vec_set_length(&f[1], &f[1], 0.5f);
             vec_add_ba((self + 0x10), (self + 0x10), &f[1]);
             state->timer = 0;
-            func_L01_004450F0(self, 1, -1);
+            moby_set_state(self, 1, -1);
             *(vu0_q *)&f[2] = *(vu0_q *)&state->velocity;
-            func_0038CE20(&f[2], &f[2], 3.0f);
+            vec_scale(&f[2], &f[2], 3.0f);
             f[2].w = 5627.9248046875f;
             zf = 0.0f;
-            func_L01_00446760(&f[3], self, 0x10000, zf, &f[2]);
+            damage_info_fill(&f[3], self, 0x10000, zf, &f[2]);
             ((HitInfo *)&f[3])->f18 = 0;
             ((HitInfo *)&f[3])->f19 = 1;
             ((HitInfo *)&f[3])->f1A = *(u16 *)(self + 0xAA);
-            if (D_L01_001EAA00.f18 != 0) {
-                if (D_L01_001EAA00.f18 != (u8 *)state->f38) {
-                    func_003D4D00(D_L01_001EAA00.f20, 0, 1.0f, self, &f[3]);
+            if (coll_result.f18 != 0) {
+                if (coll_result.f18 != (u8 *)state->f38) {
+                    ball_damage(coll_result.f20, 0, 1.0f, self, &f[3]);
                 }
             } else {
-                func_003D4D00(D_L01_001EAA00.f20, 0, 1.0f, self, &f[3]);
+                ball_damage(coll_result.f20, 0, 1.0f, self, &f[3]);
             }
         }
         if (state->sound == -1) {
-            state->sound = func_L01_00424CB0((self + 0x10), 5.0f, 0.0f, 0.45f, 0.2f, 1.0f);
+            state->sound = light_add_floats((self + 0x10), 5.0f, 0.0f, 0.45f, 0.2f, 1.0f);
         } else {
-            SoundRow *row = &D_L01_001F1B40[state->sound];
+            SoundRow *row = &light_slots[state->sound];
             row->f10 = *(vu0_v4 *)(self + 0x10);
             row->f10.w = 5.0f;
             row->f0 = 0.45f;
@@ -383,37 +392,37 @@ void func_L01_003749E8(u8 *self) {
         }
         *(vu0_q *)&f[1] = *(vu0_q *)(self + 0x10);
         f[1].w = 0.5f;
-        if (func_0038DC20(&f[1], 96.0f) > 0) {
-            func_L01_00404A10(func_L01_003770A8, self);
+        if (sphere_frustum_classify(&f[1], 96.0f) > 0) {
+            draw_callback_add(rift_flight_draw, self);
             *(vu0_q *)&f[2] = *(vu0_q *)(self + 0x10);
-            func_L01_003773C0(self, &f[2], &f[0]);
+            rift_flight_trail(self, &f[2], &f[0]);
         }
         if (state->timer >= 30) {
             state->timer = 0;
-            func_L01_004450F0(self, 1, -1);
+            moby_set_state(self, 1, -1);
         }
         return;
     /* State 1 builds the 24 ray directions, takes one of the six rift slots (closing another
        rift if all are in use) and moves on to state 2. */
     case 1: {
         for (ia = 0; ia < 24; ia++) {
-            state->phase[ia] = func_003824E0(0.01745329424738884f, 0.05235987901687622f);
+            state->phase[ia] = rand_range(0.01745329424738884f, 0.05235987901687622f);
             state->crossScale = state->scale * 0.1f;
-            func_00382580(&state->base[ia], 1.0f, 1.0f);
-            vec_sub_ab(&f[1], D_L01_001E29C0, (self + 0x10));
-            func_0038CF68(&f[1], &f[1], 1.0f);
-            func_0038CE90(&state->vectors[ia], &state->base[ia], &f[1]);
-            func_0038CF68(&state->vectors[ia], &state->vectors[ia], state->crossScale);
+            rand_direction(&state->base[ia], 1.0f, 1.0f);
+            vec_sub_ab(&f[1], camera_position, (self + 0x10));
+            vec_set_length(&f[1], &f[1], 1.0f);
+            vec3_cross(&state->vectors[ia], &state->base[ia], &f[1]);
+            vec_set_length(&state->vectors[ia], &state->vectors[ia], state->crossScale);
         }
         if (state->sound != -1) {
-            func_L01_00424D88(state->sound);
+            light_remove(state->sound);
         }
         state->sound = -1;
-        if (func_L01_00377908() && state->target == 0) {
-            func_L01_00377940();
+        if (rift_slots_full() && state->target == 0) {
+            rift_slot_evict();
         }
-        func_L01_003778D0(self);
-        func_L01_004450F0(self, 2, -1);
+        rift_slot_add(self);
+        moby_set_state(self, 2, -1);
         return;
     }
     /* State 2 is the open rift: it emits smoke, damages what is near it, picks an enemy and
@@ -421,33 +430,33 @@ void func_L01_003749E8(u8 *self) {
     case 2:
         state->timer++;
         if ((state->target == 0 && state->timer >= 501) ||
-            (state->target != 0 && 2500.0f < func_L01_0040E548((f32 *)(state->target + 0x10), (f32 *)(self + 0x10)))) {
+            (state->target != 0 && 2500.0f < vec_distance_squared((f32 *)(state->target + 0x10), (f32 *)(self + 0x10)))) {
             state->timer = 0;
-            func_L01_004450F0(self, 3, -1);
+            moby_set_state(self, 3, -1);
         }
-        if ((state->target == 0 && 900.0f < func_L01_0040E548((f32 *)(self + 0x10), (f32 *)(D_001A4C60))) ||
-            (state->target != 0 && 2500.0f < func_L01_0040E548((f32 *)(state->target + 0x10), (f32 *)(D_001A4C60)))) {
+        if ((state->target == 0 && 900.0f < vec_distance_squared((f32 *)(self + 0x10), (f32 *)(hero_position))) ||
+            (state->target != 0 && 2500.0f < vec_distance_squared((f32 *)(state->target + 0x10), (f32 *)(hero_position)))) {
             state->timer = 0;
-            func_L01_004450F0(self, 3, -1);
+            moby_set_state(self, 3, -1);
         }
         state->intensity += 0.005f;
         if (state->intensity > 0.75f) {
             state->intensity = 0.75f;
         }
-        if (!func_L01_004AA710(self, state->entry)) {
-            state->entry = func_003A52A0(0, 4, self);
+        if (!sound_slot_active_for_moby(self, state->entry)) {
+            state->entry = moby_play_sound(0, 4, self);
         }
         *(vu0_q *)&f[1] = *(vu0_q *)(self + 0x10);
         f[1].w = 0.5f;
-        if (func_0038DC20(&f[1], 96.0f) > 0) {
+        if (sphere_frustum_classify(&f[1], 96.0f) > 0) {
             f32 puff_start_size, puff_end_min, puff_end_max;
-            func_L01_00404A10(func_L01_00376490, self);
+            draw_callback_add(rift_open_draw, self);
             for (ib = 0; ib < 4; ib++) {
                 s32 rint;
                 s32 life;
                 u8 *p;
-                rint = (s32)func_L01_00443A18(2.0f, 5.0f);
-                func_00382580(&f[2], state->scale, state->scale * 2.200000047683716f);
+                rint = (s32)rand_range_signed(2.0f, 5.0f);
+                rand_direction(&f[2], state->scale, state->scale * 2.200000047683716f);
                 {
                     vu0_q x, y, c;
                     __asm__("lqc2 %0, %1" : "=j"(c) : "m"(*(vu0_q *)(self + 0x10)));
@@ -461,42 +470,42 @@ void func_L01_003749E8(u8 *self) {
                     __asm__("vsub.xyz %0, %1, %2" : "=j"(c) : "j"(x), "j"(y));
                     __asm__("sqc2 %1, %0" : "=m"(*(vu0_q *)&f[3]) : "j"(c));
                 }
-                func_0038CF68(&f[3], &f[3],
-                              func_003824E0(state->scale + state->scale, state->scale * 2.700000047683716f) *
+                vec_set_length(&f[3], &f[3],
+                              rand_range(state->scale + state->scale, state->scale * 2.700000047683716f) *
                                   0.020000001415610313f);
-                life = func_00382498(20, 25) * 5;
+                life = rand_int(20, 25) * 5;
                 life = life + 2;
                 life = life / 6;
-                p = func_L01_004713C8(&f[2], &f[3], life, 0x804040, rint, 0, 0x7F,
+                p = particle_spawn_sprite(&f[2], &f[3], life, 0x804040, rint, 0, 0x7F,
                                       state->scale * 0.800000011920929f * 210000.0f,
-                                      func_003824E0(state->scale * 0.30000001192092896f, state->scale * 0.5f) * 210000.0f,
+                                      rand_range(state->scale * 0.30000001192092896f, state->scale * 0.5f) * 210000.0f,
                                       0.0f, 6);
                 if (p != 0) {
-                    p[2] = *D_L01_00221098[23];
+                    p[2] = *particle_type_textures[23];
                 }
             }
             puff_start_size = state->scale * 0.800000011920929f;
             puff_end_min = state->scale * 0.4000000059604645f;
             puff_end_max = state->scale * 0.6000000238418579f;
-            func_L01_004C7D98((self + 0x10), &f[4]);
-            func_0038CF68(&f[4], &f[4], -5.0f);
+            gravity_up((self + 0x10), &f[4]);
+            vec_set_length(&f[4], &f[4], -5.0f);
             vec_add_ab(&f[5], (self + 0x10), &f[4]);
-            if (func_003D3CB0((self + 0x10), &f[5], 0, self, 0)) {
-                *(vu0_q *)&f[2] = *(vu0_q *)(D_L01_001EAA00.f20 + 0x20);
-                *(vu0_q *)&f[3] = *(vu0_q *)D_L01_001EAA00.f20;
-                func_0038CF68(&f[2], &f[2], 0.05f);
+            if (coll_line((self + 0x10), &f[5], 0, self, 0)) {
+                *(vu0_q *)&f[2] = *(vu0_q *)(coll_result.f20 + 0x20);
+                *(vu0_q *)&f[3] = *(vu0_q *)coll_result.f20;
+                vec_set_length(&f[2], &f[2], 0.05f);
                 vec_add_ba(&f[3], &f[3], &f[2]);
-                func_0038CF68(&f[2], &f[2], 1.0f);
-                vec_sub_ab(&f[6], D_L01_001E2A40, (self + 0x10));
-                func_0038CE90(&f[7], &f[6], &f[2]);
-                func_0038CF68(&f[7], &f[7],
-                              func_003824E0(state->scale + state->scale, state->scale * 3.0f));
+                vec_set_length(&f[2], &f[2], 1.0f);
+                vec_sub_ab(&f[6], camera_transform, (self + 0x10));
+                vec3_cross(&f[7], &f[6], &f[2]);
+                vec_set_length(&f[7], &f[7],
+                              rand_range(state->scale + state->scale, state->scale * 3.0f));
                 for (ic = 0; ic < 5; ic++) {
                 s32 rint;
                 s32 life;
                 u8 *p;
-                    rint = (s32)func_L01_00443A18(2.0f, 5.0f);
-                    func_0038D890(&f[8], &f[7], &f[2], func_00382538());
+                    rint = (s32)rand_range_signed(2.0f, 5.0f);
+                    vec_rotate_axis(&f[8], &f[7], &f[2], rand_angle());
                     {
                         vu0_q x, y, c;
                         __asm__("lqc2 %0, %1" : "=j"(c) : "m"(*(vu0_q *)(self + 0x10)));
@@ -510,50 +519,50 @@ void func_L01_003749E8(u8 *self) {
                         __asm__("vsub.xyz %0, %1, %2" : "=j"(c) : "j"(x), "j"(y));
                         __asm__("sqc2 %1, %0" : "=m"(*(vu0_q *)&f[9]) : "j"(c));
                     }
-                    func_0038CF68(&f[9], &f[9], state->scale * 4.0f * 0.020000001415610313f);
-                    life = func_00382498(20, 25) * 5;
+                    vec_set_length(&f[9], &f[9], state->scale * 4.0f * 0.020000001415610313f);
+                    life = rand_int(20, 25) * 5;
                 life = life + 2;
                 life = life / 6;
-                    p = func_L01_004713C8(&f[8], &f[9], life, 0x404040, rint, 0, 0x7F,
+                    p = particle_spawn_sprite(&f[8], &f[9], life, 0x404040, rint, 0, 0x7F,
                                           puff_start_size * 210000.0f,
-                                          func_003824E0(puff_end_min, puff_end_max) * 210000.0f, 0.0f, 6);
+                                          rand_range(puff_end_min, puff_end_max) * 210000.0f, 0.0f, 6);
                     if (p != 0) {
-                        p[2] = *D_L01_00221098[23];
+                        p[2] = *particle_type_textures[23];
                         if (ic == 3) {
                             p[3] = 0x44;
                         }
                     }
                     if (ic == 3) {
-                        if (func_00382468(2)) {
+                        if (rand_below(2)) {
                             f32 s;
                             s32 col;
                             u8 *p2;
-                            s = func_003824E0(0.05999999865889549f, 0.12999999523162842f);
-                            col = func_00382468(3) ? 0x263438 : 0x273538;
-                            func_0038CF68(&f[9], &f[9], 0.1300000101327896f);
-                            n = func_00382498(15, 20);
-                            p2 = func_L01_004713C8(&f[8], &f[9], (n * 5 + 2) / 6, col, -2, 0x7F, 0x7F,
+                            s = rand_range(0.05999999865889549f, 0.12999999523162842f);
+                            col = rand_below(3) ? 0x263438 : 0x273538;
+                            vec_set_length(&f[9], &f[9], 0.1300000101327896f);
+                            n = rand_int(15, 20);
+                            p2 = particle_spawn_sprite(&f[8], &f[9], (n * 5 + 2) / 6, col, -2, 0x7F, 0x7F,
                                                   s * 210000.0f, s * 210000.0f,
                                                   0.006240000482648611f, 0);
                             if (p2 != 0) {
-                                p2[2] = (D_L01_00221098[0x61])[func_00382468(3) + 0xA];
+                                p2[2] = (particle_type_textures[0x61])[rand_below(3) + 0xA];
                                 p2[3] = 0x44;
                             }
                         }
                     }
                 }
             }
-            func_0038CF68(&f[2], D_L01_001E2DC0, -0.05000000074505806f);
-            vec_add_ba(&f[3], D_L01_001E2DC0, (self + 0x10));
+            vec_set_length(&f[2], camera_matrix, -0.05000000074505806f);
+            vec_add_ba(&f[3], camera_matrix, (self + 0x10));
             vec_add_ab(&f[3], &f[3], &f[2]);
-            func_0038CF68(&f[6], &D_L01_001E2DC0[2],
-                          func_003824E0(state->scale + state->scale, state->scale * 3.0f));
+            vec_set_length(&f[6], &camera_matrix[2],
+                          rand_range(state->scale + state->scale, state->scale * 3.0f));
             for (id2 = 0; id2 < 5; id2++) {
                 s32 rint;
                 s32 life;
                 u8 *p;
-                rint = (s32)func_L01_00443A18(2.0f, 5.0f);
-                func_0038D890(&f[7], &f[6], &f[2], func_00382538());
+                rint = (s32)rand_range_signed(2.0f, 5.0f);
+                vec_rotate_axis(&f[7], &f[6], &f[2], rand_angle());
                 {
                     vu0_q x, y, c;
                     __asm__("lqc2 %0, %1" : "=j"(c) : "m"(*(vu0_q *)(self + 0x10)));
@@ -567,25 +576,25 @@ void func_L01_003749E8(u8 *self) {
                     __asm__("vsub.xyz %0, %1, %2" : "=j"(c) : "j"(x), "j"(y));
                     __asm__("sqc2 %1, %0" : "=m"(*(vu0_q *)&f[8]) : "j"(c));
                 }
-                func_0038CF68(&f[8], &f[8], state->scale * 4.0f * 0.020000001415610313f);
-                life = func_00382498(20, 25) * 5;
+                vec_set_length(&f[8], &f[8], state->scale * 4.0f * 0.020000001415610313f);
+                life = rand_int(20, 25) * 5;
                 life = life + 2;
                 life = life / 6;
-                p = func_L01_004713C8(&f[7], &f[8], life, 0x404040, rint, 0, 0x7F,
+                p = particle_spawn_sprite(&f[7], &f[8], life, 0x404040, rint, 0, 0x7F,
                                       puff_start_size * 210000.0f,
-                                      func_003824E0(puff_end_min, puff_end_max) * 210000.0f, 0.0f, 6);
+                                      rand_range(puff_end_min, puff_end_max) * 210000.0f, 0.0f, 6);
                 if (p != 0) {
-                    p[2] = *D_L01_00221098[23];
+                    p[2] = *particle_type_textures[23];
                     if (id2 == 3) {
                         p[3] = 0x44;
                     }
                 }
             }
         }
-        if ((D_L01_002C5600 + D_001425C0[0x5F])->level >= 4) {
-            n = func_003D4D00((self + 0x10), 1, state->scale + 4.5f, (void *)D_001A4BE0.w[0x25C0 / 4], 0);
+        if ((weapon_table_l01 + item_weapon_rows[0x5F])->level >= 4) {
+            n = ball_damage((self + 0x10), 1, state->scale + 4.5f, (void *)hero.w[0x25C0 / 4], 0);
             if (n > 0) {
-                u8 **tbl = D_L01_001EEA80;
+                u8 **tbl = ball_touched_mobys;
                 for (k1 = n; k1 != 0; k1--, tbl++) {
                     u8 *m;
                     u8 *cls;
@@ -597,7 +606,7 @@ void func_L01_003749E8(u8 *self) {
                     }
                     cls = *(u8 **)(m + 0x24);
                     if (cls == 0 || cls[0x46] != 5) {
-                        if (!func_003C4B50(m)) {
+                        if (!moby_is_class_500_to_540(m)) {
                             continue;
                         }
                         m = *tbl;
@@ -628,7 +637,7 @@ void func_L01_003749E8(u8 *self) {
                     if (*(u16 *)(m + 0x34) & 2) {
                         continue;
                     }
-                    q = func_00382348(m);
+                    q = moby_damage_record(m);
                     if (q == 0 || q[0x34] == 0) {
                         continue;
                     }
@@ -636,9 +645,9 @@ void func_L01_003749E8(u8 *self) {
                     if (!(zf < *(f32 *)q)) {
                         continue;
                     }
-                    if (func_00382468(0x12) == 0) {
+                    if (rand_below(0x12) == 0) {
                         *(vu0_q *)&f[2] = *(vu0_q *)(*tbl + 0x10);
-                        func_L01_0034E558(*tbl, 0x800530, &f[2], self, 0);
+                        lightning_bolt_spawn(*tbl, 0x800530, &f[2], self, 0);
                     }
                 }
             }
@@ -646,22 +655,22 @@ void func_L01_003749E8(u8 *self) {
         target = state->target;
         if (target == 0) {
             s32 found;
-                        found = func_003D4D00((self + 0x10), 1, state->scale + 9.0f, (void *)D_001A4BE0.w[0x25C0 / 4], 0);
+                        found = ball_damage((self + 0x10), 1, state->scale + 9.0f, (void *)hero.w[0x25C0 / 4], 0);
             for (k2 = 0; k2 < found; k2++) {
                 u8 *m;
                 u8 *cls;
                 s32 id, cc;
                 u8 *q;
-                m = D_L01_001EEA80[k2];
+                m = ball_touched_mobys[k2];
                 if (m == 0) {
                     continue;
                 }
                 cls = *(u8 **)(m + 0x24);
                 if (cls == 0 || cls[0x46] != 5) {
-                    if (!func_003C4B50(m)) {
+                    if (!moby_is_class_500_to_540(m)) {
                         continue;
                     }
-                    m = D_L01_001EEA80[k2];
+                    m = ball_touched_mobys[k2];
                     cc = 0x1F8;
                 } else {
                     cc = 0x1F8;
@@ -677,25 +686,25 @@ void func_L01_003749E8(u8 *self) {
                 if (*(u16 *)(m + 0x34) & 2) {
                     continue;
                 }
-                q = func_00382348(m);
-                if (*(s16 *)(D_L01_001EEA80[k2] + 0xAA) == 0x1BF5 && q != 0) {
+                q = moby_damage_record(m);
+                if (*(s16 *)(ball_touched_mobys[k2] + 0xAA) == 0x1BF5 && q != 0) {
                     f32 d = *(f32 *)q;
                     if (0.0f < d &&
-                        d <= ((D_L01_002C5600 + D_001425C0[0x5F])->damage * state->scale) * 2.0f) {
+                        d <= ((weapon_table_l01 + item_weapon_rows[0x5F])->damage * state->scale) * 2.0f) {
                         q[0x2E] = 1;
                         return;
                     }
                 }
-                if (func_003C4B50(D_L01_001EEA80[k2])) {
-                    state->target = D_L01_001EEA80[k2];
+                if (moby_is_class_500_to_540(ball_touched_mobys[k2])) {
+                    state->target = ball_touched_mobys[k2];
                     *(vu0_q *)&f[2] = *(vu0_q *)&state->velocity;
-                    func_0038CE20(&f[2], &f[2], 3.0f);
+                    vec_scale(&f[2], &f[2], 3.0f);
                     f[2].w = 5627.9248046875f;
-                    func_L01_00446760(&f[3], self, 0x10000, 1.0f, &f[2]);
+                    damage_info_fill(&f[3], self, 0x10000, 1.0f, &f[2]);
                     ((HitInfo *)&f[3])->f19 = 1;
                     ((HitInfo *)&f[3])->f1A = *(u16 *)(self + 0xAA);
                     ((HitInfo *)&f[3])->f18 = 0;
-                    func_003D4D00(D_L01_001EEA80[k2] + 0x10, 0, 1.0f, self, &f[3]);
+                    ball_damage(ball_touched_mobys[k2] + 0x10, 0, 1.0f, self, &f[3]);
                     return;
                 }
                 if (q == 0 || q[0x34] == 0) {
@@ -704,16 +713,16 @@ void func_L01_003749E8(u8 *self) {
                 if (!(0.0f < *(f32 *)q) || q[0x2E] != 0) {
                     continue;
                 }
-                if (!(*(f32 *)q <= ((D_L01_002C5600 + D_001425C0[0x5F])->damage * state->scale) * 2.0f)) {
+                if (!(*(f32 *)q <= ((weapon_table_l01 + item_weapon_rows[0x5F])->damage * state->scale) * 2.0f)) {
                     continue;
                 }
                 {
-                    u8 **joint_list = func_L01_00448FB8(D_L01_001EEA80[k2]);
+                    u8 **joint_list = moby_linked_moby_ref(ball_touched_mobys[k2]);
                     if (joint_list != 0) {
                         u8 **list = joint_list;
                         for (ie = 0; ie < 4; ie++, list++) {
                             if (*list != 0) {
-                                u8 *r = func_00382348(*list);
+                                u8 *r = moby_damage_record(*list);
                                 if (r != 0) {
                                     r[0x2E] = 1;
                                 }
@@ -721,24 +730,24 @@ void func_L01_003749E8(u8 *self) {
                         }
                     }
                 }
-                func_L01_00374908((S_3738B0 *)self, (S_3738B0 *)D_L01_001EEA80[k2]);
-                if (state->target != D_L01_001EEA80[k2]) {
+                rift_target_take((OpenRiftMoby *)self, (OpenRiftMoby *)ball_touched_mobys[k2]);
+                if (state->target != ball_touched_mobys[k2]) {
                     return;
                 }
                 *(vu0_q *)&f[2] = *(vu0_q *)&state->velocity;
-                func_0038CE20(&f[2], &f[2], 3.0f);
+                vec_scale(&f[2], &f[2], 3.0f);
                 f[2].w = 5627.9248046875f;
-                func_L01_00446760(&f[3], self, 0x10000, 0.0f, &f[2]);
+                damage_info_fill(&f[3], self, 0x10000, 0.0f, &f[2]);
                 ((HitInfo *)&f[3])->f19 = 1;
                 ((HitInfo *)&f[3])->f1A = *(u16 *)(self + 0xAA);
                 ((HitInfo *)&f[3])->f18 = 0;
-                func_003D4D00(D_L01_001EEA80[k2] + 0x10, 0, 1.0f, self, &f[3]);
+                ball_damage(ball_touched_mobys[k2] + 0x10, 0, 1.0f, self, &f[3]);
                 return;
             }
             return;
         }
         {
-        u8 *target_record = func_00382348(target);
+        u8 *target_record = moby_damage_record(target);
         if (target_record == 0) {
             state->target = 0;
             return;
@@ -751,25 +760,25 @@ void func_L01_003749E8(u8 *self) {
         /* The held enemy and up to four mobys listed with it are pulled toward the rift while
            spinning and shrinking. */
         *(u16 *)(state->target + 0x34) |= 2;
-        func_L01_00448340(state->target + 0x10, (self + 0x10), state->pad58,
+        vec_spring(state->target + 0x10, (self + 0x10), state->pad58,
                           state->f90 * state->scale * 1.5f * 0.0004000000189989805f,
                           state->f90 * state->scale * 1.5f * 0.0004000000189989805f,
                           state->f90 * state->scale * 1.5f * 0.020000001415610313f);
         {
-        u8 **joint_mobys = func_L01_00448FB8(state->target);
+        u8 **joint_mobys = moby_linked_moby_ref(state->target);
         if (joint_mobys != 0) {
             u8 **tbl = joint_mobys;
             for (if_ = 0; if_ < 4; if_++, tbl++) {
                 if (*tbl != 0) {
-                    func_L01_00448340(*tbl + 0x10, (self + 0x10), state->pad98,
+                    vec_spring(*tbl + 0x10, (self + 0x10), state->pad98,
                                       state->f90 * state->scale * 1.5f * 0.0004000000189989805f,
                                       state->f90 * state->scale * 1.5f * 0.0004000000189989805f,
                                       state->f90 * state->scale * 1.5f * 0.020000001415610313f);
-                    *(f32 *)(*tbl + 0xF8) = func_0038DAB8(*(f32 *)(*tbl + 0xF8), 0.30000001192092896f);
-                    *(f32 *)(*tbl + 0xF0) = func_0038DAB8(*(f32 *)(*tbl + 0xF0), 0.10000000149011612f);
-                    *(f32 *)(*tbl + 0xF4) = func_0038DAB8(*(f32 *)(*tbl + 0xF4), -0.20000000298023224f);
+                    *(f32 *)(*tbl + 0xF8) = angle_add(*(f32 *)(*tbl + 0xF8), 0.30000001192092896f);
+                    *(f32 *)(*tbl + 0xF0) = angle_add(*(f32 *)(*tbl + 0xF0), 0.10000000149011612f);
+                    *(f32 *)(*tbl + 0xF4) = angle_add(*(f32 *)(*tbl + 0xF4), -0.20000000298023224f);
                     *(f32 *)(*tbl + 0x2C) = *(f32 *)(*tbl + 0x2C) * 0.9519999623298645f;
-                    func_0038D308(*tbl + 0xC0, *tbl + 0xF0);
+                    mat3_from_euler_vu0(*tbl + 0xC0, *tbl + 0xF0);
                 }
             }
         }
@@ -778,59 +787,59 @@ void func_L01_003749E8(u8 *self) {
             *(f32 *)(state->target + 0x2C) = *(f32 *)(state->target + 0x2C) * 0.9900000095367432f;
             state->f94++;
         }
-        *(f32 *)(state->target + 0xF8) = func_0038DAB8(*(f32 *)(state->target + 0xF8), 0.30000001192092896f);
-        *(f32 *)(state->target + 0xF0) = func_0038DAB8(*(f32 *)(state->target + 0xF0), 0.10000000149011612f);
-        *(f32 *)(state->target + 0xF4) = func_0038DAB8(*(f32 *)(state->target + 0xF4), -0.20000000298023224f);
-        func_0038D308(state->target + 0xC0, state->target + 0xF0);
-        func_003C7C38(state->target);
-        if (!(func_0038CF00(state->target + 0x10, (self + 0x10)) < 0.10000000149011612f)) {
+        *(f32 *)(state->target + 0xF8) = angle_add(*(f32 *)(state->target + 0xF8), 0.30000001192092896f);
+        *(f32 *)(state->target + 0xF0) = angle_add(*(f32 *)(state->target + 0xF0), 0.10000000149011612f);
+        *(f32 *)(state->target + 0xF4) = angle_add(*(f32 *)(state->target + 0xF4), -0.20000000298023224f);
+        mat3_from_euler_vu0(state->target + 0xC0, state->target + 0xF0);
+        moby_update_bounds(state->target);
+        if (!(vec_distance(state->target + 0x10, (self + 0x10)) < 0.10000000149011612f)) {
             return;
         }
         *(u16 *)(state->target + 0x34) &= 0xFFFD;
-        q = func_00382348(state->target);
+        q = moby_damage_record(state->target);
         if (q != 0) {
-            if (D_L01_001D7BE0 < 0x29) {
-                if (D_L01_001D7BE0 != 9) {
-                    n = func_L01_00444350();
-                    xp = D_00142DE0;
+            if (challenge_current_index < 0x29) {
+                if (challenge_current_index != 9) {
+                    n = challenge_kill_bolts();
+                    xp = item_xp;
                     *(s32 *)(xp + 0x17C) += n;
                 }
             } else {
-                if (D_L01_001D7BE0 != 9) {
+                if (challenge_current_index != 9) {
                     u8 *xp_high;
-                    xp_high = D_00142DE0;
+                    xp_high = item_xp;
                     *(s32 *)(xp_high + 0x17C) += *(u16 *)(state->target + 0xB6);
                 }
             }
-            func_003A52A0(2, 0, self);
+            moby_play_sound(2, 0, self);
             q[0x2E] = 1;
         }
-        if (func_003C4B50(state->target)) {
+        if (moby_is_class_500_to_540(state->target)) {
             p = state->target;
             qzero(p + 0xF0);
             p[0xA8] = 0xFF;
             *(f32 *)(p + 0x2C) = *(f32 *)(*(u8 **)(p + 0x24) + 0x24);
             *(s32 *)(*(u8 **)(p + 0x68) + 0x12C) = 0;
-            func_L01_0033D0E8(p);
+            crate_deactivate(p);
         }
         state->target = 0;
         for (ig = 0; ig < 3; ig++) {
             u8 *p;
-            p = func_L01_004713C8((self + 0x10), &D_L01_001D66B0, 0x11, 0x204080, 5, 0, 0x7F,
+            p = particle_spawn_sprite((self + 0x10), &zero_vector, 0x11, 0x204080, 5, 0, 0x7F,
                                   state->scale * 3.5f * 210000.0f,
                                   state->scale * 0.20000000298023224f * 210000.0f, 0.0f, 6);
             if (p != 0) {
-                p[2] = *D_L01_00221098[0x59];
+                p[2] = *particle_type_textures[0x59];
             }
         }
         return;
     case 3: {
         u8 *held_target = state->target;
         if (held_target != 0) {
-            if (2500.0f < func_L01_0040E548((f32 *)(held_target + 0x10), (f32 *)((self + 0x10)))) {
+            if (2500.0f < vec_distance_squared((f32 *)(held_target + 0x10), (f32 *)((self + 0x10)))) {
                 *(u16 *)(state->target + 0x34) &= 0xFFFD;
                 {
-                u8 *held_record = func_00382348(state->target);
+                u8 *held_record = moby_damage_record(state->target);
                 if (held_record != 0) {
                     held_record[0x2E] = 1;
                 }
@@ -841,7 +850,7 @@ void func_L01_003749E8(u8 *self) {
             }
         }
         if (++state->timer < 18) {
-            func_L01_00404A10(func_L01_00376D08, self);
+            draw_callback_add(rift_close_draw, self);
             return;
         }
         }
@@ -860,7 +869,7 @@ void func_L01_003749E8(u8 *self) {
         if (++state->timer < 18) {
             goto callback;
         }
-        func_003A52A0(1, z, self);
+        moby_play_sound(1, z, self);
         }
         break;
     default:
@@ -868,20 +877,20 @@ void func_L01_003749E8(u8 *self) {
     }
 
     if (state->entry != -1) {
-        sound_entry = D_001A30B0 + state->entry * 0x80;
+        sound_entry = sound_slots_base + state->entry * 0x80;
         if (*(u8 **)(sound_entry + 0xDC) == self && sound_entry[0xD0] != 0) {
-            func_003A4F28(state->entry);
+            sound_stop(state->entry);
         }
     }
     state->entry = -1;
-    func_L01_003779C8(self);
+    rift_slot_remove(self);
 destroy:
-    func_L01_004C8668(state->effect);
-    func_003C2880(self);
+    projectile_curve_release(state->effect);
+    moby_remove(self);
     return;
 
 callback:
-    func_L01_00404A10(func_L01_00376D08, self);
+    draw_callback_add(rift_close_draw, self);
 }
 /* localdecomp:end func_L01_003749E8 */
 

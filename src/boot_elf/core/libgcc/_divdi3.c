@@ -1,3 +1,4 @@
+#include "names/boot_elf.h"
 /* boot_elf: libgcc, L_divdi3 module (__divdi3), then linker fill
    (func_001267DC also holds the start of _eh.o's __default_terminate). From
    GCC 2.95.2's gcc/libgcc2.c, built the way Sony's prebuilt libgcc.a was:
@@ -47,7 +48,7 @@ Boston, MA 02111-1307, USA.  */
 UDItype __udivmoddi4 ();
 
 /* __divdi3 */
-DItype func_001260F0 (DItype u, DItype v)
+DItype libgcc_divdi3 (DItype u, DItype v)
 {
   word_type c = 0;
   DIunion uu, vv;

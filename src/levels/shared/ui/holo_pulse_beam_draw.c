@@ -1,40 +1,48 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d66b0.h"
+#include "names/levels/single/d_l01_001e29c0.h"
+#include "names/levels/single/d_l01_001e29e0.h"
+#include "names/levels/single/d_l01_00221098.h"
 
 /* localdecomp:start func_L01_00373438 */
-/* Level 1's copy of func_L39_00565860's routine: colour from a global, no size factor. */
+/* Level 1's copy of `bolt_draw_mp`'s routine: colour from a global, no size factor. */
 #include "vu0.h"
 
 typedef struct {
     f32 u, v;
-} UV_00373438;
+} HoloPulseBeamUv;
 
 typedef struct {
     vu0_v4 v[4];
     s32 col[4];
-    UV_00373438 uv[4];
+    HoloPulseBeamUv uv[4];
     unsigned long l70, tag, l80, l88;
-} S_00373438;
+} HoloPulseBeamQuad;
 
-extern f32 func_L01_00443A18(f32, f32);
-extern unsigned long func_00389598(s32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_003D2DA0(void *, void *, s32);
-extern vu0_v4 D_L01_001E29C0;
-extern f32 D_L01_001DD9E8[] __attribute__((section(".sdata")));
-extern f32 D_L01_001DD9EC[] __attribute__((section(".sdata")));
-extern s32 D_L01_001DD9D8;
+extern f32 rand_range_signed(f32, f32);
+extern unsigned long fx_tex0(s32);
+extern void vec_set_length(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
+extern void fx_quad_draw(void *, void *, s32);
+extern vu0_v4 camera_position;
+extern f32 holo_pulse_beam_uv_u[] __attribute__((section(".sdata")));
+extern f32 holo_pulse_beam_uv_v[] __attribute__((section(".sdata")));
+extern s32 holo_pulse_beam_blend_fix;
 __asm__(".extern D_L01_001DD9D8, 4");
-extern s32 D_L01_001DD9E0;
+extern s32 holo_pulse_beam_colour;
 __asm__(".extern D_L01_001DD9E0, 4");
 
 /* Draws a pulse as two camera-facing textured beams between the points at pvars+0 and
    pvars+0x10, a wide one in a global color and a narrow grey one, with random width that shrinks
    after 32 frames. */
-void func_L01_00373438(u8 *pulse, vu0_v4 unused)
+void holo_pulse_beam_draw(u8 *pulse, vu0_v4 unused)
 {
     u8 *vars = *(u8 **)(pulse + 0x68);
-    S_00373438 quad;
+    HoloPulseBeamQuad quad;
     vu0_v4 tail_side, head_side, beam_axis, t, corner;
     f32 width_scale = 0.65f;
     f32 age;
@@ -49,24 +57,24 @@ void func_L01_00373438(u8 *pulse, vu0_v4 unused)
     }
 
     vec_sub_ba(&beam_axis, vars, vars + 0x10);
-    vec_sub_ba(&tail_side, vars, &D_L01_001E29C0);
-    vec_sub_ba(&head_side, vars + 0x10, &D_L01_001E29C0);
-    func_0038CE90(&tail_side, &tail_side, &beam_axis);
-    func_0038CF68(&tail_side, &tail_side, (func_L01_00443A18(0.1f, 0.3f) + 0.65f) * width_scale);
-    func_0038CE90(&head_side, &head_side, &beam_axis);
-    func_0038CF68(&head_side, &head_side, (func_L01_00443A18(0.1f, 0.3f) + 0.65f) * width_scale);
-    quad.tag = func_00389598(0x3E);
+    vec_sub_ba(&tail_side, vars, &camera_position);
+    vec_sub_ba(&head_side, vars + 0x10, &camera_position);
+    vec3_cross(&tail_side, &tail_side, &beam_axis);
+    vec_set_length(&tail_side, &tail_side, (rand_range_signed(0.1f, 0.3f) + 0.65f) * width_scale);
+    vec3_cross(&head_side, &head_side, &beam_axis);
+    vec_set_length(&head_side, &head_side, (rand_range_signed(0.1f, 0.3f) + 0.65f) * width_scale);
+    quad.tag = fx_tex0(0x3E);
     quad.l80 = 0xFF9000000260UL;
     quad.l70 = 0;
-    quad.l88 = ((unsigned long)D_L01_001DD9D8 << 32) | 0x48;
-    color = D_L01_001DD9E0;
+    quad.l88 = ((unsigned long)holo_pulse_beam_blend_fix << 32) | 0x48;
+    color = holo_pulse_beam_colour;
     quad.col[3] = color;
     quad.col[2] = color;
     quad.col[1] = color;
     quad.col[0] = color;
     for (i = 0; i < 4; i++) {
-        quad.uv[i].u = D_L01_001DD9E8[2 * i];
-        quad.uv[i].v = D_L01_001DD9EC[2 * i];
+        quad.uv[i].u = holo_pulse_beam_uv_u[2 * i];
+        quad.uv[i].v = holo_pulse_beam_uv_v[2 * i];
     }
     vec_sub_ba(&corner, vars, &tail_side);
     quad.v[0] = t = corner;
@@ -76,26 +84,26 @@ void func_L01_00373438(u8 *pulse, vu0_v4 unused)
     quad.v[2] = t = corner;
     vec_add_ba(&corner, vars + 0x10, &head_side);
     quad.v[3] = t = corner;
-    func_003D2DA0(&quad, 0, 0);
+    fx_quad_draw(&quad, 0, 0);
 
     vec_sub_ba(&beam_axis, vars, vars + 0x10);
-    vec_sub_ba(&tail_side, vars, &D_L01_001E29C0);
-    vec_sub_ba(&head_side, vars + 0x10, &D_L01_001E29C0);
-    func_0038CE90(&tail_side, &tail_side, &beam_axis);
-    func_0038CF68(&tail_side, &tail_side, (func_L01_00443A18(0.05f, 0.15f) + 0.325f) * width_scale);
-    func_0038CE90(&head_side, &head_side, &beam_axis);
-    func_0038CF68(&head_side, &head_side, (func_L01_00443A18(0.05f, 0.15f) + 0.325f) * width_scale);
-    quad.tag = func_00389598(0x3F);
+    vec_sub_ba(&tail_side, vars, &camera_position);
+    vec_sub_ba(&head_side, vars + 0x10, &camera_position);
+    vec3_cross(&tail_side, &tail_side, &beam_axis);
+    vec_set_length(&tail_side, &tail_side, (rand_range_signed(0.05f, 0.15f) + 0.325f) * width_scale);
+    vec3_cross(&head_side, &head_side, &beam_axis);
+    vec_set_length(&head_side, &head_side, (rand_range_signed(0.05f, 0.15f) + 0.325f) * width_scale);
+    quad.tag = fx_tex0(0x3F);
     quad.l80 = 0xFF9000000260UL;
     quad.l70 = 0;
-    quad.l88 = ((unsigned long)D_L01_001DD9D8 << 32) | 0x48;
+    quad.l88 = ((unsigned long)holo_pulse_beam_blend_fix << 32) | 0x48;
     quad.col[3] = 0x60DDDDDD;
     quad.col[2] = 0x60DDDDDD;
     quad.col[1] = 0x60DDDDDD;
     quad.col[0] = 0x60DDDDDD;
     for (j = 0; j < 4; j++) {
-        quad.uv[j].u = D_L01_001DD9E8[2 * j];
-        quad.uv[j].v = D_L01_001DD9EC[2 * j];
+        quad.uv[j].u = holo_pulse_beam_uv_u[2 * j];
+        quad.uv[j].v = holo_pulse_beam_uv_v[2 * j];
     }
     vec_sub_ba(&corner, vars, &tail_side);
     quad.v[0] = t = corner;
@@ -105,18 +113,18 @@ void func_L01_00373438(u8 *pulse, vu0_v4 unused)
     quad.v[2] = t = corner;
     vec_add_ab(&corner, vars + 0x10, &head_side);
     quad.v[3] = t = corner;
-    func_003D2DA0(&quad, 0, 0);
+    fx_quad_draw(&quad, 0, 0);
 }
 /* localdecomp:end func_L01_00373438 */
 
 /* localdecomp:start func_L01_003738E0 */
 /* Spawns the explosion effect of an Ultrashield pulse hit at `position`. */
-void func_L01_003738E0(void *position)
+void holo_pulse_hit_burst(void *position)
 {
-    extern s32 func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32,
+    extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32,
         f32, f32, f32, f32,
         s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    func_L01_003303B8(position, 0, 5, 0, 5, 5, 0, 0,
+    explosion_spawn(position, 0, 5, 0, 5, 5, 0, 0,
         0.4f, 0.0f, 0.0f, 0.0f,
         0, 0, 0, 0, 0, 0, 0x10000, 0,
         0x00F78E38, 0x00F76300, 0x00FF7F40, 0x00FF2000,
@@ -126,7 +134,7 @@ void func_L01_003738E0(void *position)
 
 /* localdecomp:start func_L01_003739B8 */
 /* Does nothing. */
-void func_L01_003739B8(void) {
+void holo_pulse_expire_stub(void) {
 
 }
 /* localdecomp:end func_L01_003739B8 */
@@ -151,47 +159,47 @@ typedef struct {
     s32 state;
     u8 pad25C8[0x25E9 - 0x25C8];
     u8 firing;
-} H_003739C0;
-extern H_003739C0 D_001A4BE0;
-extern u8 D_001425C0[];
-extern u8 D_00142A60[];
-extern u8 D_L01_002C5600[][240];
-extern u8 *D_001D52FC;
-extern s32 D_L01_001E1D30;
-extern s32 D_L01_001E1D34;
-extern s32 D_L01_001E1D50;
-extern u8 D_L01_001DDA10[] __attribute__((section(".sdata")));
-extern u8 D_L01_001DDA20[] __attribute__((section(".sdata")));
+} RiftInducerHero;
+extern RiftInducerHero hero;
+extern u8 item_weapon_rows[];
+extern u8 item_flags[];
+extern u8 weapon_table_l01[][240];
+extern u8 *hero_pad;
+extern s32 rift_inducer_cooldown;
+extern s32 rift_inducer_fire_count;
+extern s32 rift_inducer_fired_last;
+extern u8 rift_inducer_muzzle_offset_upgraded[] __attribute__((section(".sdata")));
+extern u8 rift_inducer_muzzle_offset[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DDA10, 8");
 __asm__(".extern D_L01_001DDA20, 8");
-extern V_003739C0 D_L01_001E29E0;
-extern u8 D_L01_002B3A40[];
+extern V_003739C0 camera_forward;
+extern u8 rift_inducer_rumble[];
 /* Update for the Rift Inducer: tracks the lock-on or aim-assist target, spawns a rift when fire
    is pressed and the cooldown is over (sound 1; sound 5 without ammo) and manages its rumble. */
-void func_L01_003739C0(u8 *moby)
+void rift_inducer_update(u8 *moby)
 {
-    extern void func_L01_005003D0(s32,s32);
-    extern s32 func_0038CAD0(void *);
-    extern void func_0038D000(void *,void *,void *);
-    extern void func_0038CF68(void *,void *,f32);
-    extern u8 *func_L01_00450BB0(void *,void *,f32,f32,f32,f32,f32,s32);
-    extern u8 *func_00382348(void *);
-    extern void func_0038CE20(void *,void *,f32);
-    extern s32 func_L01_004CB1F0(f32,f32);
-    extern void func_L01_003F6F20(s32,void *,s32,s32,s32,s32,s32,f32,f32,f32,f32,f32,f32,f32);
-    extern s32 func_L01_005118D0(s32,s32);
-    extern void func_L01_004EA7D8(s32);
-    extern s32 func_L01_003F2058(void *,s32);
-    extern f32 func_003824E0(f32,f32);
-    extern s32 func_003A52A0(s32,s32,void *);
-    extern s32 func_L01_00374790(void *,void *,void *,f32);
-    extern void func_L01_00404A10(void (*)(u8 *),void *);
-    extern void func_L01_00374630(u8 *);
-    extern void func_L01_00373F78(u8 *);
-    extern void func_L01_004EAA80(void);
-    extern s32 func_L01_005119E0(s32);
-    extern void func_L01_003F2278(s32,s32);
-    extern s32 func_L01_003F1FC0(s32,s32);
+    extern void hero_change_state(s32,s32);
+    extern s32 timer_tick(void *);
+    extern void vec_rotate_by_matrix(void *,void *,void *);
+    extern void vec_set_length(void *,void *,f32);
+    extern u8 *gun_target(void *,void *,f32,f32,f32,f32,f32,s32);
+    extern u8 *moby_damage_record(void *);
+    extern void vec_scale(void *,void *,f32);
+    extern s32 crosshair_colour(f32,f32);
+    extern void reticle_marker_add(s32,void *,s32,s32,s32,s32,s32,f32,f32,f32,f32,f32,f32,f32);
+    extern s32 ammo_use(s32,s32);
+    extern void hero_fire_anim(s32);
+    extern s32 rumble_start(void *,s32);
+    extern f32 rand_range(f32,f32);
+    extern s32 moby_play_sound(s32,s32,void *);
+    extern s32 rift_spawn(void *,void *,void *,f32);
+    extern void draw_callback_add(void (*)(u8 *),void *);
+    extern void rift_fire_flash_draw(u8 *);
+    extern void rift_fire_sparkles(u8 *);
+    extern void hero_fire_stop(void);
+    extern s32 ammo_get(s32);
+    extern void rumble_stop(s32,s32);
+    extern s32 rumble_step_active(s32,s32);
     V_003739C0 muzzle_pos,rift_velocity;
     u8 *vars=*(u8 **)(moby+0x68);
     u8 *target,*record;
@@ -202,107 +210,107 @@ void func_L01_003739C0(u8 *moby)
     u8 *muzzle_out;
     if(moby[0x20]==0) {
         moby[0x30]=255;
-        D_L01_001E1D34=0;
+        rift_inducer_fire_count=0;
         *(s32 *)(vars+0x58)=-1;
         moby[0x20]=1;
     }
-    if(D_001A4BE0.state==1) func_L01_005003D0(29,1);
-    weapon=D_L01_002C5600[D_001425C0[0x5F]];
-    if(weapon[1]>=2)D_00142A60[0x5F]|=32;
-    if(D_001A4BE0.lockon)D_001A4BE0.target_now=D_001A4BE0.lockon;
-    func_0038CAD0(&D_L01_001E1D30);
-    level_row=D_L01_002C5600[D_001425C0[0x5F]];
+    if(hero.state==1) hero_change_state(29,1);
+    weapon=weapon_table_l01[item_weapon_rows[0x5F]];
+    if(weapon[1]>=2)item_flags[0x5F]|=32;
+    if(hero.lockon)hero.target_now=hero.lockon;
+    timer_tick(&rift_inducer_cooldown);
+    level_row=weapon_table_l01[item_weapon_rows[0x5F]];
     level=level_row[1];
     if(level==3)*(s16 *)(moby+0x7C)=7;
     if(level==2)*(s16 *)(moby+0x7C)=3;
     else if(level==1)*(s16 *)(moby+0x7C)=1;
-    tier_row=D_L01_002C5600[D_001425C0[0x5F]];
+    tier_row=weapon_table_l01[item_weapon_rows[0x5F]];
     if(tier_row[1]>=4)
-        func_0038D000(&muzzle_pos,D_L01_001DDA10,moby+0xC0);
-    else func_0038D000(&muzzle_pos,D_L01_001DDA20,moby+0xC0);
+        vec_rotate_by_matrix(&muzzle_pos,rift_inducer_muzzle_offset_upgraded,moby+0xC0);
+    else vec_rotate_by_matrix(&muzzle_pos,rift_inducer_muzzle_offset,moby+0xC0);
     vec_add_ab(&muzzle_pos, &muzzle_pos, moby + 0x10);
     muzzle_out=vars+0x10;
     *(Q_003739C0 *)muzzle_out=*(Q_003739C0 *)&muzzle_pos;
-    func_0038CF68(vars+0x40,moby+0xD0,-20.0f);
-    func_0038CF68(vars+0x30,moby+0xD0,-20.0f);
-    func_0038CF68(vars+0x30,vars+0x30,1.0f);
-    if(D_001A4BE0.lockon)target=D_001A4BE0.target_now;
-    else target=func_L01_00450BB0(vars+0x10,vars+0x30,0.034906585f,0.034906585f,35.0f,0.05235988f,0.05235988f,1);
+    vec_set_length(vars+0x40,moby+0xD0,-20.0f);
+    vec_set_length(vars+0x30,moby+0xD0,-20.0f);
+    vec_set_length(vars+0x30,vars+0x30,1.0f);
+    if(hero.lockon)target=hero.target_now;
+    else target=gun_target(vars+0x10,vars+0x30,0.034906585f,0.034906585f,35.0f,0.05235988f,0.05235988f,1);
     if(target) {
         *(Q_003739C0 *)&rift_velocity=*(Q_003739C0 *)(target+16);
-        record=func_00382348(target);
+        record=moby_damage_record(target);
         if(record) {
-            func_0038CE20(&rift_velocity,target+0xE0,*(f32 *)(record+16));
+            vec_scale(&rift_velocity,target+0xE0,*(f32 *)(record+16));
             vec_add_ba(&rift_velocity, &rift_velocity, target + 0x10);
         }
     }
-    if(D_001A4BE0.state==29) {
-        func_0038CF68(vars+0x30,&D_L01_001E29E0,20.0f);
+    if(hero.state==29) {
+        vec_set_length(vars+0x30,&camera_forward,20.0f);
         vec_add_ab(vars, vars + 0x30, &muzzle_pos);
-        func_L01_003F6F20(0,moby,func_L01_004CB1F0(1.0f,150.0f),0,33,-1,4,0.8f,0.0f,90.0f,0.5f,0.5f,40.0f,40.0f);
+        reticle_marker_add(0,moby,crosshair_colour(1.0f,150.0f),0,33,-1,4,0.8f,0.0f,90.0f,0.5f,0.5f,40.0f,40.0f);
     } else {
-        D_001A4BE0.pulse=0;
-        D_001A4BE0.alpha=0;
-        func_0038CF68(vars+0x30,D_001A4BE0.moby+0xC0,20.0f);
+        hero.pulse=0;
+        hero.alpha=0;
+        vec_set_length(vars+0x30,hero.moby+0xC0,20.0f);
         vec_add_ab(vars, vars + 0x30, &muzzle_pos);
     }
-    if((*(s32 *)(D_001D52FC+0x1A4)&D_001A4BE0.fire_button) ||
-       ((*(s32 *)(D_001D52FC+0x1A0)&8) && D_001A4BE0.state==29)) {
-        D_L01_001E1D34++;
+    if((*(s32 *)(hero_pad+0x1A4)&hero.fire_button) ||
+       ((*(s32 *)(hero_pad+0x1A0)&8) && hero.state==29)) {
+        rift_inducer_fire_count++;
         *(s32 *)(vars+0x54)=17;
-        if(D_L01_001E1D30<=0) {
-            if(func_L01_005118D0(-1,1)) {
-                D_L01_001E1D50=1;
-                func_L01_004EA7D8(-1);
-                *(s32 *)(vars+0x58)=func_L01_003F2058(D_L01_002B3A40,0);
-                func_0038CF68(&rift_velocity,vars+0x30,func_003824E0(60.0f,80.0f)*0.020000001f);
-                func_003A52A0(1,0,moby);
-                if(D_001A4BE0.cam_mode)
-                    func_0038CF68(&rift_velocity,&D_L01_001E29E0,func_003824E0(60.0f,80.0f)*0.020000001f);
-                func_L01_00374790(moby,vars+0x10,&rift_velocity,0.5f);
-                D_L01_001E1D30=25;
-                func_L01_00404A10(func_L01_00374630,moby);
-                func_L01_00373F78(moby);
-            } else if((*(s32 *)(D_001D52FC+0x1A4)&D_001A4BE0.fire_button) || D_L01_001E1D50==1) {
-                func_003A52A0(5,0,moby);
-                D_L01_001E1D50=0;
+        if(rift_inducer_cooldown<=0) {
+            if(ammo_use(-1,1)) {
+                rift_inducer_fired_last=1;
+                hero_fire_anim(-1);
+                *(s32 *)(vars+0x58)=rumble_start(rift_inducer_rumble,0);
+                vec_set_length(&rift_velocity,vars+0x30,rand_range(60.0f,80.0f)*0.020000001f);
+                moby_play_sound(1,0,moby);
+                if(hero.cam_mode)
+                    vec_set_length(&rift_velocity,&camera_forward,rand_range(60.0f,80.0f)*0.020000001f);
+                rift_spawn(moby,vars+0x10,&rift_velocity,0.5f);
+                rift_inducer_cooldown=25;
+                draw_callback_add(rift_fire_flash_draw,moby);
+                rift_fire_sparkles(moby);
+            } else if((*(s32 *)(hero_pad+0x1A4)&hero.fire_button) || rift_inducer_fired_last==1) {
+                moby_play_sound(5,0,moby);
+                rift_inducer_fired_last=0;
             }
         }
     } else {
-        func_L01_004EAA80();
-        if(*(s32 *)(vars+0x54)<=0)D_L01_001E1D34=0;
+        hero_fire_stop();
+        if(*(s32 *)(vars+0x54)<=0)rift_inducer_fire_count=0;
     }
-    if(!(*(s32 *)(D_001D52FC+0x1A0)&D_001A4BE0.fire_button) || !func_L01_005119E0(-1) || !D_001A4BE0.firing) {
+    if(!(*(s32 *)(hero_pad+0x1A0)&hero.fire_button) || !ammo_get(-1) || !hero.firing) {
         if(*(s32 *)(vars+0x58)<0)return;
-        func_L01_003F2278(*(s32 *)(vars+0x58),0);
+        rumble_stop(*(s32 *)(vars+0x58),0);
         *(s32 *)(vars+0x58)=-1;
     }
-    if(*(s32 *)(vars+0x58)>0 && !func_L01_003F1FC0(*(s32 *)(vars+0x58)-1,0))
+    if(*(s32 *)(vars+0x58)>0 && !rumble_step_active(*(s32 *)(vars+0x58)-1,0))
         *(s32 *)(vars+0x58)=-1;
 }
 /* localdecomp:end func_L01_003739C0 */
 
 /* localdecomp:start func_L01_00373F78 */
-typedef struct { u8 p[0xD4]; u8 *a; u8 pad[0x16C - 0xD8]; u8 *b; } S_00373F78;
-extern s32 D_L01_001DDA44;
+typedef struct { u8 p[0xD4]; u8 *a; u8 pad[0x16C - 0xD8]; u8 *b; } RiftSprayTextureTable;
+extern s32 rift_fire_large_effects;
 __asm__(".extern D_L01_001DDA44, 4");
-extern S_00373F78 D_L01_00221098;
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
-extern vu0_v4 D_001A52A0[];
+extern RiftSprayTextureTable particle_type_textures;
+extern u8 zero_vector[] __attribute__((section(".sdata")));
+extern vu0_v4 hero_fire_dir[];
 /* Rift Inducer firing spray: twelve pairs of still flames down a column from above the gun, then
    25 fire streaks in a fan. */
-void func_L01_00373F78(u8 *moby) {
-    extern void func_0038CE20(void *, void *, f32);
-    extern f32 func_L01_00443A18(f32, f32);
-    extern s32 func_00382468(s32);
-    extern s32 func_00382498(s32, s32);
-    extern u8 *func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern void func_0038D890(void *, void *, void *, f32);
-    extern f32 func_003824E0(f32, f32);
-    extern f32 func_0038DAB8(f32, f32);
+void rift_fire_sparkles(u8 *moby) {
+    extern void vec_scale(void *, void *, f32);
+    extern f32 rand_range_signed(f32, f32);
+    extern s32 rand_below(s32);
+    extern s32 rand_int(s32, s32);
+    extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern void vec_rotate_axis(void *, void *, void *, f32);
+    extern f32 rand_range(f32, f32);
+    extern f32 angle_add(f32, f32);
     extern u8 *func_L01_004660F8(void *, void *);
-    extern void func_003C4840(void *, void *, f32);
-    extern void func_0038D850(void *, void *, void *);
+    extern void quaternion_from_axis_angle(void *, void *, f32);
+    extern void quat_rotate_vec(void *, void *, void *);
     vu0_v4 pos;
     vu0_v4 offset;
     vu0_v4 step;
@@ -317,12 +325,12 @@ void func_L01_00373F78(u8 *moby) {
     u8 *flame_a, *flame_b;
 
     pos = *(vu0_v4 *)(*(u8 **)(moby + 0x68) + 0x10);
-    func_0038CE20(&offset, moby + 0xD0, -0.15f);
+    vec_scale(&offset, moby + 0xD0, -0.15f);
     vec_add_ba(&pos, &pos, &offset);
-    func_0038CE20(&step, moby + 0xE0, 0.3f);
+    vec_scale(&step, moby + 0xE0, 0.3f);
     vec_add_ab(&pos, &pos, &step);
-    func_0038CE20(&step, moby + 0xE0, -0.033333335f);
-    if (D_L01_001DDA44) {
+    vec_scale(&step, moby + 0xE0, -0.033333335f);
+    if (rift_fire_large_effects) {
         size = 0.4f;
         spread = 0.3f;
     } else {
@@ -330,16 +338,16 @@ void func_L01_00373F78(u8 *moby) {
         spread = 0.1f;
     }
     for (i = 0; i < 12; i++) {
-        point.x = pos.x + func_L01_00443A18(0.0f, spread);
-        point.y = pos.y + func_L01_00443A18(0.0f, spread);
-        point.z = pos.z + func_L01_00443A18(0.0f, spread);
-        roll = func_00382468(255);
-        flame_a = func_L01_0046FB40(&point, D_L01_001D66B0, (func_00382498(7, 12) * 5 + 2) / 6, 0x808080, roll,
+        point.x = pos.x + rand_range_signed(0.0f, spread);
+        point.y = pos.y + rand_range_signed(0.0f, spread);
+        point.z = pos.z + rand_range_signed(0.0f, spread);
+        roll = rand_below(255);
+        flame_a = particle_spawn_flame(&point, zero_vector, (rand_int(7, 12) * 5 + 2) / 6, 0x808080, roll,
                                   127, 127, size * 210000.0f, size * 210000.0f, 0.0f, 1);
-        if (flame_a) flame_a[2] = D_L01_00221098.b[1];
-        flame_b = func_L01_0046FB40(&pos, D_L01_001D66B0, (func_00382498(7, 12) * 5 + 2) / 6, 0x203080, roll,
+        if (flame_a) flame_a[2] = particle_type_textures.b[1];
+        flame_b = particle_spawn_flame(&pos, zero_vector, (rand_int(7, 12) * 5 + 2) / 6, 0x203080, roll,
                                    16, 16, 472500.0f, 472500.0f, 0.0f, 1);
-        if (flame_b) flame_b[2] = D_L01_00221098.a[0];
+        if (flame_b) flame_b[2] = particle_type_textures.a[0];
         vec_add_ab(&pos, &pos, &step);
     }
     point = pos;
@@ -347,16 +355,16 @@ void func_L01_00373F78(u8 *moby) {
     axis.x = 0.3f;
     axis.y = -1.0f;
     axis.w = 1.0f;
-    func_0038D890(&axis, D_001A52A0, D_001A52A0 + 1, 0.34906584f);
+    vec_rotate_axis(&axis, hero_fire_dir, hero_fire_dir + 1, 0.34906584f);
     spray_dir = axis;
     angle = 0.0f;
     for (j = 0; j < 25; j++) {
-        angle = func_0038DAB8(angle, func_003824E0(0.0f, 0.62831855f));
-        func_0038CE20(&streak_velocity, &spray_dir, func_003824E0(0.120000005f, 0.36f));
+        angle = angle_add(angle, rand_range(0.0f, 0.62831855f));
+        vec_scale(&streak_velocity, &spray_dir, rand_range(0.120000005f, 0.36f));
         streak = func_L01_004660F8(&point, &streak_velocity);
         if (streak) {
             u8 *p = streak + 0x30;
-            func_0038CE20(&streak_velocity, &spray_dir, 0.75f);
+            vec_scale(&streak_velocity, &spray_dir, 0.75f);
             vec_add_ab(streak + 0x10, &point, &streak_velocity);
             *(vu0_v4 *)(streak + 0x20) = point;
             *(f32 *)(p + 0xC) = 2.0f;
@@ -366,8 +374,8 @@ void func_L01_00373F78(u8 *moby) {
             *(u32 *)(streak + 0xC) = 0x507F7FFF;
         }
         if (fabs_asm(angle) > 0.00001f) {
-            func_003C4840(&spin_quat, D_001A52A0, angle);
-            func_0038D850(&spray_dir, &axis, &spin_quat);
+            quaternion_from_axis_angle(&spin_quat, hero_fire_dir, angle);
+            quat_rotate_vec(&spray_dir, &axis, &spin_quat);
         }
     }
 }

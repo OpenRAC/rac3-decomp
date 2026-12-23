@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 typedef union {
@@ -7,7 +8,7 @@ typedef union {
 } Vec4;
 typedef struct { u8 pad[288]; u8 sub[4020 - 288]; f32 f; } S630;
 
-typedef struct { u8 pad0[0xFB0]; f32 f0FB0; u8 pad1[0x2468 - 0xFB4]; f32 f2468; } S_00633160;
+typedef struct { u8 pad0[0xFB0]; f32 f0FB0; u8 pad1[0x2468 - 0xFB4]; f32 f2468; } HeroMoveSpeedView;
 
 typedef struct {
     u8 pad0[0x474];
@@ -19,7 +20,7 @@ typedef struct {
     u8 special;
     u8 pad3[0x2468 - 0x1A08];
     f32 speed;
-} View_00633428;
+} HeroTurnView;
 
 extern void fe_func_0038D328(Vec4 *, Vec4 *);
 extern void fe_func_0038D640(Vec4 *, Vec4 *, Vec4 *);
@@ -27,12 +28,12 @@ extern void fe_func_003C48A8(Vec4 *, Vec4 *);
 extern void fe_func_0038D028(Vec4 *out, void *a, void *b);
 extern f32 fe_func_0038D160(f32 x, f32 y);
 /* localdecomp:start func_L39_00630BE0 */
-extern void func_L39_00630AC0(View_00633428 *, s32, f32, f32, f32);
+extern void hero_turn_towards_mp_us(HeroTurnView *, s32, f32, f32, f32);
 
 /* Picks three animation or camera rate constants from the view's speed (clamped, with special
  * values for an alternate view or a special kind 1 or 9 in mode 2) and passes them to
- * func_L39_00630AC0. */
-void func_L39_00630BE0(View_00633428 *v)
+ * `hero_turn_towards_mp_us`. */
+void hero_turn_mp(HeroTurnView *v)
 {
     f32 speed = v->speed;
     f32 first;
@@ -78,6 +79,6 @@ void func_L39_00630BE0(View_00633428 *v)
             }
         }
     }
-    func_L39_00630AC0(v, 0, first, second, third);
+    hero_turn_towards_mp_us(v, 0, first, second, third);
 }
 /* localdecomp:end func_L39_00630BE0 */

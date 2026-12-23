@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00475278 (src/levels/shared/L01_004729D8.c) */
 #include "vu0.h"
@@ -18,16 +20,16 @@ extern f32 D_L01_001D7FAC_00471AC0;
 extern f32 D_L01_001D7FB0_00471AC0;
 extern f32 D_L01_001D7FA8_00471AC0;
 #include "structs/hero.h"
-extern struct Hero D_001A4BE0;
+extern struct Hero hero_us;
 
-extern u8 *D_L01_001EEB00[];
+extern u8 *ball_touched_mobys_us[];
 extern u8 D_L01_001D66B0_00471AC0[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D7FB4_00471AC0, 4");
 __asm__(".extern D_L01_001D7FB8_00471AC0, 4");
 __asm__(".extern D_L01_001D7FAC_00471AC0, 4");
 __asm__(".extern D_L01_001D7FB0_00471AC0, 4");
 __asm__(".extern D_L01_001D7FA8_00471AC0, 4");
-void func_L01_00471AC0(u8 *p) {
+void particle_update_damaging_flame(u8 *p) {
     extern s32 func_003883C8(void *);
     extern void func_003C7CE0(u8 *);
     extern s32 func_0037E1D8(s32);
@@ -38,10 +40,10 @@ void func_L01_00471AC0(u8 *p) {
     extern f32 func_003887A0(void *);
     extern void func_003BF6A8(void *,f32);
     extern void func_0037E4B8(void *,f32,f32,f32);
-    extern u8 *func_L01_00471970(s32,void *,void *,s32,f32,s32,s32,s32,s32,f32,f32);
+    extern u8 *particle_spawn_damaging_flame(s32,void *,void *,s32,f32,s32,s32,s32,s32,f32,f32);
     extern s32 func_003CF790(void *,s32,s32,s32,f32);
-    extern void func_L01_00443938(void *,s32,s32,void *,void *,f32);
-    extern void func_L01_00452F40(s32,s32);
+    extern void damage_queue_add(void *,s32,s32,void *,void *,f32);
+    extern void moby_set_triggered(s32,s32);
     u8 *s;
     f32 t, scale, old, limit, speed, angle, a, b, range;
     u32 alpha;
@@ -80,7 +82,7 @@ void func_L01_00471AC0(u8 *p) {
         if (!func_0037E1D8(D_L01_001D7FBC_00471AC0)) {
             *(Q_00475278 *)&pos=0;
             pos.z=scale*0.1666666716337204f;
-            created=func_L01_00471970(*(s32 *)(s+16),p+16,&pos,((s32)(t*64.0f)<<24)|0x202020,0.0f,40,0,0,1,*(f32 *)(p+12),*(f32 *)(p+12)*0.8f);
+            created=particle_spawn_damaging_flame(*(s32 *)(s+16),p+16,&pos,((s32)(t*64.0f)<<24)|0x202020,0.0f,40,0,0,1,*(f32 *)(p+12),*(f32 *)(p+12)*0.8f);
             if(created) created[3]=68;
         } else {
             V_00475278 *vp;
@@ -92,19 +94,19 @@ void func_L01_00471AC0(u8 *p) {
             a=func_00389380(angle,func_0037E250(-(D_L01_001D7FB0_00471AC0*0.017453292f),D_L01_001D7FB0_00471AC0*0.017453292f));
             b=func_00389380(func_00388A28(func_003887A0(s),*(f32 *)(s+8)),func_0037E250(0.0f,D_L01_001D7FB0_00471AC0*0.017453292f));
             func_0037E4B8(vp,speed,a,b);
-            created=func_L01_00471970(*(s32 *)(s+16),&pos,vp,*(s32 *)(p+4),0.0f,func_0037E208(D_L01_001D7FB4_00471AC0,D_L01_001D7FB8_00471AC0),0,0,0,*(f32 *)(p+12),*(f32 *)(p+12)*D_L01_001D7FA8_00471AC0);
+            created=particle_spawn_damaging_flame(*(s32 *)(s+16),&pos,vp,*(s32 *)(p+4),0.0f,func_0037E208(D_L01_001D7FB4_00471AC0,D_L01_001D7FB8_00471AC0),0,0,0,*(f32 *)(p+12),*(f32 *)(p+12)*D_L01_001D7FA8_00471AC0);
             if(created) created[2]=p[2];
         }
     }
     if(s[29] && alpha>=15) {
         n=func_003CF790(p+16,1,*(s32 *)(s+16),0,scale);
         if(n>0) {
-            objects=D_L01_001EEB00;
+            objects=ball_touched_mobys_us;
             { s32 count=n;
             do {
-                if(*objects==(u8 *)D_001A4BE0.hero_moby) {
-                    func_L01_00443938(*objects,*(s32 *)(s+16),1,*objects+16,D_L01_001D66B0_00471AC0,(f32)s[29]);
-                    func_L01_00452F40(*(s32 *)(s+16),1);
+                if(*objects==(u8 *)hero_us.body_moby) {
+                    damage_queue_add(*objects,*(s32 *)(s+16),1,*objects+16,D_L01_001D66B0_00471AC0,(f32)s[29]);
+                    moby_set_triggered(*(s32 *)(s+16),1);
                 }
                 --count; ++objects;
             }while(count); }

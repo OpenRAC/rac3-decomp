@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004AD9A0 (src/levels/shared/L01_004AD7A8.c) */
 #include "vu0.h"
@@ -93,54 +95,54 @@ typedef struct { u8 pad00[0x10]; u8 n10; u8 pad11[2]; u8 n13; u8 pad14[8]; s32 a
 typedef struct { u8 pad[0x70]; f32 angles[4]; } PlaybackCamRecord;
 
 extern PlaybackState D_0016C580;
-extern PlaybackScene D_L01_001E6E00;
-extern PlaybackSkip D_L01_002EDF60[][4];
-extern s32 D_00143950[];
-extern f32 D_L01_001DF9D0;
+extern PlaybackScene playing_scene_us;
+extern PlaybackSkip ship_sequence_skip_frames_us[][4];
+extern s32 display_is_50hz_us[];
+extern f32 screen_fade_level_us;
 extern f32 D_L01_001DF9D8;
-extern PlaybackPad *D_001D52FC;
-extern PlaybackStream D_001CCFD0;
-extern s32 D_001D545C;
+extern PlaybackPad *hero_pad_us;
+extern PlaybackStream sound_stream_state_us;
+extern s32 level_current_us;
 extern s32 D_00142C54[];
 extern s32 D_00142C08[];
-extern s32 D_00142BA0[];
-extern u8 D_001426E0[];
-extern s32 D_L01_001D9AA0, D_L01_001D9AA4, D_L01_001D9AA8, D_L01_001D9AAC, D_L01_001D9AB0;
+extern s32 popup_seen_bits_us[];
+extern u8 story_flags_us[];
+extern s32 ship_sequence_level19_end_frame_us, ship_sequence_level19_popup_queued_us, ship_sequence_level5_end_frame_us, ship_sequence_level5_popup_queued_us, ship_sequence_level1_end_frame_us;
 extern s32 D_L01_001DFBD4;
 extern s32 D_L01_001D6674_004A9F80;
 extern s16 D_L01_001D6706_004A9F80;
-extern PlaybackScreen D_L01_001E7600;
-extern PlaybackCamera D_L01_001E2900;
-extern PlaybackMoby *D_L01_0023ACF0[];
+extern PlaybackScreen fog_flash_view_settings_us;
+extern PlaybackCamera game_camera_us;
+extern PlaybackMoby *ship_part_mobys_l01_us[];
 extern PlaybackMoby *D_L01_001E0EE8;
-extern u8 D_L01_001EA840[];
-extern u8 *D_L01_001E0180;
-extern PlaybackCurve *D_L01_0021F740[];
+extern u8 popup_queue_us[];
+extern u8 *level_cuboids_l01_us;
+extern PlaybackCurve *map_path_table_veldin_us[];
 extern u8 D_L01_001FDC5A[];
-extern u8 D_001A4BE0[];
-extern u8 D_001439F4[];
+extern u8 hero_us[];
+extern u8 camera_setting_us[];
 extern f32 D_L01_001D9A80_004A9F80[2] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D9A80_004A9F80, 8");
-extern f32 D_L01_001D9A90[2] __attribute__((section(".sdata")));
+extern f32 ship_sequence_companion_offset_us[2] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D9A90, 8");
-extern u8 D_L01_00252900[];
+extern u8 hero_pose_buffer_us[];
 
 extern void func_003DFFD0();
 extern void func_003C7AE8(void);
-extern void func_L01_004A76F0(void);
-extern void func_L01_004DE348(void);
+extern void sound_emitters_update(void);
+extern void hero_tick_us(void);
 extern void func_003C7DE0(void);
 extern void func_003958A0(s32);
 extern void func_00385B60(s32);
 extern void func_003A3B00(void);
 extern void func_003830E8(void);
 extern void func_003BD360(void *);
-extern void func_L01_004B5C00(s32);
+extern void whip_rope_set_hidden(s32);
 extern void func_0038E2E8(void *, s32);
 extern s32 func_0038E440(void *);
 extern void func_00399F90(void);
-extern void func_L01_004B6C20(void);
-extern void func_L01_004A91D8(s32);
+extern void scene_start_fade_begin_us(void);
+extern void level_travel_start(s32);
 extern s32 func_0039BEC0(s32, s32, s32, s32, s32);
 extern void func_0039BF98(s32, s32);
 extern void func_003888C8(void *, void *, void *);
@@ -154,26 +156,26 @@ extern void func_003886E8(void *, void *, f32);
 extern void func_00388E58(void *, void *);
 extern void func_003C26C8(void *);
 extern void func_L01_00444318_004A9F80(void *);
-extern void func_L01_004DEBC0(void *);
-extern void func_L01_0050EA58(void *, s32);
+extern void hero_moby_effects_us(void *);
+extern void hero_model_setup(void *, s32);
 extern void func_003A04A0(void *, s32);
 extern void func_003A26D0();
-extern void func_L01_004A8C28();
-extern void func_L01_004A9558();
+extern void ship_shadow_draw();
+extern void ship_engine_glow_draw();
 extern void func_L01_004026A0_004A9F80(void *, void *);
-extern void func_L01_00402498(void *, void *);
+extern void draw_callback2_add(void *, void *);
 extern f32 func_00388960(f32);
 extern void func_0039EE68(void);
 extern void func_003CB5B0(void);
 extern void func_L01_00437AB8(void);
 extern void func_003E0068(void);
-extern void func_L01_0045BF98(s32);
+extern void music_Pause(s32);
 extern void func_0039D6C8(s32);
 extern void func_0039DAE0(s32, s32);
-extern void func_0012C908(s32);
+extern void sce_gs_sync_v(s32);
 extern void func_0039C710(void);
 extern PlaybackMoby *func_003BCFB0(s32, s32);
-extern void func_L01_003E9588(s32, void *, void *, s32, s32, s32);
+extern void camera_scripted_set(s32, void *, void *, s32, s32, s32);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_00389380(f32, f32);
@@ -181,15 +183,15 @@ extern f32 func_003887C8(void *, void *);
 extern f32 func_00388800(void *, void *);
 extern void func_003BEC60(void *, f32, f32, f32, f32, void *);
 extern void func_003886C0(void *, void *, void *, f32);
-extern void func_L01_003E94A0(s32, void *);
-extern void func_L01_003E9510(s32, void *);
+extern void camera_scripted_set_position(s32, void *);
+extern void camera_scripted_set_angles(s32, void *);
 extern void func_00388BF0(void *, void *);
 extern void func_003C2868(void *);
-extern void func_L01_004A9DE8(void *, f32);
-extern void func_L01_00474140(void *, s32, void *, void *, s32, f32);
-extern void func_L01_004397F8(void *, s32, void *, s32);
+extern void ship_exhaust_spawn(void *, f32);
+extern void spline_sample(void *, s32, void *, void *, s32, f32);
+extern void anim_frame_unpack(void *, s32, void *, s32);
 extern void func_00380AB0(void);
-extern void func_L01_004A9D88(s32);
+extern void ship_sequence_ship_draw(s32);
 
 #define state (&D_0016C580)
 #define W(p,o) (*(s32 *)((u8 *)(p)+(o)))
@@ -197,7 +199,7 @@ extern void func_L01_004A9D88(s32);
 #define scene (&D_L01_001E6E00)
 #define REC(n) ((PlaybackCamRecord *)(D_L01_001E0180 + (n) * 128))
 
-s32 func_L01_004A9F80(void)
+s32 ship_sequence_update(void)
 {
     f32 temp[16] __attribute__((aligned(16)));
 
@@ -207,17 +209,17 @@ s32 func_L01_004A9F80(void)
     case 3:
         func_003DFFD0();
         func_003C7AE8();
-        func_L01_004A76F0();
-        func_L01_004DE348();
+        sound_emitters_update();
+        hero_tick_us();
         func_003C7DE0();
         scene->streamFrame++;
         scene->frame++;
         {
             s32 skipIndex, advance, chunkLength;
-            for (skipIndex = 0; D_L01_002EDF60[scene->selected][skipIndex].at >= 0; skipIndex++) {
-                if (scene->frame == D_L01_002EDF60[scene->selected][skipIndex].at) {
-                    advance = D_L01_002EDF60[scene->selected][skipIndex].advance;
-                    chunkLength = D_00143950[0] ? 80 : 96;
+            for (skipIndex = 0; ship_sequence_skip_frames_us[scene->selected][skipIndex].at >= 0; skipIndex++) {
+                if (scene->frame == ship_sequence_skip_frames_us[scene->selected][skipIndex].at) {
+                    advance = ship_sequence_skip_frames_us[scene->selected][skipIndex].advance;
+                    chunkLength = display_is_50hz_us[0] ? 80 : 96;
                     scene->frame += advance;
                     scene->streamFrame += advance;
                     if (scene->streamFrame >= chunkLength) {
@@ -229,17 +231,17 @@ s32 func_L01_004A9F80(void)
                 }
             }
         }
-        D_L01_001DF9D0 -= 0.125f;
-        if (D_L01_001DF9D0 < 0.0f) D_L01_001DF9D0 = 0.0f;
+        screen_fade_level_us -= 0.125f;
+        if (screen_fade_level_us < 0.0f) screen_fade_level_us = 0.0f;
         {
             s32 limit, skip;
-            limit = D_00143950[0] ? 80 : 96;
+            limit = display_is_50hz_us[0] ? 80 : 96;
             skip = state->skip;
-            if ((D_001D52FC->pressed & 0x9FF) && scene->frame >= 13 && D_L01_001DF9D0 == 0.0f
+            if ((hero_pad_us->pressed & 0x9FF) && scene->frame >= 13 && screen_fade_level_us == 0.0f
                 && scene->frame < scene->endFrame - 30) skip = 1;
             if (skip) {
-                if ((u16)((u16)D_001CCFD0.mode0 - 6) >= 2) D_001CCFD0.mode0 = 5;
-                if ((u16)((u16)D_001CCFD0.mode1 - 6) >= 2) D_001CCFD0.mode1 = 5;
+                if ((u16)((u16)sound_stream_state_us.mode0 - 6) >= 2) sound_stream_state_us.mode0 = 5;
+                if ((u16)((u16)sound_stream_state_us.mode1 - 6) >= 2) sound_stream_state_us.mode1 = 5;
                 if (state->mode == 0) {
                     scene->frame = scene->endFrame - 30;
                     scene->chunk = scene->frame / limit;
@@ -247,7 +249,7 @@ s32 func_L01_004A9F80(void)
                     scene->streamFrame = scene->frame % limit;
                     if (state->skip) state->skip = 0;
                     else func_00385B60(4);
-                    D_L01_001DF9D0 = 1.0f;
+                    screen_fade_level_us = 1.0f;
                 } else {
                     if (state->skip) state->skip = 0;
                     if (scene->frame < 5) state->fadeStart = -5;
@@ -260,32 +262,32 @@ s32 func_L01_004A9F80(void)
             j = state->fadeStart;
             if (j == 0) j = scene->endFrame - 6;
             if (scene->frame >= j) {
-                D_L01_001DF9D0 = (scene->frame - j) * 0.2f;
-                if (D_L01_001DF9D0 > 1.0f) scene->frame = scene->endFrame;
-                if (D_L01_001DF9D0 > 1.0f) D_L01_001DF9D0 = 1.0f;
+                screen_fade_level_us = (scene->frame - j) * 0.2f;
+                if (screen_fade_level_us > 1.0f) scene->frame = scene->endFrame;
+                if (screen_fade_level_us > 1.0f) screen_fade_level_us = 1.0f;
             }
         }
         {
             s32 endFrame, flagA, flagB, flagC;
             endFrame = scene->endFrame;
             flagA = 0;
-            if (D_001D545C == 0x13 && state->mode == 0 && (D_00142C54[0] & 0x200000))
+            if (level_current_us == 0x13 && state->mode == 0 && (D_00142C54[0] & 0x200000))
                 if (!(D_00142C54[0] & 0x400000)) flagA = 1;
             flagB = 0;
-            if (D_001D545C == 5 && state->mode == 0 && (D_00142BA0[0x88 / 4] & 0x800))
-                if (!(D_00142BA0[0x8C / 4] & 0x1000)) flagB = 1;
+            if (level_current_us == 5 && state->mode == 0 && (popup_seen_bits_us[0x88 / 4] & 0x800))
+                if (!(popup_seen_bits_us[0x8C / 4] & 0x1000)) flagB = 1;
             flagC = 0;
-            if (D_001D545C == 1 && state->mode == 0 && (D_00142C08[0] & 0x400))
-                flagC = D_001D545C;
-            if (flagA) endFrame = D_L01_001D9AA0;
-            else if (flagB) endFrame = D_L01_001D9AA8;
-            else if (flagC) endFrame = D_L01_001D9AB0;
+            if (level_current_us == 1 && state->mode == 0 && (D_00142C08[0] & 0x400))
+                flagC = level_current_us;
+            if (flagA) endFrame = ship_sequence_level19_end_frame_us;
+            else if (flagB) endFrame = ship_sequence_level5_end_frame_us;
+            else if (flagC) endFrame = ship_sequence_level1_end_frame_us;
             if (scene->frame >= endFrame) {
                 s32 i;
-                if ((u16)((u16)D_001CCFD0.mode0 - 6) >= 2) D_001CCFD0.mode0 = 5;
-                if ((u16)((u16)D_001CCFD0.mode1 - 6) >= 2) D_001CCFD0.mode1 = 5;
+                if ((u16)((u16)sound_stream_state_us.mode0 - 6) >= 2) sound_stream_state_us.mode0 = 5;
+                if ((u16)((u16)sound_stream_state_us.mode1 - 6) >= 2) sound_stream_state_us.mode1 = 5;
                 func_003A3B00();
-                D_L01_001E7600.fieldOfView = 0.62f;
+                fog_flash_view_settings_us.fieldOfView = 0.62f;
                 func_003830E8();
                 for (i = 0; i < scene->objectCount; i++) {
                     PlaybackMoby *object = scene->objects[i];
@@ -300,26 +302,26 @@ s32 func_L01_004A9F80(void)
                 state->object->flags &= 0xFFFE;
                 {
                     s32 k;
-                    for (k = 0; D_L01_0023ACF0[k]; k++)
-                        if (D_L01_0023ACF0[k]->mobyState) D_L01_0023ACF0[k]->mobyState = 8;
+                    for (k = 0; ship_part_mobys_l01_us[k]; k++)
+                        if (ship_part_mobys_l01_us[k]->mobyState) ship_part_mobys_l01_us[k]->mobyState = 8;
                 }
-                func_L01_004B5C00(0);
+                whip_rope_set_hidden(0);
                 if (flagA) {
-                    func_0038E2E8(D_L01_001EA840, 0xB6);
-                    func_0038E440(D_L01_001EA840);
-                    D_L01_001D9AA4 = 1;
+                    func_0038E2E8(popup_queue_us, 0xB6);
+                    func_0038E440(popup_queue_us);
+                    ship_sequence_level19_popup_queued_us = 1;
                     func_00385B60(6);
-                    D_001426E0[0x82] |= 1;
+                    story_flags_us[0x82] |= 1;
                     func_00399F90();
-                    func_L01_004B6C20();
+                    scene_start_fade_begin_us();
                 } else if (flagB) {
-                    func_0038E2E8(D_L01_001EA840, 0x8C);
-                    func_0038E440(D_L01_001EA840);
-                    D_L01_001D9AAC = 1;
+                    func_0038E2E8(popup_queue_us, 0x8C);
+                    func_0038E440(popup_queue_us);
+                    ship_sequence_level5_popup_queued_us = 1;
                     func_00385B60(6);
-                    func_L01_004B6C20();
+                    scene_start_fade_begin_us();
                 } else if (flagC) {
-                    func_L01_004A91D8(2);
+                    level_travel_start(2);
                 } else if (state->mode == 0) {
                     if (!func_0039BEC0(3, 1, 4, 0, 0)) {
                         func_00385B60(2);
@@ -332,7 +334,7 @@ s32 func_L01_004A9F80(void)
                 u8 *key, *rotation;
                 s32 last, i;
                 {
-                    s32 chunkLength = D_00143950[0] ? 80 : 96;
+                    s32 chunkLength = display_is_50hz_us[0] ? 80 : 96;
                     if (scene->streamFrame >= chunkLength) {
                         scene->chunk++;
                         func_003958A0(scene->chunk);
@@ -341,19 +343,19 @@ s32 func_L01_004A9F80(void)
                 key = scene->keys + scene->streamFrame * 32;
                 last = key[0xC];
                 rotation = key + 0x10;
-                D_L01_001E7600.fieldOfView = ((f32 *)rotation)[3];
+                fog_flash_view_settings_us.fieldOfView = ((f32 *)rotation)[3];
                 func_003830E8();
-                *(vu0_q *)&D_L01_001E2900.position = *(vu0_q *)key;
-                func_003888C8(&D_L01_001E2900.position, &D_L01_001E2900.position, state->matrix);
-                vec_add_ba(&D_L01_001E2900.position, &D_L01_001E2900.position, &state->matrix[3]);
+                *(vu0_q *)&game_camera_us.position = *(vu0_q *)key;
+                func_003888C8(&game_camera_us.position, &game_camera_us.position, state->matrix);
+                vec_add_ba(&game_camera_us.position, &game_camera_us.position, &state->matrix[3]);
                 func_0012FF40(temp);
                 func_00130088(temp, temp, *(f32 *)(key + 0x10));
                 func_00130130(temp, temp, ((f32 *)rotation)[1]);
                 func_0012FFE0(temp, temp, ((f32 *)rotation)[2]);
-                D_L01_001E2900.forward[0] = -temp[8]; D_L01_001E2900.right[0] = -temp[0]; D_L01_001E2900.up[0] = temp[4];
-                D_L01_001E2900.forward[1] = -temp[9]; D_L01_001E2900.right[1] = -temp[1]; D_L01_001E2900.up[1] = temp[5];
-                D_L01_001E2900.forward[2] = -temp[10]; D_L01_001E2900.right[2] = -temp[2]; D_L01_001E2900.up[2] = temp[6];
-                func_00388EB8(D_L01_001E2900.forward, state->matrix, D_L01_001E2900.forward);
+                game_camera_us.forward[0] = -temp[8]; game_camera_us.right[0] = -temp[0]; game_camera_us.up[0] = temp[4];
+                game_camera_us.forward[1] = -temp[9]; game_camera_us.right[1] = -temp[1]; game_camera_us.up[1] = temp[5];
+                game_camera_us.forward[2] = -temp[10]; game_camera_us.right[2] = -temp[2]; game_camera_us.up[2] = temp[6];
+                func_00388EB8(game_camera_us.forward, state->matrix, game_camera_us.forward);
                 for (i = 0; i < scene->objectCount; i++) {
                     PlaybackMoby *object = scene->objects[i];
                     u8 *keys;
@@ -382,8 +384,8 @@ s32 func_L01_004A9F80(void)
                         }
                     }
                     if (object->shadowRange) func_L01_00444318_004A9F80(object);
-                    if (object->classId == 0x259) func_L01_004DEBC0(object);
-                    if (object->classId == 0) func_L01_0050EA58(object, 0);
+                    if (object->classId == 0x259) hero_moby_effects_us(object);
+                    if (object->classId == 0) hero_model_setup(object, 0);
                     if (object->classId == 0xD54) {
                         PlaybackMoby *cast_moby;
                         s32 cast;
@@ -391,11 +393,11 @@ s32 func_L01_004A9F80(void)
                         func_003A04A0(object, 0);
                         if (!D_L01_001E0EE8 || D_L01_001E0EE8->classId == 0xD54)
                             func_L01_004026A0_004A9F80(func_003A26D0, object);
-                        func_L01_00402498(func_L01_004A8C28, object);
+                        draw_callback2_add(ship_shadow_draw, object);
                         cast_moby = 0;
-                        for (cast = 0; D_L01_0023ACF0[cast]; cast++) {
-                            if (D_L01_0023ACF0[cast]->classId == D_L01_001D6706_004A9F80) {
-                                cast_moby = D_L01_0023ACF0[cast];
+                        for (cast = 0; ship_part_mobys_l01_us[cast]; cast++) {
+                            if (ship_part_mobys_l01_us[cast]->classId == D_L01_001D6706_004A9F80) {
+                                cast_moby = ship_part_mobys_l01_us[cast];
                                 break;
                             }
                         }
@@ -409,7 +411,7 @@ s32 func_L01_004A9F80(void)
                                     if (scene->frame >= 0x159) {
                                         object->effectScale = (s32)((scene->frame - 344.0f) * 1.2f);
                                         object->partFlags = 0;
-                                        func_L01_00402498(func_L01_004A9558, object);
+                                        draw_callback2_add(ship_engine_glow_draw, object);
                                     }
                                     if (scene->frame >= 0x185) {
                                         D_L01_001DF9D8 += 0.027f;
@@ -426,7 +428,7 @@ s32 func_L01_004A9F80(void)
                                     cast_moby->color = color | (color << 8) | (color << 16);
                                     if (scene->frame < 0x46) object->effectScale = ((0x46 - scene->frame) * 100) / 0x46;
                                     object->partFlags = 0;
-                                    func_L01_00402498(func_L01_004A9558, object);
+                                    draw_callback2_add(ship_engine_glow_draw, object);
                                 } else {
                                     s32 color = (s32)(func_00388960((f32)((scene->frame & 63) - 32) * 0.09817477f) * 80.0f) + 120;
                                     cast_moby->color = color | (color << 8) | (color << 16);
@@ -443,19 +445,19 @@ s32 func_L01_004A9F80(void)
         }
         break;
     case 1:
-        { u8 *h = D_001A4BE0; *(s32 *)(h + 0x16B0) = 0; }
+        { u8 *h = hero_us; *(s32 *)(h + 0x16B0) = 0; }
         func_003DFFD0();
         func_003C7AE8();
-        func_L01_004A76F0();
-        func_L01_004DE348();
+        sound_emitters_update();
+        hero_tick_us();
         func_003C7DE0();
         if (state->frame == 0) {
-            func_L01_0045BF98(0);
+            music_Pause(0);
             func_0039D6C8(0);
             func_0039DAE0(0x138E, 0);
-            while (D_001CCFD0.mode0 != 0 || D_001CCFD0.mode1 != 3 || D_001CCFD0.position >= 7000) {
+            while (sound_stream_state_us.mode0 != 0 || sound_stream_state_us.mode1 != 3 || sound_stream_state_us.position >= 7000) {
                 func_0039EE68();
-                func_0012C908(0);
+                sce_gs_sync_v(0);
             }
             func_0039C710();
             state->object->opacity = 255;
@@ -463,7 +465,7 @@ s32 func_L01_004A9F80(void)
             if (state->curveIndex >= 0) {
                 u8 *global;
                 state->hero = func_003BCFB0(0, 0x80);
-                global = D_001A4BE0;
+                global = hero_us;
                 state->hero->drawDistance = 0x1FF;
                 state->hero->opacity = 255;
                 state->hero->updateState = 0;
@@ -478,13 +480,13 @@ s32 func_L01_004A9F80(void)
                     state->companion->colorData = *(unsigned long *)(*(u8 **)(global + 0x25C0) + 0x38);
                 } else state->companion = 0;
             }
-            func_L01_003E9588(0, &D_L01_001E2900.position, &D_L01_001E2900.rotation, 4, 0, 0);
+            camera_scripted_set(0, &game_camera_us.position, &game_camera_us.rotation, 4, 0, 0);
             state->cameraBlend = 0;
             state->cameraVelocity = 0;
             if (state->curveIndex >= 0) {
                 u8 *curve;
                 f32 maximum, angle, factor;
-                curve = (u8 *)D_L01_0021F740[state->curveIndex];
+                curve = (u8 *)map_path_table_veldin_us[state->curveIndex];
                 maximum = state->cameraBlend;
                 {
                     s32 pathIndex;
@@ -542,7 +544,7 @@ s32 func_L01_004A9F80(void)
         if (state->cameraStart >= 0 && state->cameraEnd >= 0) {
             f32 angle;
             func_003BEC60(&state->cameraBlend, 1.0f, 0.00018500001f, 0.00018500001f, 0.008333334f, &state->cameraVelocity);
-            func_003886C0(temp, D_L01_001E0180 + state->cameraStart * 128 + 0x30, D_L01_001E0180 + state->cameraEnd * 128 + 0x30, state->cameraBlend);
+            func_003886C0(temp, level_cuboids_l01_us + state->cameraStart * 128 + 0x30, level_cuboids_l01_us + state->cameraEnd * 128 + 0x30, state->cameraBlend);
             angle = func_003893C8(REC(state->cameraEnd)->angles[0], REC(state->cameraStart)->angles[0]);
             temp[4] = angle * state->cameraBlend;
             temp[4] = func_00389380(REC(state->cameraStart)->angles[0], temp[4]);
@@ -552,8 +554,8 @@ s32 func_L01_004A9F80(void)
             angle = func_003893C8(REC(state->cameraEnd)->angles[2], REC(state->cameraStart)->angles[2]);
             temp[6] = angle * state->cameraBlend;
             temp[6] = func_00389380(REC(state->cameraStart)->angles[2], temp[6]);
-            func_L01_003E94A0(0, temp);
-            func_L01_003E9510(0, temp + 4);
+            camera_scripted_set_position(0, temp);
+            camera_scripted_set_angles(0, temp + 4);
         }
         if (state->curveIndex >= 0) {
             u8 *classData;
@@ -570,33 +572,33 @@ s32 func_L01_004A9F80(void)
                 func_00388BF0(temp, &state->object->rotation);
                 func_00388E58(state->object->matrix, temp);
                 func_003C2868(state->object);
-                if (D_L01_001DF9D0 > 0.0f) {
-                    D_L01_001DF9D0 -= 0.125f;
-                    if (D_L01_001DF9D0 < 0.0f) D_L01_001DF9D0 = 0.0f;
+                if (screen_fade_level_us > 0.0f) {
+                    screen_fade_level_us -= 0.125f;
+                    if (screen_fade_level_us < 0.0f) screen_fade_level_us = 0.0f;
                 }
                 state->object->effectOpacity = (u16)state->frame >> 2;
-                if (blend < 1.0f) func_L01_004A9DE8(state->object, -0.0625f);
+                if (blend < 1.0f) ship_exhaust_spawn(state->object, -0.0625f);
             } else {
                 PlaybackCurve *curve;
                 f32 step;
-                curve = D_L01_0021F740[state->curveIndex];
+                curve = map_path_table_veldin_us[state->curveIndex];
                 state->speed += 0.8f;
                 if (state->speed > 100.0f) state->speed = 100.0f;
-                if ((D_001D52FC->pressed & 0x50) && D_L01_001DF9D0 < 0.1f) D_L01_001DF9D0 = 0.1f;
+                if ((hero_pad_us->pressed & 0x50) && screen_fade_level_us < 0.1f) screen_fade_level_us = 0.1f;
                 step = state->speed * 0.016666668f / state->length;
-                if ((f32)curve->count - step * 12.0f < state->progress && D_L01_001DF9D0 < 0.1f) D_L01_001DF9D0 = 0.1f;
-                if (D_L01_001DF9D0 > 0.0f) {
-                    D_L01_001DF9D0 += 0.1f;
-                    if (D_L01_001DF9D0 > 1.0f) D_L01_001DF9D0 = 1.0f;
+                if ((f32)curve->count - step * 12.0f < state->progress && screen_fade_level_us < 0.1f) screen_fade_level_us = 0.1f;
+                if (screen_fade_level_us > 0.0f) {
+                    screen_fade_level_us += 0.1f;
+                    if (screen_fade_level_us > 1.0f) screen_fade_level_us = 1.0f;
                 }
                 if (state->object->effectOpacity < 200) state->object->effectOpacity += 6;
                 state->progress += step;
-                if (state->progress > (f32)(curve->count - 1) || D_L01_001DF9D0 >= 1.0f) {
-                    { u8 *h = D_001A4BE0; *(s32 *)(h + 0x16B0) = D_001439F4[0]; }
+                if (state->progress > (f32)(curve->count - 1) || screen_fade_level_us >= 1.0f) {
+                    { u8 *h = hero_us; *(s32 *)(h + 0x16B0) = camera_setting_us[0]; }
                     func_00385B60(2);
                     D_L01_001D6674_004A9F80 = 1;
                 } else {
-                    func_L01_00474140(curve, 1, &state->object->position, &state->object->rotation, 0, state->progress);
+                    spline_sample(curve, 1, &state->object->position, &state->object->rotation, 0, state->progress);
                     state->object->rotation.x = state->object->rotation.w;
                     func_00388BF0(temp, &state->object->rotation);
                     func_00388E58(state->object->matrix, temp);
@@ -610,22 +612,22 @@ s32 func_L01_004A9F80(void)
             classData = (u8 *)state->hero->classData;
             bones = *(PlaybackBones **)(classData + 0x48);
             table = &bones->a1C[bones->n10];
-            func_L01_004397F8(table + bones->n13, bones->a1C[0], D_L01_00252900, classData[8]);
-            state->hero->joints = D_L01_00252900;
-            state->hero->previousJoints = D_L01_00252900;
+            anim_frame_unpack(table + bones->n13, bones->a1C[0], hero_pose_buffer_us, classData[8]);
+            state->hero->joints = hero_pose_buffer_us;
+            state->hero->previousJoints = hero_pose_buffer_us;
             if (state->companion) {
                 *(vu0_q *)&state->companion->rotation = *(vu0_q *)&state->object->rotation;
-                func_003888C8(&state->companion->position, D_L01_001D9A90, state->object->matrix);
+                func_003888C8(&state->companion->position, ship_sequence_companion_offset_us, state->object->matrix);
                 vec_add_ab(&state->companion->position, &state->companion->position, &state->object->position);
                 func_003C26C8(state->companion);
             }
         } else {
-            D_L01_001DF9D0 = 1.0f;
-            { u8 *h = D_001A4BE0; *(s32 *)(h + 0x16B0) = D_001439F4[0]; }
+            screen_fade_level_us = 1.0f;
+            { u8 *h = hero_us; *(s32 *)(h + 0x16B0) = camera_setting_us[0]; }
             D_L01_001D6674_004A9F80 = 1;
         }
         func_003A04A0(state->object, 0);
-        func_L01_004026A0_004A9F80(func_L01_004A9D88, state->object);
+        func_L01_004026A0_004A9F80(ship_sequence_ship_draw, state->object);
         func_00380AB0();
         func_0039EE68();
         func_003CB5B0();

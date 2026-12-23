@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/kernel/group_of_pictures_header.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 133BB8.c's earlier functions (tools/port_from_us.py) */
-extern s32 func_00124920(void);
-extern void func_00124970_00133BB8(void);
+extern s32 DIntr(void);
+extern void EIntr(void);
 typedef struct {
     u8 pad0[0x12C];
     int f12C;
@@ -17,16 +19,16 @@ typedef struct {
     u8 pad1C8[0x878 - 0x1C8];
     int f878;
 } S_133C58;
-void func_00134D68(void *s);
-void func_00134D60(void *s);
-int func_00132970(void *s, int n);
-int func_00132888_00133C58(void *s, int n);
-void func_00134C00_00133C58(void *s, int n);
-int func_00132428(void *s);
-void func_0013A150(void *s, char *fmt, int x);
-extern s32 func_0013A0F8();
-extern char D_00151DF8[];
-extern char D_00151E20[];
+void mpeg_byte_align_boot(void *s);
+void mpeg_skip_start_code_boot(void *s);
+int mpeg_peek_bits_boot(void *s, int n);
+int mpeg_get_bits_00133C58(void *s, int n);
+void mpeg_skip_header_bits_boot_00133C58(void *s, int n);
+int mpeg_read_mb_address_increment(void *s);
+void mpeg_error_format(void *s, char *fmt, int x);
+extern s32 _Error();
+extern char mpeg_slice_start_code_message[];
+extern char mpeg_slice_error_message[];
 typedef struct {
     s32 f0;
     s32 f4;
@@ -34,7 +36,7 @@ typedef struct {
     s32 fC;
     s32 f10;
     u8 pad14[0x68 - 0x14];
-} Fb_133DF8;
+} MpegFrameBuffer;
 typedef struct {
     u8 pad0[0x10C];
     u32 f10C;
@@ -58,7 +60,7 @@ typedef struct {
     u8 pad190[0x198 - 0x190];
     s32 f198;
     u8 pad19C[0x1F8 - 0x19C];
-    Fb_133DF8 fb[9];
+    MpegFrameBuffer fb[9];
     u8 pad5A0[0x858 - 0x5A0];
     s32 f858;
     u8 pad85C[0x87C - 0x85C];
@@ -69,26 +71,26 @@ typedef struct {
     s32 h;
     u8 pad8[0x40 - 8];
     S_133DF8 *q;
-} H_133DF8;
-extern void func_00136000();
-extern u32 func_00136010();
+} MpegHandle;
+extern void arena_rewind();
+extern u32 reserve_aligned_buffer_space();
 
 /* localdecomp:start func_001343C0 */
 /* Parses a group-of-pictures header: skips the time code, keeps the closed-GOP and broken-link
    flags and sets the frame number the new group counts from. */
-void func_001343C0(u8 *dec) {
+void _groupOfPicturesHeader(u8 *dec) {
     *(s32 *)(dec + 0xFC) = 0;
     *(s32 *)(dec + 0x864) = 1;
     *(s32 *)(dec + 0x85C) = *(s32 *)(dec + 0x860) + 1;
-    func_00132888(dec, 1);
-    func_00132888(dec, 5);
-    func_00132888(dec, 6);
-    func_00132888(dec, 1);
-    func_00132888(dec, 6);
-    func_00132888(dec, 6);
-    *(s32 *)(dec + 0x1B4) = func_00132888(dec, 1);
-    *(s32 *)(dec + 0x1B8) = func_00132888(dec, 1);
-    func_001349F8(dec);
+    mpeg_get_bits(dec, 1);
+    mpeg_get_bits(dec, 5);
+    mpeg_get_bits(dec, 6);
+    mpeg_get_bits(dec, 1);
+    mpeg_get_bits(dec, 6);
+    mpeg_get_bits(dec, 6);
+    *(s32 *)(dec + 0x1B4) = mpeg_get_bits(dec, 1);
+    *(s32 *)(dec + 0x1B8) = mpeg_get_bits(dec, 1);
+    mpeg_extension_and_user_data(dec);
 }
 /* localdecomp:end func_001343C0 */
 
@@ -108,33 +110,33 @@ typedef struct {
     s32 first_in_gop;
 } S_134460;
 
-extern u32 func_00132888();
-extern void func_00134C00();
-extern void func_001349F8();
+extern u32 mpeg_get_bits();
+extern void mpeg_skip_header_bits_boot();
+extern void mpeg_extension_and_user_data();
 
 /* Parses a picture header: coding type, MPEG-1 motion vector fields and any extensions. Turns
    the 10-bit temporal reference into a running frame number and tracks the highest seen. */
-void func_00134460(S_134460 *dec)
+void mpeg_picture_header(S_134460 *dec)
 {
     s32 temporal_ref;
     s32 wrapped;
     s32 last_ref;
 
-    temporal_ref = func_00132888(dec, 10);
-    dec->picture_coding_type = func_00132888(dec, 3);
-    func_00132888(dec, 16);
+    temporal_ref = mpeg_get_bits(dec, 10);
+    dec->picture_coding_type = mpeg_get_bits(dec, 3);
+    mpeg_get_bits(dec, 16);
     if (dec->picture_coding_type == 2 || dec->picture_coding_type == 3) {
-        dec->full_pel_forward = func_00132888(dec, 1);
-        dec->forward_f_code = func_00132888(dec, 3);
+        dec->full_pel_forward = mpeg_get_bits(dec, 1);
+        dec->forward_f_code = mpeg_get_bits(dec, 3);
     }
     if (dec->picture_coding_type == 3) {
-        dec->full_pel_backward = func_00132888(dec, 1);
-        dec->backward_f_code = func_00132888(dec, 3);
+        dec->full_pel_backward = mpeg_get_bits(dec, 1);
+        dec->backward_f_code = mpeg_get_bits(dec, 3);
     }
-    while (func_00132888(dec, 1) != 0) {
-        func_00134C00(dec, 8);
+    while (mpeg_get_bits(dec, 1) != 0) {
+        mpeg_skip_header_bits_boot(dec, 8);
     }
-    func_001349F8(dec);
+    mpeg_extension_and_user_data(dec);
     wrapped = 0;
     last_ref = 0;
     if (dec->picture_coding_type != 3 && temporal_ref != 0) {
@@ -166,10 +168,10 @@ typedef struct {
     u8 pad154[0x858 - 0x154];
     int is_mpeg2;
 } S_1345A8;
-extern char D_00151E60[];
-extern char D_00151E88[];
-int func_00132888_001345A8(void *s, int n);
-extern s32 func_0013A0F8();
+extern char mpeg_chroma_format_message[];
+extern char mpeg_unsupported_profile_message[];
+int mpeg_get_bits_001345A8(void *s, int n);
+extern s32 _Error();
 
 /* Parses the MPEG-2 sequence extension: marks the stream as MPEG-2, reports unsupported chroma
    format or profile, and adds the high bits to width, height, bit rate and buffer size. */
@@ -184,19 +186,19 @@ void func_001345A8(S_1345A8 *dec)
 
     dec->is_mpeg2 = 1;
     *(u32 *)0x10002010 &= ~0x800000;
-    bits = (u32)func_00132888_001345A8(dec, 0x1C);
+    bits = (u32)mpeg_get_bits_001345A8(dec, 0x1C);
     bit_rate_ext = (bits >> 1) & 0xFFF;
     dec->chroma_format = (bits >> 17) & 3;
     height_ext = (bits >> 13) & 3;
     width_ext = (bits >> 15) & 3;
     if (dec->chroma_format != 1) {
-        func_0013A0F8(dec, D_00151E60);
+        _Error(dec, mpeg_chroma_format_message);
     }
     dec->progressive_sequence = (bits >> 19) & 1;
     profile_level = bits >> 20;
-    vbv_ext = (u32)func_00132888_001345A8(dec, 0x10) >> 8;
+    vbv_ext = (u32)mpeg_get_bits_001345A8(dec, 0x10) >> 8;
     if (profile_level != 0x48 && profile_level != 0x58 && profile_level != 0x44) {
-        func_0013A0F8(dec, D_00151E88);
+        _Error(dec, mpeg_unsupported_profile_message);
     }
     dec->width = (width_ext << 12) | (dec->width & 0xFFF);
     dec->height = (height_ext << 12) | (dec->height & 0xFFF);
@@ -216,11 +218,11 @@ typedef struct {
     u32 load_non_intra_matrix; /* 0x854 */
 } S_1346E8;
 
-extern u32 func_00132888();
-extern void func_00134BC8(S_1346E8 *);
-extern s32 func_0013A0F8();
-extern char D_00151EA8[];
-extern char D_00151ED0[];
+extern u32 mpeg_get_bits();
+extern void mpeg_ipu_wait_if_busy(S_1346E8 *);
+extern s32 _Error();
+extern char mpeg_chroma_intra_matrix_message[];
+extern char mpeg_chroma_non_intra_matrix_message[];
 
 /* Sends a command to the IPU and records its type, noting whether it leaves look-ahead bits to
    be fetched again. */
@@ -236,22 +238,22 @@ static __inline__ void cmd_1346E8(S_1346E8 *dec, u32 cmd) {
 
 /* Parses a quantization matrix extension: loads new intra and non-intra matrices into the IPU if
    present and reports the unsupported chroma matrices. */
-void func_001346E8(S_1346E8 *dec) {
-    if ((dec->load_intra_matrix = func_00132888(dec, 1)) != 0) {
-        func_00134BC8(dec);
+void mpeg_quant_matrix_extension(S_1346E8 *dec) {
+    if ((dec->load_intra_matrix = mpeg_get_bits(dec, 1)) != 0) {
+        mpeg_ipu_wait_if_busy(dec);
         cmd_1346E8(dec, 0x50000000);
-        func_00134BC8(dec);
+        mpeg_ipu_wait_if_busy(dec);
     }
-    if ((dec->load_non_intra_matrix = func_00132888(dec, 1)) != 0) {
-        func_00134BC8(dec);
+    if ((dec->load_non_intra_matrix = mpeg_get_bits(dec, 1)) != 0) {
+        mpeg_ipu_wait_if_busy(dec);
         cmd_1346E8(dec, 0x58000000);
-        func_00134BC8(dec);
+        mpeg_ipu_wait_if_busy(dec);
     }
-    if (func_00132888(dec, 1) != 0) {
-        func_0013A0F8(dec, D_00151EA8);
+    if (mpeg_get_bits(dec, 1) != 0) {
+        _Error(dec, mpeg_chroma_intra_matrix_message);
     }
-    if (func_00132888(dec, 1) != 0) {
-        func_0013A0F8(dec, D_00151ED0);
+    if (mpeg_get_bits(dec, 1) != 0) {
+        _Error(dec, mpeg_chroma_non_intra_matrix_message);
     }
 }
 /* localdecomp:end func_001346E8 */

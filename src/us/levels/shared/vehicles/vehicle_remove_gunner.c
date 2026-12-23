@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006673E8 (src/levels/shared/L39_006673E8.c) */
 /* localdecomp:start func_L39_00664B10 */
@@ -9,18 +11,18 @@ typedef struct {
     s32 x4;
     s32 x8;
     u8 padC[0x10];
-} R_006673E8;
+} VehicleGunnerExitSlot;
 
 typedef struct {
     u8 pad0[0x34];
     void (*fn34)(void *, s32, s32, s32, s32);
-} V_006673E8;
+} VehicleGunnerExitMethods;
 
-extern R_006673E8 D_L39_00484160[];
-extern vu0_v4 D_L39_002440A0 __attribute__((section(".sdata")));
+extern VehicleGunnerExitSlot mp_request_slots_us[];
+extern vu0_v4 world_up_mp_us __attribute__((section(".sdata")));
 extern void func_00388830(void *, void *, f32);
 
-void func_L39_00664B10(void *a0, void *a1, s32 c) {
+void vehicle_remove_gunner_us(void *a0, void *a1, s32 c) {
     u8 *a = a0;
     u8 *b = a1;
     u8 save;
@@ -34,9 +36,9 @@ void func_L39_00664B10(void *a0, void *a1, s32 c) {
         *(s32 *)(b + 0x360) = 0x3C;
         *(s32 *)(b + 0x2528) = 0;
         *(s32 *)(b + 0x254C) = 0;
-        (*(V_006673E8 **)(b + 0x14))->fn34(b, 0, 1, 0, 1);
-        D_L39_00484160[*(s32 *)(b + 0x2544)].x0 = 5;
-        D_L39_00484160[*(s32 *)(b + 0x2544)].x8 = 10;
+        (*(VehicleGunnerExitMethods **)(b + 0x14))->fn34(b, 0, 1, 0, 1);
+        mp_request_slots_us[*(s32 *)(b + 0x2544)].x0 = 5;
+        mp_request_slots_us[*(s32 *)(b + 0x2544)].x8 = 10;
         if (c != 0) {
             b[0x1A0A] = 0;
         } else {
@@ -46,7 +48,7 @@ void func_L39_00664B10(void *a0, void *a1, s32 c) {
             *(s16 *)(a + 0x306) = 0;
         }
         if (b[0x1A14] != 0) {
-            func_00388830(&v, &D_L39_002440A0, *(f32 *)(b + 0x132C));
+            func_00388830(&v, &world_up_mp_us, *(f32 *)(b + 0x132C));
             vec_add_ab(b + 0x1180, b + 0xA0, &v);
         }
     }

@@ -1,15 +1,19 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_stats_input.h"
 
 /* declared by functions of L39_006C5B30.c, which this file was cut from */
 typedef struct {
     s32 f0;
     s32 f4;
     s32 pad[2];
-} S_006C5B60;
-extern S_006C5B60 D_L39_004B1768[][25];
-extern u8 D_L39_00249758[];
-extern void *func_00381FF0(s32);
-extern s32 func_00120048(char *, char *, ...);
+} MpStatDefinition;
+extern MpStatDefinition mp_stats_definitions[][25];
+extern u8 mp_stats_empty_text[];
+extern void *text_get(s32);
+extern s32 mp_sprintf(char *, char *, ...);
 
 /* localdecomp:start func_L39_006C5CC8 */
 typedef struct StatsWidget StatsWidget;
@@ -100,18 +104,18 @@ typedef struct {
     void *challenges;
 } StatsClansData;
 
-extern StatsSequenceRef D_L39_00249798;
-extern u8 D_L39_00249778[];
-extern u8 D_L39_002497B8[];
-extern u8 D_L39_002497C0[];
-extern StatsMenuStack *D_L39_00247914;
+extern StatsSequenceRef mp_stats_unlock_sequence;
+extern u8 mp_stats_button_prompt_format[];
+extern u8 mp_stats_blank_prompt[];
+extern u8 mp_stats_challenge_message_format[];
+extern StatsMenuStack *mp_menu_manager;
 __asm__(".extern D_L39_00247914, 16");
-extern StatsClansData *D_L39_0024D760;
+extern StatsClansData *mp_lobby_context;
 __asm__(".extern D_L39_0024D760, 16");
-extern s32 D_001DE0A0_sda;
+extern s32 mp_stats_unlock_progress;
 __asm__(".extern D_001DE0A0_sda, 4");
-extern StatsPlayerDetailsData *D_001DC204_sda;
-extern StatsClansData *D_001E2050_sda;
+extern StatsPlayerDetailsData *mp_menu_manager_sda;
+extern StatsClansData *mp_lobby_context_sda;
 extern u8 D_001E1B90_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001E1B90_sda, 8");
 extern u8 D_001E1BD0_sda[] __attribute__((section(".sdata")));
@@ -141,33 +145,33 @@ __asm__(".extern D_001DE04C_sda, 4");
 extern f32 D_001DE050_sda;
 __asm__(".extern D_001DE050_sda, 4");
 
-extern s32 func_00120884(void *);
-extern void func_0011D534(void *, s32, s32);
-extern void func_L39_005958A0(void *, void *, s32);
-extern void func_L39_006C7800(void *);
-extern void func_L39_006C7128(void *);
-extern s32 func_L39_00688340(s32, s32, s32);
-extern s32 func_L39_006C8020(void *);
-extern void func_L39_00689E58(void *, u8 *, u32, f32, f32);
-extern s32 func_L39_006C7CE8(void *);
-extern s32 func_L39_0068AEF8(void *, s32);
-extern void func_L39_006B5288(void *, s32, s32);
-extern s32 func_L39_006872E8(void *, void *, u8 *, s32, f32, s32);
-extern StatsClanIdData7 *func_L39_006D2FA0(void *, s32);
-extern StatsOnlineData *func_L39_006D9328(void *, s32);
-extern s32 func_L39_006D9E68(void *, s32, u8 *, s32);
-extern s32 func_L39_006DC228(void *, s32, s32, s32 *);
-extern void func_L39_006D2EF0(void *, s32, s32);
-extern void func_L39_006BD408(void *, s32);
-extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-extern void func_L39_006C7F08(void *);
-extern void func_L39_006C6B30(void *, s32, s32);
-extern void func_L39_006C69C0(void *, s32);
-extern void func_L39_006C7D28(void *, s32, s32, u8 **);
-extern void func_L39_006C7E10(void *, s32);
-extern void func_L39_006C7C40(void *, s32);
-extern void func_L39_0068B2F8(void *, s32, s32);
-extern void func_L39_006C7F78(void *);
+extern s32 mp_strlen(void *);
+extern void mp_memset(void *, s32, s32);
+extern void text_to_utf8_n(void *, void *, s32);
+extern void mp_stats_refresh_clans(void *);
+extern void mp_stats_refresh_players(void *);
+extern s32 level_sound_play_now(s32, s32, s32);
+extern s32 mp_stats_has_row_focus(void *);
+extern void mp_menu_footer_centre_set(void *, u8 *, u32, f32, f32);
+extern s32 mp_stats_current_row(void *);
+extern s32 mp_menu_input(void *, s32);
+extern void mp_player_details_select(void *, s32, s32);
+extern s32 mp_menu_message_box(void *, void *, u8 *, s32, f32, s32);
+extern StatsClanIdData7 *mp_clan_find_by_name(void *, s32);
+extern StatsOnlineData *mp_player_lookup_account_info(void *, s32);
+extern s32 mp_player_lookup_send_private(void *, s32, u8 *, s32);
+extern s32 mp_channel_join_challenge(void *, s32, s32, s32 *);
+extern void mp_clan_set_opponent(void *, s32, s32);
+extern void mp_city_set_channel(void *, s32);
+extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+extern void mp_stats_enable_rows(void *);
+extern void mp_stats_set_layout(void *, s32, s32);
+extern void mp_stats_fill_choices(void *, s32);
+extern void mp_stats_fill_column(void *, s32, s32, u8 **);
+extern void mp_stats_clear_column(void *, s32);
+extern void mp_stats_select_row(void *, s32);
+extern void mp_menu_select_item(void *, s32, s32);
+extern void mp_stats_restore_focus(void *);
 
 /* the child widget at index i */
 /* item_006C5CC8: (screen, index) Return the child at the supplied index. */
@@ -176,36 +180,36 @@ static __inline__ StatsWidget *item_006C5CC8(StatsScreen *screen, s32 index)
     return screen->items[index];
 }
 
-/* the cheat-code check: input against the sequence D_L39_00249798, ended by -1 */
+/* the cheat-code check: input against the sequence `mp_stats_unlock_sequence`, ended by -1 */
 /* cheat_006C5CC8: (screen, event) Advance the hidden input sequence and unlock the extra tab on
  * completion. */
 static __inline__ void cheat_006C5CC8(StatsScreen *screen, s32 event)
 {
-    StatsSequenceRef code = D_L39_00249798;
+    StatsSequenceRef code = mp_stats_unlock_sequence;
     StatsWidget *extraTab;
 
-    if (event == code.sequence[D_001DE0A0_sda]) {
-        D_001DE0A0_sda++;
-        if (code.sequence[D_001DE0A0_sda] == -1) {
-            D_001DE0A0_sda = 0;
+    if (event == code.sequence[mp_stats_unlock_progress]) {
+        mp_stats_unlock_progress++;
+        if (code.sequence[mp_stats_unlock_progress] == -1) {
+            mp_stats_unlock_progress = 0;
             extraTab = item_006C5CC8(screen, 6);
             extraTab->methods->setState(extraTab, 3, 0);
             screen->lastTab = 6;
         }
     } else {
-        D_001DE0A0_sda = 0;
+        mp_stats_unlock_progress = 0;
     }
 }
 
 /* mp_stats_input: (screen, event) Poll both leaderboards. Switch between categories, stats and
  * ranked rows, page by ten or a hundred and handle player details and challenges. Return 1 for
  * a handled event, 0 otherwise. */
-s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
+s32 mp_stats_input(StatsScreen *screen, s32 event)
 {
     StatsWidget *item;
 
-    func_L39_006C7800(screen);
-    func_L39_006C7128(screen);
+    mp_stats_refresh_clans(screen);
+    mp_stats_refresh_players(screen);
 
     if (event != 0 && item_006C5CC8(screen, 6)->state == 0) {
         if (item_006C5CC8(screen, 5)->state != 0) {
@@ -216,13 +220,13 @@ s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
     if (event == 3 || event == 4 || event == 1 || event == 2) {
         if (screen->focus >= 0 && screen->focus <= screen->lastTab) {
             if (screen->focus == screen->lastTab && event == 2) {
-                func_L39_00688340(3, 0, 0);
-                func_L39_0068B2F8(screen, 0, 0);
+                level_sound_play_now(3, 0, 0);
+                mp_menu_select_item(screen, 0, 0);
                 return 1;
             }
             if (screen->focus == 0 && event == 1) {
-                func_L39_00688340(3, 0, 0);
-                func_L39_0068B2F8(screen, screen->lastTab, 0);
+                level_sound_play_now(3, 0, 0);
+                mp_menu_select_item(screen, screen->lastTab, 0);
                 return 1;
             }
         }
@@ -231,39 +235,39 @@ s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
     {
         u8 empty[32];
 
-        if (func_L39_006C8020(screen)) {
+        if (mp_stats_has_row_focus(screen)) {
             u8 prompt[32];
 
-            func_00120048(prompt, D_L39_00249778, func_00381FF0(0x1340));
-            func_L39_00689E58(screen, prompt, 0x706EC8FF, 0.8f, 0.9f);
+            mp_sprintf(prompt, mp_stats_button_prompt_format, text_get(0x1340));
+            mp_menu_footer_centre_set(screen, prompt, 0x706EC8FF, 0.8f, 0.9f);
         } else {
-            empty[0] = D_L39_002497B8[0];
-            func_0011D534(empty + 1, 0, 31);
-            func_L39_00689E58(screen, empty, 0x706EC8FF, 1.0f, 1.0f);
+            empty[0] = mp_stats_blank_prompt[0];
+            mp_memset(empty + 1, 0, 31);
+            mp_menu_footer_centre_set(screen, empty, 0x706EC8FF, 1.0f, 1.0f);
         }
     }
 
     if (event == 7 && screen->focus >= 0 && screen->focus <= screen->lastTab) {
-        func_L39_00688340(4, 0, 0);
-        func_L39_00688340(0x15, 0, 0);
+        level_sound_play_now(4, 0, 0);
+        level_sound_play_now(0x15, 0, 0);
         screen->tab = screen->focus;
-        func_L39_006C6B30(screen, 1, 0);
+        mp_stats_set_layout(screen, 1, 0);
         screen->showScores = 1;
-        func_L39_006C69C0(screen, -1);
-        func_L39_006C5B60((u8 *)screen);
+        mp_stats_fill_choices(screen, -1);
+        mp_stats_set_heading((u8 *)screen);
         item = item_006C5CC8(screen, 7);
         item->methods->setSelection(item, 0);
-        func_L39_0068B2F8(screen, 7, 0);
+        mp_menu_select_item(screen, 7, 0);
         return 1;
     }
 
     if (event == 5 && screen->focus == 7) {
-        func_L39_00688340(0x17, 0, 0);
-        func_L39_00688340(0x14, 0, 0);
-        func_L39_006C6B30(screen, 0, 0);
+        level_sound_play_now(0x17, 0, 0);
+        level_sound_play_now(0x14, 0, 0);
+        mp_stats_set_layout(screen, 0, 0);
         screen->statIndex = 0;
         screen->showScores = 0;
-        func_L39_0068B2F8(screen, screen->tab, 0);
+        mp_menu_select_item(screen, screen->tab, 0);
         return 1;
     }
 
@@ -282,7 +286,7 @@ s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
         if (event == 2 && selection == count - 1) {
             return 1;
         }
-        func_L39_00688340(3, 0, 0);
+        level_sound_play_now(3, 0, 0);
     }
 
     if ((event == 7 || event == 4) && screen->focus == 7) {
@@ -291,14 +295,14 @@ s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
         s32 statId;
         s32 i;
 
-        func_L39_00688340(0x15, 0, 0);
-        func_L39_00688340(4, 0, 0);
+        level_sound_play_now(0x15, 0, 0);
+        level_sound_play_now(4, 0, 0);
         item = item_006C5CC8(screen, screen->focus);
         selection = item->methods->getSelection(item);
         screen->statIndex = selection;
-        func_L39_006C6B30(screen, 1, 1);
+        mp_stats_set_layout(screen, 1, 1);
         /* The displayed row selects a server stat id within the active tab. */
-        statId = D_L39_004B1768[screen->tab][selection].f0;
+        statId = mp_stats_definitions[screen->tab][selection].f0;
         screen->lastRank = 0x7FFFFFFF;
         screen->statId = statId;
         screen->firstRank = 1;
@@ -309,47 +313,47 @@ s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
                 screen->requestPlayers = 1;
             }
         }
-        loading = func_00381FF0(0x1341);
-        func_L39_005958A0(D_001E1B90_sda, func_00381FF0(0x1341), func_00120884(func_00381FF0(0x1341)));
+        loading = text_get(0x1341);
+        text_to_utf8_n(D_001E1B90_sda, text_get(0x1341), mp_strlen(text_get(0x1341)));
         loading = D_001E1B90_sda;
-        func_L39_006C5B60((u8 *)screen);
+        mp_stats_set_heading((u8 *)screen);
         for (i = 0; i < 10; i++) {
             item = item_006C5CC8(screen, i + 15);
             item->methods->setColor(item, 0x8066CCFF);
             item = item_006C5CC8(screen, i + 25);
             item->methods->setColor(item, 0x8066CCFF);
         }
-        func_L39_006C7D28(screen, 0, 1, &loading);
-        func_L39_006C7E10(screen, 1);
-        func_L39_006C7C40(screen, 0);
-        func_L39_006C7F08(screen);
+        mp_stats_fill_column(screen, 0, 1, &loading);
+        mp_stats_clear_column(screen, 1);
+        mp_stats_select_row(screen, 0);
+        mp_stats_enable_rows(screen);
         if (screen->hasRows) {
-            func_L39_006C7F78(screen);
+            mp_stats_restore_focus(screen);
         }
         return 1;
     }
 
-    if ((event == 3 || event == 4 || (event == 5 && func_L39_006C8020(screen))) && func_L39_006C8020(screen)) {
+    if ((event == 3 || event == 4 || (event == 5 && mp_stats_has_row_focus(screen))) && mp_stats_has_row_focus(screen)) {
         if (screen->showScores) {
-            func_L39_00688340(0x17, 0, 0);
-            func_L39_00688340(0x14, 0, 0);
-            func_L39_006C6B30(screen, 1, 0);
+            level_sound_play_now(0x17, 0, 0);
+            level_sound_play_now(0x14, 0, 0);
+            mp_stats_set_layout(screen, 1, 0);
             item = item_006C5CC8(screen, 7);
             item->methods->setSelection(item, screen->statIndex);
-            func_L39_0068B2F8(screen, 7, 0);
+            mp_menu_select_item(screen, 7, 0);
         }
         return 1;
     }
 
-    if (func_L39_006C8020(screen)) {
+    if (mp_stats_has_row_focus(screen)) {
         if (event == 1) {
-            func_L39_00688340(3, 0, 0);
-            func_L39_006C7C40(screen, (func_L39_006C7CE8(screen) + 9) % 10);
+            level_sound_play_now(3, 0, 0);
+            mp_stats_select_row(screen, (mp_stats_current_row(screen) + 9) % 10);
             return 1;
         }
         if (event == 2) {
-            func_L39_00688340(3, 0, 0);
-            func_L39_006C7C40(screen, (func_L39_006C7CE8(screen) + 1) % 10);
+            level_sound_play_now(3, 0, 0);
+            mp_stats_select_row(screen, (mp_stats_current_row(screen) + 1) % 10);
             return 1;
         }
         /* Events 14 and 15 move forward by one or ten pages. */
@@ -357,12 +361,12 @@ s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
             u8 *loading;
             s32 step;
 
-            loading = func_00381FF0(0x1341);
-            func_L39_005958A0(D_001E1BD0_sda, func_00381FF0(0x1341), func_00120884(func_00381FF0(0x1341)));
+            loading = text_get(0x1341);
+            text_to_utf8_n(D_001E1BD0_sda, text_get(0x1341), mp_strlen(text_get(0x1341)));
             loading = D_001E1BD0_sda;
-            func_L39_00688340(3, 0, 0);
-            func_L39_006C7D28(screen, 0, 1, &loading);
-            func_L39_006C7E10(screen, 1);
+            level_sound_play_now(3, 0, 0);
+            mp_stats_fill_column(screen, 0, 1, &loading);
+            mp_stats_clear_column(screen, 1);
             if (event == 15) {
                 step = 100;
             } else {
@@ -387,12 +391,12 @@ s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
             u8 *loading;
             s32 step;
 
-            func_L39_00688340(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             if (screen->firstRank < 2) {
                 return 1;
             }
-            loading = func_00381FF0(0x1341);
-            func_L39_005958A0(D_001E1C10_sda, func_00381FF0(0x1341), func_00120884(func_00381FF0(0x1341)));
+            loading = text_get(0x1341);
+            text_to_utf8_n(D_001E1C10_sda, text_get(0x1341), mp_strlen(text_get(0x1341)));
             loading = D_001E1C10_sda;
             if (event == 12) {
                 step = -100;
@@ -403,8 +407,8 @@ s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
             if (screen->firstRank <= 0) {
                 screen->firstRank = 1;
             }
-            func_L39_006C7D28(screen, 0, 1, &loading);
-            func_L39_006C7E10(screen, 1);
+            mp_stats_fill_column(screen, 0, 1, &loading);
+            mp_stats_clear_column(screen, 1);
             if (screen->clanMode == 1) {
                 screen->requestClans = 1;
             } else {
@@ -414,31 +418,31 @@ s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
         }
     }
 
-    if (func_L39_0068AEF8(screen, event) == 1) {
+    if (mp_menu_input(screen, event) == 1) {
         return 1;
     }
 
-    if (event == 7 && func_L39_006C8020(screen)) {
-        func_L39_00688340(4, 0, 0);
+    if (event == 7 && mp_stats_has_row_focus(screen)) {
+        level_sound_play_now(4, 0, 0);
         if (!screen->clanMode) {
-            s32 row = func_L39_006C7CE8(screen);
+            s32 row = mp_stats_current_row(screen);
 
             if (row != -1) {
-                void *playerDetails = D_001DC204_sda->playerDetails;
+                void *playerDetails = mp_menu_manager_sda->playerDetails;
 
                 if (playerDetails != 0) {
-                    func_L39_006B5288(playerDetails, screen->accountIds[row], 1);
-                    D_L39_00247914->nextScreen = 0x1B;
+                    mp_player_details_select(playerDetails, screen->accountIds[row], 1);
+                    mp_menu_manager->nextScreen = 0x1B;
                 }
                 return 1;
             } else {
-                StatsClanIdData *clan = D_L39_0024D760->clans;
+                StatsClanIdData *clan = mp_lobby_context->clans;
                 s32 name;
                 s32 clanId;
 
-                item = item_006C5CC8(screen, func_L39_006C7CE8(screen) + 15);
+                item = item_006C5CC8(screen, mp_stats_current_row(screen) + 15);
                 name = item->methods->getEditText(item);
-                clanId = screen->clanIds[func_L39_006C7CE8(screen)];
+                clanId = screen->clanIds[mp_stats_current_row(screen)];
 
                 if (clanId >= 0 && name != 0 && clan->isLeader) {
                     u8 message[80];
@@ -451,39 +455,39 @@ s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
                     StatsMenuStack *manager;
 
                     if (clanId == clan->clanId) {
-                        manager = D_L39_00247914;
-                        func_L39_006872E8(manager, func_00381FF0(0x1693), D_L39_00249758, 4, 0.6f, 0);
+                        manager = mp_menu_manager;
+                        mp_menu_message_box(manager, text_get(0x1693), mp_stats_empty_text, 4, 0.6f, 0);
                         return 1;
                     }
-                    func_00120048(message, func_00381FF0(0x1735), name);
-                    if (func_L39_006872E8(D_L39_00247914, message, D_L39_00249758, 3, 0.6f, 0) != 1) {
+                    mp_sprintf(message, text_get(0x1735), name);
+                    if (mp_menu_message_box(mp_menu_manager, message, mp_stats_empty_text, 3, 0.6f, 0) != 1) {
                         return 1;
                     }
-                    entry = func_L39_006D2FA0(D_L39_0024D760->clans, name);
+                    entry = mp_clan_find_by_name(mp_lobby_context->clans, name);
                     if (entry == 0) {
-                        func_00120048(prompt, func_00381FF0(0x1694), name);
-                        func_L39_006872E8(D_L39_00247914, prompt, D_L39_00249758, 4, 0.6f, 0);
+                        mp_sprintf(prompt, text_get(0x1694), name);
+                        mp_menu_message_box(mp_menu_manager, prompt, mp_stats_empty_text, 4, 0.6f, 0);
                         return 1;
                     }
                     leaderId = entry->leaderId;
-                    player = func_L39_006D9328(D_001E2050_sda->players, leaderId);
+                    player = mp_player_lookup_account_info(mp_lobby_context_sda->players, leaderId);
                     online.on = 0;
                     if (player != 0) {
                         online.on = player->online != 0;
                     }
                     if (!online.on) {
-                        func_00120048(prompt, func_00381FF0(0x1695), name);
-                        func_L39_006872E8(D_L39_00247914, prompt, D_L39_00249758, 4, 0.6f, 0);
+                        mp_sprintf(prompt, text_get(0x1695), name);
+                        mp_menu_message_box(mp_menu_manager, prompt, mp_stats_empty_text, 4, 0.6f, 0);
                         return 1;
                     }
-                    func_00120048(prompt, D_L39_002497C0, 0x43, clan->clanId, clan->clanName);
-                    if (func_L39_006D9E68(D_L39_0024D760->players, leaderId, prompt, 0)) {
-                        if (func_L39_006DC228(D_001E2050_sda->challenges, clan->clanId, entry->clanId, &challengeId)) {
-                            func_L39_006D2EF0(clan, entry->clanId, leaderId);
-                            manager = D_L39_00247914;
-                            func_L39_006872E8(manager, func_00381FF0(0x1698), D_L39_00249758, 4, 0.6f, 0);
-                            func_L39_006BD408(D_L39_00247914->challengeScreen, challengeId);
-                            D_L39_00247914->nextScreen = 0x1F;
+                    mp_sprintf(prompt, mp_stats_challenge_message_format, 0x43, clan->clanId, clan->clanName);
+                    if (mp_player_lookup_send_private(mp_lobby_context->players, leaderId, prompt, 0)) {
+                        if (mp_channel_join_challenge(mp_lobby_context_sda->challenges, clan->clanId, entry->clanId, &challengeId)) {
+                            mp_clan_set_opponent(clan, entry->clanId, leaderId);
+                            manager = mp_menu_manager;
+                            mp_menu_message_box(manager, text_get(0x1698), mp_stats_empty_text, 4, 0.6f, 0);
+                            mp_city_set_channel(mp_menu_manager->challengeScreen, challengeId);
+                            mp_menu_manager->nextScreen = 0x1F;
                         }
                     }
                     return 1;
@@ -492,26 +496,26 @@ s32 func_L39_006C5CC8(StatsScreen *screen, s32 event)
         }
     }
 
-    if (func_L39_006C8020(screen) && event != 0) {
+    if (mp_stats_has_row_focus(screen) && event != 0) {
         return 1;
     }
 
     {
         f32 x, y, width, height;
 
-        if (func_L39_006C8020(screen)) {
+        if (mp_stats_has_row_focus(screen)) {
             item = item_006C5CC8(screen, screen->focus);
             item->methods->getPosition(item, &x, &y);
-            func_L39_00689F00(screen, 0, 3, 3, D_001DDF68_sda, y, D_001DDF60_sda - 0.025f, 0.0483f,
+            mp_menu_highlight_set(screen, 0, 3, 3, D_001DDF68_sda, y, D_001DDF60_sda - 0.025f, 0.0483f,
                               D_001DE04C_sda, D_001DE050_sda);
         } else if (screen->focus == 7 && (item = item_006C5CC8(screen, 7))->methods->getRowPosition(item, &x, &y) &&
                    (item = item_006C5CC8(screen, screen->focus))->methods->getRowSize(item, &width, &height)) {
-            func_L39_00689F00(screen, 0, 3, 3, D_001DDF58_sda, y + 0.003f, D_001DDF60_sda - 0.025f, height,
+            mp_menu_highlight_set(screen, 0, 3, 3, D_001DDF58_sda, y + 0.003f, D_001DDF60_sda - 0.025f, height,
                               D_001DE04C_sda, D_001DE050_sda);
         } else {
             item = item_006C5CC8(screen, screen->focus);
             item->methods->getPosition(item, &x, &y);
-            func_L39_00689F00(screen, 0, 3, 3, D_001DDF78_sda + x, D_001DDF7C_sda + y, D_001DDF80_sda, D_001DDF84_sda,
+            mp_menu_highlight_set(screen, 0, 3, 3, D_001DDF78_sda + x, D_001DDF7C_sda + y, D_001DDF80_sda, D_001DDF84_sda,
                               D_001DDF88_sda, D_001DDF8C_sda);
         }
     }

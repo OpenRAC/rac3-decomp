@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0069AEF0 (src/levels/39_multiplayer_menu/L39_0069AEF0.c) */
 /* localdecomp:start func_L39_006986E0 */
@@ -13,36 +15,36 @@ typedef struct {
     s32 f16C[6];
     s32 f184;
     s32 f188;
-} Info_0069AEF0;
+} CreateListing;
 
 typedef struct {
     u8 pad[0x1E0];
-} Obj_0069AEF0;
+} CreateSettings;
 
-typedef struct VObj_0069AEF0 VObj_0069AEF0;
+typedef struct CreateWidget CreateWidget;
 typedef struct {
     u8 pad0[0x64];
-    s32 (*f64)(VObj_0069AEF0 *);
+    s32 (*f64)(CreateWidget *);
     u8 pad68[0x8C - 0x68];
-    s32 (*f8C)(VObj_0069AEF0 *);
+    s32 (*f8C)(CreateWidget *);
     u8 pad90[0xAC - 0x90];
-    s32 (*fAC)(VObj_0069AEF0 *);
-} VT_0069AEF0;
-struct VObj_0069AEF0 {
+    s32 (*fAC)(CreateWidget *);
+} CreateWidgetMethods;
+struct CreateWidget {
     u8 pad[0x60];
-    VT_0069AEF0 *vt;
+    CreateWidgetMethods *vt;
 };
 
 typedef struct {
     u8 pad0[0x114];
-    VObj_0069AEF0 *f114;
+    CreateWidget *f114;
     u8 pad118[4];
-    VObj_0069AEF0 *f11C;
-    VObj_0069AEF0 *f120;
-    VObj_0069AEF0 *f124;
-    VObj_0069AEF0 *f128;
+    CreateWidget *f11C;
+    CreateWidget *f120;
+    CreateWidget *f124;
+    CreateWidget *f128;
     u8 pad12C[4];
-    VObj_0069AEF0 *f130;
+    CreateWidget *f130;
     u8 *f134;
     u8 pad138[0x2A8 - 0x138];
     u32 f2A8;
@@ -68,46 +70,46 @@ typedef struct {
     s32 f300;
     char f304[0x80];
     u8 f384[1];
-} Self_0069AEF0;
+} CreateScreen;
 
 typedef struct {
     u8 pad0[0x28];
     s32 f28;
-} G30_0069AEF0;
+} CreateCityCodeData;
 
 typedef struct {
     u8 pad0[0x30];
-    G30_0069AEF0 *f30;
+    CreateCityCodeData *f30;
     u8 pad34[4];
     s32 *f38;
     s32 f3C;
     u8 pad40[0xC];
     s32 *f4C;
-} G_0069AEF0;
+} CreateAccountData;
 
 typedef struct {
     u8 pad0[0x2AC];
     s32 f2AC;
     s32 f2B0;
     u8 f2B4;
-} E_0069AEF0;
+} CreateStaging;
 
 typedef struct {
     u8 pad0[0xE8];
-    E_0069AEF0 *fE8;
+    CreateStaging *fE8;
     u8 padEC[0x284 - 0xEC];
     s32 f284;
-} H_0069AEF0;
+} CreateMenuStack;
 
 typedef struct {
     u8 pad0[0xD0];
     s16 fD0[1];
-} T_0069AEF0;
+} CreateTeamTable;
 
-extern G_0069AEF0 *D_L39_0024D860;
-extern H_0069AEF0 *D_L39_00247A74_006986E0;
+extern CreateAccountData *mp_lobby_context_us;
+extern CreateMenuStack *D_L39_00247A74_006986E0;
 typedef struct {
-    T_0069AEF0 *tbl;
+    CreateTeamTable *tbl;
     u8 pad4[4];
     u8 f8;
     u8 f9;
@@ -127,51 +129,51 @@ typedef struct {
     u8 f1B;
     u8 f1C;
     u8 f1D;
-} G_00241640_0069AEF0;
-extern G_00241640_0069AEF0 D_L39_002417C0 __attribute__((section(".sdata")));
-extern s32 *D_L39_002412A0;
-extern char D_L39_00248238[];
-extern char D_L39_00248240[];
-extern char D_L39_00248290[];
-extern char D_L39_002483A8[];
-extern char D_L39_002483B0[];
+} CreateOptions;
+extern CreateOptions mp_match_settings_ptr_us __attribute__((section(".sdata")));
+extern s32 *mp_local_player_count_us;
+extern char mp_hex8_format_us[];
+extern char mp_hex8_pair_format_us[];
+extern char mp_create_empty_text_us[];
+extern char mp_string_pair_format_us[];
+extern char mp_clan_game_name_prefix_us[];
 extern char D_L39_002483B8[];
 extern char D_L39_002483C0[];
-extern char D_L39_002483C8[];
+extern char mp_guest_name_truncated_format_us[];
 
 typedef struct {
     u8 pad0[0xAA];
     u8 fAA;
     u8 padAB[0x17C - 0xAB];
     s32 f17C;
-} C_0069AEF0;
-extern C_0069AEF0 D_001A5E50;
+} CreateSplitScreenData;
+extern CreateSplitScreenData mp_network_state_us;
 
 extern s32 func_00183CCC(void);
-extern s32 func_001200E0(char *, char *, ...);
+extern s32 sceTtyHandler(char *, char *, ...);
 extern s32 func_00120048(char *, char *, ...);
 extern s32 func_001206F4(char *, char *);
 extern u32 func_00120884(char *);
 extern void func_001962F8(void);
 extern char *func_0037DF98(s32);
-extern void func_L39_006C9630(void *);
-extern u8 *func_L39_006D8BF8(s32 *, s32);
-extern s32 func_L39_006C9860(void *, s32);
-extern void func_L39_006C9850(void *, s32, s32);
-extern void func_L39_006CC290(s32 *, s32);
-extern s32 func_L39_006847C8(void *, char *, char *, s32, f32, s32);
-extern void func_L39_006C9870(void *, void *);
-extern s32 func_L39_006D96D0(s32 *, s32, s32, s32 *);
-extern s32 func_L39_006D12A8(s32, void *, s32, s32);
-extern void func_L39_006D9878(s32 *, s32 *);
-extern void func_L39_006D2750(s32, s32, char *, s32, s32, s32, s32);
+extern void mp_game_settings_create(void *);
+extern u8 *mp_channel_get_info_us(s32 *, s32);
+extern s32 mp_game_settings_get(void *, s32);
+extern void mp_game_settings_set(void *, s32, s32);
+extern void mp_clan_refresh_us(s32 *, s32);
+extern s32 mp_menu_message_box(void *, char *, char *, s32, f32, s32);
+extern void mp_game_settings_pack(void *, void *);
+extern s32 mp_channel_join_challenge(s32 *, s32, s32, s32 *);
+extern s32 mp_game_create_us(s32, void *, s32, s32);
+extern void mp_channel_join_game_chat_us(s32 *, s32 *);
+extern void mp_room_slot_update_us(s32, s32, char *, s32, s32, s32, s32);
 
 /* Builds a multiplayer game-setup record from the menu widgets (name, score limit, team, option
- * bytes, mode), sends it with func_L39_006D12A8, and on success creates the remaining player
+ * bytes, mode), sends it with `mp_game_create_us`, and on success creates the remaining player
  * labels; returns whether it succeeded. */
-s32 func_L39_006986E0(Self_0069AEF0 *p) {
-    Info_0069AEF0 info;
-    Obj_0069AEF0 obj;
+s32 mp_create_submit_us(CreateScreen *p) {
+    CreateListing info;
+    CreateSettings obj;
     char label[0x20];
     s32 a, b;
     s32 c, d;
@@ -184,7 +186,7 @@ s32 func_L39_006986E0(Self_0069AEF0 *p) {
     s32 limit;
     s32 mode;
     s32 ok;
-    H_0069AEF0 *g;
+    CreateMenuStack *g;
     s32 i;
     u8 *rec;
     u8 mask;
@@ -192,11 +194,11 @@ s32 func_L39_006986E0(Self_0069AEF0 *p) {
     s32 *list;
     s32 first;
     s32 n;
-    E_0069AEF0 *e;
+    CreateStaging *e;
     s32 t1, t2;
     s32 stamp;
 
-    h = D_L39_0024D860->f3C;
+    h = mp_lobby_context_us->f3C;
     stamp = func_00183CCC();
     info.f164 = 8;
     info.f160 = stamp;
@@ -211,15 +213,15 @@ s32 func_L39_006986E0(Self_0069AEF0 *p) {
     info.f188 = 0;
     info.name[0] = 0;
     info.team[0] = 0;
-    func_L39_006C9630(&obj);
+    mp_game_settings_create(&obj);
     sel = p->f11C->vt->fAC(p->f11C);
     players = p->f114->vt->f8C(p->f114) + 1;
     count = p->f128->vt->fAC(p->f128);
-    limit = D_L39_0024D860->f30->f28;
-    list = D_L39_0024D860->f4C;
+    limit = mp_lobby_context_us->f30->f28;
+    list = mp_lobby_context_us->f4C;
     first = *list;
     if (p->f2A8 == 1) {
-        rec = func_L39_006D8BF8(list, first);
+        rec = mp_channel_get_info_us(list, first);
         if (rec != 0) {
             u8 *tag = rec + 0x1C;
             s32 *pa = &a;
@@ -228,17 +230,17 @@ s32 func_L39_006986E0(Self_0069AEF0 *p) {
             if (tag[0] == 'C') {
                 if (tag[1] == 'Y') {
                     kind = 1;
-                    func_001200E0((char *)rec + 0x1E, D_L39_00248238, pa, pb);
+                    sceTtyHandler((char *)rec + 0x1E, mp_hex8_format_us, pa, pb);
                 } else if (tag[1] == 'R') {
                     kind = 4;
-                    func_001200E0((char *)rec + 0x1E, D_L39_00248238, pa, pb);
+                    sceTtyHandler((char *)rec + 0x1E, mp_hex8_format_us, pa, pb);
                 } else if (tag[1] == 'C') {
                     kind = 2;
-                    func_001200E0((char *)rec + 0x1E, D_L39_00248240, pa, pb);
+                    sceTtyHandler((char *)rec + 0x1E, mp_hex8_pair_format_us, pa, pb);
                 }
             } else if (tag[0] == 'H') {
                 kind = 6;
-                func_001200E0((char *)rec + 0x1E, D_L39_00248238, pa, pb);
+                sceTtyHandler((char *)rec + 0x1E, mp_hex8_format_us, pa, pb);
             }
             if (kind == 1) {
                 limit = a + 40;
@@ -255,14 +257,14 @@ s32 func_L39_006986E0(Self_0069AEF0 *p) {
         mode = 1;
     } else if (p->f2A8 >= 2) {
         if (p->f2A8 == 4) {
-            mode = func_L39_006C9860(p->f384, 0xC);
+            mode = mp_game_settings_get(p->f384, 0xC);
         }
     }
-    D_001A5E50.f17C = 0;
+    mp_network_state_us.f17C = 0;
     info.f184 = p->f120->vt->fAC(p->f120);
     info.f188 = p->f124->vt->fAC(p->f124);
     if (mode == 2) {
-        func_00120048(info.name, D_L39_002483A8, D_L39_002483B0, p->f304);
+        func_00120048(info.name, mp_string_pair_format_us, mp_clan_game_name_prefix_us, p->f304);
     } else {
         func_001206F4(info.name, p->f304);
     }
@@ -272,7 +274,7 @@ s32 func_L39_006986E0(Self_0069AEF0 *p) {
             info.name[len] = ' ';
         }
     }
-    func_00120048(info.score, D_L39_00248238, limit);
+    func_00120048(info.score, mp_hex8_format_us, limit);
     func_00120048(info.extra, D_L39_002483B8, p->f300);
     if (p->f130->vt->f64(p->f130)) {
         func_001206F4(info.team, (char *)p->f134 + 0x14);
@@ -280,36 +282,36 @@ s32 func_L39_006986E0(Self_0069AEF0 *p) {
         info.team[0] = 0;
     }
     if (players >= 7) {
-        D_L39_002417C0.f10 = 0;
+        mp_match_settings_ptr_us.f10 = 0;
     }
-    D_L39_002417C0.fF = p->f2E8;
+    mp_match_settings_ptr_us.fF = p->f2E8;
     p->f2B8 = p->f2A8 == 3 ? 1 : p->f2B8;
     if (p->f2B4 == 0) {
-        D_L39_002417C0.f8 = 1;
-        D_L39_002417C0.f9 = 1;
-        D_L39_002417C0.fA = 1;
-        D_L39_002417C0.fB = 1;
+        mp_match_settings_ptr_us.f8 = 1;
+        mp_match_settings_ptr_us.f9 = 1;
+        mp_match_settings_ptr_us.fA = 1;
+        mp_match_settings_ptr_us.fB = 1;
     } else {
-        D_L39_002417C0.f8 = 0;
-        D_L39_002417C0.f9 = 0;
-        D_L39_002417C0.fA = 0;
-        D_L39_002417C0.fB = 0;
+        mp_match_settings_ptr_us.f8 = 0;
+        mp_match_settings_ptr_us.f9 = 0;
+        mp_match_settings_ptr_us.fA = 0;
+        mp_match_settings_ptr_us.fB = 0;
     }
-    D_L39_002417C0.f16 = 0;
+    mp_match_settings_ptr_us.f16 = 0;
     if (p->f2C0 == 1) {
-        D_L39_002417C0.f16 = 1;
+        mp_match_settings_ptr_us.f16 = 1;
     }
-    D_L39_002417C0.f17 = p->f2E0;
-    D_L39_002417C0.f18 = p->f2E4;
+    mp_match_settings_ptr_us.f17 = p->f2E0;
+    mp_match_settings_ptr_us.f18 = p->f2E4;
     if (p->f2AC == 2) {
-        D_L39_002417C0.f14 = 0;
+        mp_match_settings_ptr_us.f14 = 0;
     } else {
-        D_L39_002417C0.f14 = p->f2C4;
+        mp_match_settings_ptr_us.f14 = p->f2C4;
     }
-    D_L39_002417C0.f1A = p->f2D0;
-    D_L39_002417C0.f1B = p->f2C8;
-    D_L39_002417C0.f1C = p->f2CC;
-    D_L39_002417C0.f1D = p->f2B8 == 1;
+    mp_match_settings_ptr_us.f1A = p->f2D0;
+    mp_match_settings_ptr_us.f1B = p->f2C8;
+    mp_match_settings_ptr_us.f1C = p->f2CC;
+    mp_match_settings_ptr_us.f1D = p->f2B8 == 1;
     mask = 0;
     {
         s32 bit;
@@ -319,69 +321,69 @@ s32 func_L39_006986E0(Self_0069AEF0 *p) {
             }
         }
     }
-    D_L39_002417C0.f19 = mask;
+    mp_match_settings_ptr_us.f19 = mask;
     ok = 1;
-    func_L39_006C9850(&obj, 1, sel);
-    func_L39_006C9850(&obj, 0x10, players);
-    func_L39_006C9850(&obj, 0xF, p->f2DC / 5);
-    func_L39_006C9850(&obj, 0x11, p->f2AC);
-    func_L39_006C9850(&obj, 0x14, p->f2B8);
-    func_L39_006C9850(&obj, 0x15, p->f2E0 / 5);
-    func_L39_006C9850(&obj, 0x16, p->f2BC);
-    func_L39_006C9850(&obj, 0x18, p->f2C0);
-    func_L39_006C9850(&obj, 0x17, p->f2E4);
-    func_L39_006C9850(&obj, 0x17, p->f2E4);
-    func_L39_006C9850(&obj, 0x19, p->f2C4);
-    func_L39_006C9850(&obj, 0x1A, p->f2D0);
-    func_L39_006C9850(&obj, 0x1B, p->f2CC);
-    func_L39_006C9850(&obj, 0x1C, p->f2C8);
-    func_L39_006C9850(&obj, 0x13, p->f2B4);
-    func_L39_006C9850(&obj, 4, p->f2D4[0] ? 0 : ok);
-    func_L39_006C9850(&obj, 5, p->f2D4[1] ? 0 : ok);
-    func_L39_006C9850(&obj, 6, p->f2D4[2] ? 0 : ok);
-    func_L39_006C9850(&obj, 7, p->f2D4[3] ? 0 : ok);
-    func_L39_006C9850(&obj, 8, p->f2D4[4] ? 0 : ok);
-    func_L39_006C9850(&obj, 9, p->f2D4[5] ? 0 : ok);
-    func_L39_006C9850(&obj, 0xA, p->f2D4[6] ? 0 : ok);
-    func_L39_006C9850(&obj, 0xB, p->f2D4[7] ? 0 : ok);
+    mp_game_settings_set(&obj, 1, sel);
+    mp_game_settings_set(&obj, 0x10, players);
+    mp_game_settings_set(&obj, 0xF, p->f2DC / 5);
+    mp_game_settings_set(&obj, 0x11, p->f2AC);
+    mp_game_settings_set(&obj, 0x14, p->f2B8);
+    mp_game_settings_set(&obj, 0x15, p->f2E0 / 5);
+    mp_game_settings_set(&obj, 0x16, p->f2BC);
+    mp_game_settings_set(&obj, 0x18, p->f2C0);
+    mp_game_settings_set(&obj, 0x17, p->f2E4);
+    mp_game_settings_set(&obj, 0x17, p->f2E4);
+    mp_game_settings_set(&obj, 0x19, p->f2C4);
+    mp_game_settings_set(&obj, 0x1A, p->f2D0);
+    mp_game_settings_set(&obj, 0x1B, p->f2CC);
+    mp_game_settings_set(&obj, 0x1C, p->f2C8);
+    mp_game_settings_set(&obj, 0x13, p->f2B4);
+    mp_game_settings_set(&obj, 4, p->f2D4[0] ? 0 : ok);
+    mp_game_settings_set(&obj, 5, p->f2D4[1] ? 0 : ok);
+    mp_game_settings_set(&obj, 6, p->f2D4[2] ? 0 : ok);
+    mp_game_settings_set(&obj, 7, p->f2D4[3] ? 0 : ok);
+    mp_game_settings_set(&obj, 8, p->f2D4[4] ? 0 : ok);
+    mp_game_settings_set(&obj, 9, p->f2D4[5] ? 0 : ok);
+    mp_game_settings_set(&obj, 0xA, p->f2D4[6] ? 0 : ok);
+    mp_game_settings_set(&obj, 0xB, p->f2D4[7] ? 0 : ok);
     if (p->f2A8 == 4) {
-        s32 x = func_L39_006C9860(p->f384, 0xC);
-        s32 y = func_L39_006C9860(p->f384, 0xD);
-        s32 z = func_L39_006C9860(p->f384, 0xE);
-        func_L39_006C9850(&obj, 0xC, x);
-        func_L39_006C9850(&obj, 0xD, y);
-        func_L39_006C9850(&obj, 0xE, z);
+        s32 x = mp_game_settings_get(p->f384, 0xC);
+        s32 y = mp_game_settings_get(p->f384, 0xD);
+        s32 z = mp_game_settings_get(p->f384, 0xE);
+        mp_game_settings_set(&obj, 0xC, x);
+        mp_game_settings_set(&obj, 0xD, y);
+        mp_game_settings_set(&obj, 0xE, z);
         D_L39_00247A74_006986E0->fE8->f2B4 = 1;
     } else {
         switch (mode) {
         case 0:
-            func_L39_006C9850(&obj, 0xD, limit);
+            mp_game_settings_set(&obj, 0xD, limit);
             break;
         case 1:
-            q = D_L39_0024D860->f38;
-            func_L39_006CC290(q, 0);
+            q = mp_lobby_context_us->f38;
+            mp_clan_refresh_us(q, 0);
             if (*q == -1) {
                 g = D_L39_00247A74_006986E0;
-                func_L39_006847C8(g, func_0037DF98(0x116F), D_L39_00248290, 4, 0.6f, 0);
+                mp_menu_message_box(g, func_0037DF98(0x116F), mp_create_empty_text_us, 4, 0.6f, 0);
                 D_L39_00247A74_006986E0->f284 = 0x19;
             } else {
-                func_L39_006C9850(&obj, 0xD, *q);
+                mp_game_settings_set(&obj, 0xD, *q);
             }
             break;
         case 2:
-            q = D_L39_0024D860->f38;
-            func_L39_006CC290(q, 0);
+            q = mp_lobby_context_us->f38;
+            mp_clan_refresh_us(q, 0);
             n = *q;
             if (n == -1) {
                 g = D_L39_00247A74_006986E0;
-                func_L39_006847C8(g, func_0037DF98(0x116F), D_L39_00248290, 4, 0.6f, 0);
+                mp_menu_message_box(g, func_0037DF98(0x116F), mp_create_empty_text_us, 4, 0.6f, 0);
                 D_L39_00247A74_006986E0->f284 = 0x19;
             } else if (n < p->f2F0) {
-                func_L39_006C9850(&obj, 0xD, n);
-                func_L39_006C9850(&obj, 0xE, p->f2F0);
+                mp_game_settings_set(&obj, 0xD, n);
+                mp_game_settings_set(&obj, 0xE, p->f2F0);
             } else {
-                func_L39_006C9850(&obj, 0xD, p->f2F0);
-                func_L39_006C9850(&obj, 0xE, n);
+                mp_game_settings_set(&obj, 0xD, p->f2F0);
+                mp_game_settings_set(&obj, 0xE, n);
             }
             t1 = p->f2EC;
             t2 = p->f2F4;
@@ -391,37 +393,37 @@ s32 func_L39_006986E0(Self_0069AEF0 *p) {
             break;
         }
     }
-    func_L39_006C9850(&obj, 0xC, mode);
+    mp_game_settings_set(&obj, 0xC, mode);
     ok = 1;
-    func_L39_006C9850(&obj, 2, *D_L39_0024D860->f4C);
-    func_L39_006C9870(&obj, &info);
+    mp_game_settings_set(&obj, 2, *mp_lobby_context_us->f4C);
+    mp_game_settings_pack(&obj, &info);
     if (p->f2A8 == 3) {
-        c = func_L39_006C9860(&obj, 0xD);
-        d = func_L39_006C9860(&obj, 0xE);
-        ok = func_L39_006D96D0(D_L39_0024D860->f4C, c, d, &res);
+        c = mp_game_settings_get(&obj, 0xD);
+        d = mp_game_settings_get(&obj, 0xE);
+        ok = mp_channel_join_challenge(mp_lobby_context_us->f4C, c, d, &res);
     }
     if (ok) {
-        ok = func_L39_006D12A8(h, &info, count, 0);
+        ok = mp_game_create_us(h, &info, count, 0);
         if (!ok) {
             if (p->f2A8 == 3) {
-                func_L39_006D9878(D_L39_0024D860->f4C, &res2);
+                mp_channel_join_game_chat_us(mp_lobby_context_us->f4C, &res2);
             }
         } else {
             for (i = 1; i < count; i++) {
-                char *nm = (char *)D_L39_0024D860->f30 + 4;
+                char *nm = (char *)mp_lobby_context_us->f30 + 4;
                 if (func_00120884(nm) < 10) {
                     func_00120048(label, D_L39_002483C0, nm, i + 1);
                 } else {
-                    func_00120048(label, D_L39_002483C8, nm, i + 1);
+                    func_00120048(label, mp_guest_name_truncated_format_us, nm, i + 1);
                 }
-                func_L39_006D2750(h, i, label, 0, D_L39_002417C0.tbl->fD0[i], 0, 0);
+                mp_room_slot_update_us(h, i, label, 0, mp_match_settings_ptr_us.tbl->fD0[i], 0, 0);
             }
-            *D_L39_002412A0 = count;
-            D_001A5E50.fAA = count >= 2;
+            *mp_local_player_count_us = count;
+            mp_network_state_us.fAA = count >= 2;
             func_001962F8();
         }
     }
-    func_L39_006C9668(&obj, 2);
+    mp_game_settings_dispose(&obj, 2);
     return ok;
 }
 /* localdecomp:end func_L39_006986E0 */

@@ -17,9 +17,9 @@ typedef struct {
     unsigned long registerCount : 4;
     unsigned long firstRegister : 4;
     unsigned long otherRegisters : 60;
-} GifTag_139EA0;
+} GifTag;
 typedef struct {
-    GifTag_139EA0 setupTag;
+    GifTag setupTag;
     long bitbltbuf;
     long bitbltbufaddr;
     long trxpos;
@@ -28,13 +28,13 @@ typedef struct {
     long trxregaddr;
     long trxdir;
     long trxdiraddr;
-    GifTag_139EA0 imageTag;
-} UploadPacket_139EA0;
+    GifTag imageTag;
+} GsLoadImagePacket;
 extern char mp_gs_image_too_large[];
 /* sce_gs_set_def_load_image: Build an image upload packet for a rectangle at x and y of the
  * given width and height, destination base, bufferWidth and format. Return six quadwords or
  * zero if the image count exceeds 15 bits. */
-int sce_gs_set_def_load_image(UploadPacket_139EA0 *packet, short basePage, short bufferWidth, short format, short x, short y, short width, short height) {
+int sce_gs_set_def_load_image(GsLoadImagePacket *packet, short basePage, short bufferWidth, short format, short x, short y, short width, short height) {
     extern void func_00128BF0_00139EA0(const char *, ...);
     int quadwords;
     quadwords = 0;

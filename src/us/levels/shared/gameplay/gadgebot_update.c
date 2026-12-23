@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_00331380 (src/levels/shared/L19_00331380.c) */
 typedef struct {
@@ -6,7 +7,7 @@ typedef struct {
     s32 w25C0;
     u8 pad25C4[0x286C - 0x25C4];
     s32 w286C;
-} Hero_00332360;
+} GadgebotHero;
 
 /* localdecomp:start func_L19_003309C0 */
 #include "vu0.h"
@@ -14,7 +15,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x10];
     u8 b10;
-} An_00331380;
+} GadgebotSequence;
 
 typedef struct {
     u8 pad0[0x10];
@@ -22,18 +23,18 @@ typedef struct {
     u8 pad14[0x44 - 0x14];
     u16 h44;
     u8 pad46[0x48 - 0x46];
-    An_00331380 *a48;
+    GadgebotSequence *a48;
     u8 pad4C[0x50 - 0x4C];
-    An_00331380 *a50;
-    An_00331380 *a54;
-} Cl_00331380;
+    GadgebotSequence *a50;
+    GadgebotSequence *a54;
+} GadgebotClass;
 
-typedef struct M_00331380 {
+typedef struct GadgebotMoby {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 state;
     u8 pad21[3];
-    Cl_00331380 *cls;
+    GadgebotClass *cls;
     u8 pad28[0x34 - 0x28];
     u16 h34;
     u8 pad36[0x42 - 0x36];
@@ -54,7 +55,7 @@ typedef struct M_00331380 {
     f32 fF0;
     f32 fF4;
     f32 fF8;
-} M_00331380;
+} GadgebotMoby;
 
 typedef struct {
     u8 pad0[0x80];
@@ -77,8 +78,8 @@ typedef struct {
     u8 pad1F0[0x218 - 0x1F0];
     s32 w218;
     u8 pad21C[0x354 - 0x21C];
-    M_00331380 *p354;
-    M_00331380 *p358;
+    GadgebotMoby *p354;
+    GadgebotMoby *p358;
     u8 pad35C[0x364 - 0x35C];
     f32 f364;
     u8 pad368[0x36C - 0x368];
@@ -94,87 +95,87 @@ typedef struct {
     f32 f3A0;
     u8 pad3A4[0x3C0 - 0x3A4];
     vu0_v4 v3C0;
-} P_00331380;
+} GadgebotVars;
 
-extern Hero_00332360 D_001A4BE0;
-extern u8 D_001A4C60[];
-extern s32 D_001D545C;
+extern GadgebotHero hero_us;
+extern u8 hero_position_us[];
+extern s32 level_current_us;
 extern s32 D_001A80A8[];
 extern s32 D_L19_001DF240_003309C0;
 extern s32 D_L19_001DCC20_003309C0;
 extern s32 D_L19_001E8E58_00332360[];
-extern s32 func_L01_00448E90(void *);
-extern void func_L19_00331F70(void *);
-extern void func_L01_00417F60(s32, s32);
-extern s32 func_L01_00452EF0(void *);
-extern s32 func_L01_00452EC8(void *);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern s32 func_L01_00451078(void *, void *);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern s32 level_chunk_is_current_at(void *);
+extern void gadgebot_status_update(void *);
+extern void help_show(s32, s32);
+extern s32 moby_substate_entered(void *);
+extern s32 moby_state_entered(void *);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern s32 enemy_knockback_update(void *, void *);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BD360(void *);
-extern s32 func_L01_00452F60(void *);
-extern void func_L01_00452F40(void *, s32);
+extern s32 moby_is_triggered(void *);
+extern void moby_set_triggered(void *, s32);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
 extern void func_003BE4F0(u8 *, s32, s32, s32);
-extern void func_L19_00333288(u8 *);
-extern void func_L19_00332BA8(u8 *, vu0_v4);
-extern f32 func_L01_0040C040(u8 *, u8 *);
-extern void func_L19_00332D08(void *);
+extern void gadgebot_idle(u8 *);
+extern void gadgebot_set_move_target(u8 *, vu0_v4);
+extern f32 dist2_xy(u8 *, u8 *);
+extern void gadgebot_walk(void *);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern f32 func_00388A28(f32, f32);
-extern s32 func_L01_00458A08(void *, f32);
+extern s32 walker_turn_towards(void *, f32);
 extern f32 func_00388800(void *, void *);
 extern s32 func_00388398(void *);
-extern void func_L19_003546D8(void *, void *);
+extern void gadgebot_socket_front_point(void *, void *);
 extern f32 func_00389468(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_003893C8(f32, f32);
-extern int func_L19_00334838(u8 *, u8 *);
-extern s32 func_L19_003546B8(u8 *);
-extern void func_L19_00354728(void *, void *);
+extern int gadgebot_is_closest(u8 *, u8 *);
+extern s32 gadgebot_socket_bots_needed(u8 *);
+extern void gadgebot_socket_accept_bot(void *, void *);
 extern void func_003BFAF8(u8 *, float *, float *, int);
 extern void func_003888C8(void *, void *, void *);
-extern u8 *func_L19_003333E8(u8 *);
+extern u8 *gadgebot_find_enemy(u8 *);
 extern void func_003886E8(void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern s32 func_L01_0044AF40(void *, f32);
-extern void func_L01_00443790(u8 *, s32, s32, s32, s32, s32, f32, f32, f32);
-extern s32 func_L01_004576E8(void *);
-extern void func_L19_0030D5E0(u8 *, void *, void *);
-extern f32 func_L01_00436500(void *);
-extern f32 func_L06_00428768(f32, u8 *, u8 *);
-extern s32 func_L19_00334758(u8 *);
-extern s32 func_L19_0030D5B0(u8 *, u8 *);
+extern s32 anim_frame_reached_us(void *, f32);
+extern void ball_damage_pushed_at_joint(u8 *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern s32 walker_step_in_place(void *);
+extern void moby_get_end_points(u8 *, void *, void *);
+extern f32 moby_anim_frame_number(void *);
+extern f32 vec_move_towards(f32, u8 *, u8 *);
+extern s32 gadgebot_target_occupied(u8 *);
+extern s32 moby_cuboid_has_point(u8 *, u8 *);
 extern void func_L19_00334958_003309C0(u8 *);
 extern void func_003BF640(void *, f32);
-extern void func_L19_00348C68(void *, void *, void *);
+extern void gadgebot_side_point(void *, void *, void *);
 extern void func_003BDA38(void *, s32, void *);
-extern void func_L19_00348D40(void *, f32);
-extern void func_L19_00334D70(void *, void *);
-extern void func_L19_00334A30(void *, void *);
+extern void gadgebot_set_target_height(void *, f32);
+extern void moby_front_point_2(void *, void *);
+extern void moby_front_point(void *, void *);
 extern void func_003BEC60(f32 *, void *, f32, f32, f32, f32);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
 extern void func_00388BD0(void *, void *);
-extern u8 *func_L19_00334318();
-extern s32 func_L03_003F4470(void *, void *, void *, s32, s32);
-extern void func_L19_003335E8(u8 *);
-extern void func_L01_004405F4(void *);
+extern u8 *gadgebot_find_respawn();
+extern s32 class_9bb_call_first_handler(void *, void *, void *, s32, s32);
+extern void gadgebot_frame_end(u8 *);
+extern void moby_env_transition_apply(void *);
 
 #define HERO_00331380 ((u8 *)&D_001A4BE0)
 
-void func_L19_003309C0(M_00331380 *m) {
-    P_00331380 *pv;
+void gadgebot_update(GadgebotMoby *m) {
+    GadgebotVars *pv;
 
-    if (func_L01_00448E90(&m->pos) == 0) {
+    if (level_chunk_is_current_at(&m->pos) == 0) {
         return;
     }
     pv = m->pv;
-    func_L19_00331F70(m);
+    gadgebot_status_update(m);
     {
         u8 *hero = HERO_00331380;
-        M_00331380 *h = *(M_00331380 **)(hero + 0x25C0);
+        GadgebotMoby *h = *(GadgebotMoby **)(hero + 0x25C0);
         if (h->hAA != 0x57 && h->hAA != 0x18B2) {
             return;
         }
@@ -183,74 +184,74 @@ void func_L19_003309C0(M_00331380 *m) {
     case 0:
         break;
     case 1:
-        if (D_001D545C == 0x1B || D_001D545C == 8) {
+        if (level_current_us == 0x1B || level_current_us == 8) {
             s32 t = D_001A80A8[0];
-            s32 k = 1 << D_001D545C;
+            s32 k = 1 << level_current_us;
             if ((t & k) == 0) {
-                func_L01_00417F60(0xB93, 0x36);
+                help_show(0xB93, 0x36);
             }
         }
-        if (func_L01_00452EF0(m)) {
-            func_L01_00458A70(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
+        if (moby_substate_entered(m)) {
+            walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
             pv->f164 = 0.0055555557f;
             pv->f174 = 0.5f;
         }
         break;
     case 2:
-        if (func_L01_00452EF0(m)) {
-            func_L01_00458A70(m, 0.0027777778f, 0.083333336f, 0.0069813174f, 0.20943953f);
+        if (moby_substate_entered(m)) {
+            walker_set_params(m, 0.0027777778f, 0.083333336f, 0.0069813174f, 0.20943953f);
             pv->f164 = 0.0055555557f;
             pv->f174 = 0.0f;
         }
         break;
     case 3:
-        if (func_L01_00452EF0(m)) {
-            func_L01_00458A70(m, 0.0016666667f, 0.050000004f, 0.0069813174f, 0.20943953f);
+        if (moby_substate_entered(m)) {
+            walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0069813174f, 0.20943953f);
             pv->f164 = 0.0055555557f;
             pv->f174 = 0.1f;
         }
         break;
     case 4:
-        if (func_L01_00452EF0(m)) {
-            func_L01_00458A70(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
+        if (moby_substate_entered(m)) {
+            walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
             pv->f164 = 0.0016666667f;
             pv->f174 = 0.4f;
         }
         break;
     case 5:
-        if (func_L01_00452EF0(m)) {
-            func_L01_00458A70(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
+        if (moby_substate_entered(m)) {
+            walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
             pv->f164 = 0.0016666667f;
             pv->f174 = 0.05f;
         }
         break;
     case 6:
-        if (func_L01_00452EF0(m)) {
-            func_L01_00458A70(m, 0.0016666667f, 0.050000004f, 0.0069813174f, 0.20943953f);
+        if (moby_substate_entered(m)) {
+            walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0069813174f, 0.20943953f);
             pv->f164 = 0.005f;
             pv->f174 = 0.05f;
         }
         break;
     case 8: {
-        s32 r = func_L01_00451078(m, pv->b80);
+        s32 r = enemy_knockback_update(m, pv->b80);
         if (r & 1) {
             func_003BD360(m);
             return;
         }
         if (r & 2) {
-            func_L01_00441FB8((u8 *)m, 2, 0);
+            moby_set_state((u8 *)m, 2, 0);
         }
         break;
     }
     }
     switch (m->state) {
     case 1:
-        if (pv->p354 != 0 && func_L01_00452F60(pv->p354)) {
-            func_L01_00441FB8((u8 *)m, 4, 1);
+        if (pv->p354 != 0 && moby_is_triggered(pv->p354)) {
+            moby_set_state((u8 *)m, 4, 1);
         }
         break;
     case 2:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             if (m->b43 != 0) {
                 func_003BE4F0((u8 *)m, 0, func_0037E1D8(m->cls->a48->b10), 0xF);
             }
@@ -260,10 +261,10 @@ void func_L19_003309C0(M_00331380 *m) {
             pv->w378 = 0;
             pv->w37C = 0;
         }
-        func_L19_00333288((u8 *)m);
+        gadgebot_idle((u8 *)m);
         break;
     case 4:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             if (m->b43 != 0) {
                 func_003BE4F0((u8 *)m, 0, func_0037E1D8(m->cls->a48->b10), 0xF);
             }
@@ -271,48 +272,48 @@ void func_L19_003309C0(M_00331380 *m) {
             pv->f174 = 0.5f;
             {
                 u8 *hero = HERO_00331380;
-                pv->p358 = *(M_00331380 **)(hero + 0x25C0);
+                pv->p358 = *(GadgebotMoby **)(hero + 0x25C0);
             }
         }
         {
             {
-                vu0_v4 cam = *(vu0_v4 *)D_001A4C60;
-                func_L19_00332BA8((u8 *)m, cam);
+                vu0_v4 cam = *(vu0_v4 *)hero_position_us;
+                gadgebot_set_move_target((u8 *)m, cam);
             }
         }
-        if (func_L01_0040C040((u8 *)&pv->v3C0, (u8 *)&m->pos) > 9.0f) {
-            func_L01_00441FB8((u8 *)m, 3, -1);
+        if (dist2_xy((u8 *)&pv->v3C0, (u8 *)&m->pos) > 9.0f) {
+            moby_set_state((u8 *)m, 3, -1);
             break;
         }
-        func_L19_00333288((u8 *)m);
+        gadgebot_idle((u8 *)m);
         break;
     case 3: {
         f32 d;
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             if (m->b43 != 2) {
                 func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
             }
             pv->f174 = 0.5f;
             {
                 u8 *hero = HERO_00331380;
-                pv->p358 = *(M_00331380 **)(hero + 0x25C0);
+                pv->p358 = *(GadgebotMoby **)(hero + 0x25C0);
             }
         }
         {
             {
-                vu0_v4 cam = *(vu0_v4 *)D_001A4C60;
-                func_L19_00332BA8((u8 *)m, cam);
+                vu0_v4 cam = *(vu0_v4 *)hero_position_us;
+                gadgebot_set_move_target((u8 *)m, cam);
             }
         }
-        func_L19_00332D08(m);
-        d = func_L01_0040C040((u8 *)&pv->v3C0, (u8 *)&m->pos);
+        gadgebot_walk(m);
+        d = dist2_xy((u8 *)&pv->v3C0, (u8 *)&m->pos);
         if (d < 1.0f || (pv->w1C0 >= 0x79 && d < 9.0f)) {
-            func_L01_00441FB8((u8 *)m, 4, -1);
+            moby_set_state((u8 *)m, 4, -1);
         }
         break;
     }
     case 5:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             if (m->b43 != 2) {
                 func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0x14);
             }
@@ -322,13 +323,13 @@ void func_L19_003309C0(M_00331380 *m) {
             pv->v3C0.z = 0.0f;
             vec_add_ab(&pv->v3C0, &pv->v3C0, &m->pos);
         }
-        func_L19_00332D08(m);
+        gadgebot_walk(m);
         if (m->h96 >= 0x1F) {
-            func_L01_00441FB8((u8 *)m, 4, -1);
+            moby_set_state((u8 *)m, 4, -1);
         }
         break;
     case 6:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             switch (m->hAA) {
             case 0x93C:
             case 0x940:
@@ -345,41 +346,41 @@ void func_L19_003309C0(M_00331380 *m) {
         }
         {
             u8 *hero = HERO_00331380;
-            func_L01_00458A08(m, func_00388A28(*(f32 *)(hero + 0x80) - m->pos.x, *(f32 *)(hero + 0x84) - m->pos.y));
+            walker_turn_towards(m, func_00388A28(*(f32 *)(hero + 0x80) - m->pos.x, *(f32 *)(hero + 0x84) - m->pos.y));
         }
         if (m->b60 & 2) {
-            func_L01_00441FB8((u8 *)m, 4, -1);
+            moby_set_state((u8 *)m, 4, -1);
         }
         break;
     case 7:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             pv->f174 = 0.1f;
         }
         if (pv->f174 < func_00388800(&m->pos, &pv->v3C0)) {
             if (m->b43 != 2) {
                 func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
             }
-            func_L19_00332D08(m);
+            gadgebot_walk(m);
         } else {
             if (m->b43 != 0) {
                 func_003BE4F0((u8 *)m, 0, func_0037E1D8(m->cls->a48->b10), 0x14);
             }
         }
         if (func_00388398(pv->t36C)) {
-            func_L01_00441FB8((u8 *)m, 4, -1);
+            moby_set_state((u8 *)m, 4, -1);
         }
         break;
     case 11: {
         {
             vu0_v4 v;
             f32 a;
-            M_00331380 *t;
-            if (func_L01_00452EC8(m)) {
+            GadgebotMoby *t;
+            if (moby_state_entered(m)) {
                 if (m->b43 != 2) {
                     func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
                 }
             }
-            func_L19_003546D8(pv->p358, &v);
+            gadgebot_socket_front_point(pv->p358, &v);
             t = pv->p358;
             a = func_00389468(t->fF8, func_00388A28(m->pos.x - t->pos.x, m->pos.y - t->pos.y));
             if (fabs_asm(a) > 1.0471976f) {
@@ -393,25 +394,25 @@ void func_L19_003309C0(M_00331380 *m) {
                 pv->v3C0 = v;
             }
             if ((D_L19_001DF240_003309C0 & 3) == (((s32)m >> 8) & 3)) {
-                if (func_L19_00334838((u8 *)m, (u8 *)&v)) {
+                if (gadgebot_is_closest((u8 *)m, (u8 *)&v)) {
                     pv->f140 = 0.05f;
                 } else {
                     pv->f140 = 0.1f;
                 }
             }
-            func_L19_00332D08(m);
-            if (!func_L19_003546B8((u8 *)pv->p358) || pv->w1C0 >= 0x79) {
+            gadgebot_walk(m);
+            if (!gadgebot_socket_bots_needed((u8 *)pv->p358) || pv->w1C0 >= 0x79) {
                 pv->f140 = 0.1f;
-                func_L01_00441FB8((u8 *)m, 4, 1);
-            } else if (func_L01_0040C040((u8 *)&m->pos, (u8 *)&v) <= pv->f174 * pv->f174) {
-                func_L01_00441FB8((u8 *)m, 0xC, -1);
+                moby_set_state((u8 *)m, 4, 1);
+            } else if (dist2_xy((u8 *)&m->pos, (u8 *)&v) <= pv->f174 * pv->f174) {
+                moby_set_state((u8 *)m, 0xC, -1);
             }
         }
         break;
     }
     case 12:
-        if (func_L01_00452EC8(m)) {
-            func_L19_00354728(pv->p358, m);
+        if (moby_state_entered(m)) {
+            gadgebot_socket_accept_bot(pv->p358, m);
             pv->f170 = 0.17453292f;
             pv->f174 = 0.0f;
             func_003BFAF8((u8 *)pv->p358, (float *)&pv->v1E0, (float *)&pv->v1E0, 0);
@@ -421,29 +422,29 @@ void func_L19_003309C0(M_00331380 *m) {
             pv->f144 = 0.0f;
         }
         pv->v3C0 = pv->p358->pos;
-        func_L19_00332D08(m);
+        gadgebot_walk(m);
         if (func_00388800(&m->pos, &pv->p358->pos) < 0.1f) {
             func_003BD360(m);
             return;
         }
         break;
     case 8: {
-        M_00331380 *t;
-        if (func_L01_00452EC8(m)) {
+        GadgebotMoby *t;
+        if (moby_state_entered(m)) {
             if (m->b43 != 3) {
                 func_003BE4F0((u8 *)m, 3, func_0037E1D8(m->cls->a54->b10), 0xA);
             }
         }
         t = pv->p358;
         if (t == 0 || t->state == 0xFE || t->state == 0xFD || (D_L19_001DF240_003309C0 & 7) == (((s32)m >> 8) & 7)) {
-            pv->p358 = (M_00331380 *)func_L19_003333E8((u8 *)m);
+            pv->p358 = (GadgebotMoby *)gadgebot_find_enemy((u8 *)m);
             if (pv->p358 == 0) {
-                func_L01_00441FB8((u8 *)m, 0xA, -1);
+                moby_set_state((u8 *)m, 0xA, -1);
                 break;
             }
         }
         pv->v3C0 = pv->p358->pos;
-        func_L19_00332D08(m);
+        gadgebot_walk(m);
         if ((D_L19_001DF240_003309C0 & 3) == (((s32)m >> 8) & 3)) {
             vu0_v4 a;
             vu0_v4 b;
@@ -453,43 +454,43 @@ void func_L19_003309C0(M_00331380 *m) {
             vec_add_ab(&b, &b, &m->pos);
             b.z = b.z + 0.2f;
             if (func_003CE740(&a, &b, 0, m, 0) && D_L19_001E8E58_00332360[0] == (s32)pv->p358) {
-                func_L01_00441FB8((u8 *)m, 9, -1);
+                moby_set_state((u8 *)m, 9, -1);
             }
         }
         break;
     }
     case 9:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             if (m->b43 != 4) {
                 func_003BE4F0((u8 *)m, 4, 0, 0xA);
             }
-        } else if (func_L01_0044AF40(m, 14.0f)) {
-            func_L01_00443790((u8 *)m, 1, 0x10000, 0, 1, 0, 0.4f, 4.0f, 1.0f);
+        } else if (anim_frame_reached_us(m, 14.0f)) {
+            ball_damage_pushed_at_joint((u8 *)m, 1, 0x10000, 0, 1, 0, 0.4f, 4.0f, 1.0f);
         } else if (m->b60 & 2) {
-            pv->p358 = (M_00331380 *)func_L19_003333E8((u8 *)m);
+            pv->p358 = (GadgebotMoby *)gadgebot_find_enemy((u8 *)m);
             if (pv->p358 != 0) {
-                func_L01_00441FB8((u8 *)m, 8, -1);
+                moby_set_state((u8 *)m, 8, -1);
             } else {
-                func_L01_00441FB8((u8 *)m, 0xA, -1);
+                moby_set_state((u8 *)m, 0xA, -1);
             }
         } else {
-            func_L01_004576E8(m);
+            walker_step_in_place(m);
         }
         break;
     case 10:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             if (m->b43 != 0) {
                 func_003BE4F0((u8 *)m, 0, func_0037E1D8(m->cls->a48->b10), 0xF);
             }
         }
         if ((D_L19_001DF240_003309C0 & 7) == (((s32)m >> 8) & 7)) {
-            pv->p358 = (M_00331380 *)func_L19_003333E8((u8 *)m);
+            pv->p358 = (GadgebotMoby *)gadgebot_find_enemy((u8 *)m);
         }
-        func_L19_00333288((u8 *)m);
+        gadgebot_idle((u8 *)m);
         if (pv->p358 != 0) {
-            func_L01_00441FB8((u8 *)m, 8, -1);
+            moby_set_state((u8 *)m, 8, -1);
         } else if (m->h96 >= 0x12D) {
-            func_L01_00441FB8((u8 *)m, 4, 1);
+            moby_set_state((u8 *)m, 4, 1);
         }
         break;
     case 13: {
@@ -497,27 +498,27 @@ void func_L19_003309C0(M_00331380 *m) {
             vu0_v4 a;
             vu0_v4 b;
             f32 d;
-            if (func_L01_00452EC8(m)) {
+            if (moby_state_entered(m)) {
                 if (m->b43 != 2) {
                     func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
                 }
             }
-            func_L19_0030D5E0((u8 *)pv->p358, &a, &b);
-            d = func_L01_0040C040((u8 *)&m->pos, (u8 *)&a);
-            if (d < func_L01_0040C040((u8 *)&m->pos, (u8 *)&b)) {
+            moby_get_end_points((u8 *)pv->p358, &a, &b);
+            d = dist2_xy((u8 *)&m->pos, (u8 *)&a);
+            if (d < dist2_xy((u8 *)&m->pos, (u8 *)&b)) {
                 pv->v3C0 = a;
             } else {
                 pv->v3C0 = b;
             }
-            func_L19_00332D08(m);
+            gadgebot_walk(m);
             if (pv->w1D4 & 0x80) {
-                func_L01_00441FB8((u8 *)m, 0xE, -1);
+                moby_set_state((u8 *)m, 0xE, -1);
             }
         }
         break;
     }
     case 14:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             if (m->b43 != 4) {
                 func_003BE4F0((u8 *)m, 4, 0, 0xA);
             }
@@ -534,26 +535,26 @@ void func_L19_003309C0(M_00331380 *m) {
             vec_add_ab(&pv->v3C0, &pv->v3C0, &pv->p358->pos);
         }
         {
-            M_00331380 *t = pv->p358;
-            func_L01_00458A08(m, func_00388A28(t->pos.x - m->pos.x, t->pos.y - m->pos.y));
+            GadgebotMoby *t = pv->p358;
+            walker_turn_towards(m, func_00388A28(t->pos.x - m->pos.x, t->pos.y - m->pos.y));
         }
-        if (func_L01_00436500(m) > 11.0f) {
-            func_L06_00428768(0.13333334f, (u8 *)&m->pos, (u8 *)&pv->v3C0);
+        if (moby_anim_frame_number(m) > 11.0f) {
+            vec_move_towards(0.13333334f, (u8 *)&m->pos, (u8 *)&pv->v3C0);
         }
         if (m->b60 & 2) {
-            func_L01_00441FB8((u8 *)m, 0xF, -1);
+            moby_set_state((u8 *)m, 0xF, -1);
             if (m->b43 != 5) {
                 func_003BE4F0((u8 *)m, 5, 0, 5);
             }
-            func_L01_00452F40(pv->p358, 1);
+            moby_set_triggered(pv->p358, 1);
         }
         break;
     case 15:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             pv->w1C8 = 0;
         }
-        if (func_L01_0040C040(D_001A4C60, (u8 *)&pv->p358->pos) > 144.0f) {
-            if (!func_L19_00334758((u8 *)m) && !func_L19_0030D5B0((u8 *)pv->p358, D_001A4C60)) {
+        if (dist2_xy(hero_position_us, (u8 *)&pv->p358->pos) > 144.0f) {
+            if (!gadgebot_target_occupied((u8 *)m) && !moby_cuboid_has_point((u8 *)pv->p358, hero_position_us)) {
                 func_L19_00334958_003309C0((u8 *)m);
             }
         }
@@ -566,79 +567,79 @@ void func_L19_003309C0(M_00331380 *m) {
             vec_add_ab(&m->pos, &m->pos, &d);
             if (m->b42 == m->b43) {
                 m->pos = pv->v3C0;
-                func_L01_00441FB8((u8 *)m, 6, 1);
+                moby_set_state((u8 *)m, 6, 1);
             }
         }
         break;
     }
     case 17:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             if (m->b43 != 2) {
                 func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
             }
         }
-        func_L19_00348C68(pv->p358, &m->pos, &pv->v3C0);
-        func_L19_00332D08(m);
+        gadgebot_side_point(pv->p358, &m->pos, &pv->v3C0);
+        gadgebot_walk(m);
         if (pv->w1D4 & 0x80) {
-            func_L01_00441FB8((u8 *)m, 0x12, -1);
-            func_L01_00452F40(pv->p358, 1);
+            moby_set_state((u8 *)m, 0x12, -1);
+            moby_set_triggered(pv->p358, 1);
         }
         break;
     case 18:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             if (m->b43 != 4) {
                 func_003BE4F0((u8 *)m, 4, 0, 0xA);
             }
         }
         {
-            M_00331380 *t = pv->p358;
-            func_L01_00458A08(m, func_00388A28(t->pos.x - m->pos.x, t->pos.y - m->pos.y));
+            GadgebotMoby *t = pv->p358;
+            walker_turn_towards(m, func_00388A28(t->pos.x - m->pos.x, t->pos.y - m->pos.y));
         }
         if (m->b42 == m->b43) {
-            if (func_L01_00436500(m) >= 10.0f) {
+            if (moby_anim_frame_number(m) >= 10.0f) {
                 vu0_v4 a;
                 func_003BDA38(m, 2, &a);
-                func_L19_00348D40(pv->p358, a.z - m->pos.z);
+                gadgebot_set_target_height(pv->p358, a.z - m->pos.z);
             }
             if (m->b60 & 2) {
-                func_L01_00441FB8((u8 *)m, 6, 1);
-                func_L01_00452F40(pv->p358, 0);
+                moby_set_state((u8 *)m, 6, 1);
+                moby_set_triggered(pv->p358, 0);
             }
         }
         break;
     case 19:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             if (m->b43 != 2) {
                 func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
             }
         }
         switch (pv->p358->hAA) {
         case 0xB10:
-            func_L19_00334D70(pv->p358, &pv->v3C0);
+            moby_front_point_2(pv->p358, &pv->v3C0);
             break;
         case 0xF4D:
-            func_L19_00334A30(pv->p358, &pv->v3C0);
+            moby_front_point(pv->p358, &pv->v3C0);
             break;
         }
-        func_L19_00332D08(m);
+        gadgebot_walk(m);
         if (pv->w1D4 & 0x80) {
-            func_L01_00441FB8((u8 *)m, 0x14, -1);
+            moby_set_state((u8 *)m, 0x14, -1);
         }
         break;
     case 20:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             if (m->b43 != 5) {
                 func_003BE4F0((u8 *)m, 5, 0, 0xA);
             }
         }
         {
-            M_00331380 *t = pv->p358;
-            func_L01_00458A08(m, func_00388A28(t->pos.x - m->pos.x, t->pos.y - m->pos.y));
+            GadgebotMoby *t = pv->p358;
+            walker_turn_towards(m, func_00388A28(t->pos.x - m->pos.x, t->pos.y - m->pos.y));
         }
         if (m->b60 & 2) {
-            func_L01_00441FB8((u8 *)m, 6, 1);
-        } else if (func_L01_0044AF40(m, 20.0f)) {
-            func_L01_00452F40(pv->p358, 1);
+            moby_set_state((u8 *)m, 6, 1);
+        } else if (anim_frame_reached_us(m, 20.0f)) {
+            moby_set_triggered(pv->p358, 1);
         }
         break;
     case 21: {
@@ -677,7 +678,7 @@ void func_L19_003309C0(M_00331380 *m) {
                     f32 g = func_003BE7F0(&m->pos, 0, 0, 0.5f);
                     if (m->pos.z <= g) {
                         m->pos.z = g;
-                        func_L01_00441FB8((u8 *)m, 4, 1);
+                        moby_set_state((u8 *)m, 4, 1);
                     }
                 }
             } else {
@@ -695,7 +696,7 @@ void func_L19_003309C0(M_00331380 *m) {
         if ((D_L19_001DF240_003309C0 & 0x3F) == (((s32)m >> 8) & 0x3F) && D_L19_001DCC20_003309C0 < D_L19_001DF240_003309C0) {
             vu0_v4 a;
             vu0_v4 b;
-            M_00331380 *t = (M_00331380 *)func_L19_00334318(m, &a, &b);
+            GadgebotMoby *t = (GadgebotMoby *)gadgebot_find_respawn(m, &a, &b);
             if (t != 0) {
                 m->h34 &= 0xFFBE;
                 m->h34 |= m->cls->h44 & 0x1000;
@@ -704,20 +705,20 @@ void func_L19_003309C0(M_00331380 *m) {
                 pv->w218 = -1;
                 D_L19_001DCC20_003309C0 = D_L19_001DF240_003309C0 + 0x3C;
                 if (t->hAA == 0x1BB2) {
-                    func_L01_00441FB8((u8 *)m, 1, 0);
-                    func_L01_00452F40(t, 0);
+                    moby_set_state((u8 *)m, 1, 0);
+                    moby_set_triggered(t, 0);
                     pv->p354 = t;
                     m->pos = t->pos;
-                    *(M_00331380 **)t->pv = m;
+                    *(GadgebotMoby **)t->pv = m;
                 } else {
-                    func_L01_00441FB8((u8 *)m, 4, 1);
-                    func_L03_003F4470(m, &a, &b, 0, 0);
+                    moby_set_state((u8 *)m, 4, 1);
+                    class_9bb_call_first_handler(m, &a, &b, 0, 0);
                 }
             }
         }
         break;
     }
-    func_L19_003335E8((u8 *)m);
-    func_L01_004405F4(m);
+    gadgebot_frame_end((u8 *)m);
+    moby_env_transition_apply(m);
 }
 /* localdecomp:end func_L19_003309C0 */

@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003B8E60 (src/levels/shared/L01_003B84E8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -5,16 +7,16 @@
 /* localdecomp:start func_L01_003B7640 */
 /* rac2's twin is InitRailGroupMembers (OpenRAC/rac2-decomp, L02_0038BD00-g8.c): the copy loops walk
    scaled/walker, the destination and the source with pointers as there (its qcopy is a plain copy here). */
-extern s16 *D_L01_0021DEA0[];
-extern s32 D_L01_001E009C;
-extern s32 D_001D545C;
+extern s16 *moby_groups_us[];
+extern s32 moby_array_base_veldin_us;
+extern s32 level_current_us;
 
 typedef int u128_3B8E60 __attribute__((mode(TI)));
 typedef union {
     u128_3B8E60 q;
     f32 f[4];
-} R_3B8E60;
-extern u8 *D_L01_0021F740[];
+} RailOffset;
+extern u8 *map_path_table_veldin_us[];
 extern u8 D_001D5470_003B7640[8];
 __asm__(".extern D_001D5470_003B7640, 16");
 __asm__(".extern D_L01_001DE7C0, 4");
@@ -22,22 +24,22 @@ extern s32 D_L01_001DE7C0;
 extern s32 D_L01_001DE7C0_003B7640[2];
 __asm__(".extern D_L01_001DE7C0_003B7640, 16");
 __asm__(".extern D_L01_001DE7C8, 4");
-extern f32 D_L01_001DE7C8;
+extern f32 rail_member_bob_rate_range_us;
 extern f32 D_L01_001DE7C8_003B7640[2];
 __asm__(".extern D_L01_001DE7C8_003B7640, 16");
-extern u128_3B8E60 D_L01_001DE830[];
-extern u128_3B8E60 D_L01_001DE860[];
-extern u128_3B8E60 D_L01_001DE880[];
-extern u128_3B8E60 D_L01_001DE8A0[];
-extern u128_3B8E60 D_L01_001DE8E0[];
-extern u128_3B8E60 D_L01_001DE900[];
+extern u128_3B8E60 rail_exhaust_offsets_9b0_us[];
+extern u128_3B8E60 rail_exhaust_offsets_1c87_us[];
+extern u128_3B8E60 rail_exhaust_offsets_1a78_us[];
+extern u128_3B8E60 rail_exhaust_offsets_1d94_us[];
+extern u128_3B8E60 rail_exhaust_offsets_1c4d_us[];
+extern u128_3B8E60 rail_exhaust_offsets_1340_us[];
 extern f32 func_003887C8(void *, void *);
 extern f32 func_0037E2A8(void);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 
 extern s32 func_0037E1D8(s32);
 
-extern s32 func_L01_00442E08(void *, s32);
+extern s32 moby_set_class(void *, s32);
 
 extern void func_003BE4F0(void *, s32, s32, s32);
 
@@ -49,7 +51,7 @@ extern s32 func_0037E208(s32, s32);
 
 extern void func_003886E8(void *, void *, f32);
 
-void func_L01_003B7640(void *self, s32 idx) {
+void rail_group_init_us(void *self, s32 idx) {
     s16 *fp;
     u8 *t;
     u8 *m;
@@ -76,16 +78,16 @@ void func_L01_003B7640(void *self, s32 idx) {
     s32 k;
     s32 l;
     s16 tmp;
-    R_3B8E60 V[10];
-    R_3B8E60 *scaled;
+    RailOffset V[10];
+    RailOffset *scaled;
 
-    fp = D_L01_0021DEA0[idx];
+    fp = moby_groups_us[idx];
     if (fp == 0) {
         return;
     }
     *(u8 *)((u8 *)self + 0x30) = 0xff;
     w = *(u8 **)((u8 *)self + 0x68);
-    t = D_L01_0021F740[*(s32 *)w];
+    t = map_path_table_veldin_us[*(s32 *)w];
     len = func_003887C8(t + 0x10, t + 0x20);
     fn = *(s32 *)t;
     inv = 1.0f / len;
@@ -93,7 +95,7 @@ void func_L01_003B7640(void *self, s32 idx) {
     *(s16 *)(w + 0x80) = len < 5.0f;
     *(f32 *)(w + 0x14) = *(f32 *)(w + 8) * 0.0166666675f * inv;
     *(u8 **)(w + 0x70) = t;
-    fp = D_L01_0021DEA0[idx];
+    fp = moby_groups_us[idx];
     i = 0;
     cnt = 1;
     while (!(fp[i] & 0x8000)) {
@@ -108,7 +110,7 @@ void func_L01_003B7640(void *self, s32 idx) {
     }
     d = (f32)*(s32 *)t * 0.400000006f / (f32)cnt;
     sp1 = *(f32 *)(w + 0x14) * 0.25f / d;
-    fp = D_L01_0021DEA0[idx];
+    fp = moby_groups_us[idx];
     n = cnt - 1;
     k20 = 2.0f;
     k10 = 1.0f;
@@ -118,13 +120,13 @@ void func_L01_003B7640(void *self, s32 idx) {
     k55 = 5.5f;
     km55 = -5.5f;
     do {
-        m = (u8 *)(D_L01_001E009C + ((*(u16 *)fp & 0x7fff) << 8));
+        m = (u8 *)(moby_array_base_veldin_us + ((*(u16 *)fp & 0x7fff) << 8));
         w = *(u8 **)(m + 0x68);
         if (m != self) {
             *(u16 *)(m + 0x34) |= 2;
         }
         if (*(s16 *)(m + 0xaa) != 0x1d3e && D_001D5470_003B7640[6] != 0) {
-            func_L01_00442E08(m, 0x1d3e);
+            moby_set_class(m, 0x1d3e);
             *(f32 *)(m + 0x2c) = *(f32 *)(*(u8 **)(m + 0x24) + 0x24) * 1.5f;
             func_003BE4F0(m, 5, 0, 0);
             func_003C26C8(m);
@@ -135,10 +137,10 @@ void func_L01_003B7640(void *self, s32 idx) {
         *(f32 *)(w + 0x90) = func_0037E2A8();
         qzero(w + 0x20);
         *(s16 *)(w + 0x82) = 1;
-        *(f32 *)(w + 0x28) = *(f32 *)(w + 4) * func_L01_00440918(0.5f, 1.0f);
+        *(f32 *)(w + 0x28) = *(f32 *)(w + 4) * rand_range_signed(0.5f, 1.0f);
         *(s16 *)(w + 0x86) = func_0037E208(D_L01_001DE7C0, D_L01_001DE7C0_003B7640[1]);
         *(f32 *)(w + 0x78) = func_0037E2A8();
-        *(f32 *)(w + 0x7c) = func_L01_00440918(D_L01_001DE7C8, D_L01_001DE7C8_003B7640[1]) * 0.0174532924f * 0.0166666675f;
+        *(f32 *)(w + 0x7c) = rand_range_signed(rail_member_bob_rate_range_us, D_L01_001DE7C8_003B7640[1]) * 0.0174532924f * 0.0166666675f;
         *(f32 *)(w + 0x88) = *(f32 *)(m + 0x2c) / *(f32 *)(*(u8 **)(m + 0x24) + 0x24);
         *(s32 *)(w + 0x18) = -1;
         *(s32 *)(w + 0x1c) = 0;
@@ -159,10 +161,10 @@ void func_L01_003B7640(void *self, s32 idx) {
             *(u128_3B8E60 *)(w + 0x40) = V[1].q;
             func_003886E8(&V[2], &V[2], *(f32 *)(w + 0x88));
             {
-                u128_3B8E60 T0 = D_L01_001DE830[0];
-                u128_3B8E60 T1 = D_L01_001DE830[1];
+                u128_3B8E60 T0 = rail_exhaust_offsets_9b0_us[0];
+                u128_3B8E60 T1 = rail_exhaust_offsets_9b0_us[1];
                 u128_3B8E60 TV = V[2].q;
-                u128_3B8E60 T2 = D_L01_001DE830[2];
+                u128_3B8E60 T2 = rail_exhaust_offsets_9b0_us[2];
                 *(u128_3B8E60 *)(w + 0x50) = TV;
                 V[3].q = T0;
                 V[4].q = T1;
@@ -185,8 +187,8 @@ void func_L01_003B7640(void *self, s32 idx) {
             *(u128_3B8E60 *)(w + 0x30) = V[0].q;
             func_003886E8(&V[1], &V[1], *(f32 *)(w + 0x88));
             {
-                u128_3B8E60 T0 = D_L01_001DE860[0];
-                u128_3B8E60 T1 = D_L01_001DE860[1];
+                u128_3B8E60 T0 = rail_exhaust_offsets_1c87_us[0];
+                u128_3B8E60 T1 = rail_exhaust_offsets_1c87_us[1];
                 *(u128_3B8E60 *)(w + 0x40) = V[1].q;
                 V[2].q = T0;
                 V[3].q = T1;
@@ -210,8 +212,8 @@ void func_L01_003B7640(void *self, s32 idx) {
             *(u128_3B8E60 *)(w + 0x30) = V[0].q;
             func_003886E8(&V[1], &V[1], *(f32 *)(w + 0x88));
             {
-                u128_3B8E60 T0 = D_L01_001DE880[0];
-                u128_3B8E60 T1 = D_L01_001DE880[1];
+                u128_3B8E60 T0 = rail_exhaust_offsets_1a78_us[0];
+                u128_3B8E60 T1 = rail_exhaust_offsets_1a78_us[1];
                 *(u128_3B8E60 *)(w + 0x40) = V[1].q;
                 V[2].q = T0;
                 V[3].q = T1;
@@ -278,11 +280,11 @@ void func_L01_003B7640(void *self, s32 idx) {
             *(u128_3B8E60 *)(w + 0x50) = V[2].q;
             func_003886E8(&V[3], &V[3], *(f32 *)(w + 0x88));
             {
-                u128_3B8E60 T0 = D_L01_001DE8A0[0];
-                u128_3B8E60 T1 = D_L01_001DE8A0[1];
-                u128_3B8E60 T2 = D_L01_001DE8A0[2];
+                u128_3B8E60 T0 = rail_exhaust_offsets_1d94_us[0];
+                u128_3B8E60 T1 = rail_exhaust_offsets_1d94_us[1];
+                u128_3B8E60 T2 = rail_exhaust_offsets_1d94_us[2];
                 u128_3B8E60 TV = V[3].q;
-                u128_3B8E60 T3 = D_L01_001DE8A0[3];
+                u128_3B8E60 T3 = rail_exhaust_offsets_1d94_us[3];
                 *(u128_3B8E60 *)(w + 0x60) = TV;
                 V[6].q = T0;
                 V[7].q = T1;
@@ -309,7 +311,7 @@ void func_L01_003B7640(void *self, s32 idx) {
             func_003886E8(&V[1], &V[1], *(f32 *)(w + 0x88));
             *(u128_3B8E60 *)(w + 0x40) = V[1].q;
             {
-                R_3B8E60 *walker;
+                RailOffset *walker;
                 u8 *dst;
                 u128_3B8E60 *s;
                 scaled = &V[2];
@@ -340,8 +342,8 @@ void func_L01_003B7640(void *self, s32 idx) {
             *(u128_3B8E60 *)(w + 0x30) = V[0].q;
             func_003886E8(&V[1], &V[1], *(f32 *)(w + 0x88));
             {
-                u128_3B8E60 T0 = D_L01_001DE8E0[0];
-                u128_3B8E60 T1 = D_L01_001DE8E0[1];
+                u128_3B8E60 T0 = rail_exhaust_offsets_1c4d_us[0];
+                u128_3B8E60 T1 = rail_exhaust_offsets_1c4d_us[1];
                 *(u128_3B8E60 *)(w + 0x40) = V[1].q;
                 V[2].q = T0;
                 V[3].q = T1;
@@ -372,7 +374,7 @@ void func_L01_003B7640(void *self, s32 idx) {
             func_003886E8(&V[2], &V[2], *(f32 *)(w + 0x88));
             *(u128_3B8E60 *)(w + 0x50) = V[2].q;
             {
-                R_3B8E60 *walker;
+                RailOffset *walker;
                 u8 *dst;
                 u128_3B8E60 *s;
                 scaled = &V[3];
@@ -403,8 +405,8 @@ void func_L01_003B7640(void *self, s32 idx) {
             *(u128_3B8E60 *)(w + 0x30) = V[0].q;
             func_003886E8(&V[1], &V[1], *(f32 *)(w + 0x88));
             {
-                u128_3B8E60 T0 = D_L01_001DE900[0];
-                u128_3B8E60 T1 = D_L01_001DE900[1];
+                u128_3B8E60 T0 = rail_exhaust_offsets_1340_us[0];
+                u128_3B8E60 T1 = rail_exhaust_offsets_1340_us[1];
                 *(u128_3B8E60 *)(w + 0x40) = V[1].q;
                 V[2].q = T0;
                 V[3].q = T1;
@@ -414,7 +416,7 @@ void func_L01_003B7640(void *self, s32 idx) {
             }
         }
         *(u8 *)(m + 0x20) = 1;
-        if (D_001D545C != 0x10 && D_001D545C != 1 && D_001D545C != 5 && D_001D545C != 0xe) {
+        if (level_current_us != 0x10 && level_current_us != 1 && level_current_us != 5 && level_current_us != 0xe) {
             *(s16 *)(m + 0x32) = 0xbe;
         }
         n--;

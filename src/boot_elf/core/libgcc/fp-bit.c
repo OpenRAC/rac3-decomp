@@ -1,3 +1,4 @@
+#include "names/boot_elf.h"
 /* boot_elf: libgcc, fp-bit.o: fp-bit.c built with -DFLOAT. The linker dead-
    stripped everything but __pack_f, __unpack_f, fptoui, __make_fp and
    fptodp; func_00129920 holds the last words of the stripped ones. From GCC
@@ -276,7 +277,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_00129920);
    there'd be duplicate copies.  */
 
 /* float_to_usi (fptoui) */
-USItype func_00129950 (FLO_type arg_a)
+USItype __fixunssfsi (FLO_type arg_a)
 {
   fp_number_type a;
 
@@ -305,7 +306,7 @@ USItype func_00129950 (FLO_type arg_a)
 
 /* localdecomp:start func_001299E8 */
 /* __make_fp */
-SFtype func_001299E8 (fp_class_type class,
+SFtype libgcc_pack_float (fp_class_type class,
 	     unsigned int sign,
 	     int exp, 
 	     USItype frac)

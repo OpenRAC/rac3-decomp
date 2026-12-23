@@ -88,14 +88,14 @@ long stdio_seek_cookie(void *cookie, s32 displacement, s32 whence)
 /* localdecomp:end stdio_seek_cookie */
 
 /* localdecomp:start stdio_close_cookie */
-typedef struct { u8 *current; s32 available; s32 writeSpace; s16 flags; s16 descriptor; u8 *buffer; s32 size; s32 lineSize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *context; } CloseStream_118838;
+typedef struct { u8 *current; s32 available; s32 writeSpace; s16 flags; s16 descriptor; u8 *buffer; s32 size; s32 lineSize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *context; } StdioFile;
 
 extern s32 close_r(void *, s32);
 
 /* stdio_close_cookie: Close the descriptor of the stream in cookie and return the underlying
  * close status. */
 s32 stdio_close_cookie(void *cookie) {
-    CloseStream_118838 *stream = cookie;
+    StdioFile *stream = cookie;
     return close_r(stream->context, stream->descriptor);
 }
 /* localdecomp:end stdio_close_cookie */

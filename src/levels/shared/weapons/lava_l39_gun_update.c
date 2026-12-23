@@ -1,33 +1,38 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     u128_t v0, v1, v2;
     u128_t matrix[3];
-} Local_51FC18;
+} DomeBlastOrientation;
 
 typedef struct __attribute__((packed)) { s32 values[2]; } Pair;
 
 /* declared by functions of L39_0051F740.c, which this file was cut from */
-extern void func_0038CF68(void *, void *, f32);
+extern void vec_set_length(void *, void *, f32);
 
 /* localdecomp:start func_L39_00522328 */
 #include "vu0.h"
 
-typedef union Buf_00522328 {
+typedef union LavaScrambleBuffer {
     u8 b[8];
     u32 w[2];
-} Buf_00522328;
+} LavaScrambleBuffer;
 
-typedef struct Ent_00522328 {
+typedef struct LavaWeaponRow {
     u8 pad0[0x21];
     s8 b21;
     u8 pad22[0x30 - 0x22];
     f32 f30;
     u8 pad34[0x80 - 0x34];
-} Ent_00522328;
+} LavaWeaponRow;
 
-typedef struct Hit_00522328 {
+typedef struct LavaSprayDamage {
     vu0_v4 pos;
     u8 pad10[0x18 - 0x10];
     u8 b18;
@@ -35,40 +40,40 @@ typedef struct Hit_00522328 {
     s16 h1A;
     u8 pad1C[4];
     s32 w20;
-} Hit_00522328;
+} LavaSprayDamage;
 
-typedef struct E40_00522328 {
+typedef struct LavaStreamEntry {
     u8 pad0[0x30];
     s32 w30;
     s32 w34;
     s32 w38;
     s32 w3C;
-} E40_00522328;
+} LavaStreamEntry;
 
-typedef struct Slot_00522328 {
+typedef struct LavaSoundSlot {
     u8 pad0[0xD0];
     u8 bD0;
     u8 padD1[0xDC - 0xD1];
     u8 *pDC;
-} Slot_00522328;
+} LavaSoundSlot;
 
-extern u8 D_L39_0039B240[];
+extern u8 lava_splat_buffers_mp[];
 extern u8 D_L39_00387240[];
-extern u8 D_L39_00396C40[];
-extern u8 D_001FE020[];
-extern u8 *D_L39_0024CE20[8] __attribute__((section(".sdata")));
+extern u8 lava_stream_point_buffers_mp[];
+extern u8 mp_sound_state[];
+extern u8 *mp_player_objects[8] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024CE20, 32");
-extern Ent_00522328 D_L39_0049C890[];
-extern u8 *D_L39_002637C0[];
-extern u8 D_L39_004997E0[];
-extern s32 D_L39_0024112C;
-extern f32 D_L39_0024A9C0;
-extern f32 D_L39_0024A9C4;
-extern f32 D_L39_0024A9C8;
-extern f32 D_L39_0024A9CC;
-extern f32 D_L39_0024A9D0;
-extern f32 D_L39_0024A9D4;
-extern f32 D_L39_0024A9D8;
+extern LavaWeaponRow mp_weapon_table[];
+extern u8 *coll_query_moby_list[];
+extern u8 hero_value_decode_table[];
+extern s32 frame_count_mp;
+extern f32 lava_stream_lod_near_dist_mp;
+extern f32 lava_stream_lod_mid_dist_mp;
+extern f32 lava_stream_lod_far_dist_mp;
+extern f32 lava_stream_view_dist_mp;
+extern f32 lava_stream_aim_lift_scale_mp;
+extern f32 lava_stream_wobble_y_mp;
+extern f32 lava_stream_wobble_z_mp;
 __asm__(".extern D_L39_0024A9C0, 4");
 __asm__(".extern D_L39_0024A9C4, 4");
 __asm__(".extern D_L39_0024A9C8, 4");
@@ -77,48 +82,48 @@ __asm__(".extern D_L39_0024A9D0, 4");
 __asm__(".extern D_L39_0024A9D4, 4");
 __asm__(".extern D_L39_0024A9D8, 4");
 
-extern s32 func_0038CAD0(void *);
-extern void func_L01_004C8668(s32);
-extern void func_L39_0061C4D0(u8 *, u8 **);
-extern s32 func_L39_00639D90(void *);
-extern s32 func_L39_005FFD20(f32, f32 *, s32 *, s32);
-extern void func_L01_003F6F20(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
-extern void func_L39_005F3088(s32);
-extern void func_003C2F58(void *, s32, void *);
-extern void func_L01_00444F38(u8 *, s32, s32, s32, s32);
-extern s32 func_L39_006732D0(void *, s32, s32, s32);
-extern s32 func_L39_00673498(void *, s32);
-extern s32 func_L39_00620CF8(u8 *, s32);
-extern void func_L01_004482A0(f32 *, f32 *, f32, f32, f32, f32);
-extern void func_L39_00621D60(void *, s32);
-extern s32 func_L39_005F2FA0(s32, s32);
-extern s32 func_L39_005F33E0(s32, s32, void *);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_L39_005FFDF8(s32);
-extern s32 func_003D4D00(void *, s32, void *, s32, f32);
-extern void func_L39_005FFE78(void);
-extern s32 func_L39_00648AE0(u8 *, s32);
-extern void func_L01_00446760(void *, void *, s32, f32, void *);
-extern void func_L01_00446978(void *, void *);
-extern void func_L39_00622288(void *);
-extern void func_0038D000(void *, void *, void *);
-extern void func_L39_00674320(u8 *);
-extern void func_L01_00457588(void *, void *, void *, f32);
-extern f32 func_0038CF38(void *, void *);
-extern void func_0038CDF8(void *, void *, void *, f32);
-extern f32 func_0038D0B0(f32);
-extern void func_0038D890(void *, void *, void *, f32);
-extern s32 func_L39_005BE900(void *, s32, f32);
-extern void func_L39_00522FA8(void *, s32);
-extern void func_L39_00522EE8(char *object);
-extern void func_L39_00524610(void *);
-extern void func_L01_00404A10(void *, void *);
-extern void func_L39_00523948(char *obj);
-extern void func_L39_005236F0(void *obj, u128_t *p1, u128_t *p2, s32 arg);
+extern s32 timer_tick(void *);
+extern void projectile_curve_release(s32);
+extern void mp_player_find_by_moby(u8 *, u8 **);
+extern s32 hero_camera_option_active_mp(void *);
+extern s32 pulse_color_step(f32, f32 *, s32 *, s32);
+extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+extern void sound_stop_mp(s32);
+extern void moby_point_position(void *, s32, void *);
+extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
+extern s32 gadget_event_take(void *, s32, s32, s32);
+extern s32 gadget_event_firing_active(void *, s32);
+extern s32 hero_ammo_mp(u8 *, s32);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
+extern void hero_fire_anim_start_mp(void *, s32);
+extern s32 sound_slot_is_playing_mp(s32, s32);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void player_moby_lists_coll_on(s32);
+extern s32 ball_damage(void *, s32, void *, s32, f32);
+extern void player_moby_lists_coll_off(void);
+extern s32 hero_weapon_upgraded_mp(u8 *, s32);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
+extern void damage_queue(void *, void *);
+extern void hero_fire_anim_stop_mp(void *);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void mp_hero_target_apply(u8 *);
+extern void aim_at_target(void *, void *, void *, f32);
+extern f32 vec_distance_xy(void *, void *);
+extern void vec3_lerp(void *, void *, void *, f32);
+extern f32 fast_sin(f32);
+extern void vec_rotate_axis(void *, void *, void *, f32);
+extern s32 sphere_in_view_mp(void *, s32, f32);
+extern void lava_l39_stream_update(void *, s32);
+extern void lava_stream_tail_drips(char *object);
+extern void lava_splats_update(void *);
+extern void draw_callback_add(void *, void *);
+extern void lava_gun_draw(char *obj);
+extern void lava_stream_add_point(void *obj, u128_t *p1, u128_t *p2, s32 arg);
 
 /* Decodes the scrambled 32-bit value kept at scrambled: the byte there and its address select
    eight table bytes, gathered into work and unmasked with XOR. Returns 0 when the byte is 0. */
-static __inline__ u32 Dec_00522328(u8 *scrambled, Buf_00522328 *work) {
+static __inline__ u32 Dec_00522328(u8 *scrambled, LavaScrambleBuffer *work) {
     u32 a;
     u32 b;
     s32 n;
@@ -135,7 +140,7 @@ static __inline__ u32 Dec_00522328(u8 *scrambled, Buf_00522328 *work) {
     m = n + 1;
     d = work->b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
     }
     a = work->w[0] ^ (u32)scrambled;
     b = work->w[1] ^ a;
@@ -145,25 +150,25 @@ static __inline__ u32 Dec_00522328(u8 *scrambled, Buf_00522328 *work) {
 }
 
 /* Returns 1 when the scrambled value at scrambled decodes to value. */
-static __inline__ s32 DecEq_00522328(u8 *scrambled, Buf_00522328 *work, u32 value) {
+static __inline__ s32 DecEq_00522328(u8 *scrambled, LavaScrambleBuffer *work, u32 value) {
     return Dec_00522328(scrambled, work) == value;
 }
 
-/* Returns the entry for weapon_id in the weapon table D_L39_0049C890. */
-static __inline__ Ent_00522328 *Weap_00522328(s32 weapon_id) {
-    return &D_L39_0049C890[weapon_id];
+/* Returns the entry for weapon_id in the weapon table `mp_weapon_table`. */
+static __inline__ LavaWeaponRow *Weap_00522328(s32 weapon_id) {
+    return &mp_weapon_table[weapon_id];
 }
 
 /* Per-frame update of the held moby of multiplayer weapon 7, probably the Lava Gun. It sets up
    the owner's effect buffers on the first frame; while fire is held it builds up the spray
    strength, damages nearby mobys and adds a point to the stream; otherwise the spray dies down.
    It then moves the stream shots and splats and queues the draw callback when in view. */
-void func_L39_00522328(u8 *moby)
+void lava_l39_gun_update(u8 *moby)
 {
     vu0_v4 shot_vel;
     union {
         vu0_v4 v;
-        Buf_00522328 buf;
+        LavaScrambleBuffer buf;
     } tmp;
     f32 view_dist;
     u8 *data;
@@ -175,30 +180,30 @@ void func_L39_00522328(u8 *moby)
 
     data = *(u8 **)(moby + 0x68);
     player = *(u8 **)(data + 0x2C);
-    func_0038CAD0(data + 0x28);
+    timer_tick(data + 0x28);
     if (player != 0 && *(s32 *)(player + 0x474) == 3) {
         for (; i < 0x23; i++) {
             u8 *e = *(u8 **)(data + 0x5C) + (i << 6);
             if (*(s32 *)(e + 0x38) >= 0) {
-                func_L01_004C8668(*(s32 *)(e + 0x38));
+                projectile_curve_release(*(s32 *)(e + 0x38));
                 *(s32 *)(e + 0x38) = -1;
             }
         }
     }
     if (moby[0x20] == 0) {
-        func_L39_0061C4D0(moby, (u8 **)(data + 0x2C));
+        mp_player_find_by_moby(moby, (u8 **)(data + 0x2C));
         player = *(u8 **)(data + 0x2C);
-        *(u8 **)(data + 0x60) = D_L39_0039B240 + *(s32 *)(player + 0x2544) * 0x33E0;
+        *(u8 **)(data + 0x60) = lava_splat_buffers_mp + *(s32 *)(player + 0x2544) * 0x33E0;
         *(u8 **)(data + 0x58) = D_L39_00387240 + *(s32 *)(player + 0x2544) * 0x1F40;
-        *(u8 **)(data + 0x5C) = D_L39_00396C40 + *(s32 *)(player + 0x2544) * 0x8C0;
+        *(u8 **)(data + 0x5C) = lava_stream_point_buffers_mp + *(s32 *)(player + 0x2544) * 0x8C0;
         for (i = 0; i < 0x7D; i++) {
-            (*(E40_00522328 **)(data + 0x58))[i].w30 = 1;
+            (*(LavaStreamEntry **)(data + 0x58))[i].w30 = 1;
         }
         for (i = 0; i < 10; i++) {
             *(s32 *)(*(u8 **)(data + 0x60) + i * 0x530 + 0x514) = 0;
         }
         for (i = 0; i < 0x23; i++) {
-            (*(E40_00522328 **)(data + 0x5C))[i].w38 = -1;
+            (*(LavaStreamEntry **)(data + 0x5C))[i].w38 = -1;
         }
         *(s32 *)(data + 0x24) = 0;
         *(s32 *)(data + 0x38) = 0;
@@ -212,104 +217,104 @@ void func_L39_00522328(u8 *moby)
         moby[0x20] = 1;
         *(s32 *)(data + 0x20) = -1;
     }
-    if (func_L39_00639D90(player) != 0) {
-        s32 c = func_L39_005FFD20(150.0f, (f32 *)(player + 0x1338), (s32 *)(player + 0x133C), *(f32 *)(player + 0x1250) >= 1.0f);
+    if (hero_camera_option_active_mp(player) != 0) {
+        s32 c = pulse_color_step(150.0f, (f32 *)(player + 0x1338), (s32 *)(player + 0x133C), *(f32 *)(player + 0x1250) >= 1.0f);
         if (player[0x1A14] != 0) {
-            func_L01_003F6F20(player[0x24C9], moby, c, 0, 0x21, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+            reticle_marker_add(player[0x24C9], moby, c, 0, 0x21, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         }
     }
     if (player != 0 && *(s32 *)(player + 0x474) == 3) {
         sound_slot = *(s32 *)(data + 0x20);
-        if (sound_slot != -1 && ((Slot_00522328 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00522328 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-            func_L39_005F3088(sound_slot);
+        if (sound_slot != -1 && ((LavaSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((LavaSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+            sound_stop_mp(sound_slot);
         }
         *(s32 *)(data + 0x20) = -1;
         return;
     }
-    func_003C2F58(moby, 0, data);
+    moby_point_position(moby, 0, data);
     if (moby[0x42] == moby[0x43] && (moby[0x60] & 2)) {
-        func_L01_00444F38(moby, 1, 0, 2, 0);
+        moby_anim_blend_flags(moby, 1, 0, 2, 0);
     }
-    state = func_L39_006732D0(player + 0x1A40, 0, 1, 0);
-    if (player != 0 && (u8)func_L39_00673498(player + 0x1A40, 0) != 0 && func_L39_00620CF8(player, -1) != 0 &&
+    state = gadget_event_take(player + 0x1A40, 0, 1, 0);
+    if (player != 0 && (u8)gadget_event_firing_active(player + 0x1A40, 0) != 0 && hero_ammo_mp(player, -1) != 0 &&
             (*(unsigned long *)(player + 0x1A08) & 0xFFFF000000UL) == 0) {
             s32 n;
             s32 j;
-            func_L01_004482A0((f32 *)(data + 0x40), (f32 *)(data + 0x44), 10.0f, 0.009000001f, 0.0024f, 12.0f);
-            func_L39_00621D60(player, -1);
-            if (func_L39_005F2FA0((s32)moby, *(s32 *)(data + 0x20)) == 0) {
-                *(s32 *)(data + 0x20) = func_L39_005F33E0(0, 4, moby);
+            game_spring((f32 *)(data + 0x40), (f32 *)(data + 0x44), 10.0f, 0.009000001f, 0.0024f, 12.0f);
+            hero_fire_anim_start_mp(player, -1);
+            if (sound_slot_is_playing_mp((s32)moby, *(s32 *)(data + 0x20)) == 0) {
+                *(s32 *)(data + 0x20) = moby_play_sound_mp(0, 4, moby);
             }
             if (moby[0x43] != 2) {
-                func_003C3A10(moby, 2, 0, 0);
+                moby_anim_blend(moby, 2, 0, 0);
             }
             {
                 s32 id = *(s32 *)(player + 0x2544);
-                u8 *p = D_L39_0024CE20[id];
+                u8 *p = mp_player_objects[id];
                 id = p != 0 ? *(s32 *)(p + 0x2548) : -1;
-                func_L39_005FFDF8(id);
+                player_moby_lists_coll_on(id);
             }
-            n = func_003D4D00(data, 0x10, moby, 0, 0.5f);
-            func_L39_005FFE78();
+            n = ball_damage(data, 0x10, moby, 0, 0.5f);
+            player_moby_lists_coll_off();
             for (j = 0; j < n; j++) {
-                if (D_L39_002637C0[j] == *(u8 **)(player + 0x2524)) {
+                if (coll_query_moby_list[j] == *(u8 **)(player + 0x2524)) {
                     continue;
                 }
             {
-                Hit_00522328 hit;
-                Ent_00522328 *ent;
+                LavaSprayDamage hit;
+                LavaWeaponRow *ent;
 
-                vec_sub_ab(&tmp.v, D_L39_002637C0[j] + 0x10, moby + 0x10);
-                func_0038CF68(&tmp.v, &tmp.v, 1.0f);
-                func_0038CF68(&hit, &hit, 1.0f);
-                if (func_L39_00648AE0(player, 7)) {
-                    ent = &D_L39_0049C890[Weap_00522328(7)->b21];
+                vec_sub_ab(&tmp.v, coll_query_moby_list[j] + 0x10, moby + 0x10);
+                vec_set_length(&tmp.v, &tmp.v, 1.0f);
+                vec_set_length(&hit, &hit, 1.0f);
+                if (hero_weapon_upgraded_mp(player, 7)) {
+                    ent = &mp_weapon_table[Weap_00522328(7)->b21];
                 } else {
                     ent = Weap_00522328(7);
                 }
-                func_L01_00446760(&hit, moby, 0x1110001, ent->f30, &tmp.v);
+                damage_info_fill(&hit, moby, 0x1110001, ent->f30, &tmp.v);
                 hit.pos = tmp.v;
                 hit.pos.w = 5627.925f;
                 hit.w20 = 1;
                 hit.b18 = 9;
                 hit.b19 = 1;
-                hit.h1A = *(s16 *)(D_L39_002637C0[j] + 0xAA);
-                func_L01_00446978(D_L39_002637C0[j], &hit);
+                hit.h1A = *(s16 *)(coll_query_moby_list[j] + 0xAA);
+                damage_queue(coll_query_moby_list[j], &hit);
                 if (*(s32 *)(data + 0x28) <= 0) {
-                    func_L39_005F33E0(1, 0, moby);
+                    moby_play_sound_mp(1, 0, moby);
                     *(s32 *)(data + 0x28) = 5;
                 }
             }
             }
         } else if (player != 0) {
             sound_slot = *(s32 *)(data + 0x20);
-            if (sound_slot != -1 && ((Slot_00522328 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00522328 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
-                func_L39_005F3088(sound_slot);
+            if (sound_slot != -1 && ((LavaSoundSlot *)(mp_sound_state + (sound_slot << 7)))->pDC == moby && ((LavaSoundSlot *)(mp_sound_state + (sound_slot << 7)))->bD0 != 0) {
+                sound_stop_mp(sound_slot);
             }
             *(s32 *)(data + 0x20) = -1;
             if (state == 4) {
-                func_L39_005F33E0(2, 0, moby);
+                moby_play_sound_mp(2, 0, moby);
             }
             if (player[0x1A0B] != 0) {
                 *(f32 *)(data + 0x40) = 0.0f;
             } else {
-                func_L01_004482A0((f32 *)(data + 0x40), (f32 *)(data + 0x44), 0.0f, 0.072000004f, 0.012f, 0.15f);
+                game_spring((f32 *)(data + 0x40), (f32 *)(data + 0x44), 0.0f, 0.072000004f, 0.012f, 0.15f);
             }
-            func_L39_00622288(player);
+            hero_fire_anim_stop_mp(player);
         }
     if (player != 0 && DecEq_00522328(player + 0x19E4, &tmp.buf, 1)) {
         (*(void (**)(void *, s32, s32, s32, s32))(*(u8 **)(player + 0x14) + 0x34))(player, 0x1D, 1, 0, 1);
     }
-    func_003C2F58(moby, 0, data);
+    moby_point_position(moby, 0, data);
     qzero(&shot_vel);
     shot_vel.y = -1.0f;
-    func_0038D000(&shot_vel, &shot_vel, moby + 0xC0);
+    vec_rotate_by_matrix(&shot_vel, &shot_vel, moby + 0xC0);
     shot_vel.z += 0.02f;
-    func_0038CF68(&shot_vel, &shot_vel, *(f32 *)(data + 0x40) * 0.05f);
+    vec_set_length(&shot_vel, &shot_vel, *(f32 *)(data + 0x40) * 0.05f);
     if (player != 0) {
         *(u8 **)(player + 0x1078) = 0;
         if (player[0x1A14] == 0) {
-            func_L39_00674320(player);
+            mp_hero_target_apply(player);
             if (*(u8 **)(player + 0x1078) != 0) {
                 *(f32 *)(player + 0x1250) = 0.95f;
             }
@@ -318,10 +323,10 @@ void func_L39_00522328(u8 *moby)
         }
         if (player != 0 && *(u8 **)(player + 0x1078) != 0) {
             f32 r;
-            func_L01_00457588(*(u8 **)(player + 0x1078), data, &tmp.v, *(f32 *)(data + 0x40) * 0.05f);
-            r = func_0038CF38(*(u8 **)(player + 0x1078) + 0x10, data);
-            tmp.v.z += D_L39_0024A9D0 * 0.020000001f * r * r;
-            func_0038CDF8(&shot_vel, &shot_vel, &tmp.v, (*(f32 *)(player + 0x1250) - 0.9f) / 0.100000024f);
+            aim_at_target(*(u8 **)(player + 0x1078), data, &tmp.v, *(f32 *)(data + 0x40) * 0.05f);
+            r = vec_distance_xy(*(u8 **)(player + 0x1078) + 0x10, data);
+            tmp.v.z += lava_stream_aim_lift_scale_mp * 0.020000001f * r * r;
+            vec3_lerp(&shot_vel, &shot_vel, &tmp.v, (*(f32 *)(player + 0x1250) - 0.9f) / 0.100000024f);
         }
     }
     {
@@ -330,22 +335,22 @@ void func_L39_00522328(u8 *moby)
         f32 b;
 
         *(u128_t *)&off = 0;
-        a = (f32)(D_L39_0024112C % 31) / 31.166666f * 6.28318f - 3.14159f;
-        b = (f32)(D_L39_0024112C % 37) / 37.833332f * 6.28318f - 3.14159f;
-        off.y = func_0038D0B0(a) * D_L39_0024A9D4;
-        off.z = func_0038D0B0(b) * D_L39_0024A9D8;
+        a = (f32)(frame_count_mp % 31) / 31.166666f * 6.28318f - 3.14159f;
+        b = (f32)(frame_count_mp % 37) / 37.833332f * 6.28318f - 3.14159f;
+        off.y = fast_sin(a) * lava_stream_wobble_y_mp;
+        off.z = fast_sin(b) * lava_stream_wobble_z_mp;
         tmp.v = off;
     }
-    func_0038D000(&tmp.v, &tmp.v, moby + 0xC0);
+    vec_rotate_by_matrix(&tmp.v, &tmp.v, moby + 0xC0);
     vec_add_ab(&shot_vel, &shot_vel, &tmp.v);
     *(u128_t *)(data + 0x10) = *(u128_t *)data;
     if (player != 0) {
         if (Dec_00522328(player + 0x19E4, &tmp.buf) != 0) {
-            func_0038D890(&shot_vel, &shot_vel, *(u8 **)(player + 0x2524) + 0xD0, -0.09817477f);
+            vec_rotate_axis(&shot_vel, &shot_vel, *(u8 **)(player + 0x2524) + 0xD0, -0.09817477f);
         }
     }
     if (*(f32 *)(data + 0x40) != 0.0f) {
-        func_L39_005236F0(moby, (u128_t *)data, (u128_t *)&shot_vel, 0x21);
+        lava_stream_add_point(moby, (u128_t *)data, (u128_t *)&shot_vel, 0x21);
     }
     *(f32 *)(data + 0x48) -= 0.1f;
     if (*(f32 *)(data + 0x48) <= -8.0f) {
@@ -360,20 +365,20 @@ void func_L39_00522328(u8 *moby)
     if (*(f32 *)(data + 0x40) != 0.0f) {
         tmp.v = *(vu0_v4 *)(moby + 0x10);
         tmp.v.w = 1.0f;
-        if (func_L39_005BE900(&tmp.v, (s32)&view_dist, D_L39_0024A9CC) != -1) {
-            if (view_dist < D_L39_0024A9C0 * D_L39_0024A9C0) {
+        if (sphere_in_view_mp(&tmp.v, (s32)&view_dist, lava_stream_view_dist_mp) != -1) {
+            if (view_dist < lava_stream_lod_near_dist_mp * lava_stream_lod_near_dist_mp) {
                 detail = 0;
-            } else if (view_dist < D_L39_0024A9C4 * D_L39_0024A9C4) {
+            } else if (view_dist < lava_stream_lod_mid_dist_mp * lava_stream_lod_mid_dist_mp) {
                 detail = 1;
-            } else if (view_dist < D_L39_0024A9C8 * D_L39_0024A9C8) {
+            } else if (view_dist < lava_stream_lod_far_dist_mp * lava_stream_lod_far_dist_mp) {
                 detail = 2;
             } else {
                 detail = 3;
             }
         }
-        func_L39_00522FA8(moby, detail);
+        lava_l39_stream_update(moby, detail);
         if (detail < 4) {
-            func_L39_00522EE8((char *)moby);
+            lava_stream_tail_drips((char *)moby);
         }
     } else {
         *(s32 *)(data + 0x34) = 0;
@@ -381,11 +386,11 @@ void func_L39_00522328(u8 *moby)
         *(s32 *)(data + 0x38) = 0;
         *(s32 *)(data + 0x30) = 0;
     }
-    func_L39_00524610(moby);
+    lava_splats_update(moby);
     tmp.v = *(vu0_v4 *)(moby + 0x10);
     tmp.v.w = 25.0f;
-    if (func_L39_005BE900(&tmp.v, 0, 96.0f) >= 0) {
-        func_L01_00404A10(func_L39_00523948, moby);
+    if (sphere_in_view_mp(&tmp.v, 0, 96.0f) >= 0) {
+        draw_callback_add(lava_gun_draw, moby);
     }
 }
 /* localdecomp:end func_L39_00522328 */

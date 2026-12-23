@@ -1,18 +1,19 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L39_0056DEC8 */
 typedef struct {
     u8 motion[0xF0];  /* +0x80: movement; +0xA4: speed. */
     u8 hero[0x370];   /* 0xF0: the camera's copy of the hero. */
-} Camera_56DEC8;
-extern Camera_56DEC8 D_L39_0024DFE0[];
+} MpCameraBodyEntry;
+extern MpCameraBodyEntry D_L39_0024DFE0[];
 extern f32 func_00388730(f32 *, f32 *); /* the dot product */
-extern void func_L01_003E6D50(s32, s32, f32, f32);
+extern void camera_set_distance(s32, s32, f32, f32);
 
 /* camera_approach_distance: the hero moving against the camera's facing (dot < -0.3):
    distance target up to 6.0 by speed (full at 0.07 u/frame), and a stiffer arm spring. */
-void func_L39_0056DEC8(u8 *update, f32 *gain, f32 *damping) {
+void camera_position_spring_rates_mp_us(u8 *update, f32 *gain, f32 *damping) {
     u8 *follow = *(u8 **)(update + 0x70);
     u8 *approach = follow + 0x260;
     u8 *springs = follow + 0x180;
@@ -39,7 +40,7 @@ void func_L39_0056DEC8(u8 *update, f32 *gain, f32 *damping) {
             if (distance > *(f32 *)(approach + 8)) {
                 *(f32 *)(approach + 8) = distance;
             }
-            func_L01_003E6D50(*(s32 *)(update + 0x94), 0, *(f32 *)(approach + 8), 0.003f);
+            camera_set_distance(*(s32 *)(update + 0x94), 0, *(f32 *)(approach + 8), 0.003f);
             *gain = share * 0.02f + 0.02f;
             *damping = share * 0.100000009f + 0.2f;
             return;

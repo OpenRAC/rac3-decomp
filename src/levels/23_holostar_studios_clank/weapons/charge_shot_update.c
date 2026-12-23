@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_23.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_23.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 #include "structs/hero.h"
 
@@ -25,9 +30,9 @@ static __inline__ vu0_q vec_add_ba_q(void *dest, void *a, void *b) {
     return sum;
 }
 typedef int u128_t __attribute__((mode(TI)));
-extern s32 D_L23_001DC5F4;
-extern s32 D_L23_001DC5F8;
-extern void func_003C2880(s32);
+extern s32 charge_shot_hero_moby_slot;
+extern s32 charge_shot_other_moby_slot;
+extern void moby_remove(s32);
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_99D0;
 typedef struct {
     V4_99D0 vel;
@@ -38,24 +43,24 @@ typedef struct {
     s16 charge_requested;
     u8 pad30[0x40 - 0x30];
     s16 variant;
-} Vars_99D0;
+} ChargeShotVars;
 typedef struct {
     f32 x0;
     f32 x4;
     u8 pad8[8];
     V4_99D0 pos;
-} Fx_99D0;
-extern struct Hero D_001A4BE0;
-extern s32 D_L23_001DC5F0;
-extern f32 D_L23_001DC5EC;
+} ChargeShotLight;
+extern struct Hero hero;
+extern s32 charge_shot_sound_slot;
+extern f32 charge_shot_damage;
 extern u8 D_L23_001D6160;
-typedef struct { u8 on; u8 pad1[3]; s32 color; long x8; } S6170_99D0;
-extern S6170_99D0 D_L23_001D6170 __attribute__((section(".sdata")));
-extern s32 D_L23_001DEC40;
-extern Fx_99D0 D_L23_001EFE00[];
-extern u8 D_L23_001EC800[];
-extern u8 *D_L23_0021ED58[];
-extern struct { u8 pad[0x140]; f32 x140; f32 x144; } D_L23_001E1880;
+typedef struct { u8 on; u8 pad1[3]; s32 color; long x8; } ChargeShotScreenTint;
+extern ChargeShotScreenTint charge_shot_screen_tint __attribute__((section(".sdata")));
+extern s32 frame_counter;
+extern ChargeShotLight light_slots[];
+extern u8 ball_touched_mobys[];
+extern u8 *particle_type_textures[];
+extern struct { u8 pad[0x140]; f32 x140; f32 x144; } camera_state;
 __asm__(".extern D_L23_001DC5F0, 4");
 __asm__(".extern D_L23_001DC5EC, 4");
 __asm__(".extern D_L23_001DC5F4, 4");
@@ -63,38 +68,38 @@ __asm__(".extern D_L23_001DC5F8, 4");
 __asm__(".extern D_L23_001D6160, 16");
 __asm__(".extern D_L23_001D6170, 16");
 __asm__(".extern D_L23_001DEC40, 16");
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L23_00449BD8(s32, void *, void *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_L01_00443A18(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern u8 *func_L01_004713C8(u128_t *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern s32 func_L01_00424B88(void *, s32, f32, f32);
-extern void func_L01_00424D88(s32);
-extern void func_003A4F28(s32);
-extern s32 func_003D4D00(void *, s32, void *, s32, f32);
-extern void func_L01_00447718(void *, void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern s32 func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern void vec_set_length(void *, void *, f32);
+extern void particle_spawn_moby_link_holostar(s32, void *, void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern u8 *particle_spawn_sprite(u128_t *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern s32 light_add(void *, s32, f32, f32);
+extern void light_remove(s32);
+extern void sound_stop(s32);
+extern s32 ball_damage(void *, s32, void *, s32, f32);
+extern void blast_damage_apply(void *, void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L23_00448CD8(void *, int, int, int, float);
-extern void func_00382580(void *, f32, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_003C4C18(void *, f32);
-extern s32 func_00382468(s32);
-extern u8 *func_L01_00465738(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-extern void func_L23_004450E0(void *, s32, s32, s32, s32, f32, f32);
+extern void particle_spawn_on_joint_holostar(void *, int, int, int, float);
+extern void rand_direction(void *, f32, f32);
+extern void vec_scale(void *, void *, f32);
+extern void vec_jitter(void *, f32);
+extern s32 rand_below(s32);
+extern u8 *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern void particle_spawn_growing_holostar(void *, s32, s32, s32, s32, f32, f32);
 
 /* Update of the class 0x5F3 shot. In state 0 it charges while its owner keeps requesting it,
    drawing particles inwards and growing its light, and is launched along the hero's yaw once the
    requests stop. In state 1 it flies for up to 42 frames, damaging what it passes and leaving a
    trail, then is removed. */
-void func_L23_003099D0(u8 *moby) {
-    Vars_99D0 *vars = *(Vars_99D0 **)(moby + 0x68);
-    s32 *slot = (*(u8 **)(moby + 0xB8) == (u8 *)D_001A4BE0.hero_moby) ? &D_L23_001DC5F4 : &D_L23_001DC5F8;
+void charge_shot_update(u8 *moby) {
+    ChargeShotVars *vars = *(ChargeShotVars **)(moby + 0x68);
+    s32 *slot = (*(u8 **)(moby + 0xB8) == (u8 *)hero.body_moby) ? &charge_shot_hero_moby_slot : &charge_shot_other_moby_slot;
     V4_99D0 v90;
     union {
         f32 lane[4];
@@ -108,12 +113,12 @@ void func_L23_003099D0(u8 *moby) {
     switch (moby[0x20]) {
     case 0:
         if (vars->charge_requested != 0) {
-            if (D_001A4BE0.body_kind != 2 && vars->variant != 0) {
+            if (hero.body_kind != 2 && vars->variant != 0) {
                 goto off;
             }
-            if (vars->charge_frames == 0 && slot == &D_L23_001DC5F8) {
-                D_L23_001D6170.on = 1;
-                D_L23_001D6170.color = 0xFFFF00;
+            if (vars->charge_frames == 0 && slot == &charge_shot_other_moby_slot) {
+                charge_shot_screen_tint.on = 1;
+                charge_shot_screen_tint.color = 0xFFFF00;
             }
             {
             s32 n = vars->charge_frames + 1;
@@ -127,9 +132,9 @@ void func_L23_003099D0(u8 *moby) {
             for (i = 0; i < (s32)charge_amount; i++) {
                 s32 lo, g, r;
                 vA0.bits = 0;
-                vA0.lane[0] = func_003824E0(-1.0f, 1.0f);
-                vA0.lane[1] = func_003824E0(-1.0f, 1.0f);
-                vA0.lane[2] = func_003824E0(-1.0f, 1.0f);
+                vA0.lane[0] = rand_range(-1.0f, 1.0f);
+                vA0.lane[1] = rand_range(-1.0f, 1.0f);
+                vA0.lane[2] = rand_range(-1.0f, 1.0f);
                 *(u128_t *)&v90 = vA0.bits;
                 if (vars->variant) {
                     lo = 0x4F;
@@ -140,59 +145,59 @@ void func_L23_003099D0(u8 *moby) {
                     g = 0x1F;
                     r = 0xF;
                 }
-                g = func_00382498(lo, g);
-                r = func_00382498(lo, r);
+                g = rand_int(lo, g);
+                r = rand_int(lo, r);
                 if (r >= 0x100) {
                     r = 0xFF;
                 }
                 if (g >= 0x100) {
                     g = 0xFF;
                 }
-                func_0038CF68(&v90, &v90, func_003824E0(15.0f, 30.0f));
+                vec_set_length(&v90, &v90, rand_range(15.0f, 30.0f));
                 vA0.q = vec_add_ab_q(&v90, &v90, (V4_99D0 *)(moby + 0x10));
-                { u32 c = 0x7F000000 | (g << 8); func_L23_00449BD8((r << 16) | c | lo, &v90, moby); }
+                { u32 c = 0x7F000000 | (g << 8); particle_spawn_moby_link_holostar((r << 16) | c | lo, &v90, moby); }
             }
             *(u128_t *)&v90 = *(u128_t *)(moby + 0x10);
             for (j = 3; j >= 0; j--) {
                 s32 g;
-                Fx_99D0 *e;
-                angle = func_0038D160(D_001A4BE0.pos.x - D_L23_001E1880.x140, D_001A4BE0.pos.y - D_L23_001E1880.x144);
-                func_L01_00443A18(1.0f, 2.0f);
-                vA0.lane[0] = v90.x + func_003824E0(-0.45f, 0.45f);
-                vA0.lane[1] = v90.y + func_003824E0(-0.45f, 0.45f);
-                vA0.lane[2] = v90.z + func_003824E0(-0.45f, 0.45f);
-                angle = func_0038DAB8(angle, func_L01_00443A18(0.0f, -6.2831855f));
-                vB0[0] = func_0038D098(angle) * 0.015000001f;
-                vB0[1] = func_0038D0B0(angle) * 0.015000001f;
+                ChargeShotLight *e;
+                angle = fast_atan2(hero.pos.x - camera_state.x140, hero.pos.y - camera_state.x144);
+                rand_range_signed(1.0f, 2.0f);
+                vA0.lane[0] = v90.x + rand_range(-0.45f, 0.45f);
+                vA0.lane[1] = v90.y + rand_range(-0.45f, 0.45f);
+                vA0.lane[2] = v90.z + rand_range(-0.45f, 0.45f);
+                angle = angle_add(angle, rand_range_signed(0.0f, -6.2831855f));
+                vB0[0] = fast_cos(angle) * 0.015000001f;
+                vB0[1] = fast_sin(angle) * 0.015000001f;
                 vB0[2] = 0.0f;
-                g = (func_00382498(10, 30) * 5 + 2) / 6;
-                e = (Fx_99D0 *)func_L01_004713C8(&vA0.bits, vB0, g, 0x804020, func_00382498(-2, -4), 0x7F, 0, 168000.0f, 105000.0f, 0.00080000004f, 0);
+                g = (rand_int(10, 30) * 5 + 2) / 6;
+                e = (ChargeShotLight *)particle_spawn_sprite(&vA0.bits, vB0, g, 0x804020, rand_int(-2, -4), 0x7F, 0, 168000.0f, 105000.0f, 0.00080000004f, 0);
                 if (e) {
-                    ((u8 *)e)[2] = *D_L23_0021ED58[23];
+                    ((u8 *)e)[2] = *particle_type_textures[23];
                 }
             }
             if (vars->charge_frames < 50) {
                 s32 n, r;
-                n = D_L23_001D6170.color;
+                n = charge_shot_screen_tint.color;
                 r = (u32)n >> 24;
-                if (D_L23_001D6170.x8 == 0 && r == 0xFF) {
+                if (charge_shot_screen_tint.x8 == 0 && r == 0xFF) {
                     r = 0x25;
                 }
                 if (r++ >= 0x24) {
                     r = 0x25;
                 }
-                D_L23_001D6170.x8 = 0x1F00000042L;
-                D_L23_001D6170.color = (n & 0xFFFF00) | (r << 24);
+                charge_shot_screen_tint.x8 = 0x1F00000042L;
+                charge_shot_screen_tint.color = (n & 0xFFFF00) | (r << 24);
             } else {
-                D_L23_001D6170.color = D_L23_001D6170.color | 0xFF000000;
+                charge_shot_screen_tint.color = charge_shot_screen_tint.color | 0xFF000000;
             }
             if (vars->light != -1) {
                 s32 n, r, g;
                 f32 f20, radius, size;
-                Fx_99D0 *e;
-                D_L23_001EFE00[vars->light].pos.x = ((V4_99D0 *)(moby + 0x10))->x;
-                D_L23_001EFE00[vars->light].pos.y = ((V4_99D0 *)(moby + 0x10))->y;
-                D_L23_001EFE00[vars->light].pos.z = ((V4_99D0 *)(moby + 0x10))->z;
+                ChargeShotLight *e;
+                light_slots[vars->light].pos.x = ((V4_99D0 *)(moby + 0x10))->x;
+                light_slots[vars->light].pos.y = ((V4_99D0 *)(moby + 0x10))->y;
+                light_slots[vars->light].pos.z = ((V4_99D0 *)(moby + 0x10))->z;
                 n = vars->charge_frames;
                 if (!(n < 51)) {
                     n = 50;
@@ -200,38 +205,38 @@ void func_L23_003099D0(u8 *moby) {
                 if (!(-1 < n)) {
                     n = 0;
                 }
-                D_L23_001EFE00[vars->light].pos.w = n * 7.0f / 50.0f;
+                light_slots[vars->light].pos.w = n * 7.0f / 50.0f;
                 radius = vars->charge_frames / 25.333334f;
                 if (1.0f < radius) {
                     radius = 1.0f;
                 }
                 {
-                V4_99D0 *pp = &D_L23_001EFE00[vars->light].pos;
-                r = func_00382498(15, 47) & 0xFF;
-                g = func_00382498(47, 63) & 0xFF;
-                func_L23_004450E0(pp, r, g, func_00382498(63, 127) & 0xFF, 17, radius * 4.0f * 210000.0f, 0.0f);
+                V4_99D0 *pp = &light_slots[vars->light].pos;
+                r = rand_int(15, 47) & 0xFF;
+                g = rand_int(47, 63) & 0xFF;
+                particle_spawn_growing_holostar(pp, r, g, rand_int(63, 127) & 0xFF, 17, radius * 4.0f * 210000.0f, 0.0f);
                 }
-                D_L23_001EFE00[vars->light].x0 = func_003824E0(D_L23_001EFE00[vars->light].x0 * 0.8f,
-                                                         D_L23_001EFE00[vars->light].pos.w * 2 / 7.0f);
-                size = D_L23_001EFE00[vars->light].x4 * 0.8f;
-                f20 = D_L23_001EFE00[vars->light].x0;
-                D_L23_001EFE00[vars->light].x4 = func_003824E0(f20 < size ? f20 : size, f20);
-            } else if ((D_L23_001DEC40 & 3) == 0) {
-                vars->light = func_L01_00424B88((V4_99D0 *)(moby + 0x10), 0, 0.0f, 0.0f);
+                light_slots[vars->light].x0 = rand_range(light_slots[vars->light].x0 * 0.8f,
+                                                         light_slots[vars->light].pos.w * 2 / 7.0f);
+                size = light_slots[vars->light].x4 * 0.8f;
+                f20 = light_slots[vars->light].x0;
+                light_slots[vars->light].x4 = rand_range(f20 < size ? f20 : size, f20);
+            } else if ((frame_counter & 3) == 0) {
+                vars->light = light_add((V4_99D0 *)(moby + 0x10), 0, 0.0f, 0.0f);
             }
             goto clear;
         }
     off:
         D_L23_001D6160 = 0;
-        D_L23_001D6170.on = 0;
+        charge_shot_screen_tint.on = 0;
         vars->charge_frames = 0;
-        vars->vel.x = func_0038D098(D_001A4BE0.rot.z) * 1.0000001f;
+        vars->vel.x = fast_cos(hero.rot.z) * 1.0000001f;
         /* SN weights the store through self at the deeper loop level and keeps
            it in the original saved register. RAC2's trigger handler uses the same
            one-pass group to weight missing above fail in
            src/levels/00_aranos_tutorial/L00_003D54A8-f7-g8.c. */
         do {
-            vars->vel.y = func_0038D0B0(D_001A4BE0.rot.z) * 1.0000001f;
+            vars->vel.y = fast_sin(hero.rot.z) * 1.0000001f;
             vars->vel.z = 0;
             moby[0x20] = 1;
             vars->flight_frames = 0;
@@ -241,40 +246,40 @@ void func_L23_003099D0(u8 *moby) {
     {
         f32 radius, size, trail_size;
         s32 n;
-        Fx_99D0 *e;
+        ChargeShotLight *e;
         radius = vars->flight_frames * 1.0000001f * 0.5f + 1.3f;
         vars->flight_frames = vars->flight_frames + 1;
         size = radius + 3.5f;
         radius = radius * 0.5f;
         if (vars->light != -1) {
-            D_L23_001EFE00[vars->light].pos.w *= 0.27999998f;
-            if (D_L23_001EFE00[vars->light].pos.w < 0.0001f) {
-                func_L01_00424D88(vars->light);
+            light_slots[vars->light].pos.w *= 0.27999998f;
+            if (light_slots[vars->light].pos.w < 0.0001f) {
+                light_remove(vars->light);
                 vars->light = -1;
             }
         }
-        if (vars->flight_frames < 43 && D_001A4BE0.body_kind == 2) {
+        if (vars->flight_frames < 43 && hero.body_kind == 2) {
             vA0.q = vec_add_ba_q(((V4_99D0 *)(moby + 0x10)), ((V4_99D0 *)(moby + 0x10)), &vars->vel);
             if (!(((V4_99D0 *)(moby + 0x10))->x < 2.0f) && !(1021.0f < ((V4_99D0 *)(moby + 0x10))->x) && !(((V4_99D0 *)(moby + 0x10))->y < 2.0f) && !(1021.0f < ((V4_99D0 *)(moby + 0x10))->y) &&
                 !(((V4_99D0 *)(moby + 0x10))->z < 2.0f) && !(1021.0f < ((V4_99D0 *)(moby + 0x10))->z)) {
                 goto ok;
             }
         }
-        if (*(u8 **)(moby + 0xB8) == (u8 *)D_001A4BE0.hero_moby && D_L23_001DC5F0 != -1) {
-            func_003A4F28(D_L23_001DC5F0);
-            D_L23_001DC5F0 = -1;
+        if (*(u8 **)(moby + 0xB8) == (u8 *)hero.body_moby && charge_shot_sound_slot != -1) {
+            sound_stop(charge_shot_sound_slot);
+            charge_shot_sound_slot = -1;
         }
-        func_003C2880(*slot);
+        moby_remove(*slot);
         *slot = 0;
         goto end;
     ok:
                 if (vars->variant) {
                     s32 hits, cr, cg, cb;
-                    hits = func_003D4D00(((V4_99D0 *)(moby + 0x10)), 0x10, D_001A4BE0.hero_moby, 0, radius);
+                    hits = ball_damage(((V4_99D0 *)(moby + 0x10)), 0x10, hero.body_moby, 0, radius);
                     vA0.bits = *(u128_t *)(moby + 0x10);
-                    func_L01_00447718(moby, &vA0, D_L23_001EC800, hits, 0, 0x10B0000, 2, 1, -1, D_L23_001DC5EC, 1.0f, 1.0f);
-                    if (hits != 0 && (D_L23_001DEC40 & 1)) {
-                        func_L01_003303B8(moby + 0x10, 0, 2, 2, 2, 5, 5, 0, 1.0f, 0.0f, 0.0f, 2.0f,
+                    blast_damage_apply(moby, &vA0, ball_touched_mobys, hits, 0, 0x10B0000, 2, 1, -1, charge_shot_damage, 1.0f, 1.0f);
+                    if (hits != 0 && (frame_counter & 1)) {
+                        explosion_spawn(moby + 0x10, 0, 2, 2, 2, 5, 5, 0, 1.0f, 0.0f, 0.0f, 2.0f,
                                           0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                     }
                     n = 42 - vars->flight_frames;
@@ -282,35 +287,35 @@ void func_L23_003099D0(u8 *moby) {
                         n = 4;
                     }
                     trail_size = size * 0.3f * 210000.0f;
-                    cr = func_00382498(63, 127);
-                    cg = func_00382498(47, 63);
-                    cb = func_00382498(15, 47);
-                    func_L23_00448CD8(moby, 0x4F000000 | (cr << 16) | (cg << 8) | cb, n, -1, trail_size);
-                    func_00382580(&v90, size * 0.020000001f, size * 2 * 0.020000001f);
+                    cr = rand_int(63, 127);
+                    cg = rand_int(47, 63);
+                    cb = rand_int(15, 47);
+                    particle_spawn_on_joint_holostar(moby, 0x4F000000 | (cr << 16) | (cg << 8) | cb, n, -1, trail_size);
+                    rand_direction(&v90, size * 0.020000001f, size * 2 * 0.020000001f);
                     for (k = 0; k < 8; k++) {
                         s32 c;
-                        func_0038CE20(&vA0, vars, -0.120000005f);
-                        func_003C4C18(&vA0, 0.3f);
+                        vec_scale(&vA0, vars, -0.120000005f);
+                        vec_jitter(&vA0, 0.3f);
                         vA0.lane[2] += 0.120000005f;
-                        c = func_00382468(2) ? 0x7FFF7F40 : 0x7FFFDF80;
-                        e = (Fx_99D0 *)func_L01_00465738(((V4_99D0 *)(moby + 0x10)), &vA0, c, 0xFF0000, func_00382498(8, 17), 0, -1, -1, 0, 315000.0f);
+                        c = rand_below(2) ? 0x7FFF7F40 : 0x7FFFDF80;
+                        e = (ChargeShotLight *)particle_spawn_fire_puff(((V4_99D0 *)(moby + 0x10)), &vA0, c, 0xFF0000, rand_int(8, 17), 0, -1, -1, 0, 315000.0f);
                         if (e) {
                             *(f32 *)((u8 *)e + 0x2C) = 0.0024000001f;
-                            ((u8 *)e)[2] = *D_L23_0021ED58[53];
+                            ((u8 *)e)[2] = *particle_type_textures[53];
                         }
                     }
                     goto clear;
                 }
                 {
                 s32 hits;
-                hits = func_003D4D00(((V4_99D0 *)(moby + 0x10)), 0x10, *(void **)(moby + 0xB8), 0, radius);
+                hits = ball_damage(((V4_99D0 *)(moby + 0x10)), 0x10, *(void **)(moby + 0xB8), 0, radius);
                 vA0.bits = *(u128_t *)(moby + 0x10);
-                func_L01_00447718(moby, &vA0, D_L23_001EC800, hits, 0, 0x10B0007, 2, 1, -1, D_L23_001DC5EC, 1.0f, 1.0f);
-                if (hits != 0 && (D_L23_001DEC40 & 1)) {
-                    func_L01_003303B8(moby + 0x10, 0, 2, 2, 2, 5, 5, 0, 1.0f, 0.0f, 0.0f, 2.0f,
+                blast_damage_apply(moby, &vA0, ball_touched_mobys, hits, 0, 0x10B0007, 2, 1, -1, charge_shot_damage, 1.0f, 1.0f);
+                if (hits != 0 && (frame_counter & 1)) {
+                    explosion_spawn(moby + 0x10, 0, 2, 2, 2, 5, 5, 0, 1.0f, 0.0f, 0.0f, 2.0f,
                                       0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                 }
-                func_00382580(&v90, size * 0.020000001f, size * 2 * 0.020000001f);
+                rand_direction(&v90, size * 0.020000001f, size * 2 * 0.020000001f);
                 }
                 goto clear;
     }

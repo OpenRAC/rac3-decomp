@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0058A8B0. Subtitle cues use 60 Hz frames. */
 /* localdecomp:start func_L39_00589740 */
-typedef struct { s16 start, end, text[7]; } R_0058A8B0;
-typedef struct { u8 pad[0x34]; s32 time; u8 pad38[0x14]; u8 *subs; } S_0058A8B0;
-extern S_0058A8B0 D_L39_0025CFC0_00589740;
+typedef struct { s16 start, end, text[7]; } SubtitleRecord;
+typedef struct { u8 pad[0x34]; s32 time; u8 pad38[0x14]; u8 *subs; } SubtitleScene;
+extern SubtitleScene D_L39_0025CFC0_00589740;
 /* Shared objects also use D_L39_001A5990 at a different NTSC-U address. */
 extern u8 D_L39_001A5990_00589740[];
-typedef struct { s32 w, h; } Z_0058A8B0;
-extern Z_0058A8B0 D_L39_00240480_00589740;
+typedef struct { s32 w, h; } SubtitleScreenSize;
+extern SubtitleScreenSize D_L39_00240480_00589740;
 extern void func_0038C628(s32, s32, unsigned long, u8 *, s32);
 extern void func_0038C778(s32, s32, s32, u8 *, s32);
 extern void func_0038C888(u16 *, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -16,9 +17,9 @@ extern void func_0038C8F8(u16 *, unsigned long, u8 *, s32);
 extern u32 func_00120884(u8 *);
 extern void func_00387C78(s32, s32, s32, s32, s32, s32);
 
-void func_L39_00589740(void) {
-    R_0058A8B0 *end;
-    R_0058A8B0 *p;
+void subtitles_draw_mp(void) {
+    SubtitleRecord *end;
+    SubtitleRecord *p;
     s32 idx;
     s32 ty;
     s32 t, s, e;
@@ -29,8 +30,8 @@ void func_L39_00589740(void) {
     else if (D_L39_001A5990_00589740[0xB7] == 4) idx = D_L39_001A5990_00589740[0xB7];
     else if (D_L39_001A5990_00589740[0xB7] >= 2 && D_L39_001A5990_00589740[0xB7] < 6) idx = D_L39_001A5990_00589740[0xB7] - 1;
 
-    end = (R_0058A8B0 *)(D_L39_0025CFC0_00589740.subs + ((R_0058A8B0 *)D_L39_0025CFC0_00589740.subs)->text[0]);
-    p = (R_0058A8B0 *)D_L39_0025CFC0_00589740.subs;
+    end = (SubtitleRecord *)(D_L39_0025CFC0_00589740.subs + ((SubtitleRecord *)D_L39_0025CFC0_00589740.subs)->text[0]);
+    p = (SubtitleRecord *)D_L39_0025CFC0_00589740.subs;
     ty = 0xD0;
     for (; p < end; p++) {
         s = p->start;

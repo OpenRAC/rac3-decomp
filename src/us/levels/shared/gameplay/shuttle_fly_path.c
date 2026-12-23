@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_05.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L05_0032A4D8 (src/levels/shared/L05_0032A4D8.c): the speed's step is
@@ -9,7 +11,7 @@ typedef struct {
     s32 n;
     u8 pad4[0xC];
     vu0_v4 pts[1];
-} Path_0032A4D8;
+} ShuttlePath;
 typedef struct {
     u8 pad0[0x90];
     s32 t90[4];
@@ -25,7 +27,7 @@ typedef struct {
     u8 pad17C[4];
     vu0_v4 v180;
     vu0_v4 v190;
-} S_0032A4D8;
+} ShuttleFlightVars;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
@@ -34,37 +36,37 @@ typedef struct {
     f32 fF0;
     f32 fF4;
     f32 fF8;
-} O_0032A4D8;
+} ShuttleMoby;
 typedef struct {
     u8 pad0[0x70];
     vu0_v4 r70;
-} T_0032A4D8;
-extern Path_0032A4D8 *D_L05_0021EE00[];
-extern u8 *D_L05_001DFD00;
+} ShuttleStopCuboid;
+extern ShuttlePath *map_path_table_daxx_us[];
+extern u8 *cuboids_us;
 __asm__(".extern D_L05_001DC8F4, 4");
-extern f32 D_L05_001DC8F4;
+extern f32 shuttle_fly_alignment_scale_us;
 __asm__(".extern D_L05_001DC8F8, 4");
-extern f32 D_L05_001DC8F8;
+extern f32 shuttle_fly_min_speed_us;
 __asm__(".extern D_L05_001DC900, 4");
-extern f32 D_L05_001DC900;
+extern f32 shuttle_fly_look_ahead_scale_us;
 __asm__(".extern D_L05_001DC904, 4");
-extern f32 D_L05_001DC904;
+extern f32 shuttle_fly_max_look_ahead_us;
 __asm__(".extern D_L05_001DC908, 4");
-extern f32 D_L05_001DC908;
+extern f32 shuttle_fly_min_look_ahead_us;
 extern f32 func_L01_00474678(s32, s32, f32, f32, f32);
 extern void fe_func_0038CF68(void *, void *, f32);
 extern f32 fe_func_0038CE68(void *, void *);
 extern void fe_func_003C41A0(f32 *, void *, f32, f32, f32, f32);
-extern f32 func_L05_00329918(S_0032A4D8 *, Path_0032A4D8 *, s32 *, f32, f32);
-extern void func_L05_00329A40(S_0032A4D8 *, Path_0032A4D8 *, s32, void *, f32);
-extern void func_L01_003AA7C0(O_0032A4D8 *, S_0032A4D8 *, void *, f32 *, f32 *);
+extern f32 hover_ride_path_advance(ShuttleFlightVars *, ShuttlePath *, s32 *, f32, f32);
+extern void hover_ride_path_point(ShuttleFlightVars *, ShuttlePath *, s32, void *, f32);
+extern void rider_carrier_lean_from_motion(ShuttleMoby *, ShuttleFlightVars *, void *, f32 *, f32 *);
 extern f32 fe_func_0038DAB8(f32, f32);
 extern f32 fe_func_0038CED8(void *);
 extern f32 fe_func_0038D160(f32, f32);
-extern f32 func_L01_00445758(void *, f32, void *, f32, f32, f32, s32);
+extern f32 angle_approach(void *, f32, void *, f32, f32, f32, s32);
 extern f32 fe_func_0038DBA0(f32, f32);
 
-s32 func_L05_00329BB8(O_0032A4D8 *o, S_0032A4D8 *s) {
+s32 shuttle_fly_path(ShuttleMoby *o, ShuttleFlightVars *s) {
     vu0_v4 dir;
     vu0_v4 pos = o->pos;
     vu0_v4 rot;
@@ -72,8 +74,8 @@ s32 func_L05_00329BB8(O_0032A4D8 *o, S_0032A4D8 *s) {
     vu0_v4 d2;
     f32 tmp;
     s32 seg;
-    Path_0032A4D8 *path = D_L05_0021EE00[s->i160];
-    T_0032A4D8 *t = (T_0032A4D8 *)(D_L05_001DFD00 + (s->t90[s->i15C] << 7));
+    ShuttlePath *path = map_path_table_daxx_us[s->i160];
+    ShuttleStopCuboid *t = (ShuttleStopCuboid *)(cuboids_us + (s->t90[s->i15C] << 7));
     f32 f = func_L01_00474678(s->i160, 1, s->v180.w, s->f164, 20.0f);
     f32 g;
     f32 h;
@@ -103,18 +105,18 @@ s32 func_L05_00329BB8(O_0032A4D8 *o, S_0032A4D8 *s) {
     fe_func_0038CF68(&dir, &dir, 1.0f);
     dot = fe_func_0038CE68(&dir, o->mC0);
     if (dot <= 0.0f) {
-        sp = D_L05_001DC8F8;
+        sp = shuttle_fly_min_speed_us;
     } else {
-        dot = dot * D_L05_001DC8F4;
+        dot = dot * shuttle_fly_alignment_scale_us;
         if (1.0f < dot) {
             dot = 1.0f;
         }
-        sp = D_L05_001DC8F8 + (20.0f - D_L05_001DC8F8) * dot;
+        sp = shuttle_fly_min_speed_us + (20.0f - shuttle_fly_min_speed_us) * dot;
     }
     tmp = 0.0f;
     fe_func_003C41A0(&tmp, &s->f168, f, 0.00222222228f, 0.00222222228f, sp * 0.0166666675f);
     r = 0;
-    g = func_L05_00329918(s, path, &seg, s->f164, s->f168);
+    g = hover_ride_path_advance(s, path, &seg, s->f164, s->f168);
     s->f164 = g;
     end = 0;
     if (seg >= path->n - 1) {
@@ -127,10 +129,10 @@ s32 func_L05_00329BB8(O_0032A4D8 *o, S_0032A4D8 *s) {
         r = 1;
         s->f164 = g - s->f168 / path->pts[seg].w;
     }
-    func_L05_00329A40(s, path, seg, &o->pos, u);
+    hover_ride_path_point(s, path, seg, &o->pos, u);
     rot.x = 0.0f;
     if ((rot.x < s->v180.w && seg == -1) || (s->v180.w < rot.x && seg == 0)) {
-        func_L01_003AA7C0(o, s, &pos, &rot.x, &rot.y);
+        rider_carrier_lean_from_motion(o, s, &pos, &rot.x, &rot.y);
         rot.x = fe_func_0038DAB8(rot.x, t->r70.x);
         if (0.43633232f < rot.y) {
             rot.y = 0.43633232f;
@@ -140,7 +142,7 @@ s32 func_L05_00329BB8(O_0032A4D8 *o, S_0032A4D8 *s) {
         rot.y = fe_func_0038DAB8(rot.y, t->r70.y);
         rot.z = o->fF8;
     } else if (seg >= path->n - 2) {
-        func_L01_003AA7C0(o, s, &pos, &rot.x, &rot.y);
+        rider_carrier_lean_from_motion(o, s, &pos, &rot.x, &rot.y);
         rot.x = -rot.x;
         rot.y = -rot.y;
         rot.x = fe_func_0038DAB8(rot.x, t->r70.x);
@@ -152,15 +154,15 @@ s32 func_L05_00329BB8(O_0032A4D8 *o, S_0032A4D8 *s) {
         rot.y = fe_func_0038DAB8(rot.y, t->r70.y);
         rot.z = t->r70.z;
     } else {
-        lim = s->f168 * D_L05_001DC900;
-        if (D_L05_001DC904 < lim) {
-            lim = D_L05_001DC904;
-        } else if (lim < D_L05_001DC908) {
-            lim = D_L05_001DC908;
+        lim = s->f168 * shuttle_fly_look_ahead_scale_us;
+        if (shuttle_fly_max_look_ahead_us < lim) {
+            lim = shuttle_fly_max_look_ahead_us;
+        } else if (lim < shuttle_fly_min_look_ahead_us) {
+            lim = shuttle_fly_min_look_ahead_us;
         }
-        h = func_L05_00329918(s, path, &seg, s->f164, lim);
+        h = hover_ride_path_advance(s, path, &seg, s->f164, lim);
         seg = h;
-        func_L05_00329A40(s, path, seg, &tgt, h - seg);
+        hover_ride_path_point(s, path, seg, &tgt, h - seg);
         vec_sub_ab(&d2, &tgt, &o->pos);
         rot.y = -fe_func_0038D160(fe_func_0038CED8(&d2), d2.z);
         if (0.43633232f < rot.y) {
@@ -170,15 +172,15 @@ s32 func_L05_00329BB8(O_0032A4D8 *o, S_0032A4D8 *s) {
         }
         rot.z = fe_func_0038D160(d2.x, d2.y);
     }
-    func_L01_00445758(&o->fF4, rot.y, &s->f174, 0.000484813703f, 0.000484813703f, 0.0872664675f, 0);
-    func_L01_00445758(&o->fF8, rot.z, &s->f178, 0.000727220555f, 0.000727220555f, 0.0872664675f, 0);
+    angle_approach(&o->fF4, rot.y, &s->f174, 0.000484813703f, 0.000484813703f, 0.0872664675f, 0);
+    angle_approach(&o->fF8, rot.z, &s->f178, 0.000727220555f, 0.000727220555f, 0.0872664675f, 0);
     rot.x = fe_func_0038DAB8(rot.x, s->f178 * s->f168 * -50.0f);
     if (0.43633232f < rot.x) {
         rot.x = 0.43633232f;
     } else if (rot.x < -0.43633232f) {
         rot.x = -0.43633232f;
     }
-    func_L01_00445758(&o->fF0, rot.x, &s->f170, 0.000484813703f, 0.000484813703f, 0.0872664675f, 0);
+    angle_approach(&o->fF0, rot.x, &s->f170, 0.000484813703f, 0.000484813703f, 0.0872664675f, 0);
     rot = t->r70;
     if (0.01f < __builtin_fabsf(fe_func_0038DBA0(o->fF0, rot.x))
         || 0.01f < __builtin_fabsf(fe_func_0038DBA0(o->fF4, rot.y))

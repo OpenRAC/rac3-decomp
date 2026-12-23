@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0066F628 (src/levels/shared/L39_0066E378.c) */
 /* localdecomp:start func_L39_0066CCD8 */
@@ -47,14 +49,14 @@ typedef struct {
 typedef struct { char pad[0xB8]; u8 fB8; } S_0066F628_C;
 
 extern S_0066F628_G D_L39_00352A40;
-extern s32 D_L39_0024D0A0;
-extern S_0066F628_C D_001A5E50;
-extern s32 D_L39_0024145C;
+extern s32 mp_status_message_count_us;
+extern S_0066F628_C mp_network_state_us;
+extern s32 current_level_mp_us;
 extern void func_0011D534(void *, s32, s32);
 
 /* Resets the global session record (counters, per-slot arrays, entry list) and stores a0 and the
  * three pointers a1, a2, a3 in it; sets default values in a1's per-slot arrays. */
-void func_L39_0066CCD8(s32 a0, S_0066F628_A *a1, s32 a2, S_0066F628_B *a3) {
+void mp_match_state_init_us(s32 a0, S_0066F628_A *a1, s32 a2, S_0066F628_B *a3) {
     s32 i, j, k, l, m, n, lim, v;
     D_L39_00352A40.f0 = a0;
     D_L39_00352A40.f4 = -1;
@@ -66,7 +68,7 @@ void func_L39_0066CCD8(s32 a0, S_0066F628_A *a1, s32 a2, S_0066F628_B *a3) {
     D_L39_00352A40.f14 = 0;
     D_L39_00352A40.f1F0 = 0;
     D_L39_00352A40.f1F4 = 0;
-    D_L39_0024D0A0 = 0;
+    mp_status_message_count_us = 0;
     for (j = 2; j >= 0; j--) D_L39_00352A40.e[j].d = 0;
     for (k = 0; k < 8; k++) {
         if (a1->f60[k] != -1) D_L39_00352A40.f1F4++;
@@ -82,7 +84,7 @@ void func_L39_0066CCD8(s32 a0, S_0066F628_A *a1, s32 a2, S_0066F628_B *a3) {
         D_L39_00352A40.f50[i] = 0;
         D_L39_00352A40.f198[i] = 0;
     }
-    D_001A5E50.fB8 = 0;
+    mp_network_state_us.fB8 = 0;
     D_L39_00352A40.f200 = 0;
     D_L39_00352A40.f204 = 0;
     D_L39_00352A40.f208 = 0;
@@ -109,7 +111,7 @@ void func_L39_0066CCD8(s32 a0, S_0066F628_A *a1, s32 a2, S_0066F628_B *a3) {
         for (m = 0; m < 64; m++) {
             if (D_L39_00352A40.f214->f0[m] != -1) n++;
         }
-        if ((u32)(D_L39_0024145C - 0x2E) <= 3) lim = 4;
+        if ((u32)(current_level_mp_us - 0x2E) <= 3) lim = 4;
         v = (s32)((f32)n * 0.33f);
         D_L39_00352A40.f214->f108 = (lim < v) ? v : lim;
     }

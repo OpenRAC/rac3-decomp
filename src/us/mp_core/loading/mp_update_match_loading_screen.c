@@ -62,7 +62,7 @@ typedef struct {
     u8 f6B1;
     u8 f6B2;
     u8 f6B3;
-} G_00677FD8;
+} MpMatchLoadingScreen;
 typedef struct {
     u8 pad0[0x17C];
     s16 f17C;
@@ -84,19 +84,19 @@ typedef struct {
     s8 f19C;
     u8 pad19D[2];
     u8 f19F;
-} P_00677FD8;
+} MpLoadingMatchSettings;
 typedef struct {
     u8 pad0[0x170];
     s32 f170;
     u8 pad174[0x604 - 0x174];
     s32 f604;
-} R_00677FD8;
+} MpLoadingNetworkState;
 #include "vu0.h"
 typedef struct {
     u8 b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, bA;
     u8 pad[0x6A8 - 0xB];
     s32 f6A8;
-} T_006787B0;
+} MpPreviewHiddenRows;
 typedef struct {
     u8 pad0[0x180];
     s32 f180;
@@ -112,19 +112,19 @@ typedef struct {
     s8 s19C;
     u8 pad19D[2];
     u8 u19F;
-} O_006787B0;
+} MpTipGameSettings;
 /* localdecomp:start func_U_00296C30 */
 typedef struct {
     u8 pad0[0x10];
     s32 f10;
     s32 f14;
-} S_006788F8;
+} MpLoadingFade;
 extern s32 func_U_002800C8(void *);
 extern void func_U_00295CA0(f32);
-extern S_006788F8 D_U_0024E9C0_00296C40;
+extern MpLoadingFade D_U_0024E9C0_00296C40;
 
 s32 func_U_00296C30(s32 a0) {
-    S_006788F8 *d = &D_U_0024E9C0_00296C40;
+    MpLoadingFade *d = &D_U_0024E9C0_00296C40;
     s32 r = 0;
     switch (d->f14) {
     case 0:

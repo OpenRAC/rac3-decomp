@@ -1,4 +1,10 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/mp_core/single/d_00241128.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005AC128 */
 #include "vu0.h"
@@ -15,35 +21,35 @@ typedef struct {
     u8 e0, e1, e2;
     s16 f1A, f1C;
     u8 pad[2];
-} E_005AC128;
+} EnvironmentPoint;
 
 typedef struct {
     u8 r, g, b, pad;
     f32 a, b2, c;
-} G_005AC128;
+} FogColorDistances;
 
-extern s32 D_L39_0024BFAC;
-extern E_005AC128 *D_L39_0024BFC0;
-extern G_005AC128 D_L39_0024BA64 __attribute__((section(".sdata")));
-extern f32 D_L39_0024BA74;
-extern s32 D_00241128;
+extern s32 environment_point_count_mp;
+extern EnvironmentPoint *environment_points_mp;
+extern FogColorDistances fog_red __attribute__((section(".sdata")));
+extern f32 fog_far_intensity_mp;
+extern s32 mp_current_mode;
 typedef struct {
     u8 pad0[0x40];
     u8 c[3];
     u8 flags;
     u8 pad44[0x70];
     s32 fB4;
-} S_005AC128;
-extern S_005AC128 D_001FE020[];
-extern f32 func_L01_0040E4C0(void *);
-extern void func_003C6F90(void *, s32, s32, s32, s32);
-extern void func_L39_005C1AC0(s32 a0, s32 a1, s32 a2);
-extern void func_003864C0(s32);
+} MpSoundStateView;
+extern MpSoundStateView mp_sound_state[];
+extern f32 lensq_cc2e8(void *);
+extern void moby_pack_render_fields(void *, s32, s32, s32, s32);
+extern void music_play_mp(s32 a0, s32 a1, s32 a2);
+extern void fog_apply(s32);
 
 /* Finds the environment point nearest the moby (within 20 units) and applies its settings: the
    moby's color and +0x38 word, the sound mix, the music track and, when the point has a range,
    the fog color and distances. */
-void func_L39_005AC128(u8 *moby)
+void moby_apply_nearest_environment_mp(u8 *moby)
 {
     vu0_v4 point_pos;
     vu0_v4 offset;
@@ -54,15 +60,15 @@ void func_L39_005AC128(u8 *moby)
     f32 distance_sq;
     f32 fog_near, fog_far;
 
-    for (i = 0; i < D_L39_0024BFAC; i++) {
+    for (i = 0; i < environment_point_count_mp; i++) {
         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(moby + 0x10)));
-        point_pos.x = D_L39_0024BFC0[i].x * 0.25f;
-        point_pos.y = D_L39_0024BFC0[i].y * 0.25f;
-        point_pos.z = D_L39_0024BFC0[i].z * 0.25f;
+        point_pos.x = environment_points_mp[i].x * 0.25f;
+        point_pos.y = environment_points_mp[i].y * 0.25f;
+        point_pos.z = environment_points_mp[i].z * 0.25f;
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(point_pos));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(offset) : "j"(qa));
-        distance_sq = func_L01_0040E4C0(&offset);
+        distance_sq = lensq_cc2e8(&offset);
         if (distance_sq < best_distance_sq) {
             best_distance_sq = distance_sq;
             best = i;
@@ -74,31 +80,31 @@ void func_L39_005AC128(u8 *moby)
     if (best_distance_sq > 400.0f) {
         return;
     }
-    func_003C6F90(moby, (D_L39_0024BFC0[best].c2 << 16) + (D_L39_0024BFC0[best].c1 << 8) | D_L39_0024BFC0[best].c0, 0, 0, 0);
-    *(s32 *)(moby + 0x38) = D_L39_0024BFC0[best].f0;
-    if (D_00241128 != 2) {
-        if (D_L39_0024BFC0[best].f16 != 0) {
-            D_001FE020[0].fB4 = D_L39_0024BFC0[best].fA;
-            D_001FE020[0].c[0] = D_L39_0024BFC0[best].d0;
-            D_001FE020[0].c[1] = D_L39_0024BFC0[best].d1;
-            D_001FE020[0].c[2] = D_L39_0024BFC0[best].d2;
-            D_001FE020[0].flags |= 7;
+    moby_pack_render_fields(moby, (environment_points_mp[best].c2 << 16) + (environment_points_mp[best].c1 << 8) | environment_points_mp[best].c0, 0, 0, 0);
+    *(s32 *)(moby + 0x38) = environment_points_mp[best].f0;
+    if (mp_current_mode != 2) {
+        if (environment_points_mp[best].f16 != 0) {
+            mp_sound_state[0].fB4 = environment_points_mp[best].fA;
+            mp_sound_state[0].c[0] = environment_points_mp[best].d0;
+            mp_sound_state[0].c[1] = environment_points_mp[best].d1;
+            mp_sound_state[0].c[2] = environment_points_mp[best].d2;
+            mp_sound_state[0].flags |= 7;
         }
-        if (D_00241128 != 2) {
-            func_L39_005C1AC0(D_L39_0024BFC0[best].fC, 1, 0x400);
+        if (mp_current_mode != 2) {
+            music_play_mp(environment_points_mp[best].fC, 1, 0x400);
         }
     }
-    if (D_L39_0024BFC0[best].f1A < D_L39_0024BFC0[best].f1C) {
-        D_L39_0024BA64.r = D_L39_0024BFC0[best].e0;
-        D_L39_0024BA64.g = D_L39_0024BFC0[best].e1;
-        D_L39_0024BA64.b = D_L39_0024BFC0[best].e2;
-        fog_near = D_L39_0024BFC0[best].f1A * 1024.0f;
-        fog_far = D_L39_0024BFC0[best].f1C * 1024.0f;
-        D_L39_0024BA64.a = fog_near;
-        D_L39_0024BA64.b2 = fog_far;
-        D_L39_0024BA64.c = D_L39_0024BFC0[best].fE;
-        D_L39_0024BA74 = D_L39_0024BFC0[best].fF;
-        func_003864C0(0);
+    if (environment_points_mp[best].f1A < environment_points_mp[best].f1C) {
+        fog_red.r = environment_points_mp[best].e0;
+        fog_red.g = environment_points_mp[best].e1;
+        fog_red.b = environment_points_mp[best].e2;
+        fog_near = environment_points_mp[best].f1A * 1024.0f;
+        fog_far = environment_points_mp[best].f1C * 1024.0f;
+        fog_red.a = fog_near;
+        fog_red.b2 = fog_far;
+        fog_red.c = environment_points_mp[best].fE;
+        fog_far_intensity_mp = environment_points_mp[best].fF;
+        fog_apply(0);
     }
 }
 /* localdecomp:end func_L39_005AC128 */

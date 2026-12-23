@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L01_00303E30 (src/levels/shared/L01_00303E30.c): speed threshold 0.0016666668f (0.1/60) for 0.002f (0.1/50) */
@@ -17,8 +18,8 @@ typedef struct {
     u8 pad244[0x260 - 0x244];
     f32 f260;
     u8 pad264[0x460 - 0x264];
-} S_00303C18;
-extern S_00303C18 D_L01_001E2AC0[];
+} CameraTransformRecord;
+extern CameraTransformRecord camera_transform_us[];
 extern f32 func_00388730(void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern f32 func_00388770(void *);
@@ -26,7 +27,7 @@ extern f32 func_00389468(f32, f32);
 
 void func_L01_00303C18(u8 *m) {
     vu0_v4 d, p;
-    S_00303C18 *s = &D_L01_001E2AC0[m[0xBC]];
+    CameraTransformRecord *s = &camera_transform_us[m[0xBC]];
     f32 t;
     if (s->f50) {
         *(vu0_q *)(m + 0x10) = *(vu0_q *)(s->f50 + 0x30);

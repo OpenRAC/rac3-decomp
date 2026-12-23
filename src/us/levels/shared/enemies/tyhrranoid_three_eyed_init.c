@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_04.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L04_003601F8 */
 typedef int Quad __attribute__((mode(TI)));
 typedef struct {
@@ -116,17 +118,17 @@ typedef struct {
     u8 pad4F4[0x18];
     s32 f50C;
 } State;
-extern s32 D_001DD708_sda,D_001D545C,D_001D545C_sda_003601F8;
-extern u8 *D_L04_001DFE1C,*D_L04_001DFE20,*D_001DFF00_sda;
+extern s32 D_001DD708_sda,level_current_us,D_001D545C_sda_003601F8;
+extern u8 *moby_array_base_marcadia_us,*moby_array_end_marcadia_us,*D_001DFF00_sda;
 extern Quad D_L04_001E9620;
-extern void func_L01_00442F20(void *,s32,s32),func_L01_004A6DF8(void *,s32);
+extern void moby_class_change(void *,s32,s32),moby_sounds_stop(void *,s32);
 extern s32 func_0037E1D8(s32);
 extern void func_00388830(void *,void *,f32);
-extern void func_L01_00458A70(void *,f32,f32,f32,f32);
+extern void walker_set_params(void *,f32,f32,f32,f32);
 extern u8 *func_003BCFB0(s32,s32);
-extern void func_L01_00452E70(void *,void *);
-extern void **func_L01_00438468(s32,s32);
-extern void func_003BE4F0(void *,s32,s32,s32),func_003BD360(void *),func_L01_00441FB8(void *,s32,s32),func_L04_00361DE8(void *);
+extern void moby_follow_parent(void *,void *);
+extern void **class_vtable_get_kind0(s32,s32);
+extern void func_003BE4F0(void *,s32,s32,s32),func_003BD360(void *),moby_set_state(void *,s32,s32),tyhrranoid_three_eyed_go_dormant(void *);
 extern s32 func_003CE740(void *,void *,s32,void *,void *);
 __asm__(".extern D_001DD708_sda, 4");
 __asm__(".extern D_001D545C_sda_003601F8, 4");
@@ -135,7 +137,7 @@ __asm__(".extern D_001DFF00_sda, 4");
 /* Initialises a walking enemy moby's state block: sets default speeds, angles and flags, calls
  * walker_set_params, spawns a class 0x194E companion moby, then picks the starting state; returns
  * 1, or 0 when it hands over to another class (0x19E1). */
-s32 func_L04_003601F8(u8 *m) {
+s32 tyhrranoid_three_eyed_init(u8 *m) {
     Quad a,b;
     s32 count=0;
     State *p=*(State **)(m+0x68);
@@ -154,14 +156,14 @@ s32 func_L04_003601F8(u8 *m) {
     i=7;
     while(i>=0) objects[i--]=0;
     if(*(s16 *)(m+0xAA)==0x1BA2) {
-        p->f364=0x1BA2;func_L01_00442F20(m,0x1BA2,0x16E5);
+        p->f364=0x1BA2;moby_class_change(m,0x1BA2,0x16E5);
     } else p->f364=0x16E5;
-    for(q=D_L04_001DFE1C;q<D_L04_001DFE20;q+=256) {
+    for(q=moby_array_base_marcadia_us;q<moby_array_end_marcadia_us;q+=256) {
         if(*(s16 *)(q+0xAA)==0x1BAF) {
             objects[count]=q;
             *(s32 *)(q+0x98)=0;
             *(u16 *)(q+0x34)=(*(u16 *)(q+0x34)|0x41)&0xEFFF;
-            count++;func_L01_004A6DF8(q,1);
+            count++;moby_sounds_stop(q,1);
             if(count>=8) break;
         }
     }
@@ -186,16 +188,16 @@ s32 func_L04_003601F8(u8 *m) {
     p->f17C=0.25f;p->f180=0.0166666675f;p->f184=0.0069444445f;
     p->f188=0.00972222257406f;p->f18C=0.000555555569f;p->f190=2.5f;
     p->f194=0.75f;p->f19C=0.35f;
-    if(D_001D545C==12) p->f1AA=0x280B;
+    if(level_current_us==12) p->f1AA=0x280B;
     p->f1A0=*(f32 *)(m+0x18)-10;
     if(p->f250) p->f210=1;
-    if(D_001D545C==12) p->f210=0.5f;
+    if(level_current_us==12) p->f210=0.5f;
     p->f1DC=p->f4DC;
-    if(D_001D545C==13) p->f1A0=*(f32 *)(m+0x18)-30;
+    if(level_current_us==13) p->f1A0=*(f32 *)(m+0x18)-30;
     p->f0BC=basis;
     p->f070=0.7f;p->f074=0.3f;p->f078=1;p->f07C=2;
     p->f080=1.48352980614f;p->f0A0=0.349065840244f;p->f09C=0.00555555569f;
-    func_L01_00458A70(m,0.00444444455f,0.100000009f,0.00698131741956f,0.209439530969f);
+    walker_set_params(m,0.00444444455f,0.100000009f,0.00698131741956f,0.209439530969f);
     p->f058=20;p->f05A=14;
     if(p->f4E4) {
         p->f078=0.7f;p->f07C=0.7f;p->f0A8|=4;
@@ -207,7 +209,7 @@ s32 func_L04_003601F8(u8 *m) {
     if(!p->f4E0) {
         u8 *q=func_003BCFB0(0x194E,128);p->f2FC=q;
         if(q) {
-            func_L01_00452E70(q,m);
+            moby_follow_parent(q,m);
             *(u16 *)(p->f2FC+0x32)=*(u16 *)(m+0x32);
             p->f240=p->f2FC;
         }
@@ -215,7 +217,7 @@ s32 func_L04_003601F8(u8 *m) {
     p->f03E=1;p->f05E=0;p->f05F=0;p->f2F0=0;p->f2F4=0;
     p->f2F8=0;p->f360=0;
     if(p->f250>0) {
-        iface=func_L01_00438468(0x19E1,108);p->f250=-1;
+        iface=class_vtable_get_kind0(0x19E1,108);p->f250=-1;
         if(m[0x43]) func_003BE4F0(m,0,0,0);
         p->f25E=28;p->f25F=9;((void (*)(void *))iface[0])(m);
         if(p->f2FC) {
@@ -225,25 +227,25 @@ s32 func_L04_003601F8(u8 *m) {
     }
     if(p->f374) {
         if(p->f380) p->f320=*(Quad *)(m+0x10);
-        func_L01_00441FB8(m,26,7);
+        moby_set_state(m,26,7);
         *(s32 *)(m+0x98)=0;*(u16 *)(m+0x34)=(*(u16 *)(m+0x34)|0x41)&0xEFFF;
-        func_L01_004A6DF8(m,1);
+        moby_sounds_stop(m,1);
         if(p->f2FC) {
             *(u16 *)(p->f2FC+0x34)|=0x41;
             *(u16 *)(p->f2FC+0x34)&=0xEFFF;
             *(s32 *)(p->f2FC+0x98)=0;
-            func_L01_004A6DF8(p->f2FC,1);
+            moby_sounds_stop(p->f2FC,1);
         }
-    } else if(p->f4E0) func_L04_00361DE8(m);
+    } else if(p->f4E0) tyhrranoid_three_eyed_go_dormant(m);
     else {
-        func_L01_00441FB8(m,1,1);
+        moby_set_state(m,1,1);
         if(m[0x43]) func_003BE4F0(m,0,0,0);
         if(p->f4A0 && m[0x43]!=4) func_003BE4F0(m,4,0,0);
-        if(p->f310!=-1) func_L01_00441FB8(m,5,6);
-        if(p->f300!=-1) func_L01_00441FB8(m,2,-1);
-        else if(!p->f318) func_L01_00441FB8(m,4,-1);
+        if(p->f310!=-1) moby_set_state(m,5,6);
+        if(p->f300!=-1) moby_set_state(m,2,-1);
+        else if(!p->f318) moby_set_state(m,4,-1);
     }
-    if(D_001D545C==16 && p->f4E4) {
+    if(level_current_us==16 && p->f4E4) {
         func_00388830(&a,m+0xE0,2);func_00388830(&a,m+0xE0,-1);
         if(func_003CE740(&a,&b,0,m,0)) *(Quad *)(m+0x10)=D_L04_001E9620;
     }

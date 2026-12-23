@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006729B0 (src/levels/shared/L39_00672828.c) */
 #include "vu0.h"
@@ -6,7 +8,7 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L39_00670060 */
-typedef struct S_006729B0 {
+typedef struct MpWeaponTuning {
     s16 h0[25];
     u8 pad32[2];
     f32 f34[25];
@@ -18,9 +20,9 @@ typedef struct S_006729B0 {
     f32 f1D0;
     f32 f1D4;
     s32 w1D8;
-} S_006729B0;
+} MpWeaponTuning;
 
-typedef struct E_006729B0 {
+typedef struct MpWeaponStatRow {
     u8 pad0[0x1E];
     s16 h1E;
     u8 pad20[4];
@@ -29,58 +31,58 @@ typedef struct E_006729B0 {
     u8 pad2C[4];
     f32 f30[2];
     u8 pad38[0x80 - 0x38];
-} E_006729B0;
+} MpWeaponStatRow;
 
-extern S_006729B0 D_001A6F10;
-extern E_006729B0 D_L39_0049C950_00670060[];
+extern MpWeaponTuning mp_weapon_tuning_us;
+extern MpWeaponStatRow D_L39_0049C950_00670060[];
 extern f32 D_001A6FA8[] __attribute__((section(".sdata")));
 extern f32 D_001A700C[] __attribute__((section(".sdata")));
 extern f32 D_L39_0024ACE4_00670060;
 extern f32 D_L39_0024ACEC_00670060;
 extern f32 D_L39_0024AFE8_00670060;
-extern f32 D_L39_0024AEA4;
+extern f32 hover_vehicle_bomb_damage_us;
 extern f32 D_L39_0024ABF0_00670060;
 
-extern s32 func_L39_0066FDB0(void);
-extern void func_L39_0066FED8(s32, s16 *, s16);
-extern void func_L39_0066FF48(s32, f32, f32 *);
-extern void func_L39_0066FFE0(f32 *, s32, f32);
+extern s32 mp_tuning_checksum_us(void);
+extern void weapon_override_int(s32, s16 *, s16);
+extern void weapon_override_float(s32, f32, f32 *);
+extern void tuning_override_float(f32 *, s32, f32);
 
-void func_L39_00670060(void) {
+void mp_tuning_apply_us(void) {
     s32 i;
 
-    if (func_L39_0066FDB0() == D_001A6F10.w1D8) {
+    if (mp_tuning_checksum_us() == mp_weapon_tuning_us.w1D8) {
         for (i = 0; i < 25; i++) {
-            if (D_001A6F10.h0[i] > 0) {
-                func_L39_0066FED8(i, &D_L39_0049C950_00670060[i].h1E, D_001A6F10.h0[i]);
+            if (mp_weapon_tuning_us.h0[i] > 0) {
+                weapon_override_int(i, &D_L39_0049C950_00670060[i].h1E, mp_weapon_tuning_us.h0[i]);
             }
-            if (D_001A6F10.f34[i] > 0.0f) {
-                func_L39_0066FF48(i, D_001A6F10.f34[i], &D_L39_0049C950_00670060[i].f24);
+            if (mp_weapon_tuning_us.f34[i] > 0.0f) {
+                weapon_override_float(i, mp_weapon_tuning_us.f34[i], &D_L39_0049C950_00670060[i].f24);
             }
             if (D_001A6FA8[i] > 0.0f) {
-                func_L39_0066FF48(i, D_001A6FA8[i], &D_L39_0049C950_00670060[i].f28);
+                weapon_override_float(i, D_001A6FA8[i], &D_L39_0049C950_00670060[i].f28);
             }
             if (D_001A700C[i] > 0.0f) {
-                func_L39_0066FF48(i, D_001A700C[i], &D_L39_0049C950_00670060[i].f30[0]);
+                weapon_override_float(i, D_001A700C[i], &D_L39_0049C950_00670060[i].f30[0]);
             }
-            if (D_001A6F10.f160[i] > 0.0f) {
-                func_L39_0066FF48(i, D_001A6F10.f160[i], &D_L39_0049C950_00670060[i].f30[1]);
+            if (mp_weapon_tuning_us.f160[i] > 0.0f) {
+                weapon_override_float(i, mp_weapon_tuning_us.f160[i], &D_L39_0049C950_00670060[i].f30[1]);
             }
         }
-        if (D_001A6F10.f1C4 > 0.0f) {
-            func_L39_0066FFE0(&D_L39_0024ACE4_00670060, 0x107C, D_001A6F10.f1C4);
+        if (mp_weapon_tuning_us.f1C4 > 0.0f) {
+            tuning_override_float(&D_L39_0024ACE4_00670060, 0x107C, mp_weapon_tuning_us.f1C4);
         }
-        if (D_001A6F10.f1C8 > 0.0f) {
-            func_L39_0066FFE0(&D_L39_0024ACEC_00670060, 0x107C, D_001A6F10.f1C8);
+        if (mp_weapon_tuning_us.f1C8 > 0.0f) {
+            tuning_override_float(&D_L39_0024ACEC_00670060, 0x107C, mp_weapon_tuning_us.f1C8);
         }
-        if (D_001A6F10.f1CC > 0.0f) {
-            func_L39_0066FFE0(&D_L39_0024AFE8_00670060, 0x107E, D_001A6F10.f1CC);
+        if (mp_weapon_tuning_us.f1CC > 0.0f) {
+            tuning_override_float(&D_L39_0024AFE8_00670060, 0x107E, mp_weapon_tuning_us.f1CC);
         }
-        if (D_001A6F10.f1D0 > 0.0f) {
-            func_L39_0066FFE0(&D_L39_0024AEA4, 0x107E, D_001A6F10.f1D0);
+        if (mp_weapon_tuning_us.f1D0 > 0.0f) {
+            tuning_override_float(&hover_vehicle_bomb_damage_us, 0x107E, mp_weapon_tuning_us.f1D0);
         }
-        if (D_001A6F10.f1D4 > 0.0f) {
-            func_L39_0066FFE0(&D_L39_0024ABF0_00670060, 0x10C2, D_001A6F10.f1D4);
+        if (mp_weapon_tuning_us.f1D4 > 0.0f) {
+            tuning_override_float(&D_L39_0024ABF0_00670060, 0x10C2, mp_weapon_tuning_us.f1D4);
         }
     }
 }

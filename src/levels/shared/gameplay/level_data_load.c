@@ -1,8 +1,15 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l39_0025f740.h"
+#include "names/variants/levels/shared/gameplay/level_data_load.h"
 
 /* localdecomp:start func_L39_005A12B8 */
 typedef int TI128__5A12B8 __attribute__((mode(TI)));
-typedef union { TI128__5A12B8 q; float f[4]; int i[4]; } Vec_5A12B8;
+typedef union { TI128__5A12B8 q; float f[4]; int i[4]; } LevelVec4;
 
 
 typedef struct {
@@ -20,18 +27,18 @@ typedef struct {
     char *mark5C;
     char *mark60;
     char *mark64;
-} LoadCtx_5A12B8;
+} LevelMemorySlots;
 
 typedef struct { char pad00[0x64C]; int f64C; char pad650[0x18]; int f668; int f66C; char pad670[0x79A4 - 0x670]; int i79A4; char pad79A8[0x18]; int i79C0; int i79C4; } Boot_5A12B8;
 typedef struct { char pad00[0x25C]; int i23C; int i240; int i244; } Cfg_5A12B8;
-typedef struct { void *hero; char pad04[0x3C]; int i40; int i44; int i48; } Sel_5A12B8;
-typedef struct { char pad00[8]; int i8; char pad0C[0x84]; } Sound_5A12B8;  /* 0x90 */
-typedef struct { char pad00[0xB8]; int count; Sound_5A12B8 *table; } Slots_5A12B8;
-typedef struct { char pad00[0xC]; int count; int i10; unsigned short *bits; int i18; int i1C; float pos[2][4]; float dir[2][4]; } Tutorial_5A12B8;
-typedef struct { char pad00[4]; char *p4; char *p8; int iC; int i10; int i14; } Coll_5A12B8;
+typedef struct { void *moby; char pad04[0x3C]; int i40; int i44; int i48; } Sel_5A12B8;
+typedef struct { char pad00[8]; int i8; char pad0C[0x84]; } LevelSoundInstance;  /* 0x90 */
+typedef struct { char pad00[0xB8]; int count; LevelSoundInstance *table; } LevelSoundBlock;
+typedef struct { char pad00[0xC]; int count; int i10; unsigned short *bits; int i18; int i1C; float pos[2][4]; float dir[2][4]; } LevelChunkState;
+typedef struct { char pad00[4]; char *p4; char *p8; int iC; int i10; int i14; } CollResultBuffers;
 
 typedef struct {
-    Vec_5A12B8 bounds;              /* 0x00 */
+    LevelVec4 bounds;              /* 0x00 */
     unsigned short h10;
     short h12;
     unsigned short h14;
@@ -42,9 +49,9 @@ typedef struct {
     unsigned char b1D;            /* class index */
     unsigned char b1E;
     unsigned char b1F;
-} Tie_5A12B8;                       /* 0x20 */
+} LevelTieInstance;                       /* 0x20 */
 
-typedef struct { Vec_5A12B8 row[4]; } Matrix_5A12B8;   /* 0x40 */
+typedef struct { LevelVec4 row[4]; } LevelMatrix;   /* 0x40 */
 
 typedef struct {
     char pad00[0x20];
@@ -57,11 +64,11 @@ typedef struct {
     unsigned short h3E;
     float f40;
     char pad44[0xC];
-    Vec_5A12B8 sphere;              /* 0x50: centreXYZ and radius */
-} TieClass_5A12B8;
+    LevelVec4 sphere;              /* 0x50: centreXYZ and radius */
+} LevelTieClass;
 
 typedef struct {
-    Vec_5A12B8 bounds;              /* 0x00 */
+    LevelVec4 bounds;              /* 0x00 */
     float f10;
     char pad14[3];
     unsigned char b17;
@@ -70,21 +77,21 @@ typedef struct {
     unsigned char b1B;
     unsigned short h1C;
     unsigned short h1E;
-} Shrub_5A12B8;                     /* 0x20 */
+} LevelShrubInstance;                     /* 0x20 */
 
 typedef struct {
     char pad00[0xC];
     float fC;
     char pad10[6];
     unsigned short h16;
-    Shrub_5A12B8 *first;            /* 0x18 */
+    LevelShrubInstance *first;            /* 0x18 */
     float *p1C;
     float f20;
-} ShrubClass_5A12B8;
+} LevelShrubClass;
 
 typedef struct {
     char pad00[0x10];
-    Vec_5A12B8 pos;                 /* 0x10 */
+    LevelVec4 pos;                 /* 0x10 */
     unsigned char state;          /* 0x20 */
     unsigned char b21;
     char pad22[2];
@@ -113,9 +120,9 @@ typedef struct {
     short hB6;
     char padB8[0x38];
     float rot[4];                 /* 0xF0 */
-} Moby_5A12B8;                      /* 0x100 */
+} LevelMobyInstance;                      /* 0x100 */
 
-typedef struct { char pad00[0x24]; float f24; char pad28[0x1C]; unsigned short h44; } MobyClass_5A12B8;
+typedef struct { char pad00[0x24]; float f24; char pad28[0x1C]; unsigned short h44; } LevelMobyClass;
 
 typedef struct {
     short h0, h2, h4, h6, h8;
@@ -135,91 +142,91 @@ typedef struct Groups_5A12B8 {
     GroupEntry_5A12B8 entries[0];   /* 0x30 */
 } Groups_5A12B8;
 
-typedef struct { int offset; int size; } Blob_5A12B8;
+typedef struct { int offset; int size; } LevelBlobEntry;
 extern int *D_L39_002429E4;
 extern int D_L39_002429E8;
 extern int *D_L39_002429EC;
 extern int D_L39_002429F0;
 extern int D_L39_0024BC48;
-extern struct Groups_5A12B8 *D_L39_0024BC4C;
-extern char *D_L39_0024C01C;   /* clip volumes, 0x90 bytes each */
-extern int D_L39_0024C020;
-extern char *D_L39_0024C000;   /* cuboids */
-extern int D_L39_0024C004;
-extern char *D_L39_0024C024;   /* spheres */
-extern int D_L39_0024C028;
-extern char *D_L39_0024C02C;   /* cylinders */
-extern int D_L39_0024C030;
-extern int D_L39_0024C034;     /* path count */
-extern char *D_L39_0024C038;   /* path data */
-typedef struct { int i0; int i4; } Path_5A12B8;
-typedef struct { Vec_5A12B8 head; char *data; int i14; char pad18[8]; } Rail_5A12B8;   /* 0x20 */
-extern Rail_5A12B8 *D_L39_0024BC90;
-extern int D_L39_0024BC94;
-extern char *D_L39_0024C188;
+extern struct Groups_5A12B8 *mp_level_paths;
+extern char *level_clip_volumes;   /* clip volumes, 0x90 bytes each */
+extern int level_clip_volume_count;
+extern char *mp_level_cuboids;   /* cuboids */
+extern int level_cuboid_count;
+extern char *level_spheres;   /* spheres */
+extern int level_sphere_count;
+extern char *level_cylinders;   /* cylinders */
+extern int level_cylinder_count;
+extern int level_path_count;     /* path count */
+extern char *level_path_data;   /* path data */
+typedef struct { int i0; int i4; } LevelPathHeader;
+typedef struct { LevelVec4 head; char *data; int i14; char pad18[8]; } LevelRail;   /* 0x20 */
+extern LevelRail *level_rails;
+extern int level_rail_count;
+extern char *particle_array;
 extern int D_L39_0024C18C;
-extern int D_L39_0024C190;
+extern int particle_last_index;
 extern int D_L39_0024C194;
 
-extern LoadCtx_5A12B8 D_L39_0025F680;
-extern Boot_5A12B8 D_L39_001F0A00_005A12B8;
-extern char *D_L39_00240294;
-extern char D_L39_0024DCC0[];
-extern char D_L39_00268F00[];
-typedef struct { int i0; char pad04[0xB3]; unsigned char lang; } Opt_005A12B8;
-extern Opt_005A12B8 D_001A5810;
-extern float D_L39_00241180;
-extern Coll_5A12B8 D_L39_0025F740;
-extern char D_L39_0025F7C0[];
+extern LevelMemorySlots memory_slots_mp;
+extern Boot_5A12B8 disc_toc_mp;
+extern char *level_data_compressed_mp;
+extern char game_camera[];
+extern char moby_anim_layers[];
+typedef struct { int i0; char pad04[0xB3]; unsigned char lang; } PlayerSettingsView;
+extern PlayerSettingsView mp_player_settings;
+extern float frame_time_scale_mp;
+extern CollResultBuffers coll_result;
+extern char vram_upload_buffer_mp[];
 extern char D_L39_0024BBC0[];
 extern char D_L39_00276720[];
 extern char D_L39_00292720[];
-extern Cfg_5A12B8 D_L39_0025D6C0;
-extern unsigned char D_L39_0024BA64;
-extern unsigned char D_L39_0024BA65;
-extern unsigned char D_L39_0024BA66;
-extern float D_L39_0024BA68;
-extern float D_L39_0024BA6C;
-extern float D_L39_0024BA70;
-extern float D_L39_0024BA74;
-extern int D_L39_002429BC;
-extern float D_L39_0024BC30;
-extern float D_L39_0024BC50;
-extern float D_L39_0024BC54;
-extern float D_L39_0024BC58;
+extern Cfg_5A12B8 mp_view_context;
+extern unsigned char fog_red;
+extern unsigned char fog_green;
+extern unsigned char fog_blue;
+extern float fog_near_distance_mp;
+extern float fog_far_distance_mp;
+extern float fog_near_intensity_mp;
+extern float fog_far_intensity_mp;
+extern int non_flat_gravity_mp;
+extern float level_death_height;
+extern float overlay_camera_focus_mp;
+extern float overlay_camera_focus_y_mp;
+extern float overlay_camera_focus_z_mp;
 extern float D_L39_0024BC5C;
 extern Sel_5A12B8 D_L39_001FC340;
-extern Tutorial_5A12B8 D_L39_00268BC0;
-extern int D_L39_00242918;
+extern LevelChunkState level_chunk_current;
+extern int mp_level_sound_count;
 extern int D_L39_0024CA34;
 extern float D_L39_0024C9D0;
 extern float D_L39_0024C908;
 extern int D_L39_0024BF90;
 extern int D_L39_0024C198;
-extern char D_00100AE0[];
-extern char D_L39_002667C0[];
-extern char D_L39_002668C0[];
-extern char D_L39_002663C0[];
+extern char mp_scene_vif0_chain[];
+extern char point_lights[];
+extern char point_light_piece_lists_mp[];
+extern char directional_lights_mp[];
 extern int D_L39_0024BDD8;
 extern char D_L39_002651C0[];
 extern char D_L39_002653C0[];
-extern int D_L39_0024C9A4;
-typedef struct { char pad00[0x36]; unsigned short h36; char pad38[2]; unsigned short h3A; char pad3C; unsigned char b3D; char pad3E[2]; } Tfrag_5A12B8;   /* 0x40 */
-extern char *D_L39_0024C9A0;
-typedef struct { char pad00[0x2C]; int count; } TextHdr_5A12B8;
-extern TextHdr_5A12B8 D_L39_004989E0;
+extern int tfrag_record_count_mp;
+typedef struct { char pad00[0x36]; unsigned short h36; char pad38[2]; unsigned short h3A; char pad3C; unsigned char b3D; char pad3E[2]; } LevelTfragRecord;   /* 0x40 */
+extern char *tfrag_records_mp;
+typedef struct { char pad00[0x2C]; int count; } HelpTextHeader;
+extern HelpTextHeader help_box_mp;
 extern unsigned char D_001A7BB2[]; /* option bytes; [2] is the language */
-typedef struct { int offset; int pad4[3]; } Text_5A12B8;
-extern Text_5A12B8 *D_L39_0024BCC0;
-extern int D_L39_0024C9F0;
-extern Tie_5A12B8 *D_L39_0024C9E4;
-extern Tie_5A12B8 *D_L39_0024C9E8;
-extern Matrix_5A12B8 *D_L39_0024C9EC;
+typedef struct { int offset; int pad4[3]; } HelpTextEntry;
+extern HelpTextEntry *help_messages_mp;
+extern int tie_total;
+extern LevelTieInstance *tie_bounds;
+extern LevelTieInstance *tie_instances_end_mp;
+extern LevelMatrix *tie_instance_matrices_mp;
 extern int D_L39_0024CA20;
-extern const int D_L39_00242CC0;
+extern const int mp_split_view_count;
 extern char *D_L39_0024CA58[];
-extern Tie_5A12B8 *D_L39_0024CA38[];
-extern Tie_5A12B8 *D_L39_0024CA48[];
+extern LevelTieInstance *tie_bounds_views[];
+extern LevelTieInstance *tie_instances_end_by_view_mp[];
 extern char *D_L39_0024CA98[];
 extern int D_L39_0024CA68[];
 extern int D_L39_0024CA78[];
@@ -229,50 +236,50 @@ extern char D_L39_002BC740[];
 extern int D_L39_0024CA10;
 extern int D_L39_0024CA14;
 extern int D_L39_0024CA18;
-extern TieClass_5A12B8 *D_L39_002BA440[];
-extern unsigned char D_L39_002BA740[];
-extern Shrub_5A12B8 *D_L39_0024C8F8;
-extern int D_L39_0024C8F4;
-extern Matrix_5A12B8 *D_L39_0024C900;
-extern unsigned char *D_L39_0024C904;
-extern Shrub_5A12B8 *D_L39_0024C8FC;
+extern LevelTieClass *tie_classes_mp[];
+extern unsigned char tie_class_slot_table[];
+extern LevelShrubInstance *shrub_instances;
+extern int shrub_total;
+extern LevelMatrix *shrub_matrices;
+extern unsigned char *shrub_colors;
+extern LevelShrubInstance *shrub_instances_end_mp;
 extern int D_L39_00244810[];
-extern ShrubClass_5A12B8 *D_L39_002B6A20[];
-extern unsigned char D_L39_002B6BA0[];
-typedef struct { float f0, f4, f8; int iC; float f10, f14, f18; int i1C; } Cam_5A12B8;
-extern Cam_5A12B8 *D_L39_0024B850;
-extern int D_L39_0024B854;
-extern Slots_5A12B8 D_L39_001FE020;
-extern int D_L39_002649C0[][3];
-extern int D_L39_00264A80[][3];
-extern Moby_5A12B8 *D_L39_0024BF5C;
-extern Moby_5A12B8 *D_L39_0024BF60;
-extern Moby_5A12B8 *D_L39_0024BF70;
-extern Moby_5A12B8 *D_L39_0024BF64;
+extern LevelShrubClass *shrub_classes[];
+extern unsigned char shrub_class_slot_table[];
+typedef struct { float f0, f4, f8; int iC; float f10, f14, f18; int i1C; } LevelCameraRecord;
+extern LevelCameraRecord *level_cameras_mp;
+extern int level_camera_count_mp;
+extern LevelSoundBlock mp_sound_block;
+extern int cuboid_reward_xp[][3];
+extern int cuboid_reward_bolts[][3];
+extern LevelMobyInstance *mp_moby_instances;
+extern LevelMobyInstance *mp_level_moby_end;
+extern LevelMobyInstance *moby_dynamic_start_mp;
+extern LevelMobyInstance *mp_moby_instances_last;
 extern int D_L39_0024BF74;
-extern int func_003C2948(int, char *);
-extern short D_L39_00269500[];
-extern int D_L39_002412DC;
-extern int D_L39_002927E0[];
-extern int D_L39_0024BF98;
+extern int moby_pvar_table_init(int, char *);
+extern short level_toc_buffer_mp[];
+extern int current_level_mp;
+extern int moby_group_table[];
+extern int moby_group_last_index;
 extern int D_L39_0024BF9C;
-extern char *D_L39_00293B40[];
+extern char *level_path_table_mp[];
 extern char *D_L39_0024B8C0;
 extern char *D_L39_0024BDD4;
 extern int D_L39_0024BDD0;
-extern char *D_L39_0024BFC0;
-extern int D_L39_0024BFAC;
+extern char *environment_points_mp;
+extern int environment_point_count_mp;
 extern char D_L39_00295FC0[];
-extern int D_L39_0024BB80;
+extern int level_occlusion_data;
 extern unsigned short *D_L39_0024C9F4;
-extern int D_L39_0024BB94;
-extern short D_L39_0024C040;
+extern int level_occlusion_mode;
+extern short rocket_moby_list_mp;
 extern short D_L39_00294338[];
 extern short D_L39_0024C080;
 extern short D_L39_0024C0C0;
-typedef struct { short h0; char pad02[0x7E]; } Bank_5A12B8;
-extern Bank_5A12B8 D_L39_00293F38[];
-extern int D_L39_0024112C;
+typedef struct { short h0; char pad02[0x7E]; } PlayerMineList;
+extern PlayerMineList player_mine_lists_mp[];
+extern int frame_count_mp;
 extern int D_L39_0024BC34;
 extern int D_L39_002431F8;
 extern int D_L39_00243200;
@@ -284,114 +291,114 @@ extern char D_L39_002424A8[] __attribute__((section(".sdata")));
 extern char *D_L39_0024B9C0;
 extern char *D_L39_00242508;
 
-extern int func_003A26F0(void *, int, int);
-extern void func_001264E0(int);
-extern void func_003A0760(void *, void *);
-extern void func_0038CB78(void *, int, int);
-extern void func_003C2D88(void);
+extern int disc_read(void *, int, int);
+extern void mp_flush_cache(int);
+extern void wad_decompress(void *, void *);
+extern void fill_words(void *, int, int);
+extern void anim_pose_slots_clear(void);
 extern void func_L39_005BA0F8(int);
-extern void func_0038CBA0(void *, int);
-extern void func_003864C0(int);
-extern void func_00392260(int, int, int);
-extern void func_003A8F90(void *);
-extern void func_0038CC88(void *, void *, int);
-extern void func_003D0180(void *);
-extern void func_0038D000(void *, void *, void *);
-extern float func_0038CEA8(void *);
-extern void func_0038CE50(void *, void *, float);
+extern void zero_qwords(void *, int);
+extern void fog_apply(int);
+extern void gfx_set_fill_color(int, int, int);
+extern void vif0_send_chain(void *);
+extern void copy_memory_aligned(void *, void *, int);
+extern void tfrag_lights_apply(void *);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern float vec_length(void *);
+extern void vec4_scale(void *, void *, float);
 #include "vu0.h"
-extern void func_0038CD28(void *, void *, int);
-extern void func_003E0B10(void *);
+extern void copy_qwords(void *, void *, int);
+extern void moby_lights_apply(void *);
 extern void func_L01_004AB070(void *);
-extern void func_003C25D8(void *, int);
-extern float func_003C3D30(void *, int, int, float);
-extern void func_003C7C38(void *);
-extern void func_003C6F90(void *, int, int, int, int);
-extern void func_00387EF0(void);
-extern void func_L39_0057B610(void);
-extern void func_L39_0057B1C0(void);
-extern void func_L01_004606A8(int);
-extern void func_L39_005FF5E8(void);
-extern void func_L01_004574E0(void);
-extern void func_L01_004126C8(void);
-extern void func_L01_003F5498(int, float);
+extern void moby_init(void *, int);
+extern float raycast_down_height_front(void *, int, int, float);
+extern void moby_update_bounds(void *);
+extern void moby_pack_render_fields(void *, int, int, int, int);
+extern void reset_draw_queues(void);
+extern void cameras_level_init_mp(void);
+extern void camera_update_all_mp(void);
+extern void pad_history_clear(int);
+extern void projectile_fx_init_mp(void);
+extern void entity_slots_reset(void);
+extern void font_color_codes_on_level(void);
+extern void screen_fade_in_start(int, float);
 
 /* Unpacks the level's data image into the level heap and sets up everything it describes: header
    settings, help text, ties, shrubs, mobys and their private data, paths, rails, trigger volumes
    and groups. When reload is zero it first reads the compressed image from disc. */
-char *func_L39_005A12B8(int reload)
+char *level_data_load(int reload)
 {
-    char *level_data = D_L39_0025F680.data;
-    char *heap = D_L39_0025F680.heap;
+    char *level_data = memory_slots_mp.data;
+    char *heap = memory_slots_mp.heap;
     short *moby_index_map; /* moby index by file order */
     int tmp; /* scratch int: section 0x44's data base, a group's offset and end flag in the group loop */
     char *p;
 
     if (!reload) {
-        func_003A26F0(heap, D_L39_001F0A00_005A12B8.i79C0 + D_L39_001F0A00_005A12B8.i79A4, D_L39_001F0A00_005A12B8.i79C4);
-        D_L39_00240294 = heap;
+        disc_read(heap, disc_toc_mp.i79C0 + disc_toc_mp.i79A4, disc_toc_mp.i79C4);
+        level_data_compressed_mp = heap;
     }
-    func_001264E0(0);
-    func_003A0760(D_L39_00240294, level_data);
-    func_001264E0(0);
-    func_0038CB78(D_L39_0024DCC0, 0, 0x190);
-    func_0038CB78(D_L39_00268F00, 0, 0x600);
-    func_003C2D88();
-    if (D_001A5810.i0) {
-        if (D_L39_00241180 == 1.0f)
+    mp_flush_cache(0);
+    wad_decompress(level_data_compressed_mp, level_data);
+    mp_flush_cache(0);
+    fill_words(game_camera, 0, 0x190);
+    fill_words(moby_anim_layers, 0, 0x600);
+    anim_pose_slots_clear();
+    if (mp_player_settings.i0) {
+        if (frame_time_scale_mp == 1.0f)
             func_L39_005BA0F8(1);
     } else {
-        if (D_L39_00241180 != 1.0f)
+        if (frame_time_scale_mp != 1.0f)
             func_L39_005BA0F8(0);
     }
-    D_L39_0025F740.p4 = D_L39_0025F7C0;
-    D_L39_0025F740.p8 = D_L39_0024BBC0;
-    D_L39_0025F740.iC = 0;
-    D_L39_0025F740.i10 = 0;
-    D_L39_0025F740.i14 = 0;
-    func_0038CBA0(D_L39_00276720, 0x1C000);
-    func_0038CBA0(D_L39_00292720, 0xC0);
+    coll_result.p4 = vram_upload_buffer_mp;
+    coll_result.p8 = D_L39_0024BBC0;
+    coll_result.iC = 0;
+    coll_result.i10 = 0;
+    coll_result.i14 = 0;
+    zero_qwords(D_L39_00276720, 0x1C000);
+    zero_qwords(D_L39_00292720, 0xC0);
 
     /* section 0: the level header */
     p = (level_data + ((int *)level_data)[(0) / 4]);
-    D_L39_0025D6C0.i23C = *(int *)p;
+    mp_view_context.i23C = *(int *)p;
     p += 4;
-    D_L39_0025D6C0.i240 = *(int *)p;
+    mp_view_context.i240 = *(int *)p;
     p += 4;
-    D_L39_0025D6C0.i244 = *(int *)p;
+    mp_view_context.i244 = *(int *)p;
     p += 4;
-    D_L39_0024BA64 = *(unsigned char *)p;
+    fog_red = *(unsigned char *)p;
     p += 4;
-    D_L39_0024BA65 = *(unsigned char *)p;
+    fog_green = *(unsigned char *)p;
     p += 4;
-    D_L39_0024BA66 = *(unsigned char *)p;
+    fog_blue = *(unsigned char *)p;
     p += 4;
-    D_L39_0024BA68 = *(float *)p;
-    D_L39_0024BA6C = *(float *)(p + 4);
-    D_L39_0024BA70 = *(float *)(p + 8);
-    D_L39_0024BA74 = *(float *)(p + 0xC);
-    D_L39_0024BC30 = *(float *)(p + 0x10);
-    D_L39_002429BC = 0;
+    fog_near_distance_mp = *(float *)p;
+    fog_far_distance_mp = *(float *)(p + 4);
+    fog_near_intensity_mp = *(float *)(p + 8);
+    fog_far_intensity_mp = *(float *)(p + 0xC);
+    level_death_height = *(float *)(p + 0x10);
+    non_flat_gravity_mp = 0;
     p += 0x14;
     if (*(int *)p) {
-        D_L39_002429BC = 1;
-        D_L39_0024BC50 = *(float *)(p + 4);
-        D_L39_0024BC54 = *(float *)(p + 8);
-        D_L39_0024BC58 = *(float *)(p + 0xC);
+        non_flat_gravity_mp = 1;
+        overlay_camera_focus_mp = *(float *)(p + 4);
+        overlay_camera_focus_y_mp = *(float *)(p + 8);
+        overlay_camera_focus_z_mp = *(float *)(p + 0xC);
         D_L39_0024BC5C = 1.0f;
     }
     p += 0x20;
     D_L39_001FC340.i40 = *(int *)p;
     D_L39_001FC340.i44 = *(int *)(p + 4);
     D_L39_001FC340.i48 = *(int *)(p + 8);
-    D_L39_00268BC0.count = 0;
+    level_chunk_current.count = 0;
     p += 0x10;
     if (*(int *)(p + 0xC)) {
         int i;
 
-        D_L39_00268BC0.count = *(int *)(p + 0xC);
-        for (i = 0; i < D_L39_00268BC0.count; i++) {
-            float *e = (float *)((char *)&D_L39_00268BC0 + (i << 4));
+        level_chunk_current.count = *(int *)(p + 0xC);
+        for (i = 0; i < level_chunk_current.count; i++) {
+            float *e = (float *)((char *)&level_chunk_current + (i << 4));
 
             e[8] = *(float *)p;
             e[9] = *(float *)(p + 4);
@@ -404,18 +411,18 @@ char *func_L39_005A12B8(int reload)
     } else {
         p += 0x20;
     }
-    D_L39_00242918 = *(int *)p;
-    func_003864C0(0);
+    mp_level_sound_count = *(int *)p;
+    fog_apply(0);
     D_L39_0024C9D0 = 983040.0f;
     D_L39_0024C908 = 500.0f;
     D_L39_0024CA34 = 0x3C0;
     D_L39_0024BF90 = 0x3C0;
     D_L39_0024C198 = 0x7D0000;
-    func_00392260(D_L39_0025D6C0.i23C, D_L39_0025D6C0.i240, D_L39_0025D6C0.i244);
-    func_003A8F90(D_00100AE0);
-    func_0038CBA0(D_L39_002667C0, 0x100);
-    func_0038CBA0(D_L39_002668C0, 0x180);
-    func_0038CBA0(D_L39_002663C0, 0x400);
+    gfx_set_fill_color(mp_view_context.i23C, mp_view_context.i240, mp_view_context.i244);
+    vif0_send_chain(mp_scene_vif0_chain);
+    zero_qwords(point_lights, 0x100);
+    zero_qwords(point_light_piece_lists_mp, 0x180);
+    zero_qwords(directional_lights_mp, 0x400);
 
     /* section 4: up to twelve 64-byte records */
     {
@@ -426,7 +433,7 @@ char *func_L39_005A12B8(int reload)
         if (n >= 12)
             n = 12;
         if (n)
-            func_0038CC88(D_L39_002663C0, s, n << 6);
+            copy_memory_aligned(directional_lights_mp, s, n << 6);
     }
 
     /* section 0x84 */
@@ -440,9 +447,9 @@ char *func_L39_005A12B8(int reload)
             char *entries;
             int i;
 
-            func_0038CC88(D_L39_002651C0, s, n << 4);
+            copy_memory_aligned(D_L39_002651C0, s, n << 4);
             entries = D_L39_002653C0;
-            func_0038CC88(entries, s + (D_L39_0024BDD8 << 4), D_L39_0024BDD8 << 7);
+            copy_memory_aligned(entries, s + (D_L39_0024BDD8 << 4), D_L39_0024BDD8 << 7);
             for (i = 0; i < D_L39_0024BDD8; i++) {
                 char *e = entries + (i << 7);
 
@@ -458,51 +465,51 @@ char *func_L39_005A12B8(int reload)
     {
         int i;
 
-        for (i = 0; i < D_L39_0024C9A4; i++)
-            ((Tfrag_5A12B8 *)D_L39_0024C9A0)[i].h36 = 0xFFFF;
+        for (i = 0; i < tfrag_record_count_mp; i++)
+            ((LevelTfragRecord *)tfrag_records_mp)[i].h36 = 0xFFFF;
     }
     {
         int i = 0;
 
-        while (i < D_L39_0024C9A4) {
+        while (i < tfrag_record_count_mp) {
             /* Batches of tfrag indices, 0xFFFF-terminated, built in scratchpad. */
             unsigned short *q = (unsigned short *)0x70003000;
             int k = 0;
 
-            while (k < 0x3FF && i < D_L39_0024C9A4) {
+            while (k < 0x3FF && i < tfrag_record_count_mp) {
                 *q++ = i;
                 k++;
                 i++;
             }
             *q = 0xFFFF;
-            func_003D0180((void *)0x70003000);
+            tfrag_lights_apply((void *)0x70003000);
         }
     }
-    D_L39_0025F680.mark4C = heap;
+    memory_slots_mp.mark4C = heap;
 
     /* section 0x10: the help text of the current language (D_001A7BB2[2]) */
     if (((int *)level_data)[0x10 / 4]) {
-        int lang = D_001A5810.lang * 4;
+        int lang = mp_player_settings.lang * 4;
         char *s = level_data + *(int *)(level_data + lang + 0x10);
         int size;
         int i;
 
-        D_L39_004989E0.count = *(int *)s;
+        help_box_mp.count = *(int *)s;
         s += 4;
         size = *(int *)s;
         s += 4;
-        D_L39_0024BCC0 = (Text_5A12B8 *)heap;
+        help_messages_mp = (HelpTextEntry *)heap;
         size += 3;
         size &= ~3;
-        func_0038CC88(heap, s, size);
-        for (i = 0; i < D_L39_004989E0.count; i++) {
-            int delta = (int)D_L39_0024BCC0;
+        copy_memory_aligned(heap, s, size);
+        for (i = 0; i < help_box_mp.count; i++) {
+            int delta = (int)help_messages_mp;
 
-            D_L39_0024BCC0[i].offset += delta;
+            help_messages_mp[i].offset += delta;
         }
         heap = (char *)(((int)(heap + size) + 0x3F) & 0xFFFFFFC0u);
     }
-    D_L39_0025F680.mark50 = heap;
+    memory_slots_mp.mark50 = heap;
 
     /* section 0x34: the ties */
     {
@@ -513,51 +520,51 @@ char *func_L39_005A12B8(int reload)
         int i;
 
         s += 0x10;
-        D_L39_0024C9F0 = n;
+        tie_total = n;
         if (n >= 0x1000)
-            D_L39_0024C9F0 = 0xFFF;
-        D_L39_0024C9E4 = (Tie_5A12B8 *)heap;
-        D_L39_0024C9F4 = (unsigned short *)D_L39_0025F680.i14;
-        heap += D_L39_0024C9F0 << 5;
+            tie_total = 0xFFF;
+        tie_bounds = (LevelTieInstance *)heap;
+        D_L39_0024C9F4 = (unsigned short *)memory_slots_mp.i14;
+        heap += tie_total << 5;
         D_L39_0024CA20 = 0x10000;
         D_L39_0024CA1C = D_L39_002BC740;
         D_L39_0024CA10 = 0;
         D_L39_0024CA14 = 0;
         D_L39_0024CA18 = 0;
-        if (D_L39_0024C9F0)
-            func_0038CB78(D_L39_0024C9E4, 0, D_L39_0024C9F0 << 5);
+        if (tie_total)
+            fill_words(tie_bounds, 0, tie_total << 5);
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
-        D_L39_0024C9EC = (Matrix_5A12B8 *)heap;
-        heap += D_L39_0024C9F0 << 6;
-        if (D_L39_0024C9F0)
-            func_0038CB78(D_L39_0024C9EC, 0, D_L39_0024C9F0 << 6);
+        tie_instance_matrices_mp = (LevelMatrix *)heap;
+        heap += tie_total << 6;
+        if (tie_total)
+            fill_words(tie_instance_matrices_mp, 0, tie_total << 6);
         mark = heap;
         last = -1;
-        D_L39_0024C9E8 = D_L39_0024C9E4 + D_L39_0024C9F0;
-        for (i = 0; i < D_L39_0024C9F0; i++) {
-            Tie_5A12B8 *tie = D_L39_0024C9E4 + i;
-            Matrix_5A12B8 *m = D_L39_0024C9EC + i;
+        tie_instances_end_mp = tie_bounds + tie_total;
+        for (i = 0; i < tie_total; i++) {
+            LevelTieInstance *tie = tie_bounds + i;
+            LevelMatrix *m = tie_instance_matrices_mp + i;
             int draw;
             int occl;
             float scale;
             float t;
-            Vec_5A12B8 *r1;
-            Vec_5A12B8 *r2;
+            LevelVec4 *r1;
+            LevelVec4 *r2;
 
-            tie->b1D = D_L39_002BA740[*(int *)s];
+            tie->b1D = tie_class_slot_table[*(int *)s];
             if (tie->b1D != last) {
-                D_L39_002BA440[tie->b1D]->first = i;
-                D_L39_002BA440[tie->b1D]->h3E = 0;
-                D_L39_002BA440[tie->b1D]->table = mark;
+                tie_classes_mp[tie->b1D]->first = i;
+                tie_classes_mp[tie->b1D]->h3E = 0;
+                tie_classes_mp[tie->b1D]->table = mark;
                 last = tie->b1D;
             }
             r1 = &m->row[1];
             r2 = &m->row[2];
-            D_L39_002BA440[tie->b1D]->h3E++;
+            tie_classes_mp[tie->b1D]->h3E++;
             draw = *(int *)(s + 4) >> 4;
             if (draw >= 0x100)
                 draw = 0xFF;
-            mark += ((D_L39_002BA440[tie->b1D]->h38 + 3) >> 1) << 2;
+            mark += ((tie_classes_mp[tie->b1D]->h38 + 3) >> 1) << 2;
             tie->b1C = draw;
             tie->h18 = 0;
             tie->h1A = 0xFFFF;
@@ -576,21 +583,21 @@ char *func_L39_005A12B8(int reload)
                 tie->b1E |= 8;
             tie->h10 = occl;
             tie->h12 = i;
-            m->row[3].f[3] = D_L39_002BA440[tie->b1D]->f40;
-            func_0038D000(tie, &D_L39_002BA440[tie->b1D]->sphere, m);
-            scale = func_0038CEA8(&m->row[0]);
-            scale = fmax_asm(scale, func_0038CEA8(r1));
-            scale = fmax_asm(scale, func_0038CEA8(r2));
-            tie->bounds.f[3] = D_L39_002BA440[tie->b1D]->sphere.f[3] * scale;
-            func_0038CE50(tie, tie, m->row[3].f[3]);
+            m->row[3].f[3] = tie_classes_mp[tie->b1D]->f40;
+            vec_rotate_by_matrix(tie, &tie_classes_mp[tie->b1D]->sphere, m);
+            scale = vec_length(&m->row[0]);
+            scale = fmax_asm(scale, vec_length(r1));
+            scale = fmax_asm(scale, vec_length(r2));
+            tie->bounds.f[3] = tie_classes_mp[tie->b1D]->sphere.f[3] * scale;
+            vec4_scale(tie, tie, m->row[3].f[3]);
             vec_add_ba(tie, tie, &m->row[3]);
-            (D_L39_0024C9EC + i)->row[0].f[3] = 1.0f / func_0038CEA8(&(D_L39_0024C9EC + i)->row[0]);
-            (D_L39_0024C9EC + i)->row[1].f[3] = 1.0f / func_0038CEA8(&(D_L39_0024C9EC + i)->row[1]);
-            (D_L39_0024C9EC + i)->row[2].f[3] = 1.0f / func_0038CEA8(&(D_L39_0024C9EC + i)->row[2]);
+            (tie_instance_matrices_mp + i)->row[0].f[3] = 1.0f / vec_length(&(tie_instance_matrices_mp + i)->row[0]);
+            (tie_instance_matrices_mp + i)->row[1].f[3] = 1.0f / vec_length(&(tie_instance_matrices_mp + i)->row[1]);
+            (tie_instance_matrices_mp + i)->row[2].f[3] = 1.0f / vec_length(&(tie_instance_matrices_mp + i)->row[2]);
             tie->h18 = *(unsigned short *)s;
             s += 0x10;
         }
-        func_0038CB78(heap, 0, mark - heap);
+        fill_words(heap, 0, mark - heap);
         heap = (char *)(((int)(mark) + 0x3F) & 0xFFFFFFC0u);
     }
 
@@ -600,15 +607,15 @@ char *func_L39_005A12B8(int reload)
         int moby_index_map = *s++;
 
         while (moby_index_map != -1) {
-            if (moby_index_map < D_L39_0024C9F0) {
-                Tie_5A12B8 *tie = D_L39_0024C9E4 + moby_index_map;
-                TieClass_5A12B8 *cls = D_L39_002BA440[tie->b1D];
+            if (moby_index_map < tie_total) {
+                LevelTieInstance *tie = tie_bounds + moby_index_map;
+                LevelTieClass *cls = tie_classes_mp[tie->b1D];
                 int n = *s;
                 int w = cls->h38 + 3;
                 char *dst = cls->table + (((w >> 1) * (moby_index_map - cls->first)) << 2);
 
                 if (n == (w & 0xFFFE) || ((w & 0xFFFE) == 0x202 && n == 0x200))
-                    func_0038CC88(dst, s + 1, n << 1);
+                    copy_memory_aligned(dst, s + 1, n << 1);
             }
             s += *s + 1;
             moby_index_map = *s++;
@@ -645,27 +652,27 @@ char *func_L39_005A12B8(int reload)
             }
         }
         if (size)
-            func_0038CD28(base, (char *)(((int)s + 0xF) & ~0xF), size);
+            copy_qwords(base, (char *)(((int)s + 0xF) & ~0xF), size);
     }
-    if (D_L39_00242CC0 >= 2) {
+    if (mp_split_view_count >= 2) {
         int i;
 
         D_L39_0024CA58[2] = heap;
         heap += 0x80000;
         D_L39_0024CA58[3] = heap;
         heap += 0x80000;
-        for (i = 0; i < D_L39_00242CC0; i++) {
+        for (i = 0; i < mp_split_view_count; i++) {
             if (i == 0) {
-                D_L39_0024CA38[0] = D_L39_0024C9E4;
-                D_L39_0024CA48[0] = D_L39_0024C9E8;
+                tie_bounds_views[0] = tie_bounds;
+                tie_instances_end_by_view_mp[0] = tie_instances_end_mp;
                 D_L39_0024CA98[0] = D_L39_0024CA1C;
             } else {
-                D_L39_0024CA38[i] = (Tie_5A12B8 *)heap;
-                heap += D_L39_0024C9F0 << 5;
+                tie_bounds_views[i] = (LevelTieInstance *)heap;
+                heap += tie_total << 5;
                 heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
-                if (D_L39_0024C9F0)
-                    func_0038CC88(D_L39_0024CA38[i], D_L39_0024C9E4, D_L39_0024C9F0 << 5);
-                D_L39_0024CA48[i] = D_L39_0024CA38[i] + D_L39_0024C9F0;
+                if (tie_total)
+                    copy_memory_aligned(tie_bounds_views[i], tie_bounds, tie_total << 5);
+                tie_instances_end_by_view_mp[i] = tie_bounds_views[i] + tie_total;
                 D_L39_0024CA98[i] = heap;
                 heap += 0x2000;
             }
@@ -674,7 +681,7 @@ char *func_L39_005A12B8(int reload)
             D_L39_0024CA88[i] = D_L39_0024CA18;
         }
     }
-    D_L39_0025F680.mark54 = heap;
+    memory_slots_mp.mark54 = heap;
 
     /* section 0x40: the shrubs */
     {
@@ -685,49 +692,49 @@ char *func_L39_005A12B8(int reload)
         int j;
         int c;
 
-        D_L39_0024C8F8 = (Shrub_5A12B8 *)heap;
+        shrub_instances = (LevelShrubInstance *)heap;
         s += 0x10;
-        D_L39_0024C8F4 = n;
+        shrub_total = n;
         heap += n << 5;
         if (n)
-            func_0038CB78(D_L39_0024C8F8, 0, n << 5);
+            fill_words(shrub_instances, 0, n << 5);
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
-        D_L39_0024C900 = (Matrix_5A12B8 *)heap;
-        heap += D_L39_0024C8F4 << 6;
-        if (D_L39_0024C8F4)
-            func_0038CB78(D_L39_0024C900, 0, D_L39_0024C8F4 << 6);
-        D_L39_0024C904 = (unsigned char *)heap;
-        heap += D_L39_0024C8F4 * 0x60;
+        shrub_matrices = (LevelMatrix *)heap;
+        heap += shrub_total << 6;
+        if (shrub_total)
+            fill_words(shrub_matrices, 0, shrub_total << 6);
+        shrub_colors = (unsigned char *)heap;
+        heap += shrub_total * 0x60;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
-        if (D_L39_0024C8F4)
-            func_0038CB78(D_L39_0024C904, 0, D_L39_0024C8F4 * 0x60);
+        if (shrub_total)
+            fill_words(shrub_colors, 0, shrub_total * 0x60);
         last = -1;
-        D_L39_00244810[1] = (int)D_L39_0024C904;
-        D_L39_0024C8FC = D_L39_0024C8F8 + D_L39_0024C8F4;
-        for (i = 0; i < D_L39_0024C8F4; i++) {
-            int cls = D_L39_002B6BA0[*(int *)s];
-            Shrub_5A12B8 *shrub = D_L39_0024C8F8 + i;
-            Matrix_5A12B8 *m = D_L39_0024C900 + i;
-            Vec_5A12B8 *r1;
-            Vec_5A12B8 *r2;
+        D_L39_00244810[1] = (int)shrub_colors;
+        shrub_instances_end_mp = shrub_instances + shrub_total;
+        for (i = 0; i < shrub_total; i++) {
+            int cls = shrub_class_slot_table[*(int *)s];
+            LevelShrubInstance *shrub = shrub_instances + i;
+            LevelMatrix *m = shrub_matrices + i;
+            LevelVec4 *r1;
+            LevelVec4 *r2;
             float a, b, scale, t;
             int w, h, r, g, bl;
 
             shrub->b1A = cls;
             if (cls != last) {
                 last = cls;
-                D_L39_002B6A20[cls]->first = shrub;
-                D_L39_002B6A20[cls]->h16 = 0;
+                shrub_classes[cls]->first = shrub;
+                shrub_classes[cls]->h16 = 0;
             }
-            D_L39_002B6A20[cls]->h16++;
+            shrub_classes[cls]->h16++;
             shrub->h18 = i;
             shrub->f10 = *(float *)(s + 4);
             if (shrub->f10 < 16.0f)
                 shrub->f10 = 16.0f;
             shrub->b1B = 0;
             shrub->h1E = 0xFFFF;
-            if (D_L39_002B6A20[cls]->p1C) {
-                shrub->b17 = *D_L39_002B6A20[cls]->p1C;
+            if (shrub_classes[cls]->p1C) {
+                shrub->b17 = *shrub_classes[cls]->p1C;
                 t = shrub->b17 + 24.0f;
                 if (shrub->f10 < t)
                     shrub->f10 = t;
@@ -738,12 +745,12 @@ char *func_L39_005A12B8(int reload)
             m->row[1].q = *(TI128__5A12B8 *)(s + 0x20);
             m->row[2].q = *(TI128__5A12B8 *)(s + 0x30);
             m->row[3].q = *(TI128__5A12B8 *)(s + 0x40);
-            m->row[3].f[3] = D_L39_002B6A20[cls]->f20;
+            m->row[3].f[3] = shrub_classes[cls]->f20;
             m->row[2].i[3] = 0;
             s += 0x50;
-            if (D_L39_002B6A20[cls]->p1C && !((int *)D_L39_002B6A20[cls]->p1C)[7]) {
-                a = (func_0038CEA8(&m->row[0]) + func_0038CEA8(r1)) * 0.5f;
-                b = func_0038CEA8(r2);
+            if (shrub_classes[cls]->p1C && !((int *)shrub_classes[cls]->p1C)[7]) {
+                a = (vec_length(&m->row[0]) + vec_length(r1)) * 0.5f;
+                b = vec_length(r2);
                 h = b * 4096.0f;
                 w = a * 4096.0f;
                 if (h > 0x10000)
@@ -762,30 +769,30 @@ char *func_L39_005A12B8(int reload)
             m->row[0].i[3] = (bl << 16) | g | r;
             shrub->h1C = *(unsigned short *)s;
             s += 0x10;
-            func_0038D000(shrub, D_L39_002B6A20[cls], m);
-            scale = func_0038CEA8(&m->row[0]);
-            scale = fmax_asm(scale, func_0038CEA8(r1));
-            scale = fmax_asm(scale, func_0038CEA8(r2));
-            shrub->bounds.f[3] = D_L39_002B6A20[cls]->fC * scale;
-            func_0038CE50(shrub, shrub, m->row[3].f[3]);
+            vec_rotate_by_matrix(shrub, shrub_classes[cls], m);
+            scale = vec_length(&m->row[0]);
+            scale = fmax_asm(scale, vec_length(r1));
+            scale = fmax_asm(scale, vec_length(r2));
+            shrub->bounds.f[3] = shrub_classes[cls]->fC * scale;
+            vec4_scale(shrub, shrub, m->row[3].f[3]);
             vec_add_ba(shrub, shrub, &m->row[3]);
         }
         j = 0;
-        while (j < D_L39_0024C8F4) {
+        while (j < shrub_total) {
             unsigned short *q = (unsigned short *)0x70000000;
             int k = 0;
 
-            while (j < D_L39_0024C8F4 && k < 0xFA0) {
+            while (j < shrub_total && k < 0xFA0) {
                 *q++ = j;
                 k++;
                 j++;
             }
             *q = 0xFFFF;
-            func_003E0B10((void *)0x70000000);
+            moby_lights_apply((void *)0x70000000);
         }
 
-        for (c = 0; c < D_L39_0024C8F4; c++) {
-            unsigned char *q = D_L39_0024C904 + c * 0x60;
+        for (c = 0; c < shrub_total; c++) {
+            unsigned char *q = shrub_colors + c * 0x60;
             int r = 0;
             int g = 0;
             int b = 0;
@@ -801,7 +808,7 @@ char *func_L39_005A12B8(int reload)
             g /= texels;
             b /= texels;
             r /= texels;
-            *(int *)((char *)D_L39_0024C900 + c * 0x40 + 0x1C) = (b << 16) | (g << 8) | r;
+            *(int *)((char *)shrub_matrices + c * 0x40 + 0x1C) = (b << 16) | (g << 8) | r;
         }
     }
 
@@ -834,7 +841,7 @@ char *func_L39_005A12B8(int reload)
             }
         }
         if (size)
-            func_0038CD28((char *)tmp, (char *)(((int)s + 0xF) & ~0xF), size);
+            copy_qwords((char *)tmp, (char *)(((int)s + 0xF) & ~0xF), size);
     }
 
     /* section 8: 32-byte records */
@@ -842,18 +849,18 @@ char *func_L39_005A12B8(int reload)
         char *s = (level_data + ((int *)level_data)[(8) / 4]);
         int n = *(int *)s;
 
-        D_L39_0024B850 = (Cam_5A12B8 *)heap;
+        level_cameras_mp = (LevelCameraRecord *)heap;
         s += 0x10;
-        D_L39_0024B854 = n;
+        level_camera_count_mp = n;
         heap += n << 5;
         if (n)
-            func_0038CB78(D_L39_0024B850, 0, n << 5);
+            fill_words(level_cameras_mp, 0, n << 5);
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         {
             int i;
 
-            for (i = 0; i < D_L39_0024B854; i++) {
-                Cam_5A12B8 *e = &D_L39_0024B850[i];
+            for (i = 0; i < level_camera_count_mp; i++) {
+                LevelCameraRecord *e = &level_cameras_mp[i];
 
                 e->iC = *(int *)s;
                 s += 4;
@@ -877,30 +884,30 @@ char *func_L39_005A12B8(int reload)
         int n = *(int *)s;
 
         s += 0x10;
-        D_L39_001FE020.count = n;
+        mp_sound_block.count = n;
         if (n) {
             int size = n * 0x90;
             int i;
 
-            D_L39_001FE020.table = (Sound_5A12B8 *)heap;
+            mp_sound_block.table = (LevelSoundInstance *)heap;
             heap += size;
             heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
-            func_0038CB78(D_L39_001FE020.table, 0, size);
-            for (i = 0; i < D_L39_001FE020.count; i++) {
-                Sound_5A12B8 *e = D_L39_001FE020.table + i;
+            fill_words(mp_sound_block.table, 0, size);
+            for (i = 0; i < mp_sound_block.count; i++) {
+                LevelSoundInstance *e = mp_sound_block.table + i;
 
-                func_0038CC88(e, s, 0x90);
+                copy_memory_aligned(e, s, 0x90);
                 s += 0x90;
                 func_L01_004AB070(e);
             }
         } else {
-            D_L39_001FE020.table = 0;
+            mp_sound_block.table = 0;
         }
     }
 
     /* section 0x4C: the mobys */
-    D_L39_0025F680.mark58 = heap;
-    moby_index_map = D_L39_00269500;
+    memory_slots_mp.mark58 = heap;
+    moby_index_map = level_toc_buffer_mp;
     {
         char *p = (level_data + ((int *)level_data)[(0x4C) / 4]);
         int n2;
@@ -913,10 +920,10 @@ char *func_L39_005A12B8(int reload)
         p += 4;
         n2 = *(int *)p;
         p += 0xC;
-        D_L39_0024BF5C = (Moby_5A12B8 *)heap;
-        func_0038CB78(heap, 0, (n + n2) << 8);
-        func_0038CB78(D_L39_002649C0, 0, 0xC0);
-        func_0038CB78(D_L39_00264A80, 0, 0xC0);
+        mp_moby_instances = (LevelMobyInstance *)heap;
+        fill_words(heap, 0, (n + n2) << 8);
+        fill_words(cuboid_reward_xp, 0, 0xC0);
+        fill_words(cuboid_reward_bolts, 0, 0xC0);
         for (i = 0; i < n; i++) {
             int cls;
             int w2;
@@ -944,8 +951,8 @@ char *func_L39_005A12B8(int reload)
             w9 = *(int *)p;
             p += 4;
             if (cls >= 0 && w9 > 0 && *(int *)p != 0x1F5 && *(int *)p != 0x200) {
-                D_L39_002649C0[cls][w2] += xp;
-                D_L39_00264A80[cls][w2] += bolts;
+                cuboid_reward_xp[cls][w2] += xp;
+                cuboid_reward_bolts[cls][w2] += bolts;
                 skip = 1;
             }
             if (!skip && flags && (flags & 3)) {
@@ -961,7 +968,7 @@ char *func_L39_005A12B8(int reload)
             if (skip) {
                 moby_index_map[i] = -1;
             } else {
-                Moby_5A12B8 *m;
+                LevelMobyInstance *m;
                 int snap_to_ground;
                 float ground_offset;
                 int pv;
@@ -971,8 +978,8 @@ char *func_L39_005A12B8(int reload)
                 int upd;
 
                 moby_index_map[i] = count;
-                m = D_L39_0024BF5C + count;
-                func_003C25D8(m, *(int *)p);
+                m = mp_moby_instances + count;
+                moby_init(m, *(int *)p);
                 p += 4;
                 if (m->oClass == 0) {
                     m->h32 = 0;
@@ -987,7 +994,7 @@ char *func_L39_005A12B8(int reload)
                 m->bolts = bolts;
                 m->hB6 = xp;
                 if (m->moby_class)
-                    m->f2C = ((MobyClass_5A12B8 *)m->moby_class)->f24 * *(float *)p;
+                    m->f2C = ((LevelMobyClass *)m->moby_class)->f24 * *(float *)p;
                 p += 4;
                 m->h32 = *(unsigned short *)p;
                 p += 4;
@@ -1008,7 +1015,7 @@ char *func_L39_005A12B8(int reload)
                 ground_offset = *(float *)p;
                 p += 4;
                 if (snap_to_ground) {
-                    float h = func_003C3D30(&m->pos, 0, 0, 0.5f);
+                    float h = raycast_down_height_front(&m->pos, 0, 0, 0.5f);
 
                     if (0.0f < h)
                         m->pos.f[2] = h + ground_offset;
@@ -1022,11 +1029,11 @@ char *func_L39_005A12B8(int reload)
                     m->h36 = 0;
                 p += 4;
                 if (m->moby_class)
-                    ((MobyClass_5A12B8 *)m->moby_class)->h44 |= *(unsigned short *)p;
+                    ((LevelMobyClass *)m->moby_class)->h44 |= *(unsigned short *)p;
                 m->h34 |= *(unsigned short *)p;
                 p += 4;
                 if (m->moby_class)
-                    func_003C7C38(m);
+                    moby_update_bounds(m);
                 r = *(int *)p;
                 p += 4;
                 g = *(int *)p;
@@ -1035,7 +1042,7 @@ char *func_L39_005A12B8(int reload)
                 p += 4;
                 upd = *(int *)p;
                 count++;
-                func_003C6F90(m, (b << 16) + (g << 8) + r, 0, 0, 0);
+                moby_pack_render_fields(m, (b << 16) + (g << 8) + r, 0, 0, 0);
                 m->i38 = upd;
                 m->b7E &= 0xFE;
             }
@@ -1044,56 +1051,56 @@ char *func_L39_005A12B8(int reload)
         {
             int total = (count + n2) << 8;
 
-            D_L39_0024BF60 = D_L39_0024BF5C + count;
-            D_L39_0024BF60->state = 0xFF;
+            mp_level_moby_end = mp_moby_instances + count;
+            mp_level_moby_end->state = 0xFF;
             heap += total;
-            D_L39_0024BF70 = (Moby_5A12B8 *)heap;
+            moby_dynamic_start_mp = (LevelMobyInstance *)heap;
             heap += n2 << 8;
-            D_L39_0024BF64 = (Moby_5A12B8 *)((char *)D_L39_0024BF5C + total - 0x100);
+            mp_moby_instances_last = (LevelMobyInstance *)((char *)mp_moby_instances + total - 0x100);
             D_L39_0024BF74 = n2 << 2;
-            heap = (char *)func_003C2948(n2, (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u));
-            D_L39_0025F680.mark5C = heap;
+            heap = (char *)moby_pvar_table_init(n2, (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u));
+            memory_slots_mp.mark5C = heap;
         }
     }
 
     /* sections 0x60 / 0x5C: pointed-to blobs copied into the heap */
     if (((int *)level_data)[0x60 / 4]) {
         char *pv = (level_data + ((int *)level_data)[(0x60) / 4]);
-        Blob_5A12B8 *tbl = (Blob_5A12B8 *)(level_data + ((int *)level_data)[(0x5C) / 4]);
+        LevelBlobEntry *tbl = (LevelBlobEntry *)(level_data + ((int *)level_data)[(0x5C) / 4]);
         int i;
-        Moby_5A12B8 *m;
+        LevelMobyInstance *m;
 
-        for (i = 0; i < D_L39_0024B854; i++) {
-            int k = D_L39_0024B850[i].i1C;
+        for (i = 0; i < level_camera_count_mp; i++) {
+            int k = level_cameras_mp[i].i1C;
 
             if (k < 0) {
-                D_L39_0024B850[i].i1C = 0;
+                level_cameras_mp[i].i1C = 0;
             } else {
                 int size = tbl[k].size;
                 char *src = pv + tbl[k].offset;
 
-                D_L39_0024B850[i].i1C = (int)heap;
-                func_0038CD28(heap, src, size);
+                level_cameras_mp[i].i1C = (int)heap;
+                copy_qwords(heap, src, size);
                 tbl[k].offset = (int)heap;
                 heap += size;
             }
         }
-        for (i = 0; i < D_L39_001FE020.count; i++) {
-            int k = D_L39_001FE020.table[i].i8;
+        for (i = 0; i < mp_sound_block.count; i++) {
+            int k = mp_sound_block.table[i].i8;
 
             if (k < 0) {
-                D_L39_001FE020.table[i].i8 = 0;
+                mp_sound_block.table[i].i8 = 0;
             } else {
                 int size = tbl[k].size;
                 char *src = pv + tbl[k].offset;
 
-                D_L39_001FE020.table[i].i8 = (int)heap;
-                func_0038CD28(heap, src, size);
+                mp_sound_block.table[i].i8 = (int)heap;
+                copy_qwords(heap, src, size);
                 tbl[k].offset = (int)heap;
                 heap += size;
             }
         }
-        for (m = D_L39_0024BF5C; m != D_L39_0024BF60; m++) {
+        for (m = mp_moby_instances; m != mp_level_moby_end; m++) {
             if (m->oClass == 0) {
                 m->pvars = 0;
             } else {
@@ -1106,7 +1113,7 @@ char *func_L39_005A12B8(int reload)
                     char *src = pv + tbl[k].offset;
 
                     m->pvars = (int)heap;
-                    func_0038CD28(heap, src, size);
+                    copy_qwords(heap, src, size);
                     tbl[k].offset = (int)heap;
                     heap += size;
                 }
@@ -1114,18 +1121,18 @@ char *func_L39_005A12B8(int reload)
         }
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
     }
-    D_L39_0025F680.mark60 = heap;
+    memory_slots_mp.mark60 = heap;
 
     /* section 0x58: moby references through the blob directory */
     if (((int *)level_data)[0x58 / 4]) {
         int *q = (int *)(level_data + ((int *)level_data)[(0x58) / 4]);
-        Blob_5A12B8 *tbl = (Blob_5A12B8 *)(level_data + ((int *)level_data)[(0x5C) / 4]);
+        LevelBlobEntry *tbl = (LevelBlobEntry *)(level_data + ((int *)level_data)[(0x5C) / 4]);
 
         while (q[0] >= 0) {
             int x = tbl[q[0]].offset;
             int off = q[1];
 
-            if (x >= D_L39_0025F680.i18) {
+            if (x >= memory_slots_mp.i18) {
                 int *r = (int *)(x + off);
 
                 if (*r >= 0)
@@ -1138,13 +1145,13 @@ char *func_L39_005A12B8(int reload)
     /* section 0x64: pointer relocations through the blob directory */
     if (((int *)level_data)[0x64 / 4]) {
         int *q = (int *)(level_data + ((int *)level_data)[(0x64) / 4]);
-        Blob_5A12B8 *tbl = (Blob_5A12B8 *)(level_data + ((int *)level_data)[(0x5C) / 4]);
+        LevelBlobEntry *tbl = (LevelBlobEntry *)(level_data + ((int *)level_data)[(0x5C) / 4]);
 
         while (q[0] >= 0) {
             int x = tbl[q[0]].offset;
             int off = q[1];
 
-            if (x >= D_L39_0025F680.i18) {
+            if (x >= memory_slots_mp.i18) {
                 int *r = (int *)(x + off);
 
                 *r += x;
@@ -1154,11 +1161,11 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* section 0x50: moby groups */
-    func_0038CB78(D_L39_002927E0, 0, 0x440);
+    fill_words(moby_group_table, 0, 0x440);
     {
     int off = ((int *)level_data)[0x50 / 4];
 
-    D_L39_0024BF98 = 0;
+    moby_group_last_index = 0;
     if (off) {
         char *q = level_data + off;
         char *base = heap;
@@ -1175,7 +1182,7 @@ char *func_L39_005A12B8(int reload)
         q = (char *)offs + (n << 2);
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         if (size)
-            func_0038CD28(base, q, size);
+            copy_qwords(base, q, size);
         for (i = 0; i < n; i++, offs++) {
             tmp = *offs;
             if (tmp >= 0) {
@@ -1183,10 +1190,10 @@ char *func_L39_005A12B8(int reload)
                 unsigned short *src;
                 short *dst;
 
-                D_L39_002927E0[i] = g;
+                moby_group_table[i] = g;
                 src = (unsigned short *)g;
                 dst = (short *)src;
-                D_L39_0024BF98 = i + 1;
+                moby_group_last_index = i + 1;
                 do {
                     int id = *src;
                     short t;
@@ -1199,10 +1206,10 @@ char *func_L39_005A12B8(int reload)
                     if (t >= 0)
                         *dst++ = t;
                     if (tmp) {
-                        if (D_L39_002927E0[i] < (int)dst)
+                        if (moby_group_table[i] < (int)dst)
                             dst[-1] |= 0x8000;
                         else
-                            D_L39_002927E0[i] = 0;
+                            moby_group_table[i] = 0;
                         break;
                     }
                     src++;
@@ -1217,12 +1224,12 @@ char *func_L39_005A12B8(int reload)
     {
     int off = ((int *)level_data)[0x54 / 4];
 
-    D_L39_0024BF9C = D_L39_0024BF98;
-    D_L39_0024BF98 += 0x20;
+    D_L39_0024BF9C = moby_group_last_index;
+    moby_group_last_index += 0x20;
     if (off) {
         char *q = level_data + off;
         char *base = heap;
-        Blob_5A12B8 *tbl;
+        LevelBlobEntry *tbl;
         int size;
         int n;
         int i;
@@ -1234,15 +1241,15 @@ char *func_L39_005A12B8(int reload)
         heap += size;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         if (size)
-            func_0038CD28(base, q, size);
+            copy_qwords(base, q, size);
         q += size;
-        tbl = (Blob_5A12B8 *)(level_data + ((int *)level_data)[(0x5C) / 4]);
+        tbl = (LevelBlobEntry *)(level_data + ((int *)level_data)[(0x5C) / 4]);
         for (i = 0; i < n; i++) {
             int w = *(int *)q;
             int hi = w >> 16;
             int x = tbl[w & 0xFFFF].offset;
 
-            if (x >= D_L39_0025F680.i18)
+            if (x >= memory_slots_mp.i18)
                 *(int *)(x + hi) = (int)(base + *(int *)(q + 4));
             q += 8;
         }
@@ -1257,19 +1264,19 @@ char *func_L39_005A12B8(int reload)
         int size;
         int i;
 
-        D_L39_0024C034 = *(int *)q;
+        level_path_count = *(int *)q;
         src = q + *(int *)(q + 4);
         size = *(int *)(q + 8);
-        D_L39_0024C038 = heap;
+        level_path_data = heap;
         heap += size;
         q += 0x10;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         if (size)
-            func_0038CD28(D_L39_0024C038, src, size);
-        for (i = 0; i < D_L39_0024C034; i++) {
-            Path_5A12B8 *e = (Path_5A12B8 *)(D_L39_0024C038 + *(int *)q);
+            copy_qwords(level_path_data, src, size);
+        for (i = 0; i < level_path_count; i++) {
+            LevelPathHeader *e = (LevelPathHeader *)(level_path_data + *(int *)q);
 
-            D_L39_00293B40[i] = (char *)e;
+            level_path_table_mp[i] = (char *)e;
             e->i4 = 0;
             q += 4;
         }
@@ -1285,26 +1292,26 @@ char *func_L39_005A12B8(int reload)
         int i;
 
         n = *(int *)q;
-        D_L39_0024BC94 = n;
+        level_rail_count = n;
         src = q + *(int *)(q + 4);
         size = *(int *)(q + 8);
-        D_L39_0024BC90 = (Rail_5A12B8 *)heap;
+        level_rails = (LevelRail *)heap;
         heap += n << 5;
         q += 0x10;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
-        for (i = 0; i < D_L39_0024BC94; i++) {
-            *(TI128__5A12B8 *)&D_L39_0024BC90[i] = *(TI128__5A12B8 *)q;
+        for (i = 0; i < level_rail_count; i++) {
+            *(TI128__5A12B8 *)&level_rails[i] = *(TI128__5A12B8 *)q;
             q += 0x10;
-            D_L39_0024BC90[i].i14 = *(int *)q;
+            level_rails[i].i14 = *(int *)q;
             q += 0x10;
         }
         copy = heap;
         heap += size;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         if (size)
-            func_0038CD28(copy, src, size);
-        for (i = 0; i < D_L39_0024BC94; i++) {
-            D_L39_0024BC90[i].data = copy + *(int *)q;
+            copy_qwords(copy, src, size);
+        for (i = 0; i < level_rail_count; i++) {
+            level_rails[i].data = copy + *(int *)q;
             q += 4;
         }
     }
@@ -1315,15 +1322,15 @@ char *func_L39_005A12B8(int reload)
         int n = *(int *)q;
         int i;
 
-        D_L39_0024C01C = heap;
-        D_L39_0024C020 = n;
+        level_clip_volumes = heap;
+        level_clip_volume_count = n;
         q += 0x10;
         heap += n * 0x90;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         if (n)
-            func_0038CB78(D_L39_0024C01C, 0, n * 0x90);
-        for (i = 0; i < D_L39_0024C020; i++) {
-            func_0038CC88(D_L39_0024C01C + i * 0x90, q, 0x90);
+            fill_words(level_clip_volumes, 0, n * 0x90);
+        for (i = 0; i < level_clip_volume_count; i++) {
+            copy_memory_aligned(level_clip_volumes + i * 0x90, q, 0x90);
             q += 0x80;
         }
     }
@@ -1334,15 +1341,15 @@ char *func_L39_005A12B8(int reload)
         int n = *(int *)q;
         int i;
 
-        D_L39_0024C000 = heap;
+        mp_level_cuboids = heap;
         q += 0x10;
-        D_L39_0024C004 = n;
+        level_cuboid_count = n;
         heap += n << 7;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         if (n)
-            func_0038CB78(D_L39_0024C000, 0, n << 7);
-        for (i = 0; i < D_L39_0024C004; i++) {
-            func_0038CC88(D_L39_0024C000 + (i << 7), q, 0x80);
+            fill_words(mp_level_cuboids, 0, n << 7);
+        for (i = 0; i < level_cuboid_count; i++) {
+            copy_memory_aligned(mp_level_cuboids + (i << 7), q, 0x80);
             q += 0x80;
         }
     }
@@ -1351,15 +1358,15 @@ char *func_L39_005A12B8(int reload)
         int n = *(int *)q;
         int i;
 
-        D_L39_0024C024 = heap;
+        level_spheres = heap;
         q += 0x10;
-        D_L39_0024C028 = n;
+        level_sphere_count = n;
         heap += n << 7;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         if (n)
-            func_0038CB78(D_L39_0024C024, 0, n << 7);
-        for (i = 0; i < D_L39_0024C028; i++) {
-            func_0038CC88(D_L39_0024C024 + (i << 7), q, 0x80);
+            fill_words(level_spheres, 0, n << 7);
+        for (i = 0; i < level_sphere_count; i++) {
+            copy_memory_aligned(level_spheres + (i << 7), q, 0x80);
             q += 0x80;
         }
     }
@@ -1368,15 +1375,15 @@ char *func_L39_005A12B8(int reload)
         int n = *(int *)q;
         int i;
 
-        D_L39_0024C02C = heap;
+        level_cylinders = heap;
         q += 0x10;
-        D_L39_0024C030 = n;
+        level_cylinder_count = n;
         heap += n << 7;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         if (n)
-            func_0038CB78(D_L39_0024C02C, 0, n << 7);
-        for (i = 0; i < D_L39_0024C030; i++) {
-            func_0038CC88(D_L39_0024C02C + (i << 7), q, 0x80);
+            fill_words(level_cylinders, 0, n << 7);
+        for (i = 0; i < level_cylinder_count; i++) {
+            copy_memory_aligned(level_cylinders + (i << 7), q, 0x80);
             q += 0x80;
         }
     }
@@ -1390,7 +1397,7 @@ char *func_L39_005A12B8(int reload)
         s += 0x10;
         size += 0x4000;
         heap += size;
-        func_0038CC88(D_L39_0024B8C0, s, size);
+        copy_memory_aligned(D_L39_0024B8C0, s, size);
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
     }
 
@@ -1404,9 +1411,9 @@ char *func_L39_005A12B8(int reload)
         D_L39_0024BDD0 = n;
         heap = (char *)(((int)heap + (n << 4) + 0x83F) & 0xFFFFFFC0u);
         if (n)
-            func_0038CC88(D_L39_0024BDD4, s, (n << 4) + 0x800);
+            copy_memory_aligned(D_L39_0024BDD4, s, (n << 4) + 0x800);
         else
-            func_0038CC88(D_L39_0024BDD4, s, 0x800);
+            copy_memory_aligned(D_L39_0024BDD4, s, 0x800);
     }
 
     /* section 0x8C */
@@ -1414,23 +1421,23 @@ char *func_L39_005A12B8(int reload)
         char *s = (level_data + ((int *)level_data)[(0x8C) / 4]);
         int n = *(int *)s;
 
-        D_L39_0024BFC0 = heap;
+        environment_points_mp = heap;
         s += 0x10;
-        D_L39_0024BFAC = n;
+        environment_point_count_mp = n;
         heap += n << 5;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         if (n)
-            func_0038CC88(D_L39_0024BFC0, s, n << 5);
+            copy_memory_aligned(environment_points_mp, s, n << 5);
     }
-    D_L39_0024C188 = heap;
-    D_L39_0025F680.mark64 = heap;
+    particle_array = heap;
+    memory_slots_mp.mark64 = heap;
     heap += 0x20000;
-    D_L39_0024C190 = -1;
+    particle_last_index = -1;
     D_L39_0024C18C = 0;
     D_L39_0024C194 = 0;
-    func_0038CBA0(D_L39_00295FC0, 0x200);
-    if (D_L39_002412DC >= 0)
-        D_L39_001FC340.hero = 0;
+    zero_qwords(D_L39_00295FC0, 0x200);
+    if (current_level_mp >= 0)
+        D_L39_001FC340.moby = 0;
 
     heap = (char *)(((int)heap + 0xF) & ~0xF);
 
@@ -1441,56 +1448,56 @@ char *func_L39_005A12B8(int reload)
         int i;
 
         s = (level_data + ((int *)level_data)[(0x98) / 4]);
-        D_L39_0024BC4C = (Groups_5A12B8 *)heap;
+        mp_level_paths = (Groups_5A12B8 *)heap;
         size = *(int *)s;
         heap += size;
-        func_0038CC88(D_L39_0024BC4C, s + 4, size);
-        if (D_L39_0024BC4C->p4)
-            D_L39_0024BC4C->p4 += (int)D_L39_0024BC4C;
+        copy_memory_aligned(mp_level_paths, s + 4, size);
+        if (mp_level_paths->p4)
+            mp_level_paths->p4 += (int)mp_level_paths;
         else
-            D_L39_0024BC4C->p4 = 0;
-        if (D_L39_0024BC4C->p8)
-            D_L39_0024BC4C->p8 += (int)D_L39_0024BC4C;
+            mp_level_paths->p4 = 0;
+        if (mp_level_paths->p8)
+            mp_level_paths->p8 += (int)mp_level_paths;
         else
-            D_L39_0024BC4C->p8 = 0;
-        if (D_L39_0024BC4C->pC)
-            D_L39_0024BC4C->pC += (int)D_L39_0024BC4C;
+            mp_level_paths->p8 = 0;
+        if (mp_level_paths->pC)
+            mp_level_paths->pC += (int)mp_level_paths;
         else
-            D_L39_0024BC4C->pC = 0;
-        if (D_L39_0024BC4C->p10)
-            D_L39_0024BC4C->p10 += (int)D_L39_0024BC4C;
+            mp_level_paths->pC = 0;
+        if (mp_level_paths->p10)
+            mp_level_paths->p10 += (int)mp_level_paths;
         else
-            D_L39_0024BC4C->p10 = 0;
-        if (D_L39_0024BC4C->p14)
-            D_L39_0024BC4C->p14 += (int)D_L39_0024BC4C;
+            mp_level_paths->p10 = 0;
+        if (mp_level_paths->p14)
+            mp_level_paths->p14 += (int)mp_level_paths;
         else
-            D_L39_0024BC4C->p14 = 0;
-        for (i = 0; i < D_L39_0024BC4C->count; i++) {
+            mp_level_paths->p14 = 0;
+        for (i = 0; i < mp_level_paths->count; i++) {
             GroupEntry_5A12B8 *e;
 
-            e = (GroupEntry_5A12B8 *)D_L39_0024BC4C + i;
+            e = (GroupEntry_5A12B8 *)mp_level_paths + i;
             if (e[1].h0)
-                e[1].iC += (int)D_L39_0024BC4C->p4;
+                e[1].iC += (int)mp_level_paths->p4;
             else
                 e[1].iC = 0;
-            e = (GroupEntry_5A12B8 *)D_L39_0024BC4C + i;
+            e = (GroupEntry_5A12B8 *)mp_level_paths + i;
             if (e[1].h2)
-                e[1].i10 += (int)D_L39_0024BC4C->p8;
+                e[1].i10 += (int)mp_level_paths->p8;
             else
                 e[1].i10 = 0;
-            e = (GroupEntry_5A12B8 *)D_L39_0024BC4C + i;
+            e = (GroupEntry_5A12B8 *)mp_level_paths + i;
             if (e[1].h4)
-                e[1].i14 += (int)D_L39_0024BC4C->pC;
+                e[1].i14 += (int)mp_level_paths->pC;
             else
                 e[1].i14 = 0;
-            e = (GroupEntry_5A12B8 *)D_L39_0024BC4C + i;
+            e = (GroupEntry_5A12B8 *)mp_level_paths + i;
             if (e[1].h6)
-                e[1].i18 += (int)D_L39_0024BC4C->p10;
+                e[1].i18 += (int)mp_level_paths->p10;
             else
                 e[1].i18 = 0;
-            e = (GroupEntry_5A12B8 *)D_L39_0024BC4C + i;
+            e = (GroupEntry_5A12B8 *)mp_level_paths + i;
             if (e[1].h8)
-                e[1].i1C += (int)D_L39_0024BC4C->p14;
+                e[1].i1C += (int)mp_level_paths->p14;
             else
                 e[1].i1C = 0;
         }
@@ -1498,13 +1505,13 @@ char *func_L39_005A12B8(int reload)
             int bytes;
 
             D_L39_0024BC48 = (int)heap;
-            bytes = D_L39_0024BC4C->count * 0xE0;
+            bytes = mp_level_paths->count * 0xE0;
             heap += bytes;
-            func_0038CB78((void *)D_L39_0024BC48, 0, bytes);
+            fill_words((void *)D_L39_0024BC48, 0, bytes);
         }
     }
 
-    if (D_L39_0024BB80 && ((int *)level_data)[0x90 / 4]) {
+    if (level_occlusion_data && ((int *)level_data)[0x90 / 4]) {
         int *q = (int *)(level_data + ((int *)level_data)[(0x90) / 4]);
         int *q0;
         int n1;
@@ -1518,17 +1525,17 @@ char *func_L39_005A12B8(int reload)
         n2 = q[1];
         n3 = q[2];
         q += 4;
-        if (D_L39_00268BC0.count) {
+        if (level_chunk_current.count) {
             q += n1 * 2;
-            if (D_L39_00268BC0.i18 == n1)
+            if (level_chunk_current.i18 == n1)
                 bad1 = 0;
-            D_L39_00268BC0.i1C = bad1 == 0;
-        } else if (D_L39_0024C9A4 == n1) {
+            level_chunk_current.i1C = bad1 == 0;
+        } else if (tfrag_record_count_mp == n1) {
             int i;
 
             bad1 = 0;
             for (i = 0; i < n1; i++) {
-                if (((Tfrag_5A12B8 *)D_L39_0024C9A0)[i].b3D != q[1])
+                if (((LevelTfragRecord *)tfrag_records_mp)[i].b3D != q[1])
                     bad1 = 1;
                 q += 2;
             }
@@ -1536,14 +1543,14 @@ char *func_L39_005A12B8(int reload)
             q += n1 * 2;
         }
         bad2 = 1;
-        if (D_L39_0024C9E8 - D_L39_0024C9E4 == n2) {
+        if (tie_instances_end_mp - tie_bounds == n2) {
             int i;
 
             bad2 = 0;
             for (i = 0; i < n2; i++) {
                 int id = (unsigned short)q[1];
 
-                if (D_L39_0024C9E4[i].h10 != id)
+                if (tie_bounds[i].h10 != id)
                     bad2 = 1;
                 q += 2;
             }
@@ -1551,17 +1558,17 @@ char *func_L39_005A12B8(int reload)
             q += n2 * 2;
         }
         {
-            Moby_5A12B8 *m;
+            LevelMobyInstance *m;
             unsigned short *table;
             int i;
 
             table = D_L39_0024C9F4 + 0x78000;
-            func_0038CB78(table, -1, 0x10000);
+            fill_words(table, -1, 0x10000);
             for (i = 0; i < n3; i++) {
                 if ((unsigned)(q[i * 2 + 1] + 0x4000) < 0x8000)
                     table[q[i * 2 + 1] + 0x4000] = q[i * 2];
             }
-            for (m = D_L39_0024BF5C; m->state != 0xFF; m++) {
+            for (m = mp_moby_instances; m->state != 0xFF; m++) {
                 if (m->h36 != 0x7F80) {
                     if ((unsigned)(m->uid + 0x4000) < 0x8000) {
                         short v = table[m->uid + 0x4000];
@@ -1577,23 +1584,23 @@ char *func_L39_005A12B8(int reload)
             }
         }
         if (bad1) {
-            if (D_L39_0024C9A4 > 0) {
-                unsigned short *e = (unsigned short *)(D_L39_0024C9A0 + 0x3A);
-                int left = D_L39_0024C9A4;
+            if (tfrag_record_count_mp > 0) {
+                unsigned short *e = (unsigned short *)(tfrag_records_mp + 0x3A);
+                int left = tfrag_record_count_mp;
 
                 do {
                     *e = 0x7F80;
                     e = (unsigned short *)((char *)e + 0x40);
                 } while (--left);
             }
-        } else if (D_L39_00268BC0.count) {
+        } else if (level_chunk_current.count) {
             int i;
 
             q = q0 + 4;
             for (i = 0; i < n1; i++) {
                 int w = q[0];
 
-                D_L39_00268BC0.bits[i] = ((w >> 3) << 8) | (1 << (w & 7));
+                level_chunk_current.bits[i] = ((w >> 3) << 8) | (1 << (w & 7));
                 q += 2;
             }
         } else {
@@ -1603,23 +1610,23 @@ char *func_L39_005A12B8(int reload)
             for (i = 0; i < n1; i++) {
                 int w = q[0];
 
-                ((Tfrag_5A12B8 *)D_L39_0024C9A0)[i].h3A = ((w >> 3) << 8) | (1 << (w & 7));
+                ((LevelTfragRecord *)tfrag_records_mp)[i].h3A = ((w >> 3) << 8) | (1 << (w & 7));
                 q += 2;
             }
         }
         if (bad2) {
-            Tie_5A12B8 *t;
+            LevelTieInstance *t;
             unsigned short *table;
             int i;
 
             table = D_L39_0024C9F4 + 0x78000;
             q = &q0[n1 * 2 + 4];
-            func_0038CB78(table, 0xFFFEFFFE, 0x8000);
+            fill_words(table, 0xFFFEFFFE, 0x8000);
             for (i = 0; i < n2; i++) {
                 if ((unsigned)q[i * 2 + 1] < 0x4000)
                     table[q[i * 2 + 1]] = q[i * 2];
             }
-            for (t = D_L39_0024C9E4; t != D_L39_0024C9E8; t++) {
+            for (t = tie_bounds; t != tie_instances_end_mp; t++) {
                 int id = t->h10;
 
                 if ((unsigned)id < 0x4000) {
@@ -1640,54 +1647,54 @@ char *func_L39_005A12B8(int reload)
             for (i = 0; i < n2; i++) {
                 int w = q[0];
 
-                D_L39_0024C9E4[i].h10 = ((w >> 3) << 8) | (1 << (w & 7));
+                tie_bounds[i].h10 = ((w >> 3) << 8) | (1 << (w & 7));
                 q += 2;
             }
         }
-        D_L39_0024BB94 = 2;
+        level_occlusion_mode = 2;
     } else {
-        Moby_5A12B8 *moby;
-        Tie_5A12B8 *tie;
+        LevelMobyInstance *moby;
+        LevelTieInstance *tie;
 
-        for (moby = D_L39_0024BF5C; moby != D_L39_0024BF64; moby++)
+        for (moby = mp_moby_instances; moby != mp_moby_instances_last; moby++)
             moby->h36 = 0x7F80;
-        for (tie = D_L39_0024C9E4; tie != D_L39_0024C9E8; tie++)
+        for (tie = tie_bounds; tie != tie_instances_end_mp; tie++)
             tie->h10 = 0x7F80;
-        if (D_L39_0024C9A4 > 0) {
-            unsigned short *e = (unsigned short *)(D_L39_0024C9A0 + 0x3A);
-            int left = D_L39_0024C9A4;
+        if (tfrag_record_count_mp > 0) {
+            unsigned short *e = (unsigned short *)(tfrag_records_mp + 0x3A);
+            int left = tfrag_record_count_mp;
 
             do {
                 *e = 0x7F80;
                 e = (unsigned short *)((char *)e + 0x40);
             } while (--left);
         }
-        D_L39_0024BB94 = 0;
-        D_L39_00268BC0.i1C = 0;
+        level_occlusion_mode = 0;
+        level_chunk_current.i1C = 0;
     }
-    if (D_L39_00242CC0 >= 2) {
+    if (mp_split_view_count >= 2) {
         int i;
 
-        for (i = 1; i < D_L39_00242CC0; i++) {
+        for (i = 1; i < mp_split_view_count; i++) {
             int j;
 
-            for (j = 0; j < D_L39_0024C9F0; j++)
-                D_L39_0024CA38[i][j].h10 = D_L39_0024CA38[0][j].h10;
+            for (j = 0; j < tie_total; j++)
+                tie_bounds_views[i][j].h10 = tie_bounds_views[0][j].h10;
         }
     }
-    func_00387EF0();
-    func_L39_0057B610();
-    func_L39_0057B1C0();
-    func_L01_004606A8(0);
-    func_L39_005FF5E8();
-    func_L01_004574E0();
-    func_L01_004126C8();
-    D_L39_0024C040 = 0;
+    reset_draw_queues();
+    cameras_level_init_mp();
+    camera_update_all_mp();
+    pad_history_clear(0);
+    projectile_fx_init_mp();
+    entity_slots_reset();
+    font_color_codes_on_level();
+    rocket_moby_list_mp = 0;
     {
         int i;
 
         for (i = 7; i >= 0; i--)
-            D_L39_00293F38[i].h0 = 0;
+            player_mine_lists_mp[i].h0 = 0;
     }
     D_L39_002431F8 = 0xE0;
     D_L39_00243200 = 0xE0;
@@ -1697,10 +1704,10 @@ char *func_L39_005A12B8(int reload)
     D_L39_00294338[0] = 0;
     D_L39_0024C080 = 0;
     D_L39_0024C0C0 = 0;
-    D_L39_0024112C = 0;
+    frame_count_mp = 0;
     D_L39_0024BC34 = 0;
-    func_L01_003F5498(0, 7.0f);
-    switch (D_L39_002412DC) {
+    screen_fade_in_start(0, 7.0f);
+    switch (current_level_mp) {
     case 2:
     case 5:
     case 6:

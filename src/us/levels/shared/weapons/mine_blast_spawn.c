@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L32_003B8498 (src/levels/shared/L32_003B8498.c) */
 /* localdecomp:start func_L32_003B6A10 */
@@ -20,7 +21,7 @@ typedef struct {
     u8 fBC;
     u8 fBD;
     u8 fBE;
-} P_003B8498;
+} MineBlastVars;
 
 typedef struct {
     char pad0[0x10];
@@ -31,23 +32,23 @@ typedef struct {
     char pad31;
     s16 f32;
     char pad34[0x34];
-    P_003B8498 *f68;
-} O_003B8498;
+    MineBlastVars *f68;
+} MineBlastMoby;
 
 extern u8 *func_003BCFB0(s32, s32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Spawns a class 0x1C9E moby at the given place and stores its parameters in the vars; with a
  * direction argument it normalises it with vec_set_length and sets mode 1, otherwise it zeroes it
  * and stores two shorts; sets state 0 and returns it. */
-O_003B8498 *func_L32_003B6A10(V4_003B8498 *pos, s32 a1, u8 a2, u8 a3, s16 a4, s16 a5, void *a6,
+MineBlastMoby *mine_blast_spawn_us(V4_003B8498 *pos, s32 a1, u8 a2, u8 a3, s16 a4, s16 a5, void *a6,
                               f32 f0, f32 f1, f32 f2, f32 f3) {
-    O_003B8498 *o;
-    P_003B8498 *p;
+    MineBlastMoby *o;
+    MineBlastVars *p;
     s32 w = 105;
 
-    o = (O_003B8498 *)func_003BCFB0(0x1C9E, 0xC0);
+    o = (MineBlastMoby *)func_003BCFB0(0x1C9E, 0xC0);
     if (o == 0) {
         return 0;
     }
@@ -75,7 +76,7 @@ O_003B8498 *func_L32_003B6A10(V4_003B8498 *pos, s32 a1, u8 a2, u8 a3, s16 a4, s1
         p->fAC = a4;
         p->fAE = a5;
     }
-    func_L01_00441FB8(o, 0, -1);
+    moby_set_state(o, 0, -1);
     return o;
 }
 /* localdecomp:end func_L32_003B6A10 */

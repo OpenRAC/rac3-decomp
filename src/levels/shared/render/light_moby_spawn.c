@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
@@ -9,23 +11,23 @@ typedef union {
 typedef int s128 __attribute__((mode(TI)));
 
 /* declared by functions of L01_003002A8.c, which this file was cut from */
-extern u8 *func_003C24B0(s32, s32);
-extern f32 func_00382538(void);
-extern void func_003C7C38(u8 *);
-extern void func_L01_0043B9E8(u8 *, s32, s32, s32);
-extern void func_003C2880(u8 *);
+extern u8 *moby_spawn(s32, s32);
+extern f32 rand_angle(void);
+extern void moby_update_bounds(u8 *);
+extern void moby_set_colour(u8 *, s32, s32, s32);
+extern void moby_remove(u8 *);
 
 /* localdecomp:start func_L01_003006C0 */
-extern u8 *func_003C24B0(s32, s32);
-extern void func_L01_0044A7D0(u8 *);
-extern void func_003C7C38(u8 *);
+extern u8 *moby_spawn(s32, s32);
+extern void moby_lights_from_hero(u8 *);
+extern void moby_update_bounds(u8 *);
 /* Spawns a light moby (class 0x27F) at pos, copying its settings (radius and color animation,
    timings and flags) from template_data. It follows parent, offset by the vector in offset, or
    by the template's own when offset is 0. Returns the moby, or 0 when none is free. */
-u8 *func_L01_003006C0(u8 *template_data, u128_t *position, s32 parent, u128_t *offset) {
+u8 *light_moby_spawn(u8 *template_data, u128_t *position, s32 parent, u128_t *offset) {
     u8 *moby;
     u8 *pvars;
-    moby = func_003C24B0(639, 128);
+    moby = moby_spawn(639, 128);
     if (moby != 0) {
         moby[48] = 255;
         moby[49] = 1;
@@ -73,8 +75,8 @@ u8 *func_L01_003006C0(u8 *template_data, u128_t *position, s32 parent, u128_t *o
         *(s32 *)(pvars + 76) = *(s32 *)(template_data + 56);
         pvars[28] = template_data[73];
         *(s32 *)(pvars + 100) = -1;
-        func_003C7C38(moby);
-        func_L01_0044A7D0(moby);
+        moby_update_bounds(moby);
+        moby_lights_from_hero(moby);
     }
     return moby;
 }

@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_003B8770 (src/levels/03_starship_phoenix/L03_003B8570.c) */
 typedef struct { float x,y,z,w; } V87c;
 extern s32 func_00388398(s32 *);
 extern f32 func_0037E250(f32, f32);
-extern void func_L03_003AFB08(u8 *);
+extern void crew_member_look_at(u8 *);
 
 /* localdecomp:start func_L03_003AFB08 */
 typedef int u128_t __attribute__((mode(TI)));
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 func_00388800(void *, void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389468(f32, f32);
@@ -19,12 +21,12 @@ extern f32 func_00389380(f32, f32);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_003887A0(void *);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
 /* Aims a moby's head: picks a target (hero when close and in front, else a stored or random point),
  * computes yaw and pitch clamped to 70 and 30 degrees, and drives two joint layers with
  * joint_layer_drive. */
-void func_L03_003AFB08(u8 *s) {
+void crew_member_look_at(u8 *s) {
     u8 *t = *(u8 **)(s + 0x68);
     f32 k1 = 0.02f;
     f32 k2 = 0.3f;
@@ -44,11 +46,11 @@ void func_L03_003AFB08(u8 *s) {
     } else if (*(s32 *)(t + 0x124)) {
         __asm__("lqc2 $vf2, %0\n\tlqc2 $vf1, %1" : : "m"(*(V87c *)(s+0x10)), "m"(*(V87c *)(t+0x100)) : "vf1","vf2");
     } else {
-        if (func_00388800(s + 0x10, D_001A4BE0 + 0x80) < 8.0f) {
-            h = D_001A4BE0;
+        if (func_00388800(s + 0x10, hero_us + 0x80) < 8.0f) {
+            h = hero_us;
             ang = func_00388A28(*(f32 *)(h + 0xE0) - *(f32 *)(s + 0x10), *(f32 *)(h + 0xE4) - *(f32 *)(s + 0x14));
             if (func_00389468(*(f32 *)(s + 0xF8), ang) < 1.5707964f) {
-                if (func_00388770(D_001A4BE0 + 0x110) > 0.01f) {
+                if (func_00388770(hero_us + 0x110) > 0.01f) {
                     *(s32 *)(t + 0x114) = 120;
                 } else {
                     func_00388398((s32 *)(t + 0x114));
@@ -58,7 +60,7 @@ void func_L03_003AFB08(u8 *s) {
         }
         if (*(s32 *)(t + 0x114) != 0) {
             *(s32 *)(t + 0x114) = 0;
-            *(u128_t *)(t + 0x100) = *(u128_t *)(D_001A4BE0 + 0xE0);
+            *(u128_t *)(t + 0x100) = *(u128_t *)(hero_us + 0xE0);
         }
     timer:
         if (func_00388398((s32 *)(t + 0x118))) {
@@ -70,7 +72,7 @@ void func_L03_003AFB08(u8 *s) {
         }
         if (*(s32 *)(t + 0x114) != 0) {
             k1 = 0.04f;
-            *(u128_t *)tgt = *(u128_t *)(D_001A4BE0 + 0xE0);
+            *(u128_t *)tgt = *(u128_t *)(hero_us + 0xE0);
         } else {
             *(u128_t *)tgt = *(u128_t *)(t + 0x100);
         }
@@ -90,7 +92,7 @@ clamp:
         *(f32 *)(t + 0x68) = yaw * 0.8f;
         *(f32 *)(t + 0xE8) = yaw * 0.2f;
         *(f32 *)(t + 0x64) = pitch;
-    func_L01_0044B5C8(s, t, 0, k1, k2);
-    func_L01_0044B5C8(s, t + 0x80, 1, k1, k2);
+    joint_layer_drive(s, t, 0, k1, k2);
+    joint_layer_drive(s, t + 0x80, 1, k1, k2);
 }
 /* localdecomp:end func_L03_003AFB08 */

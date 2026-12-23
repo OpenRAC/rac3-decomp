@@ -1,25 +1,27 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L39_00644878. */
 /* localdecomp:start func_L39_00642048 */
 typedef int u128_00644878 __attribute__((mode(TI)));
 
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 extern void func_00388E58(void *, void *);
-extern void func_L01_00445CD8(void *);
+extern void mat3_normalize_columns(void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_003BF360(void *, void *);
-extern f32 func_L39_00641FF0(void *a0, f32 *a, f32 *b);
+extern f32 matrix3_difference_sum(void *a0, f32 *a, f32 *b);
 
 typedef struct {
     u128_00644878 row[3];
-} M_00644878;
+} HandOrientationMatrix;
 
 typedef struct {
     u8 pad0[0x2040];
-    M_00644878 ring[16];
-} G_00644878;
+    HandOrientationMatrix ring[16];
+} HeroHandHistoryView;
 
 void func_L39_00642048(u8 *g, u8 *a1, void *a2, s32 a3)
 {
@@ -36,7 +38,7 @@ void func_L39_00642048(u8 *g, u8 *a1, void *a2, s32 a3)
     long t;
 
     func_00388E58(g + 0x2040 + *(s32 *)(g + 0x2350) * 0x30, a2);
-    func_L01_00445CD8(g + 0x2040 + *(s32 *)(g + 0x2350) * 0x30);
+    mat3_normalize_columns(g + 0x2040 + *(s32 *)(g + 0x2350) * 0x30);
     *(s32 *)(g + 0x2350) = (*(s32 *)(g + 0x2350) + 1) % 16;
     *(s32 *)(g + 0x2354) += 1;
     if (*(s32 *)(g + 0x2354) > 16) {
@@ -61,7 +63,7 @@ void func_L39_00642048(u8 *g, u8 *a1, void *a2, s32 a3)
         kk = ((s32)p - nn) & 7;
         b = (u8 *)buf;
         for (q = 0; q < 40; q += 5) {
-            *b++ = D_L39_004998A0[m + ((kk + q) & 7) * 255];
+            *b++ = hero_value_decode_table_us[m + ((kk + q) & 7) * 255];
         }
         buf[0] ^= (u32)p;
         buf[1] ^= buf[0];
@@ -95,7 +97,7 @@ void func_L39_00642048(u8 *g, u8 *a1, void *a2, s32 a3)
         for (j = 0; j < n; j++) {
             if (i != j) {
                 s32 r2 = (*(s32 *)(g + 0x2350) + 15 - j) % 16;
-                score[i] += func_L39_00641FF0(g, (f32 *)&((G_00644878 *)g)->ring[r], (f32 *)&((G_00644878 *)g)->ring[r2]);
+                score[i] += matrix3_difference_sum(g, (f32 *)&((HeroHandHistoryView *)g)->ring[r], (f32 *)&((HeroHandHistoryView *)g)->ring[r2]);
             }
         }
     }
@@ -116,7 +118,7 @@ void func_L39_00642048(u8 *g, u8 *a1, void *a2, s32 a3)
             s32 r = (*(s32 *)(g + 0x2350) + 15 - i) % 16;
             cnt++;
             for (j = 0; j < 3; j++) {
-                vec_add_ab(&acc[j], &acc[j], &((G_00644878 *)g)->ring[r].row[j]);
+                vec_add_ab(&acc[j], &acc[j], &((HeroHandHistoryView *)g)->ring[r].row[j]);
             }
         }
     }

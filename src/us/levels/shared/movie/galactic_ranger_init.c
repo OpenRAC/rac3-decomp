@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003CA6D8 (src/levels/shared/L01_003C8DE8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -8,8 +10,8 @@ typedef struct {
     u8 unk31;
     u8 pad32[2];
     u16 unk34;
-} M3C7568;
-extern void func_L01_00441FB8(M3C7568 *, s32, s32);
+} CutsceneHiddenMoby;
+extern void moby_set_state(CutsceneHiddenMoby *, s32, s32);
 #include "vu0.h"
 #define U8(p, o) (*(u8 *)((u8 *)(p) + (o)))
 #define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
@@ -18,8 +20,8 @@ extern void func_L01_00441FB8(M3C7568 *, s32, s32);
 #define F32(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define Q128(p, o) (*(vu0_q *)((u8 *)(p) + (o)))
-extern s32 D_001D545C;
-extern void func_L01_00441FB8(M3C7568 *, s32, s32);
+extern s32 level_current_us;
+extern void moby_set_state(CutsceneHiddenMoby *, s32, s32);
 #undef U8
 #undef U16
 #undef S16
@@ -27,8 +29,8 @@ extern void func_L01_00441FB8(M3C7568 *, s32, s32);
 #undef F32
 #undef PTR
 #undef Q128
-extern s32 func_L01_003C8E40(u8 *, u8 *);
-extern void func_L01_00441FB8(M3C7568 *, s32, s32);
+extern s32 galactic_ranger_init_us(u8 *, u8 *);
+extern void moby_set_state(CutsceneHiddenMoby *, s32, s32);
 
 /* localdecomp:start func_L01_003C8E40 */
 typedef int u128_3CA6D8 __attribute__((mode(TI)));
@@ -40,23 +42,23 @@ typedef struct {
     u8 b118, b119; u8 pad11A[0x28]; u8 b142, b143; u8 pad144[3]; u8 b147, b148, b149, b14A, b14B; u8 pad14C[0x44];
     f32 f190, f194, f198, f19C, f1A0; u8 pad1A4[0x18]; f32 f1BC, f1C0, f1C4; u8 pad1C8[0x2E8];
     u128_3CA6D8 q4B0, q4C0; u8 pad4D0[0x80]; s32 w550;
-} Vars_3CA6D8;
-typedef struct { u8 pad0[0x7A]; s16 h7A; } Other_3CA6D8;
-typedef struct { u8 pad0[0x10]; s32 w10; u8 pad14[0x30]; u16 h44; } Owner_3CA6D8;
-extern s32 D_001D545C;
-extern f32 D_L01_001DAA70;
-extern u8 D_0014275B[];
-extern f32 D_L01_002F1550[];
-extern s32 func_L01_00417EA0(void);
+} GalacticRangerVars;
+typedef struct { u8 pad0[0x7A]; s16 h7A; } GalacticRangerSpawnerVars;
+typedef struct { u8 pad0[0x10]; s32 w10; u8 pad14[0x30]; u16 h44; } GalacticRangerClassData;
+extern s32 level_current_us;
+extern f32 challenge_health_scale_alt_us;
+extern u8 annihilation_alt_scale_flag_us[];
+extern f32 challenge_health_scales_us[];
+extern s32 challenge_mode_active(void);
 extern void func_00388440(void *, s32, s32);
-extern void func_L01_00452E70(void *, void *);
+extern void moby_follow_parent(void *, void *);
 extern u8 *func_003BCFB0(s32, s32);
 extern void func_003C26C8(void *);
 
-s32 func_L01_003C8E40(u8 *self, u8 *other) {
-    Vars_3CA6D8 *s0;
-    Owner_3CA6D8 *o;
-    Other_3CA6D8 *t4;
+s32 galactic_ranger_init_us(u8 *self, u8 *other) {
+    GalacticRangerVars *s0;
+    GalacticRangerClassData *o;
+    GalacticRangerSpawnerVars *t4;
     s32 a1;
     s32 a;
     f32 f20;
@@ -69,11 +71,11 @@ s32 func_L01_003C8E40(u8 *self, u8 *other) {
     if (self[0x20] >= 2 || self == 0) {
         return 0;
     }
-    t4 = *(Other_3CA6D8 **)(other + 0x68);
+    t4 = *(GalacticRangerSpawnerVars **)(other + 0x68);
     fl = *(u16 *)(self + 0x34) & 0xFFBC;
-    o = *(Owner_3CA6D8 **)(self + 0x24);
+    o = *(GalacticRangerClassData **)(self + 0x24);
     *(u16 *)(self + 0x34) = fl;
-    s0 = *(Vars_3CA6D8 **)(self + 0x68);
+    s0 = *(GalacticRangerVars **)(self + 0x68);
     *(u16 *)(self + 0x34) = fl | (o->h44 & 0x1000);
     *(s32 *)(self + 0x98) = o->w10;
     s0->h108 = 0;
@@ -107,7 +109,7 @@ s32 func_L01_003C8E40(u8 *self, u8 *other) {
     s0->f1C0 = 3.1415927f;
     s0->f1BC = 0.00272222236f;
     s0->f1C4 = 2.0f;
-    if (D_001D545C == 4) {
+    if (level_current_us == 4) {
         a = *(s16 *)(self + 0xB2);
         if (a == 0x20 || (u16)(*(u16 *)(self + 0xB2) - 0x22B) < 7 || a == 0x4ED) {
             s0->f190 = 0.78f;
@@ -120,15 +122,15 @@ s32 func_L01_003C8E40(u8 *self, u8 *other) {
     a1 = t4->h7A;
     if (a1 != -1) {
         f20 = (f32)a1;
-        if (func_L01_00417EA0() != 0) {
-            v = (s32)(f20 * ((D_001D545C == 7 && D_0014275B[0] != 0) ? D_L01_001DAA70 : D_L01_002F1550[D_001D545C]));
+        if (challenge_mode_active() != 0) {
+            v = (s32)(f20 * ((level_current_us == 7 && annihilation_alt_scale_flag_us[0] != 0) ? challenge_health_scale_alt_us : challenge_health_scales_us[level_current_us]));
         } else {
             v = (s32)f20;
         }
         s0->h34 = v;
     } else if (s0->h34 == 0 || s0->f30 <= 0.0f) {
-        if (func_L01_00417EA0() != 0) {
-            s0->h34 = (s32)(((D_001D545C == 7 && D_0014275B[0] != 0) ? D_L01_001DAA70 : D_L01_002F1550[D_001D545C]) * 30.0f);
+        if (challenge_mode_active() != 0) {
+            s0->h34 = (s32)(((level_current_us == 7 && annihilation_alt_scale_flag_us[0] != 0) ? challenge_health_scale_alt_us : challenge_health_scales_us[level_current_us]) * 30.0f);
         } else {
             s0->h34 = 0x1E;
         }
@@ -142,9 +144,9 @@ s32 func_L01_003C8E40(u8 *self, u8 *other) {
     if (s0->w550 == 0) {
         u8 *p = func_003BCFB0(0x19C1, 0x80);
         s0->w550 = (s32)p;
-        func_L01_00452E70(p, self);
+        moby_follow_parent(p, self);
     }
-    ((void (*)(u8 *, s32, s32))func_L01_00441FB8)(self, 2, -1);
+    ((void (*)(u8 *, s32, s32))moby_set_state)(self, 2, -1);
     func_003C26C8(self);
     return 1;
 }

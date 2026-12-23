@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0066CB78 */
 typedef union {
     u8 b[8];
     u32 w[2];
-} U_0066CB78;
-typedef struct { s32 f0; s32 f4; } O_0066CB78;
-typedef struct { u8 p0[0x19E4]; u8 b19E4; u8 p19E5[0x2558 - 0x19E5]; O_0066CB78 *f2558; } P_0066CB78;
-extern P_0066CB78 *D_L39_0024CE20[] __attribute__((section(".sdata")));
-extern u8 D_L39_004997E0[];
+} ElectDecodeBuf;
+typedef struct { s32 f0; s32 f4; } ElectClientLink;
+typedef struct { u8 p0[0x19E4]; u8 b19E4; u8 p19E5[0x2558 - 0x19E5]; ElectClientLink *f2558; } ElectPlayer;
+extern ElectPlayer *mp_player_objects[] __attribute__((section(".sdata")));
+extern u8 hero_value_decode_table[];
 
 /* Reads the encrypted 32-bit value whose index byte is at q: gathers 8 table bytes chosen by the
    index and address, XORs them with the address and returns the second word, or 0 when the index
    is 0. */
 static __inline__ u32 Dec_0066CB78(u8 *q) {
-    U_0066CB78 buf;
+    ElectDecodeBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -31,7 +33,7 @@ static __inline__ u32 Dec_0066CB78(u8 *q) {
     m = n + 1;
     out = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *out++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *out++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -48,7 +50,7 @@ static __inline__ s32 DecEq_0066CB78(u8 *q, s32 value) {
 /* Picks the client that decides a guber's controller: counts the players with a connected client
    and whose encrypted state is not 0x92, then takes the one at the UID's index modulo that count
    and returns its client index. */
-s32 func_L39_0066CB78(void *guber) {
+s32 guber_type7_elect_client(void *guber) {
     u32 uid;
     u32 pick;
     s32 seen = -1;
@@ -62,7 +64,7 @@ s32 func_L39_0066CB78(void *guber) {
         pick += uid >> 28;
     }
     for (i = 0; i < 8; i++) {
-        P_0066CB78 *p = D_L39_0024CE20[i];
+        ElectPlayer *p = mp_player_objects[i];
         if (p != 0) {
             if ((eligible = !DecEq_0066CB78(&p->b19E4, 0x92) && p->f2558 != 0 && p->f2558->f4 != 0)) {
                 count++;
@@ -71,7 +73,7 @@ s32 func_L39_0066CB78(void *guber) {
     }
     pick = pick % count;
     for (i = 0; i < 8; i++) {
-        P_0066CB78 *p = D_L39_0024CE20[i];
+        ElectPlayer *p = mp_player_objects[i];
         if (p != 0) {
             if ((eligible = !DecEq_0066CB78(&p->b19E4, 0x92) && p->f2558 != 0 && p->f2558->f4 != 0)) {
                 seen++;
@@ -81,6 +83,6 @@ s32 func_L39_0066CB78(void *guber) {
             }
         }
     }
-    return D_L39_0024CE20[i]->f2558->f0;
+    return mp_player_objects[i]->f2558->f0;
 }
 /* localdecomp:end func_L39_0066CB78 */

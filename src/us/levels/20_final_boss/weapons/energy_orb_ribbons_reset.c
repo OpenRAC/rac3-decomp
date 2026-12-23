@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003F2918 (src/levels/20_final_boss/L20_003F1A78.c) */
 #include "vu0.h"
@@ -6,10 +8,10 @@
 extern s32 func_0037E1D8(s32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern s32 func_0037E1D8(s32);
 extern vu0_v4 D_L20_001E2E00_003F0878;
-extern void func_L01_00440A88(void *, f32, f32);
+extern void vec_random_direction_length(void *, f32, f32);
 
 /* localdecomp:start func_L20_003F0878 */
 /* from func_L20_003CE4F8 (same level) */
@@ -64,17 +66,17 @@ extern f32 func_0037E250(f32, f32);
 extern f32 func_00388800(void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_003888F0(void *, void *, void *);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_0037E2A8(void);
 extern void func_00388BF0(void *, void *);
 extern s32 func_0037E1D8(s32);
-extern s32 func_L01_0045FEC8(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 static __inline__ void copy_003F2918(vu0_v4 *d, vu0_v4 *s) {
     *d = *s;
 }
 
-void func_L20_003F0878(void *arg) {
+void energy_orb_ribbons_reset(void *arg) {
     u8 *obj = arg;
     vu0_v4 a[32];
     vu0_v4 b[32];
@@ -99,8 +101,8 @@ void func_L20_003F0878(void *arg) {
                 qzero(&a[i]);
                 qzero(&b[i]);
             } else {
-                func_L01_00440A88(&a[i], 0.0f, D_L20_001DF410_003F0878);
-                func_L01_00440A88(&b[i], 0.0f, D_L20_001DF414_003F0878 * 0.016666668f);
+                vec_random_direction_length(&a[i], 0.0f, D_L20_001DF410_003F0878);
+                vec_random_direction_length(&b[i], 0.0f, D_L20_001DF414_003F0878 * 0.016666668f);
             }
             a[i].w = 1.0f;
             a[i].y += f;
@@ -150,15 +152,15 @@ void func_L20_003F0878(void *arg) {
             s32 n;
             s32 j;
 
-            func_L01_00440A88(&t0, D_L20_001DF410_003F0878, D_L20_001DF410_003F0878);
+            vec_random_direction_length(&t0, D_L20_001DF410_003F0878, D_L20_001DF410_003F0878);
             n = (s32)func_0037E250((f32)k * 6.0f, (f32)(k + 1) * 6.0f) + 4;
             v->idx[k] = n;
             copy_003F2918(&v->r[0].grid[0][k], &v->r[0].p[n]);
             copy_003F2918(&v->r[0].gvel[0][k], &v->r[0].q[n]);
             for (j = 1; j < 4; j++) {
                 vu0_v4 t1;
-                func_L01_00440A88(&t1, 0.1f, 0.1f);
-                func_L01_00440A88(&v->r[0].gvel[j][k], 0.0f, D_L20_001DF414_003F0878 * 0.016666668f);
+                vec_random_direction_length(&t1, 0.1f, 0.1f);
+                vec_random_direction_length(&v->r[0].gvel[j][k], 0.0f, D_L20_001DF414_003F0878 * 0.016666668f);
                 vec_add_ab(&v->r[0].grid[j][k], &v->r[0].grid[j - 1][k], &t0);
                 vec_add_ab(&v->r[0].grid[j][k], &v->r[0].grid[j][k], &t1);
             }
@@ -173,15 +175,15 @@ void func_L20_003F0878(void *arg) {
             s32 n;
             s32 j;
 
-            func_L01_00440A88(&t0, D_L20_001DF410_003F0878, D_L20_001DF410_003F0878);
+            vec_random_direction_length(&t0, D_L20_001DF410_003F0878, D_L20_001DF410_003F0878);
             n = (s32)func_0037E250((f32)k * 6.0f, (f32)(k + 1) * 6.0f) + 4;
             v->idx[k] = n;
             copy_003F2918(&v->r[1].grid[0][k], &v->r[1].p[n]);
             copy_003F2918(&v->r[1].gvel[0][k], &v->r[1].q[n]);
             for (j = 1; j < 4; j++) {
                 vu0_v4 t1;
-                func_L01_00440A88(&t1, 0.1f, 0.1f);
-                func_L01_00440A88(&v->r[1].gvel[j][k], 0.0f, D_L20_001DF414_003F0878 * 0.016666668f);
+                vec_random_direction_length(&t1, 0.1f, 0.1f);
+                vec_random_direction_length(&v->r[1].gvel[j][k], 0.0f, D_L20_001DF414_003F0878 * 0.016666668f);
                 vec_add_ab(&v->r[1].grid[j][k], &v->r[1].grid[j - 1][k], &t0);
                 vec_add_ab(&v->r[1].grid[j][k], &v->r[1].grid[j][k], &t1);
             }
@@ -198,7 +200,7 @@ void func_L20_003F0878(void *arg) {
 
             v->r[0].ang[2] = ((M_003F2918 *)obj)->rot[2];
             v->r[0].ang[1] = ((M_003F2918 *)obj)->rot[1];
-            v->r[0].ang[1] += func_L01_00440918(0.0f, 30.0f) * 0.017453292f;
+            v->r[0].ang[1] += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
             v->r[0].ang[0] = func_0037E2A8();
             func_00388BF0(m, v->r[0].ang);
             copy_003F2918(&m[3], &((M_003F2918 *)obj)->pos);
@@ -212,7 +214,7 @@ void func_L20_003F0878(void *arg) {
                     copy_003F2918(&vel, &v->r[0].q[i]);
                     vel.w = D_L20_001DF428_003F0878;
                     c = func_0037E1D8(2) ? D_L20_001DF430_003F0878 : D_L20_001DF434_003F0878;
-                    func_L01_0045FEC8(&out, &vel, &vel, D_L20_001DF41C_003F0878, D_L20_001DF420_003F0878, i >> 1, 0xF,
+                    particle_spawn_three_phase(&out, &vel, &vel, D_L20_001DF41C_003F0878, D_L20_001DF420_003F0878, i >> 1, 0xF,
                         (func_0037E1D8(10) + 20), c);
                 }
             }
@@ -226,7 +228,7 @@ void func_L20_003F0878(void *arg) {
                     copy_003F2918(&vel, &v->r[0].gvel[3][i]);
                     vel.w = D_L20_001DF428_003F0878;
                     c = func_0037E1D8(2) ? D_L20_001DF430_003F0878 : D_L20_001DF434_003F0878;
-                    func_L01_0045FEC8(&out, &vel, &vel, D_L20_001DF41C_003F0878, D_L20_001DF420_003F0878, v->idx[i] >> 1, 0xF,
+                    particle_spawn_three_phase(&out, &vel, &vel, D_L20_001DF41C_003F0878, D_L20_001DF420_003F0878, v->idx[i] >> 1, 0xF,
                         (func_0037E1D8(10) + 20), D_L20_001DF434_003F0878);
                 }
             }
@@ -242,7 +244,7 @@ void func_L20_003F0878(void *arg) {
 
             v->r[1].ang[2] = ((M_003F2918 *)obj)->rot[2];
             v->r[1].ang[1] = ((M_003F2918 *)obj)->rot[1];
-            v->r[1].ang[1] += func_L01_00440918(0.0f, 30.0f) * 0.017453292f;
+            v->r[1].ang[1] += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
             v->r[1].ang[0] = func_0037E2A8();
             func_00388BF0(m, v->r[1].ang);
             copy_003F2918(&m[3], &((M_003F2918 *)obj)->pos);
@@ -256,7 +258,7 @@ void func_L20_003F0878(void *arg) {
                     copy_003F2918(&vel, &v->r[1].q[i]);
                     vel.w = D_L20_001DF428_003F0878;
                     c = func_0037E1D8(2) ? D_L20_001DF430_003F0878 : D_L20_001DF434_003F0878;
-                    func_L01_0045FEC8(&out, &vel, &vel, D_L20_001DF41C_003F0878, D_L20_001DF420_003F0878, i >> 1, 0xF,
+                    particle_spawn_three_phase(&out, &vel, &vel, D_L20_001DF41C_003F0878, D_L20_001DF420_003F0878, i >> 1, 0xF,
                         (func_0037E1D8(10) + 20), c);
                 }
             }
@@ -270,7 +272,7 @@ void func_L20_003F0878(void *arg) {
                     copy_003F2918(&vel, &v->r[1].gvel[3][i]);
                     vel.w = D_L20_001DF428_003F0878;
                     c = func_0037E1D8(2) ? D_L20_001DF430_003F0878 : D_L20_001DF434_003F0878;
-                    func_L01_0045FEC8(&out, &vel, &vel, D_L20_001DF41C_003F0878, D_L20_001DF420_003F0878, v->idx[i] >> 1, 0xF,
+                    particle_spawn_three_phase(&out, &vel, &vel, D_L20_001DF41C_003F0878, D_L20_001DF420_003F0878, v->idx[i] >> 1, 0xF,
                         (func_0037E1D8(10) + 20), D_L20_001DF434_003F0878);
                 }
             }

@@ -48,7 +48,7 @@ struct Moby {
     f32 anim_speed;                /* 0x048: Animation speed: advances speed x sequence rate a tick; 1 from moby_init, a b... */
     f32 anim_step;                 /* 0x04C: [PAL] Keyframe step, as hero +0xC04 for the hero; live, 0 holds the pose */
     void *anim_layer;             /* 0x050: Animation layer link (moby_anim_layer_new; 16 layers of 0x40 bytes at 0x1F47C0) */
-    void *joint_layers;            /* 0x054: Joint layers listed from here (joint_layer_drive hooks 0x80-byte layers on po... */
+    void *first_joint_layer;            /* 0x054: Joint layers listed from here (joint_layer_drive hooks 0x80-byte layers on po... */
     void *prev_keyframe;           /* 0x058: Previous keyframe, pointing into the sequence's frames (moby_anim_keys) */
     void *cur_keyframe;            /* 0x05C: Current keyframe (moby_anim_keys) */
     u8 anim_flags;                 /* 0x060: Bit 0 set on a keyframe step, bit 1 (0x02) on the frame the sequence wraps */

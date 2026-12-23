@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_005075D8 (src/levels/shared/L01_005063E8.c) */
 typedef struct {
@@ -7,12 +9,12 @@ typedef struct {
     s32 pressed;                    
     u8 pad1A8[0x1B8 - 0x1A8];
     s32 released;                   
-} Pad_5075D8;
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern Pad_5075D8 *D_001D52FC;
-extern u8 D_001A4BE0[];
+} HeroPad;
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern HeroPad *hero_pad_us;
+extern u8 hero_us[];
 
 /* localdecomp:start func_L01_00503668 */
 typedef struct {
@@ -24,18 +26,18 @@ typedef struct {
     s16 quick_switch_tap[2];
     u8 pad2884[0x28C0 - 0x2884];
     u8 quick_switch_request; /* taken by hero_quick_switch */
-} Hero_5075D8;
-extern u8 D_001A4BE0[];
-extern Pad_5075D8 *D_001D52FC;
-extern s32 D_L01_002D1630[];
-extern s32 D_L01_002E5F70[];
+} HeroQuickSwitchButton;
+extern u8 hero_us[];
+extern HeroPad *hero_pad_us;
+extern s32 message_slots_us[];
+extern s32 help_state_us[];
 extern void func_003883C8(void *a0);
-extern void func_L01_0041FD00(void);
+extern void quick_select_tap_set(void);
 
 /* hero_quick_switch_button: Triangle pressed opens a 20-frame window; released inside it, asks for a quick switch */
-void func_L01_00503668(void) {
-    s16 *tap = ((Hero_5075D8 *)D_001A4BE0)->quick_switch_tap;
-    Hero_5075D8 *hero = (Hero_5075D8 *)D_001A4BE0;
+void hero_quick_switch_button_us(void) {
+    s16 *tap = ((HeroQuickSwitchButton *)hero_us)->quick_switch_tap;
+    HeroQuickSwitchButton *hero = (HeroQuickSwitchButton *)hero_us;
     s32 state;
 
     func_003883C8(&tap[0]);
@@ -47,18 +49,18 @@ void func_L01_00503668(void) {
     if (hero->no_firing != 0) {
         return;
     }
-    if (D_L01_002D1630[0] != 0) {
+    if (message_slots_us[0] != 0) {
         return;
     }
-    if (D_L01_002E5F70[0] != 0 || D_L01_002E5F70[9] != -1) {
+    if (help_state_us[0] != 0 || help_state_us[9] != -1) {
         return;
     }
-    if (D_001D52FC->pressed & 0x10) {
+    if (hero_pad_us->pressed & 0x10) {
         hero->quick_switch_tap[0] = 20; /* frames */
     }
-    if (hero->quick_switch_tap[0] != 0 && (D_001D52FC->released & 0x10)) {
+    if (hero->quick_switch_tap[0] != 0 && (hero_pad_us->released & 0x10)) {
         hero->quick_switch_request = 1;
-        func_L01_0041FD00();
+        quick_select_tap_set();
         if (hero->quick_switch_tap[1] == 0) {
             hero->quick_switch_tap[1] = 20;
         }

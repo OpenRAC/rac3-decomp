@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_23.h"
+#include "names/us/levels/shared.h"
 
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
 typedef struct {
@@ -7,41 +9,41 @@ typedef struct {
     u8 pad11C[0x300 - 0x11C]; s32 w300; u8 pad304[0x310 - 0x304]; s32 w310; u8 a314[0x10];
     f32 f324; f32 f328; u8 pad32C[0x334 - 0x32C]; s32 w334; u8 pad338[8]; s32 w340; f32 f344;
     u8 pad348[8]; u8 a350[0x28]; f32 f378; u8 pad37C[0x39C - 0x37C]; f32 f39C;
-} V_3B3BB8;
+} HolostarBossMoveVars;
 typedef struct {
-    u8 pad0[0x10]; V4 pos; u8 pad20[0x48]; V_3B3BB8 *vars; u8 pad6C[0xF4 - 0x6C]; s32 wF4;
-} M_3B3BB8;
+    u8 pad0[0x10]; V4 pos; u8 pad20[0x48]; HolostarBossMoveVars *vars; u8 pad6C[0xF4 - 0x6C]; s32 wF4;
+} HolostarBossMoby;
 
 /* localdecomp:start func_L23_003B22B0 */
 extern f32 D_L23_001DE328_003B22B0[] __attribute__((section(".sdata")));
 __asm__(".extern D_L23_001DE328_003B22B0, 4");
 extern f32 D_L23_001DE338_003B22B0[] __attribute__((section(".sdata")));
 __asm__(".extern D_L23_001DE338_003B22B0, 4");
-extern f32 D_L23_001DE348[] __attribute__((section(".sdata")));
+extern f32 holostar_boss_turn_speeds_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L23_001DE348, 4");
-extern f32 D_L23_001DE358[] __attribute__((section(".sdata")));
+extern f32 holostar_boss_turn_accelerations_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L23_001DE358, 4");
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
 extern f32 func_003BEC60(f32 *, void *, f32, f32, f32, f32);
-extern s32 func_L23_003B25A0(u8 *, s32, f32 *, void *, void *, s32);
-extern void func_L01_00457590(void *, void *, f32);
-extern s32 func_L01_00458A08(void *, f32);
-extern f32 func_L01_0040C040(void *a, void *b);
-extern void func_L01_00457708(void *, f32);
-extern void func_L01_00457440(void *, void *);
+extern s32 holostar_boss_pick_path_goal(u8 *, s32, f32 *, void *, void *, s32);
+extern void walker_step(void *, void *, f32);
+extern s32 walker_turn_towards(void *, f32);
+extern f32 dist2_xy(void *a, void *b);
+extern void walker_step_in_place_yaw(void *, f32);
+extern void walker_step_facing_point(void *, void *);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
 extern f32 func_00388770(f32 *);
 extern void func_003886E8(void *, void *, f32);
-extern f32 func_L01_00445758(u8 *a0, u8 *a1, f32 f12, f32 f13, f32 f14, f32 f15, s32 a2);
+extern f32 angle_approach(u8 *a0, u8 *a1, f32 f12, f32 f13, f32 f14, f32 f15, s32 a2);
 
-void func_L23_003B22B0(M_3B3BB8 *m, V4 *target, s32 mode, f32 speed)
+void holostar_boss_move_us(HolostarBossMoby *m, V4 *target, s32 mode, f32 speed)
 {
-    V_3B3BB8 *v = m->vars;
+    HolostarBossMoveVars *v = m->vars;
     V4 t;
     f32 d;
 
     v->w300 = mode;
-    func_L01_00458A70(m, D_L23_001DE338_003B22B0[mode], D_L23_001DE328_003B22B0[mode], D_L23_001DE358[mode], D_L23_001DE348[mode]);
+    walker_set_params(m, D_L23_001DE338_003B22B0[mode], D_L23_001DE328_003B22B0[mode], holostar_boss_turn_accelerations_us[mode], holostar_boss_turn_speeds_us[mode]);
     if (v->w300 == 3) {
         v->wA8 |= 0x514;
         v->f78 = 20.0f;
@@ -60,14 +62,14 @@ void func_L23_003B22B0(M_3B3BB8 *m, V4 *target, s32 mode, f32 speed)
     }
     t = *target;
     if (v->w300 == 3) {
-        func_L23_003B25A0((u8 *)m, v->w310, &t.x, v->a350, v->a314, 0);
-        func_L01_00457590(m, &t, speed);
-        func_L01_00458A08(m, speed);
+        holostar_boss_pick_path_goal((u8 *)m, v->w310, &t.x, v->a350, v->a314, 0);
+        walker_step(m, &t, speed);
+        walker_turn_towards(m, speed);
     } else {
-        if (mode == 0 || func_L01_0040C040(&m->pos, target) < v->fA4 * v->fA4) {
-            func_L01_00457708(m, speed);
+        if (mode == 0 || dist2_xy(&m->pos, target) < v->fA4 * v->fA4) {
+            walker_step_in_place_yaw(m, speed);
         } else {
-            func_L01_00457440(m, &t);
+            walker_step_facing_point(m, &t);
         }
         if (0.0f < v->f118) {
             v->f118 = 0.0f;
@@ -80,9 +82,9 @@ void func_L23_003B22B0(M_3B3BB8 *m, V4 *target, s32 mode, f32 speed)
     }
     if (mode == 3) {
         if (v->w334 != 0) {
-            func_L01_00445758((u8 *)&m->wF4, (u8 *)&v->w340, v->f344, 0.0034906587f, 0.0034906587f, 0.20943953f, 0);
+            angle_approach((u8 *)&m->wF4, (u8 *)&v->w340, v->f344, 0.0034906587f, 0.0034906587f, 0.20943953f, 0);
         } else {
-            func_L01_00445758((u8 *)&m->wF4, (u8 *)&v->w340, 0.0f, 0.0034906587f, 0.0034906587f, 0.20943953f, 0);
+            angle_approach((u8 *)&m->wF4, (u8 *)&v->w340, 0.0f, 0.0034906587f, 0.0034906587f, 0.20943953f, 0);
         }
     } else {
         v->w340 = 0;

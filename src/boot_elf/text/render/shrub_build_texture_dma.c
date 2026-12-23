@@ -1,58 +1,60 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/render/shrub_build_texture_dma.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern void func_003DF2E0(void);
-extern void func_003DF1D8(void);
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
+extern void front_shrubs_draw(void);
+extern void shrub_patch_packet_textures(void);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003DF0D0 */
-extern u32 *D_001DA050;
-extern u32 *D_001DA760_003DF0D0;
-extern s32 D_001DA764;
-extern s32 D_001D4BB0;
-extern s32 func_003E0C20(s32);
-extern void func_003A99D0(void);
+extern u32 *packet_write_ptr;
+extern u32 *shrub_texture_dma_slot_003DF0D0;
+extern s32 shrub_texture_upload_peak;
+extern s32 vram_alloc_ptr;
+extern s32 build_tie_texture_dma(s32);
+extern void packet_add_texflush_tex0(void);
 /* Appends the shrub texture uploads at the end of the DMA list and links them with DMA NEXT tags
-   so that they run from the slot reserved at D_001DA760. Keeps the largest upload size seen in
-   D_001DA764. */
-void func_003DF0D0(void) {
-    u32 *end_slot = D_001DA050;
+   so that they run from the slot reserved at `shrub_texture_dma_slot`. Keeps the largest upload size seen in
+   `shrub_texture_upload_peak`. */
+void shrub_build_texture_dma(void) {
+    u32 *end_slot = packet_write_ptr;
     s32 upload_size;
-    D_001DA050 += 4;
-    D_001DA760_003DF0D0[0] = 0x20000000;
-    D_001DA760_003DF0D0[1] = (u32)D_001DA050;
-    D_001DA760_003DF0D0[2] = 0;
-    D_001DA760_003DF0D0[3] = 0;
-    upload_size = func_003E0C20(D_001D4BB0);
-    func_003A99D0();
-    if (D_001DA764 < upload_size) { D_001DA764 = upload_size; }
-    D_001DA050[0] = 0x20000000;
-    D_001DA050[1] = (u32)(D_001DA760_003DF0D0 + 4);
-    D_001DA050[2] = 0;
-    D_001DA050[3] = 0;
-    D_001DA050 += 4;
+    packet_write_ptr += 4;
+    shrub_texture_dma_slot_003DF0D0[0] = 0x20000000;
+    shrub_texture_dma_slot_003DF0D0[1] = (u32)packet_write_ptr;
+    shrub_texture_dma_slot_003DF0D0[2] = 0;
+    shrub_texture_dma_slot_003DF0D0[3] = 0;
+    upload_size = build_tie_texture_dma(vram_alloc_ptr);
+    packet_add_texflush_tex0();
+    if (shrub_texture_upload_peak < upload_size) { shrub_texture_upload_peak = upload_size; }
+    packet_write_ptr[0] = 0x20000000;
+    packet_write_ptr[1] = (u32)(shrub_texture_dma_slot_003DF0D0 + 4);
+    packet_write_ptr[2] = 0;
+    packet_write_ptr[3] = 0;
+    packet_write_ptr += 4;
     end_slot[0] = 0x20000000;
-    end_slot[1] = (u32)D_001DA050;
+    end_slot[1] = (u32)packet_write_ptr;
     end_slot[2] = 0;
     end_slot[3] = 0;
 }
 /* localdecomp:end func_003DF0D0 */
 
 typedef struct { s16 h0; s16 h2; } S_98T;
-extern s32 D_003063C0_003DF1D8[];
+extern s32 shrub_texture_patch_classes[];
 extern u8 *D_003059C0_003DF1D8[];
-extern S_98T D_00305EC0_003DF1D8[];
+extern S_98T shrub_texture_addresses[];
 /* localdecomp:start func_003DF1D8 */
 /* Patches the texture base pointers in the shrub GIF packets (the words at +0x30 and +0x20) of
-   every shrub class in the list at D_003063C0 with the addresses in D_00305EC0. */
-void func_003DF1D8(void) {
-    s32 *class_id = D_003063C0_003DF1D8;
+   every shrub class in the list at `shrub_texture_patch_classes` with the addresses in `shrub_texture_addresses`. */
+void shrub_patch_packet_textures(void) {
+    s32 *class_id = shrub_texture_patch_classes;
     u8 *shrub_class;
     u8 *mesh_header;
     u8 *mesh;
@@ -70,7 +72,7 @@ void func_003DF1D8(void) {
                 mesh = mesh_header + 0x10;
                 packet = mesh + *(s32 *)(mesh + 4) * 16 + 0x10;
                 for (k = 0; k < *(s32 *)mesh; k++, packet += 0x40) {
-                    tex_addresses = &D_00305EC0_003DF1D8[packet[0x13]];
+                    tex_addresses = &shrub_texture_addresses[packet[0x13]];
                     if (tex_addresses->h0 != 0) *(u32 *)(packet + 0x30) = (*(u32 *)(packet + 0x30) & 0xFFFFC000) | tex_addresses->h0;
                     if (tex_addresses->h2 != 0) *(u32 *)(packet + 0x20) = (*(u32 *)(packet + 0x20) & 0xFFFFC000) | tex_addresses->h2;
                 }
@@ -83,26 +85,26 @@ void func_003DF1D8(void) {
 /* localdecomp:end func_003DF1D8 */
 
 /* localdecomp:start func_003DF2E0 */
-extern s32 D_001D4BB0;
-extern s32 D_001D4BB4;
-void func_0038D160(s32 *, s32, s32);
-void func_003DF348();
-void func_11F0A0(s32);
-extern s32 D_001DA050_003DF2E0;
-extern s32 D_001DA760;
-extern u8 D_003064C0[];
+extern s32 vram_alloc_ptr;
+extern s32 vram_alloc_base;
+void spr_dma_from_start(s32 *, s32, s32);
+void shrub_proc();
+void flush_cache_syscall(s32);
+extern s32 packet_write_ptr_003DF2E0;
+extern s32 shrub_texture_dma_slot;
+extern u8 shrub_visible_list[];
 
 /* Draws the shrubs for this frame: reserves a DMA slot for their texture uploads, resets the
    texture memory cursor, runs the shrub processing and builds the upload list. */
-void func_003DF2E0(void) {
-    s32 dma_cursor = D_001DA050_003DF2E0;
-    D_001DA760 = dma_cursor;
+void front_shrubs_draw(void) {
+    s32 dma_cursor = packet_write_ptr_003DF2E0;
+    shrub_texture_dma_slot = dma_cursor;
     dma_cursor += 0x10;
-    D_001D4BB0 = D_001D4BB4;
-    D_001DA050_003DF2E0 = dma_cursor;
-    func_11F0A0(0);
-    func_003DF348();
-    func_0038D160(D_003064C0, 0x3200, 0x40);
-    func_003DF0D0();
+    vram_alloc_ptr = vram_alloc_base;
+    packet_write_ptr_003DF2E0 = dma_cursor;
+    flush_cache_syscall(0);
+    shrub_proc();
+    spr_dma_from_start(shrub_visible_list, 0x3200, 0x40);
+    shrub_build_texture_dma();
 }
 /* localdecomp:end func_003DF2E0 */

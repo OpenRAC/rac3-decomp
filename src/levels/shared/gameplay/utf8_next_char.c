@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00595248 */
 /* Decodes the UTF-8 character at str[*pos], advances *pos past it and returns it as 16 bits. A
    stray continuation byte or an impossible lead byte gives '?'. */
-s32 func_L39_00595248(u8 *str, s32 *pos)
+s32 utf8_next_char(u8 *str, s32 *pos)
 {
     s32 lead_ones;
     s16 lead;

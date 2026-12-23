@@ -1,22 +1,26 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00598720 */
-void func_00193590();
-void func_00193E50(s32);
-s32 func_003A0EA8(s32);
-void func_003A1D00();
-void func_L01_004606A8(s32);
-extern s32 D_L39_0025F480[];
+void sound_pump();
+void sound_resume_groups(s32);
+s32 screen_is_pending(s32);
+void stream_resume();
+void pad_history_clear(s32);
+extern s32 mp_dialog_overlay_state[];
 
-/* Closes the overlay: unless func_003A0EA8(3) is nonzero, resumes the paused sound groups and
+/* Closes the overlay: unless `screen_is_pending`(3) is nonzero, resumes the paused sound groups and
    pumps the sound system, then clears the pad history and sets the overlay state to 0. */
-void func_L39_00598720(void) {
-    if (func_003A0EA8(3) == 0) {
-        func_00193E50(0x4D);
-        func_003A1D00();
-        func_00193590();
+void overlay_close_mp(void) {
+    if (screen_is_pending(3) == 0) {
+        sound_resume_groups(0x4D);
+        stream_resume();
+        sound_pump();
     }
-    func_L01_004606A8(0);
-    D_L39_0025F480[0] = 0;
+    pad_history_clear(0);
+    mp_dialog_overlay_state[0] = 0;
 }
 /* localdecomp:end func_L39_00598720 */

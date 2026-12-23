@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 typedef struct {
     unsigned long *f0;
     s32 f4;
-} BitSet_004FCA98;
+} BigNumTopView;
 
 /* localdecomp:start func_L39_004FE100 */
 /* bn_sub_words: multi-word subtraction with borrow, result = minuend - subtrahend over n words
    of 64 bits, unrolled four times. Returns the final borrow (0 or 1), and 0 at once when n is
    not positive. */
-unsigned long func_L39_004FE100(unsigned long *result, unsigned long *minuend, unsigned long *subtrahend, s32 n) {
+unsigned long bn_sub_words(unsigned long *result, unsigned long *minuend, unsigned long *subtrahend, s32 n) {
     unsigned long borrow = 0;
     unsigned long minuend_word;
     unsigned long subtrahend_word;

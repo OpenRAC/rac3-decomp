@@ -4,7 +4,7 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start console_packet_event */
-typedef struct { s32 capacity; s32 available; u8 *readCursor; u8 *writeCursor; u8 storage[1]; } InputRing_120060;
+typedef struct { s32 capacity; s32 available; u8 *readCursor; u8 *writeCursor; u8 storage[1]; } ConsoleRing;
 typedef struct {
     s32 channelId;
     volatile s32 sendRemaining;
@@ -12,8 +12,8 @@ typedef struct {
     volatile s32 busy;
     u8 *sendCursor;
     u8 *receiveBuffer;
-    InputRing_120060 *ring;
-} TerminalChannel_1200E0;
+    ConsoleRing *ring;
+} ConsoleChannel;
 
 extern char mp_console_packet_overflow[];
 extern char mp_console_read_error[];
@@ -24,7 +24,7 @@ extern void serial_printf(const char *, ...);
 
 /* console_packet_event: Handle a DECI2 event for channel. Accumulate incoming bytes until
  * packet completion, or advance the outstanding write and release it on completion. */
-void console_packet_event(s32 event, s32 bytes, TerminalChannel_1200E0 *channel) {
+void console_packet_event(s32 event, s32 bytes, ConsoleChannel *channel) {
     s32 transferred;
     u32 offset;
     u16 *header;
@@ -80,9 +80,9 @@ typedef struct {
     s32 pad8;
     volatile s32 busy;
     s8 *packet;
-} TerminalOutput_120278;
+} ConsoleOutputChannel;
 
-extern volatile TerminalOutput_120278 mp_console_channel;
+extern volatile ConsoleOutputChannel mp_console_channel;
 extern u8 mp_console_output_packet[];
 extern s32 func_0012CD60(void);
 extern s32 func_0012CDB0(void);
@@ -145,12 +145,12 @@ typedef struct {
     int capacity;
     volatile int available;
     u8 *readCursor;
-} PendingInput_1203F0;
+} ConsolePendingInput;
 typedef struct {
     u8 pad0[0x18];
-    PendingInput_1203F0 *ring;
-} TerminalInput_1203F0;
-extern TerminalInput_1203F0 mp_console_channel_00127880;
+    ConsolePendingInput *ring;
+} ConsoleInputChannel;
+extern ConsoleInputChannel mp_console_channel_00127880;
 extern void console_consume_byte();
 
 /* console_receive: Wait for input and copy at most limit bytes to buffer. Return the count

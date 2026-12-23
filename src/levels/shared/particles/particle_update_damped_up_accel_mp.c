@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
@@ -16,7 +18,7 @@ typedef struct {
     f32 damping;
     s16 total_life;
     s16 alpha;
-} D_005CC9B0;
+} DampedUpParticleData;
 
 typedef struct {
     u8 pad0[4];
@@ -26,26 +28,26 @@ typedef struct {
     s16 h0A;
     f32 fC;
     vu0_v4 pos;
-    D_005CC9B0 d;
-} P_005CC9B0;
+    DampedUpParticleData d;
+} DampedUpParticle;
 
-extern int func_0038CB00(void *);
-extern void func_003CD250(void *);
-extern void func_L39_005FFB48(void *, void *);
-extern void func_L39_005BC330(void *, void *, s32);
-extern void func_0038CE20(void *, void *, f32);
+extern int timer_tick_short(void *);
+extern void particle_free(void *);
+extern void vec_copy_unless_flag_mp(void *, void *);
+extern void gravity_up_at_mp(void *, void *, s32);
+extern void vec_scale(void *, void *, f32);
 
 /* Updates a type 44 particle: fades its alpha over its life, moves it, accelerates it along the
    up direction, damps its velocity, and advances its roll and size. Frees it when its lifetime
    ends. */
-void func_L39_005CC9B0(P_005CC9B0 *particle) {
-    D_005CC9B0 *data;
+void particle_update_damped_up_accel_mp(DampedUpParticle *particle) {
+    DampedUpParticleData *data;
     vu0_v4 velocity;
     vu0_v4 up;
     f32 life_frac;
 
-    if (func_0038CB00(&particle->h0A)) {
-        func_003CD250(particle);
+    if (timer_tick_short(&particle->h0A)) {
+        particle_free(particle);
         return;
     }
     data = &particle->d;
@@ -58,14 +60,14 @@ void func_L39_005CC9B0(P_005CC9B0 *particle) {
     vec_add_ab(&particle->pos, &particle->pos, &velocity);
     if (particle->pos.w != 0.0f) {
         if (particle->pos.w == 2.0f) {
-            func_L39_005FFB48(&particle->pos, &particle->pos);
+            vec_copy_unless_flag_mp(&particle->pos, &particle->pos);
         }
         particle->pos.w = 2.0f;
     }
-    func_L39_005BC330(&particle->pos, &up, 0);
-    func_0038CE20(&up, &up, data->up_accel);
+    gravity_up_at_mp(&particle->pos, &up, 0);
+    vec_scale(&up, &up, data->up_accel);
     vec_add_ab(&velocity, &velocity, &up);
-    func_0038CE20(&velocity, &velocity, data->damping);
+    vec_scale(&velocity, &velocity, data->damping);
     data->x = velocity.x;
     data->y = velocity.y;
     data->z = velocity.z;

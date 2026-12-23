@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00479738 in src/levels/shared/L01_004792D8.c. */
 /* localdecomp:start func_L01_00475EE0 */
@@ -19,13 +21,13 @@ typedef struct {
     s32 falling;
 } HudBoltCounter;
 extern HudBoltCounter bolt_counter __asm__("D_L01_001E0440") __attribute__((section(".sdata")));
-extern s32 D_L01_001D6694;
-extern u8 D_00142660[];
-extern void func_L01_00475A80(s32);
-extern void func_L01_00475E60(void);
+extern s32 game_mode_current_us;
+extern u8 player_bolts_us[];
+extern void hud_bolts_set_value_pointer(s32);
+extern void hud_bolts_reset(void);
 extern void func_003DFF90(s32);
 
-void func_L01_00475EE0(void)
+void hud_bolts_roll_us(void)
 {
     HudBoltRow *row;
     s32 index;
@@ -33,22 +35,22 @@ void func_L01_00475EE0(void)
     s32 previous;
     s32 delta;
 
-    func_L01_00475A80((s32)&bolt_counter.shown);
-    if (D_L01_001D6694 == 5 && *(s32 *)D_00142660 < bolt_counter.shown) {
-        func_L01_00475E60();
+    hud_bolts_set_value_pointer((s32)&bolt_counter.shown);
+    if (game_mode_current_us == 5 && *(s32 *)player_bolts_us < bolt_counter.shown) {
+        hud_bolts_reset();
     } else {
         falling = bolt_counter.falling;
-        if (!falling && bolt_counter.active == -1 && *(s32 *)D_00142660 < bolt_counter.shown) {
+        if (!falling && bolt_counter.active == -1 && *(s32 *)player_bolts_us < bolt_counter.shown) {
             index = bolt_counter.rows[0].state != 0;
             row = &bolt_counter.rows[index];
             falling = 1;
             row->state = falling;
             row->timer = 0;
             row->age = 0;
-            row->value = bolt_counter.shown - *(s32 *)D_00142660;
+            row->value = bolt_counter.shown - *(s32 *)player_bolts_us;
             bolt_counter.active = index;
             bolt_counter.falling = falling;
-        } else if (!falling && bolt_counter.active == -1 && bolt_counter.shown + bolt_counter.pending < *(s32 *)D_00142660) {
+        } else if (!falling && bolt_counter.active == -1 && bolt_counter.shown + bolt_counter.pending < *(s32 *)player_bolts_us) {
             index = bolt_counter.rows[0].state != 0;
             row = &bolt_counter.rows[index];
             row->state = 1;
@@ -65,7 +67,7 @@ void func_L01_00475EE0(void)
         if (row->state != 3) {
             previous = row->value;
             if (previous >= 0) {
-                row->value = *(s32 *)D_00142660 - bolt_counter.shown + bolt_counter.pending;
+                row->value = *(s32 *)player_bolts_us - bolt_counter.shown + bolt_counter.pending;
                 if (row->value != previous)
                     row->timer = 0;
             }

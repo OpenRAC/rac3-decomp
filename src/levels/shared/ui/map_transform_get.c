@@ -1,12 +1,15 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_00431608 */
-extern f32 *func_0039FDA0(s32, s32);
+extern f32 *map_calibration_for_level(s32, s32);
 
 /* Computes level `level`'s world-to-map transform from two matching pairs of corner points: out
    gets the x offset, x scale, y offset and y scale. Returns 0 if the level has no corner data. */
-s32 func_L01_00431608(s32 level, f32 *out, s32 chunk) {
-    f32 *points = func_0039FDA0(level, chunk);
+s32 map_transform_get(s32 level, f32 *out, s32 chunk) {
+    f32 *points = map_calibration_for_level(level, chunk);
 
     if (points != 0) {
         f32 world_x0 = points[0];
@@ -31,16 +34,16 @@ s32 func_L01_00431608(s32 level, f32 *out, s32 chunk) {
 /* localdecomp:end func_L01_00431608 */
 
 /* localdecomp:start func_L01_004316B0 */
-extern s32 D_001D545C;
+extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
 
 /* Converts a world x, y to map coordinates in the range 0 to 1 using the transform of the given
    level (-1 for the current one) and chunk. */
-void func_L01_004316B0(f32 *out_u, f32 *out_v, s32 level, s32 chunk, f32 x, f32 y) {
+void map_world_to_map(f32 *out_u, f32 *out_v, s32 level, s32 chunk, f32 x, f32 y) {
     f32 transform[4];
 
     if (level == -1) {
-        level = D_001D545C;
+        level = level_current;
     }
     if (level < 0) {
         level = 0;
@@ -48,7 +51,7 @@ void func_L01_004316B0(f32 *out_u, f32 *out_v, s32 level, s32 chunk, f32 x, f32 
     if (level > 60) {
         level = 0;
     }
-    func_L01_00431608(level, transform, chunk);
+    map_transform_get(level, transform, chunk);
     *out_u = (transform[0] + transform[1] * x) * (1.0f / 512.0f);
     *out_v = (transform[2] + transform[3] * y) * (1.0f / 512.0f);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L01_0046B5E8 */
 typedef int s128 __attribute__((mode(TI)));
@@ -30,7 +31,7 @@ typedef struct {
     Inner_0046B5E8 in;
 } __attribute__((aligned(16))) Part_0046B5E8;
 
-extern Part_0046B5E8 *func_L01_0045E438(s32 id);
+extern Part_0046B5E8 *particle_alloc(s32 id);
 extern s32 func_0013D3E0(void);
 extern f32 func_0037E250(f32 low, f32 high);
 extern f32 func_0037E2A8(void);
@@ -41,7 +42,7 @@ extern u8 *D_L01_002211FC[];
  * byte picks a plain variant or a variant with a random direction, speed and tint. Returns the
  * particle or 0. */
 Part_0046B5E8 *func_L01_0046B5E8(s128 *pos, u8 a1, u8 a2, s16 a3, u8 t0, u8 t1, s32 t2, f32 f12, f32 f13) {
-    Part_0046B5E8 *p = func_L01_0045E438(0x51);
+    Part_0046B5E8 *p = particle_alloc(0x51);
     Inner_0046B5E8 *in;
     s32 v;
 

@@ -19,21 +19,21 @@ typedef struct {
     unsigned long pad54 : 2;
     unsigned long destinationFormat : 6;
     unsigned long pad62 : 2;
-} Bitbltbuf_13A348;
+} GsBitbltbuf;
 typedef struct {
     unsigned long width : 12;
     unsigned long pad12 : 20;
     unsigned long height : 12;
     unsigned long pad44 : 20;
-} Trxreg_13A348;
+} GsTrxreg;
 typedef struct {
     unsigned int vifCommands[4];
     unsigned long gifTag[2];
-    Bitbltbuf_13A348 bitbltbuf;
+    GsBitbltbuf bitbltbuf;
     long bitbltbufaddr;
     unsigned long trxpos;
     long trxposaddr;
-    Trxreg_13A348 trxreg;
+    GsTrxreg trxreg;
     long trxregaddr;
     unsigned long finish;
     long finishaddr;

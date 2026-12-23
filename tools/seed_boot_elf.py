@@ -35,6 +35,7 @@ import argparse, bisect, collections, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import srcnames
 import symbols
 import targets  # noqa: E402
 import srcfiles as sf  # noqa: E402
@@ -158,7 +159,7 @@ def frontbin_blocks():
     (srcfiles.attach_free_text); later blocks rely on them."""
     out, free = {}, {}
     for rel, _ in sf.read_file_list(FB.path("files")):
-        txt = sf.read_source(rel)
+        txt = srcnames.canon(sf.read_source(rel))
         for m in re.finditer(r"/\* localdecomp:start ([A-Za-z_]\w*) \*/\n(.*?)/\* localdecomp:end \1 \*/", txt, re.S):
             out[symbols.function_address(m.group(1))] = m.group(2)
         _, _, chunks = sf.split_file(txt)
@@ -240,14 +241,14 @@ def revert_blocks(addrs, rodata):
 def overlay_c():
     out = set()
     for rel, _ in boot_files():
-        out |= {symbols.function_address(n) for n in re.findall(r"localdecomp:start ([A-Za-z_]\w*)", sf.read_source(rel))}
+        out |= {symbols.function_address(n) for n in re.findall(r"localdecomp:start ([A-Za-z_]\w*)", srcnames.canon(sf.read_source(rel)))}
     return out
 
 
 def overlay_entries():
     out = []
     for rel, _ in boot_files():
-        _, _, chunks = sf.split_file(sf.read_source(rel))
+        _, _, chunks = sf.split_file(srcnames.canon(sf.read_source(rel)))
         for a, _, _ in chunks:
             if not out or out[-1] != a:
                 out.append(a)
@@ -325,11 +326,11 @@ def write_symbols():
                 defined |= set(re.findall(r"^\s*(?:glabel|dlabel)\s+(\w+)", open(os.path.join(d, f), errors="ignore").read(), re.M))
     used = set()
     for rel, _ in sf.read_file_list(BE.path("files")):
-        txt = sf.read_source(rel)
+        txt = srcnames.canon(sf.read_source(rel))
         used |= {m.group(0) for m in NAME_RE.finditer(txt)}
     c_defs = set()
     for rel, _ in sf.read_file_list(BE.path("files")):
-        c_defs |= set(re.findall(r"localdecomp:start ([A-Za-z_]\w*)", sf.read_source(rel)))
+        c_defs |= set(re.findall(r"localdecomp:start ([A-Za-z_]\w*)", srcnames.canon(sf.read_source(rel))))
     add = sorted(n for n in used - have - defined - c_defs)
     with open(path, "ab") as f:
         for n in add:
@@ -362,7 +363,7 @@ def check_functions(addrs):
     for a in addrs:
         by_file[sf.file_for_address(sf.read_file_list(BE.path("files")), a)].append(a)
     for rel, al in by_file.items():
-        stem = os.path.splitext(os.path.basename(rel))[0]
+        stem = sf.object_stem(rel)
         o = os.path.join(ROOT, BE.workdir(BE.unit("text")), stem + ".o")
         with contextlib.redirect_stdout(io.StringIO()):
             res = tf.diff_object(o, ["func_%08X" % a for a in al], retail, True)
@@ -376,7 +377,7 @@ def blocks_at_lines(rel, lines, alive):
     one of `lines`. An error in the file's prelude (declarations from other
     files) blames every seeded function of the file that uses the name the
     error is about; failing that, the file's last seeded function."""
-    _, _, chunks = sf.split_file(sf.read_source(rel))
+    _, _, chunks = sf.split_file(srcnames.canon(sf.read_source(rel)))
     out = set()
     starts = sorted((l, a) for a, l, _ in chunks)
     for ln in lines:
@@ -393,7 +394,7 @@ def blocks_at_lines(rel, lines, alive):
 
 
 def failing_files(out):
-    return sorted(set(re.findall(r"build_text: (src/boot_elf/text/\w+\.c)", out)))
+    return sorted(set(re.findall(r"build_text: (src/boot_elf/text/[\w/-]+\.c)", out)))
 
 
 def main():

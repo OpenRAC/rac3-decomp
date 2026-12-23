@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003AD010 (src/levels/shared/L01_003AC8C0.c): 0.0432 -> 0.03; 0.432 -> 0.3 */
 #include "vu0.h"
@@ -10,18 +11,18 @@ typedef struct {
     s32 w0;
     s32 w4;
     u8 p8[0x10];
-} E_3AD010_003AD010;
+} RigAimJoint;
 typedef struct {
     u8 p0[8];
     s32 n;
-    E_3AD010_003AD010 *e;
+    RigAimJoint *e;
     u8 p10[0xC];
     f32 f1C;
     f32 f20;
     s32 w24;
     f32 f28;
     f32 f2C;
-} C_3AD010_003AD010;
+} RigAimSettings;
 typedef struct {
     u8 p0[0x10];
     vu0_v4 v10;
@@ -32,13 +33,13 @@ typedef struct {
     vu0_v4 mC0[3];
     u8 pF0[8];
     f32 fF8;
-} O_3AD010_003AD010;
+} RigAimBody;
 typedef struct {
     u8 p0[0x44];
     s16 h44;
     u8 p46[0x64 - 0x46];
     void *w64;
-    C_3AD010_003AD010 *cfg;
+    RigAimSettings *cfg;
     u8 p6C[4];
     vu0_v4 v70;
     u8 p80[0x20];
@@ -50,7 +51,7 @@ typedef struct {
     s32 wCEC;
     u8 pCF0[0xD90 - 0xCF0];
     vu0_v4 mD90[3];
-} M_3AD010_003AD010;
+} RigAimVars;
 
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
@@ -70,7 +71,7 @@ extern void func_00388EB8(void *, void *, void *);
 extern void func_003BF360(void *, void *);
 extern void func_L01_003AB820_003AB888(s32 arg0, s32 arg1, void *arg2, void *arg3);
 
-void func_L01_003AB888(O_3AD010_003AD010 *o, M_3AD010_003AD010 *m) {
+void rig_aim_joints(RigAimBody *o, RigAimVars *m) {
     vu0_v4 dir;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -82,8 +83,8 @@ void func_L01_003AB888(O_3AD010_003AD010 *o, M_3AD010_003AD010 *m) {
     vu0_v4 mA0[3];
     vu0_v4 mD0[3];
     vu0_v4 v100;
-    C_3AD010_003AD010 *cfg;
-    E_3AD010_003AD010 *e;
+    RigAimSettings *cfg;
+    RigAimJoint *e;
     u8 *ent;
     s32 i;
     f32 a;

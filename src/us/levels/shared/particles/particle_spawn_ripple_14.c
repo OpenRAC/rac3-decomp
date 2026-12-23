@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0046E380 (src/levels/shared/L01_0046A938.c). */
 #include "common.h"
 #include "vu0.h"
@@ -12,7 +13,7 @@ typedef struct {
     f32 f14;
     u8 pad18[4];
     s32 i1C;
-} Q_0046E380;
+} GravityDragData;
 
 typedef struct {
     u8 pad0[8];
@@ -21,16 +22,16 @@ typedef struct {
     s16 hA;
     f32 fC;
     vu0_v4 pos;
-    Q_0046E380 q;
-} T_0046E380;
+    GravityDragData q;
+} GravityDragParticle;
 
 extern f32 func_003887A0(void *);
 extern s32 func_003883C8(s16 *);
-extern s32 func_L01_00442D70(u8 *, s32);
+extern s32 decrement_packed_countdown(u8 *, s32);
 extern void func_003C7CE0(void *);
 
-void func_U_L01_0046ACD0(T_0046E380 *p) {
-    Q_0046E380 *q = &p->q;
+void func_U_L01_0046ACD0(GravityDragParticle *p) {
+    GravityDragData *q = &p->q;
     f32 len;
     f32 scale;
     f32 t;
@@ -47,7 +48,7 @@ void func_U_L01_0046ACD0(T_0046E380 *p) {
         if (t < 15000.0f) {
             p->fC = 15000.0f;
         }
-    } else if (func_L01_00442D70((u8 *)p + 4, q->i1C) != 0) {
+    } else if (decrement_packed_countdown((u8 *)p + 4, q->i1C) != 0) {
         p->fC = 0;
         func_003C7CE0(p);
     }

@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_main_menu_input.h"
 
 /* localdecomp:start func_L39_006B0C90 */
 typedef struct MainMenuBytesRef {
@@ -15,26 +19,26 @@ typedef struct MainMenuOnlineData {
     s32 port;
     u8 connectMode;
 } MainMenuOnlineData;
-extern MainMenuOnlineData D_001A5CD0;
-extern MainMenuBytesRef D_L39_00248E20;
+extern MainMenuOnlineData mp_network_state;
+extern MainMenuBytesRef mp_master_server_address;
 extern s32 D_001A5E44[];
-extern u8 D_L39_00247A34;
+extern u8 mp_menu_transition_pending;
 __asm__(".extern D_L39_00247A34, 16");
-extern f32 D_L39_00247A30;
+extern f32 mp_menu_transition_time;
 __asm__(".extern D_L39_00247A30, 16");
-extern s32 D_L39_00242910;
+extern s32 mp_pending_game_mode;
 __asm__(".extern D_L39_00242910, 16");
-extern u8 D_001DC324_sda;
-extern u8 *D_L39_00247914;
+extern u8 mp_menu_transition_pending_sda;
+extern u8 *mp_menu_manager;
 __asm__(".extern D_L39_00247914, 16");
-extern void func_L39_00689A70(void);
-extern void func_L39_005BF798(int, int, int, int, int);
-extern void func_00139328(void *);
-extern void func_0019D500(u32);
-extern void func_L39_0059DAD0(s32, s32);
-extern s32 func_L39_00688340(s32, s32, s32);
-extern s32 func_L39_0068AEF8(void *, s32);
-void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
+extern void mp_menu_elements_free(void);
+extern void game_mode_push_mp(int, int, int, int, int);
+extern void sce_cd_read_clock(void *);
+extern void mp_srand(u32);
+extern void mp_entry(s32, s32);
+extern s32 level_sound_play_now(s32, s32, s32);
+extern s32 mp_menu_input(void *, s32);
+void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
 typedef struct MainMenuWidgetMethods {
     u8 pad[0x30];
@@ -45,7 +49,7 @@ typedef struct MainMenuWidgetMethods {
 
 /* mp_main_menu_input: (screen, event) Queue the selected play mode, profile editor or exit.
  * Complete the transition once the fade finishes. Return 1 for a handled event, 0 otherwise. */
-s32 func_L39_006B0C90(u8 *screen, s32 event)
+s32 mp_main_menu_input(u8 *screen, s32 event)
 {
     u8 address[8];
     f32 position[2];
@@ -59,64 +63,64 @@ s32 func_L39_006B0C90(u8 *screen, s32 event)
     s32 last;
     s32 flags;
 
-    if (D_L39_00247A34) {
-        if (D_L39_00247A30 <= 0.0f) {
+    if (mp_menu_transition_pending) {
+        if (mp_menu_transition_time <= 0.0f) {
             selection = *(s32 *)(screen + 0x290);
             if (selection == 0) {
                 D_001A5E44[0] = 0;
                 (*(MainMenuWidgetMethods **)(screen + 0x60))->close(screen);
-                func_L39_00689A70();
-                func_L39_005BF798(0xB, 2, 0, 0, 0);
+                mp_menu_elements_free();
+                game_mode_push_mp(0xB, 2, 0, 0, 0);
             } else if (selection == 1) {
                 D_001A5E44[0] = selection;
-                func_00139328(address);
-                func_0019D500(((address[1] << 24) | (address[2] << 16) | (address[3] << 8) | address[5]) ^ *(volatile u32 *)0x10000800);
-                *(s32 *)(D_L39_00247914 + 0x284) = 0x15;
+                sce_cd_read_clock(address);
+                mp_srand(((address[1] << 24) | (address[2] << 16) | (address[3] << 8) | address[5]) ^ *(volatile u32 *)0x10000800);
+                *(s32 *)(mp_menu_manager + 0x284) = 0x15;
             } else if (selection == 2) {
                 D_001A5E44[0] = 1;
-                *(s32 *)(D_L39_00247914 + 0x284) = 0;
+                *(s32 *)(mp_menu_manager + 0x284) = 0;
             } else if (selection == 3) {
-                func_L39_0059DAD0(0, 0);
+                mp_entry(0, 0);
             } else {
-                D_001DC324_sda = 0;
+                mp_menu_transition_pending_sda = 0;
             }
         }
         return 1;
     }
     if (event == 5) {
-        func_L39_00688340(0x17, 0, 0);
+        level_sound_play_now(0x17, 0, 0);
         return 1;
     }
     if (event == 7) {
-        func_L39_00688340(4, 0, 0);
+        level_sound_play_now(4, 0, 0);
         action = *(s32 *)(screen + 0x290);
         /* Online play seeds the connection settings before the transition. */
         if (action == 0) {
-            networkAddress = &D_001A5CD0.address;
-            *networkAddress = D_L39_00248E20;
-            D_001A5CD0.port = 0x275B;
-            D_001A5CD0.state = 0;
-            D_001A5CD0.flag = 0;
-            D_001A5CD0.online = 1;
-            D_001A5CD0.connectMode = 1;
-            D_L39_00242910 = -2;
-            D_L39_00247A34 = 1;
+            networkAddress = &mp_network_state.address;
+            *networkAddress = mp_master_server_address;
+            mp_network_state.port = 0x275B;
+            mp_network_state.state = 0;
+            mp_network_state.flag = 0;
+            mp_network_state.online = 1;
+            mp_network_state.connectMode = 1;
+            mp_pending_game_mode = -2;
+            mp_menu_transition_pending = 1;
             return 1;
         }
         if (action == 1) {
-            D_001DC324_sda = 1;
+            mp_menu_transition_pending_sda = 1;
             return 1;
         }
         if (action == 2) {
-            D_001DC324_sda = 1;
+            mp_menu_transition_pending_sda = 1;
             return 1;
         }
         if (action == 3) {
-            D_001DC324_sda = 1;
+            mp_menu_transition_pending_sda = 1;
             return 1;
         }
     }
-    if (func_L39_0068AEF8(screen, event)) {
+    if (mp_menu_input(screen, event)) {
         return 1;
     }
     selection = *(s32 *)(screen + 0x290);
@@ -150,7 +154,7 @@ s32 func_L39_006B0C90(u8 *screen, s32 event)
     if (*(s32 *)(screen + 0x290) != last) {
         flags |= 2;
     }
-    func_L39_0068A2D0(screen, flags, 3, 3, position[0], position[1]);
+    mp_menu_highlight_move(screen, flags, 3, 3, position[0], position[1]);
     return 0;
 }
 /* localdecomp:end func_L39_006B0C90 */

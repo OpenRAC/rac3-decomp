@@ -1,13 +1,18 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l39_00241128.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_menu_update.h"
 
 /* declared by functions of L39_0068A8F8.c, which this file was cut from */
-s32 func_L39_0068B3C0();
+s32 mp_menu_fix_highlight();
 
 /* localdecomp:start func_L39_0068B058 */
 /*
- * Per-frame update of a menu screen. While the screens' fade-in condition holds (D_L39_00241128
- * is 12 and D_L39_00242910 is -2) it fades the two backdrop strips toward their colour
- * (D_001DC328_sda) or away from it, depending on the flag D_001DC324_sda. Then it runs every
+ * Per-frame update of a menu screen. While the screens' fade-in condition holds (`mp_current_mode`
+ * is 12 and `mp_pending_game_mode` is -2) it fades the two backdrop strips toward their colour
+ * (`mp_menu_fade_colour`) or away from it, depending on the flag `mp_menu_transition_pending`. Then it runs every
  * widget's update method (+0x18).
  */
 typedef struct S_0068B058_C S_0068B058_C;
@@ -28,31 +33,31 @@ typedef struct {
 __asm__(".extern D_001DC320_sda, 4");
 __asm__(".extern D_001DC324_sda, 1");
 __asm__(".extern D_001DC328_sda, 4");
-extern s32 D_L39_00241128;
-extern s32 D_L39_00242910;
-extern s32 D_L39_003D2880[];
-extern f32 D_001DC320_sda;
-extern u8 D_001DC324_sda;
-extern s32 D_001DC328_sda;
-extern f32 func_003C4138(f32 *, f32, f32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern s32 func_L01_005170B8(s32, s32);
+extern s32 mp_current_mode;
+extern s32 mp_pending_game_mode;
+extern s32 mp_menu_frame_elements[];
+extern f32 mp_menu_transition_time;
+extern u8 mp_menu_transition_pending;
+extern s32 mp_menu_fade_colour;
+extern f32 approach_float(f32 *, f32, f32);
+extern s32 colour_lerp(s32, s32, f32);
+extern s32 gui_element_set_colour(s32, s32);
 
-void func_L39_0068B058(S_0068B058_A *menu) {
+void mp_menu_update(S_0068B058_A *menu) {
     s32 colour;
     s32 *frame_ids;
     s32 i;
 
-    if (D_L39_00241128 == 12 && D_L39_00242910 == -2) {
-        if (D_001DC324_sda) {
-            func_003C4138(&D_001DC320_sda, 0.0f, 0.077922083f);
+    if (mp_current_mode == 12 && mp_pending_game_mode == -2) {
+        if (mp_menu_transition_pending) {
+            approach_float(&mp_menu_transition_time, 0.0f, 0.077922083f);
         } else {
-            func_003C4138(&D_001DC320_sda, 1.0f, 0.077922083f);
+            approach_float(&mp_menu_transition_time, 1.0f, 0.077922083f);
         }
-        colour = func_0038DBD8(D_001DC328_sda & 0xFFFFFF, D_001DC328_sda, D_001DC320_sda);
-        frame_ids = D_L39_003D2880;
-        func_L01_005170B8(frame_ids[4], colour);
-        func_L01_005170B8(frame_ids[5], colour);
+        colour = colour_lerp(mp_menu_fade_colour & 0xFFFFFF, mp_menu_fade_colour, mp_menu_transition_time);
+        frame_ids = mp_menu_frame_elements;
+        gui_element_set_colour(frame_ids[4], colour);
+        gui_element_set_colour(frame_ids[5], colour);
     }
     for (i = 0; i < menu->widget_count; i++) {
         menu->widgets[i]->vtable->update(menu->widgets[i]);

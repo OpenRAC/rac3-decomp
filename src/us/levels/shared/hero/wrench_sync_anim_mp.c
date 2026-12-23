@@ -1,32 +1,34 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
-typedef struct Obj_00559980 {
+typedef struct SquadOffsetVars {
     u8 pad0[0x10];
     u8 *ptr[5];
     u8 pad1[0xE0 - 0x24];
     u8 item[5][0x10];
-} Obj_00559980;
+} SquadOffsetVars;
 
-typedef struct { u8 pad[612]; s32 w612; } Sub_00557F78;
-typedef struct { u8 pad0[104]; Sub_00557F78 *sub; u8 pad1[62]; s16 h170; } Obj_00557F78;
-typedef struct { s32 n; s32 pad[3]; Obj_00557F78 *list[1]; } Tbl_00557F78;
-typedef struct { u8 pad[104]; Tbl_00557F78 *tbl; } Moby_00557F78;
+typedef struct { u8 pad[612]; s32 w612; } LeaderCandidateVars;
+typedef struct { u8 pad0[104]; LeaderCandidateVars *sub; u8 pad1[62]; s16 h170; } LeaderCandidateMoby;
+typedef struct { s32 n; s32 pad[3]; LeaderCandidateMoby *list[1]; } LeaderSearchVars;
+typedef struct { u8 pad[104]; LeaderSearchVars *tbl; } LeaderSearchControllerMoby;
 extern f32 fe_func_0038CE68();
-typedef struct { s32 w0; u8 p0[0x74]; s32 w78; u8 p1[0xC4]; s32 w140; } V_558C78;
-typedef struct { u8 p0[0x68]; V_558C78 *v; } M_558C78;
+typedef struct { s32 w0; u8 p0[0x74]; s32 w78; u8 p1[0xC4]; s32 w140; } ReorderSquadVars;
+typedef struct { u8 p0[0x68]; ReorderSquadVars *v; } ReorderControllerMoby;
 extern f32 fe_func_0038CF38(u8 *, u8 *);
 extern f32 fe_func_0038CEA8(u8 *);
 extern void fe_func_0038CF68(u8 *, u8 *, f32);
 /* localdecomp:start func_L39_0055A300 */
-extern u8 D_L39_004998A0[];
-extern u8 *func_L39_0061AA60(s32);
+extern u8 hero_value_decode_table_us[];
+extern u8 *guber_find(s32);
 extern void func_003BD490(u8 *);
 extern void func_003BE4F0(u8 *, s32, s32, s32);
 
 /* Copies the animation state of the linked source moby into the target when it is in animation 0x30
  * or 0x31 (via moby_anim_keys), else starts animation 0xB with moby_anim_blend; gated by a
  * checksum-style test on a globals block. */
-void func_L39_0055A300(u8 *target)
+void wrench_sync_anim_mp_us(u8 *target)
 {
     u8 *globals;
     u8 *p;
@@ -37,7 +39,7 @@ void func_L39_0055A300(u8 *target)
     long t;
     s32 i;
 
-    globals = func_L39_0061AA60(*(s32 *)(target + 0x90));
+    globals = guber_find(*(s32 *)(target + 0x90));
     if (globals != 0) {
         u32 buf[2];
         u8 *b;
@@ -52,7 +54,7 @@ void func_L39_0055A300(u8 *target)
             k = ((s32)p - n) & 7;
             b = (u8 *)buf;
             for (i = 0; i < 40; i += 5) {
-                *b++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                *b++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
             }
             buf[0] ^= (u32)p;
             buf[1] ^= buf[0];

@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006233A8 (src/levels/shared/L39_006233A8.c) */
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 
 /* localdecomp:start func_L39_00620BD8 */
@@ -21,34 +23,34 @@ typedef struct {
     u8 pad2C[8];
     s32 f34;
     s32 f38;
-} Out_006233A8;
+} HeroLedgeGrabMp;
 
 typedef struct {
     u8 pad0[0x18];
     void *f18;
     u8 pad1C[4];
     vu0_v4 v20;
-} D_006233A8;
+} LedgeCollHitMp;
 
 typedef struct {
     u8 pad0[0x48];
     s32 (*f48)(void *);
-} Vt_006233A8;
+} HeroLedgeVtableMp;
 
-extern u8 D_L39_004998A0[];
-extern D_006233A8 D_L39_0025F840_00620BD8;
-extern vu0_v4 D_L39_0025F860;
-extern vu0_v4 D_L39_0025F880;
-extern f32 func_L39_0062FE30(u8 *, f32 *);
+extern u8 hero_value_decode_table_us[];
+extern LedgeCollHitMp D_L39_0025F840_00620BD8;
+extern vu0_v4 coll_hit_point_mp_us;
+extern vu0_v4 coll_hit_normal_mp_us;
+extern f32 hero_up_component_mp(u8 *, f32 *);
 extern void func_00388830(void *, void *, f32);
 extern void func_003888C8(void *, void *, void *);
 extern f32 func_00388730(void *, void *);
 extern f32 func_00388960(f32);
 extern f32 func_00388A28(f32, f32);
 extern s32 func_003D00C0(void);
-extern s32 func_L01_003F9498(void *, s32, u8 *, f32);
-extern void func_L39_0062FD10(void *, void *, void *, f32);
-extern f32 func_L39_0062F8B8(void *, void *);
+extern s32 coll_sphere_push(void *, s32, u8 *, f32);
+extern void hero_set_up_component_mp(void *, void *, void *, f32);
+extern f32 hero_slope_angle_mp(void *, void *);
 
 static __inline__ u32 Dec_006233A8(u8 *q) {
     Buf_006233A8 buf;
@@ -67,7 +69,7 @@ static __inline__ u32 Dec_006233A8(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     buf.w[0] = a;
@@ -85,7 +87,7 @@ static __inline__ void addi_ab_006233A8(void *d, void *a, void *b) {
     __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(qa));
 }
 
-s32 func_L39_00620BD8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
+s32 hero_ledge_search_mp(u8 *g, vu0_v4 *pos, void *arg2, HeroLedgeGrabMp *out) {
     s32 flag;
     s32 n;
     s32 i;
@@ -110,7 +112,7 @@ s32 func_L39_00620BD8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
     }
     flag = 0;
     if (((Dec_006233A8(g + 0x19E6) ^ 4) == 0 &&
-         (g[0x14AE] != 0 || func_L39_0062FE30(g, (f32 *)(g + 0x120)) < 0.05833333730697632f)) ||
+         (g[0x14AE] != 0 || hero_up_component_mp(g, (f32 *)(g + 0x120)) < 0.05833333730697632f)) ||
         (Dec_006233A8(g + 0x19E6) ^ 2) == 0 || (Dec_006233A8(g + 0x19E4) ^ 8) == 0 ||
         (Dec_006233A8(g + 0x19E4) ^ 0x19) == 0 || (Dec_006233A8(g + 0x19E4) ^ 0x1A) == 0) {
         flag = 1;
@@ -118,7 +120,7 @@ s32 func_L39_00620BD8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
     if ((Dec_006233A8(g + 0x19E4) ^ 0xE) == 0 && *(f32 *)(g + 0x628) < 37.0f) {
         flag = 0;
     }
-    if (out != (Out_006233A8 *)(g + 0x1540)) {
+    if (out != (HeroLedgeGrabMp *)(g + 0x1540)) {
         flag = 1;
     }
     if (flag != 0) {
@@ -168,7 +170,7 @@ s32 func_L39_00620BD8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
                 if (func_003CE740(&v10, &v20, 4, *(void **)(g + 0x2524), 0) != 0) {
                     r = func_003D00C0();
                     if (r != 9 && r != 12 && r != 0 &&
-                        func_L39_0062F8B8(g, &D_L39_0025F880) < 0.349065840f) {
+                        hero_slope_angle_mp(g, &coll_hit_normal_mp_us) < 0.349065840f) {
                         hit = 1;
                     }
                 }
@@ -187,7 +189,7 @@ s32 func_L39_00620BD8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
                 }
                 v60 = D_L39_0025F840_00620BD8.v20;
                 vec_sub_ba(&d50, &v60, pos);
-                if (up < func_L39_0062FE30(g, (f32 *)&d50)) {
+                if (up < hero_up_component_mp(g, (f32 *)&d50)) {
                     return 0;
                 }
                 func_00388830(&v70, g + 0x40, 0.005f);
@@ -200,13 +202,13 @@ s32 func_L39_00620BD8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
                 if (out != 0) {
                     func_00388830(&v90, g + 0x40, 0.6f);
                     addi_ab_006233A8(&v90, &v90, &v60);
-                    if (func_L01_003F9498(&v90, 4, *(u8 **)(g + 0x2524), 0.45f) != 0) {
+                    if (coll_sphere_push(&v90, 4, *(u8 **)(g + 0x2524), 0.45f) != 0) {
                         out->f34 |= 1;
                     } else {
                         out->f34 &= ~1;
                     }
                 }
-                d = func_L39_0062FE30(g, (f32 *)&d50);
+                d = hero_up_component_mp(g, (f32 *)&d50);
                 if (d + *(f32 *)(g + 0x2AC) < w) {
                     return 0;
                 }
@@ -230,14 +232,14 @@ s32 func_L39_00620BD8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
                     found = 0;
                     vec_add_ba(&vB0, &vB0, &v60);
                     vec_sub_ba(&v90, pos, &vB0);
-                    func_L39_0062FD10(g, &v90, &v90, 0.0f);
+                    hero_set_up_component_mp(g, &v90, &v90, 0.0f);
                     addi_ab_006233A8(&v90, &v90, &vB0);
                     func_00388830(&vA0, g + 0x40, -lo / 5.0f);
                     for (j = 0; j < 5; j++) {
                         if (func_003CE740(&v90, &vB0, 2, 0, 0) != 0) {
-                            func_00388830(&vC0, &D_L39_0025F880, 1.0f);
+                            func_00388830(&vC0, &coll_hit_normal_mp_us, 1.0f);
                             found = 1;
-                            func_L39_0062FD10(g, &vC0, &vC0, 0.0f);
+                            hero_set_up_component_mp(g, &vC0, &vC0, 0.0f);
                             break;
                         }
                         vec_add_ab(&v90, &v90, &vA0);
@@ -269,14 +271,14 @@ s32 func_L39_00620BD8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
                                 vec_add_ab(&out->v0, &out->v10, &out->v0);
                                 out->f24 = func_00388A28(vC0.x, vC0.y);
                                 if (g[0x1A14] != 0 ||
-                                    (*(Vt_006233A8 **)(g + 0x14))->f48(g) != 0) {
+                                    (*(HeroLedgeVtableMp **)(g + 0x14))->f48(g) != 0) {
                                     out->f28 = 1;
                                 }
                             }
                             return 1;
                         }
                         t += step;
-                        v120 = D_L39_0025F860;
+                        v120 = coll_hit_point_mp_us;
                         vec_add_ab(&vE0, &v120, &vF0);
                         vec_add_ab(&vD0, &v120, &v100);
                     } while (t < lim);

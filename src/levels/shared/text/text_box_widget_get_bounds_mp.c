@@ -1,19 +1,22 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00618930 */
 /* from frontbin's func_003F1998 (the same function in the front end) */
-extern s32 func_003EDAF8(void *, s32);
-extern void func_003EDB40(void *, s32 *, s32 *);
-extern void func_0011D534(void *, s32, s32);
+extern s32 gui_element_test_flags(void *, s32);
+extern void gui_element_get_alignment_front(void *, s32 *, s32 *);
+extern void mp_memset(void *, s32, s32);
 
-typedef struct { u8 b[16]; } B16_00618930;
-typedef struct { u8 pad[0x10]; f32 x, y, width, height, shadow_x, shadow_y; } O_00618930;
+typedef struct { u8 b[16]; } TextBoxBoundsRect;
+typedef struct { u8 pad[0x10]; f32 x, y, width, height, shadow_x, shadow_y; } TextBoxBoundsInput;
 
 /* Computes a widget's rectangle (left, top, right, bottom) inside parent_rect: its position is a
    fraction of the parent and its size is taken as is, centered on the position unless
    use_alignment lets the widget's alignment bits choose an edge. With flag 0x40 the rectangle
    grows to cover the drop shadow. */
-void func_L39_00618930(O_00618930 *widget, f32 *parent_rect, f32 *bounds, s32 use_alignment) {
+void text_box_widget_get_bounds_mp(TextBoxBoundsInput *widget, f32 *parent_rect, f32 *bounds, s32 use_alignment) {
     f32 divisor_y = 2.0f;
     f32 anchor_y = 0.0f;
     f32 divisor_x = 2.0f;
@@ -24,7 +27,7 @@ void func_L39_00618930(O_00618930 *widget, f32 *parent_rect, f32 *bounds, s32 us
     if (use_alignment) do {
         align_x = 0;
         align_y = 0;
-        func_003EDB40(widget, &align_x, &align_y);
+        gui_element_get_alignment_front(widget, &align_x, &align_y);
         if (align_x != 3) {
             if (align_x == 1) {
                 anchor_x = 1.0f;
@@ -52,11 +55,11 @@ void func_L39_00618930(O_00618930 *widget, f32 *parent_rect, f32 *bounds, s32 us
     bounds[1] = (y - height / divisor_y) + (anchor_y * height) / divisor_y;
     bounds[2] = bounds[0] + widget->width;
     bounds[3] = bounds[1] + widget->height;
-    if (func_003EDAF8(widget, 0x40)) {
+    if (gui_element_test_flags(widget, 0x40)) {
         shadow_dx = widget->shadow_x;
         shadow_dy = widget->shadow_y;
-        func_0011D534(shadow_bounds, 0, 0x10);
-        *(B16_00618930 *)shadow_bounds = *(B16_00618930 *)bounds;
+        mp_memset(shadow_bounds, 0, 0x10);
+        *(TextBoxBoundsRect *)shadow_bounds = *(TextBoxBoundsRect *)bounds;
         shadow_bounds[0] += shadow_dx;
         shadow_bounds[2] += shadow_dx;
         shadow_bounds[1] += shadow_dy;

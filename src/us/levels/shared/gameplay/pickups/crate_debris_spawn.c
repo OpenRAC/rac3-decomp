@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L01_00451FE0: the 60 Hz step 1/60 for PAL's 0.02. Own file line (no -fopt-stack), sq saves. */
 /* localdecomp:start func_L01_0044ED60 */
-extern void func_L01_004367A0(void *, s32 *, s32 *);
+extern void moby_class_bangles(void *, s32 *, s32 *);
 extern f32 func_0037E2A8(void);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern void func_003888C8(void *, void *, void *);
-extern s32 D_L01_001D673C;
+extern s32 level_custom_gravity_us;
 extern s32 func_0037E208(s32, s32);
 extern u8 *func_L01_003F5830(void *, s32, s32, s32, void *, void *, void *, f32, f32, u8, s32, s32, s32);
 typedef void (*Fn_00451FE0)(s32, s32 *, s32, s32, s32, f32, f32);
-extern Fn_00451FE0 *func_L01_00438468(s32, s32);
-extern void func_L01_003D31A8(s32, s32 *, s32, s32, s32, f32);
+extern Fn_00451FE0 *class_vtable_get_kind0(s32, s32);
+extern void arc_effect_spawn(s32, s32 *, s32, s32, s32, f32);
 
 void func_L01_0044ED60(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, s32 e,
                           f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one,
@@ -40,14 +42,14 @@ void func_L01_0044ED60(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, 
         if (((a >> i) ^ 1) & 1) {
             continue;
         }
-        func_L01_004367A0(m, &n0, &n1);
+        moby_class_bangles(m, &n0, &n1);
         ang = func_0037E2A8();
         scale = func_0037E250(x1, x2) * 0.016666668f;
         vec.x = func_00388960(ang) * scale;
         vec.y = func_00388978(ang) * scale;
         vec.z = 0.0f;
         vec.z = func_0037E250(x3, x4) * 0.016666668f;
-        if (D_L01_001D673C) {
+        if (level_custom_gravity_us) {
             func_003888C8(&vec, &vec, (u8 *)m + 0xC0);
         }
         vec_add_ab(&vec, &vec, b);
@@ -68,13 +70,13 @@ void func_L01_0044ED60(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, 
         }
     } while (++i < 15);
     if (c) {
-        cb = func_L01_00438468(0x1CD7, 4);
+        cb = class_vtable_get_kind0(0x1CD7, 4);
         if (cb) {
             (*cb)(count, ids, d, 7, 5, x0, -100000.0f);
         }
     }
     if (h) {
-        func_L01_003D31A8(count, ids, h, k, 30, one);
+        arc_effect_spawn(count, ids, h, k, 30, one);
     }
 }
 /* localdecomp:end func_L01_0044ED60 */

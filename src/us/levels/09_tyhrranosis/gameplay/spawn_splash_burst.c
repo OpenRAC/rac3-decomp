@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_09.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L09_0043D158 (src/levels/09_tyhrranosis/L09_0043D158.c) */
 #include "vu0.h"
@@ -72,12 +74,12 @@ extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern s32 func_003894A0(s32, s32, f32);
 extern void func_L01_00470258(void *, void *, s32, s32, s32, s32, f32);
-extern s32 func_L01_0045FEC8(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Emits an effect burst at the vector a0: a first group of particles with random velocity and a
  * second group of coloured multi-particle sprays, with counts and ranges taken from global tuning
  * values. */
-void func_L09_0043A1F8(s128_0043A1F8 *a0) {
+void spawn_splash_burst(s128_0043A1F8 *a0) {
     vu0_v4 v10;
     vu0_v4 v20;
     vu0_v4 v30;
@@ -129,7 +131,7 @@ void func_L09_0043A1F8(s128_0043A1F8 *a0) {
             func_003BF6A8(&v50, D_001D6BD8_sda * 0.0166666675f);
             c1 = func_003894A0(D_001D6BE8_sda, D_001D6BF0_sda, func_0037E250(0.0f, 1.0f));
             c2 = func_003894A0(D_001D6BEC_sda, D_001D6BF4_sda, func_0037E250(0.0f, 1.0f));
-            func_L01_0045FEC8(&v30, &v40, &v50, c1, c2, D_001D6BF8_sda, D_001D6BB4_sda,
+            particle_spawn_three_phase(&v30, &v40, &v50, c1, c2, D_001D6BF8_sda, D_001D6BB4_sda,
                               (s32)func_0037E250((f32)D_001D6BB8_sda * 0.5f, (f32)D_001D6BB8_sda * 2.5f), -1);
         }
     }

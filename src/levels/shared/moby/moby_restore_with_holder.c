@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L02_00335DB0 */
 extern u8 *func_L01_00301798(u8 *, s32, s32, s32, s32);
@@ -6,7 +7,7 @@ extern u8 *func_L01_00301798(u8 *, s32, s32, s32, s32);
 /* Brings a moby back into play: clears mode flags 0x41, restores two values from its class, sets
    state 1 and, for classes 501 and 512, creates the holder that goes with it (probably a
    nanotech holder). */
-void func_L02_00335DB0(u8 *moby) {
+void moby_restore_with_holder(u8 *moby) {
     u8 *cls;
     u8 *pvars;
 

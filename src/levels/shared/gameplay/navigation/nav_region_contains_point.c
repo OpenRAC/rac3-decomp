@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_40.h"
+#include "names/levels/shared.h"
 
 LINKER_REMNANT("asm/levels", func_L40_00490D70);
 
@@ -13,34 +15,34 @@ typedef struct {
     s32 *l2;
     s32 *l1;
     u8 pad3C[0x4];
-} S_00490D80;
+} NavRegionShapes;
 
-extern S_00490D80 D_L40_002996E0[];
-extern s32 func_L40_00491588(void *, s32);
-extern s32 func_L40_00491620(void *, s32);
-extern s32 func_L40_004916B0(void *, s32);
+extern NavRegionShapes nav_region_table[];
+extern s32 nav_box_contains(void *, s32);
+extern s32 nav_cylinder_contains(void *, s32);
+extern s32 nav_sphere_contains(void *, s32);
 
 /* nav_region_contains_point: Tests whether a point is inside any shape of a navigation region: its boxes, cylinders and spheres (nav_box_contains, nav_cylinder_contains, nav_sphere_contains).
  * @param a0 the point.
- * @param a1 the region index in D_L40_002996E0.
+ * @param a1 the region index in `nav_region_table`.
  * @return 1 when inside.
  */
-s32 func_L40_00490D80(void *point, s32 region) {
-    S_00490D80 *rec = &D_L40_002996E0[region];
+s32 nav_region_contains_point(void *point, s32 region) {
+    NavRegionShapes *rec = &nav_region_table[region];
     s32 i;
 
     for (i = 0; i < rec->n0; i++) {
-        if (func_L40_00491588(point, rec->l0[i])) {
+        if (nav_box_contains(point, rec->l0[i])) {
             return 1;
         }
     }
     for (i = 0; i < rec->n1; i++) {
-        if (func_L40_00491620(point, rec->l1[i])) {
+        if (nav_cylinder_contains(point, rec->l1[i])) {
             return 1;
         }
     }
     for (i = 0; i < rec->n2; i++) {
-        if (func_L40_004916B0(point, rec->l2[i])) {
+        if (nav_sphere_contains(point, rec->l2[i])) {
             return 1;
         }
     }

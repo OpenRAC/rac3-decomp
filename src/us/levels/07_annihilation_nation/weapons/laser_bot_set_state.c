@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003C8718 (src/levels/07_annihilation_nation/L07_003C7468.c) */
-extern void func_L07_003C6D58(void *, s32);
+extern void laser_bot_set_state(void *, s32);
 
 /* localdecomp:start func_L07_003C6D58 */
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Switches the moby's animation according to kind (blending to the matching animation unless
  * already playing it, with a few kinds also setting the speed to 0.15), then sets the moby's state
  * to kind. */
-void func_L07_003C6D58(void *arg0, s32 kind) {
+void laser_bot_set_state(void *arg0, s32 kind) {
     u8 *obj = (u8 *)arg0;
 
     switch (kind) {
@@ -113,6 +115,6 @@ void func_L07_003C6D58(void *arg0, s32 kind) {
         }
         break;
     }
-    func_L01_00441FB8(obj, kind, -1);
+    moby_set_state(obj, kind, -1);
 }
 /* localdecomp:end func_L07_003C6D58 */

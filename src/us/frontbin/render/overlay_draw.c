@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* NTSC-U counterpart of func_003E1418 (frontbin). */
 /* localdecomp:start func_U_003DBEC8 */
@@ -9,7 +10,7 @@ typedef struct {
     s16 f10;
     u16 f12;
     s16 f14, f16, f18, f1A;
-} T_3DBEC8;
+} OverlayBoxLayout;
 typedef struct {
     u8 pad0[0x40];
     s32 f40;
@@ -22,7 +23,7 @@ typedef struct {
     s16 f7C, f7E;
     s32 f80;
     u8 pad84[0x98 - 0x84];
-} S_3DBEC8;
+} OverlayDialog;
 
 __asm__(".extern D_U_001D94DC, 4");
 __asm__(".extern D_U_001D94E0, 4");
@@ -31,72 +32,72 @@ __asm__(".extern D_U_001D94E8, 1");
 __asm__(".extern D_U_001D94FC, 4");
 __asm__(".extern D_U_001D9500, 4");
 
-extern S_3DBEC8 D_U_00302D80_003DBEC8;
-extern T_3DBEC8 D_U_001D9510;
-extern T_3DBEC8 D_U_001D9550;
+extern OverlayDialog D_U_00302D80_003DBEC8;
+extern OverlayBoxLayout overlay_loading_box_layout_frontbin_us;
+extern OverlayBoxLayout overlay_fade_box_layout_frontbin_us;
 extern char D_U_001D9530[];
 extern char D_U_001D9538[];
-extern char D_U_001D9540[];
-extern char D_U_001D9570[];
-extern s32 D_U_001D9C48;
-extern u16 D_001D4BC4;
-extern s32 D_U_001D5B90;
-extern s32 D_001D4CE8;
-extern u8 D_U_001DA020;
-extern u8 D_U_001D5BDC;
+extern char overlay_card_message_format_frontbin_us[];
+extern char overlay_countdown_format_frontbin_us[];
+extern s32 frame_counter_us;
+extern u16 screen_height_us;
+extern s32 game_mode_pending_frontbin_us;
+extern s32 save_card_step;
+extern u8 save_card_is_load_us;
+extern u8 front_end_active_us;
 extern u8 D_U_001D5BDD;
-extern f32 D_U_001DA0F4;
-extern s32 D_U_001DA0F0;
-extern char *D_U_001D94DC;
-extern char *D_U_001D94E0;
-extern char *D_U_001D94E4;
-extern u8 D_U_001D94E8;
-extern s32 D_U_001D94FC;
-extern s32 D_U_001D9500;
-extern u8 D_U_00331820[];
+extern f32 gui_y_scale_frontbin_us;
+extern s32 gui_aspect_mode_frontbin_us;
+extern char *progress_box_confirm_text_frontbin_us;
+extern char *progress_box_cancel_text_frontbin_us;
+extern char *progress_box_message_frontbin_us;
+extern u8 progress_box_icon_spacers_frontbin_us;
+extern s32 overlay_prompt_color_from_frontbin_us;
+extern s32 overlay_prompt_color_to_frontbin_us;
+extern u8 default_text_font_frontbin_us[];
 
-extern void func_U_003866E8(s32, s32, s32, s32);
-extern void func_U_00384B68(s32);
-extern void func_U_003A3EF0(s32, unsigned long);
-extern char *func_U_0037E030(s32);
+extern void fill_screen_rgba(s32, s32, s32, s32);
+extern void begin_dma_section(s32);
+extern void packet_set_gs_register(s32, unsigned long);
+extern char *text_get_alternate(s32);
 extern s32 func_0011BB58(void *, void *, s32);
-extern s32 func_0011B868(void *);
-extern void func_U_0038B1E8(T_3DBEC8 *, unsigned long, void *, s32, unsigned long, f32, f32);
-extern void func_U_003A9E60(T_3DBEC8 *, u32, void *, s32, s32, s32, s32, void *, void *, s32);
-extern s32 func_U_00392108(s32, s32);
-extern void func_U_00392400(s32, s32, s32, s32, s32, s32);
-extern s32 func_U_003921D8(s32);
-extern void func_U_00392DD8(f32, f32, f32, f32, f32, s32, s32, s32);
+extern s32 libc_strlen(void *);
+extern void text_box_draw_us(OverlayBoxLayout *, unsigned long, void *, s32, unsigned long, f32, f32);
+extern void gui_draw_framed_message(OverlayBoxLayout *, u32, void *, s32, s32, s32, s32, void *, void *, s32);
+extern s32 hud_get_texture(s32, s32);
+extern void hud_draw_sprite(s32, s32, s32, s32, s32, s32);
+extern s32 hud_texture_tex0(s32);
+extern void draw_rotated_quad(f32, f32, f32, f32, f32, s32, s32, s32);
 extern s32 func_0011A264(void *, s32, s32);
-extern void func_U_00389920(s32);
-extern void func_U_0037E058(void);
-extern void func_0011B2E8();
-extern void func_U_00387C78(s32, s32, s32, s32, s32, s32);
-extern s32 func_U_003894A0(s32, s32, f32);
-extern s32 func_U_0038C580(s32, s32, s32, void *, s32);
-extern long func_U_00384EC0(s32);
-extern void func_U_0038C8A8(T_3DBEC8 *, s32, void *, s32, long, void *);
-extern void func_U_0038C888(T_3DBEC8 *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_U_00384C98(void);
+extern void font_select(s32);
+extern void front_end_idle_reset(void);
+extern void libc_sprintf();
+extern void draw_rounded_box(s32, s32, s32, s32, s32, s32);
+extern s32 colour_lerp(s32, s32, f32);
+extern s32 font_draw_centered(s32, s32, s32, void *, s32);
+extern long fx_tex0(s32);
+extern void text_box_draw_shadowed(OverlayBoxLayout *, s32, void *, s32, long, void *);
+extern void font_set_window_forward(OverlayBoxLayout *, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void dma_close_draw_section(void);
 
-void func_U_003DBEC8(void) {
+void overlay_draw_us(void) {
     char buf[0x200];
-    T_3DBEC8 s210;
-    T_3DBEC8 s230;
-    T_3DBEC8 s250;
+    OverlayBoxLayout s210;
+    OverlayBoxLayout s230;
+    OverlayBoxLayout s250;
     char buf2[0x100];
     s32 tmp;
-    T_3DBEC8 *ps;
+    OverlayBoxLayout *ps;
 
     if (D_U_00302D80_003DBEC8.f7E == 0) {
-        func_U_003866E8(0, 0, 0, 0x30);
+        fill_screen_rgba(0, 0, 0, 0x30);
     }
     if (D_U_00302D80_003DBEC8.f7C != 0) {
         return;
     }
-    func_U_00384B68(0);
-    func_U_003A3EF0(0x42, 0x8000000044UL);
-    func_U_003A3EF0(0x47, 0x5360B);
+    begin_dma_section(0);
+    packet_set_gs_register(0x42, 0x8000000044UL);
+    packet_set_gs_register(0x47, 0x5360B);
     switch (D_U_00302D80_003DBEC8.f40) {
     case 2: {
         u8 *s = (u8 *)0x70000000;
@@ -106,33 +107,33 @@ void func_U_003DBEC8(void) {
         char *str;
         f32 a, fx;
         s32 r;
-        s210 = D_U_001D9510;
-        func_0011BB58(s, func_U_0037E030(0xB75), 0x400);
+        s210 = overlay_loading_box_layout_frontbin_us;
+        func_0011BB58(s, text_get_alternate(0xB75), 0x400);
         p = s;
         while (*p >= 2) p++;
         while (*p == 1) { *p = 0; p++; }
         s210.f12 |= 4;
-        func_U_0038B1E8(&s210, 0x80000000UL, s, -1, 0x80000000UL, 1.0f, 1.0f);
+        text_box_draw_us(&s210, 0x80000000UL, s, -1, 0x80000000UL, 1.0f, 1.0f);
         s210.f12 ^= 4;
         tmp = s210.fE;
-        n = func_0011B868(s);
+        n = libc_strlen(s);
         for (k = 4; k >= 0; k--) s[n + k] = 1;
         s[n + 5] = 0;
         if (D_U_00302D80_003DBEC8.f5C >= 0x79) {
-            str = func_U_0037E030(0x8DE);
+            str = text_get_alternate(0x8DE);
         } else {
             str = D_U_001D9530;
         }
         w = 272.0f;
-        func_U_003A9E60(&s210, 0x8066CCFF, s, 1, 1, -1, 1, str, 0, 0);
+        gui_draw_framed_message(&s210, 0x8066CCFF, s, 1, 1, -1, 1, str, 0, 0);
         x = s210.f0 + tmp;
-        func_U_003A3EF0(0x47, 0x3004B);
+        packet_set_gs_register(0x47, 0x3004B);
         y = x + 8;
-        func_U_00392400(func_U_00392108(0x755D, 0), 0xE0, y, 0x40, 0x40, 0x80);
-        a = (f32)(D_U_001D9C48 % 0x37) * -6.2831855f / 55.0f;
+        hud_draw_sprite(hud_get_texture(0x755D, 0), 0xE0, y, 0x40, 0x40, 0x80);
+        a = (f32)(frame_counter_us % 0x37) * -6.2831855f / 55.0f;
         fx = (x + 0x28) << 4;
-        r = func_U_003921D8(func_U_00392108(0x755D, 1));
-        func_U_00392DD8(4096.0f, fx, w, w, a, 0x40, 0x40, r);
+        r = hud_texture_tex0(hud_get_texture(0x755D, 1));
+        draw_rotated_quad(4096.0f, fx, w, w, a, 0x40, 0x40, r);
         break;
     }
     case 4: {
@@ -141,13 +142,13 @@ void func_U_003DBEC8(void) {
         s32 id;
         char *str;
         if (D_U_00302D80_003DBEC8.f5C <= 0) break;
-        func_0011BB58(s, func_U_0037E030(0x194), 0x400);
+        func_0011BB58(s, text_get_alternate(0x194), 0x400);
         p = s;
         while (*p >= 2) p++;
         while (*p == 1) { *p = 0; p++; }
         id = D_U_00302D80_003DBEC8.f44 ? 0 : 0x8DE;
         func_0011A264(&s230, 0, 0x1C);
-        s230.f2 = D_001D4BC4;
+        s230.f2 = screen_height_us;
         s230.f4 = 0x4C;
         s230.f6 = 0x1B4;
         s230.f8 = 0x100;
@@ -155,9 +156,9 @@ void func_U_003DBEC8(void) {
         s230.f10 = 0x10;
         s230.f12 = 1;
         s210 = s230;
-        str = id ? func_U_0037E030(id) : 0;
-        func_U_00389920(1);
-        func_U_003A9E60(&s210, 0x8066CCFF, p, 1, 1, -1, 0, str, 0, 0);
+        str = id ? text_get_alternate(id) : 0;
+        font_select(1);
+        gui_draw_framed_message(&s210, 0x8066CCFF, p, 1, 1, -1, 0, str, 0, 0);
         break;
     }
     case 5: {
@@ -165,10 +166,10 @@ void func_U_003DBEC8(void) {
         s32 id;
         char *str;
         if (D_U_00302D80_003DBEC8.f5C <= 0) break;
-        t = func_U_0037E030(D_U_00302D80_003DBEC8.f80 ? 0x1B3 : 0x1B2);
+        t = text_get_alternate(D_U_00302D80_003DBEC8.f80 ? 0x1B3 : 0x1B2);
         id = D_U_00302D80_003DBEC8.f44 ? 0 : 0x8DE;
         func_0011A264(&s250, 0, 0x1C);
-        s250.f2 = D_001D4BC4;
+        s250.f2 = screen_height_us;
         s250.f4 = 0x4C;
         s250.f6 = 0x1B4;
         s250.f8 = 0x100;
@@ -176,9 +177,9 @@ void func_U_003DBEC8(void) {
         s250.f10 = 0x10;
         s250.f12 = 1;
         s210 = s250;
-        str = id ? func_U_0037E030(id) : 0;
-        func_U_00389920(1);
-        func_U_003A9E60(&s210, 0x8066CCFF, t, 1, 1, -1, 0, str, 0, 0);
+        str = id ? text_get_alternate(id) : 0;
+        font_select(1);
+        gui_draw_framed_message(&s210, 0x8066CCFF, t, 1, 1, -1, 0, str, 0, 0);
         break;
     }
     case 1: {
@@ -186,133 +187,133 @@ void func_U_003DBEC8(void) {
         char *text;
         char *t2;
         char *t3;
-        if (D_U_001D5B90 != -2) break;
+        if (game_mode_pending_frontbin_us != -2) break;
         ok = 1;
         if (D_U_00302D80_003DBEC8.f5C <= 0) break;
         id2 = 0;
         id3 = 0;
         text = D_U_001D9538;
-        func_U_0037E058();
-        switch (D_001D4CE8) {
+        front_end_idle_reset();
+        switch (save_card_step) {
         case 8:
             a = 0x1A3;
             id2 = 0x8E3;
             id3 = 0x8DF;
-            text = func_U_0037E030(a);
+            text = text_get_alternate(a);
             break;
         case 14:
-            if (D_U_001DA020) {
+            if (save_card_is_load_us) {
                 a = 0x195;
                 id2 = 0x197;
-                text = func_U_0037E030(a);
+                text = text_get_alternate(a);
                 break;
             }
         case 15:
             a = 0x19F;
             id2 = 0x8E3;
             id3 = 0x8DF;
-            text = func_U_0037E030(a);
+            text = text_get_alternate(a);
             break;
         case 33:
             a = 0x1A8;
             id2 = 0x8E3;
             id3 = 0x8DF;
-            text = func_U_0037E030(a);
+            text = text_get_alternate(a);
             break;
         case 12: case 13: case 31: case 32:
-            text = func_U_0037E030(0x1AF);
+            text = text_get_alternate(0x1AF);
             break;
         case 9: case 10:
-            text = func_U_0037E030(0x1AD);
+            text = text_get_alternate(0x1AD);
             break;
         case 16: case 17:
-            text = func_U_0037E030(0x1AE);
+            text = text_get_alternate(0x1AE);
             break;
         case 25: case 29:
-            text = func_U_0037E030(0x1AB);
+            text = text_get_alternate(0x1AB);
             break;
         case 23: case 30:
-            text = func_U_0037E030(0x1AC);
+            text = text_get_alternate(0x1AC);
             break;
         case 19:
             id2 = 0x8DE;
-            text = func_U_0037E030(0x1B0);
+            text = text_get_alternate(0x1B0);
             break;
         case 20:
             id2 = 0x8DE;
-            text = func_U_0037E030(0x1B2);
+            text = text_get_alternate(0x1B2);
             break;
         case 3:
-            text = func_U_0037E030(0x194);
+            text = text_get_alternate(0x194);
             id2 = D_U_00302D80_003DBEC8.f44 ? 0 : 0x8DE;
             break;
         case 21:
-            if (D_U_001DA020) {
+            if (save_card_is_load_us) {
                 id2 = 0x197;
-                text = func_U_0037E030(0x195);
+                text = text_get_alternate(0x195);
                 break;
             }
-            if (D_U_001D5BDC) {
-                char *fmt = D_U_001D9540;
-                text = func_U_0037E030(0x198);
+            if (front_end_active_us) {
+                char *fmt = overlay_card_message_format_frontbin_us;
+                text = text_get_alternate(0x198);
                 id2 = 0x8E2;
                 id3 = 0x8DF;
-                func_0011B2E8(buf, fmt, text, 1, 1, func_U_0037E030(0x19A));
+                libc_sprintf(buf, fmt, text, 1, 1, text_get_alternate(0x19A));
                 text = buf;
                 break;
             } else {
-                char *fmt = D_U_001D9540;
-                text = func_U_0037E030(0x198);
+                char *fmt = overlay_card_message_format_frontbin_us;
+                text = text_get_alternate(0x198);
                 id2 = 0x8E2;
-                func_0011B2E8(buf, fmt, text, 1, 1, func_U_0037E030(0x19A));
+                libc_sprintf(buf, fmt, text, 1, 1, text_get_alternate(0x19A));
                 text = buf;
                 break;
             }
         case 24:
             id2 = 0x8DE;
-            text = func_U_0037E030(0x1B3);
+            text = text_get_alternate(0x1B3);
             break;
         case 22:
             id2 = 0x8DE;
-            text = func_U_0037E030(0x1B1);
+            text = text_get_alternate(0x1B1);
             break;
         case 27: {
-            char *fmt = D_U_001D9540;
-            text = func_U_0037E030(0x1A1);
+            char *fmt = overlay_card_message_format_frontbin_us;
+            text = text_get_alternate(0x1A1);
             id2 = 0x8E2;
             id3 = 0x8DF;
-            func_0011B2E8(buf, fmt, text, 1, 1, func_U_0037E030(0x11E8));
+            libc_sprintf(buf, fmt, text, 1, 1, text_get_alternate(0x11E8));
             text = buf;
             break;
         }
         case 26:
             id2 = 0x8E2;
             id3 = 0x8DF;
-            text = func_U_0037E030(0x1A5);
+            text = text_get_alternate(0x1A5);
             break;
         case 4: case 5: case 6:
-            if (D_U_001D5BDC && !D_U_001DA020) {
+            if (front_end_active_us && !save_card_is_load_us) {
                 id2 = 0x8E2;
                 id3 = 0x8DF;
-                text = func_U_0037E030(0x19B);
+                text = text_get_alternate(0x19B);
                 break;
             }
             if (D_U_001D5BDD) {
                 id2 = 0x8E2;
-                text = func_U_0037E030(0x19B);
+                text = text_get_alternate(0x19B);
                 break;
             }
-            if (D_U_001DA020) {
+            if (save_card_is_load_us) {
                 id2 = 0x197;
-                text = func_U_0037E030(0x195);
+                text = text_get_alternate(0x195);
                 break;
             }
             id2 = 0x197;
-            text = func_U_0037E030(0x19D);
+            text = text_get_alternate(0x19D);
             break;
         case 7:
             id2 = 0x197;
-            text = func_U_0037E030(0x195);
+            text = text_get_alternate(0x195);
             break;
         default:
             ok = 0;
@@ -320,7 +321,7 @@ void func_U_003DBEC8(void) {
         }
         if (!ok) break;
         func_0011A264(&s230, 0, 0x1C);
-        s230.f2 = D_001D4BC4;
+        s230.f2 = screen_height_us;
         s230.f4 = 0x4C;
         s230.f6 = 0x1B4;
         s230.f8 = 0x100;
@@ -328,37 +329,37 @@ void func_U_003DBEC8(void) {
         s230.f10 = 0x10;
         s230.f12 = 1;
         s210 = s230;
-        t2 = id2 ? func_U_0037E030(id2) : 0;
-        t3 = id3 ? func_U_0037E030(id3) : 0;
-        func_U_00389920(1);
-        func_U_003A9E60(&s210, 0x8066CCFF, text, 1, 1, -1, 0, t2, t3, 1);
+        t2 = id2 ? text_get_alternate(id2) : 0;
+        t3 = id3 ? text_get_alternate(id3) : 0;
+        font_select(1);
+        gui_draw_framed_message(&s210, 0x8066CCFF, text, 1, 1, -1, 0, t2, t3, 1);
         break;
     }
     case 3: {
         f32 t;
         s32 c1, id, col;
         t = 1.0f - (f32)D_U_00302D80_003DBEC8.f44 / 30.0f;
-        s210 = D_U_001D9550;
-        func_U_00387C78(0x64, 0x12C, 0x60, 0x1A0, (s32)(t * 80.0f), 0x40404);
-        c1 = func_U_003894A0(D_U_001D94FC, D_U_001D9500, t);
-        id = func_U_003894A0(0x20FFFF, 0x8020FFFF, t);
+        s210 = overlay_fade_box_layout_frontbin_us;
+        draw_rounded_box(0x64, 0x12C, 0x60, 0x1A0, (s32)(t * 80.0f), 0x40404);
+        c1 = colour_lerp(overlay_prompt_color_from_frontbin_us, overlay_prompt_color_to_frontbin_us, t);
+        id = colour_lerp(0x20FFFF, 0x8020FFFF, t);
         switch (D_U_00302D80_003DBEC8.f58) {
         case 0:
         case 1:
             col = id;
-            func_U_0038C580(0xCA, 0x118, col, func_U_0037E030(0x8E2), -1);
-            func_U_0038C580(0x135, 0x118, col, func_U_0037E030(0x8DF), -1);
+            font_draw_centered(0xCA, 0x118, col, text_get_alternate(0x8E2), -1);
+            font_draw_centered(0x135, 0x118, col, text_get_alternate(0x8DF), -1);
             id = 0x24C;
             break;
         case 2:
             col = id;
-            func_U_0038C580(0xCA, 0x118, col, func_U_0037E030(0x8E2), -1);
-            func_U_0038C580(0x135, 0x118, col, func_U_0037E030(0x8DF), -1);
+            font_draw_centered(0xCA, 0x118, col, text_get_alternate(0x8E2), -1);
+            font_draw_centered(0x135, 0x118, col, text_get_alternate(0x8DF), -1);
             id = 0x24D;
             break;
         case 3:
             col = id;
-            func_U_0038C580(0x100, 0x118, col, func_U_0037E030(0x8DE), -1);
+            font_draw_centered(0x100, 0x118, col, text_get_alternate(0x8DE), -1);
             id = 0x24E;
             break;
         default:
@@ -368,66 +369,66 @@ void func_U_003DBEC8(void) {
         ps = &s210;
         if (id == 0) break;
         col = c1;
-        c1 = (s32)func_U_0037E030(id);
-        func_U_0038C8A8(ps, col, (void *)c1, -1, func_U_00384EC0(1), D_U_00331820);
+        c1 = (s32)text_get_alternate(id);
+        text_box_draw_shadowed(ps, col, (void *)c1, -1, fx_tex0(1), default_text_font_frontbin_us);
         break;
     }
     case 9: {
         s32 v;
         char *a, *b, *c;
-        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_U_001DA0F4 * 100.0f + 0.5f + (D_U_001DA0F0 == 1 ? z0 : z1)); }
+        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(gui_y_scale_frontbin_us * 100.0f + 0.5f + (gui_aspect_mode_frontbin_us == 1 ? z0 : z1)); }
         tmp = (s32)&s210;
-        func_U_0038C888((T_3DBEC8 *)tmp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
-        if ((a = D_U_001D94DC) == 0) a = func_U_0037E030(0x8E2);
-        if ((b = D_U_001D94E0) == 0) b = func_U_0037E030(0x8DF);
-        if ((c = D_U_001D94E4) == 0) c = func_U_0037E030(0x17C);
-        func_U_00389920(1);
-        func_U_003A9E60((T_3DBEC8 *)tmp, 0x80F0F0F0, c, 1, 1, -1, 0, a, b, D_U_001D94E8);
+        font_set_window_forward((OverlayBoxLayout *)tmp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
+        if ((a = progress_box_confirm_text_frontbin_us) == 0) a = text_get_alternate(0x8E2);
+        if ((b = progress_box_cancel_text_frontbin_us) == 0) b = text_get_alternate(0x8DF);
+        if ((c = progress_box_message_frontbin_us) == 0) c = text_get_alternate(0x17C);
+        font_select(1);
+        gui_draw_framed_message((OverlayBoxLayout *)tmp, 0x80F0F0F0, c, 1, 1, -1, 0, a, b, progress_box_icon_spacers_frontbin_us);
         break;
     }
     case 10: {
         s32 v;
         char *a, *c;
-        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_U_001DA0F4 * 100.0f + 0.5f + (D_U_001DA0F0 == 1 ? z0 : z1)); }
+        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(gui_y_scale_frontbin_us * 100.0f + 0.5f + (gui_aspect_mode_frontbin_us == 1 ? z0 : z1)); }
         ps = &s210;
-        func_U_0038C888(ps, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
-        if ((a = D_U_001D94DC) == 0) a = func_U_0037E030(0x8E2);
-        if ((c = D_U_001D94E4) == 0) c = func_U_0037E030(0x17C);
-        func_U_00389920(1);
-        func_U_003A9E60(ps, 0x80F0F0F0, c, 1, 1, -1, 0, a, 0, D_U_001D94E8);
+        font_set_window_forward(ps, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
+        if ((a = progress_box_confirm_text_frontbin_us) == 0) a = text_get_alternate(0x8E2);
+        if ((c = progress_box_message_frontbin_us) == 0) c = text_get_alternate(0x17C);
+        font_select(1);
+        gui_draw_framed_message(ps, 0x80F0F0F0, c, 1, 1, -1, 0, a, 0, progress_box_icon_spacers_frontbin_us);
         break;
     }
     case 11: {
         s32 v;
-        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_U_001DA0F4 * 100.0f + 0.5f + (D_U_001DA0F0 == 1 ? z0 : z1)); }
-        func_U_0038C888(&s210, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
+        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(gui_y_scale_frontbin_us * 100.0f + 0.5f + (gui_aspect_mode_frontbin_us == 1 ? z0 : z1)); }
+        font_set_window_forward(&s210, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
         switch (D_U_00302D80_003DBEC8.f58) {
         case 0:
             break;
         case 1: {
             char *t1, *t2;
-            t1 = func_U_0037E030(0x8DE);
-            t2 = func_U_0037E030(0x8C1);
-            func_0011B2E8(buf2, func_U_0037E030(0x50A), 0xF);
-            func_U_00389920(1);
-            func_U_003A9E60(&s210, 0x8066CCFF, buf2, 1, 1, -1, 0, t1, t2, 0);
+            t1 = text_get_alternate(0x8DE);
+            t2 = text_get_alternate(0x8C1);
+            libc_sprintf(buf2, text_get_alternate(0x50A), 0xF);
+            font_select(1);
+            gui_draw_framed_message(&s210, 0x8066CCFF, buf2, 1, 1, -1, 0, t1, t2, 0);
             break;
         }
         case 2:
             break;
         case 3: {
             char *t1, *t2, *t3;
-            char *fmt = D_U_001D9570;
+            char *fmt = overlay_countdown_format_frontbin_us;
             tmp = (s32)buf2;
             D_U_00302D80_003DBEC8.f60 = D_U_00302D80_003DBEC8.f5C / 60 + 1;
-            t1 = func_U_0037E030(0x511);
-            t2 = func_U_0037E030(0x512);
-            t3 = func_U_0037E030(0x513);
-            func_0011B2E8((char *)tmp, fmt, t1, t2, D_U_00302D80_003DBEC8.f60, t3);
-            t1 = func_U_0037E030(0x8E3);
-            t2 = func_U_0037E030(0x8DF);
-            func_U_00389920(1);
-            func_U_003A9E60(&s210, 0x8066CCFF, (char *)tmp, 1, 1, -1, 0, t1, t2, 0);
+            t1 = text_get_alternate(0x511);
+            t2 = text_get_alternate(0x512);
+            t3 = text_get_alternate(0x513);
+            libc_sprintf((char *)tmp, fmt, t1, t2, D_U_00302D80_003DBEC8.f60, t3);
+            t1 = text_get_alternate(0x8E3);
+            t2 = text_get_alternate(0x8DF);
+            font_select(1);
+            gui_draw_framed_message(&s210, 0x8066CCFF, (char *)tmp, 1, 1, -1, 0, t1, t2, 0);
             break;
         }
         }
@@ -436,6 +437,6 @@ void func_U_003DBEC8(void) {
     case 6: case 7: case 8:
         break;
     }
-    func_U_00384C98();
+    dma_close_draw_section();
 }
 /* localdecomp:end func_U_003DBEC8 */

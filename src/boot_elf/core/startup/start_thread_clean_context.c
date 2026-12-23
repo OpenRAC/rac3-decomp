@@ -1,96 +1,71 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/startup/start_thread_clean_context.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern int func_0011FD40();
+extern int start_thread_clean_context();
 /* --- end of declarations from other files --- */
 
 /* declarations of 11FA10.c's earlier functions (tools/port_from_us.py) */
-typedef struct {
-    u8 type;
-    u8 id;
-} Ent_11FA10;
+#include "structs/kernel_request.h"
 typedef struct {
     s32 x0;
     s32 x4;
-    Ent_11FA10 ent[0x200];
-} Q_11FA10;
-extern s32 D_152800;
-extern char D_00150788[];
-extern s32 func_0011EE60_0011FA10(s32);
-extern void func_0011ED50(s32);
-extern void func_0011ECD0(s32);
-extern void func_0011ED90(s32);
-extern void func_001217E0(const char *, ...);
-typedef struct {
-    int status;
-    void *entry;
-    void *stack;
-    int stackSize;
-    void *gpReg;
-    int initPriority;
-    int currentPriority;
-    u32 attr;
-    u32 option;
-    u8 pad24[0x30 - 0x24];
-} ThreadParam_11FAE8;
-typedef struct {
-    int count;
-    int max_count;
-    int init_count;
-    int wait_threads;
-    u32 attr;
-    u32 option;
-} SemaParam_11FAE8;
-extern int D_0013DBF0;
-extern int D_152800;
-extern int D_152808[];
-extern u8 D_152400[];
-extern u8 D_1DC8B0[];
-extern char D_001507B0[];
-extern int func_0011EE20();
-extern int func_0011EE30();
-extern int func_0011EC20();
-extern int func_0011ED10();
-extern int func_0011ECB0();
-extern void func_0011FA10();
+    KernelRequest ent[0x200];
+} KernelRequestQueue;
+extern s32 kernel_request_sema;
+extern char kernel_request_error_message[];
+extern s32 wait_sema_syscall(s32);
+extern void wakeup_thread_syscall(s32);
+extern void rotate_thread_ready_queue_syscall(s32);
+extern void suspend_thread_syscall(s32);
+extern void boot_serial_printf(const char *, ...);
+#include "structs/kernel_thread_params.h"
+#include "structs/kernel_semaphore_params.h"
+extern int kernel_request_thread_id;
+extern int kernel_request_sema;
+extern int kernel_request_queue[];
+extern u8 kernel_request_stack[];
+extern u8 boot_gp[];
+extern char kernel_request_name[];
+extern int create_sema_syscall();
+extern int delete_sema_syscall();
+extern int create_thread_syscall();
+extern int get_thread_id_syscall();
+extern int change_thread_priority_syscall();
+extern void topThread();
 
 /* localdecomp:start func_0011FD40 */
-typedef struct {
-    s32 status;
-    void *entry;
-    u8 *stack;
-    s32 stackSize;
-    s32 pad[8];
-} ThreadInfo_11FD40;
+#include "structs/kernel_thread_status.h"
 
-extern s32 func_0011F860(void);
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-extern s32 func_0011ED20(s32, ThreadInfo_11FD40 *);
-extern s32 func_0011EC40(s32, s32);
+extern s32 interrupts_disabled_boot(void);
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+extern s32 refer_thread_status_syscall(s32, KernelThreadStatus *);
+extern s32 start_thread_syscall(s32, s32);
 
 /* Starts a dormant thread with a freshly cleared register context at the top of its stack, with
-   arg stored as its first argument. Returns -1 if func_0011F860 returns non-zero, interrupts are
+   arg stored as its first argument. Returns -1 if `interrupts_disabled_boot` returns non-zero, interrupts are
    already disabled or the thread is not dormant, or returns the status query's error. */
-s32 func_0011FD40(s32 thread_id, s32 arg) {
-    ThreadInfo_11FD40 info;
+s32 start_thread_clean_context(s32 thread_id, s32 arg) {
+    KernelThreadStatus info;
     s32 result;
     u8 *context;
 
-    if (func_0011F860() != 0) {
+    if (interrupts_disabled_boot() != 0) {
         return -1;
     }
-    if (func_00124920() == 0) {
+    if (DIntr() == 0) {
         return -1;
     }
-    result = func_0011ED20(thread_id, &info);
+    result = refer_thread_status_syscall(thread_id, &info);
     if (result < 0) {
-        func_00124970();
+        EIntr();
         return result;
     }
     /* 0x10 is the dormant thread status. */
     if (info.status != 0x10) {
-        func_00124970();
+        EIntr();
         return -1;
     }
     context = info.stack + info.stackSize - 0x2A0;
@@ -146,7 +121,7 @@ s32 func_0011FD40(s32 thread_id, s32 arg) {
         "sd $8, 0x1F0(%0)\n"
         "sd $0, 0x1F8(%0)\n"
         : : "r"(context), "r"(arg) : "$8", "memory");
-    func_00124970();
-    return func_0011EC40(thread_id, arg);
+    EIntr();
+    return start_thread_syscall(thread_id, arg);
 }
 /* localdecomp:end func_0011FD40 */

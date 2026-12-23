@@ -1,25 +1,27 @@
 #include "common.h"
+#include "names/levels/data_19.h"
+#include "names/levels/level_19.h"
 
-typedef struct Settings_00302700 {
+typedef struct SpatialTriggerActions {
     u8 pad[0x7C];
     s8 x;
     s8 y;
     s8 z;
     s8 w;
-} Settings_00302700;
-typedef struct Obj_00302700 {
+} SpatialTriggerActions;
+typedef struct SpatialTriggerMobySlot {
     u8 pad[0x100];
-} Obj_00302700;
+} SpatialTriggerMobySlot;
 
 /* localdecomp:start func_L19_00302700 */
-extern Obj_00302700 *D_L19_001DF71C;
+extern SpatialTriggerMobySlot *moby_array;
 
 /* Applies a spatial trigger's on or off actions to the moby at index. Each settings byte is
    positive, negative or zero (leave alone): x sets or clears flag bit 1, y shows or hides the
    moby and w restores or removes its collision; when enable is 0, all three act the opposite
    way. Classes of category 18 are left alone by y, and by x when enable is 0. */
-void func_L19_00302700(int index, Settings_00302700 *settings, int enable) {
-    u8 *moby = (u8 *)(D_L19_001DF71C + index);
+void func_L19_00302700(int index, SpatialTriggerActions *settings, int enable) {
+    u8 *moby = (u8 *)(moby_array + index);
 
     if (!moby)
         return;

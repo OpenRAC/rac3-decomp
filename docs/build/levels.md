@@ -66,12 +66,11 @@ every object again; the bytes are the same either way.
 
 ## C in level code
 
-A level function is matched once, in its `src/levels/` file, under its catalogue name, and built
-into every level that has it. Write it as in the core programs, between
-`/* localdecomp:start func_L01_003016B0 */` and `/* localdecomp:end func_L01_003016B0 */`, with
-the names it uses written as:
+Match a level function once in `src/levels/`. Every level that has it builds that C.
+Keep its catalogue key in the `localdecomp` markers. The [name headers](../contributing/names.md)
+map readable identifiers to the keys below.
 
-| What | Name in level C | Its value in a level |
+| What | Key | Its value in a level |
 | --- | --- | --- |
 | a shared or level function | `func_LNN_XXXXXXXX` (catalogue) | its place there (`config/levels/functions.tsv`) |
 | a front-end function (kind `frontbin`/`boot_elf`) | `func_XXXXXXXX` (frontbin's name) | the level's copy |

@@ -149,7 +149,7 @@ The NTSC-U programs are built from src/'s C and assembly, as PAL's are:
    search, and the assembler's `.include` files, with the `common.h` the check adds. So editing
    a tool of the check or a table redoes every function; a header the functions whose compile
    can include it (every function for `common.h` and `include_asm.h`, none for
-   `include/names.h`, which no compile includes); a source file the functions of that file (and
+   `include/bytematch_names.h`, and only the relevant files for each part of `include/names/`); a source file the functions of that file (and
    of the later files of its core program when the declarations or includes it exports
    change); another tool (`pr_check.py`, `asm_build.py`) nothing; and a match typically 20 to
    100 functions:
@@ -393,7 +393,7 @@ same order at its two NTSC-U placements. These predecessors retain their separat
 `tests/check_repository.py` and by CI; it needs no disc) fails when:
 
 - `src/` changed since the map was written: a PAL change or a new PAL match not carried to
-  NTSC-U (each row keeps a hash of its source file and flags line);
+  NTSC-U (each row keeps a hash of its source file in address spelling and its flags line);
 - a function final on one disc and with the same code on the other is not final there
   (`nomatch`): the shared C must match both;
 - `src/us/` has C for a function that has a PAL twin (shared code is one source) or C that does

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_10.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L10_003AEE90 (src/levels/shared/L10_003AEE90.c) */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003AEE90;
@@ -14,21 +16,21 @@ typedef struct M_003AEE90 {
     u8 pad44[0x1C];
     u8 b60;
     u8 pad61[7];
-    struct P_003AEE90 *pv;
+    struct LureFollowerVars *pv;
     u8 pad6C[0x2A];
     u16 h96;
     s32 w98;
     u8 pad9C[0x5C];
     f32 fF8;
 } __attribute__((aligned(16))) M_003AEE90;
-typedef struct Q_003AEE90 {
+typedef struct LureFollowerPathLinkVars {
     s32 w0;
     s32 w4;
     u8 pad8[4];
     s32 wC;
     s32 w10;
-} Q_003AEE90;
-typedef struct P_003AEE90 {
+} LureFollowerPathLinkVars;
+typedef struct LureFollowerVars {
     u8 pad0[0x61];
     u8 b61;
     u8 pad62[0xE];
@@ -74,30 +76,30 @@ typedef struct P_003AEE90 {
     u8 pad51C[0x24];
     V4_003AEE90 v540;
     V4_003AEE90 v550;
-} P_003AEE90;
-typedef struct { s32 n; u8 pad4[0xC]; V4_003AEE90 pt[1]; } Path_003AEE90;
+} LureFollowerVars;
+typedef struct { s32 n; u8 pad4[0xC]; V4_003AEE90 pt[1]; } LureFollowerPath;
 
 /* localdecomp:start func_L10_003ACF48 */
 #include "vu0.h"
 
 
-extern u8 D_001A4BE0[];
-extern s32 D_L10_001DEEC0;
+extern u8 hero_us[];
+extern s32 level_frame_count_starport_us;
 __asm__(".extern D_L10_001DEEC0, 16");
-extern s32 D_L10_001DBE14;
+extern s32 lure_follower_hero_noticed_us;
 __asm__(".extern D_L10_001DBE14, 16");
-extern s32 D_L10_001DE5B4;
+extern s32 lure_follower_notice_count_us;
 __asm__(".extern D_L10_001DE5B4, 4");
-extern s32 D_L10_001DF358;
+extern s32 moby_group_count_starport_us;
 __asm__(".extern D_L10_001DF358, 4");
 extern s32 D_L10_001DF358_003ACF48;
 __asm__(".extern D_L10_001DF358_003ACF48, 16");
-extern u8 *D_L10_001DF31C;
+extern u8 *moby_array_base_starport_us;
 __asm__(".extern D_L10_001DF31C, 16");
-extern s32 D_L10_001E8998[];
-extern s32 D_001A71A0[];
-extern s16 *D_L10_0021BFA0[];
-extern Path_003AEE90 *D_L10_0021D240[];
+extern s32 coll_line_hit_moby_starport_us[];
+extern s32 hero_moby[];
+extern s16 *moby_groups_starport_us[];
+extern LureFollowerPath *level_splines_us[];
 
 extern s32 func_0037E0F0(void *, s32, s32);
 extern s32 func_0037E208(s32, s32);
@@ -115,44 +117,44 @@ extern void func_003BE4F0(M_003AEE90 *, s32, s32, s32);
 extern f32 func_003BE7F0(f32, void *, s32, s32);
 extern f32 func_003BEB48(f32, f32, f32);
 extern s32 func_003CE740(void *, void *, s32, M_003AEE90 *, s32);
-extern f32 func_L01_0040C040(void *, void *);
-extern f32 func_L01_00436500(M_003AEE90 *);
-extern void func_L01_00441FB8(M_003AEE90 *, s32, s32);
-extern s32 func_L01_00448E90(void *);
-extern void func_L01_0044CB08(M_003AEE90 *, M_003AEE90 *, s32, s32);
-extern s32 func_L01_00451078(M_003AEE90 *, void *);
-extern s32 func_L01_00452EC8(M_003AEE90 *);
-extern s32 func_L01_00457440(M_003AEE90 *, void *);
-extern s32 func_L01_004576E8(M_003AEE90 *);
-extern s32 func_L01_00457708(f32, M_003AEE90 *);
-extern void func_L01_00457728(M_003AEE90 *, void *);
-extern s32 func_L01_00458A08(f32, M_003AEE90 *);
-extern void func_L01_00458A70(f32, f32, f32, f32, M_003AEE90 *);
-extern void func_L10_003A52C0(void *);
-extern void func_L10_003AE840(M_003AEE90 *);
-extern void func_L10_003AEC08(M_003AEE90 *);
-extern void func_L10_003AF030();
-extern s32 func_L10_003AF180(M_003AEE90 *, s32, void *, void *, void *, s32);
+extern f32 dist2_xy(void *, void *);
+extern f32 moby_anim_frame_number(M_003AEE90 *);
+extern void moby_set_state(M_003AEE90 *, s32, s32);
+extern s32 level_chunk_is_current_at(void *);
+extern void moby_attach_to_joint(M_003AEE90 *, M_003AEE90 *, s32, s32);
+extern s32 enemy_knockback_update(M_003AEE90 *, void *);
+extern s32 moby_state_entered(M_003AEE90 *);
+extern s32 walker_step_facing_point(M_003AEE90 *, void *);
+extern s32 walker_step_in_place(M_003AEE90 *);
+extern s32 walker_step_in_place_yaw(f32, M_003AEE90 *);
+extern void walker_move_by(M_003AEE90 *, void *);
+extern s32 walker_turn_towards(f32, M_003AEE90 *);
+extern void walker_set_params(f32, f32, f32, f32, M_003AEE90 *);
+extern void moby_reenter_state(void *);
+extern void lure_follower_upkeep(M_003AEE90 *);
+extern void bait_creature_goal_update(M_003AEE90 *);
+extern void bait_creature_step_measure();
+extern s32 nav_next_point(M_003AEE90 *, s32, void *, void *, void *, s32);
 
 #define HERO_003AEE90 (D_001A4BE0 + 0x80)
 #define P1A50_003AEE90 (*(M_003AEE90 **)(g + 0x1A50))
 
-void func_L10_003ACF48(M_003AEE90 *m) {
-    P_003AEE90 *p;
+void lure_follower_update_us(M_003AEE90 *m) {
+    LureFollowerVars *p;
     V4_003AEE90 a;
     V4_003AEE90 b;
     V4_003AEE90 c;
     V4_003AEE90 d;
 
 
-    if (func_L01_00448E90(&m->pos) == 0) {
+    if (level_chunk_is_current_at(&m->pos) == 0) {
         return;
     }
     p = m->pv;
-    func_L10_003AE840(m);
+    lure_follower_upkeep(m);
     switch (m->state) {
     case 1:
-        if (func_L01_00452EC8(m) != 0) {
+        if (moby_state_entered(m) != 0) {
             func_003BE4F0(m, p->w4EC ? 7 : 8, 0, 10);
             p->w3B0 = func_0037E250(5.0f, 15.0f) * 60.0f;
         }
@@ -171,23 +173,23 @@ void func_L10_003ACF48(M_003AEE90 *m) {
         if (m->b60 & 2) {
             func_003BE4F0(m, p->w4EC ? 7 : 8, 0, 10);
         }
-        func_L01_004576E8(m);
-        if (D_L10_001DEEC0 % 30 == 0) {
-            if (func_L01_0040C040(HERO_003AEE90, &m->pos) < p->f4E0 * p->f4E0) {
+        walker_step_in_place(m);
+        if (level_frame_count_starport_us % 30 == 0) {
+            if (dist2_xy(HERO_003AEE90, &m->pos) < p->f4E0 * p->f4E0) {
                 u8 *h = HERO_003AEE90 - 0x80;
                 p->m3BC = *(M_003AEE90 **)(h + 0x25C0);
                 p->f4F8 = func_00388A28(*(f32 *)(h + 0x80) - m->pos.x, *(f32 *)(h + 0x84) - m->pos.y);
-                D_L10_001DBE14 = 1;
-                D_L10_001DE5B4++;
-                func_L01_00441FB8(m, 2, -1);
+                lure_follower_hero_noticed_us = 1;
+                lure_follower_notice_count_us++;
+                moby_set_state(m, 2, -1);
             }
         }
         if (p->b61 != 0) {
-            func_L01_00441FB8(m, 9, 3);
+            moby_set_state(m, 9, 3);
         }
         break;
     case 2:
-        if (func_L01_00452EC8(m) != 0) {
+        if (moby_state_entered(m) != 0) {
             func_003BE4F0(m, p->w4EC ? 7 : 8, 0, 10);
             p->w3B0 = func_0037E250(5.0f, 15.0f) * 60.0f;
         }
@@ -218,25 +220,25 @@ void func_L10_003ACF48(M_003AEE90 *m) {
         } else if (m->anim2 != 8) {
             func_003BE4F0(m, 8, 0, 10);
         }
-        func_L01_00457708(p->f4F8, m);
-        func_L10_003AEC08(m);
-        if ((p->h3B8 != 0 && func_L01_0040C040(&m->pos, &p->v550) > 0.040000003f) || p->h3BA != 0) {
-            func_L01_00441FB8(m, 4, 2);
+        walker_step_in_place_yaw(p->f4F8, m);
+        bait_creature_goal_update(m);
+        if ((p->h3B8 != 0 && dist2_xy(&m->pos, &p->v550) > 0.040000003f) || p->h3BA != 0) {
+            moby_set_state(m, 4, 2);
         }
         if (p->b61 != 0) {
-            func_L01_00441FB8(m, 9, 3);
+            moby_set_state(m, 9, 3);
         }
         break;
     case 3:
-        if (func_L01_00452EC8(m) != 0) {
+        if (moby_state_entered(m) != 0) {
             if (p->w4EC != 0) {
-                func_L01_00441FB8(m, 2, 1);
+                moby_set_state(m, 2, 1);
                 return;
             }
             {
-            u8 *g = D_001A4BE0;
+            u8 *g = hero_us;
             if (P1A50_003AEE90 != 0) {
-                func_L10_003A52C0(P1A50_003AEE90);
+                moby_reenter_state(P1A50_003AEE90);
                 P1A50_003AEE90 = 0;
                 p->w3D8 = 0;
                 p->h3BA = 0;
@@ -253,30 +255,30 @@ void func_L10_003ACF48(M_003AEE90 *m) {
         if ((m->b60 & 2) && m->anim2 != 8) {
             func_003BE4F0(m, 8, 0, 10);
         }
-        func_L01_00457708(p->f4F8, m);
-        func_L10_003AEC08(m);
+        walker_step_in_place_yaw(p->f4F8, m);
+        bait_creature_goal_update(m);
         if (p->h3BA != 0) {
-            func_L01_00441FB8(m, 4, 2);
-        } else if (m->anim2 == 8 && D_L10_001DEEC0 % 30 == 0) {
+            moby_set_state(m, 4, 2);
+        } else if (m->anim2 == 8 && level_frame_count_starport_us % 30 == 0) {
             p->f4F8 = func_00388A28(p->v550.x - m->pos.x, p->v550.y - m->pos.y);
-            if (func_L01_0040C040(&m->pos, &p->v550) < 64.0f) {
+            if (dist2_xy(&m->pos, &p->v550) < 64.0f) {
                 a = m->pos;
                 a.z += 0.5f;
                 b = p->v550;
                 b.z += 0.5f;
-                if (func_003CE740(&a, &b, 0, m, 0) == 0 || D_L10_001E8998[0] == D_001A71A0[0]) {
-                    func_L01_00441FB8(m, 4, 2);
+                if (func_003CE740(&a, &b, 0, m, 0) == 0 || coll_line_hit_moby_starport_us[0] == hero_moby[0]) {
+                    moby_set_state(m, 4, 2);
                 }
             }
         }
         break;
     case 5:
-        if (func_L01_00452EC8(m) != 0) {
+        if (moby_state_entered(m) != 0) {
             if (m->anim2 != 5) {
                 func_003BE4F0(m, 5, 0, 10);
             }
             {
-            u8 *g = D_001A4BE0;
+            u8 *g = hero_us;
             p->f4F8 = func_00388A28(P1A50_003AEE90->pos.x - m->pos.x, P1A50_003AEE90->pos.y - m->pos.y);
             p->m4FC = P1A50_003AEE90;
             P1A50_003AEE90 = 0;
@@ -284,26 +286,26 @@ void func_L10_003ACF48(M_003AEE90 *m) {
             }
             p->m4FC->w98 = 0;
         }
-        if (p->m4FC != 0 && func_L01_0040C040(&m->pos, &p->m4FC->pos) > 3.0f) {
-            func_L10_003A52C0(p->m4FC);
+        if (p->m4FC != 0 && dist2_xy(&m->pos, &p->m4FC->pos) > 3.0f) {
+            moby_reenter_state(p->m4FC);
             p->m4FC = 0;
             p->h3BA = 0;
-            func_L01_00441FB8(m, 3, 1);
+            moby_set_state(m, 3, 1);
         }
         if (p->b61 != 0) {
             if (p->m4FC != 0) {
-                func_L10_003A52C0(p->m4FC);
+                moby_reenter_state(p->m4FC);
                 p->m4FC = 0;
                 p->h3BA = 0;
             }
-            func_L01_00441FB8(m, 9, 3);
+            moby_set_state(m, 9, 3);
         } else {
             f32 t;
-            func_L01_00457708(p->f4F8, m);
-            t = func_L01_00436500(m);
+            walker_step_in_place_yaw(p->f4F8, m);
+            t = moby_anim_frame_number(m);
             if (p->m4FC != 0) {
                 if (t > 25.0f) {
-                    func_L01_0044CB08(m, p->m4FC, 0, 0);
+                    moby_attach_to_joint(m, p->m4FC, 0, 0);
                 }
                 if (p->m4FC != 0) {
                     if (t >= 53.0f && t <= 60.0f) {
@@ -318,20 +320,20 @@ void func_L10_003ACF48(M_003AEE90 *m) {
             }
             if (m->b60 & 2) {
                 p->v550 = p->m3BC->pos;
-                func_L01_00441FB8(m, 2, -1);
+                moby_set_state(m, 2, -1);
             }
         }
         break;
     case 4:
-        func_L10_003AEC08(m);
+        bait_creature_goal_update(m);
         if (p->w4EC != 0) {
-            Path_003AEE90 *pth;
+            LureFollowerPath *pth;
             f32 rem;
-            if (func_L01_00452EC8(m) != 0 && m->anim2 != 0xC) {
+            if (moby_state_entered(m) != 0 && m->anim2 != 0xC) {
                 func_003BE4F0(m, 0xC, 0, 6);
             }
-            pth = D_L10_0021D240[((Q_003AEE90 *)p->m4E8->pv)->wC];
-            func_L10_003AF030(m, p->m4E8->pv);
+            pth = level_splines_us[((LureFollowerPathLinkVars *)p->m4E8->pv)->wC];
+            bait_creature_step_measure(m, p->m4E8->pv);
             rem = p->f514;
             qzero(&d);
             do {
@@ -354,7 +356,7 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                     p->w4E4 = nx;
                     if ((p->w4F0 == 0 && nx <= 0) || (p->w4F0 == 1 && nx >= pth->n - 1)) {
                         rem = 0.0f;
-                        func_L01_00441FB8(m, 7, -1);
+                        moby_set_state(m, 7, -1);
                     }
                 } else {
                     func_00388830(&c, &c, rem);
@@ -362,9 +364,9 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                     vec_add_ab(&d, &d, &c);
                 }
             } while (rem > 0.0f);
-            func_L01_00457728(m, &d);
+            walker_move_by(m, &d);
             if (p->f514 > 0.0f) {
-                func_L01_00458A08(func_00388A28(d.x, d.y), m);
+                walker_turn_towards(func_00388A28(d.x, d.y), m);
             }
             {
                 f32 f = func_00388800(&m->pos, &a);
@@ -374,9 +376,9 @@ void func_L10_003ACF48(M_003AEE90 *m) {
             f32 dist;
             s32 ok;
             a = p->v550;
-            if (func_L10_003AF180(m, p->w50C, &a, (u8 *)p + 0x530, (u8 *)p + 0x510, 0) == 0) {
+            if (nav_next_point(m, p->w50C, &a, (u8 *)p + 0x530, (u8 *)p + 0x510, 0) == 0) {
                 if (fabs_asm(p->v550.z - m->pos.z) > 2.5f) {
-                    func_L01_00441FB8(m, 3, 1);
+                    moby_set_state(m, 3, 1);
                 }
             }
             p->f4F8 = func_00388A28(a.x - m->pos.x, a.y - m->pos.y);
@@ -387,7 +389,7 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                 vec_add_ba(&b, &b, &m->pos);
                 p->v240 = b;
             }
-            dist = func_L01_0040C040(&m->pos, &p->v550);
+            dist = dist2_xy(&m->pos, &p->v550);
             if (dist > 0.040000003f) {
                 f32 s;
                 V4_003AEE90 *bp;
@@ -408,15 +410,15 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                         if (p->w3C0[i] == 0xFF) {
                             continue;
                         }
-                        q = D_L10_0021BFA0[p->w3C0[i]];
+                        q = moby_groups_starport_us[p->w3C0[i]];
                         while ((p->w3C0[i] & 0xFF) != 0xFF && p->w3C0[i] <= D_L10_001DF358_003ACF48 && q != 0
-                               && (q[-1] >= 0 || q == D_L10_0021BFA0[p->w3C0[i]])) {
-                            M_003AEE90 *o = (M_003AEE90 *)(D_L10_001DF31C + ((*q & 0x7FFF) << 8));
+                               && (q[-1] >= 0 || q == moby_groups_starport_us[p->w3C0[i]])) {
+                            M_003AEE90 *o = (M_003AEE90 *)(moby_array_base_starport_us + ((*q & 0x7FFF) << 8));
                             if (o == 0) {
                                 break;
                             }
                             if (o->state != 0xFE) {
-                                if (o->state != 0xFD && func_L01_0040C040(&c, &o->pos) < 9.0f) {
+                                if (o->state != 0xFD && dist2_xy(&c, &o->pos) < 9.0f) {
                                     qzero(&p->v110);
                                     ok = 0;
                                 }
@@ -427,32 +429,32 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                 }
                 if (ok) {
                     if (p->h3BA != 0) {
-                        func_L01_00458A70(0.0044444446f, 0.10000001f, 0.0052359877f, 0.13962635f, m);
+                        walker_set_params(0.0044444446f, 0.10000001f, 0.0052359877f, 0.13962635f, m);
                         if (m->anim2 != 0) {
                             func_003BE4F0(m, 0, 0, 8);
                         }
                         p->f70 = 0.6f;
                     } else if (dist > 12.25f) {
-                        func_L01_00458A70(0.0044444446f, 0.083333336f, 0.0052359877f, 0.13962635f, m);
+                        walker_set_params(0.0044444446f, 0.083333336f, 0.0052359877f, 0.13962635f, m);
                         if (m->anim2 != 0x11) {
                             func_003BE4F0(m, 0x11, 0, 10);
                         }
                     } else if (m->anim2 != 0x11) {
-                        func_L01_00458A70(0.0044444446f, 0.016666668f, 0.0052359877f, 0.13962635f, m);
+                        walker_set_params(0.0044444446f, 0.016666668f, 0.0052359877f, 0.13962635f, m);
                         if (m->anim2 != 0x10) {
                             func_003BE4F0(m, 0x10, 0, 10);
                         }
                     }
-                    func_L01_00457440(m, &a);
+                    walker_step_facing_point(m, &a);
                     if (p->wF0 >= 0x3D) {
-                        func_L01_00441FB8(m, 3, 1);
+                        moby_set_state(m, 3, 1);
                     }
                     if (p->h3BA != 0) {
-                        f32 f = func_00388800(&(*(M_003AEE90 **)(D_001A4BE0 + 0x1A50))->pos, &m->pos);
+                        f32 f = func_00388800(&(*(M_003AEE90 **)(hero_us + 0x1A50))->pos, &m->pos);
                         if (f < p->f3DC) {
                             p->f3DC = f;
                         } else if (++p->w3B4 >= 0x12D) {
-                            func_L01_00441FB8(m, 3, 1);
+                            moby_set_state(m, 3, 1);
                         }
                     }
                 } else {
@@ -460,55 +462,55 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                     if (m->anim2 != 8) {
                         func_003BE4F0(m, 8, 0, 6);
                     }
-                    q = D_L10_0021BFA0[p->w4F4];
-                    while ((p->w4F4 & 0xFF) != 0xFF && p->w4F4 <= D_L10_001DF358 && q != 0
-                           && (q[-1] >= 0 || q == D_L10_0021BFA0[p->w4F4])) {
-                        M_003AEE90 *o = (M_003AEE90 *)(D_L10_001DF31C + ((*q & 0x7FFF) << 8));
-                        Q_003AEE90 *r;
+                    q = moby_groups_starport_us[p->w4F4];
+                    while ((p->w4F4 & 0xFF) != 0xFF && p->w4F4 <= moby_group_count_starport_us && q != 0
+                           && (q[-1] >= 0 || q == moby_groups_starport_us[p->w4F4])) {
+                        M_003AEE90 *o = (M_003AEE90 *)(moby_array_base_starport_us + ((*q & 0x7FFF) << 8));
+                        LureFollowerPathLinkVars *r;
                         if (o == 0) {
                             break;
                         }
-                        r = (Q_003AEE90 *)o->pv;
+                        r = (LureFollowerPathLinkVars *)o->pv;
                         if (func_0037E0F0(&m->pos, r->w0, 0) != 0 && func_0037E0F0(&p->v550, r->w4, 0) != 0) {
                             p->m4E8 = o;
                             p->w4F0 = 1;
-                            func_L01_00441FB8(m, 6, -1);
+                            moby_set_state(m, 6, -1);
                             break;
                         }
                         if (r->w10 == 0 && func_0037E0F0(&m->pos, r->w4, 0) != 0 && func_0037E0F0(&p->v550, r->w0, 0) != 0) {
                             p->m4E8 = o;
                             p->w4F0 = 0;
-                            func_L01_00441FB8(m, 6, -1);
+                            moby_set_state(m, 6, -1);
                             break;
                         }
                         q++;
                     }
-                    func_L01_00457708(p->f4F8, m);
+                    walker_step_in_place_yaw(p->f4F8, m);
                     if (p->m4E8 == 0) {
-                        func_L01_00441FB8(m, 3, 1);
+                        moby_set_state(m, 3, 1);
                     }
                 }
             } else {
-                func_L01_00457708(p->f4F8, m);
+                walker_step_in_place_yaw(p->f4F8, m);
                 if (p->h3BA != 0) {
-                    func_L01_00441FB8(m, 5, 1);
+                    moby_set_state(m, 5, 1);
                 } else {
-                    func_L01_00441FB8(m, 2, 1);
+                    moby_set_state(m, 2, 1);
                 }
             }
         }
         break;
     case 6:
         {
-            Path_003AEE90 *pth;
+            LureFollowerPath *pth;
             M_003AEE90 *o;
-            if (func_L01_00452EC8(m) != 0) {
-                func_L01_00458A70(0.0044444446f, 0.083333336f, 0.0052359877f, 0.13962635f, m);
+            if (moby_state_entered(m) != 0) {
+                walker_set_params(0.0044444446f, 0.083333336f, 0.0052359877f, 0.13962635f, m);
                 if (m->anim2 != 0x11) {
                     func_003BE4F0(m, 0x11, 0, 10);
                 }
             }
-            pth = D_L10_0021D240[((Q_003AEE90 *)p->m4E8->pv)->wC];
+            pth = level_splines_us[((LureFollowerPathLinkVars *)p->m4E8->pv)->wC];
             {
                 V4_003AEE90 *pt = pth->pt;
                 s32 k;
@@ -518,10 +520,10 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                 b = *(p->w4F0 == 0 ? &pt[k2 = pth->n - 2] : &pth->pt[1]);
                 b.z -= 1.35f;
             }
-            func_L10_003AF030(m);
+            bait_creature_step_measure(m);
             p->v240 = a;
             if (m->anim == 3) {
-                f32 t = func_L01_00436500(m);
+                f32 t = moby_anim_frame_number(m);
                 f32 dz = a.z - p->v540.z;
                 c = m->pos;
                 if (t > 6.0f && t < 20.0f) {
@@ -532,9 +534,9 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                     c.y = p->v540.y + (a.y - p->v540.y) * k;
                     c.z = p->v540.z + dz * k;
                     vec_sub_ab(&d, &c, &m->pos);
-                    func_L01_00457728(m, &d);
+                    walker_move_by(m, &d);
                 }
-                func_L01_00458A08(func_00388A28(b.x - a.x, b.y - a.y), m);
+                walker_turn_towards(func_00388A28(b.x - a.x, b.y - a.y), m);
                 if (t > 20.0f) {
                     m->pos = a;
                     p->w4EC = 1;
@@ -542,11 +544,11 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                     if (m->anim2 != 0xC) {
                         func_003BE4F0(m, 0xC, 0, 6);
                     }
-                    func_L01_00441FB8(m, 4, -1);
+                    moby_set_state(m, 4, -1);
                 }
             } else {
-                func_L01_00457440(m, &a);
-                if (func_L01_0040C040(&m->pos, &a) <= 0.040000003f) {
+                walker_step_facing_point(m, &a);
+                if (dist2_xy(&m->pos, &a) <= 0.040000003f) {
                     p->v540 = m->pos;
                     if (m->anim2 != 3) {
                         func_003BE4F0(m, 3, 0, 6);
@@ -556,13 +558,13 @@ void func_L10_003ACF48(M_003AEE90 *m) {
         }
         break;
     case 7:
-        if (func_L01_00452EC8(m) != 0) {
+        if (moby_state_entered(m) != 0) {
             if (m->anim2 != 1) {
                 func_003BE4F0(m, 1, 0, 6);
             }
             p->v540 = m->pos;
         } else if (m->anim == 1) {
-            f32 t = func_L01_00436500(m);
+            f32 t = moby_anim_frame_number(m);
             V4_003AEE90 *pos = &m->pos;
             a = m->pos;
             if (t >= 0.0f && t <= 5.0f) {
@@ -570,17 +572,17 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                 f32 k = (t - 0.0f) / 5.0f;
                 a.z = p->v540.z - (p->v540.z - z) * (k * k);
                 vec_sub_ab(&b, &a, &m->pos);
-                func_L01_00457728(m, &b);
+                walker_move_by(m, &b);
             }
             if (t > 10.0f) {
                 p->w4EC = 0;
                 p->m4E8 = 0;
-                func_L01_00441FB8(m, 4, -1);
+                moby_set_state(m, 4, -1);
             }
         }
         break;
     case 8:
-        if (func_L01_00452EC8(m) != 0) {
+        if (moby_state_entered(m) != 0) {
             p->w508 = 960;
             p->b170 = 0xFF;
             p->b1A8 = 0xFF;
@@ -588,73 +590,73 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                 func_003BE4F0(m, 0xB, 0, 6);
             }
         } else if (m->b60 & 2) {
-            func_L01_00441FB8(m, 9, -1);
+            moby_set_state(m, 9, -1);
         }
-        func_L01_00457708(p->f4F8, m);
+        walker_step_in_place_yaw(p->f4F8, m);
         func_00388398(&p->w508);
         break;
     case 9:
         {
-            if (func_L01_00452EC8(m) != 0) {
+            if (moby_state_entered(m) != 0) {
                 M_003AEE90 *o = 0;
-                s16 *q = D_L10_0021BFA0[p->w500];
-                while ((p->w500 & 0xFF) != 0xFF && p->w500 <= D_L10_001DF358 && q != 0
-                       && (q[-1] >= 0 || q == D_L10_0021BFA0[p->w500])) {
-                    o = (M_003AEE90 *)(D_L10_001DF31C + ((*q & 0x7FFF) << 8));
+                s16 *q = moby_groups_starport_us[p->w500];
+                while ((p->w500 & 0xFF) != 0xFF && p->w500 <= moby_group_count_starport_us && q != 0
+                       && (q[-1] >= 0 || q == moby_groups_starport_us[p->w500])) {
+                    o = (M_003AEE90 *)(moby_array_base_starport_us + ((*q & 0x7FFF) << 8));
                     if (o == 0) {
                         break;
                     }
-                    if (func_0037E0F0(&m->pos, ((Q_003AEE90 *)o->pv)->w0, 0) != 0) {
+                    if (func_0037E0F0(&m->pos, ((LureFollowerPathLinkVars *)o->pv)->w0, 0) != 0) {
                         break;
                     }
                     q++;
                 }
                 if (o != 0) {
-                    p->w504 = ((Q_003AEE90 *)o->pv)->wC;
+                    p->w504 = ((LureFollowerPathLinkVars *)o->pv)->wC;
                     p->w4E4 = 0;
                 } else {
-                    func_L01_00441FB8(m, 4, 2);
+                    moby_set_state(m, 4, 2);
                 }
                 if (m->anim2 != 0) {
                     func_003BE4F0(m, 0, 0, 0);
                 }
                 {
-                u8 *g = D_001A4BE0;
+                u8 *g = hero_us;
                 if (P1A50_003AEE90 != 0) {
-                    func_L10_003A52C0(P1A50_003AEE90);
+                    moby_reenter_state(P1A50_003AEE90);
                     P1A50_003AEE90 = 0;
                     p->w3D8 = 0;
                     p->h3BA = 0;
                 }
                 }
             }
-            func_L10_003AEC08(m);
-            func_L01_00458A70(0.0044444446f, 0.10000001f, 0.0069813174f, 0.20943953f, m);
+            bait_creature_goal_update(m);
+            walker_set_params(0.0044444446f, 0.10000001f, 0.0069813174f, 0.20943953f, m);
             if (p->wF0 < 4) {
                 p->wA8 |= 0x10;
             }
-            func_L01_00457440(m, &p->v550);
-            func_L01_00458A08(func_00388A28(p->v110.x, p->v110.y), m);
+            walker_step_facing_point(m, &p->v550);
+            walker_turn_towards(func_00388A28(p->v110.x, p->v110.y), m);
             p->wA8 &= ~0x10;
             if (m->h96 >= 0x1E1 || p->b61 == 0) {
                 if (p->m3BC != 0) {
-                    func_L01_00441FB8(m, 4, 2);
+                    moby_set_state(m, 4, 2);
                 } else if (p->b61 != 0) {
-                    func_L01_00441FB8(m, 1, 1);
-                } else if (func_L01_0040C040(HERO_003AEE90, &m->pos) < p->f4E0 * p->f4E0 * 9.0f) {
+                    moby_set_state(m, 1, 1);
+                } else if (dist2_xy(HERO_003AEE90, &m->pos) < p->f4E0 * p->f4E0 * 9.0f) {
                     u8 *h = HERO_003AEE90 - 0x80;
                     p->m3BC = *(M_003AEE90 **)(h + 0x25C0);
                     p->f4F8 = func_00388A28(*(f32 *)(h + 0x80) - m->pos.x, *(f32 *)(h + 0x84) - m->pos.y);
-                    D_L10_001DBE14 = 1;
-                    func_L01_00441FB8(m, 4, 2);
+                    lure_follower_hero_noticed_us = 1;
+                    moby_set_state(m, 4, 2);
                 } else {
-                    func_L01_00441FB8(m, 1, 1);
+                    moby_set_state(m, 1, 1);
                 }
             }
         }
         break;
     case 10:
-        if (func_L01_00452EC8(m) != 0) {
+        if (moby_state_entered(m) != 0) {
             if (p->w4EC != 0) {
                 if (m->anim2 != 0xD) {
                     func_003BE4F0(m, 0xD, 0, 6);
@@ -663,17 +665,17 @@ void func_L10_003ACF48(M_003AEE90 *m) {
                 func_003BE4F0(m, 0x12, 0, 6);
             }
             if (p->m4FC != 0) {
-                func_L10_003A52C0(p->m4FC);
+                moby_reenter_state(p->m4FC);
                 p->m4FC = 0;
                 p->h3BA = 0;
             }
         }
-        func_L01_004576E8(m);
-        if (func_L01_00451078(m, (u8 *)p + 0x160) & 2) {
+        walker_step_in_place(m);
+        if (enemy_knockback_update(m, (u8 *)p + 0x160) & 2) {
             if (p->m3BC == 0) {
-                func_L01_00441FB8(m, 1, 1);
+                moby_set_state(m, 1, 1);
             } else {
-                func_L01_00441FB8(m, 2, 1);
+                moby_set_state(m, 2, 1);
             }
         }
         break;

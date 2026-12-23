@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_0048B918 (src/levels/03_starship_phoenix/L03_0048B918.c) */
 /* localdecomp:start func_L03_00487CD0 */
@@ -10,17 +12,17 @@ typedef struct {
     u32 type;
     u8 flag;
     u8 pad15[3];
-} S_0048B918;
-extern S_0048B918 D_L03_002EBD68[];
-extern s32 D_00142BA0[];
+} UnlockListEntry;
+extern UnlockListEntry unlock_list_entries_override_phoenix_us[];
+extern s32 popup_seen_bits_us[];
 extern u8 D_00142693 __attribute__((section(".data")));
-extern s32 D_L03_001D9548;
+extern s32 unlock_override_phoenix_us;
 __asm__(".extern D_L03_001D9548, 4");
 
 /* Recomputes the flag byte of every entry in a table (until a zero entry): by type, it is set from
  * one or a list of bits in a global bit array, from a global byte, or always 1, and is forced on
  * when a global override is set. */
-void func_L03_00487CD0(void) {
+void phoenix_unlock_list_refresh_override_us(void) {
     s32 i = 0;
     s32 n;
     s32 j;
@@ -29,36 +31,36 @@ void func_L03_00487CD0(void) {
     u32 id;
     u32 x;
     s32 k;
-    S_0048B918 *e;
-    while (D_L03_002EBD68[i].p0 != 0) {
-        switch (D_L03_002EBD68[i].type) {
+    UnlockListEntry *e;
+    while (unlock_list_entries_override_phoenix_us[i].p0 != 0) {
+        switch (unlock_list_entries_override_phoenix_us[i].type) {
         case 1:
-            e = &D_L03_002EBD68[i];
+            e = &unlock_list_entries_override_phoenix_us[i];
             e->flag = 1;
             n = i + 1;
             j = 0;
-            if (D_L03_002EBD68[i].list[0] != 0) {
-                g = D_L03_001D9548;
+            if (unlock_list_entries_override_phoenix_us[i].list[0] != 0) {
+                g = unlock_override_phoenix_us;
                 do {
-                    e->flag = (e->flag != 0 && (x = D_L03_002EBD68[i].list[j], k = 1 << (x & 0x1F), D_00142BA0[x >> 2] & k)) || g != 0;
+                    e->flag = (e->flag != 0 && (x = unlock_list_entries_override_phoenix_us[i].list[j], k = 1 << (x & 0x1F), popup_seen_bits_us[x >> 2] & k)) || g != 0;
                     j++;
-                } while (D_L03_002EBD68[i].list[j] != 0);
+                } while (unlock_list_entries_override_phoenix_us[i].list[j] != 0);
             }
             break;
         case 0:
         case 2:
-            id = (u32)D_L03_002EBD68[i].list;
+            id = (u32)unlock_list_entries_override_phoenix_us[i].list;
             m = 1 << (id & 0x1F);
-            D_L03_002EBD68[i].flag = (D_00142BA0[id >> 2] & m) || D_L03_001D9548 != 0;
+            unlock_list_entries_override_phoenix_us[i].flag = (popup_seen_bits_us[id >> 2] & m) || unlock_override_phoenix_us != 0;
             n = i + 1;
             break;
         case 3:
-            D_L03_002EBD68[i].flag = D_00142693 != 0 || D_L03_001D9548 != 0;
+            unlock_list_entries_override_phoenix_us[i].flag = D_00142693 != 0 || unlock_override_phoenix_us != 0;
             n = i + 1;
             break;
         case 4:
         default:
-            D_L03_002EBD68[i].flag = 1;
+            unlock_list_entries_override_phoenix_us[i].flag = 1;
             n = i + 1;
             break;
         }

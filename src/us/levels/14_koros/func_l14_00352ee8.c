@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L14_00353F00 (src/levels/14_koros/L14_00353F00.c): 501 -> 601 */
 /* localdecomp:start func_L14_00352EE8 */
 extern u8 D_L14_002B4E60_00352EE8[];
 extern u8 D_L14_001E2140_00352EE8[];
-extern s32 *func_L01_00438488(s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
-extern f32 func_L01_0040C018(void *, void *);
-extern void func_L01_00444188(void *);
+extern s32 *class_vtable_get(s32, s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_sounds_stop(void *, s32);
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(void *);
 
 /* Moby state machine: on state 0 calls a callback from a loaded resource then enters state 1, which
  * stops its sounds and sets flags; state 3 waits about 600 ticks first. When the hero is within 24
@@ -18,7 +19,7 @@ void func_L14_00352EE8(u8 *a0) {
     s32 h;
     switch (a0[0x20]) {
     case 0:
-        r = func_L01_00438488(0x194C, 0, 4);
+        r = class_vtable_get(0x194C, 0, 4);
         if (r != 0) {
             ((void (*)(void *, void *))r[0])(a0, D_L14_002B4E60_00352EE8);
         }
@@ -30,19 +31,19 @@ void func_L14_00352EE8(u8 *a0) {
             break;
         }
     trans:
-        func_L01_00441FB8(a0, 1, -1);
+        moby_set_state(a0, 1, -1);
     case 1:
         *(s32 *)(a0 + 0x98) = 0;
         *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & 0xEFFF;
-        func_L01_004A6DF8(a0, 1);
+        moby_sounds_stop(a0, 1);
         *(u16 *)(a0 + 0x34) |= 2;
         break;
     case 2:
         break;
     }
     if (a0[0x31] != 0) {
-        if (func_L01_0040C018(D_L14_001E2140_00352EE8, a0 + 0x10) < 576.0f) {
-            func_L01_00444188(a0);
+        if (vec_distance_squared(D_L14_001E2140_00352EE8, a0 + 0x10) < 576.0f) {
+            moby_ground_probe(a0);
             a0[0x6F] = 0x16;
         }
     }

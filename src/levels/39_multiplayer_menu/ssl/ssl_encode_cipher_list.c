@@ -1,22 +1,23 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004C41D0 */
 typedef struct {
     char _p0[0x3C];
     s32 (*encode_cipher)(void *, u8 *);
-} SslEncodeCipherListView_004C41D0;
+} SslEncodeCipherMethod;
 typedef struct {
     char _p0[0x8];
-    SslEncodeCipherListView_004C41D0 *method;
-} SslEncodeCipherListView2_004C41D0;
+    SslEncodeCipherMethod *method;
+} SslEncodeConnection;
 typedef struct {
     s32 count;
     void **items;
-} SslEncodeCipherListView3_004C41D0;
+} SslCipherStack;
 
 /* ssl_encode_cipher_list: Write list to buf using the cipher format of ssl. Return the number of
  * bytes written. */
-s32 func_L39_004C41D0(SslEncodeCipherListView2_004C41D0 *ssl, SslEncodeCipherListView3_004C41D0 *list, u8 *buf) {
+s32 ssl_encode_cipher_list(SslEncodeConnection *ssl, SslCipherStack *list, u8 *buf) {
     u8 *start;
     s32 i;
 

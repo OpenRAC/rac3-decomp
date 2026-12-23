@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L40_003EE7A0 */
@@ -8,7 +9,7 @@ __asm__(".extern D_001DB628_sda, 4");
 extern f32 func_00388800(void *, void *);
 extern f32 func_00388770(void *);
 extern void func_003886E8(void *, void *, f32);
-extern s32 func_L40_00480398(void *, void *, s32, f32, f32, f32);
+extern s32 moby_move_and_collide(void *, void *, s32, f32, f32, f32);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
@@ -16,7 +17,7 @@ extern f32 func_00388978(f32);
 /* Moves a follower moby toward its target point with a spring-like velocity, damps and adds it,
  * pushes away when closer than 1.1 to the owner, and snaps to the target after 20 blocked frames;
  * mode 0x539 just copies the position. */
-void func_L40_003EE7A0(u8 *m, vu0_v4 *pos) {
+void squad_bot_steer_to(u8 *m, vu0_v4 *pos) {
     vu0_v4 delta;
     u8 *d = *(u8 **)(m + 0x68);
     f32 distance, length, amount, angle;
@@ -34,7 +35,7 @@ void func_L40_003EE7A0(u8 *m, vu0_v4 *pos) {
     else func_003886E8(&delta, &delta, 0.25f);
     delta.z *= 0.9f;
     vec_add_ab(d + 0x110, d + 0x110, &delta);
-    if (func_L40_00480398(m, d + 0x110, 0, 0.7f, 0.4f, 0.0f)) {
+    if (moby_move_and_collide(m, d + 0x110, 0, 0.7f, 0.4f, 0.0f)) {
         if (length > 10.0f) {
             if (++*(s32 *)(d + 0x290) > 20) {
                 *(vu0_v4 *)(m + 0x10) = *(vu0_v4 *)(d + 0x2E0);

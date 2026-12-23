@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/effects/explosion_emitter_update.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef struct {
@@ -13,25 +16,25 @@ typedef struct {
     S_311A18m *p68;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} S_311A18;
+} ExplosionDrawMoby;
 
 
 /* localdecomp:start func_L01_00312C88 */
-extern u8 *D_L01_001E1730_00312C88;
-extern s32 func_0038CAD0(void *);
+extern u8 *explosion_effect_data_00312C88;
+extern s32 timer_tick(void *);
 extern s32 func_0013D3E0(void);
 extern void func_L01_00312DD8(void *, s32, f32, f32, s32);
-extern void func_L01_00313270(void *);
+extern void explosion_particles_update(void *);
 
 /* Per-frame update of the particle emitter owned by moby `owner`: while its timer runs it spawns
    two streaming particles on about half the frames, afterwards it is freed once no particles are
    left. Then it updates the emitter's particles. */
-void func_L01_00312C88(s32 owner) {
+void explosion_emitter_update(s32 owner) {
     s32 i;
     for (i = 0; i < 1; i++) {
-        u8 *emitter = (u8 *)(i * 80 + (s32)D_L01_001E1730_00312C88);
+        u8 *emitter = (u8 *)(i * 80 + (s32)explosion_effect_data_00312C88);
         if (*(s32 *)(emitter + 48) == owner) {
-            if (func_0038CAD0(emitter + 52) != 0) {
+            if (timer_tick(emitter + 52) != 0) {
                 if (*(s32 *)(emitter + 56) == 0) {
                     *(s32 *)(emitter + 48) = 0;
                 }
@@ -39,22 +42,22 @@ void func_L01_00312C88(s32 owner) {
                 func_L01_00312DD8(emitter, 0, 0.0f, 0.0f, 0);
                 func_L01_00312DD8(emitter, 0, 0.0f, 0.0f, 0);
             }
-            func_L01_00313270(emitter);
+            explosion_particles_update(emitter);
         }
     }
 }
 /* localdecomp:end func_L01_00312C88 */
 
 /* localdecomp:start func_L01_00312D70 */
-typedef struct { u8 pad0[48]; s32 owner; u8 pad1[28]; } Ent_00312A80;
-extern void func_L01_00313598(s32 id);
-extern u8 *D_L01_001E1730_00312D70;
-void func_L01_00312D70_00312D70(s32 id) __asm__("func_L01_00312D70");
+typedef struct { u8 pad0[48]; s32 owner; u8 pad1[28]; } ExplosionEmitterEntry;
+extern void explosion_emitter_particles_draw(s32 id);
+extern u8 *explosion_effect_data_00312D70;
+void explosion_emitter_draw_00312D70(s32 id) __asm__("func_L01_00312D70");
 /* Draws the particles of the emitter owned by moby `owner`. */
-void func_L01_00312D70_00312D70(s32 owner) {
+void explosion_emitter_draw_00312D70(s32 owner) {
     s32 i;
     for (i = 0; i < 1; i++) {
-        if ((*(Ent_00312A80 * *)&D_L01_001E1730_00312D70)[i].owner == owner) ((void (*)(Ent_00312A80 *))func_L01_00313598)(&(*(Ent_00312A80 * *)&D_L01_001E1730_00312D70)[i]);
+        if ((*(ExplosionEmitterEntry * *)&explosion_effect_data_00312D70)[i].owner == owner) ((void (*)(ExplosionEmitterEntry *))explosion_emitter_particles_draw)(&(*(ExplosionEmitterEntry * *)&explosion_effect_data_00312D70)[i]);
     }
 }
 /* localdecomp:end func_L01_00312D70 */

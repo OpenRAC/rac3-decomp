@@ -6,32 +6,32 @@
 /* localdecomp:start func_0011A6F0 */
 extern void mp_exit(s32);
 extern void *mp_libc_context[];
-typedef struct ExitBlock_116FD0 {
-    struct ExitBlock_116FD0 *next;
+typedef struct AtexitBlock {
+    struct AtexitBlock *next;
     s32 count;
     void (*handlers[32])(void);
-} ExitBlock_116FD0;
+} AtexitBlock;
 
-typedef struct ExitContext_118670 {
+typedef struct AtexitContext {
     u8 pad0[0x3C];
-    void (*cleanup)(struct ExitContext_118670 *);
+    void (*cleanup)(struct AtexitContext *);
     u8 pad40[0x148 - 0x40];
-    ExitBlock_116FD0 *exitList;
-} ExitContext_118670;
+    AtexitBlock *exitList;
+} AtexitContext;
 
 /* exit */
 /* exit: Run exit handlers in reverse registration order, clean up the streams and terminate
  * with status. Does not return. */
 void func_0011A6F0(s32 status)
 {
-    ExitBlock_116FD0 *block;
+    AtexitBlock *block;
     s32 index;
 
-    for (block = ((ExitContext_118670 *)mp_libc_context[0])->exitList; block; block = block->next)
+    for (block = ((AtexitContext *)mp_libc_context[0])->exitList; block; block = block->next)
         for (index = block->count; --index >= 0;)
             (*block->handlers[index])();
-    if (((ExitContext_118670 *)mp_libc_context[0])->cleanup)
-        (*((ExitContext_118670 *)mp_libc_context[0])->cleanup)((ExitContext_118670 *)mp_libc_context[0]);
+    if (((AtexitContext *)mp_libc_context[0])->cleanup)
+        (*((AtexitContext *)mp_libc_context[0])->cleanup)((AtexitContext *)mp_libc_context[0]);
     mp_exit(status);
 }
 /* localdecomp:end func_0011A6F0 */

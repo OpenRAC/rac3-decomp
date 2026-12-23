@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 typedef struct { int a, b, c; } T;
 
@@ -7,15 +10,15 @@ typedef struct { int a, b, c; } T;
  * range_table_find: Searches the first n entries of a table of 16-byte records for the one
  * whose range [lo, hi] (two s16 at its start) contains key. Returns that record, or 0.
  */
-typedef struct S_0067BC58 {
+typedef struct RangeRecord {
     s16 lo;
     s16 hi;
     u8 pad[12];
-} S_0067BC58;
+} RangeRecord;
 
-S_0067BC58 *func_L39_0067BC58(s32 key, S_0067BC58 *table, u32 n) {
+RangeRecord *range_table_find(s32 key, RangeRecord *table, u32 n) {
     u32 index;
-    S_0067BC58 *found = 0;
+    RangeRecord *found = 0;
     for (index = 0; index < n; index++, table++) {
         if (table->lo <= key && key <= table->hi) {
             found = table;
@@ -29,9 +32,9 @@ S_0067BC58 *func_L39_0067BC58(s32 key, S_0067BC58 *table, u32 n) {
 /* localdecomp:start func_L39_0067BCA8 */
 /*
  * Fills the 0x190-byte text record out for the item a (type 6 or 7, with a key). The type picks
- * the range table (D_L39_004AD890, 8 entries, or D_L39_004AD910, 11 entries); range_table_find
+ * the range table (`mp_dnas_error_ranges_type6`, 8 entries, or `mp_dnas_error_ranges_type7`, 11 entries); range_table_find
  * gives the record for the key. Three texts come from the record's three text numbers
- * (func_00381FF0, or an empty string for -1): the first is formatted with the key into 0x50
+ * (`text_get`, or an empty string for -1): the first is formatted with the key into 0x50
  * bytes, the others are copied into 0xA0 bytes at +0x50 and +0xF0. With no record it copies
  * text 0x11B1 to out. The ASSERT requires type 6 or 7.
  */
@@ -50,33 +53,33 @@ typedef struct S_0067BCA8_A {
     s32 key;
 } S_0067BCA8_A;
 
-extern S_0067BC58 D_L39_004AD890[];
-extern S_0067BC58 D_L39_004AD910[];
-extern char D_L39_00246780[];
-extern char *func_00381FF0(s32);
-extern s32 func_0011FFA8(char *, s32, const char *, ...);
-extern void func_00120D28(char *, char *, s32);
-extern s32 func_001206F4(void *, char *);
+extern RangeRecord mp_dnas_error_ranges_type6[];
+extern RangeRecord mp_dnas_error_ranges_type7[];
+extern char mp_dnas_missing_text[];
+extern char *text_get(s32);
+extern s32 mp_snprintf(char *, s32, const char *, ...);
+extern void mp_strncpy(char *, char *, s32);
+extern s32 mp_strcpy(void *, char *);
 
 
-void func_L39_0067BCA8(S_0067BCA8_A *item, char *out) {
+void mp_dnas_error_text(S_0067BCA8_A *item, char *out) {
     S_0067BCA8_E *range = 0;
     ASSERT(item->type == 6 || item->type == 7);
 
     if (item->type == 6) {
-        range = (S_0067BCA8_E *)func_L39_0067BC58(item->key, D_L39_004AD890, 8);
+        range = (S_0067BCA8_E *)range_table_find(item->key, mp_dnas_error_ranges_type6, 8);
     } else if (item->type == 7) {
-        range = (S_0067BCA8_E *)func_L39_0067BC58(item->key, D_L39_004AD910, 11);
+        range = (S_0067BCA8_E *)range_table_find(item->key, mp_dnas_error_ranges_type7, 11);
     }
     if (range != 0) {
-        func_0011FFA8(out, 0x50, range->text_0 != -1 ? func_00381FF0(range->text_0) : D_L39_00246780, item->key);
+        mp_snprintf(out, 0x50, range->text_0 != -1 ? text_get(range->text_0) : mp_dnas_missing_text, item->key);
         out[0x4F] = 0;
-        func_00120D28(out + 0x50, range->text_1 != -1 ? func_00381FF0(range->text_1) : D_L39_00246780, 0xA0);
+        mp_strncpy(out + 0x50, range->text_1 != -1 ? text_get(range->text_1) : mp_dnas_missing_text, 0xA0);
         out[0xEF] = 0;
-        func_00120D28(out + 0xF0, range->text_2 != -1 ? func_00381FF0(range->text_2) : D_L39_00246780, 0xA0);
+        mp_strncpy(out + 0xF0, range->text_2 != -1 ? text_get(range->text_2) : mp_dnas_missing_text, 0xA0);
         out[0x18F] = 0;
     } else {
-        func_001206F4(out, func_00381FF0(0x11B1));
+        mp_strcpy(out, text_get(0x11B1));
     }
 }
 /* localdecomp:end func_L39_0067BCA8 */

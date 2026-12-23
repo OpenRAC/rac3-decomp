@@ -1,51 +1,55 @@
 #include "common.h"
+#include "names/levels/data_30.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L30_0034D1E8.c, which this file was cut from */
-extern void func_0038CE20(void *d, void *s, f32 k);
+extern void vec_scale(void *d, void *s, f32 k);
 
 /* localdecomp:start func_L30_0034D8D8 */
 #include "vu0.h"
-extern s32 D_L30_001DF2C0;
-extern u8 D_L30_001E2100[];
-typedef struct { u8 pad0[0xA0]; f32 fA0; f32 fA4; u8 pad1[8]; f32 fB0; f32 fB4; } S_001E6E00;
-extern S_001E6E00 D_L30_001E6E00;
-extern void func_0038D028(f32 *out, void *a, void *b);
+extern s32 frame_counter;
+extern u8 vidcomic_camera[];
+typedef struct { u8 pad0[0xA0]; f32 fA0; f32 fA4; u8 pad1[8]; f32 fB0; f32 fB4; } VidcomicViewFrustum;
+extern VidcomicViewFrustum vidcomic_view_frustum;
+extern void vec4_transform(f32 *out, void *a, void *b);
 
 /* Returns 1 when a point is inside the vid-comic camera's view, allowing the given margin (1 is
    the screen edge). Always 1 in the first 5 frames or before the camera is set up. */
-s32 func_L30_0034D8D8(void *point, f32 margin) {
+s32 vidcomic_point_in_view(void *point, f32 margin) {
     vu0_v4 to_point;
     vu0_v4 view_point;
     f32 ratio_x = 17.23f;
     f32 ratio_y = 17.23f;
     f32 depth;
 
-    if (D_L30_001DF2C0 < 5) {
+    if (frame_counter < 5) {
         return 1;
     }
-    if (*(f32 *)D_L30_001E2100 < 0.5f) {
+    if (*(f32 *)vidcomic_camera < 0.5f) {
         return 1;
     }
-    vec_sub_ab(&to_point, point, D_L30_001E2100 + 0x140);
-    func_0038CE20(&to_point, &to_point, 1024.0f);
-    func_0038D028(&view_point.x, &to_point, D_L30_001E2100);
+    vec_sub_ab(&to_point, point, vidcomic_camera + 0x140);
+    vec_scale(&to_point, &to_point, 1024.0f);
+    vec4_transform(&view_point.x, &to_point, vidcomic_camera);
     depth = view_point.z;
-    if (depth < D_L30_001E6E00.fA0) {
+    if (depth < vidcomic_view_frustum.fA0) {
         return 0;
     }
-    if (D_L30_001E6E00.fA4 < depth) {
+    if (vidcomic_view_frustum.fA4 < depth) {
         return 0;
     }
     view_point.x = fabs_asm(view_point.x);
     view_point.y = fabs_asm(view_point.y);
     if (depth != 0.0f) {
-        if (D_L30_001E6E00.fB0 != 0.0f) {
-            ratio_x = view_point.x / (depth * D_L30_001E6E00.fB0);
+        if (vidcomic_view_frustum.fB0 != 0.0f) {
+            ratio_x = view_point.x / (depth * vidcomic_view_frustum.fB0);
         }
     }
     if (view_point.z != 0.0f) {
-        if (D_L30_001E6E00.fB4 != 0.0f) {
-            ratio_y = view_point.y / (view_point.z * D_L30_001E6E00.fB4);
+        if (vidcomic_view_frustum.fB4 != 0.0f) {
+            ratio_y = view_point.y / (view_point.z * vidcomic_view_frustum.fB4);
         }
     }
     if (margin < ratio_x) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0066DD88 */
 /* Returns whether the word at +0x28 of obj equals value. */
@@ -27,12 +28,12 @@ typedef void (*F_66B4A0)(s32, s32);
 typedef struct {
     u8 pad0[0xC];
     F_66B4A0 fnC;
-} S_66B4A0c;
+} MobyHandlerTable;
 
 typedef struct {
     u8 pad0[0x18];
     s32 w18;
-} S_66B4A0b;
+} GuberMobyLink;
 
 typedef struct {
     s32 w0;
@@ -40,17 +41,17 @@ typedef struct {
     s32 w10;
     F_66B4A0 fn14;
     s32 w18;
-} S_66B4A0;
+} GuberMobyRef;
 
-extern S_66B4A0b *func_L39_0061D1D8(s32 a0);
-extern S_66B4A0c *func_L39_005C1018(s32 a0);
+extern GuberMobyLink *guber_find(s32 a0);
+extern MobyHandlerTable *moby_class_interface(s32 a0);
 
 /* Looks up the moby for the reference's object ID, takes the handler at +0xC of its class
    interface and, if there is one, calls it with 1. Clears the stored time at +0x18. */
-void func_L39_0066DDA8(S_66B4A0 *ref) {
-    S_66B4A0c *interface;
-    ref->w10 = func_L39_0061D1D8(ref->w0)->w18;
-    interface = func_L39_005C1018(ref->w10);
+void guber_ref_notify_moby_mp(GuberMobyRef *ref) {
+    MobyHandlerTable *interface;
+    ref->w10 = guber_find(ref->w0)->w18;
+    interface = moby_class_interface(ref->w10);
     if (interface != 0) {
         ref->fn14 = interface->fnC;
         ref->fn14(ref->w10, 1);

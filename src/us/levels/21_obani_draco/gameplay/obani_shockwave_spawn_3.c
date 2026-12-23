@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_21.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L21_003B1F10 (src/levels/21_obani_draco/L21_003B1A00.c) */
 #include "vu0.h"
@@ -10,7 +12,7 @@ typedef struct {
     s16 h78;
     s16 h7A;
     f32 h7C;
-} S_003B1A00;
+} ObaniShockwave;
 
 /* localdecomp:start func_L21_003B0358 */
 typedef struct {
@@ -20,8 +22,8 @@ typedef struct {
     long x70, x78, x80, x88;
 } __attribute__((aligned(16))) Q_003B1F10;
 
-extern s32 D_L21_001DE940;
-extern f32 func_L01_0040CFE8(f32, f32);
+extern s32 level_frame_counter_obani_draco_us;
+extern f32 fast_fmod(f32, f32);
 extern void func_00388BF0(void *, void *);
 extern long func_00384EC0(s32);
 extern f32 func_00389410(f32);
@@ -32,11 +34,11 @@ extern void func_003CD830(void *, void *, s32);
 extern s32 func_003894A0(s32, s32, f32);
 extern f32 func_0037E250(f32, f32);
 
-void func_L21_003B0358(u8 *arg0) {
+void obani_shockwave_draw_us(u8 *arg0) {
     Q_003B1F10 q;
     vu0_v4 mtx[4];
     vu0_v4 rot;
-    S_003B1A00 *s;
+    ObaniShockwave *s;
     f32 r;
     f32 scroll;
     f32 p0, p1;
@@ -47,9 +49,9 @@ void func_L21_003B0358(u8 *arg0) {
     s32 c0, c1;
     s32 i, j, k, m;
 
-    s = *(S_003B1A00 **)(arg0 + 0x68);
+    s = *(ObaniShockwave **)(arg0 + 0x68);
     r = s->h70 * (f32)s->h7A;
-    scroll = func_L01_0040CFE8((f32)D_L21_001DE940, 30.0f) / 30.0f;
+    scroll = fast_fmod((f32)level_frame_counter_obani_draco_us, 30.0f) / 30.0f;
     rot = *(vu0_v4 *)(arg0 + 0xF0);
     rot.x = 0.0f;
     func_00388BF0(mtx, &rot);

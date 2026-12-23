@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern f32 func_0038D248(void *, void *);
-extern void func_0038D200(f32 *, void *, f32);
-extern void func_0038D270();
+extern f32 vec3_dot(void *, void *);
+extern void vec_scale(f32 *, void *, f32);
+extern void vec3_cross();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D198 */
 /* The VU0 vector maximum, with the store in the return delay slot. */
-void func_0038D198(void *out, void *vec_a, void *vec_b) {
+void vec4_max(void *out, void *vec_a, void *vec_b) {
     __asm__ __volatile__(
         "lqc2 $vf1, 0(%1)\n\t"
         "lqc2 $vf2, 0(%2)\n\t"
@@ -22,7 +23,7 @@ void func_0038D198(void *out, void *vec_a, void *vec_b) {
 /* localdecomp:start func_0038D1B0 */
 /* VU0 macro code is inline asm, as in the original. The assembler moves the
    sqc2 into the jr delay slot, like retail. */
-void func_0038D1B0(void *out, void *vec_a, void *vec_b) {
+void vec4_min(void *out, void *vec_a, void *vec_b) {
     __asm__ __volatile__(
         "lqc2 $vf1, 0(%1)\n"
         "lqc2 $vf2, 0(%2)\n"
@@ -36,7 +37,7 @@ void func_0038D1B0(void *out, void *vec_a, void *vec_b) {
 /* localdecomp:start func_0038D1C8 */
 /* Stores the component-wise absolute value of the vector at the second argument into the first
    (all four components). */
-void func_0038D1C8(void) {
+void vec4_abs(void) {
     __asm__ __volatile__(
         "lqc2 $vf1, 0($5)\n"
         "vabs.xyzw $vf1, $vf1\n"
@@ -48,7 +49,7 @@ void func_0038D1C8(void) {
 /* localdecomp:start func_0038D1D8 */
 /* Linear interpolation of xyz: writes a + (b - a) * t to the first argument, where a and b are
    the second and third arguments and t is the float argument. */
-void func_0038D1D8(void) {
+void vec3_lerp(void) {
     __asm__ __volatile__(
         "lqc2 $vf1, 0($5)\n"
         "mfc1 $5, $f12\n"
@@ -64,7 +65,7 @@ void func_0038D1D8(void) {
 
 /* localdecomp:start func_0038D200 */
 /* Writes the xyz of the source vector multiplied by scale to the destination. */
-void func_0038D200(f32 * out, void * src, f32 scale) {
+void vec_scale(f32 * out, void * src, f32 scale) {
     __asm__ __volatile__(
         "mfc1 $at, $f12\n"
         "lqc2 $vf1, 0($5)\n"
@@ -78,7 +79,7 @@ void func_0038D200(f32 * out, void * src, f32 scale) {
 /* localdecomp:start func_0038D218 */
 /* Multiplies the xyz of the vector at the second argument by the float argument, in place; the
    first argument is not used. */
-void func_0038D218(void) {
+void vec3_scale_in_place(void) {
     __asm__ __volatile__(
         "mfc1 $at, $f12\n"
         "lqc2 $vf1, 0($5)\n"
@@ -91,7 +92,7 @@ void func_0038D218(void) {
 
 /* localdecomp:start func_0038D230 */
 /* Writes all four components of src multiplied by scale to out. */
-void func_0038D230(void *out, void *src, f32 scale) {
+void vec4_scale(void *out, void *src, f32 scale) {
     __asm__ __volatile__(
         ".set noat\n\t"
         "mfc1 $at, %2\n\t"
@@ -109,7 +110,7 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038D248);
 /* localdecomp:start func_0038D270 */
 /* Writes the cross product of the third argument's vector with the second's (third x second,
    xyz) to the first argument. */
-void func_0038D270(void) {
+void vec3_cross(void) {
     __asm__ __volatile__(
         "lqc2 $vf1, 0($5)\n"
         "lqc2 $vf2, 0($6)\n"

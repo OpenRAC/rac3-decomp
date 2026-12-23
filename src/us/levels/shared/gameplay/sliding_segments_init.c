@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_003AEFA8 (src/levels/shared/L19_003ADE70.c) */
 typedef int u128_t __attribute__((mode(TI)));
@@ -13,16 +14,16 @@ typedef struct {
     u8 pad14[0xC];
     s32 ids[8];
     u8 quads[0x80];
-} P_003AD358;
+} SlidingSegmentsVars;
 
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern u8 *D_L19_001DF71C_003AD358;
 
 /* Initializes a moby: converts its time field to ticks (x60), copies up to 8 quad entries from a
  * table by id, stores the count, and sets state 3 (with timer) or state 1 depending on a flag. */
-void func_L19_003AD358(u8 *obj)
+void sliding_segments_init(u8 *obj)
 {
-    P_003AD358 *p = *(P_003AD358 **)(obj + 0x68);
+    SlidingSegmentsVars *p = *(SlidingSegmentsVars **)(obj + 0x68);
     s32 i;
     s32 *src;
     u8 *dst;
@@ -42,10 +43,10 @@ void func_L19_003AD358(u8 *obj)
     }
     p->fC = i;
     if (p->f0 != 0) {
-        func_L01_00441FB8(obj, 3, -1);
+        moby_set_state(obj, 3, -1);
         p->f4 = p->f8;
     } else {
-        func_L01_00441FB8(obj, 1, -1);
+        moby_set_state(obj, 1, -1);
         p->f4 = 0;
     }
 }

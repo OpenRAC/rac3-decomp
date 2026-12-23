@@ -1,39 +1,44 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_menu_update_step.h"
 
 typedef struct { int a, b, c; } T;
 
 /* localdecomp:start func_L39_0067C948 */
 /*
- * Menu update step. Runs func_001959F8, func_L39_0067EC30, func_L01_00478898, func_003B3088(0)
- * and sound_update_mp (func_L39_005F1718). Then picks the current menu object (D_L39_00247914
- * when D_L39_0024D760 is set, after func_L39_006D8B88 on it, else D_001DC204) and, if there is
+ * Menu update step. Runs `net_update`, `mp_card_poll`, `gui_sources_update`, `front_gui_update_context`(0)
+ * and sound_update_mp (`sound_update_mp`). Then picks the current menu object (`mp_menu_manager`
+ * when `mp_lobby_context` is set, after `mp_lobby_update` on it, else `mp_menu_stack`) and, if there is
  * one, calls its virtual method at +0xE8 of the class at +0x60 (the menu's per-frame update).
  */
 __asm__(".extern D_L39_0024D760, 16");
-extern void *D_L39_0024D760;
-typedef struct { u8 pad[0xE8]; void (*m)(void *); } V_0067C948;
-typedef struct { u8 pad[0x60]; V_0067C948 *vt; } O_0067C948;
-extern O_0067C948 *D_L39_00247914 __attribute__((section(".data")));
-extern void *D_001DC204_sda;
-void func_001959F8(void);
-void func_L39_0067EC30(void);
-void func_L01_00478898(void);
-void func_003B3088(s32);
-void func_L39_005F1718(void);
-void func_L39_006D8B88(void *);
+extern void *mp_lobby_context;
+typedef struct { u8 pad[0xE8]; void (*m)(void *); } MenuObjectClass;
+typedef struct { u8 pad[0x60]; MenuObjectClass *vt; } MenuObject;
+extern MenuObject *mp_menu_manager __attribute__((section(".data")));
+extern void *mp_menu_manager_sda;
+void net_update(void);
+void mp_card_poll(void);
+void gui_sources_update(void);
+void front_gui_update_context(s32);
+void sound_update_mp(void);
+void mp_lobby_update(void *);
 
-void func_L39_0067C948(void) {
-    O_0067C948 *menu;
-    func_001959F8();
-    func_L39_0067EC30();
-    func_L01_00478898();
-    func_003B3088(0);
-    func_L39_005F1718();
-    if (D_L39_0024D760 != 0) {
-        func_L39_006D8B88(D_L39_0024D760);
-        menu = D_L39_00247914;
+void mp_menu_update_step(void) {
+    MenuObject *menu;
+    net_update();
+    mp_card_poll();
+    gui_sources_update();
+    front_gui_update_context(0);
+    sound_update_mp();
+    if (mp_lobby_context != 0) {
+        mp_lobby_update(mp_lobby_context);
+        menu = mp_menu_manager;
     } else {
-        menu = D_001DC204_sda;
+        menu = mp_menu_manager_sda;
     }
     if (menu != 0) {
         menu->vt->m(menu);
@@ -43,67 +48,67 @@ void func_L39_0067C948(void) {
 
 /* localdecomp:start func_L39_0067C9C0 */
 /*
- * Menu draw step. Runs func_00392350(0), func_L39_00587E80, func_003A9440(0x47, 0x33001) and
- * func_L39_00589538(0), then calls the current menu object's virtual method at +0x18 of its
- * class (the draw) when D_L39_00247914 is set, and finishes with func_L01_00478AA0,
- * func_003B3158(0), func_L01_00478AD8, func_00389370 and func_L39_006B7EB0.
+ * Menu draw step. Runs `queue_clear_packet`(0), `draw_environment_emit_mp`, `packet_set_gs_register`(0x47, 0x33001) and
+ * `texture_paging_begin_mp`(0), then calls the current menu object's virtual method at +0x18 of its
+ * class (the draw) when `mp_menu_manager` is set, and finishes with `gui_run_callbacks_before_draw`,
+ * `front_gui_draw_context`(0), `gui_run_callbacks_after_draw`, `dma_close_draw_section` and `mp_profile_editor_draw_preview`.
  */
-void func_00392350(s32);
-void func_L39_00587E80(void);
-extern void func_003A9440(s32, unsigned long);
-void func_L39_00589538(s32);
-void func_L01_00478AA0(void);
-void func_003B3158(s32);
-void func_L01_00478AD8(void);
-void func_00389370(void);
-void func_L39_006B7EB0(void);
+void queue_clear_packet(s32);
+void draw_environment_emit_mp(void);
+extern void packet_set_gs_register(s32, unsigned long);
+void texture_paging_begin_mp(s32);
+void gui_run_callbacks_before_draw(void);
+void front_gui_draw_context(s32);
+void gui_run_callbacks_after_draw(void);
+void dma_close_draw_section(void);
+void mp_profile_editor_draw_preview(void);
 
-void func_L39_0067C9C0(void) {
+void mp_menu_draw_step(void) {
     void *menu;
-    func_00392350(0);
-    func_L39_00587E80();
-    func_003A9440(0x47, 0x33001);
-    func_L39_00589538(0);
-    if (D_L39_00247914 != 0) {
-        menu = (void *)D_L39_00247914;
+    queue_clear_packet(0);
+    draw_environment_emit_mp();
+    packet_set_gs_register(0x47, 0x33001);
+    texture_paging_begin_mp(0);
+    if (mp_menu_manager != 0) {
+        menu = (void *)mp_menu_manager;
         ((void (*)(void *))(*(void **)((u8 *)(*(void **)((u8 *)menu + 0x60)) + 0x18)))(menu);
     }
-    func_L01_00478AA0();
-    func_003B3158(0);
-    func_L01_00478AD8();
-    func_00389370();
-    func_L39_006B7EB0();
+    gui_run_callbacks_before_draw();
+    front_gui_draw_context(0);
+    gui_run_callbacks_after_draw();
+    dma_close_draw_section();
+    mp_profile_editor_draw_preview();
 }
 /* localdecomp:end func_L39_0067C9C0 */
 
 /* localdecomp:start func_L39_0067CA48 */
 /*
- * Menu frame step: the update steps of func_L39_0067C948 (with D_001E2050 as the menu argument
- * to func_L39_006D8B88), the current menu's update method at +0xE8, and then func_L39_0067C9C0,
+ * Menu frame step: the update steps of `mp_menu_update_step` (with `mp_lobby_service` as the menu argument
+ * to `mp_lobby_update`), the current menu's update method at +0xE8, and then `mp_menu_draw_step`,
  * the draw step.
  */
-extern void *D_001E2050_sda;
-void func_001959F8(void);
-void func_L39_0067EC30(void);
-void func_L39_0067C9C0(void);
-void func_L01_00478898(void);
-void func_003B3088(s32);
-void func_L39_005F1718(void);
-void func_L39_006D8B88(void *);
+extern void *mp_lobby_context_sda;
+void net_update(void);
+void mp_card_poll(void);
+void mp_menu_draw_step(void);
+void gui_sources_update(void);
+void front_gui_update_context(s32);
+void sound_update_mp(void);
+void mp_lobby_update(void *);
 
-void func_L39_0067CA48(void) {
-    void *menu_obj = D_001E2050_sda;
-    O_0067C948 *menu;
-    func_L01_00478898();
-    func_003B3088(0);
-    func_L39_005F1718();
-    func_001959F8();
-    func_L39_0067EC30();
-    func_L39_006D8B88(menu_obj);
-    menu = D_L39_00247914;
+void mp_menu_net_wait_frame(void) {
+    void *menu_obj = mp_lobby_context_sda;
+    MenuObject *menu;
+    gui_sources_update();
+    front_gui_update_context(0);
+    sound_update_mp();
+    net_update();
+    mp_card_poll();
+    mp_lobby_update(menu_obj);
+    menu = mp_menu_manager;
     if (menu != 0) {
         menu->vt->m(menu);
     }
-    func_L39_0067C9C0();
+    mp_menu_draw_step();
 }
 /* localdecomp:end func_L39_0067CA48 */

@@ -1,4 +1,10 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l39_00241128.h"
 
 
 
@@ -6,64 +12,64 @@
 typedef struct {
     s32 w;
     s32 h;
-} Screen_005771D0;
-extern s32 D_L39_00242914;
+} SplitScreenSize;
+extern s32 mp_last_local_player_index;
 extern s32 D_L39_0024C9F4;
 extern s32 D_L39_0024CA58_005771D0[];
 extern s32 D_L39_0024CA20_005771D0;
-extern void (*D_L39_0024BA40[])(void);
-extern void (*D_L39_0024BA50[])(void);
-extern s32 D_L39_00241128;
-extern s32 D_L39_00242A00;
-extern s32 D_L39_0024111C;
-extern s32 D_L39_0024B9C4;
-extern s32 D_L39_0024B9C8;
-extern s32 D_L39_0024BB44;
-extern Screen_005771D0 D_L39_00240300;
-extern unsigned long D_L39_00240200;
-extern s32 *D_L39_00241120;
-extern s32 D_L39_001A5810[];
-extern void func_L01_00514380(void);
-extern void func_L01_003F1760(void);
-extern void func_L01_003F1780(void);
-extern void func_L01_003F17A0(void);
-extern void func_L01_003F17C0(s32, s32 *);
-extern void func_L39_00576E48(s32, s32, s32, s32);
-extern void func_L01_003F6F10(s32);
-extern void func_L01_00403168(s32);
-extern void func_L01_0045A550(void);
-extern void func_L39_0058CC68(void);
-extern void func_L39_00587E80(void);
-extern void func_L39_00589538(s32);
-extern void func_L39_005FCDF8(void);
-extern void func_L39_00577148(void);
-extern void func_L39_0057B1C0(void);
-extern void func_L39_005BF490(void);
-extern void func_L39_00597E70(void);
-extern void func_003A92F0(s32);
-extern void func_003A9108(void);
+extern void (*split_screen_view_setup_funcs[])(void);
+extern void (*split_screen_view_after_funcs[])(void);
+extern s32 mp_current_mode;
+extern s32 split_screen_alternate_mp;
+extern s32 frame_step_count_mp;
+extern s32 render_part_mask_mp;
+extern s32 mp_menu_frame_count;
+extern s32 mp_menu_frame_count_l39;
+extern SplitScreenSize screen_width_l39;
+extern unsigned long frame_clock_mp;
+extern s32 *mp_local_player_count;
+extern s32 video_pal_flag_mp[];
+extern void hero_riding_vehicle_kind_0(void);
+extern void split_screen_setup_view1(void);
+extern void split_screen_setup_view2(void);
+extern void split_screen_setup_view3(void);
+extern void split_screen_view_order(s32, s32 *);
+extern void split_screen_view_render_mp(s32, s32, s32, s32);
+extern void reticle_markers_clear(s32);
+extern void view_layout_apply(s32);
+extern void game_mode_cooldown_tick(void);
+extern void screen_copy_regions_process_mp(void);
+extern void draw_environment_emit_mp(void);
+extern void texture_paging_begin_mp(s32);
+extern void display_list_send(void);
+extern void pads_rumble_update_mp(void);
+extern void camera_update_all_mp(void);
+extern void game_mode_apply_pending_mp(void);
+extern void gfx_put_draw_env_mp(void);
+extern void packet_wait_flags(s32);
+extern void packet_buffers_reset(void);
 extern s32 func_L39_00193590(void);
-extern void func_0038E138(void);
-extern void func_003A9440(s32, unsigned long);
-extern void func_0038AF30(s32, s32, s32, s32, unsigned long);
-extern s32 func_003A0EA8(s32);
-extern void func_003B3158(s32);
-extern void func_00389370(void);
-extern void func_003A9150(void);
-extern void func_003923D0(void);
-extern void func_00392748(s32);
-extern s32 func_00139E08(s32);
+extern void font_textures_invalidate(void);
+extern void packet_set_gs_register(s32, unsigned long);
+extern void fx_screen_rect(s32, s32, s32, s32, unsigned long);
+extern s32 screen_is_pending(s32);
+extern void front_gui_draw_context(s32);
+extern void dma_close_draw_section(void);
+extern void packet_buffer_swap(void);
+extern void gfx_queue_second_draw_env(void);
+extern void gfx_queue_display_copy(s32);
+extern s32 mp_sce_gs_sync_v(s32);
 
 /* The split-screen main loop, running while the game mode is 0 and there is more than one view:
-   each frame renders the views in the order func_L01_003F17C0 returns (probably by recorded
+   each frame renders the views in the order `split_screen_view_order` returns (probably by recorded
    render time), draws the divider bars, and paces the frame against the hardware timer. */
-void func_L39_005771D0(void) {
+void split_screen_loop_mp(void) {
     s32 view_order[8];
     s32 timer_count;
 
     /* Both arms set the same layout in this build: gcc cross-jumps them after reload and the
      * compare's two operand loads stay behind as dead instructions, as in retail's prologue. */
-    if (D_L39_00242914 == 1) {
+    if (mp_last_local_player_index == 1) {
         D_L39_0024CA20_005771D0 = 0x8000;
         D_L39_0024CA58_005771D0[0] = D_L39_0024C9F4;
         D_L39_0024CA58_005771D0[1] = D_L39_0024C9F4 + 0x80000;
@@ -72,130 +78,130 @@ void func_L39_005771D0(void) {
         D_L39_0024CA58_005771D0[0] = D_L39_0024C9F4;
         D_L39_0024CA58_005771D0[1] = D_L39_0024C9F4 + 0x80000;
     }
-    D_L39_0024BA40[0] = func_L01_00514380;
-    D_L39_0024BA40[1] = func_L01_003F1760;
-    D_L39_0024BA40[2] = func_L01_003F1780;
-    D_L39_0024BA40[3] = func_L01_003F17A0;
-    D_L39_0024BA50[0] = 0;
-    D_L39_0024BA50[1] = 0;
-    D_L39_0024BA50[2] = 0;
-    D_L39_0024BA50[3] = 0;
-    func_003A92F0(1);
-    func_003A9108();
-    D_L39_00242A00 = 1;
-    while (D_L39_00241128 == 0 && D_L39_00242914 != 0) {
-        D_L39_00240200 += *(volatile u32 *)0x10000800;
+    split_screen_view_setup_funcs[0] = hero_riding_vehicle_kind_0;
+    split_screen_view_setup_funcs[1] = split_screen_setup_view1;
+    split_screen_view_setup_funcs[2] = split_screen_setup_view2;
+    split_screen_view_setup_funcs[3] = split_screen_setup_view3;
+    split_screen_view_after_funcs[0] = 0;
+    split_screen_view_after_funcs[1] = 0;
+    split_screen_view_after_funcs[2] = 0;
+    split_screen_view_after_funcs[3] = 0;
+    packet_wait_flags(1);
+    packet_buffers_reset();
+    split_screen_alternate_mp = 1;
+    while (mp_current_mode == 0 && mp_last_local_player_index != 0) {
+        frame_clock_mp += *(volatile u32 *)0x10000800;
         *(volatile u32 *)0x10000800 = 0;
-        D_L39_0024111C = 1;
+        frame_step_count_mp = 1;
         func_L39_00193590();
-        func_L39_0058CC68();
-        D_L39_0024B9C4 = 0xBF;
-        switch (D_L39_00242914) {
+        screen_copy_regions_process_mp();
+        render_part_mask_mp = 0xBF;
+        switch (mp_last_local_player_index) {
         case 1:
-            func_L01_003F17C0(2, &view_order[0]);
-            func_L39_00576E48(view_order[0], view_order[0] + 1, 1, 0);
-            func_0038E138();
-            func_L39_00576E48(view_order[1], view_order[1] + 1, 0, 1);
+            split_screen_view_order(2, &view_order[0]);
+            split_screen_view_render_mp(view_order[0], view_order[0] + 1, 1, 0);
+            font_textures_invalidate();
+            split_screen_view_render_mp(view_order[1], view_order[1] + 1, 0, 1);
             break;
         case 2:
-            func_L01_003F17C0(3, &view_order[4]);
-            func_L39_00576E48(view_order[4], view_order[4] + 3, 1, 0);
-            func_0038E138();
-            func_L39_00576E48(view_order[5], view_order[5] + 3, 0, 0);
-            func_0038E138();
-            func_L39_00576E48(view_order[6], view_order[6] + 3, 0, 1);
+            split_screen_view_order(3, &view_order[4]);
+            split_screen_view_render_mp(view_order[4], view_order[4] + 3, 1, 0);
+            font_textures_invalidate();
+            split_screen_view_render_mp(view_order[5], view_order[5] + 3, 0, 0);
+            font_textures_invalidate();
+            split_screen_view_render_mp(view_order[6], view_order[6] + 3, 0, 1);
             break;
         case 3:
         default:
-            func_L01_003F17C0(4, &view_order[0]);
-            func_L39_00576E48(view_order[0], view_order[0] + 6, 1, 0);
-            func_0038E138();
-            func_L39_00576E48(view_order[1], view_order[1] + 6, 0, 0);
-            func_0038E138();
-            func_L39_00576E48(view_order[2], view_order[2] + 6, 0, 0);
-            func_0038E138();
-            func_L39_00576E48(view_order[3], view_order[3] + 6, 0, 1);
+            split_screen_view_order(4, &view_order[0]);
+            split_screen_view_render_mp(view_order[0], view_order[0] + 6, 1, 0);
+            font_textures_invalidate();
+            split_screen_view_render_mp(view_order[1], view_order[1] + 6, 0, 0);
+            font_textures_invalidate();
+            split_screen_view_render_mp(view_order[2], view_order[2] + 6, 0, 0);
+            font_textures_invalidate();
+            split_screen_view_render_mp(view_order[3], view_order[3] + 6, 0, 1);
             break;
         }
-        func_L01_003F6F10(0);
-        func_L01_00403168(0);
-        func_L39_00587E80();
-        func_003A9440(0x47, 0x33001);
-        if (D_L39_00242914 == 1) {
-            func_0038AF30(0, D_L39_00240300.h >> 1, 0x155, 0x200, 0x80000000UL);
-            func_0038AF30(D_L39_00240300.h >> 1, D_L39_00240300.h, 0, 0xAA, 0x80000000UL);
-            func_0038AF30((D_L39_00240300.h >> 1) - 1, D_L39_00240300.h >> 1, 0, 0x200, 0x80000000UL);
-        } else if (D_L39_00242914 == 2) {
-            func_0038AF30(D_L39_00240300.h >> 1, D_L39_00240300.h, 0x100, 0x200, 0x80000000UL);
-            func_0038AF30(0, D_L39_00240300.h, 0xFF, 0x100, 0x80000000UL);
-            func_0038AF30((D_L39_00240300.h >> 1) - 1, D_L39_00240300.h >> 1, 0, 0x200, 0x80000000UL);
+        reticle_markers_clear(0);
+        view_layout_apply(0);
+        draw_environment_emit_mp();
+        packet_set_gs_register(0x47, 0x33001);
+        if (mp_last_local_player_index == 1) {
+            fx_screen_rect(0, screen_width_l39.h >> 1, 0x155, 0x200, 0x80000000UL);
+            fx_screen_rect(screen_width_l39.h >> 1, screen_width_l39.h, 0, 0xAA, 0x80000000UL);
+            fx_screen_rect((screen_width_l39.h >> 1) - 1, screen_width_l39.h >> 1, 0, 0x200, 0x80000000UL);
+        } else if (mp_last_local_player_index == 2) {
+            fx_screen_rect(screen_width_l39.h >> 1, screen_width_l39.h, 0x100, 0x200, 0x80000000UL);
+            fx_screen_rect(0, screen_width_l39.h, 0xFF, 0x100, 0x80000000UL);
+            fx_screen_rect((screen_width_l39.h >> 1) - 1, screen_width_l39.h >> 1, 0, 0x200, 0x80000000UL);
         } else {
-            func_0038AF30(0, D_L39_00240300.h, 0xFF, 0x100, 0x80000000UL);
-            func_0038AF30((D_L39_00240300.h >> 1) - 1, D_L39_00240300.h >> 1, 0, 0x200, 0x80000000UL);
+            fx_screen_rect(0, screen_width_l39.h, 0xFF, 0x100, 0x80000000UL);
+            fx_screen_rect((screen_width_l39.h >> 1) - 1, screen_width_l39.h >> 1, 0, 0x200, 0x80000000UL);
         }
-        func_L39_00589538(0);
-        if (func_003A0EA8(3) == 0) {
-            func_003A9440(0x47, 0x33001);
-            func_0038E138();
-            func_003B3158(4);
+        texture_paging_begin_mp(0);
+        if (screen_is_pending(3) == 0) {
+            packet_set_gs_register(0x47, 0x33001);
+            font_textures_invalidate();
+            front_gui_draw_context(4);
         }
-        func_00389370();
-        func_003A92F0(1);
-        func_L39_005FCDF8();
-        func_003A9150();
-        func_L01_0045A550();
-        func_L39_00577148();
-        if (*D_L39_00241120 >= 3) {
-            D_L39_00242A00 ^= 1;
+        dma_close_draw_section();
+        packet_wait_flags(1);
+        display_list_send();
+        packet_buffer_swap();
+        game_mode_cooldown_tick();
+        pads_rumble_update_mp();
+        if (*mp_local_player_count >= 3) {
+            split_screen_alternate_mp ^= 1;
         }
-        func_L01_003F6F10(0);
+        reticle_markers_clear(0);
         {
             s32 limit = 0x2580;
-            s32 c = D_L39_001A5810[0];
+            s32 c = video_pal_flag_mp[0];
             timer_count = *(volatile s32 *)0x10000800;
             if (c != 0) {
                 limit = 0x2D00;
             }
             if (timer_count < limit) {
-                func_00139E08(0);
+                mp_sce_gs_sync_v(0);
             }
         }
-        func_L39_00577148();
-        if (*D_L39_00241120 >= 3) {
-            D_L39_00242A00 ^= 1;
+        pads_rumble_update_mp();
+        if (*mp_local_player_count >= 3) {
+            split_screen_alternate_mp ^= 1;
         }
-        if (*D_L39_00241120 >= 2) {
-            func_L39_0057B1C0();
+        if (*mp_local_player_count >= 2) {
+            camera_update_all_mp();
         }
         {
             s32 limit = 0x4B00;
-            s32 c = D_L39_001A5810[0];
+            s32 c = video_pal_flag_mp[0];
             timer_count = *(volatile s32 *)0x10000800;
             if (c != 0) {
                 limit = 0x5A00;
             }
             if (limit < timer_count) {
-                D_L39_0024111C = 2;
-                func_L01_003F6F10(0);
-                func_L39_00577148();
-                if (*D_L39_00241120 >= 3) {
-                    D_L39_00242A00 ^= 1;
+                frame_step_count_mp = 2;
+                reticle_markers_clear(0);
+                pads_rumble_update_mp();
+                if (*mp_local_player_count >= 3) {
+                    split_screen_alternate_mp ^= 1;
                 }
-                if (*D_L39_00241120 >= 2) {
-                    func_L39_0057B1C0();
+                if (*mp_local_player_count >= 2) {
+                    camera_update_all_mp();
                 }
             }
         }
-        D_L39_0024BB44 += 1;
-        func_L39_005BF490();
-        func_003923D0();
-        func_00392748(1);
-        func_L39_00597E70();
-        func_003A92F0(1);
-        func_00139E08(0);
-        D_L39_0024B9C8 += 1;
-        func_L39_005FCDF8();
-        func_003A9150();
+        mp_menu_frame_count_l39 += 1;
+        game_mode_apply_pending_mp();
+        gfx_queue_second_draw_env();
+        gfx_queue_display_copy(1);
+        gfx_put_draw_env_mp();
+        packet_wait_flags(1);
+        mp_sce_gs_sync_v(0);
+        mp_menu_frame_count += 1;
+        display_list_send();
+        packet_buffer_swap();
     }
 }
 /* localdecomp:end func_L39_005771D0 */

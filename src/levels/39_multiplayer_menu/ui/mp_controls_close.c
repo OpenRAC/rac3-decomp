@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_0069DE00 */
-extern void func_L39_0068ADC8(void *);
-extern void func_L39_0069DE00(void *);
+extern void mp_menu_close(void *);
+extern void mp_controls_close(void *);
 
-extern void func_L39_0067F168();
+extern void mp_menu_slot_pop();
 /* mp_controls_close: (screen) Pop the GUI slot and close the Controls and Camera widgets. */
-void func_L39_0069DE00(void *screen) {
-    func_L39_0067F168(screen);
-    func_L39_0068ADC8(screen);
+void mp_controls_close(void *screen) {
+    mp_menu_slot_pop(screen);
+    mp_menu_close(screen);
 }
 /* localdecomp:end func_L39_0069DE00 */
 
@@ -68,19 +69,19 @@ typedef struct {
 
 extern s32 D_001DCC24_sda;
 __asm__(".extern D_L39_00247914, 16");
-extern s32 *D_L39_00247914;
-s32 func_L39_00688340(s32, s32, s32);
-s32 func_L39_0068AEF8(void *, s32);
-void func_L39_0069E1B0(void *);
-void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
+extern s32 *mp_menu_manager;
+s32 level_sound_play_now(s32, s32, s32);
+s32 mp_menu_input(void *, s32);
+void mp_controls_refresh_diagram(void *);
+void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
 /* mp_controls_input: (screen, event) Switch layouts and edit the axes and sensitivity. Back
  * writes the three presets to the bound profile. Return 1 for a handled event, 0 otherwise. */
-s32 func_L39_0069DE30(ControlsScreen *screen, s32 event) {
+s32 mp_controls_input(ControlsScreen *screen, s32 event) {
     screen->item6->methods->setColor(screen->item6, D_001DCC24_sda);
     /* Back commits all three layouts before popping the overlay. */
     if (event == 5) {
-        func_L39_00688340(0x17, 0, 0);
+        level_sound_play_now(0x17, 0, 0);
         if (screen->profile != 0) {
             s32 i;
             screen->profile->layout = screen->layout;
@@ -91,10 +92,10 @@ s32 func_L39_0069DE30(ControlsScreen *screen, s32 event) {
                 screen->profile->presets[i].axisOne = screen->presets[i].axisOne;
             }
         }
-        D_L39_00247914[0x284 / 4] = 0x2C;
+        mp_menu_manager[0x284 / 4] = 0x2C;
         return 1;
     }
-    if (func_L39_0068AEF8(screen, event) != 0) {
+    if (mp_menu_input(screen, event) != 0) {
         if (screen->focus == 0) {
             screen->layout = screen->items[0]->methods->getSelection(screen->items[0]);
             screen->items[1]->methods->setSelection(screen->items[1], screen->presets[screen->layout].axisOne);
@@ -104,7 +105,7 @@ s32 func_L39_0069DE30(ControlsScreen *screen, s32 event) {
                 screen->items[2]->methods->setSelection(screen->items[2], screen->presets[screen->layout].axisTwo);
             }
             screen->items[3]->methods->setNumber(screen->items[3], screen->presets[screen->layout].sensitivity);
-            func_L39_0069E1B0(screen);
+            mp_controls_refresh_diagram(screen);
         }
         if (screen->focus == 1) {
             screen->presets[screen->layout].axisOne = screen->items[1]->methods->getSelection(screen->items[1]) != 0;
@@ -142,7 +143,7 @@ s32 func_L39_0069DE30(ControlsScreen *screen, s32 event) {
                 last = i;
             }
         }
-        func_L39_0068A2D0(screen, (screen->focus != first) | (screen->focus != last ? 2 : 0), 3, 3, 0.5f, y);
+        mp_menu_highlight_move(screen, (screen->focus != first) | (screen->focus != last ? 2 : 0), 3, 3, 0.5f, y);
     }
     return 0;
 }

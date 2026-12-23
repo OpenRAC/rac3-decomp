@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
-typedef struct Obj_00559980 {
+typedef struct SquadOffsetVars {
     u8 pad0[0x10];
     u8 *ptr[5];
     u8 pad1[0xE0 - 0x24];
     u8 item[5][0x10];
-} Obj_00559980;
+} SquadOffsetVars;
 
 /* localdecomp:start func_L39_00557FD0 */
 #include "vu0.h"
-typedef struct { u8 p0[0x10]; vu0_v4 pos; } O_00557FD0;
-extern f32 func_0038CE68();
+typedef struct { u8 p0[0x10]; vu0_v4 pos; } SortedMoby;
+extern f32 vec3_dot();
 /* Sorts up to five mobys (does nothing for six or more) by how far each lies from the origin
    along the given direction, ignoring height, farthest along first. */
-void func_L39_00557FD0(void *dir, void *origin, void *list, s32 count) {
-    O_00557FD0 **mobys = list;
+void mobys_sort_along_direction(void *dir, void *origin, void *list, s32 count) {
+    SortedMoby **mobys = list;
     vu0_v4 flat;
     f32 along[5];
     vu0_v4 delta;
@@ -22,7 +24,7 @@ void func_L39_00557FD0(void *dir, void *origin, void *list, s32 count) {
     s32 i;
     s32 j;
     f32 t;
-    O_00557FD0 *o;
+    SortedMoby *o;
 
     if (count < 6) {
         for (i = 0; i < count; i++) {
@@ -30,7 +32,7 @@ void func_L39_00557FD0(void *dir, void *origin, void *list, s32 count) {
             delta = tmp;
             flat = delta;
             flat.z = 0.0f;
-            along[i] = func_0038CE68(&flat, dir);
+            along[i] = vec3_dot(&flat, dir);
         }
         for (i = 0; i < count; i++) {
             for (j = i + 1; j < count; j++) {

@@ -1,48 +1,50 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/ui/front_gui_draw.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_003B3510(s32);
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void front_gui_draw_context(s32);
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3B3408.c's earlier functions */
-extern void func_003AA060();
-extern void *func_003E6FC0();
+extern void widget3d_set_aspect_correction();
+extern void *gui_manager_init();
 
-extern void func_003AA060();
-extern s32 func_003E71C8_003B3510();
-extern void func_003E6F70();
-extern void *func_003E6FC0();
-extern s32 D_001D9EC0;
-extern s32 D_001D9BDC;
-extern u8 D_001D8881;
-typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003ADBB0;
-extern S_003ADBB0 D_001DA938_003B3510;
+extern void widget3d_set_aspect_correction();
+extern s32 gui_manager_select_page();
+extern void gui_manager_draw();
+extern void *gui_manager_init();
+extern s32 front_gui_hidden;
+extern s32 letterbox_active;
+extern u8 front_gui_draw_blocked;
+typedef struct { s32 f0; s32 f4; s32 f8[4]; } GuiManager;
+extern GuiManager gui_manager;
 /* localdecomp:start func_003B3510 */
 __asm__(".extern D_001D8881, 1");
 typedef struct { s16 h0; s16 h2; s32 f4; } V_003B3510;
-extern V_003B3510 D_001D9EBC_003B3510;
-/* Draws GUI page `page` of the front end. Skips drawing while D_001D9EC0 or D_001D9BDC is set
-   (clearing a word at D_001D9EBC), or while D_001D8881 is set. */
-void func_003B3510(s32 page) {
-    S_003ADBB0 *global_manager;
+extern V_003B3510 clank_ring_choice_7_available;
+/* Draws GUI page `page` of the front end. Skips drawing while `front_gui_hidden` or `letterbox_active` is set
+   (clearing a word at `clank_ring_choice_7_available`), or while `front_gui_draw_blocked` is set. */
+void front_gui_draw_context(s32 page) {
+    GuiManager *global_manager;
     void *manager;
-    if (D_001D9EC0 || D_001D9BDC) {
-        D_001D9EBC_003B3510.f4 = 0;
+    if (front_gui_hidden || letterbox_active) {
+        clank_ring_choice_7_available.f4 = 0;
         return;
     }
-    func_003AA060(1);
-    if (D_001D8881) return;
-    global_manager = &D_001DA938_003B3510;
-    if (global_manager->f4 != 0) manager = global_manager; else manager = func_003E6FC0(global_manager);
-    func_003E71C8_003B3510(manager, page);
-    global_manager = &D_001DA938_003B3510;
-    if (global_manager->f4 != 0) manager = global_manager; else manager = func_003E6FC0(global_manager);
-    func_003E6F70(manager);
+    widget3d_set_aspect_correction(1);
+    if (front_gui_draw_blocked) return;
+    global_manager = &gui_manager;
+    if (global_manager->f4 != 0) manager = global_manager; else manager = gui_manager_init(global_manager);
+    gui_manager_select_page(manager, page);
+    global_manager = &gui_manager;
+    if (global_manager->f4 != 0) manager = global_manager; else manager = gui_manager_init(global_manager);
+    gui_manager_draw(manager);
 }
 /* localdecomp:end func_003B3510 */

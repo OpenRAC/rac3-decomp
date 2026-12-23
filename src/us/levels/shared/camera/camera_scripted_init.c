@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003F1218 (src/levels/shared/L01_003EB9C8.c) */
 /* localdecomp:start func_L01_003EF2D8 */
@@ -18,17 +19,17 @@ typedef struct {
     s32 f174;
     s32 f178;
     s32 f17C;
-} S_003F1218;
-extern S_003F1218 D_00142430;
+} MemoryCardStatus;
+extern MemoryCardStatus memory_card_state;
 extern s32 D_001D6694_sda_003EF2D8;
 extern s32 D_001D4CE8;
 __asm__(".extern D_001D4CE8, 16");
-extern s32 D_001D4CEC;
+extern s32 save_screen_flags_us;
 __asm__(".extern D_001D4CEC, 16");
 extern s32 D_L01_001DF800 __attribute__((section(".sdata")));
 extern s32 D_L01_001DF9C8;
 __asm__(".extern D_L01_001DF9C8, 16");
-extern u16 D_001A7E18[];
+extern u16 help_slots_us[];
 extern u16 D_001A7F38[];
 extern void func_0039BEC0(s32, s32, s32, s32, s32);
 extern void func_00384B68(s32);
@@ -41,19 +42,19 @@ extern void func_00384C98(void);
 
 /* Runs a timed prompt screen with a rotating icon: counts a timer down, pushes game mode screens
  * via game_mode_push, and resets to 0 once the result flag shows completion. */
-void func_L01_003EF2D8(void) {
+void memory_card_icon_update_us(void) {
     s32 v;
     s32 n;
     f32 big;
     f32 ang;
 
-    if ((u32)(D_00142430.f15C - 0xF) >= 2 && D_00142430.f164 != 0xF && D_L01_001DF800 == 0) {
+    if ((u32)(memory_card_state.f15C - 0xF) >= 2 && memory_card_state.f164 != 0xF && D_L01_001DF800 == 0) {
         return;
     }
-    if (D_00142430.f16C != 0 || D_00142430.f10 != 0) {
-        D_00142430.f17C = 0;
+    if (memory_card_state.f16C != 0 || memory_card_state.f10 != 0) {
+        memory_card_state.f17C = 0;
         D_001D4CE8 = 0x18;
-        D_001D4CEC = 0x40;
+        save_screen_flags_us = 0x40;
         D_L01_001DF800 = 0;
         if (D_001D6694_sda_003EF2D8 == 0) {
             func_0039BEC0(4, 1, 1, 0, 0);
@@ -67,18 +68,18 @@ void func_L01_003EF2D8(void) {
         if (D_001D6694_sda_003EF2D8 != 0) {
             return;
         }
-        if (D_001A7E18[0x90] != 0) {
+        if (help_slots_us[0x90] != 0) {
             D_L01_001DF800 = 0;
             return;
         }
-        D_001A7E18[0x90] = 1;
+        help_slots_us[0x90] = 1;
     } else {
         if (D_001D6694_sda_003EF2D8 == 0 && D_001A7F38[0] == 0) {
             func_0039BEC0(4, 1, 2, 0, 0);
             D_L01_001DF800 = -1;
             return;
         }
-        if ((u32)(D_00142430.f15C - 0xF) < 2 || D_00142430.f164 == 0xF) {
+        if ((u32)(memory_card_state.f15C - 0xF) < 2 || memory_card_state.f164 == 0xF) {
             D_L01_001DF800 = 0x1E;
         } else {
             D_L01_001DF800 = v - 1;

@@ -1,8 +1,9 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L05_0036BC98 (src/levels/shared/L05_0036B268.c). */
 #include "common.h"
 #include "vu0.h"
-extern void func_L05_0036A788(u8 *, u8 *, s32);
-extern f32 func_L01_00440918(f32, f32);
+extern void arc_add(u8 *, u8 *, s32);
+extern f32 rand_range_signed(f32, f32);
 
 /* localdecomp:start func_L05_0036A788 */
 typedef int u128_t __attribute__((mode(TI)));
@@ -23,9 +24,9 @@ typedef struct {
 
 extern P_0036BC98 D_L05_0028DE80[];
 extern f32 func_0037E250(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 
-void func_L05_0036A788(u8 *owner, u8 *pos, s32 arg) {
+void arc_add(u8 *owner, u8 *pos, s32 arg) {
     s32 i;
     P_0036BC98 *p;
     P_0036BC98 *base = D_L05_0028DE80;
@@ -45,12 +46,12 @@ void func_L05_0036A788(u8 *owner, u8 *pos, s32 arg) {
             p->f74 = func_0037E250(-3.1415927f, 3.1415927f);
             p->f78 = func_0037E250(-3.1415927f, 3.1415927f);
             p->f7C = func_0037E250(-3.1415927f, 3.1415927f);
-            p->f5C = func_L01_00440918(0.001f, 0.005f);
-            p->f60 = func_L01_00440918(0.001f, 0.005f);
-            p->f64 = func_L01_00440918(0.001f, 0.005f);
-            p->f80 = func_L01_00440918(0.001f, 0.005f);
-            p->f84 = func_L01_00440918(0.001f, 0.005f);
-            p->f88 = func_L01_00440918(0.001f, 0.005f);
+            p->f5C = rand_range_signed(0.001f, 0.005f);
+            p->f60 = rand_range_signed(0.001f, 0.005f);
+            p->f64 = rand_range_signed(0.001f, 0.005f);
+            p->f80 = rand_range_signed(0.001f, 0.005f);
+            p->f84 = rand_range_signed(0.001f, 0.005f);
+            p->f88 = rand_range_signed(0.001f, 0.005f);
             p->f68 = func_0037E250(3.25f, 4.75f);
             p->f6C = func_0037E250(3.25f, 4.75f);
             p->f70 = func_0037E250(3.25f, 4.75f);

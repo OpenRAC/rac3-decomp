@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00472758 (src/levels/shared/L01_00470E48.c). */
 #include "common.h"
 #include "vu0.h"
@@ -69,7 +71,7 @@ typedef struct {
     f32 unk0C;
     Vec4 unk10;
     S_468DC0_Sub sub;
-} S_468DC0;
+} DriftParticle;
 typedef int u128_469BA0 __attribute__((mode(TI)));
 typedef struct {
     f32 f0;
@@ -77,7 +79,7 @@ typedef struct {
     s32 x8;
     f32 fC;
     f32 f10;
-} Q_469BA0;
+} DriftingPuffData;
 typedef struct {
     u8 b0, b1, b2, b3;
     s32 x4;
@@ -85,8 +87,8 @@ typedef struct {
     s16 hA;
     f32 fC;
     u128_469BA0 v10;
-    Q_469BA0 q;
-} P_469BA0;
+    DriftingPuffData q;
+} DriftingPuffParticle;
 typedef struct {
     f32 v[3];
     s32 x0C;
@@ -108,7 +110,7 @@ typedef struct {
     f32 xC;
     s128 x10;
     S_469D90_Q q;
-} S_469D90;
+} OrbitTrailParticle;
 typedef struct {
     f32 *p;
     f32 radius;
@@ -116,7 +118,7 @@ typedef struct {
     f32 speed;
     f32 rise;
     u8 step;
-} Orbit_0046E408;
+} ParticleOrbit;
 typedef struct {
     u8 pad0[8];
     u8 b8;
@@ -126,8 +128,8 @@ typedef struct {
     f32 pad20;
     f32 f24;
     f32 pad28;
-    Orbit_0046E408 o;
-} Obj_0046E408;
+    ParticleOrbit o;
+} OrbitingParticle;
 
 /* declared by func_L01_00470A28 in L01_00470A28.c, which this file was cut from */
 extern f32 fe_func_003824E0(f32, f32), fe_func_0038CEA8(void *);
@@ -149,7 +151,7 @@ typedef struct {
     f32 f18;
     u8 pad1C[2];
     s16 h1E;
-} S_00470E48;
+} BurstPartData;
 typedef struct {
     u8 b0, b1, b2, b3;
     s32 w4;
@@ -157,8 +159,8 @@ typedef struct {
     s16 hA;
     f32 fC;
     vu0_v4 pos;
-    S_00470E48 s;
-} P_00470E48;
+    BurstPartData s;
+} BurstPartParticle;
 extern s32 fe_func_0038CAD0(void *);
 extern int func_003883C8(short *);
 extern void func_L01_004C6EC8_0046F008(void *, void *);
@@ -168,7 +170,7 @@ typedef struct {
     f32 f10;
     f32 f14;
     u8 b18;
-} Q_004710F8;
+} GrowingDropData;
 typedef struct {
     u8 pad0[4];
     s32 c4;
@@ -177,8 +179,8 @@ typedef struct {
     s16 hA;
     f32 fC;
     Vec4 pos;
-    Q_004710F8 q;
-} T_004710F8;
+    GrowingDropData q;
+} GrowingDropParticle;
 extern s32 func_003883C8(s16 *);
 extern void func_003C7CE0(Obj *);
 #include "vu0.h"
@@ -190,7 +192,7 @@ typedef struct {
     s32 i10;
     u8 pad14[8];
     f32 f1C;
-} Q_004712E0;
+} DampedFallData;
 typedef struct {
     u8 pad0[4];
     s32 c4;
@@ -199,9 +201,9 @@ typedef struct {
     s16 hA;
     f32 fC;
     Vec4 pos;
-    Q_004712E0 q;
-} T_004712E0;
-extern f32 D_L01_001D7F84;
+    DampedFallData q;
+} DampedFallParticle;
+extern f32 particle_damped_fall_drag;
 extern void func_003886E8(void *, void *, f32);
 extern s32 func_003883C8(s16 *);
 extern void func_003C7CE0(Obj *);
@@ -242,7 +244,7 @@ typedef struct {
     f32 f10;
     u8 b14;
     u8 b15;
-} Q_00471530;
+} SpriteParticleData;
 typedef struct {
     u8 pad0[4];
     s32 c4;
@@ -251,8 +253,8 @@ typedef struct {
     s16 hA;
     f32 fC;
     Vec4 pos;
-    Q_00471530 q;
-} T_00471530;
+    SpriteParticleData q;
+} SpriteParticle;
 extern s32 D_L01_001D673C_00471530;
 extern s32 func_003883C8(s16 *);
 extern void func_003C7CE0(Obj *);
@@ -267,7 +269,7 @@ typedef struct {
     f32 f10;
     u8 b14;
     u8 b15;
-} Q_00471670;
+} LerpFallData;
 typedef struct {
     u8 pad0[4];
     s32 c4;
@@ -276,8 +278,8 @@ typedef struct {
     s16 hA;
     f32 fC;
     Vec4 pos;
-    Q_00471670 q;
-} T_00471670;
+    LerpFallData q;
+} LerpFallParticle;
 extern s32 func_003883C8(s16 *);
 extern void func_003C7CE0(Obj *);
 typedef struct {
@@ -290,7 +292,7 @@ typedef struct {
     s16 h16;
     f32 f18;
     f32 f1C;
-} Q_00471748;
+} PushableSmokeData;
 typedef struct {
     u8 pad0[4];
     s32 c4;
@@ -299,15 +301,15 @@ typedef struct {
     s16 hA;
     f32 fC;
     Vec4 pos;
-    Q_00471748 q;
-} T_00471748;
+    PushableSmokeData q;
+} PushableSmokeParticle;
 typedef struct {
     u8 pad0[0x80];
     Vec4 pos;
     u8 pad90[0x170 - 0x90];
     f32 f170;
-} H_00471748;
-extern H_00471748 D_001A4BE0;
+} HeroPushSource;
+extern HeroPushSource hero_us;
 extern s32 D_L01_001DFB40_00471748;
 extern vu0_v4 D_L01_001E2880;
 extern s32 func_003883C8(s16 *);
@@ -341,7 +343,7 @@ typedef struct {
     u8 pad17;
     f32 f18;
     f32 f1C;
-} S_00471D88;
+} AshFlakeData;
 typedef struct {
     u8 b0, b1, b2, b3;
     s32 w4;
@@ -349,8 +351,8 @@ typedef struct {
     s16 hA;
     f32 fC;
     vu0_v4 pos;
-    S_00471D88 s;
-} P_00471D88;
+    AshFlakeData s;
+} AshFlakeParticle;
 extern f32 fe_func_0038DAB8(f32, f32);
 extern f32 fe_func_0038D0B0(f32);
 extern void func_003886E8(void *, void *, f32);
@@ -367,7 +369,7 @@ typedef struct {
     vu0_v4 vel;
     s32 w10;
     s32 w14;
-} Sub_471FB0;
+} AmbientParticleData;
 typedef struct {
     u8 pad0[4];
     s32 w4;
@@ -376,8 +378,8 @@ typedef struct {
     s16 h0A;
     u8 pad0C[4];
     vu0_v4 pos;
-    Sub_471FB0 s20;
-} Obj_471FB0;
+    AmbientParticleData s20;
+} AmbientParticle;
 extern f32 D_L01_001E29C8[];
 extern s32 D_L01_001E02B4;
 extern s32 D_L01_001E02B4_00471FB0;
@@ -394,7 +396,7 @@ typedef struct {
     f32 f10;
     u8 b14;
     u8 b15;
-} Q_00472158;
+} PlatformLerpData;
 typedef struct {
     u8 pad0[4];
     s32 c4;
@@ -403,8 +405,8 @@ typedef struct {
     s16 hA;
     f32 fC;
     Vec4 pos;
-    Q_00472158 q;
-} T_00472158;
+    PlatformLerpData q;
+} PlatformLerpParticle;
 extern s32 func_003883C8(s16 *);
 extern void func_003C7CE0(Obj *);
 extern void func_L01_004C6EC8_0046F008(void *, void *);
@@ -418,7 +420,7 @@ typedef struct {
     s32 wC;
     u8 b10, b11, b12, b13;
     f32 f14, f18, f1C;
-} Q_472238;
+} EmberSmokeData;
 typedef struct {
     u8 b0, b1, b2, b3;
     u32 w4;
@@ -426,13 +428,13 @@ typedef struct {
     s16 hA;
     u32 wC;
     vu0_v4 v10;
-    Q_472238 q;
-} P_472238;
+    EmberSmokeData q;
+} EmberSmokeParticle;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_4723B0;
 extern void func_L01_004C6EC8_0046F008(void *, void *);
 extern s32 func_003894A0(s32, s32, f32);
 extern f32 func_L01_004451A8(f32);
-extern f32 func_L01_00442068(f32);
+extern f32 float_squared(f32);
 extern u8 *func_L01_004618E0_00472560(s32);
 extern u8 *D_L01_00221244[];
 extern s32 fe_func_00382468(s32);
@@ -456,7 +458,7 @@ typedef struct {
     u8 b17;
     f32 f18;
     f32 f1C;
-} P_00472758;
+} RangedEmberData;
 
 typedef struct {
     u8 pad0[4];
@@ -466,14 +468,14 @@ typedef struct {
     s16 hA;
     f32 fC;
     vu0_v4 pos;
-    P_00472758 p;
-} O_00472758;
+    RangedEmberData p;
+} RangedEmberParticle;
 
 extern s32 func_003894A0(s32, s32, f32);
-extern f32 func_L01_00442068(f32);
+extern f32 float_squared(f32);
 
-void func_L01_0046F008(O_00472758 *o) {
-    P_00472758 *p;
+void particle_ranged_ember_smoke_update_us(RangedEmberParticle *o) {
+    RangedEmberData *p;
     vu0_v4 v;
     vu0_v4 tmp;
     f32 fa;
@@ -500,7 +502,7 @@ void func_L01_0046F008(O_00472758 *o) {
         s = fa + (fc - fa) * t;
         o->fC = p->f18 + (p->f1C - p->f18) * t;
     } else {
-        f = func_L01_00442068(t);
+        f = float_squared(t);
         s = fc;
         o->w4 = p->w0C | ((s32)((f32)p->b12 - (f32)p->b12 * f) << 24);
     }

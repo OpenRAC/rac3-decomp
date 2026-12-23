@@ -1,14 +1,31 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_08.h"
+#include "names/levels/level_19.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l19_001dbc30.h"
+#include "names/levels/single/d_l19_001dbc34.h"
+#include "names/levels/single/d_l19_001dbc38.h"
+#include "names/levels/single/d_l19_001e2100.h"
+#include "names/levels/single/d_l19_002f8bd0.h"
+#include "names/levels/single/d_l30_001d6740.h"
+#include "names/levels/single/d_l30_001dbba8.h"
+#include "names/levels/single/d_l30_001dbbac.h"
+#include "names/levels/single/d_l30_001dbcc0.h"
+#include "names/levels/single/d_l30_001dbcc8.h"
+#include "names/variants/levels/19_thran_asteroid_belt/hero/hero_change_state_thran.h"
 
 /* localdecomp:start func_L19_004F32A0 */
-/* func_L19_004F32A0: hero state entry, the Thran asteroid belt's copy (family C, docs/prep/FAMILIES.md; root
-   func_L08_004DD0C0, src/levels/08_aquatos/L08_004DD0C0.c). Opus family C, 2026-11-08: the root's C with
+/* `hero_change_state_thran`: hero state entry, the Thran asteroid belt's copy (family C, docs/prep/FAMILIES.md; root
+   `hero_change_state_aquatos`, src/levels/08_aquatos/L08_004DD0C0.c). Opus family C, 2026-11-08: the root's C with
    this level's data, callee names and jump-table order, corrected case by case against retail.
    Build needs, as the root: "-mvu0-use-vf0-vf2 ... @ps2as" on this file, its config/levels/divs_nops.txt
    row, include/vu0.h (vec_add_ab, qzero, fabs_asm) and the two .data core externs (docs/GLOBALS.md).
-   The root's last fixes carry over (func_L01_004E93F8 takes one argument; the 7-group's parameter-block
+   The root's last fixes carry over (`hero_yaw_back` takes one argument; the 7-group's parameter-block
    order; the head's zero stores before f[0x135]; 0x11's 7.0 limit as a local).
-   Corrected from retail: 0x82 calls func_L01_004E7C88 first (0.07, animation 0x63 at 10.0), 0x30's
+   Corrected from retail: 0x82 calls `hero_guise_end` first (0.07, animation 0x63 at 10.0), 0x30's
    0xB20 clear and (0x51, 12.0), a b[0x25E4] == 1 branch in the falling state, no 0x6B animation test,
    0x7F stores to ptr[0x2FE] directly, and the remaining animation numbers and frame counts.
 */
@@ -17,7 +34,7 @@ typedef int u128_t __attribute__((mode(TI)));
 
 
 
-typedef u128_t V4_F6a70b950;
+typedef u128_t HeroVecQword;
 typedef struct {
     char pad0[35];        /* 0   */
     unsigned char f35;    /* 35  */
@@ -38,149 +55,149 @@ typedef struct {
     int f152;             /* 152 */
     char pad156[14];      /* 156 */
     short f170;           /* 170 */
-} Src_F66766f2b;
+} TrailMoby;
 
 typedef struct {
     char pad0[256];       /* 0   */
     int a[4];             /* 256 */
     int b[4];             /* 272 */
-    Src_F66766f2b *c[4];            /* 288 */
+    TrailMoby *c[4];            /* 288 */
     float d[4];           /* 304 */
     int pad320;           /* 320 */
-    Src_F66766f2b *src;             /* 324 */
+    TrailMoby *src;             /* 324 */
     int count;            /* 328 */
-} List_F66766f2b;
+} MobyTrail;
 extern char D_00189F30[];
-extern s32 func_003A52A0(s32, s32, u8 *);
-extern void func_0038CB78(unsigned int *, unsigned int, int);
-extern u8 D_L30_001DBCC8[8];
+extern s32 moby_play_sound(s32, s32, u8 *);
+extern void fill_words(unsigned int *, unsigned int, int);
+extern u8 hero_jump_sequence_by_frame[8];
 extern u8 D_L30_001DBCE8[8];
-extern s32 D_L19_002F8BD0[][11];
+extern s32 hero_attack_table[][11];
 extern s32 D_L22_001A9010;
-extern s32 D_L30_001D6740;
-extern f32 D_L30_001DBBA8;
-extern f32 D_L30_001DBBAC;
+extern s32 gravity_cylinder_mode;
+extern f32 hero_state86_jump_height;
+extern f32 hero_state86_jump_gravity;
 extern f32 D_L19_002F8D60[][25];
-extern s32 D_L19_002F8BD0[][11];
+extern s32 hero_attack_table[][11];
 extern f32 func_00282C48(f32);
-extern void func_L01_00476498(s32, f32 *, s32 *, f32 *, s32, f32);
-extern f32 func_0038CE68(void *, void *);
-extern f32 func_0038CEA8(void *);
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_00382498(s32, s32);
-extern f32 func_L01_00443A18(f32, f32);
-extern void *func_L01_00447490(void *, u32, s32);
-extern void func_003C4BB0(float *, float);
-extern s32 func_L01_004DFE80(s32);
-extern void func_L01_004E67C0(void);
-extern u32 func_L01_004E9200(s32);
-extern s32 func_L01_004E9308(void);
-extern f32 func_L01_004E93F8(s32);
-extern void func_L01_004EAA80(void);
-extern s32 func_L01_004EDFA8(u8 *);
-extern void func_L01_004F1190(f32);
-extern void func_L01_004ED5F8(void);
+extern void spline_advance(s32, f32 *, s32 *, f32 *, s32, f32);
+extern f32 vec3_dot(void *, void *);
+extern f32 vec_length(void *);
+extern void vec_set_length(void *, void *, f32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range_signed(f32, f32);
+extern void *damage_queue_get(void *, u32, s32);
+extern void vec_clamp_length(float *, float);
+extern s32 hero_sequence_passthrough(s32);
+extern void hero_glance_reset(void);
+extern u32 hero_item_moby_in_slot(s32);
+extern s32 hero_hand_blocks_firing(void);
+extern f32 hero_yaw_back(s32);
+extern void hero_fire_stop(void);
+extern s32 moby_is_wrench(u8 *);
+extern void hero_scale_velocity(f32);
+extern void hero_stop_motion(void);
 extern void func_L01_004F4EF8(void);
-extern void func_L01_00513FD8(void);
-extern f32 func_L01_004F4E20(void *, int);
-extern int func_L01_004F4E70(int, int);
-extern int func_L01_004FF610(void);
-extern void func_L01_0050FE88(s32, s32);
-extern f32 func_L01_00511408(char *);
-extern void func_L01_00511508(V4_F6a70b950 *, V4_F6a70b950 *, float);
-extern int func_L01_003F1F20(unsigned int, int);
-extern void func_L01_004E7C88(void);
-extern void func_L01_0044E318(void *, char *);
-extern void func_L01_0044E340(List_F66766f2b *, int, int, float);
-extern void func_L01_0044E740(void *);
+extern void hero_eye_update(void);
+extern f32 hero_frame_yaw(void *, int);
+extern int hero_play_sound(int, int);
+extern int hero_strafe_side(void);
+extern void hero_queue_sequence(s32, s32);
+extern f32 hero_frame_length_xy(char *);
+extern void hero_set_up_component(HeroVecQword *, HeroVecQword *, float);
+extern int rumble_start_id(unsigned int, int);
+extern void hero_guise_end(void);
+extern void initialize_moby_transform_history(void *, char *);
+extern void moby_trail_add(MobyTrail *, int, int, float);
+extern void clear_moby_transform_history(void *);
 extern int func_L00_0035F5A0(int, int, int);
-extern void func_L01_00504E38(int);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038CED8(void *);
-extern f32 func_0038CF00(void *, void *);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038DBA0(f32, f32);
-extern void func_003C3A10(void *, int, int, int);
+extern void hero_change_to_idle(int);
+extern void vec_scale(void *, void *, f32);
+extern f32 vec_length_xy(void *);
+extern f32 vec_distance(void *, void *);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 angle_between(f32, f32);
+extern void moby_anim_blend(void *, int, int, int);
 /* These calls use side effects only; their original scalar return contracts remain unqualified. */
-extern void func_L01_004C67A0(void *, s32, u32, f32, f32, f32, f32);
-extern void func_L01_004DFEA0(int);
-extern void func_L01_004E11C0(int, int, int, int);
-extern void func_L01_004E1560(void);
-extern void func_L01_004E5EB8(int, int, int);
-extern void func_L01_004EA638(int, int);
-extern void func_L01_004EE850(int, f32);
-extern void func_L01_004F2880(f32, f32, f32);
-extern s32 func_L01_005119E0(s32);
+extern void water_grid_disturb(void *, s32, u32, f32, f32, f32, f32);
+extern void hero_damage(int);
+extern void hero_footstep_sound(int, int, int, int);
+extern void hero_sounds_stop(void);
+extern void hero_water_splash(int, int, int);
+extern void hero_fire_layers_resume(int, int);
+extern void hero_stick_move(int, f32);
+extern void hero_auto_aim(f32, f32, f32);
+extern s32 ammo_get(s32);
 extern int func_L01_00507268(void);
-extern void func_L01_0050FB40(int, int, f32);
+extern void hero_anim_set(int, int, f32);
 extern void func_L00_0041E958(f32, f32, f32);
-extern s32 func_L01_004DFDB0(int);
-extern s32 D_001D4C38;
+extern s32 hero_idle_sequence(int);
+extern s32 play_time_ticks;
 extern s32 D_001A7B90;
 extern u8 D_001D5464[8];
 extern u8 *D_L19_001E0290;
 extern s32 D_L19_001E0298;
-extern u32 D_001D545C;
+extern u32 level_current;
 typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
-extern Statistics D_001A7C10[];
-extern s32 D_L30_001DBCC0[2];
+extern Statistics usage_records[];
+extern s32 hero_walk_start_keyframes[2];
 extern f32 D_L19_002F8D60[][25];
 extern u8 D_L22_0025FD30[];
 typedef struct { u8 pad0[8]; f32 f8; u8 padC[0x450 - 0xC]; s32 i450; } L19State_1B9900;
-extern s32 func_L01_005002B8(s32, s32);
-extern void func_L01_00500188(void);
-extern void func_L01_003F1F60(s32);
-extern L19State_1B9900 D_L19_001E2100;
+extern s32 hero_can_change_state(s32, s32);
+extern void hero_state_history_push(void);
+extern void rumble_stop_all(s32);
+extern L19State_1B9900 game_cameras;
 
 
 
 /* All resident fields below are views of the single player-state object. */
 typedef union { u8 b[0x2A00]; s16 h[0x1500]; u16 uh[0x1500]; s32 i[0xA80]; u32 u[0xA80]; f32 f[0xA80]; u8 *ptr[0xA80]; u128_t q[0x2A0]; } Hero;
-extern Hero D_001A4BE0;
+extern Hero hero;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
-extern f32 D_L19_001DBC30, D_L19_001DBC34, D_L19_001DBC38, D_L19_001DBC68, D_L19_001DBC6C;
+extern f32 hero_jump_height_level0, hero_jump_max_height_level0, hero_jump_gravity_level0, hero_state_86_jump_height, hero_state_86_jump_gravity;
 __asm__(".extern D_L19_001DBC30, 4");
 __asm__(".extern D_L19_001DBC34, 4");
 __asm__(".extern D_L19_001DBC38, 4");
 __asm__(".extern D_L19_001DBC68, 4");
 __asm__(".extern D_L19_001DBC6C, 4");
-extern u8 D_L19_001DBD78[8];
+extern u8 hero_jump_sequences_by_frame[8];
 __asm__(".extern D_L19_001DBD78, 8");
 extern u8 D_L19_001DBD98[8];
 __asm__(".extern D_L19_001DBD98, 8");
 extern s32 D_L19_001D6780;
 __asm__(".extern D_L19_001D6780, 4");
-extern u8 D_001439F4 __attribute__((section(".data")));
-extern s32 D_00143950 __attribute__((section(".data")));
-extern u8 D_001D545C_b[] __attribute__((section(".sdata")));
-extern void func_L01_004606A8(s32);
-extern s32 func_L01_004606E8(s32, s32, s32, s32);
+extern u8 camera_setting __attribute__((section(".data")));
+extern s32 display_is_50hz __attribute__((section(".data")));
+extern u8 level_current_b[] __attribute__((section(".sdata")));
+extern void pad_history_clear(s32);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 D_L19_001DD91C;
-extern void func_L01_005118D0(s32, s32);
-extern void func_L01_004F5AE8(void);
-extern void func_L01_004F5810(void);
-extern void func_L01_00444F38(u8 *, s32, s32, s32, s32);
+extern void ammo_use(s32, s32);
+extern void whip_throw(void);
+extern void wrench_throw(void);
+extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
 extern f32 D_L19_001DBCCC;
 __asm__(".extern D_L19_001DBCCC, 4");
-extern s32 func_L01_00500240(s32, s32);
-extern s32 func_L30_004E6DC8(s32);
-extern s32 D_L19_001DBD70[2];
+extern s32 hero_was_in_state_within(s32, s32);
+extern s32 vidcomic_armed_sequence(s32);
+extern s32 hero_idle_start_frames[2];
 __asm__(".extern D_L19_001DBD70, 8");
-extern s32 func_L01_004DFD60(void);
-extern void func_L01_00412E70(void *, V4 *, f32, u8 *, f32);
-extern void func_L01_00412FE0(void *, V4 *, f32, f32);
+extern s32 hero_low_health(void);
+extern void fps_cam_init(void *, V4 *, f32, u8 *, f32);
+extern void fps_cam_reset(void *, V4 *, f32, f32);
 
 
 
-extern u8 D_00142660[];
+extern u8 player_bolts[];
 /* Changes the player's action, initializes its movement parameters and selects animation. */
-s32 func_L19_004F32A0(s32 action, s32 animate) {
+s32 hero_change_state_thran(s32 action, s32 animate) {
     f32 dir[4];
     f32 pos[4];
-    u8 *hero_moby;
+    u8 *ratchet_moby;
     u8 *damage_hurt, *damage_knock, *damage_state_16, *damage_state_91, *damage_launch;
     s32 old_substate;
     u8 wasGliding;
@@ -199,963 +216,963 @@ s32 func_L19_004F32A0(s32 action, s32 animate) {
     f32 knock_yaw;
     f32 turn_back_angle, walk_frame, walk_frame_67, value_37;
     u8 old_flag_25e7;
-    if (!func_L01_005002B8(action, animate)) return 0;
-    hero_moby = D_001A4BE0.ptr[0x970];
-    func_L01_00500188();
-    old_substate = D_001A4BE0.i[0x972];
-    wasGliding = D_001A4BE0.b[0x25e8];
-    old_flag_25e7 = D_001A4BE0.b[0x25e7];
+    if (!hero_can_change_state(action, animate)) return 0;
+    ratchet_moby = hero.ptr[0x970];
+    hero_state_history_push();
+    old_substate = hero.i[0x972];
+    wasGliding = hero.b[0x25e8];
+    old_flag_25e7 = hero.b[0x25e7];
     /* In the hero block: i[0x971] is the state, i[0x972] its substate and i[0x973] the state
        type; i[0x974] and i[0x975] are the previous state and state type. */
-    D_001A4BE0.i[0x971] = action;
-    D_001A4BE0.i[0x972] = 0;
-    if (D_001A4BE0.b[0x25e5] == 1) D_001A4BE0.b[0x25e5] = 0;
-    D_001A4BE0.b[0x25ed] = 0;
-    if (D_001A4BE0.b[0x25e4] == 0) {
-        *(s32 *)(D_001A4BE0.ptr[0x970] + 0x9C) = 0;
-        D_001A4BE0.b[0x25ee] = 0;
-        D_001A4BE0.b[0x25e8] = 0;
-        D_001A4BE0.b[0x25f3] = 0;
-        D_001A4BE0.b[0x25f0] = 0;
-        if (D_001A4BE0.i[0xd8]) D_001A4BE0.b[0x25e7] = 0;
-        func_L01_0044E740((void *)(D_001A4BE0.b + 0x1b90));
+    hero.i[0x971] = action;
+    hero.i[0x972] = 0;
+    if (hero.b[0x25e5] == 1) hero.b[0x25e5] = 0;
+    hero.b[0x25ed] = 0;
+    if (hero.b[0x25e4] == 0) {
+        *(s32 *)(hero.ptr[0x970] + 0x9C) = 0;
+        hero.b[0x25ee] = 0;
+        hero.b[0x25e8] = 0;
+        hero.b[0x25f3] = 0;
+        hero.b[0x25f0] = 0;
+        if (hero.i[0xd8]) hero.b[0x25e7] = 0;
+        clear_moby_transform_history((void *)(hero.b + 0x1b90));
     }
-    if (D_001A4BE0.h[0xfd] == 0) func_L01_003F1F60(0);
-    if (D_001A4BE0.b[0x25e4] == 3 && (u32)(D_001A4BE0.i[0x971] - 0x51) >= 9 && (u32)(D_001A4BE0.i[0x971] - 0x66) >= 4 &&
-        D_001A4BE0.i[0x971] != 0 && D_001A4BE0.i[0x971] != 1) { func_L01_004E7C88(); D_001A4BE0.i[0x971] = action; }
-    func_L01_004EA638(D_001A4BE0.i[0x974], D_001A4BE0.i[0x971]);
-    D_001A4BE0.i[0x45a] = 0;
+    if (hero.h[0xfd] == 0) rumble_stop_all(0);
+    if (hero.b[0x25e4] == 3 && (u32)(hero.i[0x971] - 0x51) >= 9 && (u32)(hero.i[0x971] - 0x66) >= 4 &&
+        hero.i[0x971] != 0 && hero.i[0x971] != 1) { hero_guise_end(); hero.i[0x971] = action; }
+    hero_fire_layers_resume(hero.i[0x974], hero.i[0x971]);
+    hero.i[0x45a] = 0;
     /* Each case sets the state type and, when animate is non-zero, starts the state's sequence
        (hero_anim_set: sequence, start keyframe, blend ticks). */
     switch (action) {
     case 0xaf:
-        D_001A4BE0.b[0x25e4] = 0;
+        hero.b[0x25e4] = 0;
         goto finish;
     case 0x0:
-        D_001A4BE0.i[0x973] = 0;
-        D_001A4BE0.u[0xa03] = 0;
-        if (D_001A4BE0.i[0x48a] == 0x27) func_L01_004EAA80();
-        D_001A4BE0.b[0x2877] = 0;
-        D_001A4BE0.i[0x460] = func_00382498(0x2a, 0x53);
-        func_L01_004E67C0();
-        if (D_001A4BE0.b[0x25e4]) { func_L01_00504E38(0); return 1; }
-        (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120));
-        if (D_001A4BE0.b[0x1474] && func_0038CED8(D_001A4BE0.b + 0x160) > 0.010000001f) { func_L19_004F32A0(0x2e, 1); return 0; }
-        if (D_001A4BE0.b[0x147c] && D_001A4BE0.h[0x1b6] == 0) { func_L19_004F32A0(0x7b, 1); return 0; }
-        D_001A4BE0.i[0x45a] = 0x68;
+        hero.i[0x973] = 0;
+        hero.u[0xa03] = 0;
+        if (hero.i[0x48a] == 0x27) hero_fire_stop();
+        hero.b[0x2877] = 0;
+        hero.i[0x460] = rand_int(0x2a, 0x53);
+        hero_glance_reset();
+        if (hero.b[0x25e4]) { hero_change_to_idle(0); return 1; }
+        (*(u128_t *)(hero.b + 0x160) = *(u128_t *)(hero.b + 0x120));
+        if (hero.b[0x1474] && vec_length_xy(hero.b + 0x160) > 0.010000001f) { hero_change_state_thran(0x2e, 1); return 0; }
+        if (hero.b[0x147c] && hero.h[0x1b6] == 0) { hero_change_state_thran(0x7b, 1); return 0; }
+        hero.i[0x45a] = 0x68;
         if (!animate) goto finish;
-        if (func_L01_004DFDB0(0) == 0x4a) func_L01_0050FB40(func_L01_004DFDB0(0), 0, 15.0f); else func_L01_0050FB40(func_L01_004DFDB0(0), 0, -1.0f);
+        if (hero_idle_sequence(0) == 0x4a) hero_anim_set(hero_idle_sequence(0), 0, 15.0f); else hero_anim_set(hero_idle_sequence(0), 0, -1.0f);
         goto finish;
     case 0x68:
-        D_001A4BE0.i[0x973] = 0;
-        qzero(D_001A4BE0.b + 0x160);
-        D_001A4BE0.u[0xa03] = 0;
-        func_L01_004F1190(0.0f);
-        D_001A4BE0.i[0x45a] = 0x68;
+        hero.i[0x973] = 0;
+        qzero(hero.b + 0x160);
+        hero.u[0xa03] = 0;
+        hero_scale_velocity(0.0f);
+        hero.i[0x45a] = 0x68;
         if (!animate) goto finish;
-        if (func_L01_004DFDB0(0) == 0x4a) func_L01_0050FB40(func_L01_004DFDB0(0), 0, 15.0f); else func_L01_0050FB40(func_L01_004DFDB0(0), 0, -1.0f);
+        if (hero_idle_sequence(0) == 0x4a) hero_anim_set(hero_idle_sequence(0), 0, 15.0f); else hero_anim_set(hero_idle_sequence(0), 0, -1.0f);
         goto finish;
     case 0x3d:
-        func_L01_0050FB40(func_L01_004DFDB0(0), 0, 7.0f);
-        if (D_001A4BE0.ptr[0x681]) func_003C3A10(D_001A4BE0.ptr[0x681], 0, 0, 7);
+        hero_anim_set(hero_idle_sequence(0), 0, 7.0f);
+        if (hero.ptr[0x681]) moby_anim_blend(hero.ptr[0x681], 0, 0, 7);
         goto finish;
     case 0x39:
-        D_001A4BE0.i[0x973] = 20; (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120)); D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 20; (*(u128_t *)(hero.b + 0x160) = *(u128_t *)(hero.b + 0x120)); hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x40, 0, 10.0f); goto finish;
+        hero_anim_set(0x40, 0, 10.0f); goto finish;
     case 0x82:
-        func_L01_004E7C88();
-        D_001A4BE0.i[0x973] = 20; D_001A4BE0.u[0xa03] = 0; D_001A4BE0.i[0xa14] = 0; (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120));
-        func_003C4BB0((f32 *)(D_001A4BE0.b + 0x160), 0.07000001f);
+        hero_guise_end();
+        hero.i[0x973] = 20; hero.u[0xa03] = 0; hero.i[0xa14] = 0; (*(u128_t *)(hero.b + 0x160) = *(u128_t *)(hero.b + 0x120));
+        vec_clamp_length((f32 *)(hero.b + 0x160), 0.07000001f);
         if (!animate) goto finish;
-        func_L01_0050FB40(0x63, 0, 10.0f); goto finish;
+        hero_anim_set(0x63, 0, 10.0f); goto finish;
     case 0xb1:
-        D_001A4BE0.i[0x973] = 7; D_001A4BE0.u[0xa03] = 0;
-        func_L01_004ED5F8();
+        hero.i[0x973] = 7; hero.u[0xa03] = 0;
+        hero_stop_motion();
         func_L01_004F4EF8();
         if (!animate) goto finish;
-        func_L01_0050FB40(0x63, 0, 10.0f); goto finish;
+        hero_anim_set(0x63, 0, 10.0f); goto finish;
     case 0x81:
-        D_001A4BE0.i[0x973] = 20; D_001A4BE0.u[0xa03] = 0;
-        D_001A4BE0.f[0x1cb] = D_001A4BE0.f[0xd4] - 0.37f; D_001A4BE0.i[0xa14] = 0;
-        D_001A4BE0.f[0x1c9] = D_001A4BE0.f[0x46] * 0.2f;
-        if (D_001A4BE0.f[0x1c9] < -0.14000002f) D_001A4BE0.f[0x1c9] = -0.14000002f;
-        D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.f[0x1c8] = D_001A4BE0.f[0x22] - D_001A4BE0.f[0x1cb]; D_001A4BE0.u[0x1cc] = 0;
+        hero.i[0x973] = 20; hero.u[0xa03] = 0;
+        hero.f[0x1cb] = hero.f[0xd4] - 0.37f; hero.i[0xa14] = 0;
+        hero.f[0x1c9] = hero.f[0x46] * 0.2f;
+        if (hero.f[0x1c9] < -0.14000002f) hero.f[0x1c9] = -0.14000002f;
+        hero.b[0x25e8] = 1; hero.f[0x1c8] = hero.f[0x22] - hero.f[0x1cb]; hero.u[0x1cc] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x5b, 0, 9.0f); goto finish;
+        hero_anim_set(0x5b, 0, 9.0f); goto finish;
     case 0x50:
-        D_001A4BE0.i[0x973] = 20; D_001A4BE0.uh[0xf8] = 10000; D_001A4BE0.u[0xa03] = 0;
-        D_001A4BE0.f[0x1cb] = D_001A4BE0.f[0xd4] - 0.15f; D_001A4BE0.i[0xa14] = 0;
-        D_001A4BE0.f[0x1c9] = D_001A4BE0.f[0x46] * 0.2f;
-        if (D_001A4BE0.f[0x1c9] < -0.14000002f) D_001A4BE0.f[0x1c9] = -0.14000002f;
-        D_001A4BE0.u[0x1cc] = 0; D_001A4BE0.f[0x1c8] = D_001A4BE0.f[0x22] - D_001A4BE0.f[0x1cb];
+        hero.i[0x973] = 20; hero.uh[0xf8] = 10000; hero.u[0xa03] = 0;
+        hero.f[0x1cb] = hero.f[0xd4] - 0.15f; hero.i[0xa14] = 0;
+        hero.f[0x1c9] = hero.f[0x46] * 0.2f;
+        if (hero.f[0x1c9] < -0.14000002f) hero.f[0x1c9] = -0.14000002f;
+        hero.u[0x1cc] = 0; hero.f[0x1c8] = hero.f[0x22] - hero.f[0x1cb];
         if (!animate) goto finish;
-        func_L01_0050FB40(0x23, 0, 9.0f); goto finish;
+        hero_anim_set(0x23, 0, 9.0f); goto finish;
     case 0x1:
-        D_001A4BE0.u[0xa03] = 4;
-        D_001A4BE0.i[0x973] = 0;
-        if (D_001A4BE0.b[0x25e4]) {
-            func_0038CF68(dir, D_001A4BE0.b + 0x20, D_001A4BE0.f[0x5b3]);
-            vec_add_ab(dir, dir, D_001A4BE0.b + 0x80);
-            func_L01_00412E70(D_001A4BE0.b + 0x1540, (V4 *)dir, D_001A4BE0.f[0x26], D_001A4BE0.ptr[0x970], 0.0f);
-            func_L01_00412FE0(D_001A4BE0.b + 0x1540, (V4 *)dir, D_001A4BE0.f[0x26], 0.0f);
-            func_L01_00513FD8();
+        hero.u[0xa03] = 4;
+        hero.i[0x973] = 0;
+        if (hero.b[0x25e4]) {
+            vec_set_length(dir, hero.b + 0x20, hero.f[0x5b3]);
+            vec_add_ab(dir, dir, hero.b + 0x80);
+            fps_cam_init(hero.b + 0x1540, (V4 *)dir, hero.f[0x26], hero.ptr[0x970], 0.0f);
+            fps_cam_reset(hero.b + 0x1540, (V4 *)dir, hero.f[0x26], 0.0f);
+            hero_eye_update();
         }
-        if (D_001A4BE0.b[0x25eb]) goto finish;
-        idle_sequence = func_L01_004DFDB0(1);
-        if (D_001A4BE0.ptr[0x970][0x43] == idle_sequence || !animate) goto finish;
-        func_L01_0050FB40(idle_sequence, 0, 15.0f); goto finish;
+        if (hero.b[0x25eb]) goto finish;
+        idle_sequence = hero_idle_sequence(1);
+        if (hero.ptr[0x970][0x43] == idle_sequence || !animate) goto finish;
+        hero_anim_set(idle_sequence, 0, 15.0f); goto finish;
     case 0x2f:
-        D_001A4BE0.i[0x973] = 8; (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x110)); D_001A4BE0.u[0xa03] = 0;
-        func_L01_0050FB40(func_L01_004DFDB0(0), 0, 4.0f); D_001A4BE0.uh[0xf6] = 6;
+        hero.i[0x973] = 8; (*(u128_t *)(hero.b + 0x160) = *(u128_t *)(hero.b + 0x110)); hero.u[0xa03] = 0;
+        hero_anim_set(hero_idle_sequence(0), 0, 4.0f); hero.uh[0xf6] = 6;
         goto finish;
     case 0x2: case 0x2e: case 0x75:
-        D_001A4BE0.i[0x973] = 1;
-        D_001A4BE0.u[0xa03] = 0;
-        if (D_001A4BE0.i[0x975] != 0x4 && D_001A4BE0.i[0x978] != 0x4) D_001A4BE0.f[0x6d] = func_L01_00511408((char *)(D_001A4BE0.b + 0x120));
-        (*(u128_t *)(D_001A4BE0.b + 0x3d0) = *(u128_t *)(D_001A4BE0.b + 0x0));
-        D_001A4BE0.u[0xfc] = 0;
-        D_001A4BE0.f[0xfa] = D_001A4BE0.f[0x26];
-        if (D_001A4BE0.f[0x6d] > 0.14000002f) D_001A4BE0.f[0x6d] = 0.14000002f;
-        D_001A4BE0.b[0x3ef] = 0;
-        func_L01_004EE850(0, 1.0f);
-        turn_back_angle = func_0038DBA0(D_001A4BE0.f[0x26], D_001A4BE0.f[0x68]);
+        hero.i[0x973] = 1;
+        hero.u[0xa03] = 0;
+        if (hero.i[0x975] != 0x4 && hero.i[0x978] != 0x4) hero.f[0x6d] = hero_frame_length_xy((char *)(hero.b + 0x120));
+        (*(u128_t *)(hero.b + 0x3d0) = *(u128_t *)(hero.b + 0x0));
+        hero.u[0xfc] = 0;
+        hero.f[0xfa] = hero.f[0x26];
+        if (hero.f[0x6d] > 0.14000002f) hero.f[0x6d] = 0.14000002f;
+        hero.b[0x3ef] = 0;
+        hero_stick_move(0, 1.0f);
+        turn_back_angle = angle_between(hero.f[0x26], hero.f[0x68]);
         if (turn_back_angle > 1.5707964f &&
-            (D_001A4BE0.i[0x975] == 0x4 || D_001A4BE0.i[0x974] == 0x3 || D_001A4BE0.i[0x977] == 0x3)) D_001A4BE0.f[0x6d] = 0;
-        D_001A4BE0.i[0x45a] = 0x68;
-        if (D_001A4BE0.b[0x147c]) {
-            if (D_001A4BE0.h[0x1b6] == 0 || D_001A4BE0.f[0xcf] < 0.3f) { func_L19_004F32A0(0x7b, 1); return 0; }
+            (hero.i[0x975] == 0x4 || hero.i[0x974] == 0x3 || hero.i[0x977] == 0x3)) hero.f[0x6d] = 0;
+        hero.i[0x45a] = 0x68;
+        if (hero.b[0x147c]) {
+            if (hero.h[0x1b6] == 0 || hero.f[0xcf] < 0.3f) { hero_change_state_thran(0x7b, 1); return 0; }
         }
-        if (D_001A4BE0.b[0x1474] || D_001A4BE0.i[0x971] == 0x2e) {
-            if (D_001A4BE0.f[0x6d] > 0.15400001f) D_001A4BE0.f[0x6d] = 0.15400001f;
-            D_001A4BE0.u[0x3e] = 0;
-            func_003C4BB0((f32 *)(D_001A4BE0.b + 0xf0), 0.15400001f);
-            D_001A4BE0.i[0x971] = 0x2e; D_001A4BE0.u[0xf9] = 0;
-            if ((D_001A4BE0.h[0xa1a] || (D_001A4BE0.i[0x5ac] == 1 && func_L01_004606E8(0x28, 2, 0, 0))) && D_001A4BE0.b[0x1436]) func_L01_0050FB40(0x7b, 0, 7.0f);
-            else func_L01_0050FB40(0x32, 0, 7.0f);
+        if (hero.b[0x1474] || hero.i[0x971] == 0x2e) {
+            if (hero.f[0x6d] > 0.15400001f) hero.f[0x6d] = 0.15400001f;
+            hero.u[0x3e] = 0;
+            vec_clamp_length((f32 *)(hero.b + 0xf0), 0.15400001f);
+            hero.i[0x971] = 0x2e; hero.u[0xf9] = 0;
+            if ((hero.h[0xa1a] || (hero.i[0x5ac] == 1 && pad_pressed_within(0x28, 2, 0, 0))) && hero.b[0x1436]) hero_anim_set(0x7b, 0, 7.0f);
+            else hero_anim_set(0x32, 0, 7.0f);
             goto finish;
         }
-        if (D_001A4BE0.b[0x25ea] || D_001A4BE0.i[0x971] == 0x75) {
-            D_001A4BE0.i[0x971] = 0x75;
-            func_L01_0050FB40(!*(s32 *)(*(u8 **)(D_001A4BE0.ptr[0x970] + 0x24) + 0x188) ? 3 : 0x50, 0, 7.0f); goto finish;
+        if (hero.b[0x25ea] || hero.i[0x971] == 0x75) {
+            hero.i[0x971] = 0x75;
+            hero_anim_set(!*(s32 *)(*(u8 **)(hero.ptr[0x970] + 0x24) + 0x188) ? 3 : 0x50, 0, 7.0f); goto finish;
         }
-        D_001A4BE0.i[0x972] = 0;
-        D_001A4BE0.b[0x3ec] = 0; D_001A4BE0.b[0x3ee] = 0;
+        hero.i[0x972] = 0;
+        hero.b[0x3ec] = 0; hero.b[0x3ee] = 0;
         if (!animate) goto finish;
         idle_blend = 7;
-        if (func_L01_004DFD60()) idle_blend = 10;
-        if (D_001A4BE0.i[0x977] == 0x22 || D_001A4BE0.i[0x974] == 0x22) idle_blend = 12;
-        if (D_001A4BE0.i[0x977] == 0x88 || D_001A4BE0.i[0x974] == 0x88) idle_blend = 12;
-        if (D_001A4BE0.i[0x974] == 0x13) idle_blend = 11;
-        if (D_001A4BE0.i[0x977] == 0x6 || D_001A4BE0.i[0x977] == 0x2c) idle_blend = 15;
-        if (D_001A4BE0.i[0x978] == 0x4 && D_001A4BE0.b[0x46c] > 4) idle_blend = 11;
-        func_L01_0050FB40(D_001A4BE0.i[0x972] + 3, D_L19_001DBD70[D_001A4BE0.i[0x972]], (f32)idle_blend); goto finish;
+        if (hero_low_health()) idle_blend = 10;
+        if (hero.i[0x977] == 0x22 || hero.i[0x974] == 0x22) idle_blend = 12;
+        if (hero.i[0x977] == 0x88 || hero.i[0x974] == 0x88) idle_blend = 12;
+        if (hero.i[0x974] == 0x13) idle_blend = 11;
+        if (hero.i[0x977] == 0x6 || hero.i[0x977] == 0x2c) idle_blend = 15;
+        if (hero.i[0x978] == 0x4 && hero.b[0x46c] > 4) idle_blend = 11;
+        hero_anim_set(hero.i[0x972] + 3, hero_idle_start_frames[hero.i[0x972]], (f32)idle_blend); goto finish;
     case 0x80: {
         s32 blend_ticks;
-        D_001A4BE0.i[0x973] = 28; D_001A4BE0.i[0x45a] = 0x68; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x110)); D_001A4BE0.u[0xa03] = 0;
-        D_001A4BE0.i[0x261] = 0;
-        if (D_001A4BE0.i[0x49e] != 0x1d) { D_001A4BE0.i[0x98d] = D_001A4BE0.i[0x49e]; D_001A4BE0.i[0x97f] = 0x1d; }
+        hero.i[0x973] = 28; hero.i[0x45a] = 0x68; (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x110)); hero.u[0xa03] = 0;
+        hero.i[0x261] = 0;
+        if (hero.i[0x49e] != 0x1d) { hero.i[0x98d] = hero.i[0x49e]; hero.i[0x97f] = 0x1d; }
         blend_ticks = -2;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x69, 0, blend_ticks); goto finish; }
+        hero_anim_set(0x69, 0, blend_ticks); goto finish; }
     case 0x66:
-        D_001A4BE0.i[0x973] = 1; D_001A4BE0.u[0xa03] = 0; D_001A4BE0.f[0x6d] = func_0038CED8((D_001A4BE0.b + 0x120));
-        D_001A4BE0.b[0x25ed] = 1;
-        if (!D_001A4BE0.b[0x25e4]) func_L01_004EAA80();
+        hero.i[0x973] = 1; hero.u[0xa03] = 0; hero.f[0x6d] = vec_length_xy((hero.b + 0x120));
+        hero.b[0x25ed] = 1;
+        if (!hero.b[0x25e4]) hero_fire_stop();
         if (!animate) goto finish;
-        if (D_001A4BE0.b[0x25e4] == 3) { func_L01_0050FB40(5, 0, 7.0f); goto finish; }
-        if (D_001A4BE0.b[0x25e4] == 1) { func_L01_0050FB40(0x19, 0, 7.0f); goto finish; }
-        if (D_001A4BE0.b[0x25e4] != 0) goto finish;
-        func_L01_0050FB40(D_001A4BE0.i[0x972] + 3, D_L19_001DBD70[D_001A4BE0.i[0x972]], 7.0f); goto finish;
+        if (hero.b[0x25e4] == 3) { hero_anim_set(5, 0, 7.0f); goto finish; }
+        if (hero.b[0x25e4] == 1) { hero_anim_set(0x19, 0, 7.0f); goto finish; }
+        if (hero.b[0x25e4] != 0) goto finish;
+        hero_anim_set(hero.i[0x972] + 3, hero_idle_start_frames[hero.i[0x972]], 7.0f); goto finish;
     case 0x30:
-        D_001A4BE0.i[0x973] = 16; D_001A4BE0.u[0xa03] = 3; D_001A4BE0.b[0x25e8] = 1;
-        func_0038CB78((unsigned int *)(D_001A4BE0.b + 0xb20), 0, 0x20);
-        (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x110));
+        hero.i[0x973] = 16; hero.u[0xa03] = 3; hero.b[0x25e8] = 1;
+        fill_words((unsigned int *)(hero.b + 0xb20), 0, 0x20);
+        (*(u128_t *)(hero.b + 0x160) = *(u128_t *)(hero.b + 0x110));
         if (!animate) goto finish;
-        func_L01_0050FB40(0x51, 0, 12.0f); goto finish;
+        hero_anim_set(0x51, 0, 12.0f); goto finish;
     case 0x3:
-        D_001A4BE0.i[0x973] = 1; D_001A4BE0.u[0xa03] = 0;
-        (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120));
-        if (D_001A4BE0.b[0x1474]) { func_L19_004F32A0(0x2e, 1); return 0; }
-        if (D_001A4BE0.b[0x147c] && D_001A4BE0.h[0x1b6] == 0) { func_L19_004F32A0(0x7b, 1); return 0; }
+        hero.i[0x973] = 1; hero.u[0xa03] = 0;
+        (*(u128_t *)(hero.b + 0x160) = *(u128_t *)(hero.b + 0x120));
+        if (hero.b[0x1474]) { hero_change_state_thran(0x2e, 1); return 0; }
+        if (hero.b[0x147c] && hero.h[0x1b6] == 0) { hero_change_state_thran(0x7b, 1); return 0; }
         if (func_L01_00507268()) return 0;
-        if (func_L01_004DFDB0(0) == 0x4a) {
+        if (hero_idle_sequence(0) == 0x4a) {
             if (!animate) goto finish;
-            if (func_L19_004F32A0(0x0, 0)) func_L01_0050FB40(func_L01_004DFDB0(0), 0, 15.0f);
+            if (hero_change_state_thran(0x0, 0)) hero_anim_set(hero_idle_sequence(0), 0, 15.0f);
             return 0;
         }
         if (!animate) goto finish;
-        current_sequence = hero_moby[0x42];
+        current_sequence = ratchet_moby[0x42];
         {
-            walk_frame = D_001A4BE0.f[0x306]; walk_sequence = 6;
-            if (func_L01_004DFE80(current_sequence) == 4 && walk_frame > 3.0f && walk_frame < 16.0f) walk_sequence = 5;
-            func_L01_0050FB40(walk_sequence, 4, 7.0f);
+            walk_frame = hero.f[0x306]; walk_sequence = 6;
+            if (hero_sequence_passthrough(current_sequence) == 4 && walk_frame > 3.0f && walk_frame < 16.0f) walk_sequence = 5;
+            hero_anim_set(walk_sequence, 4, 7.0f);
             goto finish;
         }
     case 0x67:
-        D_001A4BE0.i[0x973] = 1; D_001A4BE0.u[0xa03] = 0;
-        D_001A4BE0.f[0x6d] = func_L01_00511408((char *)(D_001A4BE0.b + 0x120)); (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120));
+        hero.i[0x973] = 1; hero.u[0xa03] = 0;
+        hero.f[0x6d] = hero_frame_length_xy((char *)(hero.b + 0x120)); (*(u128_t *)(hero.b + 0x160) = *(u128_t *)(hero.b + 0x120));
         if (!animate) goto finish;
-        current_sequence_67 = hero_moby[0x42]; {
-            walk_frame_67 = D_001A4BE0.f[0x306]; walk_sequence_67 = 6;
-            if (func_L01_004DFE80(current_sequence_67) == 4 && walk_frame_67 > 3.0f && walk_frame_67 < 16.0f) walk_sequence_67 = 5;
-            func_L01_0050FB40(walk_sequence_67, 4, 7.0f);
+        current_sequence_67 = ratchet_moby[0x42]; {
+            walk_frame_67 = hero.f[0x306]; walk_sequence_67 = 6;
+            if (hero_sequence_passthrough(current_sequence_67) == 4 && walk_frame_67 > 3.0f && walk_frame_67 < 16.0f) walk_sequence_67 = 5;
+            hero_anim_set(walk_sequence_67, 4, 7.0f);
             goto finish;
         }
     case 0x4:
-        D_001A4BE0.i[0x973] = 12; D_001A4BE0.u[0xa03] = 0;
-        D_001A4BE0.f[0x6d] = func_0038CED8((D_001A4BE0.b + 0x120));
-        if (D_001A4BE0.f[0x6d] > 0.14000002f) D_001A4BE0.f[0x6d] = 0.14000002f;
-        if (D_001A4BE0.b[0x147c] && D_001A4BE0.h[0x1b6] == 0) { func_L19_004F32A0(0x7b, 1); return 0; }
-        D_001A4BE0.i[0x45a] = 0x68;
-        (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120));
-        func_003C4BB0((float *)(D_001A4BE0.b + 0x160), 0.14000002f);
-        if (D_001A4BE0.f[0x5e] > 0.07000001f) func_L01_004F4E70(9, 0);
+        hero.i[0x973] = 12; hero.u[0xa03] = 0;
+        hero.f[0x6d] = vec_length_xy((hero.b + 0x120));
+        if (hero.f[0x6d] > 0.14000002f) hero.f[0x6d] = 0.14000002f;
+        if (hero.b[0x147c] && hero.h[0x1b6] == 0) { hero_change_state_thran(0x7b, 1); return 0; }
+        hero.i[0x45a] = 0x68;
+        (*(u128_t *)(hero.b + 0x160) = *(u128_t *)(hero.b + 0x120));
+        vec_clamp_length((float *)(hero.b + 0x160), 0.14000002f);
+        if (hero.f[0x5e] > 0.07000001f) hero_play_sound(9, 0);
         if (animate) {
-            if (D_001A4BE0.ptr[0x970][0x42] == func_L01_004DFDB0(0)) func_L01_0050FB40(13, 2, 7.0f);
-            else func_L01_0050FB40(13, 2, 12.0f);
-            func_L01_0050FE88(3, 18);
+            if (hero.ptr[0x970][0x42] == hero_idle_sequence(0)) hero_anim_set(13, 2, 7.0f);
+            else hero_anim_set(13, 2, 12.0f);
+            hero_queue_sequence(3, 18);
         }
         goto finish;
     case 0x8f:
-        D_001A4BE0.i[0x973] = 33; D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 33; hero.u[0xa03] = 0;
         
-        D_001A4BE0.f[0x68] = func_0038D160(*(f32 *)(D_001A4BE0.ptr[0x2a4] + 0x10) - D_001A4BE0.f[0x20],
-                                    *(f32 *)(D_001A4BE0.ptr[0x2a4] + 0x14) - D_001A4BE0.f[0x21]);
-        D_001A4BE0.u[0x2a7] = 0; { if (animate) { func_L01_0050FB40(0x2a, 2, 4.0f); func_L01_0050FE88(10, 14); } goto finish; }
+        hero.f[0x68] = fast_atan2(*(f32 *)(hero.ptr[0x2a4] + 0x10) - hero.f[0x20],
+                                    *(f32 *)(hero.ptr[0x2a4] + 0x14) - hero.f[0x21]);
+        hero.u[0x2a7] = 0; { if (animate) { hero_anim_set(0x2a, 2, 4.0f); hero_queue_sequence(10, 14); } goto finish; }
     case 0x90:
-        D_001A4BE0.i[0x973] = 33; D_001A4BE0.b[0x25ed] = 1; D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 33; hero.b[0x25ed] = 1; hero.u[0xa03] = 0;
         goto finish;
     case 0x23:
-        D_001A4BE0.i[0x973] = 13; D_001A4BE0.u[0xa03] = 7;
+        hero.i[0x973] = 13; hero.u[0xa03] = 7;
         
-        D_001A4BE0.f[0x68] = func_0038D160(*(f32 *)(D_001A4BE0.ptr[0x289] + 0x10) - D_001A4BE0.f[0x20],
-                                    *(f32 *)(D_001A4BE0.ptr[0x289] + 0x14) - D_001A4BE0.f[0x21]);
-        if (D_001A4BE0.i[0x974] == 0x28) (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0xf0));
-        { if (animate) { func_L01_0050FB40(0x2a, 2, 4.0f); func_L01_0050FE88(10, 14); } goto finish; }
+        hero.f[0x68] = fast_atan2(*(f32 *)(hero.ptr[0x289] + 0x10) - hero.f[0x20],
+                                    *(f32 *)(hero.ptr[0x289] + 0x14) - hero.f[0x21]);
+        if (hero.i[0x974] == 0x28) (*(u128_t *)(hero.b + 0x160) = *(u128_t *)(hero.b + 0xf0));
+        { if (animate) { hero_anim_set(0x2a, 2, 4.0f); hero_queue_sequence(10, 14); } goto finish; }
     case 0x24:
-        D_001A4BE0.i[0x973] = 13;
-        D_001A4BE0.u[0xa03] = 7;
-        D_001A4BE0.i[0x288] = 0;
-        D_001A4BE0.i[0x28d] = 0;
-        D_001A4BE0.b[0x25ed] = 1;
+        hero.i[0x973] = 13;
+        hero.u[0xa03] = 7;
+        hero.i[0x288] = 0;
+        hero.i[0x28d] = 0;
+        hero.b[0x25ed] = 1;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x2b, 0, 8.0f); goto finish;
+        hero_anim_set(0x2b, 0, 8.0f); goto finish;
     case 0x25:
-        D_001A4BE0.i[0x973] = 13; D_001A4BE0.u[0xa03] = 7; D_001A4BE0.b[0x25ed] = 1; D_001A4BE0.i[0x288] = 0; D_001A4BE0.i[0x28d] = 0;
-        D_001A4BE0.f[0x28f] = func_0038CF00(D_001A4BE0.b + 0x80, D_001A4BE0.ptr[0x289] + 0x10);
+        hero.i[0x973] = 13; hero.u[0xa03] = 7; hero.b[0x25ed] = 1; hero.i[0x288] = 0; hero.i[0x28d] = 0;
+        hero.f[0x28f] = vec_distance(hero.b + 0x80, hero.ptr[0x289] + 0x10);
         if (!animate) goto finish;
-        func_L01_0050FB40(0x2b, 1, 4.0f); goto finish;
+        hero_anim_set(0x2b, 1, 4.0f); goto finish;
     case 0x2b: {
-        u8 *target_moby = D_001A4BE0.ptr[0x294], *target_pvars; f32 t;
-        D_001A4BE0.u[0x29a] = 0; D_001A4BE0.i[0x973] = 14; D_001A4BE0.u[0xa03] = 7; D_001A4BE0.ptr[0x295] = target_moby; D_001A4BE0.uh[0x52e] = 0;
-        D_001A4BE0.uh[0x53e] = 0; D_001A4BE0.uh[0x53f] = 1; D_001A4BE0.b[0x25ed] = 1; D_001A4BE0.u[0x29d] = 0; D_001A4BE0.u[0x29e] = 0;
+        u8 *target_moby = hero.ptr[0x294], *target_pvars; f32 t;
+        hero.u[0x29a] = 0; hero.i[0x973] = 14; hero.u[0xa03] = 7; hero.ptr[0x295] = target_moby; hero.uh[0x52e] = 0;
+        hero.uh[0x53e] = 0; hero.uh[0x53f] = 1; hero.b[0x25ed] = 1; hero.u[0x29d] = 0; hero.u[0x29e] = 0;
         target_pvars = *(u8 **)(target_moby + 0x68);
-        D_001A4BE0.f[0x298] = *(f32 *)(target_pvars + 4);
-        if (*(f32 *)(target_pvars + 0x10) == D_001A4BE0.f[0x29a]) *(f32 *)(target_pvars + 0x14) = *(f32 *)(target_pvars + 0xc); else *(f32 *)(target_pvars + 0x14) = *(f32 *)(target_pvars + 0x10);
-        D_001A4BE0.f[0x2a1] = 0.036000002f; D_001A4BE0.f[0x2a2] = 0.47520003f; qzero(D_001A4BE0.b + 0xa0); D_001A4BE0.f[0x2a3] = 0.22000001f;
-        D_001A4BE0.uh[0x103] = 0x21;
-        if (*(f32 *)(target_pvars + 0x24) != 0.0f) D_001A4BE0.f[0x2a1] = *(f32 *)(target_pvars + 0x24);
-        if (*(f32 *)(target_pvars + 0x28) != 0.0f) D_001A4BE0.f[0x2a2] = *(f32 *)(target_pvars + 0x28);
-        if (*(f32 *)(target_pvars + 0x2c) != 0.0f) D_001A4BE0.f[0x2a3] = *(f32 *)(target_pvars + 0x2c);
-        D_001A4BE0.f[0x29b] = func_0038D160(*(f32 *)(D_001A4BE0.ptr[0x295] + 0x10) - D_001A4BE0.f[0x20], *(f32 *)(D_001A4BE0.ptr[0x295] + 0x14) - D_001A4BE0.f[0x21]);
-        D_001A4BE0.f[0x299] = func_0038CF00(D_001A4BE0.b + 0x80, D_001A4BE0.ptr[0x295] + 0x10);
-        D_001A4BE0.f[0x29c] = 0.0108f;
-        if (D_001A4BE0.i[0x975] == 4) D_001A4BE0.f[0x29c] = D_001A4BE0.f[0x13c];
-        else if (D_001A4BE0.i[0x975] == 2) D_001A4BE0.f[0x29c] = D_001A4BE0.f[0x280];
+        hero.f[0x298] = *(f32 *)(target_pvars + 4);
+        if (*(f32 *)(target_pvars + 0x10) == hero.f[0x29a]) *(f32 *)(target_pvars + 0x14) = *(f32 *)(target_pvars + 0xc); else *(f32 *)(target_pvars + 0x14) = *(f32 *)(target_pvars + 0x10);
+        hero.f[0x2a1] = 0.036000002f; hero.f[0x2a2] = 0.47520003f; qzero(hero.b + 0xa0); hero.f[0x2a3] = 0.22000001f;
+        hero.uh[0x103] = 0x21;
+        if (*(f32 *)(target_pvars + 0x24) != 0.0f) hero.f[0x2a1] = *(f32 *)(target_pvars + 0x24);
+        if (*(f32 *)(target_pvars + 0x28) != 0.0f) hero.f[0x2a2] = *(f32 *)(target_pvars + 0x28);
+        if (*(f32 *)(target_pvars + 0x2c) != 0.0f) hero.f[0x2a3] = *(f32 *)(target_pvars + 0x2c);
+        hero.f[0x29b] = fast_atan2(*(f32 *)(hero.ptr[0x295] + 0x10) - hero.f[0x20], *(f32 *)(hero.ptr[0x295] + 0x14) - hero.f[0x21]);
+        hero.f[0x299] = vec_distance(hero.b + 0x80, hero.ptr[0x295] + 0x10);
+        hero.f[0x29c] = 0.0108f;
+        if (hero.i[0x975] == 4) hero.f[0x29c] = hero.f[0x13c];
+        else if (hero.i[0x975] == 2) hero.f[0x29c] = hero.f[0x280];
         if (!animate) goto finish;
-        func_L01_0050FB40(0x2f, 0, 9.0f); D_001A4BE0.f[0x300] = 0.7f;
+        hero_anim_set(0x2f, 0, 9.0f); hero.f[0x300] = 0.7f;
         goto finish; }
     case 0x2c:
-        D_001A4BE0.i[0x973] = 2; qzero(D_001A4BE0.b + 0xa0); D_001A4BE0.u[0xa03] = 7; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120));
+        hero.i[0x973] = 2; qzero(hero.b + 0xa0); hero.u[0xa03] = 7; (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x120));
         if (!animate) goto finish;
-        func_L01_0050FB40(0xb, 0, 12.0f); goto finish;
+        hero_anim_set(0xb, 0, 12.0f); goto finish;
     case 0x27: {
         s32 spline_segment;
         f32 spline_param;
         f32 spline_start_param;
-        D_001A4BE0.i[0x973] = 15; D_001A4BE0.u[0xa03] = 3; D_001A4BE0.i[0x45a] = 0x68; D_001A4BE0.i[0x17a] = 1; D_001A4BE0.f[0x17e] = -1.5707964f; D_001A4BE0.i[0x178] = 0; D_001A4BE0.i[0x19a] = 0; D_001A4BE0.i[0x17f] = 0;
-        if (D_001A4BE0.i[0x975] != 0xf) { D_001A4BE0.i[0x185] = 0; D_001A4BE0.i[0x187] = -1; D_001A4BE0.f[0x188] = 0.0f; }
-        spline_start_param = D_001A4BE0.f[0x176]; D_001A4BE0.i[0x194] = 0; D_001A4BE0.i[0x195] = 0; D_001A4BE0.uh[0x32f] = 0; D_001A4BE0.i[0x189] = 0; D_001A4BE0.i[0x18a] = 0; D_001A4BE0.uh[0x316] = 0; D_001A4BE0.i[0x18c] = 0; spline_segment = D_001A4BE0.i[0x175]; spline_param = spline_start_param;
-        func_L01_00476498(D_001A4BE0.i[0x174], pos, &spline_segment, &spline_param, D_001A4BE0.i[0x17d], 1.0f);
-        vec_sub_ab(dir, pos, D_001A4BE0.b + 0x80);
-        if (func_0038CEA8(dir) > 0.001f) {
-            func_0038CF68(dir, dir, 1.0f);
-            if (D_001A4BE0.i[0x975] != 0xf) D_001A4BE0.f[0x188] = func_0038CE68((D_001A4BE0.b + 0x110), dir);
+        hero.i[0x973] = 15; hero.u[0xa03] = 3; hero.i[0x45a] = 0x68; hero.i[0x17a] = 1; hero.f[0x17e] = -1.5707964f; hero.i[0x178] = 0; hero.i[0x19a] = 0; hero.i[0x17f] = 0;
+        if (hero.i[0x975] != 0xf) { hero.i[0x185] = 0; hero.i[0x187] = -1; hero.f[0x188] = 0.0f; }
+        spline_start_param = hero.f[0x176]; hero.i[0x194] = 0; hero.i[0x195] = 0; hero.uh[0x32f] = 0; hero.i[0x189] = 0; hero.i[0x18a] = 0; hero.uh[0x316] = 0; hero.i[0x18c] = 0; spline_segment = hero.i[0x175]; spline_param = spline_start_param;
+        spline_advance(hero.i[0x174], pos, &spline_segment, &spline_param, hero.i[0x17d], 1.0f);
+        vec_sub_ab(dir, pos, hero.b + 0x80);
+        if (vec_length(dir) > 0.001f) {
+            vec_set_length(dir, dir, 1.0f);
+            if (hero.i[0x975] != 0xf) hero.f[0x188] = vec3_dot((hero.b + 0x110), dir);
         }
-        if (D_001A4BE0.ptr[0x192]) {
-            f32 target_yaw = func_0038D160(*(f32 *)(D_001A4BE0.ptr[0x192] + 0x10) - D_001A4BE0.f[0x20], *(f32 *)(D_001A4BE0.ptr[0x192] + 0x14) - D_001A4BE0.f[0x21]);
-            if (func_0038DBA0(target_yaw, func_0038DAB8(D_001A4BE0.f[0x17e], func_0038D160(dir[0], dir[1]))) > 1.5707964f) {
-                D_001A4BE0.f[0x17e] = 1.5707964f; D_001A4BE0.i[0x17f] = 1;
+        if (hero.ptr[0x192]) {
+            f32 target_yaw = fast_atan2(*(f32 *)(hero.ptr[0x192] + 0x10) - hero.f[0x20], *(f32 *)(hero.ptr[0x192] + 0x14) - hero.f[0x21]);
+            if (angle_between(target_yaw, angle_add(hero.f[0x17e], fast_atan2(dir[0], dir[1]))) > 1.5707964f) {
+                hero.f[0x17e] = 1.5707964f; hero.i[0x17f] = 1;
             }
         }
         if (!animate) goto finish;
-        func_L01_0050FB40(D_001A4BE0.i[0x17f] + 0x2c, 0, 5.0f); goto finish; }
+        hero_anim_set(hero.i[0x17f] + 0x2c, 0, 5.0f); goto finish; }
     case 0x76: {
         s32 spline_segment;
         f32 spline_param;
         f32 spline_start_param;
-        D_001A4BE0.i[0x973] = 26; D_001A4BE0.u[0xa03] = 3; D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.i[0x45a] = 0x68; D_001A4BE0.i[0x1a8] = 0; D_001A4BE0.i[0x1ae] = 0;
-        spline_start_param = D_001A4BE0.f[0x1a6]; spline_segment = D_001A4BE0.i[0x1a5]; spline_param = spline_start_param;
-        func_L01_00476498(D_001A4BE0.i[0x1a4], pos, &spline_segment, &spline_param, D_001A4BE0.i[0x1ab], 1.0f);
-        vec_sub_ab(dir, pos, D_001A4BE0.b + 0x80);
-        if (func_0038CEA8(dir) > 0.001f) {
-            func_0038CF68(dir, dir, 1.0f);
-            D_001A4BE0.f[0x1a9] = func_0038CE68((D_001A4BE0.b + 0x110), dir);
+        hero.i[0x973] = 26; hero.u[0xa03] = 3; hero.b[0x25e8] = 1; hero.i[0x45a] = 0x68; hero.i[0x1a8] = 0; hero.i[0x1ae] = 0;
+        spline_start_param = hero.f[0x1a6]; spline_segment = hero.i[0x1a5]; spline_param = spline_start_param;
+        spline_advance(hero.i[0x1a4], pos, &spline_segment, &spline_param, hero.i[0x1ab], 1.0f);
+        vec_sub_ab(dir, pos, hero.b + 0x80);
+        if (vec_length(dir) > 0.001f) {
+            vec_set_length(dir, dir, 1.0f);
+            hero.f[0x1a9] = vec3_dot((hero.b + 0x110), dir);
         }
-        D_001A4BE0.f[0x1a9] = D_001A4BE0.f[0x1a9] * 0.5f;
-        if (D_001A4BE0.f[0x1a9] < 0.0f) D_001A4BE0.f[0x1a9] = 0.0f;
-        func_L01_0050FB40(0x5a, 0, 7.0f); goto finish; }
+        hero.f[0x1a9] = hero.f[0x1a9] * 0.5f;
+        if (hero.f[0x1a9] < 0.0f) hero.f[0x1a9] = 0.0f;
+        hero_anim_set(0x5a, 0, 7.0f); goto finish; }
     case 0x17:
-        D_001A4BE0.i[0x973] = 3; D_001A4BE0.u[0xa03] = 13;
-        D_001A4BE0.f[0x14b] = 0.0088f; D_001A4BE0.f[0x14c] = D_001A4BE0.f[0x22];
-        if (D_001A4BE0.i[0x975] == 0x4) { D_001A4BE0.f[0x14b] = D_001A4BE0.f[0x13c]; D_001A4BE0.f[0x14c] = D_001A4BE0.f[0x118]; }
-        D_001A4BE0.b[0x25f0] = 1; D_001A4BE0.b[0x25ed] = 1;
+        hero.i[0x973] = 3; hero.u[0xa03] = 13;
+        hero.f[0x14b] = 0.0088f; hero.f[0x14c] = hero.f[0x22];
+        if (hero.i[0x975] == 0x4) { hero.f[0x14b] = hero.f[0x13c]; hero.f[0x14c] = hero.f[0x118]; }
+        hero.b[0x25f0] = 1; hero.b[0x25ed] = 1;
         if (!animate) goto finish;
-        if (D_001A4BE0.f[0x5d] > 0.07000001f) func_L01_0050FB40(0x20, 0, 7.0f);
-        else func_L01_0050FB40(0x20, 1, 9.0f);
+        if (hero.f[0x5d] > 0.07000001f) hero_anim_set(0x20, 0, 7.0f);
+        else hero_anim_set(0x20, 1, 9.0f);
         goto finish;
     case 0x18:
-        D_001A4BE0.i[0x973] = 3; D_001A4BE0.b[0x25f0] = 1; D_001A4BE0.u[0xa03] = 13;
-        D_001A4BE0.b[0x25ed] = 1; D_001A4BE0.i[0x45a] = 0x68;
+        hero.i[0x973] = 3; hero.b[0x25f0] = 1; hero.u[0xa03] = 13;
+        hero.b[0x25ed] = 1; hero.i[0x45a] = 0x68;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x21, 0, 5.0f); goto finish;
+        hero_anim_set(0x21, 0, 5.0f); goto finish;
     case 0x19:
-        D_001A4BE0.i[0x973] = 3; D_001A4BE0.u[0xa03] = 13; D_001A4BE0.b[0x25f0] = 1; D_001A4BE0.b[0x25ed] = 1;
+        hero.i[0x973] = 3; hero.u[0xa03] = 13; hero.b[0x25f0] = 1; hero.b[0x25ed] = 1;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x24, 0, 5.0f); goto finish;
+        hero_anim_set(0x24, 0, 5.0f); goto finish;
     case 0x1a:
-        D_001A4BE0.i[0x973] = 3; D_001A4BE0.u[0xa03] = 13; D_001A4BE0.b[0x25f0] = 1; D_001A4BE0.b[0x25ed] = 1;
+        hero.i[0x973] = 3; hero.u[0xa03] = 13; hero.b[0x25f0] = 1; hero.b[0x25ed] = 1;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x25, 0, 5.0f); goto finish;
+        hero_anim_set(0x25, 0, 5.0f); goto finish;
     case 0x7b:
-        D_001A4BE0.i[0x973] = 2; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 2; (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x120)); hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(11, 0, 10.0f); goto finish;
+        hero_anim_set(11, 0, 10.0f); goto finish;
     case 0x6: case 0x79:
-        D_001A4BE0.i[0x973] = 2; D_001A4BE0.u[0xa03] = 0;
-        if (D_001A4BE0.i[0x971] == 0x79) D_001A4BE0.i[0x973] = 0x14;
-        D_001A4BE0.f[0x280] = 0.0088f;
-        D_001A4BE0.f[0x281] = 0.0028000001f;
-        if (D_001A4BE0.i[0x971] == 0x79) {
-            if (!D_001A4BE0.b[0x25e4]) D_001A4BE0.uh[0x142d] = func_L01_004F4E70(14, 0x20);
-            D_001A4BE0.f[0x284] = func_L01_00443A18(0.06283186f, 0.08726647f);
-            D_001A4BE0.f[0x285] = func_L01_00443A18(0.06283186f, 0.08726647f);
+        hero.i[0x973] = 2; hero.u[0xa03] = 0;
+        if (hero.i[0x971] == 0x79) hero.i[0x973] = 0x14;
+        hero.f[0x280] = 0.0088f;
+        hero.f[0x281] = 0.0028000001f;
+        if (hero.i[0x971] == 0x79) {
+            if (!hero.b[0x25e4]) hero.uh[0x142d] = hero_play_sound(14, 0x20);
+            hero.f[0x284] = rand_range_signed(0.06283186f, 0.08726647f);
+            hero.f[0x285] = rand_range_signed(0.06283186f, 0.08726647f);
         }
-        D_001A4BE0.i[0x45a] = 0x68; D_001A4BE0.i[0x972] = 0;
-        (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120));
+        hero.i[0x45a] = 0x68; hero.i[0x972] = 0;
+        (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x120));
         if (!animate) goto finish;
-        if (D_001A4BE0.b[0x25e4] == 1) { func_L01_0050FB40(4, 0, 7.0f); return 1; }
-        if (D_001A4BE0.b[0x25e4] == 3) { func_L01_0050FB40(0x15, 0, 7.0f); return 1; }
-        if (D_001A4BE0.f[0xcf] > 1.75f) { func_L01_0050FB40(11, 0, 10.0f); D_001A4BE0.i[0x972] = 1; goto finish; }
-        func_L01_0050FB40(10, 0, 8.0f); goto finish;
+        if (hero.b[0x25e4] == 1) { hero_anim_set(4, 0, 7.0f); return 1; }
+        if (hero.b[0x25e4] == 3) { hero_anim_set(0x15, 0, 7.0f); return 1; }
+        if (hero.f[0xcf] > 1.75f) { hero_anim_set(11, 0, 10.0f); hero.i[0x972] = 1; goto finish; }
+        hero_anim_set(10, 0, 8.0f); goto finish;
     case 0xb0:
-        D_001A4BE0.i[0x973] = 0x25; qzero(D_001A4BE0.b + 0xf0); D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 0x25; qzero(hero.b + 0xf0); hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x7a, 0, 6.0f); goto finish;
+        hero_anim_set(0x7a, 0, 6.0f); goto finish;
     case 0x8: {
         s32 blend_ticks = -2;
-        D_001A4BE0.i[0x973] = 5; D_001A4BE0.i[0x45a] = 0x68; D_001A4BE0.u[0xa03] = 0;
-        if (D_001A4BE0.f[0x5c] > 0.09f) func_L01_004F1190(0.09f / D_001A4BE0.f[0x5c]);
-        D_001A4BE0.i[0xa13] = 0; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x110));
+        hero.i[0x973] = 5; hero.i[0x45a] = 0x68; hero.u[0xa03] = 0;
+        if (hero.f[0x5c] > 0.09f) hero_scale_velocity(0.09f / hero.f[0x5c]);
+        hero.i[0xa13] = 0; (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x110));
         if (!animate) goto finish;
-        func_L01_0050FB40(0x13, 0, blend_ticks); goto finish; }
+        hero_anim_set(0x13, 0, blend_ticks); goto finish; }
     case 0x7: case 0x9: case 0xa: case 0xb: case 0xc: case 0xd: case 0xe: case 0xf: case 0x10: case 0x11: case 0x12: case 0x1b: case 0x28: case 0x29: case 0x38: case 0x45: case 0x48: case 0x54: case 0x5f: case 0x69: case 0x6b: case 0x73: case 0x86: case 0xa2: case 0xa7: case 0xac:
-        if (D_001A4BE0.i[0x971] != 0x86 && D_001A4BE0.ptr[0xd7] &&
-            (*(s16 *)(D_001A4BE0.ptr[0xd7] + 0xAA) == 0x9B9 || *(s16 *)(D_001A4BE0.ptr[0xd7] + 0xAA) == 0xF05)) {
-            func_L19_004F32A0(0x86, 1); return 0;
+        if (hero.i[0x971] != 0x86 && hero.ptr[0xd7] &&
+            (*(s16 *)(hero.ptr[0xd7] + 0xAA) == 0x9B9 || *(s16 *)(hero.ptr[0xd7] + 0xAA) == 0xF05)) {
+            hero_change_state_thran(0x86, 1); return 0;
         }
-        if (D_001A4BE0.b[0x147c] && D_001A4BE0.h[0x101] < 12) {
-            if (D_001A4BE0.h[0x1b6] == 0 || D_001A4BE0.f[0xcf] < 1.0f) { func_L19_004F32A0(0x7b, 1); return 0; }
+        if (hero.b[0x147c] && hero.h[0x101] < 12) {
+            if (hero.h[0x1b6] == 0 || hero.f[0xcf] < 1.0f) { hero_change_state_thran(0x7b, 1); return 0; }
         }
-        if (D_001A4BE0.i[0x971] != 0x73 && D_001A4BE0.h[0x1b4] == 1 && action != 0xe &&
-            action != 0x38 && !D_L19_001D6780) { func_L19_004F32A0(0x73, 1); return 0; }
-        if (D_001A4BE0.i[0x974] == 0x11 && !D_001A4BE0.b[0x285e]) D_001A4BE0.b[0x285f]++;
-        else D_001A4BE0.b[0x285f] = 0;
-        if (D_001A4BE0.h[0x109]) {
-            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x972] = old_substate; D_001A4BE0.i[0x6e] = D_001A4BE0.i[0x976];
+        if (hero.i[0x971] != 0x73 && hero.h[0x1b4] == 1 && action != 0xe &&
+            action != 0x38 && !D_L19_001D6780) { hero_change_state_thran(0x73, 1); return 0; }
+        if (hero.i[0x974] == 0x11 && !hero.b[0x285e]) hero.b[0x285f]++;
+        else hero.b[0x285f] = 0;
+        if (hero.h[0x109]) {
+            hero.i[0x971] = hero.i[0x974]; hero.i[0x972] = old_substate; hero.i[0x6e] = hero.i[0x976];
             return 0;
         }
-        D_001A4BE0.i[0x973] = 4;
-        if ((u32)(action - 0x28) < 2) D_001A4BE0.u[0xa03] = 3; else D_001A4BE0.u[0xa03] = 0x50;
-        if (D_001A4BE0.i[0x971] == 0x7 || D_001A4BE0.i[0x971] == 0xf || D_001A4BE0.i[0x971] == 0xd ||
-            (D_001A4BE0.i[0x971] == 0xb && D_001A4BE0.i[0x975] != 0x4) || D_001A4BE0.i[0x971] == 0x69) {
-            footstep_sound_set = D_001A4BE0.b[0x147f];
-            func_L01_004E11C0(footstep_sound_set, 0, 0, 30);
-            func_L01_004E11C0(footstep_sound_set, 1, 0, 30);
+        hero.i[0x973] = 4;
+        if ((u32)(action - 0x28) < 2) hero.u[0xa03] = 3; else hero.u[0xa03] = 0x50;
+        if (hero.i[0x971] == 0x7 || hero.i[0x971] == 0xf || hero.i[0x971] == 0xd ||
+            (hero.i[0x971] == 0xb && hero.i[0x975] != 0x4) || hero.i[0x971] == 0x69) {
+            footstep_sound_set = hero.b[0x147f];
+            hero_footstep_sound(footstep_sound_set, 0, 0, 30);
+            hero_footstep_sound(footstep_sound_set, 1, 0, 30);
         }
-        (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120));
-        if (D_001A4BE0.i[0x971] != 0x12 && D_001A4BE0.b[0x1476] && D_001A4BE0.f[0x22] < D_001A4BE0.f[0xd4] + 0.5f)
-            func_L01_004E5EB8(3, 0x10, 0);
+        (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x120));
+        if (hero.i[0x971] != 0x12 && hero.b[0x1476] && hero.f[0x22] < hero.f[0xd4] + 0.5f)
+            hero_water_splash(3, 0x10, 0);
         /* Jump states: reset the jump parameters to defaults, then override them per state
            below. */
-        D_001A4BE0.f[0x118] = D_001A4BE0.f[0x22]; D_001A4BE0.f[0x13c] = 0.011880001f; D_001A4BE0.i[0x106] = -1; D_001A4BE0.f[0x134] = 0.008f; D_001A4BE0.b[0x46e] = 0; D_001A4BE0.b[0x46c] = 0; D_001A4BE0.u[0x120] = 0; D_001A4BE0.u[0x121] = 0; D_001A4BE0.b[0x46d] = 0; D_001A4BE0.f[0x135] = 0.0044f; D_001A4BE0.f[0x138] = 2.5f; D_001A4BE0.uh[0x27c] = D_001A4BE0.b[0x1474]; D_001A4BE0.uh[0x275] = 0x43; D_001A4BE0.uh[0x27a] = 0; D_001A4BE0.b[0x4fc] = 0; D_001A4BE0.b[0x4fe] = 0; D_001A4BE0.b[0x4ff] = 0; D_001A4BE0.uh[0x27d] = 0x3a; D_001A4BE0.uh[0x27b] = 0; D_001A4BE0.f[0x139] = 0.5f; D_001A4BE0.f[0x11d] = 0.12340001f; D_001A4BE0.f[0x119] = 0.30019665f; D_001A4BE0.f[0x11c] = 1.0000001f; D_001A4BE0.f[0x10a] = 0.0f; D_001A4BE0.b[0x46f] = 0; D_001A4BE0.uh[0x142e] = 0;
-        if (D_001A4BE0.i[0x971] == 0x7 || D_001A4BE0.i[0x971] == 0x69) {
-            D_001A4BE0.f[0x11e] = 1.42f; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 18.0f; D_001A4BE0.f[0x127] = 30.0f;
-            D_001A4BE0.f[0x128] = 12.0f; D_001A4BE0.f[0x137] = 2.7f; D_001A4BE0.f[0x136] = 1.42f; D_001A4BE0.uh[0x274] = 14; D_001A4BE0.h[0x23e] = 1;
-            D_001A4BE0.b[0x4fc] = 1; D_001A4BE0.b[0x4fe] = 1; D_001A4BE0.b[0x4ff] = 1;
-            if (D_001D545C == 0) {
-                D_001A4BE0.f[0x136] = D_L19_001DBC30; D_001A4BE0.uh[0x27b] = 0x8e; D_001A4BE0.uh[0x27d] = 0x8e; D_001A4BE0.f[0x137] = D_L19_001DBC34;
-                D_001A4BE0.f[0x11e] = D_L19_001DBC30; D_001A4BE0.f[0x13c] = D_L19_001DBC38 * 0.00040000002f; D_001A4BE0.u[0xa03] = 0;
+        hero.f[0x118] = hero.f[0x22]; hero.f[0x13c] = 0.011880001f; hero.i[0x106] = -1; hero.f[0x134] = 0.008f; hero.b[0x46e] = 0; hero.b[0x46c] = 0; hero.u[0x120] = 0; hero.u[0x121] = 0; hero.b[0x46d] = 0; hero.f[0x135] = 0.0044f; hero.f[0x138] = 2.5f; hero.uh[0x27c] = hero.b[0x1474]; hero.uh[0x275] = 0x43; hero.uh[0x27a] = 0; hero.b[0x4fc] = 0; hero.b[0x4fe] = 0; hero.b[0x4ff] = 0; hero.uh[0x27d] = 0x3a; hero.uh[0x27b] = 0; hero.f[0x139] = 0.5f; hero.f[0x11d] = 0.12340001f; hero.f[0x119] = 0.30019665f; hero.f[0x11c] = 1.0000001f; hero.f[0x10a] = 0.0f; hero.b[0x46f] = 0; hero.uh[0x142e] = 0;
+        if (hero.i[0x971] == 0x7 || hero.i[0x971] == 0x69) {
+            hero.f[0x11e] = 1.42f; hero.f[0x122] = 0.6f; hero.f[0x126] = 18.0f; hero.f[0x127] = 30.0f;
+            hero.f[0x128] = 12.0f; hero.f[0x137] = 2.7f; hero.f[0x136] = 1.42f; hero.uh[0x274] = 14; hero.h[0x23e] = 1;
+            hero.b[0x4fc] = 1; hero.b[0x4fe] = 1; hero.b[0x4ff] = 1;
+            if (level_current == 0) {
+                hero.f[0x136] = hero_jump_height_level0; hero.uh[0x27b] = 0x8e; hero.uh[0x27d] = 0x8e; hero.f[0x137] = hero_jump_max_height_level0;
+                hero.f[0x11e] = hero_jump_height_level0; hero.f[0x13c] = hero_jump_gravity_level0 * 0.00040000002f; hero.u[0xa03] = 0;
             }
-            D_001A4BE0.f[0x10a] = D_001A4BE0.f[0x13c] * 1.17f;
+            hero.f[0x10a] = hero.f[0x13c] * 1.17f;
         }
-        else if (D_001A4BE0.i[0x971] == 0x86) {
-            D_001A4BE0.f[0x11e] = D_L19_001DBC68; D_001A4BE0.h[0x23e] = 1; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 18.0f;
-            D_001A4BE0.f[0x127] = 30.0f; D_001A4BE0.f[0x128] = 12.0f; D_001A4BE0.f[0x137] = D_L19_001DBC68 + 0.5f;
-            D_001A4BE0.f[0x136] = D_L19_001DBC68; D_001A4BE0.uh[0x274] = 14; D_001A4BE0.uh[0x275] = 333; D_001A4BE0.f[0x138] = 300.0f;
-            D_001A4BE0.f[0x13c] = D_L19_001DBC6C * 0.00040000002f; D_001A4BE0.uh[0x27b] = 1000; D_001A4BE0.uh[0x27d] = 1000;
-            D_001A4BE0.f[0x11d] = 0.14000002f;
-            if (D_001439F4 != 2) {
-                func_L01_0044E318(D_001A4BE0.ptr[0x970], (char *)(D_001A4BE0.b + 0x1b90));
-                func_L01_0044E340((List_F66766f2b *)(D_001A4BE0.b + 0x1b90), 70, 2, 0.0f);
-                func_L01_0044E340((List_F66766f2b *)(D_001A4BE0.b + 0x1b90), 35, 4, 0.0f);
-                func_L01_0044E340((List_F66766f2b *)(D_001A4BE0.b + 0x1b90), 17, 6, 0.0f);
+        else if (hero.i[0x971] == 0x86) {
+            hero.f[0x11e] = hero_state_86_jump_height; hero.h[0x23e] = 1; hero.f[0x122] = 0.6f; hero.f[0x126] = 18.0f;
+            hero.f[0x127] = 30.0f; hero.f[0x128] = 12.0f; hero.f[0x137] = hero_state_86_jump_height + 0.5f;
+            hero.f[0x136] = hero_state_86_jump_height; hero.uh[0x274] = 14; hero.uh[0x275] = 333; hero.f[0x138] = 300.0f;
+            hero.f[0x13c] = hero_state_86_jump_gravity * 0.00040000002f; hero.uh[0x27b] = 1000; hero.uh[0x27d] = 1000;
+            hero.f[0x11d] = 0.14000002f;
+            if (camera_setting != 2) {
+                initialize_moby_transform_history(hero.ptr[0x970], (char *)(hero.b + 0x1b90));
+                moby_trail_add((MobyTrail *)(hero.b + 0x1b90), 70, 2, 0.0f);
+                moby_trail_add((MobyTrail *)(hero.b + 0x1b90), 35, 4, 0.0f);
+                moby_trail_add((MobyTrail *)(hero.b + 0x1b90), 17, 6, 0.0f);
             }
         }
-        else if (D_001A4BE0.i[0x971] == 0x38) {
-            D_001A4BE0.f[0x11e] = 5.5f; D_001A4BE0.h[0x23e] = 4; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 18.0f;
-            D_001A4BE0.f[0x127] = 26.0f; D_001A4BE0.f[0x128] = 13.0f; D_001A4BE0.f[0x137] = 5.55f; D_001A4BE0.f[0x136] = 5.5f;
-            D_001A4BE0.uh[0x274] = 2; D_001A4BE0.uh[0x275] = 100; D_001A4BE0.b[0x46f] = 1;
-            func_L01_004DFEA0(1);
-            D_00142660[0x5a] = 0; D_00142660[0x5b] = 0;
-            if (func_L01_00500240(0x38, 100) || D_001A4BE0.i[0xa14] == 0) {
-                D_001A4BE0.i[0x6dc]++;
-                if (D_001A4BE0.i[0x6dc] > 2 || D_001A4BE0.i[0xa14] == 0) {
-                    if (*(s32 *)(*(u8 **)(D_001A4BE0.ptr[0x970] + 0x24) + 0x1A8)) func_L19_004F32A0(0x7e, 1);
-                    else func_L19_004F32A0(0x39, 1);
+        else if (hero.i[0x971] == 0x38) {
+            hero.f[0x11e] = 5.5f; hero.h[0x23e] = 4; hero.f[0x122] = 0.6f; hero.f[0x126] = 18.0f;
+            hero.f[0x127] = 26.0f; hero.f[0x128] = 13.0f; hero.f[0x137] = 5.55f; hero.f[0x136] = 5.5f;
+            hero.uh[0x274] = 2; hero.uh[0x275] = 100; hero.b[0x46f] = 1;
+            hero_damage(1);
+            player_bolts[0x5a] = 0; player_bolts[0x5b] = 0;
+            if (hero_was_in_state_within(0x38, 100) || hero.i[0xa14] == 0) {
+                hero.i[0x6dc]++;
+                if (hero.i[0x6dc] > 2 || hero.i[0xa14] == 0) {
+                    if (*(s32 *)(*(u8 **)(hero.ptr[0x970] + 0x24) + 0x1A8)) hero_change_state_thran(0x7e, 1);
+                    else hero_change_state_thran(0x39, 1);
                     return 0;
                 }
-            } else D_001A4BE0.i[0x6dc] = 0;
-            D_001A4BE0.uh[0x27d] = 125; D_001A4BE0.f[0x13c] = 0.006f; D_001A4BE0.uh[0x276] = 4; D_001A4BE0.uh[0x277] = 3;
+            } else hero.i[0x6dc] = 0;
+            hero.uh[0x27d] = 125; hero.f[0x13c] = 0.006f; hero.uh[0x276] = 4; hero.uh[0x277] = 3;
         }
-        else if (D_001A4BE0.i[0x971] == 0x28) {
-            D_001A4BE0.f[0x11e] = 2.4f; D_001A4BE0.h[0x23e] = 4; D_001A4BE0.f[0x122] = 0.8f; D_001A4BE0.f[0x126] = 18.0f;
-            D_001A4BE0.f[0x127] = 28.0f; D_001A4BE0.f[0x128] = 14.0f; D_001A4BE0.f[0x137] = 2.45f; D_001A4BE0.f[0x136] = 2.4f;
-            D_001A4BE0.uh[0x274] = 14; D_001A4BE0.i[0x973] = 15; D_001A4BE0.f[0x13c] = 0.0108f; D_001A4BE0.i[0x18d] = 0;
+        else if (hero.i[0x971] == 0x28) {
+            hero.f[0x11e] = 2.4f; hero.h[0x23e] = 4; hero.f[0x122] = 0.8f; hero.f[0x126] = 18.0f;
+            hero.f[0x127] = 28.0f; hero.f[0x128] = 14.0f; hero.f[0x137] = 2.45f; hero.f[0x136] = 2.4f;
+            hero.uh[0x274] = 14; hero.i[0x973] = 15; hero.f[0x13c] = 0.0108f; hero.i[0x18d] = 0;
         }
-        else if (D_001A4BE0.i[0x971] == 0x29) {
-            D_001A4BE0.f[0x11e] = 2.5f; D_001A4BE0.h[0x23e] = 2; D_001A4BE0.f[0x122] = 0.8f; D_001A4BE0.f[0x126] = 18.0f;
-            D_001A4BE0.f[0x127] = 31.0f; D_001A4BE0.f[0x128] = 14.0f; D_001A4BE0.f[0x137] = 2.55f; D_001A4BE0.f[0x136] = 2.5f;
-            D_001A4BE0.uh[0x274] = 8; D_001A4BE0.i[0x973] = 15; D_001A4BE0.f[0x13c] = 0.0096f; D_001A4BE0.i[0x18d] = 0;
+        else if (hero.i[0x971] == 0x29) {
+            hero.f[0x11e] = 2.5f; hero.h[0x23e] = 2; hero.f[0x122] = 0.8f; hero.f[0x126] = 18.0f;
+            hero.f[0x127] = 31.0f; hero.f[0x128] = 14.0f; hero.f[0x137] = 2.55f; hero.f[0x136] = 2.5f;
+            hero.uh[0x274] = 8; hero.i[0x973] = 15; hero.f[0x13c] = 0.0096f; hero.i[0x18d] = 0;
         }
-        else if (D_001A4BE0.i[0x971] == 0x9) {
-            D_001A4BE0.f[0x11e] = 1.42f; D_001A4BE0.h[0x23e] = 1; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 18.0f;
-            D_001A4BE0.f[0x127] = 29.0f; D_001A4BE0.f[0x128] = 11.0f; D_001A4BE0.f[0x137] = 2.7f; D_001A4BE0.f[0x136] = 1.42f;
-            D_001A4BE0.uh[0x274] = 14; D_001A4BE0.f[0x11d] = 0.12340001f;
-            if (D_001D545C == 0) {
-                D_001A4BE0.f[0x136] = D_L19_001DBC30; D_001A4BE0.uh[0x27b] = 0x8e; D_001A4BE0.uh[0x27d] = 0x8e; D_001A4BE0.f[0x137] = D_L19_001DBC34;
-                D_001A4BE0.f[0x11e] = D_L19_001DBC30; D_001A4BE0.f[0x13c] = D_L19_001DBC38 * 0.00040000002f;
+        else if (hero.i[0x971] == 0x9) {
+            hero.f[0x11e] = 1.42f; hero.h[0x23e] = 1; hero.f[0x122] = 0.6f; hero.f[0x126] = 18.0f;
+            hero.f[0x127] = 29.0f; hero.f[0x128] = 11.0f; hero.f[0x137] = 2.7f; hero.f[0x136] = 1.42f;
+            hero.uh[0x274] = 14; hero.f[0x11d] = 0.12340001f;
+            if (level_current == 0) {
+                hero.f[0x136] = hero_jump_height_level0; hero.uh[0x27b] = 0x8e; hero.uh[0x27d] = 0x8e; hero.f[0x137] = hero_jump_max_height_level0;
+                hero.f[0x11e] = hero_jump_height_level0; hero.f[0x13c] = hero_jump_gravity_level0 * 0.00040000002f;
             }
-            D_001A4BE0.b[0x4fc] = 1;
-            D_001A4BE0.b[0x4fe] = 1;
-            D_001A4BE0.b[0x4ff] = 1;
+            hero.b[0x4fc] = 1;
+            hero.b[0x4fe] = 1;
+            hero.b[0x4ff] = 1;
         }
-        else if (D_001A4BE0.i[0x971] == 0x73) {
-            D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 18.0f; D_001A4BE0.f[0x127] = 30.0f; D_001A4BE0.f[0x128] = 12.0f; D_001A4BE0.f[0x137] = 2.75f; D_001A4BE0.f[0x11e] = 2.7f; D_001A4BE0.h[0x23e] = 4; D_001A4BE0.f[0x136] = 2.7f; D_001A4BE0.uh[0x274] = 4; D_001A4BE0.b[0x4fc] = 1; D_001A4BE0.b[0x46f] = 1; D_001A4BE0.b[0x4fe] = 0; D_001A4BE0.b[0x4ff] = 0;
-            if (D_001D545C == 0x15) {
-                D_001A4BE0.f[0x11d] = 0.070338f;
-                if (D_001A4BE0.f[0x6d] > 0.070338f) D_001A4BE0.f[0x6d] = 0.070338f;
+        else if (hero.i[0x971] == 0x73) {
+            hero.f[0x122] = 0.6f; hero.f[0x126] = 18.0f; hero.f[0x127] = 30.0f; hero.f[0x128] = 12.0f; hero.f[0x137] = 2.75f; hero.f[0x11e] = 2.7f; hero.h[0x23e] = 4; hero.f[0x136] = 2.7f; hero.uh[0x274] = 4; hero.b[0x4fc] = 1; hero.b[0x46f] = 1; hero.b[0x4fe] = 0; hero.b[0x4ff] = 0;
+            if (level_current == 0x15) {
+                hero.f[0x11d] = 0.070338f;
+                if (hero.f[0x6d] > 0.070338f) hero.f[0x6d] = 0.070338f;
             }
         }
-        else if (D_001A4BE0.i[0x971] == 0x45) {
-            D_001A4BE0.f[0x11e] = 1.8f; D_001A4BE0.h[0x23e] = 1; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 15.0f; D_001A4BE0.f[0x127] = 22.0f;
-            D_001A4BE0.f[0x128] = 12.0f; D_001A4BE0.f[0x137] = 1.85f; D_001A4BE0.f[0x136] = 1.8f; D_001A4BE0.uh[0x274] = 12;
-            D_001A4BE0.f[0x13c] = 0.0076f;
-            func_L01_004606A8(0);
-            D_001A4BE0.f[0x135] = 0.020000001f; D_001A4BE0.f[0x11d] = 0.06600001f;
+        else if (hero.i[0x971] == 0x45) {
+            hero.f[0x11e] = 1.8f; hero.h[0x23e] = 1; hero.f[0x122] = 0.6f; hero.f[0x126] = 15.0f; hero.f[0x127] = 22.0f;
+            hero.f[0x128] = 12.0f; hero.f[0x137] = 1.85f; hero.f[0x136] = 1.8f; hero.uh[0x274] = 12;
+            hero.f[0x13c] = 0.0076f;
+            pad_history_clear(0);
+            hero.f[0x135] = 0.020000001f; hero.f[0x11d] = 0.06600001f;
         }
-        else if (D_001A4BE0.i[0x971] == 0x54) {
-            D_001A4BE0.f[0x11e] = 2.7f; D_001A4BE0.f[0x127] = 20.0f; D_001A4BE0.h[0x23e] = 1; D_001A4BE0.f[0x122] = 0.5f; D_001A4BE0.f[0x126] = 15.5f;
-            D_001A4BE0.f[0x128] = 20.0f; D_001A4BE0.f[0x137] = 2.75f; D_001A4BE0.f[0x136] = 2.7f; D_001A4BE0.uh[0x274] = 8;
-            D_001A4BE0.f[0x13c] = 0.010000001f; D_001A4BE0.f[0x139] = 1.0f; D_001A4BE0.f[0x135] = 0.020000001f; D_001A4BE0.f[0x11d] = 0.10000001f;
+        else if (hero.i[0x971] == 0x54) {
+            hero.f[0x11e] = 2.7f; hero.f[0x127] = 20.0f; hero.h[0x23e] = 1; hero.f[0x122] = 0.5f; hero.f[0x126] = 15.5f;
+            hero.f[0x128] = 20.0f; hero.f[0x137] = 2.75f; hero.f[0x136] = 2.7f; hero.uh[0x274] = 8;
+            hero.f[0x13c] = 0.010000001f; hero.f[0x139] = 1.0f; hero.f[0x135] = 0.020000001f; hero.f[0x11d] = 0.10000001f;
         }
-        else if (D_001A4BE0.i[0x971] == 0xa) {
-            D_001A4BE0.f[0x11e] = 1.9f; D_001A4BE0.h[0x23e] = 4; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 18.0f; D_001A4BE0.f[0x127] = 29.0f;
-            D_001A4BE0.f[0x128] = 10.0f; D_001A4BE0.f[0x137] = 1.95f; D_001A4BE0.f[0x136] = 1.9f; D_001A4BE0.uh[0x274] = 12;
-            D_001A4BE0.f[0x13c] = 0.0044f; D_001A4BE0.b[0x4fe] = 1; D_001A4BE0.uh[0x275] = 100; D_001A4BE0.uh[0x27d] = 75;
-            D_001A4BE0.uh[0x27b] = 0x3a;
+        else if (hero.i[0x971] == 0xa) {
+            hero.f[0x11e] = 1.9f; hero.h[0x23e] = 4; hero.f[0x122] = 0.6f; hero.f[0x126] = 18.0f; hero.f[0x127] = 29.0f;
+            hero.f[0x128] = 10.0f; hero.f[0x137] = 1.95f; hero.f[0x136] = 1.9f; hero.uh[0x274] = 12;
+            hero.f[0x13c] = 0.0044f; hero.b[0x4fe] = 1; hero.uh[0x275] = 100; hero.uh[0x27d] = 75;
+            hero.uh[0x27b] = 0x3a;
         }
-        else if (D_001A4BE0.i[0x971] == 0x10) {
-            D_001A4BE0.h[0x23e] = 4; D_001A4BE0.f[0x11e] = 1.5f; D_001A4BE0.f[0x122] = 0.8f; D_001A4BE0.f[0x126] = 18.0f; D_001A4BE0.f[0x127] = 30.0f;
-            D_001A4BE0.f[0x128] = 11.0f; D_001A4BE0.f[0x137] = 1.55f; D_001A4BE0.f[0x136] = 1.5f; D_001A4BE0.uh[0x274] = 1;
-            func_L01_003F1F20(20, 0);
-            D_001A4BE0.f[0x137] = 0.9f; D_001A4BE0.f[0x11e] = 0.4f; D_001A4BE0.f[0x136] = 0.4f;
-            if (D_001A4BE0.f[0x61] < 0.40000004f && D_001439F4 != 2) {
-                func_L01_0044E318(D_001A4BE0.ptr[0x970], (char *)(D_001A4BE0.b + 0x1b90));
-                func_L01_0044E340((List_F66766f2b *)(D_001A4BE0.b + 0x1b90), 40, 2, 0.0f);
-                func_L01_0044E340((List_F66766f2b *)(D_001A4BE0.b + 0x1b90), 20, 4, 0.0f);
-                func_L01_0044E340((List_F66766f2b *)(D_001A4BE0.b + 0x1b90), 10, 6, 0.0f);
+        else if (hero.i[0x971] == 0x10) {
+            hero.h[0x23e] = 4; hero.f[0x11e] = 1.5f; hero.f[0x122] = 0.8f; hero.f[0x126] = 18.0f; hero.f[0x127] = 30.0f;
+            hero.f[0x128] = 11.0f; hero.f[0x137] = 1.55f; hero.f[0x136] = 1.5f; hero.uh[0x274] = 1;
+            rumble_start_id(20, 0);
+            hero.f[0x137] = 0.9f; hero.f[0x11e] = 0.4f; hero.f[0x136] = 0.4f;
+            if (hero.f[0x61] < 0.40000004f && camera_setting != 2) {
+                initialize_moby_transform_history(hero.ptr[0x970], (char *)(hero.b + 0x1b90));
+                moby_trail_add((MobyTrail *)(hero.b + 0x1b90), 40, 2, 0.0f);
+                moby_trail_add((MobyTrail *)(hero.b + 0x1b90), 20, 4, 0.0f);
+                moby_trail_add((MobyTrail *)(hero.b + 0x1b90), 10, 6, 0.0f);
             }
-            D_001A4BE0.b[0x4fe] = 1; D_001A4BE0.f[0x109] = 0.23000002f; D_001A4BE0.f[0x13c] = 0.0034000003f; D_001A4BE0.f[0x134] = 0.0176f;
-            D_001A4BE0.f[0x135] = 0.020000001f;
+            hero.b[0x4fe] = 1; hero.f[0x109] = 0.23000002f; hero.f[0x13c] = 0.0034000003f; hero.f[0x134] = 0.0176f;
+            hero.f[0x135] = 0.020000001f;
         }
-        else if (D_001A4BE0.i[0x971] == 0x1b) {
-            D_001A4BE0.f[0x11e] = 2.0f; D_001A4BE0.h[0x23e] = 3; D_001A4BE0.f[0x122] = 0.85f; D_001A4BE0.f[0x126] = 20.0f;
-            D_001A4BE0.f[0x127] = 29.0f; D_001A4BE0.f[0x128] = 19.0f; D_001A4BE0.f[0x137] = 2.05f; D_001A4BE0.f[0x136] = 2.0f;
-            D_001A4BE0.f[0x139] = 1.0f; D_001A4BE0.f[0x13c] = 0.010000001f; D_001A4BE0.uh[0x274] = 1; D_001A4BE0.i[0x123] = 0;
-            D_001A4BE0.b[0x46f] = 1; D_001A4BE0.b[0x25f0] = 1; D_001A4BE0.b[0x25ed] = 1; D_001A4BE0.b[0x4fe] = 1;
+        else if (hero.i[0x971] == 0x1b) {
+            hero.f[0x11e] = 2.0f; hero.h[0x23e] = 3; hero.f[0x122] = 0.85f; hero.f[0x126] = 20.0f;
+            hero.f[0x127] = 29.0f; hero.f[0x128] = 19.0f; hero.f[0x137] = 2.05f; hero.f[0x136] = 2.0f;
+            hero.f[0x139] = 1.0f; hero.f[0x13c] = 0.010000001f; hero.uh[0x274] = 1; hero.i[0x123] = 0;
+            hero.b[0x46f] = 1; hero.b[0x25f0] = 1; hero.b[0x25ed] = 1; hero.b[0x4fe] = 1;
         }
-        else if (D_001A4BE0.i[0x971] == 0x48) {
-            D_001A4BE0.f[0x11e] = 1.55f; D_001A4BE0.f[0x127] = 14.0f; D_001A4BE0.h[0x23e] = 11; D_001A4BE0.f[0x122] = 0.85f;
-            D_001A4BE0.f[0x126] = 8.0f; D_001A4BE0.f[0x128] = 14.0f; D_001A4BE0.f[0x137] = 1.59f; D_001A4BE0.f[0x136] = 1.55f;
-            D_001A4BE0.uh[0x274] = 1; D_001A4BE0.i[0x123] = 0; D_001A4BE0.f[0x13c] = 0.0112000005f;
+        else if (hero.i[0x971] == 0x48) {
+            hero.f[0x11e] = 1.55f; hero.f[0x127] = 14.0f; hero.h[0x23e] = 11; hero.f[0x122] = 0.85f;
+            hero.f[0x126] = 8.0f; hero.f[0x128] = 14.0f; hero.f[0x137] = 1.59f; hero.f[0x136] = 1.55f;
+            hero.uh[0x274] = 1; hero.i[0x123] = 0; hero.f[0x13c] = 0.0112000005f;
         }
-        else if (D_001A4BE0.i[0x971] == 0x11) {
-            D_001A4BE0.h[0x23e] = 7; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 12.0f; D_001A4BE0.f[0x127] = 20.0f;
-            D_001A4BE0.f[0x128] = 10.0f; D_001A4BE0.uh[0x274] = 10;
-            if (D_001A4BE0.b[0x285e]) {
-                f32 speed_limit = 7.0f, w = D_001A4BE0.f[0xa18];
-                D_001A4BE0.f[0x11a] = 0.09800001f; D_001A4BE0.f[0x137] = 3.35f; D_001A4BE0.f[0x136] = 3.3f;
+        else if (hero.i[0x971] == 0x11) {
+            hero.h[0x23e] = 7; hero.f[0x122] = 0.6f; hero.f[0x126] = 12.0f; hero.f[0x127] = 20.0f;
+            hero.f[0x128] = 10.0f; hero.uh[0x274] = 10;
+            if (hero.b[0x285e]) {
+                f32 speed_limit = 7.0f, w = hero.f[0xa18];
+                hero.f[0x11a] = 0.09800001f; hero.f[0x137] = 3.35f; hero.f[0x136] = 3.3f;
                 if (w > speed_limit) {
                     f32 t = (w - speed_limit) / 4.2f;
                     if (t > 0.7f) t = 0.7f;
                     t += 1.0f;
-                    D_001A4BE0.f[0x11a] = t * 0.09800001f;
+                    hero.f[0x11a] = t * 0.09800001f;
                 }
             } else {
-                D_001A4BE0.f[0x11a] = 0.034f; D_001A4BE0.f[0x137] = 1.85f; D_001A4BE0.f[0x136] = 1.8f;
+                hero.f[0x11a] = 0.034f; hero.f[0x137] = 1.85f; hero.f[0x136] = 1.8f;
             }
-            D_001A4BE0.b[0x46f] = 1; D_001A4BE0.f[0x11e] = D_001A4BE0.f[0x136];
-            func_L01_003F1F20(0x1b, 0);
-            D_001A4BE0.uh[0x27d] = 0x43; D_001A4BE0.f[0x13c] = 0.011600001f; (*(u128_t *)(D_001A4BE0.b + 0x4c0) = *(u128_t *)(D_001A4BE0.b + 0x4b0));
-            D_001A4BE0.uh[0x142e] = 1; D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.b[0x4fc] = 1;
+            hero.b[0x46f] = 1; hero.f[0x11e] = hero.f[0x136];
+            rumble_start_id(0x1b, 0);
+            hero.uh[0x27d] = 0x43; hero.f[0x13c] = 0.011600001f; (*(u128_t *)(hero.b + 0x4c0) = *(u128_t *)(hero.b + 0x4b0));
+            hero.uh[0x142e] = 1; hero.b[0x25e8] = 1; hero.b[0x4fc] = 1;
         }
-        else if (D_001A4BE0.i[0x971] == 0xd) {
-            D_001A4BE0.h[0x23e] = 7; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 26.0f; D_001A4BE0.f[0x127] = 38.0f;
-            D_001A4BE0.f[0x128] = 18.0f; D_001A4BE0.f[0x137] = 4.07f; D_001A4BE0.uh[0x274] = 12; D_001A4BE0.f[0x11e] = 4.0f;
-            D_001A4BE0.f[0x136] = 4.0f;
-            func_L01_003F1F20(20, 0);
-            D_001A4BE0.f[0x138] = 4.5f; D_001A4BE0.uh[0x275] = 100; D_001A4BE0.f[0x11d] = 0.038000003f; D_001A4BE0.uh[0x27b] = 31;
-            if (D_001A4BE0.f[0x61] < 0.40000004f && D_001439F4 != 2) {
-                func_L01_0044E318(D_001A4BE0.ptr[0x970], (char *)(D_001A4BE0.b + 0x1b90));
-                func_L01_0044E340((List_F66766f2b *)(D_001A4BE0.b + 0x1b90), 40, 3, 0.0f);
-                func_L01_0044E340((List_F66766f2b *)(D_001A4BE0.b + 0x1b90), 20, 5, 0.0f);
+        else if (hero.i[0x971] == 0xd) {
+            hero.h[0x23e] = 7; hero.f[0x122] = 0.6f; hero.f[0x126] = 26.0f; hero.f[0x127] = 38.0f;
+            hero.f[0x128] = 18.0f; hero.f[0x137] = 4.07f; hero.uh[0x274] = 12; hero.f[0x11e] = 4.0f;
+            hero.f[0x136] = 4.0f;
+            rumble_start_id(20, 0);
+            hero.f[0x138] = 4.5f; hero.uh[0x275] = 100; hero.f[0x11d] = 0.038000003f; hero.uh[0x27b] = 31;
+            if (hero.f[0x61] < 0.40000004f && camera_setting != 2) {
+                initialize_moby_transform_history(hero.ptr[0x970], (char *)(hero.b + 0x1b90));
+                moby_trail_add((MobyTrail *)(hero.b + 0x1b90), 40, 3, 0.0f);
+                moby_trail_add((MobyTrail *)(hero.b + 0x1b90), 20, 5, 0.0f);
             }
-            D_001A4BE0.b[0x4fe] = 1;
+            hero.b[0x4fe] = 1;
         }
-        else if (D_001A4BE0.i[0x971] == 0xf) {
-            D_001A4BE0.f[0x11e] = 1.65f; D_001A4BE0.h[0x23e] = 7; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 50.0f;
-            D_001A4BE0.f[0x127] = 64.0f; D_001A4BE0.f[0x128] = 28.0f; D_001A4BE0.f[0x137] = 1.7f; D_001A4BE0.f[0x136] = 1.65f;
-            D_001A4BE0.uh[0x274] = 4; D_001A4BE0.f[0x138] = 4.5f; D_001A4BE0.uh[0x275] = 0x6c; D_001A4BE0.f[0x11d] = 0.06600001f;
-            D_001A4BE0.uh[0x27b] = 0x47; D_001A4BE0.uh[0xe8] = 0x3a; D_001A4BE0.b[0x46d] = 1;
-            if (D_00143950) D_001A4BE0.i[0x100] = 0x1c; else D_001A4BE0.i[0x100] = 0x1d;
-            D_001A4BE0.i[0x101] = D_001A4BE0.i[0x100] + 0x1e;
-            D_001A4BE0.f[0x102] = 29.0f;
-            D_001A4BE0.f[0x103] = 50.0f;
-            D_001A4BE0.u[0x104] = 0x48;
-            D_001A4BE0.ptr[0x105] = D_L19_001DBD98;
-            D_001A4BE0.b[0x4fe] = 1;
+        else if (hero.i[0x971] == 0xf) {
+            hero.f[0x11e] = 1.65f; hero.h[0x23e] = 7; hero.f[0x122] = 0.6f; hero.f[0x126] = 50.0f;
+            hero.f[0x127] = 64.0f; hero.f[0x128] = 28.0f; hero.f[0x137] = 1.7f; hero.f[0x136] = 1.65f;
+            hero.uh[0x274] = 4; hero.f[0x138] = 4.5f; hero.uh[0x275] = 0x6c; hero.f[0x11d] = 0.06600001f;
+            hero.uh[0x27b] = 0x47; hero.uh[0xe8] = 0x3a; hero.b[0x46d] = 1;
+            if (display_is_50hz) hero.i[0x100] = 0x1c; else hero.i[0x100] = 0x1d;
+            hero.i[0x101] = hero.i[0x100] + 0x1e;
+            hero.f[0x102] = 29.0f;
+            hero.f[0x103] = 50.0f;
+            hero.u[0x104] = 0x48;
+            hero.ptr[0x105] = D_L19_001DBD98;
+            hero.b[0x4fe] = 1;
 
         }
-        else if (D_001A4BE0.i[0x971] == 0xe) {
-            f32 ground_distance = D_001A4BE0.f[0xcf], v = 0.7f;
+        else if (hero.i[0x971] == 0xe) {
+            f32 ground_distance = hero.f[0xcf], v = 0.7f;
             if (ground_distance < 2.0f) v = (2.5f - ground_distance) * 0.5f + v;
-            D_001A4BE0.f[0x11e] = v; D_001A4BE0.h[0x23e] = -1; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 32.0f; D_001A4BE0.f[0x127] = 43.0f; D_001A4BE0.f[0x128] = 19.0f; D_001A4BE0.f[0x137] = v + 0.05f; D_001A4BE0.f[0x136] = v; D_001A4BE0.uh[0x274] = 12; D_001A4BE0.f[0x139] = 1.0f; D_001A4BE0.f[0x11d] = 0.095000006f; D_001A4BE0.uh[0x27b] = 0x19;
+            hero.f[0x11e] = v; hero.h[0x23e] = -1; hero.f[0x122] = 0.6f; hero.f[0x126] = 32.0f; hero.f[0x127] = 43.0f; hero.f[0x128] = 19.0f; hero.f[0x137] = v + 0.05f; hero.f[0x136] = v; hero.uh[0x274] = 12; hero.f[0x139] = 1.0f; hero.f[0x11d] = 0.095000006f; hero.uh[0x27b] = 0x19;
         }
-        else if (D_001A4BE0.i[0x971] == 0xb) {
-            D_001A4BE0.f[0x11e] = 3.2f; D_001A4BE0.h[0x23e] = 1; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 18.0f; D_001A4BE0.f[0x127] = 31.0f; D_001A4BE0.f[0x128] = 24.0f; D_001A4BE0.f[0x137] = 3.25f; D_001A4BE0.f[0x136] = 3.2f; D_001A4BE0.uh[0x274] = 12; D_001A4BE0.f[0x138] = 4.5f; D_001A4BE0.uh[0x27d] = 0x2a; D_001A4BE0.f[0x139] = 1.0f; D_001A4BE0.b[0x46f] = 1;
-            D_001A4BE0.f[0x125] = func_L01_004E93F8(8);
-            (*(u128_t *)(D_001A4BE0.b + 0x450) = *(u128_t *)(D_001A4BE0.b + 0x0));
-            D_001A4BE0.i[0x129] = func_L01_004FF610();
-            D_001A4BE0.f[0x124] = D_001A4BE0.f[0x68];
-            (*(u128_t *)(D_001A4BE0.b + 0x440) = *(u128_t *)(D_001A4BE0.b + 0x190));
-            if (D_001A4BE0.f[0x5d] > 0.030000001f) D_001A4BE0.f[0x12a] = D_001A4BE0.f[0x5d];
-            else D_001A4BE0.f[0x12a] = 0.0f;
-            D_001A4BE0.u[0x12b] = 0;
-            D_001A4BE0.b[0x4fc] = 1;
-            if ((D_001A4BE0.h[0xa1a] || (D_001A4BE0.i[0x5ac] == 1 && func_L01_004606E8(0x28, 2, 0, 0))) && D_001A4BE0.f[0xa0e] > 0.3f) {
-                func_L01_004EE850(0, D_001A4BE0.f[0x6c]);
+        else if (hero.i[0x971] == 0xb) {
+            hero.f[0x11e] = 3.2f; hero.h[0x23e] = 1; hero.f[0x122] = 0.6f; hero.f[0x126] = 18.0f; hero.f[0x127] = 31.0f; hero.f[0x128] = 24.0f; hero.f[0x137] = 3.25f; hero.f[0x136] = 3.2f; hero.uh[0x274] = 12; hero.f[0x138] = 4.5f; hero.uh[0x27d] = 0x2a; hero.f[0x139] = 1.0f; hero.b[0x46f] = 1;
+            hero.f[0x125] = hero_yaw_back(8);
+            (*(u128_t *)(hero.b + 0x450) = *(u128_t *)(hero.b + 0x0));
+            hero.i[0x129] = hero_strafe_side();
+            hero.f[0x124] = hero.f[0x68];
+            (*(u128_t *)(hero.b + 0x440) = *(u128_t *)(hero.b + 0x190));
+            if (hero.f[0x5d] > 0.030000001f) hero.f[0x12a] = hero.f[0x5d];
+            else hero.f[0x12a] = 0.0f;
+            hero.u[0x12b] = 0;
+            hero.b[0x4fc] = 1;
+            if ((hero.h[0xa1a] || (hero.i[0x5ac] == 1 && pad_pressed_within(0x28, 2, 0, 0))) && hero.f[0xa0e] > 0.3f) {
+                hero_stick_move(0, hero.f[0x6c]);
 
-                D_001A4BE0.f[0x124] = D_001A4BE0.f[0x68];
-                (*(u128_t *)(D_001A4BE0.b + 0x440) = *(u128_t *)(D_001A4BE0.b + 0x1420));
-                D_001A4BE0.f[0x12b] = 0.10000001f;
-                D_001A4BE0.b[0x4fd] = 1;
-            } else D_001A4BE0.b[0x4fd] = 0;
-            D_001A4BE0.b[0x4fe] = 1;
+                hero.f[0x124] = hero.f[0x68];
+                (*(u128_t *)(hero.b + 0x440) = *(u128_t *)(hero.b + 0x1420));
+                hero.f[0x12b] = 0.10000001f;
+                hero.b[0x4fd] = 1;
+            } else hero.b[0x4fd] = 0;
+            hero.b[0x4fe] = 1;
         }
-        if (D_001A4BE0.f[0x138] == 0.0f) D_001A4BE0.f[0x138] = D_001A4BE0.f[0x11e] * 1.5f;
+        if (hero.f[0x138] == 0.0f) hero.f[0x138] = hero.f[0x11e] * 1.5f;
         if (!animate) goto finish;
-        if (D_001A4BE0.i[0x971] == 0x7 || D_001A4BE0.i[0x971] == 0x69) func_L01_0050FB40(7, 1, -4.0f);
-        else if (D_001A4BE0.i[0x971] == 0x73) func_L01_0050FB40(7, 0, 4.0f);
-        else if (D_001A4BE0.i[0x971] == 0x86) func_L01_0050FB40(7, 0, 4.0f);
-        else if (D_001A4BE0.i[0x971] == 0x38) func_L01_0050FB40(0x3e, 0, 3.0f);
-        else if (D_001A4BE0.i[0x971] == 0x28) func_L01_0050FB40(0x48, 4, 4.0f);
-        else if (D_001A4BE0.i[0x971] == 0x29) {
+        if (hero.i[0x971] == 0x7 || hero.i[0x971] == 0x69) hero_anim_set(7, 1, -4.0f);
+        else if (hero.i[0x971] == 0x73) hero_anim_set(7, 0, 4.0f);
+        else if (hero.i[0x971] == 0x86) hero_anim_set(7, 0, 4.0f);
+        else if (hero.i[0x971] == 0x38) hero_anim_set(0x3e, 0, 3.0f);
+        else if (hero.i[0x971] == 0x28) hero_anim_set(0x48, 4, 4.0f);
+        else if (hero.i[0x971] == 0x29) {
             s32 turn_sequence = 0x1e;
-            if (func_0038DBA0(D_001A4BE0.f[0x26], func_0038D160(D_001A4BE0.f[0x15c] - D_001A4BE0.f[0x16c], D_001A4BE0.f[0x15d] - D_001A4BE0.f[0x16d])) > 1.5707964f) turn_sequence = 0x1f;
-            func_L01_0050FB40(turn_sequence, 0, 4.0f);
+            if (angle_between(hero.f[0x26], fast_atan2(hero.f[0x15c] - hero.f[0x16c], hero.f[0x15d] - hero.f[0x16d])) > 1.5707964f) turn_sequence = 0x1f;
+            hero_anim_set(turn_sequence, 0, 4.0f);
         }
-        else if (D_001A4BE0.i[0x971] == 0x9) {
-            anim_frame = (s32)D_001A4BE0.f[0x306];
+        else if (hero.i[0x971] == 0x9) {
+            anim_frame = (s32)hero.f[0x306];
             jump_sequence = 8;
-            if (func_L01_004DFE80(hero_moby[0x42]) == 4) jump_sequence = D_L19_001DBD78[anim_frame];
-            func_L01_0050FB40(jump_sequence, 0, 4.0f);
+            if (hero_sequence_passthrough(ratchet_moby[0x42]) == 4) jump_sequence = hero_jump_sequences_by_frame[anim_frame];
+            hero_anim_set(jump_sequence, 0, 4.0f);
         }
-        else if (D_001A4BE0.i[0x971] == 0x45) func_L01_0050FB40(0x16, 5, 4.0f);
-        else if (D_001A4BE0.i[0x971] == 0x54) func_L01_0050FB40(3, 5, 2.0f);
-        else if (D_001A4BE0.i[0x971] == 0xa) func_L01_0050FB40(0x12, 0, 4.0f);
-        else if (D_001A4BE0.i[0x971] == 0x10) {
-            if (D_001A4BE0.i[0x975] == 4 || (D_001A4BE0.i[0x974] == 4 && D_001A4BE0.i[0x6e] < 6)) {
-                func_L01_0050FB40(0x26, 0, 7.0f);
-                D_001A4BE0.uh[0x23e] += 2;
-            } else func_L01_0050FB40(0x26, 0, 4.0f);
+        else if (hero.i[0x971] == 0x45) hero_anim_set(0x16, 5, 4.0f);
+        else if (hero.i[0x971] == 0x54) hero_anim_set(3, 5, 2.0f);
+        else if (hero.i[0x971] == 0xa) hero_anim_set(0x12, 0, 4.0f);
+        else if (hero.i[0x971] == 0x10) {
+            if (hero.i[0x975] == 4 || (hero.i[0x974] == 4 && hero.i[0x6e] < 6)) {
+                hero_anim_set(0x26, 0, 7.0f);
+                hero.uh[0x23e] += 2;
+            } else hero_anim_set(0x26, 0, 4.0f);
         }
-        else if (D_001A4BE0.i[0x971] == 0x1b) func_L01_0050FB40(0x22, 2, 2.0f);
-        else if (D_001A4BE0.i[0x971] == 0x48) func_L01_0050FB40(9, 0, 3.0f);
-        else if (D_001A4BE0.i[0x971] == 0x11) func_L01_0050FB40(0x23, 2, 6.0f);
-        else if (D_001A4BE0.i[0x971] == 0xd) func_L01_0050FB40(0x11, 0, 4.0f);
-        else if (D_001A4BE0.i[0x971] == 0xe) { func_L01_0050FB40(0x16, 3, 6.0f); D_001A4BE0.f[0x300] = 0.96000004f; }
-        else if (D_001A4BE0.i[0x971] == 0xf) func_L01_0050FB40(0x15, 0, 4.0f);
-        else if (D_001A4BE0.i[0x971] == 0xb) {
-            s32 a = D_001A4BE0.i[0x129] + 0x1c;
-            if (D_001D545C_b[0xd]) {
+        else if (hero.i[0x971] == 0x1b) hero_anim_set(0x22, 2, 2.0f);
+        else if (hero.i[0x971] == 0x48) hero_anim_set(9, 0, 3.0f);
+        else if (hero.i[0x971] == 0x11) hero_anim_set(0x23, 2, 6.0f);
+        else if (hero.i[0x971] == 0xd) hero_anim_set(0x11, 0, 4.0f);
+        else if (hero.i[0x971] == 0xe) { hero_anim_set(0x16, 3, 6.0f); hero.f[0x300] = 0.96000004f; }
+        else if (hero.i[0x971] == 0xf) hero_anim_set(0x15, 0, 4.0f);
+        else if (hero.i[0x971] == 0xb) {
+            s32 a = hero.i[0x129] + 0x1c;
+            if (level_current_b[0xd]) {
                 if (a == 0x1c) a = 0x1d;
                 else if (a == 0x1d) a = 0x1c;
             }
-            if (D_001A4BE0.i[0x975] == 4) { func_L01_0050FB40(a, 1, 3.0f); D_001A4BE0.h[0x23e] = 1; }
-            else func_L01_0050FB40(a, 0, 4.0f);
+            if (hero.i[0x975] == 4) { hero_anim_set(a, 1, 3.0f); hero.h[0x23e] = 1; }
+            else hero_anim_set(a, 0, 4.0f);
         }
         goto finish;
     case 0x13: case 0x14: case 0x15: case 0x22: case 0x4d: case 0x88:
-        if (D_001A4BE0.h[0x1445] && D_001A4BE0.i[0x971] == 0x15) {
-            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x972] = old_substate; D_001A4BE0.i[0x6e] = D_001A4BE0.i[0x976];
+        if (hero.h[0x1445] && hero.i[0x971] == 0x15) {
+            hero.i[0x971] = hero.i[0x974]; hero.i[0x972] = old_substate; hero.i[0x6e] = hero.i[0x976];
             return 0;
         }
-        D_001A4BE0.i[0x973] = 6;
-        if (D_001A4BE0.i[0x5ac] == 2 && (u32)(D_001A4BE0.i[0x971] - 0x13) < 3) {
-            if (D_001A7C10[1].count < 0xFFFF) D_001A7C10[1].count++;
-            if (D_001A7C10[1].maximum < (D_001D4C38 * 5 + 2) / 6) D_001A7C10[1].maximum = (D_001D4C38 * 5 + 2) / 6;
-            D_001A7C10[1].levels = (D_001A7C10[1].levels | (1u << D_001D545C)) | 0x80000000u;
-            if (D_001A4BE0.i[0x48a] == 0x7f && func_L01_005119E0(-1)) func_L01_004F5AE8();
-            else func_L01_004F5810();
-            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x973] = D_001A4BE0.i[0x975];
+        hero.i[0x973] = 6;
+        if (hero.i[0x5ac] == 2 && (u32)(hero.i[0x971] - 0x13) < 3) {
+            if (usage_records[1].count < 0xFFFF) usage_records[1].count++;
+            if (usage_records[1].maximum < (play_time_ticks * 5 + 2) / 6) usage_records[1].maximum = (play_time_ticks * 5 + 2) / 6;
+            usage_records[1].levels = (usage_records[1].levels | (1u << level_current)) | 0x80000000u;
+            if (hero.i[0x48a] == 0x7f && ammo_get(-1)) whip_throw();
+            else wrench_throw();
+            hero.i[0x971] = hero.i[0x974]; hero.i[0x973] = hero.i[0x975];
             return 0;
         }
-        if (D_001A4BE0.i[0x48a] == 0x7f && !func_L01_005119E0(-1)) {
-            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x973] = D_001A4BE0.i[0x975];
+        if (hero.i[0x48a] == 0x7f && !ammo_get(-1)) {
+            hero.i[0x971] = hero.i[0x974]; hero.i[0x973] = hero.i[0x975];
             return 0;
         }
-        if (action != 0x88) D_001A4BE0.u[0xa03] = 0;
-        D_001A4BE0.f[0x2f5] = 1.0f; D_001A4BE0.i[0x2f2] = 0; D_001A4BE0.u[0x2f1] = 0; D_001A4BE0.uh[0x5ef] = 0;
-        switch (D_001A4BE0.i[0x971]) {
+        if (action != 0x88) hero.u[0xa03] = 0;
+        hero.f[0x2f5] = 1.0f; hero.i[0x2f2] = 0; hero.u[0x2f1] = 0; hero.uh[0x5ef] = 0;
+        switch (hero.i[0x971]) {
         case 0x14:
-            if (D_001A7C10[0].count < 0xFFFF) D_001A7C10[0].count++;
-            if (D_001A7C10[0].maximum < (D_001D4C38 * 5 + 2) / 6) D_001A7C10[0].maximum = (D_001D4C38 * 5 + 2) / 6;
-            D_001A7C10[0].levels = (D_001A7C10[0].levels | (1u << D_001D545C)) | 0x80000000u;
-            D_001A4BE0.u[0xa03] = 0x50; D_001A4BE0.h[0x5ee] = 4; D_001A4BE0.i[0x98c] = 0;
-            func_L01_004F2880(8.0f, 1.0471976f, -1.0f); D_001A4BE0.u[0x2f8] = 0;
+            if (usage_records[0].count < 0xFFFF) usage_records[0].count++;
+            if (usage_records[0].maximum < (play_time_ticks * 5 + 2) / 6) usage_records[0].maximum = (play_time_ticks * 5 + 2) / 6;
+            usage_records[0].levels = (usage_records[0].levels | (1u << level_current)) | 0x80000000u;
+            hero.u[0xa03] = 0x50; hero.h[0x5ee] = 4; hero.i[0x98c] = 0;
+            hero_auto_aim(8.0f, 1.0471976f, -1.0f); hero.u[0x2f8] = 0;
             if (animate) {
-                throw_blend = D_001A4BE0.i[0x974] == 0xb && D_001A4BE0.i[0x976] < 35 ? 14 : 9;
-                func_L01_005118D0(-1, 1);
+                throw_blend = hero.i[0x974] == 0xb && hero.i[0x976] < 35 ? 14 : 9;
+                ammo_use(-1, 1);
                 D_L19_001DD91C = 1;
-                func_L01_0050FB40(0x28, 4, (f32)throw_blend);
-                throw_item = func_L01_004E9200(0);
-                if (func_L01_004EDFA8((u8 *)throw_item)) func_003C3A10((u8 *)throw_item, 10, 4, throw_blend + 2);
+                hero_anim_set(0x28, 4, (f32)throw_blend);
+                throw_item = hero_item_moby_in_slot(0);
+                if (moby_is_wrench((u8 *)throw_item)) moby_anim_blend((u8 *)throw_item, 10, 4, throw_blend + 2);
             }
             goto finish;
         case 0x15:
-            if (D_001A7C10[1].count < 0xFFFF) D_001A7C10[1].count++;
-            if (D_001A7C10[1].maximum < (D_001D4C38 * 5 + 2) / 6) D_001A7C10[1].maximum = (D_001D4C38 * 5 + 2) / 6;
-            D_001A7C10[1].levels = (D_001A7C10[1].levels | (1u << D_001D545C)) | 0x80000000u;
-            D_001A4BE0.h[0x5ee] = 3; D_001A4BE0.i[0x98c] = 0;
-            func_L01_004F2880(14.0f, 0.5235988f, -1.0f);
-            D_001A4BE0.u[0x2fb] = D_001A4BE0.u[0x2fb] == 0;
-            if (D_001A4BE0.h[0xa1a] || (D_001A4BE0.i[0x5ac] == 1 && func_L01_004606E8(0x28, 2, 0, 0))) {
-                D_001A4BE0.i[0x2f2] = 1; D_001A4BE0.f[0x2f3] = D_001A4BE0.f[0x26];
+            if (usage_records[1].count < 0xFFFF) usage_records[1].count++;
+            if (usage_records[1].maximum < (play_time_ticks * 5 + 2) / 6) usage_records[1].maximum = (play_time_ticks * 5 + 2) / 6;
+            usage_records[1].levels = (usage_records[1].levels | (1u << level_current)) | 0x80000000u;
+            hero.h[0x5ee] = 3; hero.i[0x98c] = 0;
+            hero_auto_aim(14.0f, 0.5235988f, -1.0f);
+            hero.u[0x2fb] = hero.u[0x2fb] == 0;
+            if (hero.h[0xa1a] || (hero.i[0x5ac] == 1 && pad_pressed_within(0x28, 2, 0, 0))) {
+                hero.i[0x2f2] = 1; hero.f[0x2f3] = hero.f[0x26];
             }
             if (animate) {
-                blend_frames_15 = D_001A4BE0.ptr[0x970][0x43] == 0x1A ? 2 : 4;
-                if (D_001A4BE0.i[0x974] == 0x1) blend_frames_15 = 14;
-                func_L01_0050FB40(0x1A, 0, (f32)blend_frames_15); func_L01_0050FE88(6, 21);
+                blend_frames_15 = hero.ptr[0x970][0x43] == 0x1A ? 2 : 4;
+                if (hero.i[0x974] == 0x1) blend_frames_15 = 14;
+                hero_anim_set(0x1A, 0, (f32)blend_frames_15); hero_queue_sequence(6, 21);
             }
             goto finish;
         case 0x88:
-            D_001A4BE0.h[0x5ee] = 3;
+            hero.h[0x5ee] = 3;
             if (animate) {
-                blend_frames_88 = D_001A4BE0.ptr[0x970][0x43] == 0x1A ? 2 : 8;
-                if (D_001A4BE0.i[0x974] == 0x1) blend_frames_88 = 14;
-                func_L01_0050FB40(0x1A, 0, (f32)blend_frames_88);
+                blend_frames_88 = hero.ptr[0x970][0x43] == 0x1A ? 2 : 8;
+                if (hero.i[0x974] == 0x1) blend_frames_88 = 14;
+                hero_anim_set(0x1A, 0, (f32)blend_frames_88);
             }
             goto finish;
         case 0x13:
         {
-        s32 *combo_row = D_L19_002F8BD0[D_001A4BE0.h[0x5ee]];
-        D_001A4BE0.i[0x98c] = 0; combo_step = 0;
-        if ((D_001A4BE0.i[0x974] == 0x13 && (f32)combo_row[2] > D_001A4BE0.f[0x306]) ||
-            (D_001A4BE0.i[0x977] == 0x13 && D_001A4BE0.i[0x6e] + D_001A4BE0.i[0x976] < 22)) combo_step = (combo_row[1] + 1) % 3;
+        s32 *combo_row = hero_attack_table[hero.h[0x5ee]];
+        hero.i[0x98c] = 0; combo_step = 0;
+        if ((hero.i[0x974] == 0x13 && (f32)combo_row[2] > hero.f[0x306]) ||
+            (hero.i[0x977] == 0x13 && hero.i[0x6e] + hero.i[0x976] < 22)) combo_step = (combo_row[1] + 1) % 3;
         }
-        D_001A4BE0.h[0x5ee] = combo_step;
-        func_L01_004F2880(5.0f, 0.7853982f, 0.7853982f);
+        hero.h[0x5ee] = combo_step;
+        hero_auto_aim(5.0f, 0.7853982f, 0.7853982f);
         if (animate) {
             start_keyframe = 0;
-            if (combo_step == 0) { func_L01_005118D0(-1, 1); combo_blend = 4; D_L19_001DD91C = 1; }
-            else if (combo_step == 1) { func_L01_005118D0(-1, 1); start_keyframe = 2; D_L19_001DD91C = 1; combo_blend = 6; }
-            else { func_L01_005118D0(-1, 1); start_keyframe = 4; D_L19_001DD91C = 1; combo_blend = 6; }
-            if (D_001A4BE0.i[0x2f2] && combo_step < 2) {
-                if (D_001A4BE0.b[0x25f4]) turn_angle = func_L01_004F4E20((D_001A4BE0.b + 0xba0), 0);
-                else turn_angle = func_0038DBA0(D_001A4BE0.f[0x2f3], D_001A4BE0.f[0x26]);
+            if (combo_step == 0) { ammo_use(-1, 1); combo_blend = 4; D_L19_001DD91C = 1; }
+            else if (combo_step == 1) { ammo_use(-1, 1); start_keyframe = 2; D_L19_001DD91C = 1; combo_blend = 6; }
+            else { ammo_use(-1, 1); start_keyframe = 4; D_L19_001DD91C = 1; combo_blend = 6; }
+            if (hero.i[0x2f2] && combo_step < 2) {
+                if (hero.b[0x25f4]) turn_angle = hero_frame_yaw((hero.b + 0xba0), 0);
+                else turn_angle = angle_between(hero.f[0x2f3], hero.f[0x26]);
                 combo_blend += (s32)(turn_angle * 1.5f);
             }
             start_keyframe /= 2;
-            func_L01_0050FB40(combo_step + 0x17, start_keyframe, (f32)combo_blend);
-            combo_item = func_L01_004E9200(0);
-            if (func_L01_004EDFA8((u8 *)combo_item)) func_L01_00444F38((u8 *)combo_item, combo_step + 3, start_keyframe, combo_blend, 0x10);
+            hero_anim_set(combo_step + 0x17, start_keyframe, (f32)combo_blend);
+            combo_item = hero_item_moby_in_slot(0);
+            if (moby_is_wrench((u8 *)combo_item)) moby_anim_blend_flags((u8 *)combo_item, combo_step + 3, start_keyframe, combo_blend, 0x10);
         }
         goto finish;
         case 0x4d: {
             s32 combo_step_4d;
-            s32 *combo_row_4d = D_L19_002F8BD0[D_001A4BE0.h[0x5ee]];
+            s32 *combo_row_4d = hero_attack_table[hero.h[0x5ee]];
             combo_step_4d = 0;
-            if ((D_001A4BE0.i[0x975] == 0x6 || (D_001A4BE0.i[0x978] == 0x6 && (u32)(D_001A4BE0.ptr[0x970][0x43] - 15) < 2)) &&
-                combo_row_4d[0] == 0 && (f32)combo_row_4d[2] > D_001A4BE0.f[0x306]) combo_step_4d = (combo_row_4d[1] + 1) % 2;
-            D_001A4BE0.h[0x5ee] = combo_step_4d + 7;
-            func_L01_004F2880(5.0f, 0.7853982f, 0.7853982f);
-            if (animate) func_L01_0050FB40(combo_step_4d + 0xF, 2, 3.0f);
+            if ((hero.i[0x975] == 0x6 || (hero.i[0x978] == 0x6 && (u32)(hero.ptr[0x970][0x43] - 15) < 2)) &&
+                combo_row_4d[0] == 0 && (f32)combo_row_4d[2] > hero.f[0x306]) combo_step_4d = (combo_row_4d[1] + 1) % 2;
+            hero.h[0x5ee] = combo_step_4d + 7;
+            hero_auto_aim(5.0f, 0.7853982f, 0.7853982f);
+            if (animate) hero_anim_set(combo_step_4d + 0xF, 2, 3.0f);
             goto finish; }
         case 0x22:
-            if (animate) func_L01_0050FB40(0x29, 7, 7.0f);
+            if (animate) hero_anim_set(0x29, 7, 7.0f);
             goto finish;
         }
         goto finish;
     case 0x72:
-        D_001A4BE0.i[0x973] = 6; D_001A4BE0.uh[0x5ef] = 0;
-        if (D_001A4BE0.i[0x974] == 0x72) D_001A4BE0.h[0x5ee] = D_L19_002F8BD0[D_001A4BE0.h[0x5ee]][1] == 0 ? 6 : 5;
-        else D_001A4BE0.h[0x5ee] = 5;
+        hero.i[0x973] = 6; hero.uh[0x5ef] = 0;
+        if (hero.i[0x974] == 0x72) hero.h[0x5ee] = hero_attack_table[hero.h[0x5ee]][1] == 0 ? 6 : 5;
+        else hero.h[0x5ee] = 5;
         {
-            s32 combo_step_72 = D_L19_002F8BD0[D_001A4BE0.h[0x5ee]][1];
+            s32 combo_step_72 = hero_attack_table[hero.h[0x5ee]][1];
             s32 keyframe_72;
             u32 item_moby;
             if (!animate) goto finish;
             keyframe_72 = combo_step_72 == 0;
-            func_L01_0050FB40(combo_step_72 + 0x17, keyframe_72, 4.0f);
-            item_moby = func_L01_004E9200(0);
-            if (func_L01_004EDFA8((u8 *)item_moby)) func_003C3A10((u8 *)item_moby, combo_step_72 + 0xC, keyframe_72, 4);
+            hero_anim_set(combo_step_72 + 0x17, keyframe_72, 4.0f);
+            item_moby = hero_item_moby_in_slot(0);
+            if (moby_is_wrench((u8 *)item_moby)) moby_anim_blend((u8 *)item_moby, combo_step_72 + 0xC, keyframe_72, 4);
         }
         goto finish;
     case 0x2a:
-        D_001A4BE0.i[0x973] = 15; D_001A4BE0.uh[0x5ef] = 0;
-        if (D_001A4BE0.i[0x974] == 0x2a) D_001A4BE0.h[0x5ee] = D_001A4BE0.h[0x5ee] == 0; else D_001A4BE0.h[0x5ee] = 0;
+        hero.i[0x973] = 15; hero.uh[0x5ef] = 0;
+        if (hero.i[0x974] == 0x2a) hero.h[0x5ee] = hero.h[0x5ee] == 0; else hero.h[0x5ee] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(D_001A4BE0.h[0x5ee] + 0x46, 0, 3.0f);
+        hero_anim_set(hero.h[0x5ee] + 0x46, 0, 3.0f);
         {
-            u32 item_moby = func_L01_004E9200(0);
-            if (func_L01_004EDFA8((u8 *)item_moby)) func_003C3A10((u8 *)item_moby, D_001A4BE0.h[0x5ee] + 0xC, 0, 3);
+            u32 item_moby = hero_item_moby_in_slot(0);
+            if (moby_is_wrench((u8 *)item_moby)) moby_anim_blend((u8 *)item_moby, hero.h[0x5ee] + 0xC, 0, 3);
         }
         goto finish;
     case 0x7c:
-        D_001A4BE0.i[0x973] = 10; D_001A4BE0.u[0xa03] = 0;
-        D_001A4BE0.f[0x2f4] = func_0038DAB8(D_001A4BE0.f[0x26], 3.1415927f);
-        func_0038CE20((D_001A4BE0.b + 0xbb0), (D_001A4BE0.b + 0x0), -1.0f); D_001A4BE0.f[0x6d] = 0.18f;
+        hero.i[0x973] = 10; hero.u[0xa03] = 0;
+        hero.f[0x2f4] = angle_add(hero.f[0x26], 3.1415927f);
+        vec_scale((hero.b + 0xbb0), (hero.b + 0x0), -1.0f); hero.f[0x6d] = 0.18f;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x27, 5, 7.0f); goto finish;
+        hero_anim_set(0x27, 5, 7.0f); goto finish;
     case 0x16:
-        D_001A4BE0.u[0xa03] = 0; D_001A4BE0.i[0x973] = 7;
-        func_L01_004F1190(0.5f); func_L01_003F1F20(18, 0);
-        D_001A4BE0.uh[0x107] = 0x25; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); func_003C4BB0((f32 *)(D_001A4BE0.b + 0xf0), 0.14000002f);
-        damage_state_16 = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
-        if (damage_state_16) func_L01_004DFEA0((s32)(*(f32 *)(damage_state_16 + 0x2C)));
-        else func_L01_004DFEA0(1);
-        D_001A4BE0.uh[0xee] = 64;
+        hero.u[0xa03] = 0; hero.i[0x973] = 7;
+        hero_scale_velocity(0.5f); rumble_start_id(18, 0);
+        hero.uh[0x107] = 0x25; (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x120)); vec_clamp_length((f32 *)(hero.b + 0xf0), 0.14000002f);
+        damage_state_16 = damage_queue_get(hero.ptr[0x970], 1, 0);
+        if (damage_state_16) hero_damage((s32)(*(f32 *)(damage_state_16 + 0x2C)));
+        else hero_damage(1);
+        hero.uh[0xee] = 64;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x10, 3, -3.0f);
-        *(f32 *)(D_001A4BE0.ptr[0x970] + 0x44) = D_L19_002F8D60[D_001A4BE0.i[0x304]][D_001A4BE0.i[0x305]++];
+        hero_anim_set(0x10, 3, -3.0f);
+        *(f32 *)(hero.ptr[0x970] + 0x44) = D_L19_002F8D60[hero.i[0x304]][hero.i[0x305]++];
         goto finish;
     case 0x91:
-        D_001A4BE0.i[0x973] = 7; D_001A4BE0.u[0xa03] = 0; func_L01_004F1190(0.5f);
-        D_001A4BE0.b[0x25ed] = 1; func_L01_003F1F20(18, 0);
-        damage_state_91 = func_L01_00447490(D_001A4BE0.ptr[0x970], 8, 0);
-        if (damage_state_91) func_L01_004DFEA0((s32)(*(f32 *)(damage_state_91 + 0x2C)));
-        else func_L01_004DFEA0(1);
-        D_001A4BE0.uh[0xee] = 64;
+        hero.i[0x973] = 7; hero.u[0xa03] = 0; hero_scale_velocity(0.5f);
+        hero.b[0x25ed] = 1; rumble_start_id(18, 0);
+        damage_state_91 = damage_queue_get(hero.ptr[0x970], 8, 0);
+        if (damage_state_91) hero_damage((s32)(*(f32 *)(damage_state_91 + 0x2C)));
+        else hero_damage(1);
+        hero.uh[0xee] = 64;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x74, 1, -3.0f);
-        *(f32 *)(D_001A4BE0.ptr[0x970] + 0x44) = D_L19_002F8D60[D_001A4BE0.i[0x304]][D_001A4BE0.i[0x305]++];
+        hero_anim_set(0x74, 1, -3.0f);
+        *(f32 *)(hero.ptr[0x970] + 0x44) = D_L19_002F8D60[hero.i[0x304]][hero.i[0x305]++];
         goto finish;
     case 0x7e:
-        D_001A4BE0.i[0x973] = 20; D_001A4BE0.f[0xd5] = D_001A4BE0.f[0xce]; D_001A4BE0.uh[0xf8] = 10000;
-        D_001A4BE0.i[0xa14] = 0; D_001A4BE0.u[0xa03] = 0; func_L01_004F4E70(7, 0);
+        hero.i[0x973] = 20; hero.f[0xd5] = hero.f[0xce]; hero.uh[0xf8] = 10000;
+        hero.i[0xa14] = 0; hero.u[0xa03] = 0; hero_play_sound(7, 0);
         if (!animate) goto finish;
-        func_L01_0050FB40(0x58, 0, 7.0f); goto finish;
+        hero_anim_set(0x58, 0, 7.0f); goto finish;
     case 0x7f:
-        D_001A4BE0.i[0x973] = 20; D_001A4BE0.uh[0xf8] = 10000; D_001A4BE0.f[0xd5] = D_001A4BE0.f[0xce];
-        D_001A4BE0.u[0xa03] = 0; D_001A4BE0.i[0xa14] = 0;
-        *(u128_t *)(D_001A4BE0.ptr[0x2fe] + 0x10) = *(u128_t *)(D_001A4BE0.b + 0x80);
-        func_003A52A0(7, 0, D_001A4BE0.ptr[0x2fe]);
+        hero.i[0x973] = 20; hero.uh[0xf8] = 10000; hero.f[0xd5] = hero.f[0xce];
+        hero.u[0xa03] = 0; hero.i[0xa14] = 0;
+        *(u128_t *)(hero.ptr[0x2fe] + 0x10) = *(u128_t *)(hero.b + 0x80);
+        moby_play_sound(7, 0, hero.ptr[0x2fe]);
         if (!animate) goto finish;
-        func_L01_0050FB40(0x11, 0, 7.0f); goto finish;
+        hero_anim_set(0x11, 0, 7.0f); goto finish;
     case 0x3f:
-        D_001A4BE0.i[0x973] = 0; D_001A4BE0.u[0xa03] = 0;
-        if (D_001A4BE0.b[0x147c] && D_001A4BE0.h[0x1b6] == 0) { func_L19_004F32A0(0x4e, 1); return 0; }
+        hero.i[0x973] = 0; hero.u[0xa03] = 0;
+        if (hero.b[0x147c] && hero.h[0x1b6] == 0) { hero_change_state_thran(0x4e, 1); return 0; }
         if (!animate) goto finish;
-        func_L01_0050FB40(func_L01_004DFDB0(0), 0, 7.0f); goto finish;
+        hero_anim_set(hero_idle_sequence(0), 0, 7.0f); goto finish;
     case 0x4b:
-        D_001A4BE0.i[0x973] = 5; D_001A4BE0.u[0xa03] = 0;
-        if (D_001A4BE0.f[0x5c] > 0.09f) func_L01_004F1190(0.09f / D_001A4BE0.f[0x5c]);
-        (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x110));
+        hero.i[0x973] = 5; hero.u[0xa03] = 0;
+        if (hero.f[0x5c] > 0.09f) hero_scale_velocity(0.09f / hero.f[0x5c]);
+        (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x110));
         if (!animate) goto finish;
-        func_L01_0050FB40(14, 0, 10.0f); goto finish;
+        hero_anim_set(14, 0, 10.0f); goto finish;
     case 0x4f:
-        D_001A4BE0.i[0x973] = 0; D_001A4BE0.u[0xa03] = 0; qzero(D_001A4BE0.b + 0xf0);
+        hero.i[0x973] = 0; hero.u[0xa03] = 0; qzero(hero.b + 0xf0);
         if (!animate) goto finish;
-        func_L01_0050FB40(0x20, 2, 3.0f); goto finish;
+        hero_anim_set(0x20, 2, 3.0f); goto finish;
     case 0x41:
-        D_001A4BE0.i[0x973] = 2; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); D_001A4BE0.f[0x281] = 0.0028000001f; D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 2; (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x120)); hero.f[0x281] = 0.0028000001f; hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(4, 0, 7.0f); goto finish;
+        hero_anim_set(4, 0, 7.0f); goto finish;
     case 0x44:
-        D_001A4BE0.i[0x973] = 2; D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 2; hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(4, 0, 7.0f); goto finish;
+        hero_anim_set(4, 0, 7.0f); goto finish;
     case 0x4e:
-        D_001A4BE0.i[0x973] = 2; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 2; (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x120)); hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(4, 0, 10.0f); goto finish;
+        hero_anim_set(4, 0, 10.0f); goto finish;
     case 0x42:
-        D_001A4BE0.i[0x973] = 7; D_001A4BE0.u[0xa03] = 0;
-        func_L01_004F1190(0.5f);
-        (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); func_003C4BB0((f32 *)(D_001A4BE0.b + 0xf0), 0.10000001f);
-        damage_launch = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
-        if (damage_launch) func_L01_004DFEA0((s32)(*(f32 *)(damage_launch + 0x2C)));
-        else func_L01_004DFEA0(1);
-        D_001A4BE0.uh[0x107] = 0x25;
-        if (D_001A4BE0.i[0xa14] <= 0) { func_L19_004F32A0(0x43, 1); func_L01_003F1F20(18, 0); return 0; }
-        func_L01_003F1F20(18, 0);
-        D_001A4BE0.uh[0xee] = 0x2a;
+        hero.i[0x973] = 7; hero.u[0xa03] = 0;
+        hero_scale_velocity(0.5f);
+        (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x120)); vec_clamp_length((f32 *)(hero.b + 0xf0), 0.10000001f);
+        damage_launch = damage_queue_get(hero.ptr[0x970], 1, 0);
+        if (damage_launch) hero_damage((s32)(*(f32 *)(damage_launch + 0x2C)));
+        else hero_damage(1);
+        hero.uh[0x107] = 0x25;
+        if (hero.i[0xa14] <= 0) { hero_change_state_thran(0x43, 1); rumble_start_id(18, 0); return 0; }
+        rumble_start_id(18, 0);
+        hero.uh[0xee] = 0x2a;
         if (!animate) goto finish;
-        func_L01_0050FB40(6, 3, -3.0f);
-        *(f32 *)(D_001A4BE0.ptr[0x970] + 0x44) = D_L19_002F8D60[D_001A4BE0.i[0x304]][D_001A4BE0.i[0x305]++];
+        hero_anim_set(6, 3, -3.0f);
+        *(f32 *)(hero.ptr[0x970] + 0x44) = D_L19_002F8D60[hero.i[0x304]][hero.i[0x305]++];
         goto finish;
     case 0x40:
-        if (D_001A4BE0.b[0x147c] && D_001A4BE0.h[0x1b6] == 0) { func_L19_004F32A0(0x4e, 1); return 0; }
-        D_001A4BE0.i[0x973] = 1; D_001A4BE0.u[0xa03] = 0;
-        D_001A4BE0.f[0x6d] = func_0038CED8((D_001A4BE0.b + 0x120));
-        if (D_001A4BE0.i[0x974] == 0x3) D_001A4BE0.u[0x6d] = 0;
-        if (D_001A4BE0.i[0x975] == 0x0) D_001A4BE0.f[0x6d] = func_0038CED8((D_001A4BE0.b + 0x160));
-        D_001A4BE0.b[0x3ec] = 0; D_001A4BE0.b[0x3ef] = 0;
+        if (hero.b[0x147c] && hero.h[0x1b6] == 0) { hero_change_state_thran(0x4e, 1); return 0; }
+        hero.i[0x973] = 1; hero.u[0xa03] = 0;
+        hero.f[0x6d] = vec_length_xy((hero.b + 0x120));
+        if (hero.i[0x974] == 0x3) hero.u[0x6d] = 0;
+        if (hero.i[0x975] == 0x0) hero.f[0x6d] = vec_length_xy((hero.b + 0x160));
+        hero.b[0x3ec] = 0; hero.b[0x3ef] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x19, 0, 7.0f); goto finish;
+        hero_anim_set(0x19, 0, 7.0f); goto finish;
     case 0x43:
-        D_001A4BE0.i[0x973] = 20; (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120)); D_001A4BE0.i[0xa14] = 0; D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 20; (*(u128_t *)(hero.b + 0x160) = *(u128_t *)(hero.b + 0x120)); hero.i[0xa14] = 0; hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(5, 2, 3.0f); goto finish;
+        hero_anim_set(5, 2, 3.0f); goto finish;
     case 0x46:
-        D_001A4BE0.i[0x973] = 3; D_001A4BE0.u[0xa03] = 13;
-        D_001A4BE0.f[0x14b] = 0.0048f; D_001A4BE0.f[0x14c] = D_001A4BE0.f[0x22];
-        if (D_001A4BE0.i[0x975] == 0x4) { D_001A4BE0.f[0x14b] = D_001A4BE0.f[0x13c]; D_001A4BE0.f[0x14c] = D_001A4BE0.f[0x118]; }
+        hero.i[0x973] = 3; hero.u[0xa03] = 13;
+        hero.f[0x14b] = 0.0048f; hero.f[0x14c] = hero.f[0x22];
+        if (hero.i[0x975] == 0x4) { hero.f[0x14b] = hero.f[0x13c]; hero.f[0x14c] = hero.f[0x118]; }
         if (!animate) goto finish;
-        func_L01_0050FB40(8, 14, 6.0f); goto finish;
+        hero_anim_set(8, 14, 6.0f); goto finish;
     case 0x47:
-        D_001A4BE0.i[0x973] = 3; D_001A4BE0.u[0xa03] = 13;
+        hero.i[0x973] = 3; hero.u[0xa03] = 13;
         if (!animate) goto finish;
-        func_L01_0050FB40(10, 0, 5.0f); goto finish;
+        hero_anim_set(10, 0, 5.0f); goto finish;
     case 0x49:
-        D_001A4BE0.i[0x973] = 3; D_001A4BE0.u[0xa03] = 13;
+        hero.i[0x973] = 3; hero.u[0xa03] = 13;
         if (!animate) goto finish;
-        func_L01_0050FB40(11, 0, 5.0f); goto finish;
+        hero_anim_set(11, 0, 5.0f); goto finish;
     case 0x4a:
-        D_001A4BE0.i[0x973] = 3; D_001A4BE0.u[0xa03] = 13;
+        hero.i[0x973] = 3; hero.u[0xa03] = 13;
         if (!animate) goto finish;
-        func_L01_0050FB40(12, 0, 5.0f); goto finish;
+        hero_anim_set(12, 0, 5.0f); goto finish;
     case 0x51:
-        D_001A4BE0.i[0x973] = 0; D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 0; hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(1, 0, 12.0f); goto finish;
+        hero_anim_set(1, 0, 12.0f); goto finish;
     case 0x59:
-        D_001A4BE0.i[0x973] = 0; D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 0; hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x12, 0, 6.0f); func_L01_0050FE88(12, 19); goto finish;
+        hero_anim_set(0x12, 0, 6.0f); hero_queue_sequence(12, 19); goto finish;
     case 0x57:
-        D_001A4BE0.i[0x973] = 2; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 2; (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x120)); hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x15, 0, 10.0f); goto finish;
+        hero_anim_set(0x15, 0, 10.0f); goto finish;
     case 0x58:
-        D_001A4BE0.i[0x973] = 9; qzero(D_001A4BE0.b + 0xf0); D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 9; qzero(hero.b + 0xf0); hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(1, 0, 6.0f); goto finish;
+        hero_anim_set(1, 0, 6.0f); goto finish;
     case 0x53:
-        D_001A4BE0.i[0x973] = 2; D_001A4BE0.u[0xa03] = 0; D_001A4BE0.f[0x280] = 0.0088f; D_001A4BE0.f[0x281] = 0.0028000001f;
-        (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120));
+        hero.i[0x973] = 2; hero.u[0xa03] = 0; hero.f[0x280] = 0.0088f; hero.f[0x281] = 0.0028000001f;
+        (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x120));
         if (!animate) goto finish;
-        func_L01_0050FB40(0x15, 0, 6.0f); goto finish;
+        hero_anim_set(0x15, 0, 6.0f); goto finish;
     case 0x52:
-        D_001A4BE0.i[0x973] = 1; D_001A4BE0.u[0xa03] = 0;
-        D_001A4BE0.f[0x6d] = func_0038CED8((D_001A4BE0.b + 0x120));
-        if (D_001A4BE0.f[0x6d] > 0.10000001f) D_001A4BE0.f[0x6d] = 0.10000001f;
-        D_001A4BE0.b[0x3ec] = 0;
+        hero.i[0x973] = 1; hero.u[0xa03] = 0;
+        hero.f[0x6d] = vec_length_xy((hero.b + 0x120));
+        if (hero.f[0x6d] > 0.10000001f) hero.f[0x6d] = 0.10000001f;
+        hero.b[0x3ec] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(5, 0, 7.0f); goto finish;
+        hero_anim_set(5, 0, 7.0f); goto finish;
     case 0x56:
-        D_001A4BE0.i[0x973] = 20; (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120)); D_001A4BE0.u[0xa03] = 0;
+        hero.i[0x973] = 20; (*(u128_t *)(hero.b + 0x160) = *(u128_t *)(hero.b + 0x120)); hero.u[0xa03] = 0;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x14, 0, 10.0f); goto finish;
+        hero_anim_set(0x14, 0, 10.0f); goto finish;
     case 0x55:
-        D_001A4BE0.i[0x973] = 7; D_001A4BE0.u[0xa03] = 0;
-        func_L01_004F1190(0.5f);
-        (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); func_003C4BB0((f32 *)(D_001A4BE0.b + 0xf0), 0.10000001f);
-        damage_knock = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
-        if (damage_knock) func_L01_004DFEA0((s32)(*(f32 *)(damage_knock + 0x2C)));
-        else func_L01_004DFEA0(1);
-        D_001A4BE0.uh[0xee] = 64;
+        hero.i[0x973] = 7; hero.u[0xa03] = 0;
+        hero_scale_velocity(0.5f);
+        (*(u128_t *)(hero.b + 0xf0) = *(u128_t *)(hero.b + 0x120)); vec_clamp_length((f32 *)(hero.b + 0xf0), 0.10000001f);
+        damage_knock = damage_queue_get(hero.ptr[0x970], 1, 0);
+        if (damage_knock) hero_damage((s32)(*(f32 *)(damage_knock + 0x2C)));
+        else hero_damage(1);
+        hero.uh[0xee] = 64;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x13, 3, -3.0f);
-        *(f32 *)(D_001A4BE0.ptr[0x970] + 0x44) = D_L19_002F8D60[D_001A4BE0.i[0x304]][D_001A4BE0.i[0x305]++];
+        hero_anim_set(0x13, 3, -3.0f);
+        *(f32 *)(hero.ptr[0x970] + 0x44) = D_L19_002F8D60[hero.i[0x304]][hero.i[0x305]++];
         goto finish;
     case 0x3e:
-        D_001A4BE0.i[0x973] = 15; D_001A4BE0.u[0xa03] = 0;
-        if (!D_001A4BE0.i[0x178]) {
-            if (D_001A4BE0.ptr[0x199]) { func_L01_004DFEA0((s32)(*(f32 *)(D_001A4BE0.ptr[0x199] + 0x2C))); D_001A4BE0.ptr[0x199] = 0; }
-            else func_L01_004DFEA0(1);
+        hero.i[0x973] = 15; hero.u[0xa03] = 0;
+        if (!hero.i[0x178]) {
+            if (hero.ptr[0x199]) { hero_damage((s32)(*(f32 *)(hero.ptr[0x199] + 0x2C))); hero.ptr[0x199] = 0; }
+            else hero_damage(1);
         }
-        func_L01_004F4E70(20, 0);
-        if (D_001A4BE0.i[0xa14] < 1) {
-            knock_yaw = func_0038DAB8(func_0038D160(D_001A4BE0.f[0x3c], D_001A4BE0.f[0x3d]), 3.1415927f);
-            knock_yaw = func_0038DAB8(knock_yaw, func_L01_00443A18(0.5235988f, 0.61086524f));
-            D_001A4BE0.f[0x48] = func_0038D098(knock_yaw) * (D_001A4BE0.f[0x179] * 0.7f);
-            D_001A4BE0.f[0x49] = func_0038D0B0(knock_yaw) * (D_001A4BE0.f[0x179] * 0.7f); D_001A4BE0.f[0x4a] = 0.09f;
-            if (D_001A4BE0.i[0x178] > 12 && D_001A4BE0.i[0xa14] < 2) D_001A4BE0.i[0xa14] = 2;
-            D_001A4BE0.ptr[0x970][0xA8] = 255; func_L19_004F32A0(0x16, 1); D_001A4BE0.uh[0xfa] = 0x7d; D_001A4BE0.uh[0xe8] = 0x3a;
+        hero_play_sound(20, 0);
+        if (hero.i[0xa14] < 1) {
+            knock_yaw = angle_add(fast_atan2(hero.f[0x3c], hero.f[0x3d]), 3.1415927f);
+            knock_yaw = angle_add(knock_yaw, rand_range_signed(0.5235988f, 0.61086524f));
+            hero.f[0x48] = fast_cos(knock_yaw) * (hero.f[0x179] * 0.7f);
+            hero.f[0x49] = fast_sin(knock_yaw) * (hero.f[0x179] * 0.7f); hero.f[0x4a] = 0.09f;
+            if (hero.i[0x178] > 12 && hero.i[0xa14] < 2) hero.i[0xa14] = 2;
+            hero.ptr[0x970][0xA8] = 255; hero_change_state_thran(0x16, 1); hero.uh[0xfa] = 0x7d; hero.uh[0xe8] = 0x3a;
             return 0;
         }
-        D_001A4BE0.uh[0xee] = 64; D_001A4BE0.f[0x18f] = 0.050000004f;
-        if (D_001A4BE0.f[0x188] > 0.050000004f) D_001A4BE0.f[0x188] = 0.050000004f;
-        qzero(D_001A4BE0.b + 0xf0); D_001A4BE0.u[0x185] = 0; qzero(D_001A4BE0.b + 0x110);
-        D_001A4BE0.f[0x3e] = 0.22000001f; D_001A4BE0.f[0x4a] = 0.22000001f;
+        hero.uh[0xee] = 64; hero.f[0x18f] = 0.050000004f;
+        if (hero.f[0x188] > 0.050000004f) hero.f[0x188] = 0.050000004f;
+        qzero(hero.b + 0xf0); hero.u[0x185] = 0; qzero(hero.b + 0x110);
+        hero.f[0x3e] = 0.22000001f; hero.f[0x4a] = 0.22000001f;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x10, 2, -3.0f); goto finish;
+        hero_anim_set(0x10, 2, -3.0f); goto finish;
     case 0x1c:
-        D_001A4BE0.i[0x973] = 9; D_001A4BE0.b[0x25ed] = 1; D_001A4BE0.u[0xa03] = 0;
-        func_L01_0050FB40(func_L01_004DFDB0(0), 0, 8.0f); goto finish;
+        hero.i[0x973] = 9; hero.b[0x25ed] = 1; hero.u[0xa03] = 0;
+        hero_anim_set(hero_idle_sequence(0), 0, 8.0f); goto finish;
     case 0x1d:
-        D_001A4BE0.u[0xa03] = 0x51; D_001A4BE0.i[0x973] = 0;
-        if (func_L01_004DFE80(D_001A4BE0.ptr[0x970][0x42]) == func_L01_004DFDB0(0)) goto finish;
-        func_L01_0050FB40(func_L01_004DFDB0(0), 0, 4.0f); goto finish;
+        hero.u[0xa03] = 0x51; hero.i[0x973] = 0;
+        if (hero_sequence_passthrough(hero.ptr[0x970][0x42]) == hero_idle_sequence(0)) goto finish;
+        hero_anim_set(hero_idle_sequence(0), 0, 4.0f); goto finish;
     case 0x1e:
-        D_001A4BE0.i[0x973] = 9; D_001A4BE0.u[0xa03] = 0;
-        func_L01_0050FB40(func_L01_004DFDB0(0), 0, 8.0f); goto finish;
+        hero.i[0x973] = 9; hero.u[0xa03] = 0;
+        hero_anim_set(hero_idle_sequence(0), 0, 8.0f); goto finish;
     case 0x74:
-        D_001A4BE0.i[0x973] = 9; D_001A4BE0.b[0x25ed] = 1; D_001A4BE0.u[0xa03] = 0;
-        func_L01_004EAA80();
+        hero.i[0x973] = 9; hero.b[0x25ed] = 1; hero.u[0xa03] = 0;
+        hero_fire_stop();
         if (!animate) goto finish;
-        func_L01_0050FB40(func_L01_004DFDB0(0), 0, 8.0f); goto finish;
+        hero_anim_set(hero_idle_sequence(0), 0, 8.0f); goto finish;
     case 0x31:
-        D_001A4BE0.i[0x973] = 9; D_001A4BE0.u[0xa03] = 0; D_001A4BE0.b[0x25e8] = 1;
-        D_001A4BE0.b[0x25ee] = 1; D_001A4BE0.b[0x25ed] = 1; func_L01_0044E740((void *)(D_001A4BE0.b + 0x1ce0));
+        hero.i[0x973] = 9; hero.u[0xa03] = 0; hero.b[0x25e8] = 1;
+        hero.b[0x25ee] = 1; hero.b[0x25ed] = 1; clear_moby_transform_history((void *)(hero.b + 0x1ce0));
         if (!animate) goto finish;
-        func_L01_0050FB40(func_L01_004DFDB0(0), 0, -1.0f); goto finish;
+        hero_anim_set(hero_idle_sequence(0), 0, -1.0f); goto finish;
     case 0x7a:
-        D_001A4BE0.i[0x973] = 9; D_001A4BE0.u[0xa03] = 0; D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.b[0x25ed] = 1; qzero(D_001A4BE0.b + 0xf0);
+        hero.i[0x973] = 9; hero.u[0xa03] = 0; hero.b[0x25e8] = 1; hero.b[0x25ed] = 1; qzero(hero.b + 0xf0);
         if (!animate) goto finish;
-        func_L01_0050FB40(11, 0, -1.0f); goto finish;
+        hero_anim_set(11, 0, -1.0f); goto finish;
     case 0x37:
-        D_001A4BE0.i[0x973] = 9; D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.b[0x25ed] = 1;
-        func_L01_0050FB40(0x3f, 2, 7.0f);
-        { u8 *a = D_001A4BE0.ptr[0x480]; if (func_L01_004EDFA8(a)) func_003C3A10(a, 11, 2, 11); }
+        hero.i[0x973] = 9; hero.b[0x25e8] = 1; hero.b[0x25ed] = 1;
+        hero_anim_set(0x3f, 2, 7.0f);
+        { u8 *a = hero.ptr[0x480]; if (moby_is_wrench(a)) moby_anim_blend(a, 11, 2, 11); }
         goto finish;
     case 0x64: case 0x65:
-        D_001A4BE0.i[0x973] = 24; D_001A4BE0.b[0x25ed] = 1;
-        func_L01_0044E740((void *)(D_001A4BE0.b + 0x1ce0)); func_L01_004EAA80();
-        if (animate) func_L01_0050FB40(func_L01_004DFDB0(0), 0, -1.0f);
+        hero.i[0x973] = 24; hero.b[0x25ed] = 1;
+        clear_moby_transform_history((void *)(hero.b + 0x1ce0)); hero_fire_stop();
+        if (animate) hero_anim_set(hero_idle_sequence(0), 0, -1.0f);
         goto finish;
     default:
         goto finish;
@@ -1163,20 +1180,20 @@ s32 func_L19_004F32A0(s32 action, s32 animate) {
 /* Shared exit: stops sounds and effects that depend on the old state type and restarts the state
    timers. */
 finish:
-    if (wasGliding && !D_001A4BE0.b[0x25e8]) D_001A4BE0.i[0x993] = 1;
-    if (old_flag_25e7 && !D_001A4BE0.b[0x25e7]) D_001A4BE0.i[0x993] = 1;
-    if (D_001A4BE0.i[0x975] == 0x1A && D_001A4BE0.i[0x973] != D_001A4BE0.i[0x975] && D_001A4BE0.i[0x98d]) D_001A4BE0.i[0x993] = 1;
-    if (D_001A4BE0.h[0x1b4] == 0 && D_001A4BE0.i[0x49e] == 0xD && D_001A4BE0.i[0x98d]) D_001A4BE0.i[0x994] = 1;
-    if ((u32)(D_001A4BE0.i[0x973] - 13) > 2 && (D_001A4BE0.i[0x971] != 6 || D_001A4BE0.i[0x974] != 0x24) &&
-        D_001A4BE0.i[0x49e] == 0xE && D_001A4BE0.i[0x98d]) D_001A4BE0.i[0x994] = 1;
-    if (D_001A4BE0.i[0x973] == 20) { func_L01_004EAA80(); D_001A4BE0.b[0x25ed] = 1; }
-    if ((!func_L01_004E9308() || D_001A4BE0.i[0x973] == 18) &&
-        (D_001A4BE0.f[0xd4] < D_L19_001E2100.f8 || D_001A4BE0.i[0x973] == 0)) D_L19_001E2100.i450 = 0;
-    if (D_001A4BE0.i[0x973] != D_001A4BE0.i[0x975]) func_L01_004E1560();
-    D_001A4BE0.i[0x6e] = 0;
-    D_001A4BE0.u[0x70] = 0;
-    if (D_001A4BE0.i[0x973] != D_001A4BE0.i[0x975]) D_001A4BE0.u[0x6f] = 0;
-    D_001A4BE0.u[0x71] = 0;
+    if (wasGliding && !hero.b[0x25e8]) hero.i[0x993] = 1;
+    if (old_flag_25e7 && !hero.b[0x25e7]) hero.i[0x993] = 1;
+    if (hero.i[0x975] == 0x1A && hero.i[0x973] != hero.i[0x975] && hero.i[0x98d]) hero.i[0x993] = 1;
+    if (hero.h[0x1b4] == 0 && hero.i[0x49e] == 0xD && hero.i[0x98d]) hero.i[0x994] = 1;
+    if ((u32)(hero.i[0x973] - 13) > 2 && (hero.i[0x971] != 6 || hero.i[0x974] != 0x24) &&
+        hero.i[0x49e] == 0xE && hero.i[0x98d]) hero.i[0x994] = 1;
+    if (hero.i[0x973] == 20) { hero_fire_stop(); hero.b[0x25ed] = 1; }
+    if ((!hero_hand_blocks_firing() || hero.i[0x973] == 18) &&
+        (hero.f[0xd4] < game_cameras.f8 || hero.i[0x973] == 0)) game_cameras.i450 = 0;
+    if (hero.i[0x973] != hero.i[0x975]) hero_sounds_stop();
+    hero.i[0x6e] = 0;
+    hero.u[0x70] = 0;
+    if (hero.i[0x973] != hero.i[0x975]) hero.u[0x6f] = 0;
+    hero.u[0x71] = 0;
     return 1;
 }
 /* localdecomp:end func_L19_004F32A0 */

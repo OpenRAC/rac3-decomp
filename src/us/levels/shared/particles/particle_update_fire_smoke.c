@@ -1,11 +1,12 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00472C98 (src/levels/shared/L01_00472C98.c). */
 #include "common.h"
 /* localdecomp:start func_L01_0046F548 */
 #include "vu0.h"
-void func_L01_0046F548(u8 *p) {
+void particle_update_fire_smoke(u8 *p) {
     extern void func_L01_004C6EC8_0046F548(void *, void *);
     extern s32 func_003894A0(s32, s32, f32);
-    extern f32 func_L01_00442068(f32);
+    extern f32 float_squared(f32);
     extern void func_003886E8(void *, void *, f32);
     extern void func_00388830(void *, void *, f32);
     extern s32 func_003883C8(void *);
@@ -42,9 +43,9 @@ void func_L01_0046F548(u8 *p) {
         *(s32 *)(p + 4) = func_003894A0(0x103080, rgb, t) | (alpha << 24);
         *(f32 *)(p + 0xC) = size0 + (size1 - size0) * t;
         applied = scale0 + (scale1 - scale0) * t;
-        func_003886E8(&movement, &velocity, speed * func_L01_00442068(t));
+        func_003886E8(&movement, &velocity, speed * float_squared(t));
     } else {
-        f32 fade = func_L01_00442068(t);
+        f32 fade = float_squared(t);
         applied = scale1;
         *(s32 *)(p + 4) = rgb | ((s32)((f32)alpha - (f32)alpha * fade) << 24);
         func_003886E8(&movement, &velocity, speed);

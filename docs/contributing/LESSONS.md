@@ -459,7 +459,7 @@ misses of that round.
    uninitialised reads and casts that no human would write. Accept only plausible C.
 5. **No inline asm** except `.extern` hints, the helpers in `include/vu0.h` and `include/cpu.h`,
    VU0/COP2 sequences, the assert trap and the DNAS stubs. No `volatile` as a barrier. No
-   `#define` aliases. No hardcoded addresses (except hardware registers and the scratchpad).
+   hand-written `#define` aliases. No hardcoded addresses (except hardware registers and the scratchpad).
 6. **No per-function flags.** Cut the file (see Flags and file cuts).
 7. **A match is `MATCH` from `tools/check.py` at every place**, then the full build once, at the
    end. Report exactly what you ran.

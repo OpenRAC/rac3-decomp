@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 typedef struct { u8 pad[28]; u8 *p; } E_3EAB98;
 typedef struct {
@@ -51,7 +52,7 @@ typedef struct {
     H_003ED620 *h;
 } Obj_003ED620;
 extern s128_003ED620 D_L01_001E2A40_003EC940[];
-extern E_003ED620 D_001A30B0[];
+extern E_003ED620 sound_slots_base_us[];
 typedef struct { s32 x0; u8 pad4[0xC64 - 4]; s32 xC64; } G_3EF740;
 
 typedef struct {
@@ -73,7 +74,7 @@ typedef struct {
     u8 b0, b1, b2, b3;
     s16 s4, s6, s8, s10, s12;
     u8 e, f;
-} Rec_003F2058;
+} RumbleStep;
 typedef struct {
     u8 pad[0x54C];
     u8 b54C;
@@ -81,8 +82,8 @@ typedef struct {
     u8 b557;
 } Ctx_003F2058;
 typedef struct {
-    Rec_003F2058 r[8];
-} Tab_003F2058;
+    RumbleStep r[8];
+} RumblePadSteps;
 
 extern s32 fe_func_00382380(void *, s32, s32);
 extern f32 fe_func_0038CF38(void *, void *);
@@ -98,7 +99,7 @@ extern void func_0039FB08(s32);
 
 /* Ambient sound emitter update: when the hero is within the emitter's radius and the timer ticks,
  * starts a sound and schedules the next one; beyond radius plus 1, stops it with sound_stop. */
-void func_L01_003EC940(char *self) {
+void ambient_sphere_update(char *self) {
     int *sub = *(int **)(self + 8);
     unsigned int flags;
     float distance;
@@ -109,7 +110,7 @@ void func_L01_003EC940(char *self) {
         char *slot;
         flags = 0;
         if (*(u8 *)(D_L01_001DFBEC + sub[0] * 32 + 0x18)) flags |= 4;
-        slot = (char *)D_001A30B0 + sub[4] * 0x80;
+        slot = (char *)sound_slots_base_us + sub[4] * 0x80;
         if (*(char **)(slot + 0x100) == self && *(u8 *)(slot + 0xD0)) return;
         if (func_00388398(sub + 3)) {
             sub[4] = func_L01_004A74A0(sub[0], flags, self, 0x400);
@@ -119,7 +120,7 @@ void func_L01_003EC940(char *self) {
         char *slot;
         int index = sub[4];
         if (index != -1) {
-            slot = (char *)D_001A30B0 + index * 0x80;
+            slot = (char *)sound_slots_base_us + index * 0x80;
             if (*(char **)(slot + 0x100) == self && *(u8 *)(slot + 0xD0)) func_0039FB08(index);
         }
         sub[4] = -1;

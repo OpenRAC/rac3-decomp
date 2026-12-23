@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/us/levels/level_04.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L04_003553F0 (src/levels/shared/L04_003553F0.c) */
 /* localdecomp:start func_L04_003544D0 */
-extern s32 D_L04_001DD348, D_L04_001DD34C;
+extern s32 energy_bolt_head_color_us, energy_bolt_tail_color_us;
 __asm__(".extern D_L04_001DD348, 4");
 __asm__(".extern D_L04_001DD34C, 4");
-extern u8 D_L04_001D66B0[] __attribute__((section(".sdata")));
+extern u8 zero_vector_marcadia_us[] __attribute__((section(".sdata")));
 extern u8 *func_003BCFB0(s32, s32);
 extern f32 func_00388770(void *);
 extern f32 func_00388A28(f32, f32);
@@ -14,10 +16,10 @@ extern f32 func_00389380(f32, f32);
 extern f32 func_003887A0(void *);
 extern void func_00388BD0(void *, void *);
 extern f32 func_0037E250(f32, f32);
-extern u8 *func_L01_00467DA8(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
 extern void func_0039FE80(s32, s32, void *);
 
-u8 *func_L04_003544D0(u8 *source, vu0_v4 *velocity, vu0_v4 *position, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 size) {
+u8 *energy_l04_bolt_spawn(u8 *source, vu0_v4 *velocity, vu0_v4 *position, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 size) {
     u8 *m = func_003BCFB0(0xEA7, 0x80);
     u8 *d;
     f32 radius, speed;
@@ -49,14 +51,14 @@ u8 *func_L04_003544D0(u8 *source, vu0_v4 *velocity, vu0_v4 *position, s32 arg3, 
         *(f32 *)(m + 0x2C) = 0.0725f;
         *(s32 *)(d + 0x24) = 0;
         radius = func_0037E250(1.5f, 3.0f);
-        w0 = D_L04_001DD348;
-        w1 = D_L04_001DD34C;
+        w0 = energy_bolt_head_color_us;
+        w1 = energy_bolt_tail_color_us;
         *(s32 *)(d + 0x4C) = arg6;
         *(s32 *)(d + 0x40) = w0;
         *(s32 *)(d + 0x48) = 0x80803010;
         *(s32 *)(d + 0x44) = w1;
-        func_L01_00467DA8(m + 0x10, 15, radius * 0.3f, radius, 0x80803010, 0, 10, D_L04_001D66B0, 0.0f, 0);
-        func_L01_00467DA8(m + 0x10, 15, radius * 0.04f, radius * 0.4f, -1, 1, -10, D_L04_001D66B0, 0.0f, 0);
+        particle_spawn_sparkle(m + 0x10, 15, radius * 0.3f, radius, 0x80803010, 0, 10, zero_vector_marcadia_us, 0.0f, 0);
+        particle_spawn_sparkle(m + 0x10, 15, radius * 0.04f, radius * 0.4f, -1, 1, -10, zero_vector_marcadia_us, 0.0f, 0);
         func_0039FE80(0, 0, m);
     }
     return m;

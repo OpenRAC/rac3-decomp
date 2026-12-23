@@ -1,18 +1,20 @@
 #include "common.h"
+#include "names/levels/level_32.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L32_00348578 */
 #include "vu0.h"
 
-extern void func_L01_00445208(void *, void *, void *, void *, void *, f32);
+extern void vec_cubic(void *, void *, void *, void *, void *, f32);
 
 /* a curve: the point count, then the points from offset 0x10 (row 0 is the header) */
 typedef struct {
     s32 count;
-} C_00348578;
+} SplinePathHeader;
 
 /* Writes the point at t (0 to 1) along a smooth curve through a path's points to out, making up
    the missing neighbors at either end. Writes zero for no path. */
-void func_L32_00348578(C_00348578 *path, vu0_v4 *out, f32 t) {
+void path_l32_point_at(SplinePathHeader *path, vu0_v4 *out, f32 t) {
     vu0_v4 *points = (vu0_v4 *)path;
     vu0_v4 before;
     vu0_v4 after;
@@ -57,6 +59,6 @@ void func_L32_00348578(C_00348578 *path, vu0_v4 *out, f32 t) {
     }
     position = t * (f32)(path->count - 1);
     frac = position - cvtsw_asm(cvtws_asm(position));
-    func_L01_00445208(out, &points[segment + 1], &points[segment + 2], &before, &after, frac);
+    vec_cubic(out, &points[segment + 1], &points[segment + 2], &before, &after, frac);
 }
 /* localdecomp:end func_L32_00348578 */

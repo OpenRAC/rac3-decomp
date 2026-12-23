@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006B66B8 */
 typedef struct PrivateMessageWidget PrivateMessageWidget;
@@ -24,23 +25,23 @@ typedef struct {
     PrivateMessageWidget *buttons[4];
 } PrivateMessageHeadingData;
 
-s32 func_L39_0067F100(s32);
-void func_L39_0068AAB8(void *);
-void func_L39_0068A4A8(void *, s32, s32, f32, f32, f32, f32, s32);
-s32 func_L39_0068B2F8(void *, s32, s32);
+s32 mp_menu_slot_push(s32);
+void mp_menu_enter(void *);
+void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
+s32 mp_menu_select_item(void *, s32, s32);
 
 /* mp_private_message_open: (screen) Screen 28 (Private Message). Lay out the actions and select
  * an enabled default. */
-void func_L39_006B66B8(PrivateMessageHeadingData *screen) {
+void mp_private_message_open(PrivateMessageHeadingData *screen) {
     s32 i;
     f32 x;
     f32 y;
 
-    func_L39_0067F100(0x3C0000);
+    mp_menu_slot_push(0x3C0000);
     y = 0.0f;
     x = 0.44f;
-    func_L39_0068AAB8(screen);
-    func_L39_0068A4A8(screen, 0, 1, 0.5f, 0.36f, y, x, 0x332299DE);
+    mp_menu_enter(screen);
+    mp_menu_row_bars_set(screen, 0, 1, 0.5f, 0.36f, y, x, 0x332299DE);
     screen->heading->methods->setState(screen->heading, 1, 0);
     screen->heading->methods->setFlags(screen->heading, 0x40, 1);
     screen->heading->methods->setTextOffset(screen->heading, 1, x, y);
@@ -51,10 +52,10 @@ void func_L39_006B66B8(PrivateMessageHeadingData *screen) {
         screen->buttons[i]->methods->setTextOffset(screen->buttons[i], 1, 0.18f, 0.0f);
     }
     if (screen->buttons[1]->state == 3) {
-        func_L39_0068B2F8(screen, 3, 0);
+        mp_menu_select_item(screen, 3, 0);
     }
     if (screen->buttons[3]->state == 3) {
-        func_L39_0068B2F8(screen, 5, 0);
+        mp_menu_select_item(screen, 5, 0);
     }
 }
 /* localdecomp:end func_L39_006B66B8 */

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_09.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L09_00407670 (src/levels/shared/L09_00407670.c) */
 typedef struct {
@@ -16,7 +18,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x1C];
     Cam_00407D08 *cam;
-} Row_00407D08;
+} VehicleCameraClassRow;
 
 /* localdecomp:start func_L09_004054C8 */
 #include "vu0.h"
@@ -36,17 +38,17 @@ typedef struct {
     f32 fE0[4];
     f32 fF0[4];
     s32 i100[4];
-} T_00407670;
+} VehicleCameraData;
 
 __asm__(".extern D_L09_001DF904, 16");
-extern Row_00407D08 *D_L09_001DF904;
-extern u8 D_001A4BE0[];
-extern vu0_v4 D_L09_002BBD90[];
-extern vu0_v4 D_L09_002BBD80[];
-extern u8 D_L09_001E2C00[];
-extern u8 D_L09_001E9940[];
+extern VehicleCameraClassRow *camera_classes_tyhrranosis_us;
+extern u8 hero_us[];
+extern vu0_v4 vehicle_camera_offset_class_107e_us[];
+extern vu0_v4 vehicle_camera_offsets_us[];
+extern u8 camera_transform_tyhrranosis_us[];
+extern u8 coll_result_tyhrranosis_us[];
 __asm__(".extern D_L09_001DF7B8, 4");
-extern f32 D_L09_001DF7B8;
+extern f32 vehicle_camera_fov_default_us;
 /* func_L01_004482A0 is (value, target, rate, gain, damping, cap); this file's later declaration
    has the two pointers first, and retail's argument order needs the real one: an alias */
 extern f32 func_L01_00445168_004054C8(f32 *value, f32 target, f32 *rate, f32 gain, f32 damping, f32 cap);
@@ -59,9 +61,9 @@ extern void func_003888F0(void *, void *, void *);
 extern void func_003886C0(void *, void *, void *, f32);
 extern u8 *func_0037E0B8(void *);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern s32 func_L01_003F9498(void *, s32, s32, f32);
+extern s32 coll_sphere_push(void *, s32, s32, f32);
 
-void func_L09_004054C8(u8 *obj)
+void vehicle_camera_move(u8 *obj)
 {
     vu0_v4 off;
     vu0_v4 eye;
@@ -71,7 +73,7 @@ void func_L09_004054C8(u8 *obj)
     vu0_v4 tmp;
     vu0_v4 mat[4];
     vu0_v4 d;
-    T_00407670 *table;
+    VehicleCameraData *table;
     s32 idx;
     s32 special;
     s32 hit;
@@ -89,9 +91,9 @@ void func_L09_004054C8(u8 *obj)
     f32 extra;
     f32 bias;
 
-    table = (T_00407670 *)D_L09_001DF904[*(s16 *)(obj + 0x84)].cam;
+    table = (VehicleCameraData *)camera_classes_tyhrranosis_us[*(s16 *)(obj + 0x84)].cam;
     idx = *(s32 *)(obj + 0x94);
-    hero = D_001A4BE0;
+    hero = hero_us;
     special = 0;
     angle = 0.0f;
     extra = 0.0f;
@@ -110,7 +112,7 @@ void func_L09_004054C8(u8 *obj)
 
             angle = *(f32 *)(w + 0x350);
             dir = *(vu0_v4 *)(w + 0x3C0);
-            off = D_L09_002BBD90[0];
+            off = vehicle_camera_offset_class_107e_us[0];
         } else if (*(s16 *)(target + 0xAA) == 0x107C || *(s16 *)(target + 0xAA) == 0x1A17) {
             f32 angleGoal = 0.0f;
             f32 offsetGoal = 0.0f;
@@ -124,7 +126,7 @@ void func_L09_004054C8(u8 *obj)
                 off.z = 2.5f;
                 off.w = 1.0f;
             } else {
-                off = D_L09_002BBD80[*(s16 *)(state + 0x124)];
+                off = vehicle_camera_offsets_us[*(s16 *)(state + 0x124)];
             }
             if (*(s16 *)(state + 0x128) != 0) {
                 angleGoal = 15.0f;
@@ -147,13 +149,13 @@ void func_L09_004054C8(u8 *obj)
             } else {
                 table->fC0[idx] = -1.5f;
             }
-            if (table->fA0[idx] == D_L09_001DF7B8) {
+            if (table->fA0[idx] == vehicle_camera_fov_default_us) {
                 table->i100[idx] = 0;
             }
             bias = table->fC0[idx];
         }
     } else {
-        u8 *e = (u8 *)(*(s32 *)(obj + 0x94) * 0x460 + (s32)D_L09_001E2C00);
+        u8 *e = (u8 *)(*(s32 *)(obj + 0x94) * 0x460 + (s32)camera_transform_tyhrranosis_us);
 
         target = *(u8 **)(e + 0x240);
     }
@@ -195,7 +197,7 @@ void func_L09_004054C8(u8 *obj)
     vec_add_ab(&eye, &eye, &pos);
     hit = 0;
     if (func_003CE740(&eye, obj + 0x30, 4, target, 0)) {
-        g = D_L09_001E9940;
+        g = coll_result_tyhrranosis_us;
         if (*(u8 **)(g + 0x18) == 0 || *(s16 *)(*(u8 **)(g + 0x18) + 0xAA) == 0x1AD6) {
             vec_sub_ba(&tmp, &eye, g + 0x20);
             func_00388830(&dir, &tmp, 0.02f);
@@ -204,15 +206,15 @@ void func_L09_004054C8(u8 *obj)
         }
     }
     if (!hit && func_003CE740(&old, obj + 0x30, 4, 0, 0)) {
-        g = D_L09_001E9940;
+        g = coll_result_tyhrranosis_us;
         if (*(u8 **)(g + 0x18) == 0 || *(s16 *)(*(u8 **)(g + 0x18) + 0xAA) == 0x1AD6) {
             vec_sub_ba(&tmp, &old, g + 0x20);
             func_00388830(&dir, &tmp, 0.02f);
             vec_add_ab(obj + 0x30, g + 0x20, &dir);
         }
     }
-    if (func_L01_003F9498(obj + 0x30, 4, 0, 0.25f)) {
-        u8 *g2 = D_L09_001E9940;
+    if (coll_sphere_push(obj + 0x30, 4, 0, 0.25f)) {
+        u8 *g2 = coll_result_tyhrranosis_us;
 
         if (*(u8 **)(g2 + 0x18) == 0) {
             *(vu0_v4 *)(obj + 0x30) = *(vu0_v4 *)(g2 + 0x30);
@@ -226,7 +228,7 @@ void func_L09_004054C8(u8 *obj)
         }
     }
     {
-        u8 *h = D_001A4BE0;
+        u8 *h = hero_us;
         u8 *moby = *(u8 **)(h + 0xBF8);
 
         *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);

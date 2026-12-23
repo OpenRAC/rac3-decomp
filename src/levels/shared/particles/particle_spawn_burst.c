@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e29c0.h"
 #include "vu0.h"
 
 typedef int s128 __attribute__((mode(TI)));
@@ -14,7 +18,7 @@ typedef struct {
     s32 delay;
     s16 pad1C;
     s16 grow_frames;
-} Rec_470C78;
+} BurstParticleData;
 typedef struct {
     u8 b0, b1, model, b3;
     s32 color;
@@ -22,20 +26,20 @@ typedef struct {
     s16 life;
     f32 size;
     vu0_v4 pos;
-    Rec_470C78 rec;
-} Spr_470C78;
-extern Spr_470C78 *func_L01_004618E0(s32);
-extern s32 func_00382468(s32);
-extern u8 *D_L01_00221208[];
-extern vu0_v4 D_L01_001E29C0;
-extern void func_0038CF68(void *, void *, f32);
+    BurstParticleData rec;
+} BurstParticle;
+extern BurstParticle *particle_alloc(s32);
+extern s32 rand_below(s32);
+extern u8 *hydra_glow_textures[];
+extern vu0_v4 camera_position;
+extern void vec_set_length(void *, void *, f32);
 
 /* Spawns one part of a burst (particle type 0x5C) just in front of pos toward the camera. It
    waits delay frames, moves with velocity, and changes from start_size toward size over its
    life. roll_mode 0 or 1 sets a fixed roll, 2 a random one. Returns the particle, or 0. */
-Spr_470C78 *func_L01_00470C78(f32 size, f32 start_size, s128 *pos, s32 life, s32 color, s32 roll_mode, s32 spin, f32 *velocity, s32 delay, s32 texture_entry, s16 grow_frames, s32 carry) {
-    Spr_470C78 *particle = func_L01_004618E0(0x5C);
-    Rec_470C78 *data;
+BurstParticle *particle_spawn_burst(f32 size, f32 start_size, s128 *pos, s32 life, s32 color, s32 roll_mode, s32 spin, f32 *velocity, s32 delay, s32 texture_entry, s16 grow_frames, s32 carry) {
+    BurstParticle *particle = particle_alloc(0x5C);
+    BurstParticleData *data;
     f32 *data_velocity;
     vu0_v4 to_camera;
     if (particle != 0) {
@@ -46,7 +50,7 @@ Spr_470C78 *func_L01_00470C78(f32 size, f32 start_size, s128 *pos, s32 life, s32
         particle->b9 = 0x20;
         particle->color = color;
         particle->b1 = 0;
-        particle->model = D_L01_00221208[0][texture_entry];
+        particle->model = hydra_glow_textures[0][texture_entry];
         particle->size = size * 210000.0f;
         particle->life = life;
         if (roll_mode == 0) {
@@ -54,7 +58,7 @@ Spr_470C78 *func_L01_00470C78(f32 size, f32 start_size, s128 *pos, s32 life, s32
         } else if (roll_mode == 1) {
             particle->b8 = 0x5A;
         } else if (roll_mode == 2) {
-            particle->b8 = func_00382468(0xFF);
+            particle->b8 = rand_below(0xFF);
         }
         data->end_size = particle->size;
         data->start_size = start_size * 210000.0f;
@@ -67,8 +71,8 @@ Spr_470C78 *func_L01_00470C78(f32 size, f32 start_size, s128 *pos, s32 life, s32
         data_velocity[0] = velocity[0];
         data_velocity[1] = velocity[1];
         data_velocity[2] = velocity[2];
-        vec_sub_ba(&to_camera, &D_L01_001E29C0, &particle->pos);
-        func_0038CF68(&to_camera, &to_camera, 0.9f);
+        vec_sub_ba(&to_camera, &camera_position, &particle->pos);
+        vec_set_length(&to_camera, &to_camera, 0.9f);
         vec_add_ab(&particle->pos, &particle->pos, &to_camera);
     }
     return particle;

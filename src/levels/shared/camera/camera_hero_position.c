@@ -1,52 +1,61 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d673c.h"
+#include "names/levels/single/d_l01_001eaa00.h"
+#include "names/levels/single/d_l01_00221098.h"
+#include "names/variants/levels/shared/camera/camera_hero_position.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     u8 pad[1120];
 } Ent1120;
 typedef int q128 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x120]; f32 x120[3]; } V_3E3730;
-typedef struct { u8 pad[0x70]; V_3E3730 *x70; } O_3E3730;
+typedef struct { u8 pad[0x120]; f32 x120[3]; } SpringFollowData;
+typedef struct { u8 pad[0x70]; SpringFollowData *x70; } SpringCameraObject;
 typedef struct {
     u8 pad[80];
     u8 *p50;
     u8 pad2[1036];
-} Entry_3E6C58;
+} CameraCurrentView;
 typedef struct {
     u8 pad[80];
     u8 *p50;
     u8 pad2[1036];
-} Entry_3E6CA8;
+} CameraClaimView;
 typedef struct {
     u8 pad[28];
     u8 *p1C;
-} M_3E6CA8;
+} CameraClaimRecord;
 typedef struct {
     u8 pad[80];
     u8 *p;
     u8 pad2[1120 - 84];
-} S_003E7430;
+} CameraTurnSlot;
 typedef struct {
     u8 pad[588];
     s32 v;
     u8 pad2[1120 - 592];
-} Unk003E8810;
+} CameraRequestView;
 typedef int s128_003E8C50 __attribute__((mode(TI)));
 typedef struct {
     u8 pad[512];
     u8 data[48];
     s128_003E8C50 q;
     u8 pad2[1120 - 576];
-} Slot_003E8C50;
+} CameraSavedPoseView;
 typedef struct {
     u8 pad[56];
     u8 a38[4];
     u8 a3C[4];
-} Base_003E8C50;
+} LookRestoreFlags;
 typedef struct {
     u8 pad[28];
-    Base_003E8C50 *p;
-} Ent_003E8C50;
+    LookRestoreFlags *p;
+} CameraInstancePvarsEntry;
 typedef struct {
     u8 pad[48];
     s128_003E8C50 q30;
@@ -58,11 +67,11 @@ typedef struct {
     s16 h84;
     u8 pad5[14];
     s32 f94;
-} Obj_003E8C50;
+} CameraObject;
 typedef int u128_3E8D18 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x200]; u8 x200[0x30]; u128_3E8D18 x230; u8 pad240[0x2A0 - 0x240]; s16 x2A0; u8 pad2A2[0x2C0 - 0x2A2]; f32 x2C0; u8 pad2C4[1120 - 0x2C4]; } E_3E8D18;
-typedef struct { u8 pad[0x25E5]; u8 x25E5; } G_3E8D18;
-typedef struct { u8 pad[0x30]; u128_3E8D18 x30; u8 pad40[0x94 - 0x40]; s32 x94; } O_3E8D18;
+typedef struct { u8 pad[0x200]; u8 x200[0x30]; u128_3E8D18 x230; u8 pad240[0x2A0 - 0x240]; s16 x2A0; u8 pad2A2[0x2C0 - 0x2A2]; f32 x2C0; u8 pad2C4[1120 - 0x2C4]; } CameraLookBlendView;
+typedef struct { u8 pad[0x25E5]; u8 x25E5; } LookHeroView;
+typedef struct { u8 pad[0x30]; u128_3E8D18 x30; u8 pad40[0x94 - 0x40]; s32 x94; } LookCameraPoseView;
 typedef struct {
     u8 pad0[292];
     s32 w124;
@@ -75,18 +84,18 @@ typedef struct {
     u8 pad2BC[712 - 700];
     f32 f2C8;
     u8 pad2CC[1120 - 716];
-} Entry_3E92A8;
+} CameraBlendRates;
 typedef int u128_003E94A0 __attribute__((mode(TI)));
-typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } Slot_003E94A0;
+typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } CameraScriptedPositionView;
 typedef int u128_003E9510 __attribute__((mode(TI)));
-typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } Slot_003E9510;
+typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } CameraScriptedAnglesView;
 
 typedef struct {
     u8 pad[0x70];
     u8 *x70;
     u8 pad2[0x86 - 0x74];
     s16 h86;
-} Q_003E8F20;
+} ArmSweepCamera;
 
 typedef struct {
     u8 pad00[0x10];
@@ -96,22 +105,22 @@ typedef struct {
     f32 f1C;
     u8 pad20[4];
     f32 f24;
-} Input_003E92F8;
+} CameraStickState;
 typedef struct {
     u8 pad00[0x134];
     f32 *p134;
-} Ent_003E92F8;
+} CameraStickHeroView;
 typedef struct {
     u8 pad00[0x60];
     u16 count;
     u8 pad62[2];
     u32 best;
     u32 flags;
-} Counter_003E92F8;
+} CameraStickStats;
 typedef struct {
     s32 v;
     u8 pad[0x1C];
-} Pad_003E92F8;
+} CameraOptionRow;
 
 typedef struct {
     u8 pad0[0x24C];
@@ -128,21 +137,21 @@ typedef struct {
     f32 f2C8;
     f32 f2CC;
     u8 pad4[1120 - 0x2D0];
-} Ent_003EB200;
+} CameraLookEndView;
 
 LINKER_REMNANT("asm/levels", func_L01_003E3930);
 
 /* localdecomp:start func_L01_003E3938 */
 #include "vu0.h"
-typedef struct { vu0_v4 velocity, anchor; s32 timer; u8 pad24[8]; s32 x2C; u8 *owner; } Vars_003E3938;
-typedef struct { u8 pad[0x18]; u8 *hit; u8 pad1C[4]; vu0_v4 position; vu0_v4 spare; vu0_v4 normal; } Collision_003E3938;
-typedef struct { u8 pad[0xD4]; u8 *pD4; } Table_003E3938;
-extern Collision_003E3938 D_L01_001EAA00[1];
-extern Table_003E3938 D_L01_00221098[1];
-typedef struct { u8 pad[0x25C0]; u8 *hero; } G_003E3938;
-extern G_003E3938 D_001A4BE0;
+typedef struct { vu0_v4 velocity, anchor; s32 timer; u8 pad24[8]; s32 x2C; u8 *owner; } StickingBeaconVars;
+typedef struct { u8 pad[0x18]; u8 *hit; u8 pad1C[4]; vu0_v4 position; vu0_v4 spare; vu0_v4 normal; } StickingBeaconCollResult;
+typedef struct { u8 pad[0xD4]; u8 *pD4; } StickingBeaconTextureView;
+extern StickingBeaconCollResult coll_result[1];
+extern StickingBeaconTextureView particle_type_textures[1];
+typedef struct { u8 pad[0x25C0]; u8 *body_moby; } StickingBeaconHeroRef;
+extern StickingBeaconHeroRef hero;
 __asm__(".extern D_001A4BE0, 16");
-extern f32 D_L01_001DF648;
+extern f32 sticking_beacon_spin_degrees;
 extern u32 D_L01_001DF64C, D_L01_001DF650;
 __asm__(".extern D_L01_001DF648, 4");
 __asm__(".extern D_L01_001DF64C, 4");
@@ -151,48 +160,48 @@ __asm__(".extern D_L01_001DF650, 4");
    (the hero excluded); hitting surface type 0, 1 or 11 (probably water) on the way down makes a
    splash and removes it. Once stuck it follows the moby it hit and draws a beam, and it emits
    sparkles throughout. */
-void func_L01_003E3938(u8 *moby) {
-    extern s32 func_0038CAD0(void *);
-    extern void func_003C3938(void *, s32, s32);
-    extern void func_L01_004C8688(s32, void *, s32);
-    extern void func_L01_004C7D40(void *, void *, f32);
-    extern f32 func_0038DAB8(f32, f32);
-    extern s32 func_L01_003FB640(void *, s32, void *, f32);
-    extern s32 func_003D5630(void);
-    extern u8 *func_L01_003016B0(void *, s32, f32, f32);
-    extern f32 func_00382538(void);
-    extern f32 func_003824E0(f32, f32);
-    extern f32 func_0038D098(f32);
-    extern f32 func_0038D0B0(f32);
-    extern s32 func_00382498(s32, s32);
-    extern s32 func_00382468(s32);
-    extern void func_L01_00468A68(void *, void *, s32, s32);
+void moby_sticking_beacon_update(u8 *moby) {
+    extern s32 timer_tick(void *);
+    extern void moby_anim_cut(void *, s32, s32);
+    extern void projectile_curve_update(s32, void *, s32);
+    extern void projectile_gravity(void *, void *, f32);
+    extern f32 angle_add(f32, f32);
+    extern s32 coll_sphere_push(void *, s32, void *, f32);
+    extern s32 collision_hit_material(void);
+    extern u8 *fx_ring_spawn_level(void *, s32, f32, f32);
+    extern f32 rand_angle(void);
+    extern f32 rand_range(f32, f32);
+    extern f32 fast_cos(f32);
+    extern f32 fast_sin(f32);
+    extern s32 rand_int(s32, s32);
+    extern s32 rand_below(s32);
+    extern void particle_spawn_falling(void *, void *, s32, s32);
     extern void func_L01_003506B8(void);
-    extern void func_0038CE20(void *, void *, f32);
-    extern void func_0038CF68(f32 *, f32 *, f32);
-    extern void func_0038CE90(f32 *, f32 *, f32 *);
-    extern void func_003C48A8(void *, void *);
-    extern f32 func_L01_00443A18(f32, f32);
-    extern void func_003C2F58(void *, s32, void *);
-    extern void func_0038CDF8(void *, void *, void *, f32);
-    extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-    extern void func_003C3A10(void *, s32, s32, s32);
-    extern void func_L01_00404A10_003E3938(void (*)(u8 *), void *);
-    extern void func_L01_003E3F08(u8 *);
+    extern void vec_scale(void *, void *, f32);
+    extern void vec_set_length(f32 *, f32 *, f32);
+    extern void vec3_cross(f32 *, f32 *, f32 *);
+    extern void matrix_to_angles(void *, void *);
+    extern f32 rand_range_signed(f32, f32);
+    extern void moby_point_position(void *, s32, void *);
+    extern void vec3_lerp(void *, void *, void *, f32);
+    extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern void moby_anim_blend(void *, s32, s32, s32);
+    extern void draw_callback_add(void (*)(u8 *), void *);
+    extern void moby_sticking_beacon_draw_beam(u8 *);
     vu0_v4 point, vector, a, b, c, normal;
-    Vars_003E3938 *vars = *(Vars_003E3938 **)(moby + 0x68);
-    u8 *hero, *particle;
+    StickingBeaconVars *vars = *(StickingBeaconVars **)(moby + 0x68);
+    u8 *ratchet, *particle;
     s32 material, i, j, life, spin, joint, next_joint, sparkle_life;
     f32 angle, speed;
     if (moby[0x20] == 0) {
-        if (func_0038CAD0(&vars->timer)) {
+        if (timer_tick(&vars->timer)) {
             func_L01_003506B8();
             return;
         }
-        func_003C3938(moby, 0, 0);
+        moby_anim_cut(moby, 0, 0);
         *(u128_t *)&point = *(u128_t *)(moby + 0x10);
-        func_L01_004C8688(vars->x2C, vars, 0);
-        func_L01_004C7D40(moby + 0x10, vars, 0.0044f);
+        projectile_curve_update(vars->x2C, vars, 0);
+        projectile_gravity(moby + 0x10, vars, 0.0044f);
         {
             vu0_q qa, qb;
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(moby + 0x10)));
@@ -200,96 +209,96 @@ void func_L01_003E3938(u8 *moby) {
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
             __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)(moby + 0x10)) : "j"(qa));
         }
-        *(f32 *)(moby + 0xF8) = func_0038DAB8(*(f32 *)(moby + 0xF8), D_L01_001DF648 * 0.017453292f);
-        *(s32 *)(D_001A4BE0.hero + 0x98) = 0;
+        *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), sticking_beacon_spin_degrees * 0.017453292f);
+        *(s32 *)(hero.body_moby + 0x98) = 0;
 
-        if (func_L01_003FB640(moby + 0x10, 0, moby, 0.2f)) {
-            u8 *h = D_001A4BE0.hero;
+        if (coll_sphere_push(moby + 0x10, 0, moby, 0.2f)) {
+            u8 *h = hero.body_moby;
             *(s32 *)(h + 0x98) = *(s32 *)(*(u8 **)(h + 0x24) + 0x10);
-            material = func_003D5630();
+            material = collision_hit_material();
             if (((u32)material < 2 || material == 11) && vars->velocity.z < 0.0f) {
                 qzero(&vars->velocity);
                 vars->velocity.z = -0.030000001f;
                 vector.x = *(f32 *)(moby + 0x10);
                 vector.y = *(f32 *)(moby + 0x14);
-                vector.z = D_L01_001EAA00[0].position.z;
+                vector.z = coll_result[0].position.z;
                 {
-                    u8 *q = func_L01_003016B0(&vector, 3, 2.0f, 1.025f);
+                    u8 *q = fx_ring_spawn_level(&vector, 3, 2.0f, 1.025f);
                     if (q != 0) q[0x23] = 0x70;
                 }
                 for (i = 0; i < 16; i++) {
-                    angle = func_00382538();
-                    speed = func_003824E0(0.0f, 0.060000002f);
-                    a.x = func_0038D098(angle) * speed;
-                    a.y = func_0038D0B0(angle) * speed;
-                    a.z = func_003824E0(0.060000002f, 0.13000001f);
-                    life = func_00382498(90, 120);
-                    func_L01_00468A68(&vector, &a, func_00382468(2), life);
+                    angle = rand_angle();
+                    speed = rand_range(0.0f, 0.060000002f);
+                    a.x = fast_cos(angle) * speed;
+                    a.y = fast_sin(angle) * speed;
+                    a.z = rand_range(0.060000002f, 0.13000001f);
+                    life = rand_int(90, 120);
+                    particle_spawn_falling(&vector, &a, rand_below(2), life);
                 }
                 func_L01_003506B8();
                 return;
             }
-            if (D_L01_001EAA00[0].hit != 0) {
-                vars->owner = D_L01_001EAA00[0].hit;
+            if (coll_result[0].hit != 0) {
+                vars->owner = coll_result[0].hit;
                 *(u128_t *)&vars->anchor = *(u128_t *)(vars->owner + 0x10);
             }
             {
             f32 *pn = (f32 *)&normal;
             f32 *pb = (f32 *)&b;
-            *(u128_t *)(moby + 0x10) = *(u128_t *)&D_L01_001EAA00[0].position;
-            func_0038CE20(pn, (f32 *)&D_L01_001EAA00[0].normal, 0.0009765625f);
-            func_0038CF68(pn, pn, 1.0f);
-            func_0038CE90((f32 *)&c, (f32 *)(moby + 0xC0), pn);
-            func_0038CF68((f32 *)&c, (f32 *)&c, 1.0f);
-            func_0038CE90(pb, pn, (f32 *)&c);
-            func_003C48A8(pb, moby + 0xF0);
+            *(u128_t *)(moby + 0x10) = *(u128_t *)&coll_result[0].position;
+            vec_scale(pn, (f32 *)&coll_result[0].normal, 0.0009765625f);
+            vec_set_length(pn, pn, 1.0f);
+            vec3_cross((f32 *)&c, (f32 *)(moby + 0xC0), pn);
+            vec_set_length((f32 *)&c, (f32 *)&c, 1.0f);
+            vec3_cross(pb, pn, (f32 *)&c);
+            matrix_to_angles(pb, moby + 0xF0);
             }
             moby[0x20] = 1;
         }
-        hero = D_001A4BE0.hero;
-        *(s32 *)(hero + 0x98) = *(s32 *)(*(u8 **)(hero + 0x24) + 0x10);
+        ratchet = hero.body_moby;
+        *(s32 *)(ratchet + 0x98) = *(s32 *)(*(u8 **)(ratchet + 0x24) + 0x10);
     }
     for (j = 0; j < 1; j++) {
-        spin = func_L01_00443A18(2.0f, 5.0f);
-        joint = func_00382498(1, 3);
+        spin = rand_range_signed(2.0f, 5.0f);
+        joint = rand_int(1, 3);
         next_joint = joint + 1;
         if (joint == 3) next_joint = 1;
-        func_003C2F58(moby, joint, &a);
-        func_003C2F58(moby, next_joint, &b);
-        func_0038CDF8(&point, &a, &b, func_003824E0(0.0f, 1.0f));
+        moby_point_position(moby, joint, &a);
+        moby_point_position(moby, next_joint, &b);
+        vec3_lerp(&point, &a, &b, rand_range(0.0f, 1.0f));
         *(u128_t *)&c = *(u128_t *)&point;
         c.z += 1.0f;
         __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(vu0_v4 *)(&vector)) : "m"(*(vu0_v4 *)(&c)), "m"(*(vu0_v4 *)(&point)) : "vf1", "vf2");
-        func_0038CF68((f32 *)&vector, (f32 *)&vector, func_003824E0(1.5f, 2.0f) * 0.020000001415610313f);
-        sparkle_life = (func_00382498(10, 15) * 5 + 2) / 6;
-        func_L01_004713C8(&point, &vector, sparkle_life, D_L01_001DF64C, spin, 0x7F, 0x7F, 46200.0f, 4200.0f, -0.0012f, 1);
+        vec_set_length((f32 *)&vector, (f32 *)&vector, rand_range(1.5f, 2.0f) * 0.020000001415610313f);
+        sparkle_life = (rand_int(10, 15) * 5 + 2) / 6;
+        particle_spawn_sprite(&point, &vector, sparkle_life, D_L01_001DF64C, spin, 0x7F, 0x7F, 46200.0f, 4200.0f, -0.0012f, 1);
         spin = -(spin * 2);
-        sparkle_life = (func_00382498(10, 15) * 5 + 2) / 6;
-        particle = func_L01_004713C8(&point, &vector, sparkle_life, D_L01_001DF650, spin, 0x30, 0x30, 184800.0f, 8400.0f, -0.0012f, 0);
-        if (particle != 0) particle[2] = D_L01_00221098[0].pD4[0];
+        sparkle_life = (rand_int(10, 15) * 5 + 2) / 6;
+        particle = particle_spawn_sprite(&point, &vector, sparkle_life, D_L01_001DF650, spin, 0x30, 0x30, 184800.0f, 8400.0f, -0.0012f, 0);
+        if (particle != 0) particle[2] = particle_type_textures[0].pD4[0];
     }
     if (moby[0x20] == 1) {
         *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 1.6f;
-        if (moby[0x43] != 0) func_003C3A10(moby, 0, 0, 8);
+        if (moby[0x43] != 0) moby_anim_blend(moby, 0, 0, 8);
         if (moby[0x60] & 2) *(s32 *)(moby + 0x48) = 0;
         if (vars->owner != 0) {
             __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(vu0_v4 *)(&point)) : "m"(*(vu0_v4 *)(vars->owner + 0x10)), "m"(*(vu0_v4 *)(&vars->anchor)) : "vf1", "vf2");
             *(u128_t *)&vars->anchor = *(u128_t *)(vars->owner + 0x10);
             __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(vu0_v4 *)(moby + 0x10)) : "m"(*(vu0_v4 *)(moby + 0x10)), "m"(*(vu0_v4 *)(&point)) : "vf1", "vf2");
         }
-        func_L01_00404A10_003E3938(func_L01_003E3F08, moby);
+        draw_callback_add(moby_sticking_beacon_draw_beam, moby);
     }
 }
 /* localdecomp:end func_L01_003E3938 */
 
 /* localdecomp:start func_L01_003E3F08 */
 #include "vu0.h"
-extern void func_L01_004C7D98(void *, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_L01_0040A8C0(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern void gravity_up(void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern void fx_beam(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Draw callback: draws a scrolling beam from the moby 1.9 units along the level's up. */
-void func_L01_003E3F08(u8 *moby) {
+void moby_sticking_beacon_draw_beam(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0x68);
     vu0_v4 beam_end;
     vu0_v4 beam_start;
@@ -299,61 +308,61 @@ void func_L01_003E3F08(u8 *moby) {
         if (*(f32 *)(vars + 0x28) <= -8.0f) {
             *(f32 *)(vars + 0x28) += 8.0f;
         }
-        func_L01_004C7D98(moby + 0x10, &beam_end);
-        func_0038CE20(&beam_end, &beam_end, 1.9f);
+        gravity_up(moby + 0x10, &beam_end);
+        vec_scale(&beam_end, &beam_end, 1.9f);
         vec_add_ba(&beam_end, moby + 0x10, &beam_end);
         beam_start = *(vu0_v4 *)(moby + 0x10);
-        func_L01_0040A8C0(&beam_start, &beam_end, 0x1A, 1, 0x53FF7F40, 0x53FF7F40, 0xFF7F40, 0xFF7F40, 0.55f, 1.0f, *(f32 *)(vars + 0x28));
+        fx_beam(&beam_start, &beam_end, 0x1A, 1, 0x53FF7F40, 0x53FF7F40, 0xFF7F40, 0xFF7F40, 0.55f, 1.0f, *(f32 *)(vars + 0x28));
     }
 }
 /* localdecomp:end func_L01_003E3F08 */
 
 /* localdecomp:start func_L01_003E4008 */
-extern void func_003C2880_003E4008();
+extern void moby_remove();
  
 /* Removes a moby; the arguments are passed straight on to moby_remove. */
 void func_L01_003E4008(void) {
-    func_003C2880_003E4008();
+    moby_remove();
 }
 /* localdecomp:end func_L01_003E4008 */
 
 /* localdecomp:start func_L01_003E4028 */
-extern Ent1120 D_L01_001E2BD0[];
+extern Ent1120 camera_player_hero_position[];
 
 /* Copies the hero's position, from the camera record of the player whose index is at
    camera+0x94, to out. */
-void func_L01_003E4028(u8 *camera, u128_t *out) {
-    *out = *(u128_t *)&D_L01_001E2BD0[*(s32 *)(camera + 148)];
+void camera_hero_position(u8 *camera, u128_t *out) {
+    *out = *(u128_t *)&camera_player_hero_position[*(s32 *)(camera + 148)];
 }
 /* localdecomp:end func_L01_003E4028 */
 
 /* localdecomp:start func_L01_003E4050 */
 #include "vu0.h"
 typedef vu0_v4 Vec_003E4050;
-extern u8 *D_L01_001E0124;
-extern Vec_003E4050 D_L01_001EAA30[];
+extern u8 *sphere_table_veldin;
+extern Vec_003E4050 coll_resolved_position[];
 /* Looks for a camera collision shape holding the point (with the given margin). If there is one,
-   writes the contact on its bounding sphere to D_L01_001EAA30 - 1 and the point pushed out by
-   the margin to D_L01_001EAA30, and returns 1; else returns 0. */
-s32 func_L01_003E4050(q128 *position, f32 margin) {
-    extern s32 func_L01_003F7350(q128 *, f32);
-    extern f32 func_0038CEA8(f32 *);
-    extern void func_0038CE20(void *, void *, f32);
+   writes the contact on its bounding sphere to `coll_resolved_position` - 1 and the point pushed out by
+   the margin to `coll_resolved_position`, and returns 1; else returns 0. */
+s32 camera_collider_push(q128 *position, f32 margin) {
+    extern s32 camera_collider_at(q128 *, f32);
+    extern f32 vec_length(f32 *);
+    extern void vec_scale(void *, void *, f32);
     struct { q128 copy; Vec_003E4050 delta; } local;
     u8 *collider;
     u8 *shape;
     f32 radius, inverse;
     local.copy = *position;
-    collider = (u8 *)func_L01_003F7350(&local.copy, margin);
+    collider = (u8 *)camera_collider_at(&local.copy, margin);
     if (collider) {
-        shape = D_L01_001E0124 + (*(s32 *)(collider + 0x14) << 7);
+        shape = sphere_table_veldin + (*(s32 *)(collider + 0x14) << 7);
         vec_sub_ba(&local.delta, position, shape + 0x30);
-        radius = func_0038CEA8((f32 *)shape);
-        inverse = 1.0f / func_0038CEA8((f32 *)&local.delta);
-        func_0038CE20(D_L01_001EAA30, &local.delta, (radius + margin) * inverse);
-        func_0038CE20(D_L01_001EAA30 - 1, &local.delta, radius * inverse);
-        vec_add_ba(D_L01_001EAA30, D_L01_001EAA30, shape + 0x30);
-        vec_add_ba(D_L01_001EAA30 - 1, D_L01_001EAA30 - 1, shape + 0x30);
+        radius = vec_length((f32 *)shape);
+        inverse = 1.0f / vec_length((f32 *)&local.delta);
+        vec_scale(coll_resolved_position, &local.delta, (radius + margin) * inverse);
+        vec_scale(coll_resolved_position - 1, &local.delta, radius * inverse);
+        vec_add_ba(coll_resolved_position, coll_resolved_position, shape + 0x30);
+        vec_add_ba(coll_resolved_position - 1, coll_resolved_position - 1, shape + 0x30);
         return 1;
     }
     return 0;
@@ -361,19 +370,19 @@ s32 func_L01_003E4050(q128 *position, f32 margin) {
 /* localdecomp:end func_L01_003E4050 */
 
 /* localdecomp:start func_L01_003E4168 */
-extern s32 func_L01_003F7350(q128 *, f32);
+extern s32 camera_collider_at(q128 *, f32);
 
 /* Returns 1 if a camera collision shape holds the point, with no margin. */
-s32 func_L01_003E4168(q128 *point) {
+s32 point_in_camera_collider(q128 *point) {
     q128 copy = *point;
-    return func_L01_003F7350(&copy, 0.0f) != 0;
+    return camera_collider_at(&copy, 0.0f) != 0;
 }
 /* localdecomp:end func_L01_003E4168 */
 
 /* localdecomp:start func_L01_003E4198 */
 #include "vu0.h"
 
-extern u128_t D_L01_001EAA20;
+extern u128_t coll_hit_point_l01;
 extern void fe_func_0038CE20(void *, void *, f32);
 extern int fe_func_003D3CB0(void *, void *, int, int, int);
 
@@ -381,33 +390,33 @@ extern int fe_func_003D3CB0(void *, void *, int, int, int);
    height above it; when that height is 30 or more, or mode is 0, casts a ray 30 units down
    instead. Returns 1, or 0 when the ray hit (out is the hit point), or -1 when it missed (out is
    his position). */
-s32 func_L01_003E4198(u8 *record, void *out_ptr, s32 mode) {
+s32 camera_ground_below(u8 *record, void *out_ptr, s32 mode) {
     u128_t *out = out_ptr;
     vu0_v4 position;
     vu0_v4 ray_start;
     vu0_v4 ray_end;
     vu0_v4 offset;
     u8 *hero_info = record + 0x150;
-    f32 height_above_ground;
+    f32 ground_clearance;
 
     if (*(s16 *)(hero_info + 0x120) == 0) {
-        func_L01_003E4028(*(u8 **)(record + 0x50), out);
+        camera_hero_position(*(u8 **)(record + 0x50), out);
     } else {
-    func_L01_003E4028(*(u8 **)(record + 0x50), (u128_t *)&position);
-    height_above_ground = *(f32 *)(hero_info + 0x114);
-    if (30.0f <= height_above_ground || mode == 0) {
+    camera_hero_position(*(u8 **)(record + 0x50), (u128_t *)&position);
+    ground_clearance = *(f32 *)(hero_info + 0x114);
+    if (30.0f <= ground_clearance || mode == 0) {
         fe_func_0038CE20(&offset, record + 0x90, 0.2f);
         vec_add_ab(&ray_start, &position, &offset);
         fe_func_0038CE20(&offset, record + 0x90, -30.0f);
         vec_add_ab(&ray_end, &position, &offset);
         if (fe_func_003D3CB0(&ray_start, &ray_end, 0x12, *(s32 *)(hero_info + 0xF0), 0)) {
-            *out = D_L01_001EAA20;
+            *out = coll_hit_point_l01;
             return 0;
         }
         *out = *(u128_t *)&position;
         return -1;
     }
-    fe_func_0038CE20(&ray_start, record + 0x90, -height_above_ground);
+    fe_func_0038CE20(&ray_start, record + 0x90, -ground_clearance);
     vec_add_ab(out, &position, &ray_start);
     }
     return 1;
@@ -416,31 +425,31 @@ s32 func_L01_003E4198(u8 *record, void *out_ptr, s32 mode) {
 
 /* localdecomp:start func_L01_003E42E8 */
 #include "vu0.h"
-extern Entry_3E6C58 D_L01_001E2A40[];
+extern CameraCurrentView camera_transform[];
 /* Resets the camera's follow data to the ground under the hero: splits that point into
    horizontal and height parts, places the look points above it and clears the vertical mode,
    blend and velocity values. */
-void func_L01_003E42E8(u8 *camera) {
-    extern s32 func_L01_003E4198(u8 *, void *, s32);
-    extern f32 func_0038CE68(void *, void *);
-    extern void func_0038CE20(void *, void *, f32);
+void camera_follow_reset(u8 *camera) {
+    extern s32 camera_ground_below(u8 *, void *, s32);
+    extern f32 vec3_dot(void *, void *);
+    extern void vec_scale(void *, void *, f32);
     vu0_v4 ground, height_part, offset;
     u8 *follow = *(u8 **)(camera + 0x70);
-    Entry_3E6C58 *record = &D_L01_001E2A40[*(s32 *)(camera + 0x94)];
+    CameraCurrentView *record = &camera_transform[*(s32 *)(camera + 0x94)];
     u8 *vertical = follow + 0x60;
     u8 *look_data = follow + 0x180;
     vu0_v4 *up;
     vu0_v4 *forward = (vu0_v4 *)((u8 *)record + 0x80);
-    func_L01_003E4198((u8 *)record, &ground, 0);
+    camera_ground_below((u8 *)record, &ground, 0);
     up = (vu0_v4 *)((u8 *)record + 0x90);
     {
-        f32 dot = func_0038CE68((f32 *)&ground, (f32 *)up);
-        func_0038CE20(&height_part, up, dot);
+        f32 dot = vec3_dot((f32 *)&ground, (f32 *)up);
+        vec_scale(&height_part, up, dot);
     }
     vec_sub_ba((vu0_v4 *)(follow + 0x60), &ground, &height_part);
     *(vu0_q *)(follow + 0x70) = *(vu0_q *)&height_part;
     vec_add_ba((vu0_v4 *)(follow + 0x60), (vu0_v4 *)(follow + 0x60), (vu0_v4 *)(follow + 0x70));
-    func_0038CE20(&offset, forward, *(f32 *)(vertical + 0xD0));
+    vec_scale(&offset, forward, *(f32 *)(vertical + 0xD0));
     vec_add_ba((vu0_v4 *)(follow + 0xA0), &offset, (vu0_v4 *)(follow + 0x60));
     vec_add_ba((vu0_v4 *)(follow + 0x110), &offset, (vu0_v4 *)(follow + 0x60));
     qzero(follow + 0x120);
@@ -451,7 +460,7 @@ void func_L01_003E42E8(u8 *camera) {
     qzero(follow + 0xF0);
     qzero(follow + 0x100);
     *(vu0_q *)(follow + 0xC0) = *(vu0_q *)(follow + 0x60);
-    func_0038CE20(&offset, forward, *(f32 *)(look_data + 0x30));
+    vec_scale(&offset, forward, *(f32 *)(look_data + 0x30));
     vec_add_ba((vu0_v4 *)(follow + 0xB0), &offset, (vu0_v4 *)(follow + 0x60));
 }
 /* localdecomp:end func_L01_003E42E8 */
@@ -459,12 +468,12 @@ void func_L01_003E42E8(u8 *camera) {
 /* localdecomp:start func_L01_003E4428 */
 #include "vu0.h"
 /* vu0_s_003E4428: 128-bit struct with TImode, so "m" operands are TImode MEMs (per-offset stack deps) */
-typedef struct { vu0_q q; } vu0_s_003E4428;
+typedef struct { vu0_q q; } CameraVu0Quad;
 
 /* lqc2 / sqc2 with a TImode (vu0_s_003E4428) or BLKmode (vu0_v4) memory operand */
-static __inline__ vu0_q vec_load_003E4428(void *s) { vu0_q q; __asm__("lqc2 %0, %1" : "=j"(q) : "m"(*(vu0_s_003E4428 *)s)); return q; }
+static __inline__ vu0_q vec_load_003E4428(void *s) { vu0_q q; __asm__("lqc2 %0, %1" : "=j"(q) : "m"(*(CameraVu0Quad *)s)); return q; }
 static __inline__ vu0_q vec_load_v_003E4428(void *s) { vu0_q q; __asm__("lqc2 %0, %1" : "=j"(q) : "m"(*(vu0_v4 *)s)); return q; }
-static __inline__ void vec_store_003E4428(void *d, vu0_q q) { __asm__("sqc2 %1, %0" : "=m"(*(vu0_s_003E4428 *)d) : "j"(q)); }
+static __inline__ void vec_store_003E4428(void *d, vu0_q q) { __asm__("sqc2 %1, %0" : "=m"(*(CameraVu0Quad *)d) : "j"(q)); }
 static __inline__ void vec_store_v_003E4428(void *d, vu0_q q) { __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(q)); }
 
 /* vec_add_lr_003E4428(): x + *b, b loaded and added in one statement; x listed twice so the result takes its register */
@@ -477,37 +486,37 @@ static __inline__ vu0_q vec_add_lr_003E4428(vu0_q x, void *b) {
 /* vec_sub_bs_003E4428(): d = a - b, b loaded first, result in a's register */
 static __inline__ void vec_sub_bs_003E4428(void *d, void *a, void *b) {
     vu0_q qa, qb;
-    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_s_003E4428 *)b));
-    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_s_003E4428 *)a));
+    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(CameraVu0Quad *)b));
+    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(CameraVu0Quad *)a));
     __asm__("vsub.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-    __asm__("sqc2 %1, %0" : "=m"(*(vu0_s_003E4428 *)d) : "j"(qa));
+    __asm__("sqc2 %1, %0" : "=m"(*(CameraVu0Quad *)d) : "j"(qa));
 }
 
 /* vec_sub_n_003E4428(): d = a - b, a loaded first, result in a new value */
 static __inline__ void vec_sub_n_003E4428(void *d, void *a, void *b) {
     vu0_q qa, qb, qr;
-    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_s_003E4428 *)a));
-    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_s_003E4428 *)b));
+    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(CameraVu0Quad *)a));
+    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(CameraVu0Quad *)b));
     __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
-    __asm__("sqc2 %1, %0" : "=m"(*(vu0_s_003E4428 *)d) : "j"(qr));
+    __asm__("sqc2 %1, %0" : "=m"(*(CameraVu0Quad *)d) : "j"(qr));
 }
 
-extern Ent1120 D_L01_001E2AA0[];
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038CE68(void *, void *);
-extern f32 func_0038CEA8(void *);
-extern f32 func_0038D0C8(f32);
+extern Ent1120 camera_view_blocks[];
+extern void vec_scale(void *, void *, f32);
+extern f32 vec3_dot(void *, void *);
+extern f32 vec_length(void *);
+extern f32 fast_asin(f32);
 
 /* Returns the signed angle, in radians, between the camera's view axis and the line to a point
    look_height above the hero, measured in the camera's vertical plane; positive is toward the
    camera's up. */
-f32 func_L01_003E4428(u8 *camera, f32 look_height) {
+f32 camera_head_angle(u8 *camera, f32 look_height) {
     vu0_v4 pos, head, to_head, side_part, c40, c50;
-    u8 *track = (u8 *)&D_L01_001E2AA0[*(s32 *)(camera + 0x94)];
+    u8 *track = (u8 *)&camera_view_blocks[*(s32 *)(camera + 0x94)];
     f32 dot, len, angle;
 
-    func_L01_003E4028(camera, (u128_t *)&pos);
-    func_0038CE20(&head, track + 0x20, look_height);
+    camera_hero_position(camera, (u128_t *)&pos);
+    vec_scale(&head, track + 0x20, look_height);
     {
         vu0_q qp = vec_load_003E4428(&pos);
         vu0_q qf = vec_load_003E4428(&head);
@@ -517,16 +526,16 @@ f32 func_L01_003E4428(u8 *camera, f32 look_height) {
         vec_store_v_003E4428(&head, qf);
     }
     vec_sub_bs_003E4428(&to_head, &head, &c40);
-    dot = func_0038CE68(&to_head, camera + 0x10);
-    func_0038CE20(&side_part, camera + 0x10, dot);
+    dot = vec3_dot(&to_head, camera + 0x10);
+    vec_scale(&side_part, camera + 0x10, dot);
     vec_sub_n_003E4428(&to_head, &to_head, &side_part);
-    dot = func_0038CE68(&to_head, camera);
-    len = func_0038CEA8(&to_head);
+    dot = vec3_dot(&to_head, camera);
+    len = vec_length(&to_head);
     if (len == 0.0f) {
         return 0.0f;
     }
-    angle = 1.5707964f - func_0038D0C8(dot / len);
-    if (func_0038CE68(&to_head, camera + 0x20) < 0.0f) {
+    angle = 1.5707964f - fast_asin(dot / len);
+    if (vec3_dot(&to_head, camera + 0x20) < 0.0f) {
         angle = -angle;
     }
     return angle;
@@ -535,30 +544,30 @@ f32 func_L01_003E4428(u8 *camera, f32 look_height) {
 
 /* localdecomp:start func_L01_003E4580 */
 #include "vu0.h"
-typedef union { u128_t q; f32 f[4]; } V_003E4580;
+typedef union { u128_t q; f32 f[4]; } CameraCarryVector;
 typedef struct { u8 bytes[0xC0]; } Memory_003E4580;
-typedef struct { u8 p0[0x30]; V_003E4580 pos; u8 p40[0x30]; u8 *follow; u8 p74[0x20]; s32 player; } O_003E4580;
+typedef struct { u8 p0[0x30]; CameraCarryVector pos; u8 p40[0x30]; u8 *follow; u8 p74[0x20]; s32 player; } CameraCarryObject;
 
-extern Entry_3E6C58 D_L01_001E2A40[];
-extern s32 D_L01_001D673C;
+extern CameraCurrentView camera_transform[];
+extern s32 level_custom_gravity;
 /* Carries the camera and its follow points along with a move of the hero, such as a moving
    platform's. While he stands on one, a rise of the ground is added to the move; in hero states
    11 and 12 the horizontal part is replaced by his tracked horizontal movement. */
-void func_L01_003E4580(O_003E4580 *camera,V_003E4580 *move) {
-    extern f32 func_0038CE68(void *, void *);
-    extern void func_0038CE20(void *,void *,f32);
-    V_003E4580 delta,vertical_move,correction,horizontal_move,old_position,correction_copy;
+void camera_platform_ride(CameraCarryObject *camera,CameraCarryVector *move) {
+    extern f32 vec3_dot(void *, void *);
+    extern void vec_scale(void *,void *,f32);
+    CameraCarryVector delta,vertical_move,correction,horizontal_move,old_position,correction_copy;
     u8 *vertical,*hero_info,*record,*track,*follow,*platform;
     f32 platform_rise, dot;
-    V_003E4580 *dv=&delta;
+    CameraCarryVector *dv=&delta;
     *dv=*move;
-    record=(u8 *)&D_L01_001E2A40[camera->player];
+    record=(u8 *)&camera_transform[camera->player];
     follow=camera->follow;
     vertical=follow+0x60;
     hero_info=record+0x150;
     track=record+0x60;
     platform=*(u8 **)(hero_info+0xF8);
-    if(platform && !D_L01_001D673C) {
+    if(platform && !level_custom_gravity) {
         s16 busy;
         do { busy=*(s16 *)(hero_info+0x124); } while(0);
         if(!busy) {
@@ -578,56 +587,56 @@ void func_L01_003E4580(O_003E4580 *camera,V_003E4580 *move) {
         __asm__("vadd.xyz %0, %1, %2" : "=j"(b) : "j"(b), "j"(a));
         __asm__("lqc2 %0, %1" : "=j"(c) : "m"(*dv));
         __asm__("sqc2 %1, %0" : "=m"(camera->pos) : "j"(b));
-        __asm__("lqc2 %0, %1" : "=j"(t) : "m"(*(V_003E4580 *)(vertical + 0x60)));
+        __asm__("lqc2 %0, %1" : "=j"(t) : "m"(*(CameraCarryVector *)(vertical + 0x60)));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(c) : "j"(c), "j"(t));
-        __asm__("sqc2 %1, %0" : "=m"(*(V_003E4580 *)(vertical + 0x60)) : "j"(c));
+        __asm__("sqc2 %1, %0" : "=m"(*(CameraCarryVector *)(vertical + 0x60)) : "j"(c));
     }
-    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(vertical)) : "m"(*dv) : "vf1","vf2");
-    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(V_003E4580 *)(vertical+0xB0)) : "m"(*dv) : "vf1","vf2");
-    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(vertical+0x30)) : "m"(*dv) : "vf1","vf2");
-    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(V_003E4580 *)(follow)) : "m"(*dv) : "vf1","vf2");
-    dot=func_0038CE68(dv->f,(f32 *)(track+0x30));
-    func_0038CE20(&vertical_move,track+0x30,dot);
-    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(vertical+0x10)) : "m"(vertical_move) : "vf1","vf2");
+    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(vertical)) : "m"(*dv) : "vf1","vf2");
+    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(CameraCarryVector *)(vertical+0xB0)) : "m"(*dv) : "vf1","vf2");
+    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(vertical+0x30)) : "m"(*dv) : "vf1","vf2");
+    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(CameraCarryVector *)(follow)) : "m"(*dv) : "vf1","vf2");
+    dot=vec3_dot(dv->f,(f32 *)(track+0x30));
+    vec_scale(&vertical_move,track+0x30,dot);
+    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(vertical+0x10)) : "m"(vertical_move) : "vf1","vf2");
     if(!*(s16 *)(hero_info+0x124) && (!*(u8 **)(hero_info+0xF8) || *(s16 *)(*(u8 **)(hero_info+0xF8)+0xAA)!=0x22D || *(s32 *)(record+0x454)>=26))
         *(f32 *)(camera->follow+0x200)=dv->f[3];
     if((u32)(*(s32 *)(hero_info+0x100)-11)<2) {
         u8 *follow_data=camera->follow;
         *(s16 *)(follow_data+0x10)=0;
-        func_0038CE20(&correction,track+0x80,*(f32 *)(track+0xA4));
-        dot=func_0038CE68((f32 *)(track+0x30),dv->f);
-        func_0038CE20(&horizontal_move,track+0x30,dot);
+        vec_scale(&correction,track+0x80,*(f32 *)(track+0xA4));
+        dot=vec3_dot((f32 *)(track+0x30),dv->f);
+        vec_scale(&horizontal_move,track+0x30,dot);
         __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%2\n\tvsub.xyz $vf2,$vf2,$vf1\n\tlqc2 $vf1,%3\n\tsqc2 $vf1,%1\n\tsqc2 $vf2,%0" : "+m"(horizontal_move),"=m"(old_position) : "m"(*dv),"m"(camera->pos) : "vf1","vf2");
         __asm__("lqc2 $vf2,%1\n\tlqc2 $vf1,%0\n\tvsub.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(correction) : "m"(horizontal_move) : "vf1","vf2");
         __asm__("lqc2 $vf1,%2\n\tlqc2 $vf2,%2\n\tsqc2 $vf1,%0\n\tlqc2 $vf1,%3\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%1" : "=m"(correction_copy),"=m"(camera->pos) : "m"(correction),"m"(old_position) : "vf1","vf2");
-        __asm__("lqc2 $vf2,%1\n\tlqc2 $vf1,%0\n\tvadd.xyz $vf1,$vf2,$vf1\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(vertical+0x60)) : "m"(correction_copy) : "vf1","vf2");
-        __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(vertical)) : "m"(correction) : "vf1","vf2");
-        __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(V_003E4580 *)(vertical+0xB0)) : "m"(correction) : "vf1","vf2");
-        __asm__("lqc2 $vf1,%1\n\tlqc2 $vf2,%0\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(follow_data)) : "m"(correction) : "vf1","vf2");
+        __asm__("lqc2 $vf2,%1\n\tlqc2 $vf1,%0\n\tvadd.xyz $vf1,$vf2,$vf1\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(vertical+0x60)) : "m"(correction_copy) : "vf1","vf2");
+        __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(vertical)) : "m"(correction) : "vf1","vf2");
+        __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(CameraCarryVector *)(vertical+0xB0)) : "m"(correction) : "vf1","vf2");
+        __asm__("lqc2 $vf1,%1\n\tlqc2 $vf2,%0\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(follow_data)) : "m"(correction) : "vf1","vf2");
     }
 }
 /* localdecomp:end func_L01_003E4580 */
 
 /* localdecomp:start func_L01_003E4828 */
 #include "vu0.h"
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038CE68(void *, void *);
-extern s32 func_L01_003E4198(u8 *, void *, s32);
+extern void vec_scale(void *, void *, f32);
+extern f32 vec3_dot(void *, void *);
+extern s32 camera_ground_below(u8 *, void *, s32);
 
 /* Computes the target of a timed camera rise: the height part, along the hero's up, of the point
    height units above the ground under him (or above the hero himself when from_ground is 0). */
-void func_L01_003E4828(Entry_3E6C58 *record, q128 *target, f32 height, s32 from_ground) {
+void camera_rise_target(CameraCurrentView *record, q128 *target, f32 height, s32 from_ground) {
     u8 *bytes = (u8 *)record;
     u8 *track = bytes + 0x60;
     vu0_q points[2];
-    func_0038CE20(&points[0], bytes + 0x80, height);
+    vec_scale(&points[0], bytes + 0x80, height);
     if (from_ground != 0) {
-        func_L01_003E4198(bytes, &points[1], 1);
+        camera_ground_below(bytes, &points[1], 1);
     } else {
-        func_L01_003E4028(*(u8 **)(bytes + 0x50), &points[1]);
+        camera_hero_position(*(u8 **)(bytes + 0x50), &points[1]);
     }
     vec_add_ab(&points[0], &points[0], &points[1]);
-    func_0038CE20(target, track + 0x30, func_0038CE68(track + 0x30, &points[0]));
+    vec_scale(target, track + 0x30, vec3_dot(track + 0x30, &points[0]));
 }
 /* localdecomp:end func_L01_003E4828 */
 
@@ -650,7 +659,7 @@ typedef struct {
     s16 rise_frames;            /* +0x154: also the frames mode 10 waits */
     u8 padF6;
     u8 rise_tick;               /* +0x157 */
-} Vertical_3E48D8;
+} CameraVerticalState;
 
 typedef struct {
     u8 pad0[0x20];
@@ -658,23 +667,23 @@ typedef struct {
     u8 pad22[0x44 - 0x22];
     f32 view_ease_rate;
     u8 pad48[0x60 - 0x48];
-    Vertical_3E48D8 v;
-} Follow_3E48D8;
+    CameraVerticalState v;
+} CameraVerticalFollow;
 
 typedef struct {
     q128_3E48D8 position;
     u8 pad10[0x40 - 0x10];
     q128_3E48D8 view_from;
     u8 pad50[0x70 - 0x50];
-    Follow_3E48D8 *follow;
+    CameraVerticalFollow *follow;
     u8 pad74[0x94 - 0x74];
     s32 player;
-} Cam_3E48D8;
+} CameraVerticalObject;
 
 typedef struct {
     u8 pad0[0x104];
     f32 right_y;
-} Pad_3E48D8;
+} CameraVerticalPadView;
 
 typedef struct {
     u8 pad0[0x100];
@@ -683,39 +692,39 @@ typedef struct {
     u8 pad108[0x120 - 0x108];
     s16 air_frames;
     u8 pad122[0x126 - 0x122];
-    s16 strafing;
+    s16 strafe_active;
     u8 pad128[0x12A - 0x128];
     u8 past_apex;
     u8 pad12B[0x134 - 0x12B];
-    Pad_3E48D8 *pad;
-} Hero_3E48D8;
+    CameraVerticalPadView *pad;
+} CameraVerticalHeroView;
 
 __asm__(".extern D_L01_001DF67C, 4");
-extern s32 D_L01_001DF67C;
-extern Entry_3E6C58 D_L01_001E2A40[];
-extern void func_L01_003E4828(Entry_3E6C58 *entry, q128_3E48D8 *target, f32 height, s32 from_ground);
-extern s32 func_0038CB00(u8 *);
+extern s32 camera_vertical_skip_frame;
+extern CameraCurrentView camera_transform[];
+extern void camera_rise_target(CameraCurrentView *entry, q128_3E48D8 *target, f32 height, s32 from_ground);
+extern s32 timer_tick_short(u8 *);
 
 /* camera_vertical_modes: the follow point's vertical mode (follow +0x144) by the hero's
    state: 1 falls, 2 jump hold, 3 heli (15), 5 rocket and double jump (13, 14), 6/7 flip (11),
    8 crouch flip (12), 9/10 jump attack (20); 3, 5, 6 and 7 are timed rises. */
-void func_L01_003E48D8(Cam_3E48D8 *cam) {
-    Follow_3E48D8 *follow = cam->follow;
-    Vertical_3E48D8 *vertical = &follow->v;
-    Entry_3E6C58 *record = &D_L01_001E2A40[cam->player];
-    Hero_3E48D8 *hero = (Hero_3E48D8 *)((u8 *)record + 0x150);
+void camera_vertical_modes(CameraVerticalObject *cam) {
+    CameraVerticalFollow *follow = cam->follow;
+    CameraVerticalState *vertical = &follow->v;
+    CameraCurrentView *record = &camera_transform[cam->player];
+    CameraVerticalHeroView *ratchet = (CameraVerticalHeroView *)((u8 *)record + 0x150);
 
-    if (D_L01_001DF67C != 0) { /* skip one frame */
-        D_L01_001DF67C = 0;
+    if (camera_vertical_skip_frame != 0) { /* skip one frame */
+        camera_vertical_skip_frame = 0;
         return;
     }
     if (vertical->mode == 0) {
-        if (hero->type == 2 || hero->type == 30) {
+        if (ratchet->type == 2 || ratchet->type == 30) {
             vertical->old_mode = vertical->mode;
             vertical->mode = 1;
             vertical->blend_frames = 10;
             vertical->blend_rate = 1.0f / vertical->blend_frames;
-        } else if (hero->state == 15) {
+        } else if (ratchet->state == 15) {
             vertical->old_mode = vertical->mode;
             vertical->rise_tick = 0;
             vertical->mode = 3;
@@ -724,16 +733,16 @@ void func_L01_003E48D8(Cam_3E48D8 *cam) {
             vertical->blend_frames = 30;
             vertical->blend_rate = 1.0f / vertical->blend_frames;
             vertical->rise_height = 3.0f;
-            func_L01_003E4828(record, &follow->v.rise_target, 3.0f, 1);
+            camera_rise_target(record, &follow->v.rise_target, 3.0f, 1);
             follow->v.height_start = follow->v.height;
-        } else if (hero->state == 12) {
+        } else if (ratchet->state == 12) {
             vertical->old_mode = vertical->mode;
             vertical->mode = 8;
             vertical->blend_frames = 30;
             vertical->blend_rate = 1.0f / vertical->blend_frames;
-        } else if (hero->state == 11) {
+        } else if (ratchet->state == 11) {
             /* not while strafing with the right stick's y above 0.3 */
-            if (hero->strafing == 0 || hero->pad->right_y <= 0.3f) {
+            if (ratchet->strafe_active == 0 || ratchet->pad->right_y <= 0.3f) {
                 vertical->old_mode = vertical->mode;
                 vertical->rise_tick = 0;
                 vertical->mode = 6;
@@ -742,10 +751,10 @@ void func_L01_003E48D8(Cam_3E48D8 *cam) {
                 vertical->blend_frames = 30;
                 vertical->blend_rate = 1.0f / vertical->blend_frames;
                 vertical->rise_height = 1.0f;
-                func_L01_003E4828(record, &follow->v.rise_target, 1.0f, 0);
+                camera_rise_target(record, &follow->v.rise_target, 1.0f, 0);
                 follow->v.height_start = follow->v.height;
             }
-        } else if (hero->state == 13 || hero->state == 14) {
+        } else if (ratchet->state == 13 || ratchet->state == 14) {
             vertical->old_mode = vertical->mode;
             vertical->rise_tick = 0;
             vertical->mode = 5;
@@ -754,9 +763,9 @@ void func_L01_003E48D8(Cam_3E48D8 *cam) {
             vertical->blend_frames = 30;
             vertical->blend_rate = 1.0f / vertical->blend_frames;
             vertical->rise_height = 3.5f;
-            func_L01_003E4828(record, &follow->v.rise_target, 3.5f, 1);
+            camera_rise_target(record, &follow->v.rise_target, 3.5f, 1);
             follow->v.height_start = follow->v.height;
-        } else if (hero->type == 4) {
+        } else if (ratchet->type == 4) {
             vertical->old_mode = vertical->mode;
             vertical->mode = 2;
             vertical->blend_frames = 30;
@@ -764,14 +773,14 @@ void func_L01_003E48D8(Cam_3E48D8 *cam) {
         }
         return;
     }
-    if (vertical->mode == 2 && (hero->state == 134 || hero->state == 95)) {
+    if (vertical->mode == 2 && (ratchet->state == 134 || ratchet->state == 95)) {
         vertical->old_mode = vertical->mode;
         vertical->mode = 1;
         vertical->blend_frames = 10;
         vertical->blend_rate = 1.0f / vertical->blend_frames;
         return;
     }
-    if (vertical->mode != 9 && vertical->mode != 1 && hero->state == 20) {
+    if (vertical->mode != 9 && vertical->mode != 1 && ratchet->state == 20) {
         vertical->old_mode = vertical->mode;
         vertical->mode = 9;
         vertical->blend_frames = 0;
@@ -780,22 +789,22 @@ void func_L01_003E48D8(Cam_3E48D8 *cam) {
         vertical->rise_rate = 1.0f / vertical->rise_frames;
         vertical->blend_rate = 1.0f;
         vertical->rise_height = 1.5f;
-        func_L01_003E4828(record, &vertical->rise_target, 1.5f, 1);
+        camera_rise_target(record, &vertical->rise_target, 1.5f, 1);
         vertical->height_start = vertical->height;
         return;
     }
-    if ((vertical->mode == 1 || vertical->mode == 2) && hero->type != 4 && hero->type != 2 && hero->type != 30 &&
-        hero->state != 134) {
+    if ((vertical->mode == 1 || vertical->mode == 2) && ratchet->type != 4 && ratchet->type != 2 && ratchet->type != 30 &&
+        ratchet->state != 134) {
         vertical->mode = 0;
         vertical->blend_frames = 0;
         vertical->blend_rate = 1.0f;
         return;
     }
     if (vertical->mode == 7) { /* a flip's way back down */
-        if (hero->past_apex == 0) {
+        if (ratchet->past_apex == 0) {
             goto flip;
         }
-        if (hero->type == 2) {
+        if (ratchet->type == 2) {
             vertical->old_mode = vertical->mode;
             vertical->mode = 1;
             vertical->blend_frames = 17;
@@ -803,8 +812,8 @@ void func_L01_003E48D8(Cam_3E48D8 *cam) {
             return;
         }
     }
-    if (vertical->mode == 4 && hero->type != 4) {
-        if (hero->type == 2) {
+    if (vertical->mode == 4 && ratchet->type != 4) {
+        if (ratchet->type == 2) {
             vertical->old_mode = 4;
             vertical->mode = 1;
             vertical->blend_frames = 17;
@@ -817,7 +826,7 @@ void func_L01_003E48D8(Cam_3E48D8 *cam) {
         }
         return;
     }
-    if (vertical->mode == 3 && hero->state == 11) {
+    if (vertical->mode == 3 && ratchet->state == 11) {
     flip:
         vertical->old_mode = vertical->mode;
         vertical->rise_tick = 0;
@@ -827,32 +836,32 @@ void func_L01_003E48D8(Cam_3E48D8 *cam) {
         vertical->blend_frames = 30;
         vertical->blend_rate = 1.0f / vertical->blend_frames;
         vertical->rise_height = 1.0f;
-        func_L01_003E4828(record, &vertical->rise_target, 1.0f, 1);
+        camera_rise_target(record, &vertical->rise_target, 1.0f, 1);
         vertical->height_start = vertical->height;
         return;
     }
-    if (vertical->mode == 5 && hero->state == 12) {
+    if (vertical->mode == 5 && ratchet->state == 12) {
         vertical->old_mode = vertical->mode;
         vertical->mode = 8;
         vertical->blend_frames = 30;
         vertical->blend_rate = 1.0f / vertical->blend_frames;
         return;
     }
-    if (vertical->mode == 8 && hero->state != 12) {
+    if (vertical->mode == 8 && ratchet->state != 12) {
         vertical->old_mode = vertical->mode;
         vertical->mode = 0;
         vertical->blend_frames = 17;
         vertical->blend_rate = 1.0f / vertical->blend_frames;
         return;
     }
-    if (vertical->mode == 6 && hero->state != 11) {
+    if (vertical->mode == 6 && ratchet->state != 11) {
         vertical->old_mode = vertical->mode;
         vertical->mode = 0;
         vertical->blend_frames = 17;
         vertical->blend_rate = 1.0f / vertical->blend_frames;
         return;
     }
-    if ((vertical->mode == 3 || vertical->mode == 5) && hero->type != 4) {
+    if ((vertical->mode == 3 || vertical->mode == 5) && ratchet->type != 4) {
         vertical->old_mode = vertical->mode;
         vertical->mode = 0;
         vertical->blend_frames = 17;
@@ -860,28 +869,28 @@ void func_L01_003E48D8(Cam_3E48D8 *cam) {
         return;
     }
     /* a jump attack ends falling or after 46 frames off the ground */
-    if ((vertical->mode == 9 && (hero->type == 2 || hero->air_frames >= 46)) ||
-        (vertical->mode == 10 && (hero->type == 2 || hero->air_frames >= 46))) {
+    if ((vertical->mode == 9 && (ratchet->type == 2 || ratchet->air_frames >= 46)) ||
+        (vertical->mode == 10 && (ratchet->type == 2 || ratchet->air_frames >= 46))) {
         vertical->old_mode = vertical->mode;
         vertical->mode = 1;
         vertical->blend_frames = 17;
         vertical->blend_rate = 1.0f / vertical->blend_frames;
         {
-            Follow_3E48D8 *f = cam->follow;
+            CameraVerticalFollow *f = cam->follow;
             f->view_ease_frames = 75;
             f->view_ease_rate = 1.0f / f->view_ease_frames;
         }
         cam->view_from = cam->position;
         return;
     }
-    if (vertical->mode == 9 && hero->state != 20) {
+    if (vertical->mode == 9 && ratchet->state != 20) {
         vertical->old_mode = vertical->mode;
         vertical->mode = 10;
         vertical->blend_frames = 30;
         vertical->blend_rate = 1.0f / vertical->blend_frames;
         return;
     }
-    if (vertical->mode == 10 && func_0038CB00((u8 *)&vertical->rise_frames)) {
+    if (vertical->mode == 10 && timer_tick_short((u8 *)&vertical->rise_frames)) {
         vertical->old_mode = vertical->mode;
         vertical->mode = 0;
         vertical->blend_frames = 17;
@@ -892,28 +901,28 @@ void func_L01_003E48D8(Cam_3E48D8 *cam) {
 
 /* localdecomp:start func_L01_003E4F20 */
 #include "vu0.h"
-extern s32 D_L01_001DF658, D_L01_001DF660;
+extern s32 camera_up_tilt_hold_frames, camera_custom_gravity_hold_frames;
 __asm__(".extern D_L01_001DF658, 4");
 __asm__(".extern D_L01_001DF660, 4");
 static __inline__ void vsubst_3E4F20(void *d, vu0_q a, vu0_q b) {
     __asm__("vsub.xyz %0, %1, %2" : "=j"(a) : "j"(a), "j"(b));
     __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(a));
 }
-extern s32 D_L01_001D673C;
-extern Entry_3E6C58 D_L01_001E2A40[];
+extern s32 level_custom_gravity;
+extern CameraCurrentView camera_transform[];
 /* camera vertical follow step: per-frame update of the follow point's vertical motion
    (cam->follow + 0x60, mode byte +0xE4) from the hero's state; writes the follow point to *out */
-void func_L01_003E4F20(u8 *camera, u128_t *follow_point) {
-    extern s32 func_L01_003E4198(u8 *, void *, s32);
-    extern void func_L01_003E4028(u8 *, u128_t *);
-    extern f32 func_L01_003E4428(u8 *, f32);
-    extern f32 func_0038CE68(void *, void *);
-    extern void func_0038CE20(void *, void *, f32);
-    extern f32 func_0038CEA8(void *);
-    extern void func_0038CDF8(void *, void *, void *, f32);
-    extern s32 func_L01_003FB640(void *, s32, void *, f32);
-    vu0_v4 hero_position, scratch;
-    u8 *record = (u8 *)&D_L01_001E2A40[*(s32 *)(camera + 0x94)];
+void camera_follow_vertical(u8 *camera, u128_t *follow_point) {
+    extern s32 camera_ground_below(u8 *, void *, s32);
+    extern void camera_hero_position(u8 *, u128_t *);
+    extern f32 camera_head_angle(u8 *, f32);
+    extern f32 vec3_dot(void *, void *);
+    extern void vec_scale(void *, void *, f32);
+    extern f32 vec_length(void *);
+    extern void vec3_lerp(void *, void *, void *, f32);
+    extern s32 coll_sphere_push(void *, s32, void *, f32);
+    vu0_v4 ratchet_position, scratch;
+    u8 *record = (u8 *)&camera_transform[*(s32 *)(camera + 0x94)];
     u8 *vertical = *(u8 **)(camera + 0x70) + 0x60;
     u8 *hero_info = record + 0x150;
     u8 *track = record + 0x60;
@@ -921,46 +930,46 @@ void func_L01_003E4F20(u8 *camera, u128_t *follow_point) {
     s32 mode, flag, lim, n;
     f32 dot, a, b, ang;
 
-    if (func_0038CE68(record + 0x80, record + 0x90) < 0.99900001f || D_L01_001D673C != 0) {
+    if (vec3_dot(record + 0x80, record + 0x90) < 0.99900001f || level_custom_gravity != 0) {
         vertical[0x10E] = 1;
-        if (D_L01_001D673C != 0) {
-            vertical[0x10F] = (D_L01_001DF660 * 5 + 2) / 6;
+        if (level_custom_gravity != 0) {
+            vertical[0x10F] = (camera_custom_gravity_hold_frames * 5 + 2) / 6;
         } else {
             n = vertical[0x10F];
             if ((s8)vertical[0x10F] <= 0) {
-                vertical[0x10F] = (D_L01_001DF658 * 5 + 2) / 6;
+                vertical[0x10F] = (camera_up_tilt_hold_frames * 5 + 2) / 6;
             } else {
                 n += 2;
                 vertical[0x10F] = n;
-                lim = (D_L01_001DF658 * 5 + 2) / 6;
+                lim = (camera_up_tilt_hold_frames * 5 + 2) / 6;
                 if (lim < (s8)n) vertical[0x10F] = lim;
             }
         }
     }
-    if (*(s16 *)(hero_info + 0x124) != 0 || D_L01_001D673C != 0 ||
+    if (*(s16 *)(hero_info + 0x124) != 0 || level_custom_gravity != 0 ||
         (vertical[0x10E] != 0 && *(s16 *)(hero_info + 0x122) != 0)) {
-        dot = func_0038CE68(vertical, track + 0x30);
-        func_0038CE20(vertical + 0x10, track + 0x30, dot);
+        dot = vec3_dot(vertical, track + 0x30);
+        vec_scale(vertical + 0x10, track + 0x30, dot);
         *(u128_t *)(vertical + 0x20) = *(u128_t *)(vertical + 0x10);
         *follow_point = *(u128_t *)(vertical + 0x10);
         mode = vertical[0xE4];
         if ((u32)(mode - 5) < 3 || mode == 3)
-            func_L01_003E4828((Entry_3E6C58 *)record, (void *)(vertical + 0x30), 1.5f, 1);
+            camera_rise_target((CameraCurrentView *)record, (void *)(vertical + 0x30), 1.5f, 1);
     }
     up = track + 0x30;
-    func_L01_003E4028(camera, (u128_t *)&hero_position);
+    camera_hero_position(camera, (u128_t *)&ratchet_position);
 
     if (*(s32 *)(hero_info + 0x100) == 0x79) {
-        dot = func_0038CE68(vertical, up);
-        func_0038CE20(follow_point, up, dot);
+        dot = vec3_dot(vertical, up);
+        vec_scale(follow_point, up, dot);
         {
             vu0_q qa, qb;
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(follow_point)));
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(vertical)));
             vsubst_3E4F20(vertical, qa, qb);
         }
-        dot = func_0038CE68(up, vertical + 0x60);
-        func_0038CE20(follow_point, up, dot);
+        dot = vec3_dot(up, vertical + 0x60);
+        vec_scale(follow_point, up, dot);
         *(u128_t *)(vertical + 0x10) = *follow_point;
         if (vertical[0xE4] != 0xB) {
             u8 *follow;
@@ -976,7 +985,7 @@ void func_L01_003E4F20(u8 *camera, u128_t *follow_point) {
     case 2:
         if (*(s32 *)(hero_info + 0x100) == 17 ||
             (hero_info[0x12A] != 0 && 0.2f < *(f32 *)(hero_info + 0x114) &&
-             ((ang = func_L01_003E4428(camera, *(f32 *)(vertical + 0xD0))) < -0.01f || 1.57079637f < ang))) {
+             ((ang = camera_head_angle(camera, *(f32 *)(vertical + 0xD0))) < -0.01f || 1.57079637f < ang))) {
             vertical[0xE4] = 1;
             *(s16 *)(vertical + 0xE6) = 10;
             *(f32 *)(vertical + 0xE8) = 0.1f;
@@ -985,28 +994,28 @@ void func_L01_003E4F20(u8 *camera, u128_t *follow_point) {
         if (*(s16 *)(hero_info + 0x120) != 0 && (hero_info[0x12A] == 0 || *(s16 *)(hero_info + 0x128) >= 16)) {
             flag = 1;
         } else {
-            if (func_L01_003E4198(record, &scratch, 1) != 1) {
+            if (camera_ground_below(record, &scratch, 1) != 1) {
                 flag = 1;
             } else {
-                a = func_0038CE68(&scratch, up);
-                b = func_0038CEA8(vertical + 0x10);
+                a = vec3_dot(&scratch, up);
+                b = vec_length(vertical + 0x10);
                 if (a < b) flag = 1;
             }
         }
         if (flag) {
             *follow_point = *(u128_t *)(vertical + 0x10);
-            dot = func_0038CE68(&hero_position, up);
-            func_0038CE20(&scratch, up, dot);
+            dot = vec3_dot(&ratchet_position, up);
+            vec_scale(&scratch, up, dot);
             {
                 vu0_q qa, qb;
-                __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&hero_position)));
+                __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&ratchet_position)));
                 __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(&scratch)));
                 vsubst_3E4F20(vertical, qa, qb);
             }
         } else {
-            func_L01_003E4198(record, &scratch, 1);
-            dot = func_0038CE68(&scratch, up);
-            func_0038CE20(follow_point, up, dot);
+            camera_ground_below(record, &scratch, 1);
+            dot = vec3_dot(&scratch, up);
+            vec_scale(follow_point, up, dot);
             {
                 vu0_q qa, qb;
                 __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(follow_point)));
@@ -1016,30 +1025,30 @@ void func_L01_003E4F20(u8 *camera, u128_t *follow_point) {
         }
         break;
     case 3: case 5: case 6: case 7:
-        func_0038CDF8(vertical + 0x10, vertical + 0x30, vertical + 0x20, (f32)*(s16 *)(vertical + 0xF4) * *(f32 *)(vertical + 0xEC));
+        vec3_lerp(vertical + 0x10, vertical + 0x30, vertical + 0x20, (f32)*(s16 *)(vertical + 0xF4) * *(f32 *)(vertical + 0xEC));
         if (vertical[0xF7] == 0) {
-            if (func_L01_003FB640(camera + 0x30, 18, 0, 0.2f)) {
+            if (coll_sphere_push(camera + 0x30, 18, 0, 0.2f)) {
                 vertical[0xF7] = 1;
                 *(u128_t *)(vertical + 0x30) = *(u128_t *)(vertical + 0x10);
             }
         }
         *follow_point = *(u128_t *)(vertical + 0x10);
-        dot = func_0038CE68(&hero_position, up);
-        func_0038CE20(&scratch, up, dot);
+        dot = vec3_dot(&ratchet_position, up);
+        vec_scale(&scratch, up, dot);
         {
             vu0_q qa, qb;
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&hero_position)));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&ratchet_position)));
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(&scratch)));
             vsubst_3E4F20(vertical, qa, qb);
         }
-        if (func_0038CB00(vertical + 0xF4)) {
+        if (timer_tick_short(vertical + 0xF4)) {
             mode = vertical[0xE4];
             if (mode == 9) {
                 u128_t q = *(u128_t *)(vertical + 0x10);
                 vertical[0xE4] = 10;
                 *(s16 *)(vertical + 0xF4) = 0x19;
                 *(u128_t *)(vertical + 0x20) = q;
-                func_0038CE20(&scratch, up, *(f32 *)(vertical + 0xF0));
+                vec_scale(&scratch, up, *(f32 *)(vertical + 0xF0));
                 {
                     vu0_q qa, qb;
                     __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(vertical + 0x20)));
@@ -1062,33 +1071,33 @@ void func_L01_003E4F20(u8 *camera, u128_t *follow_point) {
         break;
     case 8:
         *follow_point = *(u128_t *)(vertical + 0x10);
-        dot = func_0038CE68(&hero_position, up);
-        func_0038CE20(&scratch, up, dot);
+        dot = vec3_dot(&ratchet_position, up);
+        vec_scale(&scratch, up, dot);
         {
             vu0_q qa, qb;
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&hero_position)));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&ratchet_position)));
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(&scratch)));
             vsubst_3E4F20(vertical, qa, qb);
         }
         break;
     case 9: case 10:
-        dot = func_0038CE68(&hero_position, up);
-        func_0038CE20(follow_point, up, dot);
+        dot = vec3_dot(&ratchet_position, up);
+        vec_scale(follow_point, up, dot);
         {
             vu0_q qa, qb;
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&hero_position)));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&ratchet_position)));
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(follow_point)));
             vsubst_3E4F20(vertical, qa, qb);
         }
-        func_0038CDF8(follow_point, follow_point, vertical + 0x20, 0.5f);
+        vec3_lerp(follow_point, follow_point, vertical + 0x20, 0.5f);
         break;
     default:
-        dot = func_0038CE68(&hero_position, up);
-        func_0038CE20(follow_point, up, dot);
+        dot = vec3_dot(&ratchet_position, up);
+        vec_scale(follow_point, up, dot);
         {
             vu0_q qa, qb;
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(follow_point)));
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&hero_position)));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&ratchet_position)));
             vsubst_3E4F20(vertical, qa, qb);
         }
         break;
@@ -1097,13 +1106,13 @@ void func_L01_003E4F20(u8 *camera, u128_t *follow_point) {
 /* localdecomp:end func_L01_003E4F20 */
 
 /* localdecomp:start func_L01_003E5578 */
-extern f32 func_00382BC8(f32 *, f32, f32, f32, f32, f32);
+extern f32 camera_spring(f32 *, f32, f32, f32, f32, f32);
 /* Moves each of the three components of value toward target with the camera's damped spring,
    keeping the per-axis speeds in the follow data at +0x120. */
-void func_L01_003E5578(O_3E3730 *camera, f32 *value, f32 *target, f32 stiffness, f32 damping, f32 max_speed) {
-    V_3E3730 *follow = camera->x70;
-    value[0] = func_00382BC8(&follow->x120[0], value[0], target[0], stiffness, damping, max_speed);
-    value[1] = func_00382BC8(&follow->x120[1], value[1], target[1], stiffness, damping, max_speed);
-    value[2] = func_00382BC8(&follow->x120[2], value[2], target[2], stiffness, damping, max_speed);
+void camera_spring_vec(SpringCameraObject *camera, f32 *value, f32 *target, f32 stiffness, f32 damping, f32 max_speed) {
+    SpringFollowData *follow = camera->x70;
+    value[0] = camera_spring(&follow->x120[0], value[0], target[0], stiffness, damping, max_speed);
+    value[1] = camera_spring(&follow->x120[1], value[1], target[1], stiffness, damping, max_speed);
+    value[2] = camera_spring(&follow->x120[2], value[2], target[2], stiffness, damping, max_speed);
 }
 /* localdecomp:end func_L01_003E5578 */

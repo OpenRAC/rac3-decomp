@@ -1,31 +1,36 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_19.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_19.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L19_004E4A58 */
-extern u8 D_001A4BE0[];
-extern vu0_q D_L19_001E8E70[];
+extern u8 hero[];
+extern vu0_q coll_resolved_position[];
 __asm__(".extern D_L19_001D677C, 4");
-extern s32 D_L19_001D677C;
-extern void func_L01_00512490(void);
-extern f32 func_0038CE68(void *, void *);
-extern void func_0038D000(void *, void *, void *);
-extern void func_L01_00511280(void *, void *, f32);
-extern void func_L01_005110E8(void *, s32, f32, f32, f32);
-extern s32 func_L01_003FB640(f32, void *, s32, void *);
-extern s32 func_L01_003FC480(f32, f32, void *, s32, void *);
+extern s32 level_custom_gravity;
+extern void hero_apply_path_limit(void);
+extern f32 vec3_dot(void *, void *);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void hero_offset_up(void *, void *, f32);
+extern void hero_point_local(void *, s32, f32, f32, f32);
+extern s32 coll_sphere_push(f32, void *, s32, void *);
+extern s32 hero_probe_capsule(f32, f32, void *, s32, void *);
 extern s32 func_L01_003FDCA0(void *, s32, f32);
-extern f32 func_0038CEA8(void *);
-extern void func_0038CF68(void *, void *, f32);
+extern f32 vec_length(void *);
+extern void vec_set_length(void *, void *, f32);
 
 /* Pushes the hero out of the world: moves him up by an offset that depends on his state, runs up
    to 8 sphere or capsule collision passes and moves him back. Returns -1 when he was pushed more
    than three radii (limiting the move to one radius when mode is 0xF), otherwise 1. */
-s32 func_L19_004E4A58(s32 mode)
+s32 hero_body_collide_thran(s32 mode)
 {
     vu0_v4 old_pos;
     vu0_v4 offset;
     vu0_v4 move;
-    u8 *hero = D_001A4BE0;
+    u8 *ratchet = hero;
     u8 *h2;
     u8 *h3;
     u8 *pos;
@@ -39,55 +44,55 @@ s32 func_L19_004E4A58(s32 mode)
     u8 *hp;
     u8 *hc;
 
-    if (*(s16 *)(hero + 0x1F0) != 0) {
+    if (*(s16 *)(ratchet + 0x1F0) != 0) {
         return 1;
     }
-    old_pos = *(vu0_v4 *)(hero + 0x80);
+    old_pos = *(vu0_v4 *)(ratchet + 0x80);
     qzero(&offset);
-    if (*(s16 *)(hero + 0x2886) != 0) {
-        func_L01_00512490();
-        *(s16 *)(hero + 0x2886) = 0;
+    if (*(s16 *)(ratchet + 0x2886) != 0) {
+        hero_apply_path_limit();
+        *(s16 *)(ratchet + 0x2886) = 0;
     }
     tilted = 0;
-    if (-0.92f < func_0038CE68(hero + 0x20, hero + 0x2E0)) {
+    if (-0.92f < vec3_dot(ratchet + 0x20, ratchet + 0x2E0)) {
         tilted = 1;
     }
-    switch (*(s32 *)(hero + 0x25CC)) {
+    switch (*(s32 *)(ratchet + 0x25CC)) {
     case 0x11:
         break;
     case 0xF:
         qzero(&offset);
         offset.z = 0.8f;
-        func_0038D000(&offset, &offset, *(u8 **)(hero + 0x25C0) + 0xC0);
+        vec_rotate_by_matrix(&offset, &offset, *(u8 **)(ratchet + 0x25C0) + 0xC0);
         break;
     default:
-        if (hero[0x25F4] != 0 || *(s16 *)(hero + 0x218) != 0 || tilted != 0) {
-            hc = D_001A4BE0;
+        if (ratchet[0x25F4] != 0 || *(s16 *)(ratchet + 0x218) != 0 || tilted != 0) {
+            hc = hero;
             if (hc[0x25E4] == 2) {
-                func_L01_00511280(&offset, &offset, 5.0f);
+                hero_offset_up(&offset, &offset, 5.0f);
             } else if (hc[0x25F4] == 1 || *(s16 *)(hc + 0x218) != 0) {
-                func_L01_005110E8(&offset, 0, 0.0f, 0.0f, 0.6f);
-            } else if (D_L19_001D677C != 0) {
-                func_L01_00511280(&offset, &offset, 0.77f);
+                hero_point_local(&offset, 0, 0.0f, 0.0f, 0.6f);
+            } else if (level_custom_gravity != 0) {
+                hero_offset_up(&offset, &offset, 0.77f);
             } else {
-                func_L01_005110E8(&offset, 0, 0.0f, 0.0f, *(f32 *)(hc + 0x274));
+                hero_point_local(&offset, 0, 0.0f, 0.0f, *(f32 *)(hc + 0x274));
             }
         } else {
-            offset.z = *(f32 *)(hero + 0x274);
+            offset.z = *(f32 *)(ratchet + 0x274);
         }
         break;
     }
-    vec_add_ab(D_001A4BE0 + 0x80, D_001A4BE0 + 0x80, &offset);
+    vec_add_ab(hero + 0x80, hero + 0x80, &offset);
     for (i = 0; i < 8; i++) {
-        h2 = D_001A4BE0;
+        h2 = hero;
         if (*(s32 *)(h2 + 0x25CC) == 0xF) {
-            if (func_L01_003FB640(0.54f, h2 + 0x80, 0xD24, *(void **)(h2 + 0x25C0)) == 0) {
+            if (coll_sphere_push(0.54f, h2 + 0x80, 0xD24, *(void **)(h2 + 0x25C0)) == 0) {
                 break;
             }
         } else {
             if (h2[0x25F4] != 0 || tilted != 0) {
                 pos = h2 + 0x80;
-                hit = func_L01_003FB640(*(f32 *)(h2 + 0x284), pos, 0xD24, *(void **)(h2 + 0x25C0));
+                hit = coll_sphere_push(*(f32 *)(h2 + 0x284), pos, 0xD24, *(void **)(h2 + 0x25C0));
                 if (*(s16 *)(h2 + 0x1E6) == 0) {
                     hit |= func_L01_003FDCA0(pos, 0, *(f32 *)(h2 + 0x284));
                 }
@@ -97,7 +102,7 @@ s32 func_L19_004E4A58(s32 mode)
                     rig_length = 0.05f;
                 }
                 pos = h2 + 0x80;
-                hit = func_L01_003FC480(*(f32 *)(h2 + 0x284), rig_length, pos, 0xD24, *(void **)(h2 + 0x25C0));
+                hit = hero_probe_capsule(*(f32 *)(h2 + 0x284), rig_length, pos, 0xD24, *(void **)(h2 + 0x25C0));
                 if (*(s16 *)(h2 + 0x1E6) == 0) {
                     hit |= func_L01_003FDCA0(pos, 0, *(f32 *)(h2 + 0x284));
                 }
@@ -106,18 +111,18 @@ s32 func_L19_004E4A58(s32 mode)
                 break;
             }
         }
-        contact = (u8 *)D_L19_001E8E70;
-        *(vu0_q *)(D_001A4BE0 + 0x80) = *(vu0_q *)contact;
-        *(vu0_q *)(D_001A4BE0 + 0x250) = *(vu0_q *)(contact + 0x10);
-        *(vu0_q *)(D_001A4BE0 + 0x260) = *(vu0_q *)(contact - 0x10);
-        hp = D_001A4BE0;
+        contact = (u8 *)coll_resolved_position;
+        *(vu0_q *)(hero + 0x80) = *(vu0_q *)contact;
+        *(vu0_q *)(hero + 0x250) = *(vu0_q *)(contact + 0x10);
+        *(vu0_q *)(hero + 0x260) = *(vu0_q *)(contact - 0x10);
+        hp = hero;
         hp[0x2A7] = 1;
         *(s32 *)(hp + 0x28C) = *(s32 *)(contact - 0x18);
     }
-    vec_sub_ab(D_001A4BE0 + 0x80, D_001A4BE0 + 0x80, &offset);
-    vec_sub_ab(&move, D_001A4BE0 + 0x80, &old_pos);
-    distance = func_0038CEA8(&move);
-    if (*(f32 *)(D_001A4BE0 + 0x284) * 3.0f < distance) {
+    vec_sub_ab(hero + 0x80, hero + 0x80, &offset);
+    vec_sub_ab(&move, hero + 0x80, &old_pos);
+    distance = vec_length(&move);
+    if (*(f32 *)(hero + 0x284) * 3.0f < distance) {
     if (mode == 0xF) {
     if (move.x > 512.0f) {
         move.x = 512.0f;
@@ -134,8 +139,8 @@ s32 func_L19_004E4A58(s32 mode)
     } else if (move.z < -512.0f) {
         move.z = -512.0f;
     }
-    h3 = D_001A4BE0;
-    func_0038CF68(&move, &move, *(f32 *)(h3 + 0x284));
+    h3 = hero;
+    vec_set_length(&move, &move, *(f32 *)(h3 + 0x284));
     vec_add_ab(h3 + 0x80, &old_pos, &move);
     }
     return -1;

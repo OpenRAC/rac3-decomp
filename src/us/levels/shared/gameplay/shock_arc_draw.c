@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0034D9E0 (src/levels/shared/L01_0034D2F0.c). */
 #include "common.h"
 typedef struct {
@@ -6,13 +7,13 @@ typedef struct {
     u8 pad128[8];
     s32 f136;
     u8 pad140[20];
-} Sub_0034CC80;
+} ShockArcTip;
 typedef struct {
     u8 pad0[48];
-    Sub_0034CC80 sub;
+    ShockArcTip sub;
 } Entry_0034CC80;
 #include "vu0.h"
-extern void func_L01_0034CF60(s32, Entry_0034CC80 *);
+extern void shock_arc_draw(s32, Entry_0034CC80 *);
 
 /* localdecomp:start func_L01_0034CF60 */
 typedef struct {
@@ -22,17 +23,17 @@ typedef struct {
     s32 timer, kind;
     u8 *owner;
     s32 remaining, duration, finished;
-} Effect_0034D9E0;
+} ShockArc;
 #include "vu0.h"
-void func_L01_0034CF60(s32 owner_, Entry_0034CC80 *in_) {
+void shock_arc_draw(s32 owner_, Entry_0034CC80 *in_) {
     u8 *owner = (u8 *)owner_;
     void *in = in_;
-    extern void func_L01_0034CE48(void *, void *, void *, void *, void *, f32);
+    extern void vec_cubic_interp(void *, void *, void *, void *, void *, f32);
     extern f32 func_0037E250(f32, f32);
     extern void func_00388830(void *, void *, f32);
     extern s32 func_0037E208(s32, s32);
-    extern void func_L01_0034D168(void *, s32, void *, s32);
-    Effect_0034D9E0 *input = (Effect_0034D9E0 *)in;
+    extern void shock_ribbon_draw(void *, s32, void *, s32);
+    ShockArc *input = (ShockArc *)in;
     vu0_q points[25];
     vu0_v4 a, b, random;
     vu0_q *out = points;
@@ -51,7 +52,7 @@ void func_L01_0034CF60(s32 owner_, Entry_0034CC80 *in_) {
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)&b));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qb) : "j"(qb), "j"(qe));
         __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&b) : "j"(qb));
-        func_L01_0034CE48(out, input->origin, input->attached, &a, &b, (f32)i / 23.0f);
+        vec_cubic_interp(out, input->origin, input->attached, &a, &b, (f32)i / 23.0f);
         random.w = 0.0f;
         random.x = func_0037E250(-1.0f, 1.0f);
         random.y = func_0037E250(-1.0f, 1.0f);
@@ -59,7 +60,7 @@ void func_L01_0034CF60(s32 owner_, Entry_0034CC80 *in_) {
         func_00388830(&random, &random, 0.075f);
         vec_add_ab(out, out, &random);
     }
-    if (*(s32 *)((u8 *)input + 0xA8) >= 10) func_L01_0034D168(owner, func_0037E208(64, 128), points, 25);
-    else func_L01_0034D168(owner, func_0037E208(0, 64), points, 25);
+    if (*(s32 *)((u8 *)input + 0xA8) >= 10) shock_ribbon_draw(owner, func_0037E208(64, 128), points, 25);
+    else shock_ribbon_draw(owner, func_0037E208(0, 64), points, 25);
 }
 /* localdecomp:end func_L01_0034CF60 */

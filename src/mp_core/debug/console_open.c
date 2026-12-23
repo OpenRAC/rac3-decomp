@@ -13,7 +13,7 @@ typedef struct {
     s32 output;
     s32 input;
     void *ring;
-} TerminalState_1204C0;
+} ConsoleChannel;
 typedef struct {
     u16 length;
     u16 reserved;
@@ -21,8 +21,8 @@ typedef struct {
     u8 source;
     u8 destination;
     u32 options;
-} TerminalHeader_1204C0;
-extern TerminalState_1204C0 mp_console_channel_00127950;
+} Deci2PacketHeader;
+extern ConsoleChannel mp_console_channel_00127950;
 extern u8 mp_console_receive_packet[];
 
 /* console_open: Open DECI2 protocol 0x210, initialize both packet buffers and create the
@@ -33,9 +33,9 @@ s32 console_open(void)
     extern s32 deci2_open(u16, s32, s32);
     extern void console_packet_event();
     extern void *console_ring_init(s32);
-    TerminalState_1204C0 *state = &mp_console_channel_00127950;
-    TerminalHeader_1204C0 *output;
-    TerminalHeader_1204C0 *input;
+    ConsoleChannel *state = &mp_console_channel_00127950;
+    Deci2PacketHeader *output;
+    Deci2PacketHeader *input;
 
     func_001264E0(0);
     state->channelId = deci2_open(0x210, (s32)state, (s32)console_packet_event);
@@ -45,8 +45,8 @@ s32 console_open(void)
     state->busy = 0;
     state->sendRemaining = 0;
     state->received = 0;
-    input = (TerminalHeader_1204C0 *)((u32)mp_console_receive_packet | 0x20000000);
-    output = (TerminalHeader_1204C0 *)((u32)mp_console_output_packet | 0x20000000);
+    input = (Deci2PacketHeader *)((u32)mp_console_receive_packet | 0x20000000);
+    output = (Deci2PacketHeader *)((u32)mp_console_output_packet | 0x20000000);
     state->input = (s32)input;
     state->output = (s32)output;
     output->protocol = 0x210;

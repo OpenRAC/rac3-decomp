@@ -1,25 +1,28 @@
 #include "common.h"
+#include "names/levels/level_05.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l05_001e2700.h"
 
 /* localdecomp:start func_L05_00355698 */
 typedef struct {
     u8 pad0[0x10];
-    f32 v10[4];
+    f32 position[4];
     u8 pad20[0x31 - 0x20];
     u8 b31;
     u8 pad32[0x6F - 0x32];
     u8 b6F;
-} S_354660;
+} GroundProbedMoby;
 
-extern f32 D_L05_001E2700[];
-extern f32 func_L01_0040E548(f32 *a0, f32 *a1);
-extern void func_L01_004472C0(S_354660 *a0);
+extern f32 camera_position[];
+extern f32 vec_distance_squared(f32 *a0, f32 *a1);
+extern void moby_ground_probe(GroundProbedMoby *a0);
 
-/* When the moby is drawn and within 24 units of the point at D_L05_001E2700 (probably the
+/* When the moby is drawn and within 24 units of the point at `camera_position` (probably the
    camera), probes the ground under it and sets byte +0x6F to 22. */
-void func_L05_00355698(S_354660 *moby) {
+void probe_ground_when_near(GroundProbedMoby *moby) {
     if (moby->b31 != 0) {
-        if (func_L01_0040E548(D_L05_001E2700, moby->v10) < 576.0f) {
-            func_L01_004472C0(moby);
+        if (vec_distance_squared(camera_position, moby->position) < 576.0f) {
+            moby_ground_probe(moby);
             moby->b6F = 22;
         }
     }

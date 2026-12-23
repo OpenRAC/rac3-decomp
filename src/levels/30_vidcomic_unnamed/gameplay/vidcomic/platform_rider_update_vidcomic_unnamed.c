@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L30_00320EE8 */
 #include "vu0.h"
@@ -8,18 +11,18 @@ typedef struct V_00320EE8 {
 } __attribute__((aligned(16))) V_00320EE8;
 
 __asm__(".extern D_001DF71C, 16");
-extern u8 *D_001DF71C;
-extern void func_L01_004450F0(void *, s32, s32);
-extern s32 func_L01_0044C638(u8 *, u8 *, u8 *, u8 *, u8 *, u8 *);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038CE68(void *, void *);
-extern void func_003C4DA8(void *, void *, void *, void *);
+extern u8 *vidcomic_boss_moby_array_base;
+extern void moby_set_state(void *, s32, s32);
+extern s32 moby_carry_pose(u8 *, u8 *, u8 *, u8 *, u8 *, u8 *);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern f32 vec3_dot(void *, void *);
+extern void moby_record_motion(void *, void *, void *, void *);
 
 /* Update of a moby carried by a platform: state 0 sets it up; state 1 finds how far the
    platform's motion would take it sideways, turns that into its animation speed (+0x48) and
-   feeds a forward vector of that size to func_003C4DA8 to adjust its rotation. */
-void func_L30_00320EE8(u8 *moby) {
+   feeds a forward vector of that size to `moby_record_motion` to adjust its rotation. */
+void platform_rider_update_vidcomic_unnamed(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     V_00320EE8 carried_move;
     V_00320EE8 side_axis;
@@ -31,24 +34,24 @@ void func_L30_00320EE8(u8 *moby) {
     case 0:
         *(s32 *)(pvars + 0x6C) |= 4;
         *(s16 *)(moby + 0x7C) = 3;
-        func_L01_004450F0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        func_L01_0044C638(moby, D_001DF71C + (*(s32 *)(pvars + 0xF0) << 8), moby + 0x10, moby + 0xF0,
+        moby_carry_pose(moby, vidcomic_boss_moby_array_base + (*(s32 *)(pvars + 0xF0) << 8), moby + 0x10, moby + 0xF0,
                           (u8 *)&carried_move, (u8 *)&side_axis);
         carried_move.z = 0.0f;
         vec_sub_ba(&d, &carried_move, moby + 0x10);
         carried_move = d;
         forward_move = d;
         carried_move.z = 0.0f;
-        side_axis.x = func_0038D098(*(f32 *)(moby + 0xF8) + 4.712389f);
-        side_axis.y = func_0038D0B0(*(f32 *)(moby + 0xF8) + 4.712389f);
+        side_axis.x = fast_cos(*(f32 *)(moby + 0xF8) + 4.712389f);
+        side_axis.y = fast_sin(*(f32 *)(moby + 0xF8) + 4.712389f);
         side_axis.z = 0.0f;
-        side_move = func_0038CE68(&carried_move, &side_axis);
-        forward_move.x = func_0038D098(*(f32 *)(moby + 0xF8)) * (side_move / 10.0f);
-        forward_move.y = func_0038D0B0(*(f32 *)(moby + 0xF8)) * (side_move / 10.0f);
+        side_move = vec3_dot(&carried_move, &side_axis);
+        forward_move.x = fast_cos(*(f32 *)(moby + 0xF8)) * (side_move / 10.0f);
+        forward_move.y = fast_sin(*(f32 *)(moby + 0xF8)) * (side_move / 10.0f);
         forward_move.z = 0.0f;
-        func_003C4DA8(pvars + 0x30, &forward_move, moby + 0xF0, moby + 0xF0);
+        moby_record_motion(pvars + 0x30, &forward_move, moby + 0xF0, moby + 0xF0);
         *(f32 *)(moby + 0x48) = side_move / 0.020000001f;
         break;
     }

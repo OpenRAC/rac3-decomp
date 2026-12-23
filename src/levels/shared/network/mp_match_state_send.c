@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0066F948 */
 typedef struct { u8 b[8]; } T8_0066F948;
@@ -8,12 +11,12 @@ typedef struct { u8 b[32]; } T32_0066F948;
 typedef struct {
     u8 b;
     u8 pad[3];
-} B4_0066F948;
+} MpMatchSlotEntry;
 
 typedef struct {
     u8 pad0[0x88];
-    B4_0066F948 f88[8];
-} Q_0066F948;
+    MpMatchSlotEntry f88[8];
+} MpMatchSlotSource;
 
 typedef struct {
     s32 f0;
@@ -32,8 +35,8 @@ typedef struct {
     u8 pad58[0x198 - 0x58];
     T16_0066F948 f198;
     u8 pad1A8[0x20C - 0x1A8];
-    Q_0066F948 *f20C;
-} G_0066F948;
+    MpMatchSlotSource *f20C;
+} MpMatchStateSource;
 
 typedef struct {
     u8 b0;
@@ -51,7 +54,7 @@ typedef struct {
     T8_0066F948 f50;
     T8_0066F948 f58;
     T8_0066F948 f60;
-} P_0066F948;
+} MpMatchStateOutMsg;
 
 typedef struct {
     u8 pad0[4];
@@ -62,34 +65,34 @@ typedef struct {
     s32 w170;
     u8 pad174[0x7D4 - 0x174];
     u8 b7D4;
-} S_0066F948;
+} MpSendNetState;
 
-extern S_0066F948 D_001A5CD0;
-extern G_0066F948 D_L39_00352940;
+extern MpSendNetState mp_network_state;
+extern MpMatchStateSource mp_score_table;
 extern s32 D_L39_002405BC;
-extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
+extern void dme_send_app(s32, s32, s32, s32, s32, void *);
 
 /* Sends the current match state, including statistics and the eight team slot states, to peer
    arg0 (-1 for all). */
-void func_L39_0066F948(s32 peer) {
-    P_0066F948 msg;
+void mp_match_state_send(s32 peer) {
+    MpMatchStateOutMsg msg;
     s32 i;
-    msg.bC = D_L39_00352940.b8;
-    msg.bD = D_L39_00352940.bC;
-    msg.f4 = D_L39_00352940.f0;
-    msg.f8 = D_L39_00352940.f4;
+    msg.bC = mp_score_table.b8;
+    msg.bD = mp_score_table.bC;
+    msg.f4 = mp_score_table.f0;
+    msg.f8 = mp_score_table.f4;
     msg.f1C = -1;
-    msg.f20 = D_L39_00352940.f18;
-    msg.f40 = D_L39_00352940.f198;
-    msg.f50 = D_L39_00352940.f38;
-    msg.f58 = D_L39_00352940.f48;
-    msg.f60 = D_L39_00352940.f50;
-    D_001A5CD0.bBC = 0;
+    msg.f20 = mp_score_table.f18;
+    msg.f40 = mp_score_table.f198;
+    msg.f50 = mp_score_table.f38;
+    msg.f58 = mp_score_table.f48;
+    msg.f60 = mp_score_table.f50;
+    mp_network_state.bBC = 0;
     for (i = 0; i < 8; i++) {
-        msg.b12[i] = D_L39_00352940.f20C->f88[i].b;
+        msg.b12[i] = mp_score_table.f20C->f88[i].b;
     }
-    if (D_001A5CD0.w170 == 0) {
-        func_0014AD08(D_001A5CD0.b7D4 | 0x40, D_001A5CD0.w4, peer, D_L39_002405BC, 0x68, &msg);
+    if (mp_network_state.w170 == 0) {
+        dme_send_app(mp_network_state.b7D4 | 0x40, mp_network_state.w4, peer, D_L39_002405BC, 0x68, &msg);
     }
 }
 /* localdecomp:end func_L39_0066F948 */

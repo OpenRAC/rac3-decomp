@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_menu_notice_handler.h"
 
 typedef struct { u8 pad0[0xF4]; u8 *p; } O_A;
 
@@ -34,43 +39,43 @@ typedef struct S_006879E0_slot {
     s32 goto_id;
 } S_006879E0_slot;
 
-extern s32 D_L39_003D2880[];
+extern s32 mp_menu_frame_elements[];
 __asm__(".extern D_L39_0024D760, 16");
-extern s32 *D_L39_0024D760;
-extern s32 D_L39_0024D770;
-extern s32 D_001E2060_sda;
-extern u8 *D_001E2050_sda;
+extern s32 *mp_lobby_context;
+extern s32 mp_notice_queue_count;
+extern s32 mp_notice_queue_count_sda;
+extern u8 *mp_lobby_context_sda;
 __asm__(".extern D_001DC204_sda, 4");
-extern S_006879E0_slot *D_001DC204_sda;
-extern char D_L39_002479B0[];
-extern char D_L39_002479B8[];
-extern char D_L39_002479C0[];
-extern void func_L01_00516AA0(int, int, int);
-extern s32 func_L01_005170B8(s32, s32);
-extern s32 func_L01_00517538(s32, f32, f32);
-extern s32 func_003825F8(s32, s32, s32, s32, s32, s32);
-extern s32 func_L39_0067F7B0(void);
-extern void func_L39_0067F6E8(s32 *, u8 *);
-extern s32 func_L39_006CEA18(void *, s32);
-extern s32 func_00381FF0(s32);
-extern s32 func_00120048();
-extern s32 func_001200E0();
-extern void func_00120D28(char *, char *, s32);
-extern s32 func_00120884(s32);
-extern void func_L39_006D2EF0(void *manager, s32 event, s32 arg2);
-extern s32 func_L39_006DC228(s32, s32, s32, s32 *);
-extern void func_L39_006BD408(s32, s32);
-extern u8 *func_L39_006D4380(s32, s32);
-extern u8 *func_L39_006DE380(s32, s32, s32);
-extern void *func_L39_006CC120(void *object);
-extern void func_L39_006CC4F8(void *, void *);
-extern s32 func_L39_006CC350(s32 *a0, s32 a1);
-extern void func_L39_006CC158(void *, s32);
-extern s32 func_L39_006876A0(void *a0, s32 a1, void *a2, void *a3, void *a4);
-extern void func_L39_006D9E68(s32, s32, char *, s32);
+extern S_006879E0_slot *mp_menu_manager;
+extern char mp_notice_hex_format[];
+extern char mp_notice_reply_format[];
+extern char mp_notice_name_line_format[];
+extern void gui_element_set_flags(int, int, int);
+extern s32 gui_element_set_colour(s32, s32);
+extern s32 gui_element_set_size(s32, f32, f32);
+extern s32 color_pulse_blend(s32, s32, s32, s32, s32, s32);
+extern s32 mp_notice_queue_drop_v(void);
+extern void mp_notice_queue_take(s32 *, u8 *);
+extern s32 mp_clan_refresh(void *, s32);
+extern s32 text_get(s32);
+extern s32 mp_sprintf();
+extern s32 mp_sscanf();
+extern void mp_strncpy(char *, char *, s32);
+extern s32 mp_strlen(s32);
+extern void mp_clan_set_opponent(void *manager, s32 event, s32 arg2);
+extern s32 mp_channel_join_challenge(s32, s32, s32, s32 *);
+extern void mp_city_set_channel(s32, s32);
+extern u8 *mp_game_get_info(s32, s32);
+extern u8 *mp_news_world_security(s32, s32, s32);
+extern void *mp_game_settings_create(void *object);
+extern void mp_game_settings_unpack(void *, void *);
+extern s32 mp_game_settings_get(s32 *a0, s32 a1);
+extern void mp_game_settings_dispose(void *, s32);
+extern s32 mp_menu_private_message_box(void *a0, s32 a1, void *a2, void *a3, void *a4);
+extern void mp_player_lookup_send_private(s32, s32, char *, s32);
 
 
-s32 func_L39_006879E0(S_006879E0_obj *manager, s32 event) {
+s32 mp_menu_notice_handler(S_006879E0_obj *manager, s32 event) {
     s32 sender_account;
     s32 id;
     s32 channel;
@@ -87,15 +92,15 @@ s32 func_L39_006879E0(S_006879E0_obj *manager, s32 event) {
     if (kind == 0 || kind == 2 || kind == 0x12 || kind == 0x14 || kind == 0x15 || kind == 0x16 || kind == 0x18 ||
         kind == 0x1D || kind == 0x21) {
         hide_bar = 1;
-        func_L01_00516AA0(D_L39_003D2880[0x44 / 4], 1, 0);
-        func_L01_00516AA0(D_L39_003D2880[0x4C / 4], 1, 0);
-        func_L01_00516AA0(D_L39_003D2880[0x48 / 4], 1, 0);
+        gui_element_set_flags(mp_menu_frame_elements[0x44 / 4], 1, 0);
+        gui_element_set_flags(mp_menu_frame_elements[0x4C / 4], 1, 0);
+        gui_element_set_flags(mp_menu_frame_elements[0x48 / 4], 1, 0);
     }
     if (hide_bar == 1) {
-        func_L39_0067F7B0();
-        enabled = D_L39_0024D770;
+        mp_notice_queue_drop_v();
+        enabled = mp_notice_queue_count;
     } else {
-        enabled = D_001E2060_sda;
+        enabled = mp_notice_queue_count_sda;
     }
     if (enabled != 0) {
     show_bar = 0;
@@ -110,41 +115,41 @@ s32 func_L39_006879E0(S_006879E0_obj *manager, s32 event) {
         char msg[0x70];
         s32 pulse_color;
 
-        pulse_color = func_003825F8(0x8066CCFF, 0x80FFFFFF, 0x32, 0, 0, 0);
-        func_L01_005170B8(D_L39_003D2880[0x44 / 4], pulse_color);
-        func_L01_00516AA0(D_L39_003D2880[0x44 / 4], 1, 1);
-        func_L01_00516AA0(D_L39_003D2880[0x4C / 4], 1, 1);
-        func_L01_00516AA0(D_L39_003D2880[0x48 / 4], 1, 1);
-        func_L01_00517538(D_L39_003D2880[0x34 / 4], 0.85f, 1.0f);
-        func_L01_00517538(D_L39_003D2880[0x38 / 4], 0.85f, 1.0f);
+        pulse_color = color_pulse_blend(0x8066CCFF, 0x80FFFFFF, 0x32, 0, 0, 0);
+        gui_element_set_colour(mp_menu_frame_elements[0x44 / 4], pulse_color);
+        gui_element_set_flags(mp_menu_frame_elements[0x44 / 4], 1, 1);
+        gui_element_set_flags(mp_menu_frame_elements[0x4C / 4], 1, 1);
+        gui_element_set_flags(mp_menu_frame_elements[0x48 / 4], 1, 1);
+        gui_element_set_size(mp_menu_frame_elements[0x34 / 4], 0.85f, 1.0f);
+        gui_element_set_size(mp_menu_frame_elements[0x38 / 4], 0.85f, 1.0f);
         if (event == 9) {
-        func_L39_0067F6E8(&sender_account, notice);
+        mp_notice_queue_take(&sender_account, notice);
         if (notice[0] == 'C') {
             {
                 char name[0x100];
                 u8 *o;
                 s32 clan_id;
 
-                o = (u8 *)D_L39_0024D760[0x38 / 4];
-                func_L39_006CEA18(o, 0);
-                func_001200E0(notice + 1, D_L39_002479B0, &id);
+                o = (u8 *)mp_lobby_context[0x38 / 4];
+                mp_clan_refresh(o, 0);
+                mp_sscanf(notice + 1, mp_notice_hex_format, &id);
                 clan_id = *(s32 *)o;
-                func_00120048(name, func_00381FF0(0x1696), notice + 9);
+                mp_sprintf(name, text_get(0x1696), notice + 9);
                 if (clan_id >= 0 && id >= 0) {
-                    if (((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(manager, func_00381FF0(0xFE0), name, 0x18, 0) == 8) {
+                    if (((s32 (*)(void *, s32, char *, s32, char *))mp_menu_private_message_box)(manager, text_get(0xFE0), name, 0x18, 0) == 8) {
                         if (o[0x34] != 0) {
-                            func_L39_006D2EF0(o, id, sender_account);
+                            mp_clan_set_opponent(o, id, sender_account);
                         }
-                        if (func_L39_006DC228(D_L39_0024D760[0x4C / 4], id, clan_id, &channel) != 0) {
+                        if (mp_channel_join_challenge(mp_lobby_context[0x4C / 4], id, clan_id, &channel) != 0) {
                             if (manager->lobby_screen != 0) {
-                                func_L39_006BD408(manager->lobby_screen, channel);
+                                mp_city_set_channel(manager->lobby_screen, channel);
                                 manager->goto_id = 0x1F;
                             }
                             return 1;
                         }
                     } else if (o[0x34] != 0) {
-                        func_00120048(msg, D_L39_002479B8, 0x4D, func_00381FF0(0x1699));
-                        func_L39_006D9E68(D_L39_0024D760[0x48 / 4], sender_account, msg, 0);
+                        mp_sprintf(msg, mp_notice_reply_format, 0x4D, text_get(0x1699));
+                        mp_player_lookup_send_private(mp_lobby_context[0x48 / 4], sender_account, msg, 0);
                     }
                 }
                 used = 1;
@@ -162,10 +167,10 @@ s32 func_L39_006879E0(S_006879E0_obj *manager, s32 event) {
                 s32 r;
                 u8 *game_info_screen;
 
-                func_001200E0(notice + 1, D_L39_002479B0, &world_id);
-                func_00120D28(name, notice + 9, 0x10);
+                mp_sscanf(notice + 1, mp_notice_hex_format, &world_id);
+                mp_strncpy(name, notice + 9, 0x10);
                 name[0x10] = 0;
-                func_00120D28(title, notice + 0x19, 0x20);
+                mp_strncpy(title, notice + 0x19, 0x20);
                 title[0x20] = 0;
                 for (p = &name[0x10]; p >= name && *p <= ' '; p--) {
                     *p = 0;
@@ -173,36 +178,36 @@ s32 func_L39_006879E0(S_006879E0_obj *manager, s32 event) {
                 for (p = &title[0x20]; p >= title && *p <= ' '; p--) {
                     *p = 0;
                 }
-                func_00120048(text, func_00381FF0(0x1331), title);
+                mp_sprintf(text, text_get(0x1331), title);
                 if (name[0] != 0) {
-                    s32 n = func_00120884((s32)text);
+                    s32 n = mp_strlen((s32)text);
                     text[n] = 1;
                     text[n + 1] = 1;
-                    func_00120048(&text[n + 2], func_00381FF0(0x16DA), name);
+                    mp_sprintf(&text[n + 2], text_get(0x16DA), name);
                 }
-                if (((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(manager, func_00381FF0(0xFE0), text, 0x18, 0) == 8) {
-                    o = func_L39_006D4380(D_L39_0024D760[0x3C / 4], world_id);
+                if (((s32 (*)(void *, s32, char *, s32, char *))mp_menu_private_message_box)(manager, text_get(0xFE0), text, 0x18, 0) == 8) {
+                    o = mp_game_get_info(mp_lobby_context[0x3C / 4], world_id);
                     if (o != 0) {
                         t = 0;
-                        q = func_L39_006DE380(*(s32 *)(D_001E2050_sda + 0x54), 0, world_id);
+                        q = mp_news_world_security(*(s32 *)(mp_lobby_context_sda + 0x54), 0, world_id);
                         if (q != 0) {
                             t = *(s32 *)(q + 0x24);
                         }
-                        game_info_screen = D_001DC204_sda->game_info_screen;
-                        func_L39_006CC120(settings);
-                        func_L39_006CC4F8(settings, o);
-                        r = func_L39_006CC350(settings, 2);
+                        game_info_screen = mp_menu_manager->game_info_screen;
+                        mp_game_settings_create(settings);
+                        mp_game_settings_unpack(settings, o);
+                        r = mp_game_settings_get(settings, 2);
                         {
                             s32 a = *(s32 *)(o + 0x188);
                             s32 id = world_id;
-                            S_006879E0_slot *s = D_001DC204_sda;
+                            S_006879E0_slot *s = mp_menu_manager;
                             *(s32 *)(game_info_screen + 0x2A8) = id;
                             *(s32 *)(game_info_screen + 0x2AC) = t;
                             *(s32 *)(game_info_screen + 0x2B0) = r;
                             *(s32 *)(game_info_screen + 0x2B4) = a;
                             s->goto_id = 0x10;
                         }
-                        func_L39_006CC158(settings, 2);
+                        mp_game_settings_dispose(settings, 2);
                     }
                 }
             }
@@ -212,29 +217,29 @@ s32 func_L39_006879E0(S_006879E0_obj *manager, s32 event) {
                 char text[0x70];
                 u8 *p;
 
-                func_00120D28(name, notice + 1, 0x20);
+                mp_strncpy(name, notice + 1, 0x20);
                 name[0x20] = 0;
                 for (p = &name[0x20]; p >= name && *p <= ' '; p--) {
                     *p = 0;
                 }
-                func_00120048(text, D_L39_002479C0, name, func_00381FF0(0x1170));
-                ((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(manager, func_00381FF0(0xFE0), text, 5, 0);
+                mp_sprintf(text, mp_notice_name_line_format, name, text_get(0x1170));
+                ((s32 (*)(void *, s32, char *, s32, char *))mp_menu_private_message_box)(manager, text_get(0xFE0), text, 5, 0);
             }
         } else {
             msg[1] = 0;
             msg[0] = 'M';
-            if (((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(manager, func_00381FF0(0xFE0), notice + 1, 5, msg + 1) == 4) {
-                func_L39_006D9E68(D_L39_0024D760[0x48 / 4], sender_account, msg, 0);
+            if (((s32 (*)(void *, s32, char *, s32, char *))mp_menu_private_message_box)(manager, text_get(0xFE0), notice + 1, 5, msg + 1) == 4) {
+                mp_player_lookup_send_private(mp_lobby_context[0x48 / 4], sender_account, msg, 0);
             }
         }
         used = 1;
         }
     } else {
-    func_L01_00516AA0(D_L39_003D2880[0x44 / 4], 1, 0);
-    func_L01_00516AA0(D_L39_003D2880[0x4C / 4], 1, 0);
-    func_L01_00516AA0(D_L39_003D2880[0x48 / 4], 1, 0);
-    func_L01_00517538(D_L39_003D2880[0x34 / 4], 1.0f, 1.0f);
-    func_L01_00517538(D_L39_003D2880[0x38 / 4], 1.0f, 1.0f);
+    gui_element_set_flags(mp_menu_frame_elements[0x44 / 4], 1, 0);
+    gui_element_set_flags(mp_menu_frame_elements[0x4C / 4], 1, 0);
+    gui_element_set_flags(mp_menu_frame_elements[0x48 / 4], 1, 0);
+    gui_element_set_size(mp_menu_frame_elements[0x34 / 4], 1.0f, 1.0f);
+    gui_element_set_size(mp_menu_frame_elements[0x38 / 4], 1.0f, 1.0f);
     }
     }
     return used;
@@ -247,8 +252,8 @@ s32 func_L39_006879E0(S_006879E0_obj *manager, s32 event) {
  * failures). It remembers and sets the idle-disabled flag (+0x280), refreshes the lobby state
  * and the clan data, then waits, one frame at a time, re-sending the saved connection data
  * (arg1 and arg2 copied to a local buffer) until the connection reports state 5 or 30 seconds
- * (30000 ticks of func_L39_0067EBD0) pass. Screens other than a few lobby ones get their data
- * refreshed through func_L39_00689AC8 each round. At the end it asks for screen 24 (the main
+ * (30000 ticks of `mp_net_timer_elapsed`) pass. Screens other than a few lobby ones get their data
+ * refreshed through `mp_menu_status_line_set` each round. At the end it asks for screen 24 (the main
  * page, +0x284 = 0x18), clears the idle counter (+0x27C) and restores the idle-disabled flag.
  */
 typedef struct S_00688108_in {
@@ -282,20 +287,20 @@ typedef struct S_00688108_slot {
 
 __asm__(".extern D_001DC204_sda, 4");
 __asm__(".extern D_L39_0024D760, 16");
-extern s32 func_L39_006D40B0(s32);
+extern s32 mp_game_leave(s32);
 extern s32 func_L01_003A4720(s32);
-extern void func_L39_006DCAD0(s32, s32);
-extern void func_L39_006D8E30(void *);
-extern void func_198578(void);
-extern void *func_1375B0(void *, void *, s32);
-extern s32 func_L39_0067EB98(void);
-extern void func_195410(void);
-extern void func_L39_00689AC8(s32, void *);
-extern int func_L39_0067EBD0(void);
-extern void func_199050(void);
-extern void func_198560(void);
+extern void mp_session_close_session(s32, s32);
+extern void mp_lobby_stop(void *);
+extern void net_stop_session(void);
+extern void *ez_net_ctl_get_status(void *, void *, s32);
+extern s32 mp_net_timer_start(void);
+extern void mp_net_pump(void);
+extern void mp_menu_status_line_set(s32, void *);
+extern int mp_net_timer_elapsed(void);
+extern void net_reset_room_data(void);
+extern void net_clear_status(void);
 
-void func_L39_00688108(S_00688108_obj *manager, S_00688108_in *initial_status, void *message) {
+void mp_menu_disconnect(S_00688108_obj *manager, S_00688108_in *initial_status, void *message) {
     S_00688108_buf status;
     S_00688108_buf *status_ptr = &status;
     s32 old_idle_disabled;
@@ -306,42 +311,42 @@ void func_L39_00688108(S_00688108_obj *manager, S_00688108_in *initial_status, v
     s32 v;
     s32 screen_id;
 
-    menus = (S_00688108_slot *)D_001DC204_sda;
+    menus = (S_00688108_slot *)mp_menu_manager;
     status_ptr->in = *initial_status;
     v = menus->idle_disabled;
-    lobby = D_L39_0024D760;
+    lobby = mp_lobby_context;
     menus->idle_disabled = 1;
     profiles_screen = menus->f64;
     old_idle_disabled = v;
-    v = func_L39_006D40B0(D_L39_0024D760[0x3C / 4]);
+    v = mp_game_leave(mp_lobby_context[0x3C / 4]);
     if (profiles_screen[0x2B9] != 0) {
         func_L01_003A4720(lobby[0x30 / 4]);
     }
     if (profiles_screen[0x2B8] != 0) {
-        func_L39_006DCAD0(lobby[0x50 / 4], 0);
+        mp_session_close_session(lobby[0x50 / 4], 0);
     }
-    func_L39_006D8E30(D_001E2050_sda);
-    func_198578();
-    func_1375B0(status_ptr, message, 0x40);
+    mp_lobby_stop(mp_lobby_context_sda);
+    net_stop_session();
+    ez_net_ctl_get_status(status_ptr, message, 0x40);
     if (status_ptr->in.w[0x30 / 4] != 5) {
-        func_L39_0067EB98();
+        mp_net_timer_start();
     }
     do {
-        func_195410();
-        func_1375B0(status_ptr, message, 0x40);
+        mp_net_pump();
+        ez_net_ctl_get_status(status_ptr, message, 0x40);
         depth = manager->current;
         screen_id = manager->kinds[depth];
         if (screen_id != 0x23 && screen_id != 0x20 && screen_id != 0xA && screen_id != 4 && screen_id != 0x1F && screen_id != 0xF && screen_id != 0xC) {
-            func_L39_00689AC8(manager->ids[depth], message);
+            mp_menu_status_line_set(manager->ids[depth], message);
         }
-        if (func_L39_0067EBD0() > 30000) {
+        if (mp_net_timer_elapsed() > 30000) {
             break;
         }
     } while (status_ptr->in.w[0x30 / 4] != 5);
-    D_001DC204_sda->goto_id = 0x18;
+    mp_menu_manager->goto_id = 0x18;
     manager->idle_frames = 0;
-    func_199050();
-    func_198560();
-    ((S_00688108_slot *)D_001DC204_sda)->idle_disabled = old_idle_disabled;
+    net_reset_room_data();
+    net_clear_status();
+    ((S_00688108_slot *)mp_menu_manager)->idle_disabled = old_idle_disabled;
 }
 /* localdecomp:end func_L39_00688108 */

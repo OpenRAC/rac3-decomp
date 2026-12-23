@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L30_0034C300 (src/levels/shared/L30_0034BE60.c): 200 -> 240 */
 typedef int u128_t __attribute__((mode(TI)));
@@ -11,7 +12,7 @@ extern float func_0038CED8(char *);
 /* Spawns a projectile moby (class 0x1614) at a2 with direction a1 and a 240-frame life, remembers
  * the owner object and stores a3, a4 and f12; sets its yaw and pitch from the direction, and
  * returns it. */
-char *func_L30_0034B420(char *object, char *a1, char *a2, s32 a3, s32 a4, float f12) {
+char *vidcomic_shot_spawn(char *object, char *a1, char *a2, s32 a3, s32 a4, float f12) {
     char *s1 = func_003C24B0(0x1614, 0x80);
     char *s0;
     float d;

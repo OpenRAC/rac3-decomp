@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004D2090 */
 /* rol_004D2090: Return x rotated left by n bits. */
@@ -8,7 +9,7 @@ static __inline__ u32 rol_004D2090(u32 x, s32 n) {
 
 /* dnas_sha1_compress: Compress the block in schedule into state, reusing the sixteen schedule
  * slots. */
-void func_L39_004D2090(u32 *schedule, u32 *state) {
+void dnas_sha1_compress(u32 *schedule, u32 *state) {
     u32 a, b, c, d, e, next;
     s32 i, slot;
 
@@ -79,11 +80,11 @@ void func_L39_004D2090(u32 *schedule, u32 *state) {
 /* localdecomp:end func_L39_004D2090 */
 
 /* localdecomp:start func_L39_004D2468 */
-extern void func_L39_004D2050(unsigned int *p);
-extern void func_L39_004D2090(u32 *w, u32 *state);
+extern void dnas_sha1_init(unsigned int *p);
+extern void dnas_sha1_compress(u32 *w, u32 *state);
 
 /* dnas_sha1: Digest len bytes of data with the DNAS block routine and write 20 bytes to out. */
-void func_L39_004D2468(u8 *data, s32 len, u8 *out) {
+void dnas_sha1(u8 *data, s32 len, u8 *out) {
     u32 schedule[16];
     u32 state[8];
     u8 block[64];
@@ -94,7 +95,7 @@ void func_L39_004D2468(u8 *data, s32 len, u8 *out) {
     u8 *cursor;
     u8 *padding;
 
-    func_L39_004D2050(state);
+    dnas_sha1_init(state);
     while (len >= 48) {
         if (len < 64) {
             cursor = block;
@@ -111,7 +112,7 @@ void func_L39_004D2468(u8 *data, s32 len, u8 *out) {
             schedule[i] = (cursor[0] << 24) | (cursor[1] << 16) | (cursor[2] << 8) | cursor[3];
             cursor += 4;
         }
-        func_L39_004D2090(schedule, state);
+        dnas_sha1_compress(schedule, state);
         len -= 64;
         data += 64;
     }
@@ -135,7 +136,7 @@ void func_L39_004D2468(u8 *data, s32 len, u8 *out) {
     }
     schedule[15] = bits;
     schedule[14] = 0;
-    func_L39_004D2090(schedule, state);
+    dnas_sha1_compress(schedule, state);
     for (i = 0; i < 5; i++) {
         out[0] = state[i] >> 24;
         out[1] = state[i] >> 16;

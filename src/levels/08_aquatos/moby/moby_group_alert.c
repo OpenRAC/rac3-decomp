@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/levels/data_08.h"
+#include "names/levels/level_08.h"
 
 /* localdecomp:start func_L08_0039ECB8 */
-extern u16 *D_L08_0021BEA0[];
-extern u8 *D_L08_001DF21C;
+extern u16 *moby_group_member_lists[];
+extern u8 *moby_array;
 __asm__(".extern D_L08_001DF21C, 16");
-extern s32 D_L08_001DF258;
+extern s32 moby_group_last_index;
 
 /* Alerts the moby's group: sets the flag at pvars +0x198 on every member of the same class. */
-void func_L08_0039ECB8(u8 *moby) {
+void moby_group_alert(u8 *moby) {
     u16 *member;
     u8 *other;
     if (moby[0x21] == 0xFF) return;
-    member = D_L08_0021BEA0[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= D_L08_001DF258 && member != 0 &&
-           ((s16)member[-1] >= 0 || member == D_L08_0021BEA0[moby[0x21]])) {
-        other = D_L08_001DF21C + ((*member & 0x7FFF) << 8);
+    member = moby_group_member_lists[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= moby_group_last_index && member != 0 &&
+           ((s16)member[-1] >= 0 || member == moby_group_member_lists[moby[0x21]])) {
+        other = moby_array + ((*member & 0x7FFF) << 8);
         if (other == 0) break;
         member++;
         if (*(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA)) {

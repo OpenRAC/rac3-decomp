@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_menu_profile_load.h"
 
 typedef s32 (*FnVcall_006826C0)(void *, s32, s32);
 
@@ -10,17 +13,17 @@ typedef struct {
     s32 f6C;
     s32 f70;
     s32 f74;
-} S_00683550;
+} MpButtonWidget;
 typedef struct {
     u8 pad0[0x48];
     s32 f48;
-} T_00683550;
+} MpButtonItem;
 
-typedef struct Vt_00685D48 {
+typedef struct MpWidgetVtable {
     u8 pad_00[0x30];
     s32 (*f30)(void *, void *, void *);
     s32 (*f34)(void *, void *, void *);
-} Vt_00685D48;
+} MpWidgetVtable;
 
 typedef void (*Fn_00686768)(void *);
 typedef struct S_00686768 {
@@ -37,27 +40,27 @@ typedef struct O_00685FF0 {
     u8 pad0[0x60];
     Vt_00685FF0 *vtable;
 } O_00685FF0;
-extern O_00685FF0 *D_001DC204_sda;
+extern O_00685FF0 *mp_menu_manager;
 
 /* localdecomp:start func_L39_00686048 */
 /*
- * mp_menu_profile_load: Copies the signed-in player's data from the global record D_001A5CD0
+ * mp_menu_profile_load: Copies the signed-in player's data from the global record `mp_network_state`
  * into the multiplayer state: the player's own entry (+0x50 of the state record: its flags,
- * name from +0x182 and id from +0x2C4, refreshed through func_L39_006DCC80 when
- * func_L39_0067CE40 says it is valid), the account block (+0x30, with its name from +0x5E) and
+ * name from +0x182 and id from +0x2C4, refreshed through `mp_session_prepare` when
+ * `mp_player_record_is_valid` says it is valid), the account block (+0x30, with its name from +0x5E) and
  * the clan block (+0x38, name from +0x3C). Then it sets two flags on the first screen (+0x2B8
  * and +0x2B9).
  */
 __asm__(".extern D_001DC204_sda, 4");
-extern u8 *D_L39_0024D760_00686048;
-extern u8 D_001A5CD0[];
-extern void func_001206F4(void *, void *);
-extern s32 func_L39_0067CE40(void *);
-extern void func_L39_006DCC80(void *);
+extern u8 *mp_lobby_context;
+extern u8 mp_network_state[];
+extern void mp_strcpy(void *, void *);
+extern s32 mp_player_record_is_valid(void *);
+extern void mp_session_prepare(void *);
 
-void func_L39_00686048(void) {
-    u8 *state = D_L39_0024D760_00686048;
-    u8 *record = D_001A5CD0;
+void mp_menu_profile_load(void) {
+    u8 *state = mp_lobby_context;
+    u8 *record = mp_network_state;
     u8 *player;
     u8 *account;
     u8 *clan;
@@ -74,23 +77,23 @@ void func_L39_00686048(void) {
     account = *(u8 **)(state + 0x30);
     player[0x9D] = flag_b;
     player[0x98] = flag_a;
-    func_001206F4(player + 0x11, record + 0x182);
+    mp_strcpy(player + 0x11, record + 0x182);
     *(s32 *)(player + 0x94) = player_id;
-    if (func_L39_0067CE40(player)) {
-        func_L39_006DCC80(player);
+    if (mp_player_record_is_valid(player)) {
+        mp_session_prepare(player);
     }
 
     *(s32 *)account = *(s32 *)(record + 0x34);
-    func_001206F4(account + 4, record + 0x5E);
+    mp_strcpy(account + 4, record + 0x5E);
     *(s32 *)(account + 0x28) = *(s32 *)(record + 0x70);
     account[0x2C] = record[0x74];
 
     *(s32 *)clan = *(s32 *)(record + 0x38);
     clan[0x34] = record[0x5D];
-    func_001206F4(clan + 4, record + 0x3C);
+    mp_strcpy(clan + 4, record + 0x3C);
 
     {
-        u8 *first_screen = *(u8 **)((u8 *)D_001DC204_sda + 0x64);
+        u8 *first_screen = *(u8 **)((u8 *)mp_menu_manager + 0x64);
         first_screen[0x2B8] = 1;
         first_screen[0x2B9] = 1;
     }

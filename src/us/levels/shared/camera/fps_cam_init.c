@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00412E70 (src/levels/shared/L01_00412E70.c): 0.125664 -> 0.10472; 0.0314159 -> 0.0261799; 0.00837758 -> 0.00581776; 0.00279253 -> 0.00193925; 0.0418879 -> 0.0349066; 0.0020944 -> 0.00145444 */
 #include "vu0.h"
@@ -8,7 +9,7 @@ extern f32 D_L01_001D6530_00410840;
 __asm__(".extern D_L01_001D6530_00410840, 4");
 extern void func_00388BD0(void *, void *);
 
-void func_L01_00410840(u8 *o, vu0_q *v, s32 a2, f32 x, f32 y) {
+void fps_cam_init_us(u8 *o, vu0_q *v, s32 a2, f32 x, f32 y) {
     vu0_v4 t;
 
     *(f32 *)(o + 0x48) = 0.104719765f;

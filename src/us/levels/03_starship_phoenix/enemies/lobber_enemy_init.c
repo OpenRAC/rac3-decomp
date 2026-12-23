@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_003A0BF8 (src/levels/03_starship_phoenix/L03_0039FEF0.c) */
 #include "vu0.h"
@@ -56,20 +58,20 @@ typedef struct {
     u8 b26D;
     u8 pad26E[0x92];
     s32 w300;
-} P_003A0BF8;
+} LobberInitVars;
 #include "vu0.h"
-extern void func_L01_00458A70(u8*a0, f32 a, f32 b, f32 c, f32 d);
+extern void walker_set_params(u8*a0, f32 a, f32 b, f32 c, f32 d);
 #include "vu0.h"
-extern void func_L03_0039F410(void *);
+extern void lobber_enemy_init(void *);
 
 /* localdecomp:start func_L03_0039F410 */
-void func_L03_0039F868(void *);
-void func_L03_0039F8C0(void *);
-extern void func_L01_00458A70(u8*a0, f32 a, f32 b, f32 c, f32 d);
-void func_L03_0039F410(void *a) {
-    P_003A0BF8 *p;
+void lobber_enemy_reset(void *);
+void lobber_enemy_activate(void *);
+extern void walker_set_params(u8*a0, f32 a, f32 b, f32 c, f32 d);
+void lobber_enemy_init(void *a) {
+    LobberInitVars *p;
     if (*(u8 *)((u8 *)a + 0x20) == 0) {
-        p = *(P_003A0BF8 **)((u8 *)a + 0x68);
+        p = *(LobberInitVars **)((u8 *)a + 0x68);
         p->bB8 = 0xFF;
         p->b39 = 0;
         p->w23C = 0;
@@ -99,12 +101,12 @@ void func_L03_0039F410(void *a) {
         p->f158 = 0.5f;
         p->f15C = 0.5f;
         p->f184 = 0.5f;
-        p->p254 = func_L03_0039F8C0;
-        p->p258 = func_L03_0039F868;
+        p->p254 = lobber_enemy_activate;
+        p->p258 = lobber_enemy_reset;
         p->b26D = 2;
-        func_L01_00458A70(a, 0.0008333333535119891f, 0.05000000447034836f, 0.0008726646774448454f, 0.05235988274216652f);
+        walker_set_params(a, 0.0008333333535119891f, 0.05000000447034836f, 0.0008726646774448454f, 0.05235988274216652f);
         p->h26A = -1;
-        func_L03_0039F868(a);
+        lobber_enemy_reset(a);
         p->w300 = 0;
     }
 }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0061F3F0 (src/levels/shared/L39_0061ECE0.c) */
 #include "vu0.h"
@@ -34,13 +36,13 @@ typedef struct S_0061F3F0 {
     Q_0061F3F0 q180;
 } S_0061F3F0;
 
-extern s32 D_001A5F78[];
-extern f32 D_L39_0024130C;
+extern s32 net_time_us[];
+extern f32 video_frame_seconds_us;
 extern void func_003886E8(void *, void *, f32);
 
-void func_L39_0061CC50(void *arg) {
+void net_smooth_extrapolate(void *arg) {
     S_0061F3F0 *s = arg;
-    s32 now = D_001A5F78[0];
+    s32 now = net_time_us[0];
     vu0_v4 pos;
     vu0_v4 vel;
     vu0_v4 dv;
@@ -58,7 +60,7 @@ void func_L39_0061CC50(void *arg) {
         s->q170 = s->q160;
         s->i15C = -1;
     }
-    dt = (f32)(now - s->iF4) / (D_L39_0024130C * 1000.0f);
+    dt = (f32)(now - s->iF4) / (video_frame_seconds_us * 1000.0f);
     pos = *(vu0_v4 *)&s->q90;
     vel = *(vu0_v4 *)&s->qA0;
     v = &s->qA0;
@@ -72,7 +74,7 @@ void func_L39_0061CC50(void *arg) {
         __asm__("lqc2 %0, %1" : "=j"(a) : "m"(sum));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(r) : "j"(b), "j"(a));
         __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&s->q90) : "j"(r));
-        dt = (f32)(now - s->iFC) / (D_L39_0024130C * 1000.0f);
+        dt = (f32)(now - s->iFC) / (video_frame_seconds_us * 1000.0f);
         __asm__("lqc2 %0, %1" : "=j"(q) : "m"(*(vu0_v4 *)&s->q90));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(d) : "j"(p), "j"(q));
         __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)v) : "j"(d));

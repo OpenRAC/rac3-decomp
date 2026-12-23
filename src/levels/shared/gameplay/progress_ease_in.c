@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/progress_ease_in.h"
 
 typedef struct {
     s16 max_life;
@@ -13,7 +16,7 @@ LINKER_REMNANT("asm/levels", func_L03_0034B128);
 /* localdecomp:start func_L03_0034B148 */
 /* Returns how far n has counted down from total as a 0..1 fraction, eased by k (at most 2):
    linear for k = 0. */
-f32 func_L03_0034B148(s32 n, s32 total, f32 k) {
+f32 progress_ease_in(s32 n, s32 total, f32 k) {
     f32 t;
     if (total <= 0) {
         return 0.0f;
@@ -42,11 +45,11 @@ typedef struct {
     s32 texture;
     s32 w10;
     s32 update;
-} S_34B218;
+} ParticleEmitter;
 
 /* Fills a particle emitter record: particle life range, spawn rate, texture index and update
    function, with the accumulator zeroed. Does nothing for a null record. */
-void func_L03_0034B218(S_34B218 *emitter, s32 max_life, s32 min_life, f32 rate, s32 texture, s32 update) {
+void particle_emitter_init(ParticleEmitter *emitter, s32 max_life, s32 min_life, f32 rate, s32 texture, s32 update) {
     if (emitter != 0) {
         emitter->update = update;
         emitter->max_life = max_life;
@@ -61,19 +64,19 @@ void func_L03_0034B218(S_34B218 *emitter, s32 max_life, s32 min_life, f32 rate, 
 
 /* localdecomp:start func_L03_0034B248 */
 
-extern int func_00382498(int, int);
-extern void func_L03_00461E88_0034B248(void *, Unk34A688 *, int, int);
+extern int rand_int(int, int);
+extern void particle_spawn_custom(void *, Unk34A688 *, int, int);
 
 /* Adds the emitter's rate to its accumulator and spawns one particle, with a random life in its
    range, for each whole unit. */
-void func_L03_0034B248(Unk34A688 *emitter, void *owner) {
+void particle_l03_emitter_update(Unk34A688 *emitter, void *owner) {
     if (emitter == 0) {
         return;
     }
     emitter->accumulator += emitter->rate;
     while (emitter->accumulator > 1.0f) {
         emitter->accumulator -= 1.0f;
-        func_L03_00461E88_0034B248(owner, emitter, func_00382498(emitter->min_life, emitter->max_life), emitter->texture);
+        particle_spawn_custom(owner, emitter, rand_int(emitter->min_life, emitter->max_life), emitter->texture);
     }
 }
 /* localdecomp:end func_L03_0034B248 */

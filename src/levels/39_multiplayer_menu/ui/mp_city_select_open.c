@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
 
 typedef void (*FnVt_006C7F08)(void *, s32, s32);
 
@@ -32,31 +34,31 @@ typedef struct {
     s32 pad2AC;
     s32 revision;
 } CitySelectScreen;
-s32 func_L39_0067F100(s32);
-void func_L39_0068A9B8(s32);
-void func_L39_00689BD8(void *, s32);
-void func_L39_00689D28(void *, s32);
-void func_L39_0068AAB8(void *);
-extern s32 func_00381FF0();
+s32 mp_menu_slot_push(s32);
+void mp_menu_frame_reset(s32);
+void mp_menu_set_title(void *, s32);
+void mp_menu_set_footer_left(void *, s32);
+void mp_menu_enter(void *);
+extern s32 text_get();
 
 /* mp_city_select_open: (screen) Screen 36 (City Select). Set up the list with a waiting message
  * and clear the result and revision. */
-void func_L39_006C82C8(CitySelectScreen *screen) {
+void mp_city_select_open(CitySelectScreen *screen) {
     s32 names[1];
 
-    func_L39_0067F100(0x440000);
+    mp_menu_slot_push(0x440000);
     if (screen->hasFrame == 0) {
-        func_L39_0068A9B8(0);
-        func_L39_00689BD8(screen, func_00381FF0(0xFB6));
-        func_L39_00689D28(screen, func_00381FF0(0x124));
+        mp_menu_frame_reset(0);
+        mp_menu_set_title(screen, text_get(0xFB6));
+        mp_menu_set_footer_left(screen, text_get(0x124));
         screen->title->methods->setState(screen->title, 0, 0);
         screen->back->methods->setState(screen->back, 0, 0);
     } else {
         screen->title->methods->setState(screen->title, 1, 0);
         screen->back->methods->setState(screen->back, 0, 0);
     }
-    func_L39_0068AAB8(screen);
-    names[0] = func_00381FF0(0x100B);
+    mp_menu_enter(screen);
+    names[0] = text_get(0x100B);
     screen->list->methods->setChoices(screen->list, 1, names);
     screen->list->methods->setState(screen->list, 2, 0);
     screen->list->methods->setListMode(screen->list, 1);

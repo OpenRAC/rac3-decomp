@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00572B08 (src/levels/shared/L39_00572490.c) */
 /* localdecomp:start func_L39_00571DF8 */
@@ -26,19 +28,19 @@ typedef struct {
 } Row_00572B08;
 
 __asm__(".extern D_L39_0024B950, 16");
-extern Row_00572B08 *D_L39_0024B950;
+extern Row_00572B08 *level_cameras_mp_us;
 typedef struct {
     u8 pad0[0xA4];
     u8 bA4[4];
 } G_00572B08;
 
-extern G_00572B08 D_001A5990;
-extern s32 D_001A5AB0[][8];
+extern G_00572B08 mp_player_settings_us;
+extern s32 net_camera_invert_x_us[][8];
 __asm__(".extern D_L39_0024B870, 8");
-extern f32 D_L39_0024B870[] __attribute__((section(".sdata")));
-extern u8 *func_L39_006197C0(s32);
-extern u8 *func_L39_00665D48(u8 *);
-extern void func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 vehicle_camera_fov_mp_us[] __attribute__((section(".sdata")));
+extern u8 *hero_local_get(s32);
+extern u8 *vehicle_find_by_moby(u8 *);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
@@ -51,7 +53,7 @@ extern void func_00388758(void *, void *, void *);
 /* Computes the camera's field of view and orientation for the player's target object (80 degrees by
  * default), using game_spring, approach and vec_set_length, and sets the field of view with
  * camera_fov_set. */
-void func_L39_00571DF8(u8 *a0)
+void camera_vehicle_aim_mp(u8 *a0)
 {
     V_00572B08 off;
     V_00572B08 pos;
@@ -72,9 +74,9 @@ void func_L39_00571DF8(u8 *a0)
 
     p = *(s32 *)(a0 + 0x94);
     flag = 1;
-    cam = D_L39_0024B950[*(s16 *)(a0 + 0x84)].cam;
+    cam = level_cameras_mp_us[*(s16 *)(a0 + 0x84)].cam;
     fov = 80.0f;
-    pl = func_L39_006197C0(p);
+    pl = hero_local_get(p);
     qzero(&off);
     *(u128_00572B08 *)&up = 0;
     *(u128_00572B08 *)&dir = 0;
@@ -86,11 +88,11 @@ void func_L39_00571DF8(u8 *a0)
     tgt = cam->target[p];
     if (tgt != 0) {
         obj = tgt;
-        o = func_L39_00665D48(obj);
-        fov = D_L39_0024B870[*(s16 *)(o + 0x2FC)];
+        o = vehicle_find_by_moby(obj);
+        fov = vehicle_camera_fov_mp_us[*(s16 *)(o + 0x2FC)];
         if (*(s16 *)(obj + 0xAA) == 0x107E) {
             s32 s = *(s32 *)(pl + 0x2544);
-            s32 b = D_001A5990.bA4[s];
+            s32 b = mp_player_settings_us.bA4[s];
             f32 sign;
             f32 x;
             f32 t;
@@ -99,7 +101,7 @@ void func_L39_00571DF8(u8 *a0)
             m = *(u8 **)(obj + 0x68);
             speed = 0.012f;
             sign = 1.0f;
-            if (D_001A5AB0[b][s] != 0) {
+            if (net_camera_invert_x_us[b][s] != 0) {
                 sign = -1.0f;
             }
             if (b == 0) {
@@ -118,7 +120,7 @@ void func_L39_00571DF8(u8 *a0)
                 t = 0.0f;
                 speed = 0.009f;
             }
-            func_L01_00445168(&cam->f40[p], &cam->f50[p], t, speed, 0.4f, 0.1f);
+            game_spring(&cam->f40[p], &cam->f50[p], t, speed, 0.4f, 0.1f);
             if (*(s32 *)(m + 0x3BC) != 0) {
                 f32 a = func_00389380(*(f32 *)(tgt + 0xF8), 1.5707964f);
                 off.x = func_00388960(a) * cam->f40[p];
@@ -134,7 +136,7 @@ void func_L39_00571DF8(u8 *a0)
                 cam->fB0[p] <= *(f32 *)(o + 0x310)) {
                 func_003BEBF8(&cam->fA0[p], 97.0f, 0.29088822f);
             } else {
-                func_003BEBF8(&cam->fA0[p], D_L39_0024B870[0], 0.08726647f);
+                func_003BEBF8(&cam->fA0[p], vehicle_camera_fov_mp_us[0], 0.08726647f);
             }
             fov = cam->fA0[p];
             cam->fB0[p] = *(f32 *)(o + 0x310);

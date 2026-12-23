@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00608180 */
-extern void func_00194D68(s32, s32, s32, s32, s32);
+extern void sound_start_movie(s32, s32, s32, s32, s32);
 typedef struct { s32 f0, f4; s32 f8, fC, f10; s32 f14, f18; u8 p1C[0x2C]; s32 f48, f4C; u8 p50[0xC]; s32 f5C; } Type1;
 
 /* from rac4-decomp's func_004EF790, renamed */
-void func_L39_00608180(Type1 *a) {
+void audio_dec_start_mp(Type1 *a) {
     if (a->f4 != 3) {
-        func_00194D68(a->f48, (a->f4C / 1024) * 1024, a->f48 + a->f5C, 0, 0);
+        sound_start_movie(a->f48, (a->f4C / 1024) * 1024, a->f48 + a->f5C, 0, 0);
     } else {
-        func_00194D68(a->f48, (a->f4C / 1024) * 1024, a->f5C, a->f14, a->f18);
+        sound_start_movie(a->f48, (a->f4C / 1024) * 1024, a->f5C, a->f14, a->f18);
     }
     a->f0 = 2;
 }
@@ -30,13 +32,13 @@ typedef struct {
     char _p54[4];
     s32 f58;
     s32 f5C;
-} S1_00608220;
+} AudioDecoderMp;
 
-extern s32 func_00194D08(void);
+extern s32 sound_reset_movie(void);
 
 /* from rac2-decomp's func_0034F918 */
-void func_L39_00608220(S1_00608220 *arg0) {
-    func_00194D08();
+void audio_dec_reset_mp(AudioDecoderMp *arg0) {
+    sound_reset_movie();
     arg0->f0 = 0;
     arg0->f30 = 0;
     arg0->f38 = 0;

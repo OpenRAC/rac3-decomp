@@ -4,21 +4,21 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start sif_set_register_command */
-typedef struct { u8 pad[0x10]; s32 index; s32 value; } RegisterCommand_121860;
+typedef struct { u8 pad[0x10]; s32 index; s32 value; } SifSetRegisterCommand;
 typedef struct { u8 pad[0x1C]; s32 *registers; } RegisterState_121860;
 /* sif_set_register_command: Apply the register index and value from a system command packet
  * to the software register table in state. */
-void sif_set_register_command(RegisterCommand_121860 *packet, RegisterState_121860 *state) {
+void sif_set_register_command(SifSetRegisterCommand *packet, RegisterState_121860 *state) {
     state->registers[packet->index] = packet->value;
 }
 /* localdecomp:end sif_set_register_command */
 
 /* localdecomp:start sif_set_destination_command */
-typedef struct { u8 pad[0x10]; s32 address; } AddressCommand_121880;
+typedef struct { u8 pad[0x10]; s32 address; } SifSetDestinationCommand;
 typedef struct { u8 pad[0x8]; s32 destination; } CommandState_121880;
 /* sif_set_destination_command: Save the replacement IOP command destination from packet in
  * the SIF state. */
-void sif_set_destination_command(AddressCommand_121880 *packet, CommandState_121880 *state) {
+void sif_set_destination_command(SifSetDestinationCommand *packet, CommandState_121880 *state) {
     state->destination = packet->address;
 }
 /* localdecomp:end sif_set_destination_command */
@@ -55,25 +55,25 @@ typedef struct {
     s32 userHandlers;
     s32 userCount;
     s32 *registers;
-} SifCommandState_1218B8;
+} SifCommandState;
 typedef struct {
     void (*callback)(void *, void *);
     void *argument;
     s32 pad;
-} CommandHandler_1218B8;
+} SifCommandHandler;
 typedef struct {
     u8 pad0[0xC];
     s32 options;
     void *address;
-} AddressPacket_1218B8;
+} SifAddressPacket;
 extern s32 mp_sif_commands_ready[];
 extern s32 mp_sif_soft_registers[];
 extern s32 mp_sif_dma_handler_id[];
 extern u8 mp_sif_command_buffer[];
 extern u8 mp_sif_command_scratch[];
-extern SifCommandState_1218B8 mp_sif_command_state;
-extern CommandHandler_1218B8 mp_sif_system_handlers[];
-extern AddressPacket_1218B8 mp_sif_address_packet;
+extern SifCommandState mp_sif_command_state;
+extern SifCommandHandler mp_sif_system_handlers[];
+extern SifAddressPacket mp_sif_address_packet;
 extern s32 func_0012CD60(void);
 extern s32 func_0012CDB0(void);
 extern void func_001264E0(s32);

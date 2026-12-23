@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_0051AC58 */
 typedef int s128 __attribute__((mode(TI)));
@@ -46,14 +47,14 @@ __asm__(".extern D_001DF0BC_sda, 4");
 __asm__(".extern D_001DF0B8_sda, 4");
 
 extern Obj_L39_0051AC58 *func_003BCFB0(s32, s32);
-extern f32 func_L39_005B2510(f32, f32);
-extern f32 func_L39_005B2568(f32, f32);
+extern f32 rand_range_mp_us(f32, f32);
+extern f32 rand_range_signed_mp_us(f32, f32);
 extern f32 func_L39_005B25C8_0051AC58(void);
-extern s32 func_L39_005B24C8(s32, s32);
+extern s32 rand_int_mp_us(s32, s32);
 extern s32 func_0019D650(void);
 extern void func_003886E8(void *, void *, f32);
 extern void func_003C26C8(void *);
-extern void func_L01_00438908(void *, s32, s32, s32);
+extern void moby_set_colour(void *, s32, s32, s32);
 
 /* Spawns a small moby (class 0x1AC) at pos, nudged along the velocity, with random tumble, spin and
  * colour values, then scales and updates it. Returns the moby. */
@@ -71,28 +72,28 @@ Obj_L39_0051AC58 *func_L39_0051AC58(s32 unused, s128 *pos, f32 *vel) {
         obj->bBC = 0;
         *(s128 *)&obj->x = *pos;
         st = obj->f68;
-        obj->z += func_L39_005B2510(0.2f, 0.7f);
+        obj->z += rand_range_mp_us(0.2f, 0.7f);
         obj->x += vel[0] * 3.0f;
         obj->y += vel[1] * 3.0f;
         *(s128 *)st = *(s128 *)vel;
-        obj->fF4 = func_L39_005B2568(0.17453292f, 0.523598790f);
-        obj->fF0 = func_L39_005B2510(0.17453292f, 0.785398185f);
-        st->f2C = func_L39_005B2510(200.0f, 370.0f) * 0.0174532924f * 0.0166666675f;
+        obj->fF4 = rand_range_signed_mp_us(0.17453292f, 0.523598790f);
+        obj->fF0 = rand_range_mp_us(0.17453292f, 0.785398185f);
+        st->f2C = rand_range_mp_us(200.0f, 370.0f) * 0.0174532924f * 0.0166666675f;
         st->f24 = -1;
         if (func_0019D650() & 1) {
             st->f24 = 1;
             obj->fF4 = -obj->fF4;
         }
         obj->fF8 = func_L39_005B25C8_0051AC58();
-        st->f28 = -(func_L39_005B2510(200.0f, 550.0f) * 0.0174532924f * 0.0166666675f);
+        st->f28 = -(rand_range_mp_us(200.0f, 550.0f) * 0.0174532924f * 0.0166666675f);
         st->f10 = func_L39_005B25C8_0051AC58();
         st->f14 = func_L39_005B25C8_0051AC58();
-        st->f1C = func_L39_005B24C8((s32)((f32)D_001DF0BC_sda * 0.7f), (s32)((f32)D_001DF0BC_sda * 1.2f));
+        st->f1C = rand_int_mp_us((s32)((f32)D_001DF0BC_sda * 0.7f), (s32)((f32)D_001DF0BC_sda * 1.2f));
         obj->f2C = obj->f2C * D_001DF0B8_sda;
-        st->f20 = func_L39_005B2510(-1.2f, -0.4f) * 0.0166666675f;
+        st->f20 = rand_range_mp_us(-1.2f, -0.4f) * 0.0166666675f;
         func_003886E8(obj->vD0, obj->vD0, 0.5f);
         func_003C26C8(obj);
-        func_L01_00438908(obj, 0x90, 0x90, 0);
+        moby_set_colour(obj, 0x90, 0x90, 0);
     }
     return obj;
 }

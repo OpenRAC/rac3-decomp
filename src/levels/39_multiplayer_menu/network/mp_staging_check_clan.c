@@ -1,25 +1,27 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006C40A8 */
 __asm__(".extern D_L39_0024D760, 16");
-extern u8 *D_L39_0024D760;
-extern s32 func_0038CAD0(void *);
-extern void func_L39_006CEA18(void *, s32);
-extern s32 func_L39_006D2F18(void *, void *, void *);
-extern void func_L39_006C3778(void *, s32, s32, s32);
+extern u8 *mp_lobby_context;
+extern s32 timer_tick(void *);
+extern void mp_clan_refresh(void *, s32);
+extern s32 mp_clan_get_opponent(void *, void *, void *);
+extern void mp_staging_leave(void *, s32, s32, s32);
 
 /* mp_staging_check_clan: (screen) Periodically refresh clan status. Return 1 after leaving an
  * invalid challenge, otherwise 0. */
-s32 func_L39_006C40A8(u8 *screen) {
+s32 mp_staging_check_clan(u8 *screen) {
     s32 challenge[2];
-    void *clan = *(void **)(D_L39_0024D760 + 0x38);
-    func_0038CAD0(screen + 0x2C4);
+    void *clan = *(void **)(mp_lobby_context + 0x38);
+    timer_tick(screen + 0x2C4);
     if (*(s32 *)(screen + 0x2C4) <= 0) {
         s32 delay;
-        func_L39_006CEA18(clan, 0);
+        mp_clan_refresh(clan, 0);
         if (*(s32 *)(screen + 0x2CC) == 2) {
-            if (func_L39_006D2F18(clan, &challenge[0], &challenge[1]) == 0) {
-                func_L39_006C3778(screen, 1, 0, -1);
+            if (mp_clan_get_opponent(clan, &challenge[0], &challenge[1]) == 0) {
+                mp_staging_leave(screen, 1, 0, -1);
                 return 1;
             }
             delay = 0x2EE;

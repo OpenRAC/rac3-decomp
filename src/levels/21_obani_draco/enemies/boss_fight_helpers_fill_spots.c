@@ -1,22 +1,27 @@
 #include "common.h"
+#include "names/levels/data_21.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_21.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/21_obani_draco/enemies/boss_fight_helpers_fill_spots.h"
 
 /* declared by functions of L21_00336EF0.c, which this file was cut from */
-extern s32 func_L01_0043B568(s32, s32, s32);
-extern s32 func_00382468(s32);
+extern s32 class_vtable_get(s32, s32, s32);
+extern s32 rand_below(s32);
 
 /* localdecomp:start func_L21_003383A8 */
 #include "vu0.h"
-extern s32 func_L01_0043B568(s32, s32, s32);
-extern s32 func_00382468(s32);
-extern f32 func_0038D160(f32, f32);
-extern void func_L21_00337BF0(void *arg0);
-extern u8 *D_L21_001DED9C_003383A8;
-extern u16 *D_L21_0021B860[];
-extern s32 D_L21_001DEDD8;
-extern vu0_v4 D_L21_001D66B0 __attribute__((section(".sdata")));
-extern f32 D_L21_001DCF40;
+extern s32 class_vtable_get(s32, s32, s32);
+extern s32 rand_below(s32);
+extern f32 fast_atan2(f32, f32);
+extern void boss_fight_tally_fighters(void *arg0);
+extern u8 *level_moby_array_base;
+extern u16 *level_moby_groups[];
+extern s32 moby_group_last_index;
+extern vu0_v4 obani_zero_vector __attribute__((section(".sdata")));
+extern f32 obani_arena_center;
 __asm__(".extern D_L21_001DCF40, 4");
-extern f32 D_L21_001DCF44;
+extern f32 obani_arena_center_y;
 
 typedef struct {
     u8 pad0[0x24];
@@ -28,14 +33,14 @@ typedef struct {
     u8 *slots[6];
     u8 pad78[5];
     u8 n7D;
-} V_003383A8;
+} BossFightPlaceVars;
 
 typedef s32 (*Fn1_003383A8)(u8 *);
 
 /* Places inactive helpers, one at a time, into random free fight positions until count of them
    have been placed or no helper or position is left. */
-void func_L21_003383A8(void *moby, s32 wanted) {
-    V_003383A8 *pvars;
+void boss_fight_helpers_fill_spots(void *moby, s32 wanted) {
+    BossFightPlaceVars *pvars;
     u8 *helper_funcs;
     u8 *helper;
     u8 *spot;
@@ -47,8 +52,8 @@ void func_L21_003383A8(void *moby, s32 wanted) {
     s32 free_slots[6];
     vu0_v4 facing;
 
-    pvars = *(V_003383A8 **)((u8 *)moby + 0x68);
-    helper_funcs = (u8 *)func_L01_0043B568(0x1C18, 0, 0x44);
+    pvars = *(BossFightPlaceVars **)((u8 *)moby + 0x68);
+    helper_funcs = (u8 *)class_vtable_get(0x1C18, 0, 0x44);
     if (helper_funcs == 0) {
         return;
     }
@@ -65,28 +70,28 @@ void func_L21_003383A8(void *moby, s32 wanted) {
         if (free_count <= 0) {
             return;
         }
-        slot = free_slots[func_00382468(free_count)];
-        for (member_ref = D_L21_0021B860[pvars->idx];
-             (pvars->idx & 0xFF) != 0xFF && pvars->idx <= D_L21_001DEDD8 && member_ref != 0 &&
-             ((s16)member_ref[-1] >= 0 || member_ref == D_L21_0021B860[pvars->idx]);
+        slot = free_slots[rand_below(free_count)];
+        for (member_ref = level_moby_groups[pvars->idx];
+             (pvars->idx & 0xFF) != 0xFF && pvars->idx <= moby_group_last_index && member_ref != 0 &&
+             ((s16)member_ref[-1] >= 0 || member_ref == level_moby_groups[pvars->idx]);
              member_ref++) {
-            helper = D_L21_001DED9C_003383A8 + ((*member_ref & 0x7FFF) << 8);
+            helper = level_moby_array_base + ((*member_ref & 0x7FFF) << 8);
             if (helper == 0) {
                 break;
             }
             if (((Fn1_003383A8)(*(void **)(helper_funcs + 0x1C)))(helper) == 0) {
                 do {
                     pvars->slots[slot] = helper;
-                    spot_ref = D_L21_0021B860[pvars->list] + slot;
-                    spot = D_L21_001DED9C_003383A8 + ((*spot_ref & 0x7FFF) << 8);
-                    facing = D_L21_001D66B0;
-                    facing.z = func_0038D160(D_L21_001DCF40 - *(f32 *)(spot + 0x10), D_L21_001DCF44 - *(f32 *)(spot + 0x14));
+                    spot_ref = level_moby_groups[pvars->list] + slot;
+                    spot = level_moby_array_base + ((*spot_ref & 0x7FFF) << 8);
+                    facing = obani_zero_vector;
+                    facing.z = fast_atan2(obani_arena_center - *(f32 *)(spot + 0x10), obani_arena_center_y - *(f32 *)(spot + 0x14));
                     ((void (*)(u8 *, s32, void *, void *))(*(void **)(helper_funcs + 0xC)))(helper, 2, spot + 0x10, &facing);
                     ((void (*)(u8 *, s32))(*(void **)(helper_funcs + 0x18)))(helper, 2);
                     ((void (*)(u8 *, s32))(*(void **)(helper_funcs + 0x28)))(helper, slot);
                     ((void (*)(u8 *, s32))(*(void **)(helper_funcs + 0x10)))(helper, 0);
                     pvars->n7D++;
-                    func_L21_00337BF0(moby);
+                    boss_fight_tally_fighters(moby);
                 } while (0);
                 break;
             }

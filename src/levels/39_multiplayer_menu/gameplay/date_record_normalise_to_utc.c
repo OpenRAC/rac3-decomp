@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_0050DE78.c, which this file was cut from */
 typedef struct {
@@ -7,8 +8,8 @@ typedef struct {
 } Cursor;
 
 /* declared by functions of L39_0050DFA0.c, which this file was cut from */
-extern s32 D_L39_0046F414[];
-extern s32 func_L39_0050F1C0(void *);
+extern s32 days_in_month_by_number[];
+extern s32 date_record_normalise_to_utc(void *);
 
 /* localdecomp:start func_L39_0050F1C0 */
 typedef struct {
@@ -19,15 +20,15 @@ typedef struct {
     u16 minute;
     u8 pad[6];
     s16 extra;
-} S_0050F1C0;
+} DateRecordUtcView;
 
-extern s32 D_L39_0046F414[];
+extern s32 days_in_month_by_number[];
 
-/* date_record_normalise_to_utc: Applies the zone offset of a date record (in minutes, at +0x12) to its fields so the record is in UTC: minutes and hours are carried into the day, month and year using the month length table D_L39_0046F414 (29 days for a leap February). A year of 10000 or more gives 0x804. The offset is cleared afterwards. A record with no offset is left alone.
+/* date_record_normalise_to_utc: Applies the zone offset of a date record (in minutes, at +0x12) to its fields so the record is in UTC: minutes and hours are carried into the day, month and year using the month length table `days_in_month_by_number` (29 days for a leap February). A year of 10000 or more gives 0x804. The offset is cleared afterwards. A record with no offset is left alone.
  * Parameter arg is the date record. Returns 0 or 0x804. */
-s32 func_L39_0050F1C0(void *date)
+s32 date_record_normalise_to_utc(void *date)
 {
-    S_0050F1C0 *s = date;
+    DateRecordUtcView *s = date;
     s32 year;
     s32 month;
     s32 day;
@@ -64,14 +65,14 @@ s32 func_L39_0050F1C0(void *date)
             if ((year & 3) == 0 && month == 2) {
                 day += 29;
             } else {
-                day += D_L39_0046F414[month];
+                day += days_in_month_by_number[month];
             }
         }
     } else if (hour >= 24) {
         hour -= 24;
         day += 1;
-        if (day > ((year & 3) == 0 && month == 2 ? 29 : D_L39_0046F414[month])) {
-            day -= ((year & 3) == 0 && month == 2 ? 29 : D_L39_0046F414[month]);
+        if (day > ((year & 3) == 0 && month == 2 ? 29 : days_in_month_by_number[month])) {
+            day -= ((year & 3) == 0 && month == 2 ? 29 : days_in_month_by_number[month]);
             month += 1;
             if (month >= 13) {
                 month -= 12;
@@ -93,16 +94,16 @@ s32 func_L39_0050F1C0(void *date)
 /* localdecomp:end func_L39_0050F1C0 */
 
 /* localdecomp:start func_L39_0050F358 */
-typedef struct Out_0050F358 {
+typedef struct DateRecordFractionView {
     char pad0[8];
     u16 f8;
     u16 fA;
     s32 fC;
-} Out_0050F358;
+} DateRecordFractionView;
 
 /* generalized_time_parse_fraction: Parses the digits after the point of a GeneralizedTime into the date record: the fraction is scaled to six digits, then stored as fractional hours (converted to minutes and seconds), fractional minutes (converted to seconds) or microseconds, depending on mode (1, 2 or 3). More than six digits or a stray character gives 0x804.
  * Parameters: out the date record, str the text, len its length, pos the in/out read index, mode which field the fraction belongs to. */
-s32 func_L39_0050F358(Out_0050F358 *out, u8 *text, u32 len, u32 *pos, u32 field) {
+s32 generalized_time_parse_fraction(DateRecordFractionView *out, u8 *text, u32 len, u32 *pos, u32 field) {
     u32 i;
     u32 start;
     u32 val;

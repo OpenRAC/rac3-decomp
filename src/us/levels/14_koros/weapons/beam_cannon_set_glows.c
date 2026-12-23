@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_14.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L14_00361598 (src/levels/14_koros/L14_00361598.c) */
 #include "vu0.h"
@@ -6,8 +8,8 @@
 /* localdecomp:start func_L14_003604B8 */
 __asm__(".extern D_L14_001DF71C_003604B8, 16");
 extern u8 *D_L14_001DF71C_003604B8;
-extern char D_001A4C60[];
-extern s32 func_L01_00453210(void *, s32);
+extern char hero_position_us[];
+extern s32 point_in_shape_group(void *, s32);
 extern f32 func_003BE6A8(f32, f32, f32);
 extern void func_003C26C8(void *);
 extern s32 func_003883C8(void *);
@@ -15,7 +17,7 @@ extern s32 func_003883C8(void *);
 /* Steps a rotating-target moby: waits for a trigger in state 1, then in state 2 eases the target
  * moby's three rotation angles by the vars amounts over a timer, updates its bounds and moves to
  * state 3 when the timer ends. */
-void func_L14_003604B8(u8 *a0) {
+void triggered_rotator_update_us(u8 *a0) {
     u8 *s = *(u8 **)(a0 + 0x68);
     u8 *o;
     f32 t;
@@ -24,7 +26,7 @@ void func_L14_003604B8(u8 *a0) {
     }
     switch (a0[0x20]) {
     case 1:
-        if (func_L01_00453210(D_001A4C60, *(s32 *)s) != 0) {
+        if (point_in_shape_group(hero_position_us, *(s32 *)s) != 0) {
             a0[0x20] = 2;
             *(s16 *)(s + 0x12) = *(s16 *)(s + 0x10);
             *(f32 *)(s + 0x14) = *(f32 *)(a0 + 0xF0);

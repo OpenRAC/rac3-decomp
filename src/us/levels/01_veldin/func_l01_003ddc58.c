@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003DDC58 */
@@ -41,31 +43,31 @@ typedef struct {
     u8 *f170;
 } Glob_L01_00221118;
 
-extern Cam_L01_003DDC58 D_L01_001E2AC0[];
-extern Glob_L01_00221118 D_L01_00221118;
-extern f32 D_L01_001EAAC0[];
+extern Cam_L01_003DDC58 camera_transform_us[];
+extern Glob_L01_00221118 particle_type_textures_us;
+extern f32 coll_hit_normal_us[];
 extern u8 D_L01_003DDC50[];
-extern s32 D_001D52F0;
-extern s32 D_001A71A0[];
+extern s32 current_view_index_us;
+extern s32 hero_moby[];
 
-extern void func_L01_004493C0(void *, void *, void *, void *, void *, void *);
-extern void func_L01_004495F8(void *, void *, void *, void *);
+extern void moby_carry_pose(void *, void *, void *, void *, void *, void *);
+extern void moby_carry_delta(void *, void *, void *, void *);
 extern s32 func_003883C8(void *);
 extern void func_0037E2F0(void *, f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern s32 func_L01_0046CF70(void *, void *, s32, f32);
+extern s32 particle_spawn_glare_us(void *, void *, s32, f32);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_0037E2A8(void);
 extern void func_0037E4B8(void *, f32, f32, f32);
-extern s32 func_L01_002FB638(void *, void *, s32, s32, s32, s32);
-extern s32 func_L01_003F9498(void *, f32, s32, s32);
+extern s32 debris_piece_spawn_us(void *, void *, s32, s32, s32, s32);
+extern s32 coll_sphere_push(void *, f32, s32, s32);
 extern void func_00388758(void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern void func_00389158(void *, void *, void *, f32);
 extern f32 func_00389380(f32, f32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern void func_L01_004026A0(void *, void *);
+extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern void draw_callback_add(void *, void *);
 extern void func_003BD360(void *);
 
 void func_L01_003DDC58(Obj_L01_003DDC58 *obj) {
@@ -90,18 +92,18 @@ void func_L01_003DDC58(Obj_L01_003DDC58 *obj) {
     u8 *o;
 
     if (p->f38 != 0) {
-        func_L01_004493C0(obj, p->f38, obj->pos, obj->vel, obj->pos, obj->vel);
+        moby_carry_pose(obj, p->f38, obj->pos, obj->vel, obj->pos, obj->vel);
     }
     if (func_003883C8(&p->type) == 0) {
         qzero(v0);
         if (p->f38 != 0) {
-            func_L01_004495F8(obj, p->f38, obj->pos, v0);
+            moby_carry_delta(obj, p->f38, obj->pos, v0);
         }
         if (p->type == 0x3A) {
             for (i = 0; i < p->f32; i++) {
                 func_0037E2F0(v10, p->f0C * 0.25f, p->f0C * 0.333333343f);
                 vec_add_ab(v10, v10, v0);
-                func_L01_0046CF70(obj->pos, v10, func_0037E208(25, 40), 0.00405555591f);
+                particle_spawn_glare_us(obj->pos, v10, func_0037E208(25, 40), 0.00405555591f);
             }
         }
         if (p->type == 0x38) {
@@ -111,32 +113,32 @@ void func_L01_003DDC58(Obj_L01_003DDC58 *obj) {
                 c = func_0037E250(10.0f, 20.0f);
                 func_0037E4B8(v10, c * 0.0166666675f * p->f0C, b, a);
                 vec_add_ab(v10, v10, v0);
-                func_L01_002FB638(obj->pos, v10, func_0037E208(120, 150), 2, 0, 1);
+                debris_piece_spawn_us(obj->pos, v10, func_0037E208(120, 150), 2, 0, 1);
             }
         }
         if (p->type == 0x37 && p->f3C != 0) {
             a = func_0037E2A8();
             func_0037E2F0(v10, 1.0f, 1.0f);
-            vec_sub_ba(v20, D_L01_001E2AC0[D_001D52F0].pos, obj->pos);
+            vec_sub_ba(v20, camera_transform_us[current_view_index_us].pos, obj->pos);
             func_00388758(v30, v20, v10);
             func_00388830(v30, v30, 1.0f);
             for (k = 0; k < 100; k++) {
-                n = (s32)func_L01_00440918(2.0f, 5.0f);
+                n = (s32)rand_range_signed(2.0f, 5.0f);
                 func_00389158(v40, v30, v10, a);
                 func_00388830(v40, v40, p->f0C * 0.25f);
-                o = func_L01_0046DCB8(obj->pos, v40, func_0037E208(20, 27), p->f60, n, 0x4F, 0, p->f0C * 231000.0f,
+                o = particle_spawn_sprite(obj->pos, v40, func_0037E208(20, 27), p->f60, n, 0x4F, 0, p->f0C * 231000.0f,
                                       p->f0C * 252000.016f, 0.0f, 1);
                 if (o != 0) {
-                    o[2] = *D_L01_00221118.f170;
+                    o[2] = *particle_type_textures_us.f170;
                 }
                 a = func_00389380(a, 0.0634665191f);
             }
         }
         if (p->type == 0x36 && p->f16 != 0) {
             a = func_0037E2A8();
-            if (func_L01_003F9498(obj->pos, 1.0f, 20, D_001A71A0[0]) != 0) {
-                *(s128 *)v10 = *(s128 *)D_L01_001EAAC0;
-                *(s128 *)v20 = *(s128 *)(D_L01_001EAAC0 - 8);
+            if (coll_sphere_push(obj->pos, 1.0f, 20, hero_moby[0]) != 0) {
+                *(s128 *)v10 = *(s128 *)coll_hit_normal_us;
+                *(s128 *)v20 = *(s128 *)(coll_hit_normal_us - 8);
             } else {
                 func_0037E2F0(v10, 1.0f, 1.0f);
                 *(s128 *)v20 = *(s128 *)obj->pos;
@@ -144,39 +146,39 @@ void func_L01_003DDC58(Obj_L01_003DDC58 *obj) {
             func_00388830(v10, v10, 0.0500000007f);
             vec_add_ba(v20, v20, v10);
             func_00388830(v10, v10, 1.0f);
-            vec_sub_ba(v30, D_L01_001E2AC0[D_001D52F0].pos, obj->pos);
+            vec_sub_ba(v30, camera_transform_us[current_view_index_us].pos, obj->pos);
             func_00388758(v40, v30, v10);
             func_00388830(v40, v40, 1.0f);
             if (p->f36 != 0) {
                 for (m = 0; m < 100; m++) {
-                    n2 = (s32)func_L01_00440918(2.0f, 5.0f);
+                    n2 = (s32)rand_range_signed(2.0f, 5.0f);
                     func_00389158(v50, v40, v10, a);
                     func_00388830(v50, v50, func_0037E250(5.0f, 9.0f) * 0.0166666675f * p->f0C);
                     if (m % 3 == 0) {
-                        o = func_L01_0046DCB8(v20, v50, func_0037E208(20, 27), p->f60, n2, 0x4F, 0, p->f0C * 231000.0f,
+                        o = particle_spawn_sprite(v20, v50, func_0037E208(20, 27), p->f60, n2, 0x4F, 0, p->f0C * 231000.0f,
                                               p->f0C * 252000.016f, 0.0f, 1);
                         if (o != 0) {
-                            o[2] = *D_L01_00221118.f170;
+                            o[2] = *particle_type_textures_us.f170;
                         }
                     }
                     a = func_00389380(a, 0.0634665191f);
                 }
             } else {
                 for (l = 0; l < 100; l++) {
-                    n3 = (s32)func_L01_00440918(2.0f, 5.0f);
+                    n3 = (s32)rand_range_signed(2.0f, 5.0f);
                     func_00389158(v50, v40, v10, a);
                     func_00388830(v50, v50, p->f0C * 0.25f);
-                    o = func_L01_0046DCB8(v20, v50, func_0037E208(20, 27), p->f60, n3, 0x4F, 0, p->f0C * 231000.0f,
+                    o = particle_spawn_sprite(v20, v50, func_0037E208(20, 27), p->f60, n3, 0x4F, 0, p->f0C * 231000.0f,
                                           p->f0C * 252000.016f, 0.0f, 1);
                     if (o != 0) {
-                        o[2] = *D_L01_00221118.f170;
+                        o[2] = *particle_type_textures_us.f170;
                     }
                     a = func_00389380(a, 0.0634665191f);
                 }
             }
         }
         func_003883C8(&p->f14);
-        func_L01_004026A0(D_L01_003DDC50, obj);
+        draw_callback_add(D_L01_003DDC50, obj);
     } else {
         func_003BD360(obj);
     }

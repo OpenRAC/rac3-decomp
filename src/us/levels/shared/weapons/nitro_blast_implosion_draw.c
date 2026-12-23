@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L01_0035FCB8 */
 #include "vu0.h"
 typedef struct {
@@ -27,19 +29,19 @@ __asm__(".extern D_L01_001DD760, 4");
 __asm__(".extern D_L01_001DD764, 4");
 __asm__(".extern D_L01_001DD768, 4");
 __asm__(".extern D_L01_001DD76C, 4");
-extern u8 D_L01_001E2AC0[];
-extern u8 D_001A4EC0[];
+extern u8 camera_transform_us[];
+extern u8 hero_gravity_down_us[];
 
-void func_L01_0035FCB8(u8 *o) {
-    extern u8 D_00142637[];
-    extern Gun_00360A48 D_L01_002C5640[];
+void nitro_blast_implosion_draw_us(u8 *o) {
+    extern u8 nitro_weapon_row_us[];
+    extern Gun_00360A48 weapon_table_l01_us[];
     extern f32 func_0037E250(f32, f32);
     extern f32 func_00389380(f32, f32);
     extern f32 func_00388960(f32);
     extern f32 func_00388978(f32);
     extern void func_003D3FA0(void *, s32, s32, s32, f32, f32, f32);
-    extern void func_L01_004086B8(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, s32);
-    extern f32 func_L01_0040C018(void *, void *);
+    extern void fx_masked_disc(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, s32);
+    extern f32 vec_distance_squared(void *, void *);
     extern void func_00388830(void *, void *, f32);
     extern void func_00388758(void *, void *, void *);
     extern void func_003886E8(void *, void *, f32);
@@ -78,7 +80,7 @@ void func_L01_0035FCB8(u8 *o) {
     D_L01_001DD768 = func_00389380(D_L01_001DD768, func_0037E250(-3.0f, -5.0f) * 0.017453292f);
     D_L01_001DD760 = func_00389380(D_L01_001DD760, func_0037E250(-1.0f, -3.0f) * 0.017453292f);
     D_L01_001DD76C = func_00389380(D_L01_001DD76C, func_0037E250(-1.0f, -4.0f) * 0.017453292f);
-    kind = ((Gun_00360A48 *)(D_00142637[0] * sizeof(Gun_00360A48) + (s32)D_L01_002C5640))->kind;
+    kind = ((Gun_00360A48 *)(nitro_weapon_row_us[0] * sizeof(Gun_00360A48) + (s32)weapon_table_l01_us))->kind;
     if (kind == 2) {
         c4 = 0x7F050510;
         c2 = 0x7F050520;
@@ -101,10 +103,10 @@ void func_L01_0035FCB8(u8 *o) {
     func_003D3FA0(pq, 0x4A, c2, 0, s->f18 * 1.1f * 2.0f, 0.01f, D_L01_001DD76C);
     func_003D3FA0(pq, 0x4A, c4, 0, s->f18 * 0.9f * 2.0f, 0.01f, -D_L01_001DD764);
     func_003D3FA0(pq, 0x4A, c2, 0, s->f18 * 2.0f, 0.01f, D_L01_001DD764);
-    func_L01_004086B8(pq, 0x47, 0x48, c5, s->f18 * 1.4f * 2.0f, 1.0f, 1.0f, D_L01_001DD758, -D_L01_001DD764, 0.0f, 0);
-    func_L01_004086B8(pq, 0x47, 0x48, c6, s->f18 * 1.4f * 2.0f, 1.0f, 1.0f, -D_L01_001DD75C, D_L01_001DD768, 0.05f, 0);
-    func_L01_004086B8(pq, 0x47, 0x48, c7, s->f18 * 1.4f * 2.0f, 1.0f, 1.0f, D_L01_001DD760, -D_L01_001DD76C, 0.1f, 0);
-    d = func_L01_0040C018(D_L01_001E2AC0, pq);
+    fx_masked_disc(pq, 0x47, 0x48, c5, s->f18 * 1.4f * 2.0f, 1.0f, 1.0f, D_L01_001DD758, -D_L01_001DD764, 0.0f, 0);
+    fx_masked_disc(pq, 0x47, 0x48, c6, s->f18 * 1.4f * 2.0f, 1.0f, 1.0f, -D_L01_001DD75C, D_L01_001DD768, 0.05f, 0);
+    fx_masked_disc(pq, 0x47, 0x48, c7, s->f18 * 1.4f * 2.0f, 1.0f, 1.0f, D_L01_001DD760, -D_L01_001DD76C, 0.1f, 0);
+    d = vec_distance_squared(camera_transform_us, pq);
     if (36.0f < d) {
         t = s->f34;
         if (1.0f < t) {
@@ -113,10 +115,10 @@ void func_L01_0035FCB8(u8 *o) {
             s->f34 = 0.0f;
         }
         a = func_00388960(t * 3.1415927f);
-        vec_sub_ba(&v10, D_L01_001E2AC0, o + 0x10);
+        vec_sub_ba(&v10, camera_transform_us, o + 0x10);
         w = (1.0f - a) * 0.5f * 0.6f;
         func_00388830(&v10, &v10, s->f34 + 2.0f);
-        func_00388830(&v30, D_001A4EC0, 1.0f);
+        func_00388830(&v30, hero_gravity_down_us, 1.0f);
         func_00388758(&v30, &v10, &v30);
         func_00388830(&v30, &v30, s->f34 + 2.0f);
         func_00388758(&v20, &v30, &v10);

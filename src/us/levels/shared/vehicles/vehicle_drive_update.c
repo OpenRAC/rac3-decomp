@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L18_00352350 (src/levels/shared/L18_00352350.c) */
 #include "vu0.h"
 typedef int u128_t __attribute__((mode(TI)));
-extern void func_L18_00350D08(void *);
+extern void vehicle_move_and_collide(void *);
 
 /* localdecomp:start func_L18_00351750 */
 typedef struct {
@@ -12,20 +13,20 @@ typedef struct {
 typedef struct {
     u32 flag;
     u8 pad[0x1C];
-} E_00352350;
+} ControlInvertOption;
 typedef struct {
     u8 p0[0x360];
     s32 x360;
     u8 p364[0x2260 - 0x364];
     f32 x2260;
     f32 x2264;
-} G_00352350;
+} VehicleDriveHeroData;
 
-extern G_00352350 D_001A4BE0_00351750;
-extern u8 *D_001D52FC;
-extern u8 D_001439F4[];
-extern E_00352350 D_00143A10_00351750[];
-extern E_00352350 D_00143A70_00351750[];
+extern VehicleDriveHeroData D_001A4BE0_00351750;
+extern u8 *hero_pad_us;
+extern u8 camera_setting_us[];
+extern ControlInvertOption D_00143A10_00351750[];
+extern ControlInvertOption D_00143A70_00351750[];
 extern void func_00388E78(void *, void *);
 extern void func_003888F0(void *, void *, void *);
 extern void func_003886E8(void *, void *, f32);
@@ -34,7 +35,7 @@ extern void func_003BF2F8(void *, void *, f32);
 extern void func_00389118(void *, void *, void *);
 extern void func_00388BF0(void *, void *);
 extern f32 func_003887A0(void *);
-extern f32 func_L01_004455F0(void *, f32, void *, f32, f32, f32, s32);
+extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
 
 static __inline__ f32 scale_00352350(f32 v, f32 pos, f32 neg) {
     if (v > 0.0f) {
@@ -43,12 +44,12 @@ static __inline__ f32 scale_00352350(f32 v, f32 pos, f32 neg) {
     return v * neg;
 }
 
-s32 func_L18_00351750(void *arg0) {
+s32 vehicle_drive_update(void *arg0) {
     u8 *o = arg0;
     u8 *v;
     u8 *cam;
     u8 *vel;
-    G_00352350 *g;
+    VehicleDriveHeroData *g;
     f32 maxA;
     f32 maxB;
     f32 z;
@@ -75,7 +76,7 @@ s32 func_L18_00351750(void *arg0) {
     vu0_q qb;
 
     v = *(u8 **)(o + 0x68);
-    cam = D_001D52FC;
+    cam = hero_pad_us;
     maxA = 30.0f;
     maxB = 25.0f;
     if (*(s32 *)(v + 0x3BC) != 0) {
@@ -91,7 +92,7 @@ s32 func_L18_00351750(void *arg0) {
     *(f32 *)(v + 0x298) = z;
 
     g = &D_001A4BE0_00351750;
-    sel = D_001439F4[0];
+    sel = camera_setting_us[0];
     side = g->x2260;
     if (*(s32 *)(v + 0x3BC) != 0) {
         side = -side;
@@ -180,13 +181,13 @@ s32 func_L18_00351750(void *arg0) {
     } else if (*(f32 *)(v + 0x298) < -0.23333335f) {
         *(f32 *)(v + 0x298) = -0.23333335f;
     }
-    ret = ((s32 (*)(void *))func_L18_00350D08)(o);
+    ret = ((s32 (*)(void *))vehicle_move_and_collide)(o);
     if (*(s32 *)(v + 0x3BC) != 0) {
         a = (*(f32 *)(v + 0x394) - *(f32 *)(v + 0x39C)) * -0.8f;
     } else {
         a = (*(f32 *)(v + 0x39C) - *(f32 *)(v + 0x394)) * -0.8f;
     }
-    func_L01_004455F0(v + 0x2B0, a, v + 0x2A0, 0.007f, 0.2f, 0.020362176f, 0);
+    angle_spring(v + 0x2B0, a, v + 0x2A0, 0.007f, 0.2f, 0.020362176f, 0);
     if (*(f32 *)(v + 0x2B0) > 0.3f) {
         *(f32 *)(v + 0x2B0) = 0.3f;
     }
@@ -220,7 +221,7 @@ s32 func_L18_00351750(void *arg0) {
     if (fabs_asm(a) <= 0.001f) {
         c = 0.00080000004f;
     }
-    func_L01_004455F0(v + 0x2B4, a, v + 0x2A4, c, 0.2f, 0.029088823f, 0);
+    angle_spring(v + 0x2B4, a, v + 0x2A4, c, 0.2f, 0.029088823f, 0);
     if (*(f32 *)(v + 0x2B4) > 0.55f) {
         *(f32 *)(v + 0x2B4) = 0.55f;
     }

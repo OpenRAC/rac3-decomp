@@ -1,26 +1,28 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/text/text_widget_init.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3AAD90.c's earlier functions */
-extern void func_003AB3F0();
-void func_003AB3F0();
+extern void widget_init();
+void widget_init();
 
-extern s32 D_003357E0[];
-typedef struct { u8 pad[4]; f32 *size; u8 p2[0x28-8]; void *font; u8 p3[4]; long l30; s32 text; s32 alignment; } S_3A6450;
+extern s32 default_text_font[];
+typedef struct { u8 pad[4]; f32 *size; u8 p2[0x28-8]; void *font; u8 p3[4]; long l30; s32 text; s32 alignment; } TextWidgetInitView;
 /* localdecomp:start func_003ABDB0 */
-/* Initializes a text widget: base setup, default font D_003357E0, no string, centered alignment
+/* Initializes a text widget: base setup, default font `default_text_font`, no string, centered alignment
    and scale 1. */
-void func_003ABDB0(S_3A6450 *widget) {
-    func_003AB3F0(widget);
-    widget->font = D_003357E0;
+void text_widget_init(TextWidgetInitView *widget) {
+    widget_init(widget);
+    widget->font = default_text_font;
     widget->l30 = 1;
     widget->text = 0;
     widget->size[0] = 1.0f;

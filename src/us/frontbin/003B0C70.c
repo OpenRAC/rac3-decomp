@@ -1,23 +1,24 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* localdecomp:start func_U_003B0C70 */
 extern s32 D_001D5520;
 extern s32 D_U_001D89E0;
-extern s32 D_U_001D8A14;
+extern s32 options_screen_state_us;
 extern char D_U_0037B6D0[];
 /* This alias keeps the absolute load separate from the GP-relative store. */
 extern s32 D_001D5520_003B0C70[] __attribute__((section(".sdata")));
 
-extern char *func_U_0037DF98(s32 id);
-extern s32 func_0011B2E8(char *dest, const char *format, ...);
-extern void func_U_003B0F58(void);
-extern s32 func_U_003B4220(
+extern char *text_get(s32 id);
+extern s32 libc_sprintf(char *dest, const char *format, ...);
+extern void options_apply_display_mode(void);
+extern s32 popup_open(
     s32 type,
     const char *first,
     const char *second,
     const char *message,
     s32 flags);
-extern void func_U_003B41F8(s32 first, s32 second);
+extern void popup_set_buttons(s32 first, s32 second);
 
 void func_U_003B0C70(void)
 {
@@ -29,19 +30,19 @@ void func_U_003B0C70(void)
 
     if (mode != 0) {
         D_001D5520 = (mode == 0);
-        func_U_003B0F58();
+        options_apply_display_mode();
     } else {
-        func_0011B2E8(
+        libc_sprintf(
             D_U_0037B6D0,
-            func_U_0037DF98(0x50A),
+            text_get(0x50A),
             D_U_001D89E0);
 
-        first = func_U_0037DF98(0x8E2);
-        second = func_U_0037DF98(0x8DF);
+        first = text_get(0x8E2);
+        second = text_get(0x8DF);
 
-        func_U_003B4220(0, first, second, D_U_0037B6D0, 0);
-        func_U_003B41F8(0x40, 0x10);
-        D_U_001D8A14 = 1;
+        popup_open(0, first, second, D_U_0037B6D0, 0);
+        popup_set_buttons(0x40, 0x10);
+        options_screen_state_us = 1;
     }
 }
 /* localdecomp:end func_U_003B0C70 */

@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/variants/levels/39_multiplayer_menu/gameplay/script_vm_load_program.h"
 
 /* localdecomp:start func_L39_00516238 */
-extern void *func_L39_004BEED8(s32);
-extern void *func_L39_004BEF00(void *, s32, s32);
-extern void func_L39_004BEF28(void *);
-extern void func_11D534(void *, s32, s32);
+extern void *CRYPTO_malloc(s32);
+extern void *crypto_realloc(void *, s32, s32);
+extern void CRYPTO_free(void *);
+extern void mp_memset(void *, s32, s32);
 
-typedef struct S_00516238 {
+typedef struct ScriptVmProgramState {
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ s32 f18;
     /* 0x1C */ long *f1C;
@@ -18,12 +20,12 @@ typedef struct S_00516238 {
     /* 0x40 */ s32 *f40;
     /* 0x44 */ u8 pad44[0x8C];
     /* 0xD0 */ s32 fD0;
-} S_00516238;
+} ScriptVmProgramState;
 
 /* script_vm_load_program: Scans a script program (an array of instruction words ending in 0) to build the VM tables: the label table (an instruction 0x20 gives the index of a label and its address) and the number of variables used (instructions 0x10 to 0x13). It resets the VM position and keeps the program pointer.
  * Parameters: arg0 the VM, arg1 the program. Returns 0. */
-s32 func_L39_00516238(void *vm, void *program) {
-    S_00516238 *ctx = vm;
+s32 script_vm_load_program(void *vm, void *program) {
+    ScriptVmProgramState *ctx = vm;
     long *text = program;
     s32 maxLen = 0;
     s32 maxVal = 0;
@@ -36,13 +38,13 @@ s32 func_L39_00516238(void *vm, void *program) {
     s32 j;
 
     if (cap == 0) {
-        buf = func_L39_004BEED8(0x10);
+        buf = CRYPTO_malloc(0x10);
         cap = 4;
     } else {
         buf = ctx->f40;
         ctx->f40 = 0;
     }
-    func_11D534(buf, 0xFF, cap * 4);
+    mp_memset(buf, 0xFF, cap * 4);
     ctx->fD0 = -1;
     ctx->f18 = 0;
     ctx->f1C = text;
@@ -67,7 +69,7 @@ s32 func_L39_00516238(void *vm, void *program) {
         }
         if (idx >= 0) {
             if (cap < idx + 1) {
-                buf = func_L39_004BEF00(buf, (idx + 5) * 4, cap * 4);
+                buf = crypto_realloc(buf, (idx + 5) * 4, cap * 4);
                 cap = idx + 4;
                 ctx->f28 = cap;
                 for (j = maxLen; j < cap; j++) {
@@ -87,17 +89,17 @@ s32 func_L39_00516238(void *vm, void *program) {
     }
     ctx->f28 = maxLen;
     if (ctx->f40 != 0) {
-        func_L39_004BEF28(ctx->f40);
+        CRYPTO_free(ctx->f40);
     }
     ctx->f40 = buf;
     maxVal++;
     ctx->f24 = maxVal;
     if (maxVal > 0) {
         if (ctx->f3C != 0) {
-            func_L39_004BEF28(ctx->f3C);
+            CRYPTO_free(ctx->f3C);
         }
-        ctx->f3C = func_L39_004BEED8(maxVal * 4);
-        func_11D534(ctx->f3C, 0, maxVal * 4);
+        ctx->f3C = CRYPTO_malloc(maxVal * 4);
+        mp_memset(ctx->f3C, 0, maxVal * 4);
     } else {
         ctx->f3C = 0;
     }

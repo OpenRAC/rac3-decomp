@@ -1,3 +1,5 @@
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L19_003C2388 (src/levels/19_thran_asteroid_belt/L19_003C0938.c). */
 #include "common.h"
 
@@ -6,13 +8,13 @@ typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L19_003C0500 */
 extern s32 func_0037E1D8(s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern f32 D_L19_001DE878_003C0500;
 __asm__(".extern D_L19_001DE878_003C0500, 4");
 extern f32 D_L19_001DE87C_003C0500;
 __asm__(".extern D_L19_001DE87C_003C0500, 4");
 
-void func_L19_003C0500(u8 *m) {
+void launched_enemy_init_us(u8 *m) {
     u8 *p = *(u8 **)(m + 0x68);
     f32 a, b;
 
@@ -79,13 +81,13 @@ void func_L19_003C0500(u8 *m) {
         *(u16 *)(m + 0x34) |= 0x8000;
     }
     if (*(s32 *)(p + 0x440)) {
-        func_L01_00441FB8(m, 2, 2);
+        moby_set_state(m, 2, 2);
     } else if (*(s32 *)(p + 0x444)) {
-        func_L01_00441FB8(m, 1, 1);
+        moby_set_state(m, 1, 1);
     } else if (*(s32 *)(p + 0x434)) {
-        func_L01_00441FB8(m, 7, 4);
+        moby_set_state(m, 7, 4);
     } else {
-        func_L01_00441FB8(m, 6, 4);
+        moby_set_state(m, 6, 4);
     }
 }
 /* localdecomp:end func_L19_003C0500 */

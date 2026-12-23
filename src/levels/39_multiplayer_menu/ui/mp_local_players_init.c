@@ -1,7 +1,10 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L39_006AC860.c, which this file was cut from */
-extern s32 func_00381FF0(s32);
+extern s32 text_get(s32);
 
 /* localdecomp:start func_L39_006ACEA8 */
 typedef struct LocalPlayersItem {
@@ -45,16 +48,16 @@ typedef struct LocalPlayersWidget {
     u8 pad2A8[0x3C4 - 0x2A8];
     u8 itemData[1];
 } LocalPlayersWidget;
-extern void *func_L39_00688388(void *);
-extern void func_L39_0068CD28(u8 *, s32, f32, f32, f32, f32);
-extern void func_L39_00689670(void *, void *);
-extern s32 func_00381FF0(s32);
-extern u8 D_L39_0047DDA0[];
-extern char D_00248B90[];
-extern f32 D_00248B64;
-extern f32 D_00248B68;
-extern f32 D_00248B74;
-extern f32 D_00248B78;
+extern void *mp_menu_init(void *);
+extern void mp_menu_item_init(u8 *, s32, f32, f32, f32, f32);
+extern void mp_menu_build_items(void *, void *);
+extern s32 text_get(s32);
+extern u8 mp_local_players_methods[];
+extern char mp_local_players_blank_text[];
+extern f32 mp_local_players_team_column_x;
+extern f32 mp_local_players_skin_column_x;
+extern f32 mp_local_players_team_column_width;
+extern f32 mp_local_players_skin_column_width;
 extern f32 D_001DD3F4_sda;
 extern f32 D_001DD3F8_sda;
 extern f32 D_001DD3FC_sda;
@@ -106,13 +109,13 @@ __asm__(".extern D_001DD470_sda, 4");
 /* lab_006ACEA8: (item, text, x, y, width, height) Prepare the label description. */
 static __inline__ void lab_006ACEA8(LocalPlayersLabel *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
     item->base.type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, text, x, y, width, height);
     item->base.type = 1;
 }
 /* chk_006ACEA8: (item, x, y, width, height) Prepare the item description. */
 static __inline__ void chk_006ACEA8(LocalPlayersChoice *item, f32 x, f32 y, f32 width, f32 height) {
     item->base.type = 0;
-    func_L39_0068CD28((u8 *)item, (s32)D_00248B90, x, y, width, height);
+    mp_menu_item_init((u8 *)item, (s32)mp_local_players_blank_text, x, y, width, height);
     item->base.type = 0xC;
     item->imageId = 0xED3D;
     item->u0 = 0.0f;
@@ -124,7 +127,7 @@ static __inline__ void chk_006ACEA8(LocalPlayersChoice *item, f32 x, f32 y, f32 
 /* sld_006ACEA8: (item, text, x, y, width, height, max) Prepare the image panel description. */
 static __inline__ void sld_006ACEA8(LocalPlayersLabel3 *item, s32 text, f32 x, f32 y, f32 width, f32 height, s32 max) {
     item->base.type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, text, x, y, width, height);
     item->base.type = 4;
     item->imageIndex = max;
     item->textMode = 0;
@@ -132,7 +135,7 @@ static __inline__ void sld_006ACEA8(LocalPlayersLabel3 *item, s32 text, f32 x, f
 /* list_006ACEA8: (page) Prepare the page description. */
 static __inline__ void list_006ACEA8(LocalPlayersPage *page) {
     page->base.type = 0;
-    func_L39_0068CD28((u8 *)page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    mp_menu_item_init((u8 *)page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
     page->base.x = 0.0f;
     page->itemCount = 0;
@@ -143,7 +146,7 @@ static __inline__ void list_006ACEA8(LocalPlayersPage *page) {
 
 /* mp_local_players_init: (screen) Screen 23 (local staging). Build the match summary and four
  * rows of local player controls. Return the initialized screen. */
-void *func_L39_006ACEA8(LocalPlayersWidget *const screen) {
+void *mp_local_players_init(LocalPlayersWidget *const screen) {
     LocalPlayersLabel mapLabel;
     LocalPlayersLabel modeLabel;
     LocalPlayersLabel timeLabel;
@@ -170,33 +173,33 @@ void *func_L39_006ACEA8(LocalPlayersWidget *const screen) {
     LocalPlayersChoice status4;
     LocalPlayersPage list;
 
-    func_L39_00688388(screen);
-    screen->methods = D_L39_0047DDA0;
+    mp_menu_init(screen);
+    screen->methods = mp_local_players_methods;
     screen->storage = screen->itemData;
-    lab_006ACEA8(&mapLabel, (s32)D_00248B90, D_001DD3F4_sda, D_001DD3F8_sda, D_001DD3FC_sda, D_001DD400_sda);
-    lab_006ACEA8(&modeLabel, (s32)D_00248B90, D_001DD404_sda, D_001DD408_sda + (D_001DD410_sda - D_001DD444_sda) * -0.5f * 0.5f, D_001DD41C_sda - D_001DD444_sda, D_001DD41C_sda - D_001DD444_sda);
-    lab_006ACEA8(&timeLabel, (s32)D_00248B90, D_001DD404_sda, D_001DD408_sda + (D_001DD410_sda - D_001DD444_sda) * 0.5f * 0.5f, D_001DD41C_sda - D_001DD444_sda, D_001DD41C_sda - D_001DD444_sda);
-    lab_006ACEA8(&start, func_00381FF0(0xFF9), D_001DD414_sda, D_001DD418_sda + (D_001DD420_sda - D_001DD444_sda) * 0.0f * 0.5f, D_001DD41C_sda - D_001DD444_sda, 0.05f);
-    sld_006ACEA8(&preview, (s32)D_00248B90, D_001DD424_sda, D_001DD428_sda, D_001DD42C_sda - D_001DD444_sda, D_001DD430_sda - D_001DD444_sda, 0x25);
-    lab_006ACEA8(&playerHeading, func_00381FF0(0x1332), D_001DD450_sda, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -2.0f / 5.0f, D_001DD460_sda, 0.05f);
-    lab_006ACEA8(&teamHeading, func_00381FF0(0x1631), D_00248B64, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -2.0f / 5.0f, D_00248B74, 0.05f);
-    lab_006ACEA8(&skinHeading, func_00381FF0(0x1632), D_00248B68, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -2.0f / 5.0f, D_00248B78, 0.05f);
-    lab_006ACEA8(&name1, (s32)D_00248B90, D_001DD450_sda, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -1.0f / 5.0f, D_001DD460_sda, 0.05f);
-    chk_006ACEA8(&teamIcon1, D_00248B64, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -1.0f / 5.0f, D_001DD46C_sda * 0.7f, D_001DD470_sda * 0.7f);
-    lab_006ACEA8(&skin1, (s32)D_00248B90, D_00248B68, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -1.0f / 5.0f, D_00248B78, 0.05f);
-    chk_006ACEA8(&status1, D_00248B64, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -1.0f / 5.0f, D_001DD46C_sda, D_001DD470_sda);
-    lab_006ACEA8(&name2, (s32)D_00248B90, D_001DD450_sda, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 0.0f / 5.0f, D_001DD460_sda, 0.05f);
-    chk_006ACEA8(&teamIcon2, D_00248B64, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 0.0f / 5.0f, D_001DD46C_sda * 0.7f, D_001DD470_sda * 0.7f);
-    lab_006ACEA8(&skin2, (s32)D_00248B90, D_00248B68, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 0.0f / 5.0f, D_00248B78, 0.05f);
-    chk_006ACEA8(&status2, D_00248B64, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 0.0f / 5.0f, D_001DD46C_sda, D_001DD470_sda);
-    lab_006ACEA8(&name3, (s32)D_00248B90, D_001DD450_sda, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 1.0f / 5.0f, D_001DD460_sda, 0.05f);
-    chk_006ACEA8(&teamIcon3, D_00248B64, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 1.0f / 5.0f, D_001DD46C_sda * 0.7f, D_001DD470_sda * 0.7f);
-    lab_006ACEA8(&skin3, (s32)D_00248B90, D_00248B68, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 1.0f / 5.0f, D_00248B78, 0.05f);
-    chk_006ACEA8(&status3, D_00248B64, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 1.0f / 5.0f, D_001DD46C_sda, D_001DD470_sda);
-    lab_006ACEA8(&name4, (s32)D_00248B90, D_001DD450_sda, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 2.0f / 5.0f, D_001DD460_sda, 0.05f);
-    chk_006ACEA8(&teamIcon4, D_00248B64, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 2.0f / 5.0f, D_001DD46C_sda * 0.7f, D_001DD470_sda * 0.7f);
-    lab_006ACEA8(&skin4, (s32)D_00248B90, D_00248B68, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 2.0f / 5.0f, D_00248B78, 0.05f);
-    chk_006ACEA8(&status4, D_00248B64, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 2.0f / 5.0f, D_001DD46C_sda, D_001DD470_sda);
+    lab_006ACEA8(&mapLabel, (s32)mp_local_players_blank_text, D_001DD3F4_sda, D_001DD3F8_sda, D_001DD3FC_sda, D_001DD400_sda);
+    lab_006ACEA8(&modeLabel, (s32)mp_local_players_blank_text, D_001DD404_sda, D_001DD408_sda + (D_001DD410_sda - D_001DD444_sda) * -0.5f * 0.5f, D_001DD41C_sda - D_001DD444_sda, D_001DD41C_sda - D_001DD444_sda);
+    lab_006ACEA8(&timeLabel, (s32)mp_local_players_blank_text, D_001DD404_sda, D_001DD408_sda + (D_001DD410_sda - D_001DD444_sda) * 0.5f * 0.5f, D_001DD41C_sda - D_001DD444_sda, D_001DD41C_sda - D_001DD444_sda);
+    lab_006ACEA8(&start, text_get(0xFF9), D_001DD414_sda, D_001DD418_sda + (D_001DD420_sda - D_001DD444_sda) * 0.0f * 0.5f, D_001DD41C_sda - D_001DD444_sda, 0.05f);
+    sld_006ACEA8(&preview, (s32)mp_local_players_blank_text, D_001DD424_sda, D_001DD428_sda, D_001DD42C_sda - D_001DD444_sda, D_001DD430_sda - D_001DD444_sda, 0x25);
+    lab_006ACEA8(&playerHeading, text_get(0x1332), D_001DD450_sda, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -2.0f / 5.0f, D_001DD460_sda, 0.05f);
+    lab_006ACEA8(&teamHeading, text_get(0x1631), mp_local_players_team_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -2.0f / 5.0f, mp_local_players_team_column_width, 0.05f);
+    lab_006ACEA8(&skinHeading, text_get(0x1632), mp_local_players_skin_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -2.0f / 5.0f, mp_local_players_skin_column_width, 0.05f);
+    lab_006ACEA8(&name1, (s32)mp_local_players_blank_text, D_001DD450_sda, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -1.0f / 5.0f, D_001DD460_sda, 0.05f);
+    chk_006ACEA8(&teamIcon1, mp_local_players_team_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -1.0f / 5.0f, D_001DD46C_sda * 0.7f, D_001DD470_sda * 0.7f);
+    lab_006ACEA8(&skin1, (s32)mp_local_players_blank_text, mp_local_players_skin_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -1.0f / 5.0f, mp_local_players_skin_column_width, 0.05f);
+    chk_006ACEA8(&status1, mp_local_players_team_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * -1.0f / 5.0f, D_001DD46C_sda, D_001DD470_sda);
+    lab_006ACEA8(&name2, (s32)mp_local_players_blank_text, D_001DD450_sda, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 0.0f / 5.0f, D_001DD460_sda, 0.05f);
+    chk_006ACEA8(&teamIcon2, mp_local_players_team_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 0.0f / 5.0f, D_001DD46C_sda * 0.7f, D_001DD470_sda * 0.7f);
+    lab_006ACEA8(&skin2, (s32)mp_local_players_blank_text, mp_local_players_skin_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 0.0f / 5.0f, mp_local_players_skin_column_width, 0.05f);
+    chk_006ACEA8(&status2, mp_local_players_team_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 0.0f / 5.0f, D_001DD46C_sda, D_001DD470_sda);
+    lab_006ACEA8(&name3, (s32)mp_local_players_blank_text, D_001DD450_sda, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 1.0f / 5.0f, D_001DD460_sda, 0.05f);
+    chk_006ACEA8(&teamIcon3, mp_local_players_team_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 1.0f / 5.0f, D_001DD46C_sda * 0.7f, D_001DD470_sda * 0.7f);
+    lab_006ACEA8(&skin3, (s32)mp_local_players_blank_text, mp_local_players_skin_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 1.0f / 5.0f, mp_local_players_skin_column_width, 0.05f);
+    chk_006ACEA8(&status3, mp_local_players_team_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 1.0f / 5.0f, D_001DD46C_sda, D_001DD470_sda);
+    lab_006ACEA8(&name4, (s32)mp_local_players_blank_text, D_001DD450_sda, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 2.0f / 5.0f, D_001DD460_sda, 0.05f);
+    chk_006ACEA8(&teamIcon4, mp_local_players_team_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 2.0f / 5.0f, D_001DD46C_sda * 0.7f, D_001DD470_sda * 0.7f);
+    lab_006ACEA8(&skin4, (s32)mp_local_players_blank_text, mp_local_players_skin_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 2.0f / 5.0f, mp_local_players_skin_column_width, 0.05f);
+    chk_006ACEA8(&status4, mp_local_players_team_column_x, D_001DD438_sda + (D_001DD440_sda - D_001DD444_sda) * 2.0f / 5.0f, D_001DD46C_sda, D_001DD470_sda);
     list_006ACEA8(&list);
     list.itemCount = 24;
     list.items[0] = &mapLabel;
@@ -223,7 +226,7 @@ void *func_L39_006ACEA8(LocalPlayersWidget *const screen) {
     list.items[19] = &teamIcon4;
     list.items[23] = &skin4;
     list.items[15] = &status4;
-    func_L39_00689670(screen, &list);
+    mp_menu_build_items(screen, &list);
     return screen;
 }
 /* localdecomp:end func_L39_006ACEA8 */

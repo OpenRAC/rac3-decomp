@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L40_003F5F80 */
 /* from rac2-decomp's func_L01_00390C60, renamed */
 /* moby_copy_visibility_from_parent: Makes a child moby visible exactly when its parent is. The parent is the first word of the child's pVar; parents in state 0xFE or 0xFD are ignored.
  * @param a0 the child moby.
  */
-void func_L40_003F5F80(char *child)
+void moby_copy_visibility_from_parent(char *child)
 {
     char *pvar = *(char **)(child + 0x68);
     char *parent;

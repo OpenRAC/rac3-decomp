@@ -1,38 +1,44 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_05.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_05.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l05_001e2700.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L05_003C2618 */
-extern u8 D_001A30B0[];
-extern s32 func_L05_003C28C8(u8 *);
-extern void func_L05_003C2B50(u8 *);
-extern s32 func_003A52A0(s32, s32, void *);
+extern u8 sound_slots_base[];
+extern s32 zapper_init(u8 *);
+extern void zapper_die(u8 *);
+extern s32 moby_play_sound(s32, s32, void *);
 extern s32 func_L01_00452FB0(void *, void *, s32, s32, s32);
-extern void func_L02_00351780(void *);
-extern s32 func_L01_00452860(void *, void *, s32);
-extern void func_L01_00456BD0(void *, s32);
-extern void func_L01_00456C98(void *, s32, f32, void *, s32, s32, s32, s32, s32, f32, f32, s32, s32);
+extern void moby_group_alert_class(void *);
+extern s32 enemy_infection_update(void *, void *, s32);
+extern void enemy_roster_add(void *, s32);
+extern void enemy_find_target(void *, s32, f32, void *, s32, s32, s32, s32, s32, f32, f32, s32, s32);
 
 /* Common per-frame work of the zapper enemy before its state logic: setup, looped sound, hit
    reactions, infection and target search. Returns 1 when the moby should be removed (dead or out
    of the world). */
-s32 func_L05_003C2618(u8 *moby) {
+s32 zapper_common_update(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     s32 sound_handle;
     u8 *sound;
 
     if (moby[0x20] == 0) {
-        if (func_L05_003C28C8(moby) != 0) {
+        if (zapper_init(moby) != 0) {
             return 1;
         }
     }
     if (pvars[0x3E] == 2) {
-        func_L05_003C2B50(moby);
+        zapper_die(moby);
         return 1;
     }
     if (*(f32 *)(pvars + 0x30) > 0.0f) {
         sound_handle = *(s32 *)(pvars + 0x320);
-        if (sound_handle == -1 || *(u8 **)((sound = D_001A30B0 + (sound_handle << 7)) + 0xDC) != moby || sound[0xD0] == 0) {
-            *(s32 *)(pvars + 0x320) = func_003A52A0(0, 4, moby);
+        if (sound_handle == -1 || *(u8 **)((sound = sound_slots_base + (sound_handle << 7)) + 0xDC) != moby || sound[0xD0] == 0) {
+            *(s32 *)(pvars + 0x320) = moby_play_sound(0, 4, moby);
         }
     }
     if (*(f32 *)(moby + 0x10) < 2.0f || *(f32 *)(moby + 0x10) > 1021.0f) {
@@ -45,26 +51,26 @@ s32 func_L05_003C2618(u8 *moby) {
         return 1;
     }
     if (func_L01_00452FB0(moby, pvars + 0x160, 0, 0, 0) != 0) {
-        func_L02_00351780(moby);
+        moby_group_alert_class(moby);
     }
-    func_L01_00452860(moby, pvars + 0x30, 0);
+    enemy_infection_update(moby, pvars + 0x30, 0);
     if (pvars[0x5E] != 0) {
-        func_L05_003C2B50(moby);
+        zapper_die(moby);
         return 1;
     }
     if (pvars[0x5F] != 0) {
-        func_L01_00456BD0(moby, 5);
+        enemy_roster_add(moby, 5);
         if (moby[0x95] == 0) {
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C0), *(f32 *)(pvars + 0x2C4), 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C0), *(f32 *)(pvars + 0x2C4), 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
         } else {
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C8), *(f32 *)(pvars + 0x2CC), 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C8), *(f32 *)(pvars + 0x2CC), 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
         }
     } else {
-        func_L01_00456BD0(moby, 3);
+        enemy_roster_add(moby, 3);
         if (moby[0x95] == 0) {
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C0), *(f32 *)(pvars + 0x2C4), 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C0), *(f32 *)(pvars + 0x2C4), 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
         } else {
-            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C8), *(f32 *)(pvars + 0x2CC), 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(moby, *(s32 *)(pvars + 0x2C8), *(f32 *)(pvars + 0x2CC), 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
         }
     }
     return 0;
@@ -72,17 +78,17 @@ s32 func_L05_003C2618(u8 *moby) {
 /* localdecomp:end func_L05_003C2618 */
 
 /* localdecomp:start func_L05_003C28C8 */
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern void func_L01_004515D8(void *, void *, void *);
-extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
-extern void func_L01_004450F0(u8 *a0, s32 a1, s32 a2);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern vu0_v4 D_L05_001EA6E0[];
+extern void vec_set_length(void *, void *, f32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern void matrix_align_to_down(void *, void *, void *);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_set_state(u8 *a0, s32 a1, s32 a2);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern vu0_v4 collision_hit_point[];
 
 /* Sets up a new zapper enemy: snaps it to the surface under it if flying, fills in its movement,
    health and collision settings and picks its first state. Always returns 0. */
-s32 func_L05_003C28C8(u8 *moby) {
+s32 zapper_init(u8 *moby) {
     u8 *pvars;
     vu0_v4 trace_end;
     vu0_v4 trace_start;
@@ -94,13 +100,13 @@ s32 func_L05_003C28C8(u8 *moby) {
     *(vu0_q *)(pvars + 0x330) = *(vu0_q *)(moby + 0xF0);
     if (*(s32 *)(pvars + 0x2F4) != 0) {
         *(u16 *)(moby + 0x34) |= 0x100;
-        func_0038CF68(&trace_end, moby + 0xE0, -2.0f);
-        func_0038CF68(&trace_start, moby + 0xE0, 0.5f);
+        vec_set_length(&trace_end, moby + 0xE0, -2.0f);
+        vec_set_length(&trace_start, moby + 0xE0, 0.5f);
         vec_add_ba(&trace_start, &trace_start, moby + 0x10);
         vec_add_ba(&trace_end, &trace_end, moby + 0x10);
-        if (func_003D3CB0(&trace_start, &trace_end, 0, moby, 0) != 0) {
-            *(vu0_q *)(moby + 0x10) = *(vu0_q *)&D_L05_001EA6E0[0];
-            func_L01_004515D8(moby + 0xC0, &D_L05_001EA6E0[2], 0);
+        if (coll_line(&trace_start, &trace_end, 0, moby, 0) != 0) {
+            *(vu0_q *)(moby + 0x10) = *(vu0_q *)&collision_hit_point[0];
+            matrix_align_to_down(moby + 0xC0, &collision_hit_point[2], 0);
         }
     }
     move_flags = *(s32 *)(pvars + 0xA8);
@@ -126,7 +132,7 @@ s32 func_L05_003C28C8(u8 *moby) {
     if (*(s32 *)(pvars + 0x2F4) == 0) {
         *(s32 *)(pvars + 0xA8) = move_flags | 5;
     }
-    func_L01_0045BD78(moby, 0.0064000003f, 0.100000009f, 0.0100530973f, 0.251327425f);
+    walker_set_params(moby, 0.0064000003f, 0.100000009f, 0.0100530973f, 0.251327425f);
     pvars[0x58] = 0x14;
     pvars[0x5A] = 0xE;
     if (*(s16 *)(pvars + 0x34) == 0) {
@@ -136,106 +142,106 @@ s32 func_L05_003C28C8(u8 *moby) {
     pvars[0x39] = 1;
     pvars[0x3E] = 1;
     *(f32 *)(pvars + 0x40) = 0.75f;
-    func_L01_004450F0(moby, 3, 0);
+    moby_set_state(moby, 3, 0);
     if (moby[0x43] != 3) {
-        func_003C3A10(moby, 3, 0, 0);
+        moby_anim_blend(moby, 3, 0, 0);
     }
     if (*(s32 *)(pvars + 0x2F0) != -1) {
-        func_L01_004450F0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
     }
     return 0;
 }
 /* localdecomp:end func_L05_003C28C8 */
 
 /* localdecomp:start func_L05_003C2B50 */
-extern u8 D_001A30B0[];
-extern s32 D_001D545C;
-extern s32 D_L05_001D67BC;
-extern u8 D_L05_001D66B0[8];
+extern u8 sound_slots_base[];
+extern s32 level_current;
+extern s32 machine_gun_enemy_kill_count;
+extern u8 triple_beam_aim_offset_from[8];
 __asm__(".extern D_L05_001D66B0, 16");
-extern void func_L01_00459C50(s32);
-extern void func_003A4F28(s32);
-extern s32 func_003A52A0(s32, s32, void *);
+extern void skill_point_award(s32);
+extern void sound_stop(s32);
+extern s32 moby_play_sound(s32, s32, void *);
 extern void func_L01_00451FE0(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, s32 e,
                               f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one,
                               s32 h, s32 k);
-extern void func_L01_004443E8(void *, s32, s32);
+extern void moby_killed(void *, s32, s32);
 
 /* Kills the zapper enemy: counts it toward a skill point in level 0x11, stops its sound, throws
    debris and marks it killed. */
-void func_L05_003C2B50(u8 *moby) {
+void zapper_die(u8 *moby) {
     u8 *pvars;
     s32 sound_handle;
     u8 *sound;
 
     pvars = *(u8 **)(moby + 0x68);
-    if (D_001D545C == 0x11 && (pvars[0x60] != 0 || pvars[0x47] == 0x87)) {
-        D_L05_001D67BC = D_L05_001D67BC + 1;
-        if (D_L05_001D67BC >= 0x28) {
-            func_L01_00459C50(0x13);
+    if (level_current == 0x11 && (pvars[0x60] != 0 || pvars[0x47] == 0x87)) {
+        machine_gun_enemy_kill_count = machine_gun_enemy_kill_count + 1;
+        if (machine_gun_enemy_kill_count >= 0x28) {
+            skill_point_award(0x13);
         }
     }
     sound_handle = *(s32 *)(pvars + 0x320);
     if (sound_handle != -1) {
-        sound = D_001A30B0 + (sound_handle << 7);
+        sound = sound_slots_base + (sound_handle << 7);
         if (*(u8 **)(sound + 0xDC) == moby && sound[0xD0] != 0) {
-            func_003A4F28(sound_handle);
+            sound_stop(sound_handle);
         }
     }
     *(s32 *)(pvars + 0x320) = -1;
-    func_003A52A0(5, 0, moby);
-    func_L01_00451FE0(moby, 0x7FFF, D_L05_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-    func_L01_004443E8(moby, 0, 3);
+    moby_play_sound(5, 0, moby);
+    func_L01_00451FE0(moby, 0x7FFF, triple_beam_aim_offset_from, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+    moby_killed(moby, 0, 3);
 }
 /* localdecomp:end func_L05_003C2B50 */
 
 /* localdecomp:start func_L05_003C2C90 */
 typedef int u128_t __attribute__((mode(TI)));
-extern void func_0038D308(u8 *a0, u8 *a1);
-extern void func_L01_004450F0(u8 *a0, s32 a1, s32 a2);
+extern void mat3_from_euler_vu0(u8 *a0, u8 *a1);
+extern void moby_set_state(u8 *a0, s32 a1, s32 a2);
 /* Respawns the zapper enemy: restores health, saved position and rotation, and returns it to
    state 0. */
-void func_L05_003C2C90(u8 *moby) {
+void zapper_respawn(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 104);
     *(s16 *)(pvars + 408) = 0;
     *(f32 *)(pvars + 48) = *(s16 *)(pvars + 52);
     moby[127] = 0;
     *(u128_t *)(moby + 16) = *(u128_t *)(pvars + 832);
     *(u128_t *)(moby + 240) = *(u128_t *)(pvars + 816);
-    func_0038D308(moby + 192, pvars + 816);
+    mat3_from_euler_vu0(moby + 192, pvars + 816);
     *(s32 *)(moby + 152) = *(s32 *)(*(u8 **)(moby + 36) + 16);
-    func_L01_004450F0(moby, 0, 0);
+    moby_set_state(moby, 0, 0);
 }
 /* localdecomp:end func_L05_003C2C90 */
 
 /* localdecomp:start func_L05_003C2D08 */
-extern s32 func_0038CAD0(void *);
-extern s32 func_0038CB00(void *);
-extern void func_L01_00404808(void *, void *);
-extern void func_L05_003C24F0(void);
-extern void func_L01_00451DF8(u8 *, void *, s32, s32, f32);
-extern f32 func_L01_0040E548(void *, void *);
-extern void func_L01_004472C0(void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_003C4C18(void *, f32);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382468(s32);
-extern u8 *func_L05_00468EA8(void *, void *, void *, s32, s32);
-extern vu0_v4 D_L05_001E2700;
+extern s32 timer_tick(void *);
+extern s32 timer_tick_short(void *);
+extern void draw_callback2_add(void *, void *);
+extern void zapper_glow_draw(void);
+extern void joint_layer_target_scale_by_flag(u8 *, void *, s32, s32, f32);
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(void *);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_jitter(void *, f32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_below(s32);
+extern u8 *particle_spawn_type_56(void *, void *, void *, s32, s32);
+extern vu0_v4 camera_position;
 __asm__(".extern D_L05_001DEB08, 4");
-extern s32 D_L05_001DEB08;
+extern s32 zapper_exhaust_particle_count;
 __asm__(".extern D_L05_001DEB0C, 4");
-extern f32 D_L05_001DEB0C;
+extern f32 zapper_exhaust_position_jitter;
 __asm__(".extern D_L05_001DEB18, 4");
-extern f32 D_L05_001DEB18;
+extern f32 zapper_exhaust_speed_min;
 __asm__(".extern D_L05_001DEB1C, 4");
-extern f32 D_L05_001DEB1C;
+extern f32 zapper_exhaust_speed_max;
 __asm__(".extern D_L05_001DEB50, 8");
-extern u8 D_L05_001DEB50[8];
+extern u8 zapper_exhaust_particle_spec[8];
 
 /* Per-frame upkeep of the zapper enemy: ticks its timers, registers its glow, probes the ground
    when near enough, and spawns exhaust particles along its axis at +0xE0. */
-void func_L05_003C2D08(u8 *moby) {
+void zapper_effects_update(u8 *moby) {
     u8 *pvars;
     s32 i;
     vu0_v4 pos;
@@ -244,24 +250,24 @@ void func_L05_003C2D08(u8 *moby) {
     vu0_v4 m[4];
 
     pvars = *(u8 **)(moby + 0x68);
-    func_0038CAD0(pvars + 0x2D0);
-    func_0038CB00(pvars + 0x2D4);
+    timer_tick(pvars + 0x2D0);
+    timer_tick_short(pvars + 0x2D4);
     if (*(u16 *)(moby + 0x96) < 0xFFFF) {
         *(u16 *)(moby + 0x96) += 1;
     }
-    func_L01_00404808(func_L05_003C24F0, moby);
-    func_L01_00451DF8(moby, pvars + 0x240, 2, 1, 2.5f);
-    if (moby[0x31] != 0 && func_L01_0040E548(&D_L05_001E2700, moby + 0x10) < 1024.0f) {
-        func_L01_004472C0(moby);
+    draw_callback2_add(zapper_glow_draw, moby);
+    joint_layer_target_scale_by_flag(moby, pvars + 0x240, 2, 1, 2.5f);
+    if (moby[0x31] != 0 && vec_distance_squared(&camera_position, moby + 0x10) < 1024.0f) {
+        moby_ground_probe(moby);
         moby[0x6F] = 0x1E;
     }
     *(vu0_q *)&pos = *(vu0_q *)(moby + 0x10);
-    func_0038CF68(&offset, moby + 0xE0, 0.6f);
+    vec_set_length(&offset, moby + 0xE0, 0.6f);
     vec_add_ab(&pos, &pos, &offset);
-    for (i = 0; i < D_L05_001DEB08; i++) {
-        func_003C4C18(&pos, D_L05_001DEB0C);
-        func_0038CF68(&velocity, moby + 0xE0, func_003824E0(D_L05_001DEB18, D_L05_001DEB1C) * 0.020000001f);
-        func_L05_00468EA8(&pos, &velocity, D_L05_001DEB50, func_00382468(2), func_00382468(3) - 1);
+    for (i = 0; i < zapper_exhaust_particle_count; i++) {
+        vec_jitter(&pos, zapper_exhaust_position_jitter);
+        vec_set_length(&velocity, moby + 0xE0, rand_range(zapper_exhaust_speed_min, zapper_exhaust_speed_max) * 0.020000001f);
+        particle_spawn_type_56(&pos, &velocity, zapper_exhaust_particle_spec, rand_below(2), rand_below(3) - 1);
     }
 }
 /* localdecomp:end func_L05_003C2D08 */

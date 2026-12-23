@@ -1,21 +1,25 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/audio/stream_pump_mp.h"
 
-typedef struct S_005C2BB8 {
+typedef struct MpDiscReadRequest {
     u8 pad0[4];
     s16 h4;
     u8 b6;
     u8 pad7[0x11];
     void (*f18)(s32, s32);
     s32 f1C;
-} S_005C2BB8;
+} MpDiscReadRequest;
 
 /* localdecomp:start func_L39_005C2B10 */
-extern s16 D_00225660[];
-extern void func_L39_005C2148(void);
-extern void func_00194670(void);
-extern void func_00193590(void);
-extern void func_00194668(void);
-extern void func_0038CB50(s32);
+extern s16 mp_stream_state[];
+extern void stream_update_mp(void);
+extern void sound_before_pump_stub(void);
+extern void sound_pump(void);
+extern void sound_after_pump_stub(void);
+extern void spin_delay(s32);
 
 /* Runs one stream update and sound pump; with wait set, repeats until the current disc read has
    finished. Returns the read status. */
@@ -43,55 +47,55 @@ extern void func_0038CB50(s32);
  * SOFTWARE.
  */
 /* from rac2-decomp's func_002B7CE0, renamed */
-s16 func_L39_005C2B10(s32 wait) {
+s16 stream_pump_mp(s32 wait) {
     s16 *stream;
     if (wait != 0) {
         while (1) {
-            func_L39_005C2148();
-            func_00194670();
-            func_00193590();
-            func_00194668();
-            if (D_00225660[2] == 0) {
+            stream_update_mp();
+            sound_before_pump_stub();
+            sound_pump();
+            sound_after_pump_stub();
+            if (mp_stream_state[2] == 0) {
                 break;
             }
-            func_0038CB50(10000);
-            if (D_00225660[2] == 0) {
+            spin_delay(10000);
+            if (mp_stream_state[2] == 0) {
                 break;
             }
         }
     } else {
-        func_L39_005C2148();
-        func_00194670();
-        func_00193590();
-        func_00194668();
+        stream_update_mp();
+        sound_before_pump_stub();
+        sound_pump();
+        sound_after_pump_stub();
     }
-    stream = D_00225660;
+    stream = mp_stream_state;
     return stream[2];
 }
 /* localdecomp:end func_L39_005C2B10 */
 
 /* localdecomp:start func_L39_005C2BB8 */
-extern S_005C2BB8 D_225660;
-extern s32 func_194B40(void);
-extern void func_1264E0(s32);
+extern MpDiscReadRequest mp_stream_state_short;
+extern s32 sound_disc_error(void);
+extern void mp_flush_cache(s32);
 
 /* The disc completion callback (reason 1): on a disc error marks the read for retry, otherwise
    flushes the cache and calls the read's own callback with its argument and a success flag. */
-void func_L39_005C2BB8(s32 reason) {
-    S_005C2BB8 *stream;
+void stream_disc_read_done_mp(s32 reason) {
+    MpDiscReadRequest *stream;
     void (*callback)(s32, s32);
     s32 callback_arg;
     s32 succeeded;
 
     if (reason == 1) {
-        stream = &D_225660;
+        stream = &mp_stream_state_short;
         if (stream->h4 == 0) {
             stream->f18 = 0;
             stream->f1C = 0;
-        } else if (func_194B40() != 0) {
+        } else if (sound_disc_error() != 0) {
             stream->h4 = 2;
         } else {
-            func_1264E0(0);
+            mp_flush_cache(0);
             succeeded = stream->b6 == 0;
             callback = stream->f18;
             stream->h4 = 0;

@@ -1,44 +1,47 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_16.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
-extern s32 D_L16_001D6C48;
+extern s32 kerwan_cinematic_arc_params;
 __asm__(".extern D_L16_001D6C48, 4");
 
 /* localdecomp:start func_L16_00434938 */
 typedef int u128_t __attribute__((mode(TI)));
 
-void func_L01_0040C7A0(void *, s32 *);
-void func_003C4C18(void *, f32);
-extern u8 D_L16_001EF3D0[];
-extern u8 D_L16_001EFAB0[];
+void fx_curve_wobble_init(void *, s32 *);
+void vec_jitter(void *, f32);
+extern u8 kerwan_cinematic_arcs[];
+extern u8 kerwan_cinematic_arc_points[];
 
 /* Initializes ten lightning arcs with their colors and wobble and, if a moby is given, scatters
    nine target points widely around it. */
-void func_L16_00434938(void *moby) {
+void kerwan_cinematic_arcs_init(void *moby) {
     void *arc;
     void *point;
     s32 points_left;
     u8 *tmp;
 
-    arc = D_L16_001EF3D0;
+    arc = kerwan_cinematic_arcs;
     do {
         *(s32 *)((u8 *)arc + 0x20) = 0x7F7F2000;
         *(s32 *)((u8 *)arc + 0x24) = 0x7F7F2000;
         *(s32 *)((u8 *)arc + 0x28) = 0x7F505000;
         *(s32 *)((u8 *)arc + 0x2C) = 0x7F505000;
-        func_L01_0040C7A0(arc, &D_L16_001D6C48);
+        fx_curve_wobble_init(arc, &kerwan_cinematic_arc_params);
         arc = (u8 *)arc + 0xB0;
-    } while ((s32) arc < (s32) (D_L16_001EF3D0 + 0x6E0));
+    } while ((s32) arc < (s32) (kerwan_cinematic_arcs + 0x6E0));
 
     if (moby != 0) {
-        tmp = D_L16_001EFAB0;
+        tmp = kerwan_cinematic_arc_points;
         point = tmp + 0x10;
         points_left = 8;
         do {
             u128_t tmp = *(u128_t *)((u8 *)moby + 0x10);
             points_left = points_left - 1;
             *(u128_t *)point = tmp;
-            func_003C4C18(point, 50.0f);
+            vec_jitter(point, 50.0f);
             point = (u8 *)point + 0x10;
         } while (points_left >= 0);
     }
@@ -46,43 +49,43 @@ void func_L16_00434938(void *moby) {
 /* localdecomp:end func_L16_00434938 */
 
 /* localdecomp:start func_L16_00434A00 */
-void func_L01_0040C948(s32, void *);
-extern u8 D_L16_001EF3D0[];
+void jagged_curve_draw(s32, void *);
+extern u8 kerwan_cinematic_arcs[];
 
 /* Draw callback that draws the ten lightning arcs. */
-void func_L16_00434A00(void) {
+void kerwan_cinematic_arcs_draw(void) {
     void *arc;
 
-    arc = D_L16_001EF3D0;
+    arc = kerwan_cinematic_arcs;
     do {
-        func_L01_0040C948((s32) arc, &D_L16_001D6C48);
+        jagged_curve_draw((s32) arc, &kerwan_cinematic_arc_params);
         arc += 0xB0;
-    } while ((s32) arc < (s32) (D_L16_001EF3D0 + 0x6E0));
+    } while ((s32) arc < (s32) (kerwan_cinematic_arcs + 0x6E0));
 }
 /* localdecomp:end func_L16_00434A00 */
 
 /* localdecomp:start func_L16_00434A50 */
-extern u8 D_L16_001EFAB0[];
+extern u8 kerwan_cinematic_arc_points[];
 __asm__(".extern D_L16_001EFAB0, 16");
 
 /* Sets the first arc point to the moby's position plus an offset. */
-void func_L16_00434A50(void *moby, void *offset) {
+void kerwan_cinematic_arc_origin_set(void *moby, void *offset) {
     vu0_q tmp;
 
     tmp = *(vu0_q *)offset;
-    vec_add_ab(D_L16_001EFAB0, (u8 *)moby + 0x10, &tmp);
+    vec_add_ab(kerwan_cinematic_arc_points, (u8 *)moby + 0x10, &tmp);
 }
 /* localdecomp:end func_L16_00434A50 */
 
 /* localdecomp:start func_L16_00434A78 */
 #include "vu0.h"
-typedef struct { vu0_v4 a; vu0_v4 b; } T_434A78;
-extern void func_L01_0040C8A0(void *, s32);
+typedef struct { vu0_v4 a; vu0_v4 b; } ArcEndPair;
+extern void curve_handles_wobble(void *, s32);
 
 /* Sets one lightning arc's ends (the first relative to the moby, if given, the second absolute),
-   sets its colors and moves its handles with func_L01_0040C8A0. */
-void func_L16_00434A78(u8 *moby, vu0_v4 *start_offset, vu0_v4 *end, u8 *arc, s32 params) {
-    T_434A78 t;
+   sets its colors and moves its handles with `curve_handles_wobble`. */
+void kerwan_cinematic_arc_set(u8 *moby, vu0_v4 *start_offset, vu0_v4 *end, u8 *arc, s32 params) {
+    ArcEndPair t;
 
     t.a = *start_offset;
     t.b = *end;
@@ -94,6 +97,6 @@ void func_L16_00434A78(u8 *moby, vu0_v4 *start_offset, vu0_v4 *end, u8 *arc, s32
     *(s32 *)(arc + 0x20) = 0x7F7F2000;
     *(s32 *)(arc + 0x2C) = 0x7F505000;
     *(s32 *)(arc + 0x28) = 0x7F505000;
-    func_L01_0040C8A0(arc, params);
+    curve_handles_wobble(arc, params);
 }
 /* localdecomp:end func_L16_00434A78 */

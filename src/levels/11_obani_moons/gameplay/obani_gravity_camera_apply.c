@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_11.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_11.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L11_003C7B60 */
 typedef struct {
@@ -9,7 +14,7 @@ typedef struct {
     s16 cls;                 /* 0x86 */
     u8 pad_88[0x94 - 0x88];
     s32 player;              /* 0x94 */
-} CU_3C7B60;
+} ObaniGravityCameraObject;
 
 typedef struct {
     u8 pad_0[0x20];
@@ -21,13 +26,13 @@ typedef struct {
     f32 far_distance;        /* 0x48 */
     f32 far_height;          /* 0x4C */
     s32 steer_delay;         /* 0x50 */
-} M_3C7B60;
+} ObaniGravityCameraVars;
 
 typedef struct {
     f32 x, y, z;             /* 0x00 */
     u8 pad_C[0x1C - 0xC];
-    M_3C7B60 *m;             /* 0x1C */
-} R_3C7B60;
+    ObaniGravityCameraVars *m;             /* 0x1C */
+} ObaniGravityCameraRecord;
 
 typedef struct {
     u8 pad_0[0x80];
@@ -49,21 +54,21 @@ typedef struct {
     s32 f25CC;               /* 0x25CC */
     u8 pad_25D0[0x25E4 - 0x25D0];
     u8 vehicle_mode;         /* 0x25E4 */
-} H_3C7B60;
+} ObaniGravityCameraHeroView;
 
-extern H_3C7B60 D_001A4BE0;
-typedef struct { u8 pad_100[0x100]; f32 right_x; f32 right_y; } P_3C7B60;
+extern ObaniGravityCameraHeroView hero;
+typedef struct { u8 pad_100[0x100]; f32 right_x; f32 right_y; } CameraRightStickPad;
 
-extern u8 *D_L11_001DE604;
-extern u8 D_L11_001E1780[];
-extern s32 D_L11_001D673C;
-extern s32 D_001D545C;
-extern s32 D_001A71A4[];
-extern P_3C7B60 *D_001D52FC;
+extern u8 *camera_instances_obani;
+extern u8 game_cameras[];
+extern s32 level_custom_gravity;
+extern s32 level_current;
+extern s32 hero_state[];
+extern CameraRightStickPad *hero_pad;
 __asm__(".extern D_L11_001DE990, 4");
 extern s32 D_L11_001DE990;
-extern u8 D_001A4C60[];
-extern u8 D_001A4C90[];
+extern u8 hero_position[];
+extern u8 hero_gravity_center[];
 
 extern f32 D_001DE4B4_sda;
 __asm__(".extern D_001DE4B4_sda, 4");
@@ -90,145 +95,145 @@ __asm__(".extern D_001DE4DC_sda, 4");
 extern f32 D_001DE4E0_sda;
 __asm__(".extern D_001DE4E0_sda, 4");
 
-extern f32 func_0038CF00(void *, void *);
-extern s32 func_00382380(void *, s32, s32);
-extern s32 func_0038CAD0(void *);
-extern s32 func_L01_003E8AD8(u8 *);
-extern s32 func_L01_003E8B28(u8 *);
-extern f32 func_L01_00451580(void *);
-extern void func_L01_003E8E70(s32);
-extern void func_L01_003E8D80(s32, s32);
-extern void func_L01_003E8EA8(s32);
-extern void func_L01_003E8DB8(s32, f32, f32);
-extern void func_L01_003E9250(s32, f32 *, f32, f32);
-extern f32 func_L01_00510478(f32, f32, f32);
+extern f32 vec_distance(void *, void *);
+extern s32 point_in_cuboid(void *, s32, s32);
+extern s32 timer_tick(void *);
+extern s32 camera_follow_release(u8 *);
+extern s32 camera_follow_claim(u8 *);
+extern f32 gravity_height_at(void *);
+extern void camera_no_push_back(s32);
+extern void camera_set_arm_drag(s32, s32);
+extern void camera_look_blend_on(s32);
+extern void camera_look_springs_h(s32, f32, f32);
+extern void camera_steer_at(s32, f32 *, f32, f32);
+extern f32 hero_ticks_to_land(f32, f32, f32);
 extern void func_L11_003C36A8(s32, f32, f32);
 extern void func_L11_003C3650(s32, f32, f32);
-extern void func_L01_003E8C70(s32, s32, f32, f32);
-extern void func_L01_003E8BD0(s32, s32, f32, f32);
-extern void func_L01_003E8C28(s32, f32, f32);
-extern void func_L01_003E8D48(s32, f32);
+extern void camera_set_look_height(s32, s32, f32, f32);
+extern void camera_set_distance(s32, s32, f32, f32);
+extern void camera_set_height(s32, f32, f32);
+extern void camera_set_tilt(s32, f32);
 
 /* Applies a camera volume while its conditions hold (the special gravity flag, or hero state
    0x86 on level 16): claims the follow camera and sets its distance, height, spring and tilt
    values, from the override cuboid the hero is in, from his movement or vehicle state, or
    blended by how far he has moved since the volume started. Releases the camera when the
    conditions fail. */
-void func_L11_003C7B60(CU_3C7B60 *level_camera)
+void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
 {
-    R_3C7B60 *record;
-    M_3C7B60 *vars;
-    CU_3C7B60 *follow_camera;
+    ObaniGravityCameraRecord *record;
+    ObaniGravityCameraVars *vars;
+    ObaniGravityCameraObject *follow_camera;
     u8 *camera_obj;
     u8 *camera;
-    P_3C7B60 *pad;
+    CameraRightStickPad *pad;
     f32 center[4];
     s32 frames_to_land;
     s32 i;
     s32 cuboid;
 
-    record = (R_3C7B60 *)(level_camera->record_index * 0x20 + (u32)D_L11_001DE604);
+    record = (ObaniGravityCameraRecord *)(level_camera->record_index * 0x20 + (u32)camera_instances_obani);
     vars = record->m;
     if (vars->state == 0) {
-        if (!D_L11_001D673C &&
-            (D_001D545C != 0x10 || D_001A71A4[0] != 0x86))
+        if (!level_custom_gravity &&
+            (level_current != 0x10 || hero_state[0] != 0x86))
             return;
         center[0] = record->x;
         center[1] = record->y;
         center[2] = record->z;
         center[3] = 0.0f;
-        vars->start_distance = func_0038CF00(center, D_001A4C90);
+        vars->start_distance = vec_distance(center, hero_gravity_center);
         vars->state = 1;
         return;
     }
 
-    camera = (u8 *)D_L11_001E1780 + level_camera->player * 0x460;
+    camera = (u8 *)game_cameras + level_camera->player * 0x460;
     camera_obj = *(u8 **)(camera + 0x50);
     if (*(s16 *)(camera_obj + 0x86) != 0 ||
-        !(D_L11_001D673C ||
-          (D_001D545C == 0x10 && D_001A71A4[0] == 0x86))) {
-        if (func_L01_00451580((u8 *)D_L11_001E1780 + level_camera->player * 0x460) >
+        !(level_custom_gravity ||
+          (level_current == 0x10 && hero_state[0] == 0x86))) {
+        if (gravity_height_at((u8 *)game_cameras + level_camera->player * 0x460) >
             D_001DE4E0_sda) {
-            if (D_001D545C != 0xB)
+            if (level_current != 0xB)
                 D_L11_001DE990 = 3;
-        } else if (D_001D545C != 0xB) {
+        } else if (level_current != 0xB) {
             D_L11_001DE990 = 0;
         }
-        func_L01_003E8AD8((u8 *)level_camera);
+        camera_follow_release((u8 *)level_camera);
         return;
     }
 
-    if (func_L01_003E8B28((u8 *)level_camera) <= 0)
+    if (camera_follow_claim((u8 *)level_camera) <= 0)
         return;
     i = 0;
     do {
         cuboid = vars->override_cuboids[i];
         if (cuboid < 0)
             break;
-        if (func_00382380(D_001A4C60, cuboid, 0) != 0) {
+        if (point_in_cuboid(hero_position, cuboid, 0) != 0) {
             func_L11_003C36A8(level_camera->player, 0.04f, 0.2f);
-            func_L01_003E8BD0(level_camera->player, 0, vars->near_distance, 0.003f);
-            func_L01_003E8C28(level_camera->player, vars->near_height, 0.003f);
+            camera_set_distance(level_camera->player, 0, vars->near_distance, 0.003f);
+            camera_set_height(level_camera->player, vars->near_height, 0.003f);
             return;
         }
         i++;
     } while (i < 6);
 
-    if (D_001A4BE0.vehicle_mode == 2) {
-        if (D_001A4BE0.h1434 != 0 || D_001A4BE0.state == 0x5F ||
-            __builtin_fabsf(D_001D52FC->right_x) >= 0.3f ||
-            __builtin_fabsf(D_001D52FC->right_y) >= 0.3f) {
-            func_L01_003E8E70(level_camera->player);
-            func_L01_003E8D80(level_camera->player, 0);
+    if (hero.vehicle_mode == 2) {
+        if (hero.h1434 != 0 || hero.state == 0x5F ||
+            __builtin_fabsf(hero_pad->right_x) >= 0.3f ||
+            __builtin_fabsf(hero_pad->right_y) >= 0.3f) {
+            camera_no_push_back(level_camera->player);
+            camera_set_arm_drag(level_camera->player, 0);
         }
     } else {
-        func_L01_003E8E70(level_camera->player);
-        func_L01_003E8D80(level_camera->player, 0);
+        camera_no_push_back(level_camera->player);
+        camera_set_arm_drag(level_camera->player, 0);
     }
-    func_L01_003E8EA8(level_camera->player);
-    func_L01_003E8DB8(level_camera->player, D_001DE4B8_sda, 0.2f);
-    if (func_0038CAD0(&vars->steer_delay) != 0 && !(0.005f < D_001A4BE0.f170)) {
-        func_L01_003E9250(level_camera->player, (f32 *)((u8 *)D_001A4BE0.body + 0xC0),
+    camera_look_blend_on(level_camera->player);
+    camera_look_springs_h(level_camera->player, D_001DE4B8_sda, 0.2f);
+    if (timer_tick(&vars->steer_delay) != 0 && !(0.005f < hero.f170)) {
+        camera_steer_at(level_camera->player, (f32 *)((u8 *)hero.body + 0xC0),
                           0.0052359877f, 0.0f);
     }
-    if (__builtin_fabsf(D_001D52FC->right_x) >= 0.3f ||
-        __builtin_fabsf(D_001D52FC->right_y) >= 0.3f)
+    if (__builtin_fabsf(hero_pad->right_x) >= 0.3f ||
+        __builtin_fabsf(hero_pad->right_y) >= 0.3f)
         vars->steer_delay = 0xFA;
 
     {
 
-        if (D_001A4BE0.vehicle_mode == 2) {
+        if (hero.vehicle_mode == 2) {
             /* Retail reads the player index through the incoming $s3 before it loads
-             * the camera into that register. Florana's func_L02_003C5310 has the same lookup. */
-            u8 *gc2 = (u8 *)D_L11_001E1780 + follow_camera->player * 0x460;
-            follow_camera = *(CU_3C7B60 **)(gc2 + 0x50);
+             * the camera into that register. Florana's `camera_volume_apply` has the same lookup. */
+            u8 *gc2 = (u8 *)game_cameras + follow_camera->player * 0x460;
+            follow_camera = *(ObaniGravityCameraObject **)(gc2 + 0x50);
             *(s32 *)(follow_camera->follow + 0x270) = 2;
             frames_to_land = 0;
-            if (D_001A4BE0.b46E)
-                frames_to_land = (s32)func_L01_00510478(90.0f, D_001A4BE0.f4F0, -1.0f);
-            if (D_001A4BE0.state == 0x5F &&
-                (!D_001A4BE0.b46E || frames_to_land >= 0x11)) {
-                func_L01_003E8DB8(follow_camera->player, 0.5f, 1.0f);
+            if (hero.b46E)
+                frames_to_land = (s32)hero_ticks_to_land(90.0f, hero.f4F0, -1.0f);
+            if (hero.state == 0x5F &&
+                (!hero.b46E || frames_to_land >= 0x11)) {
+                camera_look_springs_h(follow_camera->player, 0.5f, 1.0f);
                 func_L11_003C36A8(follow_camera->player, 0.05f, 0.2f);
                 func_L11_003C3650(follow_camera->player, 0.04f, 0.0f);
-                func_L01_003E8C70(follow_camera->player, 0, D_001DE4D8_sda, 0.005f);
-                func_L01_003E8BD0(follow_camera->player, 1, D_001DE4CC_sda, 0.01f);
-                func_L01_003E8C28(follow_camera->player, D_001DE4D0_sda, 0.01f);
+                camera_set_look_height(follow_camera->player, 0, D_001DE4D8_sda, 0.005f);
+                camera_set_distance(follow_camera->player, 1, D_001DE4CC_sda, 0.01f);
+                camera_set_height(follow_camera->player, D_001DE4D0_sda, 0.01f);
                 {
                     f32 radians_per_degree = 0.017453292f;
-                    func_L01_003E8D48(follow_camera->player, D_001DE4DC_sda * radians_per_degree);
+                    camera_set_tilt(follow_camera->player, D_001DE4DC_sda * radians_per_degree);
                 }
             } else {
                 f32 f;
                 f32 a;
                 f32 b;
                 f32 t;
-                func_L01_003E8C70(follow_camera->player, 0, D_001DE4D4_sda, 0.03f);
-                if (D_001A4BE0.f25CC == 2)
+                camera_set_look_height(follow_camera->player, 0, D_001DE4D4_sda, 0.03f);
+                if (hero.f25CC == 2)
                     func_L11_003C36A8(follow_camera->player, 0.04f, 0.2f);
                 else
                     func_L11_003C36A8(follow_camera->player, 0.015f, 0.2f);
-                f = func_0038CF00(D_001A4C60, D_001A4C60 + 0x30);
+                f = vec_distance(hero_position, hero_position + 0x30);
                 f = f - vars->start_distance;
                 if (D_001DE4B4_sda < f)
                     f = D_001DE4B4_sda;
@@ -237,12 +242,12 @@ void func_L11_003C7B60(CU_3C7B60 *level_camera)
                 t = f / D_001DE4B4_sda;
                 a = (D_001DE4C4_sda - D_001DE4BC_sda) * t + D_001DE4BC_sda;
                 b = (D_001DE4C8_sda - D_001DE4C0_sda) * t + D_001DE4C0_sda;
-                func_L01_003E8BD0(follow_camera->player, 1, a, 0.005f);
-                func_L01_003E8C28(follow_camera->player, b, 0.005f);
+                camera_set_distance(follow_camera->player, 1, a, 0.005f);
+                camera_set_height(follow_camera->player, b, 0.005f);
             }
             {
                 f32 f;
-                f = func_L01_00451580((u8 *)D_L11_001E1780 + follow_camera->player * 0x460);
+                f = gravity_height_at((u8 *)game_cameras + follow_camera->player * 0x460);
                 if (D_001DE4E0_sda < f)
                     D_L11_001DE990 = 3;
                 else
@@ -251,37 +256,37 @@ void func_L11_003C7B60(CU_3C7B60 *level_camera)
             return;
         }
 
-        if (D_001A4BE0.state == 0x86) {
+        if (hero.state == 0x86) {
             func_L11_003C36A8(level_camera->player, 0.05f, 0.2f);
             func_L11_003C3650(level_camera->player, 0.04f, 0.0f);
-            if (D_001D545C == 0x10) {
-                func_L01_003E8C70(level_camera->player, 0, 0.5f, 0.04f);
-                func_L01_003E8BD0(level_camera->player, 0, 4.0f, 0.002f);
-                func_L01_003E8C28(level_camera->player, 2.0f, 0.04f);
+            if (level_current == 0x10) {
+                camera_set_look_height(level_camera->player, 0, 0.5f, 0.04f);
+                camera_set_distance(level_camera->player, 0, 4.0f, 0.002f);
+                camera_set_height(level_camera->player, 2.0f, 0.04f);
             } else {
-                func_L01_003E8C70(level_camera->player, 0, 1.0f, 0.04f);
-                func_L01_003E8BD0(level_camera->player, 0, 2.0f, 0.002f);
-                func_L01_003E8C28(level_camera->player, 7.0f, 0.04f);
+                camera_set_look_height(level_camera->player, 0, 1.0f, 0.04f);
+                camera_set_distance(level_camera->player, 0, 2.0f, 0.002f);
+                camera_set_height(level_camera->player, 7.0f, 0.04f);
             }
             return;
         }
 
-        if (D_001A4BE0.f25CC == 2) {
-            if (D_001D545C == 0xB) {
-                func_L01_003E8BD0(level_camera->player, 0, 4.0f, 0.003f);
-                func_L01_003E8C28(level_camera->player, 7.5f, 0.003f);
+        if (hero.f25CC == 2) {
+            if (level_current == 0xB) {
+                camera_set_distance(level_camera->player, 0, 4.0f, 0.003f);
+                camera_set_height(level_camera->player, 7.5f, 0.003f);
             }
             func_L11_003C36A8(level_camera->player, 0.04f, 0.2f);
         } else {
             func_L11_003C36A8(level_camera->player, 0.015f, 0.2f);
         }
 
-        if (D_001A4BE0.f25CC == 5) {
-            func_L01_003E8BD0(level_camera->player, 0, 4.0f, 0.003f);
-            func_L01_003E8C28(level_camera->player, 6.0f, 0.003f);
-            if (D_001D545C == 0xB) {
-                func_L01_003E8BD0(level_camera->player, 0, 4.0f, 0.003f);
-                func_L01_003E8C28(level_camera->player, 7.5f, 0.003f);
+        if (hero.f25CC == 5) {
+            camera_set_distance(level_camera->player, 0, 4.0f, 0.003f);
+            camera_set_height(level_camera->player, 6.0f, 0.003f);
+            if (level_current == 0xB) {
+                camera_set_distance(level_camera->player, 0, 4.0f, 0.003f);
+                camera_set_height(level_camera->player, 7.5f, 0.003f);
             }
             return;
         }
@@ -292,9 +297,9 @@ void func_L11_003C7B60(CU_3C7B60 *level_camera)
         f32 a;
         f32 b;
         f32 t;
-        f = func_0038CF00(D_001A4BE0.pos, D_001A4BE0.posB0);
+        f = vec_distance(hero.pos, hero.posB0);
         f = f - vars->start_distance;
-        if (D_001D545C == 0xB) {
+        if (level_current == 0xB) {
             if (f > 31.0f)
                 f -= 31.0f;
             else if (f > 29.0f)
@@ -307,23 +312,23 @@ void func_L11_003C7B60(CU_3C7B60 *level_camera)
         else if (f < 0.0f)
             f = 0.0f;
         t = f / D_001DE4B4_sda;
-        if (D_001D545C == 0xB) {
+        if (level_current == 0xB) {
             vars->near_distance = 7.0f;
             vars->near_height = 4.0f;
         }
         a = (vars->far_distance - vars->near_distance) * t + vars->near_distance;
         b = (vars->far_height - vars->near_height) * t + vars->near_height;
-        func_L01_003E8BD0(level_camera->player, 0, a, 0.003f);
-        func_L01_003E8C28(level_camera->player, b, 0.003f);
+        camera_set_distance(level_camera->player, 0, a, 0.003f);
+        camera_set_height(level_camera->player, b, 0.003f);
     }
     return;
 }
 /* localdecomp:end func_L11_003C7B60 */
 
 /* localdecomp:start func_L11_003C84F0 */
-/* Camera volume update entry: runs func_L11_003C7B60 and returns 0. */
-s32 func_L11_003C84F0(CU_3C7B60 *level_camera) {
-    func_L11_003C7B60(level_camera);
+/* Camera volume update entry: runs `obani_gravity_camera_apply` and returns 0. */
+s32 obani_gravity_camera_update(ObaniGravityCameraObject *level_camera) {
+    obani_gravity_camera_apply(level_camera);
     return 0;
 }
 /* localdecomp:end func_L11_003C84F0 */

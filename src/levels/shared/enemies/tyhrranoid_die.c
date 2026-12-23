@@ -1,47 +1,51 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_13.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     void (*f0)(void *);
     void (*f4)(void *);
-} S_3AC810;
+} TakeoverClassVtable;
 
 /* localdecomp:start func_L13_003AE508 */
 typedef struct {
     u8 pad0[0xAA];
     s16 hAA;
-} T_003AE508;
+} TyhrranoidKillerMoby;
 typedef struct {
     u8 pad0[0x47];
     u8 b47;
-    T_003AE508 *p48;
+    TyhrranoidKillerMoby *p48;
     u8 pad4C[0x3E0 - 0x4C];
     void *p3E0;
-} S_003AE508;
-extern s32 D_001D545C;
-extern s32 D_L13_001D67B4;
-extern s32 D_L13_001D67C0;
-extern void func_L01_00459C50(s32);
-extern void func_003C2880(void *);
-extern void func_L01_004443E8(void *, s32, s32);
+} TyhrranoidDieVars;
+extern s32 level_current;
+extern s32 tyhrranoid_skill_point_15_count;
+extern s32 tyhrranoid_skill_point_21_count;
+extern void skill_point_award(s32);
+extern void moby_remove(void *);
+extern void moby_killed(void *, s32, s32);
 
 /* Kills the Tyhrranoid: counts certain kills towards skill points on levels 12 and 18, deletes
    its pack and hands out the rewards for a kill. */
-void func_L13_003AE508(u8 *moby) {
-    S_003AE508 *pvars = *(S_003AE508 **)(moby + 0x68);
+void tyhrranoid_die(u8 *moby) {
+    TyhrranoidDieVars *pvars = *(TyhrranoidDieVars **)(moby + 0x68);
 
-    if (D_001D545C == 12 && pvars->p48 != 0 && pvars->b47 == 9) {
-        if (++D_L13_001D67B4 >= 20) {
-            func_L01_00459C50(15);
+    if (level_current == 12 && pvars->p48 != 0 && pvars->b47 == 9) {
+        if (++tyhrranoid_skill_point_15_count >= 20) {
+            skill_point_award(15);
         }
-    } else if (D_001D545C == 18 && pvars->p48 != 0 && pvars->p48->hAA == 0x185E) {
-        if (++D_L13_001D67C0 >= 20) {
-            func_L01_00459C50(21);
+    } else if (level_current == 18 && pvars->p48 != 0 && pvars->p48->hAA == 0x185E) {
+        if (++tyhrranoid_skill_point_21_count >= 20) {
+            skill_point_award(21);
         }
     }
     if (pvars->p3E0 != 0) {
-        func_003C2880(pvars->p3E0);
+        moby_remove(pvars->p3E0);
         pvars->p3E0 = 0;
     }
-    func_L01_004443E8(moby, 0, 3);
+    moby_killed(moby, 0, 3);
 }
 /* localdecomp:end func_L13_003AE508 */

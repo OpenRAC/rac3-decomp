@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006788F8 (src/levels/shared/L39_00677F28.c) */
 /* localdecomp:start func_L39_00675F10 */
@@ -6,15 +7,15 @@ typedef struct {
     u8 pad0[0x10];
     s32 f10;
     s32 f14;
-} S_006788F8;
+} MpLoadingFade;
 extern s32 func_00388398(void *);
 extern void func_003B8B10(f32);
-extern S_006788F8 D_L39_00352DE0_00675F10;
+extern MpLoadingFade D_L39_00352DE0_00675F10;
 
 /* Runs a four-phase fade timer (30, 300, 30 frames, then a wait) that passes a fade level to
  * func_003B8B10; returns 1 once the last phase completes when a0 is non-zero, else 0. */
-s32 func_L39_00675F10(s32 a0) {
-    S_006788F8 *d = &D_L39_00352DE0_00675F10;
+s32 update_match_loading_screen_mp_us(s32 a0) {
+    MpLoadingFade *d = &D_L39_00352DE0_00675F10;
     s32 r = 0;
     switch (d->f14) {
     case 0:

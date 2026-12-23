@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006445F8 */
-/* from this repo's func_L01_004E5520 (same code in level 1) */
+/* from this repo's `build_pose_frame` (same code in level 1) */
 typedef unsigned long u64l;
 typedef struct {
     u64l a;
     u64l b;
     u64l c;
     u64l d;
-} E_006445F8;
+} PackedJointPoseMp;
 typedef struct {
     s16 h0;
     s16 h2;
@@ -20,16 +22,16 @@ typedef struct {
     s16 hE;
     u64l x10;
     u64l data[1];
-} H_006445F8;
-extern E_006445F8 D_L39_002FA500[];
-extern E_006445F8 D_L39_002FA508[];
-extern E_006445F8 D_L39_002FA510[];
-extern u64l func_L01_0040E8B0(u8 *, f32);
+} PackedPoseFrameMp;
+extern PackedJointPoseMp mp_packed_joint_poses[];
+extern PackedJointPoseMp mp_packed_joint_scales[];
+extern PackedJointPoseMp mp_packed_joint_translations[];
+extern u64l pack_vector_s16(u8 *, f32);
 
 /* Builds a one-frame animation pose in out from the joints in a negative-terminated list (read
    from entry 1): rotations first, followed by extra_rotations identity rotations, then the
    scales that are not 1 and the translations that differ from the class's joint offsets. */
-void func_L39_006445F8(s32 a0, s32 *joints, H_006445F8 *out, u8 *class_data, s32 extra_rotations) {
+void build_pose_frame_mp(s32 a0, s32 *joints, PackedPoseFrameMp *out, u8 *class_data, s32 extra_rotations) {
     u64l *p;
     u64l *q;
     s32 n, scale_count, translation_count, j, k, sz, i, tot;
@@ -38,7 +40,7 @@ void func_L39_006445F8(s32 a0, s32 *joints, H_006445F8 *out, u8 *class_data, s32
     out->x10 = 0x7FFF000000000000;
     p = out->data;
     for (n = 1; joints[n] >= 0; n++) {
-        *p++ = D_L39_002FA500[joints[n]].a;
+        *p++ = mp_packed_joint_poses[joints[n]].a;
     }
     for (i = 0; i < extra_rotations; i++, n++) {
         *p++ = 0x7FFF000000000000;
@@ -47,7 +49,7 @@ void func_L39_006445F8(s32 a0, s32 *joints, H_006445F8 *out, u8 *class_data, s32
     k = 1;
     sz = n * 8;
     for (; joints[k] >= 0; k++) {
-        u64l w = D_L39_002FA508[joints[k]].a;
+        u64l w = mp_packed_joint_scales[joints[k]].a;
         if (w != 0x100010001000) {
             *p = w;
             scale_count++;
@@ -58,8 +60,8 @@ void func_L39_006445F8(s32 a0, s32 *joints, H_006445F8 *out, u8 *class_data, s32
     tot = n + scale_count;
     translation_count = 0;
     for (j = 1; joints[j] >= 0; j++) {
-        v = D_L39_002FA510[joints[j]].a;
-        if (v != (func_L01_0040E8B0(*(u8 **)(class_data + 24) + j * 16, 1.0f) & 0xFFFFFFFFFFFF)) {
+        v = mp_packed_joint_translations[joints[j]].a;
+        if (v != (pack_vector_s16(*(u8 **)(class_data + 24) + j * 16, 1.0f) & 0xFFFFFFFFFFFF)) {
             *p = v;
             translation_count++;
             ((u16 *)p)[3] = j;

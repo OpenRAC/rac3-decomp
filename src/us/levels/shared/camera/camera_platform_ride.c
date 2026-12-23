@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003E4580 (src/levels/shared/L01_003E3930.c). */
 #include "common.h"
 typedef int u128_t __attribute__((mode(TI)));
@@ -5,39 +7,39 @@ typedef struct {
     u8 pad[80];
     u8 *p50;
     u8 pad2[1036];
-} Entry_3E6C58;
+} CameraCurrentView;
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
 extern void func_003886E8(void *, void *, f32);
 #include "vu0.h"
-extern Entry_3E6C58 D_L01_001E2AC0[];
+extern CameraCurrentView camera_transform_us[];
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003E2790 */
 #include "vu0.h"
-typedef union { u128_t q; f32 f[4]; } V_003E4580;
+typedef union { u128_t q; f32 f[4]; } CameraCarryVector;
 typedef struct { u8 bytes[0xC0]; } Memory_003E4580;
-typedef struct { u8 p0[0x30]; V_003E4580 pos; u8 p40[0x30]; u8 *follow; u8 p74[0x20]; s32 player; } O_003E4580;
+typedef struct { u8 p0[0x30]; CameraCarryVector pos; u8 p40[0x30]; u8 *follow; u8 p74[0x20]; s32 player; } CameraCarryObject;
 
-extern Entry_3E6C58 D_L01_001E2AC0[];
-extern s32 D_L01_001D673C;
-void func_L01_003E2790(O_003E4580 *o,V_003E4580 *movement) {
+extern CameraCurrentView camera_transform_us[];
+extern s32 level_custom_gravity_us;
+void camera_platform_ride_us(CameraCarryObject *o,CameraCarryVector *movement) {
     extern f32 func_00388730(void *, void *);
     extern void func_003886E8(void *,void *,f32);
-    V_003E4580 delta,projection,adjusted,residual,old,duplicate;
+    CameraCarryVector delta,projection,adjusted,residual,old,duplicate;
     u8 *d,*hero,*entry,*motion,*follow,*ground;
     f32 dz, dot;
-    V_003E4580 *dv=&delta;
+    CameraCarryVector *dv=&delta;
     *dv=*movement;
-    entry=(u8 *)&D_L01_001E2AC0[o->player];
+    entry=(u8 *)&camera_transform_us[o->player];
     follow=o->follow;
     d=follow+0x60;
     hero=entry+0x150;
     motion=entry+0x60;
     ground=*(u8 **)(hero+0xF8);
-    if(ground && !D_L01_001D673C) {
+    if(ground && !level_custom_gravity_us) {
         s16 busy;
         do { busy=*(s16 *)(hero+0x124); } while(0);
         if(!busy) {
@@ -57,17 +59,17 @@ void func_L01_003E2790(O_003E4580 *o,V_003E4580 *movement) {
         __asm__("vadd.xyz %0, %1, %2" : "=j"(b) : "j"(b), "j"(a));
         __asm__("lqc2 %0, %1" : "=j"(c) : "m"(*dv));
         __asm__("sqc2 %1, %0" : "=m"(o->pos) : "j"(b));
-        __asm__("lqc2 %0, %1" : "=j"(t) : "m"(*(V_003E4580 *)(d + 0x60)));
+        __asm__("lqc2 %0, %1" : "=j"(t) : "m"(*(CameraCarryVector *)(d + 0x60)));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(c) : "j"(c), "j"(t));
-        __asm__("sqc2 %1, %0" : "=m"(*(V_003E4580 *)(d + 0x60)) : "j"(c));
+        __asm__("sqc2 %1, %0" : "=m"(*(CameraCarryVector *)(d + 0x60)) : "j"(c));
     }
-    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(d)) : "m"(*dv) : "vf1","vf2");
-    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(V_003E4580 *)(d+0xB0)) : "m"(*dv) : "vf1","vf2");
-    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(d+0x30)) : "m"(*dv) : "vf1","vf2");
-    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(V_003E4580 *)(follow)) : "m"(*dv) : "vf1","vf2");
+    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(d)) : "m"(*dv) : "vf1","vf2");
+    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(CameraCarryVector *)(d+0xB0)) : "m"(*dv) : "vf1","vf2");
+    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(d+0x30)) : "m"(*dv) : "vf1","vf2");
+    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(CameraCarryVector *)(follow)) : "m"(*dv) : "vf1","vf2");
     dot=func_00388730(dv->f,(f32 *)(motion+0x30));
     func_003886E8(&projection,motion+0x30,dot);
-    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(d+0x10)) : "m"(projection) : "vf1","vf2");
+    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(d+0x10)) : "m"(projection) : "vf1","vf2");
     if(!*(s16 *)(hero+0x124) && (!*(u8 **)(hero+0xF8) || *(s16 *)(*(u8 **)(hero+0xF8)+0xAA)!=0x22D || *(s32 *)(entry+0x454)>=31))
         *(f32 *)(o->follow+0x200)=dv->f[3];
     if((u32)(*(s32 *)(hero+0x100)-11)<2) {
@@ -79,10 +81,10 @@ void func_L01_003E2790(O_003E4580 *o,V_003E4580 *movement) {
         __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%2\n\tvsub.xyz $vf2,$vf2,$vf1\n\tlqc2 $vf1,%3\n\tsqc2 $vf1,%1\n\tsqc2 $vf2,%0" : "+m"(residual),"=m"(old) : "m"(*dv),"m"(o->pos) : "vf1","vf2");
         __asm__("lqc2 $vf2,%1\n\tlqc2 $vf1,%0\n\tvsub.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(adjusted) : "m"(residual) : "vf1","vf2");
         __asm__("lqc2 $vf1,%2\n\tlqc2 $vf2,%2\n\tsqc2 $vf1,%0\n\tlqc2 $vf1,%3\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%1" : "=m"(duplicate),"=m"(o->pos) : "m"(adjusted),"m"(old) : "vf1","vf2");
-        __asm__("lqc2 $vf2,%1\n\tlqc2 $vf1,%0\n\tvadd.xyz $vf1,$vf2,$vf1\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(d+0x60)) : "m"(duplicate) : "vf1","vf2");
-        __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(d)) : "m"(adjusted) : "vf1","vf2");
-        __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(V_003E4580 *)(d+0xB0)) : "m"(adjusted) : "vf1","vf2");
-        __asm__("lqc2 $vf1,%1\n\tlqc2 $vf2,%0\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(later)) : "m"(adjusted) : "vf1","vf2");
+        __asm__("lqc2 $vf2,%1\n\tlqc2 $vf1,%0\n\tvadd.xyz $vf1,$vf2,$vf1\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(d+0x60)) : "m"(duplicate) : "vf1","vf2");
+        __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(d)) : "m"(adjusted) : "vf1","vf2");
+        __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(CameraCarryVector *)(d+0xB0)) : "m"(adjusted) : "vf1","vf2");
+        __asm__("lqc2 $vf1,%1\n\tlqc2 $vf2,%0\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)(later)) : "m"(adjusted) : "vf1","vf2");
     }
 }
 /* localdecomp:end func_L01_003E2790 */

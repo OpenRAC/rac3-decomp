@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00533790 */
 typedef int u128_00533790 __attribute__((mode(TI)));
 
-typedef struct C_00533790 {
+typedef struct VehicleShotSpawnVars {
     u128_00533790 v0;
     f32 f10;
     s32 x14;
@@ -16,9 +18,9 @@ typedef struct C_00533790 {
     u8 b2D;
     u8 pad2E[0x12];
     u128_00533790 v40;
-} C_00533790;
+} VehicleShotSpawnVars;
 
-typedef struct O_00533790 {
+typedef struct VehicleShotSpawnMoby {
     u8 pad0[0x10];
     u128_00533790 v10;
     u8 b20;
@@ -28,28 +30,28 @@ typedef struct O_00533790 {
     s16 h32;
     u16 h34;
     u8 pad36[0x32];
-    C_00533790 *x68;
+    VehicleShotSpawnVars *x68;
     u8 pad6C[0x24];
     s32 x90;
     u8 pad94[4];
     s32 x98;
     u8 pad9C[0x1C];
     void *xB8;
-} O_00533790;
+} VehicleShotSpawnMoby;
 
-extern u8 *func_003C24B0(s32, s32);
-extern f32 func_L39_005B44C8(void);
-extern void func_L39_005F2FF8(void *, s32);
-extern void func_L39_00533600(void *);
+extern u8 *moby_spawn(s32, s32);
+extern f32 rand_angle_mp(void);
+extern void moby_sounds_stop_mp(void *, s32);
+extern void vehicle_shot_predict_impact(void *);
 
 /* Spawns a projectile (class 0x1095) at the given position and velocity for an owner, records
    its damage and ID and predicts its first impact. Returns the moby, or 0. */
-O_00533790 *func_L39_00533790(void *owner, s32 *owner_id, u128_00533790 *position, u128_00533790 *velocity, f32 damage, s32 damage_flags, s32 variant) {
-    O_00533790 *moby;
-    C_00533790 *pvars;
+VehicleShotSpawnMoby *vehicle_shot_spawn(void *owner, s32 *owner_id, u128_00533790 *position, u128_00533790 *velocity, f32 damage, s32 damage_flags, s32 variant) {
+    VehicleShotSpawnMoby *moby;
+    VehicleShotSpawnVars *pvars;
     s32 ff;
 
-    moby = (O_00533790 *)func_003C24B0(0x1095, 0x80);
+    moby = (VehicleShotSpawnMoby *)moby_spawn(0x1095, 0x80);
     if (moby != 0) {
         moby->xB8 = owner;
         ff = 0xFF;
@@ -63,7 +65,7 @@ O_00533790 *func_L39_00533790(void *owner, s32 *owner_id, u128_00533790 *positio
             pvars->x1C = damage_flags;
             pvars->v0 = vel;
         }
-        pvars->f10 = func_L39_005B44C8();
+        pvars->f10 = rand_angle_mp();
         pvars->f18 = damage;
         pvars->x14 = 0;
         pvars->x20 = variant;
@@ -74,9 +76,9 @@ O_00533790 *func_L39_00533790(void *owner, s32 *owner_id, u128_00533790 *positio
         pvars->v40 = *position;
         moby->x98 = 0;
         moby->h34 = (moby->h34 | 0x41) & 0xEFFF;
-        func_L39_005F2FF8(moby, 1);
+        moby_sounds_stop_mp(moby, 1);
         moby->x90 = *owner_id;
-        func_L39_00533600(moby);
+        vehicle_shot_predict_impact(moby);
     }
     return moby;
 }

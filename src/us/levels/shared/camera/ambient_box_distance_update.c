@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003EF708 (src/levels/shared/L01_003EB9C8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -23,8 +24,8 @@ typedef struct Ent_003EF708 {
 
 extern s32 D_L01_001DFBEC;
 extern u8 D_L01_001E2A40_003ED7C8[];
-extern u8 D_001A30B0[];
-extern u8 D_001A3190[];
+extern u8 sound_slots_base_us[];
+extern u8 sound_slot_positions[];
 extern void func_003888C8(void *, void *, void *);
 extern f32 func_00388770(void *);
 extern s32 func_00388398(void *);
@@ -32,7 +33,7 @@ extern s32 func_0039EA60(void *, s32, f32, f32, f32);
 extern s32 func_0039FFC8(u32, s32);
 extern s32 func_0037E1D8(s32);
 
-void func_L01_003ED7C8(u8 *self) {
+void ambient_box_distance_update(u8 *self) {
     s32 *sub = *(s32 **)(self + 8);
     vu0_v4 d;
     vu0_v4 s;
@@ -82,7 +83,7 @@ void func_L01_003ED7C8(u8 *self) {
         if (((Ent_003EF708 *)D_L01_001DFBEC)[sub[0]].f18) {
             flags = 0x14;
         }
-        slot = D_001A30B0 + (sub[4] << 7);
+        slot = sound_slots_base_us + (sub[4] << 7);
         if (*(u8 **)(slot + 0x100) != self || slot[0xD0] == 0) {
             if (func_00388398(sub + 3)) {
                 sub[4] = func_L01_004A74A0(sub[0], flags, self, id);
@@ -104,12 +105,12 @@ void func_L01_003ED7C8(u8 *self) {
                 __asm__("vadd.xyz %0, %1, %2" : "=j"(pr) : "j"(pa), "j"(pb));
                 __asm__("sqc2 %1, %0" : "=m"(d) : "j"(pr));
             }
-            *(vu0_q *)(D_001A3190 + (sub[4] << 7)) = *(vu0_q *)&d;
+            *(vu0_q *)(sound_slot_positions + (sub[4] << 7)) = *(vu0_q *)&d;
         }
     } else {
         s32 index = sub[4];
         if (index != -1) {
-            u8 *slot2 = D_001A30B0 + (index << 7);
+            u8 *slot2 = sound_slots_base_us + (index << 7);
             if (*(u8 **)(slot2 + 0x100) == self && slot2[0xD0]) {
                 func_0039FB08(index);
             }

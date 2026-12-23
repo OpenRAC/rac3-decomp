@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00545028 (src/levels/shared/L39_00544580.c) */
 #include "vu0.h"
@@ -6,7 +7,7 @@ extern f32 func_003893C8(f32, f32);
 
 /* localdecomp:start func_L39_00544798 */
 typedef int u128_00545028 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x100]; f32 f100; } Q_00545028;
+typedef struct { u8 pad[0x100]; f32 f100; } HoverJointPad;
 typedef struct {
     u8 pad0[0x110];
     f32 f110;
@@ -14,11 +15,11 @@ typedef struct {
     u8 pad118[0x320 - 0x118];
     s16 f320;
     u8 pad322[0x2534 - 0x322];
-    Q_00545028 *f2534;
+    HoverJointPad *f2534;
     u8 pad2538[0x2544 - 0x2538];
     s32 f2544;
-} P_00545028;
-typedef struct { u8 pad0[0x2D8]; P_00545028 *f2D8; } T_00545028;
+} HoverJointDriver;
+typedef struct { u8 pad0[0x2D8]; HoverJointDriver *f2D8; } HoverJointVehicle;
 typedef struct {
     u8 pad0[0xA0];
     u8 mA0[0x40];
@@ -36,7 +37,7 @@ typedef struct {
     u8 pad2CC[0x350 - 0x2CC];
     f32 f350;
     u8 pad354[0x384 - 0x354];
-    T_00545028 *f384;
+    HoverJointVehicle *f384;
     f32 f388;
     f32 f38C;
     f32 f390;
@@ -48,24 +49,24 @@ typedef struct {
     f32 f3A8;
     u8 pad3AC[0x3BC - 0x3AC];
     s32 f3BC;
-} O_00545028;
+} HoverJointVars;
 
-typedef struct { u8 pad[0xA4]; u8 fA4[4]; } G_00545028;
-extern G_00545028 D_001A5990;
-extern s32 D_001A5AB0[][8];
+typedef struct { u8 pad[0xA4]; u8 fA4[4]; } PlayerCameraRowView;
+extern PlayerCameraRowView mp_player_settings_us;
+extern s32 net_camera_invert_x_us[][8];
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern void func_L39_00544568(u8 *);
+extern void hover_vehicle_exhaust_spawn(u8 *);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern void func_00389018(void *, s32, f32);
-extern f32 func_L01_004455F0(f32 *pos, f32 target, f32 *vel, f32 a, f32 b, f32 c, s32 mode);
+extern f32 angle_spring(f32 *pos, f32 target, f32 *vel, f32 a, f32 b, f32 c, s32 mode);
 extern void func_003BEA80(void *, void *);
 
-void func_L39_00544798(u8 *a) {
-    O_00545028 *o = *(O_00545028 **)(a + 0x68);
-    P_00545028 *p;
-    Q_00545028 *q;
-    P_00545028 *r;
+void hover_vehicle_joints_update(u8 *a) {
+    HoverJointVars *o = *(HoverJointVars **)(a + 0x68);
+    HoverJointDriver *p;
+    HoverJointPad *q;
+    HoverJointDriver *r;
     f32 x = 0.0f;
     f32 y = 0.0f;
     f32 z = 0.0f;
@@ -114,9 +115,9 @@ void func_L39_00544798(u8 *a) {
             }
 
             r = o->f384->f2D8;
-            b = D_001A5990.fA4[r->f2544];
+            b = mp_player_settings_us.fA4[r->f2544];
             sgn = 1.0f;
-            if (D_001A5AB0[b][r->f2544] != 0) {
+            if (net_camera_invert_x_us[b][r->f2544] != 0) {
                 sgn = -1.0f;
             }
             if (b == 0) {
@@ -159,7 +160,7 @@ void func_L39_00544798(u8 *a) {
                 x = t;
             }
         }
-        func_L39_00544568(a);
+        hover_vehicle_exhaust_spawn(a);
     }
     k = 0.02908882312476635f;
     o->f388 = func_003893C8(o->f388, o->f390);
@@ -171,8 +172,8 @@ void func_L39_00544798(u8 *a) {
     func_00389018(o->m120, 1, o->f394);
     func_00389018(o->m160, 1, o->f39C);
     v = func_00389380(o->f350, o->f2B4);
-    func_L01_004455F0(&o->f2C4, -v, &o->f3A4, 0.019999999552965164f, 0.15000000596046448f, k, 0);
-    func_L01_004455F0(&o->f2C8, o->f3BC != 0 ? -z : z, &o->f3A8, 0.00800000037997961f, 0.20000000298023224f, k, 0);
+    angle_spring(&o->f2C4, -v, &o->f3A4, 0.019999999552965164f, 0.15000000596046448f, k, 0);
+    angle_spring(&o->f2C8, o->f3BC != 0 ? -z : z, &o->f3A8, 0.00800000037997961f, 0.20000000298023224f, k, 0);
     func_003BEA80(o->m1A0, &o->f2C0);
     o->m1E0[0] = o->m1A0[0];
 }

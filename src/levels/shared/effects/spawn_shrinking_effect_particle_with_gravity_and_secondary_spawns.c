@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005C7B40 */
 typedef int u128_t __attribute__((mode(TI)));
@@ -19,23 +23,23 @@ typedef struct {
     s16 h38;
     s16 h3A;
     float f3C;
-} Eff005C7B40;
+} ShrinkingParticle;
 
-extern u8 *D_L39_00296854[];
-extern void *func_003CD108(s32);
-extern s32 func_0019D510(void);
+extern u8 *shrinking_particle_texture_mp[];
+extern void *part_alloc(s32);
+extern s32 mp_rand(void);
 
-/* from func_L39_005C9A00's shape */
+/* from `particle_spawn_spark_mp`'s shape */
 /* Spawns a type 15 particle with a position, velocity, color, lifetime and size; a texture or
    blend of -1 takes the default. Returns the particle, or 0 if the lifetime is 0 or none is
    free. */
-Eff005C7B40 *func_L39_005C7B40(u128_t *pos, u128_t *velocity, s32 color, s32 a3, s32 life, s32 a5, s32 texture, s32 blend, float size, s32 a9) {
-    Eff005C7B40 *particle;
+ShrinkingParticle *particle_spawn_with_velocity_mp(u128_t *pos, u128_t *velocity, s32 color, s32 a3, s32 life, s32 a5, s32 texture, s32 blend, float size, s32 a9) {
+    ShrinkingParticle *particle;
     u8 *data;
     if (life == 0) {
         return 0;
     }
-    particle = func_003CD108(0xF);
+    particle = part_alloc(0xF);
     if (particle != 0) {
         particle->v10 = *pos;
         particle->w4 = color;
@@ -48,9 +52,9 @@ Eff005C7B40 *func_L39_005C7B40(u128_t *pos, u128_t *velocity, s32 color, s32 a3,
         }
         particle->b1 = 0;
         particle->fC = size;
-        particle->b8 = func_0019D510();
+        particle->b8 = mp_rand();
         if (texture == -1) {
-            particle->b2 = *D_L39_00296854[0];
+            particle->b2 = *shrinking_particle_texture_mp[0];
         } else {
             particle->b2 = texture;
         }

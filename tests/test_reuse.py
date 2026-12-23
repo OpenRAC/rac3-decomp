@@ -422,6 +422,21 @@ class HeaderKeyTest(unittest.TestCase):
                     os.remove(os.path.join(d, rel))
                     self.assertEqual(self.keys(d, [self.ITEM], system=system), base)
 
+    def test_toolchain_folders_without_the_header_are_left_out(self):
+        # one entry per folder, header and source file took 50 GB
+        import includes
+        with tempfile.TemporaryDirectory() as d:
+            write(os.path.join(d, "include/common.h"), "")
+            tc = os.path.join(d, "toolchain")
+            write(os.path.join(tc, "a/stddef.h"), '#include "common.h"\n')
+            for i in range(20):
+                os.makedirs(os.path.join(tc, "empty%d" % i))
+            scanner = includes.Scanner(d, includes.toolchain_dirs([tc]))
+            got = scanner.scan([('#include "common.h"\n#include <stddef.h>\n', None)])
+            self.assertEqual([p for p, exists in got if exists],
+                             [os.path.join(d, "include/common.h"), os.path.join(tc, "a/stddef.h")])
+            self.assertEqual([p for p, exists in got if not exists and p.startswith(os.path.join(tc, "empty"))], [])
+
     def test_an_include_with_a_parent_folder_part_takes_every_header(self):
         # under wibo `nonexist/../structs/hero.h` opens include/structs/hero.h though nonexist/ is not there
         # (scratch/orch/batch/RECHECK.md, item 4): a name with `..` is not followed, so every header counts
@@ -644,9 +659,9 @@ class RepositoryKeyTest(unittest.TestCase):
             for m in re.finditer(r'"tools",\s*"(\w+\.py)"', text):
                 self.assertIn(os.path.join(str(ROOT), "tools", m.group(1)), got, p)
 
-    def test_names_h_is_in_no_functions_key(self):
+    def test_only_included_name_headers_are_build_inputs(self):
+        import srcnames
         files = c_objects.FileInputs()
-        names_h = os.path.join(str(ROOT), "include", "names.h")
         generated = os.path.join(str(ROOT), "include", "bytematch_names.h")
         seen = 0
         for program, name, places, rel, nat in c_objects.placements():
@@ -659,7 +674,8 @@ class RepositoryKeyTest(unittest.TestCase):
             got = files.header_paths(program, rel, nat, data)
             self.assertIsNotNone(got, rel)
             paths = {p for p, _ in got}
-            self.assertNotIn(names_h, paths, rel)
+            for part in srcnames.INCLUDE.findall(data.decode() if data else ""):
+                self.assertIn(os.path.join(str(ROOT), "include", "names", part + ".h"), paths, rel)
             self.assertNotIn(generated, paths, rel)
             self.assertIn(os.path.join(str(ROOT), "include", "common.h"), paths)
             seen += 1

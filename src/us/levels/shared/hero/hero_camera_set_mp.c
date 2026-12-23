@@ -1,18 +1,19 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00647150 (src/levels/shared/L39_00646980.c) */
 /* localdecomp:start func_L39_00644920 */
 #include "vu0.h"
 
 typedef struct { u8 pad[0xA4]; u8 flags[0x100]; } Tab_00647150;
-extern Tab_00647150 D_001A5990;
+extern Tab_00647150 mp_player_settings_us;
 extern void func_0038CF68_00644920(void *, s32, f32);
 
 /* Sets a view's mode (0, 1 or 2): updates its per-slot flag, clears two vectors and sets angle
  * limits and a scale for each mode (mode 1 also sets +-6 offsets). */
-void func_L39_00644920(u8 *o, s32 mode) {
+void hero_camera_set_mp_us(u8 *o, s32 mode) {
     if (mode == 0) {
-        D_001A5990.flags[*(s32 *)(o + 0x2544)] = 0;
+        mp_player_settings_us.flags[*(s32 *)(o + 0x2544)] = 0;
         qzero(o + 0x1260);
         qzero(o + 0x1270);
         *(f32 *)(o + 0x132C) = 1.15f;
@@ -31,7 +32,7 @@ void func_L39_00644920(u8 *o, s32 mode) {
             f32 p = 1.5533431f;
             f32 n = -1.5533431f;
             f32 c = 1.15f;
-            D_001A5990.flags[*(s32 *)(o + 0x2544)] = mode;
+            mp_player_settings_us.flags[*(s32 *)(o + 0x2544)] = mode;
             *(s32 *)(o + 0x1310) = mode;
             *(f32 *)(o + 0x1254) = p;
             *(f32 *)(o + 0x1258) = n;
@@ -44,7 +45,7 @@ void func_L39_00644920(u8 *o, s32 mode) {
             f32 c = 1.2217305f;
             f32 e = -1.2217305f;
             f32 g = 2.0f;
-            D_001A5990.flags[*(s32 *)(o + 0x2544)] = mode;
+            mp_player_settings_us.flags[*(s32 *)(o + 0x2544)] = mode;
             *(f32 *)(o + 0x132C) = g;
             *(s32 *)(o + 0x1310) = mode;
             *(f32 *)(o + 0x1260) = a;

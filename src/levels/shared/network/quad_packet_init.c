@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     u8 pad0[0x18];
     f32 f18;
-} S_33BDC8;
+} SkillPointCrate;
 typedef void (*Fn_33CA98)(u8 *);
 
 
 /* localdecomp:start func_L01_0033E040 */
 /* Fills a textured quad packet with defaults: a unit square's four corners, matching texture
    coordinates, clamp 0 and the alpha word 0xFF9000000260. */
-void func_L01_0033E040(u8 *packet)
+void quad_packet_init(u8 *packet)
 {
     *(unsigned long *)(packet + 128) = 0xFF9000000260;
     *(unsigned long *)(packet + 112) = 0;

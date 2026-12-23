@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00466290 (src/levels/shared/L01_00465878.c) */
 #include "vu0.h"
@@ -7,7 +8,7 @@ extern s32 func_003883C8(u8 *);
 
 /* localdecomp:start func_L01_00462CD8 */
 #include "vu0.h"
-void func_L01_00462CD8(u8 *self)
+void particle_update_homing_flicker_us(u8 *self)
 {
     extern f32 func_00388978(f32);
     extern f32 func_00388960(f32);
@@ -15,7 +16,7 @@ void func_L01_00462CD8(u8 *self)
     extern void func_003BDA38(void *, s32, void *);
     extern void func_00388830(void *, void *, f32);
     extern f32 func_00389380(f32, f32);
-    extern f32 func_L01_00445D88(void *, void *, void *, s32);
+    extern f32 vec_local_axis_offset(void *, void *, void *, s32);
     extern s32 func_003883C8(u8 *);
     extern void func_003C7CE0(u8 *);
     vu0_v4 target, local, delta;
@@ -47,7 +48,7 @@ void func_L01_00462CD8(u8 *self)
         local.w = 0.0f;
         func_003888F0(&delta, &local, matrix);
         vec_add_ab(position, position, &delta);
-        if (func_L01_00445D88(&target, *(u8 **)(state + 0x18) + 0xC0, position, 1) > 0.0f) {
+        if (vec_local_axis_offset(&target, *(u8 **)(state + 0x18) + 0xC0, position, 1) > 0.0f) {
             func_003C7CE0(self);
             return;
         }

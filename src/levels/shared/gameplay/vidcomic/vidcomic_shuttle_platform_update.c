@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/vidcomic/vidcomic_shuttle_platform_update.h"
 
 /* localdecomp:start func_L30_00344E80 */
 typedef struct {
@@ -22,7 +26,7 @@ typedef struct {
     u8 hero_on;             /* 0x1B5 */
     u8 b1B6;                /* 0x1B6 */
     u8 b1B7;                /* 0x1B7 */
-} Vars_00344E80;
+} VidcomicShuttlePlatformVars;
 
 typedef struct {
     u8 pad_0[0x88];
@@ -31,32 +35,32 @@ typedef struct {
     u8 *p35C;               /* 0x35C */
     u8 pad_360[0x36E - 0x360];
     s16 h36E;               /* 0x36E */
-} Hero_00344E80;
+} ShuttlePlatformHeroView;
 
-extern Hero_00344E80 D_1A4BE0;
-extern u8 D_1A30B0[];
-extern s32 D_L30_001DCE94;
-extern s32 D_L30_001DCE98;
-extern f32 D_L30_001DCF14;
+extern ShuttlePlatformHeroView hero;
+extern u8 sound_slots_base[];
+extern s32 vidcomic_shuttle_platform_return_delay;
+extern s32 vidcomic_shuttle_platform_end_wait;
+extern f32 vidcomic_shuttle_platform_follow_drop;
 
-extern s32 func_L01_004561B8(u8 *);
-extern void func_L30_003434E8(u8 *);
-extern f32 func_0038CF00(void *, void *);
-extern void func_003A4F28(s32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern s32 func_L05_00328FF8(u8 *);
-extern void func_L01_004450F0(u8 *, s32, s32);
-extern void func_L30_003435C0(u8 *);
-extern void func_L30_00343798(u8 *, f32);
-extern void func_003C41A0(f32 *, void *, f32, f32, f32, f32);
+extern s32 moby_state_entered(u8 *);
+extern void platform_slide_step(u8 *);
+extern f32 vec_distance(void *, void *);
+extern void sound_stop(s32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern s32 hero_is_on_moby(u8 *);
+extern void moby_set_state(u8 *, s32, s32);
+extern void platform_follow_hero(u8 *);
+extern void platform_set_fraction(u8 *, f32);
+extern void approach_eased(f32 *, void *, f32, f32, f32, f32);
 
 /* Update of a platform that shuttles between its two end points. In state 0xB it keeps changing
    ends; after the hero has been off it for long enough it enters state 0xC and heads back to its
    rest end, or follows its progress when it is below the hero, until he boards again. Class
    0x19B9 and 0x1B16 also run a movement sound. */
-void func_L30_00344E80(u8 *moby)
+void vidcomic_shuttle_platform_update(u8 *moby)
 {
-    Vars_00344E80 *pvars = *(Vars_00344E80 **)(moby + 0x68);
+    VidcomicShuttlePlatformVars *pvars = *(VidcomicShuttlePlatformVars **)(moby + 0x68);
     u8 state = moby[0x20];
     s32 saved_side;
     f32 target_fraction;
@@ -65,7 +69,7 @@ void func_L30_00344E80(u8 *moby)
 
     switch (state) {
     case 0xB:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             if (pvars->b1B7 == 0) {
                 pvars->side = (pvars->side + 1) % 2;
             }
@@ -73,48 +77,48 @@ void func_L30_00344E80(u8 *moby)
             pvars->hero_on = 1;
             pvars->timer = 0;
         }
-        func_L30_003434E8(moby);
+        platform_slide_step(moby);
         if (*(s16 *)(moby + 0xAA) == 0x19B9) {
-            if ((pvars->side != 0 && func_0038CF00(pvars->position, pvars->end) <= 0.0f)
-                || (pvars->side == 0 && func_0038CF00(pvars->position, pvars->start) <= 0.0f)) {
+            if ((pvars->side != 0 && vec_distance(pvars->position, pvars->end) <= 0.0f)
+                || (pvars->side == 0 && vec_distance(pvars->position, pvars->start) <= 0.0f)) {
                 if (pvars->sound != -1) {
-                    sound_slot = D_1A30B0 + (pvars->sound << 7);
+                    sound_slot = sound_slots_base + (pvars->sound << 7);
                     if (*(u8 **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
-                        func_003A4F28(pvars->sound);
+                        sound_stop(pvars->sound);
                     }
                 }
                 pvars->sound = -1;
             } else {
                 if (pvars->sound != -1) {
-                    sound_slot = D_1A30B0 + (pvars->sound << 7);
+                    sound_slot = sound_slots_base + (pvars->sound << 7);
                     if (*(u8 **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
                         goto skip;
                     }
                 }
-                pvars->sound = func_003A52A0(0, 4, moby);
+                pvars->sound = moby_play_sound(0, 4, moby);
             }
         }
     skip:
-        if (func_L05_00328FF8(moby) == 0) {
+        if (hero_is_on_moby(moby) == 0) {
             if (pvars->hero_on != 0) {
                 pvars->hero_on = 0;
                 pvars->timer = 0;
             } else {
                 pvars->timer++;
             }
-            if (pvars->timer > D_L30_001DCE94) {
+            if (pvars->timer > vidcomic_shuttle_platform_return_delay) {
                 pvars->b1B7 = 1;
-                func_L01_004450F0(moby, 0xC, -1);
+                moby_set_state(moby, 0xC, -1);
             }
         } else {
             if (pvars->hero_on == 0) {
                 pvars->timer = 0;
                 pvars->hero_on = 1;
-            } else if ((pvars->side != 0 && func_0038CF00(pvars->position, pvars->end) <= 0.0f)
-                       || (pvars->side == 0 && func_0038CF00(pvars->position, pvars->start) <= 0.0f)) {
+            } else if ((pvars->side != 0 && vec_distance(pvars->position, pvars->end) <= 0.0f)
+                       || (pvars->side == 0 && vec_distance(pvars->position, pvars->start) <= 0.0f)) {
                 pvars->timer++;
             }
-            if (pvars->timer > D_L30_001DCE98) {
+            if (pvars->timer > vidcomic_shuttle_platform_end_wait) {
                 pvars->timer = 0;
                 pvars->side = !pvars->side;
             }
@@ -122,54 +126,54 @@ void func_L30_00344E80(u8 *moby)
         break;
     case 0xC:
         if (pvars->b1B7 == 0 || pvars->b1B6 == 0xFF) {
-            func_L30_003435C0(moby);
+            platform_follow_hero(moby);
         } else {
             saved_side = pvars->side;
             pvars->side = pvars->b1B6;
-            if (pvars->position[2] < D_1A4BE0.z - D_L30_001DCF14) {
-                fraction = func_0038CF00(pvars->position, pvars->start);
-                fraction = fraction / func_0038CF00(pvars->start, pvars->end);
+            if (pvars->position[2] < hero.z - vidcomic_shuttle_platform_follow_drop) {
+                fraction = vec_distance(pvars->position, pvars->start);
+                fraction = fraction / vec_distance(pvars->start, pvars->end);
                 target_fraction = fraction;
-                func_003C41A0(&target_fraction, &pvars->speed, fraction, pvars->acceleration, pvars->f174, pvars->max_speed);
+                approach_eased(&target_fraction, &pvars->speed, fraction, pvars->acceleration, pvars->f174, pvars->max_speed);
                 if (target_fraction > 1.0f) {
                     target_fraction = 1.0f;
                 } else if (target_fraction < 0.0f) {
                     target_fraction = 0.0f;
                 }
-                func_L30_00343798(moby, target_fraction);
+                platform_set_fraction(moby, target_fraction);
                 pvars->side = saved_side;
             } else {
-                func_L30_003434E8(moby);
+                platform_slide_step(moby);
                 pvars->side = saved_side;
             }
         }
-        if (D_1A4BE0.h36E == 0 && D_1A4BE0.p35C == moby) {
-            func_L01_004450F0(moby, 0xB, -1);
+        if (hero.h36E == 0 && hero.p35C == moby) {
+            moby_set_state(moby, 0xB, -1);
         }
         break;
     }
     if (*(s16 *)(moby + 0xAA) == 0x1B16) {
         if (moby[0x20] == 0xB && pvars->speed > 0.0f) {
             if (pvars->sound != -1) {
-                sound_slot = D_1A30B0 + (pvars->sound << 7);
+                sound_slot = sound_slots_base + (pvars->sound << 7);
                 if (*(u8 **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
                     return;
                 }
             }
-            pvars->sound = func_003A52A0(0, 4, moby);
+            pvars->sound = moby_play_sound(0, 4, moby);
         } else if (moby[0x20] == 0xB && pvars->speed < 0.0f) {
             if (pvars->sound != -1) {
-                sound_slot = D_1A30B0 + (pvars->sound << 7);
+                sound_slot = sound_slots_base + (pvars->sound << 7);
                 if (*(u8 **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
                     return;
                 }
             }
-            pvars->sound = func_003A52A0(1, 4, moby);
+            pvars->sound = moby_play_sound(1, 4, moby);
         } else {
             if (pvars->sound != -1) {
-                sound_slot = D_1A30B0 + (pvars->sound << 7);
+                sound_slot = sound_slots_base + (pvars->sound << 7);
                 if (*(u8 **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
-                    func_003A4F28(pvars->sound);
+                    sound_stop(pvars->sound);
                 }
             }
             pvars->sound = -1;

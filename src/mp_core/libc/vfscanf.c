@@ -3,7 +3,7 @@
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
-typedef __builtin_va_list va_list_124EC8;
+typedef __builtin_va_list ScanVaList;
 extern const char mp_character_classes[];
 extern const s16 mp_scan_radix_table[];
 extern char mp_scan_exponent_format[];
@@ -20,7 +20,7 @@ char *scan_character_set(char *tab, char *fmt);
 /* localdecomp:start func_00124EC8 */
 /* vfscanf: Match stream against formatString and store conversions through arguments. Return
  * the number assigned, or -1 for input failure before any assignment. */
-s32 func_00124EC8(StdioFile *stream, const char *formatString, va_list_124EC8 arguments)
+s32 func_00124EC8(StdioFile *stream, const char *formatString, ScanVaList arguments)
 {
     char *format = (char *)formatString;
     s32 conversion;

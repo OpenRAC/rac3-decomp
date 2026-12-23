@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00518468 */
 typedef struct {
@@ -9,14 +10,14 @@ typedef struct {
     u8 flags;
     u8 header_len;
     u8 f16;
-} T_00518468;
+} BerNodeHeader;
 
 /* Reads a BER header into a node: the class bits, the tag (with the long form of 0x1F) and the
    length (short form, long form of 1 to 8 bytes, or 0x80 for indefinite length), then the
    content pointer and the header size. Short input gives 2, a tag of more than 32 bits 1 and a
    length wider than 8 bytes 3. Parameters: node the node, data the input, len the bytes
    available. Returns 0 or an error. */
-s32 func_L39_00518468(T_00518468 *node, u8 *data, unsigned long len) {
+s32 ber_node_read_header(BerNodeHeader *node, u8 *data, unsigned long len) {
     u32 i;
     u32 first_byte, tag_byte;
     u32 tag;

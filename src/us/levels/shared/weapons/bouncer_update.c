@@ -1,10 +1,12 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0031CCE8 (src/levels/shared/L01_0031C1D0.c). */
 #include "common.h"
 typedef struct {
     u8 pad0[0x6C];
     f32 f6C;
     u8 pad70[0x80];
-} G_31DB28;
+} WeaponDamageRow;
 extern s32 func_00388398(s32);
 #include "vu0.h"
 #define CHK(m) ((m) != 0 && *(u8 **)((m) + 36) != 0 && (*(u8 **)((m) + 36))[70] == 18)
@@ -23,38 +25,38 @@ typedef struct {
  u8 pad25C8[0x25E9-0x25C8]; u8 firing;
  u8 pad25EA[3]; u8 noFiring;
  u8 pad25EE[0x28BC-0x25EE]; s32 aimingWait;
-} Game_0031CCE8;
+} N90HeroView;
 typedef struct {
  u8 pad0; u8 level; u8 pad2[0x50-2]; f32 cooldown; u8 pad54[0xF0-0x54];
-} Weapon_0031CCE8;
-extern Game_0031CCE8 D_001A4BE0;
-extern u8 D_001425C0[],D_00142A60[];
-extern G_31DB28 D_L01_002C5640[];
+} BouncerWeaponRow;
+extern N90HeroView hero_us;
+extern u8 item_weapon_rows_us[],item_flags_us[];
+extern WeaponDamageRow weapon_table_l01_us[];
 extern s32 D_L01_001E1810;
-extern s32 D_L01_001D6694;
-extern u8 *D_001D52FC;
-extern u8 D_L01_002AE8C0[];
+extern s32 game_mode_current_us;
+extern u8 *hero_pad_us;
+extern u8 bouncer_fire_rumble_us[];
 /* bouncer_update: the Bouncer's update; func_0039FE80 entry 0 fires, 1 is no ammo, 3 the timer ending with ammo */
-void func_L01_0031C890(u8 *object) {
+void bouncer_update_us(u8 *object) {
     extern s32 func_00388398(s32);
     extern void func_L01_004FC518_0031C890(s32,s32);
-    extern void func_L01_00441E00(u8 *,s32,s32,s32,s32);
-    extern void func_L01_0031CD28(u8 *,void *);
+    extern void moby_anim_blend_flags(u8 *,s32,s32,s32,s32);
+    extern void bouncer_muzzle_position(u8 *,void *);
     extern f32 *func_0037E0B8(void *);
-    extern void func_L01_004C3888(void *,void *,void *,s32,f32,f32,f32,f32);
-    extern s32 func_L01_004C3E68(void *,void *,void *,void *,void *,void *,void *,f32);
-    extern void func_L01_0040BB20(void *);
-    extern s32 func_L01_0050DA08(s32);
+    extern void lob_velocity(void *,void *,void *,s32,f32,f32,f32,f32);
+    extern s32 throw_landing_find_us(void *,void *,void *,void *,void *,void *,void *,f32);
+    extern void timer_tick_seconds(void *);
+    extern s32 ammo_get(s32);
     extern s32 func_0039FE80(s32,s32,u8 *);
-    extern void func_L01_004E6CB0(void);
-    extern void func_L01_0050D8F8(s32,s32);
-    extern void func_L01_0031CDB8(u8 *,u8 *,u8 *);
-    extern void func_L01_0031CD78(u8 *,s32,s32);
-    extern void func_L01_004E6A08(s32);
-    extern s32 func_L01_003F0118(void *,s32);
-    extern void func_L01_003F0338(s32,s32);
-    extern void func_L01_004026A0(void *,u8 *);
-    extern void func_L01_0031CF38(u8 *);
+    extern void hero_fire_stop(void);
+    extern void ammo_use(s32,s32);
+    extern void bouncer_muzzle_us(u8 *,u8 *,u8 *);
+    extern void bouncer_canister_launch(u8 *,s32,s32);
+    extern void hero_fire_anim_us(s32);
+    extern s32 rumble_start(void *,s32);
+    extern void rumble_stop(s32,s32);
+    extern void draw_callback_add(void *,u8 *);
+    extern void bouncer_marker_draw(u8 *);
     f32 position[4] __attribute__((aligned(16)));
     f32 velocity[4] __attribute__((aligned(16)));
     u8 *s=*(u8 **)(object+0x68);
@@ -69,52 +71,52 @@ void func_L01_0031C890(u8 *object) {
         *(s32 *)(s+0x2C)=0;
         D_L01_001E1810=20;
     }
-    if(D_001A4BE0.state==1) func_L01_004FC518_0031C890(29,1);
-    if(((Weapon_0031CCE8 *)D_L01_002C5640)[D_001425C0[0x13]].level>=2) D_00142A60[0x13]|=0x20;
-    if(object[0x42]==object[0x43] && (object[0x60]&2)) func_L01_00441E00(object,1,0,2,0);
-    func_L01_0031CD28(object,position);
+    if(hero_us.state==1) func_L01_004FC518_0031C890(29,1);
+    if(((BouncerWeaponRow *)weapon_table_l01_us)[item_weapon_rows_us[0x13]].level>=2) item_flags_us[0x13]|=0x20;
+    if(object[0x42]==object[0x43] && (object[0x60]&2)) moby_anim_blend_flags(object,1,0,2,0);
+    bouncer_muzzle_position(object,position);
     target=0;
-    if(D_001A4BE0.target && (D_001A4BE0.target)[0x20]!=0xFE && (D_001A4BE0.target)[0x20]!=0xFD) {
-        health=func_0037E0B8(D_001A4BE0.target);
-        if(health && *health>0.0f) target=D_001A4BE0.target;
+    if(hero_us.target && (hero_us.target)[0x20]!=0xFE && (hero_us.target)[0x20]!=0xFD) {
+        health=func_0037E0B8(hero_us.target);
+        if(health && *health>0.0f) target=hero_us.target;
     }
     allowed=1;
-    if(D_001A4BE0.state==29) {
-        if(!func_00388398((s32)&D_001A4BE0.aimingWait)) allowed=0;
-    } else D_001A4BE0.aimingWait=40;
-    func_L01_004C3888(velocity,position,target,0,1.6f,10.0f,0.25f,0.00405555591f);
-    *(s32 *)(s+0x24)=func_L01_004C3E68(position,velocity,s,s+0x10,object,0,0,0.00405555591f);
+    if(hero_us.state==29) {
+        if(!func_00388398((s32)&hero_us.aimingWait)) allowed=0;
+    } else hero_us.aimingWait=40;
+    lob_velocity(velocity,position,target,0,1.6f,10.0f,0.25f,0.00405555591f);
+    *(s32 *)(s+0x24)=throw_landing_find_us(position,velocity,s,s+0x10,object,0,0,0.00405555591f);
     hadTimer=1;
     if(*(f32 *)(s+0x20)<=0.0f) hadTimer=0;
-    func_L01_0040BB20(s+0x20);
+    timer_tick_seconds(s+0x20);
     if(hadTimer && *(f32 *)(s+0x20)<=0.0f) {
-        if(func_L01_0050DA08(-1)) func_0039FE80(3,0,object);
+        if(ammo_get(-1)) func_0039FE80(3,0,object);
     }
-    if(*(s32 *)(s+0x2C) && func_00388398((s32)(s+0x2C))) func_L01_004E6CB0();
-    if((*(s32 *)(D_001D52FC+0x1A4) & D_001A4BE0.fireButton) && !func_L01_0050DA08(-1)) {
+    if(*(s32 *)(s+0x2C) && func_00388398((s32)(s+0x2C))) hero_fire_stop();
+    if((*(s32 *)(hero_pad_us+0x1A4) & hero_us.fireButton) && !ammo_get(-1)) {
         func_0039FE80(1,0,object);
         D_L01_001E1810=20;
     }
-    if(!D_L01_001D6694 && *(f32 *)(s+0x20)==0.0f && !D_001A4BE0.noFiring && object[0x42]<2 &&
-       (*(s32 *)(D_001D52FC+0x1A0)&D_001A4BE0.fireButton) && D_001A4BE0.handTicks>=23 && allowed) {
-        if(func_L01_0050DA08(-1)) {
+    if(!game_mode_current_us && *(f32 *)(s+0x20)==0.0f && !hero_us.noFiring && object[0x42]<2 &&
+       (*(s32 *)(hero_pad_us+0x1A0)&hero_us.fireButton) && hero_us.handTicks>=23 && allowed) {
+        if(ammo_get(-1)) {
             func_0039FE80(0,0,object);
-            func_L01_0050D8F8(-1,1);
-            func_L01_0031CDB8(object,(u8 *)position,(u8 *)velocity);
-            func_L01_00441E00(object,2,0,2,0);
-            func_L01_0031CD78(object,(s32)position,(s32)velocity);
-            func_L01_004E6A08(-1);
+            ammo_use(-1,1);
+            bouncer_muzzle_us(object,(u8 *)position,(u8 *)velocity);
+            moby_anim_blend_flags(object,2,0,2,0);
+            bouncer_canister_launch(object,(s32)position,(s32)velocity);
+            hero_fire_anim_us(-1);
             *(s32 *)(s+0x2C)=16;
-            *(s32 *)(s+0x28)=func_L01_003F0118(D_L01_002AE8C0,0);
+            *(s32 *)(s+0x28)=rumble_start(bouncer_fire_rumble_us,0);
         }
-        if(!(*(s32 *)(D_001D52FC+0x1A0)&D_001A4BE0.fireButton) || !func_L01_0050DA08(-1) || !D_001A4BE0.firing) {
+        if(!(*(s32 *)(hero_pad_us+0x1A0)&hero_us.fireButton) || !ammo_get(-1) || !hero_us.firing) {
             if(*(s32 *)(s+0x28)>=0) {
-                func_L01_003F0338(*(s32 *)(s+0x28),0);
+                rumble_stop(*(s32 *)(s+0x28),0);
                 *(s32 *)(s+0x28)=-1;
             }
         }
-        *(f32 *)(s+0x20)=1.0f / ((Weapon_0031CCE8 *)D_L01_002C5640)[D_001425C0[0x13]].cooldown;
+        *(f32 *)(s+0x20)=1.0f / ((BouncerWeaponRow *)weapon_table_l01_us)[item_weapon_rows_us[0x13]].cooldown;
     }
-    func_L01_004026A0(func_L01_0031CF38,object);
+    draw_callback_add(bouncer_marker_draw,object);
 }
 /* localdecomp:end func_L01_0031C890 */

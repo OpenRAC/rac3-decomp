@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006A74F8 (src/levels/39_multiplayer_menu/L39_006A74F8.c) */
 /* localdecomp:start func_L39_006A4CE8 */
@@ -7,34 +9,34 @@ typedef struct V_006A74F8 {
     void (*f44)(void *, s32, f32, f32);
 } V_006A74F8;
 
-typedef struct O_006A74F8 {
+typedef struct ResultsWidget {
     u8 pad0[0x60];
     V_006A74F8 *f60;
-} O_006A74F8;
+} ResultsWidget;
 
-typedef struct C_006A74F8 {
+typedef struct ResultsBytesRef {
     u8 b[0x16];
-} C_006A74F8;
+} ResultsBytesRef;
 
-typedef struct N_006A74F8 {
+typedef struct ResultsAccountIdsData {
     u8 pad0[0x150];
     s32 f150[8];
     u8 pad1[0x17C - 0x170];
     s16 f17C;
     u8 pad2[0x188 - 0x17E];
-    C_006A74F8 f188;
-} N_006A74F8;
+    ResultsBytesRef f188;
+} ResultsAccountIdsData;
 
-typedef struct H_006A74F8 {
+typedef struct ResultsMenuStack {
     u8 pad0[0x94];
     s32 f94;
     u8 pad1[0xE0 - 0x98];
     s32 fE0;
     u8 pad2[0x284 - 0xE4];
     s32 f284;
-} H_006A74F8;
+} ResultsMenuStack;
 
-typedef struct G_006A74F8 {
+typedef struct ResultsAccountData {
     u8 pad0[0x30];
     s32 *f30;
     u8 pad1[8];
@@ -42,9 +44,9 @@ typedef struct G_006A74F8 {
     u8 pad2[8];
     s32 f48;
     s32 f4C;
-} G_006A74F8;
+} ResultsAccountData;
 
-typedef struct K_006A74F8 {
+typedef struct ResultsLocalPlayersData {
     u8 pad0[0xC];
     s32 fC;
     u8 pad1[8];
@@ -59,11 +61,11 @@ typedef struct K_006A74F8 {
     s32 f174;
     u8 pad5[0x634 - 0x178];
     s32 f634;
-} K_006A74F8;
+} ResultsLocalPlayersData;
 
-typedef struct S_006A74F8 {
+typedef struct ResultsPromptData {
     u8 pad0[0x114];
-    O_006A74F8 *f114;
+    ResultsWidget *f114;
     u8 pad1[0x470 - 0x118];
     s32 f470;
     u8 f474;
@@ -74,112 +76,112 @@ typedef struct S_006A74F8 {
     u8 pad4[8];
     s32 f48C;
     u8 f490;
-} S_006A74F8;
+} ResultsPromptData;
 
-extern G_006A74F8 *D_L39_0024D860;
-extern H_006A74F8 *D_L39_00247A74_006A4CE8;
-extern N_006A74F8 *D_L39_002417C0;
-extern s32 *D_L39_002412A0;
-extern C_006A74F8 D_L39_002417C8 __attribute__((section(".sdata")));
-extern K_006A74F8 D_001A5E50;
-extern f32 D_L39_004B05A0[];
-extern u8 D_L39_00248A10[];
+extern ResultsAccountData *mp_lobby_context_us;
+extern ResultsMenuStack *D_L39_00247A74_006A4CE8;
+extern ResultsAccountIdsData *mp_match_settings_ptr_us;
+extern s32 *mp_local_player_count_us;
+extern ResultsBytesRef mp_match_option_bytes_us __attribute__((section(".sdata")));
+extern ResultsLocalPlayersData mp_network_state_us;
+extern f32 mp_results_prompt_text_offset_us[];
+extern u8 mp_results_empty_text_us[];
 extern u8 D_L39_00248A18_006A4CE8[];
 
-extern void func_L39_006A5820(void *, s32);
-extern s32 func_L39_00688350(void *, s32);
+extern void mp_results_rematch_prompt_us(void *, s32);
+extern s32 mp_menu_input(void *, s32);
 extern void func_00199190(void);
-extern s32 func_L39_006D1928(s32);
-extern s32 func_L39_006D7B28(s32, s32, s32);
-extern void func_L39_006BA8F0(s32, s32);
-extern void func_L39_00685798(s32, s32, s32);
-extern void func_L39_00699150(s32, s32, s32, s32, s32);
+extern s32 mp_game_leave_us(s32);
+extern s32 mp_channel_join_us(s32, s32, s32);
+extern void mp_city_set_channel_us(s32, s32);
+extern void level_sound_play_now(s32, s32, s32);
+extern void mp_create_prepare_us(s32, s32, s32, s32, s32);
 extern s32 func_00120048(u8 *, u8 *, ...);
-extern void func_L39_006D7310(s32, s32, u8 *, s32);
-extern s32 func_L39_006D0D50(s32, s32, u8 *, s32, s32, s32);
+extern void mp_player_lookup_send_private_us(s32, s32, u8 *, s32);
+extern s32 mp_game_join_us(s32, s32, u8 *, s32, s32, s32);
 extern s32 func_0037DF98(s32);
-extern void func_L39_006847C8(H_006A74F8 *, void *, void *, s32, s32, f32);
-extern void func_L39_005992A8(s32, s32);
-extern void func_L39_006A5070(void);
+extern void mp_menu_message_box(ResultsMenuStack *, void *, void *, s32, s32, f32);
+extern void level_request_mp(s32, s32);
+extern void mp_results_return_to_city_us(void);
 
-s32 func_L39_006A4CE8(S_006A74F8 *arg0, s32 arg1) {
+s32 mp_results_input_us(ResultsPromptData *arg0, s32 arg1) {
     u8 buf[0x10];
     s32 i;
     s32 v;
     s32 x;
-    K_006A74F8 *k;
-    K_006A74F8 *p;
-    K_006A74F8 *q;
-    H_006A74F8 *h;
-    G_006A74F8 *g;
+    ResultsLocalPlayersData *k;
+    ResultsLocalPlayersData *p;
+    ResultsLocalPlayersData *q;
+    ResultsMenuStack *h;
+    ResultsAccountData *g;
     s32 t;
-    H_006A74F8 *r;
+    ResultsMenuStack *r;
     s32 e1;
     s32 e2;
 
-    func_L39_006A5820(arg0, 0);
-    arg0->f114->f60->f44(arg0->f114, 1, D_L39_004B05A0[0], 0.0f);
-    if (func_L39_00688350(arg0, arg1) != 1) {
+    mp_results_rematch_prompt_us(arg0, 0);
+    arg0->f114->f60->f44(arg0->f114, 1, mp_results_prompt_text_offset_us[0], 0.0f);
+    if (mp_menu_input(arg0, arg1) != 1) {
         if (arg0->f48C) {
             if (--arg0->f48C == 0) {
-                D_L39_002417C8 = D_L39_002417C0->f188;
+                mp_match_option_bytes_us = mp_match_settings_ptr_us->f188;
                 func_00199190();
-                func_L39_006D1928(D_L39_0024D860->f3C);
+                mp_game_leave_us(mp_lobby_context_us->f3C);
                 e1 = D_L39_00247A74_006A4CE8->fE0;
-                p = &D_001A5E50;
-                func_L39_006D7B28(D_L39_0024D860->f4C, p->f78, 0);
-                func_L39_006BA8F0(e1, p->f78);
+                p = &mp_network_state_us;
+                mp_channel_join_us(mp_lobby_context_us->f4C, p->f78, 0);
+                mp_city_set_channel_us(e1, p->f78);
                 D_L39_00247A74_006A4CE8->f284 = 0xC;
             }
         } else {
-            k = &D_001A5E50;
+            k = &mp_network_state_us;
             if (k->f170 == 0) {
                 h = D_L39_00247A74_006A4CE8;
-                g = D_L39_0024D860;
+                g = mp_lobby_context_us;
                 if (arg1 == 7) {
                     if (k->f174 == 0) {
                         if (arg0->f474 && arg0->f470 == -1) {
-                            func_L39_00685798(4, 0, 0);
-                            func_L39_00699150(h->f94, 4, -1, -1, -1);
-                            func_00120048(buf, D_L39_00248A18_006A4CE8, 0x52, *D_L39_0024D860->f30);
+                            level_sound_play_now(4, 0, 0);
+                            mp_create_prepare_us(h->f94, 4, -1, -1, -1);
+                            func_00120048(buf, D_L39_00248A18_006A4CE8, 0x52, *mp_lobby_context_us->f30);
                             for (i = 0; i < 8; i++) {
-                                v = D_L39_002417C0->f150[i];
-                                if (v != -1 && D_001A5E50.f34 != v) {
-                                    func_L39_006D7310(D_L39_0024D860->f48, v, buf, 1);
+                                v = mp_match_settings_ptr_us->f150[i];
+                                if (v != -1 && mp_network_state_us.f34 != v) {
+                                    mp_player_lookup_send_private_us(mp_lobby_context_us->f48, v, buf, 1);
                                 }
                             }
                             arg0->f48C = 0x1E;
                         } else if (arg0->f478 >= 0) {
-                            func_L39_00685798(4, 0, 0);
+                            level_sound_play_now(4, 0, 0);
                             func_00199190();
-                            func_L39_006D1928(g->f3C);
+                            mp_game_leave_us(g->f3C);
                             e2 = D_L39_00247A74_006A4CE8->fE0;
-                            q = &D_001A5E50;
-                            func_L39_006D7B28(D_L39_0024D860->f4C, q->f78, 0);
-                            func_L39_006BA8F0(e2, q->f78);
-                            if (func_L39_006D0D50(g->f3C, arg0->f478, q->fFE, q->fC, q->f18, arg0->f480)) {
+                            q = &mp_network_state_us;
+                            mp_channel_join_us(mp_lobby_context_us->f4C, q->f78, 0);
+                            mp_city_set_channel_us(e2, q->f78);
+                            if (mp_game_join_us(g->f3C, arg0->f478, q->fFE, q->fC, q->f18, arg0->f480)) {
                                 D_L39_00247A74_006A4CE8->f284 = 0x21;
                             }
                         }
                     } else {
-                        x = D_L39_002417C0->f17C;
-                        if (*D_L39_002412A0 >= 2 && x <= 0x2D) {
+                        x = mp_match_settings_ptr_us->f17C;
+                        if (*mp_local_player_count_us >= 2 && x <= 0x2D) {
                             x += 10;
                         }
-                        func_L39_005992A8(x, 0);
+                        level_request_mp(x, 0);
                     }
                     return 1;
                 }
             }
             if (arg0->f490) {
                 t = func_0037DF98(0x173A);
-                func_L39_006847C8(D_L39_00247A74_006A4CE8, D_L39_00248A10, (void *)t, 4, 0, 0.6f);
+                mp_menu_message_box(D_L39_00247A74_006A4CE8, mp_results_empty_text_us, (void *)t, 4, 0, 0.6f);
                 arg0->f490 = 0;
             } else {
                 if (arg1 != 5) {
                     return 0;
                 }
-                func_L39_006A5070();
+                mp_results_return_to_city_us();
             }
         }
     }

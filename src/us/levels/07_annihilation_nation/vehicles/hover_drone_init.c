@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
 
 /* localdecomp:start func_L07_003E0FC0 */
 typedef int u128_t __attribute__((mode(TI)));
 
 extern f32 func_0037E2A8(void);
 extern f32 func_0037E250(f32, f32);
-extern void func_L07_003E16E8(u8 *);
-extern s32 D_L07_001E18B8;
+extern void hover_drone_deactivate(u8 *);
+extern s32 hover_drone_destroyed_count;
 
 /* Initialises a moby's data block: copies its position and rotation, sets a random angle and random
- * rates, writes spring constants and limits (+/-2.2), then calls func_L07_003E16E8. */
-void func_L07_003E0FC0(u8 *a0) {
+ * rates, writes spring constants and limits (+/-2.2), then calls `hover_drone_deactivate`. */
+void hover_drone_init_us(u8 *a0) {
     u8 *s = *(u8 **)(a0 + 0x68);
     u8 *p;
     s32 t;
@@ -23,7 +24,7 @@ void func_L07_003E0FC0(u8 *a0) {
     *(f32 *)(s + 0x27C) = func_0037E250(0.35f, 0.65f);
     p = s + 0x30;
     t = *(s32 *)(p + 0x38);
-    D_L07_001E18B8 = 0;
+    hover_drone_destroyed_count = 0;
     *(f32 *)(p + 0x20) = 0.0013888889f;
     *(f32 *)(p + 0x28) = 0.16666667f;
     *(s32 *)(p + 0x38) = t | 0x414;
@@ -33,6 +34,6 @@ void func_L07_003E0FC0(u8 *a0) {
     *(f32 *)(p + 0x18) = 0.0017453294f;
     *(f32 *)(s + 0x30) = 2.2f;
     *(f32 *)(p + 4) = -2.2f;
-    func_L07_003E16E8(a0);
+    hover_drone_deactivate(a0);
 }
 /* localdecomp:end func_L07_003E0FC0 */

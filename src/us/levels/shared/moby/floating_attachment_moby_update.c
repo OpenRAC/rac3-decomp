@@ -1,6 +1,8 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 
-typedef struct State_0031ABF8 {
+typedef struct FloatingAttachmentVars {
     /* 0x00 */ s32 id0;
     /* 0x04 */ s32 id1;
     /* 0x08 */ s32 flags;
@@ -20,28 +22,28 @@ typedef struct State_0031ABF8 {
     /* 0x8A */ u8 present;
     /* 0x8B */ u8 pad8B[2];
     /* 0x8D */ u8 update;
-} State_0031ABF8;
+} FloatingAttachmentVars;
 
 /* localdecomp:start func_L02_0031A438 */
-extern s32 D_L02_001F1600[];
-extern void func_L01_0044BB08(void *, void *, s32, s32, s32, s32, s32, s32);
+extern s32 current_chunk_florana_us[];
+extern void moby_build_attachment_transforms(void *, void *, s32, s32, s32, s32, s32, s32);
 extern void func_003BD360(void *);
 extern void func_00388BD0(void *, void *);
 extern f32 func_00388978(f32);
-extern void func_L01_0044B860(void *, f32 *, f32 *, f32, f32, f32);
-extern void func_L01_0044B920(void *, f32 *, f32 *, f32, f32, f32);
+extern void moby_bob(void *, f32 *, f32 *, f32, f32, f32);
+extern void moby_wobble(void *, f32 *, f32 *, f32, f32, f32);
 extern void func_00388EB8(void *, void *, void *);
 extern void func_003BF360(void *, void *);
-extern void func_L01_0044C1D0(void *, void *);
+extern void moby_attachments_place(void *, void *);
 
 /* Steps a moby that draws an object with up to two rotating angles: state 0 sets up attachments
  * (probably BuildObjectAttachmentTransforms) or removes it, state 1 advances the angles and
  * rebuilds the rotation matrices for the moby and its entries. */
-void func_L02_0031A438(char *self)
+void floating_attachment_moby_update_us(char *self)
 {
     float angles[4];
     char mat[48];
-    State_0031ABF8 *st = *(State_0031ABF8 **)(self + 0x68);
+    FloatingAttachmentVars *st = *(FloatingAttachmentVars **)(self + 0x68);
     int i;
     int last;
 
@@ -53,7 +55,7 @@ void func_L02_0031A438(char *self)
             int alpha = 255;
             *(unsigned char *)(self + 0x30) = alpha;
         }
-        func_L01_0044BB08(self, st->entries, 0x50, st->id1, st->id0, st->flags, 7, 0);
+        moby_build_attachment_transforms(self, st->entries, 0x50, st->id1, st->id0, st->flags, 7, 0);
         if (!st->present) {
             func_003BD360(self);
             break;
@@ -72,13 +74,13 @@ void func_L02_0031A438(char *self)
     case 1:
         if (!st->active)
             break;
-        if (D_L02_001F1600[0] != st->level)
+        if (current_chunk_florana_us[0] != st->level)
             break;
         if (st->firstStep > 0.0f)
-            func_L01_0044B860(self, &st->firstAngle, &st->firstVelocity, st->firstSpeed,
+            moby_bob(self, &st->firstAngle, &st->firstVelocity, st->firstSpeed,
                               st->firstStep * 0.017453292f * 0.0166666675f, -1.0f);
         if (st->secondStep > 0.0f) {
-            func_L01_0044B920(self, &st->secondAngle, &st->secondVelocity,
+            moby_wobble(self, &st->secondAngle, &st->secondVelocity,
                               st->secondSpeed * 0.017453292f,
                               st->secondStep * 0.017453292f * 0.0166666675f, 0.00581776444f);
             if (st->update)
@@ -104,7 +106,7 @@ void func_L02_0031A438(char *self)
                 i++;
             } while (last != 1);
         }
-        func_L01_0044C1D0(self, st->entries);
+        moby_attachments_place(self, st->entries);
         break;
     }
 }

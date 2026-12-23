@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0066D938 (src/levels/shared/L39_0066D938.c) */
 typedef struct {
@@ -19,23 +20,23 @@ typedef struct {
     s32 f34;
     u8 pad38[0x18];
     u8 f50;
-} S_0066D938;
+} ControlledGuber;
 typedef struct {
     s32 pad[2];
     s32 f8;
-} G_0066D938;
-extern void func_L39_0061BA40(S_0066D938 *, s32);
-extern G_0066D938 D_001A5E50;
+} ControlGrantNetState;
+extern void guber_owned_add(ControlledGuber *, s32);
+extern ControlGrantNetState mp_network_state_us;
 
-/* If func_L39_0066AF80 accepts the arguments, stores arg1 in the entry's byte 0x50; if the entry's
- * id differs from the current id, sets it and calls func_L39_0061BA40. */
-void func_L39_0066B030(S_0066D938 *arg0, u8 arg1, u8 arg2) {
-    if (func_L39_0066AF80((Obj *)arg0, arg1, arg2) != 0) {
+/* If `guber_type7_accept_event` accepts the arguments, stores arg1 in the entry's byte 0x50; if the entry's
+ * id differs from the current id, sets it and calls `guber_owned_add`. */
+void guber_type7_gain_control_us(ControlledGuber *arg0, u8 arg1, u8 arg2) {
+    if (guber_type7_accept_event((Obj *)arg0, arg1, arg2) != 0) {
         arg0->f50 = arg1;
-        if (arg0->f34 != D_001A5E50.f8) {
-            arg0->f34 = D_001A5E50.f8;
-            arg0->f4 = D_001A5E50.f8;
-            func_L39_0061BA40(arg0, 0);
+        if (arg0->f34 != mp_network_state_us.f8) {
+            arg0->f34 = mp_network_state_us.f8;
+            arg0->f4 = mp_network_state_us.f8;
+            guber_owned_add(arg0, 0);
         }
     }
 }

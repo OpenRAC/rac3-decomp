@@ -1,17 +1,23 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d6694.h"
+#include "names/variants/levels/shared/ui/hud_bolts_tally_element.h"
 
 /* localdecomp:start func_L01_004792D8 */
-extern s32 D_L01_001D8054;
+extern s32 hud_bolts_value_pointer;
 
 /* Sets the pointer to the number the bolt HUD prints. */
-void func_L01_004792D8(s32 value_address) {
-    D_L01_001D8054 = value_address;
+void hud_bolts_set_value_pointer(s32 value_address) {
+    hud_bolts_value_pointer = value_address;
 }
 /* localdecomp:end func_L01_004792D8 */
 
 /* localdecomp:start func_L01_004792E0 */
 /* Returns the GUI element id of bolt tally 0 (0x10005) or tally 1 (0x10006). */
-s32 func_L01_004792E0(s32 tally) {
+s32 hud_bolts_tally_element(s32 tally) {
     s32 element_id = 0x10006;
     if (tally == 0) {
         element_id = 0x10005;
@@ -22,25 +28,25 @@ s32 func_L01_004792E0(s32 tally) {
 
 /* localdecomp:start func_L01_004792F8 */
 __asm__(".extern D_L01_001D805C, 4");
-extern s32 D_L01_001D805C;
-extern s32 func_L01_005169C8(s32, f32);
+extern s32 hud_bolts_text_length;
+extern s32 gui_model_set_frame(s32, f32);
 
 /* Sets the frame of the two background models of the bolt HUD to the printed digit count over 7,
    clamped to 0..1. */
-void func_L01_004792F8(void) {
+void hud_bolts_background_fit(void) {
     f32 frame;
-    if (D_L01_001D805C == 0) {
-        D_L01_001D805C = 1;
+    if (hud_bolts_text_length == 0) {
+        hud_bolts_text_length = 1;
     }
-    frame = (f32)D_L01_001D805C / 7.0f;
+    frame = (f32)hud_bolts_text_length / 7.0f;
     if (frame < 0.0f) {
         frame = 0.0f;
     }
     if (frame > 1.0f) {
         frame = 1.0f;
     }
-    func_L01_005169C8(0x10001, frame);
-    func_L01_005169C8(0x10002, frame);
+    gui_model_set_frame(0x10001, frame);
+    gui_model_set_frame(0x10002, frame);
 }
 /* localdecomp:end func_L01_004792F8 */
 
@@ -51,82 +57,82 @@ typedef struct {
     s32 fade;
     s16 reserved;
     s16 shown;       /* 0xE */
-} Tally_00479390;
+} HudBoltTally;
 /* Ps2EeAs only uses $gp for these if it knows they are small before the use. */
 __asm__(".extern D_L01_001D8050, 4");
 __asm__(".extern D_L01_001D8054, 4");
 __asm__(".extern D_L01_001D805C, 4");
-extern s32 D_L01_001D8050;
-extern s32 D_L01_001D805C;
+extern s32 hud_bolts_show_timer;
+extern s32 hud_bolts_text_length;
 /* The HUD's text buffers and tallies are small data to the compiler (one `la` each, rebuilt at
    every use); with no size hint Ps2EeAs expands that to lui/addiu. */
 extern char D_L01_001E0370[] __attribute__((section(".sdata")));
 extern char D_L01_001E0388[][24] __attribute__((section(".sdata")));
-extern char D_L01_001E03B8[] __attribute__((section(".sdata")));
-extern Tally_00479390 D_L01_001E03C0[] __attribute__((section(".sdata")));
-extern char D_L01_001D8078[];
-extern char D_L01_001D8080[];
-extern char D_L01_001D8088[];
-extern u8 D_00142660[];
-extern u8 D_001A4BE0[];
-extern void func_L01_00479738(void);
-extern void func_L01_00479AB0(void);
-extern void func_L01_004792F8(void);
-extern s32 func_L01_004792E0(s32);
-extern void func_L01_00516AA0(s32, s32, s32);
-extern s32 func_0011B2E8(char *, char *, ...);
-extern s32 func_0011B868(char *);
+extern char hud_doubler_text[] __attribute__((section(".sdata")));
+extern HudBoltTally hud_bolt_counter[] __attribute__((section(".sdata")));
+extern char hud_bolts_number_format[];
+extern char hud_bolts_gain_format[];
+extern char hud_doubler_format[];
+extern u8 player_bolts[];
+extern u8 hero[];
+extern void hud_bolts_roll(void);
+extern void hud_doubler_pulse(void);
+extern void hud_bolts_background_fit(void);
+extern s32 hud_bolts_tally_element(s32);
+extern void gui_element_set_flags(s32, s32, s32);
+extern s32 libc_sprintf(char *, char *, ...);
+extern s32 libc_strlen(char *);
 
 /* hud_bolts_draw: draws the bolt HUD with the doubler's x2: (challenge multiplier + 1)
    << bolt_multiplier_exp, shown while 2 or more. */
-void func_L01_00479390(void) {
+void hud_bolts_draw(void) {
     s32 i;
     s32 multiplier;
     u8 *game;
-    u8 *hero;
+    u8 *ratchet;
 
-    func_L01_00479738();
-    if (D_L01_001D8050 != 0) {
-        D_L01_001D8050--;
-        func_0011B2E8(D_L01_001E0370, D_L01_001D8078, *(s32 *)D_L01_001D8054);
-        D_L01_001D805C = func_0011B868(D_L01_001E0370);
+    hud_bolts_roll();
+    if (hud_bolts_show_timer != 0) {
+        hud_bolts_show_timer--;
+        libc_sprintf(D_L01_001E0370, hud_bolts_number_format, *(s32 *)hud_bolts_value_pointer);
+        hud_bolts_text_length = libc_strlen(D_L01_001E0370);
         /* the two tallies */
         for (i = 0; i < 2; i++) {
-            if (D_L01_001E03C0[i].shown != 0) {
-                func_L01_00516AA0(func_L01_004792E0(i), 1, 1);
-                if (D_L01_001E03C0[i].amount > 0) {
-                    func_0011B2E8(D_L01_001E0388[i], D_L01_001D8080, D_L01_001E03C0[i].amount);
+            if (hud_bolt_counter[i].shown != 0) {
+                gui_element_set_flags(hud_bolts_tally_element(i), 1, 1);
+                if (hud_bolt_counter[i].amount > 0) {
+                    libc_sprintf(D_L01_001E0388[i], hud_bolts_gain_format, hud_bolt_counter[i].amount);
                 } else {
-                    func_0011B2E8(D_L01_001E0388[i], D_L01_001D8078, D_L01_001E03C0[i].amount);
+                    libc_sprintf(D_L01_001E0388[i], hud_bolts_number_format, hud_bolt_counter[i].amount);
                 }
             } else {
-                func_L01_00516AA0(func_L01_004792E0(i), 1, 0);
+                gui_element_set_flags(hud_bolts_tally_element(i), 1, 0);
             }
         }
-        game = D_00142660;
-        hero = D_001A4BE0;
-        multiplier = (game[0x5A] + 1) << hero[0x28C8]; /* bolt_mult_exp */
+        game = player_bolts;
+        ratchet = hero;
+        multiplier = (game[0x5A] + 1) << ratchet[0x28C8]; /* bolt_mult_exp */
         if (multiplier < 2) {
-            func_L01_00516AA0(0x10007, 1, 0);
+            gui_element_set_flags(0x10007, 1, 0);
         } else {
-            func_L01_00479AB0();
-            func_L01_00516AA0(0x10007, 1, 1);
+            hud_doubler_pulse();
+            gui_element_set_flags(0x10007, 1, 1);
         }
-        func_0011B2E8(D_L01_001E03B8, D_L01_001D8088, multiplier);
+        libc_sprintf(hud_doubler_text, hud_doubler_format, multiplier);
     } else {
-        func_L01_00516AA0(0x10000, 1, 0);
+        gui_element_set_flags(0x10000, 1, 0);
     }
-    func_L01_004792F8();
+    hud_bolts_background_fit();
 }
 /* localdecomp:end func_L01_00479390 */
 
 /* localdecomp:start func_L01_00479558 */
 extern u8 D_L01_001D8058;
-extern s32 func_L01_00517918();
+extern s32 gui_slot_release();
 /* Stop callback of the bolt HUD screen: marks it as not built and releases root slot 5. */
-void func_L01_00479558(void) {
+void hud_bolts_stop(void) {
     D_L01_001D8058 = 0;
-    func_L01_00517918(5);
+    gui_slot_release(5);
 }
 /* localdecomp:end func_L01_00479558 */
 
@@ -140,65 +146,65 @@ __asm__(".extern D_L01_001E02F0, 8");
 __asm__(".extern D_L01_001E0310, 8");
 __asm__(".extern D_L01_001E0330, 8");
 __asm__(".extern D_L01_001E0350, 8");
-extern s32 func_L01_00479578(s32);
-extern void func_L01_00479390();
+extern s32 hud_bolts_screen(s32);
+extern void hud_bolts_draw();
 
-typedef struct { u8 b[16]; } V16_3DF9E0;
-extern void func_L01_00478BD0(s32);
-extern void func_L01_00479558(void);
-extern void func_L01_00479390(void);
-extern s32 func_003E6FA0(s32 *, s32, s32, s32, s32, s32);
-extern s32 D_L01_001E0308;
-extern s32 D_L01_001E0328;
-extern s32 D_L01_001E0348;
-extern s32 D_L01_001E0368;
-extern s32 D_L01_001E02F0[2];
-extern s32 D_L01_001E0310[2];
-extern s32 D_L01_001E0330[2];
-extern s32 D_L01_001E0350[2];
-extern V16_3DF9E0 D_L01_001D8090[];
+typedef struct { u8 b[16]; } HudWeaponScreens;
+extern void hud_bolts_start(s32);
+extern void hud_bolts_stop(void);
+extern void hud_bolts_draw(void);
+extern s32 gui_screen_init(s32 *, s32, s32, s32, s32, s32);
+extern s32 hud_bolts_screen_ready_0;
+extern s32 hud_bolts_screen_ready_1;
+extern s32 hud_bolts_screen_ready_2;
+extern s32 hud_bolts_screen_ready_3;
+extern s32 hud_bolts_screen_record_0[2];
+extern s32 hud_bolts_screen_record_1[2];
+extern s32 hud_bolts_screen_record_2[2];
+extern s32 hud_bolts_screen_record_3[2];
+extern HudWeaponScreens hud_bolts_screen_table[];
 /* Returns the bolt HUD screen record for index idx, constructing the four records with their
    start, stop and update callbacks on first use. */
-s32 func_L01_00479578(s32 index) {
-    V16_3DF9E0 screens;
-    if (D_L01_001E0308 == 0) {
-        func_003E6FA0(D_L01_001E02F0, (s32)func_L01_00478BD0, (s32)func_L01_00479558, (s32)func_L01_00479390, 0, 0);
-        D_L01_001E0308 = 1;
+s32 hud_bolts_screen(s32 index) {
+    HudWeaponScreens screens;
+    if (hud_bolts_screen_ready_0 == 0) {
+        gui_screen_init(hud_bolts_screen_record_0, (s32)hud_bolts_start, (s32)hud_bolts_stop, (s32)hud_bolts_draw, 0, 0);
+        hud_bolts_screen_ready_0 = 1;
     }
-    if (D_L01_001E0328 == 0) {
-        func_003E6FA0(D_L01_001E0310, (s32)func_L01_00478BD0, (s32)func_L01_00479558, (s32)func_L01_00479390, 0, 0);
-        D_L01_001E0328 = 1;
+    if (hud_bolts_screen_ready_1 == 0) {
+        gui_screen_init(hud_bolts_screen_record_1, (s32)hud_bolts_start, (s32)hud_bolts_stop, (s32)hud_bolts_draw, 0, 0);
+        hud_bolts_screen_ready_1 = 1;
     }
-    if (D_L01_001E0348 == 0) {
-        func_003E6FA0(D_L01_001E0330, (s32)func_L01_00478BD0, (s32)func_L01_00479558, (s32)func_L01_00479390, 0, 0);
-        D_L01_001E0348 = 1;
+    if (hud_bolts_screen_ready_2 == 0) {
+        gui_screen_init(hud_bolts_screen_record_2, (s32)hud_bolts_start, (s32)hud_bolts_stop, (s32)hud_bolts_draw, 0, 0);
+        hud_bolts_screen_ready_2 = 1;
     }
-    if (D_L01_001E0368 == 0) {
-        func_003E6FA0(D_L01_001E0350, (s32)func_L01_00478BD0, (s32)func_L01_00479558, (s32)func_L01_00479390, 0, 0);
-        D_L01_001E0368 = 1;
+    if (hud_bolts_screen_ready_3 == 0) {
+        gui_screen_init(hud_bolts_screen_record_3, (s32)hud_bolts_start, (s32)hud_bolts_stop, (s32)hud_bolts_draw, 0, 0);
+        hud_bolts_screen_ready_3 = 1;
     }
-    screens = D_L01_001D8090[0];
+    screens = hud_bolts_screen_table[0];
     return *(s32 *)(screens.b + (index << 2));
 }
 /* localdecomp:end func_L01_00479578 */
 
 /* localdecomp:start func_L01_004796B8 */
-extern u8 D_00142660[];
-extern s32 D_L01_001E03E0, D_L01_001E03E4, D_L01_001E03EC, D_L01_001E03F0;
+extern u8 player_bolts[];
+extern s32 hud_bolts_shown, hud_bolts_base, hud_bolts_active_tally, hud_bolts_falling;
 /* Resets the bolt counter: the shown and previous counts to the current bolts, nothing pending
    and both tallies empty. */
-void func_L01_004796B8(void) {
-    extern void func_L01_004792D8(s32);
+void hud_bolts_reset(void) {
+    extern void hud_bolts_set_value_pointer(s32);
     s32 i;
-    D_L01_001E03E0 = *(s32 *)D_00142660;
-    D_L01_001E03E4 = *(s32 *)D_00142660;
-    (&D_L01_001E03E4)[1] = 0;
-    func_L01_004792D8((s32)&D_L01_001E03E0);
-    D_L01_001E03F0 = 0;
-    D_L01_001E03EC = -1;
+    hud_bolts_shown = *(s32 *)player_bolts;
+    hud_bolts_base = *(s32 *)player_bolts;
+    (&hud_bolts_base)[1] = 0;
+    hud_bolts_set_value_pointer((s32)&hud_bolts_shown);
+    hud_bolts_falling = 0;
+    hud_bolts_active_tally = -1;
     for (i=0;i<2;i++) {
-        D_L01_001E03C0[i].shown = 0;
-        D_L01_001E03C0[i].amount = 0;
+        hud_bolt_counter[i].shown = 0;
+        hud_bolt_counter[i].amount = 0;
     }
 }
 /* localdecomp:end func_L01_004796B8 */
@@ -206,7 +212,7 @@ void func_L01_004796B8(void) {
 /* localdecomp:start func_L01_00479738 */
 /* Adapted from OpenRAC/rac2-decomp, UpdateBoltCounter_pal in src/pal/game/0028ACC0.c (GPL-3.0). */
 typedef struct {
-    Tally_00479390 rows[2];
+    HudBoltTally rows[2];
     s32 shown;
     s32 base;
     s32 pending;
@@ -214,35 +220,35 @@ typedef struct {
     s32 falling;
 } HudBoltCounter;
 extern HudBoltCounter bolt_counter __asm__("D_L01_001E03C0") __attribute__((section(".sdata")));
-extern s32 D_L01_001D6694;
-extern u8 D_00142660[];
-extern void func_003E54E0(s32);
+extern s32 game_mode_current;
+extern u8 player_bolts[];
+extern void hud_bolts_show(s32);
 
 /* Steps the two bolt tallies as the displayed count catches up with Ratchet's balance. */
-void func_L01_00479738(void)
+void hud_bolts_roll(void)
 {
-    Tally_00479390 *row;
+    HudBoltTally *row;
     s32 index;
     s32 falling;
     s32 previous;
     s32 delta;
 
-    func_L01_004792D8((s32)&bolt_counter.shown);
-    if (D_L01_001D6694 == 5 && *(s32 *)D_00142660 < bolt_counter.shown) {
-        func_L01_004796B8();
+    hud_bolts_set_value_pointer((s32)&bolt_counter.shown);
+    if (game_mode_current == 5 && *(s32 *)player_bolts < bolt_counter.shown) {
+        hud_bolts_reset();
     } else {
         falling = bolt_counter.falling;
-        if (!falling && bolt_counter.active == -1 && *(s32 *)D_00142660 < bolt_counter.shown) {
+        if (!falling && bolt_counter.active == -1 && *(s32 *)player_bolts < bolt_counter.shown) {
             index = bolt_counter.rows[0].shown != 0;
             row = &bolt_counter.rows[index];
             falling = 1;
             row->shown = falling;
             row->timer = 0;
             row->fade = 0;
-            row->amount = bolt_counter.shown - *(s32 *)D_00142660;
+            row->amount = bolt_counter.shown - *(s32 *)player_bolts;
             bolt_counter.active = index;
             bolt_counter.falling = falling;
-        } else if (!falling && bolt_counter.active == -1 && bolt_counter.shown + bolt_counter.pending < *(s32 *)D_00142660) {
+        } else if (!falling && bolt_counter.active == -1 && bolt_counter.shown + bolt_counter.pending < *(s32 *)player_bolts) {
             index = bolt_counter.rows[0].shown != 0;
             row = &bolt_counter.rows[index];
             row->shown = 1;
@@ -259,7 +265,7 @@ void func_L01_00479738(void)
         if (row->shown != 3) {
             previous = row->amount;
             if (previous >= 0) {
-                row->amount = *(s32 *)D_00142660 - bolt_counter.shown + bolt_counter.pending;
+                row->amount = *(s32 *)player_bolts - bolt_counter.shown + bolt_counter.pending;
                 if (row->amount != previous)
                     row->timer = 0;
             }
@@ -274,7 +280,7 @@ void func_L01_00479738(void)
         }
     }
     if (index != -1 || bolt_counter.rows[0].shown == 3 || bolt_counter.rows[1].shown == 3)
-        func_003E54E0(150);
+        hud_bolts_show(150);
     for (index = 0; index < 2; index++) {
         row = &bolt_counter.rows[index];
         switch (row->shown) {
@@ -309,98 +315,98 @@ LINKER_REMNANT("asm/levels", func_L01_00479AA8);
 /* Ps2EeAs only uses $gp for these if it knows they are small before the use. */
 __asm__(".extern D_L01_001D8060, 4");
 __asm__(".extern D_L01_001D8068, 4");
-extern f32 D_L01_001D8060; /* the x2's scale */
-extern s32 D_L01_001D8068; /* the x2's red; green and blue follow it */
-extern void func_L01_005170B8_00479AB0(s32, u32);
-extern void func_L01_00517538(s32, f32, f32);
+extern f32 hud_doubler_scale; /* the x2's scale */
+extern s32 hud_doubler_red; /* the x2's red; green and blue follow it */
+extern void gui_element_set_colour(s32, u32);
+extern void gui_element_set_size(s32, f32, f32);
 
 /* hud_doubler_pulse: the doubler's x2 pulses each beep (the hero's timer at 0x230): green and blue
    up 30 and the scale up 0.1 a frame, down, then up again, then back to the base colour and 1.5.
    Green and blue are reached as the words after red: as their own globals they are small data,
    which reorg puts in the branch delay slots (where Ps2EeAs makes them $gp stores). */
-void func_L01_00479AB0(void)
+void hud_doubler_pulse(void)
 {
     u32 base = 0x70000000;
-    u32 colour = (((&D_L01_001D8068)[2] << 16) | (((&D_L01_001D8068)[1] << 8) | base)) | D_L01_001D8068;
-    u8 *hero = D_001A4BE0;
-    s32 timer = *(s32 *)(hero + 0x230);
+    u32 colour = (((&hud_doubler_red)[2] << 16) | (((&hud_doubler_red)[1] << 8) | base)) | hud_doubler_red;
+    u8 *ratchet = hero;
+    s32 timer = *(s32 *)(ratchet + 0x230);
 
     if (timer != 0) {
         if (timer < 4) {
-            D_L01_001D8060 -= 0.3f;
-        } else if (*(s32 *)(hero + 0x230) == 51) {
-            (&D_L01_001D8068)[1] += 30;
-            (&D_L01_001D8068)[2] += 30;
-            D_L01_001D8060 += 0.1f;
-        } else if (*(s32 *)(hero + 0x230) >= 46 && *(s32 *)(hero + 0x230) < 51) {
-            (&D_L01_001D8068)[1] -= 30;
-            (&D_L01_001D8068)[2] -= 30;
-            D_L01_001D8060 -= 0.1f;
-        } else if (*(s32 *)(hero + 0x230) >= 43 && *(s32 *)(hero + 0x230) < 46) {
-            (&D_L01_001D8068)[1] += 30;
-            (&D_L01_001D8068)[2] += 30;
-            D_L01_001D8060 += 0.1f;
-        } else if (*(s32 *)(hero + 0x230) == 101) {
-            (&D_L01_001D8068)[1] += 30;
-            (&D_L01_001D8068)[2] += 30;
-            D_L01_001D8060 += 0.1f;
-        } else if (*(s32 *)(hero + 0x230) >= 96 && *(s32 *)(hero + 0x230) < 101) {
-            (&D_L01_001D8068)[1] -= 30;
-            (&D_L01_001D8068)[2] -= 30;
-            D_L01_001D8060 -= 0.1f;
-        } else if (*(s32 *)(hero + 0x230) >= 93 && *(s32 *)(hero + 0x230) < 96) {
-            (&D_L01_001D8068)[1] += 30;
-            (&D_L01_001D8068)[2] += 30;
-            D_L01_001D8060 += 0.1f;
-        } else if (*(s32 *)(hero + 0x230) == 151) {
-            (&D_L01_001D8068)[1] += 30;
-            (&D_L01_001D8068)[2] += 30;
-            D_L01_001D8060 += 0.1f;
-        } else if (*(s32 *)(hero + 0x230) >= 146 && *(s32 *)(hero + 0x230) < 151) {
-            (&D_L01_001D8068)[1] -= 30;
-            (&D_L01_001D8068)[2] -= 30;
-            D_L01_001D8060 -= 0.1f;
-        } else if (*(s32 *)(hero + 0x230) >= 143 && *(s32 *)(hero + 0x230) < 146) {
-            (&D_L01_001D8068)[1] += 30;
-            (&D_L01_001D8068)[2] += 30;
-            D_L01_001D8060 += 0.1f;
-        } else if (*(s32 *)(hero + 0x230) == 201) {
-            (&D_L01_001D8068)[1] += 30;
-            (&D_L01_001D8068)[2] += 30;
-            D_L01_001D8060 += 0.1f;
-        } else if (*(s32 *)(hero + 0x230) >= 196 && *(s32 *)(hero + 0x230) < 201) {
-            (&D_L01_001D8068)[1] -= 30;
-            (&D_L01_001D8068)[2] -= 30;
-            D_L01_001D8060 -= 0.1f;
-        } else if (*(s32 *)(hero + 0x230) >= 193 && *(s32 *)(hero + 0x230) < 196) {
-            (&D_L01_001D8068)[1] += 30;
-            (&D_L01_001D8068)[2] += 30;
-            D_L01_001D8060 += 0.1f;
-        } else if (*(s32 *)(hero + 0x230) == 251) {
-            (&D_L01_001D8068)[1] += 30;
-            (&D_L01_001D8068)[2] += 30;
-            D_L01_001D8060 += 0.1f;
-        } else if (*(s32 *)(hero + 0x230) >= 246 && *(s32 *)(hero + 0x230) < 251) {
-            (&D_L01_001D8068)[1] -= 30;
-            (&D_L01_001D8068)[2] -= 30;
-            D_L01_001D8060 -= 0.1f;
-        } else if (*(s32 *)(hero + 0x230) >= 243 && *(s32 *)(hero + 0x230) < 246) {
-            (&D_L01_001D8068)[1] += 30;
-            (&D_L01_001D8068)[2] += 30;
-            D_L01_001D8060 += 0.1f;
+            hud_doubler_scale -= 0.3f;
+        } else if (*(s32 *)(ratchet + 0x230) == 51) {
+            (&hud_doubler_red)[1] += 30;
+            (&hud_doubler_red)[2] += 30;
+            hud_doubler_scale += 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) >= 46 && *(s32 *)(ratchet + 0x230) < 51) {
+            (&hud_doubler_red)[1] -= 30;
+            (&hud_doubler_red)[2] -= 30;
+            hud_doubler_scale -= 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) >= 43 && *(s32 *)(ratchet + 0x230) < 46) {
+            (&hud_doubler_red)[1] += 30;
+            (&hud_doubler_red)[2] += 30;
+            hud_doubler_scale += 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) == 101) {
+            (&hud_doubler_red)[1] += 30;
+            (&hud_doubler_red)[2] += 30;
+            hud_doubler_scale += 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) >= 96 && *(s32 *)(ratchet + 0x230) < 101) {
+            (&hud_doubler_red)[1] -= 30;
+            (&hud_doubler_red)[2] -= 30;
+            hud_doubler_scale -= 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) >= 93 && *(s32 *)(ratchet + 0x230) < 96) {
+            (&hud_doubler_red)[1] += 30;
+            (&hud_doubler_red)[2] += 30;
+            hud_doubler_scale += 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) == 151) {
+            (&hud_doubler_red)[1] += 30;
+            (&hud_doubler_red)[2] += 30;
+            hud_doubler_scale += 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) >= 146 && *(s32 *)(ratchet + 0x230) < 151) {
+            (&hud_doubler_red)[1] -= 30;
+            (&hud_doubler_red)[2] -= 30;
+            hud_doubler_scale -= 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) >= 143 && *(s32 *)(ratchet + 0x230) < 146) {
+            (&hud_doubler_red)[1] += 30;
+            (&hud_doubler_red)[2] += 30;
+            hud_doubler_scale += 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) == 201) {
+            (&hud_doubler_red)[1] += 30;
+            (&hud_doubler_red)[2] += 30;
+            hud_doubler_scale += 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) >= 196 && *(s32 *)(ratchet + 0x230) < 201) {
+            (&hud_doubler_red)[1] -= 30;
+            (&hud_doubler_red)[2] -= 30;
+            hud_doubler_scale -= 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) >= 193 && *(s32 *)(ratchet + 0x230) < 196) {
+            (&hud_doubler_red)[1] += 30;
+            (&hud_doubler_red)[2] += 30;
+            hud_doubler_scale += 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) == 251) {
+            (&hud_doubler_red)[1] += 30;
+            (&hud_doubler_red)[2] += 30;
+            hud_doubler_scale += 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) >= 246 && *(s32 *)(ratchet + 0x230) < 251) {
+            (&hud_doubler_red)[1] -= 30;
+            (&hud_doubler_red)[2] -= 30;
+            hud_doubler_scale -= 0.1f;
+        } else if (*(s32 *)(ratchet + 0x230) >= 243 && *(s32 *)(ratchet + 0x230) < 246) {
+            (&hud_doubler_red)[1] += 30;
+            (&hud_doubler_red)[2] += 30;
+            hud_doubler_scale += 0.1f;
         } else {
-            D_L01_001D8068 = 0xFF;
-            (&D_L01_001D8068)[1] = 0xD5;
-            (&D_L01_001D8068)[2] = 0x7F;
-            D_L01_001D8060 = 1.5f;
+            hud_doubler_red = 0xFF;
+            (&hud_doubler_red)[1] = 0xD5;
+            (&hud_doubler_red)[2] = 0x7F;
+            hud_doubler_scale = 1.5f;
         }
     } else {
-        D_L01_001D8068 = 0xFF;
-        (&D_L01_001D8068)[1] = 0xD5;
-        (&D_L01_001D8068)[2] = 0x7F;
-        D_L01_001D8060 = 1.5f;
+        hud_doubler_red = 0xFF;
+        (&hud_doubler_red)[1] = 0xD5;
+        (&hud_doubler_red)[2] = 0x7F;
+        hud_doubler_scale = 1.5f;
     }
-    func_L01_005170B8_00479AB0(0x10007, colour);
-    func_L01_00517538(0x10007, D_L01_001D8060, D_L01_001D8060);
+    gui_element_set_colour(0x10007, colour);
+    gui_element_set_size(0x10007, hud_doubler_scale, hud_doubler_scale);
 }
 /* localdecomp:end func_L01_00479AB0 */

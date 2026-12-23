@@ -8,12 +8,12 @@ extern void func_0011FEF8(s32);
 typedef struct {
     u8 pad0[0x1D4];
     u32 *handlerTable;
-} SignalStorage_11B0F8;
+} SignalTableContext;
 extern void *malloc_r();
 
 /* signal_init_table: Allocate 32 signal handler slots in context on first use. Zero means
  * default handling. Return zero or -1 if allocation fails. */
-s32 signal_init_table(SignalStorage_11B0F8 *context)
+s32 signal_init_table(SignalTableContext *context)
 {
     s32 index;
     u32 *slot;
@@ -38,7 +38,7 @@ typedef struct {
     s32 error;
     u8 pad4[0x1D0];
     SigFn_11B168 *handlers;
-} SignalContext_11B168;
+} RaiseContext;
 extern s32 signal_init_table();
 extern s32 getpid_r(void *);
 extern s32 kill_r(s32 *, s32, s32);
@@ -46,14 +46,14 @@ extern s32 kill_r(s32 *, s32, s32);
  * result for default handling, -1 on setup failure or invalid number, and one for the error
  * sentinel. */
 s32 raise_r(void *state, s32 signalNumber) {
-    SignalContext_11B168 *context = state;
+    RaiseContext *context = state;
     SigFn_11B168 handler;
     if (signalNumber < 0 || signalNumber >= 32) {
         context->error = 22;
         return -1;
     }
     if (context->handlers == 0) {
-        if (signal_init_table((SignalStorage_11B0F8 *)context)) {
+        if (signal_init_table((SignalTableContext *)context)) {
             return -1;
         }
     }

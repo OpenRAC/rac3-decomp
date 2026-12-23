@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006C1730 (src/levels/39_multiplayer_menu/L39_006C1730.c) */
 /* localdecomp:start func_L39_006BEC18 */
@@ -108,46 +110,46 @@ typedef struct S_006C1730_O {
 } S_006C1730_O;
 
 extern S_006C1730_G *D_L39_00247A74_006BEC18;
-extern S_006C1730_P *D_L39_002417C0;
-extern S_006C1730_X *D_L39_0024D860;
+extern S_006C1730_P *mp_match_settings_ptr_us;
+extern S_006C1730_X *mp_lobby_context_us;
 extern S_006C1730_G *D_001DC1E4_sda;
-extern S_006C1730_D D_001A5E50;
-extern s32 D_001A5E58[];
-extern u8 D_L39_002496A0[];
+extern S_006C1730_D mp_network_state_us;
+extern s32 net_client_index_us[];
+extern u8 mp_staging_empty_text_us[];
 
-extern void func_L39_006BF598(void *);
-extern s32 func_L39_006C0C60(void *, s32, s32, s32);
-extern void func_L39_006C0F90(void *);
-extern void func_L39_006C0128(void *);
-extern void func_L39_006C0B58(void *);
-extern s32 func_L39_006C1590(void *);
-extern s32 func_L39_006C0588(void *);
-extern void func_L39_006C1930(void *);
-extern s32 func_L39_00685798(s32, s32, s32);
-extern s32 func_L39_006C1AB0(void *, s32, s32 *);
-extern s32 func_L39_006C1BD8(void *, s32);
-extern void func_L39_006C1848(void *, s32);
+extern void mp_staging_fill_rows_us(void *);
+extern s32 mp_staging_leave(void *, s32, s32, s32);
+extern void mp_staging_refresh_match_us(void *);
+extern void mp_staging_update_actions_us(void *);
+extern void mp_staging_update_skill_us(void *);
+extern s32 mp_staging_check_clan_us(void *);
+extern s32 mp_staging_update_ready_us(void *);
+extern void mp_staging_start_match_us(void *);
+extern s32 level_sound_play_now(s32, s32, s32);
+extern s32 mp_staging_local_player_us(void *, s32, s32 *);
+extern s32 mp_staging_row_to_slot(void *, s32);
+extern void mp_staging_request_team_change_us(void *, s32);
 extern s32 func_0037DF98(s32);
-extern s32 func_L39_00684D80(void *, s32, s32, s32);
-extern s32 func_L39_006847C8(void *, s32, s32, s32, s32, f32);
-extern void func_L39_006848D0(void *, void *, s32, s32);
-extern void func_L39_00688750(void *, s32, s32);
-extern void func_L39_006C0DC8(void *, s32, s32);
-extern void func_L39_006C17F0(void *, s32, s32);
-extern s32 func_L39_006C1C70(void *, s32);
-extern s32 func_L39_006C9748(s32, s32);
-extern void func_L39_006C97B8(s32, void *, s32);
-extern s32 func_L39_00688350(void *, s32);
-extern void func_L39_00687358(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-extern void func_L39_00684B20(void *, s32, s32, s32, u8, s32, s32, u8 *, u8, u8, u8, u8, s32);
-extern void func_L01_00445110(s32 *, s32, s32);
+extern s32 mp_menu_two_choice_popup(void *, s32, s32, s32);
+extern s32 mp_menu_message_box(void *, s32, s32, s32, s32, f32);
+extern void mp_menu_run_invite_screen(void *, void *, s32, s32);
+extern void mp_menu_select_item_us(void *, s32, s32);
+extern void mp_staging_edit_player(void *, s32, s32);
+extern void mp_staging_request_slot_change_us(void *, s32, s32);
+extern s32 mp_staging_local_row_us(void *, s32);
+extern s32 mp_game_settings_extract_option(s32, s32);
+extern void mp_game_settings_insert_option(s32, void *, s32);
+extern s32 mp_menu_input(void *, s32);
+extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+extern void mp_menu_run_ctf_options(void *, s32, s32, s32, u8, s32, s32, u8 *, u8, u8, u8, u8, s32);
+extern void int_approach(s32 *, s32, s32);
 extern void func_0019CC50(s32, s32);
 extern s32 func_00120048(char *, char *, ...);
 extern void func_0019B728(s32);
 extern void func_00199B60(void);
 
 
-s32 func_L39_006BEC18(S_006C1730_O *obj, s32 arg1) {
+s32 mp_staging_input_us(S_006C1730_O *obj, s32 arg1) {
     s32 ent;
     S_006C1730_G *ctx;
     S_006C1730_G *g;
@@ -183,12 +185,12 @@ s32 func_L39_006BEC18(S_006C1730_O *obj, s32 arg1) {
         ent = 0;
     }
     if (ent != 0) {
-        func_L39_006BF598(obj);
+        mp_staging_fill_rows_us(obj);
         return 1;
     }
-    if (D_001A5E50.b169 != 0 || D_001A5E50.w2EC != 0) {
-        func_L39_006C0C60(obj, 1, 0, -1);
-        D_001A5E50.b169 = 0;
+    if (mp_network_state_us.b169 != 0 || mp_network_state_us.w2EC != 0) {
+        mp_staging_leave(obj, 1, 0, -1);
+        mp_network_state_us.b169 = 0;
         return 1;
     }
     if (arg1 != 0) {
@@ -196,45 +198,45 @@ s32 func_L39_006BEC18(S_006C1730_O *obj, s32 arg1) {
     } else {
         obj->w2BC = obj->w2BC + 1;
     }
-    func_L39_006C0F90(obj);
-    func_L39_006C0128(obj);
-    func_L39_006BF598(obj);
-    func_L39_006C0B58(obj);
-    if (func_L39_006C1590(obj) != 0) {
+    mp_staging_refresh_match_us(obj);
+    mp_staging_update_actions_us(obj);
+    mp_staging_fill_rows_us(obj);
+    mp_staging_update_skill_us(obj);
+    if (mp_staging_check_clan_us(obj) != 0) {
         return 1;
     }
-    if (D_L39_002417C0 != 0) {
-        if (D_L39_002417C0->hF0[0] < 7 && func_L39_006C0588(obj) != 0) {
+    if (mp_match_settings_ptr_us != 0) {
+        if (mp_match_settings_ptr_us->hF0[0] < 7 && mp_staging_update_ready_us(obj) != 0) {
             return 1;
         }
-        if (D_L39_002417C0->hF0[0] >= 7
-            && (D_001A5E50.w128 + 0x1388 < D_L39_002417C0->w174
-                || (D_L39_002417C0->hF0[0] >= 7 && D_001A5E50.w128 >= D_L39_002417C0->w174))) {
-            func_L39_006C1930(obj);
+        if (mp_match_settings_ptr_us->hF0[0] >= 7
+            && (mp_network_state_us.w128 + 0x1388 < mp_match_settings_ptr_us->w174
+                || (mp_match_settings_ptr_us->hF0[0] >= 7 && mp_network_state_us.w128 >= mp_match_settings_ptr_us->w174))) {
+            mp_staging_start_match_us(obj);
             return 1;
         }
         for (k = 0; k < 8; k++) {
-            if (D_L39_002417C0->hE0[k] == D_001A5E58[0] && D_L39_002417C0->hF0[k] == 5) {
-                func_L39_006C0C60(obj, 1, 0, 0x1600);
+            if (mp_match_settings_ptr_us->hE0[k] == net_client_index_us[0] && mp_match_settings_ptr_us->hF0[k] == 5) {
+                mp_staging_leave(obj, 1, 0, 0x1600);
                 return 1;
             }
         }
     }
-    q = D_L39_0024D860->w40;
+    q = mp_lobby_context_us->w40;
     t = 0;
     if (q->b0 != 0 && q->w4 >= 0) {
         t = &q->items[q->w4];
     }
     do {
         if (t != 0) {
-            if (D_L39_002417C0 != 0) {
+            if (mp_match_settings_ptr_us != 0) {
                 for (i = 0; i < 8; i++) {
-                    h = D_L39_002417C0->hE0[i];
+                    h = mp_match_settings_ptr_us->hE0[i];
                     if (h >= 0) {
                         func_0019CC50(h, 0);
                         do {
                             for (j = 0; j < t->w4; j++) {
-                                if (D_L39_002417C0->w150[i] == t->w8[j]->w1C) {
+                                if (mp_match_settings_ptr_us->w150[i] == t->w8[j]->w1C) {
                                     func_0019CC50(h, 1);
                                     break;
                                 }
@@ -245,60 +247,60 @@ s32 func_L39_006BEC18(S_006C1730_O *obj, s32 arg1) {
             }
         }
     } while (0);
-    if (D_L39_002417C0 != 0) {
-        if (D_L39_002417C0->hF0[0] >= 7) {
+    if (mp_match_settings_ptr_us != 0) {
+        if (mp_match_settings_ptr_us->hF0[0] >= 7) {
             return 1;
         }
     }
-    if (arg1 == 7 && D_L39_002417C0 != 0) {
-        func_L39_00685798(4, 0, 0);
+    if (arg1 == 7 && mp_match_settings_ptr_us != 0) {
+        level_sound_play_now(4, 0, 0);
         idx = obj->w290 - 15;
         if ((u32)idx < 0x28 && obj->w2B8 == 0) {
-            func_L39_006C1AB0(obj, idx, &loc);
-            n = func_L39_006C1BD8(obj, idx);
-            if (D_001A5E50.b168 != 0 && n >= 0 && loc < 0) {
+            mp_staging_local_player_us(obj, idx, &loc);
+            n = mp_staging_row_to_slot(obj, idx);
+            if (mp_network_state_us.b168 != 0 && n >= 0 && loc < 0) {
                 ctx = D_001DC1E4_sda;
                 if (obj->w2E0 == 2) {
                     if (obj->b2E5 == 0) {
                         r = 1;
                     } else {
                         ctx = D_L39_00247A74_006BEC18;
-                        r = func_L39_00684D80(ctx, func_0037DF98(0x16CB), func_0037DF98(0x15FE), 0);
+                        r = mp_menu_two_choice_popup(ctx, func_0037DF98(0x16CB), func_0037DF98(0x15FE), 0);
                     }
                 } else {
-                    r = func_L39_00684D80(ctx, func_0037DF98(0x16CB), func_0037DF98(0x15FE), 0);
+                    r = mp_menu_two_choice_popup(ctx, func_0037DF98(0x16CB), func_0037DF98(0x15FE), 0);
                 }
                 if (r == 0) {
-                    func_L39_006C1848(obj, idx);
+                    mp_staging_request_team_change_us(obj, idx);
                     g2 = D_L39_00247A74_006BEC18;
-                    func_L39_006847C8(g2, func_0037DF98(0x1720), (s32)D_L39_002496A0, 4, 0, 0.6f);
+                    mp_menu_message_box(g2, func_0037DF98(0x1720), (s32)mp_staging_empty_text_us, 4, 0, 0.6f);
                     return 1;
                 }
                 if (r == 1) {
-                    func_00120048(buf, (char *)func_0037DF98(0x15FF), D_L39_002417C0->name[n]);
+                    func_00120048(buf, (char *)func_0037DF98(0x15FF), mp_match_settings_ptr_us->name[n]);
                     g2 = D_L39_00247A74_006BEC18;
-                    if (func_L39_006847C8(g2, (s32)buf, func_0037DF98(0x1031), 3, 0, 0.6f) == 1) {
-                        D_L39_002417C0->hF0[n] = 5;
+                    if (mp_menu_message_box(g2, (s32)buf, func_0037DF98(0x1031), 3, 0, 0.6f) == 1) {
+                        mp_match_settings_ptr_us->hF0[n] = 5;
                     }
                 }
                 return 1;
-            } else if (D_001A5E50.b168 != 0 && n < 0) {
-                if (idx - D_001A5E50.w130 >= D_001A5E50.w138) {
-                    func_L01_00445110(&D_001A5E50.w13C, 0, 1);
+            } else if (mp_network_state_us.b168 != 0 && n < 0) {
+                if (idx - mp_network_state_us.w130 >= mp_network_state_us.w138) {
+                    int_approach(&mp_network_state_us.w13C, 0, 1);
                 } else {
-                    func_L01_00445110(&D_001A5E50.w138, 0, 1);
+                    int_approach(&mp_network_state_us.w138, 0, 1);
                 }
-                if (idx >= D_001A5E50.w130 + D_001A5E50.w138 + D_001A5E50.w13C) {
-                    func_L39_00688750(obj, obj->w290 - 1, 0);
+                if (idx >= mp_network_state_us.w130 + mp_network_state_us.w138 + mp_network_state_us.w13C) {
+                    mp_menu_select_item_us(obj, obj->w290 - 1, 0);
                 }
-            } else if (n >= 0 && loc >= 0 && D_L39_002417C0->hF0[0] < 7) {
-                if (D_L39_002417C0->hF0[n] == 0) {
-                    func_L39_006C0DC8(obj, idx, 1);
+            } else if (n >= 0 && loc >= 0 && mp_match_settings_ptr_us->hF0[0] < 7) {
+                if (mp_match_settings_ptr_us->hF0[n] == 0) {
+                    mp_staging_edit_player(obj, idx, 1);
                     return 1;
-                } else if (D_L39_002417C0->hF0[n] == 6) {
-                    if (D_001A5E50.b168 != 0) {
-                        D_L39_002417C0->hF0[n] = 0;
-                        func_L39_006C0DC8(obj, idx, 1);
+                } else if (mp_match_settings_ptr_us->hF0[n] == 6) {
+                    if (mp_network_state_us.b168 != 0) {
+                        mp_match_settings_ptr_us->hF0[n] = 0;
+                        mp_staging_edit_player(obj, idx, 1);
                         return 1;
                     }
                     if (loc == 0) {
@@ -306,43 +308,43 @@ s32 func_L39_006BEC18(S_006C1730_O *obj, s32 arg1) {
                     } else {
                         v = 3;
                     }
-                    func_L39_006C17F0(obj, v, loc);
+                    mp_staging_request_slot_change_us(obj, v, loc);
                 }
                 return 1;
             }
         }
         if (obj->w290 == 3 && obj->w2B8 == 0) {
-            kk = func_L39_006C1C70(obj, 0);
+            kk = mp_staging_local_row_us(obj, 0);
             if (kk >= 0) {
-                mm = func_L39_006C1BD8(obj, kk);
-                if (D_001A5E50.b168 != 0 && mm >= 0) {
-                    D_L39_002417C0->hF0[mm] = 0;
+                mm = mp_staging_row_to_slot(obj, kk);
+                if (mp_network_state_us.b168 != 0 && mm >= 0) {
+                    mp_match_settings_ptr_us->hF0[mm] = 0;
                 }
-                if (D_L39_002417C0->hF0[mm] == 0 && mm >= 0) {
-                    func_L39_006848D0(D_L39_00247A74_006BEC18, D_L39_002496A0, 3, (u32)(obj->w2CC - 1) < 2);
+                if (mp_match_settings_ptr_us->hF0[mm] == 0 && mm >= 0) {
+                    mp_menu_run_invite_screen(D_L39_00247A74_006BEC18, mp_staging_empty_text_us, 3, (u32)(obj->w2CC - 1) < 2);
                     return 1;
                 } else {
-                    func_L39_006C17F0(obj, 4, 0);
+                    mp_staging_request_slot_change_us(obj, 4, 0);
                     return 1;
                 }
             }
         }
         if (obj->w290 == 5) {
             S_006C1730_G *g3 = D_L39_00247A74_006BEC18;
-            func_L39_00684B20(g3, obj->w2E0, obj->w2D4, obj->w2E8, obj->b2E4, obj->w2EC, obj->w2F0, obj->f2D8,
+            mp_menu_run_ctf_options(g3, obj->w2E0, obj->w2D4, obj->w2E8, obj->b2E4, obj->w2EC, obj->w2F0, obj->f2D8,
                               obj->b300, obj->b301, obj->b302, obj->b303, obj->b2E5);
             return 1;
         }
-        if (obj->w290 == 4 && D_001A5E50.b168 != 0) {
+        if (obj->w290 == 4 && mp_network_state_us.b168 != 0) {
             if (obj->b2A8 == 0) {
                 return 1;
             }
-            w = func_L39_006C9748(3, D_001A5E50.w5F4);
+            w = mp_game_settings_extract_option(3, mp_network_state_us.w5F4);
             if (w < 8) {
-                func_L39_006C97B8(3, &D_001A5E50.w5F4, w + 8);
+                mp_game_settings_insert_option(3, &mp_network_state_us.w5F4, w + 8);
             }
-            D_L39_002417C0->hF0[0] = 7;
-            D_L39_002417C0->w174 = D_001A5E50.w128 + 0xFA0;
+            mp_match_settings_ptr_us->hF0[0] = 7;
+            mp_match_settings_ptr_us->w174 = mp_network_state_us.w128 + 0xFA0;
             func_0019B728(2);
             func_00199B60();
             return 1;
@@ -350,16 +352,16 @@ s32 func_L39_006BEC18(S_006C1730_O *obj, s32 arg1) {
     }
     if (arg1 == 8) {
         S_006C1730_G *g3 = D_L39_00247A74_006BEC18;
-        func_L39_00684B20(g3, obj->w2E0, obj->w2D4, obj->w2E8, obj->b2E4, obj->w2EC, obj->w2F0, obj->f2D8,
+        mp_menu_run_ctf_options(g3, obj->w2E0, obj->w2D4, obj->w2E8, obj->b2E4, obj->w2EC, obj->w2F0, obj->f2D8,
                           obj->b300, obj->b301, obj->b302, obj->b303, obj->b2E5);
         return 1;
     }
     if (arg1 == 5) {
-        func_L39_00685798(0x17, 0, 0);
-        func_L39_006C0C60(obj, 0, 1, -1);
+        level_sound_play_now(0x17, 0, 0);
+        mp_staging_leave(obj, 0, 1, -1);
         return 1;
     }
-    if (func_L39_00688350(obj, arg1) != 0) {
+    if (mp_menu_input(obj, arg1) != 0) {
         return 1;
     }
     if ((u32)(obj->w290 - 15) < 0x28) {
@@ -378,7 +380,7 @@ s32 func_L39_006BEC18(S_006C1730_O *obj, s32 arg1) {
         if (obj->w290 != last) {
             flags |= 2;
         }
-        func_L39_00687358(obj, flags, 3, 3, 0.5f, fl, 0.805f, 0.035f, 0.041f, 1.0f);
+        mp_menu_highlight_set(obj, flags, 3, 3, 0.5f, fl, 0.805f, 0.035f, 0.041f, 1.0f);
     } else {
         obj->e[obj->w290]->vt->f30(obj->e[obj->w290], &un, &fl);
         first = -1;
@@ -395,7 +397,7 @@ s32 func_L39_006BEC18(S_006C1730_O *obj, s32 arg1) {
         if (obj->w290 != last) {
             flags2 |= 2;
         }
-        func_L39_00687358(obj, flags2, 3, 3, 0.287f, fl, 0.38f, 0.035f, 0.041f, 1.0f);
+        mp_menu_highlight_set(obj, flags2, 3, 3, 0.287f, fl, 0.38f, 0.035f, 0.041f, 1.0f);
     }
     return 0;
 }

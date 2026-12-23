@@ -1,4 +1,11 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d6694.h"
+#include "names/levels/single/d_l01_001dfb40.h"
+#include "names/variants/levels/shared/gameplay/challenge_mode_active.h"
 
 typedef struct {
     s32 f0;
@@ -9,22 +16,22 @@ typedef struct {
 } S_0041A528;
 
 /* localdecomp:start func_L01_0041A4C0 */
-extern s32 D_L01_001D6674;
+extern s32 level_exit_requested;
 
-/* Returns whether D_L01_001D6674 is nonzero. */
+/* Returns whether `level_exit_requested` is nonzero. */
 s32 func_L01_0041A4C0(void) {
-    return D_L01_001D6674 != 0;
+    return level_exit_requested != 0;
 }
 /* localdecomp:end func_L01_0041A4C0 */
 
 LINKER_REMNANT("asm/levels", func_L01_0041A4D0);
 
 /* localdecomp:start func_L01_0041A4F0 */
-extern u8 D_00142692[];
+extern u8 challenge_mode[];
 
 /* Returns whether challenge mode is active. */
-s32 func_L01_0041A4F0(void) {
-    return D_00142692[0] != 0;
+s32 challenge_mode_active(void) {
+    return challenge_mode[0] != 0;
 }
 /* localdecomp:end func_L01_0041A4F0 */
 
@@ -43,37 +50,37 @@ LINKER_REMNANT("asm/levels", func_L01_0041A510);
 
 /* localdecomp:start func_L01_0041A518 */
 /* Returns whether a level number is one of the Vid-Comic levels, 30 to 36. */
-s32 func_L01_0041A518(s32 level) {
+s32 is_vidcomic_level(s32 level) {
     return (u32)(level - 30) < 7;
 }
 /* localdecomp:end func_L01_0041A518 */
 
 /* localdecomp:start func_L01_0041A528 */
-extern S_0041A528 D_L01_002E5F30_0041A528;
+extern S_0041A528 help_state_0041A528;
 
 /* Dismisses the current help message: sends an opening or open one into its closing state at the
    matching point, and drops a queued request when none is up. */
-void func_L01_0041A528(void) {
-    switch (D_L01_002E5F30_0041A528.f0) {
+void dismiss_help(void) {
+    switch (help_state_0041A528.f0) {
     case 0:
-        D_L01_002E5F30_0041A528.f24 = -1;
+        help_state_0041A528.f24 = -1;
         return;
     case 1:
     case 2:
-        D_L01_002E5F30_0041A528.f0 = 7;
-        D_L01_002E5F30_0041A528.f4 = 0;
+        help_state_0041A528.f0 = 7;
+        help_state_0041A528.f4 = 0;
         return;
     case 3:
-        D_L01_002E5F30_0041A528.f0 = 7;
-        D_L01_002E5F30_0041A528.f4 = 0;
+        help_state_0041A528.f0 = 7;
+        help_state_0041A528.f4 = 0;
         return;
     case 4:
-        D_L01_002E5F30_0041A528.f0 = 6;
-        D_L01_002E5F30_0041A528.f4 = 4 - D_L01_002E5F30_0041A528.f4;
+        help_state_0041A528.f0 = 6;
+        help_state_0041A528.f4 = 4 - help_state_0041A528.f4;
         return;
     case 5:
-        D_L01_002E5F30_0041A528.f0 = 6;
-        D_L01_002E5F30_0041A528.f4 = 0;
+        help_state_0041A528.f0 = 6;
+        help_state_0041A528.f4 = 0;
         return;
     case 7:
         return;
@@ -90,7 +97,7 @@ typedef struct {
     u8 pad2[20];
     s32 f40;
     s32 f44;
-} S_00417F60;
+} HelpState;
 
 typedef struct {
     u8 pad[36];
@@ -99,41 +106,41 @@ typedef struct {
     s32 f6C;
     u8 pad3[36];
     s32 f94;
-} P_00417F60;
+} MusicState;
 
 typedef struct {
     u16 h0;
     u8 pad[6];
     u32 x8;
-} T_00417F60;
+} HelpSlot;
 
-extern S_00417F60 D_L01_002E5F30;
-extern P_00417F60 D_001CCFD0;
-extern T_00417F60 D_001A7E18[];
-extern s32 D_L01_001D6694;
-extern s32 D_L01_001DFB40;
-extern void func_L01_0041BD48(s32);
+extern HelpState help_state;
+extern MusicState sound_stream_state;
+extern HelpSlot help_slots[];
+extern s32 game_mode_current;
+extern s32 frame_counter;
+extern void help_history_add(s32);
 
 /* Asks for a help message from the help table, recorded under the given help slot, unless one is
    already up or blocked. Returns whether the request was taken. */
-s32 func_L01_0041A5B0(s32 text, s32 slot) {
-    S_00417F60 *help = &D_L01_002E5F30;
-    P_00417F60 *stream;
+s32 help_show(s32 text, s32 slot) {
+    HelpState *help = &help_state;
+    MusicState *stream;
 
     if (help->f0 != 0) {
         return 0;
     }
     if (help->f24 == -1) {
-        stream = &D_001CCFD0;
+        stream = &sound_stream_state;
         if (stream->f6C == 0 && stream->f24 == help->f24 && stream->f94 == 0) {
-            if (D_001A7E18[slot].h0 == 0xFFFF || D_L01_001D6694 == 6 || D_L01_001DFB40 < 6) {
+            if (help_slots[slot].h0 == 0xFFFF || game_mode_current == 6 || frame_counter < 6) {
                 return 0;
             }
             help->f28 = slot;
             help->f24 = text;
             help->f40 = 0;
             help->f44 = 0;
-            func_L01_0041BD48(text);
+            help_history_add(text);
             return 1;
         }
     }
@@ -142,18 +149,18 @@ s32 func_L01_0041A5B0(s32 text, s32 slot) {
 /* localdecomp:end func_L01_0041A5B0 */
 
 /* localdecomp:start func_L01_0041A678 */
-extern u8 D_00143A07[];
+extern u8 movie_language[];
 extern u8 D_00163288[];
 extern u8 D_001638C8[];
 extern u8 D_00163F08[];
 extern u8 D_00164548[];
 extern u8 D_00164B88[];
 
-/* Returns one of five word tables chosen by the setting byte D_00143A07 (probably the language);
+/* Returns one of five word tables chosen by the setting byte `movie_language` (probably the language);
    the help code treats a zero entry as a message with no voice line. */
-u32 *func_L01_0041A678(void)
+u32 *help_seen_table(void)
 {
-    switch (D_00143A07[0]) {
+    switch (movie_language[0]) {
     case 0:
     case 1:
     default:
@@ -171,26 +178,26 @@ u32 *func_L01_0041A678(void)
 /* localdecomp:end func_L01_0041A678 */
 
 /* localdecomp:start func_L01_0041A6E0 */
-extern S_0041A528 D_L01_002E5F30_0041A6E0;
-extern u32 *func_L01_0041A678(void);
-extern u8 *D_L01_001DFCC0;
-extern u8 D_L01_001CCFD0[];
+extern S_0041A528 help_state_0041A6E0;
+extern u32 *help_seen_table(void);
+extern u8 *help_table;
+extern u8 music_state[];
 __asm__(".extern D_L01_001DFCC0, 4");
 
 /* Resets the help system if a message is active: stops its voice line if it is the one
    streaming, then clears the state. */
-void func_L01_0041A6E0(void) {
-    S_0041A528 *help = &D_L01_002E5F30_0041A6E0;
+void help_reset(void) {
+    S_0041A528 *help = &help_state_0041A6E0;
     u32 *voices;
     s32 voice;
     u8 *stream;
 
-    if (D_L01_002E5F30_0041A6E0.f0 != 0) {
-        voices = func_L01_0041A678();
+    if (help_state_0041A6E0.f0 != 0) {
+        voices = help_seen_table();
         if (help->f20 != -1) {
-            voice = *(s32 *)(D_L01_001DFCC0 + help->f20 * 16 + 8);
+            voice = *(s32 *)(help_table + help->f20 * 16 + 8);
             if (voice != -1 && voices[voice] != 0) {
-                stream = D_L01_001CCFD0;
+                stream = music_state;
                 if (voice == *(s16 *)(stream + 0x98) - 0x1B58 || voice == *(s16 *)(stream + 0x70) - 0x1B58) {
                     if ((u16)(*(u16 *)(stream + 0x76) - 6) >= 2) {
                         *(s16 *)(stream + 0x76) = 5;
@@ -201,20 +208,20 @@ void func_L01_0041A6E0(void) {
                 }
             }
         }
-        D_L01_002E5F30_0041A6E0.f0 = 0;
-        D_L01_002E5F30_0041A6E0.f24 = -1;
-        D_L01_002E5F30_0041A6E0.f20 = -1;
-        D_L01_002E5F30_0041A6E0.f4 = 0;
+        help_state_0041A6E0.f0 = 0;
+        help_state_0041A6E0.f24 = -1;
+        help_state_0041A6E0.f20 = -1;
+        help_state_0041A6E0.f4 = 0;
     }
 }
 /* localdecomp:end func_L01_0041A6E0 */
 
 /* localdecomp:start func_L01_0041A7D0 */
 /* Clears the top bit of the flags word in all 356 help slot records. */
-void func_L01_0041A7D0(void) {
+void help_records_clear_high_bit(void) {
     s32 i;
     for (i = 0; i < 0x164; i++) {
-        D_001A7E18[i].x8 &= 0x7FFFFFFF;
+        help_slots[i].x8 &= 0x7FFFFFFF;
     }
 }
 /* localdecomp:end func_L01_0041A7D0 */

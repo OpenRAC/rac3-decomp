@@ -1,24 +1,26 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0031AD78 (src/levels/shared/L01_00314158.c). */
 #include "common.h"
 typedef struct { u8 pad[20]; s32 id; u8 pad2[8]; } E_31ABE0;
 typedef int u128_t __attribute__((mode(TI)));
-typedef struct { u8 pad0[0x25C0]; s32 x25C0; u8 pad25C4[0x2850 - 0x25C4]; s32 x2850; } G_00318408;
-extern void func_L01_00438908(u8 *, s32, s32, s32);
+typedef struct { u8 pad0[0x25C0]; s32 x25C0; u8 pad25C4[0x2850 - 0x25C4]; s32 x2850; } HeroHealthView;
+extern void moby_set_colour(u8 *, s32, s32, s32);
 #include "vu0.h"
 #include "vu0.h"
-extern void func_L01_00438908(u8 *, s32, s32, s32);
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
+extern void moby_set_colour(u8 *, s32, s32, s32);
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern G_00318408 D_001A4BE0;
-extern void func_L01_00443628(void *, void *, s32, f32, void *);
-extern void func_L01_00443840(void *, void *);
-extern G_00318408 D_001A4BE0;
 #include "vu0.h"
-extern G_00318408 D_001A4BE0;
+#include "vu0.h"
+#include "vu0.h"
+extern HeroHealthView hero_us;
+extern void damage_info_fill(void *, void *, s32, f32, void *);
+extern void damage_queue(void *, void *);
+extern HeroHealthView hero_us;
+#include "vu0.h"
+extern HeroHealthView hero_us;
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -34,32 +36,32 @@ extern G_00318408 D_001A4BE0;
 typedef struct {
     f32 pos[4]; u8 pad10[8]; u8 kind, flag; u16 target; s32 pad1C; s32 active; u8 pad24[12];
 } __attribute__((aligned(16))) Damage_0031AD78;
-typedef struct { s32 timer; s32 color; s32 color2; f32 phase; f32 amount; u8 *owner; u8 *source; s32 delay; } Acid_0031AD78;
-extern G_00318408 D_001A4BE0;
-extern E_31ABE0 D_L01_00274600[];
+typedef struct { s32 timer; s32 color; s32 color2; f32 phase; f32 amount; u8 *owner; u8 *source; s32 delay; } AcidSlot;
+extern HeroHealthView hero_us;
+extern E_31ABE0 acid_mod_slots_us[];
 extern f32 func_00389380(f32, f32);
 extern f32 *func_0037E0B8(u8 *);
 extern void func_003886E8(f32 *, f32 *, f32);
 extern void func_00388830(f32 *, f32 *, f32);
 extern s32 func_00388398(void *);
-extern void func_L01_0031AB60(u8 *);
+extern void acid_mod_restore_color(u8 *);
 extern f32 func_00388960(f32);
 extern s32 func_003894A0(s32, s32, f32);
-extern void func_L01_00438908(u8 *, s32, s32, s32);
-extern void func_L01_004026A0(void *, u8 *);
-extern u8 func_L01_0031B0A0[];
-void func_L01_0031A920(u8 *m) {
+extern void moby_set_colour(u8 *, s32, s32, s32);
+extern void draw_callback_add(void *, u8 *);
+extern u8 acid_mod_fx_us[];
+void acid_mod_tick_us(u8 *m) {
     f32 direction[4] __attribute__((aligned(16)));
     Damage_0031AD78 damage;
     s32 i;
-    Acid_0031AD78 *a;
+    AcidSlot *a;
     u8 *obj;
     f32 *health;
     s32 dead, color;
-    *(u128_t *)(m + 0x10) = *(u128_t *)&D_001A4BE0;
+    *(u128_t *)(m + 0x10) = *(u128_t *)&hero_us;
     for (i = 0; i < 30; i++) {
-        if (!D_L01_00274600[i].id) continue;
-        a = (Acid_0031AD78 *)&D_L01_00274600[i];
+        if (!acid_mod_slots_us[i].id) continue;
+        a = (AcidSlot *)&acid_mod_slots_us[i];
         dead = 1;
         a->phase = func_00389380(a->phase, 0.209439531f);
         obj = a->owner;
@@ -74,7 +76,7 @@ void func_L01_0031A920(u8 *m) {
                 {
                     u8 *src = a->source;
                     *(u8 **)(m + 0xB8) = src;
-                    func_L01_00443628(damage.pos, src, 0x1010000, 0.001f, direction);
+                    damage_info_fill(damage.pos, src, 0x1010000, 0.001f, direction);
                 }
                 *(u128_t *)damage.pos = *(u128_t *)direction;
                 damage.pos[3] = 5627.9248046875f;
@@ -82,21 +84,21 @@ void func_L01_0031A920(u8 *m) {
                 damage.active = 1;
                 damage.flag = 1;
                 damage.target = *(u16 *)(a->owner + 0xAA);
-                func_L01_00443840(a->owner, &damage);
+                damage_queue(a->owner, &damage);
                 dead = 1;
             }
         } else dead = 1;
         if (func_00388398(a)) dead = 1;
         if (dead) {
-            func_L01_0031AB60((u8 *)a);
+            acid_mod_restore_color((u8 *)a);
             a->owner = 0;
         } else if (a->delay == 0) {
             color = func_003894A0(a->color, a->color2, (func_00388960(a->phase) + 1.0f) * 0.5f);
-            func_L01_00438908(a->owner, color & 255, (color >> 8) & 255, (color >> 16) & 255);
+            moby_set_colour(a->owner, color & 255, (color >> 8) & 255, (color >> 16) & 255);
         } else {
             a->delay--;
         }
     }
-    func_L01_004026A0(func_L01_0031B0A0, m);
+    draw_callback_add(acid_mod_fx_us, m);
 }
 /* localdecomp:end func_L01_0031A920 */

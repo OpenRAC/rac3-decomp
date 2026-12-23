@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_43.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L43_0041F848 (src/levels/shared/L43_0041F848.c) */
 /* localdecomp:start func_L43_0041EED8 */
@@ -7,23 +9,23 @@ typedef struct {
     u8 pad00[0x68];
     u8 *p68;
     u8 pad6C[0x94];
-} M_0041F848;
-extern M_0041F848 *D_001DCCCC_sda_0041EED8;
-extern u8 D_L43_001FE1A0[];
+} CrankMobyRef;
+extern CrankMobyRef *D_001DCCCC_sda_0041EED8;
+extern u8 mp_sound_state_us_l43[];
 typedef struct {
     u8 pad00[0xD0];
     u8 bD0;
     u8 padD1[0xB];
     u8 *wDC;
-} Slot_0041F848;
+} CrankSoundSlot;
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
-extern void func_L01_00442300(void *, void *, void *, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L39_005F0CE0(s32, s32, void *);
-extern void func_L39_005F0988(s32);
-extern s32 func_L01_00443080(f32 *, f32 *, f32, f32, f32);
+extern void vec_lerp_cosine_eased(void *, void *, void *, f32);
+extern void moby_set_state(void *, s32, s32);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern void sound_stop_mp(s32);
+extern s32 quadratic_solve(f32 *, f32 *, f32, f32, f32);
 
 typedef struct {
     u8 pad00[0x80];
@@ -38,10 +40,10 @@ typedef struct {
     f32 fB8;
     f32 fBC;
     s32 fC0;
-} O_0041F848;
+} CrankPlatformVars;
 
-void func_L43_0041EED8(u8 *a0) {
-    O_0041F848 *obj = *(O_0041F848 **)(a0 + 0x68);
+void crank_platform_update(u8 *a0) {
+    CrankPlatformVars *obj = *(CrankPlatformVars **)(a0 + 0x68);
     vu0_v4 v;
     f32 r0;
     f32 r1;
@@ -78,8 +80,8 @@ void func_L43_0041EED8(u8 *a0) {
         if (obj->f8C >= 0) {
             obj->f88 = *(f32 *)(D_001DCCCC_sda_0041EED8[obj->f8C].p68 + 4) * obj->fBC;
         }
-        func_L01_00442300(pos, prev, dst, obj->f88 / obj->fBC);
-        func_L01_00441FB8(a0, 1, -1);
+        vec_lerp_cosine_eased(pos, prev, dst, obj->f88 / obj->fBC);
+        moby_set_state(a0, 1, -1);
         break;
     case 1:
         if (obj->f8C == -1) {
@@ -89,8 +91,8 @@ void func_L43_0041EED8(u8 *a0) {
         if (obj->f88 != target) {
         {
         s32 snd = obj->fC0;
-        if (snd == -1 || ((Slot_0041F848 *)(D_L43_001FE1A0 + (snd << 7)))->wDC != a0 || ((Slot_0041F848 *)(D_L43_001FE1A0 + (snd << 7)))->bD0 == 0) {
-            obj->fC0 = func_L39_005F0CE0(0, 4, a0);
+        if (snd == -1 || ((CrankSoundSlot *)(mp_sound_state_us_l43 + (snd << 7)))->wDC != a0 || ((CrankSoundSlot *)(mp_sound_state_us_l43 + (snd << 7)))->bD0 == 0) {
+            obj->fC0 = moby_play_sound_mp(0, 4, a0);
         }
         }
         step = obj->fB0;
@@ -103,7 +105,7 @@ void func_L43_0041EED8(u8 *a0) {
             ratio = a / b;
             r0 = 0.0f;
             r1 = 0.0f;
-            if (func_L01_00443080(&r0, &r1, obj->fB0 * -0.5f, b, -a) > 0) {
+            if (quadratic_solve(&r0, &r1, obj->fB0 * -0.5f, b, -a) > 0) {
                 if (r0 > 0.0f && ratio < r0) {
                     step = -step;
                 }
@@ -127,12 +129,12 @@ void func_L43_0041EED8(u8 *a0) {
             (obj->fB4 > 0.0f && obj->f88 > target)) {
             obj->f88 = target;
         }
-        func_L01_00442300(a0 + 0x10, &obj->q90, &obj->qA0, obj->f88 / obj->fBC);
+        vec_lerp_cosine_eased(a0 + 0x10, &obj->q90, &obj->qA0, obj->f88 / obj->fBC);
         } else {
             obj->fB4 = 0.0f;
             idx = obj->fC0;
-            if (idx != -1 && ((Slot_0041F848 *)(D_L43_001FE1A0 + (idx << 7)))->wDC == a0 && ((Slot_0041F848 *)(D_L43_001FE1A0 + (idx << 7)))->bD0 != 0) {
-                func_L39_005F0988(idx);
+            if (idx != -1 && ((CrankSoundSlot *)(mp_sound_state_us_l43 + (idx << 7)))->wDC == a0 && ((CrankSoundSlot *)(mp_sound_state_us_l43 + (idx << 7)))->bD0 != 0) {
+                sound_stop_mp(idx);
             }
             obj->fC0 = -1;
         }

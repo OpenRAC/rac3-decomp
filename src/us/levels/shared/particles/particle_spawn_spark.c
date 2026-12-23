@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00466F50 (src/levels/shared/L01_00462978.c): 67 -> 80 */
-extern u8 *func_L01_0045E438(s32);
-extern u8 *func_L01_0045E438(s32);
-extern u8 *func_L01_0045E438(s32);
+extern u8 *particle_alloc(s32);
+extern u8 *particle_alloc(s32);
+extern u8 *particle_alloc(s32);
 
 /* localdecomp:start func_L01_00463938 */
 typedef struct {
@@ -15,7 +17,7 @@ typedef struct {
     f32 green_fade;                /* 0x34 */
     f32 blue_fade;                 /* 0x38 */
     f32 alpha;                     /* 0x3C */
-} Spark_466F50;
+} SparkVars;
 typedef struct {
     u8 type;                       /* 0x00 */
     s8 flags;                      /* 0x01 */
@@ -27,32 +29,32 @@ typedef struct {
     s16 life;                      /* 0x0A */
     f32 size;                      /* 0x0C: world units x 210000 */
     Vec_466F50 position;           /* 0x10 */
-    Spark_466F50 spark;            /* 0x20 */
-} Particle_466F50;
+    SparkVars spark;            /* 0x20 */
+} SparkParticle;
 
-extern u8 *D_L01_0022117C[];
-extern u8 *func_L01_0045E438(s32);
-extern u32 func_L01_00445B88(f32 r, f32 g, f32 b, f32 a);
+extern u8 *particle_spark_textures_us[];
+extern u8 *particle_alloc(s32);
+extern u32 colour_from_floats(f32 r, f32 g, f32 b, f32 a);
 extern f32 func_003824E0_00463938(f32 low, f32 high);
 
 /* particle_spawn_spark: a type 0x19 particle, a drop or spark at position moving at velocity
  * that falls by gravity, shrinks and stops where it meets the world: white at alpha 0.6 going
  * to red, or to green if green is set; a negative size is a random 5000-30000. */
-void func_L01_00463938(Vec_466F50 *position, Vec_466F50 *velocity, s32 green, f32 size, f32 gravity) {
-    Particle_466F50 *p = (Particle_466F50 *)func_L01_0045E438(0x19);
+void particle_spawn_spark_us(Vec_466F50 *position, Vec_466F50 *velocity, s32 green, f32 size, f32 gravity) {
+    SparkParticle *p = (SparkParticle *)particle_alloc(0x19);
 
     if (p != 0) {
-        Spark_466F50 *spark;
+        SparkVars *spark;
 
         p->position = *position;
         spark = &p->spark;
         if (!green) {
-            p->rgba = func_L01_00445B88(1.0f, 1.0f, 1.0f, 0.6f);
+            p->rgba = colour_from_floats(1.0f, 1.0f, 1.0f, 0.6f);
             spark->red_fade = 1.0f;
             spark->green_fade = 1.0f;
             spark->blue_fade = 1.0f;
         } else {
-            p->rgba = func_L01_00445B88(1.0f, 1.0f, 1.0f, 0.6f);
+            p->rgba = colour_from_floats(1.0f, 1.0f, 1.0f, 0.6f);
             spark->red_fade = -1.0f;
             spark->green_fade = -1.0f;
             spark->blue_fade = -1.0f;
@@ -63,7 +65,7 @@ void func_L01_00463938(Vec_466F50 *position, Vec_466F50 *velocity, s32 green, f3
         if (size < 0.0f) p->size = func_003824E0_00463938(5000.0f, 30000.0f);
         else p->size = size;
         p->spin = 0;
-        p->texture = *D_L01_0022117C[0];
+        p->texture = *particle_spark_textures_us[0];
         spark->alpha = 0.6f;
         p->life = 0x50;
         spark->velocity = *velocity;

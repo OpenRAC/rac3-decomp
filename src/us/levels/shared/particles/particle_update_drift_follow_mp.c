@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L39_005CBBC8 */
 #include "vu0.h"
 extern s32 func_003883C8(void *);
 extern void func_003C7CE0(u8 *);
 extern s32 func_003894A0(s32, s32, f32);
 
-void func_L39_005CBBC8(u8 *p) {
+void particle_update_drift_follow_mp_us(u8 *p) {
     vu0_v4 v;
     vu0_v4 g;
     u8 *q = p + 0x20;

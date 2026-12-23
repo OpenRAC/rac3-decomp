@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00464400 (src/levels/shared/L01_00462978.c) */
 #include "vu0.h"
@@ -9,7 +10,7 @@ extern s32 func_00388398(void *);
 /* localdecomp:start func_L01_00460EA8 */
 __asm__(".extern D_L01_001D7EB4_00460EA8, 4");
 extern s32 D_L01_001D7EB4_00460EA8 __attribute__((section(".sdata")));
-void func_L01_00460EA8(u8 *self) {
+void particle_gray_fade_update_us(u8 *self) {
     extern s32 func_00388398(void *);
     extern void func_003C7CE0(u8 *);
     extern f32 func_00389380(f32, f32);

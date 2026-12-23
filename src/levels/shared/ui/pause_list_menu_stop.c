@@ -1,19 +1,23 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/pause_list_menu_stop.h"
 
-typedef struct O_49A988 O_49A988;
-typedef struct { u8 p0[0xC]; void (*fn)(O_49A988 *); } VT_49A988;
-struct O_49A988 { s32 w0; VT_49A988 *vt; };
+typedef struct ImageLoader ImageLoader;
+typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
+struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
 typedef struct {
     s32 w0;
     u8 b4;
     u8 pad5[3];
     void (*fn)(void);
     s32 wC;
-} S_48F880e;
+} PauseMenuRow;
 typedef struct {
     u8 pad0[0x1C4];
     s32 w1C4;
-} S_48F880;
+} MenuPadButtons;
 typedef struct O_490778 O_490778;
 typedef struct {
     u8 pad0[12];
@@ -25,36 +29,36 @@ struct O_490778 {
 };
 
 /* localdecomp:start func_L01_00492C80 */
-extern s32 func_L01_00517918(s32);
-extern void func_L01_00493038_00492C80(void);
-extern void func_003A2750(s32);
+extern s32 gui_slot_release(s32);
+extern void pause_list_menu_images_free(void);
+extern void disc_read_update(s32);
 
-/* Stop callback of the D_L01_002EB498 list menu: releases GUI slots 16, 17 and 20 and the image
+/* Stop callback of the `pause_list_menu_rows` list menu: releases GUI slots 16, 17 and 20 and the image
    loader's buffers, and waits for disc work. */
-void func_L01_00492C80(void) {
-    func_L01_00517918(16);
-    func_L01_00517918(17);
-    func_L01_00517918(20);
-    func_L01_00493038_00492C80();
-    func_003A2750(1);
+void pause_list_menu_stop(void) {
+    gui_slot_release(16);
+    gui_slot_release(17);
+    gui_slot_release(20);
+    pause_list_menu_images_free();
+    disc_read_update(1);
 }
 /* localdecomp:end func_L01_00492C80 */
 
 /* localdecomp:start func_L01_00492CC0 */
-extern void func_L01_0047E4B8_00492CC0();
+extern void pause_menu_screen_draw_empty();
 
-/* Pre-draw callback of the D_L01_002EB498 list menu; only calls the shared pause-menu one, which
+/* Pre-draw callback of the `pause_list_menu_rows` list menu; only calls the shared pause-menu one, which
    is empty. */
-void func_L01_00492CC0(void) {
-    func_L01_0047E4B8_00492CC0();
+void pause_list_menu_pre_draw(void) {
+    pause_menu_screen_draw_empty();
 }
 /* localdecomp:end func_L01_00492CC0 */
 
 /* localdecomp:start func_L01_00492CE0 */
-extern void func_L01_0047E520_00492CE0();
+extern void pause_menu_screen_post_draw();
 
-/* Post-draw callback of the D_L01_002EB498 list menu; only calls the shared pause-menu one. */
-void func_L01_00492CE0(void) {
-    func_L01_0047E520_00492CE0();
+/* Post-draw callback of the `pause_list_menu_rows` list menu; only calls the shared pause-menu one. */
+void pause_list_menu_post_draw(void) {
+    pause_menu_screen_post_draw();
 }
 /* localdecomp:end func_L01_00492CE0 */

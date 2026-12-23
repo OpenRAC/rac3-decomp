@@ -1,30 +1,32 @@
 #include "common.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/morphed_critter_list_add.h"
 
 /* localdecomp:start func_L39_00557D20 */
-extern s32 D_L39_0024D590_00557D20[16] __attribute__((section(".sdata")));
+extern s32 morphed_critter_list[16] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024D590_00557D20, 64");
-extern s32 func_L39_00557CB0(void);
-extern s32 func_L39_005B4398(s32);
-extern void func_L39_00557890(s32);
+extern s32 morphed_critter_list_full(void);
+extern s32 rand_below_mp(s32);
+extern void morphed_critter_burst_mp(s32);
 
 /* Adds a moby to the critter list; when the list is full, bursts a random one and takes its
    slot. */
-void func_L39_00557D20(s32 moby) {
+void morphed_critter_list_add(s32 moby) {
     s32 i;
     s32 victim;
 
-    if (func_L39_00557CB0() == 0) {
+    if (morphed_critter_list_full() == 0) {
         for (i = 0; i < 16; i++) {
-            if (D_L39_0024D590_00557D20[i] == 0) {
-                D_L39_0024D590_00557D20[i] = moby;
+            if (morphed_critter_list[i] == 0) {
+                morphed_critter_list[i] = moby;
                 return;
             }
         }
     } else {
-        victim = func_L39_005B4398(16);
-        func_L39_00557890(D_L39_0024D590_00557D20[victim]);
-        func_L39_00557CE8(D_L39_0024D590_00557D20[victim]);
-        D_L39_0024D590_00557D20[victim] = moby;
+        victim = rand_below_mp(16);
+        morphed_critter_burst_mp(morphed_critter_list[victim]);
+        morphed_critter_list_remove(morphed_critter_list[victim]);
+        morphed_critter_list[victim] = moby;
     }
 }
 /* localdecomp:end func_L39_00557D20 */

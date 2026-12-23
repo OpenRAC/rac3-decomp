@@ -1,3 +1,4 @@
+#include "names/us/frontbin.h"
 /* Adapted from nonmatching/frontbin/func_003C1600.c, NTSC decomp draft
  * at commit 13cf5c5; native symbols and extent verified against NTSC retail. */
 #include "common.h"
@@ -15,22 +16,22 @@ typedef struct {
     u8 padding1AFC[0x18];
     s32 value1B14, value1B18, value1B1C;
 } Settings_003BC0F0;
-extern State_003BC0F0 D_U_002CE0E0[];
-extern Settings_003BC0F0 D_001A4BE0[];
+extern State_003BC0F0 results_screen_state_us[];
+extern Settings_003BC0F0 hero_us[];
 extern u8 D_U_001D90B8;
-extern s32 func_U_0037DF98(s32);
-extern s32 func_0011B754(void *, s32);
-extern void func_U_003B6528(s32, s32);
-extern void func_U_003B6F28(s32, void *);
+extern s32 text_get(s32);
+extern s32 libc_strcpy(void *, s32);
+extern void screen_chunk_load(s32, s32);
+extern void screen_sound_banks_load(s32, void *);
 
-s32 func_U_003BC0F0(s32 argument, s32 enabled) {
-    State_003BC0F0 *state = D_U_002CE0E0;
+s32 results_screen_init(s32 argument, s32 enabled) {
+    State_003BC0F0 *state = results_screen_state_us;
     Settings_003BC0F0 *settings;
-    func_0011B754(state->text0, func_U_0037DF98(0x1645));
-    func_0011B754(state->text1, func_U_0037DF98(0x1646));
-    func_0011B754(state->text2, func_U_0037DF98(0xF07));
+    libc_strcpy(state->text0, text_get(0x1645));
+    libc_strcpy(state->text1, text_get(0x1646));
+    libc_strcpy(state->text2, text_get(0xF07));
     state->state = 0;
-    settings = D_001A4BE0;
+    settings = hero_us;
     state->value34 = settings->value1B14;
     state->value38 = settings->value1B1C;
     state->value3C = settings->value1B18;
@@ -38,18 +39,18 @@ s32 func_U_003BC0F0(s32 argument, s32 enabled) {
     if (enabled != 0 && settings->unavailable != 0) {
         state->enabled = 0;
     }
-    D_U_002CE0E0->argument = argument;
-    D_U_002CE0E0->flag = 0;
-    func_U_003B6528(0, 0);
-    if (D_U_002CE0E0->enabled == 0) {
-        D_U_002CE0E0->timer = 0;
-        D_U_002CE0E0->duration = 0x3C;
-        D_U_002CE0E0->value50 = 0;
+    results_screen_state_us->argument = argument;
+    results_screen_state_us->flag = 0;
+    screen_chunk_load(0, 0);
+    if (results_screen_state_us->enabled == 0) {
+        results_screen_state_us->timer = 0;
+        results_screen_state_us->duration = 0x3C;
+        results_screen_state_us->value50 = 0;
         *(s32 *)0x001D4B4C = 0;
     } else {
-        D_U_002CE0E0->timer = 0;
-        D_U_002CE0E0->duration = 0x3C;
-        func_U_003B6F28(3, &D_U_001D90B8);
+        results_screen_state_us->timer = 0;
+        results_screen_state_us->duration = 0x3C;
+        screen_sound_banks_load(3, &D_U_001D90B8);
     }
     return 1;
 }

@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003EA6E8 (src/levels/shared/L01_003E5700.c). */
 #include "common.h"
 #include "vu0.h"
@@ -29,7 +31,7 @@ typedef struct {
     u8 pad74[0x20];
     s32 idx;
     f32 unk98;
-} Moby_003EA6E8;
+} FollowCameraObject;
 
 typedef struct {
     u8 pad0[0x1C0];
@@ -44,11 +46,11 @@ typedef struct {
     u8 unkA4[1];
 } G_003EA6E8;
 
-extern G_003EA6E8 D_00143950;
-extern s32 D_00143AD0[][8];
-extern f32 D_L01_001D5FF0[] __attribute__((section(".sdata")));
-extern Cam_003EA6E8 D_L01_001E2AC0[];
-extern s32 D_L01_001D673C;
+extern G_003EA6E8 display_is_50hz_us;
+extern s32 camera_speed_options[][8];
+extern f32 camera_stick_turn_speeds[] __attribute__((section(".sdata")));
+extern Cam_003EA6E8 camera_transform_us[];
+extern s32 level_custom_gravity_us;
 __asm__(".extern D_L01_001D673C, 16");
 extern s32 D_L01_001DF698;
 __asm__(".extern D_L01_001DF698, 4");
@@ -57,18 +59,18 @@ __asm__(".extern D_L01_001DF69C, 4");
 extern f32 D_L01_001DF704;
 __asm__(".extern D_L01_001DF704, 4");
 
-extern void func_003BF2A0_003E8850(void *, Moby_003EA6E8 *);
+extern void func_003BF2A0_003E8850(void *, FollowCameraObject *);
 extern f32 func_00389380(f32, f32);
-extern void func_L01_003E2790(Moby_003EA6E8 *, void *);
-extern void func_L01_003E42C0(Moby_003EA6E8 *);
-extern void func_L01_003E39E0(Moby_003EA6E8 *);
-extern void func_L01_003E87B0(Moby_003EA6E8 *);
-extern void func_L01_003E4008_003E8850(Moby_003EA6E8 *);
+extern void camera_platform_ride_us(FollowCameraObject *, void *);
+extern void camera_follow_params_us(FollowCameraObject *);
+extern void camera_follow_motion(FollowCameraObject *);
+extern void camera_follow_arm_update(FollowCameraObject *);
+extern void func_L01_003E4008_003E8850(FollowCameraObject *);
 extern void func_00388F90(void *, void *, void *, f32);
 extern void func_003890F8(void *, void *);
-extern void func_00388E58(Moby_003EA6E8 *, void *);
+extern void func_00388E58(FollowCameraObject *, void *);
 
-void func_L01_003E8850(Moby_003EA6E8 *m)
+void camera_follow_update_us(FollowCameraObject *m)
 {
     vu0_v4 q0;
     vu0_v4 q1;
@@ -83,9 +85,9 @@ void func_L01_003E8850(Moby_003EA6E8 *m)
 
     p = m->unk70 + 0x60;
     func_003BF2A0_003E8850(&q0, m);
-    D_L01_001D5FF0[m->idx] =
-        ((f32)D_00143AD0[D_00143950.unkA4[0]][0] / 100.0f) * 0.0567232035f + 0.021816615f;
-    src = &D_L01_001E2AC0[m->idx].unk1C0;
+    camera_stick_turn_speeds[m->idx] =
+        ((f32)camera_speed_options[display_is_50hz_us.unkA4[0]][0] / 100.0f) * 0.0567232035f + 0.021816615f;
+    src = &camera_transform_us[m->idx].unk1C0;
     pos = *src;
     d = pos.z - m->unk98;
     if (d > 0.0f) {
@@ -104,16 +106,16 @@ void func_L01_003E8850(Moby_003EA6E8 *m)
         }
     }
     pos.z = m->unk98;
-    vec_add_ab(&v, &pos, &D_L01_001E2AC0[m->idx].unk410);
-    f = D_L01_001E2AC0[m->idx].unk1C0.w;
-    if (D_L01_001D673C != 0) {
+    vec_add_ab(&v, &pos, &camera_transform_us[m->idx].unk410);
+    f = camera_transform_us[m->idx].unk1C0.w;
+    if (level_custom_gravity_us != 0) {
         f = 0.0f;
     }
-    v.w = func_00389380(f, D_L01_001E2AC0[m->idx].unk410.w);
-    func_L01_003E2790(m, &v);
-    func_L01_003E42C0(m);
-    func_L01_003E39E0(m);
-    func_L01_003E87B0(m);
+    v.w = func_00389380(f, camera_transform_us[m->idx].unk410.w);
+    camera_platform_ride_us(m, &v);
+    camera_follow_params_us(m);
+    camera_follow_motion(m);
+    camera_follow_arm_update(m);
     func_L01_003E4008_003E8850(m);
     if ((s8)p[0x10F] > 0) {
         p[0x10F]--;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L39_005A12B8. The level loader passes 8.0f to the
@@ -144,10 +146,10 @@ extern int D_L39_00242B68;
 extern int *D_L39_00242B6C;
 extern int D_L39_00242B70;
 extern int D_L39_0024BD48_0059F650;
-extern struct Groups_59F650 *D_L39_0024BD4C;
+extern struct Groups_59F650 *mp_level_paths_us;
 extern char *D_L39_0024C11C;   /* clip volumes, 0x90 bytes each */
 extern int D_L39_0024C120;
-extern char *D_L39_0024C100;   /* cuboids */
+extern char *level_cuboids_mp_us;   /* cuboids */
 extern int D_L39_0024C104;
 extern char *D_L39_0024C124;   /* spheres */
 extern int D_L39_0024C128;
@@ -158,7 +160,7 @@ extern char *D_001E08A8_sda;   /* path data */
 typedef struct { int i0; int i4; } Path_59F650;
 typedef struct { Vec_59F650 head; char *data; int i14; char pad18[8]; } Rail_59F650;   /* 0x20 */
 extern Rail_59F650 *D_001E0500_sda;
-extern int D_L39_0024BD94;
+extern int mp_entry_arg_buffer;
 extern char *D_L39_0024C288_0059F650;
 extern int D_L39_0024C28C;
 extern int D_L39_0024C290;
@@ -167,39 +169,39 @@ extern int D_001E0A04_sda;
 extern LoadCtx_59F650 D_L39_0025F780_0059F650;
 extern Boot_59F650 D_L39_001F0B80_0059F650;
 extern char *D_L39_00240414;
-extern char D_L39_0024DDC0[];
+extern char game_camera_mp_us[];
 extern char D_L39_00269000[];
 typedef struct { int i0; char pad04[0xB3]; unsigned char lang; } Opt_0059F650;
-extern Opt_0059F650 D_001A5990;
-extern float D_L39_00241300;
-extern Coll_59F650 D_L39_0025F840;
+extern Opt_0059F650 mp_player_settings_us;
+extern float frame_time_scale_mp_us;
+extern Coll_59F650 coll_result_mp_us;
 extern char D_L39_0025F8C0[];
 extern char D_L39_0024BCC0[];
 extern char D_L39_00276820[];
 extern char D_L39_00292820[];
-extern Cfg_59F650 D_L39_0025D7C0;
-extern unsigned char D_L39_0024BB64;
-extern unsigned char D_L39_0024BB65;
-extern unsigned char D_L39_0024BB66;
+extern Cfg_59F650 mp_view_context_us;
+extern unsigned char fog_red_mp_us;
+extern unsigned char fog_green_mp_us;
+extern unsigned char fog_blue_mp_us;
 extern float D_L39_0024BB68_0059F650;
 extern float D_L39_0024BB6C_0059F650;
 extern float D_L39_0024BB70_0059F650;
-extern float D_L39_0024BB74;
-extern int D_L39_00242B3C;
-extern float D_L39_0024BD30;
-extern float D_L39_0024BD50;
+extern float fog_far_intensity_mp_us;
+extern int non_flat_gravity_mp_us;
+extern float level_death_height_l39_us;
+extern float overlay_camera_focus_mp_us;
 extern float D_L39_0024BD54;
 extern float D_L39_0024BD58;
 extern float D_L39_0024BD5C;
-extern Sel_59F650 D_L39_001FC4C0;
-extern Tutorial_59F650 D_L39_00268CC0;
+extern Sel_59F650 mp_transition_state_us;
+extern Tutorial_59F650 level_chunk_current_mp_us;
 extern int D_001D7208_sda;
 extern int D_L39_0024CB34;
 extern float D_L39_0024CAD0_0059F650;
 extern float D_L39_0024CA08;
 extern int D_L39_0024C090;
 extern int D_001E0A08_sda;
-extern char D_00100AE0[];
+extern char mp_scene_vif0_chain_us[];
 extern char D_L39_002668C0_59F650[];
 extern char D_L39_002669C0[];
 extern char D_L39_002664C0[];
@@ -210,9 +212,9 @@ extern int D_001E1214_sda;
 typedef struct { char pad00[0x36]; unsigned short h36; char pad38[2]; unsigned short h3A; char pad3C; unsigned char b3D; char pad3E[2]; } Tfrag_59F650;   /* 0x40 */
 extern char *D_001E1210_sda;
 typedef struct { char pad00[0x2C]; int count; } TextHdr_59F650;
-extern TextHdr_59F650 D_L39_00498AA0;
+extern TextHdr_59F650 help_box_mp_us;
 typedef struct { int offset; int pad4[3]; } Text_59F650;
-extern Text_59F650 *D_L39_0024BDC0;
+extern Text_59F650 *help_messages_mp_us;
 extern int D_001E1260_sda;
 extern Tie_59F650 *D_001E1254_sda;
 extern Tie_59F650 *D_001E1258_sda;
@@ -220,8 +222,8 @@ extern Matrix_59F650 *D_L39_0024CAEC_0059F650;
 extern int D_L39_0024CB20;
 extern const int D_L39_00242E20;
 extern char *D_L39_0024CB58[];
-extern Tie_59F650 *D_L39_0024CB38[];
-extern Tie_59F650 *D_L39_0024CB48[];
+extern Tie_59F650 *tie_instances_by_view_mp_us[];
+extern Tie_59F650 *tie_instances_end_by_view_mp_us[];
 extern char *D_L39_0024CB98[];
 extern int D_L39_0024CB68[];
 extern int D_L39_0024CB78_0059F650[];
@@ -231,7 +233,7 @@ extern char D_L39_002BC840[];
 extern int D_L39_0024CB10;
 extern int D_L39_0024CB14;
 extern int D_001E1288_sda;
-extern TieClass_59F650 *D_L39_002BA540[];
+extern TieClass_59F650 *tie_classes_mp_us[];
 extern unsigned char D_L39_002BA840[];
 extern Shrub_59F650 *D_L39_0024C9F8;
 extern int D_L39_0024C9F4_0059F650;
@@ -244,18 +246,18 @@ extern unsigned char D_L39_002B6CA0[];
 typedef struct { float f0, f4, f8; int iC; float f10, f14, f18; int i1C; } Cam_59F650;
 extern Cam_59F650 *D_001E00C0_sda;
 extern int D_001E00C4_sda;
-extern Slots_59F650 D_L39_001FE1A0;
+extern Slots_59F650 mp_sound_state_us;
 extern int D_L39_00264AC0[][3];
 extern int D_L39_00264B80[][3];
 extern Moby_59F650 *D_001E07CC_sda;
-extern Moby_59F650 *D_L39_0024C060;
+extern Moby_59F650 *mp_level_moby_end_us;
 extern Moby_59F650 *D_L39_0024C070;
-extern Moby_59F650 *D_L39_0024C064;
+extern Moby_59F650 *mp_moby_instances_last_us;
 extern int D_001E07E4_sda;
 extern int func_003BD428(int, char *);
-extern short D_L39_00269600[];
-extern int D_L39_0024145C;
-extern int D_L39_002928E0[];
+extern short level_toc_buffer_mp_us[];
+extern int current_level_mp_us;
+extern int moby_group_table_l39_us[];
 extern int D_001E0808_sda;
 extern int D_L39_0024C09C;
 extern char *D_L39_00293C40[];
@@ -265,16 +267,16 @@ extern int D_L39_0024BED0;
 extern char *D_001E0830_sda;
 extern int D_L39_0024C0AC;
 extern char D_L39_002960C0[];
-extern int D_L39_0024BC80;
+extern int level_occlusion_data_mp_us;
 extern unsigned short *D_001E1264_sda;
 extern int D_001E0404_sda;
-extern short D_L39_0024C140;
+extern short rocket_moby_list_mp_us;
 extern short D_L39_00294438[];
-extern short D_L39_0024C180;
+extern short mp_stream_reset_wait_frames;
 extern short D_L39_0024C1C0;
 typedef struct { short h0; char pad02[0x7E]; } Bank_59F650;
-extern Bank_59F650 D_L39_00294038[];
-extern int D_L39_002412AC;
+extern Bank_59F650 player_mine_lists_mp_us[];
+extern int frame_count_mp_us;
 extern int D_001E04A4_sda;
 extern int D_L39_00243338;
 extern int D_L39_00243340;
@@ -309,13 +311,13 @@ extern float func_003BE7F0(void *, int, int, float);
 extern void func_003C26C8(void *);
 extern void func_003C1A40(void *, int, int, int, int);
 extern void func_00383848(void);
-extern void func_L39_0057A668(void);
-extern void func_L39_0057A218(void);
-extern void func_L01_0045D318(int);
-extern void func_L39_005FCE48(void);
-extern void func_L01_004541F0(void);
-extern void func_L01_00410098(void);
-extern void func_L01_003F32F0(int, float);
+extern void cameras_level_init_mp(void);
+extern void camera_update_all_mp(void);
+extern void pad_history_clear(int);
+extern void projectile_fx_init_mp(void);
+extern void entity_slots_reset(void);
+extern void font_color_codes_on_level(void);
+extern void screen_fade_in_start(int, float);
 
 char *func_L39_0059F650(int reload)
 {
@@ -332,64 +334,64 @@ char *func_L39_0059F650(int reload)
     func_001264E0(0);
     func_0039B760(D_L39_00240414, hdr);
     func_001264E0(0);
-    func_00388440(D_L39_0024DDC0, 0, 0x190);
+    func_00388440(game_camera_mp_us, 0, 0x190);
     func_00388440(D_L39_00269000, 0, 0x600);
     func_003BD868();
-    if (D_001A5990.i0) {
-        if (D_L39_00241300 == 1.0f)
+    if (mp_player_settings_us.i0) {
+        if (frame_time_scale_mp_us == 1.0f)
             func_L39_005B8140(1);
     } else {
-        if (D_L39_00241300 != 1.0f)
+        if (frame_time_scale_mp_us != 1.0f)
             func_L39_005B8140(0);
     }
-    D_L39_0025F840.p4 = D_L39_0025F8C0;
-    D_L39_0025F840.p8 = D_L39_0024BCC0;
-    D_L39_0025F840.iC = 0;
-    D_L39_0025F840.i10 = 0;
-    D_L39_0025F840.i14 = 0;
+    coll_result_mp_us.p4 = D_L39_0025F8C0;
+    coll_result_mp_us.p8 = D_L39_0024BCC0;
+    coll_result_mp_us.iC = 0;
+    coll_result_mp_us.i10 = 0;
+    coll_result_mp_us.i14 = 0;
     func_00388468(D_L39_00276820, 0x1C000);
     func_00388468(D_L39_00292820, 0xC0);
 
     /* section 0: the level header */
     p = (hdr + ((int *)hdr)[(0) / 4]);
-    D_L39_0025D7C0.i23C = *(int *)p;
+    mp_view_context_us.i23C = *(int *)p;
     p += 4;
-    D_L39_0025D7C0.i240 = *(int *)p;
+    mp_view_context_us.i240 = *(int *)p;
     p += 4;
-    D_L39_0025D7C0.i244 = *(int *)p;
+    mp_view_context_us.i244 = *(int *)p;
     p += 4;
-    D_L39_0024BB64 = *(unsigned char *)p;
+    fog_red_mp_us = *(unsigned char *)p;
     p += 4;
-    D_L39_0024BB65 = *(unsigned char *)p;
+    fog_green_mp_us = *(unsigned char *)p;
     p += 4;
-    D_L39_0024BB66 = *(unsigned char *)p;
+    fog_blue_mp_us = *(unsigned char *)p;
     p += 4;
     D_L39_0024BB68_0059F650 = *(float *)p;
     D_L39_0024BB6C_0059F650 = *(float *)(p + 4);
     D_L39_0024BB70_0059F650 = *(float *)(p + 8);
-    D_L39_0024BB74 = *(float *)(p + 0xC);
-    D_L39_0024BD30 = *(float *)(p + 0x10);
-    D_L39_00242B3C = 0;
+    fog_far_intensity_mp_us = *(float *)(p + 0xC);
+    level_death_height_l39_us = *(float *)(p + 0x10);
+    non_flat_gravity_mp_us = 0;
     p += 0x14;
     if (*(int *)p) {
-        D_L39_00242B3C = 1;
-        D_L39_0024BD50 = *(float *)(p + 4);
+        non_flat_gravity_mp_us = 1;
+        overlay_camera_focus_mp_us = *(float *)(p + 4);
         D_L39_0024BD54 = *(float *)(p + 8);
         D_L39_0024BD58 = *(float *)(p + 0xC);
         D_L39_0024BD5C = 1.0f;
     }
     p += 0x20;
-    D_L39_001FC4C0.i40 = *(int *)p;
-    D_L39_001FC4C0.i44 = *(int *)(p + 4);
-    D_L39_001FC4C0.i48 = *(int *)(p + 8);
-    D_L39_00268CC0.count = 0;
+    mp_transition_state_us.i40 = *(int *)p;
+    mp_transition_state_us.i44 = *(int *)(p + 4);
+    mp_transition_state_us.i48 = *(int *)(p + 8);
+    level_chunk_current_mp_us.count = 0;
     p += 0x10;
     if (*(int *)(p + 0xC)) {
         int i;
 
-        D_L39_00268CC0.count = *(int *)(p + 0xC);
-        for (i = 0; i < D_L39_00268CC0.count; i++) {
-            float *e = (float *)((char *)&D_L39_00268CC0 + (i << 4));
+        level_chunk_current_mp_us.count = *(int *)(p + 0xC);
+        for (i = 0; i < level_chunk_current_mp_us.count; i++) {
+            float *e = (float *)((char *)&level_chunk_current_mp_us + (i << 4));
 
             e[8] = *(float *)p;
             e[9] = *(float *)(p + 4);
@@ -409,8 +411,8 @@ char *func_L39_0059F650(int reload)
     D_L39_0024CB34 = 0x3C0;
     D_L39_0024C090 = 0x3C0;
     D_001E0A08_sda = 0x7D0000;
-    func_0038DA28(D_L39_0025D7C0.i23C, D_L39_0025D7C0.i240, D_L39_0025D7C0.i244);
-    func_003A3A40(D_00100AE0);
+    func_0038DA28(mp_view_context_us.i23C, mp_view_context_us.i240, mp_view_context_us.i244);
+    func_003A3A40(mp_scene_vif0_chain_us);
     func_00388468(D_L39_002668C0_59F650, 0x100);
     func_00388468(D_L39_002669C0, 0x180);
     func_00388468(D_L39_002664C0, 0x400);
@@ -479,23 +481,23 @@ char *func_L39_0059F650(int reload)
 
     /* section 0x10: the help text of the current language */
     if (((int *)hdr)[0x10 / 4]) {
-        int lang = D_001A5990.lang * 4;
+        int lang = mp_player_settings_us.lang * 4;
         char *s = hdr + *(int *)(hdr + lang + 0x10);
         int size;
         int i;
 
-        D_L39_00498AA0.count = *(int *)s;
+        help_box_mp_us.count = *(int *)s;
         s += 4;
         size = *(int *)s;
         s += 4;
-        D_L39_0024BDC0 = (Text_59F650 *)heap;
+        help_messages_mp_us = (Text_59F650 *)heap;
         size += 3;
         size &= ~3;
         func_00388550(heap, s, size);
-        for (i = 0; i < D_L39_00498AA0.count; i++) {
-            int delta = (int)D_L39_0024BDC0;
+        for (i = 0; i < help_box_mp_us.count; i++) {
+            int delta = (int)help_messages_mp_us;
 
-            D_L39_0024BDC0[i].offset += delta;
+            help_messages_mp_us[i].offset += delta;
         }
         heap = (char *)(((int)(heap + size) + 0x3F) & 0xFFFFFFC0u);
     }
@@ -543,18 +545,18 @@ char *func_L39_0059F650(int reload)
 
             tie->b1D = D_L39_002BA840[*(int *)s];
             if (tie->b1D != last) {
-                D_L39_002BA540[tie->b1D]->first = i;
-                D_L39_002BA540[tie->b1D]->h3E = 0;
-                D_L39_002BA540[tie->b1D]->table = mark;
+                tie_classes_mp_us[tie->b1D]->first = i;
+                tie_classes_mp_us[tie->b1D]->h3E = 0;
+                tie_classes_mp_us[tie->b1D]->table = mark;
                 last = tie->b1D;
             }
             r1 = &m->row[1];
             r2 = &m->row[2];
-            D_L39_002BA540[tie->b1D]->h3E++;
+            tie_classes_mp_us[tie->b1D]->h3E++;
             draw = *(int *)(s + 4) >> 4;
             if (draw >= 0x100)
                 draw = 0xFF;
-            mark += ((D_L39_002BA540[tie->b1D]->h38 + 3) >> 1) << 2;
+            mark += ((tie_classes_mp_us[tie->b1D]->h38 + 3) >> 1) << 2;
             tie->b1C = draw;
             tie->h18 = 0;
             tie->h1A = 0xFFFF;
@@ -573,12 +575,12 @@ char *func_L39_0059F650(int reload)
                 tie->b1E |= 8;
             tie->h10 = occl;
             tie->h12 = i;
-            m->row[3].f[3] = D_L39_002BA540[tie->b1D]->f40;
-            func_003888C8(tie, &D_L39_002BA540[tie->b1D]->sphere, m);
+            m->row[3].f[3] = tie_classes_mp_us[tie->b1D]->f40;
+            func_003888C8(tie, &tie_classes_mp_us[tie->b1D]->sphere, m);
             scale = func_00388770(&m->row[0]);
             scale = fmax_asm(scale, func_00388770(r1));
             scale = fmax_asm(scale, func_00388770(r2));
-            tie->bounds.f[3] = D_L39_002BA540[tie->b1D]->sphere.f[3] * scale;
+            tie->bounds.f[3] = tie_classes_mp_us[tie->b1D]->sphere.f[3] * scale;
             func_00388718(tie, tie, m->row[3].f[3]);
             vec_add_ba(tie, tie, &m->row[3]);
             (D_L39_0024CAEC_0059F650 + i)->row[0].f[3] = 1.0f / func_00388770(&(D_L39_0024CAEC_0059F650 + i)->row[0]);
@@ -599,7 +601,7 @@ char *func_L39_0059F650(int reload)
         while (idx != -1) {
             if (idx < D_001E1260_sda) {
                 Tie_59F650 *tie = D_001E1254_sda + idx;
-                TieClass_59F650 *cls = D_L39_002BA540[tie->b1D];
+                TieClass_59F650 *cls = tie_classes_mp_us[tie->b1D];
                 int n = *s;
                 int w = cls->h38 + 3;
                 char *dst = cls->table + (((w >> 1) * (idx - cls->first)) << 2);
@@ -653,16 +655,16 @@ char *func_L39_0059F650(int reload)
         heap += 0x80000;
         for (i = 0; i < D_L39_00242E20; i++) {
             if (i == 0) {
-                D_L39_0024CB38[0] = D_001E1254_sda;
-                D_L39_0024CB48[0] = D_001E1258_sda;
+                tie_instances_by_view_mp_us[0] = D_001E1254_sda;
+                tie_instances_end_by_view_mp_us[0] = D_001E1258_sda;
                 D_L39_0024CB98[0] = D_L39_0024CB1C;
             } else {
-                D_L39_0024CB38[i] = (Tie_59F650 *)heap;
+                tie_instances_by_view_mp_us[i] = (Tie_59F650 *)heap;
                 heap += D_001E1260_sda << 5;
                 heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
                 if (D_001E1260_sda)
-                    func_00388550(D_L39_0024CB38[i], D_001E1254_sda, D_001E1260_sda << 5);
-                D_L39_0024CB48[i] = D_L39_0024CB38[i] + D_001E1260_sda;
+                    func_00388550(tie_instances_by_view_mp_us[i], D_001E1254_sda, D_001E1260_sda << 5);
+                tie_instances_end_by_view_mp_us[i] = tie_instances_by_view_mp_us[i] + D_001E1260_sda;
                 D_L39_0024CB98[i] = heap;
                 heap += 0x2000;
             }
@@ -874,30 +876,30 @@ char *func_L39_0059F650(int reload)
         int n = *(int *)s;
 
         s += 0x10;
-        D_L39_001FE1A0.count = n;
+        mp_sound_state_us.count = n;
         if (n) {
             int size = n * 0x90;
             int i;
 
-            D_L39_001FE1A0.table = (Sound_59F650 *)heap;
+            mp_sound_state_us.table = (Sound_59F650 *)heap;
             heap += size;
             heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
-            func_00388440(D_L39_001FE1A0.table, 0, size);
-            for (i = 0; i < D_L39_001FE1A0.count; i++) {
-                Sound_59F650 *e = D_L39_001FE1A0.table + i;
+            func_00388440(mp_sound_state_us.table, 0, size);
+            for (i = 0; i < mp_sound_state_us.count; i++) {
+                Sound_59F650 *e = mp_sound_state_us.table + i;
 
                 func_00388550(e, s, 0x90);
                 s += 0x90;
                 func_L01_004A7680(e);
             }
         } else {
-            D_L39_001FE1A0.table = 0;
+            mp_sound_state_us.table = 0;
         }
     }
 
     /* section 0x4C: the mobys */
     D_L39_0025F780_0059F650.mark58 = heap;
-    idx = D_L39_00269600;
+    idx = level_toc_buffer_mp_us;
     {
         char *p = (hdr + ((int *)hdr)[(0x4C) / 4]);
         int n2;
@@ -1041,12 +1043,12 @@ char *func_L39_0059F650(int reload)
         {
             int total = (count + n2) << 8;
 
-            D_L39_0024C060 = D_001E07CC_sda + count;
-            D_L39_0024C060->state = 0xFF;
+            mp_level_moby_end_us = D_001E07CC_sda + count;
+            mp_level_moby_end_us->state = 0xFF;
             heap += total;
             D_L39_0024C070 = (Moby_59F650 *)heap;
             heap += n2 << 8;
-            D_L39_0024C064 = (Moby_59F650 *)((char *)D_001E07CC_sda + total - 0x100);
+            mp_moby_instances_last_us = (Moby_59F650 *)((char *)D_001E07CC_sda + total - 0x100);
             D_001E07E4_sda = n2 << 2;
             heap = (char *)func_003BD428(n2, (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u));
             D_L39_0025F780_0059F650.mark5C = heap;
@@ -1075,22 +1077,22 @@ char *func_L39_0059F650(int reload)
                 heap += size;
             }
         }
-        for (i = 0; i < D_L39_001FE1A0.count; i++) {
-            int k = D_L39_001FE1A0.table[i].i8;
+        for (i = 0; i < mp_sound_state_us.count; i++) {
+            int k = mp_sound_state_us.table[i].i8;
 
             if (k < 0) {
-                D_L39_001FE1A0.table[i].i8 = 0;
+                mp_sound_state_us.table[i].i8 = 0;
             } else {
                 int size = tbl[k].size;
                 char *src = pv + tbl[k].offset;
 
-                D_L39_001FE1A0.table[i].i8 = (int)heap;
+                mp_sound_state_us.table[i].i8 = (int)heap;
                 func_003885F0(heap, src, size);
                 tbl[k].offset = (int)heap;
                 heap += size;
             }
         }
-        for (m = D_001E07CC_sda; m != D_L39_0024C060; m++) {
+        for (m = D_001E07CC_sda; m != mp_level_moby_end_us; m++) {
             if (m->oClass == 0) {
                 m->i68 = 0;
             } else {
@@ -1151,7 +1153,7 @@ char *func_L39_0059F650(int reload)
     }
 
     /* section 0x50: moby groups */
-    func_00388440(D_L39_002928E0, 0, 0x440);
+    func_00388440(moby_group_table_l39_us, 0, 0x440);
     {
     int off = ((int *)hdr)[0x50 / 4];
 
@@ -1180,7 +1182,7 @@ char *func_L39_0059F650(int reload)
                 unsigned short *src;
                 short *dst;
 
-                D_L39_002928E0[i] = g;
+                moby_group_table_l39_us[i] = g;
                 src = (unsigned short *)g;
                 dst = (short *)src;
                 D_001E0808_sda = i + 1;
@@ -1196,10 +1198,10 @@ char *func_L39_0059F650(int reload)
                     if (t >= 0)
                         *dst++ = t;
                     if (tmp) {
-                        if (D_L39_002928E0[i] < (int)dst)
+                        if (moby_group_table_l39_us[i] < (int)dst)
                             dst[-1] |= 0x8000;
                         else
-                            D_L39_002928E0[i] = 0;
+                            moby_group_table_l39_us[i] = 0;
                         break;
                     }
                     src++;
@@ -1282,14 +1284,14 @@ char *func_L39_0059F650(int reload)
         int i;
 
         n = *(int *)q;
-        D_L39_0024BD94 = n;
+        mp_entry_arg_buffer = n;
         src = q + *(int *)(q + 4);
         size = *(int *)(q + 8);
         D_001E0500_sda = (Rail_59F650 *)heap;
         heap += n << 5;
         q += 0x10;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
-        for (i = 0; i < D_L39_0024BD94; i++) {
+        for (i = 0; i < mp_entry_arg_buffer; i++) {
             *(TI128__59F650 *)&D_001E0500_sda[i] = *(TI128__59F650 *)q;
             q += 0x10;
             D_001E0500_sda[i].i14 = *(int *)q;
@@ -1300,7 +1302,7 @@ char *func_L39_0059F650(int reload)
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         if (size)
             func_003885F0(copy, src, size);
-        for (i = 0; i < D_L39_0024BD94; i++) {
+        for (i = 0; i < mp_entry_arg_buffer; i++) {
             D_001E0500_sda[i].data = copy + *(int *)q;
             q += 4;
         }
@@ -1331,15 +1333,15 @@ char *func_L39_0059F650(int reload)
         int n = *(int *)q;
         int i;
 
-        D_L39_0024C100 = heap;
+        level_cuboids_mp_us = heap;
         q += 0x10;
         D_L39_0024C104 = n;
         heap += n << 7;
         heap = (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u);
         if (n)
-            func_00388440(D_L39_0024C100, 0, n << 7);
+            func_00388440(level_cuboids_mp_us, 0, n << 7);
         for (i = 0; i < D_L39_0024C104; i++) {
-            func_00388550(D_L39_0024C100 + (i << 7), q, 0x80);
+            func_00388550(level_cuboids_mp_us + (i << 7), q, 0x80);
             q += 0x80;
         }
     }
@@ -1426,8 +1428,8 @@ char *func_L39_0059F650(int reload)
     D_L39_0024C28C = 0;
     D_001E0A04_sda = 0;
     func_00388468(D_L39_002960C0, 0x200);
-    if (D_L39_0024145C >= 0)
-        D_L39_001FC4C0.hero = 0;
+    if (current_level_mp_us >= 0)
+        mp_transition_state_us.hero = 0;
 
     heap = (char *)(((int)heap + 0xF) & ~0xF);
 
@@ -1438,56 +1440,56 @@ char *func_L39_0059F650(int reload)
         int i;
 
         s = (hdr + ((int *)hdr)[(0x98) / 4]);
-        D_L39_0024BD4C = (Groups_59F650 *)heap;
+        mp_level_paths_us = (Groups_59F650 *)heap;
         size = *(int *)s;
         heap += size;
-        func_00388550(D_L39_0024BD4C, s + 4, size);
-        if (D_L39_0024BD4C->p4)
-            D_L39_0024BD4C->p4 += (int)D_L39_0024BD4C;
+        func_00388550(mp_level_paths_us, s + 4, size);
+        if (mp_level_paths_us->p4)
+            mp_level_paths_us->p4 += (int)mp_level_paths_us;
         else
-            D_L39_0024BD4C->p4 = 0;
-        if (D_L39_0024BD4C->p8)
-            D_L39_0024BD4C->p8 += (int)D_L39_0024BD4C;
+            mp_level_paths_us->p4 = 0;
+        if (mp_level_paths_us->p8)
+            mp_level_paths_us->p8 += (int)mp_level_paths_us;
         else
-            D_L39_0024BD4C->p8 = 0;
-        if (D_L39_0024BD4C->pC)
-            D_L39_0024BD4C->pC += (int)D_L39_0024BD4C;
+            mp_level_paths_us->p8 = 0;
+        if (mp_level_paths_us->pC)
+            mp_level_paths_us->pC += (int)mp_level_paths_us;
         else
-            D_L39_0024BD4C->pC = 0;
-        if (D_L39_0024BD4C->p10)
-            D_L39_0024BD4C->p10 += (int)D_L39_0024BD4C;
+            mp_level_paths_us->pC = 0;
+        if (mp_level_paths_us->p10)
+            mp_level_paths_us->p10 += (int)mp_level_paths_us;
         else
-            D_L39_0024BD4C->p10 = 0;
-        if (D_L39_0024BD4C->p14)
-            D_L39_0024BD4C->p14 += (int)D_L39_0024BD4C;
+            mp_level_paths_us->p10 = 0;
+        if (mp_level_paths_us->p14)
+            mp_level_paths_us->p14 += (int)mp_level_paths_us;
         else
-            D_L39_0024BD4C->p14 = 0;
-        for (i = 0; i < D_L39_0024BD4C->count; i++) {
+            mp_level_paths_us->p14 = 0;
+        for (i = 0; i < mp_level_paths_us->count; i++) {
             GroupEntry_59F650 *e;
 
-            e = (GroupEntry_59F650 *)D_L39_0024BD4C + i;
+            e = (GroupEntry_59F650 *)mp_level_paths_us + i;
             if (e[1].h0)
-                e[1].iC += (int)D_L39_0024BD4C->p4;
+                e[1].iC += (int)mp_level_paths_us->p4;
             else
                 e[1].iC = 0;
-            e = (GroupEntry_59F650 *)D_L39_0024BD4C + i;
+            e = (GroupEntry_59F650 *)mp_level_paths_us + i;
             if (e[1].h2)
-                e[1].i10 += (int)D_L39_0024BD4C->p8;
+                e[1].i10 += (int)mp_level_paths_us->p8;
             else
                 e[1].i10 = 0;
-            e = (GroupEntry_59F650 *)D_L39_0024BD4C + i;
+            e = (GroupEntry_59F650 *)mp_level_paths_us + i;
             if (e[1].h4)
-                e[1].i14 += (int)D_L39_0024BD4C->pC;
+                e[1].i14 += (int)mp_level_paths_us->pC;
             else
                 e[1].i14 = 0;
-            e = (GroupEntry_59F650 *)D_L39_0024BD4C + i;
+            e = (GroupEntry_59F650 *)mp_level_paths_us + i;
             if (e[1].h6)
-                e[1].i18 += (int)D_L39_0024BD4C->p10;
+                e[1].i18 += (int)mp_level_paths_us->p10;
             else
                 e[1].i18 = 0;
-            e = (GroupEntry_59F650 *)D_L39_0024BD4C + i;
+            e = (GroupEntry_59F650 *)mp_level_paths_us + i;
             if (e[1].h8)
-                e[1].i1C += (int)D_L39_0024BD4C->p14;
+                e[1].i1C += (int)mp_level_paths_us->p14;
             else
                 e[1].i1C = 0;
         }
@@ -1495,13 +1497,13 @@ char *func_L39_0059F650(int reload)
             int bytes;
 
             D_L39_0024BD48_0059F650 = (int)heap;
-            bytes = D_L39_0024BD4C->count * 0xE0;
+            bytes = mp_level_paths_us->count * 0xE0;
             heap += bytes;
             func_00388440((void *)D_L39_0024BD48_0059F650, 0, bytes);
         }
     }
 
-    if (D_L39_0024BC80 && ((int *)hdr)[0x90 / 4]) {
+    if (level_occlusion_data_mp_us && ((int *)hdr)[0x90 / 4]) {
         int *q = (int *)(hdr + ((int *)hdr)[(0x90) / 4]);
         int *q0;
         int n1;
@@ -1515,11 +1517,11 @@ char *func_L39_0059F650(int reload)
         n2 = q[1];
         n3 = q[2];
         q += 4;
-        if (D_L39_00268CC0.count) {
+        if (level_chunk_current_mp_us.count) {
             q += n1 * 2;
-            if (D_L39_00268CC0.i18 == n1)
+            if (level_chunk_current_mp_us.i18 == n1)
                 bad1 = 0;
-            D_L39_00268CC0.i1C = bad1 == 0;
+            level_chunk_current_mp_us.i1C = bad1 == 0;
         } else if (D_001E1214_sda == n1) {
             int i;
 
@@ -1583,14 +1585,14 @@ char *func_L39_0059F650(int reload)
                     e = (unsigned short *)((char *)e + 0x40);
                 } while (--left);
             }
-        } else if (D_L39_00268CC0.count) {
+        } else if (level_chunk_current_mp_us.count) {
             int i;
 
             q = q0 + 4;
             for (i = 0; i < n1; i++) {
                 int w = q[0];
 
-                D_L39_00268CC0.bits[i] = ((w >> 3) << 8) | (1 << (w & 7));
+                level_chunk_current_mp_us.bits[i] = ((w >> 3) << 8) | (1 << (w & 7));
                 q += 2;
             }
         } else {
@@ -1646,7 +1648,7 @@ char *func_L39_0059F650(int reload)
         Moby_59F650 *moby;
         Tie_59F650 *tie;
 
-        for (moby = D_001E07CC_sda; moby != D_L39_0024C064; moby++)
+        for (moby = D_001E07CC_sda; moby != mp_moby_instances_last_us; moby++)
             moby->h36 = 0x7F80;
         for (tie = D_001E1254_sda; tie != D_001E1258_sda; tie++)
             tie->h10 = 0x7F80;
@@ -1660,7 +1662,7 @@ char *func_L39_0059F650(int reload)
             } while (--left);
         }
         D_001E0404_sda = 0;
-        D_L39_00268CC0.i1C = 0;
+        level_chunk_current_mp_us.i1C = 0;
     }
     if (D_L39_00242E20 >= 2) {
         int i;
@@ -1669,22 +1671,22 @@ char *func_L39_0059F650(int reload)
             int j;
 
             for (j = 0; j < D_001E1260_sda; j++)
-                D_L39_0024CB38[i][j].h10 = D_L39_0024CB38[0][j].h10;
+                tie_instances_by_view_mp_us[i][j].h10 = tie_instances_by_view_mp_us[0][j].h10;
         }
     }
     func_00383848();
-    func_L39_0057A668();
-    func_L39_0057A218();
-    func_L01_0045D318(0);
-    func_L39_005FCE48();
-    func_L01_004541F0();
-    func_L01_00410098();
-    D_L39_0024C140 = 0;
+    cameras_level_init_mp();
+    camera_update_all_mp();
+    pad_history_clear(0);
+    projectile_fx_init_mp();
+    entity_slots_reset();
+    font_color_codes_on_level();
+    rocket_moby_list_mp_us = 0;
     {
         int i;
 
         for (i = 7; i >= 0; i--)
-            D_L39_00294038[i].h0 = 0;
+            player_mine_lists_mp_us[i].h0 = 0;
     }
     D_L39_00243338 = 0xE0;
     D_L39_00243340 = 0xE0;
@@ -1692,12 +1694,12 @@ char *func_L39_0059F650(int reload)
     D_L39_00243348 = 0xE0;
     D_L39_0024334C = 0xE0;
     D_L39_00294438[0] = 0;
-    D_L39_0024C180 = 0;
+    mp_stream_reset_wait_frames = 0;
     D_L39_0024C1C0 = 0;
-    D_L39_002412AC = 0;
+    frame_count_mp_us = 0;
     D_001E04A4_sda = 0;
-    func_L01_003F32F0(0, 8.0f);
-    switch (D_L39_0024145C) {
+    screen_fade_in_start(0, 8.0f);
+    switch (current_level_mp_us) {
     case 2:
     case 5:
     case 6:

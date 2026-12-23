@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006B9008 */
 typedef struct { s32 type; u8 name[0x34]; f32 x; f32 y; f32 width; f32 height; } RecentItem;
@@ -7,7 +9,7 @@ typedef struct { RecentItem base; u8 initialText; u8 pad49[0xC7]; s32 maxLength;
 typedef struct { RecentItem base; f32 u0; f32 u1; f32 v0; f32 v1; s32 imageId; s32 color; } RecentChoice;
 typedef struct { RecentItem base; s32 pageId; s32 itemCount; void *items[96]; } RecentPage;
 
-extern u8 D_L39_0047E780[];
+extern u8 mp_recent_methods[];
 __asm__(".extern D_001DDC54_sda, 4");
 extern f32 D_001DDC54_sda;
 __asm__(".extern D_001DDC58_sda, 4");
@@ -32,12 +34,12 @@ __asm__(".extern D_001DDC7C_sda, 4");
 extern f32 D_001DDC7C_sda;
 __asm__(".extern D_001DDC90_sda, 4");
 extern u8 D_001DDC90_sda[] __attribute__((section(".sdata")));
-extern void func_L39_0068CD28(void *, u8 *, f32, f32, f32, f32);
+extern void mp_menu_item_init(void *, u8 *, f32, f32, f32, f32);
 
 /* base_006B9008: (item, text, x, y, width, height) Prepare the base item description. */
 static __inline__ void base_006B9008(RecentItem *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
-    func_L39_0068CD28(item, text, x, y, width, height);
+    mp_menu_item_init(item, text, x, y, width, height);
 }
 
 /* row_006B9008: (item, text, x, y, width, height) Prepare the label description. */
@@ -83,11 +85,11 @@ static __inline__ void root_006B9008(RecentPage *page) {
 
 /* mp_recent_init: (storage) Screen 30 (Recent Players). Build eleven player rows, the details
  * panel and four skill markers. Return the initialized screen. */
-void *func_L39_006B9008(const s32 storage) {
+void *mp_recent_init(const s32 storage) {
     u8 *screen = (u8 *)storage;
-    extern void func_L39_00688388(void *);
-    extern u8 *func_00381FF0(s32);
-    extern void func_L39_00689670(void *, void *);
+    extern void mp_menu_init(void *);
+    extern u8 *text_get(s32);
+    extern void mp_menu_build_items(void *, void *);
     RecentRow names[12];
     RecentLabel details[11];
     RecentChoice stars[4];
@@ -95,11 +97,11 @@ void *func_L39_006B9008(const s32 storage) {
     register void *index __asm__("$20"); /* FAKEMATCH: holds &quad[1]; see the asm after quad[1] */
     u8 *emptyText; /* FAKEMATCH: second name for D_001DDC90_sda (rows 1, 2, 5, 7, 10); frees a callee-saved reg so big[7] is local-allocated (30 -> 11) */
 
-    func_L39_00688388(screen);
-    *(void **)(screen + 0x60) = D_L39_0047E780;
+    mp_menu_init(screen);
+    *(void **)(screen + 0x60) = mp_recent_methods;
     *(u8 **)(screen + 0x2A4) = screen + 0x2B4;
     emptyText = D_001DDC90_sda;
-    row_006B9008(&names[0], func_00381FF0(0x10ED), D_001DDC54_sda,
+    row_006B9008(&names[0], text_get(0x10ED), D_001DDC54_sda,
                  D_001DDC58_sda + (D_001DDC60_sda - D_001DDC74_sda) * -5.5f / 12.0f,
                  D_001DDC5C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f);
     row_006B9008(&names[1], emptyText, D_001DDC54_sda - D_001DDC5C_sda * 0.5f + D_001DDC74_sda,
@@ -135,37 +137,37 @@ void *func_L39_006B9008(const s32 storage) {
     row_006B9008(&names[11], D_001DDC90_sda, D_001DDC54_sda - D_001DDC5C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC58_sda + (D_001DDC60_sda - D_001DDC74_sda) * 5.5f / 12.0f,
                  D_001DDC5C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f);
-    big_006B9008(&details[0], func_00381FF0(0xF8A), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
+    big_006B9008(&details[0], text_get(0xF8A), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * -5.0f / 11.0f,
                  D_001DDC6C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f, 0, 0, 0x20);
-    big_006B9008(&details[1], func_00381FF0(0x10FC), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
+    big_006B9008(&details[1], text_get(0x10FC), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * -4.0f / 11.0f,
                  D_001DDC6C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f, 0, 0, 0x20);
-    big_006B9008(&details[2], func_00381FF0(0x1322), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
+    big_006B9008(&details[2], text_get(0x1322), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * -3.0f / 11.0f,
                  D_001DDC6C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f, 0, 0, 0x20);
-    big_006B9008(&details[3], func_00381FF0(0x1101), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
+    big_006B9008(&details[3], text_get(0x1101), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * -2.0f / 11.0f,
                  D_001DDC6C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f, 0, 0, 0x20);
-    big_006B9008(&details[4], func_00381FF0(0x160B), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
+    big_006B9008(&details[4], text_get(0x160B), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * -1.0f / 11.0f,
                  D_001DDC6C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f, 0, 0, 0x20);
-    big_006B9008(&details[5], func_00381FF0(0x12A4), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
+    big_006B9008(&details[5], text_get(0x12A4), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * 0.0f / 11.0f,
                  D_001DDC6C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f, 0, 0, 0x20);
-    big_006B9008(&details[6], func_00381FF0(0x1334), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
+    big_006B9008(&details[6], text_get(0x1334), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * 1.0f / 11.0f,
                  D_001DDC6C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f, 0, 0, 0x20);
-    big_006B9008(&details[7], func_00381FF0(0x1335), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
+    big_006B9008(&details[7], text_get(0x1335), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * 2.0f / 11.0f,
                  D_001DDC6C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f, 0, 0, 0x20);
-    big_006B9008(&details[8], func_00381FF0(0x1336), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
+    big_006B9008(&details[8], text_get(0x1336), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * 3.0f / 11.0f,
                  D_001DDC6C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f, 0, 0, 0x20);
-    big_006B9008(&details[9], func_00381FF0(0x1337), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
+    big_006B9008(&details[9], text_get(0x1337), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * 4.0f / 11.0f,
                  D_001DDC6C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f, 0, 0, 0x20);
-    big_006B9008(&details[10], func_00381FF0(0x133E), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
+    big_006B9008(&details[10], text_get(0x133E), D_001DDC64_sda - D_001DDC6C_sda * 0.5f + D_001DDC74_sda,
                  D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * 5.0f / 11.0f,
                  D_001DDC6C_sda - (D_001DDC74_sda + D_001DDC74_sda), 0.05f, 0, 0, 0x20);
     quad_006B9008(&stars[0],
@@ -213,7 +215,7 @@ void *func_L39_006B9008(const s32 storage) {
     root.items[24] = index; /* FAKEMATCH: &quad[1] through the $20 pin */
     root.items[25] = &stars[2];
     root.items[26] = &stars[3];
-    func_L39_00689670(screen, &root);
+    mp_menu_build_items(screen, &root);
     return screen;
 }
 /* localdecomp:end func_L39_006B9008 */

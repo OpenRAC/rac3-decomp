@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_30.h"
 
 /* NTSC-U counterpart of func_L30_00349B28 (src/levels/30_vidcomic_unnamed/L30_00349390.c) */
 /* localdecomp:start func_L30_00348DB8 */
@@ -18,7 +19,7 @@ extern void func_003BE4F0(void *, s32, s32, s32);
 
 /* Picks the moby's next behavior for states 3-5: draws a random number against a per-state weight
  * table, stores the chosen index (4-6) and starts either animation 1 or 2 with a matching flag. */
-void func_L30_00348DB8(u8 *a0) {
+void vidcomic_turret_boss_start_head_attack(u8 *a0) {
     f32 *tbl;
     f32 r;
     s32 i;

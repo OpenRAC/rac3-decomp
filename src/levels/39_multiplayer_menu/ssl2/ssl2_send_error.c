@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/ssl2/ssl2_send_error.h"
 
 /* localdecomp:start func_L39_004C6100 */
 typedef struct Ssl2SendErrorView_004C6100 {
@@ -7,14 +10,14 @@ typedef struct Ssl2SendErrorView_004C6100 {
     s32 error_code;
 } Ssl2SendErrorView_004C6100;
 
-extern void func_L39_004C6120(Ssl2SendErrorView_004C6100 *);
+extern void ssl2_return_error(Ssl2SendErrorView_004C6100 *);
 
 /* ssl2_send_error: Queue a three-byte SSLv2 error for code on ssl if none is pending. */
-void func_L39_004C6100(Ssl2SendErrorView_004C6100 *ssl, s32 code) {
+void ssl2_send_error(Ssl2SendErrorView_004C6100 *ssl, s32 code) {
     if (ssl->error_pending == 0) {
         ssl->error_code = code;
         ssl->error_pending = 3;
-        func_L39_004C6120(ssl);
+        ssl2_return_error(ssl);
     }
 }
 /* localdecomp:end func_L39_004C6100 */
@@ -40,12 +43,12 @@ typedef struct Ssl2ReturnErrorView2_004C6120 {
     Ssl2ReturnErrorView_004C6120 *ctx;
     s32 flush;
 } Ssl2ReturnErrorView2_004C6120;
-extern s32 func_L39_004C59D8(void *, u8 *, s32);
-extern long func_L39_004DAE48(void *, s32, long, void *);
+extern s32 ssl2_write(void *, u8 *, s32);
+extern long bio_ctrl(void *, s32, long, void *);
 
 /* ssl2_return_error: Send the unsent part of the error on connection and notify the message
  * callback. */
-void func_L39_004C6120(Ssl2SendErrorView_004C6100 *connection) {
+void ssl2_return_error(Ssl2SendErrorView_004C6100 *connection) {
     Ssl2ReturnErrorView2_004C6120 *ssl = (Ssl2ReturnErrorView2_004C6120 *)connection;
     u8 buf[3];
     u8 *cursor;
@@ -60,7 +63,7 @@ void func_L39_004C6120(Ssl2SendErrorView_004C6100 *connection) {
     *cursor++ = 0;
     *cursor++ = ssl->error_code >> 8;
     *cursor++ = ssl->error_code;
-    written = func_L39_004C59D8(ssl, cursor - len, len);
+    written = ssl2_write(ssl, cursor - len, len);
     if (written < 0) {
         ssl->error_pending = len;
         return;
@@ -71,7 +74,7 @@ void func_L39_004C6120(Ssl2SendErrorView_004C6100 *connection) {
     ssl->error_pending = len - written;
     if (ssl->flush != 0) {
         ssl->rwstate = 2;
-        func_L39_004DAE48(ssl->write_bio, 0xB, 0, 0);
+        bio_ctrl(ssl->write_bio, 0xB, 0, 0);
         ssl->rwstate = 1;
     }
     if (ssl->message_callback != 0) {
@@ -88,13 +91,13 @@ void func_L39_004C6120(Ssl2SendErrorView_004C6100 *connection) {
 /* localdecomp:end func_L39_004C6120 */
 
 /* localdecomp:start func_L39_004C6220 */
-extern void *func_L39_004C6250(void);
+extern void *SSLv3_client_method(void);
 
 /* ssl3_client_method_for_version: Return the SSLv3 client method for version 0x300 or null. */
-void *func_L39_004C6220(s32 version) {
+void *ssl3_client_method_for_version(s32 version) {
     void *method;
     if (version == 0x300) {
-        method = func_L39_004C6250();
+        method = SSLv3_client_method();
     } else {
         method = 0;
     }
@@ -103,7 +106,7 @@ void *func_L39_004C6220(s32 version) {
 /* localdecomp:end func_L39_004C6220 */
 
 /* localdecomp:start func_L39_004C6250 */
-/* OpenSSL SSLv3_client_method (s3_clnt.c); same shape as func_L39_004BEFB8 */
+/* OpenSSL SSLv3_client_method (s3_clnt.c); same shape as `SSLv23_client_method` */
 typedef struct Sslv3ClientMethodView_004C6250 {
     u8 pad0[0x14];
     s32 (*ssl_connect)();
@@ -112,22 +115,22 @@ typedef struct Sslv3ClientMethodView_004C6250 {
     u8 pad50[0x5C - 0x50];
 } Sslv3ClientMethodView_004C6250;
 
-extern s32 D_L39_00465104 __attribute__((section(".data")));
-extern Sslv3ClientMethodView_004C6250 D_L39_004437A0;
-extern void *func_L39_004C2458_004C6250(void);
-extern s32 func_L39_004C63A8();
-extern void *func_L39_004C6220(s32);
+extern s32 ssl3_client_first_call __attribute__((section(".data")));
+extern Sslv3ClientMethodView_004C6250 ssl3_client_methods;
+extern void *ssl3_base_method(void);
+extern s32 ssl3_connect();
+extern void *ssl3_client_method_for_version(s32);
 
 /* SSLv3_client_method: Initialize the shared method with the SSLv3 client handshake once. Return
  * its address. */
-void *func_L39_004C6250(void) {
-    if (D_L39_00465104) {
-        D_L39_00465104 = 0;
-        D_L39_004437A0 = *(Sslv3ClientMethodView_004C6250 *)func_L39_004C2458_004C6250();
-        D_L39_004437A0.ssl_connect = func_L39_004C63A8;
-        D_L39_004437A0.get_ssl_method = func_L39_004C6220;
+void *SSLv3_client_method(void) {
+    if (ssl3_client_first_call) {
+        ssl3_client_first_call = 0;
+        ssl3_client_methods = *(Sslv3ClientMethodView_004C6250 *)ssl3_base_method();
+        ssl3_client_methods.ssl_connect = ssl3_connect;
+        ssl3_client_methods.get_ssl_method = ssl3_client_method_for_version;
     }
-    return &D_L39_004437A0;
+    return &ssl3_client_methods;
 }
 /* localdecomp:end func_L39_004C6250 */
 
@@ -137,19 +140,19 @@ typedef void (*Cb_004C63A8)(void *, s32, s32);
 typedef struct {
     u8 pad0[0x10];
     s64 algorithms;
-} CIPHER_004C63A8;
+} SslCipher;
 typedef struct {
     s64 flags;
     s32 delay_buf_pop_ret;
     u8 padC[0x100 - 0xC];
     s32 change_cipher_spec;
     u8 pad104[0x15C - 0x104];
-    CIPHER_004C63A8 *new_cipher;
+    SslCipher *new_cipher;
     u8 pad160[0x4];
     s32 next_state;
     s32 reuse_message;
     s32 cert_req;
-} Ssl3ConnectView_004C63A8;
+} Ssl3State;
 typedef struct {
     u8 pad0[0x8];
     s32 (*setup_key_block)(void *);
@@ -158,15 +161,15 @@ typedef struct {
     u8 pad14[0xC];
     char client_finished_label[0x14];
     s32 client_finished_label_len;
-} ENC_004C63A8;
+} Ssl3EncMethod;
 typedef struct {
     u8 pad0[0x54];
-    ENC_004C63A8 *ssl3_enc;
-} METHOD_004C63A8;
+    Ssl3EncMethod *ssl3_enc;
+} SslMethod;
 typedef struct {
     u8 pad0[0xAC];
-    CIPHER_004C63A8 *cipher;
-} SESS_004C63A8;
+    SslCipher *cipher;
+} SslSession;
 typedef struct {
     u8 pad0[0x4C];
     s32 sess_connect;
@@ -176,11 +179,11 @@ typedef struct {
     s32 sess_hit;
     u8 pad74[0x7C - 0x74];
     Cb_004C63A8 info_callback;
-} CTX_004C63A8;
+} SslCtx;
 typedef struct {
     s32 version;
     s32 type;
-    METHOD_004C63A8 *method;
+    SslMethod *method;
     void *rbio;
     void *wbio;
     void *bbio;
@@ -196,64 +199,64 @@ typedef struct {
     void *init_buf;
     s32 init_num;
     u8 pad44[0x10];
-    Ssl3ConnectView_004C63A8 *s3;
+    Ssl3State *s3;
     u8 pad58[0x4];
     s32 hit;
     u8 pad60[0xB0 - 0x60];
-    SESS_004C63A8 *session;
+    SslSession *session;
     u8 padB4[0xC];
     Cb_004C63A8 info_callback;
     u8 padC4[0xDC - 0xC4];
-    CTX_004C63A8 *ctx;
+    SslCtx *ctx;
     s32 nbio;
     u8 padE4[0x100 - 0xE4];
     s64 options;
-} SSL_004C63A8;
+} SslConnection;
 
-extern s32 func_L39_004E5090(void);
-extern void func_L39_004E5058(s32, s32);
-extern void func_L39_004DE0C8(void);
-extern s32 *func_0011A6E0(void);
-extern s32 func_L39_004C6BA0(SSL_004C63A8 *);
-extern void *func_L39_004DAF40(void *, void *);
-extern s32 func_L39_004C70F8(SSL_004C63A8 *);
-extern s32 func_L39_004C7CD0(SSL_004C63A8 *);
-extern s32 func_L39_004C8748(SSL_004C63A8 *);
-extern s32 func_L39_004C8568(SSL_004C63A8 *);
-extern s32 func_L39_004EAED8(SSL_004C63A8 *, s32, s32, char *, s32);
-extern void *func_L39_004DB110(void);
-extern s32 func_L39_004DB1C0(void *, s32);
-extern s32 func_L39_004C21E0(SSL_004C63A8 *);
-extern s32 func_L39_004C4D48(SSL_004C63A8 *, s32);
-extern s32 func_L39_004C23A0(SSL_004C63A8 *);
-extern s32 func_L39_004C6E08(SSL_004C63A8 *);
-extern s32 func_L39_004C74F8(SSL_004C63A8 *);
-extern s32 func_L39_004C8950(SSL_004C63A8 *);
-extern s32 func_L39_004C8088(SSL_004C63A8 *);
-extern s32 func_L39_004C8110(SSL_004C63A8 *);
-extern s32 func_L39_004EB0B0(SSL_004C63A8 *, s32, s32);
-extern s32 func_L39_004EAFA8(SSL_004C63A8 *, s32, s32);
-extern long func_L39_004DAE48(void *, s32, long, void *);
-extern void func_L39_004EBF88(SSL_004C63A8 *);
-extern void func_L39_004DB168(void *);
-extern void func_L39_004C4E68(SSL_004C63A8 *);
-extern void func_L39_004C47F8(SSL_004C63A8 *, s32);
-extern s32 func_L39_004C3CC0();
-extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern s32 func_L39_004BB460(void *);
+extern s32 crypto_get_random_method(void);
+extern void crypto_random_reseed(s32, s32);
+extern void err_clear_error(void);
+extern s32 *libc_context_slot(void);
+extern s32 ssl3_client_hello(SslConnection *);
+extern void *bio_push(void *, void *);
+extern s32 ssl3_get_server_certificate(SslConnection *);
+extern s32 ssl3_get_certificate_request(SslConnection *);
+extern s32 ssl3_send_client_certificate(SslConnection *);
+extern s32 ssl3_send_cert_verify(SslConnection *);
+extern s32 ssl3_send_finished(SslConnection *, s32, s32, char *, s32);
+extern void *buf_mem_new(void);
+extern s32 buf_mem_grow(void *, s32);
+extern s32 ssl3_setup_buffers(SslConnection *);
+extern s32 ssl_init_buffering(SslConnection *, s32);
+extern s32 ssl3_init_finished_hashes(SslConnection *);
+extern s32 ssl3_get_server_hello(SslConnection *);
+extern s32 ssl3_get_key_exchange(SslConnection *);
+extern s32 ssl3_check_cert_and_algorithm(SslConnection *);
+extern s32 ssl3_get_server_done(SslConnection *);
+extern s32 ssl3_send_client_key_exchange(SslConnection *);
+extern s32 ssl3_send_change_cipher_spec(SslConnection *, s32, s32);
+extern s32 ssl3_get_finished(SslConnection *, s32, s32);
+extern long bio_ctrl(void *, s32, long, void *);
+extern void ssl3_cleanup_key_block(SslConnection *);
+extern void buf_mem_free(void *);
+extern void ssl_free_buffering(SslConnection *);
+extern void ssl_update_cache(SslConnection *, s32);
+extern s32 SSL_connect();
+extern void ERR_put_error(s32, s32, s32, s32, s32);
+extern s32 bio_write_flag(void *);
 
 /* ssl3_connect: Drive ssl through the SSLv3 or TLS client handshake and resumption paths. Return
  * 1 when complete or the pending step's I/O status. */
-s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
+s32 ssl3_connect(SslConnection *ssl) {
     void *buf;
     long num1;
     Cb_004C63A8 cb;
     s32 ret = -1;
     s32 new_state, state, skip = 0;
 
-    func_L39_004E5058(func_L39_004E5090(), 2);
-    func_L39_004DE0C8();
-    *func_0011A6E0() = 0;
+    crypto_random_reseed(crypto_get_random_method(), 2);
+    err_clear_error();
+    *libc_context_slot() = 0;
 
     if (ssl->info_callback != 0) {
         cb = ssl->info_callback;
@@ -281,25 +284,25 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
             }
             ssl->type = 0x1000;
             if (ssl->init_buf == 0) {
-                if ((buf = func_L39_004DB110()) == 0) {
+                if ((buf = buf_mem_new()) == 0) {
                     ret = -1;
                     goto end;
                 }
-                if (!func_L39_004DB1C0(buf, 0x800)) {
+                if (!buf_mem_grow(buf, 0x800)) {
                     ret = -1;
                     goto end;
                 }
                 ssl->init_buf = buf;
             }
-            if (!func_L39_004C21E0(ssl)) {
+            if (!ssl3_setup_buffers(ssl)) {
                 ret = -1;
                 goto end;
             }
-            if (!func_L39_004C4D48(ssl, 0)) {
+            if (!ssl_init_buffering(ssl, 0)) {
                 ret = -1;
                 goto end;
             }
-            if (!func_L39_004C23A0(ssl)) {
+            if (!ssl3_init_finished_hashes(ssl)) {
                 ret = -1;
                 goto end;
             }
@@ -312,20 +315,20 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
         case 0x1110:
         case 0x1111:
             ssl->shutdown = 0;
-            ret = func_L39_004C6BA0(ssl);
+            ret = ssl3_client_hello(ssl);
             if (ret <= 0) {
                 goto end;
             }
             ssl->state = 0x1120;
             ssl->init_num = 0;
             if (ssl->bbio != ssl->wbio) {
-                ssl->wbio = func_L39_004DAF40(ssl->bbio, ssl->wbio);
+                ssl->wbio = bio_push(ssl->bbio, ssl->wbio);
             }
             break;
 
         case 0x1120:
         case 0x1121:
-            ret = func_L39_004C6E08(ssl);
+            ret = ssl3_get_server_hello(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -340,7 +343,7 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
         case 0x1130:
         case 0x1131:
             if (!(ssl->s3->new_cipher->algorithms & 0x100)) {
-                ret = func_L39_004C70F8(ssl);
+                ret = ssl3_get_server_certificate(ssl);
                 if (ret <= 0) {
                     goto end;
                 }
@@ -353,13 +356,13 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
 
         case 0x1140:
         case 0x1141:
-            ret = func_L39_004C74F8(ssl);
+            ret = ssl3_get_key_exchange(ssl);
             if (ret <= 0) {
                 goto end;
             }
             ssl->state = 0x1150;
             ssl->init_num = 0;
-            if (!func_L39_004C8950(ssl)) {
+            if (!ssl3_check_cert_and_algorithm(ssl)) {
                 ret = -1;
                 goto end;
             }
@@ -367,7 +370,7 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
 
         case 0x1150:
         case 0x1151:
-            ret = func_L39_004C7CD0(ssl);
+            ret = ssl3_get_certificate_request(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -377,7 +380,7 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
 
         case 0x1160:
         case 0x1161:
-            ret = func_L39_004C8088(ssl);
+            ret = ssl3_get_server_done(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -393,7 +396,7 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
         case 0x1170:
         case 0x1171:
         case 0x1172:
-            ret = func_L39_004C8748(ssl);
+            ret = ssl3_send_client_certificate(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -403,7 +406,7 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
 
         case 0x1180:
         case 0x1181:
-            ret = func_L39_004C8110(ssl);
+            ret = ssl3_send_client_key_exchange(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -418,7 +421,7 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
 
         case 0x1190:
         case 0x1191:
-            ret = func_L39_004C8568(ssl);
+            ret = ssl3_send_cert_verify(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -429,7 +432,7 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
 
         case 0x11A0:
         case 0x11A1:
-            ret = func_L39_004EB0B0(ssl, 0x11A0, 0x11A1);
+            ret = ssl3_send_change_cipher_spec(ssl, 0x11A0, 0x11A1);
             if (ret <= 0) {
                 goto end;
             }
@@ -448,7 +451,7 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
 
         case 0x11B0:
         case 0x11B1:
-            ret = func_L39_004EAED8(ssl, 0x11B0, 0x11B1,
+            ret = ssl3_send_finished(ssl, 0x11B0, 0x11B1,
                                     ssl->method->ssl3_enc->client_finished_label,
                                     ssl->method->ssl3_enc->client_finished_label_len);
             if (ret <= 0) {
@@ -486,7 +489,7 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
 
         case 0x11D0:
         case 0x11D1:
-            ret = func_L39_004EAFA8(ssl, 0x11D0, 0x11D1);
+            ret = ssl3_get_finished(ssl, 0x11D0, 0x11D1);
             if (ret <= 0) {
                 goto end;
             }
@@ -499,10 +502,10 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
             break;
 
         case 0x1100:
-            num1 = func_L39_004DAE48(ssl->wbio, 3, 0, 0);
+            num1 = bio_ctrl(ssl->wbio, 3, 0, 0);
             if (num1 > 0) {
                 ssl->rwstate = 2;
-                num1 = (s32)func_L39_004DAE48(ssl->wbio, 0xB, 0, 0);
+                num1 = (s32)bio_ctrl(ssl->wbio, 0xB, 0, 0);
                 if (num1 <= 0) {
                     ret = -1;
                     goto end;
@@ -517,31 +520,31 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
 
         case 3:
             if (!(ssl->s3->flags & 0x10)) {
-                func_L39_004EBF88(ssl);
+                ssl3_cleanup_key_block(ssl);
                 if (ssl->init_buf != 0) {
-                    func_L39_004DB168(ssl->init_buf);
+                    buf_mem_free(ssl->init_buf);
                     ssl->init_buf = 0;
                 }
                 if (!(ssl->s3->flags & 4)) {
-                    func_L39_004C4E68(ssl);
+                    ssl_free_buffering(ssl);
                 }
                 ssl->init_num = 0;
                 ssl->new_session = 0;
-                func_L39_004C47F8(ssl, 1);
+                ssl_update_cache(ssl, 1);
                 if (ssl->hit) {
                     ssl->ctx->sess_hit++;
                 }
                 ssl->ctx->sess_connect_good++;
             }
             ret = 1;
-            ssl->handshake_func = func_L39_004C3CC0;
+            ssl->handshake_func = SSL_connect;
             if (cb != 0) {
                 cb(ssl, 0x20, 1);
             }
             goto end;
 
         default:
-            func_L39_004BC6C8(0x14, 0x84, 0xFF, 0, 0);
+            ERR_put_error(0x14, 0x84, 0xFF, 0, 0);
             ret = -1;
             goto end;
         }
@@ -549,9 +552,9 @@ s32 func_L39_004C63A8(SSL_004C63A8 *ssl) {
         if (!ssl->s3->reuse_message && !skip) {
             if (ssl->nbio) {
                 ssl->rwstate = 2;
-                ret = (s32)func_L39_004DAE48(ssl->wbio, 0xB, 0, 0);
+                ret = (s32)bio_ctrl(ssl->wbio, 0xB, 0, 0);
                 if (ret <= 0) {
-                    if (func_L39_004BB460(ssl->wbio)) {
+                    if (bio_write_flag(ssl->wbio)) {
                         ssl->s3->next_state = ssl->state;
                         ssl->prev_state = state;
                         ssl->state = 0x1100;

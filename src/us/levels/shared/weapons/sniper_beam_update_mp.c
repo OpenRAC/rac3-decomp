@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 /* localdecomp:start func_L39_00551720 */
 typedef int Q87d __attribute__((mode(TI)));
@@ -7,11 +8,11 @@ extern S87d D_L39_003C1120[];
 extern int func_003883C8(short *);
 extern float func_003887C8(void *,void *);
 extern void func_00388830(void *,void *,float);
-extern void func_L01_0040C188(void *,void *,float);
+extern void clamp_vector_length(void *,void *,float);
 
 /* Updates a moving trail: advances two phase values, moves the trail head toward the moby's
  * position, and returns 1 while active, 0 when inactive or its timer runs out. */
-int func_L39_00551720(u8 *m) {
+int sniper_beam_update_mp(u8 *m) {
     float v[4];
     u8 *t=*(u8 **)(m+0x68);
     S87d *s=&D_L39_003C1120[t[0x3A]];
@@ -30,9 +31,9 @@ int func_L39_00551720(u8 *m) {
     s->phase2+=0.075f;
     if(s->phase2>=4)s->phase2-=4;
     func_00388830(v,t,0.26666668f);
-    func_L01_0040C188(v,v,d);
+    clamp_vector_length(v,v,d);
     vec_add_ba(s,s,v);
-    func_L01_0040C188(v,v,old);
+    clamp_vector_length(v,v,old);
     vec_add_ab(s->last,s->last,v);
     return 1;
 }

@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0030C1B8 (src/levels/shared/L01_003068B8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -15,9 +17,9 @@ typedef struct {
     f32 rate;
     s32 hold;
     u8 pad524[0x530 - 0x524];
-} Pool_003068B8;
-extern Pool_003068B8 *D_L01_001DC5C8;
-extern void func_L01_004C6EC8(void *out, void *pos);
+} LavaPool;
+extern LavaPool *nanotech_glow_blend_c;
+extern void vec_copy_unless_flag(void *out, void *pos);
 extern f32 func_L01_004482A0(f32 *value, f32 target, f32 *rate, f32 gain, f32 damping, f32 cap);
 extern s32 fe_func_0038CAD0(void *timer);
 typedef struct {
@@ -30,14 +32,14 @@ typedef struct {
     long x70, x78, x80, x88;
     f32 r[4][4];
     f32 rot[4];
-} S_35A8A0;
-extern void func_L01_00305C50(S_35A8A0 *);
+} FxQuadPacket;
+extern void func_L01_00305C50(FxQuadPacket *);
 extern long fe_func_00389598(s32);
 extern f32 fe_func_0038D160(f32, f32);
 extern f32 fe_func_0038CED8(f32 *);
 extern void fe_func_0038D328(f32 *, f32 *);
 extern void fe_func_0038CE20(f32 *, f32 *, f32);
-extern void fe_func_003D2DA0(S_35A8A0 *, f32 *, s32);
+extern void fe_func_003D2DA0(FxQuadPacket *, f32 *, s32);
 #include "vu0.h"
 typedef int s128_003071C8 __attribute__((mode(TI)));
 typedef struct {
@@ -51,12 +53,12 @@ typedef struct {
     s128_003071C8 x50;
     s128_003071C8 x60;
     u8 pad70[0x80 - 0x70];
-} Spark_003071C8;
+} StormArcWobble;
 typedef struct {
     u8 pad0[0x50];
     f32 x50;
     u8 pad54[0xF0 - 0x54];
-} Entry_003071C8;
+} PlasmaGunWeaponRow;
 typedef struct {
     f32 x0;
     s32 x4;
@@ -68,7 +70,7 @@ typedef struct {
     f32 x30;
     u8 pad34[0x3C - 0x34];
     f32 x3C;
-} Vars_003071C8;
+} PlasmaStormGunVars;
 typedef struct {
     u8 pad0[0x6F0];
     u8 x6F0[0x10];
@@ -93,18 +95,18 @@ typedef struct {
     s16 x2874;
     u8 pad2876[0x28BC - 0x2876];
     s32 x28BC;
-} Hero_003071C8;
-extern Hero_003071C8 D_001A4BE0_003071C8;
-extern u8 *D_001D52FC;
-extern u8 D_001425D0 __attribute__((section(".data")));
+} PlasmaStormHeroView;
+extern PlasmaStormHeroView D_001A4BE0_003071C8;
+extern u8 *hero_pad_us;
+extern u8 plasma_coil_weapon_row_us __attribute__((section(".data")));
 typedef struct {
     s32 x0;
     u8 pad4[0x1C - 0x4];
     f32 x1C;
-} Aim_003071C8;
-extern Aim_003071C8 D_L01_001E1700_003071C8 __attribute__((section(".sdata")));
-extern Spark_003071C8 D_L01_0026FB30_003071C8[];
-extern Entry_003071C8 D_L01_002C5600_003071C8[];
+} PlasmaStormAimState;
+extern PlasmaStormAimState D_L01_001E1700_003071C8 __attribute__((section(".sdata")));
+extern StormArcWobble D_L01_0026FB30_003071C8[];
+extern PlasmaGunWeaponRow D_L01_002C5600_003071C8[];
 extern u8 D_L01_001E29E0_003071C8[];
 extern s32 D_L01_001DC5E8_003071C8;
 extern f32 D_L01_001DC5EC_003071C8;
@@ -138,7 +140,7 @@ extern f32 fe_func_0038DAB8(f32, f32);
 extern f32 fe_func_0038D098(f32);
 extern f32 fe_func_0038D0B0(f32);
 extern f32 D_L01_001DC60C;
-extern f32 D_L01_001DC610;
+extern f32 lava_smoke_blend_modes;
 extern f32 D_L01_001DC5F4;
 extern f32 D_L01_002A7EA0[];
 extern u8 D_L01_0026FB30[];
@@ -174,15 +176,15 @@ typedef struct {
     unsigned long d70;
     u8 pad78[8];
     unsigned long d80;
-} Obj317488;
+} RibbonQuad;
 extern void fe_func_003CA4A0(void *, s32, void *, void *);
 extern void fe_func_0038CE20(f32 *, f32 *, f32);
 extern void fe_func_0038D000(void *, void *, void *);
 #include "vu0.h"
 extern vu0_v4 D_L01_001E29C0;
-extern vu0_v4 D_001A4C90;
-extern s32 D_L01_001D673C;
-extern f32 D_L01_001DC614,D_L01_001DC618,D_L01_001DC61C,D_L01_001DC620,D_L01_001DC624,D_L01_001DC628;
+extern vu0_v4 hero_gravity_center;
+extern s32 level_custom_gravity_us;
+extern f32 D_L01_001DC614,lava_point_smoke_count,lava_stream_smoke_count,D_L01_001DC620,D_L01_001DC624,storm_gun_spark_size_max;
 typedef int q128_003090E0 __attribute__((mode(TI)));
 typedef struct {
     union {
@@ -199,16 +201,16 @@ typedef struct {
 } Query_003090E0;
 extern void fe_func_0038CFB8(void *, void *, f32);
 extern void fe_func_003D4D00(void *, s32, void *, void *, f32);
-extern u8 *D_001A71A0[];
+extern u8 *hero_moby[];
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern vu0_q D_L01_001EAAA0[];
-typedef struct { u8 pad[0x25C0]; void *moby; } Hero_003091A8;
+extern u8 hero_us[];
+extern vu0_q coll_hit_point_us_l01[];
+typedef struct { u8 pad[0x25C0]; void *moby; } BlastShotHeroView;
 typedef int s128_003094A0 __attribute__((mode(TI)));
 typedef union {
     s128_003094A0 q;
     f32 f[4];
-} Dir_003094A0;
+} CameraVolumeDirection;
 typedef struct {
     f32 distance;
     f32 height;
@@ -223,10 +225,10 @@ typedef struct {
     u8 in_use;
     u8 steer;
     u8 steer_idle;
-    Dir_003094A0 direction;
+    CameraVolumeDirection direction;
     s16 rest_timer;
     s16 rest_frames;
-} VolumeSlot_003094A0;
+} CameraVolumeSlot;
 typedef struct {
     s32 cuboid;
     f32 distance;
@@ -244,20 +246,20 @@ typedef struct {
     s16 rest_timer;
     s16 rest_frames;
     s32 inside;
-    VolumeSlot_003094A0 *slot;
-    Dir_003094A0 direction;
+    CameraVolumeSlot *slot;
+    CameraVolumeDirection direction;
     s32 group;
-} VolumePvars_003094A0;
-extern u8 D_001A4C60[];
+} CameraVolumePvars;
+extern u8 hero_position_us[];
 extern s32 fe_func_00382380(void *, s32, s32);
 extern s32 func_L01_00445AD0(s32, s32, s32);
 extern s32 func_L01_003F2A50(s32, s32);
 extern void func_L01_003F2AF8(s32, s32);
 extern void func_L01_003094A0(u8 *);
-typedef struct { s32 a,b,c; } Filter_00309708;
-typedef struct { u8 pad0[0x6C]; f32 f6C; u8 pad70[0xF0-0x70]; } Weapon_00309708;
-extern Filter_00309708 D_L01_001DC638;
-extern Weapon_00309708 D_L01_002C5600_00309708[];
+typedef struct { s32 a,b,c; } StormTargetFilter;
+typedef struct { u8 pad0[0x6C]; f32 f6C; u8 pad70[0xF0-0x70]; } StormBallWeaponRow;
+extern StormTargetFilter storm_ball_target_filter;
+extern StormBallWeaponRow D_L01_002C5600_00309708[];
 extern s32 D_L01_001DC630;
 typedef int s128_00309B80 __attribute__((mode(TI)));
 typedef struct {
@@ -275,9 +277,9 @@ typedef struct {
     s32 x54;
     s32 x58;
     s32 light;
-} StormVars_00309B80;
+} StormBallVars;
 extern s32 D_L01_001DC630;
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern u8 *fe_func_003C24B0(s32, s32);
 extern f32 fe_func_0038CEA8(void *);
 extern void func_L01_004CAC78(f32 speed, f32 range, f32 max_angle, void *out, void *from);
@@ -285,25 +287,25 @@ extern s32 func_L01_004C85C8(u8 *ball, s32 a1, f32 x, f32 y, f32 z);
 extern s32 func_L01_00424CB0(void *pos, f32 radius, f32 x, f32 r, f32 g, f32 b);
 extern f32 fe_func_00382538(void);
 extern void fe_func_0038D308(void *matrix, void *rotation);
-extern s32 D_L01_001D673C;
+extern s32 level_custom_gravity_us;
 extern u8 *D_L01_001EAA18[];
-typedef struct { vu0_v4 other, position, normal; } C_00309D28;
-extern C_00309D28 D_L01_001EAA20_00309D28[1];
-typedef struct { f32 r, g, b; s32 flags; vu0_v4 position; } L_00309D28;
-extern L_00309D28 D_L01_001F1B40[];
+typedef struct { vu0_v4 other, position, normal; } StormCollisionContact;
+extern StormCollisionContact D_L01_001EAA20_00309D28[1];
+typedef struct { f32 r, g, b; s32 flags; vu0_v4 position; } StormBallLight;
+extern StormBallLight D_L01_001F1B40[];
 extern s32 D_L01_001DC630;
 typedef struct {
     u8 pad0[140];
     s32 a;
     u8 pad1[16];
-} A00309EA0;
+} StormArcOwnerView;
 typedef struct {
     u8 pad0[160];
     s32 a;
     u8 pad1[12];
-} B00309EA0;
-extern A00309EA0 D_L01_0026FD30[30];
-extern B00309EA0 D_L01_00270FF0[16];
+} StormBoltOwnerView;
+extern StormArcOwnerView D_L01_0026FD30[30];
+extern StormBoltOwnerView D_L01_00270FF0[16];
 extern s32 D_L01_001DC630;
 extern void fe_func_003D9508(s32, s32, s32, s32, f32, f32, f32);
 extern void fe_func_003A9440(int, long);
@@ -313,20 +315,20 @@ extern f32 fe_func_00382538(void);
 extern void func_L01_0030AA38(void *);
 extern void func_L01_0030B818(void *);
 #include "vu0.h"
-extern A00309EA0 D_L01_0026FD30[30];
+extern StormArcOwnerView D_L01_0026FD30[30];
 typedef struct {
     vu0_v4 first, second, start, end;
     f32 phase[3], rate[3], scale[3];
     f32 phase2[3], rate2[3], scale2[3];
     s32 delay; u8 *owner, *target;
     s32 timer, duration, done;
-} Arc_0030A670;
-typedef struct { u8 pad[0x70]; f32 damage; u8 tail[0x7C]; } Weapon_0030A670;
-typedef struct { u8 pad[0x10]; u8 weapon; } Selection_0030A670;
-extern A00309EA0 D_L01_0026FD30[30];
-extern Weapon_0030A670 D_L01_002C5600_0030A670[];
-extern Selection_0030A670 D_001425C0_0030A670;
-extern A00309EA0 D_L01_0026FD30[30];
+} StormArc;
+typedef struct { u8 pad[0x70]; f32 damage; u8 tail[0x7C]; } StormArcWeaponRow;
+typedef struct { u8 pad[0x10]; u8 weapon; } StormWeaponSelection;
+extern StormArcOwnerView D_L01_0026FD30[30];
+extern StormArcWeaponRow D_L01_002C5600_0030A670[];
+extern StormWeaponSelection D_001425C0_0030A670;
+extern StormArcOwnerView D_L01_0026FD30[30];
 extern s32 fe_func_00382498(s32, s32);
 extern f32 fe_func_00382538(void);
 extern void fe_func_003D9508(s32, s32, s32, s32, f32, f32, f32);
@@ -337,7 +339,7 @@ typedef struct {
     u32 color[4];
     f32 uv[4][2];
     long tag70, texture, tag80, tag88;
-} Packet_0030AF18;
+} StormArcRibbonPacket;
 extern vu0_v4 D_L01_001E29C0;
 #include "vu0.h"
 typedef struct {
@@ -355,8 +357,8 @@ typedef struct {
     s32 value9C;
     u8 *owner;
     u8 padA4[0xC];
-} Record_0030B400;
-extern B00309EA0 D_L01_00270FF0[16];
+} StormBoltSpawnView;
+extern StormBoltOwnerView D_L01_00270FF0[16];
 #include "vu0.h"
 typedef struct {
     vu0_v4 a, b, start, end, rotation;
@@ -365,8 +367,8 @@ typedef struct {
     s32 timer, pad9c;
     u8 *owner;
     u8 pada4[12];
-} Arc_0030B670;
-extern Arc_0030B670 D_L01_00270FF0_0030B670[16];
+} StormBolt;
+extern StormBolt D_L01_00270FF0_0030B670[16];
 extern void func_L01_0030B880(s32, void *);
 #include "vu0.h"
 extern void func_L01_0030ABF8(f32 *out, f32 *start, f32 *end, f32 *control0, f32 *control1, f32 t);
@@ -377,64 +379,64 @@ typedef struct {
     u32 color[4];
     f32 uv[4][2];
     long tag70, texture, tag80, tag88;
-} Packet_0030B9C8;
+} StormBoltRibbonPacket;
 extern vu0_v4 D_L01_001E29C0;
 
 
 /* localdecomp:start func_L01_0030BF18 */
-/* func_L01_0030BF18: a Lava Gun projectile's update: flies, sticks to the first moby it hits
+/* `coil_ball_update_us`: a Lava Gun projectile's update: flies, sticks to the first moby it hits
    (damage, burn) or a wall, then bursts and burns up to 3 targets around it. */
-typedef struct { s32 a, b, c; } V12_0030C1B8;
-typedef struct { s32 a, b; } Pair_0030C1B8;
-typedef struct { u8 pad[0x6C]; f32 damage; u8 tail[0x80]; } Weapon_0030C1B8;
+typedef struct { s32 a, b, c; } CoilTargetFilter;
+typedef struct { s32 a, b; } CoilExcludedTargets;
+typedef struct { u8 pad[0x6C]; f32 damage; u8 tail[0x80]; } CoilBallWeaponRow;
 typedef struct { u8 pad[0x10]; u8 weapon; } Selection_0030C1B8;
-extern u8 D_001A30B0[];
-typedef struct { u8 pad[0x25C0]; u8 *target; } Hero_0030C1B8;
-extern Hero_0030C1B8 D_001A4BE0_0030C1B8;
-typedef struct { u8 pad[0xD4]; s32 dD4; } Rec_0030C1B8;
-extern Weapon_0030C1B8 D_L01_002C5600_0030C1B8[];
+extern u8 sound_slots_base_us[];
+typedef struct { u8 pad[0x25C0]; u8 *target; } CoilBallHeroView;
+extern CoilBallHeroView D_001A4BE0_0030C1B8;
+typedef struct { u8 pad[0xD4]; s32 dD4; } CoilSoundSlotView;
+extern CoilBallWeaponRow D_L01_002C5600_0030C1B8[];
 extern Selection_0030C1B8 D_001425C0_0030C1B8;
-extern u8 *D_L01_001EEB00[];
-extern const V12_0030C1B8 D_L01_001DC698;
-extern s32 D_L01_001DC68C;
+extern u8 *ball_touched_mobys_us[];
+extern const CoilTargetFilter coil_ball_target_filter_us;
+extern s32 coil_ball_burst_sound_played_us;
 __asm__(".extern D_L01_001DC68C, 4");
 
-void func_L01_0030BF18(u8 *obj) {
-    extern s32 func_L01_004C7670(void);
-    extern void func_L01_004C4AD8(s32, void *, s32);
+void coil_ball_update_us(u8 *obj) {
+    extern s32 hero_ground_carry_check(void);
+    extern void projectile_curve_update(s32, void *, s32);
     extern void func_L01_004AB048_0030C1B8(s32, s32);
     extern s32 fe_func_003D4D00_0030C1B8(void *, s32, void *, void *, f32);
     extern u8 *fe_func_00382348(void *);
-    extern void func_L01_0044E010(void *, void *, s32);
+    extern void moby_gravity_up(void *, void *, s32);
     extern void fe_func_0038CF68(void *, void *, f32);
-    extern void func_L01_00443628(void *, void *, s32, f32, void *);
-    extern void func_L01_00443840(void *, void *);
-    extern void func_L01_0030E388(void *, s32, s32);
+    extern void damage_info_fill(void *, void *, s32, f32, void *);
+    extern void damage_queue(void *, void *);
+    extern void coil_ball_burst_us(void *, s32, s32);
     extern void func_L01_0031AC38(void *, s32, s32);
     extern s32 fe_func_003D3CB0(void *, void *, s32, void *, s32);
-    extern s32 func_L01_003F9498(void *, s32, void *, f32);
+    extern s32 coll_sphere_push(void *, s32, void *, f32);
     extern s32 fe_func_0038CAD0(void *);
-    extern u8 *func_L01_0044CF68(void *, void *, f32, f32, f32, f32, void *, void *, s32, void *, f32, s32, void *, s32, s32, s32);
-    extern void func_L01_0030C5D8(u8 *, u8 *, s32);
+    extern u8 *gun_aim_target(void *, void *, f32, f32, f32, f32, void *, void *, s32, void *, f32, s32, void *, s32, s32, s32);
+    extern void coil_ball_arcs_send_us(u8 *, u8 *, s32);
     extern s32 fe_func_003A52A0(s32, s32, void *);
-    extern void func_L01_0030D410(u8 *);
-    extern s32 func_L01_004A6D20(void *, s32);
+    extern void coil_ball_remove(u8 *);
+    extern s32 sound_slot_active_for_moby(void *, s32);
     extern void fe_func_003A4F28(s32);
-    extern void func_L01_0030C880(u8 *);
-    extern void func_L01_0030CE38(u8 *);
-    extern s32 func_L01_00454168(s32, s32);
-    extern void func_L01_004C4AB8(s32);
+    extern void coil_ball_arcs_update_us(u8 *);
+    extern void coil_rays_update(u8 *);
+    extern s32 entity_slot_is_held(s32, s32);
+    extern void projectile_curve_release(s32);
     extern void fe_func_003C2880(void *);
-    extern void func_L01_004026A0(void *, void *);
-    extern void func_L01_0030D680(u8 *);
+    extern void draw_callback_add(void *, void *);
+    extern void coil_ball_draw(u8 *);
     u8 *vars = *(u8 **)(obj + 0x68);
     vu0_v4 start;
     vu0_v4 delta;
     u8 *cand;
     s32 i, n, t, hit_wall;
 
-    if (func_L01_004C7670() != 0) {
-        func_L01_004C6EC8(obj + 0x10, obj + 0x10);
+    if (hero_ground_carry_check() != 0) {
+        vec_copy_unless_flag(obj + 0x10, obj + 0x10);
     }
     switch (obj[0x20]) {
     case 0:
@@ -443,10 +445,10 @@ void func_L01_0030BF18(u8 *obj) {
         *(s32 *)(vars + 0x24) = -1;
     case 1: {
         *(vu0_q *)&start = *(vu0_q *)(obj + 0x10);
-        func_L01_004C4AD8(*(s32 *)(vars + 0x44), vars, 0);
+        projectile_curve_update(*(s32 *)(vars + 0x44), vars, 0);
         vec_add_ab(obj + 0x10, obj + 0x10, vars);
         if (*(s32 *)(vars + 0x20) != -1) {
-            u8 *rec = D_001A30B0 + (*(s32 *)(vars + 0x20) << 7);
+            u8 *rec = sound_slots_base_us + (*(s32 *)(vars + 0x20) << 7);
             if (*(u8 **)(rec + 0xDC) == obj && rec[0xD0] != 0) {
                 func_L01_004AB048_0030C1B8(*(s32 *)(vars + 0x20), *(s32 *)(vars + 0x24) + fe_func_00382498(-200, 200));
             }
@@ -454,7 +456,7 @@ void func_L01_0030BF18(u8 *obj) {
         n = fe_func_003D4D00_0030C1B8(obj + 0x10, 0, obj, 0, 0.45f);
         for (i = 0; i < n; i++) {
             u8 *info;
-            cand = D_L01_001EEB00[i];
+            cand = ball_touched_mobys_us[i];
             info = fe_func_00382348(cand);
             if (*(s16 *)(cand + 0xAA) == 0xC4A) continue;
             if (cand == D_001A4BE0_0030C1B8.target) continue;
@@ -462,7 +464,7 @@ void func_L01_0030BF18(u8 *obj) {
                 Query_003090E0 hit;
                 if (info != 0) {
                     *(vu0_q *)(obj + 0x10) = *(vu0_q *)(cand + 0x10);
-                    func_L01_0044E010(cand, &delta, 1);
+                    moby_gravity_up(cand, &delta, 1);
                     fe_func_0038CE20((f32 *)&delta, (f32 *)&delta, *(f32 *)(info + 0x10));
                     vec_add_ab(obj + 0x10, obj + 0x10, &delta);
                 }
@@ -472,13 +474,13 @@ void func_L01_0030BF18(u8 *obj) {
                 *(vu0_q *)&delta = *(vu0_q *)vars;
                 qzero(vars);
                 fe_func_0038CF68(&delta, &delta, 0.0333333351f);
-                func_L01_00443628(&hit, obj, 0x410000, ((Weapon_0030C1B8 *)(D_001425C0_0030C1B8.weapon * sizeof(Weapon_0030C1B8) + (u32)D_L01_002C5600_0030C1B8))->damage,
+                damage_info_fill(&hit, obj, 0x410000, ((CoilBallWeaponRow *)(D_001425C0_0030C1B8.weapon * sizeof(CoilBallWeaponRow) + (u32)D_L01_002C5600_0030C1B8))->damage,
                     &delta);
                 hit.b18 = 1;
                 hit.b19 = 3;
                 hit.h1A = *(u16 *)(obj + 0xAA);
-                func_L01_00443840(cand, &hit);
-                func_L01_0030E388(obj + 0x10, 10, 1);
+                damage_queue(cand, &hit);
+                coil_ball_burst_us(obj + 0x10, 10, 1);
                 func_L01_0031AC38(cand, 0x10, *(s32 *)(obj + 0xB8));
                 break;
             }
@@ -487,16 +489,16 @@ void func_L01_0030BF18(u8 *obj) {
             if (fe_func_003D3CB0(&start, obj + 0x10, 2, obj, 0) != 0) {
                 hit_wall = 1;
             } else {
-                hit_wall = func_L01_003F9498(obj + 0x10, 2, obj, 0.1f) != 0;
+                hit_wall = coll_sphere_push(obj + 0x10, 2, obj, 0.1f) != 0;
             }
             if (hit_wall == 1) {
-                *(vu0_q *)(obj + 0x10) = D_L01_001EAAA0[0];
-                fe_func_0038CE20((f32 *)&delta, (f32 *)&D_L01_001EAAA0[2], 0.0009765625f);
+                *(vu0_q *)(obj + 0x10) = coll_hit_point_us_l01[0];
+                fe_func_0038CE20((f32 *)&delta, (f32 *)&coll_hit_point_us_l01[2], 0.0009765625f);
                 fe_func_0038CF68(&delta, &delta, 0.1f);
                 vec_add_ba(obj + 0x10, &delta, obj + 0x10);
                 *(s32 *)(vars + 0x10) = 15;
                 obj[0x20] = 2;
-                func_L01_0030E388(obj + 0x10, 15, 0);
+                coil_ball_burst_us(obj + 0x10, 15, 0);
             }
         }
         if (fe_func_0038CAD0(vars + 0x10) != 0) {
@@ -509,7 +511,7 @@ void func_L01_0030BF18(u8 *obj) {
         if (*(u8 **)(vars + 0x38) != 0) {
             u8 *info = fe_func_00382348(*(u8 **)(vars + 0x38));
             if (info != 0) {
-                func_L01_0044E010(*(u8 **)(vars + 0x38), &delta, 1);
+                moby_gravity_up(*(u8 **)(vars + 0x38), &delta, 1);
                 fe_func_0038CE20((f32 *)&delta, (f32 *)&delta, *(f32 *)(info + 0x10));
                 vec_add_ab(obj + 0x10, &delta, *(u8 **)(vars + 0x38) + 0x10);
             }
@@ -517,16 +519,16 @@ void func_L01_0030BF18(u8 *obj) {
         if (fe_func_0038CAD0(vars + 0x10) != 0) {
             u8 *hits[4];
             obj[0x20] = 4;
-            *(V12_0030C1B8 *)&delta = D_L01_001DC698;
+            *(CoilTargetFilter *)&delta = coil_ball_target_filter_us;
             {
-                Pair_0030C1B8 excl = { *(s32 *)(vars + 0x38), 0 };
+                CoilExcludedTargets excl = { *(s32 *)(vars + 0x38), 0 };
                 s32 count;
                 s32 k;
-                func_L01_0044CF68(obj + 0x10, obj + 0xC0, 6.2831855f, 6.2831855f, 10.0f, 0.0f,
-                                  &count, hits, 3, &excl, 0.0f, 0, (V12_0030C1B8 *)&delta, 1, -1, 0);
+                gun_aim_target(obj + 0x10, obj + 0xC0, 6.2831855f, 6.2831855f, 10.0f, 0.0f,
+                                  &count, hits, 3, &excl, 0.0f, 0, (CoilTargetFilter *)&delta, 1, -1, 0);
                 for (i = 0; i < count; i++) {
                     for (k = 4; k >= 0; k--) {
-                        func_L01_0030C5D8(obj, hits[i], 10);
+                        coil_ball_arcs_send_us(obj, hits[i], 10);
                     }
                     fe_func_003A52A0(1, 0, obj);
                 }
@@ -538,21 +540,21 @@ void func_L01_0030BF18(u8 *obj) {
     case 4:
         if (*(u8 **)(vars + 0x38) != 0) {
             u8 *info;
-            if (D_L01_001DC68C == 0) {
-                D_L01_001DC68C = 1;
+            if (coil_ball_burst_sound_played_us == 0) {
+                coil_ball_burst_sound_played_us = 1;
                 fe_func_003A52A0(3, 0, obj);
             }
             info = fe_func_00382348(*(u8 **)(vars + 0x38));
             if (info != 0) {
-                func_L01_0044E010(*(u8 **)(vars + 0x38), &delta, 1);
+                moby_gravity_up(*(u8 **)(vars + 0x38), &delta, 1);
                 fe_func_0038CE20((f32 *)&delta, (f32 *)&delta, *(f32 *)(info + 0x10));
                 vec_add_ab(obj + 0x10, &delta, *(u8 **)(vars + 0x38) + 0x10);
             }
         }
         if (*(s32 *)(vars + 0x1C) == 0) {
-            func_L01_0030D410(obj);
+            coil_ball_remove(obj);
             if (*(u8 **)(vars + 0x38) == 0) {
-                func_L01_0030E388(obj + 0x10, 10, 1);
+                coil_ball_burst_us(obj + 0x10, 10, 1);
                 fe_func_003A52A0(2, 0, obj);
             }
         }
@@ -560,29 +562,29 @@ void func_L01_0030BF18(u8 *obj) {
     }
 
     if (obj[0x20] != 4) {
-        if (func_L01_004A6D20(obj, *(s32 *)(vars + 0x20)) == 0) {
+        if (sound_slot_active_for_moby(obj, *(s32 *)(vars + 0x20)) == 0) {
             *(s32 *)(vars + 0x20) = fe_func_003A52A0(0, 4, obj);
         }
         if (*(s32 *)(vars + 0x24) == -1) {
-            *(s32 *)(vars + 0x24) = ((Rec_0030C1B8 *)((*(s32 *)(vars + 0x20) << 7) + (u32)D_001A30B0))->dD4;
+            *(s32 *)(vars + 0x24) = ((CoilSoundSlotView *)((*(s32 *)(vars + 0x20) << 7) + (u32)sound_slots_base_us))->dD4;
         }
     } else {
         t = *(s32 *)(vars + 0x20);
         if (t != -1) {
-            u8 *rec = D_001A30B0 + (t << 7);
+            u8 *rec = sound_slots_base_us + (t << 7);
             if (*(u8 **)(rec + 0xDC) == obj && rec[0xD0] != 0) {
                 fe_func_003A4F28(t);
             }
             *(s32 *)(vars + 0x20) = -1;
         }
     }
-    func_L01_0030C880(obj);
-    func_L01_0030CE38(obj);
-    if (func_L01_00454168(*(s32 *)(vars + 0x40), *(s32 *)(vars + 0x3C)) == 0) {
-        func_L01_004C4AB8(*(s32 *)(vars + 0x44));
+    coil_ball_arcs_update_us(obj);
+    coil_rays_update(obj);
+    if (entity_slot_is_held(*(s32 *)(vars + 0x40), *(s32 *)(vars + 0x3C)) == 0) {
+        projectile_curve_release(*(s32 *)(vars + 0x44));
         fe_func_003C2880(obj);
     } else {
-        func_L01_004026A0(func_L01_0030D680, obj);
+        draw_callback_add(coil_ball_draw, obj);
     }
 }
 /* localdecomp:end func_L01_0030BF18 */

@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
 /* NTSC-U version of func_0029BD28 (src/mp_core/moby/pick_reaction_sequence.c): 0.02 -> 0.0166667; 0.0004 -> 0.000277778 */
 
-extern s32 func_U_0029BCB8();
+extern s32 mp_pick_reaction_sequence_us();
 
 /* localdecomp:start func_U_0029BCB8 */
 typedef struct { u8 key; u8 b1; u8 pad[2]; f32 f4, f8, fC, f10, f14, f18, f1C; } E3C;
@@ -11,7 +12,7 @@ typedef struct { u8 pad[0xC]; u8 n; u8 pad2[0x3B]; P3C *arr[1]; } S3C;
 typedef struct { u8 pad[0x24]; S3C *set; } O3C;
 extern s32 func_U_0027BCE0();
 extern f32 func_U_0027BD58(f32, f32);
-s32 func_U_0029BCB8(O3C *obj, s32 key, s32 *idx, f32 *o1, f32 *o2, f32 *o3, f32 *o4, f32 *o5, f32 *o6, f32 *o7, u8 *o8) {
+s32 mp_pick_reaction_sequence_us(O3C *obj, s32 key, s32 *idx, f32 *o1, f32 *o2, f32 *o3, f32 *o4, f32 *o5, f32 *o6, f32 *o7, u8 *o8) {
     E3C *e;
     s32 cnt = 0;
     s32 r;

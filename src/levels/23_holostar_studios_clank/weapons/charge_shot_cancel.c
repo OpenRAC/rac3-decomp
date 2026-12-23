@@ -1,27 +1,30 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_23.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L23_003098F8 */
-extern s32 D_001A71A0[];
-extern s32 D_L23_001DC5F0;
-extern s32 D_L23_001DC5F4;
-extern void func_003A4F28(s32);
-extern void func_003C2880(s32);
-extern void func_L01_00424D88(s32);
+extern s32 hero_moby[];
+extern s32 charge_shot_sound_slot;
+extern s32 charge_shot_hero_moby_slot;
+extern void sound_stop(s32);
+extern void moby_remove(s32);
+extern void light_remove(s32);
 
 /* Releases owner's shot: stops the looping sound if owner is the hero, and removes the shot and
-   its light if it is still in state 0 (charging). Only the D_L23_001DC5F4 slot is checked. */
-void func_L23_003098F8(s32 owner)
+   its light if it is still in state 0 (charging). Only the `charge_shot_hero_moby_slot` slot is checked. */
+void charge_shot_cancel(s32 owner)
 {
-    s32 hero_moby = D_001A71A0[0];
-    s32 *slot = &D_L23_001DC5F4;
+    s32 ratchet_moby = hero_moby[0];
+    s32 *slot = &charge_shot_hero_moby_slot;
     char *shot;
 
-    if (owner == hero_moby) {
-        if (D_L23_001DC5F0 != -1) {
-            func_003A4F28(D_L23_001DC5F0);
-            D_L23_001DC5F0 = -1;
+    if (owner == ratchet_moby) {
+        if (charge_shot_sound_slot != -1) {
+            sound_stop(charge_shot_sound_slot);
+            charge_shot_sound_slot = -1;
         }
     }
     shot = (char *)*slot;
@@ -41,21 +44,21 @@ void func_L23_003098F8(s32 owner)
         *(u8 *)0x001D6170 = 0;
         light = *(s16 *)(vars + 0x2C);
         if (light != -1)
-            func_L01_00424D88(light);
+            light_remove(light);
     }
-    func_003C2880(*slot);
+    moby_remove(*slot);
     *slot = 0;
 }
 /* localdecomp:end func_L23_003098F8 */
 
 /* localdecomp:start func_L23_003099A8 */
-extern s32 D_001A71A0[];
-extern s32 D_L23_001DC5F4;
-extern s32 D_L23_001DC5F8;
+extern s32 hero_moby[];
+extern s32 charge_shot_hero_moby_slot;
+extern s32 charge_shot_other_moby_slot;
 
-/* Returns whether the owner has a live shot: the hero uses the slot D_L23_001DC5F4, any other
-   owner D_L23_001DC5F8. */
-s32 func_L23_003099A8(s32 owner) {
-    return *(((owner ^ D_001A71A0[0]) == 0) ? &D_L23_001DC5F4 : &D_L23_001DC5F8) != 0;
+/* Returns whether the owner has a live shot: the hero uses the slot `charge_shot_hero_moby_slot`, any other
+   owner `charge_shot_other_moby_slot`. */
+s32 charge_shot_exists(s32 owner) {
+    return *(((owner ^ hero_moby[0]) == 0) ? &charge_shot_hero_moby_slot : &charge_shot_other_moby_slot) != 0;
 }
 /* localdecomp:end func_L23_003099A8 */

@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_19.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_19.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L19_00385E00 */
 #include "vu0.h"
@@ -16,14 +21,14 @@ typedef struct {
     void *x10;
     u8 pad14[0x46 - 0x14];
     u8 x46;
-} S_372D20c;
+} AutoAimMobyClass;
 
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 x20;
     u8 pad21[0x24 - 0x21];
-    S_372D20c *x24;
+    AutoAimMobyClass *x24;
     u8 pad28[0x68 - 0x28];
     void *x68;
     u8 pad6C[0x98 - 0x6C];
@@ -41,30 +46,30 @@ typedef struct {
 
 __asm__(".extern D_L19_001DDE14, 4");
 __asm__(".extern D_L19_001DDE10, 4");
-extern u8 D_001A4BE0[];
-extern f32 D_L19_001DDE14;
-extern f32 D_L19_001DDE10;
-extern s32 D_L19_001D677C;
+extern u8 hero[];
+extern f32 auto_aim_max_range_thran;
+extern f32 auto_aim_cone_degrees;
+extern s32 level_custom_gravity;
 extern s32 D_L19_001D6780;
-extern S_372D20m *D_L19_0021C6A0[];
-extern S_372D20m *D_L19_001E8E58[];
-extern vu0_v4 D_L19_001E8E60[];
-extern void func_0038CE20(void *, void *, f32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern S_372D20r *func_00382348(void *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038CF38(void *, void *);
-extern f32 func_0038DBA0(f32, f32);
-extern f32 func_0038CF00(void *, void *);
-extern f32 func_0038CE68(void *, void *);
-extern f32 func_0038CEA8(void *);
-extern f32 func_0038D0C8(f32);
-extern void func_00382760(void *, f32, f32, f32);
+extern S_372D20m *auto_aim_candidates[];
+extern S_372D20m *coll_hit_moby[];
+extern vu0_v4 coll_hit_point_thran[];
+extern void vec_scale(void *, void *, f32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern S_372D20r *moby_damage_record(void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 vec_distance_xy(void *, void *);
+extern f32 angle_between(f32, f32);
+extern f32 vec_distance(void *, void *);
+extern f32 vec3_dot(void *, void *);
+extern f32 vec_length(void *);
+extern f32 fast_asin(f32);
+extern void dir_from_angles(void *, f32, f32, f32);
 
 /* Picks the moby to aim at from a point: one close in front of the hero with a clear line,
    otherwise the nearest one within the range and cone limits. Returns it (or 0) and writes the
    pitch to it, and the yaw in most cases. */
-S_372D20m *func_L19_00385E00(S_372D20m *shooter, vu0_v4 *from, f32 *yaw, f32 *pitch) {
+S_372D20m *auto_aim_find_target_thran(S_372D20m *shooter, vu0_v4 *from, f32 *yaw, f32 *pitch) {
     vu0_v4 eye;
     vu0_v4 half_up;
     vu0_v4 hero_centre;
@@ -101,20 +106,20 @@ S_372D20m *func_L19_00385E00(S_372D20m *shooter, vu0_v4 *from, f32 *yaw, f32 *pi
     u8 *h5;
 
     eye_ptr = &eye;
-    h1 = D_001A4BE0;
+    h1 = hero;
     *eye_ptr = *from;
-    best_distance = D_L19_001DDE14;
+    best_distance = auto_aim_max_range_thran;
     pvars = shooter->x68;
     found = 0;
-    func_0038CE20(&half_up, &(*(S_372D20m **)(h1 + 0x25C0))->xE0, 0.5f);
+    vec_scale(&half_up, &(*(S_372D20m **)(h1 + 0x25C0))->xE0, 0.5f);
     vec_add_ba(&hero_centre, &(*(S_372D20m **)(h1 + 0x25C0))->pos, &half_up);
-    if (func_003D3CB0(&hero_centre, eye_ptr, 6, *(S_372D20m **)(h1 + 0x25C0), 0) != 0) {
-        *eye_ptr = D_L19_001E8E60[0];
+    if (coll_line(&hero_centre, eye_ptr, 6, *(S_372D20m **)(h1 + 0x25C0), 0) != 0) {
+        *eye_ptr = coll_hit_point_thran[0];
         return 0;
     }
     duck_count = 0;
-    for (i = 0; (moby = D_L19_0021C6A0[i]) != 0; i++) {
-        vu0_v4 *hit = D_L19_001E8E60;
+    for (i = 0; (moby = auto_aim_candidates[i]) != 0; i++) {
+        vu0_v4 *hit = coll_hit_point_thran;
 
         if (moby->x20 == 0xFE) {
             continue;
@@ -126,32 +131,32 @@ S_372D20m *func_L19_00385E00(S_372D20m *shooter, vu0_v4 *from, f32 *yaw, f32 *pi
             continue;
         }
         aim_point = moby->pos;
-        record = func_00382348(moby);
+        record = moby_damage_record(moby);
         if (record == 0 || record->xE == 3) {
             continue;
         }
-        func_0038CE20(&probe, &moby->xE0, record->x10);
+        vec_scale(&probe, &moby->xE0, record->x10);
         vec_add_ab(&aim_point, &aim_point, &probe);
         if (moby == 0 || moby->x24 == 0 || moby->x24->x46 != 5) {
             continue;
         }
         ok = 0;
-        aim_yaw = func_0038D160(aim_point.x - eye_ptr->x, aim_point.y - eye_ptr->y);
-        aim_pitch = func_0038D160(func_0038CF38(eye_ptr, &aim_point), aim_point.z - eye_ptr->z);
-        yaw_error = func_0038DBA0(*yaw, aim_yaw);
-        distance = func_0038CF00(eye_ptr, &aim_point);
-        if (D_L19_001D677C != 0 || (h2 = D_001A4BE0, *(s16 *)(h2 + 0x368) != 0) || D_L19_001D6780 != 0) {
+        aim_yaw = fast_atan2(aim_point.x - eye_ptr->x, aim_point.y - eye_ptr->y);
+        aim_pitch = fast_atan2(vec_distance_xy(eye_ptr, &aim_point), aim_point.z - eye_ptr->z);
+        yaw_error = angle_between(*yaw, aim_yaw);
+        distance = vec_distance(eye_ptr, &aim_point);
+        if (level_custom_gravity != 0 || (h2 = hero, *(s16 *)(h2 + 0x368) != 0) || D_L19_001D6780 != 0) {
             if (distance < 2.5f) {
-                h3 = D_001A4BE0;
+                h3 = hero;
                 vec_sub_ab(&delta, &moby->pos, &(*(S_372D20m **)(h3 + 0x25C0))->pos);
-                height = func_0038CE68(&delta, &(*(S_372D20m **)(h3 + 0x25C0))->xE0);
+                height = vec3_dot(&delta, &(*(S_372D20m **)(h3 + 0x25C0))->xE0);
                 if (__builtin_fabsf(height) < 2.0f) {
-                    func_0038CE20(&up_part, &(*(S_372D20m **)(h3 + 0x25C0))->xE0, height);
+                    vec_scale(&up_part, &(*(S_372D20m **)(h3 + 0x25C0))->xE0, height);
                     vec_sub_ab(&delta, &delta, &up_part);
-                    w = func_0038CE68(&delta, &(*(S_372D20m **)(h3 + 0x25C0))->xC0);
-                    length = func_0038CEA8(&delta);
+                    w = vec3_dot(&delta, &(*(S_372D20m **)(h3 + 0x25C0))->xC0);
+                    length = vec_length(&delta);
                     if (length != 0.0f) {
-                        if (1.5707964f - func_0038D0C8(w / length) < 1.0471976f) {
+                        if (1.5707964f - fast_asin(w / length) < 1.0471976f) {
                             ok = 1;
                         }
                     }
@@ -159,8 +164,8 @@ S_372D20m *func_L19_00385E00(S_372D20m *shooter, vu0_v4 *from, f32 *yaw, f32 *pi
             }
         } else {
             if (distance < 2.5f) {
-                if (func_0038DBA0((*(S_372D20m **)(h2 + 0x25C0))->xF8,
-                                  func_0038D160(moby->pos.x - *(f32 *)(h2 + 0x80),
+                if (angle_between((*(S_372D20m **)(h2 + 0x25C0))->xF8,
+                                  fast_atan2(moby->pos.x - *(f32 *)(h2 + 0x80),
                                                 moby->pos.y - *(f32 *)(h2 + 0x84))) < 1.0471976f) {
                     if (__builtin_fabsf(eye_ptr->z - aim_point.z) < 2.0f) {
                         ok = 1;
@@ -168,7 +173,7 @@ S_372D20m *func_L19_00385E00(S_372D20m *shooter, vu0_v4 *from, f32 *yaw, f32 *pi
                 }
             }
         }
-        if (ok != 0 && (h4 = D_001A4BE0, func_003D3CB0(eye_ptr, &aim_point, 6, *(S_372D20m **)(h4 + 0x25C0), 0) == 0)) {
+        if (ok != 0 && (h4 = hero, coll_line(eye_ptr, &aim_point, 6, *(S_372D20m **)(h4 + 0x25C0), 0) == 0)) {
             *pitch = -aim_pitch;
             found = moby;
             *yaw = aim_yaw;
@@ -177,20 +182,20 @@ S_372D20m *func_L19_00385E00(S_372D20m *shooter, vu0_v4 *from, f32 *yaw, f32 *pi
         if (best_distance < distance && moby != ((S_372D20m **)pvars)[4]) {
             continue;
         }
-        if (D_L19_001DDE14 < distance) {
+        if (auto_aim_max_range_thran < distance) {
             continue;
         }
-        h5 = D_001A4BE0;
-        func_00382760(&probe, distance, *yaw, *pitch + *(f32 *)(h5 + 0x344) * 0.5f);
+        h5 = hero;
+        dir_from_angles(&probe, distance, *yaw, *pitch + *(f32 *)(h5 + 0x344) * 0.5f);
         vec_add_ab(&probe, &probe, eye_ptr);
-        angle_error = func_0038D0C8(func_0038CF00(&probe, &aim_point) / (distance + distance));
+        angle_error = fast_asin(vec_distance(&probe, &aim_point) / (distance + distance));
         angle_error = angle_error + angle_error;
-        if (D_L19_001DDE10 * 0.017453292f < angle_error) {
-            record = func_00382348(moby);
+        if (auto_aim_cone_degrees * 0.017453292f < angle_error) {
+            record = moby_damage_record(moby);
             if (record != 0) {
                 w = record->xA;
                 w *= 0.125f;
-                size_angle = func_0038D0C8(w / distance);
+                size_angle = fast_asin(w / distance);
                 if (w < distance) {
                     angle_error -= size_angle;
                     if (angle_error < 0.0f) {
@@ -199,14 +204,14 @@ S_372D20m *func_L19_00385E00(S_372D20m *shooter, vu0_v4 *from, f32 *yaw, f32 *pi
                 }
             }
         }
-        if (!(angle_error < D_L19_001DDE10 * 0.017453292f)) {
+        if (!(angle_error < auto_aim_cone_degrees * 0.017453292f)) {
             continue;
         }
         ok = 1;
         delta = *eye_ptr;
         tries = 0;
-        while (func_003D3CB0(&delta, &aim_point, 6, shooter, 0) != 0 && ++tries < 7) {
-            blocker = D_L19_001E8E58[0];
+        while (coll_line(&delta, &aim_point, 6, shooter, 0) != 0 && ++tries < 7) {
+            blocker = coll_hit_moby[0];
             if (blocker != 0) {
                 if (blocker->xAA == 0x1BC3 || blocker->xAA == 0x189B || blocker->xAA == 0x1D3E) {
                     ducks[duck_count++] = blocker;

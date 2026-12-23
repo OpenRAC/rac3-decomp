@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003DB200 (src/levels/shared/L01_003D9510.c): 0.02 -> 0.0166667, frame count not scaled by 5/6 */
 #include "vu0.h"
@@ -7,12 +9,12 @@ typedef int s128_3D8F20 __attribute__((mode(TI)));
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct { u8 pad[0x6C]; f32 scale; u8 pad70[0x80]; } Row_003DD9C8;
 
-typedef struct Moby_003D9548 Moby_003D9548;
+typedef struct BlitzerDuckMoby BlitzerDuckMoby;
 typedef struct {
     u8 pad0[0x46];
     u8 type;
 } Class_003D9548;
-struct Moby_003D9548 {
+struct BlitzerDuckMoby {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 state;
@@ -24,7 +26,7 @@ struct Moby_003D9548 {
     u8 anim_state;
     u8 anim;
     u8 pad44[0x68 - 0x44];
-    struct Vars_003D9548 *vars;
+    struct BlitzerDuckVars *vars;
     u8 pad6C[0x98 - 0x6C];
     s32 w98;
     u8 pad9C[0xC0 - 0x9C];
@@ -32,25 +34,25 @@ struct Moby_003D9548 {
     u8 padF0[8];
     f32 rot;
 };
-typedef struct Vars_003D9548 {
+typedef struct BlitzerDuckVars {
     u8 pad0[0x14];
     f32 speed;
-    Moby_003D9548 *home;
+    BlitzerDuckMoby *home;
     f32 turn;
     u8 pad20[0x28 - 0x20];
-    Moby_003D9548 *target;
+    BlitzerDuckMoby *target;
     u8 pad2C[0x3C - 0x2C];
     s32 count;
     u8 pad40[0x48 - 0x40];
     s32 synced;
     s32 sound;
-} Vars_003D9548;
+} BlitzerDuckVars;
 typedef struct {
     u8 pad0[0x80];
     f32 x;
     f32 y;
     u8 pad88[0x25C0 - 0x88];
-    Moby_003D9548 *ride;
+    BlitzerDuckMoby *ride;
 } Hero_003D9548;
 typedef struct {
     u8 pad0[0x6C];
@@ -60,11 +62,11 @@ typedef struct {
 extern void fe_func_0038CE20(void *, void *, f32);
 extern f32 fe_func_003824E0(f32, f32);
 extern void fe_func_0038CF68(void *, void *, f32);
-typedef struct { f32 r,g,b,padC,x,y,z,radius; } Light_003D9FD0;
+typedef struct { f32 r,g,b,padC,x,y,z,radius; } DuckLightSlot;
 #include "vu0.h"
 typedef int Q_003DA3F0 __attribute__((mode(TI)));
 typedef vu0_v4 V_003DA3F0;
-extern u8 *D_L01_00221118[];
+extern u8 *particle_type_textures_us[];
 extern f32 fe_func_003824E0(f32, f32);
 typedef struct { u8 p0[0x140]; f32 x, y; } Camera_003DABC8;
 typedef struct { u8 p0[0x6C]; f32 power; u8 p70[0xF0 - 0x70]; } Weapon_003DABC8;
@@ -76,15 +78,15 @@ typedef struct {
 
 /* localdecomp:start func_L01_003D9640 */
 #include "vu0.h"
-extern vu0_v4 D_001A4EC0;
-void func_L01_003D9640(u8 *obj, vu0_q *position) {
+extern vu0_v4 hero_gravity_down_us;
+void blitzer_duck_trail(u8 *obj, vu0_q *position) {
     extern void fe_func_0038CF68(void *, void *, f32);
-    extern f32 func_L01_00440918(f32, f32);
+    extern f32 rand_range_signed(f32, f32);
     extern f32 fe_func_003824E0(f32, f32);
     extern void fe_func_0038CE20(void *, void *, f32);
     extern s32 fe_func_00382498(s32, s32);
     extern s32 func_0013D3E0(void);
-    extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     vu0_v4 input;
     vu0_v4 velocity;
     vu0_v4 pos;
@@ -101,12 +103,12 @@ void func_L01_003D9640(u8 *obj, vu0_q *position) {
     while (i >= 0) {
         u8 *particle;
         {
-            f32 n = func_L01_00440918(1.0f, 3.0f);
+            f32 n = rand_range_signed(1.0f, 3.0f);
             count = n;
         }
         {
             f32 scale = fe_func_003824E0(0.2f, 1.0f);
-            fe_func_0038CE20(&velocity, &D_001A4EC0, -(scale * 0.016666668f));
+            fe_func_0038CE20(&velocity, &hero_gravity_down_us, -(scale * 0.016666668f));
         }
         frames = fe_func_00382498(30, 55);
         {
@@ -118,10 +120,10 @@ void func_L01_003D9640(u8 *obj, vu0_q *position) {
             if (r & 2) { color = 0x104080; intensity = 64; speed += speed; }
             else { color = 0x4080FF; intensity = 80; }
         }
-        particle = func_L01_00466F98(&pos, &velocity, frames, intensity, color, count, 31500.001953125f, speed, 1.0f, 0.0f, 0.0f);
+        particle = particle_spawn_ember_us(&pos, &velocity, frames, intensity, color, count, 31500.001953125f, speed, 1.0f, 0.0f, 0.0f);
         vec_add_ab(&pos, &pos, &delta);
         if (particle) {
-            u8 *tex = D_L01_00221118[0x17];
+            u8 *tex = particle_type_textures_us[0x17];
             particle[2] = tex[0];
             particle[3] = intensity == 80 ? 0x48 : 0x44;
         }

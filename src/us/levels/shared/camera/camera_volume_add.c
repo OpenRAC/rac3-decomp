@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 typedef struct {
     f32 f0;
@@ -23,12 +25,12 @@ typedef struct {
 } S_L01_003F08D8;
 
 /* localdecomp:start func_L01_003F08D8 */
-extern u8 D_L01_001E5D10[];
+extern u8 camera_volume_slots_us[];
 
 /* camera_volume_add: claims the first free slot (b29 == 0) of 32 in the camera volume table for
  * group a0, fills it with -1 bounds and defaults, and returns it, or 0 when full. */
-S_L01_003F08D8 *func_L01_003F08D8(s32 a0, s32 a1) {
-    S_L01_003F08D8 *p = (S_L01_003F08D8 *)(D_L01_001E5D10 + (a0 << 11));
+S_L01_003F08D8 *camera_volume_add_us(s32 a0, s32 a1) {
+    S_L01_003F08D8 *p = (S_L01_003F08D8 *)(camera_volume_slots_us + (a0 << 11));
     s32 i;
 
     for (i = 0; i < 32; i++) {

@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_challenges_list_a_refresh.h"
 
 /* localdecomp:start func_L39_006928D0 */
 /*
@@ -24,20 +28,20 @@ typedef struct {
     s32 f284;
 } S_006928D0_slot;
 
-extern S_006928D0_outer *D_L39_0024D760;
-extern S_006928D0_slot *D_001DC204_sda;
+extern S_006928D0_outer *mp_lobby_context;
+extern S_006928D0_slot *mp_menu_manager;
 
-s32 func_L39_006928D0(void)
+s32 mp_challenges_screen_go_back(void)
 {
-    S_006928D0_inner *clan = D_L39_0024D760->f38;
+    S_006928D0_inner *clan = mp_lobby_context->f38;
     s32 result = 0;
 
     if (clan->f34 == 0) {
         if (clan->f0 == -1) {
-            D_001DC204_sda->f284 = 8;
+            mp_menu_manager->f284 = 8;
             result = 1;
         } else {
-            D_001DC204_sda->f284 = 6;
+            mp_menu_manager->f284 = 6;
             result = 1;
         }
     }
@@ -48,9 +52,9 @@ s32 func_L39_006928D0(void)
 /* localdecomp:start func_L39_00692918 */
 /*
  * mp_challenges_list_a_refresh: Refreshes the first challenge list of the CHALLENGES screen
- * (screen 5, vtable D_L39_0047C968): copies the challenger names (func_L39_005958F8) and
+ * (screen 5, vtable `mp_challenges_screen_vtable`): copies the challenger names (`text_from_utf8_n`) and
  * details from the lobby data into the list widget when the data changed, and updates the
- * buttons (func_L39_00692C38).
+ * buttons (`mp_challenges_list_b_refresh`).
  */
 __asm__(".extern D_L39_0024D760, 16");
 
@@ -60,13 +64,13 @@ typedef struct {
     /* 0x020 */ s32 unk20;
     /* 0x024 */ u8 pad24[0x19C];
     /* 0x1C0 */ s32 unk1C0;
-} Item_00692918;
+} ClanChallenge;
 
 typedef struct {
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 count;
-    /* 0x8 */ Item_00692918 **items;
-} List_00692918;
+    /* 0x8 */ ClanChallenge **items;
+} ClanChallengeList;
 
 typedef struct {
     /* 0x000 */ s32 unk0;
@@ -77,31 +81,31 @@ typedef struct {
     /* 0x4E8 */ s32 unk4E8;
     /* 0x4EC */ s32 unk4EC;
     /* 0x4F0 */ s32 unk4F0;
-    /* 0x4F4 */ List_00692918 lists[1];
-} Net_00692918;
+    /* 0x4F4 */ ClanChallengeList lists[1];
+} ClanChallengeState;
 
-typedef struct Widget_00692918 Widget_00692918;
+typedef struct ChallengeListWidget ChallengeListWidget;
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x1C];
-    /* 0x1C */ void (*unk1C)(Widget_00692918 *, s32, s32);
+    /* 0x1C */ void (*unk1C)(ChallengeListWidget *, s32, s32);
     /* 0x20 */ u8 pad20[0x4C];
-    /* 0x6C */ void (*unk6C)(Widget_00692918 *, s32, char **);
+    /* 0x6C */ void (*unk6C)(ChallengeListWidget *, s32, char **);
     /* 0x70 */ u8 pad70[0x18];
-    /* 0x88 */ void (*unk88)(Widget_00692918 *, s32);
-    /* 0x8C */ s32 (*unk8C)(Widget_00692918 *);
-} WidgetVtbl_00692918;
+    /* 0x88 */ void (*unk88)(ChallengeListWidget *, s32);
+    /* 0x8C */ s32 (*unk8C)(ChallengeListWidget *);
+} ChallengeListWidgetVtbl;
 
-struct Widget_00692918 {
+struct ChallengeListWidget {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 pad8[0x58];
-    /* 0x60 */ WidgetVtbl_00692918 *vtbl;
+    /* 0x60 */ ChallengeListWidgetVtbl *vtbl;
 };
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x110];
-    /* 0x110 */ Widget_00692918 *sent_list;
+    /* 0x110 */ ChallengeListWidget *sent_list;
     /* 0x114 */ u8 pad114[0x2A8 - 0x114];
     /* 0x2A8 */ s32 sent_serial;
     /* 0x2AC */ u8 sent_dirty;
@@ -113,32 +117,32 @@ typedef struct {
     /* 0x4F9 */ u8 unk4F9;
     /* 0x4FA */ u8 pad4FA[0x745 - 0x4FA];
     /* 0x745 */ u8 unk745;
-} S_00692918;
+} ChallengesSentPanel;
 
-/* No prototypes: func_L39_00692C38, later in the file, declares both with its own Net type. */
-extern void func_L39_006D2500();
-extern char *func_L39_006D31B8();
-extern void *func_001206F4(void *, void *);
-extern s32 func_00120884(char *);
-extern void func_L39_005958F8(char *, char *, s32);
+/* No prototypes: `mp_challenges_list_b_refresh`, later in the file, declares both with its own Net type. */
+extern void mp_clan_request_challenges();
+extern char *mp_clan_find_by_id();
+extern void *mp_strcpy(void *, void *);
+extern s32 mp_strlen(char *);
+extern void text_from_utf8_n(char *, char *, s32);
 
-void func_L39_00692918(S_00692918 *menu) {
+void mp_challenges_list_a_refresh(ChallengesSentPanel *menu) {
     char *names[16];
     char font_names[16][0x50];
-    Net_00692918 *clan = (Net_00692918 *)D_L39_0024D760->f38;
-    List_00692918 *list;
+    ClanChallengeState *clan = (ClanChallengeState *)mp_lobby_context->f38;
+    ClanChallengeList *list;
     /* Dead initialiser: count is set again from list->count below before anything reads it. Jump turns
      * the ?: into `count = 0; if (net->unk4E8 != 0) count = net->unk4F0;` (the load may trap, so no
      * conditional set) and flow deletes both stores, so retail keeps no trace of it, but the test's branch
      * stays until flow2 with nothing left to skip. Its load (->unk4E8, read nowhere else) lives one insn:
      * local-alloc takes it first and, for -fschedule-insns2, keeps $v0 for it from the insn before, the
-     * ->f38 load, where D_L39_0024D760's value dies; that value then gets $v1, as in retail. Flow2 deletes
+     * ->f38 load, where `mp_lobby_context`'s value dies; that value then gets $v1, as in retail. Flow2 deletes
      * the branch (its only successor is the next block) and the load but keeps the label, so sched2
      * schedules the saves with the ->f38 load apart from the unk2AC test (lbu, li 1), as in retail; jump2
      * then deletes the label and reorg fills the bne delay slot with the ->f38 load, which `li $v0,1` no
-     * longer blocks. Without the test: 11 (the saves schedule as in func_L39_00692C38); an empty do-while
+     * longer blocks. Without the test: 11 (the saves schedule as in `mp_challenges_list_b_refresh`); an empty do-while
      * gives the same two blocks but its loop note aligns the next label (one nop); a test without a load
-     * (net != 0): 6, D_L39_0024D760 in $v0. Precedent: func_L05_0032A4D8 (src/levels/shared/L05_0032A4D8.c,
+     * (net != 0): 6, `mp_lobby_context` in $v0. Precedent: `shuttle_fly_path` (src/levels/shared/L05_0032A4D8.c,
      * `f32 sp = (f < 20.0f) ? f : 20.0f;`, a dead ?: initialiser whose branch and compare go after
      * reload), after rac2 src/pal/levels/06_notak/L06_00405FA8-hz.c. */
     /* FAKEMATCH: dead ?: initialiser of count (overwritten before any read); its test and load steer register choice and the sched2 block split of the prologue, then flow2 deletes them */
@@ -155,7 +159,7 @@ void func_L39_00692918(S_00692918 *menu) {
             return;
         }
         if (menu->sent_waiting == 0 && menu->unk4F9 == 0 && menu->unk745 == 0) {
-            func_L39_006D2500(clan, 0, 0);
+            mp_clan_request_challenges(clan, 0, 0);
             menu->sent_waiting = 1;
             menu->sent_serial = clan->unk4EC;
             menu->sent_dirty = 0;
@@ -176,7 +180,7 @@ void func_L39_00692918(S_00692918 *menu) {
     }
     menu->sent_waiting = 0;
     if (menu->sent_dirty == 1 && clan->unk4E4 == 0) {
-        func_L39_006D2500(clan, 0, 0);
+        mp_clan_request_challenges(clan, 0, 0);
         serial = clan->unk4EC;
         menu->sent_serial = serial;
         menu->sent_dirty = 0;
@@ -198,13 +202,13 @@ void func_L39_00692918(S_00692918 *menu) {
         selected_id = menu->sent_ids[selected_row];
     }
     for (i = 0; i < count && menu->sent_count < 16; i++) {
-        Item_00692918 *item = list->items[i];
+        ClanChallenge *item = list->items[i];
         char *name;
 
         if (item->unk1C == clan->unk0) {
             menu->sent_ids[menu->sent_count] = item->unk1C0;
-            name = func_L39_006D31B8(clan, item->unk20, item->unk20);
-            func_001206F4(menu->sent_names[menu->sent_count], name + 0x20);
+            name = mp_clan_find_by_id(clan, item->unk20, item->unk20);
+            mp_strcpy(menu->sent_names[menu->sent_count], name + 0x20);
             names[menu->sent_count] = menu->sent_names[menu->sent_count];
             if (selected_id == menu->sent_ids[menu->sent_count]) {
                 new_row = menu->sent_count;
@@ -213,7 +217,7 @@ void func_L39_00692918(S_00692918 *menu) {
         }
     }
     for (j = 0; j < menu->sent_count; j++) {
-        func_L39_005958F8(font_names[j], names[j], func_00120884(names[j]));
+        text_from_utf8_n(font_names[j], names[j], mp_strlen(names[j]));
         names[j] = font_names[j];
     }
     menu->sent_list->vtbl->unk6C(menu->sent_list, menu->sent_count, names);
@@ -233,7 +237,7 @@ void func_L39_00692918(S_00692918 *menu) {
 /* localdecomp:start func_L39_00692C38 */
 /*
  * mp_challenges_list_b_refresh: Refreshes the second challenge list of the CHALLENGES screen
- * (screen 5, vtable D_L39_0047C968) from the lobby data, in the same way as func_L39_00692918.
+ * (screen 5, vtable `mp_challenges_screen_vtable`) from the lobby data, in the same way as `mp_challenges_list_a_refresh`.
  */
 __asm__(".extern D_L39_0024D760, 16");
 
@@ -296,18 +300,18 @@ typedef struct {
     /* 0x540 */ char received_names[16][0x20];
     /* 0x740 */ u8 pad740[5];
     /* 0x745 */ u8 unk745;
-} S_00692C38;
+} ChallengesReceivedPanel;
 
-extern void func_L39_006D2500(Net_00692C38 *, s32, s32);
-extern char *func_L39_006D31B8(Net_00692C38 *, s32, s32);
-extern void *func_001206F4(void *, void *);
-extern s32 func_00120884(char *);
-extern void func_L39_005958F8(char *, char *, s32);
+extern void mp_clan_request_challenges(Net_00692C38 *, s32, s32);
+extern char *mp_clan_find_by_id(Net_00692C38 *, s32, s32);
+extern void *mp_strcpy(void *, void *);
+extern s32 mp_strlen(char *);
+extern void text_from_utf8_n(char *, char *, s32);
 
-void func_L39_00692C38(S_00692C38 *menu) {
+void mp_challenges_list_b_refresh(ChallengesReceivedPanel *menu) {
     char *names[16];
     char font_names[16][0x50];
-    Net_00692C38 *clan = (Net_00692C38 *)D_L39_0024D760->f38;
+    Net_00692C38 *clan = (Net_00692C38 *)mp_lobby_context->f38;
     List_00692C38 *list;
     s32 count;
     s32 selected_id;
@@ -321,7 +325,7 @@ void func_L39_00692C38(S_00692C38 *menu) {
             return;
         }
         if (menu->unk2AD == 0 && menu->received_waiting == 0 && menu->unk745 == 0) {
-            func_L39_006D2500(clan, 0, 0);
+            mp_clan_request_challenges(clan, 0, 0);
             menu->received_waiting = 1;
             menu->received_serial = clan->unk4EC;
             menu->received_dirty = 0;
@@ -362,8 +366,8 @@ void func_L39_00692C38(S_00692C38 *menu) {
 
         if (item->unk20 == clan->unk0) {
             menu->received_ids[menu->received_count] = item->unk1C0;
-            name = func_L39_006D31B8(clan, item->unk1C, item->unk1C);
-            func_001206F4(menu->received_names[menu->received_count], name + 0x20);
+            name = mp_clan_find_by_id(clan, item->unk1C, item->unk1C);
+            mp_strcpy(menu->received_names[menu->received_count], name + 0x20);
             names[menu->received_count] = menu->received_names[menu->received_count];
             if (selected_id == menu->received_ids[menu->received_count]) {
                 new_row = menu->received_count;
@@ -372,7 +376,7 @@ void func_L39_00692C38(S_00692C38 *menu) {
         }
     }
     for (j = 0; j < menu->received_count; j++) {
-        func_L39_005958F8(font_names[j], names[j], func_00120884(names[j]));
+        text_from_utf8_n(font_names[j], names[j], mp_strlen(names[j]));
         names[j] = font_names[j];
     }
     menu->received_list->vtbl->unk6C(menu->received_list, menu->received_count, names);
@@ -392,7 +396,7 @@ void func_L39_00692C38(S_00692C38 *menu) {
 /* localdecomp:start func_L39_00692F20 */
 /*
  * mp_challenges_list_c_refresh: Refreshes the third challenge list of the CHALLENGES screen
- * (screen 5, vtable D_L39_0047C968) from the lobby data, in the same way as func_L39_00692918.
+ * (screen 5, vtable `mp_challenges_screen_vtable`) from the lobby data, in the same way as `mp_challenges_list_a_refresh`.
  */
 __asm__(".extern D_L39_0024D760, 16");
 
@@ -468,17 +472,17 @@ typedef struct S_00692F20_self {
     char contact_names[16][0x20];
 } S_00692F20_self;
 
-extern void func_L39_006D2500(Net_00692C38 *, s32, s32);
-extern char *func_L39_006D31B8(Net_00692C38 *, s32, s32);
-extern void *func_001206F4(void *, void *);
-extern s32 func_00120884(char *);
-extern void func_L39_005958F8(char *, char *, s32);
+extern void mp_clan_request_challenges(Net_00692C38 *, s32, s32);
+extern char *mp_clan_find_by_id(Net_00692C38 *, s32, s32);
+extern void *mp_strcpy(void *, void *);
+extern s32 mp_strlen(char *);
+extern void text_from_utf8_n(char *, char *, s32);
 
-void func_L39_00692F20(S_00692F20_self *menu)
+void mp_challenges_list_c_refresh(S_00692F20_self *menu)
 {
     char *names[16];
     char font_names[16][0x50];
-    S_00692F20_mgr *clan = (S_00692F20_mgr *)D_L39_0024D760->f38;
+    S_00692F20_mgr *clan = (S_00692F20_mgr *)mp_lobby_context->f38;
     S_00692F20_entry *entry;
     s32 selected_id;
     s32 new_row;
@@ -492,7 +496,7 @@ void func_L39_00692F20(S_00692F20_self *menu)
             return;
         }
         if (!menu->f2AD && !menu->f4F9 && !menu->accepted_waiting) {
-            func_L39_006D2500((Net_00692C38 *)clan, 0, 1);
+            mp_clan_request_challenges((Net_00692C38 *)clan, 0, 1);
             menu->accepted_waiting = 1;
             serial = clan->f4EC;
             menu->accepted_dirty = 0;
@@ -523,27 +527,27 @@ void func_L39_00692F20(S_00692F20_self *menu)
 
                 menu->accepted_ids[i] = challenge->f1C0;
                 if (challenge->f20 == clan->f0) {
-                    other_clan = (S_00692F20_info *)func_L39_006D31B8((Net_00692C38 *)clan, challenge->f1C, challenge->f1C);
-                    func_001206F4(menu->accepted_names[i], other_clan->f20);
+                    other_clan = (S_00692F20_info *)mp_clan_find_by_id((Net_00692C38 *)clan, challenge->f1C, challenge->f1C);
+                    mp_strcpy(menu->accepted_names[i], other_clan->f20);
                     menu->is_incoming[i] = 0;
                     names[i] = menu->accepted_names[i];
                     menu->contact_ids[i] = other_clan->f40;
-                    func_001206F4(menu->contact_names[i], other_clan->f44);
+                    mp_strcpy(menu->contact_names[i], other_clan->f44);
                 } else {
-                    other_clan = (S_00692F20_info *)func_L39_006D31B8((Net_00692C38 *)clan, challenge->f20, challenge->f20);
-                    func_001206F4(menu->accepted_names[i], other_clan->f20);
+                    other_clan = (S_00692F20_info *)mp_clan_find_by_id((Net_00692C38 *)clan, challenge->f20, challenge->f20);
+                    mp_strcpy(menu->accepted_names[i], other_clan->f20);
                     names[i] = menu->accepted_names[i];
                     menu->is_incoming[i] = 1;
                     menu->challenger_clan_ids[i] = challenge->f20;
                     menu->contact_ids[i] = other_clan->f40;
-                    func_001206F4(menu->contact_names[i], other_clan->f44);
+                    mp_strcpy(menu->contact_names[i], other_clan->f44);
                 }
                 if (selected_id == menu->accepted_ids[i]) {
                     new_row = i;
                 }
             }
             for (j = 0; j < menu->accepted_count; j++) {
-                func_L39_005958F8(font_names[j], names[j], func_00120884(names[j]));
+                text_from_utf8_n(font_names[j], names[j], mp_strlen(names[j]));
                 names[j] = font_names[j];
             }
             menu->accepted_list->f60->f6C(menu->accepted_list, menu->accepted_count, names);

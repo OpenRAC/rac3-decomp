@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_003EDC68 (src/levels/shared/L40_003EDBC0.c) */
-extern void *func_L39_006699B0(void);
-extern s32 func_L39_00669978(s32, void *, s32, void *, void *);
+extern void *net_msg_alloc(void);
+extern s32 net_msg_header_us(s32, void *, s32, void *, void *);
 #include "vu0.h"
 extern f32 func_00388770(void *);
 
@@ -15,11 +16,11 @@ extern f32 func_00388770(void *);
 
 typedef struct {
     u8 b[16];
-} B16_003EDC68;
+} HopMessageQuadword;
 typedef struct {
     u8 pad0[0x128];
     s32 time;
-} G_003EDC68;
+} HopNetworkState;
 typedef struct {
     u8 pad0[0x70];
     f32 f70;
@@ -38,39 +39,39 @@ typedef struct {
     u8 pad2F0[0x370 - 0x2F0];
     vu0_v4 v370;
     vu0_v4 v380;
-} St_003EDC68;
+} HopBotVars;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 state;
     u8 pad21[0x68 - 0x21];
-    St_003EDC68 *vars;
+    HopBotVars *vars;
     u8 pad6C[0xF0 - 0x6C];
     vu0_v4 vF0;
-} Mo_003EDC68;
+} HopBotMoby;
 
 __asm__(".extern D_L40_00246F14_003ED7C8, 4");
 extern f32 D_L40_00246F14_003ED7C8;
-extern G_003EDC68 D_001A5E50;
+extern HopNetworkState mp_network_state_us;
 extern f32 func_00388770(void *);
-extern void func_L40_003F1200(void *);
-extern void func_L40_003ED720(u8 *, vu0_v4 *, f32);
-extern f32 func_L40_003F1CF8(vu0_v4 *, vu0_v4 *, s32, void *, f32);
-extern s32 func_L39_005BCB50(vu0_v4 *, vu0_v4 *, s32);
-extern f32 func_L40_003F1CD8(f32, s32);
-extern void func_L40_003F1538(vu0_v4 *);
-extern void func_L40_003F12B0(void *);
-extern void *func_L39_006699B0(void);
-extern s32 func_L39_00669978(s32, void *, s32, void *, void *);
+extern void squad_hide_overlapping_members(void *);
+extern void squad_bot_hop_target(u8 *, vu0_v4 *, f32);
+extern f32 line_clear_fraction(vu0_v4 *, vu0_v4 *, s32, void *, f32);
+extern s32 segment_clear_of_walls_mp(vu0_v4 *, vu0_v4 *, s32);
+extern f32 arithmetic_series_step(f32, s32);
+extern void vec4_copy_discard(vu0_v4 *);
+extern void squad_restore_members(void *);
+extern void *net_msg_alloc(void);
+extern s32 net_msg_header_us(s32, void *, s32, void *, void *);
 
 /* Probably repositions an actor: computes ticks left from a timestamp, then tries up to three
  * candidate positions with trace and ground checks. On success stores the chosen point and heading,
  * else sets state 0x17. */
-void func_L40_003ED7C8(Mo_003EDC68 *a0, s32 uid, s32 send) {
+void squad_bot_plan_hop(HopBotMoby *a0, s32 uid, s32 send) {
     vu0_v4 out;
     vu0_v4 pos;
     vu0_v4 tmp;
-    St_003EDC68 *state = a0->vars;
+    HopBotVars *state = a0->vars;
     s32 n;
     f32 dist;
     f32 t;
@@ -78,26 +79,26 @@ void func_L40_003ED7C8(Mo_003EDC68 *a0, s32 uid, s32 send) {
     u8 *msg;
     u8 *p;
 
-    n = (f32)(state->i2B4 + (s32)D_L40_00246F14_003ED7C8 - D_001A5E50.time) * 0.06f;
+    n = (f32)(state->i2B4 + (s32)D_L40_00246F14_003ED7C8 - mp_network_state_us.time) * 0.06f;
     state->i250 = n;
     dist = func_00388770(&state->v110);
     if (n <= 0) {
         return;
     }
-    func_L40_003F1200(a0);
+    squad_hide_overlapping_members(a0);
     pos = a0->pos;
     pos.z += state->f70 + state->f74;
-    func_L40_003ED720((u8 *)a0, &out, 0.0f);
-    t = func_L40_003F1CF8(&pos, &out, 0, a0, state->f70);
-    hit = func_L39_005BCB50(&pos, &out, 0);
+    squad_bot_hop_target((u8 *)a0, &out, 0.0f);
+    t = line_clear_fraction(&pos, &out, 0, a0, state->f70);
+    hit = segment_clear_of_walls_mp(&pos, &out, 0);
     if (t != 1.0f || hit == 0) {
-        func_L40_003ED720((u8 *)a0, &out, 0.0f);
-        t = func_L40_003F1CF8(&pos, &out, 0, a0, state->f70);
-        hit = func_L39_005BCB50(&pos, &out, 0);
+        squad_bot_hop_target((u8 *)a0, &out, 0.0f);
+        t = line_clear_fraction(&pos, &out, 0, a0, state->f70);
+        hit = segment_clear_of_walls_mp(&pos, &out, 0);
         if ((t != 1.0f || hit == 0) && state->i258 == 1) {
-            func_L40_003ED720((u8 *)a0, &out, func_L40_003F1CD8(dist, n));
-            t = func_L40_003F1CF8(&pos, &out, 0, a0, state->f70);
-            hit = func_L39_005BCB50(&pos, &out, 0);
+            squad_bot_hop_target((u8 *)a0, &out, arithmetic_series_step(dist, n));
+            t = line_clear_fraction(&pos, &out, 0, a0, state->f70);
+            hit = segment_clear_of_walls_mp(&pos, &out, 0);
         }
     }
     if (t == 1.0f && hit == 1) {
@@ -119,21 +120,21 @@ void func_L40_003ED7C8(Mo_003EDC68 *a0, s32 uid, s32 send) {
         qzero(&state->v110);
         qzero(&state->v380);
         tmp = a0->pos;
-        func_L40_003F1538(&tmp);
+        vec4_copy_discard(&tmp);
         state->i258 = 0;
     }
-    func_L40_003F12B0(a0);
+    squad_restore_members(a0);
     if (send == 1 && a0->state == 0x18) {
-        msg = func_L39_006699B0();
+        msg = net_msg_alloc();
         if (msg != 0) {
-            p = msg + ((s32 (*)(s32, s32, s32, s32, void *))func_L39_00669978)(1, uid, D_001A5E50.time + 100, 2, msg);
-            *(B16_003EDC68 *)p = *(B16_003EDC68 *)&out;
+            p = msg + ((s32 (*)(s32, s32, s32, s32, void *))net_msg_header_us)(1, uid, mp_network_state_us.time + 100, 2, msg);
+            *(HopMessageQuadword *)p = *(HopMessageQuadword *)&out;
             p += 16;
-            *(B16_003EDC68 *)p = *(B16_003EDC68 *)&a0->vF0;
+            *(HopMessageQuadword *)p = *(HopMessageQuadword *)&a0->vF0;
             p += 16;
-            *(B16_003EDC68 *)p = *(B16_003EDC68 *)&state->v110;
+            *(HopMessageQuadword *)p = *(HopMessageQuadword *)&state->v110;
             p += 16;
-            *(s32 *)p = D_001A5E50.time;
+            *(s32 *)p = mp_network_state_us.time;
             p += 4;
             *(s32 *)msg = p - msg;
         }

@@ -1,7 +1,9 @@
+#include "names/us/levels/level_21.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L21_003B1B58 (src/levels/21_obani_draco/L21_003B1A00.c). */
 #include "common.h"
 #include "vu0.h"
-void func_L21_003AFFA0(void *, void *);
+void obani_shockwave_damage_us(void *, void *);
 typedef struct {
     f32 w[0x1C];
     f32 h70;
@@ -9,7 +11,7 @@ typedef struct {
     s16 h78;
     s16 h7A;
     f32 h7C;
-} S_003B1A00;
+} ObaniShockwave;
 
 /* localdecomp:start func_L21_003AFFA0 */
 #include "vu0.h"
@@ -22,11 +24,11 @@ typedef struct {
     u16 id;
     f32 f;
     s32 g;
-} Hit_003B1B58;
+} ObaniShockwaveHit;
 typedef union {
-    Hit_003B1B58 hit;
+    ObaniShockwaveHit hit;
     vu0_v4 v[4];
-} U_003B1B58;
+} ObaniShockwaveScratch;
 extern u8 *D_L21_001EC540[];
 extern f32 func_00389410(f32);
 extern f32 func_00388960(f32);
@@ -38,17 +40,17 @@ static inline f32 Angle_003B1B58(u8 *e, u8 *m) {
     return func_00388A28(*(f32 *)(e + 0x10) - *(f32 *)(m + 0x10), *(f32 *)(e + 0x14) - *(f32 *)(m + 0x14));
 }
 
-void func_L21_003AFFA0(void *arg0, void *arg1) {
+void obani_shockwave_damage_us(void *arg0, void *arg1) {
     extern s32 func_003CF790(f32, void *, s32, void *, s32);
     extern f32 func_00388A28(f32, f32);
     extern f32 func_00389468(f32, f32);
-    extern f32 func_L01_0040C040(void *, void *);
-    extern void func_L01_00443840(void *, void *);
+    extern f32 dist2_xy(void *, void *);
+    extern void damage_queue(void *, void *);
     extern f32 func_00389380(f32, f32);
     extern s32 func_003CE740(void *, void *, s32, void *, s32);
-    U_003B1B58 tmp;
+    ObaniShockwaveScratch tmp;
     u8 *m = arg0;
-    S_003B1A00 *s = arg1;
+    ObaniShockwave *s = arg1;
     f32 r;
     f32 dz;
     f32 lim;
@@ -73,7 +75,7 @@ void func_L21_003AFFA0(void *arg0, void *arg1) {
             if (0.2f < dz) continue;
             if (dz < -2.0f) continue;
             lim = r * 0.95f;
-            if (func_L01_0040C040(m + 0x10, D_L21_001EC540[i] + 0x10) < lim * lim) continue;
+            if (dist2_xy(m + 0x10, D_L21_001EC540[i] + 0x10) < lim * lim) continue;
         }
         tmp.hit.owner = s->owner;
         tmp.hit.flags = 0x430001;
@@ -87,7 +89,7 @@ void func_L21_003AFFA0(void *arg0, void *arg1) {
         tmp.hit.dir.y = func_00388978(ang);
         tmp.hit.dir.z = 1.0f;
         tmp.hit.dir.w = 5627.9248f;
-        func_L01_00443840(D_L21_001EC540[i], &tmp.hit);
+        damage_queue(D_L21_001EC540[i], &tmp.hit);
     }
     for (k = 0; k < 2; k++) {
         sgn = (k & 1) ? 1.0f : -1.0f;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_28.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "structs/moby.h"
 
@@ -9,7 +11,7 @@ typedef struct {
     s32 n;
     s32 pad[3];
     V4_003930D0 p[1];
-} Path_003930D0;
+} AmbushEnemyPath;
 
 typedef struct {
     u8 pad_00[0x78];
@@ -45,29 +47,29 @@ typedef struct {
     s32 f344;
     s32 f348;
     f32 f34C;
-} State_003915C8;
+} AmbushEnemyVars;
 
 typedef struct {
     u8 pad_00[0x10];
     s32 f10;
     u8 pad_14[0x30];
     u16 f44;
-} Class_003915C8;
+} AmbushEnemyClass;
 
-extern u8 *D_U_001DEC9C;
-extern u8 D_U_001D66B0[8];
-extern Path_003930D0 *D_U_0021C940[];
-extern s32 D_001D545C;
-extern s32 D_U_001DDCD8;
-extern f32 D_U_001DDCDC;
-extern f32 D_U_001DDCE0;
-extern f32 D_U_001DDCE4;
-extern f32 D_U_001DDCE8;
-extern f32 D_U_001DDCEC;
-extern s32 D_U_001DDCF0;
-extern s32 D_U_001DDCF4;
-extern s32 D_U_001DDCF8;
-extern s32 D_U_001DDCFC;
+extern u8 *moby_table_base_aquatos_sewers_us;
+extern u8 zero_vector_us[8];
+extern AmbushEnemyPath *map_path_table_aquatos_sewers_us[];
+extern s32 level_current_us;
+extern s32 ambush_enemy_volley_shot_count_us;
+extern f32 ambush_enemy_aim_jitter_per_unit_us;
+extern f32 ambush_enemy_shoot_anim_frame_us;
+extern f32 ambush_enemy_shot_speed_per_unit_us;
+extern f32 ambush_enemy_shot_gravity_us;
+extern f32 ambush_enemy_strike_range_us;
+extern s32 ambush_enemy_strike_second_start_frame_us;
+extern s32 ambush_enemy_strike_second_end_frame_us;
+extern s32 ambush_enemy_strike_first_start_frame_us;
+extern s32 ambush_enemy_strike_first_end_frame_us;
 extern f32 D_U_001DDD00;
 __asm__(".extern D_U_001DDCD8, 4");
 __asm__(".extern D_U_001DDCDC, 4");
@@ -119,16 +121,16 @@ extern f32 func_U_0040E9F8(void *, void *, s32, f32, f32);
 extern s32 func_U_00393930(void *, void *, void *, f32, f32);
 extern void func_U_0040DA30(u8 *, s32, f32, s32, f32, f32, s32, s32, s32);
 
-void func_U_L28_003915C8(u8 *self) {
+void ambush_enemy_update_us(u8 *self) {
     struct Moby *moby = (struct Moby *)self;
     u8 *st = moby->pvar;
-    State_003915C8 *state = (State_003915C8 *)st;
+    AmbushEnemyVars *state = (AmbushEnemyVars *)st;
     s32 found;
     s32 idx, idx2, idx3, i2;
     s32 r;
     s32 r4;
     s32 i;
-    Path_003930D0 *path;
+    AmbushEnemyPath *path;
     f32 d0, g;
 
     if (func_U_003926B8(self) != 0) {
@@ -157,8 +159,8 @@ void func_U_L28_003915C8(u8 *self) {
             *(s32 *)(st + (state->f338 << 2) + 0x340) = 1;
             o = *(u8 **)(self + 0x24);
             moby->mode_flags &= ~0x41;
-            moby->mode_flags |= ((Class_003915C8 *)o)->f44 & 0x1000;
-            moby->coll_record = (void *)((Class_003915C8 *)o)->f10;
+            moby->mode_flags |= ((AmbushEnemyClass *)o)->f44 & 0x1000;
+            moby->coll_record = (void *)((AmbushEnemyClass *)o)->f10;
             func_U_0040C4F8(self, 4, 1);
             idx3 = state->f338 ? state->f318 : state->f300;
             if (idx3 != -1) {
@@ -178,8 +180,8 @@ void func_U_L28_003915C8(u8 *self) {
         if (found) {
             u8 *o = *(u8 **)(self + 0x24);
             moby->mode_flags &= ~0x41;
-            moby->mode_flags |= ((Class_003915C8 *)o)->f44 & 0x1000;
-            moby->coll_record = (void *)((Class_003915C8 *)o)->f10;
+            moby->mode_flags |= ((AmbushEnemyClass *)o)->f44 & 0x1000;
+            moby->coll_record = (void *)((AmbushEnemyClass *)o)->f10;
             *(s32 *)(st + (state->f338 << 2) + 0x340) = 1;
             func_U_0040C4F8(self, 10, 1);
             if (moby->cur_seq != 8) {
@@ -217,10 +219,10 @@ void func_U_L28_003915C8(u8 *self) {
         if (func_U_0041C7D8(self) != 0 && self[0x94] == 2) {
             idx2 = state->f338 ? state->f318 : state->f300;
             if (idx2 != -1) {
-                u8 *m = D_U_001DEC9C + (idx2 << 8);
-                func_U_00418878(m, 0x4FFF, D_U_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
+                u8 *m = moby_table_base_aquatos_sewers_us + (idx2 << 8);
+                func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
                     0, 3);
-                func_U_00418878(m, 0x4FFF, D_U_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
+                func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
                     0, 3);
                 func_U_0040B810(m, 0, 3);
                 func_U_00400B60(m);
@@ -247,19 +249,19 @@ void func_U_L28_003915C8(u8 *self) {
                 }
             }
             if (state->f300 != -1) {
-                u8 *m = D_U_001DEC9C + (state->f300 << 8);
-                func_U_00418878(m, 0x4FFF, D_U_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
+                u8 *m = moby_table_base_aquatos_sewers_us + (state->f300 << 8);
+                func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
                     0, 3);
-                func_U_00418878(m, 0x4FFF, D_U_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
+                func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
                     0, 3);
                 func_U_0040B810(m, 0, 3);
                 func_U_00400B60(m);
             }
             if (state->f318 != -1) {
-                u8 *m = D_U_001DEC9C + (state->f318 << 8);
-                func_U_00418878(m, 0x4FFF, D_U_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
+                u8 *m = moby_table_base_aquatos_sewers_us + (state->f318 << 8);
+                func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
                     0, 3);
-                func_U_00418878(m, 0x4FFF, D_U_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
+                func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
                     0, 3);
                 func_U_0040B810(m, 0, 3);
                 func_U_00400B60(m);
@@ -285,9 +287,9 @@ void func_U_L28_003915C8(u8 *self) {
         break;
     case 2:
         i2 = state->f338 ? state->f308 : state->f2F0;
-        path = D_U_0021C940[i2];
+        path = map_path_table_aquatos_sewers_us[i2];
         if (func_U_0041C7D8(self) != 0) {
-            if (D_001D545C == 8) {
+            if (level_current_us == 8) {
                 func_U_003E5590(0xB76, 0x4650);
             }
             if (moby->cur_seq != 0) {
@@ -304,10 +306,10 @@ void func_U_L28_003915C8(u8 *self) {
             moby->rotation.z = func_U_003D8118(state->f220 - moby->position.x, state->f224 - moby->position.y);
         }
         if (func_U_004151D0(self, 20.0f) != 0 && moby->prev_seq == 0) {
-            u8 *m = D_U_001DEC9C + ((state->f338 ? state->f318 : state->f300) << 8);
-            func_U_00418878(m, 0x4FFF, D_U_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
+            u8 *m = moby_table_base_aquatos_sewers_us + ((state->f338 ? state->f318 : state->f300) << 8);
+            func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
                 0, 3);
-            func_U_00418878(m, 0x4FFF, D_U_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
+            func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
                 0, 3);
             func_U_0040B810(m, 0, 3);
             func_U_00400B60(m);
@@ -353,7 +355,7 @@ void func_U_L28_003915C8(u8 *self) {
             state->f80 = 12.566371f;
             state->fA8 |= 3;
             if (idx != -1) {
-                path = D_U_0021C940[idx];
+                path = map_path_table_aquatos_sewers_us[idx];
                 d0 = func_U_003D7CC8(&path->p[0], st + 0x2E0);
                 if (func_U_003D7CC8(&path->p[path->n - 1], st + 0x2E0) < d0) {
                     func_U_00420AF0(self, path, 0, 0);
@@ -367,12 +369,12 @@ void func_U_L28_003915C8(u8 *self) {
         }
         if (idx == -1) {
             func_U_0041F200(self, st + 0x220);
-            if (func_U_003D7C70(self + 0x10, st + 0x220) < D_U_001DDCEC) {
+            if (func_U_003D7C70(self + 0x10, st + 0x220) < ambush_enemy_strike_range_us) {
                 func_U_0040C4F8(self, 9, -1);
             }
         } else {
             r4 = func_U_00420788(self, idx);
-            if (func_U_003D7C70(self + 0x10, st + 0x220) < D_U_001DDCEC) {
+            if (func_U_003D7C70(self + 0x10, st + 0x220) < ambush_enemy_strike_range_us) {
                 func_U_0040C4F8(self, 9, -1);
             } else if (r4 != 0 || *(u16 *)(self + 0x96) > 60) {
                 func_U_0040C4F8(self, 7, -1);
@@ -418,7 +420,7 @@ void func_U_L28_003915C8(u8 *self) {
         if (moby->anim_flags & 2) {
             func_U_0040C4F8(self, 4, -1);
         }
-        if (func_U_00400E40(self) > D_U_001DDCE0 && state->f348 < D_U_001DDCD8) {
+        if (func_U_00400E40(self) > ambush_enemy_shoot_anim_frame_us && state->f348 < ambush_enemy_volley_shot_count_us) {
             V4_003930D0 tgt;
             V4_003930D0 muz;
             V4_003930D0 dir;
@@ -428,15 +430,15 @@ void func_U_L28_003915C8(u8 *self) {
             tgt = *(V4_003930D0 *)(st + 0x220);
             pv = &tgt;
             if (state->f348 != 0) {
-                func_U_00412F60(pv, D_U_001DDCDC * d);
+                func_U_00412F60(pv, ambush_enemy_aim_jitter_per_unit_us * d);
             }
-            sp = D_U_001DDCE4 * d;
+            sp = ambush_enemy_shot_speed_per_unit_us * d;
             func_U_00401FD8(self, 2, &muz);
             vec_sub_ab(&dir, &tgt, &muz);
             sp = sp * 0.0166666675f;
             func_U_003D7D78(&dir, &dir, sp);
-            dir.z = func_U_0040E9F8(&muz, pv, 0, sp, -(D_U_001DDCE8 * 0.000277777785f));
-            func_U_00393930(&muz, &dir, self, 5.0f, D_U_001DDCE8);
+            dir.z = func_U_0040E9F8(&muz, pv, 0, sp, -(ambush_enemy_shot_gravity_us * 0.000277777785f));
+            func_U_00393930(&muz, &dir, self, 5.0f, ambush_enemy_shot_gravity_us);
             state->f348++;
         }
         break;
@@ -446,10 +448,10 @@ void func_U_L28_003915C8(u8 *self) {
         }
         func_U_004206B0(self, func_U_003D8118(state->f220 - moby->position.x, state->f224 - moby->position.y));
         g = func_U_00400E40(self);
-        if (g < (f32)D_U_001DDCFC && (f32)D_U_001DDCF8 < g) {
+        if (g < (f32)ambush_enemy_strike_first_end_frame_us && (f32)ambush_enemy_strike_first_start_frame_us < g) {
             func_U_0040DA30(self, 0, 1.0f, 1, 5.0f, 1.5f, 0, 1, 0);
         }
-        if (g < (f32)D_U_001DDCF4 && (f32)D_U_001DDCF0 < g) {
+        if (g < (f32)ambush_enemy_strike_second_end_frame_us && (f32)ambush_enemy_strike_second_start_frame_us < g) {
             func_U_0040DA30(self, 1, 1.0f, 1, 5.0f, 1.5f, 0, 1, 0);
         }
         if (moby->anim_flags & 2) {

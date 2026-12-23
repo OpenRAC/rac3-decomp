@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* NTSC-U counterpart of func_003BEB68 (src/boot_elf/text/3BE8E0.c): type 0x43 -> 0x50, 0.02f -> 1/60 */
 /* localdecomp:start func_U_003BEA78 */
@@ -10,15 +11,15 @@ typedef struct {
 } Q_3B9160;
 typedef int Q_3B92B8 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3B92B8;
-extern void func_U_0038D290(s32, s32, f32);
-extern void func_U_0038D1B8(void *, void *, void *);
-extern f32 func_U_0038D1D0(void *);
-extern void func_U_0038D160(void *, void *, f32);
-extern f32 func_U_0038D3C0(f32);
-extern s32 func_U_00382868(s32);
-extern f32 func_U_003828E0(f32, f32);
-extern void *func_U_003BE920(Q_3B9160 *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32);
-void func_U_003BEA78(void *object, void *posp, void *tgtp, s32 *angp) {
+extern void vec_set_length(s32, s32, f32);
+extern void vec3_cross(void *, void *, void *);
+extern f32 vec_length(void *);
+extern void vec3_scale_in_place(void *, void *, f32);
+extern f32 fast_cos(f32);
+extern s32 rand_below(s32);
+extern f32 rand_range(f32, f32);
+extern void *exhaust_particle_spawn(Q_3B9160 *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32);
+void exhaust_emit_boot_us(void *object, void *posp, void *tgtp, s32 *angp) {
     u8 *obj = object;
     V4_3B92B8 *pos = posp;
     V4_3B92B8 *tgt = tgtp;
@@ -30,26 +31,26 @@ void func_U_003BEA78(void *object, void *posp, void *tgtp, s32 *angp) {
     one = 1.0f;
     m0 = *(V4_3B92B8 *)(obj + 0xC0);
     m10 = *(V4_3B92B8 *)(obj + 0xD0);
-    func_U_0038D290((s32)&m0, (s32)&m0, one);
+    vec_set_length((s32)&m0, (s32)&m0, one);
     q = 0.1f;
-    func_U_0038D290((s32)&m10, (s32)&m10, one);
-    func_U_0038D1B8(&m20, &m0, &m10);
+    vec_set_length((s32)&m10, (s32)&m10, one);
+    vec3_cross(&m20, &m0, &m10);
     m30 = m10;
     __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*tgt));
     __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*pos));
     __asm__("vsub.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
     __asm__("sqc2 %1, %0" : "=m"(m50) : "j"(x));
     m40 = m50;
-    l = func_U_0038D1D0(&m40);
-    func_U_0038D160(&m50, &m30, l * q);
+    l = vec_length(&m40);
+    vec3_scale_in_place(&m50, &m30, l * q);
     a = *ang;
     a1 = a + 2.09439611f;
     a2 = a + 4.18878937f;
     if (3.14159274f < a1) a1 -= 6.28318548f;
     if (3.14159274f < a2) a2 -= 6.28318548f;
 
-    func_U_0038D290((s32)&m50, (s32)&m0, func_U_0038D3C0(a) * 0.25f);
-    func_U_0038D290((s32)&m60, (s32)&m20, func_U_0038D3C0(a) * 0.25f);
+    vec_set_length((s32)&m50, (s32)&m0, fast_cos(a) * 0.25f);
+    vec_set_length((s32)&m60, (s32)&m20, fast_cos(a) * 0.25f);
     {
         Q_3B92B8 x, y;
         __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*pos));
@@ -61,11 +62,11 @@ void func_U_003BEA78(void *object, void *posp, void *tgtp, s32 *angp) {
         __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
         __asm__("sqc2 %1, %0" : "=m"(m70) : "j"(x));
     }
-    func_U_003BE920((Q_3B9160 *)&m70, (f32 *)&m30, 0x50, 0x808080, func_U_00382868(0xC), 0x40, 0x20,
-                  func_U_003828E0(0.2f, 0.8f) * 210000.0f, 0.0f, -(func_U_003828E0(0.04f, q) * 0.0166666675f));
+    exhaust_particle_spawn((Q_3B9160 *)&m70, (f32 *)&m30, 0x50, 0x808080, rand_below(0xC), 0x40, 0x20,
+                  rand_range(0.2f, 0.8f) * 210000.0f, 0.0f, -(rand_range(0.04f, q) * 0.0166666675f));
 
-    func_U_0038D290((s32)&m50, (s32)&m0, func_U_0038D3C0(a1) * 0.25f);
-    func_U_0038D290((s32)&m60, (s32)&m20, func_U_0038D3C0(a1) * 0.25f);
+    vec_set_length((s32)&m50, (s32)&m0, fast_cos(a1) * 0.25f);
+    vec_set_length((s32)&m60, (s32)&m20, fast_cos(a1) * 0.25f);
     {
         Q_3B92B8 x, y;
         __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*pos));
@@ -77,11 +78,11 @@ void func_U_003BEA78(void *object, void *posp, void *tgtp, s32 *angp) {
         __asm__("vadd.xyz %0, %1, %2" : "=j"(y) : "j"(y), "j"(x));
         __asm__("sqc2 %1, %0" : "=m"(m70) : "j"(y));
     }
-    func_U_003BE920((Q_3B9160 *)&m70, (f32 *)&m30, 0x50, 0x808080, func_U_00382868(0xC), 0x40, 0x20,
-                  func_U_003828E0(0.2f, 0.8f) * 210000.0f, 0.0f, -(func_U_003828E0(0.04f, q) * 0.0166666675f));
+    exhaust_particle_spawn((Q_3B9160 *)&m70, (f32 *)&m30, 0x50, 0x808080, rand_below(0xC), 0x40, 0x20,
+                  rand_range(0.2f, 0.8f) * 210000.0f, 0.0f, -(rand_range(0.04f, q) * 0.0166666675f));
 
-    func_U_0038D290((s32)&m50, (s32)&m0, func_U_0038D3C0(a2) * 0.25f);
-    func_U_0038D290((s32)&m60, (s32)&m20, func_U_0038D3C0(a2) * 0.25f);
+    vec_set_length((s32)&m50, (s32)&m0, fast_cos(a2) * 0.25f);
+    vec_set_length((s32)&m60, (s32)&m20, fast_cos(a2) * 0.25f);
     {
         Q_3B92B8 x, y;
         __asm__("lqc2 %0, %1" : "=j"(x) : "m"(m50));
@@ -93,10 +94,10 @@ void func_U_003BEA78(void *object, void *posp, void *tgtp, s32 *angp) {
         __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
         __asm__("sqc2 %1, %0" : "=m"(m70) : "j"(x));
     }
-    func_U_003BE920((Q_3B9160 *)&m70, (f32 *)&m30, 0x50, 0x808080, func_U_00382868(0xC), 0x40, 0x20,
-                  func_U_003828E0(0.2f, 0.8f) * 210000.0f, 0.0f, -(func_U_003828E0(0.04f, q) * 0.0166666675f));
+    exhaust_particle_spawn((Q_3B9160 *)&m70, (f32 *)&m30, 0x50, 0x808080, rand_below(0xC), 0x40, 0x20,
+                  rand_range(0.2f, 0.8f) * 210000.0f, 0.0f, -(rand_range(0.04f, q) * 0.0166666675f));
 
-    *ang -= func_U_003828E0(0.02f, 0.2f);
+    *ang -= rand_range(0.02f, 0.2f);
     if (*ang < -3.14159274f) *ang += 6.28318548f;
 }
 /* localdecomp:end func_U_003BEA78 */

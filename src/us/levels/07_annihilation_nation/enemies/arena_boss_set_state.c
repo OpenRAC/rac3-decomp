@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L07_003B6DA0 */
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Switches the moby to state id, first starting the matching animation blend (moby_anim_blend) for
  * ids 2 and 5 to 17 when it is not already playing, then calls moby_set_state. */
-void func_L07_003B6DA0(u8 *a0, s32 id) {
+void arena_boss_set_state(u8 *a0, s32 id) {
     switch (id) {
     case 1:
         break;
@@ -84,6 +86,6 @@ void func_L07_003B6DA0(u8 *a0, s32 id) {
         }
         break;
     }
-    func_L01_00441FB8(a0, id, -1);
+    moby_set_state(a0, id, -1);
 }
 /* localdecomp:end func_L07_003B6DA0 */

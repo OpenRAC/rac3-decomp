@@ -1,28 +1,29 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_006BDAB8 (src/levels/39_multiplayer_menu/L39_006BBB38.c) */
-extern u8 *D_L39_0024D860;
-extern u8 *D_L39_0024D860;
+extern u8 *mp_lobby_context_us;
+extern u8 *mp_lobby_context_us;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
-s32 func_L39_006D95F0(void *, s32);
-void func_L39_006D8470(void *);
+s32 mp_channel_filter_city(void *, s32);
+void mp_channel_request_list_us(void *);
 void func_L04_0051FB50(void *);
 
 /* localdecomp:start func_L39_006BAFA0 */
 __asm__(".extern D_L39_0024D860, 16");
-extern u8 *D_L39_0024D860;
+extern u8 *mp_lobby_context_us;
 extern long func_0012DCB0(void);
 extern long func_00130760(long arg0, long arg1);
 extern void func_00195500(void);
-s32 func_L39_006D8DF0(void *, s32, s32, s32, s32);
+s32 mp_channel_auto_pick_us(void *, s32, s32, s32, s32);
 
 /* Network setup routine: waits (up to 15000 ticks) for pending flags to clear, then runs up to two
- * attempts of func_L39_006D8470 and func_L39_006D8DF0 on the connection, and sets two status bytes
+ * attempts of `mp_channel_request_list_us` and `mp_channel_auto_pick_us` on the connection, and sets two status bytes
  * and a 10000 limit; returns 1 on success. */
-s32 func_L39_006BAFA0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u8 *a = *(u8 **)(D_L39_0024D860 + 0x4C);
-    u8 *b = *(u8 **)(D_L39_0024D860 + 0x70);
+s32 mp_city_choose_channel_us(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u8 *a = *(u8 **)(mp_lobby_context_us + 0x4C);
+    u8 *b = *(u8 **)(mp_lobby_context_us + 0x70);
     s32 ok = 1;
     s32 start;
     s32 tries;
@@ -44,13 +45,13 @@ s32 func_L39_006BAFA0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
             func_L04_0051FB50(a);
             *(s32 *)(arg0 + 0x318) = 0;
         }
-        ok = func_L39_006D95F0(a, arg3);
+        ok = mp_channel_filter_city(a, arg3);
     }
     for (tries = 2; tries != 0; tries--) {
         if (!ok) {
             continue;
         }
-        ok = ((s32 (*)(void *))func_L39_006D8470)(a);
+        ok = ((s32 (*)(void *))mp_channel_request_list_us)(a);
         if (!ok) {
             continue;
         }
@@ -63,7 +64,7 @@ s32 func_L39_006BAFA0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
             }
         }
         if (ok) {
-            ok = func_L39_006D8DF0(a, arg3, arg2, -1, 0);
+            ok = mp_channel_auto_pick_us(a, arg3, arg2, -1, 0);
             if (ok) {
                 break;
             }

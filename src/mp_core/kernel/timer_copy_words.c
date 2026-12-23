@@ -34,13 +34,13 @@ ASM_FUNC("asm/mp_core/handwritten", func_0012D3E8);
 
 /* localdecomp:start init_timer_support */
 /* libkernl: patch IOP memory from the address/value table when the IOP is not yet up; 2.9-ee-991111 */
-typedef struct { u32 number; u32 handler; } ServiceEntry_124FB8;
+typedef struct { u32 number; u32 handler; } TimerSupportEntry;
 
 extern void func_0012D390(u32, u32);
 extern void func_0012D3A0(u32, void *, s32);
 extern u32 func_0012D3E8(u32);
 extern void func_001264E0(s32);
-extern ServiceEntry_124FB8 mp_timer_service_entries[];
+extern TimerSupportEntry mp_timer_service_entries[];
 extern u8 mp_timer_support_block[];
 extern u8 mp_timer_support_data[];
 

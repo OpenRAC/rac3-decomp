@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006AA0F0 (src/levels/39_multiplayer_menu/L39_006A9E90.c) */
 /* localdecomp:start func_L39_006A77A0 */
-typedef struct { f32 x, y, z, w; } V_006AA0F0;
-typedef struct VT_006AA0F0 {
+typedef struct { f32 x, y, z, w; } KeyboardData;
+typedef struct KeyboardWidgetMethods {
     u8 pad0[0x28];
     void (*f28)(void *, f32, f32);
     void (*f2C)(void *, f32, f32);
@@ -12,17 +14,17 @@ typedef struct VT_006AA0F0 {
     void (*f44)(void *, s32, f32, f32);
     u8 pad48[4];
     void (*f4C)(void *, s32, s32);
-} VT_006AA0F0;
-typedef struct { u8 pad0[0x60]; VT_006AA0F0 *vt; } O_006AA0F0;
+} KeyboardWidgetMethods;
+typedef struct { u8 pad0[0x60]; KeyboardWidgetMethods *vt; } KeyboardWidget;
 typedef struct {
     u8 pad0[0x118];
-    O_006AA0F0 *items[52];
+    KeyboardWidget *items[52];
     u8 pad1E8[0x2AA - 0x1E8];
     u8 f2AA;
     u8 f2AB;
     s32 f2AC, f2B0, f2B4;
     s16 f2B8;
-} S_006AA0F0;
+} KeyboardShiftData;
 __asm__(".extern D_L39_00248B60, 16");
 __asm__(".extern D_L39_00248B64, 16");
 __asm__(".extern D_L39_00248B68, 16");
@@ -35,44 +37,44 @@ __asm__(".extern D_L39_00248B80, 16");
 __asm__(".extern D_L39_00248B84, 16");
 __asm__(".extern D_L39_00248B88, 16");
 __asm__(".extern D_L39_00248B8C, 16");
-extern const f32 D_L39_00248B60, D_L39_00248B64, D_L39_00248B68, D_L39_00248B6C, D_L39_00248B70, D_L39_00248B74, D_L39_00248B78, D_L39_00248B7C, D_L39_00248B80, D_L39_00248B84, D_L39_00248B88, D_L39_00248B8C;
+extern const f32 mp_keyboard_row0_x_us, mp_keyboard_row1_x_us, mp_keyboard_row2_x_us, mp_keyboard_row3_x_us, mp_keyboard_row0_y_us, mp_keyboard_row1_y_us, mp_keyboard_row2_y_us, mp_keyboard_row3_y_us, mp_keyboard_row0_spacing_us, mp_keyboard_row1_spacing_us, mp_keyboard_row2_spacing_us, mp_keyboard_row3_spacing_us;
 
-extern u8 D_001A5A47[];
-extern u16 D_L39_004B0918[][5], D_L39_004B0918_2[][5], D_L39_004B0B20[][5], D_L39_004B0D28[][5], D_L39_004B0F30[][5], D_L39_004B1138[][5];
-extern void func_L39_006A6540(void);
+extern u8 mp_menu_language_index_us[];
+extern u16 mp_keyboard_chars_restricted_us[][5], D_L39_004B0918_2[][5], mp_keyboard_chars_language_2_us[][5], mp_keyboard_chars_language_3_us[][5], mp_keyboard_chars_language_4_us[][5], mp_keyboard_chars_language_5_us[][5];
+extern void mp_keyboard_init_encoding(void);
 extern void func_L39_006A65B8_006A77A0(u16 (*src)[5], s32 n);
-extern void func_L39_0067C5E0(s32);
-extern void func_L39_00687F10(void *);
-extern void func_L39_006A8E30(u8 *p, s32 a1, s32 a2);
-extern void func_L39_006A8748(void *);
-extern void func_L39_00688750(void *, s32, s32);
+extern void mp_menu_slot_push(s32);
+extern void mp_menu_enter(void *);
+extern void mp_keyboard_set_modifiers(u8 *p, s32 a1, s32 a2);
+extern void mp_keyboard_update_labels(void *);
+extern void mp_menu_select_item_us(void *, s32, s32);
 
-void func_L39_006A77A0(void *a0)
+void mp_keyboard_open_us(void *a0)
 {
-    S_006AA0F0 *p = a0;
+    KeyboardShiftData *p = a0;
     s32 i;
 
-    func_L39_006A6540();
+    mp_keyboard_init_encoding();
     if (p->f2AB != 0) {
         p->f2B4 = 2;
-        func_L39_006A65B8_006A77A0(D_L39_004B0918, 2);
+        func_L39_006A65B8_006A77A0(mp_keyboard_chars_restricted_us, 2);
     } else {
-        switch (D_001A5A47[0]) {
+        switch (mp_menu_language_index_us[0]) {
         case 2:
             p->f2B4 = 3;
-            func_L39_006A65B8_006A77A0(D_L39_004B0B20, 3);
+            func_L39_006A65B8_006A77A0(mp_keyboard_chars_language_2_us, 3);
             break;
         case 3:
             p->f2B4 = 3;
-            func_L39_006A65B8_006A77A0(D_L39_004B0D28, 3);
+            func_L39_006A65B8_006A77A0(mp_keyboard_chars_language_3_us, 3);
             break;
         case 4:
             p->f2B4 = 3;
-            func_L39_006A65B8_006A77A0(D_L39_004B0F30, 3);
+            func_L39_006A65B8_006A77A0(mp_keyboard_chars_language_4_us, 3);
             break;
         case 5:
             p->f2B4 = 4;
-            func_L39_006A65B8_006A77A0(D_L39_004B1138, 4);
+            func_L39_006A65B8_006A77A0(mp_keyboard_chars_language_5_us, 4);
             break;
         case 0:
         case 1:
@@ -82,60 +84,60 @@ void func_L39_006A77A0(void *a0)
             break;
         }
     }
-    func_L39_0067C5E0(0x340000);
-    func_L39_00687F10(p);
+    mp_menu_slot_push(0x340000);
+    mp_menu_enter(p);
     {
-    V_006AA0F0 v[52] = {
-        { D_L39_00248B68 + D_L39_00248B88 * 0.0f, D_L39_00248B78, 0.055f, 0.055f },
-        { D_L39_00248B6C + D_L39_00248B8C * 4.0f, D_L39_00248B7C, 0.055f, 0.055f },
-        { D_L39_00248B6C + D_L39_00248B8C * 2.0f, D_L39_00248B7C, 0.055f, 0.055f },
-        { D_L39_00248B68 + D_L39_00248B88 * 2.0f, D_L39_00248B78, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 2.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B68 + D_L39_00248B88 * 3.0f, D_L39_00248B78, 0.055f, 0.055f },
-        { D_L39_00248B68 + D_L39_00248B88 * 4.0f, D_L39_00248B78, 0.055f, 0.055f },
-        { D_L39_00248B68 + D_L39_00248B88 * 5.0f, D_L39_00248B78, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 7.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B68 + D_L39_00248B88 * 6.0f, D_L39_00248B78, 0.055f, 0.055f },
-        { D_L39_00248B68 + D_L39_00248B88 * 7.0f, D_L39_00248B78, 0.055f, 0.055f },
-        { D_L39_00248B68 + D_L39_00248B88 * 8.0f, D_L39_00248B78, 0.055f, 0.055f },
-        { D_L39_00248B6C + D_L39_00248B8C * 6.0f, D_L39_00248B7C, 0.055f, 0.055f },
-        { D_L39_00248B6C + D_L39_00248B8C * 5.0f, D_L39_00248B7C, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 8.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 9.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 0.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 3.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B68 + D_L39_00248B88 * 1.0f, D_L39_00248B78, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 4.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 6.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B6C + D_L39_00248B8C * 3.0f, D_L39_00248B7C, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 1.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B6C + D_L39_00248B8C * 1.0f, D_L39_00248B7C, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 5.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B6C + D_L39_00248B8C * 0.0f, D_L39_00248B7C, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 0.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 1.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 2.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 3.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 4.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 5.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 6.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 7.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 8.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 9.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { D_L39_00248B6C + D_L39_00248B8C * 7.0f, D_L39_00248B7C, 0.055f, 0.055f },
-        { D_L39_00248B6C + D_L39_00248B8C * 8.0f, D_L39_00248B7C, 0.055f, 0.055f },
-        { D_L39_00248B6C + D_L39_00248B8C * 9.0f, D_L39_00248B7C, 0.055f, 0.055f },
-        { D_L39_00248B68 + D_L39_00248B88 * 9.0f, D_L39_00248B78, 0.055f, 0.055f },
-        { D_L39_00248B68 + D_L39_00248B88 * 10.0f, D_L39_00248B78, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 10.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B64 + D_L39_00248B84 * 11.0f, D_L39_00248B74, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 10.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { D_L39_00248B60 + D_L39_00248B80 * 11.0f, D_L39_00248B70, 0.055f, 0.055f },
-        { 0.155f, D_L39_00248B7C, 0.112f, 0.055f },
-        { 0.143f, D_L39_00248B78, 0.09f, 0.055f },
-        { 0.837f, D_L39_00248B7C, 0.132f, 0.055f },
-        { 0.85f, D_L39_00248B78, 0.105f, 0.055f },
-        { 0.859f, D_L39_00248B70, 0.09f, 0.055f },
+    KeyboardData v[52] = {
+        { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 0.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 4.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 2.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 2.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 2.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 3.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 4.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 5.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 7.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 6.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 7.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 8.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 6.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 5.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 8.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 9.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 0.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 3.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 1.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 4.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 6.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 3.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 1.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 1.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 5.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 0.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 0.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 1.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 2.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 3.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 4.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 5.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 6.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 7.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 8.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 9.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 7.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 8.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 9.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 9.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 10.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 10.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row1_x_us + mp_keyboard_row1_spacing_us * 11.0f, mp_keyboard_row1_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 10.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { mp_keyboard_row0_x_us + mp_keyboard_row0_spacing_us * 11.0f, mp_keyboard_row0_y_us, 0.055f, 0.055f },
+        { 0.155f, mp_keyboard_row3_y_us, 0.112f, 0.055f },
+        { 0.143f, mp_keyboard_row2_y_us, 0.09f, 0.055f },
+        { 0.837f, mp_keyboard_row3_y_us, 0.132f, 0.055f },
+        { 0.85f, mp_keyboard_row2_y_us, 0.105f, 0.055f },
+        { 0.859f, mp_keyboard_row0_y_us, 0.09f, 0.055f },
         { 0.0f, 0.0f, 0.05f, 0.05f },
         { 0.0f, 0.0f, 0.05f, 0.05f },
     };
@@ -154,12 +156,12 @@ void func_L39_006A77A0(void *a0)
         p->items[i - 2]->vt->f4C(p->items[i - 2], 0x40, 1);
     }
     }
-    func_L39_006A8E30(a0, 1, 0);
+    mp_keyboard_set_modifiers(a0, 1, 0);
     p->f2AC = 1;
     p->f2B0 = 1;
     p->f2AA = 0;
     p->f2B8 = 0;
-    func_L39_006A8748(p);
-    func_L39_00688750(p, 8, 0);
+    mp_keyboard_update_labels(p);
+    mp_menu_select_item_us(p, 8, 0);
 }
 /* localdecomp:end func_L39_006A77A0 */

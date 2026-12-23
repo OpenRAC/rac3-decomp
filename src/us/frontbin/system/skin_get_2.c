@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* Adapted from the NTSC decomp, src/frontbin/37D100.c (see THIRD_PARTY_NOTICES.md). */
 /* localdecomp:start func_U_0037D200 */
-typedef struct { u8 p0[4]; s32 f4; u8 p8[4]; s32 fC; u8 p10[0x14]; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; s32 f40; } S_1A1ED0_37D200;
-typedef struct { u8 p0[0x18]; u8 *f18; u8 p1C[0x5C]; s32 f78; } S_227600_37D200;
-typedef struct { u8 p0[7]; u8 f7; u8 p8[0x1C]; s32 f24; u8 p28[0x14]; s16 f3C; u8 p3E[2]; u8 f40; u8 f41; u8 f42; u8 f43; s32 f44; u8 p48[6]; s16 f4E; u8 p50[0x1C]; s32 f6C; u8 p70[6]; s16 f76; u8 p78[0x44]; s32 fBC; u8 pC0[6]; s16 fC6; } S_1CCFD0_37D200;
+typedef struct { u8 p0[4]; s32 f4; u8 p8[4]; s32 fC; u8 p10[0x14]; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; s32 f40; } VramLayout;
+typedef struct { u8 p0[0x18]; u8 *f18; u8 p1C[0x5C]; s32 f78; } FrontEndBuffers;
+typedef struct { u8 p0[7]; u8 f7; u8 p8[0x1C]; s32 f24; u8 p28[0x14]; s16 f3C; u8 p3E[2]; u8 f40; u8 f41; u8 f42; u8 f43; s32 f44; u8 p48[6]; s16 f4E; u8 p50[0x1C]; s32 f6C; u8 p70[6]; s16 f76; u8 p78[0x44]; s32 fBC; u8 pC0[6]; s16 fC6; } BootMusicState;
 typedef struct { u8 p0[0x18]; s32 f18; u8 p1C[0x14]; s32 f30; } S_16C580_37D200;
-typedef struct { u8 p0[0x64C]; s32 f64C; u8 p650[0x38]; s32 f688; s32 f68C; } S_160C40_37D200;
-typedef struct { s32 f0; u8 p4[0xB3]; u8 fB7; } S_143950_37D200;
+typedef struct { u8 p0[0x64C]; s32 f64C; u8 p650[0x38]; s32 f688; s32 f68C; } DiscToc;
+typedef struct { s32 f0; u8 p4[0xB3]; u8 fB7; } GameSettings;
 typedef struct { u8 p0[0x15C]; s32 f15C; u8 p160[4]; s32 f164; } S_142430_37D200;
-typedef struct { u8 p0[0x2C]; s32 f2C; } S_318CC0_37D200;
-typedef struct { u8 p0[0x1A0]; s32 f1A0; s32 f1A4; } S_pad_37D200;
-typedef struct { s32 a; s32 b; } E_37D200;
+typedef struct { u8 p0[0x2C]; s32 f2C; } TextTableHeader;
+typedef struct { u8 p0[0x1A0]; s32 f1A0; s32 f1A4; } FrontEndPad;
+typedef struct { s32 a; s32 b; } LevelSelectEntry;
 typedef struct { s32 off; s32 size; } H_37D200;
 
 __asm__(".extern D_U_001D5750, 4");
@@ -25,133 +26,133 @@ __asm__(".extern D_U_001D568C, 4");
 __asm__(".extern D_U_001D5690, 4");
 __asm__(".extern D_U_001D5694, 4");
 
-extern S_1A1ED0_37D200 D_001A1ED0;
-extern S_227600_37D200 D_U_00227600;
-extern S_1CCFD0_37D200 D_001CCFD0;
+extern VramLayout D_001A1ED0;
+extern FrontEndBuffers D_U_00227600;
+extern BootMusicState D_001CCFD0;
 extern S_16C580_37D200 D_0016C580;
-extern S_160C40_37D200 D_00160C40;
-extern S_143950_37D200 D_00143950;
+extern DiscToc disc_toc_us;
+extern GameSettings D_00143950;
 extern S_142430_37D200 D_00142430;
-extern S_318CC0_37D200 D_U_00318CC0;
-extern u8 D_U_001D5BDC;
-extern s32 D_001D4BB4;
-extern s32 D_001D4BB0;
-extern s32 D_001D4B64;
+extern TextTableHeader D_U_00318CC0;
+extern u8 front_end_active_us;
+extern s32 vram_alloc_base_us;
+extern s32 vram_alloc_ptr_us;
+extern s32 armor_buffer_us;
 extern s32 D_001D4B60;
-extern s32 D_001D4B90;
-extern s32 D_001D4BA0;
+extern s32 wrench_current_look_us;
+extern s32 clank_texture_state_us;
 extern u32 D_001D4B4C[2];
-extern s32 D_001A7430[];
-extern s32 D_U_001D5B90;
-extern s32 D_U_001D5B94;
-extern s32 D_U_001D5B8C;
-extern s32 D_U_001D9D88;
-extern s32 D_U_001D9C48;
-extern s32 D_U_001D5B9C;
-extern s32 D_U_001D9DAC;
-extern u8 D_U_00318D10[];
-extern void *D_U_001D9A20;
-extern s32 D_U_001D5B74;
-extern unsigned long D_001D4AC0;
-extern s32 D_U_001D5750;
-extern s32 D_U_001D574C;
-extern E_37D200 D_U_001D5758[] __attribute__((section(".sdata")));
+extern s32 hero_health_us[];
+extern s32 game_mode_pending_frontbin_us;
+extern s32 game_mode_us;
+extern s32 game_mode_previous_us;
+extern s32 mode_frame_count_us;
+extern s32 frame_counter_us;
+extern s32 sound_def_count_us;
+extern s32 sound_def_table_us;
+extern u8 boot_sound_defs_us[];
+extern void *text_table_us;
+extern s32 boot_front_end_done_us;
+extern unsigned long frame_timer_total_us;
+extern s32 boot_level_select_row_us;
+extern s32 boot_level_select_code_step_us;
+extern LevelSelectEntry D_U_001D5758[] __attribute__((section(".sdata")));
 extern s32 D_U_001D575C[] __attribute__((section(".sdata")));
-extern s32 D_U_001D5738[] __attribute__((section(".sdata")));
-extern void *D_001D52FC;
-extern s32 D_U_001D5680;
-extern s32 D_U_001D5684;
-extern s32 D_U_001D5688;
-extern s32 D_U_001D568C;
-extern s32 D_U_001D5690;
-extern s32 D_U_001D5694;
-extern s32 D_U_00227480[];
+extern s32 boot_level_select_code_us[] __attribute__((section(".sdata")));
+extern void *hero_pad_us;
+extern s32 boot_demo_combo_cooldown_us;
+extern s32 boot_gui_screen_us;
+extern s32 boot_idle_frames_us;
+extern s32 boot_prompt_active_us;
+extern s32 boot_prompt_step_us;
+extern s32 boot_prompt_frames_us;
+extern s32 boot_movie_queue_us[];
 extern s32 D_001D4D40;
 extern s32 D_00142BA4[];
-extern s32 D_U_001D9D84;
-extern f32 D_U_001D9D8C;
-extern u8 D_001D5570[8];
+extern s32 level_pending_us;
+extern f32 frame_load_ratio_us;
+extern u8 level_visited_us[8];
 
-extern void func_U_003A30E0(void);
-extern void func_U_0039C2A8(void);
-extern void func_U_003A3B00(void);
-extern void func_U_00393580(void);
-extern void func_U_00382F90(void);
-extern void func_U_003A3BB8(void);
-extern void func_U_003A44F0(void);
-extern void func_U_003958F0(void);
-extern s32 func_U_0039D510(s32, s32, s32);
-extern void func_U_0038DA28(s32, long, long);
-extern void func_U_0038DA80(void);
-extern void func_U_0038DB18(s32);
-extern void func_U_003838C0(void);
-extern s32 func_0012C908(s32);
-extern void func_U_0038DA58(void);
-extern s32 func_U_0039D6C8(s32);
-extern void func_U_0039B760(u8 *, u32);
-extern void func_U_0039C1C8(s32 a, s32 idx);
-extern void func_U_00394060(void);
-extern void func_U_0039BD48(void);
-extern void func_U_0037D1A8(void);
-extern s32 func_U_003AD8A8(void);
-extern void func_U_003A3C80(void);
-extern void func_U_003A3C00(void);
-extern void func_U_0038DB98(void);
-extern void func_U_0038DF10(s32);
-extern void func_U_0039E8E0(void);
-extern void func_U_0037DD30(void);
-extern s32 func_0013D3C8(void);
-extern void func_0013D3C0(s32);
-extern s32 func_U_0038E2E8();
-extern s32 func_U_0038E440();
-extern void func_U_00389920(s32);
-extern void func_U_003ADAA8(void);
-extern void func_U_003ADAE0();
-extern void func_U_003A42E0(u8 *, s32, s32, s32);
-extern void func_U_003866E8(s32, s32, s32, s32);
-extern void func_U_003B5BD0(void);
-extern s32 func_U_003E2FC0(s32 arg0, s32 *arg1);
-extern s32 func_U_003E1A98();
-extern s32 func_U_003E2F48(s32 a);
-extern void *func_U_003AFA18();
-extern void func_U_003E1A90(void *);
-extern s32 func_U_003E2ED8(s32 arg0);
-extern s32 func_U_0039EE68(void);
-extern void func_U_003A3EF0(s32, unsigned long);
-extern void func_U_00384B68(s32);
-extern void func_U_003ADB40(void);
-extern void func_U_003ADBB0(s32);
-extern void func_U_003ADB78(void);
-extern s32 func_U_0037DF98(s32);
-extern void func_U_00389FB8(f32, f32, f32, unsigned long, s32, s32, f32, s32, s32, unsigned long, f32, f32);
-extern void func_U_00384C98(void);
-extern void func_U_003A35C0(void);
-extern void func_U_0039CEA8();
-extern void func_U_003AE368(void);
-extern void func_U_00397490(void);
-extern void func_U_00395FF0(void);
-extern void func_U_003A3DA0(s32);
-extern void func_U_00383A90(void);
-extern void func_U_003A2460(void);
+extern void reset_buffer_upload(void);
+extern void disc_callback_install(void);
+extern void packet_buffers_set_size(void);
+extern void init_memory_slots(void);
+extern void screen_params_init(void);
+extern void packet_buffers_reset(void);
+extern void install_packet_dma_handlers(void);
+extern void gadget_buffers_init(void);
+extern s32 disc_read_start(s32, s32, s32);
+extern void gfx_set_fill_color(s32, long, long);
+extern void gfx_put_draw_env(void);
+extern void queue_clear_packet(s32);
+extern void queue_frame_setup(void);
+extern s32 sce_gs_sync_v(s32);
+extern void display_env_apply(void);
+extern s32 disc_read_update(s32);
+extern void wad_decompress(u8 *, u32);
+extern void load_level_sound_bank(s32 a, s32 idx);
+extern void hud_load(void);
+extern void screen_change_apply(void);
+extern void hud_gui_create_us(void);
+extern s32 gui_init(void);
+extern void packet_buffer_kick(void);
+extern void packet_buffer_swap(void);
+extern void gfx_queue_second_draw_env(void);
+extern void gfx_queue_display_copy(s32);
+extern void update_all_pads(void);
+extern void front_end_message_update_us(void);
+extern s32 boot_screen_step_get(void);
+extern void boot_screen_step_set(s32);
+extern s32 popup_queue_push();
+extern s32 popup_queue_show_next();
+extern void font_select(s32);
+extern void gui_update_sources(void);
+extern void front_gui_update_context();
+extern void packet_upload_texture(u8 *, s32, s32, s32);
+extern void fill_screen_rgba(s32, s32, s32, s32);
+extern void save_screen_request_close(void);
+extern s32 gui_screen_get(s32 arg0, s32 *arg1);
+extern s32 gui_screen_state();
+extern s32 gui_screen_close(s32 a);
+extern void *main_menu_screen();
+extern void gui_screen_reset_state(void *);
+extern s32 gui_screen_open(s32 arg0);
+extern s32 front_sound_update_us(void);
+extern void packet_set_gs_register(s32, unsigned long);
+extern void begin_dma_section(s32);
+extern void gui_run_deferred_calls(void);
+extern void front_gui_draw_context(s32);
+extern void gui_run_deferred_calls_2(void);
+extern s32 text_get(s32);
+extern void font_draw_string(f32, f32, f32, unsigned long, s32, s32, f32, s32, s32, unsigned long, f32, f32);
+extern void dma_close_draw_section(void);
+extern void run_movie_session(void);
+extern void stream_update();
+extern void card_screen_update(void);
+extern void memcard_update(void);
+extern void save_card_run_state(void);
+extern void packet_wait_flags(s32);
+extern void set_display_registers(void);
+extern void level_change(void);
 
-void func_U_0037D200(void) {
+void frontend_run_boot_us(void) {
     u8 *base;
     u8 *buf;
     s32 cur;
     s32 obj;
 
-    D_U_001D5BDC = 1;
-    func_U_003A30E0();
-    func_U_0039C2A8();
-    func_U_003A3B00();
-    func_U_00393580();
-    D_001D4BB0 = D_001A1ED0.fC;
+    front_end_active_us = 1;
+    reset_buffer_upload();
+    disc_callback_install();
+    packet_buffers_set_size();
+    init_memory_slots();
+    vram_alloc_ptr_us = D_001A1ED0.fC;
     D_001A1ED0.f24 = 0;
     D_001D4B60 = -1;
-    D_001D4B90 = -1;
-    D_001D4BB4 = D_001A1ED0.fC;
+    wrench_current_look_us = -1;
+    vram_alloc_base_us = D_001A1ED0.fC;
     D_001A1ED0.f28 = 0x60000;
-    D_001D4BA0 = -1;
+    clank_texture_state_us = -1;
     D_0016C580.f30 = -1;
     D_001CCFD0.f41 = 0;
     D_001CCFD0.f42 = 0;
@@ -163,7 +164,7 @@ void func_U_0037D200(void) {
     D_001A1ED0.f3C = 0x1D0000;
     D_001CCFD0.f43 = 0;
     D_001CCFD0.f44 = 0;
-    D_001D4B64 = D_U_00227600.f78;
+    armor_buffer_us = D_U_00227600.f78;
     D_0016C580.f18 = -1;
     D_001CCFD0.f4E = 0;
     D_001CCFD0.f6C = 0;
@@ -173,36 +174,36 @@ void func_U_0037D200(void) {
     D_001A1ED0.f40 = 0x1E0000;
     D_001CCFD0.fBC = 0;
     D_001CCFD0.fC6 = 0;
-    func_U_00382F90();
-    func_U_003A3BB8();
-    func_U_003A44F0();
-    func_U_003958F0();
+    screen_params_init();
+    packet_buffers_reset();
+    install_packet_dma_handlers();
+    gadget_buffers_init();
     base = D_U_00227600.f18 + 0x400000;
-    func_U_0039D510((s32)base, D_00160C40.f688 + D_00160C40.f64C, D_00160C40.f68C);
+    disc_read_start((s32)base, disc_toc_us.f688 + disc_toc_us.f64C, disc_toc_us.f68C);
     buf = base + 0x200000;
-    func_U_0038DA28(0, 0, 0);
-    func_U_0038DA80();
-    func_U_0038DB18(0);
-    func_U_003838C0();
-    D_001A7430[0] = 1;
+    gfx_set_fill_color(0, 0, 0);
+    gfx_put_draw_env();
+    queue_clear_packet(0);
+    queue_frame_setup();
+    hero_health_us[0] = 1;
     D_001CCFD0.f7 = 0;
-    D_U_001D5B90 = -2;
-    D_U_001D5B94 = 0;
-    D_U_001D5B8C = 0;
-    D_U_001D9D88 = 0;
-    D_U_001D9C48 = 0;
-    func_0012C908(0);
-    func_U_0038DA58();
-    D_U_001D9C48 = 0;
-    func_0012C908(0);
-    func_U_0038DA58();
-    func_U_0039D6C8(1);
-    func_U_0039B760(base + ((H_37D200 *)base)[12].off, (u32)buf);
-    func_U_0039C1C8((s32)buf, 0);
-    D_U_001D5B9C = 0x13;
-    D_U_001D9DAC = (s32)D_U_00318D10;
+    game_mode_pending_frontbin_us = -2;
+    game_mode_us = 0;
+    game_mode_previous_us = 0;
+    mode_frame_count_us = 0;
+    frame_counter_us = 0;
+    sce_gs_sync_v(0);
+    display_env_apply();
+    frame_counter_us = 0;
+    sce_gs_sync_v(0);
+    display_env_apply();
+    disc_read_update(1);
+    wad_decompress(base + ((H_37D200 *)base)[12].off, (u32)buf);
+    load_level_sound_bank((s32)buf, 0);
+    sound_def_count_us = 0x13;
+    sound_def_table_us = (s32)boot_sound_defs_us;
     buf += 0x32000;
-    func_U_0039B760(base + ((H_37D200 *)base)[11].off, (u32)buf);
+    wad_decompress(base + ((H_37D200 *)base)[11].off, (u32)buf);
     {
         s32 i;
         for (i = 5; i < 11; i++) {
@@ -210,7 +211,7 @@ void func_U_0037D200(void) {
         }
     }
     D_001D4B4C[1] = (u32)(base + 0x10);
-    func_U_00394060();
+    hud_load();
     {
         u8 *p = 0;
         switch (D_00143950.fB7) {
@@ -231,103 +232,103 @@ void func_U_0037D200(void) {
             p = base + ((H_37D200 *)base)[4].off;
             break;
         }
-        func_U_0039B760(p, (u32)D_U_00227600.f18);
+        wad_decompress(p, (u32)D_U_00227600.f18);
     }
     {
         u8 *q = D_U_00227600.f18;
         s32 i;
         u32 n = *(u32 *)q >> 4;
-        D_U_001D9A20 = q;
+        text_table_us = q;
         D_U_00318CC0.f2C = n;
         for (i = 0; i < D_U_00318CC0.f2C; i++) {
             *(u32 *)(q + i * 16) += (u32)q;
         }
     }
-    func_U_0039BD48();
-    func_U_0037D1A8();
-    func_U_003AD8A8();
-    while (D_U_001D5B74 == 0) {
-        D_001D4AC0 += *(volatile u32 *)0x10000800;
+    screen_change_apply();
+    hud_gui_create_us();
+    gui_init();
+    while (boot_front_end_done_us == 0) {
+        frame_timer_total_us += *(volatile u32 *)0x10000800;
         *(volatile u32 *)0x10000800 = 0;
-        func_U_003A3C80();
-        func_U_003A3C00();
-        func_U_0038DB98();
-        func_U_0038DF10(1);
-        func_U_0038DA80();
-        func_U_0038DB18(0);
-        cur = D_U_001D5B94;
+        packet_buffer_kick();
+        packet_buffer_swap();
+        gfx_queue_second_draw_env();
+        gfx_queue_display_copy(1);
+        gfx_put_draw_env();
+        queue_clear_packet(0);
+        cur = game_mode_us;
         obj = 0;
-        D_001D4BB0 = D_001A1ED0.fC;
+        vram_alloc_ptr_us = D_001A1ED0.fC;
         switch (cur) {
         case -1:
         case 0:
-            func_U_0039E8E0();
-            if (D_U_001D5750 >= 0) {
-                if (D_U_001D5750 > 0 && (((S_pad_37D200 *)D_001D52FC)->f1A4 & 4)) {
-                    D_U_001D5750 = D_U_001D5750 - 1;
+            update_all_pads();
+            if (boot_level_select_row_us >= 0) {
+                if (boot_level_select_row_us > 0 && (((FrontEndPad *)hero_pad_us)->f1A4 & 4)) {
+                    boot_level_select_row_us = boot_level_select_row_us - 1;
                 } else {
-                    s32 n = D_U_001D5750 + 1;
-                    if (D_U_001D5758[n].a > 0 && (((S_pad_37D200 *)D_001D52FC)->f1A4 & 8)) {
-                        D_U_001D5750 = n;
+                    s32 n = boot_level_select_row_us + 1;
+                    if (D_U_001D5758[n].a > 0 && (((FrontEndPad *)hero_pad_us)->f1A4 & 8)) {
+                        boot_level_select_row_us = n;
                     }
                 }
             } else {
-                S_pad_37D200 *pad = D_001D52FC;
+                FrontEndPad *pad = hero_pad_us;
                 if ((pad->f1A0 & 0x600) == 0x600) {
                     if (pad->f1A4 != 0) {
-                        s32 k = D_U_001D574C;
-                        if ((pad->f1A4 & D_U_001D5738[k]) == D_U_001D5738[k]) {
-                            D_U_001D574C = k + 1;
-                            if (D_U_001D5738[k + 1] == -1) {
-                                D_U_001D5750 = 0;
+                        s32 k = boot_level_select_code_step_us;
+                        if ((pad->f1A4 & boot_level_select_code_us[k]) == boot_level_select_code_us[k]) {
+                            boot_level_select_code_step_us = k + 1;
+                            if (boot_level_select_code_us[k + 1] == -1) {
+                                boot_level_select_row_us = 0;
                             }
                         } else {
-                            D_U_001D574C = 0;
+                            boot_level_select_code_step_us = 0;
                         }
                     }
                 } else {
-                    D_U_001D574C = 0;
+                    boot_level_select_code_step_us = 0;
                 }
             }
-            if (((S_pad_37D200 *)D_001D52FC)->f1A0 != 0 || D_00142430.f15C >= 3 || D_00142430.f164 >= 0) {
-                D_U_001D5688 = 0;
+            if (((FrontEndPad *)hero_pad_us)->f1A0 != 0 || D_00142430.f15C >= 3 || D_00142430.f164 >= 0) {
+                boot_idle_frames_us = 0;
             }
-            if (D_U_001D568C != 0) {
-                func_U_0037DD30();
+            if (boot_prompt_active_us != 0) {
+                front_end_message_update_us();
             } else {
-                s32 t = D_U_001D5680;
+                s32 t = boot_demo_combo_cooldown_us;
                 if (t < 0) t = 0;
                 t = t - 1;
-                D_U_001D5680 = t;
-                if (t <= 0 && (((S_pad_37D200 *)D_001D52FC)->f1A0 & 0xF) == 0xF) {
-                    D_U_001D568C = 1;
-                    D_U_001D5690 = 9;
-                    D_U_001D5680 = 0;
-                    D_U_001D5694 = 0;
+                boot_demo_combo_cooldown_us = t;
+                if (t <= 0 && (((FrontEndPad *)hero_pad_us)->f1A0 & 0xF) == 0xF) {
+                    boot_prompt_active_us = 1;
+                    boot_prompt_step_us = 9;
+                    boot_demo_combo_cooldown_us = 0;
+                    boot_prompt_frames_us = 0;
                 } else {
                     s32 st;
-                    if (func_0013D3C8() == 7) {
-                        func_0013D3C0(5);
+                    if (boot_screen_step_get() == 7) {
+                        boot_screen_step_set(5);
                         D_001D4D40 = 1;
-                        D_U_00227480[0] = 1;
-                        func_U_0038E2E8(D_U_00227480, 0);
-                        func_U_0038E440(D_U_00227480);
-                        func_0013D3C0(9);
-                        D_U_001D5688 = 0;
-                    } else if (D_U_001D5688++ > 0x1C20 && func_0013D3C8() == 0) {
-                        func_0013D3C0(5);
+                        boot_movie_queue_us[0] = 1;
+                        popup_queue_push(boot_movie_queue_us, 0);
+                        popup_queue_show_next(boot_movie_queue_us);
+                        boot_screen_step_set(9);
+                        boot_idle_frames_us = 0;
+                    } else if (boot_idle_frames_us++ > 0x1C20 && boot_screen_step_get() == 0) {
+                        boot_screen_step_set(5);
                     }
-                    st = func_0013D3C8();
-                    func_U_00389920(0);
-                    func_U_003ADAA8();
-                    func_U_003ADAE0(0);
+                    st = boot_screen_step_get();
+                    font_select(0);
+                    gui_update_sources();
+                    front_gui_update_context(0);
                     switch (st) {
                     case 0:
-                        func_U_003A42E0(buf + 0x10, D_001A1ED0.f4, 0x200, 0x1A0);
-                        func_U_003866E8(0, 0, 0, 0x60);
+                        packet_upload_texture(buf + 0x10, D_001A1ED0.f4, 0x200, 0x1A0);
+                        fill_screen_rgba(0, 0, 0, 0x60);
                         break;
                     case 1:
-                        func_0013D3C0(2);
+                        boot_screen_step_set(2);
                         break;
                     case 3:
                         {
@@ -335,100 +336,100 @@ void func_U_0037D200(void) {
                             if (!((t >> 6) & 1)) break;
                         }
                     case 2:
-                        func_0013D3C0(4);
+                        boot_screen_step_set(4);
                         break;
                     case 4:
-                        D_U_001D5B74 = 1;
-                        D_U_001D9D84 = 1;
-                        func_0013D3C0(0);
+                        boot_front_end_done_us = 1;
+                        level_pending_us = 1;
+                        boot_screen_step_set(0);
                         break;
                     case 5:
-                        func_U_003B5BD0();
-                        func_0013D3C0(6);
+                        save_screen_request_close();
+                        boot_screen_step_set(6);
                         break;
                     case 6:
-                        func_U_003A42E0(buf + 0x10, D_001A1ED0.f4, 0x200, 0x1A0);
-                        func_U_003866E8(0, 0, 0, 0x60);
-                        func_U_003E2FC0(D_U_001D5684, &obj);
-                        if (obj == 0 || func_U_003E1A98(obj) == 0) {
-                            func_0013D3C0(7);
+                        packet_upload_texture(buf + 0x10, D_001A1ED0.f4, 0x200, 0x1A0);
+                        fill_screen_rgba(0, 0, 0, 0x60);
+                        gui_screen_get(boot_gui_screen_us, &obj);
+                        if (obj == 0 || gui_screen_state(obj) == 0) {
+                            boot_screen_step_set(7);
                         }
                         break;
                     case 10:
-                        func_U_003E2FC0(D_U_001D5684, &obj);
-                        if (obj != 0 && func_U_003E1A98(obj) != 0) {
-                            func_U_003E2F48(D_U_001D5684);
+                        gui_screen_get(boot_gui_screen_us, &obj);
+                        if (obj != 0 && gui_screen_state(obj) != 0) {
+                            gui_screen_close(boot_gui_screen_us);
                         }
-                        func_0013D3C0(8);
+                        boot_screen_step_set(8);
                         break;
                     case 8:
-                        func_U_003E2FC0(D_U_001D5684, &obj);
-                        if (obj == 0 || func_U_003E1A98(obj) == 0) {
-                            func_U_003E1A90(func_U_003AFA18());
-                            D_U_001D5684 = func_U_003E2ED8((s32)func_U_003AFA18());
-                            func_0013D3C0(0);
+                        gui_screen_get(boot_gui_screen_us, &obj);
+                        if (obj == 0 || gui_screen_state(obj) == 0) {
+                            gui_screen_reset_state(main_menu_screen());
+                            boot_gui_screen_us = gui_screen_open((s32)main_menu_screen());
+                            boot_screen_step_set(0);
                         }
-                        D_U_001D5688 = 0;
+                        boot_idle_frames_us = 0;
                         break;
                     case 9:
-                        D_U_001D5688 = 0;
-                        func_0013D3C0(10);
+                        boot_idle_frames_us = 0;
+                        boot_screen_step_set(10);
                         break;
                     case 7:
                         break;
                     }
                 }
             }
-            func_U_0039EE68();
-            if (D_U_001D568C == 0 || D_U_001D5690 != 9) {
-                func_U_003838C0();
-                func_U_003A3EF0(0x47, 0x33001);
-                func_U_00384B68(0);
-                func_U_003ADB40();
-                func_U_003ADBB0(0);
-                func_U_003ADB78();
-                if (D_U_001D5750 >= 0) {
+            front_sound_update_us();
+            if (boot_prompt_active_us == 0 || boot_prompt_step_us != 9) {
+                queue_frame_setup();
+                packet_set_gs_register(0x47, 0x33001);
+                begin_dma_section(0);
+                gui_run_deferred_calls();
+                front_gui_draw_context(0);
+                gui_run_deferred_calls_2();
+                if (boot_level_select_row_us >= 0) {
                     f32 s = 32.0f;
-                    s32 r = func_U_0037DF98(D_U_001D575C[D_U_001D5750 * 2]);
-                    func_U_00389FB8(s, s, 1.0f, 0x80808080, r, -1, 1.0f, 0, 0, 0x80000000, 0.0f, 0.0f);
+                    s32 r = text_get(D_U_001D575C[boot_level_select_row_us * 2]);
+                    font_draw_string(s, s, 1.0f, 0x80808080, r, -1, 1.0f, 0, 0, 0x80000000, 0.0f, 0.0f);
                 }
-                func_U_00384C98();
+                dma_close_draw_section();
             }
             break;
         case 1:
-            func_U_003A35C0();
+            run_movie_session();
             break;
         case 3:
         case 4:
         case 18:
-            func_U_0039E8E0();
-            func_U_0039D6C8(0);
-            func_U_0039CEA8();
-            func_U_003AE368();
+            update_all_pads();
+            disc_read_update(0);
+            stream_update();
+            card_screen_update();
             break;
         }
-        D_U_001D9D88++;
-        func_U_0039EE68();
-        func_U_00397490();
-        func_U_00395FF0();
-        func_U_003A3DA0(1);
+        mode_frame_count_us++;
+        front_sound_update_us();
+        memcard_update();
+        save_card_run_state();
+        packet_wait_flags(1);
         {
-            D_U_001D9D8C = (f32)*(volatile u32 *)0x10000800 / (D_00143950.f0 != 0 ? 11520.0f : 9600.0f);
+            frame_load_ratio_us = (f32)*(volatile u32 *)0x10000800 / (D_00143950.f0 != 0 ? 11520.0f : 9600.0f);
         }
-        func_U_00383A90();
-        func_U_0039BD48();
-        if (D_U_001D5B94 != cur) {
-            D_U_001D9D88 = 0;
+        set_display_registers();
+        screen_change_apply();
+        if (game_mode_us != cur) {
+            mode_frame_count_us = 0;
         }
-        D_U_001D9C48++;
-        func_0012C908(0);
+        frame_counter_us++;
+        sce_gs_sync_v(0);
     }
-    if (D_U_001D5750 >= 0) {
-        s32 v = D_U_001D5758[D_U_001D5750].a;
-        if (D_001D5570[v] != 0) {
-            D_U_001D9D84 = v;
+    if (boot_level_select_row_us >= 0) {
+        s32 v = D_U_001D5758[boot_level_select_row_us].a;
+        if (level_visited_us[v] != 0) {
+            level_pending_us = v;
         }
     }
-    func_U_003A2460();
+    level_change();
 }
 /* localdecomp:end func_U_0037D200 */

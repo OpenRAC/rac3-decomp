@@ -1,157 +1,152 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/gs/sce_gs_exec_load_image.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 12A948.c's earlier functions (tools/port_from_us.py) */
-extern s32 func_0012B098(s32);
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-extern s32 D_15A140;
-extern void *D_15A144;
-extern volatile int D_0013F914;
-extern volatile int D_0013F920;
-extern volatile int D_0013F928;
-extern volatile int D_0013F934;
-extern volatile int D_0013F960;
-extern volatile int D_0013F964;
-extern int D_15A140;
-extern void func_0011EE50(s32);
-typedef struct {
-    int count;
-    int max_count;
-    int init_count;
-    int wait_threads;
-    u32 attr;
-    u32 option;
-} SemaParam_12AC40;
-extern volatile int D_0013F920;
-extern volatile int D_0013F928;
-extern volatile int D_0013F92C;
-extern volatile int D_0013F930;
-extern volatile int D_0013F934;
-extern char D_00151300[];
-extern char D_00151310[];
-extern char D_00151320[];
-extern char D_00151330[];
-extern int func_0011EE20();
-extern s32 D_0013F924_0012AE20[];
-extern s32 D_0013F948_0012AE20[];
-extern void func_0012ADC8(void);
-extern void func_00121B70();
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-typedef struct { u8 pad[0x24]; s32 x24; } S_12AEA8;
-extern void func_0012AC40_0012AEA8(void);
-extern s32 func_0011EE70(s32);
-extern s32 func_0011EE40(s32);
-extern void func_00121760_0012AEA8();
-extern s32 func_0012B098(s32);
+extern s32 sce_cd_sync_s(s32);
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+extern s32 cd_user_callback;
+extern void *cd_callback_gp;
+extern volatile int cd_callback_thread;
+extern volatile int cdvd_callback_semaphore;
+extern volatile int cd_ncmd_semaphore;
+extern volatile int cdvd_busy;
+extern volatile int cd_completed_command;
+extern volatile int cd_callback_command;
+extern int cd_user_callback;
+extern void interrupt_signal_sema_syscall(s32);
+#include "structs/kernel_semaphore_params.h"
+extern volatile int cdvd_callback_semaphore;
+extern volatile int cd_ncmd_semaphore;
+extern volatile int cd_scmd_semaphore;
+extern volatile int cd_rcmd_semaphore;
+extern volatile int cdvd_busy;
+extern char cd_ncmd_semaphore_name[];
+extern char cd_scmd_semaphore_name[];
+extern char cd_rcmd_semaphore_name[];
+extern char cd_callback_semaphore_name[];
+extern int create_sema_syscall();
+extern s32 cd_init_in_progress[];
+extern s32 cd_poweroff_handler_installed[];
+extern void cd_poweroff_handler(void);
+extern void sif_add_cmd_handler();
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+typedef struct { u8 pad[0x24]; s32 x24; } CdNcmdClient;
+extern void cd_create_semaphores_0012AEA8(void);
+extern s32 poll_sema_syscall(s32);
+extern s32 signal_sema_syscall(s32);
+extern void kprintf_0012AEA8();
+extern s32 sce_cd_sync_s(s32);
 extern void func_00121FE8(s32);
 extern s32 func_00122630(void *, s32, s32);
-extern volatile s32 D_0013F928;
-extern s32 D_0013F910;
-extern s32 D_0013F91C;
-extern s32 D_0013F93C;
-extern S_12AEA8 D_00140AD0;
-extern char D_001513B8[];
-extern char D_001513E0[];
-extern u8 D_0013F980[];
-extern s32 D_0013F910_0012B138[];
-extern u8 D_00141480_0012B138[];
+extern volatile s32 cd_ncmd_semaphore;
+extern s32 cd_debug_level;
+extern s32 cd_ncmd_current_command;
+extern s32 cd_ncmd_bind_state;
+extern CdNcmdClient cd_ncmd_client;
+extern char cd_ncmd_sema_fail_format[];
+extern char cd_ncmd_bind_error_message[];
+extern u8 cd_ncmd_reply[];
+extern s32 cd_debug_level_0012B138[];
+extern u8 cd_scmd_client_0012B138[];
 extern char D_00151408_0012B138[];
 extern s32 func_00122A10(void *);
-extern s32 func_0011FC78(s32);
-extern void func_00121760_0012B1A8(const char *, ...);
+extern s32 kernel_delay_thread(s32);
+extern void kprintf_0012B1A8(const char *, ...);
 typedef struct {
     u8 pad[0x24];
     s32 serve;
-} Cd_12B1A8;
-extern volatile s32 D_0013F92C;
-extern s32 D_0013F910;
-extern s32 D_0013F918;
-extern s32 D_0013F954;
-extern Cd_12B1A8 D_00141480_0012B1A8;
-extern char D_00151418[];
-extern char D_00151440[];
-extern void func_0012AC40_0012B1A8(void);
-extern s32 func_0011EE70(s32);
-extern s32 func_0011EE40(s32);
-extern void func_00121760_0012B1A8(const char *, ...);
-extern s32 func_0012B138(s32);
+} CdScmdClientView;
+extern volatile s32 cd_scmd_semaphore;
+extern s32 cd_debug_level;
+extern s32 cd_scmd_current_command;
+extern s32 cd_scmd_bind_state;
+extern CdScmdClientView cd_scmd_client_0012B1A8;
+extern char cd_scmd_sema_fail_format[];
+extern char cd_scmd_bind_error_message[];
+extern void cd_create_semaphores_0012B1A8(void);
+extern s32 poll_sema_syscall(s32);
+extern s32 signal_sema_syscall(s32);
+extern void kprintf_0012B1A8(const char *, ...);
+extern s32 cd_scmd_sync(s32);
 extern void func_00121FE8(s32);
-extern s32 func_00122630_0012B1A8(Cd_12B1A8 *, u32, s32);
-typedef struct { u8 pad[0x24]; s32 x24; } S_12B5E8;
-extern s32 func_0012B138(s32);
+extern s32 func_00122630_0012B1A8(CdScmdClientView *, u32, s32);
+typedef struct { u8 pad[0x24]; s32 x24; } CdDiskReadyClient;
+extern s32 cd_scmd_sync(s32);
 extern void func_00121FE8(s32);
 extern s32 func_00122630(void *, s32, s32);
-extern void func_00121760_0012B5E8();
+extern void kprintf_0012B5E8();
 extern void func_00121F38();
 extern s32 func_00122810();
-extern s32 func_00124920(void);
-extern void func_00124970_0012B5E8(void);
-extern void func_0012AC40_0012B5E8(void);
-extern s32 func_0011EE70(s32);
-extern s32 func_0011EE40(s32);
-extern s32 D_0013F910;
-extern volatile s32 D_0013F92C;
-extern s32 D_0013F940;
-extern s32 D_0013F950;
-extern S_12B5E8 D_15A390;
-extern s32 D_15A3D0;
-extern s32 D_00140B00_0012B5E8[];
-extern char D_00151488[];
-extern char D_001514A0[];
-extern char D_001514C0[];
+extern s32 DIntr(void);
+extern void EIntr_0012B5E8(void);
+extern void cd_create_semaphores_0012B5E8(void);
+extern s32 poll_sema_syscall(s32);
+extern s32 signal_sema_syscall(s32);
+extern s32 cd_debug_level;
+extern volatile s32 cd_scmd_semaphore;
+extern s32 cd_old_disk_ready_used;
+extern s32 cd_disk_ready_bind_state;
+extern CdDiskReadyClient cd_disk_ready_client;
+extern s32 cd_disk_ready_mode;
+extern s32 cd_scmd_receive_buffer_0012B5E8[];
+extern char cd_old_disk_ready_message[];
+extern char cd_disk_ready_bind_error_message[];
+extern char cd_disk_ready_ended_message[];
 typedef struct {
     u8 pad0[0x24];
     int serve;
     u8 pad28[0x40 - 0x28];
-} Cd_12B800;
-extern int D_0013F910;
-extern volatile int D_0013F930;
-extern int D_0013F940;
-extern int D_0013F950;
-extern char D_001514A0[];
-extern char D_001514C0[];
-extern char D_001514D8[];
-extern Cd_12B800 D_15A390_0012B800;
-extern int D_15A3D0;
-extern int D_00141380[];
-extern int func_00121760();
-extern int func_0011EE40();
-extern int func_0011EE70();
+} SifRpcClient;
+extern int cd_debug_level;
+extern volatile int cd_rcmd_semaphore;
+extern int cd_old_disk_ready_used;
+extern int cd_disk_ready_bind_state;
+extern char cd_disk_ready_bind_error_message[];
+extern char cd_disk_ready_ended_message[];
+extern char cd_new_disk_ready_message[];
+extern SifRpcClient cd_disk_ready_client_0012B800;
+extern int cd_disk_ready_mode;
+extern int cd_disk_ready_reply[];
+extern int kprintf();
+extern int signal_sema_syscall();
+extern int poll_sema_syscall();
 extern int func_00121FE8_0012B800();
 extern void func_00121F38();
-extern int func_0012AC40();
-extern int func_0012B5E8();
-extern int func_00124920();
-extern int func_00124970_0012B800();
+extern int cd_create_semaphores();
+extern int sce_cd_disk_ready();
+extern int DIntr();
+extern int EIntr_0012B800();
 extern s32 func_00122630(void *, s32, s32);
 extern s32 func_00122810();
-extern s32 D_00140B00_0012BC00[];
-extern u8 D_00141480_0012BC00[];
-extern s32 D_0013F92C_0012BC00[];
-extern volatile int D_0013F960;
-extern u8 D_00141480[];
-extern int D_00140B00_0012BC98[];
-extern int func_0012B1A8(int n);
-extern s32 D_00140F40;
-extern s32 D_001414A8;
-extern s32 D_001414AC;
-extern s32 D_001414B0;
-extern u8 D_00140B00[];
-extern u8 D_00141480[];
-extern s32 D_0013F92C_0012BD50;
-extern s32 func_0012B1A8(s32);
+extern s32 cd_scmd_receive_buffer_0012BC00[];
+extern u8 cd_scmd_client_0012BC00[];
+extern s32 cd_scmd_semaphore_0012BC00[];
+extern volatile int cd_completed_command;
+extern u8 cd_scmd_client[];
+extern int cd_scmd_receive_buffer_0012BC98[];
+extern int cd_scmd_precheck(int n);
+extern s32 cd_scmd_send_buffer;
+extern s32 cd_mmode_command;
+extern s32 cd_mmode_send_size;
+extern s32 cd_mmode_receive_size;
+extern u8 cd_scmd_receive_buffer[];
+extern u8 cd_scmd_client[];
+extern s32 cd_scmd_semaphore_0012BD50;
+extern s32 cd_scmd_precheck(s32);
 extern void func_00121F38(void *, s32);
 extern s32 func_00122810();
-extern s32 func_0011EE40(s32);
+extern s32 signal_sema_syscall(s32);
 typedef struct {
     u8 b[8];
-} Clock_12BE28;
-extern u8 D_00140B00[];
-extern s32 D_0013F92C_0012BE28;
+} CdClock;
+extern u8 cd_scmd_receive_buffer[];
+extern s32 cd_scmd_semaphore_0012BE28;
 extern s32 func_00122810(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 typedef struct {
     s16 inter;
@@ -160,37 +155,37 @@ typedef struct {
     u16 version;
     int vsc;
     int vscid;
-} GParam_12BEE8;
-GParam_12BEE8 *func_0012C078_0012BEE8(void);
-u64 func_0011F160(u64 imr);
-void func_0011F870(int n);
-void func_0011EB20(int n, int id);
-void func_0011EA20(int inter, int omode, int ffmode);
-extern u8 D_001414D0[];
-extern s32 func_00123430(void *, s32);
-extern s32 func_00123840(s32, void *, s32);
-extern void func_001236C0(s32);
-extern s32 func_00117070(void *);
-extern u8 D_00151540[];
+} GsGParam;
+GsGParam *sce_gs_get_gparam_0012BEE8(void);
+u64 gs_put_imr_syscall(u64 imr);
+void mask_interrupt_boot(int n);
+void remove_intc_handler_syscall(int n, int id);
+void set_crt_mode_syscall(int inter, int omode, int ffmode);
+extern u8 gs_gparam[];
+extern s32 sceOpen(void *, s32);
+extern s32 sceRead(s32, void *, s32);
+extern void sceClose(s32);
+extern s32 libc_atoi(void *);
+extern u8 rom_version_path[];
 typedef struct {
     u64 pmode;
     u64 smode2;
     u64 dispfb;
     u64 display;
     u64 bgcolor;
-} Disp_12C4B0;
+} GsDispEnv;
 typedef struct {
     s16 f0;
     s16 f2;
     s16 f4;
     s16 f6;
-} Gs_12C4B0;
-extern void *func_0012C078(void);
-extern void *func_0012C078(void);
+} GsGParamHead;
+extern void *sce_gs_get_gparam(void);
+extern void *sce_gs_get_gparam(void);
 typedef struct {
     u64 ATE : 1;
     u64 pad : 63;
-} Bit_12C638;
+} GsFlagRegister;
 typedef struct {
     u64 frame1;
     u64 frame1addr;
@@ -200,29 +195,29 @@ typedef struct {
     u64 xyoffset1addr;
     u64 scissor1;
     u64 scissor1addr;
-    Bit_12C638 prmodecont;
+    GsFlagRegister prmodecont;
     u64 prmodecontaddr;
-    Bit_12C638 colclamp;
+    GsFlagRegister colclamp;
     u64 colclampaddr;
-    Bit_12C638 dthe;
+    GsFlagRegister dthe;
     u64 dtheaddr;
     u64 test1;
     u64 test1addr;
-} DrawEnv_12C638;
-short func_0012C570(short psm, short w, short h);
-extern char D_00151588[];
-extern s32 func_00121760_0012C820(char *, ...);
-extern long func_0011F340();
-extern void func_0011F2B0();
+} GsDrawEnv;
+short sceGszbufaddr(short psm, short w, short h);
+extern char gs_put_draw_env_timeout_message[];
+extern s32 kprintf_0012C820(char *, ...);
+extern long wait_vblank_csr();
+extern void wait_vblank_start();
 
 /* localdecomp:start func_0012CCC8 */
-extern int func_00121760();
-extern char D_001516E0[];
+extern int kprintf();
+extern char gs_load_image_timeout_message[];
 
 /* Uploads an image to GS memory: sends the 6-quadword setup packet over DMA channel 2, then the
    pixel data, whose size comes from the packet. Returns 0 once the data transfer has started, or
    -1 on timeout. */
-int func_0012CCC8(u64 *load_packet, u64 *image)
+int sceGsExecLoadImage(u64 *load_packet, u64 *image)
 {
     u32 spins;
 
@@ -251,7 +246,7 @@ int func_0012CCC8(u64 *load_packet, u64 *image)
     *(volatile u32 *)0x1000A010 = ((u32)image & 0x0FFFFFFF) | 0x80000000;
     goto kick;
 timeout:
-    func_00121760(D_001516E0);
+    kprintf(gs_load_image_timeout_message);
     return -1;
 other:
     *(volatile u32 *)0x1000A010 = (u32)image & 0x0FFFFFFF;
@@ -279,21 +274,21 @@ typedef struct {
     unsigned long p54 : 2;
     unsigned long DPSM : 6;
     unsigned long p62 : 2;
-} Bitbltbuf_12CE48;
+} GsBitBltBuf;
 typedef struct {
     unsigned long RRW : 12;
     unsigned long p12 : 20;
     unsigned long RRH : 12;
     unsigned long p44 : 20;
-} Trxreg_12CE48;
+} GsTrxReg;
 typedef struct {
     unsigned int vifcode[4];
     unsigned long giftag[2];
-    Bitbltbuf_12CE48 bitbltbuf;
+    GsBitBltBuf bitbltbuf;
     long bitbltbufaddr;
     unsigned long trxpos;
     long trxposaddr;
-    Trxreg_12CE48 trxreg;
+    GsTrxReg trxreg;
     long trxregaddr;
     unsigned long finish;
     long finishaddr;
@@ -301,19 +296,19 @@ typedef struct {
     long trxdiraddr;
 } StoreImage_12CE48 __attribute__((aligned(16)));
 
-extern char D_00151720[];
-extern char D_00151758[];
-extern char D_00151788[];
-extern char D_001517C8[];
-extern Q_12CE48 D_001414E0;
+extern char gs_store_image_dma_timeout_message[];
+extern char gs_store_image_gs_timeout_message[];
+extern char gs_store_image_fifo_dma_timeout_message[];
+extern char gs_store_image_vif1_data_message[];
+extern Q_12CE48 gs_path3_unmask_packet;
 
-/* Copies a rectangle of GS memory into dstaddr using a packet built by func_0012CB88. Most data
+/* Copies a rectangle of GS memory into dstaddr using a packet built by `sceGsSetDefStoreImage`. Most data
    arrives by DMA, the last quadwords and bytes are read from the VIF1 FIFO, and padding rows are
    drained. Returns 0, or -1 on timeout. */
 int func_0012CE48(StoreImage_12CE48 *store, Q_12CE48 *dstaddr) {
-    extern int func_0011F140();
-    extern void func_00121760_0012CE48();
-    extern u64 func_0011F160_0012CE48();
+    extern int gs_get_imr_syscall();
+    extern void kprintf_0012CE48();
+    extern u64 gs_put_imr_syscall_0012CE48();
     unsigned int spins = 0;
     int dma_qwords = 0, fifo_qwords = 0, tail_bytes = 0, drain_qwords = 0;
     int w, h, psm, bytes, i, n;
@@ -416,12 +411,12 @@ int func_0012CE48(StoreImage_12CE48 *store, Q_12CE48 *dstaddr) {
 
     while (*(volatile int *)0x10009000 & 0x100) {
         if (spins++ > 0x1000000) {
-            func_00121760_0012CE48(D_00151720);
+            kprintf_0012CE48(gs_store_image_dma_timeout_message);
             return -1;
         }
     }
 
-    old_imr = func_0011F160_0012CE48(func_0011F140() | 0x200);
+    old_imr = gs_put_imr_syscall_0012CE48(gs_get_imr_syscall() | 0x200);
     *(volatile long *)0x12001000 = 2;
     *(volatile int *)0x10009020 = 7;
     if (((unsigned int)store & 0x70000000) == 0x70000000) {
@@ -432,15 +427,15 @@ int func_0012CE48(StoreImage_12CE48 *store, Q_12CE48 *dstaddr) {
     *(volatile int *)0x10009000 = 0x101;
     while (*(volatile int *)0x10009000 & 0x100) {
         if (spins++ > 0x1000000) {
-            func_00121760_0012CE48(D_00151720);
+            kprintf_0012CE48(gs_store_image_dma_timeout_message);
             return -1;
         }
     }
 
     while (!(*(volatile long *)0x12001000 & 2)) {
         if (spins++ > 0x1000000) {
-            func_00121760_0012CE48(D_00151758);
-            *(volatile Q_12CE48 *)0x10005000 = D_001414E0;
+            kprintf_0012CE48(gs_store_image_gs_timeout_message);
+            *(volatile Q_12CE48 *)0x10005000 = gs_path3_unmask_packet;
             return -1;
         }
     }
@@ -458,7 +453,7 @@ int func_0012CE48(StoreImage_12CE48 *store, Q_12CE48 *dstaddr) {
         *(volatile int *)0x10009000 = 0x100;
         while (*(volatile int *)0x10009000 & 0x100) {
             if (spins++ > 0x1000000) {
-                func_00121760_0012CE48(D_00151788);
+                kprintf_0012CE48(gs_store_image_fifo_dma_timeout_message);
                 *(volatile long *)0x12001000 = 0x100;
                 *(volatile long *)0x12001040 = 0;
                 *(volatile int *)0x10003000 = 1;
@@ -471,7 +466,7 @@ int func_0012CE48(StoreImage_12CE48 *store, Q_12CE48 *dstaddr) {
     for (i = 0; i < fifo_qwords; i++) {
         while (!(*(volatile int *)0x10003C00 & 0x1F000000)) {
             if (spins++ > 0x1000000) {
-                func_00121760_0012CE48(D_001517C8);
+                kprintf_0012CE48(gs_store_image_vif1_data_message);
                 *(volatile long *)0x12001000 = 0x100;
                 *(volatile long *)0x12001040 = 0;
                 *(volatile int *)0x10003000 = 1;
@@ -485,7 +480,7 @@ int func_0012CE48(StoreImage_12CE48 *store, Q_12CE48 *dstaddr) {
     if (tail_bytes) {
         while (!(*(volatile int *)0x10003C00 & 0x1F000000)) {
             if (spins++ > 0x1000000) {
-                func_00121760_0012CE48(D_001517C8);
+                kprintf_0012CE48(gs_store_image_vif1_data_message);
                 *(volatile long *)0x12001000 = 0x100;
                 *(volatile long *)0x12001040 = 0;
                 *(volatile int *)0x10003000 = 1;
@@ -500,7 +495,7 @@ int func_0012CE48(StoreImage_12CE48 *store, Q_12CE48 *dstaddr) {
         for (i = 0; i < drain_qwords; i++) {
             while (!(*(volatile int *)0x10003C00 & 0x1F000000)) {
                 if (spins++ > 0x1000000) {
-                    func_00121760_0012CE48(D_001517C8);
+                    kprintf_0012CE48(gs_store_image_vif1_data_message);
                     *(volatile long *)0x12001000 = 0x100;
                     *(volatile long *)0x12001040 = 0;
                     *(volatile int *)0x10003000 = 1;
@@ -514,9 +509,9 @@ int func_0012CE48(StoreImage_12CE48 *store, Q_12CE48 *dstaddr) {
 
     *(volatile int *)0x10003C00 = 0;
     *(volatile long *)0x12001040 = 0;
-    func_0011F160_0012CE48(old_imr);
+    gs_put_imr_syscall_0012CE48(old_imr);
     {
-        Q_12CE48 t = D_001414E0;
+        Q_12CE48 t = gs_path3_unmask_packet;
         *(volatile long *)0x12001000 = 2;
         *(volatile Q_12CE48 *)0x10005000 = t;
     }
@@ -527,31 +522,31 @@ int func_0012CE48(StoreImage_12CE48 *store, Q_12CE48 *dstaddr) {
 LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0012D4D4);
 
 /* localdecomp:start func_0012D4D8 */
-extern void *func_0012C078(void);
-extern void func_0011F870(int n);
-extern void func_0011EB20(int n, int id);
-extern s32 func_0011EB00();
-extern void func_0011F8D8();
+extern void *sce_gs_get_gparam(void);
+extern void mask_interrupt_boot(int n);
+extern void remove_intc_handler_syscall(int n, int id);
+extern s32 add_intc_handler_syscall();
+extern void unmask_interrupt_boot();
 /* Installs callback as the handler for the vertical blank start interrupt, or removes the
    current one when callback is 0. Returns the previous callback. */
-s32 func_0012D4D8(s32 callback) {
+s32 sceGsSyncVCallback(s32 callback) {
     u8 *gparam;
     s32 old_callback;
-    gparam = func_0012C078();
+    gparam = sce_gs_get_gparam();
     old_callback = *(s32 *)(gparam + 8);
     if (callback == 0) {
-        func_0011F870(2);
-        func_0011EB20(2, *(s32 *)(gparam + 0xC));
+        mask_interrupt_boot(2);
+        remove_intc_handler_syscall(2, *(s32 *)(gparam + 0xC));
         *(s32 *)(gparam + 0xC) = 0;
         *(s32 *)(gparam + 8) = 0;
     } else {
         if (old_callback != 0) {
-            func_0011F870(2);
-            func_0011EB20(2, *(s32 *)(gparam + 0xC));
+            mask_interrupt_boot(2);
+            remove_intc_handler_syscall(2, *(s32 *)(gparam + 0xC));
         }
         *(s32 *)(gparam + 8) = callback;
-        *(s32 *)(gparam + 0xC) = func_0011EB00(2, callback, -1);
-        func_0011F8D8(2);
+        *(s32 *)(gparam + 0xC) = add_intc_handler_syscall(2, callback, -1);
+        unmask_interrupt_boot(2);
     }
     return old_callback;
 }

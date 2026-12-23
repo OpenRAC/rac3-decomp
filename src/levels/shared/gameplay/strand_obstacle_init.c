@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/levels/level_19.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L19_003361E0 */
 typedef int u128_003361E0 __attribute__((mode(TI)));
 
-extern s32 D_L19_001DCD20;
+extern s32 random_vector_table_frame;
 __asm__(".extern D_L19_001DCD20, 4");
 
 /* Fills the strand obstacle's pvars with defaults and colors, and converts its phase times from
    60 to 50 frames a second. */
-void func_L19_003361E0(u8 *moby)
+void strand_obstacle_init(u8 *moby)
 {
     u8 *pvars = *(u8 **)(moby + 0x68);
 
@@ -35,7 +37,7 @@ void func_L19_003361E0(u8 *moby)
     *(s32 *)(pvars + 0x18) = (*(s32 *)(pvars + 0x18) * 5 + 2) / 6;
     *(s32 *)(pvars + 0x1C) = (*(s32 *)(pvars + 0x1C) * 5 + 2) / 6;
     *(s32 *)(pvars + 0x20) = (*(s32 *)(pvars + 0x20) * 5 + 2) / 6;
-    D_L19_001DCD20 = 0;
+    random_vector_table_frame = 0;
 }
 /* localdecomp:end func_L19_003361E0 */
 

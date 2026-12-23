@@ -1,136 +1,138 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/ui/main_menu_exit.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern s32 func_003B5060(s32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
+extern s32 gui_container_create(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3B3750.c's earlier functions */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern s32 func_00381FF0();
-extern void func_11B2E8();
-extern void *func_003B4FD0();
-extern s32 func_003B51C8(void);
-extern s32 func_003E8FE8(s32, s32, s32, f32, f32, f32, f32);
-extern s32 func_003E7838(s32, s32, s32);
-extern s32 func_003E8630(s32, s32);
-extern s32 func_003E8348(s32, s32);
-extern s32 func_003E81F0(s32, f32, f32);
-extern void *func_003B42F8(s32 arg0);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
+extern s32 text_get();
+extern void libc_sprintf();
+extern void *main_menu_screen();
+extern s32 options_screen(void);
+extern s32 gui_text_create(s32, s32, s32, f32, f32, f32, f32);
+extern s32 gui_element_set_flags_by_id(s32, s32, s32);
+extern s32 gui_container_add(s32, s32);
+extern s32 gui_slot_assign(s32, s32);
+extern s32 gui_element_set_size_by_id(s32, f32, f32);
+extern void *image_loader_get(s32 arg0);
 
 /* localdecomp:start func_003B4F98 */
-extern s32 func_003E85A8();
+extern s32 gui_slot_release_current_page();
  
 /* Releases GUI slots 0x10 and 0x11 when the main menu closes. */
-void func_003B4F98(void) {
-    func_003E85A8(0x10);
-    func_003E85A8(0x11);
+void main_menu_exit(void) {
+    gui_slot_release_current_page(0x10);
+    gui_slot_release_current_page(0x11);
 }
 /* localdecomp:end func_003B4F98 */
 
 /* localdecomp:start func_003B4FC0 */
 /* Empty main menu screen callback. */
-s32 func_003B4FC0(void) {
+s32 main_menu_screen_pre_draw(void) {
 }
 /* localdecomp:end func_003B4FC0 */
 
 /* localdecomp:start func_003B4FC8 */
 /* Empty main menu screen callback. */
-s32 func_003B4FC8(void) {
+s32 main_menu_screen_post_draw(void) {
 }
 /* localdecomp:end func_003B4FC8 */
 
 /* localdecomp:start func_003B4FD0 */
-extern s32 func_003E6FA0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-extern s32 D_001DA160;
-extern s32 D_001DA148[2];
-extern void func_003B4878();
-extern void func_003B4F98(void);
-extern void func_003B4CD0();
-extern s32 func_003B4FC0(void);
-extern s32 func_003B4FC8(void);
+extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+extern s32 main_menu_screen_built;
+extern s32 main_menu_screen_object[2];
+extern void main_menu_build();
+extern void main_menu_exit(void);
+extern void main_menu_update();
+extern s32 main_menu_screen_pre_draw(void);
+extern s32 main_menu_screen_post_draw(void);
 /* Returns the main menu screen object, setting it up with its callbacks on first use. */
-void *func_003B4FD0() {
-    if (D_001DA160 == 0) {
-        func_003E6FA0(D_001DA148, (s32)func_003B4878, (s32)func_003B4F98, (s32)func_003B4CD0, (s32)func_003B4FC0, (s32)func_003B4FC8);
-        D_001DA160 = 1;
+void *main_menu_screen() {
+    if (main_menu_screen_built == 0) {
+        gui_screen_init(main_menu_screen_object, (s32)main_menu_build, (s32)main_menu_exit, (s32)main_menu_update, (s32)main_menu_screen_pre_draw, (s32)main_menu_screen_post_draw);
+        main_menu_screen_built = 1;
     }
-    return D_001DA148;
+    return main_menu_screen_object;
 }
 /* localdecomp:end func_003B4FD0 */
 
 /* localdecomp:start func_003B5028 */
 /* Returns the main menu screen; the argument is passed on but not used. */
-void func_003B5028(s32 unused) {
-    func_003B4FD0(unused);
+void main_menu_screen_get_with_arg(s32 unused) {
+    main_menu_screen(unused);
 }
 /* localdecomp:end func_003B5028 */
 
 /* localdecomp:start func_003B5048 */
-extern u8 D_00337690[];
+extern u8 menu_screen_buffers[];
  
-/* Returns buffer i of the 0x9000-byte buffers at D_00337690. */
-void *func_003B5048(s32 i) {
-    return D_00337690 + i * 0x9000;
+/* Returns buffer i of the 0x9000-byte buffers at `menu_screen_buffers`. */
+void *menu_buffer(s32 i) {
+    return menu_screen_buffers + i * 0x9000;
 }
 /* localdecomp:end func_003B5048 */
 
 /* localdecomp:start func_003B5060 */
-typedef struct { void *f0; void *f4; void *(*f8)(void *, void *); void (*fC)(void *, void *); } VT_3AFAA8;
-typedef struct { VT_3AFAA8 *vt; } O_3AFAA8;
-typedef struct { void *f0; void *f4; void (*f8)(void *, s32); } VT2_3AFAA8;
-typedef struct { s32 f0; s32 f4; VT2_3AFAA8 *vt; } P_3AFAA8;
-typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_3AFAA8;
-extern u8 D_001DA938[];
-extern void *func_003E6C08();
-extern s32 func_003E6DE8();
-extern void func_003E73A0(s32);
-extern s32 func_003E73A8();
-extern s32 func_003E58F8();
-extern s32 func_003E6CC0();
-extern s32 func_003F2388(s32, s32);
-extern s32 func_003EDF58();
-extern void func_003E6348();
+typedef struct { void *f0; void *f4; void *(*f8)(void *, void *); void (*fC)(void *, void *); } GuiPoolVtable;
+typedef struct { GuiPoolVtable *vt; } GuiPool;
+typedef struct { void *f0; void *f4; void (*f8)(void *, s32); } GuiElementVtable;
+typedef struct { s32 f0; s32 f4; GuiElementVtable *vt; } GuiContainerElement;
+typedef struct { s32 f0; s32 f4; s32 f8[4]; } GuiManager;
+extern u8 gui_manager[];
+extern void *gui_manager_init();
+extern s32 gui_manager_current_page();
+extern void gui_heap_alloc_size_set(s32);
+extern s32 gui_heap_alloc_size_get();
+extern s32 gui_page_has_element();
+extern s32 gui_manager_pool();
+extern s32 operator_new_placement(s32, s32);
+extern s32 gui_container_construct_front();
+extern void gui_page_add_element();
 /* Creates a GUI container element with the given id in the current context. Returns 1 on
    success. */
-s32 func_003B5060(s32 element_id) {
-    S_3AFAA8 *q;
+s32 gui_container_create(s32 element_id) {
+    GuiManager *q;
     void *gui;
     void *context;
     void *pool;
     void *memory;
-    P_3AFAA8 *container;
-    O_3AFAA8 *allocator;
+    GuiContainerElement *container;
+    GuiPool *allocator;
     s32 created = 0;
-    gui = D_001DA938;
-    if (((S_3AFAA8 *)gui)->f4 == 0) gui = func_003E6C08();
-    context = (void *)func_003E6DE8(gui);
-    func_003E73A0(0x30);
-    pool = (void *)func_003E73A8();
+    gui = gui_manager;
+    if (((GuiManager *)gui)->f4 == 0) gui = gui_manager_init();
+    context = (void *)gui_manager_current_page(gui);
+    gui_heap_alloc_size_set(0x30);
+    pool = (void *)gui_heap_alloc_size_get();
     if (context != 0) {
-        if (func_003E58F8(context, element_id) == 0) {
-            q = (S_3AFAA8 *)D_001DA938;
-            if (q->f4 != 0) gui = q; else gui = func_003E6C08(q);
-            allocator = (O_3AFAA8 *)func_003E6CC0(gui, 1);
+        if (gui_page_has_element(context, element_id) == 0) {
+            q = (GuiManager *)gui_manager;
+            if (q->f4 != 0) gui = q; else gui = gui_manager_init(q);
+            allocator = (GuiPool *)gui_manager_pool(gui, 1);
             memory = allocator->vt->f8(allocator, pool);
             if (memory != 0) {
-                container = (P_3AFAA8 *)func_003EDF58(func_003F2388(0x30, (s32)memory));
-                created = ((s32 (*)())func_003E6348)(context, container, element_id) != 0;
+                container = (GuiContainerElement *)gui_container_construct_front(operator_new_placement(0x30, (s32)memory));
+                created = ((s32 (*)())gui_page_add_element)(context, container, element_id) != 0;
                 if (created == 0) {
                     container->vt->f8(container, 2);
-                    q = (S_3AFAA8 *)D_001DA938;
-                    if (q->f4 != 0) gui = q; else gui = func_003E6C08(q);
-                    allocator = (O_3AFAA8 *)func_003E6CC0(gui, 1);
+                    q = (GuiManager *)gui_manager;
+                    if (q->f4 != 0) gui = q; else gui = gui_manager_init(q);
+                    allocator = (GuiPool *)gui_manager_pool(gui, 1);
                     allocator->vt->fC(allocator, memory);
                 }
             }
@@ -141,20 +143,20 @@ s32 func_003B5060(s32 element_id) {
 /* localdecomp:end func_003B5060 */
 
 /* localdecomp:start func_003B51C8 */
-extern s32 func_003E6FA0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-extern s32 D_001DA180;
-extern s32 D_001DA168[2];
-extern void func_003B5220();
-extern void func_003B57C8(void);
-extern void func_003B54D8();
-extern void func_003B5810(void);
-extern void func_003B5830(void);
+extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+extern s32 options_screen_built;
+extern s32 options_screen_object[2];
+extern void options_screen_build();
+extern void options_screen_exit(void);
+extern void front_options_screen_update();
+extern void options_screen_empty_callback(void);
+extern void options_screen_overlay_draw(void);
 /* Returns the options screen object, setting it up with its callbacks on first use. */
-s32 func_003B51C8(void) {
-    if (D_001DA180 == 0) {
-        func_003E6FA0(D_001DA168, (s32)func_003B5220, (s32)func_003B57C8, (s32)func_003B54D8, (s32)func_003B5810, (s32)func_003B5830);
-        D_001DA180 = 1;
+s32 options_screen(void) {
+    if (options_screen_built == 0) {
+        gui_screen_init(options_screen_object, (s32)options_screen_build, (s32)options_screen_exit, (s32)front_options_screen_update, (s32)options_screen_empty_callback, (s32)options_screen_overlay_draw);
+        options_screen_built = 1;
     }
-    return (s32)D_001DA168;
+    return (s32)options_screen_object;
 }
 /* localdecomp:end func_003B51C8 */

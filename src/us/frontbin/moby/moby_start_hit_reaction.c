@@ -1,3 +1,4 @@
+#include "names/us/frontbin.h"
 /* NTSC-U counterpart of func_003C56E0 (src/frontbin/3C56E0.c). */
 #include "common.h"
 
@@ -7,33 +8,33 @@ typedef struct {
     f32 f4C; f32 f50; f32 f54; u8 p58[8]; f32 f60; f32 f64; u8 p68[4]; s8 f6C; s8 f6D; s8 f6E; s8 f6F;
     u8 p70[2]; s8 f72; s8 f73; u8 p74[2]; u8 f76; u8 p77; u8 f78; u8 f79; u8 f7A; u8 p7B[5];
     f32 f80; f32 f84; f32 f88; u8 p8C[4]; f32 f90; f32 f94;
-} E_3C0188;
-typedef struct { u8 p0[0x1C]; f32 *f1C; } T_3C0188;
+} KnockbackState;
+typedef struct { u8 p0[0x1C]; f32 *f1C; } KnockbackMobyData;
 typedef struct {
-    u8 p0[0x34]; u16 f34; u8 p36[0xE]; f32 f44; u8 p48[4]; f32 f4C; u8 p50[0x18]; T_3C0188 *f68; u8 p6C[0x2C]; s32 f98;
-} O_3C0188;
+    u8 p0[0x34]; u16 f34; u8 p36[0xE]; f32 f44; u8 p48[4]; f32 f4C; u8 p50[0x18]; KnockbackMobyData *f68; u8 p6C[0x2C]; s32 f98;
+} KnockbackMoby;
 extern s32 D_U_001D5BEC;
-extern f32 func_U_003BFB80(s32, s32, s32);
-extern void func_U_003BFC18(void *, void *, s32);
-extern void func_U_003BF910(void *, void *);
-extern f32 func_U_00388730(void *, void *);
-extern void func_U_003C0E10(void *, f32 *, f32 *, f32, f32, f32);
-extern f32 func_U_003887A0(f32 *);
-extern s32 func_U_003C0B10();
-extern void func_U_003C0D70();
-extern f32 func_U_00388A28(f32, f32);
-extern void func_U_00388880(void);
-typedef struct { f32 x, y, z, w; } V4_3C0188;
+extern f32 vec_moby_space_z(s32, s32, s32);
+extern void gravity_direction(void *, void *, s32);
+extern void vec_pack_scaled_bytes(void *, void *);
+extern f32 vec3_dot(void *, void *);
+extern void steer_reaction_direction(void *, f32 *, f32 *, f32, f32, f32);
+extern f32 vec_length_xy(f32 *);
+extern s32 moby_pick_reaction_sequence();
+extern void moby_get_reaction_values();
+extern f32 fast_atan2(f32, f32);
+extern void set_vector_length_xy(void);
+typedef struct { f32 x, y, z, w; } KnockbackVector;
 typedef int Q_3C0188 __attribute__((mode(TI)));
 /* localdecomp:start func_U_003C0188 */
-extern void func_U_003BE4F0(void *, s32, s32, s32);
-extern f32 func_U_00389380(f32, f32);
-extern void func_U_003BF4F8(void *, void *);
-extern void func_U_00388830(s32, s32, f32);
-extern f32 func_U_00388770(s32);
-extern void func_U_003886E8(f32 *, void *, f32);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern f32 angle_add(f32, f32);
+extern void moby_hit_flash_start_front_us(void *, void *);
+extern void vec_set_length(s32, s32, f32);
+extern f32 vec_length(s32);
+extern void vec_scale(f32 *, void *, f32);
 
-s32 func_U_003C0188(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
+s32 moby_start_hit_reaction(KnockbackMoby *obj, KnockbackState *e, f32 *v, s32 mode, s32 idx) {
     u8 cc[2];
     f32 m30[4] __attribute__((aligned(16)));
     f32 m40[4] __attribute__((aligned(16)));
@@ -73,19 +74,19 @@ s32 func_U_003C0188(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
     case 2:
         e->f7 = 0xFF;
         if (idx != -1) {
-            func_U_003C0D70(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f78);
-            func_U_003BE4F0(obj, idx, e->f78, 3);
+            moby_get_reaction_values(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f78);
+            moby_anim_blend(obj, idx, e->f78, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_003C0B10((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
-            func_U_003BE4F0(obj, k, e->f78, 3);
+        } else if (moby_pick_reaction_sequence((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
+            moby_anim_blend(obj, k, e->f78, 3);
             obj->f44 = obj->f4C;
-        } else if (!func_U_003C0B10((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
+        } else if (!moby_pick_reaction_sequence((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
             if (e->f11 != 0xFF) {
                 a *= 0.5f;
                 b *= 0.5f;
                 ee = e->f6C;
                 f = e->f6D;
-                func_U_003BE4F0(obj, e->f11, e->f78, 3);
+                moby_anim_blend(obj, e->f11, e->f78, 3);
                 obj->f44 = obj->f4C;
             } else {
                 ok = 0;
@@ -95,21 +96,21 @@ s32 func_U_003C0188(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
     case 3:
         e->f7 = 0xFF;
         if (idx != -1) {
-            func_U_003C0D70(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f79);
-            func_U_003BE4F0(obj, idx, e->f79, 3);
+            moby_get_reaction_values(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f79);
+            moby_anim_blend(obj, idx, e->f79, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_003C0B10((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
-            func_U_003BE4F0(obj, k, e->f79, 3);
+        } else if (moby_pick_reaction_sequence((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
+            moby_anim_blend(obj, k, e->f79, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_003C0B10((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
-            func_U_003BE4F0(obj, k, e->f79, 3);
+        } else if (moby_pick_reaction_sequence((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
+            moby_anim_blend(obj, k, e->f79, 3);
             obj->f44 = obj->f4C;
         } else if (e->f12 != 0xFF) {
             a *= 0.75f;
             b *= 0.75f;
             ee = e->f6E;
             f = e->f6F;
-            func_U_003BE4F0(obj, e->f12, e->f79, 3);
+            moby_anim_blend(obj, e->f12, e->f79, 3);
             obj->f44 = obj->f4C;
         } else {
             ok = 0;
@@ -118,11 +119,11 @@ s32 func_U_003C0188(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
     case 6:
         e->f7 = 0xFF;
         if (idx != -1) {
-            func_U_003C0D70(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[0]);
-            func_U_003BE4F0(obj, k, 0, 3);
+            moby_get_reaction_values(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[0]);
+            moby_anim_blend(obj, k, 0, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_003C0B10((void *)obj, 5, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[0])) {
-            func_U_003BE4F0(obj, k, 0, 3);
+        } else if (moby_pick_reaction_sequence((void *)obj, 5, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[0])) {
+            moby_anim_blend(obj, k, 0, 3);
             obj->f44 = obj->f4C;
         } else {
             ok = 0;
@@ -134,16 +135,16 @@ s32 func_U_003C0188(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
         obj->f98 = 0;
         obj->f34 &= 0xEFFF;
         if (idx != -1) {
-            func_U_003C0D70(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f7A);
-            func_U_003BE4F0(obj, k, e->f7A, 3);
+            moby_get_reaction_values(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f7A);
+            moby_anim_blend(obj, k, e->f7A, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_003C0B10((void *)obj, 3, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f7A)) {
-            func_U_003BE4F0(obj, k, e->f7A, 3);
+        } else if (moby_pick_reaction_sequence((void *)obj, 3, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f7A)) {
+            moby_anim_blend(obj, k, e->f7A, 3);
             obj->f44 = obj->f4C;
         } else if (e->f16 != 0xFF) {
             ee = e->f72;
             f = e->f73;
-            func_U_003BE4F0(obj, e->f16, e->f7A, 3);
+            moby_anim_blend(obj, e->f16, e->f7A, 3);
             obj->f44 = obj->f4C;
         } else {
             ok = 0;
@@ -155,18 +156,18 @@ s32 func_U_003C0188(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
         obj->f98 = 0;
         obj->f34 &= 0xEFFF;
         if (idx != -1) {
-            func_U_003C0D70(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[1]);
-            func_U_003BE4F0(obj, k, 0, 3);
+            moby_get_reaction_values(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[1]);
+            moby_anim_blend(obj, k, 0, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_003C0B10((void *)obj, 4, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[1])) {
-            func_U_003BE4F0(obj, k, 0, 3);
+        } else if (moby_pick_reaction_sequence((void *)obj, 4, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[1])) {
+            moby_anim_blend(obj, k, 0, 3);
             obj->f44 = obj->f4C;
         } else if (e->f17 != 0xFF) {
             a *= 1.5f;
             b *= 1.5f;
             ee = e->f72;
             f = e->f73;
-            func_U_003BE4F0(obj, e->f17, 0, 3);
+            moby_anim_blend(obj, e->f17, 0, 3);
             obj->f44 = obj->f4C;
         } else {
             ok = 0;
@@ -175,42 +176,42 @@ s32 func_U_003C0188(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
         e->f94 = 0.418879062f;
         break;
     }
-    func_U_003BF4F8(obj, e);
+    moby_hit_flash_start_front_us(obj, e);
     if (ok) {
         if (mode != 1) {
             if (D_U_001D5BEC != 0) {
-                f32 s = func_U_003BFB80((s32)obj, (s32)v, 0);
+                f32 s = vec_moby_space_z((s32)obj, (s32)v, 0);
                 if (s < 1.0f) s = 1.0f;
-                func_U_003BFC18((u8 *)obj + 0x10, m30, 0);
-                func_U_00388830((s32)m50, (s32)v, -1.0f);
-                func_U_003BF910(m50, &e->f64);
+                gravity_direction((u8 *)obj + 0x10, m30, 0);
+                vec_set_length((s32)m50, (s32)v, -1.0f);
+                vec_pack_scaled_bytes(m50, &e->f64);
                 {
-                    f32 t = func_U_00388730(m30, v);
-                    func_U_00388830((s32)m40, (s32)m30, t);
+                    f32 t = vec3_dot(m30, v);
+                    vec_set_length((s32)m40, (s32)m30, t);
                 }
                 {
                     Q_3C0188 x, y;
-                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3C0188 *)v));
-                    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3C0188 *)m40));
+                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(KnockbackVector *)v));
+                    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(KnockbackVector *)m40));
                     __asm__("vsub.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-                    __asm__("sqc2 %1, %0" : "=m"(*(V4_3C0188 *)v) : "j"(x));
+                    __asm__("sqc2 %1, %0" : "=m"(*(KnockbackVector *)v) : "j"(x));
                 }
-                if (func_U_00388770((s32)v) < 1.0f) {
-                    func_U_00388830((s32)v, (s32)v, 1.0f);
+                if (vec_length((s32)v) < 1.0f) {
+                    vec_set_length((s32)v, (s32)v, 1.0f);
                 }
-                func_U_003886E8(&e->f80, v, a);
-                func_U_00388830((s32)m40, (s32)m30, -b * s);
+                vec_scale(&e->f80, v, a);
+                vec_set_length((s32)m40, (s32)m30, -b * s);
                 {
                     Q_3C0188 x, y;
-                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3C0188 *)&e->f80));
-                    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3C0188 *)m40));
+                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(KnockbackVector *)&e->f80));
+                    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(KnockbackVector *)m40));
                     __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-                    __asm__("sqc2 %1, %0" : "=m"(*(V4_3C0188 *)&e->f80) : "j"(x));
+                    __asm__("sqc2 %1, %0" : "=m"(*(KnockbackVector *)&e->f80) : "j"(x));
                 }
             } else {
-                func_U_003C0E10(obj, v, v, 5.0f, 0.7853982f, 4.0f);
-                if (func_U_003887A0(v) < 1.0f) {
-                    ((void (*)(f32 *, f32 *, f32))func_U_00388880)(v, v, 1.0f);
+                steer_reaction_direction(obj, v, v, 5.0f, 0.7853982f, 4.0f);
+                if (vec_length_xy(v) < 1.0f) {
+                    ((void (*)(f32 *, f32 *, f32))set_vector_length_xy)(v, v, 1.0f);
                 }
                 if (v[2] < 1.0f) {
                     v[2] = 1.0f;
@@ -218,7 +219,7 @@ s32 func_U_003C0188(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
                 e->f80 = v[0] * a;
                 e->f84 = v[1] * a;
                 e->f88 = v[2] * b;
-                e->f64 = func_U_00389380(func_U_00388A28(v[0], v[1]), 3.1415901f);
+                e->f64 = angle_add(fast_atan2(v[0], v[1]), 3.1415901f);
             }
             if (e->f76 != 0 && mode < 4) {
                 e->f4C = 0.0f;

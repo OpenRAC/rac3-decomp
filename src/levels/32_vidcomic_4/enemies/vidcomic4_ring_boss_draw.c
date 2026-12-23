@@ -1,127 +1,130 @@
 #include "common.h"
+#include "names/levels/level_32.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/32_vidcomic_4/enemies/vidcomic4_ring_boss_draw.h"
 #include "vu0.h"
 
 /* declared by functions of L32_003A0BB8.c, which this file was cut from */
-extern u8 D_1A4C60[];
+extern u8 hero_position[];
 
 /* localdecomp:start func_L32_003A3E70 */
-void func_L32_003A3038(void *);
-void func_L32_003A3888(void *, s32);
-extern s32 D_L32_001DE6E0;
-extern s32 D_L32_001DE6E4;
+void vidcomic4_ring_boss_strike_draw(void *);
+void vidcomic4_ring_boss_beam_draw(void *, s32);
+extern s32 vidcomic4_ring_boss_beam_fire_frames;
+extern s32 vidcomic4_ring_boss_beam_state_frames;
 
-/* Draw callback of the ring boss: draws the beam ribbons once D_L32_001DE6E4 minus pvars +0x78
-   is below D_L32_001DE6E0, then the strike effects. */
-void func_L32_003A3E70(void *moby) {
-    if ((D_L32_001DE6E4 - (*(s32 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x78))) < D_L32_001DE6E0) {
-        func_L32_003A3888(moby, D_L32_001DE6E0);
+/* Draw callback of the ring boss: draws the beam ribbons once `vidcomic4_ring_boss_beam_state_frames` minus pvars +0x78
+   is below `vidcomic4_ring_boss_beam_fire_frames`, then the strike effects. */
+void vidcomic4_ring_boss_draw(void *moby) {
+    if ((vidcomic4_ring_boss_beam_state_frames - (*(s32 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x78))) < vidcomic4_ring_boss_beam_fire_frames) {
+        vidcomic4_ring_boss_beam_draw(moby, vidcomic4_ring_boss_beam_fire_frames);
     }
-    func_L32_003A3038(moby);
+    vidcomic4_ring_boss_strike_draw(moby);
 }
 /* localdecomp:end func_L32_003A3E70 */
 
 /* localdecomp:start func_L32_003A3EC8 */
-extern u8 D_00142732[];
-extern void func_L32_003A4F18(void);
-extern void func_L32_003A52A8(void *, s32);
-extern void func_L32_003A45D8(void *);
-extern void func_L32_003A5720(void *);
-extern void func_L32_003A5B20(void *, s32);
-extern void func_L32_003A5BC0(void *);
-extern void func_L32_003A5C78(void *);
-extern void func_L32_003A5CF8(u8 *);
-extern void func_L32_003A5E48(void *);
-extern void func_L32_003A6168(void *);
-extern void func_L32_003A6308(void *);
-extern void func_L32_003A63E0(void *);
-extern void func_L32_003A6608(void *);
-extern void func_L32_003A66B0(void *);
-extern void func_L32_003A6920(void *);
-extern void func_L32_003A6D70(void *);
-extern void func_L32_003A70A0(u8 *);
-extern void func_L32_003A7210(void *);
-extern void func_L32_003A77D8(u8 *);
-extern void func_L32_003A7948(void *);
-extern void func_L32_003A7C88(u8 *);
-extern void func_L32_003A7E18(void *);
+extern u8 vidcomic_level_request[];
+extern void vidcomic4_boss_init(void);
+extern void vidcomic4_boss_set_state(void *, s32);
+extern void vidcomic4_boss_update_common(void *);
+extern void vidcomic4_boss_iris_update(void *);
+extern void vidcomic4_boss_state_wind_up(void *, s32);
+extern void vidcomic4_boss_state_drop_object(void *);
+extern void vidcomic4_boss_state_stand(void *);
+extern void vidcomic4_boss_state_defeat(u8 *);
+extern void vidcomic4_boss_state_leap_away(void *);
+extern void vidcomic4_boss_state_knockback(void *);
+extern void vidcomic4_boss_state_recover(void *);
+extern void vidcomic4_boss_state_jump(void *);
+extern void vidcomic4_boss_state_rise(void *);
+extern void vidcomic4_boss_state_fall(void *);
+extern void vidcomic4_boss_state_projectile_sweep(void *);
+extern void vidcomic4_boss_state_walk(void *);
+extern void vidcomic4_boss_state_chase(u8 *);
+extern void vidcomic4_boss_state_melee(void *);
+extern void vidcomic4_boss_state_taunt(u8 *);
+extern void vidcomic4_boss_state_turn(void *);
+extern void vidcomic4_boss_state_intro(u8 *);
+extern void vidcomic4_boss_state_bomb_row(void *);
 
 /* Update of the level's other boss, the one with a health bar and many attacks. On its first
    frame it initializes and waits in state 0x13; every frame it runs the shared hit and hero
    handling, then the current state. */
-void func_L32_003A3EC8(u8 *moby) {
+void vidcomic4_boss_update(u8 *moby) {
     if (moby[0x20] == 0) {
-        func_L32_003A4F18();
-        func_L32_003A52A8(moby, 0x13);
+        vidcomic4_boss_init();
+        vidcomic4_boss_set_state(moby, 0x13);
     }
-    func_L32_003A45D8(moby);
-    func_L32_003A5720(moby);
+    vidcomic4_boss_update_common(moby);
+    vidcomic4_boss_iris_update(moby);
     switch (moby[0x20]) {
     case 0x42:
-        D_00142732[0] = 1;
+        vidcomic_level_request[0] = 1;
         break;
     case 1:
-        func_L32_003A5BC0(moby);
+        vidcomic4_boss_state_drop_object(moby);
         break;
     case 2:
-        func_L32_003A5C78(moby);
+        vidcomic4_boss_state_stand(moby);
         break;
     case 3:
-        func_L32_003A5CF8(moby);
+        vidcomic4_boss_state_defeat(moby);
         break;
     case 4:
-        func_L32_003A5E48(moby);
+        vidcomic4_boss_state_leap_away(moby);
         break;
     case 5:
-        func_L32_003A6168(moby);
+        vidcomic4_boss_state_knockback(moby);
         break;
     case 6:
-        func_L32_003A6308(moby);
+        vidcomic4_boss_state_recover(moby);
         break;
     case 7:
-        func_L32_003A63E0(moby);
+        vidcomic4_boss_state_jump(moby);
         break;
     case 8:
-        func_L32_003A6608(moby);
+        vidcomic4_boss_state_rise(moby);
         break;
     case 9:
-        func_L32_003A66B0(moby);
+        vidcomic4_boss_state_fall(moby);
         break;
     case 10:
-        func_L32_003A5B20(moby, 0xB);
+        vidcomic4_boss_state_wind_up(moby, 0xB);
         break;
     case 11:
-        func_L32_003A6920(moby);
+        vidcomic4_boss_state_projectile_sweep(moby);
         break;
     case 12:
-        func_L32_003A5B20(moby, 0x11);
+        vidcomic4_boss_state_wind_up(moby, 0x11);
         break;
     case 13:
-        func_L32_003A6D70(moby);
+        vidcomic4_boss_state_walk(moby);
         break;
     case 14:
-        func_L32_003A70A0(moby);
+        vidcomic4_boss_state_chase(moby);
         break;
     case 15:
     case 16:
-        func_L32_003A7210(moby);
+        vidcomic4_boss_state_melee(moby);
         break;
     case 17:
-        func_L32_003A77D8(moby);
+        vidcomic4_boss_state_taunt(moby);
         break;
     case 18:
-        func_L32_003A7948(moby);
+        vidcomic4_boss_state_turn(moby);
         break;
     case 19:
-        func_L32_003A7C88(moby);
+        vidcomic4_boss_state_intro(moby);
         break;
     case 20:
-        func_L32_003A5B20(moby, 0x15);
+        vidcomic4_boss_state_wind_up(moby, 0x15);
         break;
     case 21:
-        func_L32_003A7E18(moby);
+        vidcomic4_boss_state_bomb_row(moby);
         break;
     case 22:
-        func_L32_003A5B20(moby, 6);
+        vidcomic4_boss_state_wind_up(moby, 6);
         break;
     }
 }

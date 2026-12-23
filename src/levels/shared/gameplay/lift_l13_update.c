@@ -1,37 +1,41 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_13.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L13_003B2D80 */
 #include "vu0.h"
 
 typedef int u128_003B2D80 __attribute__((mode(TI)));
-typedef union { f32 f[0xA80]; u8 b[0x2A00]; } Hero_003B2D80;
-extern Hero_003B2D80 D_001A4BE0;
-extern u8 D_001A4C60[];
-extern u8 D_001A30B0[];
-extern f32 D_L13_001DE860;
+typedef union { f32 f[0xA80]; u8 b[0x2A00]; } LiftHeroView;
+extern LiftHeroView hero;
+extern u8 hero_position[];
+extern u8 sound_slots_base[];
+extern f32 lift_l13_hero_check_radius;
 __asm__(".extern D_L13_001DE860, 4");
-extern f32 D_L13_001DE85C;
+extern f32 lift_l13_hero_stop_offset;
 __asm__(".extern D_L13_001DE85C, 4");
-extern f32 D_L13_001DE864;
+extern f32 lift_l13_acceleration;
 __asm__(".extern D_L13_001DE864, 4");
-extern f32 D_L13_001DE868;
+extern f32 lift_l13_max_speed;
 __asm__(".extern D_L13_001DE868, 4");
-extern s32 func_L01_0044C108(void *);
-extern s32 func_L01_00456250(void *);
-extern s32 func_L01_004561B8(void *);
-extern f32 func_003C3D30(void *, s32, void *, f32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_003A4F28(s32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern f32 func_L01_0040E570(void *, void *);
-extern s32 func_0038CAD0(void *);
-extern f32 func_003C41A0(f32 *, f32, void *, f32, f32, f32);
-extern void func_003C4DA8(void *, void *, void *, void *);
+extern s32 level_chunk_is_current_at(void *);
+extern s32 moby_is_triggered(void *);
+extern s32 moby_state_entered(void *);
+extern f32 raycast_down_height_front(void *, s32, void *, f32);
+extern void moby_set_state(void *, s32, s32);
+extern void sound_stop(s32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern f32 dist2_xy(void *, void *);
+extern s32 timer_tick(void *);
+extern f32 approach_eased(f32 *, f32, void *, f32, f32, f32);
+extern void moby_record_motion(void *, void *, void *, void *);
 
 /* Update of a lift between its starting height and the ground below. It goes to whichever end
    the hero is nearer, or leaves after a delay while he stands close; going down, it stops short
    of a hero underneath. */
-void func_L13_003B2D80(u8 *moby) {
+void lift_l13_update(u8 *moby) {
     u8 *pvars;
     vu0_v4 old_pos;
     vu0_v4 movement;
@@ -48,11 +52,11 @@ void func_L13_003B2D80(u8 *moby) {
     u8 *hero_pos;
 
     pvars = *(u8 **)(moby + 0x68);
-    if (func_L01_0044C108(moby + 0x10) == 0) {
+    if (level_chunk_is_current_at(moby + 0x10) == 0) {
         return;
     }
     if (moby[0x20] != 0 && *(s32 *)(pvars + 0xA0) != 0) {
-        if (func_L01_00456250(moby) == 0) {
+        if (moby_is_triggered(moby) == 0) {
             return;
         }
     }
@@ -66,29 +70,29 @@ void func_L13_003B2D80(u8 *moby) {
         *(f32 *)(pvars + 0x74) = *(f32 *)(pvars + 0x74) * *(f32 *)(pvars + 0x74);
         *(u128_003B2D80 *)(pvars + 0x80) = *(u128_003B2D80 *)(moby + 0x10);
         *(u128_003B2D80 *)(pvars + 0x90) = *(u128_003B2D80 *)(moby + 0x10);
-        *(f32 *)(pvars + 0x98) = func_003C3D30(pvars + 0x90, 2, moby, -0.5f);
-        func_L01_004450F0(moby, 2, -1);
+        *(f32 *)(pvars + 0x98) = raycast_down_height_front(pvars + 0x90, 2, moby, -0.5f);
+        moby_set_state(moby, 2, -1);
         break;
     case 2:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             *(u128_003B2D80 *)(moby + 0x10) = *(u128_003B2D80 *)(pvars + 0x80);
             slot_index = *(s32 *)(pvars + 0x7C);
             if (slot_index != -1) {
-                slot = D_001A30B0 + (slot_index << 7);
+                slot = sound_slots_base + (slot_index << 7);
                 if (*(u8 **)(slot + 0xDC) == moby && slot[0xD0] != 0) {
-                    func_003A4F28(slot_index);
+                    sound_stop(slot_index);
                 }
             }
             *(s32 *)(pvars + 0x7C) = -1;
         }
-        if (fabs_asm(*(f32 *)(pvars + 0x98) - D_001A4BE0.f[0x88 / 4]) < fabs_asm(*(f32 *)(pvars + 0x88) - D_001A4BE0.f[0x88 / 4])) {
-            func_L01_004450F0(moby, 3, -1);
+        if (fabs_asm(*(f32 *)(pvars + 0x98) - hero.f[0x88 / 4]) < fabs_asm(*(f32 *)(pvars + 0x88) - hero.f[0x88 / 4])) {
+            moby_set_state(moby, 3, -1);
         } else {
-            distance = func_L01_0040E570(moby + 0x10, (u8 *)&D_001A4BE0 + 0x80);
+            distance = dist2_xy(moby + 0x10, (u8 *)&hero + 0x80);
             if (distance < *(f32 *)(pvars + 0x74)) {
-                func_0038CAD0(pvars + 0xA8);
+                timer_tick(pvars + 0xA8);
                 if (*(s32 *)(pvars + 0x70) != 0 && *(s32 *)(pvars + 0xA8) == 0) {
-                    func_L01_004450F0(moby, 3, -1);
+                    moby_set_state(moby, 3, -1);
                 }
             } else {
                 *(s32 *)(pvars + 0x70) = 1;
@@ -97,25 +101,25 @@ void func_L13_003B2D80(u8 *moby) {
         }
         break;
     case 4:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             *(u128_003B2D80 *)(moby + 0x10) = *(u128_003B2D80 *)(pvars + 0x90);
             slot_index = *(s32 *)(pvars + 0x7C);
             if (slot_index != -1) {
-                slot = D_001A30B0 + (slot_index << 7);
+                slot = sound_slots_base + (slot_index << 7);
                 if (*(u8 **)(slot + 0xDC) == moby && slot[0xD0] != 0) {
-                    func_003A4F28(slot_index);
+                    sound_stop(slot_index);
                 }
             }
             *(s32 *)(pvars + 0x7C) = -1;
         }
-        if (fabs_asm(*(f32 *)(pvars + 0x88) - D_001A4BE0.f[0x88 / 4]) < fabs_asm(*(f32 *)(pvars + 0x98) - D_001A4BE0.f[0x88 / 4])) {
-            func_L01_004450F0(moby, 1, -1);
+        if (fabs_asm(*(f32 *)(pvars + 0x88) - hero.f[0x88 / 4]) < fabs_asm(*(f32 *)(pvars + 0x98) - hero.f[0x88 / 4])) {
+            moby_set_state(moby, 1, -1);
         } else {
-            distance = func_L01_0040E570(moby + 0x10, (u8 *)&D_001A4BE0 + 0x80);
+            distance = dist2_xy(moby + 0x10, (u8 *)&hero + 0x80);
             if (distance < *(f32 *)(pvars + 0x74)) {
-                func_0038CAD0(pvars + 0xA8);
+                timer_tick(pvars + 0xA8);
                 if (*(s32 *)(pvars + 0x70) != 0 && *(s32 *)(pvars + 0xA8) == 0) {
-                    func_L01_004450F0(moby, 1, -1);
+                    moby_set_state(moby, 1, -1);
                 }
             } else {
                 *(s32 *)(pvars + 0x70) = 1;
@@ -124,22 +128,22 @@ void func_L13_003B2D80(u8 *moby) {
         }
         break;
     case 3:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             slot_index_2 = *(s32 *)(pvars + 0x7C);
-            if (slot_index_2 == -1 || (slot = D_001A30B0 + (slot_index_2 << 7), *(u8 **)(slot + 0xDC) != moby) || slot[0xD0] == 0) {
-                *(s32 *)(pvars + 0x7C) = func_003A52A0(0, 4, moby);
+            if (slot_index_2 == -1 || (slot = sound_slots_base + (slot_index_2 << 7), *(u8 **)(slot + 0xDC) != moby) || slot[0xD0] == 0) {
+                *(s32 *)(pvars + 0x7C) = moby_play_sound(0, 4, moby);
             }
             *(s32 *)(pvars + 0x70) = 0;
         }
         target_z = *(f32 *)(pvars + 0x98);
-        hero_pos = D_001A4C60;
-        distance = func_L01_0040E570(hero_pos, moby + 0x10);
+        hero_pos = hero_position;
+        distance = dist2_xy(hero_pos, moby + 0x10);
         scale = *(f32 *)(moby + 0x2C);
-        radius_scale = D_L13_001DE860;
+        radius_scale = lift_l13_hero_check_radius;
         radius = radius_scale * scale / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) + 1.0f;
         if (distance < radius * radius) {
             if (*(f32 *)(hero_pos + 8) < *(f32 *)(moby + 0x18) - 0.1f) {
-                stop_z = *(f32 *)(hero_pos + 8) + D_L13_001DE85C;
+                stop_z = *(f32 *)(hero_pos + 8) + lift_l13_hero_stop_offset;
                 if (*(f32 *)(pvars + 0x88) < stop_z) {
                     target_z = *(f32 *)(pvars + 0x88);
                 } else {
@@ -147,22 +151,22 @@ void func_L13_003B2D80(u8 *moby) {
                 }
             }
         }
-        func_003C41A0((f32 *)(moby + 0x18), target_z, pvars + 0x78, D_L13_001DE864, D_L13_001DE864, D_L13_001DE868);
+        approach_eased((f32 *)(moby + 0x18), target_z, pvars + 0x78, lift_l13_acceleration, lift_l13_acceleration, lift_l13_max_speed);
         if (fabs_asm(*(f32 *)(moby + 0x18) - *(f32 *)(pvars + 0x98)) < 0.001f) {
-            func_L01_004450F0(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 1:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             slot_index_2 = *(s32 *)(pvars + 0x7C);
-            if (slot_index_2 == -1 || (slot = D_001A30B0 + (slot_index_2 << 7), *(u8 **)(slot + 0xDC) != moby) || slot[0xD0] == 0) {
-                *(s32 *)(pvars + 0x7C) = func_003A52A0(0, 4, moby);
+            if (slot_index_2 == -1 || (slot = sound_slots_base + (slot_index_2 << 7), *(u8 **)(slot + 0xDC) != moby) || slot[0xD0] == 0) {
+                *(s32 *)(pvars + 0x7C) = moby_play_sound(0, 4, moby);
             }
             *(s32 *)(pvars + 0x70) = 0;
         }
-        func_003C41A0((f32 *)(moby + 0x18), *(f32 *)(pvars + 0x88), pvars + 0x78, D_L13_001DE864, D_L13_001DE864, D_L13_001DE868);
+        approach_eased((f32 *)(moby + 0x18), *(f32 *)(pvars + 0x88), pvars + 0x78, lift_l13_acceleration, lift_l13_acceleration, lift_l13_max_speed);
         if (fabs_asm(*(f32 *)(moby + 0x18) - *(f32 *)(pvars + 0x88)) < 0.001f) {
-            func_L01_004450F0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     }
@@ -170,6 +174,6 @@ void func_L13_003B2D80(u8 *moby) {
         *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
     }
     vec_sub_ba(&movement, moby + 0x10, &old_pos);
-    func_003C4DA8(pvars + 0x30, &movement, moby + 0xF0, moby + 0xF0);
+    moby_record_motion(pvars + 0x30, &movement, moby + 0xF0, moby + 0xF0);
 }
 /* localdecomp:end func_L13_003B2D80 */

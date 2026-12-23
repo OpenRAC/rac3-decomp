@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00506888 (src/levels/shared/L01_005063E8.c) */
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 
 /* localdecomp:start func_L01_00502930 */
 typedef struct {
@@ -18,7 +20,7 @@ typedef struct {
     f32 cooldown;       /* 0x5C: seconds of cooldown */
     s32 cooldown_frames; /* 0x60 */
     u8 pad64[0x70 - 0x64];
-} F_506888;
+} HeroFidget;
 
 typedef struct {
     u8 pad0[0xE0];
@@ -30,7 +32,7 @@ typedef struct {
     u8 pad20A[0xC08 - 0x20A];
     u32 anim_flags;        /* 0xC08: & 2 */
     u8 pad_C0C[0x25C0 - 0xC0C];
-    void *hero_moby;       /* 0x25C0 */
+    void *body_moby;       /* 0x25C0 */
     s32 state;             /* 0x25C4 */
     u8 pad_25C8[0x25D4 - 0x25C8];
     s32 prev_state;        /* 0x25D4 */
@@ -38,20 +40,20 @@ typedef struct {
     u8 hold_type;          /* 0x25EC: 0 none, 1 one hand, 2 both */
     u8 pad_25ED[0x2850 - 0x25ED];
     s32 health;            /* 0x2850 */
-} H_506888;
+} HeroFidgetState;
 
-extern u8 D_001A4BE0[];
-extern s32 D_L01_002F4520[];
-extern F_506888 D_L01_002F4370[];
-extern s32 D_001D545C;        /* the level number; no size hint: Ps2EeAs reads it with `lui` */
-extern s32 func_L01_004DC080(void);
-extern s32 func_L01_004E5470(s32 slot);
+extern u8 hero_us[];
+extern s32 hero_low_health_fidget_cooldown_us[];
+extern HeroFidget hero_fidget_table_us[];
+extern s32 level_current_us;        /* the level number; no size hint: Ps2EeAs reads it with `lui` */
+extern s32 hero_low_health(void);
+extern s32 hero_item_in_slot(s32 slot);
 extern f32 func_0037E250(f32 lo, f32 hi);
 extern s32 func_003CE740(void *from, void *to, s32 mask, void *skip, s32 unk);
 
 /* hero_fidget_pick: each idle frame picks a fidget (into *out) to play, or none. */
-s32 func_L01_00502930(s32 *out) {
-    H_506888 *hero = (H_506888 *)D_001A4BE0;
+s32 hero_fidget_pick_us(s32 *out) {
+    HeroFidgetState *hero = (HeroFidgetState *)hero_us;
     s32 ready[20];
     s32 count = 0;
     s32 i;
@@ -61,9 +63,9 @@ s32 func_L01_00502930(s32 *out) {
     if (hero->fidget_gap != 0) {
         return 0;
     }
-    if (func_L01_004DC080()) {
+    if (hero_low_health()) {
         *out = 3;
-        if (D_L01_002F4520[0] != 0) {
+        if (hero_low_health_fidget_cooldown_us[0] != 0) {
             return 0;
         }
         if ((hero->anim_flags & 2) == 0) {
@@ -75,7 +77,7 @@ s32 func_L01_00502930(s32 *out) {
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        F_506888 *f = &D_L01_002F4370[i];
+        HeroFidget *f = &hero_fidget_table_us[i];
         s32 item;
         if (f->cooldown_frames != 0) {
             continue;
@@ -88,34 +90,34 @@ s32 func_L01_00502930(s32 *out) {
                 continue;
             }
         }
-        item = func_L01_004E5470(0);
+        item = hero_item_in_slot(0);
         if (f->hand_item != -1 && f->hand_item != item) {
             continue;
         }
         if (i == 2) {
             V_506888 top;
             V_506888 origin;
-            if (D_001D545C != -1) {
+            if (level_current_us != -1) {
                 continue;
             }
-            if (((H_506888 *)D_001A4BE0)->hold_type == 2) {
+            if (((HeroFidgetState *)hero_us)->hold_type == 2) {
                 continue;
             }
-            origin = ((H_506888 *)D_001A4BE0)->pickup_point;
-            top = ((H_506888 *)D_001A4BE0)->pickup_point;
+            origin = ((HeroFidgetState *)hero_us)->pickup_point;
+            top = ((HeroFidgetState *)hero_us)->pickup_point;
             top.z = top.z + 8.0f;
-            if (func_003CE740(&origin, &top, 2, ((H_506888 *)D_001A4BE0)->hero_moby, 0)) {
+            if (func_003CE740(&origin, &top, 2, ((HeroFidgetState *)hero_us)->body_moby, 0)) {
                 continue;
             }
         }
         if (i == 3) {
-            if (((H_506888 *)D_001A4BE0)->prev_state != 1) {
+            if (((HeroFidgetState *)hero_us)->prev_state != 1) {
                 continue;
             }
-            if (!(((H_506888 *)D_001A4BE0)->state_timer < 0x33)) {
+            if (!(((HeroFidgetState *)hero_us)->state_timer < 0x33)) {
                 continue;
             }
-            if (!(((H_506888 *)D_001A4BE0)->health < 2)) {
+            if (!(((HeroFidgetState *)hero_us)->health < 2)) {
                 continue;
             }
         }
@@ -127,13 +129,13 @@ s32 func_L01_00502930(s32 *out) {
     }
     total = 0.0f;
     for (i = 0; i < count; i++) {
-        total = total + 1.0f / (f32)(s32)(((F_506888 *)D_L01_002F4370)[ready[i]].mean * 60.0f);
+        total = total + 1.0f / (f32)(s32)(((HeroFidget *)hero_fidget_table_us)[ready[i]].mean * 60.0f);
     }
     roll = func_0037E250(0.0f, 1.0f);
     if (roll < total) {
         for (i = 0; i < count; i++) {
             *out = ready[i];
-            total = total - 1.0f / (f32)(s32)(((F_506888 *)D_L01_002F4370)[ready[i]].mean * 60.0f);
+            total = total - 1.0f / (f32)(s32)(((HeroFidget *)hero_fidget_table_us)[ready[i]].mean * 60.0f);
             if (total < roll) {
                 break;
             }

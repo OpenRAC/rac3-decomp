@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_07.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L07_0049AA38 */
 typedef struct {
@@ -6,52 +9,52 @@ typedef struct {
     u32 value;
     s32 type;
     u8 enabled, pad[3];
-} Entry_0049AA38;
-extern Entry_0049AA38 D_L07_002EDE28[];
-extern u32 D_00142BA0[];
+} UnlockEntryAll;
+extern UnlockEntryAll unlock_entries_all_annihilation[];
+extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 __asm__(".extern D_00142693, 16");
 /* Recomputes the enabled byte of every entry in a level table from the saved flag bits: by one
    bit, by all bits of a list, or by challenge mode, according to the entry type. */
-void func_L07_0049AA38(void) {
-    extern s32 func_L01_0041A4F0(void);
+void unlock_entries_refresh_all_annihilation(void) {
+    extern s32 challenge_mode_active(void);
     s32 i=0, j;
     u32 bit;
-    while (D_L07_002EDE28[i].id) {
-        switch (D_L07_002EDE28[i].type) {
+    while (unlock_entries_all_annihilation[i].id) {
+        switch (unlock_entries_all_annihilation[i].type) {
         case 0: {
-            Entry_0049AA38 *entry=&D_L07_002EDE28[i];
+            UnlockEntryAll *entry=&unlock_entries_all_annihilation[i];
             s32 result=0;
-            if (func_L01_0041A4F0() || (D_00142BA0[D_L07_002EDE28[i].value>>2] & (1 << (D_L07_002EDE28[i].value & 31)))) result=1;
+            if (challenge_mode_active() || (popup_seen_bits[unlock_entries_all_annihilation[i].value>>2] & (1 << (unlock_entries_all_annihilation[i].value & 31)))) result=1;
             entry->enabled=result;
             break;
         }
         case 1: {
-            D_L07_002EDE28[i].enabled=1;
-            for (j=0; ((u32 *)D_L07_002EDE28[i].value)[j];j++) {
-                Entry_0049AA38 *entry=&D_L07_002EDE28[i];
-                u32 **list=(u32 **)&D_L07_002EDE28[i].value;
+            unlock_entries_all_annihilation[i].enabled=1;
+            for (j=0; ((u32 *)unlock_entries_all_annihilation[i].value)[j];j++) {
+                UnlockEntryAll *entry=&unlock_entries_all_annihilation[i];
+                u32 **list=(u32 **)&unlock_entries_all_annihilation[i].value;
                 s32 result=0;
-                if (func_L01_0041A4F0() || (entry->enabled && (D_00142BA0[(*list)[j]>>2] & (1 << ((*list)[j] & 31))))) result=1;
+                if (challenge_mode_active() || (entry->enabled && (popup_seen_bits[(*list)[j]>>2] & (1 << ((*list)[j] & 31))))) result=1;
                 entry->enabled=result;
             }
             break;
         }
         case 2:
-            bit=D_L07_002EDE28[i].value;
-            D_L07_002EDE28[i].enabled=(D_00142BA0[bit>>2] & (1 << (bit & 31)))!=0;
+            bit=unlock_entries_all_annihilation[i].value;
+            unlock_entries_all_annihilation[i].enabled=(popup_seen_bits[bit>>2] & (1 << (bit & 31)))!=0;
             break;
         case 3:
-            D_L07_002EDE28[i].enabled=D_00142693[0]!=0;
+            unlock_entries_all_annihilation[i].enabled=D_00142693[0]!=0;
             /* This overwrites the line above, so only challenge mode counts here. */
-            D_L07_002EDE28[i].enabled=func_L01_0041A4F0();
+            unlock_entries_all_annihilation[i].enabled=challenge_mode_active();
             break;
         case 4:
         default:
-            if (D_L07_002EDE28[i].id==0x1c3) D_L07_002EDE28[i].enabled=1;
+            if (unlock_entries_all_annihilation[i].id==0x1c3) unlock_entries_all_annihilation[i].enabled=1;
             else {
-                D_L07_002EDE28[i].enabled=D_00142693[0]!=0;
-                D_L07_002EDE28[i].enabled=func_L01_0041A4F0();
+                unlock_entries_all_annihilation[i].enabled=D_00142693[0]!=0;
+                unlock_entries_all_annihilation[i].enabled=challenge_mode_active();
             }
             break;
         }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006C45C8 (src/levels/39_multiplayer_menu/L39_006C45C8.c) */
 typedef struct {
@@ -6,8 +8,8 @@ typedef struct {
     s32 w4;
     char pad8[0x164];
     s32 w16C;
-} S_1A5CD0_006C4308;
-extern S_1A5CD0_006C4308 D_001A5E50;
+} MpSlotRequestNetState;
+extern MpSlotRequestNetState mp_network_state_us;
 
 /* localdecomp:start func_L39_006C1AB0 */
 /* best: 1 diff under --mode S --as ps2as (file flags: ~60). Only the final return: retail nor+slti $v0,$v0,0, mine srl 0x1f. Tried >=0, >-1, -1<, !(<0), ~x<0, ?:, (<0)^1, != -1 (sltu), return types u8/s8/s16/u32/long. */
@@ -18,7 +20,7 @@ typedef struct {
 } S_006C45C8_p;
 
 extern S_006C45C8_p *D_001D5F30_sda_006C1AB0;
-extern S_1A5CD0_006C4308 D_001A5E50;
+extern MpSlotRequestNetState mp_network_state_us;
 typedef struct {
     s32 w0;
     s32 w4;
@@ -32,7 +34,7 @@ typedef struct {
 
 /* Looks up a name at a0->f110[a1 + 15] + 0x14 in the table D_001D5F30 and writes a match index to
  * out (-1 when none); returns nonzero when the matching entry is found. */
-s32 func_L39_006C1AB0(S_006C45C8_o *a0, s32 a1, s32 *out) {
+s32 mp_staging_local_player_us(S_006C45C8_o *a0, s32 a1, s32 *out) {
     u8 *name;
     s32 i;
 
@@ -44,11 +46,11 @@ s32 func_L39_006C1AB0(S_006C45C8_o *a0, s32 a1, s32 *out) {
     if (name[0] != 0) {
         for (i = 0; i < 8; i++) {
             if (D_001D5F30_sda_006C1AB0 != 0 && D_001D5F30_sda_006C1AB0->hE0[i] != -1) {
-                if (D_001D5F30_sda_006C1AB0->hE0[i] == ((S_006C45C8_g *)&D_001A5E50)->w8) {
+                if (D_001D5F30_sda_006C1AB0->hE0[i] == ((S_006C45C8_g *)&mp_network_state_us)->w8) {
                     (*out)++;
                 }
                 if (func_001205B0(name, D_001D5F30_sda_006C1AB0->name[i]) == 0) {
-                    if (D_001D5F30_sda_006C1AB0->hE0[i] != ((S_006C45C8_g *)&D_001A5E50)->w8) {
+                    if (D_001D5F30_sda_006C1AB0->hE0[i] != ((S_006C45C8_g *)&mp_network_state_us)->w8) {
                         *out = -1;
                     }
                     return ~*out >> 31 != 0;

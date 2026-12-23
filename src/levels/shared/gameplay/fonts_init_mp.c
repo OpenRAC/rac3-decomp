@@ -1,17 +1,20 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00591B38 */
-void func_0038DE18(s32, void *, void *);
-void func_0038E150(s32);
-extern u8 D_001A7100[];
-extern u8 D_001A7700[];
-extern u8 D_001AD500[];
-extern u8 D_001ADB00[];
+void font_register(s32, void *, void *);
+void font_select(s32);
+extern u8 mp_first_font_glyphs[];
+extern u8 mp_first_font_atlas[];
+extern u8 mp_second_font_glyphs[];
+extern u8 mp_second_font_atlas[];
 
 /* Loads the two fonts into slots 0 and 1 and selects font 0. */
-void func_L39_00591B38(void) {
-    func_0038DE18(0, D_001A7700, D_001A7100);
-    func_0038DE18(1, D_001ADB00, D_001AD500);
-    func_0038E150(0);
+void fonts_init_mp(void) {
+    font_register(0, mp_first_font_atlas, mp_first_font_glyphs);
+    font_register(1, mp_second_font_atlas, mp_second_font_glyphs);
+    font_select(0);
 }
 /* localdecomp:end func_L39_00591B38 */

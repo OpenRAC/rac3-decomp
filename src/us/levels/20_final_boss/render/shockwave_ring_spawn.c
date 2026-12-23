@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003EAA70 (src/levels/20_final_boss/L20_003E6150.c) */
 #include "vu0.h"
 #include "vu0.h"
 extern f32 func_00388A28(f32, f32);
-extern s32 func_L01_004A72A8(s32, s32, void *, s32);
+extern s32 class_sound_play(s32, s32, void *, s32);
 #include "vu0.h"
 #include "vu0.h"
 extern u8 *func_0037E0B8(s32);
 
 /* localdecomp:start func_L20_003E8B30 */
-typedef struct M_003EAA70 {
+typedef struct ShockwaveRingMobyUs {
     u8 pad0[0x10];
     vu0_q pos;                      /* 0x10 */
     s8 state;                       /* 0x20 */
@@ -24,10 +26,10 @@ typedef struct M_003EAA70 {
     u8 pad40[0x68 - 0x40];
     void *pvar;                     /* 0x68 */
     u8 pad6C[0xB8 - 0x6C];
-    struct M_003EAA70 *parent;      /* 0xB8 */
+    struct ShockwaveRingMobyUs *parent;      /* 0xB8 */
     u8 padBC[0xF8 - 0xBC];
     f32 rotz;                       /* 0xF8 */
-} M_003EAA70;
+} ShockwaveRingMobyUs;
 
 typedef struct {
     vu0_q pos;                      /* 0x00 */
@@ -36,19 +38,19 @@ typedef struct {
     f32 f1C;                        /* 0x1C */
     u8 pad20[0x30 - 0x20];
     vu0_q dir;                      /* 0x30 */
-} V_003EAA70;
+} ShockwaveRingVarsUs;
 
 extern u8 *func_003BCFB0(s32, s32);
 extern f32 func_00388A28(f32, f32);
 extern u8 *func_0037E0B8(s32);
-extern s32 func_L01_004A72A8(s32, s32, void *, s32);
-extern void func_L01_00443648(void *, void *, f32, s32, f32, f32, s32, s32, s32);
+extern s32 class_sound_play(s32, s32, void *, s32);
+extern void ball_damage_pushed(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 
-M_003EAA70 *func_L20_003E8B30(M_003EAA70 *parent, f32 *dir, vu0_q *pos) {
-    M_003EAA70 *m = (M_003EAA70 *)func_003BCFB0(0x1D26, 0x40);
+ShockwaveRingMobyUs *shockwave_ring_spawn_us(ShockwaveRingMobyUs *parent, f32 *dir, vu0_q *pos) {
+    ShockwaveRingMobyUs *m = (ShockwaveRingMobyUs *)func_003BCFB0(0x1D26, 0x40);
 
     if (m != 0) {
-        V_003EAA70 *v;
+        ShockwaveRingVarsUs *v;
         u8 *r;
         f32 scale;
 
@@ -73,8 +75,8 @@ M_003EAA70 *func_L20_003E8B30(M_003EAA70 *parent, f32 *dir, vu0_q *pos) {
                 scale = r[0x16];
             }
         }
-        func_L01_004A72A8(0x12, 0, m, 0x1AFD);
-        func_L01_00443648(m, &m->pos, 2.0f, 1, scale, 1.0f, 0, 1, 0);
+        class_sound_play(0x12, 0, m, 0x1AFD);
+        ball_damage_pushed(m, &m->pos, 2.0f, 1, scale, 1.0f, 0, 1, 0);
         v->f1C = 2.0f;
     }
     return m;

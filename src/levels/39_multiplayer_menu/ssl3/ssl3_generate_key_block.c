@@ -1,9 +1,12 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ssl3/ssl3_generate_key_block.h"
 
 /* declared by functions of L39_004E5210.c, which this file was cut from */
-void func_L39_004EACC8_004EACC8(s32 a0) __asm__("func_L39_004EACC8");
-void func_L39_004EACD8_004EACD8(s32 a0) __asm__("func_L39_004EACD8");
-void func_L39_004EACE8_004EACE8(s32 a0) __asm__("func_L39_004EACE8");
+void rsa_set_sign_callback_004EACC8(s32 a0) __asm__("func_L39_004EACC8");
+void rsa_set_octet_sign_callback_004EACD8(s32 a0) __asm__("func_L39_004EACD8");
+void rsa_set_verify_callback_004EACE8(s32 a0) __asm__("func_L39_004EACE8");
 
 /* localdecomp:start func_L39_004EB8B0 */
 /* OpenSSL's ssl3_generate_key_block (s3_enc.c), EVP contexts made with EVP_MD_CTX_create */
@@ -11,7 +14,7 @@ typedef struct {
     u8 pad0[0x10];
     s32 master_key_length;
     u8 master_key[0x30];
-} SslSession_004EB8B0;
+} SslSession;
 typedef struct {
     u8 pad0[0x44];
     u8 server_random[0x20];
@@ -21,23 +24,23 @@ typedef struct {
     u8 pad0[0x54];
     Ssl3State_004EB8B0 *s3;
     u8 pad58[0xB0 - 0x58];
-    SslSession_004EB8B0 *session;
+    SslSession *session;
 } SslConnection_004EB8B0;
 
-extern void *func_L39_004DE940(void);
-extern void *func_L39_004DF698(void);
-extern void *func_L39_004DF6A8(void);
-extern s32 func_L39_004DD690(void *, void *);
-extern s32 func_L39_004DE8E8(void *);
-extern void func_L39_004DD778(void *, void *, s32);
-extern void func_L39_004DD7A8(void *, void *, u32 *);
-extern void func_L39_004DE9B8(void *);
-extern void *func_11D380(void *, const void *, u32);
-extern void *func_11D534(void *, s32, u32);
+extern void *evp_md_ctx_new(void);
+extern void *evp_md5(void);
+extern void *evp_sha1(void);
+extern s32 evp_digest_init(void *, void *);
+extern s32 evp_md_ctx_size(void *);
+extern void evp_digest_update(void *, void *, s32);
+extern void evp_digest_final(void *, void *, u32 *);
+extern void evp_md_ctx_free(void *);
+extern void *mp_memcpy(void *, const void *, u32);
+extern void *mp_memset(void *, s32, u32);
 
 /* ssl3_generate_key_block: Expand the master secret and server and client randoms of ssl into
  * length bytes at out for both record directions. */
-void func_L39_004EB8B0(SslConnection_004EB8B0 *ssl, u8 *out, s32 length)
+void ssl3_generate_key_block(SslConnection_004EB8B0 *ssl, u8 *out, s32 length)
 {
     void *md5;
     void *sha1;
@@ -49,117 +52,117 @@ void func_L39_004EB8B0(SslConnection_004EB8B0 *ssl, u8 *out, s32 length)
     s32 md5_size, sha1_size;
 
     prefix_len = 0;
-    md5 = func_L39_004DE940();
-    sha1 = func_L39_004DE940();
-    func_L39_004DD690(md5, func_L39_004DF698());
-    func_L39_004DD690(sha1, func_L39_004DF6A8());
-    md5_size = func_L39_004DE8E8(md5);
-    sha1_size = func_L39_004DE8E8(sha1);
+    md5 = evp_md_ctx_new();
+    sha1 = evp_md_ctx_new();
+    evp_digest_init(md5, evp_md5());
+    evp_digest_init(sha1, evp_sha1());
+    md5_size = evp_md_ctx_size(md5);
+    sha1_size = evp_md_ctx_size(sha1);
     for (offset = 0; offset < length; offset += md5_size) {
         prefix_len++;
         for (j = 0; j < prefix_len; j++)
             prefix[j] = letter;
         letter++;
-        func_L39_004DD690(sha1, 0);
-        func_L39_004DD778(sha1, prefix, prefix_len);
-        func_L39_004DD778(sha1, ssl->session->master_key, ssl->session->master_key_length);
-        func_L39_004DD778(sha1, ssl->s3->server_random, 32);
-        func_L39_004DD778(sha1, ssl->s3->client_random, 32);
-        func_L39_004DD7A8(sha1, hash, &digest_len);
+        evp_digest_init(sha1, 0);
+        evp_digest_update(sha1, prefix, prefix_len);
+        evp_digest_update(sha1, ssl->session->master_key, ssl->session->master_key_length);
+        evp_digest_update(sha1, ssl->s3->server_random, 32);
+        evp_digest_update(sha1, ssl->s3->client_random, 32);
+        evp_digest_final(sha1, hash, &digest_len);
 
-        func_L39_004DD690(md5, 0);
-        func_L39_004DD778(md5, ssl->session->master_key, ssl->session->master_key_length);
-        func_L39_004DD778(md5, hash, sha1_size);
+        evp_digest_init(md5, 0);
+        evp_digest_update(md5, ssl->session->master_key, ssl->session->master_key_length);
+        evp_digest_update(md5, hash, sha1_size);
         if (offset + md5_size > length) {
-            func_L39_004DD7A8(md5, hash, &digest_len);
-            func_11D380(out, hash, length - offset);
+            evp_digest_final(md5, hash, &digest_len);
+            mp_memcpy(out, hash, length - offset);
         } else {
-            func_L39_004DD7A8(md5, out, &digest_len);
+            evp_digest_final(md5, out, &digest_len);
         }
         out += md5_size;
     }
-    func_11D534(hash, 0, sha1_size);
-    func_L39_004DE9B8(md5);
-    func_L39_004DE9B8(sha1);
+    mp_memset(hash, 0, sha1_size);
+    evp_md_ctx_free(md5);
+    evp_md_ctx_free(sha1);
 }
 /* localdecomp:end func_L39_004EB8B0 */
 
 /* localdecomp:start func_L39_004EBB10 */
 /* OpenSSL 0.9.x tls1_change_cipher_state (t1_enc.c) */
-typedef struct CipherDirection_004EBB10 { s32 mac_size; void *md_ctx; void *cipher_ctx; } CipherDirection_004EBB10;
-typedef struct Cipher_004EBB10 { char pad[0x10]; unsigned long algorithms; unsigned long algo_strength; } Cipher_004EBB10;
-typedef struct Ssl3State_004EBB10 {
+typedef struct SslCipherDirection { s32 mac_size; void *md_ctx; void *cipher_ctx; } SslCipherDirection;
+typedef struct SslCipher { char pad[0x10]; unsigned long algorithms; unsigned long algo_strength; } SslCipher;
+typedef struct Ssl3State {
     char pad0[0xC]; u8 read_sequence[8];
     u8 read_mac_secret[0x14];
     u8 write_sequence[8];
     u8 write_mac_secret[0x14];
     u8 server_random[0x20];
     u8 client_random[0x20];
-    char pad1[0x15C - 0x84]; Cipher_004EBB10 *new_cipher;
+    char pad1[0x15C - 0x84]; SslCipher *new_cipher;
     char pad2[0x184 - 0x160]; s32 key_block_length;
     u8 *key_block;
     void *new_sym_enc;
     void *new_hash;
-} Ssl3State_004EBB10;
+} Ssl3State;
 typedef struct SslSession_004EBB10 { s32 version; s32 key_arg_length; } SslSession_004EBB10;
-typedef struct SslConnection_004EBB10 {
-    char pad0[0x54]; Ssl3State_004EBB10 *s3;
-    char pad1[0x10]; CipherDirection_004EBB10 read; CipherDirection_004EBB10 write;
+typedef struct SslConnection {
+    char pad0[0x54]; Ssl3State *s3;
+    char pad1[0x10]; SslCipherDirection read; SslCipherDirection write;
     void *free_digest;
     char pad3[0x2C]; SslSession_004EBB10 *session;
-} SslConnection_004EBB10;
-extern s32 func_L39_004DE550(void);
-extern s32 func_L01_00494120(void *);
-extern s32 func_L39_004DE458(s32);
-extern s32 func_L39_004DE8F8(void *);
-extern s32 func_L01_004CC758(void *);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void func_L39_00504B50(s32 *, s32, s32, s32, s32);
+} SslConnection;
+extern s32 evp_cipher_ctx_new(void);
+extern s32 hash_method_digest_size(void *);
+extern s32 evp_cipher_ctx_reset(s32);
+extern s32 evp_cipher_key_length(void *);
+extern s32 level_widget_get_color(void *);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern void EVP_CipherInit(s32 *, s32, s32, s32, s32);
 
 /* ssl3_change_cipher_state: Install the SSL 3 keys for the direction selected by which and reset
  * its sequence number. Return 1 on success or zero on error. */
-s32 func_L39_004EBB10(SslConnection_004EBB10 *ssl, s32 which) {
+s32 ssl3_change_cipher_state(SslConnection *ssl, s32 which) {
     u8 expanded_key[32];
     u8 expanded_iv[32];
     u8 *mac_secret;
     s32 cipher_ctx;
     u8 *block, *mac_key, *key, *iv, *first_random, *second_random;
     void *cipher, *digest, *digest_ctx;
-    CipherDirection_004EBB10 *direction;
+    SslCipherDirection *direction;
     s32 export_cipher, offset, mac_len, key_len, iv_len;
 
     cipher = ssl->s3->new_sym_enc;
     digest = ssl->s3->new_hash;
     export_cipher = (s32)(ssl->s3->new_cipher->algorithms >> 20) & 1;
     if (which & 1) {
-        func_11D534(ssl->s3->read_sequence, 0, 8);
+        mp_memset(ssl->s3->read_sequence, 0, 8);
         direction = &ssl->read;
         mac_secret = ssl->s3->read_mac_secret;
     } else {
-        func_11D534(ssl->s3->write_sequence, 0, 8);
+        mp_memset(ssl->s3->write_sequence, 0, 8);
         direction = &ssl->write;
         mac_secret = ssl->s3->write_mac_secret;
     }
     if (direction->cipher_ctx == 0) {
-        if ((direction->cipher_ctx = func_L39_004DE550()) == 0) goto err;
+        if ((direction->cipher_ctx = evp_cipher_ctx_new()) == 0) goto err;
     }
     if (direction->md_ctx == 0) {
-        if ((direction->md_ctx = func_L39_004DE940()) == 0) goto err;
+        if ((direction->md_ctx = evp_md_ctx_new()) == 0) goto err;
     }
-    ssl->free_digest = func_L39_004DE9B8;
-    if (!func_L39_004DD690(direction->md_ctx, digest)) goto err;
-    direction->mac_size = func_L01_00494120(digest);
+    ssl->free_digest = evp_md_ctx_free;
+    if (!evp_digest_init(direction->md_ctx, digest)) goto err;
+    direction->mac_size = hash_method_digest_size(digest);
     cipher_ctx = (s32)direction->cipher_ctx;
-    if (!func_L39_004DE458(cipher_ctx)) goto err;
+    if (!evp_cipher_ctx_reset(cipher_ctx)) goto err;
 
     block = ssl->s3->key_block;
-    mac_len = func_L01_00494120(digest);
+    mac_len = hash_method_digest_size(digest);
     if (export_cipher) {
         key_len = ssl->s3->new_cipher->algo_strength & 0xFF;
     } else {
-        key_len = func_L39_004DE8F8(cipher);
+        key_len = evp_cipher_key_length(cipher);
     }
-    iv_len = func_L01_004CC758(cipher);
+    iv_len = level_widget_get_color(cipher);
     /* Client write and server read use the first key in each pair. */
     if (which == 0x12 || which == 0x21) {
         mac_key = &block[0]; offset = mac_len + mac_len;
@@ -176,34 +179,34 @@ s32 func_L39_004EBB10(SslConnection_004EBB10 *ssl, s32 which) {
         second_random = ssl->s3->client_random;
     }
     if (offset > ssl->s3->key_block_length) {
-        func_L39_004BC6C8(0x14, 0x81, 0x9D, 0, 0);
+        ERR_put_error(0x14, 0x81, 0x9D, 0, 0);
         goto err2;
     }
-    func_11D380(mac_secret, mac_key, mac_len);
+    mp_memcpy(mac_secret, mac_key, mac_len);
     if (export_cipher) {
-        digest_ctx = func_L39_004DE940();
-        func_L39_004DD690(digest_ctx, func_L39_004DF698());
-        func_L39_004DD778(digest_ctx, key, key_len);
-        func_L39_004DD778(digest_ctx, first_random, 32);
-        func_L39_004DD778(digest_ctx, second_random, 32);
-        func_L39_004DD7A8(digest_ctx, expanded_key, 0);
+        digest_ctx = evp_md_ctx_new();
+        evp_digest_init(digest_ctx, evp_md5());
+        evp_digest_update(digest_ctx, key, key_len);
+        evp_digest_update(digest_ctx, first_random, 32);
+        evp_digest_update(digest_ctx, second_random, 32);
+        evp_digest_final(digest_ctx, expanded_key, 0);
         key = expanded_key;
         if (iv_len > 0) {
-            func_L39_004DD690(digest_ctx, 0);
-            func_L39_004DD778(digest_ctx, first_random, 32);
-            func_L39_004DD778(digest_ctx, second_random, 32);
-            func_L39_004DD7A8(digest_ctx, expanded_iv, 0);
+            evp_digest_init(digest_ctx, 0);
+            evp_digest_update(digest_ctx, first_random, 32);
+            evp_digest_update(digest_ctx, second_random, 32);
+            evp_digest_final(digest_ctx, expanded_iv, 0);
             iv = expanded_iv;
         }
-        func_L39_004DE9B8(digest_ctx);
+        evp_md_ctx_free(digest_ctx);
     }
     ssl->session->key_arg_length = 0;
-    if (!((s32 (*)(s32 *, s32, s32, s32, s32))func_L39_00504B50)((s32 *)cipher_ctx, (s32)cipher, (s32)key, (s32)iv, which & 2)) goto err2;
-    func_11D534(expanded_key, 0, 32);
-    func_11D534(expanded_iv, 0, 32);
+    if (!((s32 (*)(s32 *, s32, s32, s32, s32))EVP_CipherInit)((s32 *)cipher_ctx, (s32)cipher, (s32)key, (s32)iv, which & 2)) goto err2;
+    mp_memset(expanded_key, 0, 32);
+    mp_memset(expanded_iv, 0, 32);
     return 1;
 err:
-    func_L39_004BC6C8(0x14, 0x81, 0x21, 0, 0);
+    ERR_put_error(0x14, 0x81, 0x21, 0, 0);
 err2:
     return 0;
 }

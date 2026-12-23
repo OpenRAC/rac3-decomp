@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef struct {
@@ -6,28 +8,28 @@ typedef struct {
     s32 a;
     s32 pad2;
     s32 b;
-} S_004E5540;
+} HeroStateAndType;
 typedef struct {
     u8 pad0[9836];
     f32 arr[32];
     s32 f26EC;
     s32 f26F0;
-} G_4E5630;
+} HeroYawHistory;
 typedef struct S_4E56A8vec {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
 } S_4E56A8vec __attribute__((aligned(16)));
-typedef struct S_4E56A8c {
+typedef struct TargetClassInfo {
     u8 pad0[0x46];
     u8 x46;
-} S_4E56A8c;
+} TargetClassInfo;
 typedef struct S_4E56A8m {
     u8 pad0[0x10];
     S_4E56A8vec x10;
     u8 pad20[4];
-    S_4E56A8c *x24;
+    TargetClassInfo *x24;
 } S_4E56A8m;
 typedef struct S_4E56A8g {
     u8 pad0[0x80];
@@ -58,7 +60,7 @@ typedef struct {
     u8 pad18[0x24 - 0x18];
     s32 w24;
     s32 w28;
-} S_4E8698e;
+} HeroItemSlotMobys;
 typedef struct {
     u8 pad0[9664];
     s32 unk25C0;
@@ -71,8 +73,8 @@ typedef struct {
     u8 unk25ED;
     u8 pad25EE;
     u8 unk25EF;
-} S_001A4BE0;
-typedef struct M004E9888 {
+} HeroHandFlags;
+typedef struct HeroAnimatedMoby {
     u8 pad0[16];
     s128 pos;
     u8 pad20[52 - 32];
@@ -87,27 +89,27 @@ typedef struct M004E9888 {
     s32 w92;
     u8 pad60[156 - 96];
     s32 w156;
-} M004E9888;
+} HeroAnimatedMoby;
 typedef struct {
     u8 pad0[128];
     s128 q128;
     u8 pad90[3060 - 144];
-    M004E9888 *m3060;
-    M004E9888 *m3064;
-    M004E9888 *m3068;
+    HeroAnimatedMoby *m3060;
+    HeroAnimatedMoby *m3064;
+    HeroAnimatedMoby *m3068;
     u8 padC00[3076 - 3072];
     f32 f3076;
     u8 padC08[6672 - 3080];
     s32 w6672;
     u8 pad1A14[6688 - 6676];
-    M004E9888 *m6688;
-    M004E9888 *m6692;
+    HeroAnimatedMoby *m6688;
+    HeroAnimatedMoby *m6692;
     u8 pad1A28[6736 - 6696];
-    M004E9888 *m6736;
+    HeroAnimatedMoby *m6736;
     u8 pad1A54[6744 - 6740];
-    M004E9888 *m6744;
+    HeroAnimatedMoby *m6744;
     u8 pad1A5C[9664 - 6748];
-    M004E9888 *m9664;
+    HeroAnimatedMoby *m9664;
     s32 w9668;
     u8 pad25C8[9700 - 9672];
     u8 b9700;
@@ -115,7 +117,7 @@ typedef struct {
     s32 w10320;
     s32 w10324;
     s16 h10328;
-} P004E9888;
+} HeroAttachedMobys;
 typedef struct { u8 pad[0xAA]; s16 t; } S4EA;
 typedef struct {
     /* 0x0000 */ u8 pad0[64];
@@ -147,7 +149,7 @@ typedef struct {
     /* 0x283C */ f32 f10300;
     /* 0x2840 */ f32 f10304;
 } func_004EA708_P;
-typedef struct { u8 pad[432]; s32 a; s32 b; } S_004EAA60;
+typedef struct { u8 pad[432]; s32 a; s32 b; } HeroSpeeds;
 typedef int u128_t __attribute__((mode(TI)));
 typedef union {
     u128_t q;
@@ -165,12 +167,12 @@ typedef struct {
     u8 f25E9;
     u8 pad25EA[10];
     u8 f25F4;
-} G_004EAFF8;
+} HeroTurnState;
 
 typedef union {
     s128 q;
     f32 f[4];
-} Vec_004E5300;
+} HeroRailPoint;
 typedef struct {
     u8 pad0[516];
     s16 f516;
@@ -185,7 +187,7 @@ typedef struct {
     s32 f1708;
     u8 pad1712[7964];
     s32 f9676;
-} Game_004E5300;
+} HeroRailSearchState;
 
 typedef struct {
     u8 pad0[0xE78];
@@ -201,9 +203,9 @@ typedef struct {
     u8 pad4;
     u8 active;
     u8 mode;
-} S_004EA638;
+} HeroFireResumeState;
 
-typedef struct Cap_004EE068 {
+typedef struct HeroBodyShape {
     /* 0x000 */ u8 pad0[0x80];
     /* 0x080 */ S_4E56A8vec v80;
     /* 0x090 */ u8 pad90[0x1B8 - 0x90];
@@ -240,22 +242,22 @@ typedef struct Cap_004EE068 {
     /* 0x25D8 */ u8 pad25D8[0x25E0 - 0x25D8];
     /* 0x25E0 */ s32 f25E0;
     /* 0x25E4 */ u8 vehicle_mode;
-} Cap_004EE068;
+} HeroBodyShape;
 
 typedef struct {
     u8 pad0[0xC18];
     f32 plane;
     f32 depth;
-} Interval_004EE7F8;
+} HeroAnimFrameStep;
 
-typedef struct MovementView_004EEEC0 {
+typedef struct HeroWalkTurnState {
     u8 pad0[0x3EF];
     u8 alternate;
     u8 pad1[0x25E9 - 0x3F0];
     u8 special;
     u8 pad2[0x2838 - 0x25EA];
     f32 speed;
-} MovementView_004EEEC0;
+} HeroWalkTurnState;
 
 typedef struct {
     u8 pad0[0x1FC];
@@ -274,7 +276,7 @@ typedef struct {
     void *obj27FC;
     u8 pad2800[0x287C - 0x2800];
     s16 h287C;
-} G_004E9D40;
+} HeroExtraLayerState;
 
 typedef struct {
     u8 pad0[0x18];
@@ -286,11 +288,11 @@ typedef struct {
     s32 flags;
     u8 pad34[0xF0 - 0x34];
     /* size 0xF0 */
-} Def_004EA7D8;
+} HeroWeaponRow;
 typedef struct {
     u8 first[0x600];
     u8 second[0x600];
-} Buf_004EA7D8;
+} HeroLayerPoseBuffers;
 
 typedef struct {
     u8 pad0[0xE78];
@@ -316,52 +318,52 @@ typedef struct {
     s32 item;
     u8 pad2838[0x2874 - 0x2838];
     s16 suppressed;
-} Anim_004EA7D8;
+} HeroFireAnimState;
 typedef struct {
     u8 pad0[8];
     f32 weight;
     u8 pad0C[0x38 - 0xC];
     u8 *first;
     u8 *second;
-} Slot_004EA7D8;
+} HeroFireLayer;
 
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern s32 func_L01_004E5470();
-extern s32 func_L01_004E5470();
-extern s32 func_L01_004E5470();
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern s32 hero_item_in_slot();
+extern s32 hero_item_in_slot();
+extern s32 hero_item_in_slot();
+extern u8 hero_us[];
+extern u8 hero_us[];
 extern f32 fe_func_0038CF00(S_4E56A8vec *a, S_4E56A8vec *b);
 extern f32 fe_func_0038CF38(S_4E56A8vec *a, S_4E56A8vec *b);
 extern f32 fe_func_0038D160(f32 a, f32 b);
 extern f32 fe_func_0038DBA0(f32 a, f32 b);
 extern s32 fe_func_003C4B50(S_4E56A8m *m);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 fe_func_003C4138(f32 *, f32, f32);
-extern void func_L01_00436C90(M004E9888 *, s32 *);
-extern void func_L01_00436D30(u8 *, u8 *);
-typedef struct { u8 *m; s32 keep; f32 target; f32 out; } E_4E9C08;
+extern void moby_anim_layer_free(HeroAnimatedMoby *, s32 *);
+extern void moby_anim_layer_update(u8 *, u8 *);
+typedef struct { u8 *m; s32 keep; f32 target; f32 out; } HeroAnimLayerEntry;
 /* localdecomp:start func_L01_004E5F78 */
 __asm__(".extern D_L01_001DBDE8, 4");
 extern s32 D_L01_001DBDE8;
-extern u8 D_001A4BE0[];
-extern u8 D_L01_00253500[];
+extern u8 hero_us[];
+extern u8 hero_extra_layer_pose_buffers_us[];
 extern u8 *func_0037E0B8(void *);
-extern s32 func_L01_004E5DE8(s32);
-extern s32 func_L01_004DC080(void);
-extern u8 *func_L01_00436BD8(void *, s32, s32, s32);
-extern void func_L01_00436C90(M004E9888 *, s32 *);
-extern void func_L01_00437170(u8 *, u8 *, s32, s32, s32, s32);
-extern void func_L01_00436D30(u8 *, u8 *);
+extern s32 hero_hurt_layer_sequence(s32);
+extern s32 hero_low_health(void);
+extern u8 *moby_anim_layer_new(void *, s32, s32, s32);
+extern void moby_anim_layer_free(HeroAnimatedMoby *, s32 *);
+extern void moby_anim_layer_blend_from_pose(u8 *, u8 *, s32, s32, s32, s32);
+extern void moby_anim_layer_update(u8 *, u8 *);
 extern f32 func_003BEBF8(f32 *, f32, f32);
 
 /* Per-frame hero overlay: picks an overlay animation id and opacity from the held item, hero state
  * and low-health test, then creates, fades in or out, and updates the overlay with the
  * moby_anim_layer functions. */
-void func_L01_004E5F78(void)
+void hero_extra_layer_update_us(void)
 {
     s32 enabled = 0;
     s32 id = 0;
@@ -370,56 +372,56 @@ void func_L01_004E5F78(void)
     u8 *data;
     u8 *overlay;
 
-    if ((*(G_004E9D40 *)&D_001A4BE0).obj27FC) {
-        data = func_0037E0B8((*(G_004E9D40 *)&D_001A4BE0).obj27FC);
+    if ((*(HeroExtraLayerState *)&hero_us).obj27FC) {
+        data = func_0037E0B8((*(HeroExtraLayerState *)&hero_us).obj27FC);
         if (data) {
             enabled = 1;
             id = 0x60;
             if (data[0x2C]) {
-                id = func_L01_004E5DE8(data[0x2C]);
-                if ((*(G_004E9D40 *)&D_001A4BE0).w25CC == 1) {
+                id = hero_hurt_layer_sequence(data[0x2C]);
+                if ((*(HeroExtraLayerState *)&hero_us).w25CC == 1) {
                     opacity = 0.7f;
                 }
             }
         }
     }
-    if ((*(G_004E9D40 *)&D_001A4BE0).h1FC) {
+    if ((*(HeroExtraLayerState *)&hero_us).h1FC) {
         enabled = 1;
-        id = func_L01_004E5DE8((*(G_004E9D40 *)&D_001A4BE0).h287C);
+        id = hero_hurt_layer_sequence((*(HeroExtraLayerState *)&hero_us).h287C);
     }
-    if (func_L01_004DC080()) {
-        s32 anim = (*(G_004E9D40 *)&D_001A4BE0).res25C0[0x43];
+    if (hero_low_health()) {
+        s32 anim = (*(HeroExtraLayerState *)&hero_us).res25C0[0x43];
         enabled = 1;
         if (anim == 0x4A || anim == 0x66 || anim == 0x4E) {
-            if (!(*(G_004E9D40 *)&D_001A4BE0).wC0C) {
+            if (!(*(HeroExtraLayerState *)&hero_us).wC0C) {
                 enabled = 0;
             }
         }
         opacity = 0.8f;
         id = 0x62;
     }
-    mode = func_L01_004E5470(0);
+    mode = hero_item_in_slot(0);
     if (mode == 0x2F || mode == 0x10 || mode == 0x11 || mode == 0x47 || mode == 0x77) {
-        if ((*(G_004E9D40 *)&D_001A4BE0).b25E9) {
+        if ((*(HeroExtraLayerState *)&hero_us).b25E9) {
             enabled = 1;
             opacity = 0.8f;
             id = 0x5D;
         }
     }
     if (enabled) {
-        if (!(*(G_004E9D40 *)&D_001A4BE0).overlayE80) {
-            (*(G_004E9D40 *)&D_001A4BE0).overlayE80 = func_L01_00436BD8((*(G_004E9D40 *)&D_001A4BE0).res25C0, 0x18, D_L01_001DBDE8, 0x840);
-            *(s32 *)((*(G_004E9D40 *)&D_001A4BE0).overlayE80 + 8) = 0;
+        if (!(*(HeroExtraLayerState *)&hero_us).overlayE80) {
+            (*(HeroExtraLayerState *)&hero_us).overlayE80 = moby_anim_layer_new((*(HeroExtraLayerState *)&hero_us).res25C0, 0x18, D_L01_001DBDE8, 0x840);
+            *(s32 *)((*(HeroExtraLayerState *)&hero_us).overlayE80 + 8) = 0;
         }
     } else {
-        if (!(*(G_004E9D40 *)&D_001A4BE0).overlayE80) {
+        if (!(*(HeroExtraLayerState *)&hero_us).overlayE80) {
             return;
         }
-        if (func_003BEBF8((f32 *)((*(G_004E9D40 *)&D_001A4BE0).overlayE80 + 8), 0.0f, 0.0500000007f) == 0.0f) {
-            func_L01_00436C90((M004E9888 *)(*(G_004E9D40 *)&D_001A4BE0).res25C0, (s32 *)&(*(G_004E9D40 *)&D_001A4BE0).overlayE80);
+        if (func_003BEBF8((f32 *)((*(HeroExtraLayerState *)&hero_us).overlayE80 + 8), 0.0f, 0.0500000007f) == 0.0f) {
+            moby_anim_layer_free((HeroAnimatedMoby *)(*(HeroExtraLayerState *)&hero_us).res25C0, (s32 *)&(*(HeroExtraLayerState *)&hero_us).overlayE80);
         }
     }
-    overlay = (*(G_004E9D40 *)&D_001A4BE0).overlayE80;
+    overlay = (*(HeroExtraLayerState *)&hero_us).overlayE80;
     if (!overlay) {
         return;
     }
@@ -427,11 +429,11 @@ void func_L01_004E5F78(void)
         return;
     }
     func_003BEBF8((f32 *)(overlay + 8), opacity, 0.0500000007f);
-    *(u8 **)((*(G_004E9D40 *)&D_001A4BE0).overlayE80 + 0x38) = D_L01_00253500;
-    *(u8 **)((*(G_004E9D40 *)&D_001A4BE0).overlayE80 + 0x3C) = D_L01_00253500 + 0x600;
-    if ((*(G_004E9D40 *)&D_001A4BE0).overlayE80[0x23] != id) {
-        func_L01_00437170((*(G_004E9D40 *)&D_001A4BE0).res25C0, (*(G_004E9D40 *)&D_001A4BE0).overlayE80, id, 0, 12, 1);
+    *(u8 **)((*(HeroExtraLayerState *)&hero_us).overlayE80 + 0x38) = hero_extra_layer_pose_buffers_us;
+    *(u8 **)((*(HeroExtraLayerState *)&hero_us).overlayE80 + 0x3C) = hero_extra_layer_pose_buffers_us + 0x600;
+    if ((*(HeroExtraLayerState *)&hero_us).overlayE80[0x23] != id) {
+        moby_anim_layer_blend_from_pose((*(HeroExtraLayerState *)&hero_us).res25C0, (*(HeroExtraLayerState *)&hero_us).overlayE80, id, 0, 12, 1);
     }
-    func_L01_00436D30((*(G_004E9D40 *)&D_001A4BE0).res25C0, (*(G_004E9D40 *)&D_001A4BE0).overlayE80);
+    moby_anim_layer_update((*(HeroExtraLayerState *)&hero_us).res25C0, (*(HeroExtraLayerState *)&hero_us).overlayE80);
 }
 /* localdecomp:end func_L01_004E5F78 */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_0069C788 */
 typedef struct RulesWidget RulesWidget;
@@ -41,23 +42,23 @@ typedef struct {
     u8 nodes;
 } RulesScreen;
 
-extern s32 func_L39_0067F100(s32);
-extern void func_L39_0068AAB8(void *);
-extern void func_L39_0068A4A8(void *, s32, s32, f32, f32, f32, f32, s32);
-extern void func_L39_00689F00(void *, f32, f32, f32, f32, f32, f32, s32, s32, s32);
+extern s32 mp_menu_slot_push(s32);
+extern void mp_menu_enter(void *);
+extern void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
+extern void mp_menu_highlight_set(void *, f32, f32, f32, f32, f32, f32, s32, s32, s32);
 
 
 /* mp_rules_open: (screen) Screen 13 (extra game options). Show the controls for the game mode.
  * Lock options that the map or clan rules fix. */
-void func_L39_0069C788(RulesScreen *screen)
+void mp_rules_open(RulesScreen *screen)
 {
     s32 i;
     RulesWidget **item;
 
-    func_L39_0067F100(0x2E0000);
-    func_L39_0068AAB8(screen);
-    func_L39_0068A4A8(screen, 0, 8, 0.602f, 0.41927778720855713f, 0.05277779698371887f, 0.45499998f, 0x332299DE);
-    func_L39_00689F00(screen, 1.5f, 1.5f, 0.45499998f, 0.035f, 0.041f, 0.1f, 0, 3, 3);
+    mp_menu_slot_push(0x2E0000);
+    mp_menu_enter(screen);
+    mp_menu_row_bars_set(screen, 0, 8, 0.602f, 0.41927778720855713f, 0.05277779698371887f, 0.45499998f, 0x332299DE);
+    mp_menu_highlight_set(screen, 1.5f, 1.5f, 0.45499998f, 0.035f, 0.041f, 0.1f, 0, 3, 3);
 
     item = screen->items;
     for (i = 11; i >= 0; i--) {

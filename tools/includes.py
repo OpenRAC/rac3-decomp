@@ -7,12 +7,14 @@ A scan, not the preprocessor, and a superset of what it opens:
   `%:` / `??=` spellings of `#` as well);
 - a name counts in every folder the compilers search for it, not only the first that has it: for
   "name" the including file's folder, then `-I include` and `-I .` (tools/check.py's options, from
-  the repository's root); for <name> those two, then the compilers' own folders. A folder without
-  the file counts as "missing", so creating one there (which would change what the preprocessor
-  opens) changes the result. The compilers' own folders (Scanner's SYSTEM, toolchain_dirs()) are
-  every folder of the toolchains given: their files are in the key already, but a header found
-  there is scanned like any other, since its own includes look in `-I include` and `-I .` first
-  (creating include/stddef.h changes what a toolchain's <stddef.h> includes);
+  the repository's root); for <name> those two, then the compilers' own folders. A folder of the
+  project without the file counts as "missing", so creating one there (which would change what the
+  preprocessor opens) changes the result. The compilers' own folders (Scanner's SYSTEM,
+  toolchain_dirs()) are every folder of the toolchains given: the key has every file of them already,
+  so the ones without the file are left out (hundreds of folders, for every header of every source
+  file: 50 GB of paths), but a header found there is scanned like any other, since its own includes
+  look in `-I include` and `-I .` first (creating include/stddef.h changes what a toolchain's
+  <stddef.h> includes);
 - a name counts in every spelling a compiler can open it by (spellings(), resolved by matches()).
   Under wibo (and on Windows) SN's ee-gcc 2.95.3 and Sony's 2.9-ee driver, and SN's assemblers
   (ee-as, as, Ps2EeAs), open a name without regard to case, take `\` as a folder separator and
@@ -116,6 +118,17 @@ class Scanner:
         # per result: every path it looked at (candidates, files found, folders listed), so that a
         # caller can tell later whether any of them changed (tools/c_objects.py's Watch)
         self.inputs = {}
+        self.system_files = {}
+
+    def _in_system(self, parts):
+        """The files of the compilers' own folders that PARTS (spellings()'s) can open."""
+        k = tuple(parts)
+        if k not in self.system_files:
+            self.system_files[k] = sorted({
+                p for d in self.system
+                for p in [os.path.normpath(os.path.join(d, *parts))] + self.matches(d, parts)
+                if os.path.isfile(p)})
+        return self.system_files[k]
 
     def _directives(self, path):
         if path not in self.texts:
@@ -166,9 +179,9 @@ class Scanner:
         return here
 
     def scan(self, texts):
-        """((path, True if it exists, else False), ...) of every file (and missing candidate) the C
-        texts TEXTS (each (text, its folder or None)) can include, transitively, sorted; None when
-        an #include cannot be followed."""
+        """((path, True if it exists, else False), ...) of every file (and candidate missing from the
+        project) the C texts TEXTS (each (text, its folder or None)) can include, transitively,
+        sorted; None when an #include cannot be followed."""
         found = set()
         for text, here in texts:
             found |= includes_of(text, here)
@@ -184,17 +197,22 @@ class Scanner:
                 if forms is None:
                     out = None
                     break
-                if os.path.isabs(name):
+                absolute = os.path.isabs(name)
+                if absolute:
                     tries = [(os.sep, [p for p in name.split("/") if p])]
                 else:
-                    tries = [(d, parts) for d in search_dirs(kind, here, self.root, self.system) for parts in forms]
+                    tries = [(d, parts) for d in search_dirs(kind, here, self.root) for parts in forms]
+                paths = []
                 for d, parts in tries:
-                    for p in [os.path.normpath(os.path.join(d, *parts))] + self.matches(d, parts, looked):
-                        looked.add(p)
-                        if p not in out:
-                            out[p] = os.path.isfile(p)
-                            if out[p]:
-                                todo += [(k, n, os.path.dirname(p)) for k, n in self._directives(p)]
+                    paths += [os.path.normpath(os.path.join(d, *parts))] + self.matches(d, parts, looked)
+                looked.update(paths)
+                if kind != "asm" and not absolute:
+                    paths += [p for parts in forms for p in self._in_system(parts)]
+                for p in paths:
+                    if p not in out:
+                        out[p] = os.path.isfile(p)
+                        if out[p]:
+                            todo += [(k, n, os.path.dirname(p)) for k, n in self._directives(p)]
             self.results[found] = None if out is None else tuple(sorted(out.items()))
             self.inputs[found] = frozenset(looked)
         return self.results[found]

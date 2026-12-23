@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0066FA90 (src/levels/shared/L39_0066FA90.c) */
 /* localdecomp:start func_L39_0066D140 */
@@ -22,11 +23,11 @@ typedef struct {
     B8_0066FA90 c50;
     B8_0066FA90 c58;
     B8_0066FA90 c60;
-} P_0066FA90;
+} MpMatchStateMsg;
 typedef struct {
     u8 p0[0x88];
     s32 arr[8];
-} T20C_0066FA90;
+} MpMatchTeamSlots;
 typedef struct {
     u8 p0[8];
     s32 w8;
@@ -40,7 +41,7 @@ typedef struct {
     B8_0066FA90 c38;
     u8 p40[0x180 - 0x40];
     B16_0066FA90 c180;
-} Q_0066FA90;
+} MpMatchStats;
 typedef struct {
     s32 w0;
     s32 w4;
@@ -48,20 +49,20 @@ typedef struct {
     s32 wC;
     s32 w10;
     u8 p14[4];
-    Q_0066FA90 q;
+    MpMatchStats q;
     u8 p1A8[0x20C - 0x1A8 - 0x0];
-    T20C_0066FA90 *p20C;
+    MpMatchTeamSlots *p20C;
     T210_0066FA90 *p210;
-} S_0066FA90;
-extern S_0066FA90 D_L39_00352A40;
+} MpMatchState;
+extern MpMatchState D_L39_00352A40;
 extern u8 D_001A6624[];
 extern u8 D_001A5F0C[];
-extern void func_L39_0066E440(s32);
+extern void mp_match_finish_us(s32);
 
 /* Applies a received network or save packet by its type byte: 0x81 is ignored, 0x80 sets a global
- * to 0x40, 0x82 copies its blocks into the global state and calls func_L39_0066E440, others copy
+ * to 0x40, 0x82 copies its blocks into the global state and calls `mp_match_finish_us`, others copy
  * the header fields and eight bytes. */
-void func_L39_0066D140(P_0066FA90 *pkt) {
+void mp_match_state_receive_us(MpMatchStateMsg *pkt) {
     s32 i;
     if (pkt->bC == 0x81) {
         return;
@@ -69,7 +70,7 @@ void func_L39_0066D140(P_0066FA90 *pkt) {
     if (pkt->bC == 0x80) {
         D_001A6624[0] = 0x40;
     } else if (pkt->bC == 0x82) {
-        Q_0066FA90 *q = &D_L39_00352A40.q;
+        MpMatchStats *q = &D_L39_00352A40.q;
         q->c0 = pkt->c20;
         q->c180 = pkt->c40;
         q->c20 = pkt->c50;
@@ -78,7 +79,7 @@ void func_L39_0066D140(P_0066FA90 *pkt) {
         D_L39_00352A40.p210->wC = pkt->h10;
         D_L39_00352A40.p210->w8 = pkt->hE;
         D_L39_00352A40.w10 = pkt->w1C;
-        func_L39_0066E440(pkt->b0);
+        mp_match_finish_us(pkt->b0);
     } else {
         D_L39_00352A40.w8 = pkt->bC;
         D_L39_00352A40.wC = pkt->bD;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_10.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L10_00359EA0 (src/levels/10_zeldrin_starport/L10_00359EA0.c) */
 #include "vu0.h"
@@ -17,27 +19,27 @@ __asm__(".extern D_L10_001DD7B0, 4");
 __asm__(".extern D_L10_001DD7B4, 4");
 __asm__(".extern D_L10_001DD7B8, 4");
 __asm__(".extern D_L10_001DD7BC, 4");
-extern s32 D_L10_001DD790;
-extern s32 D_L10_001DD798;
-extern s32 D_L10_001DD79C;
-extern s32 D_L10_001DD7A0;
+extern s32 vent_jet_sprites_per_frame_us;
+extern s32 vent_jet_particle_life_us;
+extern s32 vent_jet_streak_life_us;
+extern s32 vent_jet_color_us;
 extern s32 D_L10_001DD7A4;
-extern s32 D_L10_001DD7A8;
-extern f32 D_L10_001DD7AC;
-extern f32 D_L10_001DD7B0;
-extern f32 D_L10_001DD7B4;
-extern f32 D_L10_001DD7B8;
+extern s32 vent_jet_color_alt_us;
+extern f32 vent_jet_start_size_us;
+extern f32 vent_jet_end_size_us;
+extern f32 vent_jet_spread_us;
+extern f32 vent_jet_speed_us;
 extern f32 D_L10_001DD7BC;
-extern S_359EA0 D_L10_0021EC18;
+extern S_359EA0 particle_texture_lists_zeldrin_us;
 extern void func_0037E2F0(void *, f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_00472438(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
-extern void func_L01_0046CF70(void *, void *, s32, f32);
+extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern void particle_spawn_glare_us(void *, void *, s32, f32);
 
-void func_L10_00358BC0(u8 *m, void *pos, void *c, f32 s) {
+void moby_emit_jet_us(u8 *m, void *pos, void *c, f32 s) {
     V4_359EA0 p;
     V4_359EA0 q;
     s32 t;
@@ -60,28 +62,28 @@ void func_L10_00358BC0(u8 *m, void *pos, void *c, f32 s) {
     } else {
         a = 0x7F;
     }
-    for (i = 0; i < D_L10_001DD790; i++) {
-        func_0037E2F0(&q, D_L10_001DD7B4 * s * 0.5f, D_L10_001DD7B4 * s);
+    for (i = 0; i < vent_jet_sprites_per_frame_us; i++) {
+        func_0037E2F0(&q, vent_jet_spread_us * s * 0.5f, vent_jet_spread_us * s);
         vec_add_ab(&q, &q, c);
-        func_00388830(&q, &q, func_0037E250(D_L10_001DD7B8 * 0.5f * s, D_L10_001DD7B8 * s) * 0.016666668f);
+        func_00388830(&q, &q, func_0037E250(vent_jet_speed_us * 0.5f * s, vent_jet_speed_us * s) * 0.016666668f);
         if (func_0037E1D8(4) != 0) {
-            col = D_L10_001DD7A8;
+            col = vent_jet_color_alt_us;
         } else {
-            col = D_L10_001DD7A0;
+            col = vent_jet_color_us;
         }
         col |= a << 24;
         r = func_0037E208(-2, 2);
-        s0 = D_L10_001DD7AC * s * 210000.0f;
-        s1 = D_L10_001DD7B0 * s * 210000.0f;
-        e = func_L01_00472438(&p, &q, D_L10_001DD798, r, col, D_L10_001DD7A4, 0, s0, s1,
+        s0 = vent_jet_start_size_us * s * 210000.0f;
+        s1 = vent_jet_end_size_us * s * 210000.0f;
+        e = particle_spawn_spinning_sprite(&p, &q, vent_jet_particle_life_us, r, col, D_L10_001DD7A4, 0, s0, s1,
                               func_0037E250(D_L10_001DD7BC * 0.3f, D_L10_001DD7BC));
         if (e != 0) {
-            e[2] = *D_L10_0021EC18.f10;
+            e[2] = *particle_texture_lists_zeldrin_us.f10;
             e[3] = func_0037E1D8(2) ? 0x48 : 0x44;
         }
     }
     if (func_0037E1D8(6) == 0) {
-        func_L01_0046CF70(&p, &q, func_0037E208(D_L10_001DD79C - 5, D_L10_001DD79C), func_0037E250(40.0f, 80.0f) * 0.00027777778f);
+        particle_spawn_glare_us(&p, &q, func_0037E208(vent_jet_streak_life_us - 5, vent_jet_streak_life_us), func_0037E250(40.0f, 80.0f) * 0.00027777778f);
     }
 }
 /* localdecomp:end func_L10_00358BC0 */

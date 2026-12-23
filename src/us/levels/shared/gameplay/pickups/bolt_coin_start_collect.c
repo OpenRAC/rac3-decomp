@@ -1,12 +1,13 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L01_002F8D80 */
 #include "vu0.h"
-s32 func_L01_002F8D80(u8 *m, u8 *target, s32 directed, f32 angle, f32 speed) {
+s32 bolt_coin_start_collect_us(u8 *m, u8 *target, s32 directed, f32 angle, f32 speed) {
     extern f32 func_0037E250(f32, f32);
     extern void func_00388830(void *, void *, f32);
     extern void func_00388758(void *, void *, void *);
     extern void func_003BF2F8(void *, void *, f32);
-    extern void func_L01_00441FB8(void *, s32, s32);
+    extern void moby_set_state(void *, s32, s32);
     vu0_v4 delta, toward;
     u8 *data = *(u8 **)(m + 0x68);
     if (m[0x20] == 4) {
@@ -37,7 +38,7 @@ s32 func_L01_002F8D80(u8 *m, u8 *target, s32 directed, f32 angle, f32 speed) {
     func_00388758(&delta, data + 0x30, &toward);
     func_00388830(data + 0x20, &delta, 1.0f);
     func_003BF2F8(data + 0x20, data + 0x20, 0.209439531f);
-    func_L01_00441FB8(m, 4, -1);
+    moby_set_state(m, 4, -1);
     return 1;
 }
 /* localdecomp:end func_L01_002F8D80 */

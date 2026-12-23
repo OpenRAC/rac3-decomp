@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
 
 /* NTSC-U counterpart of func_L07_003BF158 (src/levels/07_annihilation_nation/L07_003BEAC0.c) */
 typedef int u128_t __attribute__((mode(TI)));
@@ -9,7 +10,7 @@ extern void func_003C26C8(void *);
 
 /* Spawns a moby (class 0x1A9F) linked to the given owner at the given position and rotation, then
  * recursively spawns the next one in the chain until arg5 links exist. Returns the first moby. */
-u8 *func_L07_003BD810(u8 *a0, u8 *a1, u8 *a2, s32 a3, u8 a4, s32 a5, s32 a6) {
+u8 *arena_homing_shot_spawn(u8 *a0, u8 *a1, u8 *a2, s32 a3, u8 a4, s32 a5, s32 a6) {
     u8 *m;
     u8 *d;
     u8 *p10;
@@ -38,7 +39,7 @@ u8 *func_L07_003BD810(u8 *a0, u8 *a1, u8 *a2, s32 a3, u8 a4, s32 a5, s32 a6) {
             m[0x23] = (s32)((1.0f - (f32)a6 / (f32)a5) * 128.0f);
         }
         if (a6 + 1 < a5) {
-            *(u8 **)d = func_L07_003BD810(m, p10, pF0, a3, a4, a5, a6 + 1);
+            *(u8 **)d = arena_homing_shot_spawn(m, p10, pF0, a3, a4, a5, a6 + 1);
         }
         func_003C26C8(m);
     }

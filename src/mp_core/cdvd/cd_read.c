@@ -7,17 +7,17 @@
 extern volatile int mp_cd_normal_lock;
 extern volatile int mp_cd_busy;
 extern volatile int mp_cd_command;
-typedef struct { u8 pad[0x24]; s32 server; } DiscClient_12AEA8;
+typedef struct { u8 pad[0x24]; s32 server; } CdNormalRpcClient;
 extern s32 func_00126280(s32);
 extern volatile s32 mp_cd_normal_lock;
 extern s32 mp_cd_debug;
-extern DiscClient_12AEA8 mp_cd_normal_client;
+extern CdNormalRpcClient mp_cd_normal_client;
 extern void func_001293E0();
 extern s32 sce_sif_call_rpc();
 extern int mp_cd_debug;
 extern int func_00128BF0();
 extern int func_00126280();
-typedef struct DiscRead_0012BA20 {
+typedef struct CdReadRequest {
     s32 firstSector;
     s32 sectors;
     s32 buffer;
@@ -25,9 +25,9 @@ typedef struct DiscRead_0012BA20 {
     u8 pad_f;
     void *edges;
     void *result;
-} DiscRead_0012BA20;
+} CdReadRequest;
 extern volatile s32 mp_cd_read_flags;
-extern DiscRead_0012BA20 mp_cd_read_request;
+extern CdReadRequest mp_cd_read_request;
 extern u8 mp_cd_read_edges[];
 extern s32 mp_cd_read_result;
 extern char mp_cd_read_start_message[];
@@ -41,7 +41,7 @@ s32 mp_sce_cd_read(s32 firstSector, s32 sectors, s32 buffer, u8 *mode)
     extern s32 cd_check_read_ready();
     extern s32 cd_acquire_normal();
     extern void cd_finish_read();
-    DiscRead_0012BA20 *request = &mp_cd_read_request;
+    CdReadRequest *request = &mp_cd_read_request;
     s32 bytes;
 
     if (!(mp_cd_read_flags & 1)) {

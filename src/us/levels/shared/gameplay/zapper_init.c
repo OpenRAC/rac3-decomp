@@ -1,19 +1,21 @@
 #include "common.h"
+#include "names/us/levels/level_05.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L05_003C28C8 (src/levels/shared/L05_003C2618.c) */
 #include "vu0.h"
-extern s32 func_L05_003C0858(u8 *);
+extern s32 zapper_init_us(u8 *);
 
 /* localdecomp:start func_L05_003C0858 */
 extern void func_00388830(void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern void func_L01_0044E358(void *, void *, void *);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L01_00441FB8(u8 *a0, s32 a1, s32 a2);
+extern void matrix_align_to_down(void *, void *, void *);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_set_state(u8 *a0, s32 a1, s32 a2);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern vu0_v4 D_L05_001EA760[];
+extern vu0_v4 collision_hit_point_us[];
 
-s32 func_L05_003C0858(u8 *m) {
+s32 zapper_init_us(u8 *m) {
     u8 *v;
     vu0_v4 a;
     vu0_v4 b;
@@ -30,8 +32,8 @@ s32 func_L05_003C0858(u8 *m) {
         vec_add_ba(&b, &b, m + 0x10);
         vec_add_ba(&a, &a, m + 0x10);
         if (func_003CE740(&b, &a, 0, m, 0) != 0) {
-            *(vu0_q *)(m + 0x10) = *(vu0_q *)&D_L05_001EA760[0];
-            func_L01_0044E358(m + 0xC0, &D_L05_001EA760[2], 0);
+            *(vu0_q *)(m + 0x10) = *(vu0_q *)&collision_hit_point_us[0];
+            matrix_align_to_down(m + 0xC0, &collision_hit_point_us[2], 0);
         }
     }
     f = *(s32 *)(v + 0xA8);
@@ -57,7 +59,7 @@ s32 func_L05_003C0858(u8 *m) {
     if (*(s32 *)(v + 0x2F4) == 0) {
         *(s32 *)(v + 0xA8) = f | 5;
     }
-    func_L01_00458A70(m, 0.0044444445f, 0.083333336f, 0.0069813174f, 0.20943953f);
+    walker_set_params(m, 0.0044444445f, 0.083333336f, 0.0069813174f, 0.20943953f);
     v[0x58] = 0x14;
     v[0x5A] = 0xE;
     if (*(s16 *)(v + 0x34) == 0) {
@@ -67,12 +69,12 @@ s32 func_L05_003C0858(u8 *m) {
     v[0x39] = 1;
     v[0x3E] = 1;
     *(f32 *)(v + 0x40) = 0.75f;
-    func_L01_00441FB8(m, 3, 0);
+    moby_set_state(m, 3, 0);
     if (m[0x43] != 3) {
         func_003BE4F0(m, 3, 0, 0);
     }
     if (*(s32 *)(v + 0x2F0) != -1) {
-        func_L01_00441FB8(m, 1, -1);
+        moby_set_state(m, 1, -1);
     }
     return 0;
 }

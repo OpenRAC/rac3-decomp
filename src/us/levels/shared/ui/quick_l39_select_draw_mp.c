@@ -1,69 +1,71 @@
-/* NTSC-U counterpart of func_L39_00605EF8 (src/levels/shared/L39_00605EF8.c): PAL's C with NTSC-U names (D_001A5810 is at 0x1A5990 on NTSC-U). */
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
+/* NTSC-U counterpart of func_L39_00605EF8 (src/levels/shared/L39_00605EF8.c): PAL's C with NTSC-U names (`hero_attach_mats` is at 0x1A5990 on NTSC-U). */
 #include "common.h"
 
 /* localdecomp:start func_L39_006037F8 */
-typedef struct { s32 w0; u8 pad4[0x14]; s32 id; } R_00605EF8;
-typedef struct { u8 key; } Enc_00605EF8;
-typedef struct { u8 pad[0x478]; s32 w478; u8 pad47C[0x1A41 - 0x47C]; Enc_00605EF8 h1A41; u8 pad1A42[0x10]; Enc_00605EF8 h1A52[0x10]; Enc_00605EF8 h1A62[0x10]; u8 pad1A72[0x2544 - 0x1A72]; s32 idx; } P_00605EF8;
-/* D_L39_0049C950's 0x80-byte record: the f32 at 0x34 is the siblings' (Ent_00522328, Tab_0051F740,
+typedef struct { s32 w0; u8 pad4[0x14]; s32 id; } QuickSelectSlotMp;
+typedef struct { u8 key; } ScrambledValueKeyMp;
+typedef struct { u8 pad[0x478]; s32 w478; u8 pad47C[0x1A41 - 0x47C]; ScrambledValueKeyMp h1A41; u8 pad1A42[0x10]; ScrambledValueKeyMp h1A52[0x10]; ScrambledValueKeyMp h1A62[0x10]; u8 pad1A72[0x2544 - 0x1A72]; s32 idx; } QuickSelectHeroMp;
+/* `mp_weapon_table_us`'s 0x80-byte record: the f32 at 0x34 is the siblings' (Ent_00522328, Tab_0051F740,
  * Ent_0051E370), so the record is 4-aligned; expr.c then keeps the h1E offset in the load
  * (`lh 0x1e(reg)` as retail) instead of folding it into the table address (-0x3752). */
-typedef struct { u8 pad0[8]; u8 b8; u8 pad9[0x15]; s16 h1E; u8 pad20[1]; s8 b21; u8 pad22[0x34 - 0x22]; f32 f34; u8 pad38[0x80 - 0x38]; } E_00605EF8;
-typedef union { u8 b[8]; u32 w[2]; u16 h[4]; } Buf_00605EF8;
-typedef struct { u8 d[0x30]; } W30_00605EF8;
-typedef struct { u8 d[0x3C]; } W3C_00605EF8;
-typedef struct { u8 d[0x88]; } W88_00605EF8;
+typedef struct { u8 pad0[8]; u8 b8; u8 pad9[0x15]; s16 h1E; u8 pad20[1]; s8 b21; u8 pad22[0x34 - 0x22]; f32 f34; u8 pad38[0x80 - 0x38]; } MpWeaponTableEntry;
+typedef union { u8 b[8]; u32 w[2]; u16 h[4]; } ScrambleBufferMp;
+typedef struct { u8 d[0x30]; } SpriteWidgetBlockMp;
+typedef struct { u8 d[0x3C]; } Widget3dBlockMp;
+typedef struct { u8 d[0x88]; } TweenBlockMp;
 typedef struct {
     u8 limit[0xD0];
     u8 ammoIcon[0x40];
     u8 selectedIcon[0x134];
     u8 background[0x3C];
     u8 alphaSource[0x3C];
-    W3C_00605EF8 slotColors[8];
+    Widget3dBlockMp slotColors[8];
     u8 pad49C[0x5C8 - 0x49C];
-    W30_00605EF8 w5C8;
-    W30_00605EF8 w5F8;
+    SpriteWidgetBlockMp w5C8;
+    SpriteWidgetBlockMp w5F8;
     u8 prompt[0x3C];
-    W30_00605EF8 slots[8];
+    SpriteWidgetBlockMp slots[8];
     u8 pad7E4[4];
-    W88_00605EF8 hide[6];
+    TweenBlockMp hide[6];
     u8 padB18[0xB38 - 0xB18];
     s32 hideTimer;
     s32 hidden;
     u8 selectionMode;
     u8 padB41[3];
     s32 selected;
-} H_00605EF8;
-extern E_00605EF8 D_L39_0049C950[];
-typedef struct { u8 pad[0xA4]; u8 bA4[4]; } G_00605EF8;
-extern G_00605EF8 D_001A5990;
-extern u8 D_L39_0049C400[];
-extern u8 D_L39_00483AC0[];
-extern u8 *D_L39_00242BD0;
+} QuickSelectPanelMp;
+extern MpWeaponTableEntry mp_weapon_table_us[];
+typedef struct { u8 pad[0xA4]; u8 bA4[4]; } MpPlayerFlagBytes;
+extern MpPlayerFlagBytes mp_player_settings_us;
+extern u8 hero_weapon_kills_decode_table_us[];
+extern u8 hero_weapon_bits_decode_table_us[];
+extern u8 *mp_hud_gui_us;
 __asm__(".extern D_L39_00242BD0, 16");
-extern s32 *func_L39_005FE930(void *);
-extern void func_L39_005FFAA8(s32, s32, u32 *, u32 *, u32 *);
-extern s32 func_L39_00646268(P_00605EF8 *, s32);
+extern s32 *widget_get_color_mp(void *);
+extern void item_entry_colors_mp(s32, s32, u32 *, u32 *, u32 *);
+extern s32 hero_weapon_upgraded_mp(QuickSelectHeroMp *, s32);
 extern void func_003A5958(void *, s32);
 extern void func_003A63E0(void *, s32, s32);
 extern void func_003A5F88(void *, s32, s32);
 extern void func_003A6638(void *, s32);
 extern void func_003A6640(void *, s32);
-extern void func_L01_004CB6E0(void *);
+extern void hud_anim_rewind(void *);
 extern void func_003A7FE8(void *, s32);
-extern void func_L01_004CB7D8(void *, s32);
-extern u8 *func_L01_004CE910(u8 *, s32);
+extern void hud_anim_update(void *, s32);
+extern u8 *quick_select_player_block(u8 *, s32);
 
-/* FAKEMATCH: asm body: whole function (coordinator-approved last resort, as func_L01_004CD1D0). The C version
+/* FAKEMATCH: asm body: whole function (coordinator-approved last resort, as `quick_select_update`). The C version
  * under #if 0 is at 18 diffs: the colour constant's hoisted lw/ori/sw before the w5F8 call (retail schedules
  * it before the jal, with the sw in the delay slot) and the reload registers of hi = slotWord >> 24 and the
  * 0x1C stride ($v1/$a1 in retail, $a1/$a2 in ours) could not be reached from C. Body = retail instructions
  * with symbol names; the four short-loop branches stay raw .words so ee-as can't pad them. */
 #if 0 /* C version (18 diffs) */
-extern P_00605EF8 *func_L39_006197C0(s32);
-extern R_00605EF8 **D_L39_0024BE48[] __attribute__((section(".sdata")));
-static __inline__ s16 DecB_00605EF8(Enc_00605EF8 *e) {
-    Buf_00605EF8 buf;
+extern QuickSelectHeroMp *hero_local_get(s32);
+extern QuickSelectSlotMp **mp_quick_select_slot_pages_us[] __attribute__((section(".sdata")));
+static __inline__ s16 DecB_00605EF8(ScrambledValueKeyMp *e) {
+    ScrambleBufferMp buf;
     u8 *q = &e->key;
     u32 a;
     u32 b;
@@ -82,7 +84,7 @@ static __inline__ s16 DecB_00605EF8(Enc_00605EF8 *e) {
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
         s32 j = m + ((k + i) & 7) * 129;
-        *d++ = D_L39_0049C400[j];
+        *d++ = hero_weapon_kills_decode_table_us[j];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -91,8 +93,8 @@ static __inline__ s16 DecB_00605EF8(Enc_00605EF8 *e) {
     return buf.h[2];
 }
 
-static __inline__ s16 Dec2_00605EF8(Enc_00605EF8 *e) {
-    Buf_00605EF8 buf;
+static __inline__ s16 Dec2_00605EF8(ScrambledValueKeyMp *e) {
+    ScrambleBufferMp buf;
     u8 *q = &e->key;
     u32 a;
     u32 b;
@@ -111,7 +113,7 @@ static __inline__ s16 Dec2_00605EF8(Enc_00605EF8 *e) {
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
         s32 j = ((k + i) & 7) * 209 + m;
-        *d++ = D_L39_00483AC0[j];
+        *d++ = hero_weapon_bits_decode_table_us[j];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -121,8 +123,8 @@ static __inline__ s16 Dec2_00605EF8(Enc_00605EF8 *e) {
 }
 
 /* Dec2_00605EF8 with its loop setup in an asm body (FAKEMATCH), used for the h1A41 decode only. */
-static __inline__ s16 Dec3_00605EF8(Enc_00605EF8 *e) {
-    Buf_00605EF8 buf;
+static __inline__ s16 Dec3_00605EF8(ScrambledValueKeyMp *e) {
+    ScrambleBufferMp buf;
     u8 *q = &e->key;
     u32 a;
     u32 b;
@@ -144,7 +146,7 @@ static __inline__ s16 Dec3_00605EF8(Enc_00605EF8 *e) {
                          : "=r"(i), "=r"(c), "=r"(m), "=r"(k), "+r"(n) : "r"(q));
         do {
             s32 j = ((k + i) & 7) * c + m;
-            *d++ = D_L39_00483AC0[j];
+            *d++ = hero_weapon_bits_decode_table_us[j];
             i += 3;
         } while (i < 24);
     }
@@ -155,8 +157,8 @@ static __inline__ s16 Dec3_00605EF8(Enc_00605EF8 *e) {
     return buf.h[2];
 }
 
-void func_L39_006037F8(H_00605EF8 *self, s32 pl) {
-    P_00605EF8 *p;
+void quick_select_panel_update_mp_us(QuickSelectPanelMp *self, s32 pl) {
+    QuickSelectHeroMp *p;
     s32 i;
     s32 prev;
     u32 c0, c1, c2;
@@ -164,12 +166,12 @@ void func_L39_006037F8(H_00605EF8 *self, s32 pl) {
     u32 limit;
     u32 slotAlpha;
     s32 sel;
-    E_00605EF8 *e;
-    W3C_00605EF8 *widget;
+    MpWeaponTableEntry *e;
+    Widget3dBlockMp *widget;
 
-    p = func_L39_006197C0(pl);
-    if (D_L39_0024BE48[pl] != 0 && p != 0) {
-        if (D_001A5990.bA4[p->idx] == 0) {
+    p = hero_local_get(pl);
+    if (mp_quick_select_slot_pages_us[pl] != 0 && p != 0) {
+        if (mp_player_settings_us.bA4[p->idx] == 0) {
             func_003A5958(&self->w5C8, 1);
             func_003A5958(&self->w5F8, 0);
         } else {
@@ -177,31 +179,31 @@ void func_L39_006037F8(H_00605EF8 *self, s32 pl) {
             func_003A5958(&self->w5F8, 1);
         }
         for (i = 0; i < 8; i++) {
-            if ((*D_L39_0024BE48[pl])[i].w0 == 0) {
+            if ((*mp_quick_select_slot_pages_us[pl])[i].w0 == 0) {
                 func_003A5958(&self->slots[i], 0);
             } else {
                 func_003A5958(&self->slots[i], 1);
-                func_003A63E0(&self->slots[i], (*D_L39_0024BE48[pl])[i].w0, 0);
+                func_003A63E0(&self->slots[i], (*mp_quick_select_slot_pages_us[pl])[i].w0, 0);
             }
-            func_003A5958((W3C_00605EF8 *)func_L01_004CE910(D_L39_00242BD0 + 0x1FCA8, pl) + i, 0);
-            if ((*D_L39_0024BE48[pl])[i].id > 0) {
+            func_003A5958((Widget3dBlockMp *)quick_select_player_block(mp_hud_gui_us + 0x1FCA8, pl) + i, 0);
+            if ((*mp_quick_select_slot_pages_us[pl])[i].id > 0) {
                 u32 x = 0, y = 0, color = 0;
-                func_L39_005FFAA8(pl, (*D_L39_0024BE48[pl])[i].id, &x, &y, &color);
+                item_entry_colors_mp(pl, (*mp_quick_select_slot_pages_us[pl])[i].id, &x, &y, &color);
                 {
-                    s32 *c = func_L39_005FE930(&self->slots[i]);
+                    s32 *c = widget_get_color_mp(&self->slots[i]);
                     *c = (*c & 0xFF000000) | (color & 0xFFFFFF);
                 }
-                widget = (W3C_00605EF8 *)func_L01_004CE910(D_L39_00242BD0 + 0x1FCA8, pl) + i;
+                widget = (Widget3dBlockMp *)quick_select_player_block(mp_hud_gui_us + 0x1FCA8, pl) + i;
                 func_003A5958(widget, 1);
                 func_003A5F88(widget, x, y);
                 func_003A6638(widget, 100);
                 func_003A6640(widget, 100);
                 /* FAKEMATCH: statement-expression pin of the table address to $a0, so local-alloc keeps
                  * the lui in $a2 and the addiu in $a0 as retail. */
-                if (({ register E_00605EF8 *t __asm__("$4") = D_L39_0049C950; t; })[(*D_L39_0024BE48[pl])[i].id].b8 != 0) {
+                if (({ register MpWeaponTableEntry *t __asm__("$4") = mp_weapon_table_us; t; })[(*mp_quick_select_slot_pages_us[pl])[i].id].b8 != 0) {
                     s16 v;
                     func_003A6638(widget, 5);
-                    v = DecB_00605EF8(&p->h1A62[(*D_L39_0024BE48[pl])[i].id]);
+                    v = DecB_00605EF8(&p->h1A62[(*mp_quick_select_slot_pages_us[pl])[i].id]);
                     if (v >= 4) {
                         v = 3;
                     }
@@ -214,10 +216,10 @@ void func_L39_006037F8(H_00605EF8 *self, s32 pl) {
     /* FAKEMATCH: asm barrier adds two refs to pl, so global allocates pl before loop 2's pd and k's
      * neighbours: pl gets $s7 and pd $fp, as retail. */
     __asm__("" : "+r"(pl));
-    if (func_L39_00646268(p, sel) != 0) {
-        e = &D_L39_0049C950[D_L39_0049C950[sel].b21];
+    if (hero_weapon_upgraded_mp(p, sel) != 0) {
+        e = &mp_weapon_table_us[mp_weapon_table_us[sel].b21];
     } else {
-        e = &D_L39_0049C950[sel];
+        e = &mp_weapon_table_us[sel];
     }
     if (e->h1E == 0) {
         sel = 0;
@@ -228,14 +230,14 @@ void func_L39_006037F8(H_00605EF8 *self, s32 pl) {
     c0 = 0;
     c1 = 0;
     c2 = 0;
-    func_L39_005FFAA8(pl, sel, &c0, &c1, &c2);
-    *func_L39_005FE930(self->selectedIcon) = c2;
-    func_L01_004CB7D8(&self->hide[0], 1);
-    func_L01_004CB7D8(&self->hide[1], 1);
-    func_L01_004CB7D8(&self->hide[2], 1);
-    func_L01_004CB7D8(&self->hide[3], 1);
-    func_L01_004CB7D8(&self->hide[4], 1);
-    w = *func_L39_005FE930(&self->slots[0]);
+    item_entry_colors_mp(pl, sel, &c0, &c1, &c2);
+    *widget_get_color_mp(self->selectedIcon) = c2;
+    hud_anim_update(&self->hide[0], 1);
+    hud_anim_update(&self->hide[1], 1);
+    hud_anim_update(&self->hide[2], 1);
+    hud_anim_update(&self->hide[3], 1);
+    hud_anim_update(&self->hide[4], 1);
+    w = *widget_get_color_mp(&self->slots[0]);
     slotAlpha = (w >> 24) << 24;
     {
     s32 j;
@@ -243,7 +245,7 @@ void func_L39_006037F8(H_00605EF8 *self, s32 pl) {
     register u32 la __asm__("$20") = slotAlpha;
     for (j = 1; j < 8; j++) {
         {
-            s32 *c = func_L39_005FE930(&self->slots[j]);
+            s32 *c = widget_get_color_mp(&self->slots[j]);
             *c = (*c & 0xFFFFFF) | la;
         }
     }
@@ -320,24 +322,24 @@ void func_L39_006037F8(H_00605EF8 *self, s32 pl) {
      * k and the 0x5C8 pointer $s6, as retail. */
     __asm__("" : "+r"(slotAlpha));
     {
-        s32 *c = func_L39_005FE930(&self->w5C8);
+        s32 *c = widget_get_color_mp(&self->w5C8);
         *c = (*c & 0xFFFFFF) | slotAlpha;
     }
     {
-        W30_00605EF8 *a = &self->w5F8;
+        SpriteWidgetBlockMp *a = &self->w5F8;
         s32 *c;
         /* FAKEMATCH: asm barrier on the w5F8 argument; sched1 then orders the 0x5C8 store and the
          * pd address as retail. */
         __asm__("" : "+r"(a));
-        c = func_L39_005FE930(a);
+        c = widget_get_color_mp(a);
         *c = (*c & 0xFFFFFF) | slotAlpha;
     }
-    func_L01_004CB7D8(&self->hide[5], 1);
-    slotWord = *func_L39_005FE930(&self->slotColors[0]) & 0xFF000000;
+    hud_anim_update(&self->hide[5], 1);
+    slotWord = *widget_get_color_mp(&self->slotColors[0]) & 0xFF000000;
     {
     s32 k;
-    R_00605EF8 ***pd = &D_L39_0024BE48[pl];
-    R_00605EF8 **t;
+    QuickSelectSlotMp ***pd = &mp_quick_select_slot_pages_us[pl];
+    QuickSelectSlotMp **t;
     for (k = 0; k < 8; k++) {
         {
             /* FAKEMATCH: asm body: retail code for prev = (k - 1 < 0) ? 7 : k - 1 (slt with -1 in $v0, 7 in $v1, movz)
@@ -348,62 +350,62 @@ void func_L39_006037F8(H_00605EF8 *self, s32 pl) {
             __asm__("" : "+r"(pl), "+r"(prev));
         }
         if (t != 0 && (*t)[k].w0 != 0) {
-            P_00605EF8 *pp;
+            QuickSelectHeroMp *pp;
             s32 id;
             s32 f;
-            pp = func_L39_006197C0(pl);
+            pp = hero_local_get(pl);
             f = 0;
             id = (**pd)[k].id;
             /* re-reads the slot id at each use instead of the local id, as retail does (permuter, 116 -> 112) */
-            /* FAKEMATCH: matching-operand tie builds D_L39_0049C950 in $a2 (retail `lui $a2; addiu $a2`). */
-            if (id > 0 && ({ register E_00605EF8 *v __asm__("$6"); __asm__("" : "=r"(v) : "0"(D_L39_0049C950)); v; })[(**pd)[k].id].b8 != 0) {
+            /* FAKEMATCH: matching-operand tie builds `mp_weapon_table_us` in $a2 (retail `lui $a2; addiu $a2`). */
+            if (id > 0 && ({ register MpWeaponTableEntry *v __asm__("$6"); __asm__("" : "=r"(v) : "0"(mp_weapon_table_us)); v; })[(**pd)[k].id].b8 != 0) {
                 f = 1;
             }
             if (f) {
-                if (Dec2_00605EF8(&pp->h1A52[(**pd)[k].id]) == 0 && D_L39_0049C950[(**pd)[k].id].h1E != 0) {
-                    *func_L39_005FE930(&self->slotColors[prev]) = 0x70202080;
+                if (Dec2_00605EF8(&pp->h1A52[(**pd)[k].id]) == 0 && mp_weapon_table_us[(**pd)[k].id].h1E != 0) {
+                    *widget_get_color_mp(&self->slotColors[prev]) = 0x70202080;
                 } else {
-                    *func_L39_005FE930(&self->slotColors[prev]) = 0x331465B7;
+                    *widget_get_color_mp(&self->slotColors[prev]) = 0x331465B7;
                 }
                 Dec3_00605EF8(&pp->h1A41);
             } else {
-                *func_L39_005FE930(&self->slotColors[prev]) = 0x331465B7;
+                *widget_get_color_mp(&self->slotColors[prev]) = 0x331465B7;
             }
         }
         {
-            s32 *c = func_L39_005FE930(&self->slotColors[prev]);
+            s32 *c = widget_get_color_mp(&self->slotColors[prev]);
             *c = (*c & 0xFFFFFF) | ((slotWord >> 24) << 24);
         }
     }
     }
     {
-        s32 *c = func_L39_005FE930(self->background);
+        s32 *c = widget_get_color_mp(self->background);
         *c = (*c & 0xFFFFFF) | ((slotWord >> 24) << 24);
     }
     {
-        u32 promptAlpha = *func_L39_005FE930(self->alphaSource) & 0xFF000000;
+        u32 promptAlpha = *widget_get_color_mp(self->alphaSource) & 0xFF000000;
         {
-            s32 *c = func_L39_005FE930(self->prompt);
+            s32 *c = widget_get_color_mp(self->prompt);
             *c = (*c & 0xFFFFFF) | promptAlpha;
         }
     }
     {
         u32 alpha, alpha2;
-        alpha = *func_L39_005FE930(self->ammoIcon) & 0xFF000000;
-        alpha2 = *func_L39_005FE930(self->selectedIcon) & 0xFF000000;
-        limit = *func_L39_005FE930(self) & 0xFF000000;
+        alpha = *widget_get_color_mp(self->ammoIcon) & 0xFF000000;
+        alpha2 = *widget_get_color_mp(self->selectedIcon) & 0xFF000000;
+        limit = *widget_get_color_mp(self) & 0xFF000000;
         if (limit < alpha) {
             alpha = limit;
         }
         {
-            s32 *c = func_L39_005FE930(self->ammoIcon);
+            s32 *c = widget_get_color_mp(self->ammoIcon);
             if (limit < alpha2) {
                 alpha2 = limit;
             }
             *c = (*c & 0xFFFFFF) | alpha;
         }
         {
-            s32 *c = func_L39_005FE930(self->selectedIcon);
+            s32 *c = widget_get_color_mp(self->selectedIcon);
             *c = (*c & 0xFFFFFF) | alpha2;
         }
     }
@@ -416,12 +418,12 @@ void func_L39_006037F8(H_00605EF8 *self, s32 pl) {
         func_003A7FE8(&self->hide[3], -1);
         func_003A7FE8(&self->hide[4], -1);
         func_003A7FE8(&self->hide[5], -1);
-        func_L01_004CB6E0(&self->hide[0]);
-        func_L01_004CB6E0(&self->hide[1]);
-        func_L01_004CB6E0(&self->hide[2]);
-        func_L01_004CB6E0(&self->hide[3]);
-        func_L01_004CB6E0(&self->hide[4]);
-        func_L01_004CB6E0(&self->hide[5]);
+        hud_anim_rewind(&self->hide[0]);
+        hud_anim_rewind(&self->hide[1]);
+        hud_anim_rewind(&self->hide[2]);
+        hud_anim_rewind(&self->hide[3]);
+        hud_anim_rewind(&self->hide[4]);
+        hud_anim_rewind(&self->hide[5]);
     }
     }
     /* FAKEMATCH: 72 dead sets of $v0 (deleted by flow after gcse). They raise gcse's max_cuid to fit a

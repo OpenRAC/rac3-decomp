@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0066E378 (src/levels/shared/L39_0066E378.c) */
 /* localdecomp:start func_L39_0066BA58 */
@@ -28,24 +30,24 @@ extern f32 func_00388770(void *);
 extern void func_0037E4B8(void *, f32, f32, f32);
 /* the spawn call: ABI-identical to the callee's (.., s32, u32, f32, f32); with the colour last the
    colour load is scheduled after the float arguments, as in retail */
-extern u8 *func_L07_003C9438(void *, void *, void *, s32, void *, s32, f32, f32, u32);
-extern void func_L39_005FBF00(void *, void *, void *, void *, void *, f32, f32, f32, f32);
+extern u8 *laser_bolt_spawn(void *, void *, void *, s32, void *, s32, f32, f32, u32);
+extern void throw_velocity_solve_mp(void *, void *, void *, void *, void *, f32, f32, f32, f32);
 extern u8 *func_L39_0054CB98(s32, void *, void *, s32, s32, s32);
-extern s32 func_L39_005F0CE0(s32, s32, void *);
-extern u8 *func_L39_0061B038(void *);
-extern u8 *func_L39_00665D48(void *);
-extern void func_L39_00544EB0(void *, void *, s32);
-extern void func_L39_00544D38(void *, void *, s32);
-extern void func_L39_0052C920(void *, void *, s32, s32, s32, s32);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern u8 *moby_get_guber(void *);
+extern u8 *vehicle_find_by_moby(void *);
+extern void hover_vehicle_fire_missile(void *, void *, s32);
+extern void hover_vehicle_drop_bomb(void *, void *, s32);
+extern void vehicle_type2_shot_replay(void *, void *, s32, s32, s32, s32);
 extern V_0066E378 D_L39_0024AD00_0066BA58[] __attribute__((section(".sdata")));
 extern f32 D_L39_0024ACE4_0066BA58;
 extern f32 D_L39_0024ACEC_0066BA58;
 extern s32 D_L39_0024ACF0_0066BA58;
 extern s32 D_L39_0024ACF4_0066BA58;
-extern f32 D_L39_0024AC4C;
+extern f32 vehicle_type0_shot_lead_us;
 __asm__(".extern D_L39_0024AC4C, 4");
 
-void func_L39_0066BA58(void *a0, u8 *moby, u8 *target) {
+void shot_event_replay(void *a0, u8 *moby, u8 *target) {
     V_0066E378 tgt;
     V_0066E378 v10;
     V_0066E378 out;
@@ -82,10 +84,10 @@ void func_L39_0066BA58(void *a0, u8 *moby, u8 *target) {
         mo.pos = *(V_0066E378 *)(moby + 0x10);
         tgt = mat.r[3];
         mo.mat = mat;
-        func_L39_005FBF00(0, &out, &tgt, &mo, &mo, 0.0f, 0.0f, 0.78333336f, 0.0055555557f);
+        throw_velocity_solve_mp(0, &out, &tgt, &mo, &mo, 0.0f, 0.0f, 0.78333336f, 0.0055555557f);
         *(u8 **)(moby + 0x28) = func_L39_0054CB98(*(s32 *)(*(u8 **)(p + 0x2528) + 0x2D0), &tgt, &out,
                                                   *(s32 *)(moby + 0x58), *(s32 *)(p + 0x2524), (s32)p);
-        func_L39_005F0CE0(0, 0, list);
+        moby_play_sound_mp(0, 0, list);
         break;
     }
     case 6: {
@@ -117,7 +119,7 @@ void func_L39_0066BA58(void *a0, u8 *moby, u8 *target) {
             vec_sub_ab(&v40, &v190, &v30);
             len = func_00388770(&v40);
             qzero(&v1A0);
-            t = func_L39_0061B038(target);
+            t = moby_get_guber(target);
             x = 0;
             if (t != 0 && !(t[3] & 0xF)) {
                 x = t;
@@ -125,13 +127,13 @@ void func_L39_0066BA58(void *a0, u8 *moby, u8 *target) {
             if (x != 0) {
                 v1A0 = *(V_0066E378 *)(x + 0x140);
             } else if (*(s16 *)(target + 0xAA) == 0x107C) {
-                v1A0 = *(V_0066E378 *)(func_L39_00665D48(target) + 0x270);
+                v1A0 = *(V_0066E378 *)(vehicle_find_by_moby(target) + 0x270);
             }
             if (0.0f < len) {
-                func_003886E8(&v1A0, &v1A0, D_L39_0024AC4C / len);
+                func_003886E8(&v1A0, &v1A0, vehicle_type0_shot_lead_us / len);
                 func_003886E8(&v40, &v40, (*(f32 *)(*(u8 **)(p + 0x2528) + 0x310) + 1.5000001f) / len);
             } else {
-                func_003886E8(&v1A0, &v1A0, D_L39_0024AC4C);
+                func_003886E8(&v1A0, &v1A0, vehicle_type0_shot_lead_us);
                 func_003886E8(&v40, &v40, *(f32 *)(*(u8 **)(p + 0x2528) + 0x310) + 1.5000001f);
             }
             vec_add_ab(&v40, &v40, &v1A0);
@@ -141,8 +143,8 @@ void func_L39_0066BA58(void *a0, u8 *moby, u8 *target) {
 
             func_0037E4B8(&v40, *(f32 *)(h + 0x310) + 1.5000001f, *(f32 *)(m + 0xF8), -(*(f32 *)(m + 0xF4) + 0.03f));
         }
-        func_L39_005F0CE0(3, 0, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0));
-        r = func_L07_003C9438(&v30, &v40, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0), 1, &flags, id,
+        moby_play_sound_mp(3, 0, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0));
+        r = laser_bolt_spawn(&v30, &v40, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0), 1, &flags, id,
                               4.0f, D_L39_0024ACE4_0066BA58, *(u32 *)(moby + 0x58));
         *(u8 **)(moby + 0x28) = r;
         if (r != 0) {
@@ -183,7 +185,7 @@ void func_L39_0066BA58(void *a0, u8 *moby, u8 *target) {
             vec_sub_ab(&v40, &v190, &v30);
             len = func_00388770(&v40);
             qzero(&v1A0);
-            t = func_L39_0061B038(target);
+            t = moby_get_guber(target);
             x = 0;
             if (t != 0 && !(t[3] & 0xF)) {
                 x = t;
@@ -191,21 +193,21 @@ void func_L39_0066BA58(void *a0, u8 *moby, u8 *target) {
             if (x != 0) {
                 v1A0 = *(V_0066E378 *)(x + 0x140);
             } else if (*(s16 *)(target + 0xAA) == 0x107C) {
-                v1A0 = *(V_0066E378 *)(func_L39_00665D48(target) + 0x270);
+                v1A0 = *(V_0066E378 *)(vehicle_find_by_moby(target) + 0x270);
             }
             if (0.0f < len) {
-                func_003886E8(&v1A0, &v1A0, D_L39_0024AC4C / len);
+                func_003886E8(&v1A0, &v1A0, vehicle_type0_shot_lead_us / len);
                 func_003886E8(&v40, &v40, (*(f32 *)(*(u8 **)(p + 0x2528) + 0x310) + 1.5000001f) / len);
             } else {
-                func_003886E8(&v1A0, &v1A0, D_L39_0024AC4C);
+                func_003886E8(&v1A0, &v1A0, vehicle_type0_shot_lead_us);
                 func_003886E8(&v40, &v40, *(f32 *)(*(u8 **)(p + 0x2528) + 0x310) + 1.5000001f);
             }
             vec_add_ab(&v40, &v40, &v1A0);
         } else {
             v40 = *(V_0066E378 *)(moby + 0x10);
         }
-        func_L39_005F0CE0(3, 0, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0));
-        r = func_L07_003C9438(&v30, &v40, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0), 1, &flags, id,
+        moby_play_sound_mp(3, 0, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0));
+        r = laser_bolt_spawn(&v30, &v40, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0), 1, &flags, id,
                               4.0f, D_L39_0024ACEC_0066BA58, *(u32 *)(moby + 0x58));
         *(u8 **)(moby + 0x28) = r;
         if (r != 0) {
@@ -220,18 +222,18 @@ void func_L39_0066BA58(void *a0, u8 *moby, u8 *target) {
     }
     case 8:
         if (*(u8 **)(p + 0x2528) != 0) {
-            func_L39_00544EB0(*(void **)(*(u8 **)(p + 0x2528) + 0x2D0), moby + 0x10, *(s32 *)(moby + 0x58));
+            hover_vehicle_fire_missile(*(void **)(*(u8 **)(p + 0x2528) + 0x2D0), moby + 0x10, *(s32 *)(moby + 0x58));
         }
         break;
     case 9:
         if (*(u8 **)(p + 0x2528) != 0) {
-            func_L39_00544D38(*(void **)(*(u8 **)(p + 0x2528) + 0x2D0), moby + 0x10, *(s32 *)(moby + 0x58));
+            hover_vehicle_drop_bomb(*(void **)(*(u8 **)(p + 0x2528) + 0x2D0), moby + 0x10, *(s32 *)(moby + 0x58));
         }
         break;
     case 10:
     case 11:
         if (*(u8 **)(p + 0x2528) != 0) {
-            func_L39_0052C920(*(void **)(*(u8 **)(p + 0x2528) + 0x2D0), moby + 0x10, *(s32 *)(moby + 0x58),
+            vehicle_type2_shot_replay(*(void **)(*(u8 **)(p + 0x2528) + 0x2D0), moby + 0x10, *(s32 *)(moby + 0x58),
                               (s16)*(u16 *)(moby + 0x34), *(s32 *)(p + 0x2548), *(s32 *)p);
         }
         break;

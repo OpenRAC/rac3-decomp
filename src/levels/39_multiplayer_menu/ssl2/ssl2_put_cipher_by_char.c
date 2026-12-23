@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004C1EE0 */
 /* OpenSSL 0.9.6 ssl2_put_cipher_by_char (s2_lib.c) */
@@ -6,11 +7,11 @@ typedef struct {
     s32 valid;
     const char *name;
     long id;
-} CIPHER_004C1EE0;
+} SslCipher;
 
 /* ssl2_put_cipher_by_char: Encode cipher into three bytes at out. Return 3 or zero for a
  * non-SSLv2 ID. */
-s32 func_L39_004C1EE0(CIPHER_004C1EE0 *cipher, u8 *out) {
+s32 ssl2_put_cipher_by_char(SslCipher *cipher, u8 *out) {
     long id;
 
     if (out != 0) {
@@ -26,7 +27,7 @@ s32 func_L39_004C1EE0(CIPHER_004C1EE0 *cipher, u8 *out) {
 
 /* localdecomp:start func_L39_004C1F30 */
 /* ssl2_shutdown: Mark both shutdown directions complete on ssl and return 1. */
-s32 func_L39_004C1F30(s32 *ssl) {
+s32 ssl2_shutdown(s32 *ssl) {
     ssl[11] = 3;
     return 1;
 }

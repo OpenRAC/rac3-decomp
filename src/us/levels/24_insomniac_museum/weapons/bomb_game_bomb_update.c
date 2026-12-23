@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L24_003B8278 (src/levels/24_insomniac_museum/L24_003B8278.c) */
 typedef int u128_t __attribute__((mode(TI)));
-extern s32 func_L01_00444358(void *, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern s32 damage_queue_get(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern s32 func_L01_0032FE90_003B6680(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
@@ -12,27 +14,27 @@ extern s32 func_L01_0032FE90_003B6680(u8 *, s32, s32, s32, s32, s32, s32, s32, f
 
 typedef struct { s32 a; s32 b; } __attribute__((aligned(8))) V2_003B8278;
 
-extern f32 D_L24_001DD5B8;
+extern f32 bomb_game_grid_cell_size_us;
 __asm__(".extern D_L24_001DD5B8, 16");
 extern u8 *D_L24_0021EFD8_003B6680[];
 extern u8 D_L24_001D66B0_003B6680;
 extern f32 func_00388800(void *, void *);
-extern void func_L01_00438908(void *, s32, s32, s32);
-extern s32 func_L01_00444358(void *, s32, s32);
+extern void moby_set_colour(void *, s32, s32, s32);
+extern s32 damage_queue_get(void *, s32, s32);
 extern s32 func_L01_0032FE90_003B6680(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern s32 func_00388398(void *);
 extern void func_003BD360(void *);
 extern void func_003886E8(void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern void func_L24_003B6C70(void *, void *, void *, s32, s32, s32, s32, f32, f32);
+extern void coll_line_damage_skip_hero(void *, void *, void *, s32, s32, s32, s32, f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern void func_003886C0(void *, void *, void *, f32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L24_003B6680(u8 *a0) {
+void bomb_game_bomb_update_us(u8 *a0) {
     u8 *p = *(u8 **)(a0 + 0x68);
     u8 *q;
     u8 **r;
@@ -42,7 +44,7 @@ void func_L24_003B6680(u8 *a0) {
     switch (a0[0x20]) {
     case 2:
         if (*(u8 **)(a0 + 0xB8) != 0) {
-            if (func_00388800(a0 + 0x10, *(u8 **)(a0 + 0xB8) + 0x10) >= D_L24_001DD5B8) {
+            if (func_00388800(a0 + 0x10, *(u8 **)(a0 + 0xB8) + 0x10) >= bomb_game_grid_cell_size_us) {
                 *(s32 *)(a0 + 0x98) = *(s32 *)(*(u8 **)(a0 + 0x24) + 0x10);
             }
         }
@@ -54,11 +56,11 @@ void func_L24_003B6680(u8 *a0) {
         }
         t = a0[0xBC];
         if (t % 60 >= 41 || t < 15) {
-            func_L01_00438908(a0, 200, 64, 64);
+            moby_set_colour(a0, 200, 64, 64);
         } else {
             *(V2_003B8278 *)(a0 + 0x38) = *(V2_003B8278 *)p;
         }
-        if (func_L01_00444358(a0, -1, 0) != 0 && a0[0xBC] >= 7) {
+        if (damage_queue_get(a0, -1, 0) != 0 && a0[0xBC] >= 7) {
             a0[0xBC] = 6;
         }
         if (a0[0xBC] == 1) {
@@ -69,7 +71,7 @@ void func_L24_003B6680(u8 *a0) {
             *(f32 *)(a0 + 0x18) += 0.75f;
             a0[0x31] = 0;
             *(u16 *)(a0 + 0x34) |= 1;
-            func_L01_00441FB8(a0, 4, -1);
+            moby_set_state(a0, 4, -1);
         }
         a0[0xA8] = 0xFF;
         a0[0xBC]--;
@@ -120,13 +122,13 @@ void func_L24_003B6680(u8 *a0) {
                 vec_add_ba(&vB0, a0 + 0x10, &v90);
                 vec_add_ab(&vA0, a0 + 0x10, &vA0);
                 if (func_003CE740(a0 + 0x10, &vA0, 2, a0, 0) == 0) {
-                    func_L24_003B6C70(a0, a0 + 0x10, &vB0, 0x110000, 0, 1, 0, 10.0f, 2.5f);
+                    coll_line_damage_skip_hero(a0, a0 + 0x10, &vB0, 0x110000, 0, 1, 0, 10.0f, 2.5f);
                     for (j = 0; j < 30; j++) {
                         s32 n, m;
                         func_003886C0(&vC0, a0 + 0x10, &vB0, func_0037E250(0.0f, 1.0f));
                         n = func_0037E208(5, 10);
                         m = func_0037E208(-1, -3);
-                        part = func_L01_0046DCB8(&vC0, &D_L24_001D66B0_003B6680, n, 0x204080, m, 0x50, 0, 168000.0f,
+                        part = particle_spawn_sprite(&vC0, &D_L24_001D66B0_003B6680, n, 0x204080, m, 0x50, 0, 168000.0f,
                             func_0037E250(1.4f, 1.6f) * 210000.0f, -0.00027777778450399637f, 0);
                         if (part != 0) part[2] = D_L24_0021EFD8_003B6680[0x68][func_0037E208(0, 3)];
                     }

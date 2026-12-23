@@ -1,4 +1,11 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d6694.h"
+#include "names/levels/single/d_l01_001d673c.h"
+#include "names/variants/levels/shared/hero/hero_eye_update.h"
 
 typedef struct {
     char pad0[0x10];
@@ -29,7 +36,7 @@ typedef struct {
     s32 xC20;
     s32 xC24;
     s32 xC28;
-} D_001A4BE0_t;
+} hero_t;
 typedef struct {
     u8 pad0[0x20];
     u8 b32;
@@ -37,41 +44,41 @@ typedef struct {
     u16 h52;
     u8 pad36[0xAA - 0x36];
     s16 h170;
-} M_50C8E8;
+} HeroItemMoby;
 typedef struct {
-    M_50C8E8 *p[3];
+    HeroItemMoby *p[3];
     u8 padC[0x28 - 0xC];
     s32 w40;
     u8 pad2C[0x50 - 0x2C];
-} E_50C8E8;
+} HeroItemSlot;
 typedef struct {
     u8 pad0[0xBF8];
-    M_50C8E8 *p3064;
+    HeroItemMoby *p3064;
     u8 padBFC[0x1200 - 0xBFC];
-    E_50C8E8 e[1];
+    HeroItemSlot e[1];
     u8 pad1250[0x12FC - 0x1250];
-    M_50C8E8 *p4860;
+    HeroItemMoby *p4860;
     u8 pad1300[0x1A24 - 0x1300];
-    M_50C8E8 *p6692;
+    HeroItemMoby *p6692;
     u8 pad1A28[0x25E4 - 0x1A28];
     u8 b9700;
-} G_50C8E8;
+} HeroItemMobys;
 typedef struct {
     u8 pad0[0x44];
     s16 h68;
     u8 pad46[0x1A0 - 0x46];
-    M_50C8E8 *arr[1];
-} H_50C8E8;
+    HeroItemMoby *arr[1];
+} PlayingSceneMobys;
 typedef struct {
     u8 pad0[0x20];
     s16 h32;
 } K_50C8E8;
 typedef struct {
     f32 m[16];
-} M_0050D430;
+} HeroFacingMatrix;
 typedef struct {
     f32 v[4];
-} V_0050D430;
+} HeroFacingVector;
 typedef struct {
     f32 v[4];
 } __attribute__((aligned(16))) Vec4_50D4D8;
@@ -96,7 +103,7 @@ typedef struct {
     f32 m1[4][4];
     u8 pad[0x25F4 - 0x80];
     u8 mode;
-} Cam50D5B0;
+} HeroGravityFrame;
 typedef struct {
     f32 v[4];
 } __attribute__((aligned(16))) Vec4_00511618;
@@ -109,7 +116,7 @@ typedef struct {
     u8 pad[138];
     u16 h8A;
     u8 pad2[240 - 140];
-} S_50D8F8;
+} WeaponRowAmmo;
 typedef struct {
     u8 pad0[0x8A];
     u16 h8A;
@@ -124,40 +131,40 @@ typedef struct {
 typedef struct {
     u8 pad0[52];
     s32 x34;
-} G_0050F828;
+} PlayerXpTotal;
 
 typedef struct {
     u8 pad0[0x78];
     s32 color78;
-} Node_005124D8;
+} TintedMoby;
 typedef struct {
     u8 pad0[0x1340];
-    Node_005124D8 *p1340;
-    Node_005124D8 *p1344;
-    Node_005124D8 *p1348;
+    TintedMoby *p1340;
+    TintedMoby *p1344;
+    TintedMoby *p1348;
     u8 pad134C[0x1390 - 0x134C];
-    Node_005124D8 *p1390;
+    TintedMoby *p1390;
     u8 pad1394[0x2890 - 0x1394];
     f32 f2890;
     f32 f2894;
     f32 f2898;
     f32 f289C;
-} Glob_005124D8;
+} HeroItemPulseState;
 
-typedef struct Manip_00512A30 {
+typedef struct JointLayer {
     u8 pad0;
     u8 initialized;
     u8 pad2[0x1E];
     f32 scale[3];
     u8 pad2C[0x14];
-} Manip_00512A30;
+} JointLayer;
 
 /* declared by functions of L01_0050F9E8.c, which this file was cut from */
-extern D_001A4BE0_t D_001A4BE0;
-extern s32 D_L01_001D6694;
-extern s32 func_L01_00513EF0(void);
-extern s32 D_L01_001D673C;
-extern int D_001A71A4[];
+extern hero_t hero;
+extern s32 game_mode_current;
+extern s32 hero_camera_allowed(void);
+extern s32 level_custom_gravity;
+extern int hero_state[];
 
 /* localdecomp:start func_L01_00513FD8 */
 #include "vu0.h"
@@ -195,72 +202,72 @@ typedef struct {
     s32 state_type;
     u8 pad25D0[0x14];
     u8 character;
-} Hero_00513FD8;
-extern f32 D_L01_001DBD58;
-extern f32 D_L01_001DBD5C;
+} HeroEyeView;
+extern f32 hero_look_eye_height_body2;
+extern f32 hero_look_side_offset_body2;
 __asm__(".extern D_L01_001DBD58, 4");
 __asm__(".extern D_L01_001DBD5C, 4");
 /* Moves the first-person camera's eye: eases its height above the hero toward the target for the
    character and camera mode, places the eye along his up, keeps it above the water height while
    swimming and shifts it forward when looking down. */
-void func_L01_00513FD8(void) {
-    extern void func_L01_00511508(Vec4 *, Vec4 *, f32);
-    extern f32 func_L01_005114B0(f32 *);
-    extern f32 func_0038CF00(void *, void *);
-    extern void func_003C41A0(f32 *, f32 *, f32, f32, f32, f32);
-    extern void func_0038CF68(void *, void *, f32);
-    extern void func_0038CE20(f32 *, f32 *, f32);
-    extern void func_0038D000(void *, void *, void *);
-    extern f32 func_0038D098(f32);
-    extern f32 func_0038D0B0(f32);
+void hero_eye_update(void) {
+    extern void hero_set_up_component(Vec4 *, Vec4 *, f32);
+    extern f32 hero_up_component(f32 *);
+    extern f32 vec_distance(void *, void *);
+    extern void approach_eased(f32 *, f32 *, f32, f32, f32, f32);
+    extern void vec_set_length(void *, void *, f32);
+    extern void vec_scale(f32 *, f32 *, f32);
+    extern void vec_rotate_by_matrix(void *, void *, void *);
+    extern f32 fast_cos(f32);
+    extern f32 fast_sin(f32);
     f32 target_height;
     Vec4 out;
-    if (((Hero_00513FD8 *)&D_001A4BE0)->scale == 0.0f) {
-        if (((Hero_00513FD8 *)&D_001A4BE0)->character == 1) ((Hero_00513FD8 *)&D_001A4BE0)->scale = 1.1f;
-        else if (((Hero_00513FD8 *)&D_001A4BE0)->character == 2) ((Hero_00513FD8 *)&D_001A4BE0)->scale = D_L01_001DBD58;
-        else ((Hero_00513FD8 *)&D_001A4BE0)->scale = 1.75f;
+    if (((HeroEyeView *)&hero)->scale == 0.0f) {
+        if (((HeroEyeView *)&hero)->character == 1) ((HeroEyeView *)&hero)->scale = 1.1f;
+        else if (((HeroEyeView *)&hero)->character == 2) ((HeroEyeView *)&hero)->scale = hero_look_eye_height_body2;
+        else ((HeroEyeView *)&hero)->scale = 1.75f;
     }
-    switch (((Hero_00513FD8 *)&D_001A4BE0)->character) {
+    switch (((HeroEyeView *)&hero)->character) {
     case 1:
         target_height = 1.1f;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->scale > target_height) ((Hero_00513FD8 *)&D_001A4BE0)->scale = target_height;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->offset != 0.0f) ((Hero_00513FD8 *)&D_001A4BE0)->offset = -3.0f;
+        if (((HeroEyeView *)&hero)->scale > target_height) ((HeroEyeView *)&hero)->scale = target_height;
+        if (((HeroEyeView *)&hero)->offset != 0.0f) ((HeroEyeView *)&hero)->offset = -3.0f;
         break;
     case 2:
-        target_height = D_L01_001DBD58;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->scale > target_height) ((Hero_00513FD8 *)&D_001A4BE0)->scale = target_height;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->offset != 0.0f) ((Hero_00513FD8 *)&D_001A4BE0)->offset = D_L01_001DBD5C;
+        target_height = hero_look_eye_height_body2;
+        if (((HeroEyeView *)&hero)->scale > target_height) ((HeroEyeView *)&hero)->scale = target_height;
+        if (((HeroEyeView *)&hero)->offset != 0.0f) ((HeroEyeView *)&hero)->offset = hero_look_side_offset_body2;
         break;
     default:
-        if (((Hero_00513FD8 *)&D_001A4BE0)->mode == 2) {
+        if (((HeroEyeView *)&hero)->mode == 2) {
             target_height = 1.75f;
-            if (((Hero_00513FD8 *)&D_001A4BE0)->state == 4) target_height = 1.0f;
+            if (((HeroEyeView *)&hero)->state == 4) target_height = 1.0f;
         } else target_height = 2.0f;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->offset != 0.0f) ((Hero_00513FD8 *)&D_001A4BE0)->offset = -6.0f;
+        if (((HeroEyeView *)&hero)->offset != 0.0f) ((HeroEyeView *)&hero)->offset = -6.0f;
     }
     {
-    Vec4 *transformed = (Vec4 *)((u8 *)&D_001A4BE0 + 0x1510);
-    Hero_00513FD8 *h = (Hero_00513FD8 *)((u8 *)transformed - 0x1510);
+    Vec4 *transformed = (Vec4 *)((u8 *)&hero + 0x1510);
+    HeroEyeView *h = (HeroEyeView *)((u8 *)transformed - 0x1510);
     Vec4 *velocity = (Vec4 *)((u8 *)transformed - 0x1400);
     *transformed = *velocity;
     if (h->mode == 1) {
         if (h->state_type == 4 && h->state != 0x86) {
             if (h->distance < 3.0f && !h->blocked) {
                 f32 clearance;
-                func_L01_00511508(transformed, velocity, 0.0f);
-                h->scale -= func_L01_005114B0(velocity->f);
-                clearance = func_0038CF00(h->point, h->origin);
+                hero_set_up_component(transformed, velocity, 0.0f);
+                h->scale -= hero_up_component(velocity->f);
+                clearance = vec_distance(h->point, h->origin);
                 if (clearance > 1.0f) clearance = h->distance;
                 target_height = 2.0f - clearance;
-            } else ((Hero_00513FD8 *)&D_001A4BE0)->blocked = 1;
-        } else ((Hero_00513FD8 *)&D_001A4BE0)->blocked = 0;
+            } else ((HeroEyeView *)&hero)->blocked = 1;
+        } else ((HeroEyeView *)&hero)->blocked = 0;
     }
     }
     {
-    f32 *eye_height = (f32 *)((u8 *)&D_001A4BE0 + 0x16CC);
-    Hero_00513FD8 *h = (Hero_00513FD8 *)((u8 *)eye_height - 0x16CC);
-    func_003C41A0(eye_height, eye_height + 1, target_height, 0.006400000303983688f, 0.006400000303983688f, 0.64000004529953f);
-    func_0038CF68((u8 *)eye_height - 0x1AC, (u8 *)eye_height - 0x22C, h->scale);
+    f32 *eye_height = (f32 *)((u8 *)&hero + 0x16CC);
+    HeroEyeView *h = (HeroEyeView *)((u8 *)eye_height - 0x16CC);
+    approach_eased(eye_height, eye_height + 1, target_height, 0.006400000303983688f, 0.006400000303983688f, 0.64000004529953f);
+    vec_set_length((u8 *)eye_height - 0x1AC, (u8 *)eye_height - 0x22C, h->scale);
     {
         vu0_q result;
         vu0_q origin;
@@ -274,14 +281,14 @@ void func_L01_00513FD8(void) {
     }
     }
     {
-    Hero_00513FD8 *h = (Hero_00513FD8 *)&D_001A4BE0;
+    HeroEyeView *h = (HeroEyeView *)&hero;
     if (h->angle > 0.0f) {
         Vec4 zero = { 0 };
-        zero.f[0] = func_0038D098(h->angle);
-        zero.f[2] = func_0038D0B0(h->angle);
+        zero.f[0] = fast_cos(h->angle);
+        zero.f[2] = fast_sin(h->angle);
         out = zero;
-        func_0038CE20(out.f, out.f, h->angle / 1.5707963705062866f * 0.44999998807907104f);
-        func_0038D000((Vec4_50D4D8 *)&out, out.f, &h->rotation);
+        vec_scale(out.f, out.f, h->angle / 1.5707963705062866f * 0.44999998807907104f);
+        vec_rotate_by_matrix((Vec4_50D4D8 *)&out, out.f, &h->rotation);
         __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
             : "=m"(h->position) : "m"(h->position), "m"(out) : "vf1", "vf2");
     }

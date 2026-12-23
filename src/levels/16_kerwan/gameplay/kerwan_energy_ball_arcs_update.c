@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_16.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_16.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L16_003E7350 */
 #include "vu0.h"
@@ -12,9 +16,9 @@ typedef struct {
     s32 c28;
     s32 c2C;
     u8 pad30[0xB0 - 0x30];
-} E_003E7C00;
+} EnergyBallArc;
 
-extern E_003E7C00 D_002A3830[];
+extern EnergyBallArc energy_ball_arcs[];
 
 typedef struct {
     f32 f0;
@@ -23,58 +27,58 @@ typedef struct {
     s32 first;
     u8 pad20[0x10];
     vu0_v4 drift;
-} St_003E7C00;
+} EnergyBallArcVars;
 
-extern s32 D_L16_001DF560;
+extern s32 energy_ball_surface_arc_params;
 __asm__(".extern D_L16_001DF560, 4");
-extern s32 D_L16_001DF5A0;
+extern s32 energy_ball_free_arc_params;
 __asm__(".extern D_L16_001DF5A0, 4");
-extern f32 D_L16_001DF4F4; __asm__(".extern D_L16_001DF4F4, 4");
-extern s32 D_L16_001DF4F8; __asm__(".extern D_L16_001DF4F8, 4");
-extern s32 D_L16_001DF4FC; __asm__(".extern D_L16_001DF4FC, 4");
-extern s32 D_L16_001DF500; __asm__(".extern D_L16_001DF500, 4");
-extern s32 D_L16_001DF504; __asm__(".extern D_L16_001DF504, 4");
-extern s32 D_L16_001DF508; __asm__(".extern D_L16_001DF508, 4");
-extern f32 D_L16_001DF510; __asm__(".extern D_L16_001DF510, 4");
-extern f32 D_L16_001DF514; __asm__(".extern D_L16_001DF514, 4");
-extern f32 D_L16_001DF518; __asm__(".extern D_L16_001DF518, 4");
-extern f32 D_L16_001DF51C; __asm__(".extern D_L16_001DF51C, 4");
-extern f32 D_L16_001DF520; __asm__(".extern D_L16_001DF520, 4");
-extern s32 D_L16_001DF524; __asm__(".extern D_L16_001DF524, 4");
-extern f32 D_L16_001DF528; __asm__(".extern D_L16_001DF528, 4");
-extern f32 D_L16_001DF52C; __asm__(".extern D_L16_001DF52C, 4");
-extern f32 D_L16_001DF530; __asm__(".extern D_L16_001DF530, 4");
-extern f32 D_L16_001DF534; __asm__(".extern D_L16_001DF534, 4");
+extern f32 energy_ball_arc_reach_scale; __asm__(".extern D_L16_001DF4F4, 4");
+extern s32 energy_ball_arc_core_colour; __asm__(".extern D_L16_001DF4F8, 4");
+extern s32 energy_ball_arc_halo_colour; __asm__(".extern D_L16_001DF4FC, 4");
+extern s32 energy_ball_small_arc_core_colour; __asm__(".extern D_L16_001DF500, 4");
+extern s32 energy_ball_small_arc_halo_colour; __asm__(".extern D_L16_001DF504, 4");
+extern s32 energy_ball_surface_strike_odds; __asm__(".extern D_L16_001DF508, 4");
+extern f32 energy_ball_arc_length_min; __asm__(".extern D_L16_001DF510, 4");
+extern f32 energy_ball_arc_length_max; __asm__(".extern D_L16_001DF514, 4");
+extern f32 energy_ball_missed_strike_length_bonus; __asm__(".extern D_L16_001DF518, 4");
+extern f32 energy_ball_arc_life_min; __asm__(".extern D_L16_001DF51C, 4");
+extern f32 energy_ball_arc_life_max; __asm__(".extern D_L16_001DF520, 4");
+extern s32 energy_ball_spark_count; __asm__(".extern D_L16_001DF524, 4");
+extern f32 energy_ball_spark_speed_min; __asm__(".extern D_L16_001DF528, 4");
+extern f32 energy_ball_spark_speed_max; __asm__(".extern D_L16_001DF52C, 4");
+extern f32 energy_ball_spark_rise_min; __asm__(".extern D_L16_001DF530, 4");
+extern f32 energy_ball_spark_rise_max; __asm__(".extern D_L16_001DF534, 4");
 extern f32 D_L16_001DF538; __asm__(".extern D_L16_001DF538, 4");
-extern vu0_v4 D_001E98E0;
+extern vu0_v4 coll_hit_point;
 
-extern void func_L01_0040C7A0(void *, void *);
-extern void func_L01_0040C8A0(void *, void *);
-extern f32 func_0038DB48(f32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_00382538(void);
-extern f32 func_003824E0(f32, f32);
-extern void func_00382760(void *, f32, f32, f32);
-extern s32 func_00382468(s32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern f32 func_L01_0040E570(void *, void *);
-extern void func_003C4098(void *, void *, void *, f32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern u8 *func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern void fx_curve_wobble_init(void *, void *);
+extern void curve_handles_wobble(void *, void *);
+extern f32 angle_wrap_front(f32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern f32 rand_angle(void);
+extern f32 rand_range(f32, f32);
+extern void dir_from_angles(void *, f32, f32, f32);
+extern s32 rand_below(s32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern f32 dist2_xy(void *, void *);
+extern void math_lerp_vec4(void *, void *, void *, f32);
+extern s32 colour_lerp(s32, s32, f32);
+extern u8 *particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Sets a horizontal vector from a yaw and a radius, with z cleared. */
 static __inline__ void polar_003E7350(vu0_v4 *out, f32 yaw, f32 radius) {
-    out->x = func_0038D098(yaw) * radius;
-    out->y = func_0038D0B0(yaw) * radius;
+    out->x = fast_cos(yaw) * radius;
+    out->y = fast_sin(yaw) * radius;
     out->z = 0.0f;
 }
 
 /* Updates the energy ball's 32 lightning arcs. In the shockwave state they form a ring of the
    ball's radius; otherwise they move with the ball and, when they expire or stretch too far,
    restrike from its surface, sometimes hitting nearby geometry with sparks. */
-void func_L16_003E7350(u8 *ball, void *delta, s32 init) {
-    St_003E7C00 *pvars = *(St_003E7C00 **)(ball + 0x68);
+void kerwan_energy_ball_arcs_update(u8 *ball, void *delta, s32 init) {
+    EnergyBallArcVars *pvars = *(EnergyBallArcVars **)(ball + 0x68);
     vu0_v4 from;
     vu0_v4 to;
     vu0_v4 spark_velocity;
@@ -88,103 +92,103 @@ void func_L16_003E7350(u8 *ball, void *delta, s32 init) {
         if (init) {
             for (i = 0; i < 32; i = n) {
                 n = i + 1;
-                func_L01_0040C7A0(&D_002A3830[pvars->first + i], &D_L16_001DF560);
-                D_002A3830[pvars->first + i].f0C = func_0038DB48((f32)i * 3.1415927f * 2.0f * 0.03125f);
-                D_002A3830[pvars->first + i].pos.w = func_0038DB48((f32)n * 3.1415927f * 2.0f * 0.03125f);
+                fx_curve_wobble_init(&energy_ball_arcs[pvars->first + i], &energy_ball_surface_arc_params);
+                energy_ball_arcs[pvars->first + i].f0C = angle_wrap_front((f32)i * 3.1415927f * 2.0f * 0.03125f);
+                energy_ball_arcs[pvars->first + i].pos.w = angle_wrap_front((f32)n * 3.1415927f * 2.0f * 0.03125f);
             }
         }
         for (j = 0; j < 32; j++) {
-            angle_a = D_002A3830[pvars->first + j].f0C;
-            angle_b = D_002A3830[pvars->first + j].pos.w;
-            from.x = func_0038D098(angle_a) * pvars->size;
-            from.y = func_0038D0B0(angle_a) * pvars->size;
+            angle_a = energy_ball_arcs[pvars->first + j].f0C;
+            angle_b = energy_ball_arcs[pvars->first + j].pos.w;
+            from.x = fast_cos(angle_a) * pvars->size;
+            from.y = fast_sin(angle_a) * pvars->size;
             from.z = 0.0f;
-            vec_add_ab(&D_002A3830[pvars->first + j], ball + 0x10, &from);
-            from.x = func_0038D098(angle_b) * pvars->size;
-            from.y = func_0038D0B0(angle_b) * pvars->size;
+            vec_add_ab(&energy_ball_arcs[pvars->first + j], ball + 0x10, &from);
+            from.x = fast_cos(angle_b) * pvars->size;
+            from.y = fast_sin(angle_b) * pvars->size;
             from.z = 0.0f;
-            vec_add_ab(&D_002A3830[pvars->first + j].pos, ball + 0x10, &from);
-            D_002A3830[pvars->first + j].f0C = angle_a;
-            D_002A3830[pvars->first + j].pos.w = angle_b;
+            vec_add_ab(&energy_ball_arcs[pvars->first + j].pos, ball + 0x10, &from);
+            energy_ball_arcs[pvars->first + j].f0C = angle_a;
+            energy_ball_arcs[pvars->first + j].pos.w = angle_b;
         }
     } else {
-        max_len_sq = D_L16_001DF4F4 * pvars->size;
+        max_len_sq = energy_ball_arc_reach_scale * pvars->size;
         max_len_sq = max_len_sq * max_len_sq;
         for (i = 0; i < 32; i++) {
             respawn = 0;
-            if (D_002A3830[pvars->first + i].f0C <= 0.0f) {
-                vec_add_ab(&D_002A3830[pvars->first + i], &D_002A3830[pvars->first + i], delta);
-                vec_add_ba(&D_002A3830[pvars->first + i].pos, &D_002A3830[pvars->first + i].pos, (u8 *)pvars + 0x30);
-                if (max_len_sq < func_L01_0040E570(&D_002A3830[pvars->first + i], &D_002A3830[pvars->first + i].pos))
+            if (energy_ball_arcs[pvars->first + i].f0C <= 0.0f) {
+                vec_add_ab(&energy_ball_arcs[pvars->first + i], &energy_ball_arcs[pvars->first + i], delta);
+                vec_add_ba(&energy_ball_arcs[pvars->first + i].pos, &energy_ball_arcs[pvars->first + i].pos, (u8 *)pvars + 0x30);
+                if (max_len_sq < dist2_xy(&energy_ball_arcs[pvars->first + i], &energy_ball_arcs[pvars->first + i].pos))
                     respawn = 1;
             } else {
-                vec_add_ab(&D_002A3830[pvars->first + i], &D_002A3830[pvars->first + i], delta);
-                vec_add_ba(&D_002A3830[pvars->first + i].pos, &D_002A3830[pvars->first + i].pos, delta);
-                D_002A3830[pvars->first + i].f0C -= 1.0f;
-                if (D_002A3830[pvars->first + i].f0C <= 0.0f)
+                vec_add_ab(&energy_ball_arcs[pvars->first + i], &energy_ball_arcs[pvars->first + i], delta);
+                vec_add_ba(&energy_ball_arcs[pvars->first + i].pos, &energy_ball_arcs[pvars->first + i].pos, delta);
+                energy_ball_arcs[pvars->first + i].f0C -= 1.0f;
+                if (energy_ball_arcs[pvars->first + i].f0C <= 0.0f)
                     respawn = 1;
             }
             if (init || respawn) {
-                angle_b = func_00382538();
-                angle_a = func_00382538();
-                func_00382760(&from, pvars->size * 0.5f * pvars->f0, angle_b, angle_a);
+                angle_b = rand_angle();
+                angle_a = rand_angle();
+                dir_from_angles(&from, pvars->size * 0.5f * pvars->f0, angle_b, angle_a);
                 vec_add_ab(&from, &from, ball + 0x10);
-                func_00382760(&to, D_L16_001DF4F4 * pvars->size * pvars->f0, angle_b, angle_a);
+                dir_from_angles(&to, energy_ball_arc_reach_scale * pvars->size * pvars->f0, angle_b, angle_a);
                 vec_add_ab(&to, &to, &from);
-                try_surface = func_00382468(D_L16_001DF508) == 0;
-                if (try_surface && func_003D3CB0(&from, &to, 0, 0, 0)) {
-                    *(vu0_v4 *)&D_002A3830[pvars->first + i] = from;
-                    src = &D_001E98E0;
-                    pp = &D_002A3830[pvars->first + i].pos;
+                try_surface = rand_below(energy_ball_surface_strike_odds) == 0;
+                if (try_surface && coll_line(&from, &to, 0, 0, 0)) {
+                    *(vu0_v4 *)&energy_ball_arcs[pvars->first + i] = from;
+                    src = &coll_hit_point;
+                    pp = &energy_ball_arcs[pvars->first + i].pos;
                     *pp = *src;
-                    D_002A3830[pvars->first + i].f0C = 0.0f;
-                    func_L01_0040C7A0(&D_002A3830[pvars->first + i], &D_L16_001DF560);
-                    for (k = 0; k < D_L16_001DF524; k++) {
+                    energy_ball_arcs[pvars->first + i].f0C = 0.0f;
+                    fx_curve_wobble_init(&energy_ball_arcs[pvars->first + i], &energy_ball_surface_arc_params);
+                    for (k = 0; k < energy_ball_spark_count; k++) {
 
-                        angle_a = func_00382538();
-                        angle_b = func_003824E0(D_L16_001DF528, D_L16_001DF52C);
+                        angle_a = rand_angle();
+                        angle_b = rand_range(energy_ball_spark_speed_min, energy_ball_spark_speed_max);
                         polar_003E7350(&spark_velocity, angle_a, angle_b);
-                        spark_velocity.z = func_003824E0(D_L16_001DF530, D_L16_001DF534);
+                        spark_velocity.z = rand_range(energy_ball_spark_rise_min, energy_ball_spark_rise_max);
                         spark_velocity.w = D_L16_001DF538;
                         dz = 0.086f;
                         spark_end = spark_velocity;
                         spark_end.z -= dz;
-                        func_L01_00463378(&D_002A3830[pvars->first + i].pos, &spark_velocity, &spark_end,
-                                          func_0038DBD8(0x80081620, 0x80102540, func_003824E0(0.0f, 1.0f)),
-                                          func_0038DBD8(0x60081620, 0x60102540, func_003824E0(0.0f, 1.0f)),
+                        particle_spawn_three_phase(&energy_ball_arcs[pvars->first + i].pos, &spark_velocity, &spark_end,
+                                          colour_lerp(0x80081620, 0x80102540, rand_range(0.0f, 1.0f)),
+                                          colour_lerp(0x60081620, 0x60102540, rand_range(0.0f, 1.0f)),
                                           8, 0x1d, 6, 0x1003c);
                     }
                 } else {
-                    *(vu0_v4 *)&D_002A3830[pvars->first + i] = from;
-                    func_003C4098(&D_002A3830[pvars->first + i].pos, &from, &to, func_003824E0(D_L16_001DF510, D_L16_001DF514) + (try_surface ? D_L16_001DF518 : 0.0f));
-                    D_002A3830[pvars->first + i].f0C = func_003824E0(D_L16_001DF51C, D_L16_001DF520);
-                    func_L01_0040C7A0(&D_002A3830[pvars->first + i], &D_L16_001DF5A0);
+                    *(vu0_v4 *)&energy_ball_arcs[pvars->first + i] = from;
+                    math_lerp_vec4(&energy_ball_arcs[pvars->first + i].pos, &from, &to, rand_range(energy_ball_arc_length_min, energy_ball_arc_length_max) + (try_surface ? energy_ball_missed_strike_length_bonus : 0.0f));
+                    energy_ball_arcs[pvars->first + i].f0C = rand_range(energy_ball_arc_life_min, energy_ball_arc_life_max);
+                    fx_curve_wobble_init(&energy_ball_arcs[pvars->first + i], &energy_ball_free_arc_params);
                 }
                 for (m = 0; m < 32; m++) {
                     if (pvars->size < 0.5f) {
-                        D_002A3830[pvars->first + i].c20 = D_L16_001DF500;
-                        D_002A3830[pvars->first + i].c24 = D_L16_001DF500;
-                        D_002A3830[pvars->first + i].c24 &= 0xFFFFFF;
-                        D_002A3830[pvars->first + i].c28 = D_L16_001DF504;
-                        D_002A3830[pvars->first + i].c2C = D_L16_001DF504;
-                        D_002A3830[pvars->first + i].c2C &= 0xFFFFFF;
+                        energy_ball_arcs[pvars->first + i].c20 = energy_ball_small_arc_core_colour;
+                        energy_ball_arcs[pvars->first + i].c24 = energy_ball_small_arc_core_colour;
+                        energy_ball_arcs[pvars->first + i].c24 &= 0xFFFFFF;
+                        energy_ball_arcs[pvars->first + i].c28 = energy_ball_small_arc_halo_colour;
+                        energy_ball_arcs[pvars->first + i].c2C = energy_ball_small_arc_halo_colour;
+                        energy_ball_arcs[pvars->first + i].c2C &= 0xFFFFFF;
                     } else {
-                        D_002A3830[pvars->first + i].c20 = D_L16_001DF4F8;
-                        D_002A3830[pvars->first + i].c24 = D_L16_001DF4F8;
-                        D_002A3830[pvars->first + i].c24 &= 0xFFFFFF;
-                        D_002A3830[pvars->first + i].c28 = D_L16_001DF4FC;
-                        D_002A3830[pvars->first + i].c2C = D_L16_001DF4FC;
-                        D_002A3830[pvars->first + i].c2C &= 0xFFFFFF;
+                        energy_ball_arcs[pvars->first + i].c20 = energy_ball_arc_core_colour;
+                        energy_ball_arcs[pvars->first + i].c24 = energy_ball_arc_core_colour;
+                        energy_ball_arcs[pvars->first + i].c24 &= 0xFFFFFF;
+                        energy_ball_arcs[pvars->first + i].c28 = energy_ball_arc_halo_colour;
+                        energy_ball_arcs[pvars->first + i].c2C = energy_ball_arc_halo_colour;
+                        energy_ball_arcs[pvars->first + i].c2C &= 0xFFFFFF;
                     }
                 }
             }
         }
     }
     for (j = 0; j < 32; j++) {
-        if (ball[0x20] == 2 || D_002A3830[pvars->first + j].f0C <= 0.0f)
-            func_L01_0040C8A0(&D_002A3830[pvars->first + j], &D_L16_001DF560);
+        if (ball[0x20] == 2 || energy_ball_arcs[pvars->first + j].f0C <= 0.0f)
+            curve_handles_wobble(&energy_ball_arcs[pvars->first + j], &energy_ball_surface_arc_params);
         else
-            func_L01_0040C8A0(&D_002A3830[pvars->first + j], &D_L16_001DF5A0);
+            curve_handles_wobble(&energy_ball_arcs[pvars->first + j], &energy_ball_free_arc_params);
     }
 }
 /* localdecomp:end func_L16_003E7350 */
@@ -192,71 +196,71 @@ void func_L16_003E7350(u8 *ball, void *delta, s32 init) {
 /* localdecomp:start func_L16_003E7C00 */
 #include "vu0.h"
 
-extern s32 D_L16_001DFC40;
+extern s32 frame_counter;
 __asm__(".extern D_L16_001DFC40, 16");
-extern s32 D_L16_001DF560;
+extern s32 energy_ball_surface_arc_params;
 __asm__(".extern D_L16_001DF560, 4");
-extern s32 D_L16_001DF5A0;
+extern s32 energy_ball_free_arc_params;
 __asm__(".extern D_L16_001DF5A0, 4");
-extern s32 D_L16_001DF5F8;
+extern s32 energy_ball_shockwave_texture;
 __asm__(".extern D_L16_001DF5F8, 4");
-extern s32 D_L16_001DF5F4;
+extern s32 energy_ball_shockwave_colour;
 __asm__(".extern D_L16_001DF5F4, 4");
-extern f32 D_L16_001DF550;
+extern f32 energy_ball_tip_glow_size;
 __asm__(".extern D_L16_001DF550, 4");
-extern s32 D_L16_001DF54C;
+extern s32 energy_ball_tip_glow_texture;
 __asm__(".extern D_L16_001DF54C, 4");
 extern f32 D_L16_001DF554;
 __asm__(".extern D_L16_001DF554, 4");
-extern f32 D_L16_001DF544;
+extern f32 energy_ball_core_glow_jitter_min;
 __asm__(".extern D_L16_001DF544, 4");
-extern f32 D_L16_001DF548;
+extern f32 energy_ball_core_glow_jitter_max;
 __asm__(".extern D_L16_001DF548, 4");
-extern s32 D_L16_001DF53C;
+extern s32 energy_ball_core_glow_texture;
 __asm__(".extern D_L16_001DF53C, 4");
-extern s32 D_L16_001DF540;
+extern s32 energy_ball_core_glow_colour;
 __asm__(".extern D_L16_001DF540, 4");
-extern void func_L01_0040C948(void *, void *);
-extern long func_00389598(s32);
-extern void func_0038D328(void *, void *);
-extern void func_003D2DA0(void *, void *, s32);
-extern void func_0038D2A0(void *);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern void func_003D9508(void *, s32, u32, s32, f32, f32, f32);
+extern void jagged_curve_draw(void *, void *);
+extern long fx_tex0(s32);
+extern void matrix_from_angles(void *, void *);
+extern void fx_quad_draw(void *, void *, s32);
+extern void mat4_identity(void *);
+extern f32 rand_range(f32, f32);
+extern s32 colour_lerp(s32, s32, f32);
+extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
 
 typedef struct {
     vu0_v4 m[4];
     s32 c40, c44, c48, c4C;
     f32 x50, x54, x58, x5C, x60, x64, x68, x6C;
     long x70, x78, x80, x88;
-} S_003E7C00;
+} EnergyBallQuad;
 
 
 
 
 /* Draw callback of the energy ball: the arcs and, in the shockwave state, three rotating quads;
    otherwise glows at the arc ends and a central glow. */
-void func_L16_003E7C00(u8 *ball)
+void kerwan_energy_ball_draw(u8 *ball)
 {
-    St_003E7C00 *pvars;
-    S_003E7C00 quad;
+    EnergyBallArcVars *pvars;
+    EnergyBallQuad quad;
     vu0_v4 matrix[4];
     vu0_v4 angles;
-    E_003E7C00 *arc;
+    EnergyBallArc *arc;
     s32 i;
     s32 j;
     s32 c;
     f32 f;
 
-    pvars = *(St_003E7C00 **)(ball + 0x68);
+    pvars = *(EnergyBallArcVars **)(ball + 0x68);
     if (pvars == 0)
         return;
     if (ball[0x20] == 2) {
         for (i = 0; i < 32; i++)
-            func_L01_0040C948(&D_002A3830[pvars->first + i], &D_L16_001DF560);
-        quad.x78 = func_00389598(D_L16_001DF5F8);
-        c = D_L16_001DF5F4;
+            jagged_curve_draw(&energy_ball_arcs[pvars->first + i], &energy_ball_surface_arc_params);
+        quad.x78 = fx_tex0(energy_ball_shockwave_texture);
+        c = energy_ball_shockwave_colour;
         c = (c & 0xFFFFFF) | (ball[0x23] << 24);
         quad.x80 = 0xFF9000000260L;
         quad.x70 = 4;
@@ -291,33 +295,33 @@ void func_L16_003E7C00(u8 *ball)
         quad.m[3].w = 1.0f;
 
         qzero(&angles);
-        angles.z = (f32)(D_L16_001DFC40 % 240) / 120.0f * 3.1415927f - 3.1415927f;
-        func_0038D328(matrix, &angles);
+        angles.z = (f32)(frame_counter % 240) / 120.0f * 3.1415927f - 3.1415927f;
+        matrix_from_angles(matrix, &angles);
         *(vu0_q *)&matrix[3] = *(vu0_q *)(ball + 0x10);
-        func_003D2DA0(&quad, matrix, 1);
+        fx_quad_draw(&quad, matrix, 1);
 
         qzero(&angles);
-        angles.z = -((f32)(D_L16_001DFC40 % 240) / 120.0f * 3.1415927f - 3.1415927f);
-        func_0038D328(matrix, &angles);
+        angles.z = -((f32)(frame_counter % 240) / 120.0f * 3.1415927f - 3.1415927f);
+        matrix_from_angles(matrix, &angles);
         *(vu0_q *)&matrix[3] = *(vu0_q *)(ball + 0x10);
-        func_003D2DA0(&quad, matrix, 1);
+        fx_quad_draw(&quad, matrix, 1);
 
-        func_0038D2A0(matrix);
+        mat4_identity(matrix);
         *(vu0_q *)&matrix[3] = *(vu0_q *)(ball + 0x10);
-        func_003D2DA0(&quad, matrix, 1);
+        fx_quad_draw(&quad, matrix, 1);
     } else {
         for (j = 0; j < 32; j++) {
-            arc = &D_002A3830[pvars->first + j];
+            arc = &energy_ball_arcs[pvars->first + j];
             if (0.0f < arc->f0C) {
-                func_L01_0040C948(arc, &D_L16_001DF5A0);
+                jagged_curve_draw(arc, &energy_ball_free_arc_params);
             } else {
-                func_L01_0040C948(arc, &D_L16_001DF560);
-                func_003D9508(&D_002A3830[pvars->first + j].pos, D_L16_001DF54C, func_0038DBD8(D_002A3830[pvars->first + j].c20, D_002A3830[pvars->first + j].c28, func_003824E0(0.0f, 1.0f)) | 0x60000000, 1, D_L16_001DF550 * func_003824E0(0.75f, 1.25f), D_L16_001DF554, func_003824E0(-3.1415927f, 3.1415927f));
+                jagged_curve_draw(arc, &energy_ball_surface_arc_params);
+                fx_billboard(&energy_ball_arcs[pvars->first + j].pos, energy_ball_tip_glow_texture, colour_lerp(energy_ball_arcs[pvars->first + j].c20, energy_ball_arcs[pvars->first + j].c28, rand_range(0.0f, 1.0f)) | 0x60000000, 1, energy_ball_tip_glow_size * rand_range(0.75f, 1.25f), D_L16_001DF554, rand_range(-3.1415927f, 3.1415927f));
             }
-            func_003D9508(&D_002A3830[pvars->first + j], D_L16_001DF54C, func_0038DBD8(D_002A3830[pvars->first + j].c20, D_002A3830[pvars->first + j].c28, func_003824E0(0.0f, 1.0f)) | 0x60000000, 1, D_L16_001DF550 * func_003824E0(0.75f, 1.25f), D_L16_001DF554, func_003824E0(-3.1415927f, 3.1415927f));
+            fx_billboard(&energy_ball_arcs[pvars->first + j], energy_ball_tip_glow_texture, colour_lerp(energy_ball_arcs[pvars->first + j].c20, energy_ball_arcs[pvars->first + j].c28, rand_range(0.0f, 1.0f)) | 0x60000000, 1, energy_ball_tip_glow_size * rand_range(0.75f, 1.25f), D_L16_001DF554, rand_range(-3.1415927f, 3.1415927f));
         }
-        f = func_003824E0(D_L16_001DF544, D_L16_001DF548);
-        func_003D9508(ball + 0x10, D_L16_001DF53C, D_L16_001DF540, 1, pvars->size * pvars->f0 + f, 0.0f, 0.0f);
+        f = rand_range(energy_ball_core_glow_jitter_min, energy_ball_core_glow_jitter_max);
+        fx_billboard(ball + 0x10, energy_ball_core_glow_texture, energy_ball_core_glow_colour, 1, pvars->size * pvars->f0 + f, 0.0f, 0.0f);
     }
 }
 /* localdecomp:end func_L16_003E7C00 */

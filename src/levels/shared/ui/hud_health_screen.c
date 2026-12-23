@@ -1,44 +1,47 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_0047B638 */
-extern s32 func_L01_0047B638(s32);
-extern void func_003E4EA8();
+extern s32 hud_health_screen(s32);
+extern void hud_health_update();
 
-typedef struct { u8 b[16]; } V16_3DF9E0;
-extern void func_003E4588(s32);
-extern void func_003E4F10(void);
-extern void func_003E4EA8(void);
-extern s32 func_003E6FA0(s32 *, s32, s32, s32, s32, s32);
-extern s32 D_L01_001E0410;
-extern s32 D_L01_001E0430;
-extern s32 D_L01_001E0450;
-extern s32 D_L01_001E0470;
-extern s32 D_L01_001E03F8[2];
-extern s32 D_L01_001E0418[2];
-extern s32 D_L01_001E0438[2];
-extern s32 D_L01_001E0458[2];
-extern V16_3DF9E0 D_L01_001D80B8[];
+typedef struct { u8 b[16]; } HudWeaponScreens;
+extern void hud_health_create(s32);
+extern void hud_health_close(void);
+extern void hud_health_update(void);
+extern s32 gui_screen_init(s32 *, s32, s32, s32, s32, s32);
+extern s32 hud_health_screen_ready_0;
+extern s32 hud_health_screen_ready_1;
+extern s32 hud_health_screen_ready_2;
+extern s32 hud_health_screen_ready_3;
+extern s32 hud_health_screen_record_0[2];
+extern s32 hud_health_screen_record_1[2];
+extern s32 hud_health_screen_record_2[2];
+extern s32 hud_health_screen_record_3[2];
+extern HudWeaponScreens hud_health_screen_table_l01[];
 /* Returns the health HUD screen record for index idx, constructing the four records with their
    start, stop and update callbacks on first use. */
-s32 func_L01_0047B638(s32 index) {
-    V16_3DF9E0 screens;
-    if (D_L01_001E0410 == 0) {
-        func_003E6FA0(D_L01_001E03F8, (s32)func_003E4588, (s32)func_003E4F10, (s32)func_003E4EA8, 0, 0);
-        D_L01_001E0410 = 1;
+s32 hud_health_screen(s32 index) {
+    HudWeaponScreens screens;
+    if (hud_health_screen_ready_0 == 0) {
+        gui_screen_init(hud_health_screen_record_0, (s32)hud_health_create, (s32)hud_health_close, (s32)hud_health_update, 0, 0);
+        hud_health_screen_ready_0 = 1;
     }
-    if (D_L01_001E0430 == 0) {
-        func_003E6FA0(D_L01_001E0418, (s32)func_003E4588, (s32)func_003E4F10, (s32)func_003E4EA8, 0, 0);
-        D_L01_001E0430 = 1;
+    if (hud_health_screen_ready_1 == 0) {
+        gui_screen_init(hud_health_screen_record_1, (s32)hud_health_create, (s32)hud_health_close, (s32)hud_health_update, 0, 0);
+        hud_health_screen_ready_1 = 1;
     }
-    if (D_L01_001E0450 == 0) {
-        func_003E6FA0(D_L01_001E0438, (s32)func_003E4588, (s32)func_003E4F10, (s32)func_003E4EA8, 0, 0);
-        D_L01_001E0450 = 1;
+    if (hud_health_screen_ready_2 == 0) {
+        gui_screen_init(hud_health_screen_record_2, (s32)hud_health_create, (s32)hud_health_close, (s32)hud_health_update, 0, 0);
+        hud_health_screen_ready_2 = 1;
     }
-    if (D_L01_001E0470 == 0) {
-        func_003E6FA0(D_L01_001E0458, (s32)func_003E4588, (s32)func_003E4F10, (s32)func_003E4EA8, 0, 0);
-        D_L01_001E0470 = 1;
+    if (hud_health_screen_ready_3 == 0) {
+        gui_screen_init(hud_health_screen_record_3, (s32)hud_health_create, (s32)hud_health_close, (s32)hud_health_update, 0, 0);
+        hud_health_screen_ready_3 = 1;
     }
-    screens = D_L01_001D80B8[0];
+    screens = hud_health_screen_table_l01[0];
     return *(s32 *)(screens.b + (index << 2));
 }
 /* localdecomp:end func_L01_0047B638 */

@@ -1,16 +1,19 @@
 #include "common.h"
+#include "names/levels/level_07.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/07_annihilation_nation/gameplay/arena_item_machines_init.h"
 
 /* localdecomp:start func_L07_00332040 */
-extern u8 *D_L07_001DF41C_00332040;
-extern void func_L02_003A0200(u8 *);
+extern u8 *annihilation_moby_base;
+extern void item_machine_init(u8 *);
 
 /* Initializes the arena's eight item machines. */
-void func_L07_00332040(u8 *controller) {
+void arena_item_machines_init(u8 *controller) {
     s32 *machine = (s32 *)(*(u8 **)(controller + 0x68) + 0x50);
     s32 i;
 
     for (i = 7; i >= 0; i--) {
-        func_L02_003A0200(D_L07_001DF41C_00332040 + ((*machine) << 8));
+        item_machine_init(annihilation_moby_base + ((*machine) << 8));
         machine++;
     }
 }

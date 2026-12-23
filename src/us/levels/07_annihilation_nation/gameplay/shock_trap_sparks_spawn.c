@@ -1,3 +1,5 @@
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L07_003D7AD0 (src/levels/07_annihilation_nation/L07_003D7AD0.c). */
 #include "common.h"
 
@@ -9,17 +11,17 @@ typedef struct {
 typedef struct {
     u8 pad0[0x164];
     u8 *sounds;
-} Tab_003D7AD0;
-extern Tab_003D7AD0 D_L07_0021EC98;
+} ParticleTextureTable;
+extern ParticleTextureTable particle_texture_lists_l07_us;
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_0037E2A8(void);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern void func_003BF6A8(void *, f32);
-extern u8 *func_L01_0046C468(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L07_003D5F10(void *arg) {
+void shock_trap_sparks_spawn_us(void *arg) {
     V4_003A1EB0 *origin = arg;
     V4_003A1EB0 pos;
     V4_003A1EB0 vel;
@@ -46,16 +48,16 @@ void func_L07_003D5F10(void *arg) {
         spin = func_0037E1D8(2) == 0 ? 3 : 0xFD;
         life = (func_0037E208(20, 40));
         size = func_0037E250(0.25f, 0.75f) * 210000.0f;
-        p = func_L01_0046C468(&pos, &vel, life, 0xFF8020, spin, 0x7F, 0, size, size, 0.00272222236f, 0);
+        p = particle_spawn_flame(&pos, &vel, life, 0xFF8020, spin, 0x7F, 0, size, size, 0.00272222236f, 0);
         if (p != 0) {
-            p[2] = D_L07_0021EC98.sounds[0];
+            p[2] = particle_texture_lists_l07_us.sounds[0];
             tint = p[8] + 0x20;
         }
         size *= 0.3f;
-        p = func_L01_0046C468(&pos, &vel, life, 0xFFFFFF, spin, 0x7F, 0x40, size, size, 0.00272222236f, 0);
+        p = particle_spawn_flame(&pos, &vel, life, 0xFFFFFF, spin, 0x7F, 0x40, size, size, 0.00272222236f, 0);
         if (p != 0) {
             p[8] = tint;
-            p[2] = D_L07_0021EC98.sounds[0];
+            p[2] = particle_texture_lists_l07_us.sounds[0];
         }
     }
 }

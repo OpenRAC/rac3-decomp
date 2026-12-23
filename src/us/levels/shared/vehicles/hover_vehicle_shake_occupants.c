@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00546278 (src/levels/shared/L39_00546278.c): 25 -> 30 */
 /* localdecomp:start func_L39_005459E8 */
-typedef struct Ent_00546278 {
+typedef struct HoverShakeCamera {
     u8 pad0[0x20];
     f32 f20;
     u8 pad24[4];
@@ -16,75 +18,75 @@ typedef struct Ent_00546278 {
     u8 pad44[4];
     s32 w48;
     u8 pad4C[0x460 - 0x4C];
-} Ent_00546278;
+} HoverShakeCamera;
 
-typedef struct Aux_00546278 {
+typedef struct HoverShakePlayer {
     u8 pad0[0x1A14];
     u8 b1A14;
     u8 pad1A15[0x24C9 - 0x1A15];
     u8 b24C9;
     u8 pad24CA[0x2534 - 0x24CA];
     void *p2534;
-} Aux_00546278;
+} HoverShakePlayer;
 
-typedef struct Sub_00546278 {
+typedef struct HoverShakeSeats {
     u8 pad0[0x2D8];
-    Aux_00546278 *p2D8;
-    Aux_00546278 *p2DC;
-} Sub_00546278;
+    HoverShakePlayer *p2D8;
+    HoverShakePlayer *p2DC;
+} HoverShakeSeats;
 
-typedef struct Obj_00546278 {
+typedef struct HoverShakePvars {
     u8 pad0[0x384];
-    Sub_00546278 *p384;
-} Obj_00546278;
+    HoverShakeSeats *p384;
+} HoverShakePvars;
 
-typedef struct Self_00546278 {
+typedef struct HoverShakeMoby {
     u8 pad0[0x68];
-    Obj_00546278 *p68;
-} Self_00546278;
+    HoverShakePvars *p68;
+} HoverShakeMoby;
 
-extern Ent_00546278 D_L39_0024DF80[];
-extern s32 func_L01_003EFFE0(s32, void *);
-extern s32 func_L39_005F0CE0(s32, s32, void *);
+extern HoverShakeCamera mp_game_cameras_us[];
+extern s32 rumble_start_id(s32, void *);
+extern s32 moby_play_sound_mp(s32, s32, void *);
 
 /* Sets up tuning values (0.5, 0.2, 0.02 with 30-frame times) in table entries for two linked
  * objects when their flag is set, and plays a sound for each. */
-void func_L39_005459E8(Self_00546278 *self) {
-    Obj_00546278 *o = self->p68;
-    Aux_00546278 *m = o->p384->p2D8;
+void hover_vehicle_shake_occupants(HoverShakeMoby *self) {
+    HoverShakePvars *o = self->p68;
+    HoverShakePlayer *m = o->p384->p2D8;
     s32 idx;
 
     if (m != 0) {
         if (m->b1A14 != 0) {
-            func_L01_003EFFE0(0x12, m->p2534);
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->f20 = 0.5f;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w28 = 0x1E;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w2C = 0;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->f30 = 0.2f;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w38 = 0x1E;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w2C = 0;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->f40 = 0.02f;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w48 = 0x1E;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w2C = 0;
+            rumble_start_id(0x12, m->p2534);
+            ((HoverShakeCamera *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->f20 = 0.5f;
+            ((HoverShakeCamera *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w28 = 0x1E;
+            ((HoverShakeCamera *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w2C = 0;
+            ((HoverShakeCamera *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->f30 = 0.2f;
+            ((HoverShakeCamera *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w38 = 0x1E;
+            ((HoverShakeCamera *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w2C = 0;
+            ((HoverShakeCamera *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->f40 = 0.02f;
+            ((HoverShakeCamera *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w48 = 0x1E;
+            ((HoverShakeCamera *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w2C = 0;
         }
     }
     m = o->p384->p2DC;
     idx = -1;
     if (m != 0) {
         if (m->b1A14 != 0) {
-            func_L01_003EFFE0(0x12, m->p2534);
+            rumble_start_id(0x12, m->p2534);
             idx = m->b24C9;
         }
     }
     if (idx >= 0) {
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DF80))->w28 = 0x1E;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DF80))->w38 = 0x1E;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DF80))->f20 = 0.5f;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DF80))->f30 = 0.2f;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DF80))->f40 = 0.02f;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DF80))->w48 = 0x1E;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DF80))->w2C = 0;
+        ((HoverShakeCamera *)(idx * 0x460 + (s32)mp_game_cameras_us))->w28 = 0x1E;
+        ((HoverShakeCamera *)(idx * 0x460 + (s32)mp_game_cameras_us))->w38 = 0x1E;
+        ((HoverShakeCamera *)(idx * 0x460 + (s32)mp_game_cameras_us))->f20 = 0.5f;
+        ((HoverShakeCamera *)(idx * 0x460 + (s32)mp_game_cameras_us))->f30 = 0.2f;
+        ((HoverShakeCamera *)(idx * 0x460 + (s32)mp_game_cameras_us))->f40 = 0.02f;
+        ((HoverShakeCamera *)(idx * 0x460 + (s32)mp_game_cameras_us))->w48 = 0x1E;
+        ((HoverShakeCamera *)(idx * 0x460 + (s32)mp_game_cameras_us))->w2C = 0;
     }
-    func_L39_005F0CE0(6, 0, self);
+    moby_play_sound_mp(6, 0, self);
 }
 /* localdecomp:end func_L39_005459E8 */

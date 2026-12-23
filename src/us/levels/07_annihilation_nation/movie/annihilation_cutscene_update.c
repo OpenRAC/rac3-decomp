@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_00424EA0. */
 /* localdecomp:start func_U_L07_00422138 */
@@ -11,17 +13,17 @@ typedef struct {
     s16 count;
     u8 pad_046[0x15A];
     u8 *objs[1];
-} Level7_424EA0;
+} AnnihilationPlayingScene;
 
-extern Level7_424EA0 D_U_001E6200;
+extern AnnihilationPlayingScene annihilation_playing_scene_us;
 extern u8 *D_U_00238870[];
-extern s32 D_001D545C;
+extern s32 level_current_us;
 __asm__(".extern D_001D545C, 16");
-extern f32 D_U_001D6A90[2];
+extern f32 annihilation_pulse_phase_class_1dee_us[2];
 __asm__(".extern D_U_001D6A90, 8");
-extern f32 D_U_001D6A94;
+extern f32 annihilation_pulse_phase_class_1977_us;
 __asm__(".extern D_U_001D6A94, 16");
-extern f32 D_U_001D6A98;
+extern f32 annihilation_pulse_phase_class_1766_us;
 __asm__(".extern D_U_001D6A98, 16");
 typedef struct {
     u8 pad_00[0x2C];
@@ -50,7 +52,7 @@ extern u8 *func_U_003AC0A0(u8 *, void *, void *, s32, s32, s32, s32, f32, f32);
 extern void func_U_0032CC58(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_U_L07_00422138(void) {
+void annihilation_level_update_us(void) {
     s32 i;
     u8 *obj;
     u8 *o;
@@ -61,8 +63,8 @@ void func_U_L07_00422138(void) {
     vu0_v4 *q2;
 
     func_U_00421AC0();
-    for (i = 0; i < D_U_001E6200.count; i++) {
-        obj = D_U_001E6200.objs[i];
+    for (i = 0; i < annihilation_playing_scene_us.count; i++) {
+        obj = annihilation_playing_scene_us.objs[i];
         if (obj != 0 && *(s16 *)(obj + 0xAA) == 0xE29) {
             *(u16 *)(obj + 0x34) |= 0x800;
         }
@@ -83,13 +85,13 @@ void func_U_L07_00422138(void) {
                                       0.061086528f);
                 }
             } else if (*(s16 *)(obj + 0xAA) == 0x1DEE || *(s16 *)(obj + 0xAA) == 0x19BC) {
-                func_U_0044F0A8(obj, D_U_001D6A90, 0x80505080, 0x80404038,
+                func_U_0044F0A8(obj, annihilation_pulse_phase_class_1dee_us, 0x80505080, 0x80404038,
                                   0.031997703f);
             } else if (*(s16 *)(obj + 0xAA) == 0x1977) {
-                func_U_0044F0A8(obj, &D_U_001D6A94, 0x8080AAAA, 0x80464646,
+                func_U_0044F0A8(obj, &annihilation_pulse_phase_class_1977_us, 0x8080AAAA, 0x80464646,
                                   0.03781547f);
             } else if (*(s16 *)(obj + 0xAA) == 0x1766) {
-                func_U_0044F0A8(obj, &D_U_001D6A98, 0x80AAAAFF, 0x80646496,
+                func_U_0044F0A8(obj, &annihilation_pulse_phase_class_1766_us, 0x80AAAAFF, 0x80646496,
                                   0.110537529f);
             } else if (*(s16 *)(obj + 0xAA) == 0x195B || *(s16 *)(obj + 0xAA) == 0x1B58 ||
                        *(s16 *)(obj + 0xAA) == 0x195C || *(s16 *)(obj + 0xAA) == 0x175A) {
@@ -97,14 +99,14 @@ void func_U_L07_00422138(void) {
             }
         }
     }
-    if (D_001D545C != 7) {
+    if (level_current_us != 7) {
         return;
     }
-    switch (D_U_001E6200.mode) {
+    switch (annihilation_playing_scene_us.mode) {
     case 1:
         func_U_00421C50(0x3E8, 0, 3);
-        if (D_U_001E6200.w34 >= 0) {
-            o = D_U_001E6200.objs[6];
+        if (annihilation_playing_scene_us.w34 >= 0) {
+            o = annihilation_playing_scene_us.objs[6];
             if (o != 0) {
                 func_U_00421ED0(o, 0);
                 func_U_00421ED0(o, 1);
@@ -112,8 +114,8 @@ void func_U_L07_00422138(void) {
         }
         break;
     case 2:
-        if (D_U_001E6200.w34 >= 0) {
-            o = D_U_001E6200.objs[3];
+        if (annihilation_playing_scene_us.w34 >= 0) {
+            o = annihilation_playing_scene_us.objs[3];
             if (o != 0) {
                 func_U_00421ED0(o, 0);
                 func_U_00421ED0(o, 1);
@@ -121,8 +123,8 @@ void func_U_L07_00422138(void) {
         }
         break;
     case 4:
-        if ((u32)(D_U_001E6200.w34 - 2300) < 21) {
-            o = D_U_001E6200.objs[0];
+        if ((u32)(annihilation_playing_scene_us.w34 - 2300) < 21) {
+            o = annihilation_playing_scene_us.objs[0];
             if (o != 0) {
                 q1 = &tmp;
                 tmp = *(vu0_v4 *)(o + 0x10);
@@ -135,9 +137,9 @@ void func_U_L07_00422138(void) {
                 func_U_003AC0A0(0, q1, &v, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, 0.0f, 0.65f);
             }
         }
-        if ((u32)(D_U_001E6200.w34 - 2320) < 6) {
+        if ((u32)(annihilation_playing_scene_us.w34 - 2320) < 6) {
             q2 = &tmp;
-            tmp = *(vu0_v4 *)(D_U_001E6200.objs[0] + 0x10);
+            tmp = *(vu0_v4 *)(annihilation_playing_scene_us.objs[0] + 0x10);
             tmp.z = tmp.z + 0.3f;
             func_U_00449618(q2, 0.1f);
             D_U_001E1EC0.f40 = func_U_00440E30(0.1f, 0.2f);

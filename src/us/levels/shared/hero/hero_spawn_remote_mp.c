@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00666518 (src/levels/shared/L39_00666518.c) */
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_00663C40 */
 typedef int q_00666518 __attribute__((mode(TI)));
@@ -23,7 +25,7 @@ typedef struct V_00666518 {
     s32 w;
 } V_00666518;
 
-typedef struct Cfg_00666518 {
+typedef struct RemotePlayerInfo {
     f32 f0, f4, f8;
     u8 padC[0x10 - 0xC];
     f32 f10, f14, f18;
@@ -39,24 +41,24 @@ typedef struct Cfg_00666518 {
     s32 w58[3];
     s32 w64[3];
     s32 w70[3];
-} Cfg_00666518;
+} RemotePlayerInfo;
 
-typedef struct Own_00666518 {
+typedef struct RemotePlayerNetData {
     u8 pad0[4];
-    Cfg_00666518 *p4;
+    RemotePlayerInfo *p4;
     u8 pad8[0x10 - 8];
     u8 a10[0x100 - 0x10];
     void *p100;
     u8 pad104[0x1B0 - 0x104];
     u8 a1B0[1];
-} Own_00666518;
+} RemotePlayerNetData;
 
-typedef struct Mp_00666518 {
+typedef struct MpPlayerSlots {
     u8 a0[8][0x10];
     u8 pad80[0xC0 - 0x80];
     s16 hC0[8];
     s16 hD0[8];
-} Mp_00666518;
+} MpPlayerSlots;
 
 typedef struct Mdl_00666518 {
     u8 pad0[0x7E];
@@ -68,7 +70,7 @@ typedef struct Sub_00666518 {
     u8 b46;
 } Sub_00666518;
 
-typedef struct Ren_00666518 {
+typedef struct HeroMobyVars {
     void *p0;
     u8 pad4[0x30 - 4];
     f32 f30;
@@ -80,10 +82,10 @@ typedef struct Ren_00666518 {
     u8 pad3F;
     f32 f40;
     u8 pad44[0x70 - 0x44];
-    struct Pl_00666518 *p70;
-} Ren_00666518;
+    struct MpHeroRecord *p70;
+} HeroMobyVars;
 
-typedef struct Ob_00666518 {
+typedef struct HeroSpawnMoby {
     u8 pad0[0x10];
     V4_00666518 q10;
     u8 pad20[0x24 - 0x20];
@@ -93,7 +95,7 @@ typedef struct Ob_00666518 {
     u8 pad36[0x62 - 0x36];
     u8 b62;
     u8 pad63[0x68 - 0x63];
-    Ren_00666518 *p68;
+    HeroMobyVars *p68;
     u8 pad6C[0x7E - 0x6C];
     u8 b7E;
     u8 pad7F[0xBE - 0x7F];
@@ -101,30 +103,30 @@ typedef struct Ob_00666518 {
     u8 padBF[0xC0 - 0xBF];
     u8 aC0[0xF0 - 0xC0];
     V4_00666518 qF0;
-} Ob_00666518;
+} HeroSpawnMoby;
 
-typedef struct Tbl_00666518 {
+typedef struct MpHeroSize {
     u8 pad0[0x10];
     f32 f10, f14, f18;
     u8 pad1C[0x70 - 0x1C];
-} Tbl_00666518;
+} MpHeroSize;
 
-typedef struct Ent_00666518 {
+typedef struct MpWeaponRow {
     u8 pad0[0x1E];
     s16 h1E;
     u8 pad20[0x80 - 0x20];
-} Ent_00666518;
+} MpWeaponRow;
 
-typedef struct Vt_00666518 {
+typedef struct HeroRemoteVtable {
     u8 pad0[0x24];
-    void (*fn24)(struct Pl_00666518 *, Mdl_00666518 *, Cfg_00666518 *, V_00666518 *, s32);
-} Vt_00666518;
+    void (*fn24)(struct MpHeroRecord *, Mdl_00666518 *, RemotePlayerInfo *, V_00666518 *, s32);
+} HeroRemoteVtable;
 
 
-typedef struct Pl_00666518 {
+typedef struct MpHeroRecord {
     s32 w0;
     u8 pad4[0x10];
-    Vt_00666518 *vt;
+    HeroRemoteVtable *vt;
     u8 pad18[0x8];
     V4_00666518 v20;
     u8 pad30[0x70];
@@ -166,8 +168,8 @@ typedef struct Pl_00666518 {
     u8 pad2477[0xA3];
     u8 b251A;
     u8 pad251B[0x5];
-    Tbl_00666518 *p2520;
-    Ob_00666518 *p2524;
+    MpHeroSize *p2520;
+    HeroSpawnMoby *p2524;
     u8 pad2528[0x8];
     u8 *p2530;
     u8 pad2534[0x10];
@@ -176,57 +178,57 @@ typedef struct Pl_00666518 {
     u8 pad254C[0x8];
     u8 h2554;
     u8 pad2555[0x3];
-    struct Own_00666518 *p2558;
+    struct RemotePlayerNetData *p2558;
     u8 pad255C[0x3];
     u8 b255F;
     u8 pad2560[0x2824];
     s32 w4D84;
     u8 pad4D88[0x38];
-} Pl_00666518;
+} MpHeroRecord;
 
-extern Pl_00666518 D_L39_00310A00[];
-extern u8 D_L39_0047B3F8[];
-extern s32 D_L39_0047A780[];
-extern Mp_00666518 *D_L39_002417C0;
-extern Tbl_00666518 D_L39_0049C810[];
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_004998A1[];
-extern u8 D_L39_00483AC0[];
-extern u8 D_L39_00483AC1[];
-extern u32 D_L39_0024BAC8;
-extern Ent_00666518 D_L39_0049C950[];
-extern s32 D_001A5A50[][8];
-extern s32 D_001A5AB0[][8];
-extern s32 D_001A5B10[][8];
-extern u8 *D_L39_0024CF20[] __attribute__((section(".sdata")));
+extern MpHeroRecord mp_remote_hero_records_us[];
+extern u8 hero_remote_mp_vtable_us[];
+extern s32 mp_player_moby_classes_us[];
+extern MpPlayerSlots *mp_match_settings_ptr_us;
+extern MpHeroSize mp_hero_size_table_us[];
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_value_spare_handle_us[];
+extern u8 hero_weapon_bits_decode_table_us[];
+extern u8 hero_weapon_bits_spare_handle_us[];
+extern u32 mp_menu_frame_count_us;
+extern MpWeaponRow mp_weapon_table_us[];
+extern s32 net_camera_invert_y_us[][8];
+extern s32 net_camera_invert_x_us[][8];
+extern s32 net_camera_speeds_us[][8];
+extern u8 *mp_player_objects_us[] __attribute__((section(".sdata")));
 extern u8 D_L39_00246330_00663C40[] __attribute__((section(".sdata")));
 
-extern void func_L39_0061E448(void);
-extern void *func_L39_0065FC38(u8 *p);
+extern void mp_class_interfaces_copy(void);
+extern void *hero_construct_base_mp(u8 *p);
 extern void func_00388550(void *, void *, s32);
 extern Mdl_00666518 *func_003BCFB0(s32, s32);
-extern void func_L01_00452E70(void *, s32);
+extern void moby_follow_parent(void *, s32);
 extern void *func_001206F4(void *, void *);
-extern void func_L39_0055CB20(u8 *);
+extern void hero_marker_spawn_mp(u8 *);
 extern void func_003C26C8(void *);
 extern void func_L39_00619A68(void *, s32);
-extern void func_L39_0061C568(void *, void *, s32);
+extern void net_smooth_reset(void *, void *, s32);
 extern void func_00388BD0(void *, void *);
 extern void func_00388BF0(void *, void *);
-extern void func_L39_0062F938(u8 *, f32 *, s32, f32, f32, f32);
-extern void func_L01_00410840(void *, void *, f32, u8 *, f32);
+extern void hero_point_local_mp(u8 *, f32 *, s32, f32, f32, f32);
+extern void fps_cam_init_us(void *, void *, f32, u8 *, f32);
 extern void func_0037E4B8(void *, f32, f32, f32);
-extern void func_L39_00671138(void *, s32);
+extern void mp_weapon_request_if_owned(void *, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 
 static __inline__ void Prep_00666518(u8 *q) {
     s32 t;
     if (*q == 0) {
-        *q = ++D_L39_004998A0[0];
+        *q = ++hero_value_decode_table_us[0];
     } else {
         t = *q;
-        *q = D_L39_004998A1[0];
-        D_L39_004998A1[0] = t;
+        *q = hero_value_spare_handle_us[0];
+        hero_value_spare_handle_us[0] = t;
     }
 }
 
@@ -240,7 +242,7 @@ static __inline__ void SetF_00666518(u8 *q, f32 v) {
     u8 *d;
 
     Prep_00666518(q);
-    key = ((u32 *)D_L39_004998A0)[((u32)hk * D_L39_0024BAC8) % 510];
+    key = ((u32 *)hero_value_decode_table_us)[((u32)hk * mp_menu_frame_count_us) % 510];
     k = ((u32)q - *q) & 7;
     buf.w[0] = (u32)q ^ key;
     buf.f[1] = v;
@@ -248,7 +250,7 @@ static __inline__ void SetF_00666518(u8 *q, f32 v) {
     m = *q + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        D_L39_004998A0[m + ((k + i) & 7) * 255] = *d++;
+        hero_value_decode_table_us[m + ((k + i) & 7) * 255] = *d++;
     }
 }
 
@@ -262,14 +264,14 @@ static __inline__ void Set_00666518(u8 *q, u32 v) {
     u8 *d;
 
     Prep_00666518(q);
-    key = ((u32 *)D_L39_004998A0)[((u32)hk * D_L39_0024BAC8) % 510];
+    key = ((u32 *)hero_value_decode_table_us)[((u32)hk * mp_menu_frame_count_us) % 510];
     k = ((u32)q - *q) & 7;
     buf.w[1] = v ^ key;
     buf.w[0] = (u32)q ^ key;
     m = *q + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        D_L39_004998A0[m + ((k + i) & 7) * 255] = *d++;
+        hero_value_decode_table_us[m + ((k + i) & 7) * 255] = *d++;
     }
 }
 
@@ -290,7 +292,7 @@ static __inline__ f32 DecF_00666518(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     buf.w[0] = a;
@@ -301,11 +303,11 @@ static __inline__ f32 DecF_00666518(u8 *q) {
 static __inline__ void PrepC_00666518(u8 *q) {
     s32 t;
     if (*q == 0) {
-        *q = ++D_L39_00483AC0[0];
+        *q = ++hero_weapon_bits_decode_table_us[0];
     } else {
         t = *q;
-        *q = D_L39_00483AC1[0];
-        D_L39_00483AC1[0] = t;
+        *q = hero_weapon_bits_spare_handle_us[0];
+        hero_weapon_bits_spare_handle_us[0] = t;
     }
 }
 
@@ -319,7 +321,7 @@ static __inline__ void Set16C_00666518(u8 *q, s16 v) {
     u8 *d;
 
     PrepC_00666518(q);
-    key = ((u32 *)D_L39_00483AC0)[((u32)hk * D_L39_0024BAC8) % 418];
+    key = ((u32 *)hero_weapon_bits_decode_table_us)[((u32)hk * mp_menu_frame_count_us) % 418];
     k = ((u32)q - *q) & 7;
     buf.h[2] = v;
     buf.w[0] = (u32)q ^ key;
@@ -327,38 +329,38 @@ static __inline__ void Set16C_00666518(u8 *q, s16 v) {
     m = *q + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        D_L39_00483AC0[((k + i) & 7) * 209 + m] = *d++;
+        hero_weapon_bits_decode_table_us[((k + i) & 7) * 209 + m] = *d++;
     }
 }
 
-static __inline__ Pl_00666518 *Ctor_00666518(Pl_00666518 *p) {
-    func_L39_0065FC38((u8 *)p);
-    p->vt = (Vt_00666518 *)D_L39_0047B3F8;
+static __inline__ MpHeroRecord *Ctor_00666518(MpHeroRecord *p) {
+    hero_construct_base_mp((u8 *)p);
+    p->vt = (HeroRemoteVtable *)hero_remote_mp_vtable_us;
     return p;
 }
 
-static __inline__ Ob_00666518 *moby_00666518(Pl_00666518 *g) { return g->p2524; }
+static __inline__ HeroSpawnMoby *moby_00666518(MpHeroRecord *g) { return g->p2524; }
 
 static __inline__ void Copy_00666518(V4_00666518 *d, V4_00666518 *s) {
     d->q = s->q;
 }
 
-void func_L39_00663C40(Own_00666518 *o) {
+void hero_spawn_remote_mp(RemotePlayerNetData *o) {
     V_00666518 v;
     s32 idx;
-    Pl_00666518 *g;
+    MpHeroRecord *g;
     Mdl_00666518 *m;
     s32 i;
     f32 f;
     u8 team;
     f32 hp;
 
-    func_L39_0061E448();
+    mp_class_interfaces_copy();
     idx = o->p4->w54;
-    g = Ctor_00666518(&D_L39_00310A00[idx]);
-    m = func_003BCFB0(D_L39_0047A780[D_L39_002417C0->hC0[idx]], 0x80);
-    func_L01_00452E70(m, 0);
-    m->b7E = (m->b7E | 0x80) & 0x8F | D_L39_002417C0->hD0[idx] * 16;
+    g = Ctor_00666518(&mp_remote_hero_records_us[idx]);
+    m = func_003BCFB0(mp_player_moby_classes_us[mp_match_settings_ptr_us->hC0[idx]], 0x80);
+    moby_follow_parent(m, 0);
+    m->b7E = (m->b7E | 0x80) & 0x8F | mp_match_settings_ptr_us->hD0[idx] * 16;
     v.x = o->p4->f10;
     v.y = o->p4->f14;
     v.z = o->p4->f18;
@@ -367,18 +369,18 @@ void func_L39_00663C40(Own_00666518 *o) {
     team = o->p4->b3C;
     g->b255F = 0xFF;
     g->b251A = team;
-    g->p2520 = &D_L39_0049C810[g->b251A];
+    g->p2520 = &mp_hero_size_table_us[g->b251A];
     g->w0 = o->p4->w38;
     g->w2548 = o->p4->w40;
     SetF_00666518(&g->h2476, o->p4->f44);
     SetF_00666518(&g->h2554, o->p4->f44);
     for (i = 0; i < 3; i++) {
-        D_001A5A50[i][idx] = o->p4->w58[i];
-        D_001A5AB0[i][idx] = o->p4->w64[i];
-        D_001A5B10[i][idx] = o->p4->w70[i];
+        net_camera_invert_y_us[i][idx] = o->p4->w58[i];
+        net_camera_invert_x_us[i][idx] = o->p4->w64[i];
+        net_camera_speeds_us[i][idx] = o->p4->w70[i];
     }
-    func_001206F4(o->a1B0, D_L39_002417C0->a0[idx]);
-    func_L39_0055CB20((u8 *)g);
+    func_001206F4(o->a1B0, mp_match_settings_ptr_us->a0[idx]);
+    hero_marker_spawn_mp((u8 *)g);
     g->w4D84 = 0;
     if (moby_00666518(g) != 0) {
         moby_00666518(g)->p68->p0 = &moby_00666518(g)->p68->f30;
@@ -400,9 +402,9 @@ void func_L39_00663C40(Own_00666518 *o) {
     }
     g->w234C = 0;
     g->w2348 = 0;
-    g->f1F4 = D_L39_0049C810[g->b251A].f10;
-    g->f1E0 = D_L39_0049C810[g->b251A].f14;
-    g->f1E4 = D_L39_0049C810[g->b251A].f18;
+    g->f1F4 = mp_hero_size_table_us[g->b251A].f10;
+    g->f1E0 = mp_hero_size_table_us[g->b251A].f14;
+    g->f1E4 = mp_hero_size_table_us[g->b251A].f18;
     func_L39_00619A68(moby_00666518(g), g->w2544);
     if (g->w2548 == 0) {
         moby_00666518(g)->bBE |= 0x10;
@@ -411,7 +413,7 @@ void func_L39_00663C40(Own_00666518 *o) {
         moby_00666518(g)->bBE |= 8;
         moby_00666518(g)->bBE &= ~0x10;
     }
-    D_L39_0024CF20[idx] = (u8 *)g;
+    mp_player_objects_us[idx] = (u8 *)g;
     g->p2558 = o;
     {
         V_00666518 p;
@@ -421,7 +423,7 @@ void func_L39_00663C40(Own_00666518 *o) {
         p.y = o->p4->f4;
         p.z = o->p4->f8;
         o->p100 = D_L39_00246330_00663C40 + g->b251A * 0x28;
-        func_L39_0061C568(o->a10, &p, t);
+        net_smooth_reset(o->a10, &p, t);
     }
     Copy_00666518((V4_00666518 *)(g->p2530 + 0x10), &g->vB0);
     Copy_00666518(&g->v23B0, &g->vB0);
@@ -432,14 +434,14 @@ void func_L39_00663C40(Own_00666518 *o) {
     g->f11E0 = g->vB0.f[2];
     Copy_00666518(&g->v1290, &g->v20);
     f = g->f1200;
-    func_L39_0062F938((u8 *)g, g->aE0, 1, f, f, 0.7f);
+    hero_point_local_mp((u8 *)g, g->aE0, 1, f, f, 0.7f);
     func_00388550(g->a23C0, g->p2530 + 0x380, 0x30);
-    func_L01_00410840(g->a11A0, &g->vA0, g->vB0.f[2], g->p424, f);
+    fps_cam_init_us(g->a11A0, &g->vA0, g->vB0.f[2], g->p424, f);
     g->w12CC = 0;
     g->w12D8 = g->w2544;
     func_0037E4B8(&g->v1290, 1.0f, g->f11E0, -g->f1200);
-    func_L39_00671138(g->a1A40, 1);
-    Set16C_00666518(&g->h1A53, D_L39_0049C950[1].h1E);
+    mp_weapon_request_if_owned(g->a1A40, 1);
+    Set16C_00666518(&g->h1A53, mp_weapon_table_us[1].h1E);
     Set_00666518(&g->h19E4, 0);
     func_003BE4F0(moby_00666518(g), 0, 0, -1);
 }

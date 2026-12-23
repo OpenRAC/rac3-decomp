@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_0052CDE8 */
 typedef struct Ent_0052CDE8 {
@@ -42,11 +44,11 @@ typedef struct Self_0052CDE8 {
     Obj_0052CDE8 *p68;
 } Self_0052CDE8;
 
-extern Ent_0052CDE8 D_L39_0024DF80[];
-extern s32 func_L01_003EFFE0(s32, void *);
+extern Ent_0052CDE8 mp_game_cameras_us[];
+extern s32 rumble_start_id(s32, void *);
 
 /* Resets the tuning values (0.3, 0.1, 0.01 with state 0x18) of the table entry for each of the two
- * linked objects that is active, after calling func_L01_003EFFE0 with 0x12 on it. */
+ * linked objects that is active, after calling `rumble_start_id` with 0x12 on it. */
 void func_L39_0052CDE8(Self_0052CDE8 *self) {
     Obj_0052CDE8 *o = self->p68;
     Aux_0052CDE8 *m = o->p6D0->p2D8;
@@ -54,34 +56,34 @@ void func_L39_0052CDE8(Self_0052CDE8 *self) {
 
     if (m != 0) {
         if (m->b1A14 != 0) {
-            func_L01_003EFFE0(0x12, m->p2534);
-            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->f20 = 0.3f;
-            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w28 = 0x18;
-            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w2C = 0;
-            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->f30 = 0.1f;
-            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w38 = 0x18;
-            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w2C = 0;
-            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->f40 = 0.01f;
-            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w48 = 0x18;
-            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DF80))->w2C = 0;
+            rumble_start_id(0x12, m->p2534);
+            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->f20 = 0.3f;
+            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w28 = 0x18;
+            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w2C = 0;
+            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->f30 = 0.1f;
+            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w38 = 0x18;
+            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w2C = 0;
+            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->f40 = 0.01f;
+            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w48 = 0x18;
+            ((Ent_0052CDE8 *)(m->b24C9 * 0x460 + (s32)mp_game_cameras_us))->w2C = 0;
         }
     }
     m = o->p6D0->p2DC;
     idx = -1;
     if (m != 0) {
         if (m->b1A14 != 0) {
-            func_L01_003EFFE0(0x12, m->p2534);
+            rumble_start_id(0x12, m->p2534);
             idx = m->b24C9;
         }
     }
     if (idx >= 0) {
-        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)D_L39_0024DF80))->w28 = 0x18;
-        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)D_L39_0024DF80))->w38 = 0x18;
-        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)D_L39_0024DF80))->f20 = 0.3f;
-        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)D_L39_0024DF80))->f30 = 0.1f;
-        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)D_L39_0024DF80))->f40 = 0.01f;
-        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)D_L39_0024DF80))->w48 = 0x18;
-        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)D_L39_0024DF80))->w2C = 0;
+        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)mp_game_cameras_us))->w28 = 0x18;
+        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)mp_game_cameras_us))->w38 = 0x18;
+        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)mp_game_cameras_us))->f20 = 0.3f;
+        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)mp_game_cameras_us))->f30 = 0.1f;
+        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)mp_game_cameras_us))->f40 = 0.01f;
+        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)mp_game_cameras_us))->w48 = 0x18;
+        ((Ent_0052CDE8 *)(idx * 0x460 + (s32)mp_game_cameras_us))->w2C = 0;
     }
 }
 /* localdecomp:end func_L39_0052CDE8 */

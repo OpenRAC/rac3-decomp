@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_08.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L08_003C73B8 (src/levels/shared/L08_003C73B8.c) */
 /* localdecomp:start func_L08_003C50F0 */
@@ -16,27 +18,27 @@ __asm__(".extern D_L08_001DE8D4, 4");
 __asm__(".extern D_L08_001DE8D8, 4");
 __asm__(".extern D_L08_001DE8DC, 4");
 __asm__(".extern D_L08_001DE8E0, 4");
-extern s32 D_L08_001DE8B8;
-extern s32 D_L08_001DE8BC;
-extern s32 D_L08_001DE8C0;
-extern s32 D_L08_001DE8C4;
-extern s32 D_L08_001DE8C8;
-extern s32 D_L08_001DE8CC;
-extern f32 D_L08_001DE8D0;
-extern f32 D_L08_001DE8D4;
-extern f32 D_L08_001DE8D8;
-extern f32 D_L08_001DE8DC;
-extern f32 D_L08_001DE8E0;
+extern s32 sprite_jet_sprites_per_frame_us;
+extern s32 sprite_jet_sprite_life_ticks_us;
+extern s32 sprite_jet_glare_life_ticks_us;
+extern s32 sprite_jet_sprite_color_us;
+extern s32 sprite_jet_sprite_end_color_us;
+extern s32 sprite_jet_sprite_alt_color_us;
+extern f32 sprite_jet_sprite_start_size_us;
+extern f32 sprite_jet_sprite_end_size_us;
+extern f32 sprite_jet_spread_us;
+extern f32 sprite_jet_sprite_speed_us;
+extern f32 sprite_jet_sprite_gravity_us;
 extern S_003C73B8 D_L08_0021EB18_003C50F0;
 extern void func_0037E2F0(void *, f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_00472438(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-extern void func_L01_0046CF70(void *, void *, s32, f32);
+extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern void particle_spawn_glare_us(void *, void *, s32, f32);
 
-void func_L08_003C50F0(u8 *m, V4_003C73B8 *a, V4_003C73B8 *b) {
+void sprite_jet_emit_us(u8 *m, V4_003C73B8 *a, V4_003C73B8 *b) {
     V4_003C73B8 pos;
     V4_003C73B8 vel;
     u8 *p;
@@ -53,27 +55,27 @@ void func_L08_003C50F0(u8 *m, V4_003C73B8 *a, V4_003C73B8 *b) {
     } else {
         alpha = 127;
     }
-    for (i = 0; i < D_L08_001DE8B8; i++) {
-        t = D_L08_001DE8D8 * *(f32 *)(p + 0x14);
+    for (i = 0; i < sprite_jet_sprites_per_frame_us; i++) {
+        t = sprite_jet_spread_us * *(f32 *)(p + 0x14);
         func_0037E2F0(&vel, t * 0.5f, t);
         vec_add_ab(&vel, &vel, b);
-        func_00388830(&vel, &vel, func_0037E250(D_L08_001DE8DC * 0.5f, D_L08_001DE8DC) * 0.016666668f);
+        func_00388830(&vel, &vel, func_0037E250(sprite_jet_sprite_speed_us * 0.5f, sprite_jet_sprite_speed_us) * 0.016666668f);
         if (func_0037E1D8(4) != 0) {
-            col = D_L08_001DE8CC;
+            col = sprite_jet_sprite_alt_color_us;
         } else {
-            col = D_L08_001DE8C4;
+            col = sprite_jet_sprite_color_us;
         }
         col |= alpha << 24;
-        e = func_L01_00472438(&pos, &vel, D_L08_001DE8BC, func_0037E208(-2, 2), col, D_L08_001DE8C8,
-                              D_L08_001DE8D0 * 210000.0f, D_L08_001DE8D4 * 210000.0f,
-                              func_0037E250(D_L08_001DE8E0 * 0.3f, D_L08_001DE8E0), 0);
+        e = particle_spawn_spinning_sprite(&pos, &vel, sprite_jet_sprite_life_ticks_us, func_0037E208(-2, 2), col, sprite_jet_sprite_end_color_us,
+                              sprite_jet_sprite_start_size_us * 210000.0f, sprite_jet_sprite_end_size_us * 210000.0f,
+                              func_0037E250(sprite_jet_sprite_gravity_us * 0.3f, sprite_jet_sprite_gravity_us), 0);
         if (e != 0) {
             e[2] = *D_L08_0021EB18_003C50F0.f10;
             e[3] = func_0037E1D8(2) ? 0x48 : 0x44;
         }
     }
     if (func_0037E1D8(6) == 0) {
-        func_L01_0046CF70(&pos, &vel, func_0037E208(D_L08_001DE8C0 - 5, D_L08_001DE8C0), func_0037E250(40.0f, 80.0f) * 0.00027777778f);
+        particle_spawn_glare_us(&pos, &vel, func_0037E208(sprite_jet_glare_life_ticks_us - 5, sprite_jet_glare_life_ticks_us), func_0037E250(40.0f, 80.0f) * 0.00027777778f);
     }
 }
 /* localdecomp:end func_L08_003C50F0 */

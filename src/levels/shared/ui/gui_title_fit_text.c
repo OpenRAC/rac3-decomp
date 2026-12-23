@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_05.h"
 
 /* localdecomp:start func_L01_00486A38 */
-extern s32 func_00381FF0();
-extern s32 func_0038E548(s32, s32, f32);
-extern f32 func_003C4088(f32, f32, f32);
-extern f32 D_L05_001DC028;
+extern s32 text_get();
+extern s32 font_string_width(s32, s32, f32);
+extern f32 lerp(f32, f32, f32);
+extern f32 gui_screen_width_l05;
 __asm__(".extern D_L05_001DC028, 16");
 
 /* Sizes a menu title from the width of its string (the text number, at scale 1.2): returns the
@@ -19,17 +21,17 @@ void func_L01_00486A38(s32 text_number, f32 *out_scale, f32 *out_frame_width) {
     f32 scale;
     f32 frame_width;
 
-    title = func_00381FF0();
+    title = text_get();
     max_width = 0.49f;
     min_frame_width = 6.0f;
-    width = (f32)func_0038E548(title, -1, 1.2f) / D_L05_001DC028;
+    width = (f32)font_string_width(title, -1, 1.2f) / gui_screen_width_l05;
     scale = 1.2f;
     max_frame_width = 11.0f;
     if (max_width < width) {
         scale = 0.58800006f / width;
         width = max_width;
     }
-    frame_width = func_003C4088(min_frame_width, max_frame_width, (width - 0.0f) / max_width);
+    frame_width = lerp(min_frame_width, max_frame_width, (width - 0.0f) / max_width);
     do {
         *out_frame_width = frame_width;
         if (max_frame_width < frame_width) {

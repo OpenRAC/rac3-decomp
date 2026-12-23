@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00673160 (src/levels/shared/L39_00672828.c) */
 #include "vu0.h"
@@ -41,13 +42,13 @@ typedef struct Ctx_00673160 {
     G_00673160 *p368;
 } Ctx_00673160;
 
-extern s32 D_001A5F78[];
+extern s32 net_time_us[];
 extern void func_00388550(void *, void *, s32);
 
 /* Looks up in a linked list the entry with id a1 (and a flag bit when a2 is set), checks its timing
  * and sequence number against the hero's, and returns its flag byte; optionally copies the entry
  * (0x50 bytes) to a3, else returns 0. */
-s32 func_L39_00670818(void *p, s32 a1, s32 a2, s32 a3) {
+s32 gadget_event_peek(void *p, s32 a1, s32 a2, s32 a3) {
     Ctx_00673160 *a0 = p;
     u8 id = a1;
     Ent_00673160 *e;
@@ -59,7 +60,7 @@ s32 func_L39_00670818(void *p, s32 a1, s32 a2, s32 a3) {
         e = *(Ent_00673160 **)((u8 *)e + 0x20);
         if (e == 0) return 0;
     }
-    if (e == 0 || D_001A5F78[0] < e->w4) return 0;
+    if (e == 0 || net_time_us[0] < e->w4) return 0;
     if (a0->p368->b1A14 == 0) {
         t = e->h0;
         if (t == 6 || t == 12) {

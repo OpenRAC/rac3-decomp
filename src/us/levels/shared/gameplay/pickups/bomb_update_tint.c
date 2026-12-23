@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of the PAL function at the same position (L01 shared, @ps2as) */
@@ -7,7 +8,7 @@ extern void func_00388398(void *);
 
 /* Ticks the timer in the object's sub-struct and sets the packed color at +0x78 by blending from a
  * red-orange tint toward gray (128,128,128) as the timer counts from 30 down to 0. */
-void func_L01_002F9A40(u8 *obj) {
+void bomb_update_tint_us(u8 *obj) {
     u8 *sub = *(u8 **)(obj + 0x68);
     vu0_v4 v;
     f32 t;

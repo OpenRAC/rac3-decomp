@@ -1,69 +1,71 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/ui/gui_text_box_destroy.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern s32 func_003F0FA0(u8 *arg0, s32, s32);
-extern void func_003F0D80();
-extern void func_003F0E00(void *, s32, s16, s16, s32);
-extern void func_003F0D38(void *, s32);
-extern void func_003F0E78(u8 *, s32, f32, f32);
-extern void func_003F0DE8(void *, f32);
-extern void func_003F0E28(void *, f32);
-extern s32 func_003F0E40();
-extern s32 func_003F0E58();
-extern void func_003F1090(void *, s32);
-extern void func_003F0EB8(u8 *, f32);
-extern void func_003F0ED8(void *, s32);
-extern void func_003F0F00(void *, s32);
-extern void func_003F0F28(u8 *, s32, s32);
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
+extern s32 text_box_widget_set_alignment(u8 *arg0, s32, s32);
+extern void text_box_widget_set_text();
+extern void text_box_widget_set_second_text(void *, s32, s16, s16, s32);
+extern void text_box_widget_set_color(void *, s32);
+extern void text_box_widget_set_scroll_offset(u8 *, s32, f32, f32);
+extern void text_box_widget_set_scale(void *, f32);
+extern void text_box_widget_set_line_spacing(void *, f32);
+extern s32 text_box_widget_get_line_spacing();
+extern s32 text_box_widget_get_end_position();
+extern void text_box_widget_set_font(void *, s32);
+extern void text_box_widget_set_scroll_speed(u8 *, f32);
+extern void text_box_widget_set_start_delay(void *, s32);
+extern void text_box_widget_set_end_delay(void *, s32);
+extern void text_box_widget_set_flag(u8 *, s32, s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003F0C98 */
 /* the copy of func_003F08E0 */
-s32 *func_003E6FC0(s32 *);                  /* extern */
-void **func_003E7078(s32 *, s32);           /* extern */
-void func_003F2738_003F0C98(void *);
-extern u8 D_001D9670_003F0C98;
-extern u8 D_001D97C8;
-extern char D_001D9670[];
-/* Retail reaches D_001D97C8 through lui/addiu, so it must not be small data:
+s32 *gui_manager_init(s32 *);                  /* extern */
+void **gui_manager_pool(s32 *, s32);           /* extern */
+void operator_delete(void *);
+extern u8 gui_object_vtable_003F0C98;
+extern u8 gui_text_box_vtable;
+extern char gui_object_vtable[];
+/* Retail reaches `gui_text_box_vtable` through lui/addiu, so it must not be small data:
    an unsized array is never small data (docs/wiki/Matching-Patterns.md). */
-extern u8 D_001D97C8_003F0C98[];
+extern u8 gui_text_box_vtable_003F0C98[];
 typedef struct { u8 pad0[0x4]; s32 f4; } S_001DA9B8_003EB358;
-extern S_001DA9B8_003EB358 D_001DA938[];
+extern S_001DA9B8_003EB358 gui_manager[];
 
 /* Destructor of the text box element: returns the text block to the allocator, restores the base
    virtual table and frees the element when bit 0 of flags is set. Same as func_003F08E0. */
-void func_003F0C98(void *element, s32 flags) {
+void text_box_widget_destroy(void *element, s32 flags) {
     s32 *manager;
     void **allocator;
 
-    (*(s32 **)((u8 *)(element) + 8)) = (s32 *)&D_001D97C8;
-    if (D_001DA938->f4 != 0) {
-        manager = (s32 *)D_001DA938;
+    (*(s32 **)((u8 *)(element) + 8)) = (s32 *)&gui_text_box_vtable;
+    if (gui_manager->f4 != 0) {
+        manager = (s32 *)gui_manager;
     } else {
-        manager = func_003E6FC0((s32 *)D_001DA938);
+        manager = gui_manager_init((s32 *)gui_manager);
     }
-    allocator = func_003E7078(manager, 1);
+    allocator = gui_manager_pool(manager, 1);
     if (allocator != 0) {
         (*(s32 (**)(void **, s32))((u8 *)(*allocator) + 0xC))(allocator, (*(s32 *)((u8 *)(element) + 0x2C)));
         (*(s32 *)((u8 *)(element) + 0x2C)) = 0;
     }
-    (*(s32 **)((u8 *)(element) + 8)) = (s32 *)&D_001D9670_003F0C98;
+    (*(s32 **)((u8 *)(element) + 8)) = (s32 *)&gui_object_vtable_003F0C98;
     if (flags & 1) {
-        func_003F2738_003F0C98(element);
+        operator_delete(element);
     }
 }
 /* localdecomp:end func_003F0C98 */
 
 /* localdecomp:start func_003F0D38 */
 /* Sets the text box's text color (RGBA). */
-void func_003F0D38(void *element, s32 color) {
+void text_box_widget_set_color(void *element, s32 color) {
     *(s32 *)(*(u8 **)((u8 *)element + 0x2C) + 0x34) = color;
 }
 /* localdecomp:end func_003F0D38 */
@@ -71,7 +73,7 @@ void func_003F0D38(void *element, s32 color) {
 /* localdecomp:start func_003F0D48 */
 /* Restarts the text box's scrolling: goes back to the waiting state with the scroll offset at 0,
    and loads the start delay when flag 8 is set (otherwise no delay). */
-void func_003F0D48(u8 *element) {
+void text_box_widget_reset_scroll(u8 *element) {
     u8 *box;
     s32 delay;
     (*(u8 **)(element + 0x2C))[0x59] = 0;
@@ -87,13 +89,13 @@ void func_003F0D48(u8 *element) {
 /* localdecomp:start func_003F0D80 */
 typedef struct { u8 pad[0x10]; s32 text; u8 p2[0x48-0x14]; u16 flags; } Q_3EB440;
 typedef struct { u8 pad[0x2C]; Q_3EB440 *box; u8 height_valid; u8 p3[3]; s32 text_height; } S_3EB440;
-extern void func_003F0D48();
+extern void text_box_widget_reset_scroll();
 /* Sets the string the text box shows; the pointer is kept, not copied. If it changes and flag
    0x20 is set, scrolling restarts and the measured height is discarded. */
-void func_003F0D80(S_3EB440 *element, s32 text) {
+void text_box_widget_set_text(S_3EB440 *element, s32 text) {
     Q_3EB440 *box = element->box;
     if (box->text != text && (box->flags & 0x20)) {
-        func_003F0D48((u8 *)element);
+        text_box_widget_reset_scroll((u8 *)element);
         element->height_valid = 0;
         element->text_height = 0;
     }
@@ -103,7 +105,7 @@ void func_003F0D80(S_3EB440 *element, s32 text) {
 
 /* localdecomp:start func_003F0DE8 */
 /* Sets the text box's text scale. */
-void func_003F0DE8(void *element, f32 scale) {
+void text_box_widget_set_scale(void *element, f32 scale) {
     void *box = *(void **)((u8 *)element + 0x2c);
     *(f32 *)((u8 *)box + 0x28) = scale;
     *(u8 *)((u8 *)element + 0x30) = 0;
@@ -115,7 +117,7 @@ void func_003F0DE8(void *element, f32 scale) {
 /* Sets the text box's second string, which is drawn instead of the plain one while length is
    nonzero, with one character marked in its own color (index -1 is the default). Probably used
    for typing text with a cursor. */
-void func_003F0E00(void *element, s32 text, s16 length, s16 cursor_index, s32 cursor_color) {
+void text_box_widget_set_second_text(void *element, s32 text, s16 length, s16 cursor_index, s32 cursor_color) {
     *(s16 *)(*(u8 **)((u8 *)element + 0x2C) + 0x18) = length;
     *(s32 *)(*(u8 **)((u8 *)element + 0x2C) + 0x14) = text;
     *(s16 *)(*(u8 **)((u8 *)element + 0x2C) + 0x1A) = cursor_index;
@@ -125,7 +127,7 @@ void func_003F0E00(void *element, s32 text, s16 length, s16 cursor_index, s32 cu
 
 /* localdecomp:start func_003F0E28 */
 /* Sets the text box's line height, as a fraction of the screen height. */
-void func_003F0E28(void *element, f32 line_height) {
+void text_box_widget_set_line_spacing(void *element, f32 line_height) {
     void *box = *(void **)((u8 *)element + 0x2c);
     *(f32 *)((u8 *)box + 0x44) = line_height;
     *(u8 *)((u8 *)element + 0x30) = 0;
@@ -135,7 +137,7 @@ void func_003F0E28(void *element, f32 line_height) {
 
 /* localdecomp:start func_003F0E40 */
 /* Stores the text box's line height in *out and returns 1. */
-s32 func_003F0E40(void *element, f32 *out) {
+s32 text_box_widget_get_line_spacing(void *element, f32 *out) {
     void *box = *(void **)((u8 *)element + 0x2c);
     *out = *(f32 *)((u8 *)box + 0x44);
     return 1;
@@ -145,7 +147,7 @@ s32 func_003F0E40(void *element, f32 *out) {
 /* localdecomp:start func_003F0E58 */
 /* Stores the screen position of the marked character, as measured by the last draw, in *out_x
    and *out_y. Returns 1. */
-s32 func_003F0E58(u32 element, u32 out_x, u32 out_y) {
+s32 text_box_widget_get_end_position(u32 element, u32 out_x, u32 out_y) {
     u32 box;
 
     box = *(u32 *)(element + 0x2C);
@@ -161,7 +163,7 @@ s32 func_003F0E58(u32 element, u32 out_x, u32 out_y) {
 /* localdecomp:start func_003F0E78 */
 /* Sets the text box's scroll offset and clears the scroll timer. With wait nonzero it starts in
    the waiting state, otherwise it scrolls at once. */
-void func_003F0E78(u8 *element, s32 wait, f32 scroll_x, f32 scroll_y) {
+void text_box_widget_set_scroll_offset(u8 *element, s32 wait, f32 scroll_x, f32 scroll_y) {
     *(f32 *)(*(u8 **)(element + 0x2C) + 0x3C) = scroll_x;
     *(f32 *)(*(u8 **)(element + 0x2C) + 0x40) = scroll_y;
     *(s16 *)(*(u8 **)(element + 0x2C) + 0x56) = 0;
@@ -178,7 +180,7 @@ void func_003F0E78(u8 *element, s32 wait, f32 scroll_x, f32 scroll_y) {
 /* localdecomp:start func_003F0EB8 */
 /* Sets the scroll speed per frame. The value is scaled by 5/6, probably converting a 60 Hz
    figure to 50 Hz. Same code as func_003F0B00 in frontbin. */
-void func_003F0EB8(u8 *element, f32 speed) {
+void text_box_widget_set_scroll_speed(u8 *element, f32 speed) {
     *(f32 *)(*(u8 **)(element + 0x2C) + 0x50) = speed * 0.8333333f;
 }
 /* localdecomp:end func_003F0EB8 */
@@ -186,7 +188,7 @@ void func_003F0EB8(u8 *element, f32 speed) {
 /* localdecomp:start func_003F0ED8 */
 /* Sets how long scrolling text waits before it starts to move. frames is converted by 5/6,
    rounded, probably from 60 Hz to 50 Hz. */
-void func_003F0ED8(void *element, s32 frames) {
+void text_box_widget_set_start_delay(void *element, s32 frames) {
     *(s16 *)((u8 *)((*(void **)((u8 *)element + 0x2C))) + 0x4C) = (s16) ((s32) ((frames * 5) + 2) / 6);
 }
 /* localdecomp:end func_003F0ED8 */
@@ -194,7 +196,7 @@ void func_003F0ED8(void *element, s32 frames) {
 /* localdecomp:start func_003F0F00 */
 /* Sets how long scrolling text rests after it has scrolled past. frames is converted by 5/6,
    rounded, probably from 60 Hz to 50 Hz. */
-void func_003F0F00(void *element, s32 frames) {
+void text_box_widget_set_end_delay(void *element, s32 frames) {
     *(s16 *)((u8 *)((*(void **)((u8 *)element + 0x2C))) + 0x54) = (s16) ((s32) ((frames * 5) + 2) / 6);
 }
 /* localdecomp:end func_003F0F00 */
@@ -204,7 +206,7 @@ void func_003F0F00(void *element, s32 frames) {
    centers horizontally, a clear bit 1 centers vertically, 4 enables scrolling, 8 delays on
    restart, 0x10 restarts from the top, 0x20 restarts on a new string, 0x40 scrolls in from
    below. */
-void func_003F0F28(u8 *element, s32 mask, s32 set) {
+void text_box_widget_set_flag(u8 *element, s32 mask, s32 set) {
     if (set) *(u16 *)(*(u8 **)(element + 0x2C) + 0x48) |= mask;
     else *(u16 *)(*(u8 **)(element + 0x2C) + 0x48) &= ~mask;
     element[0x30] = 0;
@@ -217,18 +219,18 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003F0F68);
 /* localdecomp:start func_003F0F70 */
 /* Reads the text box's alignment: stores 1 in *center_x when centered horizontally and 1 in
    *center_y when centered vertically, else 0. */
-void func_003F0F70(void *element, s32 *center_x, s32 *center_y) {
+void text_box_widget_get_alignment(void *element, s32 *center_x, s32 *center_y) {
     *center_x = *(u16 *)(*(u8 **)((u8 *)element + 0x2C) + 0x48) & 1;
     *center_y = ((*(u16 *)(*(u8 **)((u8 *)element + 0x2C) + 0x48) >> 1) ^ 1) & 1;
 }
 /* localdecomp:end func_003F0F70 */
 
 /* localdecomp:start func_003F0FA0 */
-void func_003F0F28_003F0FA0(void *, s32, s32);
+void text_box_widget_set_flag_003F0FA0(void *, s32, s32);
 
 /* Sets the text box's alignment from two 0 or 1 values (1 centers on that axis). Returns 0 if
    either is something else; a bad center_x then means not centered, a bad center_y centered. */
-s32 func_003F0FA0(u8 *element, s32 center_x, s32 center_y) {
+s32 text_box_widget_set_alignment(u8 *element, s32 center_x, s32 center_y) {
     s32 set_bit0 = 0;
     s32 valid = 1;
     s32 set_bit1 = 0;
@@ -245,8 +247,8 @@ s32 func_003F0FA0(u8 *element, s32 center_x, s32 center_y) {
     } else if (center_y != 1) {
         valid = 0;
     }
-    func_003F0F28_003F0FA0(element, 1, set_bit0);
-    func_003F0F28_003F0FA0(element, 2, set_bit1);
+    text_box_widget_set_flag_003F0FA0(element, 1, set_bit0);
+    text_box_widget_set_flag_003F0FA0(element, 2, set_bit1);
     *(s8 *)(element + 0x30) = 0;
     *(s32 *)(element + 0x34) = 0;
     return valid;
@@ -254,10 +256,10 @@ s32 func_003F0FA0(u8 *element, s32 center_x, s32 center_y) {
 /* localdecomp:end func_003F0FA0 */
 
 /* localdecomp:start func_003F1030 */
-extern void func_003EDF20(void *, f32, f32);
+extern void gui_element_set_position_front(void *, f32, f32);
 /* Moves the element to the center of bounds (left, top, right, bottom) and discards the measured
    height. */
-void func_003F1030(u8 *element, f32 *bounds) {
+void text_box_widget_center_on(u8 *element, f32 *bounds) {
     register f32 x __asm__("$f12") = bounds[0];
     register f32 half __asm__("$f2") = 0.5f;
     register f32 width __asm__("$f1") = bounds[2];
@@ -269,7 +271,7 @@ void func_003F1030(u8 *element, f32 *bounds) {
     x += width;
     width = height * half;
     y += width;
-    func_003EDF20(element, x, y);
+    gui_element_set_position_front(element, x, y);
     *(volatile s32 *)(element + 0x34) = 0;
     *(volatile u8 *)(element + 0x30) = 0;
 }
@@ -278,7 +280,7 @@ void func_003F1030(u8 *element, f32 *bounds) {
 /* localdecomp:start func_003F1090 */
 /* Selects the text box's font (1 uses font 1, other values font 0) and discards the measured
    height. */
-void func_003F1090(void *element, s32 font) {
+void text_box_widget_set_font(void *element, s32 font) {
     void *box = *(void **)((u8 *)element + 0x2c);
     *(u8 *)((u8 *)box + 0x58) = (u8)font;
     *(u8 *)((u8 *)element + 0x30) = 0;

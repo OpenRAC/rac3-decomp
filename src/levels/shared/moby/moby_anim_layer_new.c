@@ -1,4 +1,10 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/moby/moby_anim_layer_new.h"
 
 /* localdecomp:start func_L01_00439CB8 */
 typedef struct Slot_00436BD8 {
@@ -14,21 +20,21 @@ typedef struct Slot_00436BD8 {
     u8 pad20[32];
 } Slot_00436BD8;
 
-extern Slot_00436BD8 D_L01_001F4740[];
+extern Slot_00436BD8 moby_anim_layers[];
 
 /* Takes one of the 16 animation layers for the moby's class point `point`, with `buffer` as its
    buffer, and links it into the moby's list. Returns 0 when all are in use. */
-Slot_00436BD8 *func_L01_00439CB8(u8 *moby, s32 point, s32 buffer) {
+Slot_00436BD8 *moby_anim_layer_new(u8 *moby, s32 point, s32 buffer) {
     s32 i;
     Slot_00436BD8 *layer;
     u8 *point_data;
 
-    for (i = 0; i < 16 && D_L01_001F4740[i].state != 0; i++) {
+    for (i = 0; i < 16 && moby_anim_layers[i].state != 0; i++) {
     }
     if (i == 16) {
         return 0;
     }
-    layer = &D_L01_001F4740[i];
+    layer = &moby_anim_layers[i];
     layer->state = 2;
     layer->arg = buffer;
     layer->id = point;
@@ -51,12 +57,12 @@ typedef struct N436C90 {
 typedef struct {
     u8 pad[80];
     N436C90 *head;
-} L436C90;
+} MobyAnimLayerList;
 
-extern void func_0038CB78(void *, s32, s32);
+extern void fill_words(void *, s32, s32);
 
 /* Unlinks the layer at `*pp` from the moby, clears it and zeroes the pointer. */
-void func_L01_00439D70(L436C90 *moby, N436C90 **layer_ptr) {
+void moby_anim_layer_free(MobyAnimLayerList *moby, N436C90 **layer_ptr) {
     N436C90 *prev;
 
     if (*layer_ptr == 0) {
@@ -73,7 +79,7 @@ void func_L01_00439D70(L436C90 *moby, N436C90 **layer_ptr) {
             prev->next = (*layer_ptr)->next;
         }
     }
-    func_0038CB78(*layer_ptr, 0, 64);
+    fill_words(*layer_ptr, 0, 64);
     *layer_ptr = 0;
 }
 /* localdecomp:end func_L01_00439D70 */
@@ -84,7 +90,7 @@ typedef struct {
     u8 b13;
     u8 pad14[0x1C - 0x14];
     u8 *keys[1];
-} A_439E10;
+} MobyAnimSequence;
 typedef struct {
     u8 pad0[0x8];
     u8 b8;
@@ -93,8 +99,8 @@ typedef struct {
     u8 pad11[0x13 - 0x11];
     u8 pad13;
     u8 pad14[0x48 - 0x14];
-    A_439E10 *anims[1];
-} C_439E10;
+    MobyAnimSequence *anims[1];
+} MobyAnimClass;
 typedef struct {
     u8 pad0[2];
     s16 id;
@@ -109,7 +115,7 @@ typedef struct {
     u8 loops;
     u8 pad8[0x10 - 8];
     s32 w10;
-    C_439E10 *cls;
+    MobyAnimClass *cls;
     u8 pad18[0x20 - 0x18];
     u8 from_keyframe;
     u8 to_keyframe;
@@ -121,17 +127,17 @@ typedef struct {
     u8 pad30[0x38 - 0x30];
     s32 from_buf;
     s32 to_buf;
-} Layer_439E10;
+} MobyAnimLayer;
 
-extern void func_0011F0A0(s32);
-extern void func_L01_0043A2E0_00439E10(void *, s32, s32, s32);
-extern void func_L01_0043C8F8(void *, void *, s32, s32);
-extern void func_L01_0043E8D0(Layer_439E10 *);
-extern void func_L01_00441658(s32, s32, s32, f32);
+extern void flush_cache_syscall(s32);
+extern void moby_anim_layer_keyframe_of_00439E10(void *, s32, s32, s32);
+extern void anim_frame_unpack(void *, void *, s32, s32);
+extern void moby_pose_build(MobyAnimLayer *);
+extern void anim_joint_poses_blend(s32, s32, s32, f32);
 
 /* moby_anim_layer_update: advances the layer's keyframe time and fetches the keyframes it blends between. */
-void func_L01_00439E10(void *moby, void *layer_arg) {
-    Layer_439E10 *layer = layer_arg;
+void moby_anim_layer_update(void *moby, void *layer_arg) {
+    MobyAnimLayer *layer = layer_arg;
     f32 step;
     f32 t;
     f32 keep_time;
@@ -140,7 +146,7 @@ void func_L01_00439E10(void *moby, void *layer_arg) {
     s32 keep_w38;
     s32 to_buf;
     u8 loops;
-    A_439E10 *anim;
+    MobyAnimSequence *anim;
 
     layer->flags = 0;
     step = layer->blend * layer->blend_rate;
@@ -153,7 +159,7 @@ void func_L01_00439E10(void *moby, void *layer_arg) {
         if (layer->time >= 1.0f) {
             loops = layer->loops;
             do {
-                A_439E10 *a;
+                MobyAnimSequence *a;
                 layer->flags |= 1;
                 layer->from_keyframe = layer->to_keyframe;
                 if (loops != 0 && layer->prev_loops == 0) {
@@ -183,14 +189,14 @@ void func_L01_00439E10(void *moby, void *layer_arg) {
         }
     }
     if (layer->loops != 0) {
-        func_L01_0043A2E0_00439E10(layer, layer->to_sequence, layer->to_keyframe, layer->to_buf);
+        moby_anim_layer_keyframe_of_00439E10(layer, layer->to_sequence, layer->to_keyframe, layer->to_buf);
     } else {
         anim = layer->cls->anims[layer->to_sequence];
         if (anim->b13 == 0xFF) {
             layer->to_buf = (s32)anim->keys[layer->to_keyframe];
         } else {
-            func_L01_0043C8F8((u8 *)anim + 0x1C + ((C_439E10 *)anim)->count * 4 + anim->b13 * 4, anim->keys[layer->to_keyframe], layer->to_buf, layer->cls->b8);
-            func_0011F0A0(0);
+            anim_frame_unpack((u8 *)anim + 0x1C + ((MobyAnimClass *)anim)->count * 4 + anim->b13 * 4, anim->keys[layer->to_keyframe], layer->to_buf, layer->cls->b8);
+            flush_cache_syscall(0);
         }
     }
     if (layer->from_sequence == 0xFF) {
@@ -202,24 +208,24 @@ void func_L01_00439E10(void *moby, void *layer_arg) {
         layer->time = 0;
         layer->w10 = 0;
         layer->from_buf = to_buf;
-        func_L01_0043E8D0(layer);
+        moby_pose_build(layer);
         layer->time = keep_time;
         layer->from_buf = keep_w38;
         layer->w10 = keep_w10;
-        func_L01_00441658(keep_w10, 0x70000000, layer->id, frac);
+        anim_joint_poses_blend(keep_w10, 0x70000000, layer->id, frac);
     } else {
         if (layer->prev_loops != 0) {
-            func_L01_0043A2E0_00439E10(layer, layer->from_sequence, layer->from_keyframe, layer->from_buf);
+            moby_anim_layer_keyframe_of_00439E10(layer, layer->from_sequence, layer->from_keyframe, layer->from_buf);
         } else {
             anim = layer->cls->anims[layer->from_sequence];
             if (anim->b13 == 0xFF) {
                 layer->from_buf = (s32)anim->keys[layer->from_keyframe];
             } else {
-                func_L01_0043C8F8((u8 *)anim + 0x1C + ((C_439E10 *)anim)->count * 4 + anim->b13 * 4, anim->keys[layer->from_keyframe], layer->from_buf, layer->cls->b8);
-                func_0011F0A0(0);
+                anim_frame_unpack((u8 *)anim + 0x1C + ((MobyAnimClass *)anim)->count * 4 + anim->b13 * 4, anim->keys[layer->from_keyframe], layer->from_buf, layer->cls->b8);
+                flush_cache_syscall(0);
             }
         }
-        func_L01_0043E8D0(layer);
+        moby_pose_build(layer);
     }
     layer->state = 2;
 }
@@ -231,7 +237,7 @@ typedef struct {
     u8 keyframe;                   /* 0x41: the keyframe it plays */
     u8 pad_42;
     u8 sequence;                   /* 0x43: the sequence it plays */
-} Moby_43A1E8;
+} MobyAnimPlayback;
 
 typedef struct {
     u8 pad_0[0x20];
@@ -244,11 +250,11 @@ typedef struct {
     f32 blend_rate;                /* 0x2C: 1 / its ticks */
 } Layer_43A1E8;
 
-extern void func_L01_00439E10(void *moby, void *layer);
+extern void moby_anim_layer_update(void *moby, void *layer);
 
 /* moby_anim_layer_set: blends the layer from the moby's current sequence and keyframe to
  * sequence's keyframe over ticks, and updates it now if update is set. */
-void func_L01_0043A1E8(Moby_43A1E8 *moby, Layer_43A1E8 *layer, s32 sequence, s32 keyframe, s32 ticks, s32 update) {
+void moby_anim_layer_set(MobyAnimPlayback *moby, Layer_43A1E8 *layer, s32 sequence, s32 keyframe, s32 ticks, s32 update) {
     layer->from_sequence = moby->sequence;
     layer->from_keyframe = moby->keyframe;
     layer->to_sequence = sequence;
@@ -256,15 +262,15 @@ void func_L01_0043A1E8(Moby_43A1E8 *moby, Layer_43A1E8 *layer, s32 sequence, s32
     layer->time = 0;
     layer->blend = 1.0f;
     layer->blend_rate = 1.0f / ticks;
-    if (update) func_L01_00439E10(moby, layer);
+    if (update) moby_anim_layer_update(moby, layer);
 }
 /* localdecomp:end func_L01_0043A1E8 */
 
 /* localdecomp:start func_L01_0043A250 */
 /* Starts a layer blending from the pose it has now to `sequence`/`keyframe` over `ticks`,
    updating the layer first if `update` is set. */
-void func_L01_0043A250(Moby_43A1E8 *moby, Layer_43A1E8 *layer, s32 sequence, s32 keyframe, s32 ticks, s32 update) {
-    if (update) func_L01_00439E10(moby, layer);
+void moby_anim_layer_blend_from_pose(MobyAnimPlayback *moby, Layer_43A1E8 *layer, s32 sequence, s32 keyframe, s32 ticks, s32 update) {
+    if (update) moby_anim_layer_update(moby, layer);
     layer->to_sequence = sequence;
     layer->to_keyframe = keyframe;
     layer->from_sequence = 0xFF;
@@ -316,13 +322,13 @@ typedef struct {
     S_437200_H *h;
 } S_437200_O;
 
-extern void func_0038CBA0(void *, s32);
-extern void func_0038CC88(void *, void *, s32);
-extern void func_0011F0A0(s32);
+extern void zero_qwords(void *, s32);
+extern void copy_memory_aligned(void *, void *, s32);
+extern void flush_cache_syscall(s32);
 
 /* Builds into `out` keyframe `keyframe` of sequence `sequence` in the layer's own class, spread
    over the moby's joint set. */
-void func_L01_0043A2E0(S_437200_O *layer, s32 sequence, s32 keyframe, S_437200_B *out) {
+void moby_anim_layer_keyframe_of(S_437200_O *layer, s32 sequence, s32 keyframe, S_437200_B *out) {
     S_437200_B *frame;
     s32 moby_joints;
     s32 class_joints;
@@ -338,7 +344,7 @@ void func_L01_0043A2E0(S_437200_O *layer, s32 sequence, s32 keyframe, S_437200_B
     class_joints = layer->h->cnt;
     moby_joints = layer->c->cnt;
     frame = layer->h->arr[sequence]->arr[keyframe];
-    func_0038CBA0(out, ((moby_joints + 3) * 8) & 0xFF0);
+    zero_qwords(out, ((moby_joints + 3) * 8) & 0xFF0);
     n8 = moby_joints * 8;
     m8 = class_joints * 8;
     out->h6 = (moby_joints + frame->h10 + frame->h14 + 1) >> 1;
@@ -351,7 +357,7 @@ void func_L01_0043A2E0(S_437200_O *layer, s32 sequence, s32 keyframe, S_437200_B
         u8 *from = (u8 *)frame + (m8 + 16);
         size = frame->h6 * 16 - m8;
         if (size != 0) {
-            func_0038CC88((u8 *)out + (n8 + 16), from, size);
+            copy_memory_aligned((u8 *)out + (n8 + 16), from, size);
         }
     }
     idx = layer->h->ix->idx;
@@ -365,14 +371,14 @@ void func_L01_0043A2E0(S_437200_O *layer, s32 sequence, s32 keyframe, S_437200_B
     if (*q == 0) {
         *q = 1;
     }
-    func_0011F0A0(0);
+    flush_cache_syscall(0);
 }
 /* localdecomp:end func_L01_0043A2E0 */
 
 /* localdecomp:start func_L01_0043A430 */
 /* Hooks a joint layer onto the joint of class point `point`, unless it is hooked already, with
    its scale set to 1. */
-void func_L01_0043A430(u8 *moby, s32 point, u8 *layer) {
+void joint_layer_hook(u8 *moby, s32 point, u8 *layer) {
     u8 *point_data;
     if (layer[1] != 0) {
         return;

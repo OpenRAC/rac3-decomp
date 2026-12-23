@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00577818 */
 extern s16 D_L39_0024D740;
-extern s32 D_L39_002412DC;
+extern s32 current_level_mp;
 __asm__(".extern D_L39_002412DC, 16");
 extern s32 func_L39_005C0EF0(s32 a0);
 
@@ -10,7 +11,7 @@ extern s32 func_L39_005C0EF0(s32 a0);
    list; otherwise 0. The answer is computed once and cached. */
 s32 func_L39_00577818(void) {
     if (D_L39_0024D740 == 0) {
-        s32 level_id = D_L39_002412DC;
+        s32 level_id = current_level_mp;
         D_L39_0024D740 = (level_id != 0x1A0A && level_id != -1 && level_id != 0x27 && !func_L39_005C0EF0(0x106A)) ? -1 : 1;
     }
     return D_L39_0024D740 == 1;

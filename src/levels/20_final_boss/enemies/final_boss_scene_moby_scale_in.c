@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_20.h"
 
 /* localdecomp:start func_L20_00443310 */
 /* PAL port of the NTSC-U match src/us/levels/func_L20_0043FFF0.c */
-extern s32 D_L20_001E71F4[];
-extern void func_0038CF68(u8 *, u8 *, f32);
+extern s32 final_boss_scene_frame[];
+extern void vec_set_length(u8 *, u8 *, f32);
 
 /* Between scene frames start and end (given in 60 Hz frames), scales two of the moby's matrix
    rows from 0 up to 1 and the third from 2 down to 1. */
-void func_L20_00443310(u8 *moby, s32 start, s32 end) {
-    s32 frame = D_L20_001E71F4[0];
+void final_boss_scene_moby_scale_in(u8 *moby, s32 start, s32 end) {
+    s32 frame = final_boss_scene_frame[0];
     f32 progress;
     u8 *row;
     u8 *last_row;
@@ -26,10 +28,10 @@ void func_L20_00443310(u8 *moby, s32 start, s32 end) {
         last_row = moby + 0xE0;
         row = moby + 0xC0;
         for (i = 1; i >= 0; i--) {
-            func_0038CF68(row, row, progress);
+            vec_set_length(row, row, progress);
             row += 0x10;
         }
-        func_0038CF68(last_row, last_row, (1.0f - progress) + 1.0f);
+        vec_set_length(last_row, last_row, (1.0f - progress) + 1.0f);
     }
 }
 /* localdecomp:end func_L20_00443310 */

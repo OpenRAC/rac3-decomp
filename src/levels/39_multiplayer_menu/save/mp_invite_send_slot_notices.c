@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
-typedef struct S_006A5FE0 {
+typedef struct MpInviteBuddyView {
     u8 pad0[0x2B1];
     u8 f2B1;
     u8 pad1[6];
     s32 f2B8;
     s32 f2BC[576];
     s32 fBBC[1];
-} S_006A5FE0;
+} MpInviteBuddyView;
 
-typedef struct S_006A6108 {
+typedef struct MpInviteClanView {
     u8 pad0[0xCBC];
     u8 f_CBC;
     u8 pad1[7];
@@ -17,14 +19,14 @@ typedef struct S_006A6108 {
     s32 f_CC8[1];
     u8 pad2[0x8FC];
     s32 f_15C8[1];
-} S_006A6108;
+} MpInviteClanView;
 
-typedef struct S_L39_006A6078 {
+typedef struct MpInviteRecentView {
     u8 pad0[0x16CC];
     s32 f16CC;
     s32 f16D0[11];
     s32 f16FC[1];
-} S_L39_006A6078;
+} MpInviteRecentView;
 
 /* localdecomp:start func_L39_006A5F30 */
 typedef struct InviteHeaderData {
@@ -45,28 +47,28 @@ typedef struct InviteHeaderData5 {
     struct { u8 payload; u8 pad[3]; } states[8];
 } InviteHeaderData5;
 
-extern InviteHeaderData5 D_001A5CD0;
-extern s32 D_L39_00241640;
-extern s32 D_L39_00240640;
-extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
+extern InviteHeaderData5 mp_network_state;
+extern s32 mp_match_settings_ptr;
+extern s32 mp_slot_update_channel;
+extern void dme_send_app(s32, s32, s32, s32, s32, void *);
 
 /* mp_invite_send_slot_notices: Keep sending queued host slot updates while the invite popup
  * covers staging. */
-void func_L39_006A5F30(void) {
+void mp_invite_send_slot_notices(void) {
     InviteHeaderData update;
     s32 i;
 
-    if (D_L39_00241640 != 0) {
-        if (D_001A5CD0.isHost != 0) {
+    if (mp_match_settings_ptr != 0) {
+        if (mp_network_state.isHost != 0) {
             for (i = 0; i < 7; i++) {
-                s32 *destination = &D_001A5CD0.destinations[i];
+                s32 *destination = &mp_network_state.destinations[i];
 
                 if (*destination != -1) {
                     update.state = *(u8 *)(destination + 8);
                     update.header = 0;
                     update.flags = 0;
                     update.localIndex = 0;
-                    func_0014AD08(0x50, D_001A5CD0.localIndex, *destination, D_L39_00240640, 0x20, &update);
+                    dme_send_app(0x50, mp_network_state.localIndex, *destination, mp_slot_update_channel, 0x20, &update);
                     *destination = -1;
                 }
             }

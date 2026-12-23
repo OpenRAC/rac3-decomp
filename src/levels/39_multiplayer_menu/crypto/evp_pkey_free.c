@@ -1,53 +1,54 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004E1200 */
-extern s32 func_L39_004BECF0(void *, s32, s32, char *, s32);
-extern void func_L39_004E1268(void *);
-extern void func_L39_004BEF28(void *);
-extern char D_L39_00477278[];
+extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
+extern void evp_pkey_free_data(void *);
+extern void CRYPTO_free(void *);
+extern char evp_key_reference_source[];
 
 /* evp_pkey_free: Drop a reference to key. On final release destroy the algorithm data and free
  * the wrapper. */
-void func_L39_004E1200(void *key) {
+void evp_pkey_free(void *key) {
     if (key == 0) {
         return;
     }
-    if (func_L39_004BECF0((u8 *)key + 8, -1, 0xA, D_L39_00477278, 0xF2) > 0) {
+    if (crypto_add_lock((u8 *)key + 8, -1, 0xA, evp_key_reference_source, 0xF2) > 0) {
         return;
     }
-    func_L39_004E1268(key);
-    func_L39_004BEF28(key);
+    evp_pkey_free_data(key);
+    CRYPTO_free(key);
 }
 /* localdecomp:end func_L39_004E1200 */
 
 /* localdecomp:start func_L39_004E1268 */
-extern void func_L39_004EA410(s32);
-extern void func_L39_004DDA88(s32);
-extern void func_L39_004DD250(s32);
+extern void rsa_free(s32);
+extern void dsa_free(s32);
+extern void dh_free(s32);
 
-typedef struct EvpPkeyFreeDataView_004E1268 {
+typedef struct EvpPkey {
     s32 type;
     s32 original_type;
     s32 references;
     s32 data;
-} EvpPkeyFreeDataView_004E1268;
+} EvpPkey;
 
 /* evp_pkey_free_data: Dispatch the destructor for the RSA, DSA or DH data in wrapper. */
-void func_L39_004E1268(void *wrapper) {
-    EvpPkeyFreeDataView_004E1268 *key = wrapper;
+void evp_pkey_free_data(void *wrapper) {
+    EvpPkey *key = wrapper;
     switch (key->type) {
     case 6:
     case 0x13:
-        func_L39_004EA410(key->data);
+        rsa_free(key->data);
         break;
     case 0x42:
     case 0x46:
     case 0x71:
     case 0x74:
-        func_L39_004DDA88(key->data);
+        dsa_free(key->data);
         break;
     case 0x1C:
-        func_L39_004DD250(key->data);
+        dh_free(key->data);
         break;
     }
 }

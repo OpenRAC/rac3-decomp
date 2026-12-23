@@ -1,4 +1,11 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d6694.h"
+#include "names/variants/levels/shared/ui/pause_menu_open.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef struct {
@@ -38,7 +45,7 @@ typedef struct {
     u8 pad0[0x1C0];
     s32 w1C0;
     s32 w1C4;
-} S_0047E680;
+} MenuPadButtons;
 
 typedef struct {
     u8 pad0[0x24];
@@ -48,48 +55,48 @@ typedef struct {
 typedef struct {
     u32 address;
     s32 is_large;
-} Chunk_0047EDC0;
+} PauseMenuBufferSlot;
 
 /* localdecomp:start func_L01_0047DBB0 */
 typedef int Quad_0047DBB0 __attribute__((mode(TI)));
-extern char D_L01_002E9F98_0047DBB0[];
-extern int D_L01_001DF948;
-extern int D_001D4BC4;
-extern int D_001D4BB4;
+extern char pause_menu_state_0047DBB0[];
+extern int frame_flip_count;
+extern int screen_height;
+extern int vram_alloc_base;
 __asm__(".extern D_001D4BB4, 4");
 /* Uploads the pause menu's saved image from RAM back into video memory, 16 KB at a time: to the
-   address in D_001D4BB4, or against the top of video memory when from_end is set. Records which
+   address in `vram_alloc_base`, or against the top of video memory when from_end is set. Records which
    in the state word at +0x84. */
-void func_L01_0047DBB0(int from_end)
+void pause_menu_image_upload(int from_end)
 {
-    extern void func_003A92F0(int);
-    extern int func_0012C908(int);
-    extern void func_0012C9A0(void *, short, int, int, int, int, int, int);
-    extern void func_0011F0A0(int);
-    extern void func_0012CCC8(void *, char *);
-    extern void func_0012A9F0(int, int);
+    extern void packet_wait_flags(int);
+    extern int sce_gs_sync_v(int);
+    extern void sceGsSetDefLoadImage(void *, short, int, int, int, int, int, int);
+    extern void flush_cache_syscall(int);
+    extern void sceGsExecLoadImage(void *, char *);
+    extern void WaitGsPathsIdle(int, int);
     Quad_0047DBB0 load_packet[6];
     int remaining;
     int vram_addr;
     char *buffer;
-    char *state = D_L01_002E9F98_0047DBB0;
+    char *state = pause_menu_state_0047DBB0;
 
     *(int *)(state + 0x84) = from_end != 0 ? 2 : 1;
-    func_003A92F0(1);
-    func_0012C908(0);
-    D_L01_001DF948++;
-    remaining = D_001D4BC4 * 0x600;
+    packet_wait_flags(1);
+    sce_gs_sync_v(0);
+    frame_flip_count++;
+    remaining = screen_height * 0x600;
     buffer = *(char **)(state + 0x20);
-    vram_addr = D_001D4BB4;
+    vram_addr = vram_alloc_base;
     if (from_end != 0)
         vram_addr = 0x3FB000 - remaining;
     for (; remaining >= 0; remaining -= 0x4000) {
-        func_0012C9A0(&load_packet, vram_addr >> 8, 1, 0, 0, 0, 64, 64);
+        sceGsSetDefLoadImage(&load_packet, vram_addr >> 8, 1, 0, 0, 0, 64, 64);
         vram_addr += 0x4000;
-        func_0011F0A0(0);
-        func_0012CCC8(&load_packet, buffer);
+        flush_cache_syscall(0);
+        sceGsExecLoadImage(&load_packet, buffer);
         buffer += 0x4000;
-        func_0012A9F0(0, 0);
+        WaitGsPathsIdle(0, 0);
     }
 }
 /* localdecomp:end func_L01_0047DBB0 */
@@ -97,118 +104,118 @@ void func_L01_0047DBB0(int from_end)
 /* localdecomp:start func_L01_0047DCB8 */
 
 
-extern S_47A458 D_L01_002E9F98;
-extern s32 D_L01_001DF948;
-extern s32 D_001D4BC4;
-extern s32 D_001D4BB4;
-extern void func_003A92F0(s32);
-extern void func_0012C908(s32);
-extern void func_0012CB88(void *, s16, s32, s32, s32, s32, s32, s32);
-extern void func_0011F0A0(s32);
+extern S_47A458 pause_menu_state;
+extern s32 frame_flip_count;
+extern s32 screen_height;
+extern s32 vram_alloc_base;
+extern void packet_wait_flags(s32);
+extern void sce_gs_sync_v(s32);
+extern void sceGsSetDefStoreImage(void *, s16, s32, s32, s32, s32, s32, s32);
+extern void flush_cache_syscall(s32);
 extern void func_0012CE48(void *, s32);
-extern void func_0012A9F0(s32, s32);
+extern void WaitGsPathsIdle(s32, s32);
 
-/* Copies the image that func_L01_0047DBB0 placed in video memory back into the RAM buffer, 16 KB
+/* Copies the image that `pause_menu_image_upload` placed in video memory back into the RAM buffer, 16 KB
    at a time, then clears the state word at +0x84. */
-void func_L01_0047DCB8(void) {
+void pause_menu_image_download(void) {
     s128 store_packet[7];
     s32 remaining;
     s32 vram_addr;
     s32 buffer;
 
-    func_003A92F0(1);
-    func_0012C908(0);
-    D_L01_001DF948++;
-    remaining = D_001D4BC4 * 1536;
-    buffer = D_L01_002E9F98.saved_image;
-    vram_addr = D_001D4BB4;
-    if (D_L01_002E9F98.image_state >= 2) {
+    packet_wait_flags(1);
+    sce_gs_sync_v(0);
+    frame_flip_count++;
+    remaining = screen_height * 1536;
+    buffer = pause_menu_state.saved_image;
+    vram_addr = vram_alloc_base;
+    if (pause_menu_state.image_state >= 2) {
         vram_addr = 0x3FB000 - remaining;
     }
     for (; remaining >= 0; remaining -= 16384) {
-        func_0012CB88(store_packet, vram_addr >> 8, 1, 0, 0, 0, 64, 64);
+        sceGsSetDefStoreImage(store_packet, vram_addr >> 8, 1, 0, 0, 0, 64, 64);
         vram_addr += 16384;
-        func_0011F0A0(0);
+        flush_cache_syscall(0);
         func_0012CE48(store_packet, buffer);
         buffer += 16384;
-        func_0012A9F0(0, 0);
+        WaitGsPathsIdle(0, 0);
     }
-    D_L01_002E9F98.image_state = 0;
+    pause_menu_state.image_state = 0;
 }
 /* localdecomp:end func_L01_0047DCB8 */
 
 LINKER_REMNANT("asm/levels", func_L01_0047DDC0);
 
 /* localdecomp:start func_L01_0047DDC8 */
-extern S_002E9FD8 D_L01_002E9F98_0047DDC8;
+extern S_002E9FD8 pause_menu_state_0047DDC8;
 extern void func_L01_003F1F10_0047DDC8(s32);
 extern void func_L01_00459EF0(void);
-extern void func_0013C1A0(s32);
-extern void func_L01_0045F328(s32);
-extern void func_0013B620(void);
-extern void *func_L01_0047EB88(void);
-extern s32 func_003E8440(void *);
-extern void func_003A5348(s32, s32, s32);
-extern void func_003A2CD8(void *);
+extern void snd_queue_command_16(s32);
+extern void music_Pause(s32);
+extern void snd_Pump(void);
+extern void *pause_menu_root_screen(void);
+extern s32 gui_screen_open(void *);
+extern void level_sound_play(s32, s32, s32);
+extern void pad_reset_input(void *);
 __asm__(".extern D_L01_001D8224_0047DDC8, 1");
-extern u8 D_L01_001D8224_0047DDC8;
-extern S_0047E680 *D_001D52FC;
+extern u8 pause_menu_play_open_sound;
+extern MenuPadButtons *hero_pad;
 
 /* Opens the pause menu on the given screen: pauses sound and music, stores the screen number
    (unless the menu is being re-entered), queues the root menu screen and clears the pad input. */
-void func_L01_0047DDC8(s32 screen_id) {
+void pause_menu_open(s32 screen_id) {
     func_L01_003F1F10_0047DDC8(screen_id);
     func_L01_00459EF0();
-    func_0013C1A0(0x4D);
-    func_L01_0045F328(0);
-    func_0013B620();
-    if (D_L01_002E9F98_0047DDC8.unk70 == 0) {
-        D_L01_002E9F98_0047DDC8.state = screen_id;
+    snd_queue_command_16(0x4D);
+    music_Pause(0);
+    snd_Pump();
+    if (pause_menu_state_0047DDC8.unk70 == 0) {
+        pause_menu_state_0047DDC8.state = screen_id;
     }
-    func_003E8440(func_L01_0047EB88());
-    if (D_L01_001D8224_0047DDC8 != 0) {
-        D_L01_001D8224_0047DDC8 = 0;
-        func_003A5348(0x12, 0, 0);
+    gui_screen_open(pause_menu_root_screen());
+    if (pause_menu_play_open_sound != 0) {
+        pause_menu_play_open_sound = 0;
+        level_sound_play(0x12, 0, 0);
     }
-    if (D_001D52FC != 0) {
-        func_003A2CD8(D_001D52FC);
+    if (hero_pad != 0) {
+        pad_reset_input(hero_pad);
     }
 }
 /* localdecomp:end func_L01_0047DDC8 */
 
 /* localdecomp:start func_L01_0047DE68 */
-extern S_47A458 D_L01_002E9F98;
-extern void func_0038CB78(s32, s32, s32);
+extern S_47A458 pause_menu_state;
+extern void fill_words(s32, s32, s32);
 /* Zeroes the pause menu's four 2 KB text buffers. */
-void func_L01_0047DE68(void) {
+void pause_menu_text_buffers_clear(void) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        func_0038CB78((*(S_47A608 *)&D_L01_002E9F98).a[i], 0, 2048);
+        fill_words((*(S_47A608 *)&pause_menu_state).a[i], 0, 2048);
     }
 }
 /* localdecomp:end func_L01_0047DE68 */
 
 /* localdecomp:start func_L01_0047DEC0 */
-extern S_47A458 D_L01_002E9F98;
-extern void func_L01_0047DE68(void);
+extern S_47A458 pause_menu_state;
+extern void pause_menu_text_buffers_clear(void);
 /* Carves four 2 KB buffers out of the pause menu's allocation pointer at +0x8 and zeroes them. */
-void func_L01_0047DEC0(void) {
+void pause_menu_text_buffers_alloc(void) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        (*(Struct002E9FD8 *)&D_L01_002E9F98).arr[i] = (*(Struct002E9FD8 *)&D_L01_002E9F98).next;
-        (*(Struct002E9FD8 *)&D_L01_002E9F98).next += 2048;
+        (*(Struct002E9FD8 *)&pause_menu_state).arr[i] = (*(Struct002E9FD8 *)&pause_menu_state).next;
+        (*(Struct002E9FD8 *)&pause_menu_state).next += 2048;
     }
-    func_L01_0047DE68();
+    pause_menu_text_buffers_clear();
 }
 /* localdecomp:end func_L01_0047DEC0 */
 
 /* localdecomp:start func_L01_0047DF10 */
-extern S_47A458 D_L01_002E9F98;
+extern S_47A458 pause_menu_state;
 /* Forgets the pause menu's four 2 KB buffers. */
-void func_L01_0047DF10(void) {
+void pause_menu_text_buffers_release(void) {
     s32 i;
     for (i = 3; i >= 0; i--) {
-        (*(Struct002E9FD8 *)&D_L01_002E9F98).arr[i] = 0;
+        (*(Struct002E9FD8 *)&pause_menu_state).arr[i] = 0;
     }
 }
 /* localdecomp:end func_L01_0047DF10 */
@@ -234,7 +241,7 @@ typedef struct {
     s32 x74;
     u8 pad78[8];
     s32 x80;
-} S_0047DF40;
+} PauseMenuState;
 typedef struct {
     u8 pad0[0xC];
     s32 xC;
@@ -245,227 +252,227 @@ typedef struct {
     s32 x42C;
     s32 x430;
     s32 x434[4];
-} T_0047DF40;
+} PauseMenuVramAddresses;
 typedef struct {
     s32 x0;
     s32 x4;
 } B_0047DF40;
 
-extern S_0047DF40 D_L01_002E9F98_0047DF40;
-extern H_0047DF40 D_L01_001EA940_0047DF40;
-extern T_0047DF40 D_L01_001F3FA0_0047DF40;
-extern B_0047DF40 D_001A1ED0_0047DF40 __attribute__((section(".data")));
-extern s32 D_L01_001E1070;
+extern PauseMenuState pause_menu_state_0047DF40;
+extern H_0047DF40 level_load_context;
+extern PauseMenuVramAddresses map_state;
+extern B_0047DF40 gs_buffer_addresses __attribute__((section(".data")));
+extern s32 dma_packet_buffer_size_veldin;
 extern s32 D_L01_001D66A4;
-extern T_0047B230 D_L01_001E15E0;
-extern T_0047B230 *func_003E6C08(void);
-extern void *func_003E6DE8(T_0047B230 *);
-extern void func_L01_00514DD0(void *, s32, s32);
-extern s32 func_L01_00479200(void);
-extern s32 func_L01_0047B3D8(void);
-extern s32 func_L01_0047B948(void);
-extern void func_L01_00514720(s32 *);
-extern s32 func_L01_00514D78(void *, s32, u8 *);
-extern void func_L01_0048D930(s32, s32);
-extern void func_L01_0047EDC0(s32);
-extern void func_L01_0047DEC0(void);
-extern void func_L01_0047DCB8(void);
-extern void func_003A9108(void);
-extern void func_0039EF28(void);
-extern void func_L01_0042DF90(s32 *, s32 *);
-extern void func_L01_0041C4A0(s32);
+extern T_0047B230 gui_manager_l01;
+extern T_0047B230 *gui_manager_init(void);
+extern void *gui_manager_current_page(T_0047B230 *);
+extern void gui_slot_set_visible(void *, s32, s32);
+extern s32 hud_bolts_dismiss(void);
+extern s32 hud_health_dismiss(void);
+extern s32 hud_weapon_dismiss(void);
+extern void equipped_items_get(s32 *);
+extern s32 gui_slot_get_visible(void *, s32, u8 *);
+extern void mission_screen_set_mode(s32, s32);
+extern void buffer_l01_pool_init(s32);
+extern void pause_menu_text_buffers_alloc(void);
+extern void pause_menu_image_download(void);
+extern void packet_buffers_reset(void);
+extern void objectives_refresh_all(void);
+extern void map_screen_buffers_setup(s32 *, s32 *);
+extern void unlink_hud_bank(s32);
 extern void func_L01_0041C170(s32, u8 *, void *);
-extern void func_L01_004C5F70(s32, s32, s32);
-extern void func_003E6FF0(s32, s32);
+extern void gs_memory_save(s32, s32, s32);
+extern void gui_screen_set_state(s32, s32);
 
 /* Start callback of the pause menu's root screen. Unless the menu is being re-entered it hides
    the HUD, notes the equipped items, lays out the menu's memory buffers (screen 2 gets a
    different layout), loads the HUD banks and sets up video memory addresses; it then marks the
    screen as started. */
-void func_L01_0047DF40(s32 screen) {
+void pause_menu_root_start(s32 screen) {
     s32 i;
     s32 is_screen_2;
 
-    if (D_L01_002E9F98_0047DF40.x70 == 0 || D_L01_002E9F98_0047DF40.x71 != 0) {
-        func_L01_00479200();
-        func_L01_0047B3D8();
-        func_L01_0047B948();
-        func_L01_00514720(D_L01_002E9F98_0047DF40.x60);
-        func_L01_00514720(D_L01_002E9F98_0047DF40.x50);
-        if (D_L01_002E9F98_0047DF40.x70 == 0 && D_L01_002E9F98_0047DF40.x74 != 5) {
+    if (pause_menu_state_0047DF40.x70 == 0 || pause_menu_state_0047DF40.x71 != 0) {
+        hud_bolts_dismiss();
+        hud_health_dismiss();
+        hud_weapon_dismiss();
+        equipped_items_get(pause_menu_state_0047DF40.x60);
+        equipped_items_get(pause_menu_state_0047DF40.x50);
+        if (pause_menu_state_0047DF40.x70 == 0 && pause_menu_state_0047DF40.x74 != 5) {
             u8 visible;
             void *page;
             T_0047B230 *manager;
 
             visible = 0;
-            if (D_L01_001E15E0.x4 != 0) {
-                manager = &D_L01_001E15E0;
+            if (gui_manager_l01.x4 != 0) {
+                manager = &gui_manager_l01;
             } else {
-                manager = func_003E6C08();
+                manager = gui_manager_init();
             }
-            page = func_003E6DE8(manager);
+            page = gui_manager_current_page(manager);
             for (i = 0; i < 35; i++) {
-                D_L01_002E9F98_0047DF40.x2C[i] = 0;
+                pause_menu_state_0047DF40.x2C[i] = 0;
                 if (page != 0) {
-                    func_L01_00514D78(page, i, &visible);
-                    D_L01_002E9F98_0047DF40.x2C[i] = visible;
-                    func_L01_00514DD0(page, i, 0);
+                    gui_slot_get_visible(page, i, &visible);
+                    pause_menu_state_0047DF40.x2C[i] = visible;
+                    gui_slot_set_visible(page, i, 0);
                 }
             }
         }
-        func_003A92F0(1);
-        ((s32 (*)(s32))func_0012C908)(0);
-        D_L01_001DF948++;
-        D_L01_002E9F98_0047DF40.x80 = D_001D4BB4;
-        func_L01_0048D930(0, -1);
-        is_screen_2 = D_L01_002E9F98_0047DF40.x0 == 2;
+        packet_wait_flags(1);
+        ((s32 (*)(s32))sce_gs_sync_v)(0);
+        frame_flip_count++;
+        pause_menu_state_0047DF40.x80 = vram_alloc_base;
+        mission_screen_set_mode(0, -1);
+        is_screen_2 = pause_menu_state_0047DF40.x0 == 2;
         if (is_screen_2) {
-            D_L01_001E1070 = 0x30000;
-            D_L01_002E9F98_0047DF40.x4 = D_L01_001EA940_0047DF40.xC + 0x30000;
-            D_L01_002E9F98_0047DF40.x8 = D_L01_001EA940_0047DF40.x10 + 0x30000;
-            func_L01_0047DEC0();
-            D_L01_002E9F98_0047DF40.x1C = D_L01_002E9F98_0047DF40.x4;
-            D_L01_002E9F98_0047DF40.x4 += 0x3C000;
-            D_L01_002E9F98_0047DF40.x20 = D_L01_002E9F98_0047DF40.x8;
-            D_L01_002E9F98_0047DF40.x8 += 0xE0000;
-            D_L01_002E9F98_0047DF40.x24 = D_L01_002E9F98_0047DF40.x4;
-            D_L01_002E9F98_0047DF40.x4 += 0x12C00;
-            D_L01_002E9F98_0047DF40.x28 = D_L01_002E9F98_0047DF40.x8;
-            D_L01_002E9F98_0047DF40.x8 += 0x12C00;
-            func_L01_0047EDC0(0);
+            dma_packet_buffer_size_veldin = 0x30000;
+            pause_menu_state_0047DF40.x4 = level_load_context.xC + 0x30000;
+            pause_menu_state_0047DF40.x8 = level_load_context.x10 + 0x30000;
+            pause_menu_text_buffers_alloc();
+            pause_menu_state_0047DF40.x1C = pause_menu_state_0047DF40.x4;
+            pause_menu_state_0047DF40.x4 += 0x3C000;
+            pause_menu_state_0047DF40.x20 = pause_menu_state_0047DF40.x8;
+            pause_menu_state_0047DF40.x8 += 0xE0000;
+            pause_menu_state_0047DF40.x24 = pause_menu_state_0047DF40.x4;
+            pause_menu_state_0047DF40.x4 += 0x12C00;
+            pause_menu_state_0047DF40.x28 = pause_menu_state_0047DF40.x8;
+            pause_menu_state_0047DF40.x8 += 0x12C00;
+            buffer_l01_pool_init(0);
         } else {
-            D_L01_001E1070 = 0x30000;
-            D_L01_002E9F98_0047DF40.x4 = D_L01_001EA940_0047DF40.xC + 0x30000;
-            D_L01_002E9F98_0047DF40.x8 = D_L01_001EA940_0047DF40.x10 + 0x30000;
-            func_L01_0047DEC0();
-            D_L01_002E9F98_0047DF40.x4 += 0xC000;
-            D_L01_002E9F98_0047DF40.x8 += 0xC000;
-            D_L01_002E9F98_0047DF40.x1C = D_L01_002E9F98_0047DF40.x4;
-            D_L01_002E9F98_0047DF40.x4 += 0x30000;
-            D_L01_002E9F98_0047DF40.x20 = D_L01_002E9F98_0047DF40.x8;
-            D_L01_002E9F98_0047DF40.x8 += 0xE0000;
-            D_L01_002E9F98_0047DF40.x24 = D_L01_002E9F98_0047DF40.x4;
-            D_L01_002E9F98_0047DF40.x4 += 0xD6400;
-            D_L01_002E9F98_0047DF40.x28 = D_L01_002E9F98_0047DF40.x8;
-            D_L01_002E9F98_0047DF40.x8 += 0x61C00;
-            func_L01_0047EDC0(1);
+            dma_packet_buffer_size_veldin = 0x30000;
+            pause_menu_state_0047DF40.x4 = level_load_context.xC + 0x30000;
+            pause_menu_state_0047DF40.x8 = level_load_context.x10 + 0x30000;
+            pause_menu_text_buffers_alloc();
+            pause_menu_state_0047DF40.x4 += 0xC000;
+            pause_menu_state_0047DF40.x8 += 0xC000;
+            pause_menu_state_0047DF40.x1C = pause_menu_state_0047DF40.x4;
+            pause_menu_state_0047DF40.x4 += 0x30000;
+            pause_menu_state_0047DF40.x20 = pause_menu_state_0047DF40.x8;
+            pause_menu_state_0047DF40.x8 += 0xE0000;
+            pause_menu_state_0047DF40.x24 = pause_menu_state_0047DF40.x4;
+            pause_menu_state_0047DF40.x4 += 0xD6400;
+            pause_menu_state_0047DF40.x28 = pause_menu_state_0047DF40.x8;
+            pause_menu_state_0047DF40.x8 += 0x61C00;
+            buffer_l01_pool_init(1);
         }
         D_L01_001D66A4 = 0x2000;
-        func_003A9108();
+        packet_buffers_reset();
         if (is_screen_2) {
-            func_0039EF28();
-            func_L01_0042DF90(&D_L01_002E9F98_0047DF40.x4, &D_L01_002E9F98_0047DF40.x8);
+            objectives_refresh_all();
+            map_screen_buffers_setup(&pause_menu_state_0047DF40.x4, &pause_menu_state_0047DF40.x8);
         }
-        func_L01_0041C4A0(0);
+        unlink_hud_bank(0);
         if (is_screen_2) {
-            func_L01_0041C170(1, (u8 *)D_L01_002E9F98_0047DF40.x1C, (void *)D_L01_002E9F98_0047DF40.x20);
+            func_L01_0041C170(1, (u8 *)pause_menu_state_0047DF40.x1C, (void *)pause_menu_state_0047DF40.x20);
         } else {
-            func_L01_0041C170(0, (u8 *)D_L01_002E9F98_0047DF40.x1C, (void *)D_L01_002E9F98_0047DF40.x20);
+            func_L01_0041C170(0, (u8 *)pause_menu_state_0047DF40.x1C, (void *)pause_menu_state_0047DF40.x20);
         }
-        func_L01_004C5F70(D_L01_002E9F98_0047DF40.x20, D_001A1ED0_0047DF40.x4, D_001D4BC4 << 11);
+        gs_memory_save(pause_menu_state_0047DF40.x20, gs_buffer_addresses.x4, screen_height << 11);
         if (is_screen_2) {
             s32 j;
-            D_L01_001F3FA0_0047DF40.x42C = D_001D4BB4;
-            D_001D4BB4 += 0x40000;
-            D_L01_001F3FA0_0047DF40.x430 = D_001D4BB4;
-            D_001D4BB4 += 0x400;
+            map_state.x42C = vram_alloc_base;
+            vram_alloc_base += 0x40000;
+            map_state.x430 = vram_alloc_base;
+            vram_alloc_base += 0x400;
             for (j = 0; j < 4; j++) {
-                D_L01_001F3FA0_0047DF40.x434[j] = D_001D4BB4;
-                D_001D4BB4 += 0x4000;
+                map_state.x434[j] = vram_alloc_base;
+                vram_alloc_base += 0x4000;
             }
         } else {
             s32 k;
-            D_L01_001F3FA0_0047DF40.x42C = 0;
-            D_L01_001F3FA0_0047DF40.x430 = 0;
+            map_state.x42C = 0;
+            map_state.x430 = 0;
             for (k = 3; k >= 0; k--) {
-                D_L01_001F3FA0_0047DF40.x434[k] = 0;
+                map_state.x434[k] = 0;
             }
         }
     }
-    if (D_L01_002E9F98_0047DF40.x70 != 0 && (u32)(D_L01_002E9F98_0047DF40.x0 - 20) < 2) {
-        func_L01_0047DCB8();
+    if (pause_menu_state_0047DF40.x70 != 0 && (u32)(pause_menu_state_0047DF40.x0 - 20) < 2) {
+        pause_menu_image_download();
     }
-    D_L01_002E9F98_0047DF40.x72 = 0;
-    D_L01_002E9F98_0047DF40.x70 = 0;
-    D_L01_002E9F98_0047DF40.x71 = 0;
-    D_L01_002E9F98_0047DF40.x74 = 0;
-    func_003E6FF0(screen, 1);
+    pause_menu_state_0047DF40.x72 = 0;
+    pause_menu_state_0047DF40.x70 = 0;
+    pause_menu_state_0047DF40.x71 = 0;
+    pause_menu_state_0047DF40.x74 = 0;
+    gui_screen_set_state(screen, 1);
 }
 /* localdecomp:end func_L01_0047DF40 */
 
 /* localdecomp:start func_L01_0047E330 */
-extern void *func_L01_0047EBE0(void);
-extern void *func_L01_00495030(void);
-extern void *func_L01_00496378(void);
-extern void *func_L01_0047FE28(void);
-extern void *func_L01_00484028(void);
-extern void *func_L01_00484AA0(void);
-extern void *func_L01_0048FB98(void);
-extern void *func_L01_0048A028(void);
+extern void *pause_menu_exit_screen(void);
+extern void *menu_19e1_screen(void);
+extern void *pause_menu_vidcomic_screen(void);
+extern void *pause_menu_main_screen(void);
+extern void *pause_option_menu_screen(void);
+extern void *pause_three_row_panel_screen(void);
+extern void *map_screen_get(void);
+extern void *pause_menu_galaxy_map_screen(void);
 extern void *func_L01_00496868(void);
-extern void *func_L01_0049B4F8(void);
-extern void *func_L01_004800D8(void);
-extern void *func_L01_0049C630(void);
-extern void *func_L01_0049B550(void);
-extern void *func_L01_00492870(void);
-extern void func_L01_00517748(void *);
-extern void func_L01_00516090_0047E330(s32);
-extern S_002E9FD8 D_L01_002E9F98_0047E330;
+extern void *model_viewer_screen(void);
+extern void *pause_menu_save_prompt_screen(void);
+extern void *menu_1c3_screen_get(void);
+extern void *unlock_menu_screen_get(void);
+extern void *pause_list_menu_get(void);
+extern void gui_screen_set_next(void *);
+extern void gui_screen_set_stopped_0047E330(s32);
+extern S_002E9FD8 pause_menu_state_0047E330;
 
 /* Update callback of the pause menu's root screen: queues the screen that matches the menu's
    screen number (the exit screen by default) and resets this one. */
-void func_L01_0047E330(s32 screen) {
-    switch (D_L01_002E9F98_0047E330.state) {
+void pause_menu_root_update(s32 screen) {
+    switch (pause_menu_state_0047E330.state) {
     case 16:
-        func_L01_00517748(func_L01_0047EBE0());
+        gui_screen_set_next(pause_menu_exit_screen());
         break;
     case 14:
-        func_L01_00517748(func_L01_00495030());
+        gui_screen_set_next(menu_19e1_screen());
         break;
     case 15:
-        func_L01_00517748(func_L01_00496378());
+        gui_screen_set_next(pause_menu_vidcomic_screen());
         break;
     case 1:
-        func_L01_00517748(func_L01_0047FE28());
+        gui_screen_set_next(pause_menu_main_screen());
         break;
     case 5:
-        func_L01_00517748(func_L01_00484028());
+        gui_screen_set_next(pause_option_menu_screen());
         break;
     case 6:
-        func_L01_00517748(func_L01_00484AA0());
+        gui_screen_set_next(pause_three_row_panel_screen());
         break;
     case 2:
-        func_L01_00517748(func_L01_0048FB98());
+        gui_screen_set_next(map_screen_get());
         break;
     case 4:
-        func_L01_00517748(func_L01_0048A028());
+        gui_screen_set_next(pause_menu_galaxy_map_screen());
         break;
     case 17:
-        func_L01_00517748(func_L01_00496868());
+        gui_screen_set_next(func_L01_00496868());
         break;
     case 18:
-        func_L01_00517748(func_L01_0047EBE0());
+        gui_screen_set_next(pause_menu_exit_screen());
         break;
     case 19:
-        func_L01_00517748(func_L01_0049B4F8());
+        gui_screen_set_next(model_viewer_screen());
         break;
     case 7:
-        func_L01_00517748(func_L01_004800D8());
+        gui_screen_set_next(pause_menu_save_prompt_screen());
         break;
     case 20:
-        func_L01_00517748(func_L01_0049C630());
+        gui_screen_set_next(menu_1c3_screen_get());
         break;
     case 21:
-        func_L01_00517748(func_L01_0049B550());
+        gui_screen_set_next(unlock_menu_screen_get());
         break;
     case 22:
-        func_L01_00517748(func_L01_00492870());
+        gui_screen_set_next(pause_list_menu_get());
         break;
     default:
-        func_L01_00517748(func_L01_0047EBE0());
+        gui_screen_set_next(pause_menu_exit_screen());
         break;
     }
-    func_L01_00516090_0047E330(screen);
+    gui_screen_set_stopped_0047E330(screen);
 }
 /* localdecomp:end func_L01_0047E330 */
 
@@ -488,107 +495,107 @@ u8 func_L01_0047E4A0(void) {
 
 /* localdecomp:start func_L01_0047E4B0 */
 /* Does nothing; the empty stop callback of the pause menu's root screen. */
-void func_L01_0047E4B0(void) {
+void pause_menu_root_stop(void) {
 
 }
 /* localdecomp:end func_L01_0047E4B0 */
 
 /* localdecomp:start func_L01_0047E4B8 */
 /* Does nothing; used as an empty draw callback by the menu screens. */
-void func_L01_0047E4B8(void) {
+void pause_menu_screen_draw_empty(void) {
 
 }
 /* localdecomp:end func_L01_0047E4B8 */
 
 /* localdecomp:start func_L01_0047E4C0 */
-extern void *D_L01_002E9FB8[];
-extern s32 D_L01_001D6694;
-extern s32 D_001A1ED4[];
-extern s32 D_001D4BC4;
-extern void func_L01_004C6030(void *a0, s32 a1, s32 a2);
-extern void func_0038AE20(s32 a0, s32 a1, s32 a2, s32 a3);
+extern void *pause_menu_saved_image[];
+extern s32 game_mode_current;
+extern s32 gs_frame_buffer_address[];
+extern s32 screen_height;
+extern void gs_memory_restore(void *a0, s32 a1, s32 a2);
+extern void fill_screen_rgba(s32 a0, s32 a1, s32 a2, s32 a3);
 /* In game mode 3, draws the image saved when the pause menu opened and darkens it with a
    translucent black layer. */
-void func_L01_0047E4C0(void) {
-    void *image = D_L01_002E9FB8[0];
-    if (image != 0 && D_L01_001D6694 == 3) {
-        func_L01_004C6030(image, D_001A1ED4[0], D_001D4BC4 << 11);
-        func_0038AE20(0, 0, 0, 96);
+void pause_menu_draw_background(void) {
+    void *image = pause_menu_saved_image[0];
+    if (image != 0 && game_mode_current == 3) {
+        gs_memory_restore(image, gs_frame_buffer_address[0], screen_height << 11);
+        fill_screen_rgba(0, 0, 0, 96);
     }
 }
 /* localdecomp:end func_L01_0047E4C0 */
 
 /* localdecomp:start func_L01_0047E520 */
-extern void func_003B98A0();
+extern void popup_draw();
 extern void func_L01_0047EDB8_0047E520();
 
  
 /* Second draw callback of the menu screens: draws the open popup, if any. */
-void func_L01_0047E520(void) {
+void pause_menu_screen_post_draw(void) {
     func_L01_0047EDB8_0047E520();
-    func_003B98A0();
+    popup_draw();
 }
 /* localdecomp:end func_L01_0047E520 */
 
 /* localdecomp:start func_L01_0047E548 */
-extern void func_L01_0047E4B8_0047E548();
+extern void pause_menu_screen_draw_empty_0047E548();
  
 /* First draw callback of the pause menu's screens; only calls an empty function. */
-void func_L01_0047E548(void) {
-    func_L01_0047E4B8_0047E548();
+void pause_menu_screen_pre_draw(void) {
+    pause_menu_screen_draw_empty_0047E548();
 }
 /* localdecomp:end func_L01_0047E548 */
 
 /* localdecomp:start func_L01_0047E568 */
-extern S_47A458 D_L01_002E9F98;
+extern S_47A458 pause_menu_state;
 
-extern s32 D_L01_001D6690;
-extern s32 D_L01_001D6694;
-extern u8 D_L01_001D672E;
-extern void func_L01_0047DBB0(s32);
-extern void func_003A9050(void);
-extern void func_L01_0047DF10(void);
-extern void func_0013C1D0(s32);
+extern s32 game_mode_requested;
+extern s32 game_mode_current;
+extern u8 pause_menu_idle_timed_out;
+extern void pause_menu_image_upload(s32);
+extern void packet_buffers_set_size(void);
+extern void pause_menu_text_buffers_release(void);
+extern void snd_queue_command_17(s32);
 extern s32 func_L01_0041A4C0(void);
-extern void func_003A1D00(void);
-extern void func_0013B620(void);
-extern s32 func_003A4288(void);
-extern void func_L01_004606A8(s32);
+extern void stream_resume(void);
+extern void snd_Pump(void);
+extern s32 front_sound_update(void);
+extern void pad_history_clear(s32);
 extern void func_L01_0041A008(s32);
-extern void func_003A5348(s32, s32, s32);
-extern void func_L01_0047DAC8(void);
+extern void level_sound_play(s32, s32, s32);
+extern void pause_menu_clear_close_request(void);
 
 /* Closes the pause menu: restores the saved image where needed, releases the menu's buffers,
    resumes sound and music unless game mode 5 is current or requested, and clears the close
    request. */
-void func_L01_0047E568(void)
+void pause_menu_close(void)
 {
-    if ((u32)(((S_002E9FD8 *)&D_L01_002E9F98)[0].state - 20) < 2) {
-        func_L01_0047DBB0(1);
+    if ((u32)(((S_002E9FD8 *)&pause_menu_state)[0].state - 20) < 2) {
+        pause_menu_image_upload(1);
     }
-    func_003A9050();
-    ((S_002E9FD8 *)&D_L01_002E9F98)[0].unk24 = 0;
-    ((S_002E9FD8 *)&D_L01_002E9F98)[0].unk28 = 0;
-    func_L01_0047DF10();
-    ((S_002E9FD8 *)&D_L01_002E9F98)[0].unk1C = 0;
-    if (((S_002E9FD8 *)&D_L01_002E9F98)[0].unk70 == 0 || (u32)(((S_002E9FD8 *)&D_L01_002E9F98)[0].state - 20) >= 2) {
-        ((S_002E9FD8 *)&D_L01_002E9F98)[0].unk20 = 0;
+    packet_buffers_set_size();
+    ((S_002E9FD8 *)&pause_menu_state)[0].unk24 = 0;
+    ((S_002E9FD8 *)&pause_menu_state)[0].unk28 = 0;
+    pause_menu_text_buffers_release();
+    ((S_002E9FD8 *)&pause_menu_state)[0].unk1C = 0;
+    if (((S_002E9FD8 *)&pause_menu_state)[0].unk70 == 0 || (u32)(((S_002E9FD8 *)&pause_menu_state)[0].state - 20) >= 2) {
+        ((S_002E9FD8 *)&pause_menu_state)[0].unk20 = 0;
     }
-    if (D_L01_001D6690 != 5 && D_L01_001D6694 != 5) {
-        func_0013C1D0(77);
+    if (game_mode_requested != 5 && game_mode_current != 5) {
+        snd_queue_command_17(77);
     }
-    if (func_L01_0041A4C0() == 0 && D_L01_001D6690 != 5 && D_L01_001D6694 != 5) {
-        func_003A1D00();
+    if (func_L01_0041A4C0() == 0 && game_mode_requested != 5 && game_mode_current != 5) {
+        stream_resume();
     }
-    func_0013B620();
-    func_003A4288();
-    func_L01_004606A8(0);
-    D_L01_001D672E = 0;
+    snd_Pump();
+    front_sound_update();
+    pad_history_clear(0);
+    pause_menu_idle_timed_out = 0;
     func_L01_0041A008(0);
-    if (D_L01_001D6690 == 0) {
-        func_003A5348(20, 0, 0);
+    if (game_mode_requested == 0) {
+        level_sound_play(20, 0, 0);
     }
-    func_L01_0047DAC8();
+    pause_menu_clear_close_request();
 }
 /* localdecomp:end func_L01_0047E568 */
 
@@ -600,88 +607,88 @@ __asm__(".extern D_L01_001E05E8, 4");
 __asm__(".extern D_L01_001D826C, 4");
 __asm__(".extern D_L01_001D8264, 4");
 __asm__(".extern D_L01_001D8268, 4");
-extern S_0047E680 *D_001D52FC;
+extern MenuPadButtons *hero_pad;
 extern s32 D_L01_001E05E4;
-extern s32 D_L01_001E05E0;
+extern s32 menu_repeat_timer;
 extern s32 D_L01_001E05EC;
-extern s32 D_L01_001E05E8;
-extern s32 D_L01_001D826C;
-extern s32 D_L01_001D8264;
-extern s32 D_L01_001D8268;
+extern s32 menu_repeat_held_buttons;
+extern s32 menu_repeat_first_delay;
+extern s32 menu_repeat_button_mask;
+extern s32 menu_repeat_period;
 
 /* Button auto-repeat for menus: while the same buttons stay held, it re-reports the directions
-   in mask D_L01_001D8264 as newly pressed after a first delay and then at a shorter period. */
-void func_L01_0047E680(void) {
+   in mask `menu_repeat_button_mask` as newly pressed after a first delay and then at a shorter period. */
+void pad_menu_repeat(void) {
     s32 held;
     s32 frames_left;
 
     if (D_L01_001E05E4 == 0) {
         D_L01_001E05E4 = 1;
-        D_L01_001E05E0 = D_L01_001D826C;
+        menu_repeat_timer = menu_repeat_first_delay;
     }
     if (D_L01_001E05EC == 0) {
         D_L01_001E05EC = 1;
-        D_L01_001E05E8 = D_001D52FC->w1C0 & D_L01_001D8264;
+        menu_repeat_held_buttons = hero_pad->w1C0 & menu_repeat_button_mask;
     }
-    held = D_001D52FC->w1C0;
-    if (held != 0 && held == D_L01_001E05E8) {
-        frames_left = D_L01_001E05E0 - 1;
-        D_L01_001E05E0 = frames_left;
+    held = hero_pad->w1C0;
+    if (held != 0 && held == menu_repeat_held_buttons) {
+        frames_left = menu_repeat_timer - 1;
+        menu_repeat_timer = frames_left;
         if (frames_left == 0 || frames_left == 0xFF) {
-            D_L01_001E05E0 = D_L01_001D8268;
-            D_001D52FC->w1C4 = held & D_L01_001D8264;
+            menu_repeat_timer = menu_repeat_period;
+            hero_pad->w1C4 = held & menu_repeat_button_mask;
         }
     } else {
-        D_L01_001E05E0 = D_L01_001D826C;
+        menu_repeat_timer = menu_repeat_first_delay;
     }
-    D_L01_001E05E8 = D_001D52FC->w1C0;
+    menu_repeat_held_buttons = hero_pad->w1C0;
 }
 /* localdecomp:end func_L01_0047E680 */
 
 /* localdecomp:start func_L01_0047E738 */
-extern void func_L01_00478898(void);
-extern void func_L01_004788D0(s32);
-extern s32 func_003A4288(void);
-extern void func_L01_0047DAA0_0047E738(void);
-extern S_0047E680 *D_001D52FC;
-extern s32 D_L01_001D8220;
-extern u8 D_L01_001D672E_0047E738;
-extern u8 D_L01_001D672E;
-extern u32 D_001D4CEC;
+extern void gui_sources_update(void);
+extern void hud_weapon_fill(s32);
+extern s32 front_sound_update(void);
+extern void pause_menu_request_close(void);
+extern MenuPadButtons *hero_pad;
+extern s32 pause_menu_idle_countdown;
+extern u8 pause_menu_idle_timed_out_0047E738;
+extern u8 pause_menu_idle_timed_out;
+extern u32 save_screen_flags;
 __asm__(".extern D_L01_001D8220, 4");
 __asm__(".extern D_L01_001D672E_0047E738, 4");
 
 /* Per-frame menu housekeeping: button repeat, GUI and HUD updates, sound, and an idle countdown
    of 1500 frames that any activity in the pad word at +0x1A0 restarts. */
-void func_L01_0047E738(void) {
+void pause_menu_frame_update(void) {
     s32 n;
 
-    func_L01_0047E680();
-    func_L01_00478898();
-    func_L01_004788D0(0);
-    func_003A4288();
-    n = *(s32 *)((u8 *)D_001D52FC + 0x1A0);
+    pad_menu_repeat();
+    gui_sources_update();
+    hud_weapon_fill(0);
+    front_sound_update();
+    n = *(s32 *)((u8 *)hero_pad + 0x1A0);
     if (n != 0) {
         n = 0x5DC;
-        D_L01_001D8220 = n;
+        pause_menu_idle_countdown = n;
     }
-    D_L01_001D8220--;
-    if (D_L01_001D8220 <= 0) {
-        D_L01_001D8220 = 0;
-        D_L01_001D672E_0047E738 = 1;
+    pause_menu_idle_countdown--;
+    if (pause_menu_idle_countdown <= 0) {
+        pause_menu_idle_countdown = 0;
+        pause_menu_idle_timed_out_0047E738 = 1;
     } else {
-        D_L01_001D672E = 0;
+        pause_menu_idle_timed_out = 0;
     }
     /* This bit raises the request to close the menu. */
-    if (D_001D4CEC & 1) {
-        func_L01_0047DAA0_0047E738();
+    if (save_screen_flags & 1) {
+        pause_menu_request_close();
     }
 }
 /* localdecomp:end func_L01_0047E738 */
 
 /* localdecomp:start func_L01_0047E7C8 */
 /* Does nothing; the empty start callback of the pause menu's exit screen. */
-void func_L01_0047E7C8(void) {
+void pause_menu_exit_start(void) {
 
 }
 /* localdecomp:end func_L01_0047E7C8 */
@@ -708,53 +715,53 @@ typedef struct {
     u8 pad14[0xDC];
 } E_0047E7D0;
 
-extern S_0047E7D0 D_L01_002E9F98_0047E7D0;
-extern u8 D_001425C0[];
-extern E_0047E7D0 D_L01_002C5600_0047E7D0[];
-extern T_0047E7D0 *D_L01_001DFD18_0047E7D0;
-extern int D_001D4BB4;
+extern S_0047E7D0 pause_menu_state_0047E7D0;
+extern u8 item_weapon_rows[];
+extern E_0047E7D0 weapon_table_l01_0047E7D0[];
+extern T_0047E7D0 *hud_bank_header;
+extern int vram_alloc_base;
 __asm__(".extern D_001D4BB4, 4");
-extern void func_003A2750(s32);
-extern void func_0039AA38(s32);
-extern void func_L01_005078C0_0047E7D0(s32);
-extern void func_003A92F0(s32);
-extern void func_003A9108(void);
-extern void func_00393168(s32, s32, s32);
-extern void func_L01_0041C4A0_0047E7D0(s32);
-extern void func_003A91D0(void);
-extern void func_L01_005178A0_0047E7D0(s32 *);
-extern void func_L01_00517830_0047E7D0(s32);
-extern void func_L01_00516090_0047E7D0(s32);
+extern void disc_read_update(s32);
+extern void gadget_prefetch(s32);
+extern void recent_guns_push(s32);
+extern void packet_wait_flags(s32);
+extern void packet_buffers_reset(void);
+extern void hud_upload_bank(s32, s32, s32);
+extern void unlink_hud_bank_0047E7D0(s32);
+extern void packet_buffer_kick(void);
+extern void gui_screen_get_place(s32 *);
+extern void gui_screen_cancel(s32);
+extern void gui_screen_set_stopped_0047E7D0(s32);
 
 /* Update callback of the exit screen: preloads the gadget of a newly chosen item, restores the
    video memory address saved on opening, reloads the HUD texture banks, cancels the screen's
    place and resets the screen. */
-void func_L01_0047E7D0(s32 screen) {
+void pause_menu_exit_update(s32 screen) {
     s32 place;
 
-    if (D_L01_002E9F98_0047E7D0.a50 != 0 && D_L01_002E9F98_0047E7D0.a60 != D_L01_002E9F98_0047E7D0.a50) {
-        func_003A2750(1);
-        func_0039AA38(((E_0047E7D0 *)((u8 *)D_L01_002C5600_0047E7D0 + D_001425C0[D_L01_002E9F98_0047E7D0.a50] * 0xF0))->x10);
-        func_L01_005078C0_0047E7D0(D_L01_002E9F98_0047E7D0.a50);
-        func_003A2750(1);
+    if (pause_menu_state_0047E7D0.a50 != 0 && pause_menu_state_0047E7D0.a60 != pause_menu_state_0047E7D0.a50) {
+        disc_read_update(1);
+        gadget_prefetch(((E_0047E7D0 *)((u8 *)weapon_table_l01_0047E7D0 + item_weapon_rows[pause_menu_state_0047E7D0.a50] * 0xF0))->x10);
+        recent_guns_push(pause_menu_state_0047E7D0.a50);
+        disc_read_update(1);
     }
-    func_003A92F0(1);
-    func_003A9108();
-    D_001D4BB4 = D_L01_002E9F98_0047E7D0.a80;
-    func_00393168(0, D_L01_001DFD18_0047E7D0->x74, 0);
-    func_L01_0041C4A0_0047E7D0(2);
-    if (D_L01_001DFD18_0047E7D0->x80 != 0) {
-        func_L01_0041C4A0_0047E7D0(3);
+    packet_wait_flags(1);
+    packet_buffers_reset();
+    vram_alloc_base = pause_menu_state_0047E7D0.a80;
+    hud_upload_bank(0, hud_bank_header->x74, 0);
+    unlink_hud_bank_0047E7D0(2);
+    if (hud_bank_header->x80 != 0) {
+        unlink_hud_bank_0047E7D0(3);
     }
-    if (D_L01_001DFD18_0047E7D0->x84 != 0) {
-        func_L01_0041C4A0_0047E7D0(4);
+    if (hud_bank_header->x84 != 0) {
+        unlink_hud_bank_0047E7D0(4);
     }
-    func_003A91D0();
-    func_003A92F0(1);
+    packet_buffer_kick();
+    packet_wait_flags(1);
     place = 0;
-    func_L01_005178A0_0047E7D0(&place);
-    func_L01_00517830_0047E7D0(place);
-    func_L01_00516090_0047E7D0(screen);
+    gui_screen_get_place(&place);
+    gui_screen_cancel(place);
+    gui_screen_set_stopped_0047E7D0(screen);
 }
 /* localdecomp:end func_L01_0047E7D0 */
 
@@ -770,120 +777,120 @@ typedef struct {
     s32 x7C;
 } S_0047E908;
 
-extern S_0047E908 D_L01_002E9F98_0047E908;
-extern u8 D_L01_001EA7C0[];
-extern void func_003A8F50(void);
-extern void func_00392DF0(s32, s32);
-extern s32 func_003A0F98(s32, s32);
-extern void func_L01_004C0FD0(s32);
-extern s32 func_003A0EC0(s32, s32, s32, s32, u8 *);
-extern s32 func_00392C78(void *);
+extern S_0047E908 pause_menu_state_0047E908;
+extern u8 popup_queue[];
+extern void request_level_1(void);
+extern void request_level_change(s32, s32);
+extern s32 game_mode_pop(s32, s32);
+extern void vendor_set_close_argument(s32);
+extern s32 game_mode_push(s32, s32, s32, s32, u8 *);
+extern s32 popup_queue_show_next(void *);
 
 /* Carries out the action chosen for after the pause menu (+0x74): for example changing level,
    switching to another screen or reopening the menu on a given screen. */
-void func_L01_0047E908(void) {
-    switch (D_L01_002E9F98_0047E908.x74) {
+void pause_menu_run_exit_action(void) {
+    switch (pause_menu_state_0047E908.x74) {
     case 7:
-        func_003A8F50();
-        func_003A0F98(0, 0);
+        request_level_1();
+        game_mode_pop(0, 0);
         break;
     case 3:
-        func_003A0EC0(4, 1, 11, 0, 0);
+        game_mode_push(4, 1, 11, 0, 0);
         break;
     case 1:
-        func_00392DF0(D_L01_002E9F98_0047E908.x78, 0);
-        func_003A0F98(0, 0);
+        request_level_change(pause_menu_state_0047E908.x78, 0);
+        game_mode_pop(0, 0);
         break;
     case 0:
-        func_003A0F98(0, 0);
+        game_mode_pop(0, 0);
         break;
     case 2:
-        func_L01_004C0FD0(D_L01_002E9F98_0047E908.x0);
-        func_003A0EC0(5, 1, 0, 0, 0);
+        vendor_set_close_argument(pause_menu_state_0047E908.x0);
+        game_mode_push(5, 1, 0, 0, 0);
         break;
     case 4:
-        func_L01_004C0FD0(D_L01_002E9F98_0047E908.x0);
-        func_003A0EC0(5, 1, 0, 0, 0);
+        vendor_set_close_argument(pause_menu_state_0047E908.x0);
+        game_mode_push(5, 1, 0, 0, 0);
         break;
     case 11:
-        func_L01_004C0FD0(7);
-        func_003A0EC0(4, 1, 1, 0, 0);
+        vendor_set_close_argument(7);
+        game_mode_push(4, 1, 1, 0, 0);
         break;
     case 5:
-        func_L01_004C0FD0(22);
-        func_003A0EC0(5, 1, 5, 0, 0);
+        vendor_set_close_argument(22);
+        game_mode_push(5, 1, 5, 0, 0);
         break;
     case 6:
-        D_L01_002E9F98_0047E908.x0 = 18;
-        D_L01_002E9F98_0047E908.x70 = 1;
-        D_L01_002E9F98_0047E908.x71 = 0;
-        func_003A0EC0(18, 1, D_L01_002E9F98_0047E908.x7C, 0, 0);
+        pause_menu_state_0047E908.x0 = 18;
+        pause_menu_state_0047E908.x70 = 1;
+        pause_menu_state_0047E908.x71 = 0;
+        game_mode_push(18, 1, pause_menu_state_0047E908.x7C, 0, 0);
         break;
     case 8:
-        D_L01_002E9F98_0047E908.x0 = 20;
-        D_L01_002E9F98_0047E908.x71 = 1;
-        D_L01_002E9F98_0047E908.x70 = 1;
-        func_00392C78(D_L01_001EA7C0);
+        pause_menu_state_0047E908.x0 = 20;
+        pause_menu_state_0047E908.x71 = 1;
+        pause_menu_state_0047E908.x70 = 1;
+        popup_queue_show_next(popup_queue);
         break;
     case 9:
-        D_L01_002E9F98_0047E908.x0 = 21;
-        D_L01_002E9F98_0047E908.x71 = 1;
-        D_L01_002E9F98_0047E908.x70 = 1;
-        func_003A0EC0(9, 1, 0, 0, 0);
+        pause_menu_state_0047E908.x0 = 21;
+        pause_menu_state_0047E908.x71 = 1;
+        pause_menu_state_0047E908.x70 = 1;
+        game_mode_push(9, 1, 0, 0, 0);
         break;
     case 10:
-        func_003A0F98(0, 0);
+        game_mode_pop(0, 0);
         break;
     }
 }
 /* localdecomp:end func_L01_0047E908 */
 
 /* localdecomp:start func_L01_0047EA90 */
-extern S_47A458 D_L01_002E9F98;
+extern S_47A458 pause_menu_state;
 
 
-extern u8 D_L01_002E9FC4[];
-extern u8 D_L01_002E9FE8[];
-extern T_0047B230 D_L01_001E15E0;
+extern u8 pause_menu_hud_visibility[];
+extern u8 pause_menu_chosen_items[];
+extern T_0047B230 gui_manager_l01;
 
-extern T_0047B230 *func_003E6C08(void);
-extern void *func_003E6DE8(T_0047B230 *);
-extern void func_L01_00514DD0(void *, s32, s32);
-extern void func_L01_00479280(void);
-extern void func_L01_0047B420(void);
-extern void func_L01_0047B990(void);
-extern void func_L01_00514750(void *);
-extern void func_L01_0047E908(void);
+extern T_0047B230 *gui_manager_init(void);
+extern void *gui_manager_current_page(T_0047B230 *);
+extern void gui_slot_set_visible(void *, s32, s32);
+extern void hud_bolts_resume(void);
+extern void hud_health_resume(void);
+extern void hud_weapon_resume(void);
+extern void equipped_items_request(void *);
+extern void pause_menu_run_exit_action(void);
 
 /* Stop callback of the exit screen: restores which HUD slots were visible and the HUD pieces,
    applies the equipped item changes to the hero and runs the exit action. */
-void func_L01_0047EA90(void) {
+void pause_menu_exit_stop(void) {
     void *page;
     s32 i;
 
-    if ((*(S_0047B230 *)&D_L01_002E9F98).x70 == 0 && (*(S_0047B230 *)&D_L01_002E9F98).x74 != 5) {
-        page = func_003E6DE8(D_L01_001E15E0.x4 != 0 ? &D_L01_001E15E0 : func_003E6C08());
+    if ((*(S_0047B230 *)&pause_menu_state).x70 == 0 && (*(S_0047B230 *)&pause_menu_state).x74 != 5) {
+        page = gui_manager_current_page(gui_manager_l01.x4 != 0 ? &gui_manager_l01 : gui_manager_init());
         for (i = 0; i < 35; i++) {
             if (page != 0) {
-                func_L01_00514DD0(page, i, D_L01_002E9FC4[i]);
+                gui_slot_set_visible(page, i, pause_menu_hud_visibility[i]);
             }
         }
-        if ((*(S_0047B230 *)&D_L01_002E9F98).x74 != 10) {
-            func_L01_00479280();
-            func_L01_0047B420();
-            func_L01_0047B990();
+        if ((*(S_0047B230 *)&pause_menu_state).x74 != 10) {
+            hud_bolts_resume();
+            hud_health_resume();
+            hud_weapon_resume();
         }
     }
-    func_L01_00514750(D_L01_002E9FE8);
-    func_L01_0047E908();
+    equipped_items_request(pause_menu_chosen_items);
+    pause_menu_run_exit_action();
 }
 /* localdecomp:end func_L01_0047EA90 */
 
 /* localdecomp:start func_L01_0047EB88 */
 __asm__(".extern D_L01_001E05F0, 8");
 __asm__(".extern D_L01_001E0608, 4");
-extern s32 D_L01_001E05F0;
-extern s32 D_L01_001E0608;
+extern s32 pause_menu_root_record;
+extern s32 pause_menu_root_record_ready;
 extern s32 D_L01_0047DF40[];
 extern s32 D_L01_0047E4B0[];
 extern s32 D_L01_0047E330[];
@@ -891,12 +898,12 @@ extern s32 D_L01_0047E548[];
 s32 func_L01_00515FB8_0047EB88(void *a0, void *a1, void *a2, void *a3, void *a4, s32 a5);
 
 /* Returns the pause menu's root screen record, setting up its callbacks on the first call. */
-void *func_L01_0047EB88(void) {
-    if (D_L01_001E0608 == 0) {
-        func_L01_00515FB8_0047EB88(&D_L01_001E05F0, D_L01_0047DF40, D_L01_0047E4B0, D_L01_0047E330, D_L01_0047E548, 0);
-        D_L01_001E0608 = 1;
+void *pause_menu_root_screen(void) {
+    if (pause_menu_root_record_ready == 0) {
+        func_L01_00515FB8_0047EB88(&pause_menu_root_record, D_L01_0047DF40, D_L01_0047E4B0, D_L01_0047E330, D_L01_0047E548, 0);
+        pause_menu_root_record_ready = 1;
     }
-    return &D_L01_001E05F0;
+    return &pause_menu_root_record;
 }
 /* localdecomp:end func_L01_0047EB88 */
 
@@ -905,17 +912,17 @@ __asm__(".extern D_L01_001E0610_0047EBE0, 8");
 __asm__(".extern D_L01_001E0628_0047EBE0, 4");
 extern s32 D_L01_001E0610_0047EBE0;
 extern s32 D_L01_001E0628_0047EBE0;
-extern void func_L01_0047E7D0(s32);
-extern void func_L01_0047E7C8_0047EBE0(void);
-extern void func_L01_0047EA90(void);
-extern void func_L01_0047E548_0047EBE0(void);
+extern void pause_menu_exit_update(s32);
+extern void pause_menu_exit_start_0047EBE0(void);
+extern void pause_menu_exit_stop(void);
+extern void pause_menu_screen_pre_draw_0047EBE0(void);
 s32 func_L01_00515FB8_0047EBE0(void *a0, void *a1, void *a2, void *a3, void *a4, s32 a5);
 
 /* Returns the pause menu's exit screen record, setting up its callbacks on the first call.
    Queuing it leaves the menu. */
-void *func_L01_0047EBE0(void) {
+void *pause_menu_exit_screen(void) {
     if (D_L01_001E0628_0047EBE0 == 0) {
-        func_L01_00515FB8_0047EBE0(&D_L01_001E0610_0047EBE0, func_L01_0047E7C8_0047EBE0, func_L01_0047EA90, func_L01_0047E7D0, func_L01_0047E548_0047EBE0, 0);
+        func_L01_00515FB8_0047EBE0(&D_L01_001E0610_0047EBE0, pause_menu_exit_start_0047EBE0, pause_menu_exit_stop, pause_menu_exit_update, pause_menu_screen_pre_draw_0047EBE0, 0);
         D_L01_001E0628_0047EBE0 = 1;
     }
     return &D_L01_001E0610_0047EBE0;
@@ -931,16 +938,16 @@ typedef struct {
     u8 pad0[8];
     s32 x8;
     u8 padC[0xF0 - 0xC];
-} E_0047EC38;
-extern S_0047EC38 D_L01_002E9F98_0047EC38;
-extern E_0047EC38 D_L01_002C5600_0047EC38[];
-extern u8 D_001425C0[];
+} WeaponEquipSlotRow;
+extern S_0047EC38 pause_menu_state_0047EC38;
+extern WeaponEquipSlotRow weapon_table_l01_0047EC38[];
+extern u8 item_weapon_rows[];
 
 /* Records item as the one chosen for its equip slot (from its weapon table row); 0 is ignored.
    It is equipped when the menu closes. */
-void func_L01_0047EC38(s32 item) {
+void pause_menu_select_item(s32 item) {
     if (item != 0) {
-        D_L01_002E9F98_0047EC38.a50[((E_0047EC38 *)((u8 *)D_L01_002C5600_0047EC38 + D_001425C0[item] * 0xF0))->x8] = item;
+        pause_menu_state_0047EC38.a50[((WeaponEquipSlotRow *)((u8 *)weapon_table_l01_0047EC38 + item_weapon_rows[item] * 0xF0))->x8] = item;
     }
 }
 /* localdecomp:end func_L01_0047EC38 */
@@ -972,46 +979,46 @@ void func_L01_0047ECB8(void) {
 /* localdecomp:end func_L01_0047ECB8 */
 
 /* localdecomp:start func_L01_0047ECC0 */
-extern S_0047E680 *D_001D52FC;
+extern MenuPadButtons *hero_pad;
 extern s32 D_L01_001D82B4_0047ECC0;
 __asm__(".extern D_L01_001D82B4_0047ECC0, 4");
 __asm__(".extern D_L01_001D8290_0047ECC0, 4");
-extern s32 D_L01_001D8290_0047ECC0[] __attribute__((section(".sdata")));
-extern u8 D_001426E0[];
-extern u8 D_001D5470[10] __attribute__((section(".sdata")));
-extern void func_0039EF28(void);
-extern void func_003A5348(s32, s32, s32);
-extern void *func_L01_0047EBE0_0047ECC0(void);
-extern void *func_L01_0047FE28_0047ECC0(void);
-extern void func_L01_00517748_0047ECC0(void *);
-extern void func_L01_00516090_0047ECC0(void *);
+extern s32 pause_menu_cheat_sequence[] __attribute__((section(".sdata")));
+extern u8 story_flags[];
+extern u8 cheat_big_clank[10] __attribute__((section(".sdata")));
+extern void objectives_refresh_all(void);
+extern void level_sound_play(s32, s32, s32);
+extern void *pause_menu_exit_screen_0047ECC0(void);
+extern void *pause_menu_main_screen_0047ECC0(void);
+extern void gui_screen_set_next_0047ECC0(void *);
+extern void gui_screen_set_stopped_0047ECC0(void *);
 
-/* Watches for a button-sequence cheat code on the main menu (the list at D_L01_001D8290, ended
-   by -1). Entering it toggles the flag at D_001426E0+0xC1, plays a sound and reopens the menu. */
-void func_L01_0047ECC0(void) {
-    s32 pressed = D_001D52FC->w1C4;
+/* Watches for a button-sequence cheat code on the main menu (the list at `pause_menu_cheat_sequence`, ended
+   by -1). Entering it toggles the flag at `story_flags`+0xC1, plays a sound and reopens the menu. */
+void pause_menu_check_cheat_code(void) {
+    s32 pressed = hero_pad->w1C4;
 
     if (pressed & 0xF0A0) {
-        if (pressed == D_L01_001D8290_0047ECC0[D_L01_001D82B4_0047ECC0]) {
+        if (pressed == pause_menu_cheat_sequence[D_L01_001D82B4_0047ECC0]) {
             D_L01_001D82B4_0047ECC0++;
-            if (D_L01_001D8290_0047ECC0[D_L01_001D82B4_0047ECC0] == -1) {
-                if (D_001426E0[0xC1] != 0) {
-                    D_001426E0[0xC1] = 0;
-                    func_0039EF28();
-                    D_001D5470[9] = 0;
+            if (pause_menu_cheat_sequence[D_L01_001D82B4_0047ECC0] == -1) {
+                if (story_flags[0xC1] != 0) {
+                    story_flags[0xC1] = 0;
+                    objectives_refresh_all();
+                    cheat_big_clank[9] = 0;
                 } else {
-                    D_001426E0[0xC1] = 1;
-                    func_0039EF28();
-                    D_001D5470[9] = 1;
+                    story_flags[0xC1] = 1;
+                    objectives_refresh_all();
+                    cheat_big_clank[9] = 1;
                 }
-                func_003A5348(4, 0, 0);
+                level_sound_play(4, 0, 0);
                 D_L01_001D82B4_0047ECC0 = 0;
-                func_L01_00517748_0047ECC0(func_L01_0047EBE0_0047ECC0());
-                func_L01_00516090_0047ECC0(func_L01_0047FE28_0047ECC0());
+                gui_screen_set_next_0047ECC0(pause_menu_exit_screen_0047ECC0());
+                gui_screen_set_stopped_0047ECC0(pause_menu_main_screen_0047ECC0());
             }
         } else {
             D_L01_001D82B4_0047ECC0 = 0;
-            if (pressed == D_L01_001D8290_0047ECC0[0]) {
+            if (pressed == pause_menu_cheat_sequence[0]) {
                 D_L01_001D82B4_0047ECC0 = 1;
             }
         }
@@ -1034,16 +1041,16 @@ void func_L01_0047EDB8(void) {
 /* localdecomp:end func_L01_0047EDB8 */
 
 /* localdecomp:start func_L01_0047EDC0 */
-extern Chunk_0047EDC0 D_L01_001E0630[1];
+extern PauseMenuBufferSlot pause_menu_buffer_slots[1];
 
 /* Fills the seven-entry buffer pool from the menu's two buffer areas. The full layout has three
    small buffers in the first area and one in the second, then two large ones in the first and
    one in the second; otherwise there is just one small buffer in each. is_large marks the large
    ones. */
-void func_L01_0047EDC0(s32 full_layout)
+void buffer_l01_pool_init(s32 full_layout)
 {
-    u32 next_a = (*(S_0047EDC0 *)&D_L01_002E9F98).key1;
-    u32 next_b = (*(S_0047EDC0 *)&D_L01_002E9F98).key2;
+    u32 next_a = (*(S_0047EDC0 *)&pause_menu_state).key1;
+    u32 next_b = (*(S_0047EDC0 *)&pause_menu_state).key2;
     s32 i, end;
     s32 small_count, large_a_count, large_b_count;
 
@@ -1059,35 +1066,35 @@ void func_L01_0047EDC0(s32 full_layout)
     i = 0;
     end = small_count;
     while (i < end) {
-        D_L01_001E0630[i].is_large = 0;
-        D_L01_001E0630[i].address = next_a;
+        pause_menu_buffer_slots[i].is_large = 0;
+        pause_menu_buffer_slots[i].address = next_a;
         next_a += 0x12C00;
         i++;
     }
     end += 1;
     while (i < end) {
-        D_L01_001E0630[i].is_large = 0;
-        D_L01_001E0630[i].address = next_b;
+        pause_menu_buffer_slots[i].is_large = 0;
+        pause_menu_buffer_slots[i].address = next_b;
         next_b += 0x12C00;
         i++;
     }
     end += large_a_count;
     while (i < end) {
-        D_L01_001E0630[i].address = next_a;
-        D_L01_001E0630[i].is_large = 1;
+        pause_menu_buffer_slots[i].address = next_a;
+        pause_menu_buffer_slots[i].is_large = 1;
         next_a += 0x4F000;
         i++;
     }
     end += large_b_count;
     while (i < end) {
-        D_L01_001E0630[i].address = next_b;
-        D_L01_001E0630[i].is_large = 1;
+        pause_menu_buffer_slots[i].address = next_b;
+        pause_menu_buffer_slots[i].is_large = 1;
         next_b += 0x4F000;
         i++;
     }
     while (i < 7) {
-        D_L01_001E0630[i].is_large = 0;
-        D_L01_001E0630[i].address = 0;
+        pause_menu_buffer_slots[i].is_large = 0;
+        pause_menu_buffer_slots[i].address = 0;
         i++;
     }
 }

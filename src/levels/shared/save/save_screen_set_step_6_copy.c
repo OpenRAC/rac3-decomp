@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/save/save_screen_set_step_6_copy.h"
 
 typedef struct {
     u8 pad[0x10];
@@ -11,27 +14,27 @@ typedef struct {
 } S_142430x;
 
 /* localdecomp:start func_L01_00432158 */
-extern S_142430x D_00142430;
-extern s32 D_001D4CE8_g;
+extern S_142430x memory_card_state;
+extern s32 save_card_step;
 
-/* Sets D_001D4CE8 to 6 and resets the two fields at +0x164 and +0x168 of D_00142430 to -1. */
-void func_L01_00432158(void) {
-    S_142430x *record = &D_00142430;
+/* Sets `save_card_step` to 6 and resets the two fields at +0x164 and +0x168 of `memory_card_state` to -1. */
+void save_screen_set_step_6(void) {
+    S_142430x *record = &memory_card_state;
     record->f164 = -1;
-    D_001D4CE8_g = 6;
+    save_card_step = 6;
     record->f168 = -1;
 }
 /* localdecomp:end func_L01_00432158 */
 
 /* localdecomp:start func_L01_00432180 */
-extern S_142430x D_00142430;
-extern s32 D_001D4CE8_g;
+extern S_142430x memory_card_state;
+extern s32 save_card_step;
 
-/* Sets D_001D4CE8 to 6 and resets the two fields at +0x164 and +0x168 of D_00142430 to -1. */
-void func_L01_00432180(void) {
-    S_142430x *record = &D_00142430;
+/* Sets `save_card_step` to 6 and resets the two fields at +0x164 and +0x168 of `memory_card_state` to -1. */
+void save_screen_set_step_6_copy(void) {
+    S_142430x *record = &memory_card_state;
     record->f164 = -1;
-    D_001D4CE8_g = 6;
+    save_card_step = 6;
     record->f168 = -1;
 }
 /* localdecomp:end func_L01_00432180 */

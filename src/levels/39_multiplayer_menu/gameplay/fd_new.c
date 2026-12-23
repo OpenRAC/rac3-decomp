@@ -1,7 +1,10 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L39_005000E0.c, which this file was cut from */
-extern s32 func_00120884(void *);
+extern s32 mp_strlen(void *);
 typedef struct Type1 {
     char _p0[0xC];
     s32 fC;
@@ -23,7 +26,7 @@ typedef struct S_005004F8 {
 
 /* fd_new: Creates the state of a file descriptor BIO: clears init, the descriptor and the flags. Returns 1.
  * Parameter p is the BIO. */
-s32 func_L39_005004F8(S_005004F8 *bio) {
+s32 fd_new(S_005004F8 *bio) {
     bio->f0C = 0;
     bio->f1C = 0;
     bio->f20 = 0;
@@ -33,20 +36,20 @@ s32 func_L39_005004F8(S_005004F8 *bio) {
 /* localdecomp:end func_L39_005004F8 */
 
 /* localdecomp:start func_L39_00500510 */
-extern s32 func_0012ACC8(s32);
+extern s32 sce_close(s32);
 
-typedef struct S_00500510 {
+typedef struct FdBio {
     s32 pad0[3];
     s32 f0C;
     s32 f10;
     s32 f14;
     s32 pad18;
     s32 f1C;
-} S_00500510;
+} FdBio;
 
 /* fd_free: Frees a file descriptor BIO: closes the descriptor when the BIO owns it (close flag at +0x10), clears the init flag. Returns 1, or 0 for a null BIO.
  * Parameter p is the BIO. */
-s32 func_L39_00500510(S_00500510 *bio) {
+s32 fd_free(FdBio *bio) {
     if (bio == 0) {
         return 0;
     }
@@ -56,7 +59,7 @@ s32 func_L39_00500510(S_00500510 *bio) {
     if (bio->f0C == 0) {
         bio->f14 = 0;
     } else {
-        func_0012ACC8(bio->f1C);
+        sce_close(bio->f1C);
         bio->f14 = 0;
     }
     bio->f0C = 0;
@@ -65,23 +68,23 @@ s32 func_L39_00500510(S_00500510 *bio) {
 /* localdecomp:end func_L39_00500510 */
 
 /* localdecomp:start func_L39_00500568 */
-s32 *func_0011A6E0(void);
-s32 func_0012B080(s32, void *, s32);
-void func_L39_004BB428(void *);
-void func_L39_004BB400(void *);
+s32 *libc_context_slot(void);
+s32 sce_read(s32, void *, s32);
+void bio_reset_retry_flags(void *);
+void bio_mark_read_retry(void *);
 s32 func_L39_00505BC8(s32);
 
 /* fd_read: Reads up to arg2 bytes from the descriptor into arg1. Returns the byte count; on error or end of file it sets the retry flags according to the error.
  * Parameters: arg0 the BIO, arg1 the buffer, arg2 the size. */
-s32 func_L39_00500568(Type1 *bio, void *out, s32 outl) {
+s32 fd_read(Type1 *bio, void *out, s32 outl) {
     s32 r = 0;
 
     if (out != 0) {
-        *func_0011A6E0() = 0;
-        r = func_0012B080(bio->f1C, out, outl);
-        func_L39_004BB428(bio);
+        *libc_context_slot() = 0;
+        r = sce_read(bio->f1C, out, outl);
+        bio_reset_retry_flags(bio);
         if (r <= 0 && func_L39_00505BC8(r) != 0) {
-            func_L39_004BB400(bio);
+            bio_mark_read_retry(bio);
         }
     }
     return r;
@@ -89,96 +92,96 @@ s32 func_L39_00500568(Type1 *bio, void *out, s32 outl) {
 /* localdecomp:end func_L39_00500568 */
 
 /* localdecomp:start func_L39_00500600 */
-s32 *func_0011A6E0(void);
-s32 func_0012B2F0(s32, void *, s32);
-void func_L39_004BB428(void *);
-void func_L39_004BB410(void *);
+s32 *libc_context_slot(void);
+s32 sce_write(s32, void *, s32);
+void bio_reset_retry_flags(void *);
+void bio_mark_write_retry(void *);
 s32 func_L39_00505BC8(s32);
 
 /* fd_write: Writes arg2 bytes of arg1 to the descriptor. Returns the byte count; on error it sets the retry flags according to the error.
  * Parameters: arg0 the BIO, arg1 the data, arg2 the size. */
-s32 func_L39_00500600(Type1 *bio, void *in, s32 inl) {
+s32 fd_write(Type1 *bio, void *in, s32 inl) {
     s32 r;
 
-    *func_0011A6E0() = 0;
-    r = func_0012B2F0(bio->f1C, in, inl);
-    func_L39_004BB428(bio);
+    *libc_context_slot() = 0;
+    r = sce_write(bio->f1C, in, inl);
+    bio_reset_retry_flags(bio);
     if (r <= 0 && func_L39_00505BC8(r) != 0) {
-        func_L39_004BB410(bio);
+        bio_mark_write_retry(bio);
     }
     return r;
 }
 /* localdecomp:end func_L39_00500600 */
 
 /* localdecomp:start func_L39_00500680 */
-typedef struct S_00500680 {
+typedef struct FdOpenRequest {
     char *name;
     char *desc;
     s32 flags;
-} S_00500680;
+} FdOpenRequest;
 
-s32 func_0012AE40(s32, s32, s32);
-s32 func_0012AA38(char *, s32);
-void func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern char D_L39_004791C0[] __attribute__((aligned(8)));
-extern char D_L39_004791D8[] __attribute__((aligned(8)));
-extern char D_L39_004791F0[] __attribute__((aligned(8)));
-extern char D_L39_00479200[] __attribute__((aligned(8)));
-extern char D_L39_00479210[] __attribute__((aligned(8)));
-extern char D_L39_00479238[] __attribute__((aligned(8)));
+s32 sce_lseek(s32, s32, s32);
+s32 sce_open(char *, s32);
+void ERR_put_error(s32, s32, s32, s32, s32);
+extern char fd_mode_create_rdwr_text[] __attribute__((aligned(8)));
+extern char fd_mode_create_wronly_text[] __attribute__((aligned(8)));
+extern char fd_mode_rdwr_text[] __attribute__((aligned(8)));
+extern char fd_mode_wronly_text[] __attribute__((aligned(8)));
+extern char fd_mode_create_trunc_wronly_text[] __attribute__((aligned(8)));
+extern char fd_mode_rdonly_text[] __attribute__((aligned(8)));
 
 /* fd_ctrl: Control call of the file descriptor BIO: seek (1, 128), tell (3, 133), open a file by name with a mode chosen from the read/write/append flags (108, 136), set and get the descriptor (104, 105), get and set the close flag (8, 9), flush (11, 12).
  * Parameters: arg0 the BIO, cmd the command, arg the number argument, arg3 the pointer argument. Returns the command result. */
-s32 func_L39_00500680(void *bio, s32 cmd, s64 num, s32 *ptr) {
+s32 fd_ctrl(void *bio, s32 cmd, s64 num, s32 *ptr) {
     s32 *b = bio;
     s32 ret = 1;
     s32 fd;
     s32 flags;
     char buf[64] __attribute__((aligned(8)));
-    S_00500680 open;
+    FdOpenRequest open;
 
     switch (cmd) {
     case 1:
         num = 0;
     case 128:
-        if (func_0012AE40(b[7], num, 0) != num) {
+        if (sce_lseek(b[7], num, 0) != num) {
             ret = -1;
         }
         break;
     case 3:
     case 133:
-        ret = func_0012AE40(b[7], 0, 1);
+        ret = sce_lseek(b[7], 0, 1);
         break;
     case 108:
         if (num & 8) {
             if (num & 2) {
                 flags = 0x203;
-                __builtin_memcpy(buf, D_L39_004791C0, 21);
+                __builtin_memcpy(buf, fd_mode_create_rdwr_text, 21);
             } else {
                 flags = 0x202;
-                __builtin_memcpy(buf, D_L39_004791D8, 23);
+                __builtin_memcpy(buf, fd_mode_create_wronly_text, 23);
             }
         } else if ((num & 6) == 6) {
             flags = 3;
-            __builtin_memcpy(buf, D_L39_004791F0, 9);
+            __builtin_memcpy(buf, fd_mode_rdwr_text, 9);
         } else if (num & 4) {
-            __builtin_memcpy(buf, D_L39_00479200, 11);
+            __builtin_memcpy(buf, fd_mode_wronly_text, 11);
             flags = 0x602;
-            __builtin_memcpy(buf, D_L39_00479210, 35);
+            __builtin_memcpy(buf, fd_mode_create_trunc_wronly_text, 35);
         } else if (!(num & 2)) {
-            func_L39_004BC6C8(0x20, 0x6E, 0x64, 0, 0);
+            ERR_put_error(0x20, 0x6E, 0x64, 0, 0);
             ret = 0;
             break;
         } else {
             flags = 1;
-            __builtin_memcpy(buf, D_L39_00479238, 11);
+            __builtin_memcpy(buf, fd_mode_rdonly_text, 11);
         }
         open.flags = flags;
         open.name = (char *)ptr;
         open.desc = buf;
         goto do_open;
     case 104:
-        func_L39_00500510((S_00500510 *)b);
+        fd_free((FdBio *)b);
         b[7] = *ptr;
         b[4] = (num & 1) ? 1 : 0;
         b[3] = 1;
@@ -194,13 +197,13 @@ s32 func_L39_00500680(void *bio, s32 cmd, s64 num, s32 *ptr) {
         }
         break;
     case 136:
-        open.name = ((S_00500680 *)ptr)->name;
-        open.desc = ((S_00500680 *)ptr)->desc;
+        open.name = ((FdOpenRequest *)ptr)->name;
+        open.desc = ((FdOpenRequest *)ptr)->desc;
     do_open:
-        func_L39_00500510((S_00500510 *)b);
+        fd_free((FdBio *)b);
         b[7] = *ptr;
         b[4] = (num & 1) ? 1 : 0;
-        fd = func_0012AA38(open.name, open.flags);
+        fd = sce_open(open.name, open.flags);
         if (fd < 0) {
             ret = 0;
             break;
@@ -234,22 +237,22 @@ s32 func_L39_00500680(void *bio, s32 cmd, s64 num, s32 *ptr) {
 /* localdecomp:end func_L39_00500680 */
 
 /* localdecomp:start func_L39_00500948 */
-/* Uses the file's declarations of func_00120884 and func_L39_00500600. */
+/* Uses the file's declarations of `mp_strlen` and `fd_write`. */
 /* fd_puts: Writes a C string to the descriptor BIO (fd_write with the string length).
  * Parameters: a0 the BIO, a1 the string. */
-s32 func_L39_00500948(void *bio, u8 *str) {
-    return func_L39_00500600(bio, str, func_00120884(str));
+s32 fd_puts(void *bio, u8 *str) {
+    return fd_write(bio, str, mp_strlen(str));
 }
 /* localdecomp:end func_L39_00500948 */
 
 /* localdecomp:start func_L39_00500990 */
-s32 func_0012AE40(s32, s32, s32);
-s32 func_00120808(char *, char *);
-extern char D_00479470[];
+s32 sce_lseek(s32, s32, s32);
+s32 mp_strcspn(char *, char *);
+extern char fd_gets_newline[];
 
 /* fd_gets: Reads a line from the descriptor: reads up to size - 1 bytes, cuts the buffer after the first newline and seeks the descriptor back to just past that line.
  * Parameters: arg0 the BIO, buf the buffer, size its size. Returns the line length, or 0. */
-s32 func_L39_00500990(void *bio, char *buf, s32 size) {
+s32 fd_gets(void *bio, char *buf, s32 size) {
     s32 len;
     s32 pos;
     s32 n;
@@ -259,22 +262,22 @@ s32 func_L39_00500990(void *bio, char *buf, s32 size) {
     if (size <= 0) {
         return 0;
     }
-    pos = func_0012AE40(*(s32 *)((u8 *)bio + 0x1C), 0, 1);
+    pos = sce_lseek(*(s32 *)((u8 *)bio + 0x1C), 0, 1);
     if (pos == -1) {
         return 0;
     }
-    if (func_0012B080(*(s32 *)((u8 *)bio + 0x1C), buf, size - 1) <= 0) {
+    if (sce_read(*(s32 *)((u8 *)bio + 0x1C), buf, size - 1) <= 0) {
         return 0;
     }
-    n = func_00120808(buf, D_00479470);
+    n = mp_strcspn(buf, fd_gets_newline);
     if (buf[n] == '\n') {
         n++;
     }
     buf[n] = 0;
     if (buf[0] != 0) {
-        len = func_00120884(buf);
+        len = mp_strlen(buf);
     }
-    if (func_0012AE40(*(s32 *)((u8 *)bio + 0x1C), pos + n, 0) == -1) {
+    if (sce_lseek(*(s32 *)((u8 *)bio + 0x1C), pos + n, 0) == -1) {
         len = 0;
     }
     return len;

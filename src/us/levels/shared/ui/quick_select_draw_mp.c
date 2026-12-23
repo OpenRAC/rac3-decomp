@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006761D0 (src/levels/shared/L39_00675908.c) */
-typedef struct S_00675830 {
+typedef struct MpQuickSelectItem {
     u8 pad0[0x48];
     s16 h48;
     s16 h4A;
@@ -13,11 +15,11 @@ typedef struct S_00675830 {
     s32 w74;
     s32 w78;
     u8 pad7C[0x14];
-} S_00675830;
-extern S_00675830 D_L39_00498BD0[];
-extern u8 *func_L39_006197C0(s32);
+} MpQuickSelectItem;
+extern MpQuickSelectItem mp_hud_item_table_us[];
+extern u8 *hero_local_get(s32);
 #include "vu0.h"
-typedef struct S_E_00675908 {
+typedef struct MpQuickSelectSlot {
     s32 w0;
     s32 w4;
     s32 w8;
@@ -25,21 +27,21 @@ typedef struct S_E_00675908 {
     s32 w10;
     s32 w14;
     s32 w18;
-} S_E_00675908;
-extern S_E_00675908 D_L39_00484160[];
-extern s32 D_L39_0024BE40;
-extern S_E_00675908 **D_L39_0024BE48[] __attribute__((section(".sdata")));
+} MpQuickSelectSlot;
+extern MpQuickSelectSlot mp_request_slots_us[];
+extern s32 quick_select_slot_count_mp_us;
+extern MpQuickSelectSlot **mp_quick_select_slot_pages_us[] __attribute__((section(".sdata")));
 extern s32 D_L39_00246680_00673838[2];
-typedef struct Rooms_00675908 {
+typedef struct MpQuickSelectMenus {
     u8 pad0[0x18A0];
     u8 arr[4][0xB50];
-} Rooms_00675908;
-typedef struct World_00675908 {
+} MpQuickSelectMenus;
+typedef struct MpQuickSelectGui {
     u8 pad0[0x1FCA8];
-    Rooms_00675908 rooms;
-} World_00675908;
-extern World_00675908 *D_L39_00242BD0;
-extern s32 func_L39_00674788(s32);
+    MpQuickSelectMenus rooms;
+} MpQuickSelectGui;
+extern MpQuickSelectGui *mp_hud_gui_us;
+extern s32 quick_select_hold_done_mp(s32);
 
 /* localdecomp:start func_L39_00673838 */
 typedef struct {
@@ -52,7 +54,7 @@ typedef struct {
     u8 pad72[2];
     s32 sel;
     u8 pad78[0x90 - 0x78];
-} S_006761D0;
+} MpQuickSelectDrawRing;
 
 typedef struct {
     u8 pad0[2];
@@ -64,27 +66,27 @@ typedef struct {
     u8 pad20;
     s8 alt;
     u8 pad22[0x80 - 0x22];
-} E80_006761D0;
+} MpQuickSelectWeapon;
 
 typedef struct {
     u8 pad0[0x24DA4];
     s32 w24DA4;
-} G_006761D0;
+} MpQuickSelectGuiAlpha;
 
 extern s32 D_L39_00241298_00673838;
-extern s32 *D_L39_002412A0;
-extern E80_006761D0 D_L39_0049C950[];
-extern u8 D_L39_00483AC0[];
-extern u8 D_L39_0049C400[];
+extern s32 *mp_local_player_count_us;
+extern MpQuickSelectWeapon mp_weapon_table_us[];
+extern u8 hero_weapon_bits_decode_table_us[];
+extern u8 hero_weapon_kills_decode_table_us[];
 extern char D_L39_002466C0_00673838[];
 extern s32 D_L39_002466E4_00673838;
 extern s32 D_L39_002466E8_00673838;
-extern s32 D_L39_002466EC;
-extern s32 D_L39_002466F4;
-extern s32 D_L39_002466F8;
-extern s32 D_L39_002466FC;
-extern s32 D_L39_002466AC;
-extern s32 D_L39_002466B0;
+extern s32 quick_select_ammo_divider_bottom_mp_us;
+extern s32 quick_select_xp_bar_top_mp_us;
+extern s32 quick_select_xp_bar_right_mp_us;
+extern s32 quick_select_xp_bar_bottom_mp_us;
+extern s32 quick_select_text_x_two_players_mp_us;
+extern s32 quick_select_text_y_two_players_mp_us;
 extern s32 D_L39_002466B4_00673838;
 extern s32 D_L39_002466B8_00673838;
 extern s32 D_L39_002466C4_00673838;
@@ -93,14 +95,14 @@ extern s32 D_L39_002466CC_00673838;
 extern s32 D_L39_002466D0_00673838;
 extern s32 D_L39_002466D4_00673838;
 extern s32 D_L39_002466D8_00673838;
-extern s32 D_L39_002466E0;
-extern s32 D_L39_002466F0;
-extern s32 D_L39_00246700;
-extern f32 D_L39_00246704;
-extern s32 D_L39_00246708;
-extern f32 D_L39_0024670C;
-extern s32 D_L39_00246710;
-extern s32 D_L39_00246714;
+extern s32 quick_select_ammo_divider_left_mp_us;
+extern s32 quick_select_xp_bar_left_mp_us;
+extern s32 quick_select_name_width_multi_mp_us;
+extern f32 quick_select_name_scale_multi_mp_us;
+extern s32 quick_select_name_width_two_players_mp_us;
+extern f32 quick_select_name_scale_two_players_mp_us;
+extern s32 quick_select_name_y_multi_mp_us;
+extern s32 quick_select_name_y_two_players_mp_us;
 __asm__(".extern D_L39_00246680_00673838, 8");
 __asm__(".extern D_L39_00242BD0, 4");
 __asm__(".extern D_L39_002412A0, 16");
@@ -132,20 +134,20 @@ __asm__(".extern D_L39_00246714, 4");
 extern s32 func_0038EDE8(void *, s32 *, s32 *);
 extern f32 func_00389380(f32, f32);
 extern void func_003A9698(u8 *, s32, f32);
-extern s32 func_L39_00646268(u8 *, s32);
+extern s32 hero_weapon_upgraded_mp(u8 *, s32);
 extern s32 func_00120048(char *, char *, ...);
 extern s32 func_00120884(char *);
 extern s32 func_003894A0(s32, s32, f32);
 extern s32 func_0037DF98(s32);
 extern void func_L01_005103A8_00673838(void);
-extern void func_L01_00410098(void);
+extern void font_color_codes_on_level(void);
 extern void func_0038CA08(s32, s32, unsigned long, char *, s32, s32, f32);
 extern void func_003867F8(s32, s32, s32, s32, unsigned long);
 
 /* v advanced by the layout's step for the player count: one player, two, three or four */
 static __inline__ s32 bymode_006761D0(s32 v, s32 one, s32 two, s32 more) {
-    if (*D_L39_002412A0 >= 2) {
-        if (*D_L39_002412A0 >= 3) {
+    if (*mp_local_player_count_us >= 2) {
+        if (*mp_local_player_count_us >= 3) {
             return v + more;
         }
         return v + two;
@@ -154,16 +156,16 @@ static __inline__ s32 bymode_006761D0(s32 v, s32 one, s32 two, s32 more) {
 }
 
 /* the entry an item id stands for: its alternative when the flag bit for it is set */
-static __inline__ E80_006761D0 *item_006761D0(u8 *s, s32 id) {
-    if (func_L39_00646268(s, id)) {
-        return &D_L39_0049C950[D_L39_0049C950[id].alt];
+static __inline__ MpQuickSelectWeapon *item_006761D0(u8 *s, s32 id) {
+    if (hero_weapon_upgraded_mp(s, id)) {
+        return &mp_weapon_table_us[mp_weapon_table_us[id].alt];
     }
-    return &D_L39_0049C950[id];
+    return &mp_weapon_table_us[id];
 }
 
-s32 func_L39_00673838(S_006761D0 *self) {
-    s32 idx = (S_00675830 *)self - D_L39_00498BD0 - 8;
-    u8 *s2 = func_L39_006197C0(idx);
+s32 quick_select_draw_mp_us(MpQuickSelectDrawRing *self) {
+    s32 idx = (MpQuickSelectItem *)self - mp_hud_item_table_us - 8;
+    u8 *s2 = hero_local_get(idx);
     char buf[80];
     u32 hb[2];
     s32 px, py;
@@ -172,7 +174,7 @@ s32 func_L39_00673838(S_006761D0 *self) {
     u32 alpha, alpha2;
     s32 col;
     s32 col2, ok;
-    E80_006761D0 *e;
+    MpQuickSelectWeapon *e;
     s32 i, sel, id, split, wrap, y;
     s32 y1, y2, x1, x2;
     s32 cnt, cur, sh;
@@ -201,41 +203,41 @@ s32 func_L39_00673838(S_006761D0 *self) {
     py = self->x54;
     w = (s32)(a * 128.0f);
     func_0038EDE8(self, &px, &py);
-    for (i = 0; i < D_L39_0024BE40; i++) {
+    for (i = 0; i < quick_select_slot_count_mp_us; i++) {
         f32 fi = (f32)i;
-        func_00389380((fi + fi) * 3.1415927f / (f32)D_L39_0024BE40 - 3.1415927f, 1.5707964f);
+        func_00389380((fi + fi) * 3.1415927f / (f32)quick_select_slot_count_mp_us - 3.1415927f, 1.5707964f);
         if (self->sel == i) {
-            if (D_L39_0024BE48[idx][D_L39_00246680_00673838[idx]][i].w0 != 0 && D_L39_00242BD0 != 0) {
+            if (mp_quick_select_slot_pages_us[idx][D_L39_00246680_00673838[idx]][i].w0 != 0 && mp_hud_gui_us != 0) {
                 f32 f = fi;
                 if (f > 7.0f) {
                     f -= 8.0f;
                 }
                 {
-                    Rooms_00675908 *rooms = &D_L39_00242BD0->rooms;
+                    MpQuickSelectMenus *rooms = &mp_hud_gui_us->rooms;
                     func_003A9698(rooms->arr[idx], 1, f);
                 }
             }
         }
-        if (D_L39_0024BE48[idx][D_L39_00246680_00673838[idx]][i].w0 != 0 && D_L39_00242BD0 != 0) {
-            ((G_006761D0 *)D_L39_00242BD0)->w24DA4 = func_L39_00674788(idx) ? (s32)((f32)w * 0.5f) : 0;
+        if (mp_quick_select_slot_pages_us[idx][D_L39_00246680_00673838[idx]][i].w0 != 0 && mp_hud_gui_us != 0) {
+            ((MpQuickSelectGuiAlpha *)mp_hud_gui_us)->w24DA4 = quick_select_hold_done_mp(idx) ? (s32)((f32)w * 0.5f) : 0;
         }
     }
     tx = 0;
     ty = 0;
-    if (*D_L39_002412A0 >= 2) {
-        if (*D_L39_002412A0 >= 3) {
+    if (*mp_local_player_count_us >= 2) {
+        if (*mp_local_player_count_us >= 3) {
             tx = D_L39_002466B4_00673838;
             ty = D_L39_002466B8_00673838;
         } else {
-            tx = D_L39_002466AC;
-            ty = D_L39_002466B0;
+            tx = quick_select_text_x_two_players_mp_us;
+            ty = quick_select_text_y_two_players_mp_us;
         }
     }
     sel = self->sel;
     if (sel >= 0) {
-        if (D_L39_0024BE48[idx][D_L39_00246680_00673838[idx]][sel].w0 != 0) {
-            if (D_L39_00484160[*(s32 *)(s2 + 0x2544)].w0 == 0) {
-                id = D_L39_0024BE48[idx][D_L39_00246680_00673838[idx]][sel].w18;
+        if (mp_quick_select_slot_pages_us[idx][D_L39_00246680_00673838[idx]][sel].w0 != 0) {
+            if (mp_request_slots_us[*(s32 *)(s2 + 0x2544)].w0 == 0) {
+                id = mp_quick_select_slot_pages_us[idx][D_L39_00246680_00673838[idx]][sel].w18;
                 ok = 1;
                 switch (id) {
                 case -1:
@@ -246,7 +248,7 @@ s32 func_L39_00673838(S_006761D0 *self) {
                     break;
                 }
                 if (ok && id > 0) {
-                    e = &D_L39_0049C950[id];
+                    e = &mp_weapon_table_us[id];
                     if ((e->b8 != 0 || id == 12) && e->h1E != 0) {
                         u16 hx;
                         u8 *p;
@@ -268,7 +270,7 @@ s32 func_L39_00673838(S_006761D0 *self) {
                             do {
                                 t = (base + j) & 7;
                                 j += 3;
-                                *dst++ = D_L39_00483AC0[t * 209 + m];
+                                *dst++ = hero_weapon_bits_decode_table_us[t * 209 + m];
                             } while (j < 24);
                             aa = hb[0] ^ (u32)kp;
                             bb = hb[1] ^ aa;
@@ -278,7 +280,7 @@ s32 func_L39_00673838(S_006761D0 *self) {
                             hx = *(u16 *)(hb + 1);
                         }
                         cnt = (s16)hx;
-                        cur = item_006761D0(s2, D_L39_0024BE48[idx][D_L39_00246680_00673838[idx]][sel].w18)->h1E;
+                        cur = item_006761D0(s2, mp_quick_select_slot_pages_us[idx][D_L39_00246680_00673838[idx]][sel].w18)->h1E;
                         func_00120048(buf, D_L39_002466C0_00673838, cnt);
                         if (cnt != 0) {
                             col = func_003894A0(0x8066CCFF, 0x8066CCFF, a * b);
@@ -289,8 +291,8 @@ s32 func_L39_00673838(S_006761D0 *self) {
                         y2 = 0;
                         x1 = 0;
                         x2 = 0;
-                        if (*D_L39_002412A0 >= 2) {
-                            if (*D_L39_002412A0 >= 3) {
+                        if (*mp_local_player_count_us >= 2) {
+                            if (*mp_local_player_count_us >= 3) {
                                 y1 = D_L39_002466CC_00673838;
                                 y2 = D_L39_002466D0_00673838;
                                 x1 = D_L39_002466D4_00673838;
@@ -301,7 +303,7 @@ s32 func_L39_00673838(S_006761D0 *self) {
                             }
                         }
                         alpha = col & 0xFF000000;
-                        if (*D_L39_002412A0 >= 3) {
+                        if (*mp_local_player_count_us >= 3) {
                             s32 yy = y1 + 0x64;
                             s32 xx = x1 + 0x69;
                             s32 xx2;
@@ -315,27 +317,27 @@ s32 func_L39_00673838(S_006761D0 *self) {
                             func_0038CA08(px + xx2, py + yy2 + 0x24, col, buf, -1, 0x1E, 0.5f);
                             {
                                 s32 r0 = D_L39_002466E4_00673838 + 0x86;
-                                s32 r1 = D_L39_002466EC + 0x86;
-                                s32 r2 = D_L39_002466E0 + 0x69;
+                                s32 r1 = quick_select_ammo_divider_bottom_mp_us + 0x86;
+                                s32 r2 = quick_select_ammo_divider_left_mp_us + 0x69;
                                 s32 r3 = D_L39_002466E8_00673838 + 0x69;
                                 func_003867F8(py + 2 + r0, py + 2 + r1, px + r2 + 2, px + r3 + 2, alpha & 0x80000000);
                             }
                             {
                                 s32 r0 = D_L39_002466E4_00673838 + 0x86;
-                                s32 r1 = D_L39_002466EC + 0x86;
-                                s32 r2 = D_L39_002466E0 + 0x69;
+                                s32 r1 = quick_select_ammo_divider_bottom_mp_us + 0x86;
+                                s32 r2 = quick_select_ammo_divider_left_mp_us + 0x69;
                                 s32 r3 = D_L39_002466E8_00673838 + 0x69;
                                 func_003867F8(py + r0, py + r1, px + r2, px + r3, col);
                             }
                         }
-                        if (D_L39_0049C950[D_L39_0024BE48[idx][0][sel].w18].b8 != 0) {
+                        if (mp_weapon_table_us[mp_quick_select_slot_pages_us[idx][0][sel].w18].b8 != 0) {
                             f32 frac;
                             s32 bit;
                             u16 hx2;
                             u8 *p2;
                             u8 *kp2;
                             u32 n, m, base, t, aa, bb, qq;
-                            p2 = (u8 *)(D_L39_0024BE48[idx][0][sel].w18 + (u32)s2);
+                            p2 = (u8 *)(mp_quick_select_slot_pages_us[idx][0][sel].w18 + (u32)s2);
                             p2 += 0x1A62;
                             kp2 = p2;
                             if (*kp2 == 0) {
@@ -351,7 +353,7 @@ s32 func_L39_00673838(S_006761D0 *self) {
                                 do {
                                     t = (base + j) & 7;
                                     j += 3;
-                                    *dst++ = D_L39_0049C400[m + t * 129];
+                                    *dst++ = hero_weapon_kills_decode_table_us[m + t * 129];
                                 } while (j < 24);
                                 aa = hb[0] ^ (u32)kp2;
                                 bb = hb[1] ^ aa;
@@ -361,9 +363,9 @@ s32 func_L39_00673838(S_006761D0 *self) {
                                 hx2 = *(u16 *)(hb + 1);
                             }
                             frac = (s16)hx2;
-                            sh = D_L39_0024BE48[idx][0][sel].w18;
+                            sh = mp_quick_select_slot_pages_us[idx][0][sel].w18;
                             {
-                                /* func_L39_00646268's body */
+                                /* `hero_weapon_upgraded_mp`'s body */
                                 u8 *p3 = s2 + 0x1A41;
                                 u16 hx3;
                                 if (*p3 == 0) {
@@ -379,7 +381,7 @@ s32 func_L39_00673838(S_006761D0 *self) {
                                     do {
                                         t = (base + j) & 7;
                                         j += 3;
-                                        *dst++ = D_L39_00483AC0[t * 209 + m];
+                                        *dst++ = hero_weapon_bits_decode_table_us[t * 209 + m];
                                     } while (j < 24);
                                     aa = hb[0] ^ (u32)p3;
                                     bb = hb[1] ^ aa;
@@ -397,10 +399,10 @@ s32 func_L39_00673838(S_006761D0 *self) {
                                 frac = 3.0f;
                             }
                             {
-                                s32 r0 = D_L39_002466F4 + 0x86;
-                                s32 r1 = D_L39_002466FC + 0x86;
-                                s32 r2 = D_L39_002466F0 + 0x69;
-                                s32 r3 = D_L39_002466F8 + 0x69;
+                                s32 r0 = quick_select_xp_bar_top_mp_us + 0x86;
+                                s32 r1 = quick_select_xp_bar_bottom_mp_us + 0x86;
+                                s32 r2 = quick_select_xp_bar_left_mp_us + 0x69;
+                                s32 r3 = quick_select_xp_bar_right_mp_us + 0x69;
                                 func_003867F8(py + r0, py + r1, px + r2, px + r3 + (s32)(frac / 3.0f * 92.0f), alpha | 0x6EC8FF);
                             }
                         }
@@ -411,7 +413,7 @@ s32 func_L39_00673838(S_006761D0 *self) {
                 {
                     s32 named = 0;
                     s32 msg;
-                    switch (D_L39_0024BE48[idx][D_L39_00246680_00673838[idx]][sel].w18) {
+                    switch (mp_quick_select_slot_pages_us[idx][D_L39_00246680_00673838[idx]][sel].w18) {
                     case -1:
                         msg = 0x1163;
                         break;
@@ -428,7 +430,7 @@ s32 func_L39_00673838(S_006761D0 *self) {
                         named = 1;
                         break;
                     default:
-                        msg = item_006761D0(s2, D_L39_0024BE48[idx][D_L39_00246680_00673838[idx]][sel].w18)->msg;
+                        msg = item_006761D0(s2, mp_quick_select_slot_pages_us[idx][D_L39_00246680_00673838[idx]][sel].w18)->msg;
                         break;
                     }
                     str = (char *)func_0037DF98(msg);
@@ -460,8 +462,8 @@ s32 func_L39_00673838(S_006761D0 *self) {
                         }
                         y = py + 0x64;
                         if (named == 0 &&
-                            (D_L39_0024BE48[idx][D_L39_00246680_00673838[idx]][sel].w18 <= 0 ||
-                             item_006761D0(s2, D_L39_0024BE48[idx][D_L39_00246680_00673838[idx]][sel].w18)->h1E == 0) &&
+                            (mp_quick_select_slot_pages_us[idx][D_L39_00246680_00673838[idx]][sel].w18 <= 0 ||
+                             item_006761D0(s2, mp_quick_select_slot_pages_us[idx][D_L39_00246680_00673838[idx]][sel].w18)->h1E == 0) &&
                             split != 0) {
                             do { y -= 0x19; } while (0);
                         } else {
@@ -469,13 +471,13 @@ s32 func_L39_00673838(S_006761D0 *self) {
                         }
                         wrap = 0x50;
                         scale = 0.0f;
-                        if (*D_L39_002412A0 >= 2) {
-                            if (*D_L39_002412A0 >= 3) {
-                                wrap = D_L39_00246700;
-                                scale = D_L39_00246704;
+                        if (*mp_local_player_count_us >= 2) {
+                            if (*mp_local_player_count_us >= 3) {
+                                wrap = quick_select_name_width_multi_mp_us;
+                                scale = quick_select_name_scale_multi_mp_us;
                             } else {
-                                wrap = D_L39_00246708;
-                                scale = D_L39_0024670C;
+                                wrap = quick_select_name_width_two_players_mp_us;
+                                scale = quick_select_name_scale_two_players_mp_us;
                             }
                         }
                         alpha2 = col2 & 0xFF000000;
@@ -484,7 +486,7 @@ s32 func_L39_00673838(S_006761D0 *self) {
                                 s32 x = tx + 0x69;
                                 func_L01_005103A8_00673838();
                                 func_0038CA08(px + x + 2, y + ty + 2, (u32)(alpha2 & 0x80000000), str, split, wrap, scale);
-                                func_L01_00410098();
+                                font_color_codes_on_level();
                                 func_0038CA08(px + x, y + ty, (unsigned long)col2, str, split, wrap, scale);
                             }
                             /* line height of the 1-, 2- and 3/4-player layouts */
@@ -493,24 +495,24 @@ s32 func_L39_00673838(S_006761D0 *self) {
                                 s32 x = tx + 0x69;
                                 func_L01_005103A8_00673838();
                                 func_0038CA08(px + x + 2, y + ty + 2, (u32)(alpha2 & 0x80000000), (char *)q, -1, wrap, scale);
-                                func_L01_00410098();
+                                font_color_codes_on_level();
                                 func_0038CA08(px + x, y + ty, (unsigned long)col2, (char *)q, -1, wrap, scale);
                             }
                         } else {
                             s32 x;
                             s32 dy;
                             dy = 0xC;
-                            if (*D_L39_002412A0 >= 2) {
-                                if (*D_L39_002412A0 >= 3) {
-                                    dy = D_L39_00246710;
+                            if (*mp_local_player_count_us >= 2) {
+                                if (*mp_local_player_count_us >= 3) {
+                                    dy = quick_select_name_y_multi_mp_us;
                                 } else {
-                                    dy = D_L39_00246714;
+                                    dy = quick_select_name_y_two_players_mp_us;
                                 }
                             }
                             func_L01_005103A8_00673838();
                             x = tx + 0x69;
                             func_0038CA08(px + x + 2, y + ty + dy + 2, (u32)(alpha2 & 0x80000000), str, -1, wrap, scale);
-                            func_L01_00410098();
+                            font_color_codes_on_level();
                             func_0038CA08(px + x, y + ty + dy, col2, str, -1, wrap, scale);
                         }
                     }

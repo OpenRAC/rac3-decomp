@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006DF760 (src/levels/39_multiplayer_menu/L39_006DF760.c) */
-extern f32 D_001A6AD0[];
-extern void func_L39_006DC988(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
+extern f32 net_rating_settings_us[];
+extern void mp_skill_paired_ratio_us(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* localdecomp:start func_L39_006DCC00 */
 typedef struct {
     s16 b;
     s16 a;
-} P_006DF760;
+} UpdatePlayerWeaponStats;
 typedef struct {
     char _p0[0x120];
     s32 team[8];
@@ -21,7 +23,7 @@ typedef struct {
     s32 winner;
     char _p1AC[0x1B8 - 0x1AC];
     s16 h1B8[8];
-    P_006DF760 tbl[8][9];
+    UpdatePlayerWeaponStats tbl[8][9];
     char _p2E8[0x808 - 0x2E8];
     s32 f808;
     s32 mode;
@@ -29,18 +31,18 @@ typedef struct {
     s32 f81C;
     s32 f820;
     s32 f824;
-} S_006DF760;
+} UpdatePlayerMatch;
 /* D_001FD7E8 is declared later in this file as S_006E0150; this alias needs
    `D_L39_001FD968_006DCC00 = 0x1FD7E8;` in symbol_addrs_resolved.txt. */
-extern S_006DF760 D_L39_001FD968_006DCC00;
-extern f32 D_001A6AD0[];
-s32 func_L39_0066F7C8(s32);
-void func_L39_006DCAE0(s32);
-void func_L39_006DC8F0(s32 *, s32, s32, s32);
-void func_L39_006DC988(s32 *, s32, s32, s32);
+extern UpdatePlayerMatch D_L39_001FD968_006DCC00;
+extern f32 net_rating_settings_us[];
+s32 mp_source_to_stat_slot(s32);
+void mp_skill_update_clan_result(s32);
+void mp_skill_ratio_us(s32 *, s32, s32, s32);
+void mp_skill_paired_ratio_us(s32 *, s32, s32, s32);
 f32 func_003BEB48(f32, f32, f32);
 
-void func_L39_006DCC00(s32 *s, s32 p, f32 f) {
+void mp_skill_update_player_us(s32 *s, s32 p, f32 f) {
     s32 win;
     s32 lose;
     s32 cur;
@@ -65,10 +67,10 @@ void func_L39_006DCC00(s32 *s, s32 p, f32 f) {
     }
     s[2] += win;
     s[3] += lose;
-    func_L39_006DC988(s, 4, 2, 3);
+    mp_skill_paired_ratio_us(s, 4, 2, 3);
     s[5] += D_L39_001FD968_006DCC00.hit[p][0];
     s[6] += D_L39_001FD968_006DCC00.hit[p][1];
-    func_L39_006DC988(s, 8, 5, 6);
+    mp_skill_paired_ratio_us(s, 8, 5, 6);
     if (D_L39_001FD968_006DCC00.mode != 2) {
         d = D_L39_001FD968_006DCC00.f1A0[cur];
         if (0.0f < d) {
@@ -81,46 +83,46 @@ void func_L39_006DCC00(s32 *s, s32 p, f32 f) {
     s[0x59] += D_L39_001FD968_006DCC00.f81C;
     s[0x5C] += D_L39_001FD968_006DCC00.f820;
     s[0x5F] += D_L39_001FD968_006DCC00.f824;
-    func_L39_006DC8F0(s, 0x5A, 0x59, 0xB);
-    func_L39_006DC8F0(s, 0x5D, 0x5C, 0xB);
-    func_L39_006DC8F0(s, 0x60, 0x5F, 0xB);
-    func_L39_006DC988(s, 0x5B, 0x59, 5);
-    func_L39_006DC988(s, 0x5E, 0x5C, 6);
-    func_L39_006DC8F0(s, 0x45, 5, 0xB);
-    func_L39_006DC8F0(s, 0x46, 6, 0xB);
-    func_L39_006DC8F0(s, 0x47, 7, 0xB);
-    func_L39_006DC8F0(s, 0x48, 0xA, 0xB);
-    func_L39_006DC8F0(s, 0x49, 9, 0xB);
+    mp_skill_ratio_us(s, 0x5A, 0x59, 0xB);
+    mp_skill_ratio_us(s, 0x5D, 0x5C, 0xB);
+    mp_skill_ratio_us(s, 0x60, 0x5F, 0xB);
+    mp_skill_paired_ratio_us(s, 0x5B, 0x59, 5);
+    mp_skill_paired_ratio_us(s, 0x5E, 0x5C, 6);
+    mp_skill_ratio_us(s, 0x45, 5, 0xB);
+    mp_skill_ratio_us(s, 0x46, 6, 0xB);
+    mp_skill_ratio_us(s, 0x47, 7, 0xB);
+    mp_skill_ratio_us(s, 0x48, 0xA, 0xB);
+    mp_skill_ratio_us(s, 0x49, 9, 0xB);
     if (D_L39_001FD968_006DCC00.f808 == 2) {
-        func_L39_006DCAE0(p);
+        mp_skill_update_clan_result(p);
         s[0xD] += win;
         s[0xE] += lose;
     }
-    r = func_L39_0066F7C8(1);
+    r = mp_source_to_stat_slot(1);
     s[20] += D_L39_001FD968_006DCC00.tbl[p][r].a;
     s[21] += D_L39_001FD968_006DCC00.tbl[p][r].b;
-    r = func_L39_0066F7C8(2);
+    r = mp_source_to_stat_slot(2);
     s[32] += D_L39_001FD968_006DCC00.tbl[p][r].a;
     s[33] += D_L39_001FD968_006DCC00.tbl[p][r].b;
-    r = func_L39_0066F7C8(7);
+    r = mp_source_to_stat_slot(7);
     s[22] += D_L39_001FD968_006DCC00.tbl[p][r].a;
     s[23] += D_L39_001FD968_006DCC00.tbl[p][r].b;
-    r = func_L39_0066F7C8(5);
+    r = mp_source_to_stat_slot(5);
     s[24] += D_L39_001FD968_006DCC00.tbl[p][r].a;
     s[25] += D_L39_001FD968_006DCC00.tbl[p][r].b;
-    r = func_L39_0066F7C8(3);
+    r = mp_source_to_stat_slot(3);
     s[26] += D_L39_001FD968_006DCC00.tbl[p][r].a;
     s[27] += D_L39_001FD968_006DCC00.tbl[p][r].b;
-    r = func_L39_0066F7C8(6);
+    r = mp_source_to_stat_slot(6);
     s[28] += D_L39_001FD968_006DCC00.tbl[p][r].a;
     s[29] += D_L39_001FD968_006DCC00.tbl[p][r].b;
-    r = func_L39_0066F7C8(9);
+    r = mp_source_to_stat_slot(9);
     s[30] += D_L39_001FD968_006DCC00.tbl[p][r].a;
     s[31] += D_L39_001FD968_006DCC00.tbl[p][r].b;
-    r = func_L39_0066F7C8(4);
+    r = mp_source_to_stat_slot(4);
     s[34] += D_L39_001FD968_006DCC00.tbl[p][r].a;
     s[35] += D_L39_001FD968_006DCC00.tbl[p][r].b;
-    r = func_L39_0066F7C8(10);
+    r = mp_source_to_stat_slot(10);
     s[36] += D_L39_001FD968_006DCC00.tbl[p][r].a;
     s[37] += D_L39_001FD968_006DCC00.tbl[p][r].b;
 
@@ -144,10 +146,10 @@ void func_L39_006DCC00(s32 *s, s32 p, f32 f) {
         }
         s[45] += D_L39_001FD968_006DCC00.b160[p];
         n = 0x2E;
-        func_L39_006DC8F0(s, 0x4D, 0x2C, n);
+        mp_skill_ratio_us(s, 0x4D, 0x2C, n);
         i1 = 0x29;
         i2 = 0x2A;
-        func_L39_006DC8F0(s, 0x4C, 0x2D, n);
+        mp_skill_ratio_us(s, 0x4C, 0x2D, n);
         a = 0x26;
         b = 0x27;
         c = 0x28;
@@ -189,10 +191,10 @@ void func_L39_006DCC00(s32 *s, s32 p, f32 f) {
         j2 = 0x50;
         j3 = 0x55;
         k = 0x13;
-        func_L39_006DC8F0(s, 0x52, 0x3C, 0x40);
-        func_L39_006DC8F0(s, 0x51, 0x3D, 0x40);
-        func_L39_006DC8F0(s, 0x53, 0x3E, 0x40);
-        func_L39_006DC8F0(s, 0x54, 0x3F, 0x40);
+        mp_skill_ratio_us(s, 0x52, 0x3C, 0x40);
+        mp_skill_ratio_us(s, 0x51, 0x3D, 0x40);
+        mp_skill_ratio_us(s, 0x53, 0x3E, 0x40);
+        mp_skill_ratio_us(s, 0x54, 0x3F, 0x40);
         a = 0x36;
         b = 0x37;
         c = 0x38;
@@ -200,20 +202,20 @@ void func_L39_006DCC00(s32 *s, s32 p, f32 f) {
     }
     s[a] += win;
     s[b] += lose;
-    func_L39_006DC988(s, c, a, b);
+    mp_skill_paired_ratio_us(s, c, a, b);
     s[i1] += D_L39_001FD968_006DCC00.hit[p][0];
     s[i2] += D_L39_001FD968_006DCC00.hit[p][1];
-    func_L39_006DC988(s, i3, i1, i2);
+    mp_skill_paired_ratio_us(s, i3, i1, i2);
     s[i4] += D_L39_001FD968_006DCC00.h1B8[p];
-    func_L39_006DC8F0(s, j1, i1, n);
-    func_L39_006DC8F0(s, j2, i2, n);
-    func_L39_006DC8F0(s, j3, i4, n);
+    mp_skill_ratio_us(s, j1, i1, n);
+    mp_skill_ratio_us(s, j2, i2, n);
+    mp_skill_ratio_us(s, j3, i4, n);
     s[n]++;
     x = (f32)s[n];
-    if (x < D_001A6AD0[0xEC / 4]) {
-        if (D_001A6AD0[0xF0 / 4] < x) {
+    if (x < net_rating_settings_us[0xEC / 4]) {
+        if (net_rating_settings_us[0xF0 / 4] < x) {
             s[k] = (s32)func_003BEB48(0.0f, f * 100.0f,
-                                      (x - D_001A6AD0[0xF0 / 4]) / (D_001A6AD0[0xEC / 4] - D_001A6AD0[0xF0 / 4]));
+                                      (x - net_rating_settings_us[0xF0 / 4]) / (net_rating_settings_us[0xEC / 4] - net_rating_settings_us[0xF0 / 4]));
         } else {
             s[k] = 0;
         }

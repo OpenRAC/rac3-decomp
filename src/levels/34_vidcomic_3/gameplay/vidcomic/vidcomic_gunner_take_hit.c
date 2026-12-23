@@ -1,34 +1,38 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_34.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L34_0034F718.c, which this file was cut from */
-extern s32 func_0038CAD0(void *);
+extern s32 timer_tick(void *);
 
 /* localdecomp:start func_L34_00350360 */
 #include "vu0.h"
 
-extern f32 D_001DD718;
-extern f32 D_001DD71C;
+extern f32 vidcomic_gunner_target_range;
+extern f32 vidcomic_gunner_target_height;
 __asm__(".extern D_001DD718, 4");
 __asm__(".extern D_001DD71C, 4");
-extern u8 *D_001A71A0[];
-extern f32 D_001A4C60[];
-extern void func_L24_0043C3B0(u8 *, s32, s32, s32, f32, f32);
-extern s32 func_L01_00447490(void *, s32, s32);
-extern void func_L01_0044ABD0(void *, void *);
-extern void func_L01_004AA760(s32, void *);
-extern s32 func_003A52A0(s32, s32, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_L03_0043FC00(s32, s32, u8 *, s32, s32, f32, f32, f32, f32, s32, f32, f32, s32, s32, f32);
-extern void func_003C4A40(void *, void *);
-extern void func_003C56E0(void *, void *, void *, s32, s32);
-extern void func_0038CFB8(void *, void *, f32);
-extern void func_L01_004450F0(u8 *, s32, s32);
+extern u8 *hero_moby[];
+extern f32 hero_position[];
+extern void enemy_select_aim_target(u8 *, s32, s32, s32, f32, f32);
+extern s32 damage_queue_get(void *, s32, s32);
+extern void moby_colour_pulse_update(void *, void *);
+extern void class_sounds_stop(s32, void *);
+extern s32 moby_play_sound(s32, s32, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern s32 moby_debris_throw(s32, s32, u8 *, s32, s32, f32, f32, f32, f32, s32, f32, f32, s32, s32, f32);
+extern void moby_hit_flash_start_front(void *, void *);
+extern void moby_start_hit_reaction(void *, void *, void *, s32, s32);
+extern void set_vector_length_xy(void *, void *, f32);
+extern void moby_set_state(u8 *, s32, s32);
 
 /* Hit handling of the armed enemy: picks its aim target, then applies any damage taken. When
    health (pvars+0x50) runs out it explodes and throws debris (state 0x42), otherwise it flashes
    and is knocked back (state 8). */
-void func_L34_00350360(u8 *moby) {
+void vidcomic_gunner_take_hit(u8 *moby) {
     u8 *pvars;
     u8 *hit;
     u8 *attacker;
@@ -41,19 +45,19 @@ void func_L34_00350360(u8 *moby) {
     vu0_v4 *push;
     u8 *flash;
 
-    func_L24_0043C3B0(moby, -1, 0, 0, D_001DD718, D_001DD71C);
+    enemy_select_aim_target(moby, -1, 0, 0, vidcomic_gunner_target_range, vidcomic_gunner_target_height);
     pvars = *(u8 **)(moby + 0x68);
-    hit = (u8 *)func_L01_00447490(moby, 0x10000, 0);
-    func_0038CAD0(pvars + 0x25C);
+    hit = (u8 *)damage_queue_get(moby, 0x10000, 0);
+    timer_tick(pvars + 0x25C);
     flash = pvars + 0x180;
-    func_L01_0044ABD0(moby, flash);
+    moby_colour_pulse_update(moby, flash);
     if (hit == 0) {
         return;
     }
     if (0.0f < *(f32 *)(hit + 0x2C)) {
         attacker = *(u8 **)(hit + 0x20);
         if (*(s32 *)(pvars + 0x25C) != 0) {
-            if (attacker == 0 || attacker == D_001A71A0[0]) {
+            if (attacker == 0 || attacker == hero_moby[0]) {
                 goto end;
             }
         }
@@ -66,37 +70,37 @@ void func_L34_00350360(u8 *moby) {
             goto end;
         }
         *(s32 *)(pvars + 0x25C) = 12;
-        func_L01_004AA760(0, moby);
-        func_L01_004AA760(4, moby);
-        func_L01_004AA760(5, moby);
+        class_sounds_stop(0, moby);
+        class_sounds_stop(4, moby);
+        class_sounds_stop(5, moby);
         health = *(f32 *)(pvars + 0x50) - *(f32 *)(hit + 0x2C);
         *(f32 *)(pvars + 0x50) = health;
         if (health <= 0.0f) {
-            func_003A52A0(3, 0, moby);
+            moby_play_sound(3, 0, moby);
             position = &tmp_vec;
             *position = *(vu0_v4 *)(moby + 0x10);
             tmp_vec.z += 1.0f;
-            func_0038CF68(&offset, moby + 0xC0, -0.75f);
+            vec_set_length(&offset, moby + 0xC0, -0.75f);
             vec_add_ab(position, position, &offset);
-            func_L01_003303B8(position, 1, 25, 20, 20, 20, 45, 2, 0.57f, 0.0f, 0.0f, 2.0f,
+            explosion_spawn(position, 1, 25, 20, 20, 20, 45, 2, 0.57f, 0.0f, 0.0f, 2.0f,
                 1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             debris_velocity = &debris_vec;
-            func_0038CF68(debris_velocity, hit + 0x10, 0.0800000057f);
-            func_L03_0043FC00((s32)moby, 0xFF, (u8 *)debris_velocity, 3, 3, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 1.0f);
-            func_003A52A0(1, 0, moby);
-            func_L01_004450F0(moby, 0x42, -1);
+            vec_set_length(debris_velocity, hit + 0x10, 0.0800000057f);
+            moby_debris_throw((s32)moby, 0xFF, (u8 *)debris_velocity, 3, 3, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 1.0f);
+            moby_play_sound(1, 0, moby);
+            moby_set_state(moby, 0x42, -1);
         } else {
-            func_003A52A0(2, 0, moby);
+            moby_play_sound(2, 0, moby);
             pvars[0x187] = 0xFF;
-            func_003C4A40(moby, flash);
-            func_L01_004450F0(moby, 8, -1);
+            moby_hit_flash_start_front(moby, flash);
+            moby_set_state(moby, 8, -1);
             push = &tmp_vec;
             qzero(push);
-            push->x = *(f32 *)(moby + 0x10) - D_001A4C60[0];
-            func_0038CF68(push, push, 0.140000015f);
-            func_003C56E0(moby, pvars + 0x190, push, 2, -1);
+            push->x = *(f32 *)(moby + 0x10) - hero_position[0];
+            vec_set_length(push, push, 0.140000015f);
+            moby_start_hit_reaction(moby, pvars + 0x190, push, 2, -1);
             tmp_vec.y = 0.0f;
-            func_0038CFB8(push, push, 0.380000025f);
+            set_vector_length_xy(push, push, 0.380000025f);
             *(f32 *)(pvars + 0x210) = push->x;
             *(f32 *)(pvars + 0x214) = 0.0f;
             *(f32 *)(pvars + 0x218) = 0.0400000028f;

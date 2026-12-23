@@ -318,7 +318,7 @@ extern void *func_0011D380(void *, const void *, u32);
  * $t1 for retail's $t2. Other orders of those assignments are no closer; the request field types
  * were already tuned (17 to 96). Retail's instructions, with symbol names. */
 #if 0 /* C version (16 diffs) */
-typedef struct HostEvent_16F7D8 HostEvent_16F7D8;
+typedef struct HostEvent HostEvent;
 typedef void (*SessionFn_16F7D8)(s32);
 typedef void (*SessionDataFn_16F7D8)(void *, s32);
 
@@ -334,7 +334,7 @@ typedef struct {
     void *leaveUser;
     void (*onClientLeave)(void *event);
     void *clientLeaveUser;
-    void (*onHostChange)(HostEvent_16F7D8 *event);
+    void (*onHostChange)(HostEvent *event);
     void *hostUser;
     SessionDataFn_16F7D8 onOwnerChange;
     void *ownerContext;

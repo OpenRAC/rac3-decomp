@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0046A610 (src/levels/shared/L01_00462978.c) */
-extern u8 *func_L01_0045E438(s32);
+extern u8 *particle_alloc(s32);
 extern s32 func_0037E1D8(s32);
-extern u8 *func_L01_0045E438(s32);
-extern u8 *func_L01_0045E438(s32);
-extern u8 *func_L01_0045E438(s32);
+extern u8 *particle_alloc(s32);
+extern u8 *particle_alloc(s32);
+extern u8 *particle_alloc(s32);
 
 /* localdecomp:start func_L01_00466F98 */
 typedef struct {
@@ -20,7 +22,7 @@ typedef struct {
     f32 drag;                      /* 0x38: velocity kept a frame, 1.0 for none */
     s16 life_start;                /* 0x3C */
     s16 alpha_start;               /* 0x3E */
-} Ember_46A610;
+} EmberVars;
 typedef struct {
     u8 type;                       /* 0x00 */
     s8 flags;                      /* 0x01 */
@@ -32,22 +34,22 @@ typedef struct {
     s16 life;                      /* 0x0A */
     f32 size;                      /* 0x0C: world units x 210000 */
     Vec_46A610 position;           /* 0x10 */
-    Ember_46A610 ember;            /* 0x20 */
-} Particle_46A610;
+    EmberVars ember;            /* 0x20 */
+} EmberParticle;
 
-extern u8 *D_L01_002211C8[];
-extern u8 *func_L01_0045E438(s32);
+extern u8 *particle_ember_textures_us[];
+extern u8 *particle_alloc(s32);
 extern s32 func_0037E1D8(s32);
 
 /* particle_spawn_ember: a type 0x2C particle, an ember or spark that fades to nothing over its
  * life, grows a set step a frame, keeps drag of its velocity and falls by gravity; NTSC-U takes
  * the per-frame rates as they come (PAL scales them by 1.2 for 50 Hz). */
-Particle_46A610 *func_L01_00466F98(Vec_46A610 *position, f32 *velocity, s32 life, s32 alpha, s32 rgb, s32 spin_step,
+EmberParticle *particle_spawn_ember_us(Vec_46A610 *position, f32 *velocity, s32 life, s32 alpha, s32 rgb, s32 spin_step,
                                    f32 size, f32 size_step, f32 drag, f32 gravity, f32 w) {
-    Particle_46A610 *p = (Particle_46A610 *)func_L01_0045E438(0x2C);
+    EmberParticle *p = (EmberParticle *)particle_alloc(0x2C);
 
     if (p != 0) {
-        Ember_46A610 *ember;
+        EmberVars *ember;
 
         p->position = *position;
         p->size = size;
@@ -57,7 +59,7 @@ Particle_46A610 *func_L01_00466F98(Vec_46A610 *position, f32 *velocity, s32 life
         p->render2 = 0x44;
         p->render = 0x48;
         p->spin = func_0037E1D8(0xFF);
-        p->texture = *D_L01_002211C8[0];
+        p->texture = *particle_ember_textures_us[0];
         p->life = life;
         ember = &p->ember;
         ember->velocity[0] = velocity[0];

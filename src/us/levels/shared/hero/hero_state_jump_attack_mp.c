@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0064DCF0 (src/levels/shared/L39_0064D4A8.c) */
 #include "vu0.h"
-extern void func_L39_00630AC0(void *, s32, f32, f32, f32);
+extern void hero_turn_towards_mp_us(void *, s32, f32, f32, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L39_006301D8(void *, void *, void *, f32);
-extern f32 func_L39_0062FE30(u8 *, f32 *);
+extern void hero_apply_gravity_mp(void *, void *, void *, f32);
+extern f32 hero_up_component_mp(u8 *, f32 *);
 extern f32 func_003BEBF8(f32 *, f32, f32);
 
 /* localdecomp:start func_L39_0064B448 */
@@ -15,13 +17,13 @@ typedef union {
     u8 b[8];
     u32 w[2];
     u16 h[4];
-} Buf_0064DCF0;
+} HeroValueDecodeBuffer;
 
 typedef struct {
     u8 p0[0x18];
     s32 w18;
     u8 p1C[0x2C - 0x1C];
-} T_0064DCF0;
+} HeroAttackTiming;
 
 typedef struct {
     u8 p0[0x2C];
@@ -30,7 +32,7 @@ typedef struct {
     f32 f40;
     u8 p44[4];
     s32 w48;
-} Ob_0064DCF0;
+} HeroRumble;
 
 typedef struct {
     u8 p0[0xC];
@@ -40,7 +42,7 @@ typedef struct {
     u8 b19;
     s16 h1A;
     u8 p1C[0x30 - 0x1C];
-} Hit_0064DCF0;
+} DamageRecord;
 
 typedef struct {
     u8 p0[0x20];
@@ -89,32 +91,32 @@ typedef struct {
     u8 p1A41[0x2524 - 0x1A41];
     void *w2524;
     u8 p2528[8];
-    Ob_0064DCF0 *w2530;
+    HeroRumble *w2530;
     s32 w2534;
-} S_0064DCF0;
+} HeroMp;
 
-extern T_0064DCF0 D_L39_0047A968_0064B448[];
-extern u8 D_L39_00483AC0[];
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_004998A1[];
-extern u32 D_L39_0024BAC8;
+extern HeroAttackTiming D_L39_0047A968_0064B448[];
+extern u8 hero_weapon_bits_decode_table_us[];
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_value_spare_handle_us[];
+extern u32 mp_menu_frame_count_us;
 
-extern f32 func_L39_0062FD90(void *, void *);
-extern void func_L39_00630DD8(void *, f32, f32);
+extern f32 hero_flat_length_mp(void *, void *);
+extern void hero_approach_speed_mp(void *, f32, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L39_0062FA50(void *, void *, void *, f32);
-extern void func_L39_00630AC0(void *, s32, f32, f32, f32);
-extern void func_L39_0062D4A8(void *, f32, f32, f32);
-extern void func_L01_0050D180(void *, void *, void *, f32);
-extern void func_L01_00443628(void *, void *, s32, f32, void *);
+extern void hero_set_flat_length_mp(void *, void *, void *, f32);
+extern void hero_turn_towards_mp_us(void *, s32, f32, f32, f32);
+extern void hero_auto_aim_mp(void *, f32, f32, f32);
+extern void hero_raise_along_up(void *, void *, void *, f32);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern s32 func_003CF790(void *, s32, void *, void *, f32);
-extern s32 func_L39_00630400(void *, f32);
-extern s32 func_L01_003EFFE0(s32, s32);
-extern f32 func_L39_0062FE30(u8 *, f32 *);
-extern void func_L39_0062FD10(void *, void *, void *, f32);
-extern void func_L39_006301D8(void *, void *, void *, f32);
+extern s32 hero_anim_passed_frame_mp(void *, f32);
+extern s32 rumble_start_id(s32, s32);
+extern f32 hero_up_component_mp(u8 *, f32 *);
+extern void hero_set_up_component_mp(void *, void *, void *, f32);
+extern void hero_apply_gravity_mp(void *, void *, void *, f32);
 
-void func_L39_0064B448(S_0064DCF0 *p)
+void hero_state_jump_attack_mp(HeroMp *p)
 {
     s32 flag;
     f32 d;
@@ -138,28 +140,28 @@ void func_L39_0064B448(S_0064DCF0 *p)
             u8 v[16] __attribute__((aligned(16)));
 
             vec_sub_ab(tmp, p->w1064 + 0x10, p->vA0);
-            d = func_L39_0062FD90(p, tmp);
+            d = hero_flat_length_mp(p, tmp);
             if ((2.0f < d && d < 5.0f) || flag) {
                 p->fFB0 = 0.07500000298023224f;
             }
-            func_L39_00630DD8(p, 0.0069444444961845875f, 0.0069444444961845875f);
+            hero_approach_speed_mp(p, 0.0069444444961845875f, 0.0069444444961845875f);
             func_00388830(v, p->v20, p->fFB4);
-            func_L39_0062FA50(p, p->v120, p->v120, 0.0f);
+            hero_set_flat_length_mp(p, p->v120, p->v120, 0.0f);
             vec_add_ab(p->v120, p->v120, v);
         }
     } else {
         if (flag && p->w2F0 < 0x46) {
             p->fFB0 = 0.07500000298023224f;
         }
-        func_L39_00630DD8(p, 0.004166666883975267f, 0.004166666883975267f);
-        func_L39_0062FA50(p, p->v120, p->v120, p->fFB4);
+        hero_approach_speed_mp(p, 0.004166666883975267f, 0.004166666883975267f);
+        hero_set_flat_length_mp(p, p->v120, p->v120, p->fFB4);
     }
     if (p->w1068 != 0 || p->w1064 != 0) {
         p->fFD0 = p->f106C;
         p->qFC0 = p->q1040;
-        func_L39_00630AC0(p, 0, 0.05000000074505806f, 0.20000000298023224f, 0.28216156363487244f);
+        hero_turn_towards_mp_us(p, 0, 0.05000000074505806f, 0.20000000298023224f, 0.28216156363487244f);
     } else if (p->f628 < 25.0f) {
-        func_L39_0062D4A8(p, 8.0f, 1.04719758f, 1.04719758f);
+        hero_auto_aim_mp(p, 8.0f, 1.04719758f, 1.04719758f);
     }
     k = 0.12833333015441895f;
     if (2.25f < p->f2AC) {
@@ -171,12 +173,12 @@ void func_L39_0064B448(S_0064DCF0 *p)
         {
             u8 pos[16] __attribute__((aligned(16)));
             u8 v[16] __attribute__((aligned(16)));
-            Hit_0064DCF0 hit;
+            DamageRecord hit;
 
             *(vu0_q *)pos = *(vu0_q *)p->vA0;
-            func_L01_0050D180(p, pos, pos, -0.5f);
+            hero_raise_along_up(p, pos, pos, -0.5f);
             func_00388830(v, p->v20, 2.0f);
-            func_L01_00443628(&hit, p->w2524, 0x10000, 2.0f, v);
+            damage_info_fill(&hit, p->w2524, 0x10000, 2.0f, v);
             hit.fC = 5627.9248f;
             hit.b19 = 1;
             hit.h1A = 0x47;
@@ -184,10 +186,10 @@ void func_L39_0064B448(S_0064DCF0 *p)
             func_003CF790(pos, 0x10, p->w2524, &hit, 0.4f);
         }
     }
-    if (func_L39_00630400(p, 25.7f) != 0) {
+    if (hero_anim_passed_frame_mp(p, 25.7f) != 0) {
         u16 bits;
 
-        func_L01_003EFFE0(0x19, p->w2534);
+        rumble_start_id(0x19, p->w2534);
         p->h32E = 0x32;
         {
             u8 *q = &p->b1A40;
@@ -195,7 +197,7 @@ void func_L39_0064B448(S_0064DCF0 *p)
             if (*q == 0) {
                 bits = 0;
             } else {
-                Buf_0064DCF0 buf;
+                HeroValueDecodeBuffer buf;
                 u32 a;
                 u32 b;
                 s32 n;
@@ -209,7 +211,7 @@ void func_L39_0064B448(S_0064DCF0 *p)
                 m = n + 1;
                 dd = buf.b;
                 for (i = 0; i < 24; i += 3) {
-                    *dd++ = D_L39_00483AC0[((kk + i) & 7) * 209 + m];
+                    *dd++ = hero_weapon_bits_decode_table_us[((kk + i) & 7) * 209 + m];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -226,7 +228,7 @@ void func_L39_0064B448(S_0064DCF0 *p)
                 u8 *q = &p->b319;
                 s16 v = 0x23;
                 u8 *hk = q;
-                Buf_0064DCF0 buf;
+                HeroValueDecodeBuffer buf;
                 u32 key;
                 s32 kk;
                 s32 m;
@@ -235,13 +237,13 @@ void func_L39_0064B448(S_0064DCF0 *p)
                 u8 *dd;
 
                 if (*q == 0) {
-                    *q = ++D_L39_004998A0[0];
+                    *q = ++hero_value_decode_table_us[0];
                 } else {
                     t = *q;
-                    *q = D_L39_004998A1[0];
-                    D_L39_004998A1[0] = t;
+                    *q = hero_value_spare_handle_us[0];
+                    hero_value_spare_handle_us[0] = t;
                 }
-                key = ((u32 *)D_L39_004998A0)[((u32)hk * D_L39_0024BAC8) % 510];
+                key = ((u32 *)hero_value_decode_table_us)[((u32)hk * mp_menu_frame_count_us) % 510];
                 kk = ((u32)q - *q) & 7;
                 buf.h[2] = v;
                 buf.w[0] = (u32)q ^ key;
@@ -249,7 +251,7 @@ void func_L39_0064B448(S_0064DCF0 *p)
                 m = *q + 1;
                 dd = buf.b;
                 for (i = 0; i < 24; i += 3) {
-                    D_L39_004998A0[m + ((kk + i) & 7) * 255] = *dd++;
+                    hero_value_decode_table_us[m + ((kk + i) & 7) * 255] = *dd++;
                 }
             }
         }
@@ -260,17 +262,17 @@ void func_L39_0064B448(S_0064DCF0 *p)
     if (w < lo) {
         f32 f;
 
-        f = func_L39_0062FE30((u8 *)p, (f32 *)p->v120);
+        f = hero_up_component_mp((u8 *)p, (f32 *)p->v120);
         func_003BEBF8(&f, k, 0.0416666679084301f);
-        func_L39_0062FD10(p, p->v120, p->v120, f);
+        hero_set_up_component_mp(p, p->v120, p->v120, f);
     } else if (w > hi) {
-        func_L39_006301D8(p, p->v120, p->v120, 0.03611111268401146f);
-        if (func_L39_0062FE30((u8 *)p, (f32 *)p->v120) < 0.0f) {
+        hero_apply_gravity_mp(p, p->v120, p->v120, 0.03611111268401146f);
+        if (hero_up_component_mp((u8 *)p, (f32 *)p->v120) < 0.0f) {
             p->f1080 = 1.0f;
         }
         lim = -0.6166666746139526f;
-        if (func_L39_0062FE30((u8 *)p, (f32 *)p->v120) < lim) {
-            func_L39_0062FD10(p, p->v120, p->v120, lim);
+        if (hero_up_component_mp((u8 *)p, (f32 *)p->v120) < lim) {
+            hero_set_up_component_mp(p, p->v120, p->v120, lim);
         }
     }
 }

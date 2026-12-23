@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00670438 (src/levels/shared/L39_006702A0.c): 250 -> 300 */
-extern s32 D_L39_0024D0A0;
-extern s32 D_L39_0024D0A0;
-extern s32 D_L39_0024D080[] __attribute__((section(".sdata")));
+extern s32 mp_status_message_count_us;
+extern s32 mp_status_message_count_us;
+extern s32 mp_status_message_timers_us[] __attribute__((section(".sdata")));
 
 /* localdecomp:start func_L39_0066DAE8 */
-typedef struct { s16 a; s16 b; } H_00670438;
-typedef struct { s32 a; s32 b; s32 pad[2]; s32 f10; } E_00670438;
+typedef struct { s16 a; s16 b; } MpKillDeathPair;
+typedef struct { s32 a; s32 b; s32 pad[2]; s32 f10; } MpFeedTimer;
 typedef struct {
     s32 f0;
     s32 f4;
@@ -15,15 +17,15 @@ typedef struct {
     s32 fC;
     s32 f10;
     u8 pad14[4];
-    H_00670438 f18[8];
+    MpKillDeathPair f18[8];
     u8 pad38[0x198 - 0x38];
     s16 f198[8];
     s32 f1A8;
     u8 pad1AC[0x1B8 - 0x1AC];
-    E_00670438 f1B8[3];
+    MpFeedTimer f1B8[3];
     u8 pad1F4[0x210 - 0x1F4];
     s32 *f210;
-} S_00670438;
+} MpMatchState;
 typedef struct {
     u8 pad0[0xD0];
     s16 hD0[8];
@@ -35,7 +37,7 @@ typedef struct {
     s8 b198;
     u8 pad199[4];
     s8 b19D;
-} Q_00670438;
+} MpGameRules;
 typedef struct {
     u8 pad0[0xBC];
     u8 bBC;
@@ -44,94 +46,94 @@ typedef struct {
     s32 f12C;
     u8 pad130[0x168 - 0x130];
     u8 b168;
-} P_00670438;
+} MpMatchNetState;
 typedef struct { u8 pad0[0x40]; s32 f40; } V_00670438;
 typedef struct { s32 f0; V_00670438 *f4; } W_00670438;
 typedef struct { u8 pad[0x2558]; W_00670438 *f2558; } Z_00670438;
 typedef struct { u8 pad[0x2524]; s32 f2524; u8 pad2528[0x2534 - 0x2528]; s32 f2534; } X_00670438;
 
-extern S_00670438 D_L39_00352A40_0066DAE8;
+extern MpMatchState D_L39_00352A40_0066DAE8;
 extern u8 D_L39_00352C58_0066DAE8[][0x30];
-extern s32 D_L39_0024D080[] __attribute__((section(".sdata")));
-extern s32 D_L39_0024D0A0;
-extern s32 *D_L39_002412A0;
-extern Q_00670438 *D_L39_002417C0_0066DAE8;
-extern P_00670438 D_001A5E50;
+extern s32 mp_status_message_timers_us[] __attribute__((section(".sdata")));
+extern s32 mp_status_message_count_us;
+extern s32 *mp_local_player_count_us;
+extern MpGameRules *D_L39_002417C0_0066DAE8;
+extern MpMatchNetState mp_network_state_us;
 extern s32 D_001A5FC0[];
-extern f32 D_001A6BCC[];
+extern f32 mp_rating_penalty_after_seconds_us[];
 __asm__(".extern D_L39_00246540, 1");
-extern s32 D_L39_002415C0;
-extern s32 D_L39_00242A94;
-extern u8 D_L39_00246540;
-extern Z_00670438 *D_L39_0024CF20[] __attribute__((section(".sdata")));
+extern s32 mp_profiles_start_state_us;
+extern s32 mp_last_local_player_index_us;
+extern u8 mp_match_end_requested_us;
+extern Z_00670438 *mp_player_objects_us[] __attribute__((section(".sdata")));
 
-extern X_00670438 *func_L39_006197C0(s32);
-extern void func_L01_003F0020(s32);
-extern void func_L01_00402768(void (*)(void), s32);
-extern void func_L39_0066D5B8(void);
-extern s32 func_L39_0066D950(void);
-extern void func_L39_0066D2B8(void);
-extern void func_L39_005992A8(s32, s32);
+extern X_00670438 *hero_local_get(s32);
+extern void rumble_stop_all(s32);
+extern void frame_draw_callback_add(void (*)(void), s32);
+extern void mp_match_result_banner_draw(void);
+extern s32 mp_status_messages_draw(void);
+extern void mp_kill_feed_draw(void);
+extern void level_request_mp(s32, s32);
 extern void func_001206F4(u8 *, u8 *);
-extern void func_L39_0066CFF8(s32);
-extern void func_L39_0066E300(s32);
-extern void func_L39_0066F8F8(void);
+extern void mp_match_state_send_us(s32);
+extern void mp_match_end_broadcast_us(s32);
+extern void mp_rating_penalty_apply(void);
 
 /* Per-frame update for a timed screen: counts a timer and adds a draw callback, and at 300 frames
- * sets a global mode and calls func_L39_005992A8; otherwise ticks down a list of timers, removing
+ * sets a global mode and calls `level_request_mp`; otherwise ticks down a list of timers, removing
  * finished ones. */
-void func_L39_0066DAE8(void) {
+void mp_match_update_us(void) {
     s32 i;
     if (D_L39_00352A40_0066DAE8.f1B8[2].f10 != 0) {
-        for (i = 0; i < *D_L39_002412A0; i++) {
-            func_L01_003F0020(func_L39_006197C0(i)->f2534);
+        for (i = 0; i < *mp_local_player_count_us; i++) {
+            rumble_stop_all(hero_local_get(i)->f2534);
         }
         do { D_L39_00352A40_0066DAE8.f1B8[2].f10++; } while (0);
-        func_L01_00402768(func_L39_0066D5B8, func_L39_006197C0(0)->f2524);
+        frame_draw_callback_add(mp_match_result_banner_draw, hero_local_get(0)->f2524);
         if (D_L39_00352A40_0066DAE8.f1B8[2].f10 >= 300) {
             do {
-                if (D_001A5FC0[0] != 0) { D_L39_002415C0 = 3; } else { D_L39_002415C0 = 4; }
-                D_L39_00242A94 = 0;
+                if (D_001A5FC0[0] != 0) { mp_profiles_start_state_us = 3; } else { mp_profiles_start_state_us = 4; }
+                mp_last_local_player_index_us = 0;
             } while (0);
-            func_L39_005992A8(0x27, 1);
+            level_request_mp(0x27, 1);
         }
         return;
     }
-    if (D_L39_0024D0A0 != 0) {
-        for (i = 0; i < D_L39_0024D0A0; i++) {
-            if (--D_L39_0024D080[i] == 0) {
-                s32 n = D_L39_0024D0A0 - 1;
-                D_L39_0024D0A0 = n;
+    if (mp_status_message_count_us != 0) {
+        for (i = 0; i < mp_status_message_count_us; i++) {
+            if (--mp_status_message_timers_us[i] == 0) {
+                s32 n = mp_status_message_count_us - 1;
+                mp_status_message_count_us = n;
                 if (i < n) {
-                    D_L39_0024D080[i] = D_L39_0024D080[n];
+                    mp_status_message_timers_us[i] = mp_status_message_timers_us[n];
                     func_001206F4(D_L39_00352C58_0066DAE8[i], D_L39_00352C58_0066DAE8[n]);
                 }
             }
         }
-        func_L01_00402768((void (*)(void))func_L39_0066D950, 0);
+        frame_draw_callback_add((void (*)(void))mp_status_messages_draw, 0);
     }
-    D_L39_00352A40_0066DAE8.fC = D_001A5E50.f12C;
+    D_L39_00352A40_0066DAE8.fC = mp_network_state_us.f12C;
     if (D_L39_00352A40_0066DAE8.f4 == -1) {
-        D_L39_00352A40_0066DAE8.f4 = D_001A5E50.f128;
+        D_L39_00352A40_0066DAE8.f4 = mp_network_state_us.f128;
         D_L39_00352A40_0066DAE8.f8 = 1;
-        if (D_001A5E50.b168 != 0) {
-            func_L39_0066CFF8(-1);
+        if (mp_network_state_us.b168 != 0) {
+            mp_match_state_send_us(-1);
         }
     }
-    if (D_L39_00246540 != 0 || (D_L39_00352A40_0066DAE8.f0 != -1 && D_001A5E50.f128 - D_L39_00352A40_0066DAE8.f4 >= D_L39_00352A40_0066DAE8.f0)) {
-        func_L39_0066E300(1);
+    if (mp_match_end_requested_us != 0 || (D_L39_00352A40_0066DAE8.f0 != -1 && mp_network_state_us.f128 - D_L39_00352A40_0066DAE8.f4 >= D_L39_00352A40_0066DAE8.f0)) {
+        mp_match_end_broadcast_us(1);
     }
     {
-        s32 d = D_001A5E50.f128 - D_L39_00352A40_0066DAE8.f4;
-        if (D_001A5E50.bBC == 0 && d > 0 && D_001A6BCC[0] * 1000.0f < (f32)d) {
-            func_L39_0066F8F8();
+        s32 d = mp_network_state_us.f128 - D_L39_00352A40_0066DAE8.f4;
+        if (mp_network_state_us.bBC == 0 && d > 0 && mp_rating_penalty_after_seconds_us[0] * 1000.0f < (f32)d) {
+            mp_rating_penalty_apply();
         }
     }
-    if (D_001A5E50.b168 != 0 && D_L39_00352A40_0066DAE8.f1B8[2].f10 == 0) {
+    if (mp_network_state_us.b168 != 0 && D_L39_00352A40_0066DAE8.f1B8[2].f10 == 0) {
         switch (D_L39_002417C0_0066DAE8->f180) {
         case 0:
             if (D_L39_00352A40_0066DAE8.f10 != -1) {
-                func_L39_0066E300(3);
+                mp_match_end_broadcast_us(3);
             }
             break;
         case 1: {
@@ -146,7 +148,7 @@ void func_L39_0066DAE8(void) {
                     }
                     D_L39_00352A40_0066DAE8.f10 = 1;
                 }
-                func_L39_0066E300(4);
+                mp_match_end_broadcast_us(4);
             }
             break;
         }
@@ -164,12 +166,12 @@ void func_L39_0066DAE8(void) {
                         }
                         if (sum >= D_L39_002417C0_0066DAE8->b197) {
                             D_L39_00352A40_0066DAE8.f10 = i;
-                            func_L39_0066E300(2);
+                            mp_match_end_broadcast_us(2);
                             break;
                         }
                     } else if (D_L39_002417C0_0066DAE8->hE0[i] != -1 && D_L39_00352A40_0066DAE8.f18[i].a - D_L39_00352A40_0066DAE8.f198[i] >= D_L39_002417C0_0066DAE8->b197) {
-                        D_L39_00352A40_0066DAE8.f10 = D_L39_0024CF20[i]->f2558->f4->f40;
-                        func_L39_0066E300(2);
+                        D_L39_00352A40_0066DAE8.f10 = mp_player_objects_us[i]->f2558->f4->f40;
+                        mp_match_end_broadcast_us(2);
                         break;
                     }
                 }
@@ -179,7 +181,7 @@ void func_L39_0066DAE8(void) {
     }
     if (D_L39_00352A40_0066DAE8.f1A8 != 0 && D_L39_002417C0_0066DAE8 != 0) {
         s32 k;
-        func_L01_00402768(func_L39_0066D2B8, 0);
+        frame_draw_callback_add(mp_kill_feed_draw, 0);
         for (k = 0; k < 3; k++) {
             if (D_L39_00352A40_0066DAE8.f1B8[k].b != 0) {
                 D_L39_00352A40_0066DAE8.f1B8[k].b--;

@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* NTSC-U version of func_003C0E20 (boot_elf): 150 -> 180 */
 
 typedef int u128_t __attribute__((mode(TI)));
 
-extern void func_U_003BBCE8(s32, s32);
+extern void screen_chunk_load(s32, s32);
 typedef int Q_3B9098 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3B9098;
 typedef struct { f32 f0, f4, f8, fC, f10; u8 b14, b15; } Sub_3B9098;
@@ -17,7 +18,7 @@ typedef struct {
     f32 fC;
     V4_3B9098 v10;
     Sub_3B9098 s20;
-} S_3B9098;
+} ExhaustParticle;
 typedef int u128_3B9160 __attribute__((mode(TI)));
 typedef struct {
     f32 x, y, z, fC, f10;
@@ -34,7 +35,7 @@ typedef struct {
     u128_3B9160 v10;
     Q_3B9160 q;
 } P_3B9160;
-typedef struct { f32 f0, f4, f8, fC, f10; u8 b14, b15; u8 pad16[6]; void *f1C; } Sub_3B9160;
+typedef struct { f32 f0, f4, f8, fC, f10; u8 b14, b15; u8 pad16[6]; void *f1C; } ExhaustParticleMotion;
 typedef struct {
     u8 b0, b1, b2, b3;
     s32 w4;
@@ -42,16 +43,16 @@ typedef struct {
     u16 hA;
     f32 fC;
     Q_3B9160 q10;
-    Sub_3B9160 s20;
+    ExhaustParticleMotion s20;
 } S_3B9160;
 typedef int Q_3B92B8 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3B92B8;
-typedef struct { u8 b[8]; } V8_3B98B8;
-typedef struct { u128_t q[4]; } M4_3B98B8;
-u8 func_U_003BDEC0(void);
-typedef struct { u8 p0[0x34]; s32 f34; u8 p38[8]; s16 h40; } S_3B9A08;
-extern void func_U_003BBCE8(s32, s32);
-typedef struct { u8 pad[0x34]; u16 h34; u8 pad2[0x74]; s16 hAA; } S_3B9BE8;
+typedef struct { u8 b[8]; } ShipFlareJointIds;
+typedef struct { u128_t q[4]; } ShipFlareQuadData;
+u8 scene_advance_frame_us(void);
+typedef struct { u8 p0[0x34]; s32 f34; u8 p38[8]; s16 h40; } SceneFrameState;
+extern void screen_chunk_load(s32, s32);
+typedef struct { u8 pad[0x34]; u16 h34; u8 pad2[0x74]; s16 hAA; } SceneArmorMoby;
 typedef int Q_3B9C50 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3B9C50;
 typedef struct {
@@ -63,7 +64,7 @@ typedef struct {
     Q_3B9C50 q10;
     V4_3B9C50 v20;
     Q_3B9C50 q30;
-} S_3B9C50;
+} StreakParticle;
 typedef struct { u8 pad[4]; u8 b4; } T_3B9C50;
 typedef int Q_3B9DA8 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3B9DA8;
@@ -74,14 +75,14 @@ typedef struct {
     V4_3B9DA8 v30;
 } S_3B9DA8;
 typedef int Q_3B9E98 __attribute__((mode(TI)));
-typedef struct { V4_3B9C50 a; V4_3B9C50 b; } E_3B9E98;
-typedef struct { u8 p0[0x34]; s32 w34; u8 p38[8]; s16 h40; u8 p42[0x15E]; s32 w1A0; } S_3BA108;
-extern void func_U_003BBCE8(s32, s32);
-typedef struct { u8 pad[0x34]; u16 h34; u8 pad2[0x2E]; void *x64; u8 pad3[0x42]; s16 hAA; } S_3BA368;
+typedef struct { V4_3B9C50 a; V4_3B9C50 b; } StreakEmitShape;
+typedef struct { u8 p0[0x34]; s32 w34; u8 p38[8]; s16 h40; u8 p42[0x15E]; s32 w1A0; } ScenePlayback;
+extern void screen_chunk_load(s32, s32);
+typedef struct { u8 pad[0x34]; u16 h34; u8 pad2[0x2E]; void *x64; u8 pad3[0x42]; s16 hAA; } ShipSceneMoby;
 typedef int Q_3BA5B8 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x10]; Q_3BA5B8 q10; u8 pad20[0x12]; s16 h32; } B_3BA5B8;
+typedef struct { u8 pad[0x10]; Q_3BA5B8 q10; u8 pad20[0x12]; s16 h32; } GlowParticleMoby;
 typedef struct {
-    B_3BA5B8 *b;
+    GlowParticleMoby *b;
     s32 w4;
     f32 f8;
     u8 bC, bD, bE, bF;
@@ -95,34 +96,34 @@ typedef struct {
     f32 fC;
     Q_3BA5B8 q10;
     Sub_3BA5B8 s20;
-} S_3BA5B8;
+} AttachedGlowParticle;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3BA748;
 typedef int Q_3BA748 __attribute__((mode(TI)));
-typedef struct { s8 p0[0x20]; s8 b20; } O_3BA748;
-typedef struct { O_3BA748 *obj; s32 f4; u8 p8[5]; u8 b0D; u8 pE[2]; V_3BA748 v10; } B_3BA748;
-typedef struct { u8 p0[4]; s32 f4; u8 b8; u8 p9; s16 h0A; f32 fC; V_3BA748 v10; B_3BA748 b; } P_3BA748;
-typedef struct { u8 p[0x1C]; f32 f1C; } S_3BA850;
+typedef struct { s8 p0[0x20]; s8 b20; } GlowAnchorMoby;
+typedef struct { GlowAnchorMoby *obj; s32 f4; u8 p8[5]; u8 b0D; u8 pE[2]; V_3BA748 v10; } GlowParticleAttachment;
+typedef struct { u8 p0[4]; s32 f4; u8 b8; u8 p9; s16 h0A; f32 fC; V_3BA748 v10; GlowParticleAttachment b; } GlowParticle;
+typedef struct { u8 p[0x1C]; f32 f1C; } ShipEngineState;
 typedef int Q_3BA9A0 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3BA9A0;
-typedef struct { f32 x, y; } V2_3BA9A0;
-typedef struct { f32 v[3]; } V3_3BA9A0;
-typedef struct { u8 pad[8]; u8 b8; } O_3BA9A0;
+typedef struct { f32 x, y; } ShipExhaustUv;
+typedef struct { f32 v[3]; } ShipExhaustVertex;
+typedef struct { u8 pad[8]; u8 b8; } ShipExhaustGlow;
 typedef int Q_3BAE98 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3BAE98;
 typedef struct { u8 p0[0x34]; s32 f34; u8 p38[8]; s16 f40; } T_3BB398;
-u8 func_U_003BDEC0(void);
+u8 scene_advance_frame_us(void);
 /* localdecomp:start func_U_003C0D18 */
-typedef struct { u8 pad[0x40]; s32 w40; s32 w44; } S_3BB558;
-extern S_3BB558 D_U_002D2040[];
-extern void func_U_003BBCE8(s32, s32);
-extern s32 func_U_003823F0(s32); extern s32 func_11BB58(void *, s32, s32);
-extern void func_U_003BE2D0(f32);
-s32 func_U_003C0D18(void) {
-    func_U_003BBCE8(0, 0);
-    func_11BB58(D_U_002D2040, func_U_003823F0(0x14D7), 0x40);
-    D_U_002D2040[0].w40 = 0xB4;
-    D_U_002D2040[0].w44 = 0;
-    func_U_003BE2D0(1.0f);
+typedef struct { u8 pad[0x40]; s32 w40; s32 w44; } TimedMessageScreen;
+extern TimedMessageScreen timed_message_screen_us[];
+extern void screen_chunk_load(s32, s32);
+extern s32 text_get(s32); extern s32 func_11BB58(void *, s32, s32);
+extern void screen_fade_set(f32);
+s32 timed_message_screen_enter_us(void) {
+    screen_chunk_load(0, 0);
+    func_11BB58(timed_message_screen_us, text_get(0x14D7), 0x40);
+    timed_message_screen_us[0].w40 = 0xB4;
+    timed_message_screen_us[0].w44 = 0;
+    screen_fade_set(1.0f);
     return 1;
 }
 /* localdecomp:end func_U_003C0D18 */

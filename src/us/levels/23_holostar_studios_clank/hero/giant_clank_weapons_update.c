@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/us/levels/level_23.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) V4_4C2CE8;
-typedef struct { u8 p0[0x10]; u8 b10; } A_4C2CE8;
-typedef struct { u8 p0[0x48]; A_4C2CE8 *a48[1]; } C_4C2CE8;
+typedef struct { u8 p0[0x10]; u8 b10; } RiderAnimSequence;
+typedef struct { u8 p0[0x48]; RiderAnimSequence *a48[1]; } RiderAnimClass;
 typedef struct {
     u8 p0[5];
     u8 b5;
@@ -12,12 +14,12 @@ typedef struct {
     u8 b21;
     u8 p22[6];
     f32 f28;
-} I_4C2CE8;
+} GiantClankArmLayer;
 typedef struct {
     u8 p0[0x10];
     V4_4C2CE8 v10;
     u8 p20[4];
-    C_4C2CE8 *p24;
+    RiderAnimClass *p24;
     u8 p28[0xC];
     u16 h34;
     u8 p36[0xA];
@@ -31,7 +33,7 @@ typedef struct {
     u8 p70[0x50];
     u8 aC0[0x30];
     u8 aF0[0x10];
-} M_4C2CE8;
+} GiantClankMoby;
 typedef struct {
     V4_4C2CE8 v0;
     u8 p10[0x80 - 0x10];
@@ -47,7 +49,7 @@ typedef struct {
     u8 p360[0x500 - 0x360];
     V4_4C2CE8 v500;
     u8 p510[0xBF8 - 0x510];
-    M_4C2CE8 *wBF8;
+    GiantClankMoby *wBF8;
     u8 pBFC[0x1420 - 0xBFC];
     V4_4C2CE8 v1420;
     u8 p1430[4];
@@ -58,7 +60,7 @@ typedef struct {
     u8 p143C[0x16B0 - 0x143C];
     s32 w16B0;
     u8 p16B4[0x1A80 - 0x16B4];
-    I_4C2CE8 *w1A80;
+    GiantClankArmLayer *w1A80;
     u8 p1A84[0x1A8C - 0x1A84];
     s32 w1A8C;
     s32 w1A90;
@@ -67,7 +69,7 @@ typedef struct {
     u8 p1A9C[0x22C0 - 0x1A9C];
     V4_4C2CE8 v22C0;
     u8 p22D0[0x25C0 - 0x22D0];
-    M_4C2CE8 *w25C0;
+    GiantClankMoby *w25C0;
     s32 w25C4;
     u8 p25C8[0x25E4 - 0x25C8];
     u8 b25E4;
@@ -84,22 +86,22 @@ typedef struct {
     u8 p288E[0x28A8 - 0x288E];
     s16 h28A8;
     s16 h28AA;
-} G_4C2CE8;
+} GiantClankHeroState;
 
-extern G_4C2CE8 D_001A4BE0;
+extern GiantClankHeroState hero_us;
 
 /* NTSC-U counterpart of func_L23_004C2EF0. */
 /* localdecomp:start func_L23_004BF210 */
-extern u8 *D_001D52FC;
-extern s32 D_L23_001DBDAC;
+extern u8 *hero_pad_us;
+extern s32 giant_clank_arm_sequence;
 __asm__(".extern D_L23_001DBDAC, 4");
-extern f32 D_L23_001DBD0C;
+extern f32 giant_clank_size_scale_us;
 __asm__(".extern D_L23_001DBD0C, 4");
-extern u8 *D_L23_001DE310;
+extern u8 *holostar_boss_moby;
 extern s32 func_L01_004606E8(s32, s32, s32, s32);
-extern s32 func_L23_00309720(void *);
+extern s32 charge_shot_exists(void *);
 extern void func_L01_005110E8(void *, s32, f32, f32, f32);
-extern void func_L23_00309600(void *, V4_4C2CE8, s32);
+extern void charge_shot_hold(void *, V4_4C2CE8, s32);
 extern f32 func_003C4138(f32 *, f32, f32);
 extern void func_L01_00439D70(void *, void *);
 extern u8 *func_L01_00439CB8(void *, s32, s32, s32);
@@ -111,11 +113,11 @@ extern void func_L01_00450E48(void *, void *, f32, f32, f32);
 extern f32 func_0038D160(f32, f32);
 extern f32 func_0038DBA0(f32, f32);
 extern f32 func_0038CF38(void *, void *);
-extern u8 *func_L23_0042FAB8(void *, V4_4C2CE8 *, V4_4C2CE8 *, f32, f32, void *, void *, void *);
+extern u8 *auto_l23_aim_find_target(void *, V4_4C2CE8 *, V4_4C2CE8 *, f32, f32, void *, void *, void *);
 extern s32 func_L01_004F4E70(s32, s32);
-extern u8 *func_L23_00336B70(void *src, V4_4C2CE8 *pos, s32 arg);
+extern u8 *giant_clank_projectile_spawn_us(void *src, V4_4C2CE8 *pos, s32 arg);
 
-void func_L23_004BF210(void)
+void giant_clank_weapons_update_us(void)
 {
     V4_4C2CE8 buf;
     V4_4C2CE8 q;
@@ -124,99 +126,99 @@ void func_L23_004BF210(void)
     s32 i;
     f32 ang;
 
-    if (D_001A4BE0.h1E0 != 0 || D_001A4BE0.w25C4 == 0x74) {
+    if (hero_us.h1E0 != 0 || hero_us.w25C4 == 0x74) {
         return;
     }
-    if (D_001A4BE0.w25C4 == 1 && D_001A4BE0.w1A98 == 0 && func_L01_004606E8(0x10, 7, 0, 0) != 0 && func_L23_00309720(D_001A4BE0.w25C0) == 0) {
-        D_001A4BE0.w1A98 = 0xB4;
+    if (hero_us.w25C4 == 1 && hero_us.w1A98 == 0 && func_L01_004606E8(0x10, 7, 0, 0) != 0 && charge_shot_exists(hero_us.w25C0) == 0) {
+        hero_us.w1A98 = 0xB4;
         func_L01_005110E8(&buf, 1, 2.0f, -2.1f, 8.7f);
-        func_L23_00309600(D_001A4BE0.w25C0, buf, 1);
+        charge_shot_hold(hero_us.w25C0, buf, 1);
     }
     far = 1;
-    if (D_001A4BE0.w25C4 == 0x61 || D_001A4BE0.w25C4 == 0x62) {
+    if (hero_us.w25C4 == 0x61 || hero_us.w25C4 == 0x62) {
         far = 0;
     }
-    if (D_001A4BE0.w1A8C != 0) {
-        if (D_001A4BE0.w1A80 != 0) {
-            if (D_001A4BE0.w1A80->b5 & 2) {
-                D_001A4BE0.w1A90 = 1;
+    if (hero_us.w1A8C != 0) {
+        if (hero_us.w1A80 != 0) {
+            if (hero_us.w1A80->b5 & 2) {
+                hero_us.w1A90 = 1;
             }
-            if (D_001A4BE0.w1A90 != 0) {
-                if (D_001A4BE0.w1A80->f8 == 0.0f) {
-                    func_L01_00439D70(D_001A4BE0.w25C0, &D_001A4BE0.w1A80);
-                    D_001A4BE0.w1A8C = 0;
+            if (hero_us.w1A90 != 0) {
+                if (hero_us.w1A80->f8 == 0.0f) {
+                    func_L01_00439D70(hero_us.w25C0, &hero_us.w1A80);
+                    hero_us.w1A8C = 0;
                     return;
                 }
-                func_003C4138(&D_001A4BE0.w1A80->f8, 0.0f, 0.07f);
+                func_003C4138(&hero_us.w1A80->f8, 0.0f, 0.07f);
             }
         } else {
-            D_001A4BE0.w1A8C = 0;
+            hero_us.w1A8C = 0;
         }
-        if (D_001A4BE0.w1A8C != 0) {
-            if (!(*(s32 *)(D_001D52FC + 0x1A0) & 0x20) || !far) {
-                if (D_001A4BE0.w1A80 != 0) {
-                    if (D_001A4BE0.w1A80->b5 & 2) {
-                        D_001A4BE0.w1A90 = 1;
+        if (hero_us.w1A8C != 0) {
+            if (!(*(s32 *)(hero_pad_us + 0x1A0) & 0x20) || !far) {
+                if (hero_us.w1A80 != 0) {
+                    if (hero_us.w1A80->b5 & 2) {
+                        hero_us.w1A90 = 1;
                     }
-                    if (D_001A4BE0.w1A90 != 0) {
-                        if (D_001A4BE0.w1A80->f8 == 0.0f) {
-                            func_L01_00439D70(D_001A4BE0.w25C0, &D_001A4BE0.w1A80);
-                            D_001A4BE0.w1A8C = 0;
+                    if (hero_us.w1A90 != 0) {
+                        if (hero_us.w1A80->f8 == 0.0f) {
+                            func_L01_00439D70(hero_us.w25C0, &hero_us.w1A80);
+                            hero_us.w1A8C = 0;
                             return;
                         }
-                        func_003C4138(&D_001A4BE0.w1A80->f8, 0.0f, 0.07f);
+                        func_003C4138(&hero_us.w1A80->f8, 0.0f, 0.07f);
                     }
                 } else {
-                    D_001A4BE0.w1A8C = 0;
+                    hero_us.w1A8C = 0;
                 }
             } else {
-                D_001A4BE0.w1A90 = 0;
+                hero_us.w1A90 = 0;
             }
-            if (D_001A4BE0.w1A8C != 0) {
+            if (hero_us.w1A8C != 0) {
                 goto active;
             }
         }
     }
     if (far && func_L01_004606E8(0x20, 8, 0, 0) != 0) {
-        u8 *t = func_L01_00439CB8(D_001A4BE0.w25C0, 2, D_L23_001DBDAC, 0xFC0);
-        D_001A4BE0.w1A90 = 0;
-        D_001A4BE0.w1A80 = (I_4C2CE8 *)t;
+        u8 *t = func_L01_00439CB8(hero_us.w25C0, 2, giant_clank_arm_sequence, 0xFC0);
+        hero_us.w1A90 = 0;
+        hero_us.w1A80 = (GiantClankArmLayer *)t;
         if (t != 0) {
-            D_001A4BE0.w1A8C = 1;
-            func_L01_0043A1E8(D_001A4BE0.w25C0, t, 0xD, 0, 9, 1);
+            hero_us.w1A8C = 1;
+            func_L01_0043A1E8(hero_us.w25C0, t, 0xD, 0, 9, 1);
         }
     }
-    if (D_001A4BE0.w1A8C == 0) {
+    if (hero_us.w1A8C == 0) {
         return;
     }
 active:
-    if (D_001A4BE0.w1A80 == 0 || D_001A4BE0.w1A90 != 0) {
+    if (hero_us.w1A80 == 0 || hero_us.w1A90 != 0) {
         return;
     }
-    func_003C4138(&D_001A4BE0.w1A80->f8, 1.0f, 0.13f);
-    D_001A4BE0.w1A80->f28 = 2.0f;
-    func_L01_00439E10(D_001A4BE0.w25C0, D_001A4BE0.w1A80);
-    func_0038CAD0(&D_001A4BE0.w1A94);
-    if (D_001A4BE0.w1A80->b21 != 4 || D_001A4BE0.w1A94 != 0) {
+    func_003C4138(&hero_us.w1A80->f8, 1.0f, 0.13f);
+    hero_us.w1A80->f28 = 2.0f;
+    func_L01_00439E10(hero_us.w25C0, hero_us.w1A80);
+    func_0038CAD0(&hero_us.w1A94);
+    if (hero_us.w1A80->b21 != 4 || hero_us.w1A94 != 0) {
         return;
     }
-    D_001A4BE0.w1A94 = 5;
+    hero_us.w1A94 = 5;
     for (i = 0; i < 2; i++) {
         u8 *t = 0;
-        func_003C2F58(D_001A4BE0.w25C0, i + 3, &buf);
-        func_L01_00450E48(D_001A4BE0.w25C0, &buf, D_L23_001DBD0C * 1.4f, 0.0f, 0.0f);
-        if (D_L23_001DE310 != 0) {
-            ang = func_0038D160(*(f32 *)(D_L23_001DE310 + 0x10) - D_001A4BE0.v80.v[0], *(f32 *)(D_L23_001DE310 + 0x14) - D_001A4BE0.v80.v[1]);
-            if (func_0038DBA0(D_001A4BE0.v90.v[2], ang) < 0.9599311f && func_0038CF38(&D_001A4BE0.v80, D_L23_001DE310 + 0x10) < 50.0f) {
-                t = D_L23_001DE310;
+        func_003C2F58(hero_us.w25C0, i + 3, &buf);
+        func_L01_00450E48(hero_us.w25C0, &buf, giant_clank_size_scale_us * 1.4f, 0.0f, 0.0f);
+        if (holostar_boss_moby != 0) {
+            ang = func_0038D160(*(f32 *)(holostar_boss_moby + 0x10) - hero_us.v80.v[0], *(f32 *)(holostar_boss_moby + 0x14) - hero_us.v80.v[1]);
+            if (func_0038DBA0(hero_us.v90.v[2], ang) < 0.9599311f && func_0038CF38(&hero_us.v80, holostar_boss_moby + 0x10) < 50.0f) {
+                t = holostar_boss_moby;
             }
         }
         if (t == 0) {
-            q = D_001A4BE0.v0;
-            t = func_L23_0042FAB8(D_001A4BE0.w25C0, &buf, &q, 0.34906584f, 10000.0f, &a[0], &a[1], &a[2]);
+            q = hero_us.v0;
+            t = auto_l23_aim_find_target(hero_us.w25C0, &buf, &q, 0.34906584f, 10000.0f, &a[0], &a[1], &a[2]);
         }
         func_L01_004F4E70(5, 0);
-        func_L23_00336B70(D_001A4BE0.w25C0, &buf, (s32)t);
+        giant_clank_projectile_spawn_us(hero_us.w25C0, &buf, (s32)t);
     }
 }
 /* localdecomp:end func_L23_004BF210 */

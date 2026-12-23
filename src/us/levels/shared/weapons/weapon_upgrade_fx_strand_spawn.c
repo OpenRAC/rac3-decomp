@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 typedef struct {
     s32 unk0;
@@ -23,7 +25,7 @@ typedef union {
     s128 q;
     f32 f[4];
 } V_003919E0;
-typedef struct { u8 pad0[48]; s32 id; u8 pad1[28]; } Ent_00312A80;
+typedef struct { u8 pad0[48]; s32 id; u8 pad1[28]; } ExplosionEmitterEntry;
 typedef struct {
     u8 pad0[52];
     f32 f34;
@@ -37,29 +39,29 @@ typedef struct {
     s32 w70;
     u8 pad74[124 - 116];
     s32 w7C;
-} S_393258;
+} ExplosionSpriteParticle;
 
 
 /* localdecomp:start func_L01_00390508 */
 #include "vu0.h"
-typedef struct { vu0_q direction; f32 angle, speed; s32 life; void *owner; f32 scale; u8 pad[12]; } Particle_00391938;
-extern Particle_00391938 D_L01_0029F020[];
-void func_L01_00390508(u8 *m) {
+typedef struct { vu0_q direction; f32 angle, speed; s32 life; void *owner; f32 scale; u8 pad[12]; } WeaponUpgradeStrand;
+extern WeaponUpgradeStrand weapon_upgrade_fx_strands_us[];
+void weapon_upgrade_fx_strand_spawn_us(u8 *m) {
     extern f32 func_L01_00440978(void);
-    extern f32 func_L01_00440918(f32, f32);
+    extern f32 rand_range_signed(f32, f32);
     extern f32 func_L01_004408C0(f32, f32);
     extern void func_L01_0040C0F0(void *, void *, f32);
     extern void func_L01_0040BF20(f32 *, f32 *, f32 *);
     vu0_v4 forward, position, end;
     vu0_v4 *pos = &position;
     u8 *v = *(u8 **)(m+0x68);
-    Particle_00391938 *p;
-    p=D_L01_0029F020;
+    WeaponUpgradeStrand *p;
+    p=weapon_upgrade_fx_strands_us;
     do {
         if(p->owner == 0) {
             p->owner=m;
             p->angle=func_L01_00440978();
-            p->speed=func_L01_00440918(1200.0f,1400.0f)*0.017453292f*0.0166666675f;
+            p->speed=rand_range_signed(1200.0f,1400.0f)*0.017453292f*0.0166666675f;
             p->life=37;
             p->scale=func_L01_004408C0(0.3f,0.4f);
             func_L01_0040C0F0(&forward,*(u8 **)(v+0x18)+0xD0,1.0f);
@@ -70,6 +72,6 @@ void func_L01_00390508(u8 *m) {
             break;
         }
         p++;
-    } while ((s32)p < (s32)(D_L01_0029F020+12));
+    } while ((s32)p < (s32)(weapon_upgrade_fx_strands_us+12));
 }
 /* localdecomp:end func_L01_00390508 */

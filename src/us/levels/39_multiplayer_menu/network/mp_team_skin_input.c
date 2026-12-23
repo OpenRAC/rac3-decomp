@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006CBC70 (src/levels/39_multiplayer_menu/L39_006CBC70.c) */
 /* localdecomp:start func_L39_006C9180 */
@@ -9,10 +11,10 @@ typedef struct S_006CBC70V {
     void (*f88)(void *, s32);
     s32 (*f8C)(void *);
 } S_006CBC70V;
-typedef struct S_006CBC70D { u8 pad[4]; s32 f4; u8 pad2[0x60 - 8]; S_006CBC70V *vt; } S_006CBC70D;
+typedef struct TeamSkinWidget { u8 pad[4]; s32 f4; u8 pad2[0x60 - 8]; S_006CBC70V *vt; } TeamSkinWidget;
 typedef struct S_006CBC70O {
     u8 pad[0x110];
-    S_006CBC70D *dev[2];
+    TeamSkinWidget *dev[2];
     u8 pad2[0x290 - 0x118];
     s32 f290;
     u8 pad3[0x2A8 - 0x294];
@@ -26,23 +28,23 @@ typedef struct S_006CBC70O {
 typedef struct S_006CBC70T { u8 pad[0xE0]; s16 hE0[8]; s16 hF0[8]; } S_006CBC70T;
 typedef struct S_006CBC70G { u8 pad[8]; s32 f8; u8 rest[0x700]; } S_006CBC70G;
 
-extern s32 func_L39_00683618(void *, s32);
-extern void func_L39_006C9528(void *);
-extern s32 func_L39_00685798(s32, s32, s32);
-extern s32 func_L39_00688638(void *, s32);
-extern s32 func_L39_006886B8(void *, s32);
-extern s32 func_L39_00688750(void *, s32, s32);
-extern s32 func_L39_00688350(void *, s32);
-extern void func_L39_00687728(void *, s32, s32, s32, f32, f32);
+extern s32 mp_menu_pad_event(void *, s32);
+extern void mp_team_skin_flush_updates_us(void *);
+extern s32 level_sound_play_now(s32, s32, s32);
+extern s32 mp_menu_next_selectable(void *, s32);
+extern s32 mp_menu_prev_selectable(void *, s32);
+extern s32 mp_menu_select_item_us(void *, s32, s32);
+extern s32 mp_menu_input(void *, s32);
+extern void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 extern u8 *D_001DC1E4_sda;
 extern s32 D_001DDA10_sda;
 extern s32 D_001DDA14_sda;
-extern S_006CBC70T *D_L39_002417C0;
+extern S_006CBC70T *mp_match_settings_ptr_us;
 extern s32 D_L39_002492A0_006C9180;
 extern u8 *D_L39_00247A74_006C9180;
-extern S_006CBC70G D_001A5E50;
+extern S_006CBC70G mp_network_state_us;
 
-s32 func_L39_006C9180(S_006CBC70O *object, s32 mode)
+s32 mp_team_skin_input_us(S_006CBC70O *object, s32 mode)
 {
     s32 sel;
     s32 i;
@@ -57,13 +59,13 @@ s32 func_L39_006C9180(S_006CBC70O *object, s32 mode)
     s32 r;
 
     if (object->f2B0 != 0) {
-        mode = func_L39_00683618(D_001DC1E4_sda, object->f2B0);
+        mode = mp_menu_pad_event(D_001DC1E4_sda, object->f2B0);
     }
-    func_L39_006C9528(object);
+    mp_team_skin_flush_updates_us(object);
     if (object->f290 == 1) {
         sel = object->dev[1]->vt->f8C(object->dev[1]);
         if (mode == 3 || mode == 4) {
-            func_L39_00685798(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             if (mode == 3) {
                 sel--;
                 if (sel < 0) {
@@ -101,21 +103,21 @@ s32 func_L39_006C9180(S_006CBC70O *object, s32 mode)
 
     idx = -1;
     for (i = 0; i < 8; i++) {
-        if (D_L39_002417C0->hE0[i] == D_001A5E50.f8) {
+        if (mp_match_settings_ptr_us->hE0[i] == mp_network_state_us.f8) {
             idx = i;
             break;
         }
     }
-    if (D_L39_002417C0 != 0 && idx >= 0 && D_L39_002417C0->hF0[idx] == 5) {
+    if (mp_match_settings_ptr_us != 0 && idx >= 0 && mp_match_settings_ptr_us->hF0[idx] == 5) {
         goto use_sda;
     }
     if (object->f2B0 != 0) {
         if (mode == 2) {
-            func_L39_00688750(object, func_L39_00688638(object, -1), 0);
+            mp_menu_select_item_us(object, mp_menu_next_selectable(object, -1), 0);
             return 1;
         }
         if (mode == 1) {
-            func_L39_00688750(object, func_L39_006886B8(object, -1), 0);
+            mp_menu_select_item_us(object, mp_menu_prev_selectable(object, -1), 0);
             return 1;
         }
         if (mode == 5) {
@@ -131,7 +133,7 @@ tail:
     *(s32 *)(p + 0x284) = 0x2C;
     return 1;
 rest:
-    if (func_L39_00688350(object, mode) != 0) {
+    if (mp_menu_input(object, mode) != 0) {
         return 1;
     }
     object->dev[object->f290]->vt->f30(object->dev[object->f290], &pos[0], &pos[1]);
@@ -152,7 +154,7 @@ rest:
     if (object->f290 != last) {
         sel2 |= 2;
     }
-    func_L39_00687728(object, sel2, 3, 3, 0.602f, pos[1] + -0.0015f);
+    mp_menu_highlight_move(object, sel2, 3, 3, 0.602f, pos[1] + -0.0015f);
     r = 0;
     if (object->f2B0 != 0) {
         r = 1;

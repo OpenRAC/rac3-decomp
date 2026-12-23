@@ -1,34 +1,36 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0051EF98 (src/levels/shared/L39_0051EF98.c) */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0051EB38;
-extern f32 func_L39_005B2510(f32, f32);
+extern f32 rand_range_mp_us(f32, f32);
 extern f32 func_L39_005B25C8_0051EB60(void);
-extern s32 func_L39_005B2498(s32);
-extern s32 func_L39_005B24C8(s32, s32);
+extern s32 rand_below_mp_us(s32);
+extern s32 rand_int_mp_us(s32, s32);
 extern void func_0037E4B8(V4_0051EB38 *, f32, f32, f32);
 extern void func_003888C8(void *, void *, void *);
-extern u8 D_L39_00296918[];
+extern u8 particle_texture_table_mp_us[];
 
 /* localdecomp:start func_L39_0051EB60 */
 #include "vu0.h"
 
-typedef struct { V4_0051EB38 pos; u8 pad[0x450]; } P_0051EF98;
-typedef struct { s32 c[6]; } C6_0051EF98;
+typedef struct { V4_0051EB38 pos; u8 pad[0x450]; } MpBlastCamera;
+typedef struct { s32 c[6]; } MpBlastColorTable;
 
-extern P_0051EF98 D_L39_0024DF80[];
-extern s32 *D_L39_002412A0;
+extern MpBlastCamera mp_game_cameras_us[];
+extern s32 *mp_local_player_count_us;
 __asm__(".extern D_L39_002412A0, 16");
-extern C6_0051EF98 D_L39_0024A9F8;
-extern C6_0051EF98 D_L39_0024AA10;
+extern MpBlastColorTable mp_blast_fireball_start_colors_us;
+extern MpBlastColorTable mp_blast_fireball_end_colors_us;
 extern f32 D_L39_0046F680[];
-extern f32 D_L39_0024A99C;
+extern f32 mp_blast_view_range_us;
 __asm__(".extern D_L39_0024A99C, 4");
 extern f32 D_L39_0024A990_0051EB60;
 __asm__(".extern D_L39_0024A990_0051EB60, 4");
 extern f32 D_L39_0024A994_0051EB60;
 __asm__(".extern D_L39_0024A994_0051EB60, 4");
-extern f32 D_L39_0024A998;
+extern f32 mp_blast_far_distance_us;
 __asm__(".extern D_L39_0024A998, 4");
 extern f32 D_L39_0024A9E8_0051EB60;
 __asm__(".extern D_L39_0024A9E8_0051EB60, 4");
@@ -36,32 +38,32 @@ extern f32 D_L39_0024A9EC_0051EB60;
 __asm__(".extern D_L39_0024A9EC_0051EB60, 4");
 extern f32 D_L39_0024A9F0;
 __asm__(".extern D_L39_0024A9F0, 4");
-extern s32 D_L39_0024A9F4;
+extern s32 mp_blast_smoke_ticks_us;
 __asm__(".extern D_L39_0024A9F4, 4");
-extern f32 D_L39_0024A9B8;
+extern f32 mp_blast_glare_size_us;
 __asm__(".extern D_L39_0024A9B8, 4");
-extern f32 D_L39_0024A9B0;
+extern f32 mp_blast_spark_size_us;
 __asm__(".extern D_L39_0024A9B0, 4");
 extern f32 D_L39_0024A9B4;
 __asm__(".extern D_L39_0024A9B4, 4");
-extern s32 D_L39_0024A9A8;
+extern s32 mp_blast_spark_texture_entry_us;
 __asm__(".extern D_L39_0024A9A8, 4");
-extern s32 D_L39_0024A9AC;
+extern s32 mp_blast_spark_texture_frame_us;
 __asm__(".extern D_L39_0024A9AC, 4");
 
 extern f32 func_00388770(void *);
-extern s32 func_L39_005BC958(void *, f32 *, f32);
+extern s32 sphere_in_view_mp(void *, f32 *, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_0040C188(void *, void *, f32);
-extern void func_L01_002FB638(void *, void *, s32, s32, s32, s32);
+extern void clamp_vector_length(void *, void *, f32);
+extern void debris_piece_spawn_us(void *, void *, s32, s32, s32, s32);
 extern void func_L39_005C4B80(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32);
 extern void func_0037E2F0(void *, f32, f32);
-extern u8 *func_L01_00472438(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-extern u32 func_L01_00445C50(u32, s32);
-extern void func_L01_0046CF70(void *, void *, s32, f32);
+extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern u32 colour_swap_channels(u32, s32);
+extern void particle_spawn_glare_us(void *, void *, s32, f32);
 extern void func_003886E8(void *, void *, f32);
 
-void func_L39_0051EB60(u8 *a0, V4_0051EB38 *a1) {
+void mp_blast_effects(u8 *a0, V4_0051EB38 *a1) {
     V4_0051EB38 diff;
     V4_0051EB38 sph;
     V4_0051EB38 v;
@@ -77,15 +79,15 @@ void func_L39_0051EB60(u8 *a0, V4_0051EB38 *a1) {
     cnt = 20;
     p = *(u8 **)(*(u8 **)(a0 + 0x68) + 0x30);
     if (p != 0) {
-        vec_sub_ba(&diff, &D_L39_0024DF80[p[0x24C9]], a1);
+        vec_sub_ba(&diff, &mp_game_cameras_us[p[0x24C9]], a1);
     } else {
-        vec_sub_ba(&diff, &D_L39_0024DF80[0], a1);
+        vec_sub_ba(&diff, &mp_game_cameras_us[0], a1);
     }
     len = func_00388770(&diff);
     n = 5;
     sph = *(V4_0051EB38 *)(a0 + 0x10);
     sph.w = 0.5f;
-    if (func_L39_005BC958(&sph, &dist, D_L39_0024A99C) > 0) {
+    if (sphere_in_view_mp(&sph, &dist, mp_blast_view_range_us) > 0) {
         if (dist < D_L39_0024A990_0051EB60 * D_L39_0024A990_0051EB60) {
             m = 3;
             k = 0x96;
@@ -93,7 +95,7 @@ void func_L39_0051EB60(u8 *a0, V4_0051EB38 *a1) {
             n = 2;
             m = 5;
             k = 0x19;
-        } else if (dist < D_L39_0024A998 * D_L39_0024A998) {
+        } else if (dist < mp_blast_far_distance_us * mp_blast_far_distance_us) {
             n = 0;
             m = 5;
             k = 10;
@@ -107,40 +109,40 @@ void func_L39_0051EB60(u8 *a0, V4_0051EB38 *a1) {
         n = 0;
         m = 0;
     }
-    if (*D_L39_002412A0 >= 3) {
+    if (*mp_local_player_count_us >= 3) {
         n = 0;
     }
     if (n != 0) {
         n--;
-        v = (V4_0051EB38){func_L39_005B2510(-1.0f, 1.0f), func_L39_005B2510(-1.0f, 1.0f), func_L39_005B2510(-1.0f, 1.0f)};
+        v = (V4_0051EB38){rand_range_mp_us(-1.0f, 1.0f), rand_range_mp_us(-1.0f, 1.0f), rand_range_mp_us(-1.0f, 1.0f)};
         diff.z += len * 0.5f;
         func_00388830(&v, &v, len / 5.0f * 0.016666668f);
         func_00388830(&diff, &diff, (len + len) * 0.016666668f);
         vec_add_ab(&v, &v, &diff);
-        func_L01_0040C188(&v, &v, 0.16666667f);
+        clamp_vector_length(&v, &v, 0.16666667f);
         func_003888C8(&v, &v, a0 + 0xC0);
-        func_L01_002FB638(a1, &v, func_L39_005B24C8(60, 90), 0, 0, 0);
+        debris_piece_spawn_us(a1, &v, rand_int_mp_us(60, 90), 0, 0, 0);
         for (i = 0; i < n; i++) {
-            func_L39_0051E710(a0, a1);
+            mp_blast_debris_chunk(a0, a1);
         }
     }
     qzero(&v);
     for (j = 0; j < m; j++) {
-        C6_0051EF98 a;
-        C6_0051EF98 b;
+        MpBlastColorTable a;
+        MpBlastColorTable b;
         s32 *pa;
         s32 *pb;
         s32 t1;
         f32 s;
         {
-            s = func_L39_005B2510(8.0f, 10.0f) * 0.016666668f;
-            a = D_L39_0024A9F8;
-            b = D_L39_0024AA10;
-            pa = &a.c[func_L39_005B2498(6)];
-            pb = &b.c[func_L39_005B2498(6)];
-            t1 = func_L39_005B24C8(0x14, 0x28);
-            func_L39_005C4B80(a1, &v, *pa, *pb, t1, func_L39_005B24C8(0x32, 0x46), 0, 0, 600000.0f, s * 1.5f);
-            func_L39_0051E930(a0, a1);
+            s = rand_range_mp_us(8.0f, 10.0f) * 0.016666668f;
+            a = mp_blast_fireball_start_colors_us;
+            b = mp_blast_fireball_end_colors_us;
+            pa = &a.c[rand_below_mp_us(6)];
+            pb = &b.c[rand_below_mp_us(6)];
+            t1 = rand_int_mp_us(0x14, 0x28);
+            func_L39_005C4B80(a1, &v, *pa, *pb, t1, rand_int_mp_us(0x32, 0x46), 0, 0, 600000.0f, s * 1.5f);
+            mp_blast_dirt_spray(a0, a1);
         }
     }
     /* store order as rac2-decomp's func_002AC728 */
@@ -151,17 +153,17 @@ void func_L39_0051EB60(u8 *a0, V4_0051EB38 *a1) {
         V4_0051EB38 vel;
         s32 e;
         u8 *r;
-        u8 *g = D_L39_00296918;
+        u8 *g = particle_texture_table_mp_us;
         {
-            vel = (V4_0051EB38){0, 0, func_L39_005B2510(D_L39_0024A9E8_0051EB60 * 0.5f, D_L39_0024A9E8_0051EB60) * 0.016666668f};
+            vel = (V4_0051EB38){0, 0, rand_range_mp_us(D_L39_0024A9E8_0051EB60 * 0.5f, D_L39_0024A9E8_0051EB60) * 0.016666668f};
             func_003888C8(&vel, &vel, a0 + 0xC0);
             {
                 V4_0051EB38 pos;
                 {
                     func_0037E2F0(&pos, 0.0f, D_L39_0024A9EC_0051EB60);
                     vec_add_ba(&pos, a1, &pos);
-                    e = func_L39_005B24C8(-2, 2);
-                    r = func_L01_00472438(&pos, &vel, D_L39_0024A9F4, e, 0x7F407FFF, 0x407FFF, 420000.0f, 252000.02f, func_L39_005B2510(D_L39_0024A9F0 * 0.6f, D_L39_0024A9F0), 0);
+                    e = rand_int_mp_us(-2, 2);
+                    r = particle_spawn_spinning_sprite(&pos, &vel, mp_blast_smoke_ticks_us, e, 0x7F407FFF, 0x407FFF, 420000.0f, 252000.02f, rand_range_mp_us(D_L39_0024A9F0 * 0.6f, D_L39_0024A9F0), 0);
                     if (r != 0) {
                         r[2] = (*(u8 **)(g + 0x184))[3];
                     }
@@ -174,19 +176,19 @@ void func_L39_0051EB60(u8 *a0, V4_0051EB38 *a1) {
         f32 pitch, yaw;
         u8 *r;
         {
-            pitch = func_L39_005B2510(0.13962634f, 0.61086524f);
+            pitch = rand_range_mp_us(0.13962634f, 0.61086524f);
             yaw = func_L39_005B25C8_0051EB60();
-            func_0037E4B8(&w, func_L39_005B2510(16.0f, 30.0f) * 0.016666668f, yaw, pitch);
-            func_L01_00445C50(0x4F007FFF, 0);
-            func_L01_00445C50(0x1F00007F, 0);
+            func_0037E4B8(&w, rand_range_mp_us(16.0f, 30.0f) * 0.016666668f, yaw, pitch);
+            colour_swap_channels(0x4F007FFF, 0);
+            colour_swap_channels(0x1F00007F, 0);
             func_003888C8(&w, &w, a0 + 0xC0);
             if (q < 0x28) {
-                func_L01_0046CF70(a1, &w, func_L39_005B24C8(0x19, 0x28), D_L39_0024A9B8 * 0.00027777778f);
+                particle_spawn_glare_us(a1, &w, rand_int_mp_us(0x19, 0x28), mp_blast_glare_size_us * 0.00027777778f);
             }
-            func_003886E8(&w, &w, func_L39_005B2510(0.1f, 1.2f));
-            r = func_L01_00472438(a1, &w, func_L39_005B24C8(60, 120) - 10, -2, 0x7F404040, 0x404040, D_L39_0024A9B0 * 210000.0f, D_L39_0024A9B0 * 210000.0f, D_L39_0024A9B4, 0);
+            func_003886E8(&w, &w, rand_range_mp_us(0.1f, 1.2f));
+            r = particle_spawn_spinning_sprite(a1, &w, rand_int_mp_us(60, 120) - 10, -2, 0x7F404040, 0x404040, mp_blast_spark_size_us * 210000.0f, mp_blast_spark_size_us * 210000.0f, D_L39_0024A9B4, 0);
             if (r != 0) {
-                r[2] = ((u8 **)D_L39_00296918)[D_L39_0024A9A8][D_L39_0024A9AC];
+                r[2] = ((u8 **)particle_texture_table_mp_us)[mp_blast_spark_texture_entry_us][mp_blast_spark_texture_frame_us];
             }
         }
     }

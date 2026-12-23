@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/data_24.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_24.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/moby/moby_dissolve_update.h"
 
 /* localdecomp:start func_L24_003A97D8 */
 typedef struct {
@@ -13,35 +18,35 @@ typedef struct {
     /* 0x44 */ s32 active;
     /* 0x48 */ s32 unk48;
     /* 0x4C */ u8 colour[4];
-} V_003A97D8;
+} DissolveVars;
 
-extern void func_003C6FB0(s32, s32 *, s32 *, s32 *);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern s32 func_0038CAD0(void *);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L03_0034B248_003A97D8(void *, void *);
-extern void func_L01_00404A10(void *, void *);
-extern void func_L01_0043B9E8(void *, s32, s32, s32);
-extern f32 func_003824E0(f32, f32);
-extern void func_003C2880(void *);
-extern void func_L24_003A9E20(u8 *);
-extern void func_L24_003A9A48(u8 *);
-extern u8 *func_L24_003AA3C0(u8 *);
-extern void func_L24_003AA000(u8 *);
-extern const s32 D_L24_001DE430_003A97D8;
+extern void get_moby_color(s32, s32 *, s32 *, s32 *);
+extern s32 colour_lerp(s32, s32, f32);
+extern s32 timer_tick(void *);
+extern void moby_set_state(void *, s32, s32);
+extern void particle_l03_emitter_update(void *, void *);
+extern void draw_callback_add(void *, void *);
+extern void moby_set_colour(void *, s32, s32, s32);
+extern f32 rand_range(f32, f32);
+extern void moby_remove(void *);
+extern void moby_dissolve_init(u8 *);
+extern void moby_dissolve_ghosts_update(u8 *);
+extern u8 *moby_ghost_create(u8 *);
+extern void dissolve_streaks_draw(u8 *);
+extern const s32 dissolve_color_003A97D8;
 __asm__(".extern D_L24_001DE430_003A97D8, 4");
-extern const s32 D_L24_001DE440;
+extern const s32 dissolve_ghost_spawn_interval;
 __asm__(".extern D_L24_001DE440, 4");
-extern const f32 D_L24_001DE444_003A97D8;
+extern const f32 dissolve_opacity_003A97D8;
 __asm__(".extern D_L24_001DE444_003A97D8, 4");
-extern s32 D_L24_001DF0C0;
-extern u8 D_L24_001E1750[] __attribute__((section(".sdata")));
+extern s32 frame_counter;
+extern u8 dissolve_particle_emitter[] __attribute__((section(".sdata")));
 
 /* Update function of a dissolving effect moby: over a countdown it tints and fades itself, keeps
    up to four drifting copies of itself alive and draws particles and streaks. After the
    countdown it waits for the copies to end, then removes itself. */
-void func_L24_003A97D8(u8 *moby) {
-    V_003A97D8 *pvars = *(V_003A97D8 **)(moby + 0x68);
+void moby_dissolve_update(u8 *moby) {
+    DissolveVars *pvars = *(DissolveVars **)(moby + 0x68);
     s32 rgb[3];
     s32 i;
     s32 spawned;
@@ -54,37 +59,37 @@ void func_L24_003A97D8(u8 *moby) {
     }
     switch (moby[0x20]) {
     case 0:
-        func_L24_003A9E20(moby);
-        func_L01_004450F0(moby, 1, -1);
+        moby_dissolve_init(moby);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
         pvars->progress = 1.0f - (f32)pvars->frames_left / (f32)pvars->total;
-        func_003C6FB0(pvars->unk0, &rgb[0], &rgb[1], &rgb[2]);
-        end_colour = D_L24_001DE430_003A97D8;
+        get_moby_color(pvars->unk0, &rgb[0], &rgb[1], &rgb[2]);
+        end_colour = dissolve_color_003A97D8;
         own_colour = (rgb[2] << 16) | (rgb[1] << 8) | rgb[0];
         *(s32 *)pvars->colour = own_colour;
-        *(s32 *)pvars->colour = func_0038DBD8(own_colour, end_colour, pvars->progress);
+        *(s32 *)pvars->colour = colour_lerp(own_colour, end_colour, pvars->progress);
         remaining = 1.0f - pvars->progress;
-        moby[0x23] = D_L24_001DE444_003A97D8 * remaining * remaining;
-        func_L01_0043B9E8(moby, pvars->colour[0], pvars->colour[1], pvars->colour[2]);
-        if (func_0038CAD0(&pvars->spawn_timer)) {
-            pvars->spawn_timer = D_L24_001DE440;
+        moby[0x23] = dissolve_opacity_003A97D8 * remaining * remaining;
+        moby_set_colour(moby, pvars->colour[0], pvars->colour[1], pvars->colour[2]);
+        if (timer_tick(&pvars->spawn_timer)) {
+            pvars->spawn_timer = dissolve_ghost_spawn_interval;
             spawned = 0;
             for (i = 0; i < 4 && !spawned; i++) {
                 if (pvars->ghosts[i] == 0) {
                     spawned = 1;
-                    if ((pvars->ghosts[i] = func_L24_003AA3C0(moby)) != 0) {
-                        pvars->ghost_start[i] = D_L24_001DF0C0;
-                        pvars->ghost_tint[i] = func_003824E0(0.0f, 1.0f);
+                    if ((pvars->ghosts[i] = moby_ghost_create(moby)) != 0) {
+                        pvars->ghost_start[i] = frame_counter;
+                        pvars->ghost_tint[i] = rand_range(0.0f, 1.0f);
                     }
                 }
             }
         }
-        if (func_0038CAD0(&pvars->frames_left)) {
-            func_L01_004450F0(moby, 2, -1);
+        if (timer_tick(&pvars->frames_left)) {
+            moby_set_state(moby, 2, -1);
         }
-        func_L03_0034B248_003A97D8(D_L24_001E1750, moby);
-        func_L01_00404A10(func_L24_003AA000, moby);
+        particle_l03_emitter_update(dissolve_particle_emitter, moby);
+        draw_callback_add(dissolve_streaks_draw, moby);
         break;
     case 2: {
         u8 **p = pvars->ghosts;
@@ -96,33 +101,33 @@ void func_L24_003A97D8(u8 *moby) {
             }
         }
         if (all_gone) {
-            func_003C2880(moby);
+            moby_remove(moby);
             return;
         }
         break;
     }
     }
-    func_L24_003A9A48(moby);
+    moby_dissolve_ghosts_update(moby);
 }
 /* localdecomp:end func_L24_003A97D8 */
 
 /* localdecomp:start func_L24_003A9A48 */
-extern s32 D_L24_001DF0C0;
-extern s32 D_L24_001DE438;
-extern f32 D_L24_001DE444;
-extern s32 D_L24_001DE430;
-extern s32 D_L24_001DE434;
-extern f32 D_L24_001DE460;
+extern s32 frame_counter;
+extern s32 dissolve_ghost_lifetime;
+extern f32 dissolve_opacity;
+extern s32 dissolve_color;
+extern s32 dissolve_ghost_color_second;
+extern f32 dissolve_ghost_stretch;
 __asm__(".extern D_L24_001DE438, 4");
 __asm__(".extern D_L24_001DE444, 4");
 __asm__(".extern D_L24_001DE430, 4");
 __asm__(".extern D_L24_001DE434, 4");
 __asm__(".extern D_L24_001DE460, 4");
-extern void func_003C2880(void *);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern void func_L01_0043B9E8(void *, s32, s32, s32);
-extern void func_0038D308(void *, void *);
-extern void func_0038CE20(void *, void *, f32);
+extern void moby_remove(void *);
+extern s32 colour_lerp(s32, s32, f32);
+extern void moby_set_colour(void *, s32, s32, s32);
+extern void mat3_from_euler_vu0(void *, void *);
+extern void vec_scale(void *, void *, f32);
 
 typedef struct {
     u8 pad0[4];
@@ -133,35 +138,35 @@ typedef struct {
     f32 progress;
     u8 pad44[8];
     s32 colour;
-} S_003A9A48;
+} DissolveGhostVars;
 
 /* Ages the dissolve effect's ghost copies: removes those past their lifetime and fades, recolors
    and stretches the rest, alternating between stretching the first and the third matrix axis. */
-void func_L24_003A9A48(u8 *moby)
+void moby_dissolve_ghosts_update(u8 *moby)
 {
-    S_003A9A48 *pvars = *(S_003A9A48 **)(moby + 0x68);
+    DissolveGhostVars *pvars = *(DissolveGhostVars **)(moby + 0x68);
     s32 i;
     f32 age;
     u32 colour;
 
     for (i = 0; i < 4; i++) {
         if (pvars->ghosts[i] != 0) {
-            age = (f32)(D_L24_001DF0C0 - pvars->ghost_start[i]) / (f32)D_L24_001DE438;
+            age = (f32)(frame_counter - pvars->ghost_start[i]) / (f32)dissolve_ghost_lifetime;
             if (age > 1.0f) {
-                func_003C2880(pvars->ghosts[i]);
+                moby_remove(pvars->ghosts[i]);
                 pvars->ghosts[i] = 0;
             } else {
-                pvars->ghosts[i][0x23] = D_L24_001DE444 * (1.0f - pvars->progress) * (1.0f - age);
-                colour = func_0038DBD8(D_L24_001DE430, D_L24_001DE434, pvars->ghost_tint[i]);
-                colour = func_0038DBD8(pvars->colour, colour, pvars->progress * age);
-                func_L01_0043B9E8(pvars->ghosts[i], colour & 0xFF, (colour & 0xFF00) >> 8, (colour >> 16) & 0xFF);
-                func_0038D308(pvars->ghosts[i] + 0xC0, moby + 0xF0);
+                pvars->ghosts[i][0x23] = dissolve_opacity * (1.0f - pvars->progress) * (1.0f - age);
+                colour = colour_lerp(dissolve_color, dissolve_ghost_color_second, pvars->ghost_tint[i]);
+                colour = colour_lerp(pvars->colour, colour, pvars->progress * age);
+                moby_set_colour(pvars->ghosts[i], colour & 0xFF, (colour & 0xFF00) >> 8, (colour >> 16) & 0xFF);
+                mat3_from_euler_vu0(pvars->ghosts[i] + 0xC0, moby + 0xF0);
                 if (!(i & 1)) {
-                    func_0038CE20(pvars->ghosts[i] + 0xC0, pvars->ghosts[i] + 0xC0, 1.0f - pvars->progress * age);
-                    func_0038CE20(pvars->ghosts[i] + 0xE0, pvars->ghosts[i] + 0xE0, pvars->progress * D_L24_001DE460 * age + 1.0f);
+                    vec_scale(pvars->ghosts[i] + 0xC0, pvars->ghosts[i] + 0xC0, 1.0f - pvars->progress * age);
+                    vec_scale(pvars->ghosts[i] + 0xE0, pvars->ghosts[i] + 0xE0, pvars->progress * dissolve_ghost_stretch * age + 1.0f);
                 } else {
-                    func_0038CE20(pvars->ghosts[i] + 0xE0, pvars->ghosts[i] + 0xE0, 1.0f - pvars->progress * age);
-                    func_0038CE20(pvars->ghosts[i] + 0xC0, pvars->ghosts[i] + 0xC0, pvars->progress * D_L24_001DE460 * age + 1.0f);
+                    vec_scale(pvars->ghosts[i] + 0xE0, pvars->ghosts[i] + 0xE0, 1.0f - pvars->progress * age);
+                    vec_scale(pvars->ghosts[i] + 0xC0, pvars->ghosts[i] + 0xC0, pvars->progress * dissolve_ghost_stretch * age + 1.0f);
                 }
             }
         }
@@ -171,14 +176,14 @@ void func_L24_003A9A48(u8 *moby)
 
 /* localdecomp:start func_L24_003A9C10 */
 #include "vu0.h"
-extern f32 D_L24_001DE464;
-extern f32 D_L24_001DE468;
-extern f32 D_L24_001DE46C;
-extern f32 D_L24_001DE470;
-extern f32 D_L24_001DE474;
-extern s32 D_L24_001DE478;
+extern f32 dissolve_spread_radius;
+extern f32 dissolve_particle_height_range;
+extern f32 dissolve_particle_drift_base;
+extern f32 dissolve_particle_drift_random;
+extern f32 dissolve_particle_spin_random;
+extern s32 dissolve_particle_color;
 extern f32 D_L24_001DE47C_003A9C10;
-extern f32 D_L24_001DE480;
+extern f32 dissolve_particle_size_min;
 __asm__(".extern D_L24_001DE464, 4");
 __asm__(".extern D_L24_001DE468, 4");
 __asm__(".extern D_L24_001DE46C, 4");
@@ -187,15 +192,15 @@ __asm__(".extern D_L24_001DE474, 4");
 __asm__(".extern D_L24_001DE478, 4");
 __asm__(".extern D_L24_001DE47C_003A9C10, 4");
 __asm__(".extern D_L24_001DE480, 4");
-typedef struct { s32 f0, f4; s8 f8; u8 pad9; s16 fA; f32 fC, f10, f14, f18, f1C; } Output_3A9C10;
-typedef struct { u8 *f0; s32 f4; s16 f8; u16 fA; u16 fC; u16 fE; } Input_3A9C10;
+typedef struct { s32 f0, f4; s8 f8; u8 pad9; s16 fA; f32 fC, f10, f14, f18, f1C; } DissolveParticle;
+typedef struct { u8 *f0; s32 f4; s16 f8; u16 fA; u16 fC; u16 fE; } DissolveEmitterState;
 /* Particle update callback of the dissolve effect's emitter: places a new particle around the
    moby at random, drifts it sideways, and sets its size and color from the particle's age. */
-void func_L24_003A9C10(Output_3A9C10 *particle, Input_3A9C10 *state) {
-    extern f32 func_003824E0(f32, f32);
-    extern f32 func_L03_0034B148(s32, s32, f32);
-    extern f32 func_003C4088(f32, f32, f32);
-    extern s32 func_0038DBD8(s32, s32, f32);
+void dissolve_particle_update(DissolveParticle *particle, DissolveEmitterState *state) {
+    extern f32 rand_range(f32, f32);
+    extern f32 progress_ease_in(s32, s32, f32);
+    extern f32 lerp(f32, f32, f32);
+    extern s32 colour_lerp(s32, s32, f32);
     u8 *moby;
     u16 hw;
     f32 size, e, k, h, x;
@@ -214,69 +219,69 @@ void func_L24_003A9C10(Output_3A9C10 *particle, Input_3A9C10 *state) {
         size = *(f32 *)(moby + 0xC) * 0.0009765625f;
         if (state->fA & 1) {
             *(vu0_q *)&particle->f10 = *(vu0_q *)(moby + 0x10);
-            particle->f10 += func_003824E0(-D_L24_001DE464 * size, D_L24_001DE464 * size);
-            particle->f18 += func_003824E0(0.0f, D_L24_001DE468 * size);
+            particle->f10 += rand_range(-dissolve_spread_radius * size, dissolve_spread_radius * size);
+            particle->f18 += rand_range(0.0f, dissolve_particle_height_range * size);
         }
         hw = state->fC;
         if (hw & 1) {
-            particle->f10 = particle->f10 + (D_L24_001DE46C + D_L24_001DE470 * (f32)(hw & 0xFF) * 0.00390625f);
+            particle->f10 = particle->f10 + (dissolve_particle_drift_base + dissolve_particle_drift_random * (f32)(hw & 0xFF) * 0.00390625f);
         } else {
-            particle->f10 = particle->f10 - (D_L24_001DE46C + D_L24_001DE470 * (f32)(hw & 0xFF) * 0.00390625f);
+            particle->f10 = particle->f10 - (dissolve_particle_drift_base + dissolve_particle_drift_random * (f32)(hw & 0xFF) * 0.00390625f);
         }
         e = (f32)(state->fE & 0xFF);
-        h = e + (e + D_L24_001DE474 * (f32)state->f8 * (f32)(state->fE >> 8) * 0.00390625f);
-        particle->f8 = (s32)func_003C4088(e, h, func_L03_0034B148(particle->fA, state->f8, 0.0f)) % 256;
-        col = D_L24_001DE478 & 0xFFFFFF;
-        x = func_L03_0034B148(particle->fA, state->f8, 0.0f);
-        particle->f4 = func_0038DBD8(D_L24_001DE478, col, x);
+        h = e + (e + dissolve_particle_spin_random * (f32)state->f8 * (f32)(state->fE >> 8) * 0.00390625f);
+        particle->f8 = (s32)lerp(e, h, progress_ease_in(particle->fA, state->f8, 0.0f)) % 256;
+        col = dissolve_particle_color & 0xFFFFFF;
+        x = progress_ease_in(particle->fA, state->f8, 0.0f);
+        particle->f4 = colour_lerp(dissolve_particle_color, col, x);
         if (state->fA & 1) {
-            particle->fC = func_003824E0(D_L24_001DE480, D_L24_001DE47C_003A9C10);
+            particle->fC = rand_range(dissolve_particle_size_min, D_L24_001DE47C_003A9C10);
         }
     }
 }
 /* localdecomp:end func_L24_003A9C10 */
 
 /* localdecomp:start func_L24_003A9E20 */
-extern s32 D_L24_001DE43C;
-extern f32 D_L24_001DE448;
+extern s32 dissolve_emitter_registered;
+extern f32 dissolve_streak_min_spacing;
 __asm__(".extern D_L24_001DE43C, 4");
 __asm__(".extern D_L24_001DE448, 4");
-extern u8 D_L24_001E1750[] __attribute__((section(".sdata")));
-extern u8 D_L24_001E1770[] __attribute__((section(".sdata")));
-extern s32 D_L24_001E1790;
-extern f32 func_003824E0(f32, f32);
-extern void func_L03_0034B218(u8 *, s32, s32, f32, s32, void *);
-extern void func_L24_00358FE8(u8 *);
-extern void func_L24_003A9C10();
+extern u8 dissolve_particle_emitter[] __attribute__((section(".sdata")));
+extern u8 dissolve_streak_draw_settings[] __attribute__((section(".sdata")));
+extern s32 dissolve_streak_draw_mode;
+extern f32 rand_range(f32, f32);
+extern void particle_emitter_init(u8 *, s32, s32, f32, s32, void *);
+extern void quad_settings_init(u8 *);
+extern void dissolve_particle_update();
 
 typedef struct {
     u8 pad0[4];
     s32 ghosts[4];
     u8 pad14[0x50 - 0x14];
     f32 streak_pos[12];
-} V_003A9E20;
+} DissolveStreakInitVars;
 
 /* Initializes the dissolve effect: registers its particle emitter the first time, picks 12
-   random positions from 0 to 1 for the streaks, each kept at least D_L24_001DE448 from the one
+   random positions from 0 to 1 for the streaks, each kept at least `dissolve_streak_min_spacing` from the one
    before, prepares the quad settings and clears the ghost slots. */
-void func_L24_003A9E20(u8 *moby) {
-    V_003A9E20 *pvars = *(V_003A9E20 **)(moby + 0x68);
+void moby_dissolve_init(u8 *moby) {
+    DissolveStreakInitVars *pvars = *(DissolveStreakInitVars **)(moby + 0x68);
     s32 i;
 
-    if (D_L24_001DE43C == 0) {
-        D_L24_001DE43C = 1;
-        func_L03_0034B218(D_L24_001E1750, 100, 50, 2.2f, 4, func_L24_003A9C10);
+    if (dissolve_emitter_registered == 0) {
+        dissolve_emitter_registered = 1;
+        particle_emitter_init(dissolve_particle_emitter, 100, 50, 2.2f, 4, dissolve_particle_update);
     }
-    pvars->streak_pos[0] = func_003824E0(0.0f, 1.0f);
+    pvars->streak_pos[0] = rand_range(0.0f, 1.0f);
     for (i = 1; i < 12; i++) {
-        pvars->streak_pos[i] = (1.0f - (D_L24_001DE448 < pvars->streak_pos[i - 1] ? D_L24_001DE448 : pvars->streak_pos[i - 1])) - (D_L24_001DE448 < 1.0f - pvars->streak_pos[i - 1] ? D_L24_001DE448 : 1.0f - pvars->streak_pos[i - 1]);
-        pvars->streak_pos[i] = func_003824E0(0.0f, pvars->streak_pos[i]);
-        if (pvars->streak_pos[i - 1] - (D_L24_001DE448 < pvars->streak_pos[i - 1] ? D_L24_001DE448 : pvars->streak_pos[i - 1]) < pvars->streak_pos[i]) {
-            pvars->streak_pos[i] += (D_L24_001DE448 < pvars->streak_pos[i - 1] ? D_L24_001DE448 : pvars->streak_pos[i - 1]) + (D_L24_001DE448 < 1.0f - pvars->streak_pos[i - 1] ? D_L24_001DE448 : 1.0f - pvars->streak_pos[i - 1]);
+        pvars->streak_pos[i] = (1.0f - (dissolve_streak_min_spacing < pvars->streak_pos[i - 1] ? dissolve_streak_min_spacing : pvars->streak_pos[i - 1])) - (dissolve_streak_min_spacing < 1.0f - pvars->streak_pos[i - 1] ? dissolve_streak_min_spacing : 1.0f - pvars->streak_pos[i - 1]);
+        pvars->streak_pos[i] = rand_range(0.0f, pvars->streak_pos[i]);
+        if (pvars->streak_pos[i - 1] - (dissolve_streak_min_spacing < pvars->streak_pos[i - 1] ? dissolve_streak_min_spacing : pvars->streak_pos[i - 1]) < pvars->streak_pos[i]) {
+            pvars->streak_pos[i] += (dissolve_streak_min_spacing < pvars->streak_pos[i - 1] ? dissolve_streak_min_spacing : pvars->streak_pos[i - 1]) + (dissolve_streak_min_spacing < 1.0f - pvars->streak_pos[i - 1] ? dissolve_streak_min_spacing : 1.0f - pvars->streak_pos[i - 1]);
         }
     }
-    func_L24_00358FE8(D_L24_001E1770);
-    D_L24_001E1790 = 0x65;
+    quad_settings_init(dissolve_streak_draw_settings);
+    dissolve_streak_draw_mode = 0x65;
     for (i = 3; i >= 0; i--) {
         pvars->ghosts[i] = 0;
     }
@@ -284,48 +289,48 @@ void func_L24_003A9E20(u8 *moby) {
 /* localdecomp:end func_L24_003A9E20 */
 
 /* localdecomp:start func_L24_003AA000 */
-typedef struct { f32 x, y, z, w; } V_003AA000;
+typedef struct { f32 x, y, z, w; } DissolveStreakVertex;
 typedef struct {
-    /* 0x00 */ V_003AA000 v[4];
+    /* 0x00 */ DissolveStreakVertex v[4];
     /* 0x40 */ u32 col[4];
     /* 0x50 */ u8 pad50[0x40];
-} Q_003AA000;
+} DissolveStreakQuad;
 
-extern Q_003AA000 D_L24_002832E0;
-extern u8 D_L24_001E1770[] __attribute__((section(".sdata")));
+extern DissolveStreakQuad dissolve_streak_quad;
+extern u8 dissolve_streak_draw_settings[] __attribute__((section(".sdata")));
 __asm__(".extern D_L24_001DE44C, 4");
 __asm__(".extern D_L24_001DE450, 4");
 __asm__(".extern D_L24_001DE454, 4");
 __asm__(".extern D_L24_001DE458, 4");
 __asm__(".extern D_L24_001DE45C, 4");
 __asm__(".extern D_L24_001DE464, 4");
-extern f32 D_L24_001DE44C;
-extern f32 D_L24_001DE450;
-extern f32 D_L24_001DE454;
-extern f32 D_L24_001DE458;
-extern f32 D_L24_001DE45C;
-extern f32 D_L24_001DE464;
-extern f32 func_0038DB48(f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_003C4088(f32, f32, f32);
-extern void func_L24_00358F70(f32 *m, s32 a1, f32 a, f32 b, f32 c, f32 d, f32 e);
-extern void func_L24_00359020(void *, void *);
-extern void func_003D2DA0(void *, void *, s32);
+extern f32 dissolve_streak_height_max;
+extern f32 dissolve_streak_height_min;
+extern f32 dissolve_streak_length_ratio;
+extern f32 dissolve_streak_window;
+extern f32 dissolve_streak_width;
+extern f32 dissolve_spread_radius;
+extern f32 angle_wrap_front(f32);
+extern f32 fast_sin(f32);
+extern f32 lerp(f32, f32, f32);
+extern void quad_set_rect(f32 *m, s32 a1, f32 a, f32 b, f32 c, f32 d, f32 e);
+extern void quad_apply_settings(void *, void *);
+extern void fx_quad_draw(void *, void *, s32);
 
 /* Draw callback of the dissolve effect: draws up to 12 vertical streak quads that rise from the
    moby as the effect progresses, each at its own random sideways position. */
-void func_L24_003AA000(u8 *moby) {
+void dissolve_streaks_draw(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     s32 i;
     s32 k;
     f32 window_start, window_end, window_t, height, streak_x, streak_z, half_width, progress;
     f32 *offset;
-    V_003AA000 *vp;
+    DissolveStreakVertex *vp;
     u32 grey = 0x808080;
 
     for (i = 0; i < 12; i++) {
-        window_start = (1.0f - D_L24_001DE458) * (f32)i * 0.125f;
-        window_end = window_start + D_L24_001DE458;
+        window_start = (1.0f - dissolve_streak_window) * (f32)i * 0.125f;
+        window_end = window_start + dissolve_streak_window;
         progress = *(f32 *)(pvars + 0x40);
         if (window_end < progress || progress < window_start) {
             continue;
@@ -333,53 +338,53 @@ void func_L24_003AA000(u8 *moby) {
         offset = (f32 *)(pvars + 0x50);
         offset += i;
         window_t = (progress - window_start) / (window_end - window_start);
-        height = D_L24_001DE450 + func_0038D0B0(func_0038DB48(*offset * 3.1415927f)) * (D_L24_001DE44C - D_L24_001DE450);
-        half_width = D_L24_001DE464 * *(f32 *)(moby + 0xC);
-        streak_x = func_003C4088(*(f32 *)(moby + 0x10) + half_width * -0.0009765f, *(f32 *)(moby + 0x10) + half_width * 0.0009765f, *offset);
-        streak_z = func_003C4088(*(f32 *)(moby + 0x18) - D_L24_001DE454 * 0.5f * height,
-                          *(f32 *)(moby + 0x18) + height + D_L24_001DE454 * 0.5f * height, window_t);
+        height = dissolve_streak_height_min + fast_sin(angle_wrap_front(*offset * 3.1415927f)) * (dissolve_streak_height_max - dissolve_streak_height_min);
+        half_width = dissolve_spread_radius * *(f32 *)(moby + 0xC);
+        streak_x = lerp(*(f32 *)(moby + 0x10) + half_width * -0.0009765f, *(f32 *)(moby + 0x10) + half_width * 0.0009765f, *offset);
+        streak_z = lerp(*(f32 *)(moby + 0x18) - dissolve_streak_length_ratio * 0.5f * height,
+                          *(f32 *)(moby + 0x18) + height + dissolve_streak_length_ratio * 0.5f * height, window_t);
         for (k = 0; k < 4; k++) {
-            vp = &D_L24_002832E0.v[k];
+            vp = &dissolve_streak_quad.v[k];
             vp->y = *(f32 *)(moby + 0x14);
             vp->w = 1.0f;
         }
 
-        D_L24_002832E0.v[0].x = streak_x - D_L24_001DE45C * 0.5f;
-        D_L24_002832E0.v[1].x = streak_x + D_L24_001DE45C * 0.5f;
-        D_L24_002832E0.v[2].x = streak_x - D_L24_001DE45C * 0.5f;
-        D_L24_002832E0.v[3].x = streak_x + D_L24_001DE45C * 0.5f;
-        D_L24_002832E0.v[0].z = streak_z + D_L24_001DE454 * 0.5f * height;
-        if (*(f32 *)(moby + 0x18) + height < D_L24_002832E0.v[0].z) {
-            D_L24_002832E0.v[0].z = *(f32 *)(moby + 0x18) + height;
-        } else if (D_L24_002832E0.v[0].z < *(f32 *)(moby + 0x18)) {
-            D_L24_002832E0.v[0].z = *(f32 *)(moby + 0x18);
+        dissolve_streak_quad.v[0].x = streak_x - dissolve_streak_width * 0.5f;
+        dissolve_streak_quad.v[1].x = streak_x + dissolve_streak_width * 0.5f;
+        dissolve_streak_quad.v[2].x = streak_x - dissolve_streak_width * 0.5f;
+        dissolve_streak_quad.v[3].x = streak_x + dissolve_streak_width * 0.5f;
+        dissolve_streak_quad.v[0].z = streak_z + dissolve_streak_length_ratio * 0.5f * height;
+        if (*(f32 *)(moby + 0x18) + height < dissolve_streak_quad.v[0].z) {
+            dissolve_streak_quad.v[0].z = *(f32 *)(moby + 0x18) + height;
+        } else if (dissolve_streak_quad.v[0].z < *(f32 *)(moby + 0x18)) {
+            dissolve_streak_quad.v[0].z = *(f32 *)(moby + 0x18);
         }
-        D_L24_002832E0.v[1].z = streak_z + D_L24_001DE454 * 0.5f * height;
-        if (*(f32 *)(moby + 0x18) + height < D_L24_002832E0.v[1].z) {
-            D_L24_002832E0.v[1].z = *(f32 *)(moby + 0x18) + height;
-        } else if (D_L24_002832E0.v[1].z < *(f32 *)(moby + 0x18)) {
-            D_L24_002832E0.v[1].z = *(f32 *)(moby + 0x18);
+        dissolve_streak_quad.v[1].z = streak_z + dissolve_streak_length_ratio * 0.5f * height;
+        if (*(f32 *)(moby + 0x18) + height < dissolve_streak_quad.v[1].z) {
+            dissolve_streak_quad.v[1].z = *(f32 *)(moby + 0x18) + height;
+        } else if (dissolve_streak_quad.v[1].z < *(f32 *)(moby + 0x18)) {
+            dissolve_streak_quad.v[1].z = *(f32 *)(moby + 0x18);
         }
-        D_L24_002832E0.v[2].z = streak_z - D_L24_001DE454 * 0.5f * height;
-        if (*(f32 *)(moby + 0x18) + height < D_L24_002832E0.v[2].z) {
-            D_L24_002832E0.v[2].z = *(f32 *)(moby + 0x18) + height;
-        } else if (D_L24_002832E0.v[2].z < *(f32 *)(moby + 0x18)) {
-            D_L24_002832E0.v[2].z = *(f32 *)(moby + 0x18);
+        dissolve_streak_quad.v[2].z = streak_z - dissolve_streak_length_ratio * 0.5f * height;
+        if (*(f32 *)(moby + 0x18) + height < dissolve_streak_quad.v[2].z) {
+            dissolve_streak_quad.v[2].z = *(f32 *)(moby + 0x18) + height;
+        } else if (dissolve_streak_quad.v[2].z < *(f32 *)(moby + 0x18)) {
+            dissolve_streak_quad.v[2].z = *(f32 *)(moby + 0x18);
         }
-        D_L24_002832E0.v[3].z = streak_z - D_L24_001DE454 * 0.5f * height;
-        if (*(f32 *)(moby + 0x18) + height < D_L24_002832E0.v[3].z) {
-            D_L24_002832E0.v[3].z = *(f32 *)(moby + 0x18) + height;
-        } else if (D_L24_002832E0.v[3].z < *(f32 *)(moby + 0x18)) {
-            D_L24_002832E0.v[3].z = *(f32 *)(moby + 0x18);
+        dissolve_streak_quad.v[3].z = streak_z - dissolve_streak_length_ratio * 0.5f * height;
+        if (*(f32 *)(moby + 0x18) + height < dissolve_streak_quad.v[3].z) {
+            dissolve_streak_quad.v[3].z = *(f32 *)(moby + 0x18) + height;
+        } else if (dissolve_streak_quad.v[3].z < *(f32 *)(moby + 0x18)) {
+            dissolve_streak_quad.v[3].z = *(f32 *)(moby + 0x18);
         }
         for (k = 3; k >= 0; k--) {
-            D_L24_002832E0.col[k] = 0x80808080;
+            dissolve_streak_quad.col[k] = 0x80808080;
         }
-        D_L24_002832E0.col[0] = grey;
-        D_L24_002832E0.col[1] = grey;
-        ((void (*)(f32 *, f32, f32, f32, f32, f32, s32))func_L24_00358F70)((f32 *)&D_L24_002832E0, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1);
-        func_L24_00359020(D_L24_001E1770, &D_L24_002832E0);
-        func_003D2DA0(&D_L24_002832E0, 0, 0);
+        dissolve_streak_quad.col[0] = grey;
+        dissolve_streak_quad.col[1] = grey;
+        ((void (*)(f32 *, f32, f32, f32, f32, f32, s32))quad_set_rect)((f32 *)&dissolve_streak_quad, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1);
+        quad_apply_settings(dissolve_streak_draw_settings, &dissolve_streak_quad);
+        fx_quad_draw(&dissolve_streak_quad, 0, 0);
     }
 }
 /* localdecomp:end func_L24_003AA000 */

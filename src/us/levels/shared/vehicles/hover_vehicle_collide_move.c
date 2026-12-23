@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00543AA8 (src/levels/shared/L39_00543AA8.c) */
-extern s32 D_L39_0024145C;
+extern s32 current_level_mp_us;
 
 /* localdecomp:start func_L39_00543220 */
 #include "vu0.h"
@@ -14,7 +16,7 @@ typedef struct {
     u8 pad9C[0xE];
     s16 fAA;
     u8 padAC[0x54];
-} E_00543AA8;
+} MpHoverMobyInstance;
 
 typedef struct {
     u8 pad00[0x18];
@@ -22,36 +24,36 @@ typedef struct {
     u8 pad1C[0x14];
     vu0_v4 v30;
     vu0_v4 v40;
-} S_00543AA8;
+} MpHoverCollResult;
 
-extern u8 *D_L39_0024AFD0[2] __attribute__((section(".sdata")));
+extern u8 *mp_hover_vehicle_mobys_us[2] __attribute__((section(".sdata")));
 extern f32 D_L39_0024AFEC_00543220 __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024AFEC_00543220, 4");
-extern u8 *D_L39_002417C0;
-extern u8 *D_L39_002638C0[];
-extern E_00543AA8 *D_L39_0024C05C;
+extern u8 *mp_match_settings_ptr_us;
+extern u8 *coll_query_moby_list_us[];
+extern MpHoverMobyInstance *mp_moby_instances_us;
 __asm__(".extern D_L39_0024C05C, 16");
-extern u8 *D_L39_0024C100;
-extern u8 *D_L39_0024BD4C;
-extern S_00543AA8 D_L39_0025F840;
+extern u8 *level_cuboids_mp_us;
+extern u8 *mp_level_paths_us;
+extern MpHoverCollResult coll_result_mp_us;
 
-extern void func_L18_00352508(void *);
+extern void vehicle_restore_position(void *);
 extern s32 func_003CF790(void *, s32, void *, s32, f32);
-extern u8 *func_L39_0061B038(void *);
+extern u8 *moby_get_guber(void *);
 extern s32 func_0037E0F0(void *, s32, s32);
-extern s32 func_L01_00453210(void *, s32);
-extern f32 func_L01_0040C040(void *, void *);
-extern void func_L01_00443390(void *, void *, void *, void *);
+extern s32 point_in_shape_group(void *, s32);
+extern f32 dist2_xy(void *, void *);
+extern void segment_closest_point_xy(void *, void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388770(void *);
-extern f32 func_L01_00443D00(void *, void *, s32, void *, f32);
+extern f32 coll_sphere_cast(void *, void *, s32, void *, f32);
 extern void func_003886E8(void *, void *, f32);
 extern f32 func_00388730(void *, void *);
 extern void func_00388758(void *, void *, void *);
-extern s32 func_L01_003F9498(void *, s32, u8 *, f32);
+extern s32 coll_sphere_push(void *, s32, u8 *, f32);
 extern s32 func_L01_003FBAF8(void *, s32, f32);
 
-s32 func_L39_00543220(void *arg) {
+s32 hover_vehicle_collide_move(void *arg) {
     vu0_v4 v0;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -68,7 +70,7 @@ s32 func_L39_00543220(void *arg) {
     u8 *a;
     u8 *s;
     u8 *opp;
-    E_00543AA8 *tbl;
+    MpHoverMobyInstance *tbl;
     s32 *slots;
     s32 cnt;
     s32 i;
@@ -79,13 +81,13 @@ s32 func_L39_00543220(void *arg) {
     ret = 0;
     opp = 0;
     s = *(u8 **)(a + 0x68);
-    func_L18_00352508(a);
+    vehicle_restore_position(a);
     flag = 0;
     qzero(&v20);
     tries = 0;
     all = 1;
-    if (D_L39_002417C0 != 0) {
-        if (((s8 *)D_L39_002417C0)[0x18F] == 0) {
+    if (mp_match_settings_ptr_us != 0) {
+        if (((s8 *)mp_match_settings_ptr_us)[0x18F] == 0) {
             all = 0;
         }
     }
@@ -94,10 +96,10 @@ s32 func_L39_00543220(void *arg) {
         if (q != 0) {
             u8 *r = *(u8 **)(q + 0x2D8);
             if (r != 0 && r[0x1A14] != 0) {
-                if (D_L39_0024AFD0[0] == a && D_L39_0024AFD0[1] != 0) {
-                    opp = D_L39_0024AFD0[1];
-                } else if (D_L39_0024AFD0[1] == a && D_L39_0024AFD0[0] != 0) {
-                    opp = D_L39_0024AFD0[0];
+                if (mp_hover_vehicle_mobys_us[0] == a && mp_hover_vehicle_mobys_us[1] != 0) {
+                    opp = mp_hover_vehicle_mobys_us[1];
+                } else if (mp_hover_vehicle_mobys_us[1] == a && mp_hover_vehicle_mobys_us[0] != 0) {
+                    opp = mp_hover_vehicle_mobys_us[0];
                 }
             }
         }
@@ -107,21 +109,21 @@ s32 func_L39_00543220(void *arg) {
     cnt = func_003CF790(a + 0x10, 0, a, 0, 4.5f);
     slots = (s32 *)(s + 0x308);
     for (i = 0; i < cnt; i++) {
-        u8 *m = func_L39_0061B038(D_L39_002638C0[i]);
+        u8 *m = moby_get_guber(coll_query_moby_list_us[i]);
         if (m != 0) {
             u32 k = (*(u32 *)m & 0x0F000000) >> 24;
             if (k == 0 || k == 2) {
-                *(s32 *)(D_L39_002638C0[i] + 0x98) = 0;
-                list[n++] = D_L39_002638C0[i];
+                *(s32 *)(coll_query_moby_list_us[i] + 0x98) = 0;
+                list[n++] = coll_query_moby_list_us[i];
             }
         }
     }
     {
-        E_00543AA8 *t = D_L39_0024C05C;
+        MpHoverMobyInstance *t = mp_moby_instances_us;
         s32 *p = slots;
         for (i = 0; i < 18; i++, p++) {
             if (*p != -1) {
-                E_00543AA8 *e = &t[*p];
+                MpHoverMobyInstance *e = &t[*p];
                 if (all != 0 || e->fAA != 0x10C6) {
                     e->f98 = *(s32 *)(e->p24 + 0x10);
                 }
@@ -130,19 +132,19 @@ s32 func_L39_00543220(void *arg) {
     }
     if (*(s32 *)(s + 0x3BC) != 0) {
         if (*(s32 *)(s + 0x3EC) != -1 && func_0037E0F0(a + 0x10, *(s32 *)(s + 0x3EC), 0) == 0) {
-            vec_sub_ba(&v20, D_L39_0024C100 + *(s32 *)(s + 0x3EC) * 128 + 0x30, a + 0x10);
+            vec_sub_ba(&v20, level_cuboids_mp_us + *(s32 *)(s + 0x3EC) * 128 + 0x30, a + 0x10);
             v20.z = 0.0f;
             func_00388830(&v20, &v20, 0.00025f);
             vec_add_ab(s + 0x3F0, s + 0x3F0, &v20);
-        } else if (*(s32 *)(s + 0x43C) != -1 && func_L01_00453210(a + 0x10, *(s32 *)(s + 0x43C)) == 0) {
-            u8 *grp = D_L39_0024BD4C + (*(s32 *)(s + 0x43C) * 0x30 + 0x20);
+        } else if (*(s32 *)(s + 0x43C) != -1 && point_in_shape_group(a + 0x10, *(s32 *)(s + 0x43C)) == 0) {
+            u8 *grp = mp_level_paths_us + (*(s32 *)(s + 0x43C) * 0x30 + 0x20);
             s32 j;
             s32 best = -1;
             s32 second = -1;
             f32 bestd = 999999.0f;
             f32 secondd = 999999.0f;
             for (j = 0; j < *(s16 *)(grp + 0x12); j++) {
-                f32 d = func_L01_0040C040(D_L39_0024C100 + (*(s32 **)(grp + 0x20))[j] * 128 + 0x30, a + 0x10);
+                f32 d = dist2_xy(level_cuboids_mp_us + (*(s32 **)(grp + 0x20))[j] * 128 + 0x30, a + 0x10);
                 if (d < bestd) {
                     second = best;
                     secondd = bestd;
@@ -153,7 +155,7 @@ s32 func_L39_00543220(void *arg) {
                     second = j;
                 }
             }
-            func_L01_00443390(&v90, D_L39_0024C100 + best * 128 + 0x30, D_L39_0024C100 + second * 128 + 0x30, a + 0x10);
+            segment_closest_point_xy(&v90, level_cuboids_mp_us + best * 128 + 0x30, level_cuboids_mp_us + second * 128 + 0x30, a + 0x10);
             vec_sub_ba(&v20, &v90, a + 0x10);
             v20.z = 0.0f;
             func_00388830(&v20, &v20, 0.00025f);
@@ -198,10 +200,10 @@ s32 func_L39_00543220(void *arg) {
     }
     vec_sub_ab(&v40, &v0, a + 0x10);
 again:
-    f = func_L01_00443D00(a + 0x10, &v0, 0x84, a, 2.5f);
+    f = coll_sphere_cast(a + 0x10, &v0, 0x84, a, 2.5f);
     if (0.0f <= f && f < 1.0f) {
 hit:
-        func_00388830(&v30, &D_L39_0025F840.v40, 1.0f);
+        func_00388830(&v30, &coll_result_mp_us.v40, 1.0f);
         func_003886E8(&v90, &v30, 0.008f);
         vec_add_ab(a + 0x10, a + 0x10, &v90);
         if (f == 0.0f) {
@@ -218,21 +220,21 @@ hit:
         vec_add_ba(s + 0x290, s + 0x290, &v20);
         func_003886E8(&v10, &v40, f);
         vec_add_ab(a + 0x10, a + 0x10, &v10);
-        if (D_L39_0024145C == 0x2B || D_L39_0024145C == 0x35) {
-            if (D_L39_0025F840.m18 != 0 && *(s16 *)(D_L39_0025F840.m18 + 0xAA) == 0x1B23) {
+        if (current_level_mp_us == 0x2B || current_level_mp_us == 0x35) {
+            if (coll_result_mp_us.m18 != 0 && *(s16 *)(coll_result_mp_us.m18 + 0xAA) == 0x1B23) {
                 *(f32 *)(s + 0x298) += D_L39_0024AFEC_00543220 * 0.00027777778f;
-                if (*(f32 *)(a + 0x18) < *(f32 *)(D_L39_0025F840.m18 + 0x18)) {
-                    *(f32 *)(a + 0x18) = *(f32 *)(D_L39_0025F840.m18 + 0x18) + 0.15f;
+                if (*(f32 *)(a + 0x18) < *(f32 *)(coll_result_mp_us.m18 + 0x18)) {
+                    *(f32 *)(a + 0x18) = *(f32 *)(coll_result_mp_us.m18 + 0x18) + 0.15f;
                 }
             }
         }
         {
             u8 *q = *(u8 **)(s + 0x384);
             if (q != 0) {
-                u8 *m = D_L39_0025F840.m18;
+                u8 *m = coll_result_mp_us.m18;
                 if (m != 0 && *(s32 *)(q + 0x2D8) == 0 && *(s32 *)(q + 0x2DC) == 0
                     && (*(s16 *)(m + 0xAA) == 0x10C6 || *(s16 *)(m + 0xAA) == 0x1A47)) {
-                    func_00388758(&v90, &D_L39_0025F840.v40, a + 0xC0);
+                    func_00388758(&v90, &coll_result_mp_us.v40, a + 0xC0);
                     if (0.0f < v90.z) {
                         func_003886E8(&v90, &v90, -0.027222223f);
                     } else {
@@ -244,7 +246,7 @@ hit:
             }
         }
         if (*(f32 *)(s + 0x298) < 0.0f) {
-            u8 *m = D_L39_0025F840.m18;
+            u8 *m = coll_result_mp_us.m18;
             if (m == 0 || *(s16 *)(m + 0xAA) == 0x10C6 || *(s16 *)(m + 0xAA) == 0x1A47) {
                 *(f32 *)(s + 0x298) = 0.0f;
             }
@@ -252,7 +254,7 @@ hit:
         if (flag == 0) {
             func_003886E8(&v40, s + 0x290, 1.0f - f);
             vec_add_ba(&v90, a + 0x10, &v40);
-            f = func_L01_00443D00(a + 0x10, &v90, 0x84, a, 2.5f);
+            f = coll_sphere_cast(a + 0x10, &v90, 0x84, a, 2.5f);
             if (f < 1.0f) {
                 if (0.0f <= f) {
                     flag = 1;
@@ -269,12 +271,12 @@ hit:
         s32 k;
         for (k = 0; k < 4; k++) {
             s32 moved = 0;
-            if (func_L01_003F9498(a + 0x10, 4, a, 2.5f) != 0) {
-                *(vu0_q *)(a + 0x10) = *(vu0_q *)&D_L39_0025F840.v30;
+            if (coll_sphere_push(a + 0x10, 4, a, 2.5f) != 0) {
+                *(vu0_q *)(a + 0x10) = *(vu0_q *)&coll_result_mp_us.v30;
                 moved = 1;
             }
             if (func_L01_003FBAF8(a + 0x10, 0, 2.5f) != 0) {
-                *(vu0_q *)(a + 0x10) = *(vu0_q *)&D_L39_0025F840.v30;
+                *(vu0_q *)(a + 0x10) = *(vu0_q *)&coll_result_mp_us.v30;
                 moved = 1;
             }
             if (moved == 0) {
@@ -291,11 +293,11 @@ hit:
     if (1013.0f < *(f32 *)(a + 0x14)) *(f32 *)(a + 0x14) = 1013.0f;
     if (*(f32 *)(a + 0x18) < 10.0f) *(f32 *)(a + 0x18) = 10.0f;
     if (1013.0f < *(f32 *)(a + 0x18)) *(f32 *)(a + 0x18) = 1013.0f;
-    tbl = D_L39_0024C05C;
+    tbl = mp_moby_instances_us;
     for (i = 0; i < 18; i++) {
         s32 idx = slots[i];
         if (idx != -1) {
-            E_00543AA8 *e = &tbl[idx];
+            MpHoverMobyInstance *e = &tbl[idx];
             if (all != 0 || e->fAA != 0x10C6) {
                 e->f98 = 0;
             }

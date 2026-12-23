@@ -1,43 +1,47 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_36.h"
+#include "names/levels/level_36.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L36_00471F18 */
 typedef struct { s32 f0; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 flag; u8 pad[3]; } E_471F18;
-extern E_471F18 D_L36_002ECE18[];
-extern u32 D_00142BA0[];
+extern E_471F18 menu_1c4_rows[];
+extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 extern s32 D_001D9358_sda;
 __asm__(".extern D_001D9358_sda, 4");
 
-/* Recomputes the flag byte of every entry in the level table D_L36_002ECE18 by its mode: a bit
-   of D_00142BA0, all the bits of a list, or the byte D_00142693, each overridden by D_001D9358;
+/* Recomputes the flag byte of every entry in the level table `menu_1c4_rows` by its mode: a bit
+   of `popup_seen_bits`, all the bits of a list, or the byte D_00142693, each overridden by D_001D9358;
    other modes are always set. Probably unlock flags. */
-void func_L36_00471F18(void) {
+void menu_1c4_refresh_rows_vidcomic_l36(void) {
     s32 i = 0;
     s32 next;
-    while (D_L36_002ECE18[i].f0 != 0) {
-        switch (D_L36_002ECE18[i].mode) {
+    while (menu_1c4_rows[i].f0 != 0) {
+        switch (menu_1c4_rows[i].mode) {
         case 1: {
             s32 k;
-            D_L36_002ECE18[i].flag = 1;
+            menu_1c4_rows[i].flag = 1;
             next = i + 1;
-            for (k = 0; D_L36_002ECE18[i].c.list[k] != 0; k++) {
+            for (k = 0; menu_1c4_rows[i].c.list[k] != 0; k++) {
                 u8 enabled = 0;
-                if ((D_L36_002ECE18[i].flag && (D_00142BA0[D_L36_002ECE18[i].c.list[k] >> 2] & (1 << (D_L36_002ECE18[i].c.list[k] & 31)))) || D_001D9358_sda) enabled = 1;
-                D_L36_002ECE18[i].flag = enabled;
+                if ((menu_1c4_rows[i].flag && (popup_seen_bits[menu_1c4_rows[i].c.list[k] >> 2] & (1 << (menu_1c4_rows[i].c.list[k] & 31)))) || D_001D9358_sda) enabled = 1;
+                menu_1c4_rows[i].flag = enabled;
             }
             break;
         }
         case 0:
         case 2: {
-            E_471F18 *row = &D_L36_002ECE18[i];
+            E_471F18 *row = &menu_1c4_rows[i];
             u8 enabled = 0;
-            if ((D_00142BA0[D_L36_002ECE18[i].c.bit >> 2] & (1 << (D_L36_002ECE18[i].c.bit & 31))) || D_001D9358_sda) enabled = 1;
+            if ((popup_seen_bits[menu_1c4_rows[i].c.bit >> 2] & (1 << (menu_1c4_rows[i].c.bit & 31))) || D_001D9358_sda) enabled = 1;
             row->flag = enabled;
             next = i + 1;
             break;
         }
         case 3: {
-            E_471F18 *row = &D_L36_002ECE18[i];
+            E_471F18 *row = &menu_1c4_rows[i];
             u8 enabled = 0;
             if (D_00142693[0] || D_001D9358_sda) enabled = 1;
             row->flag = enabled;
@@ -46,7 +50,7 @@ void func_L36_00471F18(void) {
         }
         case 4:
         default:
-            D_L36_002ECE18[i].flag = 1;
+            menu_1c4_rows[i].flag = 1;
             next = i + 1;
             break;
         }

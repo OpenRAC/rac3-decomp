@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0058E888 (src/levels/shared/L39_0058E888.c) */
 /* localdecomp:start func_L39_0058D6C0 */
 #include "vu0.h"
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_0058E888;
-typedef struct { V_0058E888 v[4]; u32 c[4]; f32 uv[8]; long t70, t78, t80, t88; } Q_0058E888;
-extern V_0058E888 D_L39_0024DF00;
+typedef struct { V_0058E888 v[4]; u32 c[4]; f32 uv[8]; long t70, t78, t80, t88; } RibbonTrailQuadMp;
+extern V_0058E888 view_camera_mp_us;
 extern void func_003D3E40(void *, s32, s32, long);
-extern f32 func_L39_005B2510(f32, f32);
+extern f32 rand_range_mp_us(f32, f32);
 extern s32 func_0019D650();
 extern void func_00388830(void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
@@ -15,11 +17,11 @@ extern void func_003886E8(void *, void *, f32);
 extern void func_003888F0(void *, void *, void *);
 extern void func_003CD830(void *, s32, s32);
 
-void func_L39_0058D6C0(V_0058E888 *start, V_0058E888 *pts, u32 color, s32 n, f32 u0, f32 du) {
+void ribbon_l39_trail_draw_mp(V_0058E888 *start, V_0058E888 *pts, u32 color, s32 n, f32 u0, f32 du) {
     V_0058E888 prevv;
     V_0058E888 *prev = &prevv;
-    Q_0058E888 a;
-    Q_0058E888 b;
+    RibbonTrailQuadMp a;
+    RibbonTrailQuadMp b;
     V_0058E888 m[4];
     V_0058E888 wa;
     V_0058E888 wb;
@@ -36,7 +38,7 @@ void func_L39_0058D6C0(V_0058E888 *start, V_0058E888 *pts, u32 color, s32 n, f32
     b.c[0] = b.c[1] = color | 0x3F000000;
     wa.w = 1.0f;
     wb.w = 1.0f;
-    wa.z = func_L39_005B2510(0.2f, 0.45f);
+    wa.z = rand_range_mp_us(0.2f, 0.45f);
     wb.z = wa.z * 1.5f;
     if ((func_0019D650() & 1) == 0) {
         lo = u0 + 0.0f;
@@ -63,7 +65,7 @@ void func_L39_0058D6C0(V_0058E888 *start, V_0058E888 *pts, u32 color, s32 n, f32
     }
     vec_sub_ba(&m[0], &pts[0], prev);
     func_00388830(&m[0], &m[0], 1.0f);
-    vec_sub_ba(&m[1], &D_L39_0024DF00, prev);
+    vec_sub_ba(&m[1], &view_camera_mp_us, prev);
     func_00388758(&m[2], &m[1], &m[0]);
     func_00388830(&m[2], &m[2], 1.0f);
     func_00388758(&m[1], &m[0], &m[2]);
@@ -79,7 +81,7 @@ void func_L39_0058D6C0(V_0058E888 *start, V_0058E888 *pts, u32 color, s32 n, f32
     for (i = 0; i < n - 1; i++) {
         vec_sub_ba(&m[0], &pts[i + 1], &pts[i]);
         func_00388830(&m[0], &m[0], 1.0f);
-        vec_sub_ab(&m[1], &D_L39_0024DF00, &pts[i]);
+        vec_sub_ab(&m[1], &view_camera_mp_us, &pts[i]);
         func_00388758(&m[2], &m[1], &m[0]);
         func_00388830(&m[2], &m[2], 1.0f);
         func_00388758(&m[1], &m[0], &m[2]);

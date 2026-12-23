@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00565750 */
 typedef int u128_t __attribute__((mode(TI)));
 
-extern char *func_003C24B0(s32, s32);
+extern char *moby_spawn(s32, s32);
 
 /* from rac2-decomp's func_L11_004349F8 */
-char *func_L39_00565750(char *owner, void *start, void *direction, s32 ember_color, s32 impact_color, f32 damage, f32 scale, f32 speed) {
+char *bolt_spawn_mp(char *owner, void *start, void *direction, s32 ember_color, s32 impact_color, f32 damage, f32 scale, f32 speed) {
     u128_t t[2];
     u128_t *saved = &t[1];
     char *moby;
@@ -14,7 +16,7 @@ char *func_L39_00565750(char *owner, void *start, void *direction, s32 ember_col
 
     t[0] = *(u128_t *)start;
     *saved = *(u128_t *)direction;
-    moby = func_003C24B0(0x1B79, 0x80);
+    moby = moby_spawn(0x1B79, 0x80);
     if (moby != 0) {
         *(u8 *)(moby + 0x30) = 0xFF;
         *(u16 *)(moby + 0x32) = 0xFF;

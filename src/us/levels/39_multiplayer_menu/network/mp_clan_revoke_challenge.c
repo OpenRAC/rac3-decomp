@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006CFCD0 (src/levels/39_multiplayer_menu/L39_006CCE90.c) */
 void *func_001206F4(void *, void *);
@@ -7,124 +9,124 @@ long func_00130760(long, long);
 void func_001962D8(s32);
 s32 func_001962E8(void);
 void func_00195500(void);
-s32 func_L39_006D5F80(u8 *);
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
+s32 net_request_check_timeout_us(u8 *);
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
+extern s32 net_request_check_timeout_us(u8 *);
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
+extern s32 net_request_check_timeout_us(u8 *);
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern void *D_L39_0024D860;
+extern s32 net_request_check_timeout_us(u8 *);
+extern void *mp_lobby_context_us;
 void *func_001206F4(void *, void *);
 long func_0012DCB0(void);
 long func_00130760(long, long);
 void func_001962D8(s32);
 s32 func_001962E8(void);
 void func_00195500(void);
-s32 func_L39_006D5F80(u8 *);
-extern u16 D_L39_00249D58[];
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
+s32 net_request_check_timeout_us(u8 *);
+extern u16 mp_clan_message_id_us[];
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
 extern void *func_001206F4(void *, void *);
-extern u16 D_L39_00249D58[];
-extern void *func_001206F4(void *, void *);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern void func_001962D8(s32);
-extern s32 func_001962E8(void);
-extern void func_00195500(void);
-extern u16 D_L39_00249D58[];
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern void *func_001206F4(void *, void *);
-extern void func_001962D8(s32);
-extern s32 func_001962E8(void);
-extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern void *D_L39_0024D860;
-extern u16 D_L39_00249D58[];
-extern u8 D_001A5E50[];
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern void *func_001206F4(void *, void *);
-extern void func_001962D8(s32);
-extern s32 func_001962E8(void);
-extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern u16 D_L39_00249D58[];
+extern u16 mp_clan_message_id_us[];
 extern void *func_001206F4(void *, void *);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern void *D_L39_0024D860;
-extern u16 D_L39_00249D58[];
-extern u8 D_001A5E50[];
+extern u16 mp_clan_message_id_us[];
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern u16 D_L39_00249D58[];
-extern void *D_L39_0024D860;
+extern s32 net_request_check_timeout_us(u8 *);
+extern void *mp_lobby_context_us;
+extern u16 mp_clan_message_id_us[];
+extern u8 mp_network_state_us[];
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern s32 func_L39_006CFD78(void *, s32, s32);
-extern u16 D_L39_00249D58[];
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
+extern s32 net_request_check_timeout_us(u8 *);
+extern u16 mp_clan_message_id_us[];
+extern void *func_001206F4(void *, void *);
+extern long func_0012DCB0(void);
+extern long func_00130760(long, long);
+extern void func_001962D8(s32);
+extern s32 func_001962E8(void);
+extern void func_00195500(void);
+extern void *mp_lobby_context_us;
+extern u16 mp_clan_message_id_us[];
+extern u8 mp_network_state_us[];
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern s32 func_L39_006CFD78(void *, s32, s32);
+extern s32 net_request_check_timeout_us(u8 *);
+extern u16 mp_clan_message_id_us[];
+extern void *mp_lobby_context_us;
+extern long func_0012DCB0(void);
+extern long func_00130760(long, long);
+extern void *func_001206F4(void *, void *);
+extern void func_001962D8(s32);
+extern s32 func_001962E8(void);
+extern void func_00195500(void);
+extern s32 net_request_check_timeout_us(u8 *);
+extern s32 mp_clan_request_challenges_us(void *, s32, s32);
+extern u16 mp_clan_message_id_us[];
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
+extern long func_0012DCB0(void);
+extern long func_00130760(long, long);
+extern void *func_001206F4(void *, void *);
+extern void func_001962D8(s32);
+extern s32 func_001962E8(void);
+extern void func_00195500(void);
+extern s32 net_request_check_timeout_us(u8 *);
+extern s32 mp_clan_request_challenges_us(void *, s32, s32);
 
 /* localdecomp:start func_L39_006CD548 */
 __asm__(".extern D_L39_0024D860, 16");
@@ -133,7 +135,7 @@ typedef struct {
     u8 pad2[0x13];
     u8 f15[0x13];
     s32 f28;
-} Loc_006CFCD0;
+} RevokeChallengeRequest;
 typedef struct {
     u8 pad0;
     u8 f1;
@@ -146,7 +148,7 @@ typedef struct {
     u8 f1C;
     u8 pad1D[0x33];
     void *f50;
-} G_006CFCD0;
+} RevokeChallengeLobby;
 typedef struct {
     u8 pad0[0xA4];
     u8 fA4;
@@ -159,13 +161,13 @@ typedef struct {
     u8 f4DC;
     u8 pad4DD[7];
     u8 f4E4;
-} S_006CFCD0;
+} RevokeChallengeState;
 typedef struct {
     u8 pad0[0x2DC];
     s32 f2DC;
 } D_006CFCD0;
-extern u16 D_L39_00249D58[];
-extern u8 D_00197BA0[];
+extern u16 mp_clan_message_id_us[];
+extern u8 net_forward_game_list_callback[];
 extern void *func_001206F4(void *, void *);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
@@ -173,30 +175,30 @@ extern s32 func_0017D5F8(void *, u8 *, s32);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern s32 func_L39_006CFD78(void *, s32, s32);
+extern s32 net_request_check_timeout_us(u8 *);
+extern s32 mp_clan_request_challenges_us(void *, s32, s32);
 
 /* Starts a network request from the menu object: builds a request record, starts it, then loops
  * (func_00195500) until the object's busy byte clears or an error occurs, setting error codes 0x22
  * or 0x23 in the global; returns 1 on success, else 0. */
-s32 func_L39_006CD548(S_006CFCD0 *p, s32 a) {
-    G_006CFCD0 *g;
-    Loc_006CFCD0 x;
+s32 mp_clan_revoke_challenge_us(RevokeChallengeState *p, s32 a) {
+    RevokeChallengeLobby *g;
+    RevokeChallengeRequest x;
     void *n;
     D_006CFCD0 *d;
     s32 r;
 
-    g = D_L39_0024D860;
+    g = mp_lobby_context_us;
     n = g->f50;
-    x.f0 = D_L39_00249D58[0];
+    x.f0 = mp_clan_message_id_us[0];
     func_001206F4(x.f15, n);
     x.f28 = a;
     p->fA4 = 1;
     g->f1 = 1;
     r = 1;
     g->f8 = (s32) func_00130760(func_0012DCB0(), 0x24000);
-    func_001962D8(func_0017D5F8(&x, D_00197BA0, 0));
-    d = (D_006CFCD0 *)D_001A5E50;
+    func_001962D8(func_0017D5F8(&x, net_forward_game_list_callback, 0));
+    d = (D_006CFCD0 *)mp_network_state_us;
     while (p->fA4) {
         if (func_001962E8() != 0 || d->f2DC != 0) {
             g->f10 = 0x22;
@@ -209,7 +211,7 @@ s32 func_L39_006CD548(S_006CFCD0 *p, s32 a) {
         g->f1C = 1;
         func_00195500();
         g->f1C = 0;
-        if (!func_L39_006D5F80((u8 *)g)) {
+        if (!net_request_check_timeout_us((u8 *)g)) {
             r = 0;
             break;
         }
@@ -231,7 +233,7 @@ s32 func_L39_006CD548(S_006CFCD0 *p, s32 a) {
             r = 0;
         }
         if (r && p->f4DC && !p->f4E4) {
-            r = func_L39_006CFD78(p, p->f4D4, p->f4D8);
+            r = mp_clan_request_challenges_us(p, p->f4D4, p->f4D8);
         }
     }
     return r;

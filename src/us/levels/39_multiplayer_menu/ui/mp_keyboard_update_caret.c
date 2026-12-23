@@ -1,25 +1,27 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006ABA80 (src/levels/39_multiplayer_menu/L39_006ABA80.c): 37 -> 45; 18 -> 22 */
 /* localdecomp:start func_L39_006A9130 */
 extern void func_0011D534(void *, s32, s32);
-extern s32 func_L01_00512480(s32, f32, f32);
-extern s32 func_L01_00513548(s32, f32, f32);
-extern s32 func_L01_005130C8(s32, s32);
+extern s32 gui_element_set_position(s32, f32, f32);
+extern s32 gui_element_set_size(s32, f32, f32);
+extern s32 gui_element_set_colour(s32, s32);
 
-typedef struct V_006ABA80 V_006ABA80;
-typedef struct O_006ABA80 {
+typedef struct KeyboardWidgetMethods KeyboardWidgetMethods;
+typedef struct KeyboardWidget {
     u8 pad[0x60];
-    V_006ABA80 *vt;
-} O_006ABA80;
-struct V_006ABA80 {
+    KeyboardWidgetMethods *vt;
+} KeyboardWidget;
+struct KeyboardWidgetMethods {
     u8 pad[0x58];
-    s32 (*f58)(O_006ABA80 *, f32 *);
+    s32 (*f58)(KeyboardWidget *, f32 *);
 };
 
-typedef struct P_006ABA80 {
+typedef struct KeyboardLengthData {
     u8 pad0[0x114];
-    O_006ABA80 *obj;
+    KeyboardWidget *obj;
     u8 pad118[0x1B0];
     u8 buf[0xC8];
     s32 idx;
@@ -27,12 +29,12 @@ typedef struct P_006ABA80 {
     s32 timer;
     u8 pad39C[0x10];
     s32 text;
-} P_006ABA80;
+} KeyboardLengthData;
 
 /* Draws a blinking text cursor for a text-entry field: while the entry is under 199 chars it places
  * a text widget after the last typed character (a bit further after a space), blinking its color
  * every 22 of 45 frames. */
-void func_L39_006A9130(P_006ABA80 *p) {
+void mp_keyboard_update_caret_us(KeyboardLengthData *p) {
     f32 r[4];
     f32 x;
     f32 y;
@@ -54,9 +56,9 @@ void func_L39_006A9130(P_006ABA80 *p) {
             x = 0.2f;
             y = 0.555f;
         }
-        func_L01_00512480(p->text, x, y);
-        func_L01_00513548(p->text, 0.005f, 0.034f);
-        func_L01_005130C8(p->text, color);
+        gui_element_set_position(p->text, x, y);
+        gui_element_set_size(p->text, 0.005f, 0.034f);
+        gui_element_set_colour(p->text, color);
     }
 }
 /* localdecomp:end func_L39_006A9130 */

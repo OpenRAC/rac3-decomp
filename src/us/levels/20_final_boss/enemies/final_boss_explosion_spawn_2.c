@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_00402AD0 (src/levels/20_final_boss/L20_004026A0.c) */
 #include "vu0.h"
@@ -6,7 +8,7 @@ extern u8 D_L20_00220258_004006F8[];
 extern s32 func_0037E208(s32, s32);
 extern f32 func_0037E250(f32, f32);
 extern void func_00388830(void *, void *, f32);
-extern u8 *func_L01_00472438(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 func_0037E1D8(s32);
 
 /* localdecomp:start func_L20_004006F8 */
@@ -22,15 +24,15 @@ typedef struct {
     f32 total;
     f32 fraction;
     f32 rate;
-} State_00402AD0;
+} FinalBossExplosionChunk;
 extern u8 D_L20_00220258_004006F8[] __attribute__((section(".sdata")));
-void func_L20_004006F8(u8 *obj, State_00402AD0 *s) {
+void final_boss_explosion_chunk_update_us(u8 *obj, FinalBossExplosionChunk *s) {
     extern s32 func_0037E208(s32, s32);
     extern f32 func_0037E250(f32, f32);
     extern void func_00388830(void *, void *, f32);
     extern f32 func_00388770(void *);
     extern void func_003BF6A8(void *, f32);
-    extern u8 *func_L01_00472438(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
     extern s32 func_0037E1D8(s32);
     vu0_v4 pos, step, spawn, dir;
     f32 amount, speed, distance, width, height, factor;
@@ -61,7 +63,7 @@ void func_L20_004006F8(u8 *obj, State_00402AD0 *s) {
             height *= factor;
             func_003BF6A8(&pos, s->scale * 0.15f);
             qzero(&dir);
-            p = func_L01_00472438(&spawn, &dir, life, func_0037E208(-1, 1), s->field10, 0, 0,
+            p = particle_spawn_spinning_sprite(&spawn, &dir, life, func_0037E208(-1, 1), s->field10, 0, 0,
                                  width * 210000.0f, height * 210000.0f, 0.0f);
             if (p) {
                 u8 *g = D_L20_00220258_004006F8;

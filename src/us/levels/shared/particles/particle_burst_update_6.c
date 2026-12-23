@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00472560 (src/levels/shared/L01_00470E48.c). */
 #include "common.h"
 #include "vu0.h"
@@ -8,18 +10,18 @@ typedef int s128 __attribute__((mode(TI)));
 #include "vu0.h"
 
 /* localdecomp:start func_L01_0046EE10 */
-extern u8 *func_L01_0045E438(s32);
-extern u8 *D_L01_002212C4[];
+extern u8 *particle_alloc(s32);
+extern u8 *particle_ranged_ember_textures_us[];
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
 extern f32 func_0037E250(f32, f32);
 
-u8 *func_L01_0046EE10(s128 *pos, f32 *vel, f32 scale, s32 id, s32 life) {
+u8 *particle_spawn_ranged_ember_smoke_us(s128 *pos, f32 *vel, f32 scale, s32 id, s32 life) {
     u8 *p;
     u8 *q;
     s32 r;
 
-    p = func_L01_0045E438(0x6B);
+    p = particle_alloc(0x6B);
     if (p != 0) {
         *(s128 *)(p + 0x10) = *pos;
         p[3] = id;
@@ -27,7 +29,7 @@ u8 *func_L01_0046EE10(s128 *pos, f32 *vel, f32 scale, s32 id, s32 life) {
         q = p + 0x20;
         p[9] = 0x44;
         p[8] = func_0037E1D8(0xFF);
-        p[2] = *D_L01_002212C4[0];
+        p[2] = *particle_ranged_ember_textures_us[0];
         *(s16 *)(p + 0xA) = life;
         *(f32 *)(q + 0) = vel[0];
         *(f32 *)(q + 4) = vel[1];

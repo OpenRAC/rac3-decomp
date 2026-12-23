@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0039D938 (src/levels/shared/L01_00396B78.c) */
 #include "vu0.h"
@@ -15,31 +16,31 @@ typedef struct {
     u8 *object;
     u8 pad1c[0xc];
     f32 height;
-} Collision_0039D938;
-extern Collision_0039D938 D_L01_001EAA80_0039C418;
+} PickupFloorHit;
+extern PickupFloorHit D_L01_001EAA80_0039C418;
 extern f32 D_L01_001EAAA8_0039C418[];
-void func_L01_0039C418(u8 *object)
+void nanotech_orbs_fall(u8 *object)
 {
-    extern s32 func_L01_00448E90(void *);
-    extern void func_L01_00441FB8(void *, s32, s32);
-    extern void func_L01_00449720(void *, void *, void *, void *, void *, void *);
+    extern s32 level_chunk_is_current_at(void *);
+    extern void moby_set_state(void *, s32, s32);
+    extern void moby_pin_apply(void *, void *, void *, void *, void *, void *);
     extern void func_003BFD10(Vec4 *, Vec4 *, Vec4 *, f32);
     extern s32 func_003CE740(Vec4 *, s32 *, s32, s32, s32);
     extern s32 func_003BF5E0(void *);
     extern s32 func_003BF7E8(void *);
-    extern void func_L01_004498A0(void *, void *, void *, void *, void *, void *);
+    extern void moby_pin_set(void *, void *, void *, void *, void *, void *);
     Vec4 bottom, top, zero;
     u8 *state = *(u8 **)(object + 0x68);
     Vec4 *position = (Vec4 *)(object + 0x10);
     s32 collided = 0;
     f32 ground;
-    if (!func_L01_00448E90(position)) {
-        func_L01_00441FB8(object, 5, -1);
+    if (!level_chunk_is_current_at(position)) {
+        moby_set_state(object, 5, -1);
         return;
     }
     if (*(void **)(state + 0xc)) {
         qzero(&zero);
-        func_L01_00449720(object, *(void **)(state + 0xc), state + 0x60, &zero, position, &zero);
+        moby_pin_apply(object, *(void **)(state + 0xc), state + 0x60, &zero, position, &zero);
     }
     bottom = *position;
     func_003BFD10(position, &bottom, &bottom, -0.5f);
@@ -63,7 +64,7 @@ void func_L01_0039C418(u8 *object)
         } else if (!*(void **)(state + 0xc) && func_003BF7E8(D_L01_001EAA80_0039C418.object)) {
             void *hit = D_L01_001EAA80_0039C418.object;
             *(void **)(state + 0xc) = hit;
-            func_L01_004498A0(object, hit, object + 0x10, object + 0xf0, state + 0x60, &zero);
+            moby_pin_set(object, hit, object + 0x10, object + 0xf0, state + 0x60, &zero);
         }
     }
     if (*(f32 *)(object + 0x18) <= ground) {

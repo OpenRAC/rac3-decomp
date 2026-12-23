@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L39_00551618 */
@@ -28,7 +29,7 @@ extern void func_00388758(void *, void *, void *);
 
 /* Fills in an effect table entry (indexed by a byte of the moby's vars) with the moby's position,
  * an end point offset by its vector, a perpendicular axis, a 40-tick life and a small constant. */
-void func_L39_00551618(u8 *o) {
+void sniper_beam_init_mp(u8 *o) {
     V_00551618 a;
     V_00551618 b;
     V_00551618 c;

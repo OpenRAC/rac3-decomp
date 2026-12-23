@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/ui/quick_select_ring_update.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern s32 D_001D5CAC;
-extern u8 D_001425C0[];
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
+extern s32 quick_select_page;
+extern u8 item_weapon_rows[];
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00394020 */
@@ -19,7 +21,7 @@ typedef struct {
     s32 f4;
     s32 nb[4];
     s32 id;
-} Row_00394020;
+} QuickSelectSlot;
 typedef struct {
     u8 pad0[0x64];
     s32 f64;
@@ -29,7 +31,7 @@ typedef struct {
     s32 sel;
     s32 timer;
     s32 f7C;
-} O_00394020;
+} QuickSelectRing;
 typedef struct {
     u8 pad0[0x148];
     f32 x;
@@ -41,7 +43,7 @@ typedef struct {
     s32 f1CC;
     u8 pad1D0[8];
     s32 f1D8;
-} Pad_00394020;
+} QuickSelectPad;
 typedef struct {
     u8 pad0[0x10];
     s32 f10;
@@ -50,70 +52,70 @@ typedef struct {
     u8 pad86[4];
     u16 f8A;
     u8 pad8C[0xF0 - 0x8C];
-} T_00394020;
-typedef struct { u8 pad0[0x1228]; s32 f1228; u8 pad122C[0x25F8 - 0x122C]; s32 f25F8; } W_00394020;
+} WeaponTableRow;
+typedef struct { u8 pad0[0x1228]; s32 f1228; u8 pad122C[0x25F8 - 0x122C]; s32 f25F8; } QuickSelectHeroView;
 typedef struct { u8 pad0[0xF0]; u16 fF0; u8 padF2[2]; u32 fF4; u32 fF8; } X_00394020;
 
 extern s32 D_0031D050[];
 typedef struct { u8 pad0[0xA4]; u8 bA4; u8 padA5[0xB6 - 0xA5]; u8 bB6; } N_00394020;
-extern N_00394020 D_00143950;
-extern s32 D_001D5C78;
+extern N_00394020 display_is_50hz;
+extern s32 hud_gui;
 extern s32 D_001D5C98;
-extern s32 D_001D5D5C;
-extern u8 D_001D5D58;
-extern f32 D_001D5D54;
-extern Pad_00394020 *D_001D52FC;
-extern u8 D_001A745E[];
-extern s32 D_001D9EE8;
-extern Row_00394020 **D_001D9EF0;
-/* nav defaults {6, 2, 0, 4} at D_001D5D00..0C, read as [2]..[5] (from rac2-decomp's func_0028BE00, D_001A8D90[2..5]) */
-extern s32 D_001D5CF8[] __attribute__((section(".sdata")));
-extern T_00394020 D_001DAA40[];
-extern s16 D_001CCFD4[];
-extern W_00394020 D_001A4BE0;
-extern X_00394020 D_001A7C10;
-extern s32 D_001427F0[];
-extern s32 D_001D4C38;
-extern s32 D_001D545C;
-extern s32 D_001D9F2C;
-extern s32 D_001D9F30;
-extern s32 D_001D9F28;
-extern s32 D_001D9BC8;
+extern s32 quick_select_second_ring_timer;
+extern u8 quick_select_committed;
+extern f32 quick_select_stick_slot_offset;
+extern QuickSelectPad *hero_pad;
+extern u8 quick_select_input_delay[];
+extern s32 ring_slot_count;
+extern QuickSelectSlot **ring_slot_tables;
+/* nav defaults {6, 2, 0, 4} at `quick_select_start_slot_left`..0C, read as [2]..[5] (from rac2-decomp's func_0028BE00, D_001A8D90[2..5]) */
+extern s32 quick_select_nav_defaults[] __attribute__((section(".sdata")));
+extern WeaponTableRow weapon_table[];
+extern s16 disc_read_state[];
+extern QuickSelectHeroView hero;
+extern X_00394020 usage_records;
+extern s32 item_ammo[];
+extern s32 play_time_ticks;
+extern s32 level_current;
+extern s32 ring_closed_timer;
+extern s32 ring_closed_selection;
+extern s32 ring_closed_frame;
+extern s32 frame_counter_total;
 __asm__(".extern D_001D5C98, 4");
 __asm__(".extern D_001D5D5C, 4");
 __asm__(".extern D_001D5D58, 1");
 __asm__(".extern D_001D5CAC, 4");
-extern s32 func_003E41A8(void);
-extern void func_003E41C0(void);
-extern void func_003E4178(void);
-extern void func_003AEF00(void *, s32);
-extern s32 func_003A3FB8(s32, s32);
-extern s32 func_003A5748(s32, s32, s32);
-extern s32 func_0038CEE0(void *);
-extern f32 func_0038D540(f32, f32);
-extern f32 func_0038DEE0(f32, f32);
-extern f32 func_0038DF80(f32, f32);
-extern f32 func_0038DF28(f32);
-extern void func_003A2958(void);
-extern s32 func_0039AFE8(s32);
-extern void func_0039AE18(s32);
+extern s32 quick_select_pause_active(void);
+extern void quick_select_pause_start_countdown_front(void);
+extern void quick_select_pause_close(void);
+extern void weapon_panel_reset_wheel_front(void *, s32);
+extern s32 pad_button_for(s32, s32);
+extern s32 level_sound_play(s32, s32, s32);
+extern s32 timer_tick_short(void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 angle_between(f32, f32);
+extern f32 angle_wrap_front(f32);
+extern void disc_read_cancel(void);
+extern s32 gadget_is_ready(s32);
+extern void gadget_prefetch(s32);
 extern void func_00381BB8(s32);
 extern void func_00381C80(s32);
-extern s32 func_00393898(s32);
-extern void func_00398070(void);
-extern s32 func_00398088(void);
-extern void func_00398068(void);
+extern s32 remove_hud_item(s32);
+extern void quick_select_request_start_front(void);
+extern s32 quick_select_request_is_done_front(void);
+extern void quick_select_request_reset_front(void);
 extern void func_00398060(void);
-extern void func_00393F38(s32);
+extern void quick_select_fill_slots(s32);
 
-/* from rac2-decomp's InfoOf (func_0028BE00): an item's entry in the D_001DAA40 table */
-static __inline__ T_00394020 *info_00394020(s32 id) {
-    return &D_001DAA40[D_001425C0[id]];
+/* from rac2-decomp's InfoOf (func_0028BE00): an item's entry in the `weapon_table` table */
+static __inline__ WeaponTableRow *info_00394020(s32 id) {
+    return &weapon_table[item_weapon_rows[id]];
 }
 
 /* Updates the quick-select ring: reads the stick and d-pad to choose a slot, preloads the chosen
    weapon and, once the button is released, equips it and closes the widget. */
-void func_00394020(O_00394020 *ring) {
+void quick_select_ring_update(QuickSelectRing *ring) {
     s32 active;
     u8 *fade;
     u8 *fade_start;
@@ -132,67 +134,67 @@ void func_00394020(O_00394020 *ring) {
     }
     {
         s32 ok = 0;
-        if (D_00143950.bB6 == 0 || func_003E41A8() != 0 || D_00143950.bB6 == 0) {
+        if (display_is_50hz.bB6 == 0 || quick_select_pause_active() != 0 || display_is_50hz.bB6 == 0) {
             ok = 1;
         }
         active = ok;
     }
-    if (D_00143950.bB6 == 0) {
-        func_00398070();
-        if (func_00398088() == 0) {
+    if (display_is_50hz.bB6 == 0) {
+        quick_select_request_start_front();
+        if (quick_select_request_is_done_front() == 0) {
             active = 0;
         }
     }
     fade_start = ring->st;
-    if (active && D_001D5C78 != 0) {
-        void *p = (u8 *)D_001D5C78 + 0x21548;
-        func_003AEF00(p, func_003E41A8() ? D_001D5C98 : 2);
-        func_003E41C0();
+    if (active && hud_gui != 0) {
+        void *p = (u8 *)hud_gui + 0x21548;
+        weapon_panel_reset_wheel_front(p, quick_select_pause_active() ? D_001D5C98 : 2);
+        quick_select_pause_start_countdown_front();
     }
-    if (D_001D52FC->pressed & 0x10) {
-        if (D_001D52FC->pressed & func_003A3FB8(8, 0)) {
-            D_001D5D5C = 0xC;
+    if (hero_pad->pressed & 0x10) {
+        if (hero_pad->pressed & pad_button_for(8, 0)) {
+            quick_select_second_ring_timer = 0xC;
         }
-        func_00393F38(D_001D5D5C > 0);
-        if (D_001D5D58) {
-            D_001D5D58 = 0;
-            func_003A5748(0x15, 0, 0);
+        quick_select_fill_slots(quick_select_second_ring_timer > 0);
+        if (quick_select_committed) {
+            quick_select_committed = 0;
+            level_sound_play(0x15, 0, 0);
         }
     }
-    t = D_001D5D5C;
-    D_001D5D5C = (--t < 0) ? 0 : t;
+    t = quick_select_second_ring_timer;
+    quick_select_second_ring_timer = (--t < 0) ? 0 : t;
     ring->f7C = 0x96;
     ring->f6C = 0x18;
-    if (func_0038CEE0(D_001A745E) && D_00143950.bB6 == 0) {
-        D_001D52FC->f1CC = 2;
+    if (timer_tick_short(quick_select_input_delay) && display_is_50hz.bB6 == 0) {
+        hero_pad->f1CC = 2;
     }
-    stick_x = D_001D52FC->x;
-    stick_y = D_001D52FC->y;
+    stick_x = hero_pad->x;
+    stick_y = hero_pad->y;
     stick_length = sqrt_asm(stick_x * stick_x + stick_y * stick_y);
     if (stick_length != 0.0f) {
         stick_x /= stick_length;
         stick_y /= stick_length;
     }
-    stick_angle = func_0038D540(stick_x, stick_y);
+    stick_angle = fast_atan2(stick_x, stick_y);
     if ((ring->timer >> 24) == 0) {
-        if ((D_001D52FC->held & 0xF000) || stick_length < 0.5f || --ring->timer == -1) {
+        if ((hero_pad->held & 0xF000) || stick_length < 0.5f || --ring->timer == -1) {
             ring->sel = -1;
             ring->timer = 0x10000FF;
         }
     }
     nudge = 0;
     old_selection = ring->sel;
-    if ((ring->timer >> 24) == 1 && (D_001D52FC->pressed & 0x10) && active) {
-        Pad_00394020 *pad = D_001D52FC;
-        Row_00394020 *row;
+    if ((ring->timer >> 24) == 1 && (hero_pad->pressed & 0x10) && active) {
+        QuickSelectPad *pad = hero_pad;
+        QuickSelectSlot *row;
         if (0.9f < stick_length) {
-            f32 slot_count = (f32)D_001D9EE8;
+            f32 slot_count = (f32)ring_slot_count;
             f32 shifted_angle = stick_angle + 3.1415927f + 3.1415927f + 1.5707964f + 3.1415927f / slot_count;
             f32 slot_position = shifted_angle * (slot_count / 6.2831855f);
             f32 old_slot_angle = (f32)old_selection * 6.2831855f / slot_count - 3.1415927f;
-            if (old_selection == -1 || 0.58904862f < func_0038DF80(old_slot_angle, func_0038DEE0(stick_angle, 1.5707964f))) {
+            if (old_selection == -1 || 0.58904862f < angle_between(old_slot_angle, angle_sub(stick_angle, 1.5707964f))) {
                 s32 i = (s32)slot_position;
-                s32 slot = i % D_001D9EE8;
+                s32 slot = i % ring_slot_count;
                 if ((slot ^ 1) & 1) {
                     f32 fraction = slot_position - (f32)i;
                     if (0.8f < fraction) {
@@ -200,12 +202,12 @@ void func_00394020(O_00394020 *ring) {
                     } else if (fraction < 0.2f) {
                         slot--;
                     }
-                    slot = (slot + D_001D9EE8) % D_001D9EE8;
+                    slot = (slot + ring_slot_count) % ring_slot_count;
                 }
                 nudge = -1;
                 ring->sel = slot;
-                D_001D5D54 = func_0038DF28(shifted_angle - ((f32)slot * 0.7853982f + 0.3926991f));
-                if (0.0f < D_001D5D54) {
+                quick_select_stick_slot_offset = angle_wrap_front(shifted_angle - ((f32)slot * 0.7853982f + 0.3926991f));
+                if (0.0f < quick_select_stick_slot_offset) {
                     nudge = 1;
                 }
             }
@@ -213,29 +215,29 @@ void func_00394020(O_00394020 *ring) {
             if (pad->held & 0xF000) {
                 s32 wanted = old_selection;
                 s32 t;
-                if (D_001D52FC->held & 0x1000) {
-                    if (wanted == -1) t = D_001D5CF8[4]; else t = D_001D9EF0[D_001D5CAC][wanted].nb[2];
+                if (hero_pad->held & 0x1000) {
+                    if (wanted == -1) t = quick_select_nav_defaults[4]; else t = ring_slot_tables[quick_select_page][wanted].nb[2];
                     wanted = t;
                 }
-                if (D_001D52FC->held & 0x4000) {
-                    if (wanted == -1) t = D_001D5CF8[5]; else t = D_001D9EF0[D_001D5CAC][wanted].nb[3];
+                if (hero_pad->held & 0x4000) {
+                    if (wanted == -1) t = quick_select_nav_defaults[5]; else t = ring_slot_tables[quick_select_page][wanted].nb[3];
                     wanted = t;
                 }
-                if (D_001D52FC->held & 0x8000) {
-                    if (wanted == -1) t = D_001D5CF8[2]; else t = D_001D9EF0[D_001D5CAC][wanted].nb[0];
+                if (hero_pad->held & 0x8000) {
+                    if (wanted == -1) t = quick_select_nav_defaults[2]; else t = ring_slot_tables[quick_select_page][wanted].nb[0];
                     wanted = t;
                 }
-                if (D_001D52FC->held & 0x2000) {
-                    if (wanted == -1) t = D_001D5CF8[3]; else t = D_001D9EF0[D_001D5CAC][wanted].nb[1];
+                if (hero_pad->held & 0x2000) {
+                    if (wanted == -1) t = quick_select_nav_defaults[3]; else t = ring_slot_tables[quick_select_page][wanted].nb[1];
                     wanted = t;
                 }
                 ring->sel = wanted;
             }
         }
-        row = D_001D9EF0[D_001D5CAC];
+        row = ring_slot_tables[quick_select_page];
         current = ring->sel;
         if (row[current].f0 == 0 && nudge != 0) {
-            t = (current + nudge) % D_001D9EE8;
+            t = (current + nudge) % ring_slot_count;
             if (row[t].f0 != 0) {
                 ring->sel = t;
             }
@@ -243,55 +245,55 @@ void func_00394020(O_00394020 *ring) {
     }
     fade = ring->st;
     if (ring->sel != old_selection) {
-        func_003A2958();
+        disc_read_cancel();
         fade[1] = 0;
-        func_003A5748(3, 0, 0);
+        level_sound_play(3, 0, 0);
     } else if (fade[1] < 8) {
         fade[1]++;
     }
-    if (ring->sel >= 0 && func_0039AFE8(info_00394020(D_001D9EF0[D_001D5CAC][ring->sel].id)->f10) == 0) {
-        func_0039AE18(info_00394020(D_001D9EF0[D_001D5CAC][ring->sel].id)->f10);
+    if (ring->sel >= 0 && gadget_is_ready(info_00394020(ring_slot_tables[quick_select_page][ring->sel].id)->f10) == 0) {
+        gadget_prefetch(info_00394020(ring_slot_tables[quick_select_page][ring->sel].id)->f10);
     } else {
-        if (!(D_001D52FC->pressed & 0x10) && D_001CCFD4[0] == 0) {
+        if (!(hero_pad->pressed & 0x10) && disc_read_state[0] == 0) {
             if (fade[0] == 0 || --fade[0] == 0) {
-                if (ring->sel >= 0 && D_001D9EF0[D_001D5CAC][ring->sel].id != 0) {
-                    if (D_001D5D58 == 0) {
-                        func_003A5748(4, 0, 0);
+                if (ring->sel >= 0 && ring_slot_tables[quick_select_page][ring->sel].id != 0) {
+                    if (quick_select_committed == 0) {
+                        level_sound_play(4, 0, 0);
                     }
-                    id = D_001D9EF0[D_001D5CAC][ring->sel].id;
-                    D_001D5D5C = 0;
+                    id = ring_slot_tables[quick_select_page][ring->sel].id;
+                    quick_select_second_ring_timer = 0;
                     switch (id) {
                     case 0x24:
-                        D_00143950.bA4 = 0;
+                        display_is_50hz.bA4 = 0;
                         func_00381BB8(0);
                         break;
                     case 0x25:
-                        D_00143950.bA4 = 2;
+                        display_is_50hz.bA4 = 2;
                         func_00381BB8(2);
                         break;
                     case 0x26:
-                        D_00143950.bA4 = 1;
+                        display_is_50hz.bA4 = 1;
                         func_00381BB8(1);
                         break;
                     default: {
-                        T_00394020 *t;
+                        WeaponTableRow *t;
                         u32 v;
-                        if (D_001A4BE0.f1228 != id) {
-                            if (D_001A7C10.fF0 < 0xFFFF) {
-                                D_001A7C10.fF0++;
+                        if (hero.f1228 != id) {
+                            if (usage_records.fF0 < 0xFFFF) {
+                                usage_records.fF0++;
                             }
                         }
-                        v = (D_001D4C38 * 5 + 2) / 6;
-                        if (D_001A7C10.fF4 < v) {
-                            D_001A7C10.fF4 = v;
+                        v = (play_time_ticks * 5 + 2) / 6;
+                        if (usage_records.fF4 < v) {
+                            usage_records.fF4 = v;
                         }
-                        D_001A7C10.fF8 = D_001A7C10.fF8 | (1 << D_001D545C) | 0x80000000;
-                        D_001A4BE0.f25F8 = id;
+                        usage_records.fF8 = usage_records.fF8 | (1 << level_current) | 0x80000000;
+                        hero.f25F8 = id;
                         func_00381C80(id);
                         t = info_00394020(id);
                         if (t->f84 != 0) {
-                            if (t->f8A < D_001427F0[id]) {
-                                D_001427F0[id] = t->f8A;
+                            if (t->f8A < item_ammo[id]) {
+                                item_ammo[id] = t->f8A;
                             }
                         }
                         break;
@@ -299,23 +301,23 @@ void func_00394020(O_00394020 *ring) {
                     }
                 }
             }
-            if (D_00143950.bB6 != 0) {
-                func_003E4178();
+            if (display_is_50hz.bB6 != 0) {
+                quick_select_pause_close();
             } else {
-                func_00398068();
+                quick_select_request_reset_front();
                 func_00398060();
             }
-            D_001D5D58 = 1;
+            quick_select_committed = 1;
         } else if (fade[0] < 8) {
             fade[0]++;
         }
     }
     if (fade_start[0] == 0) {
-        D_001D9F30 = ring->sel;
-        D_001D9F2C = ring->timer;
-        func_00393898(ring->f64);
+        ring_closed_selection = ring->sel;
+        ring_closed_timer = ring->timer;
+        remove_hud_item(ring->f64);
         ring->f6C = -6;
-        D_001D9F28 = D_001D9BC8;
+        ring_closed_frame = frame_counter_total;
     }
 }
 /* localdecomp:end func_00394020 */

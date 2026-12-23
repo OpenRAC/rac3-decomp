@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/variants/levels/39_multiplayer_menu/moby/d2i_asn1_object.h"
 
 /* localdecomp:start func_L39_004F9870 */
 typedef struct {
@@ -8,21 +10,21 @@ typedef struct {
     s32 fC;
     void *f10;
     s32 f14;
-} S_004F9870;
+} Asn1Object;
 
-extern void *func_L39_004F9A20(void);
-extern void func_L39_004F9A88(S_004F9870 *);
-extern s32 func_L39_004F9E08(u8 **, long *, s32 *, s32 *, long);
-extern void func_L39_004BEF28(void *);
-extern void *func_L39_004BEED8(s32);
-extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void *func_11D380(void *, void *, s32);
+extern void *ASN1_OBJECT_new(void);
+extern void ASN1_OBJECT_free(Asn1Object *);
+extern s32 ASN1_get_object(u8 **, long *, s32 *, s32 *, long);
+extern void CRYPTO_free(void *);
+extern void *CRYPTO_malloc(s32);
+extern void ERR_put_error(s32, s32, s32, s32, s32);
+extern void *mp_memcpy(void *, void *, s32);
 
 /* OpenSSL's d2i_ASN1_OBJECT */
 /* d2i_ASN1_OBJECT: Decodes a DER OBJECT IDENTIFIER: checks the header and the tag 6, then copies the content into the object (a new one when a is empty or not heap allocated).
  * Parameters: a an optional in/out object, pp the in/out read pointer, length the bytes available. Returns the object, or 0 on error (reasons 0x65, 0x72 wrong tag, 0x21 out of memory). */
-S_004F9870 *func_L39_004F9870(S_004F9870 **a, u8 **pp, long length) {
-    S_004F9870 *ret = 0;
+Asn1Object *d2i_ASN1_OBJECT(Asn1Object **a, u8 **pp, long length) {
+    Asn1Object *ret = 0;
     u8 *p;
     u8 *data;
     u8 *buf;
@@ -31,13 +33,13 @@ S_004F9870 *func_L39_004F9870(S_004F9870 **a, u8 **pp, long length) {
     s32 i = 0;
 
     if (a == 0 || *a == 0 || !((*a)->f14 & 1)) {
-        if ((ret = func_L39_004F9A20()) == 0)
+        if ((ret = ASN1_OBJECT_new()) == 0)
             return 0;
     } else {
         ret = *a;
     }
     p = *pp;
-    inf = func_L39_004F9E08(&p, &len, &tag, &xclass, length);
+    inf = ASN1_get_object(&p, &len, &tag, &xclass, length);
     if (inf & 0x80) {
         i = 0x65;
         goto err;
@@ -53,8 +55,8 @@ S_004F9870 *func_L39_004F9870(S_004F9870 **a, u8 **pp, long length) {
     data = ret->f10;
     if (data == 0 || ret->fC < len) {
         if (data != 0)
-            func_L39_004BEF28(data);
-        buf = func_L39_004BEED8(len);
+            CRYPTO_free(data);
+        buf = CRYPTO_malloc(len);
         ret->f10 = buf;
         ret->f14 |= 8;
         if (buf == 0) {
@@ -63,7 +65,7 @@ S_004F9870 *func_L39_004F9870(S_004F9870 **a, u8 **pp, long length) {
         }
         data = buf;
     }
-    func_11D380(data, p, len);
+    mp_memcpy(data, p, len);
     ret->fC = len;
     ret->f0 = 0;
     ret->f4 = 0;
@@ -73,9 +75,9 @@ S_004F9870 *func_L39_004F9870(S_004F9870 **a, u8 **pp, long length) {
     *pp = p;
     return ret;
 err:
-    func_L39_004BC6C8(0xD, 0x81, i, 0, 0);
+    ERR_put_error(0xD, 0x81, i, 0, 0);
     if (ret != 0 && (a == 0 || *a != ret))
-        func_L39_004F9A88(ret);
+        ASN1_OBJECT_free(ret);
     return 0;
 }
 /* localdecomp:end func_L39_004F9870 */

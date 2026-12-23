@@ -1,43 +1,45 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006D8B88 (src/levels/39_multiplayer_menu/L39_006D5208.c) */
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 s32 func_001962E8(void);
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 s32 func_001962E8(void);
 s32 func_001962E8(void);
 s32 func_001962E8(void);
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 s32 func_001962E8(void);
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 s32 func_001962E8(void);
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 s32 func_001962E8(void);
 extern s32 func_001962E8(void);
 
 /* localdecomp:start func_L39_006D6030 */
-typedef struct G_006D8B88 {
+typedef struct UpdateNetwork {
     u8 pad0[0x2D8];
     s32 f2D8;
     s32 f2DC;
     u8 pad2E0[4];
     u8 f2E4;
-} G_006D8B88;
-extern u8 D_001A5E50[];
+} UpdateNetwork;
+extern u8 mp_network_state_us[];
 s32 func_001962E8(void);
 s32 func_0019B8E8(void);
 s32 func_0019B708(void);
-s32 func_L39_006DB790(void *);
-s32 func_L39_006CAF58(void *);
-s32 func_L39_006CDE18(void *);
-s32 func_L39_006D3550(u8 *);
-s32 func_L39_006D3F28(void *);
-s32 func_L39_006D4CE0(u8 *);
-s32 func_L39_006D3248(void *);
-s32 func_L39_006D2410(void *);
-s32 func_L39_006D7E00(void *);
+s32 mp_news_retry(void *);
+s32 mp_buddies_retry(void *);
+s32 mp_clan_retry_lists(void *);
+s32 mp_ignore_retry(u8 *);
+s32 mp_ladder_retry(void *);
+s32 mp_cities_retry(u8 *);
+s32 mp_game_list_poll(void *);
+s32 mp_game_poll(void *);
+s32 mp_channel_poll(void *);
 
-typedef struct S_006D8B88 {
+typedef struct UpdateLobby {
     u8 pad0[0x10];
     s32 f10;
     s32 f14;
@@ -59,16 +61,16 @@ typedef struct S_006D8B88 {
     u8 pad7C[0x80 - 0x7C];
     s32 f80;
     s32 f84;
-} S_006D8B88;
+} UpdateLobby;
 
 /* Updates a menu object: returns 0 if a global flag is clear; if an error or a 0x3C-frame hold
  * occurs sets its status to 8 and returns 0; updates its child widgets and returns the result of
  * the last child check. */
-s32 func_L39_006D6030(S_006D8B88 *arg0)
+s32 mp_lobby_update_us(UpdateLobby *arg0)
 {
     s32 r;
     r = 1;
-    if (((G_006D8B88 *)D_001A5E50)->f2E4 == 0) {
+    if (((UpdateNetwork *)mp_network_state_us)->f2E4 == 0) {
         return 0;
     }
     if (func_001962E8() != 0) {
@@ -78,7 +80,7 @@ s32 func_L39_006D6030(S_006D8B88 *arg0)
         }
         r = 0;
     }
-    if (((G_006D8B88 *)D_001A5E50)->f2DC != 0) {
+    if (((UpdateNetwork *)mp_network_state_us)->f2DC != 0) {
         arg0->f80++;
     } else {
         arg0->f80 = 0;
@@ -91,7 +93,7 @@ s32 func_L39_006D6030(S_006D8B88 *arg0)
         r = 0;
     }
     if (func_0019B8E8() != 0) {
-        if (((G_006D8B88 *)D_001A5E50)->f2D8 != 0) {
+        if (((UpdateNetwork *)mp_network_state_us)->f2D8 != 0) {
             arg0->f84++;
         } else {
             arg0->f84 = 0;
@@ -105,33 +107,33 @@ s32 func_L39_006D6030(S_006D8B88 *arg0)
         }
     }
     if (arg0->f54 != 0) {
-        func_L39_006DB790(arg0->f54);
+        mp_news_retry(arg0->f54);
     }
     if (arg0->f34 != 0) {
-        func_L39_006CAF58(arg0->f34);
+        mp_buddies_retry(arg0->f34);
     }
     if (arg0->f38 != 0) {
-        func_L39_006CDE18(arg0->f38);
+        mp_clan_retry_lists(arg0->f38);
     }
     if (arg0->f40 != 0) {
-        func_L39_006D3550(arg0->f40);
+        mp_ignore_retry(arg0->f40);
     }
     if (arg0->f44 != 0) {
-        func_L39_006D3F28(arg0->f44);
+        mp_ladder_retry(arg0->f44);
     }
     if (arg0->f78 != 0) {
-        func_L39_006D4CE0(arg0->f78);
+        mp_cities_retry(arg0->f78);
     }
     if (r != 0) {
         if (arg0->f74) {
-            r = func_L39_006D3248(arg0->f70);
+            r = mp_game_list_poll(arg0->f70);
         }
         if (r != 0) {
             if (arg0->f3C != 0 && ~func_0019B708() != 0) {
-                r = func_L39_006D2410(arg0->f3C);
+                r = mp_game_poll(arg0->f3C);
             }
             if (r != 0 && arg0->f4C != 0) {
-                r = func_L39_006D7E00(arg0->f4C);
+                r = mp_channel_poll(arg0->f4C);
             }
         }
     }

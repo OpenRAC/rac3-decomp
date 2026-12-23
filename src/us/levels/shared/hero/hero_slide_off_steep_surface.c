@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004EF268 (src/levels/shared/L01_004E8EE0.c). */
 #include "common.h"
 typedef int u128_t __attribute__((mode(TI)));
@@ -5,61 +6,61 @@ typedef union {
     u128_t q;
     f32 f[4];
 } Vec4;
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 #include "vu0.h"
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 #include "vu0.h"
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 
 /* localdecomp:start func_L01_004EB490 */
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-void func_L01_004EB490(void) {
+extern u8 hero_us[];
+void hero_slide_off_steep_surface(void) {
     extern f32 func_003887A0(void *);
     extern f32 func_00388A28(f32, f32);
     extern void func_0012FE98(void *, void *);
     extern void func_003886E8(void *, void *, f32);
     Vec4 v;
-    u8 *h = D_001A4BE0;
+    u8 *h = hero_us;
     f32 dot;
     if (*(s16 *)(h + 0x36E) != 0 &&
         *(f32 *)(h + 0x33C) < 0.15f &&

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L01_00463A70 (src/levels/shared/L01_00463538.c): the colour, alpha, size and
@@ -14,13 +16,13 @@ typedef struct {
     s32 flags;
     f32 sizeMin, sizeMax;
     u8 *owner;
-} Cfg_00463A70;
+} ParticleMotionConfig;
 typedef struct {
     f32 velocity[3];
-    Cfg_00463A70 *config;
+    ParticleMotionConfig *config;
     f32 alpha, spin;
     u8 frac[3], dir;
-} Motion_00463A70;
+} ConfiguredMotion;
 typedef struct {
     u8 type[4];
     s32 color;
@@ -28,20 +30,20 @@ typedef struct {
     s16 life;
     f32 size;
     f32 pos[4];
-    Motion_00463A70 m;
-} Part_00463A70;
-extern u8 D_L01_001EAA80[];
+    ConfiguredMotion m;
+} ConfiguredParticle;
+extern u8 coll_result_us[];
 
 /* Effect particle step: move (bouncing off the collision when the config asks), cycle the colour and alpha
  * between their limits, grow and spin. Each colour channel is a 16-bit fraction: the high byte lives in the
  * packed colour, the low byte in frac[], so red is scaled up by 256 and blue down by 256 to line up. */
-void func_L01_004605C0(Part_00463A70 *p) {
+void particle_configured_update_us(ConfiguredParticle *p) {
     extern s32 fe_func_003D3CB0(void *, void *, s32, void *, s32);
-    extern void func_L01_00445DF8(void *, void *, void *, f32);
+    extern void vec_remove_axis_component(void *, void *, void *, f32);
     extern void fe_func_0038CF68(void *, void *, f32);
     extern void fe_func_0038D328(void *, void *);
     extern void fe_func_0038D028(void *, void *, void *);
-    extern void func_L01_0040C188(void *, void *, f32);
+    extern void clamp_vector_length(void *, void *, f32);
     extern s32 fe_func_0038CB00(u8 *);
     extern void fe_func_003CD250(u8 *);
     f32 pos[4];
@@ -49,8 +51,8 @@ void func_L01_004605C0(Part_00463A70 *p) {
     f32 tmp[4];
     f32 off[4];
     f32 mat[16];
-    Motion_00463A70 *v = &p->m;
-    Cfg_00463A70 *cfg = v->config;
+    ConfiguredMotion *v = &p->m;
+    ParticleMotionConfig *cfg = v->config;
     f32 r, g, b, k, a;
 
     pos[0] = p->pos[0] + v->velocity[0];
@@ -61,12 +63,12 @@ void func_L01_004605C0(Part_00463A70 *p) {
         tmp[0] = v->velocity[0];
         tmp[1] = v->velocity[1];
         tmp[2] = v->velocity[2];
-        func_L01_00445DF8(hit, tmp, D_L01_001EAA80 + 0x40, cfg->bounce);
+        vec_remove_axis_component(hit, tmp, coll_result_us + 0x40, cfg->bounce);
         v->velocity[0] = hit[0];
         v->velocity[1] = hit[1];
         v->velocity[2] = hit[2];
-        fe_func_0038CF68(off, D_L01_001EAA80 + 0x40, 0.055f);
-        vec_add_ab(p->pos, D_L01_001EAA80 + 0x20, off);
+        fe_func_0038CF68(off, coll_result_us + 0x40, 0.055f);
+        vec_add_ab(p->pos, coll_result_us + 0x20, off);
     } else {
         *(vu0_q *)p->pos = *(vu0_q *)pos;
     }
@@ -152,7 +154,7 @@ void func_L01_004605C0(Part_00463A70 *p) {
             *(vu0_q *)hit = *(vu0_q *)cfg;
         }
         vec_add_ab(pos, pos, hit);
-        func_L01_0040C188(pos, pos, cfg->damping);
+        clamp_vector_length(pos, pos, cfg->damping);
         v->velocity[0] = pos[0];
         v->velocity[1] = pos[1];
         v->velocity[2] = pos[2];

@@ -288,7 +288,7 @@ def layout(root, table, reverse=False, dry_run=False, check_only=False):
                     "include/**/*.h", ".github/**/*.md"):
         for path in root.glob(pattern):
             rel = path.relative_to(root).as_posix()
-            if rel in (LAYOUT, "config/unit_aliases.tsv", "config/type_names.tsv"):
+            if rel in (LAYOUT, "config/unit_aliases.tsv"):
                 continue
             text = path.read_text()
             updated = REF.sub(lambda m: moves.get(m[0], m[0]), text)

@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00559A38: 60 Hz floats 1/30, 0.05, 7/60 for PAL's 0.04, 0.06, 0.14. */
 /* localdecomp:start func_L39_00558FC0 */
 extern f32 func_00388800(u8 *, u8 *);
 extern void func_00388830(u8 *, u8 *, f32);
-extern void func_L39_00558F08(u8 *);
+extern void squad_jitter_offsets(u8 *);
 #include "vu0.h"
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00559A38;
-typedef struct VD_00559A38 {
+typedef struct SquadLeaderBotVars {
     u8 pad0[0x254];
     u16 state;
     u8 pad256[0x2E0 - 0x256];
@@ -17,8 +19,8 @@ typedef struct VD_00559A38 {
     s32 valid;
     u8 pad358[0x3A0 - 0x358];
     V_00559A38 aim;
-} VD_00559A38;
-typedef struct VF_00559A38 {
+} SquadLeaderBotVars;
+typedef struct SquadRangerBotVars {
     u8 pad0[0x264];
     u16 state;
     u8 pad266[0x2D3 - 0x266];
@@ -35,8 +37,8 @@ typedef struct VF_00559A38 {
     s32 init;
     u8 pad378[0x3A0 - 0x378];
     u8 x3A0[0x10];
-} VF_00559A38;
-typedef struct M_00559A38 {
+} SquadRangerBotVars;
+typedef struct SquadMemberMoby {
     u8 pad0[0x10];
     V_00559A38 pos;
     u8 pad20[0x48];
@@ -47,13 +49,13 @@ typedef struct M_00559A38 {
     s16 hAA;
     u8 padAC[0x4C];
     f32 fF8;
-} M_00559A38;
-typedef struct G_00559A38 {
+} SquadMemberMoby;
+typedef struct SquadControllerVars {
     s32 count;
     u8 pad4[4];
     u8 *player;
     u8 padC[4];
-    M_00559A38 *mobys[0x18];
+    SquadMemberMoby *mobys[0x18];
     s32 state;
     u8 pad74[4];
     s32 x78;
@@ -63,44 +65,44 @@ typedef struct G_00559A38 {
     V_00559A38 offs[5];
     u8 pad130[0x14];
     f32 *x144;
-} G_00559A38;
+} SquadControllerVars;
 
-extern f32 D_L39_0024B4B4 __attribute__((section(".sdata")));
+extern f32 squad_anchor_leash_distance_us __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B4B4, 4");
-extern f32 D_L39_0024B4B0 __attribute__((section(".sdata")));
+extern f32 squad_hold_radius_us __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B4B0, 4");
-extern f32 D_L39_0024B4B8 __attribute__((section(".sdata")));
+extern f32 squad_bot_hover_jitter_min_us __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B4B8, 4");
-extern f32 D_L39_0024B4BC __attribute__((section(".sdata")));
+extern f32 squad_bot_hover_jitter_max_us __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B4BC, 4");
-extern f32 D_L39_0024B40C __attribute__((section(".sdata")));
+extern f32 squad_bot_hover_height_us __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B40C, 4");
-extern f32 D_L39_0024B4AC __attribute__((section(".sdata")));
+extern f32 squad_cramped_line_spacing_us __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B4AC, 4");
-extern f32 D_L39_0024B408 __attribute__((section(".sdata")));
+extern f32 squad_formation_radius_us __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B408, 4");
 __asm__(".extern D_L39_0024B420, 4");
-extern f32 D_L39_0024B420[] __attribute__((section(".sdata")));
+extern f32 squad_bot_formation_angles_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B440_00558FC0, 4");
 extern f32 D_L39_0024B440_00558FC0[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B460_00558FC0, 4");
 extern f32 D_L39_0024B460_00558FC0[] __attribute__((section(".sdata")));
-extern f32 *D_L39_0024B404 __attribute__((section(".sdata")));
+extern f32 *squad_distance_table_us __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B404, 4");
-extern f32 D_L39_0024B3D8[];
-extern s32 D_L39_002412AC;
+extern f32 squad_distance_table_aligned_us[];
+extern s32 frame_count_mp_us;
 
-/* Spreads a 0x109D moby around the target's aim point when k (func_L39_00558CC8) is
+/* Spreads a 0x109D moby around the target's aim point when k (`squad_check_cramped`) is
    set; pt0/pt50/pt60 are the caller's work vectors. Retail needs k to reach these two
    tests as a copy (the inline parameter): the first thread_jumps then does not thread
    the caller's `k == 0` jump past them and cse1 keeps the test on the k == 0 path
    (k9 a1/b5). Written in place: 406 rows; in place with a block-local copy of k for
    the two tests it matches too. LESSONS "Static inline helpers and hoisting"
    (func_L01_00348A98: a helper whose parameter copy is retail's move). */
-static inline void spread_00559A38(G_00559A38 *v, M_00559A38 *m, VD_00559A38 *mv, VD_00559A38 *d8C, s32 i, s32 k, V_00559A38 *pt0, V_00559A38 *pt50, V_00559A38 *pt60) {
+static inline void spread_00559A38(SquadControllerVars *v, SquadMemberMoby *m, SquadLeaderBotVars *mv, SquadLeaderBotVars *d8C, s32 i, s32 k, V_00559A38 *pt0, V_00559A38 *pt50, V_00559A38 *pt60) {
     extern f32 func_00388A28(f32, f32);
     if (k != 0) {
-        func_00388830((u8 *)pt0, (u8 *)pt0, (f32)i * D_L39_0024B4AC + func_00388800((u8 *)&d8C->aim, (u8 *)&v->base));
+        func_00388830((u8 *)pt0, (u8 *)pt0, (f32)i * squad_cramped_line_spacing_us + func_00388800((u8 *)&d8C->aim, (u8 *)&v->base));
         vec_add_ab(&mv->tgt, pt0, &v->base);
         mv->tgt.z = v->f7C;
         *pt50 = m->pos;
@@ -129,7 +131,7 @@ static inline void spread_00559A38(G_00559A38 *v, M_00559A38 *m, VD_00559A38 *mv
    A local vector in place of t takes a stack slot of its own (94 rows, offsets):
    the caller's vector is reused as scratch, as func_L01_0038BB10 reuses its hit
    record (LESSONS, "A struct reused as scratch space"). */
-static inline void steer_00559A38(f32 g, f32 *heading, V_00559A38 *tgt, M_00559A38 *m, V_00559A38 *t) {
+static inline void steer_00559A38(f32 g, f32 *heading, V_00559A38 *tgt, SquadMemberMoby *m, V_00559A38 *t) {
     extern f32 func_00389380(f32, f32);
     extern f32 func_00388960(f32);
     extern f32 func_00388978(f32);
@@ -143,27 +145,27 @@ static inline void steer_00559A38(f32 g, f32 *heading, V_00559A38 *tgt, M_00559A
     }
 }
 
-void func_L39_00558FC0(u8 *obj) {
-    extern void func_L39_00558C38(u8 *);
-    extern void func_L39_00669B68(s32);
-    extern void func_L39_00558980(u8 *);
-    extern void func_L39_005585A0(u8 *);
-    extern M_00559A38 *func_L39_00557F78(u8 *, s32);
-    extern void func_L39_00558750(M_00559A38 *, u8 *);
-    extern void func_L39_005587F0(M_00559A38 *, u8 *, s32);
-    extern s32 func_L39_005583F0(u8 *);
-    extern s32 func_L39_00558CC8(u8 *);
-    extern s32 func_L39_00558340(u8 *, M_00559A38 *, V_00559A38 *);
-    extern s32 func_L39_00558308(V_00559A38 *, V_00559A38 *);
-    extern f32 func_L39_00557FE0(f32, M_00559A38 *, u8 *, u8 *);
-    extern void func_L39_00558228(M_00559A38 *, u8 *, u8 *);
-    extern void func_L39_005576A0(u8 *);
-    extern f32 func_L39_005B2510(f32, f32);
+void squad_controller_update(u8 *obj) {
+    extern void squad_tick_timed_flag_us(u8 *);
+    extern void net_msg_send_destroy_us(s32);
+    extern void squad_follow_moving_hero(u8 *);
+    extern void squad_update_ground_height(u8 *);
+    extern SquadMemberMoby *squad_find_leader(u8 *, s32);
+    extern void squad_place_ranger_home(SquadMemberMoby *, u8 *);
+    extern void squad_place_leader_aim(SquadMemberMoby *, u8 *, s32);
+    extern s32 squad_check_hero_climbed(u8 *);
+    extern s32 squad_check_cramped(u8 *);
+    extern s32 squad_bot_near_hero(u8 *, SquadMemberMoby *, V_00559A38 *);
+    extern s32 vec_opposed_sign(V_00559A38 *, V_00559A38 *);
+    extern f32 squad_bot_avoidance_turn(f32, SquadMemberMoby *, u8 *, u8 *);
+    extern void squad_bot_gather_obstacles(SquadMemberMoby *, u8 *, u8 *);
+    extern void squad_steer_apart(u8 *);
+    extern f32 rand_range_mp_us(f32, f32);
     extern f32 func_00388A28(f32, f32);
     extern f32 func_00389380(f32, f32);
     extern f32 func_00388960(f32);
     extern f32 func_00388978(f32);
-    G_00559A38 *v = *(G_00559A38 **)(obj + 0x68);
+    SquadControllerVars *v = *(SquadControllerVars **)(obj + 0x68);
     V_00559A38 t0;
     V_00559A38 t10;
     V_00559A38 t20;
@@ -172,23 +174,23 @@ void func_L39_00558FC0(u8 *obj) {
     V_00559A38 t50;
     V_00559A38 t60;
     V_00559A38 t70;
-    M_00559A38 *m1;
-    M_00559A38 *m2;
-    VF_00559A38 *d88;
-    VD_00559A38 *d8C;
-    M_00559A38 *target;
-    M_00559A38 *m;
-    VD_00559A38 *mv;
+    SquadMemberMoby *m1;
+    SquadMemberMoby *m2;
+    SquadRangerBotVars *d88;
+    SquadLeaderBotVars *d8C;
+    SquadMemberMoby *target;
+    SquadMemberMoby *m;
+    SquadLeaderBotVars *mv;
     s32 k;
     s32 i;
     s32 j;
 
-    func_L39_00558C38(obj);
+    squad_tick_timed_flag_us(obj);
     if (v->player == 0 || *(u8 **)(v->player + 0x2558) == 0) {
         for (j = 0; j < v->count; j++) {
             u8 *e = v->mobys[j]->x90;
             if (e[0x31] == 1) {
-                func_L39_00669B68(*(s32 *)e);
+                net_msg_send_destroy_us(*(s32 *)e);
             }
         }
         v->count = 0;
@@ -196,25 +198,25 @@ void func_L39_00558FC0(u8 *obj) {
     }
     if (*(f32 *)(v->player + 0x1A4) < 0.033333335f || v->state == 1) {
         if (v->state == 0) {
-            v->base = (*(M_00559A38 **)(v->player + 0x2524))->pos;
+            v->base = (*(SquadMemberMoby **)(v->player + 0x2524))->pos;
             v->state = 1;
         }
-        if (D_L39_0024B4B4 < func_00388800((u8 *)&v->base, (u8 *)&(*(M_00559A38 **)(v->player + 0x2524))->pos)) {
+        if (squad_anchor_leash_distance_us < func_00388800((u8 *)&v->base, (u8 *)&(*(SquadMemberMoby **)(v->player + 0x2524))->pos)) {
             v->state = 0;
         }
     } else {
         v->state = 0;
-        func_L39_00558980(obj);
+        squad_follow_moving_hero(obj);
     }
-    func_L39_005585A0(obj);
+    squad_update_ground_height(obj);
     if (v->count > 0) {
         v->player[0x1A11] = 1;
     } else {
         v->player[0x1A11] = 0;
     }
-    func_L39_00558F08(obj);
-    m1 = func_L39_00557F78(obj, 0x109F);
-    m2 = func_L39_00557F78(obj, 0x109D);
+    squad_jitter_offsets(obj);
+    m1 = squad_find_leader(obj, 0x109F);
+    m2 = squad_find_leader(obj, 0x109D);
     if (m1 == 0 && m2 == 0) {
         return;
     }
@@ -232,20 +234,20 @@ void func_L39_00558FC0(u8 *obj) {
         target = m2;
     }
     if (m1 != 0) {
-        func_L39_00558750(m1, obj);
+        squad_place_ranger_home(m1, obj);
     }
     if (m2 != 0) {
-        func_L39_005587F0(m2, obj, 0);
+        squad_place_leader_aim(m2, obj, 0);
     }
     if (v->x144 == 0) {
-        v->x144 = D_L39_0024B3D8;
+        v->x144 = squad_distance_table_aligned_us;
     }
-    D_L39_0024B404 = v->x144;
-    if (func_L39_005583F0(obj) != 0) {
+    squad_distance_table_us = v->x144;
+    if (squad_check_hero_climbed(obj) != 0) {
         for (i = 0; i < v->count; i++) {
             m = v->mobys[i];
             if (m->hAA == 0x109F) {
-                ((VF_00559A38 *)m->vars)->flag = 1;
+                ((SquadRangerBotVars *)m->vars)->flag = 1;
             }
         }
     }
@@ -254,13 +256,13 @@ void func_L39_00558FC0(u8 *obj) {
             if (v->mobys[i]->hAA != 0x109D) {
                 break;
             }
-            if (D_L39_0024B4B0 < func_00388800((u8 *)&v->mobys[i]->pos, *(u8 **)(v->player + 0x2558) + 0x180)) {
+            if (squad_hold_radius_us < func_00388800((u8 *)&v->mobys[i]->pos, *(u8 **)(v->player + 0x2558) + 0x180)) {
                 break;
             }
         }
         if (i == v->count) {
             for (i = 0; i < v->count; i++) {
-                VD_00559A38 *e;
+                SquadLeaderBotVars *e;
                 if (v->mobys[i]->hAA != 0x109D) {
                     break;
                 }
@@ -273,7 +275,7 @@ void func_L39_00558FC0(u8 *obj) {
             return;
         }
     }
-    k = func_L39_00558CC8(obj);
+    k = squad_check_cramped(obj);
     for (i = 0; i < v->count; i++) {
         m = v->mobys[i];
         if (m->hAA == 0x109D) {
@@ -292,11 +294,11 @@ void func_L39_00558FC0(u8 *obj) {
                 }
                 d8C->heading = func_00388A28(t30.x - t20.x, t30.y - t20.y);
                 if (v->player == 0 || *(s16 *)(v->player + 0x2D8) == 0) {
-                    mv->tgt.z = v->f7C + D_L39_0024B40C + func_L39_005B2510(D_L39_0024B4B8, D_L39_0024B4BC);
+                    mv->tgt.z = v->f7C + squad_bot_hover_height_us + rand_range_mp_us(squad_bot_hover_jitter_min_us, squad_bot_hover_jitter_max_us);
                 } else {
                     mv->tgt.z = v->f7C;
                     t40 = *(V_00559A38 *)(v->player + 0x250);
-                    func_00388830((u8 *)&t40, (u8 *)&t40, -(D_L39_0024B40C + func_L39_005B2510(D_L39_0024B4B8, D_L39_0024B4BC)));
+                    func_00388830((u8 *)&t40, (u8 *)&t40, -(squad_bot_hover_height_us + rand_range_mp_us(squad_bot_hover_jitter_min_us, squad_bot_hover_jitter_max_us)));
                     vec_add_ab(&mv->tgt, &mv->tgt, &t40);
                 }
                 if (mv->valid == 0) {
@@ -321,7 +323,7 @@ void func_L39_00558FC0(u8 *obj) {
                 mv = 0;
                 continue;
             }
-            if (func_L39_00558340(v->player, m, &t20) != 0) {
+            if (squad_bot_near_hero(v->player, m, &t20) != 0) {
                 mv->heading = func_00388A28(t20.x - m->pos.x, t20.y - m->pos.y);
                 mv->valid = 1;
                 continue;
@@ -334,8 +336,8 @@ void func_L39_00558FC0(u8 *obj) {
 
                 vec_sub_ab(&t0, &d8C->aim, &v->base);
                 f = 1.0f;
-                ang = func_00389380(func_00388A28(t0.x, t0.y), D_L39_0024B420[i] * 0.017453292f);
-                tab = D_L39_0024B404[i];
+                ang = func_00389380(func_00388A28(t0.x, t0.y), squad_bot_formation_angles_us[i] * 0.017453292f);
+                tab = squad_distance_table_us[i];
                 do {
                     r = f * tab;
                     t10.x = func_00388960(ang) * r;
@@ -347,12 +349,12 @@ void func_L39_00558FC0(u8 *obj) {
                     vec_sub_ab(&t60, &mv->tgt, &m->pos);
                     t50 = t60;
                     t30 = t60;
-                    vec_sub_ab(&t60, &(*(M_00559A38 **)(v->player + 0x2524))->pos, &v->base);
+                    vec_sub_ab(&t60, &(*(SquadMemberMoby **)(v->player + 0x2524))->pos, &v->base);
                     t40 = t60;
                     t50 = t60;
                     t40.z = 0.0f;
                     if (1.0f <= f) {
-                        if (func_L39_00558308(&t30, &t40) == 1) {
+                        if (vec_opposed_sign(&t30, &t40) == 1) {
                             if (func_00388800((u8 *)&m->pos, (u8 *)&mv->tgt) < 0.0f) {
                                 mv->tgt.x = func_00388960(m->fF8) * 1.5f;
                                 mv->tgt.y = func_00388978(m->fF8) * 1.5f;
@@ -365,7 +367,7 @@ void func_L39_00558FC0(u8 *obj) {
                     if (*(f32 *)(v->player + 0x1A4) < 0.050000004f) {
                         break;
                     }
-                } while (func_L39_00558308(&t30, &t40) == 1);
+                } while (vec_opposed_sign(&t30, &t40) == 1);
                 mv->valid = 1;
                 vec_add_ab(&mv->tgt, &mv->tgt, &v->offs[i]);
                 t50 = m->pos;
@@ -381,11 +383,11 @@ void func_L39_00558FC0(u8 *obj) {
                 /* FAKEMATCH: second name: the helper's parameter copy of k, so cse1 keeps the two k tests as retail */
                 spread_00559A38(v, m, mv, d8C, i, k, &t0, &t50, &t60);
                 if (v->player == 0 || *(s16 *)(v->player + 0x2D8) == 0) {
-                    mv->tgt.z = v->f7C + D_L39_0024B40C + func_L39_005B2510(D_L39_0024B4B8, D_L39_0024B4BC);
+                    mv->tgt.z = v->f7C + squad_bot_hover_height_us + rand_range_mp_us(squad_bot_hover_jitter_min_us, squad_bot_hover_jitter_max_us);
                 } else {
                     mv->tgt.z = v->f7C;
                     t70 = *(V_00559A38 *)(v->player + 0x250);
-                    func_00388830((u8 *)&t70, (u8 *)&t70, -(D_L39_0024B40C + func_L39_005B2510(D_L39_0024B4B8, D_L39_0024B4BC)));
+                    func_00388830((u8 *)&t70, (u8 *)&t70, -(squad_bot_hover_height_us + rand_range_mp_us(squad_bot_hover_jitter_min_us, squad_bot_hover_jitter_max_us)));
                     vec_add_ab(&mv->tgt, &mv->tgt, &t70);
                 }
                 if (mv->valid == 0) {
@@ -404,7 +406,7 @@ void func_L39_00558FC0(u8 *obj) {
             f32 ang;
             f32 f;
             f32 r;
-            VF_00559A38 *mv;
+            SquadRangerBotVars *mv;
 
             mv = m->vars;
             mv->state = v->state;
@@ -436,7 +438,7 @@ void func_L39_00558FC0(u8 *obj) {
                the preheader differently (2 diff). */
             f = 1.0f;
             do {
-                r = f * D_L39_0024B408;
+                r = f * squad_formation_radius_us;
                 t30.x = func_00388960(ang) * r;
                 t30.y = func_00388978(ang) * r;
                 t30.z = 0.0f;
@@ -446,12 +448,12 @@ void func_L39_00558FC0(u8 *obj) {
                 vec_sub_ab(&t70, &mv->tgt, &m->pos);
                 t60 = t70;
                 t40 = t70;
-                vec_sub_ab(&t70, &(*(M_00559A38 **)(v->player + 0x2524))->pos, &v->base);
+                vec_sub_ab(&t70, &(*(SquadMemberMoby **)(v->player + 0x2524))->pos, &v->base);
                 t50 = t70;
                 t60 = t70;
                 t50.z = 0.0f;
                 if (1.0f <= f) {
-                    if (func_L39_00558308(&t40, &t50) == 1) {
+                    if (vec_opposed_sign(&t40, &t50) == 1) {
                         if (func_00388800((u8 *)&m->pos, (u8 *)&mv->tgt) < 1.5f) {
                             mv->tgt.x = func_00388960(m->fF8) * 1.5f;
                             mv->tgt.y = func_00388978(m->fF8) * 1.5f;
@@ -464,7 +466,7 @@ void func_L39_00558FC0(u8 *obj) {
                 if (*(f32 *)(v->player + 0x1A4) < 0.050000004f) {
                     break;
                 }
-            } while (func_L39_00558308(&t40, &t50) == 1);
+            } while (vec_opposed_sign(&t40, &t50) == 1);
             mv->valid = 1;
             mv->heading = func_00388A28(mv->tgt.x - m->pos.x, mv->tgt.y - m->pos.y);
             if (mv->init == 0) {
@@ -486,13 +488,13 @@ void func_L39_00558FC0(u8 *obj) {
                is moved by gcse PRE to the end of the loop preheader, after
                mv + 0x310, as in retail. */
             if (mv->valid == 1) {
-                steer_00559A38(func_L39_00557FE0(mv->heading, m, (u8 *)&mv->x3A0, v->player), &mv->heading, &mv->tgt, m, &t40);
+                steer_00559A38(squad_bot_avoidance_turn(mv->heading, m, (u8 *)&mv->x3A0, v->player), &mv->heading, &mv->tgt, m, &t40);
             }
-            if ((D_L39_002412AC & 0x3F) == (((s32)m >> 8) & 0x3F)) {
-                func_L39_00558228(m, (u8 *)&mv->x3A0, obj);
+            if ((frame_count_mp_us & 0x3F) == (((s32)m >> 8) & 0x3F)) {
+                squad_bot_gather_obstacles(m, (u8 *)&mv->x3A0, obj);
             }
             if (i == 1) {
-                func_L39_005576A0(obj);
+                squad_steer_apart(obj);
             }
         }
     }

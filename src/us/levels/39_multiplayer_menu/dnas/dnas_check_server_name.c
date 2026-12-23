@@ -1,19 +1,20 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_004BA760 (src/levels/39_multiplayer_menu/L39_004B9160.c) */
-extern s32 func_L39_004D0A78(void);
+extern s32 dnas_random(void);
 extern s32 func_001205B0(char *, char *);
 
 /* localdecomp:start func_L39_004BA560 */
 #include "dnas.h"
 
-extern void *func_L39_004CC600(void);
-extern void func_L39_004CC610(void *, void *, s32);
+extern void *x509_subject_name(void);
+extern void X509_NAME_oneline(void *, void *, s32);
 extern s32 func_L39_004BBD08_004BA560(void *);
 extern void *func_L39_004BBD50_004BA560(void *, s32);
 extern s32 func_L39_004BBD98_004BA560(void *, s32, s32 *, s64 *, s32 *, char **, s32 *);
-extern char *func_L39_004BC2F8(s32, s64, s32);
-extern void func_L39_004BD150(s32, s32, s32, u32);
+extern char *x509_attribute_label(s32, s64, s32);
+extern void dnas_block_driver(s32, s32, s32, u32);
 extern s32 func_001205B0(char *, char *);
 extern void func_00120D28(void *, void *, s32);
 extern char D_L39_004751A8[];
@@ -23,11 +24,11 @@ static __inline__ void fill_random_004BA760(u8 *p, u32 size) {
     u32 i;
 
     for (i = 0; i < size; i++) {
-        p[i] = func_L39_004D0A78() / 2147483647.0f * 256.0f;
+        p[i] = dnas_random() / 2147483647.0f * 256.0f;
     }
 }
 
-s32 func_L39_004BA560(void) {
+s32 dnas_check_server_name_us(void) {
     u8 buf[0x2000];
     u8 host[0x100];
     s32 a;
@@ -41,12 +42,12 @@ s32 func_L39_004BA560(void) {
     s32 ret;
     char *name;
 
-    ctx = func_L39_004CC600();
-    func_L39_004CC610(ctx, buf, 0x2000);
+    ctx = x509_subject_name();
+    X509_NAME_oneline(ctx, buf, 0x2000);
     n = func_L39_004BBD08_004BA560(ctx);
     for (i = 0; i < n; i++) {
         if (func_L39_004BBD98_004BA560(func_L39_004BBD50_004BA560(ctx, i), 0, &a, &b, &c, &d, &e)) {
-            name = func_L39_004BC2F8(a, b, 0);
+            name = x509_attribute_label(a, b, 0);
             if (func_001205B0(name ? name : D_L39_004751A8, D_L39_004751B8) == 0) {
                 break;
             }

@@ -1,19 +1,21 @@
 #include "common.h"
+#include "names/levels/level_24.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L24_0035A970 */
-extern f32 func_L01_004395E0(void *);
-extern void func_L24_003A4E60(void *, void *, s32, f32);
-void func_L24_003A5360(u8 *a0, u8 *a1);
+extern f32 moby_anim_frame_number(void *);
+extern void mover_step(void *, void *, s32, f32);
+void mover_stop_and_fall(u8 *a0, u8 *a1);
 
 /* Steers the enemy toward the target point only between animation frames 10 and 23; otherwise
    lets it settle without steering. */
-void func_L24_0035A970(void *moby, s32 target) {
+void hover_enemy_steer_by_anim_frame(void *moby, s32 target) {
     u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
 
-    if (func_L01_004395E0(moby) > 10.0f && func_L01_004395E0(moby) < 23.0f) {
-        func_L24_003A4E60(pvars + 0x1C0, moby, target, -9999999827968.0f);
+    if (moby_anim_frame_number(moby) > 10.0f && moby_anim_frame_number(moby) < 23.0f) {
+        mover_step(pvars + 0x1C0, moby, target, -9999999827968.0f);
     } else {
-        func_L24_003A5360(pvars + 0x1C0, moby);
+        mover_stop_and_fall(pvars + 0x1C0, moby);
     }
 }
 /* localdecomp:end func_L24_0035A970 */
@@ -21,7 +23,7 @@ void func_L24_0035A970(void *moby, s32 target) {
 /* localdecomp:start func_L24_0035AA18 */
 /* Returns the enemy's target search radius for its current behavior: pvars +0x18C in modes 2 and
    3, otherwise +0x184. */
-f32 func_L24_0035AA18(void *moby) {
+f32 hover_enemy_search_radius(void *moby) {
     u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
     s32 mode = *((u8 *)moby + 0x95);
 
@@ -37,13 +39,13 @@ f32 func_L24_0035AA18(void *moby) {
 /* localdecomp:end func_L24_0035AA18 */
 
 /* localdecomp:start func_L24_0035AA48 */
-extern f32 func_L01_004395E0(void *);
+extern f32 moby_anim_frame_number(void *);
 
 /* Returns whether the current animation can be interrupted to change behavior, judged by the
    animation and the frame it is on. */
-s32 func_L24_0035AA48(u8 *moby)
+s32 hover_enemy_can_change_mode(u8 *moby)
 {
-    f32 frame = func_L01_004395E0(moby);
+    f32 frame = moby_anim_frame_number(moby);
 
     switch (moby[0x42]) {
     case 0:

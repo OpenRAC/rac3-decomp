@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of PAL func_L07_00352AC8. */
 /* localdecomp:start func_L07_00351DC8 */
-void func_L07_00351DC8(s32 arg, s32 state)
+void twin_blade_enemy_set_state_us(s32 arg, s32 state)
 {
     extern void func_003BE4F0(void *, s32, s32, s32);
-    extern void func_L01_00441FB8(void *, s32, s32);
+    extern void moby_set_state(void *, s32, s32);
     extern void func_00388830(void *, void *, f32);
-    extern void func_L07_00353088();
+    extern void twin_blade_enemy_trail_reset();
     u8 *obj = (u8 *)arg;
     u8 *p = *(u8 **)(obj + 0x68);
     switch (state) {
@@ -60,12 +62,12 @@ void func_L07_00351DC8(s32 arg, s32 state)
         if (obj[0x43] != 11) func_003BE4F0(obj, 11, 8, 8);
         break;
     case 15:
-        func_L07_00353088(obj);
+        twin_blade_enemy_trail_reset(obj);
         p[0x467] = 1;
         if (obj[0x43] != 12) func_003BE4F0(obj, 12, 10, 8);
         break;
     case 16:
-        func_L07_00353088(obj);
+        twin_blade_enemy_trail_reset(obj);
         p[0x467] = 1;
         if (obj[0x43] != 13) func_003BE4F0(obj, 13, 4, 3);
         break;
@@ -82,7 +84,7 @@ void func_L07_00351DC8(s32 arg, s32 state)
         if (obj[0x43] != 9) func_003BE4F0(obj, 9, 5, 6);
         break;
     case 21:
-        func_L07_00353088(obj);
+        twin_blade_enemy_trail_reset(obj);
         p[0x467] = 1;
         if (obj[0x43] != 15) func_003BE4F0(obj, 15, 10, 6);
         break;
@@ -93,6 +95,6 @@ void func_L07_00351DC8(s32 arg, s32 state)
         if (obj[0x43] != 17) func_003BE4F0(obj, 17, 0, 2);
         break;
     }
-    func_L01_00441FB8(obj, state, -1);
+    moby_set_state(obj, state, -1);
 }
 /* localdecomp:end func_L07_00351DC8 */

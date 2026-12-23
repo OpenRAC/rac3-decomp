@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_003A0B60(u8 *, u32);
-extern void func_003A06E8();
-extern void func_003A0658(void);
-void func_003A0B60(u8 *, u32);
+extern void wad_decompress(u8 *, u32);
+extern void texture_upload_queue_flush();
+extern void init_dma(void);
+void wad_decompress(u8 *, u32);
 /* --- end of declarations from other files --- */
 
 ASM_FUNC("asm/boot_elf/handwritten", func_003A0580);

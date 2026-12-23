@@ -1,8 +1,15 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_03.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_03.h"
+#include "names/levels/qualified.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/force_field_update.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L03_003A4900 */
-typedef struct Vars_3A4900 {
+typedef struct ForceFieldVars {
     s32 cuboid;
     f32 strength;
     s32 charge_frames;
@@ -12,39 +19,39 @@ typedef struct Vars_3A4900 {
     s32 charge_time;
     u8 pad1C[3];
     u8 silent;
-} Vars_3A4900;
-typedef struct Cam_3A4900 {
+} ForceFieldVars;
+typedef struct ForceFieldCamera {
     u8 pad0[0x140];
     vu0_v4 pos;
     u8 pad150[0x10];
     vu0_v4 fwd;
-} Cam_3A4900;
-extern Cam_3A4900 D_L03_001E2300;
+} ForceFieldCamera;
+extern ForceFieldCamera camera_view;
 
-extern u8 D_001A4C60[];
-extern u8 D_001A30B0[];
-extern u8 *D_L03_001DFA80;
-extern void func_L03_003A4FC8(void *);
-extern void func_L03_003A51E0(vu0_v4 *, s32);
-extern void func_L03_003A5388(void *);
-extern f32 func_L01_0040E548(void *, void *);
-extern s32 func_L01_004561B8(void *);
-extern void func_003A4F28(s32);
-extern void func_L01_00456230(void *, s32);
-extern s32 func_L01_00456250(void *);
-extern void func_L01_004450F0(void *, s32, s32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern void func_0038CE20(void *, void *, f32);
-extern u8 *func_L01_0046B458(void *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
+extern u8 hero_position[];
+extern u8 sound_slots_base[];
+extern u8 *cuboids_starship_phoenix;
+extern void force_field_init(void *);
+extern void cuboid_random_edge_point(vu0_v4 *, s32);
+extern void force_field_draw(void *);
+extern f32 vec_distance_squared(void *, void *);
+extern s32 moby_state_entered(void *);
+extern void sound_stop(s32);
+extern void moby_set_triggered(void *, s32);
+extern s32 moby_is_triggered(void *);
+extern void moby_set_state(void *, s32, s32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern void vec_scale(void *, void *, f32);
+extern u8 *particle_spawn_sparkle(void *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
-extern void func_L01_004048D0_003A4900(void *, void *);
+extern void draw_callback3_add(void *, void *);
 
 /* Updates a force field filling a cuboid: it charges up (state 3), stays on with sparks, sound
    and collision (state 2), and fades out while it is triggered (state 1). */
-void func_L03_003A4900(u8 *moby) {
-    Vars_3A4900 *pvars;
+void force_field_update(u8 *moby) {
+    ForceFieldVars *pvars;
     vu0_v4 point;
     vu0_v4 target;
     vu0_v4 velocity;
@@ -59,21 +66,21 @@ void func_L03_003A4900(u8 *moby) {
     u8 *sound;
     s32 h;
 
-    pvars = *(Vars_3A4900 **)(moby + 0x68);
+    pvars = *(ForceFieldVars **)(moby + 0x68);
     if (moby[0x20] == 0) {
-        func_L03_003A4FC8(moby);
+        force_field_init(moby);
     }
     if (moby[0x95] == 0) {
         return;
     }
     particle_scale = 0.0f;
     if (moby[0x20] != 1) {
-        vec_sub_ab(&point, moby + 0x10, &D_L03_001E2300.pos);
-        hero_dist_sq = func_L01_0040E548(moby + 0x10, D_001A4C60);
+        vec_sub_ab(&point, moby + 0x10, &camera_view.pos);
+        hero_dist_sq = vec_distance_squared(moby + 0x10, hero_position);
         /* Sparks thin out between 24 and 48 units from the hero and stop when the field is
            behind the camera. */
         if (hero_dist_sq < 2304.0f) {
-            if (0.0f < D_L03_001E2300.fwd.x * point.x + D_L03_001E2300.fwd.y * point.y) {
+            if (0.0f < camera_view.fwd.x * point.x + camera_view.fwd.y * point.y) {
                 particle_scale = 1.0f - (hero_dist_sq - 576.0f) / 1728.0f;
                 particle_scale = (particle_scale > 1.0f ? 1.0f : particle_scale) < 0.0f ? 0.0f : (particle_scale > 1.0f ? 1.0f : particle_scale);
             }
@@ -81,99 +88,99 @@ void func_L03_003A4900(u8 *moby) {
     }
     switch (moby[0x20]) {
     case 1:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             if (pvars->sound_slot >= 0) {
-                u8 *r = D_001A30B0 + (pvars->sound_slot << 7);
+                u8 *r = sound_slots_base + (pvars->sound_slot << 7);
                 if (*(u8 **)(r + 0xDC) == moby) {
-                    func_003A4F28(pvars->sound_slot);
+                    sound_stop(pvars->sound_slot);
                 }
             }
             pvars->sound_slot = -1;
-            func_L01_00456230(moby, 1);
+            moby_set_triggered(moby, 1);
         }
         pvars->strength = pvars->strength - 0.1f < 0.0f ? 0.0f : pvars->strength - 0.1f;
         pvars->charge_frames = 0;
-        if (func_L01_00456250(moby) == 0) {
+        if (moby_is_triggered(moby) == 0) {
             pvars->triggered = 0;
         }
         if (pvars->triggered == 0) {
-            func_L01_004450F0(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 2:
-        if (func_L01_004561B8(moby)) {
-            func_L01_00456230(moby, 0);
+        if (moby_state_entered(moby)) {
+            moby_set_triggered(moby, 0);
         }
         if (pvars->silent == 0) {
             u8 *r;
-            if (pvars->sound_slot == -1 || (r = D_001A30B0 + (pvars->sound_slot << 7), *(u8 **)(r + 0xDC) != moby)) {
-                pvars->sound_slot = func_003A52A0(1, 4, moby);
+            if (pvars->sound_slot == -1 || (r = sound_slots_base + (pvars->sound_slot << 7), *(u8 **)(r + 0xDC) != moby)) {
+                pvars->sound_slot = moby_play_sound(1, 4, moby);
             }
         }
         pvars->strength = 1.0f < pvars->strength + 0.05f ? 1.0f : pvars->strength + 0.05f;
         pvars->charge_frames = pvars->charge_time;
-        if (func_L01_00456250(moby)) {
+        if (moby_is_triggered(moby)) {
             pvars->triggered = 1;
         }
         if (pvars->triggered > 0) {
-            func_L01_004450F0(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         if (pvars->silent == 0) {
             spark_count = particle_scale * 10.0f;
             for (i = 0; i < spark_count; i++) {
-                func_L03_003A51E0(&point, pvars->cuboid);
-                *(vu0_q *)&target = *(vu0_q *)(D_L03_001DFA80 + pvars->cuboid * 0x80 + 0x30);
+                cuboid_random_edge_point(&point, pvars->cuboid);
+                *(vu0_q *)&target = *(vu0_q *)(cuboids_starship_phoenix + pvars->cuboid * 0x80 + 0x30);
                 vec_sub_ab(&t, &target, &point);
                 velocity = t;
-                r = func_003824E0(0.0f, 0.2f);
-                func_0038CE20(&velocity, &velocity, r * func_003824E0(0.0f, 0.1f));
-                r = func_003824E0(0.5f, 1.0f);
-                k = func_00382498(-10, 10);
-                func_L01_0046B458(&point, 0x28, 0.1f, r, 0x80802020, 0, k, &velocity, 0.0f, 0);
+                r = rand_range(0.0f, 0.2f);
+                vec_scale(&velocity, &velocity, r * rand_range(0.0f, 0.1f));
+                r = rand_range(0.5f, 1.0f);
+                k = rand_int(-10, 10);
+                particle_spawn_sparkle(&point, 0x28, 0.1f, r, 0x80802020, 0, k, &velocity, 0.0f, 0);
             }
         }
         break;
     case 3:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             if (pvars->sound_slot >= 0) {
                 if (pvars->sound_slot != -1) {
-                    sound = D_001A30B0 + (pvars->sound_slot << 7);
+                    sound = sound_slots_base + (pvars->sound_slot << 7);
                     if (*(u8 **)(sound + 0xDC) == moby && sound[0xD0] != 0) {
-                        func_003A4F28(pvars->sound_slot);
+                        sound_stop(pvars->sound_slot);
                     }
                 }
                 pvars->sound_slot = -1;
             }
             if (pvars->silent == 0) {
-                pvars->sound_slot = func_003A52A0(0, 0, moby);
+                pvars->sound_slot = moby_play_sound(0, 0, moby);
             }
         }
         pvars->charge_frames++;
         pvars->strength = 0.0f;
         if (pvars->charge_frames >= pvars->charge_time) {
             pvars->sound_slot = -1;
-            func_L01_004450F0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         if (pvars->triggered > 0) {
             if (pvars->sound_slot >= 0) {
                 if (pvars->sound_slot != -1) {
-                    sound = D_001A30B0 + (pvars->sound_slot << 7);
+                    sound = sound_slots_base + (pvars->sound_slot << 7);
                     if (*(u8 **)(sound + 0xDC) == moby && sound[0xD0] != 0) {
-                        func_003A4F28(pvars->sound_slot);
+                        sound_stop(pvars->sound_slot);
                     }
                 }
                 pvars->sound_slot = -1;
             }
-            func_L01_004450F0(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         if (pvars->silent == 0) {
             spark_count = particle_scale * ((f32)(pvars->charge_frames * 10) * 0.5f / (pvars->charge_time != 0 ? (f32)pvars->charge_time : 3.0f));
             for (i = 0; i < spark_count; i++) {
-                func_L03_003A51E0(&point, pvars->cuboid);
+                cuboid_random_edge_point(&point, pvars->cuboid);
                 qzero(&target);
-                k = func_00382498(20, 30);
-                r = func_003824E0(0.3f, 0.8f);
-                func_L01_0046B458(&point, k, 0.08f, r, 0x60804040, 0, func_00382498(-6, 6), &target, 0.0f, 0);
+                k = rand_int(20, 30);
+                r = rand_range(0.3f, 0.8f);
+                particle_spawn_sparkle(&point, k, 0.08f, r, 0x60804040, 0, rand_int(-6, 6), &target, 0.0f, 0);
             }
         }
         break;
@@ -184,7 +191,7 @@ void func_L03_003A4900(u8 *moby) {
     }
     if (0.0f < pvars->strength) {
         if (pvars->silent == 0) {
-            func_L01_004048D0_003A4900(func_L03_003A5388, moby);
+            draw_callback3_add(force_field_draw, moby);
         }
         *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
     } else {
@@ -203,35 +210,35 @@ typedef struct Vars_3A4FC8 {
     s32 w14;
     s32 w18;
 } Vars_3A4FC8;
-typedef struct Rec_3A4FC8 {
+typedef struct ForceFieldCuboid {
     u8 pad0[0x10];
     f32 e10[4];
     f32 e20[4];
     vu0_q pos;
     u8 pad40[0x40];
-} Rec_3A4FC8;
-extern u8 *D_L03_001DFA80;
-extern s32 D_001D545C;
+} ForceFieldCuboid;
+extern u8 *cuboids_starship_phoenix;
+extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
-extern u8 D_001BBC40[];
-extern void func_0038CC88(void *, void *, s32);
-extern f32 func_0038CEA8(void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_003C7C38(void *);
-extern void func_003C2880(void *);
+extern u8 progress_flags[];
+extern void copy_memory_aligned(void *, void *, s32);
+extern f32 vec_length(void *);
+extern void vec_scale(void *, void *, f32);
+extern void moby_update_bounds(void *);
+extern void moby_remove(void *);
 extern void func_L01_003F5E88(void *);
-extern void func_L01_004450F0(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* First-frame set-up of the force field: converts its charge time to frames, fits the moby to
    its cuboid's position, rotation and size, removes it if its progress flag is set, and starts
    it on or off. */
-void func_L03_003A4FC8(void *arg0) {
+void force_field_init(void *arg0) {
     u8 *moby = (u8 *)arg0;
     Vars_3A4FC8 *pvars = *(Vars_3A4FC8 **)(moby + 0x68);
     f32 length_a;
     f32 length_b;
     u8 *rows;
-    Rec_3A4FC8 *cuboids;
+    ForceFieldCuboid *cuboids;
 
     pvars->f4 = 1.0f;
     pvars->w14 = -1;
@@ -243,47 +250,47 @@ void func_L03_003A4FC8(void *arg0) {
         pvars->w18 = (pvars->w18 * 5 + 2) / 6;
     }
     rows = moby + 0xC0;
-    cuboids = (Rec_3A4FC8 *)D_L03_001DFA80;
+    cuboids = (ForceFieldCuboid *)cuboids_starship_phoenix;
     *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) | 0x145;
     *(vu0_q *)(moby + 0x10) = cuboids[pvars->w0].pos;
-    func_0038CC88(rows, &((Rec_3A4FC8 *)D_L03_001DFA80)[pvars->w0], 0x30);
-    length_a = func_0038CEA8(((Rec_3A4FC8 *)D_L03_001DFA80)[pvars->w0].e10);
-    length_b = func_0038CEA8(((Rec_3A4FC8 *)D_L03_001DFA80)[pvars->w0].e20);
+    copy_memory_aligned(rows, &((ForceFieldCuboid *)cuboids_starship_phoenix)[pvars->w0], 0x30);
+    length_a = vec_length(((ForceFieldCuboid *)cuboids_starship_phoenix)[pvars->w0].e10);
+    length_b = vec_length(((ForceFieldCuboid *)cuboids_starship_phoenix)[pvars->w0].e20);
     if (length_b < length_a) {
         *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * length_a;
-        func_0038CE20(moby + 0xD0, moby + 0xD0, length_b / length_a);
+        vec_scale(moby + 0xD0, moby + 0xD0, length_b / length_a);
     } else {
         *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * length_b;
-        func_0038CE20(moby + 0xD0, moby + 0xD0, length_a / length_b);
+        vec_scale(moby + 0xD0, moby + 0xD0, length_a / length_b);
     }
-    func_003C7C38(moby);
-    if (D_001BBC40[moby[0xB0] + (D_001D545C << 4)] & 0x80) {
-        func_003C2880(moby);
+    moby_update_bounds(moby);
+    if (progress_flags[moby[0xB0] + (level_current << 4)] & 0x80) {
+        moby_remove(moby);
         return;
     }
     func_L01_003F5E88(moby);
     if (pvars->wC != 0) {
         pvars->f4 = 0.0f;
-        func_L01_004450F0(moby, 1, 1);
+        moby_set_state(moby, 1, 1);
     } else {
         pvars->f4 = 1.0f;
-        func_L01_004450F0(moby, 2, 1);
+        moby_set_state(moby, 2, 1);
     }
 }
 /* localdecomp:end func_L03_003A4FC8 */
 
 /* localdecomp:start func_L03_003A51E0 */
-extern s32 func_00382498(s32, s32);
-extern void func_0038D570(void *, void *);
-extern f32 func_003824E0(f32, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038D028(void *, void *, void *);
-extern vu0_v4 D_L03_002BA370[][4];
-extern u8 *D_L03_001DFA80;
+extern s32 rand_int(s32, s32);
+extern void mat4_from_mat3(void *, void *);
+extern f32 rand_range(f32, f32);
+extern void vec_scale(void *, void *, f32);
+extern void vec4_transform(void *, void *, void *);
+extern vu0_v4 cuboid_face_corners[][4];
+extern u8 *cuboids_starship_phoenix;
 
 /* Picks a random point on an edge of a random face of the cuboid and returns it in world space
    through out. */
-void func_L03_003A51E0(vu0_v4 *out, s32 cuboid) {
+void cuboid_random_edge_point(vu0_v4 *out, s32 cuboid) {
     vu0_v4 corners[2];
     vu0_v4 matrix[4];
     vu0_v4 e;
@@ -292,50 +299,50 @@ void func_L03_003A51E0(vu0_v4 *out, s32 cuboid) {
     s32 face;
     s32 edge;
 
-    face = func_00382498(0, 5);
-    edge = func_00382498(0, 3);
+    face = rand_int(0, 5);
+    edge = rand_int(0, 3);
     switch (edge) {
     case 0:
-        *(vu0_q *)&corners[0] = *(vu0_q *)&D_L03_002BA370[face][0];
-        *(vu0_q *)&corners[1] = *(vu0_q *)&D_L03_002BA370[face][1];
+        *(vu0_q *)&corners[0] = *(vu0_q *)&cuboid_face_corners[face][0];
+        *(vu0_q *)&corners[1] = *(vu0_q *)&cuboid_face_corners[face][1];
         break;
     case 1:
-        *(vu0_q *)&corners[0] = *(vu0_q *)&D_L03_002BA370[face][0];
-        *(vu0_q *)&corners[1] = *(vu0_q *)&D_L03_002BA370[face][2];
+        *(vu0_q *)&corners[0] = *(vu0_q *)&cuboid_face_corners[face][0];
+        *(vu0_q *)&corners[1] = *(vu0_q *)&cuboid_face_corners[face][2];
         break;
     case 2:
-        *(vu0_q *)&corners[0] = *(vu0_q *)&D_L03_002BA370[face][2];
-        *(vu0_q *)&corners[1] = *(vu0_q *)&D_L03_002BA370[face][3];
+        *(vu0_q *)&corners[0] = *(vu0_q *)&cuboid_face_corners[face][2];
+        *(vu0_q *)&corners[1] = *(vu0_q *)&cuboid_face_corners[face][3];
         break;
     case 3:
-        *(vu0_q *)&corners[0] = *(vu0_q *)&D_L03_002BA370[face][1];
-        *(vu0_q *)&corners[1] = *(vu0_q *)&D_L03_002BA370[face][3];
+        *(vu0_q *)&corners[0] = *(vu0_q *)&cuboid_face_corners[face][1];
+        *(vu0_q *)&corners[1] = *(vu0_q *)&cuboid_face_corners[face][3];
         break;
     }
-    func_0038D570(matrix, D_L03_001DFA80 + cuboid * 0x80);
-    *(vu0_q *)&matrix[3] = *(vu0_q *)(D_L03_001DFA80 + cuboid * 0x80 + 0x30);
+    mat4_from_mat3(matrix, cuboids_starship_phoenix + cuboid * 0x80);
+    *(vu0_q *)&matrix[3] = *(vu0_q *)(cuboids_starship_phoenix + cuboid * 0x80 + 0x30);
     matrix[3].w = 1.0f;
     vec_sub_ba(&r, &corners[1], &corners[0]);
     e = r;
-    func_0038CE20(&e, &e, func_003824E0(0.0f, 1.0f));
+    vec_scale(&e, &e, rand_range(0.0f, 1.0f));
     vec_add_ab(&t, &corners[0], &e);
     r = t;
     *out = r;
-    func_0038D028(out, out, matrix);
+    vec4_transform(out, out, matrix);
 }
 /* localdecomp:end func_L03_003A51E0 */
 
 /* localdecomp:start func_L03_003A5388 */
 typedef struct {
     vu0_v4 v[4];
-} V4x4_003A5388;
+} ForceFieldQuadCorners;
 
 typedef struct {
-    V4x4_003A5388 v;
+    ForceFieldQuadCorners v;
     u32 color[4];
     f32 uv[4][2];
     long x70, x78, x80, x88;
-} Q_003A5388;
+} ForceFieldQuad;
 
 typedef struct {
     s32 i0;
@@ -351,20 +358,20 @@ typedef struct {
 typedef struct {
     u8 pad0[0x68];
     S_003A5388 *p68;
-} A_003A5388;
+} ForceFieldMoby;
 
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern long func_00389598(s32);
-extern void func_003D2DA0(void *, void *, s32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern long fx_tex0(s32);
+extern void fx_quad_draw(void *, void *, s32);
 
 /* Draw callback for the force field: draws the six faces of its cuboid with a texture that sways
    with the phase, its opacity following the strength. */
-void func_L03_003A5388(void *arg) {
-    A_003A5388 *moby = arg;
+void force_field_draw(void *arg) {
+    ForceFieldMoby *moby = arg;
     S_003A5388 *pvars = moby->p68;
-    u8 *cuboid = D_L03_001DFA80 + (pvars->i0 << 7);
-    Q_003A5388 quad;
+    u8 *cuboid = cuboids_starship_phoenix + (pvars->i0 << 7);
+    ForceFieldQuad quad;
     vu0_v4 matrix[4];
     f32 strength;
     f32 spread;
@@ -375,15 +382,15 @@ void func_L03_003A5388(void *arg) {
     u32 color;
     s32 i;
 
-    func_0038D570(matrix, cuboid);
+    mat4_from_mat3(matrix, cuboid);
     *(vu0_q *)&matrix[3] = *(vu0_q *)(cuboid + 0x30);
     matrix[3].w = 1.0f;
     strength = pvars->f4;
     color = ((s32)(strength * 20.0f) << 24) | (pvars->b1E << 16) | (pvars->b1D << 8) | pvars->b1C;
     spread = strength * strength * 0.2f;
-    sn = func_0038D098(pvars->f10) * 0.08f;
-    cs = func_0038D0B0(pvars->f10) * 0.08f;
-    quad.x78 = func_00389598(0x1E);
+    sn = fast_cos(pvars->f10) * 0.08f;
+    cs = fast_sin(pvars->f10) * 0.08f;
+    quad.x78 = fx_tex0(0x1E);
     quad.x80 = 0xFF9000000260L;
     quad.x70 = 4;
     quad.x88 = 0x8000000048L;
@@ -402,8 +409,8 @@ void func_L03_003A5388(void *arg) {
     quad.color[1] = color;
     quad.color[0] = color;
     for (i = 0; i < 6; i++) {
-        quad.v = *(V4x4_003A5388 *)D_L03_002BA370[i];
-        func_003D2DA0(&quad, matrix, 0);
+        quad.v = *(ForceFieldQuadCorners *)cuboid_face_corners[i];
+        fx_quad_draw(&quad, matrix, 0);
     }
 }
 /* localdecomp:end func_L03_003A5388 */

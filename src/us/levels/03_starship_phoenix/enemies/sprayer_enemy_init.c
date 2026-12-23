@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_0039E748 (src/levels/03_starship_phoenix/L03_0039E470.c) */
 typedef struct {
@@ -53,17 +55,17 @@ typedef struct {
     u8 b26D;
     u8 pad26E[0x92];
     s32 w300;
-} P_0039E748;
-extern void func_L03_0039CF70(void *);
+} SprayerInitVars;
+extern void sprayer_enemy_init_us(void *);
 
 /* localdecomp:start func_L03_0039CF70 */
-extern void func_L03_0039D410();
-extern void func_L03_0039D3B8(void *);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-void func_L03_0039CF70(void *a) {
-    P_0039E748 *p;
+extern void sprayer_enemy_activate();
+extern void sprayer_enemy_reset(void *);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+void sprayer_enemy_init_us(void *a) {
+    SprayerInitVars *p;
     if (*(u8 *)((u8 *)a + 0x20) == 0) {
-        p = *(P_0039E748 **)((u8 *)a + 0x68);
+        p = *(SprayerInitVars **)((u8 *)a + 0x68);
         p->bB8 = 0xFF;
         p->b39 = 0;
         p->w23C = 0;
@@ -94,11 +96,11 @@ void func_L03_0039CF70(void *a) {
         p->f158 = 0.5f;
         p->f15C = 0.5f;
         p->f184 = 0.5f;
-        p->p254 = func_L03_0039D410;
-        p->p258 = func_L03_0039D3B8;
-        func_L01_00458A70(a, 0.0008333333535119891f, 0.05000000447034836f, 0.0008726646774448454f, 0.05235988274216652f);
+        p->p254 = sprayer_enemy_activate;
+        p->p258 = sprayer_enemy_reset;
+        walker_set_params(a, 0.0008333333535119891f, 0.05000000447034836f, 0.0008726646774448454f, 0.05235988274216652f);
         p->w188 |= 0x10;
-        func_L03_0039D3B8(a);
+        sprayer_enemy_reset(a);
         p->w300 = 0;
     }
 }

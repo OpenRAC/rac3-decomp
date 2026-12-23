@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00464558 (src/levels/shared/L01_00462978.c) */
 #include "vu0.h"
@@ -7,7 +8,7 @@ extern s32 func_003883C8(u8 *);
 
 /* localdecomp:start func_L01_00460FF0 */
 #include "vu0.h"
-void func_L01_00460FF0(u8 *p)
+void particle_blue_shift_update_us(u8 *p)
 {
     extern s32 func_003883C8(u8 *);
     extern void func_003C7CE0(u8 *);

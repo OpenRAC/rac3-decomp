@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004EAD18 */
 typedef struct {
@@ -17,12 +18,12 @@ typedef struct {
     u8 pad74[8];
     void *write_cipher;
 } SslConnection_004EAD18;
-extern u32 func_L39_004DE908(void *);
-extern void func_L39_00504A30(void *, u8 *, u8 *, s32);
+extern u32 evp_cipher_ctx_block_size(void *);
+extern void method_call_finish_b(void *, u8 *, u8 *, s32);
 
 /* ssl2_enc: Transform the current SSL 2 record in place if a cipher is active. Use the write
  * state for send and the read state otherwise. */
-void func_L39_004EAD18(SslConnection_004EAD18 *ssl, s32 send) {
+void ssl2_enc(SslConnection_004EAD18 *ssl, s32 send) {
     void *ctx;
     unsigned long length;
 
@@ -36,10 +37,10 @@ void func_L39_004EAD18(SslConnection_004EAD18 *ssl, s32 send) {
     if (ctx == 0) {
         return;
     }
-    if (func_L39_004DE908(ctx) == 8) {
+    if (evp_cipher_ctx_block_size(ctx) == 8) {
         length = (length + 7) / 8 * 8;
     }
-    func_L39_00504A30(ctx, ssl->ssl2->data, ssl->ssl2->data, length);
+    method_call_finish_b(ctx, ssl->ssl2->data, ssl->ssl2->data, length);
 }
 /* localdecomp:end func_L39_004EAD18 */
 
@@ -57,26 +58,26 @@ typedef struct {
     u8 pad6C[0xD8 - 0x6C];
     u64 read_sequence;
     u64 write_sequence;
-} Ssl2State_004EADC0;
+} Ssl2MacState;
 
 typedef struct {
     u8 pad0[0x50];
-    Ssl2State_004EADC0 *s2;
+    Ssl2MacState *s2;
     u8 pad54[0x6C - 0x54];
     void *read_ctx;
     void *enc;
     void *pad74;
     void *write_ctx;
-} SslConnection_004EADC0;
+} Ssl2MacConnection;
 
-extern s32 func_L39_004DD690(void *, void *);
-extern s32 func_L39_004DE918(void *);
-extern void func_L39_004DD778(void *, void *, s32);
-extern void func_L39_004DD7A8(void *, void *, void *);
+extern s32 evp_digest_init(void *, void *);
+extern s32 evp_cipher_ctx_key_length(void *);
+extern void evp_digest_update(void *, void *, s32);
+extern void evp_digest_final(void *, void *, void *);
 
 /* ssl2_mac: Hash the selected secret, record data and four-byte sequence number into md. Use the
  * write side of ssl for send. */
-void func_L39_004EADC0(SslConnection_004EADC0 *ssl, u8 *md, s32 send) {
+void ssl2_mac(Ssl2MacConnection *ssl, u8 *md, s32 send) {
     void *digest;
     u8 sequence[4], *cursor, *secret, *data;
     u64 number;
@@ -100,10 +101,10 @@ void func_L39_004EADC0(SslConnection_004EADC0 *ssl, u8 *md, s32 send) {
     *(cursor++) = (u8)((number >> 16) & 0xff);
     *(cursor++) = (u8)((number >> 8) & 0xff);
     *(cursor++) = (u8)(number & 0xff);
-    func_L39_004DD690(digest, 0);
-    func_L39_004DD778(digest, secret, func_L39_004DE918(ssl->enc));
-    func_L39_004DD778(digest, data, length);
-    func_L39_004DD778(digest, sequence, 4);
-    func_L39_004DD7A8(digest, md, 0);
+    evp_digest_init(digest, 0);
+    evp_digest_update(digest, secret, evp_cipher_ctx_key_length(ssl->enc));
+    evp_digest_update(digest, data, length);
+    evp_digest_update(digest, sequence, 4);
+    evp_digest_final(digest, md, 0);
 }
 /* localdecomp:end func_L39_004EADC0 */

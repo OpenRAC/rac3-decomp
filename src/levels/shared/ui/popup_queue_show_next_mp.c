@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l39_00241128.h"
+#include "names/variants/levels/shared/ui/popup_queue_show_next_mp.h"
 
 typedef struct {
     u8 pad0[0x60];
@@ -7,19 +12,19 @@ typedef struct {
     u8 pad65[3];
     s32 mode68;
     u8 flag6C;
-} Object_005991D8;
+} PopupQueue;
 
 /* localdecomp:start func_L39_0059A4A8 */
 
-extern s32 D_L39_00241128[];
-extern void func_00392A80(Object_005991D8 *, s32 *, s32 *);
-extern s32 func_L39_005BF798(s32, s32, s32, s32, u8 *);
-extern void func_L01_0047C518_0059A4A8(s32 *);
+extern s32 mp_current_mode[];
+extern void popup_queue_pop(PopupQueue *, s32 *, s32 *);
+extern s32 game_mode_push_mp(s32, s32, s32, s32, u8 *);
+extern void hud_gauges_stop(s32 *);
 
 /* Takes the next entry off the pop-up queue and asks for the game mode that shows it (1 for kind
    0, 2 for kind 1). Returns 1 if the request was accepted; a refused request (negative result)
    empties the queue. */
-s32 func_L39_0059A4A8(Object_005991D8 *queue) {
+s32 popup_queue_show_next_mp(PopupQueue *queue) {
     s32 result;
     s32 entry[2];
     s32 push_mode;
@@ -32,21 +37,21 @@ s32 func_L39_0059A4A8(Object_005991D8 *queue) {
     entry[0] = 0;
     result = 0;
     entry[1] = 0;
-    func_00392A80(queue, &entry[0], &entry[1]);
+    popup_queue_pop(queue, &entry[0], &entry[1]);
 
     push_mode = 1;
-    if ((u32)(D_L39_00241128[0] - 1) < 2) {
+    if ((u32)(mp_current_mode[0] - 1) < 2) {
         push_mode = 2;
     }
     queue->mode68 = push_mode;
 
     if (entry[1] == 0) {
-        result = func_L39_005BF798(1, push_mode, 0, entry[0], 0);
+        result = game_mode_push_mp(1, push_mode, 0, entry[0], 0);
     } else if (entry[1] == 1) {
-        result = func_L39_005BF798(2, push_mode, entry[0], 0, 0);
+        result = game_mode_push_mp(2, push_mode, entry[0], 0, 0);
     }
     if (result < 0) {
-        func_L01_0047C518_0059A4A8((s32 *)queue);
+        hud_gauges_stop((s32 *)queue);
     }
     return result == 0;
 inactive:

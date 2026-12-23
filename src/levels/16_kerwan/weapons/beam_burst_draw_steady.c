@@ -1,32 +1,33 @@
 #include "common.h"
+#include "names/levels/level_16.h"
 
 /* localdecomp:start func_L16_003E91B0 */
-extern void func_L16_003E9068(void *a0, void *a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, s32 a2, s32 a3, u8 a4, u8 a5, s32 a6);
+extern void axis_beam_draw(void *a0, void *a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, s32 a2, s32 a3, u8 a4, u8 a5, s32 a6);
 __asm__(".extern D_L16_001DF644, 4");
-extern f32 D_L16_001DF644;
+extern f32 beam_burst_scroll_speed;
 __asm__(".extern D_L16_001DF648, 1");
-extern u8 D_L16_001DF648;
+extern u8 beam_burst_outer_alpha_a;
 __asm__(".extern D_L16_001DF649, 1");
-extern u8 D_L16_001DF649;
+extern u8 beam_burst_outer_alpha_b;
 __asm__(".extern D_L16_001DF64A, 1");
-extern u8 D_L16_001DF64A;
+extern u8 beam_burst_inner_alpha_a;
 __asm__(".extern D_L16_001DF64B, 1");
-extern u8 D_L16_001DF64B;
+extern u8 beam_burst_inner_alpha_b;
 __asm__(".extern D_L16_001DF64C, 4");
-extern s32 D_L16_001DF64C;
+extern s32 beam_burst_outer_texture;
 
 /* Draws the two layers of a steady beam at a point and scrolls its texture offset downward,
    wrapping from -10 back to 10. */
-void func_L16_003E91B0(void *moby, u8 *point, f32 *tex_offset) {
+void beam_burst_draw_steady(void *moby, u8 *point, f32 *tex_offset) {
     u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
 
-    *tex_offset -= D_L16_001DF644;
+    *tex_offset -= beam_burst_scroll_speed;
     if (*tex_offset <= -10.0f) {
         *tex_offset = 10.0f;
     }
-    func_L16_003E9068(point, pvars + 0x40, 0.0f, *(f32 *)(point + 0xC), 1.0f, *(f32 *)(pvars + 0x64), *tex_offset, 0x3ED8FF, 0x446876,
-                      D_L16_001DF648, D_L16_001DF649, D_L16_001DF64C);
-    func_L16_003E9068(point, pvars + 0x40, 1.0f, *(f32 *)(point + 0xC), 1.0f, *(f32 *)(pvars + 0x64), *tex_offset * 3.0f, 0x54AB, 0x9099,
-                      D_L16_001DF64A, D_L16_001DF64B, pvars[0x6F]);
+    axis_beam_draw(point, pvars + 0x40, 0.0f, *(f32 *)(point + 0xC), 1.0f, *(f32 *)(pvars + 0x64), *tex_offset, 0x3ED8FF, 0x446876,
+                      beam_burst_outer_alpha_a, beam_burst_outer_alpha_b, beam_burst_outer_texture);
+    axis_beam_draw(point, pvars + 0x40, 1.0f, *(f32 *)(point + 0xC), 1.0f, *(f32 *)(pvars + 0x64), *tex_offset * 3.0f, 0x54AB, 0x9099,
+                      beam_burst_inner_alpha_a, beam_burst_inner_alpha_b, pvars[0x6F]);
 }
 /* localdecomp:end func_L16_003E91B0 */

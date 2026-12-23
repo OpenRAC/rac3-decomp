@@ -1,24 +1,26 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_005E16D8 (src/levels/shared/L39_005E16D8.c) */
 /* localdecomp:start func_L39_005DF130 */
 #include "vu0.h"
 
 __asm__(".extern D_L39_002412A0, 16");
-extern s32 *D_L39_002412A0;
+extern s32 *mp_local_player_count_us;
 __asm__(".extern D_L39_002412B0, 16");
-extern f32 D_L39_002412B0[4] __attribute__((section(".sdata")));
-extern f32 D_L39_0049A1A8[];
-extern u8 D_L39_004998A0[];
+extern f32 mp_radar_aspect_by_player_count_us[4] __attribute__((section(".sdata")));
+extern f32 mp_radar_y_scale_by_player_count_us[];
+extern u8 hero_value_decode_table_us[];
 __asm__(".extern D_L39_0024CF20, 32");
-extern u8 *D_L39_0024CF20[1];
-typedef struct { u8 v[1]; } B_005E16D8;
+extern u8 *mp_player_objects_us[1];
+typedef struct { u8 v[1]; } MpTeamColourByte;
 __asm__(".extern D_L39_00246428, 16");
 __asm__(".extern D_L39_00246429, 16");
 __asm__(".extern D_L39_0024642A, 16");
-extern B_005E16D8 D_L39_00246428;
-extern B_005E16D8 D_L39_00246429;
-extern B_005E16D8 D_L39_0024642A;
+extern MpTeamColourByte team_colour_table_mp_us;
+extern MpTeamColourByte team_colour_table_green_mp_us;
+extern MpTeamColourByte team_colour_table_blue_mp_us;
 __asm__(".extern D_001D81F8_sda, 4");
 __asm__(".extern D_001D81FC_sda, 4");
 __asm__(".extern D_L39_0024C5F8, 4");
@@ -28,39 +30,39 @@ extern f32 D_001D81F8_sda;
 extern f32 D_001D81FC_sda;
 extern s32 D_001D8200_sda_005DF130[4] __attribute__((section(".sdata")));
 extern u8 D_001D8210_sda[4] __attribute__((section(".sdata")));
-extern f32 D_L39_0024C5F8;
+extern f32 mp_radar_center_x_us;
 
-extern s32 func_L01_00513698(void);
-extern void func_L39_005DEA20(void);
-extern s32 func_L01_00512480(s32, f32, f32);
-extern s32 func_L01_00513548(s32, f32, f32);
-extern s32 func_L01_005129D8(s32, f32);
-extern s32 func_L01_00512AB0(s32, s32, s32);
-extern s32 func_L39_0060DD90(s32);
-extern s32 func_L39_005DF968(s32);
-extern u8 *func_L39_006197C0(s32);
+extern s32 gui_context_index(void);
+extern void mp_l39_match_hud_update(void);
+extern s32 gui_element_set_position(s32, f32, f32);
+extern s32 gui_element_set_size(s32, f32, f32);
+extern s32 gui_model_set_frame(s32, f32);
+extern s32 gui_element_set_flags(s32, s32, s32);
+extern s32 gui_screen_get_state_mp(s32);
+extern s32 mp_radar_screen_get(s32);
+extern u8 *hero_local_get(s32);
 extern f32 func_00389380(f32, f32);
 extern void func_00388BD0(void *, void *);
 extern void func_00388758(void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_00388EB8(void *, void *, void *);
-extern void func_L01_0040C920(void *, void *);
-extern f32 func_L01_0040BF90(void *);
+extern void matrix_invert_rotation(void *, void *);
+extern f32 lensq_cc2e8(void *);
 extern f32 func_00388730(void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern f32 func_00388770(void *);
 extern void func_003888C8(void *, void *, void *);
-extern s32 func_L01_005130C8(s32, s32);
-extern f32 func_L39_005DE930(void *);
+extern s32 gui_element_set_colour(s32, s32);
+extern f32 mp_radar_blip_heading(void *);
 extern f32 func_003893C8(f32, f32);
-extern s32 func_L01_00512900(s32, f32);
+extern s32 gui_element_set_rotation(s32, f32);
 
 typedef union __attribute__((aligned(16))) {
     u8 b[8];
     u32 w[2];
-} Buf_005E16D8;
+} MpRadarDecodeBuffer;
 
-void func_L39_005DF130(void) {
+void mp_radar_update_us(void) {
     vu0_v4 pos0;
     vu0_v4 ang;
     vu0_v4 m[3];
@@ -80,52 +82,52 @@ void func_L39_005DF130(void) {
     f32 sc;
     s32 alpha;
 
-    me = func_L01_00513698();
-    func_L39_005DEA20();
-    D_001D81F8_sda = D_L39_002412B0[*D_L39_002412A0 - 1];
-    D_001D81FC_sda = D_L39_0049A1A8[*D_L39_002412A0 - 1];
-    func_L01_00512480(0x3000F, 0.925f, 0.095f);
-    func_L01_00512480(0x3000D, 0.5f, 0.5f);
-    func_L01_00512480(0x3000E, 0.5f, 0.5f);
-    func_L01_00512480(0x30011, 0.875f, 0.095f);
-    func_L01_00512480(0x30010, 0.875f, 0.06999999f);
-    func_L01_00513548(0x3000D, 1.0f, 1.0f);
-    func_L01_00513548(0x3000E, 1.0f, 1.0f);
-    func_L01_00513548(0x3000F, 0.06f, 0.06f);
-    func_L01_005129D8(0x3000D, 1.0f);
-    func_L01_005129D8(0x3000E, 1.0f);
+    me = gui_context_index();
+    mp_l39_match_hud_update();
+    D_001D81F8_sda = mp_radar_aspect_by_player_count_us[*mp_local_player_count_us - 1];
+    D_001D81FC_sda = mp_radar_y_scale_by_player_count_us[*mp_local_player_count_us - 1];
+    gui_element_set_position(0x3000F, 0.925f, 0.095f);
+    gui_element_set_position(0x3000D, 0.5f, 0.5f);
+    gui_element_set_position(0x3000E, 0.5f, 0.5f);
+    gui_element_set_position(0x30011, 0.875f, 0.095f);
+    gui_element_set_position(0x30010, 0.875f, 0.06999999f);
+    gui_element_set_size(0x3000D, 1.0f, 1.0f);
+    gui_element_set_size(0x3000E, 1.0f, 1.0f);
+    gui_element_set_size(0x3000F, 0.06f, 0.06f);
+    gui_model_set_frame(0x3000D, 1.0f);
+    gui_model_set_frame(0x3000E, 1.0f);
     if (D_001D8200_sda_005DF130[me] != 0) {
         D_001D8200_sda_005DF130[me]--;
     } else {
-        func_L01_00512AB0(0x30000, 1, 0);
+        gui_element_set_flags(0x30000, 1, 0);
         D_001D8210_sda[me] = 1;
     }
     if (D_001D8210_sda[me] != 0) {
         return;
     }
-    if (func_L39_0060DD90(func_L39_005DF968(0)) != 1) {
+    if (gui_screen_get_state_mp(mp_radar_screen_get(0)) != 1) {
         return;
     }
-    if (*D_L39_002412A0 >= 3 && (me == 0 || me == 2)) {
-        D_L39_0024C5F8 = 0.135f;
+    if (*mp_local_player_count_us >= 3 && (me == 0 || me == 2)) {
+        mp_radar_center_x_us = 0.135f;
     } else {
-        D_L39_0024C5F8 = 0.865f;
+        mp_radar_center_x_us = 0.865f;
     }
     sc = 0.83f;
-    if (*D_L39_002412A0 >= 3) {
+    if (*mp_local_player_count_us >= 3) {
         sc = 0.93f;
     }
-    func_L01_00512480(0x30001, D_L39_0024C5F8, sc * D_001D81FC_sda);
-    func_L01_00512480(0x30002, D_L39_0024C5F8, sc * D_001D81FC_sda);
-    func_L01_00512480(0x30003, D_L39_0024C5F8, sc * D_001D81FC_sda);
-    func_L01_00513548(0x30001, 1.75f, 1.75f);
-    func_L01_00513548(0x30002, 1.75f, 1.75f);
-    func_L01_00513548(0x30003, 1.75f, 1.75f);
+    gui_element_set_position(0x30001, mp_radar_center_x_us, sc * D_001D81FC_sda);
+    gui_element_set_position(0x30002, mp_radar_center_x_us, sc * D_001D81FC_sda);
+    gui_element_set_position(0x30003, mp_radar_center_x_us, sc * D_001D81FC_sda);
+    gui_element_set_size(0x30001, 1.75f, 1.75f);
+    gui_element_set_size(0x30002, 1.75f, 1.75f);
+    gui_element_set_size(0x30003, 1.75f, 1.75f);
     for (i = 0x30004; i <= 0x3000B; i++) {
-        func_L01_00513548(i, 0.03f, D_001D81F8_sda * 0.03f);
-        func_L01_00512AB0(i, 1, 0);
+        gui_element_set_size(i, 0.03f, D_001D81F8_sda * 0.03f);
+        gui_element_set_flags(i, 1, 0);
     }
-    p = func_L39_006197C0(me);
+    p = hero_local_get(me);
     yaw = func_00389380(*(f32 *)(*(u8 **)(p + 0x2530) + 0x18), -1.5707964f);
     qzero(&ang);
     ang.z = -1.5707964f;
@@ -136,15 +138,15 @@ void func_L39_005DF130(void) {
     func_00388758(&fwd, &cam, &pos);
     func_00388830(&fwd, &fwd, 1.0f);
     func_00388EB8(&fwd, &fwd, m);
-    func_L01_0040C920(&fwd, &fwd);
+    matrix_invert_rotation(&fwd, &fwd);
     label = 0x30004;
     for (i = 0; i < 8; i++) {
-        e = D_L39_0024CF20[i];
+        e = mp_player_objects_us[i];
         if (e == 0) {
             continue;
         }
         if (*(s32 *)(e + 0x2548) != *(s32 *)(p + 0x2548)) {
-            Buf_005E16D8 buf;
+            MpRadarDecodeBuffer buf;
             u32 r;
             u8 *q = e + 0x19E6;
             if (*q == 0) {
@@ -157,7 +159,7 @@ void func_L39_005DF130(void) {
                 u8 *dd = buf.b;
                 u32 a;
                 for (j = 0; j < 40; j += 5) {
-                    *dd++ = D_L39_004998A0[mm + ((k + j) & 7) * 255];
+                    *dd++ = hero_value_decode_table_us[mm + ((k + j) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 buf.w[0] = a;
@@ -173,7 +175,7 @@ void func_L39_005DF130(void) {
         vu0_v4 proj;
         vu0_v4 ofs;
         vec_sub_ab(&dir, e + 0xA0, p + 0xA0);
-        len = func_L01_0040BF90(&dir);
+        len = lensq_cc2e8(&dir);
         if (1225.0f < len) {
             continue;
         }
@@ -197,7 +199,7 @@ void func_L39_005DF130(void) {
             u8 *q = e + 0x19E6;
             s32 t;
             s32 s;
-            Buf_005E16D8 buf2;
+            MpRadarDecodeBuffer buf2;
             u32 r;
             if (*q == 0) {
                 r = 0;
@@ -209,7 +211,7 @@ void func_L39_005DF130(void) {
                 u8 *dd = buf2.b;
                 u32 a;
                 for (j = 0; j < 40; j += 5) {
-                    *dd++ = D_L39_004998A0[mm + ((k + j) & 7) * 255];
+                    *dd++ = hero_value_decode_table_us[mm + ((k + j) & 7) * 255];
                 }
                 a = buf2.w[0] ^ (u32)q;
                 buf2.w[0] = a;
@@ -218,22 +220,22 @@ void func_L39_005DF130(void) {
             }
             s = (r == 0x14);
             t = *(s32 *)(e + 0x2548) * 3;
-            func_L01_005130C8(label, (alpha << 24) | ((D_L39_0024642A.v[t] >> s) << 16) |
-                                         ((D_L39_00246429.v[t] >> s) << 8) | (D_L39_00246428.v[t] >> s));
+            gui_element_set_colour(label, (alpha << 24) | ((team_colour_table_blue_mp_us.v[t] >> s) << 16) |
+                                         ((team_colour_table_green_mp_us.v[t] >> s) << 8) | (team_colour_table_mp_us.v[t] >> s));
         }
         if (*(u8 **)(e + 0x2528) == 0) {
-            rot = func_L39_005DE930(*(void **)(e + 0x2524));
+            rot = mp_radar_blip_heading(*(void **)(e + 0x2524));
         } else {
-            rot = func_L39_005DE930(*(void **)(*(u8 **)(e + 0x2528) + 0x2D0));
+            rot = mp_radar_blip_heading(*(void **)(*(u8 **)(e + 0x2528) + 0x2D0));
         }
         rot = func_003893C8(rot, yaw);
         sc = 0.83f;
-        if (*D_L39_002412A0 >= 3) {
+        if (*mp_local_player_count_us >= 3) {
             sc = 0.93f;
         }
-        func_L01_00512AB0(label, 1, 1);
-        func_L01_00512480(label, D_L39_0024C5F8 + ofs.x, sc * D_001D81FC_sda + ofs.y);
-        func_L01_00512900(label, rot);
+        gui_element_set_flags(label, 1, 1);
+        gui_element_set_position(label, mp_radar_center_x_us + ofs.x, sc * D_001D81FC_sda + ofs.y);
+        gui_element_set_rotation(label, rot);
         label++;
         }
     }

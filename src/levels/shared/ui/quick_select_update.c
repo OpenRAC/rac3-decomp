@@ -1,9 +1,14 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_004D0E90 */
-typedef union { u32 word; u8 bytes[4]; } Color_004D0E90;
-typedef struct { s32 name; u8 pad4[0x14]; s32 weapon; } Slot_004D0E90;
-typedef struct { Slot_004D0E90 *slots; } List_004D0E90;
+typedef union { u32 word; u8 bytes[4]; } WidgetColorWord;
+typedef struct { s32 name; u8 pad4[0x14]; s32 weapon; } QuickSelectSlot;
+typedef struct { QuickSelectSlot *slots; } QuickSelectPage;
 typedef struct {
     u8 active;
     u8 level;
@@ -12,10 +17,10 @@ typedef struct {
     u8 pad6C[0x18];
     u16 x84;
     u8 pad86[0x6A];
-} Weapon_004D0E90;
-typedef struct { u8 data[0x3C]; } W3C_004D0E90;
-typedef struct { u8 data[0x30]; } W30_004D0E90;
-typedef struct { u8 data[0x88]; } W88_004D0E90;
+} QuickSelectWeaponEntry;
+typedef struct { u8 data[0x3C]; } Widget3dBlock;
+typedef struct { u8 data[0x30]; } SpriteWidgetBlock;
+typedef struct { u8 data[0x88]; } TweenBlock;
 typedef struct {
     u8 pad0[0x78];
     u8 ammoBar[0x58];
@@ -23,14 +28,14 @@ typedef struct {
     u8 selectedIcon[0x134];
     u8 background[0x3C];
     u8 alphaSource[0x3C];
-    W3C_004D0E90 slotColors[8];
+    Widget3dBlock slotColors[8];
     u8 pad49C[0x12C];
-    W30_004D0E90 left;
-    W30_004D0E90 right;
+    SpriteWidgetBlock left;
+    SpriteWidgetBlock right;
     u8 prompt[0x3C];
-    W30_004D0E90 slots[8];
+    SpriteWidgetBlock slots[8];
     u8 pad7E4[4];
-    W88_004D0E90 hideWidgets[6];
+    TweenBlock hideWidgets[6];
     u8 padB18[0x20];
     s32 hideTimer;
     s32 hidden;
@@ -39,15 +44,15 @@ typedef struct {
     s32 selected;
     u8 padB48[4];
     s32 alternateBolts;
-} Hud_004D0E90;
-extern List_004D0E90 *D_L01_001DFD68[];
-extern u8 D_001439F4[];
-extern u8 *D_L01_001D67C8[];
-extern Weapon_004D0E90 D_L01_002C5600[];
-extern u8 D_001425C0[];
-extern s32 D_00142DE0[];
-extern s32 D_001427F0[];
-extern f32 D_L01_001DB718;
+} QuickSelectPanel;
+extern QuickSelectPage *quick_select_slot_pages_l01[];
+extern u8 camera_setting[];
+extern u8 *hud_object[];
+extern QuickSelectWeaponEntry weapon_table_l01[];
+extern u8 item_weapon_rows[];
+extern s32 item_xp[];
+extern s32 item_ammo[];
+extern f32 quick_select_xp_bar_low_boost;
 __asm__(".extern D_L01_001DB718, 4");
 #define ITEM_004D0E90(n) (&D_L01_002C5600[D_001425C0[n]])
 
@@ -59,69 +64,69 @@ __asm__(".extern D_L01_001DB718, 4");
 /* Updates player idx's quick select ring: fills the eight slots with their weapons' icons,
    colors and ammo and XP bars, shows the selected item, and hides the ring when its timer runs
    out. */
-void func_L01_004D0E90(Hud_004D0E90 *self, s32 idx) {
-    extern s32 func_L01_004526F8(void);
-    extern void func_003AAF00(void *, s32);
-    extern Color_004D0E90 *func_L01_004CC758(void *);
-    extern void func_003AB988(void *, s32, s32);
-    extern u8 *func_L01_004D25D0(u8 *, s32);
-    extern void func_L01_004CD880(s32, s32 *, s32 *, s32 *);
-    extern void func_003AB530(void *, s32, s32);
-    extern void func_003ABBE0(void *, s32);
-    extern void func_003ABBE8(void *, s32);
-    extern s32 func_L01_00418DE0(s32, s32);
-    extern s32 func_00396690(void);
-    extern void func_L01_004CF498(void *, s32);
-    extern void func_003AD590(void *, s32);
-    extern void func_L01_004CF3A0(void *);
-    extern f32 *func_003AB390(void *);
+void quick_select_update(QuickSelectPanel *self, s32 idx) {
+    extern s32 titanium_bolts_left(void);
+    extern void widget_set_visible(void *, s32);
+    extern WidgetColorWord *level_widget_get_color(void *);
+    extern void sprite_widget_set_sprite(void *, s32, s32);
+    extern u8 *quick_select_player_block(u8 *, s32);
+    extern void quick_select_item_colors(s32, s32 *, s32 *, s32 *);
+    extern void widget_set_color_pair(void *, s32, s32);
+    extern void bar_widget_set_max(void *, s32);
+    extern void front_bar_widget_set_value(void *, s32);
+    extern s32 weapon_set_level(s32, s32);
+    extern s32 hud_ammo_item(void);
+    extern void hud_anim_update(void *, s32);
+    extern void tween_play(void *, s32);
+    extern void hud_anim_rewind(void *);
+    extern f32 *widget3d_get_anim_time(void *);
     s32 x, y, color;
     s32 sel_x, sel_y, sel_color;
     s32 previous, item;
     u32 limit;
-    W3C_004D0E90 *widget;
+    Widget3dBlock *widget;
     f32 scale, width;
     /* FAKEMATCH: 40 unused locals move slot_word's pseudo so its >> 24 sorts to retail's spill slot 0x70 */
     s32 dz0, dz1, dz2, dz3, dz4, dz5, dz6, dz7, dz8, dz9, dz10, dz11, dz12, dz13, dz14, dz15, dz16, dz17, dz18, dz19, dz20, dz21, dz22, dz23, dz24, dz25, dz26, dz27, dz28, dz29, dz30, dz31, dz32, dz33, dz34, dz35, dz36, dz37, dz38, dz39;
     u32 slot_word;
-    List_004D0E90 **pages;
+    QuickSelectPage **pages;
 
-    self->alternateBolts = func_L01_004526F8();
-    /* FAKEMATCH: volatile barrier after the first call, with pages set after it: the D_L01_001DFD68 high stays after
+    self->alternateBolts = titanium_bolts_left();
+    /* FAKEMATCH: volatile barrier after the first call, with pages set after it: the `quick_select_slot_pages_l01` high stays after
      * the alternateBolts store, and sw $a1 goes in the first jal's delay slot as retail */
     __asm__ volatile("");
-    pages = D_L01_001DFD68;
+    pages = quick_select_slot_pages_l01;
     /* FAKEMATCH: the entry list pointer pinned to $s0 (with an empty asm so the pin holds); this changes reload's
      * register order so loop 1's preheader spill/reload registers match retail (retail has it in $v0) */
-    if (({ register List_004D0E90 *v __asm__("$16") = D_L01_001DFD68[0]; __asm__("" : "+r"(v)); v; })) {
+    if (({ register QuickSelectPage *v __asm__("$16") = quick_select_slot_pages_l01[0]; __asm__("" : "+r"(v)); v; })) {
         int i;
-        if (!D_001439F4[0]) {
-            func_003AAF00(&self->left, 1);
-            func_003AAF00(&self->right, 0);
+        if (!camera_setting[0]) {
+            widget_set_visible(&self->left, 1);
+            widget_set_visible(&self->right, 0);
         } else {
-            func_003AAF00(&self->left, 0);
-            func_003AAF00(&self->right, 1);
+            widget_set_visible(&self->left, 0);
+            widget_set_visible(&self->right, 1);
         }
         for (i = 0; i < 8; i++) {
-            if (!D_L01_001DFD68[0]->slots[i].name)
-                func_003AAF00(&self->slots[i], 0);
+            if (!quick_select_slot_pages_l01[0]->slots[i].name)
+                widget_set_visible(&self->slots[i], 0);
             else {
                 /* FAKEMATCH: $a1 = 1 pinned and an empty asm that clobbers $a0, so $a1 is set first (bnel steals it) and
                  * move $a0 goes in the jal delay slot */
-                { register s32 one __asm__("$5") = 1; __asm__("" : "+r"(one) : : "$4"); func_003AAF00(&self->slots[i], one); }
-                func_003AB988(&self->slots[i], D_L01_001DFD68[0]->slots[i].name, 0);
+                { register s32 one __asm__("$5") = 1; __asm__("" : "+r"(one) : : "$4"); widget_set_visible(&self->slots[i], one); }
+                sprite_widget_set_sprite(&self->slots[i], quick_select_slot_pages_l01[0]->slots[i].name, 0);
             }
-            widget = (W3C_004D0E90 *)func_L01_004D25D0(D_L01_001D67C8[0] + 0x1FCA8, 0) + i;
-            func_003AAF00(widget, 0);
+            widget = (Widget3dBlock *)quick_select_player_block(hud_object[0] + 0x1FCA8, 0) + i;
+            widget_set_visible(widget, 0);
             x = 0; y = 0; color = 0;
-            func_L01_004CD880(D_L01_001DFD68[0]->slots[i].weapon, &x, &y, &color);
-            widget = (W3C_004D0E90 *)func_L01_004D25D0(D_L01_001D67C8[0] + 0x1FCA8, 0) + i;
-            func_003AAF00(widget, 1);
-            func_003AB530(widget, x, y);
-            func_003ABBE0(widget, 100);
-            func_003ABBE8(widget, 100);
+            quick_select_item_colors(quick_select_slot_pages_l01[0]->slots[i].weapon, &x, &y, &color);
+            widget = (Widget3dBlock *)quick_select_player_block(hud_object[0] + 0x1FCA8, 0) + i;
+            widget_set_visible(widget, 1);
+            widget_set_color_pair(widget, x, y);
+            bar_widget_set_max(widget, 100);
+            front_bar_widget_set_value(widget, 100);
             {
-                s32 w = D_L01_001DFD68[0]->slots[i].weapon;
+                s32 w = quick_select_slot_pages_l01[0]->slots[i].weapon;
                 if (ITEM_004D0E90(w)->active) {
                     s32 level = ITEM_004D0E90(w)->level;
                     s32 enabled = level != 0;
@@ -129,13 +134,13 @@ void func_L01_004D0E90(Hud_004D0E90 *self, s32 idx) {
                     if (capacity || enabled) {
                         s32 saved = 0;
                         if (level) {
-                            func_L01_00418DE0(w, level - 1);
+                            weapon_set_level(w, level - 1);
                             saved = ITEM_004D0E90(w)->max;
-                            func_L01_00418DE0(w, level);
+                            weapon_set_level(w, level);
                         }
-                        func_003ABBE0(widget, ITEM_004D0E90(w)->max - saved);
+                        bar_widget_set_max(widget, ITEM_004D0E90(w)->max - saved);
                         if (ITEM_004D0E90(w)->max > 0)
-                            func_003ABBE8(widget, (D_00142DE0[w] >> 5) - saved);
+                            front_bar_widget_set_value(widget, (item_xp[w] >> 5) - saved);
                     }
                 }
             }
@@ -144,36 +149,36 @@ void func_L01_004D0E90(Hud_004D0E90 *self, s32 idx) {
     {
     s32 selected, present;
     if (self->selectionMode) selected = self->selected;
-    else selected = func_00396690();
+    else selected = hud_ammo_item();
     sel_x = 0; sel_y = 0; sel_color = 0;
     present = ITEM_004D0E90(selected)->active;
-    func_L01_004CD880(selected, &sel_x, &sel_y, &sel_color);
-    func_L01_004CC758(self->selectedIcon)->word = sel_color;
-    func_L01_004CF498(&self->hideWidgets[0], 1);
-    func_L01_004CF498(&self->hideWidgets[1], 1);
-    func_L01_004CF498(&self->hideWidgets[2], 1);
-    func_L01_004CF498(&self->hideWidgets[3], 1);
-    func_L01_004CF498(&self->hideWidgets[4], 1);
+    quick_select_item_colors(selected, &sel_x, &sel_y, &sel_color);
+    level_widget_get_color(self->selectedIcon)->word = sel_color;
+    hud_anim_update(&self->hideWidgets[0], 1);
+    hud_anim_update(&self->hideWidgets[1], 1);
+    hud_anim_update(&self->hideWidgets[2], 1);
+    hud_anim_update(&self->hideWidgets[3], 1);
+    hud_anim_update(&self->hideWidgets[4], 1);
     {
-        u32 w = func_L01_004CC758(&self->slots[0])->bytes[3];
+        u32 w = level_widget_get_color(&self->slots[0])->bytes[3];
         {
             int i;
             for (i = 1; i < 8; i++) {
-                Color_004D0E90 *c = func_L01_004CC758(&self->slots[i]);
+                WidgetColorWord *c = level_widget_get_color(&self->slots[i]);
                 c->word = (c->word & 0xFFFFFF) | (w << 24);
             }
         }
         {
-            Color_004D0E90 *c = func_L01_004CC758(&self->left);
+            WidgetColorWord *c = level_widget_get_color(&self->left);
             c->word = (c->word & 0xFFFFFF) | (w << 24);
         }
         {
-            Color_004D0E90 *c = func_L01_004CC758(&self->right);
+            WidgetColorWord *c = level_widget_get_color(&self->right);
             c->word = (c->word & 0xFFFFFF) | (w << 24);
         }
     }
-    func_L01_004CF498(&self->hideWidgets[5], 1);
-    slot_word = func_L01_004CC758(&self->slotColors[0])->word;
+    hud_anim_update(&self->hideWidgets[5], 1);
+    slot_word = level_widget_get_color(&self->slotColors[0])->word;
     {
         int i;
         for (i = 0; i < 8; i++) {
@@ -184,78 +189,78 @@ void func_L01_004D0E90(Hud_004D0E90 *self, s32 idx) {
                 
                 /* FAKEMATCH: the empty asms on o (no code) keep mult + addu instead of combine's mtlo + madd, and the 40 of them
                  * bring max_cuid to retail's (gcse hash table 281 buckets; loop 3 over loop.c's hoist threshold at the rerun) */
-                { Weapon_004D0E90 *rec = ({ s32 o = D_001425C0[item] * 0xF0;
+                { QuickSelectWeaponEntry *rec = ({ s32 o = item_weapon_rows[item] * 0xF0;
                     __asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));
-                    (Weapon_004D0E90 *)((u8 *)D_L01_002C5600 + o); });
-                if (rec->active && !D_001427F0[item] && rec->x84) {
+                    (QuickSelectWeaponEntry *)((u8 *)weapon_table_l01 + o); });
+                if (rec->active && !item_ammo[item] && rec->x84) {
                     u32 color = 0x70202080;
-                    func_L01_004CC758(&self->slotColors[previous])->word = color;
+                    level_widget_get_color(&self->slotColors[previous])->word = color;
                 } else {
                     /* do { } while (0) group as rac2 src/pal/game/0034F068-menu-g8.c: register order of the colour constants */
                     do { u32 color = 0x331465B7;
-                    func_L01_004CC758(&self->slotColors[previous])->word = color; } while (0);
+                    level_widget_get_color(&self->slotColors[previous])->word = color; } while (0);
                 }
 }
             }
             {
-                Color_004D0E90 *c = func_L01_004CC758(&self->slotColors[previous]);
+                WidgetColorWord *c = level_widget_get_color(&self->slotColors[previous]);
                 c->word = (c->word & 0xFFFFFF) | ((slot_word >> 24) << 24);
             }
         }
     }
     {
-        Color_004D0E90 *c = func_L01_004CC758(self->background);
+        WidgetColorWord *c = level_widget_get_color(self->background);
         c->word = (c->word & 0xFFFFFF) | ((slot_word >> 24) << 24);
     }
     {
-        u32 prompt_alpha = func_L01_004CC758(self->alphaSource)->word & 0xFF000000;
+        u32 prompt_alpha = level_widget_get_color(self->alphaSource)->word & 0xFF000000;
         {
-            Color_004D0E90 *c = func_L01_004CC758(self->prompt);
+            WidgetColorWord *c = level_widget_get_color(self->prompt);
             c->word = (c->word & 0xFFFFFF) | prompt_alpha;
         }
     }
     {
         u32 alpha, alpha_2;
-        alpha = func_L01_004CC758(self->ammoIcon)->word & 0xFF000000;
-        alpha_2 = func_L01_004CC758(self->selectedIcon)->word & 0xFF000000;
-        limit = func_L01_004CC758(self)->word & 0xFF000000;
+        alpha = level_widget_get_color(self->ammoIcon)->word & 0xFF000000;
+        alpha_2 = level_widget_get_color(self->selectedIcon)->word & 0xFF000000;
+        limit = level_widget_get_color(self)->word & 0xFF000000;
         if (limit < alpha) alpha = limit;
         {
-            Color_004D0E90 *c = func_L01_004CC758(self->ammoIcon);
+            WidgetColorWord *c = level_widget_get_color(self->ammoIcon);
             if (limit < alpha_2) alpha_2 = limit;
             c->word = (c->word & 0xFFFFFF) | alpha;
         }
         {
-            Color_004D0E90 *c = func_L01_004CC758(self->selectedIcon);
+            WidgetColorWord *c = level_widget_get_color(self->selectedIcon);
             c->word = (c->word & 0xFFFFFF) | alpha_2;
         }
     }
     if (self->hideTimer && --self->hideTimer == 0 && self->hidden != 1) {
         self->hidden = 1;
-        func_003AAF00(self->prompt, 0);
-        func_003AD590(&self->hideWidgets[0], -1);
-        func_003AD590(&self->hideWidgets[1], -1);
-        func_003AD590(&self->hideWidgets[2], -1);
-        func_003AD590(&self->hideWidgets[3], -1);
-        func_003AD590(&self->hideWidgets[4], -1);
-        func_003AD590(&self->hideWidgets[5], -1);
-        func_L01_004CF3A0(&self->hideWidgets[0]);
-        func_L01_004CF3A0(&self->hideWidgets[1]);
-        func_L01_004CF3A0(&self->hideWidgets[2]);
-        func_L01_004CF3A0(&self->hideWidgets[3]);
-        func_L01_004CF3A0(&self->hideWidgets[4]);
-        func_L01_004CF3A0(&self->hideWidgets[5]);
+        widget_set_visible(self->prompt, 0);
+        tween_play(&self->hideWidgets[0], -1);
+        tween_play(&self->hideWidgets[1], -1);
+        tween_play(&self->hideWidgets[2], -1);
+        tween_play(&self->hideWidgets[3], -1);
+        tween_play(&self->hideWidgets[4], -1);
+        tween_play(&self->hideWidgets[5], -1);
+        hud_anim_rewind(&self->hideWidgets[0]);
+        hud_anim_rewind(&self->hideWidgets[1]);
+        hud_anim_rewind(&self->hideWidgets[2]);
+        hud_anim_rewind(&self->hideWidgets[3]);
+        hud_anim_rewind(&self->hideWidgets[4]);
+        hud_anim_rewind(&self->hideWidgets[5]);
     }
     if (selected && present) {
         if (ITEM_004D0E90(selected)->max > 0) {
-            width = (f32)(D_00142DE0[selected] >> 5) / (f32)ITEM_004D0E90(selected)->max;
-            scale = D_L01_001DB718 * (0.5f - width * 0.5f);
+            width = (f32)(item_xp[selected] >> 5) / (f32)ITEM_004D0E90(selected)->max;
+            scale = quick_select_xp_bar_low_boost * (0.5f - width * 0.5f);
             width *= 30.0f;
             scale = scale < 1.0f ? 1.0f : scale;
             width *= scale;
             width = width > 30.0f ? 30.0f : width;
         } else width = 30.0f;
-        *func_003AB390(self->ammoBar) = width;
+        *widget3d_get_anim_time(self->ammoBar) = width;
     }
     }
 }
@@ -838,17 +843,17 @@ __asm__(
 /* localdecomp:end func_L01_004D0E90 */
 
 /* localdecomp:start func_L01_004D1700 */
-extern s32 D_L01_002D15F0[];
-typedef struct { u8 pad[0xB0]; f32 fB0; } S_004D1700;
-typedef struct I_004D1700 { u8 pad0[0x24]; void (**vptr)(struct I_004D1700 *); u8 pad28[8]; } I_004D1700;
-extern S_004D1700 D_L01_001E7580;
-typedef struct { s32 x0; u8 pad4[0x56]; u8 x5A; } S_142660_004D1700;
+extern s32 message_slots[];
+typedef struct { u8 pad[0xB0]; f32 fB0; } ViewFovSettings;
+typedef struct QuickSelectIconWidget { u8 pad0[0x24]; void (**vptr)(struct QuickSelectIconWidget *); u8 pad28[8]; } QuickSelectIconWidget;
+extern ViewFovSettings fog_flash_view_settings;
+typedef struct { s32 x0; u8 pad4[0x56]; u8 x5A; } PlayerBoltsView;
 typedef struct { u8 pad0[0xB7]; u8 xB7; } S_143950_004D1700;
-extern S_142660_004D1700 D_00142660;
-extern S_143950_004D1700 D_00143950;
-extern char D_L01_001DB738[];
-extern char D_L01_001DB740[];
-extern char D_L01_001DB748[];
+extern PlayerBoltsView player_bolts;
+extern S_143950_004D1700 display_is_50hz;
+extern char bolt_separator_apostrophe[];
+extern char bolt_separator_period[];
+extern char bolt_multiplier_format[];
 __asm__(".extern D_L01_001DB71C, 4");
 __asm__(".extern D_L01_001DB720, 4");
 __asm__(".extern D_L01_001DB724, 4");
@@ -858,33 +863,33 @@ __asm__(".extern D_L01_001DB730, 4");
 __asm__(".extern D_L01_001DB348, 4");
 __asm__(".extern D_L01_001DB34C, 4");
 __asm__(".extern D_L01_001DB350, 4");
-extern u32 D_L01_001DB71C;
-extern u32 D_L01_001DB720;
-extern u32 D_L01_001DB724;
-extern u32 D_L01_001DB728;
-extern u32 D_L01_001DB72C;
-extern u32 D_L01_001DB730;
-extern s32 D_L01_001DB348;
-extern s32 D_L01_001DB34C;
-extern u32 D_L01_001DB350;
-extern u32 *func_L01_004CC758(u8 *);
-extern f32 *func_L01_004CC750(u8 *);
-extern f32 *func_L01_004CC748(u8 *);
-extern void func_003AB398(u8 *);
+extern u32 quick_select_back_color;
+extern u32 quick_select_icon_back_color;
+extern u32 quick_select_border_color;
+extern u32 quick_select_trim_color;
+extern u32 quick_select_icon_fields_color;
+extern u32 quick_select_slot_color;
+extern s32 bolt_multiplier_text_x;
+extern s32 bolt_multiplier_text_y;
+extern u32 bolt_multiplier_text_color;
+extern u32 *level_widget_get_color(u8 *);
+extern f32 *level_widget_get_size(u8 *);
+extern f32 *level_widget_get_position(u8 *);
+extern void widget3d_widget_draw(u8 *);
 extern void func_L01_004CB540_004D1700(s32);
-extern void func_003A9440(s32, unsigned long);
-extern void func_003AB890(u8 *);
-extern void func_003AAF00(u8 *, s32);
-extern void func_003ABAC8(u8 *);
-extern long func_00389598(s32);
-extern void func_003873C0(void);
-extern s32 func_0011B2E8(char *, char *, ...);
-extern void func_L01_00412BC0(unsigned long, char *, s32, f32, f32, f32, long, s32);
-extern s32 func_L01_004129E0(s32, s32, s32, char *, s32);
+extern void packet_set_gs_register(s32, unsigned long);
+extern void sprite_widget_draw(u8 *);
+extern void widget_set_visible(u8 *, s32);
+extern void text_widget_draw(u8 *);
+extern long fx_tex0(s32);
+extern void view_projection_setup(void);
+extern s32 libc_sprintf(char *, char *, ...);
+extern void font_print_scaled_no_shadow(unsigned long, char *, s32, f32, f32, f32, long, s32);
+extern s32 font_draw_centered_no_shadow_l01(s32, s32, s32, char *, s32);
 
-/* Draws a player's HUD panel: the quick select ring unless D_L01_002D15F0 is set, then the bolt
+/* Draws a player's HUD panel: the quick select ring unless `message_slots` is set, then the bolt
    counter with its thousands separators and the bolt multiplier ("xN") when above 1. */
-void func_L01_004D1700(u8 *panel) {
+void hud_player_panel_draw(u8 *panel) {
     char buf[32];
     char buf2[16];
     f32 scale;
@@ -905,116 +910,116 @@ void func_L01_004D1700(u8 *panel) {
     char *fmt;
     long tex;
 
-    if (D_L01_002D15F0[0] == 0) {
-        scale = D_L01_001E7580.fB0;
+    if (message_slots[0] == 0) {
+        scale = fog_flash_view_settings.fB0;
         if (scale != 0.62f) {
-            D_L01_001E7580.fB0 = 0.62f;
-            func_003873C0();
+            fog_flash_view_settings.fB0 = 0.62f;
+            view_projection_setup();
         }
-        *func_L01_004CC758(panel + 0x244) = D_L01_001DB71C;
-        *func_L01_004CC758(panel + 0x4D8) = D_L01_001DB720;
-        *func_L01_004CC758(panel + 0x280) = D_L01_001DB724;
-        *func_L01_004CC758(panel + 0x514) = D_L01_001DB728;
-        *func_L01_004CC758(panel + 0x49C) = D_L01_001DB72C;
-        *func_L01_004CC758(panel + 0x550) = D_L01_001DB71C;
-        *func_L01_004CC758(panel + 0x58C) = D_L01_001DB728;
+        *level_widget_get_color(panel + 0x244) = quick_select_back_color;
+        *level_widget_get_color(panel + 0x4D8) = quick_select_icon_back_color;
+        *level_widget_get_color(panel + 0x280) = quick_select_border_color;
+        *level_widget_get_color(panel + 0x514) = quick_select_trim_color;
+        *level_widget_get_color(panel + 0x49C) = quick_select_icon_fields_color;
+        *level_widget_get_color(panel + 0x550) = quick_select_back_color;
+        *level_widget_get_color(panel + 0x58C) = quick_select_trim_color;
         func_L01_004CB540_004D1700(1);
-        func_003A9440(0x47, 0x513F1);
-        func_003AB398(panel + 0x244);
-        func_003AB398(panel + 0x4D8);
-        func_003AB398(panel + 0x280);
-        func_003AB398(panel + 0x514);
-        func_003AB398(panel + 0x49C);
-        func_003AB398(panel + 0x550);
-        func_003AB398(panel + 0x58C);
-        { f32 *t = func_L01_004CC750(panel + 0x244); *t = -*t; }
-        { f32 *t = func_L01_004CC750(panel + 0x4D8); *t = -*t; }
-        { f32 *t = func_L01_004CC750(panel + 0x280); *t = -*t; }
-        { f32 *t = func_L01_004CC750(panel + 0x514); *t = -*t; }
-        { f32 *t = func_L01_004CC750(panel + 0x49C); *t = -*t; }
-        func_003AB398(panel + 0x244);
-        func_003AB398(panel + 0x4D8);
-        func_003AB398(panel + 0x280);
-        func_003AB398(panel + 0x514);
-        func_003AB398(panel + 0x49C);
-        { f32 *t = func_L01_004CC750(panel + 0x244); *t = -*t; }
-        { f32 *t = func_L01_004CC750(panel + 0x4D8); *t = -*t; }
-        { f32 *t = func_L01_004CC750(panel + 0x280); *t = -*t; }
-        { f32 *t = func_L01_004CC750(panel + 0x514); *t = -*t; }
-        { f32 *t = func_L01_004CC750(panel + 0x49C); *t = -*t; }
-        func_003AB398(panel + 0x628);
+        packet_set_gs_register(0x47, 0x513F1);
+        widget3d_widget_draw(panel + 0x244);
+        widget3d_widget_draw(panel + 0x4D8);
+        widget3d_widget_draw(panel + 0x280);
+        widget3d_widget_draw(panel + 0x514);
+        widget3d_widget_draw(panel + 0x49C);
+        widget3d_widget_draw(panel + 0x550);
+        widget3d_widget_draw(panel + 0x58C);
+        { f32 *t = level_widget_get_size(panel + 0x244); *t = -*t; }
+        { f32 *t = level_widget_get_size(panel + 0x4D8); *t = -*t; }
+        { f32 *t = level_widget_get_size(panel + 0x280); *t = -*t; }
+        { f32 *t = level_widget_get_size(panel + 0x514); *t = -*t; }
+        { f32 *t = level_widget_get_size(panel + 0x49C); *t = -*t; }
+        widget3d_widget_draw(panel + 0x244);
+        widget3d_widget_draw(panel + 0x4D8);
+        widget3d_widget_draw(panel + 0x280);
+        widget3d_widget_draw(panel + 0x514);
+        widget3d_widget_draw(panel + 0x49C);
+        { f32 *t = level_widget_get_size(panel + 0x244); *t = -*t; }
+        { f32 *t = level_widget_get_size(panel + 0x4D8); *t = -*t; }
+        { f32 *t = level_widget_get_size(panel + 0x280); *t = -*t; }
+        { f32 *t = level_widget_get_size(panel + 0x514); *t = -*t; }
+        { f32 *t = level_widget_get_size(panel + 0x49C); *t = -*t; }
+        widget3d_widget_draw(panel + 0x628);
         {
             s32 i;
             for (i = 0; i < 8; i++) {
-                u32 *c = func_L01_004CC758((u8 *)&((I_004D1700 *)(panel + 0x664))[i]);
-                *c = (*c & 0xFF000000) | (D_L01_001DB730 & 0xFFFFFF);
+                u32 *c = level_widget_get_color((u8 *)&((QuickSelectIconWidget *)(panel + 0x664))[i]);
+                *c = (*c & 0xFF000000) | (quick_select_slot_color & 0xFFFFFF);
             }
         }
         for (j = 0; j < 8; j++) {
         }
         {
-            u32 *c = func_L01_004CC758(panel + 0x5C8);
+            u32 *c = level_widget_get_color(panel + 0x5C8);
             *c = (*c & 0xFF000000) | 0x6EC8FF;
         }
         {
-            u32 *c = func_L01_004CC758(panel + 0x5F8);
+            u32 *c = level_widget_get_color(panel + 0x5F8);
             *c = (*c & 0xFF000000) | 0x6EC8FF;
         }
         for (k = 0; k < 8; k++) {
-            ((I_004D1700 *)(panel + 0x664))[k].vptr[2](&((I_004D1700 *)(panel + 0x664))[k]);
+            ((QuickSelectIconWidget *)(panel + 0x664))[k].vptr[2](&((QuickSelectIconWidget *)(panel + 0x664))[k]);
         }
-        func_003AB890(panel + 0x5C8);
-        func_003AB890(panel + 0x5F8);
-        *func_L01_004CC758(panel + 0x628) = 0x706EC8FF;
+        sprite_widget_draw(panel + 0x5C8);
+        sprite_widget_draw(panel + 0x5F8);
+        *level_widget_get_color(panel + 0x628) = 0x706EC8FF;
         q = panel + 0xA90;
         if (q[0x28] == 0) {
-            func_003AAF00(panel + 0x628, 0);
+            widget_set_visible(panel + 0x628, 0);
         }
         if (scale != 0.62f) {
-            D_L01_001E7580.fB0 = scale;
-            func_003873C0();
+            fog_flash_view_settings.fB0 = scale;
+            view_projection_setup();
         }
     }
     func_L01_004CB540_004D1700(0);
-    func_003AB398(panel + 0x140);
-    func_003AB398(panel + 0x17C);
-    func_003ABAC8(panel + 0x1D0);
-    func_003AB890(panel + 0x210);
-    x = func_L01_004CC748(panel + 0x1D0)[0];
-    y = func_L01_004CC748(panel + 0x1D0)[1];
+    widget3d_widget_draw(panel + 0x140);
+    widget3d_widget_draw(panel + 0x17C);
+    text_widget_draw(panel + 0x1D0);
+    sprite_widget_draw(panel + 0x210);
+    x = level_widget_get_position(panel + 0x1D0)[0];
+    y = level_widget_get_position(panel + 0x1D0)[1];
     x += 32.0f;
     y += -10.0f;
-    color = *func_L01_004CC758(panel + 0x1D0);
+    color = *level_widget_get_color(panel + 0x1D0);
     digit_count = 1;
-    for (n = D_00142660.x0; n >= 10; n /= 10) {
+    for (n = player_bolts.x0; n >= 10; n /= 10) {
         digit_count++;
     }
-    alt = D_00143950.xB7 != 3 && D_00143950.xB7 != 5;
+    alt = display_is_50hz.xB7 != 3 && display_is_50hz.xB7 != 5;
     if (alt) {
-        fmt = D_L01_001DB738;
+        fmt = bolt_separator_apostrophe;
     } else {
-        fmt = D_L01_001DB740;
+        fmt = bolt_separator_period;
     }
-    func_0011B2E8(buf, fmt);
+    libc_sprintf(buf, fmt);
     dy = alt ? 0x15 : 0xA;
     dx = alt ? -0x22 : -0x1D;
     for (f = 3.0f; f < digit_count; f += 3.0f) {
         fx = x + dx - (s32)(f * 11.6f);
         fy = y + dy;
         p = panel + 0x1D0;
-        s = func_L01_004CC750(p);
+        s = level_widget_get_size(p);
         tex = *(long *)(p + 0x30);
-        func_L01_00412BC0(color, buf, -1, fx, fy, *s, func_00389598(tex), *(s32 *)(p + 0x28));
+        font_print_scaled_no_shadow(color, buf, -1, fx, fy, *s, fx_tex0(tex), *(s32 *)(p + 0x28));
     }
-    bolt_multiplier = D_00142660.x5A + 1;
+    bolt_multiplier = player_bolts.x5A + 1;
     if (bolt_multiplier >= 2) {
-        func_0011B2E8(buf2, D_L01_001DB748, bolt_multiplier);
-        multiplier_color = (D_L01_001DB350 & 0xFFFFFF) | (color & 0xFF000000);
+        libc_sprintf(buf2, bolt_multiplier_format, bolt_multiplier);
+        multiplier_color = (bolt_multiplier_text_color & 0xFFFFFF) | (color & 0xFF000000);
         sh |= color & 0xFF000000;
-        func_L01_004129E0(D_L01_001DB348, D_L01_001DB34C + 2, sh, buf2, -1);
-        func_L01_004129E0(D_L01_001DB348 + 2, D_L01_001DB34C, sh, buf2, -1);
-        func_L01_004129E0(D_L01_001DB348 + 2, D_L01_001DB34C + 2, sh, buf2, -1);
-        func_L01_004129E0(D_L01_001DB348, D_L01_001DB34C, multiplier_color, buf2, -1);
+        font_draw_centered_no_shadow_l01(bolt_multiplier_text_x, bolt_multiplier_text_y + 2, sh, buf2, -1);
+        font_draw_centered_no_shadow_l01(bolt_multiplier_text_x + 2, bolt_multiplier_text_y, sh, buf2, -1);
+        font_draw_centered_no_shadow_l01(bolt_multiplier_text_x + 2, bolt_multiplier_text_y + 2, sh, buf2, -1);
+        font_draw_centered_no_shadow_l01(bolt_multiplier_text_x, bolt_multiplier_text_y, multiplier_color, buf2, -1);
     }
 }
 /* localdecomp:end func_L01_004D1700 */

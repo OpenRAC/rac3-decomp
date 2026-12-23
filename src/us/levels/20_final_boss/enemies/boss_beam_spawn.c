@@ -1,21 +1,23 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003E56D8 (src/levels/20_final_boss/L20_003E5058.c) */
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L20_003E3958 */
-extern u8 D_L20_001D66B0[8];
+extern u8 final_boss_zero_vector[8];
 __asm__(".extern D_L20_001D66B0, 16");
 extern u8 *func_003BCFB0(s32, s32);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_003887A0(void *);
-extern void func_L01_004A6DF8(void *, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_00467DA8(void *, s32, s32, s32, s32, void *, s32, f32, f32, f32);
+extern void moby_sounds_stop(void *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void particle_spawn_sparkle(void *, s32, s32, s32, s32, void *, s32, f32, f32, f32);
 
 /* Spawns a moby (class 0x1CC1) at a1 with velocity a2, owner a0, and two values a3 and a4, sets its
  * heading from the velocity, stops its sounds, sets state 1 and emits a sparkle. Returns the moby. */
-u8 *func_L20_003E3958(u8 *a0, u8 *a1, u8 *a2, u8 a3, s32 a4) {
+u8 *boss_beam_spawn(u8 *a0, u8 *a1, u8 *a2, u8 a3, s32 a4) {
     u8 *m;
     u8 *d;
     u8 *p;
@@ -43,9 +45,9 @@ u8 *func_L20_003E3958(u8 *a0, u8 *a1, u8 *a2, u8 a3, s32 a4) {
         *(s32 *)(d + 0x30) = 0;
         *(s32 *)(m + 0x98) = 0;
         *(u16 *)(m + 0x34) = (*(u16 *)(m + 0x34) | 0x41) & 0xEFFF;
-        func_L01_004A6DF8(m, 1);
-        func_L01_00441FB8(m, 1, -1);
-        func_L01_00467DA8(p, 10, 0x3F00005F, 0, 2, D_L20_001D66B0, 0, 2.0f, 3.0f, 0.0f);
+        moby_sounds_stop(m, 1);
+        moby_set_state(m, 1, -1);
+        particle_spawn_sparkle(p, 10, 0x3F00005F, 0, 2, final_boss_zero_vector, 0, 2.0f, 3.0f, 0.0f);
     }
     return m;
 }

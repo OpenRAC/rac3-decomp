@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006B0C50 */
-extern void *D_00247914[];
-s32 func_L39_0067F168(void);
-void func_L39_0068ADC8(void *);
+extern void *mp_menu_manager_l39[];
+s32 mp_menu_slot_pop(void);
+void mp_menu_close(void *);
 
 /* mp_main_menu_close: (screen) Copy the saved display flag back to the manager before closing
  * the widgets. */
-void func_L39_006B0C50(void *screen)
+void mp_main_menu_close(void *screen)
 {
-    func_L39_0067F168();
-    *(u8 *)((u8 *)D_00247914[0] + 0x280) = *(u8 *)((u8 *)screen + 0x2A8);
-    func_L39_0068ADC8(screen);
+    mp_menu_slot_pop();
+    *(u8 *)((u8 *)mp_menu_manager_l39[0] + 0x280) = *(u8 *)((u8 *)screen + 0x2A8);
+    mp_menu_close(screen);
 }
 /* localdecomp:end func_L39_006B0C50 */

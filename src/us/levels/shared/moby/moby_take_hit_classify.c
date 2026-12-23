@@ -1,63 +1,65 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_0048C560 (src/levels/shared/L40_0048C560.c): frame count not scaled by 5/6 */
 #include "vu0.h"
 
 /* localdecomp:start func_L40_0048A620 */
-typedef struct M_0048C560 M_0048C560;
-typedef struct H_0048C560 {
+typedef struct HitTargetMoby HitTargetMoby;
+typedef struct HitHealthRecord {
  float health; short threshold; char pad06[0x11]; unsigned char kind;
-} H_0048C560;
-typedef struct E_0048C560 { H_0048C560 *health; char pad04[0x1c]; void *extra; } E_0048C560;
-struct M_0048C560 {
+} HitHealthRecord;
+typedef struct HitMobyState { HitHealthRecord *health; char pad04[0x1c]; void *extra; } HitMobyState;
+struct HitTargetMoby {
  char p00[0x18]; float f18; char p1c[4]; unsigned char b20; char p21[0x13];
- unsigned short flags34; char p36[0x32]; E_0048C560 *state;
+ unsigned short flags34; char p36[0x32]; HitMobyState *state;
  char p6c[0x29]; unsigned char b95; char p96[0x12]; unsigned char bA8; char pA9; short id;
  char pAC[0x14]; float vec[4]; char pD0[0x30];
 };
-typedef struct A_0048C560 {
+typedef struct HitReactionRecord {
  char p00[7]; unsigned char b07; char p08[8]; unsigned char b10; char p11[9]; unsigned char b1A;
  char p1b[0x1d]; unsigned short f38; char p3a[6]; float f40; int tick; unsigned char b48;
  char p49[15]; float f58, f5c; char p60[0x10]; short owner; char p72[3]; unsigned char b75;
  char p76; unsigned char b77; char p78[0x30]; float fA8,fAC; int padB0; int flagsB4, fB8, fBC;
-} A_0048C560;
-typedef struct C_0048C560 {
- char p00[0x10]; unsigned int vector[4]; M_0048C560 *owner; char p24[4]; unsigned char kind;
+} HitReactionRecord;
+typedef struct HitDamageRecord {
+ char p00[0x10]; unsigned int vector[4]; HitTargetMoby *owner; char p24[4]; unsigned char kind;
  char p29[3]; float damage; int flags;
-} C_0048C560;
+} HitDamageRecord;
 typedef unsigned int Q_0048C560 __attribute__((mode(TI)));
-extern M_0048C560 *D_L40_002485DC;
-extern int D_L40_002412AC;
+extern HitTargetMoby *moby_array_base_us;
+extern int frame_counter_l40_us;
 extern int D_001D5A1C_sda;
 /* Applies a hit to a moby: scales the damage by the attacker's multipliers, takes it from the
  * health and classifies the hit (1 to 6) for the reaction callbacks. */
-int func_L40_0048A620(M_0048C560 *m, A_0048C560 *a, int special, int mode, int force)
+int moby_take_hit_classify_us(HitTargetMoby *m, HitReactionRecord *a, int special, int mode, int force)
 {
- extern void func_L01_004479A8(M_0048C560 *, A_0048C560 *);
- extern void func_U_L01_0044FB80(M_0048C560 *, A_0048C560 *);
- extern C_0048C560 *func_L01_00444358(M_0048C560 *, int, int);
+ extern void moby_colour_pulse_update_us(HitTargetMoby *, HitReactionRecord *);
+ extern void func_U_L01_0044FB80(HitTargetMoby *, HitReactionRecord *);
+ extern HitDamageRecord *damage_queue_get(HitTargetMoby *, int, int);
  extern int fe_func_0038CB00(void *);
  extern void fe_func_0038CAD0(void *);
- extern float func_L01_004443B0(M_0048C560 *, C_0048C560 *);
- extern int func_L01_0044FC50(M_0048C560 *, A_0048C560 *);
- extern void func_L01_00452B20(M_0048C560 *, void *, H_0048C560 *);
- extern void func_L01_004568F8(M_0048C560 *, int, float);
+ extern float moby_hit_damage_us(HitTargetMoby *, HitDamageRecord *);
+ extern int enemy_ground_material_is_lethal(HitTargetMoby *, HitReactionRecord *);
+ extern void moby_bangles_break_by_health_us(HitTargetMoby *, void *, HitHealthRecord *);
+ extern void item_damage_tally_add(HitTargetMoby *, int, float);
  extern void fe_func_0038CE20(void *, void *, float);
- extern int fe_func_003C56E0(M_0048C560 *, A_0048C560 *, void *, int, int);
- extern void func_L01_00441FB8(M_0048C560 *, int, int);
- extern void func_L01_00451078(M_0048C560 *, A_0048C560 *);
- extern void fe_func_003C4A40(M_0048C560 *, A_0048C560 *);
+ extern int fe_func_003C56E0(HitTargetMoby *, HitReactionRecord *, void *, int, int);
+ extern void moby_set_state(HitTargetMoby *, int, int);
+ extern void enemy_knockback_update(HitTargetMoby *, HitReactionRecord *);
+ extern void fe_func_003C4A40(HitTargetMoby *, HitReactionRecord *);
  float v[4] __attribute__((aligned(16)));
  int result=0; short isTen; float old, damage; int one;
- H_0048C560 *h; void *extra; C_0048C560 *c;
+ HitHealthRecord *h; void *extra; HitDamageRecord *c;
  if (!(m->flags34 & 0x20)) return 0;
  h=m->state->health; extra=m->state->extra;
  if (!a || !h) return 0;
- func_L01_004479A8(m,a);
+ moby_colour_pulse_update_us(m,a);
  one=1;
  func_U_L01_0044FB80(m,a);
  old=0.0f;
- {int mask=0x10000;if(mode)mask=one;c=func_L01_00444358(m,mask,0);}
+ {int mask=0x10000;if(mode)mask=one;c=damage_queue_get(m,mask,0);}
  if (!fe_func_0038CB00((char *)h+6)) c=0;
  fe_func_0038CAD0(&a->fBC);
  isTen=0;
@@ -67,20 +69,20 @@ int func_L40_0048A620(M_0048C560 *m, A_0048C560 *a, int special, int mode, int f
   if(a->fA8!=0.0f && c->owner && m->id==c->owner->id) c->damage*=a->fA8;
   if(special) c->damage*=a->fAC;
  }
- damage=func_L01_004443B0(m,c);
+ damage=moby_hit_damage_us(m,c);
  m->bA8=255;
- if(func_L01_0044FC50(m,a) || m->f18<a->f40){damage=h->health;c=0;}
+ if(enemy_ground_material_is_lethal(m,a) || m->f18<a->f40){damage=h->health;c=0;}
  if(!isTen) h->health-=damage;
- if(extra)func_L01_00452B20(m,extra,h);
+ if(extra)moby_bangles_break_by_health_us(m,extra,h);
  if(damage==0.0f)return 0;
- func_L01_004568F8(m,h->kind,damage);
+ item_damage_tally_add(m,h->kind,damage);
  a->owner=-1;
- if(c && c->owner)a->owner=c->owner-D_L40_002485DC;
+ if(c && c->owner)a->owner=c->owner-moby_array_base_us;
  {
  float t=h->threshold*a->f58;
  int n=300;
  if(t<=0.0f)n=90;
- if(!a->b77){int d=abs_asm(D_L40_002412AC-a->tick);
+ if(!a->b77){int d=abs_asm(frame_counter_l40_us-a->tick);
  if(n<d && damage<t)damage=t;}
  if(isTen) result=3;
  else {
@@ -105,9 +107,9 @@ int func_L40_0048A620(M_0048C560 *m, A_0048C560 *a, int special, int mode, int f
  if(allow){
  if(fe_func_003C56E0(m,a,v,result,-1)){
  a->tick=D_001D5A1C_sda;
- if(a->b48!=255 && a->b48)func_L01_00441FB8(m,a->b10,a->b48);
- else if(a->b10!=255 && a->b10)func_L01_00441FB8(m,a->b10,-1);
- a->b1A=0;func_L01_00451078(m,a);
+ if(a->b48!=255 && a->b48)moby_set_state(m,a->b10,a->b48);
+ else if(a->b10!=255 && a->b10)moby_set_state(m,a->b10,-1);
+ a->b1A=0;enemy_knockback_update(m,a);
  }
  return result;
  }

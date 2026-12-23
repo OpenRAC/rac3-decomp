@@ -1,10 +1,12 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003E7138 (src/levels/shared/L01_003E5700.c). */
 #include "common.h"
 typedef struct {
     u8 pad[80];
     u8 *p50;
     u8 pad2[1036];
-} Entry_3E6C58;
+} CameraCurrentView;
 typedef struct {
     u8 pad0[292];
     s32 w124;
@@ -17,15 +19,15 @@ typedef struct {
     u8 pad2BC[712 - 700];
     f32 f2C8;
     u8 pad2CC[1120 - 716];
-} Entry_3E92A8;
-extern Entry_3E6C58 D_L01_001E2AC0[];
+} CameraBlendRates;
+extern CameraCurrentView camera_transform_us[];
 #include "vu0.h"
-extern f32 D_L01_001DF6A4;
+extern f32 camera_look_spring_h_gain_us;
 extern f32 D_L01_001DF6A8;
-extern f32 D_L01_001DF6AC;
-extern s32 D_L01_001DF6B0;
-extern f32 D_L01_001D5FF0[2];
-extern s32 D_L01_001DF8A0[2];
+extern f32 camera_look_spring_damping_us;
+extern s32 camera_look_blend_frames_us;
+extern f32 camera_stick_turn_speeds[2];
+extern s32 camera_sweep_coll_masks_us[2];
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -61,7 +63,7 @@ typedef struct {
     s32 f114;
     s32 f118;
     s32 f11C;
-} State_look_003E7138;
+} FollowCameraLookPoint;
 typedef struct {
     u8 pad0[0x10];
     vu0_q f10;
@@ -88,7 +90,7 @@ typedef struct {
     s16 f12;
     s16 f14;
     s16 f16;
-} State_control_003E7138;
+} FollowCameraControl;
 typedef struct {
     s16 f0;
     s16 f2;
@@ -118,7 +120,7 @@ typedef struct {
     s32 f1C;
     s32 f20;
     s32 f24;
-} State_stick_003E7138;
+} FollowCameraStick;
 typedef struct {
     s32 f0;
     s16 f4;
@@ -126,7 +128,7 @@ typedef struct {
     f32 f8;
     f32 fC;
     s32 f10;
-} State_approach_003E7138;
+} FollowCameraApproach;
 typedef struct {
     u8 pad0[0x20];
     vu0_q f20;
@@ -141,24 +143,24 @@ typedef struct {
     s32 f48;
     s16 f4C;
     s16 f4E;
-} State_steer_003E7138;
+} FollowCameraSweep;
 
-extern Entry_3E6C58 D_L01_001E2AC0[];
-extern f32 D_L01_001D5FE8[] __attribute__((section(".sdata")));
-extern f32 D_L01_001D5FF0[2];
-extern s32 D_L01_001DF8A0[2];
-extern s32 D_L01_001DF6B4, D_L01_001DF6B8;
-extern s32 D_L01_001DF6B0;
-extern f32 D_L01_001DF6A4, D_L01_001DF6A8, D_L01_001DF6AC;
+extern CameraCurrentView camera_transform_us[];
+extern f32 camera_arm_drag_blends[] __attribute__((section(".sdata")));
+extern f32 camera_stick_turn_speeds[2];
+extern s32 camera_sweep_coll_masks_us[2];
+extern s32 camera_stick_held_frames_us, camera_stick_use_counted_us;
+extern s32 camera_look_blend_frames_us;
+extern f32 camera_look_spring_h_gain_us, D_L01_001DF6A8, camera_look_spring_damping_us;
 __asm__(".extern D_L01_001DF6A4, 4");
 __asm__(".extern D_L01_001DF6A8, 4");
 __asm__(".extern D_L01_001DF6AC, 4");
 __asm__(".extern D_L01_001DF6B0, 4");
 __asm__(".extern D_L01_001DF6B4, 4");
 __asm__(".extern D_L01_001DF6B8, 4");
-void func_L01_003E52D0(u8 *obj) {
-    extern void func_L01_003E5198(u8 *);
-    extern void func_L01_003E24F8(u8 *);
+void camera_follow_init_us(u8 *obj) {
+    extern void camera_follow_adopt_position(u8 *);
+    extern void camera_follow_reset(u8 *);
     extern void func_L01_003E4F38_003E52D0(s32, s32);
     extern f32 func_00388730(f32 *, f32 *);
     extern void func_003886E8(f32 *, f32 *, f32);
@@ -167,21 +169,21 @@ void func_L01_003E52D0(u8 *obj) {
     u8 *hero;
     u8 *entry;
     u8 *viewbase, *steerbase;
-    State_look_003E7138 *look;
+    FollowCameraLookPoint *look;
     State_springs_003E7138 *springs;
-    State_control_003E7138 *control;
+    FollowCameraControl *control;
     State_view_003E7138 *view;
-    State_stick_003E7138 *stick;
-    State_approach_003E7138 *approach;
-    State_steer_003E7138 *steer;
+    FollowCameraStick *stick;
+    FollowCameraApproach *approach;
+    FollowCameraSweep *steer;
 
     s32 player = *(s32 *)(obj + 0x94);
-    entry = (u8 *)&D_L01_001E2AC0[player];
+    entry = (u8 *)&camera_transform_us[player];
     hero = entry + 0x150;
     *(s32 *)(obj + 0x98) = 0;
-    look = (State_look_003E7138 *)(*(u8 **)(obj + 0x70) + 0x60);
-    D_L01_001DF6B4 = 0;
-    D_L01_001DF6B8 = 0;
+    look = (FollowCameraLookPoint *)(*(u8 **)(obj + 0x70) + 0x60);
+    camera_stick_held_frames_us = 0;
+    camera_stick_use_counted_us = 0;
     *(vu0_q *)look = *(vu0_q *)(entry + 0x190);
     look->fD0 = 1.5f;
     look->fE0 = *(s32 *)(hero + 0xF0);
@@ -189,13 +191,13 @@ void func_L01_003E52D0(u8 *obj) {
     look->fF8 = 0;
     look->fF9 = 0;
     look->fF6 = 0;
-    look->f10C = (D_L01_001DF6B0);
+    look->f10C = (camera_look_blend_frames_us);
     look->f10E = 0;
     look->fE6 = 0;
-    look->fFC = D_L01_001DF6A4;
-    look->f100 = D_L01_001DF6AC;
+    look->fFC = camera_look_spring_h_gain_us;
+    look->f100 = camera_look_spring_damping_us;
     look->f104 = D_L01_001DF6A8;
-    look->f108 = D_L01_001DF6AC;
+    look->f108 = camera_look_spring_damping_us;
     look->fD4 = 0;
     look->fFA = 0;
     look->fDC = 0;
@@ -219,12 +221,12 @@ void func_L01_003E52D0(u8 *obj) {
     springs->f48 = 0.003000000026077032f;
     springs->f54 = 0.003000000026077032f;
     springs->f58 = springs->f2C;
-    control = (State_control_003E7138 *)(*(u8 **)(obj + 0x70));
+    control = (FollowCameraControl *)(*(u8 **)(obj + 0x70));
     control->f10 = 1;
     control->f12 = 0;
     control->f14 = 0;
     control->f16 = 0;
-    D_L01_001D5FE8[player] = 0.85f;
+    camera_arm_drag_blends[player] = 0.85f;
     viewbase = *(u8 **)(obj + 0x70);
     view = (State_view_003E7138 *)(viewbase + 0x20);
     view->f0 = 0;
@@ -239,18 +241,18 @@ void func_L01_003E52D0(u8 *obj) {
     view->f2C = 0;
     view->f30 = 0;
     view->f38 = view->f34 = 0.000290888216f;
-    stick = (State_stick_003E7138 *)(*(u8 **)(obj + 0x70) + 0x1E0);
+    stick = (FollowCameraStick *)(*(u8 **)(obj + 0x70) + 0x1E0);
     stick->f0 = 0;
     stick->f8 = 0;
     stick->f4 = 0;
     stick->fC = 0;
     stick->f10 = 0;
-    stick->f14 = D_L01_001D5FF0[player];
+    stick->f14 = camera_stick_turn_speeds[player];
     stick->f18 = 0.5235987901687622f;
     stick->f1C = 0;
     stick->f20 = 0;
     stick->f24 = 0;
-    approach = (State_approach_003E7138 *)(*(u8 **)(obj + 0x70) + 0x260);
+    approach = (FollowCameraApproach *)(*(u8 **)(obj + 0x70) + 0x260);
     approach->f0 = 0;
     approach->f10 = 0;
     approach->f4 = 0;
@@ -258,7 +260,7 @@ void func_L01_003E52D0(u8 *obj) {
     approach->f8 = springs->f2C;
     approach->fC = 6.0f;
     steerbase = *(u8 **)(obj + 0x70);
-    steer = (State_steer_003E7138 *)(steerbase + 0x210);
+    steer = (FollowCameraSweep *)(steerbase + 0x210);
     steer->f34 = 0x7d0;
     steer->f44 = 0.1f;
     steer->f3C = 1.0f;
@@ -267,12 +269,12 @@ void func_L01_003E52D0(u8 *obj) {
     steer->f3A = 0;
     steer->f36 = 0;
     steer->f38 = 0;
-    steer->f48 = D_L01_001DF8A0[player];
+    steer->f48 = camera_sweep_coll_masks_us[player];
     steer->f4C = 0;
     steer->f4E = 0;
     qzero(steerbase + 0x220);
     if (obj[0x7D] == 2) {
-        func_L01_003E5198(obj);
+        camera_follow_adopt_position(obj);
         *(vu0_q *)(obj + 0x40) = *(vu0_q *)obj;
         if (*(s16 *)(*(u8 **)(entry + 0x54) + 0x86) == 7 && *(s16 *)(hero + 0x120) == 0) {
             *(s16 *)(viewbase + 0x20) = 0;
@@ -281,7 +283,7 @@ void func_L01_003E52D0(u8 *obj) {
             view->f24 = 0.0111111114f;
         }
     } else {
-        func_L01_003E24F8(obj);
+        camera_follow_reset(obj);
         func_L01_003E4F38_003E52D0(player, 1);
     }
     vec_sub_ba(springs, obj + 0x30, &look->f50);
@@ -296,8 +298,8 @@ void func_L01_003E52D0(u8 *obj) {
     view->f4 = look->fD0;
     *(s16 *)(obj + 0x7E) = 0;
     if (*(u8 **)(entry + 0x54) && *(s16 *)(*(u8 **)(entry + 0x54) + 0x86) == 32) {
-        ((Entry_3E92A8 *)D_L01_001E2AC0)[*(s32 *)(obj + 0x94)].f2C8 = 0.075f;
-        ((Entry_3E92A8 *)D_L01_001E2AC0)[*(s32 *)(obj + 0x94)].f2B8 = 0.075f;
+        ((CameraBlendRates *)camera_transform_us)[*(s32 *)(obj + 0x94)].f2C8 = 0.075f;
+        ((CameraBlendRates *)camera_transform_us)[*(s32 *)(obj + 0x94)].f2B8 = 0.075f;
     }
 }
 /* localdecomp:end func_L01_003E52D0 */

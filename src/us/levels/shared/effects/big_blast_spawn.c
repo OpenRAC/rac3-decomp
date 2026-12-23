@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00349998 (src/levels/shared/L01_00348620.c). */
 #include "common.h"
 
@@ -6,9 +8,9 @@ typedef int s128 __attribute__((mode(TI)));
 /* localdecomp:start func_L01_00348FF0 */
 #include "vu0.h"
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vector_00349998;
-extern u8 D_L01_001E2AC0[];
-typedef struct { f32 random[6]; f32 height; s16 a1C, a1E; f32 a20, a24; s16 a28, a2A; f32 a2C, a30; s16 a34, a36; f32 a38, a3C; s32 a40; f32 a44; u8 pad48[8]; s32 owner; } State_00349998;
-u8 *func_L01_00348FF0(s32 unused, s128 *position, s128 *direction, f32 height, s32 owner) {
+extern u8 camera_transform_us[];
+typedef struct { f32 random[6]; f32 height; s16 a1C, a1E; f32 a20, a24; s16 a28, a2A; f32 a2C, a30; s16 a34, a36; f32 a38, a3C; s32 a40; f32 a44; u8 pad48[8]; s32 owner; } BigBlastPvars;
+u8 *big_blast_spawn(s32 unused, s128 *position, s128 *direction, f32 height, s32 owner) {
     extern u8 *func_003BCFB0(s32, s32);
     extern void func_L01_0044DF40_00348FF0(void *, f32 *, s32);
     extern void func_00388758(void *, void *, void *);
@@ -22,13 +24,13 @@ u8 *func_L01_00348FF0(s32 unused, s128 *position, s128 *direction, f32 height, s
     Vector_00349998 offset;
     Vector_00349998 test;
     u8 *m = func_003BCFB0(0xD4E, 0x80);
-    State_00349998 *v;
+    BigBlastPvars *v;
     if (m != 0) {
         f32 zero = 0.0f;
         m[0x30] = 255;
         *(s16 *)(m + 0x32) = 255;
         m[0x20] = 0;
-        v = *(State_00349998 **)(m + 0x68);
+        v = *(BigBlastPvars **)(m + 0x68);
         *(s128 *)(m + 0x10) = *position;
         *(f32 *)(m + 0x1C) = 1.0f;
         func_L01_0044DF40_00348FF0(m + 0x10, matrix.v, 1);
@@ -58,7 +60,7 @@ u8 *func_L01_00348FF0(s32 unused, s128 *position, s128 *direction, f32 height, s
         v->a2C = 0.05882353f;
         v->a2A = 40;
         v->a30 = 0.025f;
-        if (func_003CE740(m + 0x10, D_L01_001E2AC0, 18, 0, 0)) {
+        if (func_003CE740(m + 0x10, camera_transform_us, 18, 0, 0)) {
             v->a36 = 0;
         } else {
             v->a36 = 16;

@@ -1,9 +1,15 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_24.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_24.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l24_001df51c.h"
 
 /* localdecomp:start func_L24_0043C3B0 */
 typedef int q_0043C3B0 __attribute__((mode(TI)));
 
-typedef struct M_0043C3B0 {
+typedef struct AimCandidateMoby {
     u8 pad0[0x10];
     q_0043C3B0 q10;
     u8 b20;
@@ -13,98 +19,98 @@ typedef struct M_0043C3B0 {
     u8 *p68;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} M_0043C3B0;
+} AimCandidateMoby;
 
-typedef struct T_0043C3B0 {
+typedef struct SeekerTarget {
     q_0043C3B0 point;
-    M_0043C3B0 *target;
+    AimCandidateMoby *target;
     s16 found;
     u8 pad16[0x1C - 0x16];
     s16 kind;
-} T_0043C3B0;
+} SeekerTarget;
 
-typedef struct H_0043C3B0 {
+typedef struct AimHeroView {
     u8 pad0[0xD0];
     q_0043C3B0 qD0;
     u8 padE0[0x25C0 - 0xE0];
-    M_0043C3B0 *x25C0;
+    AimCandidateMoby *x25C0;
     s32 x25C4;
-} H_0043C3B0;
+} AimHeroView;
 
-typedef struct D_0043C3B0 {
+typedef struct MobyDamageRecord {
     u8 pad0[0x10];
     f32 f10;
-} D_0043C3B0;
+} MobyDamageRecord;
 
-extern H_0043C3B0 D_001A4BE0;
-extern s32 D_L24_001D6694;
-extern s32 D_L24_001D673C;
-extern s32 D_L24_001D6774;
-extern u8 *D_L24_001DF51C;
-extern s16 D_L24_001DF680[2];
-extern s16 D_L24_001DF6C0[2];
-extern M_0043C3B0 *D_L24_001EE528[];
+extern AimHeroView hero;
+extern s32 game_mode_current;
+extern s32 level_custom_gravity;
+extern s32 enemy_roster_count;
+extern u8 *moby_array;
+extern s16 class_cb_moby_list_museum[2];
+extern s16 qwack_duck_moby_list[2];
+extern AimCandidateMoby *enemy_roster_mobys[];
 
-extern M_0043C3B0 *func_L01_00456910(M_0043C3B0 *m, s32 a1, s32 *out, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 scale);
-extern int func_L01_00456B40(u8 *p, u8 *q, f32 f12, f32 f13);
-extern f32 func_L01_004566F8(M_0043C3B0 *a, M_0043C3B0 *b, s32 c, s32 d, s32 e, s32 g, f32 scale);
-extern D_0043C3B0 *func_00382348(M_0043C3B0 *m);
-extern void func_L01_00450E48(void *, void *, f32, f32, f32);
+extern AimCandidateMoby *enemy_find_target_in_zone(AimCandidateMoby *m, s32 a1, s32 *out, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 scale);
+extern int enemy_target_in_range(u8 *p, u8 *q, f32 f12, f32 f13);
+extern f32 enemy_target_score(AimCandidateMoby *a, AimCandidateMoby *b, s32 c, s32 d, s32 e, s32 g, f32 scale);
+extern MobyDamageRecord *moby_damage_record(AimCandidateMoby *m);
+extern void moby_add_local_offset(void *, void *, f32, f32, f32);
 
 /* from rac2-decomp's func_002B3BA8 */
 /* Chooses what a shooter aims at and records it in the target block its pvars point to. With
    mode -1 it takes the nearest of four kinds within range and height (the hero, class 0xCB
    mobys, listed mobys, class 0x1BC3 mobys); otherwise it asks for a target in its zone. Returns
    non-zero when there is one. */
-s32 func_L24_0043C3B0(M_0043C3B0 *moby, f32 range, f32 height, s32 mode, q_0043C3B0 *pos, s32 force) {
+s32 enemy_select_aim_target(AimCandidateMoby *moby, f32 range, f32 height, s32 mode, q_0043C3B0 *pos, s32 force) {
     f32 at[4] __attribute__((aligned(16)));
     s32 kind;
-    T_0043C3B0 *aim;
-    M_0043C3B0 *candidate;
-    M_0043C3B0 *best;
+    SeekerTarget *aim;
+    AimCandidateMoby *candidate;
+    AimCandidateMoby *best;
     s32 best_kind;
     f32 best_dist;
     f32 score;
     s32 i;
-    D_0043C3B0 *dmg;
+    MobyDamageRecord *dmg;
 
     if (!(moby->h34 & 0x20)) {
         return 0;
     }
-    aim = *(T_0043C3B0 **)(moby->p68 + 0xC);
+    aim = *(SeekerTarget **)(moby->p68 + 0xC);
     if (pos != 0) {
         *(q_0043C3B0 *)at = *pos;
     } else {
         *(q_0043C3B0 *)at = moby->q10;
     }
-    aim->target = D_001A4BE0.x25C0;
-    aim->point = D_001A4BE0.qD0;
+    aim->target = hero.x25C0;
+    aim->point = hero.qD0;
     aim->kind = 0;
     aim->found = 0;
     if (force == 0) {
-        if (D_L24_001D6694 != 0) {
+        if (game_mode_current != 0) {
             return 0;
         }
-        if (D_001A4BE0.x25C4 == 0x74) {
+        if (hero.x25C4 == 0x74) {
             return 0;
         }
     }
     if (mode != -1) {
-        candidate = func_L01_00456910(moby, mode, &kind, 0, 0, 0, 0, 0, 1.0f);
+        candidate = enemy_find_target_in_zone(moby, mode, &kind, 0, 0, 0, 0, 0, 1.0f);
         if (candidate == 0) {
             return aim->found;
         }
         aim->target = candidate;
         aim->found = 1;
         aim->kind = kind;
-        if (candidate != D_001A4BE0.x25C0) {
+        if (candidate != hero.x25C0) {
             aim->point = candidate->q10;
-            dmg = func_00382348(candidate);
+            dmg = moby_damage_record(candidate);
             if (dmg != 0) {
-                if (D_L24_001D673C == 0) {
+                if (level_custom_gravity == 0) {
                     *(f32 *)((u8 *)aim + 8) += dmg->f10;
                 } else {
-                    func_L01_00450E48(candidate, aim, 0.0f, 0.0f, dmg->f10);
+                    moby_add_local_offset(candidate, aim, 0.0f, 0.0f, dmg->f10);
                 }
             }
         }
@@ -114,20 +120,20 @@ s32 func_L24_0043C3B0(M_0043C3B0 *moby, f32 range, f32 height, s32 mode, q_0043C
     best_dist = 9999999.0f;
     best = 0;
     best_kind = 0;
-    candidate = D_001A4BE0.x25C0;
-    if (func_L01_00456B40((u8 *)candidate, (u8 *)at, range, height)) {
-        score = func_L01_004566F8(moby, candidate, 0, 0, 0, 0, 1.0f);
+    candidate = hero.x25C0;
+    if (enemy_target_in_range((u8 *)candidate, (u8 *)at, range, height)) {
+        score = enemy_target_score(moby, candidate, 0, 0, 0, 0, 1.0f);
         if (score < best_dist) {
             best = candidate;
             best_dist = score;
             best_kind = 1;
         }
     }
-    for (i = 1; i <= D_L24_001DF680[0]; i++) {
-        candidate = (M_0043C3B0 *)(D_L24_001DF51C + (D_L24_001DF680[i] << 8));
+    for (i = 1; i <= class_cb_moby_list_museum[0]; i++) {
+        candidate = (AimCandidateMoby *)(moby_array + (class_cb_moby_list_museum[i] << 8));
         if (candidate != 0 && candidate->hAA == 0xCB && candidate->b20 != 0xFE && candidate->b20 != 0xFD && candidate->b20 == 3) {
-            if (func_L01_00456B40((u8 *)candidate, (u8 *)at, range, height)) {
-                score = func_L01_004566F8(moby, candidate, 0, 0, 0, 0, 1.0f);
+            if (enemy_target_in_range((u8 *)candidate, (u8 *)at, range, height)) {
+                score = enemy_target_score(moby, candidate, 0, 0, 0, 0, 1.0f);
                 if (score < best_dist) {
                     best = candidate;
                     best_dist = score;
@@ -136,11 +142,11 @@ s32 func_L24_0043C3B0(M_0043C3B0 *moby, f32 range, f32 height, s32 mode, q_0043C
             }
         }
     }
-    for (i = 0; i < D_L24_001D6774; i++) {
-        candidate = D_L24_001EE528[i];
-        if (func_L01_00456B40((u8 *)candidate, (u8 *)at, range, height)) {
+    for (i = 0; i < enemy_roster_count; i++) {
+        candidate = enemy_roster_mobys[i];
+        if (enemy_target_in_range((u8 *)candidate, (u8 *)at, range, height)) {
             if (candidate != 0 && candidate->b20 != 0xFE && candidate->b20 != 0xFD && candidate != moby) {
-                score = func_L01_004566F8(moby, candidate, 0, 0, 0, 0, 1.0f);
+                score = enemy_target_score(moby, candidate, 0, 0, 0, 0, 1.0f);
                 if (score < best_dist) {
                     best = candidate;
                     best_dist = score;
@@ -149,11 +155,11 @@ s32 func_L24_0043C3B0(M_0043C3B0 *moby, f32 range, f32 height, s32 mode, q_0043C
             }
         }
     }
-    for (i = 1; i <= D_L24_001DF6C0[0]; i++) {
-        candidate = (M_0043C3B0 *)(D_L24_001DF51C + (D_L24_001DF6C0[i] << 8));
+    for (i = 1; i <= qwack_duck_moby_list[0]; i++) {
+        candidate = (AimCandidateMoby *)(moby_array + (qwack_duck_moby_list[i] << 8));
         if (candidate != 0 && candidate->hAA == 0x1BC3 && candidate->b20 != 0xFE && candidate->b20 != 0xFD) {
-            if (func_L01_00456B40((u8 *)candidate, (u8 *)at, range, height)) {
-                score = func_L01_004566F8(moby, candidate, 0, 0, 0, 0, 1.0f);
+            if (enemy_target_in_range((u8 *)candidate, (u8 *)at, range, height)) {
+                score = enemy_target_score(moby, candidate, 0, 0, 0, 0, 1.0f);
                 if (score < best_dist) {
                     best = candidate;
                     best_dist = score;
@@ -166,14 +172,14 @@ s32 func_L24_0043C3B0(M_0043C3B0 *moby, f32 range, f32 height, s32 mode, q_0043C
         aim->kind = best_kind;
         aim->found = 1;
         aim->target = best;
-        if (best == D_001A4BE0.x25C0) {
-            aim->point = D_001A4BE0.qD0;
+        if (best == hero.x25C0) {
+            aim->point = hero.qD0;
         } else {
             aim->point = best->q10;
-            dmg = func_00382348(best);
+            dmg = moby_damage_record(best);
             if (dmg != 0) {
-                if (D_L24_001D673C != 0) {
-                    func_L01_00450E48(best, aim, 0.0f, 0.0f, dmg->f10);
+                if (level_custom_gravity != 0) {
+                    moby_add_local_offset(best, aim, 0.0f, 0.0f, dmg->f10);
                 } else {
                     *(f32 *)((u8 *)aim + 8) += dmg->f10;
                 }

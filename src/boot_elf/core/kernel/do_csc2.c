@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/kernel/do_csc2.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_0011F0A0(s32);
-extern s32 func_0011F9A8(s32);
-extern s32 func_0011F940(s32);
-extern s32 func_0011EB50(s32, s32);
+extern void flush_cache_syscall(s32);
+extern s32 unmask_dma_interrupt_boot(s32);
+extern s32 mask_dma_interrupt_boot(s32);
+extern s32 remove_dmac_handler_syscall(s32, s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 133BB8.c's earlier functions (tools/port_from_us.py) */
-extern s32 func_00124920(void);
-extern void func_00124970_00133BB8(void);
+extern s32 DIntr(void);
+extern void EIntr_00133BB8(void);
 typedef struct {
     u8 pad0[0x12C];
     int f12C;
@@ -20,17 +22,17 @@ typedef struct {
     int f1C4;
     u8 pad1C8[0x878 - 0x1C8];
     int f878;
-} S_133C58;
-void func_00134D68(void *s);
-void func_00134D60(void *s);
-int func_00132970(void *s, int n);
-int func_00132888_00133C58(void *s, int n);
-void func_00134C00_00133C58(void *s, int n);
-int func_00132428(void *s);
-void func_0013A150(void *s, char *fmt, int x);
-extern s32 func_0013A0F8();
-extern char D_00151DF8[];
-extern char D_00151E20[];
+} MpegSlice;
+void mpeg_byte_align_boot(void *s);
+void mpeg_skip_start_code_boot(void *s);
+int mpeg_peek_bits_boot(void *s, int n);
+int mpeg_get_bits_00133C58(void *s, int n);
+void mpeg_skip_header_bits_boot_00133C58(void *s, int n);
+int mpeg_read_mb_address_increment(void *s);
+void mpeg_error_format(void *s, char *fmt, int x);
+extern s32 _Error();
+extern char mpeg_slice_start_code_message[];
+extern char mpeg_slice_error_message[];
 typedef struct {
     s32 f0;
     s32 f4;
@@ -38,7 +40,7 @@ typedef struct {
     s32 fC;
     s32 f10;
     u8 pad14[0x68 - 0x14];
-} Fb_133DF8;
+} MpegFrameBuffer;
 typedef struct {
     u8 pad0[0x10C];
     u32 f10C;
@@ -62,20 +64,20 @@ typedef struct {
     u8 pad190[0x198 - 0x190];
     s32 f198;
     u8 pad19C[0x1F8 - 0x19C];
-    Fb_133DF8 fb[9];
+    MpegFrameBuffer fb[9];
     u8 pad5A0[0x858 - 0x5A0];
     s32 f858;
     u8 pad85C[0x87C - 0x85C];
     s32 f87C;
-} S_133DF8;
+} MpegSequence;
 typedef struct {
     s32 w;
     s32 h;
     u8 pad8[0x40 - 8];
-    S_133DF8 *q;
-} H_133DF8;
-extern void func_00136000();
-extern u32 func_00136010();
+    MpegSequence *q;
+} MpegHandle;
+extern void arena_rewind();
+extern u32 reserve_aligned_buffer_space();
 typedef struct {
     u8 pad0[0x160];
     s32 f160;
@@ -89,10 +91,10 @@ typedef struct {
     s32 f85C;
     s32 f860;
     s32 f864;
-} S_134460;
-extern u32 func_00132888();
-extern void func_00134C00();
-extern void func_001349F8();
+} MpegPictureHeader;
+extern u32 mpeg_get_bits();
+extern void mpeg_skip_header_bits_boot();
+extern void mpeg_extension_and_user_data();
 typedef struct {
     u8 pad0[0x134];
     u32 f134;
@@ -104,11 +106,11 @@ typedef struct {
     int f150;
     u8 pad154[0x858 - 0x154];
     int f858;
-} S_1345A8;
-extern char D_00151E60[];
-extern char D_00151E88[];
-int func_00132888_001345A8(void *s, int n);
-extern s32 func_0013A0F8();
+} MpegSequenceExtension;
+extern char mpeg_chroma_format_message[];
+extern char mpeg_unsupported_profile_message[];
+int mpeg_get_bits_001345A8(void *s, int n);
+extern s32 _Error();
 typedef struct {
     u8 pad0[0x828];
     s32 x828;           
@@ -116,20 +118,20 @@ typedef struct {
     u8 pad830[0x850 - 0x830];
     u32 x850;           
     u32 x854;           
-} S_1346E8;
-extern u32 func_00132888();
-extern void func_00134BC8(S_1346E8 *);
-extern s32 func_0013A0F8();
-extern char D_00151EA8[];
-extern char D_00151ED0[];
-typedef struct { u8 pad[0x878]; s32 x878; } S_1349F8;
-typedef struct { void (*f[11])(S_1349F8 *); } T_1349F8;
-extern void func_00134D68_001349F8(S_1349F8 *);
-extern void func_00134D60_001349F8(S_1349F8 *);
-extern void func_00134C00_001349F8(S_1349F8 *, s32);
-extern s32 func_00132970_001349F8(S_1349F8 *, s32);
-extern u32 func_00132888_001349F8(S_1349F8 *, s32);
-extern u8 D_00151FB8[];
+} MpegQuantizers;
+extern u32 mpeg_get_bits();
+extern void mpeg_ipu_wait_if_busy(MpegQuantizers *);
+extern s32 _Error();
+extern char mpeg_chroma_intra_matrix_message[];
+extern char mpeg_chroma_non_intra_matrix_message[];
+typedef struct { u8 pad[0x878]; s32 x878; } MpegExtensionState;
+typedef struct { void (*f[11])(MpegExtensionState *); } MpegExtensionHandlers;
+extern void mpeg_byte_align_boot_001349F8(MpegExtensionState *);
+extern void mpeg_skip_start_code_boot_001349F8(MpegExtensionState *);
+extern void mpeg_skip_header_bits_boot_001349F8(MpegExtensionState *, s32);
+extern s32 mpeg_peek_bits_boot_001349F8(MpegExtensionState *, s32);
+extern u32 mpeg_get_bits_001349F8(MpegExtensionState *, s32);
+extern u8 mpeg_extension_handlers_boot[];
 typedef struct {
     u8 pad0[0x160];
     s32 f160;
@@ -140,28 +142,28 @@ typedef struct {
     s32 f868;
     u8 pad86C[0x878 - 0x86C];
     s32 f878;
-} S_134C08;
+} MpegHeaderState;
 typedef struct {
     s32 type;
     s32 pad4;
     long f8;
     long f10;
-} Cb_134C08;
-extern void func_00134D68_00134C08();
-extern void func_00134C00();
-extern s32 func_00132970_00134C08();
-extern u32 func_00132888();
-extern void func_00134110();
-extern void func_001343C0();
-extern void func_00134460();
-extern s32 func_00135D50(s32, s32 *);
-extern u32 func_00132888();
+} MpegCallbackEvent;
+extern void mpeg_byte_align_boot_00134C08();
+extern void mpeg_skip_header_bits_boot();
+extern s32 mpeg_peek_bits_boot_00134C08();
+extern u32 mpeg_get_bits();
+extern void mpeg_sequence_header();
+extern void _groupOfPicturesHeader();
+extern void mpeg_picture_header();
+extern s32 mpeg_dispatch_callback_boot(s32, s32 *);
+extern u32 mpeg_get_bits();
 typedef struct {
     u8 pad[0x154];
     s32 f154;
     s32 f158;
     s32 f15C;
-} S_134DB8;
+} MpegDisplayExtension;
 typedef struct {
     u8 pad0[0x14C];
     s32 f14C;
@@ -173,8 +175,8 @@ typedef struct {
     u8 pad198[0x19C - 0x198];
     s32 hoff[3];
     s32 voff[3];
-} S_134EE0;
-extern u32 func_00132888();
+} MpegDisplayOffsets;
+extern u32 mpeg_get_bits();
 typedef struct {
     u8 pad0[0x68];
 } Fb_1350A8;
@@ -183,7 +185,7 @@ typedef struct {
     Fb_1350A8 *b;
     s32 pad;
     Fb_1350A8 *c;
-} G_1350A8;
+} MpegFrameSet;
 typedef struct {
     u8 pad0[0xC];
     s32 fC;
@@ -222,14 +224,14 @@ typedef struct {
     s32 f114;
     s32 f118[4];
     u8 pad128[0x1C8 - 0x128];
-    G_1350A8 g[3];
+    MpegFrameSet g[3];
     Fb_1350A8 fb[9];
     u8 pad5A0[0x85C - 0x5A0];
     s32 f85C;
     s32 f860;
     s32 f864;
     void *f868;
-} D_1350A8;
+} MpegWorkArea;
 typedef struct {
     s32 f0;
     s32 f4;
@@ -241,25 +243,25 @@ typedef struct {
     long f28;
     long f30;
     long f38;
-    D_1350A8 *f40;
-} M_1350A8;
-extern char D_00152058[];
-extern char D_00152008[];
-extern char D_00152030[];
+    MpegWorkArea *f40;
+} MpegCreateHandle;
+extern char mpeg_work_area_too_small_message[];
+extern char mpeg_bstag_alignment_message[];
+extern char mpeg_idct_alignment_message[];
 extern s32 func_0011A264(s32, s32, s32);
-extern s32 func_0013A0F8();
-extern s32 func_0013A150_001350A8(void *, char *, ...);
-extern void func_00135FD8();
-extern u32 func_00136010();
-extern void func_00134FD8();
-extern s32 func_00135C60();
-extern s32 func_00135E88();
-extern s32 func_00135FF0();
-extern s32 func_00136080();
-extern s32 func_001360A8();
-typedef struct { u8 pad[0xC4]; s32 xC4; u8 pad2[0x24]; s32 xEC; s32 xF0; s32 xF4; s32 xF8; } T_135C10;
-typedef struct { u8 pad[0x40]; T_135C10 *x40; } S_135C10;
-extern void func_001353A8(S_135C10 *);
+extern s32 _Error();
+extern s32 mpeg_error_format_001350A8(void *, char *, ...);
+extern void arena_init();
+extern u32 reserve_aligned_buffer_space();
+extern void mpeg_assign_work_buffers();
+extern s32 mpeg_reset();
+extern s32 sce_mpeg_clear_ref_buff();
+extern s32 arena_save_mark();
+extern s32 mpeg_stop_ipu_dma();
+extern s32 mpeg_restart_ipu_dma();
+typedef struct { u8 pad[0xC4]; s32 xC4; u8 pad2[0x24]; s32 xEC; s32 xF0; s32 xF4; s32 xF8; } MpegPictureRequest;
+typedef struct { u8 pad[0x40]; MpegPictureRequest *x40; } MpegPictureRequestHandle;
+extern void mpeg_decode_until_output(MpegPictureRequestHandle *);
 typedef struct {
     s32 x0;
     s32 x4;
@@ -274,48 +276,48 @@ typedef struct {
     s32 x858;
     u8 p85C[0x878 - 0x85C];
     s32 x878;
-} S_135C60;
+} MpegPlayback;
 typedef struct {
     u8 p0[8];
     s32 x8;
     u8 pC[0x40 - 0xC];
-    S_135C60 *x40;
-} A_135C60;
-extern void func_001352E0(S_135C60 *);
-typedef struct { u8 pad[0x184]; s32 x184; } T_135E40;
-typedef struct { u8 pad[0x40]; T_135E40 *x40; } S_135E40;
-extern void func_00135818(S_135E40 *, s32, s32);
-extern void func_00135988(S_135E40 *, s32, s32);
-typedef struct { u8 pad[0x28]; s32 x28; } C_135E88;
-typedef struct { u8 pad[0x1C8]; C_135E88 *a0; C_135E88 *b0; u8 p1[8]; C_135E88 *a1; C_135E88 *b1; u8 p2[8]; C_135E88 *a2; C_135E88 *b2; } T_135E88;
-typedef struct { u8 pad[0x40]; T_135E88 *x40; } S_135E88;
+    MpegPlayback *x40;
+} MpegPlaybackHandle;
+extern void mpeg_clear_each(MpegPlayback *);
+typedef struct { u8 pad[0x184]; s32 x184; } MpegPictureMode;
+typedef struct { u8 pad[0x40]; MpegPictureMode *x40; } MpegProcessHandle;
+extern void mpeg_decode_frame_picture(MpegProcessHandle *, s32, s32);
+extern void mpeg_decode_field_pictures(MpegProcessHandle *, s32, s32);
+typedef struct { u8 pad[0x28]; s32 x28; } MpegReference;
+typedef struct { u8 pad[0x1C8]; MpegReference *a0; MpegReference *b0; u8 p1[8]; MpegReference *a1; MpegReference *b1; u8 p2[8]; MpegReference *a2; MpegReference *b2; } MpegReferences;
+typedef struct { u8 pad[0x40]; MpegReferences *x40; } MpegReferenceHandle;
 typedef struct {
     u8 pad[0x28];
     s32 x28;
-} Pic_135F08;
+} MpegPicture;
 typedef struct {
     u8 pad[0x130];
     s32 x130;
     u8 pad134[0x50];
     s32 x184;
     u8 pad188[0x48];
-    Pic_135F08 *x1D0;
+    MpegPicture *x1D0;
     u8 pad1D4[0xC];
-    Pic_135F08 *x1E0;
+    MpegPicture *x1E0;
     u8 pad1E4[0xC];
-    Pic_135F08 *x1F0;
-} Dec_135F08;
-extern char D_00152138[];
-extern char D_00152158[];
-extern s32 func_0013A0F8();
-extern s32 func_00131398(Dec_135F08 *);
-typedef struct { u32 x0; u32 x4; u32 x8; } S_136010;
-extern s32 func_0013A0F8();
-extern char D_00152178[];
-typedef struct { u8 pad[0x40]; u8 *x40; } S_136080;
-extern void func_0013A280(u8 *);
-typedef struct { u8 pad[0x40]; u8 *x40; } S_1360A8;
-extern void func_0013A368(u8 *);
+    MpegPicture *x1F0;
+} MpegPictureDecoder;
+extern char mpeg_odd_field_pictures_message[];
+extern char mpeg_unknown_picture_structure_message[];
+extern s32 _Error();
+extern s32 mpeg_decode_picture_slices(MpegPictureDecoder *);
+typedef struct { u32 x0; u32 x4; u32 x8; } MpegArena;
+extern s32 _Error();
+extern char mpeg_work_area_size_message[];
+typedef struct { u8 pad[0x40]; u8 *x40; } MpegSuspendHandle;
+extern void sce_ipu_stop_dma(u8 *);
+typedef struct { u8 pad[0x40]; u8 *x40; } MpegResumeHandle;
+extern void sce_ipu_restart_dma(u8 *);
 typedef struct {
     u8 pad0[0xEC];
     u32 fEC;
@@ -324,15 +326,15 @@ typedef struct {
     int fF8;
     u8 padFC[0x184 - 0xFC];
     int f184;
-} S_1360D0;
+} MpegDestination;
 typedef struct {
     u32 f0;
     u8 pad4[0xC - 4];
     int fC;
     int f10;
-} In_1360D0;
-int func_00124920(void);
-int func_00124970(void);
+} MpegCopySource;
+int DIntr(void);
+int EIntr(void);
 typedef struct {
     u8 pad0[4];
     int f4;
@@ -357,16 +359,16 @@ typedef struct {
     int f58;
     int f5C;
     int f60;
-} In_136620;
+} MpegField;
 typedef struct {
     long a;
     long b;
     long c;
-} TS_136620;
+} MpegFieldTime;
 typedef struct {
     u8 pad0[0x10];
-    TS_136620 ts[2];
-} Out_136620;
+    MpegFieldTime ts[2];
+} MpegFieldOutput;
 typedef struct {
     u8 pad0[8];
     int f8;
@@ -401,12 +403,12 @@ typedef struct {
     u8 pad188[0x834 - 0x188];
     int f834;
     u8 pad838[0x868 - 0x838];
-    Out_136620 *f868;
-} S_136620;
-extern char D_00152198[];
-int func_00121718(char *buf, int n, const char *fmt, ...);
-void func_00136D50();
-void func_001360D0();
+    MpegFieldOutput *f868;
+} MpegFieldState;
+extern char mpeg_small_picture_buffer_message[];
+int ksnprintf(char *buf, int n, const char *fmt, ...);
+void mpeg_convert_picture_boot();
+void _cpr8();
 typedef struct {
     u8 pad0[4];
     int f4;
@@ -422,19 +424,19 @@ typedef struct {
     u8 pad188[0x1CC - 0x188];
     int f1CC;
     u8 pad1D0[0x1DC - 0x1D0];
-    In_136620 *f1DC;
+    MpegField *f1DC;
     u8 pad1E0[0x1EC - 0x1E0];
-    In_136620 *f1EC;
-} S_136A40;
+    MpegField *f1EC;
+} MpegFlushState;
 typedef struct {
     u8 pad0[8];
     int f8;
     u8 padC[0x40 - 0xC];
-    S_136A40 *f40;
-} O_136A40;
-extern char D_001521C8[];
-extern void func_00136360(S_136A40 *s, int a, int b);
-void func_00136620(S_136620 *s, In_136620 *a1, In_136620 *a2, int n);
+    MpegFlushState *f40;
+} MpegFlushHandle;
+extern char mpeg_missing_second_field_message[];
+extern void mpeg_output_frame_picture(MpegFlushState *s, int a, int b);
+void mpeg_output_field_pair(MpegFieldState *s, MpegField *a1, MpegField *a2, int n);
 typedef struct {
     u8 pad0[0x108];
     s32 f108;
@@ -454,31 +456,31 @@ typedef struct {
     s32 f1E8;
     u8 pad1EC[0x1F4 - 0x1EC];
     s32 f1F4;
-} S_136B00;
+} MpegDisplayOrder;
 
 /* localdecomp:start func_00136B90 */
-typedef struct Ipu_00136B90 {
+typedef struct IpuOutputTransfer {
     volatile s32 done;
     s32 err;
     s32 size;
     s32 addr;
     s32 n;
-} Ipu_00136B90;
-typedef struct Mp_00136B90 {
+} IpuOutputTransfer;
+typedef struct MpegConvertState {
     u8 pad0[0x868];
     void *f868;
-} Mp_00136B90;
-extern s32 func_0011EB40();
+} MpegConvertState;
+extern s32 add_dmac_handler_arg_syscall();
 extern void func_00137228();
-extern char D_001521E8[];
+extern char csc_handler_error_message[];
 
 /* Color-converts `mb_count` macroblocks with the IPU into the buffer at `out_addr`, in runs of
    1023 macroblocks driven by the output DMA's interrupt handler, and runs callback 4 while it
    waits. */
-void func_00136B90(Mp_00136B90 *mp, u32 out_addr, s32 mb_count)
+void do_csc2(MpegConvertState *mp, u32 out_addr, s32 mb_count)
 {
     s32 callback_data[8];
-    Ipu_00136B90 transfer;
+    IpuOutputTransfer transfer;
     s32 handler_id;
     s32 interrupts_were_on;
 
@@ -489,10 +491,10 @@ void func_00136B90(Mp_00136B90 *mp, u32 out_addr, s32 mb_count)
     transfer.done = 0;
     while (*(volatile s32 *)0x10002010 < 0) {
     }
-    handler_id = func_0011EB40(3, func_00137228, 0, &transfer);
+    handler_id = add_dmac_handler_arg_syscall(3, func_00137228, 0, &transfer);
     *(volatile u32 *)0x1000E010 = 8;
-    func_0011F9A8(3);
-    interrupts_were_on = func_00124920();
+    unmask_dma_interrupt_boot(3);
+    interrupts_were_on = DIntr();
     {
         volatile u32 *madr = (volatile u32 *)0x1000B010;
         volatile u32 *qwc = (volatile u32 *)0x1000B020;
@@ -502,20 +504,20 @@ void func_00136B90(Mp_00136B90 *mp, u32 out_addr, s32 mb_count)
         *chcr = 0x100;
     }
     if (interrupts_were_on) {
-        func_00124970();
+        EIntr();
     }
     *(volatile u32 *)0x10002000 = 0x700003FF;
     callback_data[0] = 4;
-    func_00135D50((s32)mp->f868, callback_data);
+    mpeg_dispatch_callback_boot((s32)mp->f868, callback_data);
     while (transfer.done < transfer.n) {
     }
     if (transfer.err) {
-        func_0013A0F8(mp, D_001521E8);
+        _Error(mp, csc_handler_error_message);
     }
     while (*(volatile s32 *)0x10002010 < 0) {
     }
-    func_0011F940(3);
-    func_0011EB50(3, handler_id);
+    mask_dma_interrupt_boot(3);
+    remove_dmac_handler_syscall(3, handler_id);
 }
 /* localdecomp:end func_00136B90 */
 
@@ -525,17 +527,17 @@ typedef struct {
     s32 pad4;
     long f8;
     long f10;
-} Cb_136D50;
+} MpegDmaEvent;
 typedef struct {
     u32 size;
     u32 addr;
-} Rec_136D50;
+} IpuInputTransfer;
 typedef struct {
     u32 addr;
     u8 pad4[0xC - 4];
     s32 w;
     s32 h;
-} Src_136D50;
+} MpegSource;
 typedef struct {
     u8 padEC[0xEC];
     u32 fEC;
@@ -544,11 +546,11 @@ typedef struct {
     u32 f82C;
     u8 pad830[0x868 - 0x830];
     s32 f868;
-} Ctx_136D50;
+} MpegConversion;
 
 /* Writes a command to the IPU and records its command code, noting for codes 2, 3 and 4 that the
    flag at f828 is 0 and otherwise 1. */
-static inline void cmd_136D50(Ctx_136D50 *ctx, u32 command)
+static inline void cmd_136D50(MpegConversion *ctx, u32 command)
 {
     u32 command_code;
 
@@ -563,7 +565,7 @@ static inline void cmd_136D50(Ctx_136D50 *ctx, u32 command)
 }
 /* Color-converts fewer than 1024 macroblocks in one run: starts the output DMA, issues the IPU
    conversion command and waits for both to finish, running callback 4 meanwhile. */
-static inline void csc_136D50(Ctx_136D50 *ctx, u32 out_addr, s32 mb_count)
+static inline void csc_136D50(MpegConversion *ctx, u32 out_addr, s32 mb_count)
 {
     s32 interrupts_were_on;
     s32 callback_data[8];
@@ -571,16 +573,16 @@ static inline void csc_136D50(Ctx_136D50 *ctx, u32 out_addr, s32 mb_count)
 
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
     }
-    interrupts_were_on = func_00124920();
+    interrupts_were_on = DIntr();
     *(volatile u32 *)0x1000B010 = out_addr & 0xFFFFFFF;
     *(volatile u32 *)0x1000B020 = qword_count;
     *(volatile u32 *)0x1000B000 = 0x100;
     if (interrupts_were_on) {
-        func_00124970();
+        EIntr();
     }
     cmd_136D50(ctx, mb_count | 0x70000000);
     callback_data[0] = 4;
-    func_00135D50(ctx->f868, callback_data);
+    mpeg_dispatch_callback_boot(ctx->f868, callback_data);
     while ((*(volatile u32 *)0x1000B000 >> 8) & 1) {
     }
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
@@ -590,17 +592,17 @@ static inline void csc_136D50(Ctx_136D50 *ctx, u32 out_addr, s32 mb_count)
 /* Converts a whole decoded picture to RGB with the IPU. Resets the IPU command state, feeds the
    macroblocks in by DMA (with an interrupt handler when they need more than one transfer) and
    runs callbacks 2 and 3 before and after. */
-void func_00136D50(Ctx_136D50 *ctx, Src_136D50 *src)
+void mpeg_convert_picture_boot(MpegConversion *ctx, MpegSource *src)
 {
-    extern void func_0011F0A0(s32);
-    extern s32 func_0011EB40();
-    extern s32 func_0011F9A8(s32);
-    extern s32 func_0011F940(s32);
-    extern s32 func_0011EB50(s32, s32);
-    extern void func_00136B90();
+    extern void flush_cache_syscall(s32);
+    extern s32 add_dmac_handler_arg_syscall();
+    extern s32 unmask_dma_interrupt_boot(s32);
+    extern s32 mask_dma_interrupt_boot(s32);
+    extern s32 remove_dmac_handler_syscall(s32, s32);
+    extern void do_csc2();
     extern void func_00137370();
-    Cb_136D50 callback_data;
-    Rec_136D50 input_dma;
+    MpegDmaEvent callback_data;
+    IpuInputTransfer input_dma;
     s32 mb_count;
     s32 single_run;
     s32 handler_id;
@@ -610,7 +612,7 @@ void func_00136D50(Ctx_136D50 *ctx, Src_136D50 *src)
 
     callback_data.type = 2;
     mb_count = src->w * src->h;
-    func_00135D50(ctx->f868, (s32 *)&callback_data);
+    mpeg_dispatch_callback_boot(ctx->f868, (s32 *)&callback_data);
     if (*(volatile u32 *)0x10002010 & 0x4000) {
         *(volatile u32 *)0x10002010 = 0x40000000;
     }
@@ -622,48 +624,48 @@ void func_00136D50(Ctx_136D50 *ctx, Src_136D50 *src)
     ctx->f82C = 0;
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
     }
-    func_0011F0A0(0);
+    flush_cache_syscall(0);
     mask = 0xFFFFFFF;
     input_dma.addr = src->addr & mask;
     input_dma.size = mb_count * 0x18;
     max_qwords = 0xFFFF;
     if (max_qwords < input_dma.size) {
-        handler_id = func_0011EB40(4, func_00137370, 0, &input_dma);
+        handler_id = add_dmac_handler_arg_syscall(4, func_00137370, 0, &input_dma);
         *(volatile u32 *)0x1000E010 = 0x10;
-        func_0011F9A8(4);
-        interrupts_were_on = func_00124920();
+        unmask_dma_interrupt_boot(4);
+        interrupts_were_on = DIntr();
         *(volatile u32 *)0x1000B410 = input_dma.addr;
         *(volatile u32 *)0x1000B420 = max_qwords;
         *(volatile u32 *)0x1000B400 = 0x101;
         if (interrupts_were_on) {
-            func_00124970();
+            EIntr();
         }
         input_dma.addr = (input_dma.addr + 0xFFFF0) & mask;
         input_dma.size = input_dma.size - max_qwords;
         if (single_run) {
             csc_136D50(ctx, ctx->fEC, mb_count);
         } else {
-            func_00136B90(ctx, ctx->fEC, mb_count);
+            do_csc2(ctx, ctx->fEC, mb_count);
         }
-        func_0011F940(4);
-        func_0011EB50(4, handler_id);
+        mask_dma_interrupt_boot(4);
+        remove_dmac_handler_syscall(4, handler_id);
     } else {
-        interrupts_were_on = func_00124920();
+        interrupts_were_on = DIntr();
         *(volatile u32 *)0x1000B410 = src->addr & mask;
         *(volatile u32 *)0x1000B420 = input_dma.size;
         *(volatile u32 *)0x1000B400 = 0x101;
         if (interrupts_were_on) {
-            func_00124970();
+            EIntr();
         }
         input_dma.size = 0;
         if (single_run) {
             csc_136D50(ctx, ctx->fEC, mb_count);
         } else {
-            func_00136B90(ctx, ctx->fEC, mb_count);
+            do_csc2(ctx, ctx->fEC, mb_count);
         }
     }
     callback_data.type = 3;
-    func_00135D50(ctx->f868, (s32 *)&callback_data);
+    mpeg_dispatch_callback_boot(ctx->f868, (s32 *)&callback_data);
 }
 /* localdecomp:end func_00136D50 */
 

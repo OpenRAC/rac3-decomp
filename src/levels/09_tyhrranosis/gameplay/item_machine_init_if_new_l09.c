@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/levels/level_09.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L09_003B1980 */
-void func_L02_003A0200();
+void item_machine_init();
 
-/* Runs func_L02_003A0200 while the moby is in state 0; the call takes the same moby, still in
+/* Runs `item_machine_init` while the moby is in state 0; the call takes the same moby, still in
    the first argument register. */
-void func_L09_003B1980(void *moby) {
+void item_machine_init_if_new_l09(void *moby) {
     if ((*(u8 *)((u8 *)moby + 0x20)) == 0) {
-        func_L02_003A0200();
+        item_machine_init();
     }
 }
 /* localdecomp:end func_L09_003B1980 */

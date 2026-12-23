@@ -1,14 +1,18 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_34.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L34_003515A0.c, which this file was cut from */
-void func_L01_004450F0(s32, s32, s32);
-extern u8 D_001A30B0[];
-extern s32 func_003A52A0(s32, s32, void *);
-extern s32 func_0038CAD0(void *);
-extern void func_003A4F28(s32);
+void moby_set_state(s32, s32, s32);
+extern u8 sound_slots_base[];
+extern s32 moby_play_sound(s32, s32, void *);
+extern s32 timer_tick(void *);
+extern void sound_stop(s32);
 
 /* localdecomp:start func_L34_00352718 */
-typedef struct S_00352718 {
+typedef struct VidcomicFlameJetVars {
     s32 period;
     f32 on_start;
     f32 on_end;
@@ -21,18 +25,18 @@ typedef struct S_00352718 {
     s32 f24;
     s32 f28;
     s32 f2C;
-} S_00352718;
+} VidcomicFlameJetVars;
 
-extern s32 D_001DF340;
-extern s32 func_0038CAD0(void *);
-extern s32 func_003A52A0(s32, s32, void *);
-extern void func_L34_00352430(void *, f32, f32);
+extern s32 vidcomic_frame_counter_l34;
+extern s32 timer_tick(void *);
+extern s32 moby_play_sound(s32, s32, void *);
+extern void vidcomic_flame_jet_emit(void *, f32, f32);
 
 /* Update of a flame jet on a timed cycle: between the two points of its period it is on (state
    2), ramping up; afterwards it dies down (state 1). Its sound loops while there is flame. */
-void func_L34_00352718(u8 *moby) {
-    S_00352718 *pvars = *(S_00352718 **)(moby + 0x68);
-    f32 phase = (f32)(D_001DF340 % pvars->period) / (f32)pvars->period;
+void vidcomic_flame_jet_update(u8 *moby) {
+    VidcomicFlameJetVars *pvars = *(VidcomicFlameJetVars **)(moby + 0x68);
+    f32 phase = (f32)(vidcomic_frame_counter_l34 % pvars->period) / (f32)pvars->period;
     u8 *sound;
     s32 frames_on;
     f32 strength;
@@ -45,23 +49,23 @@ void func_L34_00352718(u8 *moby) {
         pvars->f24 = 0;
         pvars->f28 = 0;
         pvars->sound = -1;
-        func_L01_004450F0((s32)moby, 1, -1);
+        moby_set_state((s32)moby, 1, -1);
         break;
     case 1:
-        if (func_0038CAD0(&pvars->strength_frames) == 0 || func_0038CAD0(&pvars->reach_frames) == 0) {
-            func_L34_00352430(moby, (f32)pvars->strength_frames * 0.125f, (f32)pvars->reach_frames / 18.0f);
+        if (timer_tick(&pvars->strength_frames) == 0 || timer_tick(&pvars->reach_frames) == 0) {
+            vidcomic_flame_jet_emit(moby, (f32)pvars->strength_frames * 0.125f, (f32)pvars->reach_frames / 18.0f);
             if (pvars->sound != -1) {
-                sound = D_001A30B0 + (pvars->sound << 7);
+                sound = sound_slots_base + (pvars->sound << 7);
                 if (*(u8 **)(sound + 0xDC) == moby && sound[0xD0] != 0) {
                     goto check1;
                 }
             }
-            pvars->sound = func_003A52A0(0, 4, moby);
+            pvars->sound = moby_play_sound(0, 4, moby);
         } else {
             if (pvars->sound != -1) {
-                sound = D_001A30B0 + (pvars->sound << 7);
+                sound = sound_slots_base + (pvars->sound << 7);
                 if (*(u8 **)(sound + 0xDC) == moby && sound[0xD0] != 0) {
-                    func_003A4F28(pvars->sound);
+                    sound_stop(pvars->sound);
                 }
             }
             pvars->sound = -1;
@@ -70,7 +74,7 @@ void func_L34_00352718(u8 *moby) {
         if (phase < pvars->on_end && pvars->on_start < phase) {
             pvars->frames_on = 0;
             pvars->strength_frames = 0;
-            func_L01_004450F0((s32)moby, 2, -1);
+            moby_set_state((s32)moby, 2, -1);
         }
         break;
     case 2:
@@ -83,19 +87,19 @@ void func_L34_00352718(u8 *moby) {
         if (frames_on < 46) {
             reach = (f32)frames_on / 46.0f;
         }
-        func_L34_00352430(moby, strength, reach);
+        vidcomic_flame_jet_emit(moby, strength, reach);
         if (pvars->sound != -1) {
-            sound = D_001A30B0 + (pvars->sound << 7);
+            sound = sound_slots_base + (pvars->sound << 7);
             if (*(u8 **)(sound + 0xDC) == moby && sound[0xD0] != 0) {
                 goto check2;
             }
         }
-        pvars->sound = func_003A52A0(0, 4, moby);
+        pvars->sound = moby_play_sound(0, 4, moby);
     check2:
         if (pvars->on_end < phase || phase < pvars->on_start) {
             pvars->strength_frames = 8;
             pvars->reach_frames = 18;
-            func_L01_004450F0((s32)moby, 1, -1);
+            moby_set_state((s32)moby, 1, -1);
         }
         break;
     }

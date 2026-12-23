@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
@@ -30,58 +32,58 @@ __asm__(".extern D_L19_001DE89C, 4");
 __asm__(".extern D_L19_001DE8A0, 4");
 __asm__(".extern D_L19_001DE8B0, 4");
 __asm__(".extern D_L19_001DE8B8, 4");
-extern f32 D_L19_001DE87C;
-extern s32 D_L19_001DE884;
-extern f32 D_L19_001DE888;
-extern f32 D_L19_001DE88C;
-extern f32 D_L19_001DE890;
-extern f32 D_L19_001DE894;
-extern f32 D_L19_001DE898;
-extern f32 D_L19_001DE89C;
-extern f32 D_L19_001DE8A0;
-extern f32 D_L19_001DE8B0;
-extern s32 D_L19_001DE8B8;
-extern u8 *D_L19_0021D500[];
-extern u8 D_001A4C60[];
+extern f32 launched_enemy_arrive_distance_us;
+extern s32 launched_enemy_launch_particle_count_us;
+extern f32 launched_enemy_hop_back_lift_us;
+extern f32 launched_enemy_hop_back_speed_us;
+extern f32 launched_enemy_side_hop_lift_us;
+extern f32 launched_enemy_side_hop_speed_us;
+extern f32 launched_enemy_side_hop_probe_distance_us;
+extern f32 launched_enemy_launch_lift_us;
+extern f32 launched_enemy_strike_range_squared_us;
+extern f32 launched_enemy_standoff_distance_us;
+extern s32 launched_enemy_attack_delay_frames_us;
+extern u8 *map_path_table_thran_us[];
+extern u8 hero_position_us[];
 extern u8 *D_001A73E8[];
-extern s32 func_L01_00448E90(void *);
+extern s32 level_chunk_is_current_at(void *);
 extern f32 func_00388800(void *, void *);
 extern void func_003BD360(void *);
-extern void func_L19_003C0090(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L19_003C0C10(u8 *);
-extern s32 func_L01_00452EF0(void *);
+extern void launched_enemy_hits_and_target(void *);
+extern void moby_set_state(void *, s32, s32);
+extern void launched_enemy_wake_group(u8 *);
+extern s32 moby_substate_entered(void *);
 extern u8 *func_0037E0B8(void *);
-extern s32 func_L01_00452EC8(void *);
-extern void func_L01_004A6DF8(void *, s32);
+extern s32 moby_state_entered(void *);
+extern void moby_sounds_stop(void *, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern s32 func_0037E208(s32, s32);
-extern f32 func_L01_00436500(u8 *);
-extern s32 func_L01_00457728(void *, void *);
+extern f32 moby_anim_frame_number(u8 *);
+extern s32 walker_move_by(void *, void *);
 extern f32 func_0037E2A8(void);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern f32 func_0037E250(f32, f32);
-extern u8 *func_L01_0045FEC8(void *, void *, void *, s32, s32, s32, s32, s32, s32);
-extern s32 func_L01_0044AF40(void *, f32);
+extern u8 *particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern s32 anim_frame_reached_us(void *, f32);
 extern f32 func_00389380(f32, f32);
-extern void func_L19_003BEB88(char *);
+extern void launched_enemy_fly(char *);
 extern void func_003BF6A8(void *, f32);
 extern s32 func_003894A0(s32, s32, f32);
 extern s32 func_0037E1D8(s32);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
 extern f32 func_00388A28(f32, f32);
 /* The PAL actor passes heading in f12 and mode in a2 through separate argument banks. */
-extern void func_L19_003C07A0(void *, void *, f32, s32);
-extern f32 func_L01_0040C040(void *, void *);
+extern void launched_enemy_move_us(void *, void *, f32, s32);
+extern f32 dist2_xy(void *, void *);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
 extern f32 func_00389410(f32);
-extern void func_L19_003C0920(u8 *);
-extern void func_L19_003BEB60(char *);
-extern s32 func_L01_00451078(void *, MoveState_3C0960 *);
-extern void func_L19_003C0B98(void *);
-extern void func_L19_003C0AA8(void *);
-extern void func_L19_003C0B48(A *);
+extern void launched_enemy_melee_hit(u8 *);
+extern void launched_enemy_stand(char *);
+extern s32 enemy_knockback_update(void *, MoveState_3C0960 *);
+extern void launched_enemy_die(void *);
+extern void launched_enemy_end_frame(void *);
+extern void launched_enemy_remove(A *);
 
 typedef struct {
     u8 pad0[0x30];
@@ -121,22 +123,22 @@ typedef struct {
     s32 f45C;
     V_3C0960 f460;
     V_3C0960 f470;
-} P_3C0960;
-void func_L19_003BEBB0(u8 *obj) {
-    P_3C0960 *p;
+} LaunchedEnemyPvars;
+void launched_enemy_update_us(u8 *obj) {
+    LaunchedEnemyPvars *p;
     V_3C0960 v10;
     V_3C0960 v20;
     V_3C0960 v30;
     V_3C0960 v40;
 
-    if (func_L01_00448E90(obj + 0x10) == 0)
+    if (level_chunk_is_current_at(obj + 0x10) == 0)
         return;
-    p = *(P_3C0960 **)(obj + 0x68);
-    if (obj[0x20] == 0 && func_00388800(obj + 0x10, D_001A4C60) < 9.0f) {
+    p = *(LaunchedEnemyPvars **)(obj + 0x68);
+    if (obj[0x20] == 0 && func_00388800(obj + 0x10, hero_position_us) < 9.0f) {
         func_003BD360(obj);
         return;
     }
-    func_L19_003C0090(obj);
+    launched_enemy_hits_and_target(obj);
     if (obj == 0 || obj[0x20] == 0xFE || obj[0x20] == 0xFD)
         return;
     if (obj[0x20] != 0x10) {
@@ -147,23 +149,23 @@ void func_L19_003BEBB0(u8 *obj) {
             break;
         case 4:
             if (p->f234 == 1) {
-                func_L01_00441FB8(obj, 9, 6);
-                func_L19_003C0C10(obj);
+                moby_set_state(obj, 9, 6);
+                launched_enemy_wake_group(obj);
             }
             break;
         case 5:
-            if (func_L01_00452EF0(obj) != 0)
+            if (moby_substate_entered(obj) != 0)
                 p->f416 = 600;
             if (p->f234 == 1) {
-                func_L01_00441FB8(obj, 9, 6);
-                func_L19_003C0C10(obj);
+                moby_set_state(obj, 9, 6);
+                launched_enemy_wake_group(obj);
             }
             if (p->f416 <= 0)
-                func_L01_00441FB8(obj, 6, 4);
+                moby_set_state(obj, 6, 4);
             break;
         case 6:
             if (p->f234 == 0)
-                func_L01_00441FB8(obj, 8, 5);
+                moby_set_state(obj, 8, 5);
             if (p->f230 != 0) {
                 u8 *q = func_0037E0B8(p->f230);
                 if (q != 0)
@@ -171,21 +173,21 @@ void func_L19_003BEBB0(u8 *obj) {
             }
             break;
         case 7:
-            if (func_L01_00452EF0(obj) != 0)
-                func_L19_003C0C10(obj);
+            if (moby_substate_entered(obj) != 0)
+                launched_enemy_wake_group(obj);
             break;
         }
     }
     switch (obj[0x20]) {
     case 1:
-        if (func_L01_00452EC8(obj) != 0) {
+        if (moby_state_entered(obj) != 0) {
             *(s32 *)(obj + 0x98) = 0;
             *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004A6DF8(obj, 1);
+            moby_sounds_stop(obj, 1);
         }
         break;
     case 2:
-        if (func_L01_00452EC8(obj) != 0) {
+        if (moby_state_entered(obj) != 0) {
             *(s32 *)(obj + 0x98) = 0;
             *(u16 *)(obj + 0x34) &= 0xEFFF;
             p->f3E = 3;
@@ -193,16 +195,16 @@ void func_L19_003BEBB0(u8 *obj) {
                 func_003BE4F0(obj, 2, 0, 0);
         }
         if (p->f234 == 1) {
-            func_L19_003C0C10(obj);
-            func_L01_00441FB8(obj, 3, -1);
+            launched_enemy_wake_group(obj);
+            moby_set_state(obj, 3, -1);
         }
-        func_L19_003BEB60((char *)obj);
+        launched_enemy_stand((char *)obj);
         break;
     case 3:
-        if (func_L01_00452EC8(obj) != 0)
+        if (moby_state_entered(obj) != 0)
             p->f414 = func_0037E208(0x1E, 0x5A);
         if (p->f414 <= 0)
-            func_L01_00441FB8(obj, 4, -1);
+            moby_set_state(obj, 4, -1);
         break;
     case 4: {
         s32 i;
@@ -213,19 +215,19 @@ void func_L19_003BEBB0(u8 *obj) {
         f32 h;
         s32 n;
         s32 k;
-        if (func_L01_00452EC8(obj) != 0) {
+        if (moby_state_entered(obj) != 0) {
             *(s32 *)(obj + 0x98) = *(s32 *)(*(u8 **)(obj + 0x24) + 0x10);
             *(u16 *)(obj + 0x34) |= 0x1000;
             if (obj[0x43] != 3)
                 func_003BE4F0(obj, 3, 0, 0);
         }
         if (obj[0x43] == 3 && obj[0x42] == obj[0x43]) {
-            d = func_L01_00436500(obj);
+            d = moby_anim_frame_number(obj);
             qzero(&v10);
             t = 1.0f - (d - 0.0f) / 10.0f;
-            v10.z = D_L19_001DE89C * t * t;
-            func_L01_00457728(obj, &v10);
-            for (i = 0; i < D_L19_001DE884; i++) {
+            v10.z = launched_enemy_launch_lift_us * t * t;
+            walker_move_by(obj, &v10);
+            for (i = 0; i < launched_enemy_launch_particle_count_us; i++) {
                 a = func_0037E2A8();
                 v20.x = func_00388960(a) * p->f70;
                 v20.y = func_00388978(a) * p->f70;
@@ -244,7 +246,7 @@ void func_L19_003BEBB0(u8 *obj) {
                 v40.w = 0.05f;
                 n = func_0037E208(4, 0xC);
                 k = func_0037E208(0x14, 0x46);
-                func_L01_0045FEC8(&v20, &v30, &v40, -1, -1, n, k, func_0037E208(0x1E, 0x2D), 0x10060);
+                particle_spawn_three_phase(&v20, &v30, &v40, -1, -1, n, k, func_0037E208(0x1E, 0x2D), 0x10060);
             }
             if (10.0f <= d) {
                 p->f448 = 0.0f;
@@ -256,16 +258,16 @@ void func_L19_003BEBB0(u8 *obj) {
             qzero(&v10);
             p->f448 = p->f448 - 0.001388888923f;
             v10.z = p->f448;
-            func_L01_00457728(obj, &v10);
+            walker_move_by(obj, &v10);
             if (*(f32 *)(obj + 0x18) <= p->f470.z + 0.05f) {
                 *(f32 *)(obj + 0x18) = p->f470.z;
                 if (obj[0x43] != 5)
                     func_003BE4F0(obj, 5, 0, 0);
             }
         }
-        if (obj[0x43] == 5 && func_L01_0044AF40(obj, 28.0f) != 0) {
-            func_L01_00441FB8(obj, 9, 6);
-            func_L19_003BEB60((char *)obj);
+        if (obj[0x43] == 5 && anim_frame_reached_us(obj, 28.0f) != 0) {
+            moby_set_state(obj, 9, 6);
+            launched_enemy_stand((char *)obj);
         }
         break;
     }
@@ -273,14 +275,14 @@ void func_L19_003BEBB0(u8 *obj) {
         s32 i;
         s32 col;
         s32 n;
-        if (func_L01_00452EC8(obj) != 0) {
+        if (moby_state_entered(obj) != 0) {
             if (obj[0x43] != 6)
                 func_003BE4F0(obj, 6, 0, 0);
             p->fFC = 0;
         }
         v10 = *(V_3C0960 *)(obj + 0x10);
         *(f32 *)(obj + 0xF4) = func_00389380(*(f32 *)(obj + 0xF4), 0.209439531f);
-        func_L19_003BEB88((char *)obj);
+        launched_enemy_fly((char *)obj);
         for (i = 0; i < 2; i++) {
             qzero(&v20);
             func_003BF6A8(&v20, 0.008333333768f);
@@ -293,18 +295,18 @@ void func_L19_003BEBB0(u8 *obj) {
             vec_add_ab(&v40, &v40, obj + 0x10);
             col = func_003894A0(0x60202020, 0x60707070, func_0037E250(0.0f, 1.0f));
             n = func_0037E1D8(0xF) + 0x1E;
-            func_L01_0045FEC8(&v40, &v20, &v30, col, 0x30707070, 10, n, func_0037E1D8(0xF) + 5, -1);
+            particle_spawn_three_phase(&v40, &v20, &v30, col, 0x30707070, 10, n, func_0037E1D8(0xF) + 5, -1);
         }
         if (p->f448 < 0.0f && p->fFC != 0) {
             *(f32 *)(obj + 0x18) = func_003BE7F0(obj + 0x10, 0, 0, 0.5f);
             *(f32 *)(obj + 0xF4) = 0.0f;
             p->f3E = 1;
-            func_L01_00441FB8(obj, 6, 4);
+            moby_set_state(obj, 6, 4);
         }
         break;
     }
     case 6:
-        if (func_L01_00452EC8(obj) != 0 || (obj[0x43] == 1 && (obj[0x60] & 2) && obj[0x42] == obj[0x43])) {
+        if (moby_state_entered(obj) != 0 || (obj[0x43] == 1 && (obj[0x60] & 2) && obj[0x42] == obj[0x43])) {
             if (obj[0x43] != 0)
                 func_003BE4F0(obj, 0, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x48))[0x10]), 10);
             p->f414 = func_0037E208(0xB4, 0x168);
@@ -315,14 +317,14 @@ void func_L19_003BEBB0(u8 *obj) {
                 func_003BE4F0(obj, 1, 0, 10);
         }
         if (p->f434 != 0)
-            func_L01_00441FB8(obj, 7, 4);
-        func_L19_003BEB60((char *)obj);
+            moby_set_state(obj, 7, 4);
+        launched_enemy_stand((char *)obj);
         break;
     case 7: {
         f32 a;
         u8 *path;
         s32 n;
-        if (func_L01_00452EC8(obj) != 0) {
+        if (moby_state_entered(obj) != 0) {
             if (obj[0x43] != 9)
                 func_003BE4F0(obj, 9, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x6C))[0x10]), 10);
             p->f414 = func_0037E208(0x168, 0x1E0);
@@ -339,14 +341,14 @@ void func_L19_003BEBB0(u8 *obj) {
                     func_003BE4F0(obj, 9, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x6C))[0x10]), 10);
                 p->f414 = func_0037E208(0x168, 0x1E0);
             }
-            func_L19_003BEB60((char *)obj);
+            launched_enemy_stand((char *)obj);
             break;
         }
-        func_L19_003C07A0(obj, &p->f460,
+        launched_enemy_move_us(obj, &p->f460,
                           func_00388A28(p->f460.x - *(f32 *)(obj + 0x10), p->f460.y - *(f32 *)(obj + 0x14)), 1);
-        if (func_L01_0040C040(obj + 0x10, &p->f460) < D_L19_001DE87C * D_L19_001DE87C) {
+        if (dist2_xy(obj + 0x10, &p->f460) < launched_enemy_arrive_distance_us * launched_enemy_arrive_distance_us) {
             if (p->f430 >= 0) {
-                path = D_L19_0021D500[p->f430];
+                path = map_path_table_thran_us[p->f430];
                 n = p->f438;
                 p->f460 = *(V_3C0960 *)(path + n * 16 + 0x10);
                 p->f438 = n + 1;
@@ -363,7 +365,7 @@ void func_L19_003BEBB0(u8 *obj) {
         break;
     }
     case 8:
-        if (func_L01_00452EC8(obj) != 0 || p->f414 <= 0) {
+        if (moby_state_entered(obj) != 0 || p->f414 <= 0) {
             if (obj[0x43] != 1)
                 func_003BE4F0(obj, 1, 0, 6);
         }
@@ -372,43 +374,43 @@ void func_L19_003BEBB0(u8 *obj) {
                 func_003BE4F0(obj, 0, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x48))[0x10]), 6);
             p->f414 = func_0037E208(0x3C, 0xB4);
         }
-        func_L19_003BEB60((char *)obj);
+        launched_enemy_stand((char *)obj);
         break;
     case 9: {
         f32 a;
         u8 *q;
-        if (func_L01_00452EC8(obj) != 0) {
+        if (moby_state_entered(obj) != 0) {
             if (obj[0x43] != 10)
                 func_003BE4F0(obj, 10, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x70))[0x10]), 6);
         }
         a = func_00388A28(*(f32 *)(obj + 0x10) - p->f220.x, *(f32 *)(obj + 0x14) - p->f220.y);
-        p->f460.x = func_00388960(a) * D_L19_001DE8B0;
-        p->f460.y = func_00388978(a) * D_L19_001DE8B0;
+        p->f460.x = func_00388960(a) * launched_enemy_standoff_distance_us;
+        p->f460.y = func_00388978(a) * launched_enemy_standoff_distance_us;
         p->f460.z = 0.0f;
         vec_add_ab(&p->f460, &p->f460, &p->f220);
-        func_L19_003C07A0(obj, &p->f460, 0.0f, 2);
+        launched_enemy_move_us(obj, &p->f460, 0.0f, 2);
         q = p->fF4;
         if (q != 0 && *(s16 *)(q + 0xAA) == 0x1C13) {
             switch (func_0037E1D8(3)) {
             case 0:
-                func_L01_00441FB8(obj, 0xB, -1);
+                moby_set_state(obj, 0xB, -1);
                 break;
             case 1:
-                func_L01_00441FB8(obj, 0xC, -1);
+                moby_set_state(obj, 0xC, -1);
                 break;
             case 2:
-                func_L01_00441FB8(obj, 0xD, -1);
+                moby_set_state(obj, 0xD, -1);
                 break;
             }
         }
-        if (func_L01_0040C040(obj + 0x10, &p->f460) < D_L19_001DE87C * D_L19_001DE87C)
-            func_L01_00441FB8(obj, 10, -1);
+        if (dist2_xy(obj + 0x10, &p->f460) < launched_enemy_arrive_distance_us * launched_enemy_arrive_distance_us)
+            moby_set_state(obj, 10, -1);
         break;
     }
     case 10:
-        if (func_L01_00452EC8(obj) != 0) {
+        if (moby_state_entered(obj) != 0) {
             p->f41C = 4;
-            p->f458 = D_L19_001DE8B8;
+            p->f458 = launched_enemy_attack_delay_frames_us;
             p->f45C = 0;
             if (obj[0x43] != 0)
                 func_003BE4F0(obj, 0, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x48))[0x10]), p->f458 >> 1);
@@ -423,69 +425,69 @@ void func_L19_003BEBB0(u8 *obj) {
             if (obj[0x43] != 0xD)
                 func_003BE4F0(obj, 0xD, 0, 0);
         }
-        if ((obj[0x43] == 0xD && func_L01_0044AF40(obj, 40.0f) != 0) ||
+        if ((obj[0x43] == 0xD && anim_frame_reached_us(obj, 40.0f) != 0) ||
             (p->f45C != 0 && obj[0x43] == 0xC && (obj[0x60] & 2) && obj[0x42] == obj[0x43])) {
-            if (func_L01_0040C040(obj + 0x10, &p->f220) < D_L19_001DE8A0) {
+            if (dist2_xy(obj + 0x10, &p->f220) < launched_enemy_strike_range_squared_us) {
                 p->f41C = 3;
                 if (obj[0x43] != 0xE)
                     func_003BE4F0(obj, 0xE, 0, 8);
-                func_L01_00441FB8(obj, 0xB, -1);
+                moby_set_state(obj, 0xB, -1);
             } else {
-                func_L01_00441FB8(obj, 9, -1);
+                moby_set_state(obj, 9, -1);
             }
         }
-        func_L19_003C0920(obj);
-        func_L19_003BEB60((char *)obj);
+        launched_enemy_melee_hit(obj);
+        launched_enemy_stand((char *)obj);
         break;
     case 11: {
         f32 a;
         f32 r;
-        if (func_L01_00452EC8(obj) != 0) {
+        if (moby_state_entered(obj) != 0) {
             if (obj[0x43] != 0xE)
                 func_003BE4F0(obj, 0xE, 0, 6);
             p->f460 = *(V_3C0960 *)(obj + 0x10);
             obj[0xBC] = 0;
         }
-        if (func_L01_0044AF40(obj, 6.0f) != 0) {
-            p->f448 = D_L19_001DE888;
-            p->f110 = func_00388960(*(f32 *)(obj + 0xF8)) * -D_L19_001DE88C;
-            p->f114 = func_00388978(*(f32 *)(obj + 0xF8)) * -D_L19_001DE88C;
+        if (anim_frame_reached_us(obj, 6.0f) != 0) {
+            p->f448 = launched_enemy_hop_back_lift_us;
+            p->f110 = func_00388960(*(f32 *)(obj + 0xF8)) * -launched_enemy_hop_back_speed_us;
+            p->f114 = func_00388978(*(f32 *)(obj + 0xF8)) * -launched_enemy_hop_back_speed_us;
             p->f118 = 0.0f;
             obj[0xBC] = 3;
         }
-        if (func_L01_0044AF40(obj, 20.0f) != 0) {
+        if (anim_frame_reached_us(obj, 20.0f) != 0) {
             *(f32 *)(obj + 0x18) = func_003BE7F0(obj + 0x10, 0, 0, 0.5f);
             p->f448 = 0.0f;
             p->f460 = *(V_3C0960 *)(obj + 0x10);
             obj[0xBC] = 0;
         }
-        if (func_L01_0044AF40(obj, 28.0f) != 0) {
+        if (anim_frame_reached_us(obj, 28.0f) != 0) {
             a = func_00388A28(*(f32 *)(obj + 0x10) - p->f220.x, *(f32 *)(obj + 0x14) - p->f220.y);
             r = *(f32 *)(p->f230 + 0xF8);
-            if (D_L19_001DE8A0 < func_L01_0040C040(obj + 0x10, D_001A4C60))
-                func_L01_00441FB8(obj, 9, -1);
+            if (launched_enemy_strike_range_squared_us < dist2_xy(obj + 0x10, hero_position_us))
+                moby_set_state(obj, 9, -1);
             else if (func_00389410(r - a) < 0.0f)
-                func_L01_00441FB8(obj, 0xC, -1);
+                moby_set_state(obj, 0xC, -1);
             else
-                func_L01_00441FB8(obj, 0xD, -1);
+                moby_set_state(obj, 0xD, -1);
         }
-        func_L19_003C07A0(obj, &p->f460, *(f32 *)(obj + 0xF8), obj[0xBC]);
+        launched_enemy_move_us(obj, &p->f460, *(f32 *)(obj + 0xF8), obj[0xBC]);
         break;
     }
     case 12:
     case 13: {
         f32 a;
         V_3C0960 *pv;
-        if (func_L01_00452EC8(obj) != 0) {
+        if (moby_state_entered(obj) != 0) {
             a = func_00389410(*(f32 *)(obj + 0xF8) + (obj[0x20] == 0xD ? -1.5707964f : 1.5707964f));
             pv = &v10;
             v10 = *(V_3C0960 *)(obj + 0x10);
             v10.z = v10.z + 0.1f;
-            v20.x = func_00388960(a) * D_L19_001DE898;
-            v20.y = func_00388978(a) * D_L19_001DE898;
+            v20.x = func_00388960(a) * launched_enemy_side_hop_probe_distance_us;
+            v20.y = func_00388978(a) * launched_enemy_side_hop_probe_distance_us;
             v20.z = v10.z;
             if (func_003CE740(pv, &v20, 0, obj, 0) != 0) {
-                func_L01_00441FB8(obj, 9, -1);
+                moby_set_state(obj, 9, -1);
             } else {
                 if (obj[0x43] != (obj[0x20] == 0xD ? 7 : 8))
                     func_003BE4F0(obj, obj[0x20] == 0xD ? 7 : 8, 0, 6);
@@ -493,35 +495,35 @@ void func_L19_003BEBB0(u8 *obj) {
                 obj[0xBC] = 0;
             }
         }
-        if (func_L01_0044AF40(obj, 6.0f) != 0) {
-            p->f448 = D_L19_001DE890;
+        if (anim_frame_reached_us(obj, 6.0f) != 0) {
+            p->f448 = launched_enemy_side_hop_lift_us;
             a = func_00389410(*(f32 *)(obj + 0xF8) + (obj[0x20] == 0xD ? -1.5707964f : 1.5707964f));
-            p->f110 = func_00388960(a) * D_L19_001DE894;
-            p->f114 = func_00388978(a) * D_L19_001DE894;
+            p->f110 = func_00388960(a) * launched_enemy_side_hop_speed_us;
+            p->f114 = func_00388978(a) * launched_enemy_side_hop_speed_us;
             p->f118 = 0.0f;
             obj[0xBC] = 3;
         }
-        if (func_L01_0044AF40(obj, 23.0f) != 0) {
+        if (anim_frame_reached_us(obj, 23.0f) != 0) {
             *(f32 *)(obj + 0x18) = func_003BE7F0(obj + 0x10, 0, 0, 0.5f);
             p->f448 = 0.0f;
             p->f460 = *(V_3C0960 *)(obj + 0x10);
             obj[0xBC] = 0;
         }
-        if (func_L01_0044AF40(obj, 42.0f) != 0)
-            func_L01_00441FB8(obj, 9, -1);
-        func_L19_003C07A0(obj, &p->f460, *(f32 *)(obj + 0xF8), obj[0xBC]);
+        if (anim_frame_reached_us(obj, 42.0f) != 0)
+            moby_set_state(obj, 9, -1);
+        launched_enemy_move_us(obj, &p->f460, *(f32 *)(obj + 0xF8), obj[0xBC]);
         break;
     }
     case 14:
-        if (func_L01_00452EC8(obj) != 0 && obj[0x43] != 0xB)
+        if (moby_state_entered(obj) != 0 && obj[0x43] != 0xB)
             func_003BE4F0(obj, 0xB, 0, 6);
-        if (func_L01_0044AF40(obj, 36.0f) != 0)
-            func_L01_00441FB8(obj, 9, -1);
-        func_L19_003C07A0(obj, obj + 0x10,
+        if (anim_frame_reached_us(obj, 36.0f) != 0)
+            moby_set_state(obj, 9, -1);
+        launched_enemy_move_us(obj, obj + 0x10,
                           func_00388A28(p->f220.x - *(f32 *)(obj + 0x10), p->f220.y - *(f32 *)(obj + 0x14)), 0);
         break;
     case 15:
-        if (func_L01_00452EC8(obj) != 0) {
+        if (moby_state_entered(obj) != 0) {
             if (D_001A73E8[0] == obj) {
                 if (obj[0x43] != 0xF)
                     func_003BE4F0(obj, 0xF, 0, 6);
@@ -534,9 +536,9 @@ void func_L19_003BEBB0(u8 *obj) {
         }
         if (p->f414 <= 0 && obj[0x43] == 0)
             func_003BE4F0(obj, 0xF, 0, 6);
-        if (func_L01_0044AF40(obj, 70.0f) != 0)
-            func_L01_00441FB8(obj, 6, 4);
-        func_L19_003C07A0(obj, obj + 0x10,
+        if (anim_frame_reached_us(obj, 70.0f) != 0)
+            moby_set_state(obj, 6, 4);
+        launched_enemy_move_us(obj, obj + 0x10,
                           func_00388A28(p->f220.x - *(f32 *)(obj + 0x10), p->f220.y - *(f32 *)(obj + 0x14)), 0);
         break;
     case 16: {
@@ -545,26 +547,26 @@ void func_L19_003BEBB0(u8 *obj) {
             p->movement.probeRange = p->f70 * 3.0f;
             p->movement.probeOffset = p->f74 * 3.0f;
         }
-        n = func_L01_00451078(obj, &p->movement);
+        n = enemy_knockback_update(obj, &p->movement);
         if (n & 1) {
-            func_L01_00441FB8(obj, 0x11, 7);
+            moby_set_state(obj, 0x11, 7);
         } else if (n & 2) {
             if (obj[0x95] == 6)
-                func_L01_00441FB8(obj, 10, -1);
+                moby_set_state(obj, 10, -1);
             else
-                func_L01_00441FB8(obj, 8, 5);
+                moby_set_state(obj, 8, 5);
         }
         break;
     }
     case 17:
-        if (func_L01_00452EC8(obj) != 0)
-            func_L19_003C0B98(obj);
+        if (moby_state_entered(obj) != 0)
+            launched_enemy_die(obj);
         break;
     }
-    func_L19_003C0AA8(obj);
+    launched_enemy_end_frame(obj);
     if (p->f30 <= 0.0f && obj[0x20] != 0x10 && obj[0x20] != 1 && obj[0x20] != 0x11) {
-        func_L19_003C0B98(obj);
-        func_L19_003C0B48((A *)obj);
+        launched_enemy_die(obj);
+        launched_enemy_remove((A *)obj);
     }
 }
 /* localdecomp:end func_L19_003BEBB0 */

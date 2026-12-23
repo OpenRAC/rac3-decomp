@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0066C808 */
 /* Always returns 0. */
@@ -31,17 +34,17 @@ s32 func_L39_0066C820(void) {
 /* localdecomp:start func_L39_0066C828 */
 /* Per-function alias prototypes: the C names differ from the later declarations in this file,
    the assembly symbols are the same. */
-extern u32 D_L39_0024BF60[];
-extern void *func_L39_0066C880_0066C828(void *) __asm__("func_L39_0066C880");
-extern void *func_L39_005C1018_0066C828(void *) __asm__("func_L39_005C1018");
+extern u32 mp_level_moby_end[];
+extern void *guber_type7_create_0066C828(void *) __asm__("func_L39_0066C880");
+extern void *moby_class_interface_0066C828(void *) __asm__("func_L39_005C1018");
 
 /* Returns a moby's guber, making a type-7 one first for a level moby (below the address in
-   D_L39_0024BF60); otherwise asks the moby's class interface. */
-s32 func_L39_0066C828(void *moby) {
-    if ((u32)moby < D_L39_0024BF60[0]) {
-        return (s32)func_L39_0066C880_0066C828(moby);
+   `mp_level_moby_end`); otherwise asks the moby's class interface. */
+s32 moby_make_guber(void *moby) {
+    if ((u32)moby < mp_level_moby_end[0]) {
+        return (s32)guber_type7_create_0066C828(moby);
     }
-    return (*(s32 (**)(void *))((u8 *)func_L39_005C1018_0066C828(moby) + 4))(moby);
+    return (*(s32 (**)(void *))((u8 *)moby_class_interface_0066C828(moby) + 4))(moby);
 }
 /* localdecomp:end func_L39_0066C828 */
 
@@ -49,16 +52,16 @@ s32 func_L39_0066C828(void *moby) {
 typedef struct {
     u8 pad0[52];
     u16 unk34;
-} Src669F78;
+} GuberSourceMoby;
 
 typedef struct {
     u8 pad0[8];
     s32 unk8;
-} Info669F78;
+} MobyClassGuberInfo;
 
 typedef struct {
     u8 pad0[24];
-    Src669F78 *moby;
+    GuberSourceMoby *moby;
     u16 mode_flags;
     u8 pad1E[2];
     s32 unk20;
@@ -66,33 +69,33 @@ typedef struct {
     u8 elect;
 } Obj669F78;
 
-extern Obj669F78 *func_L39_0061D2D8(s32, s32, s32);
-extern Info669F78 *func_L39_005C1018(Src669F78 *);
-extern void func_L39_0061D7F8(Obj669F78 *, Src669F78 *);
-extern u32 D_L39_0024BF60[];
-extern s32 D_L39_0024D758[];
+extern Obj669F78 *guber_alloc(s32, s32, s32);
+extern MobyClassGuberInfo *moby_class_interface(GuberSourceMoby *);
+extern void moby_set_guber(Obj669F78 *, GuberSourceMoby *);
+extern u32 mp_level_moby_end[];
+extern s32 guber_host_index[];
 
-/* Makes a type-7 guber for a level moby (one below the address in D_L39_0024BF60), with the
+/* Makes a type-7 guber for a level moby (one below the address in `mp_level_moby_end`), with the
    given index or the default one when id is -1. b sets whether it takes part in the ownership
    election. Returns it, or 0. */
-Obj669F78 *func_L39_0066C880(Src669F78 *moby, s32 id, s32 elect) {
+Obj669F78 *guber_type7_create(GuberSourceMoby *moby, s32 id, s32 elect) {
     Obj669F78 *guber;
 
-    if ((u32)moby >= D_L39_0024BF60[0]) {
+    if ((u32)moby >= mp_level_moby_end[0]) {
         return 0;
     }
     {
-        s32 index = D_L39_0024D758[0];
+        s32 index = guber_host_index[0];
         if (~id != 0) {
             index = id;
         }
-        guber = func_L39_0061D2D8(7, index, -1);
+        guber = guber_alloc(7, index, -1);
     }
     if (guber != 0) {
         guber->moby = moby;
         guber->mode_flags = moby->unk34;
-        guber->unk20 = func_L39_005C1018(moby)->unk8;
-        func_L39_0061D7F8(guber, moby);
+        guber->unk20 = moby_class_interface(moby)->unk8;
+        moby_set_guber(guber, moby);
         guber->elect = elect;
     }
     return guber;
@@ -100,31 +103,31 @@ Obj669F78 *func_L39_0066C880(Src669F78 *moby, s32 id, s32 elect) {
 /* localdecomp:end func_L39_0066C880 */
 
 /* localdecomp:start func_L39_0066C928 */
-extern u8 *D_L39_00246330;
-extern u32 *func_L39_006625A8(s32, s32, s32, s32);
-extern void func_L39_00662AA0(void *, void *, s32);
-extern s32 func_L39_0061D3F0(s32, s32);
+extern u8 *guber_type7_channel;
+extern u32 *guber_event_new(s32, s32, s32, s32);
+extern void guber_event_write(void *, void *, s32);
+extern s32 guber_next_uid(s32, s32);
 
 /* Announces a new spawned type-7 guber: reserves the next UID and queues event 0 carrying it,
    the moby class and a parent UID (-1 for none). Returns the UID and writes the event to *a1. */
-s32 func_L39_0066C928(s32 class_id, s32 *out_event, u32 *parent_uid) {
+s32 guber_type7_spawn_event(s32 class_id, s32 *out_event, u32 *parent_uid) {
     s32 buf[3];
     s32 uid;
     u32 parent;
     u32 *event;
 
-    uid = func_L39_0061D3F0(7, -1);
-    event = func_L39_006625A8((*(s32 *)&D_L39_00246330), 0, 0, 250);
+    uid = guber_next_uid(7, -1);
+    event = guber_event_new((*(s32 *)&guber_type7_channel), 0, 0, 250);
     parent = 0xFFFFFFFF;
     if (parent_uid != 0) {
         parent = *parent_uid;
     }
     buf[0] = uid;
-    func_L39_00662AA0(event, &buf[0], 4);
+    guber_event_write(event, &buf[0], 4);
     buf[1] = class_id;
-    func_L39_00662AA0(event, &buf[1], 4);
+    guber_event_write(event, &buf[1], 4);
     buf[2] = parent;
-    func_L39_00662AA0(event, &buf[2], 4);
+    guber_event_write(event, &buf[2], 4);
     if (out_event != 0) {
         *out_event = (s32)event;
     }
@@ -133,8 +136,8 @@ s32 func_L39_0066C928(s32 class_id, s32 *out_event, u32 *parent_uid) {
 /* localdecomp:end func_L39_0066C928 */
 
 /* localdecomp:start func_L39_0066C9F8 */
-extern void func_L39_0061D7F8(Obj669F78 *, Src669F78 *);
-extern Info669F78 *func_L39_005C1018(Src669F78 *);
+extern void moby_set_guber(Obj669F78 *, GuberSourceMoby *);
+extern MobyClassGuberInfo *moby_class_interface(GuberSourceMoby *);
 typedef struct {
     char pad0[0x34];
     unsigned short h34;
@@ -147,22 +150,22 @@ typedef struct {
     int w20;
     char pad24[0x8];
     unsigned char b2C;
-} Unk66A0F0;
+} SpawnedType7Guber;
 
-extern Unk66A0F0 *func_L39_0061D470(int, int);
-extern Unk66A0F0Obj *func_003C24B0(int, int);
-extern void func_L01_00456160(Unk66A0F0Obj *, int);
+extern SpawnedType7Guber *guber_alloc_uid(int, int);
+extern Unk66A0F0Obj *moby_spawn(int, int);
+extern void moby_follow_parent(Unk66A0F0Obj *, int);
 
 /* Creates a spawned type-7 guber with the given UID: spawns a moby of the class, copies the
    parent's position and angles to it and links the two. Returns the guber, or 0. */
-Unk66A0F0 *func_L39_0066C9F8(int class_id, int uid, int parent, int elect) {
-    Unk66A0F0 *guber = func_L39_0061D470(uid, -1);
+SpawnedType7Guber *guber_type7_spawn(int class_id, int uid, int parent, int elect) {
+    SpawnedType7Guber *guber = guber_alloc_uid(uid, -1);
     if (guber != 0) {
-        guber->obj = func_003C24B0(class_id, 128);
-        func_L01_00456160(guber->obj, parent);
+        guber->obj = moby_spawn(class_id, 128);
+        moby_follow_parent(guber->obj, parent);
         guber->h1C = guber->obj->h34;
-        guber->w20 = ((int * (*)(Unk66A0F0Obj *))func_L39_005C1018)(guber->obj)[2];
-        ((void (*)(Unk66A0F0 *, Unk66A0F0Obj *))func_L39_0061D7F8)(guber, guber->obj);
+        guber->w20 = ((int * (*)(Unk66A0F0Obj *))moby_class_interface)(guber->obj)[2];
+        ((void (*)(SpawnedType7Guber *, Unk66A0F0Obj *))moby_set_guber)(guber, guber->obj);
         guber->b2C = elect;
     }
     return guber;
@@ -191,19 +194,19 @@ typedef struct {
 typedef struct {
     u8 pad0[4];
     S_0066CA98 *(*create)(void *);
-} V_0066CA98;
+} MobyGuberClassInterface;
 
-extern s32 func_L39_0061D540(S_0066CA98 *);
-extern void func_003C2880(void *);
+extern s32 guber_free(S_0066CA98 *);
+extern void moby_remove(void *);
 
 /* Destroys a moby's guber (frees it and resets its fields) and removes the moby. */
-void func_L39_0066CA98(u8 *moby)
+void guber_type7_destroy(u8 *moby)
 {
-    S_0066CA98 *guber = ((V_0066CA98 * (*)(void *))func_L39_005C1018)(moby)->create(moby);
+    S_0066CA98 *guber = ((MobyGuberClassInterface * (*)(void *))moby_class_interface)(moby)->create(moby);
 
     if (guber != 0) {
         guber->w18 = 0;
-        func_L39_0061D540(guber);
+        guber_free(guber);
         guber->b51 = 1;
         guber->b2C = 0;
         guber->w30 = 0;
@@ -216,7 +219,7 @@ void func_L39_0066CA98(u8 *moby)
         guber->b50 = 0;
         guber->w4C = -1;
     }
-    func_003C2880(moby);
+    moby_remove(moby);
 }
 /* localdecomp:end func_L39_0066CA98 */
 
@@ -224,9 +227,9 @@ void func_L39_0066CA98(u8 *moby)
 typedef struct {
     u8 p0[0x18]; s32 w18; s16 h1C; u8 p1e[2]; s32 w20; s32 w24; s32 w28; u8 b2C; u8 p2d[3];
     s32 w30; s32 w34; s32 w38; s32 w3C; s32 w40; s32 w44; s32 w48; s32 w4C; u8 b50; u8 b51;
-} S_66A220;
+} Type7Guber;
 /* Resets a type-7 guber to its unused values: no moby, no controller and sequence 1. */
-void func_L39_0066CB28(S_66A220 *guber) {
+void guber_type7_init(Type7Guber *guber) {
     guber->b51 = 1;
     guber->w18 = 0;
     guber->w20 = 0;

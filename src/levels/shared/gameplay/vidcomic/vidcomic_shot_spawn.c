@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L30_0034C300 */
-extern char *func_003C24B0(s32, s32);
-extern float func_0038D160(float, float);
-extern float func_0038CED8(char *);
+extern char *moby_spawn(s32, s32);
+extern float fast_atan2(float, float);
+extern float vec_length_xy(char *);
 
 /* Spawns a vid-comic shot (class 0x1614) at a position with the given velocity, shooter, two
    light colors and damage, facing the way it flies. Returns the moby, or 0 when no slot is free. */
-char *func_L30_0034C300(char *shooter, char *velocity, char *position, s32 color_a, s32 color_b, float damage) {
-    char *moby = func_003C24B0(0x1614, 0x80);
+char *vidcomic_shot_spawn(char *shooter, char *velocity, char *position, s32 color_a, s32 color_b, float damage) {
+    char *moby = moby_spawn(0x1614, 0x80);
     char *pvars;
     float horizontal;
 
@@ -31,9 +33,9 @@ char *func_L30_0034C300(char *shooter, char *velocity, char *position, s32 color
         *(s32 *)(pvars + 0x24) = color_b;
         *(s32 *)(pvars + 0x28) = -1;
         *(s32 *)(pvars + 0x2C) = 0;
-        *(float *)(moby + 0xF8) = func_0038D160(*(float *)velocity, *(float *)(velocity + 4));
-        horizontal = func_0038CED8(velocity);
-        *(float *)(moby + 0xF4) = -func_0038D160(horizontal, *(float *)(velocity + 8));
+        *(float *)(moby + 0xF8) = fast_atan2(*(float *)velocity, *(float *)(velocity + 4));
+        horizontal = vec_length_xy(velocity);
+        *(float *)(moby + 0xF4) = -fast_atan2(horizontal, *(float *)(velocity + 8));
     }
     return moby;
 }

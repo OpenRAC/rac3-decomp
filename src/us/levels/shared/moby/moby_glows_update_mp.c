@@ -9,16 +9,16 @@ typedef struct {
     u8 *p68;
     u8 p6C[0x3E];
     s16 type;
-} O_0059E8D0;
+} GlowMoby;
 
 typedef struct {
     u8 p0[0x44];
     s16 count;
     u8 p46[0x15A];
-    O_0059E8D0 *obj[1];
-} G_0059E8D0;
+    GlowMoby *obj[1];
+} GlowSceneView;
 
-extern G_0059E8D0 D_L39_0025CFC0_0059CC68;
+extern GlowSceneView D_L39_0025CFC0_0059CC68;
 extern f32 D_001D7500_sda;
 __asm__(".extern D_001D7500_sda, 4");
 extern f32 D_L39_00242D94_0059CC68;
@@ -30,7 +30,7 @@ extern void func_L01_00421438_0059CC68(void);
 
 void func_L39_0059CC68(void) {
     s32 i;
-    O_0059E8D0 *o;
+    GlowMoby *o;
     s32 t;
 
     func_L01_003E8B20_0059CC68();

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_07.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L07_0031D4C8 */
 typedef struct {
@@ -6,20 +8,20 @@ typedef struct {
     f32 offset_u;
     f32 offset_v;
     u8 pad38[8];
-} Ref_0031D4C8;
+} UvScrollEntry;
 
 typedef struct {
     s32 index;
     f32 speed_u;
     f32 speed_v;
-} State_0031D4C8;
+} UvScrollVars;
 
-extern Ref_0031D4C8 *D_L07_001DA9F0;
+extern UvScrollEntry *uv_scroll_entries;
 
-/* Moby update that scrolls entry state->index of the table D_L07_001DA9F0 (probably texture
+/* Moby update that scrolls entry state->index of the table `uv_scroll_entries` (probably texture
    offsets) by the two speeds in its pvars each frame, wrapping the offsets. */
-void func_L07_0031D4C8(char *moby) {
-    State_0031D4C8 *vars = *(State_0031D4C8 **)(moby + 0x68);
+void uv_scroll_update(char *moby) {
+    UvScrollVars *vars = *(UvScrollVars **)(moby + 0x68);
 
     switch (*(u8 *)(moby + 0x20)) {
     case 0:
@@ -28,18 +30,18 @@ void func_L07_0031D4C8(char *moby) {
         break;
     case 1:
         if (vars->speed_u != 0.0f) {
-            D_L07_001DA9F0[vars->index].offset_u += vars->speed_u * 0.020000001f;
-            while (D_L07_001DA9F0[vars->index].offset_u > 1.0f)
-                D_L07_001DA9F0[vars->index].offset_u -= 1.0f;
-            while (D_L07_001DA9F0[vars->index].offset_u < -1.0f)
-                D_L07_001DA9F0[vars->index].offset_u += 1.0f;
+            uv_scroll_entries[vars->index].offset_u += vars->speed_u * 0.020000001f;
+            while (uv_scroll_entries[vars->index].offset_u > 1.0f)
+                uv_scroll_entries[vars->index].offset_u -= 1.0f;
+            while (uv_scroll_entries[vars->index].offset_u < -1.0f)
+                uv_scroll_entries[vars->index].offset_u += 1.0f;
         }
         if (vars->speed_v != 0.0f) {
-            D_L07_001DA9F0[vars->index].offset_v += vars->speed_v * 0.020000001f;
-            while (D_L07_001DA9F0[vars->index].offset_v > 1.0f)
-                D_L07_001DA9F0[vars->index].offset_v -= 1.0f;
-            while (D_L07_001DA9F0[vars->index].offset_v < 1.0f)
-                D_L07_001DA9F0[vars->index].offset_v += 1.0f;
+            uv_scroll_entries[vars->index].offset_v += vars->speed_v * 0.020000001f;
+            while (uv_scroll_entries[vars->index].offset_v > 1.0f)
+                uv_scroll_entries[vars->index].offset_v -= 1.0f;
+            while (uv_scroll_entries[vars->index].offset_v < 1.0f)
+                uv_scroll_entries[vars->index].offset_v += 1.0f;
         }
         break;
     }

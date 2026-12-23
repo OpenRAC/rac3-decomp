@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L01_0030F1F8 */
 #include "vu0.h"
-extern s32 D_001427F0[];
-extern u8 D_001425C0[];
-extern u8 D_L01_002C5640[];
+extern s32 item_ammo_us[];
+extern u8 item_weapon_rows_us[];
+extern u8 weapon_table_l01_us[];
 extern s32 D_L01_001DFBC0_0030F1F8;
 extern s32 D_L01_001E17A8_0030F1F8;
-extern s32 func_L01_0050D978(s32);
-extern s32 func_L01_0050D980(s32, s32);
+extern s32 item_ammo_owner(s32);
+extern s32 ammo_add(s32, s32);
 extern void func_L01_0044ED38(s32, s32, s32, s32);
 extern s32 func_0039FE80(s32, s32, void *);
 
@@ -28,16 +30,16 @@ s32 func_L01_0030F1F8(u8 *m) {
     if (m[0x20] == 2) {
         return 0;
     }
-    tbl = D_001427F0;
-    a = tbl[func_L01_0050D978(*(s32 *)(v + 0x68))];
-    lim = (f32)func_L01_0050D980(*(s32 *)(v + 0x68), *(s32 *)(v + 0x60));
-    if (a < tbl[func_L01_0050D978(*(s32 *)(v + 0x68))]) {
-        diff = tbl[func_L01_0050D978(*(s32 *)(v + 0x68))] - a;
+    tbl = item_ammo_us;
+    a = tbl[item_ammo_owner(*(s32 *)(v + 0x68))];
+    lim = (f32)ammo_add(*(s32 *)(v + 0x68), *(s32 *)(v + 0x60));
+    if (a < tbl[item_ammo_owner(*(s32 *)(v + 0x68))]) {
+        diff = tbl[item_ammo_owner(*(s32 *)(v + 0x68))] - a;
         if (diff == 1) {
-            row = D_L01_002C5640 + D_001425C0[func_L01_0050D978(*(s32 *)(v + 0x68))] * 0xF0;
+            row = weapon_table_l01_us + item_weapon_rows_us[item_ammo_owner(*(s32 *)(v + 0x68))] * 0xF0;
             arg = *(s16 *)(row + 0x36);
         } else {
-            row = D_L01_002C5640 + D_001425C0[func_L01_0050D978(*(s32 *)(v + 0x68))] * 0xF0;
+            row = weapon_table_l01_us + item_weapon_rows_us[item_ammo_owner(*(s32 *)(v + 0x68))] * 0xF0;
             arg = *(s16 *)(row + 0x34);
         }
         func_L01_0044ED38(arg, diff, -1, 0);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 extern s32 fe_func_0038CB00(u8 *);
 extern void fe_func_003CD250(u8 *);
@@ -10,7 +11,7 @@ typedef struct {
     s16 h24;
     s16 h26;
     f32 f28;
-} Sub_00462578;
+} FallingDropVars;
 extern s32 fe_func_00382468(s32);
 /* localdecomp:start func_L01_004629D8 */
 extern s32 func_003883C8(u8 *);
@@ -19,7 +20,7 @@ extern void func_003C7CE0(u8 *);
 /* Per-frame update of a fading particle: steps its fade value, frees it with particle_free when the
  * fade runs out or timer_tick_short expires, else flips the fade direction at 0.22, moves it up and
  * sets its alpha, frame and size. */
-void func_L01_004629D8(u8 *o)
+void particle_update_sinking_flicker_us(u8 *o)
 {
     f32 *p = (f32 *)(o + 32);
     f32 f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L07_003CCE68. */
@@ -23,8 +24,8 @@ extern void func_U_003CC990();
 extern void func_U_0044F0E8(void *, s32, void *, f32);
 extern f32 func_U_0040C928(void *, void *);
 extern void func_U_00444AF8(void *);
-extern u8 D_L07_001D66B0[] __attribute__((section(".sdata")));
-extern u8 D_L07_001E1EC0[];
+extern u8 zero_vector_l07_us[] __attribute__((section(".sdata")));
+extern u8 annihilation_camera_us[];
 
 void func_U_L07_003CB450(u8 *obj) {
     u8 *p;
@@ -49,7 +50,7 @@ void func_U_L07_003CB450(u8 *obj) {
         *(u128_t *)pos = *(u128_t *)(obj + 0x10);
         pos[2] = pos[2] + *(f32 *)(p + 0x40);
         func_U_0032CC58(pos, 0, 0xA, 5, 4, 0xA, 0xF, 0, 0.5f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-        func_U_0044F2C8(obj, 0x3FFF, D_L07_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+        func_U_0044F2C8(obj, 0x3FFF, zero_vector_l07_us, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
         func_U_00441840(obj, 0, 3);
         func_U_003CB3E0(obj);
         func_U_004A60E0(9, 0, obj);
@@ -87,7 +88,7 @@ void func_U_L07_003CB450(u8 *obj) {
     func_U_004039F8(func_U_003CC990, obj);
     func_U_0044F0E8(obj, 0xA, p + 0x240, 2.5f);
     if (obj[0x31] != 0) {
-        if (func_U_0040C928(D_L07_001E1EC0, obj + 0x10) < 576.0f) {
+        if (func_U_0040C928(annihilation_camera_us, obj + 0x10) < 576.0f) {
             func_U_00444AF8(obj);
             obj[0x6F] = 0x16;
         }

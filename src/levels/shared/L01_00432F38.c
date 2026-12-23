@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_01.h"
 
 /* localdecomp:start func_L01_00432F38 */
 extern u32 D_001D4CEC_sda;
-extern u32 D_L01_001D4CEC;
+extern u32 save_screen_flags_veldin;
 __asm__(".extern D_L01_001D4CEC, 16");
-/* Writes D_L01_001D4CEC with bit 0x2000 added to D_001D4CEC. */
+/* Writes `save_screen_flags_veldin` with bit 0x2000 added to `save_screen_flags`. */
 void func_L01_00432F38(void) {
-    D_001D4CEC_sda = D_L01_001D4CEC | 0x2000;
+    D_001D4CEC_sda = save_screen_flags_veldin | 0x2000;
 }
 /* localdecomp:end func_L01_00432F38 */
 

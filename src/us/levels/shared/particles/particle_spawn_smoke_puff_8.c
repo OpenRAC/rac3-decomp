@@ -1,24 +1,26 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00465168 (src/levels/shared/L01_00463538.c). */
 #include "common.h"
 #include "vu0.h"
-extern f32 D_L01_001D7EE8;
-extern f32 D_L01_001D7EC8;
+extern f32 tuned_puff_add_start_size_us;
+extern f32 tuned_puff_blend_start_size_us;
 
 /* localdecomp:start func_L01_00461BB8 */
 #include "vu0.h"
-extern f32 D_L01_001D7EF8 __attribute__((section(".sdata")));
+extern f32 tuned_puff_drag_us __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D7EF8, 4");
-extern f32 D_L01_001D7EFC __attribute__((section(".sdata")));
+extern f32 tuned_puff_rise_us __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D7EFC, 4");
-extern f32 D_L01_001D7EEC __attribute__((section(".sdata")));
+extern f32 tuned_puff_add_end_size_us __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D7EEC, 4");
-extern f32 D_L01_001D7EE8 __attribute__((section(".sdata")));
+extern f32 tuned_puff_add_start_size_us __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D7EE8, 4");
-extern f32 D_L01_001D7ECC __attribute__((section(".sdata")));
+extern f32 tuned_puff_blend_end_size_us __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D7ECC, 4");
-extern f32 D_L01_001D7EC8 __attribute__((section(".sdata")));
+extern f32 tuned_puff_blend_start_size_us __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D7EC8, 4");
-void func_L01_00461BB8(u8 *self) {
+void particle_tuned_puff_update_us(u8 *self) {
     extern f32 func_00388770(void *);
     extern void func_003BEC60(void *, f32 *, f32, f32, f32, f32);
     extern void func_00388830(f32 *, f32 *, f32);
@@ -31,17 +33,17 @@ void func_L01_00461BB8(u8 *self) {
     self[8] += vars[0x1E];
     vec_add_ab(self + 0x10, self + 0x10, vars);
     drag = -func_00388770(vars);
-    func_003BEC60(self + 0x30, &drag, 0.0f, 0.0f, D_L01_001D7EF8 * 0.00027777778450399637f, drag);
+    func_003BEC60(self + 0x30, &drag, 0.0f, 0.0f, tuned_puff_drag_us * 0.00027777778450399637f, drag);
     func_00388830((f32 *)vars, (f32 *)vars, -drag);
-    *(f32 *)(self + 0x18) += D_L01_001D7EFC * 0.01666666753590107f;
+    *(f32 *)(self + 0x18) += tuned_puff_rise_us * 0.01666666753590107f;
     ratio = (f32)*(s16 *)(self + 0xA) / (f32)vars[0x1D];
     if (vars[0x1F] & 1) {
-        f32 start = D_L01_001D7EEC;
-        f32 end = D_L01_001D7EE8;
+        f32 start = tuned_puff_add_end_size_us;
+        f32 end = tuned_puff_add_start_size_us;
         *(f32 *)(self + 0xC) = ((end - start) * ratio + start) * 210000.0f;
     } else {
-        f32 start = D_L01_001D7ECC;
-        f32 end = D_L01_001D7EC8;
+        f32 start = tuned_puff_blend_end_size_us;
+        f32 end = tuned_puff_blend_start_size_us;
         *(f32 *)(self + 0xC) = ((end - start) * ratio + start) * 210000.0f;
     }
     *(u32 *)(self + 4) = func_003894A0(*(u32 *)(vars + 0x18), *(u32 *)(vars + 0x14), ratio);

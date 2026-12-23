@@ -1,15 +1,18 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* declared by functions of L39_00695FC0.c, which this file was cut from */
 typedef struct S_00695FC0_T { s32 f0; u8 pad[0x30]; u8 f34; } S_00695FC0_T;
 typedef struct S_00695FC0_G { u8 pad[0x38]; S_00695FC0_T *f38; } S_00695FC0_G;
-extern S_00695FC0_G *D_L39_0024D760;
+extern S_00695FC0_G *mp_lobby_context;
 
 /* localdecomp:start func_L39_00696010 */
 /*
- * Refreshes the clan list of the CLAN screen (screen 8, vtable D_L39_0047CC68): when the lobby
+ * Refreshes the clan list of the CLAN screen (screen 8, vtable `mp_clan_join_screen_vtable`): when the lobby
  * data's change counter moved, copies up to the visible number of clan names (text 0x101D for a
- * blank) into the list widget and places the separators (func_L39_0068A4A8).
+ * blank) into the list widget and places the separators (`mp_menu_row_bars_set`).
  */
 typedef struct S_00696010_E {
     u8 pad[0x1C];
@@ -58,12 +61,12 @@ typedef struct S_00696010_O {
     s32 invitation_count;
     s32 invitation_ids[64];
 } S_00696010_O;
-extern u8 D_L39_00247FC0[];
-extern void func_L39_006D1B40(S_00696010_T *);
-extern s32 func_00120884(u8 *);
-extern void func_L39_005958F8(u8 *, u8 *, s32);
-extern u8 *func_00381FF0(s32);
-extern void func_L39_0068A4A8(S_00696010_O *, s32, s32, s32, f32, f32, f32, f32);
+extern u8 mp_clan_join_empty_text[];
+extern void mp_clan_request_invitations(S_00696010_T *);
+extern s32 mp_strlen(u8 *);
+extern void text_from_utf8_n(u8 *, u8 *, s32);
+extern u8 *text_get(s32);
+extern void mp_menu_row_bars_set(S_00696010_O *, s32, s32, s32, f32, f32, f32, f32);
 
 static __inline__ void fill_00696010(S_00696010_O *menu, u8 **names)
 {
@@ -77,7 +80,7 @@ static __inline__ void fill_00696010(S_00696010_O *menu, u8 **names)
         np = names;
         q = bufs[0];
         do {
-            func_L39_005958F8(q, *np, func_00120884(*np));
+            text_from_utf8_n(q, *np, mp_strlen(*np));
             *np = q;
             j++;
             np++;
@@ -86,13 +89,13 @@ static __inline__ void fill_00696010(S_00696010_O *menu, u8 **names)
     }
 }
 
-/* Refreshes the invitation list of the CLAN screen (screen 8, vtable D_L39_0047CC68): requests
+/* Refreshes the invitation list of the CLAN screen (screen 8, vtable `mp_clan_join_screen_vtable`): requests
    invitations while the refresh flag (+0x2AC) is 1, and when the list changes copies up to 64
    clan names into the list widget (text 0x101D when there are none), keeps the highlight on the
    same invitation and lays out the row bars. */
-void func_L39_00696010(S_00696010_O *menu)
+void mp_clan_join_screen_update_invitations(S_00696010_O *menu)
 {
-    S_00696010_T *clan = (S_00696010_T *)D_L39_0024D760->f38;
+    S_00696010_T *clan = (S_00696010_T *)mp_lobby_context->f38;
     S_00696010_L *invitation_list = 0;
     s32 count;
     s32 row_count;
@@ -107,7 +110,7 @@ void func_L39_00696010(S_00696010_O *menu)
     }
     if (menu->refresh_pending == 1 && clan->f464 == 0) {
         menu->shown_change_count = clan->f46C;
-        func_L39_006D1B40(clan);
+        mp_clan_request_invitations(clan);
         menu->refresh_pending = 0;
     }
     if (invitation_list == 0 || clan->f46C == menu->shown_change_count) {
@@ -142,12 +145,12 @@ void func_L39_00696010(S_00696010_O *menu)
         if (row_count > 8) {
             row_count = 8;
         }
-        func_L39_0068A4A8(menu, 0, row_count, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
+        mp_menu_row_bars_set(menu, 0, row_count, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
     } else {
-        u8 *empty[2] = { D_L39_00247FC0, func_00381FF0(0x101D) };
+        u8 *empty[2] = { mp_clan_join_empty_text, text_get(0x101D) };
         menu->f118->f60->f6C(menu->f118, 2, empty);
         menu->f118->f60->f20(menu->f118, 2, 0);
-        func_L39_0068A4A8(menu, 0, 0, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
+        mp_menu_row_bars_set(menu, 0, 0, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
     }
 }
 /* localdecomp:end func_L39_00696010 */

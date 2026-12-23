@@ -1,7 +1,11 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_keyboard_set_title.h"
 
 /* declared by functions of L39_006AB098.c, which this file was cut from */
-extern void func_0011D534(void *, s32, s32);
+extern void mp_memset(void *, s32, s32);
 
 /* localdecomp:start func_L39_006AB6D0 */
 typedef struct KeyboardWidget KeyboardWidget;
@@ -21,7 +25,7 @@ typedef struct KeyboardHeadingData {
 /* from rac4-decomp's func_L00_0071AB38 */
 /* mp_keyboard_set_title: (screen) Call the heading's text setter. The caller passes the title
  * as a second argument absent from this definition. */
-void func_L39_006AB6D0(KeyboardHeadingData *screen) {
+void mp_keyboard_set_title(KeyboardHeadingData *screen) {
     KeyboardWidget *heading = screen->heading;
     heading->methods->setText(heading);
 }
@@ -30,22 +34,22 @@ void func_L39_006AB6D0(KeyboardHeadingData *screen) {
 /* localdecomp:start func_L39_006AB6F8 */
 /* mp_keyboard_watch_card: (screen, enabled) Choose whether loss of memory card readiness
  * cancels entry. */
-void func_L39_006AB6F8(void *screen, s8 enabled) {
+void mp_keyboard_watch_card(void *screen, s8 enabled) {
     *(s8 *)((u8 *)screen + 0x3BC) = enabled;
 }
 /* localdecomp:end func_L39_006AB6F8 */
 
 /* localdecomp:start func_L39_006AB700 */
-extern void *func_120D28(void *, const char *, s32);
-extern void func_L39_006AB8F8(void *);
+extern void *mp_strncpy(void *, const char *, s32);
+extern void mp_keyboard_refresh_text(void *);
 typedef struct KeyboardScreen { char pad[0x2C4]; char *output; u8 name[0xC8]; s32 length; } KeyboardScreen;
 /* mp_keyboard_bind: (screen, buffer) Keep the output buffer and copy its text into the editor.
  * Refresh the display and count the initial bytes. */
-void func_L39_006AB700(KeyboardScreen *screen, char *buffer) {
+void mp_keyboard_bind(KeyboardScreen *screen, char *buffer) {
     u8 *cursor;
     screen->output = buffer;
-    func_120D28(screen->name, buffer, 0xC8);
-    func_L39_006AB8F8(screen);
+    mp_strncpy(screen->name, buffer, 0xC8);
+    mp_keyboard_refresh_text(screen);
     screen->length = 0;
     cursor = screen->name;
     while (*cursor != 0) {
@@ -58,16 +62,16 @@ void func_L39_006AB700(KeyboardScreen *screen, char *buffer) {
 /* localdecomp:start func_L39_006AB778 */
 /* mp_keyboard_restrict_layout: (screen, restricted) Select the reduced keyboard layout on
  * entry. */
-void func_L39_006AB778(void *screen, s8 restricted) {
+void mp_keyboard_restrict_layout(void *screen, s8 restricted) {
     *(s8 *)((u8 *)screen + 0x2AB) = restricted;
 }
 /* localdecomp:end func_L39_006AB778 */
 
 /* localdecomp:start func_L39_006AB780 */
-extern void func_L39_006AB098(void *);
+extern void mp_keyboard_update_labels(void *);
 /* mp_keyboard_set_modifiers: (screen, shift, caps) Cycle the base page on a shift change. Caps
  * forces the displayed page to one. */
-void func_L39_006AB780(u8 *screen, s32 shift, s32 caps) {
+void mp_keyboard_set_modifiers(u8 *screen, s32 shift, s32 caps) {
     if (screen[0x2A9] != shift) {
         *(s32 *)(screen + 0x2AC) = (*(s32 *)(screen + 0x2AC) + 1) % *(s32 *)(screen + 0x2B4);
         screen[0x2A9] = shift;
@@ -78,16 +82,16 @@ void func_L39_006AB780(u8 *screen, s32 shift, s32 caps) {
     } else {
         *(s32 *)(screen + 0x2B0) = *(s32 *)(screen + 0x2AC);
     }
-    func_L39_006AB098(screen);
+    mp_keyboard_update_labels(screen);
 }
 /* localdecomp:end func_L39_006AB780 */
 
 /* localdecomp:start func_L39_006AB7E0 */
-extern void func_L39_006AB098(void *);
+extern void mp_keyboard_update_labels(void *);
 
 /* mp_keyboard_append: (screen, inputByte) Append one byte within the length limit. Suppress
  * leading and repeated spaces, then release one-shot shift. */
-void func_L39_006AB7E0(void *screen, s32 inputByte) {
+void mp_keyboard_append(void *screen, s32 inputByte) {
     u8 *text;
     s32 length;
     u8 code;
@@ -117,7 +121,7 @@ void func_L39_006AB7E0(void *screen, s32 inputByte) {
             }
             *(s32 *)((u8 *)screen + 0x2B0) = (*(u8 *)((u8 *)screen + 0x2A8) != 0) ? 1 : *(s32 *)((u8 *)screen + 0x2AC);
         }
-        func_L39_006AB098(screen);
+        mp_keyboard_update_labels(screen);
     }
 }
 /* localdecomp:end func_L39_006AB7E0 */
@@ -129,7 +133,7 @@ struct KeyboardScreen5 { char _p0[0x2c8]; u8 buf[0xC8]; s32 length; };
 /* from rac4-decomp's func_L00_007418C0 */
 /* mp_keyboard_delete: (screen) Remove the last character and its lead byte for a two-byte
  * glyph. The lead-byte test can read before a one-byte string. */
-void func_L39_006AB8A8(KeyboardScreen5 *screen) {
+void mp_keyboard_delete(KeyboardScreen5 *screen) {
     if (screen->length != 0) {
         u8 *text;
         text = screen->buf;
@@ -174,38 +178,38 @@ typedef struct {
     f32 w;
     f32 h;
 } KeyboardRECT;
-extern void func_0011D534(void *, s32, s32);
-extern s32 func_00120884(u8 *);
-extern void func_L01_00516AA0(s32, s32, s32);
-extern void func_L39_006ABA80(void *);
+extern void mp_memset(void *, s32, s32);
+extern s32 mp_strlen(u8 *);
+extern void gui_element_set_flags(s32, s32, s32);
+extern void mp_keyboard_update_caret(void *);
 extern f32 D_001DD300_sda;
 
 /* mp_keyboard_refresh_text: (page) Fit the end of the edit string into the field, update its
  * decoration and redraw the caret. */
-void func_L39_006AB8F8(void *page) {
+void mp_keyboard_refresh_text(void *page) {
     KeyboardScreen8 *screen = page;
     KeyboardRECT rect;
     u8 *visibleText;
     u8 *heading;
 
-    func_0011D534(&rect, 0, 0x10);
+    mp_memset(&rect, 0, 0x10);
     visibleText = screen->name;
     heading = (u8 *)screen->firstItem + 0x14;
     if (screen->caretId != -1) {
-        if (func_00120884(heading) != 0) {
-            func_L01_00516AA0(screen->caretId, 1, 1);
-            func_L01_00516AA0(screen->frameId, 1, 1);
-            func_L01_00516AA0(screen->borderId, 1, 1);
+        if (mp_strlen(heading) != 0) {
+            gui_element_set_flags(screen->caretId, 1, 1);
+            gui_element_set_flags(screen->frameId, 1, 1);
+            gui_element_set_flags(screen->borderId, 1, 1);
         } else {
-            func_L01_00516AA0(screen->caretId, 1, 0);
-            func_L01_00516AA0(screen->frameId, 1, 0);
-            func_L01_00516AA0(screen->borderId, 1, 0);
+            gui_element_set_flags(screen->caretId, 1, 0);
+            gui_element_set_flags(screen->frameId, 1, 0);
+            gui_element_set_flags(screen->borderId, 1, 0);
         }
     }
     screen->item1->methods->setEditText(screen->item1, screen->name);
     screen->firstItem->methods->setAlignment(screen->firstItem, 3, 3);
     if (screen->length > 0 && screen->item1->methods->measureText(screen->item1, &rect) != 0) {
-        while (rect.w > D_001DD300_sda && func_00120884(visibleText) != 0) {
+        while (rect.w > D_001DD300_sda && mp_strlen(visibleText) != 0) {
             if (*visibleText == 0x80) {
                 visibleText++;
             }
@@ -214,6 +218,6 @@ void func_L39_006AB8F8(void *page) {
             screen->item1->methods->measureText(screen->item1, &rect);
         }
     }
-    func_L39_006ABA80(screen);
+    mp_keyboard_update_caret(screen);
 }
 /* localdecomp:end func_L39_006AB8F8 */

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005B9F40 */
 extern u8 D_002413B0[] __attribute__((section(".sdata")));
@@ -31,36 +33,36 @@ void func_L39_005B9F40(int index)
 /* localdecomp:end func_L39_005B9F40 */
 
 /* localdecomp:start func_L39_005B9FD8 */
-typedef struct Moby_005B9FD8 {
+typedef struct DamageSourceMoby {
     u8 pad0[0xAA];
     s16 oClass;
     u8 padAC[0xB8 - 0xAC];
-    struct Moby_005B9FD8 *fB8;
-} Moby_005B9FD8;
+    struct DamageSourceMoby *fB8;
+} DamageSourceMoby;
 
-typedef struct P_005B9FD8 {
+typedef struct DamageSourcePlayerView {
     u8 pad0[0x450];
-    Moby_005B9FD8 *f450;
+    DamageSourceMoby *f450;
     u8 pad454[0x478 - 0x454];
     s32 f478;
-} P_005B9FD8;
+} DamageSourcePlayerView;
 
-typedef struct T_005B9FD8 {
+typedef struct DamageSourceWeaponRow {
     u8 pad0[4];
     s16 f4;
     u8 pad6[0x80 - 6];
-} T_005B9FD8;
+} DamageSourceWeaponRow;
 
-extern P_005B9FD8 *D_L39_0024CE20[] __attribute__((section(".sdata")));
-extern T_005B9FD8 D_L39_0049C890[];
+extern DamageSourcePlayerView *mp_player_objects[] __attribute__((section(".sdata")));
+extern DamageSourceWeaponRow mp_weapon_table[];
 
 /* Returns a small id for the weapon or source behind a moby: fixed values for some class ids,
    the value stored in a hero record that holds the moby, or the matching row of a 16-entry class
    table; 0xFF if none matches. */
-s32 func_L39_005B9FD8(Moby_005B9FD8 *moby) {
+s32 moby_damage_source_id_mp(DamageSourceMoby *moby) {
     s32 i;
     s32 j;
-    P_005B9FD8 *hero;
+    DamageSourcePlayerView *hero;
 
     switch (moby->oClass) {
     case 0x1095: return 1;
@@ -74,15 +76,15 @@ s32 func_L39_005B9FD8(Moby_005B9FD8 *moby) {
     case 0x10A4: return 7;
     }
     for (i = 0; i < 8; i++) {
-        hero = D_L39_0024CE20[i];
+        hero = mp_player_objects[i];
         if (hero != 0) {
             if (moby == hero->f450) return hero->f478;
             if (moby->fB8 != 0 && moby->fB8 == hero->f450) return hero->f478;
         }
     }
     for (j = 0; j < 16; j++) {
-        if (moby->oClass == D_L39_0049C890[j].f4) return j;
-        if (moby->fB8 != 0 && moby->fB8->oClass == D_L39_0049C890[j].f4) return j;
+        if (moby->oClass == mp_weapon_table[j].f4) return j;
+        if (moby->fB8 != 0 && moby->fB8->oClass == mp_weapon_table[j].f4) return j;
     }
     return 0xFF;
 }

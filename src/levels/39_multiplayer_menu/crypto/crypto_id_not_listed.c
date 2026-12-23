@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004E2398 */
 /* crypto_id_not_listed: Scan count entries of list for key. Return zero for a match and 1 if
  * absent. */
-s32 func_L39_004E2398(s32 key, s32 count, s32 *list) {
+s32 crypto_id_not_listed(s32 key, s32 count, s32 *list) {
     s32 i = 0;
     if (count > 0) {
         do {
@@ -17,7 +18,7 @@ s32 func_L39_004E2398(s32 key, s32 count, s32 *list) {
 /* localdecomp:start func_L39_004E23D8 */
 /* crypto_normalize_id: Return id with each nibble reduced to three bits and an empty top tag
  * replaced by 5. */
-s32 func_L39_004E23D8(s32 id) {
+s32 crypto_normalize_id(s32 id) {
     s32 i;
     s32 tag;
     s32 normalized = 0;

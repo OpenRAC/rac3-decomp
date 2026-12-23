@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L24_003A8668 (src/levels/24_insomniac_museum/L24_003A8668.c): 33 -> 40; 0.02 -> 0.0166667 */
 /* localdecomp:start func_L24_003A6A70 */
@@ -14,10 +16,10 @@ extern S_003A8668 D_L24_001E2200_003A6A70;
 extern void func_003BF6A8(void *, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E1D8(s32);
-extern u8 *func_L01_00460318(void *, void *, u32, s32, s32, s32, s32, s32);
-extern void func_L01_00443648(void *, void *, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *particle_spawn_smoke_puff(void *, void *, u32, s32, s32, s32, s32, s32);
+extern void ball_damage_pushed(void *, void *, s32, s32, s32, s32, f32, f32, f32);
 
-void func_L24_003A6A70(u8 *a0) {
+void exhibit_fighter_burst(u8 *a0) {
     vu0_v4 pos;
     vu0_v4 vel;
     s32 i;
@@ -48,8 +50,8 @@ void func_L24_003A6A70(u8 *a0) {
         life = func_0037E1D8(10) + 30;
         size = func_0037E1D8(50) + 50;
         size2 = func_0037E1D8(50);
-        func_L01_00460318(&pos, &vel, col, 0, life, size, size2 + 250, i & 1);
+        particle_spawn_smoke_puff(&pos, &vel, col, 0, life, size, size2 + 250, i & 1);
     }
-    func_L01_00443648(a0, a0 + 0x10, 0x10000, 0, 1, 0, 2.0f, 10.0f, 1.0f);
+    ball_damage_pushed(a0, a0 + 0x10, 0x10000, 0, 1, 0, 2.0f, 10.0f, 1.0f);
 }
 /* localdecomp:end func_L24_003A6A70 */

@@ -1,26 +1,30 @@
 #include "common.h"
+#include "names/levels/data_14.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_14.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L14_0035D490 */
-extern u8 D_L14_001D66B0;
-extern s32 D_L14_001D67B8;
-extern s32 func_L01_00447490(void *, s32, s32);
-extern s32 func_003A52A0(s32, s32, void *);
+extern u8 zero_vector;
+extern s32 koros_breakables_broken_count;
+extern s32 damage_queue_get(void *, s32, s32);
+extern s32 moby_play_sound(s32, s32, void *);
 extern void func_L01_00451FE0(void *, s32, u8 *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
 extern void func_L01_00451E78(void *, s32, f32);
-extern void func_L01_00459C50(s32);
-extern void func_003C2880(void *);
+extern void skill_point_award(s32);
+extern void moby_remove(void *);
 /* Update of a breakable object: once hit it throws its debris, plays its class sound, counts
    towards skill point 0x11 (100 destroyed), drops bolts and removes itself. */
-void func_L14_0035D490(void *moby) {
-    if (func_L01_00447490(moby, -1, 0) != 0) {
-        func_L01_00451FE0(moby, 0x7FFF, &D_L14_001D66B0, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
-        func_003A52A0(0, 0, moby);
-        D_L14_001D67B8 = D_L14_001D67B8 + 1;
-        if (D_L14_001D67B8 >= 100) {
-            func_L01_00459C50(0x11);
+void koros_skill_breakable_update_a(void *moby) {
+    if (damage_queue_get(moby, -1, 0) != 0) {
+        func_L01_00451FE0(moby, 0x7FFF, &zero_vector, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
+        moby_play_sound(0, 0, moby);
+        koros_breakables_broken_count = koros_breakables_broken_count + 1;
+        if (koros_breakables_broken_count >= 100) {
+            skill_point_award(0x11);
         }
         func_L01_00451E78(moby, 1, 0.0f);
-        func_003C2880(moby);
+        moby_remove(moby);
     }
 }
 /* localdecomp:end func_L14_0035D490 */

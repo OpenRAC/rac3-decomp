@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003D8E60 (src/levels/shared/L01_003D8DA0.c) */
 /* localdecomp:start func_L01_003D72E0 */
@@ -23,7 +24,7 @@ extern u8 *func_L01_00472438_003D72E0(void *, void *, s32, s32, s32, s32, f32, f
 extern void func_L01_003D7220_003D72E0(void *);
 extern void func_L01_003D7100_003D72E0(void *);
 
-void func_L01_003D72E0(void *pos, void *vel, s32 a2, s32 a3, s32 a4, s32 count, s32 size, s32 a7, f32 height, f32 r, f32 f) {
+void fire_burst_spawn(void *pos, void *vel, s32 a2, s32 a3, s32 a4, s32 count, s32 size, s32 a7, f32 height, f32 r, f32 f) {
     vu0_v4 sphere;
     vu0_v4 p;
     vu0_v4 v;

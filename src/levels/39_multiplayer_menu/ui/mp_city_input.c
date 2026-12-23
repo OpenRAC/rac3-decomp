@@ -1,12 +1,17 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_city_input.h"
 
 /* declared by functions of L39_006BA5C0.c, which this file was cut from */
-void func_L39_006CC158(void *, s32);
+void mp_game_settings_dispose(void *, s32);
 
 /* declared by functions of L39_006BBB38.c, which this file was cut from */
-extern u8 *D_L39_0024D760;
-void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
-void func_L39_0068B2F8(void *, s32, s32);
+extern u8 *mp_lobby_context;
+void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
+void mp_menu_select_item(void *, s32, s32);
 
 /* localdecomp:start func_L39_006BBD80 */
 /* the widgets' virtual methods, by the offset of their slot in the vtable */
@@ -61,63 +66,63 @@ __asm__(".extern D_L39_00249430, 4");
 __asm__(".extern D_L39_00249448, 4");
 __asm__(".extern D_L39_0024944C, 4");
 __asm__(".extern D_L39_00249450, 4");
-extern f32 D_L39_00249414;
+extern f32 mp_city_button_arrow_offset;
 extern f32 D_L39_00249418;
-extern f32 D_L39_00249424;
-extern f32 D_L39_0024942C;
+extern f32 mp_city_row_highlight_width_scale;
+extern f32 mp_city_focus10_arrow_offset;
 extern f32 D_L39_00249430;
-extern f32 D_L39_00249448;
+extern f32 mp_city_focus7_9_arrow_offset;
 extern f32 D_L39_0024944C;
-extern f32 D_L39_00249450;
+extern f32 mp_city_focus8_arrow_offset;
 __asm__(".extern D_L39_0024D760, 16");
-extern u8 *D_L39_0024D760;
-extern s32 *D_L39_00247914;
-extern s32 D_L39_0024D158;
-extern u32 D_L39_0024D15C[] __attribute__((section(".sdata")));
-extern u8 D_001A5CD0[];
-extern char D_L39_00249468[];
-extern char D_L39_002494C8[];
-extern char D_L39_002494D0[];
-extern char D_L39_002494D8[];
+extern u8 *mp_lobby_context;
+extern s32 *mp_menu_manager;
+extern s32 mp_keyboard_event_count;
+extern u32 mp_keyboard_events[] __attribute__((section(".sdata")));
+extern u8 mp_network_state[];
+extern char mp_city_empty_text[];
+extern char mp_city_title_format[];
+extern char mp_city_channel_title_format[];
+extern char mp_city_chat_line_format[];
 
-extern long func_0012DCB0(void);
+extern long timer_ticks(void);
 extern long func_00130760(long, long);
-extern void func_00195410(void);
-extern s32 func_00120048(char *, char *, ...);
-extern void *func_0011D534(void *, s32, s32);
-extern s32 func_001205B0(char *, char *);
-long func_L39_006BBBE0(void *);
-void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
-void func_L39_0068B2F8(void *, s32, s32);
-s32 func_L39_006BBC08(void *);
-void func_L39_006BDCF0(void *);
-void func_L39_006BDE00(void *);
-void func_L39_006BE260(void *);
-s32 func_L39_006DC3D0(void *, s32 *);
-s32 func_L39_006DBD58(void *, s32, void *, void *);
-void func_L39_006BD988(u8 *);
-void func_L39_00689BD8(void *, char *);
-s32 func_L39_006DB948(void *, s32, s32, s32, s32);
-void func_L39_006BD408(void *, s32);
-void func_L39_006BD788(void *);
-s32 func_L39_00688340(s32, s32, s32);
-s32 func_L39_0068AEF8(void *, s32);
-void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-void func_L39_006B5288(void *, s32, s32);
-u8 *func_L39_006DE380(void *, s32, s32);
-void func_L39_0069B960(void *, s32, s32, s32, s32);
-void func_L39_006A2138(void *, s32, s32);
-s32 func_L39_006877B0(void *, s32);
-s32 func_L39_00687450(void *, char *, char *, s32, s32, s32, s32);
-s32 func_L39_006DA090(void *, char *);
-void func_L39_0067F3B8(s32, char *);
-s32 func_L39_006BDAB8(u8 *, s32, s32, s32);
-s32 func_L39_006BDCC8(void);
+extern void mp_net_pump(void);
+extern s32 mp_sprintf(char *, char *, ...);
+extern void *mp_memset(void *, s32, s32);
+extern s32 mp_strcmp(char *, char *);
+long mp_city_is_active(void *);
+void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
+void mp_menu_select_item(void *, s32, s32);
+s32 mp_city_check_membership(void *);
+void mp_city_refresh_chat(void *);
+void mp_city_refresh_players(void *);
+void mp_city_refresh_games(void *);
+s32 mp_channel_join_game_chat(void *, s32 *);
+s32 mp_channel_neighbors(void *, s32, void *, void *);
+void mp_city_poll_channels(u8 *);
+void mp_menu_set_title(void *, char *);
+s32 mp_channel_auto_pick(void *, s32, s32, s32, s32);
+void mp_city_set_channel(void *, s32);
+void mp_city_reset_lists(void *);
+s32 level_sound_play_now(s32, s32, s32);
+s32 mp_menu_input(void *, s32);
+void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+void mp_player_details_select(void *, s32, s32);
+u8 *mp_news_world_security(void *, s32, s32);
+void mp_create_prepare(void *, s32, s32, s32, s32);
+void mp_find_game_select_filters(void *, s32, s32);
+s32 mp_menu_run_city_select(void *, s32);
+s32 mp_menu_text_input(void *, char *, char *, s32, s32, s32, s32);
+s32 mp_channel_send_chat(void *, char *);
+void mp_chat_text_add(s32, char *);
+s32 mp_city_choose_channel(u8 *, s32, s32, s32);
+s32 mp_city_reload_channel(void);
 
 /* mp_city_input: (page, event) Service the three live lists and channel changes. Route chat,
  * game selection, player details and the Create and Find commands. Return 1 for a handled
  * event, 0 otherwise. */
-s32 func_L39_006BBD80(u8 *page, s32 event) {
+s32 mp_city_input(u8 *page, s32 event) {
     CityScreen *screen = (CityScreen *)page;
     char text[0x20];
     char entry[0x40];
@@ -134,34 +139,34 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
 
     (*(VFF_006BBD80 *)(screen->items[11]->methods + 0x28))(screen->items[11], 0.885f, 0.173f);
     /* Wait for channel identification before polling the lists. */
-    if (!func_L39_006BBBE0(screen)) {
-        *(s32 *)((u8 *)D_L39_00247914 + 0x284) = 0x19;
+    if (!mp_city_is_active(screen)) {
+        *(s32 *)((u8 *)mp_menu_manager + 0x284) = 0x19;
         return 0;
     }
-    if (!func_L39_006BBC08(screen)) {
+    if (!mp_city_check_membership(screen)) {
         return 1;
     }
-    func_L39_006BDCF0(screen);
-    func_L39_006BDE00(screen);
-    func_L39_006BE260(screen);
+    mp_city_refresh_chat(screen);
+    mp_city_refresh_players(screen);
+    mp_city_refresh_games(screen);
 
     if (screen->channelType != 0) {
         if (screen->channelType != 1) {
             (*(VII_006BBD80 *)(screen->items[5]->methods + 0x20))(screen->items[5], 0, 0);
-            func_00120048(text, D_L39_002494C8, *(u8 **)(D_L39_0024D760 + 0x38) + 4);
+            mp_sprintf(text, mp_city_title_format, *(u8 **)(mp_lobby_context + 0x38) + 4);
         } else {
-            u8 *channels = *(u8 **)(D_L39_0024D760 + 0x4C);
+            u8 *channels = *(u8 **)(mp_lobby_context + 0x4C);
             (*(VII_006BBD80 *)(screen->items[5]->methods + 0x20))(screen->items[5], 3, 0);
-            screen->channelIndex = func_L39_006DBD58(channels, screen->worldId, &screen->hasPrevious, &screen->hasNext);
-            func_00120048(text, D_L39_002494D0, screen->title, screen->channelIndex + 1);
-            func_L39_006BD988(page);
+            screen->channelIndex = mp_channel_neighbors(channels, screen->worldId, &screen->hasPrevious, &screen->hasNext);
+            mp_sprintf(text, mp_city_channel_title_format, screen->title, screen->channelIndex + 1);
+            mp_city_poll_channels(page);
         }
         (*(VS_006BBD80 *)(screen->items[0]->methods + 0x24))(screen->items[0], text);
         (*(VI_006BBD80 *)(screen->items[0]->methods + 0x40))(screen->items[0], 2);
-        func_L39_00689BD8(screen, screen->title);
+        mp_menu_set_title(screen, screen->title);
     } else {
-        if (func_L39_006DC3D0(*(u8 **)(D_L39_0024D760 + 0x4C), &leaveStatus)) {
-            *(s32 *)((u8 *)D_L39_00247914 + 0x284) = 0x19;
+        if (mp_channel_join_game_chat(*(u8 **)(mp_lobby_context + 0x4C), &leaveStatus)) {
+            *(s32 *)((u8 *)mp_menu_manager + 0x284) = 0x19;
         }
         return 1;
     }
@@ -171,27 +176,27 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
         (*(VII_006BBD80 *)(screen->items[1]->methods + 0x1C))(screen->items[1], screen->hasPrevious != 0, 0);
         (*(VII_006BBD80 *)(screen->items[2]->methods + 0x1C))(screen->items[2], screen->hasNext != 0, 0);
         if (screen->hasPrevious != 0 && event == 0xB) {
-            u8 *browser = *(u8 **)(D_L39_0024D760 + 0x4C);
-            u8 *games = *(u8 **)(D_L39_0024D760 + 0x70);
+            u8 *browser = *(u8 **)(mp_lobby_context + 0x4C);
+            u8 *games = *(u8 **)(mp_lobby_context + 0x70);
             s32 ok = 1;
             s32 start;
 
             browser[0x168] = 0;
             games[0x10] = 0;
-            start = func_00130760(func_0012DCB0(), 0x24000);
+            start = func_00130760(timer_ticks(), 0x24000);
             while (browser[0x199] && games[0x1C] && browser[0x15D]) {
-                func_00195410();
-                if ((s32)func_00130760(func_0012DCB0(), 0x24000) - start >= 15001) {
+                mp_net_pump();
+                if ((s32)func_00130760(timer_ticks(), 0x24000) - start >= 15001) {
                     ok = 0;
                     goto end1;
                 }
             }
             end1:;
             if (ok) {
-                if (func_L39_006DB948(browser, screen->cityId, (s32)&channel, screen->channelIndex, 0)) {
-                    ((void (*)(void *, s32))func_L39_006BD408)(screen, channel);
-                    func_L39_006BD788(screen);
-                    *(s32 *)(D_001A5CD0 + 0x78) = channel;
+                if (mp_channel_auto_pick(browser, screen->cityId, (s32)&channel, screen->channelIndex, 0)) {
+                    ((void (*)(void *, s32))mp_city_set_channel)(screen, channel);
+                    mp_city_reset_lists(screen);
+                    *(s32 *)(mp_network_state + 0x78) = channel;
                 }
             }
             {
@@ -205,27 +210,27 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
             return 1;
         }
         if (screen->hasNext != 0 && event == 0xC) {
-            u8 *browser = *(u8 **)(D_L39_0024D760 + 0x4C);
-            u8 *games = *(u8 **)(D_L39_0024D760 + 0x70);
+            u8 *browser = *(u8 **)(mp_lobby_context + 0x4C);
+            u8 *games = *(u8 **)(mp_lobby_context + 0x70);
             s32 ok = 1;
             s32 start;
 
             browser[0x168] = 0;
             games[0x10] = 0;
-            start = func_00130760(func_0012DCB0(), 0x24000);
+            start = func_00130760(timer_ticks(), 0x24000);
             while (browser[0x199] && games[0x1C] && browser[0x15D]) {
-                func_00195410();
-                if ((s32)func_00130760(func_0012DCB0(), 0x24000) - start >= 15001) {
+                mp_net_pump();
+                if ((s32)func_00130760(timer_ticks(), 0x24000) - start >= 15001) {
                     ok = 0;
                     goto end2;
                 }
             }
             end2:;
             if (ok) {
-                if (func_L39_006DB948(browser, screen->cityId, (s32)&channel, screen->channelIndex, 1)) {
-                    ((void (*)(void *, s32))func_L39_006BD408)(screen, channel);
-                    func_L39_006BD788(screen);
-                    *(s32 *)(D_001A5CD0 + 0x78) = channel;
+                if (mp_channel_auto_pick(browser, screen->cityId, (s32)&channel, screen->channelIndex, 1)) {
+                    ((void (*)(void *, s32))mp_city_set_channel)(screen, channel);
+                    mp_city_reset_lists(screen);
+                    *(s32 *)(mp_network_state + 0x78) = channel;
                 }
             }
             {
@@ -247,19 +252,19 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
         state = screen->focus;
         if (state == 7) {
             if (screen->channelType != 2 && screen->channelType != 3) {
-                func_L39_0068B2F8(screen, 0, 0);
+                mp_menu_select_item(screen, 0, 0);
             } else {
-                func_L39_0068B2F8(screen, screen->selection, 0);
+                mp_menu_select_item(screen, screen->selection, 0);
             }
         } else if (state == 9) {
-            func_L39_0068B2F8(screen, screen->selection, 0);
+            mp_menu_select_item(screen, screen->selection, 0);
         } else if (state == 0) {
-            func_L39_0068B2F8(screen, 7, 0);
+            mp_menu_select_item(screen, 7, 0);
         } else if (state >= 4 && state <= 6) {
             screen->selection = state;
-            func_L39_0068B2F8(screen, 9, 0);
+            mp_menu_select_item(screen, 9, 0);
         }
-        func_L39_00688340(3, 0, 0);
+        level_sound_play_now(3, 0, 0);
         return 1;
     }
 
@@ -308,29 +313,29 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
     if (event == 5) {
         state = screen->focus;
         if (state == 10) {
-            func_L39_00688340(0x17, 0, 0);
+            level_sound_play_now(0x17, 0, 0);
             (*(VI_006BBD80 *)(screen->items[10]->methods + 0x80))(screen->items[10], 0);
             (*(VII_006BBD80 *)(screen->items[10]->methods + 0x20))(screen->items[10], 2, 0);
-            func_L39_0068B2F8(screen, 9, 0);
+            mp_menu_select_item(screen, 9, 0);
             return 1;
         }
         if (state == 8) {
-            func_L39_00688340(0x17, 0, 0);
+            level_sound_play_now(0x17, 0, 0);
             (*(VI_006BBD80 *)(screen->items[8]->methods + 0x80))(screen->items[8], 0);
             (*(VII_006BBD80 *)(screen->items[8]->methods + 0x20))(screen->items[8], 2, 0);
-            func_L39_0068B2F8(screen, 7, 0);
+            mp_menu_select_item(screen, 7, 0);
             return 1;
         }
         if (screen->channelType == 2 || screen->channelType == 3) {
-            if (*(u8 *)(*(u8 **)(D_L39_0024D760 + 0x38) + 0x34)) {
-                *(s32 *)((u8 *)D_L39_00247914 + 0x284) = 9;
+            if (*(u8 *)(*(u8 **)(mp_lobby_context + 0x38) + 0x34)) {
+                *(s32 *)((u8 *)mp_menu_manager + 0x284) = 9;
             } else {
-                *(s32 *)((u8 *)D_L39_00247914 + 0x284) = 6;
+                *(s32 *)((u8 *)mp_menu_manager + 0x284) = 6;
             }
         } else {
-            func_L39_00688340(0x17, 0, 0);
-            if (func_L39_006DC3D0(*(u8 **)(D_L39_0024D760 + 0x4C), &changeStatus)) {
-                *(s32 *)((u8 *)D_L39_00247914 + 0x284) = 0x19;
+            level_sound_play_now(0x17, 0, 0);
+            if (mp_channel_join_game_chat(*(u8 **)(mp_lobby_context + 0x4C), &changeStatus)) {
+                *(s32 *)((u8 *)mp_menu_manager + 0x284) = 0x19;
             }
             return 1;
         }
@@ -338,20 +343,20 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
     if (event == 7) {
         state = screen->focus;
         if (state == 9 && screen->count > 0) {
-            func_L39_00688340(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             (*(VI_006BBD80 *)(screen->items[10]->methods + 0x80))(screen->items[10], 1);
             (*(VII_006BBD80 *)(screen->items[10]->methods + 0x20))(screen->items[10], 3, 0);
-            func_L39_0068B2F8(screen, 10, 0);
+            mp_menu_select_item(screen, 10, 0);
             (*(VI_006BBD80 *)(screen->items[10]->methods + 0x84))(screen->items[10], 1);
             (*(VI_006BBD80 *)(screen->items[10]->methods + 0x88))(screen->items[10], 0);
             return 1;
         }
         if (state == 7 && screen->gameCount > 0) {
-            func_L39_00688340(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             (*(VI_006BBD80 *)(screen->items[8]->methods + 0x80))(screen->items[8], 1);
             (*(VII_006BBD80 *)(screen->items[8]->methods + 0x20))(screen->items[8], 3, 0);
             (*(VI_006BBD80 *)(screen->items[10]->methods + 0x84))(screen->items[10], 1);
-            func_L39_0068B2F8(screen, 8, 0);
+            mp_menu_select_item(screen, 8, 0);
             (*(VI_006BBD80 *)(screen->items[8]->methods + 0x88))(screen->items[8], 0);
             return 1;
         }
@@ -359,40 +364,40 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
     if (event == 1) {
         state = screen->focus;
         if (state == 7) {
-            func_L39_00688340(3, 0, 0);
-            func_L39_0068B2F8(screen, 9, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item(screen, 9, 0);
             return 1;
         }
         if (state == 0) {
-            func_L39_00688340(3, 0, 0);
-            func_L39_0068B2F8(screen, 6, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item(screen, 6, 0);
             return 1;
         }
         if (state == 4) {
-            func_L39_00688340(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             if (screen->channelType != 2 && screen->channelType != 3) {
-                func_L39_0068B2F8(screen, 0, 0);
+                mp_menu_select_item(screen, 0, 0);
             } else {
-                func_L39_0068B2F8(screen, 6, 0);
+                mp_menu_select_item(screen, 6, 0);
             }
             return 1;
         }
         if (state == 9) {
-            func_L39_00688340(3, 0, 0);
-            func_L39_0068B2F8(screen, 7, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item(screen, 7, 0);
             return 1;
         }
         if (state == 5) {
-            func_L39_00688340(3, 0, 0);
-            func_L39_0068B2F8(screen, 4, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item(screen, 4, 0);
             return 1;
         }
         if (state == 6) {
-            func_L39_00688340(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             if (screen->channelType != 1) {
-                func_L39_0068B2F8(screen, 4, 0);
+                mp_menu_select_item(screen, 4, 0);
             } else {
-                func_L39_0068B2F8(screen, 5, 0);
+                mp_menu_select_item(screen, 5, 0);
             }
             return 1;
         }
@@ -400,51 +405,51 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
     if (event == 2) {
         state = screen->focus;
         if (state == 7) {
-            func_L39_00688340(3, 0, 0);
-            func_L39_0068B2F8(screen, 9, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item(screen, 9, 0);
             return 1;
         }
         if (state == 9) {
-            func_L39_00688340(3, 0, 0);
-            func_L39_0068B2F8(screen, 7, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item(screen, 7, 0);
             return 1;
         }
         if (state == 6) {
-            func_L39_00688340(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             if (screen->channelType != 2 && screen->channelType != 3) {
-                func_L39_0068B2F8(screen, 0, 0);
+                mp_menu_select_item(screen, 0, 0);
             } else {
-                func_L39_0068B2F8(screen, 4, 0);
+                mp_menu_select_item(screen, 4, 0);
             }
             return 1;
         }
         if (state == 0) {
-            func_L39_00688340(3, 0, 0);
-            func_L39_0068B2F8(screen, 4, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item(screen, 4, 0);
             return 1;
         }
         if (state == 4) {
-            func_L39_00688340(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             if (screen->channelType != 1) {
-                func_L39_0068B2F8(screen, 6, 0);
+                mp_menu_select_item(screen, 6, 0);
             } else {
-                func_L39_0068B2F8(screen, 5, 0);
+                mp_menu_select_item(screen, 5, 0);
             }
             return 1;
         }
         if (state == 5) {
-            func_L39_00688340(3, 0, 0);
-            func_L39_0068B2F8(screen, 6, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item(screen, 6, 0);
             return 1;
         }
     }
 
-    if (D_L39_0024D158 != 0) {
+    if (mp_keyboard_event_count != 0) {
         s32 ok = 1;
         s32 i;
 
-        for (i = 0; ok && i < D_L39_0024D158; i++) {
-            switch (D_L39_0024D15C[i]) {
+        for (i = 0; ok && i < mp_keyboard_event_count; i++) {
+            switch (mp_keyboard_events[i]) {
             case '/':
             case '\\':
             case '`':
@@ -465,24 +470,24 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
             (*(VI_006BBD80 *)(screen->items[3]->methods + 0x14))(screen->items[3], 7);
         } else if (state == 10) {
             s32 selection;
-            func_L39_00688340(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             selection = (*(GET_006BBD80 *)(screen->items[10]->methods + 0x8C))(screen->items[10]);
             if (selection >= 0 && selection < screen->count && screen->ids[selection] != -1) {
-                func_L39_006B5288(*(void **)((u8 *)D_L39_00247914 + 0xD0), screen->ids[selection], 1);
-                *(s32 *)((u8 *)D_L39_00247914 + 0x284) = 0x1B;
+                mp_player_details_select(*(void **)((u8 *)mp_menu_manager + 0xD0), screen->ids[selection], 1);
+                *(s32 *)((u8 *)mp_menu_manager + 0x284) = 0x1B;
             }
             return 1;
         } else if (state == 8) {
             s32 selection;
-            func_L39_00688340(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             selection = (*(GET_006BBD80 *)(screen->items[8]->methods + 0x8C))(screen->items[8]);
             if (selection >= 0) {
                 if (screen->games[selection] != 0) {
                     s32 worldId = *(s32 *)(screen->games[selection] + 0x1C);
                     if (worldId >= 0) {
-                        s32 currentChannel = **(s32 **)(D_L39_0024D760 + 0x4C);
+                        s32 currentChannel = **(s32 **)(mp_lobby_context + 0x4C);
                         s32 team = 0;
-                        u8 *invite = func_L39_006DE380(*(void **)(D_L39_0024D760 + 0x54), 0, worldId);
+                        u8 *invite = mp_news_world_security(*(void **)(mp_lobby_context + 0x54), 0, worldId);
                         u8 *context;
                         u8 *info;
                         s32 gameField;
@@ -490,7 +495,7 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
                             team = *(s32 *)(invite + 0x24);
                         }
                         gameField = *(s32 *)(screen->games[selection] + 0x48);
-                        context = (u8 *)D_L39_00247914;
+                        context = (u8 *)mp_menu_manager;
                         info = *(u8 **)(context + 0xA4);
                         *(s32 *)(info + 0x2A8) = worldId;
                         *(s32 *)(info + 0x2AC) = team;
@@ -503,44 +508,44 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
             return 1;
         } else if (state == 6) {
             void *menu;
-            func_L39_00688340(4, 0, 0);
-            menu = *(void **)((u8 *)D_L39_00247914 + 0x94);
+            level_sound_play_now(4, 0, 0);
+            menu = *(void **)((u8 *)mp_menu_manager + 0x94);
             if (screen->channelType == 1) {
-                func_L39_0069B960(menu, 1, -1, -1, -1);
+                mp_create_prepare(menu, 1, -1, -1, -1);
             } else if (screen->channelType == 2) {
-                func_L39_0069B960(menu, 2, -1, -1, -1);
+                mp_create_prepare(menu, 2, -1, -1, -1);
             } else if (screen->channelType == 3) {
-                func_L39_0069B960(menu, 3, screen->clanId, screen->opponentId, screen->challengeId);
+                mp_create_prepare(menu, 3, screen->clanId, screen->opponentId, screen->challengeId);
             }
-            *(s32 *)((u8 *)D_L39_00247914 + 0x284) = 0xC;
+            *(s32 *)((u8 *)mp_menu_manager + 0x284) = 0xC;
             return 1;
         } else if (state == 5) {
             void *menu;
-            func_L39_00688340(4, 0, 0);
-            menu = *(void **)((u8 *)D_L39_00247914 + 0xA0);
+            level_sound_play_now(4, 0, 0);
+            menu = *(void **)((u8 *)mp_menu_manager + 0xA0);
             if (screen->channelType == 1) {
-                func_L39_006A2138(menu, 1, screen->cityId);
+                mp_find_game_select_filters(menu, 1, screen->cityId);
             } else if (screen->channelType == 2 || screen->channelType == 3) {
-                func_L39_006A2138(menu, 2, **(s32 **)(D_L39_0024D760 + 0x38));
+                mp_find_game_select_filters(menu, 2, **(s32 **)(mp_lobby_context + 0x38));
             }
-            *(s32 *)((u8 *)D_L39_00247914 + 0x284) = 0xF;
+            *(s32 *)((u8 *)mp_menu_manager + 0x284) = 0xF;
             return 1;
         } else if (state == 0) {
             s32 mode;
-            func_L39_00688340(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             mode = screen->channelType;
             if (mode == 1) {
-                s32 room = func_L39_006877B0(D_L39_00247914, 1);
+                s32 room = mp_menu_run_city_select(mp_menu_manager, 1);
                 if (room >= 0x28 && room < 0x64) {
-                    u8 *context = D_001A5CD0;
+                    u8 *context = mp_network_state;
                     if (room != *(s32 *)(context + 0x7C)) {
                         s32 ok;
                         newChannel = -1;
-                        ok = func_L39_006BDAB8(page, (s32)D_L39_00249468, (s32)&newChannel, room);
-                        if (ok == 1 && ((s32 (*)(void *, s32))func_L39_006BDCC8)(screen, newChannel) == 1) {
+                        ok = mp_city_choose_channel(page, (s32)mp_city_empty_text, (s32)&newChannel, room);
+                        if (ok == 1 && ((s32 (*)(void *, s32))mp_city_reload_channel)(screen, newChannel) == 1) {
                             *(s32 *)(context + 0x7C) = room;
-                            ((void (*)(void *, s32))func_L39_006BD408)(screen, newChannel);
-                            func_L39_006BD788(screen);
+                            ((void (*)(void *, s32))mp_city_set_channel)(screen, newChannel);
+                            mp_city_reset_lists(screen);
                         }
                     }
                 }
@@ -549,8 +554,8 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
         } else if (state == 4) {
             u8 *context;
             s32 ok;
-            func_L39_00688340(4, 0, 0);
-            context = D_001A5CD0;
+            level_sound_play_now(4, 0, 0);
+            context = mp_network_state;
             ok = 1;
             if ((f32)*(s32 *)(context + 0x2E0) > 50.0f) {
                 switch (*(s32 *)(context + 0x2DC)) {
@@ -565,20 +570,20 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
                 s32 length = 0;
                 s32 i;
 
-                func_0011D534(entry, 0, 0x40);
-                for (i = 0; i < D_L39_0024D158; i++) {
-                    u32 character = D_L39_0024D15C[i];
+                mp_memset(entry, 0, 0x40);
+                for (i = 0; i < mp_keyboard_event_count; i++) {
+                    u32 character = mp_keyboard_events[i];
                     if (character != 8 && character != 0x1B && character != 9 && character != 10 && !(character & 0x80000000)
                         && (character >= 0x20 && character <= 0x100)) {
-                        entry[length++] = D_L39_0024D15C[i];
+                        entry[length++] = mp_keyboard_events[i];
                     }
                 }
                 entry[length] = 0;
-                func_L39_00687450(D_L39_00247914, D_L39_00249468, entry, 0, 0x3E, 0, 0);
-                if (func_001205B0(entry, D_L39_00249468)) {
-                    func_00120048(message, D_L39_002494D8, *(u8 **)(D_L39_0024D760 + 0x30) + 4, entry);
-                    if (func_L39_006DA090(*(u8 **)(D_L39_0024D760 + 0x4C), entry)) {
-                        func_L39_0067F3B8(0, message);
+                mp_menu_text_input(mp_menu_manager, mp_city_empty_text, entry, 0, 0x3E, 0, 0);
+                if (mp_strcmp(entry, mp_city_empty_text)) {
+                    mp_sprintf(message, mp_city_chat_line_format, *(u8 **)(mp_lobby_context + 0x30) + 4, entry);
+                    if (mp_channel_send_chat(*(u8 **)(mp_lobby_context + 0x4C), entry)) {
+                        mp_chat_text_add(0, message);
                     }
                 }
                 return 1;
@@ -586,7 +591,7 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
         }
     }
 
-    if (func_L39_0068AEF8(screen, event) == 1) {
+    if (mp_menu_input(screen, event) == 1) {
         return 1;
     }
 
@@ -600,13 +605,13 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
         (*(VPP_006BBD80 *)(screen->items[state]->methods + 0x9C))(screen->items[state], &x, &y);
         (*(VPP_006BBD80 *)(screen->items[screen->focus]->methods + 0xA0))(screen->items[screen->focus], &width, &height);
         if (screen->focus == 8) {
-            layout = D_L39_00249450;
+            layout = mp_city_focus8_arrow_offset;
             y += -0.005f;
         } else {
-            layout = D_L39_0024942C;
+            layout = mp_city_focus10_arrow_offset;
             y += -0.001f;
         }
-        func_L39_00689F00(screen, 0, 3, 3, x + width * 0.5f, y, width * D_L39_00249424, height * 0.75f, layout, D_L39_00249430);
+        mp_menu_highlight_set(screen, 0, 3, 3, x + width * 0.5f, y, width * mp_city_row_highlight_width_scale, height * 0.75f, layout, D_L39_00249430);
         arrow = 3;
         selection = (*(GET_006BBD80 *)(screen->items[screen->focus]->methods + 0x8C))(screen->items[screen->focus]);
         last = (*(GET_006BBD80 *)(screen->items[screen->focus]->methods + 0x78))(screen->items[screen->focus]) - 1;
@@ -618,12 +623,12 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
         } else if (selection == (*(GET_006BBD80 *)(screen->items[screen->focus]->methods + 0x78))(screen->items[screen->focus]) - 1) {
             arrow = 1;
         }
-        func_L39_0068A2D0(screen, arrow, 3, 3, x + width * 0.5f + 0.001f, y);
+        mp_menu_highlight_move(screen, arrow, 3, 3, x + width * 0.5f + 0.001f, y);
     } else if (state == 7 || state == 9) {
         (*(VPP_006BBD80 *)(screen->items[state]->methods + 0x30))(screen->items[state], &x, &y);
         (*(VPP_006BBD80 *)(screen->items[screen->focus]->methods + 0x34))(screen->items[screen->focus], &width, &height);
-        func_L39_00689F00(screen, 0, 3, 3, x, y, width, height, D_L39_00249448, D_L39_0024944C);
-        func_L39_0068A2D0(screen, 0, 1, 3, x + -0.005f, y);
+        mp_menu_highlight_set(screen, 0, 3, 3, x, y, width, height, mp_city_focus7_9_arrow_offset, D_L39_0024944C);
+        mp_menu_highlight_move(screen, 0, 1, 3, x + -0.005f, y);
     } else {
         s32 arrow;
         switch (state) {
@@ -642,8 +647,8 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
         }
         (*(VPP_006BBD80 *)(screen->items[state]->methods + 0x30))(screen->items[state], &x, &y);
         (*(VPP_006BBD80 *)(screen->items[screen->focus]->methods + 0x34))(screen->items[screen->focus], &width, &height);
-        func_L39_00689F00(screen, 0, 3, 3, x, y, width, height * 1.15f, D_L39_00249414, D_L39_00249418);
-        func_L39_0068A2D0(screen, arrow, 3, 3, x, y);
+        mp_menu_highlight_set(screen, 0, 3, 3, x, y, width, height * 1.15f, mp_city_button_arrow_offset, D_L39_00249418);
+        mp_menu_highlight_move(screen, arrow, 3, 3, x, y);
     }
     (*(VFF_006BBD80 *)(screen->items[3]->methods + 0x28))(screen->items[3], 0.31f, 0.44f);
     (*(VFF_006BBD80 *)(screen->items[3]->methods + 0x38))(screen->items[3], 0.4f, 0.44f);
@@ -655,10 +660,10 @@ s32 func_L39_006BBD80(u8 *page, s32 event) {
 /* localdecomp:end func_L39_006BBD80 */
 
 /* localdecomp:start func_L39_006BD290 */
-void func_L39_006CC120(void *);
-void func_L39_006CC648(void *, s32);
-s32 func_L39_006CC350(void *, s32);
-void func_L39_0068B058(void *);
+void mp_game_settings_create(void *);
+void mp_game_settings_unpack_listing(void *, s32);
+s32 mp_game_settings_get(void *, s32);
+void mp_menu_update(void *);
 
 typedef struct CityGamesData {
     u8 pad0[0x130];
@@ -671,7 +676,7 @@ typedef struct CityGamesData {
 
 /* mp_city_draw_skill: (screenPtr) Read option 3 of each visible game and show the matching
  * number of icons in its four-cell row. */
-void func_L39_006BD290(u8 *screenPtr) {
+void mp_city_draw_skill(u8 *screenPtr) {
     CityGamesData *screen = (CityGamesData *)screenPtr;
     u8 settings[0x1E0];
     s32 i;
@@ -684,7 +689,7 @@ void func_L39_006BD290(u8 *screenPtr) {
     u8 **row;
     u8 **icons;
 
-    func_L39_006CC120(settings);
+    mp_game_settings_create(settings);
     item = screen->list;
     firstVisible = (*(s32 (**)(void *))(*(u8 **)(item + 0x60) + 0xEC))(item);
     for (i = 0; i < 4; i++) {
@@ -695,8 +700,8 @@ void func_L39_006BD290(u8 *screenPtr) {
             if (record == 0) {
                 skill = 0;
             } else {
-                func_L39_006CC648(settings, record);
-                skill = func_L39_006CC350(settings, 3);
+                mp_game_settings_unpack_listing(settings, record);
+                skill = mp_game_settings_get(settings, 3);
                 if (skill >= 9) {
                     skill -= 8;
                 }
@@ -718,8 +723,8 @@ void func_L39_006BD290(u8 *screenPtr) {
             row++;
         }
     }
-    func_L39_0068B058(screenPtr);
-    func_L39_006CC158(settings, 2);
+    mp_menu_update(screenPtr);
+    mp_game_settings_dispose(settings, 2);
 }
 /* localdecomp:end func_L39_006BD290 */
 
@@ -759,31 +764,31 @@ typedef struct {
 } CityCitiesData;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern u8 *D_L39_0024D760;
-extern u8 D_001A5CD0[];
-extern CityCitiesData *D_001E2050_sda;
-extern char D_L39_002493B0[];
-extern char D_L39_002493B8[];
-extern char D_L39_002494E0[];
-extern u8 *func_L39_006DB750(s32 *, s32);
-extern s32 func_001200E0(void *, char *, ...);
-extern long func_0012DCB0(void);
+extern u8 *mp_lobby_context;
+extern u8 mp_network_state[];
+extern CityCitiesData *mp_lobby_context_sda;
+extern char mp_city_id_format[];
+extern char mp_city_id_pair_format[];
+extern char mp_city_versus_title_format[];
+extern u8 *mp_channel_get_info(s32 *, s32);
+extern s32 mp_sscanf(void *, char *, ...);
+extern long timer_ticks(void);
 extern long func_00130760(long, long);
-extern void func_00195410(void);
-extern s32 func_L39_006D7018(void *);
-extern void func_L39_006D8B88(void *);
-extern void *func_00120D28(void *, void *, s32);
-extern s32 func_L39_006CEA18(void *, s32);
-extern s32 func_L39_006D2F18(void *, s32 *, s32 *);
-extern u8 *func_L39_006D31B8(void *, s32, s32);
-extern s32 func_00120884(char *);
-extern void func_L39_005958F8(char *, char *, s32);
-extern s32 func_0011FFA8(char *, s32, const char *, ...);
-extern s32 func_00381FF0(s32);
+extern void mp_net_pump(void);
+extern s32 mp_cities_request(void *);
+extern void mp_lobby_update(void *);
+extern void *mp_strncpy(void *, void *, s32);
+extern s32 mp_clan_refresh(void *, s32);
+extern s32 mp_clan_get_opponent(void *, s32 *, s32 *);
+extern u8 *mp_clan_find_by_id(void *, s32, s32);
+extern s32 mp_strlen(char *);
+extern void text_from_utf8_n(char *, char *, s32);
+extern s32 mp_snprintf(char *, s32, const char *, ...);
+extern s32 text_get(s32);
 
 /* mp_city_set_channel: (page, worldId) Decode the CY, CR or CC prefix in the channel name.
  * Resolve the city or clan title and save the channel type. */
-void func_L39_006BD408(void *page, s32 worldId) {
+void mp_city_set_channel(void *page, s32 worldId) {
     CityScreen4 *screen = (CityScreen4 *)page;
     char clanName[0x40];
     s32 firstId;
@@ -795,10 +800,10 @@ void func_L39_006BD408(void *page, s32 worldId) {
     s32 kind;
 
     screen->worldId = worldId;
-    if (*(s32 *)(D_001A5CD0 + 0x2DC) != 0) {
+    if (*(s32 *)(mp_network_state + 0x2DC) != 0) {
         return;
     }
-    channel = func_L39_006DB750(*(s32 **)(D_L39_0024D760 + 0x4C), worldId);
+    channel = mp_channel_get_info(*(s32 **)(mp_lobby_context + 0x4C), worldId);
     screen->title[0] = 0;
     screen->channelType = 0;
     if (channel == 0) {
@@ -812,37 +817,37 @@ void func_L39_006BD408(void *page, s32 worldId) {
     if (prefix[0] == 'C') {
         if (prefix[1] == 'Y') {
             kind = 1;
-            func_001200E0(channel + 0x1E, D_L39_002493B0, firstOut, secondOut);
+            mp_sscanf(channel + 0x1E, mp_city_id_format, firstOut, secondOut);
         } else if (prefix[1] == 'R') {
             kind = 4;
-            func_001200E0(channel + 0x1E, D_L39_002493B0, firstOut, secondOut);
+            mp_sscanf(channel + 0x1E, mp_city_id_format, firstOut, secondOut);
         } else if (prefix[1] == 'C') {
             kind = 2;
-            func_001200E0(channel + 0x1E, D_L39_002493B8, firstOut, secondOut);
+            mp_sscanf(channel + 0x1E, mp_city_id_pair_format, firstOut, secondOut);
         }
     } else if (prefix[0] == 'H') {
         kind = 6;
-        func_001200E0(channel + 0x1E, D_L39_002493B0, firstOut, secondOut);
+        mp_sscanf(channel + 0x1E, mp_city_id_format, firstOut, secondOut);
     }
     switch (kind) {
     case 1: {
-        CityPendingData *cities = D_001E2050_sda->cities;
+        CityPendingData *cities = mp_lobby_context_sda->cities;
         s32 id = firstId + 0x28;
         CityHeaderData *locations = cities->available ? &cities->locations : 0;
-        s32 start = func_00130760(func_0012DCB0(), 0x24000);
+        s32 start = func_00130760(timer_ticks(), 0x24000);
         s32 i;
         s32 count;
         s32 *location;
 
         while (locations == 0) {
-            func_L39_006D7018(cities);
+            mp_cities_request(cities);
             while (cities->pending != 0) {
-                func_00195410();
-                if ((s32)func_00130760(func_0012DCB0(), 0x24000) - start >= 0x3A99) {
+                mp_net_pump();
+                if ((s32)func_00130760(timer_ticks(), 0x24000) - start >= 0x3A99) {
                     return;
                 }
-                if (D_001E2050_sda != 0) {
-                    func_L39_006D8B88(D_001E2050_sda);
+                if (mp_lobby_context_sda != 0) {
+                    mp_lobby_update(mp_lobby_context_sda);
                 }
             }
             locations = cities->available ? &cities->locations : 0;
@@ -850,7 +855,7 @@ void func_L39_006BD408(void *page, s32 worldId) {
         for (i = 0; i < locations->count; i++) {
             location = locations->list[i];
             if (location[0x18 / 4] == id) {
-                func_00120D28(screen->title, (u8 *)location + 0x1C, 0x40);
+                mp_strncpy(screen->title, (u8 *)location + 0x1C, 0x40);
                 screen->cityId = id;
                 screen->channelType = 1;
                 screen->flag = 0;
@@ -860,38 +865,38 @@ void func_L39_006BD408(void *page, s32 worldId) {
         break;
     }
     case 2: {
-        CityIdData *clan = *(CityIdData **)(D_L39_0024D760 + 0x38);
+        CityIdData *clan = *(CityIdData **)(mp_lobby_context + 0x38);
         u8 *record;
 
-        if (func_L39_006CEA18(clan, 0) == 0) {
+        if (mp_clan_refresh(clan, 0) == 0) {
             return;
         }
         screen->clanId = clan->id;
-        if (func_L39_006D2F18(clan, &screen->opponentId, &screen->challengeId) != 0) {
-            record = func_L39_006D31B8(clan, screen->challengeId, screen->opponentId);
+        if (mp_clan_get_opponent(clan, &screen->opponentId, &screen->challengeId) != 0) {
+            record = mp_clan_find_by_id(clan, screen->challengeId, screen->opponentId);
             if (record != 0) {
-                func_L39_005958F8(clanName, (char *)record + 0x20, func_00120884((char *)record + 0x20));
-                func_0011FFA8(screen->title, 0x40, D_L39_002494E0, clan->name, clanName);
+                text_from_utf8_n(clanName, (char *)record + 0x20, mp_strlen((char *)record + 0x20));
+                mp_snprintf(screen->title, 0x40, mp_city_versus_title_format, clan->name, clanName);
             } else {
-                func_0011FFA8(screen->title, 0x40, clan->name);
+                mp_snprintf(screen->title, 0x40, clan->name);
             }
         } else {
-            func_0011FFA8(screen->title, 0x40, clan->name);
+            mp_snprintf(screen->title, 0x40, clan->name);
         }
         screen->flag = 0;
         screen->channelType = 3;
         break;
     }
     case 4: {
-        CityIdData *clan = *(CityIdData **)(D_L39_0024D760 + 0x38);
+        CityIdData *clan = *(CityIdData **)(mp_lobby_context + 0x38);
 
-        if (func_L39_006CEA18(clan, 0) == 0) {
+        if (mp_clan_refresh(clan, 0) == 0) {
             return;
         }
         if (clan->id == -1) {
             return;
         }
-        func_0011FFA8(screen->title, 0x40, (char *)func_00381FF0(0x14A0), clan->name);
+        mp_snprintf(screen->title, 0x40, (char *)text_get(0x14A0), clan->name);
         screen->channelType = 2;
         screen->flag = 0;
         break;
@@ -904,21 +909,21 @@ void func_L39_006BD408(void *page, s32 worldId) {
 __asm__(".extern D_L39_0024D760, 16");
 __asm__(".extern D_L39_0024D764, 16");
 __asm__(".extern D_L39_0024D76C, 16");
-extern u8 D_L39_0024D764;
-extern u8 *D_L39_0024D760;
-extern s32 D_L39_0024D76C;
-extern s32 D_001E2058_sda;
-extern s32 func_00381FF0(s32);
-extern void *func_0011D534(void *, s32, s32);
-void func_L39_006CC120(void *);
-void func_L39_006CC158(void *, s32);
-void func_L39_006CC8F0(void *, s32, s32, s32);
-s32 func_L39_006CC930(void *);
-void func_L39_00689BB0(void *, s32, s32);
+extern u8 mp_chat_text_enabled;
+extern u8 *mp_lobby_context;
+extern s32 mp_city_chat_pending;
+extern s32 mp_city_chat_count;
+extern s32 text_get(s32);
+extern void *mp_memset(void *, s32, s32);
+void mp_game_settings_create(void *);
+void mp_game_settings_dispose(void *, s32);
+void mp_game_settings_set_filter(void *, s32, s32, s32);
+s32 mp_game_settings_apply_filters(void *);
+void mp_menu_element_set_flags(void *, s32, s32);
 
 /* mp_city_reset_lists: (page) Replace stale lists with waiting text and submit new filters for
  * the active channel. */
-void func_L39_006BD788(void *page) {
+void mp_city_reset_lists(void *page) {
     u8 *screen = page;
     u8 filters[0x1E0];
     s32 playerText;
@@ -929,12 +934,12 @@ void func_L39_006BD788(void *page) {
     u8 *lobby;
     u8 enabled = 1;
 
-    playerText = func_00381FF0(0x1009);
+    playerText = text_get(0x1009);
     item = *(u8 **)(screen + 0x138);
     (*(void (**)(void *, s32, void *))(*(u8 **)(item + 0x60) + 0x6C))(item, 1, &playerText);
     item = *(u8 **)(screen + 0x138);
     (*(void (**)(void *, s32, s32))(*(u8 **)(item + 0x60) + 0x1C))(item, 2, 0);
-    gameText = func_00381FF0(0x1008);
+    gameText = text_get(0x1008);
     item = *(u8 **)(screen + 0x130);
     (*(void (**)(void *, f32))(*(u8 **)(item + 0x60) + 0xE4))(item, 1.0f);
     item = *(u8 **)(screen + 0x130);
@@ -945,16 +950,16 @@ void func_L39_006BD788(void *page) {
     (*(void (**)(void *))(*(u8 **)(item + 0x60) + 0x68))(item);
     item = *(u8 **)(screen + 0x11C);
     (*(void (**)(void *, s32, s32))(*(u8 **)(item + 0x60) + 0x1C))(item, 2, 0);
-    func_0011D534(screen + 0x8210, 0, 0x380);
-    lobby = D_L39_0024D760;
-    D_L39_0024D76C = 0;
+    mp_memset(screen + 0x8210, 0, 0x380);
+    lobby = mp_lobby_context;
+    mp_city_chat_pending = 0;
     channels = *(u8 **)(lobby + 0x4C);
     games = *(u8 **)(lobby + 0x70);
-    D_001E2058_sda = 0;
-    func_L39_006CC120(filters);
-    func_L39_006CC8F0(filters, 2, 2, *(s32 *)channels);
-    func_L39_006CC8F0(filters, 3, 0, 8);
-    func_L39_006CC930(filters);
+    mp_city_chat_count = 0;
+    mp_game_settings_create(filters);
+    mp_game_settings_set_filter(filters, 2, 2, *(s32 *)channels);
+    mp_game_settings_set_filter(filters, 3, 0, 8);
+    mp_game_settings_apply_filters(filters);
     channels[0x168] = enabled;
     *(s32 *)(channels + 0x16C) = 10000;
     games[0x10] = enabled;
@@ -969,8 +974,8 @@ void func_L39_006BD788(void *page) {
     (*(void (**)(void *, s32))(*(u8 **)(item + 0x60) + 0x84))(item, 1);
     item = *(u8 **)(screen + 0x11C);
     (*(void (**)(void *, s32, s32))(*(u8 **)(item + 0x60) + 0x1C))(item, 3, 0);
-    func_L39_00689BB0(screen, 0x40, 1);
-    D_L39_0024D764 = enabled;
-    func_L39_006CC158(filters, 2);
+    mp_menu_element_set_flags(screen, 0x40, 1);
+    mp_chat_text_enabled = enabled;
+    mp_game_settings_dispose(filters, 2);
 }
 /* localdecomp:end func_L39_006BD788 */

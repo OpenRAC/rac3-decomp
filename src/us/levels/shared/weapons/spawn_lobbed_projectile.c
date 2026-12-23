@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L05_0032AF58 */
 typedef int u128_0032B880 __attribute__((mode(TI)));
 
@@ -6,7 +7,7 @@ extern u8 *func_003BCFB0(s32, s32);
 extern f32 func_0037E250(f32, f32);
 extern void func_003C26C8(void *);
 
-u8 *func_L05_0032AF58(void *pos, void *vel, s32 col, f32 f) {
+u8 *spawn_lobbed_projectile(void *pos, void *vel, s32 col, f32 f) {
     u8 *obj;
     u8 *p;
 

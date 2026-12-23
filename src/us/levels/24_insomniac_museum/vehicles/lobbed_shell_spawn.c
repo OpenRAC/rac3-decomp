@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
 
 /* NTSC-U counterpart of func_L24_00351448 (src/levels/24_insomniac_museum/L24_0034F040.c): 0.0004 -> 0.000277778 */
 #include "vu0.h"
@@ -11,7 +12,7 @@ extern f32 func_00388A28(f32, f32);
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern s32 func_L24_003504C0(void *, void *, void *, f32, f32, f32, s32, s32, f32);
+extern s32 lobbed_shell_spawn_us(void *, void *, void *, f32, f32, f32, s32, s32, f32);
 typedef int u128_t __attribute__((mode(TI)));
 #include "vu0.h"
 #include "vu0.h"
@@ -30,7 +31,7 @@ extern f32 func_00388A28(f32, f32);
 extern f32 func_003887A0(void *);
 extern void func_0039FE80(s32, s32, void *);
 
-s32 func_L24_003504C0(void *a0, void *a1, void *a2, f32 f12, f32 f13, f32 f14, s32 a3, s32 a4, f32 f15) {
+s32 lobbed_shell_spawn_us(void *a0, void *a1, void *a2, f32 f12, f32 f13, f32 f14, s32 a3, s32 a4, f32 f15) {
     u8 *o = func_003BCFB0(0x15E2, 0x80);
     u8 *s;
     f32 *v = (f32 *)a2;

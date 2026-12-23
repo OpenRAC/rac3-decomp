@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L07_003DCAD8 */
 /* Fills the fixed parts of a ribbon quad packet: the four corner positions, their texture
    coordinates and two GS register words. */
-void func_L07_003DCAD8(u8 *packet)
+void ribbon_l07_quad_init(u8 *packet)
 {
     *(unsigned long *)(packet + 128) = 0xFF9000000260;
     *(unsigned long *)(packet + 112) = 0;

@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L40_003EEE80 (src/levels/shared/L40_003EEC40.c): the core globals at
- * their NTSC-U addresses and 10 in place of 8 for func_L40_003F11B8's last argument (60 Hz) */
+ * their NTSC-U addresses and 10 in place of 8 for `moby_anim_blend_if_changed`'s last argument (60 Hz) */
 /* localdecomp:start func_L40_003EE9D8 */
 typedef struct {
     u8 b[16];
@@ -12,53 +14,53 @@ typedef struct {
     s32 id;
     u8 pad0C[0x11C];
     s32 time;
-} G_003EE9D8;
+} MpNetworkState;
 typedef union {
     u8 b[8];
     u32 w[2];
-} Buf_003EE9D8;
+} HeroValueDecodeBuffer;
 
 
 
-extern G_003EE9D8 D_001A5E50;
-extern s32 D_001A5F78[];
+extern MpNetworkState mp_network_state_us;
+extern s32 net_time_us[];
 __asm__(".extern D_L40_00246F10, 4");
-extern f32 D_L40_00246F10;
+extern f32 squad_bot_hop_interval_us;
 __asm__(".extern D_L40_00246F14_003EE9D8, 4");
 extern f32 D_L40_00246F14_003EE9D8;
 __asm__(".extern D_L40_00246F84, 4");
 extern s32 D_L40_00246F84;
-extern s32 D_L40_002412AC;
-extern s32 D_L40_002498D0[2];
-extern u8 *D_L40_0025BB18[];
-extern u8 D_L40_003BFF60[];
+extern s32 frame_counter_l40_us;
+extern s32 squad_bot_claimed_uids_us[2];
+extern u8 *coll_hit_moby_l40_us[];
+extern u8 scramble_table_us[];
 
-extern u8 *func_L39_00669AC0(u8 *, void *);
-extern void func_L40_003F0680(u8 *, s32);
-extern u8 *func_L39_00619838(s32);
-extern s32 func_L40_0053B238(s32, s32);
-extern void func_L40_003ED4E0(u8 *, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L40_003F11B8(u8 *, s32, s32, s32);
-extern void func_L39_005F08F8(void *, s32);
+extern u8 *net_msg_recv_free(u8 *, void *);
+extern void squad_table_add_member(u8 *, s32);
+extern u8 *guber_find_player(s32);
+extern s32 target_registry_add(s32, s32);
+extern void squad_bot_set_team_colour(u8 *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_blend_if_changed(u8 *, s32, s32, s32);
+extern void moby_sounds_stop_mp(void *, s32);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
-extern void func_L40_003F08B0(u8 *);
+extern void squad_leader_release_followers(u8 *);
 extern f32 func_003887C8(void *, void *);
-extern s32 func_L40_0053C768(u8 *);
-extern u8 *func_L39_006699B0(void);
-extern s32 func_L39_00669978(s32, s32, s32, s32, u8 *);
-extern void func_L40_0053C7B8(u8 *, s32, s32);
-extern void func_L40_0053C788(u8 *, s32);
-extern s32 func_L39_006698E8(s32);
-extern void func_L40_003ED7C8(u8 *, s32, s32);
-extern void func_L40_003F1538(void *);
-extern void func_L40_003F1338(u8 *);
-extern void func_L40_003F10C0(u8 *);
-extern void func_L39_00669B68(s32);
-extern void func_L40_0053CE30(u8 *);
+extern s32 moby_guber_kind(u8 *);
+extern u8 *net_msg_alloc(void);
+extern s32 net_msg_header_us(s32, s32, s32, s32, u8 *);
+extern void moby_guber_give_away(u8 *, s32, s32);
+extern void moby_guber_take_ownership(u8 *, s32);
+extern s32 guber_find_unit(s32);
+extern void squad_bot_plan_hop(u8 *, s32, s32);
+extern void vec4_copy_discard(void *);
+extern void squad_leader_number_followers(u8 *);
+extern void squad_bot_die_effects(u8 *);
+extern void net_msg_send_destroy_us(s32);
+extern void moby_guber_destroy_us(u8 *);
 extern u8 *func_L01_0032FE90(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L40_003F0D20(u8 *, s32);
+extern void squad_leader_send_release(u8 *, s32);
 extern u8 *func_L40_0053BEB0(s32, void *, s32, s32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 
@@ -70,7 +72,7 @@ static inline u32 dec_003EE9D8(u8 *q) {
     if (*q == 0) {
         b = 0;
     } else {
-        Buf_003EE9D8 buf;
+        HeroValueDecodeBuffer buf;
         u8 *dp;
         u32 a;
         s32 k;
@@ -82,7 +84,7 @@ static inline u32 dec_003EE9D8(u8 *q) {
         m = n + 1;
         dp = buf.b;
         for (j = 0; j < 40; j += 5) {
-            *dp++ = D_L40_003BFF60[m + ((k + j) & 7) * 255];
+            *dp++ = scramble_table_us[m + ((k + j) & 7) * 255];
         }
         a = buf.w[0] ^ (u32)q;
         b = buf.w[1] ^ a;
@@ -116,7 +118,7 @@ static inline s32 alive_003EE9D8(u8 *pl) {
     if (*q == 0) {
         f = zero;
     } else {
-        Buf_003EE9D8 buf;
+        HeroValueDecodeBuffer buf;
         u8 *dp;
         u32 a;
         u32 n;
@@ -129,7 +131,7 @@ static inline s32 alive_003EE9D8(u8 *pl) {
         m = n + 1;
         dp = buf.b;
         for (j = 0; j < 40; j += 5) {
-            *dp++ = D_L40_003BFF60[m + ((k + j) & 7) * 255];
+            *dp++ = scramble_table_us[m + ((k + j) & 7) * 255];
         }
         a = buf.w[0] ^ (u32)q;
         buf.w[0] = a;
@@ -142,7 +144,7 @@ static inline s32 alive_003EE9D8(u8 *pl) {
     }
 }
 
-void func_L40_003EE9D8(s32 uid, u8 *m) {
+void squad_bot_handle_messages(s32 uid, u8 *m) {
     u8 *q = *(u8 **)(m + 0x90);
     u8 *v = *(u8 **)(m + 0x68);
     u8 *msg;
@@ -151,14 +153,14 @@ void func_L40_003EE9D8(s32 uid, u8 *m) {
     if (*(u8 *)(m + 0x20) == 0x1C) {
         msg = *(u8 **)(q + 0x38);
         while (msg != 0) {
-            msg = func_L39_00669AC0(msg, q + 0x38);
+            msg = net_msg_recv_free(msg, q + 0x38);
         }
         return;
     }
     msg = *(u8 **)(q + 0x38);
     while (msg != 0) {
         u8 *hdr = msg + 8;
-        if (D_001A5E50.time < *(s32 *)(hdr + 8)) {
+        if (mp_network_state_us.time < *(s32 *)(hdr + 8)) {
             msg = *(u8 **)(msg + 0x84);
             continue;
         }
@@ -169,11 +171,11 @@ void func_L40_003EE9D8(s32 uid, u8 *m) {
             case 0: {
                 *(s32 *)(v + 0x304) = *(s32 *)(data);
                 *(s32 *)(v + 0x29C) = *(s32 *)(data);
-                *(s32 *)(v + 0x2B4) = D_001A5E50.time;
-                func_L40_003F0680(m, *(s32 *)(v + 0x304));
-                pl = func_L39_00619838(*(s32 *)(v + 0x29C));
+                *(s32 *)(v + 0x2B4) = mp_network_state_us.time;
+                squad_table_add_member(m, *(s32 *)(v + 0x304));
+                pl = guber_find_player(*(s32 *)(v + 0x29C));
                 if (pl != 0 && *(u8 **)(pl + 0x2558) != 0 && *(s32 *)(v + 0x2C0) == -1) {
-                    func_L40_0053B238(uid, *(s32 *)((*(u8 **)((*(u8 **)(pl + 0x2558)) + 4)) + 0x40));
+                    target_registry_add(uid, *(s32 *)((*(u8 **)((*(u8 **)(pl + 0x2558)) + 4)) + 0x40));
                     *(s32 *)(v + 0x2C0) = *(s32 *)((*(u8 **)((*(u8 **)(pl + 0x2558)) + 4)) + 0x40);
                 }
                 {
@@ -181,9 +183,9 @@ void func_L40_003EE9D8(s32 uid, u8 *m) {
                     if (pl != 0 && *(u8 **)(pl + 0x2558) != 0) {
                         t = *(s32 *)((*(u8 **)((*(u8 **)(pl + 0x2558)) + 4)) + 0x40);
                     }
-                    func_L40_003ED4E0(m, t);
+                    squad_bot_set_team_colour(m, t);
                 }
-                func_L01_00441FB8(m, 0x17, -1);
+                moby_set_state(m, 0x17, -1);
                 break;
             }
             case 1: {
@@ -192,15 +194,15 @@ void func_L40_003EE9D8(s32 uid, u8 *m) {
                 *(s32 *)(v + 0x308) = x;
                 if (x == -1) {
                     if (*(s32 *)(v + 0x29C) != 0) {
-                        func_L01_00441FB8(m, 0x17, -1);
+                        moby_set_state(m, 0x17, -1);
                     } else {
-                        func_L01_00441FB8(m, 1, -1);
+                        moby_set_state(m, 1, -1);
                     }
                 } else {
                     if (*(u8 *)(m + 0x20) == 0x1B) {
                         break;
                     }
-                    func_L01_00441FB8(m, 0xC, -1);
+                    moby_set_state(m, 0xC, -1);
                 }
                 break;
             }
@@ -220,7 +222,7 @@ void func_L40_003EE9D8(s32 uid, u8 *m) {
                     data += 0x10;
                     *(B_003EE9D8 *)(v + 0x380) = *(B_003EE9D8 *)data;
                     ((struct { u8 _p[0x2B4]; s32 v; } *)v)->v = *(s32 *)(data + 0x10);
-                    if (!(D_L40_00246F10 < (f32)(D_001A5E50.time - *(s32 *)(v + 0x2B4)))) {
+                    if (!(squad_bot_hop_interval_us < (f32)(mp_network_state_us.time - *(s32 *)(v + 0x2B4)))) {
                         *(u8 *)(m + 0x20) = 0x18;
                     }
                 }
@@ -230,15 +232,15 @@ void func_L40_003EE9D8(s32 uid, u8 *m) {
                 *(s32 *)(v + 0x280) = *(s32 *)(data);
                 break;
             case 4:
-                func_L01_00441FB8(m, 0x1B, -1);
-                func_L40_003F11B8(m, 0, 0, 10);
+                moby_set_state(m, 0x1B, -1);
+                moby_anim_blend_if_changed(m, 0, 0, 10);
                 *(s32 *)(m + 0x98) = 0;
                 *(u16 *)(m + 0x34) = (*(u16 *)(m + 0x34) | 0x41) & ~0x1000;
-                func_L39_005F08F8(m, 1);
+                moby_sounds_stop_mp(m, 1);
                 break;
             case 5: {
                 u8 *t;
-                func_L01_00441FB8(m, 0x17, -1);
+                moby_set_state(m, 0x17, -1);
                 t = *(u8 **)(m + 0x24);
                 *(u16 *)(m + 0x34) &= ~0x41;
                 *(u16 *)(m + 0x34) |= *(u16 *)(t + 0x44) & 0x1000;
@@ -248,11 +250,11 @@ void func_L40_003EE9D8(s32 uid, u8 *m) {
                 *(f32 *)(m + 0x14) = *(f32 *)(data);
                 *(f32 *)(m + 0x18) = *(f32 *)(data + 4) + 1.3f;
                 *(f32 *)(m + 0x18) = func_003BE7F0(m + 0x10, 0, 0, 0.5f);
-                *(s32 *)(v + 0x2B4) = D_001A5E50.time;
+                *(s32 *)(v + 0x2B4) = mp_network_state_us.time;
                 break;
             }
             case 6:
-                func_L40_003F08B0(m);
+                squad_leader_release_followers(m);
                 break;
             case 7: {
                 B_003EE9D8 tmp;
@@ -262,62 +264,62 @@ void func_L40_003EE9D8(s32 uid, u8 *m) {
                     func_003887C8(v + 0x390, m + 0x10);
                     *(vu0_q *)(v + 0x390) = *(vu0_q *)&tmp;
                     if (*(u8 *)(m + 0x20) == 1) {
-                        func_L01_00441FB8(m, 3, -1);
+                        moby_set_state(m, 3, -1);
                     }
                 }
                 break;
             }
             }
-            msg = func_L39_00669AC0(msg, q + 0x38);
+            msg = net_msg_recv_free(msg, q + 0x38);
             break;
         }
         case 2:
-            func_L01_00441FB8(m, 0x1C, -1);
-            func_L39_00669AC0(msg, q + 0x38);
+            moby_set_state(m, 0x1C, -1);
+            net_msg_recv_free(msg, q + 0x38);
             return;
         case 4:
-            if (func_L40_0053C768(m) != 0 && *(u8 *)(v + 0x33C) == 0) {
+            if (moby_guber_kind(m) != 0 && *(u8 *)(v + 0x33C) == 0) {
                 u8 *p;
                 u8 *w;
                 *(u8 *)(v + 0x33C) = 1;
                 *(s32 *)(v + 0x26C) = *(s32 *)(msg + 0x18);
-                p = func_L39_006699B0();
+                p = net_msg_alloc();
                 if (p == 0) {
                     return;
                 }
-                w = p + func_L39_00669978(5, uid, D_001A5E50.time + 0x1F4, *(s32 *)(hdr + 0xC), p);
+                w = p + net_msg_header_us(5, uid, mp_network_state_us.time + 0x1F4, *(s32 *)(hdr + 0xC), p);
                 *(s32 *)w = *(s32 *)(v + 0x26C);
                 w += 4;
                 *(s32 *)p = w - p;
             }
-            msg = func_L39_00669AC0(msg, q + 0x38);
+            msg = net_msg_recv_free(msg, q + 0x38);
             break;
         case 5: {
             u8 *data;
             *(u8 *)(v + 0x33C) = 1;
             data = msg + 0x18;
-            if (*(s32 *)(hdr + 0xC) != D_001A5E50.id) {
-                func_L40_0053C7B8(m, *(s32 *)(hdr + 0xC), *(s32 *)(hdr + 8));
+            if (*(s32 *)(hdr + 0xC) != mp_network_state_us.id) {
+                moby_guber_give_away(m, *(s32 *)(hdr + 0xC), *(s32 *)(hdr + 8));
             } else {
-                func_L40_0053C788(m, *(s32 *)(hdr + 8));
+                moby_guber_take_ownership(m, *(s32 *)(hdr + 8));
                 *(s32 *)(v + 0x300) = 2;
                 *(u8 *)(v + 0x33D) = 0;
-                if (func_L39_006698E8(D_L40_002498D0[0]) == 0) {
-                    D_L40_002498D0[0] = uid;
+                if (guber_find_unit(squad_bot_claimed_uids_us[0]) == 0) {
+                    squad_bot_claimed_uids_us[0] = uid;
                 } else {
-                    D_L40_002498D0[1] = uid;
+                    squad_bot_claimed_uids_us[1] = uid;
                 }
             }
             *(s32 *)(v + 0x26C) = *(s32 *)(data);
-            msg = func_L39_00669AC0(msg, q + 0x38);
+            msg = net_msg_recv_free(msg, q + 0x38);
             break;
         }
         default:
-            msg = func_L39_00669AC0(msg, q + 0x38);
+            msg = net_msg_recv_free(msg, q + 0x38);
             break;
         }
     }
-    if (*(u8 *)(m + 0x20) == 0x18 && D_L40_00246F14_003EE9D8 < (f32)(D_001A5F78[0] - *(s32 *)(v + 0x2B4))) {
+    if (*(u8 *)(m + 0x20) == 0x18 && D_L40_00246F14_003EE9D8 < (f32)(net_time_us[0] - *(s32 *)(v + 0x2B4))) {
         if (*(s16 *)(v + 0x254) != 0) {
             *(u8 *)(m + 0x20) = 0x19;
         } else {
@@ -335,72 +337,72 @@ void func_L40_003EE9D8(s32 uid, u8 *m) {
                 vu0_v4 tmp;
                 {
                     *(vu0_q *)&tmp = *(vu0_q *)(v + 0x2D0);
-                    func_L40_003F1538(&tmp);
+                    vec4_copy_discard(&tmp);
                 }
             }
             {
                 vu0_v4 tmp;
                 {
                     *(vu0_q *)&tmp = *(vu0_q *)(v + 0x370);
-                    func_L40_003F1538(&tmp);
+                    vec4_copy_discard(&tmp);
                 }
             }
         }
-        *(s32 *)(v + 0x12C) = D_L40_002412AC - 1;
+        *(s32 *)(v + 0x12C) = frame_counter_l40_us - 1;
     }
     if (*(s32 *)(v + 0x304) != 0) {
         if (*(u8 *)(m + 0x20) == 0x17 || *(u8 *)(m + 0x20) == 0x19) {
-            s32 now = D_001A5F78[0];
-            if (D_L40_00246F10 < (f32)(now - *(s32 *)(v + 0x2B4))) {
+            s32 now = net_time_us[0];
+            if (squad_bot_hop_interval_us < (f32)(now - *(s32 *)(v + 0x2B4))) {
                 *(s32 *)(v + 0x2B4) = now;
                 *(u8 *)(m + 0x20) = 0x18;
-                func_L40_003ED7C8(m, uid, func_L40_0053C768(m));
+                squad_bot_plan_hop(m, uid, moby_guber_kind(m));
                 return;
             }
         }
-        pl = func_L39_00619838(*(s32 *)(v + 0x29C));
+        pl = guber_find_player(*(s32 *)(v + 0x29C));
         if (pl != 0 && (dec_003EE9D8(pl + 0x19E6) ^ 0x14) != 0 && (u8)hit31_003EE9D8(pl) == 0 && (u8)alive_003EE9D8(pl)) {
             *(vu0_q *)(v + 0x340) = *(vu0_q *)(*(u8 **)(pl + 0x2524) + 0x10);
             *(f32 *)(v + 0x240) = *(f32 *)((*(u8 **)(pl + 0x2524)) + 0xF8);
             if (*(s16 *)(v + 0x254) == 1) {
                 if (*(u8 *)(m + 0x20) == 0x17) {
-                    func_L01_00441FB8(m, 0x19, -1);
+                    moby_set_state(m, 0x19, -1);
                 }
             } else if (*(u8 *)(m + 0x20) == 0x19) {
-                func_L01_00441FB8(m, 0x17, -1);
+                moby_set_state(m, 0x17, -1);
             }
             if (*(s32 *)(v + 0x264) == 0x539) {
-                func_L40_003F1338(m);
+                squad_leader_number_followers(m);
             }
         } else if (pl != 0 && ((dec_003EE9D8(pl + 0x19E6) ^ 0x14) == 0 || (u8)hit31_003EE9D8(pl) != 0) && *(u8 *)(m + 0x20) != 0x1C) {
             u8 *o;
-            func_L40_003F10C0(m);
-            func_L39_00669B68(uid);
-            func_L40_0053CE30(m);
+            squad_bot_die_effects(m);
+            net_msg_send_destroy_us(uid);
+            moby_guber_destroy_us(m);
             o = func_L01_0032FE90(m + 0x10, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x1010000, 0,
                                   0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             if (o != 0) {
                 *(u8 **)(o + 0xB8) = m;
             }
-            func_L01_00441FB8(m, 0x25, -1);
+            moby_set_state(m, 0x25, -1);
             *(s32 *)(m + 0x98) = 0;
             *(u16 *)(m + 0x34) = (*(u16 *)(m + 0x34) | 0x41) & ~0x1000;
-            func_L39_005F08F8(m, 1);
+            moby_sounds_stop_mp(m, 1);
             return;
         }
-        func_L40_003F0D20(m, uid);
+        squad_leader_send_release(m, uid);
     }
     if (*(u8 *)(m + 0x20) != 0xC || *(s32 *)(v + 0x308) == 0) {
         return;
     }
-    if (((u32)*(s32 *)(v + 0x29C) >> 28) == D_001A5E50.id) {
-        func_L39_00619838(*(s32 *)(v + 0x29C));
+    if (((u32)*(s32 *)(v + 0x29C) >> 28) == mp_network_state_us.id) {
+        guber_find_player(*(s32 *)(v + 0x29C));
     }
     if (*(s32 *)(v + 0x308) == -1) {
         if (*(s32 *)(v + 0x304) != 0) {
-            func_L01_00441FB8(m, 0x17, -1);
+            moby_set_state(m, 0x17, -1);
         } else {
-            func_L01_00441FB8(m, 1, -1);
+            moby_set_state(m, 1, -1);
         }
     }
     *(u8 **)(v + 0x230) = func_L40_0053BEB0(*(s32 *)(v + 0x308), v + 0x220, -1, 1);
@@ -420,13 +422,13 @@ void func_L40_003EE9D8(s32 uid, u8 *m) {
             pb = &b;
             if (*(s16 *)(v + 0x234) == 1) {
                 vu0_v4 *pa;
-                if ((D_L40_002412AC & 0x1F) != (((s32)m >> 8) & 0x1F)) {
+                if ((frame_counter_l40_us & 0x1F) != (((s32)m >> 8) & 0x1F)) {
                     return;
                 }
                 pa = &a;
                 if (func_003887C8(pa, pb) < 50.0f) {
                     if (func_003CE740(pa, pb, 0, m, 0) == 0 ||
-                        (D_L40_0025BB18[0] != 0 && D_L40_0025BB18[0] == *(u8 **)(v + 0x230))) {
+                        (coll_hit_moby_l40_us[0] != 0 && coll_hit_moby_l40_us[0] == *(u8 **)(v + 0x230))) {
                         *(s16 *)(v + 0x234) = 1;
                     } else {
                         *(s16 *)(v + 0x234) = 0;
@@ -436,13 +438,13 @@ void func_L40_003EE9D8(s32 uid, u8 *m) {
                 }
             } else {
                 vu0_v4 *pa;
-                if ((D_L40_002412AC & 7) != (((s32)m >> 8) & 7)) {
+                if ((frame_counter_l40_us & 7) != (((s32)m >> 8) & 7)) {
                     return;
                 }
                 pa = &a;
                 if (func_003887C8(pa, pb) < 50.0f) {
                     if (func_003CE740(pa, pb, 0, m, 0) == 0 ||
-                        (D_L40_0025BB18[0] != 0 && D_L40_0025BB18[0] == *(u8 **)(v + 0x230))) {
+                        (coll_hit_moby_l40_us[0] != 0 && coll_hit_moby_l40_us[0] == *(u8 **)(v + 0x230))) {
                         *(s16 *)(v + 0x234) = 1;
                     } else {
                         *(s16 *)(v + 0x234) = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00390240 (src/levels/shared/L01_0038EB80.c): 0.0628319 -> 0.0523599; 0.125664 -> 0.10472 */
 /* localdecomp:start func_L01_0038EE78 */
@@ -10,8 +11,8 @@ typedef struct {
     s32 unk_18;
     u8 pad_1C[0x30 - 0x1C];
     void *owner;               /* 0x30 */
-    s32 unk_34;                /* 0x34: from func_L01_004C4A18 */
-} BombVars_390240;
+    s32 unk_34;                /* 0x34: from `projectile_curve_acquire` */
+} InfectoBombVars;
 typedef struct {
     u8 pad_0[0x10];
     u128_390240 position;
@@ -24,21 +25,21 @@ typedef struct {
     u8 pad_31;
     u16 unk_32;
     u8 pad_34[0x68 - 0x34];
-    BombVars_390240 *vars;
-} Moby_390240;
+    InfectoBombVars *vars;
+} InfectoBombMoby;
 
 extern void *func_003C24B0(s32 class_id, s32 flags);
 extern f32 func_003824E0(f32 low, f32 high);
-extern s32 func_L01_004C4A18(void *moby, void *a1, f32 a2, f32 a3, f32 a4);
+extern s32 projectile_curve_acquire(void *moby, void *a1, f32 a2, f32 a3, f32 a4);
 extern void func_003C7C38(void *moby);
 
 /* infecto_bomb_spawn: spawns the Infecto-Bomb's blob (class 0x188A) at position with velocity:
    scale 0.0165 where its class's is 0.0588, opacity 0x28, a random spin */
-Moby_390240 *func_L01_0038EE78(void *owner, u128_390240 *position, u128_390240 *velocity) {
-    Moby_390240 *bomb = func_003C24B0(0x188A, 0x80);
+InfectoBombMoby *infecto_bomb_spawn_us(void *owner, u128_390240 *position, u128_390240 *velocity) {
+    InfectoBombMoby *bomb = func_003C24B0(0x188A, 0x80);
 
     if (bomb != 0) {
-        BombVars_390240 *vars;
+        InfectoBombVars *vars;
 
         bomb->state = 0;
         bomb->unk_32 = 0xFF;
@@ -53,7 +54,7 @@ Moby_390240 *func_L01_0038EE78(void *owner, u128_390240 *position, u128_390240 *
         vars->spin_y = func_003824E0(0.0523598827f, 0.104719765f);
         vars->owner = owner;
         vars->unk_18 = 0;
-        vars->unk_34 = func_L01_004C4A18(bomb, 0, 1.0f, 1.0f, 1.0f);
+        vars->unk_34 = projectile_curve_acquire(bomb, 0, 1.0f, 1.0f, 1.0f);
         func_003C7C38(bomb);
     }
     return bomb;

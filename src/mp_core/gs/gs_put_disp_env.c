@@ -10,22 +10,22 @@ typedef struct {
     u64 dispfb;
     u64 display;
     u64 backgroundColor;
-} DisplayEnvironment_12C4B0;
+} GsDisplayEnv;
 
 typedef struct {
     s16 interlace;
     s16 outputMode;
     s16 frameMode;
     s16 version;
-} GraphicsState_12C4B0;
+} GsParameters;
 
 extern void *gs_parameters(void);
 
 /* mp_sce_gs_put_disp_env: Write the display environment to the GS. Select the display
  * register addresses according to the saved hardware revision. */
-void mp_sce_gs_put_disp_env(DisplayEnvironment_12C4B0 *display)
+void mp_sce_gs_put_disp_env(GsDisplayEnv *display)
 {
-    GraphicsState_12C4B0 *graphics = gs_parameters();
+    GsParameters *graphics = gs_parameters();
 
     if (graphics->version == 1) {
         *(volatile u64 *)0x12000000 = display->pmode;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_003B9688 (src/levels/shared/L03_003B8F10.c): 0.02 -> 0.0166667 */
 #include "vu0.h"
@@ -10,7 +11,7 @@ extern void func_003BDA38(u8 *, s32, u8 *);
 
 /* Spawns a moby (class 0x1C19) attached to a0, fills its data block with a scaled value and two
  * moby_point_position lookups at a1 and a1-0x20, and returns it (or 0). */
-u8 *func_L03_003B79E8(u8 *a0, s32 a1, f32 f) {
+u8 *ring_grabber_spawn_us(u8 *a0, s32 a1, f32 f) {
     u8 *m = func_003BCFB0(0x1C19, 0x80);
     if (m != 0) {
         u8 *pv = *(u8 **)(m + 0x68);

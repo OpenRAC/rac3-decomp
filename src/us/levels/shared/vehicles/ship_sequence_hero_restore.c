@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004ACDB0 (src/levels/shared/L01_004ACDB0.c) */
 /* localdecomp:start func_L01_004A93C0 */
@@ -10,71 +11,71 @@ typedef struct {
     u8 pad2C[0x70 - 0x2C];
     u8 b70[0x10];
     V4_004ACDB0 v80;
-} S_004ACDB0;
+} ShipSequenceState;
 typedef struct {
     u8 pad0[0x25E5];
     u8 b25E5;
 } Hero_004ACDB0;
 
-extern Hero_004ACDB0 D_001A4BE0;
-extern S_004ACDB0 D_0016C580;
+extern Hero_004ACDB0 hero_us;
+extern ShipSequenceState D_0016C580;
 extern s32 D_L01_001D673C_004A93C0_b;
 extern s32 D_L01_001D673C_004A93C0;
 __asm__(".extern D_L01_001D673C_004A93C0, 4");
-extern u8 D_001439F4[];
+extern u8 camera_setting_us[];
 
 extern void func_0039CC78(void);
-extern void func_L01_0050CAF8(void);
-extern void func_L01_00500F10(s32);
-extern void func_L01_0050ED60(void);
-extern void func_L01_003F32F0(s32, f32);
-extern void func_L01_0045D318(s32);
+extern void hero_update_item_visibility(void);
+extern void hero_change_to_idle(s32);
+extern void hero_walk_in_from_behind(void);
+extern void screen_fade_in_start(s32, f32);
+extern void pad_history_clear(s32);
 extern f32 func_00389380(f32, f32);
-extern void func_L01_004F12C0(void *, void *, s32, s32);
+extern void hero_teleport(void *, void *, s32, s32);
 
-void func_L01_004A93C0(void) {
+void ship_sequence_hero_restore_us(void) {
     V4_004ACDB0 pos;
     u8 *a;
-    S_004ACDB0 *s;
+    ShipSequenceState *s;
     u8 m;
 
     func_0039CC78();
-    D_001A4BE0.b25E5 = 0;
-    func_L01_0050CAF8();
+    hero_us.b25E5 = 0;
+    hero_update_item_visibility();
     s = &D_0016C580;
     if (s->h2A != 0) {
-        func_L01_00500F10(1);
-        D_001A4BE0.b25E5 = 0;
-        func_L01_0050CAF8();
+        hero_change_to_idle(1);
+        hero_us.b25E5 = 0;
+        hero_update_item_visibility();
         if (D_L01_001D673C_004A93C0_b == 0) {
-            func_L01_0050ED60();
+            hero_walk_in_from_behind();
         }
-        func_L01_003F32F0(0, 8.0f);
-        func_L01_0045D318(0);
+        screen_fade_in_start(0, 8.0f);
+        pad_history_clear(0);
         return;
     }
     if (D_L01_001D673C_004A93C0 == 0) {
         *(u128_t *)&pos = *(u128_t *)&s->v80;
-        m = D_001439F4[0];
+        m = camera_setting_us[0];
         if (m == 0) {
             a = s->b70;
             pos.z = func_00389380(s->v80.z, -1.08f);
-            func_L01_004F12C0(a, &pos, 0, 1);
+            hero_teleport(a, &pos, 0, 1);
             pos.z = func_00389380(s->v80.z, 1.22f);
-            func_L01_004F12C0(a, &pos, 0, 0);
+            hero_teleport(a, &pos, 0, 0);
         } else {
             if (m == 2) {
                 pos.z = func_00389380(s->v80.z, -0.15f);
-                func_L01_004F12C0(s->b70, &pos, 0, 1);
+                hero_teleport(s->b70, &pos, 0, 1);
             } else {
                 pos.z = func_00389380(s->v80.z, -0.95f);
-                func_L01_004F12C0(s->b70, &pos, 0, 1);
+                hero_teleport(s->b70, &pos, 0, 1);
             }
         }
     } else {
-        func_L01_004F12C0(s->b70, &s->v80, 0, 1);
+        hero_teleport(s->b70, &s->v80, 0, 1);
     }
-    func_L01_003F32F0(0, 8.0f);
-    func_L01_0045D318(0);
+    screen_fade_in_start(0, 8.0f);
+    pad_history_clear(0);
 }
 /* localdecomp:end func_L01_004A93C0 */

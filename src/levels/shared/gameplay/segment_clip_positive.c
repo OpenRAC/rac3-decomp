@@ -1,21 +1,23 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     f32 value;
     s32 pad;
-} Item_408D28;
+} BeamPieceCorner;
 
 /* declared by functions of L01_0040A8B8.c, which this file was cut from */
-extern void func_0038CE20(f32 *, f32 *, f32);
+extern void vec_scale(f32 *, f32 *, f32);
 
 /* localdecomp:start func_L01_0040BE10 */
 #include "vu0.h"
 
-extern void func_0038CE20(f32 *, f32 *, f32);
+extern void vec_scale(f32 *, f32 *, f32);
 
 /* If any of to's x, y or z is not positive, pulls it back along the line from from to just short
    of where the first of them reaches zero. */
-void func_L01_0040BE10(f32 *from, f32 *to) {
+void segment_clip_positive(f32 *from, f32 *to) {
     s32 i;
     f32 fraction;
     f32 t;
@@ -41,7 +43,7 @@ void func_L01_0040BE10(f32 *from, f32 *to) {
         pb++;
     }
     vec_sub_ab(to, to, from);
-    func_0038CE20(to, to, fraction - 0.01f);
+    vec_scale(to, to, fraction - 0.01f);
     vec_add_ba(to, to, from);
 }
 /* localdecomp:end func_L01_0040BE10 */

@@ -1,25 +1,28 @@
 #include "common.h"
+#include "names/levels/data_10.h"
+#include "names/levels/level_10.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L10_00406780 */
 typedef struct {
     u8 pad0[170];
     s16 id;
-} Item403490;
+} SceneListedMoby;
 
 typedef struct {
     u8 pad0[68];
     s16 count;
     u8 pad46[416 - 70];
-    Item403490 *items[1];
-} List403490;
+    SceneListedMoby *items[1];
+} SceneMobyList;
 
-extern List403490 D_L10_001E5F00;
+extern SceneMobyList cutscene_scene;
 
 /* Returns the first moby in the scene's list whose class is id, or 0. */
-Item403490 *func_L10_00406780(s32 class_id) {
+SceneListedMoby *scene_moby_by_class(s32 class_id) {
     s32 i;
-    for (i = 0; i < D_L10_001E5F00.count; i++) {
-        Item403490 *moby = D_L10_001E5F00.items[i];
+    for (i = 0; i < cutscene_scene.count; i++) {
+        SceneListedMoby *moby = cutscene_scene.items[i];
         if (moby != 0 && moby->id == class_id) {
             return moby;
         }

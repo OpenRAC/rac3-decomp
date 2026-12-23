@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_0069EAA8 */
 typedef struct V_0069EAA8 V_0069EAA8;
@@ -9,7 +10,7 @@ typedef struct TwoChoiceWidget {
 
 /* mp_two_choice_configure: (screen, firstText, secondText, monitorCard) Install both labels and
  * choose whether to close when the memory card stops being ready. */
-void func_L39_0069EAA8(u8 *screen, s32 firstText, s32 secondText, s32 monitorCard)
+void mp_two_choice_configure(u8 *screen, s32 firstText, s32 secondText, s32 monitorCard)
 {
     TwoChoiceWidget *widget;
     widget = *(TwoChoiceWidget **)(screen + 0x110);

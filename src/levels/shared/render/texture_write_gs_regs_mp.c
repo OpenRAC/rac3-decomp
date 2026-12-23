@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0059F838 */
 #include "vu0.h"
-typedef struct { s32 tbp; u16 w; s16 h; s16 mxl; s16 cbp; s16 tbp2; s16 tbp3; } T_0059F838;
-extern s32 D_L39_001FC450[];
-extern unsigned long D_L39_0024BDF0[];
-extern unsigned long D_L39_0024BE08[];
+typedef struct { s32 tbp; u16 w; s16 h; s16 mxl; s16 cbp; s16 tbp2; s16 tbp3; } TextureEntryMp;
+extern s32 vram_layout_mp[];
+extern unsigned long texture_preset_regs_mp[];
+extern unsigned long texture_preset_regs_alt_mp[];
 
 /* Writes the GS register values for one texture (TEX1, CLAMP, TEX0 and MIPTBP1) into a packet. A
    tex_index of 0 or more uses the texture entry's VRAM layout; -2 and -3 use preset TEX0/MIPTBP1
    pairs, and -1 a fixed TEX0. */
-void func_L39_0059F838(unsigned long *packet, T_0059F838 *tex, s32 lod_k, s32 min_filter, s32 wrap_s, s32 wrap_t, s32 tex_index) {
+void texture_write_gs_regs_mp(unsigned long *packet, TextureEntryMp *tex, s32 lod_k, s32 min_filter, s32 wrap_s, s32 wrap_t, s32 tex_index) {
     s32 vram_block, mip_count, mip3_block, th, mip2_block, clut_block, mip_buffer_width, buffer_width, tw;
     s16 width, height;
     unsigned long *preset;
@@ -21,7 +23,7 @@ void func_L39_0059F838(unsigned long *packet, T_0059F838 *tex, s32 lod_k, s32 mi
     if (buffer_width <= 0) buffer_width = 1;
     if (mip_buffer_width <= 0) mip_buffer_width = 1;
     mip_count = tex->mxl;
-    vram_block = D_L39_001FC450[8] >> 8;
+    vram_block = vram_layout_mp[8] >> 8;
     clut_block = tex->cbp + vram_block;
     tw = 30 - plzcw_asm(width);
     th = 30 - plzcw_asm(height);
@@ -30,7 +32,7 @@ void func_L39_0059F838(unsigned long *packet, T_0059F838 *tex, s32 lod_k, s32 mi
     if (tex_index >= 0) {
         if (mip_count == 0) {
             s32 tbp = tex->tbp;
-            tbp = (D_L39_001FC450[13] + tbp * 4) >> 8;
+            tbp = (vram_layout_mp[13] + tbp * 4) >> 8;
             *packet = ((unsigned long)1 << 5) | ((unsigned long)min_filter << 6) | ((unsigned long)lod_k << 32);
             packet += 2;
             *packet = wrap_s | ((unsigned long)wrap_t << 2) | ((unsigned long)tex_index << 24);
@@ -48,8 +50,8 @@ void func_L39_0059F838(unsigned long *packet, T_0059F838 *tex, s32 lod_k, s32 mi
             *packet = ((unsigned long)mip_buffer_width << 14) | ((unsigned long)mip2_block << 20) | ((unsigned long)1 << 34) | ((unsigned long)mip3_block << 40) | ((unsigned long)1 << 54);
         }
     } else if (tex_index < -1) {
-        preset = D_L39_0024BDF0;
-        if (tex_index == -3) preset = D_L39_0024BE08;
+        preset = texture_preset_regs_mp;
+        if (tex_index == -3) preset = texture_preset_regs_alt_mp;
         *packet = ((unsigned long)1 << 5) | ((unsigned long)min_filter << 6) | ((unsigned long)lod_k << 32);
         packet += 2;
         *packet = 5;

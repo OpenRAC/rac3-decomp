@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_online_refresh_buddies.h"
 
 /* localdecomp:start func_L39_006B29A8 */
 typedef struct OnlineWidget OnlineWidget;
@@ -54,24 +57,24 @@ typedef struct {
 } OnlineBuddyListData;
 
 __asm__(".extern D_L39_0024D760_006B29A8, 16");
-extern OnlineBuddiesData *D_L39_0024D760_006B29A8;
-extern u8 D_L39_00248EA0[];
-extern s32 func_L39_006CD768(OnlineActiveData6 *);
-extern u8 *func_00381FF0(s32);
-void func_L39_0068A4A8(void *, s32, s32, f32, f32, f32, f32, s32);
+extern OnlineBuddiesData *mp_lobby_context;
+extern u8 mp_online_empty_text[];
+extern s32 mp_buddies_request(OnlineActiveData6 *);
+extern u8 *text_get(s32);
+void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
 
 /* mp_online_refresh_buddies: (screen) Refresh the buddy pane when the list revision changes.
  * Preserve the account selection across updates. */
-void func_L39_006B29A8(OnlineBuddyListData *screen) {
+void mp_online_refresh_buddies(OnlineBuddyListData *screen) {
     u8 *names[0x40];
-    OnlineActiveData6 *buddies = D_L39_0024D760_006B29A8->buddies;
+    OnlineActiveData6 *buddies = mp_lobby_context->buddies;
     OnlineActiveData *group = 0;
 
     if (buddies->active != 0 && buddies->currentGroup >= 0) {
         group = &buddies->groups[buddies->currentGroup];
     }
     if (screen->requestBuddies == 1 && buddies->pending == 0) {
-        func_L39_006CD768(buddies);
+        mp_buddies_request(buddies);
         screen->buddyRevision = buddies->revision;
         screen->requestBuddies = 0;
     }
@@ -112,11 +115,11 @@ void func_L39_006B29A8(OnlineBuddyListData *screen) {
             screen->buddyList->methods->setSelection(screen->buddyList, index);
             screen->buddyList->methods->changeState(screen->buddyList, 3, 0);
         } else {
-            u8 *second[2] = { D_L39_00248EA0, func_00381FF0(0x101A) };
+            u8 *second[2] = { mp_online_empty_text, text_get(0x101A) };
             screen->buddyList->methods->changeState(screen->buddyList, 2, 0);
             screen->buddyList->methods->setChoices(screen->buddyList, 2, second);
         }
     }
-    func_L39_0068A4A8(screen, 1, (screen->buddyCount > 5 ? 5 : screen->buddyCount) + 1, 0.728f, 0.6093333f, 0.048f, 0.32700002f, 0x332299DE);
+    mp_menu_row_bars_set(screen, 1, (screen->buddyCount > 5 ? 5 : screen->buddyCount) + 1, 0.728f, 0.6093333f, 0.048f, 0.32700002f, 0x332299DE);
 }
 /* localdecomp:end func_L39_006B29A8 */

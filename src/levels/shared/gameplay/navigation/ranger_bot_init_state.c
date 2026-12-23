@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_40.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -31,14 +33,14 @@ typedef int u128_3F1460 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Vec4_003F1538;
 
 /* localdecomp:start func_L40_003F1388 */
-extern f32 D_L40_00246DF0;
-extern f32 D_L40_00246DF4;
+extern f32 ranger_bot_walk_accel;
+extern f32 ranger_bot_walk_top_speed;
 __asm__(".extern D_L40_00246DF0, 4");
 __asm__(".extern D_L40_00246DF4, 4");
-extern s32 func_L01_0044E7D8(void *);
-extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L40_003F1660(u8 *, s32);
+extern s32 moby_get_colour_packed(void *);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_blend_if_changed(u8 *, s32);
 
 typedef struct {
     u8 pad0[0x30];
@@ -89,16 +91,16 @@ typedef struct {
     s32 f298;
     u8 pad29C[0xC4];
     u128_3F1460 f360;
-} V_003F1388;
+} RangerBotInitVars;
 
 /* ranger_bot_init_state: sets a new computer-controlled unit up: stores its position and colour, walker limits (speed, turning), health 5, hit flash colour 0x80 and puts it in state 1.
  * @return 0 */
-s32 func_L40_003F1388(u8 *moby) {
-    V_003F1388 *vars = *(V_003F1388 **)(moby + 0x68);
+s32 ranger_bot_init_state(u8 *moby) {
+    RangerBotInitVars *vars = *(RangerBotInitVars **)(moby + 0x68);
 
     vars->f360 = *(u128_3F1460 *)(moby + 0x10);
     vars->f294 = 0;
-    vars->f298 = func_L01_0044E7D8(moby);
+    vars->f298 = moby_get_colour_packed(moby);
     vars->f170 = 0x1C;
     vars->f1A8 = 3;
     vars->f190 = 0.5f;
@@ -127,13 +129,13 @@ s32 func_L40_003F1388(u8 *moby) {
     vars->fAC = -1;
     vars->f16C = 4;
     vars->f16E = 0xF;
-    func_L01_0045BD78(moby, D_L40_00246DF0 * 0.00040000002f, D_L40_00246DF4 * 0.020000001f, 0.010053097f, 0.25132743f);
+    walker_set_params(moby, ranger_bot_walk_accel * 0.00040000002f, ranger_bot_walk_top_speed * 0.020000001f, 0.010053097f, 0.25132743f);
     moby[0x30] = 0xFF;
     *(s16 *)(moby + 0x32) = 0xFF;
     vars->f288 = 0;
     vars->f284 = 0x10001;
-    func_L01_004450F0(moby, 1, 0);
-    ((void (*)(u8 *, s32, s32, s32))func_L40_003F1660)(moby, 0, 0, 0);
+    moby_set_state(moby, 1, 0);
+    ((void (*)(u8 *, s32, s32, s32))moby_anim_blend_if_changed)(moby, 0, 0, 0);
     return 0;
 }
 /* localdecomp:end func_L40_003F1388 */

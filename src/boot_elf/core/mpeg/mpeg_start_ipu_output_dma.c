@@ -1,22 +1,24 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/mpeg/mpeg_start_ipu_output_dma.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 func_00133C58();
-extern void func_00133BB8();
+extern s32 mpeg_read_slice_header();
+extern void mpeg_start_ipu_output_dma();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00133BB8 */
 /* libmpeg/libipu: IPU command word from the sync value; 2.9-ee-991111 */
-extern s32 func_00124920(void);
-extern void func_00124970_00133BB8(void);
+extern s32 DIntr(void);
+extern void EIntr(void);
 /* Starts a DMA transfer from the IPU output FIFO to memory or scratchpad. Only complete 16-byte
    blocks are transferred. */
-void func_00133BB8(s32 address, s32 byte_count) {
+void mpeg_start_ipu_output_dma(s32 address, s32 byte_count) {
     u32 madr;
     s32 interrupts_were_on;
 
     madr = address;
-    interrupts_were_on = func_00124920();
+    interrupts_were_on = DIntr();
     if ((madr >> 28) == 7) {
         madr &= 0xFFFFFFF;
         madr |= 0x80000000;
@@ -27,7 +29,7 @@ void func_00133BB8(s32 address, s32 byte_count) {
     *(volatile s32 *)0x1000B020 = byte_count >> 4;
     *(volatile u32 *)0x1000B000 = 0x100;
     if (interrupts_were_on) {
-        func_00124970_00133BB8();
+        EIntr();
     }
 }
 /* localdecomp:end func_00133BB8 */
@@ -43,49 +45,49 @@ typedef struct {
     int quantizer_scale_code;
     u8 pad1C8[0x878 - 0x1C8];
     int aborted;
-} S_133C58;
-void func_00134D68(void *s);
-void func_00134D60(void *s);
-int func_00132970(void *s, int n);
-int func_00132888_00133C58(void *s, int n);
-void func_00134C00_00133C58(void *s, int n);
-int func_00132428(void *s);
-void func_0013A150(void *s, char *fmt, int x);
-extern s32 func_0013A0F8();
-extern char D_00151DF8[];
-extern char D_00151E20[];
+} MpegSlice;
+void mpeg_byte_align_boot(void *s);
+void mpeg_skip_start_code_boot(void *s);
+int mpeg_peek_bits_boot(void *s, int n);
+int mpeg_get_bits(void *s, int n);
+void mpeg_skip_header_bits_boot(void *s, int n);
+int mpeg_read_mb_address_increment(void *s);
+void mpeg_error_format(void *s, char *fmt, int x);
+extern s32 _Error();
+extern char mpeg_slice_start_code_message[];
+extern char mpeg_slice_error_message[];
 
 /* Finds the next slice start code, reads the slice header and its first macroblock address
    increment, and resets the predictors. Returns 0 on success, 1 on a bad address increment and 2
    on a bad start code. */
-int func_00133C58(S_133C58 *dec, int a1, int *mb_address, int *mba_increment, int *pmv)
+int mpeg_read_slice_header(MpegSlice *dec, int a1, int *mb_address, int *mba_increment, int *pmv)
 {
     int code;
     int increment;
 
     dec->error = 0;
-    func_00134D68(dec);
-    while (func_00132970(dec, 0x18) != 1 && dec->aborted == 0) {
-        func_00134C00_00133C58(dec, 8);
+    mpeg_byte_align_boot(dec);
+    while (mpeg_peek_bits_boot(dec, 0x18) != 1 && dec->aborted == 0) {
+        mpeg_skip_header_bits_boot(dec, 8);
     }
-    code = func_00132970(dec, 0x20);
+    code = mpeg_peek_bits_boot(dec, 0x20);
     if ((u32)(code - 0x101) >= 0xAF) {
-        func_0013A150(dec, D_00151DF8, code);
+        mpeg_error_format(dec, mpeg_slice_start_code_message, code);
         return 2;
     }
-    func_00134D60(dec);
-    dec->quantizer_scale_code = func_00132888_00133C58(dec, 5);
-    if (func_00132888_00133C58(dec, 1)) {
-        func_00132888_00133C58(dec, 1);
-        func_00134C00_00133C58(dec, 7);
-        while (func_00132888_00133C58(dec, 1)) {
-            func_00134C00_00133C58(dec, 8);
+    mpeg_skip_start_code_boot(dec);
+    dec->quantizer_scale_code = mpeg_get_bits(dec, 5);
+    if (mpeg_get_bits(dec, 1)) {
+        mpeg_get_bits(dec, 1);
+        mpeg_skip_header_bits_boot(dec, 7);
+        while (mpeg_get_bits(dec, 1)) {
+            mpeg_skip_header_bits_boot(dec, 8);
         }
     }
-    increment = func_00132428(dec);
+    increment = mpeg_read_mb_address_increment(dec);
     *mba_increment = increment;
     if (dec->error) {
-        func_0013A0F8(dec, D_00151E20);
+        _Error(dec, mpeg_slice_error_message);
         return 1;
     }
     *mb_address = ((code & 0xFF) - 1) * dec->mb_width + increment - 1;
@@ -111,7 +113,7 @@ typedef struct {
     s32 mb_width;
     s32 mb_height;
     u8 pad14[0x68 - 0x14];
-} Fb_133DF8;
+} MpegFrameBuffer;
 
 typedef struct {
     u8 pad0[0x10C];
@@ -136,25 +138,25 @@ typedef struct {
     u8 pad190[0x198 - 0x190];
     s32 f198;
     u8 pad19C[0x1F8 - 0x19C];
-    Fb_133DF8 fb[9];
+    MpegFrameBuffer fb[9];
     u8 pad5A0[0x858 - 0x5A0];
     s32 is_mpeg2;
     u8 pad85C[0x87C - 0x85C];
     s32 buffer_type;
-} S_133DF8;
+} MpegSequence;
 
 typedef struct {
     s32 w;
     s32 h;
     u8 pad8[0x40 - 8];
-    S_133DF8 *q;
-} H_133DF8;
+    MpegSequence *q;
+} MpegHandle;
 
-extern void func_00136000();
-extern u32 func_00136010();
+extern void arena_rewind();
+extern u32 reserve_aligned_buffer_space();
 
 /* Records a picture's size in pixels and in macroblocks. */
-static __inline__ void setfb_133DF8(Fb_133DF8 *picture, s32 width, s32 height)
+static __inline__ void setfb_133DF8(MpegFrameBuffer *picture, s32 width, s32 height)
 {
     picture->width = width;
     picture->height = height;
@@ -165,9 +167,9 @@ static __inline__ void setfb_133DF8(Fb_133DF8 *picture, s32 width, s32 height)
 /* Derives the macroblock dimensions from the sequence header and, when the picture size changes,
    allocates three frames from the work area and lays out the frame and field picture records.
    MPEG-1 streams get progressive frame defaults first. */
-void func_00133DF8(H_133DF8 *mpeg)
+void mpeg_init_frame_buffers(MpegHandle *mpeg)
 {
-    S_133DF8 *dec;
+    MpegSequence *dec;
     s32 is_mpeg2;
     s32 w;
     s32 h;
@@ -204,10 +206,10 @@ void func_00133DF8(H_133DF8 *mpeg)
     mpeg->w = w;
     mpeg->h = h;
     frame_bytes = (u32)(w * (h * mb_bytes)) >> 8;
-    func_00136000(dec->f118);
-    dec->f10C = func_00136010(dec, dec->f118, frame_bytes, 0x40);
-    dec->f110 = func_00136010(dec, dec->f118, frame_bytes, 0x40);
-    dec->f114 = func_00136010(dec, dec->f118, frame_bytes, 0x40);
+    arena_rewind(dec->f118);
+    dec->f10C = reserve_aligned_buffer_space(dec, dec->f118, frame_bytes, 0x40);
+    dec->f110 = reserve_aligned_buffer_space(dec, dec->f118, frame_bytes, 0x40);
+    dec->f114 = reserve_aligned_buffer_space(dec, dec->f118, frame_bytes, 0x40);
     if (dec->buffer_type == 0) {
         s32 n;
         frame0 = (dec->f10C & 0x0FFFFFFF) | 0x20000000;

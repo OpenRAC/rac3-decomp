@@ -21,20 +21,20 @@ typedef struct {
     u32 destination;
     s32 size;
     s32 attributes;
-} DmaTransfer_124138;
+} SifDmaTransfer;
 
 extern void iop_notify_reset_events(s32, s32);
 extern void func_00126530(void);
 extern u32 func_00126670(s32);
 extern void func_00126660_0012C570(s32, s32);
-extern s32 func_00126620_0012C570(DmaTransfer_124138 *, s32);
+extern s32 func_00126620_0012C570(SifDmaTransfer *, s32);
 extern void func_001293E0();
 extern ResetPacket_124138 mp_iop_reset_packet;
 
 /* sif_request_iop_reset: Stop SIF DMA, build reset command 0x80000003 with arguments and mode
  * and submit it to the IOP. Return one if queued or zero on failure. */
 s32 sif_request_iop_reset(const char *arguments, s32 mode) {
-    DmaTransfer_124138 transfer;
+    SifDmaTransfer transfer;
     u32 destination;
     s32 length;
 

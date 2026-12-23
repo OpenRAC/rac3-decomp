@@ -1,13 +1,14 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00672800 */
 /*
- * sceSifExitRpc: Stores the result of func_L39_00672700 in D_001A6F68[0].
+ * sceSifExitRpc: Stores the result of `mp_tuning_checksum` in `sif_rpc_exit_result`[0].
  */
-s32 func_L39_00672700();
-extern s32 D_001A6F68[];
+s32 mp_tuning_checksum();
+extern s32 sif_rpc_exit_result[];
 
 void func_L39_00672800(void) {
-    D_001A6F68[0] = func_L39_00672700();
+    sif_rpc_exit_result[0] = mp_tuning_checksum();
 }
 /* localdecomp:end func_L39_00672800 */

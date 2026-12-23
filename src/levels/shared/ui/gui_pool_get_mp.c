@@ -1,26 +1,30 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0060FDB0 */
-extern u8 D_L39_0024CD10[8];
-extern s32 D_L39_0024CD48;
-extern void func_003F2208(void *);
-extern void func_00118ED0(void *);
-extern void func_003E68C0(void);
+extern u8 gui_pools_mp[8];
+extern s32 gui_pools_constructed_mp;
+extern void block_pool_construct(void *);
+extern void mp_atexit(void *);
+extern void gui_pools_destruct(void);
 
 /* Returns GUI memory pool n, constructing both pools and registering their exit handler on first
    use. */
-void *func_L39_0060FDB0(s32 index)
+void *gui_pool_get_mp(s32 index)
 {
     s32 i;
-    if (D_L39_0024CD48 == 0) {
-        u8 *pool = D_L39_0024CD10;
+    if (gui_pools_constructed_mp == 0) {
+        u8 *pool = gui_pools_mp;
         for (i = 1; i != -1; i--) {
-            func_003F2208(pool);
+            block_pool_construct(pool);
             pool += 0x1C;
         }
-        D_L39_0024CD48 = 1;
-        func_00118ED0(func_003E68C0);
+        gui_pools_constructed_mp = 1;
+        mp_atexit(gui_pools_destruct);
     }
-    return D_L39_0024CD10 + index * 0x1C;
+    return gui_pools_mp + index * 0x1C;
 }
 /* localdecomp:end func_L39_0060FDB0 */

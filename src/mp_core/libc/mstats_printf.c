@@ -36,21 +36,21 @@ s32 open_r(void *context, const char *path, s32 flags, s32 mode) {
 LINKER_REMNANT("asm/mp_core/remnants", func_0011E710);
 
 /* localdecomp:start func_0011E718 */
-typedef struct { u8 *current; s32 available; s32 writeSpace; s16 flags; s16 descriptor; u8 *buffer; s32 size; s32 lineSize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *context; } OutputFile_118838;
-typedef struct OutputContext_11AF48 {
+typedef struct { u8 *current; s32 available; s32 writeSpace; s16 flags; s16 descriptor; u8 *buffer; s32 size; s32 lineSize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *context; } PrintfStream;
+typedef struct PrintfContext {
     u8 pad0[8];
-    OutputFile_118838 *standardOutput;
-} OutputContext_11AF48;
+    PrintfStream *standardOutput;
+} PrintfContext;
 typedef char *va_list_0011E718;
 extern void *mp_libc_context[];
-extern s32 func_00123540_0011E718(OutputFile_118838 *, const char *, va_list_0011E718);
+extern s32 func_00123540_0011E718(PrintfStream *, const char *, va_list_0011E718);
 
 /* printf: Print format and its trailing arguments on the current standard output. Return the
  * character count or a negative error. */
 s32 func_0011E718(const char *format, ...) {
     s32 result;
     va_list_0011E718 arguments;
-    OutputContext_11AF48 *context;
+    PrintfContext *context;
     arguments = (char *)__builtin_next_arg(format)
          - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8);
     context = mp_libc_context[0];

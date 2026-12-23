@@ -1,3 +1,5 @@
+#include "names/us/levels/level_29.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L29_003D34E8 (src/levels/29_tyhrranosis_ranger_missions/L29_003D34E8.c). */
 #include "common.h"
 /* localdecomp:start func_L29_003D18C0 */
@@ -20,7 +22,7 @@ typedef struct {
     f32 fB8;
     f32 fBC;
     s32 wC0;
-} P_003D34E8;
+} LinkedSliderVars;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
@@ -28,25 +30,25 @@ typedef struct {
     u8 pad21[0x13];
     u16 h34;
     u8 pad36[0x32];
-    P_003D34E8 *p68;
+    LinkedSliderVars *p68;
     u8 pad6C[0x8C];
     f32 fF8;
-} M_003D34E8;
-extern u8 *D_L29_001DFB1C;
-extern u8 D_001A30B0[];
+} LinkedSliderMoby;
+extern u8 *moby_table_base_tyhrranosis_missions;
+extern u8 sound_slots_base_us[];
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
-extern void (**func_L01_00438468(s32, s32))(u8 *);
-extern f32 (**func_L01_00438488(s32, s32, s32))(u8 *);
-extern void func_L01_00442300(void *, void *, void *, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L01_00443080(f32 *, f32 *, f32, f32, f32);
+extern void (**class_vtable_get_kind0(s32, s32))(u8 *);
+extern f32 (**class_vtable_get(s32, s32, s32))(u8 *);
+extern void vec_lerp_cosine_eased(void *, void *, void *, f32);
+extern void moby_set_state(void *, s32, s32);
+extern s32 quadratic_solve(f32 *, f32 *, f32, f32, f32);
 extern s32 func_0039FE80(s32, s32, void *);
 extern void func_0039FB08(s32);
 
-void func_L29_003D18C0(M_003D34E8 *self) {
-    P_003D34E8 *s1;
+void linked_slider_update_us(LinkedSliderMoby *self) {
+    LinkedSliderVars *s1;
     vu0_v4 d;
     f32 t0, t1;
     f32 ang, hf, f20, f21, f22, f23, g0, g1, g2, f1;
@@ -72,7 +74,7 @@ void func_L29_003D18C0(M_003D34E8 *self) {
             s1->fB8 = s1->fB8 * 0.0166666675f;
             s1->fB0 = s1->fB0 * 0.0166666675f;
             if (s1->w70 > 0) {
-                void (**tt)(u8 *) = func_L01_00438468(0x19E1, 0x6C);
+                void (**tt)(u8 *) = class_vtable_get_kind0(0x19E1, 0x6C);
                 s1->w70 = -1;
                 s1->b7E = 2;
                 (*tt)((u8 *)self);
@@ -81,11 +83,11 @@ void func_L29_003D18C0(M_003D34E8 *self) {
         }
         s1->f88 = 0.0f;
         if (s1->w8C >= 0) {
-            s0 = D_L29_001DFB1C + (s1->w8C << 8);
-            hf = (*func_L01_00438488(*(s16 *)(s0 + 0xAA), 6, 4))(s0) * s1->fBC;
+            s0 = moby_table_base_tyhrranosis_missions + (s1->w8C << 8);
+            hf = (*class_vtable_get(*(s16 *)(s0 + 0xAA), 6, 4))(s0) * s1->fBC;
             s1->f88 = hf;
-            func_L01_00442300(&self->pos, &s1->v90, &s1->vA0, hf / s1->fBC);
-            func_L01_00441FB8(self, 1, -1);
+            vec_lerp_cosine_eased(&self->pos, &s1->v90, &s1->vA0, hf / s1->fBC);
+            moby_set_state(self, 1, -1);
         } else {
             *(s128_003D34E8 *)&self->pos = *(s128_003D34E8 *)&s1->vA0;
             self->h34 = self->h34 | 2;
@@ -95,11 +97,11 @@ void func_L29_003D18C0(M_003D34E8 *self) {
         if (s1->w8C == -1) {
             return;
         }
-        s0b = D_L29_001DFB1C + (s1->w8C << 8);
-        f23 = (*func_L01_00438488(*(s16 *)(s0b + 0xAA), 6, 4))(s0b) * s1->fBC;
+        s0b = moby_table_base_tyhrranosis_missions + (s1->w8C << 8);
+        f23 = (*class_vtable_get(*(s16 *)(s0b + 0xAA), 6, 4))(s0b) * s1->fBC;
         if (s1->f88 != f23) {
             a0 = s1->wC0;
-            if (a0 == -1 || (e = D_001A30B0 + (a0 << 7), *(void **)(e + 0xDC) != self) || e[0xD0] == 0) {
+            if (a0 == -1 || (e = sound_slots_base_us + (a0 << 7), *(void **)(e + 0xDC) != self) || e[0xD0] == 0) {
                 s1->wC0 = func_0039FE80(0, 4, self);
             }
             f20 = s1->fB0;
@@ -112,7 +114,7 @@ void func_L29_003D18C0(M_003D34E8 *self) {
                 f22 = g0 / g1;
                 t0 = 0.0f;
                 t1 = 0.0f;
-                if (func_L01_00443080(&t0, &t1, s1->fB0 * -0.5f, g1, -g0) > 0) {
+                if (quadratic_solve(&t0, &t1, s1->fB0 * -0.5f, g1, -g0) > 0) {
                     if (t0 > 0.0f && f22 < t0) {
                         f20 = -f20;
                     }
@@ -135,12 +137,12 @@ void func_L29_003D18C0(M_003D34E8 *self) {
             if ((s1->fB4 < 0.0f && s1->f88 < f23) || (s1->fB4 > 0.0f && s1->f88 > f23)) {
                 s1->f88 = f23;
             }
-            func_L01_00442300(&self->pos, &s1->v90, &s1->vA0, s1->f88 / s1->fBC);
+            vec_lerp_cosine_eased(&self->pos, &s1->v90, &s1->vA0, s1->f88 / s1->fBC);
         } else {
             s1->fB4 = 0.0f;
             a1 = s1->wC0;
             if (a1 != -1) {
-                e = D_001A30B0 + (a1 << 7);
+                e = sound_slots_base_us + (a1 << 7);
                 if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) {
                     func_0039FB08(a1);
                 }

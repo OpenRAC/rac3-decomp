@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_0051E728 */
-typedef struct { u8 b[16]; } B16_0051E728;
-typedef struct { u8 pad[0x10]; f32 f10, f14, f18, f1C, f20, f24; } O_0051E728;
-extern void func_003EDB40(void *, s32 *, s32 *);
-extern s32 func_003EDAF8(void *, s32);
+typedef struct { u8 b[16]; } GuiFrameRectCopy;
+typedef struct { u8 pad[0x10]; f32 f10, f14, f18, f1C, f20, f24; } GuiFrameLayout;
+extern void gui_element_get_alignment_front(void *, s32 *, s32 *);
+extern s32 gui_element_test_flags(void *, s32);
 extern s32 func_0011A264(void *, s32, s32);
 
 /* Computes an element's rectangle (left, top, right, bottom) inside its parent's from its
    relative position, size and alignment, widened to take in the drop shadow when flag 0x40 is
    set. With flag 0 the alignment is ignored. Same routine as frontbin's func_003EEE20. */
-void func_L01_0051E728(O_0051E728 *element, f32 *parent_rect, f32 *rect, s32 use_alignment) {
+void gui_l01_frame_calc_bounds(GuiFrameLayout *element, f32 *parent_rect, f32 *rect, s32 use_alignment) {
     f32 divisor_y = 2.0f;
     f32 anchor_y = 0.0f;
     f32 divisor_x = 2.0f;
@@ -21,7 +23,7 @@ void func_L01_0051E728(O_0051E728 *element, f32 *parent_rect, f32 *rect, s32 use
     if (use_alignment) do {
         align_x = 0;
         align_y = 0;
-        func_003EDB40(element, &align_x, &align_y);
+        gui_element_get_alignment_front(element, &align_x, &align_y);
         if (align_x != 3) {
             if (align_x == 1) {
                 anchor_x = 1.0f;
@@ -49,11 +51,11 @@ void func_L01_0051E728(O_0051E728 *element, f32 *parent_rect, f32 *rect, s32 use
     rect[1] = (y0 - h / divisor_y) + (anchor_y * h) / divisor_y;
     rect[2] = rect[0] + element->f18;
     rect[3] = rect[1] + element->f1C;
-    if (func_003EDAF8(element, 0x40)) {
+    if (gui_element_test_flags(element, 0x40)) {
         shadow_x = element->f20;
         shadow_y = element->f24;
         func_0011A264(shadow_rect, 0, 0x10);
-        *(B16_0051E728 *)shadow_rect = *(B16_0051E728 *)rect;
+        *(GuiFrameRectCopy *)shadow_rect = *(GuiFrameRectCopy *)rect;
         shadow_rect[0] += shadow_x;
         shadow_rect[2] += shadow_x;
         shadow_rect[1] += shadow_y;

@@ -13,13 +13,13 @@ typedef struct {
     s16 fAA;
     char _pAC[0xF0 - 0xAC];
     vu0_q fF0;
-} O_0051C2F8;
+} OwnerAxisEffectOwner;
 typedef struct {
-    O_0051C2F8 *f0;
+    OwnerAxisEffectOwner *f0;
     f32 f4;
     s32 f8;
     f32 fC;
-} V_0051C2F8;
+} OwnerAxisEffectVars;
 typedef struct {
     char _p0[0x10];
     f32 f10[4];
@@ -28,18 +28,18 @@ typedef struct {
     char _p24[0x2C - 0x24];
     f32 f2C;
     char _p30[0x68 - 0x30];
-    V_0051C2F8 *f68;
+    OwnerAxisEffectVars *f68;
     char _p6C[0xF0 - 0x6C];
     vu0_q fF0;
-} M_0051C2F8;
+} OwnerAxisEffectMoby;
 
 extern s32 func_00388398(void *);
 extern void func_003BD360(s32);
 extern void func_003888C8(void *, void *, void *);
 
-void func_L39_0051BFA8(M_0051C2F8 *self) {
-    V_0051C2F8 *v = self->f68;
-    O_0051C2F8 *o;
+void func_L39_0051BFA8(OwnerAxisEffectMoby *self) {
+    OwnerAxisEffectVars *v = self->f68;
+    OwnerAxisEffectOwner *o;
     void *b;
 
     v->f4 += 0.26666668f;

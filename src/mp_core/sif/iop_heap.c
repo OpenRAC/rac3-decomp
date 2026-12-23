@@ -4,13 +4,13 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_sce_sif_init_iop_heap */
-typedef struct { u8 pad[0x24]; s32 server; } HeapClient_123B10;
-extern HeapClient_123B10 mp_iop_heap_client;
+typedef struct { u8 pad[0x24]; s32 server; } SifRpcClient;
+extern SifRpcClient mp_iop_heap_client;
 extern s32 mp_iop_heap_status;
 /* mp_sce_sif_init_iop_heap: Bind IOP heap service 0x80000003, retrying until the server
  * appears. Return zero once bound or -1 on RPC failure. */
 s32 mp_sce_sif_init_iop_heap(void) {
-    extern s32 sce_sif_bind_rpc(HeapClient_123B10 *, s32, s32);
+    extern s32 sce_sif_bind_rpc(SifRpcClient *, s32, s32);
     s32 delay;
 
     while (1) {

@@ -1,13 +1,14 @@
 #include "common.h"
+#include "names/levels/level_07.h"
 
 /* localdecomp:start func_L07_003CEC48 */
-extern s32 D_L07_001DF41C;
-s32 func_L07_003BAC58(s32);
-s32 func_L07_003BADA8(void);
+extern s32 annihilation_moby_base;
+s32 arena_enemy_is_done(s32);
+s32 arena_group_is_done(void);
 
 /* Returns 1 if the robot may engage: its walker flag at 0x144 is 1 and the optional mobys or
    groups it waits for allow it. */
-s32 func_L07_003CEC48(void *moby) {
+s32 blade_bot_can_engage(void *moby) {
     void *vars;
     s32 link;
 
@@ -17,13 +18,13 @@ s32 func_L07_003CEC48(void *moby) {
     }
     link = *(s32 *)((u8 *)vars + 0x420);
     if (link != -1) {
-        if (func_L07_003BAC58(D_L07_001DF41C + (link << 8)) == 0) {
+        if (arena_enemy_is_done(annihilation_moby_base + (link << 8)) == 0) {
             return 0;
         }
     }
     link = *(s32 *)((u8 *)vars + 0x424);
     if (link != -1) {
-        if (func_L07_003BADA8() == 0) {
+        if (arena_group_is_done() == 0) {
             return 0;
         }
     }
@@ -35,8 +36,8 @@ s32 func_L07_003CEC48(void *moby) {
 extern f32 D_L07_001DE720_sda;
 __asm__(".extern D_L07_001DE720_sda, 4");
 
-/* Returns the byte value b moved toward a by the fraction D_L07_001DE720. */
-s32 func_L07_003CECD0(u8 target, u8 base) {
+/* Returns the byte value b moved toward a by the fraction `blade_bot_trail_color_blend`. */
+s32 byte_lerp(u8 target, u8 base) {
     if (target > base) {
         return (s32)((f32)base + D_L07_001DE720_sda * (f32)(target - base)) & 0xFF;
     }

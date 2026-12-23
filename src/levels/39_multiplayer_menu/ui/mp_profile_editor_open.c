@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_profile_editor_open.h"
 
 /* localdecomp:start func_L39_006B71B8 */
 typedef struct ProfileEditorWidgetMethods {
@@ -21,37 +25,37 @@ typedef struct ProfileEditorScreen {
     s32 skin18Progress;
 } ProfileEditorScreen;
 
-extern s32 func_L39_0067F100(s32);
-extern void func_L39_0068A9B8(s32);
-extern s32 func_L01_00517918(s32);
-extern s32 func_00381FF0(s32);
-extern void func_L39_00689BD8(void *, s32);
-extern void func_L39_00689D28(void *, s32);
-extern void func_L39_00689B80(void *);
-extern void func_L39_0068AAB8(void *);
-extern void func_L39_006B8458(void *);
-extern void func_L39_006B8698(void *);
-extern void func_L01_00480B10(s32);
+extern s32 mp_menu_slot_push(s32);
+extern void mp_menu_frame_reset(s32);
+extern s32 gui_slot_release(s32);
+extern s32 text_get(s32);
+extern void mp_menu_set_title(void *, s32);
+extern void mp_menu_set_footer_left(void *, s32);
+extern void mp_menu_status_line_hide(void *);
+extern void mp_menu_enter(void *);
+extern void mp_profile_editor_setup_skins(void *);
+extern void mp_profile_editor_layout(void *);
+extern void save_slot_screen_set_mode(s32);
 __asm__(".extern D_001DDA54_sda, 4");
-extern s32 D_001DDA54_sda;
+extern s32 mp_preview_team;
 
 /* mp_profile_editor_open: (screen) Screen 29 (profile editor). Prepare the profile widgets,
  * skin choices and preview placement. */
-void func_L39_006B71B8(ProfileEditorScreen *screen) {
+void mp_profile_editor_open(ProfileEditorScreen *screen) {
     f32 offset;
-    func_L39_0067F100(0x3D0000);
+    mp_menu_slot_push(0x3D0000);
     offset = 0.4f;
-    func_L39_0068A9B8(0);
-    func_L01_00517918(2);
-    func_L39_00689BD8(screen, func_00381FF0(0x10C7));
-    func_L39_00689D28(screen, func_00381FF0(0x124));
-    func_L39_00689B80(screen);
-    func_L39_0068AAB8(screen);
-    func_L39_006B8458(screen);
-    func_L39_006B8698(screen);
+    mp_menu_frame_reset(0);
+    gui_slot_release(2);
+    mp_menu_set_title(screen, text_get(0x10C7));
+    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_status_line_hide(screen);
+    mp_menu_enter(screen);
+    mp_profile_editor_setup_skins(screen);
+    mp_profile_editor_layout(screen);
     screen->editorState = 1;
-    func_L01_00480B10(0xA);
-    D_001DDA54_sda = 0;
+    save_slot_screen_set_mode(0xA);
+    mp_preview_team = 0;
     screen->skin21Progress = -1;
     screen->skin18Progress = -1;
     screen->firstItem->methods->setTextOffset(screen->firstItem, 1, offset, 0.0f);

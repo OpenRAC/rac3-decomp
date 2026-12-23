@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L30_004E2F50 */
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern void func_L30_004DC648(s32, s32, f32);
-extern void func_L30_004CB6E0(s32, s32);
+extern void hero_change_state_vidcomic_us(s32, s32);
 
 /* Calls func_L30_004DC648 with state 0x3A and a count and amount depending on the target's
- * animation (0xE and 2, or 0xB and 5), sets some hero fields, and calls func_L30_004CB6E0 with 0x9C
+ * animation (0xE and 2, or 0xB and 5), sets some hero fields, and calls `hero_change_state_vidcomic_us` with 0x9C
  * unless a pending value is 2. */
-void func_L30_004E2F50(void) {
-    u8 *global = D_001A4BE0;
+void vidcomic_start_swing(void) {
+    u8 *global = hero_us;
     u8 *part = *(u8 **)(global + 0x25C0);
     s32 count = 0xE;
     s32 amount = 2;
@@ -23,7 +24,7 @@ void func_L30_004E2F50(void) {
     *(s16 *)(global + 0x1B3C) = 1;
     *(s16 *)(global + 0xBDC) = 0;
     if (pending != 2) {
-        func_L30_004CB6E0(0x9C, 0);
+        hero_change_state_vidcomic_us(0x9C, 0);
     }
     *(s16 *)(global + 0x1E0) = 0x14;
 }

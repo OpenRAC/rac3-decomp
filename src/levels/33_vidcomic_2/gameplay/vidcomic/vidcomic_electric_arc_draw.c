@@ -1,18 +1,20 @@
 #include "common.h"
+#include "names/levels/level_33.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L33_003AF628 */
 __asm__(".extern D_L33_001E2190, 16");
-extern void func_L33_003AF098(void *);
-extern void func_L01_0040C8A0(void *, void *);
-extern void func_L01_0040C948(void *, void *);
-extern char D_L33_001E2190;
+extern void vidcomic_electric_arc_animate(void *);
+extern void curve_handles_wobble(void *, void *);
+extern void jagged_curve_draw(void *, void *);
+extern char vidcomic_electric_arc_style;
 
 /* Draw callback of the electric arc: animates it, then wobbles and draws the jagged curve. */
-void func_L33_003AF628(char *moby) {
+void vidcomic_electric_arc_draw(char *moby) {
     char *curve = *(char **)(moby + 0x68);
-    func_L33_003AF098(moby);
+    vidcomic_electric_arc_animate(moby);
     curve += 0x30;
-    func_L01_0040C8A0(curve, &D_L33_001E2190);
-    func_L01_0040C948(curve, &D_L33_001E2190);
+    curve_handles_wobble(curve, &vidcomic_electric_arc_style);
+    jagged_curve_draw(curve, &vidcomic_electric_arc_style);
 }
 /* localdecomp:end func_L33_003AF628 */

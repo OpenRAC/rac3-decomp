@@ -1,24 +1,27 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_004E9A68 */
-extern u8 D_L39_00453B40[];
-extern u8 D_L39_00477400[];
-extern void *func_0011D380(void *, const void *, unsigned int);
+extern u8 rc2_default_key_byte[];
+extern u8 rc2_permutation_table[];
+extern void *mp_memcpy(void *, const void *, unsigned int);
 
-typedef struct { u16 data[64]; } RC2_KEY_004E9A68;
+typedef struct { u16 data[64]; } Rc2Key;
 
 /* RC2 key schedule (RFC 2268). Matches with Sony's ee-gcc 2.9-ee-991111 (ee29check.sh), not 2.96:
  * 16-byte save slots with $ra highest. */
 /* RC2_set_key: Expand len bytes from data into the RC2 schedule in key. Limit the effective size
  * to bits, using 1024 for zero. */
-void func_L39_004E9A68(RC2_KEY_004E9A68 *key, s32 len, u8 *data, s32 bits) {
+void RC2_set_key(Rc2Key *key, s32 len, u8 *data, s32 bits) {
     u8 expanded[128];
     s32 i;
     s32 effective_bytes;
     u32 mask;
 
     if (len < 0) {
-        data = D_L39_00453B40;
+        data = rc2_default_key_byte;
         len = 1;
     } else if (len > 128) {
         len = 128;
@@ -28,13 +31,13 @@ void func_L39_004E9A68(RC2_KEY_004E9A68 *key, s32 len, u8 *data, s32 bits) {
     }
     effective_bytes = (bits + 7) / 8;
     mask = ~(0xff << (8 + bits - 8 * effective_bytes));
-    func_0011D380(expanded, data, len);
+    mp_memcpy(expanded, data, len);
     for (i = len; i < 128; i++) {
-        expanded[i] = D_L39_00477400[(expanded[i - 1] + expanded[i - len]) & 0xff];
+        expanded[i] = rc2_permutation_table[(expanded[i - 1] + expanded[i - len]) & 0xff];
     }
-    expanded[128 - effective_bytes] = D_L39_00477400[expanded[128 - effective_bytes] & mask];
+    expanded[128 - effective_bytes] = rc2_permutation_table[expanded[128 - effective_bytes] & mask];
     for (i = 127 - effective_bytes; i >= 0; i--) {
-        expanded[i] = D_L39_00477400[expanded[i + 1] ^ expanded[i + effective_bytes]];
+        expanded[i] = rc2_permutation_table[expanded[i + 1] ^ expanded[i + effective_bytes]];
     }
     for (i = 0; i < 128; i += 2) {
         key->data[i / 2] = expanded[i] | (expanded[i + 1] << 8);
@@ -51,7 +54,7 @@ typedef struct {
 
 /* rc4_transform: Transform len bytes from indata to outdata and save the updated permutation and
  * indices in key. */
-void func_L39_004E9C10(RC4_KEY_004E9C10 *key, u64 len, u8 *indata, u8 *outdata) {
+void rc4_transform(RC4_KEY_004E9C10 *key, u64 len, u8 *indata, u8 *outdata) {
     u32 *permutation;
     u32 x, y, value_x, value_y, index;
     u8 *dst;
@@ -84,11 +87,11 @@ typedef struct {
     u32 x;
     u32 y;
     u32 data[256];
-} RC4_KEY_004E9CD0;
+} Rc4Key;
 
 /* rc4_set_key: Initialize the RC4 permutation in key from len bytes of data and reset both
  * stream indices. */
-void func_L39_004E9CD0(RC4_KEY_004E9CD0 *key, s32 len, u8 *data) {
+void rc4_set_key(Rc4Key *key, s32 len, u8 *data) {
     u32 saved;
     s32 key_index, swap_index;
     u32 *permutation;
@@ -125,25 +128,25 @@ typedef struct CryptoRandomDefaultView_004E9D70 {
     u8 pad34[4];
 } CryptoRandomDefaultView_004E9D70;
 
-extern CryptoRandomDefaultView_004E9D70 D_L39_0046D360;
-extern u8 D_L39_0046D398[];
-extern void *func_L39_004DF6A8(void);
-extern void func_L39_004EA230(void *, s32, void *);
+extern CryptoRandomDefaultView_004E9D70 crypto_default_random_state;
+extern u8 crypto_default_random_method[];
+extern void *evp_sha1(void);
+extern void crypto_random_control(void *, s32, void *);
 
 /* crypto_random_default: Set up the default digest generator and mix in the clock on first use.
  * Return the shared method. */
-void *func_L39_004E9D70(s32 unused) {
+void *crypto_random_default(s32 unused) {
     s32 mode;
 
-    if (!(D_L39_0046D360.flags & 2)) {
+    if (!(crypto_default_random_state.flags & 2)) {
         mode = 2;
-        D_L39_0046D360.flags |= 2;
-        D_L39_0046D360.self = &D_L39_0046D360;
-        D_L39_0046D360.digest = func_L39_004DF6A8();
-        D_L39_0046D360.ctx = 0;
-        func_L39_004EA230(D_L39_0046D398, 16, &mode);
+        crypto_default_random_state.flags |= 2;
+        crypto_default_random_state.self = &crypto_default_random_state;
+        crypto_default_random_state.digest = evp_sha1();
+        crypto_default_random_state.ctx = 0;
+        crypto_random_control(crypto_default_random_method, 16, &mode);
     }
-    return D_L39_0046D398;
+    return crypto_default_random_method;
 }
 /* localdecomp:end func_L39_004E9D70 */
 
@@ -154,25 +157,25 @@ typedef struct {
     u32 count;
     void *md;
     void *ctx;
-} RandomState_004E9DE8;
+} CryptoRandomState;
 
 typedef struct {
     u8 pad[0xC];
-    RandomState_004E9DE8 *st;
-} RandomGenerator_004E9DE8;
+    CryptoRandomState *st;
+} CryptoRandomGenerator;
 
-extern void *func_L39_004DE940(void);
-extern void func_L39_004EA080(RandomGenerator_004E9DE8 *, u8 *, s32);
-extern s32 func_L01_00494120(void *);
-extern s32 func_L39_004DD690(void *, void *);
-extern void func_L39_004DD778(void *, void *, s32);
-extern void func_L39_004DD7A8(void *, void *, s32 *);
-extern void func_L39_004DE9B8(void *);
+extern void *evp_md_ctx_new(void);
+extern void crypto_random_add(CryptoRandomGenerator *, u8 *, s32);
+extern s32 hash_method_digest_size(void *);
+extern s32 evp_digest_init(void *, void *);
+extern void evp_digest_update(void *, void *, s32);
+extern void evp_digest_final(void *, void *, s32 *);
+extern void evp_md_ctx_free(void *);
 
 /* crypto_random_generate: Mix the input buffer into generator state and fill buf with num
  * generated bytes. Return num or zero if the digest allocation fails. */
-s32 func_L39_004E9DE8(RandomGenerator_004E9DE8 *generator, u8 *buf, s32 num) {
-    RandomState_004E9DE8 *state;
+s32 crypto_random_generate(CryptoRandomGenerator *generator, u8 *buf, s32 num) {
+    CryptoRandomState *state;
     void *digest;
     s32 written, j, first, second, digest_len;
     s32 written_len;
@@ -181,31 +184,31 @@ s32 func_L39_004E9DE8(RandomGenerator_004E9DE8 *generator, u8 *buf, s32 num) {
     state = generator->st;
     digest = state->ctx;
     if (digest == 0) {
-        digest = func_L39_004DE940();
+        digest = evp_md_ctx_new();
         if (digest == 0) {
             return 0;
         }
     }
-    func_L39_004EA080(generator, buf, num);
+    crypto_random_add(generator, buf, num);
     written = 0;
-    digest_len = func_L01_00494120(state->md);
+    digest_len = hash_method_digest_size(state->md);
     while (written < num) {
-        func_L39_004DD690(digest, state->md);
-        func_L39_004DD778(digest, state->state, 24);
-        func_L39_004DD778(digest, state->state2, 24);
-        func_L39_004DD778(digest, &state->count, 4);
+        evp_digest_init(digest, state->md);
+        evp_digest_update(digest, state->state, 24);
+        evp_digest_update(digest, state->state2, 24);
+        evp_digest_update(digest, &state->count, 4);
         state->count++;
-        func_L39_004DD7A8(digest, hash, &written_len);
+        evp_digest_final(digest, hash, &written_len);
         j = digest_len;
         while (written < num && j != 0) {
             buf[written++] = hash[--j];
         }
-        func_L39_004DD690(digest, state->md);
-        func_L39_004DD778(digest, state->state, 24);
-        func_L39_004DD778(digest, state->state2, 24);
-        func_L39_004DD778(digest, &state->count, 4);
-        func_L39_004DD778(digest, hash, digest_len);
-        func_L39_004DD7A8(digest, hash, &written_len);
+        evp_digest_init(digest, state->md);
+        evp_digest_update(digest, state->state, 24);
+        evp_digest_update(digest, state->state2, 24);
+        evp_digest_update(digest, &state->count, 4);
+        evp_digest_update(digest, hash, digest_len);
+        evp_digest_final(digest, hash, &written_len);
         first = (state->count * (digest_len / 2)) % 24;
         second = (first + digest_len / 2) % 24;
         for (j = 0; j < digest_len / 2; j++) {
@@ -214,7 +217,7 @@ s32 func_L39_004E9DE8(RandomGenerator_004E9DE8 *generator, u8 *buf, s32 num) {
         }
     }
     if (state->ctx == 0) {
-        func_L39_004DE9B8(digest);
+        evp_md_ctx_free(digest);
     }
     return num;
 }

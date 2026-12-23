@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L40_00491768 */
 #include "vu0.h"
@@ -7,22 +9,22 @@ typedef struct {
     s32 w40, w44, w48, w4C;
     f32 f50, f54, f58, f5C, f60, f64, f68, f6C;
     long d70, d78, d80, d88;
-} Box_00491768;
-extern long func_L39_00589890(s32);
-extern void func_003D2DA0(void *, void *, s32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
+} DebugLineQuad;
+extern long texture_tex0_get(s32);
+extern void fx_quad_draw(void *, void *, s32);
+extern void vec_set_length(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
 
 /* debug_line_draw: draws a thick line between two points as three textured quads (start cap,
    body, end cap). */
-void func_L40_00491768(vu0_v4 *from, vu0_v4 *to, s32 colour, f32 half_width) {
-    Box_00491768 quads[3];
+void debug_line_draw(vu0_v4 *from, vu0_v4 *to, s32 colour, f32 half_width) {
+    DebugLineQuad quads[3];
     vu0_v4 dir, side, up;
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        Box_00491768 *quad = &quads[i];
-        quad->d78 = func_L39_00589890(6);
+        DebugLineQuad *quad = &quads[i];
+        quad->d78 = texture_tex0_get(6);
         quad->d80 = 0xFF9000000260LL;
         quad->d70 = 5;
         quad->d88 = 0x8000000044LL;
@@ -50,9 +52,9 @@ void func_L40_00491768(vu0_v4 *from, vu0_v4 *to, s32 colour, f32 half_width) {
     *(vu0_q *)&up = 0;
     up.z = 1.0f;
     vec_sub_ba(&dir, from, to);
-    func_0038CF68(&dir, &dir, half_width);
-    func_0038CE90(&side, &dir, &up);
-    func_0038CF68(&side, &side, half_width);
+    vec_set_length(&dir, &dir, half_width);
+    vec3_cross(&side, &dir, &up);
+    vec_set_length(&side, &side, half_width);
     vec_add_ba(&quads[0].v0, from, &side);
     vec_sub_ba(&quads[0].v1, from, &side);
     vec_add_ba(&quads[0].v2, &quads[0].v0, &dir);
@@ -65,15 +67,15 @@ void func_L40_00491768(vu0_v4 *from, vu0_v4 *to, s32 colour, f32 half_width) {
     vec_sub_ba(&quads[2].v1, to, &side);
     vec_sub_ba(&quads[2].v2, &quads[2].v0, &dir);
     vec_sub_ab(&quads[2].v3, &quads[2].v1, &dir);
-    func_003D2DA0(&quads[0], 0, 0);
-    func_003D2DA0(&quads[1], 0, 0);
-    func_003D2DA0(&quads[2], 0, 0);
+    fx_quad_draw(&quads[0], 0, 0);
+    fx_quad_draw(&quads[1], 0, 0);
+    fx_quad_draw(&quads[2], 0, 0);
 }
 /* localdecomp:end func_L40_00491768 */
 
 /* localdecomp:start func_L40_00491A38 */
 #include "vu0.h"
-typedef struct { vu0_q q; } vu0_s_00491A38;
+typedef struct { vu0_q q; } DebugMarkerQword;
 static __inline__ void gp_sub_ab_s_00491A38(void *d, void *a, void *b) {
     vu0_q qa, qb;
     __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)a));
@@ -90,14 +92,14 @@ typedef struct {
     f32 f68, f6C;
     long d70, d78, d80, d88;
     vu0_v4 l1, l2, l3, l4, pp;
-} Box_00491A38;
-extern long func_L39_00589890(s32);
-extern void func_003D2DA0(void *, void *, s32);
+} DebugMarkerQuad;
+extern long texture_tex0_get(s32);
+extern void fx_quad_draw(void *, void *, s32);
 
 /* debug_marker_draw: draws a small square marker (one textured quad) at a point. */
-void func_L40_00491A38(vu0_v4 *pos, s32 colour, f32 half_size) {
-    Box_00491A38 quad;
-    quad.d78 = func_L39_00589890(6);
+void debug_marker_draw(vu0_v4 *pos, s32 colour, f32 half_size) {
+    DebugMarkerQuad quad;
+    quad.d78 = texture_tex0_get(6);
     quad.w4C = colour;
     quad.w48 = colour;
     quad.w44 = colour;
@@ -122,7 +124,7 @@ void func_L40_00491A38(vu0_v4 *pos, s32 colour, f32 half_size) {
     quad.l3 = quad.l4;
     {
         vu0_q qa, qb, qr, qc;
-        __asm__("lqc2 %0, %1" : "=j"(qc) : "m"(*(vu0_s_00491A38 *)pos));
+        __asm__("lqc2 %0, %1" : "=j"(qc) : "m"(*(DebugMarkerQword *)pos));
         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*pos));
         __asm__("sqc2 %1, %0" : "=m"(quad.pp) : "j"(qc), "j"(qa));
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(quad.l1));
@@ -134,6 +136,6 @@ void func_L40_00491A38(vu0_v4 *pos, s32 colour, f32 half_size) {
     gp_sub_ab_s_00491A38(&quad.v2, &quad.pp, &quad.l1);
     vec_add_ba(&quad.v2, &quad.v2, &quad.l2);
     vec_sub_ab(&quad.v3, &quad.v2, &quad.l3);
-    func_003D2DA0(&quad, 0, 0);
+    fx_quad_draw(&quad, 0, 0);
 }
 /* localdecomp:end func_L40_00491A38 */

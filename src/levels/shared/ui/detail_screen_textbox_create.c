@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 typedef struct Obj_4917A0 Obj_4917A0;
 typedef struct {
@@ -23,47 +26,47 @@ struct Obj_492EE8 {
 };
 
 /* declared by functions of L01_00494F98.c, which this file was cut from */
-extern void func_003E8630(s32, s32);
-extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
-extern void func_L01_00497180(s32 a, s32 b);
-extern void func_L01_00497090(s32 a, s32 b);
+extern void gui_container_add(s32, s32);
+extern void gui_layout_child(void *, s32, s32, s32, s32, s32, f32, f32);
+extern void detail_screen_lower_info_layout(s32 a, s32 b);
+extern void detail_screen_textbox_create(s32 a, s32 b);
 
 /* localdecomp:start func_L01_00497090 */
-extern f32 D_L01_001D91F0;
-extern f32 D_L01_001D91F4;
-extern s32 func_003E9358(s32, s32, s32, f32, f32, f32, f32, f32);
-extern s32 func_L01_00516AA0(s32, s32, s32);
-extern s32 func_L01_00518728(s32 arg0, s32 arg1, s32 arg2);
-extern s32 func_003E7F20(s32, s32);
-extern void func_003E8630(s32, s32);
+extern f32 detail_screen_text_margin_x;
+extern f32 detail_screen_text_margin_y;
+extern s32 gui_text_box_create(s32, s32, s32, f32, f32, f32, f32, f32);
+extern s32 gui_element_set_flags(s32, s32, s32);
+extern s32 gui_textbox_set_flags(s32 arg0, s32 arg1, s32 arg2);
+extern s32 gui_element_set_font(s32, s32);
+extern void gui_container_add(s32, s32);
 
 /* Shrinks the rectangle by a margin and creates a scrolling text box filling it. */
-void func_L01_00497090(s32 parent_id, s32 rect) {
+void detail_screen_textbox_create(s32 parent_id, s32 rect) {
     f32 *area = (f32 *)rect;
-    f32 margin_y = D_L01_001D91F4 / 416.0f;
-    f32 margin_x = D_L01_001D91F0 * 0.001953125f;
+    f32 margin_y = detail_screen_text_margin_y / 416.0f;
+    f32 margin_x = detail_screen_text_margin_x * 0.001953125f;
 
     area[2] -= margin_x;
     area[3] -= margin_y;
-    func_003E9358(0x470012, 0, 0x8066CCFF, area[0], area[1], area[2], area[3], 1.0f);
-    func_L01_00516AA0(0x470012, 0x40, 1);
-    func_L01_00518728(0x470012, 4, 0);
-    func_L01_00518728(0x470012, 8, 0);
-    func_003E7F20(0x470012, 1);
-    func_003E8630(parent_id, 0x470012);
+    gui_text_box_create(0x470012, 0, 0x8066CCFF, area[0], area[1], area[2], area[3], 1.0f);
+    gui_element_set_flags(0x470012, 0x40, 1);
+    gui_textbox_set_flags(0x470012, 4, 0);
+    gui_textbox_set_flags(0x470012, 8, 0);
+    gui_element_set_font(0x470012, 1);
+    gui_container_add(parent_id, 0x470012);
 }
 /* localdecomp:end func_L01_00497090 */
 
 /* localdecomp:start func_L01_00497180 */
-extern f32 D_L01_001D91F8;
-extern void func_L01_00497210(s32 a, s32 b);
-extern void func_L01_004973B0(s32 a, s32 b);
-extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
+extern f32 detail_screen_icon_panel_width_frac;
+extern void detail_screen_icon_row_create(s32 a, s32 b);
+extern void detail_screen_text_pair_create(s32 a, s32 b);
+extern void gui_layout_child(void *, s32, s32, s32, s32, s32, f32, f32);
 
-/* Splits the area into a left panel of three sprites (func_L01_00497210) and a right panel of
-   two texts (func_L01_004973B0). */
-void func_L01_00497180(s32 parent_id, s32 rect) {
-    func_L01_00497AC8(func_L01_00497210, parent_id, rect, 0, 1, 1, D_L01_001D91F8, 1.0f);
-    func_L01_00497AC8(func_L01_004973B0, parent_id, rect, 2, 1, 1, D_L01_001D91F8, 1.0f);
+/* Splits the area into a left panel of three sprites (`detail_screen_icon_row_create`) and a right panel of
+   two texts (`detail_screen_text_pair_create`). */
+void detail_screen_lower_info_layout(s32 parent_id, s32 rect) {
+    gui_layout_child(detail_screen_icon_row_create, parent_id, rect, 0, 1, 1, detail_screen_icon_panel_width_frac, 1.0f);
+    gui_layout_child(detail_screen_text_pair_create, parent_id, rect, 2, 1, 1, detail_screen_icon_panel_width_frac, 1.0f);
 }
 /* localdecomp:end func_L01_00497180 */

@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/system/tween_construct.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern u8 *func_003AB218(u8 *);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
+extern u8 *widget3d_construct_front(u8 *);
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/remnants", func_003AD328);
 
 /* localdecomp:start func_003AD3F0 */
 /* Tween constructor: zeroes the four quadwords of key values at +0x30 and returns the object. */
-void *func_003AD3F0(u8 *tween) {
+void *tween_construct(u8 *tween) {
     s32 i;
     s32 *key_values = (s32 *)(tween + 0x30);
     for (i = 3; i != -1; i--) {
@@ -28,16 +30,16 @@ void *func_003AD3F0(u8 *tween) {
 }
 /* localdecomp:end func_003AD3F0 */
 
-typedef struct { u8 p0[0x18]; f32 time; s32 direction; s32 mode; f32 speed; s8 running; u8 p29[3]; s32 target; u8 p30[0x50]; s32 interpolator; s32 key_count; } S_3A7E80;
-extern u8 func_003AD538_003AD428[];
-extern u8 func_003AD570_003AD428[];
+typedef struct { u8 p0[0x18]; f32 time; s32 direction; s32 mode; f32 speed; s8 running; u8 p29[3]; s32 target; u8 p30[0x50]; s32 interpolator; s32 key_count; } GuiTween;
+extern u8 tween_set_key_003AD428[];
+extern u8 tween_set_tangents_003AD428[];
 /* localdecomp:start func_003AD428 */
 typedef void (*Set5_3AD428)(void *, s32, f32, f32, f32, f32, f32);
 typedef void (*Set2_3AD428)(void *, s32, f32, f32);
 
 /* Resets a tween to its default: stopped, no target or interpolator, speed 0.005 per frame, and
    two keys running from all zeros at time 0 to all ones at time 1. */
-void func_003AD428(S_3A7E80 *tween)
+void tween_init(GuiTween *tween)
 {
     f32 zero;
     tween->time = 0;
@@ -46,10 +48,10 @@ void func_003AD428(S_3A7E80 *tween)
     tween->target = 0;
     tween->interpolator = 0;
     tween->speed = 0.005f;
-    ((Set5_3AD428)func_003AD538_003AD428)(tween, 0, zero, zero, zero, zero, zero);
-    ((Set5_3AD428)func_003AD538_003AD428)(tween, 1, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+    ((Set5_3AD428)tween_set_key_003AD428)(tween, 0, zero, zero, zero, zero, zero);
+    ((Set5_3AD428)tween_set_key_003AD428)(tween, 1, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
     tween->key_count = 2;
-    ((Set2_3AD428)func_003AD570_003AD428)(tween, 0, zero, zero);
+    ((Set2_3AD428)tween_set_tangents_003AD428)(tween, 0, zero, zero);
     tween->mode = 0;
     tween->direction = 1;
 }
@@ -59,7 +61,7 @@ LINKER_REMNANT("asm/remnants", func_003AD4E0);
 
 /* localdecomp:start func_003AD4E8 */
 /* Sets the block a tween writes its result to. */
-void func_003AD4E8(void *tween, s32 target) {
+void tween_set_target(void *tween, s32 target) {
     *(s32 *)((u8 *)tween + 0x2C) = target;
 }
 /* localdecomp:end func_003AD4E8 */
@@ -75,7 +77,7 @@ typedef struct {
 } InitContext;
 
 /* Puts a tween at time 1.0 and marks it running. */
-void func_003AD500(InitContext* tween) {
+void tween_jump_to_end(InitContext* tween) {
     // 0: lui $at, 0x3f80
     // 4: mtc1 $at, $f1
     register f32 constant_one __asm__("$f1") = 1.0f;
@@ -102,14 +104,14 @@ void func_003AD500(InitContext* tween) {
 
 /* localdecomp:start func_003AD520 */
 /* Sets the interpolator a tween uses to blend between keys. */
-void func_003AD520(void *tween, s32 interpolator) {
+void tween_set_interpolator(void *tween, s32 interpolator) {
     *(s32 *)((u8 *)tween + 0x80) = interpolator;
 }
 /* localdecomp:end func_003AD520 */
 
 /* localdecomp:start func_003AD528 */
 /* Sets the tween's running flag and returns the previous one. */
-u8 func_003AD528(void *tween, u8 running) {
+u8 tween_set_running(void *tween, u8 running) {
     u8 was_running = *((u8 *)tween + 0x28);
     *((u8 *)tween + 0x28) = running;
     return was_running;
@@ -117,9 +119,9 @@ u8 func_003AD528(void *tween, u8 running) {
 /* localdecomp:end func_003AD528 */
 
 /* localdecomp:start func_003AD538 */
-typedef struct { u8 pad[0x30]; f32 values[4][4]; f32 times[4]; } S_3A7F90;
+typedef struct { u8 pad[0x30]; f32 values[4][4]; f32 times[4]; } GuiTweenKeys;
 /* Sets key `key` of a tween: its time `time` and its four values. */
-void func_003AD538(S_3A7F90 *tween, s32 key, f32 time, f32 v0, f32 v1, f32 v2, f32 v3) {
+void tween_set_key(GuiTweenKeys *tween, s32 key, f32 time, f32 v0, f32 v1, f32 v2, f32 v3) {
     tween->values[key][0] = v0;
     tween->values[key][1] = v1;
     tween->values[key][2] = v2;
@@ -129,16 +131,16 @@ void func_003AD538(S_3A7F90 *tween, s32 key, f32 time, f32 v0, f32 v1, f32 v2, f
 /* localdecomp:end func_003AD538 */
 
 /* localdecomp:start func_003AD570 */
-typedef struct { f32 a[3]; f32 b[3]; } V_7FC8;
+typedef struct { f32 a[3]; f32 b[3]; } GuiTweenTangents;
 /* Sets the two curve tangents of key `key`. */
-void func_003AD570(V_7FC8 *tween, s32 key, f32 tangent_a, f32 tangent_b) {
+void tween_set_tangents(GuiTweenTangents *tween, s32 key, f32 tangent_a, f32 tangent_b) {
     tween->a[key] = tangent_a; tween->b[key] = tangent_b;
 }
 /* localdecomp:end func_003AD570 */
 
 /* localdecomp:start func_003AD588 */
 /* Sets how many keys a tween has. */
-void func_003AD588(void *tween, s32 count) {
+void tween_set_key_count(void *tween, s32 count) {
     *(s32 *)((u8 *)tween + 0x84) = count;
 }
 /* localdecomp:end func_003AD588 */
@@ -146,7 +148,7 @@ void func_003AD588(void *tween, s32 count) {
 /* localdecomp:start func_003AD590 */
 /* Sets the tween's play direction (1 forwards, -1 backwards). If it is not running it starts
    from the matching end. */
-void func_003AD590(u8 *tween, s32 direction) {
+void tween_play(u8 *tween, s32 direction) {
     *(s32 *)(tween + 0x1C) = direction;
     if (tween[0x28] == 0) {
         if (direction == 1) *(f32 *)(tween + 0x18) = 0.0f;
@@ -158,68 +160,68 @@ void func_003AD590(u8 *tween, s32 direction) {
 
 /* localdecomp:start func_003AD5D0 */
 /* Sets the tween's mode word at +0x20 (the callers here pass 0). */
-void func_003AD5D0(void *tween, s32 mode) {
+void tween_set_mode(void *tween, s32 mode) {
     *(s32 *)((u8 *)tween + 0x20) = mode;
 }
 /* localdecomp:end func_003AD5D0 */
 
 /* localdecomp:start func_003AD5D8 */
 /* Sets how far a tween's time advances per step. */
-void func_003AD5D8(void *tween, f32 speed) {
+void tween_set_speed(void *tween, f32 speed) {
     *(f32 *)((u8 *)tween + 0x24) = speed;
 }
 /* localdecomp:end func_003AD5D8 */
 
 LINKER_REMNANT("asm/remnants", func_003AD5E0);
 
-/* func_003AD608: from the US C of func_003A8060 (rac3-uya-decomp, commit 13cf5c5), matched here with
+/* `weapon_panel_construct`: from the US C of func_003A8060 (rac3-uya-decomp, commit 13cf5c5), matched here with
    this file's flags. */
 
 /* Retail reaches these two globals with lui/addiu, not through $gp: an unsized array is
    never small data, so it always gets lui (docs/wiki/Matching-Patterns.md, "Globals: gp vs lui"). */
-extern s32 D_001D8118[];
-extern s32 D_001D8100[];
+extern s32 gui_lerp_float4_vtable[];
+extern s32 gui_lerp_color4_vtable[];
 
 /* localdecomp:start func_003AD608 */
 /* Constructor of a weapon HUD panel (ammo, bolts and quick select): constructs all of its
    widgets, tweens and the two interpolators. */
-u8 *func_003AD608(u8 *panel) {
+u8 *weapon_panel_construct(u8 *panel) {
     u8 *q;
     u8 *a, *b, *c;
     s32 i;
-    func_003AB218(panel);
-    func_003AB218(panel + 0x3C);
-    func_003AB218(panel + 0x78);
-    func_003AB9B8(panel + 0xD0);
-    func_003AB738(panel + 0x110);
-    func_003AB218(panel + 0x140);
-    func_003AB218(panel + 0x17C);
-    func_003AB9B8(panel + 0x1D0);
-    func_003AB738(panel + 0x210);
-    func_003AB218(panel + 0x244);
-    func_003AB218(panel + 0x280);
+    widget3d_construct_front(panel);
+    widget3d_construct_front(panel + 0x3C);
+    widget3d_construct_front(panel + 0x78);
+    text_widget_construct(panel + 0xD0);
+    sprite_widget_construct(panel + 0x110);
+    widget3d_construct_front(panel + 0x140);
+    widget3d_construct_front(panel + 0x17C);
+    text_widget_construct(panel + 0x1D0);
+    sprite_widget_construct(panel + 0x210);
+    widget3d_construct_front(panel + 0x244);
+    widget3d_construct_front(panel + 0x280);
     q = panel + 0x2BC;
-    for (i = 7; i != -1; i--) { func_003AB218(q); q += 0x3C; }
-    func_003AB218(panel + 0x49C);
-    func_003AB218(panel + 0x4D8);
-    func_003AB218(panel + 0x514);
-    func_003AB218(panel + 0x550);
-    func_003AB218(panel + 0x58C);
-    func_003AB738(panel + 0x5C8);
-    func_003AB738(panel + 0x5F8);
-    func_003AB218(panel + 0x628);
+    for (i = 7; i != -1; i--) { widget3d_construct_front(q); q += 0x3C; }
+    widget3d_construct_front(panel + 0x49C);
+    widget3d_construct_front(panel + 0x4D8);
+    widget3d_construct_front(panel + 0x514);
+    widget3d_construct_front(panel + 0x550);
+    widget3d_construct_front(panel + 0x58C);
+    sprite_widget_construct(panel + 0x5C8);
+    sprite_widget_construct(panel + 0x5F8);
+    widget3d_construct_front(panel + 0x628);
     q = panel + 0x664;
-    for (i = 7; i != -1; i--) { func_003AB738(q); q += 0x30; }
-    func_003AD3F0(panel + 0x7E8);
-    func_003AD3F0(panel + 0x870);
-    func_003AD3F0(panel + 0x8F8);
-    func_003AD3F0(panel + 0x980);
-    func_003AD3F0(panel + 0xA08);
-    func_003AD3F0(panel + 0xA90);
-    func_003AAB68(panel + 0xB18);
-    *(u8 **)(panel + 0xB18) = (u8 *)D_001D8118;
-    func_003AAB68(panel + 0xB1C);
-    *(u8 **)(panel + 0xB1C) = (u8 *)D_001D8100;
+    for (i = 7; i != -1; i--) { sprite_widget_construct(q); q += 0x30; }
+    tween_construct(panel + 0x7E8);
+    tween_construct(panel + 0x870);
+    tween_construct(panel + 0x8F8);
+    tween_construct(panel + 0x980);
+    tween_construct(panel + 0xA08);
+    tween_construct(panel + 0xA90);
+    gui_interpolator_init(panel + 0xB18);
+    *(u8 **)(panel + 0xB18) = (u8 *)gui_lerp_float4_vtable;
+    gui_interpolator_init(panel + 0xB1C);
+    *(u8 **)(panel + 0xB1C) = (u8 *)gui_lerp_color4_vtable;
     return panel;
 }
 /* localdecomp:end func_003AD608 */

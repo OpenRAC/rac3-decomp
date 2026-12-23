@@ -1,28 +1,29 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U version of func_L39_0052B4E0 (src/levels/shared/L39_0052A2B8.c): the last argument of every func_003BE4F0 call is 10 (PAL 8) */
 extern void func_003BE4F0(u8 *, s32, s32, s32);
 
 /* localdecomp:start func_L39_0052AF78 */
-struct O_0052B4E0;
+struct SwingshotClawMoby;
 typedef struct {
     u8 pad0[0x14];
-    struct O_0052B4E0 *f14;
+    struct SwingshotClawMoby *f14;
     u8 pad18[0xC];
     s32 f24;
-} R_0052B4E0;
+} SwingshotClawOwnerVars;
 typedef struct {
     u8 pad0[0x20];
     u8 b20;
     u8 pad21[0x68 - 0x21];
-    R_0052B4E0 *f68;
+    SwingshotClawOwnerVars *f68;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} Q_0052B4E0;
+} SwingshotClawOwner;
 typedef struct {
-    Q_0052B4E0 *f0;
-} S_0052B4E0;
-typedef struct O_0052B4E0 {
+    SwingshotClawOwner *f0;
+} SwingshotClawVars;
+typedef struct SwingshotClawMoby {
     u8 pad0[0x20];
     u8 b20;
     u8 pad21[0x43 - 0x21];
@@ -32,16 +33,16 @@ typedef struct O_0052B4E0 {
     u8 pad4C[0x60 - 0x4C];
     u8 b60;
     u8 pad61[7];
-    S_0052B4E0 *f68;
-} O_0052B4E0;
+    SwingshotClawVars *f68;
+} SwingshotClawMoby;
 extern void func_003BD360(void *);
 extern void func_003C2868(void *);
 
 /* Steps a follower moby tied to a parent of class 0x18DF: removes itself when the parent is gone,
  * otherwise changes state and animation (moby_anim_blend) to follow the parent's state, then
  * refreshes bounds. */
-void func_L39_0052AF78(O_0052B4E0 *p) {
-    S_0052B4E0 *s;
+void swingshot_claw_update(SwingshotClawMoby *p) {
+    SwingshotClawVars *s;
 
     if (p != 0) {
         s = p->f68;

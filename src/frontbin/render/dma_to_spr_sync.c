@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/frontbin.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_003A0760(u8 *, u32);
-extern void func_003A02E8();
-void func_003A0760(u8 *, u32);
+extern void wad_decompress(u8 *, u32);
+extern void texture_upload_queue_flush();
+void wad_decompress(u8 *, u32);
 /* --- end of declarations from other files --- */
 
 ASM_FUNC("asm/handwritten", func_003A0180);

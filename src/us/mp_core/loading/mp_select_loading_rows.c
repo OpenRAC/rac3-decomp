@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
 /* NTSC-U version of func_00296AF8 (src/mp_core/loading/match_screen.c): its fields +0x6A4.. are a word lower than PAL's +0x6A8.. */
 
@@ -62,7 +63,7 @@ typedef struct {
     u8 f6AD;
     u8 f6AE;
     u8 f6AF;
-} G_00677FD8;
+} MpMatchLoadingScreen;
 typedef struct {
     u8 pad0[0x17C];
     s16 f17C;
@@ -84,24 +85,24 @@ typedef struct {
     s8 f19C;
     u8 pad19D[2];
     u8 f19F;
-} P_00677FD8;
+} MpLoadingMatchSettings;
 typedef struct {
     u8 pad0[0x170];
     s32 f170;
     u8 pad174[0x604 - 0x174];
     s32 f604;
-} R_00677FD8;
-extern G_00677FD8 D_U_0024E9C0;
+} MpLoadingNetworkState;
+extern MpMatchLoadingScreen mp_match_loading_screen_us;
 extern void func_U_00296AE8(void);
 /* localdecomp:start func_U_00296AE8 */
 
-extern G_00677FD8 D_U_0024E9C0;
+extern MpMatchLoadingScreen mp_match_loading_screen_us;
 #include "vu0.h"
 typedef struct {
     u8 b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, bA;
     u8 pad[0x6A4 - 0xB];
     s32 f6A4;
-} T_006787B0;
+} MpPreviewHiddenRows;
 typedef struct {
     u8 pad0[0x180];
     s32 f180;
@@ -117,17 +118,17 @@ typedef struct {
     s8 s19C;
     u8 pad19D[2];
     u8 u19F;
-} O_006787B0;
-extern O_006787B0 *D_U_002417C0_00296AF8;
+} MpTipGameSettings;
+extern MpTipGameSettings *D_U_002417C0_00296AF8;
 __asm__(".extern D_U_002417C0_00296AF8, 16");
 
 void func_U_00296AE8(void) {
-    O_006787B0 *o = D_U_002417C0_00296AF8;
+    MpTipGameSettings *o = D_U_002417C0_00296AF8;
     switch (o->f180) {
     case 0: {
-        T_006787B0 *t;
-        *(u8 *)&D_U_0024E9C0 = 0;
-        t = (T_006787B0 *)&D_U_0024E9C0;
+        MpPreviewHiddenRows *t;
+        *(u8 *)&mp_match_loading_screen_us = 0;
+        t = (MpPreviewHiddenRows *)&mp_match_loading_screen_us;
         t->b1 = 0;
         t->b2 = 1;
         t->b3 = t->f6A4 == 0;
@@ -141,9 +142,9 @@ void func_U_00296AE8(void) {
         break;
     }
     case 1: {
-        T_006787B0 *t;
-        *(u8 *)&D_U_0024E9C0 = 0;
-        t = (T_006787B0 *)&D_U_0024E9C0;
+        MpPreviewHiddenRows *t;
+        *(u8 *)&mp_match_loading_screen_us = 0;
+        t = (MpPreviewHiddenRows *)&mp_match_loading_screen_us;
         t->b1 = 0;
         t->b2 = 0;
         t->b3 = t->f6A4 == 0;
@@ -157,9 +158,9 @@ void func_U_00296AE8(void) {
         break;
     }
     case 2: {
-        T_006787B0 *t;
-        *(u8 *)&D_U_0024E9C0 = 0;
-        t = (T_006787B0 *)&D_U_0024E9C0;
+        MpPreviewHiddenRows *t;
+        *(u8 *)&mp_match_loading_screen_us = 0;
+        t = (MpPreviewHiddenRows *)&mp_match_loading_screen_us;
         t->b1 = 0;
         t->b2 = 0;
         t->b3 = t->f6A4 == 0;

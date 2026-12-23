@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_keyboard_frame.h"
 
 /* localdecomp:start func_L39_006A9E90 */
 __asm__(".extern D_001DBC5C_sda, 4");
@@ -24,18 +28,18 @@ __asm__(".extern D_001DD2B4_sda, 4");
 __asm__(".extern D_001DD2B8_sda, 4");
 __asm__(".extern D_001DD2BC_sda, 4");
 __asm__(".extern D_001DD2C0_sda, 4");
-extern s32 D_001DBC5C_sda;
+extern s32 mp_menu_widget_container_id;
 extern f32 D_001DD26C_sda, D_001DD270_sda, D_001DD274_sda, D_001DD278_sda, D_001DD27C_sda;
 extern f32 D_001DD280_sda, D_001DD284_sda, D_001DD288_sda, D_001DD28C_sda, D_001DD290_sda;
 extern f32 D_001DD294_sda, D_001DD298_sda, D_001DD29C_sda, D_001DD2A0_sda;
 extern f32 D_001DD2A4_sda, D_001DD2A8_sda, D_001DD2AC_sda, D_001DD2B0_sda;
 extern f32 D_001DD2B4_sda, D_001DD2B8_sda, D_001DD2BC_sda, D_001DD2C0_sda;
-extern s32 func_L39_0067F1B0(void);
-extern s32 func_003E9138(s32, s32, s32, f32, f32, f32, f32);
-extern s32 func_003E9270(s32, s32, f32, f32, f32, f32, f32, f32);
-extern s32 func_003E8EF0(s32, s32, s32, f32, f32, f32, f32, f32);
-extern void func_003E8630(s32, s32);
-extern void func_L39_00688460(void *a0, void *p1, void *p2, void *p3, void *p4, void *p5, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5);
+extern s32 mp_menu_slot_next_id(void);
+extern s32 gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
+extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
+extern s32 gui_model_create(s32, s32, s32, f32, f32, f32, f32, f32);
+extern void gui_container_add(s32, s32);
+extern void mp_menu_elements_create(void *a0, void *p1, void *p2, void *p3, void *p4, void *p5, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5);
 
 typedef struct {
     u8 pad0[0x39C];
@@ -44,28 +48,28 @@ typedef struct {
 
 /* mp_keyboard_frame: (screen) Create the keyboard background, rules and highlight elements in
  * the active GUI container. */
-void func_L39_006A9E90(void *screen)
+void mp_keyboard_frame(void *screen)
 {
     s32 elementIds[4];
     KeyboardScreen *keyboard = screen;
 
-    func_003E9138(keyboard->shadow = func_L39_0067F1B0(), 0x80000000, 0, D_001DD294_sda, D_001DD298_sda, D_001DD29C_sda, D_001DD2A0_sda);
-    func_003E8630(D_001DBC5C_sda, keyboard->shadow);
-    func_003E9138(keyboard->separator = func_L39_0067F1B0(), 0x331465B7, 0, D_001DD294_sda, D_001DD298_sda, D_001DD29C_sda, D_001DD2A0_sda);
-    func_003E8630(D_001DBC5C_sda, keyboard->separator);
-    func_003E9138(keyboard->elementA = func_L39_0067F1B0(), 0x80000000, 0, D_001DD2A4_sda, D_001DD2A8_sda, D_001DD2AC_sda, D_001DD2B0_sda);
-    func_003E8630(D_001DBC5C_sda, keyboard->elementA);
-    func_003E9138(keyboard->elementB = func_L39_0067F1B0(), 0x331465B7, 0, D_001DD2A4_sda, D_001DD2A8_sda, D_001DD2AC_sda, D_001DD2B0_sda);
-    func_003E8630(D_001DBC5C_sda, keyboard->elementB);
-    func_003E9270(keyboard->elementC = func_L39_0067F1B0(), 0x332299DE, D_001DD2B4_sda, D_001DD2B8_sda, D_001DD2BC_sda, D_001DD2C0_sda, 0.004f, 0.004f);
-    func_003E8630(D_001DBC5C_sda, keyboard->elementC);
-    func_003E8EF0(keyboard->leftModel = func_L39_0067F1B0(), 0x64, 0x332299DE, D_001DD26C_sda, D_001DD270_sda, D_001DD274_sda, D_001DD278_sda, D_001DD27C_sda);
-    func_003E8630(D_001DBC5C_sda, keyboard->leftModel);
-    func_003E8EF0(keyboard->rightModel = func_L39_0067F1B0(), 0x65, 0x332299DE, D_001DD280_sda, D_001DD284_sda, D_001DD288_sda, D_001DD28C_sda, D_001DD290_sda);
-    func_003E8630(D_001DBC5C_sda, keyboard->rightModel);
-    func_003E9138(keyboard->panelId = func_L39_0067F1B0(), 0x8066CCFF, 0, 2.0f, 2.0f, 0.02f, 0.05f);
-    func_003E8630(D_001DBC5C_sda, keyboard->panelId);
-    func_L39_00688460(screen, elementIds, elementIds, elementIds, elementIds, elementIds, 2.0f, 2.0f, 0.0f, 0.0f, 1.0f);
+    gui_sprite_create(keyboard->shadow = mp_menu_slot_next_id(), 0x80000000, 0, D_001DD294_sda, D_001DD298_sda, D_001DD29C_sda, D_001DD2A0_sda);
+    gui_container_add(mp_menu_widget_container_id, keyboard->shadow);
+    gui_sprite_create(keyboard->separator = mp_menu_slot_next_id(), 0x331465B7, 0, D_001DD294_sda, D_001DD298_sda, D_001DD29C_sda, D_001DD2A0_sda);
+    gui_container_add(mp_menu_widget_container_id, keyboard->separator);
+    gui_sprite_create(keyboard->elementA = mp_menu_slot_next_id(), 0x80000000, 0, D_001DD2A4_sda, D_001DD2A8_sda, D_001DD2AC_sda, D_001DD2B0_sda);
+    gui_container_add(mp_menu_widget_container_id, keyboard->elementA);
+    gui_sprite_create(keyboard->elementB = mp_menu_slot_next_id(), 0x331465B7, 0, D_001DD2A4_sda, D_001DD2A8_sda, D_001DD2AC_sda, D_001DD2B0_sda);
+    gui_container_add(mp_menu_widget_container_id, keyboard->elementB);
+    gui_outline_create(keyboard->elementC = mp_menu_slot_next_id(), 0x332299DE, D_001DD2B4_sda, D_001DD2B8_sda, D_001DD2BC_sda, D_001DD2C0_sda, 0.004f, 0.004f);
+    gui_container_add(mp_menu_widget_container_id, keyboard->elementC);
+    gui_model_create(keyboard->leftModel = mp_menu_slot_next_id(), 0x64, 0x332299DE, D_001DD26C_sda, D_001DD270_sda, D_001DD274_sda, D_001DD278_sda, D_001DD27C_sda);
+    gui_container_add(mp_menu_widget_container_id, keyboard->leftModel);
+    gui_model_create(keyboard->rightModel = mp_menu_slot_next_id(), 0x65, 0x332299DE, D_001DD280_sda, D_001DD284_sda, D_001DD288_sda, D_001DD28C_sda, D_001DD290_sda);
+    gui_container_add(mp_menu_widget_container_id, keyboard->rightModel);
+    gui_sprite_create(keyboard->panelId = mp_menu_slot_next_id(), 0x8066CCFF, 0, 2.0f, 2.0f, 0.02f, 0.05f);
+    gui_container_add(mp_menu_widget_container_id, keyboard->panelId);
+    mp_menu_elements_create(screen, elementIds, elementIds, elementIds, elementIds, elementIds, 2.0f, 2.0f, 0.0f, 0.0f, 1.0f);
 }
 /* localdecomp:end func_L39_006A9E90 */
 
@@ -103,109 +107,109 @@ __asm__(".extern D_L39_00248A38, 16");
 __asm__(".extern D_L39_00248A3C, 16");
 __asm__(".extern D_L39_00248A40, 16");
 __asm__(".extern D_L39_00248A44, 16");
-extern const f32 D_L39_00248A18, D_L39_00248A1C, D_L39_00248A20, D_L39_00248A24, D_L39_00248A28, D_L39_00248A2C, D_L39_00248A30, D_L39_00248A34, D_L39_00248A38, D_L39_00248A3C, D_L39_00248A40, D_L39_00248A44;
+extern const f32 mp_keyboard_row0_x, mp_keyboard_row1_x, mp_keyboard_row2_x, mp_keyboard_row3_x, mp_keyboard_row0_y, mp_keyboard_row1_y, mp_keyboard_row2_y, mp_keyboard_row3_y, mp_keyboard_row0_spacing, mp_keyboard_row1_spacing, mp_keyboard_row2_spacing, mp_keyboard_row3_spacing;
 
-extern u8 D_001A58C7[];
-extern u16 D_L39_004B0890[][5], D_L39_004B0A98[][5], D_L39_004B0CA0[][5], D_L39_004B0EA8[][5], D_L39_004B10B0[][5], D_L39_004B12B8[][5];
-extern void func_L39_006A8E90(void);
-extern void func_L39_006A8F08(u16 (*src)[5], s32 n);
-extern s32 func_L39_0067F100(s32);
-extern void func_L39_0068AAB8(void *);
-extern void func_L39_006AB780(u8 *p, s32 a1, s32 a2);
-extern void func_L39_006AB098(void *);
-extern s32 func_L39_0068B2F8(void *, s32, s32);
+extern u8 mp_menu_language_index[];
+extern u16 mp_keyboard_chars_restricted[][5], mp_keyboard_chars_default[][5], mp_keyboard_chars_language_2[][5], mp_keyboard_chars_language_3[][5], mp_keyboard_chars_language_4[][5], mp_keyboard_chars_language_5[][5];
+extern void mp_keyboard_init_encoding(void);
+extern void mp_keyboard_copy_layout(u16 (*src)[5], s32 n);
+extern s32 mp_menu_slot_push(s32);
+extern void mp_menu_enter(void *);
+extern void mp_keyboard_set_modifiers(u8 *p, s32 a1, s32 a2);
+extern void mp_keyboard_update_labels(void *);
+extern s32 mp_menu_select_item(void *, s32, s32);
 
 /* mp_keyboard_open: (page) Screen 19 (keyboard). Select the language or restricted character
  * set, place the keys and focus the first entry key. */
-void func_L39_006AA0F0(void *page)
+void mp_keyboard_open(void *page)
 {
     KeyboardShiftData *screen = page;
     s32 i;
 
-    func_L39_006A8E90();
+    mp_keyboard_init_encoding();
     if (screen->restricted != 0) {
         screen->pageCount = 2;
-        func_L39_006A8F08(D_L39_004B0890, 2);
+        mp_keyboard_copy_layout(mp_keyboard_chars_restricted, 2);
     } else {
-        switch (D_001A58C7[0]) {
+        switch (mp_menu_language_index[0]) {
         case 2:
             screen->pageCount = 3;
-            func_L39_006A8F08(D_L39_004B0CA0, 3);
+            mp_keyboard_copy_layout(mp_keyboard_chars_language_2, 3);
             break;
         case 3:
             screen->pageCount = 3;
-            func_L39_006A8F08(D_L39_004B0EA8, 3);
+            mp_keyboard_copy_layout(mp_keyboard_chars_language_3, 3);
             break;
         case 4:
             screen->pageCount = 3;
-            func_L39_006A8F08(D_L39_004B10B0, 3);
+            mp_keyboard_copy_layout(mp_keyboard_chars_language_4, 3);
             break;
         case 5:
             screen->pageCount = 4;
-            func_L39_006A8F08(D_L39_004B12B8, 4);
+            mp_keyboard_copy_layout(mp_keyboard_chars_language_5, 4);
             break;
         case 0:
         case 1:
         default:
             screen->pageCount = 4;
-            func_L39_006A8F08(D_L39_004B0A98, 4);
+            mp_keyboard_copy_layout(mp_keyboard_chars_default, 4);
             break;
         }
     }
-    func_L39_0067F100(0x340000);
-    func_L39_0068AAB8(screen);
+    mp_menu_slot_push(0x340000);
+    mp_menu_enter(screen);
     {
     KeyboardData layout[52] = {
-        { D_L39_00248A20 + D_L39_00248A40 * 0.0f, D_L39_00248A30, 0.055f, 0.055f },
-        { D_L39_00248A24 + D_L39_00248A44 * 4.0f, D_L39_00248A34, 0.055f, 0.055f },
-        { D_L39_00248A24 + D_L39_00248A44 * 2.0f, D_L39_00248A34, 0.055f, 0.055f },
-        { D_L39_00248A20 + D_L39_00248A40 * 2.0f, D_L39_00248A30, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 2.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A20 + D_L39_00248A40 * 3.0f, D_L39_00248A30, 0.055f, 0.055f },
-        { D_L39_00248A20 + D_L39_00248A40 * 4.0f, D_L39_00248A30, 0.055f, 0.055f },
-        { D_L39_00248A20 + D_L39_00248A40 * 5.0f, D_L39_00248A30, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 7.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A20 + D_L39_00248A40 * 6.0f, D_L39_00248A30, 0.055f, 0.055f },
-        { D_L39_00248A20 + D_L39_00248A40 * 7.0f, D_L39_00248A30, 0.055f, 0.055f },
-        { D_L39_00248A20 + D_L39_00248A40 * 8.0f, D_L39_00248A30, 0.055f, 0.055f },
-        { D_L39_00248A24 + D_L39_00248A44 * 6.0f, D_L39_00248A34, 0.055f, 0.055f },
-        { D_L39_00248A24 + D_L39_00248A44 * 5.0f, D_L39_00248A34, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 8.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 9.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 0.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 3.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A20 + D_L39_00248A40 * 1.0f, D_L39_00248A30, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 4.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 6.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A24 + D_L39_00248A44 * 3.0f, D_L39_00248A34, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 1.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A24 + D_L39_00248A44 * 1.0f, D_L39_00248A34, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 5.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A24 + D_L39_00248A44 * 0.0f, D_L39_00248A34, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 0.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 1.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 2.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 3.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 4.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 5.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 6.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 7.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 8.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 9.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { D_L39_00248A24 + D_L39_00248A44 * 7.0f, D_L39_00248A34, 0.055f, 0.055f },
-        { D_L39_00248A24 + D_L39_00248A44 * 8.0f, D_L39_00248A34, 0.055f, 0.055f },
-        { D_L39_00248A24 + D_L39_00248A44 * 9.0f, D_L39_00248A34, 0.055f, 0.055f },
-        { D_L39_00248A20 + D_L39_00248A40 * 9.0f, D_L39_00248A30, 0.055f, 0.055f },
-        { D_L39_00248A20 + D_L39_00248A40 * 10.0f, D_L39_00248A30, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 10.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A1C + D_L39_00248A3C * 11.0f, D_L39_00248A2C, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 10.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { D_L39_00248A18 + D_L39_00248A38 * 11.0f, D_L39_00248A28, 0.055f, 0.055f },
-        { 0.155f, D_L39_00248A34, 0.112f, 0.055f },
-        { 0.143f, D_L39_00248A30, 0.09f, 0.055f },
-        { 0.837f, D_L39_00248A34, 0.132f, 0.055f },
-        { 0.85f, D_L39_00248A30, 0.105f, 0.055f },
-        { 0.859f, D_L39_00248A28, 0.09f, 0.055f },
+        { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 0.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
+        { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 4.0f, mp_keyboard_row3_y, 0.055f, 0.055f },
+        { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 2.0f, mp_keyboard_row3_y, 0.055f, 0.055f },
+        { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 2.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 2.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 3.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
+        { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 4.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
+        { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 5.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 7.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 6.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
+        { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 7.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
+        { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 8.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
+        { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 6.0f, mp_keyboard_row3_y, 0.055f, 0.055f },
+        { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 5.0f, mp_keyboard_row3_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 8.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 9.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 0.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 3.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 1.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 4.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 6.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 3.0f, mp_keyboard_row3_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 1.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 1.0f, mp_keyboard_row3_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 5.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 0.0f, mp_keyboard_row3_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 0.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 1.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 2.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 3.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 4.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 5.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 6.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 7.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 8.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 9.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 7.0f, mp_keyboard_row3_y, 0.055f, 0.055f },
+        { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 8.0f, mp_keyboard_row3_y, 0.055f, 0.055f },
+        { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 9.0f, mp_keyboard_row3_y, 0.055f, 0.055f },
+        { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 9.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
+        { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 10.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 10.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row1_x + mp_keyboard_row1_spacing * 11.0f, mp_keyboard_row1_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 10.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { mp_keyboard_row0_x + mp_keyboard_row0_spacing * 11.0f, mp_keyboard_row0_y, 0.055f, 0.055f },
+        { 0.155f, mp_keyboard_row3_y, 0.112f, 0.055f },
+        { 0.143f, mp_keyboard_row2_y, 0.09f, 0.055f },
+        { 0.837f, mp_keyboard_row3_y, 0.132f, 0.055f },
+        { 0.85f, mp_keyboard_row2_y, 0.105f, 0.055f },
+        { 0.859f, mp_keyboard_row0_y, 0.09f, 0.055f },
         { 0.0f, 0.0f, 0.05f, 0.05f },
         { 0.0f, 0.0f, 0.05f, 0.05f },
     };
@@ -224,12 +228,12 @@ void func_L39_006AA0F0(void *page)
         screen->items[i - 2]->methods->setFlags(screen->items[i - 2], 0x40, 1);
     }
     }
-    func_L39_006AB780(page, 1, 0);
+    mp_keyboard_set_modifiers(page, 1, 0);
     screen->keyRow = 0;
     screen->keyColumn = 0;
     screen->shift = 0;
     screen->page = 0;
-    func_L39_006AB098(screen);
-    func_L39_0068B2F8(screen, 8, 0);
+    mp_keyboard_update_labels(screen);
+    mp_menu_select_item(screen, 8, 0);
 }
 /* localdecomp:end func_L39_006AA0F0 */

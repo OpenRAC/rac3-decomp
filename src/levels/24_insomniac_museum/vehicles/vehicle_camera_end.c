@@ -1,29 +1,31 @@
 #include "common.h"
+#include "names/levels/level_24.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L24_0034EBF8 */
-void func_L01_003EB5E0(s32, s32);
-void func_L01_003F2AF8(s32, s32);
+void camera_end_current(s32, s32);
+void camera_volume_remove(s32, s32);
 
 /* Releases the hover vehicle's chase camera volume if it has one, otherwise ends the current
    scripted camera. */
-void func_L24_0034EBF8(void *moby) {
+void vehicle_camera_end(void *moby) {
     s32 volume;
     void *pvars;
 
     pvars = *(void **)((u8 *)moby + 0x68);
     volume = *(s32 *)((u8 *)pvars + 0x158);
     if (volume != 0) {
-        func_L01_003F2AF8(0, volume);
+        camera_volume_remove(0, volume);
         *(s32 *)((u8 *)pvars + 0x158) = 0;
         return;
     }
-    func_L01_003EB5E0(0, 3);
+    camera_end_current(0, 3);
 }
 /* localdecomp:end func_L24_0034EBF8 */
 
 /* localdecomp:start func_L24_0034EC40 */
 #include "vu0.h"
-typedef struct S_0034EC40 {
+typedef struct MuseumHoverVars {
     u8 pad0[0x30];
     f32 health;
     s16 max_health;
@@ -52,18 +54,18 @@ typedef struct S_0034EC40 {
     s16 x166;
     s16 x168;
     s16 x16A;
-} S_0034EC40;
-extern void func_L01_0043A430(void *, s32, void *);
-extern void func_L01_004450F0(void *, s32, s32);
+} MuseumHoverVars;
+extern void joint_layer_hook(void *, s32, void *);
+extern void moby_set_state(void *, s32, s32);
 __asm__(".extern D_L24_001DD3D0, 4");
-extern f32 D_L24_001DD3D0;
+extern f32 museum_hover_scale;
 
 /* Initializes the hover vehicle: joint hooks, health 100, scale, zero velocity and timers, then
    sets its first state. */
-void func_L24_0034EC40(u8 *moby) {
-    S_0034EC40 *pvars = *(S_0034EC40 **)(moby + 0x68);
-    func_L01_0043A430(moby, 0, pvars->x80);
-    func_L01_0043A430(moby, 1, pvars->xC0);
+void vehicle_init(u8 *moby) {
+    MuseumHoverVars *pvars = *(MuseumHoverVars **)(moby + 0x68);
+    joint_layer_hook(moby, 0, pvars->x80);
+    joint_layer_hook(moby, 1, pvars->xC0);
     pvars->max_health = 100;
     pvars->health = 100.0f;
     pvars->x3E = 1;
@@ -74,7 +76,7 @@ void func_L24_0034EC40(u8 *moby) {
     qzero(&pvars->x120);
     pvars->x144 = 0;
     pvars->x14C = 0;
-    *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 0.1f * D_L24_001DD3D0;
+    *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 0.1f * museum_hover_scale;
     pvars->x140 = 0;
     pvars->x148 = 0;
     pvars->last_z = *(f32 *)(moby + 0x18);
@@ -84,6 +86,6 @@ void func_L24_0034EC40(u8 *moby) {
     pvars->target = 0;
     pvars->target_height = 0;
     pvars->x164 = 0;
-    func_L01_004450F0(moby, 0, 1);
+    moby_set_state(moby, 0, 1);
 }
 /* localdecomp:end func_L24_0034EC40 */

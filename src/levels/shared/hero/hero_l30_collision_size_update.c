@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L30_004BC210 */
 typedef struct {
@@ -20,7 +23,7 @@ typedef struct {
     u8 pad2A8[0x360 - 0x2A8];
     s32 ground_frames;          /* 0x360 */
     u8 pad364[0x46E - 0x364];
-    u8 jump_past_apex;          /* 0x46E */
+    u8 past_apex;          /* 0x46E */
     u8 pad46F[0x47C - 0x46F];
     s16 jump_push_frames;       /* 0x47C */
     u8 pad47E[0x488 - 0x47E];
@@ -38,83 +41,83 @@ typedef struct {
     u8 pad25D8[0x25E0 - 0x25D8];
     s32 s25E0;                  /* 0x25E0 */
     u8 body_kind;               /* 0x25E4 */
-} H_004BC210;
+} HeroCollisionSizeVidcomic;
 
-extern H_004BC210 D_001A4BE0;
-extern f32 func_003C4138(f32 *, f32, f32);
-extern f32 func_0038CF38(void *, void *);
-extern void func_L01_004482A0(f32 *, f32 *, f32, f32, f32, f32);
+extern HeroCollisionSizeVidcomic hero;
+extern f32 approach_float(f32 *, f32, f32);
+extern f32 vec_distance_xy(void *, void *);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 
 /* Sets the target height, center height and radius of the hero's collision body for his body
    kind and state, then eases the current values towards them; snap jumps straight there first
    (not for body kind 5). */
-void func_L30_004BC210(s32 snap) {
-    switch (D_001A4BE0.body_kind) {
+void hero_l30_collision_size_update(s32 snap) {
+    switch (hero.body_kind) {
     case 0:
-        D_001A4BE0.target_height = 0.8f;
-        D_001A4BE0.target_centre_height = 0.7f;
-        D_001A4BE0.target_radius = 0.45f;
+        hero.target_height = 0.8f;
+        hero.target_centre_height = 0.7f;
+        hero.target_radius = 0.45f;
         break;
     case 1:
-        D_001A4BE0.target_height = 0.55f;
-        D_001A4BE0.target_centre_height = 0.45f;
-        D_001A4BE0.target_radius = 0.25f;
+        hero.target_height = 0.55f;
+        hero.target_centre_height = 0.45f;
+        hero.target_radius = 0.25f;
         break;
     case 5:
-        D_001A4BE0.target_height = 1.71999991f;
-        D_001A4BE0.target_centre_height = 1.2f;
-        D_001A4BE0.target_radius = 0.85f;
+        hero.target_height = 1.71999991f;
+        hero.target_centre_height = 1.2f;
+        hero.target_radius = 0.85f;
         break;
     case 3:
-        D_001A4BE0.target_height = 0.8f;
-        D_001A4BE0.target_centre_height = 0.6f;
-        D_001A4BE0.target_radius = 0.45f;
+        hero.target_height = 0.8f;
+        hero.target_centre_height = 0.6f;
+        hero.target_radius = 0.45f;
         break;
     }
 
-    if (D_001A4BE0.state_type == 4) {
-        if (D_001A4BE0.jump_push_frames < D_001A4BE0.state_timer && D_001A4BE0.jump_past_apex == 0) {
-            D_001A4BE0.target_centre_height = D_001A4BE0.f488;
+    if (hero.state_type == 4) {
+        if (hero.jump_push_frames < hero.state_timer && hero.past_apex == 0) {
+            hero.target_centre_height = hero.f488;
         }
-    } else if (D_001A4BE0.state == 6) {
-        D_001A4BE0.target_centre_height = 0.5f;
-    } else if (D_001A4BE0.state == 4) {
-        D_001A4BE0.target_height = 0.350000024f;
-    } else if (D_001A4BE0.state_type == 0x11 || D_001A4BE0.state_type == 0x12) {
-        D_001A4BE0.target_height = 0.0f;
-        D_001A4BE0.target_centre_height = 0.0f;
-    } else if (D_001A4BE0.b1474 != 0 && D_001A4BE0.ground_frames != 0) {
-        D_001A4BE0.target_height = 0.8f;
-        D_001A4BE0.target_centre_height = 0.9f;
-    } else if (D_001A4BE0.state == 0x81) {
-        D_001A4BE0.target_radius = 0.8f;
-    } else if (D_001A4BE0.state == 0x50) {
-        D_001A4BE0.target_radius = 0.5f;
-    } else if (D_001A4BE0.state == 0xA3) {
-        D_001A4BE0.target_height = 1.4f - D_001A4BE0.radius;
-        D_001A4BE0.target_radius = 0.57f;
-    } else if (D_001A4BE0.state == 0xA6) {
-        D_001A4BE0.target_height = 1.3f - D_001A4BE0.radius;
-        D_001A4BE0.target_radius = 0.9f;
+    } else if (hero.state == 6) {
+        hero.target_centre_height = 0.5f;
+    } else if (hero.state == 4) {
+        hero.target_height = 0.350000024f;
+    } else if (hero.state_type == 0x11 || hero.state_type == 0x12) {
+        hero.target_height = 0.0f;
+        hero.target_centre_height = 0.0f;
+    } else if (hero.b1474 != 0 && hero.ground_frames != 0) {
+        hero.target_height = 0.8f;
+        hero.target_centre_height = 0.9f;
+    } else if (hero.state == 0x81) {
+        hero.target_radius = 0.8f;
+    } else if (hero.state == 0x50) {
+        hero.target_radius = 0.5f;
+    } else if (hero.state == 0xA3) {
+        hero.target_height = 1.4f - hero.radius;
+        hero.target_radius = 0.57f;
+    } else if (hero.state == 0xA6) {
+        hero.target_height = 1.3f - hero.radius;
+        hero.target_radius = 0.9f;
     }
 
-    if (D_001A4BE0.body_kind == 5) {
-        func_003C4138(&D_001A4BE0.height, D_001A4BE0.target_height, 0.24000001f);
-        func_003C4138(&D_001A4BE0.centre_height, D_001A4BE0.target_centre_height, 0.24000001f);
-        func_003C4138(&D_001A4BE0.radius, D_001A4BE0.target_radius, 0.140000015f);
+    if (hero.body_kind == 5) {
+        approach_float(&hero.height, hero.target_height, 0.24000001f);
+        approach_float(&hero.centre_height, hero.target_centre_height, 0.24000001f);
+        approach_float(&hero.radius, hero.target_radius, 0.140000015f);
         return;
     }
     if (snap) {
-        D_001A4BE0.height = D_001A4BE0.target_height;
-        D_001A4BE0.centre_height = D_001A4BE0.target_centre_height;
-        D_001A4BE0.radius = D_001A4BE0.target_radius;
+        hero.height = hero.target_height;
+        hero.centre_height = hero.target_centre_height;
+        hero.radius = hero.target_radius;
     }
-    if (D_001A4BE0.b2A7 == 0 || D_001A4BE0.prev_state == 0x12 || D_001A4BE0.s25E0 == 0x12
-        || (D_001A4BE0.body_kind == 0 && D_001A4BE0.centre_height < 0.53f) || D_001A4BE0.state_type == 0x11 || D_001A4BE0.in_puddle != 0
-        || func_0038CF38(D_001A4BE0.v260, D_001A4BE0.pos) > D_001A4BE0.radius * 0.5f) {
-        func_003C4138(&D_001A4BE0.height, D_001A4BE0.target_height, 0.024f);
-        func_003C4138(&D_001A4BE0.centre_height, D_001A4BE0.target_centre_height, 0.024f);
-        func_L01_004482A0(&D_001A4BE0.radius, &D_001A4BE0.radius_rate, D_001A4BE0.target_radius, 0.0288000014f, 0.432000041f, 0.0800000057f);
+    if (hero.b2A7 == 0 || hero.prev_state == 0x12 || hero.s25E0 == 0x12
+        || (hero.body_kind == 0 && hero.centre_height < 0.53f) || hero.state_type == 0x11 || hero.in_puddle != 0
+        || vec_distance_xy(hero.v260, hero.pos) > hero.radius * 0.5f) {
+        approach_float(&hero.height, hero.target_height, 0.024f);
+        approach_float(&hero.centre_height, hero.target_centre_height, 0.024f);
+        game_spring(&hero.radius, &hero.radius_rate, hero.target_radius, 0.0288000014f, 0.432000041f, 0.0800000057f);
     }
 }
 /* localdecomp:end func_L30_004BC210 */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00545740 (src/levels/shared/L39_00545498.c): 12 -> 15 */
 /* localdecomp:start func_L39_00544EB0 */
@@ -14,13 +15,13 @@ extern void func_003886E8(void *, void *, f32);
 extern void func_003BDA38(void *, s32, void *);
 extern void func_00388E78(void *, void *);
 extern void func_003888F0(void *, void *, void *);
-extern u8 *func_L39_00528810(s32 a0, void *a1, void *a2, s32 a3, s32 a4, f32 f0, f32 f1, f32 f2, f32 f3);
-extern s32 func_L39_0066B708(void *, s32, void *, s32, void *);
+extern u8 *homing_l39_projectile_spawn(s32 a0, void *a1, void *a2, s32 a3, s32 a4, f32 f0, f32 f1, f32 f2, f32 f3);
+extern s32 shot_event_send(void *, s32, void *, s32, void *);
 
 /* Fires a shot from the moby toward the target a1: computes yaw and pitch from the offset, builds a
- * muzzle position from a matrix transform, spawns the shot with func_L39_00528810, links it to the
+ * muzzle position from a matrix transform, spawns the shot with `homing_l39_projectile_spawn`, links it to the
  * weapon data and toggles the muzzle byte at 0x380. */
-void func_L39_00544EB0(u8 *a0, u8 *a1, u32 a2) {
+void hover_vehicle_fire_missile(u8 *a0, u8 *a1, u32 a2) {
     vu0_v4 pos;
     vu0_v4 d = {0.0f, 0.0f, 0.0f, 0.0f};
     vu0_v4 off;
@@ -49,7 +50,7 @@ void func_L39_00544EB0(u8 *a0, u8 *a1, u32 a2) {
     func_003BDA38(a0, s[0x380], &pos);
     func_00388E78(m, rot);
     func_003888F0(&o, s + 0x290, m);
-    r = func_L39_00528810((s32)a0, &pos, a1, a2, 0, yaw, pitch, o.x, D_L39_0024AFE8_00544EB0);
+    r = homing_l39_projectile_spawn((s32)a0, &pos, a1, a2, 0, yaw, pitch, o.x, D_L39_0024AFE8_00544EB0);
     if (r == 0) {
         return;
     }
@@ -61,7 +62,7 @@ void func_L39_00544EB0(u8 *a0, u8 *a1, u32 a2) {
             p = *(s32 **)(g + 0x2DC);
         }
         if (p != 0) {
-            *(s32 *)(*(u8 **)(r + 0x68) + 0x60) = func_L39_0066B708(p, 8, r, 0, a1);
+            *(s32 *)(*(u8 **)(r + 0x68) + 0x60) = shot_event_send(p, 8, r, 0, a1);
         }
         *(s16 *)(s + 0x37E) = 0xF;
     }

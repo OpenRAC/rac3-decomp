@@ -1,18 +1,22 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005CDCF0 */
 typedef int s128 __attribute__((mode(TI)));
 
-extern u8 *D_L39_00296818[];
-extern void *func_003CD108(s32);
+extern u8 *particle_texture_table[];
+extern void *part_alloc(s32);
 
 /* Spawns a type 59 particle. In follow mode 1 with a target moby it keeps its offset from the
    target, so it can move with it. Returns the particle, or 0 if none is free. */
-u8 *func_L39_005CDCF0(s128 *position, s32 color, u8 roll, s32 texture_index, s32 normal_blend, s32 life, s32 follow_mode, u8 *target, f32 size) {
+u8 *particle_spawn_still_mp(s128 *position, s32 color, u8 roll, s32 texture_index, s32 normal_blend, s32 life, s32 follow_mode, u8 *target, f32 size) {
     u8 *particle;
     u8 *data;
 
-    particle = func_003CD108(59);
+    particle = part_alloc(59);
     if (particle != 0) {
         data = particle + 0x20;
         *(s32 *)(data + 0x10) = follow_mode;
@@ -32,7 +36,7 @@ u8 *func_L39_005CDCF0(s128 *position, s32 color, u8 roll, s32 texture_index, s32
         particle[8] = roll;
         particle[1] = 0;
         *(f32 *)(particle + 0xC) = size * 210000.0f;
-        particle[2] = *D_L39_00296818[texture_index];
+        particle[2] = *particle_texture_table[texture_index];
         *(s16 *)(particle + 0xA) = life;
     }
     return particle;

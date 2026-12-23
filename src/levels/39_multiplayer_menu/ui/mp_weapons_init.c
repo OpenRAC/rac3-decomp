@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0069EB18 */
 typedef struct {
@@ -41,11 +43,11 @@ extern f32 D_001DCD80_sda;
 extern f32 D_001DCD84_sda;
 extern f32 D_001DCD88_sda;
 extern f32 D_001DCD8C_sda;
-extern u8 D_002484A8[];
-extern u8 D_L39_0047D410[];
-extern void *func_L39_00688388(void *);
-extern void func_L39_0068CD28(u8 *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-extern void func_L39_00689670(void *, void *);
+extern u8 mp_weapons_empty_text[];
+extern u8 mp_weapons_methods[];
+extern void *mp_menu_init(void *);
+extern void mp_menu_item_init(u8 *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+extern void mp_menu_build_items(void *, void *);
 
 typedef struct {
     u8 pad0[0x60];
@@ -59,7 +61,7 @@ typedef struct {
 /* lab_0069EB18: (item, text, x, y, width, height) Prepare the base item description. */
 static __inline__ void lab_0069EB18(WeaponsItem *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
 /* I_init_0069EB18: (item, text, x, y, width, height, tex, color) Prepare the image cell
@@ -94,41 +96,41 @@ static __inline__ void D_init_0069EB18(WeaponsPage *page) {
 
 /* mp_weapons_init: (storage) Screen 40 (weapon picker). Arrange the eight weapon images in two
  * rows and add the selected weapon's name. Return the initialized screen. */
-void *func_L39_0069EB18(const s32 storage) {
+void *mp_weapons_init(const s32 storage) {
     WeaponsWidget *screen = (WeaponsWidget *)storage;
     WeaponsChoice item0, item1, item2, item3, item4, item5, item6, item7;
     WeaponsData caption;
     WeaponsPage page;
 
-    func_L39_00688388(screen);
+    mp_menu_init(screen);
     screen->storage = screen->buf;
-    screen->methods = D_L39_0047D410;
+    screen->methods = mp_weapons_methods;
 
-    I_init_0069EB18(&item0, D_002484A8,
+    I_init_0069EB18(&item0, mp_weapons_empty_text,
         D_001DCD74_sda + (D_001DCD7C_sda - D_001DCD8C_sda - D_001DCD8C_sda) * -1.5f * 0.25f,
         D_001DCD78_sda + -(D_001DCD80_sda - D_001DCD8C_sda) / 3.0f, D_001DCD84_sda, D_001DCD88_sda, 0xED32, 0x706EC8FF);
-    I_init_0069EB18(&item1, D_002484A8,
+    I_init_0069EB18(&item1, mp_weapons_empty_text,
         D_001DCD74_sda + (D_001DCD7C_sda - D_001DCD8C_sda - D_001DCD8C_sda) * -0.5f * 0.25f,
         D_001DCD78_sda + -(D_001DCD80_sda - D_001DCD8C_sda) / 3.0f, D_001DCD84_sda, D_001DCD88_sda, 0xED2E, 0x706EC8FF);
-    I_init_0069EB18(&item2, D_002484A8,
+    I_init_0069EB18(&item2, mp_weapons_empty_text,
         D_001DCD74_sda + (D_001DCD7C_sda - D_001DCD8C_sda - D_001DCD8C_sda) * 0.5f * 0.25f,
         D_001DCD78_sda + -(D_001DCD80_sda - D_001DCD8C_sda) / 3.0f, D_001DCD84_sda, D_001DCD88_sda, 0xED31, 0x706EC8FF);
-    I_init_0069EB18(&item3, D_002484A8,
+    I_init_0069EB18(&item3, mp_weapons_empty_text,
         D_001DCD74_sda + (D_001DCD7C_sda - D_001DCD8C_sda - D_001DCD8C_sda) * 1.5f * 0.25f,
         D_001DCD78_sda + -(D_001DCD80_sda - D_001DCD8C_sda) / 3.0f, D_001DCD84_sda, D_001DCD88_sda, 0xED2F, 0x706EC8FF);
-    I_init_0069EB18(&item4, D_002484A8,
+    I_init_0069EB18(&item4, mp_weapons_empty_text,
         D_001DCD74_sda + (D_001DCD7C_sda - D_001DCD8C_sda - D_001DCD8C_sda) * -1.5f * 0.25f,
         D_001DCD78_sda + (D_001DCD80_sda - D_001DCD8C_sda) * 0.0f / 3.0f, D_001DCD84_sda, D_001DCD88_sda, 0xED4F, 0x706EC8FF);
-    I_init_0069EB18(&item5, D_002484A8,
+    I_init_0069EB18(&item5, mp_weapons_empty_text,
         D_001DCD74_sda + (D_001DCD7C_sda - D_001DCD8C_sda - D_001DCD8C_sda) * -0.5f * 0.25f,
         D_001DCD78_sda + (D_001DCD80_sda - D_001DCD8C_sda) * 0.0f / 3.0f, D_001DCD84_sda, D_001DCD88_sda, 0xED2D, 0x706EC8FF);
-    I_init_0069EB18(&item6, D_002484A8,
+    I_init_0069EB18(&item6, mp_weapons_empty_text,
         D_001DCD74_sda + (D_001DCD7C_sda - D_001DCD8C_sda - D_001DCD8C_sda) * 0.5f * 0.25f,
         D_001DCD78_sda + (D_001DCD80_sda - D_001DCD8C_sda) * 0.0f / 3.0f, D_001DCD84_sda, D_001DCD88_sda, 0xEA77, 0x706EC8FF);
-    I_init_0069EB18(&item7, D_002484A8,
+    I_init_0069EB18(&item7, mp_weapons_empty_text,
         D_001DCD74_sda + (D_001DCD7C_sda - D_001DCD8C_sda - D_001DCD8C_sda) * 1.5f * 0.25f,
         D_001DCD78_sda + (D_001DCD80_sda - D_001DCD8C_sda) * 0.0f / 3.0f, D_001DCD84_sda, D_001DCD88_sda, 0xEA69, 0x706EC8FF);
-    A_init_0069EB18(&caption, D_002484A8, D_001DCD74_sda,
+    A_init_0069EB18(&caption, mp_weapons_empty_text, D_001DCD74_sda,
         D_001DCD78_sda + (D_001DCD80_sda - D_001DCD8C_sda) / 3.0f, D_001DCD7C_sda - D_001DCD8C_sda * 2.0f, 0.05f);
     D_init_0069EB18(&page);
     page.itemCount = 9;
@@ -141,7 +143,7 @@ void *func_L39_0069EB18(const s32 storage) {
     page.items[6] = &item6;
     page.items[7] = &item7;
     page.items[8] = &caption;
-    func_L39_00689670(screen, &page);
+    mp_menu_build_items(screen, &page);
     return screen;
 }
 /* localdecomp:end func_L39_0069EB18 */

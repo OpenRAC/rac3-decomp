@@ -1,10 +1,14 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_skill_update_by_kills.h"
 
 /* declared by functions of L39_006DC228.c, which this file was cut from */
-extern u8 D_001A5CD0[];
-extern void *D_001E2050_sda;
-extern s32 func_L39_006D6E50(s32, s32, s32, s32 *);
-extern void func_L39_006D6E30(s32, s32, s32 *);
+extern u8 mp_network_state[];
+extern void *mp_lobby_context;
+extern s32 mp_ladder_read_stats(s32, s32, s32, s32 *);
+extern void mp_ladder_write_stats(s32, s32, s32 *);
 typedef struct {
     s32 ids[8];
     f32 a[8];
@@ -18,8 +22,8 @@ typedef struct {
     s32 active[8];
     char pad2[0x2E8 - 0x120];
     S_006E0150_Ent ent[8];
-} S_006E0150;
-extern S_006E0150 D_001FD7E8;
+} MpSkillMatchResult;
+extern MpSkillMatchResult mp_results_block;
 
 /* localdecomp:start func_L39_006E08A0 */
 typedef struct {
@@ -46,18 +50,18 @@ typedef struct {
     f32 deviations[4];
 } UpdateByKillsRecord6;
 
-f32 func_L39_006E05C0(s32);
-f32 func_L39_006E0688(s32, s32);
-void func_L39_006E0730(s32 *, s32 *);
-void func_L39_006E07E8(s32 *, s32 *);
-extern f32 (*D_L39_0024A0D4)(f32, f32, f32, f32, f32);
-extern f32 D_001A6950[];
-extern UpdateByKillsRecord5 D_001FD7E8_006E08A0;
+f32 mp_skill_opponent_rating(s32);
+f32 mp_skill_opponent_deviation(s32, s32);
+void mp_skill_team_kill_range(s32 *, s32 *);
+void mp_skill_kill_range(s32 *, s32 *);
+extern f32 (*mp_skill_delta_callback)(f32, f32, f32, f32, f32);
+extern f32 net_rating_settings[];
+extern UpdateByKillsRecord5 mp_results_block_006E08A0;
 
 /* mp_skill_update_by_kills: (ratingOut, deviationOut, playerCount, teamCount, slot, teamIndex,
  * mode) Estimate the result from the player's kills relative to the field. Apply the rating
  * delta and reduce deviation within the configured limits. */
-void func_L39_006E08A0(f32 *ratingOut, f32 *deviationOut, s32 playerCount, s32 teamCount, s32 slot, s32 teamIndex, s32 mode) {
+void mp_skill_update_by_kills(f32 *ratingOut, f32 *deviationOut, s32 playerCount, s32 teamCount, s32 slot, s32 teamIndex, s32 mode) {
     s32 ranges[4];
     f32 rating;
     f32 deviation;
@@ -68,20 +72,20 @@ void func_L39_006E08A0(f32 *ratingOut, f32 *deviationOut, s32 playerCount, s32 t
     f32 killRange;
     f32 outcome;
 
-    rating = ((UpdateByKillsRecord6 *)D_001A5CD0)->ratings[mode];
-    deviation = ((UpdateByKillsRecord6 *)D_001A5CD0)->deviations[mode];
-    opponentRating = func_L39_006E05C0(slot);
-    opponentDeviation = func_L39_006E0688(slot, playerCount);
-    func_L39_006E0730(&ranges[0], &ranges[1]);
-    func_L39_006E07E8(&ranges[2], &ranges[3]);
-    killShare = (f32)D_001FD7E8_006E08A0.combat[slot].kills / (f32)ranges[1];
-    shareThreshold = 1.0f / (f32)(D_001FD7E8_006E08A0.teamResults[teamIndex].count + 1);
+    rating = ((UpdateByKillsRecord6 *)mp_network_state)->ratings[mode];
+    deviation = ((UpdateByKillsRecord6 *)mp_network_state)->deviations[mode];
+    opponentRating = mp_skill_opponent_rating(slot);
+    opponentDeviation = mp_skill_opponent_deviation(slot, playerCount);
+    mp_skill_team_kill_range(&ranges[0], &ranges[1]);
+    mp_skill_kill_range(&ranges[2], &ranges[3]);
+    killShare = (f32)mp_results_block_006E08A0.combat[slot].kills / (f32)ranges[1];
+    shareThreshold = 1.0f / (f32)(mp_results_block_006E08A0.teamResults[teamIndex].count + 1);
     outcome = 0.5f;
     killRange = (f32)(ranges[3] - ranges[2]);
-    if (D_001FD7E8_006E08A0.teams[slot] == D_001FD7E8_006E08A0.winner && shareThreshold < killShare) {
+    if (mp_results_block_006E08A0.teams[slot] == mp_results_block_006E08A0.winner && shareThreshold < killShare) {
         outcome = 1.0f;
     } else if (0.0f < killRange) {
-        outcome = ((f32)D_001FD7E8_006E08A0.combat[slot].kills - (f32)ranges[2]) / killRange;
+        outcome = ((f32)mp_results_block_006E08A0.combat[slot].kills - (f32)ranges[2]) / killRange;
         /* Reserve the full point for a winning player above the contribution threshold. */
         if (0.9f < outcome) {
             outcome = 0.9f;
@@ -90,14 +94,14 @@ void func_L39_006E08A0(f32 *ratingOut, f32 *deviationOut, s32 playerCount, s32 t
             outcome = 0.0f;
         }
     }
-    *ratingOut = rating + D_L39_0024A0D4(rating, opponentRating, deviation, opponentDeviation, outcome);
-    if (D_001A6950[0xE4 / 4] < deviation) {
-        *deviationOut = deviation - D_001A6950[0xE8 / 4];
-        if (D_001A6950[0xDC / 4] < *deviationOut) {
-            *deviationOut = D_001A6950[0xDC / 4];
+    *ratingOut = rating + mp_skill_delta_callback(rating, opponentRating, deviation, opponentDeviation, outcome);
+    if (net_rating_settings[0xE4 / 4] < deviation) {
+        *deviationOut = deviation - net_rating_settings[0xE8 / 4];
+        if (net_rating_settings[0xDC / 4] < *deviationOut) {
+            *deviationOut = net_rating_settings[0xDC / 4];
         }
-        if (*deviationOut < D_001A6950[0xE4 / 4]) {
-            *deviationOut = D_001A6950[0xE4 / 4];
+        if (*deviationOut < net_rating_settings[0xE4 / 4]) {
+            *deviationOut = net_rating_settings[0xE4 / 4];
         }
     }
 }

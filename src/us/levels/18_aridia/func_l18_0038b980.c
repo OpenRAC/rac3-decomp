@@ -1,4 +1,8 @@
-/* Regional counterpart using the existing C for func_L02_00379220 (src/us/levels/func_L02_00379220.c). */
+#include "names/us/levels/data_18.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/level_18.h"
+#include "names/us/levels/shared.h"
+/* Regional counterpart using the existing C for `florana_aim_assist_find_target_us` (src/us/levels/`florana_aim_assist_find_target_us`.c). */
 #include "common.h"
 
 #include "vu0.h"
@@ -10,9 +14,9 @@ __asm__(".extern D_L18_001DDD94, 4");
 __asm__(".extern D_L18_001D6790, 4");
 extern f32 D_L18_001DDD90;
 extern f32 D_L18_001DDD94;
-extern s32 D_L18_001D6790;
-extern s32 D_L18_001D678C;
-extern V4_37A910 D_L18_001EAB20;
+extern s32 gravity_cylinder_mode;
+extern s32 level_custom_gravity_vehicle_us;
+extern V4_37A910 collision_hit_point_l18_us;
 extern u8 *D_L18_001EAB18[];
 extern u8 *D_L18_0021E960[];
 typedef struct {
@@ -25,8 +29,8 @@ typedef struct {
     s16 x368;
     u8 pad36A[0x25C0 - 0x36A];
     u8 *x25C0;
-} H_37A910;
-extern H_37A910 D_001A4BE0;
+} AimAssistHeroView;
+extern AimAssistHeroView hero_us;
 extern void func_003886E8(void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern u8 *func_0037E0B8(void *);
@@ -71,15 +75,15 @@ u8 *func_L18_0038B980(u8 *m, V4_37A910 *in, f32 *yaw, f32 *pitch) {
     *pp = *in;
     v = *(u8 **)(m + 0x68);
     res = 0;
-    func_003886E8(&dir, D_001A4BE0.x25C0 + 0xE0, 0.5f);
-    vec_add_ba(&eye, D_001A4BE0.x25C0 + 0x10, &dir);
-    if (func_003CE740(&eye, pp, 6, D_001A4BE0.x25C0, 0) != 0) {
-        *pp = D_L18_001EAB20;
+    func_003886E8(&dir, hero_us.x25C0 + 0xE0, 0.5f);
+    vec_add_ba(&eye, hero_us.x25C0 + 0x10, &dir);
+    if (func_003CE740(&eye, pp, 6, hero_us.x25C0, 0) != 0) {
+        *pp = collision_hit_point_l18_us;
         return 0;
     }
     cnt = 0;
     for (i = 0; (e = D_L18_0021E960[i]) != 0; i++) {
-        V4_37A910 *z = &D_L18_001EAB20;
+        V4_37A910 *z = &collision_hit_point_l18_us;
 
         st = e[0x20];
         if (st == 0xFE) {
@@ -107,15 +111,15 @@ u8 *func_L18_0038B980(u8 *m, V4_37A910 *in, f32 *yaw, f32 *pitch) {
         ap = func_00388A28(func_00388800(pp, &q), q.z - pp->z);
         dy = func_00389468(*yaw, ay);
         dist = func_003887C8(pp, &q);
-        if (D_L18_001D678C != 0 || D_001A4BE0.x368 != 0 || D_L18_001D6790 != 0) {
+        if (level_custom_gravity_vehicle_us != 0 || hero_us.x368 != 0 || gravity_cylinder_mode != 0) {
             if (dist < 2.5f) {
                 f32 d0;
-                vec_sub_ab(&u, e + 0x10, D_001A4BE0.x25C0 + 0x10);
-                d0 = func_00388730(&u, D_001A4BE0.x25C0 + 0xE0);
+                vec_sub_ab(&u, e + 0x10, hero_us.x25C0 + 0x10);
+                d0 = func_00388730(&u, hero_us.x25C0 + 0xE0);
                 if (__builtin_fabsf(d0) < 2.0f) {
-                    func_003886E8(&w, D_001A4BE0.x25C0 + 0xE0, d0);
+                    func_003886E8(&w, hero_us.x25C0 + 0xE0, d0);
                     vec_sub_ab(&u, &u, &w);
-                    f = func_00388730(&u, D_001A4BE0.x25C0 + 0xC0);
+                    f = func_00388730(&u, hero_us.x25C0 + 0xC0);
                     {
                         f32 d1 = func_00388770(&u);
                         if (d1 != 0.0f && 1.5707964f - func_00388990(f / d1) < 1.0471976f) {
@@ -125,13 +129,13 @@ u8 *func_L18_0038B980(u8 *m, V4_37A910 *in, f32 *yaw, f32 *pitch) {
                 }
             }
         } else if (dist < 2.5f) {
-            u8 *c = D_001A4BE0.x25C0;
-            a = func_00388A28(*(f32 *)(e + 0x10) - D_001A4BE0.x80, *(f32 *)(e + 0x14) - D_001A4BE0.x84);
+            u8 *c = hero_us.x25C0;
+            a = func_00388A28(*(f32 *)(e + 0x10) - hero_us.x80, *(f32 *)(e + 0x14) - hero_us.x84);
             if (func_00389468(*(f32 *)(c + 0xF8), a) < 1.0471976f && __builtin_fabsf(pp->z - q.z) < 2.0f) {
                 ok = 1;
             }
         }
-        if (ok != 0 && func_003CE740(pp, &q, 6, D_001A4BE0.x25C0, 0) == 0) {
+        if (ok != 0 && func_003CE740(pp, &q, 6, hero_us.x25C0, 0) == 0) {
             res = e;
             *pitch = -ap;
             *yaw = ay;
@@ -143,7 +147,7 @@ u8 *func_L18_0038B980(u8 *m, V4_37A910 *in, f32 *yaw, f32 *pitch) {
         if (D_L18_001DDD94 < dist) {
             continue;
         }
-        func_0037E4B8(&o, dist, *yaw, *pitch + D_001A4BE0.x344 * 0.5f);
+        func_0037E4B8(&o, dist, *yaw, *pitch + hero_us.x344 * 0.5f);
         vec_add_ab(&o, &o, pp);
         a = func_00388990(func_003887C8(&o, &q) / (dist + dist));
         a = a + a;

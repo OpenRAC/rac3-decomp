@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L02_003E2E38 (src/levels/shared/L02_003E2E38.c) */
 /* localdecomp:start func_L02_003E0520 */
@@ -8,15 +9,15 @@
 typedef int Q_003E2E38 __attribute__((mode(TI)));
 
 extern s32 D_L02_001D673C_003E0520;
-extern void func_L01_00440A88(void *, f32, f32);
-extern void func_L02_00424E20(void *, void *, f32, f32, f32);
+extern void vec_random_direction_length(void *, f32, f32);
+extern void moby_scaled_point_world(void *, void *, f32, f32, f32);
 extern void func_003888C8(void *, void *, void *);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_003894A0(f32, s32, s32);
-extern void func_L01_0045FEC8(void *, void *, void *, s32, s32, s32, s32, s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern void particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L02_003E0520(u8 *self, u8 *pos, f32 a, u8 *vel, s32 count, u8 mode, s32 flag, f32 b, f32 c, f32 d, f32 e) {
+void moby_particle_spray_us(u8 *self, u8 *pos, f32 a, u8 *vel, s32 count, u8 mode, s32 flag, f32 b, f32 c, f32 d, f32 e) {
     vu0_v4 v10;
     vu0_v4 v20;
     vu0_v4 v30;
@@ -32,13 +33,13 @@ void func_L02_003E0520(u8 *self, u8 *pos, f32 a, u8 *vel, s32 count, u8 mode, s3
 
     for (i = 0; i < count; i++) {
         if (flag == 0) {
-            func_L01_00440A88(&v10, 0.0f, a);
+            vec_random_direction_length(&v10, 0.0f, a);
             vec_add_ab(&v10, &v10, pos);
-            func_L02_00424E20(self, &v10, v10.x, v10.y, v10.z);
+            moby_scaled_point_world(self, &v10, v10.x, v10.y, v10.z);
         } else {
             *(Q_003E2E38 *)&v10 = *(Q_003E2E38 *)pos;
         }
-        func_L01_00440A88(&v20, 0.0f, b);
+        vec_random_direction_length(&v20, 0.0f, b);
         vec_add_ab(&v20, &v20, vel);
         func_003888C8(&v20, &v20, self + 0xC0);
         r = e * func_0037E250(0.5f, 1.5f);
@@ -69,12 +70,12 @@ void func_L02_003E0520(u8 *self, u8 *pos, f32 a, u8 *vel, s32 count, u8 mode, s3
             break;
         }
         if (D_L02_001D673C_003E0520 == 0) {
-            func_L01_0045FEC8(&v10, &v20, &v30, c0, c1, n2, n1, n2, fl);
+            particle_spawn_three_phase(&v10, &v20, &v30, c0, c1, n2, n1, n2, fl);
         } else {
             u32 a0 = c0 >> 24;
             u32 a1 = c1 >> 24;
             c0 &= 0xFFFFFF;
-            func_L01_0046DCB8(&v10, &v20, n2, c0, 0, a0, a1, 210000.0f, 0.0f, 0.0013888889f, 0x1003C);
+            particle_spawn_sprite(&v10, &v20, n2, c0, 0, a0, a1, 210000.0f, 0.0f, 0.0013888889f, 0x1003C);
         }
     }
 }

@@ -58,6 +58,7 @@ import collections
 import os
 import re
 import shutil
+import srcnames
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -157,7 +158,7 @@ def parse_source(rel):
     then each function's block (kind C, INCLUDE_ASM, ASM_FUNC or LINKER_REMNANT) with the free
     text before it; the text after the last block goes with it."""
     with open(os.path.join(ROOT, rel), newline="") as fh:
-        text = fh.read()
+        text = srcnames.canon(fh.read())
     prelude, out, pos = None, [], 0
     for m in BLOCK.finditer(text):
         free = text[pos:m.start()]
@@ -181,7 +182,7 @@ def front_end_names(rows):
 
 def level_names(text, fe):
     """C text as a level's tree has it: front-end function names become fe_func_XXXXXXXX."""
-    return FRONT_END.sub(lambda m: "fe_" + m.group(0) if m.group(1) in fe else m.group(0), text)
+    return FRONT_END.sub(lambda m: "fe_" + m.group(0) if m.group(1) in fe else m.group(0), srcnames.canon(text))
 
 
 def function_context(name, own_src="", rows=None):

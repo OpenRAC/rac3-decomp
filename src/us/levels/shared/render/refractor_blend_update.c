@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L01_00366058 */
-extern s32 D_001A71A4[];
+extern s32 hero_state_us[];
 extern s32 D_L01_001E1CE0_00366058;
-extern f32 D_L01_001E1CE4;
+extern f32 refractor_blend_us;
 
-/* Steps a counter up to 40 while the flag in D_001A71A4 is 1, else down to 0, and stores the
+/* Steps a counter up to 40 while the flag in `hero_state_us` is 1, else down to 0, and stores the
  * counter divided by 40 as a 0..1 fade fraction. */
-void func_L01_00366058(void) {
+void refractor_blend_update(void) {
     s32 incremented;
     s32 decremented;
-    if (D_001A71A4[0] == 1) {
+    if (hero_state_us[0] == 1) {
         incremented = D_L01_001E1CE0_00366058 + 1;
         D_L01_001E1CE0_00366058 = incremented;
         if (incremented >= 41) {
@@ -23,6 +25,6 @@ void func_L01_00366058(void) {
             D_L01_001E1CE0_00366058 = 0;
         }
     }
-    D_L01_001E1CE4 = (f32)D_L01_001E1CE0_00366058 / 40.0f;
+    refractor_blend_us = (f32)D_L01_001E1CE0_00366058 / 40.0f;
 }
 /* localdecomp:end func_L01_00366058 */

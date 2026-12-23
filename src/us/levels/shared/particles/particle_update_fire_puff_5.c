@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00467B20 (src/levels/shared/L01_00465878.c). */
 #include "common.h"
 #include "vu0.h"
@@ -24,7 +26,7 @@ typedef struct {
     s16 h0E;
     f32 f10;
     f32 f14;
-} Sub_00467B20;
+} JointGlowVars;
 typedef struct {
     u8 pad0[2];
     u8 b2;
@@ -35,18 +37,18 @@ typedef struct {
     s16 hA;
     f32 fC;
     vu0_v4 pos;
-    Sub_00467B20 sub;
-} T_00467B20;
+    JointGlowVars sub;
+} JointGlowParticle;
 
-extern u8 *D_L01_0022118C[];
+extern u8 *particle_joint_glow_textures_us[];
 extern vu0_v4 D_L01_001E2A40_00464500;
 extern s32 func_003883C8(u8 *);
 extern void func_003C7CE0(u8 *);
 extern void func_003BDA38(void *, s32, void *);
 
-void func_L01_00464500(T_00467B20 *p) {
+void particle_update_joint_anim_glow_us(JointGlowParticle *p) {
     extern void func_00388830(void *, void *, f32);
-    Sub_00467B20 *s;
+    JointGlowVars *s;
     vu0_v4 a;
     vu0_v4 b;
 
@@ -72,7 +74,7 @@ void func_L01_00464500(T_00467B20 *p) {
     }
     s->f08 += 0.00100000005f;
     p->b8 = (s32)(s->f08 * 255.0f);
-    p->b2 = D_L01_0022118C[0][s->h0C];
+    p->b2 = particle_joint_glow_textures_us[0][s->h0C];
     if (p->fC <= 159600.0f || s->f10 > 0.0f) {
         s->f04 += s->f10;
     }

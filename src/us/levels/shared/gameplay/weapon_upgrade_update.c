@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004C99F8 (src/levels/shared/L01_004C6618.c): 16 -> 19, 10 -> 12, 2 -> 3 frames, frame counts not scaled by 5/6; case 1 stores the timer after the state */
 typedef struct {
@@ -31,12 +33,12 @@ typedef struct {
     u8 pad[64];
     s32 handle;
     u8 pad2[12];
-} Ent_004C45F8;
+} JointLayerSlot;
 typedef struct {
     s32 w0;
     s32 w4;
     s32 pad8[2];
-} E_4C46A8;
+} TargetClaim;
 typedef struct {
     s32 a;
     s32 b;
@@ -50,13 +52,13 @@ typedef struct {
     f32 x14;
     f32 x18;
     u8 *x1C;
-} E_4C4A18;
+} ProjectileCurve;
 typedef struct {
     u8 pad0[872];
     s16 x368;
     u8 pad36A[8790];
     u8 *x25C0;
-} S_4C4A18;
+} NitroArcHero;
 typedef struct {
     f32 x, y, z, w;
 } __attribute__((aligned(16))) Vec4_004C4AD8;
@@ -87,7 +89,7 @@ typedef struct {
     s32 f4608;
     u8 pad4612[36];
     s32 f4648;
-} Game_004C5038;
+} HeroHeldItemView;
 typedef struct {
     u8 pad0[28];
     s32 f28;
@@ -103,12 +105,12 @@ typedef struct {
     u16 h34;
     u8 pad36[98];
     s32 f98;
-} Obj_4C5DE0;
+} DisplayMoby;
 typedef struct {
     u8 pad0[336];
     s16 unk150;
     s16 unk152;
-} G4C67B8;
+} ScreenSize;
 typedef struct { u8 pad[336]; s16 a; s16 b; } Ent_004C6A70;
 typedef struct {
     int a[64];
@@ -117,12 +119,12 @@ typedef struct {
     int n220;
     int n224;
     int n228;
-} S_4C7228;
+} MobyList;
 
 typedef struct {
     s32 x,y,z;
     u16 width,height;
-} Box_004C6620;
+} WaterTileBounds;
 typedef struct {
     f32 x,y;
     u8 pad8[0x1E - 8];
@@ -140,13 +142,13 @@ typedef struct {
     f32 w2[16];
     f32 c[6];
     u8 pad598[0x28];
-} Layer_004C67A0;
+} WaterLayer;
 typedef struct {
     f32 x, y, z;
     u8 nb[8];
     u8 pad14[0x3C];
-    Layer_004C67A0 b[3];
-} Tile_004C67A0;
+    WaterLayer b[3];
+} WaterTile;
 typedef struct {
     f32 grid[16][16];
     u8 pad400[0x80];
@@ -169,9 +171,9 @@ typedef struct {
     u32 color[4];
     f32 uv[4][2];
     unsigned long zero, texture, tag, prim;
-} Work_004C70A8;
+} LandingMarkerQuad;
 #include "vu0.h"
-typedef struct { u8 pad[0x368]; s16 state; u8 gap[0x25C0-0x36A]; u8 *camera; s32 mode; u8 gap2[0x25ED-0x25C8]; u8 disabled; } Hero_004C7438;
+typedef struct { u8 pad[0x368]; s16 state; u8 gap[0x25C0-0x36A]; u8 *camera; s32 mode; u8 gap2[0x25ED-0x25C8]; u8 disabled; } NitroAimHero;
 #include "vu0.h"
 typedef struct {
     u8 pad0[0x18];
@@ -191,28 +193,28 @@ typedef struct {
     f32 radius, blend, min_dot;
     s32 unused48, mask, allow_type5, stamp, offset_enabled;
     f32 offset;
-} State_004C7E70;
+} BounceShot;
 typedef struct {
     u8 pad[0x18];
     u8 *target;
     u8 pad1C[4];
     Vec4_004C4AD8 near_pos, hit_pos, direction;
-} Collision_004C7E70;
+} CollisionResult;
 #include "vu0.h"
 extern f32 fe_func_0038D0B0(f32);
 extern f32 fe_func_0038D098(f32);
 typedef struct { u8 pad[0x400]; s32 count; } Table_004C88C8;
 typedef struct { u8 pad[0xD4]; u8 state; } State_004C88C8;
-extern Ent_004C4F88 D_L01_002C5640[];
+extern Ent_004C4F88 weapon_table_l01_us[];
 extern void fe_func_00382810(s32, s32, s32, f32, f32, f32, f32);
-extern void func_L01_004AD960(s32);
+extern void zoom_scaled_distances_set(s32);
 #include "vu0.h"
 #include "vu0.h"
 typedef struct { u8 pad[0x164]; u8 *color; } Info_004C9030;
 extern s32 fe_func_003A0EC0(s32, s32, s32, s32, u8 *);
 typedef int Q_004C9500 __attribute__((mode(TI)));
 typedef struct { u8 p0[0x24]; s32 f24; u8 p28[0x44]; s32 f6C; u8 p70[0x24]; s32 f94; } S_004C9500;
-extern s32 D_L01_001DB044;
+extern s32 upgrade_fade_frames_us;
 extern s32 D_L01_001DB028_004C5E38;
 extern s32 D_L01_001DB024_004C5E38;
 typedef struct {
@@ -230,9 +232,9 @@ typedef struct {
     u8 flag34;
     u8 flag35;
     s16 fade;
-} Ctl_004C9500;
-extern u8 D_001425C0[];
-extern Ent_004C4F88 D_L01_002C5640[];
+} WeaponUpgradeState;
+extern u8 item_weapon_rows_us[];
+extern Ent_004C4F88 weapon_table_l01_us[];
 #include "vu0.h"
 
 /* localdecomp:start func_L01_004C5E38 */
@@ -242,7 +244,7 @@ typedef struct {
     f32 position[4];
     f32 rotation[4];
     f32 forward[4];
-} Cam_004C99F8;
+} UpgradeCameraPose;
 typedef struct {
     u8 pad00[0x34];
     u16 x34;
@@ -273,32 +275,32 @@ typedef struct {
     u8 flag35;
     s16 fade;
 } Ctl_004C99F8;
-extern Ctl_004C99F8 D_L01_001E1180 __attribute__((section(".sdata")));
+extern Ctl_004C99F8 weapon_upgrade_state_us __attribute__((section(".sdata")));
 extern s32 D_L01_001DB024_004C5E38;
 __asm__(".extern D_L01_001DB024_004C5E38, 4");
 extern s32 D_L01_001DB028_004C5E38;
 __asm__(".extern D_L01_001DB028_004C5E38, 4");
-extern s32 D_L01_001DB044;
+extern s32 upgrade_fade_frames_us;
 __asm__(".extern D_L01_001DB044, 4");
-extern s32 D_L01_001DB048;
+extern s32 upgrade_fly_in_frames_us;
 __asm__(".extern D_L01_001DB048, 4");
-extern s32 D_L01_001DB04C;
+extern s32 upgrade_charge_frames_us;
 __asm__(".extern D_L01_001DB04C, 4");
-extern s32 D_L01_001DB050;
+extern s32 upgrade_hold_frames_us;
 __asm__(".extern D_L01_001DB050, 4");
 extern s32 D_L01_001D7B88;
 __asm__(".extern D_L01_001D7B88, 4");
-extern Cam_004C99F8 D_L01_001E2900;
-extern f32 D_L01_001E76B0[];
-extern Stream_004C99F8 D_001CCFD0;
-extern u8 D_001425C0[];
+extern UpgradeCameraPose game_camera_us;
+extern f32 camera_half_fov_tangent_us[];
+extern Stream_004C99F8 sound_stream_state_us;
+extern u8 item_weapon_rows_us[];
 extern s16 D_001A4DC0[];
-extern Ent_004C4F88 D_L01_002C5640[];
+extern Ent_004C4F88 weapon_table_l01_us[];
 
 extern s32 fe_func_0038CB00(void *);
-extern void func_L01_00402768(void *, s32);
-extern void func_L01_004C67B8(void);
-extern void func_L01_004C6A70(void);
+extern void frame_draw_callback_add(void *, s32);
+extern void upgrade_screen_darken(void);
+extern void upgrade_screen_flash(void);
 extern void fe_func_003A1798(void);
 extern void fe_func_0038D278(void *);
 extern f32 fe_func_0038DAB8(f32, f32);
@@ -307,135 +309,135 @@ extern f32 fe_func_0038D098(f32);
 extern void fe_func_003873C0(void);
 extern void func_L01_004CA088_004C99F8(void *);
 extern void func_L01_004CA478_004C99F8(void *);
-extern u8 *func_L01_004C6638(u8 *);
-extern void func_L01_004C7720(u8 *, s32, s32);
-extern void func_L01_004C5DE0(void);
-extern void func_L01_00416640(s32, s32);
-extern void func_L01_00416CC8(s32);
-extern s32 func_L01_00449AE8(s32);
+extern u8 *upgrade_model_swap(u8 *);
+extern void weapon_model_state_set(u8 *, s32, s32);
+extern void display_moby_hide(void);
+extern void weapon_level_up(s32, s32);
+extern void weapon_level_message(s32);
+extern s32 hero_item_request(s32);
 extern s32 fe_func_003A0EC0(s32, s32, s32, s32, u8 *);
 extern void fe_func_00382810(s32, s32, s32, f32, f32, f32, f32);
-extern void func_L01_004AD960(s32);
+extern void zoom_scaled_distances_set(s32);
 
-void func_L01_004C5E38(void) {
+void weapon_upgrade_update_us(void) {
     Moby_004C99F8 *m;
     Stream_004C99F8 *s;
     f32 t;
 
-    switch (D_L01_001E1180.state) {
+    switch (weapon_upgrade_state_us.state) {
     case 0:
-        if (fe_func_0038CB00(&D_L01_001E1180.timer)) {
+        if (fe_func_0038CB00(&weapon_upgrade_state_us.timer)) {
             if (D_L01_001DB024_004C5E38 != 0) {
-                s = &D_001CCFD0;
+                s = &sound_stream_state_us;
                 if (!(s->mode0 == 0 && s->mode1 == 3 && s->position < 7000)) {
                     if (D_L01_001DB028_004C5E38++ < 19) goto wait;
                 }
             }
-            s = &D_001CCFD0;
+            s = &sound_stream_state_us;
             if (s->mode0 == 0 && s->mode1 == 3 && s->position < 7000 && D_L01_001DB024_004C5E38 != 0) {
                 fe_func_003A1798();
                 D_L01_001DB024_004C5E38 = 0;
             }
             D_L01_001DB028_004C5E38 = 0;
-            D_L01_001E2900.position[0] = 25.0f;
-            D_L01_001E2900.position[1] = 25.0f;
-            D_L01_001E2900.position[2] = 900.0f;
-            fe_func_0038D278(D_L01_001E2900.forward);
-            D_L01_001E1180.state = 1;
-            D_L01_001E1180.timer = D_L01_001DB048;
-            D_L01_001E1180.flag0E = 0;
-            m = (Moby_004C99F8 *)D_L01_001E1180.moby;
-            D_L01_001E2900.rotation[0] = D_L01_001E2900.rotation[1] = D_L01_001E2900.rotation[2] = 0.0f;
-            *(Q_004C99F8 *)m->rot = *(Q_004C99F8 *)D_L01_001E2900.rotation;
-            if (D_L01_001E1180.flag35) {
+            game_camera_us.position[0] = 25.0f;
+            game_camera_us.position[1] = 25.0f;
+            game_camera_us.position[2] = 900.0f;
+            fe_func_0038D278(game_camera_us.forward);
+            weapon_upgrade_state_us.state = 1;
+            weapon_upgrade_state_us.timer = upgrade_fly_in_frames_us;
+            weapon_upgrade_state_us.flag0E = 0;
+            m = (Moby_004C99F8 *)weapon_upgrade_state_us.moby;
+            game_camera_us.rotation[0] = game_camera_us.rotation[1] = game_camera_us.rotation[2] = 0.0f;
+            *(Q_004C99F8 *)m->rot = *(Q_004C99F8 *)game_camera_us.rotation;
+            if (weapon_upgrade_state_us.flag35) {
                 m->rot[1] = fe_func_0038DAB8(m->rot[1], -1.5707964f);
             }
             t = fe_func_0038D0B0(0.55501467f);
-            D_L01_001E76B0[0] = t / fe_func_0038D098(0.55501467f);
+            camera_half_fov_tangent_us[0] = t / fe_func_0038D098(0.55501467f);
             fe_func_003873C0();
             m->x34 &= 0xFFBE;
             break;
         }
     wait:
-        func_L01_00402768(func_L01_004C67B8, 0);
+        frame_draw_callback_add(upgrade_screen_darken, 0);
         break;
     case 1:
-        func_L01_004CA088_004C99F8(D_L01_001E1180.moby);
-        if (fe_func_0038CB00(&D_L01_001E1180.timer)) {
-            D_L01_001E1180.state = 2;
-            D_L01_001E1180.timer = D_L01_001DB04C;
-            D_L01_001E1180.flag34 = 0;
-            D_L01_001E1180.step = 1.0f / D_L01_001E1180.timer;
+        func_L01_004CA088_004C99F8(weapon_upgrade_state_us.moby);
+        if (fe_func_0038CB00(&weapon_upgrade_state_us.timer)) {
+            weapon_upgrade_state_us.state = 2;
+            weapon_upgrade_state_us.timer = upgrade_charge_frames_us;
+            weapon_upgrade_state_us.flag34 = 0;
+            weapon_upgrade_state_us.step = 1.0f / weapon_upgrade_state_us.timer;
         }
         break;
     case 2: {
-        u8 *m2 = D_L01_001E1180.moby;
+        u8 *m2 = weapon_upgrade_state_us.moby;
         func_L01_004CA088_004C99F8(m2);
         func_L01_004CA478_004C99F8(m2);
-        if (fe_func_0038CB00(&D_L01_001E1180.timer)) {
-            D_L01_001E1180.timer = 2;
-            D_L01_001E1180.state = 3;
-            D_L01_001E1180.fade = 0x80;
-            func_L01_00402768(func_L01_004C6A70, 0);
+        if (fe_func_0038CB00(&weapon_upgrade_state_us.timer)) {
+            weapon_upgrade_state_us.timer = 2;
+            weapon_upgrade_state_us.state = 3;
+            weapon_upgrade_state_us.fade = 0x80;
+            frame_draw_callback_add(upgrade_screen_flash, 0);
         }
         break;
     }
     case 3: {
-        u8 *m3 = D_L01_001E1180.moby;
-        func_L01_00402768(func_L01_004C6A70, 0);
-        if (fe_func_0038CB00(&D_L01_001E1180.timer)) {
-            D_L01_001E1180.timer = 12;
-            D_L01_001E1180.state = 4;
-            D_L01_001E1180.moby = func_L01_004C6638(m3);
-            func_L01_004C7720(D_L01_001E1180.moby, D_L01_001E1180.item, (D_001425C0[D_L01_001E1180.item] + D_L01_002C5640)->b + 1);
+        u8 *m3 = weapon_upgrade_state_us.moby;
+        frame_draw_callback_add(upgrade_screen_flash, 0);
+        if (fe_func_0038CB00(&weapon_upgrade_state_us.timer)) {
+            weapon_upgrade_state_us.timer = 12;
+            weapon_upgrade_state_us.state = 4;
+            weapon_upgrade_state_us.moby = upgrade_model_swap(m3);
+            weapon_model_state_set(weapon_upgrade_state_us.moby, weapon_upgrade_state_us.item, (item_weapon_rows_us[weapon_upgrade_state_us.item] + weapon_table_l01_us)->b + 1);
         }
         break;
     }
     case 4:
-        if (D_L01_001E1180.moby) func_L01_004CA088_004C99F8(D_L01_001E1180.moby);
-        func_L01_00402768(func_L01_004C6A70, 0);
-        D_L01_001E1180.fade = (f32)D_L01_001E1180.timer / 12.0f * 128.0f;
-        if (fe_func_0038CB00(&D_L01_001E1180.timer)) {
-            D_L01_001E1180.fade = 0;
-            D_L01_001E1180.state = 5;
-            D_L01_001E1180.timer = D_L01_001DB050;
+        if (weapon_upgrade_state_us.moby) func_L01_004CA088_004C99F8(weapon_upgrade_state_us.moby);
+        frame_draw_callback_add(upgrade_screen_flash, 0);
+        weapon_upgrade_state_us.fade = (f32)weapon_upgrade_state_us.timer / 12.0f * 128.0f;
+        if (fe_func_0038CB00(&weapon_upgrade_state_us.timer)) {
+            weapon_upgrade_state_us.fade = 0;
+            weapon_upgrade_state_us.state = 5;
+            weapon_upgrade_state_us.timer = upgrade_hold_frames_us;
         }
         break;
     case 5:
-        if (D_L01_001E1180.moby) func_L01_004CA088_004C99F8(D_L01_001E1180.moby);
-        if (fe_func_0038CB00(&D_L01_001E1180.timer)) {
-            D_L01_001E1180.timer = 3;
-            D_L01_001E1180.state = 6;
+        if (weapon_upgrade_state_us.moby) func_L01_004CA088_004C99F8(weapon_upgrade_state_us.moby);
+        if (fe_func_0038CB00(&weapon_upgrade_state_us.timer)) {
+            weapon_upgrade_state_us.timer = 3;
+            weapon_upgrade_state_us.state = 6;
         }
         break;
     case 6:
-        if (D_L01_001E1180.moby) func_L01_004CA088_004C99F8(D_L01_001E1180.moby);
-        func_L01_00402768(func_L01_004C67B8, 0);
-        if (fe_func_0038CB00(&D_L01_001E1180.timer)) {
+        if (weapon_upgrade_state_us.moby) func_L01_004CA088_004C99F8(weapon_upgrade_state_us.moby);
+        frame_draw_callback_add(upgrade_screen_darken, 0);
+        if (fe_func_0038CB00(&weapon_upgrade_state_us.timer)) {
             Stream_004C99F8 *s6;
-            D_L01_001E1180.timer = 0;
-            D_L01_001E1180.step = 1.0f / (D_L01_001DB044);
-            D_001A4DC0[0] = (D_L01_001DB044 + 5);
-            D_L01_001E1180.flag0D = D_L01_001E1180.flag0E = 1;
-            func_L01_004C5DE0();
-            D_L01_001E1180.moby = 0;
-            func_L01_00416640(D_L01_001E1180.item, 0);
-            s6 = &D_001CCFD0;
+            weapon_upgrade_state_us.timer = 0;
+            weapon_upgrade_state_us.step = 1.0f / (upgrade_fade_frames_us);
+            D_001A4DC0[0] = (upgrade_fade_frames_us + 5);
+            weapon_upgrade_state_us.flag0D = weapon_upgrade_state_us.flag0E = 1;
+            display_moby_hide();
+            weapon_upgrade_state_us.moby = 0;
+            weapon_level_up(weapon_upgrade_state_us.item, 0);
+            s6 = &sound_stream_state_us;
             if (s6->mode0 != 6 && s6->mode0 != 7) s6->mode0 = 5;
             if (s6->mode1 != 6 && s6->mode1 != 7) s6->mode1 = 5;
-            func_L01_00416CC8(D_L01_001E1180.item);
-            func_L01_00449AE8(D_L01_001E1180.item);
-            D_L01_001E1180.state = 7;
+            weapon_level_message(weapon_upgrade_state_us.item);
+            hero_item_request(weapon_upgrade_state_us.item);
+            weapon_upgrade_state_us.state = 7;
         }
         break;
     case 7:
-        if (D_L01_001E1180.timer++ >= D_L01_001DB044) {
+        if (weapon_upgrade_state_us.timer++ >= upgrade_fade_frames_us) {
             fe_func_003A0EC0(0, 2, 0, 0, 0);
             fe_func_00382810(0, 0, 3, 1.11002934f, 0.00499999989f, 0.200000003f, 0.0f);
             D_L01_001D7B88 = 0xE0;
-            func_L01_004AD960(1);
+            zoom_scaled_distances_set(1);
         } else {
-            func_L01_00402768(func_L01_004C67B8, 0);
+            frame_draw_callback_add(upgrade_screen_darken, 0);
         }
         break;
     }

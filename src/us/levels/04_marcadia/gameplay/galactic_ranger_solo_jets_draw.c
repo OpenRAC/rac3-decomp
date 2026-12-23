@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/us/levels/level_04.h"
 
 /* NTSC-U counterpart of func_L04_003CF2B8 (src/levels/04_marcadia/L04_003CE760.c) */
 #include "vu0.h"
 
-typedef struct { u8 pad[0x50]; f32 f50; u8 pad2[0x9C]; } T_3CE7C8;
+typedef struct { u8 pad[0x50]; f32 f50; u8 pad2[0x9C]; } MarcadiaWeaponRow;
 extern void func_003886E8(f32 *, void *, f32);
 extern void func_00388830(void *, void *, f32);
 extern void func_003886E8(f32 *, void *, f32);
@@ -21,7 +22,7 @@ extern f32 func_0037E250(f32, f32);
 /* Draws the moby's two-point exhaust or jet effect: builds three randomly jittered scaled matrices
  * and draws a fx_ring_fan at joints 1 and 2 for each, shrinking them over time in states 0x13 and
  * 0x11. */
-void func_L04_003CD430(u8 *obj) {
+void galactic_ranger_solo_jets_draw(u8 *obj) {
     vu0_v4 r;
     vu0_v4 a;
     vu0_v4 p;

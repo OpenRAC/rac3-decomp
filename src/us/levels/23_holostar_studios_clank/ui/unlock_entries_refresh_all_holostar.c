@@ -1,56 +1,58 @@
 #include "common.h"
+#include "names/us/levels/level_23.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L23_0047D4F0 (src/levels/23_holostar_studios_clank/L23_0047D4F0.c) */
-typedef struct S_47D4F0 {
+typedef struct UnlockEntryAll {
     int a0;
     int a4;
     int a8;
     unsigned c;
     int kind;
     unsigned char flag;
-} S_47D4F0;
+} UnlockEntryAll;
 
 /* localdecomp:start func_L23_00479CC0 */
-extern S_47D4F0 D_L23_002ED008[];
+extern UnlockEntryAll unlock_entries_all_holostar_us[];
 __asm__(".extern D_L23_002ED008, 16");
-extern unsigned D_00142BA0[];
+extern unsigned popup_seen_bits_us[];
 __asm__(".extern D_00142BA0, 16");
 extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
-int func_L01_00417EA0(void);
+int challenge_mode_active(void);
 
-/* Walks the table at D_L23_002ED008 and sets each entry's flag from the bit (or list of bits) it
- * names in the D_00142BA0 bit array, or from challenge_mode_active; kinds 3 and 4 use D_00142693. */
-void func_L23_00479CC0(void) {
+/* Walks the table at `unlock_entries_all_holostar_us` and sets each entry's flag from the bit (or list of bits) it
+ * names in the `popup_seen_bits_us` bit array, or from challenge_mode_active; kinds 3 and 4 use D_00142693. */
+void unlock_entries_refresh_all_holostar_us(void) {
     int i;
     int j;
-    for (i = 0; D_L23_002ED008[i].a0; i++) {
-        switch (D_L23_002ED008[i].kind) {
+    for (i = 0; unlock_entries_all_holostar_us[i].a0; i++) {
+        switch (unlock_entries_all_holostar_us[i].kind) {
         case 0:
-            D_L23_002ED008[i].flag = func_L01_00417EA0() ||
-                (D_00142BA0[D_L23_002ED008[i].c >> 2] & (1 << (D_L23_002ED008[i].c & 0x1F)));
+            unlock_entries_all_holostar_us[i].flag = challenge_mode_active() ||
+                (popup_seen_bits_us[unlock_entries_all_holostar_us[i].c >> 2] & (1 << (unlock_entries_all_holostar_us[i].c & 0x1F)));
             break;
         case 1:
-            D_L23_002ED008[i].flag = 1;
-            for (j = 0; ((unsigned *)D_L23_002ED008[i].c)[j]; j++) {
-                D_L23_002ED008[i].flag = func_L01_00417EA0() ||
-                    (D_L23_002ED008[i].flag &&
-                     (D_00142BA0[((unsigned *)D_L23_002ED008[i].c)[j] >> 2] & (1 << (((unsigned *)D_L23_002ED008[i].c)[j] & 0x1F))));
+            unlock_entries_all_holostar_us[i].flag = 1;
+            for (j = 0; ((unsigned *)unlock_entries_all_holostar_us[i].c)[j]; j++) {
+                unlock_entries_all_holostar_us[i].flag = challenge_mode_active() ||
+                    (unlock_entries_all_holostar_us[i].flag &&
+                     (popup_seen_bits_us[((unsigned *)unlock_entries_all_holostar_us[i].c)[j] >> 2] & (1 << (((unsigned *)unlock_entries_all_holostar_us[i].c)[j] & 0x1F))));
             }
             break;
         case 2:
-            D_L23_002ED008[i].flag = (D_00142BA0[D_L23_002ED008[i].c >> 2] & (1 << (D_L23_002ED008[i].c & 0x1F))) != 0;
+            unlock_entries_all_holostar_us[i].flag = (popup_seen_bits_us[unlock_entries_all_holostar_us[i].c >> 2] & (1 << (unlock_entries_all_holostar_us[i].c & 0x1F))) != 0;
             break;
         case 3:
-            D_L23_002ED008[i].flag = D_00142693[0] != 0;
-            D_L23_002ED008[i].flag = func_L01_00417EA0();
+            unlock_entries_all_holostar_us[i].flag = D_00142693[0] != 0;
+            unlock_entries_all_holostar_us[i].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (D_L23_002ED008[i].a0 == 0x1C3) D_L23_002ED008[i].flag = 1;
+            if (unlock_entries_all_holostar_us[i].a0 == 0x1C3) unlock_entries_all_holostar_us[i].flag = 1;
             else {
-                D_L23_002ED008[i].flag = D_00142693[0] != 0;
-                D_L23_002ED008[i].flag = func_L01_00417EA0();
+                unlock_entries_all_holostar_us[i].flag = D_00142693[0] != 0;
+                unlock_entries_all_holostar_us[i].flag = challenge_mode_active();
             }
             break;
         }

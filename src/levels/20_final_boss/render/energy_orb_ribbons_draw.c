@@ -1,15 +1,18 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_11.h"
+#include "names/levels/level_20.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L20_003F3528 */
 /* Draws the object's two ropes (r[0], r[1]): per rope a ribbon of 0x1F quads along its points, then a walk of the
- * 4x3 grid, every quad a GS packet built on the stack and drawn with func_003D2DA0. The same code is in three
- * other places in Level 20 (func_L20_003CF108, func_L20_003E6F88, func_L20_003E90C0).
+ * 4x3 grid, every quad a GS packet built on the stack and drawn with `fx_quad_draw`. The same code is in three
+ * other places in Level 20 (`twin_lightning_bolt_draw`, `red_orb_lightning_draw`, `green_orb_lightning_draw`).
  * This object has an extra 0x20 bytes at the start of its state and uses its own small data.
  *
  * -fno-sched-interblock (a file of its own): the quad loops are scheduling regions of under 100 insns without line
  * notes, so sched1 would move their int-to-float conversion and counter increment into the loop head. Retail keeps
- * them in the tail, which -g (line notes enlarge the regions) gives as well, as in func_L11_003AFF60.
+ * them in the tail, which -g (line notes enlarge the regions) gives as well, as in `obani_trooper_shot_draw_arc`.
  *
  * Rope 1 has its own copy of every local (r2, i2, ...): one set shared by both ropes would be set twice across
  * blocks and could not be the block-local registers retail has.
@@ -20,23 +23,23 @@
  * expressions it hoists (the packet pointers, m + 0x48, m + 0xC60), and reload numbers their stack slots in that
  * order: retail's slot order needs 315 buckets, literals give 309, these variables 315.
  * The grid walk of rope 1 reads r[0].grid[k + 2][n] where it reads r[1] elsewhere. */
-typedef struct { f32 x, y; } UV_003F3528;
+typedef struct { f32 x, y; } EnergyOrbRibbonUv;
 typedef struct {
     vu0_v4 v[4];
     s32 c[4];
-    UV_003F3528 uv[4];
+    EnergyOrbRibbonUv uv[4];
     long g0;
     long g1;
     long g2;
     long g3;
-} Quad_003F3528;
+} EnergyOrbRibbonQuad;
 typedef struct {
     vu0_v4 p[32];
     vu0_v4 q[32];
     vu0_v4 grid[4][4];
     vu0_v4 gvel[4][4];
     f32 ang[3];
-} Rope_003F3528;
+} EnergyOrbRibbonStrand;
 typedef struct {
     u8 pad0[0x28];
     s32 total;
@@ -45,28 +48,28 @@ typedef struct {
     s32 color;
     u8 idx[4];
     u8 pad4C[4];
-    Rope_003F3528 r[2];
-} V_003F3528;
-extern vu0_v4 D_L20_001E2E00;
+    EnergyOrbRibbonStrand r[2];
+} EnergyOrbRibbonVars;
+extern vu0_v4 final_boss_camera_position;
 __asm__(".extern D_L20_001DF38C, 4");
 __asm__(".extern D_L20_001DF390, 4");
 __asm__(".extern D_L20_001DF394, 4");
 __asm__(".extern D_L20_001DF398, 4");
 __asm__(".extern D_L20_001DF39C, 4");
 __asm__(".extern D_L20_001DF3B0, 4");
-extern s32 D_L20_001DF38C;
-extern s32 D_L20_001DF390;
-extern s32 D_L20_001DF394;
-extern s32 D_L20_001DF398;
-extern s32 D_L20_001DF39C;
-extern UV_003F3528 D_L20_001DF3B0[] __attribute__((section(".sdata")));
-extern long func_00389598(s32);
-extern void func_0038D328(void *, void *);
-extern void func_0038D5B0(void *, void *);
-extern void func_0038D000(void *, void *, void *);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_003D2DA0(void *, void *, s32);
+extern s32 energy_orb_ribbon_texture;
+extern s32 energy_orb_ribbon_blend_a;
+extern s32 energy_orb_ribbon_blend_b;
+extern s32 energy_orb_ribbon_blend_c;
+extern s32 energy_orb_ribbon_blend_d;
+extern EnergyOrbRibbonUv energy_orb_ribbon_uvs[] __attribute__((section(".sdata")));
+extern long fx_tex0(s32);
+extern void matrix_from_angles(void *, void *);
+extern void matrix_transpose_rotation(void *, void *);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void vec3_cross(void *, void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void fx_quad_draw(void *, void *, s32);
 
 /* Copies one vector (d = s). */
 static __inline__ void vcopy_003F3528(vu0_v4 *dst, vu0_v4 *src)
@@ -74,10 +77,10 @@ static __inline__ void vcopy_003F3528(vu0_v4 *dst, vu0_v4 *src)
     *(vu0_q *)dst = *(vu0_q *)src;
 }
 
-void func_L20_003F3528(u8 *moby)
+void energy_orb_ribbons_draw(u8 *moby)
 {
-    V_003F3528 *pvars = *(V_003F3528 **)(moby + 0x68);
-    Quad_003F3528 quads[3];
+    EnergyOrbRibbonVars *pvars = *(EnergyOrbRibbonVars **)(moby + 0x68);
+    EnergyOrbRibbonQuad quads[3];
     vu0_v4 ribbon_mtx[4];
     vu0_v4 inverse_mtx[4];
     vu0_v4 view_point;
@@ -118,20 +121,20 @@ void func_L20_003F3528(u8 *moby)
     s32 odd2 = 1;
     s32 usplit2 = 2;
 
-    func_0038D328(ribbon_mtx, pvars->r[0].ang);
-    func_0038D5B0(inverse_mtx, ribbon_mtx);
+    matrix_from_angles(ribbon_mtx, pvars->r[0].ang);
+    matrix_transpose_rotation(inverse_mtx, ribbon_mtx);
     ribbon_mtx[3] = *(vu0_v4 *)(moby + 0x10);
-    vec_sub_ba(&view_point, &D_L20_001E2E00, moby + 0x10);
-    func_0038D000(&view_point, &view_point, inverse_mtx);
-    r = func_00389598(D_L20_001DF38C);
-    pk = (long)D_L20_001DF390 | ((long)D_L20_001DF394 << 2) |
-         ((long)D_L20_001DF398 << 4) | ((long)D_L20_001DF39C << 6) | 0x8000000000L;
+    vec_sub_ba(&view_point, &final_boss_camera_position, moby + 0x10);
+    vec_rotate_by_matrix(&view_point, &view_point, inverse_mtx);
+    r = fx_tex0(energy_orb_ribbon_texture);
+    pk = (long)energy_orb_ribbon_blend_a | ((long)energy_orb_ribbon_blend_b << 2) |
+         ((long)energy_orb_ribbon_blend_c << 4) | ((long)energy_orb_ribbon_blend_d << 6) | 0x8000000000L;
     quads[0].g1 = quads[1].g1 = quads[2].g1 = r;
     quads[0].g2 = quads[1].g2 = quads[2].g2 = 0xFF9000000260L;
     quads[0].g0 = quads[1].g0 = quads[2].g0 = 0;
     quads[0].g3 = quads[1].g3 = quads[2].g3 = pk;
     for (t = 0; t < 4; t++) {
-        quads[0].uv[t].y = quads[1].uv[t].y = quads[2].uv[t].y = D_L20_001DF3B0[t].y;
+        quads[0].uv[t].y = quads[1].uv[t].y = quads[2].uv[t].y = energy_orb_ribbon_uvs[t].y;
         quads[0].c[t] = quads[1].c[t] = quads[2].c[t] = pvars->color;
     }
     qzero(&cur);
@@ -140,8 +143,8 @@ void func_L20_003F3528(u8 *moby)
         if (i < seg) {
             vec_sub_ab(&e0, &pvars->r[0].p[i], &pvars->r[0].p[i + 2]);
             vec_sub_ba(&e1, &pvars->r[0].p[i + 1], &view_point);
-            func_0038CE90(&cur, &e1, &e0);
-            func_0038CF68(&cur, &cur, 0.1f);
+            vec3_cross(&cur, &e1, &e0);
+            vec_set_length(&cur, &cur, 0.1f);
         } else {
             qzero(&cur);
         }
@@ -161,9 +164,9 @@ void func_L20_003F3528(u8 *moby)
                     vec_sub_ab(&quads[0].v[j], &quads[0].v[j], &cur);
                 }
             }
-            quads[0].uv[j].x = D_L20_001DF3B0[j].x + (f32)(i % 4) * 0.25f;
+            quads[0].uv[j].x = energy_orb_ribbon_uvs[j].x + (f32)(i % 4) * 0.25f;
         }
-        func_003D2DA0(&quads[0], ribbon_mtx, 0);
+        fx_quad_draw(&quads[0], ribbon_mtx, 0);
     }
     for (n = 0; n < 4; n++) {
         qzero(&cur);
@@ -174,8 +177,8 @@ void func_L20_003F3528(u8 *moby)
                 if (k < ksplit) {
                     vec_sub_ab(&e0, &pvars->r[0].grid[k][n], &pvars->r[0].grid[k + 2][n]);
                     vec_sub_ba(&e1, &pvars->r[0].grid[k + 1][n], &view_point);
-                    func_0038CE90(&cur, &e1, &e0);
-                    func_0038CF68(&cur, &cur, 0.1f);
+                    vec3_cross(&cur, &e1, &e0);
+                    vec_set_length(&cur, &cur, 0.1f);
                 } else {
                     qzero(&cur);
                 }
@@ -198,26 +201,26 @@ void func_L20_003F3528(u8 *moby)
                             vec_sub_ab(&quads[0].v[u], &quads[0].v[u], &cur);
                         }
                     }
-                    quads[0].uv[u].x = D_L20_001DF3B0[u].x + (f32)(k % 4) * 0.25f;
+                    quads[0].uv[u].x = energy_orb_ribbon_uvs[u].x + (f32)(k % 4) * 0.25f;
                 }
-                func_003D2DA0(&quads[0], ribbon_mtx, 0);
+                fx_quad_draw(&quads[0], ribbon_mtx, 0);
             }
         }
     }
-    func_0038D328(ribbon_mtx, pvars->r[1].ang);
-    func_0038D5B0(inverse_mtx, ribbon_mtx);
+    matrix_from_angles(ribbon_mtx, pvars->r[1].ang);
+    matrix_transpose_rotation(inverse_mtx, ribbon_mtx);
     ribbon_mtx[3] = *(vu0_v4 *)(moby + 0x10);
-    vec_sub_ba(&view_point, &D_L20_001E2E00, moby + 0x10);
-    func_0038D000(&view_point, &view_point, inverse_mtx);
-    r2 = func_00389598(D_L20_001DF38C);
-    pk2 = (long)D_L20_001DF390 | ((long)D_L20_001DF394 << 2) |
-          ((long)D_L20_001DF398 << 4) | ((long)D_L20_001DF39C << 6) | 0x8000000000L;
+    vec_sub_ba(&view_point, &final_boss_camera_position, moby + 0x10);
+    vec_rotate_by_matrix(&view_point, &view_point, inverse_mtx);
+    r2 = fx_tex0(energy_orb_ribbon_texture);
+    pk2 = (long)energy_orb_ribbon_blend_a | ((long)energy_orb_ribbon_blend_b << 2) |
+          ((long)energy_orb_ribbon_blend_c << 4) | ((long)energy_orb_ribbon_blend_d << 6) | 0x8000000000L;
     quads[0].g1 = quads[1].g1 = quads[2].g1 = r2;
     quads[0].g2 = quads[1].g2 = quads[2].g2 = 0xFF9000000260L;
     quads[0].g0 = quads[1].g0 = quads[2].g0 = 0;
     quads[0].g3 = quads[1].g3 = quads[2].g3 = pk2;
     for (t2 = 0; t2 < 4; t2++) {
-        quads[0].uv[t2].y = quads[1].uv[t2].y = quads[2].uv[t2].y = D_L20_001DF3B0[t2].y;
+        quads[0].uv[t2].y = quads[1].uv[t2].y = quads[2].uv[t2].y = energy_orb_ribbon_uvs[t2].y;
         quads[0].c[t2] = quads[1].c[t2] = quads[2].c[t2] = pvars->color;
     }
     qzero(&cur);
@@ -226,8 +229,8 @@ void func_L20_003F3528(u8 *moby)
         if (i2 < seg2) {
             vec_sub_ab(&e0, &pvars->r[1].p[i2], &pvars->r[1].p[i2 + 2]);
             vec_sub_ba(&e1, &pvars->r[1].p[i2 + 1], &view_point);
-            func_0038CE90(&cur, &e1, &e0);
-            func_0038CF68(&cur, &cur, 0.1f);
+            vec3_cross(&cur, &e1, &e0);
+            vec_set_length(&cur, &cur, 0.1f);
         } else {
             qzero(&cur);
         }
@@ -247,9 +250,9 @@ void func_L20_003F3528(u8 *moby)
                     vec_sub_ab(&quads[0].v[j2], &quads[0].v[j2], &cur);
                 }
             }
-            quads[0].uv[j2].x = D_L20_001DF3B0[j2].x + (f32)(i2 % 4) * 0.25f;
+            quads[0].uv[j2].x = energy_orb_ribbon_uvs[j2].x + (f32)(i2 % 4) * 0.25f;
         }
-        func_003D2DA0(&quads[0], ribbon_mtx, 0);
+        fx_quad_draw(&quads[0], ribbon_mtx, 0);
     }
     for (n2 = 0; n2 < 4; n2++) {
         qzero(&cur);
@@ -260,8 +263,8 @@ void func_L20_003F3528(u8 *moby)
                 if (k2 < ksplit2) {
                     vec_sub_ab(&e0, &pvars->r[1].grid[k2][n2], &pvars->r[0].grid[k2 + 2][n2]);
                     vec_sub_ba(&e1, &pvars->r[1].grid[k2 + 1][n2], &view_point);
-                    func_0038CE90(&cur, &e1, &e0);
-                    func_0038CF68(&cur, &cur, 0.1f);
+                    vec3_cross(&cur, &e1, &e0);
+                    vec_set_length(&cur, &cur, 0.1f);
                 } else {
                     qzero(&cur);
                 }
@@ -284,9 +287,9 @@ void func_L20_003F3528(u8 *moby)
                             vec_sub_ab(&quads[0].v[u2], &quads[0].v[u2], &cur);
                         }
                     }
-                    quads[0].uv[u2].x = D_L20_001DF3B0[u2].x + (f32)(k2 % 4) * 0.25f;
+                    quads[0].uv[u2].x = energy_orb_ribbon_uvs[u2].x + (f32)(k2 % 4) * 0.25f;
                 }
-                func_003D2DA0(&quads[0], ribbon_mtx, 0);
+                fx_quad_draw(&quads[0], ribbon_mtx, 0);
             }
         }
     }

@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0036AA60 (src/levels/shared/L01_00363E68.c). */
 #include "common.h"
 #include "vu0.h"
@@ -18,8 +19,8 @@ typedef struct {
     u8 *p1200;
     u8 pad2[0x24];
     s32 mode1228;
-} State_00366240;
-extern State_00366240 D_001A4BE0;
+} RefractorHeldItemView;
+extern RefractorHeldItemView hero_us;
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -55,19 +56,19 @@ typedef struct {
     u8 p0[0x10]; s128 pos; u8 state; u8 p21[15];
     u8 opacity; u8 mode; u16 distance; u16 flags; u8 p36[0x32];
     void *data;
-} Moby_0036AA60;
+} ShockRayMoby;
 typedef struct {
     s128 pos; u8 p10[0x10]; s128 velocity; s32 p30;
     s32 arg; s32 time; f32 step; u8 p40[0x10]; s128 target; f32 value;
-} Data_0036AA60;
-Moby_0036AA60 *func_L01_00369B98(s128 *a, s128 *b, s128 *c, s32 arg, f32 value) {
-    extern Moby_0036AA60 *func_003BCFB0(s32, s32);
+} ShockRayVars;
+ShockRayMoby *shock_blaster_ray_spawn(s128 *a, s128 *b, s128 *c, s32 arg, f32 value) {
+    extern ShockRayMoby *func_003BCFB0(s32, s32);
     extern void func_00388830(void *, void *, f32);
-    extern void func_L01_0036A560(void *);
+    extern void shock_blaster_ray_end_us(void *);
     s128 v;
     s128 *position;
-    Moby_0036AA60 *m;
-    Data_0036AA60 *d;
+    ShockRayMoby *m;
+    ShockRayVars *d;
     m = func_003BCFB0(0x1862, 0x80);
     if (m) {
         d = m->data;
@@ -86,7 +87,7 @@ Moby_0036AA60 *func_L01_00369B98(s128 *a, s128 *b, s128 *c, s32 arg, f32 value) 
         d->arg = arg;
         d->step = 0.0666666701f;
         d->time = 15;
-        func_L01_0036A560(position);
+        shock_blaster_ray_end_us(position);
     }
     return m;
 }

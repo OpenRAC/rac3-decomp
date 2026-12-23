@@ -1,15 +1,20 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/hero/mp_invite_find_player.h"
 
-typedef struct S_006A5FE0 {
+typedef struct MpInviteBuddyView {
     u8 pad0[0x2B1];
     u8 f2B1;
     u8 pad1[6];
     s32 f2B8;
     s32 f2BC[576];
     s32 fBBC[1];
-} S_006A5FE0;
+} MpInviteBuddyView;
 
-typedef struct S_006A6108 {
+typedef struct MpInviteClanView {
     u8 pad0[0xCBC];
     u8 f_CBC;
     u8 pad1[7];
@@ -17,19 +22,19 @@ typedef struct S_006A6108 {
     s32 f_CC8[1];
     u8 pad2[0x8FC];
     s32 f_15C8[1];
-} S_006A6108;
+} MpInviteClanView;
 
-typedef struct S_L39_006A6078 {
+typedef struct MpInviteRecentView {
     u8 pad0[0x16CC];
     s32 f16CC;
     s32 f16D0[11];
     s32 f16FC[1];
-} S_L39_006A6078;
+} MpInviteRecentView;
 
 /* declared by functions of L39_006A5F30.c, which this file was cut from */
-extern s32 func_00381FF0(s32);
-extern void func_L39_00688340(s32, s32, s32);
-extern void func_L39_006A6290(void *, s32, s32);
+extern s32 text_get(s32);
+extern void level_sound_play_now(s32, s32, s32);
+extern void mp_invite_send(void *, s32, s32);
 
 /* localdecomp:start func_L39_006A61A0 */
 typedef struct InviteAccountsData {
@@ -37,31 +42,31 @@ typedef struct InviteAccountsData {
     s32 accounts;
 } InviteAccountsData;
 
-extern InviteAccountsData *D_001E2050_sda;
-extern u8 D_L39_00248838[];
-extern s32 D_L39_00247914_61A0;
-extern s32 func_L39_00687450(s32, u8 *, u8 *, s32, s32, s32, s32);
-extern InviteAccountsData *func_L39_006D9A40(s32, u8 *);
-extern s32 func_00120048(u8 *, s32, ...);
-extern void func_L39_006872E8(s32, u8 *, u8 *, s32, s32, f32);
+extern InviteAccountsData *mp_lobby_context_sda;
+extern u8 mp_invite_empty_text[];
+extern s32 mp_menu_manager_61A0;
+extern s32 mp_menu_text_input(s32, u8 *, u8 *, s32, s32, s32, s32);
+extern InviteAccountsData *mp_player_lookup_find_by_name(s32, u8 *);
+extern s32 mp_sprintf(u8 *, s32, ...);
+extern void mp_menu_message_box(s32, u8 *, u8 *, s32, s32, f32);
 
 /* mp_invite_find_player: (screen) Ask for a player name and look up its account. Report a
  * failed lookup or try the invitation. */
-void func_L39_006A61A0(void *screen) {
+void mp_invite_find_player(void *screen) {
     u8 name[0x30];
     u8 notice[0x50];
     InviteAccountsData *player;
 
     name[0] = 0;
-    func_L39_00688340(4, 0, 0);
-    func_L39_00687450(D_L39_00247914_61A0, D_L39_00248838, name, 0, 0x21, 0, 0);
+    level_sound_play_now(4, 0, 0);
+    mp_menu_text_input(mp_menu_manager_61A0, mp_invite_empty_text, name, 0, 0x21, 0, 0);
     if (name[0] != 0) {
-        player = func_L39_006D9A40(D_001E2050_sda->accounts, name);
+        player = mp_player_lookup_find_by_name(mp_lobby_context_sda->accounts, name);
         if (player != 0 && player->accounts >= 0) {
-            ((void (*)(void *, s32, u8 *))func_L39_006A6290)(screen, player->accounts, name);
+            ((void (*)(void *, s32, u8 *))mp_invite_send)(screen, player->accounts, name);
         } else {
-            func_00120048(notice, func_00381FF0(0x1175), name);
-            func_L39_006872E8(D_L39_00247914_61A0, notice, D_L39_00248838, 4, 0, 0.6f);
+            mp_sprintf(notice, text_get(0x1175), name);
+            mp_menu_message_box(mp_menu_manager_61A0, notice, mp_invite_empty_text, 4, 0, 0.6f);
         }
     }
 }
@@ -86,24 +91,24 @@ typedef struct InviteAccountData {
 } InviteAccountData;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern InviteAccountData *D_L39_0024D760;
-extern u8 D_L39_00248838[];
-extern u8 D_L39_00248840[];
-extern u8 D_L39_00248848[];
-extern u8 D_L39_00248858[];
+extern InviteAccountData *mp_lobby_context;
+extern u8 mp_invite_empty_text[];
+extern u8 mp_invite_world_id_format[];
+extern u8 mp_invite_short_field_format[];
+extern u8 mp_invite_long_field_format[];
 extern u8 D_L39_001A5DCE[];
-extern s32 D_L39_00247914_6290;
+extern s32 mp_menu_manager_6290;
 extern s32 func_L39_0019B5C8(void);
-extern void *func_0011D534(void *, s32, s32);
-extern InvitePresenceData *func_L39_006D98C8(void *, s32);
-extern InvitePresenceData *func_L39_006D9328(void *, s32);
-extern s32 func_L39_006A6938(s32, s32);
-extern void func_L39_006D9E68(void *, s32, u8 *, s32);
-extern void func_L39_006872E8(s32, u8 *, u8 *, s32, s32, f32);
+extern void *mp_memset(void *, s32, s32);
+extern InvitePresenceData *mp_player_lookup_find_by_id(void *, s32);
+extern InvitePresenceData *mp_player_lookup_account_info(void *, s32);
+extern s32 mp_invite_already_present(s32, s32);
+extern void mp_player_lookup_send_private(void *, s32, u8 *, s32);
+extern void mp_menu_message_box(s32, u8 *, u8 *, s32, s32, f32);
 
 /* mp_invite_send: (screen, accountId, name) Check presence and room membership before sending
  * the private invitation. Tell the user whether it was sent. */
-void func_L39_006A6290(void *screen, s32 accountId, s32 name) {
+void mp_invite_send(void *screen, s32 accountId, s32 name) {
     u8 invitation[0x40];
     u8 notice[0x50];
     void *accounts;
@@ -115,15 +120,15 @@ void func_L39_006A6290(void *screen, s32 accountId, s32 name) {
 
     state = 0;
     worldId = func_L39_0019B5C8();
-    func_0011D534(invitation, 0x20, 0x40);
+    mp_memset(invitation, 0x20, 0x40);
     /* The leading V identifies an invitation in private chat. */
     invitation[0] = 0x56;
-    func_00120048(invitation + 1, (s32)D_L39_00248840, worldId);
-    func_00120048(invitation + 9, (s32)D_L39_00248848, (s32)D_L39_001A5DCE);
-    func_00120048(invitation + 0x19, (s32)D_L39_00248858, (s32)(D_L39_0024D760->account + 4));
-    accounts = D_L39_0024D760->accounts;
-    location = func_L39_006D98C8(accounts, accountId);
-    details = func_L39_006D9328(accounts, accountId);
+    mp_sprintf(invitation + 1, (s32)mp_invite_world_id_format, worldId);
+    mp_sprintf(invitation + 9, (s32)mp_invite_short_field_format, (s32)D_L39_001A5DCE);
+    mp_sprintf(invitation + 0x19, (s32)mp_invite_long_field_format, (s32)(mp_lobby_context->account + 4));
+    accounts = mp_lobby_context->accounts;
+    location = mp_player_lookup_find_by_id(accounts, accountId);
+    details = mp_player_lookup_account_info(accounts, accountId);
     if (location) {
         if (location->presence == 0) {
             state = 3;
@@ -136,22 +141,22 @@ void func_L39_006A6290(void *screen, s32 accountId, s32 name) {
         state = details->presence;
     }
     canInvite = 0;
-    if (!func_L39_006A6938((s32)screen, accountId) && state != 3 && state != 0) {
+    if (!mp_invite_already_present((s32)screen, accountId) && state != 3 && state != 0) {
         canInvite = 1;
     }
     if (canInvite) {
-        func_L39_006D9E68((void *)D_001E2050_sda->accounts, accountId, invitation, 0);
-        func_00120048(notice, func_00381FF0(0x164A), name);
+        mp_player_lookup_send_private((void *)mp_lobby_context_sda->accounts, accountId, invitation, 0);
+        mp_sprintf(notice, text_get(0x164A), name);
     } else {
-        s32 messageText = func_00381FF0(0x1854);
+        s32 messageText = text_get(0x1854);
 
         if (state == 0) {
-            func_00120048(notice, func_00381FF0(0x1855));
+            mp_sprintf(notice, text_get(0x1855));
         } else {
-            func_00120048(notice, messageText, name);
+            mp_sprintf(notice, messageText, name);
         }
     }
-    func_L39_006872E8(D_L39_00247914_6290, notice, D_L39_00248838, 4, 0, 0.6f);
+    mp_menu_message_box(mp_menu_manager_6290, notice, mp_invite_empty_text, 4, 0, 0.6f);
 }
 /* localdecomp:end func_L39_006A6290 */
 
@@ -182,16 +187,16 @@ typedef struct {
     u8 *recentNames[11];
 } InviteRecentItemData;
 
-extern InviteAccountIdData D_001FD630[];
-extern void *D_L39_00241640_006A6470;
+extern InviteAccountIdData mp_recent_players[];
+extern void *mp_match_settings_ptr_006A6470;
 
 /* mp_invite_refresh_recent: (page) Collect up to eleven recent accounts outside the room and
  * enable the action if any remain. */
-void func_L39_006A6470(void *page) {
+void mp_invite_refresh_recent(void *page) {
     InviteRecentItemData *screen = page;
     s32 i;
 
-    if (screen->requestRecent == 0 || D_L39_00241640_006A6470 == 0) {
+    if (screen->requestRecent == 0 || mp_match_settings_ptr_006A6470 == 0) {
         return;
     }
     if (screen->restricted != 0) {
@@ -202,9 +207,9 @@ void func_L39_006A6470(void *page) {
     screen->requestRecent = 0;
     screen->recentCount = 0;
     for (i = 0; i < 11; i++) {
-        if (D_001FD630[i].accountId >= 0 && func_L39_006A6938((s32)screen, D_001FD630[i].accountId) == 0) {
-            screen->recentNames[screen->recentCount] = D_001FD630[i].details;
-            screen->recentIds[screen->recentCount] = D_001FD630[i].accountId;
+        if (mp_recent_players[i].accountId >= 0 && mp_invite_already_present((s32)screen, mp_recent_players[i].accountId) == 0) {
+            screen->recentNames[screen->recentCount] = mp_recent_players[i].details;
+            screen->recentIds[screen->recentCount] = mp_recent_players[i].accountId;
             screen->recentCount++;
         }
     }
@@ -258,13 +263,13 @@ typedef struct {
     u8 *buddyLabels[1];
 } InviteScreen;
 
-extern void *D_L39_00241640_006A65B8;
-extern void func_L39_006CD768(void *);
-extern void func_00120D28(s32, s32, s32);
+extern void *mp_match_settings_ptr_006A65B8;
+extern void mp_buddies_request(void *);
+extern void mp_strncpy(s32, s32, s32);
 
 /* mp_invite_refresh_buddies: (page) Request the buddy list and copy up to 64 eligible names
  * when its revision changes. */
-void func_L39_006A65B8(void *page) {
+void mp_invite_refresh_buddies(void *page) {
     InviteScreen *screen = page;
     InviteActiveData *buddies;
     InviteHeaderData *group;
@@ -273,19 +278,19 @@ void func_L39_006A65B8(void *page) {
     s32 eligible;
     u8 *record;
 
-    buddies = ((InviteBuddiesData *)D_L39_0024D760)->buddies;
+    buddies = ((InviteBuddiesData *)mp_lobby_context)->buddies;
     group = 0;
     if (buddies->active != 0 && buddies->currentGroup >= 0) {
         group = &buddies->groups[buddies->currentGroup];
     }
-    if (D_L39_00241640_006A65B8 != 0) {
+    if (mp_match_settings_ptr_006A65B8 != 0) {
         if (screen->restricted != 0) {
             screen->buddyCount = 0;
             screen->firstItem->methods->slots[8](screen->firstItem, 2, 0);
         } else {
             if (screen->requestBuddies != 0 && buddies->pending == 0) {
                 screen->buddyRevision = buddies->revision;
-                func_L39_006CD768(buddies);
+                mp_buddies_request(buddies);
                 screen->requestBuddies = 0;
             }
             if (group != 0 && buddies->revision != screen->buddyRevision) {
@@ -299,8 +304,8 @@ void func_L39_006A65B8(void *page) {
                 eligible = 0;
                 for (i = 0; i < screen->buddyCount; i++) {
                     record = group->list[i];
-                    if (func_L39_006A6938((s32)screen, *(s32 *)(record + 0x1C)) == 0) {
-                        ((u8 *(*)(s32, s32, s32))func_00120D28)((s32)screen->buddyLabels[eligible], (s32)(record + 0x20), 0x20);
+                    if (mp_invite_already_present((s32)screen, *(s32 *)(record + 0x1C)) == 0) {
+                        ((u8 *(*)(s32, s32, s32))mp_strncpy)((s32)screen->buddyLabels[eligible], (s32)(record + 0x20), 0x20);
                         screen->buddyLabels[eligible][0x1F] = 0;
                         screen->buddyIds[eligible] = *(s32 *)(record + 0x1C);
                         eligible++;
@@ -361,13 +366,13 @@ typedef struct {
     u8 *memberNames[1];
 } InviteClanItemData;
 
-extern void *D_L39_00241640_006A6778;
-extern s32 func_L39_006D08E8(void *);
-extern void func_00120D28(s32, s32, s32);
+extern void *mp_match_settings_ptr_006A6778;
+extern s32 mp_clan_request_members(void *);
+extern void mp_strncpy(s32, s32, s32);
 
 /* mp_invite_refresh_clan: (page) Refresh clan members and omit accounts already in the room.
  * Disable the action when the list is empty. */
-void func_L39_006A6778(void *page) {
+void mp_invite_refresh_clan(void *page) {
     InviteClanItemData *screen = page;
     InviteClanIdData *clan;
     InviteHeaderData19 *group;
@@ -376,19 +381,19 @@ void func_L39_006A6778(void *page) {
     s32 eligible;
     u8 *record;
 
-    clan = ((InviteClanData *)D_L39_0024D760)->clan;
+    clan = ((InviteClanData *)mp_lobby_context)->clan;
     group = 0;
     if (clan->available != 0 && clan->currentGroup >= 0) {
         group = &clan->groups[clan->currentGroup];
     }
-    if (D_L39_00241640_006A6778 != 0) {
+    if (mp_match_settings_ptr_006A6778 != 0) {
         if (clan->clanId == -1) {
             screen->memberCount = 0;
             screen->clanItem->methods->slots[8](screen->clanItem, 2, 0);
         } else {
             if (screen->requestClan != 0 && clan->pending == 0) {
                 screen->clanRevision = clan->revision;
-                func_L39_006D08E8(clan);
+                mp_clan_request_members(clan);
                 screen->requestClan = 0;
             }
             if (group != 0 && clan->revision != screen->clanRevision) {
@@ -402,8 +407,8 @@ void func_L39_006A6778(void *page) {
                 eligible = 0;
                 for (i = 0; i < screen->memberCount; i++) {
                     record = group->list[i];
-                    if (func_L39_006A6938((s32)screen, *(s32 *)(record + 0x1C)) == 0) {
-                        ((u8 *(*)(s32, s32, s32))func_00120D28)((s32)screen->memberNames[eligible], (s32)(record + 0x20), 0x20);
+                    if (mp_invite_already_present((s32)screen, *(s32 *)(record + 0x1C)) == 0) {
+                        ((u8 *(*)(s32, s32, s32))mp_strncpy)((s32)screen->memberNames[eligible], (s32)(record + 0x20), 0x20);
                         screen->memberNames[eligible][0x1F] = 0;
                         screen->memberIds[eligible] = *(s32 *)(record + 0x1C);
                         eligible++;
@@ -424,16 +429,16 @@ void func_L39_006A6778(void *page) {
 /* localdecomp:start func_L39_006A6938 */
 typedef struct { u8 pad0[0xE0]; s16 clientIds[8]; u8 pad1[0x150 - 0xF0]; s32 accountIds[8]; } InviteClientIdsData;
 typedef struct { u8 pad0[0x34]; s32 accountId; } InviteAccountIdData24;
-extern InviteClientIdsData *D_L39_00241640_006A6938;
-extern InviteAccountIdData24 D_001A5CD0;
+extern InviteClientIdsData *mp_match_settings_ptr_006A6938;
+extern InviteAccountIdData24 mp_network_state;
 
 /* mp_invite_already_present: (unused, accountId) Return 1 for an occupied slot with this
  * account or the console's own account, otherwise 0. */
-s32 func_L39_006A6938(s32 unused, s32 accountId)
+s32 mp_invite_already_present(s32 unused, s32 accountId)
 {
     s32 i;
     for (i = 0; i < 8; i++) {
-        if (D_L39_00241640_006A6938->clientIds[i] >= 0 && (D_L39_00241640_006A6938->accountIds[i] == accountId || D_001A5CD0.accountId == accountId)) {
+        if (mp_match_settings_ptr_006A6938->clientIds[i] >= 0 && (mp_match_settings_ptr_006A6938->accountIds[i] == accountId || mp_network_state.accountId == accountId)) {
             return 1;
         }
     }
@@ -483,30 +488,30 @@ typedef struct ResultsPage {
     void *items[0x60];
 } ResultsPage;
 
-extern u8 D_L39_002488C0[];
-extern f32 D_L39_004B0490[4];
-extern f32 D_L39_004B04D8[4];
-extern f32 D_L39_004B04F0[4];
-extern f32 D_L39_004B0520[4];
-extern f32 D_L39_004B0568[4];
-extern f32 D_L39_004B05C8[12];
-extern const f32 D_L39_004B0638[13];
-extern u8 D_L39_0047DA80[];
-extern void func_L39_00688388(void *);
-extern void func_L39_0068CD28(u8 *, s32, f32, f32, f32, f32);
-extern void func_00120D28(s32, s32, s32);
-extern void func_L39_00689670(void *, void *);
+extern u8 mp_results_empty_text[];
+extern f32 mp_results_title_bounds[4];
+extern f32 mp_results_winner_bounds[4];
+extern f32 mp_results_time_bounds[4];
+extern f32 mp_results_caption_bounds[4];
+extern f32 mp_results_map_image_bounds[4];
+extern f32 mp_results_heading_layout[12];
+extern const f32 mp_results_row_layout[13];
+extern u8 mp_results_methods[];
+extern void mp_menu_init(void *);
+extern void mp_menu_item_init(u8 *, s32, f32, f32, f32, f32);
+extern void mp_strncpy(s32, s32, s32);
+extern void mp_menu_build_items(void *, void *);
 
 /* set_006A69C0: (item, text, x, y, width, height) Prepare the item description. */
 static __inline__ void set_006A69C0(ResultsLabel *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     if (text != 0) {
-        func_00120D28((s32)item->label, (s32)text, 0x4F);
+        mp_strncpy((s32)item->label, (s32)text, 0x4F);
         item->label[0x4F] = 0;
     } else {
         item->label[0] = 0;
     }
     if (text != 0) {
-        func_00120D28((s32)item->base.text, (s32)text, 0x33);
+        mp_strncpy((s32)item->base.text, (s32)text, 0x33);
         item->base.text[0x33] = 0;
     } else {
         item->base.text[0] = 0;
@@ -520,7 +525,7 @@ static __inline__ void set_006A69C0(ResultsLabel *item, u8 *text, f32 x, f32 y, 
 /* lab_006A69C0: (item, text, x, y, width, height) Prepare the base item description. */
 static __inline__ void lab_006A69C0(ResultsItem *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
-    func_L39_0068CD28((u8 *)item, (s32)text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, (s32)text, x, y, width, height);
 }
 
 /* L7_init_006A69C0: (item, text, x, y, width, height) Prepare the text display description. */
@@ -528,7 +533,7 @@ static __inline__ void L7_init_006A69C0(ResultsLabel *item, u8 *text, f32 x, f32
     lab_006A69C0(&item->base, text, x, y, width, height);
     item->base.type = 7;
     if (text != 0) {
-        func_00120D28((s32)item->label, (s32)text, 0x4F);
+        mp_strncpy((s32)item->label, (s32)text, 0x4F);
         item->label[0x4F] = 0;
     } else {
         item->label[0] = 0;
@@ -584,7 +589,7 @@ typedef struct ResultsWidget {
 
 /* mp_results_init: (screen) Screen 18 (Game Over). Build the results table with five headings,
  * eight player rows and team bars. Return the initialized screen. */
-void *func_L39_006A69C0(ResultsWidget *const screen) {
+void *mp_results_init(ResultsWidget *const screen) {
     ResultsPage root;
     ResultsLabel title;
     ResultsData subtitle;
@@ -597,27 +602,27 @@ void *func_L39_006A69C0(ResultsWidget *const screen) {
     s32 i;
     s32 row;
 
-    func_L39_00688388(screen);
-    screen->methods = D_L39_0047DA80;
+    mp_menu_init(screen);
+    screen->methods = mp_results_methods;
     screen->storage = screen->itemData;
 
     R_init_006A69C0(&root);
-    L7_init_006A69C0(&title, D_L39_002488C0, D_L39_004B0490[0], D_L39_004B0490[1], D_L39_004B0490[2], D_L39_004B0490[3]);
+    L7_init_006A69C0(&title, mp_results_empty_text, mp_results_title_bounds[0], mp_results_title_bounds[1], mp_results_title_bounds[2], mp_results_title_bounds[3]);
     root.items[0] = &title;
-    L1_init_006A69C0(&subtitle, D_L39_002488C0, D_L39_004B04D8[0], D_L39_004B04D8[1], D_L39_004B04D8[2], D_L39_004B04D8[3]);
-    L7_init_006A69C0(&summary, D_L39_002488C0, D_L39_004B04F0[0], D_L39_004B04F0[1], D_L39_004B04F0[2], D_L39_004B04F0[3]);
+    L1_init_006A69C0(&subtitle, mp_results_empty_text, mp_results_winner_bounds[0], mp_results_winner_bounds[1], mp_results_winner_bounds[2], mp_results_winner_bounds[3]);
+    L7_init_006A69C0(&summary, mp_results_empty_text, mp_results_time_bounds[0], mp_results_time_bounds[1], mp_results_time_bounds[2], mp_results_time_bounds[3]);
     root.items[1] = &subtitle;
     root.items[2] = &summary;
-    L1_init_006A69C0(&caption, D_L39_002488C0, D_L39_004B0520[0], D_L39_004B0520[1], D_L39_004B0520[2], D_L39_004B0520[3]);
+    L1_init_006A69C0(&caption, mp_results_empty_text, mp_results_caption_bounds[0], mp_results_caption_bounds[1], mp_results_caption_bounds[2], mp_results_caption_bounds[3]);
     root.items[3] = &caption;
-    L4_init_006A69C0(&panel, D_L39_002488C0, D_L39_004B0568[0], D_L39_004B0568[1], D_L39_004B0568[2], D_L39_004B0568[3], -1);
+    L4_init_006A69C0(&panel, mp_results_empty_text, mp_results_map_image_bounds[0], mp_results_map_image_bounds[1], mp_results_map_image_bounds[2], mp_results_map_image_bounds[3], -1);
     root.items[4] = &panel;
 
     {
         ResultsLabel *item = headings;
         s32 column = 4;
         do {
-            L7_init_006A69C0(item, D_L39_002488C0, 1.0f, 1.0f, 1.0f, 1.0f);
+            L7_init_006A69C0(item, mp_results_empty_text, 1.0f, 1.0f, 1.0f, 1.0f);
             item++;
         } while (--column != -1);
     }
@@ -625,7 +630,7 @@ void *func_L39_006A69C0(ResultsWidget *const screen) {
         ResultsLabel *item = cells;
         s32 column = 39;
         do {
-            L7_init_006A69C0(item, D_L39_002488C0, 1.0f, 1.0f, 1.0f, 1.0f);
+            L7_init_006A69C0(item, mp_results_empty_text, 1.0f, 1.0f, 1.0f, 1.0f);
             item++;
         } while (--column != -1);
     }
@@ -642,18 +647,18 @@ void *func_L39_006A69C0(ResultsWidget *const screen) {
         root.items[5 + i] = &bars[i];
     }
     for (i = 0; i < 5; i++) {
-        set_006A69C0(&headings[i], D_L39_002488C0, D_L39_004B05C8[2 + i], D_L39_004B05C8[0], D_L39_004B05C8[7 + i], D_L39_004B05C8[1]);
+        set_006A69C0(&headings[i], mp_results_empty_text, mp_results_heading_layout[2 + i], mp_results_heading_layout[0], mp_results_heading_layout[7 + i], mp_results_heading_layout[1]);
         root.items[21 + i] = &headings[i];
     }
     for (row = 0; row < 8; row++) {
-        f32 y = D_L39_004B0638[0] + D_L39_004B0638[12] * (f32)row;
+        f32 y = mp_results_row_layout[0] + mp_results_row_layout[12] * (f32)row;
         for (i = 0; i < 5; i++) {
-            set_006A69C0(&cells[row * 5 + i], D_L39_002488C0, D_L39_004B0638[2 + i], y, D_L39_004B0638[7 + i], D_L39_004B0638[1]);
+            set_006A69C0(&cells[row * 5 + i], mp_results_empty_text, mp_results_row_layout[2 + i], y, mp_results_row_layout[7 + i], mp_results_row_layout[1]);
             root.items[row * 5 + 26 + i] = &cells[row * 5 + i];
         }
     }
     root.itemCount = 0x42;
-    func_L39_00689670(screen, &root);
+    mp_menu_build_items(screen, &root);
     return screen;
 }
 /* localdecomp:end func_L39_006A69C0 */
@@ -661,17 +666,17 @@ void *func_L39_006A69C0(ResultsWidget *const screen) {
 LINKER_REMNANT("asm/levels", func_L39_006A6F98);
 
 /* localdecomp:start func_L39_006A6FA0 */
-/* Retail stores D_L39_0047DA80 at object+0x60 and tail-calls-like func_L39_00688400; see the report. */
-extern u8 D_L39_0047DA80[];
-extern void func_L39_00688400(u8 *, s32);
+/* Retail stores `mp_results_methods` at object+0x60 and tail-calls-like `mp_menu_destroy`; see the report. */
+extern u8 mp_results_methods[];
+extern void mp_menu_destroy(u8 *, s32);
 
 /* mp_results_destroy: (screen, flags) Restore the Game Over method table and call the base
  * destructor with the supplied flags. */
-void func_L39_006A6FA0(void *screen, s32 flags)
+void mp_results_destroy(void *screen, s32 flags)
 {
     u8 *base = (u8 *)screen;
-    *(void **)(base + 0x60) = D_L39_0047DA80;
-    func_L39_00688400(base, flags);
+    *(void **)(base + 0x60) = mp_results_methods;
+    mp_menu_destroy(base, flags);
 }
 /* localdecomp:end func_L39_006A6FA0 */
 
@@ -703,34 +708,34 @@ typedef struct ResultsScreen {
     u8 names[8][0x10];
 } ResultsScreen;
 
-extern ResultsTeamsData D_001FD7E8;
-extern ResultsTeamPlayData *D_L39_00241640;
-extern s32 func_00120884(u8 *);
+extern ResultsTeamsData mp_results_block;
+extern ResultsTeamPlayData *mp_match_settings_ptr;
+extern s32 mp_strlen(u8 *);
 
 /* mp_results_out_of_order: (page, first, second) Return 1 if the second slot ranks ahead. Put
  * empty names last, then favor the winning team, net kills and fewer deaths. Return 0 to keep
  * the order. */
-s32 func_L39_006A6FC8(void *page, s32 first, s32 second) {
+s32 mp_results_out_of_order(void *page, s32 first, s32 second) {
     ResultsScreen *screen = page;
     s32 firstScore;
     s32 secondScore;
     s32 firstDeaths;
     s32 secondDeaths;
 
-    if (func_00120884(screen->names[first]) == 0 && func_00120884(screen->names[second]) == 0) {
+    if (mp_strlen(screen->names[first]) == 0 && mp_strlen(screen->names[second]) == 0) {
         return 0;
     }
-    if (func_00120884(screen->names[first]) == 0) {
+    if (mp_strlen(screen->names[first]) == 0) {
         return 1;
     }
-    if (func_00120884(screen->names[second]) == 0) {
+    if (mp_strlen(screen->names[second]) == 0) {
         return 0;
     }
-    firstScore = D_001FD7E8.stats[first].kills - D_001FD7E8.suicides[first];
-    secondScore = D_001FD7E8.stats[second].kills - D_001FD7E8.suicides[second];
-    firstDeaths = D_001FD7E8.stats[first].deaths;
-    secondDeaths = D_001FD7E8.stats[second].deaths;
-    if (D_001FD7E8.winningTeam == -1 || (D_001FD7E8.mode == 2 && D_L39_00241640->teamPlay == 0)) {
+    firstScore = mp_results_block.stats[first].kills - mp_results_block.suicides[first];
+    secondScore = mp_results_block.stats[second].kills - mp_results_block.suicides[second];
+    firstDeaths = mp_results_block.stats[first].deaths;
+    secondDeaths = mp_results_block.stats[second].deaths;
+    if (mp_results_block.winningTeam == -1 || (mp_results_block.mode == 2 && mp_match_settings_ptr->teamPlay == 0)) {
         /* The displayed score subtracts suicides. Fewer deaths break ties. */
         if (firstScore < secondScore) {
             return 1;
@@ -740,10 +745,10 @@ s32 func_L39_006A6FC8(void *page, s32 first, s32 second) {
         }
         return 0;
     }
-    if (D_001FD7E8.teams[first] != D_001FD7E8.winningTeam && D_001FD7E8.teams[second] == D_001FD7E8.winningTeam) {
+    if (mp_results_block.teams[first] != mp_results_block.winningTeam && mp_results_block.teams[second] == mp_results_block.winningTeam) {
         return 1;
     }
-    if (D_001FD7E8.teams[first] != D_001FD7E8.teams[second]) {
+    if (mp_results_block.teams[first] != mp_results_block.teams[second]) {
         return 0;
     }
     if (firstScore < secondScore) {
@@ -774,29 +779,29 @@ typedef struct ResultsScreen38 {
     s32 order[8];
 } ResultsScreen38;
 
-extern ResultsTeamsData D_001FD7E8;
-extern void func_001206F4(u8 *, u8 *);
-extern s32 func_L39_006A6FC8(void *, s32, s32);
+extern ResultsTeamsData mp_results_block;
+extern void mp_strcpy(u8 *, u8 *);
+extern s32 mp_results_out_of_order(void *, s32, s32);
 
 /* mp_results_sort: (screen) Fill the eight name slots and sort their indices for the
  * scoreboard. */
-void func_L39_006A7178(ResultsScreen38 *screen) {
+void mp_results_sort(ResultsScreen38 *screen) {
     s32 i;
     s32 j;
     s32 slot;
 
     for (i = 0; i < 8; i++) {
-        if (((ResultsPlayersData *)&D_001FD7E8)->players[i].name[0] != 0) {
-            func_001206F4(screen->names[i], ((ResultsPlayersData *)&D_001FD7E8)->players[i].name);
+        if (((ResultsPlayersData *)&mp_results_block)->players[i].name[0] != 0) {
+            mp_strcpy(screen->names[i], ((ResultsPlayersData *)&mp_results_block)->players[i].name);
         } else {
             screen->names[i][0] = 0;
         }
         screen->order[i] = i;
     }
-    if (D_001FD7E8.winningTeam != -1) {
+    if (mp_results_block.winningTeam != -1) {
         for (i = 0; i < 8; i++) {
             for (j = i + 1; j < 8; j++) {
-                if (func_L39_006A6FC8(screen, screen->order[i], screen->order[j]) != 0) {
+                if (mp_results_out_of_order(screen, screen->order[i], screen->order[j]) != 0) {
                     slot = screen->order[i];
                     screen->order[i] = screen->order[j];
                     screen->order[j] = slot;
@@ -809,23 +814,23 @@ void func_L39_006A7178(ResultsScreen38 *screen) {
 
 /* localdecomp:start func_L39_006A72B0 */
 typedef struct { u8 pad0[0x170]; s32 offline; } ResultsOfflineData;
-extern ResultsOfflineData D_001A5CD0_006A72B0;
-extern u8 D_L39_00240420;
-extern u8 D_L39_00240418;
-extern u8 D_L39_002410C0;
-extern u32 D_L39_0024B9C8;
-extern void func_L39_0067F100(s32);
-extern void func_L39_0068AAB8(void *);
-extern void func_L39_0068A9B8(s32);
-extern void func_L39_006A79C0(void *);
-extern void func_L39_006A83B8(void *);
-extern void func_L39_006E0B38(void);
-extern void func_0019CA28(s32);
-extern void func_00196208(void);
+extern ResultsOfflineData mp_network_state_006A72B0;
+extern u8 career_flag_slot_mp;
+extern u8 career_second_stat_slot_mp;
+extern u8 mp_scrambled_stat_store;
+extern u32 mp_menu_frame_count;
+extern void mp_menu_slot_push(s32);
+extern void mp_menu_enter(void *);
+extern void mp_menu_frame_reset(s32);
+extern void mp_results_layout(void *);
+extern void mp_results_populate(void *);
+extern void mp_skill_finish_match(void);
+extern void voice_set_team_route(s32);
+extern void net_request_player_report(void);
 
 /* mp_results_open: (screen) Screen 18 (Game Over). Populate the scores, process online career
  * stats and clear pending rematch ids. */
-void func_L39_006A72B0(u8 *screen) {
+void mp_results_open(u8 *screen) {
     u8 statBytes[8];
     ResultsOfflineData *network;
     u32 statAddress;
@@ -843,27 +848,27 @@ void func_L39_006A72B0(u8 *screen) {
     u32 nextByte;
     u32 statWord;
 
-    func_L39_0067F100(0x330000);
-    func_L39_0068AAB8(screen);
-    func_L39_0068A9B8(0);
-    func_L39_006A79C0(screen);
-    network = &D_001A5CD0_006A72B0;
+    mp_menu_slot_push(0x330000);
+    mp_menu_enter(screen);
+    mp_menu_frame_reset(0);
+    mp_results_layout(screen);
+    network = &mp_network_state_006A72B0;
     if (network->offline == 0) {
-        func_0019CA28(1);
+        voice_set_team_route(1);
     }
-    func_L39_006A83B8(screen);
+    mp_results_populate(screen);
     if (network->offline == 0) {
-        func_L39_006E0B38();
+        mp_skill_finish_match();
     }
-    statAddress = (u32)&D_L39_00240420;
-    if (D_L39_00240420 == 0) {
+    statAddress = (u32)&career_flag_slot_mp;
+    if (career_flag_slot_mp == 0) {
         statValue = 0;
     } else {
-        statIndex = D_L39_00240420;
+        statIndex = career_flag_slot_mp;
         nextIndex = statIndex + 1;
         source = statBytes;
         for (i = 0; i < 24; i += 3) {
-            *source++ = (&D_L39_002410C0)[nextIndex + (((((statAddress - statIndex) & 7) + i) & 7) << 2)];
+            *source++ = (&mp_scrambled_stat_store)[nextIndex + (((((statAddress - statIndex) & 7) + i) & 7) << 2)];
         }
         firstWord = ((u32 *)statBytes)[0] ^ statAddress;
         secondWord = ((u32 *)statBytes)[1] ^ firstWord;
@@ -877,25 +882,25 @@ void func_L39_006A72B0(u8 *screen) {
         u32 offset;
         u32 oldByte;
         u32 slotAddress;
-        slotAddress = (u32)&D_L39_00240418;
-        if (D_L39_00240418 == 0) {
-            D_L39_00240418 = D_L39_002410C0 = D_L39_002410C0 + 1;
+        slotAddress = (u32)&career_second_stat_slot_mp;
+        if (career_second_stat_slot_mp == 0) {
+            career_second_stat_slot_mp = mp_scrambled_stat_store = mp_scrambled_stat_store + 1;
         } else {
-            u8 previousIndex = D_L39_00240418;
-            D_L39_00240418 = (&D_L39_002410C0)[1];
-            (&D_L39_002410C0)[1] = previousIndex;
+            u8 previousIndex = career_second_stat_slot_mp;
+            career_second_stat_slot_mp = (&mp_scrambled_stat_store)[1];
+            (&mp_scrambled_stat_store)[1] = previousIndex;
         }
-        offset = slotAddress * D_L39_0024B9C8;
+        offset = slotAddress * mp_menu_frame_count;
         oldByte = *(u8 *)slotAddress;
         nextByte = oldByte + 1;
-        statWord = ((u32 *)&D_L39_002410C0)[offset & 7];
+        statWord = ((u32 *)&mp_scrambled_stat_store)[offset & 7];
         ((u32 *)statBytes)[0] = slotAddress ^ statWord;
         ((u32 *)statBytes)[1] = ~statWord;
         cursor = statBytes;
         for (j = 0; j < 40; j += 5) {
-            (&D_L39_002410C0)[nextByte + (((((slotAddress - *(u8 *)slotAddress) & 7) + j) & 7) << 2)] = *cursor++;
+            (&mp_scrambled_stat_store)[nextByte + (((((slotAddress - *(u8 *)slotAddress) & 7) + j) & 7) << 2)] = *cursor++;
         }
-        func_00196208();
+        net_request_player_report();
     }
     *(s32 *)(screen + 0x48C) = 0;
     *(s32 *)(screen + 0x478) = -1;

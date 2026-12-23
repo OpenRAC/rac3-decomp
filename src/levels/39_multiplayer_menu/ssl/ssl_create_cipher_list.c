@@ -1,134 +1,136 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_004CA5D0 */
-typedef struct Cipher_004CA5D0 {
+typedef struct CipherListEntry {
     s32 valid;
     char *name;
     unsigned long id;
     unsigned long algorithms;
     unsigned long algorithm2;
     unsigned long mask;
-} Cipher_004CA5D0;
+} CipherListEntry;
 
-typedef struct CipherStack_004CA5D0 {
+typedef struct CipherListStack {
     s32 num;
     char **data;
-} CipherStack_004CA5D0;
+} CipherListStack;
 
-typedef struct SslMethod_004CA5D0 {
+typedef struct CipherListMethod {
     u8 pad[0x44];
     s32 (*num_ciphers)(void);
-    Cipher_004CA5D0 *(*get_cipher)(u32);
-} SslMethod_004CA5D0;
+    CipherListEntry *(*get_cipher)(u32);
+} CipherListMethod;
 
-typedef struct CipherOrder_004CA5D0 {
-    Cipher_004CA5D0 *cipher;
+typedef struct CipherOrderNode {
+    CipherListEntry *cipher;
     s32 active;
     s32 dead;
-    struct CipherOrder_004CA5D0 *next;
-    struct CipherOrder_004CA5D0 *prev;
-} CipherOrder_004CA5D0;
+    struct CipherOrderNode *next;
+    struct CipherOrderNode *prev;
+} CipherOrderNode;
 
-typedef struct CipherRule_004CA5D0 {
+typedef struct CipherRuleOp {
     char *name;
     s32 type;
     unsigned long algorithms;
     unsigned long mask;
     s32 exact;
     unsigned long id;
-} CipherRule_004CA5D0;
+} CipherRuleOp;
 
-extern s32 func_00120B70(char *, char *, s32);
-extern s32 func_00120884(char *);
-extern void *func_L39_004BEED8(s32);
-extern void func_L39_004BEF28(void *);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern char *func_001202F4(char *, char *);
-extern s32 func_001205B0(char *, char *);
-extern void func_0011D534(void *, s32, s32);
-extern void func_L39_004CA328(void);
-extern s32 func_L39_004C4F30(s32);
-extern CipherStack_004CA5D0 *func_L39_004CC228(void *);
-extern s32 func_L39_004CC3E0(CipherStack_004CA5D0 *, void *);
-extern s32 func_L39_004CC2C8(CipherStack_004CA5D0 *, void *);
-extern void func_L39_004CC538(CipherStack_004CA5D0 *);
-extern CipherStack_004CA5D0 *func_L39_004CC190(CipherStack_004CA5D0 *);
-extern void func_L39_004CC178(CipherStack_004CA5D0 *, void *);
-extern void func_L39_004CA568(CipherOrder_004CA5D0 **, CipherOrder_004CA5D0 *, CipherOrder_004CA5D0 **);
-extern s32 func_L39_004CA2C0();
-extern s32 func_L39_004CA2E8();
+extern s32 mp_strncmp(char *, char *, s32);
+extern s32 mp_strlen(char *);
+extern void *CRYPTO_malloc(s32);
+extern void CRYPTO_free(void *);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern char *mp_strcat(char *, char *);
+extern s32 mp_strcmp(char *, char *);
+extern void mp_memset(void *, s32, s32);
+extern void ssl_load_cipher_methods(void);
+extern s32 ssl_test_algorithms(s32);
+extern CipherListStack *sk_new(void *);
+extern s32 sk_push(CipherListStack *, void *);
+extern s32 sk_find(CipherListStack *, void *);
+extern void sk_free(CipherListStack *);
+extern CipherListStack *sk_dup(CipherListStack *);
+extern void sk_set_compare(CipherListStack *, void *);
+extern void ssl_move_cipher_to_tail(CipherOrderNode **, CipherOrderNode *, CipherOrderNode **);
+extern s32 ssl_cipher_name_compare();
+extern s32 ssl_cipher_code_compare();
 extern s32 D_L39_004C4130[];
-extern char D_L39_00475DC0[];
-extern char D_L39_00475DC8[];
-extern char D_L39_00475DF8[];
-extern s32 D_L39_004656F8 __attribute__((section(".data")));
-extern s32 D_L39_00465108[];
-extern s32 D_L39_00465128[];
-extern Cipher_004CA5D0 D_L39_00465130[];
+extern char ssl_cipher_rule_prefix[];
+extern char ssl_cipher_rule_expansion[];
+extern char ssl_cipher_rule_separator[];
+extern s32 ssl_cipher_methods_pending __attribute__((section(".data")));
+extern s32 ssl_cipher_methods[];
+extern s32 ssl_digest_methods[];
+extern CipherListEntry ssl_cipher_aliases[];
 
 /* from OpenSSL 0.9.4's ssl_create_cipher_list (ssl/ssl_ciph.c), with this build's changes */
 /* ssl_create_cipher_list: Apply the rules in str to the ciphers of ssl_method. Populate
  * preference and ID lists. Return the preference list or null. */
-CipherStack_004CA5D0 *func_L39_004CA5D0(SslMethod_004CA5D0 *ssl_method, CipherStack_004CA5D0 **cipher_list,
-                               CipherStack_004CA5D0 **cipher_list_by_id, char *str) {
-    Cipher_004CA5D0 *cipher;
+CipherListStack *ssl_create_cipher_list(CipherListMethod *ssl_method, CipherListStack **cipher_list,
+                               CipherListStack **cipher_list_by_id, char *str) {
+    CipherListEntry *cipher;
     char *scan;
-    CipherStack_004CA5D0 *ret = 0, *ok = 0;
+    CipherListStack *ret = 0, *ok = 0;
     char buf[40];
     char *tmp_str = 0;
     unsigned long mask, algorithms, ma, id;
     s32 i, j, k, num = 0, symbol, multi;
     unsigned long al;
-    CipherStack_004CA5D0 *ca_list = 0;
-    CipherStack_004CA5D0 *ca_id = 0;
+    CipherListStack *ca_list = 0;
+    CipherListStack *ca_id = 0;
     s32 current_x, num_x;
-    CipherRule_004CA5D0 *ops = 0;
-    CipherOrder_004CA5D0 *list = 0, *head = 0, *tail = 0, *curr, *tail2, *curr2;
+    CipherRuleOp *ops = 0;
+    CipherOrderNode *list = 0, *head = 0, *tail = 0, *curr, *tail2, *curr2;
     s32 list_num;
     s32 type;
     s32 exact;
     s32 op;
     char *name;
-    Cipher_004CA5D0 c_tmp, *found;
+    CipherListEntry c_tmp, *found;
 
     if (str == 0) return 0;
 
-    if (func_00120B70(str, D_L39_00475DC0, 7) == 0) {
-        i = func_00120884(str) + 2 + 47;
-        if ((tmp_str = func_L39_004BEED8(i)) == 0) {
-            func_L39_004BC6C8(0x14, 0xA6, 0x21, 0, 0);
+    if (mp_strncmp(str, ssl_cipher_rule_prefix, 7) == 0) {
+        i = mp_strlen(str) + 2 + 47;
+        if ((tmp_str = CRYPTO_malloc(i)) == 0) {
+            ERR_put_error(0x14, 0xA6, 0x21, 0, 0);
             goto err;
         }
-        __builtin_memcpy(tmp_str, D_L39_00475DC8, 48);
-        func_001202F4(tmp_str, D_L39_00475DF8);
-        func_001202F4(tmp_str, &str[7]);
+        __builtin_memcpy(tmp_str, ssl_cipher_rule_expansion, 48);
+        mp_strcat(tmp_str, ssl_cipher_rule_separator);
+        mp_strcat(tmp_str, &str[7]);
         str = tmp_str;
     }
-    if (D_L39_004656F8) func_L39_004CA328();
+    if (ssl_cipher_methods_pending) ssl_load_cipher_methods();
 
     mask = 8;
-    mask |= (func_L39_004C4F30(2) == 0) ? 0x40 : 0;
-    mask |= (func_L39_004C4F30(1) == 0) ? 0x216 : 0;
-    mask |= (func_L39_004C4F30(4) == 0) ? 0x10000 : 0;
-    mask |= (func_L39_004C4F30(8) == 0) ? 0x100 : 0;
+    mask |= (ssl_test_algorithms(2) == 0) ? 0x40 : 0;
+    mask |= (ssl_test_algorithms(1) == 0) ? 0x216 : 0;
+    mask |= (ssl_test_algorithms(4) == 0) ? 0x10000 : 0;
+    mask |= (ssl_test_algorithms(8) == 0) ? 0x100 : 0;
 
-    mask |= (D_L39_00465108[0] == 0) ? 0x400 : 0;
-    mask |= (D_L39_00465108[1] == 0) ? 0x800 : 0;
-    mask |= (D_L39_00465108[2] == 0) ? 0x1000 : 0;
-    mask |= (D_L39_00465108[3] == 0) ? 0x2000 : 0;
-    mask |= (D_L39_00465108[4] == 0) ? 0x4000 : 0;
-    mask |= (D_L39_00465108[5] == 0) ? 0x8000 : 0;
+    mask |= (ssl_cipher_methods[0] == 0) ? 0x400 : 0;
+    mask |= (ssl_cipher_methods[1] == 0) ? 0x800 : 0;
+    mask |= (ssl_cipher_methods[2] == 0) ? 0x1000 : 0;
+    mask |= (ssl_cipher_methods[3] == 0) ? 0x2000 : 0;
+    mask |= (ssl_cipher_methods[4] == 0) ? 0x4000 : 0;
+    mask |= (ssl_cipher_methods[5] == 0) ? 0x8000 : 0;
 
-    mask |= (D_L39_00465128[0] == 0) ? 0x20000 : 0;
-    mask |= (D_L39_00465128[1] == 0) ? 0x40000 : 0;
+    mask |= (ssl_digest_methods[0] == 0) ? 0x20000 : 0;
+    mask |= (ssl_digest_methods[1] == 0) ? 0x40000 : 0;
 
     num = ssl_method->num_ciphers();
 
-    if ((ret = func_L39_004CC228(0)) == 0) goto err;
-    if ((ca_list = func_L39_004CC228(func_L39_004CA2C0)) == 0) goto err;
-    if ((ca_id = func_L39_004CC228(func_L39_004CA2E8)) == 0) goto err;
+    if ((ret = sk_new(0)) == 0) goto err;
+    if ((ca_list = sk_new(ssl_cipher_name_compare)) == 0) goto err;
+    if ((ca_id = sk_new(ssl_cipher_code_compare)) == 0) goto err;
 
-    if ((list = func_L39_004BEED8(sizeof(CipherOrder_004CA5D0) * num + 1)) == 0) goto err;
+    if ((list = CRYPTO_malloc(sizeof(CipherOrderNode) * num + 1)) == 0) goto err;
 
     list_num = 0;
     for (i = 0; i < num; i++) {
@@ -139,8 +141,8 @@ CipherStack_004CA5D0 *func_L39_004CA5D0(SslMethod_004CA5D0 *ssl_method, CipherSt
             list[list_num].prev = 0;
             list[list_num].active = 0;
             list_num++;
-            if (!func_L39_004CC3E0(ca_list, cipher)) goto err;
-            if (!func_L39_004CC3E0(ca_id, cipher)) goto err;
+            if (!sk_push(ca_list, cipher)) goto err;
+            if (!sk_push(ca_id, cipher)) goto err;
         }
     }
 
@@ -160,22 +162,22 @@ CipherStack_004CA5D0 *func_L39_004CA5D0(SslMethod_004CA5D0 *ssl_method, CipherSt
         tail->next = 0;
     }
 
-    D_L39_00465130[0].algorithms = ~mask;
+    ssl_cipher_aliases[0].algorithms = ~mask;
 
     k = 37;
     for (j = 0; j < k; j++) {
-        al = D_L39_00465130[j].algorithms;
+        al = ssl_cipher_aliases[j].algorithms;
         if ((al & mask) == al) continue;
-        if (!func_L39_004CC3E0(ca_list, &D_L39_00465130[j])) goto err;
+        if (!sk_push(ca_list, &ssl_cipher_aliases[j])) goto err;
     }
 
     num = 1;
     for (scan = str; *scan; scan++)
         if (*scan == ':' || *scan == ' ' || *scan == ';' || *scan == ',')
             num++;
-    ops = func_L39_004BEED8(sizeof(CipherRule_004CA5D0) * num);
+    ops = CRYPTO_malloc(sizeof(CipherRuleOp) * num);
     if (ops == 0) goto err;
-    func_0011D534(ops, 0, sizeof(CipherRule_004CA5D0) * num);
+    mp_memset(ops, 0, sizeof(CipherRuleOp) * num);
 
     scan = str;
     current_x = 0;
@@ -233,7 +235,7 @@ CipherStack_004CA5D0 *func_L39_004CA5D0(SslMethod_004CA5D0 *ssl_method, CipherSt
             }
 
             c_tmp.name = buf;
-            j = func_L39_004CC2C8(ca_list, &c_tmp);
+            j = sk_find(ca_list, &c_tmp);
             if (j < 0) {
                 char *hex = buf;
                 unsigned long value = 0;
@@ -247,12 +249,12 @@ CipherStack_004CA5D0 *func_L39_004CA5D0(SslMethod_004CA5D0 *ssl_method, CipherSt
                     hex++;
                 }
                 c_tmp.id = value;
-                j = func_L39_004CC2C8(ca_id, &c_tmp);
+                j = sk_find(ca_id, &c_tmp);
                 if (j < 0) goto end_loop;
-                found = (Cipher_004CA5D0 *)ca_id->data[j];
+                found = (CipherListEntry *)ca_id->data[j];
                 ops[current_x].id = found->id;
             } else {
-                found = (Cipher_004CA5D0 *)ca_list->data[j];
+                found = (CipherListEntry *)ca_list->data[j];
                 ops[current_x].id = 0;
             }
             ops[current_x].type = op;
@@ -289,19 +291,19 @@ end_loop:
             curr2 = curr->next;
 
             found = curr->cipher;
-            if (exact && func_001205B0(name, found->name)) continue;
+            if (exact && mp_strcmp(name, found->name)) continue;
             if (id && found->id != id) continue;
             ma = mask & found->algorithms;
             if ((ma == 0) || ((ma & algorithms) != ma)) continue;
 
             if (type == 1) {
                 if (!curr->active) {
-                    func_L39_004CA568(&head, curr, &tail);
+                    ssl_move_cipher_to_tail(&head, curr, &tail);
                     curr->active = 1;
                 }
             } else if (type == 4) {
                 if (curr->active) {
-                    func_L39_004CA568(&head, curr, &tail);
+                    ssl_move_cipher_to_tail(&head, curr, &tail);
                 }
             } else if (type == 3)
                 curr->active = 0;
@@ -325,33 +327,33 @@ end_loop:
 
     for (curr = head; curr != 0; curr = curr->next) {
         if (curr->active) {
-            func_L39_004CC3E0(ret, curr->cipher);
+            sk_push(ret, curr->cipher);
         }
     }
 
     if (cipher_list != 0) {
         if (*cipher_list != 0)
-            func_L39_004CC538(*cipher_list);
+            sk_free(*cipher_list);
         *cipher_list = ret;
         if (ret == 0) goto err;
     }
 
     if (cipher_list_by_id != 0) {
         if (*cipher_list_by_id != 0)
-            func_L39_004CC538(*cipher_list_by_id);
-        if ((*cipher_list_by_id = func_L39_004CC190(ret)) == 0) goto err;
-        func_L39_004CC178(*cipher_list_by_id, D_L39_004C4130);
+            sk_free(*cipher_list_by_id);
+        if ((*cipher_list_by_id = sk_dup(ret)) == 0) goto err;
+        sk_set_compare(*cipher_list_by_id, D_L39_004C4130);
     }
 
     ok = ret;
     ret = 0;
 err:
-    if (tmp_str) func_L39_004BEF28(tmp_str);
-    if (ops != 0) func_L39_004BEF28(ops);
-    if (ret != 0) func_L39_004CC538(ret);
-    if (ca_list != 0) func_L39_004CC538(ca_list);
-    if (ca_id != 0) func_L39_004CC538(ca_id);
-    if (list != 0) func_L39_004BEF28(list);
+    if (tmp_str) CRYPTO_free(tmp_str);
+    if (ops != 0) CRYPTO_free(ops);
+    if (ret != 0) sk_free(ret);
+    if (ca_list != 0) sk_free(ca_list);
+    if (ca_id != 0) sk_free(ca_id);
+    if (list != 0) CRYPTO_free(list);
     return ok;
 }
 /* localdecomp:end func_L39_004CA5D0 */

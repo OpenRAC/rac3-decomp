@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006DCAD0 (src/levels/39_multiplayer_menu/L39_006DC228.c) */
 /* localdecomp:start func_L39_006D9F70 */
 typedef struct {
     u16 f00;
     char _p02[0x30 - 0x02];
-} Loc_006DCAD0;
+} CloseSessionRequest;
 typedef struct {
     char _p0[0x1];
     u8 f1;
@@ -18,7 +20,7 @@ typedef struct {
     u8 f1C;
     char _p1D[0x50 - 0x1D];
     s32 f50;
-} G_006DCAD0;
+} CloseSessionLobby;
 typedef struct {
     char _p0[0x9A];
     u8 f9A;
@@ -26,11 +28,11 @@ typedef struct {
     u8 f9D;
     char _p9E[0xE8 - 0x9E];
     s32 fE8;
-} S_006DCAD0;
+} CloseSessionState;
 typedef struct {
     char _p0[0x2DC];
     s32 f2DC;
-} P_006DCAD0;
+} CloseSessionNetwork;
 
 s32 func_0019B850(void);
 s32 func_0019B8B8(s32);
@@ -42,20 +44,20 @@ void func_001962D8(s32);
 s32 func_001962E8();
 void func_00195500(void);
 void func_00197FD8(void);
-s32 func_L39_006D5F80(u8 *);
-void func_L39_006D55A0(void *);
-s32 func_L39_006DA7E0(void *);
+s32 net_request_check_timeout_us(u8 *);
+void mp_lobby_reset(void *);
+s32 mp_session_disconnect_us(void *);
 extern void *D_001E1FD0_sda;
-extern u16 D_L39_0024A0B0[];
-extern u8 D_001A5E50[];
+extern u16 mp_session_message_id_us[];
+extern u8 mp_network_state_us[];
 
 /* Sends a network request (func_0017E3E8) and polls until it finishes or fails, setting error 7 or
- * 0x4C on failure; may run func_L39_006DA7E0 and, when arg1 is nonzero, func_L39_006D55A0
+ * 0x4C on failure; may run `mp_session_disconnect_us` and, when arg1 is nonzero, `mp_lobby_reset`
  * afterwards; returns 1 on success. */
-s32 func_L39_006D9F70(S_006DCAD0 *arg0, s32 arg1) {
-    Loc_006DCAD0 loc;
-    G_006DCAD0 *g;
-    P_006DCAD0 *p;
+s32 mp_session_close_session_us(CloseSessionState *arg0, s32 arg1) {
+    CloseSessionRequest loc;
+    CloseSessionLobby *g;
+    CloseSessionNetwork *p;
     s32 r;
 
     g = D_001E1FD0_sda;
@@ -66,14 +68,14 @@ s32 func_L39_006D9F70(S_006DCAD0 *arg0, s32 arg1) {
         }
         return 0;
     }
-    loc.f00 = D_L39_0024A0B0[0];
+    loc.f00 = mp_session_message_id_us[0];
     func_001206F4((u8 *)&loc + 0x15, g->f50);
     arg0->f9A = 1;
     g->f1 = 1;
     r = 1;
     g->f8 = func_00130760(func_0012DCB0(), 0x24000);
     func_001962D8(func_0017E3E8(&loc, func_00197FD8, 0));
-    p = (P_006DCAD0 *)D_001A5E50;
+    p = (CloseSessionNetwork *)mp_network_state_us;
     while (arg0->f9A != 0) {
         if (func_001962E8() != 0 || p->f2DC != 0) {
             g->f10 = 0x4C;
@@ -86,7 +88,7 @@ s32 func_L39_006D9F70(S_006DCAD0 *arg0, s32 arg1) {
         g->f1C = 1;
         func_00195500();
         g->f1C = 0;
-        if (func_L39_006D5F80((u8 *)g) == 0) {
+        if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
@@ -103,12 +105,12 @@ s32 func_L39_006D9F70(S_006DCAD0 *arg0, s32 arg1) {
         }
     }
     if (arg0->f9D != 0) {
-        if (func_L39_006DA7E0(arg0) == 0) {
+        if (mp_session_disconnect_us(arg0) == 0) {
             r = 0;
         }
     }
     if (arg1 != 0) {
-        func_L39_006D55A0(g);
+        mp_lobby_reset(g);
     }
     return r;
 }

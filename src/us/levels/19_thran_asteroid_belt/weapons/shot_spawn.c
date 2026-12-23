@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_003D2788 (src/levels/19_thran_asteroid_belt/L19_003D26C0.c) */
 #include "vu0.h"
 
 /* localdecomp:start func_L19_003D04E8 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3D2788;
-typedef struct { V4_3D2788 dir; s32 x10; s32 x14; s32 x18; f32 x1C; void *x20; s32 x24; } D_3D2788;
+typedef struct { V4_3D2788 dir; s32 x10; s32 x14; s32 x18; f32 x1C; void *x20; s32 x24; } ThranShotVars;
 typedef struct {
     u8 pad0[0x10]; V4_3D2788 pos; u8 x20; u8 pad21[0xF]; u8 x30; u8 pad31; s16 x32; u8 pad34[0x34];
-    D_3D2788 *x68; u8 pad6C[0x54]; V4_3D2788 xC0; V4_3D2788 xD0; V4_3D2788 xE0;
-} M_3D2788;
+    ThranShotVars *x68; u8 pad6C[0x54]; V4_3D2788 xC0; V4_3D2788 xD0; V4_3D2788 xE0;
+} ThranShotMoby;
 __asm__(".extern D_L19_001DEB90, 4");
 __asm__(".extern D_L19_001DEB94, 4");
 __asm__(".extern D_L19_001DEB98, 4");
@@ -18,10 +20,10 @@ __asm__(".extern D_L19_001DEBA0_003D04E8, 4");
 __asm__(".extern D_L19_001DEBC0_003D04E8, 4");
 __asm__(".extern D_L19_001DEBE0_003D04E8, 4");
 __asm__(".extern D_L19_001DEC00_003D04E8, 4");
-extern f32 D_L19_001DEB90;
-extern f32 D_L19_001DEB94;
-extern f32 D_L19_001DEB98;
-extern f32 D_L19_001DEB9C;
+extern f32 thran_shot_ray_width_us;
+extern f32 thran_shot_ray_tail_width_us;
+extern f32 thran_shot_ray_length_us;
+extern f32 thran_shot_ray_start_width_factor_us;
 extern s32 D_L19_001DEBA0_003D04E8;
 extern s32 D_L19_001DEBA0_2[] __attribute__((section(".sdata")));
 extern f32 D_L19_001DEBC0_003D04E8;
@@ -34,22 +36,22 @@ extern void func_00388830(void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
 extern void func_0037E2F0(void *, f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern void func_L01_004708F8(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
-extern u8 *func_L01_00467DA8(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
+extern void particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
-extern u8 *func_L01_0046D570(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
+extern u8 *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
                              void *velocity, s32 t2, s32 t3, s16 arg8, s32 arg9);
 
-M_3D2788 *func_L19_003D04E8(void *owner, u8 *pos, V4_3D2788 *dir, f32 f, s32 a3) {
+ThranShotMoby *shot_spawn_us(void *owner, u8 *pos, V4_3D2788 *dir, f32 f, s32 a3) {
     V4_3D2788 m;
     V4_3D2788 v;
     V4_3D2788 r;
-    M_3D2788 *p;
-    D_3D2788 *d;
+    ThranShotMoby *p;
+    ThranShotVars *d;
     s32 i;
 
     func_003BFC18(pos, &m, 1);
-    p = (M_3D2788 *)func_003BCFB0(0x1DE0, 0x30);
+    p = (ThranShotMoby *)func_003BCFB0(0x1DE0, 0x30);
     if (p != 0) {
         d = p->x68;
         d->x10 = 0x190;
@@ -71,14 +73,14 @@ M_3D2788 *func_L19_003D04E8(void *owner, u8 *pos, V4_3D2788 *dir, f32 f, s32 a3)
         d->x24 = a3;
         for (i = 0; i < 10; i++) {
             func_0037E2F0(&r, 0.0833333358168602f, 0.1666666716337204f);
-            func_L01_004708F8(pos, &r, func_0037E208(10, 0x19), D_L19_001DEB90, D_L19_001DEB94,
-                              D_L19_001DEB98, D_L19_001DEB9C, D_L19_001DEBA0_003D04E8, D_L19_001DEBA0_2[1], 0, 0);
+            particle_spawn_moving_ray(pos, &r, func_0037E208(10, 0x19), thran_shot_ray_width_us, thran_shot_ray_tail_width_us,
+                              thran_shot_ray_length_us, thran_shot_ray_start_width_factor_us, D_L19_001DEBA0_003D04E8, D_L19_001DEBA0_2[1], 0, 0);
         }
         for (i = 0; i < 4; i++)
-            func_L01_00467DA8(pos, 0xE, (&D_L19_001DEBC0_003D04E8)[i], (&D_L19_001DEBE0_003D04E8)[i], (&D_L19_001DEBA0_003D04E8)[i],
+            particle_spawn_sparkle(pos, 0xE, (&D_L19_001DEBC0_003D04E8)[i], (&D_L19_001DEBE0_003D04E8)[i], (&D_L19_001DEBA0_003D04E8)[i],
                               2, 1, D_L19_001D66F0_003D04E8, 0.0f, 1);
         for (; i < 7; i++)
-            func_L01_0046D570(pos, 0x14, (&D_L19_001DEBC0_003D04E8)[i], (&D_L19_001DEBE0_003D04E8)[i], (&D_L19_001DEBA0_003D04E8)[i], 2, 2,
+            particle_spawn_burst(pos, 0x14, (&D_L19_001DEBC0_003D04E8)[i], (&D_L19_001DEBE0_003D04E8)[i], (&D_L19_001DEBA0_003D04E8)[i], 2, 2,
                               D_L19_001D66F0_003D04E8, 0, (&D_L19_001DEC00_003D04E8)[i - 4], 6, 1);
     }
     return p;

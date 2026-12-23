@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003B4718 (src/levels/shared/L01_003B4718.c) */
 extern s32 D_L01_001DE670_003B2F18;
@@ -11,13 +12,13 @@ extern s32 D_L01_001DFBC0_003B2F18_b[];
 
 /* localdecomp:start func_L01_003B2F18 */
 extern s32 D_L01_001DFBC0_003B2F18;
-extern void func_L01_003B2AE8(s32, s32, s32, s32);
+extern void challenge_message_draw(s32, s32, s32, s32);
 
 static __inline__ s32 Frame_003B4718(void) {
     return D_L01_001DFBC0_003B2F18_b[0];
 }
 
-s32 func_L01_003B2F18(s32 a0) {
+s32 challenge_message_update(s32 a0) {
     u8 *p;
     s32 dt;
     s32 x; /* p->0x10, set once: its load keeps sched1's birthing boost */
@@ -33,7 +34,7 @@ s32 func_L01_003B2F18(s32 a0) {
                 D_L01_001DE684_003B2F18 = 0;
                 D_L01_001DE688_003B2F18 = 0;
             } else {
-                func_L01_003B2AE8(D_L01_001DE678_003B2F18, D_L01_001DE67C_003B2F18, D_L01_001DE680_003B2F18, D_L01_001DE684_003B2F18);
+                challenge_message_draw(D_L01_001DE678_003B2F18, D_L01_001DE67C_003B2F18, D_L01_001DE680_003B2F18, D_L01_001DE684_003B2F18);
             }
         }
         return 1;
@@ -54,7 +55,7 @@ s32 func_L01_003B2F18(s32 a0) {
         if (dt % a < 300) {
             a = r;
 show:
-            func_L01_003B2AE8(a, 0, 0, 0);
+            challenge_message_draw(a, 0, 0, 0);
             return 1;
         }
     }
@@ -66,7 +67,7 @@ show:
             D_L01_001DE684_003B2F18 = 0;
             D_L01_001DE688_003B2F18 = 0;
         } else {
-            func_L01_003B2AE8(D_L01_001DE678_003B2F18, D_L01_001DE67C_003B2F18, D_L01_001DE680_003B2F18, D_L01_001DE684_003B2F18);
+            challenge_message_draw(D_L01_001DE678_003B2F18, D_L01_001DE67C_003B2F18, D_L01_001DE680_003B2F18, D_L01_001DE684_003B2F18);
         }
     }
     return 1;

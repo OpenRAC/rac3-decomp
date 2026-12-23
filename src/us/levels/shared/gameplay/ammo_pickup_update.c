@@ -1,13 +1,15 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0030EAE8 (src/levels/shared/L01_0030E630.c). */
 #include "common.h"
 #include "vu0.h"
 extern void func_00388830(void *, void *, f32);
 
 /* localdecomp:start func_L01_0030E7F8 */
-extern s32 D_L01_001D6694;
+extern s32 game_mode_current_us;
 extern s32 D_L01_001DFBC0_0030E7F8;
 extern s32 D_L01_001E17A8_0030E7F8;
-extern u8 D_001425C0[];
+extern u8 item_weapon_rows_us[];
 typedef struct {
     u8 pad0[0x34];
     s16 h34;
@@ -15,21 +17,21 @@ typedef struct {
     s16 h38;
     s16 h3A;
     u8 pad3C[0xF0 - 0x3C];
-} Rec_0030EAE8;
-extern Rec_0030EAE8 D_L01_002C5640[];
-extern s32 D_001427F0[];
-extern s32 D_001A71A0[];
-extern u8 D_001A4C60[];
-extern s32 func_L01_004B6C68(void);
+} AmmoPickupItemRow;
+extern AmmoPickupItemRow weapon_table_l01_us[];
+extern s32 item_ammo_us[];
+extern s32 hero_moby[];
+extern u8 hero_position_us[];
+extern s32 game_mode_in_cutscene(void);
 extern void func_L01_003F5D40(void *);
-extern f32 func_L01_0040C018(void *, void *);
-extern f32 func_L01_0040BF90(void *);
-extern s32 func_L01_0030EDC0(void *, s32);
-extern void func_L01_0050D980(s32, s32);
+extern f32 vec_distance_squared(void *, void *);
+extern f32 lensq_cc2e8(void *);
+extern s32 ammo_pickup_collect_test(void *, s32);
+extern void ammo_add(s32, s32);
 extern void func_L01_0044ED38(s32, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern s32 func_0039FE80(s32, s32, void *);
-extern s32 func_L01_0040C0A8(void *, s32);
+extern s32 spheres_intersect(void *, s32);
 extern void func_003BD360(void *);
 extern void func_003BEBF8(void *, f32, f32);
 extern void func_003888C8(void *, void *, void *);
@@ -40,7 +42,7 @@ extern void func_003890D8(void *, void *);
 extern void func_00388EB8(void *, void *, void *);
 extern void func_003BF778(f32, void *, void *);
 
-void func_L01_0030E7F8(u8 *self)
+void ammo_pickup_update_us(u8 *self)
 {
     u8 *p;
     vu0_v4 a;
@@ -66,17 +68,17 @@ void func_L01_0030E7F8(u8 *self)
     s32 ia;
     s32 dd;
     u32 bb;
-    Rec_0030EAE8 *re;
+    AmmoPickupItemRow *re;
     f32 sq;
     f32 tgt;
     f32 len;
     s32 spare[8];
 
     p = *(u8 **)(self + 0x68);
-    if (D_L01_001D6694 == 2) {
+    if (game_mode_current_us == 2) {
         self[0x31] = 0;
         *(u16 *)(self + 0x34) |= 1;
-    } else if (func_L01_004B6C68() == 0) {
+    } else if (game_mode_in_cutscene() == 0) {
         self[0x31] = 1;
         *(u16 *)(self + 0x34) &= 0xFFFE;
     }
@@ -84,7 +86,7 @@ void func_L01_0030E7F8(u8 *self)
     case 0:
         self[0x20] = 1;
         for (i = 0; i < 0x9C; i++) {
-            re = D_L01_002C5640 + D_001425C0[i];
+            re = weapon_table_l01_us + item_weapon_rows_us[i];
             if (re->h3A == *(s16 *)(self + 0xAA)) {
                 *(s32 *)(p + 0x68) = i;
             }
@@ -104,13 +106,13 @@ void func_L01_0030E7F8(u8 *self)
             func_L01_003F5D40(self);
             sq = *(f32 *)(p + 0x48);
             sq = sq + sq;
-            dist = func_L01_0040C018(&a, p);
+            dist = vec_distance_squared(&a, p);
             sq = sq * sq;
             if (sq < dist) {
                 hit = 1;
             }
-            if (func_L01_0040BF90(p) < 2.77777826e-06f) {
-                if (func_L01_0040BF90(p + 0x10) < 9.00000032e-06f) {
+            if (lensq_cc2e8(p) < 2.77777826e-06f) {
+                if (lensq_cc2e8(p + 0x10) < 9.00000032e-06f) {
                     p[0x79] = p[0x79] + 1;
                 } else {
                     p[0x79] = 0;
@@ -119,23 +121,23 @@ void func_L01_0030E7F8(u8 *self)
                 p[0x79] = 0;
             }
         }
-        if (func_L01_0030EDC0(self, hit) != 0) {
+        if (ammo_pickup_collect_test(self, hit) != 0) {
             idx = *(s32 *)(p + 0x68);
-            up = &D_001427F0[idx];
+            up = &item_ammo_us[idx];
             old = *up;
-            func_L01_0050D980(idx, *(s32 *)(p + 0x60));
+            ammo_add(idx, *(s32 *)(p + 0x60));
             if (old < *up) {
                 diff = *up - old;
                 if (diff == 1) {
-                    re = D_L01_002C5640 + D_001425C0[idx];
+                    re = weapon_table_l01_us + item_weapon_rows_us[idx];
                     ia = re->h36;
                 } else {
-                    re = D_L01_002C5640 + D_001425C0[idx];
+                    re = weapon_table_l01_us + item_weapon_rows_us[idx];
                     ia = re->h34;
                 }
                 func_L01_0044ED38(ia, diff, -1, 0);
             }
-            func_L01_00441FB8(self, 2, -1);
+            moby_set_state(self, 2, -1);
             qzero(p);
             dd = D_L01_001DFBC0_0030E7F8 - D_L01_001E17A8_0030E7F8;
             *(f32 *)(p + 0x70) = 0.13333334f;
@@ -146,7 +148,7 @@ void func_L01_0030E7F8(u8 *self)
         }
         break;
     case 2:
-        hero = D_001A4C60;
+        hero = hero_position_us;
         vec_sub_ab(&a, self + 0x10, hero);
         func_003888C8(&a, &a, hero - 0x40);
         tgt = 8.0f;
@@ -193,7 +195,7 @@ void func_L01_0030E7F8(u8 *self)
     default:
         break;
     }
-    if (self[0x20] == 1 && func_L01_0040C0A8(self, D_001A71A0[0]) != 0) {
+    if (self[0x20] == 1 && spheres_intersect(self, hero_moby[0]) != 0) {
         bb = self[0x23];
         self[0x23] = bb < 0x25 ? 0x24 : bb - 4;
     } else {

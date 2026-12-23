@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_0042D9C0 */
 typedef struct {
@@ -9,16 +11,16 @@ typedef struct {
     u8 byteC;
     u8 byteD;
     u16 halfE;
-} S_0042D9C0;
+} TextureUploadRecord;
 /* Ps2EeAs only uses $gp for this if it knows it is small before the use. */
 __asm__(".extern D_L01_001DF97C, 16");
-extern S_0042D9C0 D_L01_001E7880[];
-extern s32 D_L01_001DF97C;
+extern TextureUploadRecord texture_uploads[];
+extern s32 level_texture_upload_count;
 
 /* Builds the GS texture register value for an 8-bit paletted texture and, while the list of 64
    has room, records it for upload. Width and height are given as powers of two; returns the
    register value. */
-unsigned long func_L01_0042D9C0(int log2_width, int log2_height, u32 clut, u32 pixels, int clut_vram, int texture_vram)
+unsigned long register_8bit_texture(int log2_width, int log2_height, u32 clut, u32 pixels, int clut_vram, int texture_vram)
 {
     int buffer_width;
     unsigned long value;
@@ -39,16 +41,16 @@ unsigned long func_L01_0042D9C0(int log2_width, int log2_height, u32 clut, u32 p
     term2 |= 0x400000000UL;
     value |= term2;
     result = value | 0x8000000000000000UL;
-    count = D_L01_001DF97C;
+    count = level_texture_upload_count;
     if (count < 0x40) {
-        D_L01_001E7880[count].word0 = clut;
-        D_L01_001E7880[count].half6 = clut_vram >> 8;
-        D_L01_001E7880[count].half4 = 0;
-        D_L01_001E7880[count].word8 = pixels;
-        D_L01_001E7880[count].byteC = log2_width;
-        D_L01_001E7880[count].byteD = log2_height;
-        D_L01_001E7880[count].halfE = texture_vram >> 8;
-        D_L01_001DF97C = count + 1;
+        texture_uploads[count].word0 = clut;
+        texture_uploads[count].half6 = clut_vram >> 8;
+        texture_uploads[count].half4 = 0;
+        texture_uploads[count].word8 = pixels;
+        texture_uploads[count].byteC = log2_width;
+        texture_uploads[count].byteD = log2_height;
+        texture_uploads[count].halfE = texture_vram >> 8;
+        level_texture_upload_count = count + 1;
     }
     return result;
 }

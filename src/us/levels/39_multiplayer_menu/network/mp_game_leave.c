@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_006D40B0 (src/levels/39_multiplayer_menu/L39_006CCE90.c) */
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
 void *func_001206F4(void *, void *);
 void func_001962D8(s32);
 s32 func_001962E8(void);
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
 extern void *func_001206F4(void *, void *);
 void func_001962D8(s32);
 s32 func_001962E8(void);
@@ -19,11 +20,11 @@ extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern s32 func_001962E8(void);
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
 extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
 void func_0019B6F8(s32);
 void func_0019B8D8(s32);
 
@@ -36,7 +37,7 @@ typedef struct S_6D40B0_G {
     void *f50;
 } S_6D40B0_G;
 __asm__(".extern D_L39_0024D860, 16");
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
 extern void *func_001206F4(void *, void *);
 extern void func_00196128(void);
 extern void func_0019B8D8(s32);
@@ -47,8 +48,8 @@ extern s32 func_001962E8(void);
 
 /* Opens the named item in mode 2 then mode 1 through the IO calls; on a failure of either it sets
  * two state fields to 4 and returns 0, else returns 1. */
-s32 func_L39_006D1928(void) {
-    S_6D40B0_G *g = (S_6D40B0_G *)D_L39_0024D860;
+s32 mp_game_leave_us(void) {
+    S_6D40B0_G *g = (S_6D40B0_G *)mp_lobby_context_us;
     void *name = g->f50;
     s32 r = 1;
     struct { u8 pad[0x14]; s32 mode; } l;

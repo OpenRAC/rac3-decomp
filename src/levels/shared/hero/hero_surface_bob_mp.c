@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     u8 pad0[8128];
     f32 hist[224];
     s32 head;
     s32 count;
-} S_0062F240;
+} HeroHistoryView;
 typedef int u128_t __attribute__((mode(TI)));
 typedef union {
     u128_t q;
@@ -17,22 +19,22 @@ typedef struct {
     f32 m1[4][4];
     u8 pad[0x1A06 - 0xA0];
     u8 mode;
-} Obj62FA50;
+} HeroGravityFrame;
 typedef struct {
     u8 pad[32];
     u8 m20[64];
     u8 m60[6662 - 96];
     u8 mode;
-} S_62FD10;
+} HeroWallGravityView;
 
 /* declared by functions of L39_0062D7C8.c, which this file was cut from */
-extern u8 D_L39_004997E0[];
+extern u8 hero_value_decode_table[];
 
 /* localdecomp:start func_L39_006319D8 */
 /* Returns 1 when the 80-byte entry in the given slot has type 2 (word +0x474) and its value
    (word +0x478) is 14 or 15. */
-s32 func_L39_006319D8(char *hero, s32 slot) {
-    char *entry = hero + slot * 80;
+s32 hero_slot_has_paired_item_mp(char *ratchet, s32 slot) {
+    char *entry = ratchet + slot * 80;
     s32 value = (*(s32 *)(entry + 1140) == 2) ? *(s32 *)(entry + 1144) : -1;
     return value == 14 || value == 15;
 }
@@ -40,7 +42,7 @@ s32 func_L39_006319D8(char *hero, s32 slot) {
 
 /* localdecomp:start func_L39_00631A08 */
 /* Returns v, or the byte at p+0xA9 when v is 255. */
-s32 func_L39_00631A08(s32 a0, u8 *p, s32 value) {
+s32 hero_layer_sequence_or_default_mp(s32 a0, u8 *p, s32 value) {
     if (value == 255) {
         value = p[169];
     }
@@ -51,13 +53,13 @@ s32 func_L39_00631A08(s32 a0, u8 *p, s32 value) {
 /* localdecomp:start func_L39_00631A20 */
 /* Returns 1 for the hero's animation sequences 28, 29 and 31, else 0. *angle receives an angle
    in radians: -1.48 in those sequences once the frame at +0x628 is past 25, otherwise 0. */
-s32 func_L39_00631A20(u8 *hero, s32 anim_seq, f32 *angle) {
+s32 hero_sequence_forced_pitch_mp(u8 *ratchet, s32 anim_seq, f32 *angle) {
     *angle = 0.0f;
     switch (anim_seq) {
     case 28:
     case 29:
     case 31:
-        if (*(f32 *)(hero + 1576) > 25.0f) {
+        if (*(f32 *)(ratchet + 1576) > 25.0f) {
             *angle = -1.4835298f;
         }
         return 1;
@@ -70,38 +72,38 @@ s32 func_L39_00631A20(u8 *hero, s32 anim_seq, f32 *angle) {
 
 /* Returns the float recorded entries_ago entries before the newest one in the hero's 32-entry
    ring buffer, limiting entries_ago to 31 and to the number of entries held. */
-f32 func_L39_00631A88(S_0062F240 *hero, int entries_ago)
+f32 hero_yaw_history_get_mp(HeroHistoryView *ratchet, int entries_ago)
 {
     int count;
     if (entries_ago >= 32) {
         entries_ago = 31;
     }
-    count = hero->count;
+    count = ratchet->count;
     if (count < entries_ago) {
         entries_ago = count;
     }
-    return hero->hist[(hero->head - entries_ago + 31) % 32];
+    return ratchet->hist[(ratchet->head - entries_ago + 31) % 32];
 }
 /* localdecomp:end func_L39_00631A88 */
 
 /* localdecomp:start func_L39_00631AD8 */
-typedef union Buf_00631AD8 {
+typedef union SurfaceBobScrambleBuf {
     u8 b[8];
     u32 w[2];
-} Buf_00631AD8;
+} SurfaceBobScrambleBuf;
 
-extern u8 D_L39_004997E0[];
-extern void func_L01_0044EAE0(void *, void *, void *, f32, f32, f32);
+extern u8 hero_value_decode_table[];
+extern void moby_bob(void *, void *, void *, f32, f32, f32);
 
 /* In state 0x7E, or in state 0x90 entered from 0x7E, bobs the hero's body moby using the phase
    values at +0x13F8 and +0x13FC. */
-void func_L39_00631AD8(u8 *hero) {
-    Buf_00631AD8 buf;
+void hero_surface_bob_mp(u8 *ratchet) {
+    SurfaceBobScrambleBuf buf;
     u32 value;
     s32 eq;
 
     {
-        u8 *q = hero + 0x19E4;
+        u8 *q = ratchet + 0x19E4;
         if (*q == 0) {
             value = 0;
         } else {
@@ -118,7 +120,7 @@ void func_L39_00631AD8(u8 *hero) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
             }
             a = buf.w[0] ^ (u32)q;
             b = buf.w[1] ^ a;
@@ -130,7 +132,7 @@ void func_L39_00631AD8(u8 *hero) {
     eq = value == 0x7E;
     if (!eq) {
         {
-            u8 *q = hero + 0x19E4;
+            u8 *q = ratchet + 0x19E4;
             if (*q == 0) {
                 value = 0;
             } else {
@@ -147,7 +149,7 @@ void func_L39_00631AD8(u8 *hero) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -161,7 +163,7 @@ void func_L39_00631AD8(u8 *hero) {
             return;
         }
         {
-            u8 *q = hero + 0x19E7;
+            u8 *q = ratchet + 0x19E7;
             if (*q == 0) {
                 value = 0;
             } else {
@@ -178,7 +180,7 @@ void func_L39_00631AD8(u8 *hero) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -192,27 +194,27 @@ void func_L39_00631AD8(u8 *hero) {
             return;
         }
     }
-    func_L01_0044EAE0(*(void **)(hero + 0x2524), hero + 0x13F8, hero + 0x13FC, 0.3f, 0.139626354f, -1.0f);
+    moby_bob(*(void **)(ratchet + 0x2524), ratchet + 0x13F8, ratchet + 0x13FC, 0.3f, 0.139626354f, -1.0f);
 }
 /* localdecomp:end func_L39_00631AD8 */
 
 /* localdecomp:start func_L39_00631CB0 */
-typedef union Buf_00631CB0 {
+typedef union SurfaceWobbleScrambleBuf {
     u8 b[8];
     u32 w[2];
-} Buf_00631CB0;
+} SurfaceWobbleScrambleBuf;
 
-extern void func_L01_0044EBA0(void *, void *, void *, f32, f32, f32);
+extern void moby_wobble(void *, void *, void *, f32, f32, f32);
 
 /* In state 0x7E, or in state 0x90 entered from 0x7E, wobbles the hero's body moby using the
    phase values at +0x1400 and +0x1404. */
-void func_L39_00631CB0(u8 *hero) {
-    Buf_00631CB0 buf;
+void hero_surface_wobble_mp(u8 *ratchet) {
+    SurfaceWobbleScrambleBuf buf;
     u32 value;
     s32 eq;
 
     {
-        u8 *q = hero + 0x19E4;
+        u8 *q = ratchet + 0x19E4;
         if (*q == 0) {
             value = 0;
         } else {
@@ -229,7 +231,7 @@ void func_L39_00631CB0(u8 *hero) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
             }
             a = buf.w[0] ^ (u32)q;
             b = buf.w[1] ^ a;
@@ -241,7 +243,7 @@ void func_L39_00631CB0(u8 *hero) {
     eq = value == 0x7E;
     if (!eq) {
         {
-            u8 *q = hero + 0x19E4;
+            u8 *q = ratchet + 0x19E4;
             if (*q == 0) {
                 value = 0;
             } else {
@@ -258,7 +260,7 @@ void func_L39_00631CB0(u8 *hero) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -272,7 +274,7 @@ void func_L39_00631CB0(u8 *hero) {
             return;
         }
         {
-            u8 *q = hero + 0x19E7;
+            u8 *q = ratchet + 0x19E7;
             if (*q == 0) {
                 value = 0;
             } else {
@@ -289,7 +291,7 @@ void func_L39_00631CB0(u8 *hero) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -303,6 +305,6 @@ void func_L39_00631CB0(u8 *hero) {
             return;
         }
     }
-    func_L01_0044EBA0(*(void **)(hero + 0x2524), hero + 0x1400, hero + 0x1404, 0.17453292f, 0.031415928f, 0.041887905f);
+    moby_wobble(*(void **)(ratchet + 0x2524), ratchet + 0x1400, ratchet + 0x1404, 0.17453292f, 0.031415928f, 0.041887905f);
 }
 /* localdecomp:end func_L39_00631CB0 */

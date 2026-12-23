@@ -1,36 +1,37 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_006C5540 (src/levels/39_multiplayer_menu/L39_006C5540.c) */
 /* localdecomp:start func_L39_006C2A28 */
-typedef struct W_006C5540 W_006C5540;
-typedef struct V_006C5540 {
+typedef struct StatsWidget StatsWidget;
+typedef struct StatsWidgetMethods {
     u8 pad0[0x1C];
-    void (*f1C)(W_006C5540 *, s32, s32);
+    void (*f1C)(StatsWidget *, s32, s32);
     u8 pad20[0x38 - 0x20];
-    void (*f38)(W_006C5540 *, f32, f32);
+    void (*f38)(StatsWidget *, f32, f32);
     u8 pad3C[0x40 - 0x3C];
-    void (*f40)(W_006C5540 *, s32);
-    void (*f44)(W_006C5540 *, s32, f32, f32);
-    void (*f48)(W_006C5540 *, s32, s32);
-    void (*f4C)(W_006C5540 *, s32, s32);
-    void (*f50)(W_006C5540 *, s32);
+    void (*f40)(StatsWidget *, s32);
+    void (*f44)(StatsWidget *, s32, f32, f32);
+    void (*f48)(StatsWidget *, s32, s32);
+    void (*f4C)(StatsWidget *, s32, s32);
+    void (*f50)(StatsWidget *, s32);
     u8 pad54[0x68 - 0x54];
-    void (*f68)(W_006C5540 *);
+    void (*f68)(StatsWidget *);
     u8 pad6C[0x84 - 0x6C];
-    void (*f84)(W_006C5540 *, s32);
+    void (*f84)(StatsWidget *, s32);
     u8 pad88[0x90 - 0x88];
-    void (*f90)(W_006C5540 *, f32);
-    void (*f94)(W_006C5540 *, f32);
+    void (*f90)(StatsWidget *, f32);
+    void (*f94)(StatsWidget *, f32);
     u8 pad98[0xB8 - 0x98];
-    void (*fB8)(W_006C5540 *, s32);
-} V_006C5540;
-struct W_006C5540 {
+    void (*fB8)(StatsWidget *, s32);
+} StatsWidgetMethods;
+struct StatsWidget {
     u8 pad[0x60];
-    V_006C5540 *vt;
+    StatsWidgetMethods *vt;
 };
-typedef struct T_006C5540 {
+typedef struct StatsScreen {
     u8 pad0[0x110];
-    W_006C5540 *w[35];
+    StatsWidget *w[35];
     u8 pad19C[0x2AC - 0x19C];
     u8 f2AC;
     u8 pad2AD[0xB60 - 0x2AD];
@@ -46,7 +47,7 @@ typedef struct T_006C5540 {
     s32 fBB4;
     u8 padBB8[0xD48 - 0xBB8];
     s32 fD48;
-} T_006C5540;
+} StatsScreen;
 extern u8 D_L39_002498C8[];
 extern s32 D_001DDFF8_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001DDFF8_sda, 8");
@@ -57,45 +58,45 @@ extern f32 D_001DDEE4_sda __attribute__((section(".sdata")));
 __asm__(".extern D_001DDEE4_sda, 4");
 extern u8 D_001E1AD0_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001E1AD0_sda, 8");
-extern void func_L39_0067C5E0(s32);
-extern void func_L39_00687E10(s32);
+extern void mp_menu_slot_push(s32);
+extern void mp_menu_frame_reset(s32);
 extern s32 func_0037DF98(s32);
 extern s32 func_00120048(u8 *, u8 *, ...);
 extern s32 func_00120884(s32);
-extern void func_L39_005945F0(u8 *, s32, s32);
-extern void func_L39_00687030(void *, s32);
-extern void func_L39_00687180(void *, s32);
-extern void func_L39_006872B0(void *, u8 *, u32, f32, f32);
-extern void func_L39_00687210(void *, s32);
-extern void func_L39_00686FD8(void *);
-extern void func_L39_00687F10(void *);
-extern void func_L39_006C3ED0(void *, s32);
-extern void func_L39_006C5238(void *, s32, s32, u8 **);
-extern void func_L39_006C5320(void *, s32);
-extern void func_L39_006C4040(void *, s32, s32);
-extern void func_L39_006C5150(void *, s32);
-extern s32 func_L39_00688750(void *, s32, s32);
-extern void func_L39_006C3050(void *);
+extern void text_to_utf8_n(u8 *, s32, s32);
+extern void mp_menu_set_title(void *, s32);
+extern void mp_menu_set_footer_left(void *, s32);
+extern void mp_menu_footer_centre_set(void *, u8 *, u32, f32, f32);
+extern void mp_menu_set_footer_right(void *, s32);
+extern void mp_menu_status_line_hide(void *);
+extern void mp_menu_enter(void *);
+extern void mp_stats_fill_choices(void *, s32);
+extern void mp_stats_fill_column(void *, s32, s32, u8 **);
+extern void mp_stats_clear_column(void *, s32);
+extern void mp_stats_set_layout(void *, s32, s32);
+extern void mp_stats_select_row(void *, s32);
+extern s32 mp_menu_select_item_us(void *, s32, s32);
+extern void mp_stats_set_heading(void *);
 
 /* Builds a multiplayer menu screen: sets its title and button texts with text_get, then configures
  * about 35 child widgets through their vtable (sizes, flags, text), and restores or resets the
  * saved selection. */
-void func_L39_006C2A28(T_006C5540 *self)
+void mp_stats_open_us(StatsScreen *self)
 {
     u8 buf[32];
     u8 *strs[1];
     s32 i;
     s32 a;
 
-    func_L39_0067C5E0(0x430000);
-    func_L39_00687E10(0);
-    func_L39_00687030(self, func_0037DF98(0xF68));
-    func_L39_00687180(self, func_0037DF98(0x124));
+    mp_menu_slot_push(0x430000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_title(self, func_0037DF98(0xF68));
+    mp_menu_set_footer_left(self, func_0037DF98(0x124));
     func_00120048(buf, D_L39_002498C8, func_0037DF98(0x1340));
-    func_L39_006872B0(self, buf, 0x706EC8FF, 0.8f, 0.9f);
-    func_L39_00687210(self, func_0037DF98(0xCD5));
-    func_L39_00686FD8(self);
-    func_L39_00687F10(self);
+    mp_menu_footer_centre_set(self, buf, 0x706EC8FF, 0.8f, 0.9f);
+    mp_menu_set_footer_right(self, func_0037DF98(0xCD5));
+    mp_menu_status_line_hide(self);
+    mp_menu_enter(self);
     self->f2AC = 1;
 
     for (i = 0; i < 7; i++) {
@@ -137,7 +138,7 @@ void func_L39_006C2A28(T_006C5540 *self)
 
     strs[0] = (u8 *)func_0037DF98(0x1341);
     a = func_0037DF98(0x1341);
-    func_L39_005945F0(D_001E1AD0_sda, a, func_00120884(func_0037DF98(0x1341)));
+    text_to_utf8_n(D_001E1AD0_sda, a, func_00120884(func_0037DF98(0x1341)));
     strs[0] = D_001E1AD0_sda;
 
     self->w[7]->vt->f68(self->w[7]);
@@ -148,23 +149,23 @@ void func_L39_006C2A28(T_006C5540 *self)
     self->w[7]->vt->f94(self->w[7], 0.7f);
     self->w[7]->vt->f40(self->w[7], 1);
 
-    func_L39_006C3ED0(self, 0);
-    func_L39_006C5238(self, 0, 1, strs);
-    func_L39_006C5320(self, 1);
+    mp_stats_fill_choices(self, 0);
+    mp_stats_fill_column(self, 0, 1, strs);
+    mp_stats_clear_column(self, 1);
     if (self->fB61) {
-        func_L39_006C4040(self, 1, self->fB60);
-        func_L39_006C5150(self, self->fB68);
+        mp_stats_set_layout(self, 1, self->fB60);
+        mp_stats_select_row(self, self->fB68);
     } else {
         self->fD48 = 0;
         self->fBB4 = 0;
-        func_L39_006C4040(self, 0, 0);
-        func_L39_00688750(self, 0, 0);
+        mp_stats_set_layout(self, 0, 0);
+        mp_menu_select_item_us(self, 0, 0);
         self->fBAC = 0x7FFFFFFF;
         self->fBA8 = 1;
         self->fB60 = 0;
         self->fBB0 = 0;
         self->fB68 = 0;
     }
-    func_L39_006C3050(self);
+    mp_stats_set_heading(self);
 }
 /* localdecomp:end func_L39_006C2A28 */

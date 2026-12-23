@@ -1,27 +1,28 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00452860 (src/levels/shared/L01_00451A68.c). */
 #include "common.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_0044F5E8 */
-typedef union { u8 b[0x1B0]; u8 *ptr[0x6C]; } T_00452860;
-extern T_00452860 D_L01_00221118_0044F5E8;
+typedef union { u8 b[0x1B0]; u8 *ptr[0x6C]; } ParticleTypeTextures;
+extern ParticleTypeTextures D_L01_00221118_0044F5E8;
 extern s32 D_L01_001D66B0_0044F5E8[2];
-extern u8 *func_L01_00445EE8(void *);
+extern u8 *moby_target_info(void *);
 extern s32 func_00388398(void *);
 extern f32 func_0037E250(f32, f32);
-extern void func_L01_00443610(void *, void *, s32, f32);
-extern void func_L01_00443840(void *, void *);
+extern void damage_info_fill_unpushed(void *, void *, s32, f32);
+extern void damage_queue(void *, void *);
 extern s32 func_003BD668(void *, s32);
 extern s32 func_0037E1D8(s32);
 extern void func_0037E2F0(void *, f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_00460318(void *, void *, u32, u32, s32, s32, s32, s32);
-extern s32 func_L01_00444800(void *, s32, void *, s32, f32);
-extern void func_L01_004C41E8(void *, void *);
+extern u8 *particle_spawn_smoke_puff(void *, void *, u32, u32, s32, s32, s32, s32);
+extern s32 moby_random_volume_points(void *, s32, void *, s32, f32);
+extern void gravity_up(void *, void *);
 extern void func_003886C0(void *, void *, void *, f32);
 extern void func_003886E8(void *, void *, f32);
 
-s32 func_L01_0044F5E8(u8 *self, u8 *e, u8 *o) {
+s32 enemy_infection_update_us(u8 *self, u8 *e, u8 *o) {
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 c;
@@ -41,7 +42,7 @@ s32 func_L01_0044F5E8(u8 *self, u8 *e, u8 *o) {
     if (self == 0) {
         return 0;
     }
-    p = func_L01_00445EE8(self);
+    p = moby_target_info(self);
     if (p == 0 && o == 0) {
         return 0;
     }
@@ -67,20 +68,20 @@ s32 func_L01_0044F5E8(u8 *self, u8 *e, u8 *o) {
         if (*(u8 **)(p + 0x10) != 0 && *(s16 *)(*(u8 **)(p + 0x10) + 0xAA) == 0) {
             f = (f32)*(s16 *)(p + 0x16);
             if (func_0037E250(90.0f, 150.0f) < f) {
-                func_L01_00443610(&a, self, 0x10000, 1500.0f);
-                func_L01_00443840(self, &a);
+                damage_info_fill_unpushed(&a, self, 0x10000, 1500.0f);
+                damage_queue(self, &a);
             }
         }
         if (*(f32 *)e <= 1.0f) {
-            func_L01_00443610(&a, self, 0x10000, 1500.0f);
-            func_L01_00443840(self, &a);
+            damage_info_fill_unpushed(&a, self, 0x10000, 1500.0f);
+            damage_queue(self, &a);
         }
         if (*(s16 *)(p + 0x1E) >= 0x12D) {
             *(f32 *)e = *(f32 *)e - (f32)*(s16 *)(e + 4) * 0.002f;
         }
     } else {
-        func_L01_00443610(&a, self, 0x10000, 1500.0f);
-        func_L01_00443840(self, &a);
+        damage_info_fill_unpushed(&a, self, 0x10000, 1500.0f);
+        damage_queue(self, &a);
     }
     n = func_003BD668(self, 0);
     if (n != 0) {
@@ -94,7 +95,7 @@ s32 func_L01_0044F5E8(u8 *self, u8 *e, u8 *o) {
                 a.w = 1.0f;
                 func_0037E2F0(&b, 0.0f, *(f32 *)(sc + 0xC));
                 vec_add_ab(&a, &a, &b);
-                r = func_L01_00460318(&a, D_L01_001D66B0_0044F5E8, 0x3005A182, 0x5A182, func_0037E208(10, 0x12), 0x4B, 0x78, 1);
+                r = particle_spawn_smoke_puff(&a, D_L01_001D66B0_0044F5E8, 0x3005A182, 0x5A182, func_0037E208(10, 0x12), 0x4B, 0x78, 1);
                 if (r != 0) {
                     r[3] = 0x44;
                     k = func_0037E1D8(4);
@@ -115,7 +116,7 @@ s32 func_L01_0044F5E8(u8 *self, u8 *e, u8 *o) {
                 c.x = c.x + func_0037E250(-*(f32 *)(sc + 0xC) * 0.4f, *(f32 *)(sc + 0xC) * 0.4f);
                 c.y = c.y + func_0037E250(-*(f32 *)(sc + 0xC) * 0.4f, *(f32 *)(sc + 0xC) * 0.4f);
                 c.z = c.z + func_0037E250(-*(f32 *)(sc + 0xC) * 0.4f, *(f32 *)(sc + 0xC) * 0.4f);
-                r = func_L01_00460318(&c, D_L01_001D66B0_0044F5E8, 0x3005A182, 0x5A182, func_0037E208(10, 0x12), 0x4B, 0x78, 1);
+                r = particle_spawn_smoke_puff(&c, D_L01_001D66B0_0044F5E8, 0x3005A182, 0x5A182, func_0037E208(10, 0x12), 0x4B, 0x78, 1);
                 if (r != 0) {
                     r[3] = 0x44;
                     k = func_0037E1D8(4);
@@ -131,12 +132,12 @@ s32 func_L01_0044F5E8(u8 *self, u8 *e, u8 *o) {
         }
         return 1;
     }
-    n = func_L01_00444800(self, 10, arr, 0xFFFF, 7.0f);
+    n = moby_random_volume_points(self, 10, arr, 0xFFFF, 7.0f);
     if (n != 0) {
         for (j = 0; j < n; j++) {
-            func_L01_004C41E8(self + 0x10, &a);
+            gravity_up(self + 0x10, &a);
             func_003886E8(&a, &a, func_0037E250(-0.05f, 0.05f));
-            r = func_L01_00460318(&arr[j], &a, 0x3005A182, 0x5A182, func_0037E208(10, 0x19), 0x2D, 0x5A, 1);
+            r = particle_spawn_smoke_puff(&arr[j], &a, 0x3005A182, 0x5A182, func_0037E208(10, 0x19), 0x2D, 0x5A, 1);
             if (r != 0) {
                 r[3] = 0x44;
                 k = func_0037E1D8(4);

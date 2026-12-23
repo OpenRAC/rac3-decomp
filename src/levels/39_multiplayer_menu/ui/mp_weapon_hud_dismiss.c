@@ -1,19 +1,22 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005DA820 */
 /*
- * Part of the per-player GUI setup (see func_L39_0067C408): selects GUI context arg0
- * (func_003E82F8), hides the element 0x20001 (gui_element_set_visible, func_L01_00516D60) and
- * calls func_L01_00516010 on the result of func_L01_0047B638(arg0).
+ * Part of the per-player GUI setup (see `mp_menu_start`): selects GUI context arg0
+ * (`gui_context_select`), hides the element 0x20001 (gui_element_set_visible, `gui_element_set_visible`) and
+ * calls `gui_screen_pause` on the result of `hud_health_screen`(arg0).
  */
-extern void func_003E82F8(char *);
-extern s32 func_L01_00516D60(int, int);
-extern s32 func_L01_0047B638(char *);
-extern s32 func_L01_00516010(char *);
+extern void gui_context_select(char *);
+extern s32 gui_element_set_visible(int, int);
+extern s32 hud_health_screen(char *);
+extern s32 gui_screen_pause(char *);
 
-void func_L39_005DA820(char *player) {
-    func_003E82F8(player);
-    func_L01_00516D60(0x20001, 0);
-    func_L01_00516010(func_L01_0047B638(player));
+void mp_weapon_hud_dismiss(char *player) {
+    gui_context_select(player);
+    gui_element_set_visible(0x20001, 0);
+    gui_screen_pause(hud_health_screen(player));
 }
 /* localdecomp:end func_L39_005DA820 */

@@ -1,22 +1,24 @@
 #include "common.h"
+#include "names/us/levels/level_23.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L23_003AF9B8 (src/levels/23_holostar_studios_clank/L23_003AD800.c): 0.00392 -> 0.00272222 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
 extern f32 D_L23_001DE288_003AE0B8;
-extern void func_L23_003AE0B8(u8 *self);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void blade_enemy_init(u8 *self);
+extern void moby_set_state(void *, s32, s32);
 
 /* localdecomp:start func_L23_003AE0B8 */
 __asm__(".extern D_L23_001DE284, 4");
 __asm__(".extern D_L23_001DE288_003AE0B8, 4");
-extern f32 D_L23_001DE284;
+extern f32 blade_enemy_strong_health_scale_us;
 extern f32 D_L23_001DE288_003AE0B8;
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Initialises a moby's state block: sets walker-style parameters, a hit-point count of 75 (scaled
  * by a global when v+0x220 is set), copies its position into two saved vectors, clears counters,
  * and enters state 1. */
-void func_L23_003AE0B8(u8 *self)
+void blade_enemy_init(u8 *self)
 {
     u8 *v = *(u8 **)(self + 0x68);
 
@@ -29,7 +31,7 @@ void func_L23_003AE0B8(u8 *self)
         *(f32 *)(v + 0x30) = 75.0f;
     }
     if (*(s32 *)(v + 0x220) != 0) {
-        *(f32 *)(v + 0x30) *= D_L23_001DE284;
+        *(f32 *)(v + 0x30) *= blade_enemy_strong_health_scale_us;
         *(s16 *)(v + 0x34) = *(f32 *)(v + 0x30);
     }
     *(f32 *)(v + 0x70) = D_L23_001DE288_003AE0B8;
@@ -51,8 +53,8 @@ void func_L23_003AE0B8(u8 *self)
     *(s32 *)(v + 0x2BC) = 0;
     *(s32 *)(v + 0x210) = 0;
     if (self[0x21] != 0xFF)
-        func_L01_00441FB8(self, 1, 0);
+        moby_set_state(self, 1, 0);
     else
-        func_L01_00441FB8(self, 4, 2);
+        moby_set_state(self, 4, 2);
 }
 /* localdecomp:end func_L23_003AE0B8 */

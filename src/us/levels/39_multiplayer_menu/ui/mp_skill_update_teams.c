@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_006E0298 (src/levels/39_multiplayer_menu/L39_006E0298.c) */
 /* localdecomp:start func_L39_006DD738 */
@@ -49,12 +50,12 @@ extern S_006E0298_cam D_L39_001FD968_006DD738;
 extern S_006E0298_in D_001A5E50_006DD738;
 extern S_006E0298_cfg D_001A6AD0_006DD738;
 __asm__(".extern D_L39_0024A1E4, 16");
-extern f32 (*D_L39_0024A1E4)(f32, f32, f32, f32, f32);
+extern f32 (*mp_skill_delta_callback_us)(f32, f32, f32, f32, f32);
 
 /* Computes a pair of output x and y values for a pad slot from the pad's stick state and the other
  * entry's range, clamping them to global limits and weighting by whether the slot is the current
  * one. */
-void func_L39_006DD738(f32 *outX, f32 *outY, s32 arg2, s32 arg3, s32 slot, s32 ent, s32 pad)
+void mp_skill_update_teams_us(f32 *outX, f32 *outY, s32 arg2, s32 arg3, s32 slot, s32 ent, s32 pad)
 {
     s32 sel;
     s32 other;
@@ -83,7 +84,7 @@ void func_L39_006DD738(f32 *outX, f32 *outY, s32 arg2, s32 arg3, s32 slot, s32 e
     if (b < D_001A6AD0_006DD738.fE4) {
         b = D_001A6AD0_006DD738.fE4;
     }
-    ret = D_L39_0024A1E4(x, a, y, b, w);
+    ret = mp_skill_delta_callback_us(x, a, y, b, w);
 
     t = ret * D_001A6AD0_006DD738.f88[pad];
     if (0.0f < t) {

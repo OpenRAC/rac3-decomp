@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_00665B20 */
 typedef struct {
@@ -16,12 +17,12 @@ typedef struct {
     s32 mode;
 } Owner_L39_00665B20;
 
-extern s32 D_001A5E58[];
+extern s32 net_client_index_us[];
 
 /* Detaches the owner's linked entry: advances the selection index (wraps at 8), clears the entry's
  * field by mode (2D8 for modes 3 and 5, 2DC for 4 and 6) and sets flag bits when the selection
  * matches, then clears the owner's entry and mode. */
-void func_L39_00665B20(Owner_L39_00665B20 *owner, s32 selection) {
+void vehicle_release_player_us(Owner_L39_00665B20 *owner, s32 selection) {
     Entry_L39_00665B20 *entry;
     s32 mode;
     selection = selection + 1;
@@ -35,7 +36,7 @@ void func_L39_00665B20(Owner_L39_00665B20 *owner, s32 selection) {
     mode = owner->mode;
     if (mode == 5 || mode == 3) {
         entry->field2D8 = 0;
-        if (D_001A5E58[0] == selection) {
+        if (net_client_index_us[0] == selection) {
             owner->entry->field2F8 |= 4;
             owner->entry->field2F8 |= 2;
             owner->entry->field2F8 &= 0xFFFFFFDF;

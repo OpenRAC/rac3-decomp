@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003773C0 (src/levels/shared/L01_003773C0.c). */
 #include "common.h"
 
@@ -6,32 +8,32 @@
 __asm__(".extern D_L01_001DDAE0_00376328, 4");
 __asm__(".extern D_L01_001DDAE4_00376328, 4");
 __asm__(".extern D_L01_001DDAF0_00376328, 4");
-extern vu0_v4 D_001A4EC0;
+extern vu0_v4 hero_gravity_down_us;
 __asm__(".extern D_L01_001DDAB0, 4");
-extern vu0_v4 D_L01_001DDAB0[] __attribute__((section(".sdata")));
+extern vu0_v4 rift_trail_spark_offsets_us[] __attribute__((section(".sdata")));
 extern f32 D_L01_001DDAE0_00376328;
 extern f32 D_L01_001DDAE4_00376328;
 extern f32 D_L01_001DDAF0_00376328;
 extern f32 D_L01_001DDAF4_00376328;
 extern f32 D_L01_001DDAF8_00376328;
 extern f32 D_L01_001E1DE0_00376328[] __attribute__((section(".sdata")));
-extern u8 *D_L01_00221118[];
+extern u8 *particle_type_textures_us[];
 extern f32 func_00388770(void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_003886E8(void *, void *, f32);
 extern void func_003888C8(void *, void *, void *);
 extern void func_00388BD0(void *, void *);
 extern f32 func_00389380(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
 extern s32 func_0013D3E0(void);
 extern void func_003BF6A8(void *, f32);
-extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern u8 *func_L01_00462190(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-void func_L01_00376328(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
+extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern u8 *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+void rift_flight_trail_us(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
     vu0_v4 from;
     vu0_v4 to;
     vu0_v4 vel;
@@ -55,13 +57,13 @@ void func_L01_00376328(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
     n = len / 0.1f;
     func_00388830(&step, &step, len / (f32)n);
     for (i = 0; i < n; i++) {
-        s32 spin = (s32)func_L01_00440918(1.0f, 3.0f);
+        s32 spin = (s32)rand_range_signed(1.0f, 3.0f);
         s32 life;
         s32 alpha;
         s32 rgb;
         u8 *p;
         f32 r = func_0037E250(0.1f, 0.2f);
-        func_003886E8(&vel, &D_001A4EC0, -(r * 0.0166666675f));
+        func_003886E8(&vel, &hero_gravity_down_us, -(r * 0.0166666675f));
         life = func_0037E208(3, 6);
         if (func_0013D3E0() & 2) {
             alpha = 0x60;
@@ -70,10 +72,10 @@ void func_L01_00376328(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
             alpha = 0x7F;
             rgb = 0xFF4040;
         }
-        p = func_L01_00466F98(&pos, &vel, (life), alpha, rgb, spin, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
+        p = particle_spawn_ember_us(&pos, &vel, (life), alpha, rgb, spin, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
         vec_add_ab(&pos, &pos, &step);
         if (p != 0) {
-            p[2] = *D_L01_00221118[0x5C / 4];
+            p[2] = *particle_type_textures_us[0x5C / 4];
             p[3] = (alpha == 0x40) ? 0x48 : 0x44;
         }
     }
@@ -87,10 +89,10 @@ void func_L01_00376328(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
         if (func_0037E1D8(2)) {
             c = 0x7F407FFF;
         }
-        p = func_L01_00462190(a0 + 0x10, &d, c, 0xFF, func_0037E208(10, 0x14), 0, -1, -1, 0, 94500.0f);
+        p = particle_spawn_fire_puff_us(a0 + 0x10, &d, c, 0xFF, func_0037E208(10, 0x14), 0, -1, -1, 0, 94500.0f);
         if (p != 0) {
             *(f32 *)(p + 0x2C) = 0.00166666671f;
-            p[2] = *D_L01_00221118[0xD4 / 4];
+            p[2] = *particle_type_textures_us[0xD4 / 4];
         }
     }
     D_L01_001E1DE0_00376328[0] = func_00389380(D_L01_001E1DE0_00376328[0], D_L01_001DDAF0_00376328 * 0.017453292f * 0.0166666675f);
@@ -99,7 +101,7 @@ void func_L01_00376328(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
     func_00388BD0(m, D_L01_001E1DE0_00376328);
     for (k = 0; k < 3; k++) {
         u8 *p;
-        func_003888C8(&q, &D_L01_001DDAB0[k], m);
+        func_003888C8(&q, &rift_trail_spark_offsets_us[k], m);
         if (*(s32 *)(s + 0x34) >= 6) {
             func_00388830(&q, &q, D_L01_001DDAE0_00376328);
         } else {
@@ -108,7 +110,7 @@ void func_L01_00376328(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
         vec_add_ab(&q, &q, a0 + 0x10);
         vec_sub_ab(&d, &q, a0 + 0x10);
         func_00388830(&d, &d, D_L01_001DDAE4_00376328 * 0.0166666675f);
-        p = func_L01_0046DCB8(&q, &d, 0xf, 0x801020, (s32)func_L01_00440918(2.0f, 5.0f), 0x6F,
+        p = particle_spawn_sprite(&q, &d, 0xf, 0x801020, (s32)rand_range_signed(2.0f, 5.0f), 0x6F,
                               0, 63000.004f, func_0037E250(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 6);
         if (p != 0) {
             p[3] = func_0037E1D8(4) ? 0x48 : 0x44;

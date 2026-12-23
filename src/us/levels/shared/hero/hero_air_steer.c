@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004F1220 (src/levels/shared/L01_004EF3A8.c) */
 #include "vu0.h"
@@ -29,18 +30,18 @@ typedef struct {
 extern Hero_004F1220 D_001A4BE0_004ED448;
 extern vu0_v4 D_001A4CD0_004ED448;
 extern vu0_q D_001A4D70_004ED448;
-void func_L01_004ED448(f32 delta) {
+void hero_air_steer_us(f32 delta) {
     extern f32 func_00388960(f32);
     extern f32 func_00388978(f32);
     extern f32 func_003887A0(void *);
     extern void func_00388880(void *, void *, f32);
-    extern f32 func_L01_004EC818(Q_004F05F0 *);
-    extern void func_L01_0050D530(void *, void *, f32);
+    extern f32 hero_forward_dot(Q_004F05F0 *);
+    extern void hero_set_up_component(void *, void *, f32);
     extern void func_00388830(void *, void *, f32);
     extern f32 func_00388730(void *, void *);
-    extern f32 func_L01_0050D430(void *);
-    extern void func_L01_0050D5B0(void *, void *, f32);
-    extern s32 func_L01_0045D358(s32, s32, s32, s32);
+    extern f32 hero_frame_length_xy(void *);
+    extern void hero_frame_set_length_xy(void *, void *, f32);
+    extern s32 pad_pressed_within(s32, s32, s32, s32);
     vu0_v4 v;
     vu0_v4 saved;
     vu0_v4 projected;
@@ -75,7 +76,7 @@ void func_L01_004ED448(f32 delta) {
         *(vu0_q *)((u8 *)velocity + 0x50) = *(vu0_q *)velocity;
         *(vu0_q *)&saved = *(vu0_q *)((u8 *)velocity + 0x8F0);
         tail = (Hero_004F1220 *)((u8 *)velocity - 0xF0);
-        b = func_L01_004EC818((Q_004F05F0 *)&saved);
+        b = hero_forward_dot((Q_004F05F0 *)&saved);
         locked = tail->lock;
         tail->speed = tail->speed_b - b;
         break;
@@ -84,13 +85,13 @@ void func_L01_004ED448(f32 delta) {
         target = &D_001A4D70_004ED448;
         *(vu0_q *)&saved = *target;
         speed = *(f32 *)((u8 *)target + 0x20);
-        func_L01_0050D530(&v, &saved, 0.0f);
+        hero_set_up_component(&v, &saved, 0.0f);
         target = (vu0_q *)((u8 *)target - 0xA0);
         func_00388830(&v, &v, speed);
-        func_L01_0050D530(&projected, target, 0.0f);
+        hero_set_up_component(&projected, target, 0.0f);
         dot = -func_00388730(&projected, &v);
-        a = func_L01_0050D430(&v);
-        b = func_L01_0050D430(target);
+        a = hero_frame_length_xy(&v);
+        b = hero_frame_length_xy(target);
         if (a == 0.0f || b == 0.0f) dot = 0.0f;
         else { dot /= a; dot /= b; }
         dot += 1.0f;
@@ -98,9 +99,9 @@ void func_L01_004ED448(f32 delta) {
         if (dot > 3.0f) dot = 3.0f;
         if (dot < 1.0f) dot = 1.0f;
         vec_sub_ab(&v, &v, &D_001A4CD0_004ED448);
-        func_L01_0050D530(&v, &v, 0.0f);
+        hero_set_up_component(&v, &v, 0.0f);
         delta *= dot;
-        if (delta < func_L01_0050D430(&v)) func_L01_0050D5B0(&v, &v, delta);
+        if (delta < hero_frame_length_xy(&v)) hero_frame_set_length_xy(&v, &v, delta);
         vec_add_ab(&D_001A4CD0_004ED448, &D_001A4CD0_004ED448, &v);
         tail = (Hero_004F1220 *)((u8 *)&D_001A4CD0_004ED448 - 0xF0);
         locked = tail->lock;
@@ -109,6 +110,6 @@ void func_L01_004ED448(f32 delta) {
     default:
         return;
     }
-    if (locked != 0 || (tail->camera == 1 && func_L01_0045D358(40, 2, 0, 0) != 0)) tail->speed = tail->speed_a;
+    if (locked != 0 || (tail->camera == 1 && pad_pressed_within(40, 2, 0, 0) != 0)) tail->speed = tail->speed_a;
 }
 /* localdecomp:end func_L01_004ED448 */

@@ -1,16 +1,19 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_05.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L05_003DBBA0 */
-typedef struct { u8 p0[0x31]; u8 b31; u8 p32[0x36]; void *w68; } M_3D9760;
-extern s32 func_0038CAD0(void *);
-extern void func_L05_003DB9F8(M_3D9760 *);
+typedef struct { u8 p0[0x31]; u8 b31; u8 p32[0x36]; void *w68; } JetEmitterMoby;
+extern s32 timer_tick(void *);
+extern void side_jet_emitter_spray(JetEmitterMoby *);
 
 /* Update for a particle emitter: ticks the timer at the start of its pvars and, once it has run
    out and the byte at +0x31 is set (probably when drawn), emits two jets of particles, which
    restarts the timer. */
-void func_L05_003DBBA0(M_3D9760 *moby) {
-    if (func_0038CAD0(moby->w68) && moby->b31) {
-        func_L05_003DB9F8(moby);
+void side_jet_emitter_update(JetEmitterMoby *moby) {
+    if (timer_tick(moby->w68) && moby->b31) {
+        side_jet_emitter_spray(moby);
     }
 }
 /* localdecomp:end func_L05_003DBBA0 */

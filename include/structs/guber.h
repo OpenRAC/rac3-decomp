@@ -166,7 +166,7 @@ struct MpPlayer {
     u8 pad_4[0x24C9 - 0x4];
     u8 local_index;               /* 0x24C9: index among the local heroes (hero_local_index) */
     u8 pad_24CA[0x2524 - 0x24CA];
-    void *hero_moby;              /* 0x2524: the hero moby; turrets aim at its +0x00 sphere centre [notes] */
+    void *body_moby;              /* 0x2524: the hero moby; turrets aim at its +0x00 sphere centre [notes] */
     void *vehicle;                /* 0x2528: the player's vehicle, whose +0x2D0 is its moby [notes] */
     u8 pad_252C[0x2548 - 0x252C];
     s32 team;                     /* 0x2548: 0 Blue, 1 Red; turrets and gatlings skip the same team */

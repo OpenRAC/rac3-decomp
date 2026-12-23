@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_11.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L11_003AF6B8 (src/levels/11_obani_moons/L11_003AE1B0.c) */
 #include "vu0.h"
@@ -6,21 +8,21 @@ extern void func_00388830(void *, void *, f32);
 extern f32 func_00388800(void *, void *);
 extern f32 func_0037E250(f32, f32);
 extern void func_003886E8(void *, void *, f32);
-extern void func_L01_0044E010(void *, void *, s32);
+extern void moby_gravity_up(void *, void *, s32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L11_003AD8F0(u8 *);
-extern void func_L01_0044E010(void *, void *, s32);
+extern void obani_trooper_shot_build_arc_us(u8 *);
+extern void moby_gravity_up(void *, void *, s32);
 extern s32 func_00388758(void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
-extern void func_L11_003AD8F0(u8 *);
-extern void func_L01_0044E010(void *, void *, s32);
+extern void obani_trooper_shot_build_arc_us(u8 *);
+extern void moby_gravity_up(void *, void *, s32);
 extern s32 func_00388758(void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern s32 func_0037E1D8(s32);
 
 /* localdecomp:start func_L11_003AD8F0 */
-typedef struct Obj_3AF6B8 {
+typedef struct TrooperShotArcVarsUs {
     vu0_v4 pos;
     u8 pad10[0x18 - 0x10];
     f32 f18;
@@ -32,15 +34,15 @@ typedef struct Obj_3AF6B8 {
     f32 f38;
     u8 pad3C[0x40 - 0x3C];
     s32 f40;
-} Obj_3AF6B8;
+} TrooperShotArcVarsUs;
 
 __asm__(".extern D_L11_001DE210, 4");
 __asm__(".extern D_L11_001DE214, 4");
 __asm__(".extern D_L11_001DE1E8_003AD8F0, 4");
 __asm__(".extern D_L11_001DE1EC_003AD8F0, 4");
 __asm__(".extern D_L11_001DE200, 4");
-extern s32 D_L11_001DE210;
-extern s32 D_L11_001DE214;
+extern s32 trooper_arc_min_life_frames_us;
+extern s32 trooper_arc_max_life_frames_us;
 extern f32 D_L11_001DE1E8_003AD8F0;
 extern f32 D_L11_001DE1EC_003AD8F0;
 extern f32 D_L11_001DE200;
@@ -51,13 +53,13 @@ extern vu0_v4 D_L11_002A6420_003AD8F0[][4][4];
 extern u8 D_L11_001E1700_003AD8F0[];
 extern s32 func_0037E208(s32, s32);
 extern f32 func_0037E250(f32, f32);
-extern void func_L01_00440A88(void *, f32, f32);
+extern void vec_random_direction_length(void *, f32, f32);
 extern void func_003886E8(void *, void *, f32);
 extern f32 func_00388800(void *, void *);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_0037E2A8();
 extern void func_00388BF0(void *, void *);
-extern void func_L01_0044E010(void *, void *, s32);
+extern void moby_gravity_up(void *, void *, s32);
 extern s32 func_00388758(void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_003BF360(void *, void *);
@@ -69,7 +71,7 @@ static __inline__ void vcopy_3AF6B8(vu0_v4 *d, vu0_v4 *s)
     *(vu0_q *)d = *(vu0_q *)s;
 }
 
-void func_L11_003AD8F0(u8 *arg)
+void obani_trooper_shot_build_arc_us(u8 *arg)
 {
     vu0_v4 A[32];
     vu0_v4 B[32];
@@ -77,7 +79,7 @@ void func_L11_003AD8F0(u8 *arg)
     vu0_v4 t1;
     vu0_v4 m[4];
     vu0_v4 c;
-    Obj_3AF6B8 *v;
+    TrooperShotArcVarsUs *v;
     s32 r;
     s32 n1;
     s32 n2;
@@ -92,10 +94,10 @@ void func_L11_003AD8F0(u8 *arg)
     s32 kk;
     vu0_q row;
 
-    n1 = D_L11_001DE210;
-    n2 = D_L11_001DE214;
+    n1 = trooper_arc_min_life_frames_us;
+    n2 = trooper_arc_max_life_frames_us;
     *(f32 *)(arg + 0x1C) = 1.0f;
-    v = *(Obj_3AF6B8 **)(arg + 0x68);
+    v = *(TrooperShotArcVarsUs **)(arg + 0x68);
     r = func_0037E208(n1, n2);
     v->f1C = r;
     v->f20 = r;
@@ -107,8 +109,8 @@ void func_L11_003AD8F0(u8 *arg)
             qzero(&A[i]);
             qzero(&B[i]);
         } else {
-            func_L01_00440A88(&A[i], 0.0f, D_L11_001DE1E8_003AD8F0);
-            func_L01_00440A88(&B[i], 0.0f, D_L11_001DE1EC_003AD8F0 * 0.0166666675f);
+            vec_random_direction_length(&A[i], 0.0f, D_L11_001DE1E8_003AD8F0);
+            vec_random_direction_length(&B[i], 0.0f, D_L11_001DE1EC_003AD8F0 * 0.0166666675f);
         }
         A[i].w = 1.0f;
         A[i].y += f;
@@ -127,14 +129,14 @@ void func_L11_003AD8F0(u8 *arg)
         }
     }
     for (q = 0; q < 4; q++) {
-        func_L01_00440A88(&t0, D_L11_001DE1E8_003AD8F0, D_L11_001DE1E8_003AD8F0);
+        vec_random_direction_length(&t0, D_L11_001DE1E8_003AD8F0, D_L11_001DE1E8_003AD8F0);
         k = (s32)func_0037E250((f32)q * 6.0f, (f32)(q + 1) * 6.0f) + 4;
         v->f24[q] = k;
         vcopy_3AF6B8(&D_L11_002A5820_003AD8F0[v->f40][0][q], &D_L11_002A2820_003AD8F0[v->f40][k]);
         vcopy_3AF6B8(&D_L11_002A6420_003AD8F0[v->f40][0][q], &D_L11_002A4020_003AD8F0[v->f40][k]);
         for (j = 1; j < 4; j++) {
-            func_L01_00440A88(&t1, 0.1f, 0.1f);
-            func_L01_00440A88(&D_L11_002A6420_003AD8F0[v->f40][j][q], 0.0f, D_L11_001DE1EC_003AD8F0 * 0.0166666675f);
+            vec_random_direction_length(&t1, 0.1f, 0.1f);
+            vec_random_direction_length(&D_L11_002A6420_003AD8F0[v->f40][j][q], 0.0f, D_L11_001DE1EC_003AD8F0 * 0.0166666675f);
             vec_add_ba(&D_L11_002A5820_003AD8F0[v->f40][j][q], &D_L11_002A5820_003AD8F0[v->f40][j - 1][q], &t0);
             vec_add_ba(&D_L11_002A5820_003AD8F0[v->f40][j][q], &D_L11_002A5820_003AD8F0[v->f40][j][q], &t1);
         }
@@ -142,12 +144,12 @@ void func_L11_003AD8F0(u8 *arg)
     if (func_00388800(arg + 0x10, D_L11_001E1700_003AD8F0) >= 4.0f) {
         v->f38 = *(f32 *)(arg + 0xF8);
         v->f34 = *(f32 *)(arg + 0xF4);
-        v->f34 += func_L01_00440918(0.0f, 30.0f) * 0.017453292f;
+        v->f34 += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
         v->f30 = func_0037E2A8();
         func_00388BF0(m, &v->f30);
         row = *(vu0_q *)&v->pos;
         *(vu0_q *)&m[0] = row;
-        func_L01_0044E010(arg, &t0, 1);
+        moby_gravity_up(arg, &t0, 1);
         row = *(vu0_q *)&t0;
         *(vu0_q *)&m[2] = row;
         func_00388758(&m[1], &m[0], &m[2]);

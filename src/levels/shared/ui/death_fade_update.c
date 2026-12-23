@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_03.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L03_003A4800 */
 typedef struct {
@@ -13,49 +17,49 @@ typedef struct {
 } H_003A4800;
 typedef struct {
     u8 pad0[0x40];
-    u16 armor_worn;
+    u16 worn_armor;
     u8 pad42[0x78 - 0x42];
-    u16 armor_kept;
+    u16 kept_armor;
 } G_003A4800;
-extern H_003A4800 D_001A4BE0;
-extern G_003A4800 D_00142660;
-extern u8 *D_L03_001DE520;
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_0041A7D0(void);
-extern void func_0038A238(s32);
-extern void func_L01_00425978(s32);
-extern void func_003C2880(void *);
+extern H_003A4800 hero;
+extern G_003A4800 player_bolts;
+extern u8 *death_fade_moby;
+extern void moby_set_state(void *, s32, s32);
+extern void help_records_clear_high_bit(void);
+extern void fade_to_black(s32);
+extern void armor_change(s32);
+extern void moby_remove(void *);
 
-/* Registers itself for func_L03_003A48D0; when that sets state 2, fades to black, ends Inferno
+/* Registers itself for `death_fade_start`; when that sets state 2, fades to black, ends Inferno
    Mode if it is running, marks the hero's death as reported and returns to state 1. */
-void func_L03_003A4800(u8 *moby) {
+void death_fade_update(u8 *moby) {
     if (moby[0x20] == 0) {
-        D_L03_001DE520 = moby;
-        func_L01_004450F0(moby, 1, -1);
+        death_fade_moby = moby;
+        moby_set_state(moby, 1, -1);
     }
     if (moby[0x20] == 2) {
-        func_L01_0041A7D0();
-        func_0038A238(0xD);
-        if (D_001A4BE0.inferno_timer != 0) {
-            D_00142660.armor_worn = D_00142660.armor_kept;
-            func_L01_00425978((s16)D_00142660.armor_kept);
-            D_001A4BE0.f28C9 = 0;
-            if (D_001A4BE0.f28CC != 0) {
-                func_003C2880(D_001A4BE0.f28CC);
-                D_001A4BE0.f28CC = 0;
+        help_records_clear_high_bit();
+        fade_to_black(0xD);
+        if (hero.inferno_timer != 0) {
+            player_bolts.worn_armor = player_bolts.kept_armor;
+            armor_change((s16)player_bolts.kept_armor);
+            hero.f28C9 = 0;
+            if (hero.f28CC != 0) {
+                moby_remove(hero.f28CC);
+                hero.f28CC = 0;
             }
         }
-        D_001A4BE0.death_reported = 1;
-        func_L01_004450F0(moby, 1, -1);
+        hero.death_reported = 1;
+        moby_set_state(moby, 1, -1);
     }
 }
 /* localdecomp:end func_L03_003A4800 */
 
 /* localdecomp:start func_L03_003A48D0 */
-extern u8 *D_L03_001DE520;
+extern u8 *death_fade_moby;
 
-/* Sets the moby registered by func_L03_003A4800 to state 2. */
-void func_L03_003A48D0(void) {
-    D_L03_001DE520[32] = 2;
+/* Sets the moby registered by `death_fade_update` to state 2. */
+void death_fade_start(void) {
+    death_fade_moby[32] = 2;
 }
 /* localdecomp:end func_L03_003A48D0 */

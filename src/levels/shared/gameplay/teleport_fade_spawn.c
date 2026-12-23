@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_003CC9C8 */
 typedef int q128_3CC9C8 __attribute__((mode(TI)));
@@ -16,7 +18,7 @@ typedef struct {
     s32 w98;
     u8 pad9C[0x54];
     q128_3CC9C8 qF0;
-} S_3CC9C8;
+} TeleportFadeTarget;
 typedef struct {
     q128_3CC9C8 q0;
     q128_3CC9C8 q10;
@@ -28,7 +30,7 @@ typedef struct {
     u8 b2E;
     u8 b2F;
     u8 b30;
-} V_3CC9C8;
+} TeleportFadeVars;
 typedef struct {
     u8 pad0[0x10];
     q128_3CC9C8 q10;
@@ -37,30 +39,30 @@ typedef struct {
     u8 b31;
     u16 h32;
     u8 pad34[0x34];
-    V_3CC9C8 *w68;
+    TeleportFadeVars *w68;
     u8 pad6C[0x4C];
-    S_3CC9C8 *wB8;
-} O_3CC9C8;
+    TeleportFadeTarget *wB8;
+} TeleportFadeMoby;
 
-extern O_3CC9C8 *func_003C24B0(s32, s32);
-extern void func_003A52A0(s32, s32, void *);
-extern void func_003C7C38(void *);
+extern TeleportFadeMoby *moby_spawn(s32, s32);
+extern void moby_play_sound(s32, s32, void *);
+extern void moby_update_bounds(void *);
 
 /* Teleports a moby with a fade, run by a new effect moby (class 0x1B10): turns the target's
    collision off, then fades it out, moves it to pos and rot and fades it in; a hidden target
    only fades in. vanish marks a fade that ends hidden. a4 to a7 are fade frame counts and a8 and
    a9 colors. With no free moby slot the target is moved at once and 0 returned. */
-O_3CC9C8 *func_L01_003CC9C8(S_3CC9C8 *target, q128_3CC9C8 *pos, q128_3CC9C8 *rot, u8 vanish, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9) {
-    O_3CC9C8 *effect;
-    V_3CC9C8 *vars;
+TeleportFadeMoby *teleport_fade_spawn(TeleportFadeTarget *target, q128_3CC9C8 *pos, q128_3CC9C8 *rot, u8 vanish, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9) {
+    TeleportFadeMoby *effect;
+    TeleportFadeVars *vars;
     u16 mode;
 
-    effect = func_003C24B0(0x1B10, 0x80);
+    effect = moby_spawn(0x1B10, 0x80);
     if (effect != 0) {
         if (vanish != 0) {
-            func_003A52A0(0, 0, effect);
+            moby_play_sound(0, 0, effect);
         } else {
-            func_003A52A0(1, 0, effect);
+            moby_play_sound(1, 0, effect);
         }
         target->w98 = 0;
         target->h34 = (target->h34 & 0xEFFF) | 0x42;
@@ -92,7 +94,7 @@ O_3CC9C8 *func_L01_003CC9C8(S_3CC9C8 *target, q128_3CC9C8 *pos, q128_3CC9C8 *rot
             vars->q10 = *rot;
             vars->h28 = 0;
         }
-        func_003C7C38(target);
+        moby_update_bounds(target);
     } else {
         target->q10 = *pos;
         target->qF0 = *rot;

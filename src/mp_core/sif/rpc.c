@@ -109,10 +109,10 @@ typedef struct {
     s32 nextId;
     RpcPacket_001221B0 *packets;
     s32 capacity;
-} RequestPool_001221B0;
+} RpcPacketPool;
 /* rpc_allocate_packet: Reserve a free packet in pool with interrupts disabled. Record the
  * slot index and a new request serial. Return the packet or null if full. */
-RpcPacket_001221B0 *rpc_allocate_packet(RequestPool_001221B0 *pool) {
+RpcPacket_001221B0 *rpc_allocate_packet(RpcPacketPool *pool) {
     RpcPacket_001221B0 *packet;
     s32 index;
     s32 capacity;
@@ -145,9 +145,9 @@ RpcPacket_001221B0 *rpc_allocate_packet(RequestPool_001221B0 *pool) {
 /* localdecomp:end rpc_allocate_packet */
 
 /* localdecomp:start rpc_release_packet */
-typedef struct { u8 pad[0x10]; u32 flags; s32 self; s32 serial; } PacketHeader_00129658;
+typedef struct { u8 pad[0x10]; u32 flags; s32 self; s32 serial; } RpcPacketHeader;
 /* rpc_release_packet: Clear the serial and allocation bit so packet can be reused. */
-void rpc_release_packet(PacketHeader_00129658 *packet) {
+void rpc_release_packet(RpcPacketHeader *packet) {
     packet->serial = 0;
     packet->flags &= ~1;
 }
@@ -180,7 +180,7 @@ s32 rpc_client_reply(ClientPool_1222A8 *pool, s32 index) {
 
 #include "cpu.h"
 typedef struct {
-    PacketHeader_00129658 *packet;
+    RpcPacketHeader *packet;
     s32 serial;
     s32 semaphore;
     u8 padC[8];
@@ -189,19 +189,19 @@ typedef struct {
     s32 (*callback)(s32);
     s32 argument;
     s32 server;
-} RpcClient_1222E8;
+} RpcClient;
 typedef struct {
     u8 pad[0x1C];
-    RpcClient_1222E8 *client;
+    RpcClient *client;
     u32 command;
     s32 server;
     s32 buffer;
-} Completion_1222E8;
+} RpcCompletionPacket;
 extern void func_00126290(s32);
 /* rpc_complete: Finish the request described by reply. Install the server binding or run the
  * call callback with its saved global pointer, wake any waiter and release the packet. */
-void rpc_complete(Completion_1222E8 *reply) {
-    RpcClient_1222E8 *client;
+void rpc_complete(RpcCompletionPacket *reply) {
+    RpcClient *client;
     switch (reply->command) {
     case 0x8000000B:
     case 0x8000000C:
@@ -255,7 +255,7 @@ typedef struct {
     int source;
     int destination;
     int bytes;
-} DataRequest_1223F8;
+} RpcDataRequest;
 typedef struct {
     u8 pad0[0x14];
     int packet;
@@ -265,7 +265,7 @@ typedef struct {
     int source;
     int destination;
     int bytes;
-} DataReply_1223F8;
+} RpcDataReply;
 s32 rpc_next_reply(ReplyPool_122278 *p);
 s32 rpc_client_reply(ClientPool_1222A8 *p, s32 i);
 s32 sif_send_command_interrupt(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
@@ -274,15 +274,15 @@ extern int rpc_retry_data_reply();
 
 /* rpc_handle_data_request: Select a reply from pool, echo the client and transfer the
  * requested data. Schedule an alarm if the DMA queue rejects the reply. */
-void rpc_handle_data_request(DataRequest_1223F8 *request, void *pool)
+void rpc_handle_data_request(RpcDataRequest *request, void *pool)
 {
-    DataReply_1223F8 *reply;
+    RpcDataReply *reply;
     int packetAddress;
 
     if (request->flags & 4) {
-        reply = (DataReply_1223F8 *)rpc_client_reply(pool, request->flags >> 16);
+        reply = (RpcDataReply *)rpc_client_reply(pool, request->flags >> 16);
     } else {
-        reply = (DataReply_1223F8 *)rpc_next_reply(pool);
+        reply = (RpcDataReply *)rpc_next_reply(pool);
     }
     packetAddress = request->packet;
     reply->client = request->client;
@@ -311,7 +311,7 @@ typedef struct {
     DataPacket_129970 *packet;
     s32 serial;
     s32 semaphore;
-} DataTransfer_129970;
+} RpcDataTransfer;
 
 typedef struct {
     s32 count;
@@ -320,11 +320,11 @@ typedef struct {
     s32 waiters;
     u32 attributes;
     void *option;
-} SemaphoreParams_129970;
+} RpcSemaphoreParams;
 
 extern u8 mp_rpc_state_00129970[];
 extern char mp_rpc_data_sema_option[];
-extern RpcPacket_001221B0 *rpc_allocate_packet(RequestPool_001221B0 *);
+extern RpcPacket_001221B0 *rpc_allocate_packet(RpcPacketPool *);
 extern void rpc_release_packet();
 extern s32 sif_send_command(s32, s32, s32, s32, s32, s32);
 extern s32 func_00126260();
@@ -335,9 +335,9 @@ extern s32 func_001262A0(s32);
 /* rpc_get_other_data: Request bytes from remote source to local destination and track the
  * packet in transfer. Mode bit zero skips waiting. Return zero or -1 for no packet, -2 for
  * send failure or -3 for no semaphore. */
-s32 rpc_get_other_data(DataTransfer_129970 *transfer, s32 source, s32 destination, s32 bytes, u32 mode) {
+s32 rpc_get_other_data(RpcDataTransfer *transfer, s32 source, s32 destination, s32 bytes, u32 mode) {
     DataPacket_129970 *packet;
-    SemaphoreParams_129970 semaphore;
+    RpcSemaphoreParams semaphore;
 
     packet = rpc_allocate_packet(mp_rpc_state_00129970);
     if (packet == 0) {
@@ -469,7 +469,7 @@ typedef struct {
     s32 serial;
     void *client;
     s32 service;
-} BindPacket_122630;
+} RpcBindPacket;
 
 typedef struct {
     s32 attr;
@@ -482,7 +482,7 @@ typedef struct {
 
 extern u8 mp_rpc_state_00129970[];
 extern char mp_rpc_bind_sema_name[];
-extern BindPacket_122630 *rpc_allocate_packet_00129C38(void *);
+extern RpcBindPacket *rpc_allocate_packet_00129C38(void *);
 extern s32 func_00126260_00129C38(SemaphoreParams_122630 *);
 extern s32 func_00126270(s32);
 extern s32 func_001262A0(s32);
@@ -490,7 +490,7 @@ extern s32 func_001262A0(s32);
 /* sce_sif_bind_rpc: Bind client to service. Mode bit zero requests asynchronous completion.
  * Return zero or -1 for no packet, -2 for send failure or -3 for semaphore failure. */
 s32 sce_sif_bind_rpc(RpcClient_122630 *client, s32 service, s32 mode) {
-    BindPacket_122630 *packet;
+    RpcBindPacket *packet;
     SemaphoreParams_122630 semaphore;
 
     client->bindState = 0;
@@ -532,23 +532,23 @@ s32 sce_sif_bind_rpc(RpcClient_122630 *client, s32 service, s32 mode) {
 /* localdecomp:end sce_sif_bind_rpc */
 
 /* localdecomp:start rpc_enqueue_call */
-typedef struct RpcServer_122780 {
+typedef struct RpcServer {
     s32 service, handler, buffer, sendSize, reserved10, reserved14, reserved18, client; void *packet; s32 function, receive, receiveSize, replyMode, flags, nextServer;
-    struct RpcServer_122780 *nextPending;
-    struct ServerQueue_122780 *queue;
-} RpcServer_122780;
-typedef struct ServerQueue_122780 { s32 thread; s32 active; s32 servers; s32 head; s32 tail; } ServerQueue_122780;
-typedef struct { s32 lengths, destination, command, options, flags; void *packet; s32 serial, client, function, sendSize, receive, receiveSize, replyMode; RpcServer_122780 *server; } CallPacket_122780;
+    struct RpcServer *nextPending;
+    struct RpcServerQueue *queue;
+} RpcServer;
+typedef struct RpcServerQueue { s32 thread; s32 active; s32 servers; s32 head; s32 tail; } RpcServerQueue;
+typedef struct { s32 lengths, destination, command, options, flags; void *packet; s32 serial, client, function, sendSize, receive, receiveSize, replyMode; RpcServer *server; } RpcCallPacket;
 extern void func_00127068(s32);
 /* rpc_enqueue_call: Append the server named by request to its pending queue. Copy the call
  * and reply parameters and wake an idle worker. */
-void rpc_enqueue_call(CallPacket_122780 *request) {
-    RpcServer_122780 *server = request->server;
-    ServerQueue_122780 *queue = server->queue;
+void rpc_enqueue_call(RpcCallPacket *request) {
+    RpcServer *server = request->server;
+    RpcServerQueue *queue = server->queue;
     if (queue->head == 0) {
         queue->head = (s32)server;
     } else {
-        ((RpcServer_122780 *)queue->tail)->nextPending = server;
+        ((RpcServer *)queue->tail)->nextPending = server;
     }
     queue->tail = (s32)server;
     server->packet = request->packet;
@@ -603,7 +603,7 @@ typedef struct {
 
 extern u8 mp_rpc_state_00129970[];
 extern char mp_rpc_call_sema_name[];
-extern RpcPacket_001221B0 *rpc_allocate_packet(RequestPool_001221B0 *);
+extern RpcPacket_001221B0 *rpc_allocate_packet(RpcPacketPool *);
 extern void func_001293E0(void *, s32);
 extern s32 func_00126260_00129E18(SemaphoreParams_122810 *);
 extern s32 func_00126270(s32);

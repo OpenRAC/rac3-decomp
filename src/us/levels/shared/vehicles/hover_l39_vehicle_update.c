@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00546B38 (src/levels/shared/L39_00546278.c) */
-typedef struct Ent_00546278 {
+typedef struct HoverPlayer {
     u8 pad0[0x20];
     f32 f20;
     u8 pad24[4];
@@ -15,8 +17,8 @@ typedef struct Ent_00546278 {
     u8 pad44[4];
     s32 w48;
     u8 pad4C[0x460 - 0x4C];
-} Ent_00546278;
-extern Ent_00546278 D_L39_0024DF80[];
+} HoverPlayer;
+extern HoverPlayer mp_game_cameras_us[];
 #include "vu0.h"
 
 /* localdecomp:start func_L39_005462A8 */
@@ -28,14 +30,14 @@ typedef struct Pl_00546B38 {
     u8 pad2[0x1A14 - 0x19E7];
     u8 f1A14;
 } Pl_00546B38;
-typedef struct Obj_00546B38 {
+typedef struct HoverVehicleRecord {
     u8 pad0[0x2D8];
     Pl_00546B38 *f2D8;
     Pl_00546B38 *f2DC;
     u8 pad1[0x328 - 0x2E0];
     s32 f328;
-} Obj_00546B38;
-typedef struct Pv_00546B38 {
+} HoverVehicleRecord;
+typedef struct HoverVehiclePvars {
     void *f0;
     u8 pad0[0x62 - 0x4];
     u8 f62;
@@ -44,7 +46,7 @@ typedef struct Pv_00546B38 {
     u8 pad2[0x382 - 0x350];
     u8 f382;
     u8 pad3;
-    Obj_00546B38 *f384;
+    HoverVehicleRecord *f384;
     u8 pad4[0x3AC - 0x388];
     s32 f3AC;
     u8 pad5[0x3D0 - 0x3B0];
@@ -56,29 +58,29 @@ typedef struct Pv_00546B38 {
     s8 f433;
     s32 f434;
     s32 f438;
-} Pv_00546B38;
-typedef struct Cls_00546B38 {
+} HoverVehiclePvars;
+typedef struct HoverMobyClass {
     u8 pad0[0x46];
     u8 f46;
-} Cls_00546B38;
-typedef struct Self_00546B38 {
+} HoverMobyClass;
+typedef struct HoverVehicleMoby {
     u8 pad0[0x10];
     u8 pos[8];
     f32 f18;
     u8 pad1[0x23 - 0x1C];
     u8 f23;
-    Cls_00546B38 *pclass;
+    HoverMobyClass *pclass;
     u8 pad2[0x30 - 0x28];
     u8 f30;
     u8 f31;
     s16 f32;
     u16 flags;
     u8 pad3[0x68 - 0x36];
-    Pv_00546B38 *pv;
+    HoverVehiclePvars *pv;
     u8 pad4[0x6F - 0x6C];
     u8 f6F;
     u8 pad5[0x90 - 0x70];
-    Obj_00546B38 *f90;
+    HoverVehicleRecord *f90;
     u8 pad6[0x95 - 0x94];
     u8 state;
     u8 pad7[0x98 - 0x96];
@@ -87,40 +89,40 @@ typedef struct Self_00546B38 {
     u8 fBC;
     u8 pad9;
     u8 fBE;
-} Self_00546B38;
+} HoverVehicleMoby;
 
-extern u8 *D_L39_0024C05C;
-extern Self_00546B38 *D_L39_0024AFD0[] __attribute__((section(".sdata")));
+extern u8 *mp_moby_instances_us;
+extern HoverVehicleMoby *mp_hover_vehicle_mobys_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024AFD0, 4");
-extern Self_00546B38 *D_L39_0024AFD0_005462A8[] __attribute__((section(".sdata")));
-extern s32 D_L39_0024BC90;
-extern u8 D_L39_004998A0[];
+extern HoverVehicleMoby *D_L39_0024AFD0_005462A8[] __attribute__((section(".sdata")));
+extern s32 local_hero_vehicle_view_mode_us;
+extern u8 hero_value_decode_table_us[];
 __asm__(".extern D_001D5F30_sda_005462A8, 4");
 extern s8 *D_001D5F30_sda_005462A8;
 
 extern void func_003BD360(void *);
-extern void func_L39_00666400(void *, void *, f32);
-extern void func_L39_006663B8(s32, void *, void *, void *, void *, void *, void *, void *);
-extern Obj_00546B38 *func_L39_006646E0(s32, void *, u32, s32, s32, f32);
+extern void position_snap_to_ground(void *, void *, f32);
+extern void vehicle_class_register(s32, void *, void *, void *, void *, void *, void *, void *);
+extern HoverVehicleRecord *vehicle_create(s32, void *, u32, s32, s32, f32);
 extern void func_L39_00619A68(void *, s32);
-extern void func_L39_00542F90(void *);
-extern void func_L01_003E9730(s32, s32);
-extern void func_L39_00545B98(void *);
-extern f32 func_L01_0040C018(void *, void *);
-extern void func_L01_00444188(void *);
-extern Pl_00546B38 *func_L39_006197C0(s32);
-extern void func_L39_005429B0();
-extern void func_L39_005429F0();
-extern void func_L39_00542B88();
+extern void hover_vehicle_init_pvars(void *);
+extern void camera_end_current(s32, s32);
+extern void hover_vehicle_sound_update(void *);
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(void *);
+extern Pl_00546B38 *hero_local_get(s32);
+extern void mp_hover_vehicle_reset();
+extern void hover_vehicle_move();
+extern void hover_vehicle_sync();
 extern void func_L01_00420360_005462A8();
-extern void func_L39_00542F40();
-extern void func_L39_00545290();
-extern void func_L39_005459E8();
+extern void hover_vehicle_animate();
+extern void hover_vehicle_gunner_update();
+extern void hover_vehicle_shake_occupants();
 
-void func_L39_005462A8(Self_00546B38 *self)
+void hover_l39_vehicle_update(HoverVehicleMoby *self)
 {
-    Pv_00546B38 *pv = self->pv;
-    Obj_00546B38 *obj;
+    HoverVehiclePvars *pv = self->pv;
+    HoverVehicleRecord *obj;
     s32 v;
 
     if (pv->f62 == 1) {
@@ -130,32 +132,32 @@ void func_L39_005462A8(Self_00546B38 *self)
     obj = pv->f384;
     switch (self->state) {
     case 0: {
-        u8 *mobys = D_L39_0024C05C;
+        u8 *mobys = mp_moby_instances_us;
         s32 i;
         for (i = 0; i < 18; i++) {
             v = pv->f308[i];
             if (v != -1) {
-                Self_00546B38 *m = (Self_00546B38 *)(mobys + (v << 8));
+                HoverVehicleMoby *m = (HoverVehicleMoby *)(mobys + (v << 8));
                 m->f98 = 0;
                 m->flags |= 0x41;
             }
         }
         self->f32 = 0x1FF;
         self->f30 = 0xFF;
-        if (D_L39_0024AFD0[0] == 0)
-            D_L39_0024AFD0[0] = self;
+        if (mp_hover_vehicle_mobys_us[0] == 0)
+            mp_hover_vehicle_mobys_us[0] = self;
         else if (D_L39_0024AFD0_005462A8[1] == 0)
             D_L39_0024AFD0_005462A8[1] = self;
-        func_L39_00666400(self, self->pos, 2.5f);
+        position_snap_to_ground(self, self->pos, 2.5f);
         self->f18 += 1.0f;
         pv->f0 = (u8 *)pv + 0x30;
         self->flags |= 0x5820;
         self->pclass->f46 = 5;
-        func_L39_006663B8(1, func_L39_005429B0, func_L39_005429F0, func_L39_00542B88, func_L01_00420360_005462A8, func_L39_00542F40, func_L39_00545290, func_L39_005459E8);
-        self->f90 = pv->f384 = func_L39_006646E0(1, self, 0xFFFFFFFF, 3600, 0x8000000, 2.5f);
+        vehicle_class_register(1, mp_hover_vehicle_reset, hover_vehicle_move, hover_vehicle_sync, func_L01_00420360_005462A8, hover_vehicle_animate, hover_vehicle_gunner_update, hover_vehicle_shake_occupants);
+        self->f90 = pv->f384 = vehicle_create(1, self, 0xFFFFFFFF, 3600, 0x8000000, 2.5f);
         self->fBE &= 0xE7;
         func_L39_00619A68(self, -1);
-        func_L39_00542F90(self);
+        hover_vehicle_init_pvars(self);
         if (pv->f3D0 != 0) {
             if (D_001D5F30_sda_005462A8[0x189] == 0)
                 pv->f3D0 = 0;
@@ -171,8 +173,8 @@ void func_L39_005462A8(Self_00546B38 *self)
     }
     case 2:
         if (obj->f2DC == 0 && pv->f3AC >= 0) {
-            D_L39_0024BC90 = 0;
-            func_L01_003E9730(pv->f3AC, 0);
+            local_hero_vehicle_view_mode_us = 0;
+            camera_end_current(pv->f3AC, 0);
             self->f23 = 0x80;
             self->flags &= 0xF7FF;
             pv->f3AC = -1;
@@ -187,10 +189,10 @@ void func_L39_005462A8(Self_00546B38 *self)
     case 8:
         break;
     }
-    func_L39_00545B98(self);
+    hover_vehicle_sound_update(self);
     if (self->fBC != 10 && self->f31 != 0) {
-        if (func_L01_0040C018(D_L39_0024DF80, self->pos) < 484.0f) {
-            func_L01_00444188(self);
+        if (vec_distance_squared(mp_game_cameras_us, self->pos) < 484.0f) {
+            moby_ground_probe(self);
             self->f6F = 20;
         }
     }
@@ -201,15 +203,15 @@ void func_L39_005462A8(Self_00546B38 *self)
         }
         if (obj->f2D8 != 0) {
             if (obj->f2D8->f1A14 != 0)
-                D_L39_0024BC90 = 2;
+                local_hero_vehicle_view_mode_us = 2;
         }
         if (obj->f2DC != 0) {
             if (obj->f2DC->f1A14 != 0)
-                D_L39_0024BC90 = 2;
+                local_hero_vehicle_view_mode_us = 2;
         }
     }
     if (pv->f382 != 0) {
-        Pl_00546B38 *pl = func_L39_006197C0(pv->f382 - 1);
+        Pl_00546B38 *pl = hero_local_get(pv->f382 - 1);
         if (pl != 0 && pl->f2D0 != 0) {
             u32 w[2];
             u32 c;
@@ -223,7 +225,7 @@ void func_L39_005462A8(Self_00546B38 *self)
                 u8 *b = (u8 *)w;
                 s32 m = n + 1;
                 for (i = 0; i < 40; i += 5) {
-                    *b++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                    *b++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                 }
                 w[0] ^= (u32)pp;
                 w[1] ^= w[0];
@@ -231,11 +233,11 @@ void func_L39_005462A8(Self_00546B38 *self)
             }
             if ((c ^ 0x14) != 0) {
                 pv->f382 = 0;
-                D_L39_0024BC90 = 0;
+                local_hero_vehicle_view_mode_us = 0;
                 return;
             }
         }
-        D_L39_0024BC90 = 2;
+        local_hero_vehicle_view_mode_us = 2;
     }
 }
 /* localdecomp:end func_L39_005462A8 */

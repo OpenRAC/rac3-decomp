@@ -1,80 +1,55 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/kernel/sce_open.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 11FA10.c's earlier functions (tools/port_from_us.py) */
-typedef struct {
-    u8 type;
-    u8 id;
-} Ent_11FA10;
+#include "structs/kernel_request.h"
 typedef struct {
     s32 x0;
     s32 x4;
-    Ent_11FA10 ent[0x200];
-} Q_11FA10;
-extern s32 D_152800;
-extern char D_00150788[];
-extern s32 func_0011EE60_0011FA10(s32);
-extern void func_0011ED50(s32);
-extern void func_0011ECD0(s32);
-extern void func_0011ED90(s32);
-extern void func_001217E0(const char *, ...);
-typedef struct {
-    int status;
-    void *entry;
-    void *stack;
-    int stackSize;
-    void *gpReg;
-    int initPriority;
-    int currentPriority;
-    u32 attr;
-    u32 option;
-    u8 pad24[0x30 - 0x24];
-} ThreadParam_11FAE8;
-typedef struct {
-    int count;
-    int max_count;
-    int init_count;
-    int wait_threads;
-    u32 attr;
-    u32 option;
-} SemaParam_11FAE8;
-extern int D_0013DBF0;
-extern int D_152800;
-extern int D_152808[];
-extern u8 D_152400[];
-extern u8 D_1DC8B0[];
-extern char D_001507B0[];
-extern int func_0011EE20();
-extern int func_0011EE30();
-extern int func_0011EC20();
-extern int func_0011FD40();
-extern int func_0011ED10();
-extern int func_0011ECB0();
-extern void func_0011FA10();
-typedef struct {
-    s32 status;
-    void *entry;
-    u8 *stack;
-    s32 stackSize;
-    s32 pad[8];
-} ThreadInfo_11FD40;
-extern s32 func_0011F860(void);
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-extern s32 func_0011ED20(s32, ThreadInfo_11FD40 *);
-extern s32 func_0011EC40(s32, s32);
-extern s32 func_0011F250(s32, s32 *);
-extern u8 D_152C10[];
-extern s32 func_0011F250(s32, s32 *);
-extern s32 func_0011F250(s32, s32 *);
-extern s32 func_0011F250(s32, s32 *);
-extern s32 func_0011F250(s32, s32 *);
-extern s32 func_0011F250(s32, s32 *);
+    KernelRequest ent[0x200];
+} KernelRequestQueue;
+extern s32 kernel_request_sema;
+extern char kernel_request_error_message[];
+extern s32 wait_sema_syscall_0011FA10(s32);
+extern void wakeup_thread_syscall(s32);
+extern void rotate_thread_ready_queue_syscall(s32);
+extern void suspend_thread_syscall(s32);
+extern void boot_serial_printf(const char *, ...);
+#include "structs/kernel_thread_params.h"
+#include "structs/kernel_semaphore_params.h"
+extern int kernel_request_thread_id;
+extern int kernel_request_sema;
+extern int kernel_request_queue[];
+extern u8 kernel_request_stack[];
+extern u8 boot_gp[];
+extern char kernel_request_name[];
+extern int create_sema_syscall();
+extern int delete_sema_syscall();
+extern int create_thread_syscall();
+extern int start_thread_clean_context();
+extern int get_thread_id_syscall();
+extern int change_thread_priority_syscall();
+extern void topThread();
+#include "structs/kernel_thread_status.h"
+extern s32 interrupts_disabled_boot(void);
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+extern s32 refer_thread_status_syscall(s32, KernelThreadStatus *);
+extern s32 start_thread_syscall(s32, s32);
+extern s32 deci2_call_syscall(s32, s32 *);
+extern u8 deci2_open_work_buffer[];
+extern s32 deci2_call_syscall(s32, s32 *);
+extern s32 deci2_call_syscall(s32, s32 *);
+extern s32 deci2_call_syscall(s32, s32 *);
+extern s32 deci2_call_syscall(s32, s32 *);
+extern s32 deci2_call_syscall(s32, s32 *);
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; u8 x10[0x10]; } S_120038;
-extern S_120038 D_152C40;
-typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } R_120060;
+extern S_120038 tty_input_ring;
+typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } ByteRing;
 typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } R_1200A0;
 typedef struct {
     s32 fd;
@@ -83,14 +58,14 @@ typedef struct {
     volatile s32 xC;
     u8 *ptr;
     u8 *buf;
-    R_120060 *ring;
-} S_1200E0;
-extern char D_001507E0[];
-extern char D_00150808[];
-extern char D_00150820[];
-extern char D_00150838[];
-extern void func_00120060_001200E0();
-extern void func_001217E0(const char *, ...);
+    ByteRing *ring;
+} TtyState;
+extern char tty_receive_overflow_message[];
+extern char tty_receive_error_message[];
+extern char tty_send_error_message[];
+extern char tty_unsent_message[];
+extern void tty_queue_write_advance();
+extern void boot_serial_printf(const char *, ...);
 typedef struct {
     s32 sock;
     volatile s32 len;
@@ -98,12 +73,12 @@ typedef struct {
     volatile s32 busy;
     s8 *pkt;
 } St_120278;
-extern volatile St_120278 D_152D50;
-extern u8 D_152D80[];
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-extern s32 func_0011FF30(s32, s8);
-extern s32 func_0011FF60(s32);
+extern volatile St_120278 tty_state;
+extern u8 tty_send_packet[];
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+extern s32 sceDeci2ReqSend(s32, s8);
+extern s32 sceDeci2Poll(s32);
 typedef struct {
     int f0;
     volatile int f4;
@@ -113,28 +88,28 @@ typedef struct {
     u8 pad0[0x18];
     Ring_1203F0 *f18;
 } Sio_1203F0;
-extern Sio_1203F0 D_152D50_001203F0;
-extern void func_001200A0();
-extern int D_0013DBF4;
-extern char D_153000[];
-extern s32 func_00120010();
-extern void func_001205B8(s32);
-extern void func_00120668(s32);
-extern s32 func_00120908_00121718(void *, void *, s32, s32, void *);
-extern void func_00121620(void);
-extern s32 func_00121678();
-extern s32 func_00120908();
-extern s32 func_00124920();
-extern s32 func_00124970();
-extern s32 func_001216A0();
-extern s32 func_00120908();
-extern s32 func_00124920();
-extern s32 func_00124970();
-typedef struct { u8 pad[0x10]; s32 x10; s32 x14; } A_121860;
-typedef struct { u8 pad[0x1C]; s32 *x1C; } B_121860;
-typedef struct { u8 pad[0x10]; s32 x10; } A_121880;
-typedef struct { u8 pad[0x8]; s32 x8; } B_121880;
-extern s32 D_153300[];
+extern Sio_1203F0 tty_state_001203F0;
+extern void tty_queue_read_advance();
+extern int deci2_line_length;
+extern char deci2_line_buffer[];
+extern s32 kputs();
+extern void deci2Putchar(s32);
+extern void serialPutchar(s32);
+extern s32 kprintf_format_00121718(void *, void *, s32, s32, void *);
+extern void kprintf_string_putc(void);
+extern s32 deci2_putchar_output();
+extern s32 kprintf_format();
+extern s32 DIntr();
+extern s32 EIntr();
+extern s32 serial_putchar_output();
+extern s32 kprintf_format();
+extern s32 DIntr();
+extern s32 EIntr();
+typedef struct { u8 pad[0x10]; s32 x10; s32 x14; } SifSetSregPacket;
+typedef struct { u8 pad[0x1C]; s32 *x1C; } SifSregCmdData;
+typedef struct { u8 pad[0x10]; s32 x10; } SifChangeAddrPacket;
+typedef struct { u8 pad[0x8]; s32 x8; } SifAddrCmdData;
+extern s32 sif_sreg[];
 typedef struct {
     void *f0;
     void *f4;
@@ -144,70 +119,70 @@ typedef struct {
     s32 f14;
     s32 f18;
     s32 *f1C;
-} S_1218B8;
+} SifCmdData;
 typedef struct {
     void (*fn)(void *, void *);
     void *arg;
     s32 pad;
-} H_1218B8;
+} SifCmdHandler;
 typedef struct {
     u8 pad0[0xC];
     s32 fC;
     void *f10;
-} P_1218B8;
-extern s32 D_0013DBF8[];
-extern s32 D_153300[];
-extern s32 D_153154[];
-extern u8 D_153080[];
-extern u8 D_153100[];
-extern S_1218B8 D_153158;
-extern H_1218B8 D_153180[];
-extern P_1218B8 D_153140;
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-extern void func_0011F0A0(s32);
-extern void func_0011F200(void);
-extern s32 func_0011EB30(s32, void *, s32);
-extern s32 func_0011F9A8(s32);
-extern u32 func_0011F230();
-extern s32 func_0011F220(s32, s32);
-extern s32 func_00121D70(s32, s32, s32, s32, s32, s32);
-extern void func_00121880();
-extern void func_00121860();
-extern void func_00121DF0();
-extern s32 func_0011F940(s32);
-extern s32 func_0011EB50(s32, s32);
-extern s32 D_153154[];
-extern s32 D_0013DBF8[];
+} SifCmdInitPacket;
+extern s32 sif_cmd_initialized[];
+extern s32 sif_sreg[];
+extern s32 sif_cmd_dma_handler_id[];
+extern u8 sif_cmd_receive_buffer[];
+extern u8 sif_cmd_send_buffer[];
+extern SifCmdData sif_cmd_data;
+extern SifCmdHandler sif_cmd_system_table[];
+extern SifCmdInitPacket sif_cmd_init_packet;
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+extern void flush_cache_syscall(s32);
+extern void sif_set_d_chain_syscall(void);
+extern s32 add_dmac_handler_syscall(s32, void *, s32);
+extern s32 unmask_dma_interrupt_boot(s32);
+extern u32 sif_get_reg_syscall();
+extern s32 sif_set_reg_syscall(s32, s32);
+extern s32 sceSifSendCmd(s32, s32, s32, s32, s32, s32);
+extern void sif_cmd_change_addr();
+extern void sif_cmd_set_sreg();
+extern void sif_cmd_interrupt_handler();
+extern s32 mask_dma_interrupt_boot(s32);
+extern s32 remove_dmac_handler_syscall(s32, s32);
+extern s32 sif_cmd_dma_handler_id[];
+extern s32 sif_cmd_initialized[];
 typedef struct { s32 a; s32 b; s32 c; } E_121BE8;
-extern E_121BE8 *D_153164[];
-extern E_121BE8 *D_15316C[];
+extern E_121BE8 *sif_cmd_system_table_ptr[];
+extern E_121BE8 *sif_cmd_user_table_ptr[];
 typedef struct {
     u32 psize : 8;
     u32 dsize : 24;
     void *dest;
     s32 cid;
     u32 opt;
-} Hdr_121C38;
+} SifCmdHeader;
 typedef struct {
     u32 src;
     u32 dest;
     s32 size;
     s32 attr;
-} Dma_121C38;
-extern void *D_153160;
+} SifDmaTransfer;
+extern void *sif_cmd_remote_buffer;
 extern void func_00121F38(void *, s32);
-extern s32 func_0011F1F0(Dma_121C38 *, s32);
-extern s32 func_0011F1E0(Dma_121C38 *, s32);
-extern s32 func_00121C38();
-extern s32 func_00121C38();
-extern void func_00121B38(void);
-extern s32 D_0013DBFC[];
-typedef struct { u8 pad[0x10]; u32 x10; s32 x14; s32 x18; } S_122258;
+extern s32 sif_set_dma_interrupt_syscall(SifDmaTransfer *, s32);
+extern s32 sif_set_dma_syscall(SifDmaTransfer *, s32);
+extern s32 sif_send_cmd_common();
+extern s32 sif_send_cmd_common();
+extern void sceSifExitCmd(void);
+extern s32 sif_rpc_initialized[];
+typedef struct { u8 pad[0x10]; u32 x10; s32 x14; s32 x18; } SifRpcPacket;
 typedef struct { u8 pad[0x14]; s32 x14; s32 x18; u8 pad2[8]; s32 x24; } S_122278;
 typedef struct { u8 pad[0x1C]; u8 *x1C; s32 x20; } S_1222A8;
 typedef struct { u8 pad[0x24]; s32 x24; s32 x28; s32 x2C; } S_1223B8;
-extern s32 func_00121DB0(s32, s32, s32, s32, s32, s32);
+extern s32 isceSifSendCmd(s32, s32, s32, s32, s32, s32);
 typedef struct {
     u8 pad0[0x10];
     u32 f10;
@@ -217,7 +192,7 @@ typedef struct {
     int f20;
     int f24;
     int f28;
-} Req_1223F8;
+} SifRdataRequest;
 typedef struct {
     u8 pad0[0x14];
     int f14;
@@ -227,22 +202,22 @@ typedef struct {
     int f24;
     int f28;
     int f2C;
-} Pkt_1223F8;
-s32 func_00122278(S_122278 *p);
-s32 func_001222A8(S_1222A8 *p, s32 i);
-s32 func_00121DB0(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern void func_00125E48_001223F8();
-extern int func_001223B8();
-typedef struct U_1224D0 { s32 x0; u8 pad[0x34]; struct U_1224D0 *x38; } U_1224D0;
-typedef struct T_1224D0 { u8 pad[8]; U_1224D0 *x8; u8 pad2[8]; struct T_1224D0 *x14; } T_1224D0;
-typedef struct { u8 pad[0x28]; T_1224D0 *x28; } S_1224D0;
-extern s32 func_00121DB0(s32, s32, s32, s32, s32, s32);
-typedef struct { u8 pad[0x14]; s32 x14; u8 pad18[4]; s32 x1C; s32 x20; } R_122560;
-typedef struct { u8 pad[0x14]; s32 x14; u8 pad18[4]; s32 x1C; s32 x20; s32 x24; s32 x28; } K_122560;
-extern void func_00125E48_00122560(s32, void *, void *);
-extern s32 func_00122278(S_122278 *);
-extern U_1224D0 *func_001224D0(s32, S_1224D0 *);
-extern s32 func_00122520(s32, s32, s32, s32);
+} SifRdataReply;
+s32 sif_rpc_get_fpacket(S_122278 *p);
+s32 sif_rpc_get_fpacket_by_index(S_1222A8 *p, s32 i);
+s32 isceSifSendCmd(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern void i_set_alarm_001223F8();
+extern int sif_rpc_retry_data_reply();
+typedef struct SifRpcServer { s32 x0; u8 pad[0x34]; struct SifRpcServer *x38; } SifRpcServer;
+typedef struct SifRpcQueue { u8 pad[8]; SifRpcServer *x8; u8 pad2[8]; struct SifRpcQueue *x14; } SifRpcQueue;
+typedef struct { u8 pad[0x28]; SifRpcQueue *x28; } S_1224D0;
+extern s32 isceSifSendCmd(s32, s32, s32, s32, s32, s32);
+typedef struct { u8 pad[0x14]; s32 x14; u8 pad18[4]; s32 x1C; s32 x20; } SifBindRequest;
+typedef struct { u8 pad[0x14]; s32 x14; u8 pad18[4]; s32 x1C; s32 x20; s32 x24; s32 x28; } SifBindReply;
+extern void i_set_alarm_00122560(s32, void *, void *);
+extern s32 sif_rpc_get_fpacket(S_122278 *);
+extern SifRpcServer *sif_rpc_search_svdata(s32, S_1224D0 *);
+extern s32 sif_rpc_retry_bind_reply(s32, s32, s32, s32);
 typedef struct {
     void *pkt;
     s32 rpc_id;
@@ -254,14 +229,14 @@ typedef struct {
     void *end_func;
     void *end_param;
     s32 server;
-} Cd_122630;
+} SifRpcClient;
 typedef struct {
     u8 pad[0x14];
     void *paddr;
     s32 rpc_id;
     void *client;
     s32 rno;
-} Pkt_122630;
+} SifBindPacket;
 typedef struct {
     s32 attr;
     s32 option;
@@ -269,13 +244,13 @@ typedef struct {
     s32 max_count;
     s32 numWaitThreads;
     void *name;
-} Sema_122630;
-extern u8 D_154B80[];
-extern char D_00150A28[];
-extern Pkt_122630 *func_001221B0_00122630(void *);
-extern s32 func_0011EE20_00122630(Sema_122630 *);
-extern s32 func_0011EE30(s32);
-extern void func_0011EE60(s32);
+} SemaCreateParams;
+extern u8 sif_rpc_data[];
+extern char sif_bind_sema_name[];
+extern SifBindPacket *get_available_rpc_packet_00122630(void *);
+extern s32 create_sema_syscall_00122630(SemaCreateParams *);
+extern s32 delete_sema_syscall(s32);
+extern void wait_sema_syscall(s32);
 typedef struct {
     void *pkt;
     s32 rpc_id;
@@ -298,7 +273,7 @@ typedef struct {
     s32 rsize;
     s32 rmode;
     s32 server;
-} Pkt_122810;
+} SifCallPacket;
 typedef struct {
     s32 attr;
     s32 option;
@@ -307,41 +282,41 @@ typedef struct {
     s32 numWaitThreads;
     void *name;
 } Sema_122810;
-extern u8 D_154B80[];
-extern char D_00150A38[];
-extern Pkt_122810 *func_001221B0(void *);
+extern u8 sif_rpc_data[];
+extern char sif_call_sema_name[];
+extern SifCallPacket *get_available_rpc_packet(void *);
 extern void func_00121F38(void *, s32);
-extern s32 func_0011EE20_00122810(Sema_122810 *);
-extern s32 func_0011EE30(s32);
-extern void func_0011EE60(s32);
+extern s32 create_sema_syscall_00122810(Sema_122810 *);
+extern s32 delete_sema_syscall(s32);
+extern void wait_sema_syscall(s32);
 typedef struct { u8 pad[0x10]; s32 x10; u8 pad2[4]; s32 x18; } T_122A10;
 typedef struct { T_122A10 *x0; s32 x4; } S_122A10;
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fc; s32 f10; s32 f14; } S_122A68;
-extern s32 D_0013DC90_00122A68[];
+extern s32 fs_iob_sema_00122A68[];
 extern s32 D_0013DC94_00122A68[];
 extern char D_00150A50_00122A68[];
 extern char D_00150A60_00122A68[];
-extern int func_0011EE20();
-extern s32 func_0011FC78(s32);
-extern void func_00122A68(void);
-extern s32 func_0011EE60_00122C58(s32);
-extern s32 func_0011EE40(s32);
-extern s32 D_0013DC90;
-extern u8 D_156100[];
+extern int create_sema_syscall();
+extern s32 kernel_delay_thread(s32);
+extern void fs_init_semaphores(void);
+extern s32 wait_sema_syscall_00122C58(s32);
+extern s32 signal_sema_syscall(s32);
+extern s32 fs_iob_sema;
+extern u8 fs_file_table[];
 typedef struct { s32 pad0; s32 f4; s32 f8; s32 fc; s32 f10; void *f14; } S_00123080;
-extern s32 D_0013DC8C[];
-extern u8 D_00150AD8[];
-extern s32 func_0011EE20(void *);
-extern void func_00123080(void);
-extern void func_0011EE60(s32);
-extern s32 D_0013DC8C[];
-extern u8 D_156328[];
-extern u8 D_0013DBE4[];
-extern s32 D_0013DC98[];
+extern s32 fs_call_sema[];
+extern u8 fs_call_sema_name[];
+extern s32 create_sema_syscall(void *);
+extern void fs_call_sema_init(void);
+extern void wait_sema_syscall(s32);
+extern s32 fs_call_sema[];
+extern u8 fs_server_version[];
+extern u8 iop_library_version[];
+extern s32 iop_library_version_alt[];
 extern s32 func_0011A01C();
 extern s32 func_0011A264(s32, s32, s32);
-extern s32 D_0013DC84[];
-extern u8 D_156328[];
+extern s32 fs_initialized[];
+extern u8 fs_server_version[];
 
 /* localdecomp:start func_00123430 */
 typedef struct {
@@ -352,7 +327,7 @@ typedef struct {
     s32 mode;
     char name[0x400];
     s32 fd;
-} OpenArg_123430;
+} FsOpenRequest;
 
 typedef struct {
     s32 res;
@@ -368,30 +343,30 @@ typedef struct {
     void *name;
 } Sema_123430;
 
-extern OpenArg_123430 D_154C00;
-extern u8 D_156100[];
-extern u8 D_156300[];
-extern u8 D_155840[];
-extern char D_00150AF0[];
-extern s32 D_0013DC90;
-extern s32 func_001230D8(void);
-extern void func_00123160(void);
-extern s32 func_00123368(void);
-extern void func_00123108(void);
-extern Fd_123430 *func_00122AE0(void);
-extern s32 func_0011EE20_00123430(Sema_123430 *);
-extern s32 func_0011EE30(s32);
-extern s32 func_0011EE40(s32);
-extern s32 func_0011EE60_00123430(s32);
-extern s32 func_00122B68(void *, s32, s32, void *, s32, void *, s32, void *, void *, s32);
+extern FsOpenRequest fs_request_buffer;
+extern u8 fs_file_table[];
+extern u8 fs_rpc_client[];
+extern u8 fs_reply_buffer[];
+extern char fs_open_sema_name[];
+extern s32 fs_iob_sema;
+extern s32 fs_call_sema_wait(void);
+extern void sceFsInit(void);
+extern s32 lf_version_mismatch(void);
+extern void fs_call_sema_signal(void);
+extern Fd_123430 *fs_new_iob(void);
+extern s32 create_sema_syscall_00123430(Sema_123430 *);
+extern s32 delete_sema_syscall(s32);
+extern s32 signal_sema_syscall(s32);
+extern s32 wait_sema_syscall_00123430(s32);
+extern s32 sif_call_rpc_retry(void *, s32, s32, void *, s32, void *, s32, void *, void *, s32);
 
 /* Opens the file name on the IOP file server, initializing file I/O if needed; a third argument
    gives the mode. Waits for the reply and returns a descriptor (the file slot index) or a
    negative error: 0xFFFEFFFC for a server version mismatch, -0x13 with no free slot, -0xB if the
    request fails, or the server's own error. */
-s32 func_00123430(const char *name, s32 flags, ...) {
+s32 sceOpen(const char *name, s32 flags, ...) {
     char *args;
-    OpenArg_123430 *request;
+    FsOpenRequest *request;
     Fd_123430 *file;
     s32 slot;
     s32 i;
@@ -401,18 +376,18 @@ s32 func_00123430(const char *name, s32 flags, ...) {
     Sema_123430 sema_param;
     s32 reply[4];
 
-    request = &D_154C00;
-    ((s32 (*)(s32))func_001230D8)(0);
-    if (D_0013DC84[0] == 0) {
-        func_00123160();
+    request = &fs_request_buffer;
+    ((s32 (*)(s32))fs_call_sema_wait)(0);
+    if (fs_initialized[0] == 0) {
+        sceFsInit();
     }
-    if (func_00123368() != 0) {
-        func_00123108();
+    if (lf_version_mismatch() != 0) {
+        fs_call_sema_signal();
         return 0xFFFEFFFC;
     }
-    file = func_00122AE0();
+    file = fs_new_iob();
     if (file == 0) {
-        func_00123108();
+        fs_call_sema_signal();
         return -0x13;
     }
     args = (char *)__builtin_next_arg(flags)
@@ -427,103 +402,103 @@ s32 func_00123430(const char *name, s32 flags, ...) {
     if (i == 0x400) {
         request->name[0x3FF] = 0;
     }
-    slot = ((u8 *)file - D_156100) >> 4;
+    slot = ((u8 *)file - fs_file_table) >> 4;
     request->flags = flags & 0x7FFFFFFF;
     request->mode = mode;
     sema_param.option = 1;
-    sema_param.name = D_00150AF0;
+    sema_param.name = fs_open_sema_name;
     request->fd = slot;
     sema_param.init_count = 0;
-    sema = func_0011EE20_00123430(&sema_param);
+    sema = create_sema_syscall_00123430(&sema_param);
     request->res = reply;
     request->sema = sema;
     request->x8 = 4;
-    if (func_00122B68(D_156300, 0, 0, &D_154C00, 0x418, D_155840, 4, 0, 0, 0) < 0) {
-        func_0011EE30(sema);
-        func_00123108();
+    if (sif_call_rpc_retry(fs_rpc_client, 0, 0, &fs_request_buffer, 0x418, fs_reply_buffer, 4, 0, 0, 0) < 0) {
+        delete_sema_syscall(sema);
+        fs_call_sema_signal();
         return -0xB;
     }
-    result = *(s32 *)((u32)D_155840 | 0x20000000);
-    func_00123108();
+    result = *(s32 *)((u32)fs_reply_buffer | 0x20000000);
+    fs_call_sema_signal();
     if (result == 0) {
-        func_0011EE30(sema);
+        delete_sema_syscall(sema);
         return -0xB;
     }
-    func_0011EE60_00123430(sema);
-    func_0011EE30(sema);
+    wait_sema_syscall_00123430(sema);
+    delete_sema_syscall(sema);
     if (reply[0] < 0) {
-        func_0011EE60_00123430(D_0013DC90);
+        wait_sema_syscall_00123430(fs_iob_sema);
         file->flags = 0;
-        func_0011EE40(D_0013DC90);
+        signal_sema_syscall(fs_iob_sema);
         return reply[0];
     }
     result = slot;
-    func_0011EE60_00123430(D_0013DC90);
+    wait_sema_syscall_00123430(fs_iob_sema);
     file->res = reply[0];
     file->flags |= flags;
-    func_0011EE40(D_0013DC90);
+    signal_sema_syscall(fs_iob_sema);
     return result;
 }
 /* localdecomp:end func_00123430 */
 
 /* localdecomp:start func_001236C0 */
-/* libkernl: file I/O RPC close; 2.9-ee-991111. func_001230D8 takes an argument here, the file declares it (void). */
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } F_1236C0;
-typedef struct { s32 x0; void *x4; s32 x8; s32 xC; s32 x10; } P_1236C0;
+/* libkernl: file I/O RPC close; 2.9-ee-991111. `fs_call_sema_wait` takes an argument here, the file declares it (void). */
+typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } FsFileSlot;
+typedef struct { s32 x0; void *x4; s32 x8; s32 xC; s32 x10; } FsCloseRequest;
 typedef struct { s32 count; s32 max; s32 init; s32 wait; u32 attr; void *option; } Q_1236C0;
 
-extern F_1236C0 *func_00122C58(s32);
-extern s32 func_001230D8_001236C0(s32);
-extern void func_00123108(void);
-extern s32 func_0011EE20_001236C0(Q_1236C0 *);
-extern s32 func_0011EE30(s32);
-extern s32 func_00122B68();
-extern F_1236C0 D_156100_001236C0[];
-extern P_1236C0 D_154C00_001236C0;
-extern u8 D_156300[];
-extern s32 D_155840_001236C0[];
-extern char D_00150B08[];
+extern FsFileSlot *fs_get_iob(s32);
+extern s32 fs_call_sema_wait_001236C0(s32);
+extern void fs_call_sema_signal(void);
+extern s32 create_sema_syscall_001236C0(Q_1236C0 *);
+extern s32 delete_sema_syscall(s32);
+extern s32 sif_call_rpc_retry();
+extern FsFileSlot fs_file_table_001236C0[];
+extern FsCloseRequest fs_request_buffer_001236C0;
+extern u8 fs_rpc_client[];
+extern s32 fs_reply_buffer_001236C0[];
+extern char fs_close_sema_name[];
 
 /* Closes descriptor fd: sends the request to the file server, waits for the reply and frees the
    file slot. Returns 0, -9 if the descriptor is not open, -11 if the request fails, or the
    server's negative result. */
-s32 func_001236C0(s32 fd) {
-    F_1236C0 *file;
+s32 sceClose(s32 fd) {
+    FsFileSlot *file;
     Q_1236C0 sema_param;
     s32 reply;
     s32 sema;
     s32 accepted;
-    P_1236C0 *request = &D_154C00_001236C0;
+    FsCloseRequest *request = &fs_request_buffer_001236C0;
 
-    file = func_00122C58(fd);
-    func_001230D8_001236C0(1);
-    if (D_0013DC84[0] == 0 || file == 0 || file->x4 == 0) {
-        func_00123108();
+    file = fs_get_iob(fd);
+    fs_call_sema_wait_001236C0(1);
+    if (fs_initialized[0] == 0 || file == 0 || file->x4 == 0) {
+        fs_call_sema_signal();
         return -9;
     }
     request->xC = file->x0;
-    request->x10 = file - D_156100_001236C0;
+    request->x10 = file - fs_file_table_001236C0;
     sema_param.max = 1;
     sema_param.init = 0;
-    sema_param.option = D_00150B08;
-    sema = func_0011EE20_001236C0(&sema_param);
+    sema_param.option = fs_close_sema_name;
+    sema = create_sema_syscall_001236C0(&sema_param);
     request->x0 = sema;
     request->x4 = &reply;
     request->x8 = 4;
-    if (func_00122B68(D_156300, 1, 0, request, 0x14, D_155840_001236C0, 4, 0, 0, 0) < 0) {
-        func_0011EE30(sema);
-        func_00123108();
+    if (sif_call_rpc_retry(fs_rpc_client, 1, 0, request, 0x14, fs_reply_buffer_001236C0, 4, 0, 0, 0) < 0) {
+        delete_sema_syscall(sema);
+        fs_call_sema_signal();
         return -11;
     }
     file->x4 = 0;
-    accepted = *(s32 *)((u32)D_155840_001236C0 | 0x20000000);
-    func_00123108();
+    accepted = *(s32 *)((u32)fs_reply_buffer_001236C0 | 0x20000000);
+    fs_call_sema_signal();
     if (accepted == 0) {
-        func_0011EE30(sema);
+        delete_sema_syscall(sema);
         return -11;
     }
-    func_0011EE60(sema);
-    func_0011EE30(sema);
+    wait_sema_syscall(sema);
+    delete_sema_syscall(sema);
     if (reply < 0) {
         return reply;
     }

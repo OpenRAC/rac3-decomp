@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/us/levels/level_08.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L08_0039AA38 (src/levels/08_aquatos/L08_0039A9D8.c) */
-void func_L01_00441FB8(s32, s32, s32);
+void moby_set_state(s32, s32, s32);
 
 /* localdecomp:start func_L08_00399038 */
 typedef int q_0039AA38 __attribute__((mode(TI)));
 extern void func_00388440(void *, s32, s32);
 extern u8 *func_003BCFB0(s32, s32);
-extern void func_L01_00452E70(u8 *, u8 *);
+extern void moby_follow_parent(u8 *, u8 *);
 extern void func_003C26C8(void *);
 
-s32 func_L08_00399038(u8 *a) {
+s32 aquatos_scripted_actor_init_us(u8 *a) {
     u8 *p;
     u8 *c;
 
@@ -60,9 +62,9 @@ s32 func_L08_00399038(u8 *a) {
     func_00388440(p + 0x4D0, 0, 0x80);
     if (*(u8 **)(p + 0x5D0) == 0) {
         *(u8 **)(p + 0x5D0) = func_003BCFB0(0x1ADF, 0x80);
-        func_L01_00452E70(*(u8 **)(p + 0x5D0), a);
+        moby_follow_parent(*(u8 **)(p + 0x5D0), a);
     }
-    func_L01_00441FB8((s32)a, 2, -1);
+    moby_set_state((s32)a, 2, -1);
     func_003C26C8(a);
     return 1;
 }

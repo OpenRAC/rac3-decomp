@@ -24,14 +24,14 @@ the 49 level programs from the disc, rebuilt from C and assembly until every byt
 level. The levels ([docs/build/levels.md](docs/build/levels.md)): their code is `src/levels/shared/` (in two
 or more levels) and `src/levels/<NN_name>/` (one level), each distinct function once under its
 catalogue name `func_LNN_XXXXXXXX`; `config/levels/functions.tsv` lists every place it has. A
-level's build tree is made from them under `build/levels/` (`tools/levels.py tree`). Level C uses
-catalogue names and is built into every level that has it (docs/build/levels.md, "C in level code").
+level's build tree is made from them under `build/levels/` (`tools/levels.py tree`). Level C keeps the
+catalogue keys in its markers and is built into every level that has it (docs/build/levels.md, "C in level code").
 In `mp_core` use the recovered or descriptive identifier in C, declarations, assembly markers
-and both `localdecomp` comments. Candidates retain address names. Leave level catalogue names
-and other core programs in their current spelling. Resolve addresses with `tools/symbols.py`.
-For a rename, edit the program's row in `config/names.tsv` and run `tools/rename.py --write`
-([names.md](docs/contributing/names.md)). Never include a name index or use `#define` aliases
-in matched C. One exception (the maintainer,
+and both `localdecomp` comments. Candidates retain address names. In other programs use the generated headers
+under `include/names/` for readable C identifiers. Keep address keys in the markers, assembly
+and linker tables. Run `tools/names.py header` and `tools/names.py apply` for new names.
+Use `tools/names.py rename` for changed names and `tools/rename.py --write` for PAL multiplayer
+([names.md](docs/contributing/names.md)). Avoid hand-written aliases. One exception (the maintainer,
 2026-11-19): a callee that is C++ `operator new` may be declared under g++'s own name with the address
 name as its assembler label, `extern void *__nw(s32, void *) __asm__("func_XXXXXXXX");`, because the
 compiler treats a call to `__nw` (or `malloc`) as returning fresh memory, as the original's `new` did. Shared layouts (the
@@ -45,7 +45,8 @@ Look for multiplayer code in `src/mp_core/<subsystem>/<file>.c`. Each file cover
 contiguous range in `config/mp_core/src_files.txt` and has one line at the same start
 address in `text_parts.txt`. Use the full relative path. Basenames repeat across subsystems.
 For a historical PAL address, use the last start at or below it within the same section.
-Use `tools/move_src.py` for file moves and `tools/rename.py` for identifiers.
+Use `tools/move_src.py` for file moves, `tools/names.py` for C aliases and
+`tools/rename.py` for PAL multiplayer identifiers.
 Keep shared multiplayer layouts in `include/structs/mp_*.h` and include them where used.
 
 After a move, follow [the multiplayer build checks](docs/build/targets.md#moving-multiplayer-sources).
@@ -60,8 +61,8 @@ Test the full binary after changing file boundaries, including the read-only dat
 | `config/<program>/text_parts.txt` | one flag line per source file (see "Compiler flags") | by hand |
 | `config/<program>/symbol_addrs.txt`, `divs_nops.txt`, `sq_ra_funcs.txt` | symbols, and the tables the build reads by function (the levels': `config/levels/divs_nops.txt`, `sq_ra_funcs.txt`, by catalogue name) | by hand / their tools |
 | `config/<program>/symbol_addrs_resolved.txt` | addresses of the names no object defines | `tools/resolve_symbols.py` |
-| `config/names.tsv` | PAL keys, program, spellings, tier and evidence for each name | by hand, then `tools/rename.py --write` |
-| `include/names.h`, `include/bytematch_names.h` | unscoped reference names and ByteMatch report lookups, both outside the build | `tools/names.py header`, `tools/gen_bytematch_names.py` |
+| `config/names.tsv` | PAL keys, program, spellings, tier and evidence for each name | by hand, then `tools/names.py header` and `apply`, or `tools/rename.py --write` for PAL MP |
+| `include/names/`, `include/bytematch_names.h` | scoped C headers and the separate ByteMatch report index | `tools/names.py header`, `tools/gen_bytematch_names.py` |
 | `include/structs/`, `include/enums/` | shared layouts and named numbers, each header citing its source | by hand |
 | `config/splat/<program>.yaml` | splat's configuration (`tools/setup_asm.py` runs it) | by hand |
 | `include/`, `linker_scripts/` | headers, assembler macros, the hand-kept linker scripts | by hand |
@@ -117,7 +118,7 @@ in `nonmatching/README.md` saying what still differs, and keep the `INCLUDE_ASM`
 | `python3 tools/build.py --target all -j 8 --toolchain DIR --runner WIBO --ee29 DIR` | the full build, one `MATCH` per program; reuses every object whose inputs did not change (`build/objcache/`, docs/build/incremental.md), `--no-cache` to build all again |
 | `python3 tools/check.py FILE.c [IDENTIFIER]` | compiles a snippet with its file's flags and diffs it against retail |
 | `python3 tools/check.py FILE.c func_LNN_XXXXXXXX [--target level_MM]` | the same for a level function, at its place in level NN (or MM) |
-| `python3 tools/names.py check` | check scoped identifiers, evidence, variants and the reference header |
+| `python3 tools/names.py check` | check scoped identifiers, evidence, variants and the generated headers |
 | `python3 tools/todo.py [--target NAME]` | the functions still to match, sorted by what they need |
 | `python3 tools/idioms.py query func_X` | for each block of the function, the C that gave its shapes in the matched functions (docs/matching/IDIOMS.md; `build` first) |
 | `python3 tools/port_verify.py --target NAME` | after a build: every function's bytes against retail |
@@ -149,7 +150,7 @@ Ps2EeAs cannot read the assembler macros its `.s` uses
 ## Matching rules
 
 - **Plain C.** No inline assembly for ordinary EE instructions, no register pins, no artificial
-  barriers, no `#define` aliases and no hardcoded addresses (except the hardware ones under `volatile`
+  barriers, no hand-written `#define` aliases and no hardcoded addresses (except the hardware ones under `volatile`
   below). Exception, last resort only: a function that no plain-C or ordinary FAKEMATCH form can
   close (the stop rule reached) may use register pins (`register T x __asm__("$N")`) and empty
   `__asm__ volatile("")` barriers, each site marked `/* FAKEMATCH: reason */` and listed in

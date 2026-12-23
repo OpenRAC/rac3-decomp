@@ -1,23 +1,24 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* NTSC-U counterpart of func_0038A518 (src/frontbin/382380.c): the subtitle times are frames, no 5/6 scaling */
 /* localdecomp:start func_U_00385E40 */
-typedef struct { s16 start, end, text[7]; } R_00385E40;
-typedef struct { u8 pad[0x34]; s32 time; u8 pad38[0x14]; u8 *subs; } S_00385E40;
-extern S_00385E40 D_U_00225780_00385E40;
+typedef struct { s16 start, end, text[7]; } SubtitleCueUs;
+typedef struct { u8 pad[0x34]; s32 time; u8 pad38[0x14]; u8 *subs; } SubtitlePlayerUs;
+extern SubtitlePlayerUs D_U_00225780_00385E40;
 extern u8 D_00143950_00385E40[];
-typedef struct { s32 w, h; } Z_00385E40;
-extern Z_00385E40 D_001D4BC0_00385E40;
-extern void func_U_0038C628(s32, s32, unsigned long, u8 *, s32);
-extern void func_U_0038C778(s32, s32, s32, u8 *, s32);
-extern void func_U_0038C888(u16 *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_U_0038C8F8(u16 *, unsigned long, u8 *, s32);
-extern u32 func_0011B868(u8 *);
-extern void func_U_00387C78(s32, s32, s32, s32, s32, s32);
+typedef struct { s32 w, h; } SubtitleScreenSizeUs;
+extern SubtitleScreenSizeUs D_001D4BC0_00385E40;
+extern void font1_draw_centered(s32, s32, unsigned long, u8 *, s32);
+extern void font1_draw_string(s32, s32, s32, u8 *, s32);
+extern void font_set_window_forward(u16 *, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void font1_text_box_draw(u16 *, unsigned long, u8 *, s32);
+extern u32 libc_strlen(u8 *);
+extern void draw_rounded_box(s32, s32, s32, s32, s32, s32);
 
-void func_U_00385E40(void) {
-    R_00385E40 *end;
-    R_00385E40 *p;
+void draw_subtitles_us(void) {
+    SubtitleCueUs *end;
+    SubtitleCueUs *p;
     s32 idx;
     s32 ty;
     s32 t, s, e;
@@ -28,8 +29,8 @@ void func_U_00385E40(void) {
     else if (D_00143950_00385E40[0xB7] == 4) idx = D_00143950_00385E40[0xB7];
     else if (D_00143950_00385E40[0xB7] >= 2 && D_00143950_00385E40[0xB7] < 6) idx = D_00143950_00385E40[0xB7] - 1;
 
-    end = (R_00385E40 *)(D_U_00225780_00385E40.subs + ((R_00385E40 *)D_U_00225780_00385E40.subs)->text[0]);
-    p = (R_00385E40 *)D_U_00225780_00385E40.subs;
+    end = (SubtitleCueUs *)(D_U_00225780_00385E40.subs + ((SubtitleCueUs *)D_U_00225780_00385E40.subs)->text[0]);
+    p = (SubtitleCueUs *)D_U_00225780_00385E40.subs;
     ty = 0xD0;
     for (; p < end; p++) {
         s = p->start;
@@ -50,10 +51,10 @@ void func_U_00385E40(void) {
             else if (now - p->start < 0x12)
                 alpha = (s32)(now - (long)(p->start - 1)) << 27;
             if ((D_U_00225780_00385E40.subs + p->text[idx])[1] != '*') {
-                func_U_0038C628(0x100, ty, alpha | 0xE0E0E0, (D_U_00225780_00385E40.subs + p->text[idx]) + 1, -1);
+                font1_draw_centered(0x100, ty, alpha | 0xE0E0E0, (D_U_00225780_00385E40.subs + p->text[idx]) + 1, -1);
                 ty += 0x14;
             } else {
-                func_U_0038C778(0x20, y, alpha | 0xE0E0E0, (D_U_00225780_00385E40.subs + p->text[idx]) + 2, -1);
+                font1_draw_string(0x20, y, alpha | 0xE0E0E0, (D_U_00225780_00385E40.subs + p->text[idx]) + 2, -1);
             }
         } else {
             u16 win[16];
@@ -63,11 +64,11 @@ void func_U_00385E40(void) {
             n = D_00143950_00385E40[0xAD] ? ext - 0x36 : ext - 0x64;
             if (e - t < 8) fade = (s32)(e - (long)(t - 1)) << 4;
             else if (t - s < 8) fade = (s32)(t - (long)(s - 1)) << 4;
-            func_U_0038C888(win, 0xC8, 0x1A4, 0x28, 0x1D8, 0x100,
+            font_set_window_forward(win, 0xC8, 0x1A4, 0x28, 0x1D8, 0x100,
                           n, 0x12, 7);
             color = fade + (fade >> 1);
             color = color | (color << 8) | (color << 16) | (fade << 24);
-            func_U_0038C8F8(win, color, D_U_00225780_00385E40.subs + p->text[idx], -1);
+            font1_text_box_draw(win, color, D_U_00225780_00385E40.subs + p->text[idx], -1);
             win[5] -= 4;
             hh = ((s16)win[7] >> 1) + 5;
             w = (s16)win[6] >> 1;
@@ -75,10 +76,10 @@ void func_U_00385E40(void) {
             if ((s16)win[5] + hh > D_001D4BC0_00385E40.h - 0x14)
                 win[5] = D_001D4BC0_00385E40.h - (((s16)win[7] >> 1) + 0x19);
             win[9] &= ~4;
-            if (func_0011B868(D_U_00225780_00385E40.subs + p->text[idx]) < 0x96) {
-                func_U_00387C78((s16)win[5] - hh, (s16)win[5] + hh, 0x100 - hw, 0x100 + hw,
+            if (libc_strlen(D_U_00225780_00385E40.subs + p->text[idx]) < 0x96) {
+                draw_rounded_box((s16)win[5] - hh, (s16)win[5] + hh, 0x100 - hw, 0x100 + hw,
                               (fade >> 1) + (fade >> 2), 0x40404);
-                func_U_0038C8F8(win, color, D_U_00225780_00385E40.subs + p->text[idx], -1);
+                font1_text_box_draw(win, color, D_U_00225780_00385E40.subs + p->text[idx], -1);
             }
             return;
         }

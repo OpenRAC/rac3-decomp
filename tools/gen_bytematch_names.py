@@ -18,6 +18,7 @@ when it is out of date.
 
 import argparse
 import json
+import srcnames
 import symbols
 import re
 import sys
@@ -34,12 +35,7 @@ TABLES = {
     "pal_pairs": ROOT / "config" / "frontend_pairs.tsv",
     "us_pairs": ROOT / "config" / "us" / "frontend_pairs.tsv",
 }
-C_OWNER = re.compile(
-    r"^[ \t]*(?:/\*[ \t]*localdecomp:start[ \t]+|"
-    r'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\([ \t]*"[^"\n]*",[ \t]*)'
-    r"([A-Za-z_]\w*)\b",
-    re.MULTILINE,
-)
+C_OWNER = srcnames.OWNER
 ASM_LABEL = re.compile(r"^[ \t]*([A-Za-z_]\w*):", re.MULTILINE)
 
 
@@ -64,10 +60,10 @@ def copies(path: Path) -> dict[str, str]:
     return out
 
 
-def source_names() -> set[str]:
+def source_names(readable=None) -> set[str]:
     """Names owned by a source block, assembly marker, or assembly label."""
     names = set()
-    for path in SRC.rglob("*"):
+    for path in sorted(SRC.rglob("*")):
         if path.suffix in (".c", ".h"):
             pattern = C_OWNER
         elif path.suffix in (".s", ".inc"):
@@ -75,7 +71,18 @@ def source_names() -> set[str]:
         else:
             continue
         if path.is_file():
-            names.update(pattern.findall(path.read_text(errors="replace")))
+            text = path.read_text(errors="replace")
+            owners = set(pattern.findall(text))
+            if readable is not None and pattern is C_OWNER and '"names/' in text:
+                # The marker still owns the address. ByteMatch searches the
+                # spelling of the actual definition. Keep asm-only owners.
+                aliases = srcnames.aliases(text)
+                for word in srcnames.FUNCTION.findall(srcnames.NON_CODE.sub(" ", text)):
+                    key = aliases.get(word)
+                    if key in owners:
+                        readable.setdefault(key, word)
+                        owners.remove(key)
+            names.update(owners)
     return names
 
 
@@ -90,10 +97,13 @@ def header() -> str:
             if len(c) > 1:
                 pairs.setdefault(c[0], c[1])
                 pairs.setdefault(c[1], c[0])
-    have = source_names()
+    readable = {}
+    have = source_names(readable)
     # The header is global across both discs. An existing definition for an
     # address wins, followed by PAL's real spelling, then an NTSC-U twin.
     real = {symbols.key(n): n for n in have if symbols.key(n) != n}
+
+    real.update(readable)
 
     def source_of(name: str) -> str | None:
         # The name itself; a PAL level copy's catalogue name; NTSC-U's PAL name, directly or by

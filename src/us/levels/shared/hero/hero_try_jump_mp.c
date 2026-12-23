@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0062D7C8 (src/levels/shared/L39_0062D7C8.c) */
 /* localdecomp:start func_L39_0062AFF0 */
@@ -41,15 +43,15 @@ typedef struct Glob_0062D7C8 {
     u8 bA4[4];
 } Glob_0062D7C8;
 
-extern Glob_0062D7C8 D_001A5990;
-extern u8 D_L39_004998A0[];
+extern Glob_0062D7C8 mp_player_settings_us;
+extern u8 hero_value_decode_table_us[];
 
-extern s32 func_L01_0045D358(s32, s32, void *, void *);
-extern s32 func_L01_0045D3E8(s32, s32, s32, s32, void *);
-extern s32 func_L01_004FB720(void *);
-extern s32 func_L39_005C2098(s32, s32);
-extern s32 func_L39_0061EB48(void *);
-extern s32 func_L39_00627608(void *);
+extern s32 pad_pressed_within(s32, s32, void *, void *);
+extern s32 pad_pressed_together(s32, s32, s32, s32, void *);
+extern s32 hero_flip_window_us(void *);
+extern s32 hero_pad_button_for_mp_us(s32, s32);
+extern s32 hero_held_item_mp(void *);
+extern s32 hero_push_direction_mp(void *);
 
 /* Decides whether the hero's state object should start a buffered action: checks a pad press in a
  * time window, the flip window and state flags, and calls its state-change handler with 0xB or,
@@ -58,20 +60,20 @@ s32 func_L39_0062AFF0(Self_0062D7C8 *s, s32 a1, s32 a2) {
     s32 out;
     s32 window;
 
-    if (func_L01_0045D358(func_L39_005C2098(0x40, s->s2544), a1, &out, s->p2534) == 0) {
+    if (pad_pressed_within(hero_pad_button_for_mp_us(0x40, s->s2544), a1, &out, s->p2534) == 0) {
         return 0;
     }
-    window = func_L01_004FB720(s);
-    if ((s->p2534->w1A0 & func_L39_005C2098(8, s->s2544)) != 0 && window > 0 &&
-        (D_001A5990.bA4[s->s2544] != 2 || s->b3E7 != 3) &&
-        func_L01_0045D3E8(func_L39_005C2098(0x40, s->s2544), 0x1F000, a1 + window, window,
+    window = hero_flip_window_us(s);
+    if ((s->p2534->w1A0 & hero_pad_button_for_mp_us(8, s->s2544)) != 0 && window > 0 &&
+        (mp_player_settings_us.bA4[s->s2544] != 2 || s->b3E7 != 3) &&
+        pad_pressed_together(hero_pad_button_for_mp_us(0x40, s->s2544), 0x1F000, a1 + window, window,
                           s->p2534) != 0) {
         s->vt->fn34(s, 0xB, 1, 0, 1);
         return 1;
     }
     if (s->h3E4 != 0 ||
-        (s->s1310 == 1 && func_L01_0045D358(0x28, 2, 0, s->p2534) != 0 &&
-         func_L39_0061EB48(s) != 10)) {
+        (s->s1310 == 1 && pad_pressed_within(0x28, 2, 0, s->p2534) != 0 &&
+         hero_held_item_mp(s) != 10)) {
         u8 *q = &s->b19E4;
         u32 dec;
         s32 eq;
@@ -92,7 +94,7 @@ s32 func_L39_0062AFF0(Self_0062D7C8 *s, s32 a1, s32 a2) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
             }
             a = buf.w[0] ^ (u32)q;
             b = buf.w[1] ^ a;
@@ -102,8 +104,8 @@ s32 func_L39_0062AFF0(Self_0062D7C8 *s, s32 a1, s32 a2) {
         }
         eq = dec == 0x10;
         if (!eq && 0.9f < s->f2468) {
-            s32 r = func_L39_00627608(s);
-            if (r != 2 && !(D_001A5990.bA4[s->s2544] == 2 && r == 3)) {
+            s32 r = hero_push_direction_mp(s);
+            if (r != 2 && !(mp_player_settings_us.bA4[s->s2544] == 2 && r == 3)) {
                 s->vt->fn34(s, 0xB, 1, 0, 1);
                 return 1;
             }

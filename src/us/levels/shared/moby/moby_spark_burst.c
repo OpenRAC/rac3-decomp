@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_003FF028 (src/levels/shared/L19_003FF028.c) */
 /* localdecomp:start func_L19_003FC550 */
@@ -6,13 +7,13 @@
 
 extern f32 func_0037E250(f32, f32);
 extern void func_003888C8(f32 *, f32 *, void *);
-extern void func_L02_00424E20(void *, f32 *, f32, f32, f32);
+extern void moby_scaled_point_world(void *, f32 *, f32, f32, f32);
 extern u32 func_003894A0(u32, u32, f32);
 extern s32 D_L19_001D677C_003FC550;
-extern void func_L01_0045FEC8(void *, void *, void *, u32, u32, s32, s32, s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern void particle_spawn_three_phase(void *, void *, void *, u32, u32, s32, s32, s32, s32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L19_003FC550(void *ov, void *p1v, void *p2v, void *p3v, void *p4v, s32 cnt, s32 modev) {
+void moby_spark_burst(void *ov, void *p1v, void *p2v, void *p3v, void *p4v, s32 cnt, s32 modev) {
     u8 *o = ov;
     f32 *p1 = p1v;
     f32 *p2 = p2v;
@@ -40,7 +41,7 @@ void func_L19_003FC550(void *ov, void *p1v, void *p2v, void *p3v, void *p4v, s32
         v30[1] = func_0037E250(p1[1], p2[1]);
         v30[2] = func_0037E250(p1[2], p2[2]);
         func_003888C8(v10, v10, o + 0xC0);
-        func_L02_00424E20(o, v30, v30[0], v30[1], v30[2]);
+        moby_scaled_point_world(o, v30, v30[0], v30[1], v30[2]);
         r = func_0037E250(0.5f, 1.5f);
         a = (s32)(r * 10.0f);
         b = (s32)(r * 35.0f);
@@ -70,12 +71,12 @@ void func_L19_003FC550(void *ov, void *p1v, void *p2v, void *p3v, void *p4v, s32
             break;
         }
         if (D_L19_001D677C_003FC550 == 0) {
-            func_L01_0045FEC8(v30, v10, v20, c1, c2, a, b, c, fl);
+            particle_spawn_three_phase(v30, v10, v20, c1, c2, a, b, c, fl);
         } else {
             s32 alpha1 = c1 >> 24;
             s32 alpha2 = c2 >> 24;
             c1 &= 0xFFFFFF;
-            func_L01_0046DCB8(v30, v10, a, c1, 0, alpha1, alpha2, 210000.0f, 0.0f, 0.0013888889f, 0x1003C);
+            particle_spawn_sprite(v30, v10, a, c1, 0, alpha1, alpha2, 210000.0f, 0.0f, 0.0013888889f, 0x1003C);
         }
     }
 }

@@ -1,30 +1,39 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_04.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_04.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l04_001dfd9c.h"
+#include "names/levels/single/d_l04_001dfdd8.h"
+#include "names/levels/single/d_l04_0021c9a0.h"
+#include "names/variants/levels/04_marcadia/render/light_bridge_is_switched_on.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L04_003E51D0 */
-typedef struct { u8 pad_0[0xB0]; u8 progress_flag; } MobyA_003E51D0;
-typedef struct { u8 pad_0[0x70]; s32 trigger_index; } MobyB_003E51D0;
+typedef struct { u8 pad_0[0xB0]; u8 progress_flag; } LightBridgeSwitchMoby;
+typedef struct { u8 pad_0[0x70]; s32 trigger_index; } LightBridgeSwitchPvars;
 
-extern u8 *D_L04_001DFD9C;
+extern u8 *moby_array;
 __asm__(".extern D_L04_001DFD9C, 16");
-extern u8 D_001BBC40[];
-extern s32 D_001D545C_sda;
+extern u8 progress_flags[];
+extern s32 level_current;
 __asm__(".extern D_001D545C_sda, 4");
-extern s32 func_L01_00456250(u8 *);
+extern s32 moby_is_triggered(u8 *);
 
 /* Returns 1 if the moby has been switched on: the level moby numbered in its pvars is triggered,
    or its progress flag for the current level is set. Otherwise returns 0. */
-s32 func_L04_003E51D0(MobyA_003E51D0 *moby, MobyB_003E51D0 *pvars) {
+s32 light_bridge_is_switched_on(LightBridgeSwitchMoby *moby, LightBridgeSwitchPvars *pvars) {
     s32 trigger_index;
 
     trigger_index = pvars->trigger_index;
     if (trigger_index >= 0) {
-        if (func_L01_00456250(D_L04_001DFD9C + (trigger_index << 8)) != 0) {
+        if (moby_is_triggered(moby_array + (trigger_index << 8)) != 0) {
             return 1;
         }
     }
     if (moby->progress_flag != 0xFF) {
-        if ((D_001BBC40[moby->progress_flag + (D_001D545C_sda << 4)] & 0x80) != 0) {
+        if ((progress_flags[moby->progress_flag + (level_current << 4)] & 0x80) != 0) {
             return 1;
         }
     }
@@ -33,10 +42,10 @@ s32 func_L04_003E51D0(MobyA_003E51D0 *moby, MobyB_003E51D0 *pvars) {
 /* localdecomp:end func_L04_003E51D0 */
 
 /* localdecomp:start func_L04_003E5250 */
-typedef struct R_3E5250 { u8 pad_0[0x10]; u8 f10; } R_3E5250;
-typedef struct Q_3E5250 { u8 pad_0[0x10]; s32 f10; u8 pad_14[0x34]; R_3E5250 *f48; } Q_3E5250;
-typedef struct V4_3E5250 { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3E5250;
-typedef struct B_3E5250 {
+typedef struct LightBridgeSequenceView { u8 pad_0[0x10]; u8 f10; } LightBridgeSequenceView;
+typedef struct LightBridgeClassView { u8 pad_0[0x10]; s32 f10; u8 pad_14[0x34]; LightBridgeSequenceView *f48; } LightBridgeClassView;
+typedef struct LightBridgeVec4 { f32 x, y, z, w; } __attribute__((aligned(16))) LightBridgeVec4;
+typedef struct LightBridgeSegmentPvars {
     u8 pad_0[0x30];
     u8 f30[0x40];
     s32 f70;
@@ -47,12 +56,12 @@ typedef struct B_3E5250 {
     s32 f84;
     s32 f88;
     f32 f8C;
-} B_3E5250;
-typedef struct A_3E5250 {
+} LightBridgeSegmentPvars;
+typedef struct LightBridgeSegmentMoby {
     u8 pad_0[0x20];
     u8 f20;
     u8 pad_21[0x3];
-    Q_3E5250 *f24;
+    LightBridgeClassView *f24;
     u8 pad_28[0x1A];
     u8 f42;
     u8 f43;
@@ -61,18 +70,18 @@ typedef struct A_3E5250 {
     u8 pad_4c[0x14];
     u8 f60;
     u8 pad_61[0x7];
-    B_3E5250 *f68;
+    LightBridgeSegmentPvars *f68;
     u8 pad_6c[0x2A];
     u16 f96;
     s32 f98;
     u8 pad_9c[0x54];
-    V4_3E5250 vec;
-} A_3E5250;
-typedef struct G_3E5250 { u8 pad_0[0x35C]; void *f35C; s32 f360; } G_3E5250;
+    LightBridgeVec4 vec;
+} LightBridgeSegmentMoby;
+typedef struct LightBridgeHeroView { u8 pad_0[0x35C]; void *f35C; s32 f360; } LightBridgeHeroView;
 
-extern G_3E5250 D_001A4BE0;
+extern LightBridgeHeroView hero;
 __asm__(".extern D_001A4BE0, 16");
-extern u8 D_L04_001D66B0[8];
+extern u8 zero_vector[8];
 extern f32 D_001DF1BC_sda;
 __asm__(".extern D_001DF1BC_sda, 4");
 extern f32 D_001DF1B8_sda;
@@ -89,52 +98,52 @@ extern f32 D_001DF1D0_sda;
 __asm__(".extern D_001DF1D0_sda, 4");
 extern f32 D_001DF1D4_sda;
 __asm__(".extern D_001DF1D4_sda, 4");
-extern u8 *D_001DFD9C_sda;
+extern u8 *moby_array_sda;
 __asm__(".extern D_001DFD9C_sda, 4");
 
-extern s32 func_L04_003E5788(void *);
-extern s32 func_L04_003E5898(u8 *, s32);
-extern void func_L04_003E5D88(void *);
-extern void func_L04_003E5FB8(u8 *, f32);
-extern f32 func_L04_003E5E78(void *);
-extern void func_L04_003E5940();
-extern s32 func_00382468(s32);
-extern s32 func_00382498(s32, s32);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern f32 func_L01_004395E0(void *);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_L01_00443A18(f32, f32);
-extern s32 func_0038CAD0(void *);
-extern void func_003C4138(f32, f32, void *);
-extern void func_003C4DA8(void *, void *, void *, void *);
-extern void func_L01_00448690(void *, s32, f32, f32);
-extern void func_L01_00404808(void *, void *);
+extern s32 light_bridge_segment_index(void *);
+extern s32 moby_group_all_on_sequence(u8 *, s32);
+extern void light_bridge_chime(void *);
+extern void light_bridge_swing_step(u8 *, f32);
+extern f32 light_bridge_target_angle(void *);
+extern void light_bridge_draw();
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern f32 moby_anim_frame_number(void *);
+extern f32 rand_range(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern s32 timer_tick(void *);
+extern void approach_float(f32, f32, void *);
+extern void moby_record_motion(void *, void *, void *, void *);
+extern void StepAngleTowardTarget(void *, s32, f32, f32);
+extern void draw_callback2_add(void *, void *);
 
 /* Update for one segment of a chain of platforms, probably a light bridge. Once switched on, the
    segments unfold one after another and then stay solid, swaying together and chiming when the
    hero stands on them; if their trigger moby stops being triggered they can fold away again. */
-void func_L04_003E5250(A_3E5250 *moby) {
-    B_3E5250 *pvars;
-    V4_3E5250 old_position;
+void light_bridge_segment_update(LightBridgeSegmentMoby *moby) {
+    LightBridgeSegmentPvars *pvars;
+    LightBridgeVec4 old_position;
     s32 random_value;
     f32 swing;
-    V4_3E5250 *position;
+    LightBridgeVec4 *position;
 
     pvars = moby->f68;
     switch (moby->f20) {
     case 0:
         moby->f98 = 0;
-        pvars->f74 = func_L04_003E5788(moby);
-        random_value = func_00382468(moby->f24->f48->f10);
-        func_003C3A10(moby, 0, random_value, 1);
-        func_L01_004450F0(moby, 1, -1);
+        pvars->f74 = light_bridge_segment_index(moby);
+        random_value = rand_below(moby->f24->f48->f10);
+        moby_anim_blend(moby, 0, random_value, 1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (func_L04_003E51D0((MobyA_003E51D0 *)moby, (MobyB_003E51D0 *)pvars) == 0) break;
-        if (func_L04_003E5898((u8 *)moby, 0) == 0) break;
-        func_L01_004450F0(moby, 2, -1);
+        if (light_bridge_is_switched_on((LightBridgeSwitchMoby *)moby, (LightBridgeSwitchPvars *)pvars) == 0) break;
+        if (moby_group_all_on_sequence((u8 *)moby, 0) == 0) break;
+        moby_set_state(moby, 2, -1);
         break;
     case 2:
         /* Each segment waits 12 frames longer than the one before it. */
@@ -142,86 +151,86 @@ void func_L04_003E5250(A_3E5250 *moby) {
             s32 timer = moby->f96;
             moby->f96 = timer + 1;
             if ((pvars->f74 + 1) * 12 < timer) {
-                if (pvars->f74 == 0) func_003A52A0(1, 4, moby);
+                if (pvars->f74 == 0) moby_play_sound(1, 4, moby);
                 if (moby->f43 == 1) break;
-                func_003C3A10(moby, 1, 0, 4);
+                moby_anim_blend(moby, 1, 0, 4);
                 break;
             }
         }
         if (moby->f42 != 1) break;
         if ((moby->f60 & 2) == 0) break;
-        func_L01_004450F0(moby, 3, -1);
+        moby_set_state(moby, 3, -1);
         if (moby->f43 == 2) break;
-        func_003C3A10(moby, 2, 0, 4);
+        moby_anim_blend(moby, 2, 0, 4);
         break;
     case 3:
         moby->f48 = 0.0f;
-        if (func_L04_003E5898((u8 *)moby, 2) == 0) break;
-        func_L01_004450F0(moby, 4, -1);
+        if (moby_group_all_on_sequence((u8 *)moby, 2) == 0) break;
+        moby_set_state(moby, 4, -1);
         if (pvars->f74 == 0) {
             moby->f48 = D_001DF1BC_sda + 0.01f;
         } else {
-            moby->f48 = func_003824E0(D_001DF1B8_sda, D_001DF1BC_sda);
+            moby->f48 = rand_range(D_001DF1B8_sda, D_001DF1BC_sda);
         }
         break;
     case 4:
         if (moby->f42 != moby->f43) break;
-        if (54.0f < func_L01_004395E0(moby)) {
-            swing = func_L01_00443A18(0.0f, D_001DF1C0_sda) * 0.0174532924f;
+        if (54.0f < moby_anim_frame_number(moby)) {
+            swing = rand_range_signed(0.0f, D_001DF1C0_sda) * 0.0174532924f;
             pvars->f7C = 1.0f;
             pvars->f78 = swing * 0.0200000014f;
-            if (pvars->f70 != -1 && func_L01_00456250(D_L04_001DFD9C + (pvars->f70 << 8)) != 0) {
+            if (pvars->f70 != -1 && moby_is_triggered(moby_array + (pvars->f70 << 8)) != 0) {
                 pvars->f8C = 0.0f;
             } else {
                 pvars->f8C = 1.0f;
             }
-            if (moby->f43 != 3) func_003C3A10(moby, 3, 0, 1);
+            if (moby->f43 != 3) moby_anim_blend(moby, 3, 0, 1);
             moby->f98 = moby->f24->f10;
-            func_L01_004450F0(moby, 5, -1);
-            func_L04_003E5D88(moby);
+            moby_set_state(moby, 5, -1);
+            light_bridge_chime(moby);
         }
         break;
     /* Solid. The first segment of the chain queues the drawing for all of them. */
     case 5:
-        if (pvars->f74 == 0) func_L01_00404808((void *)func_L04_003E5940, moby);
-        if (D_001A4BE0.f35C == moby && D_001A4BE0.f360 != 0) {
+        if (pvars->f74 == 0) draw_callback2_add((void *)light_bridge_draw, moby);
+        if (hero.f35C == moby && hero.f360 != 0) {
             if (pvars->f84 == 0) {
-                func_L04_003E5D88(moby);
+                light_bridge_chime(moby);
                 pvars->f84 = 1;
             }
         } else {
             pvars->f84 = 0;
         }
-        if (func_0038CAD0(&pvars->f80) != 0 && D_001A4BE0.f35C == moby && D_001A4BE0.f360 != 0) {
+        if (timer_tick(&pvars->f80) != 0 && hero.f35C == moby && hero.f360 != 0) {
             pvars->f7C = 1.0f;
-            random_value = func_00382498(D_001DF1C4_sda, D_001DF1C8_sda);
+            random_value = rand_int(D_001DF1C4_sda, D_001DF1C8_sda);
             pvars->f80 = (random_value * 5 + 2) / 6;
         } else {
-            func_003C4138(0.0f, D_001DF1CC_sda * 0.0200000014f, &pvars->f7C);
+            approach_float(0.0f, D_001DF1CC_sda * 0.0200000014f, &pvars->f7C);
         }
         position = &moby->vec;
         old_position = *position;
-        swing = func_L04_003E5E78(moby);
-        func_L04_003E5FB8((u8 *)moby, swing);
-        func_003C4DA8(pvars->f30, D_L04_001D66B0, &old_position, position);
-        if (pvars->f70 != -1 && func_L01_00456250(D_001DFD9C_sda + (pvars->f70 << 8)) == 0) {
-            func_003C4138(1.0f, D_001DF1D4_sda * 0.0200000014f, &pvars->f8C);
-            if (pvars->f88 != 0 && func_L04_003E5898((u8 *)moby, 3) != 0) {
-                func_L01_004450F0(moby, 6, -1);
+        swing = light_bridge_target_angle(moby);
+        light_bridge_swing_step((u8 *)moby, swing);
+        moby_record_motion(pvars->f30, zero_vector, &old_position, position);
+        if (pvars->f70 != -1 && moby_is_triggered(moby_array_sda + (pvars->f70 << 8)) == 0) {
+            approach_float(1.0f, D_001DF1D4_sda * 0.0200000014f, &pvars->f8C);
+            if (pvars->f88 != 0 && moby_group_all_on_sequence((u8 *)moby, 3) != 0) {
+                moby_set_state(moby, 6, -1);
                 moby->f98 = 0;
             }
         } else {
-            func_003C4138(0.0f, D_001DF1D0_sda * 0.0200000014f, &pvars->f8C);
+            approach_float(0.0f, D_001DF1D0_sda * 0.0200000014f, &pvars->f8C);
         }
         break;
     case 6:
-        func_L01_00448690(&moby->vec, 0, 0.0f, 0.0209439527f);
+        StepAngleTowardTarget(&moby->vec, 0, 0.0f, 0.0209439527f);
         if (moby->f43 == 3) {
             s32 timer = moby->f96++;
-            if (pvars->f74 * 12 < timer) func_003C3A10(moby, 4, 0, 4);
+            if (pvars->f74 * 12 < timer) moby_anim_blend(moby, 4, 0, 4);
         } else if (moby->f42 == 4 && (moby->f60 & 2) != 0) {
-            func_L01_004450F0(moby, 1, -1);
-            if (moby->f43 != 0) func_003C3A10(moby, 0, 0, 4);
+            moby_set_state(moby, 1, -1);
+            if (moby->f43 != 0) moby_anim_blend(moby, 0, 0, 4);
         }
         break;
     }
@@ -229,30 +238,30 @@ void func_L04_003E5250(A_3E5250 *moby) {
 /* localdecomp:end func_L04_003E5250 */
 
 /* localdecomp:start func_L04_003E5788 */
-extern u16 *D_L04_0021C9A0[];
-extern u8 *D_L04_001DFD9C;
+extern u16 *moby_group_table[];
+extern u8 *moby_array;
 __asm__(".extern D_L04_001DFD9C, 16");
-extern s32 D_L04_001DFDD8;
-extern void func_003C5060(u8 *, void *, void *, void *);
+extern s32 moby_group_last_index;
+extern void vec_to_moby_space(u8 *, void *, void *, void *);
 
 /* Returns how many other mobys of the moby's group lie on the negative side of its own x axis,
    which gives its place in the chain. */
-s32 func_L04_003E5788(void *moby) {
+s32 light_bridge_segment_index(void *moby) {
     u8 *moby_bytes = moby;
     u16 *member;
     u8 *other;
     s32 count = 0;
     vu0_v4 offset;
-    for (member = D_L04_0021C9A0[moby_bytes[0x21]];
-         moby_bytes[0x21] != 0xFF && moby_bytes[0x21] <= D_L04_001DFDD8 && member != 0 &&
-         ((s16)member[-1] >= 0 || member == D_L04_0021C9A0[moby_bytes[0x21]]);
+    for (member = moby_group_table[moby_bytes[0x21]];
+         moby_bytes[0x21] != 0xFF && moby_bytes[0x21] <= moby_group_last_index && member != 0 &&
+         ((s16)member[-1] >= 0 || member == moby_group_table[moby_bytes[0x21]]);
          member++) {
-        other = D_L04_001DFD9C + ((*member & 0x7FFF) << 8);
+        other = moby_array + ((*member & 0x7FFF) << 8);
         if (other == 0)
             return count;
         if (other != moby_bytes) {
             vec_sub_ab(&offset, other + 0x10, moby_bytes + 0x10);
-            func_003C5060(moby_bytes, &offset, &offset, 0);
+            vec_to_moby_space(moby_bytes, &offset, &offset, 0);
             if (offset.x < 0.0f)
                 count++;
         }
@@ -262,20 +271,20 @@ s32 func_L04_003E5788(void *moby) {
 /* localdecomp:end func_L04_003E5788 */
 
 /* localdecomp:start func_L04_003E5898 */
-extern u16 *D_L04_0021C9A0[];
-extern u8 *D_L04_001DFD9C;
+extern u16 *moby_group_table[];
+extern u8 *moby_array;
 __asm__(".extern D_L04_001DFD9C, 16");
-extern s32 D_L04_001DFDD8;
+extern s32 moby_group_last_index;
 
 /* Returns 1 if every moby of the moby's group is on the animation sequence given (the byte at
    +0x43), and 0 as soon as one is not. */
-s32 func_L04_003E5898(u8 *moby, s32 sequence) {
+s32 moby_group_all_on_sequence(u8 *moby, s32 sequence) {
     u16 *member;
     u8 *other;
-    member = D_L04_0021C9A0[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= D_L04_001DFDD8 && member != 0 &&
-           ((s16)member[-1] >= 0 || member == D_L04_0021C9A0[moby[0x21]])) {
-        other = D_L04_001DFD9C + ((*member & 0x7FFF) << 8);
+    member = moby_group_table[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= moby_group_last_index && member != 0 &&
+           ((s16)member[-1] >= 0 || member == moby_group_table[moby[0x21]])) {
+        other = moby_array + ((*member & 0x7FFF) << 8);
         if (other == 0) break;
         member++;
         if (other[0x43] != sequence) return 0;
@@ -286,18 +295,18 @@ s32 func_L04_003E5898(u8 *moby, s32 sequence) {
 
 /* localdecomp:start func_L04_003E5940 */
 typedef int u128_t_3E5940 __attribute__((mode(TI)));
-typedef struct { f32 x, y; } UV_3E5940;
+typedef struct { f32 x, y; } LightBridgeUvOffset;
 typedef struct {
     vu0_v4 corners[4];
     s32 colors[4];
     f32 uv[4][2];
     long gif[4];
-} Q_3E5940;
-extern u16 *D_L04_0021C9A0[];
-extern u8 *D_L04_001DFD9C;
+} LightBridgeQuadPacket;
+extern u16 *moby_group_table[];
+extern u8 *moby_array;
 __asm__(".extern D_L04_001DFD9C, 16");
-extern s32 D_L04_001DFDD8;
-extern u8 D_L04_001E2680[];
+extern s32 moby_group_last_index;
+extern u8 view_position[];
 __asm__(".extern D_L04_001DF1D8, 4");
 __asm__(".extern D_L04_001DF1DC, 4");
 __asm__(".extern D_L04_001DF1E0, 4");
@@ -309,42 +318,42 @@ __asm__(".extern D_L04_001DF208, 4");
 __asm__(".extern D_L04_001DF20C, 4");
 __asm__(".extern D_L04_001DF210, 4");
 __asm__(".extern D_L04_001DF230, 4");
-extern s32 D_L04_001DF1D8;
-extern s32 D_L04_001DF1DC;
-extern f32 D_L04_001DF1E0;
-extern s32 D_L04_001DF1E8;
+extern s32 light_bridge_quad_texture;
+extern s32 light_bridge_beam_texture;
+extern f32 light_bridge_beam_width;
+extern s32 light_bridge_face_color;
 __asm__(".extern D_L04_001DF1EC, 16");
-extern s32 D_L04_001DF1EC;
-extern s32 D_L04_001DF1F0;
+extern s32 light_bridge_face_flash_color;
+extern s32 light_bridge_edge_color;
 __asm__(".extern D_L04_001DF1F4, 16");
-extern s32 D_L04_001DF1F4;
-extern s32 D_L04_001DF1F8;
+extern s32 light_bridge_edge_flash_color;
+extern s32 light_bridge_off_face_color;
 __asm__(".extern D_L04_001DF1FC, 16");
-extern s32 D_L04_001DF1FC;
-extern s32 D_L04_001DF200;
+extern s32 light_bridge_off_face_flash_color;
+extern s32 light_bridge_off_edge_color;
 __asm__(".extern D_L04_001DF204, 16");
-extern s32 D_L04_001DF204;
-extern s32 D_L04_001DF208;
-extern s32 D_L04_001DF20C;
-extern f32 D_L04_001DF210[8] __attribute__((section(".sdata")));
-extern f32 D_L04_001DF214[] __attribute__((section(".sdata")));
-extern vu0_v4 D_L04_001DF230[4] __attribute__((section(".sdata")));
-extern long func_00389598(s32);
-extern void func_0038D570(void *, void *);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern void func_0038D028(void *, void *, void *);
-extern void func_L01_0040A8C0(void *, void *, s32, s32, u32, u32, u32, u32, f32, f32, f32);
-extern void func_003D2DA0(void *, void *, s32);
-extern void func_0038CE20(f32 *, void *, f32);
+extern s32 light_bridge_off_edge_flash_color;
+extern s32 light_bridge_alpha_blend_b;
+extern s32 light_bridge_alpha_blend_d;
+extern f32 light_bridge_quad_uvs[8] __attribute__((section(".sdata")));
+extern f32 light_bridge_quad_uvs_v[] __attribute__((section(".sdata")));
+extern vu0_v4 light_bridge_quad_corners[4] __attribute__((section(".sdata")));
+extern long fx_tex0(s32);
+extern void mat4_from_mat3(void *, void *);
+extern s32 colour_lerp(s32, s32, f32);
+extern void vec4_transform(void *, void *, void *);
+extern void fx_beam(void *, void *, s32, s32, u32, u32, u32, u32, f32, f32, f32);
+extern void fx_quad_draw(void *, void *, s32);
+extern void vec_scale(f32 *, void *, f32);
 
 /* Draw callback for the whole chain. For every segment whose previous animation sequence is 3 it
    draws a textured quad and four beams along its edges, then the same mirrored across the
    segment's y axis. The colors brighten with the flash value and shift when the chain is
    switching off. */
-void func_L04_003E5940(u8 *moby) {
-    Q_3E5940 quad;
+void light_bridge_draw(u8 *moby) {
+    LightBridgeQuadPacket quad;
     vu0_v4 matrix[4];
-    UV_3E5940 uv_offset;
+    LightBridgeUvOffset uv_offset;
     u16 *member;
     u8 *segment;
     u8 *pvars;
@@ -358,37 +367,37 @@ void func_L04_003E5940(u8 *moby) {
     s32 off_face_color;
     s32 off_edge_color;
 
-    quad.gif[1] = func_00389598(D_L04_001DF1D8);
-    view = D_L04_001E2680;
+    quad.gif[1] = fx_tex0(light_bridge_quad_texture);
+    view = view_position;
     quad.gif[2] = 0xFF9000000260L;
     quad.gif[0] = 0;
-    quad.gif[3] = ((long)D_L04_001DF208 << 2) | ((long)D_L04_001DF20C << 6) | 0x8000000000L;
-    uv_offset = (UV_3E5940){ *(f32 *)(view + 0x154) / 3.14159f, *(f32 *)(view + 0x158) / 3.14159f };
+    quad.gif[3] = ((long)light_bridge_alpha_blend_b << 2) | ((long)light_bridge_alpha_blend_d << 6) | 0x8000000000L;
+    uv_offset = (LightBridgeUvOffset){ *(f32 *)(view + 0x154) / 3.14159f, *(f32 *)(view + 0x158) / 3.14159f };
     for (i = 0; i < 4; i++) {
-        *(u128_t_3E5940 *)&quad.corners[i] = *(u128_t_3E5940 *)&D_L04_001DF230[i];
-        quad.uv[i][0] = D_L04_001DF210[i * 2] + uv_offset.x;
-        quad.uv[i][1] = D_L04_001DF214[i * 2] + uv_offset.y;
+        *(u128_t_3E5940 *)&quad.corners[i] = *(u128_t_3E5940 *)&light_bridge_quad_corners[i];
+        quad.uv[i][0] = light_bridge_quad_uvs[i * 2] + uv_offset.x;
+        quad.uv[i][1] = light_bridge_quad_uvs_v[i * 2] + uv_offset.y;
     }
-    for (member = D_L04_0021C9A0[moby[0x21]];
-         moby[0x21] != 0xFF && moby[0x21] <= D_L04_001DFDD8 && member != 0 &&
-         ((s16)member[-1] >= 0 || member == D_L04_0021C9A0[moby[0x21]]);
+    for (member = moby_group_table[moby[0x21]];
+         moby[0x21] != 0xFF && moby[0x21] <= moby_group_last_index && member != 0 &&
+         ((s16)member[-1] >= 0 || member == moby_group_table[moby[0x21]]);
          member++) {
-        segment = D_L04_001DFD9C + ((*member & 0x7FFF) << 8);
+        segment = moby_array + ((*member & 0x7FFF) << 8);
         if (segment == 0)
             return;
         if (segment[0x42] != 3)
             continue;
-        func_0038D570(matrix, segment + 0xC0);
+        mat4_from_mat3(matrix, segment + 0xC0);
         *(u128_t_3E5940 *)&matrix[3] = *(u128_t_3E5940 *)(segment + 0x10);
         matrix[3].w = 1.0f;
         pvars = *(u8 **)(segment + 0x68);
-        face_color = func_0038DBD8(D_L04_001DF1E8, D_L04_001DF1EC, *(f32 *)(pvars + 0x7C));
-        edge_color = func_0038DBD8(D_L04_001DF1F0, D_L04_001DF1F4, *(f32 *)(pvars + 0x7C));
+        face_color = colour_lerp(light_bridge_face_color, light_bridge_face_flash_color, *(f32 *)(pvars + 0x7C));
+        edge_color = colour_lerp(light_bridge_edge_color, light_bridge_edge_flash_color, *(f32 *)(pvars + 0x7C));
         if (*(f32 *)(pvars + 0x8C) != 0.0f) {
-            off_face_color = func_0038DBD8(D_L04_001DF1F8, D_L04_001DF1FC, *(f32 *)(pvars + 0x7C));
-            off_edge_color = func_0038DBD8(D_L04_001DF200, D_L04_001DF204, *(f32 *)(pvars + 0x7C));
-            face_color = func_0038DBD8(face_color, off_face_color, *(f32 *)(pvars + 0x8C));
-            edge_color = func_0038DBD8(edge_color, off_edge_color, *(f32 *)(pvars + 0x8C));
+            off_face_color = colour_lerp(light_bridge_off_face_color, light_bridge_off_face_flash_color, *(f32 *)(pvars + 0x7C));
+            off_edge_color = colour_lerp(light_bridge_off_edge_color, light_bridge_off_edge_flash_color, *(f32 *)(pvars + 0x7C));
+            face_color = colour_lerp(face_color, off_face_color, *(f32 *)(pvars + 0x8C));
+            edge_color = colour_lerp(edge_color, off_edge_color, *(f32 *)(pvars + 0x8C));
         }
         for (j = 0; j < 4; j++)
             quad.colors[j] = face_color;
@@ -410,40 +419,40 @@ void func_L04_003E5940(u8 *moby) {
                     next_corner = 2;
                     break;
                 }
-                func_0038D028(&edge_start, &quad.corners[k], matrix);
-                func_0038D028(&edge_end, &quad.corners[next_corner], matrix);
-                func_L01_0040A8C0(&edge_start, &edge_end, D_L04_001DF1DC, 1, edge_color, edge_color, edge_color, edge_color, D_L04_001DF1E0, 1.0f, 0.0f);
+                vec4_transform(&edge_start, &quad.corners[k], matrix);
+                vec4_transform(&edge_end, &quad.corners[next_corner], matrix);
+                fx_beam(&edge_start, &edge_end, light_bridge_beam_texture, 1, edge_color, edge_color, edge_color, edge_color, light_bridge_beam_width, 1.0f, 0.0f);
             }
-            func_003D2DA0(&quad, matrix, 1);
-            func_0038CE20(&matrix[1].x, &matrix[1], -1.0f);
+            fx_quad_draw(&quad, matrix, 1);
+            vec_scale(&matrix[1].x, &matrix[1], -1.0f);
         }
     }
 }
 /* localdecomp:end func_L04_003E5940 */
 
 /* localdecomp:start func_L04_003E5D88 */
-typedef struct { f32 f[6]; } V_003E5D88;
+typedef struct { f32 f[6]; } LightBridgeChimePitches;
 
-extern u8 D_L04_001DF278[];
+extern u8 light_bridge_chime_pitches[];
 extern s32 D_001DF270_sda;
 __asm__(".extern D_001DF270_sda, 4");
-extern s32 func_00382468(s32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern s32 func_L04_004BA9F8(s32, s32);
+extern s32 rand_below(s32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern s32 sound_set_pitch(s32, s32);
 
 /* Plays the segment's sound 0 at one of six pitches picked at random, never the same one twice
    in a row; the pitch is halved in scale while the switched-off blend is non-zero. */
-void func_L04_003E5D88(void *moby) {
+void light_bridge_chime(void *moby) {
     u8 *pvars;
-    V_003E5D88 pitches;
+    LightBridgeChimePitches pitches;
     s32 pitch_index;
     s32 sound_slot;
     f32 pitch_scale;
     f32 off_blend;
 
     pvars = *(u8 **)((u8 *)moby + 0x68);
-    pitches = *(V_003E5D88 *)D_L04_001DF278;
-    pitch_index = func_00382468(5);
+    pitches = *(LightBridgeChimePitches *)light_bridge_chime_pitches;
+    pitch_index = rand_below(5);
     pitch_scale = 1024.0f;
     off_blend = *(f32 *)(pvars + 0x8C);
     if (pitch_index == D_001DF270_sda) {
@@ -454,27 +463,27 @@ void func_L04_003E5D88(void *moby) {
         pitch_scale = 512.0f;
     }
 
-    sound_slot = func_003A52A0(0, 0, moby);
+    sound_slot = moby_play_sound(0, 0, moby);
     if (sound_slot != -1) {
-        func_L04_004BA9F8(sound_slot, (s32)(pitch_scale * pitches.f[pitch_index]));
+        sound_set_pitch(sound_slot, (s32)(pitch_scale * pitches.f[pitch_index]));
     }
 }
 /* localdecomp:end func_L04_003E5D88 */
 
 /* localdecomp:start func_L04_003E5E78 */
-extern u16 *D_L04_0021C9A0[];
-extern u8 *D_L04_001DFD9C;
+extern u16 *moby_group_table[];
+extern u8 *moby_array;
 __asm__(".extern D_L04_001DFD9C, 16");
-extern s32 D_L04_001DFDD8;
-extern G_3E5250 D_001A4BE0;
+extern s32 moby_group_last_index;
+extern LightBridgeHeroView hero;
 __asm__(".extern D_L04_001DF290, 4");
-extern f32 D_L04_001DF290;
-extern void func_003C5060(u8 *, void *, void *, void *);
+extern f32 light_bridge_hero_lean_gain;
+extern void vec_to_moby_space(u8 *, void *, void *, void *);
 
 /* Returns the angle this segment should lean to: the average of the x angles of the segments
    before and after it (0 for a missing one), plus, while the hero stands on this segment, an
    amount proportional to how far to the side he is. */
-f32 func_L04_003E5E78(void *moby) {
+f32 light_bridge_target_angle(void *moby) {
     u8 *moby_bytes = moby;
     u8 *pvars = *(u8 **)(moby_bytes + 0x68);
     u16 *member;
@@ -484,11 +493,11 @@ f32 func_L04_003E5E78(void *moby) {
     f32 target_angle;
     vu0_v4 hero_offset;
 
-    for (member = D_L04_0021C9A0[moby_bytes[0x21]];
-         moby_bytes[0x21] != 0xFF && moby_bytes[0x21] <= D_L04_001DFDD8 && member != 0 &&
-         ((s16)member[-1] >= 0 || member == D_L04_0021C9A0[moby_bytes[0x21]]);
+    for (member = moby_group_table[moby_bytes[0x21]];
+         moby_bytes[0x21] != 0xFF && moby_bytes[0x21] <= moby_group_last_index && member != 0 &&
+         ((s16)member[-1] >= 0 || member == moby_group_table[moby_bytes[0x21]]);
          member++) {
-        other = D_L04_001DFD9C + ((*member & 0x7FFF) << 8);
+        other = moby_array + ((*member & 0x7FFF) << 8);
         if (other == 0)
             break;
         if (*(s32 *)(*(u8 **)(other + 0x68) + 0x74) == *(s32 *)(pvars + 0x74) - 1) {
@@ -498,20 +507,20 @@ f32 func_L04_003E5E78(void *moby) {
         }
     }
     target_angle = (prev_angle + next_angle) * 0.5f;
-    if (D_001A4BE0.f360 != 0) {
-        if (D_001A4BE0.f35C != moby_bytes)
+    if (hero.f360 != 0) {
+        if (hero.f35C != moby_bytes)
             return target_angle;
-        vec_sub_ba(&hero_offset, (u8 *)&D_001A4BE0 + 0x80, moby_bytes + 0x10);
-        func_003C5060(moby_bytes, &hero_offset, &hero_offset, 0);
-        target_angle += hero_offset.y * D_L04_001DF290;
+        vec_sub_ba(&hero_offset, (u8 *)&hero + 0x80, moby_bytes + 0x10);
+        vec_to_moby_space(moby_bytes, &hero_offset, &hero_offset, 0);
+        target_angle += hero_offset.y * light_bridge_hero_lean_gain;
     }
     return target_angle;
 }
 /* localdecomp:end func_L04_003E5E78 */
 
 /* localdecomp:start func_L04_003E5FB8 */
-extern f32 func_0038DB00(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 angle_add(f32, f32);
 extern f32 D_001DF294_sda;
 __asm__(".extern D_001DF294_sda, 4");
 extern f32 D_001DF298_sda;
@@ -519,15 +528,15 @@ __asm__(".extern D_001DF298_sda, 4");
 
 /* Advances the segment's swing by one frame: a damped spring turns its x angle towards the
    target angle. */
-void func_L04_003E5FB8(u8 *moby, f32 target_angle) {
+void light_bridge_swing_step(u8 *moby, f32 target_angle) {
     u8 *pvars;
     f32 angle_error;
     f32 swing_speed;
 
     pvars = *(u8 **)(moby + 0x68);
-    angle_error = func_0038DB00(target_angle, *(f32 *)(moby + 0xF0));
+    angle_error = angle_sub(target_angle, *(f32 *)(moby + 0xF0));
     swing_speed = *(f32 *)(pvars + 0x78);
     *(f32 *)(pvars + 0x78) = swing_speed + (angle_error * D_001DF294_sda + swing_speed * D_001DF298_sda);
-    *(f32 *)(moby + 0xF0) = func_0038DAB8(*(f32 *)(moby + 0xF0), *(f32 *)(pvars + 0x78));
+    *(f32 *)(moby + 0xF0) = angle_add(*(f32 *)(moby + 0xF0), *(f32 *)(pvars + 0x78));
 }
 /* localdecomp:end func_L04_003E5FB8 */

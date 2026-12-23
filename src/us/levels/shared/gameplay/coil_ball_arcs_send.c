@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L01_0030C878 (src/levels/shared/L01_003068B8.c): the arc's kind is 20, not 17 */
@@ -9,18 +11,18 @@ typedef struct {
  s32 kind;
  u8 *owner,*attachment;
  s32 timer,duration,finished;
-} Arc_0030C5D8;
-extern u8 *D_L01_001E17A4;
+} CoilArc;
+extern u8 *coil_arcs_us;
 extern f32 func_0037E250(f32,f32);
-extern f32 func_L01_00440918(f32,f32);
+extern f32 rand_range_signed(f32,f32);
 extern u8 *func_0037E0B8(u8 *);
-extern void func_L01_0044E010(u8 *,f32 *,s32);
+extern void moby_gravity_up(u8 *,f32 *,s32);
 extern void func_003886E8(f32 *,f32 *,f32);
-void func_L01_0030C5D8(u8 *m, u8 *attachment, s32 life) {
+void coil_ball_arcs_send_us(u8 *m, u8 *attachment, s32 life) {
  vu0_v4 offset;
- Arc_0030C5D8 *base=(Arc_0030C5D8 *)D_L01_001E17A4;
+ CoilArc *base=(CoilArc *)coil_arcs_us;
  u8 *vars=*(u8 **)(m+0x68);
- Arc_0030C5D8 *p;
+ CoilArc *p;
  u8 *obj;
  s32 i;
  for(i=0;i<12;i++) {
@@ -35,12 +37,12 @@ void func_L01_0030C5D8(u8 *m, u8 *attachment, s32 life) {
   p->angle2[0]=func_0037E250(-3.141592741f,3.141592741f);
   p->angle2[1]=func_0037E250(-3.141592741f,3.141592741f);
   p->angle2[2]=func_0037E250(-3.141592741f,3.141592741f);
-  p->rate[0]=func_L01_00440918(0.001f,0.05f);
-  p->rate[1]=func_L01_00440918(0.001f,0.05f);
-  p->rate[2]=func_L01_00440918(0.001f,0.05f);
-  p->rate2[0]=func_L01_00440918(0.001f,0.05f);
-  p->rate2[1]=func_L01_00440918(0.001f,0.05f);
-  p->rate2[2]=func_L01_00440918(0.001f,0.05f);
+  p->rate[0]=rand_range_signed(0.001f,0.05f);
+  p->rate[1]=rand_range_signed(0.001f,0.05f);
+  p->rate[2]=rand_range_signed(0.001f,0.05f);
+  p->rate2[0]=rand_range_signed(0.001f,0.05f);
+  p->rate2[1]=rand_range_signed(0.001f,0.05f);
+  p->rate2[2]=rand_range_signed(0.001f,0.05f);
   p->size[0]=func_0037E250(3.25f,6.75f);
   p->size[1]=func_0037E250(3.25f,6.75f);
   p->size[2]=func_0037E250(3.25f,6.75f);
@@ -56,7 +58,7 @@ void func_L01_0030C5D8(u8 *m, u8 *attachment, s32 life) {
   p->kind=20;
   obj=func_0037E0B8(attachment);
   if(obj) {
-   func_L01_0044E010(attachment,(f32 *)&offset,1);
+   moby_gravity_up(attachment,(f32 *)&offset,1);
    func_003886E8((f32 *)&offset,(f32 *)&offset,*(f32 *)(obj+0x10));
    vec_add_ba(&p->attached,&offset,attachment+0x10);
   } else {

@@ -1,4 +1,7 @@
-/* Regional counterpart using the same source pattern as func_L19_003C22F8. */
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
+/* Regional counterpart using the same source pattern as `impact_burst_spawn_alt_us`. */
 #include "common.h"
 
 /* NTSC-U counterpart of func_L19_003C41F0 (src/levels/19_thran_asteroid_belt/L19_003C41F0.c) */
@@ -15,19 +18,19 @@ __asm__(".extern D_L01_001DF0CC, 4");
 __asm__(".extern D_L01_001DF0D0, 4");
 __asm__(".extern D_L01_001DF0D4, 4");
 __asm__(".extern D_L01_001DF0D8, 4");
-extern s32 D_L01_001DF0B8;
-extern s32 D_L01_001DF0BC;
-extern f32 D_L01_001DF0C0;
-extern f32 D_L01_001DF0C4;
-extern f32 D_L01_001DF0C8;
-extern f32 D_L01_001DF0CC;
-extern f32 D_L01_001DF0D0;
-extern f32 D_L01_001DF0D4;
-extern f32 D_L01_001DF0D8;
+extern s32 bolt_shot_impact_color_us;
+extern s32 bolt_shot_impact_glow_color_us;
+extern f32 bolt_shot_impact_speed_min_us;
+extern f32 bolt_shot_impact_speed_max_us;
+extern f32 bolt_shot_impact_rise_min_us;
+extern f32 bolt_shot_impact_rise_max_us;
+extern f32 bolt_shot_impact_gravity_us;
+extern f32 bolt_shot_impact_size_min_us;
+extern f32 bolt_shot_impact_size_max_us;
 extern V4_3C41F0 D_L01_001E2A40_003CB998;
-extern V4_3C41F0 D_001A4EC0;
-extern u8 *D_L01_00221118[];
-extern f32 func_L01_00440918(f32, f32);
+extern V4_3C41F0 hero_gravity_down_us;
+extern u8 *particle_type_textures_us[];
+extern f32 rand_range_signed(f32, f32);
 extern s32 func_0037E1D8(s32);
 extern f32 func_0037E250(f32, f32);
 extern void func_00389158(void *, f32, void *, void *);
@@ -36,14 +39,14 @@ extern void func_003886E8(void *, void *, f32);
 extern f32 func_0037E2A8(void);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_00467DA8(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
+extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
-extern u8 *func_L01_004633E8(void *, f32, f32, f32, f32, s32, void *, u32, s32);
-extern u8 *func_L01_0046D1D0(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
+extern u8 *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern u8 *particle_spawn_glow_us(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
 
 /* Spawns an effect at pos: n1 sparkles that fan out toward a target point with random spin, and n2
  * smoke puffs with random size and drift. */
-void func_L01_003CB998(void *p, s32 n2, s32 n1, s32 flag, u8 *obj) {
+void bolt_shot_impact_effect_us(void *p, s32 n2, s32 n1, s32 flag, u8 *obj) {
     V4_3C41F0 *pos = p;
     V4_3C41F0 axis;
     V4_3C41F0 vel;
@@ -70,28 +73,28 @@ void func_L01_003CB998(void *p, s32 n2, s32 n1, s32 flag, u8 *obj) {
     for (i = 0; i < n1; i++) {
         {
             a = *pos;
-            a.x += func_L01_00440918(0.0f, 0.05f);
-            a.y += func_L01_00440918(0.0f, 0.05f);
-            a.z += func_L01_00440918(0.0f, 0.05f);
+            a.x += rand_range_signed(0.0f, 0.05f);
+            a.y += rand_range_signed(0.0f, 0.05f);
+            a.z += rand_range_signed(0.0f, 0.05f);
             spin = func_0037E1D8(2);
             if (spin == 0)
                 spin--;
             func_00389158(&vel, func_0037E250(-1.0471976f, 1.0471976f), &dir, &axis);
-            func_00388830(&vel, &vel, func_0037E250(D_L01_001DF0C0, D_L01_001DF0C4) * 0.0166666675f);
-            vel.z = func_0037E250(D_L01_001DF0C8, D_L01_001DF0CC) * 0.0166666675f;
-            func_L01_00467DA8((u8 *)&a, 0x3C, func_0037E250(D_L01_001DF0D4, D_L01_001DF0D8), D_L01_001DF0D8,
-                              D_L01_001DF0B8, 0, spin, &vel, D_L01_001DF0D0, 0);
+            func_00388830(&vel, &vel, func_0037E250(bolt_shot_impact_speed_min_us, bolt_shot_impact_speed_max_us) * 0.0166666675f);
+            vel.z = func_0037E250(bolt_shot_impact_rise_min_us, bolt_shot_impact_rise_max_us) * 0.0166666675f;
+            particle_spawn_sparkle((u8 *)&a, 0x3C, func_0037E250(bolt_shot_impact_size_min_us, bolt_shot_impact_size_max_us), bolt_shot_impact_size_max_us,
+                              bolt_shot_impact_color_us, 0, spin, &vel, bolt_shot_impact_gravity_us, 0);
         }
     }
     for (j = 0; j < n2; j++) {
         {
-            func_003886E8(&a, &D_001A4EC0, -(func_0037E250(0.1f, 1.5f) * 0.0166666675f));
-            k = (s32)func_L01_00440918(1.0f, 2.0f);
+            func_003886E8(&a, &hero_gravity_down_us, -(func_0037E250(0.1f, 1.5f) * 0.0166666675f));
+            k = (s32)rand_range_signed(1.0f, 2.0f);
             sz = func_0037E250(0.15f, 0.35f) * 210000.0f;
-            c.x = pos->x + func_L01_00440918(0.0f, 0.1f);
-            c.y = pos->y + func_L01_00440918(0.0f, 0.1f);
-            c.z = pos->z + func_L01_00440918(0.0f, 0.1f);
-            r = func_L01_004633E8(&c, 0.0f, 1.0f, 1.01f, sz, k, &a, 0x7F202020, 0);
+            c.x = pos->x + rand_range_signed(0.0f, 0.1f);
+            c.y = pos->y + rand_range_signed(0.0f, 0.1f);
+            c.z = pos->z + rand_range_signed(0.0f, 0.1f);
+            r = particle_spawn_smoke_us(&c, 0.0f, 1.0f, 1.01f, sz, k, &a, 0x7F202020, 0);
             if (r != 0) {
                 *(s16 *)(r + 0xA) = 0x5A;
                 t = r + 0x20;
@@ -113,15 +116,15 @@ void func_L01_003CB998(void *p, s32 n2, s32 n1, s32 flag, u8 *obj) {
         func_00388830(&c, &c, 0.3f);
         vec_add_ba(pos, pos, &c);
         sz = func_0037E250(20000.0f, 75000.0f);
-        d.x = pos->x + func_L01_00440918(0.0f, 0.02f);
-        d.y = pos->y + func_L01_00440918(0.0f, 0.02f);
-        d.z = pos->z + func_L01_00440918(0.01f, 0.05f);
+        d.x = pos->x + rand_range_signed(0.0f, 0.02f);
+        d.y = pos->y + rand_range_signed(0.0f, 0.02f);
+        d.z = pos->z + rand_range_signed(0.01f, 0.05f);
         if (flag)
-            q = func_L01_0046D1D0(&d, &a, D_L01_001DF0B8, D_L01_001DF0BC, sz, 0.1f, func_0037E208(10, 20), 1, 1, -1, one);
+            q = particle_spawn_glow_us(&d, &a, bolt_shot_impact_color_us, bolt_shot_impact_glow_color_us, sz, 0.1f, func_0037E208(10, 20), 1, 1, -1, one);
         else
-            q = func_L01_0046D1D0(&d, &a, D_L01_001DF0B8, D_L01_001DF0BC, sz, 0.1f, func_0037E208(25, 60), 1, 1, -1, one);
+            q = particle_spawn_glow_us(&d, &a, bolt_shot_impact_color_us, bolt_shot_impact_glow_color_us, sz, 0.1f, func_0037E208(25, 60), 1, 1, -1, one);
         if (q != 0)
-            q[2] = D_L01_00221118[0x16C / 4][1];
+            q[2] = particle_type_textures_us[0x16C / 4][1];
     }
 }
 /* localdecomp:end func_L01_003CB998 */

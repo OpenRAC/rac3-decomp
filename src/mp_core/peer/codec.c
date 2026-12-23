@@ -15,7 +15,7 @@ typedef struct {
     u16 size;
     u16 source;
     u16 sequence;
-} PeerHeader_178228;
+} PeerProbeHeader;
 
 extern u32 peer_next_packet_sequence(u32 *state);
 extern s32 peer_send_packet(PeerState *, u32, const void *, const void *, u32);
@@ -23,7 +23,7 @@ extern s32 peer_send_packet(PeerState *, u32, const void *, const void *, u32);
 /* localdecomp:start peer_probe_route */
 /* peer_probe_route: Send id the current channel of peer as a two-byte discovery message. */
 void peer_probe_route(PeerState *peer, u32 id) {
-    PeerHeader_178228 header;
+    PeerProbeHeader header;
     u16 current;
 
     current = peer->current;
@@ -42,7 +42,7 @@ typedef struct {
     void (*release)(void *);
     s32 (*encode)(void *, void *, s32);
     s32 (*decode)(void *, void *, s32, s32);
-} PeerCodecOps_178298;
+} PeerCodecOps;
 
 typedef struct {
     s32 type;
@@ -60,7 +60,7 @@ typedef struct {
     u8 pad30[8];
     void *base;
     void *context;
-} PeerCodec_178298;
+} PeerCodec;
 
 extern s32 dme_heap_calloc(void *out, unsigned long size);
 extern u32 peer_next_raw_handle(void);
@@ -69,14 +69,14 @@ extern void peer_release_raw(void);
 extern void peer_reset_raw(void);
 extern s32 peer_encode_raw_stub(void);
 extern s32 peer_decode_raw_stub(void);
-extern PeerCodecOps_178298 *dme_stream_type_22_api;
-extern PeerCodecOps_178298 *dme_stream_type_24_api;
-extern PeerCodecOps_178298 *dme_stream_type_23_api;
+extern PeerCodecOps *dme_stream_type_22_api;
+extern PeerCodecOps *dme_stream_type_24_api;
+extern PeerCodecOps *dme_stream_type_23_api;
 
 /* peer_create_codec: Allocate a codec for type in encode or decode mode and attach base for
  * statistics. Return null for an unsupported mode or failed setup. */
 void *peer_create_codec(void *base, s32 type, s32 mode) {
-    PeerCodec_178298 *codec;
+    PeerCodec *codec;
 
     codec = 0;
     dme_heap_calloc(&codec, 0xA20);
@@ -304,7 +304,7 @@ typedef struct {
     void *state;
     u8 out[0x1E0];
     u8 in[0x800];
-} Codec_1785E8;
+} PeerEncoderState;
 
 extern void *func_0011D380(void *dst, const void *src, u32 size);
 extern void *func_0011D430(void *dst, const void *src, u32 size);
@@ -315,7 +315,7 @@ extern void peer_count_encode(u32 *stats, u32 count, u32 bytes);
 /* peer_encode_audio: Buffer inLen bytes from in on stream. Encode full frames into out up to
  * outLen and retain leftover input and output for the next call. Return bytes written. */
 s32 peer_encode_audio(void *stream, u8 *in, s32 inLen, u8 *out, s32 outLen) {
-    Codec_1785E8 *codec = stream;
+    PeerEncoderState *codec = stream;
     s32 total = 0;
     s32 chunk;
     s32 consumed;
@@ -428,14 +428,14 @@ typedef struct {
     void *state;
     u8 inBuf[0x1E0];
     u8 outBuf[0x800];
-} Codec_178960;
+} PeerDecoderState;
 
 extern void peer_count_decode(u32 *stats, u32 count, u32 bytes);
 
 /* peer_decode_frames: Decode srcLen bytes of src through binding into dst up to dstLen. Return
  * output bytes and retain surplus frames. */
 s32 peer_decode_frames(void *binding, u8 *src, s32 srcLen, u8 *dst, s32 dstLen) {
-    Codec_178960 *codec = binding;
+    PeerDecoderState *codec = binding;
     s32 total = 0;
     s32 outFrame = codec->outFrame;
     s32 inFrame = codec->inFrame;

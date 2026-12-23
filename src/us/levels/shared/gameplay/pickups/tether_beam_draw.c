@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_002FE280 (src/levels/shared/L01_002F7800.c). */
 #include "common.h"
 #include "vu0.h"
@@ -19,7 +21,7 @@ extern void func_003BDA38(void *, s32, void *);
 extern void func_003D3FA0(vu0_q *, s32, u32, s32, f32, f32, f32);
 #include "vu0.h"
 #include "vu0.h"
-extern f32 D_L01_001D66B0;
+extern f32 zero_vector_us_l01;
 
 
 /* localdecomp:start func_L01_002FE250 */
@@ -29,7 +31,7 @@ typedef struct {
     u32 col[4];
     f32 uv[4][2];
     unsigned long tag[4];
-} Q_002FE280;
+} TetherBeamQuad;
 typedef struct {
     u8 pad0[0x14];
     u8 *f14;
@@ -37,43 +39,43 @@ typedef struct {
     f32 f1C;
     f32 f20;
     f32 f24;
-} P_002FE280;
+} TetherBeamVars;
 __asm__(".extern D_L01_001DC478, 4");
-extern s32 D_L01_001DC478;
+extern s32 tether_beam_blend_a_us;
 __asm__(".extern D_L01_001DC47C, 4");
-extern s32 D_L01_001DC47C;
+extern s32 tether_beam_blend_b_us;
 __asm__(".extern D_L01_001DC480, 4");
-extern s32 D_L01_001DC480;
+extern s32 tether_beam_blend_c_us;
 __asm__(".extern D_L01_001DC484, 4");
-extern s32 D_L01_001DC484;
+extern s32 tether_beam_blend_d_us;
 __asm__(".extern D_L01_001DC488_002FE250, 4");
 extern u32 D_L01_001DC488_002FE250;
 __asm__(".extern D_L01_001DC48C, 4");
-extern s32 D_L01_001DC48C;
+extern s32 tether_beam_texture_us;
 __asm__(".extern D_L01_001DC490, 4");
-extern s32 D_L01_001DC490;
-extern f32 D_L01_001E2900[];
-extern u8 *D_L01_002211EC[];
+extern s32 tether_beam_wide_texture_us;
+extern f32 game_camera_us[];
+extern u8 *sparkle_textures_us[];
 extern unsigned long func_00384EC0(int);
 extern void func_003BDA38(void *, s32, void *);
 extern f32 func_00388770(void *);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388A28(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_003D3FA0(vu0_q *, s32, u32, s32, f32, f32, f32);
 extern void func_00388758(void *, void *, void *);
 extern f32 func_00389410(f32);
 extern void func_003CD830(void *, s32, s32);
-extern void func_L01_002FE070(f32 *, f32 *, f32);
+extern void tether_spark_spawn_us(f32 *, f32 *, f32);
 
-void func_L01_002FE250(u8 *a0) {
-    Q_002FE280 q;
+void tether_beam_draw_us(u8 *a0) {
+    TetherBeamQuad q;
     V4_002FE280 start;
     V4_002FE280 cur;
     V4_002FE280 end;
@@ -86,7 +88,7 @@ void func_L01_002FE250(u8 *a0) {
     V4_002FE280 joint;
     V4_002FE280 pos;
     V4_002FE280 vel;
-    P_002FE280 *pv;
+    TetherBeamVars *pv;
     s32 i;
     s32 n;
     f32 ang;
@@ -106,7 +108,7 @@ void func_L01_002FE250(u8 *a0) {
     unsigned long tex;
     unsigned long t2 = 0xFF9000000260;
 
-    pv = *(P_002FE280 **)(a0 + 0x68);
+    pv = *(TetherBeamVars **)(a0 + 0x68);
     if (pv == 0) {
         return;
     }
@@ -115,25 +117,25 @@ void func_L01_002FE250(u8 *a0) {
         pv->f24 = 0.0f;
     }
     func_003BDA38(a0, 1, &joint);
-    func_L01_002FE070((f32 *)&joint, &D_L01_001D66B0, 0.25f);
+    tether_spark_spawn_us((f32 *)&joint, &zero_vector_us_l01, 0.25f);
     for (i = 0; i < 2; i++) {
         if (i == 1) {
-            D_L01_001DC48C = D_L01_001DC490;
+            tether_beam_texture_us = tether_beam_wide_texture_us;
             D_L01_001DC488_002FE250 = 0x3020FF20;
             width = 0.11f;
         } else {
-            D_L01_001DC48C = 0x45;
+            tether_beam_texture_us = 0x45;
             D_L01_001DC488_002FE250 = 0x80208040;
             width = 0.05f;
         }
-        tex = func_00384EC0(D_L01_001DC48C);
+        tex = func_00384EC0(tether_beam_texture_us);
         q.col[3] = D_L01_001DC488_002FE250;
         q.col[2] = D_L01_001DC488_002FE250;
         q.col[1] = D_L01_001DC488_002FE250;
         q.col[0] = D_L01_001DC488_002FE250;
         q.tag[1] = tex;
-        q.tag[3] = (long)D_L01_001DC478 | ((long)D_L01_001DC47C << 2) | ((long)D_L01_001DC480 << 4)
-                 | ((long)D_L01_001DC484 << 6) | 0xFF00000000;
+        q.tag[3] = (long)tether_beam_blend_a_us | ((long)tether_beam_blend_b_us << 2) | ((long)tether_beam_blend_c_us << 4)
+                 | ((long)tether_beam_blend_d_us << 6) | 0xFF00000000;
         q.tag[2] = t2;
         q.tag[0] = 0;
         q.uv[0][0] = pv->f24 + 0.0f;
@@ -147,30 +149,30 @@ void func_L01_002FE250(u8 *a0) {
         func_003BDA38(a0, 1, &end);
         start = *(V4_002FE280 *)(pv->f14 + 0x10);
         cur = start;
-        dang = func_00388A28(D_L01_001E2900[0x140 / 4] - *(f32 *)(a0 + 0x10),
-                            D_L01_001E2900[0x144 / 4] - *(f32 *)(a0 + 0x14));
-        n = func_L01_00440918(2.0f, 5.0f);
+        dang = func_00388A28(game_camera_us[0x140 / 4] - *(f32 *)(a0 + 0x10),
+                            game_camera_us[0x144 / 4] - *(f32 *)(a0 + 0x14));
+        n = rand_range_signed(2.0f, 5.0f);
         pos.x = *(f32 *)(a0 + 0x10) + func_0037E250(-0.01f, 0.01f);
         pos.y = *(f32 *)(a0 + 0x14) + func_0037E250(-0.01f, 0.01f);
         pos.z = *(f32 *)(a0 + 0x18) + func_0037E250(-0.01f, 0.01f);
         s = func_0037E250(0.4f, 0.6f);
         sc = func_0037E250(4.5f, 6.0f);
-        ang = func_00389380(dang, func_L01_00440918(0.0f, 1.3962634f));
+        ang = func_00389380(dang, rand_range_signed(0.0f, 1.3962634f));
         sc *= 0.0166666675f;
         vel.x = func_00388960(ang) * sc;
         vel.y = func_00388978(ang) * sc;
         vel.z = 0.0f;
         vel.z = func_0037E250(0.0f, 0.5f);
         vel.z *= 0.0166666675f;
-        func_L01_0046DCB8(&start, &vel, (func_0037E208(15, 25)), 0x40FF7F, n, 0x7F, 0x7F,
+        particle_spawn_sprite(&start, &vel, (func_0037E208(15, 25)), 0x40FF7F, n, 0x7F, 0x7F,
                           s * 210000.0f, 2100.0f, 0.00444444455f, 6);
         n = -(n * 2);
         k = func_0037E208(15, 25);
         s *= 3.0f;
-        r = func_L01_0046DCB8(&start, &vel, (k), 0xFF20, n, 0x30, 0x30,
+        r = particle_spawn_sprite(&start, &vel, (k), 0xFF20, n, 0x30, 0x30,
                               s * 210000.0f, 4200.0f, 0.00444444455f, 0);
         if (r != 0) {
-            r[2] = D_L01_002211EC[0][0];
+            r[2] = sparkle_textures_us[0][0];
         }
         func_003D3FA0((vu0_q *)&start, 0x31, 0x2F208040, 1, 0.25f, 0.125f, 0.0f);
         func_003D3FA0((vu0_q *)&start, 0x31, 0x2F208040, 1, 0.4f, 0.124f, 0.0f);

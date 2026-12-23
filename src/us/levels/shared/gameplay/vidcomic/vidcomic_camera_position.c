@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/us/levels/level_30.h"
+#include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L30_003A8E10 (src/levels/shared/L30_003A8E10.c): the four edge clamps also scale their second rate (D_L30_001DEB04) */
+/* NTSC-U counterpart of func_L30_003A8E10 (src/levels/shared/L30_003A8E10.c): the four edge clamps also scale their second rate (`vidcomic_camera_spring_damping_us`) */
 #include "vu0.h"
 
 /* declared by functions of L30_003A8D68.c, which this file was cut from */
-extern s32 D_L30_001DEAF0;
-extern s32 D_L30_001DEAF4;
-extern vu0_q D_L30_002A2560[];
+extern s32 vidcomic_hero_view_clamp_enabled_us;
+extern s32 vidcomic_camera_override_enabled_us;
+extern vu0_q vidcomic_camera_zone_positions_us[];
 
 /* localdecomp:start func_L30_003A7318 */
 __asm__(".extern D_L30_001DEAF0, 4");
@@ -19,37 +21,37 @@ __asm__(".extern D_L30_001DEB04, 4");
 __asm__(".extern D_L30_001DEB08, 4");
 __asm__(".extern D_L30_001DEB0C, 4");
 __asm__(".extern D_L30_001DF2C0, 4");
-extern u8 D_001A4BE0[], D_001A4C60[];
-extern s32 D_L30_001DF2C0;
-extern f32 D_L30_001DEB18, D_L30_001DEB08, D_L30_001DEB04, D_L30_001DEB0C, D_L30_001DEAF8, D_L30_001DEAFC, D_L30_001DEB00;
+extern u8 hero_us[], hero_position_us[];
+extern s32 frame_counter_vidcomic_us;
+extern f32 vidcomic_camera_snap_view_margin_us, vidcomic_camera_spring_gain_us, vidcomic_camera_spring_damping_us, vidcomic_camera_spring_max_speed_us, vidcomic_camera_outer_bounds_scale_us, vidcomic_camera_inner_bounds_scale_us, vidcomic_camera_edge_spring_boost_us;
 extern f32 D_L30_001E1BC4_003A7318, D_L30_001E1BC0_003A7318, D_L30_001E1BCC_003A7318, D_L30_001E1BC8_003A7318;
 typedef struct {
     s32 id;
     u8 pad[0x18];
     f32 weight;
-} Row_003A8E10;
+} VidcomicCameraZone;
 
 typedef struct {
     vu0_v4 pos;
     vu0_v4 acc;
     f32 vel[3];
     f32 total_weight;
-    Row_003A8E10 rows[32];
-} State_003A8E10;
+    VidcomicCameraZone rows[32];
+} VidcomicCameraState;
 
-void func_L30_003A7318(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
-    extern s32 func_L01_00453210(void *, s32);
+void vidcomic_camera_position(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
+    extern s32 point_in_shape_group(void *, s32);
     extern s32 func_U_L30_0034C9F8(void *, f32);
-    extern void func_L30_003A7A28(void *, void *, void *);
-    extern f32 func_L30_003A7E48(s32, void *);
+    extern void vidcomic_camera_zone_position(void *, void *, void *);
+    extern f32 shape_group_depth_xz(s32, void *);
     extern void fe_func_0038CE20(void *, void *, f32);
-    extern void func_L01_00445168(void *, void *, f32, f32, f32, f32);
-    extern void func_L30_0034BEE0(f32 *, f32 *, f32 *, f32 *, f32);
-    extern f32 func_L30_0034CB90(s32, f32, f32, f32);
+    extern void game_spring(void *, void *, f32, f32, f32, f32);
+    extern void vidcomic_view_bounds(f32 *, f32 *, f32 *, f32 *, f32);
+    extern f32 range_fraction_clamped(s32, f32, f32, f32);
     vu0_v4 original, tmp, delta;
     f32 a, b, c, d, e, f, g, h;
-    u8 *hero = D_001A4BE0;
-    State_003A8E10 *v = *(State_003A8E10 **)(m + 0x68);
+    u8 *hero = hero_us;
+    VidcomicCameraState *v = *(VidcomicCameraState **)(m + 0x68);
     s32 i, j, k;
 
     *out = *input;
@@ -57,10 +59,10 @@ void func_L30_003A7318(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
     original = *input;
     if (*(s32 *)(hero + 0x25c4) == 159 || *(s32 *)(hero + 0x25c4) == 161 || *(s32 *)(hero + 0x25c4) == 160) return;
     for (i = 0; i < 32; i++) {
-        if (v->rows[i].id != -1 && func_L01_00453210(D_001A4C60, v->rows[i].id) && v->rows[i].weight > 0.0f) {
+        if (v->rows[i].id != -1 && point_in_shape_group(hero_position_us, v->rows[i].id) && v->rows[i].weight > 0.0f) {
             f32 weight, blend;
-            func_L30_003A7A28(&v->rows[i], &tmp, &D_L30_002A2560[i]);
-            weight = v->rows[i].weight * func_L30_003A7E48(v->rows[i].id, D_001A4C60);
+            vidcomic_camera_zone_position(&v->rows[i], &tmp, &vidcomic_camera_zone_positions_us[i]);
+            weight = v->rows[i].weight * shape_group_depth_xz(v->rows[i].id, hero_position_us);
             blend = weight / (weight + v->total_weight);
             fe_func_0038CE20(&tmp, &tmp, blend);
             fe_func_0038CE20(&v->acc, &v->acc, 1.0f - blend);
@@ -69,54 +71,54 @@ void func_L30_003A7318(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
         }
     }
     for (i = 0; i < 32; i++) {
-        if (v->rows[i].id != -1 && !func_L01_00453210(D_001A4C60, v->rows[i].id)) {
-            D_L30_002A2560[i] = *(vu0_q *)&v->acc;
+        if (v->rows[i].id != -1 && !point_in_shape_group(hero_position_us, v->rows[i].id)) {
+            vidcomic_camera_zone_positions_us[i] = *(vu0_q *)&v->acc;
         }
     }
-    if (!func_U_L30_0034C9F8(D_001A4C60, D_L30_001DEB18) || D_L30_001DF2C0 < 20) {
+    if (!func_U_L30_0034C9F8(hero_position_us, vidcomic_camera_snap_view_margin_us) || frame_counter_vidcomic_us < 20) {
         *out = v->acc;
         v->vel[0] = 0; v->vel[1] = 0; v->vel[2] = 0;
     } else {
-        func_L01_00445168(&out->x, &v->vel[0], v->acc.x, D_L30_001DEB08, D_L30_001DEB04, D_L30_001DEB0C);
-        func_L01_00445168(&out->y, &v->vel[1], v->acc.y, D_L30_001DEB08, D_L30_001DEB04, D_L30_001DEB0C);
-        func_L01_00445168(&out->z, &v->vel[2], v->acc.z, D_L30_001DEB08, D_L30_001DEB04, D_L30_001DEB0C);
+        game_spring(&out->x, &v->vel[0], v->acc.x, vidcomic_camera_spring_gain_us, vidcomic_camera_spring_damping_us, vidcomic_camera_spring_max_speed_us);
+        game_spring(&out->y, &v->vel[1], v->acc.y, vidcomic_camera_spring_gain_us, vidcomic_camera_spring_damping_us, vidcomic_camera_spring_max_speed_us);
+        game_spring(&out->z, &v->vel[2], v->acc.z, vidcomic_camera_spring_gain_us, vidcomic_camera_spring_damping_us, vidcomic_camera_spring_max_speed_us);
     }
-    if (D_L30_001DEAF0 && D_L30_001DF2C0 > 20) {
+    if (vidcomic_hero_view_clamp_enabled_us && frame_counter_vidcomic_us > 20) {
         f32 x, z, scale;
-        u8 *hero = D_001A4BE0;
-        func_L30_0034BEE0(&a, &b, &c, &d, D_L30_001DEAF8);
-        func_L30_0034BEE0(&e, &f, &g, &h, D_L30_001DEAFC);
+        u8 *hero = hero_us;
+        vidcomic_view_bounds(&a, &b, &c, &d, vidcomic_camera_outer_bounds_scale_us);
+        vidcomic_view_bounds(&e, &f, &g, &h, vidcomic_camera_inner_bounds_scale_us);
         x = out->x - (e + f) * 0.5f;
         z = out->z - (g + h) * 0.5f;
         a += x; b += x; e += x; f += x; c += z; d += z; g += z; h += z;
         tmp = *out;
         if (*(f32 *)(hero + 0x80) < a) {
-            scale = 1.0f + (D_L30_001DEB00 - 1.0f) * func_L30_0034CB90(0, *(f32 *)(hero + 0x80), e, a);
-            func_L01_00445168(&out->x, &v->vel[0], out->x - (a - *(f32 *)(hero + 0x80)), scale * D_L30_001DEB08, scale * D_L30_001DEB04, scale * D_L30_001DEB0C);
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(0, *(f32 *)(hero + 0x80), e, a);
+            game_spring(&out->x, &v->vel[0], out->x - (a - *(f32 *)(hero + 0x80)), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
         }
         if (*(f32 *)(hero + 0x88) < c && *(f32 *)(hero + 0x2f8) > 2.0f && *(s32 *)(hero + 0x25c4) != 161) {
-            scale = 1.0f + (D_L30_001DEB00 - 1.0f) * func_L30_0034CB90(0, *(f32 *)(hero + 0x88), g, c);
-            func_L01_00445168(&out->z, &v->vel[2], out->z - (c - *(f32 *)(hero + 0x88)), scale * D_L30_001DEB08, scale * D_L30_001DEB04, scale * D_L30_001DEB0C);
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(0, *(f32 *)(hero + 0x88), g, c);
+            game_spring(&out->z, &v->vel[2], out->z - (c - *(f32 *)(hero + 0x88)), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
         }
         {
-        u8 *hero = D_001A4BE0;
+        u8 *hero = hero_us;
         if (b < *(f32 *)(hero + 0x80)) {
-            scale = 1.0f + (D_L30_001DEB00 - 1.0f) * func_L30_0034CB90(1, *(f32 *)(hero + 0x80), b, f);
-            func_L01_00445168(&out->x, &v->vel[0], out->x + (*(f32 *)(hero + 0x80) - b), scale * D_L30_001DEB08, scale * D_L30_001DEB04, scale * D_L30_001DEB0C);
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(1, *(f32 *)(hero + 0x80), b, f);
+            game_spring(&out->x, &v->vel[0], out->x + (*(f32 *)(hero + 0x80) - b), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
         }
         if (*(f32 *)(hero + 0x88) > d) {
-            scale = 1.0f + (D_L30_001DEB00 - 1.0f) * func_L30_0034CB90(1, *(f32 *)(hero + 0x88), d, h);
-            func_L01_00445168(&out->z, &v->vel[2], out->z + (*(f32 *)(hero + 0x88) - d), scale * D_L30_001DEB08, scale * D_L30_001DEB04, scale * D_L30_001DEB0C);
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(1, *(f32 *)(hero + 0x88), d, h);
+            game_spring(&out->z, &v->vel[2], out->z + (*(f32 *)(hero + 0x88) - d), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
         }
         }
         vec_sub_ba(&delta, out, &tmp);
         for (k = 0; k < 32; k++) {
-            if (v->rows[k].id != -1 && func_L01_00453210(D_001A4C60, v->rows[k].id)) {
-                vec_add_ab(&D_L30_002A2560[k], &D_L30_002A2560[k], &delta);
+            if (v->rows[k].id != -1 && point_in_shape_group(hero_position_us, v->rows[k].id)) {
+                vec_add_ab(&vidcomic_camera_zone_positions_us[k], &vidcomic_camera_zone_positions_us[k], &delta);
             }
         }
     }
-    if (D_L30_001DEAF4 && other && *(u8 **)(other + 0x68)) {
+    if (vidcomic_camera_override_enabled_us && other && *(u8 **)(other + 0x68)) {
         *out = *(vu0_v4 *)(*(u8 **)(other + 0x68) + 0xc0);
         v->vel[0] = 0; v->vel[1] = 0; v->vel[2] = 0;
     }
@@ -125,6 +127,6 @@ void func_L30_003A7318(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
     if (D_L30_001E1BCC_003A7318 > 0.0f) { if (out->z < D_L30_001E1BCC_003A7318) out->z = D_L30_001E1BCC_003A7318; D_L30_001E1BCC_003A7318 = 0.0f; }
     if (D_L30_001E1BC8_003A7318 > 0.0f) { if (out->z > D_L30_001E1BC8_003A7318) out->z = D_L30_001E1BC8_003A7318; D_L30_001E1BC8_003A7318 = 0.0f; }
     *input = *out;
-    v->pos = *(vu0_v4 *)D_001A4C60;
+    v->pos = *(vu0_v4 *)hero_position_us;
 }
 /* localdecomp:end func_L30_003A7318 */

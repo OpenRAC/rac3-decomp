@@ -1,30 +1,32 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00686048 (src/levels/39_multiplayer_menu/L39_00686048.c) */
-typedef struct Vt_00685FF0 {
+typedef struct MpMenuManagerMethods {
     u8 pad0[8];
     void (*f8)(void *, s32);
-} Vt_00685FF0;
-typedef struct O_00685FF0 {
+} MpMenuManagerMethods;
+typedef struct MpMenuManagerObject {
     u8 pad0[0x60];
-    Vt_00685FF0 *f60;
-} O_00685FF0;
-extern O_00685FF0 *D_001DC1E4_sda;
+    MpMenuManagerMethods *f60;
+} MpMenuManagerObject;
+extern MpMenuManagerObject *D_001DC1E4_sda;
 
 /* localdecomp:start func_L39_00683528 */
 __asm__(".extern D_001DC1E4_sda, 4");
 extern u8 *D_L39_0024D860_00683528;
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 extern void func_001206F4(void *, void *);
-extern s32 func_L39_0067A388(void *);
-extern void func_L39_006DA120(void *);
+extern s32 mp_player_record_is_valid(void *);
+extern void mp_session_prepare_us(void *);
 
-/* Copies player settings from the global block D_001A5E50 into the menu's three sub-records (name
- * strings, ids and bytes), calls func_L39_006DA120 if func_L39_0067A388 accepts the first, then
+/* Copies player settings from the global block `mp_network_state_us` into the menu's three sub-records (name
+ * strings, ids and bytes), calls `mp_session_prepare_us` if `mp_player_record_is_valid` accepts the first, then
  * sets two flags on a menu object. */
-void func_L39_00683528(void) {
+void mp_menu_profile_load(void) {
     u8 *g = D_L39_0024D860_00683528;
-    u8 *d = D_001A5E50;
+    u8 *d = mp_network_state_us;
     u8 *a;
     u8 *b;
     u8 *c;
@@ -43,8 +45,8 @@ void func_L39_00683528(void) {
     a[0x98] = x;
     func_001206F4(a + 0x11, d + 0x182);
     *(s32 *)(a + 0x94) = t;
-    if (func_L39_0067A388(a)) {
-        func_L39_006DA120(a);
+    if (mp_player_record_is_valid(a)) {
+        mp_session_prepare_us(a);
     }
 
     *(s32 *)b = *(s32 *)(d + 0x34);

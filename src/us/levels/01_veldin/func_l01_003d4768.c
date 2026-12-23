@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
@@ -9,7 +10,7 @@ extern f32 func_0037E2A8(void);
 extern void func_00388BD0(void *, void *);
 extern f32 func_0037E250(f32, f32);
 extern void func_003BF2F8(void *, void *, f32);
-extern s32 func_L01_004C4A18(void *, s32, f32, f32, f32);
+extern s32 projectile_curve_acquire(void *, s32, f32, f32, f32);
 extern void func_003C26C8(void *);
 extern u16 D_001DF464_sda;
 __asm__(".extern D_001DF464_sda, 2");
@@ -39,7 +40,7 @@ u8 *func_L01_003D4768(u128_t *pos, u128_t *vel, s32 a2, s32 a3) {
         *(u16 *)(vars + 0x22) = D_001DF464_sda + a2;
         *(s32 *)(vars + 0x24) = a3;
         *(f32 *)(o + 0x2C) = *(f32 *)(o + 0x2C) * 0.25f;
-        *(s32 *)(vars + 0x28) = func_L01_004C4A18(o, 0, 1.0f, 1.0f, 1.0f);
+        *(s32 *)(vars + 0x28) = projectile_curve_acquire(o, 0, 1.0f, 1.0f, 1.0f);
         func_003C26C8(o);
     }
     return o;

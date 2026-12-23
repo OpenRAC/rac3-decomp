@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004906D0 (src/levels/shared/L01_004903F0.c) */
 extern s32 func_003B5C38(s32);
@@ -26,14 +28,14 @@ typedef struct {
     s32 f48;
     s32 f4C;
     s32 f50;
-} S_004906D0;
+} OptionsListDesc;
 extern s32 D_L01_001D8D90_0048CE58;
-extern f32 D_L01_001D8DAC;
+extern f32 options_screen_menu_top_y_us;
 extern f32 D_L01_001D8DB0;
-extern f32 D_L01_001D8DB4;
-extern f32 D_L01_001D8DB8;
-extern f32 D_L01_001D8DBC;
-extern f32 D_L01_001D8DC0;
+extern f32 options_screen_row_spacing_us;
+extern f32 options_screen_list_left_x_us;
+extern f32 options_screen_list_right_x_us;
+extern f32 options_screen_label_column_width_us;
 __asm__(".extern D_L01_001D8D90_0048CE58, 4");
 __asm__(".extern D_L01_001D8DAC, 4");
 __asm__(".extern D_L01_001D8DB0, 4");
@@ -41,31 +43,31 @@ __asm__(".extern D_L01_001D8DB4, 4");
 __asm__(".extern D_L01_001D8DB8, 4");
 __asm__(".extern D_L01_001D8DBC, 4");
 __asm__(".extern D_L01_001D8DC0, 4");
-extern s32 func_L01_0047A280(void);
+extern s32 pause_menu_list_buffer_size(void);
 extern s32 *func_003B46F0(s32);
 extern void func_003B4788(s32 *, void *);
 extern void func_003B56D0(s32 *, s32, f32, f32, f32, f32, f32);
 extern void func_003B56F0(s32 *, f32, f32, f32, f32);
 extern void func_003B5000(s32 *, s32, f32, f32, f32);
 extern void func_003B4E78(s32 *, s32, s32, s32);
-extern void func_L01_0048D1A8(void);
+extern void options_screen_refresh_rows(void);
 
-void func_L01_0048CE58(void) {
-    S_004906D0 d;
+void options_screen_setup_list_us(void) {
+    OptionsListDesc d;
     s32 n;
     s32 x;
 
     D_L01_001D8D90_0048CE58 = 8;
-    d.f0 = func_L01_0047A280();
+    d.f0 = pause_menu_list_buffer_size();
     d.f4 = func_003B5C38(0);
     d.f18 = 1.0f;
-    d.f1C = D_L01_001D8DAC;
-    d.f20 = D_L01_001D8DB4;
-    d.f24 = D_L01_001D8DB8;
-    d.f28 = D_L01_001D8DBC;
+    d.f1C = options_screen_menu_top_y_us;
+    d.f20 = options_screen_row_spacing_us;
+    d.f24 = options_screen_list_left_x_us;
+    d.f28 = options_screen_list_right_x_us;
     d.f2C = 1.0f;
     d.f30 = 1.0f;
-    d.f34 = D_L01_001D8DC0;
+    d.f34 = options_screen_label_column_width_us;
     x = D_L01_001D8D90_0048CE58;
     n = x < 9 ? x : 8;
     d.f10 = n;
@@ -85,6 +87,6 @@ void func_L01_0048CE58(void) {
     func_003B5000(func_003B46F0(0), 1, D_L01_001D8DB0, 0.00666f, 0.03f);
     func_003B4E78(func_003B46F0(0), 0, 1, 3);
     func_003B4E78(func_003B46F0(0), 1, 2, 3);
-    func_L01_0048D1A8();
+    options_screen_refresh_rows();
 }
 /* localdecomp:end func_L01_0048CE58 */

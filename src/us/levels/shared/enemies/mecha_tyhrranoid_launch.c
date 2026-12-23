@@ -1,22 +1,23 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003A44C8 (src/levels/shared/L01_003A44C8.c): 0.02 -> 0.0166667 */
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003A2D80 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) W4_003A2D80;
-typedef struct { char p0[0x10]; s32 f10; char p1[0x10]; f32 f24; char p2[0x1c]; u16 f44; } C_003A2D80;
-typedef struct Q_003A2D80 {
+typedef struct { char p0[0x10]; s32 f10; char p1[0x10]; f32 f24; char p2[0x1c]; u16 f44; } MechaTyhrranoidClassView;
+typedef struct MechaTyhrranoidLaunchMoby {
     char p0[0x10];
     W4_003A2D80 f10;
     char p20[4];
-    C_003A2D80 *f24;
+    MechaTyhrranoidClassView *f24;
     char p28[4];
     f32 f2c;
     char p30[4];
     u16 f34;
     char p36[0x32];
-    struct P_003A2D80 *f68;
+    struct MechaTyhrranoidLaunchPvars *f68;
     char p6c[0x24];
     s32 f90;
     char p94[4];
@@ -25,8 +26,8 @@ typedef struct Q_003A2D80 {
     W4_003A2D80 fC0;
     char pD0[0x20];
     W4_003A2D80 fF0;
-} Q_003A2D80;
-typedef struct P_003A2D80 {
+} MechaTyhrranoidLaunchMoby;
+typedef struct MechaTyhrranoidLaunchPvars {
     char p0[0xC0];
     W4_003A2D80 fC0;
     char pD0[0x28];
@@ -43,7 +44,7 @@ typedef struct P_003A2D80 {
     char p14C[0x26C];
     s32 f3B8;
     f32 f3BC;
-} P_003A2D80;
+} MechaTyhrranoidLaunchPvars;
 extern f32 D_L01_001DE2A4_3A44C8;
 __asm__(".extern D_L01_001DE2A4_3A44C8, 4");
 extern f32 D_L01_001DE29C_3A44C8;
@@ -56,12 +57,12 @@ extern s32 D_L01_001DE28C_3A44C8;
 __asm__(".extern D_L01_001DE28C_3A44C8, 4");
 extern void func_00388BD0(void *, void *);
 extern void func_003886E8(void *, void *, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE418(void *, s32, s32);
 
-void func_L01_003A2D80(Q_003A2D80 *a0, W4_003A2D80 *a1, s32 a2, f32 f) {
+void mecha_tyhrranoid_launch(MechaTyhrranoidLaunchMoby *a0, W4_003A2D80 *a1, s32 a2, f32 f) {
     W4_003A2D80 v;
-    P_003A2D80 *p;
+    MechaTyhrranoidLaunchPvars *p;
 
     qzero(&v);
     p = a0->f68;
@@ -83,7 +84,7 @@ void func_L01_003A2D80(Q_003A2D80 *a0, W4_003A2D80 *a1, s32 a2, f32 f) {
     p->fF8 = 0;
     p->fFC = 0;
     qzero((char *)p + 0xC0);
-    func_L01_00441FB8(a0, 0x11, 7);
+    moby_set_state(a0, 0x11, 7);
     func_003BE418(a0, D_L01_001DE288_3A44C8, D_L01_001DE28C_3A44C8);
 }
 /* localdecomp:end func_L01_003A2D80 */

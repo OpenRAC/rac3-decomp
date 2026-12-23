@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels/level_24.h"
 
 /* localdecomp:start func_L24_003A75F0 */
 /* Initialises the controllable exhibit: scale at three quarters of its class's, health 100 and
    the starting settings in its pvars. */
-void func_L24_003A75F0(u8 *moby, u8 *pvars) {
+void exhibit_fighter_init(u8 *moby, u8 *pvars) {
     *(u16 *)(moby + 0x34) |= 0x8000;
     *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 0.75f;
     *(f32 *)(pvars + 0x30) = 100.0f;

@@ -1,22 +1,25 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L31_003AB8D0 */
-extern void func_L01_004450F0(void *, s32, s32);
-extern s32 func_L01_004561B8(void *);
-extern s32 func_L01_00456250(void *);
-extern s32 func_0038CAD0(void *);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038DB48(f32);
-extern void func_003A4F28(s32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern f32 func_L03_0034B148(s32, s32, f32);
-extern f32 func_L05_00441508(f32, f32, f32);
-extern u8 D_001A30B0[];
+extern void moby_set_state(void *, s32, s32);
+extern s32 moby_state_entered(void *);
+extern s32 moby_is_triggered(void *);
+extern s32 timer_tick(void *);
+extern f32 angle_add(f32, f32);
+extern f32 angle_wrap_front(f32);
+extern void sound_stop(s32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern f32 progress_ease_in(s32, s32, f32);
+extern f32 angle_lerp(f32, f32, f32);
+extern u8 sound_slots_base[];
 
 /* Update of a triggered swinging part: when triggered it eases its angle at +0xF4 from rest to
    the open angle, holds it there while the trigger stays, then swings back, playing a sound
    while it moves. */
-void func_L31_003AB8D0(u8 *moby) {
+void triggered_swing_update(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0x68);
     s32 sound_slot;
     u8 *sound;
@@ -30,72 +33,72 @@ void func_L31_003AB8D0(u8 *moby) {
         *(s32 *)(vars + 4) = (*(s32 *)(vars + 4) * 5 + 2) / 6;
         rest_angle = *(f32 *)(moby + 0xF4);
         *(f32 *)(vars + 0xC) = rest_angle;
-        *(f32 *)vars = func_0038DAB8(*(f32 *)vars, rest_angle);
+        *(f32 *)vars = angle_add(*(f32 *)vars, rest_angle);
         *(s32 *)(vars + 0x10) = -1;
-        func_L01_004450F0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             sound_slot = *(s32 *)(vars + 0x10);
             if (sound_slot != -1) {
-                sound = D_001A30B0 + (sound_slot << 7);
+                sound = sound_slots_base + (sound_slot << 7);
                 if (*(u8 **)(sound + 0xDC) == moby && sound[0xD0] != 0) {
-                    func_003A4F28(sound_slot);
+                    sound_stop(sound_slot);
                 }
             }
             *(s32 *)(vars + 0x10) = -1;
             *(f32 *)(moby + 0xF4) = *(f32 *)(vars + 0xC);
             *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
         }
-        if (func_L01_00456250(moby)) {
-            func_L01_004450F0(moby, 2, -1);
+        if (moby_is_triggered(moby)) {
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             *(s32 *)(vars + 8) = *(s32 *)(vars + 4);
             if (*(s32 *)(vars + 0x14) == 0) {
                 *(s32 *)(moby + 0x98) = 0;
             }
         }
-        if (*(s32 *)(vars + 0x10) == -1 || (sound = D_001A30B0 + (*(s32 *)(vars + 0x10) << 7), *(u8 **)(sound + 0xDC) != moby) || sound[0xD0] == 0) {
-            *(s32 *)(vars + 0x10) = func_003A52A0(0, 4, moby);
+        if (*(s32 *)(vars + 0x10) == -1 || (sound = sound_slots_base + (*(s32 *)(vars + 0x10) << 7), *(u8 **)(sound + 0xDC) != moby) || sound[0xD0] == 0) {
+            *(s32 *)(vars + 0x10) = moby_play_sound(0, 4, moby);
         }
-        *(f32 *)(moby + 0xF4) = func_L05_00441508(*(f32 *)(vars + 0xC), *(f32 *)vars, func_L03_0034B148(*(s32 *)(vars + 8), *(s32 *)(vars + 4), 0.0f));
-        if (func_0038CAD0(vars + 8)) {
-            func_L01_004450F0(moby, 3, -1);
+        *(f32 *)(moby + 0xF4) = angle_lerp(*(f32 *)(vars + 0xC), *(f32 *)vars, progress_ease_in(*(s32 *)(vars + 8), *(s32 *)(vars + 4), 0.0f));
+        if (timer_tick(vars + 8)) {
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 3:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             sound_slot = *(s32 *)(vars + 0x10);
             if (sound_slot != -1) {
-                sound = D_001A30B0 + (sound_slot << 7);
+                sound = sound_slots_base + (sound_slot << 7);
                 if (*(u8 **)(sound + 0xDC) == moby && sound[0xD0] != 0) {
-                    func_003A4F28(sound_slot);
+                    sound_stop(sound_slot);
                 }
             }
             *(s32 *)(vars + 0x10) = -1;
             *(f32 *)(moby + 0xF4) = *(f32 *)vars;
             *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
         }
-        if (func_L01_00456250(moby) == 0) {
-            func_L01_004450F0(moby, 4, -1);
+        if (moby_is_triggered(moby) == 0) {
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             *(s32 *)(vars + 8) = *(s32 *)(vars + 4);
             if (*(s32 *)(vars + 0x14) == 0) {
                 *(s32 *)(moby + 0x98) = 0;
             }
         }
-        if (*(s32 *)(vars + 0x10) == -1 || (sound = D_001A30B0 + (*(s32 *)(vars + 0x10) << 7), *(u8 **)(sound + 0xDC) != moby) || sound[0xD0] == 0) {
-            *(s32 *)(vars + 0x10) = func_003A52A0(0, 4, moby);
+        if (*(s32 *)(vars + 0x10) == -1 || (sound = sound_slots_base + (*(s32 *)(vars + 0x10) << 7), *(u8 **)(sound + 0xDC) != moby) || sound[0xD0] == 0) {
+            *(s32 *)(vars + 0x10) = moby_play_sound(0, 4, moby);
         }
-        *(f32 *)(moby + 0xF4) = func_0038DB48(*(f32 *)vars * (1.0f - func_L03_0034B148(*(s32 *)(vars + 8), *(s32 *)(vars + 4), 0.0f)));
-        if (func_0038CAD0(vars + 8)) {
-            func_L01_004450F0(moby, 1, -1);
+        *(f32 *)(moby + 0xF4) = angle_wrap_front(*(f32 *)vars * (1.0f - progress_ease_in(*(s32 *)(vars + 8), *(s32 *)(vars + 4), 0.0f)));
+        if (timer_tick(vars + 8)) {
+            moby_set_state(moby, 1, -1);
         }
         break;
     }

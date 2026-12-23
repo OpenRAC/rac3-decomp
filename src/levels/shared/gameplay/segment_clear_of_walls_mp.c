@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/segment_clear_of_walls_mp.h"
 
 LINKER_REMNANT("asm/levels", func_L39_005BEAE0);
 
@@ -7,23 +10,23 @@ typedef struct {
     f32 v[4];
 } __attribute__((aligned(16))) Vec4;
 
-extern int func_L39_005BEB98(void *, void *, Vec4 *);
-extern int func_L39_005BEFB0(void *, void *, Vec4 *);
+extern int segment_clip_wall_outlines_mp(void *, void *, Vec4 *);
+extern int segment_clip_wall_edges_mp(void *, void *, Vec4 *);
 
 /* Tests the segment a-b against both kinds of wall (outlines and single edges). With out, writes
    the clipped end point and returns 0 if either blocked it; without out, returns 1 only when
    both are clear. */
-int func_L39_005BEAF8(void *a, void *b, Vec4 *out) {
+int segment_clear_of_walls_mp(void *a, void *b, Vec4 *out) {
     Vec4 clipped;
     int clear;
     if (out != 0) {
-        clear = func_L39_005BEB98(a, b, &clipped);
-        clear &= func_L39_005BEFB0(a, &clipped, &clipped);
+        clear = segment_clip_wall_outlines_mp(a, b, &clipped);
+        clear &= segment_clip_wall_edges_mp(a, &clipped, &clipped);
         *out = clipped;
         return clear;
     }
-    if (func_L39_005BEB98(a, b, 0) != 0) {
-        int t = func_L39_005BEFB0(a, b, 0);
+    if (segment_clip_wall_outlines_mp(a, b, 0) != 0) {
+        int t = segment_clip_wall_edges_mp(a, b, 0);
         if (t != 0) {
             return 1;
         }
@@ -40,22 +43,22 @@ typedef struct {
     Vec4 *pts;
     s32 n;
     s32 pad[2];
-} Coll_005BEB98;
+} WallOutline;
 
 extern s32 D_L39_0024C120_005BEB98;
-extern Coll_005BEB98 D_L39_002947C0_005BEB98[];
+extern WallOutline D_L39_002947C0_005BEB98[];
 extern f32 D_L39_002433D4_005BEB98; __asm__(".extern D_L39_002433D4_005BEB98, 4");
-extern f32 func_0038CEA8(void *);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_0038CF00(void *, void *);
-extern void func_0038D000(void *, void *, void *);
-extern void func_0038CDF8(void *, void *, void *, f32);
-extern void func_L01_00446630_005BEB98(Vec4 *, void *, void *, void *);
+extern f32 vec_length(void *);
+extern void vec_set_length(void *, void *, f32);
+extern f32 vec_distance(void *, void *);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void vec3_lerp(void *, void *, void *, f32);
+extern void segment_closest_point_005BEB98(Vec4 *, void *, void *, void *);
 
 /* Tests the segment a-b against the wall outlines (chains of points, each with a height in w) in
    the horizontal plane. Returns 1 if clear; otherwise 0, and writes the point where the segment
    is stopped to out. */
-int func_L39_005BEB98(void *a, void *b, Vec4 *out) {
+int segment_clip_wall_outlines_mp(void *a, void *b, Vec4 *out) {
     Vec4 basis[3];
     Vec4 near;
     Vec4 d0;
@@ -76,13 +79,13 @@ int func_L39_005BEB98(void *a, void *b, Vec4 *out) {
     s32 j;
     s32 close;
     s32 edge;
-    Coll_005BEB98 *outline;
+    WallOutline *outline;
     vu0_q q;
 
     vec_sub_ba(&basis[0], b, a);
     basis[0].v[2] = 0.0f;
-    inv_length = 1.0f / func_0038CEA8(&basis[0]);
-    func_0038CF68(&basis[0], &basis[0], inv_length);
+    inv_length = 1.0f / vec_length(&basis[0]);
+    vec_set_length(&basis[0], &basis[0], inv_length);
     __asm__("vmr32.xyzw %0, vf0" : "=j"(q));
     basis[1].v[0] = basis[0].v[1];
     basis[1].v[1] = -basis[0].v[0];
@@ -103,15 +106,15 @@ int func_L39_005BEB98(void *a, void *b, Vec4 *out) {
     }
     for (i = 0; i < D_L39_0024C120_005BEB98; i++) {
         outline = &D_L39_002947C0_005BEB98[i];
-        func_L01_00446630_005BEB98(&near, a, b, outline);
-        if (outline->r < func_0038CF00(&near, outline)) {
+        segment_closest_point_005BEB98(&near, a, b, outline);
+        if (outline->r < vec_distance(&near, outline)) {
             continue;
         }
         vec_sub_ba(&d0, outline->pts, a);
-        func_0038D000(&d0, &d0, basis);
+        vec_rotate_by_matrix(&d0, &d0, basis);
         for (j = 1; j < outline->n; j++) {
             vec_sub_ba(&d1, &outline->pts[j], a);
-            func_0038D000(&d1, &d1, basis);
+            vec_rotate_by_matrix(&d1, &d1, basis);
             close = 0;
             edge = 0;
             if (fabs_asm(d1.v[1]) < margin || fabs_asm(d0.v[1]) < margin) {
@@ -153,7 +156,7 @@ int func_L39_005BEB98(void *a, void *b, Vec4 *out) {
         }
     }
     if (out != 0 && !clear) {
-        func_0038CDF8(out, a, b, hit_fraction);
+        vec3_lerp(out, a, b, hit_fraction);
         return 0;
     }
     return 1;
@@ -171,20 +174,20 @@ typedef struct {
     f32 base;
     f32 height;
     f32 f3C;
-} S_005BEFB0;
+} WallEdge;
 
 extern s32 D_L39_0024C124_005BEFB0 __attribute__((section(".sdata")));
-extern S_005BEFB0 D_L39_00294FC0_005BEFB0[];
-extern f32 func_0038CEA8(void *);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_0038CF00(void *, void *);
-extern void func_0038D000(void *, void *, void *);
-extern void func_0038CDF8(void *, void *, void *, f32);
-extern void func_L01_00446630_005BEFB0(Vec4 *, void *, void *, void *);
+extern WallEdge D_L39_00294FC0_005BEFB0[];
+extern f32 vec_length(void *);
+extern void vec_set_length(void *, void *, f32);
+extern f32 vec_distance(void *, void *);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void vec3_lerp(void *, void *, void *, f32);
+extern void segment_closest_point_005BEFB0(Vec4 *, void *, void *, void *);
 
 /* Tests the segment a-b against the single wall edges, each with a base height and height.
    Returns 1 if clear; otherwise 0, and writes the point where the segment is stopped to out. */
-int func_L39_005BEFB0(void *a, void *b, Vec4 *out) {
+int segment_clip_wall_edges_mp(void *a, void *b, Vec4 *out) {
     Vec4 basis[4];
     Vec4 v0;
     Vec4 v1;
@@ -196,11 +199,11 @@ int func_L39_005BEFB0(void *a, void *b, Vec4 *out) {
     f32 bz;
     s32 miss;
     s32 i;
-    S_005BEFB0 *edge;
+    WallEdge *edge;
 
     vec_sub_ba(&basis[0], b, a);
     basis[0].v[2] = 0.0f;
-    func_0038CF68(&basis[0], &basis[0], 1.0f / func_0038CEA8(&basis[0]));
+    vec_set_length(&basis[0], &basis[0], 1.0f / vec_length(&basis[0]));
     basis[1].v[0] = basis[0].v[1];
     basis[1].v[1] = -basis[0].v[0];
     basis[1].v[2] = 0.0f;
@@ -222,14 +225,14 @@ int func_L39_005BEFB0(void *a, void *b, Vec4 *out) {
     }
     for (i = 0; i < D_L39_0024C124_005BEFB0; i++) {
         edge = &D_L39_00294FC0_005BEFB0[i];
-        func_L01_00446630_005BEFB0(&basis[3], a, b, &edge->c);
-        if (edge->c.v[3] < func_0038CF00(&basis[3], &edge->c)) {
+        segment_closest_point_005BEFB0(&basis[3], a, b, &edge->c);
+        if (edge->c.v[3] < vec_distance(&basis[3], &edge->c)) {
             continue;
         }
         vec_sub_ab(&v0, &edge->p0, a);
-        func_0038D000(&v0, &v0, basis);
+        vec_rotate_by_matrix(&v0, &v0, basis);
         vec_sub_ab(&v1, &edge->p1, a);
-        func_0038D000(&v1, &v1, basis);
+        vec_rotate_by_matrix(&v1, &v1, basis);
         if (v1.v[1] * v0.v[1] < 0.0f) {
             f32 t = (v0.v[0] - v1.v[0]) / (v0.v[1] - v1.v[1]);
             t *= -v1.v[1];
@@ -253,7 +256,7 @@ int func_L39_005BEFB0(void *a, void *b, Vec4 *out) {
     if (miss != 0) {
         return 1;
     }
-    func_0038CDF8(out, a, b, hit_fraction);
+    vec3_lerp(out, a, b, hit_fraction);
     return 0;
 }
 /* localdecomp:end func_L39_005BEFB0 */

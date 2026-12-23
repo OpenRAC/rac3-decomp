@@ -26,12 +26,12 @@ s32 medius_format_message_id(char *sessionKey, s32 sequence, s32 requestType, ch
 #if 0 /* C version (40 diffs) */
 typedef struct {
     u8 bytes[0x40];
-} MediusConfigBlock_183B38;
+} MediusConfigBlock;
 
-extern MediusConfigBlock_183B38 medius_config_block;
+extern MediusConfigBlock medius_config_block;
 
 /* medius_copy_config_block: Copy the fixed 64-byte block to out. Return 0 or -1 for null out. */
-s32 medius_copy_config_block(MediusConfigBlock_183B38 *out) {
+s32 medius_copy_config_block(MediusConfigBlock *out) {
     if (out == 0) {
         return -1;
     }

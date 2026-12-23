@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003CBEF0 (src/levels/shared/L01_003C8DE8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -9,7 +10,7 @@
 #define F32(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define Q128(p, o) (*(vu0_q *)((u8 *)(p) + (o)))
-extern void func_L01_003CA658(u8 *);
+extern void galactic_ranger_jets_draw(u8 *);
 #undef U8
 #undef U16
 #undef S16
@@ -29,7 +30,7 @@ extern void func_003886E8(f32 *, void *, f32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_0037E250(f32, f32);
 
-void func_L01_003CA658(u8 *obj) {
+void galactic_ranger_jets_draw(u8 *obj) {
     vu0_v4 r;
     vu0_v4 a;
     vu0_v4 p;

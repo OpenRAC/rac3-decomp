@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003E9E38 (src/levels/20_final_boss/L20_003E9AC0.c) */
 #include "vu0.h"
@@ -32,7 +34,7 @@ typedef struct {
     u8 pad30[0xC50 - 0x30];
     V4_003E9E38 pts[12];            /* 0xC50 */
     f32 ang[12];                    /* 0xD10 */
-} S_003E9E38;
+} GreenOrbUpdatePvars;
 
 extern f32 func_00389380(f32, f32);
 extern f32 func_0037E250(f32, f32);
@@ -44,15 +46,15 @@ extern void func_00389158(void *, void *, void *, f32);
 extern f32 func_0037E2A8(void);
 extern s32 func_003883C8(void *);
 extern void func_0037E2F0(void *, f32, f32);
-extern u8 *func_L01_0046FE70(void *, void *, s32, f32);
-extern void func_L01_004026A0(void *, void *);
-extern void func_L20_003E6638(u8 *);
-extern void func_L20_003E6F58(u8 *m);
-extern void func_L20_003E71B0(u8 *);
-extern void func_L20_003E7C98(u8 *obj);
-extern void func_L20_003E7BB0(u8 *p);
+extern u8 *particle_spawn_ray_us(void *, void *, s32, f32);
+extern void draw_callback_add(void *, void *);
+extern void green_orb_lightning_build(u8 *);
+extern void green_orb_lightning_update(u8 *m);
+extern void green_orb_lightning_draw(u8 *);
+extern void green_orb_glow_draw_us(u8 *obj);
+extern void green_orb_warp_draw(u8 *p);
 __asm__(".extern D_L20_001E2E00_003E7F28, 16");
-extern s32 D_L20_001DF24C;
+extern s32 green_orb_bolt_fade_end_frames_us;
 __asm__(".extern D_L20_001DF24C, 4");
 
 /* d.xyz = qa - *b, with qa already in a VU0 register */
@@ -63,8 +65,8 @@ static __inline__ void sub_003E9E38(void *d, vu0_q qa, void *b) {
     __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(qr));
 }
 
-void func_L20_003E7F28(u8 *p) {
-    S_003E9E38 *v = *(S_003E9E38 **)(p + 0x68);
+void green_orb_update(u8 *p) {
+    GreenOrbUpdatePvars *v = *(GreenOrbUpdatePvars **)(p + 0x68);
     V4_003E9E38 a;
     V4_003E9E38 d;
     s32 i;
@@ -88,7 +90,7 @@ void func_L20_003E7F28(u8 *p) {
             func_00388830(&v->pts[i], &v->pts[i], v->len);
             func_00389158(&v->pts[i], &v->pts[i], &d, func_0037E2A8());
         }
-        func_L20_003E6638(p);
+        green_orb_lightning_build(p);
         v->timer = v->h1C;
         p[0x20] = 2;
         v->fC = 2.5f;
@@ -99,7 +101,7 @@ void func_L20_003E7F28(u8 *p) {
         if (func_003883C8(&v->timer) != 0) {
             p[0x20] = 3;
             v->timer = v->h14;
-            func_L20_003E6638(p);
+            green_orb_lightning_build(p);
         }
         break;
     case 3:
@@ -111,7 +113,7 @@ void func_L20_003E7F28(u8 *p) {
                 v->timer = 5;
             }
         } else if (v->h22 == 0) {
-            func_L20_003E6638(p);
+            green_orb_lightning_build(p);
         }
         break;
     }
@@ -123,7 +125,7 @@ void func_L20_003E7F28(u8 *p) {
         __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(*(vu0_v4 *)(p + 0x10)));
         sub_003E9E38(&d, qp, &a);
         func_00388830(&d, &d, 0.012500001f);
-        ray = func_L01_0046FE70(&a, &d, 0xF, 3.0f);
+        ray = particle_spawn_ray_us(&a, &d, 0xF, 3.0f);
         if (ray != 0) {
             *(u32 *)(ray + 4) = 0xFF20FF20;
         }
@@ -136,17 +138,17 @@ void func_L20_003E7F28(u8 *p) {
         __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(*(vu0_v4 *)(p + 0x10)));
         sub_003E9E38(&d, qp, &a);
         func_00388830(&d, &d, 0.012500001f);
-        ray = func_L01_0046FE70(&a, &d, 0xF, 1.5f);
+        ray = particle_spawn_ray_us(&a, &d, 0xF, 1.5f);
         if (ray != 0) {
             *(u32 *)(ray + 4) = 0x7FFFFFFF;
         }
     }
-    func_L01_004026A0(func_L20_003E7BB0, p);
-    func_L01_004026A0(func_L20_003E7C98, p);
+    draw_callback_add(green_orb_warp_draw, p);
+    draw_callback_add(green_orb_glow_draw_us, p);
     if (v->h22 != 0) {
-        func_L20_003E6F58(p);
-        if (D_L20_001DF24C < v->h22) {
-            func_L01_004026A0(func_L20_003E71B0, p);
+        green_orb_lightning_update(p);
+        if (green_orb_bolt_fade_end_frames_us < v->h22) {
+            draw_callback_add(green_orb_lightning_draw, p);
         }
     }
 }

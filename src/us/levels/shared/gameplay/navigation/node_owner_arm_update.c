@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/us/levels/level_43.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L43_0041D990 (src/levels/shared/L43_0041D990.c) */
 /* localdecomp:start func_L43_0041D068 */
 extern u8 *D_001DCCCC_sda_0041D068;
-typedef struct { u8 pad[0xA8]; s32 a[1]; } T_0041D990;
-extern T_0041D990 *D_L43_0034F4AC __attribute__((section(".data")));
-extern void func_L01_00441FB8(void *, s32, s32);
+typedef struct { u8 pad[0xA8]; s32 a[1]; } NodeOwnerTable;
+extern NodeOwnerTable *team_code_table_l43_us __attribute__((section(".data")));
+extern void moby_set_state(void *, s32, s32);
 extern f32 func_00389380(f32, f32);
 
-void func_L43_0041D068(u8 *a0) {
+void node_owner_arm_update(u8 *a0) {
     u8 *obj = *(u8 **)(a0 + 0x68);
     s32 i;
     s32 j;
@@ -22,7 +24,7 @@ void func_L43_0041D068(u8 *a0) {
         if (*(s32 *)(obj + 8) != 0) {
             *(f32 *)(a0 + 0xF0) = -0.43633232f;
         }
-        func_L01_00441FB8(a0, 1, -1);
+        moby_set_state(a0, 1, -1);
         break;
     case 1:
         i = *(s32 *)obj;
@@ -33,7 +35,7 @@ void func_L43_0041D068(u8 *a0) {
         if (j < 0) {
             break;
         }
-        k = D_L43_0034F4AC->a[j];
+        k = team_code_table_l43_us->a[j];
         target = 0.0f;
         if (*(s32 *)(obj + 4) == k) {
             target = -0.43633232f;

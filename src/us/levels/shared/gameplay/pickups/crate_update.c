@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0033AC78 (src/levels/shared/L01_0033AC58.c). */
 #include "common.h"
 
@@ -19,46 +21,46 @@ typedef struct {
     u8 *p25c0;
     u8 p25c4[8];
     s32 i25cc;
-} Hero_0033AC78;
+} CrateUpdateHero;
 extern s32 D_001D545C_0033A5C0;
 __asm__(".extern D_001D545C_0033A5C0, 4");
 extern s32 D_L01_001DFBC0_0033A5C0;
 __asm__(".extern D_L01_001DFBC0_0033A5C0, 16");
-extern Hero_0033AC78 D_001A4BE0;
-extern s32 D_001A5E08[];
-extern s32 D_001A71AC[];
-extern u8 D_L01_001EEB00[];
+extern CrateUpdateHero hero_us;
+extern s32 held_item_us[];
+extern s32 hero_state_type_us[];
+extern u8 ball_touched_mobys_us[];
 extern void func_003BD360(void *);
-extern void func_L01_0033AE40(void *);
-extern s32 func_L01_00448E90(void *);
+extern void crate_init(void *);
+extern s32 level_chunk_is_current_at(void *);
 extern f32 func_00388730(void *, void *);
 extern void func_L01_0033C4D0(void *);
-extern u8 *func_L01_00444358(void *, s32, s32);
-extern s32 func_L01_00452EC8(void *);
+extern u8 *damage_queue_get(void *, s32, s32);
+extern s32 moby_state_entered(void *);
 extern void func_L01_0033BE30(void *, s32, void *);
-extern void func_L01_0033B940(void *);
+extern void crate_drop_us(void *);
 extern f32 func_0037E250(f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_003CF790(void *, s32, void *, void *, f32);
-extern void func_L01_004445E0(void *, void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern void func_L01_004A6DF8(void *, s32);
+extern void blast_damage_apply(void *, void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern void moby_sounds_stop(void *, s32);
 extern s32 func_0037E208(s32, s32);
 extern void func_L01_0033CA98(void *, s32);
 extern s32 func_003894E8(void *, f32);
-extern s32 func_L01_0040BAF0(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L01_00442B10(void *, s32, s32, s32);
+extern s32 fast_subtract_rotations_cf(void *);
+extern void moby_set_state(void *, s32, s32);
+extern s32 GetFirstMobyInGroup(void *, s32, s32, s32);
 extern f32 func_00388800(void *, void *);
-extern s32 func_L01_00442BF8(void *, void *, s32, s32);
+extern s32 GetNextMobyInGroup(void *, void *, s32, s32);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
 extern void func_0039FE80(s32, s32, void *);
-extern void func_L01_00438908(void *, s32, s32, s32);
+extern void moby_set_colour(void *, s32, s32, s32);
 
-typedef struct { Q_0033AC78 v; u8 *m; s32 flags; s32 unused; f32 f; s32 zero; } Hit_0033AC78;
+typedef struct { Q_0033AC78 v; u8 *m; s32 flags; s32 unused; f32 f; s32 zero; } CrateBlastHit;
 
-void func_L01_0033A5C0(u8 *m) {
-    Hit_0033AC78 hit;
-    Hit_0033AC78 *ph;
+void crate_update_us(u8 *m) {
+    CrateBlastHit hit;
+    CrateBlastHit *ph;
     Q_0033AC78 pos;
     u8 *other;
     u8 *op;
@@ -68,22 +70,22 @@ void func_L01_0033A5C0(u8 *m) {
     s32 ok;
     s32 effect;
     f32 f;
-    Hero_0033AC78 *hero;
-    Hero_0033AC78 *hero2;
-    Hero_0033AC78 *hero3;
+    CrateUpdateHero *hero;
+    CrateUpdateHero *hero2;
+    CrateUpdateHero *hero3;
 
     if (*(s16 *)(m + 0xAA) == 0x1FA) {
         func_003BD360(m);
         return;
     }
     if ((*(u16 *)(m + 0x34) & 0x80) && D_001D545C_0033A5C0 == 4) return;
-    if (!m[0x20]) func_L01_0033AE40(m);
-    if (!func_L01_00448E90(m + 0x10)) return;
+    if (!m[0x20]) crate_init(m);
+    if (!level_chunk_is_current_at(m + 0x10)) return;
     h = p + 0x30;
     if (((*(s32 *)(p + 0xDC) & 12) && *(s32 *)(p + 0xE4) != D_L01_001DFBC0_0033A5C0) || func_00388730(p + 0xC0, p + 0xC0) > 0.0f)
         func_L01_0033C4D0(m);
     if (!*(u8 **)(p + 0xD0)) *(u16 *)(h + 0x1E) |= 1;
-    h = func_L01_00444358(m, 0xB030001, 0);
+    h = damage_queue_get(m, 0xB030001, 0);
     special = 0;
     if (h && *(s32 *)(h + 0x24) == 0x2000000) {
         h = 0;
@@ -91,13 +93,13 @@ void func_L01_0033A5C0(u8 *m) {
     }
     switch (m[0x20]) {
     case 1:
-        if (func_L01_00452EC8(m)) *(s32 *)(p + 0x130) = 0;
-        if (*(s16 *)(m + 0xAA) == 0x1F9 && ((hero = &D_001A4BE0, hero->p290 == m) || hero->p28c == m ||
+        if (moby_state_entered(m)) *(s32 *)(p + 0x130) = 0;
+        if (*(s16 *)(m + 0xAA) == 0x1F9 && ((hero = &hero_us, hero->p290 == m) || hero->p28c == m ||
                                            (hero->p35c == m && !hero->s36e) || hero->p538 == m || special)) {
-            hero2 = &D_001A4BE0;
+            hero2 = &hero_us;
             if (hero2->i25cc == 15) {
                 func_L01_0033BE30(m, 1, 0);
-                func_L01_0033B940(m);
+                crate_drop_us(m);
                 return;
             }
             m[0xBC] = 0;
@@ -120,13 +122,13 @@ void func_L01_0033A5C0(u8 *m) {
             if (*(s16 *)(m + 0xAA) == 0x1F8) {
                 if (!*(u8 **)(h + 0x20) ||
                     (*(s16 *)(*(u8 **)(h + 0x20) + 0xAA) != 71 && *(s16 *)(*(u8 **)(h + 0x20) + 0xAA) != 0) ||
-                    D_001A5E08[0] != 9)
+                    held_item_us[0] != 9)
                     break;
                 func_L01_0033BE30(m, 0, h);
-                func_L01_0033B940(m);
+                crate_drop_us(m);
             } else {
                 func_L01_0033BE30(m, *(s16 *)(m + 0xAA) == 0x1F9, h);
-                func_L01_0033B940(m);
+                crate_drop_us(m);
             }
             ok = 0;
         }
@@ -150,10 +152,10 @@ void func_L01_0033A5C0(u8 *m) {
             hit.flags = 0x30001;
             func_003CF790(&pos, 16, m, ph, f + f);
             hit.flags = 0x30000;
-            hero3 = &D_001A4BE0;
+            hero3 = &hero_us;
             effect = func_003CF790(&pos, 16, hero3->p25c0, 0, f * 3.0f);
             if (effect)
-                func_L01_004445E0(m, &pos, D_L01_001EEB00, effect, (s32)hero3->p25c0, 0x10000, 0, 0x30000, -1,
+                blast_damage_apply(m, &pos, ball_touched_mobys_us, effect, (s32)hero3->p25c0, 0x10000, 0, 0x30000, -1,
                                   4.0f, 1.0f, 1.0f);
             ++p[0xFA];
             break;
@@ -161,7 +163,7 @@ void func_L01_0033A5C0(u8 *m) {
         if (p[0xF8]) {
             *(s32 *)(m + 0x98) = 0;
             *(u16 *)(m + 0x34) = (*(u16 *)(m + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004A6DF8(m, 1);
+            moby_sounds_stop(m, 1);
             if (*(s16 *)(m + 0xB4) >= 2) *(s16 *)(m + 0xB4) = 1;
             m[0x20] = 6;
             if (p[0xF9] != 255) p[0xF9] = func_0037E208(30, 60);
@@ -176,16 +178,16 @@ void func_L01_0033A5C0(u8 *m) {
         hit.v = *(Q_0033AC78 *)(m + 0x10);
         *(f32 *)((u8 *)&hit + 8) += 0.5f;
         *(f32 *)((u8 *)&hit + 12) = 1.0f;
-        if (func_003894E8(&hit, (f32)*(s16 *)(m + 0x32)) != -1 || !func_L01_0040BAF0(p + 0xF9)) break;
+        if (func_003894E8(&hit, (f32)*(s16 *)(m + 0x32)) != -1 || !fast_subtract_rotations_cf(p + 0xF9)) break;
         m[0x7F] = 0;
         if (m[0x21] == 255) {
-            func_L01_00441FB8(m, 1, -1);
+            moby_set_state(m, 1, -1);
             *(u16 *)(m + 0x34) &= 0xFFBE;
             *(u16 *)(m + 0x34) |= *(u16 *)(*(u8 **)(m + 0x24) + 0x44) & 0x1000;
             *(s32 *)(m + 0x98) = *(s32 *)(*(u8 **)(m + 0x24) + 0x10);
             return;
         }
-        func_L01_00442B10(&other, m[0x21], 0, 0);
+        GetFirstMobyInGroup(&other, m[0x21], 0, 0);
         while (other) {
             if (m != other && !(func_00388800(m + 0x10, other + 0x10) > 0.1f) && other[0x20] == 1 &&
                 !*(u8 **)((op = *(u8 **)(other + 0x68)) + 0xD0)) {
@@ -201,7 +203,7 @@ void func_L01_0033A5C0(u8 *m) {
                 *(u16 *)(m + 0x34) |= 0x1000;
                 break;
             }
-            func_L01_00442BF8(&other, other, 0, 0);
+            GetNextMobyInGroup(&other, other, 0, 0);
         }
         if (m[0x20] != 1) {
             *(f32 *)(m + 0x18) = func_003BE7F0(m + 0x10, 0, 0, 0.5f);
@@ -221,18 +223,18 @@ void func_L01_0033A5C0(u8 *m) {
             m[0xBC] = (s32)func_0037E250(5.0f, 15.0f);
         }
         if (m[0xBC] % 60 == 57 || m[0xBC] == 13) func_0039FE80(1, 32, m);
-        if (m[0xBC] % 60 >= 41 || m[0xBC] < 15) func_L01_00438908(m, 200, 64, 64);
+        if (m[0xBC] % 60 >= 41 || m[0xBC] < 15) moby_set_colour(m, 200, 64, 64);
         else *(U64_0033AC78 *)(m + 0x38) = *(U64_0033AC78 *)(p + 0xE8);
-        if (m[0xBC] == 1 || D_001A71AC[0] == 22) {
+        if (m[0xBC] == 1 || hero_state_type_us[0] == 22) {
             *(U64_0033AC78 *)(m + 0x38) = *(U64_0033AC78 *)(p + 0xE8);
             func_L01_0033BE30(m, 1, 0);
-            func_L01_0033B940(m);
+            crate_drop_us(m);
         }
         m[0xA8] = 255;
         --m[0xBC];
         return;
     case 4:
-        if (func_L01_0040BAF0(m + 0xBC)) {
+        if (fast_subtract_rotations_cf(m + 0xBC)) {
             m[0x20] = 1;
             *(u16 *)(m + 0x34) &= 0xFFFE;
         }

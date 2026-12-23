@@ -6,13 +6,13 @@
 typedef struct {
     u8 type;
     u8 threadOrPriority;
-} ThreadRequest_126EA0;
+} ThreadRequest;
 
 typedef struct {
     u32 readIndex;
     u32 pad4;
-    ThreadRequest_126EA0 requests[0x200];
-} ThreadQueue_126EA0;
+    ThreadRequest requests[0x200];
+} ThreadRequestQueue;
 
 extern s32 mp_thread_request_sema;
 extern char mp_thread_bad_request[];
@@ -39,7 +39,7 @@ ASM_FUNC("asm/mp_core/handwritten", func_00126E38);
 /* localdecomp:start thread_request_worker */
 /* thread_request_worker: Wait for requests in queue and wake a thread, rotate a ready queue
  * or suspend a thread. This worker runs indefinitely. */
-void thread_request_worker(ThreadQueue_126EA0 *queue) {
+void thread_request_worker(ThreadRequestQueue *queue) {
     u32 index;
 
     for (;;) {

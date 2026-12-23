@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_005128F8.c, which this file was cut from */
-extern void func_L39_004F74E8(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 
 /* localdecomp:start func_L39_005148F8 */
-typedef struct { s32 cap; s32 n; unsigned long *d; } S_005148F8;
-extern s32 func_L39_00512948(s32, void *);
-extern void func_L39_004F74E8(void *, s32, s32);
+typedef struct { s32 cap; s32 n; unsigned long *d; } BigNum;
+extern s32 bigint_grow_keep(s32, void *);
+extern void mem_set_checked(void *, s32, s32);
 /* Adds a big number into another in place, total = total + addend, extending total with zero
    words first when it is shorter, and growing it by one word when the final carry is set.
    Parameters: addend the number added, total the number added into. Returns 0 or the grow error. */
-s32 func_L39_005148F8(S_005148F8 *addend, S_005148F8 *total) {
+s32 bigint_add_in_place(BigNum *addend, BigNum *total) {
     unsigned long *dest;
     unsigned long *source;
     unsigned long sum;
@@ -23,12 +24,12 @@ s32 func_L39_005148F8(S_005148F8 *addend, S_005148F8 *total) {
     if (total->n < addend->n) {
         i = addend->n;
         if (total->cap < i) {
-            err = func_L39_00512948(i + 1, total);
+            err = bigint_grow_keep(i + 1, total);
             if (err != 0) {
                 return err;
             }
         }
-        func_L39_004F74E8(total->d + total->n, 0, (i - total->n) * 8);
+        mem_set_checked(total->d + total->n, 0, (i - total->n) * 8);
         total->n = i;
     }
     dest = total->d;
@@ -60,7 +61,7 @@ s32 func_L39_005148F8(S_005148F8 *addend, S_005148F8 *total) {
     }
     i = total->n + 1;
     if (total->cap < i) {
-        err = func_L39_00512948(i, total);
+        err = bigint_grow_keep(i, total);
         if (err != 0) {
             return err;
         }
@@ -77,7 +78,7 @@ typedef struct { s32 cap; s32 n; unsigned long *d; } S_00514AA0;
 /* Subtracts a big number from another in place, num = num - subtrahend, with borrow propagation,
    then trims the zero top words of num. Returns 0, or 0x109 when subtrahend is longer or a
    borrow is left over. Parameters: subtrahend the number taken away, num the number reduced. */
-s32 func_L39_00514AA0(S_00514AA0 *subtrahend, S_00514AA0 *num) {
+s32 bigint_sub_in_place(S_00514AA0 *subtrahend, S_00514AA0 *num) {
     s32 num_words = num->n;
     unsigned long *num_data = num->d;
     unsigned long *sub_data = subtrahend->d;

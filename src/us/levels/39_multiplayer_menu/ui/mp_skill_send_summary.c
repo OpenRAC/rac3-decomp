@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006E1108 (src/levels/39_multiplayer_menu/L39_006E0D90.c) */
 /* localdecomp:start func_L39_006DE5A8 */
@@ -36,7 +38,7 @@ typedef struct {
     u8 f1E4;
     u8 f1E5;
     char pad[2];
-} S_006E1108;
+} SendSummaryReport;
 typedef struct {
     S_006E1108_Hdr hdr;
     char pad[0x30 - 0x20];
@@ -77,21 +79,21 @@ typedef struct {
     char pad80D[3];
     u8 f810;
 } S_006E1108_D;
-extern S_006E1108_D D_L39_001FD968;
-extern S_006E1108_Src D_001A5ED8;
+extern S_006E1108_D mp_results_block_us;
+extern S_006E1108_Src mp_local_skill_profile_us;
 __asm__(".extern D_L39_00240580, 16");
-extern u8 D_L39_00240580;
-extern char D_L39_0024A1F8[];
-extern char D_001A6032[];
+extern u8 mp_previous_level_mp_us;
+extern char mp_match_hash_format_us[];
+extern char mp_match_summary_destination_us[];
 void func_0011D534(void *, s32, s32);
 s32 func_00120048(char *, char *, ...);
 s32 func_00120884(void *);
 void func_0014C280(char *, char *);
 void func_0014AB98(s32, char *, s32, s32, s32, void *);
-s32 func_L39_006DE570(u8 *arg0);
+s32 mp_skill_name_hash(u8 *arg0);
 
-void func_L39_006DE5A8(void) {
-    S_006E1108 s;
+void mp_skill_send_summary_us(void) {
+    SendSummaryReport s;
     char buf[0x10];
     s32 i;
     s32 k;
@@ -99,40 +101,40 @@ void func_L39_006DE5A8(void) {
 
     i = 0;
     func_0011D534(&s, 0, sizeof(s));
-    s.hdr.h0 = D_001A5ED8.hdr.h0;
-    s.hdr.h1 = D_001A5ED8.hdr.h1;
-    s.f148 = D_L39_001FD968.f1A8;
-    s.f149 = D_L39_001FD968.f1AC;
-    s.f1E2 = D_L39_001FD968.f80C;
-    s.f1E3 = D_L39_001FD968.f810;
-    s.f1E4 = D_L39_00240580;
-    s.f1E5 = D_001A5ED8.f30;
+    s.hdr.h0 = mp_local_skill_profile_us.hdr.h0;
+    s.hdr.h1 = mp_local_skill_profile_us.hdr.h1;
+    s.f148 = mp_results_block_us.f1A8;
+    s.f149 = mp_results_block_us.f1AC;
+    s.f1E2 = mp_results_block_us.f80C;
+    s.f1E3 = mp_results_block_us.f810;
+    s.f1E4 = mp_previous_level_mp_us;
+    s.f1E5 = mp_local_skill_profile_us.f30;
     for (; i < 8; i++) {
-        for (k = 0; k < D_L39_001FD968.ent[i].count; k++) {
-            s32 id = D_L39_001FD968.ent[i].ids[k];
-            s.a[id] = D_L39_001FD968.ent[i].a[k];
-            s.b[id] = D_L39_001FD968.ent[i].b[k];
-            s.c[id] = D_L39_001FD968.ent[i].c[k];
+        for (k = 0; k < mp_results_block_us.ent[i].count; k++) {
+            s32 id = mp_results_block_us.ent[i].ids[k];
+            s.a[id] = mp_results_block_us.ent[i].a[k];
+            s.b[id] = mp_results_block_us.ent[i].b[k];
+            s.c[id] = mp_results_block_us.ent[i].c[k];
         }
-        h = func_L39_006DE570(D_L39_001FD968.names[i]);
-        func_00120048(s.names[i], D_L39_0024A1F8, h);
-        s.f0F8[i] = D_L39_001FD968.f100[i].v;
-        s.f100[i] = D_L39_001FD968.f120[i].v;
-        s.f108[i].b0 = D_L39_001FD968.f140[i].f0;
-        s.f108[i].b1 = D_L39_001FD968.f140[i].f2;
-        s.f118[i] = D_L39_001FD968.f160[i];
-        s.f120[i] = D_L39_001FD968.f168[i];
-        s.f128[i] = D_L39_001FD968.f180[i];
-        s.f138[i] = D_L39_001FD968.f170[i];
-        s.f140[i] = D_L39_001FD968.f178[i];
-        s.f14A[i] = D_L39_001FD968.f1B8[i];
+        h = mp_skill_name_hash(mp_results_block_us.names[i]);
+        func_00120048(s.names[i], mp_match_hash_format_us, h);
+        s.f0F8[i] = mp_results_block_us.f100[i].v;
+        s.f100[i] = mp_results_block_us.f120[i].v;
+        s.f108[i].b0 = mp_results_block_us.f140[i].f0;
+        s.f108[i].b1 = mp_results_block_us.f140[i].f2;
+        s.f118[i] = mp_results_block_us.f160[i];
+        s.f120[i] = mp_results_block_us.f168[i];
+        s.f128[i] = mp_results_block_us.f180[i];
+        s.f138[i] = mp_results_block_us.f170[i];
+        s.f140[i] = mp_results_block_us.f178[i];
+        s.f14A[i] = mp_results_block_us.f1B8[i];
         for (k = 0; k < 9; k++) {
-            s.f152[i][k].b0 = D_L39_001FD968.f1C8[i][k * 4];
-            s.f152[i][k].b1 = D_L39_001FD968.f1C8[i][k * 4 + 2];
+            s.f152[i][k].b0 = mp_results_block_us.f1C8[i][k * 4];
+            s.f152[i][k].b1 = mp_results_block_us.f1C8[i][k * 4 + 2];
         }
     }
-    if (func_00120884(D_001A6032) != 0) {
-        func_0014C280(buf, D_001A6032);
+    if (func_00120884(mp_match_summary_destination_us) != 0) {
+        func_0014C280(buf, mp_match_summary_destination_us);
         func_0014AB98(0, buf, 2, 0, sizeof(s), &s);
     }
 }

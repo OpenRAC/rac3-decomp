@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -13,7 +14,7 @@ typedef struct {
 /* Derives the two dual-prime motion vectors in dmv from the decoded vector (mvx, mvy) and the
    small offsets in dmvector (MPEG-2 video). Frame pictures (picture structure 3) scale by field
    order; field pictures fill only the first pair. */
-void func_00130210(S_130210 *dec, int *dmv, int *dmvector, int mvx, int mvy)
+void dualPrimeVector(S_130210 *dec, int *dmv, int *dmvector, int mvx, int mvy)
 {
     if (dec->picture_structure == 3) {
         if (dec->top_field_first) {

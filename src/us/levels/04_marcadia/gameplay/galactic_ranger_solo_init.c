@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/us/levels/level_04.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L04_003CE348 (src/levels/04_marcadia/L04_003CD2C0.c): 0.00392 -> 0.00272222 */
-extern void func_L04_003CC8F0(u8 *, s32, s32, s32);
-extern void func_L01_00441FB8(u8 *, s32, s32);
-extern s32 func_L04_003CC4D8(u8 *a0);
+extern void galactic_ranger_solo_set_sequence(u8 *, s32, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
+extern s32 galactic_ranger_solo_init(u8 *a0);
 
 /* localdecomp:start func_L04_003CC4D8 */
 typedef int u128_3CE348 __attribute__((mode(TI)));
 
-typedef struct S_3CE348 {
+typedef struct GalacticRangerSoloVars {
     u8 pad0[0x30];
     f32 f30;
     s16 f34;
@@ -68,20 +70,20 @@ typedef struct S_3CE348 {
     s32 f308;
     s16 f30C;
     s16 f30E;
-} S_3CE348;
+} GalacticRangerSoloVars;
 
 extern void *func_003C24B0(s32 a0, s32 a1);
-extern s32 func_L01_00452E70(void *a0, u8 *a1);
-extern void (**func_L01_00438468(s32 a0, s32 a1))(u8 *);
+extern s32 moby_follow_parent(void *a0, u8 *a1);
+extern void (**class_vtable_get_kind0(s32 a0, s32 a1))(u8 *);
 extern void func_003C2880(u8 *a0);
-extern void func_L04_003CC8F0(u8 *a0, s32 a1, s32 a2, s32 a3);
-extern void func_L01_00441FB8(u8 *a0, s32 a1, s32 a2);
+extern void galactic_ranger_solo_set_sequence(u8 *a0, s32 a1, s32 a2, s32 a3);
+extern void moby_set_state(u8 *a0, s32 a1, s32 a2);
 
 /* Initialises a moby's variable block: copies its position, sets many color, size and angle
  * defaults, allocates a class 0x19C1 child tied to it with moby_follow_parent, then sets state 3
  * (or runs a class 0x19E1 callback when f240 is positive). */
-s32 func_L04_003CC4D8(u8 *a0) {
-    S_3CE348 *s1 = *(S_3CE348 **)(a0 + 0x68);
+s32 galactic_ranger_solo_init(u8 *a0) {
+    GalacticRangerSoloVars *s1 = *(GalacticRangerSoloVars **)(a0 + 0x68);
     s16 h34;
     u128_3CE348 position;
     void *p;
@@ -128,7 +130,7 @@ s32 func_L04_003CC4D8(u8 *a0) {
     if (s1->f300 == 0) {
         p = func_003C24B0(0x19C1, 0x80);
         s1->f300 = p;
-        func_L01_00452E70(p, a0);
+        moby_follow_parent(p, a0);
     }
 
     s1->f30C = (s1->f304 == -1);
@@ -137,9 +139,9 @@ s32 func_L04_003CC4D8(u8 *a0) {
     s1->f2F4 = 0;
     s1->f2F8 = 0;
     if (s1->f240 > 0) {
-        t = func_L01_00438468(0x19E1, 0x6C);
+        t = class_vtable_get_kind0(0x19E1, 0x6C);
         s1->f240 = -1;
-        func_L04_003CC8F0(a0, 0, 0, 1);
+        galactic_ranger_solo_set_sequence(a0, 0, 0, 1);
         s1->f24E = 11;
         s1->f24F = 4;
         (*t)(a0);
@@ -148,8 +150,8 @@ s32 func_L04_003CC4D8(u8 *a0) {
             s1->f300 = 0;
         }
     } else {
-        func_L01_00441FB8(a0, 3, 0);
-        func_L04_003CC8F0(a0, 0, 0, 1);
+        moby_set_state(a0, 3, 0);
+        galactic_ranger_solo_set_sequence(a0, 0, 0, 1);
     }
     return 0;
 }

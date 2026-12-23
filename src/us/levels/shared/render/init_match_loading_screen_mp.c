@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00677FD8 (src/levels/shared/L39_00677F28.c) */
 void func_L39_00608730(s32, s32);
@@ -63,7 +64,7 @@ typedef struct {
     u8 f6AD;
     u8 f6AE;
     u8 f6AF;
-} G_00677FD8;
+} MpMatchLoadingScreen;
 
 typedef struct {
     u8 pad0[0x17C];
@@ -86,18 +87,18 @@ typedef struct {
     s8 f19C;
     u8 pad19D[2];
     u8 f19F;
-} P_00677FD8;
+} MpLoadingMatchSettings;
 
 typedef struct {
     u8 pad0[0x170];
     s32 f170;
     u8 pad174[0x604 - 0x174];
     s32 f604;
-} R_00677FD8;
+} MpLoadingNetworkState;
 
-extern G_00677FD8 D_L39_00352DE0;
-extern P_00677FD8 *D_001D5F30_sda_006755F0;
-extern R_00677FD8 D_001A5E50;
+extern MpMatchLoadingScreen D_L39_00352DE0;
+extern MpLoadingMatchSettings *D_001D5F30_sda_006755F0;
+extern MpLoadingNetworkState mp_network_state_us;
 extern s32 D_L39_002407AC[2];
 extern char D_L39_002467A8[];
 extern char D_L39_002467B0[];
@@ -106,15 +107,15 @@ extern char D_L39_002467C0[];
 extern s32 func_0037DF98(s32);
 extern s32 func_001206F4(char *, s32);
 extern s32 func_00120048(char *, char *, ...);
-extern void func_L39_00675DC8(void);
-extern s32 func_L39_006773A8(void);
-extern s32 func_L39_00677D50();
+extern void select_loading_rows_mp_us(void);
+extern s32 select_loading_tip_mp_us(void);
+extern s32 weapon_enabled_mp();
 
 /* Fills a menu's text buffers with the lines for the current player's settings, choosing each
- * string with text_get by flags in the player data, calls func_L39_00675DC8, and stores a few
+ * string with text_get by flags in the player data, calls `select_loading_rows_mp_us`, and stores a few
  * option values; returns 1. */
-s32 func_L39_006755F0(void) {
-    G_00677FD8 *g;
+s32 init_match_loading_screen_mp_us(void) {
+    MpMatchLoadingScreen *g;
     func_L39_00608730(0, 0);
     g = &D_L39_00352DE0;
     g->f24 = 0.0f;
@@ -212,8 +213,8 @@ s32 func_L39_006755F0(void) {
         func_00120048(D_L39_00352DE0.s2A0, func_0037DF98(0x192F));
     }
     D_L39_00352DE0.f6A4 = 0;
-    if (D_001A5E50.f170 == 0) {
-        D_L39_00352DE0.f6A4 = (D_001A5E50.f604 & 7) * 5;
+    if (mp_network_state_us.f170 == 0) {
+        D_L39_00352DE0.f6A4 = (mp_network_state_us.f604 & 7) * 5;
     } else {
         D_L39_00352DE0.f6A4 = D_L39_002407AC[1];
     }
@@ -222,17 +223,17 @@ s32 func_L39_006755F0(void) {
     } else {
         func_00120048(D_L39_00352DE0.s1A0, func_0037DF98(0xF3F));
     }
-    func_L39_00675DC8();
-    D_L39_00352DE0.f6A0 = func_L39_006773A8();
+    select_loading_rows_mp_us();
+    D_L39_00352DE0.f6A0 = select_loading_tip_mp_us();
     func_001206F4(D_L39_00352DE0.s5A0, func_0037DF98(D_L39_00352DE0.f6A0));
-    D_L39_00352DE0.f6A8 = func_L39_00677D50(3);
-    D_L39_00352DE0.f6A9 = func_L39_00677D50(1);
-    D_L39_00352DE0.f6AA = func_L39_00677D50(2);
-    D_L39_00352DE0.f6AB = func_L39_00677D50(4);
-    D_L39_00352DE0.f6AC = func_L39_00677D50(5);
-    D_L39_00352DE0.f6AD = func_L39_00677D50(6);
-    D_L39_00352DE0.f6AE = func_L39_00677D50(9);
-    D_L39_00352DE0.f6AF = func_L39_00677D50(7);
+    D_L39_00352DE0.f6A8 = weapon_enabled_mp(3);
+    D_L39_00352DE0.f6A9 = weapon_enabled_mp(1);
+    D_L39_00352DE0.f6AA = weapon_enabled_mp(2);
+    D_L39_00352DE0.f6AB = weapon_enabled_mp(4);
+    D_L39_00352DE0.f6AC = weapon_enabled_mp(5);
+    D_L39_00352DE0.f6AD = weapon_enabled_mp(6);
+    D_L39_00352DE0.f6AE = weapon_enabled_mp(9);
+    D_L39_00352DE0.f6AF = weapon_enabled_mp(7);
     return 1;
 }
 /* localdecomp:end func_L39_006755F0 */

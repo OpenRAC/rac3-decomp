@@ -1,9 +1,16 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_04.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_04.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l04_001dfd9c.h"
+#include "names/variants/levels/shared/effects/fx_jagged_beam.h"
 
 /* localdecomp:start func_L04_003D10D0 */
 /* Copies a chain node's level settings from the source moby's pvars into its own; a positive
    second distance overrides the first. */
-void func_L04_003D10D0(u8 *moby, u8 *source) {
+void turret_chain_node_apply_settings(u8 *moby, u8 *source) {
     u8 *settings = *(u8 **)(source + 104);
     u8 *pvars = *(u8 **)(moby + 104);
     *(s32 *)(pvars + 128) = *(s32 *)(settings + 0);
@@ -22,35 +29,35 @@ void func_L04_003D10D0(u8 *moby, u8 *source) {
 /* localdecomp:start func_L04_003D1128 */
 typedef void (*Fn_003CF2A0)(u8 *);
 
-extern u8 D_001A30B0[];
-extern void func_003C2880(s32);
-extern void func_003A4F28(s32);
-extern Fn_003CF2A0 *func_L01_0043B548(s32, s32);
+extern u8 sound_slots_base[];
+extern void moby_remove(s32);
+extern void sound_stop(s32);
+extern Fn_003CF2A0 *class_vtable_get_kind0(s32, s32);
 
 /* Removes a chain node's control object and turret, stops its sound if the slot still belongs to
    it, then calls class 0x19E1's handler. */
-void func_L04_003D1128(u8 *moby) {
+void turret_chain_node_destroy(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 104);
     s32 sound_slot;
     u8 *slot;
 
     if (*(s32 *)(pvars + 156) != 0) {
-        func_003C2880(*(s32 *)(pvars + 156));
+        moby_remove(*(s32 *)(pvars + 156));
         *(s32 *)(pvars + 156) = 0;
     }
     if (*(s32 *)(pvars + 160) != 0) {
-        func_003C2880(*(s32 *)(pvars + 160));
+        moby_remove(*(s32 *)(pvars + 160));
         *(s32 *)(pvars + 160) = 0;
     }
     sound_slot = *(s32 *)(pvars + 164);
     if (sound_slot != -1) {
-        slot = D_001A30B0 + (sound_slot << 7);
+        slot = sound_slots_base + (sound_slot << 7);
         if (*(u8 **)(slot + 220) == moby && slot[208] != 0) {
-            func_003A4F28(sound_slot);
+            sound_stop(sound_slot);
         }
     }
     *(s32 *)(pvars + 164) = -1;
-    (*func_L01_0043B548(6625, 108))(moby);
+    (*class_vtable_get_kind0(6625, 108))(moby);
 }
 /* localdecomp:end func_L04_003D1128 */
 
@@ -68,53 +75,53 @@ int func_L04_003D11E0(u8 *moby) {
 /* localdecomp:start func_L04_003D11F8 */
 #include "vu0.h"
 
-extern f32 func_00382538(void);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_003C4C18(void *, f32);
-extern void func_L01_00409658(void *, f32, f32, f32, s32, s32, s32, s32, s32, s32);
-extern void func_003D9508(void *, s32, s32, s32, f32, f32, f32);
+extern f32 rand_angle(void);
+extern void vec_scale(void *, void *, f32);
+extern void vec_jitter(void *, f32);
+extern void fx_loop_strip(void *, f32, f32, f32, s32, s32, s32, s32, s32, s32);
+extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
 
 /* Draws a jagged glowing beam between two points: ten points with the inner ones randomly
    offset, plus two glows at each end. */
-void func_L04_003D11F8(vu0_v4 *from, vu0_v4 *to) {
+void fx_jagged_beam(vu0_v4 *from, vu0_v4 *to) {
     vu0_v4 point;
     vu0_v4 segment;
     f32 points[10][4] __attribute__((aligned(16)));
     s32 i;
 
     vec_sub_ab(&segment, to, from);
-    func_0038CE20(&segment, &segment, 0.111111112f);
+    vec_scale(&segment, &segment, 0.111111112f);
     point = *from;
     for (i = 0; i < 10; i++) {
         *(vu0_v4 *)points[i] = point;
         if (i != 0 && i != 9) {
-            func_003C4C18(points[i], 0.3f);
+            vec_jitter(points[i], 0.3f);
         }
         points[i][3] = 0.075f;
         vec_add_ab(&point, &point, &segment);
     }
-    func_L01_00409658(points, 0.075f, 4.0f, 0.0f, 0x17, 0x17, 0xB, -1, 0x80802020, 0);
-    func_003D9508(from, 0x31, -1, 1, 0.5f, 0.3f, func_00382538());
-    func_003D9508(from, 0x31, 0x80802020, 1, 1.2f, 0.3f, func_00382538());
-    func_003D9508(to, 0x31, -1, 1, 0.5f, 0.3f, func_00382538());
-    func_003D9508(to, 0x31, 0x80802020, 1, 1.2f, 0.3f, func_00382538());
+    fx_loop_strip(points, 0.075f, 4.0f, 0.0f, 0x17, 0x17, 0xB, -1, 0x80802020, 0);
+    fx_billboard(from, 0x31, -1, 1, 0.5f, 0.3f, rand_angle());
+    fx_billboard(from, 0x31, 0x80802020, 1, 1.2f, 0.3f, rand_angle());
+    fx_billboard(to, 0x31, -1, 1, 0.5f, 0.3f, rand_angle());
+    fx_billboard(to, 0x31, 0x80802020, 1, 1.2f, 0.3f, rand_angle());
 }
 /* localdecomp:end func_L04_003D11F8 */
 
 /* localdecomp:start func_L04_003D1420 */
 #include "vu0.h"
 
-typedef struct O_3D1420_003D1420 O_3D1420_003D1420;
+typedef struct TurretChainBeamMoby TurretChainBeamMoby;
 typedef struct {
     u8 pad0[0x90];
     s32 i90;
-    O_3D1420_003D1420 *p94;
-} M_3D1420_003D1420;
-struct O_3D1420_003D1420 {
+    TurretChainBeamMoby *p94;
+} TurretChainBeamVars;
+struct TurretChainBeamMoby {
     u8 pad0[0x10];
     vu0_q q10;
     u8 pad20[0x68 - 0x20];
-    M_3D1420_003D1420 *p68;
+    TurretChainBeamVars *p68;
     u8 pad6C[0x90 - 0x6C];
     s32 i90;
     u8 pad94[0xD0 - 0x94];
@@ -123,26 +130,26 @@ struct O_3D1420_003D1420 {
 };
 extern f32 D_L04_001DEB30_003D1420; __asm__(".extern D_L04_001DEB30_003D1420, 4");
 extern f32 D_L04_001DEB34_003D1420; __asm__(".extern D_L04_001DEB34_003D1420, 4");
-extern void func_0038CE20(void *, void *, f32);
-extern void func_L04_003D11F8_003D1420(vu0_q *, vu0_q *);
+extern void vec_scale(void *, void *, f32);
+extern void fx_jagged_beam_003D1420(vu0_q *, vu0_q *);
 
 /* Draw callback that draws the beam from a chain node to the next one; a finished end is offset
    along its own axes, others start at their position. */
-void func_L04_003D1420(O_3D1420_003D1420 *node) {
+void turret_chain_node_beam_draw(TurretChainBeamMoby *node) {
     vu0_q ends[2];
     vu0_q side_offset;
     vu0_q origin;
     vu0_q qa, qb;
-    M_3D1420_003D1420 *pvars;
-    O_3D1420_003D1420 *next;
+    TurretChainBeamVars *pvars;
+    TurretChainBeamMoby *next;
 
     pvars = node->p68;
     next = pvars->p94;
     if (pvars->i90 < 0) {
         ends[0] = node->q10;
     } else {
-        func_0038CE20(&ends[0], &node->qE0, D_L04_001DEB30_003D1420);
-        func_0038CE20(&side_offset, &node->qD0, D_L04_001DEB34_003D1420);
+        vec_scale(&ends[0], &node->qE0, D_L04_001DEB30_003D1420);
+        vec_scale(&side_offset, &node->qD0, D_L04_001DEB34_003D1420);
         __asm__("lqc2 %0, %4\n"
                 "\tlqc2 %1, %5\n"
                 "\tvadd.xyz %1, %1, %0\n"
@@ -156,15 +163,15 @@ void func_L04_003D1420(O_3D1420_003D1420 *node) {
     if (next->i90 < 0) {
         ends[1] = pvars->p94->q10;
     } else {
-        func_0038CE20(&ends[1], &pvars->p94->qE0, D_L04_001DEB30_003D1420);
-        func_0038CE20(&side_offset, &pvars->p94->qD0, -D_L04_001DEB34_003D1420);
+        vec_scale(&ends[1], &pvars->p94->qE0, D_L04_001DEB30_003D1420);
+        vec_scale(&side_offset, &pvars->p94->qD0, -D_L04_001DEB34_003D1420);
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(ends[1]));
         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(side_offset));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(ends[1]) : "j"(qa));
         vec_add_ab(&ends[1], &ends[1], &pvars->p94->q10);
     }
-    func_L04_003D11F8_003D1420(&ends[0], &ends[1]);
+    fx_jagged_beam_003D1420(&ends[0], &ends[1]);
 }
 /* localdecomp:end func_L04_003D1420 */
 
@@ -206,7 +213,7 @@ typedef struct {
     s32 i25CC;
     u8 p25D0[0x15];
     u8 b25E5;
-} G_003D1550;
+} TurretHeroView;
 typedef struct {
     u8 p0[0x44];
     u8 *p44;
@@ -222,7 +229,7 @@ typedef struct {
     s32 i64;
     u8 p68[0x3C];
     u8 bA4;
-} C_003D1550;
+} TurretControlOptions;
 typedef struct {
     u8 p0[0x20];
     f32 f20;
@@ -232,92 +239,92 @@ typedef struct {
     f32 f30;
     u8 p34[4];
     s32 i38;
-} P_003D1550;
-extern G_003D1550 D_001A4BE0; __asm__(".extern D_001A4BE0, 16");
-extern T_003D1550 D_001A30B0_003D1550; __asm__(".extern D_001A30B0_003D1550, 16");
-extern C_003D1550 D_00143950; __asm__(".extern D_00143950, 16");
-extern u8 *D_001D52FC;
-extern s32 D_L04_002D1F30[];
+} TurretCameraShakeView;
+extern TurretHeroView hero; __asm__(".extern D_001A4BE0, 16");
+extern T_003D1550 sound_slots_base_003D1550; __asm__(".extern D_001A30B0_003D1550, 16");
+extern TurretControlOptions display_is_50hz; __asm__(".extern D_00143950, 16");
+extern u8 *hero_pad;
+extern s32 message_slots[];
 typedef struct {
     u8 p0[0x68];
     u8 *p68;
     u8 p6C[0x94];
-} M_003D1550;
-extern M_003D1550 *D_L04_001DFD9C;
-extern P_003D1550 D_L04_001E2840; __asm__(".extern D_L04_001E2840, 16");
-extern u8 D_L04_001F06C0[];
-extern f32 D_L04_001DEB60; __asm__(".extern D_L04_001DEB60, 4");
-extern f32 D_L04_001DEB64; __asm__(".extern D_L04_001DEB64, 4");
-extern f32 D_L04_001DEB68; __asm__(".extern D_L04_001DEB68, 4");
-extern f32 D_L04_001DEB70[2]; __asm__(".extern D_L04_001DEB70, 4");
-extern f32 D_L04_001DEB80; __asm__(".extern D_L04_001DEB80, 4");
-extern f32 D_L04_001DEB84; __asm__(".extern D_L04_001DEB84, 4");
-extern f32 D_L04_001DEB88; __asm__(".extern D_L04_001DEB88, 4");
+} TurretMobyRecord;
+extern TurretMobyRecord *moby_array;
+extern TurretCameraShakeView camera_transform_marcadia; __asm__(".extern D_L04_001E2840, 16");
+extern u8 light_slots[];
+extern f32 turret_camera_distance; __asm__(".extern D_L04_001DEB60, 4");
+extern f32 turret_camera_height; __asm__(".extern D_L04_001DEB64, 4");
+extern f32 turret_camera_pitch_pull; __asm__(".extern D_L04_001DEB68, 4");
+extern f32 turret_light_offset[2]; __asm__(".extern D_L04_001DEB70, 4");
+extern f32 turret_retract_depth; __asm__(".extern D_L04_001DEB80, 4");
+extern f32 turret_hero_seat_offset; __asm__(".extern D_L04_001DEB84, 4");
+extern f32 turret_seat_height; __asm__(".extern D_L04_001DEB88, 4");
 extern f32 D_L04_001DEB8C; __asm__(".extern D_L04_001DEB8C, 4");
 extern f32 D_L04_001DEB90; __asm__(".extern D_L04_001DEB90, 4");
-extern f32 D_L04_001DEB94; __asm__(".extern D_L04_001DEB94, 4");
-extern f32 D_L04_001DEB98; __asm__(".extern D_L04_001DEB98, 4");
-extern f32 D_L04_001DEB9C; __asm__(".extern D_L04_001DEB9C, 4");
-extern f32 D_L04_001DEBA0; __asm__(".extern D_L04_001DEBA0, 4");
-extern f32 D_L04_001DEBAC; __asm__(".extern D_L04_001DEBAC, 4");
-extern f32 D_L04_001DEBB0; __asm__(".extern D_L04_001DEBB0, 4");
-extern s32 D_L04_001DEBB8; __asm__(".extern D_L04_001DEBB8, 4");
+extern f32 turret_yaw_accel_degrees; __asm__(".extern D_L04_001DEB94, 4");
+extern f32 turret_pitch_accel_degrees; __asm__(".extern D_L04_001DEB98, 4");
+extern f32 turret_yaw_damping; __asm__(".extern D_L04_001DEB9C, 4");
+extern f32 turret_pitch_damping; __asm__(".extern D_L04_001DEBA0, 4");
+extern f32 turret_gunner_yaw_max_speed; __asm__(".extern D_L04_001DEBAC, 4");
+extern f32 turret_gunner_pitch_max_speed; __asm__(".extern D_L04_001DEBB0, 4");
+extern s32 turret_use_both_sticks; __asm__(".extern D_L04_001DEBB8, 4");
 
-extern void func_L04_003D3018(u8 *, u8 *);
-extern s32 func_L04_003D3228(u8 *, u8 *);
-extern void func_L04_003D3B90(void);
-extern void func_L04_003D3EE0(void);
-extern void func_L04_003D3F00(u8 *, u8 *);
-extern void func_L04_003D3F68(u8 *, u8 *, void *);
-extern void func_L04_003553F0(u8 *, f32, void *, void *, s32, u32, s32, s32);
+extern void turret_init(u8 *, u8 *);
+extern s32 turret_damage_update(u8 *, u8 *);
+extern void turret_hud_create(void);
+extern void turret_hud_release(void);
+extern void turret_hud_health_update(u8 *, u8 *);
+extern void turret_place_gunner(u8 *, u8 *, void *);
+extern void energy_l04_bolt_spawn(u8 *, f32, void *, void *, s32, u32, s32, s32);
 extern void func_L04_003FDF80(s32);
-extern void func_L04_00477498(void *, void *, u32, s32, f32);
-extern s32 func_L04_0050CB28(s32, s32);
-extern void func_L01_003EB350(s32, void *);
-extern void func_L01_003EB3C0(s32, void *);
-extern void func_L01_003EB438(s32, void *, void *, s32, s32, s32);
-extern void func_L01_003EB5E0(s32, s32);
-extern void func_L01_003F6F20(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
-extern void func_L01_0040E408(void *, void *, f32);
-extern s32 func_L01_00424CB0(void *, f32, f32, f32, f32, f32);
-extern void func_L01_00424D88(s32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_00448890(void *, void *, s32, f32, f32, f32, f32);
-extern u8 *func_L01_00449020(void *);
-extern s32 func_L01_0044C108(void *);
-extern s32 func_L01_0044E1B8(void *, f32);
-extern void func_L01_0044E850(void *, void *, s32, f32, f32);
-extern s32 func_L01_004561B8(void *);
-extern void func_L01_00456230(void *, s32);
-extern s32 func_0038CAD0(void *);
-extern void func_0038CBA0(void *, s32);
-extern void func_0038CDF8(void *, void *, void *, f32);
-extern f32 func_0038CEA8(void *);
-extern f32 func_0038CED8(void *);
-extern f32 func_0038CF00(void *, void *);
-extern f32 func_0038CF38(void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038D000(void *, void *, void *);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038DB00(f32, f32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern void func_003C2F58(void *, s32, void *);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_003C7C38(void *);
-extern s32 func_00382498(s32, s32);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_00382538(void);
-extern void func_00382760(void *, f32, f32, f32);
-extern void func_003A4F28(s32);
-extern s32 func_003A52A0(s32, s32, void *);
+extern void particle_spawn_velocity_sprite(void *, void *, u32, s32, f32);
+extern s32 hero_change_state_marcadia(s32, s32);
+extern void camera_scripted_set_position(s32, void *);
+extern void camera_scripted_set_angles(s32, void *);
+extern void camera_scripted_set(s32, void *, void *, s32, s32, s32);
+extern void camera_end_current(s32, s32);
+extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+extern void divide_vector_xyz(void *, void *, f32);
+extern s32 light_add_floats(void *, f32, f32, f32, f32, f32);
+extern void light_remove(s32);
+extern void moby_set_state(void *, s32, s32);
+extern void angle_approach(void *, void *, s32, f32, f32, f32, f32);
+extern u8 *moby_target_info(void *);
+extern s32 level_chunk_is_current_at(void *);
+extern s32 anim_frame_reached(void *, f32);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
+extern s32 moby_state_entered(void *);
+extern void moby_set_triggered(void *, s32);
+extern s32 timer_tick(void *);
+extern void zero_qwords(void *, s32);
+extern void vec3_lerp(void *, void *, void *, f32);
+extern f32 vec_length(void *);
+extern f32 vec_length_xy(void *);
+extern f32 vec_distance(void *, void *);
+extern f32 vec_distance_xy(void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern s32 colour_lerp(s32, s32, f32);
+extern void moby_point_position(void *, s32, void *);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void moby_update_bounds(void *);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
+extern void dir_from_angles(void *, f32, f32, f32);
+extern void sound_stop(s32);
+extern s32 moby_play_sound(s32, s32, void *);
 
 /* Update for a mountable gun turret. Handles the hero getting on and off, then runs by state: 1
    waits empty (with a blinking light), 2 is aimed and fired by the hero from its two barrels in
    turn, 3 is worked by a gunner moby that aims at its own target or sweeps at random. */
-void func_L04_003D1550(u8 *moby) {
+void mounted_turret_update(u8 *moby) {
     vu0_v4 seat_pos;
     vu0_v4 seat_offset;
     vu0_v4 c;
@@ -346,20 +353,20 @@ void func_L04_003D1550(u8 *moby) {
 
     pvars = *(u8 **)(moby + 0x68);
     if (moby[0x20] == 0) {
-        func_L04_003D3018(moby, pvars);
+        turret_init(moby, pvars);
     }
-    if (func_L01_0044C108(moby + 0x10) == 0) {
+    if (level_chunk_is_current_at(moby + 0x10) == 0) {
         return;
     }
-    if (func_L04_003D3228(moby, pvars) == 0) {
+    if (turret_damage_update(moby, pvars) == 0) {
         return;
     }
 
     if (moby[0x43] == 1 || moby[0x43] == 2 || moby[0x43] == 5 || moby[0x43] == 4) {
-        *(f32 *)(pvars + 0x88) = func_0038DAB8(*(f32 *)(pvars + 0x88), 0.136135697f);
+        *(f32 *)(pvars + 0x88) = angle_add(*(f32 *)(pvars + 0x88), 0.136135697f);
         *(f32 *)(pvars + 0x8C) = *(f32 *)(pvars + 0x8C) + 0.160000011f;
     } else {
-        *(f32 *)(pvars + 0x88) = func_0038DAB8(*(f32 *)(pvars + 0x88), 0.0418879054f);
+        *(f32 *)(pvars + 0x88) = angle_add(*(f32 *)(pvars + 0x88), 0.0418879054f);
         *(f32 *)(pvars + 0x8C) = *(f32 *)(pvars + 0x8C) - 0.0400000028f;
     }
     if (0.5f < *(f32 *)(pvars + 0x8C)) {
@@ -367,75 +374,75 @@ void func_L04_003D1550(u8 *moby) {
     } else if (*(f32 *)(pvars + 0x8C) < 0.0f) {
         *(f32 *)(pvars + 0x8C) = 0.0f;
     }
-    *(s32 *)(moby + 0x78) = func_0038DBD8(0x8F505050, 0x8F808080,
-                                          func_0038D0B0(*(f32 *)(pvars + 0x88)) * 0.5f + *(f32 *)(pvars + 0x8C));
+    *(s32 *)(moby + 0x78) = colour_lerp(0x8F505050, 0x8F808080,
+                                          fast_sin(*(f32 *)(pvars + 0x88)) * 0.5f + *(f32 *)(pvars + 0x8C));
     *(u16 *)(moby + 0x34) &= ~4;
-    func_003C2F58(moby, 4, &seat_pos);
-    seat_pos.z += D_L04_001DEB88;
+    moby_point_position(moby, 4, &seat_pos);
+    seat_pos.z += turret_seat_height;
 
     if (pvars[0x82] != 2) {
-        if (func_0038CAD0(pvars + 0x98) && moby[0xBC] == 1 && D_001A4BE0.i25CC != 0x14 &&
-            D_001A4BE0.i25CC != 7 && D_001A4BE0.i25C4 != 0x39 && D_L04_002D1F30[0] == 0) {
-            *(vu0_q *)&D_001A4BE0.v90 = *(vu0_q *)(moby + 0xF0);
-            seat_offset.x = func_0038D098(D_001A4BE0.v90.z) * D_L04_001DEB84;
-            seat_offset.y = func_0038D0B0(D_001A4BE0.v90.z) * D_L04_001DEB84;
+        if (timer_tick(pvars + 0x98) && moby[0xBC] == 1 && hero.i25CC != 0x14 &&
+            hero.i25CC != 7 && hero.i25C4 != 0x39 && message_slots[0] == 0) {
+            *(vu0_q *)&hero.v90 = *(vu0_q *)(moby + 0xF0);
+            seat_offset.x = fast_cos(hero.v90.z) * turret_hero_seat_offset;
+            seat_offset.y = fast_sin(hero.v90.z) * turret_hero_seat_offset;
             seat_offset.z = 0.0f;
-            vec_add_ba(&D_001A4BE0.v80, &seat_pos, &seat_offset);
-            func_0038CBA0(D_001A4BE0.aF0, 0xA0);
-            seat_offset.x = func_0038D098(D_001A4BE0.v90.z) * D_L04_001DEB8C;
-            seat_offset.y = func_0038D0B0(D_001A4BE0.v90.z) * D_L04_001DEB8C;
+            vec_add_ba(&hero.v80, &seat_pos, &seat_offset);
+            zero_qwords(hero.aF0, 0xA0);
+            seat_offset.x = fast_cos(hero.v90.z) * D_L04_001DEB8C;
+            seat_offset.y = fast_sin(hero.v90.z) * D_L04_001DEB8C;
             seat_offset.z = 0.0f;
-            r1 = D_L04_001DEB90 - D_L04_001DEB88;
-            vec_add_ab(&D_001A4BE0.vD0, &seat_pos, &seat_offset);
-            D_001A4BE0.vD0.z += r1;
-            if (((*(s32 *)(D_001D52FC + 0x1A4) & 0x10) && pvars[0x81] == 0) ||
-                (moby[0x20] == 2 && D_001A4BE0.i25C4 != 0x31)) {
-                func_L01_003EB5E0(0, 0);
-                func_L04_003D3EE0();
-                *(s32 *)(D_001A4BE0.p25C0 + 0x98) = *(s32 *)(*(u8 **)(D_001A4BE0.p25C0 + 0x24) + 0x10);
-                D_001A4BE0.b25E5 = 0;
-                func_L04_0050CB28(0, 1);
-                D_001A4BE0.p19E0 = 0;
+            r1 = D_L04_001DEB90 - turret_seat_height;
+            vec_add_ab(&hero.vD0, &seat_pos, &seat_offset);
+            hero.vD0.z += r1;
+            if (((*(s32 *)(hero_pad + 0x1A4) & 0x10) && pvars[0x81] == 0) ||
+                (moby[0x20] == 2 && hero.i25C4 != 0x31)) {
+                camera_end_current(0, 0);
+                turret_hud_release();
+                *(s32 *)(hero.p25C0 + 0x98) = *(s32 *)(*(u8 **)(hero.p25C0 + 0x24) + 0x10);
+                hero.b25E5 = 0;
+                hero_change_state_marcadia(0, 1);
+                hero.p19E0 = 0;
                 moby[0xBC] = 2;
-                func_L01_004450F0(moby, 1, -1);
-                func_L01_00456230(moby, 0);
-                func_003C3A10(moby, 0, 0, 1);
+                moby_set_state(moby, 1, -1);
+                moby_set_triggered(moby, 0);
+                moby_anim_blend(moby, 0, 0, 1);
             } else {
                 if (moby[0x20] != 2) {
                     *(s32 *)(pvars + 0xAC) = 2;
-                    func_L01_003EB438(0, D_001A4BE0.p25C0 + 0x10, D_001A4BE0.p25C0 + 0xF0, 0, 0, 0);
+                    camera_scripted_set(0, hero.p25C0 + 0x10, hero.p25C0 + 0xF0, 0, 0, 0);
                     if (moby[0x43] != 3) {
-                        func_003C3A10(moby, 3, 0, 4);
+                        moby_anim_blend(moby, 3, 0, 4);
                     }
                 }
-                func_L01_004450F0(moby, 2, -1);
-                func_L01_00456230(moby, 1);
+                moby_set_state(moby, 2, -1);
+                moby_set_triggered(moby, 1);
                 *(f32 *)(moby + 0x48) = 2.0f;
                 if (pvars[0x81] != 0) {
                     pvars[0x82] = 1;
                 }
             }
         } else if (moby[0xBC] == 2) {
-            if (1.20000005f < func_0038CF00(&seat_pos, D_001A4BE0.p25C0 + 0x10) ||
-                D_001A4BE0.p35C != moby || pvars[0x82] == 1) {
+            if (1.20000005f < vec_distance(&seat_pos, hero.p25C0 + 0x10) ||
+                hero.p35C != moby || pvars[0x82] == 1) {
                 moby[0xBC] = 0;
                 *(s32 *)(pvars + 0x98) = 50;
             }
-        } else if (D_001A4BE0.i25CC != 0x14 && D_001A4BE0.i25CC != 7 &&
-                   D_001A4BE0.i25C4 != 0x39) {
-            if ((pvars[0x82] == 1 && func_0038CF00(&seat_pos, D_001A4BE0.p25C0 + 0x10) < 4.0f) ||
-                (D_001A4BE0.p35C == moby &&
-                 func_0038CF00(&seat_pos, D_001A4BE0.p25C0 + 0x10) < 1.20000005f)) {
-                if (*(s32 *)(pvars + 0x98) == 0 && D_L04_002D1F30[0] == 0) {
+        } else if (hero.i25CC != 0x14 && hero.i25CC != 7 &&
+                   hero.i25C4 != 0x39) {
+            if ((pvars[0x82] == 1 && vec_distance(&seat_pos, hero.p25C0 + 0x10) < 4.0f) ||
+                (hero.p35C == moby &&
+                 vec_distance(&seat_pos, hero.p25C0 + 0x10) < 1.20000005f)) {
+                if (*(s32 *)(pvars + 0x98) == 0 && message_slots[0] == 0) {
                     if (pvars[0x82] == 1) {
-                        *(f32 *)(moby + 0x18) = *(f32 *)(pvars + 0xB8) - D_L04_001DEB80;
+                        *(f32 *)(moby + 0x18) = *(f32 *)(pvars + 0xB8) - turret_retract_depth;
                     }
                     moby[0xBC] = 1;
-                    func_L04_0050CB28(0x31, 1);
-                    D_001A4BE0.p19E0 = moby;
-                    *(s32 *)(D_001A4BE0.p25C0 + 0x98) = 0;
-                    D_001A4BE0.b25E5 = 1;
-                    func_L04_003D3B90();
+                    hero_change_state_marcadia(0x31, 1);
+                    hero.p19E0 = moby;
+                    *(s32 *)(hero.p25C0 + 0x98) = 0;
+                    hero.b25E5 = 1;
+                    turret_hud_create();
                 }
             }
         }
@@ -443,36 +450,36 @@ void func_L04_003D1550(u8 *moby) {
 
     switch (moby[0x20]) {
     case 1:
-        if (pvars[0x82] != 2 && func_0038CF38(moby + 0x10, &D_001A4BE0.v80) < 4.0f) {
+        if (pvars[0x82] != 2 && vec_distance_xy(moby + 0x10, &hero.v80) < 4.0f) {
             if (pvars[0x82] == 1) {
-                *(f32 *)(moby + 0x18) = *(f32 *)(pvars + 0xB8) - D_L04_001DEB80;
+                *(f32 *)(moby + 0x18) = *(f32 *)(pvars + 0xB8) - turret_retract_depth;
                 *(f32 *)(pvars + 0xC0) = 0.0f;
             } else {
                 y1 = *(f32 *)(moby + 0x18);
-                *(f32 *)(moby + 0x18) = y1 + ((*(f32 *)(pvars + 0xB8) - D_L04_001DEB80) - y1) * 0.109999999f;
-                if (D_001A4BE0.p35C != moby) {
-                    r2 = func_0038D160(D_001A4BE0.v80.x - *(f32 *)(moby + 0x10),
-                                      D_001A4BE0.v80.y - *(f32 *)(moby + 0x14));
-                    r2 = func_0038DB00(r2, *(f32 *)(moby + 0xF8));
-                    r2 = func_0038DAB8(r2, 3.14159274f);
-                    *(f32 *)(pvars + 0xC0) = func_0038DAB8(*(f32 *)(pvars + 0xC0), r2 * 0.00999999978f) * 0.899999976f;
-                    *(f32 *)(moby + 0xF8) = func_0038DAB8(*(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xC0));
+                *(f32 *)(moby + 0x18) = y1 + ((*(f32 *)(pvars + 0xB8) - turret_retract_depth) - y1) * 0.109999999f;
+                if (hero.p35C != moby) {
+                    r2 = fast_atan2(hero.v80.x - *(f32 *)(moby + 0x10),
+                                      hero.v80.y - *(f32 *)(moby + 0x14));
+                    r2 = angle_sub(r2, *(f32 *)(moby + 0xF8));
+                    r2 = angle_add(r2, 3.14159274f);
+                    *(f32 *)(pvars + 0xC0) = angle_add(*(f32 *)(pvars + 0xC0), r2 * 0.00999999978f) * 0.899999976f;
+                    *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xC0));
                 } else {
                     *(f32 *)(pvars + 0xC0) = 0.0f;
                 }
             }
-            func_0038D000(&d, D_L04_001DEB70, moby + 0xC0);
+            vec_rotate_by_matrix(&d, turret_light_offset, moby + 0xC0);
             vec_add_ab(&d, &d, &seat_pos);
             if (*(s32 *)(pvars + 0xC8) == -1) {
                 *(s32 *)(pvars + 0xCC) = 0;
-                *(s32 *)(pvars + 0xC8) = func_L01_00424CB0(&d, 0.400000006f, 0.0f, 4.0f, 4.0f, 4.0f);
-                func_003A52A0(2, 0, moby);
+                *(s32 *)(pvars + 0xC8) = light_add_floats(&d, 0.400000006f, 0.0f, 4.0f, 4.0f, 4.0f);
+                moby_play_sound(2, 0, moby);
                 return;
             }
             dx = d.x;
             dy = d.y;
             dz = d.z;
-            light = D_L04_001F06C0 + (*(s32 *)(pvars + 0xC8) << 5);
+            light = light_slots + (*(s32 *)(pvars + 0xC8) << 5);
             *(f32 *)(light + 0x10) = dx;
             *(f32 *)(light + 0x14) = dy;
             *(f32 *)(light + 0x18) = dz;
@@ -492,28 +499,28 @@ void func_L04_003D1550(u8 *moby) {
         } else {
             *(f32 *)(moby + 0x18) = *(f32 *)(pvars + 0xB8);
         }
-        if (D_001A4BE0.p35C == moby) {
+        if (hero.p35C == moby) {
             return;
         }
         if (*(s32 *)(pvars + 0xC8) != -1) {
-            func_003A52A0(0, 0, moby);
-            func_L01_00424D88(*(s32 *)(pvars + 0xC8));
+            moby_play_sound(0, 0, moby);
+            light_remove(*(s32 *)(pvars + 0xC8));
             *(s32 *)(pvars + 0xC8) = -1;
         }
         return;
 
     case 2:
-        func_L04_003D3F00(moby, pvars);
-        D_001A30B0_003D1550.p44 = moby;
+        turret_hud_health_update(moby, pvars);
+        sound_slots_base_003D1550.p44 = moby;
         y3 = *(f32 *)(moby + 0x18);
         if (y3 < *(f32 *)(pvars + 0xB8)) {
             *(f32 *)(moby + 0x18) = y3 + 0.0200000014f;
         } else {
             *(f32 *)(moby + 0x18) = *(f32 *)(pvars + 0xB8);
         }
-        invert_mode = D_00143950.bA4;
-        if (D_L04_001DEBB8 != 0) {
-            x = *(f32 *)(D_001D52FC + 0x108) + *(f32 *)(D_001D52FC + 0x100);
+        invert_mode = display_is_50hz.bA4;
+        if (turret_use_both_sticks != 0) {
+            x = *(f32 *)(hero_pad + 0x108) + *(f32 *)(hero_pad + 0x100);
             c.x = x;
             if (1.0f < x) {
                 c.x = 1.0f;
@@ -524,7 +531,7 @@ void func_L04_003D1550(u8 *moby) {
                 f32 hi = 1.0f;
                 f32 lo = -1.0f;
 
-                y = -(*(f32 *)(D_001D52FC + 0x10C) + *(f32 *)(D_001D52FC + 0x104));
+                y = -(*(f32 *)(hero_pad + 0x10C) + *(f32 *)(hero_pad + 0x104));
                 c.y = y;
                 if (hi < y) {
                     c.y = hi;
@@ -533,42 +540,42 @@ void func_L04_003D1550(u8 *moby) {
                 }
             }
         } else {
-            c.x = D_001A4BE0.f2260;
-            c.y = D_001A4BE0.f2264;
+            c.x = hero.f2260;
+            c.y = hero.f2264;
         }
         switch (invert_mode) {
         case 0:
             y = c.y;
-            if (D_00143950.i14 == 0) {
+            if (display_is_50hz.i14 == 0) {
                 y = -y;
             }
             c.y = y;
             break;
         case 1:
             y = c.y;
-            if (D_00143950.i24 == 0) {
+            if (display_is_50hz.i24 == 0) {
                 y = -y;
             }
             c.y = y;
             break;
         case 2:
             y = c.y;
-            if (D_00143950.i34 == 0) {
+            if (display_is_50hz.i34 == 0) {
                 y = -y;
             }
             c.y = y;
             x = c.x;
-            if (D_00143950.i64 != 0) {
+            if (display_is_50hz.i64 != 0) {
                 x = -x;
             }
             c.x = x;
             break;
         }
-        r3 = func_0038CED8(&c);
+        r3 = vec_length_xy(&c);
         if (1.0f < r3) {
-            func_L01_0040E408(&c, &c, r3);
+            divide_vector_xyz(&c, &c, r3);
         }
-        *(f32 *)(pvars + 0xC0) = *(f32 *)(pvars + 0xC0) + D_L04_001DEB94 * 0.0174532924f * 0.000400000019f * -c.x;
+        *(f32 *)(pvars + 0xC0) = *(f32 *)(pvars + 0xC0) + turret_yaw_accel_degrees * 0.0174532924f * 0.000400000019f * -c.x;
         if (c.x == 0.0f) {
             *(f32 *)(pvars + 0xC0) = 0.0f;
         }
@@ -576,26 +583,26 @@ void func_L04_003D1550(u8 *moby) {
             u8 *e1;
             u8 *b1;
             count = *(s32 *)(pvars + 0xBC);
-            if (count == -1 || (b1 = (u8 *)&D_001A30B0_003D1550, *(u8 **)((e1 = b1 + (count << 7)) + 0xDC) != moby) ||
+            if (count == -1 || (b1 = (u8 *)&sound_slots_base_003D1550, *(u8 **)((e1 = b1 + (count << 7)) + 0xDC) != moby) ||
                 e1[0xD0] == 0) {
-                *(s32 *)(pvars + 0xBC) = func_003A52A0(3, 4, moby);
+                *(s32 *)(pvars + 0xBC) = moby_play_sound(3, 4, moby);
             }
         } else {
             turn_sound = *(s32 *)(pvars + 0xBC);
             if (turn_sound != -1) {
-                u8 *e2 = (u8 *)&D_001A30B0_003D1550 + (turn_sound << 7);
+                u8 *e2 = (u8 *)&sound_slots_base_003D1550 + (turn_sound << 7);
                 if (*(u8 **)(e2 + 0xDC) == moby && e2[0xD0] != 0) {
-                    func_003A4F28(turn_sound);
+                    sound_stop(turn_sound);
                 }
             }
             *(s32 *)(pvars + 0xBC) = -1;
         }
-        *(f32 *)(pvars + 0xC4) = *(f32 *)(pvars + 0xC4) + D_L04_001DEB98 * 0.0174532924f * 0.000400000019f * -c.y;
+        *(f32 *)(pvars + 0xC4) = *(f32 *)(pvars + 0xC4) + turret_pitch_accel_degrees * 0.0174532924f * 0.000400000019f * -c.y;
         if (c.y == 0.0f) {
             *(f32 *)(pvars + 0xC4) = 0.0f;
         }
-        *(f32 *)(moby + 0xF8) = func_0038DAB8(*(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xC0));
-        r4 = func_0038DAB8(*(f32 *)(pvars + 0xA0), *(f32 *)(pvars + 0xC4));
+        *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xC0));
+        r4 = angle_add(*(f32 *)(pvars + 0xA0), *(f32 *)(pvars + 0xC4));
         *(f32 *)(pvars + 0xA0) = r4;
         if (r4 < -0.52359879f) {
             *(f32 *)(pvars + 0xA0) = -0.52359879f;
@@ -604,235 +611,235 @@ void func_L04_003D1550(u8 *moby) {
             *(f32 *)(pvars + 0xA0) = 0.52359879f;
             *(f32 *)(pvars + 0xC4) = 0.0f;
         }
-        yaw_damping = (D_L04_001DEB9C - 1.0f) * 1.20000005f + 1.0f;
-        pitch_damping = (D_L04_001DEBA0 - 1.0f) * 1.20000005f + 1.0f;
+        yaw_damping = (turret_yaw_damping - 1.0f) * 1.20000005f + 1.0f;
+        pitch_damping = (turret_pitch_damping - 1.0f) * 1.20000005f + 1.0f;
         *(f32 *)(pvars + 0xC0) = *(f32 *)(pvars + 0xC0) * yaw_damping;
         *(f32 *)(pvars + 0xC4) = *(f32 *)(pvars + 0xC4) * pitch_damping;
         *(f32 *)(pvars + 0x1B8) = *(f32 *)(pvars + 0x138) = -*(f32 *)(pvars + 0xA0);
-        func_L01_0044E850(moby, pvars + 0xF0, 2, 0.0432000011f, 0.432000041f);
-        func_L01_0044E850(moby, pvars + 0x170, 3, 0.0432000011f, 0.432000041f);
+        joint_layer_drive(moby, pvars + 0xF0, 2, 0.0432000011f, 0.432000041f);
+        joint_layer_drive(moby, pvars + 0x170, 3, 0.0432000011f, 0.432000041f);
 
-        control_mode = D_00143950.bA4;
-        buttons_held = *(s32 *)(D_001D52FC + 0x1A0);
+        control_mode = display_is_50hz.bA4;
+        buttons_held = *(s32 *)(hero_pad + 0x1A0);
         if ((buttons_held & 0x20) || ((buttons_held & 8) && control_mode != 0) ||
             ((moby[0x43] == 1 || moby[0x43] == 2) && !(moby[0x60] & 2))) {
-            buttons_pressed = *(s32 *)(D_001D52FC + 0x1A4);
+            buttons_pressed = *(s32 *)(hero_pad + 0x1A4);
             if ((buttons_pressed & 0x20) || ((buttons_pressed & 8) && control_mode != 0)) {
                 if (*(s32 *)(pvars + 0xB0) == 0) {
-                    func_003C3A10(moby, 2, 0, 1);
+                    moby_anim_blend(moby, 2, 0, 1);
                 } else {
-                    func_003C3A10(moby, 1, 0, 1);
+                    moby_anim_blend(moby, 1, 0, 1);
                 }
             } else if (moby[0x42] == 1) {
-                if (func_L01_0044E1B8(moby, 1.0f)) {
-                    func_00382760(&d, 1.20000005f, *(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xA0));
-                    func_003C2F58(moby, 0, &e);
-                    func_L04_003553F0(moby, (f32)pvars[0x44], &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
-                    func_003A52A0(1, 0, moby);
-                    D_L04_001E2840.i28 = 8;
-                    D_L04_001E2840.f20 = 0.0299999993f;
-                    D_L04_001E2840.f30 = 0.0299999993f;
-                    D_L04_001E2840.i38 = 6;
-                    D_L04_001E2840.i2C = 0;
+                if (anim_frame_reached(moby, 1.0f)) {
+                    dir_from_angles(&d, 1.20000005f, *(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xA0));
+                    moby_point_position(moby, 0, &e);
+                    energy_l04_bolt_spawn(moby, (f32)pvars[0x44], &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
+                    moby_play_sound(1, 0, moby);
+                    camera_transform_marcadia.i28 = 8;
+                    camera_transform_marcadia.f20 = 0.0299999993f;
+                    camera_transform_marcadia.f30 = 0.0299999993f;
+                    camera_transform_marcadia.i38 = 6;
+                    camera_transform_marcadia.i2C = 0;
                     *(s32 *)(pvars + 0xB0) = 0;
                     for (i = 4; i >= 0; i--) {
                         *(vu0_q *)&g = 0;
-                        g.x = func_003824E0(-1.0f, 1.0f);
-                        g.y = func_003824E0(-1.0f, 1.0f);
-                        g.z = func_003824E0(-1.0f, 1.0f);
+                        g.x = rand_range(-1.0f, 1.0f);
+                        g.y = rand_range(-1.0f, 1.0f);
+                        g.z = rand_range(-1.0f, 1.0f);
                         f = g;
-                        func_0038CF68(&f, &f, func_0038CEA8(&d) * 0.579999924f);
+                        vec_set_length(&f, &f, vec_length(&d) * 0.579999924f);
                         vec_add_ab(&f, &d, &f);
-                        func_0038CF68(&f, &f, func_003824E0(0.0600000024f, 0.120000005f));
-                        func_L04_00477498(&e, &f, 0x5F2F4F6F, func_00382498(4, 8), 50000.0f);
+                        vec_set_length(&f, &f, rand_range(0.0600000024f, 0.120000005f));
+                        particle_spawn_velocity_sprite(&e, &f, 0x5F2F4F6F, rand_int(4, 8), 50000.0f);
                     }
-                    func_0038CF68(&d, &d, 0.0100000007f);
-                    func_L04_00477498(&e, &d, 0x2F4F7F7F, func_00382498(3, 6), 500000.0f);
+                    vec_set_length(&d, &d, 0.0100000007f);
+                    particle_spawn_velocity_sprite(&e, &d, 0x2F4F7F7F, rand_int(3, 6), 500000.0f);
                 } else if (moby[0x60] & 2) {
-                    func_003C3A10(moby, 2, 0, 1);
+                    moby_anim_blend(moby, 2, 0, 1);
                 }
             } else if (moby[0x42] == 2) {
-                if (func_L01_0044E1B8(moby, 1.0f)) {
-                    func_00382760(&d, 1.20000005f, *(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xA0));
-                    func_003C2F58(moby, 1, &e);
-                    func_L04_003553F0(moby, (f32)pvars[0x44], &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
-                    func_003A52A0(1, 0, moby);
-                    D_L04_001E2840.i28 = 8;
-                    D_L04_001E2840.f20 = 0.0299999993f;
-                    D_L04_001E2840.f30 = 0.0299999993f;
-                    D_L04_001E2840.i38 = 6;
-                    D_L04_001E2840.i2C = 0;
+                if (anim_frame_reached(moby, 1.0f)) {
+                    dir_from_angles(&d, 1.20000005f, *(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xA0));
+                    moby_point_position(moby, 1, &e);
+                    energy_l04_bolt_spawn(moby, (f32)pvars[0x44], &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
+                    moby_play_sound(1, 0, moby);
+                    camera_transform_marcadia.i28 = 8;
+                    camera_transform_marcadia.f20 = 0.0299999993f;
+                    camera_transform_marcadia.f30 = 0.0299999993f;
+                    camera_transform_marcadia.i38 = 6;
+                    camera_transform_marcadia.i2C = 0;
                     *(s32 *)(pvars + 0xB0) = 1;
                     for (i = 4; i >= 0; i--) {
                         *(vu0_q *)&g = 0;
-                        g.x = func_003824E0(-1.0f, 1.0f);
-                        g.y = func_003824E0(-1.0f, 1.0f);
-                        g.z = func_003824E0(-1.0f, 1.0f);
+                        g.x = rand_range(-1.0f, 1.0f);
+                        g.y = rand_range(-1.0f, 1.0f);
+                        g.z = rand_range(-1.0f, 1.0f);
                         f = g;
-                        func_0038CF68(&f, &f, func_0038CEA8(&d) * 0.579999924f);
+                        vec_set_length(&f, &f, vec_length(&d) * 0.579999924f);
                         vec_add_ab(&f, &d, &f);
-                        func_0038CF68(&f, &f, func_003824E0(0.0600000024f, 0.120000005f));
-                        func_L04_00477498(&e, &f, 0x5F2F4F6F, func_00382498(4, 8), 50000.0f);
+                        vec_set_length(&f, &f, rand_range(0.0600000024f, 0.120000005f));
+                        particle_spawn_velocity_sprite(&e, &f, 0x5F2F4F6F, rand_int(4, 8), 50000.0f);
                     }
-                    func_0038CF68(&d, &d, 0.0100000007f);
-                    func_L04_00477498(&e, &d, 0x2F4F7F7F, func_00382498(3, 6), 500000.0f);
+                    vec_set_length(&d, &d, 0.0100000007f);
+                    particle_spawn_velocity_sprite(&e, &d, 0x2F4F7F7F, rand_int(3, 6), 500000.0f);
                 } else if (moby[0x60] & 2) {
-                    func_003C3A10(moby, 1, 0, 1);
+                    moby_anim_blend(moby, 1, 0, 1);
                 }
             }
         } else if (moby[0x43] != 3 && (moby[0x60] & 2)) {
-            func_003C3A10(moby, 3, 0, 1);
+            moby_anim_blend(moby, 3, 0, 1);
         }
 
-        if (func_0038CAD0(pvars + 0xAC)) {
-            func_003C7C38(moby);
+        if (timer_tick(pvars + 0xAC)) {
+            moby_update_bounds(moby);
             *(u16 *)(moby + 0x34) |= 4;
             func_L04_003FDF80(0);
-            r5 = D_L04_001DEB60;
+            r5 = turret_camera_distance;
             if (*(f32 *)(pvars + 0xA0) < 0.0f) {
-                r5 = r5 + *(f32 *)(pvars + 0xA0) * D_L04_001DEB68;
+                r5 = r5 + *(f32 *)(pvars + 0xA0) * turret_camera_pitch_pull;
             }
-            func_003C2F58(moby, 5, &c);
-            func_00382760(&d, r5, *(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xA0));
-            d.z += D_L04_001DEB64;
+            moby_point_position(moby, 5, &c);
+            dir_from_angles(&d, r5, *(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xA0));
+            d.z += turret_camera_height;
             vec_add_ab(&e, &c, &d);
-            func_L01_003EB350(0, &e);
+            camera_scripted_set_position(0, &e);
             f.x = 0.0f;
             f.y = -*(f32 *)(pvars + 0xA0);
             f.z = *(f32 *)(moby + 0xF8);
-            func_L01_003EB3C0(0, &f);
+            camera_scripted_set_angles(0, &f);
         }
-        func_L01_003F6F20(0, moby, 0xFF0F0FFF, 0, 0xD, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+        reticle_marker_add(0, moby, 0xFF0F0FFF, 0, 0xD, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         return;
 
     case 3:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             *(s32 *)(pvars + 0xE0) = 0;
             *(s32 *)(pvars + 0x94) = 0;
         }
         if (*(u8 **)(pvars + 0xD4) != 0) {
             if ((*(u8 **)(pvars + 0xD4))[0x20] == 0xFE) {
-                func_L01_004450F0(moby, 5, -1);
+                moby_set_state(moby, 5, -1);
                 *(u8 **)(pvars + 0xD4) = 0;
                 return;
             }
             if ((*(u8 **)(pvars + 0xD4))[0x20] == 0xFD) {
-                func_L01_004450F0(moby, 5, -1);
+                moby_set_state(moby, 5, -1);
                 *(u8 **)(pvars + 0xD4) = 0;
                 return;
             }
-            func_L04_003D3F68(moby, pvars, &seat_pos);
+            turret_place_gunner(moby, pvars, &seat_pos);
             target_index = *(s32 *)(*(u8 **)(*(u8 **)(pvars + 0xD4) + 0x68) + 0x50);
             if (target_index == -1) {
                 return;
             }
-            target_info = func_L01_00449020(&D_L04_001DFD9C[target_index]);
+            target_info = moby_target_info(&moby_array[target_index]);
             if (target_info == 0) {
                 return;
             }
             if (*(s16 *)(target_info + 0x1C) == 0) {
-                if (func_0038CAD0(pvars + 0xE0)) {
-                    *(f32 *)(pvars + 0xDC) = func_003824E0(-0.52359879f, 0.52359879f);
-                    *(f32 *)(pvars + 0xD8) = func_00382538();
-                    *(s32 *)(pvars + 0xE0) = func_00382498(0x4B, 0x96);
+                if (timer_tick(pvars + 0xE0)) {
+                    *(f32 *)(pvars + 0xDC) = rand_range(-0.52359879f, 0.52359879f);
+                    *(f32 *)(pvars + 0xD8) = rand_angle();
+                    *(s32 *)(pvars + 0xE0) = rand_int(0x4B, 0x96);
                 }
-                func_L01_00448890(moby + 0xF8, pvars + 0xC0, 0, *(f32 *)(pvars + 0xD8),
-                                  D_L04_001DEB94 * 0.5f * 0.0174532924f * 0.000400000019f,
-                                  D_L04_001DEB94 * 0.5f * 0.0174532924f * 0.000400000019f,
-                                  D_L04_001DEBAC * 0.5f * 0.0174532924f * 0.0200000014f);
-                func_L01_00448890(pvars + 0xA0, pvars + 0xC4, 0, *(f32 *)(pvars + 0xDC),
-                                  D_L04_001DEB98 * 0.5f * 0.0174532924f * 0.000400000019f,
-                                  D_L04_001DEB98 * 0.5f * 0.0174532924f * 0.000400000019f,
-                                  D_L04_001DEBB0 * 0.5f * 0.0174532924f * 0.0200000014f);
+                angle_approach(moby + 0xF8, pvars + 0xC0, 0, *(f32 *)(pvars + 0xD8),
+                                  turret_yaw_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
+                                  turret_yaw_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
+                                  turret_gunner_yaw_max_speed * 0.5f * 0.0174532924f * 0.0200000014f);
+                angle_approach(pvars + 0xA0, pvars + 0xC4, 0, *(f32 *)(pvars + 0xDC),
+                                  turret_pitch_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
+                                  turret_pitch_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
+                                  turret_gunner_pitch_max_speed * 0.5f * 0.0174532924f * 0.0200000014f);
                 if ((u32)(moby[0x43] - 4) < 2 && (moby[0x60] & 2)) {
-                    func_003C3A10(moby, 0, 0, 5);
+                    moby_anim_blend(moby, 0, 0, 5);
                 }
             } else {
-                if (func_0038CAD0(pvars + 0xE0)) {
-                    func_003C2F58(moby, 0, &d);
-                    func_003C2F58(moby, 1, &e);
-                    func_0038CDF8(&f, &d, &e, 0.5f);
+                if (timer_tick(pvars + 0xE0)) {
+                    moby_point_position(moby, 0, &d);
+                    moby_point_position(moby, 1, &e);
+                    vec3_lerp(&f, &d, &e, 0.5f);
                     vec_sub_ba(&g, target_info, &f);
-                    r6 = func_0038D160(g.x, g.y);
-                    *(f32 *)(pvars + 0xD8) = func_0038DAB8(r6, func_003824E0(-0.0872664601f, 0.0872664601f));
-                    r7 = func_0038D160(func_0038CED8(&g), g.z);
-                    *(f32 *)(pvars + 0xDC) = func_0038DAB8(r7, func_003824E0(-0.0872664601f, 0.0872664601f));
-                    *(s32 *)(pvars + 0xE0) = func_00382498(0x19, 0x32);
+                    r6 = fast_atan2(g.x, g.y);
+                    *(f32 *)(pvars + 0xD8) = angle_add(r6, rand_range(-0.0872664601f, 0.0872664601f));
+                    r7 = fast_atan2(vec_length_xy(&g), g.z);
+                    *(f32 *)(pvars + 0xDC) = angle_add(r7, rand_range(-0.0872664601f, 0.0872664601f));
+                    *(s32 *)(pvars + 0xE0) = rand_int(0x19, 0x32);
                 }
-                func_L01_00448890(moby + 0xF8, pvars + 0xC0, 0, *(f32 *)(pvars + 0xD8),
-                                  D_L04_001DEB94 * 0.5f * 0.0174532924f * 0.000400000019f,
-                                  D_L04_001DEB94 * 0.5f * 0.0174532924f * 0.000400000019f,
-                                  D_L04_001DEBAC * 0.699999988f * 0.0174532924f * 0.0200000014f);
-                func_L01_00448890(pvars + 0xA0, pvars + 0xC4, 0, *(f32 *)(pvars + 0xDC),
-                                  D_L04_001DEB98 * 0.5f * 0.0174532924f * 0.000400000019f,
-                                  D_L04_001DEB98 * 0.5f * 0.0174532924f * 0.000400000019f,
-                                  D_L04_001DEBB0 * 0.699999988f * 0.0174532924f * 0.0200000014f);
+                angle_approach(moby + 0xF8, pvars + 0xC0, 0, *(f32 *)(pvars + 0xD8),
+                                  turret_yaw_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
+                                  turret_yaw_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
+                                  turret_gunner_yaw_max_speed * 0.699999988f * 0.0174532924f * 0.0200000014f);
+                angle_approach(pvars + 0xA0, pvars + 0xC4, 0, *(f32 *)(pvars + 0xDC),
+                                  turret_pitch_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
+                                  turret_pitch_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
+                                  turret_gunner_pitch_max_speed * 0.699999988f * 0.0174532924f * 0.0200000014f);
                 if ((u32)(moby[0x43] - 4) >= 2) {
                     if (*(s32 *)(pvars + 0xB0) == 0) {
-                        func_003C3A10(moby, 4, 0, 1);
+                        moby_anim_blend(moby, 4, 0, 1);
                     } else {
-                        func_003C3A10(moby, 5, 0, 1);
+                        moby_anim_blend(moby, 5, 0, 1);
                     }
                 }
             }
             *(f32 *)(pvars + 0x1B8) = *(f32 *)(pvars + 0x138) = -*(f32 *)(pvars + 0xA0);
-            func_L01_0044E850(moby, pvars + 0xF0, 2, 0.0432000011f, 0.432000041f);
-            func_L01_0044E850(moby, pvars + 0x170, 3, 0.0432000011f, 0.432000041f);
+            joint_layer_drive(moby, pvars + 0xF0, 2, 0.0432000011f, 0.432000041f);
+            joint_layer_drive(moby, pvars + 0x170, 3, 0.0432000011f, 0.432000041f);
             if (moby[0x43] == 5) {
-                if (func_L01_0044E1B8(moby, 1.0f)) {
-                    func_00382760(&d, 1.20000005f, *(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xA0));
-                    func_003C2F58(moby, 0, &e);
-                    func_L04_003553F0(moby, (f32)pvars[0x44] * 0.100000001f, &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
-                    func_003A52A0(1, 0, moby);
+                if (anim_frame_reached(moby, 1.0f)) {
+                    dir_from_angles(&d, 1.20000005f, *(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xA0));
+                    moby_point_position(moby, 0, &e);
+                    energy_l04_bolt_spawn(moby, (f32)pvars[0x44] * 0.100000001f, &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
+                    moby_play_sound(1, 0, moby);
                     *(s32 *)(pvars + 0xB0) = 0;
                     for (i = 4; i >= 0; i--) {
                         *(vu0_q *)&g = 0;
-                        g.x = func_003824E0(-1.0f, 1.0f);
-                        g.y = func_003824E0(-1.0f, 1.0f);
-                        g.z = func_003824E0(-1.0f, 1.0f);
+                        g.x = rand_range(-1.0f, 1.0f);
+                        g.y = rand_range(-1.0f, 1.0f);
+                        g.z = rand_range(-1.0f, 1.0f);
                         f = g;
-                        func_0038CF68(&f, &f, func_0038CEA8(&d) * 0.579999924f);
+                        vec_set_length(&f, &f, vec_length(&d) * 0.579999924f);
                         vec_add_ab(&f, &d, &f);
-                        func_0038CF68(&f, &f, func_003824E0(0.0600000024f, 0.120000005f));
-                        func_L04_00477498(&e, &f, 0x5F2F4F6F, func_00382498(4, 8), 50000.0f);
+                        vec_set_length(&f, &f, rand_range(0.0600000024f, 0.120000005f));
+                        particle_spawn_velocity_sprite(&e, &f, 0x5F2F4F6F, rand_int(4, 8), 50000.0f);
                     }
-                    func_0038CF68(&d, &d, 0.0100000007f);
-                    func_L04_00477498(&e, &d, 0x2F4F7F7F, func_00382498(3, 6), 500000.0f);
+                    vec_set_length(&d, &d, 0.0100000007f);
+                    particle_spawn_velocity_sprite(&e, &d, 0x2F4F7F7F, rand_int(3, 6), 500000.0f);
                 } else if (moby[0x60] & 2) {
-                    func_003C3A10(moby, 4, 0, 1);
+                    moby_anim_blend(moby, 4, 0, 1);
                 }
             } else if (moby[0x43] == 4) {
-                if (func_L01_0044E1B8(moby, 1.0f)) {
-                    func_00382760(&d, 1.20000005f, *(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xA0));
-                    func_003C2F58(moby, 1, &e);
-                    func_L04_003553F0(moby, (f32)pvars[0x44] * 0.100000001f, &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
-                    func_003A52A0(1, 0, moby);
+                if (anim_frame_reached(moby, 1.0f)) {
+                    dir_from_angles(&d, 1.20000005f, *(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0xA0));
+                    moby_point_position(moby, 1, &e);
+                    energy_l04_bolt_spawn(moby, (f32)pvars[0x44] * 0.100000001f, &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
+                    moby_play_sound(1, 0, moby);
                     *(s32 *)(pvars + 0xB0) = 1;
                     for (i = 4; i >= 0; i--) {
                         *(vu0_q *)&g = 0;
-                        g.x = func_003824E0(-1.0f, 1.0f);
-                        g.y = func_003824E0(-1.0f, 1.0f);
-                        g.z = func_003824E0(-1.0f, 1.0f);
+                        g.x = rand_range(-1.0f, 1.0f);
+                        g.y = rand_range(-1.0f, 1.0f);
+                        g.z = rand_range(-1.0f, 1.0f);
                         f = g;
-                        func_0038CF68(&f, &f, func_0038CEA8(&d) * 0.579999924f);
+                        vec_set_length(&f, &f, vec_length(&d) * 0.579999924f);
                         vec_add_ab(&f, &d, &f);
-                        func_0038CF68(&f, &f, func_003824E0(0.0600000024f, 0.120000005f));
-                        func_L04_00477498(&e, &f, 0x5F2F4F6F, func_00382498(4, 8), 50000.0f);
+                        vec_set_length(&f, &f, rand_range(0.0600000024f, 0.120000005f));
+                        particle_spawn_velocity_sprite(&e, &f, 0x5F2F4F6F, rand_int(4, 8), 50000.0f);
                     }
-                    func_0038CF68(&d, &d, 0.0100000007f);
-                    func_L04_00477498(&e, &d, 0x2F4F7F7F, func_00382498(3, 6), 500000.0f);
+                    vec_set_length(&d, &d, 0.0100000007f);
+                    particle_spawn_velocity_sprite(&e, &d, 0x2F4F7F7F, rand_int(3, 6), 500000.0f);
                 } else if (moby[0x60] & 2) {
-                    func_003C3A10(moby, 5, 0, 1);
+                    moby_anim_blend(moby, 5, 0, 1);
                 }
             }
         } else {
             if ((u32)(moby[0x43] - 4) < 2 && (moby[0x60] & 2)) {
-                func_003C3A10(moby, 0, 0, 5);
+                moby_anim_blend(moby, 0, 0, 5);
             }
-            gunner = *(u8 **)(D_L04_001DFD9C[*(s32 *)(pvars + 0xD0)].p68 + 0x11C);
+            gunner = *(u8 **)(moby_array[*(s32 *)(pvars + 0xD0)].p68 + 0x11C);
             if (gunner != 0) {
                 *(u8 **)(pvars + 0xD4) = gunner;
-                func_L04_003D3F68(moby, pvars, &seat_pos);
+                turret_place_gunner(moby, pvars, &seat_pos);
             }
         }
         return;

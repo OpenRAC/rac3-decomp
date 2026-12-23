@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0054E010 (src/levels/shared/L39_0054D5F8.c) */
 #include "vu0.h"
@@ -139,7 +141,7 @@ typedef struct {
     V_0054E010 v10;
 } Info_0054E010;
 
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 extern f32 D_L39_0024B1B8[] __attribute__((section(".sdata")));
 extern f32 D_L39_0024B1C8_0054D6F8[] __attribute__((section(".sdata")));
 extern f32 D_L39_0024B1D8[] __attribute__((section(".sdata")));
@@ -153,49 +155,49 @@ extern f32 D_L39_0024B820[] __attribute__((section(".sdata")));
 extern f32 D_L39_0024B830[] __attribute__((section(".sdata")));
 extern f32 D_L39_0024B840_0054D6F8[] __attribute__((section(".sdata")));
 extern s32 D_001D7AA8_sda;
-extern s32 *D_L39_002412A0;
+extern s32 *mp_local_player_count_us;
 __asm__(".extern D_L39_002412A0, 16");
 extern s32 D_L39_0024BE14[2];
-extern f32 D_L39_0025D870[];
+extern f32 view_fov_tangent_mp_us[];
 typedef struct { u8 pA4[0xA4]; u8 flags[0x100]; } Tab_0054E010;
-extern Tab_0054E010 D_001A5990;
-extern u8 D_L39_001FE1A0[];
+extern Tab_0054E010 mp_player_settings_us;
+extern u8 mp_sound_state_us[];
 extern u8 D_L39_00470700[];
 extern Info_0054E010 D_L39_002668C0_0054D6F8[];
 
-extern void func_L01_00441E00(u8 *, s32, s32, s32, s32);
+extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
 extern void func_0037E568(s32, s32, s32, f32, f32, f32, f32);
-extern void func_L01_004AD960(s32);
-extern void func_L01_00402768(void *, void *);
-extern void func_L39_0054F190(u8 *);
-extern s32 func_L39_0061E558(u8 *, s32);
-extern void func_L01_003F4D78(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
-extern s32 func_L39_00637548(void *);
-extern u32 func_L39_005FD580(void *, void *, s32, f32);
+extern void zoom_scaled_distances_set(s32);
+extern void frame_draw_callback_add(void *, void *);
+extern void flux_scope_draw_mp(u8 *);
+extern s32 hero_ammo_mp(u8 *, s32);
+extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+extern s32 hero_camera_option_active_mp_us(void *);
+extern u32 pulse_color_step_us(void *, void *, s32, f32);
 extern f32 func_00388A28(f32, f32);
-extern void func_L39_00619D58(u8 *, u8 **);
-extern s32 func_L39_005F0CE0(s32, s32, void *);
-extern void func_L39_005F0988(s32);
-extern s32 func_L39_00670988(void *p, s32 a1, s32 a2, s32 a3);
-extern void func_L39_0061F5C0(void *, s32);
-extern s32 func_L01_003F0118(void *, void *);
-extern u8 *func_L39_0061AA60(s32);
+extern void mp_player_find_by_moby(u8 *, u8 **);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern void sound_stop_mp(s32);
+extern s32 gadget_event_take(void *p, s32 a1, s32 a2, s32 a3);
+extern void hero_fire_anim_start_mp(void *, s32);
+extern s32 rumble_start(void *, void *);
+extern u8 *guber_find(s32);
 extern void func_003BDA38(void *, s32, void *);
 extern f32 func_003887C8(void *, void *);
-extern s32 func_L39_0054FD10(u8 *, f32 *);
+extern s32 point_near_local_hero_in_view_mp(u8 *, f32 *);
 extern u8 *func_0037E0B8(void *);
-extern void func_L01_0050D180(void *, void *, void *, f32);
+extern void hero_raise_along_up(void *, void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern f32 func_L39_0062FE30(u8 *, f32 *);
+extern f32 hero_up_component_mp(u8 *, f32 *);
 extern f32 func_00388730(void *, void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L39_0054EBC8(u8 *, u8 *, s32, s32, s32);
-extern void func_L01_003F0338(s32, void *);
-extern s32 func_L01_0040BB20(void *);
-extern void func_L01_00421FE0(s32);
-extern s32 func_L39_0059CE28(void *, s32, f32, f32);
+extern void flux_rifle_fire_mp(u8 *, u8 *, s32, s32, s32);
+extern void rumble_stop(s32, void *);
+extern s32 timer_tick_seconds(void *);
+extern void light_remove(s32);
+extern s32 point_light_add_rgb_mp(void *, s32, f32, f32);
 
-/* the obfuscated byte at p, decoded (key table D_L39_004998A0) */
+/* the obfuscated byte at p, decoded (key table `hero_value_decode_table_us`) */
 static __inline__ u32 decode_0054E010(u8 *p) {
     Buf_0054E010 buf;
     s32 n;
@@ -212,7 +214,7 @@ static __inline__ u32 decode_0054E010(u8 *p) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     buf.w[0] ^= (u32)p;
     buf.w[1] ^= buf.w[0];
@@ -238,7 +240,7 @@ static __inline__ s32 respawning_0054E010(O_0054E010 *o) {
         m = n + 1;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+            *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
         }
         buf.w[0] ^= (u32)p;
         r = buf.w[1] ^ buf.w[0];
@@ -266,7 +268,7 @@ static __inline__ void vset_0054E010(V_0054E010 *v, f32 *src) {
     v->w = 0.0f;
 }
 
-void func_L39_0054D6F8(u8 *arg0) {
+void flux_rifle_update_mp(u8 *arg0) {
     Self_0054E010 *self = (Self_0054E010 *)arg0;
     V_0054E010 pos0;
     M_0054E010 *m;
@@ -290,7 +292,7 @@ void func_L39_0054D6F8(u8 *arg0) {
     m = self->m;
     o = m->o;
     if (self->b42 == self->b43 && (self->b60 & 2)) {
-        func_L01_00441E00(arg0, 1, 0, 2, 0);
+        moby_anim_blend_flags(arg0, 1, 0, 2, 0);
     }
     if (o != 0 && o->w474 == 3) {
         if (self->b20 == 0) {
@@ -304,10 +306,10 @@ void func_L39_0054D6F8(u8 *arg0) {
             D_L39_0024B810_0054D6F8[idx] = D_L39_0024B1E8_0054D6F8[idx];
             func_0037E568(idx, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
             D_001D7AA8_sda = 0xE0;
-            func_L01_004AD960(1);
+            zoom_scaled_distances_set(1);
         }
         if (m->w10 >= 0) {
-            func_L01_00421FE0(m->w10);
+            light_remove(m->w10);
         }
         m->w10 = -1;
         return;
@@ -317,8 +319,8 @@ void func_L39_0054D6F8(u8 *arg0) {
         if (isLocal_0054E010(o)) {
             self->b31 = 0;
             self->h34 |= 1;
-            func_L01_00402768(func_L39_0054F190, arg0);
-            if (*D_L39_002412A0 == 1) {
+            frame_draw_callback_add(flux_scope_draw_mp, arg0);
+            if (*mp_local_player_count_us == 1) {
                 D_L39_0024BE14[1] = 1;
             }
         }
@@ -334,17 +336,17 @@ void func_L39_0054D6F8(u8 *arg0) {
             if (m->h2E >= 0x1F) {
                 m->h2E = 0;
             }
-            if (m->f4 <= 0.0f && func_L39_0061E558((u8 *)o, -1) != 0 && m->h2E >= 6 && isLocal_0054E010(o)) {
-                func_L01_003F4D78(o->b24C9, self, 0x200000FF, 0, 0x20, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f,
+            if (m->f4 <= 0.0f && hero_ammo_mp((u8 *)o, -1) != 0 && m->h2E >= 6 && isLocal_0054E010(o)) {
+                reticle_marker_add(o->b24C9, self, 0x200000FF, 0, 0x20, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f,
                                   40.0f, 40.0f);
             }
         }
     } else if (o != 0) {
-        if (func_L39_00637548(o) != 0) {
-            u32 c = func_L39_005FD580(&o->w1338, &o->w133C, 0, 150.0f);
+        if (hero_camera_option_active_mp_us(o) != 0) {
+            u32 c = pulse_color_step_us(&o->w1338, &o->w133C, 0, 150.0f);
 
             if (isLocal_0054E010(o)) {
-                func_L01_003F4D78(o->b24C9, self, c, 0, 0x20, -1, 4, 0.5f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f,
+                reticle_marker_add(o->b24C9, self, c, 0, 0x20, -1, 4, 0.5f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f,
                                   40.0f);
             }
         }
@@ -358,12 +360,12 @@ void func_L39_0054D6F8(u8 *arg0) {
         m->f4 = 0.36666667f;
         self->b20 = 2;
         {
-            f32 t = func_00388A28(1.0f, D_L39_0025D870[0]) * 2.0f;
+            f32 t = func_00388A28(1.0f, view_fov_tangent_mp_us[0]) * 2.0f;
 
             m->f8 = t;
             m->fC = t + (0.17453292f - t) * 0.25f;
         }
-        func_L39_00619D58(arg0, (u8 **)&m->o);
+        mp_player_find_by_moby(arg0, (u8 **)&m->o);
         o = m->o;
         if (isLocal_0054E010(o)) {
             s32 n = o->b24C9;
@@ -411,7 +413,7 @@ void func_L39_0054D6F8(u8 *arg0) {
         if ((u8)busy) {
             f32 x;
 
-            if (D_001A5990.flags[o->w2544] != 0) {
+            if (mp_player_settings_us.flags[o->w2544] != 0) {
                 x = -o->pad->f10C;
             } else {
                 x = o->pad->f134;
@@ -425,25 +427,25 @@ void func_L39_0054D6F8(u8 *arg0) {
             if (x > 0.0f && m->fC > 0.17453292f) {
                 s32 snd = m->w20;
 
-                if (snd == -1 || ((Slot_0054E010 *)(D_L39_001FE1A0 + (snd << 7)))->owner != self ||
-                    ((Slot_0054E010 *)(D_L39_001FE1A0 + (snd << 7)))->bD0 == 0) {
-                    m->w20 = func_L39_005F0CE0(2, 4, self);
+                if (snd == -1 || ((Slot_0054E010 *)(mp_sound_state_us + (snd << 7)))->owner != self ||
+                    ((Slot_0054E010 *)(mp_sound_state_us + (snd << 7)))->bD0 == 0) {
+                    m->w20 = moby_play_sound_mp(2, 4, self);
                 }
                 m->fC -= x * 0.02f;
             } else if (x < 0.0f && m->fC < m->f8) {
                 s32 snd = m->w20;
 
-                if (snd == -1 || ((Slot_0054E010 *)(D_L39_001FE1A0 + (snd << 7)))->owner != self ||
-                    ((Slot_0054E010 *)(D_L39_001FE1A0 + (snd << 7)))->bD0 == 0) {
-                    m->w20 = func_L39_005F0CE0(3, 4, self);
+                if (snd == -1 || ((Slot_0054E010 *)(mp_sound_state_us + (snd << 7)))->owner != self ||
+                    ((Slot_0054E010 *)(mp_sound_state_us + (snd << 7)))->bD0 == 0) {
+                    m->w20 = moby_play_sound_mp(3, 4, self);
                 }
                 m->fC -= x * 0.02f;
             } else {
                 snd = m->w20;
                 if (snd != -1) {
-                    u8 *slot = D_L39_001FE1A0 + (snd << 7);
+                    u8 *slot = mp_sound_state_us + (snd << 7);
                     if (*(Self_0054E010 **)(slot + 0xDC) == self && slot[0xD0] != 0) {
-                        func_L39_005F0988(snd);
+                        sound_stop_mp(snd);
                     }
                 }
                 m->w20 = -1;
@@ -455,16 +457,16 @@ void func_L39_0054D6F8(u8 *arg0) {
             }
             camera_0054E010(o, m->fC, 0.02f, 0.2f);
             if (isLocal_0054E010(o)) {
-                func_L01_004AD960(0);
+                zoom_scaled_distances_set(0);
             }
             m->o->f12C0 = 200.0f;
             m->o->h1280 |= 0x20;
         } else {
             snd = m->w20;
             if (snd != -1) {
-                u8 *slot = D_L39_001FE1A0 + (snd << 7);
+                u8 *slot = mp_sound_state_us + (snd << 7);
                 if (*(Self_0054E010 **)(slot + 0xDC) == self && slot[0xD0] != 0) {
-                    func_L39_005F0988(snd);
+                    sound_stop_mp(snd);
                 }
             }
             m->w20 = -1;
@@ -474,7 +476,7 @@ void func_L39_0054D6F8(u8 *arg0) {
                 m->h0 = 0;
                 if (isLocal_0054E010(o)) {
                     D_001D7AA8_sda = 0xE0;
-                    func_L01_004AD960(1);
+                    zoom_scaled_distances_set(1);
                 }
             }
             m->o->f12C0 = 75.0f;
@@ -491,11 +493,11 @@ void func_L39_0054D6F8(u8 *arg0) {
         S_0054E010 s;
         V_0054E010 v;
 
-        res = func_L39_00670988(o->b1A40, 0, 1, (s32)&s);
+        res = gadget_event_take(o->b1A40, 0, 1, (s32)&s);
         if (res == 8) {
-            func_L39_0061F5C0(o, -1);
-            m->w24 = func_L01_003F0118(D_L39_00470700, o->pad);
-            ent = func_L39_0061AA60(s.w2C);
+            hero_fire_anim_start_mp(o, -1);
+            m->w24 = rumble_start(D_L39_00470700, o->pad);
+            ent = guber_find(s.w2C);
             if (ent != 0) {
                 obj = ((u8 * (*)(u8 *))(*(void ***)(ent + 0x14))[0x10 / 4])(ent);
             } else {
@@ -526,7 +528,7 @@ void func_L39_0054D6F8(u8 *arg0) {
                     fl = 1;
                 }
                 if (s.b26 & 0x80) {
-                    if (func_L39_0054FD10(arg0, (f32 *)&pos) == 0) {
+                    if (point_near_local_hero_in_view_mp(arg0, (f32 *)&pos) == 0) {
                         flag2 = 1;
                         vset_0054E010(&pos, &s.x30);
                     }
@@ -560,7 +562,7 @@ void func_L39_0054D6F8(u8 *arg0) {
                                 } else {
                                     f += 0.5f;
                                 }
-                                func_L01_0050D180(hero, &v, obj + 0x10, f);
+                                hero_raise_along_up(hero, &v, obj + 0x10, f);
                             } else {
                                 *(Q_0054E010 *)&v = *(Q_0054E010 *)(obj + 0x10);
                                 v.z += *(f32 *)(q + 0x10);
@@ -574,7 +576,7 @@ void func_L39_0054D6F8(u8 *arg0) {
                     if (flag2 == 0 && func_003CE740(&pos, &v, 2, 0, 0) != 0) {
                         vset_0054E010(&e, &s.x30);
                         vec_sub_ab(&d, &e, &pos);
-                        func_L01_0050D180(o, &pos, &pos, func_L39_0062FE30((u8 *)o, (f32 *)&d));
+                        hero_raise_along_up(o, &pos, &pos, hero_up_component_mp((u8 *)o, (f32 *)&d));
                     }
                     if (hero != 0) {
                         *(Q_0054E010 *)&a = hero->q170;
@@ -607,19 +609,19 @@ void func_L39_0054D6F8(u8 *arg0) {
             func_003BE4F0(self, 2, 0, 0);
             snd = m->w20;
             if (snd != -1) {
-                u8 *slot = D_L39_001FE1A0 + (snd << 7);
+                u8 *slot = mp_sound_state_us + (snd << 7);
                 if (*(Self_0054E010 **)(slot + 0xDC) == self && slot[0xD0] != 0) {
-                    func_L39_005F0988(snd);
+                    sound_stop_mp(snd);
                 }
             }
             m->w20 = -1;
-            func_L39_005F0CE0(0, 0, self);
-            func_L39_0054EBC8(arg0, (u8 *)&pos, (s32)obj, fl, flag ? (s32)&b : 0);
+            moby_play_sound_mp(0, 0, self);
+            flux_rifle_fire_mp(arg0, (u8 *)&pos, (s32)obj, fl, flag ? (s32)&b : 0);
         } else if (res == 4) {
-            func_L39_005F0CE0(1, 0, self);
+            moby_play_sound_mp(1, 0, self);
         }
         if ((res != 8 || o->b1A07 == 0) && m->w24 >= 0) {
-            func_L01_003F0338(m->w24, o->pad);
+            rumble_stop(m->w24, o->pad);
             m->w24 = -1;
         }
         }
@@ -627,7 +629,7 @@ void func_L39_0054D6F8(u8 *arg0) {
     }
     case 2:
         o->b1A0D = 1;
-        if (func_L01_0040BB20(&m->f4) != 0) {
+        if (timer_tick_seconds(&m->f4) != 0) {
             o->b1A0D = 0;
             self->b20 = 1;
         }
@@ -638,12 +640,12 @@ void func_L39_0054D6F8(u8 *arg0) {
     }
     if (func_00388398(&m->w14) != 0) {
         if (m->w10 >= 0) {
-            func_L01_00421FE0(m->w10);
+            light_remove(m->w10);
         }
         m->w10 = -1;
     } else {
         if (m->w10 == -1) {
-            m->w10 = ((s32 (*)(void *, f32, f32, s32))func_L39_0059CE28)(&self->pos, 10.0f, 0.0f, 0xFF0000FF);
+            m->w10 = ((s32 (*)(void *, f32, f32, s32))point_light_add_rgb_mp)(&self->pos, 10.0f, 0.0f, 0xFF0000FF);
         }
         if (m->w10 >= 0) {
             V_0054E010 a;

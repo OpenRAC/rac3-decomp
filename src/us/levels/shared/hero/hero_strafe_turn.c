@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 typedef int u128_L01_004EA5B0 __attribute__((mode(TI)));
 
@@ -7,7 +9,7 @@ typedef struct {
     f32 position;
     u8 pad1[0x380 - 0x1C];
     u128_L01_004EA5B0 vector;
-} Source_L01_004EA5B0;
+} HeroStateAndType;
 
 typedef struct {
     u8 pad0[0x190];
@@ -16,20 +18,20 @@ typedef struct {
     f32 speed;
     u8 pad1[0x143C - 0x1A8];
     f32 previous_speed;
-} State_L01_004EA5B0;
+} HeroYawHistory;
 
 /* localdecomp:start func_L01_004EA5B0 */
-extern Source_L01_004EA5B0 D_L01_001E2AC0;
-extern State_L01_004EA5B0 D_001A4BE0;
-extern void func_L01_004EAFF8(s32, f32, f32, f32);
+extern HeroStateAndType camera_transform_us;
+extern HeroYawHistory hero_us;
+extern void hero_turn_towards(s32, f32, f32, f32);
 
-/* hero_strafe_turn: copies the position and vector from D_L01_001E2AC0 into the hero, calls
+/* hero_strafe_turn: copies the position and vector from `camera_transform_us` into the hero, calls
  * hero_turn_towards with fixed turn constants, and stores back the resulting speed. */
-void func_L01_004EA5B0(void) {
-    D_001A4BE0.position = D_L01_001E2AC0.position;
-    D_001A4BE0.vector = D_L01_001E2AC0.vector;
-    D_001A4BE0.speed = D_001A4BE0.previous_speed;
-    func_L01_004EAFF8(0, 0.042f, 0.25f, 0.31997705f);
-    D_001A4BE0.previous_speed = D_001A4BE0.speed;
+void hero_strafe_turn_us(void) {
+    hero_us.position = camera_transform_us.position;
+    hero_us.vector = camera_transform_us.vector;
+    hero_us.speed = hero_us.previous_speed;
+    hero_turn_towards(0, 0.042f, 0.25f, 0.31997705f);
+    hero_us.previous_speed = hero_us.speed;
 }
 /* localdecomp:end func_L01_004EA5B0 */

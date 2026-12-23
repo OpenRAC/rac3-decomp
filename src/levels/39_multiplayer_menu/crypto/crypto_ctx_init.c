@@ -1,43 +1,44 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004F5CB0 */
-void func_L39_004F5E70(void *);
-void func_L39_004F4EE8(void *);
-void *func_L39_004F74E8(void *, s32, u32);
+void entry_list_init(void *);
+void crypto_handle_reset_sub(void *);
+void *mem_set_checked(void *, s32, u32);
 
-/* crypto_ctx_init: Clears a crypto context: its entry list (func_L39_004F5E70, +0xC), the sub-object at +0x14 (func_L39_004F4EE8) and the 8 bytes at +0x28.
+/* crypto_ctx_init: Clears a crypto context: its entry list (`entry_list_init`, +0xC), the sub-object at +0x14 (`crypto_handle_reset_sub`) and the 8 bytes at +0x28.
  * Parameter p is the context. */
-void func_L39_004F5CB0(u8 *ctx) {
-    func_L39_004F5E70(ctx);
-    func_L39_004F4EE8(ctx + 0x14);
-    func_L39_004F74E8(ctx + 0x28, 0, 8);
+void crypto_ctx_init(u8 *ctx) {
+    entry_list_init(ctx);
+    crypto_handle_reset_sub(ctx + 0x14);
+    mem_set_checked(ctx + 0x28, 0, 8);
 }
 /* localdecomp:end func_L39_004F5CB0 */
 
 /* localdecomp:start func_L39_004F5CE8 */
-typedef struct O_004F5CE8 { void (*fn)(struct O_004F5CE8 *); } O_004F5CE8;
-typedef struct S_004F5CE8 { u8 pad[0x14]; u8 state[0x14]; O_004F5CE8 *method_obj; } S_004F5CE8;
+typedef struct CryptoCtxMethodObject { void (*fn)(struct CryptoCtxMethodObject *); } CryptoCtxMethodObject;
+typedef struct CryptoCtx { u8 pad[0x14]; u8 state[0x14]; CryptoCtxMethodObject *method_obj; } CryptoCtx;
 
-void func_L39_004F4EB8(void *);
-void func_L39_004F7620(void *);
-void func_L39_004F5FA0(void *);
+void crypto_handle_release_sub(void *);
+void lib_free(void *);
+void pool_destroy(void *);
 
-/* crypto_ctx_destroy: Tears down a crypto context: releases the state-object at +0x14, runs the destroy method of the object at +0x28 and frees it, then frees every tracked allocation of the pool (func_L39_004F5FA0).
+/* crypto_ctx_destroy: Tears down a crypto context: releases the state-object at +0x14, runs the destroy method of the object at +0x28 and frees it, then frees every tracked allocation of the pool (`pool_destroy`).
  * Parameter p is the context. */
-void func_L39_004F5CE8(S_004F5CE8 *ctx) {
-    func_L39_004F4EB8(ctx->state);
+void crypto_ctx_destroy(CryptoCtx *ctx) {
+    crypto_handle_release_sub(ctx->state);
     if (ctx->method_obj != 0) {
         ctx->method_obj->fn(ctx->method_obj);
-        func_L39_004F7620(ctx->method_obj);
+        lib_free(ctx->method_obj);
     }
-    func_L39_004F5FA0(ctx);
+    pool_destroy(ctx);
 }
 /* localdecomp:end func_L39_004F5CE8 */
 
 /* localdecomp:start func_L39_004F5D38 */
 /* crypto_ctx_check_method: Checks the context's method pointer at +0x28 against an expected value. Returns 0x203 when no method is set, 0x205 when the first word of the method differs from expected, otherwise 0.
  * Parameters: arg0 is the context, arg1 the expected value. */
-s32 func_L39_004F5D38(void *ctx, s32 expected)
+s32 crypto_ctx_check_method(void *ctx, s32 expected)
 {
     u32 method;
     s32 err;

@@ -1,34 +1,35 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004CBE68 */
-typedef struct S_004CBE68 {
+typedef struct SslSessionListNode {
     u8 pad0[0x28];
-    struct S_004CBE68 *f28;
-    struct S_004CBE68 *f2C;
+    struct SslSessionListNode *f28;
+    struct SslSessionListNode *f2C;
     u8 pad30[0xC4 - 0x30];
-    struct S_004CBE68 *fC4;
-    struct S_004CBE68 *fC8;
-} S_004CBE68;
+    struct SslSessionListNode *fC4;
+    struct SslSessionListNode *fC8;
+} SslSessionListNode;
 
 /* ssl_session_list_remove: Detach session from the cache list, fixing the sentinel links at
  * either end. */
-void func_L39_004CBE68(S_004CBE68 *cache, S_004CBE68 *session)
+void ssl_session_list_remove(SslSessionListNode *cache, SslSessionListNode *session)
 {
-    S_004CBE68 *next = session->fC8;
-    S_004CBE68 *prev;
+    SslSessionListNode *next = session->fC8;
+    SslSessionListNode *prev;
 
     /* Offsets 0xC4 and 0xC8 are the session links. The cache holds the head at 0x28 and tail at
      * 0x2C. */
     if (next != 0 && (prev = session->fC4) != 0) {
-        if (next == (S_004CBE68 *)&cache->f2C) {
-            if (prev == (S_004CBE68 *)&cache->f28) {
+        if (next == (SslSessionListNode *)&cache->f2C) {
+            if (prev == (SslSessionListNode *)&cache->f28) {
                 cache->f28 = 0;
                 cache->f2C = 0;
             } else {
                 cache->f2C = prev;
                 session->fC4->fC8 = next;
             }
-        } else if (prev == (S_004CBE68 *)&cache->f28) {
+        } else if (prev == (SslSessionListNode *)&cache->f28) {
             cache->f28 = next;
             session->fC8->fC4 = prev;
         } else {

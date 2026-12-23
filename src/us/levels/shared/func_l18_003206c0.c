@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_18.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L18_00320C30 (src/levels/shared/L18_00320C30.c) */
 /* localdecomp:start func_L18_003206C0 */
@@ -11,7 +13,7 @@ typedef struct {
     vu0_v4 pos;
     u8 p30[0x10];
     vu0_v4 nrm;
-} C_00320C30;
+} CorkscrewShotHit;
 
 typedef struct {
     vu0_v4 dir;
@@ -24,19 +26,19 @@ typedef struct {
     s32 w20;
     u8 p24[4];
     s32 w28;
-} Q_00320C30;
+} CorkscrewShotDamageRecord;
 
-extern C_00320C30 D_L18_001EAB00;
+extern CorkscrewShotHit collision_result_l18_us;
 
 extern f32 func_00388A28(f32, f32);
-extern f32 func_L18_00454598(f32, f32, f32 *, f32, f32, f32);
+extern f32 angle_spring_step(f32, f32, f32 *, f32, f32, f32);
 extern f32 func_003887A0(void *);
 extern f32 func_00388770(void *);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_0037E208(s32, s32);
-extern void *func_L01_00460318(void *, void *, s32, s32, s32, s32, s32, s32);
+extern void *particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388978(f32);
 extern f32 func_00388960(f32);
@@ -45,8 +47,8 @@ extern void func_003888F0(void *, void *, void *);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
 extern f32 func_00388800(void *, void *);
 extern void func_00388880(void *, void *, f32);
-extern void func_L01_0040C260(void *, void *, void *);
-extern void func_L01_00447D00(void *, void *, s32, f32, f32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32);
+extern void vec_reflect(void *, void *, void *);
+extern void blast_pieces_spawn_us(void *, void *, s32, f32, f32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32);
 extern s32 func_00388398(void *);
 extern void func_003BD360(void *);
 extern s32 func_0013D3E0(void);
@@ -76,10 +78,10 @@ void func_L18_003206C0(u8 *m) {
     if (*(s32 *)(v + 0x34) < 0xF5) {
         f32 len;
 
-        *(f32 *)(m + 0xF8) = func_L18_00454598(*(f32 *)(m + 0xF8), func_00388A28(d.x, d.y), (f32 *)(v + 0x3C),
+        *(f32 *)(m + 0xF8) = angle_spring_step(*(f32 *)(m + 0xF8), func_00388A28(d.x, d.y), (f32 *)(v + 0x3C),
                                                0.026179939f, 0.0f, 0.0f);
         len = func_003887A0(&d);
-        *(f32 *)(m + 0xF4) = func_L18_00454598(*(f32 *)(m + 0xF4), -func_00388A28(len, d.z), (f32 *)(v + 0x40),
+        *(f32 *)(m + 0xF4) = angle_spring_step(*(f32 *)(m + 0xF4), -func_00388A28(len, d.z), (f32 *)(v + 0x40),
                                                0.026179939f, 0.0f, 0.0f);
         vec_sub_ab(&d, v + 0x10, v + 0x20);
         len = func_00388770(&d);
@@ -109,7 +111,7 @@ void func_L18_003206C0(u8 *m) {
             {
                 s32 life = func_0037E208(0x1C, 0x28);
 
-                func_L01_00460318(&w, &q, 0x6F00AFFF, 0x100000FF, life, 0x28, func_0037E208(0x28, 0x46), 1);
+                particle_spawn_smoke_puff(&w, &q, 0x6F00AFFF, 0x100000FF, life, 0x28, func_0037E208(0x28, 0x46), 1);
             }
             save = *(vu0_v4 *)(m + 0x10);
             vec_add_ba(v + 0x20, v + 0x20, &e);
@@ -151,7 +153,7 @@ void func_L18_003206C0(u8 *m) {
         return;
     }
     {
-        Q_00320C30 rec;
+        CorkscrewShotDamageRecord rec;
 
         rec.owner = *(void **)(v + 0x30);
         rec.flags = 0x1030001;
@@ -166,15 +168,15 @@ void func_L18_003206C0(u8 *m) {
         rec.oclass = *(u16 *)(m + 0xAA);
         rec.w28 = *(s32 *)(v + 0x60);
         if (func_003CE740(&save, m + 0x10, 0, *(void **)(v + 0x30), &rec) != 0) {
-            C_00320C30 *cr = &D_L18_001EAB00;
+            CorkscrewShotHit *cr = &collision_result_l18_us;
 
             if (cr->hit != 0) {
                 if (cr->hit != *(u8 **)(v + 0x30) && *(s16 *)(cr->hit + 0xAA) != 0x1092) {
                     m[0xBC] = 2;
                     *(vu0_v4 *)(m + 0x10) = cr->pos;
-                    func_L01_0040C260(&n, &e, &cr->nrm);
+                    vec_reflect(&n, &e, &cr->nrm);
                     func_00388830(&n, &n, 0.033333335f);
-                    func_L01_00447D00(m, &n, 0, 0.0f, 0.0f, 10, 3, 9, 4.0f, 2.0f, 9.0f, 1.0f, 15.0f, 0, 1, 1, -1, 0,
+                    blast_pieces_spawn_us(m, &n, 0, 0.0f, 0.0f, 10, 3, 9, 4.0f, 2.0f, 9.0f, 1.0f, 15.0f, 0, 1, 1, -1, 0,
                                       0x1010001);
                     func_003BD360(m);
                     return;
@@ -182,9 +184,9 @@ void func_L18_003206C0(u8 *m) {
             } else if (cr->n1C > 0) {
                 m[0xBC] = 1;
                 *(vu0_v4 *)(m + 0x10) = cr->pos;
-                func_L01_0040C260(&n, &e, &cr->nrm);
+                vec_reflect(&n, &e, &cr->nrm);
                 func_00388830(&n, &n, 0.033333335f);
-                func_L01_00447D00(m, &n, 0, 0.0f, *(f32 *)(v + 0x5C), 10, 3, 9, 4.0f, 2.0f, 9.0f, 1.0f, 15.0f, 0, 1, 1,
+                blast_pieces_spawn_us(m, &n, 0, 0.0f, *(f32 *)(v + 0x5C), 10, 3, 9, 4.0f, 2.0f, 9.0f, 1.0f, 15.0f, 0, 1, 1,
                                   -1, 0, 0x1010001);
                 func_003BD360(m);
                 return;

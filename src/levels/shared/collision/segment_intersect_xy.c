@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L04_00455C40 */
@@ -7,7 +8,7 @@ extern void func_0012FEF0(f32 *, void *, void *);
 /* Tests whether segment a-b crosses segment c-d in the XY plane, ignoring endpoints. Stores in
    out the fraction along a-b where the lines meet and returns 1 if they cross; returns 0 without
    writing out when nearly parallel. */
-s32 func_L04_00455C40(void *a, void *b, void *c, void *d, f32 *t_out) {
+s32 segment_intersect_xy(void *a, void *b, void *c, void *d, f32 *t_out) {
     f32 ab[4];
     f32 dc[4];
     f32 ac[4];

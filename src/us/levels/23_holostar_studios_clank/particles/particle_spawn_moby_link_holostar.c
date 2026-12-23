@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_23.h"
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
 typedef struct {
     u8 x0;
@@ -20,9 +21,9 @@ typedef struct { u8 pad0[0x10]; V4 pos; } Tgt_449BD8;
 #include "vu0.h"
 extern u8 *func_U_L23_0043FBA0(s32);
 extern void func_U_L23_003EED68(void *, void *, f32);
-extern u16 D_L23_001D7EDC;
+extern u16 moby_link_particle_life_us;
 
-void func_U_L23_00446600(s32 arg0, V4 *pos, Tgt_449BD8 *target) {
+void particle_spawn_moby_link_holostar_us(s32 arg0, V4 *pos, Tgt_449BD8 *target) {
     Fx_449BD8 *o;
     V4 p;
     V4 v[2], temp;
@@ -41,7 +42,7 @@ void func_U_L23_00446600(s32 arg0, V4 *pos, Tgt_449BD8 *target) {
         o->x3 = 0x44;
         o->x1 = 2;
         o->xC = arg0 & 0xFFFFFF;
-        o->xA = D_L23_001D7EDC;
+        o->xA = moby_link_particle_life_us;
         o->x30 = target;
     }
 }

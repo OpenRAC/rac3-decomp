@@ -1,24 +1,30 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_22.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_22.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/22_mylon/weapons/mylon_help_trigger_update.h"
 
 /* localdecomp:start func_L22_00318A60 */
-extern u8 D_001A4C60[];
-extern u8 D_001A7E18[];
-extern s32 D_L22_001DC64C;
+extern u8 hero_position[];
+extern u8 help_slots[];
+extern s32 mylon_help_trigger_shown;
 __asm__(".extern D_L22_001DC64C, 4");
-extern s32 D_L22_001DF8C0;
-extern s32 D_001D4CF0;
+extern s32 level_frame_count;
+extern s32 level_change_source_level;
 __asm__(".extern D_001D4CF0, 4");
-extern s32 D_001D545C_00318A60;
+extern s32 level_current;
 __asm__(".extern D_001D545C_00318A60, 16");
-extern s32 func_00382380(void *, s32, s32);
-extern void func_L01_0041A5B0(s32, s32);
-extern s32 func_L01_00456250(void *);
-extern void func_L01_0043B510(s32);
-extern void func_L01_00456230(void *, s32);
-extern void func_L01_004B0EE0(void);
+extern s32 point_in_cuboid(void *, s32, s32);
+extern void help_show(s32, s32);
+extern s32 moby_is_triggered(void *);
+extern void progress_flag_set(s32);
+extern void moby_set_triggered(void *, s32);
+extern void ship_sequence_skip(void);
 /* Update of a trigger moby: the first time the hero is inside its cuboid it shows help message
    0xD04 (once per level). It also turns a pending trigger into its progress flag. */
-void func_L22_00318A60(u8 *moby) {
+void mylon_help_trigger_update(u8 *moby) {
     s32 *pvars = *(s32 **)(moby + 0x68);
     u8 *help;
     s32 frame, level_bit;
@@ -26,25 +32,25 @@ void func_L22_00318A60(u8 *moby) {
         moby[0x30] = 0xFF;
         moby[0x20] = 1;
     }
-    if (func_00382380(D_001A4C60, *pvars, 0) != 0 && D_L22_001DC64C == 0) {
-        help = D_001A7E18;
-        D_L22_001DC64C = 1;
-        level_bit = 1 << D_001D545C_00318A60;
+    if (point_in_cuboid(hero_position, *pvars, 0) != 0 && mylon_help_trigger_shown == 0) {
+        help = help_slots;
+        mylon_help_trigger_shown = 1;
+        level_bit = 1 << level_current;
         if ((*(s32 *)(help + 0x80C) & level_bit) == 0) {
-            func_L01_0041A5B0(0xD04, 0xAB);
+            help_show(0xD04, 0xAB);
         }
         if (*(u16 *)(help + 0x9C30) == 0) {
             *(u16 *)(help + 0x9C30) = 1;
         }
     }
-    if (func_L01_00456250(moby) != 0) {
-        func_L01_0043B510(moby[0xB0]);
-        func_L01_00456230(moby, 0);
+    if (moby_is_triggered(moby) != 0) {
+        progress_flag_set(moby[0xB0]);
+        moby_set_triggered(moby, 0);
     }
-    frame = D_L22_001DF8C0;
+    frame = level_frame_count;
     if (frame < 0x1E) {
-        if (D_001D4CF0 == 0x14) {
-            func_L01_004B0EE0();
+        if (level_change_source_level == 0x14) {
+            ship_sequence_skip();
         }
     }
 }

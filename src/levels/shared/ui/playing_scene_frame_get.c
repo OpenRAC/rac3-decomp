@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_004D8528 */
-extern s32 D_L01_001E6DB4[];
+extern s32 playing_scene_frame[];
 
-/* Returns the word at D_L01_001E6DB4, which other code reads as a frame count. */
-s32 func_L01_004D8528(void) {
-    return D_L01_001E6DB4[0];
+/* Returns the word at `playing_scene_frame`, which other code reads as a frame count. */
+s32 playing_scene_frame_get(void) {
+    return playing_scene_frame[0];
 }
 /* localdecomp:end func_L01_004D8528 */
 

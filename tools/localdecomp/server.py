@@ -31,6 +31,7 @@ import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import srcnames
 import symbols as game_symbols  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -339,7 +340,7 @@ class Project:
 
     def all_src_text(self) -> str:
         """Every source file, concatenated in link order (for searches)."""
-        return "\n".join(p.read_text(errors="replace") for p in self.src_files() if p.exists())
+        return "\n".join(srcnames.canon(p.read_text(errors="replace")) for p in self.src_files() if p.exists())
 
     def src_file_for(self, name: str) -> Path:
         """The source file that holds (or, for a new address, should hold) `name`."""
@@ -655,14 +656,14 @@ class Project:
         protos = []
         src = self.src_file_for(name)
         if src.exists():
-            text = src.read_text()
+            text = srcnames.canon(src.read_text())
             m_inc = re.search(rf'INCLUDE_ASM\([^)]*\b{re.escape(name)}\s*\)', text)
             before = text[:m_inc.start()] if m_inc else text
             # plus what the build puts in front of it (target headers, earlier parts)
             try:
                 with self.active():
                     ctx, _ = _text_c_context(self, name, "")
-                before = ctx + "\n" + before
+                before = srcnames.canon(ctx) + "\n" + before
             except Exception:
                 pass
             for m in re.finditer(

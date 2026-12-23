@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* NTSC-U counterpart of func_003C4A40 (src/frontbin/3C2FE0.c): the count is the duration itself, no 5/6 scaling */
 /* localdecomp:start func_U_003BF4F8 */
-typedef struct State_U_003BF4F8 {
+typedef struct MobyHitFlash {
     s16 count, pending;
     u8 r, g, b, pad[5];
     s16 duration, previous;
-} State_U_003BF4F8;
-extern void func_U_003C1A60(s32, s32 *, s32 *, s32 *);
-void func_U_003BF4F8(s32 arg, State_U_003BF4F8 *st) {
+} MobyHitFlash;
+extern void get_moby_color(s32, s32 *, s32 *, s32 *);
+void moby_hit_flash_start_front_us(s32 arg, MobyHitFlash *st) {
     s32 r, g, b;
     s32 old = st->count;
     if (old && !st->pending) return;
@@ -18,7 +19,7 @@ void func_U_003BF4F8(s32 arg, State_U_003BF4F8 *st) {
         st->count = (s16)((f32)st->duration * ((f32)old / (f32)st->previous));
         if (st->count <= 0) st->count = 1;
     } else {
-        func_U_003C1A60(arg, &r, &g, &b);
+        get_moby_color(arg, &r, &g, &b);
         st->r = r;
         st->g = g;
         st->b = b;

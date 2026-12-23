@@ -23,7 +23,7 @@ s32 format_flush(OutputStream_118E78 *stream, OutputBatch_118E78 *batch) {
 /* localdecomp:end format_flush */
 
 /* localdecomp:start format_buffered */
-typedef struct StreamFile_00118720 {
+typedef struct FlushStreamFile {
     u8 *current;
     s32 available;
     s32 writeSpace;
@@ -39,15 +39,15 @@ typedef struct StreamFile_00118720 {
     void *close;
     u8 pad30[0x24];
     StreamContext_00118720 *context;
-} StreamFile_00118720;
-extern s32 func_0011A8A0(StreamFile_00118720 *);
-typedef __builtin_va_list va_list_00123440;
-extern s32 func_00123540_00123488(FormatFile_118838 *, const char *, va_list_00123440);
+} FlushStreamFile;
+extern s32 func_0011A8A0(FlushStreamFile *);
+typedef __builtin_va_list BufferedFormatArgs;
+extern s32 func_00123540_00123488(FormatFile_118838 *, const char *, BufferedFormatArgs);
 extern s32 func_00123540_00123488();
 
 /* format_buffered: Buffer an unbuffered stream on the stack while printing format with
  * arguments. Flush the temporary stream and return the count or -1 on error. */
-s32 format_buffered(FormatStream_0011CDC0 *stream, const char *format, va_list_00123440 arguments)
+s32 format_buffered(FormatStream_0011CDC0 *stream, const char *format, BufferedFormatArgs arguments)
 {
     s32 count;
     FormatStream_0011CDC0 temporary;
@@ -62,7 +62,7 @@ s32 format_buffered(FormatStream_0011CDC0 *stream, const char *format, va_list_0
     temporary.buffer.capacity = temporary.space = sizeof(buffer);
     temporary.lineLimit = 0;
     count = func_00123540_00123488((FormatFile_118838 *)&temporary, format, arguments);
-    if (count >= 0 && func_0011A8A0((StreamFile_00118720 *)&temporary)) {
+    if (count >= 0 && func_0011A8A0((FlushStreamFile *)&temporary)) {
         count = -1;
     }
     if (temporary.mode & 0x40) {
@@ -75,12 +75,12 @@ s32 format_buffered(FormatStream_0011CDC0 *stream, const char *format, va_list_0
 /* localdecomp:start func_00123540 */
 extern void *mp_libc_context[];
 extern void stdio_init(void *);
-typedef __builtin_va_list va_list_00123540;
-extern s32 format_r_00123540(void *, FormatFile_118838 *, const char *, va_list_00123540);
+typedef __builtin_va_list VfprintfArgList;
+extern s32 format_r_00123540(void *, FormatFile_118838 *, const char *, VfprintfArgList);
 
 /* vfprintf: Ensure stream has an initialized context and print format using arguments. Return
  * the character count or -1. */
-s32 func_00123540(FormatFile_118838 *stream, const char *format, va_list_00123540 arguments)
+s32 func_00123540(FormatFile_118838 *stream, const char *format, VfprintfArgList arguments)
 {
     do {
         if (stream->context == 0) {
@@ -94,13 +94,13 @@ s32 func_00123540(FormatFile_118838 *stream, const char *format, va_list_0012354
 }
 /* localdecomp:end func_00123540 */
 
-typedef __builtin_va_list va_list_11AF48;
+typedef __builtin_va_list PrintfArgList;
 extern void *mp_libc_context[];
 extern s32 mp_multibyte_limit[];
 extern s32 stdio_prepare_write(OutputStream_118E78 *);
 extern u8 *func_0011D20C(u8 *, s32, u32);
 extern s32 format_flush(OutputStream_118E78 *, OutputBatch_118E78 *);
-extern s32 format_buffered(FormatStream_0011CDC0 *, const char *, va_list_11AF48);
+extern s32 format_buffered(FormatStream_0011CDC0 *, const char *, PrintfArgList);
 
 /* localdecomp:start format_r */
 extern char mp_format_spaces[];
@@ -117,7 +117,7 @@ extern char mp_format_point[];
 /* format_r: Write formatString to stream using context and arguments. Batch literal spans,
  * converted values and padding in groups of eight vectors. Return the character count or -1
  * on stream error. */
-s32 format_r(void *context, FormatFile_118838 *stream, const char *formatString, va_list_11AF48 arguments)
+s32 format_r(void *context, FormatFile_118838 *stream, const char *formatString, PrintfArgList arguments)
 {
     extern void *func_0011C228(void);
     extern s32 mbtowc_r();

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00423690 (src/levels/shared/L01_00423690.c) */
 #include "vu0.h"
@@ -9,18 +11,18 @@ typedef struct {
     s32 c[4];
     f32 uv[8];
     long x70, x78, x80, x88;
-} Quad_00423690;
+} CutsceneScreenNoiseQuad;
 typedef struct {
     u8 pad0[8];
     s32 f8;
     u8 padC[4];
     s32 f10;
-} Tex_00423690;
-extern Tex_00423690 *D_L01_001DFEE0_00420978;
-extern s32 D_L01_001DFEA0;
-extern s32 D_L01_001DFEB0;
+} CutsceneScreenNoise;
+extern CutsceneScreenNoise *D_L01_001DFEE0_00420978;
+extern s32 cutscene_screen_noise_corners_us;
+extern s32 cutscene_screen_noise_corner_b_us;
 extern s32 D_L01_001DFEC0_00420978;
-extern s32 D_L01_001E6E34[];
+extern s32 playing_scene_frame_us[];
 extern u8 D_L01_001D6AF5_00420978;
 __asm__(".extern D_L01_001D6AF5_00420978, 4");
 extern s32 D_L01_001D6C14_00420978;
@@ -38,8 +40,8 @@ extern f32 func_00389410(f32);
 extern f32 func_00388978(f32);
 extern void func_003886E8(void *, void *, f32);
 
-void func_L01_00420978(void) {
-    Quad_00423690 t;
+void cutscene_screen_noise_draw_us(void) {
+    CutsceneScreenNoiseQuad t;
     vu0_v4 v90;
     vu0_v4 vA0;
     vu0_v4 vB0;
@@ -55,7 +57,7 @@ void func_L01_00420978(void) {
     if (D_L01_001D6AF5_00420978 != 0) {
         col = ((func_0037E1D8(0x1E) + 0x96) << 24) | 0x323232;
     } else {
-        f = func_00388978(func_00389410((f32)D_L01_001E6E34[0] * 0.017453292f));
+        f = func_00388978(func_00389410((f32)playing_scene_frame_us[0] * 0.017453292f));
         base = D_L01_001D6C18_00420978;
         f = (f32)D_L01_001D6C14_00420978 * fabs_asm(f) + (f32)base;
         col = (((s32)f + func_0037E1D8(base)) << 24) | (D_L01_001D6C1C_00420978 << 16) | (D_L01_001D6C1C_00420978 << 8) | D_L01_001D6C1C_00420978;
@@ -64,9 +66,9 @@ void func_L01_00420978(void) {
     t.c[2] = col;
     t.c[1] = col;
     t.c[0] = col;
-    vec_sub_ab(&v90, (void *)&D_L01_001DFEC0_00420978, (void *)&D_L01_001DFEA0);
+    vec_sub_ab(&v90, (void *)&D_L01_001DFEC0_00420978, (void *)&cutscene_screen_noise_corners_us);
     func_003886E8(&v90, &v90, half);
-    vec_sub_ba(&vA0, (void *)&D_L01_001DFEB0, (void *)&D_L01_001DFEA0);
+    vec_sub_ba(&vA0, (void *)&cutscene_screen_noise_corner_b_us, (void *)&cutscene_screen_noise_corners_us);
     func_003886E8(&vA0, &vA0, half);
     r = func_0037E1D8(4);
     D_L01_001D6B90_00420978 = D_L01_001D6B90_00420978 + (func_0037E1D8(4) + 1);
@@ -91,7 +93,7 @@ void func_L01_00420978(void) {
     for (i = 0; i < 2; i++) {
         qzero(&vC0);
         for (j = 0; j < 2; j++) {
-            vec_add_ab(&vD0, &vC0, (void *)&D_L01_001DFEA0);
+            vec_add_ab(&vD0, &vC0, (void *)&cutscene_screen_noise_corners_us);
             vec_add_ab(&vD0, &vB0, &vD0);
             *(vu0_q *)&t.v[0] = *(vu0_q *)&vD0;
             vec_add_ba(&t.v[1], &vA0, &vD0);

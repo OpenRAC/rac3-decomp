@@ -1,33 +1,35 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/math/matrix_from_angles_xyz.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void func_003C47E8(void *, void *);
-extern void func_003C47E8();
-extern void func_003C4840(f32 *, void *, f32);
-extern f32 func_003C4138(f32 *, f32, f32);
-extern f32 func_003C4088(f32, f32, f32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern f32 func_003C41A0(f32 *, f32 *, f32, f32, f32, f32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void matrix_rotation_to_quaternion(void *, void *);
+extern void matrix_rotation_to_quaternion();
+extern void quaternion_from_axis_angle(f32 *, void *, f32);
+extern f32 approach_float(f32 *, f32, f32);
+extern f32 lerp(f32, f32, f32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
+extern f32 approach_eased(f32 *, f32 *, f32, f32, f32, f32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003C3FC0 */
-extern s32 func_0038D688();
-extern void func_0038D750(void *, s32, f32);
+extern s32 quat_multiply();
+extern void quat_from_axis_rotation(void *, s32, f32);
 /* Builds in out_quat the quaternion for three rotation angles: one quaternion per axis (x, y,
    z), multiplied together. */
-void func_003C3FC0(s32 *out_quat, void *angles) {
+void matrix_from_angles_xyz(s32 *out_quat, void *angles) {
     s32 axis_quats[12];
 
-    func_0038D750(&axis_quats[8], 0, (*(f32 *)((u8 *)angles + 0)));
-    func_0038D750(&axis_quats[4], 1, (*(f32 *)((u8 *)angles + 4)));
-    func_0038D750(axis_quats, 2, (*(f32 *)((u8 *)angles + 8)));
-    ((s32 (*)())func_0038D688)(out_quat, &axis_quats[8], &axis_quats[4]);
-    ((s32 (*)())func_0038D688)(out_quat, out_quat, axis_quats);
+    quat_from_axis_rotation(&axis_quats[8], 0, (*(f32 *)((u8 *)angles + 0)));
+    quat_from_axis_rotation(&axis_quats[4], 1, (*(f32 *)((u8 *)angles + 4)));
+    quat_from_axis_rotation(axis_quats, 2, (*(f32 *)((u8 *)angles + 8)));
+    ((s32 (*)())quat_multiply)(out_quat, &axis_quats[8], &axis_quats[4]);
+    ((s32 (*)())quat_multiply)(out_quat, out_quat, axis_quats);
 }
 /* localdecomp:end func_003C3FC0 */
 
@@ -35,7 +37,7 @@ LINKER_REMNANT("asm/remnants", func_003C4058);
 
 /* localdecomp:start func_003C4088 */
 /* Linear interpolation: a + (b - a) * t. */
-f32 func_003C4088(f32 from, f32 to, f32 t) {
+f32 lerp(f32 from, f32 to, f32 t) {
     return from + (to - from) * t;
 }
 /* localdecomp:end func_003C4088 */
@@ -47,13 +49,13 @@ typedef struct {
     f32 z;
     f32 w;
 } __attribute__((aligned(16))) Vector_003BEB58;
-extern f32 func_003C4088(f32, f32, f32);
+extern f32 lerp(f32, f32, f32);
 /* Linearly interpolates all four components from first to second by fraction. */
-void func_003C4098(Vector_003BEB58 *output, Vector_003BEB58 first, Vector_003BEB58 second, f32 fraction) {
-    output->x = func_003C4088(first.x, second.x, fraction);
-    output->y = func_003C4088(first.y, second.y, fraction);
-    output->z = func_003C4088(first.z, second.z, fraction);
-    output->w = func_003C4088(first.w, second.w, fraction);
+void math_lerp_vec4(Vector_003BEB58 *output, Vector_003BEB58 first, Vector_003BEB58 second, f32 fraction) {
+    output->x = lerp(first.x, second.x, fraction);
+    output->y = lerp(first.y, second.y, fraction);
+    output->z = lerp(first.z, second.z, fraction);
+    output->w = lerp(first.w, second.w, fraction);
 }
 /* localdecomp:end func_003C4098 */
 
@@ -62,7 +64,7 @@ LINKER_REMNANT("asm/remnants", func_003C4130);
 /* localdecomp:start func_003C4138 */
 #include "vu0.h"
 /* Moves *value towards target by at most max_step and returns the distance still left. */
-f32 func_003C4138(f32 *value, f32 target, f32 max_step) {
+f32 approach_float(f32 *value, f32 target, f32 max_step) {
     f32 moved;
     f32 step;
     f32 limit;
@@ -85,7 +87,7 @@ LINKER_REMNANT("asm/remnants", func_003C4188);
 /* Moves *value towards target with acceleration and braking: speeds up towards sqrt(2 * decel *
    distance), at most max_speed, and slows so as not to overshoot. Returns the distance moved
    this call. */
-f32 func_003C41A0(f32 *value, f32 *speed, f32 target, f32 accel, f32 decel, f32 max_speed) {
+f32 approach_eased(f32 *value, f32 *speed, f32 target, f32 accel, f32 decel, f32 max_speed) {
     f32 error = target - *value;
     f32 v;
     if (*speed == 0.0f && error == 0.0f) return 0.0f;
@@ -95,10 +97,10 @@ f32 func_003C41A0(f32 *value, f32 *speed, f32 target, f32 accel, f32 decel, f32 
         if (__builtin_fabsf(error) < stop_distance) {
             if (stop_distance < __builtin_fabsf(error) + __builtin_fabsf(v)) {
                 v = decel;
-                func_003C4138(speed, 0.0f, v);
+                approach_float(speed, 0.0f, v);
             } else {
                 v = decel * 1.1f;
-                func_003C4138(speed, 0.0f, v);
+                approach_float(speed, 0.0f, v);
             }
         } else {
             /* error may be negative here; the PS2's square root takes the magnitude, and the
@@ -107,9 +109,9 @@ f32 func_003C41A0(f32 *value, f32 *speed, f32 target, f32 accel, f32 decel, f32 
             if (max_speed < wanted_speed) wanted_speed = max_speed;
             v = accel;
             if (error < 0.0f) {
-                func_003C4138(speed, -wanted_speed, v);
+                approach_float(speed, -wanted_speed, v);
             } else {
-                func_003C4138(speed, wanted_speed, v);
+                approach_float(speed, wanted_speed, v);
             }
         }
         if (__builtin_fabsf(*speed) < __builtin_fabsf(error)) {
@@ -133,9 +135,9 @@ LINKER_REMNANT("asm/remnants", func_003C4348);
 /* localdecomp:start func_003C4360 */
 #include "vu0.h"
 /* Updates *speed for closing the signed distance error, with acceleration, braking and a speed
-   limit, without moving anything: the same rule as func_003C41A0. The speed is clamped so that
+   limit, without moving anything: the same rule as `approach_eased`. The speed is clamped so that
    one step does not pass the target. */
-void func_003C4360(f32 *speed, f32 error, f32 accel, f32 decel, f32 max_speed) {
+void approach_eased_speed(f32 *speed, f32 error, f32 accel, f32 decel, f32 max_speed) {
     f32 v;
     if (error == 0.0f && *speed == 0.0f) return;
     if (0.0f <= *speed * error && error != 0.0f) {
@@ -145,10 +147,10 @@ void func_003C4360(f32 *speed, f32 error, f32 accel, f32 decel, f32 max_speed) {
         if (__builtin_fabsf(error) < stop_distance) {
             if (stop_distance < __builtin_fabsf(error) + __builtin_fabsf(v)) {
                 v = decel;
-                func_003C4138(speed, 0.0f, v);
+                approach_float(speed, 0.0f, v);
             } else {
                 v = decel * 1.1f;
-                func_003C4138(speed, 0.0f, v);
+                approach_float(speed, 0.0f, v);
             }
         } else {
             f32 wanted_speed;
@@ -156,9 +158,9 @@ void func_003C4360(f32 *speed, f32 error, f32 accel, f32 decel, f32 max_speed) {
             if (max_speed < wanted_speed) wanted_speed = max_speed;
             v = accel;
             if (error < 0.0f) {
-                func_003C4138(speed, -wanted_speed, v);
+                approach_float(speed, -wanted_speed, v);
             } else {
-                func_003C4138(speed, wanted_speed, v);
+                approach_float(speed, wanted_speed, v);
             }
         }
         if (__builtin_fabsf(*speed) < __builtin_fabsf(error)) return;
@@ -179,16 +181,16 @@ LINKER_REMNANT("asm/remnants", func_003C4538);
 
 LINKER_REMNANT("asm/remnants", func_003C4598);
 
-typedef struct { s32 v[3]; } N3_3BF058;
-extern N3_3BF058 D_001D9118;
+typedef struct { s32 v[3]; } QuatNextAxisTable;
+extern QuatNextAxisTable quat_next_axis;
 /* localdecomp:start func_003C45A0 */
-/* func_003C45A0: the boot_elf twin func_003C4958 renamed. Only the nops before its two sqrt.s and two
+/* `matrix_to_quaternion`: the boot_elf twin func_003C4958 renamed. Only the nops before its two sqrt.s and two
    div.s differ (row 2 2 2 0, as the twin's boot_elf row: the compiler already gives the last div.s its 2 nops): DIVS. */
 #include "vu0.h"
 /* Converts the rotation part of a matrix (rows 4 floats apart) to a quaternion, choosing the
    largest diagonal term when the trace is not positive. From boot_elf's func_003C4958. */
-void func_003C45A0(void *quat_out, void *matrix_in) {
-    N3_3BF058 next = D_001D9118;
+void matrix_to_quaternion(void *quat_out, void *matrix_in) {
+    QuatNextAxisTable next = quat_next_axis;
     f32 rotation[3][3];
     f32 *quat = quat_out;
     f32 *matrix = matrix_in;
@@ -221,29 +223,29 @@ void func_003C45A0(void *quat_out, void *matrix_in) {
 /* localdecomp:end func_003C45A0 */
 
 /* localdecomp:start func_003C47E8 */
-extern void func_0038D570(void *, void *);
-extern void func_003C45A0(void *, void *);
-extern void func_0038D590(void *, void *);
+extern void mat4_from_mat3(void *, void *);
+extern void matrix_to_quaternion(void *, void *);
+extern void copy_matrix_rows3(void *, void *);
 /* Stores the rotation of a matrix as a quaternion: converts a copy of the rotation, then passes
-   the matrix and the copy to func_0038D590. */
-void func_003C47E8(void *quat, void *matrix) {
+   the matrix and the copy to `copy_matrix_rows3`. */
+void matrix_rotation_to_quaternion(void *quat, void *matrix) {
     u8 rotation[0x40];
-    func_0038D570(rotation, matrix);
-    func_003C45A0(quat, rotation);
-    func_0038D590(matrix, rotation);
+    mat4_from_mat3(rotation, matrix);
+    matrix_to_quaternion(quat, rotation);
+    copy_matrix_rows3(matrix, rotation);
 }
 /* localdecomp:end func_003C47E8 */
 
 LINKER_REMNANT("asm/remnants", func_003C4838);
 
 /* localdecomp:start func_003C4840 */
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038D098(f32);
-extern void func_0038CE20(f32 *, void *, f32);
+extern f32 fast_sin(f32);
+extern f32 fast_cos(f32);
+extern void vec_scale(f32 *, void *, f32);
 /* Builds the quaternion for a turn of angle radians about a unit axis. */
-void func_003C4840(f32 *quat, void *axis, f32 angle) {
+void quaternion_from_axis_angle(f32 *quat, void *axis, f32 angle) {
     f32 half_angle = angle * 0.5f;
-    func_0038CE20(quat, axis, func_0038D0B0(half_angle));
-    quat[3] = func_0038D098(half_angle);
+    vec_scale(quat, axis, fast_sin(half_angle));
+    quat[3] = fast_cos(half_angle);
 }
 /* localdecomp:end func_003C4840 */

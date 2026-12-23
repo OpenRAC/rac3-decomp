@@ -1,20 +1,21 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_004249A0 (src/levels/shared/L07_004249A0.c) */
 /* localdecomp:start func_L07_00421C50 */
 #include "vu0.h"
 
-typedef struct { u8 pad0[0x34]; s32 f34; u8 pad38[0x1A0 - 0x38]; u8 *f1A0[1]; } S_004249A0;
+typedef struct { u8 pad0[0x34]; s32 f34; u8 pad38[0x1A0 - 0x38]; u8 *f1A0[1]; } PlayingSceneFrameView;
 
-extern S_004249A0 D_L07_001E6200_00421C50;
+extern PlayingSceneFrameView D_L07_001E6200_00421C50;
 extern void func_003BF6A8(void *, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E1D8(s32);
-extern void *func_L01_00468DC0(void *, void *, s32, f32, s32, s32, s32, s32, s32);
+extern void *particle_spawn_drift(void *, void *, s32, f32, s32, s32, s32, s32, s32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 
-void func_L07_00421C50(s32 a0, s32 a1) {
+void cutscene_actor_spiral_burst_us(s32 a0, s32 a1) {
     vu0_v4 p;
     vu0_v4 s;
     vu0_v4 b;
@@ -35,7 +36,7 @@ void func_L07_00421C50(s32 a0, s32 a1) {
             func_003BF6A8(&p, 0.6f);
             qzero(&s);
             s.z = func_0037E250(0.0f, 0.008333334f);
-            func_L01_00468DC0(&p, &s, 0x60008060, func_0037E250(1.5f, 2.5f), 100, func_0037E1D8(0xFF) & 0xFF, 0, 0x40, 0);
+            particle_spawn_drift(&p, &s, 0x60008060, func_0037E250(1.5f, 2.5f), 100, func_0037E1D8(0xFF) & 0xFF, 0, 0x40, 0);
         }
         qzero(&b);
         b.z = 0.90000004f;
@@ -50,7 +51,7 @@ void func_L07_00421C50(s32 a0, s32 a1) {
             r += 0.015f;
             qzero(&s);
             s.z = 0.021666666f;
-            func_L01_00468DC0(&p, &s, 0x50008030, func_0037E250(0.2f, 0.5f), 100, func_0037E1D8(0xFF) & 0xFF, 0, 0x40, 0);
+            particle_spawn_drift(&p, &s, 0x50008030, func_0037E250(0.2f, 0.5f), 100, func_0037E1D8(0xFF) & 0xFF, 0, 0x40, 0);
         }
     }
 }

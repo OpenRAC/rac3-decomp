@@ -1,50 +1,53 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_08.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L08_0039C930 */
 #include "vu0.h"
-extern s32 func_00382468(s32);
-extern f32 func_00382538(void);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern void func_L01_0046B288(f32, f32, void *, s32, s32, s32);
+extern s32 rand_below(s32);
+extern f32 rand_angle(void);
+extern f32 rand_range(f32, f32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern void particle_spawn_gas_cloud(f32, f32, void *, s32, s32, s32);
 
 /* While visible, randomly leaves small and larger gas cloud puffs at the moby's position. */
-void func_L08_0039C930(u8 *moby)
+void splitter_large_trail(u8 *moby)
 {
     vu0_v4 position;
     f32 mid = 1.0f;
 
     if (*(u8 *)(moby + 0x31) != 0) {
-        if (func_00382468(0xE) == 0) {
+        if (rand_below(0xE) == 0) {
             f32 ang, r, a, b;
             s32 n;
 
-            ang = func_00382538();
-            r = func_003824E0(0.0f, 0.1f);
-            a = func_003824E0(0.0f, mid);
-            b = func_003824E0(mid, 2.0f);
-            n = func_003824E0(180.0f, 240.0f);
-            position.x = func_0038D098(ang) * r;
-            position.y = func_0038D0B0(ang) * r;
+            ang = rand_angle();
+            r = rand_range(0.0f, 0.1f);
+            a = rand_range(0.0f, mid);
+            b = rand_range(mid, 2.0f);
+            n = rand_range(180.0f, 240.0f);
+            position.x = fast_cos(ang) * r;
+            position.y = fast_sin(ang) * r;
             position.z = 0.0f;
             vec_add_ba(&position, &position, moby + 0x10);
-            func_L01_0046B288(a, b, &position, 0x40005840, 0x5840, (n * 5 + 2) / 6);
+            particle_spawn_gas_cloud(a, b, &position, 0x40005840, 0x5840, (n * 5 + 2) / 6);
         }
-        if (func_00382468(4) == 0) {
+        if (rand_below(4) == 0) {
             f32 ang, r, a, b;
             s32 n;
 
-            ang = func_00382538();
-            r = func_003824E0(0.0f, 0.1f);
-            a = func_003824E0(0.0f, 3.5f);
-            b = func_003824E0(3.5f, 4.5f);
-            n = func_003824E0(180.0f, 240.0f);
-            position.x = func_0038D098(ang) * r;
-            position.y = func_0038D0B0(ang) * r;
+            ang = rand_angle();
+            r = rand_range(0.0f, 0.1f);
+            a = rand_range(0.0f, 3.5f);
+            b = rand_range(3.5f, 4.5f);
+            n = rand_range(180.0f, 240.0f);
+            position.x = fast_cos(ang) * r;
+            position.y = fast_sin(ang) * r;
             position.z = 0.0f;
             vec_add_ba(&position, &position, moby + 0x10);
-            func_L01_0046B288(a, b, &position, 0x30005840, 0x7040, (n * 5 + 2) / 6);
+            particle_spawn_gas_cloud(a, b, &position, 0x30005840, 0x7040, (n * 5 + 2) / 6);
         }
     }
 }
@@ -55,78 +58,78 @@ void func_L08_0039C930(u8 *moby)
 
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_0039CB60;
 
-extern s32 D_L08_001DDFF0 __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_spray_count __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DDFF0, 4");
-extern s32 D_L08_001DDFF4 __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_spray_blend_frames __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DDFF4, 4");
-extern s32 D_L08_001DDFF8 __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_spray_fade_out_frames __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DDFF8, 4");
-extern f32 D_L08_001DDFFC __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_spray_gravity __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DDFFC, 4");
-extern f32 D_L08_001DE000 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_spray_side_speed_max __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE000, 4");
-extern f32 D_L08_001DE004 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_spray_up_speed_min __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE004, 4");
-extern f32 D_L08_001DE008 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_spray_up_speed_max __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE008, 4");
-extern f32 D_L08_001DE00C __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_spray_position_jitter __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE00C, 4");
-extern s32 D_L08_001DE010 __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_spray_particle_count __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE010, 4");
-extern f32 D_L08_001DE014 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_spray_particle_position_jitter __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE014, 4");
-extern f32 D_L08_001DE018 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_spray_end_velocity_jitter __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE018, 4");
-extern f32 D_L08_001DE01C __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_spray_side_speed_min __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE01C, 4");
-extern f32 D_L08_001DE020 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_spray_start_size __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE020, 4");
-extern f32 D_L08_001DE024 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_spray_end_size __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE024, 4");
-extern s32 D_L08_001DE028 __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_spray_start_color_a __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE028, 4");
-extern s32 D_L08_001DE02C __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_spray_end_color_a __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE02C, 4");
-extern s32 D_L08_001DE030 __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_spray_start_color_b __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE030, 4");
-extern s32 D_L08_001DE034 __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_spray_end_color_b __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE034, 4");
-extern s32 D_L08_001DE038 __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_spray_fade_in_frames __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE038, 4");
-extern s32 D_L08_001DE03C __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_splash_count __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE03C, 4");
-extern f32 D_L08_001DE040 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_splash_spawn_offset __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE040, 4");
-extern s32 D_L08_001DE044 __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_splash_start_color __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE044, 4");
-extern s32 D_L08_001DE048 __attribute__((section(".sdata")));
+extern s32 splitter_large_burst_splash_end_color __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE048, 4");
-extern f32 D_L08_001DE04C __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_splash_speed_min __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE04C, 4");
-extern f32 D_L08_001DE050 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_splash_speed_max __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE050, 4");
-extern f32 D_L08_001DE054 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_splash_size_min __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE054, 4");
-extern f32 D_L08_001DE058 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_splash_size_max __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE058, 4");
-extern f32 D_L08_001DE05C __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_splash_position_jitter __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE05C, 4");
-extern f32 D_L08_001DE060 __attribute__((section(".sdata")));
+extern f32 splitter_large_burst_splash_velocity_jitter __attribute__((section(".sdata")));
 __asm__(".extern D_L08_001DE060, 4");
-extern f32 func_003824E0(f32, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_003C4C18(void *, f32);
-extern s32 func_00382498(s32, s32);
+extern f32 rand_range(f32, f32);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_jitter(void *, f32);
+extern s32 rand_int(s32, s32);
 extern void func_L01_004739D8(void *, void *, s32, s32, s16, u8, f32);
-extern f32 func_00382538(void);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern f32 rand_angle(void);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern s32 colour_lerp(s32, s32, f32);
+extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Death burst of the large splitting enemy: splash particles sent along its up axis, then sprays
    of three-phase particles that fall, all tuned by a block of level globals. */
-void func_L08_0039CB60(u8 *moby) {
+void splitter_large_burst(u8 *moby) {
     V_0039CB60 up;
     V_0039CB60 position;
     V_0039CB60 velocity;
@@ -136,47 +139,47 @@ void func_L08_0039CB60(u8 *moby) {
     s32 k;
 
     up = *(V_0039CB60 *)(moby + 0xE0);
-    for (i = 0; i < D_L08_001DE03C; i++) {
+    for (i = 0; i < splitter_large_burst_splash_count; i++) {
         f32 s;
-        func_0038CF68(&position, &up, func_003824E0(D_L08_001DE04C, D_L08_001DE050) * 0.020000001f);
-        func_003C4C18(&position, D_L08_001DE060 * 0.020000001f);
-        func_0038CF68(&velocity, &up, D_L08_001DE040);
+        vec_set_length(&position, &up, rand_range(splitter_large_burst_splash_speed_min, splitter_large_burst_splash_speed_max) * 0.020000001f);
+        vec_jitter(&position, splitter_large_burst_splash_velocity_jitter * 0.020000001f);
+        vec_set_length(&velocity, &up, splitter_large_burst_splash_spawn_offset);
         vec_add_ab(&velocity, &velocity, moby + 0x10);
-        func_003C4C18(&velocity, D_L08_001DE05C);
-        s = func_003824E0(D_L08_001DE054, D_L08_001DE058) * 210000.0f;
-        func_L01_004739D8(&velocity, &position, D_L08_001DE044, D_L08_001DE048, (func_00382498(0x78, 0xF0) * 5 + 2) / 6, 0, s);
+        vec_jitter(&velocity, splitter_large_burst_splash_position_jitter);
+        s = rand_range(splitter_large_burst_splash_size_min, splitter_large_burst_splash_size_max) * 210000.0f;
+        func_L01_004739D8(&velocity, &position, splitter_large_burst_splash_start_color, splitter_large_burst_splash_end_color, (rand_int(0x78, 0xF0) * 5 + 2) / 6, 0, s);
     }
-    for (j = 0; j < D_L08_001DDFF0; j++) {
+    for (j = 0; j < splitter_large_burst_spray_count; j++) {
         f32 ang;
         f32 r;
         f32 z;
         f32 n;
         position = *(V_0039CB60 *)(moby + 0x10);
-        func_003C4C18(&position, D_L08_001DE00C);
+        vec_jitter(&position, splitter_large_burst_spray_position_jitter);
         position.z += 1.3f;
-        ang = func_00382538();
-        r = func_003824E0(D_L08_001DE01C, D_L08_001DE000);
-        z = func_003824E0(D_L08_001DE004, D_L08_001DE008);
+        ang = rand_angle();
+        r = rand_range(splitter_large_burst_spray_side_speed_min, splitter_large_burst_spray_side_speed_max);
+        z = rand_range(splitter_large_burst_spray_up_speed_min, splitter_large_burst_spray_up_speed_max);
         qzero(&velocity);
-        velocity.x += func_0038D098(ang) * (r * 0.020000001f);
-        velocity.y += func_0038D0B0(ang) * (r * 0.020000001f);
+        velocity.x += fast_cos(ang) * (r * 0.020000001f);
+        velocity.y += fast_sin(ang) * (r * 0.020000001f);
         velocity.z += z * 0.020000001f;
         end_velocity = velocity;
-        end_velocity.z -= func_003824E0(D_L08_001DDFFC * 0.7f, D_L08_001DDFFC * 1.3f) * 0.00040000002f * (f32)((D_L08_001DDFF4 * 5 + 2) / 6);
-        for (k = 0; k < D_L08_001DE010; k++) {
+        end_velocity.z -= rand_range(splitter_large_burst_spray_gravity * 0.7f, splitter_large_burst_spray_gravity * 1.3f) * 0.00040000002f * (f32)((splitter_large_burst_spray_blend_frames * 5 + 2) / 6);
+        for (k = 0; k < splitter_large_burst_spray_particle_count; k++) {
             s32 c1;
             s32 c2;
             f32 f;
-            f = func_003824E0(0.5f, 1.5f);
-            velocity.w = f * D_L08_001DE020;
-            end_velocity.w = f * D_L08_001DE024;
-            func_003C4C18(&position, D_L08_001DE014);
-            func_003C4C18(&end_velocity, D_L08_001DE018 * 0.020000001f);
-            c1 = func_0038DBD8(D_L08_001DE028, D_L08_001DE030, func_003824E0(0.0f, 1.0f));
-            c2 = func_0038DBD8(D_L08_001DE02C, D_L08_001DE034, func_003824E0(0.0f, 1.0f));
-            n = (f32)D_L08_001DDFF8;
-            func_L01_00463378(&position, &velocity, &end_velocity, c1, c2, (D_L08_001DE038 * 5 + 2) / 6, (D_L08_001DDFF4 * 5 + 2) / 6,
-                (func_003824E0(n * 0.5f, n * 2.5f) * 5.0f + 2.0f) / 6.0f, -1);
+            f = rand_range(0.5f, 1.5f);
+            velocity.w = f * splitter_large_burst_spray_start_size;
+            end_velocity.w = f * splitter_large_burst_spray_end_size;
+            vec_jitter(&position, splitter_large_burst_spray_particle_position_jitter);
+            vec_jitter(&end_velocity, splitter_large_burst_spray_end_velocity_jitter * 0.020000001f);
+            c1 = colour_lerp(splitter_large_burst_spray_start_color_a, splitter_large_burst_spray_start_color_b, rand_range(0.0f, 1.0f));
+            c2 = colour_lerp(splitter_large_burst_spray_end_color_a, splitter_large_burst_spray_end_color_b, rand_range(0.0f, 1.0f));
+            n = (f32)splitter_large_burst_spray_fade_out_frames;
+            particle_spawn_three_phase(&position, &velocity, &end_velocity, c1, c2, (splitter_large_burst_spray_fade_in_frames * 5 + 2) / 6, (splitter_large_burst_spray_blend_frames * 5 + 2) / 6,
+                (rand_range(n * 0.5f, n * 2.5f) * 5.0f + 2.0f) / 6.0f, -1);
         }
     }
 }
@@ -184,32 +187,32 @@ void func_L08_0039CB60(u8 *moby) {
 
 /* localdecomp:start func_L08_0039CF78 */
 #include "vu0.h"
-extern f32 func_00382538(void);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern void func_L01_0046B288(f32, f32, void *, s32, s32, s32);
+extern f32 rand_angle(void);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern void particle_spawn_gas_cloud(f32, f32, void *, s32, s32, s32);
 
 /* Spawns one gas cloud puff at a random point within 1 unit of the moby; used every frame while
    it dies. */
-void func_L08_0039CF78(u8 *moby) {
+void splitter_large_death_puff(u8 *moby) {
     f32 position[4];
     f32 angle;
     f32 radius;
     f32 start_size;
     f32 end_size;
     s32 lifetime;
-    angle = func_00382538();
-    radius = func_003824E0(0.0f, 1.0f);
-    start_size = func_003824E0(0.0f, 1.5f);
-    end_size = func_003824E0(1.5f, 7.0f);
-    lifetime = func_00382498(0x8C, 0xE6);
-    position[0] = func_0038D098(angle) * radius;
-    position[1] = func_0038D0B0(angle) * radius;
+    angle = rand_angle();
+    radius = rand_range(0.0f, 1.0f);
+    start_size = rand_range(0.0f, 1.5f);
+    end_size = rand_range(1.5f, 7.0f);
+    lifetime = rand_int(0x8C, 0xE6);
+    position[0] = fast_cos(angle) * radius;
+    position[1] = fast_sin(angle) * radius;
     position[2] = 0.0f;
     vec_add_ba(position, position, moby + 0x10);
     position[2] = position[2] + 0.025f;
-    func_L01_0046B288(start_size, end_size, position, 0x38007040, 0x4040, lifetime);
+    particle_spawn_gas_cloud(start_size, end_size, position, 0x38007040, 0x4040, lifetime);
 }
 /* localdecomp:end func_L08_0039CF78 */

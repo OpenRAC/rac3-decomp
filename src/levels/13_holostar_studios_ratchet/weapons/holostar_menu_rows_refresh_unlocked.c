@@ -1,55 +1,58 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_13.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L13_0047BC90 */
-typedef struct S_47BC90 {
+typedef struct HolostarMenuRow {
     int a0;
     int a4;
     int a8;
     unsigned c;
     int kind;
     unsigned char flag;
-} S_47BC90;
-extern S_47BC90 D_L13_002EA7B8[];
+} HolostarMenuRow;
+extern HolostarMenuRow holostar_menu_rows_a[];
 __asm__(".extern D_L13_002EA7B8, 16");
-extern unsigned D_00142BA0[];
+extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
 extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
-int func_L01_0041A4F0(void);
+int challenge_mode_active(void);
 
 /* Recomputes the unlocked flag of every row of a menu table from the row's kind: a game bit, a
    list of game bits that must all be set, or D_00142693; challenge mode unlocks most rows. The
    row with text 0x1C3 is always unlocked. */
-void func_L13_0047BC90(void) {
+void holostar_menu_rows_refresh_unlocked(void) {
     int i;
     int j;
-    for (i = 0; D_L13_002EA7B8[i].a0; i++) {
-        switch (D_L13_002EA7B8[i].kind) {
+    for (i = 0; holostar_menu_rows_a[i].a0; i++) {
+        switch (holostar_menu_rows_a[i].kind) {
         case 0:
-            D_L13_002EA7B8[i].flag = func_L01_0041A4F0() ||
-                (D_00142BA0[D_L13_002EA7B8[i].c >> 2] & (1 << (D_L13_002EA7B8[i].c & 0x1F)));
+            holostar_menu_rows_a[i].flag = challenge_mode_active() ||
+                (popup_seen_bits[holostar_menu_rows_a[i].c >> 2] & (1 << (holostar_menu_rows_a[i].c & 0x1F)));
             break;
         case 1:
-            D_L13_002EA7B8[i].flag = 1;
-            for (j = 0; ((unsigned *)D_L13_002EA7B8[i].c)[j]; j++) {
-                D_L13_002EA7B8[i].flag = func_L01_0041A4F0() ||
-                    (D_L13_002EA7B8[i].flag &&
-                     (D_00142BA0[((unsigned *)D_L13_002EA7B8[i].c)[j] >> 2] & (1 << (((unsigned *)D_L13_002EA7B8[i].c)[j] & 0x1F))));
+            holostar_menu_rows_a[i].flag = 1;
+            for (j = 0; ((unsigned *)holostar_menu_rows_a[i].c)[j]; j++) {
+                holostar_menu_rows_a[i].flag = challenge_mode_active() ||
+                    (holostar_menu_rows_a[i].flag &&
+                     (popup_seen_bits[((unsigned *)holostar_menu_rows_a[i].c)[j] >> 2] & (1 << (((unsigned *)holostar_menu_rows_a[i].c)[j] & 0x1F))));
             }
             break;
         case 2:
-            D_L13_002EA7B8[i].flag = (D_00142BA0[D_L13_002EA7B8[i].c >> 2] & (1 << (D_L13_002EA7B8[i].c & 0x1F))) != 0;
+            holostar_menu_rows_a[i].flag = (popup_seen_bits[holostar_menu_rows_a[i].c >> 2] & (1 << (holostar_menu_rows_a[i].c & 0x1F))) != 0;
             break;
         case 3:
-            D_L13_002EA7B8[i].flag = D_00142693[0] != 0;
-            D_L13_002EA7B8[i].flag = func_L01_0041A4F0();
+            holostar_menu_rows_a[i].flag = D_00142693[0] != 0;
+            holostar_menu_rows_a[i].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (D_L13_002EA7B8[i].a0 == 0x1C3) D_L13_002EA7B8[i].flag = 1;
+            if (holostar_menu_rows_a[i].a0 == 0x1C3) holostar_menu_rows_a[i].flag = 1;
             else {
-                D_L13_002EA7B8[i].flag = D_00142693[0] != 0;
-                D_L13_002EA7B8[i].flag = func_L01_0041A4F0();
+                holostar_menu_rows_a[i].flag = D_00142693[0] != 0;
+                holostar_menu_rows_a[i].flag = challenge_mode_active();
             }
             break;
         }

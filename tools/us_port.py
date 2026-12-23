@@ -16,6 +16,7 @@ reported and left for a person.
 """
 import argparse
 import os
+import srcnames
 import symbols
 import re
 import struct
@@ -136,7 +137,7 @@ def context(program, pal, block):
     import targets
     os.environ["UYA_TARGET"] = program
     parts = bt.read_parts(targets.EXECUTABLES[program].path("parts"))
-    ctx = bt.function_context(None, parts, pal, own_src=block)
+    ctx = srcnames.canon(bt.function_context(None, parts, pal, own_src=block))
     used = referenced_names(block)
     out = []
     for line in ctx.splitlines():

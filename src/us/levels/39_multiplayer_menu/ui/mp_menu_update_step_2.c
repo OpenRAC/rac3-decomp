@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 typedef struct {
     u8 reserved[0xE8];
@@ -8,31 +10,31 @@ typedef struct {
 typedef struct {
     u8 reserved[0x60];
     State_L39_00679F90 *state;
-} Owner_L39_00679F90;
+} T;
 
 extern void *D_001E1FD0_sda;
-extern void func_L01_00475040(void);
+extern void gui_sources_update(void);
 extern void func_003ADAE0(s32);
 extern void func_L39_005EF018(void);
 extern void func_00195AE8(void);
-extern void func_L39_0067C110(void);
-extern void func_L39_006D6030(void *);
+extern void mp_card_poll(void);
+extern void mp_lobby_update_us(void *);
 extern void func_L39_00679F08_00679F90(void);
 
 /* localdecomp:start func_L39_00679F90 */
-/* Runs a sequence of subsystem reset calls (including func_L01_00475040, func_L39_005EF018 and
- * func_L39_0067C110), calls the callback of the object at address 0x247A74 if one is set, then
+/* Runs a sequence of subsystem reset calls (including `gui_sources_update`, func_L39_005EF018 and
+ * `mp_card_poll`), calls the callback of the object at address 0x247A74 if one is set, then
  * func_L39_00679F08_00679F90. */
-void func_L39_00679F90(void) {
+void mp_menu_net_wait_frame_us(void) {
     void *saved = D_001E1FD0_sda;
-    Owner_L39_00679F90 *object;
-    func_L01_00475040();
+    T *object;
+    gui_sources_update();
     func_003ADAE0(0);
     func_L39_005EF018();
     func_00195AE8();
-    func_L39_0067C110();
-    func_L39_006D6030(saved);
-    object = *(Owner_L39_00679F90 **)0x00247A74;
+    mp_card_poll();
+    mp_lobby_update_us(saved);
+    object = *(T **)0x00247A74;
     if (object != 0) {
         object->state->callback(object);
     }

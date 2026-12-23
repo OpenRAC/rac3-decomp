@@ -1,27 +1,29 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003AC8C0 (src/levels/shared/L01_003AC8C0.c): 0.0432 -> 0.03; 0.432 -> 0.3 */
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003AB138 */
-typedef struct { s32 key; f32 f4; s32 w8; u8 pC[4]; vu0_v4 pos; } Ent_3AC8C0;
-typedef struct { u8 p0[0x48]; s32 n; Ent_3AC8C0 *ents; s32 w50; f32 f54; f32 f58; f32 f5C; f32 f60; } St_3AC8C0;
-extern f32 D_L01_001DE408;
+typedef struct { s32 key; f32 f4; s32 w8; u8 pC[4]; vu0_v4 pos; } RigJet;
+typedef struct { u8 p0[0x48]; s32 n; RigJet *ents; s32 w50; f32 f54; f32 f58; f32 f5C; f32 f60; } RigLeanJetSettings;
+extern f32 rider_carrier_max_speed_us;
 __asm__(".extern D_L01_001DE408, 4");
-extern u8 D_L01_001E2AC0[];
+extern u8 camera_transform_us[];
 extern void func_003886E8(void *, void *, f32);
 extern f32 func_00388730(void *, void *);
 extern f32 func_00389380(f32, f32);
 extern f32 func_003893C8(f32, f32);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
-extern f32 func_L01_0040C018(void *, void *);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
+extern f32 vec_distance_squared(void *, void *);
 extern void func_003BD9A0(void *, s32, void *);
 extern void func_003888F0(void *, void *, void *);
-extern s32 func_L01_0046A9C8(s32, void *, void *, s32, s32);
+extern s32 particle_spawn_jet(s32, void *, void *, s32, s32);
 
-void func_L01_003AB138(u8 *obj, u8 *other, void *pos) {
-    St_3AC8C0 *st;
-    Ent_3AC8C0 *p;
+void rig_update_lean_and_jets(u8 *obj, u8 *other, void *pos) {
+    RigLeanJetSettings *st;
+    RigJet *p;
     f32 tmp[4] __attribute__((aligned(16)));
     f32 l10[4] __attribute__((aligned(16)));
     f32 l20[4] __attribute__((aligned(16)));
@@ -32,11 +34,11 @@ void func_L01_003AB138(u8 *obj, u8 *other, void *pos) {
     s32 key;
     s32 r;
 
-    st = *(St_3AC8C0 **)(other + 0x68);
+    st = *(RigLeanJetSettings **)(other + 0x68);
     if (st->w50 >= 0) {
         vec_sub_ba(tmp, obj + 0x10, pos);
         func_003886E8(tmp, tmp, 60.0f);
-        f = func_00388730(tmp, obj + 0xC0) * (1.0f / D_L01_001DE408) * st->f54;
+        f = func_00388730(tmp, obj + 0xC0) * (1.0f / rider_carrier_max_speed_us) * st->f54;
         if (st->f5C < f) {
             f = st->f5C;
         } else if (f < st->f58) {
@@ -46,9 +48,9 @@ void func_L01_003AB138(u8 *obj, u8 *other, void *pos) {
         f = func_003893C8(f, *(f32 *)(obj + 0xF4) * 1.25f);
         qzero(other + 0xC00);
         *(f32 *)(other + 0xC04) = f;
-        func_L01_0044B5C8(*(void **)(other + 0x64), other + 0xBA0, st->w50, 0.0299999993f, 0.300000012f);
+        joint_layer_drive(*(void **)(other + 0x64), other + 0xBA0, st->w50, 0.0299999993f, 0.300000012f);
     }
-    f = func_L01_0040C018(D_L01_001E2AC0, *(u8 **)(other + 0x64) + 0x10);
+    f = vec_distance_squared(camera_transform_us, *(u8 **)(other + 0x64) + 0x10);
     r = *(s16 *)(*(u8 **)(other + 0x64) + 0x32);
     if ((f32)(r * r) < f) {
         return;
@@ -63,7 +65,7 @@ void func_L01_003AB138(u8 *obj, u8 *other, void *pos) {
             }
             func_003888F0(l10, &p->pos, l30);
             func_003886E8(l20, l30, p->f4);
-            func_L01_0046A9C8(0, l10, l20, p->w8, 1);
+            particle_spawn_jet(0, l10, l20, p->w8, 1);
             p++;
         }
     }

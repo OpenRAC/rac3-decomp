@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e001c.h"
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
@@ -9,11 +14,11 @@ typedef union {
 typedef int s128 __attribute__((mode(TI)));
 
 /* declared by functions of L01_003002A8.c, which this file was cut from */
-extern u8 *func_003C24B0(s32, s32);
-extern f32 func_00382538(void);
-extern void func_003C7C38(u8 *);
-extern void func_L01_0043B9E8(u8 *, s32, s32, s32);
-extern void func_003C2880(u8 *);
+extern u8 *moby_spawn(s32, s32);
+extern f32 rand_angle(void);
+extern void moby_update_bounds(u8 *);
+extern void moby_set_colour(u8 *, s32, s32, s32);
+extern void moby_remove(u8 *);
 
 /* localdecomp:start func_L01_00300890 */
 typedef struct {
@@ -51,30 +56,30 @@ typedef struct {
     E00300890 *pvars;
     u8 p6C[0x50];
     u8 bBC;
-} O00300890;
+} LightMoby;
 typedef struct {
     f32 red, green, blue, fC;
     u8 p10[0xC];
     f32 radius;
-} T00300890;
+} PointLight;
 
-extern u8 *D_L01_001E001C;
-extern T00300890 D_L01_001F1B40[];
-extern s32 func_0038CAD0(s32 *);
-extern s32 func_0038CB00(void *);
-extern s32 func_L01_0040E020(void *);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_0038DC20(Vec4 *, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038D000(void *, void *, void *);
-extern void func_L01_00424D88(s32);
-extern s32 func_L01_00424CB0(void *, f32, f32, f32, f32, f32);
+extern u8 *moby_array;
+extern PointLight light_slots[];
+extern s32 timer_tick(s32 *);
+extern s32 timer_tick_short(void *);
+extern s32 fast_subtract_rotations_cf(void *);
+extern f32 rand_range(f32, f32);
+extern s32 sphere_frustum_classify(Vec4 *, f32);
+extern void vec_scale(void *, void *, f32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void light_remove(s32);
+extern s32 light_add_floats(void *, f32, f32, f32, f32, f32);
 
 /* Update of a light moby: after its start delay it places itself (on its parent, or offset from
    it), animates radius, red, green and blue between their limits (ramping, pausing, jumping or
    flickering as the flag bits say) and keeps a light in a light slot. The light is released
    while out of view and when the moby's lifetime ends. */
-void func_L01_00300890(O00300890 *self) {
+void light_moby_update(LightMoby *self) {
     E00300890 *pvars;
     s32 radius_jumped;
     s32 red_jumped = 0;
@@ -109,7 +114,7 @@ void func_L01_00300890(O00300890 *self) {
         pvars->radius = pvars->start_radius;
         pvars->light_slot = -1;
         if (pvars->parent_index != -1) {
-            pvars->parent = D_L01_001E001C + (pvars->parent_index << 8);
+            pvars->parent = moby_array + (pvars->parent_index << 8);
         }
         if (pvars->radius_rise < 0.0f) {
             pvars->radius_rise = -pvars->radius_rise;
@@ -123,17 +128,17 @@ void func_L01_00300890(O00300890 *self) {
         self->bBC--;
         return;
     }
-    if (pvars->u.s.w48 != -1 && func_0038CAD0(&pvars->u.s.w48)) {
+    if (pvars->u.s.w48 != -1 && timer_tick(&pvars->u.s.w48)) {
         if (pvars->light_slot != -1) {
-            func_L01_00424D88(pvars->light_slot);
+            light_remove(pvars->light_slot);
             pvars->light_slot = -1;
         }
-        func_003C2880((u8 *)self);
+        moby_remove((u8 *)self);
         return;
     }
     sphere.q = *(s128 *)((u8 *)self + 0x10);
     sphere.f[3] = pvars->radius;
-    visibility = func_0038DC20(&sphere, 255.0f);
+    visibility = sphere_frustum_classify(&sphere, 255.0f);
     if (visibility != -1) {
     parent = pvars->parent;
     if (parent != 0) {
@@ -145,16 +150,16 @@ void func_L01_00300890(O00300890 *self) {
         Vec4 offset;
         if (pvars->u.s.w4C & 0x100000) {
             if (pvars->u.s.w4C & 0x200000) {
-                offset.f[0] = func_003824E0(-pvars->f0, pvars->f0);
-                offset.f[1] = func_003824E0(-pvars->f4, pvars->f4);
-                offset.f[2] = func_003824E0(-pvars->f8, pvars->f8);
+                offset.f[0] = rand_range(-pvars->f0, pvars->f0);
+                offset.f[1] = rand_range(-pvars->f4, pvars->f4);
+                offset.f[2] = rand_range(-pvars->f8, pvars->f8);
             } else {
                 s32 w = pvars->c.w;
                 Vec4 *pv = &offset;
                 f32 r;
                 pvars->c.w = 0;
-                r = func_003824E0(pvars->c.f, 1.0f);
-                func_0038CE20(pv, pvars, r);
+                r = rand_range(pvars->c.f, 1.0f);
+                vec_scale(pv, pvars, r);
                 pvars->c.w = w;
             }
         } else {
@@ -164,7 +169,7 @@ void func_L01_00300890(O00300890 *self) {
             pvars->c.w = w;
         }
         if ((pvars->u.s.w4C & 0x400000) && pvars->parent != 0) {
-            func_0038D000(&offset, &offset, pvars->parent + 0xC0);
+            vec_rotate_by_matrix(&offset, &offset, pvars->parent + 0xC0);
         }
         vec_add_ab((u8 *)self + 0x10, &base_position, &offset);
     } else {
@@ -175,7 +180,7 @@ void func_L01_00300890(O00300890 *self) {
     /* f60 is the radius. Flag bits for it: 1 pause at the top, 2 paused, 4 restart from the
        minimum each period, 8 falling, 0x80000 flicker. */
     if (pvars->radius_period != 0) {
-        if (func_0038CB00(&pvars->radius_timer)) {
+        if (timer_tick_short(&pvars->radius_timer)) {
             pvars->radius_timer = (pvars->radius_period * 5 + 2) / 6;
             if (pvars->u.s.w4C & 4) {
                 pvars->radius = pvars->min_radius;
@@ -212,19 +217,19 @@ void func_L01_00300890(O00300890 *self) {
                 }
             }
         } else {
-            if (pvars->radius_pause != 0 && func_L01_0040E020(&pvars->radius_pause_timer)) {
+            if (pvars->radius_pause != 0 && fast_subtract_rotations_cf(&pvars->radius_pause_timer)) {
                 pvars->u.s.w4C ^= 2;
             }
         }
     } else if (pvars->radius_period == 0 || radius_jumped == 1) {
-        pvars->radius = func_003824E0(pvars->min_radius, pvars->max_radius);
+        pvars->radius = rand_range(pvars->min_radius, pvars->max_radius);
     }
 
     /* channel f54 */
     /* f54, f58 and f5C are red, green and blue; their four flag bits start at 0x10, 0x100 and
        0x1000. */
     if (pvars->red_period != 0) {
-        if (func_0038CB00(&pvars->red_timer)) {
+        if (timer_tick_short(&pvars->red_timer)) {
             pvars->red = (f32)pvars->b27;
             pvars->u.s.w4C &= ~0x80U;
             pvars->red_timer = (pvars->red_period * 5 + 2) / 6;
@@ -258,17 +263,17 @@ void func_L01_00300890(O00300890 *self) {
                 }
             }
         } else {
-            if (pvars->red_pause != 0 && func_L01_0040E020(&pvars->red_pause_timer)) {
+            if (pvars->red_pause != 0 && fast_subtract_rotations_cf(&pvars->red_pause_timer)) {
                 pvars->u.s.w4C ^= 0x20;
             }
         }
     } else if (pvars->red_period == 0 || red_jumped == 1) {
-        pvars->red = func_003824E0((f32)pvars->b27 / 100.0f, (f32)pvars->b26 / 100.0f);
+        pvars->red = rand_range((f32)pvars->b27 / 100.0f, (f32)pvars->b26 / 100.0f);
     }
 
     /* channel f58 */
     if (pvars->green_period != 0) {
-        if (func_0038CB00(&pvars->green_timer)) {
+        if (timer_tick_short(&pvars->green_timer)) {
             pvars->green = (f32)pvars->b2C;
             pvars->u.s.w4C &= ~0x800U;
             pvars->green_timer = (pvars->green_period * 5 + 2) / 6;
@@ -302,17 +307,17 @@ void func_L01_00300890(O00300890 *self) {
                 }
             }
         } else {
-            if (pvars->green_pause != 0 && func_L01_0040E020(&pvars->green_pause_timer)) {
+            if (pvars->green_pause != 0 && fast_subtract_rotations_cf(&pvars->green_pause_timer)) {
                 pvars->u.s.w4C ^= 0x200;
             }
         }
     } else if (pvars->green_period == 0 || green_jumped == 1) {
-        pvars->green = func_003824E0((f32)pvars->b2C / 100.0f, (f32)pvars->b2B / 100.0f);
+        pvars->green = rand_range((f32)pvars->b2C / 100.0f, (f32)pvars->b2B / 100.0f);
     }
 
     /* channel f5C */
     if (pvars->blue_period != 0) {
-        if (func_0038CB00(&pvars->blue_timer)) {
+        if (timer_tick_short(&pvars->blue_timer)) {
             pvars->blue = (f32)pvars->b31;
             pvars->u.s.w4C &= ~0x8000U;
             pvars->blue_timer = (pvars->blue_period * 5 + 2) / 6;
@@ -346,18 +351,18 @@ void func_L01_00300890(O00300890 *self) {
                 }
             }
         } else {
-            if (pvars->blue_pause != 0 && func_L01_0040E020(&pvars->blue_pause_timer)) {
+            if (pvars->blue_pause != 0 && fast_subtract_rotations_cf(&pvars->blue_pause_timer)) {
                 pvars->u.s.w4C ^= 0x2000;
             }
         }
     } else if (pvars->blue_period == 0 || blue_jumped == 1) {
-        pvars->blue = func_003824E0((f32)pvars->b31 / 100.0f, (f32)pvars->b30 / 100.0f);
+        pvars->blue = rand_range((f32)pvars->b31 / 100.0f, (f32)pvars->b30 / 100.0f);
     }
 
     if (pvars->light_slot == -1) {
-        pvars->light_slot = func_L01_00424CB0((u8 *)self + 0x10, pvars->radius * 0.8f, (f32)pvars->b24 / 100.0f, pvars->red, pvars->green, pvars->blue);
+        pvars->light_slot = light_add_floats((u8 *)self + 0x10, pvars->radius * 0.8f, (f32)pvars->b24 / 100.0f, pvars->red, pvars->green, pvars->blue);
     } else {
-        T00300890 *light = &D_L01_001F1B40[pvars->light_slot];
+        PointLight *light = &light_slots[pvars->light_slot];
         *(s128 *)((u8 *)light + 0x10) = *(s128 *)((u8 *)self + 0x10);
         light->radius = pvars->radius * 0.8f;
         light->red = pvars->red;
@@ -366,7 +371,7 @@ void func_L01_00300890(O00300890 *self) {
         light->fC = (f32)pvars->b24 / 100.0f;
     }
     } else if (pvars->light_slot != -1) {
-        func_L01_00424D88(pvars->light_slot);
+        light_remove(pvars->light_slot);
         pvars->light_slot = -1;
     }
 }

@@ -1,31 +1,36 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d66b0.h"
+#include "names/levels/single/d_l01_00221098.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00449088 */
-typedef struct { vu0_v4 a; vu0_v4 b; } Rec_446480;
-typedef struct { u8 pad[0x10]; f32 f10; } Hdr_446480;
-extern u8 D_L01_001D66B0;
+typedef struct { vu0_v4 a; vu0_v4 b; } FlameVolume;
+typedef struct { u8 pad[0x10]; f32 f10; } FlameDamageRecord;
+extern u8 zero_vector;
 __asm__(".extern D_L01_001D66B0, 16");
-extern u8 *D_L01_00221098[];
+extern u8 *particle_type_textures[];
 extern s32 func_003C2B88(void *, s32);
-extern Hdr_446480 *func_00382348(void *);
-extern s32 func_L01_00447938(void *, s32, void *, void *, f32);
-extern void func_00382580(void *, f32, f32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382468(s32);
-extern f32 func_003824E0(f32, f32);
-extern void func_0038CDF8(void *, void *, void *, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_0038CEA8(void *);
-extern f32 func_0038CE68(void *, void *);
-extern u8 *func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern FlameDamageRecord *moby_damage_record(void *);
+extern s32 moby_random_volume_points(void *, s32, void *, void *, f32);
+extern void rand_direction(void *, f32, f32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern f32 rand_range(f32, f32);
+extern void vec3_lerp(void *, void *, void *, f32);
+extern void vec_scale(void *, void *, f32);
+extern void vec_set_length(void *, void *, f32);
+extern f32 vec_length(void *);
+extern f32 vec3_dot(void *, void *);
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Spawns a frame's flame particles over a moby: one per collision volume record in the
    scratchpad, or else up to 8 at random points in its class volumes, living longer where they
    lie along the direction at +0xE0. Without records, nothing happens when the word at +0x10 of
    its damage record exceeds 5. */
-void func_L01_00449088(u8 *moby, s32 unused, void *mask) {
+void moby_volume_flames(u8 *moby, s32 unused, void *mask) {
     vu0_v4 position;
     vu0_v4 offset;
     vu0_v4 point;
@@ -35,29 +40,29 @@ void func_L01_00449088(u8 *moby, s32 unused, void *mask) {
 
     volume_count = func_003C2B88(moby, 0);
     if (volume_count != 0) {
-        volatile Rec_446480 *scratch = (volatile Rec_446480 *)0x70000000;
-        Rec_446480 *volume = (Rec_446480 *)scratch;
+        volatile FlameVolume *scratch = (volatile FlameVolume *)0x70000000;
+        FlameVolume *volume = (FlameVolume *)scratch;
         s32 i;
         for (i = 0; i < volume_count; i++, volume++) {
             u8 *particle;
             if (volume->b.w == 0.0f) {
                 position = volume->a;
                 position.w = 1.0f;
-                func_00382580(&offset, 0.0f, volume->a.w);
+                rand_direction(&offset, 0.0f, volume->a.w);
                 vec_add_ab(&position, &position, &offset);
                 {
-                s32 life = (func_00382498(10, 20) * 5 + 2) / 6;
-                s32 spin = func_00382498(-10, 10);
-                particle = func_L01_0046FB40(&position, &D_L01_001D66B0, life, 0x808080, spin, 0x40, 0, 0,
+                s32 life = (rand_int(10, 20) * 5 + 2) / 6;
+                s32 spin = rand_int(-10, 10);
+                particle = particle_spawn_flame(&position, &zero_vector, life, 0x808080, spin, 0x40, 0, 0,
                                       volume->a.w * 189000.0f, volume->a.w * 420000.0f,
-                                      func_003824E0(-4.0f, -10.0f) * 0.0004000000189f);
+                                      rand_range(-4.0f, -10.0f) * 0.0004000000189f);
                 }
                 if (particle != 0) {
-                    if (func_00382468(3) != 0) {
-                        particle[2] = D_L01_00221098[0x16C / 4][4];
-                        particle[3] = func_00382468(4) != 0 ? 0x44 : 0x48;
+                    if (rand_below(3) != 0) {
+                        particle[2] = particle_type_textures[0x16C / 4][4];
+                        particle[3] = rand_below(4) != 0 ? 0x44 : 0x48;
                     } else {
-                        particle[2] = *D_L01_00221098[0x16C / 4];
+                        particle[2] = *particle_type_textures[0x16C / 4];
                         particle[3] = 0x48;
                     }
                 }
@@ -66,63 +71,63 @@ void func_L01_00449088(u8 *moby, s32 unused, void *mask) {
                 offset = volume->b;
                 position.w = 1.0f;
                 offset.w = 1.0f;
-                func_0038CDF8(&point, &position, &offset, func_003824E0(0.0f, 1.0f));
-                point.x += func_003824E0(-volume->a.w * 0.4f, volume->a.w * 0.4f);
-                point.y += func_003824E0(-volume->a.w * 0.4f, volume->a.w * 0.4f);
-                point.z += func_003824E0(-volume->a.w * 0.4f, volume->a.w * 0.4f);
+                vec3_lerp(&point, &position, &offset, rand_range(0.0f, 1.0f));
+                point.x += rand_range(-volume->a.w * 0.4f, volume->a.w * 0.4f);
+                point.y += rand_range(-volume->a.w * 0.4f, volume->a.w * 0.4f);
+                point.z += rand_range(-volume->a.w * 0.4f, volume->a.w * 0.4f);
                 {
-                s32 life = (func_00382498(10, 20) * 5 + 2) / 6;
-                s32 spin = func_00382498(-10, 10);
-                particle = func_L01_0046FB40(&point, &D_L01_001D66B0, life, 0x808080, spin, 0x40, 0, 0,
+                s32 life = (rand_int(10, 20) * 5 + 2) / 6;
+                s32 spin = rand_int(-10, 10);
+                particle = particle_spawn_flame(&point, &zero_vector, life, 0x808080, spin, 0x40, 0, 0,
                                       volume->a.w * 189000.0f, volume->a.w * 420000.0f,
-                                      func_003824E0(-4.0f, -10.0f) * 0.0004000000189f);
+                                      rand_range(-4.0f, -10.0f) * 0.0004000000189f);
                 }
                 if (particle != 0) {
-                    if (func_00382468(3) != 0) {
-                        particle[2] = D_L01_00221098[0x16C / 4][4];
-                        particle[3] = func_00382468(4) != 0 ? 0x44 : 0x48;
+                    if (rand_below(3) != 0) {
+                        particle[2] = particle_type_textures[0x16C / 4][4];
+                        particle[3] = rand_below(4) != 0 ? 0x44 : 0x48;
                     } else {
-                        particle[2] = *D_L01_00221098[0x16C / 4];
+                        particle[2] = *particle_type_textures[0x16C / 4];
                         particle[3] = 0x48;
                     }
                 }
             }
         }
     } else {
-        Hdr_446480 *record = func_00382348(moby);
+        FlameDamageRecord *record = moby_damage_record(moby);
         if (record != 0 && record->f10 > 5.0f) {
             return;
         }
-        point_count = func_L01_00447938(moby, 8, points, mask, 6.0f);
+        point_count = moby_random_volume_points(moby, 8, points, mask, 6.0f);
         if (point_count != 0) {
             s32 i;
             for (i = 0; i < point_count; i++) {
                 s32 extra_life;
                 s32 j;
                 vec_sub_ba(&position, &points[i], moby + 0x10);
-                func_0038CEA8(&position);
-                func_0038CE20(&position, &position, 0.8f);
+                vec_length(&position);
+                vec_scale(&position, &position, 0.8f);
                 vec_add_ab(&points[i], &position, moby + 0x10);
-                func_0038CF68(&offset, &position, 1.0f);
+                vec_set_length(&offset, &position, 1.0f);
                 {
-                    f32 d = func_0038CE68(&offset, moby + 0xE0);
+                    f32 d = vec3_dot(&offset, moby + 0xE0);
                     extra_life = (s32)(d * d * d * d * d * d * 20.0f);
                 }
                 for (j = 0; j >= 0; j--) {
                     u8 *particle;
                     {
-                s32 life = ((func_00382498(10, 20) + extra_life) * 5 + 2) / 6;
-                    s32 spin = func_00382498(-10, 10);
-                    particle = func_L01_0046FB40(&points[i], &D_L01_001D66B0, life, 0x808080, spin, 0x40, 0, 0,
+                s32 life = ((rand_int(10, 20) + extra_life) * 5 + 2) / 6;
+                    s32 spin = rand_int(-10, 10);
+                    particle = particle_spawn_flame(&points[i], &zero_vector, life, 0x808080, spin, 0x40, 0, 0,
                                           63000.004f, 210000.0f,
-                                          func_003824E0(-4.0f, -10.0f) * 0.0004000000189f);
+                                          rand_range(-4.0f, -10.0f) * 0.0004000000189f);
                 }
                     if (particle != 0) {
-                        if (func_00382468(3) != 0) {
-                            particle[2] = D_L01_00221098[0x16C / 4][4];
-                            particle[3] = func_00382468(4) != 0 ? 0x44 : 0x48;
+                        if (rand_below(3) != 0) {
+                            particle[2] = particle_type_textures[0x16C / 4][4];
+                            particle[3] = rand_below(4) != 0 ? 0x44 : 0x48;
                         } else {
-                            particle[2] = *D_L01_00221098[0x16C / 4];
+                            particle[2] = *particle_type_textures[0x16C / 4];
                             particle[3] = 0x48;
                         }
                     }

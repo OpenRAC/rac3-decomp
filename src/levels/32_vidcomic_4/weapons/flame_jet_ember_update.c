@@ -1,30 +1,33 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_32.h"
+#include "names/levels/shared.h"
 
-typedef struct S_003BED60 {
+typedef struct FlameJetVars {
     u8 pad00[4];
     u8 f04[8];
     f32 f0C;
     f32 f10;
     u8 pad14[0x28];
     s32 f3C;
-} S_003BED60;
+} FlameJetVars;
 typedef struct S_003BED60_arg {
     u8 pad00[0x68];
-    S_003BED60 *f68;
+    FlameJetVars *f68;
 } S_003BED60_arg;
 
 /* declared by functions of L32_003BE008.c, which this file was cut from */
-void func_L32_003BE830();
-void func_L32_003BE4E8();
+void flame_jet_init();
+void flame_jet_base_sprites_draw();
 
 /* localdecomp:start func_L32_003BE4E8 */
-extern s32 D_L32_001DF1DC;
+extern s32 flame_jet_base_glow_color;
 __asm__(".extern D_L32_001DF1DC, 4");
-void func_003D9508(void *, s32, s32, s32, f32, f32, f32);
+void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
 
 /* Draws the three spinning sprites at the base of the flame jet; during warm-up (state 1) they
    grow as the timer runs down. */
-void func_L32_003BE4E8(u8 *moby) {
+void flame_jet_base_sprites_draw(u8 *moby) {
     u8 *pvars;
     f32 scale;
 
@@ -34,9 +37,9 @@ void func_L32_003BE4E8(u8 *moby) {
     } else {
         scale = 1.0f;
     }
-    func_003D9508(moby + 0x10, 0x43, D_L32_001DF1DC, 1, scale * 2.25f, -0.1f, *(f32 *)(pvars + 0x10));
-    func_003D9508(moby + 0x10, 0x31, 0x7FFFFFFF, 1, scale, 0.0f, -*(f32 *)(pvars + 0xC));
-    func_003D9508(moby + 0x10, 0x4B, 0x7FFFFFFF, 3, scale + scale, 0.025f, -*(f32 *)(pvars + 0x10));
+    fx_billboard(moby + 0x10, 0x43, flame_jet_base_glow_color, 1, scale * 2.25f, -0.1f, *(f32 *)(pvars + 0x10));
+    fx_billboard(moby + 0x10, 0x31, 0x7FFFFFFF, 1, scale, 0.0f, -*(f32 *)(pvars + 0xC));
+    fx_billboard(moby + 0x10, 0x4B, 0x7FFFFFFF, 3, scale + scale, 0.025f, -*(f32 *)(pvars + 0x10));
 }
 /* localdecomp:end func_L32_003BE4E8 */
 
@@ -51,7 +54,7 @@ typedef struct {
     s16 hA;
     f32 fC;
     vu0_v4 pos;
-} P_003BE5E0;
+} FlameJetEmber;
 typedef struct {
     u8 *moby;
     void *v4;
@@ -61,28 +64,28 @@ typedef struct {
     u16 hE;
     f32 f10;
     f32 f14;
-} Q_003BE5E0;
-extern f32 D_L32_001DF1A8; __asm__(".extern D_L32_001DF1A8, 4");
-extern f32 D_L32_001DF1A4; __asm__(".extern D_L32_001DF1A4, 4");
-extern f32 D_L32_001DF1AC; __asm__(".extern D_L32_001DF1AC, 4");
-extern f32 D_L32_001DF1C4; __asm__(".extern D_L32_001DF1C4, 4");
-extern f32 D_L32_001DF18C; __asm__(".extern D_L32_001DF18C, 4");
-extern f32 D_L32_001DF188; __asm__(".extern D_L32_001DF188, 4");
-extern s32 D_L32_001DF178; __asm__(".extern D_L32_001DF178, 4");
-extern s32 D_L32_001DF17C; __asm__(".extern D_L32_001DF17C, 4");
-extern f32 D_L32_001DF1A0; __asm__(".extern D_L32_001DF1A0, 4");
-extern f32 D_L32_001DF19C; __asm__(".extern D_L32_001DF19C, 4");
-extern f32 D_L32_001DF1B0; __asm__(".extern D_L32_001DF1B0, 4");
-extern f32 D_L32_001DF198; __asm__(".extern D_L32_001DF198, 4");
-extern f32 func_003824E0(f32, f32);
-extern f32 func_L03_0034B148(s32, s32, f32);
-extern f32 func_L03_0034B440(f32, f32, f32, s32, s32, s32);
-extern f32 func_003C4088(f32, f32, f32);
-extern s32 func_0038DBD8(s32, s32, f32);
+} FlameJetEmberInfo;
+extern f32 flame_jet_ember_rise_speed_min; __asm__(".extern D_L32_001DF1A8, 4");
+extern f32 flame_jet_ember_rise_speed_max; __asm__(".extern D_L32_001DF1A4, 4");
+extern f32 flame_jet_ember_drift_max; __asm__(".extern D_L32_001DF1AC, 4");
+extern f32 flame_jet_column_half_width; __asm__(".extern D_L32_001DF1C4, 4");
+extern f32 flame_jet_ember_size_min; __asm__(".extern D_L32_001DF18C, 4");
+extern f32 flame_jet_ember_size_max; __asm__(".extern D_L32_001DF188, 4");
+extern s32 flame_jet_ember_color_a; __asm__(".extern D_L32_001DF178, 4");
+extern s32 flame_jet_ember_color_b; __asm__(".extern D_L32_001DF17C, 4");
+extern f32 flame_jet_ember_gravity; __asm__(".extern D_L32_001DF1A0, 4");
+extern f32 flame_jet_ember_drift_drag; __asm__(".extern D_L32_001DF19C, 4");
+extern f32 flame_jet_ember_alpha; __asm__(".extern D_L32_001DF1B0, 4");
+extern f32 flame_jet_ember_spin_rate; __asm__(".extern D_L32_001DF198, 4");
+extern f32 rand_range(f32, f32);
+extern f32 progress_ease_in(s32, s32, f32);
+extern f32 cycle_phase_curve(f32, f32, f32, s32, s32, s32);
+extern f32 lerp(f32, f32, f32);
+extern s32 colour_lerp(s32, s32, f32);
 
 /* Particle update for the flame jet's rising embers: starts near the moby with random upward and
    sideways speed, then slows, stops drifting sideways, spins and fades. */
-void func_L32_003BE5E0(P_003BE5E0 *particle, Q_003BE5E0 *info) {
+void flame_jet_ember_update(FlameJetEmber *particle, FlameJetEmberInfo *info) {
     u8 *moby;
     void *emitter;
     f32 rotation_change, start_rotation, d, drift, new_drift, age_fraction, alpha;
@@ -93,62 +96,62 @@ void func_L32_003BE5E0(P_003BE5E0 *particle, Q_003BE5E0 *info) {
     if (moby == 0 || emitter == 0) return;
     if (info->hA & 1) {
         *(u128_t *)&particle->pos = *(u128_t *)(moby + 0x10);
-        info->f10 = func_003824E0(D_L32_001DF1A8, D_L32_001DF1A4);
-        info->f14 = func_003824E0(-D_L32_001DF1AC, D_L32_001DF1AC);
-        particle->pos.x += func_003824E0(-D_L32_001DF1C4, D_L32_001DF1C4);
-        particle->fC = func_003824E0(D_L32_001DF18C, D_L32_001DF188);
-        particle->w4 = func_0038DBD8(D_L32_001DF178, D_L32_001DF17C, func_003824E0(0.0f, 1.0f));
+        info->f10 = rand_range(flame_jet_ember_rise_speed_min, flame_jet_ember_rise_speed_max);
+        info->f14 = rand_range(-flame_jet_ember_drift_max, flame_jet_ember_drift_max);
+        particle->pos.x += rand_range(-flame_jet_column_half_width, flame_jet_column_half_width);
+        particle->fC = rand_range(flame_jet_ember_size_min, flame_jet_ember_size_max);
+        particle->w4 = colour_lerp(flame_jet_ember_color_a, flame_jet_ember_color_b, rand_range(0.0f, 1.0f));
     }
-    age_fraction = func_L03_0034B440((f32)particle->hA, (f32)info->h8, 1.0f, 1, 0, 0);
+    age_fraction = cycle_phase_curve((f32)particle->hA, (f32)info->h8, 1.0f, 1, 0, 0);
     if (*(f32 *)(moby + 0x18) < particle->pos.z || info->f10 > 0.0f) {
-        info->f10 -= D_L32_001DF1A0;
+        info->f10 -= flame_jet_ember_gravity;
         particle->pos.z += info->f10;
     }
     drift = info->f14;
     if (drift < 0.0f) {
-        d = D_L32_001DF19C;
+        d = flame_jet_ember_drift_drag;
         new_drift = drift + d;
     } else {
-        d = -D_L32_001DF19C;
+        d = -flame_jet_ember_drift_drag;
         new_drift = drift + d;
     }
-    alpha = D_L32_001DF1B0 * (1.0f - age_fraction);
+    alpha = flame_jet_ember_alpha * (1.0f - age_fraction);
     info->f14 = new_drift;
     particle->w4 = (particle->w4 & 0xFFFFFF) | ((s32)alpha << 24);
     particle->pos.x += new_drift;
     spin = info->hE;
-    rotation_change = D_L32_001DF198 * (f32)info->h8 * (f32)(spin >> 8) * 0.00390625f;
+    rotation_change = flame_jet_ember_spin_rate * (f32)info->h8 * (f32)(spin >> 8) * 0.00390625f;
     start_rotation = (f32)(spin & 0xFF);
-    particle->b8 = (s32)func_003C4088(start_rotation, start_rotation + (start_rotation + rotation_change), func_L03_0034B148(particle->hA, info->h8, 0.0f)) % 256;
+    particle->b8 = (s32)lerp(start_rotation, start_rotation + (start_rotation + rotation_change), progress_ease_in(particle->hA, info->h8, 0.0f)) % 256;
 }
 /* localdecomp:end func_L32_003BE5E0 */
 
 /* localdecomp:start func_L32_003BE830 */
-extern s32 D_L32_001DF1BC; __asm__(".extern D_L32_001DF1BC, 4");
+extern s32 flame_jet_ember_emitter_ready; __asm__(".extern D_L32_001DF1BC, 4");
 extern s32 D_L32_001DF180; __asm__(".extern D_L32_001DF180, 4");
 extern s32 D_L32_001DF184; __asm__(".extern D_L32_001DF184, 4");
 extern f32 D_L32_001DF190; __asm__(".extern D_L32_001DF190, 4");
 extern s32 D_L32_001DF194; __asm__(".extern D_L32_001DF194, 4");
-typedef struct { s16 a, b; f32 c; s32 d, e, f; void *g; } S_003BE830;
-extern S_003BE830 D_L32_001E2590 __attribute__((section(".sdata")));
-extern f32 func_003824E0(f32, f32);
-extern f32 func_0038DB48(f32);
-extern void func_L03_0034B218(void *, s32, s32, f32, s32, void *);
-extern void func_L32_003BE5E0();
+typedef struct { s16 a, b; f32 c; s32 d, e, f; void *g; } GlowDrawMoby;
+extern GlowDrawMoby flame_jet_ember_emitter __attribute__((section(".sdata")));
+extern f32 rand_range(f32, f32);
+extern f32 angle_wrap_front(f32);
+extern void particle_emitter_init(void *, s32, s32, f32, s32, void *);
+extern void flame_jet_ember_update();
 
 /* Initializes the flame jet: random angles for the base sprites, no sound yet, and the ember
    emitter set up the first time. */
-void func_L32_003BE830(void *moby)
+void flame_jet_init(void *moby)
 {
-    S_003BED60 *pvars = ((S_003BED60_arg *)moby)->f68;
+    FlameJetVars *pvars = ((S_003BED60_arg *)moby)->f68;
 
-    pvars->f0C = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-    pvars->f10 = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+    pvars->f0C = angle_wrap_front(rand_range(0.0f, 6.2831855f));
+    pvars->f10 = angle_wrap_front(rand_range(0.0f, 6.2831855f));
     pvars->f3C = -1;
-    if (D_L32_001DF1BC == 0) {
-        D_L32_001DF1BC = 1;
-        func_L03_0034B218(&D_L32_001E2590, D_L32_001DF180, D_L32_001DF184, D_L32_001DF190,
-                          D_L32_001DF194, func_L32_003BE5E0);
+    if (flame_jet_ember_emitter_ready == 0) {
+        flame_jet_ember_emitter_ready = 1;
+        particle_emitter_init(&flame_jet_ember_emitter, D_L32_001DF180, D_L32_001DF184, D_L32_001DF190,
+                          D_L32_001DF194, flame_jet_ember_update);
     }
 }
 /* localdecomp:end func_L32_003BE830 */

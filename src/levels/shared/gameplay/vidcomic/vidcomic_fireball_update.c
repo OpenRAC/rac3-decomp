@@ -1,36 +1,39 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L30_003468C8 */
 __asm__(".extern D_L30_001E1188, 16");
-extern u8 D_L30_001E1188;
-extern void func_L30_003472E8(u8 *);
-extern int func_L30_00346FB8(u8 *);
-extern void func_L01_004450F0(u8 *, int, int);
-extern int func_L30_0034D8D8(u8 *, f32);
-extern void func_L01_00404808(void *, void *);
-extern void func_L30_00346988();
+extern u8 vidcomic_fireball_flight_emitter;
+extern void vidcomic_fireball_trail_tick(u8 *);
+extern int vidcomic_fireball_move(u8 *);
+extern void moby_set_state(u8 *, int, int);
+extern int vidcomic_point_in_view(u8 *, f32);
+extern void draw_callback2_add(void *, void *);
+extern void vidcomic_fireball_trail_draw();
 
 /* Update of the vid-comic fireball. In flight (state 1) it ages its trail and moves, turning to
    state 2 on impact; while in view it emits particles and queues its trail to be drawn,
    otherwise it is removed. State 2 runs the explosion. */
-void func_L30_003468C8(u8 *moby) {
+void vidcomic_fireball_update(u8 *moby) {
     switch (*(u8 *)(moby + 0x20)) {
     case 1:
-        func_L30_003472E8(moby);
-        if (func_L30_00346FB8(moby)) {
-            func_L01_004450F0(moby, 2, -1);
+        vidcomic_fireball_trail_tick(moby);
+        if (vidcomic_fireball_move(moby)) {
+            moby_set_state(moby, 2, -1);
         }
-        if (func_L30_0034D8D8(moby + 0x10, 3.0f) == 0) {
-            func_003C2880(moby);
+        if (vidcomic_point_in_view(moby + 0x10, 3.0f) == 0) {
+            moby_remove(moby);
             return;
         }
         {
-            func_L30_0034C8A8(&D_L30_001E1188, moby);
-            func_L01_00404808(func_L30_00346988, moby);
+            particle_emitter_update(&vidcomic_fireball_flight_emitter, moby);
+            draw_callback2_add(vidcomic_fireball_trail_draw, moby);
         }
         break;
     case 2:
-        func_L30_00346D08(moby);
+        vidcomic_fireball_explode(moby);
         break;
     }
 }

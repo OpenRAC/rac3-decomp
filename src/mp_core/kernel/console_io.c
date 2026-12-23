@@ -168,10 +168,10 @@ s32 console_is_terminal(void) {
 /* localdecomp:end console_is_terminal */
 
 /* localdecomp:start console_stat */
-typedef struct { s32 deviceAndInode; s32 mode; u8 pad[0x40]; long reserved48; } DeviceStatus_11F5A8;
+typedef struct { s32 deviceAndInode; s32 mode; u8 pad[0x40]; long reserved48; } ConsoleStatus;
 /* console_stat: Report a character device in status for any descriptor. Clear the word at
  * offset 0x48 and return zero. */
-s32 console_stat(s32 descriptor, DeviceStatus_11F5A8 *status) {
+s32 console_stat(s32 descriptor, ConsoleStatus *status) {
     status->mode = 0x2000;
     status->reserved48 = 0;
     return 0;

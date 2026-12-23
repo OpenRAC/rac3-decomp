@@ -1,32 +1,35 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
-typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_006121B0;
+typedef struct { s32 f0; s32 f4; s32 f8[4]; } MpGuiManagerRef;
 
 /* localdecomp:start func_L39_006121B0 */
 /*
  * gui_slot_release_mp: Releases a GUI slot on the multiplayer menu's manager (see gui_slot_release_mp): hands the
- * page the manager is on to func_L39_0060F298 with the slot number a. Returns 1 if there was a
+ * page the manager is on to `gui_page_release_slot_mp` with the slot number a. Returns 1 if there was a
  * page, else 0.
  */
-extern S_006121B0 D_L39_0024CD50;
-extern void *func_003E6C08();
-extern s32 func_003E6DE8(void *);
-extern s32 func_L39_0060F298(void *, s32);
+extern MpGuiManagerRef mp_gui_manager;
+extern void *gui_manager_init();
+extern s32 gui_manager_current_page(void *);
+extern s32 gui_page_release_slot_mp(void *, s32);
 
-s32 func_L39_006121B0(s32 slot) {
+s32 gui_slot_release_mp(s32 slot) {
     s32 released;
     void *manager;
     s32 page;
 
     released = 0;
-    if (D_L39_0024CD50.f4 != 0) {
-        manager = &D_L39_0024CD50;
+    if (mp_gui_manager.f4 != 0) {
+        manager = &mp_gui_manager;
     } else {
-        manager = func_003E6C08(&D_L39_0024CD50);
+        manager = gui_manager_init(&mp_gui_manager);
     }
-    page = func_003E6DE8(manager);
+    page = gui_manager_current_page(manager);
     if (page != 0) {
-        func_L39_0060F298(page, slot);
+        gui_page_release_slot_mp(page, slot);
         released = 1;
     }
     return released;

@@ -1,9 +1,12 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 typedef void (*FnVt_006C7F08)(void *, s32, s32);
 
 /* localdecomp:start func_L39_006C7C40 */
-void func_L39_0068B2F8(s32, s32, s32);
+void mp_menu_select_item(s32, s32, s32);
 typedef struct StatsWidget StatsWidget;
 typedef struct StatsWidgetMethods { u8 pad[0x1C]; void (*setState)(StatsWidget *, s32, s32); } StatsWidgetMethods;
 struct StatsWidget { u8 pad[0x60]; StatsWidgetMethods *methods; };
@@ -11,11 +14,11 @@ typedef struct StatsScreen { u8 pad[0x110]; StatsWidget *items[0x296]; s32 selec
 
 /* mp_stats_select_row: (screen, row) Save the selected row and highlight its name and value
  * together. */
-void func_L39_006C7C40(StatsScreen *screen, s32 row) {
+void mp_stats_select_row(StatsScreen *screen, s32 row) {
     s32 i;
 
     screen->selectedRow = row;
-    func_L39_0068B2F8((s32)screen, row + 0xF, 0);
+    mp_menu_select_item((s32)screen, row + 0xF, 0);
     screen->items[row + 0x19]->methods->setState(screen->items[row + 0x19], 4, 0);
     for (i = 0; i < 10; i++) {
         if (i != row) {
@@ -26,12 +29,12 @@ void func_L39_006C7C40(StatsScreen *screen, s32 row) {
 /* localdecomp:end func_L39_006C7C40 */
 
 /* localdecomp:start func_L39_006C7CE8 */
-s32 func_L39_006C8020(void *arg0);
+s32 mp_stats_has_row_focus(void *arg0);
 
 /* mp_stats_current_row: (screen) Return the focused name row or the saved selection when focus
  * is elsewhere. */
-s32 func_L39_006C7CE8(void *screen) {
-    if (func_L39_006C8020(screen) != 0) {
+s32 mp_stats_current_row(void *screen) {
+    if (mp_stats_has_row_focus(screen) != 0) {
         *(s32 *)((u8 *)screen + 0xB68) = *(s32 *)((u8 *)screen + 0x290) - 0xF;
     }
     return *(s32 *)((u8 *)screen + 0xB68);
@@ -45,13 +48,13 @@ typedef struct {
     s32 *scores[10];
 } StatsNamesData;
 typedef void (*FnVt_006C7D28)(void *, void *);
-extern u8 D_00249758[];
-s32 func_00120884(s32);
-void func_L39_005958F8(s32 *, s32, s32);
+extern u8 mp_stats_blank_cell[];
+s32 mp_strlen(s32);
+void text_from_utf8_n(s32 *, s32, s32);
 
 /* mp_stats_fill_column: (screen, column, count, strings) Fill ten cells and clear spare rows.
  * Column 0 decodes player or clan names. Other columns use formatted scores. */
-void func_L39_006C7D28(u8 *screen, s32 column, s32 count, s32 *strings) {
+void mp_stats_fill_column(u8 *screen, s32 column, s32 count, s32 *strings) {
     StatsNamesData *grid = (StatsNamesData *)screen;
     s32 decoded[16];
     s32 i;
@@ -60,7 +63,7 @@ void func_L39_006C7D28(u8 *screen, s32 column, s32 count, s32 *strings) {
     for (i = 0; i < 10; i++) {
         if (i < count) {
             if (column == 0) {
-                func_L39_005958F8(decoded, strings[i], func_00120884(strings[i]));
+                text_from_utf8_n(decoded, strings[i], mp_strlen(strings[i]));
                 cell = grid->names[i];
                 ((FnVt_006C7D28)(*(s32 *)(*(s32 *)((u8 *)cell + 0x60) + 0x24)))(cell, decoded);
             } else {
@@ -69,10 +72,10 @@ void func_L39_006C7D28(u8 *screen, s32 column, s32 count, s32 *strings) {
             }
         } else if (column == 0) {
             cell = grid->names[i];
-            ((FnVt_006C7D28)(*(s32 *)(*(s32 *)((u8 *)cell + 0x60) + 0x24)))(cell, D_00249758);
+            ((FnVt_006C7D28)(*(s32 *)(*(s32 *)((u8 *)cell + 0x60) + 0x24)))(cell, mp_stats_blank_cell);
         } else {
             cell = grid->scores[i];
-            ((FnVt_006C7D28)(*(s32 *)(*(s32 *)((u8 *)cell + 0x60) + 0x24)))(cell, D_00249758);
+            ((FnVt_006C7D28)(*(s32 *)(*(s32 *)((u8 *)cell + 0x60) + 0x24)))(cell, mp_stats_blank_cell);
         }
     }
 }
@@ -86,14 +89,14 @@ typedef struct StatsTable { u8 pad[0x110]; StatsWidget6 *items[0x296]; } StatsTa
 
 /* mp_stats_clear_column: (screen, column) Clear all ten names for column 0 or all ten scores
  * otherwise. */
-void func_L39_006C7E10(StatsTable *screen, s32 column) {
+void mp_stats_clear_column(StatsTable *screen, s32 column) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
         if (column == 0) {
-            screen->items[i + 0xF]->methods->setText(screen->items[i + 0xF], D_00249758);
+            screen->items[i + 0xF]->methods->setText(screen->items[i + 0xF], mp_stats_blank_cell);
         } else {
-            screen->items[i + 0x19]->methods->setText(screen->items[i + 0x19], D_00249758);
+            screen->items[i + 0x19]->methods->setText(screen->items[i + 0x19], mp_stats_blank_cell);
         }
     }
 }
@@ -101,7 +104,7 @@ void func_L39_006C7E10(StatsTable *screen, s32 column) {
 
 /* localdecomp:start func_L39_006C7E98 */
 /* mp_stats_hide_rows: (screen) Hide both columns while choosing a category or stat. */
-void func_L39_006C7E98(u8 *screen) {
+void mp_stats_hide_rows(u8 *screen) {
     s32 **scoreCell = (s32 **)(screen + 0x174);
     s32 i;
 
@@ -118,7 +121,7 @@ void func_L39_006C7E98(u8 *screen) {
 
 /* localdecomp:start func_L39_006C7F08 */
 /* mp_stats_enable_rows: (screen) Enable both columns for browsing results. */
-void func_L39_006C7F08(u8 *screen) {
+void mp_stats_enable_rows(u8 *screen) {
     s32 **scoreCell = (s32 **)(screen + 0x174);
     s32 i;
 
@@ -133,18 +136,18 @@ void func_L39_006C7F08(u8 *screen) {
 /* localdecomp:end func_L39_006C7F08 */
 
 /* localdecomp:start func_L39_006C7F78 */
-void func_L39_0068B2F8(s32, s32, s32);
+void mp_menu_select_item(s32, s32, s32);
 /* mp_stats_restore_focus: (screen) Move focus to the saved name row. The first name is widget
  * 15. */
-void func_L39_006C7F78(void *screen) {
-    func_L39_0068B2F8((s32) screen, (*(s32 *)((u8 *)screen + 0xB68)) + 0xF, 0);
+void mp_stats_restore_focus(void *screen) {
+    mp_menu_select_item((s32) screen, (*(s32 *)((u8 *)screen + 0xB68)) + 0xF, 0);
 }
 /* localdecomp:end func_L39_006C7F78 */
 
 /* localdecomp:start func_L39_006C7FA0 */
 /* mp_stats_set_row_state: (screen, state) Set the widget state on every name and its paired
  * score. */
-void func_L39_006C7FA0(u8 *screen, s32 state) {
+void mp_stats_set_row_state(u8 *screen, s32 state) {
     s32 **scoreCell = (s32 **)(screen + 0x174);
     s32 i;
 
@@ -161,7 +164,7 @@ void func_L39_006C7FA0(u8 *screen, s32 state) {
 /* localdecomp:start func_L39_006C8020 */
 /* mp_stats_has_row_focus: (screen) Return 1 when focus is on a name widget (15 through 24),
  * otherwise 0. */
-s32 func_L39_006C8020(void *screen) {
+s32 mp_stats_has_row_focus(void *screen) {
     return (u32) ((*(s32 *)((u8 *)screen + 0x290)) - 0xF) < 0xAU;
 }
 /* localdecomp:end func_L39_006C8020 */

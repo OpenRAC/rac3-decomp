@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e29c0.h"
+#include "names/levels/single/d_l01_00221098.h"
 
 /* localdecomp:start func_L01_003586F8 */
 #include "vu0.h"
@@ -6,27 +11,27 @@
 typedef struct {
     u8 pad[0x16C];
     u8 *tbl;
-} T_357B20;
+} WhipEmberTextureTable;
 
-extern u8 D_L01_001E29C0[];
-extern u8 D_0014263F[];
-extern u8 D_L01_002C5600[];
-extern T_357B20 D_L01_00221098;
-extern f32 func_0038D160(f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern f32 func_L01_00443A18(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_00382760(void *, f32, f32, f32);
-extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern u8 camera_position[];
+extern u8 arcing_shot_weapon_row[];
+extern u8 weapon_table_l01[];
+extern WhipEmberTextureTable particle_type_textures;
+extern f32 fast_atan2(f32, f32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 angle_add(f32, f32);
+extern void dir_from_angles(void *, f32, f32, f32);
+extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 /* Throws three embers from position, fanned around the bearing towards the camera, with a
    texture picked by the Plasma Whip's level. */
-void func_L01_003586F8(f32 *position) {
+void whip_link_hit_sparks(f32 *position) {
     f32 to_camera[4] __attribute__((aligned(16)));
     f32 velocity[4] __attribute__((aligned(16)));
     f32 pos[4] __attribute__((aligned(16)));
-    f32 camera_yaw;
+    f32 view_yaw;
     f32 speed;
     f32 elevation;
     f32 yaw;
@@ -39,10 +44,10 @@ void func_L01_003586F8(f32 *position) {
     f32 size;
     u8 *ember;
 
-    vec_sub_ab(to_camera, D_L01_001E29C0, position);
-    camera_yaw = func_0038D160(to_camera[0], to_camera[1]);
+    vec_sub_ab(to_camera, camera_position, position);
+    view_yaw = fast_atan2(to_camera[0], to_camera[1]);
     color_index = 0;
-    weapon_row = D_L01_002C5600 + D_0014263F[0] * 0xF0;
+    weapon_row = weapon_table_l01 + arcing_shot_weapon_row[0] * 0xF0;
     level = weapon_row[1];
     if (level != 0 && level != 1) {
         if (level == 2 || level == 3) {
@@ -52,19 +57,19 @@ void func_L01_003586F8(f32 *position) {
         }
     }
     for (i = 0; i < 3; i++) {
-        speed = func_003824E0(0.1f, 3.5f);
-        life = (func_00382498(7, 15) * 5 + 2) / 6;
-        n = func_L01_00443A18(1.0f, 2.0f);
-        size = func_003824E0(0.01f, 0.1f) * 210000.0f;
-        elevation = func_003824E0(0.0f, 1.3962634f);
-        yaw = func_0038DAB8(camera_yaw, func_L01_00443A18(0.0f, 1.3962634f));
-        func_00382760(velocity, 0.020000001f * speed, yaw, elevation);
-        pos[0] = position[0] + func_L01_00443A18(0.0f, 0.3f);
-        pos[1] = position[1] + func_L01_00443A18(0.0f, 0.3f);
-        pos[2] = position[2] + func_L01_00443A18(0.0f, 0.3f);
-        ember = func_L01_0046A610(pos, velocity, life, 0x7F, 0x7F7F7F, n, size, 500.0f, 1.0f, 0.0f, 2.0f);
+        speed = rand_range(0.1f, 3.5f);
+        life = (rand_int(7, 15) * 5 + 2) / 6;
+        n = rand_range_signed(1.0f, 2.0f);
+        size = rand_range(0.01f, 0.1f) * 210000.0f;
+        elevation = rand_range(0.0f, 1.3962634f);
+        yaw = angle_add(view_yaw, rand_range_signed(0.0f, 1.3962634f));
+        dir_from_angles(velocity, 0.020000001f * speed, yaw, elevation);
+        pos[0] = position[0] + rand_range_signed(0.0f, 0.3f);
+        pos[1] = position[1] + rand_range_signed(0.0f, 0.3f);
+        pos[2] = position[2] + rand_range_signed(0.0f, 0.3f);
+        ember = particle_spawn_ember(pos, velocity, life, 0x7F, 0x7F7F7F, n, size, 500.0f, 1.0f, 0.0f, 2.0f);
         if (ember != 0) {
-            ember[2] = D_L01_00221098.tbl[color_index];
+            ember[2] = particle_type_textures.tbl[color_index];
         }
     }
 }

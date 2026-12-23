@@ -1,47 +1,49 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006DB5D0 (src/levels/39_multiplayer_menu/L39_006D8E90.c) */
-typedef struct Obj_006DA090 {
+typedef struct MpLobbyContextHead {
     u8 pad00[0x10];
     s32 f10;
     s32 f14;
     u8 pad18[0x38];
     s32 f50;
     s32 f54;
-} Obj_006DA090;
-extern Obj_006DA090 *D_L39_0024D860;
-extern Obj_006DA090 *D_L39_0024D860;
+} MpLobbyContextHead;
+extern MpLobbyContextHead *mp_lobby_context_us;
+extern MpLobbyContextHead *mp_lobby_context_us;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 void func_001962D8(void *);
 s32 func_001962E8(void);
 void func_00195500(void);
-extern s32 func_L39_006D5F80(void *);
+extern s32 net_request_check_timeout_us(void *);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 void func_001962D8(void *);
 s32 func_001962E8(void);
 void func_00195500(void);
-extern s32 func_L39_006D5F80(void *);
+extern s32 net_request_check_timeout_us(void *);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 void func_001962D8(void *);
 s32 func_001962E8(void);
 void func_00195500(void);
-extern s32 func_L39_006D5F80(void *);
+extern s32 net_request_check_timeout_us(void *);
 void func_001962D8(void *);
 s32 func_001962E8(void);
-extern u16 D_L39_0024A050[];
+extern u16 mp_channel_message_id_us[];
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void func_001962D8(void *);
 extern s32 func_001962E8(void);
-extern u16 D_L39_0024A050[];
+extern u16 mp_channel_message_id_us[];
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void func_001962D8(void *);
 extern s32 func_001962E8(void);
-extern u16 D_L39_0024A050[];
+extern u16 mp_channel_message_id_us[];
 
 /* localdecomp:start func_L39_006D8A78 */
 typedef struct {
@@ -53,13 +55,13 @@ typedef struct {
     u32 f24;
     s32 f28;
     s32 f2C;
-} Loc_006DB5D0;
+} ClearFilterRequest;
 typedef struct {
     u8 pad00[0xEC];
     u8 fEC;
     u8 padED[3];
     s32 fF0;
-} Obj_006DB5D0;
+} ClearFilterState;
 typedef struct {
     u8 f00;
     u8 f01;
@@ -70,28 +72,28 @@ typedef struct {
     s32 f14;
     u8 pad18[4];
     u8 f1C;
-} P_006DB5D0;
+} ClearFilterLobby;
 typedef struct {
     u8 pad[0x2DC];
     s32 f2DC;
-} G_006DB5D0;
+} ClearFilterNetwork;
 
 extern void *func_0017FCB8(void *, void *, s32);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(void *);
-extern u8 D_00197E98[];
-extern G_006DB5D0 D_001A5E50_006D8A78;
-extern Obj_006DA090 *D_L39_0024D860 __attribute__((section(".data")));
+extern s32 net_request_check_timeout_us(void *);
+extern u8 mp_channel_clear_filter_reply_forwarder_us[];
+extern ClearFilterNetwork D_001A5E50_006D8A78;
+extern MpLobbyContextHead *mp_lobby_context_us __attribute__((section(".data")));
 
 /* Starts an asynchronous request with an all-ones location record and waits for it in a loop,
  * recording error code 0x47 in the global state on failure or non-zero result. Returns 1 on
  * success, else 0. */
-s32 func_L39_006D8A78(Obj_006DB5D0 *o) {
-    Loc_006DB5D0 loc;
-    P_006DB5D0 *p = (P_006DB5D0 *)D_L39_0024D860;
+s32 mp_channel_clear_filter_us(ClearFilterState *o) {
+    ClearFilterRequest loc;
+    ClearFilterLobby *p = (ClearFilterLobby *)mp_lobby_context_us;
     s32 ok;
 
-    loc.f00 = D_L39_0024A050[0];
+    loc.f00 = mp_channel_message_id_us[0];
     loc.f18 = 0xFFFFFFFF;
     loc.f1C = 0xFFFFFFFF;
     loc.f20 = 0xFFFFFFFF;
@@ -101,7 +103,7 @@ s32 func_L39_006D8A78(Obj_006DB5D0 *o) {
     o->fEC = 1;
     p->f01 = 1;
     p->f08 = func_00130760(func_0012DCB0(), 0x24000);
-    func_001962D8(func_0017FCB8(&loc, D_00197E98, 0));
+    func_001962D8(func_0017FCB8(&loc, mp_channel_clear_filter_reply_forwarder_us, 0));
     ok = 1;
     while (o->fEC != 0) {
         if (func_001962E8() != 0 || D_001A5E50_006D8A78.f2DC != 0) {
@@ -115,7 +117,7 @@ s32 func_L39_006D8A78(Obj_006DB5D0 *o) {
         p->f1C = 1;
         func_00195500();
         p->f1C = 0;
-        if (func_L39_006D5F80(p) == 0) {
+        if (net_request_check_timeout_us(p) == 0) {
             ok = 0;
             break;
         }

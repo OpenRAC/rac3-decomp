@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L24_003A7750 (src/levels/24_insomniac_museum/L24_003A76B8.c) */
 #include "vu0.h"
@@ -13,16 +15,16 @@ typedef struct {
     f32 f24;
     f32 f28;
     u8 pad2C[4];
-} S_3A7750;
-extern S_3A7750 D_L24_002B9460_003A5B78[];
+} ExhibitFighterPowerLevel;
+extern ExhibitFighterPowerLevel D_L24_002B9460_003A5B78[];
 extern u8 *D_L24_001DF51C_003A5B78;
 extern void func_003886C0(void *, void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L07_003E1EA0(void *, void *, void *, s32, s32, s32, f32, f32, f32);
+extern void glow_shot_spawn(void *, void *, void *, s32, s32, s32, f32, f32, f32);
 
-/* Fires an effect object (func_L07_003E1EA0) from a moby's position raised 3.5 units, with a
+/* Fires an effect object (`glow_shot_spawn`) from a moby's position raised 3.5 units, with a
  * velocity blended from two vectors and scaled by a size factor from a table entry. */
-void func_L24_003A5B78(u8 *a0, u8 *a1) {
+void exhibit_fighter_launch_shot(u8 *a0, u8 *a1) {
     f32 a[4] __attribute__((aligned(16)));
     f32 b[4] __attribute__((aligned(16)));
     f32 c[4] __attribute__((aligned(16)));
@@ -41,6 +43,6 @@ void func_L24_003A5B78(u8 *a0, u8 *a1) {
         f21 = s * f21;
         f20 = s * f20;
     }
-    func_L07_003E1EA0(a0, a, b, 0x10001, 0x1F4, 0, f21, f20, -0.0016666667f);
+    glow_shot_spawn(a0, a, b, 0x10001, 0x1F4, 0, f21, f20, -0.0016666667f);
 }
 /* localdecomp:end func_L24_003A5B78 */

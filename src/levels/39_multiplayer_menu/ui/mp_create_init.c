@@ -1,7 +1,10 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_00699838 */
-/* from func_L39_006ABC38 (same file family: same a/b arrays, typed init helpers) */
+/* from `mp_local_create_init` (same file family: same a/b arrays, typed init helpers) */
 typedef struct {
     s32 type;
     char text[0x34];
@@ -44,22 +47,22 @@ typedef struct {
     void *items[0x60];
 } CreatePage;
 
-extern u8 D_L39_0047CFD8[];
-extern char D_L39_00248138[];
+extern u8 mp_create_methods[];
+extern char mp_create_empty_text[];
 extern char D_001DCA30_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001DCA30_sda, 8");
-extern void *func_L39_00688388(void *);
-extern void *func_L39_006CC120(void *);
-extern s32 func_00381FF0(s32);
-extern void func_0019AE60(void);
-extern void func_00120D28(char *, char *, s32);
-extern void func_L39_0068CD28(u8 *, void *, f32, f32, f32, f32);
-extern void func_L39_00689670(void *, void *);
+extern void *mp_menu_init(void *);
+extern void *mp_game_settings_create(void *);
+extern s32 text_get(s32);
+extern void net_reset_game_options(void);
+extern void mp_strncpy(char *, char *, s32);
+extern void mp_menu_item_init(u8 *, void *, f32, f32, f32, f32);
+extern void mp_menu_build_items(void *, void *);
 
 /* lab_00699838: (item, text, x, y, width, height) Prepare the base item description. */
 static __inline__ void lab_00699838(CreateItem *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
 /* T_init_00699838: (item, text, x, y, width, height, initialText, limit, entryMode, editFlag,
@@ -70,7 +73,7 @@ static __inline__ void T_init_00699838(CreateEditField *item, void *text, f32 x,
     if (initialText == 0) {
         item->initialText[0] = 0;
     } else {
-        func_00120D28(item->initialText, initialText, 0xC7);
+        mp_strncpy(item->initialText, initialText, 0xC7);
         item->initialText[0xC7] = 0;
     }
     item->entryMode = entryMode;
@@ -135,14 +138,14 @@ static __inline__ void D_init_00699838(CreatePage *page) {
 
 /* mp_create_init: (screen) Screen 12 (Create Game). Build the name, map and mode controls, slot
  * limits, password and two previews. Return the initialized screen. */
-void *func_L39_00699838(u8 *screen) {
-    ((void (*)(void *))func_L39_00688388)(screen);
-    *(void **)(screen + 0x60) = D_L39_0047CFD8;
-    func_L39_006CC120(screen + 0x384);
+void *mp_create_init(u8 *screen) {
+    ((void (*)(void *))mp_menu_init)(screen);
+    *(void **)(screen + 0x60) = mp_create_methods;
+    mp_game_settings_create(screen + 0x384);
     *(void **)(screen + 0x2A4) = screen + 0x62C;
     {
-        s32 mapNames[10] = { func_00381FF0(0xBB1), func_00381FF0(0xBB2), func_00381FF0(0xDA), func_00381FF0(0xBB4), func_00381FF0(0xD8), func_00381FF0(0xD4), func_00381FF0(0x18C4), func_00381FF0(0x18C5), func_00381FF0(0x18C6), func_00381FF0(0x18C7) };
-        s32 modeNames[3] = { func_00381FF0(0x1024), func_00381FF0(0x10E2), func_00381FF0(0x1026) };
+        s32 mapNames[10] = { text_get(0xBB1), text_get(0xBB2), text_get(0xDA), text_get(0xBB4), text_get(0xD8), text_get(0xD4), text_get(0x18C4), text_get(0x18C5), text_get(0x18C6), text_get(0x18C7) };
+        s32 modeNames[3] = { text_get(0x1024), text_get(0x10E2), text_get(0x1026) };
         CreateEditField gameName;
         CreateChoice map, mode;
         CreateNumber maxPlayers, reservedA, reservedB, localPlayers, timeLimit;
@@ -153,7 +156,7 @@ void *func_L39_00699838(u8 *screen) {
         s32 detailIndex = 0x12;
         u8 *weaponFlag;
 
-        func_0019AE60();
+        net_reset_game_options();
         *(s32 *)(screen + 0x2A8) = 0;
         *(s32 *)(screen + 0x2EC) = -1;
         *(s32 *)(screen + 0x2F0) = -1;
@@ -177,18 +180,18 @@ void *func_L39_00699838(u8 *screen) {
         for (; i >= 0; i--) {
             *weaponFlag-- = 1;
         }
-        T_init_00699838(&gameName, (void *)func_00381FF0(0xFE6), 0.10800001f, 0.17267853f, 0.37f, 0.05f, D_L39_00248138, 16, 0, 1, 0);
-        S_init_00699838(&map, (void *)func_00381FF0(0xFE9), 0.10800001f, 0.2230357f, 0.37f, 0.05f, 10, mapNames);
-        S_init_00699838(&mode, (void *)func_00381FF0(0xFBB), 0.10800001f, 0.27339286f, 0.37f, 0.05f, 3, modeNames);
-        N_init_00699838(&maxPlayers, (void *)func_00381FF0(0x1005), 0.10800001f, 0.32375f, 0.37f, 0.05f, 8, 2, 8, 1, -1, -1, -1);
-        N_init_00699838(&reservedA, (void *)func_00381FF0(0x1176), 0.10800001f, 0.37410712f, 0.37f, 0.05f, 0, 0, 7, 1, -1, -1, -1);
-        N_init_00699838(&reservedB, (void *)func_00381FF0(0x1177), 0.10800001f, 0.4244643f, 0.37f, 0.05f, 0, 0, 7, 1, -1, -1, -1);
-        N_init_00699838(&localPlayers, (void *)func_00381FF0(0xFE7), 0.10800001f, 0.47482142f, 0.37f, 0.05f, 1, 1, 2, 1, -1, -1, -1);
-        N_init_00699838(&timeLimit, (void *)func_00381FF0(0x10E7), 0.10800001f, 0.52517855f, 0.37f, 0.05f, 0, 0, 0x23, 5, 0x102C, 0x116B, 0x116B);
-        C_init_00699838(&usePassword, (void *)func_00381FF0(0x132A), 0.10800001f, 0.5755357f, 0.37f, 0.05f);
-        A_init_00699838(&password, D_L39_00248138, 0.293f, 0.6258929f, 0.37f, 0.05f);
-        A_init_00699838(&weapons, (void *)func_00381FF0(0x116D), 0.293f, 0.67625f, 0.37f, 0.05f);
-        A_init_00699838(&options, (void *)func_00381FF0(0x10E3), 0.293f, 0.72660714f, 0.37f, 0.05f);
+        T_init_00699838(&gameName, (void *)text_get(0xFE6), 0.10800001f, 0.17267853f, 0.37f, 0.05f, mp_create_empty_text, 16, 0, 1, 0);
+        S_init_00699838(&map, (void *)text_get(0xFE9), 0.10800001f, 0.2230357f, 0.37f, 0.05f, 10, mapNames);
+        S_init_00699838(&mode, (void *)text_get(0xFBB), 0.10800001f, 0.27339286f, 0.37f, 0.05f, 3, modeNames);
+        N_init_00699838(&maxPlayers, (void *)text_get(0x1005), 0.10800001f, 0.32375f, 0.37f, 0.05f, 8, 2, 8, 1, -1, -1, -1);
+        N_init_00699838(&reservedA, (void *)text_get(0x1176), 0.10800001f, 0.37410712f, 0.37f, 0.05f, 0, 0, 7, 1, -1, -1, -1);
+        N_init_00699838(&reservedB, (void *)text_get(0x1177), 0.10800001f, 0.4244643f, 0.37f, 0.05f, 0, 0, 7, 1, -1, -1, -1);
+        N_init_00699838(&localPlayers, (void *)text_get(0xFE7), 0.10800001f, 0.47482142f, 0.37f, 0.05f, 1, 1, 2, 1, -1, -1, -1);
+        N_init_00699838(&timeLimit, (void *)text_get(0x10E7), 0.10800001f, 0.52517855f, 0.37f, 0.05f, 0, 0, 0x23, 5, 0x102C, 0x116B, 0x116B);
+        C_init_00699838(&usePassword, (void *)text_get(0x132A), 0.10800001f, 0.5755357f, 0.37f, 0.05f);
+        A_init_00699838(&password, mp_create_empty_text, 0.293f, 0.6258929f, 0.37f, 0.05f);
+        A_init_00699838(&weapons, (void *)text_get(0x116D), 0.293f, 0.67625f, 0.37f, 0.05f);
+        A_init_00699838(&options, (void *)text_get(0x10E3), 0.293f, 0.72660714f, 0.37f, 0.05f);
         B_init_00699838(&mapPreview, D_001DCA30_sda, 0.708f, 0.266f, 0.385f, 0.235f);
         mapPreview.imageIndex = previewIndex;
         B_init_00699838(&mapDetail, D_001DCA30_sda, 0.708f, 0.631f, 0.385f, 0.44099998f);
@@ -209,7 +212,7 @@ void *func_L39_00699838(u8 *screen) {
         page.items[11] = &options;
         page.items[12] = &mapPreview;
         page.items[13] = &mapDetail;
-        func_L39_00689670(screen, &page);
+        mp_menu_build_items(screen, &page);
     }
     return screen;
 }

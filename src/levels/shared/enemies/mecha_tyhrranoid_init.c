@@ -1,17 +1,24 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e001c.h"
+#include "names/variants/levels/shared/enemies/mecha_tyhrranoid_init.h"
 
 /* localdecomp:start func_L01_003A39A0 */
 typedef int u128_t __attribute__((mode(TI)));
 
-typedef struct Moby_3A2258 Moby_3A2258;
-typedef struct Ctx_3A2258 Ctx_3A2258;
-typedef struct { u8 p[0x24]; f32 f24; } Tbl_3A2258;
+typedef struct MechaTyhrranoidInitMoby MechaTyhrranoidInitMoby;
+typedef struct MechaTyhrranoidInitVars MechaTyhrranoidInitVars;
+typedef struct { u8 p[0x24]; f32 f24; } MechaTyhrranoidClass;
 
-struct Moby_3A2258 {
+struct MechaTyhrranoidInitMoby {
     u8 pad0[0x10];
     union { u128_t q; struct { f32 x, y, z, w; } f; } v10;
     u8 pad20[0x4];
-    Tbl_3A2258 *pTbl;
+    MechaTyhrranoidClass *pTbl;
     u8 pad28[0x4];
     f32 f2C;
     u8 pad30[0x4];
@@ -19,7 +26,7 @@ struct Moby_3A2258 {
     u8 pad36[0xD];
     u8 b43;
     u8 pad44[0x24];
-    Ctx_3A2258 *pCtx;
+    MechaTyhrranoidInitVars *pCtx;
     u8 pad6C[0x10];
     s16 h7C;
     u8 pad7E[0x1A];
@@ -34,7 +41,7 @@ struct Moby_3A2258 {
     f32 fF8;
     u8 padFC[0x4];
 };
-struct Ctx_3A2258 {
+struct MechaTyhrranoidInitVars {
     u8 pad0[0x30];
     f32 f30;
     s16 h34;
@@ -118,7 +125,7 @@ struct Ctx_3A2258 {
     s32 w3D8;
     s32 w3DC;
     u8 pad3E0[0x10];
-    Moby_3A2258 *a3F0[8];
+    MechaTyhrranoidInitMoby *a3F0[8];
     u8 pad410[0x8];
     s32 w418;
     s32 w41C;
@@ -126,38 +133,38 @@ struct Ctx_3A2258 {
     u8 pad424[0xC];
 };
 
-extern s32 D_001D545C;
-extern s32 D_L01_001D67AC;
-extern u8 D_001BBC40[];
-extern Moby_3A2258 *D_L01_001E001C;
-extern Moby_3A2258 *D_L01_001E0020;
-extern Moby_3A2258 *D_L01_001E0020_3A39A0;
+extern s32 level_current;
+extern s32 skill_point_kill_count;
+extern u8 progress_flags[];
+extern MechaTyhrranoidInitMoby *moby_array;
+extern MechaTyhrranoidInitMoby *moby_array_end;
+extern MechaTyhrranoidInitMoby *moby_array_end_3A39A0;
 __asm__(".extern D_L01_001E0020_3A39A0, 4");
-extern s32 func_00382468(s32);
-extern void func_003C2880(Moby_3A2258 *);
-extern void func_L01_004AA7E8(Moby_3A2258 *, s32);
-extern void func_L01_0045BD78(Moby_3A2258 *, f32, f32, f32, f32);
-extern void *func_L01_0043B548(s32, s32);
-extern void func_L01_004450F0(Moby_3A2258 *, s32, s32);
-extern void func_003C3A10(Moby_3A2258 *, s32, s32, s32);
-extern void func_L01_003A4810(Moby_3A2258 *);
+extern s32 rand_below(s32);
+extern void moby_remove(MechaTyhrranoidInitMoby *);
+extern void moby_sounds_stop(MechaTyhrranoidInitMoby *, s32);
+extern void walker_set_params(MechaTyhrranoidInitMoby *, f32, f32, f32, f32);
+extern void *class_vtable_get_kind0(s32, s32);
+extern void moby_set_state(MechaTyhrranoidInitMoby *, s32, s32);
+extern void moby_anim_blend(MechaTyhrranoidInitMoby *, s32, s32, s32);
+extern void mecha_tyhrranoid_hide(MechaTyhrranoidInitMoby *);
 
 /* Moby init: resets the state block, picks up to 8 nearby objects and chooses the first animation. */
 /* Float literals carry 9 significant digits: this gcc rounds shorter decimals one ulp off. */
-s32 func_L01_003A39A0(Moby_3A2258 *moby) {
-    Ctx_3A2258 *pvars;
-    Moby_3A2258 *other;
+s32 mecha_tyhrranoid_init(MechaTyhrranoidInitMoby *moby) {
+    MechaTyhrranoidInitVars *pvars;
+    MechaTyhrranoidInitMoby *other;
     s32 count;
     s32 i;
 
     pvars = moby->pCtx;
-    if (D_001D545C == 1 && moby->bB0 != 0xFF && (u16)(moby->hB2 - 0x5E) < 2 &&
-        (D_001BBC40[moby->bB0 + (D_001D545C << 4)] & 0x80)) {
-        func_003C2880(moby);
+    if (level_current == 1 && moby->bB0 != 0xFF && (u16)(moby->hB2 - 0x5E) < 2 &&
+        (progress_flags[moby->bB0 + (level_current << 4)] & 0x80)) {
+        moby_remove(moby);
         return 1;
     }
-    D_L01_001D67AC = 0;
-    if (func_00382468(2) != 0) {
+    skill_point_kill_count = 0;
+    if (rand_below(2) != 0) {
         moby->h34 |= 0x8000;
     }
     moby->f2C = moby->pTbl->f24;
@@ -175,21 +182,21 @@ s32 func_L01_003A39A0(Moby_3A2258 *moby) {
         pvars->a3F0[i] = 0;
     }
     count = 0;
-    other = D_L01_001E001C;
-    if (other < D_L01_001E0020) {
+    other = moby_array;
+    if (other < moby_array_end) {
         do {
             if (other->hAA == 0x1BAF || other->hAA == 0x1E8D) {
                 pvars->a3F0[count] = other;
                 other->w98 = 0;
                 other->h34 = (other->h34 | 0x41) & 0xEFFF;
-                func_L01_004AA7E8(other, 1);
+                moby_sounds_stop(other, 1);
                 count++;
                 if (count >= 8) {
                     break;
                 }
             }
             other++;
-        } while (other < D_L01_001E0020_3A39A0);
+        } while (other < moby_array_end_3A39A0);
     }
     pvars->q380 = moby->v10.q;
     pvars->f420 = moby->fF8;
@@ -201,7 +208,7 @@ s32 func_L01_003A39A0(Moby_3A2258 *moby) {
     pvars->f19C = 0.150000006f;
     pvars->b171 = 5;
     pvars->b172 = 5;
-    if (func_00382468(2) != 0) {
+    if (rand_below(2) != 0) {
         pvars->b176 = 9;
     }
     pvars->b1A9 = 1;
@@ -211,7 +218,7 @@ s32 func_L01_003A39A0(Moby_3A2258 *moby) {
     pvars->b1DA = 0;
     pvars->f1A0 = moby->v10.f.z - 10.0f;
     pvars->w1DC = pvars->w3D8;
-    if (D_001D545C == 0xC) {
+    if (level_current == 0xC) {
         pvars->h1AA = 0x280B;
     }
     pvars->f210 = 1.0f;
@@ -223,7 +230,7 @@ s32 func_L01_003A39A0(Moby_3A2258 *moby) {
     pvars->f80 = 1.48352981f;
     pvars->fA0 = 0.34906584f;
     pvars->f9C = 0.00392000005f;
-    func_L01_0045BD78(moby, 0.0112000005f, 0.120000005f, 0.0201061945f, 0.502654850f);
+    walker_set_params(moby, 0.0112000005f, 0.120000005f, 0.0201061945f, 0.502654850f);
     pvars->b58 = 0x14;
     pvars->b5A = 0xE;
     if (pvars->h34 == 0) {
@@ -242,36 +249,36 @@ s32 func_L01_003A39A0(Moby_3A2258 *moby) {
     pvars->w2E8 = 0;
     pvars->w3A4 = 0;
     if (pvars->w240 > 0) {
-        void **vtable = (void **)func_L01_0043B548(0x19E1, 0x6C);
+        void **vtable = (void **)class_vtable_get_kind0(0x19E1, 0x6C);
 
         pvars->w240 = -1;
         if (moby->b43 != 0) {
-            func_003C3A10(moby, 0, 0, 0);
+            moby_anim_blend(moby, 0, 0, 0);
         }
         pvars->b24E = 0x12;
         pvars->b24F = 8;
-        ((void (*)(Moby_3A2258 *))*vtable)(moby);
+        ((void (*)(MechaTyhrranoidInitMoby *))*vtable)(moby);
     } else if (pvars->w3B4 != 0) {
-        func_L01_004450F0(moby, 0x10, 6);
+        moby_set_state(moby, 0x10, 6);
         moby->w98 = 0;
         moby->h34 = (moby->h34 | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(moby, 1);
+        moby_sounds_stop(moby, 1);
     } else if (pvars->w41C != 0) {
-        func_L01_003A4810(moby);
+        mecha_tyhrranoid_hide(moby);
     } else if (pvars->w3AC != -1 && pvars->w2F8 == 0) {
-        func_L01_004450F0(moby, 1, 5);
+        moby_set_state(moby, 1, 5);
         if (moby->b43 != 0) {
-            func_003C3A10(moby, 0, 0, 0);
+            moby_anim_blend(moby, 0, 0, 0);
         }
     } else {
-        func_L01_004450F0(moby, 2, 0);
+        moby_set_state(moby, 2, 0);
         if (moby->b43 != 0) {
-            func_003C3A10(moby, 0, 0, 0);
+            moby_anim_blend(moby, 0, 0, 0);
         }
         if (pvars->w2F8 != -1) {
-            func_L01_004450F0(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
             if (moby->b43 != 8) {
-                func_003C3A10(moby, 8, 0, 0);
+                moby_anim_blend(moby, 8, 0, 0);
             }
         }
     }

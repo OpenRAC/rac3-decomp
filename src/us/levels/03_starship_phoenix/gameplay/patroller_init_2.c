@@ -1,43 +1,45 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_00396E00 (src/levels/03_starship_phoenix/L03_003967C8.c) */
 /* localdecomp:start func_L03_00395788 */
 typedef int s128 __attribute__((mode(TI)));
 
-extern u8 D_001426E8[];
-extern u8 *D_L03_001DFA1C;
-extern u8 *D_L03_0021D940[];
+extern u8 story_flag_08_us[];
+extern u8 *moby_array_us;
+extern u8 *map_path_table_phoenix_us[];
 __asm__(".extern D_L03_001DFA1C, 16");
 
 extern void func_003BD360(void *);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
-extern void func_L03_00395AC0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void patroller_set_anim(void *, s32, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Per-step update of a path-following moby: removes it and its partner when the level flag at
- * D_001426E8 does not match its mode, else picks up its path from a table, sets its tuning floats
+ * `story_flag_08_us` does not match its mode, else picks up its path from a table, sets its tuning floats
  * and state 2, or falls back to state 1. */
-void func_L03_00395788(u8 *self) {
+void patroller_init(u8 *self) {
     u8 *s = *(u8 **)(self + 0x68);
     u8 *e;
     s32 id;
 
-    if (D_001426E8[0] == 0) {
+    if (story_flag_08_us[0] == 0) {
         if (s[0x17C] == 1) {
             func_003BD360(self);
-            func_003BD360(D_L03_001DFA1C + (*(s32 *)(s + 0x140) << 8));
+            func_003BD360(moby_array_us + (*(s32 *)(s + 0x140) << 8));
             return;
         }
     } else {
         if (s[0x17C] == 2) {
             func_003BD360(self);
-            func_003BD360(D_L03_001DFA1C + (*(s32 *)(s + 0x140) << 8));
+            func_003BD360(moby_array_us + (*(s32 *)(s + 0x140) << 8));
             return;
         }
     }
     id = *(s32 *)(s + 0x14C);
     if (id != -1) {
-        e = D_L03_0021D940[id];
+        e = map_path_table_phoenix_us[id];
         if (*(s32 *)e >= 2) {
             *(s32 *)(s + 0x170) = 0;
             *(s16 *)(s + 0x15E) = 1;
@@ -57,13 +59,13 @@ void func_L03_00395788(u8 *self) {
             *(f32 *)(s + 0x58) = 0.041666668f;
             *(f32 *)(s + 0x4C) = 0.20943953f;
             *(f32 *)(s + 0x54) = 0.0034906587f;
-            func_L03_00395AC0(self, 2, 0, 0);
-            func_L01_00441FB8(self, 2, -1);
+            patroller_set_anim(self, 2, 0, 0);
+            moby_set_state(self, 2, -1);
         } else {
-            func_L01_00441FB8(self, 1, -1);
+            moby_set_state(self, 1, -1);
         }
     } else {
-        func_L01_00441FB8(self, 1, -1);
+        moby_set_state(self, 1, -1);
     }
 }
 /* localdecomp:end func_L03_00395788 */

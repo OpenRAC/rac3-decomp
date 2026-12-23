@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* NTSC-U counterpart of func_003E7670 (boot_elf). */
-extern f32 D_U_001D96D8;
+extern f32 gui_screen_width_us;
 extern f32 D_U_001D96DC;
 extern f32 D_U_001D96E0;
-extern f32 D_U_001D96E4;
+extern f32 gui_layout_height_us;
 __asm__(".extern D_U_001D96D8, 4");
 __asm__(".extern D_U_001D96DC, 4");
 __asm__(".extern D_U_001D96E0, 4");
@@ -17,37 +18,37 @@ __asm__(".extern D_U_001D96D0, 4");
 __asm__(".extern D_U_001D96D4, 4");
 __asm__(".extern D_U_001D96F0, 4");
 __asm__(".extern D_U_001D96F4, 4");
-extern f32 D_U_001D96C8;
-extern f32 D_U_001D96CC;
-extern s32 D_U_001D96D0;
-extern s32 D_U_001D96D4;
-extern f32 D_U_001D96F0;
-extern f32 D_U_001D96F4;
-extern void func_U_003E74D8(void);
-extern void func_U_00390FA8(f32 *, f32 *, s32);
-void func_U_003E7528(s32 mode) {
+extern f32 gui_draw_scale_x_us;
+extern f32 gui_draw_scale_y_us;
+extern s32 gui_draw_offset_x_us;
+extern s32 gui_draw_offset_y_us;
+extern f32 gui_font_line_height_us;
+extern f32 gui_font_center_offset_us;
+extern void gui_screen_update_scale_front(void);
+extern void font_get_line_metrics_forward(f32 *, f32 *, s32);
+void gui_screen_metrics_setup(s32 mode) {
     f32 v[2];
-    D_U_001D96C8 = 1.0f;
-    D_U_001D96CC = 1.0f;
-    D_U_001D96D0 = 0;
-    D_U_001D96D4 = 0;
-    D_U_001D96D8 = 512.0f;
+    gui_draw_scale_x_us = 1.0f;
+    gui_draw_scale_y_us = 1.0f;
+    gui_draw_offset_x_us = 0;
+    gui_draw_offset_y_us = 0;
+    gui_screen_width_us = 512.0f;
     switch (mode) {
     case 0:
         D_U_001D96E0 = 512.0f;
         D_U_001D96DC = 416.0f;
-        D_U_001D96E4 = 416.0f;
+        gui_layout_height_us = 416.0f;
         break;
     case 1:
         D_U_001D96E0 = 512.0f;
         D_U_001D96DC = 448.0f;
-        D_U_001D96E4 = 448.0f;
+        gui_layout_height_us = 448.0f;
         break;
     }
-    func_U_003E74D8();
+    gui_screen_update_scale_front();
     v[1] = v[0] = 0.0f;
-    func_U_00390FA8(&v[0], &v[1], 1);
-    D_U_001D96F0 = v[0] / D_U_001D96DC;
-    D_U_001D96F4 = (v[1] + v[0] * 0.5f) / D_U_001D96DC;
+    font_get_line_metrics_forward(&v[0], &v[1], 1);
+    gui_font_line_height_us = v[0] / D_U_001D96DC;
+    gui_font_center_offset_us = (v[1] + v[0] * 0.5f) / D_U_001D96DC;
 }
 /* localdecomp:end func_U_003E7528 */

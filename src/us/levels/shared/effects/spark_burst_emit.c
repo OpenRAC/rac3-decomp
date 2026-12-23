@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_41.h"
 
 /* localdecomp:start func_U_L41_0041AE28 */
 typedef int u128_41B6F0 __attribute__((mode(TI)));
@@ -27,7 +28,7 @@ __asm__(".extern D_L41_002478A8, 4");
 extern s32 D_L41_002478AC;
 __asm__(".extern D_L41_002478AC, 4");
 
-extern s32 *D_L41_002412A0;
+extern s32 *local_player_count_ptr_us;
 extern s32 D_L41_0024145C;
 void func_U_L41_0041AE28(void *a0) {
     V4_41B6F0 out;
@@ -48,7 +49,7 @@ void func_U_L41_0041AE28(void *a0) {
         cb = 0x4C6C74;
     }
     n = D_L41_002478B0;
-    if (*D_L41_002412A0 >= 3) {
+    if (*local_player_count_ptr_us >= 3) {
         n = n / 5;
     }
     for (i = 0; i < n; i++) {

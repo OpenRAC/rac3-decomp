@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003E2B80. */
 
 /* localdecomp:start func_U_L07_003E0D90 */
 typedef int Q_003E2B80 __attribute__((mode(TI)));
 typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_003E2B80;
-extern V_003E2B80 D_001A4C60;
-extern f32 D_U_001E1ED8[];
+extern V_003E2B80 hero_position_us;
+extern f32 camera_yaw_l07[];
 extern void func_U_00442528(u8 *, s32, s32);
-void func_U_L07_003E0D90(u8 *m) {
+void hover_drone_update_us(u8 *m) {
     void func_U_003E0FC0(u8 *);
     extern void func_U_003E10D8(u8 *);
     extern void func_U_003E1158(u8 *, void *);
@@ -34,10 +36,10 @@ void func_U_L07_003E0D90(u8 *m) {
         case 2:
             func_U_003E1158(m,m+0x10);
             func_U_003E1408(m);
-            if (func_U_00440CD0(&D_001A4C60,*(s32 *)(p+0x258),0)) func_U_00442528(m,3,-1);
+            if (func_U_00440CD0(&hero_position_us,*(s32 *)(p+0x258),0)) func_U_00442528(m,3,-1);
             break;
         case 3:
-            angle = func_U_0040D820(D_U_001E1ED8[0],*(f32 *)(p+0x260)*0.017453292f);
+            angle = func_U_0040D820(camera_yaw_l07[0],*(f32 *)(p+0x260)*0.017453292f);
             { f32 delta = angle * *(f32 *)(p+0x26C);
             angle = func_U_0040D7D8(*(f32 *)(p+0x260)*0.017453292f,delta); }
             *(Q_003E2B80 *)&b = 0;
@@ -46,13 +48,13 @@ void func_U_L07_003E0D90(u8 *m) {
             b.z = *(f32 *)(p+0x268);
             *(Q_003E2B80 *)&a = *(Q_003E2B80 *)&b;
             { Q_003E2B80 x, y, r;
-            __asm__("lqc2 %0, %1" : "=j"(y) : "m"(D_001A4C60));
+            __asm__("lqc2 %0, %1" : "=j"(y) : "m"(hero_position_us));
             __asm__("lqc2 %0, %1" : "=j"(x) : "m"(a));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(r) : "j"(y), "j"(x));
             __asm__("sqc2 %1, %0" : "=m"(*(V_003E2B80 *)(p+0x220)) : "j"(r)); }
             func_U_003E1158(m,p+0x220);
             func_U_003E1260(m,p+0xD0,*(f32 *)(p+0xE4));
-            if (!func_U_00440CD0(&D_001A4C60,*(s32 *)(p+0x258),0)) func_U_00442528(m,2,-1);
+            if (!func_U_00440CD0(&hero_position_us,*(s32 *)(p+0x258),0)) func_U_00442528(m,2,-1);
             break;
         case 4:
             func_U_003E1430(m);

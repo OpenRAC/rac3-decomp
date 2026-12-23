@@ -1,23 +1,25 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_20.h"
 
 /* localdecomp:start func_L20_003F32D0 */
 #include "vu0.h"
 typedef int Q_003F32D0 __attribute__((mode(TI)));
-extern s32 D_L20_001DF400;
+extern s32 final_boss_orb_ribbon_mid_frames;
 __asm__(".extern D_L20_001DF400, 4");
-extern s32 D_L20_001DF404;
+extern s32 final_boss_orb_ribbon_end_frames;
 __asm__(".extern D_L20_001DF404, 4");
-extern s32 D_L20_001DF3A0;
+extern s32 final_boss_orb_ribbon_start_colour;
 __asm__(".extern D_L20_001DF3A0, 4");
-extern s32 D_L20_001DF3A4;
+extern s32 final_boss_orb_ribbon_mid_colour;
 __asm__(".extern D_L20_001DF3A4, 4");
-extern s32 D_L20_001DF3A8;
+extern s32 final_boss_orb_ribbon_end_colour;
 __asm__(".extern D_L20_001DF3A8, 4");
-extern s32 func_0038DBD8(s32, s32, f32);
+extern s32 colour_lerp(s32, s32, f32);
 
 typedef struct {
     vu0_v4 v[0x61];
-} Sub_003F32D0;
+} OrbRibbon;
 
 typedef struct {
     u8 pad0[0x28];
@@ -27,15 +29,15 @@ typedef struct {
     s32 x44;
     u8 idx[4];
     u8 pad4C[4];
-    Sub_003F32D0 sub[2];
-} T_003F32D0;
+    OrbRibbon sub[2];
+} OrbRibbonVars;
 
 /* Advances the orb's two ribbons by one frame, moving their points and branches by their
    velocities and re-attaching each branch to its ribbon, then sets the ribbon color from the
    frames left in the strike. The frames-left counter drops once per ribbon. */
-void func_L20_003F32D0(u8 *moby)
+void energy_orb_ribbons_step(u8 *moby)
 {
-    T_003F32D0 *pvars = *(T_003F32D0 **)(moby + 0x68);
+    OrbRibbonVars *pvars = *(OrbRibbonVars **)(moby + 0x68);
     s32 frames_left;
 
     if (pvars->x42 != 0) {
@@ -61,12 +63,12 @@ void func_L20_003F32D0(u8 *moby)
         }
     }
     frames_left = pvars->x42;
-    if (D_L20_001DF400 < frames_left) {
-        pvars->x44 = func_0038DBD8(D_L20_001DF3A4, D_L20_001DF3A0,
-                               (f32)(frames_left - D_L20_001DF400) / (f32)(pvars->x28 - D_L20_001DF400));
-    } else if (D_L20_001DF404 < frames_left) {
-        pvars->x44 = func_0038DBD8(D_L20_001DF3A8, D_L20_001DF3A4,
-                               (f32)(frames_left - D_L20_001DF404) / (f32)(D_L20_001DF400 - D_L20_001DF404));
+    if (final_boss_orb_ribbon_mid_frames < frames_left) {
+        pvars->x44 = colour_lerp(final_boss_orb_ribbon_mid_colour, final_boss_orb_ribbon_start_colour,
+                               (f32)(frames_left - final_boss_orb_ribbon_mid_frames) / (f32)(pvars->x28 - final_boss_orb_ribbon_mid_frames));
+    } else if (final_boss_orb_ribbon_end_frames < frames_left) {
+        pvars->x44 = colour_lerp(final_boss_orb_ribbon_end_colour, final_boss_orb_ribbon_mid_colour,
+                               (f32)(frames_left - final_boss_orb_ribbon_end_frames) / (f32)(final_boss_orb_ribbon_mid_frames - final_boss_orb_ribbon_end_frames));
     } else {
         pvars->x44 = 0;
     }

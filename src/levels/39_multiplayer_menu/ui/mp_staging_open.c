@@ -1,9 +1,13 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_staging_open.h"
 
 /* declared by functions of L39_006BA5C0.c, which this file was cut from */
-void func_L39_00688400(void *, s32);
-void func_L39_0067F168(void);
-void func_L39_0068ADC8(void *);
+void mp_menu_destroy(void *, s32);
+void mp_menu_slot_pop(void);
+void mp_menu_close(void *);
 
 /* localdecomp:start func_L39_006C0F38 */
 typedef struct StagingWidgetMethods StagingWidgetMethods;
@@ -56,63 +60,63 @@ typedef struct StagingScreen {
     s32 playerCount;
 } StagingScreen;
 
-extern f32 D_002495A0;
-extern f32 D_002495A4;
-extern f32 D_002495B8;
-extern f32 D_002495BC;
-extern f32 D_002495C0;
-extern u8 D_00249558[];
+extern f32 mp_staging_name_text_offset;
+extern f32 mp_staging_column_title_offset;
+extern f32 mp_staging_header_left_offset;
+extern f32 mp_staging_header_right_offset;
+extern f32 mp_staging_header_end_offset;
+extern u8 mp_staging_mode_initial_text[];
 typedef struct StagingOptionData {
     u8 pad[0x134];
     s32 option;
 } StagingOptionData;
-extern StagingOptionData D_1A5CD0;
-extern void **D_0024D760;
-extern void func_1990D8(void);
-extern void func_L39_0067F100(s32);
-extern void func_L39_0068A9B8(s32);
-extern s32 func_00381FF0(s32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern void func_L39_00689BD8(void *, s32);
-extern void func_L39_00689D28(void *, s32);
-extern void func_L39_00689DB8(void *, s32);
-extern void func_L39_00689E58(void *, s32, u32, f32, f32);
-extern void func_L39_0068A6D0(void *, s32, f32, f32, f32, f32, u32);
-extern void func_L39_0068A4A8(void *, s32, s32, u32, f32, f32, f32, f32);
-extern void func_L39_0068AAB8(void *);
-extern void func_L39_00685CF8(void *, f32);
-extern s32 func_L39_006C45C8(void *, s32, s32 *);
-extern void func_L39_0059A638(s32);
-extern void func_L39_006C2C40(void *);
-extern void func_L39_006C3AA8(void *);
-extern void func_L39_006C20B0(void *);
-extern s32 func_L39_006D08E8(void *);
-extern s32 func_L39_006CD768(u8 *);
-extern void func_L39_005C1A60(s32, s32, s32);
+extern StagingOptionData mp_network_state;
+extern void **mp_lobby_services;
+extern void net_reset_player_slots(void);
+extern void mp_menu_slot_push(s32);
+extern void mp_menu_frame_reset(s32);
+extern s32 text_get(s32);
+extern s32 colour_lerp(s32, s32, f32);
+extern void mp_menu_set_title(void *, s32);
+extern void mp_menu_set_footer_left(void *, s32);
+extern void mp_menu_set_footer_right(void *, s32);
+extern void mp_menu_footer_centre_set(void *, s32, u32, f32, f32);
+extern void mp_menu_scroll_arrow_set(void *, s32, f32, f32, f32, f32, u32);
+extern void mp_menu_row_bars_set(void *, s32, s32, u32, f32, f32, f32, f32);
+extern void mp_menu_enter(void *);
+extern void mp_panel_set_float(void *, f32);
+extern s32 mp_staging_local_player(void *, s32, s32 *);
+extern void mp_local_profile_reapply(s32);
+extern void mp_staging_update_actions(void *);
+extern void mp_staging_refresh_match(void *);
+extern void mp_staging_fill_rows(void *);
+extern s32 mp_clan_request_members(void *);
+extern s32 mp_buddies_request(u8 *);
+extern void music_play_random_mp(s32, s32, s32);
 
 /* mp_staging_open: (screen) Screen 33 (staging room). Set up team colors and player rows.
  * Populate the match summary and request clan and buddy lists. */
-void func_L39_006C0F38(StagingScreen *screen)
+void mp_staging_open(StagingScreen *screen)
 {
     s32 i;
     s32 j;
     s32 label;
     StagingWidget **manager;
 
-    func_1990D8();
-    func_L39_0067F100(0x410000);
-    func_L39_0068A9B8(0);
-    func_L39_00689BD8(screen, func_00381FF0(0xFF4));
-    func_L39_00689D28(screen, func_00381FF0(0x124));
-    func_L39_00689E58(screen, func_00381FF0(0x1102), 0x706EC8FF, 1.0f, 1.0f);
-    func_L39_00689DB8(screen, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(screen, 0, 0.5f, 0.163f, 0.825f, 0.05f, 0x332299DE);
-    func_L39_0068A6D0(screen, 1, 0.287f, 0.248f, 0.4f, 0.104f, 0x332299DE);
-    func_L39_0068A6D0(screen, 2, 0.287f, 0.366f, 0.4f, 0.118f, 0x332299DE);
-    func_L39_0068A6D0(screen, 3, 0.704f, 0.31f, 0.42f, 0.23f, 0x332299DE);
-    func_L39_0068A6D0(screen, 4, 0.5f, 0.648f, 0.825f, 0.432f, 0x332299DE);
-    func_L39_0068A4A8(screen, 0, 1, 0x332299DE, 0.287f, 0.365f, 0.048999995f, 0.38f);
-    func_L39_0068AAB8(screen);
+    net_reset_player_slots();
+    mp_menu_slot_push(0x410000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_title(screen, text_get(0xFF4));
+    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_footer_centre_set(screen, text_get(0x1102), 0x706EC8FF, 1.0f, 1.0f);
+    mp_menu_set_footer_right(screen, text_get(0xCD5));
+    mp_menu_scroll_arrow_set(screen, 0, 0.5f, 0.163f, 0.825f, 0.05f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 1, 0.287f, 0.248f, 0.4f, 0.104f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 2, 0.287f, 0.366f, 0.4f, 0.118f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 3, 0.704f, 0.31f, 0.42f, 0.23f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 4, 0.5f, 0.648f, 0.825f, 0.432f, 0x332299DE);
+    mp_menu_row_bars_set(screen, 0, 1, 0x332299DE, 0.287f, 0.365f, 0.048999995f, 0.38f);
+    mp_menu_enter(screen);
 
     manager = screen->grid[9];
     for (i = 0; i < 8; i++) {
@@ -128,11 +132,11 @@ void func_L39_006C0F38(StagingScreen *screen)
         manager[0]->methods->setState(manager[0], 0, 0);
         manager[-72]->methods->setAlignment(manager[-72], 1, 3);
         manager[-8]->methods->setAlignment(manager[-8], 3, 3);
-        manager[-72]->methods->setTextOffset(manager[-72], 1, D_002495A0, 0.0f);
-        manager[-8]->methods->setTextOffset(manager[-8], 1, D_002495BC, 0.0f);
+        manager[-72]->methods->setTextOffset(manager[-72], 1, mp_staging_name_text_offset, 0.0f);
+        manager[-8]->methods->setTextOffset(manager[-8], 1, mp_staging_header_right_offset, 0.0f);
         manager[-72]->methods->setFont(manager[-72], 1);
         manager[-8]->methods->setFont(manager[-8], 1);
-        manager[0]->methods->setColor(manager[0], func_0038DBD8(0x8066CCFF, 0x8000FF00, 0.5f));
+        manager[0]->methods->setColor(manager[0], colour_lerp(0x8066CCFF, 0x8000FF00, 0.5f));
         manager++;
     }
     screen->upArrow->methods->setState(screen->upArrow, 0, 0);
@@ -142,50 +146,50 @@ void func_L39_006C0F38(StagingScreen *screen)
     screen->map->methods->setFont(screen->map, 1);
     screen->mode->methods->setState(screen->mode, 1, 0);
     screen->mode->methods->setFont(screen->mode, 1);
-    screen->mode->methods->setText(screen->mode, D_00249558);
-    screen->start->methods->setText(screen->start, (void *)func_00381FF0(0xFF9));
+    screen->mode->methods->setText(screen->mode, mp_staging_mode_initial_text);
+    screen->start->methods->setText(screen->start, (void *)text_get(0xFF9));
     screen->start->methods->setFont(screen->start, 0);
-    func_L39_00685CF8(screen->upArrow, -1.5707964f);
-    func_L39_00685CF8(screen->downArrow, -1.5707964f);
+    mp_panel_set_float(screen->upArrow, -1.5707964f);
+    mp_panel_set_float(screen->downArrow, -1.5707964f);
     screen->playerCountItem->methods->setAlignment(screen->playerCountItem, 1, 3);
     screen->playerCountItem->methods->setState(screen->playerCountItem, 1, 0);
     screen->playerCountItem->methods->setFont(screen->playerCountItem, 1);
-    screen->playerCountItem->methods->setTextOffset(screen->playerCountItem, 1, D_002495A0, 0.0f);
+    screen->playerCountItem->methods->setTextOffset(screen->playerCountItem, 1, mp_staging_name_text_offset, 0.0f);
     screen->columnTitle->methods->setState(screen->columnTitle, 1, 0);
     screen->columnTitle->methods->setFont(screen->columnTitle, 1);
-    screen->columnTitle->methods->setTextOffset(screen->columnTitle, 1, D_002495A4 * 5.0f, 0.0f);
+    screen->columnTitle->methods->setTextOffset(screen->columnTitle, 1, mp_staging_column_title_offset * 5.0f, 0.0f);
     screen->headerLeft->methods->setState(screen->headerLeft, 1, 0);
     screen->headerLeft->methods->setFont(screen->headerLeft, 1);
-    screen->headerLeft->methods->setTextOffset(screen->headerLeft, 1, D_002495B8, 0.0f);
+    screen->headerLeft->methods->setTextOffset(screen->headerLeft, 1, mp_staging_header_left_offset, 0.0f);
     screen->headerRight->methods->setState(screen->headerRight, 1, 0);
     screen->headerRight->methods->setFont(screen->headerRight, 1);
-    screen->headerRight->methods->setTextOffset(screen->headerRight, 1, D_002495BC, 0.0f);
+    screen->headerRight->methods->setTextOffset(screen->headerRight, 1, mp_staging_header_right_offset, 0.0f);
     screen->headerEnd->methods->setState(screen->headerEnd, 1, 0);
     screen->headerEnd->methods->setFont(screen->headerEnd, 1);
-    screen->headerEnd->methods->setTextOffset(screen->headerEnd, 1, D_002495C0, 0.0f);
+    screen->headerEnd->methods->setTextOffset(screen->headerEnd, 1, mp_staging_header_end_offset, 0.0f);
 
     screen->firstUpdate = 1;
     screen->refreshInfo = 1;
     screen->pendingAction = 0;
     screen->canStart = 0;
-    screen->maxPlayers = D_1A5CD0.option;
+    screen->maxPlayers = mp_network_state.option;
     screen->highlightLocal = 0;
     screen->highlightGuest = 0;
     screen->clanTimer = 500;
     screen->playerCount = 1;
 
     for (j = 0; j < 8; j++) {
-        if (func_L39_006C45C8(screen, j, &label)) {
-            func_L39_0059A638(label);
+        if (mp_staging_local_player(screen, j, &label)) {
+            mp_local_profile_reapply(label);
         }
     }
-    func_L39_006C2C40(screen);
-    func_L39_006C3AA8(screen);
-    func_L39_006C20B0(screen);
-    if (*(s32 *)D_0024D760[0xE] >= 0) {
-        func_L39_006D08E8(D_0024D760[0xE]);
+    mp_staging_update_actions(screen);
+    mp_staging_refresh_match(screen);
+    mp_staging_fill_rows(screen);
+    if (*(s32 *)mp_lobby_services[0xE] >= 0) {
+        mp_clan_request_members(mp_lobby_services[0xE]);
     }
-    func_L39_006CD768(D_0024D760[0xD]);
-    func_L39_005C1A60(1, 1, 0x400);
+    mp_buddies_request(mp_lobby_services[0xD]);
+    music_play_random_mp(1, 1, 0x400);
 }
 /* localdecomp:end func_L39_006C0F38 */

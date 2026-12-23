@@ -1,28 +1,32 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/level_20.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00563E40 */
 #include "vu0.h"
 
-/* Draws the shield's five arcs, the multiplayer copy of func_L01_00342640 (shield_arcs_draw).
+/* Draws the shield's five arcs, the multiplayer copy of `shield_arcs_draw` (shield_arcs_draw).
  * Each live arc keeps the spacing of its ten points but is re-anchored at the shield's centre, its
- * alpha is D_L39_0024B544 times frames left over life, and it is drawn as a closed loop through
- * func_L01_00409658, in the D_L39_0024B4FC colour for object class 0x1192.
- * The head point is copied through an inline helper, as in the sibling func_L39_005635D0
+ * alpha is `shield_arc_max_alpha_mp` times frames left over life, and it is drawn as a closed loop through
+ * `fx_loop_strip`, in the `shield_arc_color_class_1192_mp` colour for object class 0x1192.
+ * The head point is copied through an inline helper, as in the sibling `shield_update_mp`
  * (L39_00563370.c): the copy gets its own row address, so the head store has its own 0xA0
  * product and the .w store reuses that address. The callee is declared in the order the matched
- * caller func_L20_003D8248 uses (floats before the colours); under the EABI the int and float
+ * caller `final_boss_draw_rings` uses (floats before the colours); under the EABI the int and float
  * arguments take the same registers in either order. */
 __asm__(".extern D_L39_0024B544, 4");
 __asm__(".extern D_L39_0024B4F8, 4");
 __asm__(".extern D_L39_0024B4FC, 4");
-extern vu0_v4 D_L39_003CD480[][10];
-extern s16 D_L39_0024D6D0[] __attribute__((section(".sdata")));
-extern s16 D_L39_0024D6E0[] __attribute__((section(".sdata")));
-extern s16 D_L39_0024D6F0[] __attribute__((section(".sdata")));
-extern f32 D_L39_0024D714;
-extern f32 D_L39_0024B544;
-extern s32 D_L39_0024B4F8;
-extern s32 D_L39_0024B4FC;
+extern vu0_v4 shield_arc_points[][10];
+extern s16 shield_arc_frames_left[] __attribute__((section(".sdata")));
+extern s16 shield_arc_alphas[] __attribute__((section(".sdata")));
+extern s16 shield_arc_lifetimes[] __attribute__((section(".sdata")));
+extern f32 shield_arc_alpha_scale;
+extern f32 shield_arc_max_alpha_mp;
+extern s32 shield_arc_color_mp;
+extern s32 shield_arc_color_class_1192_mp;
 
 /* Copies the vector at v to d. */
 static __inline__ void vcopy_00563E40(vu0_v4 *dst, vu0_v4 *src)
@@ -30,9 +34,9 @@ static __inline__ void vcopy_00563E40(vu0_v4 *dst, vu0_v4 *src)
     *dst = *src;
 }
 
-void func_L39_00563E40(u8 *moby)
+void shield_arcs_draw_mp(u8 *moby)
 {
-    extern void func_L01_00409658(void *, s32, s32, s32, f32, f32, f32, s32, s32, s32);
+    extern void fx_loop_strip(void *, s32, s32, s32, f32, f32, f32, s32, s32, s32);
     vu0_v4 center;
     vu0_v4 offsets[10];
     s32 i;
@@ -43,32 +47,32 @@ void func_L39_00563E40(u8 *moby)
 
     center = *(vu0_v4 *)(*(u8 **)(moby + 0x68) + 0x30);
     for (i = 0; i < 5; i++) {
-        if (D_L39_0024D6D0[i] != 0) {
+        if (shield_arc_frames_left[i] != 0) {
             for (j = 1; j < 10; j++) {
-                vec_sub_ab(&offsets[j], &D_L39_003CD480[i][j], &D_L39_003CD480[i][j - 1]);
+                vec_sub_ab(&offsets[j], &shield_arc_points[i][j], &shield_arc_points[i][j - 1]);
             }
-            vcopy_00563E40(&D_L39_003CD480[i][0], &center);
-            D_L39_003CD480[i][0].w = 0.04f;
+            vcopy_00563E40(&shield_arc_points[i][0], &center);
+            shield_arc_points[i][0].w = 0.04f;
             for (j = 1; j < 10; j++) {
-                vec_add_ab(&D_L39_003CD480[i][j], &D_L39_003CD480[i][j - 1], &offsets[j]);
-                D_L39_003CD480[i][j].w = 0.04f;
+                vec_add_ab(&shield_arc_points[i][j], &shield_arc_points[i][j - 1], &offsets[j]);
+                shield_arc_points[i][j].w = 0.04f;
             }
-            if (D_L39_0024D6D0[i] > 0) {
-                D_L39_0024D6E0[i] = D_L39_0024B544 * ((f32)D_L39_0024D6D0[i] / (f32)D_L39_0024D6F0[i]);
+            if (shield_arc_frames_left[i] > 0) {
+                shield_arc_alphas[i] = shield_arc_max_alpha_mp * ((f32)shield_arc_frames_left[i] / (f32)shield_arc_lifetimes[i]);
             } else {
-                D_L39_0024D6E0[i] = 0;
+                shield_arc_alphas[i] = 0;
             }
         }
     }
     for (k = 0; k < 5; k++) {
-        if (D_L39_0024D6D0[k] != 0) {
-            alpha = D_L39_0024D6E0[k];
-            alpha = (s32)((f32)alpha * D_L39_0024D714) << 24;
-            color = D_L39_0024B4F8;
+        if (shield_arc_frames_left[k] != 0) {
+            alpha = shield_arc_alphas[k];
+            alpha = (s32)((f32)alpha * shield_arc_alpha_scale) << 24;
+            color = shield_arc_color_mp;
             if (*(s16 *)(moby + 0xAA) == 0x1192) {
-                color = D_L39_0024B4FC;
+                color = shield_arc_color_class_1192_mp;
             }
-            func_L01_00409658(D_L39_003CD480[k], 0x17, 0xE, 0xA, 0.0f, 4.0f, 0.0f, alpha | 0x7F7F7F, alpha | color, 1);
+            fx_loop_strip(shield_arc_points[k], 0x17, 0xE, 0xA, 0.0f, 4.0f, 0.0f, alpha | 0x7F7F7F, alpha | color, 1);
         }
     }
 }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006C8F58 */
 typedef struct ClanInvitesWidget ClanInvitesWidget;
@@ -42,20 +44,20 @@ typedef struct {
     u8 requestBuddies;
 } ClanInvitesScreen;
 
-extern char D_L39_002498D0[];
-char *func_00381FF0(s32);
-s32 func_L39_0067F100(s32);
-void func_L39_0068A9B8(s32);
-void func_L39_00689D28(void *, char *);
-void func_L39_00689DB8(void *, char *);
-void func_L39_0068A6D0(void *, s32, f32, f32, f32, f32, u32);
-void func_L39_0068A7B8(void *, s32, f32, f32, f32, f32, u32);
-void func_L39_0068AAB8(void *);
-s32 func_L39_0068B2F8(void *, s32, s32);
+extern char mp_clan_invites_empty_text[];
+char *text_get(s32);
+s32 mp_menu_slot_push(s32);
+void mp_menu_frame_reset(s32);
+void mp_menu_set_footer_left(void *, char *);
+void mp_menu_set_footer_right(void *, char *);
+void mp_menu_scroll_arrow_set(void *, s32, f32, f32, f32, f32, u32);
+void mp_menu_row_text_set(void *, s32, f32, f32, f32, f32, u32);
+void mp_menu_enter(void *);
+s32 mp_menu_select_item(void *, s32, s32);
 
 /* mp_clan_invites_open: (screen) Screen 10 (Clan Invitations). Prepare the two disabled lists,
  * mark both for refresh and focus the name prompt. */
-void func_L39_006C8F58(ClanInvitesScreen *screen)
+void mp_clan_invites_open(ClanInvitesScreen *screen)
 {
     ClanInvitesLabelsRef choices;
     ClanInvitesLabelsRef inviteLabels;
@@ -64,19 +66,19 @@ void func_L39_006C8F58(ClanInvitesScreen *screen)
     s32 i;
 
     items = screen->commands;
-    func_L39_0067F100(0x2B0000);
-    func_L39_0068A9B8(0);
-    func_L39_00689D28(screen, func_00381FF0(0x124));
-    func_L39_00689DB8(screen, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(screen, 0, 0.291f, 0.297f, 0.402f, 0.315f, 0x332299DE);
-    func_L39_0068A6D0(screen, 1, 0.291f, 0.623f, 0.402f, 0.315f, 0x332299DE);
-    func_L39_0068A6D0(screen, 2, 0.291f, 0.825f, 0.402f, 0.07f, 0x332299DE);
-    func_L39_0068A6D0(screen, 3, 0.706f, 0.5f, 0.41f, 0.72f, 0x332299DE);
-    func_L39_0068A7B8(screen, 0, 0.291f, 0.1945f, 0.245f, 0.38200003f, 0x332299DE);
-    func_L39_0068A7B8(screen, 1, 0.291f, 0.5205f, 0.245f, 0.38200003f, 0x332299DE);
-    func_L39_0068AAB8(screen);
-    inviteLabels.labels[0] = D_L39_002498D0;
-    inviteLabels.labels[1] = func_00381FF0(0x100F);
+    mp_menu_slot_push(0x2B0000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_right(screen, text_get(0xCD5));
+    mp_menu_scroll_arrow_set(screen, 0, 0.291f, 0.297f, 0.402f, 0.315f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 1, 0.291f, 0.623f, 0.402f, 0.315f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 2, 0.291f, 0.825f, 0.402f, 0.07f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 3, 0.706f, 0.5f, 0.41f, 0.72f, 0x332299DE);
+    mp_menu_row_text_set(screen, 0, 0.291f, 0.1945f, 0.245f, 0.38200003f, 0x332299DE);
+    mp_menu_row_text_set(screen, 1, 0.291f, 0.5205f, 0.245f, 0.38200003f, 0x332299DE);
+    mp_menu_enter(screen);
+    inviteLabels.labels[0] = mp_clan_invites_empty_text;
+    inviteLabels.labels[1] = text_get(0x100F);
     choices = inviteLabels;
     screen->invites->methods->setChoices(screen->invites, 2, choices.labels);
     screen->invites->methods->setListWidth(screen->invites, 0.35476002f);
@@ -85,8 +87,8 @@ void func_L39_006C8F58(ClanInvitesScreen *screen)
     screen->invites->methods->setListMode(screen->invites, 1);
     screen->invites->methods->setFont(screen->invites, 1);
     screen->invites->methods->setRowHeight(screen->invites, 0.049000002f);
-    buddyLabels.labels[0] = D_L39_002498D0;
-    buddyLabels.labels[1] = func_00381FF0(0x100C);
+    buddyLabels.labels[0] = mp_clan_invites_empty_text;
+    buddyLabels.labels[1] = text_get(0x100C);
     choices = buddyLabels;
     screen->buddies->methods->setChoices(screen->buddies, 2, choices.labels);
     screen->buddies->methods->setListWidth(screen->buddies, 0.35476002f);
@@ -103,6 +105,6 @@ void func_L39_006C8F58(ClanInvitesScreen *screen)
     }
     screen->requestInvites = 1;
     screen->requestBuddies = 1;
-    func_L39_0068B2F8(screen, 4, 0);
+    mp_menu_select_item(screen, 4, 0);
 }
 /* localdecomp:end func_L39_006C8F58 */

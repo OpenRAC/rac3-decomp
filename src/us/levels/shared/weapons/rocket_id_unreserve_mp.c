@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0054AB58 (src/levels/shared/L39_0054A250.c) */
 /* localdecomp:start func_L39_0054A238 */
@@ -9,22 +11,22 @@ typedef struct {
 typedef struct {
     s32 id;
     s32 t;
-} E_0054AB58;
+} RocketIdReservation;
 
-extern S_1A5CD0_0054AB58 D_001A5E50;
-extern E_0054AB58 D_L39_0024B148;
+extern S_1A5CD0_0054AB58 mp_network_state_us;
+extern RocketIdReservation rocket_id_reservations_us;
 __asm__(".extern D_L39_0024B148, 8");
-extern s32 D_L39_0024B14C[] __attribute__((section(".sdata")));
+extern s32 rocket_id_reservation_times_us[] __attribute__((section(".sdata")));
 
 /* Looks through 8 entries for the given id and, when its timestamp is more than 2000 older than the
  * global clock, clears that entry's id to -1. */
-void func_L39_0054A238(s32 a) {
+void rocket_id_unreserve_mp(s32 a) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        if ((&D_L39_0024B148)[i].id == a) {
-            if (D_001A5E50.w128 - 2000 < D_L39_0024B14C[i * 2]) {
-                (&D_L39_0024B148)[i].id = -1;
+        if ((&rocket_id_reservations_us)[i].id == a) {
+            if (mp_network_state_us.w128 - 2000 < rocket_id_reservation_times_us[i * 2]) {
+                (&rocket_id_reservations_us)[i].id = -1;
                 return;
             }
         }

@@ -1,17 +1,20 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_13.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L13_0044DB78 */
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0044DB78;
-extern u8 *func_L01_004618E0(s32);
-extern f32 func_003824E0(f32, f32);
-extern u8 *D_L13_0021F038[];
+extern u8 *particle_alloc(s32);
+extern f32 rand_range(f32, f32);
+extern u8 *snowflake_texture_lists_holostar[];
 
 /* Spawns one particle of system 0x49 at pos carrying the vector vec, in one of two kinds
    (opacity, size and texture differ) with a random spin. */
-void func_L13_0044DB78(u128_t *pos, s32 kind, V4_0044DB78 velocity, f32 scale)
+void particle_spawn_snowflake(u128_t *pos, s32 kind, V4_0044DB78 velocity, f32 scale)
 {
-    u8 *particle = func_L01_004618E0(0x49);
+    u8 *particle = particle_alloc(0x49);
     f32 size;
     s32 alpha;
 
@@ -21,12 +24,12 @@ void func_L13_0044DB78(u128_t *pos, s32 kind, V4_0044DB78 velocity, f32 scale)
         switch (kind) {
         case 0:
             size = 0.12f;
-            func_003824E0(0.25f, 0.25f);
+            rand_range(0.25f, 0.25f);
             alpha = 0x20;
             break;
         case 1:
             size = 0.5f;
-            func_003824E0(1.0f, 1.0f);
+            rand_range(1.0f, 1.0f);
             alpha = 0xD;
             break;
         }
@@ -35,9 +38,9 @@ void func_L13_0044DB78(u128_t *pos, s32 kind, V4_0044DB78 velocity, f32 scale)
         particle[9] = 0x24;
         particle[3] = 0x48;
         particle[1] = 0;
-        particle[2] = D_L13_0021F038[1][kind];
+        particle[2] = snowflake_texture_lists_holostar[1][kind];
         *(f32 *)(particle + 0xC) = size * 210000.0f;
-        particle[8] = (s32)func_003824E0(0.0f, 360.0f);
+        particle[8] = (s32)rand_range(0.0f, 360.0f);
         *(u128_t *)(particle + 0x10) = *pos;
         *(V4_0044DB78 *)(particle + 0x20) = velocity;
         *(f32 *)(particle + 0x2C) = scale;

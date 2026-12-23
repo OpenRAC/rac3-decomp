@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_0038DC70(void *, void *, void *, f32);
-extern void func_0038D970(void *, void *);
-extern void func_0038DA20();
+extern void vec_rotate_axis(void *, void *, void *, f32);
+extern void copy_matrix_rows3(void *, void *);
+extern void mat4_multiply();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D6B0 */
 /* Writes a 4x4 uniform scale matrix to the first argument: the float argument on the x, y and z
    diagonal, last row (0, 0, 0, 1). */
-void func_0038D6B0(void) {
+void mat4_scale_uniform(void) {
     __asm__ __volatile__(
         "mfc1 $at, $f12\n"
         "qmtc2.ni $at, $vf5\n"
@@ -31,7 +32,7 @@ void func_0038D6B0(void) {
 /* localdecomp:start func_0038D6E8 */
 /* Runs the VU0 microprogram at 0xC80 on the angles at the second argument and stores the three
    matrix rows it leaves in vf20..vf22 to the first; probably builds a rotation matrix. */
-void func_0038D6E8(void) {
+void mat3_from_euler_vu0(void) {
     __asm__ __volatile__(
         ".set noreorder\n"
         "lqc2 $vf1, 0($5)\n"
@@ -46,9 +47,9 @@ void func_0038D6E8(void) {
 /* localdecomp:end func_0038D6E8 */
 
 /* localdecomp:start func_0038D708 */
-/* func_0038D6E8's sequence with a fourth row: the micro subroutine at 0xC80
+/* `mat3_from_euler_vu0`'s sequence with a fourth row: the micro subroutine at 0xC80
    builds the rotation from the angles in vf1, then four rows out */
-void func_0038D708(void *out, void *in) {
+void matrix_from_angles(void *out, void *in) {
     __asm__ __volatile__(
         ".set noat\n"
         "lqc2 $vf1, 0(%1)\n"
@@ -75,7 +76,7 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038D990);
 /* localdecomp:start func_0038D9D0 */
 /* Multiplies two 3x3 matrices stored as rows of four floats: each row of the third argument is
    transformed by the rows of the second, and the results go to the first. */
-void func_0038D9D0(void) {
+void matrix_multiply(void) {
     __asm__ __volatile__(
         "lqc2 $vf4, 0($5)\n"
         "lqc2 $vf5, 16($5)\n"
@@ -105,7 +106,7 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038DA20);
 /* localdecomp:start func_0038DA68 */
 /* Writes the quaternion product (second argument times third, in that order) to the first
    argument. */
-void func_0038DA68(void) {
+void quat_multiply(void) {
     __asm__ __volatile__(
         "lqc2 $vf1, 0($5)\n"
         "lqc2 $vf2, 0($6)\n"
@@ -133,7 +134,7 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038DB30);
 /* localdecomp:start func_0038DBF0 */
 /* Runs the VU0 microprogram at 0xE98 on the vector at the first argument and stores the three
    rows it produces at the second; probably quaternion to rotation matrix. */
-void func_0038DBF0(void) {
+void front_mat3_from_quat(void) {
     __asm__ __volatile__(
         "lqc2 $vf8, 0($4)\n"
         "vcallms 0xE98\n"
@@ -146,8 +147,8 @@ void func_0038DBF0(void) {
 /* localdecomp:end func_0038DBF0 */
 
 /* localdecomp:start func_0038DC10 */
-/* Like func_0038DBF0, but also writes (0, 0, 0, 1) as a fourth row, giving a 4x4 matrix. */
-void func_0038DC10(void) {
+/* Like `front_mat3_from_quat`, but also writes (0, 0, 0, 1) as a fourth row, giving a 4x4 matrix. */
+void mat4_from_quat_frontbin(void) {
     __asm__ __volatile__(
         "lqc2 $vf8, 0($4)\n"
         "vcallms 0xE98\n"
@@ -169,7 +170,7 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038DC70);
 /* localdecomp:start func_0038DD58 */
 /* Builds a 4x4 transform from a quaternion rotation, a per-row scale and a translation, with 1
    in the last row's w. */
-void func_0038DD58(void *rotation, void *scale, void *translation, void *matrix) {
+void matrix_from_quat_scale_pos(void *rotation, void *scale, void *translation, void *matrix) {
     __asm__ volatile(
         ".set noreorder\n"
         "lqc2       $vf8, 0x0(%0)\n"
@@ -218,7 +219,7 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038DDF0);
 
 /* localdecomp:start func_0038DE48 */
 /* interpolates two 3x4 matrices: out = a * (1 - t) + b * t, row by row */
-void func_0038DE48(void *out, void *from_matrix, void *to_matrix, f32 t) {
+void anim_joint_key_blend(void *out, void *from_matrix, void *to_matrix, f32 t) {
     __asm__ __volatile__(
         ".set noat\n"
         "mfc1 $at, %3\n"

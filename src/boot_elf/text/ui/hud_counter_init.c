@@ -1,19 +1,21 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/ui/hud_counter_init.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00393BE8 */
 typedef struct { u8 p0[8]; s32 f8; s32 *fC; u8 p1[0x48]; s32 f58; s32 f5C; s32 f60; u8 p2[0x10]; s32 f74; s32 f78; } S;
 /* Initializes a number counter widget: reads the starting value (capped at the maximum at +8, or
    99999 when there is no value pointer) and widens the widget to fit the digits of the maximum. */
-void func_00393BE8(void *widget) {
+void hud_counter_init(void *widget) {
     S *counter = (S *)widget;
     s32 *value_ptr;
     s32 extra_digits, limit, flags, old_height;
@@ -43,19 +45,19 @@ void func_00393BE8(void *widget) {
 }
 /* localdecomp:end func_00393BE8 */
 
-/* US draft of func_00393CD8 (rac3-uya-decomp func_00393C18, commit 13cf5c5), names moved to PAL addresses
+/* US draft of `hud_counter_init_timed` (rac3-uya-decomp func_00393C18, commit 13cf5c5), names moved to PAL addresses
    where known. Not carried: differs: did not build, or built to other bytes, in PAL. */
 
 
 /* localdecomp:start func_00393CD8 */
-extern void func_00393BE8(void *);
+extern void hud_counter_init(void *);
  
 /* Initializes a number counter with a 180-frame display time. */
-void func_00393CD8(void *widget) {
+void hud_counter_init_timed(void *widget) {
     *(s32 *)((u8 *)widget + 0x7C) = 0xB4;
     *(s16 *)((u8 *)widget + 0x48) = 0;
     *(s16 *)((u8 *)widget + 0x4A) = 0;
-    func_00393BE8(widget);
+    hud_counter_init(widget);
 }
 /* localdecomp:end func_00393CD8 */
 
@@ -65,11 +67,11 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_00393D08);
 /* the copy of func_00393930 */
 #include "vu0.h"
 extern int abs(int);
-typedef struct { u8 p0[8]; s32 f8; s32 *fC; u8 p10[0x5C]; s32 f6C; u8 b70[4]; s32 f74; s32 f78; s32 f7C; } S_00393D10;
+typedef struct { u8 p0[8]; s32 f8; s32 *fC; u8 p10[0x5C]; s32 f6C; u8 b70[4]; s32 f74; s32 f78; s32 f7C; } HudCounterWidget;
 /* Updates a number counter: moves the shown number toward the current value in steps that grow
    with the difference, keeps it on screen for 150 frames after a change and fades it in or out. */
-void func_00393D10(S_00393D10 *counter) {
-    extern s32 func_003967B0();
+void hud_counter_update(HudCounterWidget *counter) {
+    extern s32 hud_anim_frame();
     u8 *fade = counter->b70;
     s32 difference, step;
     if (counter->fC != 0) {
@@ -107,11 +109,11 @@ void func_00393D10(S_00393D10 *counter) {
         if (fade[1] != 0) fade[1]--;
         else if (fade[0] != 0) fade[0]--;
     }
-    func_003967B0((u8 *)counter + 0x40);
+    hud_anim_frame((u8 *)counter + 0x40);
 }
 /* localdecomp:end func_00393D10 */
 
 typedef struct { u8 p0[8]; s32 f8; s32 *fC; u8 p10[0x5C]; s32 f6C; u8 b70[4]; s32 f74; s32 f78; s32 f7C; } S_38F0F8;
-extern s32 func_003967B0();
+extern s32 hud_anim_frame();
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_00393ED0);

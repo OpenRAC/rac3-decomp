@@ -1,3 +1,5 @@
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/libgcc/_main.h"
 /* boot_elf: libgcc, L__main module (__do_global_ctors, __main; the linker
    dead-stripped __do_global_dtors, its last word is func_00126018 in
    124988.c). From GCC 2.95.2's gcc/libgcc2.c, built the way Sony's prebuilt
@@ -56,7 +58,7 @@ Boston, MA 02111-1307, USA.  */
 #endif
 
 /* __do_global_ctors */
-void func_00126020 ()
+void libgcc_run_global_constructors ()
 {
   DO_GLOBAL_CTORS_BODY;
   ON_EXIT (__do_global_dtors, 0);
@@ -66,7 +68,7 @@ void func_00126020 ()
 /* localdecomp:start func_001260D0 */
 /* boot_elf: __main's `static int initialized;` is in .bss, which is not built
    from C; this names it.  */
-extern int D_15A0C8;
+extern int main_initialized;
 #define initialized D_15A0C8
 
 /* Subroutine called automatically by `main'.

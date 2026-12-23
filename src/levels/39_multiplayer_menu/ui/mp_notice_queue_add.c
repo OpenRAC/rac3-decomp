@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_notice_queue_add.h"
 
 typedef struct S_0067EF00 {
     s32 f0;
@@ -9,23 +13,23 @@ typedef struct S_0067EF00 {
 /* localdecomp:start func_L39_0067F648 */
 /*
  * mp_notice_queue_add: Appends the text arg1 (up to 0x6F characters) with the owner arg0 to the
- * notice queue D_L39_003D2140 (12 entries of 0x70 bytes, owners in D_L39_0024D778) if it is not
- * full, and counts it in D_L39_0024D770 (entries) and D_L39_0024D7A8.
+ * notice queue `mp_notice_queue` (12 entries of 0x70 bytes, owners in `mp_notice_queue_owners`) if it is not
+ * full, and counts it in `mp_notice_queue_count` (entries) and `mp_notice_queue_new_count`.
  */
-typedef struct E_0067F648 { char b[0x70]; } E_0067F648;
-extern s32 D_L39_0024D770;
-extern s32 D_L39_0024D7A8;
-extern void *D_L39_0024D778;
-extern E_0067F648 D_L39_003D2140[12];
-char *func_00120D28(char *, const char *, s32);
+typedef struct MpNoticeText { char b[0x70]; } MpNoticeText;
+extern s32 mp_notice_queue_count;
+extern s32 mp_notice_queue_new_count;
+extern void *mp_notice_queue_owners;
+extern MpNoticeText mp_notice_queue[12];
+char *mp_strncpy(char *, const char *, s32);
 
-void func_L39_0067F648(void *owner, const char *text) {
-    if (D_L39_0024D770 < 12) {
-        (&D_L39_0024D778)[D_L39_0024D770] = owner;
-        func_00120D28(D_L39_003D2140[D_L39_0024D770].b, text, 0x6F);
-        D_L39_003D2140[D_L39_0024D770].b[0x6F] = 0;
-        D_L39_0024D770++;
-        D_L39_0024D7A8++;
+void mp_notice_queue_add(void *owner, const char *text) {
+    if (mp_notice_queue_count < 12) {
+        (&mp_notice_queue_owners)[mp_notice_queue_count] = owner;
+        mp_strncpy(mp_notice_queue[mp_notice_queue_count].b, text, 0x6F);
+        mp_notice_queue[mp_notice_queue_count].b[0x6F] = 0;
+        mp_notice_queue_count++;
+        mp_notice_queue_new_count++;
     }
 }
 /* localdecomp:end func_L39_0067F648 */
@@ -34,29 +38,29 @@ void func_L39_0067F648(void *owner, const char *text) {
 /*
  * mp_notice_queue_take: Takes the oldest notice off the queue: copies its text to arg1, stores
  * its owner in *arg0 if arg0 is not 0, shifts the others down and resets the counter
- * D_L39_0024D7A8 and D_001E205C. Does nothing when the queue is empty.
+ * `mp_notice_queue_new_count` and `mp_city_chat_new_lines`. Does nothing when the queue is empty.
  */
-/* reuses the file's E_0067F648 / D_L39_003D2140 / func_00120D28 declarations */
-extern s32 D_L39_0024D770;
-extern void *D_L39_0024D778;
-extern s32 D_L39_0024D7A8;
-extern s32 D_001E205C_sda;
+/* reuses the file's E_0067F648 / `mp_notice_queue` / `mp_strncpy` declarations */
+extern s32 mp_notice_queue_count;
+extern void *mp_notice_queue_owners;
+extern s32 mp_notice_queue_new_count;
+extern s32 mp_city_chat_pending;
 
-void func_L39_0067F6E8(void **owner_out, E_0067F648 *text_out) {
+void mp_notice_queue_take(void **owner_out, MpNoticeText *text_out) {
     s32 i;
 
-    if (D_L39_0024D770 > 0) {
-        D_L39_0024D7A8 = 0;
-        D_L39_0024D770 = D_L39_0024D770 - 1;
-        D_001E205C_sda = 0;
+    if (mp_notice_queue_count > 0) {
+        mp_notice_queue_new_count = 0;
+        mp_notice_queue_count = mp_notice_queue_count - 1;
+        mp_city_chat_pending = 0;
         if (owner_out != 0) {
-            *owner_out = D_L39_0024D778;
+            *owner_out = mp_notice_queue_owners;
         }
-        func_00120D28(text_out->b, D_L39_003D2140[0].b, 0x6F);
+        mp_strncpy(text_out->b, mp_notice_queue[0].b, 0x6F);
         text_out->b[0x6F] = 0;
         for (i = 0; i < 11; i++) {
-            func_00120D28(D_L39_003D2140[i].b, D_L39_003D2140[i + 1].b, 0x6F);
-            D_L39_003D2140[i].b[0x6F] = 0;
+            mp_strncpy(mp_notice_queue[i].b, mp_notice_queue[i + 1].b, 0x6F);
+            mp_notice_queue[i].b[0x6F] = 0;
         }
     }
 }
@@ -66,24 +70,24 @@ void func_L39_0067F6E8(void **owner_out, E_0067F648 *text_out) {
 /*
  * mp_notice_queue_drop_v: Removes every queued notice whose text starts with 'V' (0x56) from
  * the notice queue, shifting the later ones down (the last one gets the character
- * D_L39_002473A8 as its first byte).
+ * `mp_notice_empty_char` as its first byte).
  */
-/* reuses the file's E_0067F648 / D_L39_003D2140 / func_00120D28 declarations */
-extern s32 D_L39_0024D770;
-extern u8 D_L39_002473A8 __attribute__((section(".data")));
+/* reuses the file's E_0067F648 / `mp_notice_queue` / `mp_strncpy` declarations */
+extern s32 mp_notice_queue_count;
+extern u8 mp_notice_empty_char __attribute__((section(".data")));
 
-void func_L39_0067F7B0(void) {
+void mp_notice_queue_drop_v(void) {
     s32 i;
 
-    for (i = 0; i < D_L39_0024D770; i++) {
-        if ((u8)D_L39_003D2140[i].b[0] == 0x56) {
-            if (i < D_L39_0024D770 - 1) {
-                func_00120D28(D_L39_003D2140[i].b, D_L39_003D2140[i + 1].b, 0x6F);
-                D_L39_003D2140[i].b[0x6F] = 0;
+    for (i = 0; i < mp_notice_queue_count; i++) {
+        if ((u8)mp_notice_queue[i].b[0] == 0x56) {
+            if (i < mp_notice_queue_count - 1) {
+                mp_strncpy(mp_notice_queue[i].b, mp_notice_queue[i + 1].b, 0x6F);
+                mp_notice_queue[i].b[0x6F] = 0;
             } else {
-                D_L39_003D2140[i].b[0] = D_L39_002473A8;
+                mp_notice_queue[i].b[0] = mp_notice_empty_char;
             }
-            D_L39_0024D770--;
+            mp_notice_queue_count--;
             i--;
         }
     }

@@ -1,28 +1,32 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005E9138 */
-extern void func_0011D534(void *, s32, s32);
-extern s32 func_L01_00517688(void);
-extern s32 *func_003B9BD0(s32);
-extern void *func_L39_005E7FF8(void *, s32, s32);
-extern s32 func_0038E548(u8 *, s32, f32);
-extern f32 D_L39_00245C38;
+extern void mp_memset(void *, s32, s32);
+extern s32 gui_context_index(void);
+extern s32 *list_widget_get(s32);
+extern void *gui_text_table_cell(void *, s32, s32);
+extern s32 font_string_width(u8 *, s32, f32);
+extern f32 mp_text_screen_width;
 __asm__(".extern D_L39_00245C38, 16");
 
-typedef struct { f32 widest; f32 scale; } P_005E9138;
+typedef struct { f32 widest; f32 scale; } ListRowFit;
 
 /* Fits the list's text into total_width: finds for each row the scale at which its cells
    together fill the width, takes the smallest and returns it, adjusted. widths gets each row's
    widest cell, of which only the first column_count entries are cleared, summed and rescaled
    (probably meant to be one per column). */
-void func_L39_005E9138(s32 row_count, s32 column_count, f32 *scale_out, f32 *widths, f32 total_width) {
-    P_005E9138 row_fit[32];
+void list_widget_fit_columns(s32 row_count, s32 column_count, f32 *scale_out, f32 *widths, f32 total_width) {
+    ListRowFit row_fit[32];
     s32 context = 0;
     s32 i = 0;
     f32 sum, widest_cell, min_scale, cell_width;
-    func_0011D534(row_fit, 0, 0x100);
+    mp_memset(row_fit, 0, 0x100);
     min_scale = 1000.0f;
-    switch (func_L01_00517688()) {
+    switch (gui_context_index()) {
     case 0: context = 0; break;
     case 1: context = 1; break;
     case 2: context = 2; break;
@@ -33,7 +37,7 @@ void func_L39_005E9138(s32 row_count, s32 column_count, f32 *scale_out, f32 *wid
         s32 j;
         sum = widest_cell = cell_width = 0;
         for (j = 0; j < column_count; j++) {
-            cell_width = (f32)func_0038E548(func_L39_005E7FF8(func_003B9BD0(context), j, i), -1, 1.0f) / D_L39_00245C38;
+            cell_width = (f32)font_string_width(gui_text_table_cell(list_widget_get(context), j, i), -1, 1.0f) / mp_text_screen_width;
             sum += cell_width;
             if (widest_cell < cell_width) widest_cell = cell_width;
         }
@@ -53,7 +57,7 @@ void func_L39_005E9138(s32 row_count, s32 column_count, f32 *scale_out, f32 *wid
     for (i = 0; i < row_count; i++) {
         s32 j;
         for (j = 0; j < column_count; j++) {
-            cell_width = (f32)func_0038E548(func_L39_005E7FF8(func_003B9BD0(context), j, i), -1, row_fit[i].scale) / D_L39_00245C38;
+            cell_width = (f32)font_string_width(gui_text_table_cell(list_widget_get(context), j, i), -1, row_fit[i].scale) / mp_text_screen_width;
             if (widths[i] < cell_width) widths[i] = cell_width;
         }
     }

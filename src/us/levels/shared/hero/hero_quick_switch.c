@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00507738 (src/levels/shared/L01_005063E8.c) */
 typedef struct {
@@ -6,20 +8,20 @@ typedef struct {
     u8 p1[0x89];
     u16 x8A;
     u8 p8C[0x64];
-} T_503930;
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern s32 D_001D545C;
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern s32 D_001D4C38;
-extern s32 D_001D545C;
-extern u8 D_001A4BE0[];
+} WeaponDef;
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern s32 level_current_us;
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern s32 play_time_ticks_us;
+extern s32 level_current_us;
+extern u8 hero_us[];
 typedef struct {
     u8 pad0[0x10];
     s32 arr[1];
 } S_503760;
-extern S_503760 D_00142660;
+extern S_503760 player_bolts_us;
 
 /* localdecomp:start func_L01_005037C0 */
 typedef struct {
@@ -31,67 +33,67 @@ typedef struct {
     s16 quick_switch_tap[2];
     u8 pad2884[0x28C0 - 0x2884];
     u8 quick_switch_request;
-} Hero_507738;
+} HeroQuickSwitch;
 typedef struct {
     u8 pad0[0x174];
     u16 quick_switches;
     u8 pad176[2];
     u32 quick_switch_time;
     u32 quick_switch_levels; /* a bit per level, and bit 31 */
-} Stats_507738;
-extern u8 D_001A4BE0[];
-extern S_503760 D_00142660;
-extern s32 D_001427F0[];
-extern u8 D_001425C0[];
-extern T_503930 D_L01_002C5640[];
-extern Stats_507738 D_001A7C10;
-extern s32 D_001D4C38;
-extern s32 D_001D4C40;
-extern s32 D_001D545C;
-extern s32 func_L01_0050D978(s32 arg0);
-extern void func_L01_00503760(s32 n);
+} QuickSwitchRecord;
+extern u8 hero_us[];
+extern S_503760 player_bolts_us;
+extern s32 item_ammo_us[];
+extern u8 item_weapon_rows_us[];
+extern WeaponDef weapon_table_l01_us[];
+extern QuickSwitchRecord usage_records_us;
+extern s32 play_time_ticks_us;
+extern s32 equipped_gun_us;
+extern s32 level_current_us;
+extern s32 item_ammo_owner(s32 arg0);
+extern void recent_guns_rotate(s32 n);
 
 /* hero_quick_switch: from the wrench to the equipped gun; otherwise turns the recent guns round
    among the first three until a gun with ammo leads, and asks to switch to it */
-void func_L01_005037C0(void) {
+void hero_quick_switch_us(void) {
     s32 gun;
     s32 first;
     u32 time;
 
-    if (((Hero_507738 *)D_001A4BE0)->quick_switch_request == 0) {
+    if (((HeroQuickSwitch *)hero_us)->quick_switch_request == 0) {
         return;
     }
-    ((Hero_507738 *)D_001A4BE0)->quick_switch_request = 0;
-    if (((Hero_507738 *)D_001A4BE0)->held_item != 9) {
-        first = D_00142660.arr[0];
+    ((HeroQuickSwitch *)hero_us)->quick_switch_request = 0;
+    if (((HeroQuickSwitch *)hero_us)->held_item != 9) {
+        first = player_bolts_us.arr[0];
         do {
-            func_L01_00503760(3);
-            gun = D_00142660.arr[0];
+            recent_guns_rotate(3);
+            gun = player_bolts_us.arr[0];
             /* rounds left, or a gun that uses none */
-            if (D_001427F0[gun] != 0) {
+            if (item_ammo_us[gun] != 0) {
                 break;
             }
-            if ((D_L01_002C5640 + D_001425C0[gun])->x8A == 0) {
+            if ((weapon_table_l01_us + item_weapon_rows_us[gun])->x8A == 0) {
                 break;
             }
         } while (gun != first);
     } else {
-        gun = func_L01_0050D978(D_001D4C40);
+        gun = item_ammo_owner(equipped_gun_us);
     }
-    if (((Hero_507738 *)D_001A4BE0)->held_item == gun) {
+    if (((HeroQuickSwitch *)hero_us)->held_item == gun) {
         return;
     }
-    if (D_001A7C10.quick_switches < 0xFFFF) {
-        D_001A7C10.quick_switches++;
+    if (usage_records_us.quick_switches < 0xFFFF) {
+        usage_records_us.quick_switches++;
     }
-    time = D_001D4C38;
-    if (D_001A7C10.quick_switch_time < time) {
-        D_001A7C10.quick_switch_time = time;
+    time = play_time_ticks_us;
+    if (usage_records_us.quick_switch_time < time) {
+        usage_records_us.quick_switch_time = time;
     }
-    D_001A7C10.quick_switch_levels |= 1 << D_001D545C;
-    D_001A7C10.quick_switch_levels |= 0x80000000;
-    ((Hero_507738 *)D_001A4BE0)->hand_item_request = gun;
-    ((Hero_507738 *)D_001A4BE0)->quick_switch_tap[0] = 0;
-    ((Hero_507738 *)D_001A4BE0)->quick_switch_tap[1] = 0;
+    usage_records_us.quick_switch_levels |= 1 << level_current_us;
+    usage_records_us.quick_switch_levels |= 0x80000000;
+    ((HeroQuickSwitch *)hero_us)->hand_item_request = gun;
+    ((HeroQuickSwitch *)hero_us)->quick_switch_tap[0] = 0;
+    ((HeroQuickSwitch *)hero_us)->quick_switch_tap[1] = 0;
 }
 /* localdecomp:end func_L01_005037C0 */

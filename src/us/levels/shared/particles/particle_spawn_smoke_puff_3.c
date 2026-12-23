@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L01_00460C20 */
 typedef struct {
@@ -17,7 +18,7 @@ typedef struct {
 extern s32 func_00388398(void *);
 extern void func_003C7CE0(void *);
 
-void func_L01_00460C20(Obj_460C20 *obj) {
+void particle_grow_fade_update_us(Obj_460C20 *obj) {
     Timer_460C20 *t = &obj->timer;
     if (func_00388398(t) != 0) {
         func_003C7CE0(obj);

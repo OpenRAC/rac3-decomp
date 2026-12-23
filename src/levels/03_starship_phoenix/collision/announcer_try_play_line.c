@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_03.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/03_starship_phoenix/collision/announcer_try_play_line.h"
 
 typedef struct {
     u8 pad0[0x24];
@@ -7,7 +12,7 @@ typedef struct {
     s32 w6C;
     u8 pad70[0x24];
     s32 w94;
-} S_001CCFD0_003CBB68;
+} SoundStreamBusyView;
 
 typedef struct {
     u8 p0[0x76];
@@ -16,7 +21,7 @@ typedef struct {
     s16 f98;
     u8 p9A[0x4];
     s16 f9E;
-} S_L03_003CBBD8;
+} SoundStreamChannelView;
 
 /* localdecomp:start func_L03_003CB5E0 */
 typedef struct {
@@ -31,88 +36,88 @@ typedef struct {
     s32 enabled_mask;
     u8 pad88[0xC];
     s32 advance_pending;
-} S_003CB5E0;
-extern u8 D_001426E0[];
-extern u8 D_001A4C60[];
-extern s32 D_L03_001DE858;
+} PhoenixAnnouncerVars;
+extern u8 story_flags[];
+extern u8 hero_position[];
+extern s32 crew_present_mask;
 __asm__(".extern D_L03_001DE858, 16");
-extern s32 D_L03_001DEF28;
+extern s32 phoenix_announcer_line_crew_bits;
 __asm__(".extern D_L03_001DEF28, 16");
-extern s32 D_L03_001DEEF0;
+extern s32 phoenix_announcer_line_slots;
 __asm__(".extern D_L03_001DEEF0, 16");
-extern s32 D_L03_001DEF60;
+extern s32 phoenix_announcer_cuboid_line_slots;
 __asm__(".extern D_L03_001DEF60, 16");
-extern s32 func_L01_004BA800(void);
-extern void func_L03_003CBD50(void *a0);
-extern void func_L03_003CBA20(void *a0);
-extern s32 func_00382380(void *, s32, s32);
-extern s32 func_0038CAD0(void *);
-extern s32 func_00382498(s32, s32);
-extern s32 func_L03_003CBB68(s32 a0, s32 a1);
-extern f32 func_0038D098(f32);
-extern f32 func_L01_004451A8(f32);
-extern void func_L03_003CBC28(void *a0, f32 t);
-extern void func_L03_003CBBD8(void *a0);
+extern s32 game_mode_in_cutscene(void);
+extern void phoenix_alarm_fog_restore(void *a0);
+extern void phoenix_announcer_update_state(void *a0);
+extern s32 point_in_cuboid(void *, s32, s32);
+extern s32 timer_tick(void *);
+extern s32 rand_int(s32, s32);
+extern s32 announcer_try_play_line(s32 a0, s32 a1);
+extern f32 fast_cos(f32);
+extern f32 quad_ease_out(f32);
+extern void phoenix_alarm_fog_apply(void *a0, f32 t);
+extern void phoenix_announcer_start_preloaded_line(void *a0);
 
 /* Update of what is probably the ship's announcer. In state 3, after a delay, it plays the next
-   of 14 lines whose bit is set in D_L03_001DE858; one kind of line also flashes the alarm tint.
+   of 14 lines whose bit is set in `crew_present_mask`; one kind of line also flashes the alarm tint.
    In state 4 each of six cuboids the hero enters plays its line once. Outside play
-   (func_L01_004BA800) it only removes a tint in progress. */
-void func_L03_003CB5E0(void *moby) {
-    S_003CB5E0 *pvars = *(S_003CB5E0 **)((u8 *)moby + 0x68);
+   (`game_mode_in_cutscene`) it only removes a tint in progress. */
+void phoenix_announcer_update(void *moby) {
+    PhoenixAnnouncerVars *pvars = *(PhoenixAnnouncerVars **)((u8 *)moby + 0x68);
     s32 i;
     s32 line_index;
     s32 unlocked_mask;
     s32 first_index;
-    if (func_L01_004BA800() != 0) {
+    if (game_mode_in_cutscene() != 0) {
         if (pvars->alarm_timer != 0) {
-            func_L03_003CBD50(moby);
+            phoenix_alarm_fog_restore(moby);
         }
         return;
     }
-    func_L03_003CBA20(moby);
+    phoenix_announcer_update_state(moby);
     switch (*((u8 *)moby + 0x20)) {
     case 0:
     case 1:
     case 2:
         break;
     case 3:
-        if (func_00382380(D_001A4C60, pvars->quiet_cuboid, 0) == 0 && func_0038CAD0(&pvars->line_timer) != 0) {
+        if (point_in_cuboid(hero_position, pvars->quiet_cuboid, 0) == 0 && timer_tick(&pvars->line_timer) != 0) {
             if (pvars->advance_pending != 0) {
-                unlocked_mask = D_L03_001DE858;
-                first_index = D_001426E0[0x77];
+                unlocked_mask = crew_present_mask;
+                first_index = story_flags[0x77];
                 /* Step to the next unlocked line; give up if the index comes full circle. */
                 do {
-                    line_index = (D_001426E0[0x77] + 1) % 14;
-                    D_001426E0[0x77] = line_index;
+                    line_index = (story_flags[0x77] + 1) % 14;
+                    story_flags[0x77] = line_index;
                     if (line_index == first_index) return;
-                } while ((((unlocked_mask >> (&D_L03_001DEF28)[D_001426E0[0x77]]) ^ 1) & 1) != 0);
-                pvars->line_timer = (func_00382498(0xE10, 0x1518) * 5 + 2) / 6;
+                } while ((((unlocked_mask >> (&phoenix_announcer_line_crew_bits)[story_flags[0x77]]) ^ 1) & 1) != 0);
+                pvars->line_timer = (rand_int(0xE10, 0x1518) * 5 + 2) / 6;
                 pvars->advance_pending = 0;
-                if ((&D_L03_001DEEF0)[D_001426E0[0x77]] == 4) {
+                if ((&phoenix_announcer_line_slots)[story_flags[0x77]] == 4) {
                     pvars->line_timer = 0x10B;
-                } else if ((&D_L03_001DEEF0)[D_001426E0[0x77]] == 7) {
+                } else if ((&phoenix_announcer_line_slots)[story_flags[0x77]] == 7) {
                     pvars->alarm_timer = 0xA7;
                     pvars->line_timer = 0x21;
                 }
             }
-            if (func_L03_003CBB68((s32)moby, *(s32 *)((s32)pvars + ((&D_L03_001DEEF0)[D_001426E0[0x77]] << 2))) != 0) {
+            if (announcer_try_play_line((s32)moby, *(s32 *)((s32)pvars + ((&phoenix_announcer_line_slots)[story_flags[0x77]] << 2))) != 0) {
                 pvars->advance_pending = 1;
             }
         }
-        if (func_0038CAD0(&pvars->alarm_timer) == 0) {
-            func_L03_003CBC28(moby, func_L01_004451A8((1.0f - func_0038D098((f32)(pvars->alarm_timer % 33) * 6.2831855f / 33.0f)) * 0.5f));
+        if (timer_tick(&pvars->alarm_timer) == 0) {
+            phoenix_alarm_fog_apply(moby, quad_ease_out((1.0f - fast_cos((f32)(pvars->alarm_timer % 33) * 6.2831855f / 33.0f)) * 0.5f));
         }
         if (pvars->alarm_timer == 1) {
-            func_L03_003CBD50(moby);
+            phoenix_alarm_fog_restore(moby);
         }
         break;
     case 4:
         for (i = 0; i < 6; i++) {
             if ((pvars->enabled_mask >> i) & 1) {
                 if (((pvars->played_mask >> i) ^ 1) & 1) {
-                    if (func_00382380(D_001A4C60, pvars->cuboids[i], 0) != 0) {
-                        if (func_L03_003CBB68((s32)moby, pvars->cuboid_lines[(&D_L03_001DEF60)[i]]) != 0) {
+                    if (point_in_cuboid(hero_position, pvars->cuboids[i], 0) != 0) {
+                        if (announcer_try_play_line((s32)moby, pvars->cuboid_lines[(&phoenix_announcer_cuboid_line_slots)[i]]) != 0) {
                             pvars->played_mask |= 1 << i;
                         }
                     }
@@ -121,7 +126,7 @@ void func_L03_003CB5E0(void *moby) {
         }
         break;
     }
-    func_L03_003CBBD8(moby);
+    phoenix_announcer_start_preloaded_line(moby);
 }
 /* localdecomp:end func_L03_003CB5E0 */
 
@@ -133,35 +138,35 @@ typedef struct {
     s32 timing_cuboid;
     s32 ticks_inside;
 } S_003CB910;
-extern u8 D_001426E0[];
-extern u8 D_001A4C60[];
-extern s16 D_001426A0[];
+extern u8 story_flags[];
+extern u8 hero_position[];
+extern s16 armor_worn[];
 __asm__(".extern D_001426A0, 16");
-extern void func_L01_00459C50(s32);
-extern s32 func_00382380(void *, s32, s32);
+extern void skill_point_award(s32);
+extern s32 point_in_cuboid(void *, s32, s32);
 
 /* Awards three skill points from the level's update: index 2 when five counters are all at least
    100 and five flag bits are set, index 3 when the hero reaches the cuboid at pvars+0x7C within
    2500 ticks spent in the one at pvars+0x8C, and index 4 while armor 4 is worn. */
-void func_L03_003CB910(void *moby) {
+void phoenix_announcer_check_skill_points(void *moby) {
     S_003CB910 *pvars = *(S_003CB910 **)((u8 *)moby + 0x68);
-    u8 *t = D_001426E0;
+    u8 *t = story_flags;
     s32 r;
     if (t[0x4B] >= 100 && t[0x4C] >= 100 && t[0x4D] >= 100 && t[0x4E] >= 100 && t[0x4F] >= 100 && (t[0x51] & 0x3E) == 0x3E) {
-        func_L01_00459C50(2);
+        skill_point_award(2);
     }
-    if (func_00382380(D_001A4C60, pvars->timing_cuboid, 0) != 0) {
+    if (point_in_cuboid(hero_position, pvars->timing_cuboid, 0) != 0) {
         pvars->ticks_inside = pvars->ticks_inside + 1;
         if (pvars->ticks_inside < 0x9C4) {
-            if (func_00382380(D_001A4C60, pvars->goal_cuboid, 0) != 0) {
-                func_L01_00459C50(3);
+            if (point_in_cuboid(hero_position, pvars->goal_cuboid, 0) != 0) {
+                skill_point_award(3);
             }
         }
     } else {
         pvars->ticks_inside = 0;
     }
-    if (D_001426A0[0] == 4) {
-        func_L01_00459C50(4);
+    if (armor_worn[0] == 4) {
+        skill_point_award(4);
     }
 }
 /* localdecomp:end func_L03_003CB910 */
@@ -178,25 +183,25 @@ typedef struct {
     u8 pad90[4];
     s32 advance_pending;
 } S_003CBA20;
-extern u8 D_00142757[];
-extern u8 D_00142CBE[];
-extern u8 D_001A4C60[];
-extern s32 D_L03_001DEF28;
+extern u8 phoenix_announcer_line_index[];
+extern u8 item_owned_1e_us[];
+extern u8 hero_position[];
+extern s32 phoenix_announcer_line_crew_bits;
 __asm__(".extern D_L03_001DEF28, 16");
-extern s32 D_L03_001DE858;
+extern s32 crew_present_mask;
 __asm__(".extern D_L03_001DE858, 16");
 __asm__(".extern D_00142757, 16");
 __asm__(".extern D_00142CBE, 16");
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_00445130(void *, s32, s32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382380(void *, s32, s32);
-extern void func_L03_003CB910(void *);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_change_state(void *, s32, s32);
+extern s32 rand_int(s32, s32);
+extern s32 point_in_cuboid(void *, s32, s32);
+extern void phoenix_announcer_check_skill_points(void *);
 
 /* Picks the moby's state from where the hero is: 4 inside the cuboid at pvars+0x8C, else (only
-   with the flag at D_00142CBE) 2 or 3 inside the cuboids at +0x44 or +0x88, else 1. On the first
+   with the flag at `item_owned_1e_us`) 2 or 3 inside the cuboids at +0x44 or +0x88, else 1. On the first
    run it also sets up the line timer. Then checks the skill points. */
-void func_L03_003CBA20(void *moby) {
+void phoenix_announcer_update_state(void *moby) {
     S_003CBA20 *pvars;
     s32 state;
     s32 i;
@@ -204,64 +209,64 @@ void func_L03_003CBA20(void *moby) {
     if (*((u8 *)moby + 0x20) == 0) {
         *((u8 *)moby + 0x30) = 0xFF;
         pvars->enabled_mask = 0x3F;
-        i = D_00142757[0];
-        if ((((D_L03_001DE858 >> (&D_L03_001DEF28)[i]) ^ 1) & 1) != 0) {
+        i = phoenix_announcer_line_index[0];
+        if ((((crew_present_mask >> (&phoenix_announcer_line_crew_bits)[i]) ^ 1) & 1) != 0) {
             pvars->advance_pending = 1;
         }
-        func_L01_004450F0(moby, 1, -1);
-        state = func_00382498(0x4B0, 0x960);
+        moby_set_state(moby, 1, -1);
+        state = rand_int(0x4B0, 0x960);
         pvars->line_timer = (state * 5 + 2) / 6;
     }
     state = 1;
-    if (D_00142CBE[0] != 0) {
-        if (func_00382380(D_001A4C60, pvars->f44, 0) != 0) {
+    if (item_owned_1e_us[0] != 0) {
+        if (point_in_cuboid(hero_position, pvars->f44, 0) != 0) {
             state = 2;
-        } else if (func_00382380(D_001A4C60, pvars->f88, 0) != 0) {
+        } else if (point_in_cuboid(hero_position, pvars->f88, 0) != 0) {
             state = 3;
         }
     }
-    if (func_00382380(D_001A4C60, pvars->f8C, 0) != 0) {
+    if (point_in_cuboid(hero_position, pvars->f8C, 0) != 0) {
         state = 4;
     }
-    func_L01_00445130(moby, state, -1);
-    func_L03_003CB910(moby);
+    moby_change_state(moby, state, -1);
+    phoenix_announcer_check_skill_points(moby);
 }
 /* localdecomp:end func_L03_003CBA20 */
 
 /* localdecomp:start func_L03_003CBB68 */
-extern S_001CCFD0_003CBB68 D_001CCFD0;
-extern s32 func_L01_004BA800(void);
-extern void func_003A2B68(s32, s32);
+extern SoundStreamBusyView sound_stream_state;
+extern s32 game_mode_in_cutscene(void);
+extern void stream_voice_request(s32, s32);
 
 /* Starts speech line (a1 & 0x3FFF) + 2000 if the game is in play and no message is busy; returns
    1 if it did, 0 if not. a0 is unused. */
-s32 func_L03_003CBB68(s32 a0, s32 line) {
-    if (func_L01_004BA800() != 0) {
+s32 announcer_try_play_line(s32 a0, s32 line) {
+    if (game_mode_in_cutscene() != 0) {
         return 0;
     }
-    if (D_001CCFD0.w6C != 0) {
+    if (sound_stream_state.w6C != 0) {
         return 0;
     }
-    if (D_001CCFD0.w24 != -1) {
+    if (sound_stream_state.w24 != -1) {
         return 0;
     }
-    if (D_001CCFD0.w94 != 0) {
+    if (sound_stream_state.w94 != 0) {
         return 0;
     }
-    func_003A2B68((line & 0x3FFF) + 0x7D0, 0);
+    stream_voice_request((line & 0x3FFF) + 0x7D0, 0);
     return 1;
 }
 /* localdecomp:end func_L03_003CBB68 */
 
 /* localdecomp:start func_L03_003CBBD8 */
-extern S_L03_003CBBD8 D_001CCFD0_003CBBD8;
-extern s32 func_003A1798(void);
+extern SoundStreamChannelView sound_stream_state_003CBBD8;
+extern s32 stream_voice_play_preloaded(void);
 
-/* Calls func_003A1798 when the message state is at kind 3 with its counter below 7000, probably
+/* Calls `stream_voice_play_preloaded` when the message state is at kind 3 with its counter below 7000, probably
    to end the line being spoken. a0 is unused. */
-void func_L03_003CBBD8(void *a0) {
-    if (D_001CCFD0_003CBBD8.f76 == 0 && D_001CCFD0_003CBBD8.f9E == 3 && D_001CCFD0_003CBBD8.f98 < 0x1B58) {
-        func_003A1798();
+void phoenix_announcer_start_preloaded_line(void *a0) {
+    if (sound_stream_state_003CBBD8.f76 == 0 && sound_stream_state_003CBBD8.f9E == 3 && sound_stream_state_003CBBD8.f98 < 0x1B58) {
+        stream_voice_play_preloaded();
     }
 }
 /* localdecomp:end func_L03_003CBBD8 */
@@ -279,36 +284,36 @@ typedef struct {
     s32 w254;
     s32 w258;
 } S_003CBC28;
-extern u8 D_L03_001DF364;
+extern u8 phoenix_saved_fog_red;
 __asm__(".extern D_L03_001DF364, 16");
-extern u8 D_L03_001DF365;
+extern u8 phoenix_saved_fog_green;
 __asm__(".extern D_L03_001DF365, 16");
-extern u8 D_L03_001DF366;
+extern u8 phoenix_saved_fog_blue;
 __asm__(".extern D_L03_001DF366, 16");
-extern f32 D_L03_001DF368;
+extern f32 phoenix_saved_fog_near_distance;
 __asm__(".extern D_L03_001DF368, 16");
-extern f32 D_L03_001DF36C;
+extern f32 phoenix_saved_fog_far_distance;
 __asm__(".extern D_L03_001DF36C, 16");
-extern f32 D_L03_001DF370;
+extern f32 phoenix_saved_fog_near_intensity;
 __asm__(".extern D_L03_001DF370, 16");
-extern f32 D_L03_001DF374;
+extern f32 phoenix_saved_fog_far_intensity;
 __asm__(".extern D_L03_001DF374, 16");
-extern S_003CBC28 D_L03_001E7000_003CBC28;
-extern f32 func_003C4088(f32 a, f32 b, f32 c);
-extern void func_003873C0();
+extern S_003CBC28 view_fog_settings_phoenix_003CBC28;
+extern f32 lerp(f32 a, f32 b, f32 c);
+extern void view_projection_setup();
 
 /* Blends seven view settings from their saved values towards the alarm look by t (0 to 1):
    probably the fog color, turning red (240, 30, 20), and the fog distances. Then rebuilds the
    view projection. a0 is unused. */
-void func_L03_003CBC28(void *a0, f32 t) {
-    D_L03_001E7000_003CBC28.w250 = func_003C4088(D_L03_001DF364, 240.0f, t);
-    D_L03_001E7000_003CBC28.w254 = func_003C4088(D_L03_001DF365, 30.0f, t);
-    D_L03_001E7000_003CBC28.w258 = func_003C4088(D_L03_001DF366, 20.0f, t);
-    D_L03_001E7000_003CBC28.w228 = func_003C4088(D_L03_001DF368, 0.0f, t);
-    D_L03_001E7000_003CBC28.w22C = func_003C4088(D_L03_001DF36C, 20480.0f, t);
-    D_L03_001E7000_003CBC28.w238 = func_003C4088(D_L03_001DF370, 172.0f, t);
-    D_L03_001E7000_003CBC28.w23C = func_003C4088(D_L03_001DF374, 171.0f, t);
-    func_003873C0();
+void phoenix_alarm_fog_apply(void *a0, f32 t) {
+    view_fog_settings_phoenix_003CBC28.w250 = lerp(phoenix_saved_fog_red, 240.0f, t);
+    view_fog_settings_phoenix_003CBC28.w254 = lerp(phoenix_saved_fog_green, 30.0f, t);
+    view_fog_settings_phoenix_003CBC28.w258 = lerp(phoenix_saved_fog_blue, 20.0f, t);
+    view_fog_settings_phoenix_003CBC28.w228 = lerp(phoenix_saved_fog_near_distance, 0.0f, t);
+    view_fog_settings_phoenix_003CBC28.w22C = lerp(phoenix_saved_fog_far_distance, 20480.0f, t);
+    view_fog_settings_phoenix_003CBC28.w238 = lerp(phoenix_saved_fog_near_intensity, 172.0f, t);
+    view_fog_settings_phoenix_003CBC28.w23C = lerp(phoenix_saved_fog_far_intensity, 171.0f, t);
+    view_projection_setup();
 }
 /* localdecomp:end func_L03_003CBC28 */
 
@@ -324,35 +329,35 @@ typedef struct {
     s32 f250;
     s32 f254;
     s32 f258;
-} S_001E7000_003CBD50;
+} ViewFogSettings;
 
-extern S_001E7000_003CBD50 D_L03_001E7000;
-extern u8 D_L03_001DF364;
+extern ViewFogSettings view_fog_settings_phoenix;
+extern u8 phoenix_saved_fog_red;
 __asm__(".extern D_L03_001DF364, 16");
-extern u8 D_L03_001DF365;
+extern u8 phoenix_saved_fog_green;
 __asm__(".extern D_L03_001DF365, 16");
-extern u8 D_L03_001DF366;
+extern u8 phoenix_saved_fog_blue;
 __asm__(".extern D_L03_001DF366, 16");
-extern f32 D_L03_001DF368;
+extern f32 phoenix_saved_fog_near_distance;
 __asm__(".extern D_L03_001DF368, 16");
-extern f32 D_L03_001DF36C;
+extern f32 phoenix_saved_fog_far_distance;
 __asm__(".extern D_L03_001DF36C, 16");
-extern f32 D_L03_001DF370;
+extern f32 phoenix_saved_fog_near_intensity;
 __asm__(".extern D_L03_001DF370, 16");
-extern f32 D_L03_001DF374;
+extern f32 phoenix_saved_fog_far_intensity;
 __asm__(".extern D_L03_001DF374, 16");
-extern void func_003873C0(void);
+extern void view_projection_setup(void);
 
-/* Restores the seven view settings that func_L03_003CBC28 tints to their saved values and
+/* Restores the seven view settings that `phoenix_alarm_fog_apply` tints to their saved values and
    rebuilds the view projection. a0 is unused. */
-void func_L03_003CBD50(void *a0) {
-    D_L03_001E7000.f250 = D_L03_001DF364;
-    D_L03_001E7000.f254 = D_L03_001DF365;
-    D_L03_001E7000.f258 = D_L03_001DF366;
-    D_L03_001E7000.f22C = D_L03_001DF36C;
-    D_L03_001E7000.f228 = D_L03_001DF368;
-    D_L03_001E7000.f23C = D_L03_001DF374;
-    D_L03_001E7000.f238 = D_L03_001DF370;
-    func_003873C0();
+void phoenix_alarm_fog_restore(void *a0) {
+    view_fog_settings_phoenix.f250 = phoenix_saved_fog_red;
+    view_fog_settings_phoenix.f254 = phoenix_saved_fog_green;
+    view_fog_settings_phoenix.f258 = phoenix_saved_fog_blue;
+    view_fog_settings_phoenix.f22C = phoenix_saved_fog_far_distance;
+    view_fog_settings_phoenix.f228 = phoenix_saved_fog_near_distance;
+    view_fog_settings_phoenix.f23C = phoenix_saved_fog_far_intensity;
+    view_fog_settings_phoenix.f238 = phoenix_saved_fog_near_intensity;
+    view_projection_setup();
 }
 /* localdecomp:end func_L03_003CBD50 */

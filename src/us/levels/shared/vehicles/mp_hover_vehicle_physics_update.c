@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0052EE60 (src/levels/shared/L39_0052DF20.c) */
 #include "vu0.h"
@@ -34,9 +36,9 @@ typedef struct {
 extern void func_003886E8(void *, void *, f32);
 extern void func_003888C8(void *, void *, void *);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern void func_L39_00664930(void *, u32, s32, s32);
+extern void vehicle_guber_event_new(void *, u32, s32, s32);
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern vu0_v4 D_L39_002440A0 __attribute__((section(".sdata")));
+extern vu0_v4 world_up_mp_us __attribute__((section(".sdata")));
 extern vu0_v4 D_L39_0024AC50_0052E8D8[] __attribute__((section(".sdata")));
 #include "vu0.h"
 typedef struct {
@@ -46,25 +48,25 @@ typedef struct {
     vu0_v4 v20;
     vu0_v4 v30;
     vu0_v4 v40;
-} S_0052E550;
-extern S_0052E550 D_L39_0025F840;
-extern vu0_v4 D_L39_0024AC90[] __attribute__((section(".sdata")));
+} VehicleCornerCollResult;
+extern VehicleCornerCollResult coll_result_mp_us;
+extern vu0_v4 vehicle_type0_collision_corners_us[] __attribute__((section(".sdata")));
 extern void func_003888C8(void *, void *, void *);
 extern void func_003886E8(void *, void *, f32);
-extern void func_L01_00443938(void *, void *, s32, void *, void *, f32);
-extern u8 *func_L39_0061B038(void *);
-extern s32 func_L39_005B6970(void *);
+extern void damage_queue_add(void *, void *, s32, void *, void *, f32);
+extern u8 *moby_get_guber(void *);
+extern s32 moby_is_class_type_9_mp(void *);
 
 /* localdecomp:start func_L39_0052E8D8 */
 #include "vu0.h"
 
-extern u8 *D_L39_002417C0;
-typedef struct { u8 pad0[0x24]; u8 *f24; u8 pad28[0x70]; s32 f98; u8 pad9C[0x64]; } E_0052EE60;
-extern E_0052EE60 *D_L39_0024C05C;
-extern s32 D_L39_0024145C;
-extern u8 *D_L39_002638C0[];
-typedef struct { u8 pad[0x16C]; s32 w16C; } W_0052EE60;
-extern W_0052EE60 D_001A5E50;
+extern u8 *mp_match_settings_ptr_us;
+typedef struct { u8 pad0[0x24]; u8 *f24; u8 pad28[0x70]; s32 f98; u8 pad9C[0x64]; } VehicleType0AttachedMoby;
+extern VehicleType0AttachedMoby *mp_moby_instances_us;
+extern s32 current_level_mp_us;
+extern u8 *coll_query_moby_list_us[];
+typedef struct { u8 pad[0x16C]; s32 w16C; } VehicleDriveNetState;
+extern VehicleDriveNetState mp_network_state_us;
 __asm__(".extern D_L39_0024AC90, 8");
 __asm__(".extern D_L39_002440A0, 16");
 __asm__(".extern D_L39_0024AC50_0052E8D8, 4");
@@ -75,41 +77,41 @@ extern void func_00388E78(void *, void *);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern s32 func_003883C8(void *);
-extern void func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
-extern f32 func_L01_00442070(f32);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 quad_ease_out(f32);
 extern f32 func_003BEB48(f32, f32, f32);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389468(f32, f32);
-extern f32 func_L01_004455F0(void *, f32, void *, f32, f32, f32, s32);
+extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern void func_003886E8(void *, void *, f32);
 extern s32 func_L01_0040C1F8(void *, void *, f32);
-extern void func_L01_0040C188(void *, void *, f32);
+extern void clamp_vector_length(void *, void *, f32);
 extern s32 func_003CF790(void *, s32, f32, void *, s32);
-extern s32 func_L39_005B6970(void *);
-extern f32 func_L01_0040C018(void *, void *);
+extern s32 moby_is_class_type_9_mp(void *);
+extern f32 vec_distance_squared(void *, void *);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
-extern void func_L01_00443938(void *, void *, s32, void *, void *, f32);
-extern u8 *func_L39_0061B038(void *);
-extern s32 func_L39_0052DFC8(u8 *, vu0_v4 *, vu0_v4 *, vu0_v4 *, s32 *, s32, vu0_v4 *, f32, f32, f32);
+extern void damage_queue_add(void *, void *, s32, void *, void *, f32);
+extern u8 *moby_get_guber(void *);
+extern s32 vehicle_type0_corner_collide(u8 *, vu0_v4 *, vu0_v4 *, vu0_v4 *, s32 *, s32, vu0_v4 *, f32, f32, f32);
 extern void func_003888C8(void *, void *, void *);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern void func_L39_00664930(void *, u32, s32, s32);
-extern void func_L39_00664E28(void *, void *, s32);
-extern void func_L39_00625860(void *, s32);
-extern void func_L39_00664B10(void *, void *, s32);
-extern void func_L39_0052D998(A_0052DF20 *);
+extern void vehicle_guber_event_new(void *, u32, s32, s32);
+extern void vehicle_remove_driver_us(void *, void *, s32);
+extern void hero_die_mp(void *, s32);
+extern void vehicle_remove_gunner_us(void *, void *, s32);
+extern void vehicle_type0_suspension_us(A_0052DF20 *);
 extern void func_00388758(void *, void *, void *);
-extern void func_L39_00667AC0(void *, f32);
+extern void vehicle_check_fallen(void *, f32);
 
-typedef struct M_0052EE60 {
+typedef struct VehicleType0Pad {
     u8 pad0[0x1A0];
     s32 f1A0;
     u8 pad1A4[0x8];
     s32 f1AC;
-} M_0052EE60;
-typedef struct T_0052EE60 {
+} VehicleType0Pad;
+typedef struct VehicleType0Rider {
     u8 pad0[0x14];
     u8 * vt;
     u8 pad18[0xF8];
@@ -127,14 +129,14 @@ typedef struct T_0052EE60 {
     u8 pad246C[0xB8];
     u8 * f2524;
     u8 pad2528[0xC];
-    M_0052EE60 * m;
+    VehicleType0Pad * m;
     f32 f2538;
     f32 f253C;
     f32 f2540;
     u8 pad2544[0x14];
-    M_0052EE60 * f2558;
-} T_0052EE60;
-typedef struct C_0052EE60 {
+    VehicleType0Pad * f2558;
+} VehicleType0Rider;
+typedef struct VehicleType0Record {
     u8 pad0[0x1B0];
     vu0_v4 m1B0;
     u8 pad1C0[0x70];
@@ -146,8 +148,8 @@ typedef struct C_0052EE60 {
     u8 pad280[0x8];
     f32 f288;
     u8 pad28C[0x4C];
-    T_0052EE60 * t;
-    T_0052EE60 * u;
+    VehicleType0Rider * t;
+    VehicleType0Rider * u;
     u8 pad2E0[0x18];
     s32 f2F8;
     u8 pad2FC[0x4];
@@ -158,8 +160,8 @@ typedef struct C_0052EE60 {
     s32 f308;
     u8 pad30C[0x4];
     f32 f310;
-} C_0052EE60;
-typedef struct S_0052EE60 {
+} VehicleType0Record;
+typedef struct VehicleType0Handling {
     f32 f00;
     f32 f04;
     f32 f08;
@@ -195,8 +197,8 @@ typedef struct S_0052EE60 {
     f32 f80;
     f32 f84;
     f32 f88;
-} S_0052EE60;
-typedef struct G_0052EE60 {
+} VehicleType0Handling;
+typedef struct VehicleType0Vars {
     u8 pad0[0x620];
     vu0_v4 v620;
     u8 pad630[0x20];
@@ -209,7 +211,7 @@ typedef struct G_0052EE60 {
     f32 f6A4;
     f32 f6A8;
     u8 pad6AC[0x24];
-    C_0052EE60 * c;
+    VehicleType0Record * c;
     f32 f6D4;
     f32 f6D8;
     f32 f6DC;
@@ -227,19 +229,19 @@ typedef struct G_0052EE60 {
     s16 f71A;
     s16 f71C;
     s16 f71E;
-    S_0052EE60 * s;
+    VehicleType0Handling * s;
     u8 pad724[0x68];
     u16 f78C;
     u8 pad78E[0x21];
     u8 f7AF;
     u8 pad7B0[0x4];
     s32 f7B4[7];
-} G_0052EE60;
-typedef struct A_0052EE60 {
+} VehicleType0Vars;
+typedef struct VehicleType0Moby {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 pad20[0x48];
-    G_0052EE60 * g;
+    VehicleType0Vars * g;
     u8 pad6C[0x50];
     u8 fBC;
     u8 padBD[0x3];
@@ -247,7 +249,7 @@ typedef struct A_0052EE60 {
     f32 fF0;
     f32 fF4;
     f32 fF8;
-} A_0052EE60;
+} VehicleType0Moby;
 
 
 typedef void (*Fn_0052EE60)(void *, s32, s32, s32, s32);
@@ -258,7 +260,7 @@ static __inline__ void vzero_0052EE60(vu0_v4 *v) {
 
 typedef s32 (*Probe_0052EE60)(u8 *, vu0_v4 *, vu0_v4 *, vu0_v4 *, f32, f32, s32 *, f32, s32, vu0_v4 *);
 
-void func_L39_0052E8D8(u8 *a0) {
+void vehicle_type0_drive_us(u8 *a0) {
     vu0_v4 v0;
     vu0_v4 v10;
     vu0_v4 oldpos;
@@ -269,13 +271,13 @@ void func_L39_0052E8D8(u8 *a0) {
     vu0_v4 outv[4];
     f32 tmp;
     s32 out;
-    A_0052EE60 *o;
-    G_0052EE60 *g;
-    C_0052EE60 *c;
-    S_0052EE60 *s;
-    T_0052EE60 *t;
-    M_0052EE60 *m;
-    T_0052EE60 *u = 0;
+    VehicleType0Moby *o;
+    VehicleType0Vars *g;
+    VehicleType0Record *c;
+    VehicleType0Handling *s;
+    VehicleType0Rider *t;
+    VehicleType0Pad *m;
+    VehicleType0Rider *u = 0;
     u8 *e = 0;
     u8 *r = 0;
     u8 *base = 0;
@@ -297,7 +299,7 @@ void func_L39_0052E8D8(u8 *a0) {
     f32 turn = 0.0f;
     f32 lim = 0.0f;
 
-    o = (A_0052EE60 *)a0;
+    o = (VehicleType0Moby *)a0;
     neg = 0;
     m = 0;
     yawp = 0;
@@ -317,11 +319,11 @@ void func_L39_0052E8D8(u8 *a0) {
     if (t != 0 && t->f1A14 == 0 && t->f2558 != 0 && !(t->f2558->f1AC & 4)) {
         t = 0;
     }
-    if (D_L39_002417C0 != 0 && ((s8 *)D_L39_002417C0)[0x18F] == 0) {
+    if (mp_match_settings_ptr_us != 0 && ((s8 *)mp_match_settings_ptr_us)[0x18F] == 0) {
         x = 0;
     }
     if (x) {
-        base = (u8 *)D_L39_0024C05C;
+        base = (u8 *)mp_moby_instances_us;
         for (i = 0; i < 7; i++) {
             if (g->f7B4[i] != -1) {
                 e = base + (g->f7B4[i] << 8);
@@ -368,7 +370,7 @@ void func_L39_0052E8D8(u8 *a0) {
             g->f78C += 1;
             a = s->f30;
             b = s->f34;
-            if (D_L39_0024145C == 0x15CC || D_L39_0024145C == 0xBC2 || D_L39_0024145C == 0x18) {
+            if (current_level_mp_us == 0x15CC || current_level_mp_us == 0xBC2 || current_level_mp_us == 0x18) {
                 if ((m->f1A0 & 4) || (g->f710 & 2)) {
                     if (func_003883C8(&g->f71E) != 0) {
                         g->f710 &= ~2;
@@ -385,7 +387,7 @@ void func_L39_0052E8D8(u8 *a0) {
                 b = 0.1f;
                 accel = 23.5f;
             }
-            func_L01_00445168(&c->f310, &g->f6D4, accel * 0.016666668f, a, b, s->f2C * 0.00027777778f);
+            game_spring(&c->f310, &g->f6D4, accel * 0.016666668f, a, b, s->f2C * 0.00027777778f);
         } else {
             g->f78C -= 2;
         }
@@ -396,18 +398,18 @@ void func_L39_0052E8D8(u8 *a0) {
         }
         if ((((m->f1A0 & 0x80) && !(g->f710 & 8)) || ((g->f710 & 8) && 0.0f < c->f310)) && c->f300 == 0) {
             if (c->f310 <= 0.0f) {
-                func_L01_00445168(&c->f310, &g->f6D4, s->f14 * 0.016666668f, s->f3C, s->f40, s->f38 * 0.00027777778f);
+                game_spring(&c->f310, &g->f6D4, s->f14 * 0.016666668f, s->f3C, s->f40, s->f38 * 0.00027777778f);
             } else if ((m->f1A0 & 0x40) && !(g->f710 & 8)) {
-                func_L01_00445168(&c->f310, &g->f6D4, s->f0C * 0.6f * 0.016666668f, s->f30, s->f34, s->f2C * 0.00027777778f);
+                game_spring(&c->f310, &g->f6D4, s->f0C * 0.6f * 0.016666668f, s->f30, s->f34, s->f2C * 0.00027777778f);
             } else {
-                func_L01_00445168(&c->f310, &g->f6D4, 0.0f, s->f54, s->f58, s->f50 * 0.00027777778f);
+                game_spring(&c->f310, &g->f6D4, 0.0f, s->f54, s->f58, s->f50 * 0.00027777778f);
             }
         }
         if (!(m->f1A0 & 0xC0)) {
-            func_L01_00445168(&c->f310, &g->f6D4, 0.0f, s->f48, s->f4C, s->f44 * 0.00027777778f);
+            game_spring(&c->f310, &g->f6D4, 0.0f, s->f48, s->f4C, s->f44 * 0.00027777778f);
         }
     } else if (c->f300 == 0) {
-        func_L01_00445168(&c->f310, &g->f6D4, 0.0f, s->f54, s->f58, s->f50 * 0.00027777778f);
+        game_spring(&c->f310, &g->f6D4, 0.0f, s->f54, s->f58, s->f50 * 0.00027777778f);
     }
     if (c->f310 < 0.0f) {
         neg = 1;
@@ -428,7 +430,7 @@ void func_L39_0052E8D8(u8 *a0) {
     } else if (c->f300) {
         a = s->f74;
     } else {
-        tmp = func_L01_00442070(fabs_asm(vel.x));
+        tmp = quad_ease_out(fabs_asm(vel.x));
         if (g->f710 & 1) {
             g->f71C += 1;
             a = func_003BEB48(s->f70, s->f74, tmp);
@@ -501,13 +503,13 @@ void func_L39_0052E8D8(u8 *a0) {
                 o->fF8 = func_00389380(o->fF8, c->f288);
             } else {
                 tmp = c->f288;
-                func_L01_004455F0(&o->fF8, *yawp, &tmp, a, b, g->f6F8, 0);
+                angle_spring(&o->fF8, *yawp, &tmp, a, b, g->f6F8, 0);
                 if (tmp != 0.0f) {
                     c->f288 = tmp;
                 }
             }
         } else {
-            func_L01_004455F0(&o->fF8, *yawp, &c->f288, a, b, g->f6F8, 0);
+            angle_spring(&o->fF8, *yawp, &c->f288, a, b, g->f6F8, 0);
         }
     } else {
         c->f288 -= c->f288 * 0.016666668f;
@@ -543,7 +545,7 @@ void func_L39_0052E8D8(u8 *a0) {
         if (c->vel.z < s->f28 * -3.0f * 0.016666668f) {
             c->vel.z = s->f28 * -3.0f * 0.016666668f;
         }
-        func_L01_0040C188(&c->vel, &c->vel, spd);
+        clamp_vector_length(&c->vel, &c->vel, spd);
     }
     *(vu0_q *)&g->v620 = *(vu0_q *)&c->vel;
     g->f6A0 -= g->f6A0 * 0.058333337f;
@@ -562,47 +564,47 @@ void func_L39_0052E8D8(u8 *a0) {
     n = func_003CF790(&o->pos, 0, 4.0f, a0, 0);
     cnt = 0;
     for (i = 0; i < n; i++) {
-        if (func_L39_005B6970(D_L39_002638C0[i]) != 0) {
-            if (func_L01_0040C018(D_L39_002638C0[i] + 0x10, &o->pos) < 4.0f) {
+        if (moby_is_class_type_9_mp(coll_query_moby_list_us[i]) != 0) {
+            if (vec_distance_squared(coll_query_moby_list_us[i] + 0x10, &o->pos) < 4.0f) {
                 v80.x = func_00388960(o->fF8) * 0.2f;
                 v80.y = func_00388978(o->fF8) * 0.2f;
                 v80.z = 0.0f;
-                func_L01_00443938(D_L39_002638C0[i], a0, 0x10000, &o->pos, &v80, 1.0f);
+                damage_queue_add(coll_query_moby_list_us[i], a0, 0x10000, &o->pos, &v80, 1.0f);
             }
         } else {
-            r = func_L39_0061B038(D_L39_002638C0[i]);
+            r = moby_get_guber(coll_query_moby_list_us[i]);
             if (r != 0) {
-                id = *(s16 *)(D_L39_002638C0[i] + 0xAA);
+                id = *(s16 *)(coll_query_moby_list_us[i] + 0xAA);
                 k = r[3] & 0xF;
                 if (id == 0x107E || k == 0 || (k == 2 && id != 0x109F && id != 0x109D)) {
-                    *(s32 *)(D_L39_002638C0[i] + 0x98) = 0;
-                    list[cnt++] = D_L39_002638C0[i];
+                    *(s32 *)(coll_query_moby_list_us[i] + 0x98) = 0;
+                    list[cnt++] = coll_query_moby_list_us[i];
                 }
             }
         }
     }
     g->f714 = 0;
     g->f7AF = 0;
-    g->f7AF |= ((Probe_0052EE60)func_L39_0052DFC8)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f310), 0.2f, &out, 1.5f, 0, &outv[0]);
-    g->f7AF |= ((Probe_0052EE60)func_L39_0052DFC8)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f310), 0.2f, &out, 1.5f, 1, &outv[1]) << 1;
-    g->f7AF |= ((Probe_0052EE60)func_L39_0052DFC8)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f310), 0.2f, &out, 1.5f, 2, &outv[2]) << 2;
-    g->f7AF |= ((Probe_0052EE60)func_L39_0052DFC8)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f310), 0.2f, &out, 1.5f, 3, &outv[3]) << 3;
+    g->f7AF |= ((Probe_0052EE60)vehicle_type0_corner_collide)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f310), 0.2f, &out, 1.5f, 0, &outv[0]);
+    g->f7AF |= ((Probe_0052EE60)vehicle_type0_corner_collide)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f310), 0.2f, &out, 1.5f, 1, &outv[1]) << 1;
+    g->f7AF |= ((Probe_0052EE60)vehicle_type0_corner_collide)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f310), 0.2f, &out, 1.5f, 2, &outv[2]) << 2;
+    g->f7AF |= ((Probe_0052EE60)vehicle_type0_corner_collide)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f310), 0.2f, &out, 1.5f, 3, &outv[3]) << 3;
     vec_add_ab(&o->pos, &o->pos, &c->vel);
     for (j = 0; j < 4; j++) {
-        func_003888C8(&v0, &D_L39_0024AC90[j], o->mtx);
+        func_003888C8(&v0, &vehicle_type0_collision_corners_us[j], o->mtx);
         vec_add_ab(&v0, &v0, &o->pos);
         if (func_003CE740(&outv[j], &v0, 2, a0, 0) != 0) {
-            if (D_L39_0025F840.f18 == 0) {
+            if (coll_result_mp_us.f18 == 0) {
                 c->f308 = 0;
-                func_L39_00664930(c, 0xFFFFFFFF, 6, D_001A5E50.w16C);
+                vehicle_guber_event_new(c, 0xFFFFFFFF, 6, mp_network_state_us.w16C);
                 if (t != 0) {
                     if (!(c->f2F8 & 0x4000000)) {
                         (*(Fn_0052EE60 *)(t->vt + 0x34))(t, 0x76, 0, 0, 0);
                         t->f1A0A = 1;
                     }
-                    func_L39_00664E28(c, t, 0);
+                    vehicle_remove_driver_us(c, t, 0);
                     if (!(c->f2F8 & 0x4000000)) {
-                        func_L39_00625860(t, 1);
+                        hero_die_mp(t, 1);
                         t->f1A0A = 1;
                     }
                 }
@@ -612,9 +614,9 @@ void func_L39_0052E8D8(u8 *a0) {
                         (*(Fn_0052EE60 *)(u->vt + 0x34))(u, 0x76, 0, 0, 0);
                         u->f1A0A = 1;
                     }
-                    func_L39_00664B10(c, u, 0);
+                    vehicle_remove_gunner_us(c, u, 0);
                     if (!(c->f2F8 & 0x4000000)) {
-                        func_L39_00625860(u, 1);
+                        hero_die_mp(u, 1);
                         u->f1A0A = 1;
                     }
                 }
@@ -622,13 +624,13 @@ void func_L39_0052E8D8(u8 *a0) {
             break;
         }
     }
-    func_L39_0052D998((A_0052DF20 *)g);
+    vehicle_type0_suspension_us((A_0052DF20 *)g);
     for (i = 0; i < cnt; i++) {
         *(s32 *)(list[i] + 0x98) = *(s32 *)(*(u8 **)(list[i] + 0x24) + 0x10);
     }
     if (c->f300) {
         if (!neg) {
-            func_003886E8(&v0, &D_L39_002440A0, -0.0015f);
+            func_003886E8(&v0, &world_up_mp_us, -0.0015f);
             vec_add_ba(&g->v660[0], &g->v660[0], &v0);
             vec_add_ab(&g->v660[1], &g->v660[1], &v0);
         }
@@ -704,7 +706,7 @@ void func_L39_0052E8D8(u8 *a0) {
         *(vu0_q *)(c->u->f2524 + 0x10) = *(vu0_q *)&o->pos;
         *(vu0_q *)(c->u->f2524 + 0xF0) = *(vu0_q *)&o->fF0;
     }
-    func_L39_00667AC0(c, 50.0f);
+    vehicle_check_fallen(c, 50.0f);
     if (c->f2F8 & 4) {
         if (t != 0 && t->f1A14) {
             t->f2538 = o->pos.x;
@@ -725,7 +727,7 @@ void func_L39_0052E8D8(u8 *a0) {
         for (i = 0; i < 7; i++) {
             if (g->f7B4[i] != -1) {
 
-                ((E_0052EE60 *)((u8 *)D_L39_0024C05C + (g->f7B4[i] << 8)))->f98 = 0;
+                ((VehicleType0AttachedMoby *)((u8 *)mp_moby_instances_us + (g->f7B4[i] << 8)))->f98 = 0;
             }
         }
     }

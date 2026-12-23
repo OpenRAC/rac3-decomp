@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004AC618 (src/levels/shared/L01_004AC1C0.c): 126 -> 151 */
 /* localdecomp:start func_L01_004A8C28 */
@@ -9,7 +10,7 @@ typedef struct {
     u32 colors[4];
     u8 tag[0x20];
     long q0, q1, q2, q3;
-} Quad_4AC618_004AC618;
+} ShipShadowQuad;
 extern s32 D_L01_001D673C_004A8C28;
 extern s32 D_L01_001D6694_004A8C28;
 typedef struct { u8 pad[0x20]; s16 h20, h22; } T_16C580_4AC618_004AC618;
@@ -27,10 +28,10 @@ extern f32 func_003BE7F0(void *, s32, s32, f32);
 extern void func_003888C8(void *, void *, void *);
 extern void func_003CD830(void *, s32, s32);
 
-void func_L01_004A8C28(u8 *obj)
+void ship_shadow_draw(u8 *obj)
 {
     f32 pos[4];
-    Quad_4AC618_004AC618 quad;
+    ShipShadowQuad quad;
     f32 tmp[4];
     s32 alpha;
     f32 z;

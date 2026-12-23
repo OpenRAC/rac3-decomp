@@ -1,26 +1,34 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_05.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_05.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l05_001e2680.h"
+#include "names/levels/single/d_l05_001e2700.h"
+#include "names/variants/levels/shared/gameplay/soldier_bot_face_point.h"
 #include "vu0.h"
 
 typedef struct { u8 pad[0x3EC]; void *x3EC; u8 pad2[4]; s16 x3F4; } V_35EE8;
 typedef struct { u8 pad[0x68]; V_35EE8 *x68; } O_35EE8;
 
 /* localdecomp:start func_L05_00355DD8 */
-extern f32 func_0038D160(f32, f32);
-extern void func_L01_0045AA10(void *, f32);
-extern void func_L01_0045D218(void *, void *);
+extern f32 fast_atan2(f32, f32);
+extern void walker_step_in_place_yaw(void *, f32);
+extern void walker_frame_move_to(void *, void *);
 
 /* Keeps the bot where it stands while turning it towards the point; with pvars +0x3DA set it
    only holds its position through the walker. */
-void func_L05_00355DD8(u8 *moby, vu0_v4 *point) {
+void soldier_bot_face_point(u8 *moby, vu0_v4 *point) {
     vu0_v4 point_copy = *point;
     vu0_v4 offset;
     if (*(s16 *)(*(u8 **)(moby + 0x68) + 0x3DA) == 0) {
         f32 x = point_copy.x;
         f32 y = point_copy.y;
-        func_L01_0045AA10(moby, func_0038D160(x - *(f32 *)(moby + 0x10), y - *(f32 *)(moby + 0x14)));
+        walker_step_in_place_yaw(moby, fast_atan2(x - *(f32 *)(moby + 0x10), y - *(f32 *)(moby + 0x14)));
     } else {
         vec_sub_ab(&offset, &point_copy, moby + 0x10);
-        func_L01_0045D218(moby, moby + 0x10);
+        walker_frame_move_to(moby, moby + 0x10);
     }
 }
 /* localdecomp:end func_L05_00355DD8 */
@@ -28,73 +36,73 @@ void func_L05_00355DD8(u8 *moby, vu0_v4 *point) {
 /* localdecomp:start func_L05_00355E58 */
 typedef int u128_t __attribute__((mode(TI)));
 typedef union { u128_t q; f32 f[4]; } Vec4;
-extern f32 func_L05_00355D00(u8 *, Vec4 *);
-extern s32 func_L02_003E6F38(f32, f32, f32);
+extern f32 soldier_bot_distance_to_point(u8 *, Vec4 *);
+extern s32 float_within(f32, f32, f32);
 /* Returns 1 when the point is under 3 units away and about level with 1 unit above the moby
    (tolerance 1.5): probably melee range. */
-s32 func_L05_00355E58(u8 *moby, Vec4 *point) {
+s32 soldier_bot_point_in_close_range(u8 *moby, Vec4 *point) {
     s32 result = 0;
     Vec4 point_copy;
     point_copy = *point;
-    if (func_L05_00355D00(moby, &point_copy) < 3.0f) {
-        result = func_L02_003E6F38(*(f32 *)(moby + 24) + 1.0f, point->f[2], 1.5f) != 0;
+    if (soldier_bot_distance_to_point(moby, &point_copy) < 3.0f) {
+        result = float_within(*(f32 *)(moby + 24) + 1.0f, point->f[2], 1.5f) != 0;
     }
     return result;
 }
 /* localdecomp:end func_L05_00355E58 */
 
 /* localdecomp:start func_L05_00355EE8 */
-extern s32 func_L05_00355B30(u8 *a0);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_L05_0035AA68();
+extern s32 soldier_bot_is_flying(u8 *a0);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void soldier_bot_anim_blend();
 
 /* Starts the bot's moving animation: on torso only (sequence 5) when flying, otherwise on legs
    and torso, sequence 5 or 6 by pvars +0x3F4. */
-void func_L05_00355EE8(O_35EE8 *moby) {
+void soldier_bot_start_move_anim(O_35EE8 *moby) {
     V_35EE8 *pvars = moby->x68;
-    if (func_L05_00355B30((u8 *)moby) == 0) {
+    if (soldier_bot_is_flying((u8 *)moby) == 0) {
         if (pvars->x3F4 != 0) {
-            func_L05_0035AA68(moby, 5, 0, 8);
+            soldier_bot_anim_blend(moby, 5, 0, 8);
         } else {
-            func_L05_0035AA68(moby, 6, 0, 8);
+            soldier_bot_anim_blend(moby, 6, 0, 8);
         }
     } else {
-        func_003C3A10(pvars->x3EC, 5, 0, 8);
+        moby_anim_blend(pvars->x3EC, 5, 0, 8);
     }
 }
 /* localdecomp:end func_L05_00355EE8 */
 
 /* localdecomp:start func_L05_00355F60 */
-extern s32 func_L05_0035AC08(u8 *);
-extern s32 func_L05_0035ACD8(u8 *);
+extern s32 soldier_bot_has_line_of_fire(u8 *);
+extern s32 soldier_bot_no_ally_in_line_of_fire(u8 *);
 
 /* Returns whether the bot may fire: with pvars byte +0x5F set (infected) it needs a line of
    fire; otherwise it needs its group's firing turn (+0xBC zero) and no other Soldier Bot in the
    way. */
-s32 func_L05_00355F60(u8 *moby) {
+s32 soldier_bot_can_fire(u8 *moby) {
     s32 result;
     if ((*(u8 **)(moby + 104))[95] != 0) {
-        return func_L05_0035AC08(moby);
+        return soldier_bot_has_line_of_fire(moby);
     }
     result = 0;
     if (moby[188] == 0) {
-        result = func_L05_0035ACD8(moby) != 0;
+        result = soldier_bot_no_ally_in_line_of_fire(moby) != 0;
     }
     return result;
 }
 /* localdecomp:end func_L05_00355F60 */
 
 /* localdecomp:start func_L05_00355FB0 */
-extern s32 D_L05_001DFBD8;
-extern void *D_L05_0021DAE0[];
-extern void func_L01_00445BE0(s32, s32);
+extern s32 moby_group_total;
+extern void *moby_groups[];
+extern void alert_group_e81e0(s32, s32);
 /* Takes the firing turn for the moby's group: if the moby's byte +0xBC is 0, sets it to 1 on
    every group member and back to 0 on the moby itself. */
-void func_L05_00355FB0(u8 *moby) {
+void soldier_bot_claim_fire_turn(u8 *moby) {
     if (moby[188] == 0) {
         s32 group = moby[33];
-        if (group < D_L05_001DFBD8 && D_L05_0021DAE0[group] != 0) {
-            func_L01_00445BE0(group, 1);
+        if (group < moby_group_total && moby_groups[group] != 0) {
+            alert_group_e81e0(group, 1);
             moby[188] = 0;
         }
     }
@@ -102,31 +110,31 @@ void func_L05_00355FB0(u8 *moby) {
 /* localdecomp:end func_L05_00355FB0 */
 
 /* localdecomp:start func_L05_00356018 */
-extern void *D_L05_0021DAE0[];
-extern s32 D_L05_001DFBD8;
-extern void func_L01_00445BE0(s32, s32);
+extern void *moby_groups[];
+extern s32 moby_group_total;
+extern void alert_group_e81e0(s32, s32);
 /* Gives up the firing turn: if the moby holds it (byte +0xBC is 0), clears that byte on every
    member of its group. */
-void func_L05_00356018(u8 *moby) {
+void soldier_bot_release_fire_turn(u8 *moby) {
     if (moby[188] == 0) {
         u8 group = moby[33];
-        if (group < D_L05_001DFBD8 && ((s32 *)&D_L05_0021DAE0)[group] != 0) {
-            func_L01_00445BE0(group, 0);
+        if (group < moby_group_total && ((s32 *)&moby_groups)[group] != 0) {
+            alert_group_e81e0(group, 0);
         }
     }
 }
 /* localdecomp:end func_L05_00356018 */
 
 /* localdecomp:start func_L05_00356070 */
-extern f32 D_L05_001DF6CC;
+extern f32 frame_load;
 extern f32 D_L05_001DF6D0;
 
-/* Returns 1 when both floats D_L05_001DF6D0 and D_L05_001DF6CC are below the limit. */
-s32 func_L05_00356070(f32 limit) {
+/* Returns 1 when both floats D_L05_001DF6D0 and `frame_load` are below the limit. */
+s32 frame_load_below(f32 limit) {
     s32 result;
 
     result = 0;
-    if ((D_L05_001DF6D0 < limit) && (D_L05_001DF6CC < limit)) {
+    if ((D_L05_001DF6D0 < limit) && (frame_load < limit)) {
         result = 1;
     }
     return result;
@@ -150,93 +158,93 @@ u8 *func_L05_003560A8(s32 a0, s32 a1, s32 *a2) {
 /* localdecomp:start func_L05_003560C8 */
 typedef union Mo_60C8_ { u8 b[0x100]; s8 c[0x100]; s16 h[0x80]; u16 uh[0x80]; s32 i[0x40]; u32 u[0x40]; f32 f[0x40]; void *p[0x40]; union Pv_60C8_ *pv[0x40]; union Mo_60C8_ *mp[0x40]; u128_t q[0x10]; } Mo_60C8;
 typedef union Pv_60C8_ { u8 b[0x420]; s8 c[0x420]; s16 h[0x210]; u16 uh[0x210]; s32 i[0x108]; u32 u[0x108]; f32 f[0x108]; void *p[0x108]; Mo_60C8 *mp[0x108]; u128_t q[0x42]; } Pv_60C8;
-typedef struct { s32 n; s32 pad[3]; u128_t pt[1]; } Path_60C8;
-typedef struct { u8 x0[2]; s16 n; u8 x4[0xC]; s32 *list; u8 x14[0x1C]; } Area_60C8;
-typedef struct { u8 x0[0x30]; Area_60C8 a[1]; } Zones_60C8;
-typedef struct { u8 x0[0x30]; u128_t pos; u8 x40[0x40]; } Spot_60C8;
+typedef struct { s32 n; s32 pad[3]; u128_t pt[1]; } MapPath;
+typedef struct { u8 x0[2]; s16 n; u8 x4[0xC]; s32 *list; u8 x14[0x1C]; } MapArea;
+typedef struct { u8 x0[0x30]; MapArea a[1]; } Zones_60C8;
+typedef struct { u8 x0[0x30]; u128_t pos; u8 x40[0x40]; } MapCuboid;
 
-extern s32 D_L05_001DFBD8;
-extern void *D_L05_0021DAE0[];
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_L01_0045D218(void *, void *);
-extern s32 func_L05_00355B30(u8 *);
-extern f32 func_L05_00355D00(u8 *, Vec4 *);
-extern s32 func_L05_00355E58(u8 *, Vec4 *);
-extern s32 func_L05_00355F60(u8 *);
-extern void func_L05_00355FB0(u8 *);
-extern void func_L05_00356018(u8 *);
-extern void func_L05_0035AA68();
-extern s32 func_L05_0035ACD8(u8 *);
-extern void func_L05_00355EE8(O_35EE8 *);
-extern s32 func_L05_00359878(u8 *);
-extern void func_L01_004AA7E8(Mo_60C8 *, s32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern void func_L05_0035A568(u8 *, s32);
-extern void func_003C2880(u8 *);
-extern s32 func_L01_004561E0(Mo_60C8 *);
-extern s32 func_00382498(s32, s32);
-extern s32 func_0038CB00_003560C8(void *);
-extern s32 func_0038CAD0_003560C8(void *);
-extern s32 func_L01_0045D218_003560C8(void *, void *);
-extern s32 func_L05_00355DD8_003560C8(u8 *, vu0_v4 *);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_00409598(Mo_60C8 *, u8 *, u8 *, s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_L01_00454370(Mo_60C8 *, u8 *);
-extern s32 func_L01_004561B8(Mo_60C8 *);
-extern void func_L01_0045BD78(Mo_60C8 *, f32, f32, f32, f32);
-extern void func_L01_0045C150(Mo_60C8 *, Path_60C8 *, s32, s32);
-extern s32 func_L03_00449C30(Mo_60C8 *, s32);
-extern s32 func_L01_0045BDE8(Mo_60C8 *, s32);
-extern s32 func_L05_00454940(Mo_60C8 *, void *);
-extern void func_L05_00454970(Mo_60C8 *, void *);
-extern s32 func_00382468(s32);
-extern f32 *func_00382348(Mo_60C8 *);
-extern s32 func_L01_00445AD0(s32, s32, s32);
-extern s32 func_L01_0045C2A0(Mo_60C8 *, f32, f32, f32);
-extern f32 func_L01_004395E0(Mo_60C8 *);
-extern void func_L01_0045A9F0(Mo_60C8 *);
-extern f32 func_0038CF38(void *, void *);
-extern f32 func_0038CF00(void *, void *);
-extern s32 func_L01_0045A748(Mo_60C8 *, void *);
-extern void func_L01_0045A898(Mo_60C8 *, void *, f32);
-extern f32 func_0038DBA0(f32, f32);
-extern void func_L01_0045BD10(Mo_60C8 *, f32);
-extern f32 func_003824E0(f32, f32);
-extern void func_L01_00459188(Mo_60C8 *, Mo_60C8 *, u8 *);
-extern void func_L01_00458F78(Mo_60C8 *, u8 *, s32, s32);
-extern void func_L01_0045A7A8(Mo_60C8 *, u8 *, f32);
-extern s32 func_L05_0035AAC8();
-extern s32 func_L05_00355C70(Mo_60C8 *);
-extern s32 func_L05_00355C48(Mo_60C8 *);
+extern s32 moby_group_total;
+extern void *moby_groups[];
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void walker_frame_move_to(void *, void *);
+extern s32 soldier_bot_is_flying(u8 *);
+extern f32 soldier_bot_distance_to_point(u8 *, Vec4 *);
+extern s32 soldier_bot_point_in_close_range(u8 *, Vec4 *);
+extern s32 soldier_bot_can_fire(u8 *);
+extern void soldier_bot_claim_fire_turn(u8 *);
+extern void soldier_bot_release_fire_turn(u8 *);
+extern void soldier_bot_anim_blend();
+extern s32 soldier_bot_no_ally_in_line_of_fire(u8 *);
+extern void soldier_bot_start_move_anim(O_35EE8 *);
+extern s32 soldier_bot_update_common(u8 *);
+extern void moby_sounds_stop(Mo_60C8 *, s32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern void soldier_bot_destroy(u8 *, s32);
+extern void moby_remove(u8 *);
+extern s32 moby_substate_entered(Mo_60C8 *);
+extern s32 rand_int(s32, s32);
+extern s32 timer_tick_short_003560C8(void *);
+extern s32 timer_tick_003560C8(void *);
+extern s32 walker_frame_move_to_003560C8(void *, void *);
+extern s32 soldier_bot_face_point_003560C8(u8 *, vu0_v4 *);
+extern void moby_set_state(void *, s32, s32);
+extern void teleport_fade_start(Mo_60C8 *, u8 *, u8 *, s32, s32, s32, s32, s32, s32, s32);
+extern s32 enemy_knockback_update(Mo_60C8 *, u8 *);
+extern s32 moby_state_entered(Mo_60C8 *);
+extern void walker_set_params(Mo_60C8 *, f32, f32, f32, f32);
+extern void walker_set_path(Mo_60C8 *, MapPath *, s32, s32);
+extern s32 map_path_start_by_index(Mo_60C8 *, s32);
+extern s32 walker_follow_path_by_index(Mo_60C8 *, s32);
+extern s32 walker_turn_towards_point(Mo_60C8 *, void *);
+extern void walker_turn_towards_direction(Mo_60C8 *, void *);
+extern s32 rand_below(s32);
+extern f32 *moby_damage_record(Mo_60C8 *);
+extern s32 moby_group_count(s32, s32, s32);
+extern s32 walker_jump_step(Mo_60C8 *, f32, f32, f32);
+extern f32 moby_anim_frame_number(Mo_60C8 *);
+extern void walker_step_in_place(Mo_60C8 *);
+extern f32 vec_distance_xy(void *, void *);
+extern f32 vec_distance(void *, void *);
+extern s32 walker_step_facing_point(Mo_60C8 *, void *);
+extern void walker_step(Mo_60C8 *, void *, f32);
+extern f32 angle_between(f32, f32);
+extern void walker_turn_towards(Mo_60C8 *, f32);
+extern f32 rand_range(f32, f32);
+extern void nav_goal_set_moby(Mo_60C8 *, Mo_60C8 *, u8 *);
+extern void nav_goal_update(Mo_60C8 *, u8 *, s32, s32);
+extern void walker_step_weaving(Mo_60C8 *, u8 *, f32);
+extern s32 soldier_bot_target_ahead();
+extern s32 soldier_bot_path_clear_high(Mo_60C8 *);
+extern s32 soldier_bot_path_clear_low(Mo_60C8 *);
 extern s32 func_L05_00355AE8(void *);
-extern void func_L01_004591B8(Mo_60C8 *, Vec4 *, u8 *);
-extern f32 func_L01_0040E570(void *, void *);
-extern void func_L05_0035AEC8();
-extern f32 func_L05_00355C98(Mo_60C8 *, Vec4 *, Vec4 *);
-extern void func_L05_0035AD60(u8 *);
-extern s32 func_L05_00355BD8();
+extern void nav_goal_set_point(Mo_60C8 *, Vec4 *, u8 *);
+extern f32 dist2_xy(void *, void *);
+extern void soldier_bot_pick_move_mode();
+extern f32 soldier_bot_point_distance(Mo_60C8 *, Vec4 *, Vec4 *);
+extern void soldier_bot_fire(u8 *);
+extern s32 moby_is_point_in_front();
 extern s32 func_L05_00355B80(void *);
-extern s32 func_L01_003EBED0(Mo_60C8 *);
-extern f32 func_L05_00355D60(Mo_60C8 *, Mo_60C8 *);
-extern void func_003C2F58(s32, s32, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_L01_00446780(Mo_60C8 *, f32, Vec4 *, s32, f32, f32, s32, s32, s32);
-extern void func_L05_00358FF8();
-extern void func_L05_0035A880(u8 *);
+extern s32 camera_scripted_cond(Mo_60C8 *);
+extern f32 soldier_bot_distance_to_moby(Mo_60C8 *, Mo_60C8 *);
+extern void moby_point_position(s32, s32, void *);
+extern void vec_scale(void *, void *, f32);
+extern void ball_damage_pushed(Mo_60C8 *, f32, Vec4 *, s32, f32, f32, s32, s32, s32);
+extern void soldier_bot_torso_place();
+extern void soldier_bot_frame_end(u8 *);
 
-extern s32 D_L05_001D6694;
-extern s32 D_001D545C;
+extern s32 game_mode_current;
+extern s32 level_current;
 extern s32 D_L05_001DBBE0;
-extern s32 D_L05_001DF6C0;
-extern u8 *D_L05_001DFB9C;
-extern Path_60C8 *D_L05_0021ED80[];
-extern u8 *D_L05_001DF7CC;
-extern Spot_60C8 *D_L05_001DFC80;
+extern s32 frame_counter;
+extern u8 *moby_array;
+extern MapPath *map_path_table[];
+extern u8 *areas;
+extern MapCuboid *cuboids;
 
 /* Per-frame update of the Soldier Bot: its legs (this moby) and torso (pvars +0x3EC). Handles
    hiding and damage, alerting and shooting, the state machine that walks or flies it along paths
    and cuboids, then places the torso. */
-void func_L05_003560C8(Mo_60C8 *moby) {
+void soldier_bot_update(Mo_60C8 *moby) {
     Pv_60C8 *pvars;
     s32 anim_done;
     Vec4 sp10;
@@ -250,28 +258,28 @@ void func_L05_003560C8(Mo_60C8 *moby) {
     if ((pvars->i[0x3A0/4] != 0) && ((moby->b[0x34] ^ 1) & 1)) {
         moby->i[0x98/4] = 0;
         moby->uh[0x34/2] = (moby->uh[0x34/2] | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(moby, 1);
+        moby_sounds_stop(moby, 1);
         if ((pvars != 0) && (pvars->mp[0x3EC/4] != 0)) {
             pvars->mp[0x3EC/4]->uh[0x34/2] |= 0x41;
             pvars->mp[0x3EC/4]->uh[0x34/2] &= 0xEFFF;
             pvars->mp[0x3EC/4]->i[0x98/4] = 0;
-            func_L01_004AA7E8(pvars->mp[0x3EC/4], 1);
+            moby_sounds_stop(pvars->mp[0x3EC/4], 1);
             pvars->mp[0x3EC/4]->uh[0x34/2] |= 4;
             pvars->mp[0x3EC/4]->uh[0x34/2] |= 2;
         }
     }
-    if (func_L05_00359878(moby->b) != 0) {
+    if (soldier_bot_update_common(moby->b) != 0) {
         return;
     }
-    if (D_L05_001D6694 == 2) {
+    if (game_mode_current == 2) {
         if ((moby->b[0x34] ^ 1) & 1) {
             moby->i[0x98/4] = 0;
             moby->uh[0x34/2] = (moby->uh[0x34/2] | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(moby, 1);
+            moby_sounds_stop(moby, 1);
             pvars->mp[0x3EC/4]->uh[0x34/2] |= 0x41;
             pvars->mp[0x3EC/4]->uh[0x34/2] &= 0xEFFF;
             pvars->mp[0x3EC/4]->i[0x98/4] = 0;
-            func_L01_004AA7E8(pvars->mp[0x3EC/4], 1);
+            moby_sounds_stop(pvars->mp[0x3EC/4], 1);
             pvars->i[0x400/4] = 1;
         }
         return;
@@ -289,9 +297,9 @@ void func_L05_003560C8(Mo_60C8 *moby) {
         moby->uh[0x34/2] |= 0x100;
     }
     if (pvars->f[0x30/4] <= 0.0f) {
-        func_003A52A0(5, 0, moby);
-        func_L05_0035A568(moby->b, 0);
-        func_003C2880(moby->b);
+        moby_play_sound(5, 0, moby);
+        soldier_bot_destroy(moby->b, 0);
+        moby_remove(moby->b);
         return;
     }
     if ((moby->b[0x34] ^ 1) & 1) {
@@ -304,15 +312,15 @@ void func_L05_003560C8(Mo_60C8 *moby) {
     /* Sub-state: the alert and shooting posture, run alongside the state below. */
     switch (moby->b[0x95]) {
     case 0:
-        if ((func_L01_004561E0(moby) != 0) && (pvars->h[0x3D6/2] == 0)) {
+        if ((moby_substate_entered(moby) != 0) && (pvars->h[0x3D6/2] == 0)) {
             if (!((pvars->i[0x3A0/4] != 0) && (pvars->i[0x3C4/4] < 0))) {
-                pvars->h[0x3D6/2] = (func_00382498(0, 0x1E) * 5 + 2) / 6;
+                pvars->h[0x3D6/2] = (rand_int(0, 0x1E) * 5 + 2) / 6;
             }
-            if (D_001D545C != 0x11) {
+            if (level_current != 0x11) {
                 pvars->i[0x3C4/4] = 0;
             }
         }
-        if ((pvars->h[0x234/2] == 1) && (func_0038CB00_003560C8(pvars->b + 0x3D6) != 0)) {
+        if ((pvars->h[0x234/2] == 1) && (timer_tick_short_003560C8(pvars->b + 0x3D6) != 0)) {
             if (pvars->i[0x3A0/4] != 0) {
                 if (pvars->i[0x3C4/4] >= 0) {
                     moby->b[0x95] = 1;
@@ -328,61 +336,61 @@ void func_L05_003560C8(Mo_60C8 *moby) {
             }
             pvars->mp[0x3EC/4]->uh[0x34/2] &= 0xFFFD;
             pvars->mp[0x3EC/4]->uh[0x34/2] &= 0xFFFB;
-            func_L01_004450F0(moby, 0xA, 2);
+            moby_set_state(moby, 0xA, 2);
         }
         break;
     case 1:
         if (pvars->i[0x3A0/4] != 0) {
-            if (func_0038CAD0_003560C8(pvars->b + 0x3C4) != 0) {
-                func_L01_00409598(moby, moby->b + 0x10, moby->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
-                func_L01_00409598(pvars->mp[0x3EC/4], pvars->mp[0x3EC/4]->b + 0x10, pvars->mp[0x3EC/4]->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
+            if (timer_tick_003560C8(pvars->b + 0x3C4) != 0) {
+                teleport_fade_start(moby, moby->b + 0x10, moby->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
+                teleport_fade_start(pvars->mp[0x3EC/4], pvars->mp[0x3EC/4]->b + 0x10, pvars->mp[0x3EC/4]->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
                 pvars->i[0x3A0/4] = 0;
-                func_L01_004450F0(moby, 0xA, 2);
+                moby_set_state(moby, 0xA, 2);
             }
         } else if (pvars->h[0x234/2] == 1) {
-            func_L01_004450F0(moby, 0xA, 2);
-        } else if (func_0038CAD0_003560C8(pvars->b + 0x3D0) != 0) {
-            func_L01_004450F0(moby, 1, 0);
+            moby_set_state(moby, 0xA, 2);
+        } else if (timer_tick_003560C8(pvars->b + 0x3D0) != 0) {
+            moby_set_state(moby, 1, 0);
         }
         break;
     case 2:
-        if (func_L01_004561E0(moby) != 0) {
+        if (moby_substate_entered(moby) != 0) {
             pvars->mp[0x3EC/4]->uh[0x34/2] &= 0xFFFD;
             pvars->mp[0x3EC/4]->uh[0x34/2] &= 0xFFFB;
             pvars->mp[0x3EC/4]->uh[0x34/2] &= 0xFFFE;
             pvars->mp[0x3EC/4]->uh[0x34/2] &= 0xFFBF;
             moby->uh[0x34/2] &= 0xFFBA;
         } else if ((pvars->h[0x234/2] != 1) && (pvars->i[0x3E0/4] != 2)) {
-            func_L01_004450F0(moby, 1, 1);
-            func_L05_0035AA68(moby, 8, 0, 8);
-            pvars->i[0x3D0/4] = (func_00382498(0x244, 0x258) * 5 + 2) / 6;
-            func_L05_00356018(moby->b);
+            moby_set_state(moby, 1, 1);
+            soldier_bot_anim_blend(moby, 8, 0, 8);
+            pvars->i[0x3D0/4] = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+            soldier_bot_release_fire_turn(moby->b);
         }
         break;
     case 3:
-        if (func_L01_004561E0(moby) != 0) {
-            func_L05_00356018(moby->b);
+        if (moby_substate_entered(moby) != 0) {
+            soldier_bot_release_fire_turn(moby->b);
             if ((moby->b[0x42] == 0x10) || (moby->b[0x43] == 0x10)) {
                 moby->f[0x48/4] = 2.0f;
                 pvars->mp[0x3EC/4]->f[0x48/4] = 2.0f;
             }
-            func_003A52A0(7, 0, moby);
+            moby_play_sound(7, 0, moby);
         }
         {
-            s32 r = func_L01_00454370(moby, pvars->b + 0x160);
+            s32 r = enemy_knockback_update(moby, pvars->b + 0x160);
             if (pvars->f[0x30/4] <= 0.0f) {
-                func_L05_0035A568(moby->b, 0);
-                func_003A52A0(5, 0, moby);
-                func_003C2880(moby->b);
+                soldier_bot_destroy(moby->b, 0);
+                moby_play_sound(5, 0, moby);
+                moby_remove(moby->b);
                 return;
             }
             if (r & 2) {
                 moby->f[0x48/4] = 1.0f;
                 pvars->mp[0x3EC/4]->f[0x48/4] = 1.0f;
-                func_L01_004450F0(moby, 0xA, 2);
-                if ((func_L05_00355B30(moby->b) == 0) && (func_L05_00355E58(moby->b, (Vec4 *)(pvars->b + 0x220)) != 0)) {
-                    func_L01_004450F0(moby, 0x10, -1);
-                    func_L05_0035AA68(moby, 0xF, 3, 2);
+                moby_set_state(moby, 0xA, 2);
+                if ((soldier_bot_is_flying(moby->b) == 0) && (soldier_bot_point_in_close_range(moby->b, (Vec4 *)(pvars->b + 0x220)) != 0)) {
+                    moby_set_state(moby, 0x10, -1);
+                    soldier_bot_anim_blend(moby, 0xF, 3, 2);
                 }
             }
         }
@@ -394,15 +402,15 @@ void func_L05_003560C8(Mo_60C8 *moby) {
     /* Main state. */
     switch (moby->b[0x20]) {
     case 1:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             u8 a;
             u8 b;
             pvars->mp[0x3EC/4]->b[0x20] = 4;
-            func_L01_0045BD78(moby, 0.012f, 0.052f, 0.020943953f, 0.17453294f);
+            walker_set_params(moby, 0.012f, 0.052f, 0.020943953f, 0.17453294f);
             a = 0;
             b = 0;
             if ((pvars->i[0x390/4] != -1) && (moby->b[0x95] == 0)) {
-                Path_60C8 *p;
+                MapPath *p;
                 f32 d;
                 u8 c;
                 if (pvars->i[0x3FC/4] != 0) {
@@ -413,18 +421,18 @@ void func_L05_003560C8(Mo_60C8 *moby) {
                     a = 4;
                     b = 4;
                 }
-                p = D_L05_0021ED80[pvars->i[0x390/4]];
+                p = map_path_table[pvars->i[0x390/4]];
                 sp10.q = p->pt[0];
-                d = func_L05_00355D00(moby->b, &sp10);
+                d = soldier_bot_distance_to_point(moby->b, &sp10);
                 sp20.q = *(u128_t *)((u8 *)p + p->n * 16);
                 {
-                    s32 t = func_L05_00355D00(moby->b, &sp20) < d;
+                    s32 t = soldier_bot_distance_to_point(moby->b, &sp20) < d;
                     c = t;
                 }
                 if (c) {
-                    func_L01_0045C150(moby, p, 0, p->n - 1);
+                    walker_set_path(moby, p, 0, p->n - 1);
                 } else {
-                    func_L01_0045C150(moby, p, p->n - 1, 0);
+                    walker_set_path(moby, p, p->n - 1, 0);
                 }
             } else {
                 if (moby->b[0x95] != 0) {
@@ -456,67 +464,67 @@ void func_L05_003560C8(Mo_60C8 *moby) {
                 pvars->mp[0x3EC/4]->b[0x20] = 0;
             }
             if (moby->b[0x43] != a) {
-                func_003C3A10(moby, a, 0, 8);
+                moby_anim_blend(moby, a, 0, 8);
             }
             if (pvars->mp[0x3EC/4]->b[0x43] != b) {
-                func_003C3A10(pvars->mp[0x3EC/4], b, 0, 8);
+                moby_anim_blend(pvars->mp[0x3EC/4], b, 0, 8);
             }
         }
         if ((pvars->i[0x390/4] != -1) && (moby->b[0x95] == 0)) {
             s32 r;
             if (pvars->h[0x3DA/2] != 0) {
-                r = func_L03_00449C30(moby, pvars->i[0x390/4]);
+                r = map_path_start_by_index(moby, pvars->i[0x390/4]);
             } else {
-                r = func_L01_0045BDE8(moby, pvars->i[0x390/4]);
+                r = walker_follow_path_by_index(moby, pvars->i[0x390/4]);
             }
             if (r != 0) {
-                func_L01_004450F0(moby, 1, -1);
-            } else if (func_L05_00355B30(moby->b) != 0) {
-                func_L05_00454940(moby, &D_L05_0021ED80[pvars->i[0x390/4]]->pt[pvars->h[0x138/2]]);
+                moby_set_state(moby, 1, -1);
+            } else if (soldier_bot_is_flying(moby->b) != 0) {
+                walker_turn_towards_point(moby, &map_path_table[pvars->i[0x390/4]]->pt[pvars->h[0x138/2]]);
             }
-        } else if (func_00382468(0xFA) == 0) {
-            func_L01_004450F0(moby, 2, -1);
+        } else if (rand_below(0xFA) == 0) {
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             pvars->mp[0x3EC/4]->b[0x20] = 4;
-            if (func_L05_00355B30(moby->b) != 0) {
-                func_003C3A10(pvars->mp[0x3EC/4], 3, 0, 0xC);
+            if (soldier_bot_is_flying(moby->b) != 0) {
+                moby_anim_blend(pvars->mp[0x3EC/4], 3, 0, 0xC);
             } else if (moby->b[0x95] == 0) {
-                func_L05_0035AA68(moby, 1, 0, 8);
+                soldier_bot_anim_blend(moby, 1, 0, 8);
             } else {
-                func_L05_0035AA68(moby, 3, 0, 8);
+                soldier_bot_anim_blend(moby, 3, 0, 8);
             }
         }
         if (pvars->mp[0x3EC/4]->b[0x60] & 2) {
-            func_L01_004450F0(moby, moby->b[0x94], -1);
+            moby_set_state(moby, moby->b[0x94], -1);
         }
         break;
     case 3:
         if ((pvars->i[0x3A0/4] != 0) && ((moby->b[0x34] ^ 1) & 1)) {
             moby->i[0x98/4] = 0;
             moby->uh[0x34/2] = (moby->uh[0x34/2] | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(moby, 1);
+            moby_sounds_stop(moby, 1);
             pvars->mp[0x3EC/4]->uh[0x34/2] |= 0x41;
             pvars->mp[0x3EC/4]->uh[0x34/2] &= 0xEFFF;
             pvars->mp[0x3EC/4]->i[0x98/4] = 0;
-            func_L01_004AA7E8(pvars->mp[0x3EC/4], 1);
+            moby_sounds_stop(pvars->mp[0x3EC/4], 1);
             pvars->mp[0x3EC/4]->uh[0x34/2] |= 2;
             pvars->mp[0x3EC/4]->uh[0x34/2] |= 4;
         }
         pvars->mp[0x3EC/4]->b[0x20] = 0x10;
-        if (D_L05_001DF6C0 >= 3) {
-            Mo_60C8 *t = (Mo_60C8 *)(D_L05_001DFB9C + pvars->i[0x3A4/4] * 0x100);
-            f32 *hp = func_00382348(t);
+        if (frame_counter >= 3) {
+            Mo_60C8 *t = (Mo_60C8 *)(moby_array + pvars->i[0x3A4/4] * 0x100);
+            f32 *hp = moby_damage_record(t);
             if ((t == 0) || (t->b[0x20] == 0xFE) || (t->b[0x20] == 0xFD) || ((hp != 0) && (*hp <= 0.0f))) {
-                pvars->q[0x350/16] = ((Mo_60C8 *)(D_L05_001DFB9C + pvars->i[0x3A4/4] * 0x100))->q[1];
-                if (func_0038CAD0_003560C8(pvars->b + 0x3C4) != 0) {
+                pvars->q[0x350/16] = ((Mo_60C8 *)(moby_array + pvars->i[0x3A4/4] * 0x100))->q[1];
+                if (timer_tick_003560C8(pvars->b + 0x3C4) != 0) {
                     pvars->i[0x3A0/4] = 0;
                     pvars->i[0x3A4/4] = -1;
-                    func_L01_004450F0(moby, 1, 0);
-                    func_L01_00409598(moby, moby->b + 0x10, moby->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
-                    func_L01_00409598(pvars->mp[0x3EC/4], pvars->mp[0x3EC/4]->b + 0x10, pvars->mp[0x3EC/4]->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
+                    moby_set_state(moby, 1, 0);
+                    teleport_fade_start(moby, moby->b + 0x10, moby->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
+                    teleport_fade_start(pvars->mp[0x3EC/4], pvars->mp[0x3EC/4]->b + 0x10, pvars->mp[0x3EC/4]->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
                     pvars->mp[0x3EC/4]->uh[0x34/2] |= 2;
                     pvars->mp[0x3EC/4]->uh[0x34/2] |= 4;
                 }
@@ -525,12 +533,12 @@ void func_L05_003560C8(Mo_60C8 *moby) {
         break;
     case 4:
         pvars->mp[0x3EC/4]->b[0x20] = 0x10;
-        if ((D_L05_001DF6C0 >= 3) && (func_L01_00445AD0(pvars->i[0x3A8/4], -1, 1) == 0)) {
-            if (func_0038CAD0_003560C8(pvars->b + 0x3C4) != 0) {
+        if ((frame_counter >= 3) && (moby_group_count(pvars->i[0x3A8/4], -1, 1) == 0)) {
+            if (timer_tick_003560C8(pvars->b + 0x3C4) != 0) {
                 pvars->i[0x3A0/4] = 0;
-                func_L01_004450F0(moby, 1, 0);
-                func_L01_00409598(moby, moby->b + 0x10, moby->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
-                func_L01_00409598(pvars->mp[0x3EC/4], pvars->mp[0x3EC/4]->b + 0x10, pvars->mp[0x3EC/4]->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
+                moby_set_state(moby, 1, 0);
+                teleport_fade_start(moby, moby->b + 0x10, moby->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
+                teleport_fade_start(pvars->mp[0x3EC/4], pvars->mp[0x3EC/4]->b + 0x10, pvars->mp[0x3EC/4]->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
                 pvars->mp[0x3EC/4]->uh[0x34/2] |= 2;
                 pvars->mp[0x3EC/4]->uh[0x34/2] |= 4;
             }
@@ -538,18 +546,18 @@ void func_L05_003560C8(Mo_60C8 *moby) {
         break;
     case 5:
         pvars->mp[0x3EC/4]->b[0x20] = 0x10;
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             pvars->i[0x3E4/4] = 0;
         }
-        if (D_L05_001DF6C0 >= 3) {
+        if (frame_counter >= 3) {
             if (pvars->i[0x3E4/4] == 0) {
                 if (pvars->i[0x39C/4] > 0) {
                     pvars->i[0x3E4/4] = 1;
                     if (moby->b[0x21] != 0xFF) {
-                        s16 *q = ((s16 **)D_L05_0021DAE0)[moby->b[0x21]];
-                        while ((moby->b[0x21] != 0xFF) && (moby->b[0x21] <= D_L05_001DFBD8) && (q != 0)
-                               && ((q[-1] >= 0) || (q == ((s16 **)D_L05_0021DAE0)[moby->b[0x21]]))) {
-                            Mo_60C8 *e = (Mo_60C8 *)(D_L05_001DFB9C + ((*q & 0x7FFF) << 8));
+                        s16 *q = ((s16 **)moby_groups)[moby->b[0x21]];
+                        while ((moby->b[0x21] != 0xFF) && (moby->b[0x21] <= moby_group_total) && (q != 0)
+                               && ((q[-1] >= 0) || (q == ((s16 **)moby_groups)[moby->b[0x21]]))) {
+                            Mo_60C8 *e = (Mo_60C8 *)(moby_array + ((*q & 0x7FFF) << 8));
                             if (e == 0) {
                                 break;
                             }
@@ -564,11 +572,11 @@ void func_L05_003560C8(Mo_60C8 *moby) {
                     break;
                 }
             }
-            if (func_0038CAD0_003560C8(pvars->b + 0x3C4) != 0) {
+            if (timer_tick_003560C8(pvars->b + 0x3C4) != 0) {
                 pvars->i[0x3A0/4] = 0;
-                func_L01_004450F0(moby, 1, 0);
-                func_L01_00409598(moby, moby->b + 0x10, moby->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
-                func_L01_00409598(pvars->mp[0x3EC/4], pvars->mp[0x3EC/4]->b + 0x10, pvars->mp[0x3EC/4]->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
+                moby_set_state(moby, 1, 0);
+                teleport_fade_start(moby, moby->b + 0x10, moby->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
+                teleport_fade_start(pvars->mp[0x3EC/4], pvars->mp[0x3EC/4]->b + 0x10, pvars->mp[0x3EC/4]->b + 0xF0, 0, 2, 3, 0x25, 0x25, 0xFF8040, 0x8F1010);
                 pvars->mp[0x3EC/4]->uh[0x34/2] |= 2;
                 pvars->mp[0x3EC/4]->uh[0x34/2] |= 4;
             }
@@ -578,7 +586,7 @@ void func_L05_003560C8(Mo_60C8 *moby) {
         pvars->mp[0x3EC/4]->b[0x20] = 0x10;
         break;
     case 8:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             pvars->f[0x1B8/4] = 2.0f;
             pvars->f[0x1BC/4] = 2.0f;
         }
@@ -593,18 +601,18 @@ void func_L05_003560C8(Mo_60C8 *moby) {
         if (pvars->mp[0x3F0/4] != 0) {
             pvars->mp[0x3F0/4]->i[0x98/4] = 0;
         }
-        if ((func_L01_0045C2A0(moby, 1.0f, 5.0f, 11.0f) != 0) || (func_L01_004395E0(moby) > 20.0f)) {
+        if ((walker_jump_step(moby, 1.0f, 5.0f, 11.0f) != 0) || (moby_anim_frame_number(moby) > 20.0f)) {
             moby->f[0x48/4] = 1.0f;
             pvars->mp[0x3EC/4]->f[0x48/4] = 1.0f;
-            func_L01_0045A9F0(moby);
+            walker_step_in_place(moby);
             pvars->f[0x1BC/4] = 0.5f;
             pvars->f[0x1B8/4] = 0.2f;
             if (pvars->h[0x3BA/2] != 0) {
-                func_L01_004450F0(moby, 9, 5);
-                func_L05_0035AA68(moby, 4, 0, 8);
+                moby_set_state(moby, 9, 5);
+                soldier_bot_anim_blend(moby, 4, 0, 8);
             } else {
-                func_L01_004450F0(moby, 1, 0);
-                func_L05_0035AA68(moby, 0, 0, 8);
+                moby_set_state(moby, 1, 0);
+                soldier_bot_anim_blend(moby, 0, 0, 8);
             }
         } else if (pvars->mp[0x3EC/4] != 0) {
             pvars->mp[0x3EC/4]->f[0x48/4] = moby->f[0x48/4];
@@ -614,127 +622,127 @@ void func_L05_003560C8(Mo_60C8 *moby) {
         }
         break;
     case 9:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L01_0045BD78(moby, 0.012f, 0.052f, 0.020943953f, 0.17453294f);
+        if (moby_state_entered(moby) != 0) {
+            walker_set_params(moby, 0.012f, 0.052f, 0.020943953f, 0.17453294f);
         }
-        if (func_0038CF38(moby->b + 0x10, pvars->b + 0x360) > 0.5f) {
-            func_L01_0045A748(moby, pvars->b + 0x360);
+        if (vec_distance_xy(moby->b + 0x10, pvars->b + 0x360) > 0.5f) {
+            walker_step_facing_point(moby, pvars->b + 0x360);
         } else {
-            func_L01_0045A898(moby, pvars->b + 0x360, pvars->f[0x3B4/4]);
+            walker_step(moby, pvars->b + 0x360, pvars->f[0x3B4/4]);
         }
         if (pvars->h[0x234/2] == 1) {
-            func_L01_004450F0(moby, 0xA, 2);
-        } else if (func_0038CF38(moby->b + 0x10, pvars->b + 0x360) <= pvars->f[0xA4/4]) {
-            if (pvars->f[0xA0/4] < fabs_asm(func_0038DBA0(moby->f[0xF8/4], pvars->f[0x3B4/4]))) {
-                func_L01_0045BD10(moby, pvars->f[0x3B4/4]);
+            moby_set_state(moby, 0xA, 2);
+        } else if (vec_distance_xy(moby->b + 0x10, pvars->b + 0x360) <= pvars->f[0xA4/4]) {
+            if (pvars->f[0xA0/4] < fabs_asm(angle_between(moby->f[0xF8/4], pvars->f[0x3B4/4]))) {
+                walker_turn_towards(moby, pvars->f[0x3B4/4]);
             } else {
-                func_L01_0045BD78(moby, 0.012f, 0.15f, 0.020943953f, 0.17453294f);
-                func_L01_004450F0(moby, 1, 0);
-                func_L05_0035AA68(moby, 0, 0, 8);
+                walker_set_params(moby, 0.012f, 0.15f, 0.020943953f, 0.17453294f);
+                moby_set_state(moby, 1, 0);
+                soldier_bot_anim_blend(moby, 0, 0, 8);
             }
         }
         break;
     case 10:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             f32 a;
             moby->b[0xBE] &= 0xFE;
             if (pvars->h[0x3F4/2] != 0) {
-                func_L01_0045BD78(moby, 0.012f, 0.052f, 0.020943953f, 0.17453294f);
-            } else if (func_L05_00355B30(moby->b) != 0) {
-                func_L01_0045BD78(moby, 0.012f, 0.15f, 0.0069813174f, 0.17453294f);
+                walker_set_params(moby, 0.012f, 0.052f, 0.020943953f, 0.17453294f);
+            } else if (soldier_bot_is_flying(moby->b) != 0) {
+                walker_set_params(moby, 0.012f, 0.15f, 0.0069813174f, 0.17453294f);
             } else {
-                func_L01_0045BD78(moby, 0.012f, 0.15f, 0.020943953f, 0.17453294f);
+                walker_set_params(moby, 0.012f, 0.15f, 0.020943953f, 0.17453294f);
             }
             pvars->i[0x3E4/4] = 0;
-            a = func_003824E0(5.0f, 10.0f) * 0.017453292f;
-            if (func_00382468(2) != 0) {
+            a = rand_range(5.0f, 10.0f) * 0.017453292f;
+            if (rand_below(2) != 0) {
                 a = -a;
             }
             pvars->f[0x3E8/4] = a;
         }
-        /* Movement mode chosen by func_L05_0035AEC8. */
+        /* Movement mode chosen by `soldier_bot_pick_move_mode`. */
         switch (pvars->u[0x3E0/4]) {
         case 0:
             {
-                if (func_L01_004561B8(moby) != 0) {
+                if (moby_state_entered(moby) != 0) {
                     pvars->mp[0x3EC/4]->b[0x20] = 4;
-                    func_L05_00355EE8((O_35EE8 *)moby);
-                    func_L01_00459188(moby, pvars->mp[0x230/4], pvars->b + 0x250);
+                    soldier_bot_start_move_anim((O_35EE8 *)moby);
+                    nav_goal_set_moby(moby, pvars->mp[0x230/4], pvars->b + 0x250);
                 }
                 if (pvars->mp[0x230/4] != pvars->mp[0x2A0/4]) {
-                    func_L01_00459188(moby, pvars->mp[0x230/4], pvars->b + 0x250);
+                    nav_goal_set_moby(moby, pvars->mp[0x230/4], pvars->b + 0x250);
                 }
-                func_L01_00458F78(moby, pvars->b + 0x250, 0, 0);
-                func_L01_0045A7A8(moby, pvars->b + 0x250, pvars->f[0x3E8/4]);
-                if ((func_L05_0035AAC8(moby) != 0) && (moby->uh[0x96/2] >= 0x33)
-                    && ((moby->uh[0x96/2] >= 0x65) || (func_00382468(0x32) == 0)) && (func_L05_00355C70(moby) != 0)) {
-                    if (func_L05_0035ACD8(moby->b) != 0) {
-                        func_L01_004450F0(moby, 0xB, -1);
+                nav_goal_update(moby, pvars->b + 0x250, 0, 0);
+                walker_step_weaving(moby, pvars->b + 0x250, pvars->f[0x3E8/4]);
+                if ((soldier_bot_target_ahead(moby) != 0) && (moby->uh[0x96/2] >= 0x33)
+                    && ((moby->uh[0x96/2] >= 0x65) || (rand_below(0x32) == 0)) && (soldier_bot_path_clear_high(moby) != 0)) {
+                    if (soldier_bot_no_ally_in_line_of_fire(moby->b) != 0) {
+                        moby_set_state(moby, 0xB, -1);
                     }
                 }
             }
             break;
         case 1:
-            if (func_L01_004561B8(moby) != 0) {
+            if (moby_state_entered(moby) != 0) {
                 s16 s;
                 pvars->mp[0x3EC/4]->b[0x20] = 4;
                 s = pvars->h[0x3F4/2];
                 pvars->h[0x3F4/2] = 0;
-                func_L01_0045BD78(moby, 0.012f, 0.15f, 0.020943953f, 0.17453294f);
-                func_L05_00355EE8((O_35EE8 *)moby);
+                walker_set_params(moby, 0.012f, 0.15f, 0.020943953f, 0.17453294f);
+                soldier_bot_start_move_anim((O_35EE8 *)moby);
                 pvars->h[0x3F4/2] = s;
                 if (pvars->h[0x3DA/2] == 0) {
-                    func_L01_00459188(moby, pvars->mp[0x230/4], pvars->b + 0x250);
+                    nav_goal_set_moby(moby, pvars->mp[0x230/4], pvars->b + 0x250);
                 }
             }
             if (pvars->h[0x3DA/2] != 0) {
-                func_L01_0045D218(moby, pvars->mp[0x230/4]->b + 0x10);
+                walker_frame_move_to(moby, pvars->mp[0x230/4]->b + 0x10);
             } else {
                 u8 *r = pvars->b + 0x250;
                 if (pvars->mp[0x230/4] != pvars->mp[0x2A0/4]) {
-                    func_L01_00459188(moby, pvars->mp[0x230/4], r);
+                    nav_goal_set_moby(moby, pvars->mp[0x230/4], r);
                 }
-                func_L01_00458F78(moby, r, 0, 0);
-                func_L01_0045A7A8(moby, r, pvars->f[0x3E8/4]);
+                nav_goal_update(moby, r, 0, 0);
+                walker_step_weaving(moby, r, pvars->f[0x3E8/4]);
             }
             break;
         case 4:
             sp10.q = pvars->q[0x350/16];
-            if (func_L05_00355D00(moby->b, &sp10) < 0.75f) {
+            if (soldier_bot_distance_to_point(moby->b, &sp10) < 0.75f) {
                 pvars->mp[0x3EC/4]->b[0x20] = 1;
-                if ((func_L05_00355B30(moby->b) == 0) && (func_L05_00355C48(moby) == 0)) {
-                    func_L01_004450F0(moby, 0xD, -1);
+                if ((soldier_bot_is_flying(moby->b) == 0) && (soldier_bot_path_clear_low(moby) == 0)) {
+                    moby_set_state(moby, 0xD, -1);
                 } else {
-                    func_L01_004450F0(moby, 0xB, -1);
+                    moby_set_state(moby, 0xB, -1);
                 }
-                if (func_L05_00355B30(moby->b) == 0) {
+                if (soldier_bot_is_flying(moby->b) == 0) {
                     moby->i[0x48/4] = 0;
                 }
                 pvars->mp[0x3EC/4]->i[0x48/4] = 0;
                 pvars->i[0x3DC/4] = 0;
             } else {
                 s32 r;
-                if (func_L01_004561B8(moby) != 0) {
+                if (moby_state_entered(moby) != 0) {
                     pvars->mp[0x3EC/4]->b[0x20] = 4;
-                    func_L05_00355EE8((O_35EE8 *)moby);
+                    soldier_bot_start_move_anim((O_35EE8 *)moby);
                     if (pvars->h[0x3DA/2] == 0) {
                         sp20.q = pvars->q[0x350/16];
-                        func_L01_004591B8(moby, &sp20, pvars->b + 0x250);
+                        nav_goal_set_point(moby, &sp20, pvars->b + 0x250);
                     }
                 }
                 if (pvars->h[0x3DA/2] != 0) {
-                    r = func_L01_0045D218_003560C8(moby, pvars->b + 0x350);
+                    r = walker_frame_move_to_003560C8(moby, pvars->b + 0x350);
                 } else {
-                    func_L01_00458F78(moby, pvars->b + 0x250, 0, 0);
-                    r = func_L01_0045A748(moby, pvars->b + 0x250);
-                    if (func_L05_00355B30(moby->b) != 0) {
+                    nav_goal_update(moby, pvars->b + 0x250, 0, 0);
+                    r = walker_step_facing_point(moby, pvars->b + 0x250);
+                    if (soldier_bot_is_flying(moby->b) != 0) {
                         if (pvars->i[0x3E4/4] != 0) {
-                            func_L05_00454940(moby, pvars->b + 0x220);
-                        } else if (func_L01_0040E570(moby->b + 0x10, pvars->b + 0x350) < 25.0f) {
+                            walker_turn_towards_point(moby, pvars->b + 0x220);
+                        } else if (dist2_xy(moby->b + 0x10, pvars->b + 0x350) < 25.0f) {
                             vec_sub_ab(&sp20, pvars->b + 0x220, pvars->b + 0x350);
-                            func_L05_00454970(moby, &sp20);
+                            walker_turn_towards_direction(moby, &sp20);
                         } else {
-                            func_L05_00454940(moby, pvars->b + 0x350);
+                            walker_turn_towards_point(moby, pvars->b + 0x350);
                         }
                     }
                 }
@@ -749,62 +757,62 @@ void func_L05_003560C8(Mo_60C8 *moby) {
         case 3:
             {
                 s32 r;
-                if (func_L01_004561B8(moby) != 0) {
-                    Path_60C8 *p;
+                if (moby_state_entered(moby) != 0) {
+                    MapPath *p;
                     pvars->mp[0x3EC/4]->b[0x20] = 4;
-                    func_L05_00355EE8((O_35EE8 *)moby);
-                    p = D_L05_0021ED80[pvars->i[0x380/4]];
+                    soldier_bot_start_move_anim((O_35EE8 *)moby);
+                    p = map_path_table[pvars->i[0x380/4]];
                     if (pvars->h[0x3F6/2] != 0) {
                         f32 d;
                         u8 c;
                         sp10.q = p->pt[0];
-                        d = func_L05_00355D00(moby->b, &sp10);
+                        d = soldier_bot_distance_to_point(moby->b, &sp10);
                         sp20.q = *(u128_t *)((u8 *)p + p->n * 16);
                         {
-                            s32 t = func_L05_00355D00(moby->b, &sp20) < d;
+                            s32 t = soldier_bot_distance_to_point(moby->b, &sp20) < d;
                             c = t;
                         }
                         if (c) {
-                            func_L01_0045C150(moby, D_L05_0021ED80[pvars->i[0x380/4]], 0, p->n - 1);
+                            walker_set_path(moby, map_path_table[pvars->i[0x380/4]], 0, p->n - 1);
                         } else {
-                            func_L01_0045C150(moby, D_L05_0021ED80[pvars->i[0x380/4]], p->n - 1, 0);
+                            walker_set_path(moby, map_path_table[pvars->i[0x380/4]], p->n - 1, 0);
                         }
                         pvars->h[0x3F6/2] = 0;
                     }
                 }
                 if (pvars->h[0x3DA/2] != 0) {
-                    r = func_L03_00449C30(moby, pvars->i[0x380/4]);
+                    r = map_path_start_by_index(moby, pvars->i[0x380/4]);
                 } else {
-                    r = func_L01_0045BDE8(moby, pvars->i[0x380/4]);
+                    r = walker_follow_path_by_index(moby, pvars->i[0x380/4]);
                 }
-                if (func_L05_00355B30(moby->b) != 0) {
+                if (soldier_bot_is_flying(moby->b) != 0) {
                     u8 *pf = pvars->b + 0x70;
                     if (pvars->i[0x3E4/4] != 0) {
-                        func_L05_00454940(moby, pvars->b + 0x220);
-                    } else if (func_L01_0040E570(moby->b + 0x10, &D_L05_0021ED80[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8)]) < 25.0f) {
+                        walker_turn_towards_point(moby, pvars->b + 0x220);
+                    } else if (dist2_xy(moby->b + 0x10, &map_path_table[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8)]) < 25.0f) {
                         if (*(s16 *)(pf + 0xC8) > *(s16 *)(pf + 0xCA)) {
-                            vec_sub_ab(&sp10, &D_L05_0021ED80[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8) - 1], &D_L05_0021ED80[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8)]);
+                            vec_sub_ab(&sp10, &map_path_table[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8) - 1], &map_path_table[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8)]);
                         } else if (*(s16 *)(pf + 0xCA) > *(s16 *)(pf + 0xC8)) {
-                            vec_sub_ab(&sp10, &D_L05_0021ED80[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8) + 1], &D_L05_0021ED80[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8)]);
+                            vec_sub_ab(&sp10, &map_path_table[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8) + 1], &map_path_table[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8)]);
                         } else {
-                            vec_sub_ab(&sp10, pvars->b + 0x220, &D_L05_0021ED80[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8)]);
+                            vec_sub_ab(&sp10, pvars->b + 0x220, &map_path_table[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8)]);
                         }
-                        func_L05_00454970(moby, &sp10);
+                        walker_turn_towards_direction(moby, &sp10);
                     } else {
-                        func_L05_00454940(moby, &D_L05_0021ED80[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8)]);
+                        walker_turn_towards_point(moby, &map_path_table[pvars->i[0x380/4]]->pt[*(s16 *)(pf + 0xC8)]);
                     }
                 }
                 if (r != 0) {
                     pvars->i[0x3DC/4] = 0;
                     pvars->h[0x3F6/2] = 1;
-                    if (func_L05_00355C70(moby) != 0) {
-                        if ((func_L05_00355B30(moby->b) == 0) && (func_L05_00355C48(moby) == 0)) {
-                            func_L01_004450F0(moby, 0xD, -1);
+                    if (soldier_bot_path_clear_high(moby) != 0) {
+                        if ((soldier_bot_is_flying(moby->b) == 0) && (soldier_bot_path_clear_low(moby) == 0)) {
+                            moby_set_state(moby, 0xD, -1);
                         } else {
-                            func_L01_004450F0(moby, 0xB, -1);
+                            moby_set_state(moby, 0xB, -1);
                         }
                     } else {
-                        func_L01_004450F0(moby, 0xA, -1);
+                        moby_set_state(moby, 0xA, -1);
                     }
                 }
             }
@@ -812,56 +820,56 @@ void func_L05_003560C8(Mo_60C8 *moby) {
         case 2:
             {
                 s32 r;
-                if (func_L01_004561B8(moby) != 0) {
-                    Path_60C8 *p;
+                if (moby_state_entered(moby) != 0) {
+                    MapPath *p;
                     pvars->mp[0x3EC/4]->b[0x20] = 4;
-                    if ((pvars->i[0x3F8/4] != 0) && (func_L05_00355B30(moby->b) == 0) && (pvars->i[0x3FC/4] == 0)) {
-                        func_L01_004450F0(moby, 0x11, -1);
+                    if ((pvars->i[0x3F8/4] != 0) && (soldier_bot_is_flying(moby->b) == 0) && (pvars->i[0x3FC/4] == 0)) {
+                        moby_set_state(moby, 0x11, -1);
                     } else {
-                        func_L05_00355EE8((O_35EE8 *)moby);
+                        soldier_bot_start_move_anim((O_35EE8 *)moby);
                     }
-                    p = D_L05_0021ED80[pvars->i[0x384/4]];
-                    if (func_L05_00355B30(moby->b) != 0) {
-                        func_L01_0045BD78(moby, 0.012f, pvars->f[0x3BC/4] * 0.020000001f, 0.0069813174f, 0.17453294f);
+                    p = map_path_table[pvars->i[0x384/4]];
+                    if (soldier_bot_is_flying(moby->b) != 0) {
+                        walker_set_params(moby, 0.012f, pvars->f[0x3BC/4] * 0.020000001f, 0.0069813174f, 0.17453294f);
                     }
                     if (pvars->h[0x3F6/2] != 0) {
                         f32 d;
                         u8 c;
                         sp10.q = p->pt[0];
-                        d = func_L05_00355D00(moby->b, &sp10);
+                        d = soldier_bot_distance_to_point(moby->b, &sp10);
                         sp20.q = *(u128_t *)((u8 *)p + p->n * 16);
                         {
-                            s32 t = func_L05_00355D00(moby->b, &sp20) < d;
+                            s32 t = soldier_bot_distance_to_point(moby->b, &sp20) < d;
                             c = t;
                         }
                         if (c) {
-                            func_L01_0045C150(moby, D_L05_0021ED80[pvars->i[0x384/4]], 0, p->n - 1);
+                            walker_set_path(moby, map_path_table[pvars->i[0x384/4]], 0, p->n - 1);
                         } else {
-                            func_L01_0045C150(moby, D_L05_0021ED80[pvars->i[0x384/4]], p->n - 1, 0);
+                            walker_set_path(moby, map_path_table[pvars->i[0x384/4]], p->n - 1, 0);
                         }
                         pvars->h[0x3F6/2] = 0;
                     }
                 }
                 if (pvars->h[0x3DA/2] != 0) {
-                    r = func_L03_00449C30(moby, pvars->i[0x384/4]);
+                    r = map_path_start_by_index(moby, pvars->i[0x384/4]);
                 } else {
-                    r = func_L01_0045BDE8(moby, pvars->i[0x384/4]);
+                    r = walker_follow_path_by_index(moby, pvars->i[0x384/4]);
                 }
-                if (func_L05_00355B30(moby->b) != 0) {
+                if (soldier_bot_is_flying(moby->b) != 0) {
                     u8 *pf = pvars->b + 0x70;
                     if (pvars->i[0x3E4/4] != 0) {
-                        func_L05_00454940(moby, pvars->b + 0x220);
-                    } else if (func_L01_0040E570(moby->b + 0x10, &D_L05_0021ED80[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8)]) < 25.0f) {
+                        walker_turn_towards_point(moby, pvars->b + 0x220);
+                    } else if (dist2_xy(moby->b + 0x10, &map_path_table[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8)]) < 25.0f) {
                         if (*(s16 *)(pf + 0xC8) > *(s16 *)(pf + 0xCA)) {
-                            vec_sub_ab(&sp10, &D_L05_0021ED80[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8) - 1], &D_L05_0021ED80[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8)]);
+                            vec_sub_ab(&sp10, &map_path_table[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8) - 1], &map_path_table[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8)]);
                         } else if (*(s16 *)(pf + 0xCA) > *(s16 *)(pf + 0xC8)) {
-                            vec_sub_ab(&sp10, &D_L05_0021ED80[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8) + 1], &D_L05_0021ED80[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8)]);
+                            vec_sub_ab(&sp10, &map_path_table[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8) + 1], &map_path_table[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8)]);
                         } else {
-                            vec_sub_ab(&sp10, pvars->b + 0x220, &D_L05_0021ED80[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8)]);
+                            vec_sub_ab(&sp10, pvars->b + 0x220, &map_path_table[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8)]);
                         }
-                        func_L05_00454970(moby, &sp10);
+                        walker_turn_towards_direction(moby, &sp10);
                     } else {
-                        func_L05_00454940(moby, &D_L05_0021ED80[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8)]);
+                        walker_turn_towards_point(moby, &map_path_table[pvars->i[0x384/4]]->pt[*(s16 *)(pf + 0xC8)]);
                     }
                 }
                 if (r != 0) {
@@ -870,40 +878,40 @@ void func_L05_003560C8(Mo_60C8 *moby) {
                     if (pvars->h[0x40C/2] != 0) {
                         pvars->h[0x3F4/2] = 0;
                     }
-                    func_L05_0035AEC8(moby);
-                    func_L01_004450F0(moby, 0xA, 2);
+                    soldier_bot_pick_move_mode(moby);
+                    moby_set_state(moby, 0xA, 2);
                     if ((pvars->i[0x3F8/4] != 0) && (pvars->i[0x3FC/4] == 0)) {
-                        func_L01_004450F0(moby, 0x12, -1);
+                        moby_set_state(moby, 0x12, -1);
                     }
                 }
             }
             break;
         case 5:
-            if (func_L01_004561B8(moby) != 0) {
+            if (moby_state_entered(moby) != 0) {
                 pvars->mp[0x3EC/4]->b[0x20] = 4;
-                func_L05_00355EE8((O_35EE8 *)moby);
+                soldier_bot_start_move_anim((O_35EE8 *)moby);
                 if (pvars->i[0x38C/4] != -1) {
-                    if ((((Zones_60C8 *)D_L05_001DF7CC)->a[pvars->i[0x38C/4]].n != 0) && (pvars->h[0x3F6/2] != 0)) {
+                    if ((((Zones_60C8 *)areas)->a[pvars->i[0x38C/4]].n != 0) && (pvars->h[0x3F6/2] != 0)) {
                         s32 k;
                         pvars->h[0x3F6/2] = 0;
-                        *(u128_t *)(pvars->b + 0x350) = *(u128_t *)((u8 *)D_L05_001DFC80 + (**(s32 **)(D_L05_001DF7CC + pvars->i[0x38C/4] * 0x30 + 0x40) << 7) + 0x30);
-                        for (k = 0; k < ((Zones_60C8 *)D_L05_001DF7CC)->a[pvars->i[0x38C/4]].n; k++) {
-                            Spot_60C8 *s = &D_L05_001DFC80[(*(s32 **)(D_L05_001DF7CC + pvars->i[0x38C/4] * 0x30 + 0x40))[k]];
+                        *(u128_t *)(pvars->b + 0x350) = *(u128_t *)((u8 *)cuboids + (**(s32 **)(areas + pvars->i[0x38C/4] * 0x30 + 0x40) << 7) + 0x30);
+                        for (k = 0; k < ((Zones_60C8 *)areas)->a[pvars->i[0x38C/4]].n; k++) {
+                            MapCuboid *s = &cuboids[(*(s32 **)(areas + pvars->i[0x38C/4] * 0x30 + 0x40))[k]];
                             f32 d;
                             u8 c;
                             sp10.q = s->pos;
                             sp20.q = pvars->q[0x220/16];
-                            d = func_L05_00355C98(moby, &sp10, &sp20);
+                            d = soldier_bot_point_distance(moby, &sp10, &sp20);
                             sp30.q = pvars->q[0x350/16];
                             sp40.q = *(u128_t *)(pvars->b + 0x220);
                             {
-                                s32 r = (func_L05_00355C98(moby, &sp30, &sp40) < d)
-                                    || (sp50.q = pvars->q[0x350/16], func_L05_00355D00(moby->b, &sp50) < 2.0f);
+                                s32 r = (soldier_bot_point_distance(moby, &sp30, &sp40) < d)
+                                    || (sp50.q = pvars->q[0x350/16], soldier_bot_distance_to_point(moby->b, &sp50) < 2.0f);
                                 c = r;
                             }
                             if (c) {
                                 sp60.q = s->pos;
-                                if (func_L05_00355D00(moby->b, &sp60) > 2.0f) {
+                                if (soldier_bot_distance_to_point(moby->b, &sp60) > 2.0f) {
                                     pvars->q[0x350/16] = s->pos;
                                 }
                             }
@@ -911,53 +919,53 @@ void func_L05_003560C8(Mo_60C8 *moby) {
                     }
                 }
             }
-            if (func_L05_00355B30(moby->b) != 0) {
-                if (func_0038CF00(moby->b + 0x10, pvars->b + 0x350) < 1.0f) {
+            if (soldier_bot_is_flying(moby->b) != 0) {
+                if (vec_distance(moby->b + 0x10, pvars->b + 0x350) < 1.0f) {
                     pvars->i[0x3DC/4] = 0;
                     pvars->h[0x3F6/2] = 1;
-                    if (func_L05_00355C70(moby) != 0) {
-                        func_L01_004450F0(moby, 0xB, -1);
+                    if (soldier_bot_path_clear_high(moby) != 0) {
+                        moby_set_state(moby, 0xB, -1);
                     } else {
-                        func_L01_004450F0(moby, 0xA, -1);
+                        moby_set_state(moby, 0xA, -1);
                     }
                 } else {
-                    func_L01_0045A748(moby, pvars->b + 0x350);
-                    if (func_L05_00355B30(moby->b) != 0) {
+                    walker_step_facing_point(moby, pvars->b + 0x350);
+                    if (soldier_bot_is_flying(moby->b) != 0) {
                         if (pvars->i[0x3E4/4] != 0) {
-                            func_L05_00454940(moby, pvars->b + 0x220);
-                        } else if (func_L01_0040E570(moby->b + 0x10, pvars->b + 0x350) < 25.0f) {
+                            walker_turn_towards_point(moby, pvars->b + 0x220);
+                        } else if (dist2_xy(moby->b + 0x10, pvars->b + 0x350) < 25.0f) {
                             vec_sub_ab(&sp10, pvars->b + 0x220, pvars->b + 0x350);
-                            func_L05_00454970(moby, &sp10);
+                            walker_turn_towards_direction(moby, &sp10);
                         } else {
-                            func_L05_00454940(moby, pvars->b + 0x350);
+                            walker_turn_towards_point(moby, pvars->b + 0x350);
                         }
                     }
                 }
-            } else if (func_0038CF38(moby->b + 0x10, pvars->b + 0x350) < 1.0f) {
+            } else if (vec_distance_xy(moby->b + 0x10, pvars->b + 0x350) < 1.0f) {
                 pvars->i[0x3DC/4] = 0;
                 pvars->h[0x3F6/2] = 1;
-                if (func_L05_00355C70(moby) != 0) {
-                    if (func_L05_00355C48(moby) == 0) {
-                        func_L01_004450F0(moby, 0xD, -1);
+                if (soldier_bot_path_clear_high(moby) != 0) {
+                    if (soldier_bot_path_clear_low(moby) == 0) {
+                        moby_set_state(moby, 0xD, -1);
                     } else {
-                        func_L01_004450F0(moby, 0xB, -1);
+                        moby_set_state(moby, 0xB, -1);
                     }
                 } else {
-                    func_L01_004450F0(moby, 0xA, -1);
+                    moby_set_state(moby, 0xA, -1);
                 }
             } else if (pvars->h[0x3DA/2] != 0) {
-                func_L01_0045D218(moby, pvars->b + 0x350);
+                walker_frame_move_to(moby, pvars->b + 0x350);
             } else {
-                func_L01_0045A748(moby, pvars->b + 0x350);
+                walker_step_facing_point(moby, pvars->b + 0x350);
             }
             break;
         }
         if (pvars->i[0x394/4] != 0) {
-            if ((pvars->mp[0x3EC/4]->b[0x60] & 2) && (pvars->i[0x3E4/4] == 0) && (func_L05_0035AAC8(moby) != 0)) {
-                if ((func_L05_00355F60(moby->b) != 0) && (func_L05_00355C70(moby) != 0)) {
+            if ((pvars->mp[0x3EC/4]->b[0x60] & 2) && (pvars->i[0x3E4/4] == 0) && (soldier_bot_target_ahead(moby) != 0)) {
+                if ((soldier_bot_can_fire(moby->b) != 0) && (soldier_bot_path_clear_high(moby) != 0)) {
                     pvars->mp[0x3EC/4]->b[0x20] = 3;
-                    func_L05_00355FB0(moby->b);
-                    func_003C3A10(pvars->mp[0x3EC/4], 7, 0, 4);
+                    soldier_bot_claim_fire_turn(moby->b);
+                    moby_anim_blend(pvars->mp[0x3EC/4], 7, 0, 4);
                     pvars->mp[0x3EC/4]->f[0x48/4] = 2.0f;
                     pvars->i[0x3E4/4] = 1;
                     pvars->i[0x3DC/4] = 0;
@@ -965,10 +973,10 @@ void func_L05_003560C8(Mo_60C8 *moby) {
             } else if ((pvars->i[0x3E4/4] == 1) && (pvars->mp[0x3EC/4]->b[0x60] & 2)) {
                 {
                     pvars->mp[0x3EC/4]->b[0x20] = 3;
-                    func_003C3A10(pvars->mp[0x3EC/4], 8, 0, 0);
+                    moby_anim_blend(pvars->mp[0x3EC/4], 8, 0, 0);
                     pvars->mp[0x3EC/4]->f[0x48/4] = 2.0f;
                     pvars->i[0x3E4/4] = 2;
-                    func_L05_0035AD60(moby->b);
+                    soldier_bot_fire(moby->b);
                 }
             } else if ((pvars->i[0x3E4/4] == 2) && (pvars->mp[0x3EC/4]->b[0x60] & 2)) {
                 {
@@ -977,181 +985,181 @@ void func_L05_003560C8(Mo_60C8 *moby) {
                     if (pvars->i[0x3DC/4] >= 3) {
                         pvars->mp[0x3EC/4]->b[0x20] = 4;
                         pvars->i[0x3DC/4] = 0;
-                        if (func_L05_00355B30(moby->b) != 0) {
-                            func_003C3A10(pvars->mp[0x3EC/4], 2, 0, 0xC);
+                        if (soldier_bot_is_flying(moby->b) != 0) {
+                            moby_anim_blend(pvars->mp[0x3EC/4], 2, 0, 0xC);
                         } else if (pvars->h[0x3F4/2] != 0) {
-                            func_003C3A10(pvars->mp[0x3EC/4], 5, 0, 0xC);
+                            moby_anim_blend(pvars->mp[0x3EC/4], 5, 0, 0xC);
                         } else {
-                            func_003C3A10(pvars->mp[0x3EC/4], 6, 0, 0xC);
+                            moby_anim_blend(pvars->mp[0x3EC/4], 6, 0, 0xC);
                         }
                         pvars->mp[0x3EC/4]->f[0x48/4] = 1.0f;
                         pvars->i[0x3E4/4] = 3;
                     } else {
-                        func_L05_0035AD60(moby->b);
+                        soldier_bot_fire(moby->b);
                     }
                 }
             } else if ((pvars->i[0x3E4/4] == 3) && (pvars->mp[0x3EC/4]->b[0x60] & 2)) {
                 {
                     pvars->i[0x3E4/4] = 0;
-                    func_L05_00356018(moby->b);
+                    soldier_bot_release_fire_turn(moby->b);
                 }
             }
         }
-        if ((func_L05_00355B30(moby->b) == 0) && (func_L05_00355E58(moby->b, (Vec4 *)(pvars->b + 0x220)) != 0)) {
-            func_L01_004450F0(moby, 0x10, -1);
+        if ((soldier_bot_is_flying(moby->b) == 0) && (soldier_bot_point_in_close_range(moby->b, (Vec4 *)(pvars->b + 0x220)) != 0)) {
+            moby_set_state(moby, 0x10, -1);
         }
         break;
     case 11:
-        if (func_L01_004561B8(moby) != 0) {
-            if (func_L05_00355B30(moby->b) != 0) {
-                func_003C3A10(pvars->mp[0x3EC/4], 8, 0, 0x11);
+        if (moby_state_entered(moby) != 0) {
+            if (soldier_bot_is_flying(moby->b) != 0) {
+                moby_anim_blend(pvars->mp[0x3EC/4], 8, 0, 0x11);
             } else if ((pvars->mp[0x3EC/4]->b[0x42] != 8) && (pvars->mp[0x3EC/4]->b[0x42] != 0xC)
-                       && (func_L05_00355BD8(moby, pvars->b + 0x220) == 0)) {
+                       && (moby_is_point_in_front(moby, pvars->b + 0x220) == 0)) {
                 if (func_L05_00355AE8(moby) != 0) {
-                    func_L05_0035AA68(moby, 0xE, 0, 8);
-                } else if (func_L05_00355C48(moby) != 0) {
-                    func_L05_0035AA68(moby, 0xB, 0, 8);
+                    soldier_bot_anim_blend(moby, 0xE, 0, 8);
+                } else if (soldier_bot_path_clear_low(moby) != 0) {
+                    soldier_bot_anim_blend(moby, 0xB, 0, 8);
                 } else {
-                    func_L01_004450F0(moby, 0xD, -1);
+                    moby_set_state(moby, 0xD, -1);
                     break;
                 }
             } else {
-                if (((func_L05_00355D60(moby, pvars->mp[0x230/4]) < 8.0f) || (func_00382468(2) != 0)) && (func_L05_00355C48(moby) != 0)) {
+                if (((soldier_bot_distance_to_moby(moby, pvars->mp[0x230/4]) < 8.0f) || (rand_below(2) != 0)) && (soldier_bot_path_clear_low(moby) != 0)) {
                     if (func_L05_00355AE8(moby) == 0) {
-                        func_L05_0035AA68(moby, 0xB, 0, 8);
+                        soldier_bot_anim_blend(moby, 0xB, 0, 8);
                     } else {
                         if ((pvars->mp[0x3EC/4]->b[0x42] != 8) && (pvars->mp[0x3EC/4]->b[0x42] != 0xC)) {
-                            func_003C3A10(pvars->mp[0x3EC/4], 7, 0, 8);
+                            moby_anim_blend(pvars->mp[0x3EC/4], 7, 0, 8);
                         } else {
-                            func_003C3A10(pvars->mp[0x3EC/4], 0xC, 0, 8);
+                            moby_anim_blend(pvars->mp[0x3EC/4], 0xC, 0, 8);
                         }
-                        func_003C3A10(moby, 0xC, 0, 8);
+                        moby_anim_blend(moby, 0xC, 0, 8);
                     }
                 } else if (func_L05_00355AE8(moby) != 0) {
-                    func_L05_0035AA68(moby, 0xE, 0, 8);
+                    soldier_bot_anim_blend(moby, 0xE, 0, 8);
                 } else {
                     u8 c = pvars->mp[0x3EC/4]->b[0x42];
                     if (c != 8) {
-                        func_L05_0035AA68(moby, 7, 0, 8);
+                        soldier_bot_anim_blend(moby, 7, 0, 8);
                     } else {
-                        func_003C3A10(pvars->mp[0x3EC/4], 8, 0, 8);
+                        moby_anim_blend(pvars->mp[0x3EC/4], 8, 0, 8);
                         if (moby->b[0x42] != c) {
-                            func_003C3A10(moby, 7, 0, 8);
+                            moby_anim_blend(moby, 7, 0, 8);
                         } else {
-                            func_003C3A10(moby, 8, 0, 8);
+                            moby_anim_blend(moby, 8, 0, 8);
                         }
                     }
                 }
             }
         }
-        if (func_L05_00355B30(moby->b) != 0) {
-            func_L05_00454940(moby, pvars->b + 0x220);
+        if (soldier_bot_is_flying(moby->b) != 0) {
+            walker_turn_towards_point(moby, pvars->b + 0x220);
             pvars->mp[0x3EC/4]->b[0x20] = 2;
         }
         if (func_L05_00355B80(moby) != 0) {
             sp10.q = pvars->q[0x220/16];
-            func_L05_00355DD8_003560C8(moby->b, (vu0_v4 *)&sp10);
+            soldier_bot_face_point_003560C8(moby->b, (vu0_v4 *)&sp10);
             pvars->mp[0x3EC/4]->b[0x20] = 0;
         } else {
-            func_L01_003EBED0(moby);
+            camera_scripted_cond(moby);
             pvars->mp[0x3EC/4]->b[0x20] = 1;
         }
-        if (func_L05_00355B30(moby->b) != 0) {
+        if (soldier_bot_is_flying(moby->b) != 0) {
             anim_done = pvars->mp[0x3EC/4]->b[0x60] & 2;
         } else {
             anim_done = moby->b[0x60] & 2;
         }
         if (anim_done != 0) {
             if (func_L05_00355AE8(moby) != 0) {
-                func_L05_0035AA68(moby, 0xC, 0, 0);
+                soldier_bot_anim_blend(moby, 0xC, 0, 0);
             } else {
-                func_003C3A10(pvars->mp[0x3EC/4], 8, 0, 0);
-                if (func_L05_00355B30(moby->b) == 0) {
-                    func_003C3A10(moby, 8, 0, 0);
+                moby_anim_blend(pvars->mp[0x3EC/4], 8, 0, 0);
+                if (soldier_bot_is_flying(moby->b) == 0) {
+                    moby_anim_blend(moby, 8, 0, 0);
                 }
             }
-            func_L01_004450F0(moby, 0xC, -1);
+            moby_set_state(moby, 0xC, -1);
         }
         break;
     case 12:
         {
             pvars->mp[0x3EC/4]->b[0x20] = 3;
             pvars->i[0x3DC/4] = 0;
-            if (func_L05_00355B30(moby->b) != 0) {
-                func_L05_00454940(moby, pvars->b + 0x220);
+            if (soldier_bot_is_flying(moby->b) != 0) {
+                walker_turn_towards_point(moby, pvars->b + 0x220);
             }
-            if (func_L05_00355BD8(moby, pvars->b + 0x220) == 0) {
+            if (moby_is_point_in_front(moby, pvars->b + 0x220) == 0) {
                 sp10.q = pvars->q[0x220/16];
-                func_L05_00355DD8_003560C8(moby->b, (vu0_v4 *)&sp10);
+                soldier_bot_face_point_003560C8(moby->b, (vu0_v4 *)&sp10);
             } else {
-                func_L01_003EBED0(moby);
+                camera_scripted_cond(moby);
             }
-            if ((func_L05_00355B30(moby->b) == 0) && (func_L05_00355E58(moby->b, (Vec4 *)(pvars->b + 0x220)) != 0)) {
-                func_L01_004450F0(moby, 0x10, -1);
+            if ((soldier_bot_is_flying(moby->b) == 0) && (soldier_bot_point_in_close_range(moby->b, (Vec4 *)(pvars->b + 0x220)) != 0)) {
+                moby_set_state(moby, 0x10, -1);
                 break;
             }
-            if ((moby->uh[0x96/2] >= 0x3F) && (func_L05_00355F60(moby->b) != 0)) {
-                func_L01_004450F0(moby, 0xE, -1);
-                func_L05_00355FB0(moby->b);
+            if ((moby->uh[0x96/2] >= 0x3F) && (soldier_bot_can_fire(moby->b) != 0)) {
+                moby_set_state(moby, 0xE, -1);
+                soldier_bot_claim_fire_turn(moby->b);
                 break;
             }
-            if ((moby->uh[0x96/2] < 0xFB) && (func_L05_0035AAC8(moby) != 0)) {
+            if ((moby->uh[0x96/2] < 0xFB) && (soldier_bot_target_ahead(moby) != 0)) {
                 break;
             }
             if (pvars->i[0x3E0/4] == 4) {
                 sp10.q = pvars->q[0x350/16];
-                if (0.75f < func_L05_00355D00(moby->b, &sp10)) {
-                    func_L01_004450F0(moby, 0xA, -1);
+                if (0.75f < soldier_bot_distance_to_point(moby->b, &sp10)) {
+                    moby_set_state(moby, 0xA, -1);
                 } else {
-                    func_L01_004450F0(moby, 0xB, -1);
+                    moby_set_state(moby, 0xB, -1);
                 }
             } else {
-                func_L01_004450F0(moby, 0xA, -1);
+                moby_set_state(moby, 0xA, -1);
             }
             pvars->h[0x3D8/2] = 0;
-            func_L05_00356018(moby->b);
+            soldier_bot_release_fire_turn(moby->b);
         }
         break;
     case 13:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             pvars->mp[0x3EC/4]->b[0x20] = 4;
             if (func_L05_00355AE8(moby) == 0) {
                 pvars->i[0x3E4/4] = 0;
-                func_003C3A10(moby, 0xB, 0, 8);
-                func_003C3A10(pvars->mp[0x3EC/4], 2, 0, 8);
+                moby_anim_blend(moby, 0xB, 0, 8);
+                moby_anim_blend(pvars->mp[0x3EC/4], 2, 0, 8);
             } else {
                 pvars->i[0x3E4/4] = 1;
-                func_003C3A10(moby, 0xC, 0, 8);
-                func_003C3A10(pvars->mp[0x3EC/4], 2, 0, 8);
+                moby_anim_blend(moby, 0xC, 0, 8);
+                moby_anim_blend(pvars->mp[0x3EC/4], 2, 0, 8);
             }
         }
-        if ((func_L05_00355B80(moby) != 0) || (func_L05_00355BD8(moby, pvars->b + 0x220) == 0)) {
+        if ((func_L05_00355B80(moby) != 0) || (moby_is_point_in_front(moby, pvars->b + 0x220) == 0)) {
             sp10.q = pvars->q[0x220/16];
-            func_L05_00355DD8_003560C8(moby->b, (vu0_v4 *)&sp10);
+            soldier_bot_face_point_003560C8(moby->b, (vu0_v4 *)&sp10);
         } else {
-            func_L01_003EBED0(moby);
+            camera_scripted_cond(moby);
         }
         if ((pvars->i[0x3E4/4] == 0) && (moby->b[0x60] & 2)) {
             pvars->i[0x3E4/4] = 1;
-            func_003C3A10(moby, 0xC, 0, 8);
-            func_003C3A10(pvars->mp[0x3EC/4], 2, 0, 8);
+            moby_anim_blend(moby, 0xC, 0, 8);
+            moby_anim_blend(pvars->mp[0x3EC/4], 2, 0, 8);
         } else if ((pvars->i[0x3E4/4] == 1) && (moby->uh[0x96/2] >= 0x65)) {
-            if ((pvars->b[0x5F] != 0) || ((moby->b[0xBC] == 0) && (func_L05_0035ACD8(moby->b) != 0))) {
-                func_L05_00355FB0(moby->b);
-                if ((func_L05_00355C48(moby) != 0)
-                    && ((func_0038CF38(moby->b + 0x10, pvars->mp[0x230/4]->b + 0x10) < 8.0f) || (func_00382468(3) == 0))) {
-                    func_003C3A10(moby, 0xC, 0, 8);
-                    func_003C3A10(pvars->mp[0x3EC/4], 7, 0, 8);
+            if ((pvars->b[0x5F] != 0) || ((moby->b[0xBC] == 0) && (soldier_bot_no_ally_in_line_of_fire(moby->b) != 0))) {
+                soldier_bot_claim_fire_turn(moby->b);
+                if ((soldier_bot_path_clear_low(moby) != 0)
+                    && ((vec_distance_xy(moby->b + 0x10, pvars->mp[0x230/4]->b + 0x10) < 8.0f) || (rand_below(3) == 0))) {
+                    moby_anim_blend(moby, 0xC, 0, 8);
+                    moby_anim_blend(pvars->mp[0x3EC/4], 7, 0, 8);
                     pvars->i[0x3E4/4] = 3;
                 } else {
-                    func_003C3A10(moby, 0xE, 0, 8);
-                    func_003C3A10(pvars->mp[0x3EC/4], 7, 0, 8);
+                    moby_anim_blend(moby, 0xE, 0, 8);
+                    moby_anim_blend(pvars->mp[0x3EC/4], 7, 0, 8);
                     pvars->i[0x3E4/4] = 3;
                 }
             }
         } else if ((pvars->i[0x3E4/4] == 2) && (moby->b[0x60] & 2)) {
             {
-                func_L05_0035AA68(moby, 8, 0, 8);
+                soldier_bot_anim_blend(moby, 8, 0, 8);
                 pvars->i[0x3E4/4] = 3;
                 moby->f[0x48/4] = 1.0f;
                 pvars->mp[0x3EC/4]->f[0x48/4] = 1.0f;
@@ -1159,153 +1167,153 @@ void func_L05_003560C8(Mo_60C8 *moby) {
         } else if (pvars->i[0x3E4/4] == 3) {
             if ((moby->b[0x60] & 2) || (pvars->mp[0x3EC/4]->b[0x60] & 2)) {
                 if (func_L05_00355AE8(moby) != 0) {
-                    func_L05_0035AA68(moby, 0xC, 0, 0);
+                    soldier_bot_anim_blend(moby, 0xC, 0, 0);
                 } else {
-                    func_L05_0035AA68(moby, 8, 0, 8);
+                    soldier_bot_anim_blend(moby, 8, 0, 8);
                 }
-                func_L01_004450F0(moby, 0xC, -1);
+                moby_set_state(moby, 0xC, -1);
             }
         }
         break;
     case 14:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             pvars->i[0x3DC/4]++;
-            func_L05_0035AD60(moby->b);
-            if (func_L05_00355B30(moby->b) == 0) {
+            soldier_bot_fire(moby->b);
+            if (soldier_bot_is_flying(moby->b) == 0) {
                 if (func_L05_00355AE8(moby) != 0) {
                     if (moby->b[0x43] != 0xD) {
-                        func_003C3A10(moby, 0xD, 0, 0);
+                        moby_anim_blend(moby, 0xD, 0, 0);
                     }
                 } else if (moby->b[0x43] != 9) {
-                    func_003C3A10(moby, 9, 0, 0);
+                    moby_anim_blend(moby, 9, 0, 0);
                 }
             }
             pvars->mp[0x3EC/4]->f[0x48/4] = 12.0f;
             moby->f[0x48/4] = 12.0f;
             if (pvars->i[0x3DC/4] == 5) {
-                func_003C3A10(pvars->mp[0x3EC/4], 9, 0, 0);
+                moby_anim_blend(pvars->mp[0x3EC/4], 9, 0, 0);
                 pvars->mp[0x3EC/4]->f[0x48/4] = moby->f[0x48/4] = 1.0f;
             }
         }
-        if (func_L05_00355B30(moby->b) != 0) {
-            func_L05_00454940(moby, pvars->b + 0x220);
+        if (soldier_bot_is_flying(moby->b) != 0) {
+            walker_turn_towards_point(moby, pvars->b + 0x220);
             pvars->mp[0x3EC/4]->b[0x20] = 0;
         } else {
-            func_L01_003EBED0(moby);
+            camera_scripted_cond(moby);
         }
-        if (func_L05_00355B30(moby->b) != 0) {
+        if (soldier_bot_is_flying(moby->b) != 0) {
             anim_done = pvars->mp[0x3EC/4]->b[0x60] & 2;
         } else {
             anim_done = moby->b[0x60] & 2;
         }
         if (anim_done != 0) {
             if (pvars->i[0x3DC/4] < 5) {
-                func_L01_004450F0(moby, 0xE, -1);
+                moby_set_state(moby, 0xE, -1);
                 break;
             }
-            func_L05_00356018(moby->b);
+            soldier_bot_release_fire_turn(moby->b);
             pvars->i[0x3DC/4] = 0;
             pvars->h[0x3D8/2] = 0;
             if (pvars->i[0x3E0/4] == 4) {
-                if (func_L05_00355B30(moby->b) != 0) {
-                    func_L01_004450F0(moby, 0xC, -1);
-                    func_003C3A10(pvars->mp[0x3EC/4], 8, 0, 2);
+                if (soldier_bot_is_flying(moby->b) != 0) {
+                    moby_set_state(moby, 0xC, -1);
+                    moby_anim_blend(pvars->mp[0x3EC/4], 8, 0, 2);
                 } else if (func_L05_00355AE8(moby) != 0) {
-                    func_L01_004450F0(moby, 0xC, -1);
-                    func_L05_0035AA68(moby, 0xC, 0, 2);
+                    moby_set_state(moby, 0xC, -1);
+                    soldier_bot_anim_blend(moby, 0xC, 0, 2);
                     break;
                 } else {
-                    func_L05_0035AA68(moby, 8, 0, 2);
-                    if (func_L05_00355C48(moby) == 0) {
-                        func_L01_004450F0(moby, 0xD, -1);
+                    soldier_bot_anim_blend(moby, 8, 0, 2);
+                    if (soldier_bot_path_clear_low(moby) == 0) {
+                        moby_set_state(moby, 0xD, -1);
                     } else {
-                        func_L01_004450F0(moby, 0xC, -1);
+                        moby_set_state(moby, 0xC, -1);
                     }
                     break;
                 }
-            } else if (func_L05_00355B30(moby->b) != 0) {
-                func_003C3A10(pvars->mp[0x3EC/4], 2, 0, 0x11);
+            } else if (soldier_bot_is_flying(moby->b) != 0) {
+                moby_anim_blend(pvars->mp[0x3EC/4], 2, 0, 0x11);
             } else if (func_L05_00355AE8(moby) != 0) {
-                func_L05_0035AA68(moby, 0xE, 0, 0);
+                soldier_bot_anim_blend(moby, 0xE, 0, 0);
             } else {
-                func_L05_0035AA68(moby, 0xA, 0, 0);
+                soldier_bot_anim_blend(moby, 0xA, 0, 0);
             }
-            func_L01_004450F0(moby, 0xF, -1);
+            moby_set_state(moby, 0xF, -1);
         }
         break;
     case 15:
-        if (func_L05_00355B30(moby->b) != 0) {
-            func_L05_00454940(moby, pvars->b + 0x220);
+        if (soldier_bot_is_flying(moby->b) != 0) {
+            walker_turn_towards_point(moby, pvars->b + 0x220);
             pvars->mp[0x3EC/4]->b[0x20] = 0;
         } else if (func_L05_00355B80(moby) != 0) {
             sp10.q = pvars->q[0x220/16];
-            func_L05_00355DD8_003560C8(moby->b, (vu0_v4 *)&sp10);
+            soldier_bot_face_point_003560C8(moby->b, (vu0_v4 *)&sp10);
         } else {
-            func_L01_003EBED0(moby);
+            camera_scripted_cond(moby);
         }
         if (pvars->mp[0x3EC/4]->b[0x60] & 2) {
-            func_L01_004450F0(moby, 0xA, 2);
-            if (func_L05_00355B30(moby->b) == 0) {
+            moby_set_state(moby, 0xA, 2);
+            if (soldier_bot_is_flying(moby->b) == 0) {
                 moby->i[0x48/4] = 0;
             }
             pvars->mp[0x3EC/4]->i[0x48/4] = 0;
         }
         break;
     case 16:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             pvars->mp[0x3EC/4]->b[0x20] = 0;
-            func_L01_0045BD78(moby, 0.012f, 0.15f, 0.020943953f, 0.17453294f);
-            func_L01_00459188(moby, pvars->mp[0x230/4], pvars->b + 0x250);
+            walker_set_params(moby, 0.012f, 0.15f, 0.020943953f, 0.17453294f);
+            nav_goal_set_moby(moby, pvars->mp[0x230/4], pvars->b + 0x250);
             pvars->i[0x3E4/4] = 2;
             if ((moby->b[0x42] != 0xF) && (moby->b[0x43] != 0xF)) {
-                func_L05_0035AA68(moby, 0xF, 0, 2);
+                soldier_bot_anim_blend(moby, 0xF, 0, 2);
             }
             moby->f[0x48/4] = 2.0f;
             pvars->mp[0x3EC/4]->f[0x48/4] = 2.0f;
         }
         if (pvars->i[0x3E4/4] == 0) {
             sp10.q = pvars->q[0x220/16];
-            func_L05_00355DD8_003560C8(moby->b, (vu0_v4 *)&sp10);
+            soldier_bot_face_point_003560C8(moby->b, (vu0_v4 *)&sp10);
             if (moby->b[0x60] & 2) {
                 sp10.q = pvars->q[0x220/16];
-                if (func_L05_00355D00(moby->b, &sp10) <= 2.5f) {
+                if (soldier_bot_distance_to_point(moby->b, &sp10) <= 2.5f) {
                     pvars->i[0x3E4/4] = 2;
-                    func_L05_0035AA68(moby, 0xF, 0, 0);
+                    soldier_bot_anim_blend(moby, 0xF, 0, 0);
                     moby->f[0x48/4] = 2.0f;
                     pvars->mp[0x3EC/4]->f[0x48/4] = 2.0f;
                 } else {
                     pvars->i[0x3E4/4] = 1;
-                    func_L05_0035AA68(moby, 6, 0, 0);
+                    soldier_bot_anim_blend(moby, 6, 0, 0);
                 }
             }
         } else if (pvars->i[0x3E4/4] == 1) {
             if (pvars->h[0x3DA/2] != 0) {
-                func_L01_0045D218(moby, pvars->mp[0x230/4]->b + 0x10);
+                walker_frame_move_to(moby, pvars->mp[0x230/4]->b + 0x10);
             } else {
                 u8 *r = pvars->b + 0x250;
                 if (pvars->mp[0x230/4] != pvars->mp[0x2A0/4]) {
-                    func_L01_00459188(moby, pvars->mp[0x230/4], r);
+                    nav_goal_set_moby(moby, pvars->mp[0x230/4], r);
                 }
-                func_L01_00458F78(moby, r, 0, 0);
-                func_L01_0045A748(moby, r);
+                nav_goal_update(moby, r, 0, 0);
+                walker_step_facing_point(moby, r);
             }
             sp10.q = pvars->q[0x220/16];
-            if (func_L05_00355D00(moby->b, &sp10) <= 2.5f) {
+            if (soldier_bot_distance_to_point(moby->b, &sp10) <= 2.5f) {
                 pvars->i[0x3E4/4] = 2;
-                func_L05_0035AA68(moby, 0xF, 0, 0);
+                soldier_bot_anim_blend(moby, 0xF, 0, 0);
                 moby->f[0x48/4] = 2.0f;
                 pvars->mp[0x3EC/4]->f[0x48/4] = 2.0f;
             }
         } else if (pvars->i[0x3E4/4] == 2) {
-            f32 a = func_L01_004395E0(moby);
+            f32 a = moby_anim_frame_number(moby);
             sp10.q = pvars->q[0x220/16];
-            func_L05_00355DD8_003560C8(moby->b, (vu0_v4 *)&sp10);
+            soldier_bot_face_point_003560C8(moby->b, (vu0_v4 *)&sp10);
             if ((a > 15.0f) && (a < 20.0f)) {
-                func_003C2F58((s32)pvars->mp[0x3EC/4], 0, &sp20);
-                func_003C2F58((s32)pvars->mp[0x3EC/4], 1, &sp10);
+                moby_point_position((s32)pvars->mp[0x3EC/4], 0, &sp20);
+                moby_point_position((s32)pvars->mp[0x3EC/4], 1, &sp10);
                 vec_add_ab(&sp30, &sp10, &sp20);
-                func_0038CE20(&sp30, &sp30, 0.5f);
-                func_L01_00446780(moby, 1.3f, &sp30, (pvars->b[0x5F] != 0) ? 0x10001 : 1, (f32)pvars->b[0x45], 1.5f, 0, 1, 0);
+                vec_scale(&sp30, &sp30, 0.5f);
+                ball_damage_pushed(moby, 1.3f, &sp30, (pvars->b[0x5F] != 0) ? 0x10001 : 1, (f32)pvars->b[0x45], 1.5f, 0, 1, 0);
             }
             if (pvars->mp[0x3EC/4]->b[0x60] & 2) {
                 if (moby->b[0x94] == 0xE) {
@@ -1313,53 +1321,53 @@ void func_L05_003560C8(Mo_60C8 *moby) {
                 } else if (moby->b[0x94] == 0xC) {
                     moby->b[0x94] = 0xB;
                 }
-                func_L01_004450F0(moby, moby->b[0x94], -1);
+                moby_set_state(moby, moby->b[0x94], -1);
             }
         }
         break;
     case 17:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             pvars->mp[0x3EC/4]->b[0x20] = 4;
-            func_003C3A10(moby, 0x12, 0, 8);
-            func_003C3A10(pvars->mp[0x3EC/4], 2, 0, 8);
+            moby_anim_blend(moby, 0x12, 0, 8);
+            moby_anim_blend(pvars->mp[0x3EC/4], 2, 0, 8);
             pvars->i[0xA8/4] |= 0x414;
         }
-        func_L01_003EBED0(moby);
+        camera_scripted_cond(moby);
         if (moby->b[0x60] & 2) {
-            func_003C3A10(moby, 0x13, 0, 8);
-            func_L01_004450F0(moby, moby->b[0x94], -1);
+            moby_anim_blend(moby, 0x13, 0, 8);
+            moby_set_state(moby, moby->b[0x94], -1);
         }
         break;
     case 18:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             pvars->mp[0x3EC/4]->b[0x20] = 4;
-            func_003C3A10(pvars->mp[0x3EC/4], 2, 0, 8);
+            moby_anim_blend(pvars->mp[0x3EC/4], 2, 0, 8);
             pvars->i[0xA8/4] &= ~0x414;
         }
-        func_L01_0045A9F0(moby);
+        walker_step_in_place(moby);
         if ((moby->b[0x42] != 0x14) && (moby->b[0x43] != 0x14)) {
             if ((moby->f[0x18/4] - pvars->f[0x100/4]) < 0.05f) {
-                func_003C3A10(moby, 0x14, 0, 8);
+                moby_anim_blend(moby, 0x14, 0, 8);
             }
         } else if (moby->b[0x60] & 2) {
-            func_L01_004450F0(moby, moby->b[0x94], -1);
+            moby_set_state(moby, moby->b[0x94], -1);
             moby->i[0x48/4] = 0;
             pvars->mp[0x3EC/4]->i[0x48/4] = 0;
         }
         break;
     }
-    if ((func_L05_00355B30(moby->b) != 0) && (pvars != 0) && (pvars->mp[0x3EC/4] != 0)) {
+    if ((soldier_bot_is_flying(moby->b) != 0) && (pvars != 0) && (pvars->mp[0x3EC/4] != 0)) {
         pvars->mp[0x3EC/4]->b[0x20] &= 0xFE;
     }
-    func_L05_00358FF8(moby);
-    func_L05_0035A880(moby->b);
+    soldier_bot_torso_place(moby);
+    soldier_bot_frame_end(moby->b);
 }
 /* localdecomp:end func_L05_003560C8 */
 
 /* localdecomp:start func_L05_00358FF8 */
 typedef struct {
     vu0_v4 v00, v10, v20, v30, v40, v50, v60, v70;
-} C_00358FF8;
+} SoldierBotJointMatrices;
 
 typedef struct {
     u8 p0[0x10];
@@ -1370,7 +1378,7 @@ typedef struct {
     vu0_v4 vD0;
     vu0_v4 vE0;
     vu0_v4 vF0;
-} Q_00358FF8;
+} SoldierBotTorso;
 
 typedef struct {
     u8 p0;
@@ -1381,18 +1389,18 @@ typedef struct {
     f32 f2C;
     u8 p30[0xC];
     f32 f3C;
-} R_00358FF8;
+} SoldierBotJointLayer;
 
 typedef struct {
     u8 p0[0x220];
     vu0_v4 v220;
     u8 p230[0x1BC];
-    Q_00358FF8 *q;
+    SoldierBotTorso *q;
     u8 p3F0[0x18];
     s16 h408;
     s16 h40A;
     u8 p40C[4];
-    R_00358FF8 r;
+    SoldierBotJointLayer r;
 } P_00358FF8;
 
 typedef struct {
@@ -1411,13 +1419,13 @@ typedef struct {
     vu0_v4 vF0;
 } M_00358FF8;
 
-extern f32 D_L05_001DD60C;
-extern f32 D_L05_001DD610;
-extern f32 D_L05_001DD614;
-extern f32 D_L05_001DD618;
-extern f32 D_L05_001DD61C;
-extern f32 D_L05_001DD620;
-extern f32 D_L05_001DD624;
+extern f32 soldier_bot_aim_pivot_height;
+extern f32 soldier_bot_aim_pivot_height_anims_11_13;
+extern f32 soldier_bot_aim_pitch_limit;
+extern f32 soldier_bot_aim_min_forward;
+extern f32 soldier_bot_torso_aim_turn_step;
+extern f32 soldier_bot_torso_rest_turn_step;
+extern f32 soldier_bot_torso_up_follow_step;
 __asm__(".extern D_L05_001DD60C, 4");
 __asm__(".extern D_L05_001DD610, 4");
 __asm__(".extern D_L05_001DD614, 4");
@@ -1426,34 +1434,34 @@ __asm__(".extern D_L05_001DD61C, 4");
 __asm__(".extern D_L05_001DD620, 4");
 __asm__(".extern D_L05_001DD624, 4");
 
-extern void func_0038D308(void *, void *);
-extern void func_003CA4A0(void *, s32, void *, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038D570(void *, void *);
-extern void func_0038D640(void *, void *, void *);
-extern f32 func_L01_0040E4C0(void *);
-extern s32 func_L02_003E6F38(f32, f32, f32);
-extern f32 func_0038CE68(void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
+extern void mat3_from_euler_vu0(void *, void *);
+extern void moby_pose_chain(void *, s32, void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern void mat4_from_mat3(void *, void *);
+extern void mat4_multiply(void *, void *, void *);
+extern f32 lensq_cc2e8(void *);
+extern s32 float_within(f32, f32, f32);
+extern f32 vec3_dot(void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
 extern s32 func_L05_00355B80(void *);
 extern s32 func_L05_00355AE8(void *);
-extern void func_L01_0040EE50(void *, void *);
-extern void func_0038D000(void *, void *, void *);
-extern f32 func_0038D160(f32, f32);
-extern void func_L01_0043A430(void *, s32, void *);
-extern f32 func_L01_00448728(f32 *, f32, f32 *, f32, f32, f32, s32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038D098(f32);
+extern void matrix_invert_rotation(void *, void *);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern f32 fast_atan2(f32, f32);
+extern void joint_layer_hook(void *, s32, void *);
+extern f32 angle_spring(f32 *, f32, f32 *, f32, f32, f32, s32);
+extern f32 fast_sin(f32);
+extern f32 fast_cos(f32);
 
 /* Puts the Soldier Bot's torso on a joint of its legs with damped following, turns it towards
    the target or straight ahead within limits, and pitches the aiming joint layer. */
-void func_L05_00358FF8(M_00358FF8 *moby) {
+void soldier_bot_torso_place(M_00358FF8 *moby) {
     P_00358FF8 *pvars;
-    Q_00358FF8 *torso;
-    R_00358FF8 *aim_layer;
+    SoldierBotTorso *torso;
+    SoldierBotJointLayer *aim_layer;
     s16 *yaw_state;
-    C_00358FF8 joint_matrix;
+    SoldierBotJointMatrices joint_matrix;
     vu0_v4 up, forward, vA0, vB0, vC0, vD0, vE0;
     s32 loc;
     f32 fa, fb;
@@ -1464,7 +1472,7 @@ void func_L05_00358FF8(M_00358FF8 *moby) {
     torso = pvars->q;
     yaw_state = &pvars->h40A;
     if (!(moby->h34 & 0x100)) {
-        func_0038D308(&moby->vC0, &moby->vF0);
+        mat3_from_euler_vu0(&moby->vC0, &moby->vF0);
     }
     if (torso->flags & 8) {
         qzero(&torso->vF0);
@@ -1473,11 +1481,11 @@ void func_L05_00358FF8(M_00358FF8 *moby) {
         pvars->h408 = 0;
     }
     loc = 0;
-    func_003CA4A0(moby, 1, &loc, &joint_matrix);
-    func_0038CE20(&joint_matrix.v30, &joint_matrix.v30, moby->f2C * 0.0009765625f);
-    func_0038D570(&joint_matrix.v40, &moby->vC0);
+    moby_pose_chain(moby, 1, &loc, &joint_matrix);
+    vec_scale(&joint_matrix.v30, &joint_matrix.v30, moby->f2C * 0.0009765625f);
+    mat4_from_mat3(&joint_matrix.v40, &moby->vC0);
     joint_matrix.v70 = moby->pos;
-    func_0038D640(&joint_matrix, &joint_matrix.v40, &joint_matrix);
+    mat4_multiply(&joint_matrix, &joint_matrix.v40, &joint_matrix);
     torso->pos = joint_matrix.v30;
     if (torso->flags & 0x10) {
         return;
@@ -1487,15 +1495,15 @@ void func_L05_00358FF8(M_00358FF8 *moby) {
         if (pvars->h408 != 1) {
             vA0 = torso->vE0;
             vec_sub_ab(&vB0, &up, &vA0);
-            lenA = func_L01_0040E4C0(&vB0);
-            f20 = (((D_L05_001DD624 * 5.0f + 2.0f) / 6.0f) * ((D_L05_001DD624 * 5.0f + 2.0f) / 6.0f));
-            if (func_L02_003E6F38(0.0f, lenA, f20)) {
+            lenA = lensq_cc2e8(&vB0);
+            f20 = (((soldier_bot_torso_up_follow_step * 5.0f + 2.0f) / 6.0f) * ((soldier_bot_torso_up_follow_step * 5.0f + 2.0f) / 6.0f));
+            if (float_within(0.0f, lenA, f20)) {
                 pvars->h408 = 1;
             } else {
                 pvars->h408 = 0;
-                func_0038CE20(&vB0, &vB0, sqrt_asm(f20 / lenA));
+                vec_scale(&vB0, &vB0, sqrt_asm(f20 / lenA));
                 vec_add_ab(&up, &vB0, &vA0);
-                func_0038CF68(&up, &up, 1.0f);
+                vec_set_length(&up, &up, 1.0f);
             }
         }
     } else {
@@ -1503,60 +1511,60 @@ void func_L05_00358FF8(M_00358FF8 *moby) {
         if (pvars->h408 != 2) {
             vA0 = torso->vE0;
             vec_sub_ab(&vB0, &up, &vA0);
-            lenB = func_L01_0040E4C0(&vB0);
-            f20 = (((D_L05_001DD624 * 5.0f + 2.0f) / 6.0f) * ((D_L05_001DD624 * 5.0f + 2.0f) / 6.0f));
-            if (func_L02_003E6F38(0.0f, lenB, f20)) {
+            lenB = lensq_cc2e8(&vB0);
+            f20 = (((soldier_bot_torso_up_follow_step * 5.0f + 2.0f) / 6.0f) * ((soldier_bot_torso_up_follow_step * 5.0f + 2.0f) / 6.0f));
+            if (float_within(0.0f, lenB, f20)) {
                 pvars->h408 = 2;
             } else {
                 pvars->h408 = 0;
-                func_0038CE20(&vB0, &vB0, sqrt_asm(f20 / lenB));
+                vec_scale(&vB0, &vB0, sqrt_asm(f20 / lenB));
                 vec_add_ab(&up, &vB0, &vA0);
-                func_0038CF68(&up, &up, 1.0f);
+                vec_set_length(&up, &up, 1.0f);
             }
         }
     }
     *(vu0_q *)&torso->vE0 = *(vu0_q *)&up;
-    f21 = (((D_L05_001DD61C * 5.0f + 2.0f) / 6.0f) * ((D_L05_001DD61C * 5.0f + 2.0f) / 6.0f));
+    f21 = (((soldier_bot_torso_aim_turn_step * 5.0f + 2.0f) / 6.0f) * ((soldier_bot_torso_aim_turn_step * 5.0f + 2.0f) / 6.0f));
     if (func_L05_00355B80(torso)) {
         f21 = f21 * 4.0f;
     }
     if (torso->flags & 1) {
         vec_sub_ba(&forward, &pvars->v220, &torso->pos);
         f23 = 0.0f;
-        dot = func_0038CE68(&up, &forward);
-        func_0038CE20(&vA0, &up, dot);
+        dot = vec3_dot(&up, &forward);
+        vec_scale(&vA0, &up, dot);
         vec_sub_ba(&forward, &forward, &vA0);
         vB0 = joint_matrix.v40;
-        dot = func_0038CE68(&up, &vB0);
-        func_0038CE20(&vA0, &up, dot);
+        dot = vec3_dot(&up, &vB0);
+        vec_scale(&vA0, &up, dot);
         vec_sub_ab(&vB0, &vB0, &vA0);
-        f20 = func_0038CE68(&vB0, &forward);
+        f20 = vec3_dot(&vB0, &forward);
         if (f20 < f23) {
-            dot = func_L01_0040E4C0(&vB0);
-            func_0038CE20(&vA0, &vB0, f20 / dot);
+            dot = lensq_cc2e8(&vB0);
+            vec_scale(&vA0, &vB0, f20 / dot);
             vec_sub_ab(&forward, &forward, &vA0);
         }
         f22 = 1.0f;
-        func_0038CF68(&forward, &forward, f22);
+        vec_set_length(&forward, &forward, f22);
         vC0 = torso->vC0;
-        dot = func_0038CE68(&forward, &vC0);
+        dot = vec3_dot(&forward, &vC0);
         if (dot < 0.96f) {
             *yaw_state = 0;
         }
         if (*yaw_state != 2) {
-            dot = func_0038CE68(&up, &vC0);
-            func_0038CE20(&vA0, &up, dot);
+            dot = vec3_dot(&up, &vC0);
+            vec_scale(&vA0, &up, dot);
             vec_sub_ba(&vC0, &vC0, &vA0);
-            func_0038CF68(&vC0, &vC0, f22);
+            vec_set_length(&vC0, &vC0, f22);
             vec_sub_ab(&vD0, &forward, &vC0);
-            f20 = func_L01_0040E4C0(&vD0);
-            if (func_L02_003E6F38(f23, f20, f21)) {
+            f20 = lensq_cc2e8(&vD0);
+            if (float_within(f23, f20, f21)) {
                 *yaw_state = 2;
             } else {
                 *yaw_state = 0;
-                func_0038CE20(&vD0, &vD0, sqrt_asm(f21 / f20));
+                vec_scale(&vD0, &vD0, sqrt_asm(f21 / f20));
                 vec_add_ab(&forward, &vD0, &vC0);
-                func_0038CF68(&forward, &forward, f22);
+                vec_set_length(&forward, &forward, f22);
             }
         }
     } else {
@@ -1566,70 +1574,70 @@ void func_L05_00358FF8(M_00358FF8 *moby) {
             forward = joint_matrix.v40;
         }
         f22 = 1.0f;
-        dot = func_0038CE68(&up, &forward);
-        func_0038CE20(&vA0, &up, dot);
+        dot = vec3_dot(&up, &forward);
+        vec_scale(&vA0, &up, dot);
         vec_sub_ab(&forward, &forward, &vA0);
-        func_0038CF68(&forward, &forward, f22);
+        vec_set_length(&forward, &forward, f22);
         if (*yaw_state != 1) {
             vB0 = torso->vC0;
-            dot = func_0038CE68(&up, &vB0);
-            func_0038CE20(&vA0, &up, dot);
+            dot = vec3_dot(&up, &vB0);
+            vec_scale(&vA0, &up, dot);
             vec_sub_ba(&vB0, &vB0, &vA0);
-            func_0038CF68(&vB0, &vB0, f22);
+            vec_set_length(&vB0, &vB0, f22);
             vec_sub_ab(&vC0, &forward, &vB0);
-            len = func_L01_0040E4C0(&vC0);
-            f20 = (((D_L05_001DD620 * 5.0f + 2.0f) / 6.0f) * ((D_L05_001DD620 * 5.0f + 2.0f) / 6.0f));
-            if (func_L02_003E6F38(0.0f, len, f20)) {
+            len = lensq_cc2e8(&vC0);
+            f20 = (((soldier_bot_torso_rest_turn_step * 5.0f + 2.0f) / 6.0f) * ((soldier_bot_torso_rest_turn_step * 5.0f + 2.0f) / 6.0f));
+            if (float_within(0.0f, len, f20)) {
                 *yaw_state = 1;
             } else {
                 *yaw_state = 0;
-                func_0038CE20(&vC0, &vC0, sqrt_asm(f20 / len));
+                vec_scale(&vC0, &vC0, sqrt_asm(f20 / len));
                 vec_add_ab(&forward, &vC0, &vB0);
-                func_0038CF68(&forward, &forward, f22);
+                vec_set_length(&forward, &forward, f22);
             }
         }
     }
     torso->vC0 = forward;
     pc = &torso->vC0;
-    func_0038CE90(&torso->vD0, &forward, &up);
+    vec3_cross(&torso->vD0, &forward, &up);
     aim_layer = &pvars->r;
     f21 = 0.0f;
     if (torso->flags & 2) {
-        func_L01_0040EE50(&vA0, pc);
-        f20 = D_L05_001DD60C;
+        matrix_invert_rotation(&vA0, pc);
+        f20 = soldier_bot_aim_pivot_height;
         if (func_L05_00355AE8(moby)) {
-            f20 = D_L05_001DD610;
+            f20 = soldier_bot_aim_pivot_height_anims_11_13;
         }
-        func_0038CE20(&vD0, &moby->vE0, f20);
+        vec_scale(&vD0, &moby->vE0, f20);
         vec_add_ba(&vE0, &vD0, &moby->pos);
         vec_sub_ba(&vD0, &pvars->v220, &vE0);
-        func_0038CF68(&vD0, &vD0, 1.0f);
-        func_0038D000(&vD0, &vD0, &vA0);
-        if (vD0.x < D_L05_001DD618) {
+        vec_set_length(&vD0, &vD0, 1.0f);
+        vec_rotate_by_matrix(&vD0, &vD0, &vA0);
+        if (vD0.x < soldier_bot_aim_min_forward) {
             if (vD0.z < 0.0f) {
-                f21 = -D_L05_001DD614;
+                f21 = -soldier_bot_aim_pitch_limit;
             } else {
-                f21 = D_L05_001DD614;
+                f21 = soldier_bot_aim_pitch_limit;
             }
         } else {
-            f21 = func_0038D160(vD0.x, vD0.z);
+            f21 = fast_atan2(vD0.x, vD0.z);
         }
         f21 = f21 * 0.5f;
     }
     if (aim_layer->b1 == 0) {
-        func_L01_0043A430(torso, 5, aim_layer);
+        joint_layer_hook(torso, 5, aim_layer);
     }
     fa = aim_layer->f2C;
     fb = aim_layer->f3C;
-    func_L01_00448728(&fa, f21, &fb, 0.369333357f, 0.693333387f, 0.0f, 0);
+    angle_spring(&fa, f21, &fb, 0.369333357f, 0.693333387f, 0.0f, 0);
     aim_layer->f2C = fa;
     aim_layer->f3C = fb;
     loc = 5;
-    func_003CA4A0(torso, 1, &loc, &joint_matrix);
-    func_L01_0040EE50(&vA0, &joint_matrix);
+    moby_pose_chain(torso, 1, &loc, &joint_matrix);
+    matrix_invert_rotation(&vA0, &joint_matrix);
     aim_layer->v10 = vB0;
-    func_0038CE20(&aim_layer->v10, &aim_layer->v10, func_0038D0B0(fa));
-    aim_layer->v10.w = func_0038D098(fa);
+    vec_scale(&aim_layer->v10, &aim_layer->v10, fast_sin(fa));
+    aim_layer->v10.w = fast_cos(fa);
 }
 /* localdecomp:end func_L05_00358FF8 */
 
@@ -1678,24 +1686,24 @@ typedef struct {
     s32 w3FC;
 } C_359878;
 
-extern s32 D_001D545C;
-extern s32 func_L05_00359C78(u8 *);
-extern void func_L05_0035A568(u8 *, s32);
-extern void func_L05_0035A980(u8 *);
-extern void func_L05_00356018(u8 *);
-extern void func_003C2880(u8 *);
+extern s32 level_current;
+extern s32 soldier_bot_init(u8 *);
+extern void soldier_bot_destroy(u8 *, s32);
+extern void soldier_bot_alert_group(u8 *);
+extern void soldier_bot_release_fire_turn(u8 *);
+extern void moby_remove(u8 *);
 extern s32 func_L01_00452FB0(void *, void *, s32, s32, s32);
-extern s32 func_L01_00452860(void *, void *, s32);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_003C6FB0(void *, s32 *, s32 *, s32 *);
-extern void func_L01_0043B9E8(void *, s32, s32, s32);
-extern void func_L01_00456BD0(void *, s32);
-extern void func_L01_00456C98(void *, s32, f32, void *, s32, s32, s32, s32, s32, f32, f32, s32, s32);
+extern s32 enemy_infection_update(void *, void *, s32);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void get_moby_color(void *, s32 *, s32 *, s32 *);
+extern void moby_set_colour(void *, s32, s32, s32);
+extern void enemy_roster_add(void *, s32);
+extern void enemy_find_target(void *, s32, f32, void *, s32, s32, s32, s32, s32, f32, f32, s32, s32);
 
 /* Common part of the Soldier Bot update: first-frame setup, death, hit reactions, group
    alerting, infection, team listing and target search. Returns 1 when the caller should do
    nothing more this frame. */
-s32 func_L05_00359878(u8 *moby_bytes) {
+s32 soldier_bot_update_common(u8 *moby_bytes) {
     M_359878 *moby = (M_359878 *)moby_bytes;
     C_359878 *pvars = (C_359878 *)moby->p68;
     s32 color[3];
@@ -1704,26 +1712,26 @@ s32 func_L05_00359878(u8 *moby_bytes) {
     u8 previous_state;
     f32 old_health;
 
-    if (moby->b20 == 0 && func_L05_00359C78(moby_bytes) != 0) {
+    if (moby->b20 == 0 && soldier_bot_init(moby_bytes) != 0) {
         return 1;
     }
-    if (D_001D545C == 0xE) {
+    if (level_current == 0xE) {
         moby->b62 = 0;
         if (pvars->x3EC != 0) {
             pvars->x3EC->b62 = 0;
         }
     }
     if (pvars->b60 != 0 || pvars->b5E != 0 || pvars->b3E == 2) {
-        func_L05_0035A568(moby_bytes, 0);
-        func_003C2880(moby_bytes);
+        soldier_bot_destroy(moby_bytes, 0);
+        moby_remove(moby_bytes);
         return 1;
     }
-    flying = func_L05_00355B30(moby_bytes);
+    flying = soldier_bot_is_flying(moby_bytes);
     old_health = pvars->f30;
     previous_state = moby->b94;
     reaction = func_L01_00452FB0(moby, pvars->x160, 0, 0, pvars->h3DA);
     if (old_health != pvars->f30) {
-        func_L05_0035A980(moby_bytes);
+        soldier_bot_alert_group(moby_bytes);
     }
     if (reaction != 0) {
         if (reaction != 1) {
@@ -1736,45 +1744,45 @@ s32 func_L05_00359878(u8 *moby_bytes) {
                 moby->b94 = 0xB;
             }
             if (moby->b43 < 0x12) {
-                func_003C3A10(pvars->x3EC, moby->b43, 0, 2);
+                moby_anim_blend(pvars->x3EC, moby->b43, 0, 2);
             }
             if (flying != 0 || pvars->w3FC != 0) {
-                func_003C3A10(moby, 0x13, 0, 0);
+                moby_anim_blend(moby, 0x13, 0, 0);
             }
         }
     }
     moby->bA8 = 0xFF;
     if (pvars->x3EC != 0) {
-        func_003C6FB0(moby, &color[0], &color[1], &color[2]);
-        func_L01_0043B9E8(pvars->x3EC, color[0], color[1], color[2]);
+        get_moby_color(moby, &color[0], &color[1], &color[2]);
+        moby_set_colour(pvars->x3EC, color[0], color[1], color[2]);
     }
-    func_L01_00452860(moby, &pvars->f30, 0);
+    enemy_infection_update(moby, &pvars->f30, 0);
     if (pvars->b5F != 0) {
-        func_L05_00356018(moby_bytes);
+        soldier_bot_release_fire_turn(moby_bytes);
         if ((moby->q30 & 0x104100000000UL) != 0x4100000000UL || moby->w98 != 0) {
             if (pvars->f30 > 0.0f) {
-                func_L01_00456BD0(moby, 5);
+                enemy_roster_add(moby, 5);
             }
         }
         if (moby->b95 == 0) {
-            func_L01_00456C98(moby, pvars->w370, pvars->f374, 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(moby, pvars->w370, pvars->f374, 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
             return 0;
         } else {
-            func_L01_00456C98(moby, pvars->w378, pvars->f37C, 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(moby, pvars->w378, pvars->f37C, 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
         }
         return 0;
     }
     if ((moby->q30 & 0x104100000000UL) != 0x4100000000UL || moby->w98 != 0) {
         if (pvars->f30 > 0.0f) {
-            func_L01_00456BD0(moby, 3);
+            enemy_roster_add(moby, 3);
         }
     }
     if (pvars->h3D8 != 0) {
-        func_L01_00456C98(moby, -1, 255.0f, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
+        enemy_find_target(moby, -1, 255.0f, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
     } else if (moby->b95 == 0) {
-        func_L01_00456C98(moby, pvars->w370, pvars->f374, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
+        enemy_find_target(moby, pvars->w370, pvars->f374, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
     } else {
-        func_L01_00456C98(moby, pvars->w378, pvars->f37C, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
+        enemy_find_target(moby, pvars->w378, pvars->f37C, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
     }
     return 0;
 }
@@ -1783,10 +1791,10 @@ s32 func_L05_00359878(u8 *moby_bytes) {
 /* localdecomp:start func_L05_00359C78 */
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) V4_359C78;
 typedef int Pair_359C78 __attribute__((mode(DI)));
-typedef struct Moby_359C78 Moby_359C78;
-typedef struct State_359C78 State_359C78;
-typedef struct { char pad[0x24]; float scale; } Model_359C78;
-struct State_359C78 {
+typedef struct SoldierBotMoby SoldierBotMoby;
+typedef struct SoldierBotPvars SoldierBotPvars;
+typedef struct { char pad[0x24]; float scale; } SoldierBotMobyClass;
+struct SoldierBotPvars {
  char pad0[48];
  float f30;
  short f34;
@@ -1846,7 +1854,7 @@ struct State_359C78 {
  unsigned char f1DB;
  int f1DC;
  char pad1E0[96];
- Moby_359C78 * f240;
+ SoldierBotMoby * f240;
  char pad244[284];
  V4_359C78 f360;
  char pad370[24];
@@ -1870,7 +1878,7 @@ struct State_359C78 {
  char pad3CC[14];
  short f3DA;
  char pad3DC[16];
- Moby_359C78 * f3EC;
+ SoldierBotMoby * f3EC;
  char pad3F0[6];
  short f3F6;
  char pad3F8[4];
@@ -1880,41 +1888,41 @@ struct State_359C78 {
  char pad408[6];
  short f40E;
 };
-struct Moby_359C78 {
+struct SoldierBotMoby {
  char pad0[0x10]; V4_359C78 position;
- char pad20[4]; Model_359C78 *model;
+ char pad20[4]; SoldierBotMobyClass *model;
  char pad28[4]; float scale;
  unsigned char type,active; unsigned short classid,flags;
  char pad36[2]; Pair_359C78 packed;
- char pad40[0x28]; State_359C78 *state;
+ char pad40[0x28]; SoldierBotPvars *state;
  char pad6c[0x10]; short anim;
  char pad7e[0x1a]; int update;
- char pad9c[0x1c]; Moby_359C78 *parent;
+ char pad9c[0x1c]; SoldierBotMoby *parent;
  char padbc[0x34]; V4_359C78 rotation;
 };
-extern Moby_359C78 *func_003C24B0(int,int);
-extern void func_003C7C38(void*);
-extern void func_0038D308(void*,void*);
+extern SoldierBotMoby *moby_spawn(int,int);
+extern void moby_update_bounds(void*);
+extern void mat3_from_euler_vu0(void*,void*);
 /* Hides the Soldier Bot and its torso: no collision, not drawn, sounds stopped, and two more
    flags set on the torso. */
-static inline void show_359C78(Moby_359C78 *moby, State_359C78 *pvars) {
+static inline void show_359C78(SoldierBotMoby *moby, SoldierBotPvars *pvars) {
  moby->update=0;
  moby->flags=(moby->flags|0x41)&0xefff;
- func_L01_004AA7E8((Mo_60C8 *)moby,1);
+ moby_sounds_stop((Mo_60C8 *)moby,1);
  pvars->f3EC->flags|=0x41;
  pvars->f3EC->flags&=0xefff;
  pvars->f3EC->update=0;
- func_L01_004AA7E8((Mo_60C8 *)pvars->f3EC,1);
+ moby_sounds_stop((Mo_60C8 *)pvars->f3EC,1);
  pvars->f3EC->flags|=2;
  pvars->f3EC->flags|=4;
 }
 /* First-frame setup of the Soldier Bot: fills its pvars, spawns and attaches the torso moby
    (class 0x1610) and picks the starting state from the pvars. Returns 1 if no torso could be
    spawned and the bot was removed. */
-s32 func_L05_00359C78(u8 *moby_bytes) {
- Moby_359C78 *moby=(Moby_359C78 *)moby_bytes;
- State_359C78 *pvars=moby->state;
- Moby_359C78 *torso;
+s32 soldier_bot_init(u8 *moby_bytes) {
+ SoldierBotMoby *moby=(SoldierBotMoby *)moby_bytes;
+ SoldierBotPvars *pvars=moby->state;
+ SoldierBotMoby *torso;
  pvars->f1A8=3;
  pvars->f3C0=(pvars->f3C0*5+2)/6;
  pvars->f170=6;
@@ -1950,7 +1958,7 @@ s32 func_L05_00359C78(u8 *moby_bytes) {
  pvars->fA0=0.8726646304f;
  pvars->f9C=0.003920000046491623f;
 
- func_L01_0045BD78((Mo_60C8 *)moby,0.012000000104308128f,0.15000000596046448f,0.020943952724337578f,0.1745329350233078f);
+ walker_set_params((Mo_60C8 *)moby,0.012000000104308128f,0.15000000596046448f,0.020943952724337578f,0.1745329350233078f);
  pvars->f58=20;
  pvars->f5A=14;
  if(!pvars->f34) {pvars->f34=10;pvars->f30=10.0f;}
@@ -1958,75 +1966,75 @@ s32 func_L05_00359C78(u8 *moby_bytes) {
  pvars->f39=0;
  pvars->f3F=0;
  pvars->f40=1.6f;
- torso=func_003C24B0(0x1610,0x80);
+ torso=moby_spawn(0x1610,0x80);
  pvars->f3EC=torso;
- if(!torso) {func_003C2880(moby_bytes);return 1;}
+ if(!torso) {moby_remove(moby_bytes);return 1;}
  if(pvars->f40E)torso->flags &=0xfbff;
  pvars->f3EC->parent=moby;
  pvars->f3EC->position=moby->position;
  pvars->f3EC->rotation=moby->rotation;
  pvars->f3EC->packed=moby->packed;
- func_003C7C38(pvars->f3EC);
+ moby_update_bounds(pvars->f3EC);
  pvars->f3EC->classid=moby->classid;
  pvars->f3EC->type=moby->type;
  pvars->f3EC->flags|=0x100;
  pvars->f3EC->position=moby->position;
  pvars->f3EC->rotation=moby->rotation;
- func_0038D308((char *)pvars->f3EC+0xc0,&pvars->f3EC->rotation);
+ mat3_from_euler_vu0((char *)pvars->f3EC+0xc0,&pvars->f3EC->rotation);
  pvars->f240=pvars->f3EC;
  pvars->f3EC->anim=7;
  pvars->f3F6=1;
  moby->scale=moby->model->scale*1.25f;
  pvars->f3EC->scale=pvars->f3EC->model->scale*1.25f;
  if(pvars->f38C!=-1) {
-  u8 *p=D_L05_001DF7CC+pvars->f38C*0x30;
+  u8 *p=areas+pvars->f38C*0x30;
   if(*(short *)(p+0x32)==1) {
    int value=**(int **)(p+0x40);
    pvars->f38C=-1;
    pvars->f388=value;
   }
  }
- func_L05_0035AEC8((Mo_60C8 *)moby);
+ soldier_bot_pick_move_mode((Mo_60C8 *)moby);
  if(pvars->f3B8) {
   pvars->f360=moby->position;
   pvars->f3B4=moby->rotation.z;
-  func_L01_004450F0(moby,7,4);
+  moby_set_state(moby,7,4);
   show_359C78(moby,pvars);
   goto configured;
  } else if(pvars->f3A4!=-1) {
-  func_L01_004450F0(moby,3,4);
+  moby_set_state(moby,3,4);
   show_359C78(moby,pvars);
   goto configured;
  } else if(pvars->f3A8!=-1) {
   if(pvars->f3AC) {
-   func_L01_004450F0(moby,4,4);
+   moby_set_state(moby,4,4);
    pvars->f3EC->flags|=2;
    pvars->f3EC->flags|=4;
   } else {
-   func_L01_004450F0(moby,5,4);
+   moby_set_state(moby,5,4);
    pvars->f39C=0;
   }
   show_359C78(moby,pvars);
   goto configured;
  } else if(pvars->f3A0) {
-  func_L01_004450F0(moby,7,0);
-  func_L05_0035AA68(moby,2,0,0);
+  moby_set_state(moby,7,0);
+  soldier_bot_anim_blend(moby,2,0,0);
   show_359C78(moby,pvars);
   goto configured;
  }
 
 hidden:
- func_L01_004450F0(moby,1,0);
- func_L05_0035AA68(moby,0,0,0);
+ moby_set_state(moby,1,0);
+ soldier_bot_anim_blend(moby,0,0,0);
 configured:
  if(pvars->f3C8) {
   moby->update=0;
   moby->flags=(moby->flags|0x41)&0xefff;
-  func_L01_004AA7E8((Mo_60C8 *)moby,1);
+  moby_sounds_stop((Mo_60C8 *)moby,1);
   pvars->f3EC->flags|=0x41;
   pvars->f3EC->flags&=0xefff;
   pvars->f3EC->update=0;
-  func_L01_004AA7E8((Mo_60C8 *)pvars->f3EC,1);
+  moby_sounds_stop((Mo_60C8 *)pvars->f3EC,1);
   moby->flags|=6;
   pvars->f3EC->flags|=2;
   pvars->f3EC->flags|=4;
@@ -2043,10 +2051,10 @@ configured:
   pvars->f394=1;
   pvars->f1BC=1.0f;
   pvars->f1B8=0.2f;
-  func_003C3A10(moby,19,0,0);
-  func_003C3A10(pvars->f3EC,2,0,0);
-  func_003C3A10(moby,19,0,1);
-  func_003C3A10(pvars->f3EC,2,0,1);
+  moby_anim_blend(moby,19,0,0);
+  moby_anim_blend(pvars->f3EC,2,0,0);
+  moby_anim_blend(moby,19,0,1);
+  moby_anim_blend(pvars->f3EC,2,0,1);
   pvars->fA8|=0x414;
  }
  return 0;
@@ -2054,23 +2062,23 @@ configured:
 /* localdecomp:end func_L05_00359C78 */
 
 /* localdecomp:start func_L05_0035A2B0 */
-extern s32 D_L05_001DFBD8_0035A2B0;
+extern s32 moby_group_total_0035A2B0;
 __asm__(".extern D_L05_001DFBD8_0035A2B0, 16");
-extern u8 *D_L05_001DFB9C_0035A2B0;
+extern u8 *moby_array_0035A2B0;
 __asm__(".extern D_L05_001DFB9C_0035A2B0, 16");
-extern u16 *D_L05_0021DAE0_0035A2B0[];
+extern u16 *moby_groups_0035A2B0[];
 
 /* Returns the first Soldier Bot in state 7 in moby group n, or 0. */
-u8 *func_L05_0035A2B0(s32 group) {
+u8 *soldier_bot_group_find_state7(s32 group) {
     u16 *member;
     u8 *moby;
-    member = D_L05_0021DAE0_0035A2B0[group];
+    member = moby_groups_0035A2B0[group];
     for (;;) {
         if ((group & 0xFF) == 0xFF) break;
-        if (D_L05_001DFBD8_0035A2B0 < group) break;
+        if (moby_group_total_0035A2B0 < group) break;
         if (member == 0) break;
-        if ((s16)member[-1] < 0 && member != D_L05_0021DAE0_0035A2B0[group]) break;
-        moby = D_L05_001DFB9C_0035A2B0 + ((*member & 0x7FFF) << 8);
+        if ((s16)member[-1] < 0 && member != moby_groups_0035A2B0[group]) break;
+        moby = moby_array_0035A2B0 + ((*member & 0x7FFF) << 8);
         if (moby == 0)
             break;
         if (*(s16 *)(moby + 0xAA) == 0x1625 && moby[0x20] == 7)
@@ -2082,15 +2090,15 @@ u8 *func_L05_0035A2B0(s32 group) {
 /* localdecomp:end func_L05_0035A2B0 */
 
 /* localdecomp:start func_L05_0035A380 */
-extern void func_0038D308(void *, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_003C3938(void *, s32, s32);
+extern void mat3_from_euler_vu0(void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_cut(void *, s32, s32);
 
 /* Deploys a hidden Soldier Bot at pos with the given yaw: restores drawing and collision for
    legs and torso, starts them at half size in state 8 and records the deploying moby in pvars
    +0x3F0. */
-void func_L05_0035A380(u8 *moby, u8 *pos, s32 deployer, f32 yaw)
+void soldier_bot_deploy(u8 *moby, u8 *pos, s32 deployer, f32 yaw)
 {
     vu0_v4 rotation;
     u8 *pvars;
@@ -2100,10 +2108,10 @@ void func_L05_0035A380(u8 *moby, u8 *pos, s32 deployer, f32 yaw)
     pvars = *(u8 **)(moby + 0x68);
     *(vu0_q *)(moby + 0x10) = *(vu0_q *)pos;
     *(vu0_v4 *)(moby + 0xF0) = rotation;
-    func_0038D308(moby + 0xC0, &rotation);
+    mat3_from_euler_vu0(moby + 0xC0, &rotation);
     *(vu0_q *)(*(u8 **)(pvars + 0x3EC) + 0x10) = *(vu0_q *)pos;
     *(vu0_v4 *)(*(u8 **)(pvars + 0x3EC) + 0xF0) = rotation;
-    func_0038D308(*(u8 **)(pvars + 0x3EC) + 0xC0, &rotation);
+    mat3_from_euler_vu0(*(u8 **)(pvars + 0x3EC) + 0xC0, &rotation);
     *(u16 *)(moby + 0x34) &= ~0x41;
     *(u16 *)(moby + 0x34) |= *(u16 *)(*(u8 **)(moby + 0x24) + 0x44) & 0x1000;
     *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
@@ -2117,22 +2125,22 @@ void func_L05_0035A380(u8 *moby, u8 *pos, s32 deployer, f32 yaw)
     *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * *(f32 *)(pvars + 0x3B0);
     *(f32 *)(*(u8 **)(pvars + 0x3EC) + 0x2C) = *(f32 *)(*(u8 **)(*(u8 **)(pvars + 0x3EC) + 0x24) + 0x24) * *(f32 *)(pvars + 0x3B0);
     *(s32 *)(pvars + 0x3F0) = deployer;
-    func_0038CE20(pvars + 0x110, moby + 0xC0, 0.080000006f);
+    vec_scale(pvars + 0x110, moby + 0xC0, 0.080000006f);
     *(s32 *)(pvars + 0x100) = 0;
     *(s32 *)(pvars + 0xF8) = 0;
     *(s32 *)(pvars + 0xFC) = 0;
     *(f32 *)(pvars + 0x118) = 0.040000003f;
     qzero(pvars + 0xC0);
     *(s32 *)(pvars + 0x148) = -1;
-    func_L01_004450F0(moby, 8, 5);
-    func_003C3938(moby, 0x11, 1);
-    func_003C3938(*(u8 **)(pvars + 0x3EC), 0x11, 1);
+    moby_set_state(moby, 8, 5);
+    moby_anim_cut(moby, 0x11, 1);
+    moby_anim_cut(*(u8 **)(pvars + 0x3EC), 0x11, 1);
 }
 /* localdecomp:end func_L05_0035A380 */
 
 /* localdecomp:start func_L05_0035A558 */
 /* Clears the deploying moby recorded in pvars +0x3F0. */
-void func_L05_0035A558(void *moby) {
+void soldier_bot_clear_deployer(void *moby) {
     *(s32 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x3F0) = 0;
 }
 /* localdecomp:end func_L05_0035A558 */
@@ -2155,33 +2163,33 @@ typedef struct {
     s16 x3F4;
 } V_35A568_0035A568;
 
-extern s32 D_001D545C;
-extern s32 D_L05_001D67BC_0035A568;
-extern s32 D_L05_001DFBD8_0035A568;
-extern u8 *D_L05_001DFB9C_0035A568;
-extern void *D_L05_0021DAE0_0035A568[];
-extern u8 D_L05_001D66B0_0035A568[8];
-extern void func_L01_00459C50_0035A568(s32);
-extern s32 func_L05_00356070_0035A568(f32);
-extern void func_L03_0043FC00_0035A568(void *, s32, u8 *, s32, s32, f32, f32, f32, f32, s32, f32, f32, s32, s32, f32);
-extern s32 func_L01_003303B8_0035A568(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern s32 level_current;
+extern s32 machine_gun_enemy_kill_count;
+extern s32 moby_group_total_0035A568;
+extern u8 *moby_array_0035A568;
+extern void *moby_groups_0035A568[];
+extern u8 triple_beam_aim_offset_from[8];
+extern void skill_point_award(s32);
+extern s32 frame_load_below_0035A568(f32);
+extern void moby_debris_throw(void *, s32, u8 *, s32, s32, f32, f32, f32, f32, s32, f32, f32, s32, s32, f32);
+extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_004443E8_0035A568(void *, s32, s32);
-extern void func_003C2880(u8 *);
-extern void func_L05_00356018_0035A568(u8 *);
+extern void moby_killed(void *, s32, s32);
+extern void moby_remove(u8 *);
+extern void soldier_bot_release_fire_turn_0035A568(u8 *);
 
 /* Destroys the Soldier Bot: unless quiet, spawns the explosion, awards the kill and bumps pvars
    +0x39C on the group's other bots; then removes the torso and gives up the firing turn. It does
    not remove the legs moby. */
-void func_L05_0035A568(u8 *moby, s32 quiet) {
+void soldier_bot_destroy(u8 *moby, s32 quiet) {
     V_35A568_0035A568 *pvars = *(V_35A568_0035A568 **)(moby + 0x68);
     u16 *member;
     u8 *other;
 
-    if (D_001D545C == 0x11 && (pvars->x60 != 0 || pvars->x47 == 0x87)) {
-        D_L05_001D67BC_0035A568 = D_L05_001D67BC_0035A568 + 1;
-        if (D_L05_001D67BC_0035A568 >= 0x28) {
-            func_L01_00459C50_0035A568(0x13);
+    if (level_current == 0x11 && (pvars->x60 != 0 || pvars->x47 == 0x87)) {
+        machine_gun_enemy_kill_count = machine_gun_enemy_kill_count + 1;
+        if (machine_gun_enemy_kill_count >= 0x28) {
+            skill_point_award(0x13);
         }
     }
     if (quiet == 0) {
@@ -2199,24 +2207,24 @@ void func_L05_0035A568(u8 *moby, s32 quiet) {
                 } else {
                     pos = *(vu0_v4 *)(moby + 0x10);
                 }
-                if (func_L05_00356070_0035A568(1.0f) != 0 || pvars->x3F4 != 0) {
+                if (frame_load_below_0035A568(1.0f) != 0 || pvars->x3F4 != 0) {
                     debris_variant = 0;
                 }
-                if (func_L05_00356070_0035A568(1.4f) != 0) {
-                    func_L03_0043FC00_0035A568(moby, debris_mask, D_L05_001D66B0_0035A568, 3, debris_variant, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 1.0f);
+                if (frame_load_below_0035A568(1.4f) != 0) {
+                    moby_debris_throw(moby, debris_mask, triple_beam_aim_offset_from, 3, debris_variant, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 1.0f);
                 }
                 size = pvars->x3F4 != 0 ? 3 : 7;
-                func_L01_003303B8_0035A568((u8 *)&pos, 0, size, size, size, size, size + 5, 0, 0.9f, 0.0f, 0.0f, 0.0f,
+                explosion_spawn((u8 *)&pos, 0, size, size, size, size, size + 5, 0, 0.9f, 0.0f, 0.0f, 0.0f,
                                   0, 0, 0, 0, 0, 0, 0x10000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                                   0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             }
         }
-        func_L01_004443E8_0035A568(moby, 0, 3);
+        moby_killed(moby, 0, 3);
         if (moby[0x21] != 0xFF) {
-            member = D_L05_0021DAE0_0035A568[moby[0x21]];
-            while (moby[0x21] != 0xFF && moby[0x21] <= D_L05_001DFBD8_0035A568 && member != 0 &&
-                   ((s16)member[-1] >= 0 || member == D_L05_0021DAE0_0035A568[moby[0x21]])) {
-                other = D_L05_001DFB9C_0035A568 + ((*member & 0x7FFF) << 8);
+            member = moby_groups_0035A568[moby[0x21]];
+            while (moby[0x21] != 0xFF && moby[0x21] <= moby_group_total_0035A568 && member != 0 &&
+                   ((s16)member[-1] >= 0 || member == moby_groups_0035A568[moby[0x21]])) {
+                other = moby_array_0035A568 + ((*member & 0x7FFF) << 8);
                 if (other == 0)
                     break;
                 if (*(s16 *)(other + 0xAA) == 0x1625 && *(u8 **)(other + 0x68) != 0)
@@ -2226,67 +2234,67 @@ void func_L05_0035A568(u8 *moby, s32 quiet) {
         }
     }
     if (pvars->x3EC != 0) {
-        func_003C2880(pvars->x3EC);
+        moby_remove(pvars->x3EC);
         pvars->x3EC = 0;
     }
-    func_L05_00356018_0035A568(moby);
+    soldier_bot_release_fire_turn_0035A568(moby);
 }
 /* localdecomp:end func_L05_0035A568 */
 
 /* localdecomp:start func_L05_0035A880 */
-extern void func_0038CAD0(void *);
-extern void func_0038CB00(void *);
-extern void func_L01_00451DF8(void *a, void *b, s32 c, s32 d, f32 e);
-extern f32 func_L01_0040E548(void *, void *);
-extern void func_L01_004472C0(u8 *);
-extern void func_L05_0035AFB8(u8 *);
-extern void func_L05_0035B1A0(u8 *);
-extern void func_L05_0035B308(u8 *);
-extern void func_L01_00404808(void *, u8 *);
-extern u8 D_L05_001E2700[];
+extern void timer_tick(void *);
+extern void timer_tick_short(void *);
+extern void joint_layer_target_scale_by_flag(void *a, void *b, s32 c, s32 d, f32 e);
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(u8 *);
+extern void soldier_bot_thruster_particles(u8 *);
+extern void soldier_bot_draw_joint_glows(u8 *);
+extern void soldier_bot_draw_thruster_glows(u8 *);
+extern void draw_callback2_add(void *, u8 *);
+extern u8 camera_position[];
 
 /* End of the Soldier Bot's frame: ticks its timers, aims the joint layer, probes the ground when
    near and queues the glow draws (plus thruster effects when flying). */
-void func_L05_0035A880(u8 *moby) {
+void soldier_bot_frame_end(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
-    func_0038CAD0(pvars + 0x3D0);
-    func_0038CB00(pvars + 0x3D4);
+    timer_tick(pvars + 0x3D0);
+    timer_tick_short(pvars + 0x3D4);
     if (*(u16 *)(moby + 0x96) < 0xFFFF) {
         (*(u16 *)(moby + 0x96))++;
     }
-    func_L01_00451DF8(*(void **)(pvars + 0x3EC), pvars + 0x2D0, 3, 1, 2.5f);
+    joint_layer_target_scale_by_flag(*(void **)(pvars + 0x3EC), pvars + 0x2D0, 3, 1, 2.5f);
     if (moby[0x31] != 0) {
-        if (func_L01_0040E548(D_L05_001E2700, moby + 0x10) < 576.0f) {
-            func_L01_004472C0(moby);
+        if (vec_distance_squared(camera_position, moby + 0x10) < 576.0f) {
+            moby_ground_probe(moby);
             moby[0x6F] = 0x16;
         }
         if (moby[0x31] != 0) {
-            if (func_L05_00355B30(moby)) {
-                func_L05_0035AFB8(moby);
-                func_L01_00404808(func_L05_0035B308, moby);
+            if (soldier_bot_is_flying(moby)) {
+                soldier_bot_thruster_particles(moby);
+                draw_callback2_add(soldier_bot_draw_thruster_glows, moby);
             }
-            func_L01_00404808(func_L05_0035B1A0, moby);
+            draw_callback2_add(soldier_bot_draw_joint_glows, moby);
         }
     }
 }
 /* localdecomp:end func_L05_0035A880 */
 
 /* localdecomp:start func_L05_0035A980 */
-extern u8 *D_L05_001DFB9C;
+extern u8 *moby_array;
 
 /* Alerts the bot's moby group: sets pvars +0x3D8 on members of the same class and pvars +0x8D8
    on class 0x1619 members. A bot with no group sets only its own. */
-void func_L05_0035A980(u8 *moby) {
+void soldier_bot_alert_group(u8 *moby) {
     u16 *member;
     u8 *other;
     if (moby[0x21] == 0xFF) {
         *(s16 *)(*(u8 **)(moby + 0x68) + 0x3D8) = 1;
         return;
     }
-    member = D_L05_0021DAE0[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= D_L05_001DFBD8 && member != 0 &&
-           ((s16)member[-1] >= 0 || member == D_L05_0021DAE0[moby[0x21]])) {
-        other = D_L05_001DFB9C + ((*member & 0x7FFF) << 8);
+    member = moby_groups[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= moby_group_total && member != 0 &&
+           ((s16)member[-1] >= 0 || member == moby_groups[moby[0x21]])) {
+        other = moby_array + ((*member & 0x7FFF) << 8);
         if (other == 0)
             break;
         if (*(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA))
@@ -2301,40 +2309,40 @@ void func_L05_0035A980(u8 *moby) {
 /* localdecomp:start func_L05_0035AA68 */
 typedef struct { u8 pad[0x3EC]; void *x3EC; } V_359930;
 typedef struct { u8 pad[0x68]; V_359930 *x68; } O_359930;
-extern void func_003C3A10(void *, s32, s32, s32);
+extern void moby_anim_blend(void *, s32, s32, s32);
 /* Blends both the legs and the torso to the same animation; the three arguments are sequence,
    keyframe and ticks. */
-void func_L05_0035AA68(O_359930 *moby, s32 sequence, s32 keyframe, s32 ticks) {
+void soldier_bot_anim_blend(O_359930 *moby, s32 sequence, s32 keyframe, s32 ticks) {
     V_359930 *pvars = moby->x68;
-    func_003C3A10(moby, sequence, keyframe, ticks);
-    func_003C3A10(pvars->x3EC, sequence, keyframe, ticks);
+    moby_anim_blend(moby, sequence, keyframe, ticks);
+    moby_anim_blend(pvars->x3EC, sequence, keyframe, ticks);
 }
 /* localdecomp:end func_L05_0035AA68 */
 
 /* localdecomp:start func_L05_0035AAC8 */
-extern s32 func_L05_00355E58(u8 *a0, Vec4 *a1);
+extern s32 soldier_bot_point_in_close_range(u8 *a0, Vec4 *a1);
 typedef struct { u8 pad[0x68]; u8 *x68; } O_359990;
-extern s32 func_L05_00355BD8(O_359990 *, u8 *);
+extern s32 moby_is_point_in_front(O_359990 *, u8 *);
 /* Returns 1 when the target point (pvars +0x220) is not in close range and is in front of the
    bot. */
-s32 func_L05_0035AAC8(O_359990 *moby) {
+s32 soldier_bot_target_ahead(O_359990 *moby) {
     s32 result = 0;
     u8 *target = moby->x68 + 0x220;
-    if (((s32 (*)(O_359990 *, u8 *))func_L05_00355E58)(moby, target) == 0) {
-        result = func_L05_00355BD8(moby, target) != 0;
+    if (((s32 (*)(O_359990 *, u8 *))soldier_bot_point_in_close_range)(moby, target) == 0) {
+        result = moby_is_point_in_front(moby, target) != 0;
     }
     return result;
 }
 /* localdecomp:end func_L05_0035AAC8 */
 
 /* localdecomp:start func_L05_0035AB28 */
-extern void func_0038CF68(void *, void *, f32);
-extern u8 *D_L05_001EA6D8[];
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
+extern void vec_set_length(void *, void *, f32);
+extern u8 *coll_hit_moby[];
+extern s32 coll_line(void *, void *, s32, void *, s32);
 
 /* Casts a line 3 units towards the target, level, from height h above the moby. Returns 1 if it
    is clear or hits the target moby or a Soldier Bot. */
-s32 func_L05_0035AB28(u8 *moby, f32 height)
+s32 soldier_bot_short_line_check(u8 *moby, f32 height)
 {
     vu0_v4 from;
     vu0_v4 to;
@@ -2347,12 +2355,12 @@ s32 func_L05_0035AB28(u8 *moby, f32 height)
     from.z += height;
     vec_sub_ba(&to, pvars + 0x220, &from);
     to.z = 0.0f;
-    func_0038CF68(&to, &to, 3.0f);
+    vec_set_length(&to, &to, 3.0f);
     vec_add_ab(&to, &to, &from);
-    if (func_003D3CB0(&from, &to, 0x10, moby, 0) == 0) {
+    if (coll_line(&from, &to, 0x10, moby, 0) == 0) {
         return 1;
     }
-    hit_moby = D_L05_001EA6D8[0];
+    hit_moby = coll_hit_moby[0];
     result = 0;
     if (hit_moby != 0 && (*(s16 *)(hit_moby + 0xAA) == 0x1625 || hit_moby == *(u8 **)(pvars + 0x230))) {
         result = 1;
@@ -2362,13 +2370,13 @@ s32 func_L05_0035AB28(u8 *moby, f32 height)
 /* localdecomp:end func_L05_0035AB28 */
 
 /* localdecomp:start func_L05_0035AC08 */
-extern void func_003C2F58(s32, s32, void *);
-extern void func_L01_004CB320(void);
-extern void func_L01_004CB358(void);
+extern void moby_point_position(s32, s32, void *);
+extern void moby_list_coll_on(void);
+extern void moby_list_coll_off(void);
 
 /* Returns 1 when the line from the torso's point 0 to the target is clear or hits the target
    moby. A class 0x186D moby hit by it is put in state 4 unless in state 2 or 5. */
-s32 func_L05_0035AC08(u8 *moby)
+s32 soldier_bot_has_line_of_fire(u8 *moby)
 {
     u8 *pvars;
     vu0_v4 muzzle;
@@ -2378,22 +2386,22 @@ s32 func_L05_0035AC08(u8 *moby)
     s32 result;
 
     pvars = *(u8 **)(moby + 0x68);
-    func_003C2F58(*(s32 *)(pvars + 0x3EC), 0, &muzzle);
+    moby_point_position(*(s32 *)(pvars + 0x3EC), 0, &muzzle);
     *(vu0_q *)&target = *(vu0_q *)(pvars + 0x220);
-    func_L01_004CB320();
-    hit = func_003D3CB0(&muzzle, &target, 0x10, moby, 0);
+    moby_list_coll_on();
+    hit = coll_line(&muzzle, &target, 0x10, moby, 0);
     if (hit != 0) {
-        hit_moby = D_L05_001EA6D8[0];
+        hit_moby = coll_hit_moby[0];
         if (hit_moby != 0 && *(s16 *)(hit_moby + 0xAA) == 0x186D && hit_moby[0x20] != 2 && hit_moby[0x20] != 5) {
             hit_moby[0x20] = 4;
         }
     }
-    func_L01_004CB358();
+    moby_list_coll_off();
     if (hit == 0) {
         return 1;
     }
     {
-        u8 *blocker = D_L05_001EA6D8[0];
+        u8 *blocker = coll_hit_moby[0];
         result = 0;
         if (blocker != 0) {
             result = blocker == *(u8 **)(pvars + 0x230);
@@ -2404,22 +2412,22 @@ s32 func_L05_0035AC08(u8 *moby)
 /* localdecomp:end func_L05_0035AC08 */
 
 /* localdecomp:start func_L05_0035ACD8 */
-extern u8 *D_L05_001EA6D8[];
-extern void func_003C2F58(s32, s32, void *);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
+extern u8 *coll_hit_moby[];
+extern void moby_point_position(s32, s32, void *);
+extern s32 coll_line(void *, void *, s32, void *, s32);
 
 /* Returns 0 only when the line from the torso's point 0 to the target hits a Soldier Bot that is
    not the target, otherwise 1. */
-s32 func_L05_0035ACD8(u8 *moby)
+s32 soldier_bot_no_ally_in_line_of_fire(u8 *moby)
 {
     u8 *pvars;
     u8 *hit_moby;
     s32 muzzle[4];
 
     pvars = *(u8 **)(moby + 104);
-    func_003C2F58(*(s32 *)(pvars + 1004), 0, muzzle);
-    if (func_003D3CB0(muzzle, pvars + 544, 0, moby, 0)) {
-        hit_moby = D_L05_001EA6D8[0];
+    moby_point_position(*(s32 *)(pvars + 1004), 0, muzzle);
+    if (coll_line(muzzle, pvars + 544, 0, moby, 0)) {
+        hit_moby = coll_hit_moby[0];
         if (hit_moby != 0 && *(s16 *)(hit_moby + 170) == 5669) {
             return hit_moby == *(u8 **)(pvars + 560);
         }
@@ -2429,18 +2437,18 @@ s32 func_L05_0035ACD8(u8 *moby)
 /* localdecomp:end func_L05_0035ACD8 */
 
 /* localdecomp:start func_L05_0035AD60 */
-extern s32 func_00382468(s32);
-extern s32 func_L05_0035AC08(u8 *);
-extern void func_L01_00443B88(void *, f32, f32);
-extern void func_003C2F58(s32, s32, void *);
-extern void func_003C2EC0(void *, s32, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L05_003C8890(void *, void *, void *, void *, f32);
-extern s32 func_003A52A0(s32, s32, void *);
+extern s32 rand_below(s32);
+extern s32 soldier_bot_has_line_of_fire(u8 *);
+extern void vec_random_direction_length(void *, f32, f32);
+extern void moby_point_position(s32, s32, void *);
+extern void moby_joint_matrix(void *, s32, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void projectile_1c33_spawn(void *, void *, void *, void *, f32);
+extern s32 moby_play_sound(s32, s32, void *);
 
 /* Fires one shot (class 0x1C33) from the torso towards the target, scattered at random about one
    time in four unless there is a line of fire, and plays sound 3. */
-void func_L05_0035AD60(u8 *moby)
+void soldier_bot_fire(u8 *moby)
 {
     u8 *pvars;
     vu0_v4 muzzle;
@@ -2453,33 +2461,33 @@ void func_L05_0035AD60(u8 *moby)
     pvars = *(u8 **)(moby + 0x68);
     target = *(vu0_v4 *)(pvars + 0x220);
     /* Without a line of fire, one shot in four gets the random offset. */
-    if (func_00382468(4) == 0 && func_L05_0035AC08(moby) == 0) {
-        func_L01_00443B88(&scatter, 0.8f, 1.2f);
-        if (func_00382468(2)) {
+    if (rand_below(4) == 0 && soldier_bot_has_line_of_fire(moby) == 0) {
+        vec_random_direction_length(&scatter, 0.8f, 1.2f);
+        if (rand_below(2)) {
             scatter.x = -scatter.x;
         }
-        if (func_00382468(2)) {
+        if (rand_below(2)) {
             scatter.y = -scatter.y;
         }
         vec_add_ab(&target, &target, &scatter);
     }
-    func_003C2F58(*(s32 *)(pvars + 0x3EC), 0, &muzzle);
-    func_003C2EC0(*(void **)(pvars + 0x3EC), 0, muzzle_matrix);
-    func_0038CF68(&barrel, muzzle_matrix, 0.1f);
+    moby_point_position(*(s32 *)(pvars + 0x3EC), 0, &muzzle);
+    moby_joint_matrix(*(void **)(pvars + 0x3EC), 0, muzzle_matrix);
+    vec_set_length(&barrel, muzzle_matrix, 0.1f);
     vec_add_ba(&muzzle, &muzzle, &barrel);
     vec_sub_ab(&velocity, &target, &muzzle);
-    func_0038CF68(&velocity, &velocity, 0.200000018f);
-    func_L05_003C8890(moby, *(void **)(pvars + 0x230), &muzzle, &velocity, pvars[0x44]);
-    func_003A52A0(3, 0, moby);
+    vec_set_length(&velocity, &velocity, 0.200000018f);
+    projectile_1c33_spawn(moby, *(void **)(pvars + 0x230), &muzzle, &velocity, pvars[0x44]);
+    moby_play_sound(3, 0, moby);
 }
 /* localdecomp:end func_L05_0035AD60 */
 
 /* localdecomp:start func_L05_0035AEC8 */
 #include "vu0.h"
-extern u8 *D_L05_001DFC80_0035AEC8;
+extern u8 *cuboids_0035AEC8;
 __asm__(".extern D_L05_001DFC80_0035AEC8, 4");
 typedef struct { u8 pad[0x2]; s16 h2; u8 pad4[0x2C]; } T_35AEC8;
-extern T_35AEC8 *D_L05_001DF7CC_0035AEC8;
+extern T_35AEC8 *areas_0035AEC8;
 __asm__(".extern D_L05_001DF7CC_0035AEC8, 16");
 typedef struct {
     u8 pad0[0x350];
@@ -2506,7 +2514,7 @@ typedef struct {
 } O_35AEC8;
 /* Picks the movement mode (pvars +0x3E0) from which paths, cuboid or area the pvars name, and
    sets the destination at +0x350 when the mode is a single point. */
-void func_L05_0035AEC8(O_35AEC8 *moby) {
+void soldier_bot_pick_move_mode(O_35AEC8 *moby) {
     S_35AEC8 *pvars = moby->s;
     T_35AEC8 *area;
     pvars->f3E0 = 1;
@@ -2514,10 +2522,10 @@ void func_L05_0035AEC8(O_35AEC8 *moby) {
         pvars->f3E0 = 2;
     } else if (pvars->f388 != -1) {
         pvars->f3E0 = 4;
-        pvars->q350 = *(vu0_q *)((u8 *)((pvars->f388 << 7) + (s32)D_L05_001DFC80_0035AEC8) + 0x30);
+        pvars->q350 = *(vu0_q *)((u8 *)((pvars->f388 << 7) + (s32)cuboids_0035AEC8) + 0x30);
     } else if (pvars->f380 != -1) {
         pvars->f3E0 = 3;
-    } else if (pvars->f38C != -1 && (area = D_L05_001DF7CC_0035AEC8 + pvars->f38C, area[1].h2 != 0)) {
+    } else if (pvars->f38C != -1 && (area = areas_0035AEC8 + pvars->f38C, area[1].h2 != 0)) {
         pvars->f3E0 = 5;
     } else if (pvars->f398 != 0 || pvars->f3FC != 0) {
         pvars->f3E0 = 4;
@@ -2534,24 +2542,24 @@ void func_L05_0035AEC8(O_35AEC8 *moby) {
 /* The add, the copy into t and the sub interleave with the call setup, so each VU0 instruction is
  * its own statement. The copy loads into y, the add's used-up operand, so it stays after the vadd;
  * t and d are TImode operands (as in "*(vu0_q *)&d = ..." copies) so the sub loads p before t. */
-extern void func_003C2F58(s32, s32, void *);
-extern void func_003C2EC0(void *, s32, void *);
-extern void func_0038D028(void *, void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_003C4C18(void *, f32);
-extern f32 func_003824E0(f32, f32);
-extern void func_0038D000(void *, void *, void *);
-extern s32 func_00382468(s32);
-extern u8 *func_L05_00468EA8(void *, void *, void *, s32, s32);
-extern vu0_v4 D_L05_001E2680;
+extern void moby_point_position(s32, s32, void *);
+extern void moby_joint_matrix(void *, s32, void *);
+extern void vec4_transform(void *, void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_jitter(void *, f32);
+extern f32 rand_range(f32, f32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern s32 rand_below(s32);
+extern u8 *particle_spawn_type_56(void *, void *, void *, s32, s32);
+extern vu0_v4 view_position;
 __asm__(".extern D_L05_001DD670, 8");
-extern u8 D_L05_001DD670[8];
+extern u8 soldier_bot_thruster_offsets[8];
 __asm__(".extern D_L05_001DD650, 8");
-extern u8 D_L05_001DD650[8];
+extern u8 soldier_bot_thruster_particle_spec[8];
 
 /* Emits the flying bot's exhaust: five particles at each of two offsets from the torso's point
    2, thrown downward in the bot's axes with a little jitter. */
-void func_L05_0035AFB8(u8 *moby)
+void soldier_bot_thruster_particles(u8 *moby)
 {
     u8 *pvars;
     s32 i;
@@ -2566,15 +2574,15 @@ void func_L05_0035AFB8(u8 *moby)
     pvars = *(u8 **)(moby + 0x68);
     *(vu0_q *)&velocity = 0;
     for (i = 0; i < 2; i++) {
-        func_003C2F58(*(s32 *)(pvars + 0x3EC), 2, &position);
-        func_003C2EC0(*(void **)(pvars + 0x3EC), 2, joint_matrix);
-        func_0038D028(&offset, D_L05_001DD670 + i * 0x10, joint_matrix);
+        moby_point_position(*(s32 *)(pvars + 0x3EC), 2, &position);
+        moby_joint_matrix(*(void **)(pvars + 0x3EC), 2, joint_matrix);
+        vec4_transform(&offset, soldier_bot_thruster_offsets + i * 0x10, joint_matrix);
         {
             vu0_q x, y, a, u, w;
             __asm__("lqc2 %0, %1" : "=j"(x) : "m"(position));
             __asm__("lqc2 %0, %1" : "=j"(y) : "m"(offset));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(a) : "j"(x), "j"(y));
-            __asm__("lqc2 %0, %1" : "=j"(y) : "m"(D_L05_001E2680));
+            __asm__("lqc2 %0, %1" : "=j"(y) : "m"(view_position));
             __asm__("sqc2 %1, %0" : "=m"(*(vu0_q *)&t) : "j"(y));
             __asm__("sqc2 %1, %0" : "=m"(position) : "j"(a));
             __asm__("lqc2 %0, %1" : "=j"(u) : "m"(position));
@@ -2582,15 +2590,15 @@ void func_L05_0035AFB8(u8 *moby)
             __asm__("vsub.xyz %0, %1, %2" : "=j"(u) : "j"(w), "j"(u));
             __asm__("sqc2 %1, %0" : "=m"(*(vu0_q *)&d) : "j"(u));
         }
-        func_0038CF68(&d, &d, 0.0f);
+        vec_set_length(&d, &d, 0.0f);
         vec_add_ab(&position, &position, &d);
         for (j = 0; j < 5; j++) {
-            func_003C4C18(&position, 0.0f);
-            velocity.x = func_003824E0(0.0f, 0.0f) * 0.020000001f;
-            velocity.y = func_003824E0(0.0f, 0.0f) * 0.020000001f;
-            velocity.z = func_003824E0(-15.0f, -16.0f) * 0.020000001f;
-            func_0038D000(&velocity, &velocity, moby + 0xC0);
-            func_L05_00468EA8(&position, &velocity, D_L05_001DD650, func_00382468(2), func_00382468(3) - 1);
+            vec_jitter(&position, 0.0f);
+            velocity.x = rand_range(0.0f, 0.0f) * 0.020000001f;
+            velocity.y = rand_range(0.0f, 0.0f) * 0.020000001f;
+            velocity.z = rand_range(-15.0f, -16.0f) * 0.020000001f;
+            vec_rotate_by_matrix(&velocity, &velocity, moby + 0xC0);
+            particle_spawn_type_56(&position, &velocity, soldier_bot_thruster_particle_spec, rand_below(2), rand_below(3) - 1);
         }
     }
 }

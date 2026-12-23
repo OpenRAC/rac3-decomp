@@ -1,37 +1,38 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
-/* NTSC-U version of func_00299C88 (src/mp_core/card/prompt.c): text ids 0x196, 0x199 (the second), 0x19C, 0x19E and 0x1A0 one lower; two messages print the strings D_U_00243D88 and D_U_00243DA0 where PAL prints texts 0x199 and 0x1A2 */
+/* NTSC-U version of func_00299C88 (src/mp_core/card/prompt.c): text ids 0x196, 0x199 (the second), 0x19C, 0x19E and 0x1A0 one lower; two messages print the strings `mp_card_state21_text_us` and `mp_card_state27_text_us` where PAL prints texts 0x199 and 0x1A2 */
 
-extern void func_U_00299C68(void);
+extern void mp_draw_card_prompt_us(void);
 
 /* localdecomp:start func_U_00299C68 */
-extern s32 D_U_00240578;
-typedef struct { s32 w; s32 h; s32 x; s32 y; } Scr_00299C88;
-extern Scr_00299C88 D_U_00240480 __attribute__((section(".sdata")));
-extern u8 D_U_00241F2C;
-extern u8 D_U_002446F0;
-extern char D_U_00243D70[];
-extern char D_U_00243D78[];
-extern char D_U_00243D88[];
-extern char D_U_00243DA0[];
-extern char D_U_0024F070[];
-extern u8 D_U_00241F2D;
+extern s32 mp_card_dialog_state_us;
+typedef struct { s32 w; s32 h; s32 x; s32 y; } PromptScreenUs;
+extern PromptScreenUs mp_screen_width_us __attribute__((section(".sdata")));
+extern u8 mp_front_end_card_prompts_us;
+extern u8 mp_card_load_mode_us;
+extern char mp_default_card_message_us[];
+extern char mp_card_prompt_format_us[];
+extern char mp_card_state21_text_us[];
+extern char mp_card_state27_text_us[];
+extern char mp_card_prompt_text_us[];
+extern u8 mp_card_return_on_cancel_us;
 extern char *func_U_0027B958(s32);
 extern s32 func_U_00120048(char *, char *, ...);
 extern void func_U_00281280(f32, f32, unsigned long, char *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
-void func_U_00299C68(void) {
-    char *a = D_U_00243D70;
+void mp_draw_card_prompt_us(void) {
+    char *a = mp_default_card_message_us;
     char *b = 0;
     s32 ok = 1;
     char *c = 0;
-    switch (D_U_00240578) {
+    switch (mp_card_dialog_state_us) {
     case 8:
         b = func_U_0027B958(0x8E3);
         c = func_U_0027B958(0x8DF);
         a = func_U_0027B958(0x1A3);
         break;
     case 14:
-        if (D_U_002446F0 != 0) {
+        if (mp_card_load_mode_us != 0) {
             a = func_U_0027B958(0x195);
             b = func_U_0027B958(0x11E8);
             break;
@@ -68,14 +69,14 @@ void func_U_00299C68(void) {
         a = func_U_0027B958(0x194);
         break;
     case 21:
-        if (D_U_002446F0 != 0) {
+        if (mp_card_load_mode_us != 0) {
             a = func_U_0027B958(0x195);
             b = func_U_0027B958(0x11E8);
             break;
         }
-        if (D_U_00241F2C != 0) {
-            func_U_00120048(D_U_0024F070, D_U_00243D78, D_U_00243D88, 1, 1, func_U_0027B958(0x19A));
-            a = D_U_0024F070;
+        if (mp_front_end_card_prompts_us != 0) {
+            func_U_00120048(mp_card_prompt_text_us, mp_card_prompt_format_us, mp_card_state21_text_us, 1, 1, func_U_0027B958(0x19A));
+            a = mp_card_prompt_text_us;
             b = func_U_0027B958(0x8E2);
             c = func_U_0027B958(0x8DF);
         } else {
@@ -94,8 +95,8 @@ void func_U_00299C68(void) {
     case 27:
         b = func_U_0027B958(0x8E2);
         c = func_U_0027B958(0x8DF);
-        func_U_00120048(D_U_0024F070, D_U_00243D78, D_U_00243DA0, 1, 1, func_U_0027B958(0x11E8));
-        a = D_U_0024F070;
+        func_U_00120048(mp_card_prompt_text_us, mp_card_prompt_format_us, mp_card_state27_text_us, 1, 1, func_U_0027B958(0x11E8));
+        a = mp_card_prompt_text_us;
         break;
     case 26:
         b = func_U_0027B958(0x8E2);
@@ -103,15 +104,15 @@ void func_U_00299C68(void) {
         a = func_U_0027B958(0x1A5);
         break;
     case 4: case 5: case 6:
-        if (D_U_00241F2C != 0 && D_U_002446F0 == 0) {
+        if (mp_front_end_card_prompts_us != 0 && mp_card_load_mode_us == 0) {
             b = func_U_0027B958(0x8E2);
             c = func_U_0027B958(0x8DF);
             a = func_U_0027B958(0x19B);
-        } else if (D_U_00241F2D != 0) {
+        } else if (mp_card_return_on_cancel_us != 0) {
             b = func_U_0027B958(0x8E2);
             a = func_U_0027B958(0x19B);
         } else {
-            if (D_U_002446F0 != 0) {
+            if (mp_card_load_mode_us != 0) {
                 a = func_U_0027B958(0x195);
             } else {
                 a = func_U_0027B958(0x19D);
@@ -128,9 +129,9 @@ void func_U_00299C68(void) {
         break;
     }
     if (ok) {
-        if (a != 0) func_U_00281280((f32)D_U_00240480.x, (f32)D_U_00240480.y, 0x8066CCFF, a, -1, 1.0f, 1.0f, 1, 0, 0x80000000, 0.0f, 0.0f);
-        if (b != 0) func_U_00281280((f32)(D_U_00240480.x - 100), (f32)(D_U_00240480.y + 70), 0x8066CCFF, b, -1, 1.0f, 1.0f, 1, 0, 0x80000000, 0.0f, 0.0f);
-        if (c != 0) func_U_00281280((f32)(D_U_00240480.x + 100), (f32)(D_U_00240480.y + 70), 0x8066CCFF, c, -1, 1.0f, 1.0f, 1, 0, 0x80000000, 0.0f, 0.0f);
+        if (a != 0) func_U_00281280((f32)mp_screen_width_us.x, (f32)mp_screen_width_us.y, 0x8066CCFF, a, -1, 1.0f, 1.0f, 1, 0, 0x80000000, 0.0f, 0.0f);
+        if (b != 0) func_U_00281280((f32)(mp_screen_width_us.x - 100), (f32)(mp_screen_width_us.y + 70), 0x8066CCFF, b, -1, 1.0f, 1.0f, 1, 0, 0x80000000, 0.0f, 0.0f);
+        if (c != 0) func_U_00281280((f32)(mp_screen_width_us.x + 100), (f32)(mp_screen_width_us.y + 70), 0x8066CCFF, c, -1, 1.0f, 1.0f, 1, 0, 0x80000000, 0.0f, 0.0f);
     }
 }
 /* localdecomp:end func_U_00299C68 */

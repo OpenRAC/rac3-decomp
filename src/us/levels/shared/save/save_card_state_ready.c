@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
-extern s32 D_001A4560[];
+extern s32 mp_memcard_block_us[];
 
 /* localdecomp:start func_L39_005A34C8 */
-/* Sets a global mode value (0x578) from the state in D_001A4560 and a flags word (bit 4 gives 0x1E,
+/* Sets a global mode value (0x578) from the state in `mp_memcard_block_us` and a flags word (bit 4 gives 0x1E,
  * bit 2 gives 0x1D), and maps flag bit 0x80 to mode 0x18 or 0x100 to mode 0x16, clearing that bit
  * and setting 0x40. */
-void func_L39_005A34C8(void) {
+void save_card_state_ready(void) {
     s32 flags;
     s32 initial_mode;
     s32 button_mode;
     s32 updated_flags;
-    if (D_001A4560[2] != 2) {
+    if (mp_memcard_block_us[2] != 2) {
         initial_mode = 4;
     } else {
         flags = *(s32 *)0x0024057C;

@@ -1,19 +1,21 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_003B9130 (src/levels/shared/L03_003B8F10.c) */
 #include "vu0.h"
 
 /* localdecomp:start func_L03_003B7490 */
-extern void func_L01_00440A88(f32 *, f32, f32);
+extern void vec_random_direction_length(f32 *, f32, f32);
 extern void func_003886E8(void *, void *, f32);
 __asm__(".extern D_L03_001DEACC, 4");
 __asm__(".extern D_L03_001DEAD0, 4");
 __asm__(".extern D_L03_001DEAD4, 4");
 __asm__(".extern D_L03_001DEAD8, 4");
-extern f32 D_L03_001DEACC;
-extern f32 D_L03_001DEAD0;
-extern u8 D_L03_001DEAD4;
-extern f32 D_L03_001DEAD8;
+extern f32 ring_shot_particle_speed_min_us;
+extern f32 ring_shot_particle_speed_max_us;
+extern u8 ring_shot_particle_texture_us;
+extern f32 ring_shot_particle_size_us;
 
 typedef struct {
     u8 *m;
@@ -22,12 +24,12 @@ typedef struct {
     u16 hA;
     s32 pad0C;
     f32 v10[3];
-} Ctl_3B9130;
+} RingShotParticleSourceUs;
 
 /* Updates one trail particle tied to a moby: on its first frame copies the moby's position and
  * picks a random drift vector, then fades its alpha with age and keeps it offset from the moby by
  * the scaled drift. */
-void func_L03_003B7490(u8 *e, Ctl_3B9130 *s) {
+void ring_shot_particle_update_us(u8 *e, RingShotParticleSourceUs *s) {
     u8 *m;
     vu0_v4 d;
     s32 i;
@@ -47,10 +49,10 @@ void func_L03_003B7490(u8 *e, Ctl_3B9130 *s) {
         return;
     }
     if (s->hA & 1) {
-        e[2] = D_L03_001DEAD4;
+        e[2] = ring_shot_particle_texture_us;
         *(vu0_q *)(e + 0x10) = *(vu0_q *)(m + 0x10);
-        func_L01_00440A88(&d.x, D_L03_001DEACC * 0.016666668f, D_L03_001DEAD0 * 0.016666668f);
-        c = D_L03_001DEAD8 * 210000.0f;
+        vec_random_direction_length(&d.x, ring_shot_particle_speed_min_us * 0.016666668f, ring_shot_particle_speed_max_us * 0.016666668f);
+        c = ring_shot_particle_size_us * 210000.0f;
         s->v10[0] = d.x;
         s->v10[1] = d.y;
         s->v10[2] = d.z;

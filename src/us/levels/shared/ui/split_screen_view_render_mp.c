@@ -1,19 +1,21 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_00576E48 (src/levels/shared/L39_00576E48.c): the resident table D_001A5810 is D_001A5990 on NTSC-U; level data moved */
+/* NTSC-U counterpart of func_L39_00576E48 (src/levels/shared/L39_00576E48.c): the resident table `hero_attach_mats` is `mp_player_settings_us` on NTSC-U; level data moved */
 /* localdecomp:start func_L39_00576108 */
-extern s32 D_L39_00241298;
-extern void (*D_L39_0024BB40[])(void);
-extern void (*D_L39_0024BB50[])(void);
+extern s32 split_screen_view_index_us;
+extern void (*split_screen_view_setup_funcs_us[])(void);
+extern void (*split_screen_view_after_funcs_us[])(void);
 extern s32 D_L39_0024C094;
-extern s32 D_L39_0024CB38[];
-extern s32 D_L39_0024CB48[];
+extern s32 tie_instances_by_view_mp_us[];
+extern s32 tie_instances_end_by_view_mp_us[];
 extern s32 D_L39_0024CB58[];
 extern s32 D_L39_0024CB98[];
 extern s32 D_L39_0024CB68[];
 extern s32 D_L39_0024CB78_00576108[];
 extern s32 D_L39_0024CB88[];
-extern s32 D_L39_0024CAE4;
+extern s32 tie_instances_mp_us;
 extern s32 D_L39_0024CAE8_00576108;
 extern s32 D_L39_0024CAF4;
 extern s32 D_L39_0024CB1C;
@@ -21,50 +23,50 @@ extern s32 D_L39_0024CB10;
 extern s32 D_L39_0024CB14;
 extern s32 D_L39_0024CB18;
 
-extern s32 D_001A5990[];
-extern f32 D_L39_0024BC4C;
-extern f32 D_L39_0024B910[] __attribute__((section(".sdata")));
-extern void func_L39_00619DA8(void);
-extern void func_L01_00400DF8(s32);
-extern void func_L39_00587B70(s32);
+extern s32 mp_player_settings_us[];
+extern f32 render_time_fraction_mp_us;
+extern f32 split_screen_view_times_us[] __attribute__((section(".sdata")));
+extern void mp_heroes_visibility_update(void);
+extern void view_layout_apply(s32);
+extern void render_frame_mp(s32);
 extern void func_003A3DA0(s32);
-extern void func_L39_005FA660(void);
+extern void display_list_send(void);
 extern void func_003A3C00(void);
 
 
-void func_L39_00576108(s32 a, s32 b, s32 c, s32 d)
+void split_screen_view_render_mp(s32 a, s32 b, s32 c, s32 d)
 {
     f32 t;
     s32 i;
     s32 j;
 
-    D_L39_00241298 = a;
-    func_L39_00619DA8();
-    if (D_L39_0024BB40[a] != 0) {
-        D_L39_0024BB40[a]();
+    split_screen_view_index_us = a;
+    mp_heroes_visibility_update();
+    if (split_screen_view_setup_funcs_us[a] != 0) {
+        split_screen_view_setup_funcs_us[a]();
     }
-    func_L01_00400DF8(b);
+    view_layout_apply(b);
     if (c == 0) {
         D_L39_0024C094 = 1;
     }
-    i = D_L39_00241298;
-    D_L39_0024CAE4 = D_L39_0024CB38[i];
-    D_L39_0024CAE8_00576108 = D_L39_0024CB48[i];
+    i = split_screen_view_index_us;
+    tie_instances_mp_us = tie_instances_by_view_mp_us[i];
+    D_L39_0024CAE8_00576108 = tie_instances_end_by_view_mp_us[i];
     D_L39_0024CAF4 = D_L39_0024CB58[i];
     D_L39_0024CB1C = D_L39_0024CB98[i];
     D_L39_0024CB10 = D_L39_0024CB68[i];
     D_L39_0024CB14 = D_L39_0024CB78_00576108[i];
     D_L39_0024CB18 = D_L39_0024CB88[i];
-    t = (f32)*(volatile u32 *)0x10000800 / (D_001A5990[0] != 0 ? 11520.0f : 9600.0f);
-    func_L39_00587B70(a);
-    D_L39_0024B910[a] = D_L39_0024BC4C - t;
-    j = D_L39_00241298;
+    t = (f32)*(volatile u32 *)0x10000800 / (mp_player_settings_us[0] != 0 ? 11520.0f : 9600.0f);
+    render_frame_mp(a);
+    split_screen_view_times_us[a] = render_time_fraction_mp_us - t;
+    j = split_screen_view_index_us;
     D_L39_0024CB68[j] = D_L39_0024CB10;
     D_L39_0024CB78_00576108[j] = D_L39_0024CB14;
     D_L39_0024CB88[j] = D_L39_0024CB18;
     if (j != 0) {
-        D_L39_0024CAE4 = D_L39_0024CB38[0];
-        D_L39_0024CAE8_00576108 = D_L39_0024CB48[0];
+        tie_instances_mp_us = tie_instances_by_view_mp_us[0];
+        D_L39_0024CAE8_00576108 = tie_instances_end_by_view_mp_us[0];
         D_L39_0024CAF4 = D_L39_0024CB58[0];
         D_L39_0024CB1C = D_L39_0024CB98[0];
         D_L39_0024CB10 = D_L39_0024CB68[0];
@@ -73,11 +75,11 @@ void func_L39_00576108(s32 a, s32 b, s32 c, s32 d)
     }
     if (d == 0) {
         func_003A3DA0(1);
-        func_L39_005FA660();
+        display_list_send();
         func_003A3C00();
     }
-    if (D_L39_0024BB50[a] != 0) {
-        D_L39_0024BB50[a]();
+    if (split_screen_view_after_funcs_us[a] != 0) {
+        split_screen_view_after_funcs_us[a]();
     }
 }
 /* localdecomp:end func_L39_00576108 */

@@ -1,22 +1,26 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 LINKER_REMNANT("asm/levels", func_L01_004077C8);
 
 /* localdecomp:start func_L01_004077D0 */
-extern char D_L01_001E6F60[];
-extern int D_L01_001DF9FC;
-extern void func_0038CB78(void *, int, int);
+extern char pixel_queries[];
+extern int pixel_query_count;
+extern void fill_words(void *, int, int);
 /* Clears the 32 screen-region pixel queries and their count. */
-void func_L01_004077D0(void) {
-    func_0038CB78(D_L01_001E6F60, 0, 1536);
-    D_L01_001DF9FC = 0;
+void pixel_queries_clear(void) {
+    fill_words(pixel_queries, 0, 1536);
+    pixel_query_count = 0;
 }
 /* localdecomp:end func_L01_004077D0 */
 
 LINKER_REMNANT("asm/levels", func_L01_00407800);
 
 /* localdecomp:start func_L01_00407808 */
-extern char D_L01_001E6F60[];
+extern char pixel_queries[];
 typedef struct {
     u8 pad0[16];
     s32 w16;
@@ -28,19 +32,19 @@ typedef struct {
     u16 h36;
     u16 h38;
     u8 pad2[8];
-} S405438;
+} PixelQuery;
 
-extern s32 D_L01_001DF9FC;
+extern s32 pixel_query_count;
 
 /* Sets up a screen-region pixel query: rectangle, threshold and where to store the result. A
    negative slot takes a free slot. Returns the slot, or -1 when none is free. */
-s32 func_L01_00407808(s32 slot, u16 x, u16 y, u16 width, u16 height, s32 threshold, s32 result) {
-    S405438 *query;
+s32 pixel_query_add(s32 slot, u16 x, u16 y, u16 width, u16 height, s32 threshold, s32 result) {
+    PixelQuery *query;
     s32 i;
 
     if (slot < 0) {
         for (i = 0; i < 32; i++) {
-            if (!(((S405438 *)&D_L01_001E6F60)[i].w28 & 5)) {
+            if (!(((PixelQuery *)&pixel_queries)[i].w28 & 5)) {
                 slot = i;
             }
         }
@@ -48,8 +52,8 @@ s32 func_L01_00407808(s32 slot, u16 x, u16 y, u16 width, u16 height, s32 thresho
             return -1;
         }
     }
-    D_L01_001DF9FC++;
-    query = &((S405438 *)&D_L01_001E6F60)[slot];
+    pixel_query_count++;
+    query = &((PixelQuery *)&pixel_queries)[slot];
     query->h32 = x;
     query->h34 = y;
     query->h36 = width;
@@ -64,7 +68,7 @@ s32 func_L01_00407808(s32 slot, u16 x, u16 y, u16 width, u16 height, s32 thresho
 LINKER_REMNANT("asm/levels", func_L01_004078A8);
 
 /* localdecomp:start func_L01_004078B0 */
-extern char D_L01_001E6F60[];
+extern char pixel_queries[];
 typedef struct {
     u8 pad0[16];
     f32 *w16;
@@ -81,8 +85,8 @@ typedef struct {
 
 /* Stores the fraction of the query rectangle's pixels whose low 24 bits are not above the
    query's threshold. */
-void func_L01_004078B0(u32 *pixels, s32 slot) {
-    S4054E0 *query = &((S4054E0 *)&D_L01_001E6F60)[slot];
+void ComputeRegionThresholdRatio(u32 *pixels, s32 slot) {
+    S4054E0 *query = &((S4054E0 *)&pixel_queries)[slot];
     s32 pixel_count = query->h36 * query->h38;
     s32 above = 0;
     s32 i;
@@ -92,7 +96,7 @@ void func_L01_004078B0(u32 *pixels, s32 slot) {
             above++;
         }
     }
-    *(&((S4054E0 *)&D_L01_001E6F60)[slot])->w16 = (f32)(pixel_count - above) / (f32)pixel_count;
+    *(&((S4054E0 *)&pixel_queries)[slot])->w16 = (f32)(pixel_count - above) / (f32)pixel_count;
 }
 /* localdecomp:end func_L01_004078B0 */
 
@@ -107,10 +111,10 @@ typedef struct {
     u8 pad28[8];
 } S_407950;
 
-extern u8 *D_L01_001E1060[];
-extern s32 D_L01_001E1074;
-extern void func_L01_00415C18(s32, s32, s32, s32, u8 *);
-extern void func_0012A9F0(s32, s32);
+extern u8 *dma_packet_buffers_veldin[];
+extern s32 dma_packet_buffer_index_veldin;
+extern void gfx_capture_depth_rect(s32, s32, s32, s32, u8 *);
+extern void WaitGsPathsIdle(s32, s32);
 
 /* from rac2-decomp's func_00280710 */
 void func_L01_00407950(void) {
@@ -119,19 +123,19 @@ void func_L01_00407950(void) {
     s32 next;
     s32 i;
     s32 index;
-    if (D_L01_001DF9FC == 0) {
+    if (pixel_query_count == 0) {
         return;
     }
-    buffers[0] = D_L01_001E1060[1 - D_L01_001E1074];
+    buffers[0] = dma_packet_buffers_veldin[1 - dma_packet_buffer_index_veldin];
     buffers[1] = buffers[0] + 0x40000;
     /* two buffers alternate: one is counted while the next rectangle is read into the other */
     current = 0;
     next = -1;
     for (i = 31; i >= 0; i--) {
-        if (((S_407950 *)D_L01_001E6F60)[i].flags & 4) {
+        if (((S_407950 *)pixel_queries)[i].flags & 4) {
             next = i;
-            func_L01_00415C18(((S_407950 *)D_L01_001E6F60)[i].x, ((S_407950 *)D_L01_001E6F60)[i].y, ((S_407950 *)D_L01_001E6F60)[i].w, ((S_407950 *)D_L01_001E6F60)[i].h, buffers[current]);
-            func_0012A9F0(0, 0);
+            gfx_capture_depth_rect(((S_407950 *)pixel_queries)[i].x, ((S_407950 *)pixel_queries)[i].y, ((S_407950 *)pixel_queries)[i].w, ((S_407950 *)pixel_queries)[i].h, buffers[current]);
+            WaitGsPathsIdle(0, 0);
         }
     }
     if (next == -1) {
@@ -142,18 +146,18 @@ void func_L01_00407950(void) {
         current = 1 - current;
         next = -1;
         for (i = index - 1; i >= 0; i--) {
-            if (((S_407950 *)D_L01_001E6F60)[i].flags & 4) {
+            if (((S_407950 *)pixel_queries)[i].flags & 4) {
                 next = i;
-                func_L01_00415C18(((S_407950 *)D_L01_001E6F60)[i].x, ((S_407950 *)D_L01_001E6F60)[i].y, ((S_407950 *)D_L01_001E6F60)[i].w, ((S_407950 *)D_L01_001E6F60)[i].h, buffers[current]);
+                gfx_capture_depth_rect(((S_407950 *)pixel_queries)[i].x, ((S_407950 *)pixel_queries)[i].y, ((S_407950 *)pixel_queries)[i].w, ((S_407950 *)pixel_queries)[i].h, buffers[current]);
             }
         }
-        func_L01_004078B0(buffers[1 - current], index);
-        if (((S_407950 *)D_L01_001E6F60 + index)->flags & 1) {
-            ((S_407950 *)D_L01_001E6F60 + index)->flags &= ~5;
-            D_L01_001DF9FC--;
+        ComputeRegionThresholdRatio(buffers[1 - current], index);
+        if (((S_407950 *)pixel_queries + index)->flags & 1) {
+            ((S_407950 *)pixel_queries + index)->flags &= ~5;
+            pixel_query_count--;
         }
         if (next >= 0) {
-            func_0012A9F0(0, 0);
+            WaitGsPathsIdle(0, 0);
         }
         index = next;
     }
@@ -161,20 +165,20 @@ void func_L01_00407950(void) {
 /* localdecomp:end func_L01_00407950 */
 
 /* localdecomp:start func_L01_00407B38 */
-extern void func_003A9440(s32, unsigned long);
-extern void func_L01_00407B38();
+extern void packet_set_gs_register(s32, unsigned long);
+extern void sky_draw_pass();
 
-extern void func_003CE250(void);
-extern void func_003CE1B0(void);
-extern void func_003CE2C0(void);
-extern s32 D_001A1ED8[];
+extern void sky_draw_begin(void);
+extern void sky_draw_shells(void);
+extern void do_gif_paging(void);
+extern s32 depth_buffer_address[];
 /* Runs three drawing calls (the last is DoGifPaging), then sets the GS pixel test and Z buffer
    registers. */
-void func_L01_00407B38(void) {
-    func_003CE250();
-    func_003CE1B0();
-    func_003CE2C0();
-    func_003A9440(0x47, 0x5360B);
-    func_003A9440(0x4E, (D_001A1ED8[0] >> 13) | 0x1000000);
+void sky_draw_pass(void) {
+    sky_draw_begin();
+    sky_draw_shells();
+    do_gif_paging();
+    packet_set_gs_register(0x47, 0x5360B);
+    packet_set_gs_register(0x4E, (depth_buffer_address[0] >> 13) | 0x1000000);
 }
 /* localdecomp:end func_L01_00407B38 */

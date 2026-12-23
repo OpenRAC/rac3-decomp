@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0066D3A8 (src/levels/shared/L39_0066D3A8.c) */
 /* localdecomp:start func_L39_0066AAA0 */
 typedef struct {
     u8 pad0[0x2558];
     s32 *f2558;
-} P_0066D3A8;
+} ClientLeftPlayer;
 typedef struct {
     u8 pad0[4];
     s32 w4;
@@ -21,34 +23,34 @@ typedef struct {
     u8 b50;
     u8 b51;
     u8 pad52[2];
-} E_0066D3A8;
+} Type7GuberRecord;
 typedef struct {
     u8 pad0[8];
     s32 w8;
     u8 pad0C[0x128 - 0xC];
     s32 w128;
-} G_0066D3A8;
+} ClientLeftNetState;
 
-extern G_0066D3A8 D_001A5E50;
-extern s32 D_L39_002464B4;
-extern P_0066D3A8 *D_L39_0024CF20[] __attribute__((section(".sdata")));
-extern E_0066D3A8 D_L39_00343428[];
-extern void func_L39_0061BB00(void *);
-extern void func_L39_0066B188(s32 *, s32, u8, u8);
+extern ClientLeftNetState mp_network_state_us;
+extern s32 guber_type7_client_left_time_us;
+extern ClientLeftPlayer *mp_player_objects_us[] __attribute__((section(".sdata")));
+extern Type7GuberRecord guber_pool_type7_us[];
+extern void guber_owned_remove(void *);
+extern void guber_type7_send_grant(s32 *, s32, u8, u8);
 
 /* Handles player id leaving slot n: picks a replacement id from the other player slots, then walks
  * the 512 entries and resets or reassigns each entry that referenced the leaving id. */
-void func_L39_0066AAA0(s32 n, s32 id)
+void guber_type7_client_left_us(s32 n, s32 id)
 {
     s32 best;
     s32 i;
-    E_0066D3A8 *e;
+    Type7GuberRecord *e;
 
-    D_L39_002464B4 = D_001A5E50.w128;
+    guber_type7_client_left_time_us = mp_network_state_us.w128;
     best = -1;
     for (i = n + 1; i < 8; i++) {
-        if (D_L39_0024CF20[i] != 0) {
-            s32 v = *D_L39_0024CF20[i]->f2558;
+        if (mp_player_objects_us[i] != 0) {
+            s32 v = *mp_player_objects_us[i]->f2558;
             if (v != id) {
                 best = v;
             }
@@ -56,8 +58,8 @@ void func_L39_0066AAA0(s32 n, s32 id)
     }
     if (best == -1) {
         for (i = 0; i < n; i++) {
-            if (D_L39_0024CF20[i] != 0) {
-                s32 v = *D_L39_0024CF20[i]->f2558;
+            if (mp_player_objects_us[i] != 0) {
+                s32 v = *mp_player_objects_us[i]->f2558;
                 if (v != id) {
                     best = v;
                 }
@@ -65,13 +67,13 @@ void func_L39_0066AAA0(s32 n, s32 id)
         }
     }
     for (i = 0; i < 512; i++) {
-        e = &D_L39_00343428[i];
+        e = &guber_pool_type7_us[i];
         if (e->b2C == 0) {
             continue;
         }
         if (e->w44 == id) {
-            if (e->w34 == D_001A5E50.w8) {
-                func_L39_0061BB00(e);
+            if (e->w34 == mp_network_state_us.w8) {
+                guber_owned_remove(e);
             }
             e->w4 = -1;
             e->w34 = -1;
@@ -80,9 +82,9 @@ void func_L39_0066AAA0(s32 n, s32 id)
             e->b50 = 0;
             e->b51 = 1;
             e->w44 = best;
-        } else if (e->w44 == D_001A5E50.w8) {
+        } else if (e->w44 == mp_network_state_us.w8) {
             if (e->w4C == id) {
-                func_L39_0066B188((s32 *)e, e->w48, e->b51, *(u8 *)&D_001A5E50.w8);
+                guber_type7_send_grant((s32 *)e, e->w48, e->b51, *(u8 *)&mp_network_state_us.w8);
                 e->w4C = -1;
                 e->b51++;
             } else if (e->w48 == id) {

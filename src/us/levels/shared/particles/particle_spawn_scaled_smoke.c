@@ -1,17 +1,19 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00469210 (src/levels/shared/L01_00465878.c). */
 #include "common.h"
 #include "vu0.h"
-extern u8 *func_L01_0045E438(s32);
+extern u8 *particle_alloc(s32);
 extern u8 func_0013D3E0(void);
 #include "vu0.h"
 #include "vu0.h"
-extern u8 *func_L01_0045E438(s32);
+extern u8 *particle_alloc(s32);
 extern u8 func_0013D3E0(void);
 #include "vu0.h"
-extern u8 *func_L01_0045E438(s32);
+extern u8 *particle_alloc(s32);
 #include "vu0.h"
-extern u8 *func_L01_0045E438(s32);
-extern u32 func_L01_00445B88(f32 r, f32 g, f32 b, f32 a);
+extern u8 *particle_alloc(s32);
+extern u32 colour_from_floats(f32 r, f32 g, f32 b, f32 a);
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -19,7 +21,7 @@ extern u32 func_L01_00445B88(f32 r, f32 g, f32 b, f32 a);
 #include "vu0.h"
 #include "vu0.h"
 #include "structs/hero.h"
-extern u8 *func_L01_0045E438(s32);
+extern u8 *particle_alloc(s32);
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -38,7 +40,7 @@ typedef struct {
     s16 life;                      /* 0x0A */
     f32 size;                      /* 0x0C */
     vu0_q position;                /* 0x10 */
-} Particle_00469210;
+} ScaledSmokeParticle;
 typedef struct {
     vu0_q velocity;                /* 0x20 */
     f32 phase;                     /* 0x30 */
@@ -48,28 +50,28 @@ typedef struct {
     u8 scale;                      /* 0x39 */
     u8 pad3A[2];
     s32 value;                     /* 0x3C */
-} Debris_00469210;
-extern u8 *D_L01_00221148[];
-extern u8 *func_L01_0045E438(s32);
-extern u32 func_L01_00445B88(f32, f32, f32, f32);
+} ScaledSmokeVars;
+extern u8 *particle_split_smoke_textures_us[];
+extern u8 *particle_alloc(s32);
+extern u32 colour_from_floats(f32, f32, f32, f32);
 extern f32 func_0037E2A8(void);
 extern u8 func_0013D3E0(void);
 extern f32 func_0037E250(f32, f32);
 
-u8 *func_L01_00465BB8(vu0_q *position, vu0_q *velocity, u8 type, s32 value, u8 size, s32 render) {
-    Particle_00469210 *p = (Particle_00469210 *)func_L01_0045E438(0x28);
-    Debris_00469210 *d;
+u8 *particle_spawn_scaled_smoke(vu0_q *position, vu0_q *velocity, u8 type, s32 value, u8 size, s32 render) {
+    ScaledSmokeParticle *p = (ScaledSmokeParticle *)particle_alloc(0x28);
+    ScaledSmokeVars *d;
     if (p) {
         p->position = *position;
-        d = (Debris_00469210 *)((u8 *)p + 0x20);
+        d = (ScaledSmokeVars *)((u8 *)p + 0x20);
         d->velocity = *velocity;
-        p->rgba = func_L01_00445B88(0.7f, 0.7f, 0.7f, 0.08f);
+        p->rgba = colour_from_floats(0.7f, 0.7f, 0.7f, 0.08f);
         p->flags = 0;
         p->render2 = ((render >> 5) << 4) + 4;
         p->render = 0x44;
         d->phase = func_0037E2A8();
         p->spin = (s32)(d->phase * 256.0f);
-        p->texture = D_L01_00221148[0][func_0013D3E0() & 7];
+        p->texture = particle_split_smoke_textures_us[0][func_0013D3E0() & 7];
         d->scale = size;
         d->kind = type;
         d->t34 = 0;

@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003C99A0. */
 #include "vu0.h"
 extern void func_003BDA38(u8 *a, s32 b, f32 *out);
 
 /* localdecomp:start func_L07_003C7FE0 */
-typedef struct { u8 pad0[0x164]; u8 *texture; } Effects_003C7FE0;
-extern Effects_003C7FE0 D_L07_0021EC98;
+typedef struct { u8 pad0[0x164]; u8 *texture; } ParticleTextureListView;
+extern ParticleTextureListView particle_texture_lists_l07_us;
 
-void func_L07_003C7FE0(u8 *object) {
+void laser_bot_beam_sparks(u8 *object) {
     extern void func_003886E8(void *, void *, f32);
     extern s32 func_0037E208(s32, s32);
     extern s32 func_0037E1D8(s32);
@@ -16,7 +18,7 @@ void func_L07_003C7FE0(u8 *object) {
     extern f32 func_0037E2A8(void);
     extern void func_003BF6A8(void *, f32);
     extern void func_0037E4B8(void *, f32, f32, f32);
-    extern u8 *func_L01_0046C468(void *, void *, s32, u32, s32, s32, s32, f32, f32, s32, f32);
+    extern u8 *particle_spawn_flame(void *, void *, s32, u32, s32, s32, s32, f32, f32, s32, f32);
     vu0_v4 origin;
     vu0_v4 position;
     vu0_v4 velocity;
@@ -53,16 +55,16 @@ void func_L07_003C7FE0(u8 *object) {
         frame = func_0037E1D8(256);
         duration = func_0037E208(20, 40);
         size = func_0037E250(0.25f, 0.75f) * 210000.0f;
-        effect = func_L01_0046C468(&position, &velocity, duration, 0x806020, kind, 127, 0, size, size, 0, 0.0027222224f);
+        effect = particle_spawn_flame(&position, &velocity, duration, 0x806020, kind, 127, 0, size, size, 0, 0.0027222224f);
         if (effect) {
-            effect[2] = *D_L07_0021EC98.texture;
+            effect[2] = *particle_texture_lists_l07_us.texture;
             frame = effect[8] + 32;
         }
         size *= 0.3f;
-        effect = func_L01_0046C468(&position, &velocity, duration, 0xFFFFFF, kind, 127, 64, size, size, 0, 0.0027222224f);
+        effect = particle_spawn_flame(&position, &velocity, duration, 0xFFFFFF, kind, 127, 64, size, size, 0, 0.0027222224f);
         if (effect) {
             effect[8] = frame;
-            effect[2] = *D_L07_0021EC98.texture;
+            effect[2] = *particle_texture_lists_l07_us.texture;
         }
     }
 }

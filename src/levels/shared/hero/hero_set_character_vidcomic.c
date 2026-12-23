@@ -1,19 +1,24 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_30.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     u8 p0[0x34];
     u16 h34;
     u8 p36[0x66];
     s32 w9C;
-} M_004BB3E0;
+} VidcomicBodyMoby;
 typedef struct {
     u8 p0[0x1A0];
     s32 w1A0;
-} P_004BB3E0;
+} VidcomicBodyPad;
 typedef struct {
     u8 p0[0xBF4];
-    M_004BB3E0 *wBF4;
-    M_004BB3E0 *wBF8;
+    VidcomicBodyMoby *wBF4;
+    VidcomicBodyMoby *wBF8;
     u8 pBFC[4];
     f32 fC00;
     f32 fC04;
@@ -28,7 +33,7 @@ typedef struct {
     u8 p1A88[0x108];
     u8 a1B90[0x150];
     u8 a1CE0[0x8E0];
-    M_004BB3E0 *w25C0;
+    VidcomicBodyMoby *w25C0;
     u8 p25C4[0x20];
     u8 b25E4;
     u8 p25E5;
@@ -37,80 +42,80 @@ typedef struct {
     s32 w2850;
     s32 w2854;
     u16 h2858;
-} G_004BB3E0;
+} HeroSetCharacterVidcomic;
 
 /* localdecomp:start func_L30_004BB3E0 */
 /* Ps2EeAs only uses $gp for this if it knows the size before the use. */
 __asm__(".extern D_L30_001DBBD8, 4");
-extern G_004BB3E0 D_001A4BE0;
-extern P_004BB3E0 *D_001D52FC;
-extern s32 D_001D545C;
-extern s32 D_001D4BA0;
-extern f32 D_L30_001DBBD8;
-extern void func_00394F48();
-extern void func_00394F90();
-extern void func_00395478();
-extern void func_00393348(s32, s32, void *, void *, void *, s32, s32);
-extern void func_L01_0041C828(s32);
-extern void func_L01_00425FE0(s32);
-extern void func_L01_0044E740(void *);
-extern void func_L01_004436F4(void *);
-extern void func_L01_004E04E8(void);
-extern void func_L01_004E1560(void);
-extern void func_L01_004E2ED0(void);
-extern void func_L01_004EAA80(void);
-extern void func_L01_004ED188(void);
-extern void func_L01_0050FDD8(s32, s32);
-extern void func_L01_0050FED0(void);
-extern void func_L01_005108C0(s32);
-extern void func_L01_004ED658(s32);
-extern void func_L30_004BC210(s32);
-extern void func_L30_004CF4B0(s32, s32);
+extern HeroSetCharacterVidcomic hero;
+extern VidcomicBodyPad *hero_pad;
+extern s32 level_current;
+extern s32 clank_texture_state;
+extern f32 giant_clank_eye_height;
+extern void clank_ring_init();
+extern void clank_ring_update();
+extern void clank_ring_draw();
+extern void front_hud_widget_set(s32, s32, void *, void *, void *, s32, s32);
+extern void hud_run_slot_callback(s32);
+extern void clank_texture_load(s32);
+extern void clear_moby_transform_history(void *);
+extern void moby_env_transition_apply(void *);
+extern void hero_joint_springs_reset(void);
+extern void hero_sounds_stop(void);
+extern void hero_scale_update(void);
+extern void hero_fire_stop(void);
+extern void hand_slots_update(void);
+extern void hero_anim_cut(s32, s32);
+extern void hero_clear_queued_sequence(void);
+extern void set_hero_item_moby_flag_bit0(s32);
+extern void hero_restore_character(s32);
+extern void hero_l30_collision_size_update(s32);
+extern void hero_change_state_vidcomic(s32, s32);
 
 /* Changes the hero's body to the given kind and moby if it differs: stops firing and sounds,
    sets up health and per-body values (Clank, or the vid-comic form with its movement limits),
    then enters the given state. */
-void func_L30_004BB3E0(s32 body_kind, s32 state, M_004BB3E0 *body_moby) {
-    G_004BB3E0 *hero_data = &D_001A4BE0;
+void hero_set_character_vidcomic(s32 body_kind, s32 state, VidcomicBodyMoby *body_moby) {
+    HeroSetCharacterVidcomic *hero_data = &hero;
 
     if (hero_data->b25E4 != body_kind) {
         if (hero_data->b25E4 != 0) {
-            func_L01_004ED658(0);
+            hero_restore_character(0);
         }
         body_moby->h34 &= 0xFFBE;
-        func_L01_004EAA80();
+        hero_fire_stop();
         hero_data->b25E6 = 1;
-        func_L01_004ED188();
+        hand_slots_update();
         hero_data->w25C0 = hero_data->wBF8;
-        func_L01_0044E740(hero_data->a1B90);
-        func_L01_0044E740(hero_data->a1CE0);
+        clear_moby_transform_history(hero_data->a1B90);
+        clear_moby_transform_history(hero_data->a1CE0);
         hero_data->w25C0->w9C = -1;
-        func_L01_005108C0(1);
-        func_L01_004E1560();
-        func_L01_004E04E8();
+        set_hero_item_moby_flag_bit0(1);
+        hero_sounds_stop();
+        hero_joint_springs_reset();
         hero_data->b25E4 = body_kind;
         hero_data->wBF4 = body_moby;
         hero_data->w25C0 = body_moby;
         if (hero_data->b25E4 == 2) {
-            hero_data->f16CC = D_L30_001DBBD8;
+            hero_data->f16CC = giant_clank_eye_height;
         }
         if (hero_data->b25E4 == 1) {
             hero_data->f16CC = 1.1f;
-            if (D_001D52FC->w1A0 & 0x10) {
-                func_00393348(0x23, 0, func_00394F48, func_00394F90, func_00395478, 0, 0);
-                func_L01_0041C828(3);
+            if (hero_pad->w1A0 & 0x10) {
+                front_hud_widget_set(0x23, 0, clank_ring_init, clank_ring_update, clank_ring_draw, 0, 0);
+                hud_run_slot_callback(3);
             }
         }
-        func_L30_004BC210(1);
+        hero_l30_collision_size_update(1);
         {
-            G_004BB3E0 *hero_data2 = &D_001A4BE0;
+            HeroSetCharacterVidcomic *hero_data2 = &hero;
 
             hero_data2->w25C0->h34 |= 6;
             hero_data2->fC00 = 1.0f;
             hero_data2->fC04 = 1.0f;
-            func_L01_0050FED0();
-            func_L01_004436F4(hero_data2->w25C0);
-            func_L01_004E2ED0();
+            hero_clear_queued_sequence();
+            moby_env_transition_apply(hero_data2->w25C0);
+            hero_scale_update();
             switch (body_kind) {
             case 1:
                 hero_data2->h2858 = *(u16 *)&hero_data2->w2850;
@@ -120,10 +125,10 @@ void func_L30_004BB3E0(s32 body_kind, s32 state, M_004BB3E0 *body_moby) {
                 }
                 hero_data2->w1A50 = 0;
                 hero_data2->w1A58 = 0;
-                if (D_001D545C == 0x17 && D_001D4BA0 != body_kind) {
-                    func_L01_00425FE0(1);
+                if (level_current == 0x17 && clank_texture_state != body_kind) {
+                    clank_texture_load(1);
                 }
-                func_L01_0050FDD8(0x14, 0);
+                hero_anim_cut(0x14, 0);
                 break;
             case 3:
                 break;
@@ -138,7 +143,7 @@ void func_L30_004BB3E0(s32 body_kind, s32 state, M_004BB3E0 *body_moby) {
                 *(s32 *)((u8 *)hero_data2 + 0x1B08) = 0;
                 break;
             }
-            func_L30_004CF4B0(state, 2);
+            hero_change_state_vidcomic(state, 2);
         }
     }
 }

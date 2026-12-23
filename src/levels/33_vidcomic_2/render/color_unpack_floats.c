@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/levels/level_33.h"
 
 typedef struct {
     f32 f0;
     f32 f4;
     f32 f8;
     f32 fC;
-} S_func_L33_00344F88;
+} ColorFloats;
 
 /* localdecomp:start func_L33_00344F88 */
 /* Unpacks a packed 32-bit color into four floats in the order red, green, blue, alpha (0 to
    255). Does nothing when the output is null. */
-void func_L33_00344F88(S_func_L33_00344F88 *out, s32 color) {
+void color_unpack_floats(ColorFloats *out, s32 color) {
     u32 t;
     s32 alpha;
     f32 red;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00552750 (src/levels/shared/L39_00550D48.c): 25 -> 30; 0.0048 -> 0.00333333 */
 /* localdecomp:start func_L39_00551E00 */
@@ -6,11 +7,11 @@ typedef int u128_t __attribute__((mode(TI)));
 extern u8 *func_003C24B0_00551E00(s32, s32);
 extern f32 func_L39_005B25C8_00551E00(void);
 extern void func_0038CF68_00551E00(void *, void *, f32);
-extern void func_L39_005FC9F8(u8 *, u8 *, u8 *);
+extern void gravity_up_mp(u8 *, u8 *, u8 *);
 
 /* Spawns a moby of class 0x10A9 at a2 with a start vector a3, a random angle and fixed speeds,
  * linked to a1, in state 1 or 0 depending on a4, at 3.25 times its class scale. */
-u8 *func_L39_00551E00(s32 a0, u8 *a1, u8 *a2, u8 *a3, s32 a4, f32 a5) {
+u8 *deployable_10a9_spawn_mp(s32 a0, u8 *a1, u8 *a2, u8 *a3, s32 a4, f32 a5) {
     u8 *object = func_003C24B0_00551E00(0x10A9, 0x80);
     u8 *state;
     u8 stamp;
@@ -50,7 +51,7 @@ u8 *func_L39_00551E00(s32 a0, u8 *a1, u8 *a2, u8 *a3, s32 a4, f32 a5) {
         *(u16 *)(object + 0x34) |= 4;
         *(s32 *)(object + 0x98) = 0;
         state[0x70] = a1 != 0 && *(s16 *)(a1 + 0x2D8) != 0;
-        func_L39_005FC9F8(a1, pos, state + 0x60);
+        gravity_up_mp(a1, pos, state + 0x60);
         func_0038CF68_00551E00(state + 0x60, state + 0x60, 0.00333333341f);
     }
     return object;

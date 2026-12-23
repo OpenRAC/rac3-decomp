@@ -1,58 +1,64 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/level_04.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d66b0.h"
 
 /* localdecomp:start func_L04_003CD2C0 */
 #include "vu0.h"
 
-extern s32 func_L04_003CE120(u8 *a0);
-extern void func_L04_003CE5A8(u8 *arg0, s32 arg1);
-extern void func_L04_003CE660(u8 *);
-extern void func_L04_003CE760(u8 *, s32, s32, s32);
-extern void func_L04_003CEF60(u8 *, u8 *);
-extern void func_L04_003CF2B8();
-extern void func_L02_003516A8(void *a0);
-extern s32 func_L01_004561E0(u8 *);
-extern s32 func_L01_004561B8(u8 *);
-extern void func_L01_004450F0(u8 *, s32, s32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382468(s32);
-extern s32 func_0038CAD0(void *);
-extern f32 func_0038CF38(void *, void *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DBA0(f32, f32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_003824E0(f32, f32);
-extern void func_003C2F58(void *, s32, void *);
-extern s32 func_L01_0045BD10(u8 *, f32);
-extern void func_L01_0045BD78(u8 *, f32, f32, f32, f32);
-extern s32 func_L01_0044E1B8(void *, f32);
-extern u8 *func_L01_003B1750(u8 *, void *, void *, s32, s32, s32, s32, f32, f32);
-extern f32 func_L01_00443A18(f32, f32);
-extern void func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern s32 func_L01_00454370(u8 *, void *);
+extern s32 galactic_ranger_solo_prelude(u8 *a0);
+extern void galactic_ranger_solo_remove(u8 *arg0, s32 arg1);
+extern void galactic_ranger_solo_timers_tick(u8 *);
+extern void galactic_ranger_solo_set_sequence(u8 *, s32, s32, s32);
+extern void galactic_ranger_solo_hover(u8 *, u8 *);
+extern void galactic_ranger_solo_jets_draw();
+extern void moby_killed_default(void *a0);
+extern s32 moby_substate_entered(u8 *);
+extern s32 moby_state_entered(u8 *);
+extern void moby_set_state(u8 *, s32, s32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern s32 timer_tick(void *);
+extern f32 vec_distance_xy(void *, void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_between(f32, f32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern void vec_scale(void *, void *, f32);
+extern f32 rand_range(f32, f32);
+extern void moby_point_position(void *, s32, void *);
+extern s32 walker_turn_towards(u8 *, f32);
+extern void walker_set_params(u8 *, f32, f32, f32, f32);
+extern s32 anim_frame_reached(void *, f32);
+extern u8 *galactic_ranger_shot_spawn(u8 *, void *, void *, s32, s32, s32, s32, f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern void particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern s32 enemy_knockback_update(u8 *, void *);
 extern void func_L01_00451FE0(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, s32 e,
                               f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one,
                               s32 h, s32 k);
-extern void func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern void explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_0045A898(u8 *, void *, f32);
-extern f32 func_L01_004395E0(u8 *);
-extern void func_L01_00404A10(void *, void *);
-extern void func_L01_003CC808(u8 *, u8 *);
-extern void func_L01_0045A9F0(u8 *);
-extern u8 D_001A4C60[];
-extern s32 D_001A71A0[];
-extern u8 D_L01_001D66B0[8];
-extern f32 D_L04_001DE9F0;
-extern f32 D_L04_001DE9F4;
+extern void walker_step(u8 *, void *, f32);
+extern f32 moby_anim_frame_number(u8 *);
+extern void draw_callback_add(void *, void *);
+extern void galactic_ranger_jets_smoke(u8 *, u8 *);
+extern void walker_step_in_place(u8 *);
+extern u8 hero_position[];
+extern s32 hero_moby[];
+extern u8 zero_vector[8];
+extern f32 galactic_ranger_solo_runup_speed;
+extern f32 galactic_ranger_solo_runup_accel;
 __asm__(".extern D_L04_001DE9F0, 4");
 __asm__(".extern D_L04_001DE9F4, 4");
 
 /* Update of a two-part Galactic Ranger that acts on its own (legs, with the torso moby at pvar
    +0x300). The sub-state picks what to do next and the state runs it, including firing Ranger
    shots at its target, dying, and taking off and flying. */
-void func_L04_003CD2C0(u8 *moby) {
+void galactic_ranger_solo_update(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     vu0_v4 point;
     vu0_v4 direction;
@@ -60,61 +66,61 @@ void func_L04_003CD2C0(u8 *moby) {
     f32 f;
     s32 knockback;
 
-    if (func_L04_003CE120(moby) != 0) {
-        func_L04_003CE5A8(moby, 1);
+    if (galactic_ranger_solo_prelude(moby) != 0) {
+        galactic_ranger_solo_remove(moby, 1);
         return;
     }
     switch (moby[0x95]) {
     case 0:
         if (moby[0x20] != 0xC) {
-            if ((func_L01_004561E0(moby) != 0) || ((moby[0x20] == 2) && (moby[0x94] == 9))) {
-                if ((moby[0x94] != 9) && (func_0038CF38(moby + 0x10, D_001A4C60) < *(f32 *)(pvars + 0x2E4))) {
-                    func_L01_004450F0(moby, 9, -1);
+            if ((moby_substate_entered(moby) != 0) || ((moby[0x20] == 2) && (moby[0x94] == 9))) {
+                if ((moby[0x94] != 9) && (vec_distance_xy(moby + 0x10, hero_position) < *(f32 *)(pvars + 0x2E4))) {
+                    moby_set_state(moby, 9, -1);
                 } else {
-                    *(s32 *)(pvars + 0x2F4) = func_00382498(0, 0x2D);
-                    func_L01_004450F0(moby, 3, -1);
+                    *(s32 *)(pvars + 0x2F4) = rand_int(0, 0x2D);
+                    moby_set_state(moby, 3, -1);
                 }
             }
-            if ((*(s16 *)(pvars + 0x234) == 1) && (func_0038CAD0(pvars + 0x2F4) != 0)) {
-                if (func_00382468(5) != 0) {
-                    func_L01_004450F0(moby, 1, 1);
+            if ((*(s16 *)(pvars + 0x234) == 1) && (timer_tick(pvars + 0x2F4) != 0)) {
+                if (rand_below(5) != 0) {
+                    moby_set_state(moby, 1, 1);
                 } else {
-                    func_L01_004450F0(moby, 1, 2);
+                    moby_set_state(moby, 1, 2);
                 }
             }
         }
         break;
     case 1:
         if (moby[0x20] != 0xC) {
-            if ((func_L01_004561E0(moby) != 0) || ((moby[0x20] == 2) && (moby[0x94] == 0xA) && (*(s32 *)(pvars + 0x2FC) <= 0))) {
-                *(s32 *)(pvars + 0x2F4) = func_00382498(0x3C, 0x78);
-                *(s32 *)(pvars + 0x2F0) = func_00382498(0x12C, 0x258);
-                *(s32 *)(pvars + 0x2FC) = func_00382498(2, 4);
-                func_L01_004450F0(moby, 5, -1);
+            if ((moby_substate_entered(moby) != 0) || ((moby[0x20] == 2) && (moby[0x94] == 0xA) && (*(s32 *)(pvars + 0x2FC) <= 0))) {
+                *(s32 *)(pvars + 0x2F4) = rand_int(0x3C, 0x78);
+                *(s32 *)(pvars + 0x2F0) = rand_int(0x12C, 0x258);
+                *(s32 *)(pvars + 0x2FC) = rand_int(2, 4);
+                moby_set_state(moby, 5, -1);
             }
             if (moby[0x20] == 4) {
                 if (*(s16 *)(pvars + 0x234) == 1) {
-                    if (func_0038CAD0(pvars + 0x2F4) != 0) {
-                        func_L01_004450F0(moby, 6, -1);
+                    if (timer_tick(pvars + 0x2F4) != 0) {
+                        moby_set_state(moby, 6, -1);
                     }
                 } else {
-                    if (func_0038CAD0(pvars + 0x2F0) != 0) {
-                        func_L01_004450F0(moby, 1, 0);
+                    if (timer_tick(pvars + 0x2F0) != 0) {
+                        moby_set_state(moby, 1, 0);
                     }
                 }
             } else if (moby[0x20] == 2) {
                 if ((moby[0x94] == 4) || (moby[0x94] == 5)) {
-                    func_L01_004450F0(moby, 4, -1);
+                    moby_set_state(moby, 4, -1);
                 } else if (moby[0x94] == 6) {
-                    func_L01_004450F0(moby, 7, -1);
+                    moby_set_state(moby, 7, -1);
                 } else if (moby[0x94] == 7) {
-                    func_L01_004450F0(moby, 0xA, -1);
+                    moby_set_state(moby, 0xA, -1);
                 } else if (moby[0x94] == 0xA) {
                     if (*(s16 *)(pvars + 0x234) == 1) {
                         *(s32 *)(pvars + 0x2FC) = *(s32 *)(pvars + 0x2FC) - 1;
-                        func_L01_004450F0(moby, 7, -1);
+                        moby_set_state(moby, 7, -1);
                     } else {
-                        func_L01_004450F0(moby, 1, 1);
+                        moby_set_state(moby, 1, 1);
                     }
                 }
             }
@@ -122,14 +128,14 @@ void func_L04_003CD2C0(u8 *moby) {
         break;
     case 2:
         if (moby[0x20] != 0xC) {
-            if (func_L01_004561E0(moby) != 0) {
-                func_L01_004450F0(moby, 7, -1);
+            if (moby_substate_entered(moby) != 0) {
+                moby_set_state(moby, 7, -1);
             }
             if (moby[0x20] == 2) {
                 if (moby[0x94] == 7) {
-                    func_L01_004450F0(moby, 8, -1);
+                    moby_set_state(moby, 8, -1);
                 } else {
-                    func_L01_004450F0(moby, 1, 1);
+                    moby_set_state(moby, 1, 1);
                 }
             }
         }
@@ -138,275 +144,275 @@ void func_L04_003CD2C0(u8 *moby) {
 
     switch (moby[0x20]) {
     case 3:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L04_003CE760(moby, 0, 0, 8);
+        if (moby_state_entered(moby) != 0) {
+            galactic_ranger_solo_set_sequence(moby, 0, 0, 8);
         }
         if (moby[0x60] & 2) {
-            func_L01_004450F0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L04_003CE760(moby, 0xC, 0, 2);
+        if (moby_state_entered(moby) != 0) {
+            galactic_ranger_solo_set_sequence(moby, 0xC, 0, 2);
         }
         if (moby[0x60] & 2) {
-            func_L01_004450F0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 5:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L04_003CE760(moby, 0xB, 0, 2);
+        if (moby_state_entered(moby) != 0) {
+            galactic_ranger_solo_set_sequence(moby, 0xB, 0, 2);
         }
         if (moby[0x60] & 2) {
-            func_L04_003CE760(moby, 0xC, 0, 2);
-            func_L01_004450F0(moby, 2, -1);
+            galactic_ranger_solo_set_sequence(moby, 0xC, 0, 2);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 6:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L04_003CE760(moby, 0xD, 0, 2);
+        if (moby_state_entered(moby) != 0) {
+            galactic_ranger_solo_set_sequence(moby, 0xD, 0, 2);
         }
         if (moby[0x60] & 2) {
-            func_L01_004450F0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 7:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L04_003CE760(moby, 6, 0, 7);
+        if (moby_state_entered(moby) != 0) {
+            galactic_ranger_solo_set_sequence(moby, 6, 0, 7);
         }
-        f = func_0038D160(*(f32 *)(pvars + 0x220) - *(f32 *)(moby + 0x10), *(f32 *)(pvars + 0x224) - *(f32 *)(moby + 0x14));
-        func_L01_0045BD10(moby, f);
-        f = func_0038D160(*(f32 *)(pvars + 0x220) - *(f32 *)(moby + 0x10), *(f32 *)(pvars + 0x224) - *(f32 *)(moby + 0x14));
-        if (func_0038DBA0(*(f32 *)(moby + 0xF8), f) < 0.05235988f) {
-            func_L01_004450F0(moby, 2, -1);
+        f = fast_atan2(*(f32 *)(pvars + 0x220) - *(f32 *)(moby + 0x10), *(f32 *)(pvars + 0x224) - *(f32 *)(moby + 0x14));
+        walker_turn_towards(moby, f);
+        f = fast_atan2(*(f32 *)(pvars + 0x220) - *(f32 *)(moby + 0x10), *(f32 *)(pvars + 0x224) - *(f32 *)(moby + 0x14));
+        if (angle_between(*(f32 *)(moby + 0xF8), f) < 0.05235988f) {
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 8:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L04_003CE760(moby, 4, 0, 7);
+        if (moby_state_entered(moby) != 0) {
+            galactic_ranger_solo_set_sequence(moby, 4, 0, 7);
         }
         if (moby[0x60] & 2) {
-            func_L01_004450F0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 9:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L04_003CE760(moby, 5, 0, 7);
+        if (moby_state_entered(moby) != 0) {
+            galactic_ranger_solo_set_sequence(moby, 5, 0, 7);
         }
         if (moby[0x60] & 2) {
-            func_L01_004450F0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 10:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L04_003CE760(moby, 2, 0, 2);
+        if (moby_state_entered(moby) != 0) {
+            galactic_ranger_solo_set_sequence(moby, 2, 0, 2);
         }
-        if ((func_L01_0044E1B8(*(u8 **)(pvars + 0x300), 0.5f) != 0) && (*(s32 *)(pvars + 0x230) != D_001A71A0[0])) {
-            func_003C2F58(*(u8 **)(pvars + 0x300), 0, &point);
+        if ((anim_frame_reached(*(u8 **)(pvars + 0x300), 0.5f) != 0) && (*(s32 *)(pvars + 0x230) != hero_moby[0])) {
+            moby_point_position(*(u8 **)(pvars + 0x300), 0, &point);
             vec_sub_ab(&direction, pvars + 0x220, &point);
-            if ((*(s16 *)(pvars + 0x30C) != 0) && (func_00382468(0x64) < 0x1A)) {
+            if ((*(s16 *)(pvars + 0x30C) != 0) && (rand_below(0x64) < 0x1A)) {
                 vec_sub_ab(&direction, pvars + 0x220, &point);
-                func_L01_003B1750(moby, &point, &direction, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, (f32)pvars[0x44], 0.65f);
+                galactic_ranger_shot_spawn(moby, &point, &direction, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, (f32)pvars[0x44], 0.65f);
             } else {
                 jittered_target = *(vu0_v4 *)(pvars + 0x220);
-                jittered_target.x += func_L01_00443A18(0.0f, 0.5f);
-                jittered_target.y += func_L01_00443A18(0.0f, 0.5f);
+                jittered_target.x += rand_range_signed(0.0f, 0.5f);
+                jittered_target.y += rand_range_signed(0.0f, 0.5f);
                 jittered_target.z += 1.0f;
                 vec_sub_ab(&direction, &jittered_target, &point);
-                func_L01_003B1750(moby, &point, &direction, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, 0.0f, 0.65f);
+                galactic_ranger_shot_spawn(moby, &point, &direction, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, 0.0f, 0.65f);
             }
-            f = func_003824E0(8.0f, 10.0f);
-            func_L01_0046A610(&point, D_L01_001D66B0, 0x11, 0x50, 0xDD0040, 0, f * 0.25f * 210000.0f, 600.0f, 0.95f, 0.0f, 0.0f);
+            f = rand_range(8.0f, 10.0f);
+            particle_spawn_ember(&point, zero_vector, 0x11, 0x50, 0xDD0040, 0, f * 0.25f * 210000.0f, 600.0f, 0.95f, 0.0f, 0.0f);
             f = f * 0.15f;
-            func_L01_0046A610(&point, D_L01_001D66B0, 0x11, 0x50, 0xDDDDDD, 0, f * 210000.0f, 600.0f, 0.95f, 0.0f, 0.0f);
+            particle_spawn_ember(&point, zero_vector, 0x11, 0x50, 0xDDDDDD, 0, f * 210000.0f, 600.0f, 0.95f, 0.0f, 0.0f);
         }
         if (moby[0x60] & 2) {
-            func_L01_004450F0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 12:
-        knockback = func_L01_00454370(moby, pvars + 0x160);
+        knockback = enemy_knockback_update(moby, pvars + 0x160);
         if (*(s16 *)(pvars + 0x30E) == 0) {
             *(f32 *)(pvars + 0x30) = *(s16 *)(pvars + 0x34);
         }
         if ((knockback & 1) || (*(f32 *)(pvars + 0x30) <= 0.0f)) {
-            func_L01_00451FE0(moby, 0xF, D_L01_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-            func_L01_00451FE0(*(u8 **)(pvars + 0x300), 0xF, D_L01_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-            func_L02_003516A8(moby);
-            func_L01_003303B8(moby + 0x10, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 1.0f, 0.0f, 0.0f, 0.0f,
+            func_L01_00451FE0(moby, 0xF, zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            func_L01_00451FE0(*(u8 **)(pvars + 0x300), 0xF, zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            moby_killed_default(moby);
+            explosion_spawn(moby + 0x10, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 1.0f, 0.0f, 0.0f, 0.0f,
                               0, 0, 0, 0, 0, 0, 0x10000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_L04_003CE5A8(moby, 1);
+            galactic_ranger_solo_remove(moby, 1);
             return;
         }
         if (knockback & 2) {
             moby[0xBE] &= 0xFD;
-            func_L01_004450F0(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 13:
-        if ((*(s32 *)(pvars + 0x2F4) != 0) && (func_0038CAD0(pvars + 0x2F4) != 0)) {
-            func_L01_004450F0(moby, 0xE, -1);
+        if ((*(s32 *)(pvars + 0x2F4) != 0) && (timer_tick(pvars + 0x2F4) != 0)) {
+            moby_set_state(moby, 0xE, -1);
         }
         break;
     case 14:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L01_0045BD78(moby, D_L04_001DE9F4 * 0.00040000002f, D_L04_001DE9F0 * 0.020000001f, 0.010053097f, 0.25132743f);
+        if (moby_state_entered(moby) != 0) {
+            walker_set_params(moby, galactic_ranger_solo_runup_accel * 0.00040000002f, galactic_ranger_solo_runup_speed * 0.020000001f, 0.010053097f, 0.25132743f);
             *(s32 *)(pvars + 0xA8) |= 1;
-            func_L04_003CE760(moby, 7, func_00382498(0, 6), 8);
+            galactic_ranger_solo_set_sequence(moby, 7, rand_int(0, 6), 8);
         }
-        direction.x = func_0038D098(*(f32 *)(pvars + 0x314));
-        direction.y = func_0038D0B0(*(f32 *)(pvars + 0x314));
+        direction.x = fast_cos(*(f32 *)(pvars + 0x314));
+        direction.y = fast_sin(*(f32 *)(pvars + 0x314));
         direction.z = 0.0f;
-        func_0038CE20(&point, &direction, 10.0f);
+        vec_scale(&point, &direction, 10.0f);
         vec_add_ab(&point, &point, moby + 0x10);
-        func_L01_0045A898(moby, &point, *(f32 *)(pvars + 0x314));
+        walker_step(moby, &point, *(f32 *)(pvars + 0x314));
         if (*(f32 *)(pvars + 0x310) < direction.x * *(f32 *)(moby + 0x10) + direction.y * *(f32 *)(moby + 0x14)) {
             if (30.0f < *(f32 *)(moby + 0x18) - *(f32 *)(pvars + 0x100)) {
-                func_L01_004450F0(moby, 0xF, -1);
+                moby_set_state(moby, 0xF, -1);
             }
         }
         break;
     case 15:
-        if (func_L01_004561B8(moby) != 0) {
-            *(f32 *)(pvars + 0x314) += func_003824E0(-0.08726646f, 0.08726646f);
-            *(f32 *)(pvars + 0x110) = func_0038D098(*(f32 *)(pvars + 0x314)) * 0.20000002f;
-            *(f32 *)(pvars + 0x114) = func_0038D0B0(*(f32 *)(pvars + 0x314)) * 0.20000002f;
+        if (moby_state_entered(moby) != 0) {
+            *(f32 *)(pvars + 0x314) += rand_range(-0.08726646f, 0.08726646f);
+            *(f32 *)(pvars + 0x110) = fast_cos(*(f32 *)(pvars + 0x314)) * 0.20000002f;
+            *(f32 *)(pvars + 0x114) = fast_sin(*(f32 *)(pvars + 0x314)) * 0.20000002f;
             *(f32 *)(pvars + 0x118) = 0.16000001f;
             *(s32 *)(pvars + 0x100) = 0;
             *(s32 *)(pvars + 0xF8) = 0;
             qzero(pvars + 0xC0);
             *(s32 *)(pvars + 0xFC) = 0;
             *(s32 *)(pvars + 0x148) = -1;
-            func_L04_003CE760(moby, 0xE, 2, 8);
+            galactic_ranger_solo_set_sequence(moby, 0xE, 2, 8);
         }
-        func_L04_003CEF60(moby, pvars);
+        galactic_ranger_solo_hover(moby, pvars);
         if (moby[0x60] & 2) {
             *(s32 *)(pvars + 0x2F4) = 0;
-            func_L04_003CE760(moby, 0xF, 0, 4);
-            func_L01_004450F0(moby, 0x10, -1);
+            galactic_ranger_solo_set_sequence(moby, 0xF, 0, 4);
+            moby_set_state(moby, 0x10, -1);
         }
         break;
     case 16:
-        func_L04_003CEF60(moby, pvars);
+        galactic_ranger_solo_hover(moby, pvars);
         if (*(s32 *)(pvars + 0x2F4) != 0) {
-            if (func_0038CAD0(pvars + 0x2F4) != 0) {
-                func_L01_004450F0(moby, 0x11, -1);
+            if (timer_tick(pvars + 0x2F4) != 0) {
+                moby_set_state(moby, 0x11, -1);
             }
         } else {
             if (*(f32 *)(moby + 0x18) - *(f32 *)(pvars + 0x100) < 32.0f) {
-                *(s32 *)(pvars + 0x2F4) = func_00382498(1, 0x1E);
+                *(s32 *)(pvars + 0x2F4) = rand_int(1, 0x1E);
             }
         }
         break;
     case 17:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             *(s32 *)(pvars + 0x2F4) = 0;
-            func_L04_003CE760(moby, 0x10, 0, 4);
+            galactic_ranger_solo_set_sequence(moby, 0x10, 0, 4);
         }
-        func_L04_003CEF60(moby, pvars);
+        galactic_ranger_solo_hover(moby, pvars);
         if (moby[0x43] == 0x10) {
-            if (8.0f < func_L01_004395E0(moby)) {
-                func_L01_00404A10(func_L04_003CF2B8, moby);
+            if (8.0f < moby_anim_frame_number(moby)) {
+                draw_callback_add(galactic_ranger_solo_jets_draw, moby);
                 *(s32 *)(pvars + 0x2F4) += 1;
             }
         }
-        func_L01_003CC808(moby, pvars);
+        galactic_ranger_jets_smoke(moby, pvars);
         if (moby[0x60] & 2) {
-            func_L04_003CE760(moby, 0x11, 0, 4);
-            func_L01_004450F0(moby, 0x12, -1);
+            galactic_ranger_solo_set_sequence(moby, 0x11, 0, 4);
+            moby_set_state(moby, 0x12, -1);
         }
         break;
     case 18:
-        func_L04_003CEF60(moby, pvars);
-        func_L01_00404A10(func_L04_003CF2B8, moby);
-        func_L01_003CC808(moby, pvars);
+        galactic_ranger_solo_hover(moby, pvars);
+        draw_callback_add(galactic_ranger_solo_jets_draw, moby);
+        galactic_ranger_jets_smoke(moby, pvars);
         if (*(f32 *)(moby + 0x18) - *(f32 *)(pvars + 0x100) < 0.5f) {
-            func_L01_004450F0(moby, 0x13, -1);
+            moby_set_state(moby, 0x13, -1);
         }
         break;
     case 19:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             *(s32 *)(pvars + 0x2F4) = 0;
             *(s32 *)(pvars + 0xA8) &= ~1;
-            func_L04_003CE760(moby, 0x12, 0, 4);
+            galactic_ranger_solo_set_sequence(moby, 0x12, 0, 4);
         }
-        func_L01_0045A9F0(moby);
-        func_L01_00404A10(func_L04_003CF2B8, moby);
+        walker_step_in_place(moby);
+        draw_callback_add(galactic_ranger_solo_jets_draw, moby);
         *(s32 *)(pvars + 0x2F4) += 1;
-        func_L01_003CC808(moby, pvars);
+        galactic_ranger_jets_smoke(moby, pvars);
         if (moby[0x60] & 2) {
-            func_L04_003CE760(moby, 0, 0, 1);
-            func_L01_004450F0(moby, 3, 0);
+            galactic_ranger_solo_set_sequence(moby, 0, 0, 1);
+            moby_set_state(moby, 3, 0);
         }
         break;
     }
-    func_L04_003CE660(moby);
+    galactic_ranger_solo_timers_tick(moby);
 }
 /* localdecomp:end func_L04_003CD2C0 */
 
 /* localdecomp:start func_L04_003CE120 */
-extern s32 func_L04_003CE348(u8 *a0);
-extern s32 func_L04_003CE7C8(u8 *a0, u8 *a1, s32 a2);
-extern void func_L02_0034FD58(void *a0);
-extern void func_L02_003516A8(void *a0);
-extern void func_L01_0044FD88(void *a0, void *a1, s32 a2, s32 a3);
-extern f32 func_L01_0040E548(void *a0, void *a1);
-extern void func_L01_004472C0(void *a0);
-extern s32 func_00382380(void *a0, s32 a1, s32 a2);
-extern void func_L01_00456BD0(void *a0, s32 a1);
-extern void func_L01_00456C98(void *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, f32 f1, f32 f2, f32 f3);
-extern u8 D_L04_001E2840[];
+extern s32 galactic_ranger_solo_init(u8 *a0);
+extern s32 galactic_ranger_solo_take_damage(u8 *a0, u8 *a1, s32 a2);
+extern void enemy_group_alert_same_class(void *a0);
+extern void moby_killed_default(void *a0);
+extern void moby_attach_to_joint(void *a0, void *a1, s32 a2, s32 a3);
+extern f32 vec_distance_squared(void *a0, void *a1);
+extern void moby_ground_probe(void *a0);
+extern s32 point_in_cuboid(void *a0, s32 a1, s32 a2);
+extern void enemy_roster_add(void *a0, s32 a1);
+extern void enemy_find_target(void *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, f32 f1, f32 f2, f32 f3);
+extern u8 camera_transform_marcadia[];
 __asm__(".extern D_L04_001E2840, 16");
-extern u8 D_001A4C60[];
+extern u8 hero_position[];
 __asm__(".extern D_001A4C60, 16");
 
 /* The common first part of the ranger's frame: initializes it, handles hits, keeps the torso
    attached, notes whether the hero is in its two cuboids, joins the enemy roster and looks for a
    target. Returns 1 when the ranger is gone and the update should stop. */
-s32 func_L04_003CE120(u8 *moby) {
+s32 galactic_ranger_solo_prelude(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     u8 *torso;
     f32 distance;
 
     if (moby[0x20] == 0) {
-        if (func_L04_003CE348(moby) != 0) {
+        if (galactic_ranger_solo_init(moby) != 0) {
             return 1;
         }
     }
-    if (func_L04_003CE7C8(moby, pvars + 0x160, 0) != 0) {
-        func_L02_0034FD58(moby);
+    if (galactic_ranger_solo_take_damage(moby, pvars + 0x160, 0) != 0) {
+        enemy_group_alert_same_class(moby);
     }
     if (pvars[0x5E] != 0) {
-        func_L02_003516A8(moby);
+        moby_killed_default(moby);
         return 1;
     }
     if (*(u8 **)(pvars + 0x300) != 0) {
         torso = *(u8 **)(pvars + 0x300);
         *(long *)(torso + 0x38) = *(long *)(moby + 0x38);
-        func_L01_0044FD88(moby, *(u8 **)(pvars + 0x300), 0, 0);
+        moby_attach_to_joint(moby, *(u8 **)(pvars + 0x300), 0, 0);
         torso = *(u8 **)(pvars + 0x300);
         if (torso[0x31] != 0) {
-            distance = func_L01_0040E548(D_L04_001E2840, torso + 0x10);
+            distance = vec_distance_squared(camera_transform_marcadia, torso + 0x10);
             if (distance < 576.0f) {
-                func_L01_004472C0(*(u8 **)(pvars + 0x300));
+                moby_ground_probe(*(u8 **)(pvars + 0x300));
                 (*(u8 **)(pvars + 0x300))[0x6F] = 0x16;
             }
         }
     }
     if (moby[0x31] != 0) {
-        distance = func_L01_0040E548(D_L04_001E2840, moby + 0x10);
+        distance = vec_distance_squared(camera_transform_marcadia, moby + 0x10);
         if (distance < 576.0f) {
-            func_L01_004472C0(moby);
+            moby_ground_probe(moby);
             moby[0x6F] = 0x16;
         }
     }
-    *(s16 *)(pvars + 0x30C) = (*(s32 *)(pvars + 0x304) != -1) && (func_00382380(D_001A4C60, *(s32 *)(pvars + 0x304), 0) != 0);
-    *(s16 *)(pvars + 0x30E) = (*(s32 *)(pvars + 0x308) != -1) && (func_00382380(D_001A4C60, *(s32 *)(pvars + 0x308), 0) != 0);
-    func_L01_00456BD0(moby, 1);
+    *(s16 *)(pvars + 0x30C) = (*(s32 *)(pvars + 0x304) != -1) && (point_in_cuboid(hero_position, *(s32 *)(pvars + 0x304), 0) != 0);
+    *(s16 *)(pvars + 0x30E) = (*(s32 *)(pvars + 0x308) != -1) && (point_in_cuboid(hero_position, *(s32 *)(pvars + 0x308), 0) != 0);
+    enemy_roster_add(moby, 1);
     if (moby[0x20] == 0) {
-        func_L01_00456C98(moby, *(s32 *)(pvars + 0x2E8), 0, 0, 1, 1, 3, 0, 0, 0, *(f32 *)(pvars + 0x2EC), 10.0f, 1.0f);
+        enemy_find_target(moby, *(s32 *)(pvars + 0x2E8), 0, 0, 1, 1, 3, 0, 0, 0, *(f32 *)(pvars + 0x2EC), 10.0f, 1.0f);
     } else {
-        func_L01_00456C98(moby, *(s32 *)(pvars + 0x2E0), 0, 0, 1, 1, 3, 0, 0, 0, *(f32 *)(pvars + 0x2E4), 10.0f, 1.0f);
+        enemy_find_target(moby, *(s32 *)(pvars + 0x2E0), 0, 0, 1, 1, 3, 0, 0, 0, *(f32 *)(pvars + 0x2E4), 10.0f, 1.0f);
     }
     return 0;
 }
@@ -415,7 +421,7 @@ s32 func_L04_003CE120(u8 *moby) {
 /* localdecomp:start func_L04_003CE348 */
 typedef int u128_3CE348 __attribute__((mode(TI)));
 
-typedef struct S_3CE348 {
+typedef struct GalacticRangerSoloVars {
     u8 pad0[0x30];
     f32 f30;
     s16 f34;
@@ -475,20 +481,20 @@ typedef struct S_3CE348 {
     s32 f308;
     s16 f30C;
     s16 f30E;
-} S_3CE348;
+} GalacticRangerSoloVars;
 
-extern void *func_003C24B0(s32 a0, s32 a1);
-extern s32 func_L01_00456160(void *a0, u8 *a1);
-extern void (**func_L01_0043B548(s32 a0, s32 a1))(u8 *);
-extern void func_003C2880(u8 *a0);
-extern void func_L04_003CE760(u8 *a0, s32 a1, s32 a2, s32 a3);
-extern void func_L01_004450F0(u8 *a0, s32 a1, s32 a2);
+extern void *moby_spawn(s32 a0, s32 a1);
+extern s32 moby_follow_parent(void *a0, u8 *a1);
+extern void (**class_vtable_get_kind0(s32 a0, s32 a1))(u8 *);
+extern void moby_remove(u8 *a0);
+extern void galactic_ranger_solo_set_sequence(u8 *a0, s32 a1, s32 a2, s32 a3);
+extern void moby_set_state(u8 *a0, s32 a1, s32 a2);
 
 /* Initializes the ranger: home position, hit and walker settings, default health and the torso
    moby (class 0x19C1). Then either hands it to class 0x19E1's handler or starts it in state 3.
    Returns 0. */
-s32 func_L04_003CE348(u8 *moby) {
-    S_3CE348 *pvars = *(S_3CE348 **)(moby + 0x68);
+s32 galactic_ranger_solo_init(u8 *moby) {
+    GalacticRangerSoloVars *pvars = *(GalacticRangerSoloVars **)(moby + 0x68);
     s16 health;
     u128_3CE348 position;
     void *torso;
@@ -533,9 +539,9 @@ s32 func_L04_003CE348(u8 *moby) {
     pvars->f38 = 1;
     pvars->f39 = 1;
     if (pvars->f300 == 0) {
-        torso = func_003C24B0(0x19C1, 0x80);
+        torso = moby_spawn(0x19C1, 0x80);
         pvars->f300 = torso;
-        func_L01_00456160(torso, moby);
+        moby_follow_parent(torso, moby);
     }
 
     pvars->f30C = (pvars->f304 == -1);
@@ -544,46 +550,46 @@ s32 func_L04_003CE348(u8 *moby) {
     pvars->f2F4 = 0;
     pvars->f2F8 = 0;
     if (pvars->f240 > 0) {
-        handlers = func_L01_0043B548(0x19E1, 0x6C);
+        handlers = class_vtable_get_kind0(0x19E1, 0x6C);
         pvars->f240 = -1;
-        func_L04_003CE760(moby, 0, 0, 1);
+        galactic_ranger_solo_set_sequence(moby, 0, 0, 1);
         pvars->f24E = 11;
         pvars->f24F = 4;
         (*handlers)(moby);
         if (pvars->f300 != 0) {
-            func_003C2880(pvars->f300);
+            moby_remove(pvars->f300);
             pvars->f300 = 0;
         }
     } else {
-        func_L01_004450F0(moby, 3, 0);
-        func_L04_003CE760(moby, 0, 0, 1);
+        moby_set_state(moby, 3, 0);
+        galactic_ranger_solo_set_sequence(moby, 0, 0, 1);
     }
     return 0;
 }
 /* localdecomp:end func_L04_003CE348 */
 
 /* localdecomp:start func_L04_003CE5A8 */
-extern void func_003C2880(u8 *a0);
-extern void (**func_L01_0043B548(s32 a0, s32 a1))(u8 *);
+extern void moby_remove(u8 *a0);
+extern void (**class_vtable_get_kind0(s32 a0, s32 a1))(u8 *);
 
 /* Removes the ranger and its torso. If pvar +0x240 is set it is handed to class 0x19E1's
    handlers instead (the second one only when arg1 is non-zero). */
-void func_L04_003CE5A8(u8 *moby, s32 notify) {
+void galactic_ranger_solo_remove(u8 *moby, s32 notify) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     void (**handlers)(u8 *);
 
     if (*(u32 *)(pvars + 0x300) != 0) {
-        func_003C2880(*(u8 **)(pvars + 0x300));
+        moby_remove(*(u8 **)(pvars + 0x300));
         *(u32 *)(pvars + 0x300) = 0;
     }
     if (*(u32 *)(pvars + 0x240) != 0) {
-        handlers = func_L01_0043B548(6625, 108);
+        handlers = class_vtable_get_kind0(6625, 108);
         (*handlers)(moby);
         if (notify != 0) {
             handlers[1](moby);
         }
     } else {
-        func_003C2880(moby);
+        moby_remove(moby);
     }
 }
 /* localdecomp:end func_L04_003CE5A8 */

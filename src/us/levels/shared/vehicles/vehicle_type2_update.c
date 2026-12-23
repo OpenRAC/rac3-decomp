@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* declared by functions of L39_0052BCA8.c, which this file was cut from */
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* NTSC-U counterpart of func_L39_0052BDB8 (src/levels/shared/L39_0052BDB8.c). */
 /* localdecomp:start func_L39_0052B850 */
@@ -10,36 +12,36 @@ __asm__(".extern D_L39_002412A0, 16");
 __asm__(".extern D_L39_0024ABC0, 8");
 __asm__(".extern D_L39_0024ABD0, 8");
 __asm__(".extern D_L39_0024ABE0, 4");
-extern s32 *D_L39_002412A0;
-extern u8 D_L39_004998A0[];
+extern s32 *mp_local_player_count_us;
+extern u8 hero_value_decode_table_us[];
 __asm__(".extern D_L39_0024AC00, 16");
 __asm__(".extern D_L39_0024AC10, 16");
 __asm__(".extern D_L39_00242AB0, 16");
 extern vu0_v4 D_L39_0024AC00 __attribute__((section(".sdata")));
 extern vu0_v4 D_L39_0024AC10 __attribute__((section(".sdata")));
-extern vu0_v4 D_L39_00242AB0 __attribute__((section(".sdata")));
-extern u8 D_L39_0024ABC0[] __attribute__((section(".sdata")));
+extern vu0_v4 zero_vector_mp_us __attribute__((section(".sdata")));
+extern u8 vehicle_type2_camera_eye_offset_us[] __attribute__((section(".sdata")));
 extern vu0_v4 D_L39_0024ABD0[] __attribute__((section(".sdata")));
-extern f32 D_L39_0024ABE0;
+extern f32 vehicle_type0_bolt_lifetime;
 typedef struct {
     u8 pad0[0xA4];
     u8 bA4[4];
-} Glob_0052BDB8;
-extern Glob_0052BDB8 D_001A5990;
+} PlayerCameraOptions;
+extern PlayerCameraOptions mp_player_settings_us;
 typedef struct {
     u8 p0[0x34];
     s32 (*f34)(void *, s32, s32, s32, s32);
-} VT_0052BDB8;
+} HeroVtable;
 typedef struct {
     u8 p0[0x10];
     vu0_v4 v10;
     u8 p20[0x25B];
     u8 b27B;
-} Q_0052BDB8;
+} HeroCamera;
 typedef struct {
     s32 f0;
     u8 p4[0x10];
-    VT_0052BDB8 *f14;
+    HeroVtable *f14;
     u8 p18[0x88];
     vu0_v4 vA0;
     vu0_v4 vB0;
@@ -54,10 +56,10 @@ typedef struct {
     u8 p1A15[0xAB4];
     u8 b24C9;
     u8 p24CA[0x66];
-    Q_0052BDB8 *f2530;
+    HeroCamera *f2530;
     u8 p2534[0x10];
     s32 f2544;
-} P_0052BDB8;
+} Type2Driver;
 typedef struct {
     u8 p0[0xBC];
     u8 bBC;
@@ -82,10 +84,10 @@ typedef struct {
     u8 p29C[0x34];
     D_0052BDB8 *f2D0;
     u8 p2D4[0x4];
-    P_0052BDB8 *f2D8;
+    Type2Driver *f2D8;
     u8 p2DC[0x1C];
     u32 f2F8;
-} G_0052BDB8;
+} Type2Vehicle;
 typedef struct {
     u8 pad0;
     u8 active;
@@ -140,7 +142,7 @@ typedef struct {
     u8 p84[0x1E];
     u8 bA2;
     u8 pA3[0x1D];
-    P_0052BDB8 *fC0;
+    Type2Driver *fC0;
     u8 pC4[0xC];
     JointState_0052BDB8 jointD0;
     JointState_0052BDB8 joint150;
@@ -150,10 +152,10 @@ typedef struct {
     f32 f1E8;
     u8 p1EC[0x8];
     s32 f1F4;
-    G_0052BDB8 *f1F8;
+    Type2Vehicle *f1F8;
     s32 f1FC;
     CameraState_0052BDB8 camera;
-} T_0052BDB8;
+} Type2VehiclePvars;
 typedef struct {
     u8 p0[0x10];
     vu0_v4 v10;
@@ -168,19 +170,19 @@ typedef struct {
     u8 p36[0x2C];
     u8 b62;
     u8 p63[0x5];
-    T_0052BDB8 *f68;
+    Type2VehiclePvars *f68;
     u8 p6C[0x24];
-    G_0052BDB8 *f90;
+    Type2Vehicle *f90;
     u8 p94[0x2A];
     u8 bBE;
     u8 pBF[0x1];
     vu0_v4 transform[3];
     vu0_v4 vF0;
-} O_0052BDB8;
+} Type2VehicleMoby;
 
-typedef union { u8 b[8]; u32 w[2]; vu0_v4 v; } Buf_0052BDB8;
+typedef union { u8 b[8]; u32 w[2]; vu0_v4 v; } HeroValueBuf;
 
-static __inline__ u32 Dec_0052BDB8(u8 *q, Buf_0052BDB8 *buf) {
+static __inline__ u32 Dec_0052BDB8(u8 *q, HeroValueBuf *buf) {
     u32 r;
     s32 n;
     s32 m;
@@ -196,7 +198,7 @@ static __inline__ u32 Dec_0052BDB8(u8 *q, Buf_0052BDB8 *buf) {
         k = ((s32)q - n) & 7;
         d = buf->b;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+            *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
         }
         buf->w[0] ^= (u32)q;
         buf->w[1] ^= buf->w[0];
@@ -205,7 +207,7 @@ static __inline__ u32 Dec_0052BDB8(u8 *q, Buf_0052BDB8 *buf) {
     return r;
 }
 
-static __inline__ s32 IsState_0052BDB8(P_0052BDB8 *p, u32 st, Buf_0052BDB8 *buf) {
+static __inline__ s32 IsState_0052BDB8(Type2Driver *p, u32 st, HeroValueBuf *buf) {
     u8 r;
 
     if (p->f2530 != 0) {
@@ -219,45 +221,45 @@ static __inline__ s32 IsState_0052BDB8(P_0052BDB8 *p, u32 st, Buf_0052BDB8 *buf)
     return r;
 }
 extern void func_003BD360(s32);
-extern f32 func_L01_0044E128(void *, void *, void *);
+extern f32 height_above_ground(void *, void *, void *);
 extern void func_L39_00619A68(u32, s32);
-extern void func_L39_0052B7E8(void *);
-extern void func_L39_006663B8(s32, void (*)(void *), s32, s32, s32, s32, s32, s32);
-extern G_0052BDB8 *func_L39_006646E0(s32, void *, u32, s32, s32, f32);
-extern s32 func_L39_006197F0(void *);
+extern void vehicle_type2_reset(void *);
+extern void vehicle_class_register(s32, void (*)(void *), s32, s32, s32, s32, s32, s32);
+extern Type2Vehicle *vehicle_create(s32, void *, u32, s32, s32, f32);
+extern s32 hero_local_index(void *);
 extern void func_003888C8(void *, void *, void *);
-extern void func_L01_00410840(CameraState_0052BDB8 *, vu0_q *, s32, f32, f32);
-extern void func_L39_0056F4F0(s32, void *, void *, s32, s32, s32);
+extern void fps_cam_init_us(CameraState_0052BDB8 *, vu0_q *, s32, f32, f32);
+extern void camera_scripted_set_mp(s32, void *, void *, s32, s32, s32);
 extern f32 func_00388770(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern f32 func_003BEC60(f32 *, f32 *, f32, f32, f32, f32);
-extern s32 func_L39_005F0CE0(s32, s32, void *);
-extern s32 func_L01_00452EC8(void *);
-extern f32 func_L06_00428768(f32, u8 *, u8 *);
-extern f32 func_L01_004455F0(f32 *, f32 *, s32, f32, f32, f32, f32);
-extern void func_L01_0044B5C8(void *, JointState_0052BDB8 *, void *, f32, f32);
-extern void func_L01_003F4D78(s32, void *, u32, void *, s32, f32, f32, s32, s32, f32, f32, f32, f32, f32);
-extern void func_L39_005BC8D0(u8 *, u8 *, void *);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern s32 moby_state_entered(void *);
+extern f32 vec_move_towards(f32, u8 *, u8 *);
+extern f32 angle_spring(f32 *, f32 *, s32, f32, f32, f32, f32);
+extern void joint_layer_drive(void *, JointState_0052BDB8 *, void *, f32, f32);
+extern void reticle_marker_add(s32, void *, u32, void *, s32, f32, f32, s32, s32, f32, f32, f32, f32, f32);
+extern void moby_aim_point_mp(u8 *, u8 *, void *);
 extern s32 func_003894A0(s32, s32, f32);
 extern f32 func_003887C8(void *, void *);
-extern void func_L39_00664930(void *, s32, u16, s32);
-extern void func_L39_00667FF0(void *, void *);
-extern void func_L39_005F0988(s32);
-extern void func_L39_0052C630(void *);
+extern void vehicle_guber_event_new(void *, s32, u16, s32);
+extern void vehicle_spawn_smoke(void *, void *);
+extern void sound_stop_mp(s32);
+extern void vehicle_type2_release_driver(void *);
 /* Retail supplies a mode in a1. This callback only reads the object. */
-extern void func_L39_0052C7E0(void *, s32);
-extern void func_L39_0052CC60(void *);
-extern void func_L39_0052CA10(void *);
-extern void func_L39_0052C530(void *);
-extern void func_L39_006459F8(void *);
-extern u8 D_L39_001FE1A0[];
+extern void vehicle_type2_camera_update(void *, s32);
+extern void vehicle_type2_animate(void *);
+extern void vehicle_type2_fire(void *);
+extern void vehicle_type2_seat_driver(void *);
+extern void mp_auto_aim_search(void *);
+extern u8 mp_sound_state_us[];
 
-void func_L39_0052B850(O_0052BDB8 *o) {
-    T_0052BDB8 *st = o->f68;
-    G_0052BDB8 *g = st->f1F8;
-    P_0052BDB8 *p;
+void func_L39_0052B850(Type2VehicleMoby *o) {
+    Type2VehiclePvars *st = o->f68;
+    Type2Vehicle *g = st->f1F8;
+    Type2Driver *p;
     vu0_v4 vc;
-    Buf_0052BDB8 tm;
+    HeroValueBuf tm;
     vu0_v4 vb;
 
     if (st->bA2 == 1) {
@@ -271,12 +273,12 @@ void func_L39_0052B850(O_0052BDB8 *o) {
             st->fC0 = p;
         }
     }
-    if (*D_L39_002412A0 >= 2) {
+    if (*mp_local_player_count_us >= 2) {
         o->b62 = 1;
     }
     switch (o->b20) {
     case 0: {
-        T_0052BDB8 *t = o->f68;
+        Type2VehiclePvars *t = o->f68;
         t->f0 = &t->f70;
         o->u34 |= 0x5020;
         t->s74 = 0x32;
@@ -284,47 +286,47 @@ void func_L39_0052B850(O_0052BDB8 *o) {
         t->f70 = 50.0f;
         t->f80 = 2.0f;
         o->f24[0x46] = 5;
-        func_L01_0044E128(&o->v10, o, &o->v10);
+        height_above_ground(&o->v10, o, &o->v10);
         o->bBE &= 0xE7;
         func_L39_00619A68((u32)o, -1);
-        func_L39_006663B8(2, func_L39_0052B7E8, 0, 0, 0, 0, 0, 0);
-        g = func_L39_006646E0(2, o, 0xFFFFFFFF, 3600, 0x17100008, 2.0f);
+        vehicle_class_register(2, vehicle_type2_reset, 0, 0, 0, 0, 0, 0);
+        g = vehicle_create(2, o, 0xFFFFFFFF, 3600, 0x17100008, 2.0f);
         t->f1F8 = g;
         o->f90 = g;
         o->s32 = 0x1FF;
         o->b30 = 0xFF;
-        func_L39_0052B7E8(o);
-        func_L01_00441FB8(o, 1, -1);
+        vehicle_type2_reset(o);
+        moby_set_state(o, 1, -1);
         break;
     }
     case 1:
     case 5:
         if (o->b20 == 1) {
-            if (func_L39_006197F0(g->f2D8) >= 0) {
+            if (hero_local_index(g->f2D8) >= 0) {
                 func_003888C8(&tm.v, &D_L39_0024AC00, o->transform);
                 vec_add_ab(&tm.v, &tm.v, &o->v10);
                 p->f14->f34(p, 0x8F, 1, 0, 1);
                 st->f1FC = p->b24C9;
-                func_L39_0056F4F0(p->b24C9, p->f2530, &p->f2530->v10, 3, 0x3C, 0);
-                func_003888C8(&vb, D_L39_0024ABC0, o->transform);
+                camera_scripted_set_mp(p->b24C9, p->f2530, &p->f2530->v10, 3, 0x3C, 0);
+                func_003888C8(&vb, vehicle_type2_camera_eye_offset_us, o->transform);
                 vec_add_ba(&vb, &vb, &o->v10);
-                func_L01_00410840(&st->camera, (vu0_q *)&vb, (s32)o, o->vF0.z, 0.0f);
+                fps_cam_init_us(&st->camera, (vu0_q *)&vb, (s32)o, o->vF0.z, 0.0f);
                 st->camera.s2E0 = 1;
-                if (D_001A5990.bA4[g->f2D8->f2544] == 0) {
+                if (mp_player_settings_us.bA4[g->f2D8->f2544] == 0) {
                     st->camera.s2E0 = 9;
                 }
                 st->camera.f2B4 = 1.0471976f;
                 st->camera.f2B8 = -0.87266463f;
-                st->camera.v2D0.y = D_L39_0024ABE0 * 0.017453292f;
+                st->camera.v2D0.y = vehicle_type0_bolt_lifetime * 0.017453292f;
                 st->camera.f320 = 120.0f;
                 st->camera.f324 = func_00388770(D_L39_0024ABD0);
                 st->camera.s2E2 = p->u1282;
                 st->camera.f32C = p->b24C9;
                 st->camera.f338 = p->f2544;
-                st->camera.f2E4 = func_L39_006459F8;
+                st->camera.f2E4 = mp_auto_aim_search;
                 st->camera.v2C0 = D_L39_0024ABD0[0];
-                st->camera.v2D0 = D_L39_00242AB0;
-                func_L01_00441FB8(o, 2, -1);
+                st->camera.v2D0 = zero_vector_mp_us;
+                moby_set_state(o, 2, -1);
                 break;
             } else {
                 if (g->f2D8 != 0) {
@@ -333,7 +335,7 @@ void func_L39_0052B850(O_0052BDB8 *o) {
                     vec_add_ab(&g->v250, &g->v250, &vc);
                     *(vu0_q *)&g->v260 = *(vu0_q *)&o->vF0;
                     g->f2D8->f14->f34(g->f2D8, 0x8F, 1, 0, 1);
-                    func_L01_00441FB8(o, 3, -1);
+                    moby_set_state(o, 3, -1);
                 }
             }
         }
@@ -342,39 +344,39 @@ void func_L39_0052B850(O_0052BDB8 *o) {
         }
         break;
     case 2:
-        if (func_L01_00452EC8(o) != 0) {
-            func_L39_005F0CE0(3, 0, o);
+        if (moby_state_entered(o) != 0) {
+            moby_play_sound_mp(3, 0, o);
             st->f1E0 = 0;
         }
         func_003BEC60(&o->v10.z, &st->f1E8, g->f298, 0.0016666667f, 0.0016666667f, 0.100000009f);
         if (g->f2D8 == 0 || (u8)IsState_0052BDB8(g->f2D8, 0x31, &tm)) {
             if (g->f2D8 != 0 && (u8)IsState_0052BDB8(g->f2D8, 0x31, &tm) && g->f2D8->b1A14 != 0) {
-                func_L39_00664930(g, g->f2D8->f0, 4, -1);
+                vehicle_guber_event_new(g, g->f2D8->f0, 4, -1);
             }
-            func_L39_0052C630(o);
-            func_L01_00441FB8(o, 1, -1);
+            vehicle_type2_release_driver(o);
+            moby_set_state(o, 1, -1);
             if (st->f1F4 != -1) {
-                u8 *e = D_L39_001FE1A0 + st->f1F4 * 128;
+                u8 *e = mp_sound_state_us + st->f1F4 * 128;
                 if (*(void **)(e + 0xDC) == o && e[0xD0] != 0) {
-                    func_L39_005F0988(st->f1F4);
+                    sound_stop_mp(st->f1F4);
                 }
             }
             st->f1F4 = -1;
         } else {
-            func_L39_0052C7E0(o, 0);
-            func_L39_0052CC60(o);
-            func_L39_0052CA10(o);
-            func_L39_0052C530(o);
+            vehicle_type2_camera_update(o, 0);
+            vehicle_type2_animate(o);
+            vehicle_type2_fire(o);
+            vehicle_type2_seat_driver(o);
             if (fabs_asm(o->v10.z - g->f298) <= st->f1E8) {
-                func_L01_00441FB8(o, 4, -1);
+                moby_set_state(o, 4, -1);
             }
         }
         break;
     case 3:
-        func_L06_00428768(0.033333335f, (u8 *)&o->v10, (u8 *)&g->vB0);
-        func_L01_004455F0(&o->vF0.z, (f32 *)g->b288, 0, g->f208, 0.025f, 0.15f, 0.052359883f);
+        vec_move_towards(0.033333335f, (u8 *)&o->v10, (u8 *)&g->vB0);
+        angle_spring(&o->vF0.z, (f32 *)g->b288, 0, g->f208, 0.025f, 0.15f, 0.052359883f);
         if (g->f2D8 == 0) {
-            func_L01_00441FB8(o, 1, -1);
+            moby_set_state(o, 1, -1);
         } else {
             func_003888C8(&tm.v, &D_L39_0024AC00, o->transform);
             vec_add_ab(&tm.v, &tm.v, &o->v10);
@@ -385,8 +387,8 @@ void func_L39_0052B850(O_0052BDB8 *o) {
         }
         st->jointD0.target.z = g->f204;
         st->joint150.target.z = g->f204;
-        func_L01_0044B5C8(o, &st->jointD0, (void *)2, 0.01f, 0.15f);
-        func_L01_0044B5C8(o, &st->joint150, (void *)3, 0.01f, 0.15f);
+        joint_layer_drive(o, &st->jointD0, (void *)2, 0.01f, 0.15f);
+        joint_layer_drive(o, &st->joint150, (void *)3, 0.01f, 0.15f);
         break;
     case 4:
         if (g->f2D0->bBC == 10) break;
@@ -394,8 +396,8 @@ void func_L39_0052B850(O_0052BDB8 *o) {
             f32 t;
             f32 f;
             u32 c;
-            func_L01_003F4D78(st->f1FC, o, 0x600F0FFF, 0, 0x21, 1.0f, 0.0f, -1, 4, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
-            func_L39_005BC8D0((u8 *)st->camera.f28C, (u8 *)&tm.v, 0);
+            reticle_marker_add(st->f1FC, o, 0x600F0FFF, 0, 0x21, 1.0f, 0.0f, -1, 4, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+            moby_aim_point_mp((u8 *)st->camera.f28C, (u8 *)&tm.v, 0);
             t = (st->camera.f2B0 - 0.9f) / (1.0f - 0.9f);
             if (t > 1.0f) {
                 t = 1.0f;
@@ -404,30 +406,30 @@ void func_L39_0052B850(O_0052BDB8 *o) {
             }
             c = func_003894A0(0xFF0FFFFF, 0xFF0F0FFF, t);
             f = func_003887C8(&st->camera.position, &tm.v);
-            func_L01_003F4D78(st->f1FC, o, c, &tm.v, 0x26, fabs_asm(0.9f - f / 150.0f * 0.65f), 0.0f, -1, 4,
+            reticle_marker_add(st->f1FC, o, c, &tm.v, 0x26, fabs_asm(0.9f - f / 150.0f * 0.65f), 0.0f, -1, 4,
                               90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         } else {
-            func_L01_003F4D78(st->f1FC, o, 0x600FFF0F, 0, 0x21, 1.0f, 0.0f, -1, 4, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+            reticle_marker_add(st->f1FC, o, 0x600FFF0F, 0, 0x21, 1.0f, 0.0f, -1, 4, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         }
         if (g->f2D8 == 0 || (u8)IsState_0052BDB8(g->f2D8, 0x31, &tm) || (Dec_0052BDB8(&g->f2D8->b19E6, &tm) ^ 0x14) == 0) {
             if (g->f2D8 != 0 && g->f2D8->b1A14 != 0 &&
                 ((u8)IsState_0052BDB8(g->f2D8, 0x31, &tm) || (Dec_0052BDB8(&g->f2D8->b19E6, &tm) ^ 0x14) == 0)) {
-                func_L39_00664930(g, g->f2D8->f0, 4, -1);
+                vehicle_guber_event_new(g, g->f2D8->f0, 4, -1);
             }
-            func_L39_0052C630(o);
-            func_L01_00441FB8(o, 1, -1);
+            vehicle_type2_release_driver(o);
+            moby_set_state(o, 1, -1);
             if (st->f1F4 != -1) {
-                u8 *e = D_L39_001FE1A0 + st->f1F4 * 128;
+                u8 *e = mp_sound_state_us + st->f1F4 * 128;
                 if (*(void **)(e + 0xDC) == o && e[0xD0] != 0) {
-                    func_L39_005F0988(st->f1F4);
+                    sound_stop_mp(st->f1F4);
                 }
             }
             st->f1F4 = -1;
         } else {
-            func_L39_0052C7E0(o, 1);
-            func_L39_0052CC60(o);
-            func_L39_0052CA10(o);
-            func_L39_0052C530(o);
+            vehicle_type2_camera_update(o, 1);
+            vehicle_type2_animate(o);
+            vehicle_type2_fire(o);
+            vehicle_type2_seat_driver(o);
             *(vu0_q *)&g->v230 = *(vu0_q *)&o->v10;
             g->f248 = o->vF0.z;
             g->f244 = st->f1E0;
@@ -438,6 +440,6 @@ void func_L39_0052B850(O_0052BDB8 *o) {
     case 7:
         break;
     }
-    func_L39_00667FF0(g, o);
+    vehicle_spawn_smoke(g, o);
 }
 /* localdecomp:end func_L39_0052B850 */

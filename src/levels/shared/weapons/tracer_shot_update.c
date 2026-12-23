@@ -1,34 +1,40 @@
 #include "common.h"
+#include "names/levels/data_05.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_05.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l05_001e2680.h"
+#include "names/variants/levels/shared/weapons/tracer_shot_update.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L05_003CA628 */
-extern s32 func_L01_004561B8(void *);
-extern s32 func_0038CAD0(void *);
-extern void func_003C2880(void *);
-extern f32 func_0038CEA8(void *);
-extern f32 func_0038CF00(void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, f32, void *);
-extern void func_L01_004CB320(void);
-extern void func_L01_004CB358(void);
-extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
-extern void func_L05_003CB090(void *);
-extern void func_L05_003CAE70(void *);
-extern void func_L01_00404A10_003CA628(void *, void *);
-extern void func_L05_003CA8F0(u8 *);
-extern u8 D_L05_001D66B0[8];
-extern u8 *D_L05_001EA6D8[];
-extern vu0_q D_L05_001EA6E0[];
+extern s32 moby_state_entered(void *);
+extern s32 timer_tick(void *);
+extern void moby_remove(void *);
+extern f32 vec_length(void *);
+extern f32 vec_distance(void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
+extern void moby_list_coll_on(void);
+extern void moby_list_coll_off(void);
+extern s32 coll_line(void *, void *, s32, void *, void *);
+extern void tracer_impact_debris(void *);
+extern void tracer_impact_embers(void *);
+extern void draw_callback_add(void *, void *);
+extern void tracer_shot_draw(u8 *);
+extern u8 triple_beam_aim_offset_from[8];
+extern u8 *coll_hit_moby[];
+extern vu0_q collision_hit_point[];
 
 /* Writes v set to length s into d. */
 static __inline__ void scale_003CA628(void *out, void *in, f32 length) {
-    func_0038CF68(out, in, length);
+    vec_set_length(out, in, length);
 }
 
 /* Update for a fast shot moby. It moves by its velocity and looks ahead for a collision; on the
    first hit it records the point and the frames left to reach it, and spawns impact effects. It
    is removed when its timer runs out or it leaves the world bounds. */
-void func_L05_003CA628(u8 *moby) {
+void tracer_shot_update(u8 *moby) {
     vu0_v4 previous_position;
     vu0_v4 segment_end;
     vu0_q damage[3];
@@ -40,47 +46,47 @@ void func_L05_003CA628(u8 *moby) {
     previous_position = *(vu0_v4 *)(moby + 0x10);
     pvars = *(u8 **)(moby + 0x68);
     if (moby[0x20] == 0) {
-        if (func_L01_004561B8(moby) == 0) {
+        if (moby_state_entered(moby) == 0) {
             vec_add_ab(moby + 0x10, moby + 0x10, pvars);
         }
-        if (func_0038CAD0(pvars + 0x24)) {
-            func_003C2880(moby);
+        if (timer_tick(pvars + 0x24)) {
+            moby_remove(moby);
             return;
         }
         if (*(s32 *)(pvars + 0x30) == 0) {
-            if (func_0038CEA8(pvars) > *(f32 *)(pvars + 0x20)) {
+            if (vec_length(pvars) > *(f32 *)(pvars + 0x20)) {
                 vec_add_ab(&segment_end, moby + 0x10, pvars);
             } else {
                 scale_003CA628(&segment_end, pvars, *(f32 *)(pvars + 0x20));
                 vec_add_ab(&segment_end, &segment_end, moby + 0x10);
             }
-            func_L01_00446760(damage, moby, 0x10001, *(f32 *)(pvars + 0x34), D_L05_001D66B0);
-            func_L01_004CB320();
-            hit_found = func_003D3CB0(moby + 0x10, &segment_end, 16, moby, damage);
-            if (hit_found && (hit_moby = D_L05_001EA6D8[0]) && *(s16 *)(hit_moby + 0xAA) == 0x186D && hit_moby[0x20] != 2 && hit_moby[0x20] != 5) {
+            damage_info_fill(damage, moby, 0x10001, *(f32 *)(pvars + 0x34), triple_beam_aim_offset_from);
+            moby_list_coll_on();
+            hit_found = coll_line(moby + 0x10, &segment_end, 16, moby, damage);
+            if (hit_found && (hit_moby = coll_hit_moby[0]) && *(s16 *)(hit_moby + 0xAA) == 0x186D && hit_moby[0x20] != 2 && hit_moby[0x20] != 5) {
                 hit_moby[0x20] = 4;
             }
-            func_L01_004CB358();
+            moby_list_coll_off();
             if (hit_found) {
                 *(s32 *)(pvars + 0x30) = 1;
-                *(vu0_q *)(pvars + 0x10) = D_L05_001EA6E0[0];
-                frames = func_0038CF00(moby + 0x10, pvars + 0x10);
-                frames = frames / func_0038CEA8(pvars);
+                *(vu0_q *)(pvars + 0x10) = collision_hit_point[0];
+                frames = vec_distance(moby + 0x10, pvars + 0x10);
+                frames = frames / vec_length(pvars);
                 *(s32 *)(pvars + 0x24) = ((s32)frames * 5 + 2) / 6;
                 *(f32 *)(pvars + 0x28) = 1.0f / (f32)*(s32 *)(pvars + 0x24);
-                if (*(u8 **)((u8 *)D_L05_001EA6E0 - 8) == 0) {
-                    func_L05_003CB090(moby);
+                if (*(u8 **)((u8 *)collision_hit_point - 8) == 0) {
+                    tracer_impact_debris(moby);
                 } else {
-                    func_L05_003CAE70(pvars + 0x10);
+                    tracer_impact_embers(pvars + 0x10);
                 }
             }
         }
-        func_L01_00404A10_003CA628(func_L05_003CA8F0, moby);
+        draw_callback_add(tracer_shot_draw, moby);
     }
     if (*(f32 *)(moby + 0x10) < 2.0f || *(f32 *)(moby + 0x10) > 1021.0f ||
         *(f32 *)(moby + 0x14) < 2.0f || *(f32 *)(moby + 0x14) > 1021.0f ||
         *(f32 *)(moby + 0x18) < 2.0f || *(f32 *)(moby + 0x18) > 1021.0f) {
-        func_003C2880(moby);
+        moby_remove(moby);
     }
 }
 /* localdecomp:end func_L05_003CA628 */
@@ -100,27 +106,27 @@ typedef struct {
     u32 col[4];
     f32 uv[8];
     u8 pad70[0x20];
-} Quad_3CA8F0;
-extern void func_003D93B0(void *, s32, s32, s32);
-extern void func_003D2DA0(void *, s32, s32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern vu0_v4 D_L05_001E2680;
-extern s32 D_L05_001DEDF8;
-extern s32 D_L05_001DEDFC;
-extern s32 D_L05_001DEE00;
-extern s32 D_L05_001DEE04;
-extern f32 D_L05_001DEE08;
-extern s32 D_L05_001DEE0C;
-extern s32 D_L05_001DEE10;
-extern s32 D_L05_001DEE14;
-extern s32 D_L05_001DEE18;
+} TracerShotQuad;
+extern void fx_quad_setup(void *, s32, s32, s32);
+extern void fx_quad_draw(void *, s32, s32);
+extern void vec_scale(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern vu0_v4 view_position;
+extern s32 tracer_shot_beam_red;
+extern s32 tracer_shot_beam_green;
+extern s32 tracer_shot_beam_blue;
+extern s32 tracer_shot_beam_alpha;
+extern f32 tracer_shot_end_fraction;
+extern s32 tracer_shot_glow_red;
+extern s32 tracer_shot_glow_green;
+extern s32 tracer_shot_glow_blue;
+extern s32 tracer_shot_glow_alpha;
 
 /* Draw callback for the shot: builds a camera-facing strip from it to its hit point (or ahead
    along its velocity) and draws it as two layers of textured quads that fade with the time left. */
-void func_L05_003CA8F0(u8 *moby) {
-    Quad_3CA8F0 quad;
+void tracer_shot_draw(u8 *moby) {
+    TracerShotQuad quad;
     vu0_v4 start;
     vu0_v4 end;
     vu0_v4 along;
@@ -157,12 +163,12 @@ void func_L05_003CA8F0(u8 *moby) {
         end = *(vu0_v4 *)(pvars + 0x10);
         vec_sub_ab(&along, &end, &start);
     } else {
-        func_0038CF68(&along, pvars, *(f32 *)(pvars + 0x20));
+        vec_set_length(&along, pvars, *(f32 *)(pvars + 0x20));
         vec_add_ab(&end, &start, &along);
     }
     fade = (f32)*(s32 *)(pvars + 0x24) * *(f32 *)(pvars + 0x28);
 
-    func_003D93B0(&quad, 0x17, 0, 0x80);
+    fx_quad_setup(&quad, 0x17, 0, 0x80);
     quad.uv[0] = 0.0f;
     quad.uv[1] = 0.0f;
     quad.uv[2] = 0.0f;
@@ -190,12 +196,12 @@ void func_L05_003CA8F0(u8 *moby) {
         *(f32 *)(pvars + 0x2C) = scroll - 4.0f;
     }
 
-    vec_sub_ab(&from_camera, moby + 0x10, &D_L05_001E2680);
-    func_0038CE90(&side, &from_camera, &along);
-    func_0038CF68(&side, &side, 1.0f);
-    func_0038CE20(&near_point, &along, D_L05_001DEE08);
-    func_0038CE20(&far_point, &along, 1.0f - D_L05_001DEE08);
-    func_0038CE20(&mid_point, &along, 0.5f);
+    vec_sub_ab(&from_camera, moby + 0x10, &view_position);
+    vec3_cross(&side, &from_camera, &along);
+    vec_set_length(&side, &side, 1.0f);
+    vec_scale(&near_point, &along, tracer_shot_end_fraction);
+    vec_scale(&far_point, &along, 1.0f - tracer_shot_end_fraction);
+    vec_scale(&mid_point, &along, 0.5f);
     vec_add_ba(&near_point, &near_point, &start);
     vec_add_ab(&far_point, &far_point, &start);
     vec_add_ab(&mid_point, &mid_point, &start);
@@ -212,25 +218,25 @@ void func_L05_003CA8F0(u8 *moby) {
     quad.p[1] = corners[1];
     quad.p[2] = corners[2];
     quad.p[3] = corners[3];
-    quad.col[0] = (D_L05_001DEE00 << 16) | (D_L05_001DEDFC << 8) | D_L05_001DEDF8;
-    quad.col[1] = (D_L05_001DEE00 << 16) | (D_L05_001DEDFC << 8) | D_L05_001DEDF8;
-    quad.col[2] = (D_L05_001DEE04 << 24) | (D_L05_001DEE00 << 16) | (D_L05_001DEDFC << 8) | D_L05_001DEDF8;
-    quad.col[3] = (D_L05_001DEE04 << 24) | (D_L05_001DEE00 << 16) | (D_L05_001DEDFC << 8) | D_L05_001DEDF8;
-    func_003D2DA0(&quad, 0, 0);
+    quad.col[0] = (tracer_shot_beam_blue << 16) | (tracer_shot_beam_green << 8) | tracer_shot_beam_red;
+    quad.col[1] = (tracer_shot_beam_blue << 16) | (tracer_shot_beam_green << 8) | tracer_shot_beam_red;
+    quad.col[2] = (tracer_shot_beam_alpha << 24) | (tracer_shot_beam_blue << 16) | (tracer_shot_beam_green << 8) | tracer_shot_beam_red;
+    quad.col[3] = (tracer_shot_beam_alpha << 24) | (tracer_shot_beam_blue << 16) | (tracer_shot_beam_green << 8) | tracer_shot_beam_red;
+    fx_quad_draw(&quad, 0, 0);
 
     quad.p[0] = corners[4];
     quad.p[1] = corners[5];
-    quad.col[0] = (D_L05_001DEE04 << 24) | (D_L05_001DEE00 << 16) | (D_L05_001DEDFC << 8) | D_L05_001DEDF8;
-    quad.col[1] = (D_L05_001DEE04 << 24) | (D_L05_001DEE00 << 16) | (D_L05_001DEDFC << 8) | D_L05_001DEDF8;
-    func_003D2DA0(&quad, 0, 0);
+    quad.col[0] = (tracer_shot_beam_alpha << 24) | (tracer_shot_beam_blue << 16) | (tracer_shot_beam_green << 8) | tracer_shot_beam_red;
+    quad.col[1] = (tracer_shot_beam_alpha << 24) | (tracer_shot_beam_blue << 16) | (tracer_shot_beam_green << 8) | tracer_shot_beam_red;
+    fx_quad_draw(&quad, 0, 0);
 
     quad.p[2] = corners[6];
     quad.p[3] = corners[7];
-    quad.col[2] = (D_L05_001DEE00 << 16) | (D_L05_001DEDFC << 8) | D_L05_001DEDF8;
-    quad.col[3] = (D_L05_001DEE00 << 16) | (D_L05_001DEDFC << 8) | D_L05_001DEDF8;
-    func_003D2DA0(&quad, 0, 0);
+    quad.col[2] = (tracer_shot_beam_blue << 16) | (tracer_shot_beam_green << 8) | tracer_shot_beam_red;
+    quad.col[3] = (tracer_shot_beam_blue << 16) | (tracer_shot_beam_green << 8) | tracer_shot_beam_red;
+    fx_quad_draw(&quad, 0, 0);
 
-    func_003D93B0(&quad, 0xE, 1, 0x80);
+    fx_quad_setup(&quad, 0xE, 1, 0x80);
     tail_color = ((s32)(fade * 64.0f) << 24) | 0x40FF;
     quad.uv[0] = 0.0f;
     quad.uv[1] = 0.0f;
@@ -244,7 +250,7 @@ void func_L05_003CA8F0(u8 *moby) {
     quad.col[2] = tail_color;
     quad.col[1] = tail_color;
     quad.col[0] = tail_color;
-    func_0038CF68(&side, &side, 2.0f);
+    vec_set_length(&side, &side, 2.0f);
     vec_add_ba(&corners[0], &start, &side);
     vec_sub_ba(&corners[1], &start, &side);
     vec_add_ba(&corners[2], &mid_point, &side);
@@ -255,13 +261,13 @@ void func_L05_003CA8F0(u8 *moby) {
     quad.p[1] = corners[1];
     quad.p[2] = corners[2];
     quad.p[3] = corners[3];
-    quad.col[0] = (D_L05_001DEE14 << 16) | (D_L05_001DEE10 << 8) | D_L05_001DEE0C;
-    quad.col[1] = (D_L05_001DEE14 << 16) | (D_L05_001DEE10 << 8) | D_L05_001DEE0C;
-    quad.col[2] = (D_L05_001DEE18 << 24) | (D_L05_001DEE14 << 16) | (D_L05_001DEE10 << 8) | D_L05_001DEE0C;
-    quad.col[3] = (D_L05_001DEE18 << 24) | (D_L05_001DEE14 << 16) | (D_L05_001DEE10 << 8) | D_L05_001DEE0C;
-    func_003D2DA0(&quad, 0, 0);
+    quad.col[0] = (tracer_shot_glow_blue << 16) | (tracer_shot_glow_green << 8) | tracer_shot_glow_red;
+    quad.col[1] = (tracer_shot_glow_blue << 16) | (tracer_shot_glow_green << 8) | tracer_shot_glow_red;
+    quad.col[2] = (tracer_shot_glow_alpha << 24) | (tracer_shot_glow_blue << 16) | (tracer_shot_glow_green << 8) | tracer_shot_glow_red;
+    quad.col[3] = (tracer_shot_glow_alpha << 24) | (tracer_shot_glow_blue << 16) | (tracer_shot_glow_green << 8) | tracer_shot_glow_red;
+    fx_quad_draw(&quad, 0, 0);
     quad.p[0] = corners[4];
     quad.p[1] = corners[5];
-    func_003D2DA0(&quad, 0, 0);
+    fx_quad_draw(&quad, 0, 0);
 }
 /* localdecomp:end func_L05_003CA8F0 */

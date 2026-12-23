@@ -1,9 +1,10 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0030DF88 (src/levels/shared/L01_0030D258.c). */
 #include "common.h"
 
 /* localdecomp:start func_L01_0030DCE0 */
 #include "vu0.h"
-void func_L01_0030DCE0(u8 *owner, u8 *arc) {
+void coil_arc_strip_draw(u8 *owner, u8 *arc) {
 
     extern void func_L01_0030D500(f32 *, f32 *, f32 *, f32 *, f32 *, f32);
     extern f32 func_0037E250(f32, f32);

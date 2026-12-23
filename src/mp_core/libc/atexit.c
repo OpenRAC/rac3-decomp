@@ -4,33 +4,33 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00118ED0 */
-typedef struct ExitBlock_116FD0 {
-    struct ExitBlock_116FD0 *next;
+typedef struct AtexitBlock {
+    struct AtexitBlock *next;
     s32 count;
     void (*handlers[32])(void);
-} ExitBlock_116FD0;
+} AtexitBlock;
 typedef struct {
     u8 pad148[0x148];
-    ExitBlock_116FD0 *exitList;
-    ExitBlock_116FD0 firstBlock;
-} ExitContext_116FD0;
+    AtexitBlock *exitList;
+    AtexitBlock firstBlock;
+} AtexitContext;
 extern void *mp_libc_context[];
 extern void *func_0011C7B8(u32);
 /* atexit: Register handler for normal exit. Return zero or -1 if a new block cannot be
  * allocated. */
 s32 func_00118ED0(void (*handler)(void)) {
-    ExitBlock_116FD0 *block;
-    if ((block = ((ExitContext_116FD0 *)mp_libc_context[0])->exitList) == 0) {
-        ((ExitContext_116FD0 *)mp_libc_context[0])->exitList = block = &((ExitContext_116FD0 *)mp_libc_context[0])->firstBlock;
+    AtexitBlock *block;
+    if ((block = ((AtexitContext *)mp_libc_context[0])->exitList) == 0) {
+        ((AtexitContext *)mp_libc_context[0])->exitList = block = &((AtexitContext *)mp_libc_context[0])->firstBlock;
     }
     /* Use the embedded block first. Prepend another 32 slots when it fills. */
     if (block->count >= 0x20) {
-        if ((block = (ExitBlock_116FD0 *)func_0011C7B8(0x88)) == 0) {
+        if ((block = (AtexitBlock *)func_0011C7B8(0x88)) == 0) {
             return -1;
         }
         block->count = 0;
-        block->next = ((ExitContext_116FD0 *)mp_libc_context[0])->exitList;
-        ((ExitContext_116FD0 *)mp_libc_context[0])->exitList = block;
+        block->next = ((AtexitContext *)mp_libc_context[0])->exitList;
+        ((AtexitContext *)mp_libc_context[0])->exitList = block;
     }
     block->handlers[block->count++] = handler;
     return 0;

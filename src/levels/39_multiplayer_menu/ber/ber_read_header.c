@@ -1,42 +1,43 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_0050F5B8.c, which this file was cut from */
 typedef struct {
     u8 *a;
     u32 b;
-} P_0050F5B8;
+} BerContent;
 typedef struct {
     s32 f0;
     s32 f4;
     s32 f8;
-    P_0050F5B8 pr;
+    BerContent pr;
     s32 f14;
     s32 f18;
     s32 f1C;
-} A_0050F5B8;
+} Asn1HandlerArgs;
 typedef struct {
     s32 flags;
-    s32 (*handler)(A_0050F5B8 *, void *);
+    s32 (*handler)(Asn1HandlerArgs *, void *);
     s32 f8;
     s32 tag;
     char *name;
-} I_0050F5B8;
-typedef struct O_0050F5B8 {
-    s32 (**vt)(struct O_0050F5B8 *, s32 *, s32 *);
+} Asn1DecodeItem;
+typedef struct Asn1InputStream {
+    s32 (**vt)(struct Asn1InputStream *, s32 *, s32 *);
     u8 *f4;
     s32 f8;
     s32 fC;
     s32 f10;
     s32 f14;
-} O_0050F5B8;
-extern s32 func_L39_0050FDC8(s32 *, s32 *, s32 *, P_0050F5B8 *, s32, s32);
-extern void func_L39_0050D780(s32 *);
-extern s32 func_L39_00510008(s32 *, I_0050F5B8 *, void **, s32, s32, O_0050F5B8 *, s32, P_0050F5B8 *, s32 *);
+} Asn1InputStream;
+extern s32 ber_read_header(s32 *, s32 *, s32 *, BerContent *, s32, s32);
+extern void path_drop_first_component(s32 *);
+extern s32 asn1_decode_chunked_string(s32 *, Asn1DecodeItem *, void **, s32, s32, Asn1InputStream *, s32, BerContent *, s32 *);
 
 /* localdecomp:start func_L39_0050FDC8 */
 /* ber_read_header: Reads a BER header at data: the tag byte (with high tag number extension bytes), then the length (short form, or 0x81 to 0x84 followed by 1 to 4 length bytes, or 0x80 for indefinite length on constructed items). It gives the total encoded length and the content start and size.
  * Parameters: total receives the total length, tag the first tag byte, pos the extra tag byte count, out the content pointer and size, data the start, size the bytes available. Returns 0, 0x800 when the data is too short, or 0x801 for a bad length form. */
-s32 func_L39_0050FDC8(s32 *total, s32 *tag, s32 *pos, P_0050F5B8 *out, s32 data, s32 size) {
+s32 ber_read_header(s32 *total, s32 *tag, s32 *pos, BerContent *out, s32 data, s32 size) {
     u8 *buf = (u8 *)data;
     u32 i;
     u32 j;
@@ -113,13 +114,13 @@ s32 func_L39_0050FDC8(s32 *total, s32 *tag, s32 *pos, P_0050F5B8 *out, s32 data,
 /* localdecomp:end func_L39_0050FDC8 */
 
 /* localdecomp:start func_L39_00510008 */
-extern void func_L39_0050D780(s32 *);
+extern void path_drop_first_component(s32 *);
 
 /* asn1_decode_chunked_string: Decodes a string whose content arrives in several chunks through the input stream (a string split over buffers): it calls the item handler for each chunk with the continuation flag 0x800 set, asks the stream for more data between calls, and fails with 0x804 when the total does not match the expected length. A missing stream gives 0x808.
  * Parameters: len in/out the content length, h the item, tbl the output slots, pos and avail the input position and bytes, s the stream, flags the tag byte, pin the content pointer, out receives the failing name. */
-s32 func_L39_00510008(s32 *len, I_0050F5B8 *item, void **slots, s32 pos, s32 avail, O_0050F5B8 *stream, s32 flags,
-                      P_0050F5B8 *content, s32 *out) {
-    A_0050F5B8 st;
+s32 asn1_decode_chunked_string(s32 *len, Asn1DecodeItem *item, void **slots, s32 pos, s32 avail, Asn1InputStream *stream, s32 flags,
+                      BerContent *content, s32 *out) {
+    Asn1HandlerArgs st;
     u32 want = *len;
     u32 done = 0;
     u32 rem;
@@ -150,7 +151,7 @@ s32 func_L39_00510008(s32 *len, I_0050F5B8 *item, void **slots, s32 pos, s32 ava
         if (r != 0) {
             if (st.f1C != 0) {
                 *out = st.f1C;
-                func_L39_0050D780(out);
+                path_drop_first_component(out);
             }
             return r;
         }

@@ -1,53 +1,55 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006CF238 (src/levels/39_multiplayer_menu/L39_006CCE90.c) */
 void *func_001206F4(void *, void *);
-extern void func_L39_005945F0(s32, s32, s32);
+extern void text_to_utf8_n(s32, s32, s32);
 long func_0012DCB0(void);
 long func_00130760(long, long);
 void func_001962D8(s32);
 s32 func_001962E8(void);
 void func_00195500(void);
-s32 func_L39_006D5F80(u8 *);
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
+s32 net_request_check_timeout_us(u8 *);
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
+extern s32 net_request_check_timeout_us(u8 *);
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
+extern s32 net_request_check_timeout_us(u8 *);
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
+extern s32 net_request_check_timeout_us(u8 *);
 typedef struct {
     s32 f0;
     char _p4[0x30 - 0x4];
@@ -61,38 +63,38 @@ typedef struct {
     char _p5D[0x60 - 0x5D];
     u32 f60;
 } A_006CEA18;
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
 void *func_001206F4(void *, void *);
 long func_0012DCB0(void);
 long func_00130760(long, long);
 void func_001962D8(s32);
 s32 func_001962E8(void);
 void func_00195500(void);
-s32 func_L39_006D5F80(u8 *);
-extern u16 D_L39_00249D58[];
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
+s32 net_request_check_timeout_us(u8 *);
+extern u16 mp_clan_message_id_us[];
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
 extern void *func_001206F4(void *, void *);
-extern u16 D_L39_00249D58[];
+extern u16 mp_clan_message_id_us[];
 extern void *func_001206F4(void *, void *);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern void func_L39_005945F0(s32, s32, s32);
-extern u16 D_L39_00249D58[];
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
+extern void text_to_utf8_n(s32, s32, s32);
+extern u16 mp_clan_message_id_us[];
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern s32 func_L39_006CC290(A_006CEA18 *, s32);
+extern s32 net_request_check_timeout_us(u8 *);
+extern s32 mp_clan_refresh_us(A_006CEA18 *, s32);
 
 /* localdecomp:start func_L39_006CCAB0 */
 typedef struct {
@@ -100,7 +102,7 @@ typedef struct {
     u8 f74;
     u8 pad75[3];
     s32 f78;
-} T_006CF238;
+} TransferLeadershipState;
 typedef struct {
     u8 pad0;
     u8 f1;
@@ -113,56 +115,56 @@ typedef struct {
     u8 f1C;
     u8 pad1D[0x33];
     void *f50;
-} G_006CF238;
+} TransferLeadershipLobby;
 typedef struct {
     u16 f0;
     u8 pad2[0x13];
     u8 f15[0x13];
     s32 f28;
     u8 f2C[0x24];
-} B_006CF238;
+} TransferLeadershipRequest;
 typedef struct {
     u8 pad0[0x2DC];
     s32 f2DC;
-} P_006CF238;
+} TransferLeadershipNetwork;
 __asm__(".extern D_L39_0024D860, 16");
-extern void *D_L39_0024D860;
-extern u16 D_L39_00249D58[];
-extern u8 D_00197920[];
-extern u8 D_001A5E50[];
+extern void *mp_lobby_context_us;
+extern u16 mp_clan_message_id_us[];
+extern u8 net_clan_invitations_sent_callback[];
+extern u8 mp_network_state_us[];
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
-extern void func_L39_005945F0(s32, s32, s32);
+extern void text_to_utf8_n(s32, s32, s32);
 extern s32 func_0017CF78(void *, u8 *, s32);
 extern void func_001962D8(s32);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern s32 func_L39_006D5F80(u8 *);
-extern s32 func_L39_006CC290(A_006CEA18 *, s32);
+extern s32 net_request_check_timeout_us(u8 *);
+extern s32 mp_clan_refresh_us(A_006CEA18 *, s32);
 
 /* Builds a request buffer from the given value and name, starts it with func_0017CF78, then loops
  * pumping func_00195500 until the request finishes or an error stops it; returns 1 on success, 0 on
  * failure. */
-s32 func_L39_006CCAB0(T_006CF238 *a0, s32 a1, void *a2) {
+s32 mp_clan_transfer_leadership_us(TransferLeadershipState *a0, s32 a1, void *a2) {
     s32 r;
-    G_006CF238 *g;
-    B_006CF238 buf;
-    P_006CF238 *p;
+    TransferLeadershipLobby *g;
+    TransferLeadershipRequest buf;
+    TransferLeadershipNetwork *p;
 
     void *n;
 
-    g = (G_006CF238 *)D_L39_0024D860;
+    g = (TransferLeadershipLobby *)mp_lobby_context_us;
     n = g->f50;
-    buf.f0 = D_L39_00249D58[0];
+    buf.f0 = mp_clan_message_id_us[0];
     func_001206F4(buf.f15, n);
     buf.f28 = a1;
-    func_L39_005945F0((s32)buf.f2C, (s32)a2, 0x20);
+    text_to_utf8_n((s32)buf.f2C, (s32)a2, 0x20);
     a0->f74 = 1;
     g->f1 = 1;
     g->f8 = (s32) func_00130760(func_0012DCB0(), 0x24000);
-    func_001962D8(func_0017CF78(&buf, D_00197920, 0));
-    p = (P_006CF238 *)D_001A5E50;
+    func_001962D8(func_0017CF78(&buf, net_clan_invitations_sent_callback, 0));
+    p = (TransferLeadershipNetwork *)mp_network_state_us;
     r = 1;
     while (a0->f74) {
         if (func_001962E8() != 0 || p->f2DC != 0) {
@@ -176,7 +178,7 @@ s32 func_L39_006CCAB0(T_006CF238 *a0, s32 a1, void *a2) {
         g->f1C = 1;
         func_00195500();
         g->f1C = 0;
-        if (!func_L39_006D5F80((u8 *)g)) {
+        if (!net_request_check_timeout_us((u8 *)g)) {
             r = 0;
             break;
         }
@@ -198,7 +200,7 @@ s32 func_L39_006CCAB0(T_006CF238 *a0, s32 a1, void *a2) {
             r = 0;
         }
         if (r) {
-            r = func_L39_006CC290((A_006CEA18 *)a0, 0);
+            r = mp_clan_refresh_us((A_006CEA18 *)a0, 0);
         }
     }
     return r;

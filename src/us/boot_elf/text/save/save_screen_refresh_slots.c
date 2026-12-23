@@ -1,24 +1,25 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* NTSC-U counterpart of func_003B7748 (src/boot_elf/text/3B7748.c): new string addresses; the date prints b[1] before b[0] (month/day) */
 /* localdecomp:start func_U_003B7670 */
-extern s32 D_U_001D8AF0[2];
-extern s32 func_U_003BB3F8(u32);
-extern s32 func_U_003E80A0(s32, s32);
-extern s32 func_U_003823F0();
-extern s32 func_U_003E7FC8(s32, s32);
-extern s32 func_U_003BB428(s32);
-extern s32 func_U_003E7C70(s32, s32);
-extern s32 func_0011B2E8(char *, const char *, ...);
-extern char D_U_001D8B18[];
-extern char D_U_001D8B20[];
-extern char D_U_001D8B30[];
-extern char D_U_001D8B40[];
-extern char D_U_001D8B48[];
-extern char D_U_001D8B58[];
-extern char D_U_001D8B60[];
-typedef struct { s32 f0; s32 f4; } E_003B7670;
-extern E_003B7670 D_U_0037FAE8[];
+extern s32 save_counter_text_us[2];
+extern s32 save_screen_text_buffer(u32);
+extern s32 gui_sprite_set_sprite_by_id(s32, s32);
+extern s32 text_get();
+extern s32 gui_element_set_colour_by_id(s32, s32);
+extern s32 level_picture_id(s32);
+extern s32 gui_element_set_visible_by_id(s32, s32);
+extern s32 libc_sprintf(char *, const char *, ...);
+extern char save_row_name_format_us[];
+extern char save_row_empty_date_text_us[];
+extern char save_row_time_format_us[];
+extern char save_row_empty_bolts_text_us[];
+extern char save_row_date_format_us[];
+extern char save_row_bolts_format_us[];
+extern char save_row_counter_format_us[];
+typedef struct { s32 f0; s32 f4; } LevelNameTextIds;
+extern LevelNameTextIds message_screen_text_ids_us[];
 typedef struct {
     s32 state;
     s32 score;
@@ -27,14 +28,14 @@ typedef struct {
     u8 pad10[5];
     u8 b[3];
     u8 pad18[4];
-} Slot_003B7670;
+} SaveSlotSummary;
 typedef struct {
     u8 pad0[0x30];
-    Slot_003B7670 slots[4];
-} Save_003B7670;
-extern Save_003B7670 D_00142430_003B7670;
+    SaveSlotSummary slots[4];
+} SaveSlotListRecord;
+extern SaveSlotListRecord D_00142430_003B7670;
 
-void func_U_003B7670(void) {
+void save_screen_refresh_slots_boot_us(void) {
     s32 t, r;
     s32 i;
     s32 state;
@@ -45,36 +46,36 @@ void func_U_003B7670(void) {
     s32 value;
 
     for (i = 0; i < 4; i++) {
-        func_U_003E7FC8(i + 0x4C0008, 0x80808080);
+        gui_element_set_colour_by_id(i + 0x4C0008, 0x80808080);
         state = D_00142430_003B7670.slots[i].state;
         if (state <= 0) {
-            s32 text = func_U_003BB3F8(0) + i * 0x20;
-            func_0011B2E8((char *)text, D_U_001D8B18, func_U_003823F0(0x238));
-            func_0011B2E8((char *)(func_U_003BB3F8(1) + i * 0x20), D_U_001D8B20);
-            func_0011B2E8((char *)(func_U_003BB3F8(2) + i * 0x20), D_U_001D8B30, 0, 0);
-            func_0011B2E8((char *)(func_U_003BB3F8(3) + i * 0x20), D_U_001D8B40);
-            func_U_003E80A0(i + 0x4C0008, func_U_003BB428(0));
-            func_U_003E7C70(i + 0x4C0040, 1);
-            func_U_003E7C70(i + 0x4C0044, 0);
+            s32 text = save_screen_text_buffer(0) + i * 0x20;
+            libc_sprintf((char *)text, save_row_name_format_us, text_get(0x238));
+            libc_sprintf((char *)(save_screen_text_buffer(1) + i * 0x20), save_row_empty_date_text_us);
+            libc_sprintf((char *)(save_screen_text_buffer(2) + i * 0x20), save_row_time_format_us, 0, 0);
+            libc_sprintf((char *)(save_screen_text_buffer(3) + i * 0x20), save_row_empty_bolts_text_us);
+            gui_sprite_set_sprite_by_id(i + 0x4C0008, level_picture_id(0));
+            gui_element_set_visible_by_id(i + 0x4C0040, 1);
+            gui_element_set_visible_by_id(i + 0x4C0044, 0);
         } else {
             if ((u32)(state - 1) < 2 || state == 4 || state == 8 || state == 27 || state == 28 ||
                 state == 9 || state == 29 || state == 5 || state == 13 || state == 23 ||
                 state == 10 || state == 18 || state == 14) {
                 if (state > 0) {
-                    message = D_U_0037FAE8[state % 60].f4;
+                    message = message_screen_text_ids_us[state % 60].f4;
                 } else {
-                    message = D_U_0037FAE8[1].f4;
+                    message = message_screen_text_ids_us[1].f4;
                 }
             } else {
                 if (state > 0) {
-                    message = D_U_0037FAE8[state % 60].f0;
+                    message = message_screen_text_ids_us[state % 60].f0;
                 } else {
-                    message = D_U_0037FAE8[1].f0;
+                    message = message_screen_text_ids_us[1].f0;
                 }
             }
-            text = func_U_003823F0(message);
-            func_0011B2E8((char *)(func_U_003BB3F8(0) + i * 0x20), D_U_001D8B18, text);
-            func_0011B2E8((char *)(func_U_003BB3F8(1) + i * 0x20), D_U_001D8B48,
+            text = text_get(message);
+            libc_sprintf((char *)(save_screen_text_buffer(0) + i * 0x20), save_row_name_format_us, text);
+            libc_sprintf((char *)(save_screen_text_buffer(1) + i * 0x20), save_row_date_format_us,
                           D_00142430_003B7670.slots[i].b[1], D_00142430_003B7670.slots[i].b[0], D_00142430_003B7670.slots[i].b[2]);
             t = D_00142430_003B7670.slots[i].time;
             hours = t / 216000;
@@ -83,31 +84,31 @@ void func_U_003B7670(void) {
                 hours = 99;
                 minutes = 59;
             }
-            func_0011B2E8((char *)(func_U_003BB3F8(2) + i * 0x20), D_U_001D8B30, hours, minutes);
+            libc_sprintf((char *)(save_screen_text_buffer(2) + i * 0x20), save_row_time_format_us, hours, minutes);
             value = D_00142430_003B7670.slots[i].score;
             if (value > 9999999) {
                 value = 9999999;
             }
-            func_0011B2E8((char *)(func_U_003BB3F8(3) + i * 0x20), D_U_001D8B58, value);
-            r = func_U_003BB428(state);
+            libc_sprintf((char *)(save_screen_text_buffer(3) + i * 0x20), save_row_bolts_format_us, value);
+            r = level_picture_id(state);
             if (r <= 0) {
-                func_U_003E80A0(i + 0x4C0008, func_U_003BB428(0));
-                func_U_003E7C70(i + 0x4C0040, 1);
+                gui_sprite_set_sprite_by_id(i + 0x4C0008, level_picture_id(0));
+                gui_element_set_visible_by_id(i + 0x4C0040, 1);
             } else {
-                func_U_003E80A0(i + 0x4C0008, r);
-                func_U_003E7C70(i + 0x4C0040, 0);
+                gui_sprite_set_sprite_by_id(i + 0x4C0008, r);
+                gui_element_set_visible_by_id(i + 0x4C0040, 0);
             }
             value = D_00142430_003B7670.slots[i].count;
             if (value >= 100) {
                 value = 99;
             }
             if (value != 0) {
-                func_U_003E7C70(i + 0x4C0044, 1);
-                func_U_003E7C70(i + 0x4C0048, 1);
-                func_0011B2E8((char *)&D_U_001D8AF0[i], D_U_001D8B60, value);
+                gui_element_set_visible_by_id(i + 0x4C0044, 1);
+                gui_element_set_visible_by_id(i + 0x4C0048, 1);
+                libc_sprintf((char *)&save_counter_text_us[i], save_row_counter_format_us, value);
             } else {
-                func_U_003E7C70(i + 0x4C0044, 0);
-                func_U_003E7C70(i + 0x4C0048, 0);
+                gui_element_set_visible_by_id(i + 0x4C0044, 0);
+                gui_element_set_visible_by_id(i + 0x4C0048, 0);
             }
         }
     }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_003B2570 (src/levels/shared/L03_003B2570.c). */
 /* localdecomp:start func_L03_003B0A90 */
@@ -8,35 +10,35 @@ typedef struct {
 } S_003B2570;
 
 extern s32 D_L03_001D6694;
-extern u8 D_00142CBE[];
+extern u8 item_owned_1e_us[];
 __asm__(".extern D_00142CBE, 16");
-extern u8 D_00142CC2[];
+extern u8 item_owned_22[];
 __asm__(".extern D_00142CC2, 16");
-extern s32 func_L01_004B6C68(void);
+extern s32 game_mode_in_cutscene(void);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(u8 *, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
 extern void func_003BD360(s32);
 extern s32 func_00388398(s32 *);
-extern s32 func_L01_00452EC8(u8 *);
+extern s32 moby_state_entered(u8 *);
 extern s32 func_0037E208(s32, s32);
-extern void func_L03_003B0CC8(void *);
+extern void crew_member2_attach(void *);
 
 void func_L03_003B0A90(u8 *a) {
     S_003B2570 *s = *(S_003B2570 **)(a + 0x68);
 
     switch (a[0x20]) {
     case 0:
-        if (D_00142CBE[0] != 0) {
+        if (item_owned_1e_us[0] != 0) {
             if (a[0x43] != 0) {
                 func_003BE4F0(a, 0, 0, 10);
             }
-            func_L01_00441FB8(a, 3, -1);
+            moby_set_state(a, 3, -1);
         } else {
             func_003BD360((s32)a);
             return;
         }
     case 3:
-        if (func_L01_00452EC8(a) != 0) {
+        if (moby_state_entered(a) != 0) {
             if (a[0x43] != 0) {
                 func_003BE4F0(a, 0, 0, 10);
             }
@@ -54,21 +56,21 @@ void func_L03_003B0A90(u8 *a) {
         }
         break;
     case 5:
-        if (func_L01_00452EC8(a) != 0) {
+        if (moby_state_entered(a) != 0) {
             if (a[0x43] != 2) {
                 func_003BE4F0(a, 2, 0, 10);
             }
         }
         break;
     case 4:
-        if (func_L01_00452EC8(a) != 0) {
+        if (moby_state_entered(a) != 0) {
             if (a[0x43] != 3) {
                 func_003BE4F0(a, 3, 0, 10);
             }
         }
         break;
     case 6:
-        if (func_L01_00452EC8(a) != 0) {
+        if (moby_state_entered(a) != 0) {
             if (a[0x43] != 4) {
                 func_003BE4F0(a, 4, 0, 10);
             }
@@ -80,10 +82,10 @@ void func_L03_003B0A90(u8 *a) {
         *(u16 *)(a + 0x34) |= 1;
         return;
     }
-    if (func_L01_004B6C68() == 0 && D_00142CC2[0] == 0) {
+    if (game_mode_in_cutscene() == 0 && item_owned_22[0] == 0) {
         a[0x31] = 1;
         *(u16 *)(a + 0x34) &= 0xFFFE;
     }
-    func_L03_003B0CC8(a);
+    crew_member2_attach(a);
 }
 /* localdecomp:end func_L03_003B0A90 */

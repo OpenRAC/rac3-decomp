@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_match_rules_input.h"
 
 /* localdecomp:start func_L39_006A03B0 */
 typedef struct {
@@ -19,23 +22,23 @@ typedef struct {
     s32 nextScreen;
 } MatchRulesMenuStack;
 
-extern MatchRulesClientIdsData *D_001D5F30_sda;
-extern MatchRulesMenuStack *D_001DC204_sda;
-extern MatchRulesClientIdData D_001A5CD0;
-extern void func_L39_006A0540(void *);
-extern s32 func_L39_0068AEF8(void *, s32);
+extern MatchRulesClientIdsData *mp_match_settings_ptr;
+extern MatchRulesMenuStack *mp_menu_manager;
+extern MatchRulesClientIdData mp_network_state;
+extern void mp_match_rules_send_slot_notices(void *);
+extern s32 mp_menu_input(void *, s32);
 
 /* mp_match_rules_input: (screen, event) Service slot notices and dismiss on confirmation,
  * removal, a room change or match start. Return 1 for a handled event, 0 otherwise. */
-s32 func_L39_006A03B0(void *screen, s32 event) {
+s32 mp_match_rules_input(void *screen, s32 event) {
     s32 i;
     s32 localSlot;
 
-    func_L39_006A0540(screen);
-    if (D_001D5F30_sda != 0) {
+    mp_match_rules_send_slot_notices(screen);
+    if (mp_match_settings_ptr != 0) {
         localSlot = -1;
         for (i = 0; i < 8; i++) {
-            if (D_001D5F30_sda->clientIds[i] == D_001A5CD0.clientId) {
+            if (mp_match_settings_ptr->clientIds[i] == mp_network_state.clientId) {
                 localSlot = i;
                 break;
             }
@@ -43,16 +46,16 @@ s32 func_L39_006A03B0(void *screen, s32 event) {
         if (localSlot < 0) {
             return 0;
         }
-        if ((D_001D5F30_sda != 0 && D_001D5F30_sda->slotStates[localSlot] == 5) || D_001A5CD0.hostChanged != 0
-            || D_001A5CD0.leaveFlag != 0 || (D_001D5F30_sda != 0 && D_001D5F30_sda->slotStates[0] >= 7)) {
-            D_001DC204_sda->nextScreen = 0x2C;
+        if ((mp_match_settings_ptr != 0 && mp_match_settings_ptr->slotStates[localSlot] == 5) || mp_network_state.hostChanged != 0
+            || mp_network_state.leaveFlag != 0 || (mp_match_settings_ptr != 0 && mp_match_settings_ptr->slotStates[0] >= 7)) {
+            mp_menu_manager->nextScreen = 0x2C;
             return 1;
         }
     }
     if (event == 7) {
-        D_001DC204_sda->nextScreen = 0x2C;
+        mp_menu_manager->nextScreen = 0x2C;
         return 1;
     }
-    return func_L39_0068AEF8(screen, event) != 0;
+    return mp_menu_input(screen, event) != 0;
 }
 /* localdecomp:end func_L39_006A03B0 */

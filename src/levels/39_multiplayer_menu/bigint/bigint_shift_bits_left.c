@@ -1,19 +1,20 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00514EB8 */
-typedef struct S_00514EB8 {
+typedef struct BigNum {
     s32 cap;
     s32 n;
     u64 *d;
-} S_00514EB8;
-extern s32 func_L39_00514CF8(s32, S_00514EB8 *);
-extern s32 func_L39_00512948(s32, S_00514EB8 *);
+} BigNum;
+extern s32 bigint_shift_words_left(s32, BigNum *);
+extern s32 bigint_grow_keep(s32, BigNum *);
 
 /* Shifts a big number left by a number of bits: whole words first (bigint_shift_words_left),
    then the rest by shifting each word and carrying the high bits into the next one, adding a
    word when the top overflows. Parameters: bits the shift, num the number. Returns 0 or an
    error. */
-s32 func_L39_00514EB8(s32 bits, S_00514EB8 *num) {
+s32 bigint_shift_bits_left(s32 bits, BigNum *num) {
     s32 err;
     s32 word_count;
     s32 down_shift;
@@ -25,7 +26,7 @@ s32 func_L39_00514EB8(s32 bits, S_00514EB8 *num) {
     }
     if (bits >= 64) {
         word_count = bits / 64;
-        err = func_L39_00514CF8(word_count, num);
+        err = bigint_shift_words_left(word_count, num);
         if (err != 0) {
             return err;
         }
@@ -39,7 +40,7 @@ s32 func_L39_00514EB8(s32 bits, S_00514EB8 *num) {
     carry = num->d[word_count - 1] >> down_shift;
     if (carry != 0) {
         if (num->cap < word_count + 1) {
-            err = func_L39_00512948(word_count + 2, num);
+            err = bigint_grow_keep(word_count + 2, num);
             if (err != 0) {
                 return err;
             }

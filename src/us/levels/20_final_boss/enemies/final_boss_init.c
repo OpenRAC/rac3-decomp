@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003D65D0 (src/levels/20_final_boss/L20_003D65D0.c): 0.0004 -> 0.000277778; 0.02 -> 0.0166667; 0.00392 -> 0.00272222; 0.0100531 -> 0.00698132; 0.251327 -> 0.20944 */
-extern s32 func_L20_003D4B20(void *);
+extern s32 final_boss_init_us(void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern s32 D_L20_001D67A8_003D4B20;
-extern s32 D_L20_001DEC2C;
+extern s32 final_boss_phase_two_started_us;
 
 /* localdecomp:start func_L20_003D4B20 */
 #include "vu0.h"
 extern s32 D_L20_001D67A8_003D4B20;
 __asm__(".extern D_L20_001D67A8_003D4B20, 16");
-extern s32 D_L20_001DEC2C;
+extern s32 final_boss_phase_two_started_us;
 typedef int u128_003D65D0 __attribute__((mode(TI)));
-struct V_003D65D0;
-typedef struct M_003D65D0 {
+struct FinalBossVars;
+typedef struct FinalBossMoby {
     u8 pad_0[0x10];
     u128_003D65D0 pos; /* 0x10 */
     u8 pad_20[0x10];
@@ -25,7 +27,7 @@ typedef struct M_003D65D0 {
     u8 pad_36[0xD];
     u8 f43; /* 0x43 */
     u8 pad_44[0x24];
-    struct V_003D65D0 * pvar; /* 0x68 */
+    struct FinalBossVars * pvar; /* 0x68 */
     u8 pad_6C[0x2C];
     s32 f98; /* 0x98 */
     u8 pad_9C[0x24];
@@ -33,8 +35,8 @@ typedef struct M_003D65D0 {
     u128_003D65D0 m1; /* 0xD0 */
     u128_003D65D0 m2; /* 0xE0 */
     u8 pad_F0[0x10];
-} M_003D65D0;
-typedef struct V_003D65D0 {
+} FinalBossMoby;
+typedef struct FinalBossVars {
     u8 pad_0[0x30];
     f32 f30; /* 0x30 */
     s16 f34; /* 0x34 */
@@ -80,15 +82,15 @@ typedef struct V_003D65D0 {
     u8 pad_1DC[0x3C];
     s32 f218; /* 0x218 */
     u8 pad_21C[0xDC];
-    struct M_003D65D0 * f2F8; /* 0x2F8 */
-    struct M_003D65D0 * f2FC; /* 0x2FC */
+    struct FinalBossMoby * f2F8; /* 0x2F8 */
+    struct FinalBossMoby * f2FC; /* 0x2FC */
     u8 pad_300[0x2B0];
     u128_003D65D0 f5B0; /* 0x5B0 */
     u8 pad_5C0[0xC];
     s32 f5CC; /* 0x5CC */
     u8 pad_5D0[0x44];
     s32 f614; /* 0x614 */
-    struct M_003D65D0 * f618; /* 0x618 */
+    struct FinalBossMoby * f618; /* 0x618 */
     u8 pad_61C[0x4];
     s32 f620; /* 0x620 */
     s32 f624; /* 0x624 */
@@ -97,23 +99,23 @@ typedef struct V_003D65D0 {
     s32 f650; /* 0x650 */
     u8 pad_654[0x24];
     s32 f678; /* 0x678 */
-    struct M_003D65D0 * f67C; /* 0x67C */
-} V_003D65D0;
-extern M_003D65D0 *func_003BCFB0(s32, s32);
-extern void func_L01_00452E70(M_003D65D0 *, M_003D65D0 *);
-extern void func_L01_004A6DF8(void *, s32);
+    struct FinalBossMoby * f67C; /* 0x67C */
+} FinalBossVars;
+extern FinalBossMoby *func_003BCFB0(s32, s32);
+extern void moby_follow_parent(FinalBossMoby *, FinalBossMoby *);
+extern void moby_sounds_stop(void *, s32);
 extern void func_00388830(void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern s32 func_L01_00417EA0(void);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern s32 challenge_mode_active(void);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern s32 D_L20_001DEC30;
-extern s32 D_L20_001DEC34;
+extern s32 final_boss_defeated_us;
+extern s32 final_boss_emitters_stopped_us;
 extern f32 D_L20_001DEC38_003D4B20;
 extern f32 D_L20_001DEBFC_003D4B20;
 extern f32 D_L20_001DEC00_003D4B20;
-extern M_003D65D0 *D_L20_001E029C_003D4B20;
+extern FinalBossMoby *D_L20_001E029C_003D4B20;
 __asm__(".extern D_L20_001DEC2C, 4");
 __asm__(".extern D_L20_001DEC30, 4");
 __asm__(".extern D_L20_001DEC34, 4");
@@ -128,9 +130,9 @@ extern u128_003D65D0 D_L20_001E2610_003D4B20 __attribute__((section(".sdata")));
 extern u128_003D65D0 D_L20_001E2620_003D4B20 __attribute__((section(".sdata")));
 extern u128_003D65D0 D_L20_001E2630_003D4B20 __attribute__((section(".sdata")));
 
-s32 func_L20_003D4B20(void *arg) {
-    M_003D65D0 *a0 = arg;
-    V_003D65D0 *p = a0->pvar;
+s32 final_boss_init_us(void *arg) {
+    FinalBossMoby *a0 = arg;
+    FinalBossVars *p = a0->pvar;
     s32 i;
     s32 *ip;
     u128_003D65D0 *vb;
@@ -140,21 +142,21 @@ s32 func_L20_003D4B20(void *arg) {
     p->f5B0 = a0->pos;
     p->f2F8 = func_003BCFB0(0x1CB4, 0x80);
     p->f2FC = func_003BCFB0(0x1CB4, 0x80);
-    func_L01_00452E70(p->f2F8, a0);
-    func_L01_00452E70(p->f2FC, a0);
+    moby_follow_parent(p->f2F8, a0);
+    moby_follow_parent(p->f2FC, a0);
     a0->f30 = 0xFF;
     a0->f32 = 0xFF;
-    D_L20_001DEC2C = 0;
-    D_L20_001DEC30 = 0;
-    D_L20_001DEC34 = 0;
+    final_boss_phase_two_started_us = 0;
+    final_boss_defeated_us = 0;
+    final_boss_emitters_stopped_us = 0;
     p->f2F8->flags |= 0x41;
     p->f2F8->flags &= ~0x1000;
     p->f2F8->f98 = 0;
-    func_L01_004A6DF8(p->f2F8, 1);
+    moby_sounds_stop(p->f2F8, 1);
     p->f2FC->flags |= 0x41;
     p->f2FC->flags &= ~0x1000;
     p->f2FC->f98 = 0;
-    func_L01_004A6DF8(p->f2FC, 1);
+    moby_sounds_stop(p->f2FC, 1);
     i = 3;
     ip = &D_L20_001E2640_003D4B20[3];
     for (; i >= 0; i--) {
@@ -197,7 +199,7 @@ s32 func_L20_003D4B20(void *arg) {
     p->f80 = 1.553343f;
     p->fA0 = 0.34906584f;
     p->f9C = 0.00272222236f;
-    func_L01_00458A70(a0, D_L20_001DEC00_003D4B20 * 0.000277777785f, D_L20_001DEBFC_003D4B20 * 0.0166666675f, 0.00698131742f, 0.209439531f);
+    walker_set_params(a0, D_L20_001DEC00_003D4B20 * 0.000277777785f, D_L20_001DEBFC_003D4B20 * 0.0166666675f, 0.00698131742f, 0.209439531f);
     p->f58 = 0x14;
     p->f5A = 0xE;
     if (p->f34 == 0) {
@@ -209,7 +211,7 @@ s32 func_L20_003D4B20(void *arg) {
         p->f45 = 60;
         p->f46 = 60;
     }
-    if (func_L01_00417EA0() != 0) {
+    if (challenge_mode_active() != 0) {
         p->f34 = 32000;
         p->f30 = 32000.0f;
     }
@@ -235,7 +237,7 @@ s32 func_L20_003D4B20(void *arg) {
     p->f3E = 3;
     p->f64 = 0;
     p->f650 = p->f34;
-    func_L01_00441FB8(a0, 2, 0);
+    moby_set_state(a0, 2, 0);
     if (a0->f43 != 0) {
         func_003BE4F0(a0, 0, 0, 0);
     }

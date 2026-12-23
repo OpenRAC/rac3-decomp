@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     u8 pad0[0x1C];
@@ -9,26 +12,26 @@ typedef struct {
 } E_005F2FF8;
 
 /* localdecomp:start func_L39_005F35D8 */
-extern int D_L39_0024BB68;
+extern int mp_level_sound_def_count;
 __asm__(".extern D_L39_0024BB68, 16");
 __asm__(".extern D_L39_0024BB6C, 4");
-extern int D_L39_0024BB6C;
-extern char D_001FE020[];
+extern int mp_level_sound_defs;
+extern char mp_sound_state[];
 
 /* Plays entry number index of the sound table at the position of an object (+0x40) with the
    given volume. Returns the slot or -1. */
-int func_L39_005F35D8(int index, int flags, int object, int volume)
+int sound_play_at_object_mp(int index, int flags, int object, int volume)
 {
     int slot;
     char *sound;
-    if (index >= D_L39_0024BB68)
+    if (index >= mp_level_sound_def_count)
         return -1;
     if (index == 0xFFFFFFFFU) {
         return -1;
     } else {
-        slot = func_L39_005F3138((char *)(D_L39_0024BB6C + index * 32), flags, 0, object + 0x40, volume);
+        slot = sound_start_mp((char *)(mp_level_sound_defs + index * 32), flags, 0, object + 0x40, volume);
         if (slot >= 0) {
-            sound = D_001FE020 + slot * 128;
+            sound = mp_sound_state + slot * 128;
             *(int *)(sound + 256) = object;
             *(short *)(sound + 202) = index;
         }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 
 /* localdecomp:start func_L03_003A1370 */
@@ -8,23 +10,23 @@ typedef struct G_003A2B48 {
     u8 pad0[0x25C0];
     S_003A2B48 *q;
 } G_003A2B48;
-extern G_003A2B48 D_001A4BE0;
+extern G_003A2B48 hero_us;
 
-typedef struct { u8 p0[0xC]; f32 fC; u8 p10[4]; f32 f14; f32 f18; f32 f1C; f32 f20; } S_3A2BB8;
-typedef struct { u8 p0[0x10]; vu0_v4 pos; u8 p20[0x14]; u16 f34; u8 p36[0x32]; S_3A2BB8 *s; u8 p6C[0x74]; vu0_q vE0; } M_3A2BB8;
+typedef struct { u8 p0[0xC]; f32 fC; u8 p10[4]; f32 f14; f32 f18; f32 f1C; f32 f20; } TeleportRingVars;
+typedef struct { u8 p0[0x10]; vu0_v4 pos; u8 p20[0x14]; u16 f34; u8 p36[0x32]; TeleportRingVars *s; u8 p6C[0x74]; vu0_q vE0; } TeleportPadMoby;
 
 
-extern u8 D_L03_0021F318[];
+extern u8 particle_texture_lists_l03_us[];
 extern s32 D_L03_001DE430[] __attribute__((section(".sdata")));
 __asm__(".extern D_L03_001DE430, 8");
 extern f32 func_U_003FA0E8(f32, f32);
 extern f32 func_U_003F95E8(f32);
 extern f32 func_U_003F9600(f32);
 extern void func_U_003F9310(void *, void *, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_U_0042DBF0(f32, f32);
 extern s32 func_U_0042DBA8(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 #define BB8_FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 /* one burst at angle `ang` on the ring of radius s->r; NEWV recomputes the velocity */
@@ -48,10 +50,10 @@ extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, 
 #define BB8_NEWV v = m->vE0; func_U_003F9310(&v, &v, 0.03333333507180214f);
 #define BB8_SAMEV
 
-void func_L03_003A1370(M_3A2BB8 *m) {
+void func_L03_003A1370(TeleportPadMoby *m) {
     vu0_v4 pos;
     vu0_q v;
-    S_3A2BB8 *s;
+    TeleportRingVars *s;
     f32 b;
     s32 a;
     f32 f;
@@ -75,9 +77,9 @@ void func_L03_003A1370(M_3A2BB8 *m) {
     s->f20 = s->f20 - 0.0016666668234393f;
     if (s->f20 < 0.2f) s->f20 = 0.2f;
     if (s->f1C < 0.3f) {
-        BB8_FLD(&D_001A4BE0, s16, 0x2888) = 1;
-        BB8_FLD(&D_001A4BE0, f32, 0x22D0) = BB8_FLD(&D_001A4BE0, f32, 0x22D4) = s->fC;
-        BB8_FLD(&D_001A4BE0, f32, 0x22D8) = 1.0f;
+        BB8_FLD(&hero_us, s16, 0x2888) = 1;
+        BB8_FLD(&hero_us, f32, 0x22D0) = BB8_FLD(&hero_us, f32, 0x22D4) = s->fC;
+        BB8_FLD(&hero_us, f32, 0x22D8) = 1.0f;
         s->fC = s->fC - 0.02500000223517418f;
     }
 }

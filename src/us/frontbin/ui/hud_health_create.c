@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* NTSC-U counterpart of func_003E4588 (frontbin). */
 /* localdecomp:start func_U_003DF038 */
@@ -23,9 +24,9 @@ extern S_3DF038_003E4588 D_U_001DA9B8_003DF038[];
 extern void func_U_003E1E48_003E4588_003E4588(s32);
 extern void func_U_00388440_003DF038(void *, s32, s32);
 extern void func_U_003AFAA8_003DF038(s32);
-extern s32 func_U_003DFB40(s32);
-extern s32 func_U_003DFCA8(s32);
-extern s32 func_U_003DFE10(s32);
+extern s32 gui_create_model(s32);
+extern s32 gui_create_sprite(s32);
+extern s32 gui_create_text(s32);
 extern s32 func_U_0037DF98_003DF038(s32);
 extern s32 func_U_0038E1E0_003DF038(void);
 extern s32 func_U_003E3A80_003DF038(s32, s32, s32, f32, f32, f32, f32);
@@ -50,7 +51,7 @@ extern S_3DF038_003E4588 *func_U_003E16B8_003E4588_003E4588(S_3DF038_003E4588 *)
 extern s32 func_U_003E1898_003E4588_003E4588(S_3DF038_003E4588 *);
 extern W_3DF038_003E4588 *func_U_003E0E28_003DF038(s32, s32);
 
-void func_U_003DF038(s32 arg0) {
+void hud_health_create(s32 arg0) {
     S_3DF038_003E4588 *p;
     S_3DF038_003E4588 *q;
     W_3DF038_003E4588 *t;
@@ -60,13 +61,13 @@ void func_U_003DF038(s32 arg0) {
     func_U_003E1E48_003E4588_003E4588(1);
     func_U_00388440_003DF038(D_U_001DA868_003DF038, 0, 8);
     func_U_003AFAA8_003DF038(0x90000);
-    func_U_003DFB40(0x90001);
-    func_U_003DFB40(0x90002);
-    func_U_003DFCA8(0x90003);
-    func_U_003DFCA8(0x90004);
-    func_U_003DFCA8(0x90005);
-    func_U_003DFE10(0x90006);
-    func_U_003DFCA8(0x90007);
+    gui_create_model(0x90001);
+    gui_create_model(0x90002);
+    gui_create_sprite(0x90003);
+    gui_create_sprite(0x90004);
+    gui_create_sprite(0x90005);
+    gui_create_text(0x90006);
+    gui_create_sprite(0x90007);
     func_U_003E3A80_003DF038(0x9000C, func_U_0037DF98_003DF038(0x182D), 0x8066CCFF, 0.4285f, 0.1315f, 0.6f, 0.6f);
     func_U_003E2560_003DF038(0x9000C, 1);
     func_U_003E3BD0_003DF038(0x90008, 0x706EC8FF, 0, 0.598917f, 0.074f, 0.043083f, 0.050416f);

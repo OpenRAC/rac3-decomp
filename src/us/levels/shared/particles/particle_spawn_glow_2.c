@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_005D1AB8 (src/levels/shared/L39_005D1AB8.c) */
 /* localdecomp:start func_L39_005CF660 */
@@ -13,7 +14,7 @@ typedef int u128_t __attribute__((mode(TI)));
 
 extern u8 *func_003C7B98(s32);
 extern int func_0019D650(void);
-extern unsigned char *D_L39_00296A84[];
+extern unsigned char *glow_particle_textures_mp_us[];
 
 /* from this file's neighbour func_L39_005C8990 (same effect-spawn shape) */
 void *func_L39_005CF660(void *a0, void *a1, int a2, int a3, int a4, int a5, int a6, int a7, float f, float g, int h)
@@ -37,9 +38,9 @@ void *func_L39_005CF660(void *a0, void *a1, int a2, int a3, int a4, int a5, int 
         *(float *)(p + 0xC) = f;
         *(unsigned char *)(p + 8) = func_0019D650();
         if (a6 == -1)
-            *(unsigned char *)(p + 2) = (*D_L39_00296A84)[0];
+            *(unsigned char *)(p + 2) = (*glow_particle_textures_mp_us)[0];
         else
-            *(unsigned char *)(p + 2) = (*D_L39_00296A84)[a6];
+            *(unsigned char *)(p + 2) = (*glow_particle_textures_mp_us)[a6];
         *(short *)(p + 0xA) = a4;
         q = p + 0x20;
         *(short *)(q + 0x18) = a4;

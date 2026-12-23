@@ -1,27 +1,31 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_40.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L40_003ED980.c, which this file was cut from */
-extern void *func_L39_0066C2B8(void);
-extern s32 func_L39_0066C280(s32, void *, s32, void *, void *);
+extern void *net_msg_alloc(void);
+extern s32 net_msg_header(s32, void *, s32, void *, void *);
 
 /* localdecomp:start func_L40_003EDBC0 */
 #include "vu0.h"
 
-extern f32 func_0038CEA8(void *);
-extern f32 func_L40_003F2158(s32, f32, f32);
-extern void func_0038CF68(void *, void *, f32);
+extern f32 vec_length(void *);
+extern f32 arithmetic_series_sum(s32, f32, f32);
+extern void vec_set_length(void *, void *, f32);
 
-/* squad_bot_hop_target: Computes the point a squad bot would hop to next: its velocity direction (pVar +0x110), turned by angle, with the length chosen by func_L40_003F2158, on the ground plane, offset by the body height.
+/* squad_bot_hop_target: Computes the point a squad bot would hop to next: its velocity direction (pVar +0x110), turned by angle, with the length chosen by `arithmetic_series_sum`, on the ground plane, offset by the body height.
  * @param a0 the bot moby.
  * @param out receives the point.
  * @param angle the turn in radians (0 for straight on).
  */
-void func_L40_003EDBC0(u8 *moby, vu0_v4 *out, f32 angle) {
+void squad_bot_hop_target(u8 *moby, vu0_v4 *out, f32 angle) {
     u8 *pvar = *(u8 **)(moby + 0x68);
     vu0_v4 *velocity = (vu0_v4 *)(pvar + 0x110);
 
     *(f32 *)(pvar + 0x118) = 0.0f;
-    func_0038CF68(out, velocity, func_L40_003F2158(*(s32 *)(pvar + 0x250), func_0038CEA8(velocity), angle));
+    vec_set_length(out, velocity, arithmetic_series_sum(*(s32 *)(pvar + 0x250), vec_length(velocity), angle));
     out->z = 0.0f;
     vec_add_ba(out, out, moby + 0x10);
     out->z += *(f32 *)(pvar + 0x70) + *(f32 *)(pvar + 0x74);
@@ -37,11 +41,11 @@ void func_L40_003EDBC0(u8 *moby, vu0_v4 *out, f32 angle) {
 
 typedef struct {
     u8 b[16];
-} B16_003EDC68;
+} HopMessageQuadword;
 typedef struct {
     u8 pad0[0x128];
     s32 time;
-} G_003EDC68;
+} HopNetworkState;
 typedef struct {
     u8 pad0[0x70];
     f32 f70;
@@ -60,44 +64,44 @@ typedef struct {
     u8 pad2F0[0x370 - 0x2F0];
     vu0_v4 v370;
     vu0_v4 v380;
-} St_003EDC68;
+} HopBotVars;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 state;
     u8 pad21[0x68 - 0x21];
-    St_003EDC68 *vars;
+    HopBotVars *vars;
     u8 pad6C[0xF0 - 0x6C];
     vu0_v4 vF0;
-} Mo_003EDC68;
+} HopBotMoby;
 
 __asm__(".extern D_L40_00246D94, 4");
-extern f32 D_L40_00246D94;
-extern G_003EDC68 D_001A5CD0;
-extern f32 func_0038CEA8(void *);
-extern void func_L40_003F16A8(void *);
-extern void func_L40_003EDBC0(u8 *, vu0_v4 *, f32);
-extern f32 func_L40_003F21B8(vu0_v4 *, vu0_v4 *, s32, void *, f32);
-extern s32 func_L39_005BEAF8(vu0_v4 *, vu0_v4 *, s32);
-extern f32 func_L40_003F2198(f32, s32);
-extern void func_L40_003F19E0(vu0_v4 *);
-extern void func_L40_003F1758(void *);
-extern void *func_L39_0066C2B8(void);
-extern s32 func_L39_0066C280(s32, void *, s32, void *, void *);
+extern f32 squad_bot_hop_duration;
+extern HopNetworkState mp_network_state;
+extern f32 vec_length(void *);
+extern void squad_hide_overlapping_members(void *);
+extern void squad_bot_hop_target(u8 *, vu0_v4 *, f32);
+extern f32 line_clear_fraction(vu0_v4 *, vu0_v4 *, s32, void *, f32);
+extern s32 segment_clear_of_walls_mp(vu0_v4 *, vu0_v4 *, s32);
+extern f32 arithmetic_series_step(f32, s32);
+extern void vec4_copy_discard(vu0_v4 *);
+extern void squad_restore_members(void *);
+extern void *net_msg_alloc(void);
+extern s32 net_msg_header(s32, void *, s32, void *, void *);
 
-/* squad_bot_plan_hop: Plans a squad bot's next hop. It tries the straight-on point, then a straight retry, then a turned point (func_L40_003F2198) and keeps the first that
- * passes the line test (func_L40_003F21B8) and the ground test (func_L39_005BEAF8). When none fits, the bot goes to state 0x17 once and is stood still on the second failure.
+/* squad_bot_plan_hop: Plans a squad bot's next hop. It tries the straight-on point, then a straight retry, then a turned point (`arithmetic_series_step`) and keeps the first that
+ * passes the line test (`line_clear_fraction`) and the ground test (`segment_clear_of_walls_mp`). When none fits, the bot goes to state 0x17 once and is stood still on the second failure.
  * The result goes to pVar +0x2D0 (destination), +0x370 and +0x380. When send is 1 and the bot is in state 0x18, it queues a type-1 message (channel 2) holding
  * the destination, the direction, the velocity and the frame, so the other consoles follow the same hop.
  * @param a0 the bot moby.
  * @param uid the bot's guber UID.
  * @param send 1 on the owning console (moby_guber_kind), else 0.
  */
-void func_L40_003EDC68(Mo_003EDC68 *moby, s32 uid, s32 send) {
+void squad_bot_plan_hop(HopBotMoby *moby, s32 uid, s32 send) {
     vu0_v4 out;
     vu0_v4 pos;
     vu0_v4 tmp;
-    St_003EDC68 *pvar = moby->vars;
+    HopBotVars *pvar = moby->vars;
     s32 frames_left;
     f32 dist;
     f32 t;
@@ -105,26 +109,26 @@ void func_L40_003EDC68(Mo_003EDC68 *moby, s32 uid, s32 send) {
     u8 *msg;
     u8 *wp;
 
-    frames_left = (f32)(pvar->i2B4 + (s32)D_L40_00246D94 - D_001A5CD0.time) * 0.06f;
+    frames_left = (f32)(pvar->i2B4 + (s32)squad_bot_hop_duration - mp_network_state.time) * 0.06f;
     pvar->i250 = frames_left;
-    dist = func_0038CEA8(&pvar->v110);
+    dist = vec_length(&pvar->v110);
     if (frames_left <= 0) {
         return;
     }
-    func_L40_003F16A8(moby);
+    squad_hide_overlapping_members(moby);
     pos = moby->pos;
     pos.z += pvar->f70 + pvar->f74;
-    func_L40_003EDBC0((u8 *)moby, &out, 0.0f);
-    t = func_L40_003F21B8(&pos, &out, 0, moby, pvar->f70);
-    hit = func_L39_005BEAF8(&pos, &out, 0);
+    squad_bot_hop_target((u8 *)moby, &out, 0.0f);
+    t = line_clear_fraction(&pos, &out, 0, moby, pvar->f70);
+    hit = segment_clear_of_walls_mp(&pos, &out, 0);
     if (t != 1.0f || hit == 0) {
-        func_L40_003EDBC0((u8 *)moby, &out, 0.0f);
-        t = func_L40_003F21B8(&pos, &out, 0, moby, pvar->f70);
-        hit = func_L39_005BEAF8(&pos, &out, 0);
+        squad_bot_hop_target((u8 *)moby, &out, 0.0f);
+        t = line_clear_fraction(&pos, &out, 0, moby, pvar->f70);
+        hit = segment_clear_of_walls_mp(&pos, &out, 0);
         if ((t != 1.0f || hit == 0) && pvar->i258 == 1) {
-            func_L40_003EDBC0((u8 *)moby, &out, func_L40_003F2198(dist, frames_left));
-            t = func_L40_003F21B8(&pos, &out, 0, moby, pvar->f70);
-            hit = func_L39_005BEAF8(&pos, &out, 0);
+            squad_bot_hop_target((u8 *)moby, &out, arithmetic_series_step(dist, frames_left));
+            t = line_clear_fraction(&pos, &out, 0, moby, pvar->f70);
+            hit = segment_clear_of_walls_mp(&pos, &out, 0);
         }
     }
     if (t == 1.0f && hit == 1) {
@@ -146,21 +150,21 @@ void func_L40_003EDC68(Mo_003EDC68 *moby, s32 uid, s32 send) {
         qzero(&pvar->v110);
         qzero(&pvar->v380);
         tmp = moby->pos;
-        func_L40_003F19E0(&tmp);
+        vec4_copy_discard(&tmp);
         pvar->i258 = 0;
     }
-    func_L40_003F1758(moby);
+    squad_restore_members(moby);
     if (send == 1 && moby->state == 0x18) {
-        msg = func_L39_0066C2B8();
+        msg = net_msg_alloc();
         if (msg != 0) {
-            wp = msg + ((s32 (*)(s32, s32, s32, s32, void *))func_L39_0066C280)(1, uid, D_001A5CD0.time + 100, 2, msg);
-            *(B16_003EDC68 *)wp = *(B16_003EDC68 *)&out;
+            wp = msg + ((s32 (*)(s32, s32, s32, s32, void *))net_msg_header)(1, uid, mp_network_state.time + 100, 2, msg);
+            *(HopMessageQuadword *)wp = *(HopMessageQuadword *)&out;
             wp += 16;
-            *(B16_003EDC68 *)wp = *(B16_003EDC68 *)&moby->vF0;
+            *(HopMessageQuadword *)wp = *(HopMessageQuadword *)&moby->vF0;
             wp += 16;
-            *(B16_003EDC68 *)wp = *(B16_003EDC68 *)&pvar->v110;
+            *(HopMessageQuadword *)wp = *(HopMessageQuadword *)&pvar->v110;
             wp += 16;
-            *(s32 *)wp = D_001A5CD0.time;
+            *(s32 *)wp = mp_network_state.time;
             wp += 4;
             *(s32 *)msg = wp - msg;
         }
@@ -171,31 +175,31 @@ void func_L40_003EDC68(Mo_003EDC68 *moby, s32 uid, s32 send) {
 /* localdecomp:start func_L40_003EE008 */
 #include "vu0.h"
 
-extern void func_L01_00443B88(f32 *, f32, f32);
-extern f32 func_003C3D30(void *, s32, f32, void *);
-extern f32 func_0038CF00(void *, void *);
-extern f32 func_L40_003F21B8(vu0_v4 *, vu0_v4 *, s32, void *, f32);
+extern void vec_random_direction_length(f32 *, f32, f32);
+extern f32 raycast_down_height_front(void *, s32, f32, void *);
+extern f32 vec_distance(void *, void *);
+extern f32 line_clear_fraction(vu0_v4 *, vu0_v4 *, s32, void *, f32);
 
 /* squad_bot_pick_aim_point: Picks a random aim point around the bot's target (pVar +0x360) and checks it.
  * @param a0 the bot moby.
  * @return 1 when the point is close (7 or less) and the line to it is clear, else 0.
  */
-s32 func_L40_003EE008(u8 *moby) {
+s32 squad_bot_pick_aim_point(u8 *moby) {
     vu0_v4 jitter;
     u8 *pvar = *(u8 **)(moby + 0x68);
     vu0_v4 *pos = (vu0_v4 *)(moby + 0x10);
     vu0_v4 *aim_point = (vu0_v4 *)(pvar + 0x390);
 
-    func_L01_00443B88(&jitter.x, 1.5f, 2.5f);
+    vec_random_direction_length(&jitter.x, 1.5f, 2.5f);
     jitter.z = 0.0f;
     vec_add_ab(aim_point, &jitter, pvar + 0x360);
     *(f32 *)(pvar + 0x398) += 1.0f;
-    *(f32 *)(pvar + 0x398) = func_003C3D30(aim_point, 0, 0.5f, 0) + 0.5f;
-    if (func_0038CF00(aim_point, pos) > 7.0f) {
+    *(f32 *)(pvar + 0x398) = raycast_down_height_front(aim_point, 0, 0.5f, 0) + 0.5f;
+    if (vec_distance(aim_point, pos) > 7.0f) {
         *(s32 *)(pvar + 0x2B0) = 0;
         return 0;
     }
-    if (func_L40_003F21B8(pos, aim_point, 0, moby, *(f32 *)(pvar + 0x70)) > 0.9f) {
+    if (line_clear_fraction(pos, aim_point, 0, moby, *(f32 *)(pvar + 0x70)) > 0.9f) {
         *(s32 *)(pvar + 0x2B0) = 1;
         return 1;
     }

@@ -4,13 +4,13 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start alarm_schedule */
-typedef struct Alarm_125D18 {
-    struct Alarm_125D18 *next;
+typedef struct AlarmEntry {
+    struct AlarmEntry *next;
     volatile int id;
     void *handler;
     void *userData;
-} Alarm_125D18;
-extern Alarm_125D18 *mp_alarm_free_list;
+} AlarmEntry;
+extern AlarmEntry *mp_alarm_free_list;
 extern int timer_allocate(void);
 extern s32 timer_set_handler(int id, int time, void *cb, void *arg);
 extern int timer_start(int id);
@@ -22,8 +22,8 @@ int func_0012CDB0(void);
  * pool and the timer operations. Return an encoded alarm handle or a negative error. */
 int alarm_schedule(int delay, void *callback, void *argument)
 {
-    Alarm_125D18 *alarm;
-    Alarm_125D18 *available;
+    AlarmEntry *alarm;
+    AlarmEntry *available;
     int restoreInterrupts;
     int timerId;
 
@@ -65,22 +65,22 @@ int alarm_schedule(int delay, void *callback, void *argument)
 /* localdecomp:end alarm_schedule */
 
 /* localdecomp:start alarm_schedule_interrupt */
-typedef struct AlarmEntry_125E48 {
-    struct AlarmEntry_125E48 *next;
+typedef struct AlarmInterruptEntry {
+    struct AlarmInterruptEntry *next;
     volatile s32 id;
     s32 handler;
     s32 argument;
-} AlarmEntry_125E48;
+} AlarmInterruptEntry;
 
-extern AlarmEntry_125E48 *mp_alarm_free_list_0012E3E8;
+extern AlarmInterruptEntry *mp_alarm_free_list_0012E3E8;
 extern s32 timer_allocate_locked(void);
-extern void timer_set_handler_locked(s32, s32, void *, AlarmEntry_125E48 *);
+extern void timer_set_handler_locked(s32, s32, void *, AlarmInterruptEntry *);
 extern s32 timer_start_locked(s32);
 extern s32 alarm_dispatch(void);
 
 /* alloc_125E48: Take the first free alarm. Return null if the pool is empty. */
-static inline AlarmEntry_125E48 *alloc_125E48(void) {
-    AlarmEntry_125E48 *alarm = mp_alarm_free_list_0012E3E8;
+static inline AlarmInterruptEntry *alloc_125E48(void) {
+    AlarmInterruptEntry *alarm = mp_alarm_free_list_0012E3E8;
     if (alarm != 0) {
         mp_alarm_free_list_0012E3E8 = alarm->next;
     }
@@ -88,7 +88,7 @@ static inline AlarmEntry_125E48 *alloc_125E48(void) {
 }
 
 /* free_125E48: Return the alarm to the front of the free list. */
-static inline void free_125E48(AlarmEntry_125E48 *alarm) {
+static inline void free_125E48(AlarmInterruptEntry *alarm) {
     alarm->next = mp_alarm_free_list_0012E3E8;
     mp_alarm_free_list_0012E3E8 = alarm;
 }
@@ -97,7 +97,7 @@ static inline void free_125E48(AlarmEntry_125E48 *alarm) {
  * context. Return an alarm handle or a negative error. RPC retries and the voice timer use
  * this path. */
 s32 alarm_schedule_interrupt(s32 delay, s32 callback, s32 argument) {
-    AlarmEntry_125E48 *alarm;
+    AlarmInterruptEntry *alarm;
     s32 timerId;
 
     if (callback == 0) {
@@ -123,13 +123,13 @@ s32 alarm_schedule_interrupt(s32 delay, s32 callback, s32 argument) {
 }
 /* localdecomp:end alarm_schedule_interrupt */
 
-typedef struct Alarm_12E4D8 {
-    struct Alarm_12E4D8 *next;
+typedef struct AlarmCancelEntry {
+    struct AlarmCancelEntry *next;
     volatile s32 id;
     void *handler;
     void *argument;
-} Alarm_12E4D8;
-extern Alarm_12E4D8 *mp_alarm_free_list_0012E4D8;
+} AlarmCancelEntry;
+extern AlarmCancelEntry *mp_alarm_free_list_0012E4D8;
 extern s32 func_0012CD60();
 extern s32 func_0012CDB0();
 extern s32 timer_release();
@@ -138,10 +138,10 @@ extern s32 timer_release();
 /* alarm_cancel: Check the tag in handle, release the timer and recycle the alarm. Return zero
  * or 0x80008002 for a bad handle. */
 s32 alarm_cancel(s32 handle) {
-    Alarm_12E4D8 *alarm;
+    AlarmCancelEntry *alarm;
     s32 restoreInterrupts;
 
-    alarm = (Alarm_12E4D8 *)(((u32)handle >> 8) << 4);
+    alarm = (AlarmCancelEntry *)(((u32)handle >> 8) << 4);
     restoreInterrupts = func_0012CD60();
     if (handle < 0 || ((handle ^ alarm->id) & 0xFF) != 0) {
         if (restoreInterrupts)

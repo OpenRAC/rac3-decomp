@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/quadratic_fit_derivatives_mid.h"
 
 /* localdecomp:start func_L39_00620240 */
 /* Predicts a point by linear interpolation: the time `base + max(*p2 - *p1, min_ticks)` goes to
    `time_out`, and the point is `a` + (`b` - `a`) scaled by that span over `*p2 - *p1`. `unused`
    is not read. */
-void func_L39_00620240(f32 *position_out, s32 *time_out, s32 base, f32 *a, f32 *b, s32 *t_a, s32 *t_b, f32 unused, f32 min_ticks) {
+void net_smooth_predict_linear(f32 *position_out, s32 *time_out, s32 base, f32 *a, f32 *b, s32 *t_a, s32 *t_b, f32 unused, f32 min_ticks) {
     f32 span = *t_b - *t_a;
     f32 ahead = (span < min_ticks) ? min_ticks : span;
     f32 blend;
@@ -22,14 +24,14 @@ void func_L39_00620240(f32 *position_out, s32 *time_out, s32 base, f32 *a, f32 *
 /* localdecomp:start func_L39_006202E0 */
 #include "vu0.h"
 
-extern f32 D_L39_0024118C_006202E0;
+extern f32 video_frame_seconds;
 extern f32 func_L39_00590690_006202E0(f32 *a, f32 *b);
 extern void func_L39_00590508_006202E0(f32 *out, f32 *in, f32 s);
 
 /* Fits a parabola through three timed points and writes the velocity and acceleration at the
-   middle one, with the same special cases as func_L39_0061FEA8 for a still or missing step. */
-void func_L39_006202E0(f32 *velocity, f32 *acceleration, f32 *p0, f32 *p1, f32 *p2, s32 *t0, s32 *t1, s32 *t2) {
-    f32 ticks_per_second = D_L39_0024118C_006202E0 * 1000.0f;
+   middle one, with the same special cases as `quadratic_fit_derivatives` for a still or missing step. */
+void quadratic_fit_derivatives_mid(f32 *velocity, f32 *acceleration, f32 *p0, f32 *p1, f32 *p2, s32 *t0, s32 *t1, s32 *t2) {
+    f32 ticks_per_second = video_frame_seconds * 1000.0f;
     f32 dt_new = (f32)(*t2 - *t1) / ticks_per_second;
     f32 dt_old = (f32)(*t1 - *t0) / ticks_per_second;
     f32 sum = dt_old + dt_new;

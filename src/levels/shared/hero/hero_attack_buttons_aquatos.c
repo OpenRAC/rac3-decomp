@@ -1,27 +1,31 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_08.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L08_004E1388 */
-/* Hero button checks for the aquatos levels (08, 27). D_001D4C40 is a two-word pair: [1] is read through the
+/* Hero button checks for the aquatos levels (08, 27). `equipped_gun` is a two-word pair: [1] is read through the
  * symbol+4 macro load (lui form). The H.234 test's empty-looking else (k = 0, dead) is what keeps cse's path from
  * running past it into the switch, so the hero base is rebuilt before `old` as in retail. */
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
-extern char D_001A4BE0[];
-extern u8 *D_001D52FC;
-extern s32 D_001D4C40[2];
-extern s32 D_L08_001DBB7C;
+extern char hero[];
+extern u8 *hero_pad;
+extern s32 equipped_gun[2];
+extern s32 hero_r1_double_tap_timer;
 __asm__(".extern D_L08_001DBB7C, 4");
-extern u8 D_00142CBD[];
-extern u8 D_001439F4[];
-extern u8 D_L08_002F5A50[];
+extern u8 item_owned_1d[];
+extern u8 camera_setting[];
+extern u8 hero_attack_anim_table_aquatos[];
 
-s32 func_L01_004606E8(s32 mask, s32 arg1, s32 *a2, s32 a3);
-s32 func_003A3BB8(s32 a0, s32 a1);
-void func_L08_004DD0C0(s32, s32);
-s32 func_L01_004EDFA8(u8 *object);
-void func_L01_004F5810(void);
-void func_L01_004F5AE8(void);
+s32 pad_pressed_within(s32 mask, s32 arg1, s32 *a2, s32 a3);
+s32 pad_button_for(s32 a0, s32 a1);
+void hero_change_state_aquatos(s32, s32);
+s32 moby_is_wrench(u8 *object);
+void wrench_throw(void);
+void whip_throw(void);
 s32 func_L01_004EC598(void);
-s32 func_0038CAD0(void *);
+s32 timer_tick(void *);
 
 #define H D_001A4BE0
 #define PAD(o) FLD(D_001D52FC, s32, o)
@@ -29,10 +33,10 @@ s32 func_0038CAD0(void *);
 /* Turns button presses into hero actions: wrench (item 9) and Plasma Whip (0x7F) swings, throws
    and follow-ups, an action for gun 0x1E, and a double tap of R1 for state 0x80 (probably the
    Charge Boots). Returns 1 if the hero's state restarted. */
-s32 func_L08_004E1388(void) {
+s32 hero_attack_buttons_aquatos(void) {
     s32 wrench_press_age;
     s32 whip_press_age;
-    s32 held_item;
+    s32 item_in_hand;
     s32 buttons;
     s32 old_state_timer;
     u8 *held_moby;
@@ -68,9 +72,9 @@ s32 func_L08_004E1388(void) {
     if (FLD(H, s32, 0x1224) != 2) {
         return 0;
     }
-    held_item = FLD(H, s32, 0x1228);
+    item_in_hand = FLD(H, s32, 0x1228);
     buttons = FLD(H, s32, 0x1210);
-    if (D_001439F4[0] != 0 && (buttons & 0x20)) {
+    if (camera_setting[0] != 0 && (buttons & 0x20)) {
         buttons |= 8;
     }
     if (FLD(H, s32, 0x234) != 0) {
@@ -81,7 +85,7 @@ s32 func_L08_004E1388(void) {
         press_window = 0;
     }
     old_state_timer = FLD(H, s32, 0x1B8);
-    switch (held_item) {
+    switch (item_in_hand) {
     case 9:
         if (FLD(H, u8, 0x147C) != 0) {
             break;
@@ -90,30 +94,30 @@ s32 func_L08_004E1388(void) {
             break;
         }
         if ((u32)FLD(H, s32, 0x25CC) < 2 || (FLD(H, s32, 0x25CC) == 4 && FLD(H, u8, 0x46C) != 0)) {
-            if (func_L01_004606E8(buttons, 8, &wrench_press_age, 0) == 0) {
+            if (pad_pressed_within(buttons, 8, &wrench_press_age, 0) == 0) {
                 break;
             }
             held_moby = FLD(H, u8 *, 0x1200);
             if (held_moby == 0) {
                 break;
             }
-            if (func_L01_004EDFA8(held_moby) == 0) {
+            if (moby_is_wrench(held_moby) == 0) {
                 break;
             }
             if (held_moby[0x20] != 0) {
                 break;
             }
-            if ((b = PAD(0x1A0), FLD(H, s32, 0x16B0) == 0 ? b & func_003A3BB8(8, 0) : b & 0xA) == 0) {
+            if ((b = PAD(0x1A0), FLD(H, s32, 0x16B0) == 0 ? b & pad_button_for(8, 0) : b & 0xA) == 0) {
                 if ((FLD(H, s32, 0x25C4) != 1 && FLD(H, s32, 0x25C4) != 0x1D) || FLD(H, s32, 0x1B8) < 0x12) {
-                    func_L08_004DD0C0(0x13, 1);
+                    hero_change_state_aquatos(0x13, 1);
                     break;
                 }
             }
             if ((FLD(H, s32, 0x25C4) != 1 && FLD(H, s32, 0x25C4) != 0x1D) || FLD(H, s32, 0x1B8) < 0x12) {
-                func_L08_004DD0C0(0x15, 1);
+                hero_change_state_aquatos(0x15, 1);
                 break;
             }
-            func_L01_004F5810();
+            wrench_throw();
             break;
         }
         if ((FLD(H, s32, 0x25C4) == 7 || FLD(H, s32, 0x25C4) == 9 || FLD(H, s32, 0x25C4) == 0xF || FLD(H, s32, 0x25C4) == 0xA
@@ -127,31 +131,31 @@ s32 func_L08_004E1388(void) {
             if (FLD(H, s32, 0x25C4) == 0xB || FLD(H, s32, 0x25C4) == 0xE) {
                 press_window = 0xF;
             }
-            if (func_L01_004606E8(buttons, press_window, 0, 0) == 0) {
+            if (pad_pressed_within(buttons, press_window, 0, 0) == 0) {
                 break;
             }
             if ((FLD(H, u8, 0x46E) == 0 ? 0.1f < FLD(H, f32, 0x33C) : 0.57f < FLD(H, f32, 0x33C))
                 || (FLD(H, s32, 0x25C4) == 8 && 0.57f < FLD(H, f32, 0x33C))) {
                 if (FLD(H, s32, 0x69C) == 0) {
-                    func_L08_004DD0C0(0x14, 1);
+                    hero_change_state_aquatos(0x14, 1);
                 }
             } else {
-                func_L08_004DD0C0(0x13, 1);
+                hero_change_state_aquatos(0x13, 1);
             }
             break;
         }
         if (FLD(H, s32, 0x25CC) != 6) {
             break;
         }
-        wrench_anim = D_L08_002F5A50 + FLD(H, s16, 0xBDC) * 0x2C;
+        wrench_anim = hero_attack_anim_table_aquatos + FLD(H, s16, 0xBDC) * 0x2C;
         if (FLD(H, s32, 0x25C4) == 0x15 && FLD(H, s32, 0x1B8) >= 0x1A && FLD(H, u8, 0x121A) == 0) {
             if (FLD(H, s32, 0xC0C) != 0) {
                 break;
             }
             if ((f32)FLD(wrench_anim, s32, 0x10) <= FLD(H, f32, 0xC18)
-                && (b = PAD(0x1A0), FLD(H, s32, 0x16B0) == 0 ? b & func_003A3BB8(8, 0) : b & 0xA)
-                && func_L01_004606E8(buttons, 0xC, 0, 0) != 0) {
-                func_L08_004DD0C0(0x15, 1);
+                && (b = PAD(0x1A0), FLD(H, s32, 0x16B0) == 0 ? b & pad_button_for(8, 0) : b & 0xA)
+                && pad_pressed_within(buttons, 0xC, 0, 0) != 0) {
+                hero_change_state_aquatos(0x15, 1);
                 break;
             }
         }
@@ -172,40 +176,40 @@ s32 func_L08_004E1388(void) {
         if (wrench_window > 12) {
             wrench_window = 12;
         }
-        if (func_L01_004606E8(buttons, wrench_window, 0, 0) == 0) {
+        if (pad_pressed_within(buttons, wrench_window, 0, 0) == 0) {
             break;
         }
-        func_L08_004DD0C0((b = PAD(0x1A0), FLD(H, s32, 0x16B0) == 0 ? b & func_003A3BB8(8, 0) : b & 0xA) ? 0x15 : 0x13, 1);
+        hero_change_state_aquatos((b = PAD(0x1A0), FLD(H, s32, 0x16B0) == 0 ? b & pad_button_for(8, 0) : b & 0xA) ? 0x15 : 0x13, 1);
         break;
     case 0x7F:
         if (FLD(H, u8, 0x147C) != 0) {
             break;
         }
         if ((u32)FLD(H, s32, 0x25CC) < 2 || (FLD(H, s32, 0x25CC) == 4 && FLD(H, u8, 0x46C) != 0)) {
-            if (func_L01_004606E8(buttons, 8, &whip_press_age, 0) == 0) {
+            if (pad_pressed_within(buttons, 8, &whip_press_age, 0) == 0) {
                 break;
             }
             held_moby = FLD(H, u8 *, 0x1200);
             if (held_moby == 0) {
                 break;
             }
-            if (func_L01_004EDFA8(held_moby) == 0) {
+            if (moby_is_wrench(held_moby) == 0) {
                 break;
             }
             if (held_moby[0x20] != 0) {
                 break;
             }
-            if ((PAD(0x1A0) & func_003A3BB8(8, 0)) == 0) {
+            if ((PAD(0x1A0) & pad_button_for(8, 0)) == 0) {
                 if ((FLD(H, s32, 0x25C4) != 1 && FLD(H, s32, 0x25C4) != 0x1D) || FLD(H, s32, 0x1B8) < 0x12) {
-                    func_L08_004DD0C0(0x13, 1);
+                    hero_change_state_aquatos(0x13, 1);
                     break;
                 }
             }
             if ((FLD(H, s32, 0x25C4) != 1 && FLD(H, s32, 0x25C4) != 0x1D) || FLD(H, s32, 0x1B8) < 0x12) {
-                func_L08_004DD0C0(0x15, 1);
+                hero_change_state_aquatos(0x15, 1);
                 break;
             }
-            func_L01_004F5AE8();
+            whip_throw();
             break;
         }
         if ((FLD(H, s32, 0x25C4) == 7 || FLD(H, s32, 0x25C4) == 9 || FLD(H, s32, 0x25C4) == 8 || FLD(H, s32, 0x25C4) == 6
@@ -218,31 +222,31 @@ s32 func_L08_004E1388(void) {
             if (FLD(H, s32, 0x25C4) == 0xB || FLD(H, s32, 0x25C4) == 0xE) {
                 press_window = 0xF;
             }
-            if (func_L01_004606E8(buttons, press_window, 0, 0) == 0) {
+            if (pad_pressed_within(buttons, press_window, 0, 0) == 0) {
                 break;
             }
             if ((FLD(H, u8, 0x46E) == 0 ? 0.1f < FLD(H, f32, 0x33C) : 0.57f < FLD(H, f32, 0x33C))
                 || (FLD(H, s32, 0x25C4) == 8 && 0.57f < FLD(H, f32, 0x33C))) {
                 if (FLD(H, s32, 0x69C) == 0) {
-                    func_L08_004DD0C0(0x14, 1);
+                    hero_change_state_aquatos(0x14, 1);
                 }
             } else {
-                func_L08_004DD0C0(0x13, 1);
+                hero_change_state_aquatos(0x13, 1);
             }
             break;
         }
         if (FLD(H, s32, 0x25CC) != 6) {
             break;
         }
-        whip_anim = D_L08_002F5A50 + FLD(H, s16, 0xBDC) * 0x2C;
+        whip_anim = hero_attack_anim_table_aquatos + FLD(H, s16, 0xBDC) * 0x2C;
         if (FLD(H, s32, 0x25C4) == 0x15 && FLD(H, s32, 0x1B8) >= 0x1A && FLD(H, u8, 0x121A) == 0) {
             if (FLD(H, s32, 0xC0C) != 0) {
                 break;
             }
             if ((f32)FLD(whip_anim, s32, 0x10) <= FLD(H, f32, 0xC18)
-                && (PAD(0x1A0) & func_003A3BB8(8, 0))
-                && func_L01_004606E8(buttons, 0xC, 0, 0) != 0) {
-                func_L08_004DD0C0(0x15, 1);
+                && (PAD(0x1A0) & pad_button_for(8, 0))
+                && pad_pressed_within(buttons, 0xC, 0, 0) != 0) {
+                hero_change_state_aquatos(0x15, 1);
                 break;
             }
         }
@@ -263,13 +267,13 @@ s32 func_L08_004E1388(void) {
         if (whip_window > 12) {
             whip_window = 12;
         }
-        if (func_L01_004606E8(buttons, whip_window, 0, 0) == 0) {
+        if (pad_pressed_within(buttons, whip_window, 0, 0) == 0) {
             break;
         }
-        if (PAD(0x1A0) & func_003A3BB8(8, 0)) {
-            func_L08_004DD0C0(0x15, 1);
+        if (PAD(0x1A0) & pad_button_for(8, 0)) {
+            hero_change_state_aquatos(0x15, 1);
         } else {
-            func_L08_004DD0C0(0x13, 1);
+            hero_change_state_aquatos(0x13, 1);
         }
         break;
     case 0x1E:
@@ -279,10 +283,10 @@ s32 func_L08_004E1388(void) {
         if (func_L01_004EC598() == 0) {
             break;
         }
-        if (func_L01_004606E8(buttons, 6, 0, 0) == 0) {
+        if (pad_pressed_within(buttons, 6, 0, 0) == 0) {
             break;
         }
-        if (D_001D4C40[0] != 0x1E) {
+        if (equipped_gun[0] != 0x1E) {
             break;
         }
         if (FLD(FLD(H, u8 *, 0x1200), s16, 0xAA) != 0x1D7E) {
@@ -296,20 +300,20 @@ s32 func_L08_004E1388(void) {
         FLD(H, s16, 0x288A) = 1;
         break;
     }
-    if (FLD(H, s32, 0x1B8) == old_state_timer && D_00142CBD[0] != 0 && D_001D4C40[1] == 0x1D
+    if (FLD(H, s32, 0x1B8) == old_state_timer && item_owned_1d[0] != 0 && equipped_gun[1] == 0x1D
         && FLD(H, s32, 0x25C4) != 0x1D && FLD(H, s32, 0x25C4) != 1
         && (FLD(H, unsigned long, 0x210) & 0xFFFFFFFF00000000UL) == 0) {
-        func_0038CAD0(&D_L08_001DBB7C);
-        if (D_L08_001DBB7C != 0) {
+        timer_tick(&hero_r1_double_tap_timer);
+        if (hero_r1_double_tap_timer != 0) {
             if ((u32)FLD(H, s32, 0x25CC) < 2 || FLD(H, s32, 0x25CC) == 0xC
                 || ((FLD(H, s32, 0x25CC) == 2 || FLD(H, s32, 0x25CC) == 4) && FLD(H, s32, 0x360) != 0)) {
-                if ((PAD(0x1A0) & func_003A3BB8(8, 0)) && (PAD(0x1A4) & func_003A3BB8(8, 0))) {
-                    func_L08_004DD0C0(0x80, 1);
+                if ((PAD(0x1A0) & pad_button_for(8, 0)) && (PAD(0x1A4) & pad_button_for(8, 0))) {
+                    hero_change_state_aquatos(0x80, 1);
                 }
             }
         }
-        if (PAD(0x1A4) & func_003A3BB8(8, 0)) {
-            D_L08_001DBB7C = 0xC;
+        if (PAD(0x1A4) & pad_button_for(8, 0)) {
+            hero_r1_double_tap_timer = 0xC;
         }
     }
     return FLD(H, s32, 0x1B8) < old_state_timer;

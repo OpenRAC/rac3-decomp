@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_006CA580 */
 typedef struct {
@@ -19,30 +21,30 @@ typedef struct {
     s32 f54;
 } G_L39_006CA580;
 
-extern G_L39_006CA580 *D_L39_0024D860;
+extern G_L39_006CA580 *mp_lobby_context_us;
 __asm__(".extern D_L39_0024D860, 16");
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 extern void func_00120D28(void *, void *, s32);
-extern s32 func_L39_006CA708(void *, void *, void *);
-extern s32 func_L39_006CA8B0(void *, s32);
-extern s32 func_L39_006DA7E0(s32);
-extern s32 func_L39_006DA500(s32, void *);
-extern void func_L39_006DB288(s32);
+extern s32 mp_account_login_us(void *, void *, void *);
+extern s32 mp_account_logout_us(void *, s32);
+extern s32 mp_session_disconnect_us(s32);
+extern s32 mp_session_connect_world_us(s32, void *);
+extern void mp_news_clear_licence(s32);
 
-/* Copies a 32-byte name, tries to apply it through func_L39_006CA708 (retrying after
- * func_L39_006CA8B0 on specific error codes), and on success stores it in the object and the global
+/* Copies a 32-byte name, tries to apply it through `mp_account_login_us` (retrying after
+ * `mp_account_logout_us` on specific error codes), and on success stores it in the object and the global
  * save block, returning 1; returns 0 on failure. */
 s32 func_L39_006CA580(M_L39_006CA580 *a0, void *a1, void *a2) {
     u8 buf[0x21];
-    G_L39_006CA580 *g = D_L39_0024D860;
+    G_L39_006CA580 *g = mp_lobby_context_us;
     s32 h = g->f50;
     void *sel;
 
     func_00120D28(buf, a1, 0x20);
     buf[0x20] = 0;
-    if (func_L39_006CA708(a0, buf, a2) == 0) {
+    if (mp_account_login_us(a0, buf, a2) == 0) {
         if (a0->f6C == -0x3DF) {
-            func_L39_006CA8B0(a0, 0);
+            mp_account_logout_us(a0, 0);
         reset:
             g->f10 = 1;
             if (g->f14 == 0) {
@@ -53,14 +55,14 @@ s32 func_L39_006CA580(M_L39_006CA580 *a0, void *a1, void *a2) {
         if (a0->f6C != -0x3E5) {
             return 0;
         }
-        if (func_L39_006CA8B0(a0, 0) == 0) {
+        if (mp_account_logout_us(a0, 0) == 0) {
             goto reset;
         }
-        if (func_L39_006CA708(a0, buf, a2) == 0) {
+        if (mp_account_login_us(a0, buf, a2) == 0) {
             return 0;
         }
     }
-    if (func_L39_006DA7E0(h) == 0) {
+    if (mp_session_disconnect_us(h) == 0) {
         return 0;
     }
     sel = 0;
@@ -69,17 +71,17 @@ s32 func_L39_006CA580(M_L39_006CA580 *a0, void *a1, void *a2) {
             sel = (u8 *)a0 + 0x7C;
         }
     }
-    if (func_L39_006DA500(h, sel) == 0) {
+    if (mp_session_connect_world_us(h, sel) == 0) {
         return 0;
     }
     func_00120D28((u8 *)a0 + 4, buf, 0x20);
     a0->f24 = 0;
-    func_00120D28(D_001A5E50 + 0x5E, buf, 0xE);
-    D_001A5E50[0x6C] = 0;
-    D_001A5E50[0x80] = 0;
+    func_00120D28(mp_network_state_us + 0x5E, buf, 0xE);
+    mp_network_state_us[0x6C] = 0;
+    mp_network_state_us[0x80] = 0;
     g->f10 = 0;
     g->f14 = 0;
-    func_L39_006DB288(D_L39_0024D860->f54);
+    mp_news_clear_licence(mp_lobby_context_us->f54);
     return 1;
 }
 /* localdecomp:end func_L39_006CA580 */

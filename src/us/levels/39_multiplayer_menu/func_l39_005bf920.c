@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* localdecomp:start func_L39_005BF920 */
 typedef struct { int offset, size; } SoundEntry;
@@ -10,8 +11,8 @@ typedef struct {
     char tail[8];
 } StreamChannel;
 typedef struct { u8 pad[0x44]; StreamChannel channel[3]; } StreamState;
-extern u8 D_L39_002257E0[];
-extern int D_L39_001F0B80[];
+extern u8 mp_stream_state_level_us[];
+extern int mp_disc_directory_level_us[];
 extern int func_00194858(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
 extern void func_0039D8B0(int, long);
@@ -24,9 +25,9 @@ void func_L39_005BF920(int index, int mode, int volume)
     SoundTable *d;
     long first, second;
     int offset;
-    s = (StreamState *)D_L39_002257E0;
+    s = (StreamState *)mp_stream_state_level_us;
     if (s->channel[0].handle) return;
-    d = (SoundTable *)D_L39_001F0B80;
+    d = (SoundTable *)mp_disc_directory_level_us;
     offset = d->entries[index].offset;
     if (!offset) return;
     s->channel[0].handle = 0xffffffffU;

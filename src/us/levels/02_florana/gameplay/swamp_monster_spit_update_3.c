@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L02_0039D680 (src/levels/02_florana/L02_0039C730.c): 0.01 -> 0.00833333 */
 /* localdecomp:start func_L02_0039BA00 */
@@ -30,13 +32,13 @@ typedef struct {
 } S_39D680;
 extern s32 D_001D545C_sda_0039BA00;
 __asm__(".extern D_001D545C_sda_0039BA00, 4");
-extern u8 D_001BBC40[][16];
+extern u8 progress_flags_us[][16];
 __asm__(".extern D_001BBC40, 16");
-extern void func_L01_0044B5C8(void *a, void *b, int c, float x, float y);
+extern void joint_layer_drive(void *a, void *b, int c, float x, float y);
 
 /* Does the one-time setup of a moby (while its state byte is 0): reads its variables, runs
  * joint_layer_drive twice, may turn it to face +-90 degrees, and sets its state to 2 or 1. */
-void func_L02_0039BA00(S_39D680 *self) {
+void swinging_structure_init_us(S_39D680 *self) {
     B_39D680 *p;
     float t;
     u8 st;
@@ -48,11 +50,11 @@ void func_L02_0039BA00(S_39D680 *self) {
         p->f8 = 0.00833333377f;
         one = 1.0f;
         t = p->f74;
-        func_L01_0044B5C8(self, p->v10, 0, one, t);
+        joint_layer_drive(self, p->v10, 0, one, t);
         p->f74 = t;
-        func_L01_0044B5C8(self, p->v10, 0, one, t);
+        joint_layer_drive(self, p->v10, 0, one, t);
         if (p->f6 != 0) {
-            if (p->fA4 == 0 || (D_001BBC40[D_001D545C_sda_0039BA00][self->fB0] & 0x80) == 0) {
+            if (p->fA4 == 0 || (progress_flags_us[D_001D545C_sda_0039BA00][self->fB0] & 0x80) == 0) {
                 if (p->f90 != 0) {
                     self->fF4 = -1.5707964f;
                     self->f18 = p->fC + 10.0f;

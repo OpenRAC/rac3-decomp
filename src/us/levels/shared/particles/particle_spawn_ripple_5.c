@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0046BF78 (src/levels/shared/L01_0046A938.c) */
 #include "vu0.h"
@@ -35,16 +37,16 @@ extern s32 func_0013D3E0(void);
 /* localdecomp:start func_L01_004688C8 */
 extern s32 func_003894A0(s32, s32, f32);
 extern void func_003BF6A8(void *, f32);
-extern u8 *func_L01_004686D8(void *, u8, u8, u8, u8, u8, s32, f32, f32);
+extern u8 *particle_spawn_fire_vent_us(void *, u8, u8, u8, u8, u8, s32, f32, f32);
 extern f32 func_00388800(void *, void *);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00443938(s32, s32, s32, void *, void *, f32);
+extern void damage_queue_add(s32, s32, s32, void *, void *, f32);
 extern s32 func_0013D3E0(void);
-extern Vec4 D_001A4C60;
+extern Vec4 hero_position_us;
 extern u8 *D_L01_00221200_004688C8[];
-extern u8 *D_L01_001E02F8;
+extern u8 *particle_array_us;
 
-void func_L01_004688C8(u8 *o)
+void particle_fire_vent_update_us(u8 *o)
 {
     u8 *c = o + 0x20;
     u8 *h;
@@ -79,20 +81,20 @@ void func_L01_004688C8(u8 *o)
                     sc = (f32)*(s16 *)(o + 0xA) / 10.0f;
                 }
                 i++;
-                func_L01_004686D8(&t, 2, c[0x11], c[0x12], c[0x13], c[0x15], *(s32 *)(c + 0x18), *(f32 *)(c + 0x1C), sc);
+                particle_spawn_fire_vent_us(&t, 2, c[0x11], c[0x12], c[0x13], c[0x15], *(s32 *)(c + 0x18), *(f32 *)(c + 0x1C), sc);
             } while (i < c[0x13]);
         }
         if (func_003883C8((s16 *)(o + 0xA)) != 0) {
             func_003C7CE0((Obj *)o);
         }
-        if (func_00388800(o + 0x10, (u8 *)&D_001A4C60) < 0.3f) {
-            hp = (u8 *)&D_001A4C60;
+        if (func_00388800(o + 0x10, (u8 *)&hero_position_us) < 0.3f) {
+            hp = (u8 *)&hero_position_us;
             h = hp - 0x80;
             if (*(f32 *)(h + 0x88) < *(f32 *)(o + 0x18) + 1.2f) {
                 vec_sub_ab(&t, hp, o + 0x10);
                 func_00388830(&t, &t, 1.0f);
                 t.z = 1.0f;
-                func_L01_00443938(*(s32 *)(h + 0x25C0), *(s32 *)(c + 0x18), 1, o + 0x10, &t, *(f32 *)(c + 0x1C));
+                damage_queue_add(*(s32 *)(h + 0x25C0), *(s32 *)(c + 0x18), 1, o + 0x10, &t, *(f32 *)(c + 0x1C));
             }
         }
         return;
@@ -107,7 +109,7 @@ void func_L01_004688C8(u8 *o)
         }
         r = func_0013D3E0();
         o[2] = D_L01_00221200_004688C8[0][r & 7];
-        if (((o - D_L01_001E02F8) >> 6) & 1) {
+        if (((o - particle_array_us) >> 6) & 1) {
             o[8] = o[8] + 1;
         } else {
             o[8] = o[8] - 1;

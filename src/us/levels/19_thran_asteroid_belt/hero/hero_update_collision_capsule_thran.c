@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 
 typedef struct {
     u8 pad0[0x1B8];
@@ -34,18 +36,18 @@ typedef struct {
     u8 pad12[0x25E0 - 0x25D8];
     s32 field25E0;          /* 25E0 */
     u8 vehicle_mode;        /* 25E4 */
-} Capsule_004E24F8;
+} HeroCapsuleStateUs;
 
 /* localdecomp:start func_L19_004DDFF0 */
-extern Capsule_004E24F8 D_1A4BE0;
+extern HeroCapsuleStateUs D_1A4BE0;
 extern f32 func_00388800(void *, void *);
 extern void func_003BEBF8(f32 *, f32, f32);
-extern void func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 
 /* Sets the hero's collision capsule targets (top, bottom, radius) from the vehicle mode and move
  * state, snaps to them when snap is set, and otherwise eases the capsule toward them unless a wall
  * hit holds it. */
-void func_L19_004DDFF0(s32 snap)
+void hero_update_collision_capsule_thran_us(s32 snap)
 {
     switch (D_1A4BE0.vehicle_mode) {
     case 0:
@@ -92,7 +94,7 @@ void func_L19_004DDFF0(s32 snap)
             D_1A4BE0.radius * 0.5f) {
         func_003BEBF8(&D_1A4BE0.capsule_top, D_1A4BE0.top_target, 0.02f);
         func_003BEBF8(&D_1A4BE0.capsule_bottom, D_1A4BE0.bottom_target, 0.02f);
-        func_L01_00445168(&D_1A4BE0.radius, &D_1A4BE0.radius_velocity,
+        game_spring(&D_1A4BE0.radius, &D_1A4BE0.radius_velocity,
                           D_1A4BE0.radius_target, 0.02f, 0.3f, 0.0666666701f);
     }
 }

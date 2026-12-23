@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00475F28 (src/levels/shared/L01_00472C98.c). */
 #include "common.h"
 #include "vu0.h"
@@ -15,7 +17,7 @@ typedef struct {
     s32 f14;
     s16 f18;
     u8 f1A;
-} Sub_00470258;
+} SplineMeasureHeader;
 typedef struct {
     u8 f0;
     u8 f1;
@@ -27,9 +29,9 @@ typedef struct {
     s16 fA;
     f32 fC;
     s128_00470258 f10;
-    Sub_00470258 sub;
-} Part_00470258;
-extern Part_00470258 *func_L01_0045E438(s32);
+    SplineMeasureHeader sub;
+} LandingSparkParticle;
+extern LandingSparkParticle *particle_alloc(s32);
 extern u8 func_0037E208(s32, s32);
 #include "vu0.h"
 #include "vu0.h"
@@ -46,13 +48,13 @@ extern u8 func_0037E208(s32, s32);
 
 /* localdecomp:start func_L01_00472700 */
 typedef int Q_00475F28 __attribute__((mode(TI)));
-extern u8 *D_L01_00221318[];
-u8 *func_L01_00472700(Q_00475F28 *pos, Q_00475F28 *vel, s32 unused, u8 flag, f32 scale, f32 value) {
-    extern Part_00470258 *func_L01_0045E438(s32);
+extern u8 *tinted_debris_textures_us[];
+u8 *particle_spawn_tinted_debris(Q_00475F28 *pos, Q_00475F28 *vel, s32 unused, u8 flag, f32 scale, f32 value) {
+    extern LandingSparkParticle *particle_alloc(s32);
     extern u8 func_0037E208(s32, s32);
     extern s32 func_0037E1D8(s32);
     extern f32 func_0037E250(f32, f32);
-    u8 *p = (u8 *)func_L01_0045E438(128);
+    u8 *p = (u8 *)particle_alloc(128);
     u8 *s;
     s32 choice;
     if (p != 0) {
@@ -61,9 +63,9 @@ u8 *func_L01_00472700(Q_00475F28 *pos, Q_00475F28 *vel, s32 unused, u8 flag, f32
         p[9]=66;
         s=p+32;
         choice=func_0037E208(0,3);
-        if (choice==0) p[2]=D_L01_00221318[0][0];
-        else if (choice==1) p[2]=D_L01_00221318[0][1];
-        else if (choice>=2) p[2]=D_L01_00221318[0][2];
+        if (choice==0) p[2]=tinted_debris_textures_us[0][0];
+        else if (choice==1) p[2]=tinted_debris_textures_us[0][1];
+        else if (choice>=2) p[2]=tinted_debris_textures_us[0][2];
         *(f32 *)(p+12)=scale*210000.0f;
         p[8]=func_0037E1D8(255);
         *(s16 *)(p+10)=(func_0037E208(100,120));

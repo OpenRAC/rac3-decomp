@@ -1,31 +1,36 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/render/draw_splash_caption_mp.h"
 
 /* declared by functions of L39_00677D08.c, which this file was cut from */
-void func_L39_0060AE30(s32, s32);
-extern void func_L39_00677F28(void);
+void transition_scene_load_mp(s32, s32);
+extern void draw_splash_caption_mp(void);
 
 /* localdecomp:start func_L39_00677F28 */
-extern void func_L39_00594BA0(s32, s32, s32, s32, s32, f32);
-extern s32 D_L39_00246618;
+extern void font_print_centered_mp(s32, s32, s32, s32, s32, f32);
+extern s32 mp_splash_caption_alpha;
 __asm__(".extern D_L39_00246618, 4");
-extern s32 D_L39_0024661C;
+extern s32 mp_splash_caption_pulse_dir;
 __asm__(".extern D_L39_0024661C, 4");
-extern f32 D_L39_00246620;
+extern f32 mp_splash_caption_height_fraction;
 __asm__(".extern D_L39_00246620, 4");
-extern s32 D_L39_00246600[] __attribute__((section(".sdata")));
+extern s32 mp_loading_caption_by_language[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_00246600, 4");
-extern s32 D_L39_00240300;
-extern s32 D_L39_00240304;
-extern u8 D_001A58C7[];
+extern s32 screen_width_l39;
+extern s32 screen_height_l39;
+extern u8 mp_menu_language_index[];
 
 /* Draws the caption in the menu language at the middle of the screen, pulsing its alpha between
    32 and 128. */
-void func_L39_00677F28(void) {
-    s32 color = (D_L39_00246618 << 24) | 0x66CCFF;
-    s32 center_x = D_L39_00240300 >> 1;
-    D_L39_00246618 += D_L39_0024661C * 2;
-    if (D_L39_00246618 < 32) { D_L39_0024661C = 1; } else if (D_L39_00246618 > 128) { D_L39_0024661C = -1; }
-    func_L39_00594BA0(center_x, (s32)(D_L39_00246620 * (f32)D_L39_00240304), color, D_L39_00246600[D_001A58C7[0]], -1, 1.2f);
+void draw_splash_caption_mp(void) {
+    s32 color = (mp_splash_caption_alpha << 24) | 0x66CCFF;
+    s32 center_x = screen_width_l39 >> 1;
+    mp_splash_caption_alpha += mp_splash_caption_pulse_dir * 2;
+    if (mp_splash_caption_alpha < 32) { mp_splash_caption_pulse_dir = 1; } else if (mp_splash_caption_alpha > 128) { mp_splash_caption_pulse_dir = -1; }
+    font_print_centered_mp(center_x, (s32)(mp_splash_caption_height_fraction * (f32)screen_height_l39), color, mp_loading_caption_by_language[mp_menu_language_index[0]], -1, 1.2f);
 }
 /* localdecomp:end func_L39_00677F28 */
 
@@ -89,7 +94,7 @@ typedef struct {
     u8 f6B1;
     u8 f6B2;
     u8 f6B3;
-} G_00677FD8;
+} MpMatchLoadingScreen;
 
 typedef struct {
     u8 pad0[0x17C];
@@ -112,35 +117,35 @@ typedef struct {
     s8 f19C;
     u8 pad19D[2];
     u8 f19F;
-} P_00677FD8;
+} MpLoadingMatchSettings;
 
 typedef struct {
     u8 pad0[0x170];
     s32 f170;
     u8 pad174[0x604 - 0x174];
     s32 f604;
-} R_00677FD8;
+} MpLoadingNetworkState;
 
-extern G_00677FD8 D_L39_00352CE0;
-extern P_00677FD8 *D_001D5F30_sda;
-extern R_00677FD8 D_001A5CD0;
+extern MpMatchLoadingScreen D_L39_00352CE0;
+extern MpLoadingMatchSettings *mp_staging_match_roster;
+extern MpLoadingNetworkState mp_network_state;
 extern s32 D_L39_0024062C[2];
 extern char D_L39_00246628[];
 extern char D_L39_00246630[];
 extern char D_L39_00246638[];
 extern char D_L39_00246640[];
-extern s32 func_00381FF0(s32);
-extern s32 func_001206F4(char *, s32);
-extern s32 func_00120048(char *, char *, ...);
-extern void func_L39_006787B0(void);
-extern s32 func_L39_00679DA0(void);
-extern s32 func_L39_0067A748();
+extern s32 text_get(s32);
+extern s32 mp_strcpy(char *, s32);
+extern s32 mp_sprintf(char *, char *, ...);
+extern void select_loading_rows_mp(void);
+extern s32 select_loading_tip_mp(void);
+extern s32 weapon_enabled_mp();
 
 /* Builds the match loading screen from the match settings: the map and rule texts in the
    player's language, which rows to hide, a tip and the enabled weapons. Returns 1. */
-s32 func_L39_00677FD8(void) {
-    G_00677FD8 *screen;
-    func_L39_0060AE30(0, 0);
+s32 init_match_loading_screen_mp(void) {
+    MpMatchLoadingScreen *screen;
+    transition_scene_load_mp(0, 0);
     screen = &D_L39_00352CE0;
     screen->f24 = 0.0f;
     screen->f10 = 0xC;
@@ -151,113 +156,113 @@ s32 func_L39_00677FD8(void) {
     screen->f28 = 0;
     screen->f14 = 0;
     screen->f6A8 = 0;
-    screen->f0C = D_001D5F30_sda->f17C % 10;
-    func_001206F4(screen->s40, func_00381FF0(0xBB1));
-    func_001206F4(screen->s60, func_00381FF0(0xBB2));
-    func_001206F4(screen->s80, func_00381FF0(0xDA));
-    func_001206F4(screen->sA0, func_00381FF0(0xBB4));
-    func_001206F4(screen->sC0, func_00381FF0(0xD8));
-    func_001206F4(screen->sE0, func_00381FF0(0xD4));
-    func_001206F4(screen->s100, func_00381FF0(0x18C4));
-    func_001206F4(screen->s120, func_00381FF0(0x18C5));
-    func_001206F4(screen->s140, func_00381FF0(0x18C6));
-    func_001206F4(screen->s160, func_00381FF0(0x18C7));
-    func_001206F4(screen->s2C1, func_00381FF0(0x116D));
-    func_001206F4(screen->s2E1, func_00381FF0(0xFE9));
-    func_001206F4(screen->s301, func_00381FF0(0xFEA));
-    if (D_001D5F30_sda->f180 == 1) {
-        func_001206F4(screen->s321, func_00381FF0(0x1656));
+    screen->f0C = mp_staging_match_roster->f17C % 10;
+    mp_strcpy(screen->s40, text_get(0xBB1));
+    mp_strcpy(screen->s60, text_get(0xBB2));
+    mp_strcpy(screen->s80, text_get(0xDA));
+    mp_strcpy(screen->sA0, text_get(0xBB4));
+    mp_strcpy(screen->sC0, text_get(0xD8));
+    mp_strcpy(screen->sE0, text_get(0xD4));
+    mp_strcpy(screen->s100, text_get(0x18C4));
+    mp_strcpy(screen->s120, text_get(0x18C5));
+    mp_strcpy(screen->s140, text_get(0x18C6));
+    mp_strcpy(screen->s160, text_get(0x18C7));
+    mp_strcpy(screen->s2C1, text_get(0x116D));
+    mp_strcpy(screen->s2E1, text_get(0xFE9));
+    mp_strcpy(screen->s301, text_get(0xFEA));
+    if (mp_staging_match_roster->f180 == 1) {
+        mp_strcpy(screen->s321, text_get(0x1656));
     } else {
-        func_001206F4(screen->s321, func_00381FF0(0xF52));
+        mp_strcpy(screen->s321, text_get(0xF52));
     }
-    func_001206F4(D_L39_00352CE0.s341, func_00381FF0(0x10E7));
-    func_001206F4(D_L39_00352CE0.s361, func_00381FF0(0x1642));
-    func_001206F4(D_L39_00352CE0.s381, func_00381FF0(0x1673));
-    func_001206F4(D_L39_00352CE0.s3A1, func_00381FF0(0xF37));
-    func_001206F4(D_L39_00352CE0.s3C1, func_00381FF0(0x17F0));
-    func_001206F4(D_L39_00352CE0.s3E1, func_00381FF0(0x17F1));
-    func_001206F4(D_L39_00352CE0.s401, func_00381FF0(0x1931));
-    func_001206F4(D_L39_00352CE0.s421, func_00381FF0(0x17F2));
-    switch (D_001D5F30_sda->f180) {
+    mp_strcpy(D_L39_00352CE0.s341, text_get(0x10E7));
+    mp_strcpy(D_L39_00352CE0.s361, text_get(0x1642));
+    mp_strcpy(D_L39_00352CE0.s381, text_get(0x1673));
+    mp_strcpy(D_L39_00352CE0.s3A1, text_get(0xF37));
+    mp_strcpy(D_L39_00352CE0.s3C1, text_get(0x17F0));
+    mp_strcpy(D_L39_00352CE0.s3E1, text_get(0x17F1));
+    mp_strcpy(D_L39_00352CE0.s401, text_get(0x1931));
+    mp_strcpy(D_L39_00352CE0.s421, text_get(0x17F2));
+    switch (mp_staging_match_roster->f180) {
     case 0:
-        if (D_001D5F30_sda->f196 == 0) {
-            func_00120048(D_L39_00352CE0.s180, D_L39_00246628, func_00381FF0(0x1024), func_00381FF0(0x1658));
+        if (mp_staging_match_roster->f196 == 0) {
+            mp_sprintf(D_L39_00352CE0.s180, D_L39_00246628, text_get(0x1024), text_get(0x1658));
         } else {
-            func_00120048(D_L39_00352CE0.s180, D_L39_00246628, func_00381FF0(0x1024), func_00381FF0(0x18B6));
+            mp_sprintf(D_L39_00352CE0.s180, D_L39_00246628, text_get(0x1024), text_get(0x18B6));
         }
         break;
     case 1:
-        if (D_001D5F30_sda->f196 == 0) {
-            func_00120048(D_L39_00352CE0.s180, D_L39_00246628, func_00381FF0(0x10E2), func_00381FF0(0x1658));
+        if (mp_staging_match_roster->f196 == 0) {
+            mp_sprintf(D_L39_00352CE0.s180, D_L39_00246628, text_get(0x10E2), text_get(0x1658));
         } else {
-            func_00120048(D_L39_00352CE0.s180, D_L39_00246628, func_00381FF0(0x10E2), func_00381FF0(0x1659));
+            mp_sprintf(D_L39_00352CE0.s180, D_L39_00246628, text_get(0x10E2), text_get(0x1659));
         }
-        if (D_001D5F30_sda->f198 == 0) {
-            func_00120048(D_L39_00352CE0.s1C0, D_L39_00246638, func_00381FF0(0x1657));
+        if (mp_staging_match_roster->f198 == 0) {
+            mp_sprintf(D_L39_00352CE0.s1C0, D_L39_00246638, text_get(0x1657));
         } else {
-            func_00120048(D_L39_00352CE0.s1C0, D_L39_00246630, D_001D5F30_sda->f198);
+            mp_sprintf(D_L39_00352CE0.s1C0, D_L39_00246630, mp_staging_match_roster->f198);
         }
         break;
     case 2:
-        func_001206F4(D_L39_00352CE0.s180, func_00381FF0(0x1026));
-        if (D_001D5F30_sda->f197 != 0) {
-            func_00120048(D_L39_00352CE0.s1C0, D_L39_00246630, D_001D5F30_sda->f197);
+        mp_strcpy(D_L39_00352CE0.s180, text_get(0x1026));
+        if (mp_staging_match_roster->f197 != 0) {
+            mp_sprintf(D_L39_00352CE0.s1C0, D_L39_00246630, mp_staging_match_roster->f197);
         } else {
-            func_001206F4(D_L39_00352CE0.s1C0, func_00381FF0(0x1328));
+            mp_strcpy(D_L39_00352CE0.s1C0, text_get(0x1328));
         }
         break;
     }
-    if (D_001D5F30_sda->f19F != 0) {
-        func_00120048(D_L39_00352CE0.s1E0, D_L39_00246640, func_00381FF0(0x1642), func_00381FF0(0xF3E));
+    if (mp_staging_match_roster->f19F != 0) {
+        mp_sprintf(D_L39_00352CE0.s1E0, D_L39_00246640, text_get(0x1642), text_get(0xF3E));
     } else {
-        func_00120048(D_L39_00352CE0.s1E0, D_L39_00246640, func_00381FF0(0x1642), func_00381FF0(0xF3F));
+        mp_sprintf(D_L39_00352CE0.s1E0, D_L39_00246640, text_get(0x1642), text_get(0xF3F));
     }
-    if (D_001D5F30_sda->f188 != 0) {
-        func_00120048(D_L39_00352CE0.s200, func_00381FF0(0x1673));
+    if (mp_staging_match_roster->f188 != 0) {
+        mp_sprintf(D_L39_00352CE0.s200, text_get(0x1673));
     } else {
-        func_00120048(D_L39_00352CE0.s200, func_00381FF0(0x1674));
+        mp_sprintf(D_L39_00352CE0.s200, text_get(0x1674));
     }
-    if (D_001D5F30_sda->f18F != 0) {
-        func_00120048(D_L39_00352CE0.s220, func_00381FF0(0x192E));
+    if (mp_staging_match_roster->f18F != 0) {
+        mp_sprintf(D_L39_00352CE0.s220, text_get(0x192E));
     } else {
-        func_00120048(D_L39_00352CE0.s220, func_00381FF0(0x192D));
+        mp_sprintf(D_L39_00352CE0.s220, text_get(0x192D));
     }
-    if (D_001D5F30_sda->f194 != 0) {
-        func_00120048(D_L39_00352CE0.s240, func_00381FF0(0x1933));
+    if (mp_staging_match_roster->f194 != 0) {
+        mp_sprintf(D_L39_00352CE0.s240, text_get(0x1933));
     } else {
-        func_00120048(D_L39_00352CE0.s240, func_00381FF0(0x1934));
+        mp_sprintf(D_L39_00352CE0.s240, text_get(0x1934));
     }
-    if (D_001D5F30_sda->f19B != 0) {
-        func_00120048(D_L39_00352CE0.s261, func_00381FF0(0x17F1));
+    if (mp_staging_match_roster->f19B != 0) {
+        mp_sprintf(D_L39_00352CE0.s261, text_get(0x17F1));
     }
-    if (D_001D5F30_sda->f19A != 0) {
-        func_00120048(D_L39_00352CE0.s281, func_00381FF0(0x1931));
+    if (mp_staging_match_roster->f19A != 0) {
+        mp_sprintf(D_L39_00352CE0.s281, text_get(0x1931));
     }
-    if (D_001D5F30_sda->f19C != 0) {
-        func_00120048(D_L39_00352CE0.s2A1, func_00381FF0(0x192F));
+    if (mp_staging_match_roster->f19C != 0) {
+        mp_sprintf(D_L39_00352CE0.s2A1, text_get(0x192F));
     }
     D_L39_00352CE0.f6A8 = 0;
-    if (D_001A5CD0.f170 == 0) {
-        D_L39_00352CE0.f6A8 = (D_001A5CD0.f604 & 7) * 5;
+    if (mp_network_state.f170 == 0) {
+        D_L39_00352CE0.f6A8 = (mp_network_state.f604 & 7) * 5;
     } else {
         D_L39_00352CE0.f6A8 = D_L39_0024062C[1];
     }
     if (D_L39_00352CE0.f6A8 != 0) {
-        func_00120048(D_L39_00352CE0.s1A0, func_00381FF0(0x116B), D_L39_00352CE0.f6A8);
+        mp_sprintf(D_L39_00352CE0.s1A0, text_get(0x116B), D_L39_00352CE0.f6A8);
     } else {
-        func_00120048(D_L39_00352CE0.s1A0, func_00381FF0(0xF3F));
+        mp_sprintf(D_L39_00352CE0.s1A0, text_get(0xF3F));
     }
-    func_L39_006787B0();
-    D_L39_00352CE0.f6A4 = func_L39_00679DA0();
-    func_001206F4(D_L39_00352CE0.s5A1, func_00381FF0(D_L39_00352CE0.f6A4));
-    D_L39_00352CE0.f6AC = func_L39_0067A748(3);
-    D_L39_00352CE0.f6AD = func_L39_0067A748(1);
-    D_L39_00352CE0.f6AE = func_L39_0067A748(2);
-    D_L39_00352CE0.f6AF = func_L39_0067A748(4);
-    D_L39_00352CE0.f6B0 = func_L39_0067A748(5);
-    D_L39_00352CE0.f6B1 = func_L39_0067A748(6);
-    D_L39_00352CE0.f6B2 = func_L39_0067A748(9);
-    D_L39_00352CE0.f6B3 = func_L39_0067A748(7);
+    select_loading_rows_mp();
+    D_L39_00352CE0.f6A4 = select_loading_tip_mp();
+    mp_strcpy(D_L39_00352CE0.s5A1, text_get(D_L39_00352CE0.f6A4));
+    D_L39_00352CE0.f6AC = weapon_enabled_mp(3);
+    D_L39_00352CE0.f6AD = weapon_enabled_mp(1);
+    D_L39_00352CE0.f6AE = weapon_enabled_mp(2);
+    D_L39_00352CE0.f6AF = weapon_enabled_mp(4);
+    D_L39_00352CE0.f6B0 = weapon_enabled_mp(5);
+    D_L39_00352CE0.f6B1 = weapon_enabled_mp(6);
+    D_L39_00352CE0.f6B2 = weapon_enabled_mp(9);
+    D_L39_00352CE0.f6B3 = weapon_enabled_mp(7);
     return 1;
 }
 /* localdecomp:end func_L39_00677FD8 */
@@ -268,7 +273,7 @@ typedef struct {
     u8 b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, bA;
     u8 pad[0x6A8 - 0xB];
     s32 f6A8;
-} T_006787B0;
+} MpPreviewHiddenRows;
 typedef struct {
     u8 pad0[0x180];
     s32 f180;
@@ -285,18 +290,18 @@ typedef struct {
     u8 pad19D[2];
     u8 u19F;
 } O_006787B0;
-extern O_006787B0 *D_L39_00241640_006787B0;
+extern O_006787B0 *mp_match_settings_ptr_006787B0;
 __asm__(".extern D_L39_00241640_006787B0, 16");
 
 /* Marks which of the 11 rows of the match preview are hidden (1 = hidden), depending on the
    match mode and on rules left at their defaults. */
-void func_L39_006787B0(void) {
-    O_006787B0 *settings = D_L39_00241640_006787B0;
+void select_loading_rows_mp(void) {
+    O_006787B0 *settings = mp_match_settings_ptr_006787B0;
     switch (settings->f180) {
     case 0: {
-        T_006787B0 *screen;
+        MpPreviewHiddenRows *screen;
         *(u8 *)&D_L39_00352CE0 = 0;
-        screen = (T_006787B0 *)&D_L39_00352CE0;
+        screen = (MpPreviewHiddenRows *)&D_L39_00352CE0;
         screen->b1 = 0;
         screen->b2 = 1;
         screen->b3 = screen->f6A8 == 0;
@@ -310,9 +315,9 @@ void func_L39_006787B0(void) {
         break;
     }
     case 1: {
-        T_006787B0 *screen;
+        MpPreviewHiddenRows *screen;
         *(u8 *)&D_L39_00352CE0 = 0;
-        screen = (T_006787B0 *)&D_L39_00352CE0;
+        screen = (MpPreviewHiddenRows *)&D_L39_00352CE0;
         screen->b1 = 0;
         screen->b2 = 0;
         screen->b3 = screen->f6A8 == 0;
@@ -326,9 +331,9 @@ void func_L39_006787B0(void) {
         break;
     }
     case 2: {
-        T_006787B0 *screen;
+        MpPreviewHiddenRows *screen;
         *(u8 *)&D_L39_00352CE0 = 0;
-        screen = (T_006787B0 *)&D_L39_00352CE0;
+        screen = (MpPreviewHiddenRows *)&D_L39_00352CE0;
         screen->b1 = 0;
         screen->b2 = 0;
         screen->b3 = screen->f6A8 == 0;
@@ -350,46 +355,46 @@ typedef struct {
     u8 pad0[0x10];
     s32 f10;
     s32 f14;
-} S_006788F8;
-extern s32 func_0038CAD0(void *);
-extern void func_003BE008(f32);
-extern S_006788F8 D_L39_00352CE0_006788F8;
+} MpLoadingFade;
+extern s32 timer_tick(void *);
+extern void screen_fade_set(f32);
+extern MpLoadingFade D_L39_00352CE0_006788F8;
 
 /* Per-frame update of the match loading screen: a first delay, a 25-frame fade in, a 250-frame
    hold, then a 25-frame fade out once the argument says loading is ready. Returns 1 when
    finished. */
-s32 func_L39_006788F8(s32 ready) {
-    S_006788F8 *screen = &D_L39_00352CE0_006788F8;
+s32 update_match_loading_screen_mp(s32 ready) {
+    MpLoadingFade *screen = &D_L39_00352CE0_006788F8;
     s32 done = 0;
     switch (screen->f14) {
     case 0:
-        if (func_0038CAD0(&screen->f10)) {
+        if (timer_tick(&screen->f10)) {
             screen->f14 = 1;
             screen->f10 = 25;
         }
-        func_003BE008(1.0f);
+        screen_fade_set(1.0f);
         break;
     case 1:
-        if (func_0038CAD0(&screen->f10)) {
+        if (timer_tick(&screen->f10)) {
             screen->f14 = 2;
             screen->f10 = 250;
         }
-        func_003BE008((f32)screen->f10 / 25.0f);
+        screen_fade_set((f32)screen->f10 / 25.0f);
         break;
     case 2:
-        if (func_0038CAD0(&screen->f10)) {
+        if (timer_tick(&screen->f10)) {
             screen->f14 = 3;
             screen->f10 = 25;
         }
-        func_003BE008(0.0f);
+        screen_fade_set(0.0f);
         break;
     case 3:
         if (ready != 0) {
-            if (func_0038CAD0(&screen->f10)) {
+            if (timer_tick(&screen->f10)) {
                 done = 1;
             }
         }
-        func_003BE008(1.0f - (f32)screen->f10 / 25.0f);
+        screen_fade_set(1.0f - (f32)screen->f10 / 25.0f);
         break;
     }
     return done;
@@ -397,9 +402,9 @@ s32 func_L39_006788F8(s32 ready) {
 /* localdecomp:end func_L39_006788F8 */
 
 /* localdecomp:start func_L39_00678A50 */
-extern G_00677FD8 D_L39_00352CE0_00678A50;
-extern s32 D_L39_00240300_00678A50;
-extern s32 D_L39_00240304_00678A50;
+extern MpMatchLoadingScreen D_L39_00352CE0_00678A50;
+extern s32 screen_width_l39_00678A50;
+extern s32 screen_height_l39_00678A50;
 extern f32 D_L39_00246648_00678A50;
 __asm__(".extern D_L39_00246648_00678A50, 4");
 extern f32 D_L39_0024664C_00678A50;
@@ -414,113 +419,113 @@ extern f32 D_L39_0024665C_00678A50;
 __asm__(".extern D_L39_0024665C_00678A50, 4");
 extern s32 D_L39_00246660_00678A50;
 __asm__(".extern D_L39_00246660_00678A50, 4");
-extern unsigned long func_L39_00589890_00678A50(s32);
-extern void func_L39_0058B9F8_00678A50(f32, f32, f32, f32, s32, s32, s32, s32, long, unsigned long);
+extern unsigned long texture_tex0_get_00678A50(s32);
+extern void draw_textured_rect_mp_00678A50(f32, f32, f32, f32, s32, s32, s32, s32, long, unsigned long);
 
 /* Draws the eight weapon icons of the match preview in two columns of four, tinted when the
    weapon is enabled and grey when it is not. */
-void func_L39_00678A50(void) {
+void draw_loading_weapons_mp(void) {
     if (D_L39_00352CE0_00678A50.f6AC) {
-        func_L39_0058B9F8_00678A50(D_L39_00246658_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_00246650_00678A50 * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, func_L39_00589890_00678A50(0x24));
+        draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, D_L39_00246650_00678A50 * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x24));
     } else {
-        func_L39_0058B9F8_00678A50(D_L39_00246658_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_00246650_00678A50 * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, func_L39_00589890_00678A50(0x24));
+        draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, D_L39_00246650_00678A50 * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x24));
     }
     if (D_L39_00352CE0_00678A50.f6AD) {
-        func_L39_0058B9F8_00678A50(D_L39_00246658_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, func_L39_00589890_00678A50(0x25));
+        draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x25));
     } else {
-        func_L39_0058B9F8_00678A50(D_L39_00246658_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, func_L39_00589890_00678A50(0x25));
+        draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x25));
     }
     if (D_L39_00352CE0_00678A50.f6AE) {
-        func_L39_0058B9F8_00678A50(D_L39_00246658_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 2.0f) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, func_L39_00589890_00678A50(0x26));
+        draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 2.0f) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x26));
     } else {
-        func_L39_0058B9F8_00678A50(D_L39_00246658_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 2.0f) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, func_L39_00589890_00678A50(0x26));
+        draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 2.0f) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x26));
     }
     if (D_L39_00352CE0_00678A50.f6AF) {
-        func_L39_0058B9F8_00678A50(D_L39_00246658_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 3.0f) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, func_L39_00589890_00678A50(0x27));
+        draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 3.0f) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x27));
     } else {
-        func_L39_0058B9F8_00678A50(D_L39_00246658_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 3.0f) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, func_L39_00589890_00678A50(0x27));
+        draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 3.0f) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x27));
     }
     if (D_L39_00352CE0_00678A50.f6B0) {
-        func_L39_0058B9F8_00678A50(D_L39_0024665C_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_00246650_00678A50 * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, func_L39_00589890_00678A50(0x28));
+        draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, D_L39_00246650_00678A50 * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x28));
     } else {
-        func_L39_0058B9F8_00678A50(D_L39_0024665C_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_00246650_00678A50 * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, func_L39_00589890_00678A50(0x28));
+        draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, D_L39_00246650_00678A50 * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x28));
     }
     if (D_L39_00352CE0_00678A50.f6B1) {
-        func_L39_0058B9F8_00678A50(D_L39_0024665C_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, func_L39_00589890_00678A50(0x29));
+        draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x29));
     } else {
-        func_L39_0058B9F8_00678A50(D_L39_0024665C_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, func_L39_00589890_00678A50(0x29));
+        draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x29));
     }
     if (D_L39_00352CE0_00678A50.f6B2) {
-        func_L39_0058B9F8_00678A50(D_L39_0024665C_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 2.0f) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, func_L39_00589890_00678A50(0x2A));
+        draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 2.0f) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x2A));
     } else {
-        func_L39_0058B9F8_00678A50(D_L39_0024665C_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 2.0f) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, func_L39_00589890_00678A50(0x2A));
+        draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 2.0f) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x2A));
     }
     if (D_L39_00352CE0_00678A50.f6B3) {
-        func_L39_0058B9F8_00678A50(D_L39_0024665C_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 3.0f) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, func_L39_00589890_00678A50(0x2B));
+        draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 3.0f) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x2B));
     } else {
-        func_L39_0058B9F8_00678A50(D_L39_0024665C_00678A50 * (f32)D_L39_00240300_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 3.0f) * (f32)D_L39_00240304_00678A50,
-                          D_L39_00246648_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_0024664C_00678A50 * (f32)D_L39_00240304_00678A50,
-                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, func_L39_00589890_00678A50(0x2B));
+        draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 3.0f) * (f32)screen_height_l39_00678A50,
+                          D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
+                          0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x2B));
     }
 }
 /* localdecomp:end func_L39_00678A50 */
 
 /* localdecomp:start func_L39_006792F8 */
-extern s32 func_00120884(char *);
-extern void func_L39_005948D0(s32, s32, s32, s32, unsigned long, char *, s32);
-extern f32 D_L39_00246664;
+extern s32 mp_strlen(char *);
+extern void draw_text_in_box_mp(s32, s32, s32, s32, unsigned long, char *, s32);
+extern f32 mp_loading_tip_box_x;
 __asm__(".extern D_L39_00246664, 4");
-extern f32 D_L39_00246668;
+extern f32 mp_loading_tip_box_y;
 __asm__(".extern D_L39_00246668, 4");
-extern f32 D_L39_0024666C;
+extern f32 mp_loading_tip_box_width;
 __asm__(".extern D_L39_0024666C, 4");
-extern f32 D_L39_00246670;
+extern f32 mp_loading_tip_box_height;
 __asm__(".extern D_L39_00246670, 4");
-extern s32 D_L39_00240300;
-extern s32 D_L39_00240304;
+extern s32 screen_width_l39;
+extern s32 screen_height_l39;
 extern u8 D_L39_00242854;
-extern char D_L39_00353281[];
+extern char mp_loading_tip_text[];
 
 /* Draws the chosen tip in a box sized relative to the screen. */
-void func_L39_006792F8(void) {
-    f32 screen_width = (f32)D_L39_00240300;
-    f32 screen_height = (f32)D_L39_00240304;
-    s32 x = (s32)(D_L39_00246664 * screen_width);
-    s32 y = (s32)(D_L39_00246668 * screen_height);
-    s32 width = (s32)(D_L39_0024666C * screen_width);
-    s32 height = (s32)(D_L39_00246670 * screen_height);
+void draw_loading_tip_mp(void) {
+    f32 display_width = (f32)screen_width_l39;
+    f32 display_height = (f32)screen_height_l39;
+    s32 x = (s32)(mp_loading_tip_box_x * display_width);
+    s32 y = (s32)(mp_loading_tip_box_y * display_height);
+    s32 width = (s32)(mp_loading_tip_box_width * display_width);
+    s32 height = (s32)(mp_loading_tip_box_height * display_height);
     D_L39_00242854 = 1;
-    func_L39_005948D0(x, y, width, height, 0x8066CCFF, D_L39_00353281, func_00120884(D_L39_00353281));
+    draw_text_in_box_mp(x, y, width, height, 0x8066CCFF, mp_loading_tip_text, mp_strlen(mp_loading_tip_text));
     D_L39_00242854 = 0;
 }
 /* localdecomp:end func_L39_006792F8 */
@@ -528,9 +533,9 @@ void func_L39_006792F8(void) {
 /* localdecomp:start func_L39_006793D8 */
 __asm__(".extern D_L39_00240300, 16");
 __asm__(".extern D_L39_00240304, 16");
-extern f32 D_L39_0024CFE8;
+extern f32 mp_map_scroll_width;
 __asm__(".extern D_L39_0024CFE8, 4");
-extern s32 D_L39_0024CFEC;
+extern s32 mp_map_scroll_width_ready;
 __asm__(".extern D_L39_0024CFEC, 4");
 extern f32 D_L39_0024CFF0;
 __asm__(".extern D_L39_0024CFF0, 4");
@@ -540,59 +545,59 @@ extern f32 D_L39_0024CFF8;
 __asm__(".extern D_L39_0024CFF8, 4");
 extern s32 D_L39_0024CFFC;
 __asm__(".extern D_L39_0024CFFC, 4");
-extern f32 D_L39_0024D000;
+extern f32 mp_map_scroll_second_x;
 __asm__(".extern D_L39_0024D000, 4");
-extern s32 D_L39_0024D004;
+extern s32 mp_map_scroll_second_x_ready;
 __asm__(".extern D_L39_0024D004, 4");
 extern f32 D_L39_0024D008;
 __asm__(".extern D_L39_0024D008, 4");
 extern s32 D_L39_0024D00C;
 __asm__(".extern D_L39_0024D00C, 4");
-extern f32 D_L39_00246674;
+extern f32 mp_map_scroll_x;
 __asm__(".extern D_L39_00246674, 4");
-extern f32 D_L39_00246678;
+extern f32 mp_map_scroll_speed;
 __asm__(".extern D_L39_00246678, 4");
-extern unsigned long func_L39_00589890(s32);
-extern void func_L39_0058B9F8(f32, f32, f32, f32, s32, s32, s32, s32, long, unsigned long);
+extern unsigned long texture_tex0_get(s32);
+extern void draw_textured_rect_mp(f32, f32, f32, f32, s32, s32, s32, s32, long, unsigned long);
 
 /* Scrolls two copies of the given map texture across the screen; a negative texture number draws
    nothing. */
-void func_L39_006793D8(s32 texture) {
+void scroll_map_backdrop_mp(s32 texture) {
     double d;
 
     if (texture < 0) {
         return;
     }
-    if (D_L39_0024CFEC == 0) {
-        D_L39_0024CFEC = 1;
-        D_L39_0024CFE8 = (f32)D_L39_00240300 + (f32)D_L39_00240300;
+    if (mp_map_scroll_width_ready == 0) {
+        mp_map_scroll_width_ready = 1;
+        mp_map_scroll_width = (f32)screen_width_l39 + (f32)screen_width_l39;
     }
     if (D_L39_0024CFF4 == 0) {
         D_L39_0024CFF4 = 1;
-        D_L39_0024CFF0 = (f32)D_L39_00240300;
+        D_L39_0024CFF0 = (f32)screen_width_l39;
     }
     if (D_L39_0024CFFC == 0) {
         D_L39_0024CFFC = 1;
-        D_L39_0024CFF8 = (f32)D_L39_00240304;
+        D_L39_0024CFF8 = (f32)screen_height_l39;
     }
-    if (D_L39_0024D004 == 0) {
-        D_L39_0024D004 = 1;
-        D_L39_0024D000 = D_L39_0024CFE8;
+    if (mp_map_scroll_second_x_ready == 0) {
+        mp_map_scroll_second_x_ready = 1;
+        mp_map_scroll_second_x = mp_map_scroll_width;
     }
     if (D_L39_0024D00C == 0) {
         D_L39_0024D00C = 1;
-        D_L39_0024D008 = (f32)D_L39_00240304 * 0.5f;
+        D_L39_0024D008 = (f32)screen_height_l39 * 0.5f;
     }
-    D_L39_00246674 += D_L39_00246678;
-    D_L39_0024D000 += D_L39_00246678;
-    d = D_L39_00246674;
+    mp_map_scroll_x += mp_map_scroll_speed;
+    mp_map_scroll_second_x += mp_map_scroll_speed;
+    d = mp_map_scroll_x;
     if (d < 0.0) d = -d;
-    if (d > D_L39_0024CFE8) D_L39_00246674 = D_L39_0024D000 + D_L39_0024CFE8;
-    d = D_L39_0024D000;
+    if (d > mp_map_scroll_width) mp_map_scroll_x = mp_map_scroll_second_x + mp_map_scroll_width;
+    d = mp_map_scroll_second_x;
     if (d < 0.0) d = -d;
-    if (d > D_L39_0024CFE8) D_L39_0024D000 = D_L39_00246674 + D_L39_0024CFE8;
-    func_L39_0058B9F8(D_L39_00246674, 0.0f, D_L39_0024CFE8, (f32)D_L39_00240304, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(texture));
-    func_L39_0058B9F8(D_L39_0024D000, 0.0f, D_L39_0024CFE8, (f32)D_L39_00240304, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(texture));
+    if (d > mp_map_scroll_width) mp_map_scroll_second_x = mp_map_scroll_x + mp_map_scroll_width;
+    draw_textured_rect_mp(mp_map_scroll_x, 0.0f, mp_map_scroll_width, (f32)screen_height_l39, 0, 0, 0x100, 0x100, 0x69696969, texture_tex0_get(texture));
+    draw_textured_rect_mp(mp_map_scroll_second_x, 0.0f, mp_map_scroll_width, (f32)screen_height_l39, 0, 0, 0x100, 0x100, 0x69696969, texture_tex0_get(texture));
 }
 /* localdecomp:end func_L39_006793D8 */
 
@@ -609,146 +614,146 @@ __asm__(".extern D_L39_0024669C, 4");
 __asm__(".extern D_L39_0024D010, 4");
 __asm__(".extern D_L39_0024D014, 4");
 __asm__(".extern D_L39_0024B9C8, 16");
-extern f32 D_L39_0024667C;
-extern f32 D_L39_00246680;
-extern f32 D_L39_00246684;
-extern f32 D_L39_00246688;
-extern f32 D_L39_0024668C;
+extern f32 mp_backdrop_scroll_x;
+extern f32 mp_backdrop_scroll_speed;
+extern f32 mp_backdrop_logo_x;
+extern f32 mp_backdrop_logo_y;
+extern f32 mp_backdrop_logo_width;
 extern f32 D_L39_00246690_00679630;
-extern f32 D_L39_00246694;
-extern f32 D_L39_00246698;
-extern f32 D_L39_0024669C;
-extern f32 D_L39_0024D010;
-extern s32 D_L39_0024D014;
-extern s32 D_L39_0024B9C8;
+extern f32 mp_backdrop_spinner_x;
+extern f32 mp_backdrop_spinner_y;
+extern f32 mp_backdrop_spinner_size;
+extern f32 mp_backdrop_scroll_second_x;
+extern s32 mp_backdrop_scroll_ready;
+extern s32 mp_menu_frame_count;
 __asm__(".extern D_L39_0024D03C, 16");
-extern f32 D_L39_0024D03C;
-extern void func_003A9440(s32, unsigned long);
-extern unsigned long func_L39_00589890(s32);
-extern void func_L39_0058B9F8(f32, f32, f32, f32, s32, s32, s32, s32, long, unsigned long);
-extern void func_L39_0058B1B8(s32, s32, s32, s32);
-extern void func_00397638(f32, f32, f32, f32, f32, s32, s32, unsigned long);
+extern f32 mp_backdrop_fade;
+extern void packet_set_gs_register(s32, unsigned long);
+extern unsigned long texture_tex0_get(s32);
+extern void draw_textured_rect_mp(f32, f32, f32, f32, s32, s32, s32, s32, long, unsigned long);
+extern void screen_fill_rgba_mp(s32, s32, s32, s32);
+extern void draw_rotated_quad(f32, f32, f32, f32, f32, s32, s32, unsigned long);
 
 /* Draws the splash backdrop: a scrolling four-tile panorama, darkened by the splash fade, then
    the logo and a spinner that turns once every 120 frames. */
-void func_L39_00679630(void) {
-    f32 screen_width = (f32)D_L39_00240300;
-    f32 half_height = (f32)D_L39_00240304 * 0.5f;
-    f32 wrap_width = screen_width + screen_width;
+void draw_splash_backdrop_mp(void) {
+    f32 display_width = (f32)screen_width_l39;
+    f32 half_height = (f32)screen_height_l39 * 0.5f;
+    f32 wrap_width = display_width + display_width;
     double d;
     f32 angle;
     f32 x, y, ww, hh;
-    if (D_L39_0024D014 == 0) {
-        D_L39_0024D010 = wrap_width;
-        D_L39_0024D014 = 1;
+    if (mp_backdrop_scroll_ready == 0) {
+        mp_backdrop_scroll_second_x = wrap_width;
+        mp_backdrop_scroll_ready = 1;
     }
-    D_L39_0024667C += D_L39_00246680;
-    D_L39_0024D010 += D_L39_00246680;
-    d = D_L39_0024667C;
+    mp_backdrop_scroll_x += mp_backdrop_scroll_speed;
+    mp_backdrop_scroll_second_x += mp_backdrop_scroll_speed;
+    d = mp_backdrop_scroll_x;
     if (d < 0.0) d = -d;
-    if (d > wrap_width) D_L39_0024667C = D_L39_0024D010 + wrap_width;
-    d = D_L39_0024D010;
+    if (d > wrap_width) mp_backdrop_scroll_x = mp_backdrop_scroll_second_x + wrap_width;
+    d = mp_backdrop_scroll_second_x;
     if (d < 0.0) d = -d;
-    if (d > wrap_width) D_L39_0024D010 = D_L39_0024667C + wrap_width;
-    func_003A9440(8, 5);
-    func_003A9440(0x42, 0x8000000044UL);
-    func_003A9440(0x47, 0x3004B);
-    func_L39_0058B9F8(D_L39_0024667C, 0.0f, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2D));
-    func_L39_0058B9F8(D_L39_0024667C + screen_width, 0.0f, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2C));
-    func_L39_0058B9F8(D_L39_0024667C, half_height, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2F));
-    func_L39_0058B9F8(D_L39_0024667C + screen_width, half_height, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2E));
-    func_L39_0058B9F8(D_L39_0024D010, 0.0f, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2D));
-    func_L39_0058B9F8(D_L39_0024D010 + screen_width, 0.0f, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2C));
-    func_L39_0058B9F8(D_L39_0024D010, half_height, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2F));
-    func_L39_0058B9F8(D_L39_0024D010 + screen_width, half_height, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2E));
-    func_L39_0058B1B8(0, 0, 0, (s32)((D_L39_0024D03C * 0.5f + 0.5f) * 128.0f));
-    x = D_L39_00246684 * (f32)D_L39_00240300;
-    y = D_L39_00246688 * (f32)D_L39_00240304;
-    ww = D_L39_0024668C * (f32)D_L39_00240300;
-    hh = D_L39_00246690_00679630 * (f32)D_L39_00240304;
-    func_L39_0058B9F8(x, y, ww, hh, 0, 0, 0x100, 0x100, 0x8066CCFFL, func_L39_00589890(0x30));
-    x = D_L39_00246694 * (f32)D_L39_00240300 * 16.0f;
-    y = D_L39_00246698 * (f32)D_L39_00240304 * 16.0f;
-    ww = D_L39_0024669C * (f32)D_L39_00240300 * 16.0f;
-    angle = (f32)(D_L39_0024B9C8 % 120) * -6.2831855f / 120.0f;
-    func_00397638(x, y, ww, ww, angle, 0x80, 0x80, func_L39_00589890(0x31));
+    if (d > wrap_width) mp_backdrop_scroll_second_x = mp_backdrop_scroll_x + wrap_width;
+    packet_set_gs_register(8, 5);
+    packet_set_gs_register(0x42, 0x8000000044UL);
+    packet_set_gs_register(0x47, 0x3004B);
+    draw_textured_rect_mp(mp_backdrop_scroll_x, 0.0f, display_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, texture_tex0_get(0x2D));
+    draw_textured_rect_mp(mp_backdrop_scroll_x + display_width, 0.0f, display_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, texture_tex0_get(0x2C));
+    draw_textured_rect_mp(mp_backdrop_scroll_x, half_height, display_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, texture_tex0_get(0x2F));
+    draw_textured_rect_mp(mp_backdrop_scroll_x + display_width, half_height, display_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, texture_tex0_get(0x2E));
+    draw_textured_rect_mp(mp_backdrop_scroll_second_x, 0.0f, display_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, texture_tex0_get(0x2D));
+    draw_textured_rect_mp(mp_backdrop_scroll_second_x + display_width, 0.0f, display_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, texture_tex0_get(0x2C));
+    draw_textured_rect_mp(mp_backdrop_scroll_second_x, half_height, display_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, texture_tex0_get(0x2F));
+    draw_textured_rect_mp(mp_backdrop_scroll_second_x + display_width, half_height, display_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, texture_tex0_get(0x2E));
+    screen_fill_rgba_mp(0, 0, 0, (s32)((mp_backdrop_fade * 0.5f + 0.5f) * 128.0f));
+    x = mp_backdrop_logo_x * (f32)screen_width_l39;
+    y = mp_backdrop_logo_y * (f32)screen_height_l39;
+    ww = mp_backdrop_logo_width * (f32)screen_width_l39;
+    hh = D_L39_00246690_00679630 * (f32)screen_height_l39;
+    draw_textured_rect_mp(x, y, ww, hh, 0, 0, 0x100, 0x100, 0x8066CCFFL, texture_tex0_get(0x30));
+    x = mp_backdrop_spinner_x * (f32)screen_width_l39 * 16.0f;
+    y = mp_backdrop_spinner_y * (f32)screen_height_l39 * 16.0f;
+    ww = mp_backdrop_spinner_size * (f32)screen_width_l39 * 16.0f;
+    angle = (f32)(mp_menu_frame_count % 120) * -6.2831855f / 120.0f;
+    draw_rotated_quad(x, y, ww, ww, angle, 0x80, 0x80, texture_tex0_get(0x31));
 }
 /* localdecomp:end func_L39_00679630 */
 
 /* localdecomp:start func_L39_00679AE0 */
-extern void func_L39_00594BA0(s32, s32, s32, s32, s32, f32);
-extern s32 D_L39_00246600[] __attribute__((section(".sdata")));
+extern void font_print_centered_mp(s32, s32, s32, s32, s32, f32);
+extern s32 mp_loading_caption_by_language[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_00246600, 4");
-extern s32 D_L39_00240304;
-extern u8 D_001A58C7[];
-extern s32 D_L39_002466A0;
+extern s32 screen_height_l39;
+extern u8 mp_menu_language_index[];
+extern s32 mp_match_loading_caption_alpha;
 __asm__(".extern D_L39_002466A0, 4");
-extern s32 D_L39_002466A4;
+extern s32 mp_match_loading_caption_pulse_dir;
 __asm__(".extern D_L39_002466A4, 4");
-extern f32 D_L39_002466A8;
+extern f32 mp_match_loading_caption_height_fraction;
 __asm__(".extern D_L39_002466A8, 4");
 
 /* Draws the pulsing loading caption of the match loading screen, centered on the x that the
    first argument points to. */
-void func_L39_00679AE0(s32 *center_x) {
-    s32 color = (D_L39_002466A0 << 24) | 0x66CCFF;
-    D_L39_002466A0 += D_L39_002466A4 * 2;
-    if (D_L39_002466A0 < 32) { D_L39_002466A4 = 1; } else if (D_L39_002466A0 > 128) { D_L39_002466A4 = -1; }
-    func_L39_00594BA0(*center_x, (s32)(D_L39_002466A8 * (f32)D_L39_00240304), color, D_L39_00246600[D_001A58C7[0]], -1, 1.2f);
+void draw_match_loading_caption_mp(s32 *center_x) {
+    s32 color = (mp_match_loading_caption_alpha << 24) | 0x66CCFF;
+    mp_match_loading_caption_alpha += mp_match_loading_caption_pulse_dir * 2;
+    if (mp_match_loading_caption_alpha < 32) { mp_match_loading_caption_pulse_dir = 1; } else if (mp_match_loading_caption_alpha > 128) { mp_match_loading_caption_pulse_dir = -1; }
+    font_print_centered_mp(*center_x, (s32)(mp_match_loading_caption_height_fraction * (f32)screen_height_l39), color, mp_loading_caption_by_language[mp_menu_language_index[0]], -1, 1.2f);
 }
 /* localdecomp:end func_L39_00679AE0 */
 
 /* localdecomp:start func_L39_00679B88 */
 extern void func_L39_0058B2C8(s32, s32, s32, s32, unsigned long);
-extern void func_L01_00412A98(s32, s32, s32, s32, s32, f32);
-extern f32 D_L39_002466B8;
+extern void font_draw_centered_scaled_no_shadow(s32, s32, s32, s32, s32, f32);
+extern f32 mp_preview_row_spacing;
 __asm__(".extern D_L39_002466B8, 4");
-extern f32 D_L39_002466B4;
+extern f32 mp_preview_divider_top;
 __asm__(".extern D_L39_002466B4, 4");
-extern f32 D_L39_002466BC;
+extern f32 mp_preview_left_x;
 __asm__(".extern D_L39_002466BC, 4");
-extern f32 D_L39_002466C0;
+extern f32 mp_preview_divider_width;
 __asm__(".extern D_L39_002466C0, 4");
-extern f32 D_L39_002466C4;
+extern f32 mp_preview_rule_x;
 __asm__(".extern D_L39_002466C4, 4");
-extern f32 D_L39_002466CC;
+extern f32 mp_preview_rule_bottom;
 __asm__(".extern D_L39_002466CC, 4");
-extern f32 D_L39_002466C8;
+extern f32 mp_preview_rule_top;
 __asm__(".extern D_L39_002466C8, 4");
-extern f32 D_L39_002466D4;
+extern f32 mp_preview_line_right_x;
 __asm__(".extern D_L39_002466D4, 4");
-extern f32 D_L39_002466D0;
+extern f32 mp_preview_line_left_x;
 __asm__(".extern D_L39_002466D0, 4");
-extern f32 D_L39_002466D8;
+extern f32 mp_preview_line_spacing;
 __asm__(".extern D_L39_002466D8, 4");
-extern f32 D_L39_002466DC;
+extern f32 mp_preview_heading_y;
 __asm__(".extern D_L39_002466DC, 4");
-extern s32 D_L39_00240300;
-extern s32 D_L39_00240304;
+extern s32 screen_width_l39;
+extern s32 screen_height_l39;
 
 /* Draws the lines of the match preview panel: the given number of row dividers, a vertical rule
    with four horizontal ones, and the heading. */
-void func_L39_00679B88(s32 divider_count) {
+void draw_loading_grid_mp(s32 divider_count) {
     s32 i;
     s32 j;
     s32 x;
     s32 w;
     s32 y;
     for (i = 0; i < divider_count; i++) {
-        x = (s32)(D_L39_002466BC * (f32)D_L39_00240300);
-        w = (s32)(D_L39_002466C0 * (f32)D_L39_00240300);
-        y = (s32)((D_L39_002466B4 + (f32)i * D_L39_002466B8) * (f32)D_L39_00240304);
+        x = (s32)(mp_preview_left_x * (f32)screen_width_l39);
+        w = (s32)(mp_preview_divider_width * (f32)screen_width_l39);
+        y = (s32)((mp_preview_divider_top + (f32)i * mp_preview_row_spacing) * (f32)screen_height_l39);
         func_L39_0058B2C8(y, y + 2, x, x + w, 0x332299DE);
     }
-    x = (s32)(D_L39_002466C4 * (f32)D_L39_00240300);
-    func_L39_0058B2C8((s32)(D_L39_002466C8 * (f32)D_L39_00240304), (s32)(D_L39_002466CC * (f32)D_L39_00240304), x, x + 2, 0x80808080);
-    x = (s32)(D_L39_002466D0 * (f32)D_L39_00240300);
-    w = (s32)(D_L39_002466D4 * (f32)D_L39_00240300);
+    x = (s32)(mp_preview_rule_x * (f32)screen_width_l39);
+    func_L39_0058B2C8((s32)(mp_preview_rule_top * (f32)screen_height_l39), (s32)(mp_preview_rule_bottom * (f32)screen_height_l39), x, x + 2, 0x80808080);
+    x = (s32)(mp_preview_line_left_x * (f32)screen_width_l39);
+    w = (s32)(mp_preview_line_right_x * (f32)screen_width_l39);
     for (j = 0; j < 4; j++) {
-        y = (s32)((D_L39_002466C8 + D_L39_002466D8 * (f32)j) * (f32)D_L39_00240304);
+        y = (s32)((mp_preview_rule_top + mp_preview_line_spacing * (f32)j) * (f32)screen_height_l39);
         func_L39_0058B2C8(y, y + 2, x, w, 0x80808080);
     }
-    ((void (*)(s32, s32, unsigned long, char *, s32, f32))func_L01_00412A98)((s32)(D_L39_002466C4 * (f32)D_L39_00240300), (s32)(D_L39_002466DC * (f32)D_L39_00240304), 0x8066CCFF, D_L39_00352CE0.s2C1, -1, 0.9f);
+    ((void (*)(s32, s32, unsigned long, char *, s32, f32))font_draw_centered_scaled_no_shadow)((s32)(mp_preview_rule_x * (f32)screen_width_l39), (s32)(mp_preview_heading_y * (f32)screen_height_l39), 0x8066CCFF, D_L39_00352CE0.s2C1, -1, 0.9f);
 }
 /* localdecomp:end func_L39_00679B88 */
 
@@ -761,149 +766,149 @@ typedef struct {
     s32 f180;
     s32 f184;
     s32 f188;
-} S_00679DA0;
-extern void func_00139328(u8 *);
-extern void func_0019D500(s32);
-extern s32 func_L39_005B4398(s32);
-extern u8 *D_L39_00241640;
+} MpProfileTipsSeen;
+extern void sce_cd_read_clock(u8 *);
+extern void mp_srand(s32);
+extern s32 rand_below_mp(s32);
+extern u8 *mp_match_settings_ptr;
 __asm__(".extern D_L39_00241640, 16");
-extern S_00679DA0 D_001FC6B0;
+extern MpProfileTipsSeen mp_player_profiles;
 
 /* Returns the text id of the tip to show: the one for this match mode and variant the first
    time, marking it seen in the profile, and afterwards a random one of 36 general tips. */
-s32 func_L39_00679DA0(void) {
+s32 select_loading_tip_mp(void) {
     u8 buf[8];
     u8 *settings;
-    func_00139328(buf);
-    func_0019D500((buf[1] << 24 | buf[2] << 16 | buf[3] << 8 | buf[5]) ^ *(volatile s32 *)0x10000800 /* T0_COUNT */);
-    settings = D_L39_00241640;
+    sce_cd_read_clock(buf);
+    mp_srand((buf[1] << 24 | buf[2] << 16 | buf[3] << 8 | buf[5]) ^ *(volatile s32 *)0x10000800 /* T0_COUNT */);
+    settings = mp_match_settings_ptr;
     switch (*(s32 *)(settings + 0x180)) {
     case 0:
         if (*(s8 *)(settings + 0x196) == 0) {
-            if (D_001FC6B0.f174 == 0) {
-                D_001FC6B0.f174 = 1;
+            if (mp_player_profiles.f174 == 0) {
+                mp_player_profiles.f174 = 1;
                 return 0x18DE;
             }
         } else {
-            if (D_001FC6B0.f178 == 0) {
-                D_001FC6B0.f178 = 1;
+            if (mp_player_profiles.f178 == 0) {
+                mp_player_profiles.f178 = 1;
                 return 0x18DF;
             }
         }
         break;
     case 1:
         if (*(s8 *)(settings + 0x196) == 0) {
-            if (D_001FC6B0.f17C == 0) {
-                D_001FC6B0.f17C = 1;
+            if (mp_player_profiles.f17C == 0) {
+                mp_player_profiles.f17C = 1;
                 return 0x18E0;
             }
         } else {
-            if (D_001FC6B0.f180 == 0) {
-                D_001FC6B0.f180 = 1;
+            if (mp_player_profiles.f180 == 0) {
+                mp_player_profiles.f180 = 1;
                 return 0x18E1;
             }
         }
         break;
     case 2:
         if (*(s8 *)(settings + 0x197) != 0) {
-            if (D_001FC6B0.f184 == 0) {
-                D_001FC6B0.f184 = 1;
+            if (mp_player_profiles.f184 == 0) {
+                mp_player_profiles.f184 = 1;
                 return 0x18E2;
             }
         } else {
-            if (D_001FC6B0.f188 == 0) {
-                D_001FC6B0.f188 = 1;
+            if (mp_player_profiles.f188 == 0) {
+                mp_player_profiles.f188 = 1;
                 return 0x18E3;
             }
         }
         break;
     }
-    return func_L39_005B4398(0x24) + 0x18E4;
+    return rand_below_mp(0x24) + 0x18E4;
 }
 /* localdecomp:end func_L39_00679DA0 */
 
 /* localdecomp:start func_L39_00679F08 */
-extern f32 D_L39_002466AC;
+extern f32 mp_preview_row_top;
 __asm__(".extern D_L39_002466AC, 4");
-extern f32 D_L39_002466B0;
+extern f32 mp_preview_value_offset_x;
 __asm__(".extern D_L39_002466B0, 4");
-extern f32 D_L39_002466B8;
+extern f32 mp_preview_row_spacing;
 __asm__(".extern D_L39_002466B8, 4");
-extern f32 D_L39_002466BC;
+extern f32 mp_preview_left_x;
 __asm__(".extern D_L39_002466BC, 4");
-extern f32 D_L39_002466E0;
+extern f32 mp_preview_text_scale;
 __asm__(".extern D_L39_002466E0, 4");
-extern s32 D_L39_00240300;
-extern s32 D_L39_00240304;
+extern s32 screen_width_l39;
+extern s32 screen_height_l39;
 /* Draws the rows of the match preview that are not hidden. The first four have a label and a
    right-hand value; the rest are single lines. */
-void func_L39_00679F08(void) {
-    extern void func_L01_00412BC0(unsigned long, char *, s32, f32, f32, f32);
-    extern void func_L39_00594C00(s32, s32, unsigned long, s32, s32);
-    s32 label_x = (s32)(D_L39_002466BC * (f32)D_L39_00240300);
-    s32 value_x = (s32)((D_L39_002466BC + D_L39_002466B0) * (f32)D_L39_00240300);
-    f32 top = D_L39_002466AC;
-    f32 screen_height = (f32)D_L39_00240304;
+void draw_loading_rules_mp(void) {
+    extern void font_print_scaled_no_shadow(unsigned long, char *, s32, f32, f32, f32);
+    extern void font_print_right_mp(s32, s32, unsigned long, s32, s32);
+    s32 label_x = (s32)(mp_preview_left_x * (f32)screen_width_l39);
+    s32 value_x = (s32)((mp_preview_left_x + mp_preview_value_offset_x) * (f32)screen_width_l39);
+    f32 top = mp_preview_row_top;
+    f32 display_height = (f32)screen_height_l39;
     s32 y;
     s32 i;
     i = 0;
     if (D_L39_00352CE0.pad0[0] == 0) {
-        y = (s32)((top + D_L39_002466B8 * (f32)i) * screen_height);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s2E1, -1, (f32)label_x, (f32)y, D_L39_002466E0);
-        func_L39_00594C00(value_x, y, 0x8066CCFFUL, (s32)(D_L39_00352CE0.s40 + (D_L39_00352CE0.f0C << 5)), -1);
+        y = (s32)((top + mp_preview_row_spacing * (f32)i) * display_height);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s2E1, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)(D_L39_00352CE0.s40 + (D_L39_00352CE0.f0C << 5)), -1);
     }
     i = 1;
     if (D_L39_00352CE0.pad0[1] == 0) {
-        y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s301, -1, (f32)label_x, (f32)y, D_L39_002466E0);
-        func_L39_00594C00(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s180, -1);
+        y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s301, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s180, -1);
     }
     i = 2;
     if (D_L39_00352CE0.pad0[2] == 0) {
-        y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s321, -1, (f32)label_x, (f32)y, D_L39_002466E0);
-        func_L39_00594C00(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s1C0, -1);
+        y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s321, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s1C0, -1);
     }
     i = 3;
     if (D_L39_00352CE0.pad0[3] == 0) {
-        y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s341, -1, (f32)label_x, (f32)y, D_L39_002466E0);
-        func_L39_00594C00(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s1A0, -1);
+        y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s341, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s1A0, -1);
     }
     i = 4;
     if (D_L39_00352CE0.pad0[4] == 0) {
-        y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s1E0, -1, (f32)label_x, (f32)y, D_L39_002466E0);
+        y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s1E0, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 5;
     if (D_L39_00352CE0.pad0[5] == 0) {
-        y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s200, -1, (f32)label_x, (f32)y, D_L39_002466E0);
+        y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s200, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 6;
     if (D_L39_00352CE0.pad0[6] == 0) {
-        y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s220, -1, (f32)label_x, (f32)y, D_L39_002466E0);
+        y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s220, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 7;
     if (D_L39_00352CE0.pad0[7] == 0) {
-        y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s240, -1, (f32)label_x, (f32)y, D_L39_002466E0);
+        y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s240, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 8;
     if (D_L39_00352CE0.pad0[8] == 0) {
-        y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s261, -1, (f32)label_x, (f32)y, D_L39_002466E0);
+        y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s261, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 9;
     if (D_L39_00352CE0.pad0[9] == 0) {
-        y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s281, -1, (f32)label_x, (f32)y, D_L39_002466E0);
+        y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s281, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 10;
     if (D_L39_00352CE0.pad0[10] == 0) {
-        y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s2A1, -1, (f32)label_x, (f32)y, D_L39_002466E0);
+        y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s2A1, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
 }
 /* localdecomp:end func_L39_00679F08 */

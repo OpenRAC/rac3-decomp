@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_05.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_05.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L05_0032A4D8 */
@@ -6,7 +10,7 @@ typedef struct {
     s32 n;
     u8 pad4[0xC];
     vu0_v4 pts[1];
-} Path_0032A4D8;
+} ShuttlePath;
 typedef struct {
     u8 pad0[0x90];
     s32 t90[4];
@@ -22,7 +26,7 @@ typedef struct {
     u8 pad17C[4];
     vu0_v4 v180;
     vu0_v4 v190;
-} S_0032A4D8;
+} ShuttleFlightVars;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
@@ -31,40 +35,40 @@ typedef struct {
     f32 fF0;
     f32 fF4;
     f32 fF8;
-} O_0032A4D8;
+} ShuttleMoby;
 typedef struct {
     u8 pad0[0x70];
     vu0_v4 r70;
-} T_0032A4D8;
-extern Path_0032A4D8 *D_L05_0021ED80[];
-extern u8 *D_L05_001DFC80;
+} ShuttleStopCuboid;
+extern ShuttlePath *map_path_table[];
+extern u8 *cuboids;
 __asm__(".extern D_L05_001DC8B4, 4");
-extern f32 D_L05_001DC8B4;
+extern f32 shuttle_fly_alignment_scale;
 __asm__(".extern D_L05_001DC8B8, 4");
-extern f32 D_L05_001DC8B8;
+extern f32 shuttle_fly_min_speed;
 __asm__(".extern D_L05_001DC8C0, 4");
-extern f32 D_L05_001DC8C0;
+extern f32 shuttle_fly_look_ahead_scale;
 __asm__(".extern D_L05_001DC8C4, 4");
-extern f32 D_L05_001DC8C4;
+extern f32 shuttle_fly_max_look_ahead;
 __asm__(".extern D_L05_001DC8C8, 4");
-extern f32 D_L05_001DC8C8;
+extern f32 shuttle_fly_min_look_ahead;
 extern f32 func_L01_00477ED0(s32, s32, f32, f32, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_0038CE68(void *, void *);
-extern void func_003C41A0(f32 *, void *, f32, f32, f32, f32);
-extern f32 func_L05_0032A238(S_0032A4D8 *, Path_0032A4D8 *, s32 *, f32, f32);
-extern void func_L05_0032A360(S_0032A4D8 *, Path_0032A4D8 *, s32, void *, f32);
-extern void func_L01_003ABF48(O_0032A4D8 *, S_0032A4D8 *, void *, f32 *, f32 *);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038CED8(void *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_L01_00448890(void *, f32, void *, f32, f32, f32, s32);
-extern f32 func_0038DBA0(f32, f32);
+extern void vec_set_length(void *, void *, f32);
+extern f32 vec3_dot(void *, void *);
+extern void approach_eased(f32 *, void *, f32, f32, f32, f32);
+extern f32 hover_ride_path_advance(ShuttleFlightVars *, ShuttlePath *, s32 *, f32, f32);
+extern void hover_ride_path_point(ShuttleFlightVars *, ShuttlePath *, s32, void *, f32);
+extern void rider_carrier_lean_from_motion(ShuttleMoby *, ShuttleFlightVars *, void *, f32 *, f32 *);
+extern f32 angle_add(f32, f32);
+extern f32 vec_length_xy(void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_approach(void *, f32, void *, f32, f32, f32, s32);
+extern f32 angle_between(f32, f32);
 
 /* Flies the moby one frame along its current path towards a stop, easing speed and turning and
    banking it, and matching the stop cuboid's rotation at the ends. Returns 0 once it is at the
    end of the path and level with that rotation, otherwise 1. */
-s32 func_L05_0032A4D8(O_0032A4D8 *moby, S_0032A4D8 *pvars) {
+s32 shuttle_fly_path(ShuttleMoby *moby, ShuttleFlightVars *pvars) {
     vu0_v4 segment_dir;
     vu0_v4 previous_position = moby->pos;
     vu0_v4 target_rotation;
@@ -72,8 +76,8 @@ s32 func_L05_0032A4D8(O_0032A4D8 *moby, S_0032A4D8 *pvars) {
     vu0_v4 to_ahead;
     f32 tmp;
     s32 segment;
-    Path_0032A4D8 *path = D_L05_0021ED80[pvars->i160];
-    T_0032A4D8 *stop_cuboid = (T_0032A4D8 *)(D_L05_001DFC80 + (pvars->t90[pvars->i15C] << 7));
+    ShuttlePath *path = map_path_table[pvars->i160];
+    ShuttleStopCuboid *stop_cuboid = (ShuttleStopCuboid *)(cuboids + (pvars->t90[pvars->i15C] << 7));
     f32 distance_left = func_L01_00477ED0(pvars->i160, 1, pvars->v180.w, pvars->f164, 20.0f);
     f32 path_position;
     f32 ahead_position;
@@ -100,21 +104,21 @@ s32 func_L05_0032A4D8(O_0032A4D8 *moby, S_0032A4D8 *pvars) {
             vec_sub_ba(&segment_dir, &path->pts[segment + 1], &path->pts[segment]);
         }
     }
-    func_0038CF68(&segment_dir, &segment_dir, 1.0f);
-    facing_dot = func_0038CE68(&segment_dir, moby->mC0);
+    vec_set_length(&segment_dir, &segment_dir, 1.0f);
+    facing_dot = vec3_dot(&segment_dir, moby->mC0);
     if (facing_dot <= 0.0f) {
-        speed_limit = D_L05_001DC8B8;
+        speed_limit = shuttle_fly_min_speed;
     } else {
-        facing_dot = facing_dot * D_L05_001DC8B4;
+        facing_dot = facing_dot * shuttle_fly_alignment_scale;
         if (1.0f < facing_dot) {
             facing_dot = 1.0f;
         }
-        speed_limit = D_L05_001DC8B8 + (20.0f - D_L05_001DC8B8) * facing_dot;
+        speed_limit = shuttle_fly_min_speed + (20.0f - shuttle_fly_min_speed) * facing_dot;
     }
     tmp = 0.0f;
-    func_003C41A0(&tmp, &pvars->f168, distance_left, 0.0032000002f, 0.0032000002f, speed_limit * 0.020000001f);
+    approach_eased(&tmp, &pvars->f168, distance_left, 0.0032000002f, 0.0032000002f, speed_limit * 0.020000001f);
     arrived = 0;
-    path_position = func_L05_0032A238(pvars, path, &segment, pvars->f164, pvars->f168);
+    path_position = hover_ride_path_advance(pvars, path, &segment, pvars->f164, pvars->f168);
     pvars->f164 = path_position;
     at_end = 0;
     if (segment >= path->n - 1) {
@@ -127,62 +131,62 @@ s32 func_L05_0032A4D8(O_0032A4D8 *moby, S_0032A4D8 *pvars) {
         arrived = 1;
         pvars->f164 = path_position - pvars->f168 / path->pts[segment].w;
     }
-    func_L05_0032A360(pvars, path, segment, &moby->pos, segment_fraction);
+    hover_ride_path_point(pvars, path, segment, &moby->pos, segment_fraction);
     target_rotation.x = 0.0f;
     if ((target_rotation.x < pvars->v180.w && segment == -1) || (pvars->v180.w < target_rotation.x && segment == 0)) {
-        func_L01_003ABF48(moby, pvars, &previous_position, &target_rotation.x, &target_rotation.y);
-        target_rotation.x = func_0038DAB8(target_rotation.x, stop_cuboid->r70.x);
+        rider_carrier_lean_from_motion(moby, pvars, &previous_position, &target_rotation.x, &target_rotation.y);
+        target_rotation.x = angle_add(target_rotation.x, stop_cuboid->r70.x);
         if (0.43633232f < target_rotation.y) {
             target_rotation.y = 0.43633232f;
         } else if (target_rotation.y < -0.43633232f) {
             target_rotation.y = -0.43633232f;
         }
-        target_rotation.y = func_0038DAB8(target_rotation.y, stop_cuboid->r70.y);
+        target_rotation.y = angle_add(target_rotation.y, stop_cuboid->r70.y);
         target_rotation.z = moby->fF8;
     } else if (segment >= path->n - 2) {
-        func_L01_003ABF48(moby, pvars, &previous_position, &target_rotation.x, &target_rotation.y);
+        rider_carrier_lean_from_motion(moby, pvars, &previous_position, &target_rotation.x, &target_rotation.y);
         target_rotation.x = -target_rotation.x;
         target_rotation.y = -target_rotation.y;
-        target_rotation.x = func_0038DAB8(target_rotation.x, stop_cuboid->r70.x);
+        target_rotation.x = angle_add(target_rotation.x, stop_cuboid->r70.x);
         if (0.43633232f < target_rotation.y) {
             target_rotation.y = 0.43633232f;
         } else if (target_rotation.y < -0.43633232f) {
             target_rotation.y = -0.43633232f;
         }
-        target_rotation.y = func_0038DAB8(target_rotation.y, stop_cuboid->r70.y);
+        target_rotation.y = angle_add(target_rotation.y, stop_cuboid->r70.y);
         target_rotation.z = stop_cuboid->r70.z;
     } else {
-        look_ahead = pvars->f168 * D_L05_001DC8C0;
-        if (D_L05_001DC8C4 < look_ahead) {
-            look_ahead = D_L05_001DC8C4;
-        } else if (look_ahead < D_L05_001DC8C8) {
-            look_ahead = D_L05_001DC8C8;
+        look_ahead = pvars->f168 * shuttle_fly_look_ahead_scale;
+        if (shuttle_fly_max_look_ahead < look_ahead) {
+            look_ahead = shuttle_fly_max_look_ahead;
+        } else if (look_ahead < shuttle_fly_min_look_ahead) {
+            look_ahead = shuttle_fly_min_look_ahead;
         }
-        ahead_position = func_L05_0032A238(pvars, path, &segment, pvars->f164, look_ahead);
+        ahead_position = hover_ride_path_advance(pvars, path, &segment, pvars->f164, look_ahead);
         segment = ahead_position;
-        func_L05_0032A360(pvars, path, segment, &ahead_point, ahead_position - segment);
+        hover_ride_path_point(pvars, path, segment, &ahead_point, ahead_position - segment);
         vec_sub_ab(&to_ahead, &ahead_point, &moby->pos);
-        target_rotation.y = -func_0038D160(func_0038CED8(&to_ahead), to_ahead.z);
+        target_rotation.y = -fast_atan2(vec_length_xy(&to_ahead), to_ahead.z);
         if (0.43633232f < target_rotation.y) {
             target_rotation.y = 0.43633232f;
         } else if (target_rotation.y < -0.43633232f) {
             target_rotation.y = -0.43633232f;
         }
-        target_rotation.z = func_0038D160(to_ahead.x, to_ahead.y);
+        target_rotation.z = fast_atan2(to_ahead.x, to_ahead.y);
     }
-    func_L01_00448890(&moby->fF4, target_rotation.y, &pvars->f174, 0.00069813174f, 0.00069813174f, 0.10471976f, 0);
-    func_L01_00448890(&moby->fF8, target_rotation.z, &pvars->f178, 0.0010471976f, 0.0010471976f, 0.10471976f, 0);
-    target_rotation.x = func_0038DAB8(target_rotation.x, pvars->f178 * pvars->f168 * -50.0f);
+    angle_approach(&moby->fF4, target_rotation.y, &pvars->f174, 0.00069813174f, 0.00069813174f, 0.10471976f, 0);
+    angle_approach(&moby->fF8, target_rotation.z, &pvars->f178, 0.0010471976f, 0.0010471976f, 0.10471976f, 0);
+    target_rotation.x = angle_add(target_rotation.x, pvars->f178 * pvars->f168 * -50.0f);
     if (0.43633232f < target_rotation.x) {
         target_rotation.x = 0.43633232f;
     } else if (target_rotation.x < -0.43633232f) {
         target_rotation.x = -0.43633232f;
     }
-    func_L01_00448890(&moby->fF0, target_rotation.x, &pvars->f170, 0.00069813174f, 0.00069813174f, 0.10471976f, 0);
+    angle_approach(&moby->fF0, target_rotation.x, &pvars->f170, 0.00069813174f, 0.00069813174f, 0.10471976f, 0);
     target_rotation = stop_cuboid->r70;
-    if (0.01f < __builtin_fabsf(func_0038DBA0(moby->fF0, target_rotation.x))
-        || 0.01f < __builtin_fabsf(func_0038DBA0(moby->fF4, target_rotation.y))
-        || 0.01f < __builtin_fabsf(func_0038DBA0(moby->fF8, target_rotation.z))) {
+    if (0.01f < __builtin_fabsf(angle_between(moby->fF0, target_rotation.x))
+        || 0.01f < __builtin_fabsf(angle_between(moby->fF4, target_rotation.y))
+        || 0.01f < __builtin_fabsf(angle_between(moby->fF8, target_rotation.z))) {
         arrived = 0;
     }
     return arrived ^ 1;
@@ -215,22 +219,22 @@ typedef struct {
     s32 f15C;
     u8 p160[0x16C - 0x160];
     s32 f16C;
-} S_0032AB50;
-extern u8 *D_L05_001DFC80;
-extern void func_L01_00477BC0(s32, s32);
-extern void func_L05_00328E98(void *obj, Vec4_0032AB50 a, Vec4_0032AB50 b);
-extern void func_L05_00328EC0(void *obj, void *target, Vec4_0032AB50 a, Vec4_0032AB50 b);
-extern f32 func_003824E0(f32, f32);
-extern void func_L05_00328F00(u8 *, S_0032AB50 *);
-extern void func_L05_00329618(u8 *, S_0032AB50 *);
-extern void func_L05_003298C0(u8 *, S_0032AB50 *);
-extern s32 func_L05_00329DA8(u8 *, S_0032AB50 *);
-extern void func_L01_004450F0(void *, s32, s32);
+} ShuttleSetupVars;
+extern u8 *cuboids;
+extern void spline_measure_segments(s32, s32);
+extern void hover_ride_set_rest_pose(void *obj, Vec4_0032AB50 a, Vec4_0032AB50 b);
+extern void hover_ride_set_pose(void *obj, void *target, Vec4_0032AB50 a, Vec4_0032AB50 b);
+extern f32 rand_range(f32, f32);
+extern void hover_ride_activate(u8 *, ShuttleSetupVars *);
+extern void hover_ride_lights_spawn(u8 *, ShuttleSetupVars *);
+extern void hover_ride_unlock_stops(u8 *, ShuttleSetupVars *);
+extern s32 hover_ride_choose_stop(u8 *, ShuttleSetupVars *);
+extern void moby_set_state(void *, s32, s32);
 
 /* Sets up the moby on its first frame: prepares the lengths of its stops' paths, randomizes
    three phases and, if pvars +0x70 says it is unlocked, places it at a chosen stop's cuboid
    (state 2); otherwise it enters state 1 with no collision. */
-void func_L05_0032AB50(u8 *moby, S_0032AB50 *pvars) {
+void shuttle_init(u8 *moby, ShuttleSetupVars *pvars) {
     s32 i;
     s32 k;
     s32 j;
@@ -241,15 +245,15 @@ void func_L05_0032AB50(u8 *moby, S_0032AB50 *pvars) {
 
     for (i = 0; i < 4; i++) {
         if (pvars->t90[i] != -1) {
-            func_L01_00477BC0(pvars->tA0[i], 0);
+            spline_measure_segments(pvars->tA0[i], 0);
             if (pvars->tB0[i] != -1) {
-                func_L01_00477BC0(pvars->tB0[i], 0);
+                spline_measure_segments(pvars->tB0[i], 0);
             }
         }
     }
     for (k = 0; k < 4; k++) {
         if (pvars->tE0[k] != -1) {
-            func_L01_00477BC0(pvars->tF0[k], 0);
+            spline_measure_segments(pvars->tF0[k], 0);
         }
     }
     *(u16 *)(moby + 0x32) = 0x80;
@@ -259,30 +263,30 @@ void func_L05_0032AB50(u8 *moby, S_0032AB50 *pvars) {
     pvars->f8C = 0;
     position = *(Vec4_0032AB50 *)(moby + 0x10);
     rotation = *(Vec4_0032AB50 *)(moby + 0xF0);
-    func_L05_00328E98(pvars, position, rotation);
-    pvars->f150 = func_003824E0(-0.2f, 0.2f);
-    pvars->f154 = func_003824E0(0.0f, 3.1415927f);
-    pvars->f158 = func_003824E0(0.0f, 3.1415927f);
+    hover_ride_set_rest_pose(pvars, position, rotation);
+    pvars->f150 = rand_range(-0.2f, 0.2f);
+    pvars->f154 = rand_range(0.0f, 3.1415927f);
+    pvars->f158 = rand_range(0.0f, 3.1415927f);
     pvars->f88 = 0;
     for (j = 7; j >= 0; j--) {
         pvars->t130[j] = 0;
     }
     if (pvars->f70 == 0) {
-        func_L05_00328F00(moby, pvars);
+        hover_ride_activate(moby, pvars);
     }
-    func_L05_00329618(moby, pvars);
-    func_L05_003298C0(moby, pvars);
+    hover_ride_lights_spawn(moby, pvars);
+    hover_ride_unlock_stops(moby, pvars);
     if (pvars->f70 != 0) {
-        func_L01_004450F0(moby, 2, -1);
-        stop = func_L05_00329DA8(moby, pvars);
+        moby_set_state(moby, 2, -1);
+        stop = hover_ride_choose_stop(moby, pvars);
         pvars->f15C = stop;
-        stop_cuboid = D_L05_001DFC80 + (pvars->t90[stop] << 7);
+        stop_cuboid = cuboids + (pvars->t90[stop] << 7);
         position = *(Vec4_0032AB50 *)(stop_cuboid + 0x30);
         rotation = *(Vec4_0032AB50 *)(stop_cuboid + 0x70);
-        func_L05_00328EC0(moby, pvars, position, rotation);
+        hover_ride_set_pose(moby, pvars, position, rotation);
     } else {
         pvars->f15C = -1;
-        func_L01_004450F0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         *(u16 *)(moby + 0x34) |= 1;
         *(s32 *)(moby + 0x98) = 0;
     }

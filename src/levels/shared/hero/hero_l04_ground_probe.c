@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/hero/hero_l04_ground_probe.h"
 
 /* localdecomp:start func_L04_004FE9E0 */
 #include "vu0.h"
@@ -10,7 +14,7 @@ typedef struct {
     vu0_v4 pos;        /* 0x20 */
     u8 pad30[0x10];
     vu0_v4 normal;     /* 0x40 */
-} S_4FE9E0_004FE9E0;
+} MarcadiaGroundProbeHit;
 
 typedef struct {
     u8 pad0[0x80];
@@ -30,7 +34,7 @@ typedef struct {
     f32 f328[2];             /* 0x328 */
     f32 f330[2];             /* 0x330 */
     f32 f338;                /* 0x338 */
-    f32 height_above_ground; /* 0x33C */
+    f32 ground_clearance; /* 0x33C */
     f32 ground_slope;        /* 0x340 */
     f32 f344;                /* 0x344 */
     f32 f348;                /* 0x348 */
@@ -60,39 +64,39 @@ typedef struct {
     s32 i25CC;         /* 0x25CC */
     u8 pad25D0[0x24];
     u8 b25F4;          /* 0x25F4 */
-} H_4FE9E0_004FE9E0;
+} MarcadiaGroundProbeHero;
 
-extern H_4FE9E0_004FE9E0 D_001A4BE0;
-extern S_4FE9E0_004FE9E0 D_L04_001E9580_004FE9E0;
-extern s32 D_001D545C;
-extern s32 D_L04_001D673C_004FE9E0;
+extern MarcadiaGroundProbeHero hero;
+extern MarcadiaGroundProbeHit coll_hit_result;
+extern s32 level_current;
+extern s32 level_custom_gravity;
 
-extern s32 func_L01_004E9308_004FE9E0(void);
-extern void func_L01_004EF6F0_004FE9E0(vu0_v4 *out, vu0_v4 *low, s32 mode, f32 height, f32 depth);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern s32 func_L01_003FE908_004FE9E0(void);
-extern s32 func_003D5630(void);
-extern f32 func_003C3EC8(void *, void *);
-extern s32 func_003C4B50(void *);
-extern u8 *func_00382348(void *);
-extern u8 *func_003C4D58(u8 *);
-extern f32 func_L01_00451580_004FE9E0(void *);
-extern f32 func_0038CF00(void *, void *);
+extern s32 hero_hand_blocks_firing(void);
+extern void hero_vertical_probe_points(vu0_v4 *out, vu0_v4 *low, s32 mode, f32 height, f32 depth);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern s32 coll_hit_footstep_set(void);
+extern s32 collision_hit_material(void);
+extern f32 surface_height_at(void *, void *);
+extern s32 moby_is_class_500_to_540(void *);
+extern u8 *moby_damage_record(void *);
+extern u8 *moby_moving_collision(u8 *);
+extern f32 gravity_height_at(void *);
+extern f32 vec_distance(void *, void *);
 extern void func_0012FE98(void *, void *);
-extern f32 func_L01_00511848_004FE9E0(void *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038CE68(void *, void *);
-extern s32 func_L01_00500240_004FE9E0(s32, s32);
-extern f32 func_003C4138(f32 *, f32, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_004F40A8_004FE9E0(void *, void *);
-extern void func_L01_00511038_004FE9E0(void *target, f32 magnitude, f32 angle, s32 add_position, f32 height);
+extern f32 hero_frame_angle_from_up(void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 vec3_dot(void *, void *);
+extern s32 hero_was_in_state_within(s32, s32);
+extern f32 approach_float(f32 *, f32, f32);
+extern void vec_scale(void *, void *, f32);
+extern void vec_set_length(void *, void *, f32);
+extern void hero_local_tilt_angles(void *, void *);
+extern void hero_point_in_front(void *target, f32 magnitude, f32 angle, s32 add_position, f32 height);
 
 /* Probes the ground under the hero each frame: records the floor material, height above ground,
    normal, slope, water height and ground moby, updates the down direction, and probes both sides
    for foot tilt. */
-void func_L04_004FE9E0(void) {
+void hero_l04_ground_probe(void) {
     vu0_v4 line_end;
     vu0_v4 line_start;
     vu0_v4 delta;
@@ -106,185 +110,185 @@ void func_L04_004FE9E0(void) {
     s32 i;
     u8 *p;
 
-    D_001A4BE0.h36E++;
-    qzero(&D_001A4BE0.v2F0);
-    D_001A4BE0.h36C++;
-    D_001A4BE0.v2C0.z = 1.0f;
-    D_001A4BE0.height_above_ground = 32.0f;
-    D_001A4BE0.v2C0.x = 0.0f;
-    D_001A4BE0.v2C0.y = 0.0f;
-    D_001A4BE0.ground_slope = 0.0f;
-    D_001A4BE0.f338 = 0.0f;
-    D_001A4BE0.h36A = 0;
-    D_001A4BE0.ground_moby = 0;
-    if (D_001A4BE0.i358 != 0) {
-        D_001A4BE0.i358++;
+    hero.h36E++;
+    qzero(&hero.v2F0);
+    hero.h36C++;
+    hero.v2C0.z = 1.0f;
+    hero.ground_clearance = 32.0f;
+    hero.v2C0.x = 0.0f;
+    hero.v2C0.y = 0.0f;
+    hero.ground_slope = 0.0f;
+    hero.f338 = 0.0f;
+    hero.h36A = 0;
+    hero.ground_moby = 0;
+    if (hero.i358 != 0) {
+        hero.i358++;
     }
-    depth = D_001A4BE0.f284 * 2.2f;
-    if (D_001A4BE0.i25CC == 2) {
-        depth = D_001A4BE0.f284 * 2.9f;
+    depth = hero.f284 * 2.2f;
+    if (hero.i25CC == 2) {
+        depth = hero.f284 * 2.9f;
     }
-    if (func_L01_004E9308_004FE9E0()) {
+    if (hero_hand_blocks_firing()) {
         depth = 0.0f;
     }
-    func_L01_004EF6F0_004FE9E0(&line_start, &line_end, 1, depth, -48.0f);
-    if (func_003D3CB0(&line_start, &line_end, 2, D_001A4BE0.p25C0, 0)) {
-        D_001A4BE0.b147F = func_L01_003FE908_004FE9E0();
-        if (D_L04_001E9580_004FE9E0.moby != 0) {
-            D_001A4BE0.b147F = 0;
-            if (D_001D545C == 2) {
-                if (*(s16 *)(D_L04_001E9580_004FE9E0.moby + 0xAA) == 0x18C6) D_001A4BE0.b147F = 2;
-                if (*(s16 *)(D_L04_001E9580_004FE9E0.moby + 0xAA) == 0x18AF) D_001A4BE0.b147F = 2;
+    hero_vertical_probe_points(&line_start, &line_end, 1, depth, -48.0f);
+    if (coll_line(&line_start, &line_end, 2, hero.p25C0, 0)) {
+        hero.b147F = coll_hit_footstep_set();
+        if (coll_hit_result.moby != 0) {
+            hero.b147F = 0;
+            if (level_current == 2) {
+                if (*(s16 *)(coll_hit_result.moby + 0xAA) == 0x18C6) hero.b147F = 2;
+                if (*(s16 *)(coll_hit_result.moby + 0xAA) == 0x18AF) hero.b147F = 2;
             }
-            if (D_001D545C == 5) {
-                if (*(s16 *)(D_L04_001E9580_004FE9E0.moby + 0xAA) == 0x1607) D_001A4BE0.b147F = 2;
-                if (*(s16 *)(D_L04_001E9580_004FE9E0.moby + 0xAA) == 0x1681) D_001A4BE0.b147F = 2;
-                if (*(s16 *)(D_L04_001E9580_004FE9E0.moby + 0xAA) == 0x15F7) D_001A4BE0.b147F = 2;
-                if (*(s16 *)(D_L04_001E9580_004FE9E0.moby + 0xAA) == 0x16BB) D_001A4BE0.b147F = 3;
+            if (level_current == 5) {
+                if (*(s16 *)(coll_hit_result.moby + 0xAA) == 0x1607) hero.b147F = 2;
+                if (*(s16 *)(coll_hit_result.moby + 0xAA) == 0x1681) hero.b147F = 2;
+                if (*(s16 *)(coll_hit_result.moby + 0xAA) == 0x15F7) hero.b147F = 2;
+                if (*(s16 *)(coll_hit_result.moby + 0xAA) == 0x16BB) hero.b147F = 3;
             }
-            if (D_001D545C == 8) {
-                if (*(s16 *)(D_L04_001E9580_004FE9E0.moby + 0xAA) == 0x1A44) D_001A4BE0.b147F = 2;
+            if (level_current == 8) {
+                if (*(s16 *)(coll_hit_result.moby + 0xAA) == 0x1A44) hero.b147F = 2;
             }
-            if (D_001D545C == 10) {
-                if (*(s16 *)(D_L04_001E9580_004FE9E0.moby + 0xAA) == 0x1645) D_001A4BE0.b147F = 3;
-                if (*(s16 *)(D_L04_001E9580_004FE9E0.moby + 0xAA) == 0x162E) D_001A4BE0.b147F = 1;
+            if (level_current == 10) {
+                if (*(s16 *)(coll_hit_result.moby + 0xAA) == 0x1645) hero.b147F = 3;
+                if (*(s16 *)(coll_hit_result.moby + 0xAA) == 0x162E) hero.b147F = 1;
             }
-            if (D_001D545C == 21) {
-                if (*(s16 *)(D_L04_001E9580_004FE9E0.moby + 0xAA) == 0x1BA9) D_001A4BE0.b147F = 3;
+            if (level_current == 21) {
+                if (*(s16 *)(coll_hit_result.moby + 0xAA) == 0x1BA9) hero.b147F = 3;
             }
         }
-        D_001A4BE0.h1470 = func_003D5630();
-        if (D_001A4BE0.h1470 == 0) {
-            D_001A4BE0.water_height = func_003C3EC8(&D_L04_001E9580_004FE9E0.pos, &D_001A4BE0.v2D0);
-            if (D_001A4BE0.v80.z < D_001A4BE0.water_height && D_001A4BE0.i358 <= 0) {
-                D_001A4BE0.i358 = 1;
+        hero.h1470 = collision_hit_material();
+        if (hero.h1470 == 0) {
+            hero.water_height = surface_height_at(&coll_hit_result.pos, &hero.v2D0);
+            if (hero.v80.z < hero.water_height && hero.i358 <= 0) {
+                hero.i358 = 1;
             }
-            if (!func_003D3CB0(&line_start, &line_end, 0x24, D_001A4BE0.p25C0, 0)) goto end;
-            D_001A4BE0.b147F = func_L01_003FE908_004FE9E0();
+            if (!coll_line(&line_start, &line_end, 0x24, hero.p25C0, 0)) goto end;
+            hero.b147F = coll_hit_footstep_set();
         }
-        if (D_001A4BE0.h1470 == 3) {
-            D_001A4BE0.f354 = D_L04_001E9580_004FE9E0.pos.z;
-            line_start.z = D_L04_001E9580_004FE9E0.pos.z - 0.01f;
-            if (!func_003D3CB0(&line_start, &line_end, 4, D_001A4BE0.p25C0, 0)) goto end;
+        if (hero.h1470 == 3) {
+            hero.f354 = coll_hit_result.pos.z;
+            line_start.z = coll_hit_result.pos.z - 0.01f;
+            if (!coll_line(&line_start, &line_end, 4, hero.p25C0, 0)) goto end;
         }
-        if (D_001A4BE0.h1470 == 11) {
-            D_001A4BE0.f354 = D_L04_001E9580_004FE9E0.pos.z;
+        if (hero.h1470 == 11) {
+            hero.f354 = coll_hit_result.pos.z;
         } else {
-            if (D_L04_001E9580_004FE9E0.moby != 0) {
-                if (func_003C4B50(D_L04_001E9580_004FE9E0.moby)) D_001A4BE0.h36A = 1;
-                p = func_00382348(D_L04_001E9580_004FE9E0.moby);
-                if (p != 0 && (*(u16 *)(p + 0x1E) & 8)) D_001A4BE0.h36A = 1;
-                p = func_003C4D58(D_L04_001E9580_004FE9E0.moby);
-                if (p != 0 && (*(s32 *)(p + 0x3C) & 8)) D_001A4BE0.h36A = 1;
+            if (coll_hit_result.moby != 0) {
+                if (moby_is_class_500_to_540(coll_hit_result.moby)) hero.h36A = 1;
+                p = moby_damage_record(coll_hit_result.moby);
+                if (p != 0 && (*(u16 *)(p + 0x1E) & 8)) hero.h36A = 1;
+                p = moby_moving_collision(coll_hit_result.moby);
+                if (p != 0 && (*(s32 *)(p + 0x3C) & 8)) hero.h36A = 1;
             }
-            if (D_L04_001E9580_004FE9E0.count > 0) {
-                *(vu0_q *)&D_001A4BE0.v2F0 = *(vu0_q *)&D_L04_001E9580_004FE9E0.pos;
-                D_001A4BE0.f338 = D_L04_001E9580_004FE9E0.pos.z;
-                if (D_L04_001D673C_004FE9E0) {
-                    D_001A4BE0.f338 = func_L01_00451580_004FE9E0(&D_L04_001E9580_004FE9E0.pos);
+            if (coll_hit_result.count > 0) {
+                *(vu0_q *)&hero.v2F0 = *(vu0_q *)&coll_hit_result.pos;
+                hero.f338 = coll_hit_result.pos.z;
+                if (level_custom_gravity) {
+                    hero.f338 = gravity_height_at(&coll_hit_result.pos);
                 }
-                D_001A4BE0.height_above_ground = func_0038CF00(&D_001A4BE0.v80, &D_001A4BE0.v2F0);
-                D_001A4BE0.ground_moby = D_L04_001E9580_004FE9E0.moby;
-                func_0012FE98(&D_001A4BE0.v2C0, &D_L04_001E9580_004FE9E0.normal);
-                D_001A4BE0.ground_slope = func_L01_00511848_004FE9E0(&D_L04_001E9580_004FE9E0.normal);
-                D_001A4BE0.f34C = func_0038D160(D_L04_001E9580_004FE9E0.normal.x, D_L04_001E9580_004FE9E0.normal.y);
-                vec_sub_ba(&delta, &D_001A4BE0.v2F0, &D_001A4BE0.v80);
-                if (0.0f < func_0038CE68(&delta, &D_001A4BE0.v2C0)) {
-                    D_001A4BE0.height_above_ground = -D_001A4BE0.height_above_ground;
+                hero.ground_clearance = vec_distance(&hero.v80, &hero.v2F0);
+                hero.ground_moby = coll_hit_result.moby;
+                func_0012FE98(&hero.v2C0, &coll_hit_result.normal);
+                hero.ground_slope = hero_frame_angle_from_up(&coll_hit_result.normal);
+                hero.f34C = fast_atan2(coll_hit_result.normal.x, coll_hit_result.normal.y);
+                vec_sub_ba(&delta, &hero.v2F0, &hero.v80);
+                if (0.0f < vec3_dot(&delta, &hero.v2C0)) {
+                    hero.ground_clearance = -hero.ground_clearance;
                 }
-                if (D_001A4BE0.height_above_ground < 0.02f) {
-                    D_001A4BE0.h36C = 0;
-                    if (D_001A4BE0.ground_slope <= 0.87266463f || D_001A4BE0.b25F4 != 0) {
-                        D_001A4BE0.h36E = 0;
-                        D_001A4BE0.pBF0 = D_L04_001E9580_004FE9E0.moby;
+                if (hero.ground_clearance < 0.02f) {
+                    hero.h36C = 0;
+                    if (hero.ground_slope <= 0.87266463f || hero.b25F4 != 0) {
+                        hero.h36E = 0;
+                        hero.pBF0 = coll_hit_result.moby;
                     }
                 }
             }
         }
     }
 end:
-    if (D_001A4BE0.v80.z > D_001A4BE0.water_height) {
-        D_001A4BE0.i358 = 0;
+    if (hero.v80.z > hero.water_height) {
+        hero.i358 = 0;
     }
-    if (D_001A4BE0.h36E != 0) {
-        D_001A4BE0.ground_frames = 0;
+    if (hero.h36E != 0) {
+        hero.ground_frames = 0;
     } else {
-        D_001A4BE0.ground_frames++;
-        D_001A4BE0.v300 = D_001A4BE0.v2F0;
-        if (func_L01_00500240_004FE9E0(0x38, 0x64) == 0) {
-            D_001A4BE0.i1B70 = 0;
+        hero.ground_frames++;
+        hero.v300 = hero.v2F0;
+        if (hero_was_in_state_within(0x38, 0x64) == 0) {
+            hero.i1B70 = 0;
         }
     }
-    qzero(&D_001A4BE0.v2E0);
-    switch (D_001A4BE0.b25F4) {
+    qzero(&hero.v2E0);
+    switch (hero.b25F4) {
     case 0:
-        D_001A4BE0.v2E0.z = -1.0f;
+        hero.v2E0.z = -1.0f;
         break;
     case 1:
-        if (D_001A4BE0.v310.w != 0.0f) {
-            func_003C4138(&D_001A4BE0.v310.w, 0.0f, 1.0f);
-            *(vu0_q *)&D_001A4BE0.v2E0 = *(vu0_q *)&D_001A4BE0.v310;
-            func_0038CE20(&D_001A4BE0.v2C0, &D_001A4BE0.v2E0, -1.0f);
+        if (hero.v310.w != 0.0f) {
+            approach_float(&hero.v310.w, 0.0f, 1.0f);
+            *(vu0_q *)&hero.v2E0 = *(vu0_q *)&hero.v310;
+            vec_scale(&hero.v2C0, &hero.v2E0, -1.0f);
         } else {
-            *(vu0_q *)&D_001A4BE0.v2E0 = *(vu0_q *)&D_001A4BE0.v2C0;
-            func_0038CE20(&D_001A4BE0.v2E0, &D_001A4BE0.v2E0, -1.0f);
+            *(vu0_q *)&hero.v2E0 = *(vu0_q *)&hero.v2C0;
+            vec_scale(&hero.v2E0, &hero.v2E0, -1.0f);
         }
         break;
     case 2:
         scale = -1.0f;
-        if (0.0f < D_001A4BE0.vB0.w) {
+        if (0.0f < hero.vB0.w) {
             scale = 1.0f;
         }
-        vec_sub_ab(&D_001A4BE0.v2E0, &D_001A4BE0.vB0, &D_001A4BE0.v80);
-        func_0038CF68(&D_001A4BE0.v2E0, &D_001A4BE0.v2E0, scale);
+        vec_sub_ab(&hero.v2E0, &hero.vB0, &hero.v80);
+        vec_set_length(&hero.v2E0, &hero.v2E0, scale);
         break;
     }
-    D_001A4BE0.f344 = 0.0f;
-    D_001A4BE0.f348 = 0.0f;
-    D_001A4BE0.f330[0] = 0.0f;
-    D_001A4BE0.f330[1] = 0.0f;
-    D_001A4BE0.f328[0] = 0.0f;
-    D_001A4BE0.f328[1] = 0.0f;
-    D_001A4BE0.f320[0] = 0.0f;
-    D_001A4BE0.f320[1] = 0.0f;
-    if (D_001A4BE0.height_above_ground < 0.25f) {
-        state_type = D_001A4BE0.i25CC;
-        if (state_type == 0 || state_type == 12 || state_type == 9 || state_type == 7 || (state_type == 4 && D_001A4BE0.b46C != 0) || state_type == 1) {
-            func_L01_004F40A8_004FE9E0(&D_001A4BE0.v2C0, &delta);
+    hero.f344 = 0.0f;
+    hero.f348 = 0.0f;
+    hero.f330[0] = 0.0f;
+    hero.f330[1] = 0.0f;
+    hero.f328[0] = 0.0f;
+    hero.f328[1] = 0.0f;
+    hero.f320[0] = 0.0f;
+    hero.f320[1] = 0.0f;
+    if (hero.ground_clearance < 0.25f) {
+        state_type = hero.i25CC;
+        if (state_type == 0 || state_type == 12 || state_type == 9 || state_type == 7 || (state_type == 4 && hero.b46C != 0) || state_type == 1) {
+            hero_local_tilt_angles(&hero.v2C0, &delta);
             if (-0.7853982f < delta.y && delta.y < 0.7853982f) {
-                D_001A4BE0.f344 = delta.y;
+                hero.f344 = delta.y;
             }
             if (-0.7853982f < delta.x && delta.x < 0.7853982f) {
-                D_001A4BE0.f348 = delta.x;
+                hero.f348 = delta.x;
             }
             for (i = 0; i < 2; i++) {
                 depth = 1.5707964f;
                 if (i == 1) {
                     depth = -depth;
                 }
-                func_L01_00511038_004FE9E0(&side_start, 0.2f, depth, 1, 0.45f);
-                func_L01_00511038_004FE9E0(&side_end, 0.2f, depth, 1, -0.45f);
-                if (func_003D3CB0(&side_start, &side_end, 0x22, D_001A4BE0.p25C0, 0)) {
-                    if (D_L04_001D673C_004FE9E0) {
-                        D_001A4BE0.f320[i] = func_L01_00451580_004FE9E0(&D_L04_001E9580_004FE9E0.pos) - func_L01_00451580_004FE9E0(&D_001A4BE0.v2F0);
+                hero_point_in_front(&side_start, 0.2f, depth, 1, 0.45f);
+                hero_point_in_front(&side_end, 0.2f, depth, 1, -0.45f);
+                if (coll_line(&side_start, &side_end, 0x22, hero.p25C0, 0)) {
+                    if (level_custom_gravity) {
+                        hero.f320[i] = gravity_height_at(&coll_hit_result.pos) - gravity_height_at(&hero.v2F0);
                     } else {
-                        D_001A4BE0.f320[i] = D_L04_001E9580_004FE9E0.pos.z - D_001A4BE0.f338;
+                        hero.f320[i] = coll_hit_result.pos.z - hero.f338;
                     }
-                    if (0.4f < fabs_asm(D_001A4BE0.f320[i])) {
-                        D_001A4BE0.f320[i] = 0.0f;
+                    if (0.4f < fabs_asm(hero.f320[i])) {
+                        hero.f320[i] = 0.0f;
                     }
-                    func_0012FE98(&side_normal, &D_L04_001E9580_004FE9E0.normal);
-                    func_L01_004F40A8_004FE9E0(&side_normal, &side_tilt);
+                    func_0012FE98(&side_normal, &coll_hit_result.normal);
+                    hero_local_tilt_angles(&side_normal, &side_tilt);
                     if (-0.7853982f < side_tilt.y && side_tilt.y < 0.7853982f) {
-                        D_001A4BE0.f328[i] = side_tilt.y;
+                        hero.f328[i] = side_tilt.y;
                     }
                     if (-0.7853982f < side_tilt.x && side_tilt.x < 0.7853982f) {
-                        D_001A4BE0.f330[i] = side_tilt.x;
+                        hero.f330[i] = side_tilt.x;
                     }
                 } else {
-                    D_001A4BE0.f320[i] = 0.0f;
-                    D_001A4BE0.f328[i] = D_001A4BE0.f344;
-                    D_001A4BE0.f330[i] = D_001A4BE0.f348;
+                    hero.f320[i] = 0.0f;
+                    hero.f328[i] = hero.f344;
+                    hero.f330[i] = hero.f348;
                 }
             }
         }

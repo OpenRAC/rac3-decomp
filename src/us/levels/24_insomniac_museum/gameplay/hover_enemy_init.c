@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
 
 /* NTSC-U counterpart of func_L24_00359E30 (src/levels/24_insomniac_museum/L24_00359248.c) */
 #include "vu0.h"
-extern void func_L24_00359A28(void *);
+extern void hover_enemy_try_change_mode(void *);
 
 /* localdecomp:start func_L24_00358D68 */
 typedef int u128_00359E30 __attribute__((mode(TI)));
@@ -70,13 +71,13 @@ typedef struct {
     f32 x204;
     u8 pad208[0xC];
     f32 x214;
-} S_00359E30;
-extern void func_L24_00359A28(void *);
-extern void func_L24_00359228(u8 *);
+} HoverEnemyPvars;
+extern void hover_enemy_try_change_mode(void *);
+extern void hover_enemy_stagger_group(u8 *);
 
-void func_L24_00358D68(void *arg) {
+void hover_enemy_init(void *arg) {
     u8 *a0 = arg;
-    S_00359E30 *p = *(S_00359E30 **)(a0 + 0x68);
+    HoverEnemyPvars *p = *(HoverEnemyPvars **)(a0 + 0x68);
     f32 f6;
     p->xB8 = 4;
     p->x86 = 7;
@@ -118,7 +119,7 @@ void func_L24_00358D68(void *arg) {
     p->x198 = 1;
     p->x1BC = 0;
     p->x194 = 0;
-    func_L24_00359A28(a0);
-    func_L24_00359228(a0);
+    hover_enemy_try_change_mode(a0);
+    hover_enemy_stagger_group(a0);
 }
 /* localdecomp:end func_L24_00358D68 */

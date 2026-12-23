@@ -1,3 +1,4 @@
+#include "names/boot_elf.h"
 /* boot_elf: libgcc, dp-bit.o: fp-bit.c built for double (the linker dead-
    stripped __negdf2), then linker fill (func_0012977C). From GCC 2.95.2's
    gcc/config/fp-bit.c, built the way Sony's prebuilt libgcc.a was: with
@@ -757,7 +758,7 @@ int __fpcmp_parts (fp_number_type * a, fp_number_type *b);
  */
 
 /* __fpcmp_parts (__fpcmp_parts_d) */
-int func_001293A0 (fp_number_type * a, fp_number_type * b)
+int __fpcmp_parts_d (fp_number_type * a, fp_number_type * b)
 {
 #if 0
   /* either nan -> unordered. Must be checked outside of this routine. */
@@ -948,7 +949,7 @@ USItype func_00129658 (FLO_type arg_a)
 
 /* localdecomp:start func_001296F8 */
 /* __make_dp */
-DFtype func_001296F8 (fp_class_type class, unsigned int sign, int exp, UDItype frac)
+DFtype libgcc_pack_double (fp_class_type class, unsigned int sign, int exp, UDItype frac)
 {
   fp_number_type in;
 

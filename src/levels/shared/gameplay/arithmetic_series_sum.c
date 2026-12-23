@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -32,7 +33,7 @@ typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Vec4_003F1538;
 
 /* localdecomp:start func_L40_003F2158 */
 /* arithmetic_series_sum: sum of count terms of an arithmetic series: count * first + (count-1) * count * step / 2. */
-float func_L40_003F2158(int count, float first, float step)
+float arithmetic_series_sum(int count, float first, float step)
 {
     return (float)count * first + (float)((count - 1) * count) * step * 0.5f;
 }
@@ -40,7 +41,7 @@ float func_L40_003F2158(int count, float first, float step)
 
 /* localdecomp:start func_L40_003F2198 */
 /* arithmetic_series_step: the step that makes a count-term series fall by total over its terms: -total / (count - 1). */
-f32 func_L40_003F2198(s32 count, f32 total) {
+f32 arithmetic_series_step(s32 count, f32 total) {
     return -total / (f32) (count - 1);
 }
 /* localdecomp:end func_L40_003F2198 */

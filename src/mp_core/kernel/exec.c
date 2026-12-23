@@ -38,9 +38,9 @@ ASM_FUNC("asm/mp_core/handwritten", func_0012C8B0);
 typedef struct {
     s32 number;
     s32 handler;
-} ExecEntry_124488;
+} ExecSupportEntry;
 
-extern ExecEntry_124488 mp_exec_entries[8];
+extern ExecSupportEntry mp_exec_entries[8];
 extern s32 mp_exec_arguments;
 extern u8 mp_exec_support_block[];
 extern s32 func_0012C8A0(s32);

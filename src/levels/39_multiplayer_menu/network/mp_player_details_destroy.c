@@ -1,16 +1,19 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006B41E8 */
-extern u8 D_L39_0047E438[];
-extern void func_L39_00688400(u8 *, s32);
+extern u8 mp_player_details_methods[];
+extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
 /* mp_player_details_destroy: (screen, flags) Restore the Player Details method table and call
  * the base destructor with the supplied flags. */
-void func_L39_006B41E8(void *screen, s32 flags)
+void mp_player_details_destroy(void *screen, s32 flags)
 {
-    *(void **)((u8 *)screen + 96) = D_L39_0047E438;
-    func_L39_00688400(screen, flags);
+    *(void **)((u8 *)screen + 96) = mp_player_details_methods;
+    mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006B41E8 */
 
@@ -58,7 +61,7 @@ typedef struct PlayerDetailsClanData {
 } PlayerDetailsClanData;
 
 __asm__(".extern D_0024D760, 16");
-extern s32 *D_0024D760;
+extern s32 *mp_lobby_services;
 extern f32 D_001DD854_sda;
 extern f32 D_001DD858_sda;
 extern f32 D_001DD85C_sda;
@@ -84,52 +87,52 @@ extern f32 D_001DD8A8_sda;
 extern f32 D_001DD8AC_sda;
 extern f32 D_001DD8B0_sda;
 extern f32 D_001DD8B4_sda;
-extern s32 func_00381FF0(s32);
-extern s32 func_L39_0067F100(s32);
-extern void func_L39_0068A9B8(s32);
-extern void func_L39_00689BD8(void *, s32);
-extern void func_L39_00689D28(void *, s32);
-extern void func_L39_00689DB8(void *, s32);
-extern void func_L39_00689E58(void *, s32, u32, f32, f32);
-extern void func_L39_0068A6D0(void *, s32, u32, f32, f32, f32, f32);
-extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-extern void func_L39_0068A4A8(void *, s32, s32, u32, f32, f32, f32, f32);
-extern void func_L39_0068AAB8(void *);
-extern s32 func_L39_006CEA18(void *, s32);
+extern s32 text_get(s32);
+extern s32 mp_menu_slot_push(s32);
+extern void mp_menu_frame_reset(s32);
+extern void mp_menu_set_title(void *, s32);
+extern void mp_menu_set_footer_left(void *, s32);
+extern void mp_menu_set_footer_right(void *, s32);
+extern void mp_menu_footer_centre_set(void *, s32, u32, f32, f32);
+extern void mp_menu_scroll_arrow_set(void *, s32, u32, f32, f32, f32, f32);
+extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+extern void mp_menu_row_bars_set(void *, s32, s32, u32, f32, f32, f32, f32);
+extern void mp_menu_enter(void *);
+extern s32 mp_clan_refresh(void *, s32);
 
 /* mp_player_details_open: (screen) Screen 27 (Player Details). Set up the profile panels and
  * request account, buddy, ignore and clan data. */
-void func_L39_006B4210(PlayerDetailsScreen *screen)
+void mp_player_details_open(PlayerDetailsScreen *screen)
 {
     PlayerDetailsWidget *widget;
     s32 i;
 
-    func_L39_0067F100(0x3B0000);
-    func_L39_0068A9B8(0);
-    func_L39_00689BD8(screen, func_00381FF0(0xF88));
-    func_L39_00689D28(screen, func_00381FF0(0x124));
-    func_L39_00689E58(screen, func_00381FF0(0x160E), 0x706EC8FF, 1.0f, 1.0f);
-    func_L39_00689DB8(screen, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(screen, 0, 0x332299DE, D_001DD854_sda, D_001DD858_sda, D_001DD85C_sda, D_001DD860_sda);
-    func_L39_0068A6D0(screen, 1, 0x332299DE, D_001DD864_sda, D_001DD868_sda, D_001DD86C_sda, D_001DD870_sda);
-    func_L39_0068A6D0(screen, 2, 0x332299DE, D_001DD874_sda, D_001DD878_sda, D_001DD87C_sda, D_001DD880_sda);
-    func_L39_0068A6D0(screen, 3, 0x332299DE, D_001DD884_sda, D_001DD888_sda, D_001DD88C_sda, D_001DD890_sda);
-    func_L39_0068A6D0(screen, 4, 0x332299DE, D_001DD894_sda, D_001DD898_sda, D_001DD89C_sda, D_001DD8A0_sda);
-    func_L39_00689F00(screen, 0, 3, 3, 1.5f, 1.5f, D_001DD89C_sda - D_001DD8A4_sda, D_001DD8AC_sda, D_001DD8B0_sda, D_001DD8B4_sda);
+    mp_menu_slot_push(0x3B0000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_title(screen, text_get(0xF88));
+    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_footer_centre_set(screen, text_get(0x160E), 0x706EC8FF, 1.0f, 1.0f);
+    mp_menu_set_footer_right(screen, text_get(0xCD5));
+    mp_menu_scroll_arrow_set(screen, 0, 0x332299DE, D_001DD854_sda, D_001DD858_sda, D_001DD85C_sda, D_001DD860_sda);
+    mp_menu_scroll_arrow_set(screen, 1, 0x332299DE, D_001DD864_sda, D_001DD868_sda, D_001DD86C_sda, D_001DD870_sda);
+    mp_menu_scroll_arrow_set(screen, 2, 0x332299DE, D_001DD874_sda, D_001DD878_sda, D_001DD87C_sda, D_001DD880_sda);
+    mp_menu_scroll_arrow_set(screen, 3, 0x332299DE, D_001DD884_sda, D_001DD888_sda, D_001DD88C_sda, D_001DD890_sda);
+    mp_menu_scroll_arrow_set(screen, 4, 0x332299DE, D_001DD894_sda, D_001DD898_sda, D_001DD89C_sda, D_001DD8A0_sda);
+    mp_menu_highlight_set(screen, 0, 3, 3, 1.5f, 1.5f, D_001DD89C_sda - D_001DD8A4_sda, D_001DD8AC_sda, D_001DD8B0_sda, D_001DD8B4_sda);
 
-    func_L39_0068A4A8(screen, 0, 2, 0x332299DE, D_001DD874_sda,
+    mp_menu_row_bars_set(screen, 0, 2, 0x332299DE, D_001DD874_sda,
                       (D_001DD878_sda + ((D_001DD880_sda - D_001DD8A4_sda) * -0.5f) / 3.0f) + D_001DD8A8_sda,
                       (D_001DD878_sda + ((D_001DD880_sda - D_001DD8A4_sda) * 0.5f) / 3.0f) - (D_001DD878_sda + ((D_001DD880_sda - D_001DD8A4_sda) * -0.5f) / 3.0f),
                       D_001DD87C_sda - D_001DD8A4_sda);
-    func_L39_0068A4A8(screen, 1, 7, 0x332299DE, D_001DD884_sda,
+    mp_menu_row_bars_set(screen, 1, 7, 0x332299DE, D_001DD884_sda,
                       (D_001DD888_sda + ((D_001DD890_sda - D_001DD8A4_sda) * -3.0f) / 8.0f) + D_001DD8A8_sda,
                       (D_001DD888_sda + ((D_001DD890_sda - D_001DD8A4_sda) * -2.0f) / 8.0f) - (D_001DD888_sda + ((D_001DD890_sda - D_001DD8A4_sda) * -3.0f) / 8.0f),
                       D_001DD88C_sda - D_001DD8A4_sda);
-    func_L39_0068A4A8(screen, 2, 4, 0x332299DE, D_001DD894_sda,
+    mp_menu_row_bars_set(screen, 2, 4, 0x332299DE, D_001DD894_sda,
                       (D_001DD898_sda + ((D_001DD8A0_sda - D_001DD8A4_sda) * -1.5f) / 5.0f) + D_001DD8A8_sda,
                       (D_001DD898_sda + ((D_001DD8A0_sda - D_001DD8A4_sda) * -0.5f) / 5.0f) - (D_001DD898_sda + ((D_001DD8A0_sda - D_001DD8A4_sda) * -1.5f) / 5.0f),
                       D_001DD89C_sda - D_001DD8A4_sda);
-    func_L39_0068AAB8(screen);
+    mp_menu_enter(screen);
 
     widget = screen->items[1];
     widget->methods->setState(widget, 1, 0);
@@ -204,7 +207,7 @@ void func_L39_006B4210(PlayerDetailsScreen *screen)
     screen->clanPending = 1;
     screen->isMember = 0;
     screen->invited = 0;
-    func_L39_006CEA18((void *)D_0024D760[0x38 / 4], 0);
+    mp_clan_refresh((void *)mp_lobby_services[0x38 / 4], 0);
     screen->requestBuddies = 1;
     screen->requestIgnore = 1;
     screen->requestClan = 1;
@@ -214,13 +217,13 @@ void func_L39_006B4210(PlayerDetailsScreen *screen)
 /* localdecomp:end func_L39_006B4210 */
 
 /* localdecomp:start func_L39_006B4898 */
-extern void func_L39_0068ADC8(void *);
-extern void func_L39_006B4898(void *);
+extern void mp_menu_close(void *);
+extern void mp_player_details_close(void *);
 
-extern s32 func_L39_0067F168();
+extern s32 mp_menu_slot_pop();
 /* mp_player_details_close: (screen) Pop the GUI slot and close the Player Details widgets. */
-void func_L39_006B4898(void *screen) {
-    func_L39_0067F168(screen);
-    func_L39_0068ADC8(screen);
+void mp_player_details_close(void *screen) {
+    mp_menu_slot_pop(screen);
+    mp_menu_close(screen);
 }
 /* localdecomp:end func_L39_006B4898 */

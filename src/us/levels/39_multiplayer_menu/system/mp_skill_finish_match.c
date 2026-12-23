@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006E0B38 (src/levels/39_multiplayer_menu/L39_006E0730.c) */
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 extern void *D_001E1FD0_sda;
-extern s32 func_L39_006D46C0(s32, s32, s32, s32 *);
-extern void func_L39_006D46A0(s32, s32, s32 *);
+extern s32 mp_ladder_read_stats_us(s32, s32, s32, s32 *);
+extern void mp_ladder_write_stats_us(s32, s32, s32 *);
 
 /* localdecomp:start func_L39_006DDFD8 */
 typedef struct {
@@ -17,28 +19,28 @@ typedef struct {
     f32 fA4;
     char _pA8[0x170 - 0xA8];
     s32 f170;
-} S_006E0B38;
+} FinishMatchRecord;
 typedef struct {
     char _p0[0x30];
     s32 *f30;
     char _p34[0x44 - 0x34];
     s32 f44;
-} G_006E0B38;
+} FinishMatchLobby;
 
 s32 func_00197640(s32);
 void func_001967F0(f32 *, s32);
-f32 func_L39_006DE498(s32, f32 *);
-void func_L39_006DCC00(s32 *, s32, f32);
-void func_L39_006DE5A8(void);
-void func_L39_006DC298(void);
-extern s32 D_L39_001FE174 __attribute__((section(".data")));
-extern f32 D_001A6BD8 __attribute__((section(".data")));
+f32 mp_skill_mean(s32, f32 *);
+void mp_skill_update_player_us(s32 *, s32, f32);
+void mp_skill_send_summary_us(void);
+void mp_skill_summarize_teams(void);
+extern s32 mp_results_game_mode_us __attribute__((section(".data")));
+extern f32 mp_match_summary_enabled_us __attribute__((section(".data")));
 typedef void (*F_006E0B38)(f32 *, f32 *, s32, s32, s32, s32, s32);
 extern F_006E0B38 D_001DE958_sda[2];
 
 /* Collects and processes entries into a 100-word buffer: skips when a record flag is set, gathers
- * totals with func_L39_006DD5F0, checks them and runs follow-up steps per entry. */
-void func_L39_006DDFD8(void) {
+ * totals with `mp_skill_count_players`, checks them and runs follow-up steps per entry. */
+void mp_skill_finish_match_us(void) {
     s32 buf[100];
     s32 total;
     s32 num;
@@ -46,43 +48,43 @@ void func_L39_006DDFD8(void) {
     s32 out;
     f32 a;
     f32 b;
-    S_006E0B38 *p;
-    G_006E0B38 *g;
+    FinishMatchRecord *p;
+    FinishMatchLobby *g;
     s32 n;
     s32 idx;
     s32 e;
 
-    p = (S_006E0B38 *)D_001A5E50;
+    p = (FinishMatchRecord *)mp_network_state_us;
     n = p->fC;
     total = 0;
     num = 0;
     key = -1;
     out = -1;
 
-    idx = func_00197640(D_L39_001FE174);
+    idx = func_00197640(mp_results_game_mode_us);
     if (p->f170 != 0) {
         return;
     }
-    func_L39_006DD5F0(&total, &num, &key, &out);
-    if (func_L39_006DD6C0(total, num, n) == 0) {
+    mp_skill_count_players(&total, &num, &key, &out);
+    if (mp_skill_eligible_us(total, num, n) == 0) {
         return;
     }
     g = D_001E1FD0_sda;
     e = g->f44;
-    if (func_L39_006D46C0(e, *g->f30, 0, buf) == 0) {
+    if (mp_ladder_read_stats_us(e, *g->f30, 0, buf) == 0) {
         return;
     }
-    func_L39_006DC298();
+    mp_skill_summarize_teams();
     D_001DE958_sda[idx](&a, &b, total, num, key, out, idx);
     p->f88[idx] = a;
     p->f98[idx] = b;
-    p->f94 = func_L39_006DE498(3, p->f88);
-    p->fA4 = func_L39_006DE498(3, p->f98);
-    func_L39_006DCC00(buf, key, a);
+    p->f94 = mp_skill_mean(3, p->f88);
+    p->fA4 = mp_skill_mean(3, p->f98);
+    mp_skill_update_player_us(buf, key, a);
     func_001967F0(p->f88, 1);
-    ((s32 (*)(s32, s32, s32 *))func_L39_006D46A0)(e, 0, buf);
-    if (D_001A6BD8 > 0.0f) {
-        func_L39_006DE5A8();
+    ((s32 (*)(s32, s32, s32 *))mp_ladder_write_stats_us)(e, 0, buf);
+    if (mp_match_summary_enabled_us > 0.0f) {
+        mp_skill_send_summary_us();
     }
 }
 /* localdecomp:end func_L39_006DDFD8 */

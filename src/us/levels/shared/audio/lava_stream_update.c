@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00304C48: 60 Hz values (no (n * 5 + 2) / 6 rescale of the two particle lifetimes, w68 timer 8 for PAL's 7). */
 
@@ -14,7 +16,7 @@ typedef struct {
     f32 f6C;
     f32 f70;
     u8 p74[0x7C];
-} Row_00304C48;
+} LavaGunRow;
 
 typedef struct {
     u8 p0[0x18];
@@ -23,14 +25,14 @@ typedef struct {
     vu0_v4 v20;
     vu0_v4 v30;
     vu0_v4 v40;
-} Hit_00304C48;
+} LavaCollisionResult;
 
 typedef struct {
     u8 p0[0x25C0];
     u8 *x25C0;
     u8 p25C4[0x28C8 - 0x25C4];
     u8 shift;
-} Game_00304C48;
+} LavaStreamHero;
 
 typedef struct {
     u8 p0[0x44];
@@ -40,7 +42,7 @@ typedef struct {
     f32 f50;
     u8 p54[0x14];
     s32 w68;
-} State_00304C48;
+} LavaStreamVars;
 
 typedef struct {
     vu0_q v0;
@@ -53,12 +55,12 @@ typedef struct {
     s32 w20;
     f32 f24;
     s32 w28;
-} Src_00304C48;
+} LavaDamageRecord;
 
 typedef struct {
     u8 p0[0x44];
     s32 w44;
-} Xp_00304C48;
+} LavaGunXpRecord;
 
 typedef struct {
     vu0_q pos;
@@ -68,23 +70,23 @@ typedef struct {
     s32 w34;
     s32 w38;
     u8 p3C[4];
-} Ent_00304C48;
-extern Ent_00304C48 *D_L01_001DC604;
+} LavaStreamPoint;
+extern LavaStreamPoint *lava_stream_points_us;
 __asm__(".extern D_L01_001DC604, 4");
-extern Hit_00304C48 D_L01_001EAA80;
-extern u8 *D_L01_001EEB00[];
-extern Row_00304C48 D_L01_002C5640[];
-extern u8 D_001425C0[];
-extern Game_00304C48 D_001A4BE0;
-extern s32 D_00142660[];
-extern Xp_00304C48 D_00142DE0;
-extern s32 D_001D545C;
-extern u8 D_001BBE90[];
-extern u8 D_L01_001D60E0[] __attribute__((section(".sdata")));
-extern u8 D_L01_001D60D8[] __attribute__((section(".sdata")));
-extern u8 D_0014275B[];
-extern f32 D_L01_001DAA74;
-extern f32 D_L01_002F1640[];
+extern LavaCollisionResult coll_result_us;
+extern u8 *ball_touched_mobys_us[];
+extern LavaGunRow weapon_table_l01_us[];
+extern u8 item_weapon_rows_us[];
+extern LavaStreamHero hero_us;
+extern s32 player_bolts_us[];
+extern LavaGunXpRecord item_xp_us;
+extern s32 level_current_us;
+extern u8 moby_kill_counts_us[];
+extern u8 kill_bolt_pct_table_flagged_us[] __attribute__((section(".sdata")));
+extern u8 kill_bolt_pct_table_us[] __attribute__((section(".sdata")));
+extern u8 annihilation_alt_scale_flag_us[];
+extern f32 challenge_mode_bolt_scale_alt_us;
+extern f32 challenge_mode_bolt_scale_by_level_us[];
 
 extern s32 func_0013D3E0(void);
 extern s32 func_00382498(s32, s32);
@@ -96,34 +98,34 @@ extern s32 func_003D4D00(void *, s32, void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_0038D328(void *, void *);
 extern void func_0038D028(void *, void *, void *);
-extern void func_L01_004C6EC8(void *, void *);
-extern void func_L01_004C4AB8(s32);
-extern void func_L01_004C4AD8(s32, void *, void *);
-extern void func_L01_004C4190(void *, void *, f32);
+extern void vec_copy_unless_flag(void *, void *);
+extern void projectile_curve_release(s32);
+extern void projectile_curve_update(s32, void *, void *);
+extern void projectile_gravity(void *, void *, f32);
 extern void func_L01_00470258(void *, void *, s32, f32, s32, s16, s32);
-extern void func_L01_00463938(void *, void *, s32, f32, f32);
-extern void func_L01_00443610(void *, void *, s32, f32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
-extern void func_L01_00443840(void *, void *);
-extern s32 func_L01_004A72A8(s32, s32, void *, s32);
-extern void func_L01_003154D8(void *, s32, void *);
-extern void func_L01_003E1418(void *);
-extern void func_L01_003DC570(void);
-extern s32 func_L01_003FE758(u8 *, s32, s32);
-extern s32 func_L01_00417EA0(void);
+extern void particle_spawn_spark_us(void *, void *, s32, f32, f32);
+extern void damage_info_fill_unpushed(void *, void *, s32, f32);
+extern void damage_info_fill(void *, void *, s32, void *, f32);
+extern void damage_queue(void *, void *);
+extern s32 class_sound_play(s32, s32, void *, s32);
+extern void death_list_add(void *, s32, void *);
+extern void ice_block_spawn(void *);
+extern void damage_record_state_set(void);
+extern s32 moby_bolt_pct(u8 *, s32, s32);
+extern s32 challenge_mode_active(void);
 extern void func_L01_00305710(void *, void *, void *);
-extern void func_L01_003063C8(s32, f32 *, void *, void *);
+extern void lava_pool_spawn(s32, f32 *, void *, void *);
 
 static __inline__ s32 scale_00304C48(s32 n) {
-    return (f32)n * ((D_001D545C == 7 && D_0014275B[0]) ? D_L01_001DAA74 : D_L01_002F1640[D_001D545C]);
+    return (f32)n * ((level_current_us == 7 && annihilation_alt_scale_flag_us[0]) ? challenge_mode_bolt_scale_alt_us : challenge_mode_bolt_scale_by_level_us[level_current_us]);
 }
 
 static __inline__ s32 slot_00304C48(s32 w) {
-    return D_001425C0[w];
+    return item_weapon_rows_us[w];
 }
 
-static __inline__ Row_00304C48 *row_00304C48(s32 w) {
-    return D_L01_002C5640 + slot_00304C48(w);
+static __inline__ LavaGunRow *row_00304C48(s32 w) {
+    return weapon_table_l01_us + slot_00304C48(w);
 }
 
 /* FAKEMATCH: the -pi/4 lower bound of v30.y read through an inline helper (permuter-found); it moves the
@@ -140,17 +142,17 @@ static __inline__ void xyzero_00304C48(vu0_v4 *v) {
 
 static __inline__ void hitdesc_00304C48(void *h, void *self, void *d, f32 dmg) {
     if (row_00304C48(0x11)->b1 >= 4) {
-        func_L01_00443628(h, self, 0x11010000, d, dmg);
+        damage_info_fill(h, self, 0x11010000, d, dmg);
     } else {
-        func_L01_00443628(h, self, 0x1110000, d, dmg);
+        damage_info_fill(h, self, 0x1110000, d, dmg);
     }
 }
 
-void func_L01_00304A18(u8 *self) {
-    State_00304C48 *s;
+void lava_stream_update_us(u8 *self) {
+    LavaStreamVars *s;
     s32 idx;
     s32 i;
-    Ent_00304C48 *e;
+    LavaStreamPoint *e;
     vu0_v4 v0;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -163,28 +165,28 @@ void func_L01_00304A18(u8 *self) {
     s32 k;
     s32 nx;
 
-    if (D_L01_001DC604 == 0) {
+    if (lava_stream_points_us == 0) {
         return;
     }
-    s = *(State_00304C48 **)(self + 0x68);
+    s = *(LavaStreamVars **)(self + 0x68);
     idx = s->w48;
     for (i = 0; i < s->w44; i++) {
-        e = &D_L01_001DC604[idx];
+        e = &lava_stream_points_us[idx];
         if (i != 0) {
-            func_L01_004C6EC8(e, e);
+            vec_copy_unless_flag(e, e);
         }
         if (e->w38 >= 0) {
-            func_L01_004C4AD8(e->w38, &e->vel, e);
+            projectile_curve_update(e->w38, &e->vel, e);
         }
         vec_add_ab(&v0, e, &e->vel);
         if (e->w34 == 0) {
             if (func_003D3CB0(e, &v0, 0x10, self, 0) != 0) {
-                e->pos = *(vu0_q *)&D_L01_001EAA80.v20;
+                e->pos = *(vu0_q *)&coll_result_us.v20;
                 qzero(&e->vel);
-                func_0038CF68(&v10, &D_L01_001EAA80.v40, 0.1f);
+                func_0038CF68(&v10, &coll_result_us.v40, 0.1f);
                 vec_add_ba(e, e, &v10);
                 e->w34 = 1;
-                func_L01_004C4AB8(e->w38);
+                projectile_curve_release(e->w38);
                 e->w38 = -1;
                 e->q20 = *(vu0_q *)&v10;
                 func_0038CF68(&v20, &v10, 0.01f);
@@ -199,47 +201,47 @@ void func_L01_00304A18(u8 *self) {
                         func_L01_00470258(e, &v20, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, func_00382498(0x14, 0x50), 0);
                     }
                 } else {
-                    func_L01_00463938(e, &v20, 0, -1.0f, 0.0f);
+                    particle_spawn_spark_us(e, &v20, 0, -1.0f, 0.0f);
                 }
                 qzero(&v30);
-                t = D_L01_001EAA80.w18;
-                if (t != 0 && t != D_001A4BE0.x25C0 && ((*(u16 *)(t + 0x34) & 0x1000) != 0 || (*(u8 **)(t + 0x24))[0x46] == 5)) {
+                t = coll_result_us.w18;
+                if (t != 0 && t != hero_us.x25C0 && ((*(u16 *)(t + 0x34) & 0x1000) != 0 || (*(u8 **)(t + 0x24))[0x46] == 5)) {
                     st = func_00382348(t);
-                    if (st != 0 && *(f32 *)st <= row_00304C48(0x11)->f6C && row_00304C48(0x11)->b1 >= 4 && func_003C4B50(D_L01_001EAA80.w18) == 0) {
+                    if (st != 0 && *(f32 *)st <= row_00304C48(0x11)->f6C && row_00304C48(0x11)->b1 >= 4 && func_003C4B50(coll_result_us.w18) == 0) {
                         if (st[0xE] == 3) {
-                            Src_00304C48 hit;
-                            func_L01_00443610(&hit, D_L01_001EAA80.w18, 0x10010000, row_00304C48(0x11)->f6C);
+                            LavaDamageRecord hit;
+                            damage_info_fill_unpushed(&hit, coll_result_us.w18, 0x10010000, row_00304C48(0x11)->f6C);
                             hit.b18 = 9;
-                            func_L01_00443840(D_L01_001EAA80.w18, &hit);
+                            damage_queue(coll_result_us.w18, &hit);
                             nx = idx - 1;
                         } else {
                             s32 bonus;
                             s32 bits;
                             s32 id;
                             s32 reward;
-                            m = D_L01_001EAA80.w18;
-                            func_L01_004A72A8(1, 0, self, 0xC59);
-                            func_L01_003154D8(m, 5, func_L01_003DC570);
-                            func_L01_003E1418(m);
-                            bonus = (D_00142660[14] + 49) / 50;
+                            m = coll_result_us.w18;
+                            class_sound_play(1, 0, self, 0xC59);
+                            death_list_add(m, 5, damage_record_state_set);
+                            ice_block_spawn(m);
+                            bonus = (player_bolts_us[14] + 49) / 50;
                             id = *(u16 *)(m + 0xB2);
-                            bits = D_001BBE90[((s16)id >> 1) + (D_001D545C << 10)];
+                            bits = moby_kill_counts_us[((s16)id >> 1) + (level_current_us << 10)];
                             if (((id & 1) ? bits >> 4 : bits) & 8) {
-                                reward = func_L01_003FE758(D_L01_001D60E0, *(u16 *)(m + 0xB6), *(s16 *)(m + 0xB2));
+                                reward = moby_bolt_pct(kill_bolt_pct_table_flagged_us, *(u16 *)(m + 0xB6), *(s16 *)(m + 0xB2));
                             } else {
-                                reward = func_L01_003FE758(D_L01_001D60D8, *(u16 *)(m + 0xB6), *(s16 *)(m + 0xB2));
+                                reward = moby_bolt_pct(kill_bolt_pct_table_us, *(u16 *)(m + 0xB6), *(s16 *)(m + 0xB2));
                             }
-                            reward <<= D_001A4BE0.shift;
-                            if (func_L01_00417EA0()) {
+                            reward <<= hero_us.shift;
+                            if (challenge_mode_active()) {
                                 reward = scale_00304C48(reward);
                             }
-                            D_00142DE0.w44 += reward + bonus;
+                            item_xp_us.w44 += reward + bonus;
                             nx = idx - 1;
                         }
                     } else {
                         vu0_v4 dir;
-                        Src_00304C48 hit;
-                        vec_sub_ba(&dir, D_L01_001EAA80.w18 + 0x10, self + 0x10);
+                        LavaDamageRecord hit;
+                        vec_sub_ba(&dir, coll_result_us.w18 + 0x10, self + 0x10);
                         func_0038CF68(&dir, &dir, 1.0f);
                         func_0038CF68(&hit, &hit, 1.0f);
                         hitdesc_00304C48(&hit, self, &dir, row_00304C48(0x11)->f6C);
@@ -248,31 +250,31 @@ void func_L01_00304A18(u8 *self) {
                         hit.w20 = 1;
                         hit.b18 = 9;
                         hit.b19 = 1;
-                        hit.h1A = *(u16 *)(D_L01_001EAA80.w18 + 0xAA);
-                        func_L01_00443840(D_L01_001EAA80.w18, &hit);
+                        hit.h1A = *(u16 *)(coll_result_us.w18 + 0xAA);
+                        damage_queue(coll_result_us.w18, &hit);
                         if (s->w68 == 0) {
                             if (row_00304C48(0x11)->b1 >= 4) {
                                 s->w68 = 8;
-                                func_L01_004A72A8(1, 0, self, 0xC59);
+                                class_sound_play(1, 0, self, 0xC59);
                             } else {
                                 s->w68 = 8;
-                                func_L01_004A72A8(1, 0, self, 0x5C9);
+                                class_sound_play(1, 0, self, 0x5C9);
                             }
                         }
-                        n = func_003D4D00(D_L01_001EAA80.w18 + 0x10, 0x10, self, 0, 1.5f);
+                        n = func_003D4D00(coll_result_us.w18 + 0x10, 0x10, self, 0, 1.5f);
                         if (s->w68 == 0) {
                             if (row_00304C48(0x11)->b1 >= 4) {
                                 s->w68 = 8;
-                                func_L01_004A72A8(1, 0, self, 0xC59);
+                                class_sound_play(1, 0, self, 0xC59);
                             } else {
                                 s->w68 = 8;
-                                func_L01_004A72A8(1, 0, self, 0x5C9);
+                                class_sound_play(1, 0, self, 0x5C9);
                             }
                         }
                         nx = idx - 1;
                         for (k = 0; k < n; k++) {
-                            if (D_L01_001EEB00[k] != D_001A4BE0.x25C0) {
-                                vec_sub_ab(&dir, D_L01_001EEB00[k] + 0x10, self + 0x10);
+                            if (ball_touched_mobys_us[k] != hero_us.x25C0) {
+                                vec_sub_ab(&dir, ball_touched_mobys_us[k] + 0x10, self + 0x10);
                                 func_0038CF68(&dir, &dir, 1.0f);
                                 func_0038CF68(&hit, &hit, 1.0f);
                                 hitdesc_00304C48(&hit, self, &dir, row_00304C48(0x11)->f70);
@@ -281,15 +283,15 @@ void func_L01_00304A18(u8 *self) {
                                 hit.w20 = 1;
                                 hit.b18 = 9;
                                 hit.b19 = 1;
-                                hit.h1A = *(u16 *)(D_L01_001EEB00[k] + 0xAA);
-                                func_L01_00443840(D_L01_001EEB00[k], &hit);
+                                hit.h1A = *(u16 *)(ball_touched_mobys_us[k] + 0xAA);
+                                damage_queue(ball_touched_mobys_us[k], &hit);
                                 if (s->w68 == 0) {
                                     if (row_00304C48(0x11)->b1 >= 4) {
                                         s->w68 = 8;
-                                        func_L01_004A72A8(1, 0, self, 0xC59);
+                                        class_sound_play(1, 0, self, 0xC59);
                                     } else {
                                         s->w68 = 8;
-                                        func_L01_004A72A8(1, 0, self, 0x5C9);
+                                        class_sound_play(1, 0, self, 0x5C9);
                                     }
                                 }
                             }
@@ -298,11 +300,11 @@ void func_L01_00304A18(u8 *self) {
                 } else {
                     nx = idx - 1;
                     if (func_0013D3E0() % 11 == 0) {
-                        func_L01_003063C8((s32)self, &D_L01_001EAA80.v20.x, &v10, &v30);
+                        lava_pool_spawn((s32)self, &coll_result_us.v20.x, &v10, &v30);
                     }
                 }
             } else {
-                func_L01_004C4190(e, &e->vel, 0.006f);
+                projectile_gravity(e, &e->vel, 0.006f);
                 nx = idx - 1;
             }
         } else {
@@ -322,7 +324,7 @@ void func_L01_00304A18(u8 *self) {
                     func_L01_00470258(e, &v10, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, func_00382498(0x14, 0x50), 0);
                 }
             } else {
-                func_L01_00463938(e, &v10, 0, -1.0f, 0.0f);
+                particle_spawn_spark_us(e, &v10, 0, -1.0f, 0.0f);
             }
         }
     }

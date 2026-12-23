@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_005D5558 (src/levels/shared/L39_005D5558.c): 250 -> 300; 125 -> 150; 0.008 -> 0.00666667 */
 /* localdecomp:start func_L39_005D2FE8 */
-/* from the NTSC-U draft of func_L39_005D2FE8 (nonmatching/levels/func_L39_005D2FE8.c) */
+/* from the NTSC-U draft of `particle_update_gray_fall_fade_mp_us` (nonmatching/levels/`particle_update_gray_fall_fade_mp_us`.c) */
 #include "vu0.h"
 
 typedef struct S_005D5558_Q {
@@ -15,7 +16,7 @@ typedef struct S_005D5558_Q {
     u8 state;
 } S_005D5558_Q;
 
-typedef struct S_005D5558 {
+typedef struct GrayFallParticle {
     u8 pad0[0x4];
     s32 color;
     u8 pad8[0xA - 0x8];
@@ -23,18 +24,18 @@ typedef struct S_005D5558 {
     u8 padC[0x10 - 0xC];
     vu0_v4 pos;
     S_005D5558_Q vel;
-} S_005D5558;
+} GrayFallParticle;
 
-extern void func_L39_005FD3A8(void *, void *);
+extern void vec_copy_unless_flag_mp(void *, void *);
 extern s32 func_003894A0(f32, s32, s32);
 extern int func_003883C8(void *);
 extern void func_003C7CE0(void *);
 
-void func_L39_005D2FE8(S_005D5558 *p)
+void particle_update_gray_fall_fade_mp_us(GrayFallParticle *p)
 {
     S_005D5558_Q *q = &p->vel;
 
-    func_L39_005FD3A8(&p->pos, &p->pos);
+    vec_copy_unless_flag_mp(&p->pos, &p->pos);
     if (q->state == 0) {
         p->color = func_003894A0(p->timer * q->f10, 0x7F232323, 0x7F373737);
     } else if (q->state == 1) {

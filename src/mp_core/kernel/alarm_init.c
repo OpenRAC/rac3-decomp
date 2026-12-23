@@ -5,17 +5,17 @@ extern s32 alarm_init(void);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start alarm_init */
-typedef struct Alarm_125C68 {
-    struct Alarm_125C68 *next;
+typedef struct AlarmPoolEntry {
+    struct AlarmPoolEntry *next;
     s32 id;
     void *handler;
     void *argument;
-} Alarm_125C68;
+} AlarmPoolEntry;
 
 /* alarm_init: Link all 64 alarm records into the free list and return zero. */
 s32 alarm_init(void) {
-    extern Alarm_125C68 mp_alarm_pool[];
-    extern Alarm_125C68 *mp_alarm_free_list;
+    extern AlarmPoolEntry mp_alarm_pool[];
+    extern AlarmPoolEntry *mp_alarm_free_list;
     s32 index;
     mp_alarm_free_list = mp_alarm_pool;
     for (index = 63; index >= 0; index--) {
@@ -27,18 +27,18 @@ s32 alarm_init(void) {
 /* localdecomp:end alarm_init */
 
 /* localdecomp:start alarm_dispatch */
-typedef struct Alarm_00125CB8 {
-    struct Alarm_00125CB8 *next;
+typedef struct AlarmCallbackEntry {
+    struct AlarmCallbackEntry *next;
     volatile int id;
     s32 (*handler)(s32, s32, s32, void *);
     void *argument;
-} Alarm_00125CB8;
-extern Alarm_00125CB8 *mp_alarm_free_list;
+} AlarmCallbackEntry;
+extern AlarmCallbackEntry *mp_alarm_free_list;
 
 /* alarm_dispatch: Call the alarm handler with its public ID, both timer words and the saved
  * argument. Return the requested repeat delay or recycle the alarm and return -1 when the
  * handler returns zero. */
-s32 alarm_dispatch(s32 timerId, s32 timeLow, s32 timeHigh, Alarm_00125CB8 *alarm)
+s32 alarm_dispatch(s32 timerId, s32 timeLow, s32 timeHigh, AlarmCallbackEntry *alarm)
 {
     s32 delay;
 

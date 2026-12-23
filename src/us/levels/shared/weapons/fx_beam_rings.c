@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0040B858 (src/levels/shared/L01_0040B3C0.c). */
 #include "common.h"
 #include "vu0.h"
@@ -15,7 +16,7 @@ typedef struct {
     f32 *a24;
     u32 c28;
     u32 c2c;
-} S_0040B3C0;
+} BeamPieceSegment;
 typedef struct {
     u8 pad[0x38];
     f32 r0;
@@ -23,9 +24,9 @@ typedef struct {
     s32 x40;
     s32 x44;
     s32 x48;
-} O_0040B3C0;
+} BeamPieceParams;
 extern u8 D_L01_001E2A40_00409448[];
-extern void func_L01_00408FB0(O_0040B3C0 *, S_0040B3C0 *);
+extern void beam_piece_draw_lod(BeamPieceParams *, BeamPieceSegment *);
 
 /* localdecomp:start func_L01_00409448 */
 typedef struct {vu0_v4 from,to; s32 state,time;} W16Line;
@@ -55,13 +56,13 @@ __asm__(".extern D_L01_001D6410_00409448, 4");
 extern f32 func_00388770(void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
-extern f32 func_L01_0040CFE8(f32, f32);
+extern f32 fast_fmod(f32, f32);
 extern void func_003A3EF0(s32, unsigned long);
 extern unsigned long func_00384EC0(s32);
 extern void func_00388018(void);
 extern void func_003886E8(void *, void *, f32);
 
-void func_L01_00409448(W16Line *line, W16Params *p) {
+void fx_beam_rings_us(W16Line *line, W16Params *p) {
     vu0_v4 dir, cam, cross, from, to;
     W16Draw draw;
     W16Vals vals;
@@ -90,16 +91,16 @@ void func_L01_00409448(W16Line *line, W16Params *p) {
     if (!p->a40) p->a40 = &D_L01_001D6430_00409448;
     if (!p->a44) p->a44 = &D_L01_001D6450_00409448;
     if (!p->a48) p->a48 = &D_L01_001D6410_00409448;
-    r = func_L01_0040CFE8((f32)D_L01_001DFBC0_00409448, (1.0f / p->p0));
+    r = fast_fmod((f32)D_L01_001DFBC0_00409448, (1.0f / p->p0));
     t = (1.0f / p->p1);
     vals.v[1] = r / (1.0f / p->p0) - 8.0f;
-    r = func_L01_0040CFE8((f32)D_L01_001DFBC0_00409448, t);
+    r = fast_fmod((f32)D_L01_001DFBC0_00409448, t);
     t = (1.0f / (p->p0 * p->p2));
     vals.v[0] = r / (1.0f / p->p1) - 8.0f;
-    r = func_L01_0040CFE8((f32)D_L01_001DFBC0_00409448, t);
+    r = fast_fmod((f32)D_L01_001DFBC0_00409448, t);
     t = (1.0f / (p->p1 * p->p3));
     vals.v[3] = r / (1.0f / (p->p0 * p->p2)) - 8.0f;
-    r = func_L01_0040CFE8((f32)D_L01_001DFBC0_00409448, t);
+    r = fast_fmod((f32)D_L01_001DFBC0_00409448, t);
     t = r / (1.0f / (p->p1 * p->p3)) - 8.0f;
     draw.a = &from; draw.b = &to; draw.cross = &cross;
     draw.width = wide; draw.other = wide;
@@ -119,7 +120,7 @@ void func_L01_00409448(W16Line *line, W16Params *p) {
         current = seg + current;
         vec_add_ab(&to, &to, &line->from);
         draw.width = firstWide; draw.length = seg;
-        func_L01_00408FB0((O_0040B3C0 *)p, (S_0040B3C0 *)&draw);
+        beam_piece_draw_lod((BeamPieceParams *)p, (BeamPieceSegment *)&draw);
         draw.width = wide;
     }
     while (current < total - 0.05f) {
@@ -132,7 +133,7 @@ void func_L01_00409448(W16Line *line, W16Params *p) {
         current = next;
         vec_add_ab(&to, &to, &line->from);
         draw.length = seg;
-        func_L01_00408FB0((O_0040B3C0 *)p, (S_0040B3C0 *)&draw);
+        beam_piece_draw_lod((BeamPieceParams *)p, (BeamPieceSegment *)&draw);
     }
     func_003A3EF0(71, 0x5360b);
 }

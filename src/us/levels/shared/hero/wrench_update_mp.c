@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0055B4D8 (src/levels/shared/L39_0055B4D8.c) */
 extern f32 func_00388A28(f32, f32);
@@ -9,67 +11,67 @@ extern void func_00388830(void *, void *, f32);
 /* localdecomp:start func_L39_0055AA60 */
 #include "vu0.h"
 typedef int Q_0055B4D8 __attribute__((mode(TI)));
-typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; Q_0055B4D8 q[0x260]; } H_0055B4D8;
-typedef union { u8 b[0x100]; s8 c[0x100]; s16 h[0x80]; u16 uh[0x80]; s32 i[0x40]; u32 u[0x40]; f32 f[0x40]; u8 *ptr[0x40]; Q_0055B4D8 q[0x10]; } O_0055B4D8;
+typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; Q_0055B4D8 q[0x260]; } MpWrenchHero;
+typedef union { u8 b[0x100]; s8 c[0x100]; s16 h[0x80]; u16 uh[0x80]; s32 i[0x40]; u32 u[0x40]; f32 f[0x40]; u8 *ptr[0x40]; Q_0055B4D8 q[0x10]; } MpWrenchMoby;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0055B4D8;
-typedef struct { u8 b[0x80]; } Snd_0055B4D8;
-typedef struct { s32 w[11]; } Row_0055B4D8;
-typedef union { u8 b[0x80]; s8 c[0x80]; f32 f[0x20]; } Wp_0055B4D8;
+typedef struct { u8 b[0x80]; } MpWrenchSoundSlot;
+typedef struct { s32 w[11]; } MpWrenchAttackRow;
+typedef union { u8 b[0x80]; s8 c[0x80]; f32 f[0x20]; } MpWrenchWeaponRow;
 
-extern u8 D_L39_004998A0[];
-extern Row_0055B4D8 D_L39_0047A968[];
-extern O_0055B4D8 *D_L39_0025F840[];
-extern O_0055B4D8 *D_L39_002638C0[];
-extern Wp_0055B4D8 D_L39_0049C950[];
-extern Snd_0055B4D8 D_L39_001FE1A0[];
+extern u8 hero_value_decode_table_us[];
+extern MpWrenchAttackRow hero_attack_table_l39_us[];
+extern MpWrenchMoby *coll_result_mp_us[];
+extern MpWrenchMoby *coll_query_moby_list_us[];
+extern MpWrenchWeaponRow mp_weapon_table_us[];
+extern MpWrenchSoundSlot mp_sound_state_us[];
 extern s32 D_001D4BC0_sda_0055AA60;
 
-extern u8 *func_L39_0061AA60(s32);
+extern u8 *guber_find(s32);
 extern void func_003BD360(void *);
-extern void func_L01_003F4D78(s32, void *, u32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
-extern void func_L39_00559E08(void);
-extern void func_L01_004026A0(void *, void *);
+extern void reticle_marker_add(s32, void *, u32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+extern void wrench_swing_trail_draw_mp(void);
+extern void draw_callback_add(void *, void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern void func_003BE418(void *, s32, s32);
-extern void func_L39_0055A300(u8 *);
+extern void wrench_sync_anim_mp_us(u8 *);
 extern void func_003BDA38(void *, s32, void *);
 extern f32 func_00389380(f32, f32);
-extern void func_L01_0050D180(void *, void *, void *, f32);
+extern void hero_raise_along_up(void *, void *, void *, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern s32 func_003CE740(void *, void *, s32, s32, s32);
 extern s32 func_003D00C0(void);
 extern s32 func_L01_00447C40(void *);
-extern s32 func_L39_005F0CE0(s32, s32, void *);
-extern void func_L39_0055A700(void *, void *);
-extern void func_L01_00443938(void *, void *, s32, void *, void *, f32);
-extern s32 func_L39_00630400(void *, f32);
-extern s32 func_L39_00646268(u8 *, s32);
-extern void func_L01_00443628(void *, void *, s32, f32, void *);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern void wrench_sparks_mp(void *, void *);
+extern void damage_queue_add(void *, void *, s32, void *, void *, f32);
+extern s32 hero_anim_passed_frame_mp(void *, f32);
+extern s32 hero_weapon_upgraded_mp(u8 *, s32);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern void func_00388880(void *, void *, f32);
-extern void func_L01_0044DBC8(void *, void *, f32, f32, f32);
-extern s32 func_L01_00443AB8(void *, void *, void *, void *, void *, void *, s32);
-extern s32 func_L01_003378A0(void);
-extern s32 func_L01_00337850(void);
+extern void moby_add_local_offset(void *, void *, f32, f32, f32);
+extern s32 wrench_sweep_test(void *, void *, void *, void *, void *, void *, s32);
+extern s32 wrench_hit_blocked(void);
+extern s32 wrench_hit_sound(void);
 extern s32 func_003CF790(void *, f32, s32, void *, void *);
-extern void func_L01_0044B1E0(void *, s32);
-extern void func_L01_0044B010(void *, f32, f32, f32);
+extern void update_moby_transform_history(void *, s32);
+extern void moby_rotate_angles(void *, f32, f32, f32);
 extern s32 func_00388398(void *);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
 extern f32 func_003BEBF8(f32 *, f32, f32);
 extern void func_003886E8(void *, void *, f32);
 /* level 39 calls func_L01_00348160's place; other levels call another copy of that empty function */
 extern void func_L01_003477F0_0055AA60(void *);
-extern void func_L39_00628F50(void *, s32);
-extern void func_L39_005F0988(s32);
-extern void func_L39_006377E8(void *, s32, s32);
-extern void func_L01_0044B4B8(void *);
-extern s32 func_L39_005B6970(void *);
-extern O_0055B4D8 *func_0037E0B8(void *);
+extern void hero_anim_exit_loop_mp_us(void *, s32);
+extern void sound_stop_mp(s32);
+extern void hero_play_sound_mp(void *, s32, s32);
+extern void clear_moby_transform_history(void *);
+extern s32 moby_is_class_type_9_mp(void *);
+extern MpWrenchMoby *func_0037E0B8(void *);
 extern void func_003BEB58(void *, void *, void *, f32);
-extern void func_L39_0055A510(void *, s32);
+extern void wrench_spark_burst_mp(void *, s32);
 
-/* the hero state's decoder (as func_L39_0055A300 writes it) */
+/* the hero state's decoder (as `wrench_sync_anim_mp_us` writes it) */
 static __inline__ u32 Dec_0055B4D8(u8 *p) {
     u32 buf[2];
     u8 *b;
@@ -88,7 +90,7 @@ static __inline__ u32 Dec_0055B4D8(u8 *p) {
         k = ((s32)p - n) & 7;
         b = (u8 *)buf;
         for (i = 0; i < 40; i += 5) {
-            *b++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+            *b++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
         }
         buf[0] ^= (u32)p;
         buf[1] ^= buf[0];
@@ -115,7 +117,7 @@ static __inline__ u32 DecB_0055B4D8(u8 *q) {
         k = ((s32)q - n) & 7;
         d = (u8 *)buf;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+            *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
         }
         buf[0] ^= (u32)q;
         buf[1] ^= buf[0];
@@ -136,25 +138,25 @@ static __inline__ s32 Is_0055B4D8(u8 *p, u32 v) {
     return Eq_0055B4D8(Dec_0055B4D8(p), v);
 }
 
-/* the weapon table entry of gadget id (its upgraded row when func_L39_00646268 says so) */
-static __inline__ Wp_0055B4D8 *Weap_0055B4D8(u8 *h, s32 id) {
-    if (func_L39_00646268(h, id) != 0) {
-        return &D_L39_0049C950[D_L39_0049C950[id].c[0x21]];
+/* the weapon table entry of gadget id (its upgraded row when `hero_weapon_upgraded_mp` says so) */
+static __inline__ MpWrenchWeaponRow *Weap_0055B4D8(u8 *h, s32 id) {
+    if (hero_weapon_upgraded_mp(h, id) != 0) {
+        return &mp_weapon_table_us[mp_weapon_table_us[id].c[0x21]];
     }
-    return &D_L39_0049C950[id];
+    return &mp_weapon_table_us[id];
 }
 
-void func_L39_0055AA60(O_0055B4D8 *m) {
-    H_0055B4D8 *H;
-    O_0055B4D8 *pv;
+void wrench_update_mp(MpWrenchMoby *m) {
+    MpWrenchHero *H;
+    MpWrenchMoby *pv;
     s32 st;
 
-    H = (H_0055B4D8 *)func_L39_0061AA60(m->i[0x90 / 4]);
+    H = (MpWrenchHero *)guber_find(m->i[0x90 / 4]);
     if (H == 0) {
         func_003BD360(m);
         return;
     }
-    pv = (O_0055B4D8 *)m->ptr[0x68 / 4];
+    pv = (MpWrenchMoby *)m->ptr[0x68 / 4];
     H->b[0x46C] = 0;
     if (H->i[0x474 / 4] == 3) {
         return;
@@ -166,19 +168,19 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
         s32 hit;
         f32 yaw;
         f32 d;
-        Row_0055B4D8 *row;
+        MpWrenchAttackRow *row;
 
         m->ptr[0xB8 / 4] = H->ptr[0x2524 / 4];
         st = Dec_0055B4D8(H->b + 0x19E4);
         if (Eq_0055B4D8(st, 1) || Is_0055B4D8(H->b + 0x19E4, 0x1D)) {
-            if (((O_0055B4D8 *)H->ptr[0x2524 / 4])->uh[0x34 / 2] & 1) {
+            if (((MpWrenchMoby *)H->ptr[0x2524 / 4])->uh[0x34 / 2] & 1) {
                 if (H->b[0x1A14] != 0) {
-                    func_L01_003F4D78(H->b[0x24C9], m, 0xFF917267, 0, 0x25, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+                    reticle_marker_add(H->b[0x24C9], m, 0xFF917267, 0, 0x25, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
                 }
             }
         }
         if (pv != 0 && pv->f[0x70 / 4] != 0.0f) {
-            func_L01_004026A0(func_L39_00559E08, m);
+            draw_callback_add(wrench_swing_trail_draw_mp, m);
         }
         if (D_001D4BC0_sda_0055AA60 == 0) {
             m->uh[0x34 / 2] &= ~0x10;
@@ -217,7 +219,7 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
         if (m->b[0x42] == 6) {
             func_003BE418(m, 1, 0);
         }
-        func_L39_0055A300((u8 *)m);
+        wrench_sync_anim_mp_us((u8 *)m);
         if (!Is_0055B4D8(H->b + 0x19E4, 0x13) && !Is_0055B4D8(H->b + 0x19E4, 0x20)
             && !Is_0055B4D8(H->b + 0x19E4, 0x2A) && !Is_0055B4D8(H->b + 0x19E4, 0x6F)
             && !Is_0055B4D8(H->b + 0x19E4, 0x14)) {
@@ -228,13 +230,13 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
             }
         }
         {
-            O_0055B4D8 *o = (O_0055B4D8 *)H->ptr[0x2524 / 4];
+            MpWrenchMoby *o = (MpWrenchMoby *)H->ptr[0x2524 / 4];
             if (o->b[0x43] != o->b[0x42] || o->b[0x41] - o->b[0x40] >= 3) {
                 pv->uh[0x74 / 2]++;
             }
         }
         m->f[0x48 / 4] = H->f[0x610 / 4];
-        row = &D_L39_0047A968[H->h[0x107C / 2]];
+        row = &hero_attack_table_l39_us[H->h[0x107C / 2]];
         if (!IsB_0055B4D8(H->b + 0x19E6, 6) && !Is_0055B4D8(H->b + 0x19E4, 0x2A)) {
             return;
         }
@@ -245,8 +247,8 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
         }
         hit = 0;
         if (pv->h[0x7C / 2] != pv->h[0x74 / 2]) {
-            u8 a = ((O_0055B4D8 *)H->ptr[0x2524 / 4])->b[0x42];
-            if (a == ((O_0055B4D8 *)H->ptr[0x2524 / 4])->b[0x43]) {
+            u8 a = ((MpWrenchMoby *)H->ptr[0x2524 / 4])->b[0x42];
+            if (a == ((MpWrenchMoby *)H->ptr[0x2524 / 4])->b[0x43]) {
                 if (a == 0x17) {
                     s32 x = 0.0f <= H->f[0x628 / 4];
                     hit = x;
@@ -275,7 +277,7 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
         if (Is_0055B4D8(H->b + 0x19E4, 0x13) || Is_0055B4D8(H->b + 0x19E4, 0x6F)
             || Is_0055B4D8(H->b + 0x19E4, 0x2A)) {
             yaw = func_00388A28(H->f[0xFF0 / 4] - H->f[0xA0 / 4], H->f[0xFF4 / 4] - H->f[0xA4 / 4]);
-            if (D_L39_0047A968[H->h[0x107C / 2]].w[1] == 1) {
+            if (hero_attack_table_l39_us[H->h[0x107C / 2]].w[1] == 1) {
                 yaw = func_00389380(yaw, -1.5707964f);
             } else {
                 yaw = func_00389380(yaw, 1.5707964f);
@@ -293,7 +295,7 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
                     if (d > 1.5707964f) {
                         ok = 0;
                     }
-                    func_L39_0055A9A0(H->b, (f32 *)&s0);
+                    wrench_line_shorten_mp(H->b, (f32 *)&s0);
                 }
                 vec_add_ab(H->b + 0xFF0, H->b + 0xFE0, &s0);
             }
@@ -305,21 +307,21 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
 
             {
                 *(Q_0055B4D8 *)&s0 = H->q[0xA0 / 16];
-                func_L01_0050D180(H, &s0, &s0, 0.5f);
+                hero_raise_along_up(H, &s0, &s0, 0.5f);
                 ang = func_00388A28(H->f[0xFF0 / 4] - H->f[0xA0 / 4], H->f[0xFF4 / 4] - H->f[0xA4 / 4]);
                 *(Q_0055B4D8 *)&s1 = H->q[0xA0 / 16];
-                func_L01_0050D180(H, &s1, &s1, 0.5f);
+                hero_raise_along_up(H, &s1, &s1, 0.5f);
                 s2.x = func_00388960(ang) * 1.4f;
                 s2.y = func_00388978(ang) * 1.4f;
                 s2.z = 0.0f;
-                func_L39_0055A9A0(H->b, (f32 *)&s2);
+                wrench_line_shorten_mp(H->b, (f32 *)&s2);
                 vec_add_ab(&s1, &s1, &s2);
                 if (H->h[0x107E / 2] == 0 && func_003CE740(&s0, &s1, 2, 0, 0) != 0 && func_003D00C0() != 0
-                    && (D_L39_0025F840[0x18 / 4] == 0 || func_L01_00447C40(D_L39_0025F840[0x18 / 4]) != 0)) {
+                    && (coll_result_mp_us[0x18 / 4] == 0 || func_L01_00447C40(coll_result_mp_us[0x18 / 4]) != 0)) {
                     H->h[0x107E / 2] = 1;
-                    func_L39_005F0CE0(2, 0, m);
-                    func_L39_0055A700(m, H);
-                    if (D_L39_0025F840[0x18 / 4] != 0) {
+                    moby_play_sound_mp(2, 0, m);
+                    wrench_sparks_mp(m, H);
+                    if (coll_result_mp_us[0x18 / 4] != 0) {
                         if (H->b[0x1A06] == 0) {
                             s3.x = func_00388960(yaw);
                             s3.y = func_00388978(yaw);
@@ -327,21 +329,21 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
                         } else {
                             *(Q_0055B4D8 *)&s3 = H->q[0x20 / 16];
                         }
-                        func_L01_00443938(D_L39_0025F840[0x18 / 4], m, 0x10001, &D_L39_0025F840[0x20 / 4], &s3, 1.0f);
+                        damage_queue_add(coll_result_mp_us[0x18 / 4], m, 0x10001, &coll_result_mp_us[0x20 / 4], &s3, 1.0f);
                     }
                 }
             }
         }
-        if (Is_0055B4D8(H->b + 0x19E4, 0x14) && func_L39_00630400(H, 27.0f) != 0) {
+        if (Is_0055B4D8(H->b + 0x19E4, 0x14) && hero_anim_passed_frame_mp(H, 27.0f) != 0) {
             V4_0055B4D8 s0, s1;
 
             {
-                func_L39_005F0CE0(2, 0, m);
+                moby_play_sound_mp(2, 0, m);
                 *(Q_0055B4D8 *)&s1 = *(Q_0055B4D8 *)&s0 = H->q[0xFF0 / 16];
-                func_L01_0050D180(H, &s0, &s0, 0.7f);
-                func_L01_0050D180(H, &s1, &s1, -0.9f);
+                hero_raise_along_up(H, &s0, &s0, 0.7f);
+                hero_raise_along_up(H, &s1, &s1, -0.9f);
                 if (func_003CE740(&s0, &s1, 2, 0, 0) != 0) {
-                    func_L39_0055A700(m, H);
+                    wrench_sparks_mp(m, H);
                 }
             }
         }
@@ -363,7 +365,7 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
             s3.x = func_00388960(yaw);
             s3.y = func_00388978(yaw);
             s3.z = 0.0f;
-            func_L01_00443628(&s0, m, 0x10001, dmg, &s3);
+            damage_info_fill(&s0, m, 0x10001, dmg, &s3);
             func_00388880(&s0, &s0, k);
             s0.w = 5627.925f;
             ((u8 *)&s0)[0x19] = 1;
@@ -372,15 +374,15 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
             ((u8 *)&s0)[0x18] = 0;
             if (H->b[0x1A06] != 0) {
                 qzero(&s3);
-                func_L01_0044DBC8(H->ptr[0x2524 / 4], &s3, 1.0f, 0.0f, 1.0f);
+                moby_add_local_offset(H->ptr[0x2524 / 4], &s3, 1.0f, 0.0f, 1.0f);
             }
-            if (func_L01_00443AB8(H->b + 0xFE0, H->b + 0xFF0, H->b + 0x1000, H->b + 0x1010, H->ptr[0x2524 / 4], &s0, 5) != 0
-                && D_L39_0025F840[0x18 / 4] != 0 && func_L01_003378A0() == 0 && H->h[0x107E / 2] == 0) {
-                if (D_L39_0025F840[0x18 / 4] == 0 || (O_0055B4D8 *)D_L39_0025F840[0x18 / 4]->ptr[0x24 / 4] == 0
-                    || ((O_0055B4D8 *)D_L39_0025F840[0x18 / 4]->ptr[0x24 / 4])->b[0x46] != 0x14) {
+            if (wrench_sweep_test(H->b + 0xFE0, H->b + 0xFF0, H->b + 0x1000, H->b + 0x1010, H->ptr[0x2524 / 4], &s0, 5) != 0
+                && coll_result_mp_us[0x18 / 4] != 0 && wrench_hit_blocked() == 0 && H->h[0x107E / 2] == 0) {
+                if (coll_result_mp_us[0x18 / 4] == 0 || (MpWrenchMoby *)coll_result_mp_us[0x18 / 4]->ptr[0x24 / 4] == 0
+                    || ((MpWrenchMoby *)coll_result_mp_us[0x18 / 4]->ptr[0x24 / 4])->b[0x46] != 0x14) {
                     H->h[0x107E / 2] = 1;
-                    func_L39_005F0CE0(func_L01_00337850(), 0, m);
-                    func_L39_0055A700(m, H);
+                    moby_play_sound_mp(wrench_hit_sound(), 0, m);
+                    wrench_sparks_mp(m, H);
                 }
             }
             {
@@ -397,12 +399,12 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
                     rad = 0.47f;
                 }
                 if (func_003CF790(&s4, rad, 0, H->ptr[0x2524 / 4], &s0) != 0) {
-                    if ((D_L39_002638C0[0] == 0 || D_L39_002638C0[0]->ptr[0x24 / 4] == 0
-                         || ((O_0055B4D8 *)D_L39_002638C0[0]->ptr[0x24 / 4])->b[0x46] != 0x12)
-                        && func_L01_003378A0() == 0 && H->h[0x107E / 2] == 0) {
+                    if ((coll_query_moby_list_us[0] == 0 || coll_query_moby_list_us[0]->ptr[0x24 / 4] == 0
+                         || ((MpWrenchMoby *)coll_query_moby_list_us[0]->ptr[0x24 / 4])->b[0x46] != 0x12)
+                        && wrench_hit_blocked() == 0 && H->h[0x107E / 2] == 0) {
                         H->h[0x107E / 2] = 1;
-                        func_L39_005F0CE0(func_L01_00337850(), 0, m);
-                        func_L39_0055A700(m, H);
+                        moby_play_sound_mp(wrench_hit_sound(), 0, m);
+                        wrench_sparks_mp(m, H);
                     }
                 }
             }
@@ -418,17 +420,17 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
         f32 dist;
         f32 k;
 
-        func_L01_0044B1E0(H->b + 0x1780, 0);
+        update_moby_transform_history(H->b + 0x1780, 0);
         m->ptr[0xB8 / 4] = H->ptr[0x2524 / 4];
         H->b[0x46C] = 2;
         if (m->b[0x20] == 10) {
             s32 id = H->i[0x2404 / 4];
-            Snd_0055B4D8 *e;
-            if (id == -1 || (e = &D_L39_001FE1A0[id], *(u8 **)&e->b[0xDC] != H->ptr[0x2524 / 4]) || e->b[0xD0] == 0) {
-                H->i[0x2404 / 4] = func_L39_005F0CE0(0xB, 4, H->ptr[0x2524 / 4]);
+            MpWrenchSoundSlot *e;
+            if (id == -1 || (e = &mp_sound_state_us[id], *(u8 **)&e->b[0xDC] != H->ptr[0x2524 / 4]) || e->b[0xD0] == 0) {
+                H->i[0x2404 / 4] = moby_play_sound_mp(0xB, 4, H->ptr[0x2524 / 4]);
             }
         }
-        func_L01_0044B010(m, 0.0f, 0.0f, 0.40724349f);
+        moby_rotate_angles(m, 0.0f, 0.0f, 0.40724349f);
         if (H->h[0x107E / 2] != 0 && func_00388398(&pv->b[0x6C]) != 0) {
             H->h[0x107E / 2] = 0;
         }
@@ -485,12 +487,12 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
             vec_add_ab(&m->q[1], &m->q[1], &s1);
             if (dist / pv->f[0x60 / 4] < 4.0f && H->i[0x630 / 4] != -1) {
                 s32 id;
-                Snd_0055B4D8 *e;
-                func_L39_00628F50(H, 2);
+                MpWrenchSoundSlot *e;
+                hero_anim_exit_loop_mp_us(H, 2);
                 H->i[0x634 / 4] = 0xD;
                 id = H->i[0x2404 / 4];
-                if (id != -1 && (e = &D_L39_001FE1A0[id], *(u8 **)&e->b[0xDC] == H->ptr[0x2524 / 4]) && e->b[0xD0] != 0) {
-                    func_L39_005F0988(id);
+                if (id != -1 && (e = &mp_sound_state_us[id], *(u8 **)&e->b[0xDC] == H->ptr[0x2524 / 4]) && e->b[0xD0] != 0) {
+                    sound_stop_mp(id);
                 }
                 H->i[0x2404 / 4] = -1;
             }
@@ -501,24 +503,24 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
             }
             if (reached || close) {
                 s32 id;
-                Snd_0055B4D8 *e;
+                MpWrenchSoundSlot *e;
                 if (!close) {
-                    func_L39_006377E8(H, 5, 0);
+                    hero_play_sound_mp(H, 5, 0);
                 }
                 id = H->i[0x2404 / 4];
-                if (id != -1 && (e = &D_L39_001FE1A0[id], *(u8 **)&e->b[0xDC] == H->ptr[0x2524 / 4]) && e->b[0xD0] != 0) {
-                    func_L39_005F0988(id);
+                if (id != -1 && (e = &mp_sound_state_us[id], *(u8 **)&e->b[0xDC] == H->ptr[0x2524 / 4]) && e->b[0xD0] != 0) {
+                    sound_stop_mp(id);
                 }
                 H->i[0x2404 / 4] = -1;
-                func_L01_0044B4B8(H->b + 0x1780);
+                clear_moby_transform_history(H->b + 0x1780);
                 H->b[0x46A] = 0;
                 m->b[0x20] = 0;
             }
         }
         hit = 0;
         if (func_003CE740(&s0, &m->q[1], 2, 0, 0) != 0 && func_003D00C0() != 0) {
-            if (D_L39_0025F840[0x18 / 4] == 0 || func_L39_005B6970(D_L39_0025F840[0x18 / 4]) == 0) {
-                hit = ((s32 *)D_L39_0025F840)[0x1C / 4] != 0;
+            if (coll_result_mp_us[0x18 / 4] == 0 || moby_is_class_type_9_mp(coll_result_mp_us[0x18 / 4]) == 0) {
+                hit = ((s32 *)coll_result_mp_us)[0x1C / 4] != 0;
             }
         }
         if (hit || pv->h[0x76 / 2] != 0) {
@@ -526,10 +528,10 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
             if (H->h[0x107E / 2] == 0) {
                 pv->i[0x6C / 4] = 0x1E;
                 H->h[0x107E / 2] = 1;
-                func_L39_005F0CE0(2, 0, m);
+                moby_play_sound_mp(2, 0, m);
             }
             if (m->b[0x20] == 10) {
-                func_L39_0055A700(m, H);
+                wrench_sparks_mp(m, H);
                 pv->f[0x60 / 4] *= 0.5f;
                 m->b[0x20] = 11;
             }
@@ -542,11 +544,11 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
             V4_0055B4D8 s2, s3, s4, s5, s6, s7;
 
             func_00388830(&s4, &pv->q[4], k);
-            func_L01_00443628(&s1, m, 0x10001, Weap_0055B4D8(H->b, 10)->f[0x30 / 4], &s4);
+            damage_info_fill(&s1, m, 0x10001, Weap_0055B4D8(H->b, 10)->f[0x30 / 4], &s4);
             s1.z = 1.0f;
             if (H->b[0x1A06] != 0) {
                 qzero(&s1);
-                func_L01_0044DBC8(H->ptr[0x2524 / 4], &s1, k, 0.0f, 1.0f);
+                moby_add_local_offset(H->ptr[0x2524 / 4], &s1, k, 0.0f, 1.0f);
             }
             ((u8 *)&s1)[0x19] = 1;
             s1.w = 5627.925f;
@@ -555,16 +557,16 @@ void func_L39_0055AA60(O_0055B4D8 *m) {
             func_003BDA38(m, 1, &s5);
             if (func_003CF790(&s5, 0.4f, 0, H->ptr[0x2524 / 4], &s1) != 0
                 || (func_003BDA38(m, 0, &s5), func_003CF790(&s5, 0.4f, 0, H->ptr[0x2524 / 4], &s1) != 0)) {
-                if (H->h[0x107E / 2] == 0 && D_L39_0025F840[0x18 / 4] != 0
-                    && (D_L39_0025F840[0x18 / 4]->ptr[0x24 / 4] == 0 || ((O_0055B4D8 *)D_L39_0025F840[0x18 / 4]->ptr[0x24 / 4])->b[0x46] != 0x14)) {
-                    O_0055B4D8 *q = func_0037E0B8(D_L39_0025F840[0x18 / 4]);
-                    if (q == 0 || q->h[0x1C / 2] == 0 || (O_0055B4D8 *)q->ptr[0x18 / 4] != m) {
-                        *(Q_0055B4D8 *)&s7 = D_L39_0025F840[0x18 / 4]->q[1];
+                if (H->h[0x107E / 2] == 0 && coll_result_mp_us[0x18 / 4] != 0
+                    && (coll_result_mp_us[0x18 / 4]->ptr[0x24 / 4] == 0 || ((MpWrenchMoby *)coll_result_mp_us[0x18 / 4]->ptr[0x24 / 4])->b[0x46] != 0x14)) {
+                    MpWrenchMoby *q = func_0037E0B8(coll_result_mp_us[0x18 / 4]);
+                    if (q == 0 || q->h[0x1C / 2] == 0 || (MpWrenchMoby *)q->ptr[0x18 / 4] != m) {
+                        *(Q_0055B4D8 *)&s7 = coll_result_mp_us[0x18 / 4]->q[1];
                         func_003BEB58(&s6, &s5, &s7, 0.5f);
-                        func_L39_0055A510(&s6, 5);
+                        wrench_spark_burst_mp(&s6, 5);
                         pv->i[0x6C / 4] = 0x1E;
                         H->h[0x107E / 2] = 1;
-                        func_L39_005F0CE0(func_L01_00337850(), 0, m);
+                        moby_play_sound_mp(wrench_hit_sound(), 0, m);
                     }
                 }
             }

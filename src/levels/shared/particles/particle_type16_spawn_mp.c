@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005C7F38 */
 typedef int s128 __attribute__((mode(TI)));
@@ -10,38 +14,38 @@ typedef struct {
     s16 h24;
     s16 h26;
     f32 f28;
-} Sub_00462578;
+} FallingDropVars;
 
-extern f32 D_L39_0024BB48;
-extern u8 *D_L39_00296858[];
-extern s32 func_00382468(s32);
+extern f32 frame_time_fraction_mp;
+extern u8 *particle_type16_textures_mp[];
+extern s32 rand_below(s32);
 extern u8 *func_L39_005C4390(s32);
-extern u8 func_0019D510(void);
+extern u8 mp_rand(void);
 
 /* Spawns a type 16 particle with a position, velocity, color, lifetime, texture variant and
    size, and records a height 0.5 below the start. Returns 0 if the lifetime is 0 or none is
    free; when the frame time runs high it also skips spawns at random. */
-u8 *func_L39_005C7F38(s128 *position, s128 *velocity, s32 color, s32 a3, s32 life, s32 variant, f32 size) {
+u8 *particle_type16_spawn_mp(s128 *position, s128 *velocity, s32 color, s32 a3, s32 life, s32 variant, f32 size) {
     u8 *particle;
-    Sub_00462578 *data;
+    FallingDropVars *data;
     u8 *texture_ptr;
 
     if (life == 0) {
         return 0;
     }
     {
-        if (0.9f < D_L39_0024BB48) {
-            if (func_00382468(3) == 0) {
+        if (0.9f < frame_time_fraction_mp) {
+            if (rand_below(3) == 0) {
                 return 0;
             }
         }
-        if (0.95f < D_L39_0024BB48) {
-            if (func_00382468(2) == 0) {
+        if (0.95f < frame_time_fraction_mp) {
+            if (rand_below(2) == 0) {
                 return 0;
             }
         }
-        if (1.0f < D_L39_0024BB48) {
-            if (func_00382468(1) == 0) {
+        if (1.0f < frame_time_fraction_mp) {
+            if (rand_below(1) == 0) {
                 return 0;
             }
         }
@@ -54,12 +58,12 @@ u8 *func_L39_005C7F38(s128 *position, s128 *velocity, s32 color, s32 a3, s32 lif
         *(f32 *)(particle + 12) = size;
         particle[9] = 68;
         particle[3] = 68;
-        particle[8] = func_0019D510();
-        texture_ptr = D_L39_00296858[0] + variant;
+        particle[8] = mp_rand();
+        texture_ptr = particle_type16_textures_mp[0] + variant;
         if (variant == 3) {
-            texture_ptr = D_L39_00296858[0];
+            texture_ptr = particle_type16_textures_mp[0];
         }
-        data = (Sub_00462578 *)(particle + 32);
+        data = (FallingDropVars *)(particle + 32);
         particle[2] = *texture_ptr;
         *(s16 *)(particle + 10) = life;
         data->h24 = life;

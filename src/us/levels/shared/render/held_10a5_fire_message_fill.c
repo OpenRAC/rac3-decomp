@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_0053D1C0 (src/levels/shared/L39_00537998.c): 0.4 -> 0.333333 */
+/* NTSC-U counterpart of `mp_node_send_event_1` (src/levels/shared/L39_00537998.c): 0.4 -> 0.333333 */
 extern void func_0038CF68_0053CA28(void *, void *, f32);
 
 /* localdecomp:start func_L39_0053CA28 */
@@ -9,7 +10,7 @@ extern void func_0038CF68_0053CA28(void *, void *, f32);
 
 /* Copies a packed counter and phase from a linked object into message b, and when b's type is 8
  * clamps a vector at p+32 to length 0.333 and copies it into b. */
-void func_L39_0053CA28(u8 *a0, u8 *b) {
+void held_10a5_fire_message_fill(u8 *a0, u8 *b) {
     u8 *p = *(u8 **)(a0 + 104);
     u8 *q = *(u8 **)(p + 80);
     s32 d;

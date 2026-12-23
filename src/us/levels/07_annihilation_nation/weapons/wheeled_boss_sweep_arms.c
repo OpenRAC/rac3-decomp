@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
 
 /* NTSC-U counterpart of func_L07_003B3C78 (src/levels/07_annihilation_nation/L07_003AF600.c): 0.009 -> 0.0075 */
 #include "structs/moby.h"
@@ -20,16 +21,16 @@ typedef struct {
     f32 x, y, z, w;
 } __attribute__((aligned(16))) V4_003B0660;
 #include "vu0.h"
-typedef struct V4_3B0738 {
+typedef struct ChargeSparkVector {
     f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_3B0738;
+} __attribute__((aligned(16))) ChargeSparkVector;
 #include "vu0.h"
 #include "vu0.h"
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003B0F20;
 #include "vu0.h"
-typedef struct { void *owner; u8 pad[8]; u8 counts[7]; u8 pad13[13]; u8 *group[4]; u8 *special[4]; } Vars_003B0FE0;
+typedef struct { void *owner; u8 pad[8]; u8 counts[7]; u8 pad13[13]; u8 *group[4]; u8 *special[4]; } EnemySpawnerVars;
 #include "vu0.h"
-typedef struct { u8 pad[4]; s16 damage; } Damage_003B13E8;
+typedef struct { u8 pad[4]; s16 damage; } SpawnerCrushDamage;
 typedef struct Type1 Type1;
 struct Type1 {
     char _p0[0x20];
@@ -49,15 +50,15 @@ typedef struct {
     u8 b24;
     u8 pad25;
     u8 b26;
-} Priv_003AFCF0;
+} BeamShotVars;
 typedef struct {
     u8 pad00[0x18];
     u8 *p18;
     s32 w1C;
     vu0_v4 v20;
-} Glob_003AFCF0;
+} CollisionLineResult;
 typedef int Quad_003B1958 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x25C0]; u8 *hero; } HeroState_003B1A30;
+typedef struct { u8 pad[0x25C0]; u8 *hero; } BeamShotHeroView;
 typedef struct {
     vu0_v4 pos;
     f32 f10;
@@ -67,8 +68,8 @@ typedef struct {
     f32 f20;
     u8 b24;
 } Priv_003B1C08;
-typedef struct { f32 x, y, z; } V3_003B1C08;
-typedef struct { f32 u, v; } UV_003B1C08;
+typedef struct { f32 x, y, z; } BeamShotVertex;
+typedef struct { f32 u, v; } BeamShotUv;
 #include "vu0.h"
 #include "structs/moby.h"
 typedef struct {
@@ -76,17 +77,17 @@ typedef struct {
     u8 state;
 } S_3B28B8;
 #include "vu0.h"
-extern void func_L07_003B2388(void *);
-typedef struct { u8 b[16]; } Hit_003B3160;
-typedef struct { u8 pad[0x144]; void *obj; s32 count; } G_003B3570;
+extern void wheeled_boss_sweep_arms(void *);
+typedef struct { u8 b[16]; } WheeledBossDamageData;
+typedef struct { u8 pad[0x144]; void *obj; s32 count; } CameraClaimSlot;
 #include "structs/moby.h"
 #include "vu0.h"
-typedef struct { vu0_q q[6]; } Saved_003B3A88;
+typedef struct { vu0_q q[6]; } WheeledBossWheelPositions;
 
 /* localdecomp:start func_L07_003B2388 */
-void func_L07_003B2388(void *self) {
+void wheeled_boss_sweep_arms(void *self) {
     extern f32 fe_func_003C3BE8(f32, f32, f32);
-    extern void func_L07_003B24C0(void *, s32, f32);
+    extern void wheeled_boss_pose_arm(void *, s32, f32);
     u8 *p = *(u8 **)((u8 *)self + 0x68);
     f32 v;
     f32 r;
@@ -128,7 +129,7 @@ void func_L07_003B2388(void *self) {
         } else {
             r = v + 2.0f;
         }
-        func_L07_003B24C0(self, i, r);
+        wheeled_boss_pose_arm(self, i, r);
     }
 }
 /* localdecomp:end func_L07_003B2388 */

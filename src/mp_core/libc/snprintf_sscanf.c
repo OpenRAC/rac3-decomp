@@ -15,17 +15,17 @@ typedef struct {
     s32 size;
     u8 pad18[0x54 - 0x18];
     void *context;
-} StringOutput_0011FFA8;
+} StringOutputStream;
 typedef char *va_list_0011FFA8;
 extern void *mp_libc_context[];
-extern s32 func_00123540_0011FFA8(StringOutput_0011FFA8 *, const char *, va_list_0011FFA8);
+extern s32 func_00123540_0011FFA8(StringOutputStream *, const char *, va_list_0011FFA8);
 
 /* snprintf: Format the trailing arguments into destination. Reserve room for NUL if size is
  * positive. Return the formatter count or a negative error. */
 s32 func_0011FFA8(char *destination, u32 size, const char *format, ...) {
     s32 count;
     va_list_0011FFA8 arguments;
-    StringOutput_0011FFA8 stream;
+    StringOutputStream stream;
 
     /* Combine write mode with the string stream flag. */
     stream.flags = 0x208;
@@ -101,19 +101,19 @@ typedef struct {
     u8 *lineBuffer;
     u8 pad48[0x54 - 0x48];
     void *context;
-} StringInput_001200E0;
+} StringInputStream;
 typedef char *va_list_001200E0;
 extern void *mp_libc_context[];
 extern s32 func_00120884();
 extern s32 string_input_eof();
-extern s32 func_00124EC8_001200E0(StringInput_001200E0 *, const char *, va_list_001200E0);
+extern s32 func_00124EC8_001200E0(StringInputStream *, const char *, va_list_001200E0);
 
 /* sscanf: Scan text with format into the trailing output pointers. Return the assignment
  * count or -1 for input failure before an assignment. */
 s32 mp_sscanf(const char *text, const char *format, ...) {
     s32 assigned;
     va_list_001200E0 arguments;
-    StringInput_001200E0 stream;
+    StringInputStream stream;
 
     stream.flags = 4;
     stream.buffer = stream.current = (u8 *)text;

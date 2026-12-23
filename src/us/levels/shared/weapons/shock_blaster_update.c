@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0036B670 (src/levels/shared/L01_0036B670.c).
  * Uses the 60 Hz charge, cooldown and particle timers. Both writes to the
@@ -17,13 +19,13 @@ typedef struct {
     u16 h1A;
     f32 f1C;
     s32 i20;
-} Packet_0036A790;
+} ShockBlasterDamage;
 typedef struct {
     u8 pad0[0x20];
     u8 phase;
     u8 pad21[0x7C - 0x21];
     s16 bangles;
-} Moby_0036A790;
+} ShockBlasterMoby;
 typedef struct {
     f32 f00;
     s16 h4;
@@ -45,7 +47,7 @@ typedef struct {
     s32 i54;
     s32 i58;
     s32 i5C;
-} Vars_0036A790;
+} ShockBlasterVars;
 typedef struct {
     u8 pad0[0xBD8];
     u8 *fBD8;
@@ -73,12 +75,12 @@ typedef struct {
     s16 h2874;
     u8 pad2876[0x28BC - 0x2876];
     s32 f28BC;
-} Hero_0036A790;
+} ShockBlasterHero;
 typedef struct {
     u8 pad0[0x1A0];
     s32 w1A0;
     s32 w1A4;
-} Pad_0036A790;
+} ShockBlasterPad;
 typedef struct {
     u8 p0;
     u8 kind;
@@ -89,34 +91,34 @@ typedef struct {
     u8 p54[0x6C - 0x54];
     f32 f6C;
     u8 p70[0xF0 - 0x70];
-} Row_0036A790;
+} ShockBlasterWeaponRow;
 typedef struct {
     u8 pad[0x1A0];
     u8 *p1A0;
-} T_221098_0036A790;
+} ShockChargeTextures;
 typedef struct {
     u8 pad[0xD0];
     u8 bD0;
     u8 padD1[0xDC - 0xD1];
     u8 *wDC;
     u8 padE0[0x80 - 0x60];
-} Slot_0036A790;
-extern Hero_0036A790 D_001A4BE0_0036A790;
-extern Pad_0036A790 *D_001D52FC_0036A790;
-extern Row_0036A790 D_L01_002C5640_0036A790[];
-extern u8 D_001425C0[];
-extern u8 D_00142A60[];
+} SoundSlot;
+extern ShockBlasterHero D_001A4BE0_0036A790;
+extern ShockBlasterPad *D_001D52FC_0036A790;
+extern ShockBlasterWeaponRow D_L01_002C5640_0036A790[];
+extern u8 item_weapon_rows_us[];
+extern u8 item_flags_us[];
 extern s32 D_L01_001D6694_36A790;
 __asm__(".extern D_L01_001D6694_36A790, 4");
 extern s32 D_L01_001D6694_0036A790;
-extern s32 D_001D545C;
-extern s32 D_L01_001D7BE0;
+extern s32 level_current_us;
+extern s32 challenge_current_index_us;
 __asm__(".extern D_L01_001D7BE0, 4");
 extern u8 D_L01_001D66B0_0036A790[8];
-extern T_221098_0036A790 D_L01_00221118_0036A790;
-extern u8 D_001A30B0[];
-extern u8 D_L01_002B3940[];
-extern u8 *D_L01_001EEB00[];
+extern ShockChargeTextures D_L01_00221118_0036A790;
+extern u8 sound_slots_base_us[];
+extern u8 shock_blaster_rumble_pattern_us[];
+extern u8 *ball_touched_mobys_us[];
 extern Vec_0036A790 D_L01_001E2A60_0036A790[];
 typedef struct {
     u8 p0[0x20];
@@ -127,14 +129,14 @@ typedef struct {
     f32 f30;
     u8 p34[4];
     s32 f38;
-} Shake_0036A790;
-extern Shake_0036A790 D_L01_001E2AC0_0036A790;
-extern s32 D_L01_001E1D94;
+} CameraShake;
+extern CameraShake D_L01_001E2AC0_0036A790;
+extern s32 shock_blaster_dry_fire_pending_us;
 __asm__(".extern D_L01_001E1D94, 4");
-extern s32 D_L01_001E1D9C;
+extern s32 shock_blaster_ring_timer_us;
 extern s32 D_L01_001E1D94_0036A790;
 extern s32 D_L01_001E1D98_0036A790;
-extern s32 D_L01_001DD850;
+extern s32 shock_blaster_fire_delay_strong_us;
 __asm__(".extern D_L01_001DD850, 4");
 extern s32 D_L01_001DD854_0036A790;
 __asm__(".extern D_L01_001DD854_0036A790, 4");
@@ -142,7 +144,7 @@ extern s32 D_L01_001DD858_0036A790;
 __asm__(".extern D_L01_001DD858_0036A790, 4");
 extern s32 D_L01_001DD85C_0036A790;
 __asm__(".extern D_L01_001DD85C_0036A790, 4");
-extern s32 D_L01_001DD860;
+extern s32 shock_blaster_reticle_width;
 __asm__(".extern D_L01_001DD860, 4");
 extern s32 D_L01_001DD884_0036A790;
 __asm__(".extern D_L01_001DD884_0036A790, 4");
@@ -158,46 +160,46 @@ extern f32 D_L01_001DD8A0_0036A790;
 __asm__(".extern D_L01_001DD8A0_0036A790, 4");
 extern f32 D_L01_001DD8A4_0036A790;
 __asm__(".extern D_L01_001DD8A4_0036A790, 4");
-void func_L01_0036A790(Moby_0036A790 *moby)
+void shock_blaster_update_us(ShockBlasterMoby *moby)
 {
     extern s32 fe_func_0038CB00(s16 *);
     extern s32 fe_func_0038CAD0(s32 *);
     extern s32 fe_func_003A52A0(s32, s32, void *);
-    extern void func_L01_004FC518(s32, s32);
-    extern void func_L01_0040BB20(void *);
-    extern s32 func_L01_004C7588(f32, f32);
-    extern void func_L01_003F4D78(s32, void *, s32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
-    extern s32 func_L01_0050DA08(s32);
+    extern void hero_change_state_us(s32, s32);
+    extern void timer_tick_seconds(void *);
+    extern s32 crosshair_colour_us(f32, f32);
+    extern void reticle_marker_add(s32, void *, s32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+    extern s32 ammo_get(s32);
     extern void fe_func_003C2F58(s32, s32, void *);
-    extern s32 func_L01_004A6D20(void *, s32);
+    extern s32 sound_slot_active_for_moby(void *, s32);
     extern s32 fe_func_00382498(s32, s32);
-    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-    extern s32 func_L01_0050D8F8(s32, s32);
-    extern void func_L01_004E6A08(s32);
-    extern s32 func_L01_003F0118(void *, s32);
+    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern s32 ammo_use(s32, s32);
+    extern void hero_fire_anim_us(s32);
+    extern s32 rumble_start(void *, s32);
     extern f32 fe_func_00382538(void);
-    extern void func_L01_003F0338(s32, s32);
-    extern void func_L01_004026A0(void *, void *);
-    extern void func_L01_0036C078(void *);
-    extern void func_L01_0036CB68(s32);
-    extern void func_L01_0036C910(u8 *);
-    extern void func_L01_00454298(void *, void *, void *, f32);
-    extern void func_L01_0036BB68(Moby_0036A790 *, Vec_0036A790 *);
+    extern void rumble_stop(s32, s32);
+    extern void draw_callback_add(void *, void *);
+    extern void shock_blaster_shot_draw_us(void *);
+    extern void shock_blaster_charge_warp(s32);
+    extern void shock_blaster_charge_rings(u8 *);
+    extern void aim_at_target(void *, void *, void *, f32);
+    extern void shock_blaster_muzzle_us(ShockBlasterMoby *, Vec_0036A790 *);
     extern void fe_func_0038CE20(void *, void *, f32);
     extern s32 fe_func_003D4D00(void *, s32, void *, s32, f32);
-    extern void func_L01_00443840(void *, void *);
+    extern void damage_queue(void *, void *);
     extern void func_L01_0034BF98(void *, s32, void *);
     extern void fe_func_0038CF68(void *dst, void *src, f32 s);
     extern f32 fe_func_003824E0(f32, f32);
     extern void fe_func_0038D890(void *, void *, void *, f32);
     extern void fe_func_003A4F28(s32);
     extern u8 *func_L01_0036B888(u8 *, vu0_v4 *, vu0_v4 *, f32 *, f32);
-    Packet_0036A790 P;
+    ShockBlasterDamage P;
     Vec_0036A790 V30, V40, V50;
     u8 *arr60[23];
     s32 arrC0[23];
     Vec_0036A790 V120, V130, V140, V150;
-    Vars_0036A790 *vars = *(Vars_0036A790 **)((u8 *)moby + 0x68);
+    ShockBlasterVars *vars = *(ShockBlasterVars **)((u8 *)moby + 0x68);
     s32 l;
     s32 can = 0, fire = 0, nhit = 0, count = 0;
     u8 *hit;
@@ -210,15 +212,15 @@ void func_L01_0036A790(Moby_0036A790 *moby)
         vars->i4C = -1;
         vars->i58 = -1;
         vars->i50 = 0;
-        D_L01_001E1D9C = 0;
+        shock_blaster_ring_timer_us = 0;
     }
-    if (D_L01_002C5640_0036A790[D_001425C0[0x27]].kind >= 2)
-        D_00142A60[0x27] |= 0x20;
-    if (D_L01_002C5640_0036A790[D_001425C0[0x27]].kind >= 3)
-        D_00142A60[0x27] |= 2;
-    if (D_L01_002C5640_0036A790[D_001425C0[0x27]].kind >= 2)
+    if (D_L01_002C5640_0036A790[item_weapon_rows_us[0x27]].kind >= 2)
+        item_flags_us[0x27] |= 0x20;
+    if (D_L01_002C5640_0036A790[item_weapon_rows_us[0x27]].kind >= 3)
+        item_flags_us[0x27] |= 2;
+    if (D_L01_002C5640_0036A790[item_weapon_rows_us[0x27]].kind >= 2)
         moby->bangles = 3;
-    else if (D_L01_002C5640_0036A790[D_001425C0[0x27]].kind == 1)
+    else if (D_L01_002C5640_0036A790[item_weapon_rows_us[0x27]].kind == 1)
         moby->bangles = 2;
     if (D_001A4BE0_0036A790.f1430)
         D_001A4BE0_0036A790.fBD8 = D_001A4BE0_0036A790.f1430;
@@ -233,11 +235,11 @@ void func_L01_0036A790(Moby_0036A790 *moby)
             moby->phase = 1;
     }
     if (D_001A4BE0_0036A790.state == 1)
-        func_L01_004FC518(0x1D, 1);
-    func_L01_0040BB20(vars);
+        hero_change_state_us(0x1D, 1);
+    timer_tick_seconds(vars);
     if (D_001A4BE0_0036A790.state == 0x1D || D_001A4BE0_0036A790.f16B0) {
-        s32 id = func_L01_004C7588(0.949999988079071f, 150.0f);
-        func_L01_003F4D78(0, moby, id, 0, 0x5B, -1, 4, 1.0f, 1.5707963705062866f, 90.0f, 0.5f, 0.5f,
+        s32 id = crosshair_colour_us(0.949999988079071f, 150.0f);
+        reticle_marker_add(0, moby, id, 0, 0x5B, -1, 4, 1.0f, 1.5707963705062866f, 90.0f, 0.5f, 0.5f,
                           D_L01_001DD8A0_0036A790, D_L01_001DD8A4_0036A790);
     } else {
         D_001A4BE0_0036A790.f16D4 = 0;
@@ -258,8 +260,8 @@ void func_L01_0036A790(Moby_0036A790 *moby)
             vars->i54 = 0;
         }
 
-        if (D_L01_002C5640_0036A790[D_001425C0[0x27]].kind != 0) {
-            if ((D_001D52FC_0036A790->w1A0 & D_001A4BE0_0036A790.fire_button) && func_L01_0050DA08(-1) &&
+        if (D_L01_002C5640_0036A790[item_weapon_rows_us[0x27]].kind != 0) {
+            if ((D_001D52FC_0036A790->w1A0 & D_001A4BE0_0036A790.fire_button) && ammo_get(-1) &&
                 !D_001A4BE0_0036A790.no_firing && !D_L01_001D6694_0036A790 &&
                 D_001A4BE0_0036A790.state != 0x74) {
                 if ((u32)vars->i50 < 0x14) {
@@ -270,7 +272,7 @@ void func_L01_0036A790(Moby_0036A790 *moby)
 
                 vars->i50 = vars->i50 + 1;
                 fe_func_003C2F58((s32)moby, 0, &vars->pos10);
-                if (func_L01_004A6D20(moby, vars->i58) == 0)
+                if (sound_slot_active_for_moby(moby, vars->i58) == 0)
                     vars->i58 = fe_func_003A52A0(4, 4, moby);
                 if (vars->i50 >= 0x4F) {
                     vars->i54 = 1;
@@ -278,7 +280,7 @@ void func_L01_0036A790(Moby_0036A790 *moby)
                         s32 i;
                         for (i = 0; i < 2; i++) {
                             s32 life = fe_func_00382498(10, 20);
-                            u8 *p = func_L01_0046DCB8(&vars->pos10, D_L01_001D66B0_0036A790, life, 0x965050,
+                            u8 *p = particle_spawn_sprite(&vars->pos10, D_L01_001D66B0_0036A790, life, 0x965050,
                                                       fe_func_00382498(-1, -3), 0x40, 0, 0, 42000.0f,
                                                       178500.0f, -0.000277777785f);
                             if (p != 0)
@@ -291,7 +293,7 @@ void func_L01_0036A790(Moby_0036A790 *moby)
                         for (j = 0; j < 2; j++) {
                             s32 life = fe_func_00382498(10, 20);
                             u32 col = ((vars->i50 + 0x20) << 16) | 0x8000 | (0xFF - vars->i50 / 2);
-                            u8 *p = func_L01_0046DCB8(&vars->pos10, D_L01_001D66B0_0036A790, life, col,
+                            u8 *p = particle_spawn_sprite(&vars->pos10, D_L01_001D66B0_0036A790, life, col,
                                                       fe_func_00382498(-1, -3), vars->i50 / 3, 0, 0, 21000.0f,
                                                       115500.0f, -0.000277777785f);
                             if (p != 0)
@@ -300,7 +302,7 @@ void func_L01_0036A790(Moby_0036A790 *moby)
                     }
                 }
             } else {
-                if ((D_001D52FC_0036A790->w1A4 & D_001A4BE0_0036A790.fire_button) && !func_L01_0050DA08(-1))
+                if ((D_001D52FC_0036A790->w1A4 & D_001A4BE0_0036A790.fire_button) && !ammo_get(-1))
                     fe_func_003A52A0(3, 0, moby);
                 if (vars->i50 >= 0x4F)
                     fire = 1;
@@ -308,8 +310,8 @@ void func_L01_0036A790(Moby_0036A790 *moby)
                     fire = 0;
                 vars->i50 = 0;
                 if (vars->i58 != -1) {
-                    u8 *e = D_001A30B0 + vars->i58 * 128;
-                    if (*(Moby_0036A790 **)(e + 0xDC) == moby && e[0xD0] != 0) {
+                    u8 *e = sound_slots_base_us + vars->i58 * 128;
+                    if (*(ShockBlasterMoby **)(e + 0xDC) == moby && e[0xD0] != 0) {
                         fe_func_003A4F28(vars->i58);
                     }
                 }
@@ -326,13 +328,13 @@ void func_L01_0036A790(Moby_0036A790 *moby)
         if (fire && !D_001A4BE0_0036A790.no_firing && moby->phase == 1 && vars->f00 == 0.0f &&
             D_001A4BE0_0036A790.f1220 >= 0x17 && can && !D_L01_001D6694_36A790 &&
             D_001A4BE0_0036A790.state != 0x74) {
-            if (func_L01_0050DA08(-1)) {
+            if (ammo_get(-1)) {
                 if (*(u8 *)(D_001A4BE0_0036A790.camera + 0x43) ==
-                        (D_L01_002C5640_0036A790 + D_001425C0[0x27])->i24 ||
+                        (D_L01_002C5640_0036A790 + item_weapon_rows_us[0x27])->i24 ||
                     D_001A4BE0_0036A790.f25CC != 0 || D_001A4BE0_0036A790.h2874 != 0) {
-                    vars->h6 = D_L01_001DD850;
+                    vars->h6 = shock_blaster_fire_delay_strong_us;
                     vars->h8 = D_L01_001DD858_0036A790;
-                    vars->hA = D_L01_001DD860;
+                    vars->hA = shock_blaster_reticle_width;
                     vars->i48 = 1;
                 } else {
                     vars->h6 = 2;
@@ -340,19 +342,19 @@ void func_L01_0036A790(Moby_0036A790 *moby)
                     vars->hA = D_L01_001DD85C_0036A790;
                     vars->i48 = 0;
                 }
-                func_L01_0050D8F8(-1, 1);
-                D_L01_001E1D94 = 1;
-                func_L01_004E6A08(-1);
-                vars->i4C = func_L01_003F0118(D_L01_002B3940, 0);
+                ammo_use(-1, 1);
+                shock_blaster_dry_fire_pending_us = 1;
+                hero_fire_anim_us(-1);
+                vars->i4C = rumble_start(shock_blaster_rumble_pattern_us, 0);
                 moby->phase = 2;
                 vars->f0C = fe_func_00382538();
                 if (vars->i54) {
-                    D_L01_001E1D9C = 0x14;
+                    shock_blaster_ring_timer_us = 0x14;
                     D_L01_001DD898_36A790 = 1.0f;
                     D_L01_001DD89C_36A790 = 1.0f;
                     D_L01_001E1D98_0036A790 = D_L01_001DD890_0036A790;
                 } else {
-                    D_L01_001E1D9C = 0;
+                    shock_blaster_ring_timer_us = 0;
                     D_L01_001E1D98_0036A790 = 0;
                 }
                 vars->f20 = 1.0f / (f32)vars->h8;
@@ -370,9 +372,9 @@ void func_L01_0036A790(Moby_0036A790 *moby)
             }
             if (!(((D_001D52FC_0036A790->w1A0 & D_001A4BE0_0036A790.fire_button) ||
                    ((D_001D52FC_0036A790->w1A0 & 8) && D_001A4BE0_0036A790.state == 0x1D)) &&
-                  func_L01_0050DA08(-1) && D_001A4BE0_0036A790.b25E9)) {
+                  ammo_get(-1) && D_001A4BE0_0036A790.b25E9)) {
                 if (vars->i4C >= 0) {
-                    func_L01_003F0338(vars->i4C, 0);
+                    rumble_stop(vars->i4C, 0);
                     vars->i4C = -1;
                 }
             }
@@ -382,24 +384,24 @@ void func_L01_0036A790(Moby_0036A790 *moby)
             fe_func_0038CB00(&vars->h8);
             fe_func_0038CAD0(&vars->i40);
             if (vars->h8 != 0 || vars->hA != 0)
-                func_L01_004026A0(func_L01_0036C078, moby);
+                draw_callback_add(shock_blaster_shot_draw_us, moby);
         }
         if (fe_func_0038CAD0(&D_L01_001E1D98_0036A790) == 0)
-            func_L01_004026A0(func_L01_0036CB68, moby);
-        if (fe_func_0038CAD0(&D_L01_001E1D9C) == 0) {
-            if (D_L01_001E1D9C >= 0x10) {
+            draw_callback_add(shock_blaster_charge_warp, moby);
+        if (fe_func_0038CAD0(&shock_blaster_ring_timer_us) == 0) {
+            if (shock_blaster_ring_timer_us >= 0x10) {
                 D_L01_001DD898_36A790 = D_L01_001DD898_36A790 + 0.5f;
                 D_L01_001DD89C_36A790 = D_L01_001DD89C_36A790 + 0.30000001192092896f;
             } else {
                 D_L01_001DD898_36A790 = D_L01_001DD898_36A790 - 0.30000001192092896f;
                 D_L01_001DD89C_36A790 = D_L01_001DD89C_36A790 - 0.20000000298023224f;
             }
-            func_L01_004026A0(func_L01_0036C910, moby);
+            draw_callback_add(shock_blaster_charge_rings, moby);
         }
         if (moby->phase == 2 || moby->phase == 3) {
             if (fe_func_0038CB00(&vars->h6) != 0) {
                 if (D_001A4BE0_0036A790.fBD8) {
-                    func_L01_00454298(D_001A4BE0_0036A790.fBD8, &vars->pos10,
+                    aim_at_target(D_001A4BE0_0036A790.fBD8, &vars->pos10,
                                       (u8 *)&D_001A4BE0_0036A790 + 0x6F0, 1.0f);
                     *(Vec_0036A790 *)((u8 *)&D_001A4BE0_0036A790 + 0x6C0) =
                         *(Vec_0036A790 *)((u8 *)&D_001A4BE0_0036A790 + 0x6F0);
@@ -407,9 +409,9 @@ void func_L01_0036A790(Moby_0036A790 *moby)
                 if (moby->phase == 2) {
                     moby->phase = 3;
                     fe_func_003C2F58((s32)moby, 0, &vars->pos10);
-                    func_L01_0036BB68(moby, &vars->pos10);
+                    shock_blaster_muzzle_us(moby, &vars->pos10);
                     vars->v30 = *(Vec_0036A790 *)((u8 *)&D_001A4BE0_0036A790 + 0x6F0);
-                    func_L01_004026A0(func_L01_0036C078, moby);
+                    draw_callback_add(shock_blaster_shot_draw_us, moby);
                     fe_func_003A52A0(0, 0, moby);
                     if (vars->i48) {
                         D_L01_001E2AC0_0036A790.f2C = 0;
@@ -435,14 +437,14 @@ void func_L01_0036A790(Moby_0036A790 *moby)
                     P.b18 = 3;
                     P.b19 = 2;
                     P.h1A = *(u16 *)((u8 *)moby + 0xAA);
-                    P.f1C = (D_L01_002C5640_0036A790 + D_001425C0[0x27])->f6C;
+                    P.f1C = (D_L01_002C5640_0036A790 + item_weapon_rows_us[0x27])->f6C;
                     P.owner = (u8 *)moby;
                     if (vars->i54)
                         P.f1C = P.f1C * 3.0f;
                     {
                         for (l = 0;
-                             l < 4 && (!((D_L01_001D7BE0 >= 0 && D_L01_001D7BE0 < 9) || D_001D545C == 8 ||
-                                         D_001D545C == 0x1C || D_001D545C == 0x16) ||
+                             l < 4 && (!((challenge_current_index_us >= 0 && challenge_current_index_us < 9) || level_current_us == 8 ||
+                                         level_current_us == 0x1C || level_current_us == 0x16) ||
                                        l < 1);
                              l++) {
                             s32 k;
@@ -453,12 +455,12 @@ void func_L01_0036A790(Moby_0036A790 *moby)
                             count = fe_func_003D4D00(&V30, 1, D_001A4BE0_0036A790.camera, 0,
                                                      (f32)l * 0.25f + 1.5f);
                             for (k = 0; k < count; k++) {
-                                if (D_L01_001EEB00[k] != D_001A4BE0_0036A790.camera) {
+                                if (ball_touched_mobys_us[k] != D_001A4BE0_0036A790.camera) {
                                     fe_func_0038CE20(&P, (u8 *)moby + 0xD0, -1.75f);
                                     P.vec.w = 5627.9248046875f;
-                                    func_L01_00443840(D_L01_001EEB00[k], &P);
-                                    if ((D_L01_002C5640_0036A790 + D_001425C0[0x27])->kind != 0)
-                                        func_L01_0034BF98(D_L01_001EEB00[k], 0x27, moby);
+                                    damage_queue(ball_touched_mobys_us[k], &P);
+                                    if ((D_L01_002C5640_0036A790 + item_weapon_rows_us[0x27])->kind != 0)
+                                        func_L01_0034BF98(ball_touched_mobys_us[k], 0x27, moby);
                                 }
                             }
                         }
@@ -530,16 +532,16 @@ void func_L01_0036A790(Moby_0036A790 *moby)
                             *(s32 *)(arr60[u] + 0x98) = arrC0[u];
                     }
                     {
-                        if ((D_L01_002C5640_0036A790 + D_001425C0[0x27])->kind == 0)
-                            vars->f00 = 1.0f / (D_L01_002C5640_0036A790 + D_001425C0[0x27])->f50;
+                        if ((D_L01_002C5640_0036A790 + item_weapon_rows_us[0x27])->kind == 0)
+                            vars->f00 = 1.0f / (D_L01_002C5640_0036A790 + item_weapon_rows_us[0x27])->f50;
                         else
                             vars->f00 = 0.0f;
                     }
 
                     vars->i54 = 0;
                     if (vars->i58 != -1) {
-                        u8 *e = D_001A30B0 + vars->i58 * 128;
-                        if (*(Moby_0036A790 **)(e + 0xDC) == moby && e[0xD0] != 0) {
+                        u8 *e = sound_slots_base_us + vars->i58 * 128;
+                        if (*(ShockBlasterMoby **)(e + 0xDC) == moby && e[0xD0] != 0) {
                             fe_func_003A4F28(vars->i58);
                         }
                     }

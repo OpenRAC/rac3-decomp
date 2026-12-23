@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_003CDB98 (src/levels/19_thran_asteroid_belt/L19_003CDB98.c): 0.04 -> 0.0333333 */
 /* localdecomp:start func_L19_003CBA80 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3CDB98;
 typedef int u128_t_3CDB98 __attribute__((mode(TI)));
-extern void func_L01_004367A0(u8 *, u16 *, s32 *);
-extern void func_L01_00441FB8(u8 *, s32, s32);
-extern s32 func_L01_0044FC98(u8 *, s32, s32, s32);
+extern void moby_class_bangles(u8 *, u16 *, s32 *);
+extern void moby_set_state(u8 *, s32, s32);
+extern s32 enemy_take_hit_from_pvars(u8 *, s32, s32, s32);
 extern void func_00388830(void *, void *, f32);
 extern void func_L01_0044ED60(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32,
                           f32, f32, f32, f32, f32, f32, f32, f32);
@@ -17,7 +19,7 @@ extern void func_003BD360(u8 *);
 /* Moby update: on first run reads its settings and enters state 1. When its health value drops to 0
  * it spawns debris, creates a replacement moby (class 0x1DF4) copying its position, orientation and
  * colour, and removes itself. */
-void func_L19_003CBA80(u8 *self) {
+void thran_breakable_replace_update_us(u8 *self) {
     u8 *d = *(u8 **)(self + 0x68);
     u8 *n;
     V4_3CDB98 v;
@@ -26,13 +28,13 @@ void func_L19_003CBA80(u8 *self) {
     if (self[0x20] == 0) {
         u16 a;
         s32 b;
-        func_L01_004367A0(self, &a, &b);
+        moby_class_bangles(self, &a, &b);
         *(u16 *)(self + 0x7C) = a;
         if (*(f32 *)(d + 0x30) <= 0.0f) *(f32 *)(d + 0x30) = 30.0f;
         if (*(s16 *)(d + 0x34) <= 0) *(f32 *)(d + 0x30) = 30.0f;
-        func_L01_00441FB8(self, 1, -1);
+        moby_set_state(self, 1, -1);
     }
-    if (func_L01_0044FC98(self, 0, 0, 0) != 0) {
+    if (enemy_take_hit_from_pvars(self, 0, 0, 0) != 0) {
         *(u16 *)(d + 0x36) = *(u16 *)(d + 0x150);
     }
     if (*(f32 *)(d + 0x30) <= 0.0f) {

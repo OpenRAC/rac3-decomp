@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* Adapted from nonmatching/boot_elf/func_003E47F8.c for the native NTSC-U program. */
 /* localdecomp:start func_U_003E46B0 */
@@ -8,20 +9,20 @@ typedef struct {
     s32 second;
 } State_003E46B0;
 
-extern State_003E46B0 D_001A4BE0;
-extern s32 D_00142694[];
+extern State_003E46B0 hero_us;
+extern s32 overlay_dialog_state_us[];
 extern void func_U_00381C68(s32 *, s32 *, s32 *);
-extern s32 func_U_003E8448(s32, f32, f32);
+extern s32 gui_element_set_size_by_id(s32, f32, f32);
 
-s32 func_U_003E46B0(void) {
+s32 hud_health_xp_bar_boot_us(void) {
     s32 bounds[3];
     s32 position;
     f32 denominator;
     f32 numerator;
     f32 fraction;
-    position = D_00142694[0] >> 5;
-    bounds[0] = D_001A4BE0.second;
-    bounds[1] = D_001A4BE0.first;
+    position = overlay_dialog_state_us[0] >> 5;
+    bounds[0] = hero_us.second;
+    bounds[1] = hero_us.first;
     if (bounds[0] == 0) {
         bounds[2] = 0;
         func_U_00381C68(bounds, bounds + 1, bounds + 2);
@@ -29,6 +30,6 @@ s32 func_U_003E46B0(void) {
     numerator = (f32)(position - bounds[0]);
     denominator = (f32)(bounds[1] - bounds[0]);
     fraction = denominator <= 0.0f ? 0.0f : numerator / denominator;
-    return func_U_003E8448(0x90007, fraction * 0.1285f, 0.008f);
+    return gui_element_set_size_by_id(0x90007, fraction * 0.1285f, 0.008f);
 }
 /* localdecomp:end func_U_003E46B0 */

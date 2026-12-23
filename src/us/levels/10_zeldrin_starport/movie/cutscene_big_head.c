@@ -1,30 +1,32 @@
+#include "names/us/levels/level_10.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L10_0035AF90 (src/levels/10_zeldrin_starport/L10_0035AEA8.c). */
 #include "common.h"
 #include "vu0.h"
 
-extern void func_L10_00359B60(void *);
+extern void cutscene_big_head(void *);
 
 /* localdecomp:start func_L10_00359C48 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_35AF90;
-typedef struct M34_35AF90 { u8 p0[0x31]; u8 f31; u8 p32[2]; u16 f34; } M34_35AF90;
+typedef struct MobyHideView { u8 p0[0x31]; u8 f31; u8 p32[2]; u16 f34; } MobyHideView;
 typedef struct T_35AF90 { s16 f0; s16 f2; s32 f4; } T_35AF90;
 extern s32 D_L10_001D6694_00359C48;
-extern struct { u8 pad0; u8 scaleCutsceneJoints; } D_001D5470;
+extern struct { u8 pad0; u8 scaleCutsceneJoints; } cheat_big_clank_us;
 extern T_35AF90 D_L10_001DF0B4_00359C48;
 extern u8 D_00142C38[];
-extern u8 D_001A4CC0[];
+extern u8 hero_pickup_point_us[];
 extern u8 D_L10_001E8740_00359C48[];
 extern u8 *D_L10_001DF318_00359C48[2];
 extern u8 *D_L10_001DF400_00359C48[] __attribute__((section(".sdata")));
 extern void func_003BDA38(void *, s32, void *);
 extern void func_L10_00426D18(u8 *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L04_0046C8D0(void *, s32, f32);
-extern void func_L01_0047BB50(void *);
+extern void moby_set_state(void *, s32, s32);
+extern s32 moby_hero_interact_ready(void *, s32, f32);
+extern void pause_menu_open_weapons(void *);
 extern s32 func_0038E2E8(void *, s32);
 extern s32 func_0038E440(void *);
-extern s32 func_L01_004B6C68(void);
-extern void func_L01_004F12C0(void *, void *, s32, s32);
+extern s32 game_mode_in_cutscene(void);
+extern void hero_teleport(void *, void *, s32, s32);
 extern void func_003BD360(void *);
 extern s32 func_00388398(void *);
 extern f32 func_0037E250(f32, f32);
@@ -34,9 +36,9 @@ extern void func_0037E4B8(void *, f32, f32, f32);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_003887A0(f32 *);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
-void func_L10_00359C48(u8 *m) {
+void starport_weapon_character_update_us(u8 *m) {
     u8 *v = *(u8 **)(m + 0x68);
     V4_35AF90 a;
     V4_35AF90 tgt;
@@ -51,45 +53,45 @@ void func_L10_00359C48(u8 *m) {
     f32 g;
     f32 p;
 
-    func_L10_00359B60((void *)m);
+    cutscene_big_head((void *)m);
     func_003BDA38(m, 2, &a);
     switch (m[0x20]) {
     case 0:
         func_L10_00426D18(m);
         if (*(u32 *)D_00142C38 & 0x4000000) {
-            func_L01_00441FB8(m, 7, -1);
+            moby_set_state(m, 7, -1);
         } else {
-            func_L01_00441FB8(m, 1, -1);
+            moby_set_state(m, 1, -1);
         }
         break;
     case 1:
-        if (func_L04_0046C8D0(m, 0xA, 2.5f) != 0) {
-            func_L01_0047BB50(m);
+        if (moby_hero_interact_ready(m, 0xA, 2.5f) != 0) {
+            pause_menu_open_weapons(m);
             if (func_0038E2E8(D_L10_001E8740_00359C48, 0x9A) != 0) {
                 func_0038E440(D_L10_001E8740_00359C48);
-                func_L01_00441FB8(m, 2, -1);
+                moby_set_state(m, 2, -1);
             }
         }
         break;
     case 2:
         if (D_L10_001D6694_00359C48 == 2) {
             m[0x31] = 0;
-            ((M34_35AF90 *)m)->f34 |= 1;
+            ((MobyHideView *)m)->f34 |= 1;
             if (D_L10_001D6694_00359C48 == 2) {
                 gp = D_L10_001DF318_00359C48[1];
-                ((M34_35AF90 *)(gp + *(s32 *)(v + 0x24C) * 256))->f34 |= 1;
+                ((MobyHideView *)(gp + *(s32 *)(v + 0x24C) * 256))->f34 |= 1;
                 (gp + *(s32 *)(v + 0x24C) * 256)[0x31] = 0;
             }
         }
         ok = 1;
         D_L10_001DF0B4_00359C48.f4 = ok;
-        if (func_L01_004B6C68() == 0) {
+        if (game_mode_in_cutscene() == 0) {
             e = D_L10_001DF400_00359C48[0] + (*(s32 *)(v + 0x248) << 7);
-            func_L01_004F12C0(e + 0x30, e + 0x70, 0, 1);
+            hero_teleport(e + 0x30, e + 0x70, 0, 1);
             D_L10_001DF0B4_00359C48.f4 = 0;
             m[0x31] = ok;
-            ((M34_35AF90 *)m)->f34 &= 0xFFFE;
-            func_L01_00441FB8(m, 7, -1);
+            ((MobyHideView *)m)->f34 &= 0xFFFE;
+            moby_set_state(m, 7, -1);
         }
         break;
     case 7:
@@ -113,7 +115,7 @@ void func_L10_00359C48(u8 *m) {
         turn = 1;
         if (*(s32 *)(v + 0x234) != 0) {
             *(s32 *)(v + 0x234) = 0;
-            *(V4_35AF90 *)(v + 0x220) = *(V4_35AF90 *)D_001A4CC0;
+            *(V4_35AF90 *)(v + 0x220) = *(V4_35AF90 *)hero_pickup_point_us;
         }
         if (func_00388398(v + 0x238) != 0) {
             *(s32 *)(v + 0x238) = func_0037E250(180.0f, 300.0f);
@@ -127,7 +129,7 @@ void func_L10_00359C48(u8 *m) {
         }
         if (*(s32 *)(v + 0x234) != 0) {
             g = 0.039999999f;
-            tgt = *(V4_35AF90 *)D_001A4CC0;
+            tgt = *(V4_35AF90 *)hero_pickup_point_us;
         } else {
             tgt = *(V4_35AF90 *)(v + 0x220);
         }
@@ -155,10 +157,10 @@ void func_L10_00359C48(u8 *m) {
         *(f32 *)(v + 0x188) = yaw * 0.6f;
         *(f32 *)(v + 0x208) = yaw * 0.4f;
     }
-    if (D_001D5470.scaleCutsceneJoints != 0) {
+    if (cheat_big_clank_us.scaleCutsceneJoints != 0) {
         *(f32 *)(v + 0x190) = 2.75f;
     }
-    func_L01_0044B5C8(m, v + 0x120, 1, g, h);
-    func_L01_0044B5C8(m, v + 0x1A0, 0, g, h);
+    joint_layer_drive(m, v + 0x120, 1, g, h);
+    joint_layer_drive(m, v + 0x1A0, 0, g, h);
 }
 /* localdecomp:end func_L10_00359C48 */

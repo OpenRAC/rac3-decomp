@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 typedef int QD9 __attribute__((mode(TI)));
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) VD9;
 /* localdecomp:start func_L01_0046D9F0 */
@@ -7,7 +8,7 @@ extern void func_003C7CE0(void *);
 
 /* Updates a particle: grows its scale, adds a drift vector to its position with VU0, rebuilds its
  * colour from the fade value, and frees it with particle_free when the short timer runs out. */
-void func_L01_0046D9F0(u8 *a) {
+void particle_growing_drop_update_us(u8 *a) {
     QD9 v;
     u8 *d=a+0x20;
     *(float *)(d+0x10)+=0.001f;

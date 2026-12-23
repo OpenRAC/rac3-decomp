@@ -1,9 +1,13 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/pause_three_row_panel_screen.h"
 
 typedef struct {
     int f0;
     char pad[64];
-} S_002EA318;
+} WeaponMenuCell;
 typedef struct {
     s32 idx;
     u8 pad[0x40];
@@ -21,7 +25,7 @@ typedef struct {
     u8 pad0[56];
     u16 x38;
     u8 pad3A[182];
-} Entry_00483CD8;
+} WeaponIconRow;
 typedef struct Obj_484598 Obj_484598;
 typedef struct {
     u8 pad[12];
@@ -31,19 +35,19 @@ struct Obj_484598 {
     u8 pad[4];
     Vt_484598 *vt;
 };
-typedef struct { u8 pad[0x38]; u16 h38; u8 pad3A[0xF0 - 0x3A]; } E_4848A8;
+typedef struct { u8 pad[0x38]; u16 h38; u8 pad3A[0xF0 - 0x3A]; } QuickSelectIconRow;
 typedef struct {
     s32 x0;
     s32 x4;
     u8 pad8[0x82];
     u16 x8A;
     u8 pad8C[0x64];
-} E_4858E8;
+} QuickSelectWeaponRow;
 typedef struct {
     u8 pad[56];
     u16 unk38;
     u8 pad2[182];
-} S_002C5640;
+} VendorPricedRow;
 typedef struct {
     u8 pad0[56];
     u16 f56;
@@ -53,67 +57,67 @@ typedef struct {
     s32 id;
     u8 flag;
     u8 pad[0xAB];
-} Ent4876B0;
+} GalaxyMapEntry;
 typedef struct {
     s32 obj;
     u8 pad[81];
     char name[91];
 } Slot_00487740;
-typedef struct VObj_487AC0 VObj_487AC0;
+typedef struct ImageLoaderObject ImageLoaderObject;
 typedef struct {
     u8 pad[12];
-    void (*fn)(VObj_487AC0 *self);
-} VTbl_487AC0;
-struct VObj_487AC0 {
+    void (*fn)(ImageLoaderObject *self);
+} ImageLoaderVtable;
+struct ImageLoaderObject {
     s32 pad;
-    VTbl_487AC0 *vtbl;
+    ImageLoaderVtable *vtbl;
 };
 
 /* localdecomp:start func_L01_00484A38 */
-extern s32 func_L01_00517918_00484A38();
+extern s32 gui_slot_release();
 
 /* Stop callback of the three-row panel: releases GUI slots 0x10 and 0x11. */
-void func_L01_00484A38(void) {
-    func_L01_00517918_00484A38(0x10);
-    func_L01_00517918_00484A38(0x11);
+void pause_three_row_panel_stop(void) {
+    gui_slot_release(0x10);
+    gui_slot_release(0x11);
 }
 /* localdecomp:end func_L01_00484A38 */
 
 /* localdecomp:start func_L01_00484A60 */
-extern void func_L01_0047E4B8_00484A60();
+extern void pause_menu_screen_draw_empty();
 
 /* First draw callback of the three-row panel; only calls an empty function. */
-void func_L01_00484A60(void) {
-    func_L01_0047E4B8_00484A60();
+void pause_three_row_panel_draw(void) {
+    pause_menu_screen_draw_empty();
 }
 /* localdecomp:end func_L01_00484A60 */
 
 /* localdecomp:start func_L01_00484A80 */
-extern void func_L01_0047E520_00484A80();
+extern void pause_menu_screen_post_draw();
 
 /* Second draw callback of the three-row panel: draws the open popup. */
-void func_L01_00484A80(void) {
-    func_L01_0047E520_00484A80();
+void pause_three_row_panel_post_draw(void) {
+    pause_menu_screen_post_draw();
 }
 /* localdecomp:end func_L01_00484A80 */
 
 /* localdecomp:start func_L01_00484AA0 */
-extern s32 func_L01_00484AA0(void);
+extern s32 pause_three_row_panel_screen(void);
 
-extern s32 func_003E6FA0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-extern s32 D_L01_001E0750;
-extern s32 D_L01_001E0738[2];
-extern void func_L01_00484080();
-extern void func_L01_00484A38();
-extern void func_L01_004845E8();
-extern void func_L01_00484A60_00484AA0(void);
-extern void func_L01_00484A80_00484AA0();
+extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+extern s32 pause_three_row_panel_screen_record_ready;
+extern s32 pause_three_row_panel_screen_record[2];
+extern void pause_three_row_panel_start();
+extern void pause_three_row_panel_stop();
+extern void pause_three_row_panel_update();
+extern void pause_three_row_panel_draw_00484AA0(void);
+extern void pause_three_row_panel_post_draw_00484AA0();
 /* Returns the three-row panel's screen record, setting up its callbacks on the first call. */
-s32 func_L01_00484AA0(void) {
-    if (D_L01_001E0750 == 0) {
-        func_003E6FA0(D_L01_001E0738, (s32)func_L01_00484080, (s32)func_L01_00484A38, (s32)func_L01_004845E8, (s32)func_L01_00484A60_00484AA0, (s32)func_L01_00484A80_00484AA0);
-        D_L01_001E0750 = 1;
+s32 pause_three_row_panel_screen(void) {
+    if (pause_three_row_panel_screen_record_ready == 0) {
+        gui_screen_init(pause_three_row_panel_screen_record, (s32)pause_three_row_panel_start, (s32)pause_three_row_panel_stop, (s32)pause_three_row_panel_update, (s32)pause_three_row_panel_draw_00484AA0, (s32)pause_three_row_panel_post_draw_00484AA0);
+        pause_three_row_panel_screen_record_ready = 1;
     }
-    return (s32)D_L01_001E0738;
+    return (s32)pause_three_row_panel_screen_record;
 }
 /* localdecomp:end func_L01_00484AA0 */

@@ -1,6 +1,6 @@
 #include "common.h"
 
-typedef struct { u8 *f0; s32 f4, f8, fC; } E_005A8968;
+typedef struct { u8 *f0; s32 f4, f8, fC; } SaveSection;
 typedef struct { s32 f0; u8 p4[0x20]; struct { s32 f24; u8 p28[0x9C]; } c[1]; } S_005A8968;
 typedef struct { u8 p0[0x14C]; s32 f14C; } SH_005A8968;
 
@@ -15,7 +15,7 @@ extern void func_00388550();
 /* Parses a saved-data block of tagged records against a table, copying each record that matches a
  * table entry into place, counting mismatches in sizes, checks and a total size from func_00399710,
  * and returns the number of failures. */
-s32 func_L39_005A6B50(u8 *p, u8 *end, s32 idx, E_005A8968 *tab) {
+s32 func_L39_005A6B50(u8 *p, u8 *end, s32 idx, SaveSection *tab) {
     s32 fail, total, i, n;
     u8 *dst, *data;
     s32 *slot;

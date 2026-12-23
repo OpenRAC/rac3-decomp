@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004C70A8 (src/levels/shared/L01_004C6618.c). */
 #include "common.h"
 typedef struct {
@@ -14,19 +16,19 @@ typedef struct {
     u32 color[4];
     f32 uv[4][2];
     unsigned long zero, texture, tag, prim;
-} Work_004C70A8;
-extern s32 D_001A71A4[];
+} LandingMarkerQuad;
+extern s32 hero_state_us[];
 __asm__(".extern D_001A71A4, 16");
-extern s32 D_L01_001D6694;
+extern s32 game_mode_current_us;
 __asm__(".extern D_L01_001D6694, 16");
 extern s32 D_L01_001DFBC0_004C3500;
 __asm__(".extern D_L01_001DFBC0_004C3500, 16");
-extern u32 D_L01_001DB038[] __attribute__((section(".sdata")));
+extern u32 landing_marker_colors_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DB038, 8");
 /* landing_marker_draw: the two spinning landing-marker quads at position, facing direction,
    scaled by scale; colours from colors[i] or the default table, texture by mode and quad. */
-void func_L01_004C3500(u8 *position, u8 *direction, f32 scale, u32 *colors, s32 mode) {
-    extern s32 func_L01_0050DAC0(void);
+void landing_marker_draw_us(u8 *position, u8 *direction, f32 scale, u32 *colors, s32 mode) {
+    extern s32 hero_move_to_status(void);
     extern f32 func_00388A28(f32, f32);
     extern f32 func_00389380(f32, f32);
     extern f32 func_00389410(f32);
@@ -35,16 +37,16 @@ void func_L01_004C3500(u8 *position, u8 *direction, f32 scale, u32 *colors, s32 
     extern long func_00384EC0(s32);
     extern void func_003886E8(Vec4_004C4AD8 *, Vec4_004C4AD8 *, f32);
     extern void func_003CD830(void *, void *, s32);
-    Work_004C70A8 w;
+    LandingMarkerQuad w;
     Vec4_004C4AD8 matrix[4], spinmatrix[4];
     Vec4_004C4AD8 angles, spin;
     Vec4_004C4AD8 *dir=(Vec4_004C4AD8 *)direction;
     s32 i, j, level;
     f32 angle;
-    level=D_001A71A4[0];
+    level=hero_state_us[0];
     if ((u32)(level-23)<2 || level==27 || level==25 || level==26 || level==116) return;
-    if (func_L01_0050DAC0()) return;
-    if (D_L01_001D6694==2) return;
+    if (hero_move_to_status()) return;
+    if (game_mode_current_us==2) return;
     for (i=0;i<2;i++) {
         angles.x=func_00389380(-func_00388A28(sqrt_asm(dir->x*dir->x+dir->z*dir->z),dir->y),1.5707963705062866f);
         angles.y=func_00388A28(dir->z,dir->x);
@@ -61,7 +63,7 @@ void func_L01_004C3500(u8 *position, u8 *direction, f32 scale, u32 *colors, s32 
         func_00388F08(matrix,matrix,spinmatrix);
         *(Q_004C70A8 *)&matrix[3]=*(Q_004C70A8 *)position;
         if (!colors) {
-            for (j=3;j>=0;j--) w.color[j]=D_L01_001DB038[i];
+            for (j=3;j>=0;j--) w.color[j]=landing_marker_colors_us[i];
         } else {
             { u32 *p=w.color; for (j=3;j>=0;j--) *p++=colors[i]; }
         }

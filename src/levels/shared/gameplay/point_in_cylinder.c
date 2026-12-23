@@ -1,44 +1,48 @@
 #include "common.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_0044BFC8 */
-extern u8 *D_L01_001E012C;
-extern void func_0038D000(void *, void *, void *);
-extern f32 func_0038CED8(void *);
+extern u8 *cylinder_table_veldin;
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern f32 vec_length_xy(void *);
 /* Returns 1 if the point is inside the level's cylinder volume number idx; a negative index
    gives 0. */
-s32 func_L01_0044BFC8(u8 *point, s32 index) {
+s32 point_in_cylinder(u8 *point, s32 index) {
     vu0_v4 offset;
     vu0_v4 local;
     u8 *cylinder;
     if (index < 0)
         return 0;
-    cylinder = D_L01_001E012C + index * 128;
+    cylinder = cylinder_table_veldin + index * 128;
     vec_sub_ab(&offset, point, cylinder + 48);
     offset.w = 0;
-    func_0038D000(&local, &offset, cylinder + 64);
-    if (func_0038CED8(&local) < 1.0f && local.z >= -1.0f && local.z <= 1.0f)
+    vec_rotate_by_matrix(&local, &offset, cylinder + 64);
+    if (vec_length_xy(&local) < 1.0f && local.z >= -1.0f && local.z <= 1.0f)
         return 1;
     return 0;
 }
 /* localdecomp:end func_L01_0044BFC8 */
 
 /* localdecomp:start func_L01_0044C078 */
-extern u8 *D_L01_001E0124;
-extern void func_0038D000(void *, void *, void *);
-extern f32 func_0038CEA8(void *);
+extern u8 *sphere_table_veldin;
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern f32 vec_length(void *);
 /* Returns 1 if the point is inside the level's sphere volume number idx; a negative index gives
    0. */
-s32 func_L01_0044C078(u8 *point, s32 index) {
+s32 point_in_sphere(u8 *point, s32 index) {
     vu0_v4 offset;
     vu0_v4 local;
     u8 *sphere;
     if (index >= 0) {
-        sphere = D_L01_001E0124 + index * 128;
+        sphere = sphere_table_veldin + index * 128;
         vec_sub_ab(&offset, point, sphere + 48);
         offset.w = 0;
-        func_0038D000(&local, &offset, sphere + 64);
-        if (func_0038CEA8(&local) < 1.0f)
+        vec_rotate_by_matrix(&local, &offset, sphere + 64);
+        if (vec_length(&local) < 1.0f)
             return 1;
     }
     return 0;
@@ -52,39 +56,39 @@ typedef struct {
     s32 cur;
     u8 pad4[8];
     s32 count;
-} Struct_001F3FC0;
+} LevelChunkState;
 
-extern Struct_001F3FC0 D_L01_001F3F40;
-extern u8 D_L01_001F3F60[][16];
-extern s32 func_L01_0040F5B8(s32, void *, void *);
+extern LevelChunkState level_chunk_current;
+extern u8 level_chunk_planes_veldin[][16];
+extern s32 point_in_front_of_plane(s32, void *, void *);
 
 /* Returns 1 if the level chunk containing the point is the current one; a point in no chunk box
    counts as chunk 0. */
-s32 func_L01_0044C108(s32 point)
+s32 level_chunk_is_current_at(s32 point)
 {
     s32 i;
     s32 chunk = 0;
 
-    for (i = D_L01_001F3F40.count - 1; i >= 0; i--) {
-        if (func_L01_0040F5B8(point, D_L01_001F3F60[i], D_L01_001F3F60[i + 2])) {
+    for (i = level_chunk_current.count - 1; i >= 0; i--) {
+        if (point_in_front_of_plane(point, level_chunk_planes_veldin[i], level_chunk_planes_veldin[i + 2])) {
             chunk = i + 1;
             break;
         }
     }
-    return chunk == D_L01_001F3F40.cur;
+    return chunk == level_chunk_current.cur;
 }
 /* localdecomp:end func_L01_0044C108 */
 
 LINKER_REMNANT("asm/levels", func_L01_0044C198);
 
 /* localdecomp:start func_L01_0044C1B8 */
-extern f32 func_0038DAB8(f32, f32);
+extern f32 angle_add(f32, f32);
 
 /* Adds three angles to the three angles in angles, wrapping each. */
-void func_L01_0044C1B8(f32 *angles, f32 *deltas) {
-    angles[2] = func_0038DAB8(angles[2], deltas[2]);
-    angles[1] = func_0038DAB8(angles[1], deltas[1]);
-    angles[0] = func_0038DAB8(angles[0], deltas[0]);
+void angles_add(f32 *angles, f32 *deltas) {
+    angles[2] = angle_add(angles[2], deltas[2]);
+    angles[1] = angle_add(angles[1], deltas[1]);
+    angles[0] = angle_add(angles[0], deltas[0]);
 }
 /* localdecomp:end func_L01_0044C1B8 */
 

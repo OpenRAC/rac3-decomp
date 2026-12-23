@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/mpeg/mpeg_clear_each.h"
 #include "cpu.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern int func_00121760();
+extern int kprintf();
 /* --- end of declarations from other files --- */
 
 /* declarations of 133BB8.c's earlier functions (tools/port_from_us.py) */
-extern s32 func_00124920(void);
-extern void func_00124970_00133BB8(void);
+extern s32 DIntr(void);
+extern void EIntr_00133BB8(void);
 typedef struct {
     u8 pad0[0x12C];
     int f12C;
@@ -18,17 +20,17 @@ typedef struct {
     int f1C4;
     u8 pad1C8[0x878 - 0x1C8];
     int f878;
-} S_133C58;
-void func_00134D68(void *s);
-void func_00134D60(void *s);
-int func_00132970(void *s, int n);
-int func_00132888_00133C58(void *s, int n);
-void func_00134C00_00133C58(void *s, int n);
-int func_00132428(void *s);
-void func_0013A150(void *s, char *fmt, int x);
-extern s32 func_0013A0F8();
-extern char D_00151DF8[];
-extern char D_00151E20[];
+} MpegSlice;
+void mpeg_byte_align_boot(void *s);
+void mpeg_skip_start_code_boot(void *s);
+int mpeg_peek_bits_boot(void *s, int n);
+int mpeg_get_bits_00133C58(void *s, int n);
+void mpeg_skip_header_bits_boot_00133C58(void *s, int n);
+int mpeg_read_mb_address_increment(void *s);
+void mpeg_error_format(void *s, char *fmt, int x);
+extern s32 _Error();
+extern char mpeg_slice_start_code_message[];
+extern char mpeg_slice_error_message[];
 typedef struct {
     s32 f0;
     s32 f4;
@@ -36,7 +38,7 @@ typedef struct {
     s32 fC;
     s32 f10;
     u8 pad14[0x68 - 0x14];
-} Fb_133DF8;
+} MpegFrameBuffer;
 typedef struct {
     u8 pad0[0x10C];
     u32 f10C;
@@ -60,20 +62,20 @@ typedef struct {
     u8 pad190[0x198 - 0x190];
     s32 f198;
     u8 pad19C[0x1F8 - 0x19C];
-    Fb_133DF8 fb[9];
+    MpegFrameBuffer fb[9];
     u8 pad5A0[0x858 - 0x5A0];
     s32 f858;
     u8 pad85C[0x87C - 0x85C];
     s32 f87C;
-} S_133DF8;
+} MpegSequence;
 typedef struct {
     s32 w;
     s32 h;
     u8 pad8[0x40 - 8];
-    S_133DF8 *q;
-} H_133DF8;
-extern void func_00136000();
-extern u32 func_00136010();
+    MpegSequence *q;
+} MpegHandle;
+extern void arena_rewind();
+extern u32 reserve_aligned_buffer_space();
 typedef struct {
     u8 pad0[0x160];
     s32 f160;
@@ -87,10 +89,10 @@ typedef struct {
     s32 f85C;
     s32 f860;
     s32 f864;
-} S_134460;
-extern u32 func_00132888();
-extern void func_00134C00();
-extern void func_001349F8();
+} MpegPictureHeader;
+extern u32 mpeg_get_bits();
+extern void mpeg_skip_header_bits_boot();
+extern void mpeg_extension_and_user_data();
 typedef struct {
     u8 pad0[0x134];
     u32 f134;
@@ -102,11 +104,11 @@ typedef struct {
     int f150;
     u8 pad154[0x858 - 0x154];
     int f858;
-} S_1345A8;
-extern char D_00151E60[];
-extern char D_00151E88[];
-int func_00132888_001345A8(void *s, int n);
-extern s32 func_0013A0F8();
+} MpegSequenceExtension;
+extern char mpeg_chroma_format_message[];
+extern char mpeg_unsupported_profile_message[];
+int mpeg_get_bits_001345A8(void *s, int n);
+extern s32 _Error();
 typedef struct {
     u8 pad0[0x828];
     s32 x828;           
@@ -114,20 +116,20 @@ typedef struct {
     u8 pad830[0x850 - 0x830];
     u32 x850;           
     u32 x854;           
-} S_1346E8;
-extern u32 func_00132888();
-extern void func_00134BC8(S_1346E8 *);
-extern s32 func_0013A0F8();
-extern char D_00151EA8[];
-extern char D_00151ED0[];
-typedef struct { u8 pad[0x878]; s32 x878; } S_1349F8;
-typedef struct { void (*f[11])(S_1349F8 *); } T_1349F8;
-extern void func_00134D68_001349F8(S_1349F8 *);
-extern void func_00134D60_001349F8(S_1349F8 *);
-extern void func_00134C00_001349F8(S_1349F8 *, s32);
-extern s32 func_00132970_001349F8(S_1349F8 *, s32);
-extern u32 func_00132888_001349F8(S_1349F8 *, s32);
-extern u8 D_00151FB8[];
+} MpegQuantizers;
+extern u32 mpeg_get_bits();
+extern void mpeg_ipu_wait_if_busy(MpegQuantizers *);
+extern s32 _Error();
+extern char mpeg_chroma_intra_matrix_message[];
+extern char mpeg_chroma_non_intra_matrix_message[];
+typedef struct { u8 pad[0x878]; s32 x878; } MpegExtensionState;
+typedef struct { void (*f[11])(MpegExtensionState *); } MpegExtensionHandlers;
+extern void mpeg_byte_align_boot_001349F8(MpegExtensionState *);
+extern void mpeg_skip_start_code_boot_001349F8(MpegExtensionState *);
+extern void mpeg_skip_header_bits_boot_001349F8(MpegExtensionState *, s32);
+extern s32 mpeg_peek_bits_boot_001349F8(MpegExtensionState *, s32);
+extern u32 mpeg_get_bits_001349F8(MpegExtensionState *, s32);
+extern u8 mpeg_extension_handlers_boot[];
 typedef struct {
     u8 pad0[0x160];
     s32 f160;
@@ -138,28 +140,28 @@ typedef struct {
     s32 f868;
     u8 pad86C[0x878 - 0x86C];
     s32 f878;
-} S_134C08;
+} MpegHeaderState;
 typedef struct {
     s32 type;
     s32 pad4;
     long f8;
     long f10;
-} Cb_134C08;
-extern void func_00134D68_00134C08();
-extern void func_00134C00();
-extern s32 func_00132970_00134C08();
-extern u32 func_00132888();
-extern void func_00134110();
-extern void func_001343C0();
-extern void func_00134460();
-extern s32 func_00135D50(s32, s32 *);
-extern u32 func_00132888();
+} MpegCallbackEvent;
+extern void mpeg_byte_align_boot_00134C08();
+extern void mpeg_skip_header_bits_boot();
+extern s32 mpeg_peek_bits_boot_00134C08();
+extern u32 mpeg_get_bits();
+extern void mpeg_sequence_header();
+extern void _groupOfPicturesHeader();
+extern void mpeg_picture_header();
+extern s32 mpeg_dispatch_callback_boot(s32, s32 *);
+extern u32 mpeg_get_bits();
 typedef struct {
     u8 pad[0x154];
     s32 f154;
     s32 f158;
     s32 f15C;
-} S_134DB8;
+} MpegDisplayExtension;
 typedef struct {
     u8 pad0[0x14C];
     s32 f14C;
@@ -171,8 +173,8 @@ typedef struct {
     u8 pad198[0x19C - 0x198];
     s32 hoff[3];
     s32 voff[3];
-} S_134EE0;
-extern u32 func_00132888();
+} MpegDisplayOffsets;
+extern u32 mpeg_get_bits();
 typedef struct {
     u8 pad0[0x68];
 } Fb_1350A8;
@@ -181,7 +183,7 @@ typedef struct {
     Fb_1350A8 *b;
     s32 pad;
     Fb_1350A8 *c;
-} G_1350A8;
+} MpegFrameSet;
 typedef struct {
     u8 pad0[0xC];
     s32 fC;
@@ -220,14 +222,14 @@ typedef struct {
     s32 f114;
     s32 f118[4];
     u8 pad128[0x1C8 - 0x128];
-    G_1350A8 g[3];
+    MpegFrameSet g[3];
     Fb_1350A8 fb[9];
     u8 pad5A0[0x85C - 0x5A0];
     s32 f85C;
     s32 f860;
     s32 f864;
     void *f868;
-} D_1350A8;
+} MpegWorkArea;
 typedef struct {
     s32 f0;
     s32 f4;
@@ -239,22 +241,22 @@ typedef struct {
     long f28;
     long f30;
     long f38;
-    D_1350A8 *f40;
-} M_1350A8;
-extern char D_00152058[];
-extern char D_00152008[];
-extern char D_00152030[];
+    MpegWorkArea *f40;
+} MpegCreateHandle;
+extern char mpeg_work_area_too_small_message[];
+extern char mpeg_bstag_alignment_message[];
+extern char mpeg_idct_alignment_message[];
 extern s32 func_0011A264(s32, s32, s32);
-extern s32 func_0013A0F8();
-extern s32 func_0013A150_001350A8(void *, char *, ...);
-extern void func_00135FD8();
-extern u32 func_00136010();
-extern void func_00134FD8();
-extern s32 func_00135C60();
-extern s32 func_00135E88();
-extern s32 func_00135FF0();
-extern s32 func_00136080();
-extern s32 func_001360A8();
+extern s32 _Error();
+extern s32 mpeg_error_format_001350A8(void *, char *, ...);
+extern void arena_init();
+extern u32 reserve_aligned_buffer_space();
+extern void mpeg_assign_work_buffers();
+extern s32 mpeg_reset();
+extern s32 sce_mpeg_clear_ref_buff();
+extern s32 arena_save_mark();
+extern s32 mpeg_stop_ipu_dma();
+extern s32 mpeg_restart_ipu_dma();
 
 /* localdecomp:start func_001352E0 */
 typedef struct {
@@ -262,30 +264,30 @@ typedef struct {
     s32 reset_dc;
     u8 pad1C4[0x828 - 0x1C4];
     s32 refill_needed;
-} Ctx_1352E0;
+} MpegResetState;
 
 /* Resets the decoder's IPU state and stops the IPU and scratchpad DMA channels. */
-void func_001352E0(Ctx_1352E0 *dec)
+void mpeg_clear_each(MpegResetState *dec)
 {
-    extern void func_0013A4B8();
+    extern void sce_ipu_sync();
     s32 interrupts_were_on;
 
     dec->refill_needed = 1;
     dec->reset_dc = 0;
-    interrupts_were_on = func_00124920();
+    interrupts_were_on = DIntr();
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 | 0x10000;
     *(volatile u32 *)0x1000B000 = 0;
     *(volatile u32 *)0x1000B400 = 0;
     *(volatile u32 *)0x1000D400 = 0;
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 & 0xFFFEFFFF;
     if (interrupts_were_on) {
-        func_00124970_00133BB8();
+        EIntr_00133BB8();
     }
     *(volatile u32 *)0x1000B020 = 0;
     *(volatile u32 *)0x1000B420 = 0;
     *(volatile u32 *)0x1000D420 = 0;
     *(volatile u32 *)0x10002010 = 0x40000000;
-    func_0013A4B8(0, 0);
+    sce_ipu_sync(0, 0);
 }
 /* localdecomp:end func_001352E0 */
 
@@ -310,24 +312,24 @@ typedef struct {
     s32 is_mpeg2;
     u8 pad85C[0x878 - 0x85C];
     s32 aborted;
-} C_1353A8;
+} MpegDecodeState;
 typedef struct {
     u8 pad0[0x40];
-    C_1353A8 *x40;
-} O_1353A8;
-extern char D_00152080[];
-extern char D_001520C0[];
-extern char D_00152100[];
+    MpegDecodeState *x40;
+} MpegDecodeHandle;
+extern char mpeg_image_alignment_message[];
+extern char mpeg_reinit_libipu_message[];
+extern char mpeg_get_picture_aborted_message[];
 
 /* Decodes pictures until one is output or the sequence ends, decoding or skipping each according
    to the limit for its coding type. Returns 1 on success and -1 on a misaligned image buffer or
    abort. */
-s32 func_001353A8(O_1353A8 *mpeg)
+s32 mpeg_decode_until_output(MpegDecodeHandle *mpeg)
 {
-    extern s32 func_00134C08();
-    extern s32 func_00135E40();
-    extern s32 func_00136A40();
-    C_1353A8 *dec;
+    extern s32 mpeg_read_headers_until_picture();
+    extern s32 mpeg_decode_or_skip();
+    extern s32 mpeg_output_held_picture();
+    MpegDecodeState *dec;
     s32 decode_result;
     s32 coding_type;
 
@@ -336,18 +338,18 @@ s32 func_001353A8(O_1353A8 *mpeg)
     dec = mpeg->x40;
     dec->end_of_sequence = 0;
     if (dec->image_address & 0x3F) {
-        func_0013A150(dec, D_00152080, dec->image_address);
+        mpeg_error_format(dec, mpeg_image_alignment_message, dec->image_address);
         return -1;
     }
     if (dec->aborted) {
-        func_00121760(D_001520C0);
+        kprintf(mpeg_reinit_libipu_message);
         return -1;
     }
     dec->f834 = 0;
     do {
         if (decode_result != -1) {
             do {
-                coding_type = func_00134C08(dec);
+                coding_type = mpeg_read_headers_until_picture(dec);
                 if (coding_type < 0) {
                     return -1;
                 }
@@ -361,28 +363,28 @@ s32 func_001353A8(O_1353A8 *mpeg)
         }
         switch (coding_type) {
         case 0:
-            func_00136A40(mpeg);
+            mpeg_output_held_picture(mpeg);
             dec->end_of_sequence = 1;
             break;
         case 1:
             dec->b_count = 0;
             dec->p_count = 0;
             dec->i_count = 0;
-            decode_result = func_00135E40(mpeg, 0, dec->i_limit);
+            decode_result = mpeg_decode_or_skip(mpeg, 0, dec->i_limit);
             dec->i_count++;
             break;
         case 2:
-            decode_result = func_00135E40(mpeg, dec->p_count, dec->p_limit);
+            decode_result = mpeg_decode_or_skip(mpeg, dec->p_count, dec->p_limit);
             dec->p_count++;
             break;
         case 3:
         case 4:
-            decode_result = func_00135E40(mpeg, dec->b_count, dec->b_limit);
+            decode_result = mpeg_decode_or_skip(mpeg, dec->b_count, dec->b_limit);
             dec->b_count++;
             break;
         }
         if (dec->aborted) {
-            func_00121760(D_00152100);
+            kprintf(mpeg_get_picture_aborted_message);
             return -1;
         }
         if (dec->f834) {
@@ -394,7 +396,7 @@ s32 func_001353A8(O_1353A8 *mpeg)
 /* localdecomp:end func_001353A8 */
 
 /* localdecomp:start func_00135560 */
-typedef struct Rec_00135560 {
+typedef struct MpegPictureRecord {
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ long pts;
     /* 0x20 */ long dts;
@@ -413,9 +415,9 @@ typedef struct Rec_00135560 {
     /* 0x58 */ s32 f58;
     /* 0x5C */ s32 f5C;
     /* 0x60 */ s32 f60;
-} Rec_00135560;
+} MpegPictureRecord;
 
-typedef struct Obj_00135560 {
+typedef struct MpegReferenceState {
     /* 0x000 */ u8 pad0[0xB4];
     /* 0x0B4 */ s32 i_count;
     /* 0x0B8 */ s32 p_count;
@@ -442,32 +444,32 @@ typedef struct Obj_00135560 {
     /* 0x1B4 */ s32 flag1B4;
     /* 0x1B8 */ s32 flag1B8;
     /* 0x1BC */ u8 pad6[0x1C8 - 0x1BC];
-    /* 0x1C8 */ Rec_00135560 *forward_frame;
-    /* 0x1CC */ Rec_00135560 *backward_frame;
-    /* 0x1D0 */ Rec_00135560 *current_frame;
-    /* 0x1D4 */ Rec_00135560 *b_frame;
-    /* 0x1D8 */ Rec_00135560 *forward_top;
-    /* 0x1DC */ Rec_00135560 *backward_top;
-    /* 0x1E0 */ Rec_00135560 *current_top;
-    /* 0x1E4 */ Rec_00135560 *b_top;
-    /* 0x1E8 */ Rec_00135560 *forward_bottom;
-    /* 0x1EC */ Rec_00135560 *backward_bottom;
-    /* 0x1F0 */ Rec_00135560 *current_bottom;
-    /* 0x1F4 */ Rec_00135560 *b_bottom;
+    /* 0x1C8 */ MpegPictureRecord *forward_frame;
+    /* 0x1CC */ MpegPictureRecord *backward_frame;
+    /* 0x1D0 */ MpegPictureRecord *current_frame;
+    /* 0x1D4 */ MpegPictureRecord *b_frame;
+    /* 0x1D8 */ MpegPictureRecord *forward_top;
+    /* 0x1DC */ MpegPictureRecord *backward_top;
+    /* 0x1E0 */ MpegPictureRecord *current_top;
+    /* 0x1E4 */ MpegPictureRecord *b_top;
+    /* 0x1E8 */ MpegPictureRecord *forward_bottom;
+    /* 0x1EC */ MpegPictureRecord *backward_bottom;
+    /* 0x1F0 */ MpegPictureRecord *current_bottom;
+    /* 0x1F4 */ MpegPictureRecord *b_bottom;
     /* 0x1F8 */ u8 pad7[0x838 - 0x1F8];
     /* 0x838 */ long pts;
     /* 0x840 */ long dts;
-} Obj_00135560;
+} MpegReferenceState;
 
 /* Rotates the reference pictures for the new picture, picks the record to decode into and stamps
    it with the header values. Returns 1 if the references it needs are available. second_field
    stops the references rotating again for a field pair. */
-s32 func_00135560(Obj_00135560 *dec, s32 second_field) {
-    Rec_00135560 *picture;
+s32 mpeg_update_ref_image(MpegReferenceState *dec, s32 second_field) {
+    MpegPictureRecord *picture;
     s32 can_decode;
     s32 refs_needed;
-    Rec_00135560 *tmp;
-    Rec_00135560 *reference;
+    MpegPictureRecord *tmp;
+    MpegPictureRecord *reference;
     s32 structure;
     s32 coding_type;
 
@@ -486,9 +488,9 @@ s32 func_00135560(Obj_00135560 *dec, s32 second_field) {
             dec->flag1B4 = 0;
         }
         if ((dec->flagFC != 0 || dec->flag1B8 != 0) && dec->flag1B4 == 0) {
-            Rec_00135560 *ra = dec->forward_frame;
-            Rec_00135560 *rb = dec->forward_top;
-            Rec_00135560 *rc;
+            MpegPictureRecord *ra = dec->forward_frame;
+            MpegPictureRecord *rb = dec->forward_top;
+            MpegPictureRecord *rc;
             ra->decoded = 0;
             rc = dec->forward_bottom;
             rb->decoded = 0;
@@ -580,7 +582,7 @@ s32 func_00135560(Obj_00135560 *dec, s32 second_field) {
 /* localdecomp:end func_00135560 */
 
 /* localdecomp:start func_00135818 */
-typedef struct Ctx_135818 {
+typedef struct MpegFrameDecodeState {
     u8 pad0[4];
     s32 f4;
     s32 started;
@@ -598,21 +600,21 @@ typedef struct Ctx_135818 {
     s32 picture_structure;
     u8 pad188[0x878 - 0x188];
     s32 aborted;
-} Ctx_135818;
-typedef struct S_135818 {
+} MpegFrameDecodeState;
+typedef struct MpegFrameHandle {
     u8 pad0[8];
     s32 f8;
     u8 padC[0x40 - 0xC];
-    Ctx_135818 *ctx;
-} S_135818;
+    MpegFrameDecodeState *ctx;
+} MpegFrameHandle;
 
 /* Handles a frame picture: decodes it while count is below limit (or limit is -1), otherwise
    skips it and calls callback 1, then outputs the next frame. Returns whether the picture was
    decoded or, when skipped, could have been. */
-s32 func_00135818(S_135818 *mpeg, s32 count, s32 limit) {
-    extern s32 func_00135F08(Ctx_135818 *);
-    extern void func_00136B00(Ctx_135818 *, s32, s32);
-    Ctx_135818 *dec = mpeg->ctx;
+s32 mpeg_decode_frame_picture(MpegFrameHandle *mpeg, s32 count, s32 limit) {
+    extern s32 mpeg_dec_picture(MpegFrameDecodeState *);
+    extern void mpeg_output_frame(MpegFrameDecodeState *, s32, s32);
+    MpegFrameDecodeState *dec = mpeg->ctx;
     s32 skipped = 0;
     s32 result;
     s32 event[8];
@@ -624,18 +626,18 @@ s32 func_00135818(S_135818 *mpeg, s32 count, s32 limit) {
         }
         {
             s32 v;
-            s32 t = func_00135560((Obj_00135560 *)dec, 0);
+            s32 t = mpeg_update_ref_image((MpegReferenceState *)dec, 0);
             v = 0;
             if (t != 0) {
-                v = func_00135F08(dec) != 0;
+                v = mpeg_dec_picture(dec) != 0;
             }
             result = v;
         }
     } else {
-        result = func_00135560((Obj_00135560 *)dec, 0);
+        result = mpeg_update_ref_image((MpegReferenceState *)dec, 0);
         event[0] = 1;
         if (mpeg != 0) {
-            Ctx_135818 *t = mpeg->ctx;
+            MpegFrameDecodeState *t = mpeg->ctx;
             if (t != 0) {
                 s32 (*fn)(void *, s32 *, s32) = t->nodata_callback;
                 if (fn != 0) {
@@ -653,7 +655,7 @@ s32 func_00135818(S_135818 *mpeg, s32 count, s32 limit) {
     if (dec->aborted != 0) {
         return 0;
     }
-    func_00136B00(dec, dec->frame_index, dec->f4);
+    mpeg_output_frame(dec, dec->frame_index, dec->f4);
     if (dec->picture_structure != 3 && skipped == 0) {
         dec->second_field = dec->second_field == 0;
     }
@@ -667,7 +669,7 @@ s32 func_00135818(S_135818 *mpeg, s32 count, s32 limit) {
 /* localdecomp:end func_00135818 */
 
 /* localdecomp:start func_00135988 */
-typedef struct Ctx_135988 {
+typedef struct MpegFieldDecodeState {
     s32 end_of_sequence;
     s32 f4;
     s32 started;
@@ -687,23 +689,23 @@ typedef struct Ctx_135988 {
     s32 picture_structure;
     u8 pad188[0x878 - 0x188];
     s32 aborted;
-} Ctx_135988;
-typedef struct S_135988 {
+} MpegFieldDecodeState;
+typedef struct MpegFieldHandle {
     u8 pad0[8];
     s32 f8;
     u8 padC[0x40 - 0xC];
-    Ctx_135988 *ctx;
-} S_135988;
+    MpegFieldDecodeState *ctx;
+} MpegFieldHandle;
 
 /* Handles a field picture pair: decodes or skips the first field, parses the second field's
    header, checks it has the opposite parity, does the same for it and outputs the frame. Returns
    -1 on a parity mismatch, otherwise whether the second field was decoded. */
-s32 func_00135988(S_135988 *mpeg, s32 count, s32 limit) {
-    extern s32 func_00135F08(Ctx_135988 *);
-    extern s32 func_00134C08(Ctx_135988 *);
-    extern s32 func_00136A40(S_135988 *);
-    extern void func_00136B00(Ctx_135988 *, s32, s32);
-    Ctx_135988 *dec = mpeg->ctx;
+s32 mpeg_decode_field_pictures(MpegFieldHandle *mpeg, s32 count, s32 limit) {
+    extern s32 mpeg_dec_picture(MpegFieldDecodeState *);
+    extern s32 mpeg_read_headers_until_picture(MpegFieldDecodeState *);
+    extern s32 mpeg_output_held_picture(MpegFieldHandle *);
+    extern void mpeg_output_frame(MpegFieldDecodeState *, s32, s32);
+    MpegFieldDecodeState *dec = mpeg->ctx;
     s32 decode = 0;
     s32 result;
     s32 expected_structure;
@@ -717,15 +719,15 @@ s32 func_00135988(S_135988 *mpeg, s32 count, s32 limit) {
         mpeg->f8 = 0;
         dec->started = 1;
     }
-    if (func_00135560((Obj_00135560 *)dec, 0) != 0 && decode != 0) {
-        func_00135F08(dec);
+    if (mpeg_update_ref_image((MpegReferenceState *)dec, 0) != 0 && decode != 0) {
+        mpeg_dec_picture(dec);
     }
     if (dec->aborted != 0) {
         return 0;
     }
     dec->second_field = 1;
-    if (func_00134C08(dec) == 0) {
-        func_00136A40(mpeg);
+    if (mpeg_read_headers_until_picture(dec) == 0) {
+        mpeg_output_held_picture(mpeg);
         dec->end_of_sequence = 1;
         return 0;
     }
@@ -735,12 +737,12 @@ s32 func_00135988(S_135988 *mpeg, s32 count, s32 limit) {
     }
     {
         s32 t = 0;
-        if (func_00135560((Obj_00135560 *)dec, 1) != 0) {
+        if (mpeg_update_ref_image((MpegReferenceState *)dec, 1) != 0) {
             t = 1;
         }
         result = 0;
         if (t != 0 && decode != 0) {
-            if (func_00135F08(dec) != 0) {
+            if (mpeg_dec_picture(dec) != 0) {
                 result = 1;
             }
         }
@@ -748,7 +750,7 @@ s32 func_00135988(S_135988 *mpeg, s32 count, s32 limit) {
     if (dec->aborted != 0) {
         return 0;
     }
-    func_00136B00(dec, dec->frame_index, dec->f4);
+    mpeg_output_frame(dec, dec->frame_index, dec->f4);
     dec->second_field = 0;
     mpeg->f8 = dec->frame_index - dec->frame_base;
     dec->frame_index += 1;
@@ -756,7 +758,7 @@ s32 func_00135988(S_135988 *mpeg, s32 count, s32 limit) {
     if (decode == 0) {
         event[0] = 1;
         if (mpeg != 0) {
-            Ctx_135988 *t = mpeg->ctx;
+            MpegFieldDecodeState *t = mpeg->ctx;
             if (t != 0) {
                 s32 (*fn)(void *, s32 *, s32) = t->nodata_callback;
                 if (fn != 0) {
@@ -775,28 +777,28 @@ s32 func_00135988(S_135988 *mpeg, s32 count, s32 limit) {
 /* localdecomp:end func_00135988 */
 
 /* localdecomp:start func_00135B50 */
-extern s32 func_00124970(void);
-extern void func_0013A598(void);
+extern s32 EIntr(void);
+extern void sce_ipu_init(void);
 /* Stops both IPU DMA channels and initializes the IPU. Always returns 1. */
 s32 func_00135B50(void) {
-    s32 interrupts_were_on = func_00124920();
+    s32 interrupts_were_on = DIntr();
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 | 0x10000;
     *(volatile u32 *)0x1000B000 &= 0xFFFFFEFF;
     *(volatile u32 *)0x1000B400 &= 0xFFFFFEFF;
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 & 0xFFFEFFFF;
     if (interrupts_were_on) {
-        func_00124970();
+        EIntr();
     }
     *(volatile u32 *)0x1000B020 = 0;
     *(volatile u32 *)0x1000B420 = 0;
-    func_0013A598();
+    sce_ipu_init();
     return 1;
 }
 /* localdecomp:end func_00135B50 */
 
 /* localdecomp:start func_00135C00 */
 /* Returns 1. */
-s32 func_00135C00(void) {
+s32 mpeg_finish_stub_boot(void) {
     return 1;
 }
 /* localdecomp:end func_00135C00 */

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_003B1730 (src/levels/19_thran_asteroid_belt/L19_003AFB40.c) */
 /* localdecomp:start func_L19_003AFAE0 */
@@ -10,17 +12,17 @@ extern s32 D_L19_001E1988_003AFAE0;
 __asm__(".extern D_L19_001E1970_003AFAE0, 16");
 extern s32 D_L19_001E1970_003AFAE0;
 extern s32 func_0037E1D8(s32);
-extern void func_L01_00458A70(u8 *a0, f32 a, f32 b, f32 c, f32 d);
+extern void walker_set_params(u8 *a0, f32 a, f32 b, f32 c, f32 d);
 extern f32 func_003BE7F0(void *, s32, void *, f32);
 extern u8 *func_003BCFB0(s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_sounds_stop(void *, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 
 /* Initialises a walker moby's variables: shuffles five saved ints into a global list, sets many
  * defaults, walker_set_params, snaps it to the ground, spawns a class 0x1D62 child, and picks its
  * starting state from the saved fields. */
-s32 func_L19_003AFAE0(u8 *self) {
+s32 soldier_init_us(u8 *self) {
     u8 *v = *(u8 **)(self + 0x68);
     s32 a[5];
     s32 i;
@@ -59,7 +61,7 @@ s32 func_L19_003AFAE0(u8 *self) {
     *(f32 *)(v + 0x9C) = 0.0027222223579883575f;
     *(s32 *)(v + 0x370) = 1;
     *(s32 *)(v + 0xA8) |= 0x10;
-    func_L01_00458A70(self, 0.004166666883975267f, 0.125f, 0.0069813174195587635f, 0.20943953096866608f);
+    walker_set_params(self, 0.004166666883975267f, 0.125f, 0.0069813174195587635f, 0.20943953096866608f);
     v[0x58] = 0x14;
     v[0x5A] = 0xE;
     if (*(s16 *)(v + 0x34) == 0) {
@@ -75,19 +77,19 @@ s32 func_L19_003AFAE0(u8 *self) {
     *(u8 **)(v + 0x39C) = p;
     *(V4_3B1730 *)(p + 0x10) = *(V4_3B1730 *)(self + 0x10);
     if (*(s32 *)(v + 0x37C) != -1) {
-        func_L01_00441FB8(self, 2, 4);
+        moby_set_state(self, 2, 4);
         *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) | 0x41) & 0xEFFF;
         *(s32 *)(self + 0x98) = 0;
-        func_L01_004A6DF8(self, 1);
+        moby_sounds_stop(self, 1);
     } else if (*(s16 *)(v + 0x3A8) != 0) {
-        func_L01_00441FB8(self, 5, 0);
+        moby_set_state(self, 5, 0);
         *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) | 0x41) & 0xEFFF;
         *(s32 *)(self + 0x98) = 0;
-        func_L01_004A6DF8(self, 1);
+        moby_sounds_stop(self, 1);
     } else if (*(s16 *)(v + 0x3AA) != 0) {
-        func_L01_00441FB8(self, 4, 0);
+        moby_set_state(self, 4, 0);
     } else {
-        func_L01_00441FB8(self, 1, 0);
+        moby_set_state(self, 1, 0);
     }
     func_003BE4F0(self, 0, 0, 0);
     *(s16 *)(self + 0x7C) = 0x1EFF;

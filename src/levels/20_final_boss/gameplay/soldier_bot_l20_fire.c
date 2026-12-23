@@ -1,10 +1,13 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_20.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L20_003FF170.c, which this file was cut from */
-extern void func_003C2F58(u8 *a0, s32 a1, u8 *a2);
+extern void moby_point_position(u8 *a0, s32 a1, u8 *a2);
 
 /* localdecomp:start func_L20_003FF1F8 */
-/* from func_L05_0035AD60 (src/levels/shared/L05_00355DD8.c) */
+/* from `soldier_bot_fire` (src/levels/shared/L05_00355DD8.c) */
 #include "vu0.h"
 extern f32 D_001DF624_sda;
 __asm__(".extern D_001DF624_sda, 4");
@@ -12,18 +15,18 @@ extern f32 D_001DF62C_sda;
 __asm__(".extern D_001DF62C_sda, 4");
 extern f32 D_001DF630_sda;
 __asm__(".extern D_001DF630_sda, 4");
-extern s32 func_00382468(s32);
-extern s32 func_L05_0035AC08(u8 *);
-extern void func_L01_00443B88(void *, f32, f32);
-extern void func_003C2EC0(void *, s32, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L05_003C8890(void *, void *, void *, void *, f32);
-extern void func_003A52A0(s32, s32, void *);
+extern s32 rand_below(s32);
+extern s32 soldier_bot_has_line_of_fire(u8 *);
+extern void vec_random_direction_length(void *, f32, f32);
+extern void moby_joint_matrix(void *, s32, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void projectile_1c33_spawn(void *, void *, void *, void *, f32);
+extern void moby_play_sound(s32, s32, void *);
 
 /* Fires a shot from the companion moby's point 0 toward the point at pvars +0x220, with a sound.
-   One time in four (and only when func_L05_0035AC08 returns 0) the aim is exact; otherwise a
+   One time in four (and only when `soldier_bot_has_line_of_fire` returns 0) the aim is exact; otherwise a
    random offset is added to it. */
-void func_L20_003FF1F8(u8 *moby)
+void soldier_bot_l20_fire(u8 *moby)
 {
     u8 *pvars;
     vu0_v4 muzzle;
@@ -35,23 +38,23 @@ void func_L20_003FF1F8(u8 *moby)
 
     pvars = *(u8 **)(moby + 0x68);
     aim_point = *(vu0_v4 *)(pvars + 0x220);
-    if (func_00382468(4) == 0 && func_L05_0035AC08(moby) == 0) {
-        func_L01_00443B88(&spread, D_001DF62C_sda, D_001DF630_sda);
-        if (func_00382468(2)) {
+    if (rand_below(4) == 0 && soldier_bot_has_line_of_fire(moby) == 0) {
+        vec_random_direction_length(&spread, D_001DF62C_sda, D_001DF630_sda);
+        if (rand_below(2)) {
             spread.x = -spread.x;
         }
-        if (func_00382468(2)) {
+        if (rand_below(2)) {
             spread.y = -spread.y;
         }
         vec_add_ab(&aim_point, &aim_point, &spread);
     }
-    func_003C2F58(*(u8 **)(pvars + 0x3EC), 0, (u8 *)&muzzle);
-    func_003C2EC0(*(void **)(pvars + 0x3EC), 0, joint_matrix);
-    func_0038CF68(&muzzle_offset, joint_matrix, 0.1f);
+    moby_point_position(*(u8 **)(pvars + 0x3EC), 0, (u8 *)&muzzle);
+    moby_joint_matrix(*(void **)(pvars + 0x3EC), 0, joint_matrix);
+    vec_set_length(&muzzle_offset, joint_matrix, 0.1f);
     vec_add_ab(&muzzle, &muzzle, &muzzle_offset);
     vec_sub_ab(&velocity, &aim_point, &muzzle);
-    func_0038CF68(&velocity, &velocity, D_001DF624_sda * 0.020000001f);
-    func_L05_003C8890(moby, *(void **)(pvars + 0x230), &muzzle, &velocity, pvars[0x44]);
-    func_003A52A0(3, 0, moby);
+    vec_set_length(&velocity, &velocity, D_001DF624_sda * 0.020000001f);
+    projectile_1c33_spawn(moby, *(void **)(pvars + 0x230), &muzzle, &velocity, pvars[0x44]);
+    moby_play_sound(3, 0, moby);
 }
 /* localdecomp:end func_L20_003FF1F8 */

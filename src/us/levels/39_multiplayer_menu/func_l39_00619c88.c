@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 typedef struct {
     u8 pad0[0x56C];
@@ -11,16 +12,16 @@ typedef struct {
 extern Entry_L39_00619C88 D_L39_00225900[];
 extern void func_001999A8(s32);
 extern void func_001999B0(s32);
-extern void func_L39_00674BD0(void);
+extern void net_msg_handlers_clear_mp(void);
 
-/* Resets state: calls func_001999A8 and func_001999B0 with 0, runs func_L39_00674BD0, and clears an
+/* Resets state: calls func_001999A8 and func_001999B0 with 0, runs `net_msg_handlers_clear_mp`, and clears an
  * 8-entry table of pairs. */
 void func_L39_00619C88(void) {
     Entry_L39_00619C88 *entry;
     Entry_L39_00619C88 *end;
     func_001999A8(0);
     func_001999B0(0);
-    func_L39_00674BD0();
+    net_msg_handlers_clear_mp();
     entry = D_L39_00225900;
     end = entry + 8;
     do {

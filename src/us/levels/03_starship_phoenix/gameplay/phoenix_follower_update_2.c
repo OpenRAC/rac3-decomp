@@ -1,21 +1,23 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_0039D038 (src/levels/03_starship_phoenix/L03_0039C888.c) */
-extern void func_L03_0039B908();
-extern void func_L03_0039BC20();
+extern void phoenix_follower_init_us();
+extern void phoenix_follower_idle_start_us();
 
 /* localdecomp:start func_L03_0039B908 */
 extern f32 func_0037E250(f32, f32);
-extern void func_L03_0039BE18(u8 *, u8 *);
-extern void func_L03_0039BC20(void *, void *);
-extern void func_L01_00455E98(u8 *, u8 *, u8 *);
-extern u8 D_001426E8[];
-extern u8 *D_001A71A0[];
+extern void phoenix_follower_path_start_us(u8 *, u8 *);
+extern void phoenix_follower_idle_start_us(void *, void *);
+extern void nav_goal_set_moby(u8 *, u8 *, u8 *);
+extern u8 story_flag_08_us[];
+extern u8 *hero_moby[];
 
 /* On first call (byte 0x20 is 0) fills the moby's vars with tuning floats and a random 300 to 600
- * value, then runs func_L03_0039BE18 or sets up with func_L01_00455E98 and func_L03_0039BC20
+ * value, then runs `phoenix_follower_path_start_us` or sets up with `nav_goal_set_moby` and `phoenix_follower_idle_start_us`
  * depending on a global flag. */
-void func_L03_0039B908(u8 *a0) {
+void phoenix_follower_init_us(u8 *a0) {
     u8 *p;
     f32 r;
     if (a0[0x20] == 0) {
@@ -33,12 +35,12 @@ void func_L03_0039B908(u8 *a0) {
         *(f32 *)(p + 0x64) = 0.01f;
         *(f32 *)(p + 0x4C) = 0.418879062f;
         *(f32 *)(p + 0x54) = 0.00698131742f;
-        if (D_001426E8[0] != 0) {
-            func_L03_0039BE18(a0, p);
+        if (story_flag_08_us[0] != 0) {
+            phoenix_follower_path_start_us(a0, p);
         } else {
             a0[0x30] = 0xFF;
-            func_L01_00455E98(a0, D_001A71A0[0], p + 0x120);
-            func_L03_0039BC20(a0, p);
+            nav_goal_set_moby(a0, hero_moby[0], p + 0x120);
+            phoenix_follower_idle_start_us(a0, p);
         }
     }
 }

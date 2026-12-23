@@ -1,10 +1,14 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00603658 */
-typedef struct { u8 b[8]; } V8_00603658;
-typedef struct { u8 b[24]; } V24_00603658;
-typedef struct { f32 x, y; } F2_00603658;
-typedef struct { s32 v[6]; } I6_00603658;
+typedef struct { u8 b[8]; } MessageBoxOffsetCopyMp;
+typedef struct { u8 b[24]; } MessageBoxTextOffsetsCopyMp;
+typedef struct { f32 x, y; } MessageBoxOffsetMp;
+typedef struct { s32 v[6]; } MessageBoxTextOffsetsMp;
 typedef struct {
     f32 *pos;            /* 0x0 */
     u8 p4[4];
@@ -23,23 +27,23 @@ typedef struct {
     f32 f1B0;
     u8 p1B4[4];
     s32 lines[1];
-} O_00603658;
+} MessageBoxMp;
 __asm__(".extern D_L39_002454B4, 4");
-extern V8_00603658 D_L39_002454A0 __attribute__((section(".data")));
-extern V8_00603658 D_L39_002454A8 __attribute__((section(".data")));
-extern V24_00603658 D_L39_002454B8;
-extern V24_00603658 D_L39_002454D0;
-extern s32 *D_L39_00241120;
-extern s32 D_L39_00241470;
-extern f32 D_L39_002454B0;
-extern f32 D_L39_002454B4;
-extern f32 D_L39_00241150[] __attribute__((section(".sdata")));
-extern void func_0038C310(s32, s32, s32, s32, s32, void *);
-extern void func_0038E150(s32);
-extern void func_0038E7E8(unsigned long, s32, s32, f32, f32, f32, f32, s32, s32, unsigned long, f32, f32);
-extern void func_003AAED0(void *, f32, f32, f32, f32);
-extern void func_003AAFF8(void *, f32, f32, f32, f32);
-extern void func_L39_006015C0(void *);
+extern MessageBoxOffsetCopyMp message_box_corner_offset_mp __attribute__((section(".data")));
+extern MessageBoxOffsetCopyMp message_box_edge_offset_mp __attribute__((section(".data")));
+extern MessageBoxTextOffsetsCopyMp message_box_split_text_offsets_mp;
+extern MessageBoxTextOffsetsCopyMp message_box_text_offsets_mp;
+extern s32 *mp_local_player_count;
+extern s32 font_index_mp;
+extern f32 message_box_model_scale_mp;
+extern f32 message_box_model_scale_small_mp;
+extern f32 mp_split_text_width_table[] __attribute__((section(".sdata")));
+extern void draw_gradient_rect(s32, s32, s32, s32, s32, void *);
+extern void font_select(s32);
+extern void font_draw_string(unsigned long, s32, s32, f32, f32, f32, f32, s32, s32, unsigned long, f32, f32);
+extern void widget_set_position(void *, f32, f32, f32, f32);
+extern void widget_set_size(void *, f32, f32, f32, f32);
+extern void model_widget_draw_mp(void *);
 
 static __inline__ u32 setAlpha_00603658(u32 c, s32 a) {
     return (c & 0xFFFFFF) | (a << 24);
@@ -47,12 +51,12 @@ static __inline__ u32 setAlpha_00603658(u32 c, s32 a) {
 
 /* Draws a message box: its background, the corner and edge models around it and its lines of
    text. Style 1 scales the text for split screen. */
-void func_L39_00603658(O_00603658 *box) {
+void message_box_draw_mp(MessageBoxMp *box) {
     u32 colors[4];
-    F2_00603658 corner_offset;
-    F2_00603658 edge_offset;
-    I6_00603658 C1;
-    I6_00603658 C2;
+    MessageBoxOffsetMp corner_offset;
+    MessageBoxOffsetMp edge_offset;
+    MessageBoxTextOffsetsMp C1;
+    MessageBoxTextOffsetsMp C2;
     f32 model_scale;
     f32 text_scale;
     s32 ix, iy;
@@ -64,64 +68,64 @@ void func_L39_00603658(O_00603658 *box) {
     if (alpha > 0x60) alpha = 0x60;
     c = setAlpha_00603658(c, alpha);
     colors[0] = c; colors[1] = c; colors[2] = c; colors[3] = c;
-    func_0038C310((s32)(box->pos[0] - box->half_width), (s32)(box->pos[1] - box->half_height),
+    draw_gradient_rect((s32)(box->pos[0] - box->half_width), (s32)(box->pos[1] - box->half_height),
                   (s32)(box->pos[0] + box->half_width + 2.0f), (s32)(box->pos[1] + box->half_height),
                   0xFFFFF0, colors);
-    *(V8_00603658 *)&corner_offset = D_L39_002454A0;
-    *(V8_00603658 *)&edge_offset = D_L39_002454A8;
+    *(MessageBoxOffsetCopyMp *)&corner_offset = message_box_corner_offset_mp;
+    *(MessageBoxOffsetCopyMp *)&edge_offset = message_box_edge_offset_mp;
     model_scale = 1.0f;
     if (box->style == 0) {
-        model_scale = (*D_L39_00241120 >= 3) ? D_L39_002454B4 : D_L39_002454B0;
+        model_scale = (*mp_local_player_count >= 3) ? message_box_model_scale_small_mp : message_box_model_scale_mp;
     }
     text_scale = 1.0f;
-    if (*D_L39_00241120 >= 2) {
-        text_scale = D_L39_00241150[*D_L39_00241120 - 1] / D_L39_00241150[0];
+    if (*mp_local_player_count >= 2) {
+        text_scale = mp_split_text_width_table[*mp_local_player_count - 1] / mp_split_text_width_table[0];
     }
     step = 16;
     i = 0;
-    func_003AAED0(box->r1, box->pos[0] - box->half_width - corner_offset.x, box->pos[1] - box->half_height - corner_offset.y, 0.0f, 0.0f);
-    func_003AAFF8(box->r1, -model_scale, model_scale, 0.0f, 0.0f);
-    func_L39_006015C0(box->r1);
-    func_003AAED0(box->r1, box->pos[0] + box->half_width + corner_offset.x + 1.0f, box->pos[1] - box->half_height - corner_offset.y, 0.0f, 0.0f);
-    func_003AAFF8(box->r1, model_scale, model_scale, 0.0f, 0.0f);
-    func_L39_006015C0(box->r1);
-    func_003AAED0(box->r2, box->pos[0] + box->half_width + edge_offset.x, box->pos[1] - box->half_height - edge_offset.y, 0.0f, 0.0f);
-    func_003AAFF8(box->r2, model_scale, model_scale, 0.0f, 0.0f);
-    func_L39_006015C0(box->r2);
-    func_003AAED0(box->r2, box->pos[0] - box->half_width - edge_offset.x + 1.0f, box->pos[1] - box->half_height - edge_offset.y, 0.0f, 0.0f);
-    func_003AAFF8(box->r2, -model_scale, model_scale, 0.0f, 0.0f);
-    func_L39_006015C0(box->r2);
-    func_003AAED0(box->r2, box->pos[0] + box->half_width + edge_offset.x, box->pos[1] - box->half_height - edge_offset.y + box->f1B0, 0.0f, 0.0f);
-    func_003AAFF8(box->r2, model_scale, -model_scale, 0.0f, 0.0f);
-    func_L39_006015C0(box->r2);
-    func_003AAED0(box->r2, box->pos[0] - box->half_width - edge_offset.x + 1.0f, box->pos[1] - box->half_height - edge_offset.y + box->f1B0, 0.0f, 0.0f);
-    func_003AAFF8(box->r2, -model_scale, -model_scale, 0.0f, 0.0f);
-    func_L39_006015C0(box->r2);
+    widget_set_position(box->r1, box->pos[0] - box->half_width - corner_offset.x, box->pos[1] - box->half_height - corner_offset.y, 0.0f, 0.0f);
+    widget_set_size(box->r1, -model_scale, model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->r1);
+    widget_set_position(box->r1, box->pos[0] + box->half_width + corner_offset.x + 1.0f, box->pos[1] - box->half_height - corner_offset.y, 0.0f, 0.0f);
+    widget_set_size(box->r1, model_scale, model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->r1);
+    widget_set_position(box->r2, box->pos[0] + box->half_width + edge_offset.x, box->pos[1] - box->half_height - edge_offset.y, 0.0f, 0.0f);
+    widget_set_size(box->r2, model_scale, model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->r2);
+    widget_set_position(box->r2, box->pos[0] - box->half_width - edge_offset.x + 1.0f, box->pos[1] - box->half_height - edge_offset.y, 0.0f, 0.0f);
+    widget_set_size(box->r2, -model_scale, model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->r2);
+    widget_set_position(box->r2, box->pos[0] + box->half_width + edge_offset.x, box->pos[1] - box->half_height - edge_offset.y + box->f1B0, 0.0f, 0.0f);
+    widget_set_size(box->r2, model_scale, -model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->r2);
+    widget_set_position(box->r2, box->pos[0] - box->half_width - edge_offset.x + 1.0f, box->pos[1] - box->half_height - edge_offset.y + box->f1B0, 0.0f, 0.0f);
+    widget_set_size(box->r2, -model_scale, -model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->r2);
     ix = (s32)(box->pos[0] - box->half_width + box->text_x_offset);
     iy = (s32)(box->pos[1] - box->half_height);
-    *(V24_00603658 *)&C1 = D_L39_002454B8;
-    *(V24_00603658 *)&C2 = D_L39_002454D0;
+    *(MessageBoxTextOffsetsCopyMp *)&C1 = message_box_split_text_offsets_mp;
+    *(MessageBoxTextOffsetsCopyMp *)&C2 = message_box_text_offsets_mp;
     switch (box->style) {
     case 0:
         if (box->lines[0] != 0 && box->line_count > 0) {
             for (; i < box->line_count; i++) {
-                save = D_L39_00241470;
-                func_0038E150(1);
-                func_0038E7E8(*box->c, box->lines[i], -1, (f32)(ix + C2.v[2]), (f32)(iy + C2.v[3] + i * step), 1.0f, 1.0f,
+                save = font_index_mp;
+                font_select(1);
+                font_draw_string(*box->c, box->lines[i], -1, (f32)(ix + C2.v[2]), (f32)(iy + C2.v[3] + i * step), 1.0f, 1.0f,
                               0, 1, 0x80000000, 2.0f, 2.0f);
-                func_0038E150(save);
+                font_select(save);
             }
         }
         break;
     case 1:
         if (box->lines[0] != 0 && box->line_count > 0) {
             for (; i < box->line_count; i++) {
-                func_0038E150(1);
-                if (*D_L39_00241120 >= 2) {
-                    func_0038E7E8(*box->c, box->lines[i], -1, (f32)ix + C1.v[2], (f32)iy + C1.v[3] + (f32)(i * step), text_scale, text_scale,
+                font_select(1);
+                if (*mp_local_player_count >= 2) {
+                    font_draw_string(*box->c, box->lines[i], -1, (f32)ix + C1.v[2], (f32)iy + C1.v[3] + (f32)(i * step), text_scale, text_scale,
                                   0, 1, 0x80000000, 1.0f, 1.0f);
                 } else {
-                    func_0038E7E8(*box->c, box->lines[i], -1, (f32)(ix + C1.v[2]), (f32)(iy + C1.v[3] + i * step + 2), 1.0f, 1.0f,
+                    font_draw_string(*box->c, box->lines[i], -1, (f32)(ix + C1.v[2]), (f32)(iy + C1.v[3] + i * step + 2), 1.0f, 1.0f,
                                   0, 1, 0x80000000, 2.0f, 2.0f);
                 }
             }

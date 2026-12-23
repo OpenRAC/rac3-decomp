@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004F19A0 */
-/* OpenSSL 0.9.6 x509_object_cmp (x509_lu.c); the lhash comparator func_L39_004F19E8 passes to lh_new */
+/* OpenSSL 0.9.6 x509_object_cmp (x509_lu.c); the lhash comparator `X509_STORE_new` passes to lh_new */
 typedef struct {
     s32 type;
     union {
@@ -10,11 +11,11 @@ typedef struct {
     } data;
 } OBJ_004F19A0;
 
-extern s32 func_L39_004F1678(void *, void *);
+extern s32 x509_subject_name_cmp(void *, void *);
 
 /* x509_object_cmp: Compare two store entries by type, then by subject for certificates. Return
  * the signed ordering. */
-s32 func_L39_004F19A0(void *left, void *right) {
+s32 x509_object_cmp(void *left, void *right) {
     OBJ_004F19A0 *first = left;
     OBJ_004F19A0 *second = right;
     s32 order;
@@ -25,7 +26,7 @@ s32 func_L39_004F19A0(void *left, void *right) {
     }
     switch (first->type) {
     case 1:
-        order = func_L39_004F1678(first->data.x509, second->data.x509);
+        order = x509_subject_name_cmp(first->data.x509, second->data.x509);
         break;
     }
     return order;

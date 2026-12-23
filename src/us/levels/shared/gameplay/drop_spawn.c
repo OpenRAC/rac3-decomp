@@ -1,21 +1,23 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003F79D8 (src/levels/shared/L01_003F79D8.c). */
 #include "common.h"
 #include "vu0.h"
 /* localdecomp:start func_L01_003F5830 */
-extern void func_L01_004367A0(u8 *, s32 *, s32 *);
-extern s32 func_L01_00436988(u8 *, s32);
+extern void moby_class_bangles(u8 *, s32 *, s32 *);
+extern s32 moby_has_bangle_points(u8 *, s32);
 extern u8 *func_003BCFB0(s32, s32);
-extern u8 *func_L01_00445EB8(u8 *);
-extern void func_L01_00452E70(u8 *, u8 *);
-extern void func_L01_0044B598(u8 *, s32);
+extern u8 *moby_reaction_vars(u8 *);
+extern void moby_follow_parent(u8 *, u8 *);
+extern void moby_set_colour_packed(u8 *, s32);
 extern void func_00388BD0(u8 *, u8 *);
 extern void func_003C2868(u8 *);
 extern f32 func_00388978(f32);
-extern void func_L01_00440A88(f32 *, f32, f32);
+extern void vec_random_direction_length(f32 *, f32, f32);
 extern void func_003BD490(u8 *);
 extern void func_003C1A90(u8 *);
-extern u8 D_L01_002FFEA8[];
-extern void func_L01_003F5B38(u8 *m, s32 mode, s32 index, vu0_q *a, vu0_q *b, f32 f, s32 byte, s32 half);
+extern u8 bangle_debris_update_us[];
+extern void debris_init(u8 *m, s32 mode, s32 index, vu0_q *a, vu0_q *b, f32 f, s32 byte, s32 half);
 
 u8 *func_L01_003F5830(u8 *parent, s32 kind, s32 id, s32 count, vu0_q *pos, vu0_q *rot, vu0_q *vel, u8 fl, f32 sa, f32 sb, s32 life, s32 z, s32 x80) {
     vu0_v4 q;
@@ -25,17 +27,17 @@ u8 *func_L01_003F5830(u8 *parent, s32 kind, s32 id, s32 count, vu0_q *pos, vu0_q
     s32 flagsw;
 
     if (id != 0xCDB && (u32)(kind - 1) < 2) {
-        func_L01_004367A0(parent, &res[0], &res[1]);
+        moby_class_bangles(parent, &res[0], &res[1]);
         if (((res[0] >> count) ^ 1) & 1) {
             return 0;
         }
-        if (kind == 2 && func_L01_00436988(parent, count) == 0) {
+        if (kind == 2 && moby_has_bangle_points(parent, count) == 0) {
             return 0;
         }
     }
     obj = func_003BCFB0(id, x80);
     flagsw = 0;
-    a = func_L01_00445EB8(parent);
+    a = moby_reaction_vars(parent);
     if (a != 0) {
         {
             s32 hi = 0x80000000;
@@ -44,9 +46,9 @@ u8 *func_L01_003F5830(u8 *parent, s32 kind, s32 id, s32 count, vu0_q *pos, vu0_q
         }
     }
     if (obj != 0) {
-        func_L01_00452E70(obj, parent);
+        moby_follow_parent(obj, parent);
         if (flagsw != 0) {
-            func_L01_0044B598(obj, flagsw);
+            moby_set_colour_packed(obj, flagsw);
         }
         *(vu0_q *)(obj + 0x10) = *pos;
         *(vu0_q *)(obj + 0xF0) = *rot;
@@ -72,7 +74,7 @@ u8 *func_L01_003F5830(u8 *parent, s32 kind, s32 id, s32 count, vu0_q *pos, vu0_q
         *(s32 *)(obj + 0x98) = 0;
         *(u8 **)(*(u8 **)(obj + 0x68) + 0x54) = parent;
         sa = func_00388978(sa * 0.017453292f * 0.0166666675f * 0.5f);
-        func_L01_00440A88(&q.x, sa, sa);
+        vec_random_direction_length(&q.x, sa, sa);
         sa = sa * sa;
         q.w = sqrt_asm(1.0f - sa);
         if (kind == 1) {
@@ -85,13 +87,13 @@ u8 *func_L01_003F5830(u8 *parent, s32 kind, s32 id, s32 count, vu0_q *pos, vu0_q
             *(s32 *)(obj + 0x44) = 0;
             func_003C1A90(obj);
         }
-        func_L01_003F5B38(obj, kind, count, vel, (vu0_q *)&q, sb, fl, life);
+        debris_init(obj, kind, count, vel, (vu0_q *)&q, sb, fl, life);
         if (*(u16 *)(obj + 0x7C) & 0x8000) {
             if (*(u16 *)(obj + 0x34) & 0x10) {
                 *(u16 *)(obj + 0x34) &= 0xFFEF;
             }
         }
-        *(u8 **)(obj + 0x64) = D_L01_002FFEA8;
+        *(u8 **)(obj + 0x64) = bangle_debris_update_us;
         *(u16 *)(obj + 0x34) &= 0xFFFD;
     }
     return obj;

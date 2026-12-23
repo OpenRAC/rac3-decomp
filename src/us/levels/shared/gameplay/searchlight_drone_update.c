@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_003AAEA0 (src/levels/shared/L19_003AAEA0.c) */
 /* localdecomp:start func_L19_003A92C8 */
 #include "vu0.h"
 
-typedef struct M_003AAEA0 {
+typedef struct SearchlightDroneMoby {
     u8 p0[0x10];
     vu0_v4 pos;
     u8 b20;
@@ -19,13 +21,13 @@ typedef struct M_003AAEA0 {
     u8 b95;
     u8 p96[0x14];
     s16 hAA;
-} M_003AAEA0;
+} SearchlightDroneMoby;
 
 typedef struct {
     u8 p0[0xA4];
     f32 fA4;
     u8 pA8[0x188];
-    M_003AAEA0 *w230;
+    SearchlightDroneMoby *w230;
     s16 h234;
     u8 p236[0xA];
     s32 w240;
@@ -48,57 +50,57 @@ typedef struct {
     u8 p28C[4];
     u8 x290[0x20];
     u8 x2B0[4];
-} V_003AAEA0;
+} SearchlightDroneVars;
 
 typedef struct {
     s32 n;
     s32 pad[3];
     vu0_v4 pt[1];
-} P_003AAEA0;
+} SearchlightDronePath;
 
-extern u8 D_001A30B0[];
-extern P_003AAEA0 *D_L19_0021D500_003A92C8[];
-extern s32 D_L19_001DE5A4;
-extern s32 D_L19_001DE5A0;
-extern f32 D_L19_001DE598;
+extern u8 sound_slots_base_us[];
+extern SearchlightDronePath *D_L19_0021D500_003A92C8[];
+extern s32 searchlight_drone_fire_interval_us;
+extern s32 searchlight_drone_fire_anim_frame_us;
+extern f32 searchlight_drone_shot_speed_us;
 __asm__(".extern D_L19_001DE5A4, 4");
 __asm__(".extern D_L19_001DE5A0, 4");
 __asm__(".extern D_L19_001DE598, 4");
 
-extern s32 func_L01_00448E90(void *);
-extern s32 func_L19_003A9BF8();
+extern s32 level_chunk_is_current_at(void *);
+extern s32 searchlight_drone_common_step();
 extern void func_003BD360(void *);
-extern s32 func_L01_00452EF0(void *);
-extern s32 func_L01_00452EC8(void *);
+extern s32 moby_substate_entered(void *);
+extern s32 moby_state_entered(void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern void func_0039FB08(s32);
 extern s32 func_0039FE80(s32, s32, void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern f32 func_L01_00445758(void *, f32, void *, f32, f32, f32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern f32 angle_approach(void *, f32, void *, f32, f32, f32, s32);
 extern void func_00389018(void *, s32, f32);
 extern u8 *func_0037E0B8(void *);
-extern void func_L01_00457440(void *, void *);
+extern void walker_step_facing_point(void *, void *);
 extern f32 func_003887A0(void *);
 extern void func_003BEC60(f32 *, f32, f32 *, f32, f32, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00457728(void *, void *);
+extern void walker_move_by(void *, void *);
 extern f32 func_00388A28(f32, f32);
-extern s32 func_L01_00458A08(void *, f32);
+extern s32 walker_turn_towards(void *, f32);
 extern f32 func_00388800(void *, void *);
-extern void func_L01_00457590(void *, void *, f32);
+extern void walker_step(void *, void *, f32);
 extern void func_003BDA38(void *, s32, void *);
 extern s32 func_00388398(void *);
-extern f32 func_L01_00436500(void *);
+extern f32 moby_anim_frame_number(void *);
 extern void func_003BD9A0(void *, s32, void *);
 extern void func_003886E8(void *, void *, f32);
-extern char *func_L19_003B65B0(s32, void *, void *, s32, s32, s32);
+extern char *drone_shot_spawn(s32, void *, void *, s32, s32, s32);
 extern f32 func_0037E250(f32, f32);
-extern void func_L01_00402498(void *, void *);
-extern void func_L19_003AA000(void *);
-extern void func_L19_003A9F10(void *);
+extern void draw_callback2_add(void *, void *);
+extern void searchlight_drone_draw(void *);
+extern void searchlight_drone_colour_update(void *);
 
-void func_L19_003A92C8(M_003AAEA0 *m) {
-    V_003AAEA0 *v;
+void searchlight_drone_update(SearchlightDroneMoby *m) {
+    SearchlightDroneVars *v;
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 mtx[4];
@@ -107,23 +109,23 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
     u8 *e;
     s32 h;
 
-    if (func_L01_00448E90(&m->pos) == 0) {
+    if (level_chunk_is_current_at(&m->pos) == 0) {
         return;
     }
     v = m->w68;
-    if (func_L19_003A9BF8(m) != 0) {
+    if (searchlight_drone_common_step(m) != 0) {
         func_003BD360(m);
         return;
     }
     switch (m->b95) {
     case 1:
-        if (func_L01_00452EF0(m) != 0) {
+        if (moby_substate_entered(m) != 0) {
             if (m->b43 != 0) {
                 func_003BE4F0(m, 0, 0, 6);
             }
             h = v->w278;
             if (h != -1) {
-                e = D_001A30B0 + (h << 7);
+                e = sound_slots_base_us + (h << 7);
                 if (*(void **)(e + 0xDC) == m && e[0xD0] != 0) {
                     func_0039FB08(h);
                 }
@@ -133,7 +135,7 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
         {
             s32 h2 = v->w278;
             u8 *e2;
-            if (h2 == -1 || (e2 = D_001A30B0 + (h2 << 7), *(void **)(e2 + 0xDC) != m) || e2[0xD0] == 0) {
+            if (h2 == -1 || (e2 = sound_slots_base_us + (h2 << 7), *(void **)(e2 + 0xDC) != m) || e2[0xD0] == 0) {
                 v->w278 = func_0039FE80(0, 4, m);
             }
         }
@@ -143,16 +145,16 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
         }
         if (v->h234 == 1) {
             v->w27C = 600;
-            func_L01_00441FB8(m, 3, 2);
+            moby_set_state(m, 3, 2);
         }
-        func_L01_00445758(&v->f254, 1.5707964f, &v->f250, 0.00043633234f, 0.00043633234f, 0.026179942f, 0);
+        angle_approach(&v->f254, 1.5707964f, &v->f250, 0.00043633234f, 0.00043633234f, 0.026179942f, 0);
         func_00389018(v->x2B0, 1, v->f254);
         break;
     case 2:
-        if (func_L01_00452EF0(m) != 0) {
+        if (moby_substate_entered(m) != 0) {
             h = v->w278;
             if (h != -1) {
-                e = D_001A30B0 + (h << 7);
+                e = sound_slots_base_us + (h << 7);
                 if (*(void **)(e + 0xDC) == m && e[0xD0] != 0) {
                     func_0039FB08(h);
                 }
@@ -162,7 +164,7 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
         {
             s32 h2 = v->w278;
             u8 *e2;
-            if (h2 == -1 || (e2 = D_001A30B0 + (h2 << 7), *(void **)(e2 + 0xDC) != m) || e2[0xD0] == 0) {
+            if (h2 == -1 || (e2 = sound_slots_base_us + (h2 << 7), *(void **)(e2 + 0xDC) != m) || e2[0xD0] == 0) {
                 v->w278 = func_0039FE80(2, 4, m);
             }
         }
@@ -174,7 +176,7 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
         }
         if (v->h234 == 0 || v->w27C == 0) {
             v->w27C = 600;
-            func_L01_00441FB8(m, 4, 1);
+            moby_set_state(m, 4, 1);
         }
         break;
     case 3:
@@ -183,15 +185,15 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
 
     switch (m->b20) {
     case 1:
-        func_L01_00452EC8(m);
+        moby_state_entered(m);
         if (v->w244 >= 0) {
-            func_L01_00441FB8(m, 2, -1);
+            moby_set_state(m, 2, -1);
         } else {
-            func_L01_00457440(m, v->x290);
+            walker_step_facing_point(m, v->x290);
         }
         break;
     case 2: {
-        P_003AAEA0 *path = D_L19_0021D500_003A92C8[v->w244];
+        SearchlightDronePath *path = D_L19_0021D500_003A92C8[v->w244];
         s32 dir = (v->w264 < v->w268) ? -1 : 1;
         s32 next = v->w268 + dir;
         f32 len;
@@ -201,8 +203,8 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
         speed = 0.0f;
         func_003BEC60(&speed, len, &v->f26C, 0.0016666667f, 0.0016666667f, 0.050000004f);
         func_00388830(&b, &b, speed);
-        func_L01_00457728(m, &b);
-        func_L01_00458A08(m, func_00388A28(b.x, b.y));
+        walker_move_by(m, &b);
+        walker_turn_towards(m, func_00388A28(b.x, b.y));
         vec_sub_ba(&b, &m->pos, &a);
         if (len < speed || func_003887A0(&b) < v->fA4) {
             v->w268 = next;
@@ -214,51 +216,51 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
         break;
     }
     case 3:
-        if (func_L01_00452EC8(m) != 0) {
+        if (moby_state_entered(m) != 0) {
             v->w274 = 1;
             if (m->b43 != 1) {
                 func_003BE4F0(m, 1, 0, 6);
             }
         } else if (m->b60 & 2) {
             v->w240 = 1;
-            func_L01_00441FB8(m, 5, -1);
+            moby_set_state(m, 5, -1);
         }
         break;
     case 4:
-        if (func_L01_00452EC8(m) != 0) {
+        if (moby_state_entered(m) != 0) {
             v->w274 = 0;
             if (m->b43 != 5) {
                 func_003BE4F0(m, 5, 0, 6);
             }
         } else if (m->b60 & 2) {
             v->w240 = 0;
-            func_L01_00441FB8(m, 1, 1);
+            moby_set_state(m, 1, 1);
         }
         break;
     case 5:
-        if (func_L01_00452EC8(m) != 0) {
+        if (moby_state_entered(m) != 0) {
             if (m->b43 != 2) {
                 func_003BE4F0(m, 2, 0, 6);
             }
-            v->w270 = D_L19_001DE5A4;
+            v->w270 = searchlight_drone_fire_interval_us;
         }
         if (func_00388800(&m->pos, &v->w230->pos) > 8.0f) {
-            func_L01_00441FB8(m, 6, -1);
+            moby_set_state(m, 6, -1);
         }
-        func_L01_00457590(m, &m->pos, func_00388A28(v->w230->pos.x - m->pos.x, v->w230->pos.y - m->pos.y));
+        walker_step(m, &m->pos, func_00388A28(v->w230->pos.x - m->pos.x, v->w230->pos.y - m->pos.y));
         func_003BDA38(m, 0, &a);
         {
             f32 d = func_00388800(&a, &v->w230->pos);
             f32 ang = -func_00388A28(d, v->w230->pos.z - a.z);
-            func_L01_00445758(&v->f254, ang, &v->f250, 0.00043633234f, 0.00043633234f, 0.026179942f, 0);
+            angle_approach(&v->f254, ang, &v->f250, 0.00043633234f, 0.00043633234f, 0.026179942f, 0);
         }
         func_00389018(v->x2B0, 1, v->f254);
         if (func_00388398(&v->w270) != 0) {
             func_003BE4F0(m, 3, 0, 6);
             v->w24C = 1;
-            v->w270 = D_L19_001DE5A4;
+            v->w270 = searchlight_drone_fire_interval_us;
         }
-        if (v->w24C != 0 && func_L01_00436500(m) > (f32)D_L19_001DE5A0) {
+        if (v->w24C != 0 && moby_anim_frame_number(m) > (f32)searchlight_drone_fire_anim_frame_us) {
             s32 i;
             v->w24C = 0;
             for (i = 6; i < 8; i++) {
@@ -270,7 +272,7 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
                 vec_add_ba(&b, &m->pos, &a);
                 b.z += 0.3f;
                 vec_sub_ab(&c, &b, &mtx[3]);
-                func_00388830(&c, &c, D_L19_001DE598);
+                func_00388830(&c, &c, searchlight_drone_shot_speed_us);
                 t = v->w230->hAA;
                 k = 0;
                 if (t == 0x57) {
@@ -282,7 +284,7 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
                 if (t == 0x1BD3) {
                     k = 2;
                 }
-                func_L19_003B65B0((s32)m, &mtx[3], &c, (s32)v->w230, 120, k);
+                drone_shot_spawn((s32)m, &mtx[3], &c, (s32)v->w230, 120, k);
             }
         }
         if (m->b42 == 3 && (m->b60 & 2) && m->b43 != 2) {
@@ -290,9 +292,9 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
         }
         break;
     case 6:
-        func_L01_00457440(m, &v->w230->pos);
+        walker_step_facing_point(m, &v->w230->pos);
         if (func_00388800(&m->pos, &v->w230->pos) < 8.0f) {
-            func_L01_00441FB8(m, 5, -1);
+            moby_set_state(m, 5, -1);
         }
         break;
     case 7:
@@ -302,8 +304,8 @@ void func_L19_003A92C8(M_003AAEA0 *m) {
     a = m->pos;
     func_003BEC60(&a.z, v->f288 + v->f258 + func_0037E250(-0.1f, 0.1f), &v->f248, 0.0011111111f, 0.0011111111f, 0.033333335f);
     vec_sub_ab(&b, &a, &m->pos);
-    func_L01_00457728(m, &b);
-    func_L01_00402498(func_L19_003AA000, m);
-    func_L19_003A9F10(m);
+    walker_move_by(m, &b);
+    draw_callback2_add(searchlight_drone_draw, m);
+    searchlight_drone_colour_update(m);
 }
 /* localdecomp:end func_L19_003A92C8 */

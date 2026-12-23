@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00578AA8 */
 #include "vu0.h"
@@ -17,23 +21,23 @@ typedef struct {
     f32 progress_rate;
     f32 start_fov;
     u8 pad444[0x460 - 0x444];
-} E_00578AA8;
+} MpCameraFovState;
 
-extern s32 *D_L39_00241120;
-extern E_00578AA8 D_L39_0024DE80[];
-extern f32 D_L39_0025D770[];
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038D098(f32);
-extern f32 func_00382C58(void *, f32, f32, f32, f32, f32);
-extern s32 func_0038CB00(void *);
-extern f32 func_003C3BE8(f32, f32, f32);
-extern void func_L39_005872D8(void);
+extern s32 *mp_local_player_count;
+extern MpCameraFovState mp_game_cameras[];
+extern f32 view_half_fov_tangent[];
+extern f32 fast_sin(f32);
+extern f32 fast_cos(f32);
+extern f32 camera_angle_spring(void *, f32, f32, f32, f32, f32);
+extern s32 timer_tick_short(void *);
+extern f32 cosine_ease(f32, f32, f32);
+extern void view_projection_setup_mp(void);
 
 /* Advances a player's field-of-view transition for one frame (spring, linear or cosine ease
    towards the target) and, with a single player, updates the projection from it. */
-void func_L39_00578AA8(s32 player)
+void camera_fov_update_mp(s32 player)
 {
-    E_00578AA8 *camera = &D_L39_0024DE80[player];
+    MpCameraFovState *camera = &mp_game_cameras[player];
     f32 half_fov;
     f32 new_fov;
     f32 remaining;
@@ -41,36 +45,36 @@ void func_L39_00578AA8(s32 player)
     if (camera->active == 1) {
         switch (camera->ease_mode) {
         case 0:
-            if (*D_L39_00241120 == 1) {
+            if (*mp_local_player_count == 1) {
                 camera->active = 0;
             }
             camera->fov = camera->target_fov;
             break;
         case 3:
-            new_fov = func_00382C58(camera->spring, camera->fov, camera->target_fov, camera->f42C, camera->f430, camera->f434);
+            new_fov = camera_angle_spring(camera->spring, camera->fov, camera->target_fov, camera->f42C, camera->f430, camera->f434);
             camera->fov = new_fov;
-            if (fabs_asm(new_fov - camera->target_fov) < 0.0001f && *D_L39_00241120 == 1) {
+            if (fabs_asm(new_fov - camera->target_fov) < 0.0001f && *mp_local_player_count == 1) {
                 camera->active = 0;
             }
             break;
         case 1:
-            if (func_0038CB00(&camera->frames_left) != 0) {
+            if (timer_tick_short(&camera->frames_left) != 0) {
                 camera->active = 0;
             }
             remaining = (f32)camera->frames_left * camera->progress_rate;
             camera->fov = camera->target_fov + (camera->start_fov - camera->target_fov) * remaining;
             break;
         case 2:
-            if (func_0038CB00(&camera->frames_left) != 0) {
+            if (timer_tick_short(&camera->frames_left) != 0) {
                 camera->active = 0;
             }
-            camera->fov = func_003C3BE8(camera->target_fov, camera->start_fov, (f32)camera->frames_left * camera->progress_rate);
+            camera->fov = cosine_ease(camera->target_fov, camera->start_fov, (f32)camera->frames_left * camera->progress_rate);
             break;
         }
-        if (*D_L39_00241120 == 1) {
+        if (*mp_local_player_count == 1) {
             half_fov = camera->fov * 0.5f;
-            D_L39_0025D770[0] = func_0038D0B0(half_fov) / func_0038D098(half_fov);
-            func_L39_005872D8();
+            view_half_fov_tangent[0] = fast_sin(half_fov) / fast_cos(half_fov);
+            view_projection_setup_mp();
         }
     }
 }

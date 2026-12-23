@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_005C2098 */
 typedef struct {
     u8 reserved0[0xA4];
     u8 flags[0x100];
-} Flags_L39_005C2098;
+} MpPadRemapSettings;
 
-extern Flags_L39_005C2098 D_001A5990;
+extern MpPadRemapSettings mp_player_settings_us;
 
 /* Maps a value for an input slot: when the slot's flag is set, turns 0x40 into 0x44, 4 into 1 and 8
  * into 2; any other value is returned unchanged. */
-s32 func_L39_005C2098(s32 value, u32 index) {
-    if (D_001A5990.flags[index] != 0) {
+s32 hero_pad_button_for_mp_us(s32 value, u32 index) {
+    if (mp_player_settings_us.flags[index] != 0) {
         switch (value) {
         case 0x40:
             return 0x44;

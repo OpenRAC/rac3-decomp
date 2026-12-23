@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
 
 /* NTSC-U counterpart of func_L02_003A2320 (src/levels/02_florana/L02_003A0EE8.c) */
 /* localdecomp:start func_L02_003A0540 */
@@ -6,7 +7,7 @@ extern f32 func_0037E250(f32, f32);
 
 /* On first call (byte 0x20 is 0) fills the moby's vars with a random angular speed from rand_range,
  * a 0x78 life, scale and timers, marks it started and sets flags 0x808. */
-void func_L02_003A0540(u8 *self) {
+void florana_flame_hazard_init(u8 *self) {
     u8 *s;
 
     if (self[0x20] == 0) {

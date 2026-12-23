@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0064E3B0 (src/levels/shared/L39_0064E3B0.c) */
 /* localdecomp:start func_L39_0064BB08 */
@@ -10,7 +12,7 @@ typedef struct {
     u8 p8[0x18];
     s32 w20;
     u8 p24[8];
-} T_0064E3B0;
+} HeroAttackRow;
 
 typedef struct {
     u8 p0[0xA0];
@@ -47,26 +49,26 @@ typedef struct {
     s16 h107C;
     u8 p107E[0x1A06 - 0x107E];
     u8 b1A06;
-} S_0064E3B0;
+} HeroAttackView;
 
-extern T_0064E3B0 D_L39_0047A968[];
-extern s32 D_L39_00242B3C;
+extern HeroAttackRow hero_attack_table_l39_us[];
+extern s32 non_flat_gravity_mp_us;
 extern f32 func_00388800(void *, void *);
 extern f32 func_003887C8(void *, void *);
 extern void func_003BEBF8(void *, f32, f32);
-extern f32 func_L39_00631430(void *, void *, s32);
+extern f32 hero_local_heading_mp(void *, void *, s32);
 extern f32 func_003893C8(f32, f32);
-extern void func_L39_00630AC0(void *, s32, f32, f32, f32);
-extern void func_L39_0062D4A8(void *, f32, f32, f32);
-extern void func_L39_00630DD8(void *, f32, f32);
-extern void func_L39_00630EE0(void *, void *);
-extern void func_L39_00630E28(void *, f32);
-extern void func_L39_006301D8(void *, void *, void *, f32);
-extern void func_L39_00635C78(void *, f32, f32, f32);
+extern void hero_turn_towards_mp_us(void *, s32, f32, f32, f32);
+extern void hero_auto_aim_mp(void *, f32, f32, f32);
+extern void hero_approach_speed_mp(void *, f32, f32);
+extern void hero_set_velocity_along_mp(void *, void *);
+extern void hero_set_velocity_mp(void *, f32);
+extern void hero_apply_gravity_mp(void *, void *, void *, f32);
+extern void hero_stop_at_ledge_mp(void *, f32, f32, f32);
 
-void func_L39_0064BB08(S_0064E3B0 *p)
+void hero_state_attack_mp(HeroAttackView *p)
 {
-    T_0064E3B0 *t;
+    HeroAttackRow *t;
     f32 d;
     f32 e;
     f32 r;
@@ -78,14 +80,14 @@ void func_L39_0064BB08(S_0064E3B0 *p)
     f32 b;
     s32 turn;
 
-    if (p->w61C != 0 || p->f628 < (f32)D_L39_0047A968[p->h107C].w20) {
+    if (p->w61C != 0 || p->f628 < (f32)hero_attack_table_l39_us[p->h107C].w20) {
         p->b469 = 2;
     }
-    t = &D_L39_0047A968[p->h107C];
+    t = &hero_attack_table_l39_us[p->h107C];
     p->fFB0 = 0.0f;
     if (p->w1064 != 0 && p->w2F0 < 4) {
         d = func_00388800(p->w1064 + 0x10, p->vA0);
-        if (D_L39_00242B3C != 0) {
+        if (non_flat_gravity_mp_us != 0) {
             d = func_003887C8(p->w1064 + 0x10, p->vA0);
         }
         d = d - 0.5f;
@@ -141,7 +143,7 @@ void func_L39_0064BB08(S_0064E3B0 *p)
     func_003BEBF8(&p->f610, 1.0f, 0.200000003f);
     if (p->w1068 != 0 || p->w1064 != 0) {
         if (p->b1A06 != 0) {
-            a = func_L39_00631430(p, &p->q1040, 0);
+            a = hero_local_heading_mp(p, &p->q1040, 0);
         } else {
             a = func_003893C8(p->f106C, p->fB8);
         }
@@ -151,31 +153,31 @@ void func_L39_0064BB08(S_0064E3B0 *p)
         }
         p->fFD0 = p->f106C;
         p->qFC0 = p->q1040;
-        func_L39_00630AC0(p, 0, 0.05000000074505806f, 0.20000000298023224f, 0.28216156363487244f);
+        hero_turn_towards_mp_us(p, 0, 0.05000000074505806f, 0.20000000298023224f, 0.28216156363487244f);
     } else {
         turn = 1;
         if (t->w4 == 1 && p->w61C == 0 && 7.0f < p->f628) {
             turn = 0;
         }
         if (turn) {
-            func_L39_0062D4A8(p, 5.0f, 0.785398185f, 0.785398185f);
+            hero_auto_aim_mp(p, 5.0f, 0.785398185f, 0.785398185f);
         }
     }
-    func_L39_00630DD8(p, 0.010277777910232544f, 0.007777777966111898f);
+    hero_approach_speed_mp(p, 0.010277777910232544f, 0.007777777966111898f);
     if (p->w1068 != 0) {
         if (p->b1A06 != 0) {
-            func_L39_00630EE0(p, &p->q1040);
+            hero_set_velocity_along_mp(p, &p->q1040);
         } else {
-            func_L39_00630E28(p, p->f106C);
+            hero_set_velocity_mp(p, p->f106C);
         }
     } else {
-        func_L39_00630E28(p, 99999.0f);
+        hero_set_velocity_mp(p, 99999.0f);
     }
     if (p->h2DE != 0) {
-        func_L39_006301D8(p, p->v120, p->v160, 0.0069444444961845875f);
+        hero_apply_gravity_mp(p, p->v120, p->v160, 0.0069444444961845875f);
     } else {
-        func_L39_006301D8(p, p->v120, p->v120, 0.015000000596046448f);
+        hero_apply_gravity_mp(p, p->v120, p->v120, 0.015000000596046448f);
     }
-    func_L39_00635C78(p, 3.70000005f, 0.0f, 0.349999994f);
+    hero_stop_at_ledge_mp(p, 3.70000005f, 0.0f, 0.349999994f);
 }
 /* localdecomp:end func_L39_0064BB08 */

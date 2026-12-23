@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_0069DA60 */
 typedef struct ControlsWidgetMethods ControlsWidgetMethods;
@@ -48,37 +50,37 @@ typedef struct ControlsScreen {
     ControlsProfile *profile;
 } ControlsScreen;
 extern s32 D_001DCC24_sda;
-extern s32 func_L39_0067F100(s32);
-extern void func_L39_0068A9B8(s32);
-extern s32 func_00381FF0(s32);
-extern void func_L39_00689BD8(void *, s32);
-extern void func_L39_00689D28(void *, s32);
-extern void func_L39_00689DB8(void *, s32);
-extern void func_L39_0068A6D0(void *, s32, f32, f32, f32, f32, u32);
-extern void func_L39_0068A4A8(void *, s32, s32, u32, f32, f32, f32, f32);
-extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-extern void func_L39_0068AAB8(void *);
-extern void func_L39_0069E1B0(void *);
+extern s32 mp_menu_slot_push(s32);
+extern void mp_menu_frame_reset(s32);
+extern s32 text_get(s32);
+extern void mp_menu_set_title(void *, s32);
+extern void mp_menu_set_footer_left(void *, s32);
+extern void mp_menu_set_footer_right(void *, s32);
+extern void mp_menu_scroll_arrow_set(void *, s32, f32, f32, f32, f32, u32);
+extern void mp_menu_row_bars_set(void *, s32, s32, u32, f32, f32, f32, f32);
+extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+extern void mp_menu_enter(void *);
+extern void mp_controls_refresh_diagram(void *);
 
 /* mp_controls_open: (screen) Screen 42 (Controls and Camera). Load the three controller presets
  * and show the selected scheme on the pad diagram. */
-void func_L39_0069DA60(ControlsScreen *screen)
+void mp_controls_open(ControlsScreen *screen)
 {
     s32 i;
     ControlsProfile *profile;
     s32 scheme;
 
 
-    func_L39_0067F100(0x1D0000);
-    func_L39_0068A9B8(0);
-    func_L39_00689BD8(screen, func_00381FF0(0x18C8));
-    func_L39_00689D28(screen, func_00381FF0(0x124));
-    func_L39_00689DB8(screen, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(screen, 0, 0.5f, 0.346f, 0.82f, 0.41f, 0x332299DE);
-    func_L39_0068A6D0(screen, 1, 0.5f, 0.71f, 0.82f, 0.3f, 0x332299DE);
-    func_L39_0068A4A8(screen, 0, 4, 0x331465B7, 0.5f, 0.626f, 0.055999994f, 0.78f);
-    func_L39_00689F00(screen, 0, 3, 3, 2.0f, 2.0f, 0.8f, 0.04f, 0.045f, 0.0f);
-    func_L39_0068AAB8(screen);
+    mp_menu_slot_push(0x1D0000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_title(screen, text_get(0x18C8));
+    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_right(screen, text_get(0xCD5));
+    mp_menu_scroll_arrow_set(screen, 0, 0.5f, 0.346f, 0.82f, 0.41f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 1, 0.5f, 0.71f, 0.82f, 0.3f, 0x332299DE);
+    mp_menu_row_bars_set(screen, 0, 4, 0x331465B7, 0.5f, 0.626f, 0.055999994f, 0.78f);
+    mp_menu_highlight_set(screen, 0, 3, 3, 2.0f, 2.0f, 0.8f, 0.04f, 0.045f, 0.0f);
+    mp_menu_enter(screen);
 
     for (i = 0; i < 6; i++) {
         if (i != 3) {
@@ -111,6 +113,6 @@ void func_L39_0069DA60(ControlsScreen *screen)
         screen->items[3]->methods->setNumber(screen->items[3], screen->profile->presets[screen->profile->presets[3].axisTwo].sensitivity);
         screen->items[5]->methods->setChecked(screen->items[5], screen->controls.toggle);
     }
-    func_L39_0069E1B0(screen);
+    mp_controls_refresh_diagram(screen);
 }
 /* localdecomp:end func_L39_0069DA60 */

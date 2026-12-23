@@ -1,32 +1,36 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_entry.h"
 
 /* localdecomp:start func_L39_0059DAD0 */
 /*
  * mp_entry: The multiplayer program's entry point. Builds a small argument block (a 6 byte
- * string copied from D_L39_00242B90, with the program name D_L39_002411E0 as argv[0]), stores
- * its addresses in D_L39_0024BD94 and D_001E0680, calls func_00193038 on the buffer after the
- * string, and runs mp_startup (func_L39_0059D978) with argc 2.
+ * string copied from `mp_entry_boot_prefix`, with the program name `save_card_exe_path_mp` as argv[0]), stores
+ * its addresses in `mp_entry_arg_buffer` and `mp_entry_argv_pointer`, calls `mp_encode_launch_settings` on the buffer after the
+ * string, and runs mp_startup (`mp_startup`) with argc 2.
  */
-typedef struct { s32 a; u16 b; } S_0059DAD0;
-extern S_0059DAD0 D_L39_00242B90 __attribute__((section(".data")));
-extern void *D_L39_0024BD94;
-extern void *D_001E0680_sda;
+typedef struct { s32 a; u16 b; } MpEntryBootPrefix;
+extern MpEntryBootPrefix mp_entry_boot_prefix __attribute__((section(".data")));
+extern void *mp_entry_arg_buffer;
+extern void *mp_entry_argv_pointer;
 __asm__(".extern D_001E0680_sda, 4");
-extern u8 D_L39_002411E0[];
-extern void func_00193038(void *);
-extern void func_L39_0059D978(void *, s32, void *);
+extern u8 save_card_exe_path_mp[];
+extern void mp_encode_launch_settings(void *);
+extern void mp_startup(void *, s32, void *);
 
-void func_L39_0059DAD0(void)
+void mp_entry(void)
 {
     void *argv[4];
     u8 arg_buf[0x20];
-    u8 *prog_name = D_L39_002411E0;
+    u8 *prog_name = save_card_exe_path_mp;
 
-    D_L39_0024BD94 = arg_buf;
-    *(s32 *)arg_buf = D_L39_00242B90.a;
-    *(u16 *)(arg_buf + 4) = D_L39_00242B90.b;
-    D_001E0680_sda = argv;
-    func_00193038(arg_buf + 5);
-    func_L39_0059D978(prog_name, 2, &D_001E0680_sda);
+    mp_entry_arg_buffer = arg_buf;
+    *(s32 *)arg_buf = mp_entry_boot_prefix.a;
+    *(u16 *)(arg_buf + 4) = mp_entry_boot_prefix.b;
+    mp_entry_argv_pointer = argv;
+    mp_encode_launch_settings(arg_buf + 5);
+    mp_startup(prog_name, 2, &mp_entry_argv_pointer);
 }
 /* localdecomp:end func_L39_0059DAD0 */

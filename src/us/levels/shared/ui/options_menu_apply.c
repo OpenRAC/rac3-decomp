@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004A1180 (src/levels/shared/L01_0049FBC8.c): 8 -> 10 */
 extern s32 func_0037DF98(s32);
 extern void *func_003AED40(s32);
 extern s32 func_0037DF98(s32);
 extern s32 func_00389D18(f32, s32, s32);
-extern void func_L01_0049D920();
+extern void menu_106_enter_us();
 
 /* localdecomp:start func_L01_0049D920 */
 typedef struct {
@@ -18,36 +20,36 @@ typedef struct {
     u8 pad15[3];
 } Entry_004A1180;
 
-extern Entry_004A1180 D_L01_002ED8A0[];
-extern f32 D_L01_001DC128;
-extern u8 D_L01_002ED8E8[];
-extern s32 D_L01_001D9690;
+extern Entry_004A1180 menu_106_rows_us[];
+extern f32 gui_screen_width_l01_us;
+extern u8 menu_106_layout_us[];
+extern s32 menu_106_selected_row_us;
 extern s32 D_L01_001D968C;
-extern s32 D_L01_001D9688;
+extern s32 menu_106_shown_row_us;
 __asm__(".extern D_L01_001D9690, 4");
 __asm__(".extern D_L01_001D968C, 4");
 __asm__(".extern D_L01_001D9688, 4");
 
-extern void func_L01_0049E448(void);
+extern void menu_106_images_load(void);
 extern f32 func_003BEB48(f32, f32, f32);
 extern void func_003B3DB8(s32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_003E3A80(s32, s32, s32, f32, f32, f32, f32);
 extern s32 func_003E29B8(s32, s32);
 extern s32 func_003E34A0(s32, s32, s32);
-extern s32 func_L01_00513548(s32, f32, f32);
-extern void func_L01_0049DDD0(void *);
-extern s32 func_L01_00514020(s32, s32);
+extern s32 gui_element_set_size(s32, f32, f32);
+extern void menu_106_gui_create_from_table(void *);
+extern s32 gui_text_set_shrink_to_fit(s32, s32);
 extern s32 func_003E3330(s32, f32, f32);
 extern s32 func_003E2DE0(s32, s32);
 extern s32 func_003E31A8(s32, s32);
-extern void func_L01_0049E0B0(void);
-extern void func_L01_0049E718(void);
-extern s32 func_L01_00512D70(s32, s32);
-extern s32 func_L01_005131A0(s32, s32);
+extern void menu_106_refresh_unlocks(void);
+extern void menu_106_list_create(void);
+extern s32 gui_element_set_visible(s32, s32);
+extern s32 gui_element_set_sprite(s32, s32);
 extern s32 func_003E3250(s32, s32, s32);
-extern void func_L01_0049E5B8(void);
+extern void menu_106_show_selection(void);
 
-void func_L01_0049D920(void) {
+void menu_106_enter_us(void) {
     s32 i = 0;
     s32 scaled = 0;
     s32 selected;
@@ -61,8 +63,8 @@ void func_L01_0049D920(void) {
     Entry_004A1180 *p;
     Entry_004A1180 *q;
 
-    func_L01_0049E448();
-    ratio = (f32)func_00389D18(1.2f, func_0037DF98(0x106), -1) / D_L01_001DC128;
+    menu_106_images_load();
+    ratio = (f32)func_00389D18(1.2f, func_0037DF98(0x106), -1) / gui_screen_width_l01_us;
     if (max < ratio) {
         resize = 0.588000059f / ratio;
         scaled = 1;
@@ -83,18 +85,18 @@ void func_L01_0049D920(void) {
     func_003E29B8(0xD000A, 1);
     func_003E34A0(0xD000B, 0xD0009, 0xD000A);
     if (scaled) {
-        func_L01_00513548(0xD0005, resize, resize);
+        gui_element_set_size(0xD0005, resize, resize);
     }
-    func_L01_0049DDD0(D_L01_002ED8E8);
-    func_L01_00514020(0x570005, 1);
+    menu_106_gui_create_from_table(menu_106_layout_us);
+    gui_text_set_shrink_to_fit(0x570005, 1);
     func_003E3330(0x570005, 0.49f, 0.0f);
     func_003E2DE0(0x11, 0x570000);
     func_003E29B8(0x570006, 1);
     func_003E31A8(0x570009, (s32)func_003AED40(0));
-    func_L01_0049E0B0();
-    func_L01_0049E718();
-    D_L01_001D9690 = -1;
-    p = &D_L01_002ED8A0[i];
+    menu_106_refresh_unlocks();
+    menu_106_list_create();
+    menu_106_selected_row_us = -1;
+    p = &menu_106_rows_us[i];
     if (p->id) {
         selected = -1;
         q = p;
@@ -105,15 +107,15 @@ void func_L01_0049D920(void) {
             q++;
             i++;
         } while (q->id && selected < 0);
-        D_L01_001D9690 = selected;
+        menu_106_selected_row_us = selected;
     }
-    if (D_L01_001D9690 < 0 && D_L01_001D968C) {
-        D_L01_001D9690 = 0;
+    if (menu_106_selected_row_us < 0 && D_L01_001D968C) {
+        menu_106_selected_row_us = 0;
     }
-    func_L01_00512D70(0x570009, 0);
-    func_L01_005131A0(0x570009, 0);
+    gui_element_set_visible(0x570009, 0);
+    gui_element_set_sprite(0x570009, 0);
     func_003E3250(0x570009, 1, 10);
-    D_L01_001D9688 = -1;
-    func_L01_0049E5B8();
+    menu_106_shown_row_us = -1;
+    menu_106_show_selection();
 }
 /* localdecomp:end func_L01_0049D920 */

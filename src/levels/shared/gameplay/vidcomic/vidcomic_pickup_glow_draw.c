@@ -1,25 +1,29 @@
 #include "common.h"
+#include "names/levels/data_30.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L30_0034E370 */
-extern s32 D_L30_001DD5B4; __asm__(".extern D_L30_001DD5B4, 4");
-extern s32 D_L30_001DD5B8; __asm__(".extern D_L30_001DD5B8, 4");
-extern f32 D_L30_001DD5BC; __asm__(".extern D_L30_001DD5BC, 4");
-extern f32 D_L30_001DD5C0; __asm__(".extern D_L30_001DD5C0, 4");
-extern s32 D_L30_001DF2C0;
-extern void func_L30_0034E420(void *, void *);
-extern u32 func_L30_0034E4D0(void *, s32);
-extern f32 func_0038DB48(f32);
-extern void func_003D9508(void *, s32, u32, s32, f32, f32, f32);
+extern s32 vidcomic_pickup_glow_spin_period; __asm__(".extern D_L30_001DD5B4, 4");
+extern s32 vidcomic_pickup_glow_texture; __asm__(".extern D_L30_001DD5B8, 4");
+extern f32 vidcomic_pickup_glow_height; __asm__(".extern D_L30_001DD5BC, 4");
+extern f32 vidcomic_pickup_glow_width; __asm__(".extern D_L30_001DD5C0, 4");
+extern s32 frame_counter;
+extern void vidcomic_pickup_glow_point(void *, void *);
+extern u32 vidcomic_pickup_color(void *, s32);
+extern f32 angle_wrap_front(f32);
+extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
 /* Draw callback for a pickup: a spinning camera-facing glow at its attachment point in the color
    of its type. */
-void func_L30_0034E370(void *moby) {
+void vidcomic_pickup_glow_draw(void *moby) {
     u8 position[16];
     u32 colour;
     if (*((u8 *)moby + 0x20) < 0xFD) {
-        func_L30_0034E420(moby, position);
-        colour = func_L30_0034E4D0(moby, 2);
-        func_003D9508(position, D_L30_001DD5B8, colour, 0, D_L30_001DD5C0, D_L30_001DD5BC,
-                      func_0038DB48((f32)(D_L30_001DF2C0 % D_L30_001DD5B4) * 6.2831855f / (f32)D_L30_001DD5B4));
+        vidcomic_pickup_glow_point(moby, position);
+        colour = vidcomic_pickup_color(moby, 2);
+        fx_billboard(position, vidcomic_pickup_glow_texture, colour, 0, vidcomic_pickup_glow_width, vidcomic_pickup_glow_height,
+                      angle_wrap_front((f32)(frame_counter % vidcomic_pickup_glow_spin_period) * 6.2831855f / (f32)vidcomic_pickup_glow_spin_period));
     }
 }
 /* localdecomp:end func_L30_0034E370 */

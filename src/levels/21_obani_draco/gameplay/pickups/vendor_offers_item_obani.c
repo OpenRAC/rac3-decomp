@@ -1,27 +1,32 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_21.h"
+#include "names/levels/level_21.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/21_obani_draco/gameplay/pickups/vendor_offers_item_obani.h"
 
-typedef struct { int key; int off; } S_003F0228;
+typedef struct { int key; int off; } VendorItemLevel;
 
 /* localdecomp:start func_L21_003F27E8 */
 /* PAL port of the NTSC-U match src/us/levels/func_L21_003F0228.c */
 
-extern S_003F0228 D_L21_002DA0C0[];
+extern VendorItemLevel vendor_item_levels[];
 __asm__(".extern D_L21_002DA0C0, 16");
-extern unsigned char D_1D5570[8];
+extern unsigned char level_visited[8];
 __asm__(".extern D_1D5570, 16");
-extern unsigned char D_0014271D[];
+extern unsigned char tyhrranosis_boss_defeated_flag[];
 __asm__(".extern D_0014271D, 16");
-extern int func_L01_0041A4F0(int a0, int a1);
+extern int challenge_mode_active(int a0, int a1);
 
-/* Returns 1 when func_L01_0041A4F0 does, for key 0x67 when D_0014271D is set, or when the key's
-   entry in the table D_L21_002DA0C0 names a1 or has its flag in D_001D5570 set; otherwise 0. */
-int func_L21_003F27E8(int key, int slot) {
+/* Returns 1 when `challenge_mode_active` does, for key 0x67 when `tyhrranosis_boss_defeated_flag` is set, or when the key's
+   entry in the table `vendor_item_levels` names a1 or has its flag in `level_visited` set; otherwise 0. */
+int vendor_offers_item_obani(int key, int slot) {
     int i;
-    if (func_L01_0041A4F0(key, slot) != 0) return 1;
-    if (key == 0x67) return D_0014271D[0] != 0;
-    for (i = 0; D_L21_002DA0C0[i].key != 0; i++) {
-        if (key == D_L21_002DA0C0[i].key) {
-            if (D_L21_002DA0C0[i].off == slot || D_1D5570[D_L21_002DA0C0[i].off] != 0) return 1;
+    if (challenge_mode_active(key, slot) != 0) return 1;
+    if (key == 0x67) return tyhrranosis_boss_defeated_flag[0] != 0;
+    for (i = 0; vendor_item_levels[i].key != 0; i++) {
+        if (key == vendor_item_levels[i].key) {
+            if (vendor_item_levels[i].off == slot || level_visited[vendor_item_levels[i].off] != 0) return 1;
             return 0;
         }
     }

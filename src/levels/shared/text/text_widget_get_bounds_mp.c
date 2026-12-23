@@ -1,7 +1,12 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/text/text_widget_get_bounds_mp.h"
 
 /* localdecomp:start func_L39_00619D20 */
-typedef struct S_00619D20 {
+typedef struct MpTextWidget {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ f32 x;
     /* 0x14 */ f32 y;
@@ -18,32 +23,32 @@ typedef struct S_00619D20 {
     /* 0x58 */ s32 font;
     /* 0x5C */ f32 w;
     /* 0x60 */ f32 h;
-} S_00619D20;
+} MpTextWidget;
 
-typedef struct R_00619D20 {
+typedef struct MpTextBounds {
     f32 v[4];
-} R_00619D20;
+} MpTextBounds;
 
-extern f32 D_L39_00245C38;
-extern f32 D_L39_00245C50;
+extern f32 mp_text_screen_width;
+extern f32 mp_text_line_height;
 __asm__(".extern D_L39_00245C38, 16");
 __asm__(".extern D_L39_00245C50, 16");
-extern f32 D_001DA528_sda;
-extern void func_0038E150(s32);
+extern f32 mp_text_screen_width_sda;
+extern void font_select(s32);
 extern s32 func_L01_00447470_00619D20(s32, s32, f32);
-extern f32 func_00390BF8(s32, s32, s32, f32);
-extern void func_003EDB40(S_00619D20 *, s32 *, s32 *);
-extern s32 func_003EFFD0(S_00619D20 *, s32);
-extern s32 func_003EDAF8(S_00619D20 *, s32);
-extern void func_003E72A0(f32 *, f32 *);
-extern void func_0011D534(void *, s32, s32);
+extern f32 font_fit_scale(s32, s32, s32, f32);
+extern void gui_element_get_alignment_front(MpTextWidget *, s32 *, s32 *);
+extern s32 text_widget_test_flag(MpTextWidget *, s32);
+extern s32 gui_element_test_flags(MpTextWidget *, s32);
+extern void gui_screen_get_scale_front(f32 *, f32 *);
+extern void mp_memset(void *, s32, s32);
 
 /* Computes a text widget's rectangle from the width of its string and the line height, anchored
    at its position by its alignment bits, and stores the final x and y scale (shrunk to fit the
    width limit, or multiplied by global factors with flag 0x2000). The rectangle is then moved
    into parent_rect and grown to cover a drop shadow, unless parent_rect is the full screen. */
-void func_L39_00619D20(S_00619D20 *widget, f32 *parent_rect, f32 *bounds, s32 use_alignment) {
-    R_00619D20 shadow_bounds;
+void text_widget_get_bounds_mp(MpTextWidget *widget, f32 *parent_rect, f32 *bounds, s32 use_alignment) {
+    MpTextBounds shadow_bounds;
     f32 divisor_y;
     f32 divisor_x;
     f32 anchor_y;
@@ -56,18 +61,18 @@ void func_L39_00619D20(S_00619D20 *widget, f32 *parent_rect, f32 *bounds, s32 us
 
     switch (widget->font) {
     case 1:
-        func_0038E150(1);
+        font_select(1);
         break;
     case 2:
-        func_0038E150(0);
+        font_select(0);
         break;
     case 0:
     default:
-        func_0038E150(0);
+        font_select(0);
         break;
     }
     if (widget->string != 0) {
-        text_width = (f32)func_L01_00447470_00619D20(widget->string, -1, 1.0f) / D_L39_00245C38;
+        text_width = (f32)func_L01_00447470_00619D20(widget->string, -1, 1.0f) / mp_text_screen_width;
     } else {
         text_width = 0.0f;
     }
@@ -76,7 +81,7 @@ void func_L39_00619D20(S_00619D20 *widget, f32 *parent_rect, f32 *bounds, s32 us
     if (use_alignment != 0) {
         align_x = 0;
         align_y = 0;
-        func_003EDB40(widget, &align_x, &align_y);
+        gui_element_get_alignment_front(widget, &align_x, &align_y);
         if (align_x != 3) {
             if (align_x == 1) {
                 anchor_x = 1.0f;
@@ -97,24 +102,24 @@ void func_L39_00619D20(S_00619D20 *widget, f32 *parent_rect, f32 *bounds, s32 us
     }
     widget->w = widget->base_scale_x;
     widget->h = widget->base_scale_y;
-    if (func_003EFFD0(widget, 1) != 0) {
+    if (text_widget_test_flag(widget, 1) != 0) {
         if (widget->string != 0) {
-            fit = func_00390BF8(widget->string, -1, (s32)(widget->max_width * D_001DA528_sda), widget->min_scale);
+            fit = font_fit_scale(widget->string, -1, (s32)(widget->max_width * mp_text_screen_width_sda), widget->min_scale);
         } else {
             fit = 0.0f;
         }
         widget->w *= fit;
         widget->h *= fit;
     }
-    if (func_003EDAF8(widget, 0x2000) != 0) {
+    if (gui_element_test_flags(widget, 0x2000) != 0) {
         global_scale_x = 0.0f;
         global_scale_y = 0.0f;
-        func_003E72A0(&global_scale_x, &global_scale_y);
+        gui_screen_get_scale_front(&global_scale_x, &global_scale_y);
         widget->w *= global_scale_x;
         widget->h *= global_scale_y;
     }
     half_width = widget->w * text_width / divisor_x;
-    half_height = widget->h * D_L39_00245C50 / divisor_y;
+    half_height = widget->h * mp_text_line_height / divisor_y;
     bounds[0] = widget->x - half_width + half_width * anchor_x;
     bounds[1] = widget->y - half_height + half_height * anchor_y;
     bounds[2] = widget->x + half_width + half_width * anchor_x;
@@ -130,11 +135,11 @@ void func_L39_00619D20(S_00619D20 *widget, f32 *parent_rect, f32 *bounds, s32 us
         bounds[2] += bounds[0] - x0;
         bounds[3] += bounds[1] - y0;
     }
-    if (func_003EDAF8(widget, 0x40) != 0) {
+    if (gui_element_test_flags(widget, 0x40) != 0) {
         f32 ox = widget->shadow_x;
         f32 oy = widget->shadow_y;
-        func_0011D534(&shadow_bounds, 0, 16);
-        shadow_bounds = *(R_00619D20 *)bounds;
+        mp_memset(&shadow_bounds, 0, 16);
+        shadow_bounds = *(MpTextBounds *)bounds;
         shadow_bounds.v[0] += ox;
         shadow_bounds.v[2] += ox;
         shadow_bounds.v[1] += oy;

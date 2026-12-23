@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-import names
+import name_parts
 import rename
 import srcfiles
 import symbols
@@ -36,8 +36,11 @@ class Symbols(unittest.TestCase):
         self.assertIsNone(symbols.address("guess"))
         self.assertIsNone(symbols.address("other"))
         self.assertFalse(symbols.is_function("track"))
-        self.assertIn("#define other func_00120000", names.header_text(self.rows))
-        self.assertNotIn("#define play ", names.header_text(self.rows))
+        with patch.object(name_parts, "native_pairs", return_value=[]):
+            parts = name_parts.scoped_names(self.rows, {})
+        header = name_parts.header_text("boot_elf", parts["boot_elf"])
+        self.assertIn("#define other func_00120000", header)
+        self.assertNotIn("#define play ", header)
 
     def test_marker_and_asm(self):
         block = "/* localdecomp:start play */\nvoid play(void) {}\n/* localdecomp:end play */\n"

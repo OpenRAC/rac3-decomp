@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/detail_screen_description_layout.h"
 
 typedef struct Obj_4917A0 Obj_4917A0;
 typedef struct {
@@ -23,74 +27,74 @@ struct Obj_492EE8 {
 };
 
 /* localdecomp:start func_L01_00496C88 */
-extern void func_L01_00496D58(s32 a0, s32 a1);
-extern void func_L01_004978A8(s32 a, s32 b);
-extern f32 D_L01_001D91D4;
-extern void func_L01_00518D40_00496C88(s32);
-extern void func_003E8630(s32, s32);
-extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
+extern void detail_screen_upper_layout(s32 a0, s32 a1);
+extern void detail_screen_list_create(s32 a, s32 b);
+extern f32 detail_screen_upper_height_frac;
+extern void gui_l01_container_create_00496C88(s32);
+extern void gui_container_add(s32, s32);
+extern void gui_layout_child(void *, s32, s32, s32, s32, s32, f32, f32);
 
-/* Splits the content rectangle into an upper container (func_L01_00496D58) and a lower one
-   (func_L01_004978A8) and adds both to the parent. */
-void func_L01_00496C88(s32 parent_id, s32 rect) {
-    func_L01_00518D40_00496C88(0x47000B);
-    func_L01_00497AC8(((void (*)(void))func_L01_00496D58), 0x47000B, rect, 1, 0, 0, 1.0f, D_L01_001D91D4);
-    func_003E8630(parent_id, 0x47000B);
-    func_L01_00518D40_00496C88(0x470021);
-    func_L01_00497AC8(((void (*)(void))func_L01_004978A8), 0x470021, rect, 1, 2, 1, 1.0f, D_L01_001D91D4);
-    func_003E8630(parent_id, 0x470021);
+/* Splits the content rectangle into an upper container (`detail_screen_upper_layout`) and a lower one
+   (`detail_screen_list_create`) and adds both to the parent. */
+void detail_screen_content_layout(s32 parent_id, s32 rect) {
+    gui_l01_container_create_00496C88(0x47000B);
+    gui_layout_child(((void (*)(void))detail_screen_upper_layout), 0x47000B, rect, 1, 0, 0, 1.0f, detail_screen_upper_height_frac);
+    gui_container_add(parent_id, 0x47000B);
+    gui_l01_container_create_00496C88(0x470021);
+    gui_layout_child(((void (*)(void))detail_screen_list_create), 0x470021, rect, 1, 2, 1, 1.0f, detail_screen_upper_height_frac);
+    gui_container_add(parent_id, 0x470021);
 }
 /* localdecomp:end func_L01_00496C88 */
 
 /* localdecomp:start func_L01_00496D58 */
-extern void func_L01_004974F0(s32 a, s32 b);
-extern void func_L01_00496E08(s32 a, s32 b);
-extern f32 D_L01_001D91D8;
-extern void func_L01_00518D40_00496D58(s32);
-extern void func_003E8630(s32, s32);
-extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
+extern void detail_screen_preview_layout(s32 a, s32 b);
+extern void detail_screen_info_layout(s32 a, s32 b);
+extern f32 detail_screen_info_width_frac;
+extern void gui_l01_container_create_00496D58(s32);
+extern void gui_container_add(s32, s32);
+extern void gui_layout_child(void *, s32, s32, s32, s32, s32, f32, f32);
 
-/* Lays out the upper part: a container built by func_L01_00496E08 on the left and the panel of
-   func_L01_004974F0 on the right. */
-void func_L01_00496D58(s32 parent_id, s32 rect) {
-    func_L01_00518D40_00496D58(0x47000C);
-    func_L01_00497AC8(((void (*)(void))func_L01_00496E08), 0x47000C, rect, 0, 1, 0, D_L01_001D91D8, 1.0f);
-    func_003E8630(parent_id, 0x47000C);
-    func_L01_00497AC8(((void (*)(void))func_L01_004974F0), parent_id, rect, 2, 1, 0, D_L01_001D91D8, 1.0f);
+/* Lays out the upper part: a container built by `detail_screen_info_layout` on the left and the panel of
+   `detail_screen_preview_layout` on the right. */
+void detail_screen_upper_layout(s32 parent_id, s32 rect) {
+    gui_l01_container_create_00496D58(0x47000C);
+    gui_layout_child(((void (*)(void))detail_screen_info_layout), 0x47000C, rect, 0, 1, 0, detail_screen_info_width_frac, 1.0f);
+    gui_container_add(parent_id, 0x47000C);
+    gui_layout_child(((void (*)(void))detail_screen_preview_layout), parent_id, rect, 2, 1, 0, detail_screen_info_width_frac, 1.0f);
 }
 /* localdecomp:end func_L01_00496D58 */
 
 /* localdecomp:start func_L01_00496E08 */
-extern void func_L01_00497180(s32 a, s32 b);
-extern f32 D_L01_001D91DC;
-extern void func_L01_00496E98(s32 a, s32 b);
-extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
+extern void detail_screen_lower_info_layout(s32 a, s32 b);
+extern f32 detail_screen_description_height_frac;
+extern void detail_screen_description_layout(s32 a, s32 b);
+extern void gui_layout_child(void *, s32, s32, s32, s32, s32, f32, f32);
 
-/* Splits the area into an upper part (func_L01_00496E98) and a lower part (func_L01_00497180). */
-void func_L01_00496E08(s32 parent_id, s32 rect) {
-    func_L01_00497AC8(func_L01_00496E98, parent_id, rect, 1, 0, 1, 1.0f, D_L01_001D91DC);
-    func_L01_00497AC8(((void (*)(void))func_L01_00497180), parent_id, rect, 1, 2, 0, 1.0f, D_L01_001D91DC);
+/* Splits the area into an upper part (`detail_screen_description_layout`) and a lower part (`detail_screen_lower_info_layout`). */
+void detail_screen_info_layout(s32 parent_id, s32 rect) {
+    gui_layout_child(detail_screen_description_layout, parent_id, rect, 1, 0, 1, 1.0f, detail_screen_description_height_frac);
+    gui_layout_child(((void (*)(void))detail_screen_lower_info_layout), parent_id, rect, 1, 2, 0, 1.0f, detail_screen_description_height_frac);
 }
 /* localdecomp:end func_L01_00496E08 */
 
 /* localdecomp:start func_L01_00496E98 */
-extern f32 D_L01_001D91B0;
-extern f32 D_L01_001D91B4;
-extern f32 D_L01_001D91E0;
-extern s32 func_003E9270(s32, s32, f32, f32, f32, f32, f32, f32);
-extern void func_003E8630(s32, s32);
-extern void func_L01_00496F78(s32 a, s32 b);
-extern void func_L01_00497090(s32 a, s32 b);
-extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
+extern f32 detail_screen_outline_thickness_x;
+extern f32 detail_screen_outline_thickness_y;
+extern f32 detail_screen_heading_height_frac;
+extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
+extern void gui_container_add(s32, s32);
+extern void detail_screen_heading_create(s32 a, s32 b);
+extern void detail_screen_textbox_create(s32 a, s32 b);
+extern void gui_layout_child(void *, s32, s32, s32, s32, s32, f32, f32);
 
-/* Draws an outline around the rectangle and lays out a heading (func_L01_00496F78) above a text
-   box (func_L01_00497090) inside it. */
-void func_L01_00496E98(s32 parent_id, s32 rect) {
+/* Draws an outline around the rectangle and lays out a heading (`detail_screen_heading_create`) above a text
+   box (`detail_screen_textbox_create`) inside it. */
+void detail_screen_description_layout(s32 parent_id, s32 rect) {
     f32 *area = (f32 *)rect;
 
-    func_003E9270(0x47000E, 0x332299DE, area[0], area[1], area[2], area[3], D_L01_001D91B0 * 0.001953125f, D_L01_001D91B4 / 416.0f);
-    func_003E8630(parent_id, 0x47000E);
-    func_L01_00497AC8(((void (*)(void))func_L01_00496F78), parent_id, rect, 1, 0, 0, 1.0f, D_L01_001D91E0);
-    func_L01_00497AC8(((void (*)(void))func_L01_00497090), parent_id, rect, 1, 2, 1, 1.0f, D_L01_001D91E0);
+    gui_outline_create(0x47000E, 0x332299DE, area[0], area[1], area[2], area[3], detail_screen_outline_thickness_x * 0.001953125f, detail_screen_outline_thickness_y / 416.0f);
+    gui_container_add(parent_id, 0x47000E);
+    gui_layout_child(((void (*)(void))detail_screen_heading_create), parent_id, rect, 1, 0, 0, 1.0f, detail_screen_heading_height_frac);
+    gui_layout_child(((void (*)(void))detail_screen_textbox_create), parent_id, rect, 1, 2, 1, 1.0f, detail_screen_heading_height_frac);
 }
 /* localdecomp:end func_L01_00496E98 */

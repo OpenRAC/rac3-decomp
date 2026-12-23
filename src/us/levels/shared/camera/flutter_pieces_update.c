@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003D52A8 (src/levels/shared/L01_003D0D48.c). */
 #include "common.h"
 #include "vu0.h"
@@ -6,9 +7,9 @@ typedef struct {
     u8 mtx[0x15];
     u8 alpha;
     u8 pad56[0x60 - 0x56];
-} Elem_003D4478;
+} FlutterPiece;
 typedef struct {
-    Elem_003D4478 elem[10];
+    FlutterPiece elem[10];
     u8 pad[0x3C4 - 0x3C0];
     s16 h3C4;
     s16 h3C6;
@@ -21,11 +22,11 @@ typedef struct {
     f32 h;
     u8 pad3E0[0x3EC - 0x3E0];
     u32 color;
-} Hdr_003D4478;
+} FlutterPiecesVars;
 typedef struct {
     u8 pad[0x68];
-    Hdr_003D4478 *data;
-} Moby_003D4478;
+    FlutterPiecesVars *data;
+} FlutterPiecesOwnerMoby;
 #include "vu0.h"
 #include "structs/hero.h"
 #include "vu0.h"
@@ -35,7 +36,7 @@ typedef struct {
 #include "structs/hero.h"
 extern s32 func_00388398(s32 *);
 extern f32 func_00388A28(f32, f32);
-extern void func_L01_00441FB8(u8 *, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E208(s32, s32);
 #include "vu0.h"
@@ -45,7 +46,7 @@ extern s32 func_0037E208(s32, s32);
 #include "vu0.h"
 #include "vu0.h"
 extern void func_003BD360(u8 *);
-extern void func_L01_00441FB8(u8 *, int, int);
+extern void moby_set_state(u8 *, int, int);
 
 
 /* localdecomp:start func_L01_003D3818 */
@@ -54,16 +55,16 @@ extern f32 func_00388A28(f32, f32);
 extern s32 func_0037E208(s32, s32);
 extern void func_003886E8(void *, void *, f32);
 extern s32 func_00388398(s32 *);
-extern f32 func_L01_00447C00(f32);
+extern f32 angle_wrap(f32);
 extern f32 func_00388978(f32);
 extern f32 func_0037E250(f32, f32);
-extern void func_L01_003D3D40(vu0_v4 *);
-extern void func_L01_00441FB8(u8 *, int, int);
+extern void flutter_hero_push(vu0_v4 *);
+extern void moby_set_state(u8 *, int, int);
 extern void func_003BD360(u8 *);
-extern void func_L01_003D4478(Moby_003D4478 *);
-extern void func_L01_00402498(void *, void *);
+extern void flutter_pieces_draw(FlutterPiecesOwnerMoby *);
+extern void draw_callback2_add(void *, void *);
 
-void func_L01_003D3818(u8 *m) {
+void flutter_pieces_update(u8 *m) {
     vu0_v4 origin, temp;
     s32 i = 0, finished;
     u8 *p = *(u8 **)(m + 0x68);
@@ -103,7 +104,7 @@ void func_L01_003D3818(u8 *m) {
             f32 angle, sine, height, vertical, linear;
             u8 *q;
             *(f32 *)(p + i * 0x60 + 0x28) -= fall;
-            angle = func_L01_00447C00(*(f32 *)(p + i * 0x60 + 0x5C) * w);
+            angle = angle_wrap(*(f32 *)(p + i * 0x60 + 0x5C) * w);
             sine = func_00388978(angle);
             linear = sine * 3.0f;
             if (sine >= 0.0f) {
@@ -114,8 +115,8 @@ void func_L01_003D3818(u8 *m) {
             q = p + i * 0x60;
             vertical = radius * sine * sine * (*(f32 *)(q + 0x58) / 1.5707964f) * 0.5f;
             *(f32 *)(q + 0x44) = -(*(f32 *)(q + 0x58) * sine + 1.5707964f);
-            *(f32 *)(q + 0x48) = -(*(f32 *)(q + 0x58) * func_00388978(func_L01_00447C00((*(f32 *)(q + 0x5C) * w) * 2.0f)) + 1.5707964f);
-            if (p[0x3D1]) func_L01_003D3D40((vu0_v4 *)(q + 0x20));
+            *(f32 *)(q + 0x48) = -(*(f32 *)(q + 0x58) * func_00388978(angle_wrap((*(f32 *)(q + 0x5C) * w) * 2.0f)) + 1.5707964f);
+            if (p[0x3D1]) flutter_hero_push((vu0_v4 *)(q + 0x20));
             func_003886E8(&temp, &D_L01_001D66E0, vertical);
             vec_add_ab(q, &temp, q + 0x20);
             func_003886E8(&temp, q + 0x30, height);
@@ -149,12 +150,12 @@ void func_L01_003D3818(u8 *m) {
             *(f32 *)(q + 0x5C) += 1.0f;
         }
     }
-    func_L01_00441FB8(m, 1, -1);
+    moby_set_state(m, 1, -1);
     if (finished == p[0x3D2]) {
-        func_L01_00441FB8(m, 4, -1);
+        moby_set_state(m, 4, -1);
         func_003BD360(m);
     } else if (m[0x20] != 0 && m[0x20] != 4) {
-        func_L01_00402498(func_L01_003D4478, m);
+        draw_callback2_add(flutter_pieces_draw, m);
     }
 }
 /* localdecomp:end func_L01_003D3818 */

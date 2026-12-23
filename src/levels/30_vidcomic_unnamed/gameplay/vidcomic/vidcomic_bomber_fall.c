@@ -1,10 +1,13 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
 /* declared by functions of L30_00341D88.c, which this file was cut from */
-extern void func_L30_003427F8(u8 *);
-extern s32 func_L30_00342980(u8 *);
+extern void vidcomic_bomber_fall(u8 *);
+extern s32 vidcomic_bomber_snap_to_ground(u8 *);
 
 /* localdecomp:start func_L30_003427F8 */
 #include "vu0.h"
@@ -38,47 +41,47 @@ static __inline__ void vec_add_l1(void *d, void *a, void *b) {
     __asm__("lqc2 %1, %2\n\tvadd.xyz %0, %0, %1" : "+j"(x), "=&j"(t) : "m"(*(vu0_s *)b));
     __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(x));
 }
-extern f32 D_L30_001DCE28;
-extern f32 D_L30_001DCE3C;
-extern f32 D_L30_001DCE40;
+extern f32 vidcomic_bomber_gravity;
+extern f32 vidcomic_bomber_max_speed_x;
+extern f32 vidcomic_bomber_max_speed_z;
 __asm__(".extern D_L30_001DCE28, 4");
 __asm__(".extern D_L30_001DCE3C, 4");
 __asm__(".extern D_L30_001DCE40, 4");
-extern vu0_v4 D_L30_001E9020;
-extern s32 func_L01_003FB640(void *, s32, u8 *, f32);
-extern void func_0038CF68(void *, void *, f32);
+extern vu0_v4 crawler_coll_hit_point;
+extern s32 coll_sphere_push(void *, s32, u8 *, f32);
+extern void vec_set_length(void *, void *, f32);
 
 /* Moves the dropped bomber for one frame: applies gravity to its z velocity (stopping the fall
    on the ground), limits its x and z speeds, pushes it back out of whatever its collision sphere
    runs into, and moves it by the result. The sphere sits one radius (pvars +0x70) above the
    moby's origin. */
-void func_L30_003427F8(u8 *moby) {
+void vidcomic_bomber_fall(u8 *moby) {
     vu0_v4 new_center, center, move, push, position;
     u8 *pvars = *(u8 **)(moby + 0x68);
 
-    if (func_L30_00342980(moby) && *(f32 *)(pvars + 0x68) < 0.0f) {
+    if (vidcomic_bomber_snap_to_ground(moby) && *(f32 *)(pvars + 0x68) < 0.0f) {
         *(f32 *)(pvars + 0x68) = 0.0f;
     } else {
-        *(f32 *)(pvars + 0x68) += D_L30_001DCE28;
+        *(f32 *)(pvars + 0x68) += vidcomic_bomber_gravity;
     }
-    if (*(f32 *)(pvars + 0x60) > D_L30_001DCE3C) {
-        *(f32 *)(pvars + 0x60) = D_L30_001DCE3C;
-    } else if (*(f32 *)(pvars + 0x60) < -D_L30_001DCE3C) {
-        *(f32 *)(pvars + 0x60) = -D_L30_001DCE3C;
+    if (*(f32 *)(pvars + 0x60) > vidcomic_bomber_max_speed_x) {
+        *(f32 *)(pvars + 0x60) = vidcomic_bomber_max_speed_x;
+    } else if (*(f32 *)(pvars + 0x60) < -vidcomic_bomber_max_speed_x) {
+        *(f32 *)(pvars + 0x60) = -vidcomic_bomber_max_speed_x;
     }
-    if (*(f32 *)(pvars + 0x68) > D_L30_001DCE40) {
-        *(f32 *)(pvars + 0x68) = D_L30_001DCE40;
-    } else if (*(f32 *)(pvars + 0x68) < -D_L30_001DCE40) {
-        *(f32 *)(pvars + 0x68) = -D_L30_001DCE40;
+    if (*(f32 *)(pvars + 0x68) > vidcomic_bomber_max_speed_z) {
+        *(f32 *)(pvars + 0x68) = vidcomic_bomber_max_speed_z;
+    } else if (*(f32 *)(pvars + 0x68) < -vidcomic_bomber_max_speed_z) {
+        *(f32 *)(pvars + 0x68) = -vidcomic_bomber_max_speed_z;
     }
     *(u128_t *)&center = *(u128_t *)(moby + 0x10);
     center.z += *(f32 *)(pvars + 0x70);
     vec_add_ab(&new_center, &center, pvars + 0x60);
-    if (func_L01_003FB640(&new_center, 2, moby, *(f32 *)(pvars + 0x70))) {
-        vec_sub_ab(&push, &new_center, &D_L30_001E9020);
-        func_0038CF68(&push, &push, 1.0f);
-        func_0038CF68(&push, &push, *(f32 *)(pvars + 0x70));
-        vec_add_ab(&new_center, &push, &D_L30_001E9020);
+    if (coll_sphere_push(&new_center, 2, moby, *(f32 *)(pvars + 0x70))) {
+        vec_sub_ab(&push, &new_center, &crawler_coll_hit_point);
+        vec_set_length(&push, &push, 1.0f);
+        vec_set_length(&push, &push, *(f32 *)(pvars + 0x70));
+        vec_add_ab(&new_center, &push, &crawler_coll_hit_point);
     }
     {
         vu0_q qb = vec_load(&center);

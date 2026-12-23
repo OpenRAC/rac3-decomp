@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_31.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     f32 f0;
@@ -11,17 +13,17 @@ typedef struct {
     f32 f1C;
     f32 f20;
     f32 f24;
-} Vec_00349D18;
+} VidcomicArcPath;
 typedef struct {
     u8 pad[0x68];
-    Vec_00349D18 *w68;
-} Obj_00349D18;
+    VidcomicArcPath *w68;
+} VidcomicArcPathMoby;
 
-extern f32 D_L31_001DD018;
-extern float D_L31_001DD09C;
-extern float D_L31_001DD0A0;
-extern u8 D_L31_001D66B0[8];
-extern void func_L30_0034CB68(s32, u8 *, s32, s32, s32, s32, float, float);
+extern f32 vidcomic_target_height_margin;
+extern float vidcomic_hazard_damage;
+extern float vidcomic_hazard_radius;
+extern u8 zero_vector_vidcomic_boss[8];
+extern void vidcomic_ball_damage(s32, u8 *, s32, s32, s32, s32, float, float);
 
 /* localdecomp:start func_L31_0034A968 */
 typedef struct {
@@ -54,27 +56,27 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern f32 D_L31_001DD170;
-extern f32 D_L31_001DD190;
-extern f32 D_L31_001DD194;
-extern void func_L31_00346998(Moby *, void *);
+extern f32 vidcomic_thrower_default_size;
+extern f32 vidcomic_thrower_default_throw_speed_x;
+extern f32 vidcomic_thrower_default_throw_speed_z;
+extern void vidcomic_motion_reset(Moby *, void *);
 
 /* Initialises the throwing enemy's variables: scaled radius default, health, motion record and
    default throw speeds. */
-void func_L31_0034A968(Moby *moby) {
+void vidcomic_thrower_init(Moby *moby) {
     Vars *vars = moby->vars;
 
     if (vars->unk10 <= 0.0f) {
-        vars->unk10 = D_L31_001DD170 * moby->scale / moby->cls->unk24;
+        vars->unk10 = vidcomic_thrower_default_size * moby->scale / moby->cls->unk24;
     }
     vars->unk0 = vars->unk4;
-    func_L31_00346998(moby, vars->unk50);
+    vidcomic_motion_reset(moby, vars->unk50);
     vars->unk70 = 1;
     if (vars->unk90 <= 0.0f) {
-        vars->unk90 = D_L31_001DD190;
+        vars->unk90 = vidcomic_thrower_default_throw_speed_x;
     }
     if (vars->unk94 <= 0.0f) {
-        vars->unk94 = D_L31_001DD194;
+        vars->unk94 = vidcomic_thrower_default_throw_speed_z;
     }
     vars->unk98 = 0.0f;
     vars->unk80 = 0;

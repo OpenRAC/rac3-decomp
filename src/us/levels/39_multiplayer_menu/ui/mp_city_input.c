@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006BBD80 (src/levels/39_multiplayer_menu/L39_006BBD80.c) */
-extern u8 *D_L39_0024D860;
-void func_L39_00687728(void *, s32, s32, s32, f32, f32);
-void func_L39_00688750(void *, s32, s32);
+extern u8 *mp_lobby_context_us;
+void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
+void mp_menu_select_item_us(void *, s32, s32);
 
 /* localdecomp:start func_L39_006B9268 */
 /* the widgets' virtual methods, by the offset of their slot in the vtable */
@@ -15,14 +17,14 @@ typedef void (*VPP_006BBD80)(void *, f32 *, f32 *);
 typedef s32 (*GET_006BBD80)(void *);
 typedef void (*VF_006BBD80)(void *, f32);
 
-typedef struct O_006BBD80 {
+typedef struct CityWidget {
     u8 pad0[0x60];
     u8 *vt;
-} O_006BBD80;
+} CityWidget;
 
-typedef struct S_006BBD80 {
+typedef struct CityScreen {
     u8 pad0[0x110];
-    O_006BBD80 *objs[12];
+    CityWidget *objs[12];
     u8 pad140[0x150];
     s32 state;          /* 0x290 */
     u8 pad294[0x14];
@@ -48,7 +50,7 @@ typedef struct S_006BBD80 {
     u8 *f8210[1];       /* 0x8210, one per list row */
     u8 pad8214[0x550];
     s32 f8764;
-} S_006BBD80;
+} CityScreen;
 
 __asm__(".extern D_L39_00249564, 4");
 __asm__(".extern D_L39_00249568, 4");
@@ -58,24 +60,24 @@ __asm__(".extern D_L39_00249580, 4");
 __asm__(".extern D_L39_00249598, 4");
 __asm__(".extern D_L39_0024959C, 4");
 __asm__(".extern D_L39_002495A0, 4");
-extern f32 D_L39_00249564;
+extern f32 mp_city_button_arrow_offset_us;
 extern f32 D_L39_00249568;
-extern f32 D_L39_00249574;
-extern f32 D_L39_0024957C;
-extern f32 D_L39_00249580;
-extern f32 D_L39_00249598;
-extern f32 D_L39_0024959C;
-extern f32 D_L39_002495A0;
+extern f32 mp_city_row_highlight_width_scale_us;
+extern f32 mp_city_focus10_arrow_offset_us;
+extern f32 mp_staging_skill_icon_2_x;
+extern f32 mp_city_focus7_9_arrow_offset_us;
+extern f32 mp_staging_arrow_column_x;
+extern f32 mp_city_focus8_arrow_offset_us;
 __asm__(".extern D_L39_0024D860, 16");
-extern u8 *D_L39_0024D860;
+extern u8 *mp_lobby_context_us;
 extern s32 *D_L39_00247A74_006B9268;
 extern s32 D_L39_0024D258_006B9268;
 extern u32 D_L39_0024D25C_006B9268[] __attribute__((section(".sdata")));
-extern u8 D_001A5E50[];
-extern char D_L39_002495B8[];
-extern char D_L39_00249618[];
-extern char D_L39_00249620[];
-extern char D_L39_00249628[];
+extern u8 mp_network_state_us[];
+extern char mp_city_empty_text_us[];
+extern char mp_city_title_format_us[];
+extern char mp_city_channel_title_format_us[];
+extern char mp_city_chat_line_format_us[];
 
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
@@ -83,36 +85,36 @@ extern void func_00195500(void);
 extern s32 func_00120048(char *, char *, ...);
 extern void func_0011D534(void *, s32, s32);
 extern s32 func_001205B0(char *, char *);
-long func_L39_006B90C8(void *);
-void func_L39_00687728(void *, s32, s32, s32, f32, f32);
-void func_L39_00688750(void *, s32, s32);
-s32 func_L39_006B90F0(void *);
-void func_L39_006BB1D8(void *);
-void func_L39_006BB2E8(void *);
-void func_L39_006BB748(void *);
-s32 func_L39_006D9878(void *, s32 *);
-s32 func_L39_006D9200(void *, s32, void *, void *);
-void func_L39_006BAE70(u8 *);
-void func_L39_00687030(void *, char *);
-s32 func_L39_006D8DF0(void *, s32, s32, s32, s32);
-void func_L39_006BA8F0(s32);
-void func_L39_006BAC70(void *);
-s32 func_L39_00685798(s32, s32, s32);
-s32 func_L39_00688350(void *, s32);
-void func_L39_00687358(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-void func_L39_006B2920(void *, s32, s32);
-u8 *func_L39_006DB820(void *, s32, s32);
-void func_L39_00699150(void *, s32, s32, s32, s32);
-void func_L39_0069F928(void *, s32, s32);
-s32 func_L39_00684C90(void *, s32);
-s32 func_L39_00684930(void *, char *, char *, s32, s32, s32, s32);
-s32 func_L39_006D7538(void *, char *);
-void func_L39_0067C898(s32, char *);
-s32 func_L39_006BAFA0(u8 *, s32, s32, s32);
-s32 func_L39_006BB1B0(void);
+long mp_city_is_active(void *);
+void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
+void mp_menu_select_item_us(void *, s32, s32);
+s32 mp_city_check_membership_us(void *);
+void mp_city_refresh_chat(void *);
+void mp_city_refresh_players(void *);
+void mp_city_refresh_games(void *);
+s32 mp_channel_join_game_chat_us(void *, s32 *);
+s32 mp_channel_neighbors(void *, s32, void *, void *);
+void mp_city_poll_channels_us(u8 *);
+void mp_menu_set_title(void *, char *);
+s32 mp_channel_auto_pick_us(void *, s32, s32, s32, s32);
+void mp_city_set_channel_us(s32);
+void mp_city_reset_lists(void *);
+s32 level_sound_play_now(s32, s32, s32);
+s32 mp_menu_input(void *, s32);
+void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+void mp_player_details_select(void *, s32, s32);
+u8 *mp_news_world_security_us(void *, s32, s32);
+void mp_create_prepare_us(void *, s32, s32, s32, s32);
+void mp_find_game_select_filters(void *, s32, s32);
+s32 mp_menu_run_city_select(void *, s32);
+s32 mp_menu_text_input(void *, char *, char *, s32, s32, s32, s32);
+s32 mp_channel_send_chat_us(void *, char *);
+void mp_chat_text_add(s32, char *);
+s32 mp_city_choose_channel_us(u8 *, s32, s32, s32);
+s32 mp_city_reload_channel(void);
 
-s32 func_L39_006B9268(u8 *arg0, s32 input) {
-    S_006BBD80 *self = (S_006BBD80 *)arg0;
+s32 mp_city_input_us(u8 *arg0, s32 input) {
+    CityScreen *self = (CityScreen *)arg0;
     char text[0x20];
     char entry[0x40];
     char msg[0x70];
@@ -127,33 +129,33 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
     s32 st;
 
     (*(VFF_006BBD80 *)(self->objs[11]->vt + 0x28))(self->objs[11], 0.885f, 0.173f);
-    if (!func_L39_006B90C8(self)) {
+    if (!mp_city_is_active(self)) {
         *(s32 *)((u8 *)D_L39_00247A74_006B9268 + 0x284) = 0x19;
         return 0;
     }
-    if (!func_L39_006B90F0(self)) {
+    if (!mp_city_check_membership_us(self)) {
         return 1;
     }
-    func_L39_006BB1D8(self);
-    func_L39_006BB2E8(self);
-    func_L39_006BB748(self);
+    mp_city_refresh_chat(self);
+    mp_city_refresh_players(self);
+    mp_city_refresh_games(self);
 
     if (self->mode != 0) {
         if (self->mode != 1) {
             (*(VII_006BBD80 *)(self->objs[5]->vt + 0x20))(self->objs[5], 0, 0);
-            func_00120048(text, D_L39_00249618, *(u8 **)(D_L39_0024D860 + 0x38) + 4);
+            func_00120048(text, mp_city_title_format_us, *(u8 **)(mp_lobby_context_us + 0x38) + 4);
         } else {
-            u8 *net = *(u8 **)(D_L39_0024D860 + 0x4C);
+            u8 *net = *(u8 **)(mp_lobby_context_us + 0x4C);
             (*(VII_006BBD80 *)(self->objs[5]->vt + 0x20))(self->objs[5], 3, 0);
-            self->f2F8 = func_L39_006D9200(net, self->f2A8, &self->f2FC, &self->f300);
-            func_00120048(text, D_L39_00249620, self->name, self->f2F8 + 1);
-            func_L39_006BAE70(arg0);
+            self->f2F8 = mp_channel_neighbors(net, self->f2A8, &self->f2FC, &self->f300);
+            func_00120048(text, mp_city_channel_title_format_us, self->name, self->f2F8 + 1);
+            mp_city_poll_channels_us(arg0);
         }
         (*(VS_006BBD80 *)(self->objs[0]->vt + 0x24))(self->objs[0], text);
         (*(VI_006BBD80 *)(self->objs[0]->vt + 0x40))(self->objs[0], 2);
-        func_L39_00687030(self, self->name);
+        mp_menu_set_title(self, self->name);
     } else {
-        if (func_L39_006D9878(*(u8 **)(D_L39_0024D860 + 0x4C), &err0)) {
+        if (mp_channel_join_game_chat_us(*(u8 **)(mp_lobby_context_us + 0x4C), &err0)) {
             *(s32 *)((u8 *)D_L39_00247A74_006B9268 + 0x284) = 0x19;
         }
         return 1;
@@ -164,8 +166,8 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
         (*(VII_006BBD80 *)(self->objs[1]->vt + 0x1C))(self->objs[1], self->f2FC != 0, 0);
         (*(VII_006BBD80 *)(self->objs[2]->vt + 0x1C))(self->objs[2], self->f300 != 0, 0);
         if (self->f2FC != 0 && input == 0xB) {
-            u8 *a = *(u8 **)(D_L39_0024D860 + 0x4C);
-            u8 *b = *(u8 **)(D_L39_0024D860 + 0x70);
+            u8 *a = *(u8 **)(mp_lobby_context_us + 0x4C);
+            u8 *b = *(u8 **)(mp_lobby_context_us + 0x70);
             s32 ok = 1;
             s32 start;
 
@@ -181,10 +183,10 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
             }
             end1:;
             if (ok) {
-                if (func_L39_006D8DF0(a, self->f2F4, (s32)&slot, self->f2F8, 0)) {
-                    ((void (*)(void *, s32))func_L39_006BA8F0)(self, slot);
-                    func_L39_006BAC70(self);
-                    *(s32 *)(D_001A5E50 + 0x78) = slot;
+                if (mp_channel_auto_pick_us(a, self->f2F4, (s32)&slot, self->f2F8, 0)) {
+                    ((void (*)(void *, s32))mp_city_set_channel_us)(self, slot);
+                    mp_city_reset_lists(self);
+                    *(s32 *)(mp_network_state_us + 0x78) = slot;
                 }
             }
             {
@@ -198,8 +200,8 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
             return 1;
         }
         if (self->f300 != 0 && input == 0xC) {
-            u8 *a = *(u8 **)(D_L39_0024D860 + 0x4C);
-            u8 *b = *(u8 **)(D_L39_0024D860 + 0x70);
+            u8 *a = *(u8 **)(mp_lobby_context_us + 0x4C);
+            u8 *b = *(u8 **)(mp_lobby_context_us + 0x70);
             s32 ok = 1;
             s32 start;
 
@@ -215,10 +217,10 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
             }
             end2:;
             if (ok) {
-                if (func_L39_006D8DF0(a, self->f2F4, (s32)&slot, self->f2F8, 1)) {
-                    ((void (*)(void *, s32))func_L39_006BA8F0)(self, slot);
-                    func_L39_006BAC70(self);
-                    *(s32 *)(D_001A5E50 + 0x78) = slot;
+                if (mp_channel_auto_pick_us(a, self->f2F4, (s32)&slot, self->f2F8, 1)) {
+                    ((void (*)(void *, s32))mp_city_set_channel_us)(self, slot);
+                    mp_city_reset_lists(self);
+                    *(s32 *)(mp_network_state_us + 0x78) = slot;
                 }
             }
             {
@@ -240,19 +242,19 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
         st = self->state;
         if (st == 7) {
             if (self->mode != 2 && self->mode != 3) {
-                func_L39_00688750(self, 0, 0);
+                mp_menu_select_item_us(self, 0, 0);
             } else {
-                func_L39_00688750(self, self->f8764, 0);
+                mp_menu_select_item_us(self, self->f8764, 0);
             }
         } else if (st == 9) {
-            func_L39_00688750(self, self->f8764, 0);
+            mp_menu_select_item_us(self, self->f8764, 0);
         } else if (st == 0) {
-            func_L39_00688750(self, 7, 0);
+            mp_menu_select_item_us(self, 7, 0);
         } else if (st >= 4 && st <= 6) {
             self->f8764 = st;
-            func_L39_00688750(self, 9, 0);
+            mp_menu_select_item_us(self, 9, 0);
         }
-        func_L39_00685798(3, 0, 0);
+        level_sound_play_now(3, 0, 0);
         return 1;
     }
 
@@ -301,28 +303,28 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
     if (input == 5) {
         st = self->state;
         if (st == 10) {
-            func_L39_00685798(0x17, 0, 0);
+            level_sound_play_now(0x17, 0, 0);
             (*(VI_006BBD80 *)(self->objs[10]->vt + 0x80))(self->objs[10], 0);
             (*(VII_006BBD80 *)(self->objs[10]->vt + 0x20))(self->objs[10], 2, 0);
-            func_L39_00688750(self, 9, 0);
+            mp_menu_select_item_us(self, 9, 0);
             return 1;
         }
         if (st == 8) {
-            func_L39_00685798(0x17, 0, 0);
+            level_sound_play_now(0x17, 0, 0);
             (*(VI_006BBD80 *)(self->objs[8]->vt + 0x80))(self->objs[8], 0);
             (*(VII_006BBD80 *)(self->objs[8]->vt + 0x20))(self->objs[8], 2, 0);
-            func_L39_00688750(self, 7, 0);
+            mp_menu_select_item_us(self, 7, 0);
             return 1;
         }
         if (self->mode == 2 || self->mode == 3) {
-            if (*(u8 *)(*(u8 **)(D_L39_0024D860 + 0x38) + 0x34)) {
+            if (*(u8 *)(*(u8 **)(mp_lobby_context_us + 0x38) + 0x34)) {
                 *(s32 *)((u8 *)D_L39_00247A74_006B9268 + 0x284) = 9;
             } else {
                 *(s32 *)((u8 *)D_L39_00247A74_006B9268 + 0x284) = 6;
             }
         } else {
-            func_L39_00685798(0x17, 0, 0);
-            if (func_L39_006D9878(*(u8 **)(D_L39_0024D860 + 0x4C), &err1)) {
+            level_sound_play_now(0x17, 0, 0);
+            if (mp_channel_join_game_chat_us(*(u8 **)(mp_lobby_context_us + 0x4C), &err1)) {
                 *(s32 *)((u8 *)D_L39_00247A74_006B9268 + 0x284) = 0x19;
             }
             return 1;
@@ -331,20 +333,20 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
     if (input == 7) {
         st = self->state;
         if (st == 9 && self->count > 0) {
-            func_L39_00685798(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             (*(VI_006BBD80 *)(self->objs[10]->vt + 0x80))(self->objs[10], 1);
             (*(VII_006BBD80 *)(self->objs[10]->vt + 0x20))(self->objs[10], 3, 0);
-            func_L39_00688750(self, 10, 0);
+            mp_menu_select_item_us(self, 10, 0);
             (*(VI_006BBD80 *)(self->objs[10]->vt + 0x84))(self->objs[10], 1);
             (*(VI_006BBD80 *)(self->objs[10]->vt + 0x88))(self->objs[10], 0);
             return 1;
         }
         if (st == 7 && self->f820C > 0) {
-            func_L39_00685798(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             (*(VI_006BBD80 *)(self->objs[8]->vt + 0x80))(self->objs[8], 1);
             (*(VII_006BBD80 *)(self->objs[8]->vt + 0x20))(self->objs[8], 3, 0);
             (*(VI_006BBD80 *)(self->objs[10]->vt + 0x84))(self->objs[10], 1);
-            func_L39_00688750(self, 8, 0);
+            mp_menu_select_item_us(self, 8, 0);
             (*(VI_006BBD80 *)(self->objs[8]->vt + 0x88))(self->objs[8], 0);
             return 1;
         }
@@ -352,40 +354,40 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
     if (input == 1) {
         st = self->state;
         if (st == 7) {
-            func_L39_00685798(3, 0, 0);
-            func_L39_00688750(self, 9, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item_us(self, 9, 0);
             return 1;
         }
         if (st == 0) {
-            func_L39_00685798(3, 0, 0);
-            func_L39_00688750(self, 6, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item_us(self, 6, 0);
             return 1;
         }
         if (st == 4) {
-            func_L39_00685798(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             if (self->mode != 2 && self->mode != 3) {
-                func_L39_00688750(self, 0, 0);
+                mp_menu_select_item_us(self, 0, 0);
             } else {
-                func_L39_00688750(self, 6, 0);
+                mp_menu_select_item_us(self, 6, 0);
             }
             return 1;
         }
         if (st == 9) {
-            func_L39_00685798(3, 0, 0);
-            func_L39_00688750(self, 7, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item_us(self, 7, 0);
             return 1;
         }
         if (st == 5) {
-            func_L39_00685798(3, 0, 0);
-            func_L39_00688750(self, 4, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item_us(self, 4, 0);
             return 1;
         }
         if (st == 6) {
-            func_L39_00685798(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             if (self->mode != 1) {
-                func_L39_00688750(self, 4, 0);
+                mp_menu_select_item_us(self, 4, 0);
             } else {
-                func_L39_00688750(self, 5, 0);
+                mp_menu_select_item_us(self, 5, 0);
             }
             return 1;
         }
@@ -393,41 +395,41 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
     if (input == 2) {
         st = self->state;
         if (st == 7) {
-            func_L39_00685798(3, 0, 0);
-            func_L39_00688750(self, 9, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item_us(self, 9, 0);
             return 1;
         }
         if (st == 9) {
-            func_L39_00685798(3, 0, 0);
-            func_L39_00688750(self, 7, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item_us(self, 7, 0);
             return 1;
         }
         if (st == 6) {
-            func_L39_00685798(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             if (self->mode != 2 && self->mode != 3) {
-                func_L39_00688750(self, 0, 0);
+                mp_menu_select_item_us(self, 0, 0);
             } else {
-                func_L39_00688750(self, 4, 0);
+                mp_menu_select_item_us(self, 4, 0);
             }
             return 1;
         }
         if (st == 0) {
-            func_L39_00685798(3, 0, 0);
-            func_L39_00688750(self, 4, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item_us(self, 4, 0);
             return 1;
         }
         if (st == 4) {
-            func_L39_00685798(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             if (self->mode != 1) {
-                func_L39_00688750(self, 6, 0);
+                mp_menu_select_item_us(self, 6, 0);
             } else {
-                func_L39_00688750(self, 5, 0);
+                mp_menu_select_item_us(self, 5, 0);
             }
             return 1;
         }
         if (st == 5) {
-            func_L39_00685798(3, 0, 0);
-            func_L39_00688750(self, 6, 0);
+            level_sound_play_now(3, 0, 0);
+            mp_menu_select_item_us(self, 6, 0);
             return 1;
         }
     }
@@ -458,24 +460,24 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
             (*(VI_006BBD80 *)(self->objs[3]->vt + 0x14))(self->objs[3], 7);
         } else if (st == 10) {
             s32 sel;
-            func_L39_00685798(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             sel = (*(GET_006BBD80 *)(self->objs[10]->vt + 0x8C))(self->objs[10]);
             if (sel >= 0 && sel < self->count && self->ids[sel] != -1) {
-                func_L39_006B2920(*(void **)((u8 *)D_L39_00247A74_006B9268 + 0xD0), self->ids[sel], 1);
+                mp_player_details_select(*(void **)((u8 *)D_L39_00247A74_006B9268 + 0xD0), self->ids[sel], 1);
                 *(s32 *)((u8 *)D_L39_00247A74_006B9268 + 0x284) = 0x1B;
             }
             return 1;
         } else if (st == 8) {
             s32 sel;
-            func_L39_00685798(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             sel = (*(GET_006BBD80 *)(self->objs[8]->vt + 0x8C))(self->objs[8]);
             if (sel >= 0) {
                 if (self->f8210[sel] != 0) {
                     s32 id = *(s32 *)(self->f8210[sel] + 0x1C);
                     if (id >= 0) {
-                        s32 who = **(s32 **)(D_L39_0024D860 + 0x4C);
+                        s32 who = **(s32 **)(mp_lobby_context_us + 0x4C);
                         s32 extra = 0;
-                        u8 *r = func_L39_006DB820(*(void **)(D_L39_0024D860 + 0x54), 0, id);
+                        u8 *r = mp_news_world_security_us(*(void **)(mp_lobby_context_us + 0x54), 0, id);
                         u8 *g;
                         u8 *dst;
                         s32 v;
@@ -496,44 +498,44 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
             return 1;
         } else if (st == 6) {
             void *menu;
-            func_L39_00685798(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             menu = *(void **)((u8 *)D_L39_00247A74_006B9268 + 0x94);
             if (self->mode == 1) {
-                func_L39_00699150(menu, 1, -1, -1, -1);
+                mp_create_prepare_us(menu, 1, -1, -1, -1);
             } else if (self->mode == 2) {
-                func_L39_00699150(menu, 2, -1, -1, -1);
+                mp_create_prepare_us(menu, 2, -1, -1, -1);
             } else if (self->mode == 3) {
-                func_L39_00699150(menu, 3, self->f304, self->f308, self->f30C);
+                mp_create_prepare_us(menu, 3, self->f304, self->f308, self->f30C);
             }
             *(s32 *)((u8 *)D_L39_00247A74_006B9268 + 0x284) = 0xC;
             return 1;
         } else if (st == 5) {
             void *menu;
-            func_L39_00685798(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             menu = *(void **)((u8 *)D_L39_00247A74_006B9268 + 0xA0);
             if (self->mode == 1) {
-                func_L39_0069F928(menu, 1, self->f2F4);
+                mp_find_game_select_filters(menu, 1, self->f2F4);
             } else if (self->mode == 2 || self->mode == 3) {
-                func_L39_0069F928(menu, 2, **(s32 **)(D_L39_0024D860 + 0x38));
+                mp_find_game_select_filters(menu, 2, **(s32 **)(mp_lobby_context_us + 0x38));
             }
             *(s32 *)((u8 *)D_L39_00247A74_006B9268 + 0x284) = 0xF;
             return 1;
         } else if (st == 0) {
             s32 mode;
-            func_L39_00685798(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             mode = self->mode;
             if (mode == 1) {
-                s32 room = func_L39_00684C90(D_L39_00247A74_006B9268, 1);
+                s32 room = mp_menu_run_city_select(D_L39_00247A74_006B9268, 1);
                 if (room >= 0x28 && room < 0x64) {
-                    u8 *g = D_001A5E50;
+                    u8 *g = mp_network_state_us;
                     if (room != *(s32 *)(g + 0x7C)) {
                         s32 ok;
                         slot2 = -1;
-                        ok = func_L39_006BAFA0(arg0, (s32)D_L39_002495B8, (s32)&slot2, room);
-                        if (ok == 1 && ((s32 (*)(void *, s32))func_L39_006BB1B0)(self, slot2) == 1) {
+                        ok = mp_city_choose_channel_us(arg0, (s32)mp_city_empty_text_us, (s32)&slot2, room);
+                        if (ok == 1 && ((s32 (*)(void *, s32))mp_city_reload_channel)(self, slot2) == 1) {
                             *(s32 *)(g + 0x7C) = room;
-                            ((void (*)(void *, s32))func_L39_006BA8F0)(self, slot2);
-                            func_L39_006BAC70(self);
+                            ((void (*)(void *, s32))mp_city_set_channel_us)(self, slot2);
+                            mp_city_reset_lists(self);
                         }
                     }
                 }
@@ -542,8 +544,8 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
         } else if (st == 4) {
             u8 *g;
             s32 ok;
-            func_L39_00685798(4, 0, 0);
-            g = D_001A5E50;
+            level_sound_play_now(4, 0, 0);
+            g = mp_network_state_us;
             ok = 1;
             if ((f32)*(s32 *)(g + 0x2E0) > 60.0f) {
                 switch (*(s32 *)(g + 0x2DC)) {
@@ -567,11 +569,11 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
                     }
                 }
                 entry[n] = 0;
-                func_L39_00684930(D_L39_00247A74_006B9268, D_L39_002495B8, entry, 0, 0x3E, 0, 0);
-                if (func_001205B0(entry, D_L39_002495B8)) {
-                    func_00120048(msg, D_L39_00249628, *(u8 **)(D_L39_0024D860 + 0x30) + 4, entry);
-                    if (func_L39_006D7538(*(u8 **)(D_L39_0024D860 + 0x4C), entry)) {
-                        func_L39_0067C898(0, msg);
+                mp_menu_text_input(D_L39_00247A74_006B9268, mp_city_empty_text_us, entry, 0, 0x3E, 0, 0);
+                if (func_001205B0(entry, mp_city_empty_text_us)) {
+                    func_00120048(msg, mp_city_chat_line_format_us, *(u8 **)(mp_lobby_context_us + 0x30) + 4, entry);
+                    if (mp_channel_send_chat_us(*(u8 **)(mp_lobby_context_us + 0x4C), entry)) {
+                        mp_chat_text_add(0, msg);
                     }
                 }
                 return 1;
@@ -579,7 +581,7 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
         }
     }
 
-    if (func_L39_00688350(self, input) == 1) {
+    if (mp_menu_input(self, input) == 1) {
         return 1;
     }
 
@@ -593,13 +595,13 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
         (*(VPP_006BBD80 *)(self->objs[st]->vt + 0x9C))(self->objs[st], &x, &y);
         (*(VPP_006BBD80 *)(self->objs[self->state]->vt + 0xA0))(self->objs[self->state], &w, &h);
         if (self->state == 8) {
-            k = D_L39_002495A0;
+            k = mp_city_focus8_arrow_offset_us;
             y += -0.005f;
         } else {
-            k = D_L39_0024957C;
+            k = mp_city_focus10_arrow_offset_us;
             y += -0.001f;
         }
-        func_L39_00687358(self, 0, 3, 3, x + w * 0.5f, y, w * D_L39_00249574, h * 0.75f, k, D_L39_00249580);
+        mp_menu_highlight_set(self, 0, 3, 3, x + w * 0.5f, y, w * mp_city_row_highlight_width_scale_us, h * 0.75f, k, mp_staging_skill_icon_2_x);
         arrow = 3;
         sel = (*(GET_006BBD80 *)(self->objs[self->state]->vt + 0x8C))(self->objs[self->state]);
         last = (*(GET_006BBD80 *)(self->objs[self->state]->vt + 0x78))(self->objs[self->state]) - 1;
@@ -611,12 +613,12 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
         } else if (sel == (*(GET_006BBD80 *)(self->objs[self->state]->vt + 0x78))(self->objs[self->state]) - 1) {
             arrow = 1;
         }
-        func_L39_00687728(self, arrow, 3, 3, x + w * 0.5f + 0.001f, y);
+        mp_menu_highlight_move(self, arrow, 3, 3, x + w * 0.5f + 0.001f, y);
     } else if (st == 7 || st == 9) {
         (*(VPP_006BBD80 *)(self->objs[st]->vt + 0x30))(self->objs[st], &x, &y);
         (*(VPP_006BBD80 *)(self->objs[self->state]->vt + 0x34))(self->objs[self->state], &w, &h);
-        func_L39_00687358(self, 0, 3, 3, x, y, w, h, D_L39_00249598, D_L39_0024959C);
-        func_L39_00687728(self, 0, 1, 3, x + -0.005f, y);
+        mp_menu_highlight_set(self, 0, 3, 3, x, y, w, h, mp_city_focus7_9_arrow_offset_us, mp_staging_arrow_column_x);
+        mp_menu_highlight_move(self, 0, 1, 3, x + -0.005f, y);
     } else {
         s32 arrow;
         switch (st) {
@@ -635,8 +637,8 @@ s32 func_L39_006B9268(u8 *arg0, s32 input) {
         }
         (*(VPP_006BBD80 *)(self->objs[st]->vt + 0x30))(self->objs[st], &x, &y);
         (*(VPP_006BBD80 *)(self->objs[self->state]->vt + 0x34))(self->objs[self->state], &w, &h);
-        func_L39_00687358(self, 0, 3, 3, x, y, w, h * 1.15f, D_L39_00249564, D_L39_00249568);
-        func_L39_00687728(self, arrow, 3, 3, x, y);
+        mp_menu_highlight_set(self, 0, 3, 3, x, y, w, h * 1.15f, mp_city_button_arrow_offset_us, D_L39_00249568);
+        mp_menu_highlight_move(self, arrow, 3, 3, x, y);
     }
     (*(VFF_006BBD80 *)(self->objs[3]->vt + 0x28))(self->objs[3], 0.31f, 0.44f);
     (*(VFF_006BBD80 *)(self->objs[3]->vt + 0x38))(self->objs[3], 0.4f, 0.44f);

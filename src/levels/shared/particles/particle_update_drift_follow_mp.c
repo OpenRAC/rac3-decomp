@@ -1,21 +1,23 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* declared by functions of L39_005CDCF0.c, which this file was cut from */
-extern s32 func_0038CB00(void *);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern void func_003CD250(u8 *);
+extern s32 timer_tick_short(void *);
+extern s32 colour_lerp(s32, s32, f32);
+extern void particle_free(u8 *);
 
 /* localdecomp:start func_L39_005CDFD8 */
 #include "vu0.h"
-extern s32 func_0038CB00(void *);
-extern void func_003CD250(u8 *);
-extern s32 func_0038DBD8(s32, s32, f32);
+extern s32 timer_tick_short(void *);
+extern void particle_free(u8 *);
+extern s32 colour_lerp(s32, s32, f32);
 
 /* Updates a type 60 particle: moves it by its velocity (relative to its target in follow mode
    1), frees it when it leaves the 2 to 1021 world box or its lifetime ends, and fades its alpha
    out once under 250 frames remain. */
-void func_L39_005CDFD8(u8 *particle) {
+void particle_update_drift_follow_mp(u8 *particle) {
     vu0_v4 velocity;
     vu0_v4 target_pos;
     u8 *data = particle + 0x20;
@@ -45,13 +47,13 @@ void func_L39_005CDFD8(u8 *particle) {
     if (*(f32 *)(particle + 0x10) < 2.0f || 1021.0f < *(f32 *)(particle + 0x10) ||
         *(f32 *)(particle + 0x14) < 2.0f || 1021.0f < *(f32 *)(particle + 0x14) ||
         *(f32 *)(particle + 0x18) < 2.0f || 1021.0f < *(f32 *)(particle + 0x18) ||
-        func_0038CB00(particle + 0xA) != 0) {
-        func_003CD250(particle);
+        timer_tick_short(particle + 0xA) != 0) {
+        particle_free(particle);
         return;
     }
     life = *(s16 *)(particle + 0xA);
     if (life < 250) {
-        *(s32 *)(particle + 4) = func_0038DBD8(*(s32 *)(particle + 4) & 0xFFFFFF, *(s32 *)(particle + 4), (f32)(life - 1) / (f32)life);
+        *(s32 *)(particle + 4) = colour_lerp(*(s32 *)(particle + 4) & 0xFFFFFF, *(s32 *)(particle + 4), (f32)(life - 1) / (f32)life);
     }
 }
 /* localdecomp:end func_L39_005CDFD8 */

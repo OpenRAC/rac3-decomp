@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 typedef struct {
     unsigned long *f0;
     s32 f4;
-} BitSet_004FCA98;
+} BigNumTopView;
 
 /* localdecomp:start func_L39_004FC318 */
 /* bn_fix_top: Trims a big number: drops leading zero words so the top word is non-zero (or the length is 0).
  * Parameter p is the big number. */
-void func_L39_004FC318(void *bn) {
-    BitSet_004FCA98 *a = bn;
+void bn_fix_top(void *bn) {
+    BigNumTopView *a = bn;
     s32 top = a->f4;
     if (top > 0) {
         unsigned long *ptr = &a->f0[top - 1];

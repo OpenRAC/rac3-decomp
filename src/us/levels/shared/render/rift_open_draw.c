@@ -1,9 +1,11 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00376490 (src/levels/shared/L01_00376178.c). */
 #include "common.h"
 #include "vu0.h"
 
-extern vu0_v4 D_L01_001E2AC0;
-extern vu0_v4 D_001A4EC0;
+extern vu0_v4 camera_transform_us;
+extern vu0_v4 hero_gravity_down_us;
 extern void func_003D3E40(void *, s32, s32, s32);
 extern void func_00388758(void *, void *, void *);
 extern void func_003886E8(void *, void *, f32);
@@ -15,27 +17,27 @@ extern void func_00384DA0(void *, f32 *, f32 *);
 typedef struct {
     vu0_v4 v[4]; u32 color[4]; f32 uv[4][2];
     unsigned long x70; u8 pad78[0x10]; unsigned long tag;
-} Draw_00376490;
+} RiftLensPacket;
 typedef struct {
     u8 pad0[0x40]; f32 phase, radius; u8 pad48[0x20];
     f32 scale; u8 pad6C[4];
     f32 a, b, angle, angle2, t; u8 pad84[4]; f32 spin; u8 pad8C[0x14];
     vu0_v4 direction[24], result[24]; f32 angles[24];
-} State_00376490;
-void func_L01_003753F8(u8 *obj) {
+} RiftPvars;
+void rift_open_draw_us(u8 *obj) {
     extern f32 func_00388960(f32);
     extern f32 func_00388978(f32);
     extern f32 func_00389380(f32, f32);
     extern void func_00388830(void *, void *, f32);
-    extern void func_L01_003750E0(void *, s32, f32, f32, f32, f32);
+    extern void rift_ring_draw(void *, s32, f32, f32, f32, f32);
     extern void func_00389158(void *, void *, void *, f32);
-    extern void func_L01_004084B0(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern void fx_beam(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
     extern f32 func_0037E250(f32, f32);
     extern f32 func_0037E2A8(void);
     extern void func_003D3FA0(void *, s32, s32, s32, f32, f32, f32);
     vu0_v4 v0, dir, side, up, base, start, prev, cur, tmp;
-    Draw_00376490 pk;
-    State_00376490 *s = *(State_00376490 **)(obj + 0x68);
+    RiftLensPacket pk;
+    RiftPvars *s = *(RiftPvars **)(obj + 0x68);
     f32 t = s->t;
     f32 shrink, ang, sn, cs, grow, lim;
     s32 j, k, n;
@@ -46,9 +48,9 @@ void func_L01_003753F8(u8 *obj) {
         s->t = 0.0f;
     }
     shrink = (1.0f - func_00388960(t * 3.1415927f)) * 0.5f * 0.6f;
-    vec_sub_ab(&dir, obj + 0x10, &D_L01_001E2AC0);
+    vec_sub_ab(&dir, obj + 0x10, &camera_transform_us);
     func_00388830(&dir, &dir, s->t + 0.5f);
-    func_00388830(&up, &D_001A4EC0, 1.0f);
+    func_00388830(&up, &hero_gravity_down_us, 1.0f);
     func_00388758(&up, &dir, &up);
     func_00388830(&up, &up, s->t + 1.0f);
     func_00388758(&side, &up, &dir);
@@ -123,10 +125,10 @@ void func_L01_003753F8(u8 *obj) {
     }
     s->angle = func_00389380(s->angle, 0.0436332338f);
     s->angle2 = func_00389380(s->angle, 0.072722055f);
-    func_L01_003750E0(obj + 0x10, 54, s->a, 0.5f, s->angle, 0.8f);
-    func_L01_003750E0(obj + 0x10, 54, s->b, 0.5f, s->angle2, 0.8f);
-    func_L01_003750E0(obj + 0x10, 54, s->scale * 2.27f, 0.5f, -s->angle, 0.8f);
-    func_L01_003750E0(obj + 0x10, 54, s->scale * 2.27f, 0.5f, s->angle, 0.8f);
+    rift_ring_draw(obj + 0x10, 54, s->a, 0.5f, s->angle, 0.8f);
+    rift_ring_draw(obj + 0x10, 54, s->b, 0.5f, s->angle2, 0.8f);
+    rift_ring_draw(obj + 0x10, 54, s->scale * 2.27f, 0.5f, -s->angle, 0.8f);
+    rift_ring_draw(obj + 0x10, 54, s->scale * 2.27f, 0.5f, s->angle, 0.8f);
     for (n = 0; n < 24; n++) {
         func_00389158(&s->result[n], &s->result[n], &s->direction[n], s->angles[n]);
         grow = s->radius + 0.03f;
@@ -138,7 +140,7 @@ void func_L01_003753F8(u8 *obj) {
         func_00388830(&s->result[n], &s->result[n], s->radius);
         vec_add_ab(&cur, &s->result[n], obj + 0x10);
         *(vu0_q *)&tmp = *(vu0_q *)(obj + 0x10);
-        func_L01_004084B0(&cur, &tmp, 18, 1, 0x2020FF, 0x2020FF, 0x2FFF2020, 0x2FFF2020,
+        fx_beam(&cur, &tmp, 18, 1, 0x2020FF, 0x2020FF, 0x2FFF2020, 0x2FFF2020,
                           s->scale * 0.08f, s->scale * 3.0f, s->phase);
     }
     s->phase -= func_0037E250(0.025f, 0.035f);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 typedef union { int q __attribute__((mode(TI))); float f[4]; } Vector;
 typedef struct { int count; int pad[3]; Vector v[1]; } VList;
@@ -6,12 +8,12 @@ typedef struct { int count; int pad[3]; Vector v[1]; } VList;
 LINKER_REMNANT("asm/levels", func_L06_004591D0);
 
 /* localdecomp:start func_L06_004591F8 */
-extern float func_0038CF00(Vector *, Vector *);
-extern float func_0038CF38(Vector *, Vector *);
+extern float vec_distance(Vector *, Vector *);
+extern float vec_distance_xy(Vector *, Vector *);
 
 /* Returns the index of the point in list closest to pos, or -1 for no list. With flag set the
    distance is in 3D, otherwise across x and y only. */
-int func_L06_004591F8(Vector *pos, VList *path, unsigned char use_3d)
+int path_nearest_point(Vector *pos, VList *path, unsigned char use_3d)
 {
     Vector p;
     Vector *pp = &p;
@@ -25,9 +27,9 @@ int func_L06_004591F8(Vector *pos, VList *path, unsigned char use_3d)
         return -1;
     for (i = 0; i < path->count; i++) {
         if (use_3d)
-            distance = func_0038CF00(pp, &path->v[i]);
+            distance = vec_distance(pp, &path->v[i]);
         else
-            distance = func_0038CF38(pp, &path->v[i]);
+            distance = vec_distance_xy(pp, &path->v[i]);
         if (distance < best_distance) {
             best_distance = distance;
             best_index = i;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/i5bootn.h"
+#include "names/variants/i5bootn/8006e0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -9,11 +11,11 @@ typedef struct {
     u32 size;
     u32 pad8;
     u32 entry;
-} Hdr_800488;
-extern u8 D_8C6200[];
-extern u8 D_00806080[];
+} LauncherPayloadRecord;
+extern u8 launcher_unpack_buffer[];
+extern u8 launcher_packed_payload[];
 extern void func_00800160(void *, void *);
 extern void func_008026F0(void);
-extern u32 func_00800488(void);
+extern u32 launcher_load_payload(void);
 
 ASM_FUNC("asm/handwritten", func_008006E0);

@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_00510EF0.c, which this file was cut from */
-typedef struct { s32 cap; s32 n; long *d; } S_00510EF0;
-extern s32 func_L39_00512A40(s32, S_00510EF0 *);
+typedef struct { s32 cap; s32 n; long *d; } BigNum;
+extern s32 bigint_grow_discard(s32, BigNum *);
 
 /* localdecomp:start func_L39_00510FF0 */
 typedef struct { s32 cap; s32 n; unsigned long *d; } S_00510FF0;
-extern s32 func_L39_00512948(s32, void *);
+extern s32 bigint_grow_keep(s32, void *);
 
 /* bigint_add: Adds two big numbers: r = a + b, with carry propagation over 64 bit words and one more word when the carry runs out.
  * Parameters: a, b the operands, r the result (grown when needed). Returns 0 or the grow error. */
-s32 func_L39_00510FF0(S_00510FF0 *a, S_00510FF0 *b, S_00510FF0 *r) {
+s32 bigint_add(S_00510FF0 *a, S_00510FF0 *b, S_00510FF0 *r) {
     unsigned long *longer;
     unsigned long *shorter;
     unsigned long *dst;
@@ -33,7 +34,7 @@ s32 func_L39_00510FF0(S_00510FF0 *a, S_00510FF0 *b, S_00510FF0 *r) {
         shorter = a->d;
         shorter_words = a->n;
     }
-    if (r->cap >= longer_words || (err = func_L39_00512A40(longer_words + 1, (S_00510EF0 *)r)) == 0) {
+    if (r->cap >= longer_words || (err = bigint_grow_discard(longer_words + 1, (BigNum *)r)) == 0) {
         dst = r->d;
         carry = 0;
         for (i = 0; i < shorter_words; i++) {
@@ -54,7 +55,7 @@ s32 func_L39_00510FF0(S_00510FF0 *a, S_00510FF0 *b, S_00510FF0 *r) {
             return 0;
         }
         i++;
-        if (r->cap >= i || (err = func_L39_00512948(i, r)) == 0) {
+        if (r->cap >= i || (err = bigint_grow_keep(i, r)) == 0) {
             r->n = i;
             r->d[longer_words] = 1;
             return 0;

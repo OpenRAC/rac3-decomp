@@ -1,3 +1,5 @@
+#include "names/us/levels/level_10.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L10_003B5B48 (src/levels/10_zeldrin_starport/L10_003B5B48.c). */
 #include "common.h"
 
@@ -9,7 +11,7 @@ typedef struct {
     s32 life;       /* 0x20 */
     s32 delay;      /* 0x24 */
     s32 pad28[2];
-} Dust_003B5B48;
+} CutsceneBurstEmitter;
 
 typedef struct {
     f32 x, y, z;
@@ -20,28 +22,28 @@ typedef struct {
 } Mark_003B5B48;
 
 extern f32 D_L10_001DECD8_003B3B38;
-typedef struct { u8 pad[0x34]; s32 state; } Sc_3B5B48;
-extern Sc_3B5B48 D_L10_001E5F80_003B3B38;
+typedef struct { u8 pad[0x34]; s32 state; } CutsceneScene;
+extern CutsceneScene D_L10_001E5F80_003B3B38;
 extern Mark_003B5B48 *D_L10_001E01D4_003B3B38;
 extern Mark_003B5B48 *D_L10_001E01D8_003B3B38;
 extern u8 D_L10_0023A380_003B3B38[];
 typedef struct { u8 pad[0x184]; u8 *p184; } S_21EB98;
 extern S_21EB98 D_L10_0021EC18_003B3B38;
-extern Dust_003B5B48 D_L10_002A1FA0_003B3B38[4];
+extern CutsceneBurstEmitter D_L10_002A1FA0_003B3B38[4];
 extern s32 D_L10_001E1580_003B3B38;
 extern s32 D_L10_001E1590_003B3B38;
 
 static __inline__ void vcopy_3B5B48(vu0_v4 *d, vu0_v4 *s) { *(vu0_q *)d = *(vu0_q *)s; }
-void func_L10_003B3B38(void *arg) {
+void cutscene_burst_emitters_update(void *arg) {
     extern f32 func_0037E250(f32, f32);
     extern s32 func_0037E208(s32, s32);
     extern s32 func_0037E1D8(s32);
-    extern f32 func_L01_00440918(f32, f32);
+    extern f32 rand_range_signed(f32, f32);
     extern void func_003886E8(void *, void *, f32);
     extern void func_00388830(void *, void *, f32);
-    extern void func_L01_0044C900(void *, void *, f32, f32, f32);
-    extern u8 *func_L01_00472438(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern void vec_add_dir_from_angles(void *, void *, f32, f32, f32);
+    extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void func_003BF6A8(void *, f32);
 
     s32 st;
@@ -122,7 +124,7 @@ void func_L10_003B3B38(void *arg) {
             qzero(&D_L10_002A1FA0_003B3B38[i].vel);
             a0 = func_0037E250(25.0f, 30.0f);
             b0 = func_0037E250(-3.1415927f, 3.1415927f);
-            func_L01_0044C900(&D_L10_002A1FA0_003B3B38[i].vel, &D_L10_002A1FA0_003B3B38[i].vel, a0, b0, func_0037E250(-3.1415927f, 3.1415927f));
+            vec_add_dir_from_angles(&D_L10_002A1FA0_003B3B38[i].vel, &D_L10_002A1FA0_003B3B38[i].vel, a0, b0, func_0037E250(-3.1415927f, 3.1415927f));
             D_L10_002A1FA0_003B3B38[i].vel.x = 0.0f;
             vec_add_ab(&D_L10_002A1FA0_003B3B38[i].pos, &D_L10_002A1FA0_003B3B38[i].pos, &D_L10_002A1FA0_003B3B38[i].vel);
             func_00388830(&D_L10_002A1FA0_003B3B38[i].vel, &D_L10_002A1FA0_003B3B38[i].vel, func_0037E250(4.0f, 6.0f));
@@ -138,11 +140,11 @@ void func_L10_003B3B38(void *arg) {
                 vcopy_3B5B48(&t, &D_L10_002A1FA0_003B3B38[i].pos);
                 s = func_0037E250(10.0f, 14.0f);
                 h = func_0037E250(-3.1415927f, 3.1415927f);
-                func_L01_0044C900(&t, &t, s, h, func_0037E250(-3.1415927f, 3.1415927f));
+                vec_add_dir_from_angles(&t, &t, s, h, func_0037E250(-3.1415927f, 3.1415927f));
                 vec_sub_ab(&d, &t, &D_L10_002A1FA0_003B3B38[i].pos);
                 func_00388830(&d, &d, g);
                 d.z += func_0037E250(0.0f, 0.2f);
-                res = func_L01_00472438(&t, &d, lt, func_0037E208(-1, 1), 0x7F407FFF, 0x1020FF,
+                res = particle_spawn_spinning_sprite(&t, &d, lt, func_0037E208(-1, 1), 0x7F407FFF, 0x1020FF,
                                         a * 210000.0f, b * 210000.0f, 0.0f, 0);
                 if (res != 0) {
                     res[9] = 0xF2;
@@ -155,9 +157,9 @@ void func_L10_003B3B38(void *arg) {
                     s32 lt2, life2;
 
                     func_00388830(&d, &d, func_0037E250(1.5f, 3.0f));
-                    lt2 = func_L01_00440918(2.0f, 5.0f);
+                    lt2 = rand_range_signed(2.0f, 5.0f);
                     life2 = func_0037E208(40, 65);
-                    res = func_L01_0046DCB8(&t, &d, life2, 0x7F407FFF, lt2, 0x7F, 0x7F,
+                    res = particle_spawn_sprite(&t, &d, life2, 0x7F407FFF, lt2, 0x7F, 0x7F,
                                             func_0037E250(2.0f, 5.0f) * 210000.0f, 0.0f, 0.0f, 1);
                     if (res != 0) {
                         res[9] = 0xF2;
@@ -183,7 +185,7 @@ void func_L10_003B3B38(void *arg) {
                 f = (f32)D_L10_002A1FA0_003B3B38[i].life / 20.0f * 0.8f + 0.2f;
                 a *= f;
                 b *= f;
-                res = func_L01_00472438(&t, &d, lt, func_0037E208(-1, 1), 0x7F407FFF, 0x1020FF,
+                res = particle_spawn_spinning_sprite(&t, &d, lt, func_0037E208(-1, 1), 0x7F407FFF, 0x1020FF,
                                         a * 210000.0f, b * 210000.0f, 0.0f, 0);
                 if (res != 0) {
                     res[9] = 0xF2;

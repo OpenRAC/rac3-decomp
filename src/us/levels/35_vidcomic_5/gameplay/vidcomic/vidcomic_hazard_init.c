@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_35.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L35_003A5F00 (src/levels/35_vidcomic_5/L35_003A5F00.c) */
 /* localdecomp:start func_L35_003A45E8 */
@@ -8,18 +10,18 @@ typedef struct {
     u8 pad32[2];
     u16 flags;
     u8 pad36[0xCA];
-} S_003A5F00;
-extern S_003A5F00 *D_L35_001DF91C;
-extern u8 *D_L35_001DFA00;
+} VidcomicHazardLinkedMoby;
+extern VidcomicHazardLinkedMoby *vidcomic_moby_base_l35_us;
+extern u8 *cuboid_table_vidcomic_l35_us;
 __asm__(".extern D_L35_001DFA00, 4");
-extern s32 D_L35_0021D900[];
-extern void func_L01_00441FB8(void *, s32, s32);
+extern s32 vidcomic_spline_table_l35_us[];
+extern void moby_set_state(void *, s32, s32);
 
-void func_L35_003A45E8(u8 *a0) {
+void vidcomic_hazard_init_us(u8 *a0) {
     u8 *v;
     f32 *p;
     s32 i;
-    S_003A5F00 *m;
+    VidcomicHazardLinkedMoby *m;
     f32 f;
 
     a0[0x30] = 0xFF;
@@ -31,17 +33,17 @@ void func_L35_003A45E8(u8 *a0) {
         p++;
     }
     f = *(f32 *)(v + 0x54);
-    m = &D_L35_001DF91C[*(s32 *)(v + 0x6C)];
+    m = &vidcomic_moby_base_l35_us[*(s32 *)(v + 0x6C)];
     *(f32 *)(v + 0x48) = f;
     *(s32 *)(v + 0x58) = 0;
     m->active = 1;
     m->flags &= ~1;
     if (*(s32 *)(v + 0x5C) != -1) {
-        *(u8 **)(v + 0x60) = D_L35_001DFA00 + *(s32 *)(v + 0x5C) * 0x80;
+        *(u8 **)(v + 0x60) = cuboid_table_vidcomic_l35_us + *(s32 *)(v + 0x5C) * 0x80;
     }
     if (*(s32 *)(v + 0x64) != -1) {
-        *(s32 *)(v + 0x68) = D_L35_0021D900[*(s32 *)(v + 0x64)];
+        *(s32 *)(v + 0x68) = vidcomic_spline_table_l35_us[*(s32 *)(v + 0x64)];
     }
-    func_L01_00441FB8(a0, 1, -1);
+    moby_set_state(a0, 1, -1);
 }
 /* localdecomp:end func_L35_003A45E8 */

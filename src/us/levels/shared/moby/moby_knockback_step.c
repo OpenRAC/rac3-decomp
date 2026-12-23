@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00454728 (src/levels/shared/L01_00454728.c). */
 #include "common.h"
 /* localdecomp:start func_L01_00451430 */
@@ -35,7 +37,7 @@ typedef struct {
     vu0_v4 rotation;
     u8 padA0[0x10];
     f32 groundSnap;
-} MoveState_00454728;
+} KnockbackMotion;
 
 typedef struct {
     u8 pad0[0x18];
@@ -44,7 +46,7 @@ typedef struct {
     vu0_v4 hit;
     vu0_v4 corrected;
     vu0_v4 normal;
-} Contact_00454728;
+} CollResult;
 
 extern f32 func_003887A0(void *);
 extern f32 func_003BEBF8(f32 *, f32, f32);
@@ -52,7 +54,7 @@ extern void func_00388880(void *, void *, f32);
 extern void func_003888C8(void *, void *, void *);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
 extern s32 func_003D00C0(void);
-extern u8 *func_L01_00301508(void *, s32, f32, f32);
+extern u8 *fx_ring_spawn_level(void *, s32, f32, f32);
 extern f32 func_L01_004408C0_00451430(f32, f32);
 extern void func_L01_00467288_00451430(void *, void *, s32, f32, f32);
 extern f32 func_L01_00440978_00451430(void);
@@ -60,29 +62,29 @@ extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern s32 func_L01_00440848_00451430(s32);
 extern s32 func_L01_00440878_00451430(s32, s32);
-extern void func_L01_00465410(void *, void *, s32, s32);
-extern f32 func_L01_00443298(void *);
+extern void particle_spawn_falling_us(void *, void *, s32, s32);
+extern f32 ground_height_under(void *);
 extern void func_003886E8(void *, void *, f32);
-extern f32 func_L01_00436500(void *);
+extern f32 moby_anim_frame_number(void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern s32 func_L01_00443080(f32, f32, f32, f32 *, f32 *);
+extern s32 quadratic_solve(f32, f32, f32, f32 *, f32 *);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern f32 func_L01_00445758(void *, void *, s32, f32, f32, f32, f32);
+extern f32 angle_approach(void *, void *, s32, f32, f32, f32, f32);
 extern f32 func_00388A28(f32, f32);
-extern void func_L01_00443648(void *, void *, s32, f32, f32, f32, s32, s32, s32);
+extern void ball_damage_pushed(void *, void *, s32, f32, f32, f32, s32, s32, s32);
 extern f32 func_00388770(void *);
-extern s32 func_L01_003F9498(void *, s32, void *, f32);
+extern s32 coll_sphere_push(void *, s32, void *, f32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388730(void *, void *);
-extern s32 func_L01_004736B8(s32, f32, void *, void *);
+extern s32 spline_wall_push_xy(s32, f32, void *, void *);
 extern void func_00388BD0(void *, void *);
 extern void func_00388EB8(void *, void *, void *);
-extern void func_L01_00448F40(void *, void *);
-extern s32 func_L01_0044AF40(void *, f32);
+extern void angles_add(void *, void *);
+extern s32 anim_frame_reached_us(void *, f32);
 
-extern Contact_00454728 D_L01_001EAA80;
+extern CollResult coll_result_us;
 
-s32 func_L01_00451430(u8 *moby, MoveState_00454728 *state) {
+s32 moby_knockback_step(u8 *moby, KnockbackMotion *state) {
     vu0_v4 candidate, origin, offset, end;
     union {
         vu0_v4 rotated[3];
@@ -121,7 +123,7 @@ s32 func_L01_00451430(u8 *moby, MoveState_00454728 *state) {
                 s32 i, j;
                 *(vu0_q *)&end = *(vu0_q *)((vu0_v4 *)(moby + 0x10));
                 end.z = floor;
-                func_L01_00301508(&end, 3, 3.25f, 1.025f);
+                fx_ring_spawn_level(&end, 3, 3.25f, 1.025f);
                 for (i = 0; i < 3; i++) {
                     movement.physics.direction.x = ((vu0_v4 *)(moby + 0x10))->x + func_L01_004408C0_00451430(-0.3f, 0.3f);
                     movement.physics.direction.y = ((vu0_v4 *)(moby + 0x10))->y + func_L01_004408C0_00451430(-0.3f, 0.3f);
@@ -140,11 +142,11 @@ s32 func_L01_00451430(u8 *moby, MoveState_00454728 *state) {
                     movement.physics.adjustment.z = floor - func_L01_004408C0_00451430(0.0f, 0.2f);
                     type = func_L01_00440848_00451430(2);
                     life = func_L01_00440878_00451430(90, 120);
-                    func_L01_00465410(&movement.physics.adjustment, &movement.physics.direction, type, life);
+                    particle_spawn_falling_us(&movement.physics.adjustment, &movement.physics.direction, type, life);
                 }
             }
         }
-        floor = func_L01_00443298(((vu0_v4 *)(moby + 0x10)));
+        floor = ground_height_under(((vu0_v4 *)(moby + 0x10)));
     }
 
     if (state->contactAge != 0) {
@@ -166,12 +168,12 @@ s32 func_L01_00451430(u8 *moby, MoveState_00454728 *state) {
         case 0:
             distance = fabs_asm((&state->velocity)->z / state->acceleration);
             if (distance > 2.0f) {
-                f32 rate = 2.0f * (state->stopFrame - func_L01_00436500(moby)) / distance;
+                f32 rate = 2.0f * (state->stopFrame - moby_anim_frame_number(moby)) / distance;
                 if (rate > 0.0f) func_003BEBF8((f32 *)(moby + 0x48), rate, 0.349999994f);
             }
             break;
         case 1:
-            if (state->endFrame <= func_L01_00436500(moby)) {
+            if (state->endFrame <= moby_anim_frame_number(moby)) {
                 *(f32 *)(moby + 0x48) = 0.0f;
             } else if (state->endAnimation != 255 && (floor == 0.0f ||
                        floor < state->minimumHeight || ((vu0_v4 *)(moby + 0x10))->z - floor > 10.0f)) {
@@ -183,12 +185,12 @@ s32 func_L01_00451430(u8 *moby, MoveState_00454728 *state) {
                 f32 acceleration = state->fallAcceleration * -0.5f;
                 f32 time = 60.0f;
                 f32 rate;
-                if (func_L01_00443080(acceleration, (&state->velocity)->z - acceleration, ((vu0_v4 *)(moby + 0x10))->z - floor,
+                if (quadratic_solve(acceleration, (&state->velocity)->z - acceleration, ((vu0_v4 *)(moby + 0x10))->z - floor,
                                        &root0, &root1) > 0 && root0 > 0.0f && root0 < time) {
                     time = root0;
                 }
                 if (time < 0.0001f) time = 0.0001f;
-                rate = 2.0f * (state->endFrame - func_L01_00436500(moby)) / time;
+                rate = 2.0f * (state->endFrame - moby_anim_frame_number(moby)) / time;
                 if (rate > 2.0f) rate = 2.0f;
                 else if (rate < 0.0f) rate = 0.0f;
                 func_003BEBF8((f32 *)(moby + 0x48), rate, 0.349999994f);
@@ -206,7 +208,7 @@ s32 func_L01_00451430(u8 *moby, MoveState_00454728 *state) {
     }
     useHit = 0;
     snapped = 0;
-    func_L01_00445758(((f32 *)(moby + 0xF8)), &state->turnRate, 0, state->turnTarget, 0.0139626348f, 0.00349065871f, 3.14f);
+    angle_approach(((f32 *)(moby + 0xF8)), &state->turnRate, 0, state->turnTarget, 0.0139626348f, 0.00349065871f, 3.14f);
     vec_add_ba(((vu0_v4 *)(moby + 0x10)), ((vu0_v4 *)(moby + 0x10)), (&state->velocity));
     vec_add_ab(&candidate, &origin, (&state->velocity));
     {
@@ -215,7 +217,7 @@ s32 func_L01_00451430(u8 *moby, MoveState_00454728 *state) {
             if (ground > 0.0f && (*(u16 *)(moby + 0x34) & 0x20)) {
                 u8 *data = *(u8 **)(*(u8 **)(moby + 0x68) + 0x1C);
                 if (data != 0 && *(f32 *)(data + 0x10) <
-                    func_00388A28(D_L01_001EAA80.normal.z, func_003887A0(&D_L01_001EAA80.normal))) {
+                    func_00388A28(coll_result_us.normal.z, func_003887A0(&coll_result_us.normal))) {
                     ((vu0_v4 *)(moby + 0x10))->x = origin.x;
                     ((vu0_v4 *)(moby + 0x10))->y = origin.y;
                     if (((vu0_v4 *)(moby + 0x10))->z < floor) ((vu0_v4 *)(moby + 0x10))->z = floor;
@@ -237,28 +239,28 @@ s32 func_L01_00451430(u8 *moby, MoveState_00454728 *state) {
     }
     func_003886E8(&end, (&state->velocity), 3.0f);
     vec_add_ab(&end, &end, &candidate);
-    func_L01_00443648(moby, &end, 0x8000000, state->probeRange, 1.0f, 1.0f, 0, 1, 0);
+    ball_damage_pushed(moby, &end, 0x8000000, state->probeRange, 1.0f, 1.0f, 0, 1, 0);
     if (state->probeRange < func_00388770((&state->velocity)) && func_003CE740(&origin, &candidate, 0x24, moby, 0)) {
-        *(vu0_q *)&candidate = *(vu0_q *)&D_L01_001EAA80.hit;
+        *(vu0_q *)&candidate = *(vu0_q *)&coll_result_us.hit;
     }
-    if (!func_L01_003F9498(&candidate, 0x24, moby, state->probeRange)) {
+    if (!coll_sphere_push(&candidate, 0x24, moby, state->probeRange)) {
         s32 hit = func_003CE740(&candidate, ((vu0_v4 *)(moby + 0x10)), 0x24, moby, 0);
         useHit = 1;
         if (!hit) goto afterCollision;
     }
     result |= 4;
     if (useHit) {
-        *(vu0_q *)((vu0_v4 *)(moby + 0x10)) = *(vu0_q *)&D_L01_001EAA80.hit;
+        *(vu0_q *)((vu0_v4 *)(moby + 0x10)) = *(vu0_q *)&coll_result_us.hit;
     } else {
-        vec_sub_ba(((vu0_v4 *)(moby + 0x10)), &D_L01_001EAA80.corrected, &offset);
+        vec_sub_ba(((vu0_v4 *)(moby + 0x10)), &coll_result_us.corrected, &offset);
     }
 
     response = 1.0f;
-    func_00388830(&movement.physics.direction, &D_L01_001EAA80.normal, response);
+    func_00388830(&movement.physics.direction, &coll_result_us.normal, response);
     if (movement.physics.direction.z >= 0.707f) {
         f32 dot = func_00388730((&state->velocity), &movement.physics.direction);
         if (dot < 0.0f) {
-            if (D_L01_001EAA80.obstacle == 0 || D_L01_001EAA80.kind > 0) {
+            if (coll_result_us.obstacle == 0 || coll_result_us.kind > 0) {
                 *(vu0_q *)&movement.physics.rayStart = *(vu0_q *)((vu0_v4 *)(moby + 0x10));
                 *(vu0_q *)&rayEnd = *(vu0_q *)((vu0_v4 *)(moby + 0x10));
                 movement.physics.rayStart.z += 0.2f;
@@ -268,7 +270,7 @@ s32 func_L01_00451430(u8 *moby, MoveState_00454728 *state) {
             func_00388830(&movement.physics.adjustment, &movement.physics.direction, dot);
             vec_sub_ab((&state->velocity), (&state->velocity), &movement.physics.adjustment);
             if (state->mode == 2) {
-                if (D_L01_001EAA80.obstacle != 0 && D_L01_001EAA80.kind < 0) result |= state->flags & 1;
+                if (coll_result_us.obstacle != 0 && coll_result_us.kind < 0) result |= state->flags & 1;
                 finalSpeed = func_00388770((&state->velocity));
                 func_003BEBF8(&finalSpeed, 0.0f, state->fallAcceleration);
                 func_00388830((&state->velocity), (&state->velocity), finalSpeed);
@@ -285,7 +287,7 @@ s32 func_L01_00451430(u8 *moby, MoveState_00454728 *state) {
 
 afterCollision:
     if (state->collisionId != -1) {
-        func_L01_004736B8(state->collisionId, state->probeRange, ((vu0_v4 *)(moby + 0x10)), ((vu0_v4 *)(moby + 0x10)));
+        spline_wall_push_xy(state->collisionId, state->probeRange, ((vu0_v4 *)(moby + 0x10)), ((vu0_v4 *)(moby + 0x10)));
     }
     if (state->mode == 0 && (&state->velocity)->z < 0.0f) {
         state->mode = 1;
@@ -295,7 +297,7 @@ afterCollision:
             func_00388BD0(movement.rotated, &state->rotation);
             func_00388EB8((moby + 0xC0), (moby + 0xC0), movement.rotated);
         } else {
-            func_L01_00448F40(moby + 0xF0, &state->rotation);
+            angles_add(moby + 0xF0, &state->rotation);
             func_00388BD0((moby + 0xC0), moby + 0xF0);
         }
         qzero(&movement.physics.direction);
@@ -304,7 +306,7 @@ afterCollision:
         vec_sub_ba(&movement.physics.adjustment, &offset, &movement.physics.direction);
         vec_add_ba(((vu0_v4 *)(moby + 0x10)), ((vu0_v4 *)(moby + 0x10)), &movement.physics.adjustment);
     } else if ((!contact && state->finishFrame != 255 && moby[0x43] == state->startAnimation &&
-                func_L01_0044AF40(moby, (f32)state->finishFrame))) {
+                anim_frame_reached_us(moby, (f32)state->finishFrame))) {
         result |= (state->flags & 1) ? 3 : 2;
     } else if (((moby[0x60] & 2) && moby[0x43] != state->endAnimation)) {
         result |= (state->flags & 1) ? 3 : 2;

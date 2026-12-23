@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006025F0, which splits a text box's string into lines at the 0x01 bytes
  * and keeps the widest line's width. NTSC-U has no func_0038E150 calls around the split (PAL sets 1, then
@@ -7,9 +9,9 @@
 
 /* localdecomp:start func_L39_005FFF20 */
 __asm__(".extern D_L39_002412A0, 16");
-extern s32 *D_L39_002412A0;
+extern s32 *mp_local_player_count_us;
 __asm__(".extern D_L39_002412D0, 16");
-extern f32 D_L39_002412D0[] __attribute__((section(".sdata")));
+extern f32 mp_split_text_width_table_us[] __attribute__((section(".sdata")));
 
 typedef struct {
     u8 *l[30];
@@ -33,9 +35,9 @@ typedef struct {
 
 void func_L39_005FFF20(S_005FFF20 *self, s32 mode, f32 x, f32 y, s32 a4) {
     extern void *func_0011D534(void *, s32, s32);
-    extern s32 func_L01_00410120(u8 *, s32);
-    extern s32 func_L01_004100D8(u8 *, s32);
-    extern s32 func_L01_0047D218(u8 *, s32, f32);
+    extern s32 text_width_font1(u8 *, s32);
+    extern s32 font_string_width_unscaled(u8 *, s32);
+    extern s32 cheats_menu_pre_draw(u8 *, s32, f32);
     u8 buf[256];
     s32 w = 1;
     s32 idx = 0;
@@ -65,15 +67,15 @@ void func_L39_005FFF20(S_005FFF20 *self, s32 mode, f32 x, f32 y, s32 a4) {
             if (self->mode != 1) {
                 if (self->mode < 2) {
                     if (self->mode == 0) {
-                        w = func_L01_00410120(buf, -1);
+                        w = text_width_font1(buf, -1);
                     }
                 }
             } else {
-                k = *D_L39_002412A0;
+                k = *mp_local_player_count_us;
                 if (k >= 2) {
-                    w = func_L01_0047D218(buf, -1, D_L39_002412D0[k - 1] / D_L39_002412D0[0]);
+                    w = cheats_menu_pre_draw(buf, -1, mp_split_text_width_table_us[k - 1] / mp_split_text_width_table_us[0]);
                 } else {
-                    w = func_L01_004100D8(buf, -1);
+                    w = font_string_width_unscaled(buf, -1);
                 }
             }
             idx = 0;
@@ -86,14 +88,14 @@ void func_L39_005FFF20(S_005FFF20 *self, s32 mode, f32 x, f32 y, s32 a4) {
     if (nobreak != 0) {
         switch (self->mode) {
         case 0:
-            self->maxw = func_L01_00410120(buf, -1);
+            self->maxw = text_width_font1(buf, -1);
             break;
         case 1:
-            k = *D_L39_002412A0;
+            k = *mp_local_player_count_us;
             if (k >= 2) {
-                self->maxw = func_L01_0047D218(buf, -1, D_L39_002412D0[k - 1] / D_L39_002412D0[0]);
+                self->maxw = cheats_menu_pre_draw(buf, -1, mp_split_text_width_table_us[k - 1] / mp_split_text_width_table_us[0]);
             } else {
-                self->maxw = func_L01_004100D8(buf, -1);
+                self->maxw = font_string_width_unscaled(buf, -1);
             }
             break;
         case 2:
@@ -102,14 +104,14 @@ void func_L39_005FFF20(S_005FFF20 *self, s32 mode, f32 x, f32 y, s32 a4) {
     } else {
         switch (self->mode) {
         case 0:
-            w = func_L01_00410120(buf, -1);
+            w = text_width_font1(buf, -1);
             break;
         case 1:
-            k = *D_L39_002412A0;
+            k = *mp_local_player_count_us;
             if (k >= 2) {
-                w = func_L01_0047D218(buf, -1, D_L39_002412D0[k - 1] / D_L39_002412D0[0]);
+                w = cheats_menu_pre_draw(buf, -1, mp_split_text_width_table_us[k - 1] / mp_split_text_width_table_us[0]);
             } else {
-                w = func_L01_004100D8(buf, -1);
+                w = font_string_width_unscaled(buf, -1);
             }
             break;
         case 2:

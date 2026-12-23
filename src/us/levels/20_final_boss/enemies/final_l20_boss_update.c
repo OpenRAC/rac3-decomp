@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003AF880 (src/levels/20_final_boss/L20_003AF880.c) */
 typedef int u128_t __attribute__((mode(TI)));
@@ -21,8 +23,8 @@ static __inline__ void vec_add_bt(void *d, void *a, void *b) {
     __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(qa));
 }
 
-extern GBig D_001A4BE0;
-extern GBig D_001CCFD0;
+extern GBig hero_us;
+extern GBig sound_stream_state_us;
 __asm__(".extern D_001A4BE0, 16");
 __asm__(".extern D_001CCFD0, 16");
 extern Mo *D_L20_001E029C_003AE0E8;
@@ -67,31 +69,31 @@ extern s32 func_L01_0032FE90_003AE0E8(void *, s32, s32, s32, s32, s32, s32, s32,
 extern void func_L01_00356108(void *);
 extern void func_L01_003AFB80(void *);
 extern void func_L01_003B6CE8(void *);
-extern void func_L01_00402498(void *, void *);
-extern f32 func_L01_00436500(void *);
-extern f32 func_L01_00440918(f32, f32);
-extern void func_L01_00440A88(f32 *, f32, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern f32 func_L01_00444740(f32 *, f32 *, f32 *, f32, f32);
-extern s32 func_L01_0044AF40(void *, f32);
-extern s32 func_L01_00451078(void *, void *);
-extern s32 func_L01_00452EC8(void *);
-extern s32 func_L01_00452EF0(void *);
-extern s32 func_L01_00452F60(void *);
-extern s32 func_L01_00458A08(void *, f32);
-extern u8 *func_L01_00466F98(void *, f32, void *, s32, s32, s32, s32, f32, f32, f32, f32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern void func_L01_004A6DF8(void *, s32);
-extern s32 func_L01_004B6C68(void);
-extern s32 func_L03_004307B8(void *, void *, void *, s32, s32, s32, s32, f32, f32);
-extern void func_L07_003E1EA0(void *, void *, void *, s32, s32, s32, f32, f32, f32);
-extern s32 func_L20_003B0688();
-extern void func_L20_003B0CE0(s32);
-extern void func_L20_003B0D20(u8 *);
-extern void func_L20_003B0E48(void *, s32, s32, s32);
-extern void func_L20_004002F8(void *);
+extern void draw_callback2_add(void *, void *);
+extern f32 moby_anim_frame_number(void *);
+extern f32 rand_range_signed(f32, f32);
+extern void vec_random_direction_length(f32 *, f32, f32);
+extern void moby_set_state(void *, s32, s32);
+extern f32 ballistic_launch_vz(f32 *, f32 *, f32 *, f32, f32);
+extern s32 anim_frame_reached_us(void *, f32);
+extern s32 enemy_knockback_update(void *, void *);
+extern s32 moby_state_entered(void *);
+extern s32 moby_substate_entered(void *);
+extern s32 moby_is_triggered(void *);
+extern s32 walker_turn_towards(void *, f32);
+extern u8 *particle_spawn_ember_us(void *, f32, void *, s32, s32, s32, s32, f32, f32, f32, f32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern void moby_sounds_stop(void *, s32);
+extern s32 game_mode_in_cutscene(void);
+extern s32 coll_line_damage(void *, void *, void *, s32, s32, s32, s32, f32, f32);
+extern void glow_shot_spawn(void *, void *, void *, s32, s32, s32, f32, f32, f32);
+extern s32 final_boss_upkeep();
+extern void final_boss_killed(s32);
+extern void final_boss_tick(u8 *);
+extern void final_boss_anim_blend(void *, s32, s32, s32);
+extern void final_boss_explosion_spawn_us(void *);
 
-extern Chan D_001A30B0;
+extern Chan sound_slots_base_us;
 __asm__(".extern D_001A30B0, 16");
 extern s32 D_L20_001DFD40_003AE0E8;
 extern s32 D_L20_001E9BD8_003AE0E8[];
@@ -101,18 +103,18 @@ extern f32 D_L20_001DE340;
 __asm__(".extern D_L20_001DE338, 4");
 __asm__(".extern D_L20_001DE33C, 4");
 __asm__(".extern D_L20_001DE340, 4");
-extern void func_L20_003B0EC8(void);
-extern void func_L20_003B1190(void);
-extern void func_L20_003F0138(void *, void *, void *, void *);
-extern void func_L20_003F0748(void *, void *, void *, s32, f32, f32);
-extern void func_L20_003F21E8(void *, f32, f32);
+extern void final_boss_beam_draw(void);
+extern void final_boss_glow_draw(void);
+extern void homing_missile_spawn(void *, void *, void *, void *);
+extern void energy_orb_spawn(void *, void *, void *, s32, f32, f32);
+extern void moby_1d91_spawn(void *, f32, f32);
 
 
 
 #define SND(h) ((Chan *)((u8 *)&D_001A30B0 + (h) * 0x80))
 
 
-void func_L20_003AE0E8(Mo *m) {
+void final_l20_boss_update(Mo *m) {
     Pv *pv = m->p[0x68 / 4];
     s32 flag;
     V4 v90, vA0;
@@ -125,13 +127,13 @@ void func_L20_003AE0E8(Mo *m) {
     s32 n;
     u8 *pp;
 
-    if (func_L20_003B0688() != 0) {
+    if (final_boss_upkeep() != 0) {
         func_003BD360(m);
         return;
     }
     flag = 0;
-    if (D_001A4BE0.i[0x19E0 / 4] != 0) {
-        f32 *p = (f32 *)func_0037E0B8((void *)D_001A4BE0.i[0x19E0 / 4]);
+    if (hero_us.i[0x19E0 / 4] != 0) {
+        f32 *p = (f32 *)func_0037E0B8((void *)hero_us.i[0x19E0 / 4]);
         if (p != 0) {
             f32 f = *p;
             if (pv->f[0x394 / 4] != f) {
@@ -144,21 +146,21 @@ void func_L20_003AE0E8(Mo *m) {
     } else {
         pv->f[0x394 / 4] = 0.0f;
     }
-    if ((flag != 0) || ((D_001A4BE0.i[0x2808 / 4] != 0) && (D_001A4BE0.i[0x19E0 / 4] == 0))) {
+    if ((flag != 0) || ((hero_us.i[0x2808 / 4] != 0) && (hero_us.i[0x19E0 / 4] == 0))) {
         if ((func_0037E1D8(10) == 0) && (m->b[0x95] == 2)) {
             func_L01_003B6CE8(m);
         }
     }
     switch (m->b[0x95]) {
     case 5:
-        if (func_L01_004B6C68() == 0) {
+        if (game_mode_in_cutscene() == 0) {
             func_0039BEC0(9, 1, 0, 0, 0);
         }
         break;
     case 4:
-        if (func_L01_00452F60(m) != 0) {
+        if (moby_is_triggered(m) != 0) {
             Mo *c;
-            func_L20_003B0E48(m, 2, 0, 0);
+            final_boss_anim_blend(m, 2, 0, 0);
             c = m->mp[0x24 / 4];
             m->uh[0x34 / 2] &= 0xFFBE;
             m->uh[0x34 / 2] |= c->uh[0x44 / 2] & 0x1000;
@@ -169,18 +171,18 @@ void func_L20_003AE0E8(Mo *m) {
             pv->mp[0x2E0 / 4]->uh[0x34 / 2] &= 0xFFBE;
             pv->mp[0x2E0 / 4]->uh[0x34 / 2] |= pv->mp[0x2E0 / 4]->mp[0x24 / 4]->uh[0x44 / 2] & 0x1000;
             pv->mp[0x2E0 / 4]->i[0x98 / 4] = pv->mp[0x2E0 / 4]->mp[0x24 / 4]->i[0x10 / 4];
-            func_L01_00441FB8(m, 3, 2);
+            moby_set_state(m, 3, 2);
         }
         break;
     case 0:
-        func_L01_00458A08(m, func_00388A28(D_001A4BE0.f[0x80 / 4] - m->f[0x10 / 4], D_001A4BE0.f[0x84 / 4] - m->f[0x14 / 4]));
-        if (func_L01_00452EF0(m) != 0) {
+        walker_turn_towards(m, func_00388A28(hero_us.f[0x80 / 4] - m->f[0x10 / 4], hero_us.f[0x84 / 4] - m->f[0x14 / 4]));
+        if (moby_substate_entered(m) != 0) {
             pv->h[0x2D6 / 2] = func_0037E208(0, 30);
         }
         if ((pv->h[0x234 / 2] == 1) && (func_003883C8(pv->b + 0x2D6) != 0)) {
-            func_L01_00441FB8(m, 4, 2);
+            moby_set_state(m, 4, 2);
         } else if ((pv->i[0x2D8 / 4] != 0) && (func_003883C8(pv->b + 0x2D6) != 0)) {
-            func_L01_00441FB8(m, 2, 1);
+            moby_set_state(m, 2, 1);
             pv->i[0x2D8 / 4] = 0;
             if (pv->i[0x2D0 / 4] < 0x12C) {
                 pv->i[0x2D0 / 4] = func_0037E208(0x1E0, 0x258);
@@ -189,44 +191,44 @@ void func_L20_003AE0E8(Mo *m) {
         break;
     case 1:
         if (pv->h[0x234 / 2] == 1) {
-            func_L01_00441FB8(m, 4, 2);
+            moby_set_state(m, 4, 2);
         } else if (pv->i[0x2D0 / 4] == 0) {
-            func_L01_00441FB8(m, 1, 0);
+            moby_set_state(m, 1, 0);
         }
         break;
     case 2:
-        if (func_L01_00452EF0(m) != 0) {
+        if (moby_substate_entered(m) != 0) {
             func_0039DAE0((pv->i[0x364 / 4] & 0x3FFF) + 0x7D0, 0);
             pv->i[0x398 / 4] = func_0037E208(0xB4, 0x168);
         }
-        if (D_001CCFD0.i[0x6C / 4] == 0) {
-            if ((D_001CCFD0.i[0x24 / 4] == -1) && (D_001CCFD0.i[0x94 / 4] == 0) && (pv->i[0x390 / 4] == 0) &&
-                (D_001A4BE0.i[0x2850 / 4] > 0) && (func_00388398(pv->b + 0x398) != 0)) {
+        if (sound_stream_state_us.i[0x6C / 4] == 0) {
+            if ((sound_stream_state_us.i[0x24 / 4] == -1) && (sound_stream_state_us.i[0x94 / 4] == 0) && (pv->i[0x390 / 4] == 0) &&
+                (hero_us.i[0x2850 / 4] > 0) && (func_00388398(pv->b + 0x398) != 0)) {
                 func_L01_00356108(m);
             }
-            if ((D_001CCFD0.i[0x6C / 4] == 0) && (D_001CCFD0.i[0x24 / 4] == -1) && (D_001CCFD0.i[0x94 / 4] == 0) &&
-                (pv->i[0x390 / 4] == 0) && (D_001A4BE0.i[0x2850 / 4] < 0)) {
+            if ((sound_stream_state_us.i[0x6C / 4] == 0) && (sound_stream_state_us.i[0x24 / 4] == -1) && (sound_stream_state_us.i[0x94 / 4] == 0) &&
+                (pv->i[0x390 / 4] == 0) && (hero_us.i[0x2850 / 4] < 0)) {
                 func_L01_003AFB80(m);
             }
         }
-        if ((D_001CCFD0.h[0x76 / 2] == 0) && (D_001CCFD0.h[0x9E / 2] == 3) && (D_001CCFD0.h[0x98 / 2] < 7000)) {
+        if ((sound_stream_state_us.h[0x76 / 2] == 0) && (sound_stream_state_us.h[0x9E / 2] == 3) && (sound_stream_state_us.h[0x98 / 2] < 7000)) {
             func_0039C710();
             pv->i[0x390 / 4] = 0;
         }
-        if (D_001A4BE0.i[0x19E0 / 4] != 0) {
-            func_L01_00458A08(m, func_00388A28(D_001A4BE0.f[0x80 / 4] - m->f[0x10 / 4], D_001A4BE0.f[0x84 / 4] - m->f[0x14 / 4]));
+        if (hero_us.i[0x19E0 / 4] != 0) {
+            walker_turn_towards(m, func_00388A28(hero_us.f[0x80 / 4] - m->f[0x10 / 4], hero_us.f[0x84 / 4] - m->f[0x14 / 4]));
         } else {
             Mo *t = &D_L20_001E029C_003AE0E8[pv->i[0x2DC / 4]];
-            func_L01_00458A08(m, func_00388A28(t->f[0x10 / 4] - m->f[0x10 / 4], t->f[0x14 / 4] - m->f[0x14 / 4]));
+            walker_turn_towards(m, func_00388A28(t->f[0x10 / 4] - m->f[0x10 / 4], t->f[0x14 / 4] - m->f[0x14 / 4]));
         }
         if (pv->h[0x234 / 2] != 1) {
-            func_L01_00452EF0(m);
+            moby_substate_entered(m);
         }
         break;
     case 3: {
-        s32 r = func_L01_00451078(m, pv->b + 0x160);
-        if ((func_L01_00452EF0(m) != 0) && (pv->f[0x30 / 4] <= 0.0f)) {
-            func_L20_003B0E48(m, 0x11, 0, 0x14);
+        s32 r = enemy_knockback_update(m, pv->b + 0x160);
+        if ((moby_substate_entered(m) != 0) && (pv->f[0x30 / 4] <= 0.0f)) {
+            final_boss_anim_blend(m, 0x11, 0, 0x14);
             m->f[0x48 / 4] = 0.65f;
             func_003BDA38(m, 0, &v90);
             func_003BDA38(pv->mp[0x2E0 / 4], 1, &vA0);
@@ -256,25 +258,25 @@ void func_L20_003AE0E8(Mo *m) {
                                   0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             }
             if (*(u16 *)((u8 *)m + 0x96) >= 0xDD) {
-                func_L20_003B0CE0((s32)m);
+                final_boss_killed((s32)m);
                 m->i[0x98 / 4] = 0;
                 m->uh[0x34 / 2] = (m->uh[0x34 / 2] | 0x41) & 0xEFFF;
-                func_L01_004A6DF8(m, 1);
+                moby_sounds_stop(m, 1);
                 pv->mp[0x2E4 / 4]->uh[0x34 / 2] |= 0x41;
                 pv->mp[0x2E4 / 4]->uh[0x34 / 2] &= 0xEFFF;
                 pv->mp[0x2E4 / 4]->i[0x98 / 4] = 0;
-                func_L01_004A6DF8(pv->mp[0x2E4 / 4], 1);
+                moby_sounds_stop(pv->mp[0x2E4 / 4], 1);
                 pv->mp[0x2E0 / 4]->uh[0x34 / 2] |= 0x41;
                 pv->mp[0x2E0 / 4]->uh[0x34 / 2] &= 0xEFFF;
                 pv->mp[0x2E0 / 4]->i[0x98 / 4] = 0;
-                func_L01_004A6DF8(pv->mp[0x2E0 / 4], 1);
-                func_L01_00441FB8(m, 0x12, 5);
+                moby_sounds_stop(pv->mp[0x2E0 / 4], 1);
+                moby_set_state(m, 0x12, 5);
                 func_0038E2E8(D_L20_001E9980_003AE0E8, 0x16);
                 func_0038E440(D_L20_001E9980_003AE0E8);
             } else {
                 s32 hit;
                 f32 s;
-                D_001A4BE0.h[0x1DC / 2] = 4;
+                hero_us.h[0x1DC / 2] = 4;
                 u.b = D_L20_002C5280_003AE0E8;
                 hit = 0;
                 u.b.f20[1] = func_0037E250(2.0f, 5.0f);
@@ -316,7 +318,7 @@ void func_L20_003AE0E8(Mo *m) {
                     func_00388830(&vA0, &vA0, 1.0f);
                     v150 = u.b.dir;
                     func_003BEB58(&u.b.dir, &vA0, &v150, func_0037E250(0.1f, 0.5f));
-                    func_L20_004002F8(&u.b);
+                    final_boss_explosion_spawn_us(&u.b);
                     if (func_0037E1D8(3) == 0) {
                         func_0039FE80(func_0037E208(5, 9), 0, m);
                     }
@@ -324,9 +326,9 @@ void func_L20_003AE0E8(Mo *m) {
             }
         } else if ((r & 2) && (pv->f[0x30 / 4] > 0.0f)) {
             if (pv->h[0x234 / 2] == 1) {
-                func_L01_00441FB8(m, 4, 2);
+                moby_set_state(m, 4, 2);
             } else {
-                func_L01_00441FB8(m, 2, 1);
+                moby_set_state(m, 2, 1);
                 pv->i[0x2D0 / 4] = func_0037E208(0x244, 0x258);
             }
         }
@@ -343,19 +345,19 @@ void func_L20_003AE0E8(Mo *m) {
         vec_add_ab(&u.s.d0, &u.s.e0, &u.s.c0);
         if (func_0037E1D8(2) != 0) {
             e = (u8 *)&u.s.d0;
-            n = (s32)func_L01_00440918(1.0f, -1.0f);
-            e = func_L01_00466F98(e, k * 6.0f, D_L20_001D66B0_003AE0E8, 0xF, 6, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
+            n = (s32)rand_range_signed(1.0f, -1.0f);
+            e = particle_spawn_ember_us(e, k * 6.0f, D_L20_001D66B0_003AE0E8, 0xF, 6, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
             if (e != 0) {
                 e[2] = D_L20_002203C8_003AE0E8[0][1];
             }
         }
-        u.s.f0.f[0] = u.s.d0.f[0] + func_L01_00440918(0.0f, 0.04f);
-        u.s.f0.f[1] = u.s.d0.f[1] + func_L01_00440918(0.0f, 0.04f);
-        u.s.f0.f[2] = u.s.d0.f[2] + func_L01_00440918(0.0f, 0.04f);
+        u.s.f0.f[0] = u.s.d0.f[0] + rand_range_signed(0.0f, 0.04f);
+        u.s.f0.f[1] = u.s.d0.f[1] + rand_range_signed(0.0f, 0.04f);
+        u.s.f0.f[2] = u.s.d0.f[2] + rand_range_signed(0.0f, 0.04f);
         if (func_0037E1D8(2) != 0) {
             e = (u8 *)&u.s.f0;
-            n = (s32)func_L01_00440918(1.0f, -1.0f);
-            e = func_L01_00466F98(e, k * 2.4f, D_L20_001D66B0_003AE0E8, 0xF, 0x7F, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
+            n = (s32)rand_range_signed(1.0f, -1.0f);
+            e = particle_spawn_ember_us(e, k * 2.4f, D_L20_001D66B0_003AE0E8, 0xF, 0x7F, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
             if (e != 0) {
                 e[3] = func_0037E1D8(2) ? 0x48 : 0x44;
                 e[2] = D_L20_002203C8_003AE0E8[0][0];
@@ -366,13 +368,13 @@ void func_L20_003AE0E8(Mo *m) {
             vec_add_ab(&v110[0], &u.s.x100, &u.s.d0);
             vec_sub_ab(&u.s.x100, &u.s.d0, &v110[0]);
             func_00388830(&u.s.x100, &u.s.x100, 0.20000001788139343f);
-            pp = func_L01_0046DCB8(&v110[0], &u.s.x100, 0x1E, 0, (s32)func_L01_00440918(2.0f, 5.0f), 0x7F, 0x7F,
+            pp = particle_spawn_sprite(&v110[0], &u.s.x100, 0x1E, 0, (s32)rand_range_signed(2.0f, 5.0f), 0x7F, 0x7F,
                                   func_0037E250(0.8f, 1.25f) * 210000.0f, 2100.0f, 0.004055555909872055f, 6);
             if (pp != 0) {
                 pp[3] = 0x44;
                 pp[2] = D_L20_00220258_003AE0E8.p[0xD4 / 4][0];
             }
-            pp = func_L01_0046DCB8(&v110[0], &u.s.x100, 0x1E, 0, (s32)func_L01_00440918(2.0f, 5.0f), 0x30, 0x30,
+            pp = particle_spawn_sprite(&v110[0], &u.s.x100, 0x1E, 0, (s32)rand_range_signed(2.0f, 5.0f), 0x30, 0x30,
                                   func_0037E250(0.8f, 1.25f) * 210000.0f * 3.0f, 4200.0f, 0.004055555909872055f, 0);
             if (pp != 0) {
                 pp[3] = 0x44;
@@ -383,59 +385,59 @@ void func_L20_003AE0E8(Mo *m) {
     }
     case 3:
         if (m->b[0x60] & 2) {
-            func_L01_00441FB8(m, 6, -1);
-            func_L20_003B0E48(m, 0xC, 0, 0x8);
+            moby_set_state(m, 6, -1);
+            final_boss_anim_blend(m, 0xC, 0, 0x8);
         }
         break;
     case 6: {
-        f32 d = func_L01_00436500(m);
+        f32 d = moby_anim_frame_number(m);
         if ((13.0f < d) && (d < 28.0f)) {
             f32 a;
             Mo *t;
             func_0039FE80(2, 0, m);
             func_003BDA38(pv->mp[0x2E0 / 4], 1, &v90);
             a = m->f[0xF8 / 4];
-            a = func_00389380(a, func_L01_00440918(15.0f, 65.0f) * 0.0174532924f);
+            a = func_00389380(a, rand_range_signed(15.0f, 65.0f) * 0.0174532924f);
             vA0.f[0] = func_00388960(a);
             vA0.f[1] = func_00388978(a);
             vA0.i[2] = 0;
-            vA0.f[2] = func_L01_00440918(vA0.f[2], 45.0f) * 0.0174532924f;
+            vA0.f[2] = rand_range_signed(vA0.f[2], 45.0f) * 0.0174532924f;
             func_00388830(&vA0, &vA0, 0.8333333730697632f);
-            if (D_001A4BE0.i[0x19E0 / 4] != 0) {
-                t = *(Mo **)&D_001A4BE0.i[0x25C0 / 4];
+            if (hero_us.i[0x19E0 / 4] != 0) {
+                t = *(Mo **)&hero_us.i[0x25C0 / 4];
             } else if (func_0037E1D8(2) != 0) {
-                t = *(Mo **)&D_001A4BE0.i[0x25C0 / 4];
+                t = *(Mo **)&hero_us.i[0x25C0 / 4];
             } else {
                 t = &D_L20_001E029C_003AE0E8[pv->i[0x2DC / 4]];
             }
-            func_L20_003F0138(pv->mp[0x2E0 / 4], &v90, &vA0, t);
+            homing_missile_spawn(pv->mp[0x2E0 / 4], &v90, &vA0, t);
         }
         if (m->b[0x60] & 2) {
-            func_L20_003B0E48(m, 7, 0, 0x12);
-            func_L01_00441FB8(m, 7, -1);
+            final_boss_anim_blend(m, 7, 0, 0x12);
+            moby_set_state(m, 7, -1);
         }
         break;
     }
     case 7:
         if (m->b[0x60] & 2) {
-            func_L20_003B0E48(m, 8, 0, 2);
-            func_L01_00441FB8(m, 8, -1);
+            final_boss_anim_blend(m, 8, 0, 2);
+            moby_set_state(m, 8, -1);
         }
         break;
     case 8:
         if (m->b[0x60] & 2) {
-            func_L20_003B0E48(m, 9, 0, 0x5);
-            func_L01_00441FB8(m, 9, -1);
+            final_boss_anim_blend(m, 9, 0, 0x5);
+            moby_set_state(m, 9, -1);
         }
-        if ((func_L01_0044AF40(m, 0.5f) != 0) || (func_L01_0044AF40(m, 15.0f) != 0)) {
+        if ((anim_frame_reached_us(m, 0.5f) != 0) || (anim_frame_reached_us(m, 15.0f) != 0)) {
             f32 sp, r;
             func_0039FE80(0, 0, m);
-            func_L01_00440A88(v90.f, 0.0f, 1.0f);
+            vec_random_direction_length(v90.f, 0.0f, 1.0f);
             func_003BDA38(pv->mp[0x2E4 / 4], 0, &vA0);
             func_003886E8(&u.s.b0, &v90, 3.0f);
             u.s.b0.f[2] = 0.0f;
-            u.s.c0.q = *(u128_t *)&D_001A4BE0.f[0xD0 / 4];
-            if (D_001A4BE0.i[0x19E0 / 4] == 0) {
+            u.s.c0.q = *(u128_t *)&hero_us.f[0xD0 / 4];
+            if (hero_us.i[0x19E0 / 4] == 0) {
                 u.s.c0.q = *(u128_t *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->i[0x2DC / 4] << 8) + 0x10);
             }
             vec_add_ba(&u.s.b0, &u.s.b0, &u.s.c0);
@@ -444,31 +446,31 @@ void func_L20_003AE0E8(Mo *m) {
             vec_sub_ab(&u.s.d0, &u.s.b0, &vA0);
             u.s.d0.f[2] = 0.0f;
             func_00388830(&u.s.d0, &u.s.d0, sp);
-            u.s.d0.f[2] = func_L01_00444740(vA0.f, u.s.b0.f, 0, D_L20_001DE338 * 0.01666666753590107f, -r);
+            u.s.d0.f[2] = ballistic_launch_vz(vA0.f, u.s.b0.f, 0, D_L20_001DE338 * 0.01666666753590107f, -r);
             func_L01_0032FE90_003AE0E8(&vA0, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 1.0f, 0.0f, 0.0f, 2.0f,
                               0, 1, 0, 1, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_L20_003F0748(pv->mp[0x2E4 / 4], &vA0, &u.s.d0, 0, r, 150.0f);
+            energy_orb_spawn(pv->mp[0x2E4 / 4], &vA0, &u.s.d0, 0, r, 150.0f);
         }
         break;
     case 11:
         if (m->b[0x60] & 2) {
-            func_L20_003B0E48(m, 0xC, 0, 0xa);
-            func_L01_00441FB8(m, 6, -1);
+            final_boss_anim_blend(m, 0xC, 0, 0xa);
+            moby_set_state(m, 6, -1);
         }
         if ((D_L20_001DFD40_003AE0E8 & 5) == (((s32)m >> 8) & 5)) {
             Mo *h;
             func_0039FE80(0, 0, m);
-            func_L01_00440A88(v90.f, 0.0f, 1.0f);
+            vec_random_direction_length(v90.f, 0.0f, 1.0f);
             func_003BDA38(pv->mp[0x2E4 / 4], 1, &vA0);
-            u.s.c0.q = *(u128_t *)&D_001A4BE0.f[0xD0 / 4];
-            if (D_001A4BE0.i[0x19E0 / 4] == 0) {
+            u.s.c0.q = *(u128_t *)&hero_us.f[0xD0 / 4];
+            if (hero_us.i[0x19E0 / 4] == 0) {
                 u.s.c0.q = *(u128_t *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->i[0x2DC / 4] << 8) + 0x10);
             }
             func_003886E8(&u.s.b0, &v90, 3.0f);
             u.s.b0.f[2] = 0.0f;
             u.s.b0 = u.s.c0;
-            h = *(Mo **)&D_001A4BE0.i[0x19E0 / 4];
+            h = *(Mo **)&hero_us.i[0x19E0 / 4];
             if ((h != 0) && (h->h[0xAA / 2] == 0x107E)) {
                 func_00388830(&u.s.d0, (u8 *)h->p[0x68 / 4] + 0x290, func_0037E250(4.0f, 10.0f));
                 vec_add_ab(&u.s.b0, &u.s.d0, &u.s.b0);
@@ -478,23 +480,23 @@ void func_L20_003AE0E8(Mo *m) {
             func_L01_0032FE90_003AE0E8(&vA0, 0, 0, 0, 0, 5, 0, 0, 2.0f, 0.0f, 0.0f, 2.0f,
                               0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_L07_003E1EA0(m, &vA0, &u.s.d0, 1, 0xF0, 0, 45.0f, 3.0f, 0.0f);
+            glow_shot_spawn(m, &vA0, &u.s.d0, 1, 0xF0, 0, 45.0f, 3.0f, 0.0f);
         }
         break;
     case 10:
         if (m->b[0x60] & 2) {
-            func_L20_003B0E48(m, 9, 0, 0x5);
-            func_L01_00441FB8(m, 0xB, -1);
+            final_boss_anim_blend(m, 9, 0, 0x5);
+            moby_set_state(m, 0xB, -1);
         }
         if ((D_L20_001DFD40_003AE0E8 & 5) == (((s32)m >> 8) & 5)) {
             Mo *h;
             func_0039FE80(0, 0, m);
-            func_L01_00440A88(v90.f, 0.0f, 1.0f);
+            vec_random_direction_length(v90.f, 0.0f, 1.0f);
             func_003BDA38(pv->mp[0x2E4 / 4], 0, &vA0);
             func_003886E8(&u.s.b0, &v90, 3.0f);
             u.s.b0.f[2] = 0.0f;
-            u.s.c0.q = *(u128_t *)&D_001A4BE0.f[0xD0 / 4];
-            h = *(Mo **)&D_001A4BE0.i[0x19E0 / 4];
+            u.s.c0.q = *(u128_t *)&hero_us.f[0xD0 / 4];
+            h = *(Mo **)&hero_us.i[0x19E0 / 4];
             if (h == 0) {
                 u.s.c0.q = *(u128_t *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->i[0x2DC / 4] << 8) + 0x10);
             }
@@ -508,21 +510,21 @@ void func_L20_003AE0E8(Mo *m) {
             func_L01_0032FE90_003AE0E8(&vA0, 0, 0, 0, 0, 5, 0, 0, 2.0f, 0.0f, 0.0f, 2.0f,
                               0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_L07_003E1EA0(pv->mp[0x2E4 / 4], &vA0, &u.s.d0, 1, 0xB4, 0, 45.0f, 3.0f, 0.0f);
+            glow_shot_spawn(pv->mp[0x2E4 / 4], &vA0, &u.s.d0, 1, 0xB4, 0, 45.0f, 3.0f, 0.0f);
         }
         break;
     case 9:
         if (m->b[0x60] & 2) {
-            func_L20_003B0E48(m, 0xA, 0, 0x8);
-            func_L01_00441FB8(m, 0xC, -1);
+            final_boss_anim_blend(m, 0xA, 0, 0x8);
+            moby_set_state(m, 0xC, -1);
         }
-        if ((func_L01_0044AF40(m, 4.0f) != 0) || (func_L01_0044AF40(m, 18.0f) != 0)) {
+        if ((anim_frame_reached_us(m, 4.0f) != 0) || (anim_frame_reached_us(m, 18.0f) != 0)) {
             f32 sp, r;
             func_0039FE80(0, 0, m);
-            func_L01_00440A88(v90.f, 0.0f, 1.0f);
+            vec_random_direction_length(v90.f, 0.0f, 1.0f);
             func_003BDA38(pv->mp[0x2E4 / 4], 1, &vA0);
-            u.s.c0.q = *(u128_t *)&D_001A4BE0.f[0xD0 / 4];
-            if (D_001A4BE0.i[0x19E0 / 4] == 0) {
+            u.s.c0.q = *(u128_t *)&hero_us.f[0xD0 / 4];
+            if (hero_us.i[0x19E0 / 4] == 0) {
                 u.s.c0.q = *(u128_t *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->i[0x2DC / 4] << 8) + 0x10);
             }
             func_003886E8(&u.s.b0, &v90, 3.0f);
@@ -533,38 +535,38 @@ void func_L20_003AE0E8(Mo *m) {
             vec_sub_ab(&u.s.d0, &u.s.b0, &vA0);
             u.s.d0.f[2] = 0.0f;
             func_00388830(&u.s.d0, &u.s.d0, sp);
-            u.s.d0.f[2] = func_L01_00444740(vA0.f, u.s.b0.f, 0, D_L20_001DE338 * 0.01666666753590107f, -r);
+            u.s.d0.f[2] = ballistic_launch_vz(vA0.f, u.s.b0.f, 0, D_L20_001DE338 * 0.01666666753590107f, -r);
             func_L01_0032FE90_003AE0E8(&vA0, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 1.0f, 0.0f, 0.0f, 2.0f,
                               0, 1, 0, 1, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_L20_003F0748(pv->mp[0x2E4 / 4], &vA0, &u.s.d0, 0, r, 150.0f);
+            energy_orb_spawn(pv->mp[0x2E4 / 4], &vA0, &u.s.d0, 0, r, 150.0f);
         }
         break;
     case 12:
         if (m->b[0x60] & 2) {
             if (m->b[0x42] == 10) {
-                func_L20_003B0E48(m, 0xB, 0, 0x8);
+                final_boss_anim_blend(m, 0xB, 0, 0x8);
             }
             if ((m->b[0x60] & 2) && (m->b[0x42] == 11)) {
-                func_L20_003B0E48(m, 8, 0, 0xf);
-                func_L01_00441FB8(m, 0xA, -1);
+                final_boss_anim_blend(m, 8, 0, 0xf);
+                moby_set_state(m, 0xA, -1);
             }
         }
         break;
     case 13:
-        if (func_L01_00452EC8(m) != 0) {
+        if (moby_state_entered(m) != 0) {
             pv->i[0x2F4 / 4] = 0;
             pv->i[0x2FC / 4] = 0;
             pv->i[0x2F8 / 4] = 0;
         }
         pv->f[0x2F4 / 4] += 0.0299999993f;
         if (m->b[0x60] & 2) {
-            func_L20_003B0E48(m, 0xD, 0, 0x14);
-            func_L01_00441FB8(m, 0xE, -1);
+            final_boss_anim_blend(m, 0xD, 0, 0x14);
+            moby_set_state(m, 0xE, -1);
             func_003BDA38(pv->mp[0x2E0 / 4], 2, &v90);
             pv->q[0x310 / 16] = v90.q;
-            vA0.q = *(u128_t *)&D_001A4BE0.f[0xD0 / 4];
-            if (D_001A4BE0.i[0x19E0 / 4] == 0) {
+            vA0.q = *(u128_t *)&hero_us.f[0xD0 / 4];
+            if (hero_us.i[0x19E0 / 4] == 0) {
                 vA0.q = *(u128_t *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->i[0x2DC / 4] << 8) + 0x10);
             }
             pv->q[0x300 / 16] = vA0.q;
@@ -577,19 +579,19 @@ void func_L20_003AE0E8(Mo *m) {
             vec_add_ab(&v90, &u.s.e0, &u.s.f0);
             if (func_0037E1D8(2) != 0) {
             e = (u8 *)&v90;
-                n = (s32)func_L01_00440918(1.0f, -1.0f);
-                e = func_L01_00466F98(e, k * 6.0f, D_L20_001D66B0_003AE0E8, 0xF, 6, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
+                n = (s32)rand_range_signed(1.0f, -1.0f);
+                e = particle_spawn_ember_us(e, k * 6.0f, D_L20_001D66B0_003AE0E8, 0xF, 6, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
                 if (e != 0) {
                     e[2] = D_L20_002203C8_003AE0E8[0][1];
                 }
             }
-            vA0.f[0] = v90.f[0] + func_L01_00440918(0.0f, 0.04f);
-            vA0.f[1] = v90.f[1] + func_L01_00440918(0.0f, 0.04f);
-            vA0.f[2] = v90.f[2] + func_L01_00440918(0.0f, 0.04f);
+            vA0.f[0] = v90.f[0] + rand_range_signed(0.0f, 0.04f);
+            vA0.f[1] = v90.f[1] + rand_range_signed(0.0f, 0.04f);
+            vA0.f[2] = v90.f[2] + rand_range_signed(0.0f, 0.04f);
             if (func_0037E1D8(2) != 0) {
             e = (u8 *)&vA0;
-                n = (s32)func_L01_00440918(1.0f, -1.0f);
-                e = func_L01_00466F98(e, k * 2.4f, D_L20_001D66B0_003AE0E8, 0xF, 0x7F, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
+                n = (s32)rand_range_signed(1.0f, -1.0f);
+                e = particle_spawn_ember_us(e, k * 2.4f, D_L20_001D66B0_003AE0E8, 0xF, 0x7F, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
                 if (e != 0) {
                     e[3] = func_0037E1D8(2) ? 0x48 : 0x44;
                     e[2] = D_L20_002203C8_003AE0E8[0][0];
@@ -597,14 +599,14 @@ void func_L20_003AE0E8(Mo *m) {
             }
             for (i = 0; i < 6; i++) {
                 func_0037E2F0(&u.s.x100, pv->f[0x2F4 / 4] * 0.0833333358168602f, pv->f[0x2F4 / 4] * 0.11666667461395264f);
-                pp = func_L01_0046DCB8(&v90, &u.s.x100, 0xF, 0, (s32)func_L01_00440918(2.0f, 5.0f), 0x7F, 0x7F,
+                pp = particle_spawn_sprite(&v90, &u.s.x100, 0xF, 0, (s32)rand_range_signed(2.0f, 5.0f), 0x7F, 0x7F,
                                       func_0037E250(0.8f, 1.25f) * 210000.0f * pv->f[0x2F4 / 4],
                                       pv->f[0x2F4 / 4] * 2100.0f, 0.004055555909872055f, 6);
                 if (pp != 0) {
                     pp[3] = 0x44;
                     pp[2] = D_L20_00220258_003AE0E8.p[0xD4 / 4][0];
                 }
-                pp = func_L01_0046DCB8(&v90, &u.s.x100, 0xF, 0, (s32)func_L01_00440918(2.0f, 5.0f), 0x30, 0x30,
+                pp = particle_spawn_sprite(&v90, &u.s.x100, 0xF, 0, (s32)rand_range_signed(2.0f, 5.0f), 0x30, 0x30,
                                       func_0037E250(0.8f, 1.25f) * 210000.0f * 3.0f * pv->f[0x2F4 / 4],
                                       pv->f[0x2F4 / 4] * 4200.0f, 0.004055555909872055f, 0);
                 if (pp != 0) {
@@ -618,7 +620,7 @@ void func_L20_003AE0E8(Mo *m) {
         u8 *e;
         s32 i, h, h2, h3;
         f32 k;
-        func_L01_00402498(func_L20_003B0EC8, m);
+        draw_callback2_add(final_boss_beam_draw, m);
         pv->f[0x2FC / 4] += 0.05000000447034836f;
         if (2.5f < pv->f[0x2FC / 4]) {
             pv->f[0x2FC / 4] = 2.5f;
@@ -634,7 +636,7 @@ void func_L20_003AE0E8(Mo *m) {
         pv->mp[0x2E0 / 4]->i[0x98 / 4] = 0;
         func_003C23E8(pv->mp[0x2E4 / 4], 0x80807F7F);
         func_003C23E8(pv->mp[0x2E0 / 4], 0x80807F7F);
-        func_L03_004307B8(m, &v90, pv->b + 0x310, 1, 0, 1, 0, 45.0f, 1.0f);
+        coll_line_damage(m, &v90, pv->b + 0x310, 1, 0, 1, 0, 45.0f, 1.0f);
         pv->mp[0x2E4 / 4]->i[0x98 / 4] = pv->mp[0x2E4 / 4]->mp[0x24 / 4]->i[0x10 / 4];
         pv->mp[0x2E0 / 4]->i[0x98 / 4] = pv->mp[0x2E0 / 4]->mp[0x24 / 4]->i[0x10 / 4];
         func_003C23E8(pv->mp[0x2E4 / 4], 0x80807F7F);
@@ -648,7 +650,7 @@ void func_L20_003AE0E8(Mo *m) {
                 if ((h2 == -1) || ((Mo *)SND(h2)->owner != m) || (SND(h2)->on == 0)) {
                     pv->i[0x2EC / 4] = func_0039FE80(4, 4, m);
                 }
-                func_L20_003F21E8(pv->b + 0x310, 2.0f, 3.0f);
+                moby_1d91_spawn(pv->b + 0x310, 2.0f, 3.0f);
             }
         } else {
             h = pv->i[0x2EC / 4];
@@ -659,19 +661,19 @@ void func_L20_003AE0E8(Mo *m) {
         }
         k = pv->f[0x2F4 / 4] * 262500.0f;
         if (func_0037E1D8(2) != 0) {
-            n = (s32)func_L01_00440918(1.0f, -1.0f);
-            e = func_L01_00466F98(&v90, k * 6.0f, D_L20_001D66B0_003AE0E8, 0xF, 6, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
+            n = (s32)rand_range_signed(1.0f, -1.0f);
+            e = particle_spawn_ember_us(&v90, k * 6.0f, D_L20_001D66B0_003AE0E8, 0xF, 6, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
             if (e != 0) {
                 e[2] = D_L20_002203C8_003AE0E8[0][1];
             }
         }
-        u.s.x100.f[0] = v90.f[0] + func_L01_00440918(0.0f, 0.04f);
-        u.s.x100.f[1] = v90.f[1] + func_L01_00440918(0.0f, 0.04f);
-        u.s.x100.f[2] = v90.f[2] + func_L01_00440918(0.0f, 0.04f);
+        u.s.x100.f[0] = v90.f[0] + rand_range_signed(0.0f, 0.04f);
+        u.s.x100.f[1] = v90.f[1] + rand_range_signed(0.0f, 0.04f);
+        u.s.x100.f[2] = v90.f[2] + rand_range_signed(0.0f, 0.04f);
         if (func_0037E1D8(2) != 0) {
             e = (u8 *)&u.s.x100;
-            n = (s32)func_L01_00440918(1.0f, -1.0f);
-            e = func_L01_00466F98(e, k * 2.4f, D_L20_001D66B0_003AE0E8, 0xF, 0x7F, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
+            n = (s32)rand_range_signed(1.0f, -1.0f);
+            e = particle_spawn_ember_us(e, k * 2.4f, D_L20_001D66B0_003AE0E8, 0xF, 0x7F, 0x7C0030, n, 500.0f, 1.0f, 0.0f, 0.0f);
             if (e != 0) {
                 e[3] = func_0037E1D8(2) ? 0x48 : 0x44;
                 e[2] = D_L20_002203C8_003AE0E8[0][0];
@@ -679,14 +681,14 @@ void func_L20_003AE0E8(Mo *m) {
         }
         for (i = 0; i < 6; i++) {
             func_0037E2F0(&v110[0], pv->f[0x2F4 / 4] * 0.0833333358168602f, pv->f[0x2F4 / 4] * 0.11666667461395264f);
-            pp = func_L01_0046DCB8(&v90, &v110[0], 0xF, 0, (s32)func_L01_00440918(2.0f, 5.0f), 0x7F, 0x7F,
+            pp = particle_spawn_sprite(&v90, &v110[0], 0xF, 0, (s32)rand_range_signed(2.0f, 5.0f), 0x7F, 0x7F,
                                   func_0037E250(0.8f, 1.25f) * 210000.0f * pv->f[0x2F4 / 4],
                                   pv->f[0x2F4 / 4] * 2100.0f, 0.004055555909872055f, 6);
             if (pp != 0) {
                 pp[3] = 0x44;
                 pp[2] = D_L20_00220258_003AE0E8.p[0xD4 / 4][0];
             }
-            pp = func_L01_0046DCB8(&v90, &v110[0], 0xF, 0, (s32)func_L01_00440918(2.0f, 5.0f), 0x30, 0x30,
+            pp = particle_spawn_sprite(&v90, &v110[0], 0xF, 0, (s32)rand_range_signed(2.0f, 5.0f), 0x30, 0x30,
                                   func_0037E250(0.8f, 1.25f) * 210000.0f * 3.0f * pv->f[0x2F4 / 4],
                                   pv->f[0x2F4 / 4] * 4200.0f, 0.004055555909872055f, 0);
             if (pp != 0) {
@@ -712,15 +714,15 @@ void func_L20_003AE0E8(Mo *m) {
             pv->i[0x2F4 / 4] = 0;
             pv->i[0x2FC / 4] = 0;
             pv->i[0x2E8 / 4] = -1;
-            func_L20_003B0E48(m, 0xC, 0, 0xa);
-            func_L01_00441FB8(m, 6, -1);
+            final_boss_anim_blend(m, 0xC, 0, 0xa);
+            moby_set_state(m, 6, -1);
         }
         break;
     }
     }
-    func_L20_003B0D20((u8 *)m);
+    final_boss_tick((u8 *)m);
     if ((u8)(m->b[0x95] - 4) >= 2) {
-        func_L01_00402498(func_L20_003B1190, m);
+        draw_callback2_add(final_boss_glow_draw, m);
     }
 }
 /* localdecomp:end func_L20_003AE0E8 */

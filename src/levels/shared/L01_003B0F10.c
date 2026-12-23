@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/levels/level_01.h"
 
 LINKER_REMNANT("asm/levels", func_L01_003B0F10);
 
 /* localdecomp:start func_L01_003B0F18 */
-extern void func_L01_003B1040(void *);
+extern void carrier_joint_glows_draw(void *);
 extern void func_L01_003B0F18(void *);
 
-extern void func_L01_003B0F48();
-/* Runs func_L01_003B0F48 and then func_L01_003B1040 on the same argument. */
+extern void carrier_muzzle_glow_draw();
+/* Runs `carrier_muzzle_glow_draw` and then `carrier_joint_glows_draw` on the same argument. */
 void func_L01_003B0F18(void *moby) {
-    func_L01_003B0F48(moby);
-    func_L01_003B1040(moby);
+    carrier_muzzle_glow_draw(moby);
+    carrier_joint_glows_draw(moby);
 }
 /* localdecomp:end func_L01_003B0F18 */

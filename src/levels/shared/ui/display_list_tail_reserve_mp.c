@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0059A218 */
-extern s32  D_L39_0024CAD8[] __attribute__((section(".sdata")));
+extern s32  display_list_size_limit_mp[] __attribute__((section(".sdata")));
 extern s8 D_L39_0025F68C[];
 
 /* SPDX-License-Identifier: MIT
@@ -28,12 +30,12 @@ extern s8 D_L39_0025F68C[];
  * SOFTWARE.
  */
 /* from rac2-decomp's func_00288970, renamed */
-s32 func_L39_0059A218(u32 arg0, s32 *arg1) {
+s32 display_list_tail_reserve_mp(u32 arg0, s32 *arg1) {
     if (arg0 > 0x40000U) {
         *arg1 = 0;
         return -1;
     }
-    *arg1 = (*(s32 *)((s32)D_L39_0025F68C) + D_L39_0024CAD8[0]) - arg0;
+    *arg1 = (*(s32 *)((s32)D_L39_0025F68C) + display_list_size_limit_mp[0]) - arg0;
     return 0;
 }
 /* localdecomp:end func_L39_0059A218 */

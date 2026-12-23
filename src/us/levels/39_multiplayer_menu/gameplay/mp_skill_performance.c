@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_006DEB68 (src/levels/39_multiplayer_menu/L39_006DC228.c) */
 /* localdecomp:start func_L39_006DC008 */
@@ -30,7 +31,7 @@ typedef struct {
 extern T_006DEB68 D_001A6AD0_006DC008;
 s32 func_00197640(s32);
 
-f32 func_L39_006DC008(s32 arg0) {
+f32 mp_skill_performance_us(s32 arg0) {
     s32 r = func_00197640(D_L39_001FD968_006DC008.f80C);
     f32 res = 0.0f;
     f32 w = 0.0f;

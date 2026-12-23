@@ -1,4 +1,12 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d6694.h"
+#include "names/levels/single/d_l01_001e001c.h"
+#include "names/variants/levels/shared/enemies/enemy_find_target.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -8,23 +16,23 @@ typedef struct {
     s16 h170;
     u8 padAC[0xF8 - 0xAC];
     f32 f248;
-} M_453408;
+} TargetMoby;
 typedef struct {
     u8 pad0[0x2F];
     u8 b47;
-} V_453408;
-typedef struct { u8 pad[0x25C0]; M_453408 *hero; } State_00456910;
-extern State_00456910 D_001A4BE0;
-extern s32 D_L01_001D673C_004566F8;
+} TargetDamageRecord;
+typedef struct { u8 pad[0x25C0]; TargetMoby *body_moby; } HeroBodyView;
+extern HeroBodyView hero;
+extern s32 level_custom_gravity;
 extern s16 D_L01_001E0180_00456270[32] __attribute__((section(".sdata")));   /* [0] = count, then moby indices */
-extern u8 *D_L01_001E001C;
-extern s32 D_L01_001D6774;
-extern void *D_L01_001EFFE8[];
-extern int D_L01_001F01E8[];
-extern s16 D_L01_001E01C0[32] __attribute__((section(".sdata")));
+extern u8 *moby_array;
+extern s32 enemy_roster_count;
+extern void *enemy_roster_mobys[];
+extern int enemy_roster_teams[];
+extern s16 qwack_duck_moby_list[32] __attribute__((section(".sdata")));
 
 /* 2026-12-14 (pins, MATCH): mode == 0 arm: `1` pinned in $3 and kept live by a volatile asm use, target store
- * in a do-while(0), `hb = &D_001A4BE0` + two `__asm__("" : "+r"(hb))`, asm between the kind stores (see FAKEMATCH
+ * in a do-while(0), `hb = &`hero`` + two `__asm__("" : "+r"(hb))`, asm between the kind stores (see FAKEMATCH
  * notes there). Why target-first gave 10-295: reload's round-robin spill reg (last_spill_reg) picks $v1 for the
  * lui remat when $3 is dead, flipping v0/v1 in every later reload; and local-alloc fake lifetimes alternate regs. */
 /* 2026-12-14 (pins): 5 with the cut + sq_ra row and a pinned `1` in $v1:
@@ -34,19 +42,19 @@ extern s16 D_L01_001E01C0[32] __attribute__((section(".sdata")));
  * the target store first (before the do, inside it, through asm "m" inputs) gives 295+; volatile stores 5-10. */
 /* k11 (2026-12-11, Opus 5.5): 7 differences at all 27 places (30 before) with the cut 0x456C98-0x4572B0, the line
  * `-O2 -G8 -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2` (no -fopt-stack) and the sq_ra_funcs row
- * `func_L01_00456C98`. func_L01_004566F8 takes scale 3rd and func_L01_00456910 scale 1st (their definitions to
+ * ``enemy_find_target``. `enemy_target_score` takes scale 3rd and `enemy_find_target_in_zone` scale 1st (their definitions to
  * change). Two do { } while (0) groups for global-alloc priorities (precedent rac2
  * src/pal/game/0034F068-menu-g8.c). Left: the mode == 0 arm's stores: local-alloc (qty_compare, find_free_reg)
  * gives the `valid` constant $v0 where retail has $v1. */
-/* func_L01_00456C98 (w13g, 2026-12-03): 42 diff at all 27 places with the cut line
+/* `enemy_find_target` (w13g, 2026-12-03): 42 diff at all 27 places with the cut line
  * -O2 -G8 -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2 + sq_ra row (74 with the file's -fopt-stack line; was 308/325).
  * Changes vs the wave-14 draft:
- * - func_L01_004566F8 called as (a, b, f32 scale, c, d, e, g): fixes the arg order at all four calls. The definition
- *   matches with scale 3rd too, and func_L01_00456910 then matches calling it directly (no cast). Proper fix: change the
- *   definition's order; here a per-caller name func_L01_004566F8_00456C98.
- * - func_L01_00456910 called with scale first (any position 0-6 gives the same bytes; definition matches with scale first).
- *   Per-caller name func_L01_00456910_00456C98. This also makes scale's live length tie height's (207/207).
- * - like the matched sibling func_L24_0043C3B0: the id path ends with its own `return out->valid;`, its two D_673C tests are
+ * - `enemy_target_score` called as (a, b, f32 scale, c, d, e, g): fixes the arg order at all four calls. The definition
+ *   matches with scale 3rd too, and `enemy_find_target_in_zone` then matches calling it directly (no cast). Proper fix: change the
+ *   definition's order; here a per-caller name `enemy_target_score`.
+ * - `enemy_find_target_in_zone` called with scale first (any position 0-6 gives the same bytes; definition matches with scale first).
+ *   Per-caller name `enemy_find_target_in_zone_00456C98`. This also makes scale's live length tie height's (207/207).
+ * - like the matched sibling `enemy_select_aim_target`: the id path ends with its own `return out->valid;`, its two D_673C tests are
  *   `if (!D) add; else call;`, the best-target test `if (D) call; else add;`: the best tail now matches (own call kept).
  * - mode == 0 arm stores in order valid, kind, kind, target (best of all 72 store orders of both arms).
  * Left: $f21/$f22 height/scale swap (12 lines; priorities tie 3*9/207, lower pseudo = height wins; retail needs scale
@@ -56,7 +64,7 @@ extern s16 D_L01_001E01C0[32] __attribute__((section(".sdata")));
  *   over-merges (376 insns) until those arm regs match. * k9/a5 (2026-12-10), still 42 at level 01 under the cut line + sq_ra row (checked with text_parts line 446 minus
  *   -fopt-stack and a sq_ra_funcs row; neither committed). `out->kind = kind` (s32 kind) gives the same bytes as the cast.
  *   Findings, so the next attempt can skip them:
- *   - f21/f22: wrapping the id-path call in `do { item = func_L01_00456910_00456C98(...); } while (0);` (rac2
+ *   - f21/f22: wrapping the id-path call in `do { item = `enemy_find_target_in_zone_00456C98`(...); } while (0);` (rac2
  *     0034F068-menu-g8.c precedent) fixes all 12 f21/f22 rows (scale 10 refs > height 9) but bumps mode (also an
  *     argument) past best (s5/s4 swap): 52. The same wrap on the hero-block 004566F8 call fixes the f regs without
  *     touching mode, but the loop label lands a .p2align 3 (two nops): 262. A height copy `h` (any form) or a scale copy:
@@ -93,7 +101,7 @@ extern s16 D_L01_001E01C0[32] __attribute__((section(".sdata")));
  *     mtc1 but A's D test inverted. So the shape is A add-first + A-arm return + B add-first + tail call-first,
  *     and what is left is jump2 pass timing: something must keep A's add from merging before the A/B call merge.
  *   - B block regs (tvkk order, retail's): ours valid v0, lui v1, kind2 v1, hero v0; retail v1, v0, v0, v1 (kind1
- *     v0 in both). The lui is a reload of global pseudo 336 (high D_001A4BE0, REG_EQUIV, 5 refs/438 insns, crosses
+ *     v0 in both). The lui is a reload of global pseudo 336 (high `hero`, REG_EQUIV, 5 refs/438 insns, crosses
  *     9 calls, no hard reg); local-alloc takes hero (life 2) first into v0, so retail's sched1 order must keep v0
  *     busy over the hero load. Retail B also loads `same` into v0 where A uses v1.
  * k9/a4 retake4 (2026-12-10): 42 -> 30 at all 27 places (same cut line `-O2 -G8 -mno-check-zero-division @ps2as
@@ -119,53 +127,53 @@ extern s16 D_L01_001E01C0[32] __attribute__((section(".sdata")));
 
 /* localdecomp:start func_L01_00456C98 */
 typedef int Q_00456C98 __attribute__((mode(TI)));
-typedef struct { Q_00456C98 pos; u8 *target; s16 valid; u8 pad16[6]; s16 kind; } Target_00456C98;
+typedef struct { Q_00456C98 pos; u8 *target; s16 valid; u8 pad16[6]; s16 kind; } SeekerTarget;
 typedef struct {
     u8 pad0[0xD0];
     Q_00456C98 pos;                /* 0xD0 */
     u8 padE0[0x25C0 - 0xE0];
     u8 *moby;                      /* 0x25C0 */
     s32 state;                     /* 0x25C4 */
-} H_00456C98;
-extern s32 D_L01_001D6694;
-extern void func_L01_00450E48(void *, void *, f32, f32, f32);
-extern M_453408 *func_L01_00456910(M_453408 *source, s32 index, s32 *out, s32 team, s32 c, s32 d, s32 check, s32 g, f32 scale);
-extern f32 func_L01_004566F8_00456C98(M_453408 *a, M_453408 *b, f32 scale, s32 c, s32 d, s32 e, s32 g);
-extern M_453408 *func_L01_00456910_00456C98(f32 scale, M_453408 *source, s32 index, s32 *out, s32 team, s32 c, s32 d, s32 check, s32 g);
-extern int func_L01_00456B40(u8 *p, u8 *q, f32 f12, f32 f13);
+} TargetHeroView;
+extern s32 game_mode_current;
+extern void moby_add_local_offset(void *, void *, f32, f32, f32);
+extern TargetMoby *enemy_find_target_in_zone(TargetMoby *source, s32 index, s32 *out, s32 team, s32 c, s32 d, s32 check, s32 g, f32 scale);
+extern f32 enemy_target_score(TargetMoby *a, TargetMoby *b, f32 scale, s32 c, s32 d, s32 e, s32 g);
+extern TargetMoby *enemy_find_target_in_zone_00456C98(f32 scale, TargetMoby *source, s32 index, s32 *out, s32 team, s32 c, s32 d, s32 check, s32 g);
+extern int enemy_target_in_range(u8 *p, u8 *q, f32 f12, f32 f13);
 
 /* Chooses a seeker's target, a zone's or else the best of the hero, roster enemies and class
    0xCB and 7107 mobys in range, and writes it with its aim point to the record at pvars +0xC.
    Returns 1 when a target was found; the default is the hero's position. */
-s32 func_L01_00456C98(u8 *seeker, s32 zone, void *position, s32 ignore_hero_state, s32 exclude_hero, s32 skip_same_class, s32 team, s32 zone_check_line, f32 radius, f32 height, f32 scale, u8 check_line, u8 no_hero_bonus) {
+s32 enemy_find_target(u8 *seeker, s32 zone, void *position, s32 ignore_hero_state, s32 exclude_hero, s32 skip_same_class, s32 team, s32 zone_check_line, f32 radius, f32 height, f32 scale, u8 check_line, u8 no_hero_bonus) {
     Q_00456C98 origin[1];
     s32 kind;
-    Target_00456C98 *out;
+    SeekerTarget *out;
     u8 *item;
     u8 *best;
     s32 best_kind;
     s32 i;
     f32 score, distance;
-    V_453408 *vars;
-    H_00456C98 *hb;
+    TargetDamageRecord *vars;
+    TargetHeroView *hb;
 
     if (!(*(u16 *)(seeker + 0x34) & 0x20)) return 0;
-    out = *(Target_00456C98 **)(*(u8 **)(seeker + 0x68) + 0xC);
+    out = *(SeekerTarget **)(*(u8 **)(seeker + 0x68) + 0xC);
     if (position) origin[0] = *(Q_00456C98 *)position;
     else origin[0] = *(Q_00456C98 *)(seeker + 0x10);
-    out->target = ((H_00456C98 *)&D_001A4BE0)->moby;
-    out->pos = ((H_00456C98 *)&D_001A4BE0)->pos;
+    out->target = ((TargetHeroView *)&hero)->moby;
+    out->pos = ((TargetHeroView *)&hero)->pos;
     out->kind = 0;
     out->valid = 0;
     if (!ignore_hero_state) {
-        if (D_L01_001D6694) return 0;
-        if (((H_00456C98 *)&D_001A4BE0)->state == 116) return 0;
+        if (game_mode_current) return 0;
+        if (((TargetHeroView *)&hero)->state == 116) return 0;
     }
     if (zone != -1) {
-        item = (u8 *)func_L01_00456910_00456C98(scale, (M_453408 *)seeker, zone, &kind, team, exclude_hero, zone_check_line, check_line, no_hero_bonus);
+        item = (u8 *)enemy_find_target_in_zone_00456C98(scale, (TargetMoby *)seeker, zone, &kind, team, exclude_hero, zone_check_line, check_line, no_hero_bonus);
         if (item) {
             if (exclude_hero) {
-                if (item != ((H_00456C98 *)&D_001A4BE0)->moby
+                if (item != ((TargetHeroView *)&hero)->moby
                     && !(skip_same_class && *(s16 *)(item + 0xAA) == *(s16 *)(seeker + 0xAA))) {
                     /* do-while(0): flow1 weights these refs by loop depth, so global-alloc's allocno priority of
                        `out` stays above the else-path loop counter ($s1/$s2); rac2 src/pal/game/0034F068-menu-g8.c */
@@ -174,16 +182,16 @@ s32 func_L01_00456C98(u8 *seeker, s32 zone, void *position, s32 ignore_hero_stat
                         out->valid = 1;
                         out->kind = kind;
                     } while (0);
-                    if (item != ((H_00456C98 *)&D_001A4BE0)->moby) {
+                    if (item != ((TargetHeroView *)&hero)->moby) {
                         out->pos = *(Q_00456C98 *)(item + 0x10);
-                        vars = func_00382348((M_453408 *)item);
+                        vars = moby_damage_record((TargetMoby *)item);
                         if (vars) {
-                            if (!D_L01_001D673C_004566F8) {
+                            if (!level_custom_gravity) {
                             add:
                                 *(f32 *)((u8 *)out + 8) += *(f32 *)((u8 *)vars + 0x10);
-                            } else func_L01_00450E48(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
+                            } else moby_add_local_offset(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
                             best = item; /* dead store (flow1 deletes it): keeps the label after the call until flow1,
-                               which then adds the call's USE that jump2 needs; rac3 func_L01_0036B670 (#254, L01_0036B670.c) */
+                               which then adds the call's USE that jump2 needs; rac3 `shock_blaster_update` (#254, L01_0036B670.c) */
                         }
                     }
                 }
@@ -191,14 +199,14 @@ s32 func_L01_00456C98(u8 *seeker, s32 zone, void *position, s32 ignore_hero_stat
                 if (!(skip_same_class && *(s16 *)(item + 0xAA) == *(s16 *)(seeker + 0xAA))) {
                     {
                         /* FAKEMATCH: `1` pinned in $v1 (retail's valid reg); kept live up to the volatile asm below,
-                           so reload's round-robin gives the rematerialized lui of D_001A4BE0 $v0, not $v1 */
+                           so reload's round-robin gives the rematerialized lui of `hero` $v0, not $v1 */
                         register s32 one __asm__("$3") = 1;
                         /* do-while(0): its LOOP_END makes the valid store the sched barrier after the target store */
                         do {
                             out->target = item;
                         } while (0);
                         out->valid = one;
-                        hb = (H_00456C98 *)&D_001A4BE0;
+                        hb = (TargetHeroView *)&hero;
                         /* FAKEMATCH: two empty asms lengthen hb's chain so sched1 puts the lo_sum before the kind load
                            (kind then gets $v0 and loads after addiu $a0) */
                         __asm__("" : "+r"(hb));
@@ -211,10 +219,10 @@ s32 func_L01_00456C98(u8 *seeker, s32 zone, void *position, s32 ignore_hero_stat
                     }
                     if (item != hb->moby) {
                         out->pos = *(Q_00456C98 *)(item + 0x10);
-                        vars = func_00382348((M_453408 *)item);
+                        vars = moby_damage_record((TargetMoby *)item);
                         if (vars) {
-                            if (!D_L01_001D673C_004566F8) goto add; /* shares the add above: jump2 order, see header */
-                            func_L01_00450E48(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
+                            if (!level_custom_gravity) goto add; /* shares the add above: jump2 order, see header */
+                            moby_add_local_offset(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
                         }
                     }
                 }
@@ -222,50 +230,50 @@ s32 func_L01_00456C98(u8 *seeker, s32 zone, void *position, s32 ignore_hero_stat
         }
         return out->valid;
     } else {
-        if (((H_00456C98 *)&D_001A4BE0)->state == 49) height = 60.0f;
+        if (((TargetHeroView *)&hero)->state == 49) height = 60.0f;
         distance = 9999999.0f;
         best = 0;
         best_kind = 0;
         if (!exclude_hero) {
-            item = ((H_00456C98 *)&D_001A4BE0)->moby;
-            if (func_L01_00456B40(item, (u8 *)origin, radius, height)) {
-                score = func_L01_004566F8_00456C98((M_453408 *)seeker, (M_453408 *)item, scale, 0, 0, check_line, no_hero_bonus);
+            item = ((TargetHeroView *)&hero)->moby;
+            if (enemy_target_in_range(item, (u8 *)origin, radius, height)) {
+                score = enemy_target_score((TargetMoby *)seeker, (TargetMoby *)item, scale, 0, 0, check_line, no_hero_bonus);
                 if (score < distance) { best = item; best_kind = 1; distance = score; }
             }
         }
         if (!exclude_hero) {
             for (i = 1; i <= D_L01_001E0180_00456270[0]; i++) {
-                item = D_L01_001E001C + (D_L01_001E0180_00456270[i] << 8);
+                item = moby_array + (D_L01_001E0180_00456270[i] << 8);
                 if (item && *(s16 *)(item + 0xAA) == 203 && item[0x20] != 254 && item[0x20] != 253 && item[0x20] == 3) {
-                    if (func_L01_00456B40(item, (u8 *)origin, radius, height)) {
+                    if (enemy_target_in_range(item, (u8 *)origin, radius, height)) {
                         /* do-while(0): rac2 src/pal/game/0034F068-menu-g8.c precedent; fixes f21/f22 */
                         do {
-                            score = func_L01_004566F8_00456C98((M_453408 *)seeker, (M_453408 *)item, scale, exclude_hero, 0, check_line, no_hero_bonus);
+                            score = enemy_target_score((TargetMoby *)seeker, (TargetMoby *)item, scale, exclude_hero, 0, check_line, no_hero_bonus);
                             if (score < distance) { best = item; best_kind = 2; distance = score; }
                         } while (0);
                     }
                 }
             }
         }
-        for (i = 0; i < D_L01_001D6774; i++) {
-            item = D_L01_001EFFE8[i];
+        for (i = 0; i < enemy_roster_count; i++) {
+            item = enemy_roster_mobys[i];
             if (skip_same_class && *(s16 *)(item + 0xAA) == *(s16 *)(seeker + 0xAA)) continue;
-            if (func_L01_00456B40(item, (u8 *)origin, radius, height) && item && item[0x20] != 254 && item[0x20] != 253 && item != seeker) {
-                score = func_L01_004566F8_00456C98((M_453408 *)seeker, (M_453408 *)item, scale, exclude_hero, 0, check_line, no_hero_bonus);
+            if (enemy_target_in_range(item, (u8 *)origin, radius, height) && item && item[0x20] != 254 && item[0x20] != 253 && item != seeker) {
+                score = enemy_target_score((TargetMoby *)seeker, (TargetMoby *)item, scale, exclude_hero, 0, check_line, no_hero_bonus);
                 if (score < distance) {
                     if (team) {
-                        if (D_L01_001F01E8[i] != team) continue;
-                        best = item; best_kind = D_L01_001F01E8[i]; distance = score;
+                        if (enemy_roster_teams[i] != team) continue;
+                        best = item; best_kind = enemy_roster_teams[i]; distance = score;
                     } else { best = item; best_kind = 3; distance = score; }
                 }
             }
         }
         if (!exclude_hero) {
-            for (i = 1; i <= D_L01_001E01C0[0]; i++) {
-                item = D_L01_001E001C + (D_L01_001E01C0[i] << 8);
+            for (i = 1; i <= qwack_duck_moby_list[0]; i++) {
+                item = moby_array + (qwack_duck_moby_list[i] << 8);
                 if (item && *(s16 *)(item + 0xAA) == 7107 && item[0x20] != 254 && item[0x20] != 253) {
-                    if (func_L01_00456B40(item, (u8 *)origin, radius, height)) {
-                        score = func_L01_004566F8_00456C98((M_453408 *)seeker, (M_453408 *)item, scale, exclude_hero, 0, check_line, no_hero_bonus);
+                    if (enemy_target_in_range(item, (u8 *)origin, radius, height)) {
+                        score = enemy_target_score((TargetMoby *)seeker, (TargetMoby *)item, scale, exclude_hero, 0, check_line, no_hero_bonus);
                         if (score < distance) { best = item; best_kind = 4; distance = score; }
                     }
                 }
@@ -273,12 +281,12 @@ s32 func_L01_00456C98(u8 *seeker, s32 zone, void *position, s32 ignore_hero_stat
         }
         if (best) {
             out->valid = 1; out->kind = best_kind; out->target = best;
-            if (best == ((H_00456C98 *)&D_001A4BE0)->moby) out->pos = ((H_00456C98 *)&D_001A4BE0)->pos;
+            if (best == ((TargetHeroView *)&hero)->moby) out->pos = ((TargetHeroView *)&hero)->pos;
             else {
                 out->pos = *(Q_00456C98 *)(best + 0x10);
-                vars = func_00382348((M_453408 *)best);
+                vars = moby_damage_record((TargetMoby *)best);
                 if (vars) {
-                    if (D_L01_001D673C_004566F8) func_L01_00450E48(best, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
+                    if (level_custom_gravity) moby_add_local_offset(best, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
                     else *(f32 *)((u8 *)out + 8) += *(f32 *)((u8 *)vars + 0x10);
                 }
             }

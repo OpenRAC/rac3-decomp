@@ -1,9 +1,11 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00512E68 (src/levels/shared/L01_00512DF8.c). */
 #include "common.h"
 #include "vu0.h"
 typedef struct {
     f32 m[16];
-} M_0050D430;
+} HeroFacingMatrix;
 typedef struct {
     f32 v[4];
 } __attribute__((aligned(16))) Vec4_50D4D8;
@@ -12,8 +14,8 @@ typedef union {
     u128_t q;
     f32 f[4];
 } Vec4;
-extern s32 func_L01_0050FF18(void);
-extern s32 D_L01_001D673C;
+extern s32 hero_camera_allowed(void);
+extern s32 level_custom_gravity_us;
 
 /* localdecomp:start func_L01_0050EE90 */
 typedef struct {
@@ -72,114 +74,114 @@ typedef struct {
     u8 pad25D0[0x25E4 - 0x25D0];
     u8 b25E4;
     u8 b25E5;
-} Hero_00512E68;
-extern Hero_00512E68 D_001A4BE0;
-extern u8 D_00143950[];
-extern u8 *D_001D52FC;
+} HeroCameraTick;
+extern HeroCameraTick hero_us;
+extern u8 display_is_50hz_us[];
+extern u8 *hero_pad_us;
 typedef struct {
     u8 pad0[0x14];
     f32 f14;
     f32 f18;
     u8 pad1C[0x380 - 0x1C];
     u128_t q380;
-} Cam_00512E68;
-extern Cam_00512E68 D_L01_001E2AC0;
+} HeroViewCamera;
+extern HeroViewCamera camera_transform_us;
 extern u128_t D_L01_001E2B40[];
-void func_L01_0050EE90(void) {
+void hero_camera_update_us(void) {
     extern s32 func_0039E928(s32, s32);
-    extern void func_L01_00510530(s32);
+    extern void hero_camera_set(s32);
     extern f32 func_00388730(void *, void *);
     extern void func_00388550(void *, void *, s32);
     extern void func_00388830(void *, void *, f32);
     extern void func_00388758(void *, void *, void *);
     extern void func_00388B68(void *);
-    extern void func_00388E78(M_0050D430 *, M_0050D430 *);
-    extern void func_L01_00410AA0(void *);
-    extern void func_L01_00410A90(void *);
+    extern void func_00388E78(HeroFacingMatrix *, HeroFacingMatrix *);
+    extern void fps_cam_frame_matrix_off(void *);
+    extern void fps_cam_frame_matrix_on(void *);
     extern void func_003886E8(void *, void *, f32);
     extern void func_003BEBF8(void *, f32, f32);
-    extern void func_L01_00410B08(void *, void *, void *, void *, void *, s32, f32);
-    extern void func_L01_00510000(void);
+    extern void fps_cam_update_us(void *, void *, void *, void *, void *, s32, f32);
+    extern void hero_eye_update_us(void);
     extern void func_003888C8(Vec4_50D4D8 *, f32 *, Vec4_50D4D8 *);
     extern void func_003BEA80(void *, void *);
     extern void func_L01_0050F410(void);
-    M_0050D430 matrix;
+    HeroFacingMatrix matrix;
     Vec4 target;
     u8 *m;
     u8 *actor;
     s32 input;
     s32 option;
-    D_001A4BE0.h1620 &= 0xFFF7;
-    if (D_001A4BE0.w16B0) {
-        input = *(s32 *)(D_001D52FC + 0x1A0) & func_0039E928(4, 0);
-        if (input && D_00143950[0xA4] == 1 && (D_001A4BE0.w25C4 == 1 || D_001A4BE0.w25C4 == 29)) {
-            D_001A4BE0.h1620 |= 8;
-            func_L01_00510530(2);
-        } else if (!input && D_00143950[0xA4] == 1 &&
-                   (D_001A4BE0.w16B0 == 2 || (D_001A4BE0.w16B0 == 1 && func_00388730(D_001A4BE0.v1600, D_001A4BE0.v1600) == 0.0f))) {
-            D_001A4BE0.w1668 = 0;
-            func_L01_00510530(1);
-            if (D_001A4BE0.f1664 < 2.0f) D_001A4BE0.f1664 = 2.0f;
+    hero_us.h1620 &= 0xFFF7;
+    if (hero_us.w16B0) {
+        input = *(s32 *)(hero_pad_us + 0x1A0) & func_0039E928(4, 0);
+        if (input && display_is_50hz_us[0xA4] == 1 && (hero_us.w25C4 == 1 || hero_us.w25C4 == 29)) {
+            hero_us.h1620 |= 8;
+            hero_camera_set(2);
+        } else if (!input && display_is_50hz_us[0xA4] == 1 &&
+                   (hero_us.w16B0 == 2 || (hero_us.w16B0 == 1 && func_00388730(hero_us.v1600, hero_us.v1600) == 0.0f))) {
+            hero_us.w1668 = 0;
+            hero_camera_set(1);
+            if (hero_us.f1664 < 2.0f) hero_us.f1664 = 2.0f;
         }
-        func_00388550(D_001A4BE0.m1480, &D_001A4BE0, 0x30);
-        *(u128_t *)&D_001A4BE0.m1480[8] = D_L01_001E2B40[0];
-        func_00388830(&D_001A4BE0.m1480[8], &D_001A4BE0.m1480[8], 1.0f);
-        func_00388758(&D_001A4BE0.m1480[4], D_001A4BE0.m1480, &D_001A4BE0.m1480[8]);
-        func_00388830(&D_001A4BE0.m1480[4], &D_001A4BE0.m1480[4], 1.0f);
-        func_00388758(D_001A4BE0.m1480, &D_001A4BE0.m1480[8], &D_001A4BE0.m1480[4]);
-        func_00388830(D_001A4BE0.m1480, D_001A4BE0.m1480, 1.0f);
+        func_00388550(hero_us.m1480, &hero_us, 0x30);
+        *(u128_t *)&hero_us.m1480[8] = D_L01_001E2B40[0];
+        func_00388830(&hero_us.m1480[8], &hero_us.m1480[8], 1.0f);
+        func_00388758(&hero_us.m1480[4], hero_us.m1480, &hero_us.m1480[8]);
+        func_00388830(&hero_us.m1480[4], &hero_us.m1480[4], 1.0f);
+        func_00388758(hero_us.m1480, &hero_us.m1480[8], &hero_us.m1480[4]);
+        func_00388830(hero_us.m1480, hero_us.m1480, 1.0f);
         func_00388B68(&matrix);
-        func_00388E78(&matrix, (M_0050D430 *)D_001A4BE0.m1480);
-        func_00388550(&D_001A4BE0.m1480[12], &matrix, 0x30);
-        if ((D_001A4BE0.v20[2] > 0.99999f && D_001A4BE0.h368 == 0 && !D_L01_001D673C) || D_001A4BE0.w25C4 == 43 || D_001A4BE0.w25C4 == 44)
-            func_L01_00410AA0(D_001A4BE0.m1540);
+        func_00388E78(&matrix, (HeroFacingMatrix *)hero_us.m1480);
+        func_00388550(&hero_us.m1480[12], &matrix, 0x30);
+        if ((hero_us.v20[2] > 0.99999f && hero_us.h368 == 0 && !level_custom_gravity_us) || hero_us.w25C4 == 43 || hero_us.w25C4 == 44)
+            fps_cam_frame_matrix_off(hero_us.m1540);
         else
-            func_L01_00410A90(D_001A4BE0.m1540);
-        if (D_001A4BE0.w25CC == 17) {
-            target.q = D_001A4BE0.v80.q;
+            fps_cam_frame_matrix_on(hero_us.m1540);
+        if (hero_us.w25CC == 17) {
+            target.q = hero_us.v80.q;
             target.f[2] += 0.1f;
         } else {
-            func_003886E8(&target, &D_001A4BE0.m1480[8], 0.7f);
-            vec_add_ba(&target, &target, &D_001A4BE0.v80);
+            func_003886E8(&target, &hero_us.m1480[8], 0.7f);
+            vec_add_ba(&target, &target, &hero_us.v80);
         }
-        option = D_00143950[0xA4];
-        if (!option && (D_001A4BE0.w25C4 == 1 || D_001A4BE0.w25C4 == 29)) D_001A4BE0.h1620 |= 8;
-        if (D_001A4BE0.w25CC == 3 || D_001A4BE0.w25CC == 20) {
-            if (D_001A4BE0.f15F8 != -0.7853982f) func_003BEBF8(&D_001A4BE0.f15F8, -0.7853982f, 0.0349065885f);
+        option = display_is_50hz_us[0xA4];
+        if (!option && (hero_us.w25C4 == 1 || hero_us.w25C4 == 29)) hero_us.h1620 |= 8;
+        if (hero_us.w25CC == 3 || hero_us.w25CC == 20) {
+            if (hero_us.f15F8 != -0.7853982f) func_003BEBF8(&hero_us.f15F8, -0.7853982f, 0.0349065885f);
         } else {
-            if (D_001A4BE0.f15F8 != -1.0471976f) func_003BEBF8(&D_001A4BE0.f15F8, -1.0471976f, 0.0349065885f);
+            if (hero_us.f15F8 != -1.0471976f) func_003BEBF8(&hero_us.f15F8, -1.0471976f, 0.0349065885f);
         }
-        m = (u8 *)D_001A4BE0.m1540;
-        func_L01_00410B08(m, D_001D52FC, m - 0x20, m - 0x30, &target, option, 1.0f);
-        func_L01_00510000();
-        if (D_001A4BE0.w16B0 && D_001A4BE0.w1228 != 9) {
-            D_001A4BE0.h1434 = 2;
-            D_001A4BE0.f1A0 = D_001A4BE0.f1580;
-            D_001A4BE0.q190 = D_001A4BE0.q1630;
+        m = (u8 *)hero_us.m1540;
+        fps_cam_update_us(m, hero_pad_us, m - 0x20, m - 0x30, &target, option, 1.0f);
+        hero_eye_update_us();
+        if (hero_us.w16B0 && hero_us.w1228 != 9) {
+            hero_us.h1434 = 2;
+            hero_us.f1A0 = hero_us.f1580;
+            hero_us.q190 = hero_us.q1630;
         }
-    } else if (!D_00143950[0xA4]) {
-        D_001A4BE0.f15A0 = D_L01_001E2AC0.f14;
-        D_001A4BE0.f1580 = D_L01_001E2AC0.f18;
-        D_001A4BE0.q1630 = D_L01_001E2AC0.q380;
-        func_00388550(D_001A4BE0.m1540, &D_L01_001E2AC0.q380, 0x30);
-        func_00388830(&D_001A4BE0.v1570, D_001A4BE0.v20, D_001A4BE0.f16CC);
-        vec_add_ab(&D_001A4BE0.v1570, &D_001A4BE0.v1570, &D_001A4BE0.v80);
-        D_001A4BE0.q1520 = D_001A4BE0.v1570.q;
+    } else if (!display_is_50hz_us[0xA4]) {
+        hero_us.f15A0 = camera_transform_us.f14;
+        hero_us.f1580 = camera_transform_us.f18;
+        hero_us.q1630 = camera_transform_us.q380;
+        func_00388550(hero_us.m1540, &camera_transform_us.q380, 0x30);
+        func_00388830(&hero_us.v1570, hero_us.v20, hero_us.f16CC);
+        vec_add_ab(&hero_us.v1570, &hero_us.v1570, &hero_us.v80);
+        hero_us.q1520 = hero_us.v1570.q;
     }
-    if (func_L01_0050FF18() || ((D_001A4BE0.w25C4 == 1 || D_001A4BE0.w25C4 == 29) && D_001A4BE0.b25E5)) {
-        if (!D_001A4BE0.w16B0) {
-            actor = D_001A4BE0.p1200;
+    if (hero_camera_allowed() || ((hero_us.w25C4 == 1 || hero_us.w25C4 == 29) && hero_us.b25E5)) {
+        if (!hero_us.w16B0) {
+            actor = hero_us.p1200;
             if (actor && *(s16 *)(actor + 0xAA) != 71) {
-                vec_sub_ab(&D_001A4BE0.v14E0, actor + 0x10, &D_001A4BE0.v80);
-                func_003888C8(&D_001A4BE0.v14E0, (f32 *)&D_001A4BE0.v14E0, &D_001A4BE0.v40);
-                func_003BEA80(D_001A4BE0.v14F0, actor + 0xF0);
+                vec_sub_ab(&hero_us.v14E0, actor + 0x10, &hero_us.v80);
+                func_003888C8(&hero_us.v14E0, (f32 *)&hero_us.v14E0, &hero_us.v40);
+                func_003BEA80(hero_us.v14F0, actor + 0xF0);
             }
-            D_001A4BE0.w16B0 = D_00143950[0xA4] ? D_00143950[0xA4] : 2;
-            D_001A4BE0.f16A8 = 1.0f;
-            D_001A4BE0.w16AC = 0;
-            D_001A4BE0.w16BC = 0;
+            hero_us.w16B0 = display_is_50hz_us[0xA4] ? display_is_50hz_us[0xA4] : 2;
+            hero_us.f16A8 = 1.0f;
+            hero_us.w16AC = 0;
+            hero_us.w16BC = 0;
         }
-    } else if (D_001A4BE0.w25C4 != 1 && D_001A4BE0.w25C4 != 29) D_001A4BE0.w16B0 = 0;
-    if (!D_001A4BE0.b25E4 && D_001A4BE0.w16B0 == 2) func_L01_0050F410();
+    } else if (hero_us.w25C4 != 1 && hero_us.w25C4 != 29) hero_us.w16B0 = 0;
+    if (!hero_us.b25E4 && hero_us.w16B0 == 2) func_L01_0050F410();
 }
 /* localdecomp:end func_L01_0050EE90 */

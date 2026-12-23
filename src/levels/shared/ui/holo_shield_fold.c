@@ -1,30 +1,35 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e29c0.h"
 
 /* declared by functions of L01_003778D0.c, which this file was cut from */
 typedef struct { s32 w[0x2900 / 4]; } Hw_374790;
-typedef struct S_3738B0 S_3738B0;
+typedef struct OpenRiftMoby OpenRiftMoby;
 typedef struct {
     u8 pad0[0x54];
-    S_3738B0 *w54;
+    OpenRiftMoby *w54;
 } S_3738B0m;
-struct S_3738B0 {
+struct OpenRiftMoby {
     u8 pad0[0x10];
     f32 pos[4];
     u8 pad20[0x68 - 0x20];
     S_3738B0m *p68;
 };
-extern S_3738B0 *D_L01_001E10E0;
+extern OpenRiftMoby *open_rifts;
 
 /* localdecomp:start func_L01_00379368 */
-extern void func_L01_004450F0(u8 *, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
 
 /* Makes a Holo Shield start folding away: resets its frame counter and puts it in state 5. */
-void func_L01_00379368(u8 *shield) {
+void holo_shield_fold(u8 *shield) {
     u8 *pvars = *(u8 **)(shield + 104);
     if (pvars != 0) {
         *(s32 *)(pvars + 20) = 0;
     }
-    func_L01_004450F0(shield, 5, -1);
+    moby_set_state(shield, 5, -1);
 }
 /* localdecomp:end func_L01_00379368 */
 
@@ -67,35 +72,35 @@ typedef struct {
     f32 roll4c;
 } W_379398;
 
-extern f32 D_L01_001DDB14;   /* near distance of the fade-in */
-extern f32 D_L01_001DDB18;   /* far distance of the fade-in */
-extern f32 D_L01_001DDB1C;
-extern f32 D_L01_001DDB20;
-extern s32 D_L01_001DDB44;
-extern s32 D_L01_001DDB48;
-extern s32 D_L01_001DDB4C;
-extern s32 D_L01_001DDB50;
-extern s32 D_L01_001DDB54;
-extern s32 D_L01_001DDB24;
-extern s32 D_L01_001DDB28;
-extern s32 D_L01_001DDB2C;
-extern s32 D_L01_001DDB30;
-extern s32 D_L01_001DDB34;
-extern s32 D_L01_001DDB38;
-extern s32 D_L01_001DDB3C;
-extern s32 D_L01_001DDB40;
-extern u8 D_001425C0[];
-extern struct WeaponRow D_L01_002C5600[];
-extern u8 D_L01_001E29C0[];
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_L01_0040E570(void *, void *);
-extern void func_L01_0037BE80(void *, void *, s32, s32, u32, f32, f32, f32, f32, f32, f32, s32);
-extern void func_003D9508(void *, s32, s32, s32, f32, f32, f32);
-extern void func_L01_0037BCF8(void *, void *, s32, u32, s32, f32, f32, f32);
+extern f32 holo_shield_fade_a_start;   /* near distance of the fade-in */
+extern f32 holo_shield_fade_a_end;   /* far distance of the fade-in */
+extern f32 holo_shield_fade_b_start;
+extern f32 holo_shield_fade_b_end;
+extern s32 holo_shield_v1_flat_strip_on;
+extern s32 holo_shield_v1_ring_quads_on;
+extern s32 holo_shield_v1_center_quads_on;
+extern s32 holo_shield_v1_side_strips_on;
+extern s32 holo_shield_v1_overlay_quad_on;
+extern s32 holo_shield_upgrade_quad_texture;
+extern s32 holo_shield_billboard_on;
+extern s32 holo_shield_inner_quads_on;
+extern s32 holo_shield_outer_quads_on;
+extern s32 holo_shield_upgrade_quad_on;
+extern s32 holo_shield_side_strips_on;
+extern s32 holo_shield_fast_strips_on;
+extern s32 holo_shield_flat_strip_on;
+extern u8 item_weapon_rows[];
+extern struct WeaponRow weapon_table_l01[];
+extern u8 camera_position[];
+extern f32 angle_add(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 dist2_xy(void *, void *);
+extern void holo_masked_strip(void *, void *, s32, s32, u32, f32, f32, f32, f32, f32, f32, s32);
+extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
+extern void holo_quad(void *, void *, s32, u32, s32, f32, f32, f32);
 
 /* holo_wall_draw_v3: the standing shield's wall from V3 */
-void func_L01_00379398(M_379398 *shield) {
+void holo_wall_draw_v3(M_379398 *shield) {
     W_379398 *vars = (W_379398 *)shield->state;
     f32 dist;
     f32 t;
@@ -104,26 +109,26 @@ void func_L01_00379398(M_379398 *shield) {
     u32 rgba_a, rgba_b, rgba_c, rgba_d;
     f32 *centre_a, *centre_b, *centre_c, *centre_d, *centre_e;
 
-    vars->roll44 = func_0038DAB8(vars->roll44, func_003824E0(-0.5f, -1.0f) * 0.017453292f);
-    vars->roll34 = func_0038DAB8(vars->roll34, func_003824E0(-1.0f, -2.0f) * 0.017453292f);
-    vars->roll48 = func_0038DAB8(vars->roll48, func_003824E0(-1.0f, -1.5f) * 0.017453292f);
-    vars->roll38 = func_0038DAB8(vars->roll38, func_003824E0(-1.5f, -2.5f) * 0.017453292f);
-    vars->roll4c = func_0038DAB8(vars->roll4c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    vars->roll3c = func_0038DAB8(vars->roll3c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    dist = func_L01_0040E570(shield->pos, D_L01_001E29C0);
-    if (dist < D_L01_001DDB18) {
-        t = (dist - D_L01_001DDB14) / (D_L01_001DDB18 - D_L01_001DDB14);
+    vars->roll44 = angle_add(vars->roll44, rand_range(-0.5f, -1.0f) * 0.017453292f);
+    vars->roll34 = angle_add(vars->roll34, rand_range(-1.0f, -2.0f) * 0.017453292f);
+    vars->roll48 = angle_add(vars->roll48, rand_range(-1.0f, -1.5f) * 0.017453292f);
+    vars->roll38 = angle_add(vars->roll38, rand_range(-1.5f, -2.5f) * 0.017453292f);
+    vars->roll4c = angle_add(vars->roll4c, rand_range(-0.5f, -1.5f) * 0.017453292f);
+    vars->roll3c = angle_add(vars->roll3c, rand_range(-0.5f, -1.5f) * 0.017453292f);
+    dist = dist2_xy(shield->pos, camera_position);
+    if (dist < holo_shield_fade_a_end) {
+        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
         t = 1.0f;
     }
     fade_a = t < 0.0f ? 0.0f : t;
-    if (dist < D_L01_001DDB20) {
-        t = (dist - D_L01_001DDB1C) / (D_L01_001DDB20 - D_L01_001DDB1C);
+    if (dist < holo_shield_fade_b_end) {
+        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
         t = 1.0f;
     }
     fade_b = t < 0.0f ? 0.0f : t;
-    if (0.25f < fade_b && D_L01_001DDB28 != 0) {
+    if (0.25f < fade_b && holo_shield_billboard_on != 0) {
         rgba_a = 0x4FFF4020;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -135,10 +140,10 @@ void func_L01_00379398(M_379398 *shield) {
             rgba_a = (alpha << 24) | 0xFF4020;
         }
         centre_a = shield->pos;
-        func_003D9508(centre_a, 57, rgba_a, 1, 0.2f, 0.0f, vars->roll34);
-        func_003D9508(centre_a, 57, rgba_a, 1, 0.2f, 0.0f, -vars->roll3c);
+        fx_billboard(centre_a, 57, rgba_a, 1, 0.2f, 0.0f, vars->roll34);
+        fx_billboard(centre_a, 57, rgba_a, 1, 0.2f, 0.0f, -vars->roll3c);
     }
-    if (0.25f < fade_b && D_L01_001DDB2C != 0) {
+    if (0.25f < fade_b && holo_shield_inner_quads_on != 0) {
         rgba_b = 0x3FFF2040;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -150,7 +155,7 @@ void func_L01_00379398(M_379398 *shield) {
             rgba_b = (alpha << 24) | 0xFF2040;
         }
         centre_b = shield->pos;
-        func_L01_0037BCF8(shield, centre_b, 11, rgba_b, 1, 0.22500001f, 0.01f, vars->roll38);
+        holo_quad(shield, centre_b, 11, rgba_b, 1, 0.22500001f, 0.01f, vars->roll38);
         rgba_b = 0x157F1010;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -161,9 +166,9 @@ void func_L01_00379398(M_379398 *shield) {
             }
             rgba_b = (alpha << 24) | 0x7F1010;
         }
-        func_L01_0037BCF8(shield, centre_b, 11, rgba_b, 1, 1.0f, 0.01f, vars->roll38);
+        holo_quad(shield, centre_b, 11, rgba_b, 1, 1.0f, 0.01f, vars->roll38);
     }
-    if (0.0f < fade_b && D_L01_001DDB30 != 0) {
+    if (0.0f < fade_b && holo_shield_outer_quads_on != 0) {
         rgba_c = 0x4F204080;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -175,8 +180,8 @@ void func_L01_00379398(M_379398 *shield) {
             rgba_c = (alpha << 24) | 0x204080;
         }
         centre_c = shield->pos;
-        func_L01_0037BCF8(shield, centre_c, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll34);
-        func_L01_0037BCF8(shield, centre_c, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll38);
+        holo_quad(shield, centre_c, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll34);
+        holo_quad(shield, centre_c, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll38);
         rgba_c = 0x1FFF1010;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -187,15 +192,15 @@ void func_L01_00379398(M_379398 *shield) {
             }
             rgba_c = (alpha << 24) | 0xFF1010;
         }
-        func_L01_0037BCF8(shield, centre_c, 8, rgba_c, 1, 1.1f, 0.01f, vars->roll38);
+        holo_quad(shield, centre_c, 8, rgba_c, 1, 1.1f, 0.01f, vars->roll38);
     }
-    if ((D_L01_002C5600 + D_001425C0[0x67])->level >= 4 && D_L01_001DDB34 != 0) {
-        func_L01_0037BCF8(shield, shield->pos, D_L01_001DDB24, 0x5F204080, 1, 1.15f, 0.0f, vars->roll38);
+    if ((weapon_table_l01 + item_weapon_rows[0x67])->level >= 4 && holo_shield_upgrade_quad_on != 0) {
+        holo_quad(shield, shield->pos, holo_shield_upgrade_quad_texture, 0x5F204080, 1, 1.15f, 0.0f, vars->roll38);
     }
-    if (D_L01_001DDB40 != 0) {
-        func_L01_0037BE80(shield, shield->pos, 67, 67, 0x2F404040, 1.0f, 1.0f, 1.0f, vars->roll44, vars->roll34, 0.0f, 0);
+    if (holo_shield_flat_strip_on != 0) {
+        holo_masked_strip(shield, shield->pos, 67, 67, 0x2F404040, 1.0f, 1.0f, 1.0f, vars->roll44, vars->roll34, 0.0f, 0);
     }
-    if (0.0f < fade_a && D_L01_001DDB38 != 0) {
+    if (0.0f < fade_a && holo_shield_side_strips_on != 0) {
         rgba_d = 0x2F604040;
         if (fade_a != 1.0f) {
             s32 alpha = 0x7F;
@@ -207,10 +212,10 @@ void func_L01_00379398(M_379398 *shield) {
             rgba_d = (alpha << 24) | 0x604040;
         }
         centre_d = shield->pos;
-        func_L01_0037BE80(shield, centre_d, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, 0.02f, 0);
-        func_L01_0037BE80(shield, centre_d, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, -0.02f, 0);
+        holo_masked_strip(shield, centre_d, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, 0.02f, 0);
+        holo_masked_strip(shield, centre_d, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, -0.02f, 0);
     }
-    if (0.25f < fade_b && D_L01_001DDB3C != 0) {
+    if (0.25f < fade_b && holo_shield_fast_strips_on != 0) {
         rgba_d = 0x2F80407F;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -222,8 +227,8 @@ void func_L01_00379398(M_379398 *shield) {
             rgba_d = (alpha << 24) | 0x80407F;
         }
         centre_e = shield->pos;
-        func_L01_0037BE80(shield, centre_e, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, 0.04f, 0);
-        func_L01_0037BE80(shield, centre_e, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, -0.04f, 0);
+        holo_masked_strip(shield, centre_e, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, 0.04f, 0);
+        holo_masked_strip(shield, centre_e, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, -0.04f, 0);
     }
 }
 /* localdecomp:end func_L01_00379398 */
@@ -248,24 +253,24 @@ typedef struct {
     f32 strip_spin[3];             /* 0x44: the masked strips' turns */
 } HoloShield_379B20;
 
-extern f32 D_L01_001DDB14;   /* near distance of the fade-in */
-extern f32 D_L01_001DDB18;   /* far distance of the fade-in */
-extern f32 D_L01_001DDB1C;
-extern f32 D_L01_001DDB20;
-extern s32 D_L01_001DDB44;
-extern s32 D_L01_001DDB48;
-extern s32 D_L01_001DDB4C;
-extern s32 D_L01_001DDB50;
-extern s32 D_L01_001DDB54;
-extern u8 D_L01_001E29C0[];      /* the point the fades measure from */
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_L01_0040E570(void *, void *);
-extern void func_L01_0037BE80(void *, void *, s32, s32, u32, f32, f32, f32, f32, f32, f32, s32);
-extern void func_L01_0037BCF8(void *, void *, s32, u32, s32, f32, f32, f32);
+extern f32 holo_shield_fade_a_start;   /* near distance of the fade-in */
+extern f32 holo_shield_fade_a_end;   /* far distance of the fade-in */
+extern f32 holo_shield_fade_b_start;
+extern f32 holo_shield_fade_b_end;
+extern s32 holo_shield_v1_flat_strip_on;
+extern s32 holo_shield_v1_ring_quads_on;
+extern s32 holo_shield_v1_center_quads_on;
+extern s32 holo_shield_v1_side_strips_on;
+extern s32 holo_shield_v1_overlay_quad_on;
+extern u8 camera_position[];      /* the point the fades measure from */
+extern f32 angle_add(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 dist2_xy(void *, void *);
+extern void holo_masked_strip(void *, void *, s32, s32, u32, f32, f32, f32, f32, f32, f32, s32);
+extern void holo_quad(void *, void *, s32, u32, s32, f32, f32, f32);
 
 /* holo_wall_draw_v1: draw the standing Holo Shield's wall (V1-V2) */
-void func_L01_00379B20(struct Moby *shield) {
+void holo_wall_draw_v1(struct Moby *shield) {
     Vec4f *centre_a, *centre_b, *centre_c;
     HoloShield_379B20 *vars = shield->pvar;
     f32 dist;
@@ -274,29 +279,29 @@ void func_L01_00379B20(struct Moby *shield) {
     f32 fade_b;
     u32 rgba_a, rgba_b, rgba_c, rgba_d;
 
-    vars->strip_spin[0] = func_0038DAB8(vars->strip_spin[0], func_003824E0(-0.5f, -1.0f) * 0.017453292f);
-    vars->quad_spin[0] = func_0038DAB8(vars->quad_spin[0], func_003824E0(-1.0f, -2.0f) * 0.017453292f);
-    vars->strip_spin[1] = func_0038DAB8(vars->strip_spin[1], func_003824E0(-1.0f, -1.5f) * 0.017453292f);
-    vars->quad_spin[1] = func_0038DAB8(vars->quad_spin[1], func_003824E0(1.5f, 2.5f) * 0.017453292f);
-    vars->strip_spin[2] = func_0038DAB8(vars->strip_spin[2], func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    vars->quad_spin[2] = func_0038DAB8(vars->quad_spin[2], func_003824E0(0.5f, 1.5f) * 0.017453292f);
-    dist = func_L01_0040E570(&shield->position, D_L01_001E29C0);
-    if (dist < D_L01_001DDB18) {
-        t = (dist - D_L01_001DDB14) / (D_L01_001DDB18 - D_L01_001DDB14);
+    vars->strip_spin[0] = angle_add(vars->strip_spin[0], rand_range(-0.5f, -1.0f) * 0.017453292f);
+    vars->quad_spin[0] = angle_add(vars->quad_spin[0], rand_range(-1.0f, -2.0f) * 0.017453292f);
+    vars->strip_spin[1] = angle_add(vars->strip_spin[1], rand_range(-1.0f, -1.5f) * 0.017453292f);
+    vars->quad_spin[1] = angle_add(vars->quad_spin[1], rand_range(1.5f, 2.5f) * 0.017453292f);
+    vars->strip_spin[2] = angle_add(vars->strip_spin[2], rand_range(-0.5f, -1.5f) * 0.017453292f);
+    vars->quad_spin[2] = angle_add(vars->quad_spin[2], rand_range(0.5f, 1.5f) * 0.017453292f);
+    dist = dist2_xy(&shield->position, camera_position);
+    if (dist < holo_shield_fade_a_end) {
+        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
         t = 1.0f;
     }
     fade_a = t < 0.0f ? 0.0f : t;
-    if (dist < D_L01_001DDB20) {
-        t = (dist - D_L01_001DDB1C) / (D_L01_001DDB20 - D_L01_001DDB1C);
+    if (dist < holo_shield_fade_b_end) {
+        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
         t = 1.0f;
     }
     fade_b = t < 0.0f ? 0.0f : t;
-    if (D_L01_001DDB44 != 0) {
-        func_L01_0037BE80(shield, &shield->position, 71, 72, 0x8FFF0032, 1.0f, 1.0f, 1.7f, vars->strip_spin[0], vars->quad_spin[0], 0.0f, 0);
+    if (holo_shield_v1_flat_strip_on != 0) {
+        holo_masked_strip(shield, &shield->position, 71, 72, 0x8FFF0032, 1.0f, 1.0f, 1.7f, vars->strip_spin[0], vars->quad_spin[0], 0.0f, 0);
     }
-    if (fade_a > 0.0f && D_L01_001DDB48 != 0) {
+    if (fade_a > 0.0f && holo_shield_v1_ring_quads_on != 0) {
         rgba_a = 0x2F804020;
         if (fade_a != 1.0f) {
             s32 alpha = 0x7F;
@@ -308,10 +313,10 @@ void func_L01_00379B20(struct Moby *shield) {
             rgba_a = (alpha << 24) | 0x804020;
         }
         centre_a = &shield->position;
-        func_L01_0037BCF8(shield, centre_a, 27, rgba_a, 1, 1.15f, 0.0f, vars->quad_spin[0]);
-        func_L01_0037BCF8(shield, centre_a, 27, rgba_a, 1, 1.15f, 0.0f, vars->quad_spin[1]);
+        holo_quad(shield, centre_a, 27, rgba_a, 1, 1.15f, 0.0f, vars->quad_spin[0]);
+        holo_quad(shield, centre_a, 27, rgba_a, 1, 1.15f, 0.0f, vars->quad_spin[1]);
     }
-    if (fade_b > 0.0f && D_L01_001DDB4C != 0) {
+    if (fade_b > 0.0f && holo_shield_v1_center_quads_on != 0) {
         rgba_b = 0x7FFF0032;
         if (fade_b != 1.0f) {
             s32 full = 0x7F;
@@ -321,7 +326,7 @@ void func_L01_00379B20(struct Moby *shield) {
             rgba_b = (alpha << 24) | 0xFF0032;
         }
         centre_b = &shield->position;
-        func_L01_0037BCF8(shield, centre_b, 76, rgba_b, 1, 0.5f, 0.0f, -vars->quad_spin[1]);
+        holo_quad(shield, centre_b, 76, rgba_b, 1, 0.5f, 0.0f, -vars->quad_spin[1]);
         rgba_b = 0x7F300505;
         if (fade_b != 1.0f) {
             s32 full = 0x7F;
@@ -330,9 +335,9 @@ void func_L01_00379B20(struct Moby *shield) {
             s32 alpha = (wide >> 7) == 0 ? scaled : 0x7F;
             rgba_b = (alpha << 24) | 0x300505;
         }
-        func_L01_0037BCF8(shield, centre_b, 76, rgba_b, 1, 0.2f, 0.0f, vars->quad_spin[1]);
+        holo_quad(shield, centre_b, 76, rgba_b, 1, 0.2f, 0.0f, vars->quad_spin[1]);
     }
-    if (fade_a > 0.0f && D_L01_001DDB50 != 0) {
+    if (fade_a > 0.0f && holo_shield_v1_side_strips_on != 0) {
         rgba_c = 0x8F804020;
         if (fade_a != 1.0f) {
             s32 alpha = 0x7F;
@@ -344,7 +349,7 @@ void func_L01_00379B20(struct Moby *shield) {
             rgba_c = (alpha << 24) | 0x804020;
         }
         centre_c = &shield->position;
-        func_L01_0037BE80(shield, centre_c, 71, 72, rgba_c, 1.0f, 1.0f, 1.7f, vars->strip_spin[1], vars->quad_spin[1], 0.05f, 0);
+        holo_masked_strip(shield, centre_c, 71, 72, rgba_c, 1.0f, 1.0f, 1.7f, vars->strip_spin[1], vars->quad_spin[1], 0.05f, 0);
         rgba_c = 0x8F20207F;
         if (fade_a != 1.0f) {
             s32 alpha = 0x7F;
@@ -355,9 +360,9 @@ void func_L01_00379B20(struct Moby *shield) {
             }
             rgba_c = (alpha << 24) | 0x20207F;
         }
-        func_L01_0037BE80(shield, centre_c, 71, 72, rgba_c, 1.0f, 1.0f, 1.7f, vars->strip_spin[2], vars->quad_spin[2], 0.1f, 0);
+        holo_masked_strip(shield, centre_c, 71, 72, rgba_c, 1.0f, 1.0f, 1.7f, vars->strip_spin[2], vars->quad_spin[2], 0.1f, 0);
     }
-    if (fade_b > 0.0f && D_L01_001DDB54 != 0) {
+    if (fade_b > 0.0f && holo_shield_v1_overlay_quad_on != 0) {
         rgba_d = 0x7F204080;
         if (fade_b != 1.0f) {
             s32 full = 0x7F;
@@ -366,7 +371,7 @@ void func_L01_00379B20(struct Moby *shield) {
             s32 alpha = (wide >> 7) == 0 ? scaled : 0x7F;
             rgba_d = (alpha << 24) | 0x204080;
         }
-        func_L01_0037BCF8(shield, &shield->position, 75, rgba_d, 0, 0.6f, 0.0f, vars->quad_spin[0]);
+        holo_quad(shield, &shield->position, 75, rgba_d, 0, 0.6f, 0.0f, vars->quad_spin[0]);
     }
 }
 /* localdecomp:end func_L01_00379B20 */
@@ -397,7 +402,7 @@ typedef struct {
     f32 pos[4];       /* 0x10 */
     u8 pad20[0x68 - 0x20];
     u8 *state;        /* 0x68 */
-} M_37A0F8;
+} HoloShieldMoby;
 
 typedef struct {
     u8 pad0[0x34];
@@ -408,34 +413,34 @@ typedef struct {
     f32 roll44;
     f32 roll48;
     f32 roll4c;
-} W_37A0F8;
+} HoloShieldHitPvars;
 
-extern f32 D_L01_001DDB14;   /* near distance of the fade-in */
-extern f32 D_L01_001DDB18;   /* far distance of the fade-in */
-extern f32 D_L01_001DDB1C;
-extern f32 D_L01_001DDB20;
-extern s32 D_L01_001DDB44;
-extern s32 D_L01_001DDB48;
-extern s32 D_L01_001DDB4C;
-extern s32 D_L01_001DDB50;
-extern s32 D_L01_001DDB54;
-extern s32 D_L01_001DDB24;
-extern s32 D_L01_001DDB28;
-extern s32 D_L01_001DDB2C;
-extern s32 D_L01_001DDB30;
-extern s32 D_L01_001DDB34;
-extern s32 D_L01_001DDB38;
-extern s32 D_L01_001DDB3C;
-extern s32 D_L01_001DDB40;
-extern u8 D_001425C0[];
-extern struct WeaponRow D_L01_002C5600[];
-extern u8 D_L01_001E29C0[];
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_L01_0040E570(void *, void *);
-extern void func_L01_0037BE80(void *, void *, s32, s32, u32, f32, f32, f32, f32, f32, f32, s32);
-extern void func_003D9508(void *, s32, s32, s32, f32, f32, f32);
-extern void func_L01_0037BCF8(void *, void *, s32, u32, s32, f32, f32, f32);
+extern f32 holo_shield_fade_a_start;   /* near distance of the fade-in */
+extern f32 holo_shield_fade_a_end;   /* far distance of the fade-in */
+extern f32 holo_shield_fade_b_start;
+extern f32 holo_shield_fade_b_end;
+extern s32 holo_shield_v1_flat_strip_on;
+extern s32 holo_shield_v1_ring_quads_on;
+extern s32 holo_shield_v1_center_quads_on;
+extern s32 holo_shield_v1_side_strips_on;
+extern s32 holo_shield_v1_overlay_quad_on;
+extern s32 holo_shield_upgrade_quad_texture;
+extern s32 holo_shield_billboard_on;
+extern s32 holo_shield_inner_quads_on;
+extern s32 holo_shield_outer_quads_on;
+extern s32 holo_shield_upgrade_quad_on;
+extern s32 holo_shield_side_strips_on;
+extern s32 holo_shield_fast_strips_on;
+extern s32 holo_shield_flat_strip_on;
+extern u8 item_weapon_rows[];
+extern struct WeaponRow weapon_table_l01[];
+extern u8 camera_position[];
+extern f32 angle_add(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 dist2_xy(void *, void *);
+extern void holo_masked_strip(void *, void *, s32, s32, u32, f32, f32, f32, f32, f32, f32, s32);
+extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
+extern void holo_quad(void *, void *, s32, u32, s32, f32, f32, f32);
 
 static inline u32 func_L01_0037A0F8_fade(u32 color, f32 fade, f32 scale) {
     unsigned long a;
@@ -455,8 +460,8 @@ static inline u32 func_L01_0037A0F8_fade(u32 color, f32 fade, f32 scale) {
 }
 
 /* holo_hit_draw_v3: the wall as a hit shakes it, from V3 */
-void func_L01_0037A0F8(M_37A0F8 *shield) {
-    W_37A0F8 *vars = (W_37A0F8 *)shield->state;
+void holo_hit_draw_v3(HoloShieldMoby *shield) {
+    HoloShieldHitPvars *vars = (HoloShieldHitPvars *)shield->state;
     f32 dist;
     f32 t;
     f32 fade_a;
@@ -468,72 +473,72 @@ void func_L01_0037A0F8(M_37A0F8 *shield) {
     u32 rgb;
     f32 *centre;
 
-    vars->roll44 = func_0038DAB8(vars->roll44, func_003824E0(-0.5f, -1.0f) * 0.017453292f);
-    vars->roll34 = func_0038DAB8(vars->roll34, func_003824E0(-1.0f, -2.0f) * 0.017453292f);
-    vars->roll48 = func_0038DAB8(vars->roll48, func_003824E0(-1.0f, -1.5f) * 0.017453292f);
-    vars->roll38 = func_0038DAB8(vars->roll38, func_003824E0(-1.5f, -2.5f) * 0.017453292f);
-    vars->roll4c = func_0038DAB8(vars->roll4c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    vars->roll3c = func_0038DAB8(vars->roll3c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    dist = func_L01_0040E570(shield->pos, D_L01_001E29C0);
-    if (dist < D_L01_001DDB18) {
-        t = (dist - D_L01_001DDB14) / (D_L01_001DDB18 - D_L01_001DDB14);
+    vars->roll44 = angle_add(vars->roll44, rand_range(-0.5f, -1.0f) * 0.017453292f);
+    vars->roll34 = angle_add(vars->roll34, rand_range(-1.0f, -2.0f) * 0.017453292f);
+    vars->roll48 = angle_add(vars->roll48, rand_range(-1.0f, -1.5f) * 0.017453292f);
+    vars->roll38 = angle_add(vars->roll38, rand_range(-1.5f, -2.5f) * 0.017453292f);
+    vars->roll4c = angle_add(vars->roll4c, rand_range(-0.5f, -1.5f) * 0.017453292f);
+    vars->roll3c = angle_add(vars->roll3c, rand_range(-0.5f, -1.5f) * 0.017453292f);
+    dist = dist2_xy(shield->pos, camera_position);
+    if (dist < holo_shield_fade_a_end) {
+        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
         t = 1.0f;
     }
     fade_a = t < 0.0f ? 0.0f : t;
-    if (dist < D_L01_001DDB20) {
-        t = (dist - D_L01_001DDB1C) / (D_L01_001DDB20 - D_L01_001DDB1C);
+    if (dist < holo_shield_fade_b_end) {
+        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
         t = 1.0f;
     }
     fade_b = t < 0.0f ? 0.0f : t;
     centre = shield->pos;
-    if (0.25f < fade_b && D_L01_001DDB28 != 0) {
+    if (0.25f < fade_b && holo_shield_billboard_on != 0) {
         {
             rgba_a = 0x4FFF4020;
             rgba_a = func_L01_0037A0F8_fade(rgba_a, fade_b, 79.0f);
-            func_003D9508(centre, 57, rgba_a, 1, 0.2f, 0.0f, vars->roll34);
-            func_003D9508(centre, 57, rgba_a, 1, 0.2f, 0.0f, -vars->roll3c);
+            fx_billboard(centre, 57, rgba_a, 1, 0.2f, 0.0f, vars->roll34);
+            fx_billboard(centre, 57, rgba_a, 1, 0.2f, 0.0f, -vars->roll3c);
         }
     }
-    if (0.25f < fade_b && D_L01_001DDB2C != 0) {
+    if (0.25f < fade_b && holo_shield_inner_quads_on != 0) {
         {
             rgba_b = 0x3FFF2040;
         rgba_b = func_L01_0037A0F8_fade(rgba_b, fade_b, 63.0f);
-            func_L01_0037BCF8(shield, centre, 11, rgba_b, 1, 0.22500001f, 0.01f, vars->roll38);
+            holo_quad(shield, centre, 11, rgba_b, 1, 0.22500001f, 0.01f, vars->roll38);
             rgba_b = 0x157F1010;
         rgba_b = func_L01_0037A0F8_fade(rgba_b, fade_b, 21.0f);
-            func_L01_0037BCF8(shield, centre, 11, rgba_b, 1, 1.0f, 0.01f, vars->roll38);
+            holo_quad(shield, centre, 11, rgba_b, 1, 1.0f, 0.01f, vars->roll38);
         }
     }
-    if (0.0f < fade_b && D_L01_001DDB30 != 0) {
+    if (0.0f < fade_b && holo_shield_outer_quads_on != 0) {
         rgba_c = 0x4F204080;
         rgba_c = func_L01_0037A0F8_fade(rgba_c, fade_b, 79.0f);
-        func_L01_0037BCF8(shield, centre, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll34);
-        func_L01_0037BCF8(shield, centre, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll38);
+        holo_quad(shield, centre, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll34);
+        holo_quad(shield, centre, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll38);
     }
-    if ((D_L01_002C5600 + D_001425C0[0x67])->level >= 4 && D_L01_001DDB34 != 0) {
-        func_L01_0037BCF8(shield, centre, D_L01_001DDB24, 0x5F204080, 1, 1.15f, 0.0f, vars->roll38);
+    if ((weapon_table_l01 + item_weapon_rows[0x67])->level >= 4 && holo_shield_upgrade_quad_on != 0) {
+        holo_quad(shield, centre, holo_shield_upgrade_quad_texture, 0x5F204080, 1, 1.15f, 0.0f, vars->roll38);
     }
     if (vars->grow < 1.1f) {
         vars->grow += 0.05f;
-        func_L01_0037BCF8(shield, centre, 8, 0x25204080, 1, vars->grow, 0.01f, vars->roll38);
+        holo_quad(shield, centre, 8, 0x25204080, 1, vars->grow, 0.01f, vars->roll38);
     }
-    func_L01_0037BCF8(shield, centre, 8, 0x4F204080, 1, 1.1f, 0.01f, vars->roll38);
-    if (D_L01_001DDB40 != 0) {
-        func_L01_0037BE80(shield, centre, 67, 67, 0x2F404040, 1.0f, 1.0f, 1.0f, vars->roll44, vars->roll34, 0.0f, 0);
+    holo_quad(shield, centre, 8, 0x4F204080, 1, 1.1f, 0.01f, vars->roll38);
+    if (holo_shield_flat_strip_on != 0) {
+        holo_masked_strip(shield, centre, 67, 67, 0x2F404040, 1.0f, 1.0f, 1.0f, vars->roll44, vars->roll34, 0.0f, 0);
     }
-    if (0.0f < fade_a && D_L01_001DDB38 != 0) {
+    if (0.0f < fade_a && holo_shield_side_strips_on != 0) {
         rgba_d = 0x2F604040;
         rgba_d = func_L01_0037A0F8_fade(rgba_d, fade_a, 47.0f);
-        func_L01_0037BE80(shield, centre, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, 0.02f, 0);
-        func_L01_0037BE80(shield, centre, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, -0.02f, 0);
+        holo_masked_strip(shield, centre, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, 0.02f, 0);
+        holo_masked_strip(shield, centre, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, -0.02f, 0);
     }
-    if (0.25f < fade_b && D_L01_001DDB3C != 0) {
+    if (0.25f < fade_b && holo_shield_fast_strips_on != 0) {
         rgba_e = 0x2F80407F;
         rgba_e = func_L01_0037A0F8_fade(rgba_e, fade_b, 47.0f);
-        func_L01_0037BE80(shield, centre, 67, 67, rgba_e, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, 0.04f, 0);
-        func_L01_0037BE80(shield, centre, 67, 67, rgba_e, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, -0.04f, 0);
+        holo_masked_strip(shield, centre, 67, 67, rgba_e, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, 0.04f, 0);
+        holo_masked_strip(shield, centre, 67, 67, rgba_e, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, -0.04f, 0);
     }
 }
 /* localdecomp:end func_L01_0037A0F8 */
@@ -586,41 +591,41 @@ void func_L01_0037A880(M_37A880 *shield) {
     f32 fade_b;
     f32 *centre;
 
-    vars->roll44 = func_0038DAB8(vars->roll44, func_003824E0(-0.5f, -1.0f) * 0.017453292f);
-    vars->roll34 = func_0038DAB8(vars->roll34, func_003824E0(-1.0f, -2.0f) * 0.017453292f);
-    vars->roll48 = func_0038DAB8(vars->roll48, func_003824E0(-1.0f, -1.5f) * 0.017453292f);
-    vars->roll38 = func_0038DAB8(vars->roll38, func_003824E0(1.5f, 2.5f) * 0.017453292f);
-    vars->roll4c = func_0038DAB8(vars->roll4c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    vars->roll3c = func_0038DAB8(vars->roll3c, func_003824E0(0.5f, 1.5f) * 0.017453292f);
-    dist = func_L01_0040E570(shield->pos, D_L01_001E29C0);
-    if (dist < D_L01_001DDB18) {
-        t = (dist - D_L01_001DDB14) / (D_L01_001DDB18 - D_L01_001DDB14);
+    vars->roll44 = angle_add(vars->roll44, rand_range(-0.5f, -1.0f) * 0.017453292f);
+    vars->roll34 = angle_add(vars->roll34, rand_range(-1.0f, -2.0f) * 0.017453292f);
+    vars->roll48 = angle_add(vars->roll48, rand_range(-1.0f, -1.5f) * 0.017453292f);
+    vars->roll38 = angle_add(vars->roll38, rand_range(1.5f, 2.5f) * 0.017453292f);
+    vars->roll4c = angle_add(vars->roll4c, rand_range(-0.5f, -1.5f) * 0.017453292f);
+    vars->roll3c = angle_add(vars->roll3c, rand_range(0.5f, 1.5f) * 0.017453292f);
+    dist = dist2_xy(shield->pos, camera_position);
+    if (dist < holo_shield_fade_a_end) {
+        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
         t = 1.0f;
     }
     fade_a = t < 0.0f ? 0.0f : t;
-    if (dist < D_L01_001DDB20) {
-        t = (dist - D_L01_001DDB1C) / (D_L01_001DDB20 - D_L01_001DDB1C);
+    if (dist < holo_shield_fade_b_end) {
+        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
         t = 1.0f;
     }
     fade_b = t < 0.0f ? 0.0f : t;
     centre = shield->pos;
-    if (D_L01_001DDB44 != 0) {
-        func_L01_0037BE80(shield, centre, 71, 72, 0x8F800032, 1.0f, 1.0f, 1.7f, vars->roll44, vars->roll34, 0.0f, 0);
+    if (holo_shield_v1_flat_strip_on != 0) {
+        holo_masked_strip(shield, centre, 71, 72, 0x8F800032, 1.0f, 1.0f, 1.7f, vars->roll44, vars->roll34, 0.0f, 0);
     }
-    if (0.0f < fade_a && D_L01_001DDB50 != 0) {
-        func_L01_0037BE80(shield, centre, 71, 72, fade_0037A880(0x8F204080, fade_a), 1.0f, 1.0f, 1.7f, vars->roll48, vars->roll38, 0.05f, 0);
-        func_L01_0037BE80(shield, centre, 71, 72, fade_0037A880(0x8F7F2020, fade_a), 1.0f, 1.0f, 1.7f, vars->roll4c, vars->roll3c, 0.1f, 0);
+    if (0.0f < fade_a && holo_shield_v1_side_strips_on != 0) {
+        holo_masked_strip(shield, centre, 71, 72, fade_0037A880(0x8F204080, fade_a), 1.0f, 1.0f, 1.7f, vars->roll48, vars->roll38, 0.05f, 0);
+        holo_masked_strip(shield, centre, 71, 72, fade_0037A880(0x8F7F2020, fade_a), 1.0f, 1.0f, 1.7f, vars->roll4c, vars->roll3c, 0.1f, 0);
     }
-    func_L01_0037BCF8(shield, centre, 27, 0x2F2040FF, 1, 1.15f, 0.0f, vars->roll34);
-    func_L01_0037BCF8(shield, centre, 27, 0x2F2040FF, 1, 1.15f, 0.0f, vars->roll38);
-    if (0.0f < fade_b && D_L01_001DDB4C != 0) {
-        func_L01_0037BCF8(shield, centre, 76, fade_0037A880(0x7F320080, fade_b), 1, 0.5f, 0.0f, -vars->roll38);
-        func_L01_0037BCF8(shield, centre, 76, fade_0037A880(0x7F050530, fade_b), 1, 0.2f, 0.0f, vars->roll38);
+    holo_quad(shield, centre, 27, 0x2F2040FF, 1, 1.15f, 0.0f, vars->roll34);
+    holo_quad(shield, centre, 27, 0x2F2040FF, 1, 1.15f, 0.0f, vars->roll38);
+    if (0.0f < fade_b && holo_shield_v1_center_quads_on != 0) {
+        holo_quad(shield, centre, 76, fade_0037A880(0x7F320080, fade_b), 1, 0.5f, 0.0f, -vars->roll38);
+        holo_quad(shield, centre, 76, fade_0037A880(0x7F050530, fade_b), 1, 0.2f, 0.0f, vars->roll38);
     }
-    if (0.0f < fade_b && D_L01_001DDB54 != 0) {
-        func_L01_0037BCF8(shield, centre, 75, fade_0037A880(0x7F204080, fade_b), 0, 0.6f, 0.0f, vars->roll34);
+    if (0.0f < fade_b && holo_shield_v1_overlay_quad_on != 0) {
+        holo_quad(shield, centre, 75, fade_0037A880(0x7F204080, fade_b), 0, 0.6f, 0.0f, vars->roll34);
     }
 }
 /* localdecomp:end func_L01_0037A880 */
@@ -649,34 +654,34 @@ typedef struct {
     f32 quad_spin[3];              /* 0x34: the quads' turns (and the strips' second), stepped a random few degrees a frame */
     u8 pad_40[0x44 - 0x40];
     f32 strip_spin[3];             /* 0x44: the masked strips' turns */
-} HoloShield_37ADE0;
+} HoloShieldPvars;
 
-extern f32 D_L01_001DDB14;   /* near distance of the fade-in */
-extern f32 D_L01_001DDB18;   /* far distance of the fade-in */
-extern f32 D_L01_001DDB1C;
-extern f32 D_L01_001DDB20;
-extern s32 D_L01_001DDB24;
-extern s32 D_L01_001DDB28;
-extern s32 D_L01_001DDB2C;
-extern s32 D_L01_001DDB30;
-extern s32 D_L01_001DDB34;
-extern s32 D_L01_001DDB38;
-extern s32 D_L01_001DDB3C;
-extern s32 D_L01_001DDB40;
-extern u8 D_001425C0[];
-extern struct WeaponRow D_L01_002C5600[];
-extern u8 D_L01_001E29C0[];      /* the point the fades measure from */
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_L01_0040E570(void *, void *);
-extern void func_L01_0037BE80(void *, void *, s32, s32, u32, f32, f32, f32, f32, f32, f32, s32);
-extern void func_003D9508(void *, s32, s32, s32, f32, f32, f32);
-extern void func_L01_0037BCF8(void *, void *, s32, u32, s32, f32, f32, f32);
+extern f32 holo_shield_fade_a_start;   /* near distance of the fade-in */
+extern f32 holo_shield_fade_a_end;   /* far distance of the fade-in */
+extern f32 holo_shield_fade_b_start;
+extern f32 holo_shield_fade_b_end;
+extern s32 holo_shield_upgrade_quad_texture;
+extern s32 holo_shield_billboard_on;
+extern s32 holo_shield_inner_quads_on;
+extern s32 holo_shield_outer_quads_on;
+extern s32 holo_shield_upgrade_quad_on;
+extern s32 holo_shield_side_strips_on;
+extern s32 holo_shield_fast_strips_on;
+extern s32 holo_shield_flat_strip_on;
+extern u8 item_weapon_rows[];
+extern struct WeaponRow weapon_table_l01[];
+extern u8 camera_position[];      /* the point the fades measure from */
+extern f32 angle_add(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 dist2_xy(void *, void *);
+extern void holo_masked_strip(void *, void *, s32, s32, u32, f32, f32, f32, f32, f32, f32, s32);
+extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
+extern void holo_quad(void *, void *, s32, u32, s32, f32, f32, f32);
 
 /* holo_fold_draw_v3: the folding shield from V3 (state 5): holo_wall_draw_v3's layers, each alpha
    falling 2 a frame (the disc 3), the stars at half size; sets the moby's alpha to 0x15 less the frame. */
-void func_L01_0037ADE0(struct Moby *shield) {
-    HoloShield_37ADE0 *vars = shield->pvar;
+void holo_fold_draw_v3(struct Moby *shield) {
+    HoloShieldPvars *vars = shield->pvar;
 
     f32 dist;
     f32 t;
@@ -687,26 +692,26 @@ void func_L01_0037ADE0(struct Moby *shield) {
     if (vars == 0) {
         return;
     }
-    vars->strip_spin[0] = func_0038DAB8(vars->strip_spin[0], func_003824E0(-0.5f, -1.0f) * 0.017453292f);
-    vars->quad_spin[0] = func_0038DAB8(vars->quad_spin[0], func_003824E0(-1.0f, -2.0f) * 0.017453292f);
-    vars->strip_spin[1] = func_0038DAB8(vars->strip_spin[1], func_003824E0(-1.0f, -1.5f) * 0.017453292f);
-    vars->quad_spin[1] = func_0038DAB8(vars->quad_spin[1], func_003824E0(-1.5f, -2.5f) * 0.017453292f);
-    vars->strip_spin[2] = func_0038DAB8(vars->strip_spin[2], func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    vars->quad_spin[2] = func_0038DAB8(vars->quad_spin[2], func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    dist = func_L01_0040E570(&shield->position, D_L01_001E29C0);
-    if (dist < D_L01_001DDB18) {
-        t = (dist - D_L01_001DDB14) / (D_L01_001DDB18 - D_L01_001DDB14);
+    vars->strip_spin[0] = angle_add(vars->strip_spin[0], rand_range(-0.5f, -1.0f) * 0.017453292f);
+    vars->quad_spin[0] = angle_add(vars->quad_spin[0], rand_range(-1.0f, -2.0f) * 0.017453292f);
+    vars->strip_spin[1] = angle_add(vars->strip_spin[1], rand_range(-1.0f, -1.5f) * 0.017453292f);
+    vars->quad_spin[1] = angle_add(vars->quad_spin[1], rand_range(-1.5f, -2.5f) * 0.017453292f);
+    vars->strip_spin[2] = angle_add(vars->strip_spin[2], rand_range(-0.5f, -1.5f) * 0.017453292f);
+    vars->quad_spin[2] = angle_add(vars->quad_spin[2], rand_range(-0.5f, -1.5f) * 0.017453292f);
+    dist = dist2_xy(&shield->position, camera_position);
+    if (dist < holo_shield_fade_a_end) {
+        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
         t = 1.0f;
     }
     fade_a = t < 0.0f ? 0.0f : t;
-    if (dist < D_L01_001DDB20) {
-        t = (dist - D_L01_001DDB1C) / (D_L01_001DDB20 - D_L01_001DDB1C);
+    if (dist < holo_shield_fade_b_end) {
+        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
         t = 1.0f;
     }
     fade_b = t < 0.0f ? 0.0f : t;
-    if (0.25f < fade_b && D_L01_001DDB28 != 0) {
+    if (0.25f < fade_b && holo_shield_billboard_on != 0) {
         rgba_a = 0x4FFF4020;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -717,10 +722,10 @@ void func_L01_0037ADE0(struct Moby *shield) {
             }
             rgba_a = (alpha << 24) | 0xFF4020;
         }
-        func_003D9508(&shield->position, 57, ((0x4F - vars->frame * 2) << 24) | (rgba_a & 0xFFFFFF), 1, 0.1875f, 0.0f, vars->quad_spin[0]);
-        func_003D9508(&shield->position, 57, ((0x4F - vars->frame * 2) << 24) | (rgba_a & 0xFFFFFF), 1, 0.1875f, 0.0f, -vars->quad_spin[2]);
+        fx_billboard(&shield->position, 57, ((0x4F - vars->frame * 2) << 24) | (rgba_a & 0xFFFFFF), 1, 0.1875f, 0.0f, vars->quad_spin[0]);
+        fx_billboard(&shield->position, 57, ((0x4F - vars->frame * 2) << 24) | (rgba_a & 0xFFFFFF), 1, 0.1875f, 0.0f, -vars->quad_spin[2]);
     }
-    if (0.25f < fade_b && D_L01_001DDB2C != 0) {
+    if (0.25f < fade_b && holo_shield_inner_quads_on != 0) {
         rgba_b = 0x3FFF2040;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -731,7 +736,7 @@ void func_L01_0037ADE0(struct Moby *shield) {
             }
             rgba_b = (alpha << 24) | 0xFF2040;
         }
-        func_L01_0037BCF8(shield, &shield->position, 11, ((0x3F - vars->frame * 2) << 24) | (rgba_b & 0xFFFFFF), 1, 0.22500001f, 0.01f, vars->quad_spin[1]);
+        holo_quad(shield, &shield->position, 11, ((0x3F - vars->frame * 2) << 24) | (rgba_b & 0xFFFFFF), 1, 0.22500001f, 0.01f, vars->quad_spin[1]);
         rgba_b = 0x157F1010;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -742,9 +747,9 @@ void func_L01_0037ADE0(struct Moby *shield) {
             }
             rgba_b = (alpha << 24) | 0x7F1010;
         }
-        func_L01_0037BCF8(shield, &shield->position, 11, ((0x15 - vars->frame * 2) << 24) | (rgba_b & 0xFFFFFF), 1, 1.0f, 0.01f, vars->quad_spin[1]);
+        holo_quad(shield, &shield->position, 11, ((0x15 - vars->frame * 2) << 24) | (rgba_b & 0xFFFFFF), 1, 1.0f, 0.01f, vars->quad_spin[1]);
     }
-    if (0.0f < fade_b && D_L01_001DDB30 != 0) {
+    if (0.0f < fade_b && holo_shield_outer_quads_on != 0) {
         rgba_c = 0x4F204080;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -755,8 +760,8 @@ void func_L01_0037ADE0(struct Moby *shield) {
             }
             rgba_c = (alpha << 24) | 0x204080;
         }
-        func_L01_0037BCF8(shield, &shield->position, 27, ((0x4F - vars->frame * 2) << 24) | (rgba_c & 0xFFFFFF), 1, 1.15f, 0.0f, vars->quad_spin[0]);
-        func_L01_0037BCF8(shield, &shield->position, 27, ((0x4F - vars->frame * 2) << 24) | (rgba_c & 0xFFFFFF), 1, 1.15f, 0.0f, vars->quad_spin[1]);
+        holo_quad(shield, &shield->position, 27, ((0x4F - vars->frame * 2) << 24) | (rgba_c & 0xFFFFFF), 1, 1.15f, 0.0f, vars->quad_spin[0]);
+        holo_quad(shield, &shield->position, 27, ((0x4F - vars->frame * 2) << 24) | (rgba_c & 0xFFFFFF), 1, 1.15f, 0.0f, vars->quad_spin[1]);
         rgba_c = 0x1FFF1010;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -767,15 +772,15 @@ void func_L01_0037ADE0(struct Moby *shield) {
             }
             rgba_c = (alpha << 24) | 0xFF1010;
         }
-        func_L01_0037BCF8(shield, &shield->position, 8, ((0x3F - vars->frame * 2) << 24) | (rgba_c & 0xFFFFFF), 1, 1.1f, 0.01f, vars->quad_spin[1]);
+        holo_quad(shield, &shield->position, 8, ((0x3F - vars->frame * 2) << 24) | (rgba_c & 0xFFFFFF), 1, 1.1f, 0.01f, vars->quad_spin[1]);
     }
-    if ((D_L01_002C5600 + D_001425C0[0x67])->level /* the Holo Shield Glove (item 0x67) */ >= 4 && D_L01_001DDB34 != 0) {
-        func_L01_0037BCF8(shield, &shield->position, D_L01_001DDB24, ((0x4F - vars->frame * 3) << 24) | 0x204080, 1, 1.15f, 0.0f, vars->quad_spin[1]);
+    if ((weapon_table_l01 + item_weapon_rows[0x67])->level /* the Holo Shield Glove (item 0x67) */ >= 4 && holo_shield_upgrade_quad_on != 0) {
+        holo_quad(shield, &shield->position, holo_shield_upgrade_quad_texture, ((0x4F - vars->frame * 3) << 24) | 0x204080, 1, 1.15f, 0.0f, vars->quad_spin[1]);
     }
-    if (D_L01_001DDB40 != 0) {
-        func_L01_0037BE80(shield, &shield->position, 67, 67, ((0x2F - vars->frame * 2) << 24) | 0x404040, 1.0f, 1.0f, 1.0f, vars->strip_spin[0], vars->quad_spin[0], 0.0f, 0);
+    if (holo_shield_flat_strip_on != 0) {
+        holo_masked_strip(shield, &shield->position, 67, 67, ((0x2F - vars->frame * 2) << 24) | 0x404040, 1.0f, 1.0f, 1.0f, vars->strip_spin[0], vars->quad_spin[0], 0.0f, 0);
     }
-    if (0.0f < fade_a && D_L01_001DDB38 != 0) {
+    if (0.0f < fade_a && holo_shield_side_strips_on != 0) {
         rgba_d = 0x2F604040;
         if (fade_a != 1.0f) {
             s32 alpha = 0x7F;
@@ -786,10 +791,10 @@ void func_L01_0037ADE0(struct Moby *shield) {
             }
             rgba_d = (alpha << 24) | 0x604040;
         }
-        func_L01_0037BE80(shield, &shield->position, 67, 67, ((0x2F - vars->frame * 2) << 24) | (rgba_d & 0xFFFFFF), 1.0f, 1.0f, 1.0f, vars->strip_spin[1], vars->quad_spin[1], 0.02f, 0);
-        func_L01_0037BE80(shield, &shield->position, 67, 67, ((0x2F - vars->frame * 2) << 24) | (rgba_d & 0xFFFFFF), 1.0f, 1.0f, 1.0f, vars->strip_spin[1], vars->quad_spin[1], -0.02f, 0);
+        holo_masked_strip(shield, &shield->position, 67, 67, ((0x2F - vars->frame * 2) << 24) | (rgba_d & 0xFFFFFF), 1.0f, 1.0f, 1.0f, vars->strip_spin[1], vars->quad_spin[1], 0.02f, 0);
+        holo_masked_strip(shield, &shield->position, 67, 67, ((0x2F - vars->frame * 2) << 24) | (rgba_d & 0xFFFFFF), 1.0f, 1.0f, 1.0f, vars->strip_spin[1], vars->quad_spin[1], -0.02f, 0);
     }
-    if (0.25f < fade_b && D_L01_001DDB3C != 0) {
+    if (0.25f < fade_b && holo_shield_fast_strips_on != 0) {
         rgba_d = 0x2F80407F;
         if (fade_b != 1.0f) {
             s32 alpha = 0x7F;
@@ -800,8 +805,8 @@ void func_L01_0037ADE0(struct Moby *shield) {
             }
             rgba_d = (alpha << 24) | 0x80407F;
         }
-        func_L01_0037BE80(shield, &shield->position, 67, 67, ((0x3F - vars->frame * 2) << 24) | (rgba_d & 0xFFFFFF), 1.0f, 1.0f, 1.0f, vars->strip_spin[2], vars->quad_spin[2], 0.04f, 0);
-        func_L01_0037BE80(shield, &shield->position, 67, 67, ((0x3F - vars->frame * 2) << 24) | (rgba_d & 0xFFFFFF), 1.0f, 1.0f, 1.0f, vars->strip_spin[2], vars->quad_spin[2], -0.04f, 0);
+        holo_masked_strip(shield, &shield->position, 67, 67, ((0x3F - vars->frame * 2) << 24) | (rgba_d & 0xFFFFFF), 1.0f, 1.0f, 1.0f, vars->strip_spin[2], vars->quad_spin[2], 0.04f, 0);
+        holo_masked_strip(shield, &shield->position, 67, 67, ((0x3F - vars->frame * 2) << 24) | (rgba_d & 0xFFFFFF), 1.0f, 1.0f, 1.0f, vars->strip_spin[2], vars->quad_spin[2], -0.04f, 0);
     }
     shield->opacity = 0x15 - vars->frame;
 }
@@ -829,26 +834,26 @@ typedef struct {
     f32 strip_spin[3];             /* 0x44: the masked strips' turns */
 } HoloShield_37B6C0;
 
-extern f32 D_L01_001DDB14;   /* near distance of the fade-in */
-extern f32 D_L01_001DDB18;   /* far distance of the fade-in */
-extern f32 D_L01_001DDB1C;
-extern f32 D_L01_001DDB20;
-extern s32 D_L01_001DDB44;
-extern s32 D_L01_001DDB48;
-extern s32 D_L01_001DDB4C;
-extern s32 D_L01_001DDB50;
-extern s32 D_L01_001DDB54;
-extern u8 D_L01_001E29C0[];      /* the point the fades measure from */
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_L01_0040E570(void *, void *);
-extern void func_L01_0037BE80(void *, void *, s32, s32, u32, f32, f32, f32, f32, f32, f32, s32);
-extern void func_L01_0037BCF8(void *, void *, s32, u32, s32, f32, f32, f32);
+extern f32 holo_shield_fade_a_start;   /* near distance of the fade-in */
+extern f32 holo_shield_fade_a_end;   /* far distance of the fade-in */
+extern f32 holo_shield_fade_b_start;
+extern f32 holo_shield_fade_b_end;
+extern s32 holo_shield_v1_flat_strip_on;
+extern s32 holo_shield_v1_ring_quads_on;
+extern s32 holo_shield_v1_center_quads_on;
+extern s32 holo_shield_v1_side_strips_on;
+extern s32 holo_shield_v1_overlay_quad_on;
+extern u8 camera_position[];      /* the point the fades measure from */
+extern f32 angle_add(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 dist2_xy(void *, void *);
+extern void holo_masked_strip(void *, void *, s32, s32, u32, f32, f32, f32, f32, f32, f32, s32);
+extern void holo_quad(void *, void *, s32, u32, s32, f32, f32, f32);
 
 
 /* holo_fold_draw_v1: the folding shield from V1: holo_wall_draw_v1's layers in another order, each
    alpha falling 2 a frame, the 0x4C pair without the distance fade; sets the moby's alpha to 0x15 less the frame. */
-void func_L01_0037B6C0(struct Moby *shield) {
+void holo_fold_draw_v1(struct Moby *shield) {
     HoloShield_37B6C0 *vars = shield->pvar;
     f32 dist;
     f32 t;
@@ -859,29 +864,29 @@ void func_L01_0037B6C0(struct Moby *shield) {
     if (vars == 0) {
         return;
     }
-    vars->strip_spin[0] = func_0038DAB8(vars->strip_spin[0], func_003824E0(-0.5f, -1.0f) * 0.017453292f);
-    vars->quad_spin[0] = func_0038DAB8(vars->quad_spin[0], func_003824E0(-1.0f, -2.0f) * 0.017453292f);
-    vars->strip_spin[1] = func_0038DAB8(vars->strip_spin[1], func_003824E0(-1.0f, -1.5f) * 0.017453292f);
-    vars->quad_spin[1] = func_0038DAB8(vars->quad_spin[1], func_003824E0(1.5f, 2.5f) * 0.017453292f);
-    vars->strip_spin[2] = func_0038DAB8(vars->strip_spin[2], func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    vars->quad_spin[2] = func_0038DAB8(vars->quad_spin[2], func_003824E0(0.5f, 1.5f) * 0.017453292f);
-    dist = func_L01_0040E570(&shield->position, D_L01_001E29C0);
-    if (dist < D_L01_001DDB18) {
-        t = (dist - D_L01_001DDB14) / (D_L01_001DDB18 - D_L01_001DDB14);
+    vars->strip_spin[0] = angle_add(vars->strip_spin[0], rand_range(-0.5f, -1.0f) * 0.017453292f);
+    vars->quad_spin[0] = angle_add(vars->quad_spin[0], rand_range(-1.0f, -2.0f) * 0.017453292f);
+    vars->strip_spin[1] = angle_add(vars->strip_spin[1], rand_range(-1.0f, -1.5f) * 0.017453292f);
+    vars->quad_spin[1] = angle_add(vars->quad_spin[1], rand_range(1.5f, 2.5f) * 0.017453292f);
+    vars->strip_spin[2] = angle_add(vars->strip_spin[2], rand_range(-0.5f, -1.5f) * 0.017453292f);
+    vars->quad_spin[2] = angle_add(vars->quad_spin[2], rand_range(0.5f, 1.5f) * 0.017453292f);
+    dist = dist2_xy(&shield->position, camera_position);
+    if (dist < holo_shield_fade_a_end) {
+        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
         t = 1.0f;
     }
     fade_a = t < 0.0f ? 0.0f : t;
-    if (dist < D_L01_001DDB20) {
-        t = (dist - D_L01_001DDB1C) / (D_L01_001DDB20 - D_L01_001DDB1C);
+    if (dist < holo_shield_fade_b_end) {
+        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
         t = 1.0f;
     }
     fade_b = t < 0.0f ? 0.0f : t;
-    if (D_L01_001DDB44 != 0) {
-        func_L01_0037BE80(shield, &shield->position, 71, 72, ((0x8F - vars->frame * 2) << 24) | 0xFF0032, 1.0f, 1.0f, 1.7f, vars->strip_spin[0], vars->quad_spin[0], 0.0f, 0);
+    if (holo_shield_v1_flat_strip_on != 0) {
+        holo_masked_strip(shield, &shield->position, 71, 72, ((0x8F - vars->frame * 2) << 24) | 0xFF0032, 1.0f, 1.0f, 1.7f, vars->strip_spin[0], vars->quad_spin[0], 0.0f, 0);
     }
-    if (0.0f < fade_a && D_L01_001DDB50 != 0) {
+    if (0.0f < fade_a && holo_shield_v1_side_strips_on != 0) {
         rgba_c = 0x8F804020;
         if (fade_a != 1.0f) {
             s32 alpha = 0x7F;
@@ -892,7 +897,7 @@ void func_L01_0037B6C0(struct Moby *shield) {
             }
             rgba_c = (alpha << 24) | 0x804020;
         }
-        func_L01_0037BE80(shield, &shield->position, 71, 72, ((0x8F - vars->frame * 2) << 24) | (rgba_c & 0xFFFFFF), 1.0f, 1.0f, 1.7f, vars->strip_spin[1], vars->quad_spin[1], 0.05f, 0);
+        holo_masked_strip(shield, &shield->position, 71, 72, ((0x8F - vars->frame * 2) << 24) | (rgba_c & 0xFFFFFF), 1.0f, 1.0f, 1.7f, vars->strip_spin[1], vars->quad_spin[1], 0.05f, 0);
         rgba_c = 0x8F20207F;
         if (fade_a != 1.0f) {
             s32 full = 0x8F;
@@ -901,9 +906,9 @@ void func_L01_0037B6C0(struct Moby *shield) {
             s32 alpha = (wide >> 7) == 0 ? scaled : 0x7F;
             rgba_c = (alpha << 24) | 0x20207F;
         }
-        func_L01_0037BE80(shield, &shield->position, 71, 72, ((0x8F - vars->frame * 2) << 24) | (rgba_c & 0xFFFFFF), 1.0f, 1.0f, 1.7f, vars->strip_spin[2], vars->quad_spin[2], 0.1f, 0);
+        holo_masked_strip(shield, &shield->position, 71, 72, ((0x8F - vars->frame * 2) << 24) | (rgba_c & 0xFFFFFF), 1.0f, 1.0f, 1.7f, vars->strip_spin[2], vars->quad_spin[2], 0.1f, 0);
     }
-    if (0.0f < fade_a && D_L01_001DDB48 != 0) {
+    if (0.0f < fade_a && holo_shield_v1_ring_quads_on != 0) {
         rgba_a = 0x2F804020;
         if (fade_a != 1.0f) {
             s32 alpha = 0x7F;
@@ -914,14 +919,14 @@ void func_L01_0037B6C0(struct Moby *shield) {
             }
             rgba_a = (alpha << 24) | 0x804020;
         }
-        func_L01_0037BCF8(shield, &shield->position, 27, ((0x2F - vars->frame * 2) << 24) | (rgba_a & 0xFFFFFF), 1, 1.15f, 0.0f, vars->quad_spin[0]);
-        func_L01_0037BCF8(shield, &shield->position, 27, ((0x2F - vars->frame * 2) << 24) | (rgba_a & 0xFFFFFF), 1, 1.15f, 0.0f, vars->quad_spin[1]);
+        holo_quad(shield, &shield->position, 27, ((0x2F - vars->frame * 2) << 24) | (rgba_a & 0xFFFFFF), 1, 1.15f, 0.0f, vars->quad_spin[0]);
+        holo_quad(shield, &shield->position, 27, ((0x2F - vars->frame * 2) << 24) | (rgba_a & 0xFFFFFF), 1, 1.15f, 0.0f, vars->quad_spin[1]);
     }
-    if (0.0f < fade_b && D_L01_001DDB4C != 0) {
-        func_L01_0037BCF8(shield, &shield->position, 76, ((0x7F - vars->frame * 2) << 24) | 0xFF0032, 1, 0.5f, 0.0f, -vars->quad_spin[1]);
-        func_L01_0037BCF8(shield, &shield->position, 76, ((0x7F - vars->frame * 2) << 24) | 0x300505, 1, 0.2f, 0.0f, vars->quad_spin[1]);
+    if (0.0f < fade_b && holo_shield_v1_center_quads_on != 0) {
+        holo_quad(shield, &shield->position, 76, ((0x7F - vars->frame * 2) << 24) | 0xFF0032, 1, 0.5f, 0.0f, -vars->quad_spin[1]);
+        holo_quad(shield, &shield->position, 76, ((0x7F - vars->frame * 2) << 24) | 0x300505, 1, 0.2f, 0.0f, vars->quad_spin[1]);
     }
-    if (0.0f < fade_b && D_L01_001DDB54 != 0) {
+    if (0.0f < fade_b && holo_shield_v1_overlay_quad_on != 0) {
         rgba_d = 0x7F204080;
         if (fade_b != 1.0f) {
             s32 full = 0x7F;
@@ -930,7 +935,7 @@ void func_L01_0037B6C0(struct Moby *shield) {
             s32 alpha = (wide >> 7) == 0 ? scaled : 0x7F;
             rgba_d = (alpha << 24) | 0x204080;
         }
-        func_L01_0037BCF8(shield, &shield->position, 75, ((0x7F - vars->frame * 2) << 24) | (rgba_d & 0xFFFFFF), 0, 0.6f, 0.0f, vars->quad_spin[0]);
+        holo_quad(shield, &shield->position, 75, ((0x7F - vars->frame * 2) << 24) | (rgba_d & 0xFFFFFF), 0, 0.6f, 0.0f, vars->quad_spin[0]);
     }
     shield->opacity = 0x15 - vars->frame;
 }

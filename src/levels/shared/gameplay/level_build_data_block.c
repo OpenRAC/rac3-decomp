@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_005AB330 */
-extern void func_0038CBA0(void *buf, int size);
+extern void zero_qwords(void *buf, int size);
 
-extern void func_0038CC88(void *target, void *base, int len);
+extern void copy_memory_aligned(void *target, void *base, int len);
 
-extern int func_001264E0(int code);
+extern int mp_flush_cache(int code);
 
 /* The record the table entry points at: three shorts and an array of 64-bit slots. */
 typedef struct L110E8Rec {
@@ -65,7 +67,7 @@ void func_L39_005AB330(L110E8Src *layer, int sequence, int frame, L110E8Out *out
     q += frame;
     keyframe = ((L110E8Rec **)q)[7];
     uf = (unsigned short *)keyframe;
-    func_0038CBA0(out, ((joint_count + 3) * 8) & 0xFF0);
+    zero_qwords(out, ((joint_count + 3) * 8) & 0xFF0);
 
     destinationOffset = joint_count * 8;
     {
@@ -86,7 +88,7 @@ void func_L39_005AB330(L110E8Src *layer, int sequence, int frame, L110E8Out *out
 
         len = keyframe->f06 * 16 - source_joints * 8;
         if (len != 0)
-            func_0038CC88((char *)out + (destinationOffset + 0x10), msrc, len);
+            copy_memory_aligned((char *)out + (destinationOffset + 0x10), msrc, len);
     }
 
     {
@@ -111,6 +113,6 @@ void func_L39_005AB330(L110E8Src *layer, int sequence, int frame, L110E8Out *out
         if (*p == 0)
             *p = 1;
     }
-    func_001264E0(0);
+    mp_flush_cache(0);
 }
 /* localdecomp:end func_L39_005AB330 */

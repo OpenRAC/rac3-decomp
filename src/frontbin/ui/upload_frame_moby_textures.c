@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/ui/upload_frame_moby_textures.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void func_003DD768(void);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern u32 func_003DE880(u32, u32, s32, void *);
-extern s32 func_003DE9F8(s32, s32, s32);
-extern void func_003DCBF0(s32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void tie_proc(void);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
+extern u32 light_pieces_gather_ties(u32, u32, s32, void *);
+extern s32 light_pieces_release_ties(s32, s32, s32);
+extern void upload_frame_moby_textures(s32);
 void func_003DAD90();
 void func_003DC160();
 void func_003DCEA0();

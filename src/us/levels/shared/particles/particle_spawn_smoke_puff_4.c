@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
-/* NTSC-U counterpart of func_L01_004642F0 (src/levels/shared/L01_00462978.c): the fade-out takes 6 frames (PAL 5) */
+/* NTSC-U counterpart of `particle_update_warm_spark` (src/levels/shared/L01_00462978.c): the fade-out takes 6 frames (PAL 5) */
 /* localdecomp:start func_L01_00460D98 */
-extern u8 *D_L01_00221138[];
-void func_L01_00460D98(u8 *p) {
+extern u8 *particle_animated_puff_textures_us[];
+void particle_animated_puff_update_us(u8 *p) {
     extern s32 func_003883C8(u8 *);
     extern void func_003C7CE0(u8 *);
     extern u32 func_003894A0(u32, u32, f32);
@@ -23,7 +25,7 @@ void func_L01_00460D98(u8 *p) {
         if (life < 6) {
             *(u32 *)(p + 4) = (color & 0xFFFFFF) | ((life * (s32)(color >> 24) / 6) << 24);
         }
-        p[2] = D_L01_00221138[0][(*(s32 *)(v + 0x18) - *(s16 *)(p + 0xA)) * 10 / *(s32 *)(v + 0x18)];
+        p[2] = particle_animated_puff_textures_us[0][(*(s32 *)(v + 0x18) - *(s16 *)(p + 0xA)) * 10 / *(s32 *)(v + 0x18)];
     }
 }
 /* localdecomp:end func_L01_00460D98 */

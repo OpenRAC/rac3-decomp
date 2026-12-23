@@ -1,17 +1,19 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L24_00354F38 (src/levels/24_insomniac_museum/L24_00354948.c) */
-extern s32 func_L24_00353F00(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern s32 museum_walker_init_us(void *);
+extern void moby_set_state(void *, s32, s32);
 
 /* localdecomp:start func_L24_00353F00 */
 #include "vu0.h"
 extern f32 func_003BE7F0(void *, s32, void *, f32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern s32 func_0037E1D8(s32);
-extern void func_L01_004A6DF8(void *, s32);
+extern void moby_sounds_stop(void *, s32);
 __asm__(".extern D_L24_001DD558_00353F00, 4");
 __asm__(".extern D_L24_001DD55C_00353F00, 4");
 __asm__(".extern D_L24_001DD560_00353F00, 4");
@@ -21,7 +23,7 @@ extern f32 D_L24_001DD55C_00353F00;
 extern f32 D_L24_001DD560_00353F00;
 extern f32 D_L24_001DD564_00353F00;
 
-typedef struct S_00354F38 {
+typedef struct MuseumWalkerVarsUs {
     u8 pad0[0x30];
     f32 f30;
     s16 h34;
@@ -97,11 +99,11 @@ typedef struct S_00354F38 {
     s32 w338;
     u8 pad33C[0x14];
     s32 w350;
-} S_00354F38;
+} MuseumWalkerVarsUs;
 
-s32 func_L24_00353F00(void *o) {
+s32 museum_walker_init_us(void *o) {
     u8 *obj = o;
-    S_00354F38 *s = *(S_00354F38 **)(obj + 0x68);
+    MuseumWalkerVarsUs *s = *(MuseumWalkerVarsUs **)(obj + 0x68);
 
     s->b1A8 = 3;
     s->b170 = 0x16;
@@ -148,7 +150,7 @@ s32 func_L24_00353F00(void *o) {
     s->f80 = 1.5707964f;
     s->fA0 = 0.2443461f;
     s->f9C = 0.083333336f;
-    func_L01_00458A70(obj, D_L24_001DD55C_00353F00 * 0.00027777778f, D_L24_001DD558_00353F00 * 0.016666668f, D_L24_001DD564_00353F00 * 0.017453292f * 0.00027777778f, D_L24_001DD560_00353F00 * 0.017453292f * 0.016666668f);
+    walker_set_params(obj, D_L24_001DD55C_00353F00 * 0.00027777778f, D_L24_001DD558_00353F00 * 0.016666668f, D_L24_001DD564_00353F00 * 0.017453292f * 0.00027777778f, D_L24_001DD560_00353F00 * 0.017453292f * 0.016666668f);
     s->b58 = 0x14;
     s->b5A = 0xE;
     if (s->h34 == 0) {
@@ -159,7 +161,7 @@ s32 func_L24_00353F00(void *o) {
     s->b39 = 1;
     s->b3E = 1;
     s->w2DC = 0;
-    func_L01_00441FB8(obj, 1, 0);
+    moby_set_state(obj, 1, 0);
     if (obj[0x43] != 0) {
         func_003BE4F0(obj, 0, 0, 0);
     }
@@ -167,19 +169,19 @@ s32 func_L24_00353F00(void *o) {
         if (obj[0x43] != 4) {
             func_003BE4F0(obj, 4, 0, 0);
         }
-        func_L01_00441FB8(obj, 2, -1);
+        moby_set_state(obj, 2, -1);
     } else if (s->w2E4 == 0 && s->w338 == 0) {
         if (obj[0x43] != 4) {
             func_003BE4F0(obj, 4, func_0037E1D8(3), func_0037E1D8(6));
         }
-        func_L01_00441FB8(obj, 6, -1);
+        moby_set_state(obj, 6, -1);
     }
     if (s->w2E4 != 0) {
         *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
         *(s32 *)(obj + 0x98) = 0;
-        func_L01_004A6DF8(obj, 1);
+        moby_sounds_stop(obj, 1);
         if (s->w2E4 != 0 && s->w2EC != -1) {
-            func_L01_00441FB8(obj, 7, 5);
+            moby_set_state(obj, 7, 5);
         }
     }
     return 0;

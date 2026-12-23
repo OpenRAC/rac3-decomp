@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L01_00470668 (src/levels/shared/L01_0046A938.c): spin starts 15 below the life, not 12 */
@@ -17,15 +19,15 @@ typedef struct {
     Quad_46CF70 head;
     vu0_v4 vel;
     Quad_46CF70 tail;
-} Spark_46CF70;
+} GlareParticle;
 
-extern u8 *D_L01_00221280[];
+extern u8 *glare_textures_us[];
 extern void func_00388830(void *, void *, f32);
-extern Spark_46CF70 *func_L01_0045E438(s32 size);
+extern GlareParticle *particle_alloc(s32 size);
 
-Spark_46CF70 *func_L01_0046CF70(Quad_46CF70 *head, Quad_46CF70 *tail, s32 life, f32 w)
+GlareParticle *particle_spawn_glare_us(Quad_46CF70 *head, Quad_46CF70 *tail, s32 life, f32 w)
 {
-    Spark_46CF70 *s = func_L01_0045E438(0x5A);
+    GlareParticle *s = particle_alloc(0x5A);
     vu0_v4 tmp;
     Quad_46CF70 *q;
 
@@ -36,7 +38,7 @@ Spark_46CF70 *func_L01_0046CF70(Quad_46CF70 *head, Quad_46CF70 *tail, s32 life, 
         s->render = 0x48;
         s->flags = 3;
         q = &s->tail;
-        s->texture = *D_L01_00221280[0];
+        s->texture = *glare_textures_us[0];
         *q = *tail;
         ((f32 *)q)[3] = w;
         s->head = *head;

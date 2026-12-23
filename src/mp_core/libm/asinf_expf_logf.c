@@ -451,7 +451,7 @@ float func_00135278(float base, float power)
 typedef union {
     f32 value;
     u32 word;
-} FloatBits_135A58;
+} ReduceFloatBits;
 
 extern s32 mp_two_over_pi_chunks[];
 extern s32 mp_half_pi_high_bits[];
@@ -468,7 +468,7 @@ s32 reduce_half_pi_f(f32 value, f32 *remainder) {
     s32 scale, count;
 
     do {
-        FloatBits_135A58 input;
+        ReduceFloatBits input;
         input.value = value;
         bits = input.word;
     } while (0);
@@ -516,7 +516,7 @@ s32 reduce_half_pi_f(f32 value, f32 *remainder) {
             exponent = magnitude >> 23;
             remainder[0] = reduced - tail;
             do {
-                FloatBits_135A58 input;
+                ReduceFloatBits input;
                 input.value = remainder[0];
                 high = input.word;
             } while (0);
@@ -528,7 +528,7 @@ s32 reduce_half_pi_f(f32 value, f32 *remainder) {
                 tail = multiple * 6.0770999344e-11f - ((correction - reduced) - tail);
                 remainder[0] = reduced - tail;
                 do {
-                    FloatBits_135A58 input;
+                    ReduceFloatBits input;
                     input.value = remainder[0];
                     high = input.word;
                 } while (0);
@@ -556,7 +556,7 @@ s32 reduce_half_pi_f(f32 value, f32 *remainder) {
     }
     scale = (s32)((magnitude >> 23) - 134);
     do {
-        FloatBits_135A58 output;
+        ReduceFloatBits output;
         output.word = magnitude - ((s32)(scale << 23));
         leading = output.value;
     } while (0);
@@ -586,7 +586,7 @@ f32 func_00135E08(f32 value) {
     s32 bits, partialSum, root, exponent, trial, index;
 
     do {
-        FloatBits_135A58 input;
+        ReduceFloatBits input;
         input.value = value;
         bits = input.word;
     } while (0);
@@ -630,7 +630,7 @@ f32 func_00135E08(f32 value) {
     bits = (root >> 1) + 0x3f000000;
     bits += exponent << 23;
     do {
-        FloatBits_135A58 output;
+        ReduceFloatBits output;
         output.word = bits;
         result = output.value;
     } while (0);
@@ -645,7 +645,7 @@ f32 cosine_kernel_f(f32 angle, f32 tail) {
     f32 base, halfSquare, square, polynomial, offset;
     s32 magnitude;
     do {
-        FloatBits_135A58 input;
+        ReduceFloatBits input;
         input.value = angle;
         magnitude = input.word;
     } while (0);
@@ -663,7 +663,7 @@ f32 cosine_kernel_f(f32 angle, f32 tail) {
             offset = 0.28125f;
         } else {
             do {
-                FloatBits_135A58 output;
+                ReduceFloatBits output;
                 output.word = magnitude - 0x01000000;
                 offset = output.value;
             } while (0);

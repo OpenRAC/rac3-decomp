@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0066F948 (src/levels/shared/L39_0066F948.c) */
 /* localdecomp:start func_L39_0066CFF8 */
@@ -9,12 +10,12 @@ typedef struct { u8 b[32]; } T32_0066F948;
 typedef struct {
     u8 b;
     u8 pad[3];
-} B4_0066F948;
+} MpMatchSlotEntry;
 
 typedef struct {
     u8 pad0[0x88];
-    B4_0066F948 f88[8];
-} Q_0066F948;
+    MpMatchSlotEntry f88[8];
+} MpMatchSlotSource;
 
 typedef struct {
     s32 f0;
@@ -33,8 +34,8 @@ typedef struct {
     u8 pad58[0x198 - 0x58];
     T16_0066F948 f198;
     u8 pad1A8[0x20C - 0x1A8];
-    Q_0066F948 *f20C;
-} G_0066F948;
+    MpMatchSlotSource *f20C;
+} MpMatchStateSource;
 
 typedef struct {
     u8 b0;
@@ -52,7 +53,7 @@ typedef struct {
     T8_0066F948 f50;
     T8_0066F948 f58;
     T8_0066F948 f60;
-} P_0066F948;
+} MpMatchStateOutMsg;
 
 typedef struct {
     u8 pad0[4];
@@ -63,17 +64,17 @@ typedef struct {
     s32 w170;
     u8 pad174[0x7D4 - 0x174];
     u8 b7D4;
-} S_0066F948;
+} MpSendNetState;
 
-extern S_0066F948 D_001A5E50;
-extern G_0066F948 D_L39_00352A40;
+extern MpSendNetState mp_network_state_us;
+extern MpMatchStateSource D_L39_00352A40;
 extern s32 D_L39_0024073C;
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
 /* Fills a 0x68-byte record from fields of the global settings (D_L39_00352A40) and the 8 bytes of
  * its table, and sends it with func_0014AD08 when the global at w170 is 0. */
-void func_L39_0066CFF8(s32 arg0) {
-    P_0066F948 s;
+void mp_match_state_send_us(s32 arg0) {
+    MpMatchStateOutMsg s;
     s32 i;
     s.bC = D_L39_00352A40.b8;
     s.bD = D_L39_00352A40.bC;
@@ -85,12 +86,12 @@ void func_L39_0066CFF8(s32 arg0) {
     s.f50 = D_L39_00352A40.f38;
     s.f58 = D_L39_00352A40.f48;
     s.f60 = D_L39_00352A40.f50;
-    D_001A5E50.bBC = 0;
+    mp_network_state_us.bBC = 0;
     for (i = 0; i < 8; i++) {
         s.b12[i] = D_L39_00352A40.f20C->f88[i].b;
     }
-    if (D_001A5E50.w170 == 0) {
-        func_0014AD08(D_001A5E50.b7D4 | 0x40, D_001A5E50.w4, arg0, D_L39_0024073C, 0x68, &s);
+    if (mp_network_state_us.w170 == 0) {
+        func_0014AD08(mp_network_state_us.b7D4 | 0x40, mp_network_state_us.w4, arg0, D_L39_0024073C, 0x68, &s);
     }
 }
 /* localdecomp:end func_L39_0066CFF8 */

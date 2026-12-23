@@ -1,20 +1,23 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/level_gui_behavior_destroy_b.h"
 
 /* localdecomp:start func_L01_004CC678 */
-extern void func_003AA910_004CC678();
+extern void gui_behavior_destroy_004CC678();
 
-/* Calls func_003AA910 and nothing else. */
-void func_L01_004CC678(void) {
-    func_003AA910_004CC678();
+/* Calls `gui_behavior_destroy` and nothing else. */
+void level_gui_behavior_destroy_a(void) {
+    gui_behavior_destroy_004CC678();
 }
 /* localdecomp:end func_L01_004CC678 */
 
 /* localdecomp:start func_L01_004CC698 */
-extern void func_003AA910_004CC698();
+extern void gui_behavior_destroy_004CC698();
 
-/* Calls func_003AA910 and nothing else. */
-void func_L01_004CC698(void) {
-    func_003AA910_004CC698();
+/* Calls `gui_behavior_destroy` and nothing else. */
+void level_gui_behavior_destroy_b(void) {
+    gui_behavior_destroy_004CC698();
 }
 /* localdecomp:end func_L01_004CC698 */
 

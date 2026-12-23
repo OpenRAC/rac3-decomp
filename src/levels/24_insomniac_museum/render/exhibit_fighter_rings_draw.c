@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/levels/level_24.h"
 
-typedef struct Obj_003A88E8 {
+typedef struct ExhibitFighterTimerVars {
     u8 pad0[0x94C];
     s16 f94C;
     u8 pad94E[0x0E];
@@ -8,15 +9,15 @@ typedef struct Obj_003A88E8 {
     u8 pad960[0x20];
     s32 f980;
     s32 f984;
-} Obj_003A88E8;
+} ExhibitFighterTimerVars;
 
 /* localdecomp:start func_L24_003A85F0 */
 /* m2c3 */
-void func_L24_003A8530(f32);                         /* extern */
+void exhibit_fighter_draw_rings(f32);                         /* extern */
 
 /* Draw callback: draws the three rings with a height factor that rises from 1 while the timer is
    up to 90 and falls towards 0 after that. */
-void func_L24_003A85F0(void *moby) {
+void exhibit_fighter_rings_draw(void *moby) {
     f32 timer;
     f32 height;
 
@@ -26,6 +27,6 @@ void func_L24_003A85F0(void *moby) {
     } else {
         height = (timer / 180.0f) + 1.0f;
     }
-    func_L24_003A8530(height);
+    exhibit_fighter_draw_rings(height);
 }
 /* localdecomp:end func_L24_003A85F0 */

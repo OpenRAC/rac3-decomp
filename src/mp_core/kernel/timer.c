@@ -393,8 +393,8 @@ typedef struct {
     Alarm_12DDE8 *freeList;
     u8 pad18[4];
     volatile s32 activeId;
-} Timer_12DDE8;
-extern Timer_12DDE8 mp_timer_state_0012DDE8;
+} KernelTimerState;
+extern KernelTimerState mp_timer_state_0012DDE8;
 extern TimerEntry_125540 *timer_unlink(TimerEntry_125540 *);
 
 /* localdecomp:start timer_release_locked */
@@ -402,7 +402,7 @@ extern TimerEntry_125540 *timer_unlink(TimerEntry_125540 *);
  * Return zero or an error for a stale ID or an active callback. */
 s32 timer_release_locked(s32 timerId) {
     Alarm_12DDE8 *timer;
-    Timer_12DDE8 *state;
+    KernelTimerState *state;
 
     /* The low ten bits carry the tag. Each timer occupies 64 bytes. */
     timer = (Alarm_12DDE8 *)(((u32)timerId >> 10) << 6);
@@ -534,7 +534,7 @@ typedef struct {
     s32 handler;
     void *globalPointer;
     s32 argument;
-} Alarm_125A70;
+} KernelTimer;
 extern TimerEntry_125540 *timer_unlink(TimerEntry_125540 *);
 extern void *timer_insert();
 
@@ -542,10 +542,10 @@ extern void *timer_insert();
  * next deadline using interval ticks. A null callback disarms it. Return zero or a negative
  * handle error. */
 s32 timer_set_handler_locked(s32 timerId, u64 interval, s32 callback, s32 argument) {
-    Alarm_125A70 *timer;
+    KernelTimer *timer;
     TimerState_125940 *state;
 
-    timer = (Alarm_125A70 *)(((u32)timerId >> 10) << 6);
+    timer = (KernelTimer *)(((u32)timerId >> 10) << 6);
     if (timerId < 0 || (timerId & 0x3FF) != timer->id) {
         return 0x80008002;
     }

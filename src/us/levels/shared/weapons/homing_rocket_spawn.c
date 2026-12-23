@@ -1,22 +1,23 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L12_003D50C8 (src/levels/shared/L12_003D4B18.c) */
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L12_003D3430 */
-extern s32 D_001A65C0[];
+extern s32 hero_ridden_vehicle_us[];
 extern u8 *func_003BCFB0(s32, s32);
 extern f32 func_003887A0(void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00388770(void *);
 extern void func_00388BD0(void *, void *);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003C26C8(void *);
 
 /* Spawns a class 0x1C17 moby with moby_spawn, sets its owner, position, rotation from the given
  * direction vector and its speed, picks a lifetime of 0x1A4 or 0xA0, starts state 1, updates its
  * bounds and returns it (null on failure). */
-u8 *func_L12_003D3430(u8 *a0, u8 *a1, u8 *a2, u8 *a3, f32 f12) {
+u8 *homing_rocket_spawn(u8 *a0, u8 *a1, u8 *a2, u8 *a3, f32 f12) {
     u8 *m;
     u8 *d;
 
@@ -36,14 +37,14 @@ u8 *func_L12_003D3430(u8 *a0, u8 *a1, u8 *a2, u8 *a3, f32 f12) {
         *(u128_t *)d = *(u128_t *)a3;
         *(f32 *)(d + 0x38) = func_00388770(a3);
         *(f32 *)(d + 0x20) = f12;
-        if (D_001A65C0[0] != 0) {
+        if (hero_ridden_vehicle_us[0] != 0) {
             *(s32 *)(d + 0x24) = 0x1A4;
         } else {
             *(s32 *)(d + 0x24) = 0xA0;
         }
         *(s32 *)(d + 0x2C) = 0;
         *(s32 *)(d + 0x3C) = -1;
-        func_L01_00441FB8(m, 1, -1);
+        moby_set_state(m, 1, -1);
         func_003C26C8(m);
     }
     return m;

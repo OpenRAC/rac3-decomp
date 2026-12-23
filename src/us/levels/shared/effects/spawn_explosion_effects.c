@@ -1,19 +1,21 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_005B8978 (src/levels/shared/L39_005B8978.c). */
 /* localdecomp:start func_L39_005B69C0 */
 #include "vu0.h"
-typedef struct { s32 v[6]; } Tab_005B8978;
+typedef struct { s32 v[6]; } ExplosionColourTable;
 typedef struct { f32 dir[4]; f32 rnd[4]; } __attribute__((aligned(16))) Vecs_005B8978;
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_005B8978;
-typedef struct { vu0_v4 v0; u8 pad10[8]; u8 f18; u8 f19; u16 f1A; u8 pad1C[0x14]; } Dmg_005B8978;
+typedef struct { vu0_v4 v0; u8 pad10[8]; u8 f18; u8 f19; u16 f1A; u8 pad1C[0x14]; } ExplosionDamageEvent;
 typedef struct {
     u8 pad0[0x20];
     f32 f20;
     u8 pad24[4];
     s32 f28;
     s32 f2C;
-} Cam_005B8978;
+} ExplosionCameraShake;
 typedef struct {
     u8 pad0[0x20];
     f32 f20;
@@ -29,42 +31,42 @@ typedef struct {
     u8 pad30[0x28];
     s32 f58;
     u8 pad5C[0x24];
-} Slot_005B8978;
+} ExplosionSoundSlot;
 
-extern f32 D_L39_0024BC48;
-extern f32 D_L39_0024BC4C;
-extern vu0_v4 D_L39_0024DF00;
-extern s32 *D_L39_002412A0;
-extern Tab_005B8978 D_L39_002433B8;
-extern Tab_005B8978 D_L39_002433D0;
-extern Cam_005B8978 D_L39_0024DF80;
+extern f32 frame_time_fraction_mp_us;
+extern f32 render_time_fraction_mp_us;
+extern vu0_v4 view_camera_mp_us;
+extern s32 *mp_local_player_count_us;
+extern ExplosionColourTable D_L39_002433B8;
+extern ExplosionColourTable D_L39_002433D0;
+extern ExplosionCameraShake mp_game_cameras_us;
 extern Shake_005B8978 D_L39_004997B0;
 extern Shake_005B8978 D_L39_00499800;
 typedef struct {
     u8 pad0[0xC0];
-    Slot_005B8978 slots[52];
-} Slots_005B8978;
-extern Slots_005B8978 D_L39_001FE1A0;
+    ExplosionSoundSlot slots[52];
+} ExplosionSoundState;
+extern ExplosionSoundState mp_sound_state_us;
 
-extern void func_L01_00443610(u8 *, s32, s32, f32);
+extern void damage_info_fill_unpushed(u8 *, s32, s32, f32);
 extern s32 func_003CF790(f32, void *, s32, void *, void *);
-extern f32 func_L39_005B2510(f32, f32);
-extern f32 func_U_L39_005B25C8(void);
-extern s32 func_L39_005B2498(s32);
-extern s32 func_L39_005B24C8(s32, s32);
+extern f32 rand_range_mp_us(f32, f32);
+extern f32 rand_angle_mp_us(void);
+extern s32 rand_below_mp_us(s32);
+extern s32 rand_int_mp_us(s32, s32);
 extern void func_0037E4B8(void *, f32, f32, f32);
-extern u32 func_L01_00445C50(u32, s32);
+extern u32 colour_swap_channels(u32, s32);
 extern void *func_L39_005C5838(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, s32, f32);
 extern void *func_L39_005C4B80(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32);
-extern void func_L01_00460CB8(void *, void *, s32, s32, s32, f32);
+extern void particle_spawn_animated_puff(void *, void *, s32, s32, s32, f32);
 extern f32 func_00388770(void *);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_0040C188(void *, void *, f32);
-extern void *func_L01_002FB638(void *, void *, s32, s32, s32, s32);
-extern void *func_L01_002F95A0(void *, void *, void *, f32, s32, u8, u8, u8, u8);
+extern void clamp_vector_length(void *, void *, f32);
+extern void *debris_piece_spawn_us(void *, void *, s32, s32, s32, s32);
+extern void *explosion_dome_spawn_us(void *, void *, void *, f32, s32, u8, u8, u8, u8);
 extern s32 func_003894E8(void *, f32);
-extern s32 func_L39_005F0CE0(s32, s32, void *);
-extern u8 *func_L01_00300650(u8 *, vu0_q *, s32, vu0_q *);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern u8 *light_moby_spawn(u8 *, vu0_q *, s32, vu0_q *);
 
 void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s32 nDebris, s32 idArg, s32 aC,
                        s32 nExtra, s32 mode, u8 col, s32 flags, f32 fDur, f32 fArg, f32 fRange, f32 fSize2,
@@ -79,7 +81,7 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
     s32 i;
     s32 k;
 
-    total = D_L39_0024BC4C + D_L39_0024BC48;
+    total = render_time_fraction_mp_us + frame_time_fraction_mp_us;
     *(vu0_q *)&zero = 0;
     zero.z = scale * 0.13333334f;
     if (mode == -1) {
@@ -87,7 +89,7 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
             mode = 1;
         }
     }
-    if (!(*D_L39_002412A0 < 3)) {
+    if (!(*mp_local_player_count_us < 3)) {
         mode = 1;
     }
     if (pos == 0) {
@@ -98,9 +100,9 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
     }
 
     if (0.0f < fDur) {
-        Dmg_005B8978 ev;
+        ExplosionDamageEvent ev;
         {
-        func_L01_00443610((u8 *)&ev, (s32)obj, flags, fArg);
+        damage_info_fill_unpushed((u8 *)&ev, (s32)obj, flags, fArg);
         ev.f18 = 2;
         ev.f19 = 1;
         ev.f1A = *(u16 *)(obj + 0xAA);
@@ -114,19 +116,19 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
         s32 c0, c1, life;
         do {
             nSparks--;
-            a = func_L39_005B2510(0.2617994f, 1.3962634f);
-            b = func_U_L39_005B25C8();
-            c = func_L39_005B2510(7.0f, 10.5f) * 0.016666668f;
+            a = rand_range_mp_us(0.2617994f, 1.3962634f);
+            b = rand_angle_mp_us();
+            c = rand_range_mp_us(7.0f, 10.5f) * 0.016666668f;
             func_0037E4B8(&vel, scale * c, b, a);
             vel.v[2] += 0.050000004f;
-            c0 = func_L01_00445C50(0x4F007FFF, col);
-            c1 = func_L01_00445C50(0x1F00007F, col);
-            life = func_L39_005B24C8(60, 120) - mode * 10;
+            c0 = colour_swap_channels(0x4F007FFF, col);
+            c1 = colour_swap_channels(0x1F00007F, col);
+            life = rand_int_mp_us(60, 120) - mode * 10;
             func_L39_005C5838((vu0_q *)pos, (vu0_q *)&vel, c0, c1, life, 1, -1, -1, 0, scale * 40000.0f);
         } while (nSparks != 0);
     }
 
-    vec_sub_ba(&d, &D_L39_0024DF00, pos);
+    vec_sub_ba(&d, &view_camera_mp_us, pos);
     dist = func_00388770(&d);
 
     if (nExtra != 0) {
@@ -135,30 +137,30 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
         f32 a, b, c;
         s32 j;
         *(vu0_q *)v.rnd = 0;
-        v.rnd[0] = func_L39_005B2510(-1.0f, 1.0f);
-        v.rnd[1] = func_L39_005B2510(-1.0f, 1.0f);
-        v.rnd[2] = func_L39_005B2510(-1.0f, 1.0f);
+        v.rnd[0] = rand_range_mp_us(-1.0f, 1.0f);
+        v.rnd[1] = rand_range_mp_us(-1.0f, 1.0f);
+        v.rnd[2] = rand_range_mp_us(-1.0f, 1.0f);
         *(vu0_q *)v.dir = *(vu0_q *)v.rnd;
         if (dist < 14.0f) {
             d.z += dist * 0.5f;
             func_00388830(v.dir, v.dir, dist / 5.0f * 0.016666668f);
             func_00388830(&d, &d, (dist + dist) * 0.016666668f);
             vec_add_ab(v.dir, v.dir, &d);
-            func_L01_0040C188(v.dir, v.dir, 0.16666667f);
-            func_L01_002FB638(pos, v.dir, func_L39_005B24C8(60, 90), 0, 0, 0);
+            clamp_vector_length(v.dir, v.dir, 0.16666667f);
+            debris_piece_spawn_us(pos, v.dir, rand_int_mp_us(60, 90), 0, 0, 0);
         }
         nExtra--;
         for (j = 0; j < nExtra; j++) {
-            a = func_L39_005B2510(0.2617994f, 1.3089969f);
-            b = func_U_L39_005B25C8();
-            c = func_L39_005B2510(7.0f, 10.5f) * 0.016666668f;
+            a = rand_range_mp_us(0.2617994f, 1.3089969f);
+            b = rand_angle_mp_us();
+            c = rand_range_mp_us(7.0f, 10.5f) * 0.016666668f;
             func_0037E4B8(v.rnd, scale * c, b, a);
             v.rnd[2] += 0.033333335f;
             k = 0;
             if (j % 3 == 0) {
                 k = 1;
             }
-            func_L01_002FB638(pos, v.rnd, func_L39_005B24C8(60, 90), k, 0, 0);
+            debris_piece_spawn_us(pos, v.rnd, rand_int_mp_us(60, 90), k, 0, 0);
         }
         }
     }
@@ -173,28 +175,28 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
         fade = 7.0f - dist;
     }
     for (i = 0; i < n; i++) {
-        Tab_005B8978 tabA;
-        Tab_005B8978 tabB;
+        ExplosionColourTable tabA;
+        ExplosionColourTable tabB;
         f32 a, b;
         s32 c0, c1, life, life2;
-            a = func_L39_005B2510(8.0f, 10.0f) * 0.016666668f;
+            a = rand_range_mp_us(8.0f, 10.0f) * 0.016666668f;
             tabA = D_L39_002433B8;
             tabB = D_L39_002433D0;
             a -= fade * 0.016666668f;
-            c0 = func_L01_00445C50(tabA.v[func_L39_005B2498(6)], col);
+            c0 = colour_swap_channels(tabA.v[rand_below_mp_us(6)], col);
             a *= scale;
-            c1 = func_L01_00445C50(tabB.v[func_L39_005B2498(6)], col);
+            c1 = colour_swap_channels(tabB.v[rand_below_mp_us(6)], col);
             b = scale * 400000.0f;
-            life = func_L39_005B24C8(15, 20) - mode * 3;
-            func_L39_005C4B80(pos, &zero, c0, c1, b, life, func_L39_005B24C8(30, 45) - mode * 5, a, 0, 0);
-            life2 = func_L39_005B24C8(5, 10) - mode * 2;
-            func_L39_005C4B80(pos, &zero, 0x7FFFFFFF, 0xFFFFFF, b, life2, func_L39_005B24C8(15, 20) - mode * 3,
+            life = rand_int_mp_us(15, 20) - mode * 3;
+            func_L39_005C4B80(pos, &zero, c0, c1, b, life, rand_int_mp_us(30, 45) - mode * 5, a, 0, 0);
+            life2 = rand_int_mp_us(5, 10) - mode * 2;
+            func_L39_005C4B80(pos, &zero, 0x7FFFFFFF, 0xFFFFFF, b, life2, rand_int_mp_us(15, 20) - mode * 3,
                               a * 0.5f, 0, 0);
     }
 
     for (i = 0; i < nDebris; i++) {
-        Tab_005B8978 tabA;
-        Tab_005B8978 tabB;
+        ExplosionColourTable tabA;
+        ExplosionColourTable tabB;
         vu0_v4 vel;
         vu0_v4 rnd;
         f32 c;
@@ -202,16 +204,16 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
             tabA = D_L39_002433B8;
             tabB = D_L39_002433D0;
             *(vu0_q *)&rnd = 0;
-            rnd.x = func_L39_005B2510(-1.0f, 1.0f);
-            rnd.y = func_L39_005B2510(-1.0f, 1.0f);
-            rnd.z = func_L39_005B2510(-1.0f, 1.0f);
+            rnd.x = rand_range_mp_us(-1.0f, 1.0f);
+            rnd.y = rand_range_mp_us(-1.0f, 1.0f);
+            rnd.z = rand_range_mp_us(-1.0f, 1.0f);
             vel = rnd;
-            c = func_L39_005B2510(0.0f, 3.0f) * 0.016666668f;
+            c = rand_range_mp_us(0.0f, 3.0f) * 0.016666668f;
             func_00388830(&vel, &vel, scale * c);
-            c0 = func_L01_00445C50(tabA.v[func_L39_005B2498(6)], col);
-            c1 = func_L01_00445C50(tabB.v[func_L39_005B2498(6)], col);
-            life = func_L39_005B24C8(30, 45) - mode * 5;
-            func_L01_00460CB8(pos, &vel, c0, c1, life, 200000.0f);
+            c0 = colour_swap_channels(tabA.v[rand_below_mp_us(6)], col);
+            c1 = colour_swap_channels(tabB.v[rand_below_mp_us(6)], col);
+            life = rand_int_mp_us(30, 45) - mode * 5;
+            particle_spawn_animated_puff(pos, &vel, c0, c1, life, 200000.0f);
     }
 
     if (obj != 0 && 0.0f < fRange) {
@@ -235,14 +237,14 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
                 b1 = 0x64;
             }
         }
-        if (D_L39_0024BC48 < 0.95f && fFlashDist < dist) {
-            func_L01_002F95A0(obj, pos, &zero, fRange, 16, r0, g0, b0, 0x20);
-            func_L01_002F95A0(obj, pos, &zero, fRange, 22, (u8)r1, (u8)g1, b1 + 0x50, 0x20);
+        if (frame_time_fraction_mp_us < 0.95f && fFlashDist < dist) {
+            explosion_dome_spawn_us(obj, pos, &zero, fRange, 16, r0, g0, b0, 0x20);
+            explosion_dome_spawn_us(obj, pos, &zero, fRange, 22, (u8)r1, (u8)g1, b1 + 0x50, 0x20);
         }
-        func_L01_002F95A0(obj, pos, &zero, fRange, 30, (u8)r1, (u8)g1, b1, 0x30);
+        explosion_dome_spawn_us(obj, pos, &zero, fRange, 30, (u8)r1, (u8)g1, b1, 0x30);
     }
     if (obj != 0 && 0.0f < fSize2) {
-        func_L01_002F95A0(obj, pos, &zero, fSize2, 27, 0xFF, 0xFF, 0xFF, 0x20);
+        explosion_dome_spawn_us(obj, pos, &zero, fSize2, 27, 0xFF, 0xFF, 0xFF, 0x20);
     }
 
     if (aC != 0) {
@@ -250,23 +252,23 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
         p = *(Vec_005B8978 *)pos;
         p.v[3] = 2.0f;
         if (func_003894E8(&p, 10.0f) != -1) {
-            Cam_005B8978 *cam = &D_L39_0024DF80;
+            ExplosionCameraShake *cam = &mp_game_cameras_us;
             if (dist < 20.0f) {
                 cam->f20 = 0.4f - dist * 0.0175f;
             } else {
                 cam->f20 = 0.050000012f;
             }
-            D_L39_0024DF80.f28 = 25;
-            D_L39_0024DF80.f2C = 0;
+            mp_game_cameras_us.f28 = 25;
+            mp_game_cameras_us.f2C = 0;
         }
     }
 
     if (obj != 0 && idArg != -1) {
-        s32 slot = func_L39_005F0CE0(idArg, 0, obj);
+        s32 slot = moby_play_sound_mp(idArg, 0, obj);
         if (slot != -1) {
-            *(vu0_q *)&D_L39_001FE1A0.slots[slot].pos = *(vu0_q *)pos;
-            D_L39_001FE1A0.slots[slot].f58 = 0;
-            D_L39_001FE1A0.slots[slot].f1C = 0;
+            *(vu0_q *)&mp_sound_state_us.slots[slot].pos = *(vu0_q *)pos;
+            mp_sound_state_us.slots[slot].f58 = 0;
+            mp_sound_state_us.slots[slot].f1C = 0;
         }
     }
 
@@ -285,9 +287,9 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
                 D_L39_004997B0.f20 = 15.0f;
             }
             if (col != 0) {
-                func_L01_00300650((u8 *)&D_L39_00499800, (vu0_q *)pos, 0, 0);
+                light_moby_spawn((u8 *)&D_L39_00499800, (vu0_q *)pos, 0, 0);
             } else {
-                func_L01_00300650((u8 *)&D_L39_004997B0, (vu0_q *)pos, 0, 0);
+                light_moby_spawn((u8 *)&D_L39_004997B0, (vu0_q *)pos, 0, 0);
             }
         }
     }

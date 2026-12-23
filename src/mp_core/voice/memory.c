@@ -22,12 +22,12 @@ typedef struct {
     u8 pad00[4];
     void *source;
     void *dest;
-} DecoderStorage_184AB0;
+} VoiceDecoderStorage;
 
 typedef struct {
     u8 pad00[0x1C];
-    DecoderStorage_184AB0 *buffer;
-} DecoderView_184AB0;
+    VoiceDecoderStorage *buffer;
+} VoiceDecoderStorageOwner;
 extern void voice_dma_to_scratch(void *source, u32 address, s32 size);
 extern void *func_00184FF8(void *, const void *, s32);
 extern void voice_wait_scratch(void);
@@ -49,7 +49,7 @@ s32 voice_prepare_encoder_memory(void) {
 /* localdecomp:start voice_prepare_decoder_memory */
 /* voice_prepare_decoder_memory: Stage the second VU program in mode 4 and copy the saved state
  * into the work area of voice. Return 0. */
-s32 voice_prepare_decoder_memory(DecoderView_184AB0 *voice) {
+s32 voice_prepare_decoder_memory(VoiceDecoderStorageOwner *voice) {
     if (voice_vu_mode == 4) {
         voice_load_second_vu_program(voice_program_cached);
         voice_dma_to_scratch(voice_scratch_table, 0x70003210, voice_scratch_table_bytes);

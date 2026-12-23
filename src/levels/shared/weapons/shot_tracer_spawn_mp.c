@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0054D5F8 */
 #include "vu0.h"
@@ -6,25 +11,25 @@ typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0054D5F8;
 typedef struct {
     u8 p0[0x18]; u8 *w18; u8 p1C[0x20 - 0x1C]; V4_0054D5F8 v20; u8 p30[0x34 - 0x30]; s32 w34; s32 w38; f32 f3C;
     u8 p40[0x50 - 0x40]; V4_0054D5F8 v50;
-} P_0054D5F8;
+} ShotTracerVars;
 typedef struct {
     u8 p0[0x10]; V4_0054D5F8 pos; u8 b20; u8 p21[0x30 - 0x21]; u8 b30; u8 b31; s16 h32; u16 h34;
-    u8 p36[0x68 - 0x36]; P_0054D5F8 *p68; u8 p6C[0xB8 - 0x6C]; s32 wB8;
-} O_0054D5F8;
+    u8 p36[0x68 - 0x36]; ShotTracerVars *p68; u8 p6C[0xB8 - 0x6C]; s32 wB8;
+} ShotTracerMoby;
 
-extern u8 *func_003C24B0(s32, s32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L39_0054DD90(void *, u8 *);
+extern u8 *moby_spawn(s32, s32);
+extern void vec_set_length(void *, void *, f32);
+extern void shot_impact_sparks_mp(void *, u8 *);
 
 /* Spawns a shot tracer (class 0x1093) that runs from the muzzle to hit_pos along dir and fades
    over 17 frames, with impact sparks at hit_pos. */
-void *func_L39_0054D5F8(V4_0054D5F8 *muzzle, V4_0054D5F8 *dir, V4_0054D5F8 *hit_pos, s32 kind, s32 owner, u8 *hero) {
+void *shot_tracer_spawn_mp(V4_0054D5F8 *muzzle, V4_0054D5F8 *dir, V4_0054D5F8 *hit_pos, s32 kind, s32 owner, u8 *ratchet) {
     V4_0054D5F8 tmp;
-    O_0054D5F8 *tracer;
-    P_0054D5F8 *pvars;
+    ShotTracerMoby *tracer;
+    ShotTracerVars *pvars;
     V4_0054D5F8 *pos;
 
-    tracer = (O_0054D5F8 *)func_003C24B0(0x1093, 0x80);
+    tracer = (ShotTracerMoby *)moby_spawn(0x1093, 0x80);
     if (tracer != 0) {
         pvars = tracer->p68;
         tracer->wB8 = owner;
@@ -34,15 +39,15 @@ void *func_L39_0054D5F8(V4_0054D5F8 *muzzle, V4_0054D5F8 *dir, V4_0054D5F8 *hit_
         tracer->b31 = 1;
         tracer->h34 |= 0x41;
         pos = &tracer->pos;
-        func_0038CF68(&pvars->v20, dir, 0.16000001f);
+        vec_set_length(&pvars->v20, dir, 0.16000001f);
         *(vu0_q *)pos = *(vu0_q *)hit_pos;
-        func_0038CF68(&tmp, &pvars->v20, -1.5f);
+        vec_set_length(&tmp, &pvars->v20, -1.5f);
         vec_add_ab(&pvars->v50, muzzle, &tmp);
         pvars->w34 = kind;
-        pvars->w18 = hero;
+        pvars->w18 = ratchet;
         pvars->f3C = 0.058823530f;
         pvars->w38 = 0x11;
-        func_L39_0054DD90(pos, hero);
+        shot_impact_sparks_mp(pos, ratchet);
     }
     return tracer;
 }
@@ -59,26 +64,26 @@ typedef struct {
     u8 p0[0x10]; V4_0054D728 pos; u8 b20; u8 p21[0x68 - 0x21]; P_0054D728 *p68;
 } O_0054D728;
 
-extern f32 D_L39_0024B09C __attribute__((section(".sdata")));
-extern f32 D_L39_0024B0A0 __attribute__((section(".sdata")));
-extern f32 D_L39_0024B0A4 __attribute__((section(".sdata")));
+extern f32 shot_tracer_double_flash_distance __attribute__((section(".sdata")));
+extern f32 shot_tracer_flash_distance __attribute__((section(".sdata")));
+extern f32 shot_tracer_cull_distance __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B09C, 4");
 __asm__(".extern D_L39_0024B0A0, 4");
 __asm__(".extern D_L39_0024B0A4, 4");
-extern u8 D_L39_00242930[] __attribute__((section(".sdata")));
-extern u8 *D_L39_002968EC __attribute__((section(".data")));
-extern void func_L39_005BC330(void *, void *, s32);
-extern s32 func_0038CAD0(void *);
-extern void func_003C2880(void *);
-extern s32 func_L39_005B4398(s32);
-extern u8 *func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern void func_L01_00404A10(void *, void *);
-extern s32 func_L39_005BE900(void *, s32, f32);
-extern void func_L39_0054D9D8(void *);
+extern u8 zero_vector[] __attribute__((section(".sdata")));
+extern u8 *sparkle_textures __attribute__((section(".data")));
+extern void gravity_up_at_mp(void *, void *, s32);
+extern s32 timer_tick(void *);
+extern void moby_remove(void *);
+extern s32 rand_below_mp(s32);
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern void draw_callback_add(void *, void *);
+extern s32 sphere_in_view_mp(void *, s32, f32);
+extern void shot_tracer_draw_mp(void *);
 
 /* Per-frame update of a shot tracer: moves its tail, removes it when its timer ends, spawns
    flashes when close to the camera and queues its draw. */
-void func_L39_0054D728(O_0054D728 *tracer) {
+void shot_tracer_update_mp(O_0054D728 *tracer) {
     V4_0054D728 old;
     V4_0054D728 up;
     V4_0054D728 cur;
@@ -90,40 +95,40 @@ void func_L39_0054D728(O_0054D728 *tracer) {
 
     pvars = tracer->p68;
     *(Q_0054D728 *)&old = *(Q_0054D728 *)&tracer->pos;
-    func_L39_005BC330(&tracer->pos, &up, 1);
+    gravity_up_at_mp(&tracer->pos, &up, 1);
     *(Q_0054D728 *)&cur = *(Q_0054D728 *)&tracer->pos;
     if (tracer->b20 == 0) {
         vec_add_ab(&pvars->v50, &pvars->v50, &pvars->v20);
-        if (func_0038CAD0(pvars->t38) != 0) {
-            func_003C2880(tracer);
+        if (timer_tick(pvars->t38) != 0) {
+            moby_remove(tracer);
             return;
         }
         *(Q_0054D728 *)&sphere = *(Q_0054D728 *)&tracer->pos;
         sphere.w = 0.5f;
-        if (func_L39_005BE900(&sphere, (s32)view_distance, D_L39_0024B0A4) > 0) {
-            if (view_distance[0] < D_L39_0024B09C * D_L39_0024B09C) {
-                spin = func_L39_005B4398(0xFF);
-                flash = func_L01_0046FB40(&tracer->pos, D_L39_00242930, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
+        if (sphere_in_view_mp(&sphere, (s32)view_distance, shot_tracer_cull_distance) > 0) {
+            if (view_distance[0] < shot_tracer_double_flash_distance * shot_tracer_double_flash_distance) {
+                spin = rand_below_mp(0xFF);
+                flash = particle_spawn_flame(&tracer->pos, zero_vector, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
                 if (flash != 0) {
-                    flash[2] = *D_L39_002968EC;
+                    flash[2] = *sparkle_textures;
                 }
                 spin = (spin + 0x80) % 0xFF;
-                flash = func_L01_0046FB40(&tracer->pos, D_L39_00242930, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
+                flash = particle_spawn_flame(&tracer->pos, zero_vector, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
                 if (flash != 0) {
-                    flash[2] = *D_L39_002968EC;
+                    flash[2] = *sparkle_textures;
                 }
-            } else if (view_distance[0] < D_L39_0024B0A0 * D_L39_0024B0A0) {
-                spin = func_L39_005B4398(0xFF);
-                flash = func_L01_0046FB40(&tracer->pos, D_L39_00242930, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
+            } else if (view_distance[0] < shot_tracer_flash_distance * shot_tracer_flash_distance) {
+                spin = rand_below_mp(0xFF);
+                flash = particle_spawn_flame(&tracer->pos, zero_vector, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
                 if (flash != 0) {
-                    flash[2] = *D_L39_002968EC;
+                    flash[2] = *sparkle_textures;
                 }
             }
-            func_L01_00404A10(func_L39_0054D9D8, tracer);
+            draw_callback_add(shot_tracer_draw_mp, tracer);
         }
     }
     if (tracer->pos.x < 2.0f || tracer->pos.x > 1021.0f || tracer->pos.y < 2.0f || tracer->pos.y > 1021.0f || tracer->pos.z < 2.0f || tracer->pos.z > 1021.0f) {
-        func_003C2880(tracer);
+        moby_remove(tracer);
     }
 }
 /* localdecomp:end func_L39_0054D728 */
@@ -145,15 +150,15 @@ typedef struct {
     u8 p0[0x10]; V4_0054D9D8 pos; u8 b20; u8 p21[0x68 - 0x21]; P_0054D9D8 *p68;
 } O_0054D9D8;
 
-extern void func_003D93B0(void *, s32, s32, s32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_003D2DA0(void *, s32, s32);
+extern void fx_quad_setup(void *, s32, s32, s32);
+extern void vec_scale(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void fx_quad_draw(void *, s32, s32);
 
 /* Draw callback of a shot tracer: draws the scrolling, fading streak as two strips from the moby
    to its tail and a narrower glow over them. */
-void func_L39_0054D9D8(void *moby) {
+void shot_tracer_draw_mp(void *moby) {
     O_0054D9D8 *tracer = moby;
     Prim_0054D9D8 quad;
     V4_0054D9D8 view_dir;
@@ -172,7 +177,7 @@ void func_L39_0054D9D8(void *moby) {
         return;
     }
     alpha = (f32)pvars->i38 * pvars->f3C;
-    func_003D93B0(&quad, 0x17, 0, 0x80);
+    fx_quad_setup(&quad, 0x17, 0, 0x80);
     quad.col[1] = ((s32)(alpha * 64.0f) << 24) | 0x108080;
     quad.col[0] = ((s32)(alpha * 64.0f) << 24) | 0x108080;
     quad.col[3] = ((s32)(alpha * 64.0f) << 24) | 0x101080;
@@ -197,15 +202,15 @@ void func_L39_0054D9D8(void *moby) {
     }
     vec_sub_ab(&view_dir, &tracer->pos, pvars->w18 + 0x23A0);
     vec_sub_ba(&half_length, &pvars->v50, &tracer->pos);
-    func_0038CE20(&half_length, &half_length, 0.5f);
+    vec_scale(&half_length, &half_length, 0.5f);
     vec_add_ba(&end, &tracer->pos, &half_length);
-    func_0038CE90(&side, &view_dir, &half_length);
-    func_0038CF68(&side, &side, 0.1f);
+    vec3_cross(&side, &view_dir, &half_length);
+    vec_set_length(&side, &side, 0.1f);
     vec_add_ba(&quad.v[0], &tracer->pos, &side);
     vec_sub_ab(&quad.v[1], &tracer->pos, &side);
     vec_add_ba(&quad.v[2], &end, &side);
     vec_sub_ab(&quad.v[3], &end, &side);
-    func_003D2DA0(&quad, 0, 0);
+    fx_quad_draw(&quad, 0, 0);
     quad.col[0] = quad.col[2];
     quad.col[1] = quad.col[3];
     quad.col[3] = 0x108080;
@@ -214,8 +219,8 @@ void func_L39_0054D9D8(void *moby) {
     *(vu0_q *)&quad.v[1] = *(vu0_q *)&quad.v[3];
     vec_add_ba(&quad.v[2], &quad.v[2], &half_length);
     vec_add_ab(&quad.v[3], &quad.v[3], &half_length);
-    func_003D2DA0(&quad, 0, 0);
-    func_003D93B0(&quad, 0xE, 1, 0x80);
+    fx_quad_draw(&quad, 0, 0);
+    fx_quad_setup(&quad, 0xE, 1, 0x80);
     quad.col[1] = ((s32)(alpha * 64.0f) << 24) | 0x40FF;
     quad.col[0] = ((s32)(alpha * 64.0f) << 24) | 0x40FF;
     quad.uv[0] = 0.0f;
@@ -228,14 +233,14 @@ void func_L39_0054D9D8(void *moby) {
     quad.uv[7] = 1.0f;
     quad.col[3] = 0x40FF;
     quad.col[2] = 0x40FF;
-    func_0038CF68(&side, &side, 0.6f);
+    vec_set_length(&side, &side, 0.6f);
     vec_add_ba(&quad.v[0], &tracer->pos, &side);
     vec_sub_ab(&quad.v[1], &tracer->pos, &side);
     vec_add_ab(&end, &tracer->pos, &half_length);
     vec_add_ba(&end, &end, &half_length);
     vec_add_ab(&quad.v[2], &end, &side);
     vec_sub_ab(&quad.v[3], &end, &side);
-    func_003D2DA0(&quad, 0, 0);
+    fx_quad_draw(&quad, 0, 0);
 }
 /* localdecomp:end func_L39_0054D9D8 */
 
@@ -244,23 +249,23 @@ void func_L39_0054D9D8(void *moby) {
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0054DD90;
 typedef int Q_0054DD90 __attribute__((mode(TI)));
 
-extern f32 D_L39_0024B090 __attribute__((section(".sdata")));
-extern f32 D_L39_0024B094 __attribute__((section(".sdata")));
-extern f32 D_L39_0024B098 __attribute__((section(".sdata")));
+extern f32 shot_tracer_spark_full_distance __attribute__((section(".sdata")));
+extern f32 shot_tracer_spark_mid_distance __attribute__((section(".sdata")));
+extern f32 shot_tracer_spark_cull_distance __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B090, 4");
 __asm__(".extern D_L39_0024B094, 4");
 __asm__(".extern D_L39_0024B098, 4");
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern s32 func_L39_005BE900(void *, s32, f32);
-extern f32 func_L39_005B4410(f32, f32);
-extern f32 func_L39_005B4468(f32, f32);
-extern void func_00382760(void *, f32, f32, f32);
-extern void func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_add(f32, f32);
+extern s32 sphere_in_view_mp(void *, s32, f32);
+extern f32 rand_range_mp(f32, f32);
+extern f32 rand_range_signed_mp(f32, f32);
+extern void dir_from_angles(void *, f32, f32, f32);
+extern void particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 /* Throws sparks from the hit point, spread around the direction towards the hero: 15, 10 or 5
    depending on the camera distance, none when out of view. */
-void func_L39_0054DD90(void *hit_pos_arg, u8 *hero) {
+void shot_impact_sparks_mp(void *hit_pos_arg, u8 *ratchet) {
     V4_0054DD90 *hit_pos = hit_pos_arg;
     V4_0054DD90 to_hero;
     V4_0054DD90 sphere;
@@ -277,13 +282,13 @@ void func_L39_0054DD90(void *hit_pos_arg, u8 *hero) {
     f32 yaw;
 
     count = 15;
-    vec_sub_ab(&to_hero, hero + 0x23A0, hit_pos);
-    heading = func_0038D160(to_hero.x, to_hero.y);
+    vec_sub_ab(&to_hero, ratchet + 0x23A0, hit_pos);
+    heading = fast_atan2(to_hero.x, to_hero.y);
     *(Q_0054DD90 *)&sphere = *(Q_0054DD90 *)hit_pos;
     sphere.w = 0.5f;
-    if (func_L39_005BE900(&sphere, (s32)view_distance, D_L39_0024B098) > 0) {
-        if (!(view_distance[0] < D_L39_0024B090 * D_L39_0024B090)) {
-            if (view_distance[0] < D_L39_0024B094 * D_L39_0024B094) {
+    if (sphere_in_view_mp(&sphere, (s32)view_distance, shot_tracer_spark_cull_distance) > 0) {
+        if (!(view_distance[0] < shot_tracer_spark_full_distance * shot_tracer_spark_full_distance)) {
+            if (view_distance[0] < shot_tracer_spark_mid_distance * shot_tracer_spark_mid_distance) {
                 count = 10;
             } else {
                 count = 5;
@@ -293,17 +298,17 @@ void func_L39_0054DD90(void *hit_pos_arg, u8 *hero) {
         count = 0;
     }
     for (i = 0; i < count; i++) {
-        scale = func_L39_005B4410(0.5f, 1.0f);
-        life = func_L39_005B4468(1.0f, 2.0f);
-        size = func_L39_005B4410(0.05f, 0.2f) * 210000.0f;
-        pitch = func_L39_005B4410(0.0f, 1.3962634f);
-        yaw = func_0038DAB8(heading, func_L39_005B4468(0.0f, 1.3962634f));
-        func_00382760(&velocity, scale * 0.020000001f, yaw, pitch);
-        pos.x = hit_pos->x + func_L39_005B4468(0.0f, 0.1f);
-        pos.y = hit_pos->y + func_L39_005B4468(0.0f, 0.1f);
-        pos.z = hit_pos->z + func_L39_005B4468(0.0f, 0.1f);
-        size = func_L39_005B4410(0.05f, 0.2f) * 210000.0f;
-        func_L01_0046A610(&pos, &velocity, 0x19, 0x7F, 0x7F7F7F, life, size, 500.0f, 1.0f, 0.0f, 0.0f);
+        scale = rand_range_mp(0.5f, 1.0f);
+        life = rand_range_signed_mp(1.0f, 2.0f);
+        size = rand_range_mp(0.05f, 0.2f) * 210000.0f;
+        pitch = rand_range_mp(0.0f, 1.3962634f);
+        yaw = angle_add(heading, rand_range_signed_mp(0.0f, 1.3962634f));
+        dir_from_angles(&velocity, scale * 0.020000001f, yaw, pitch);
+        pos.x = hit_pos->x + rand_range_signed_mp(0.0f, 0.1f);
+        pos.y = hit_pos->y + rand_range_signed_mp(0.0f, 0.1f);
+        pos.z = hit_pos->z + rand_range_signed_mp(0.0f, 0.1f);
+        size = rand_range_mp(0.05f, 0.2f) * 210000.0f;
+        particle_spawn_ember(&pos, &velocity, 0x19, 0x7F, 0x7F7F7F, life, size, 500.0f, 1.0f, 0.0f, 0.0f);
     }
 }
 /* localdecomp:end func_L39_0054DD90 */
@@ -316,13 +321,13 @@ typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_0054E010;
 typedef union {
     u8 b[8];
     u32 w[2];
-} Buf_0054E010;
+} ScrambledValueBuffer;
 
 typedef struct {
     u8 p0[0x10C]; f32 f10C; u8 p110[0x134 - 0x110]; f32 f134; u8 p138[0x13C - 0x138]; f32 f13C;
-} Pad_0054E010;
+} SniperRiflePad;
 
-typedef struct O_0054E010 {
+typedef struct SniperRifleHero {
     u8 p0[0x14];
     void **vt;
     u8 p18[0x170 - 0x18];
@@ -367,10 +372,10 @@ typedef struct O_0054E010 {
     u8 p24FF;
     u8 b2500;
     u8 p2501[0x2534 - 0x2501];
-    Pad_0054E010 *pad;
+    SniperRiflePad *pad;
     u8 p2538[0x2544 - 0x2538];
     s32 w2544;
-} O_0054E010;
+} SniperRifleHero;
 
 typedef struct {
     s16 h0;
@@ -388,9 +393,9 @@ typedef struct {
     s16 h2E;
     s32 w30;
     u8 p34[0x3C - 0x34];
-    O_0054E010 *o;
+    SniperRifleHero *o;
     V_0054E010 v40;
-} M_0054E010;
+} SniperRifleVars;
 
 typedef struct {
     u8 p0[0x10];
@@ -406,10 +411,10 @@ typedef struct {
     u8 p44[0x60 - 0x44];
     u8 b60;
     u8 p61[0x68 - 0x61];
-    M_0054E010 *m;
+    SniperRifleVars *m;
     u8 p6C[0xD0 - 0x6C];
     V_0054E010 vD0;
-} Self_0054E010;
+} SniperRifleMoby;
 
 typedef struct {
     u8 p0[0x26];
@@ -419,14 +424,14 @@ typedef struct {
     f32 x30, y30, z30;
     f32 x3C, y3C, z3C;
     u8 p48[0x50 - 0x48];
-} S_0054E010;
+} SniperShotEvent;
 
 typedef struct {
     u8 p0[0xD0];
     u8 bD0;
     u8 pD1[0xDC - 0xD1];
     void *owner;
-} Slot_0054E010;
+} SoundSlot;
 
 typedef struct {
     f32 f0;
@@ -434,9 +439,9 @@ typedef struct {
     f32 f8;
     f32 fC;
     V_0054E010 v10;
-} Info_0054E010;
+} PointLight;
 
-extern u8 D_L39_004997E0[];
+extern u8 hero_value_decode_table[];
 extern f32 D_L39_0024B0A8[] __attribute__((section(".sdata")));
 extern f32 D_L39_0024B0B8[] __attribute__((section(".sdata")));
 extern f32 D_L39_0024B0C8[] __attribute__((section(".sdata")));
@@ -450,51 +455,51 @@ extern f32 D_L39_0024B710[] __attribute__((section(".sdata")));
 extern f32 D_L39_0024B720[] __attribute__((section(".sdata")));
 extern f32 D_L39_0024B730[] __attribute__((section(".sdata")));
 extern s32 D_001D7AE8_sda;
-extern s32 *D_L39_00241120;
+extern s32 *mp_local_player_count;
 __asm__(".extern D_L39_00241120, 16");
 extern s32 D_L39_0024BD14[2];
-extern f32 D_L39_0025D770[];
-typedef struct { u8 pA4[0xA4]; u8 flags[0x100]; } Tab_0054E010;
-extern Tab_0054E010 D_001A5810;
-extern u8 D_001FE020[];
-extern u8 D_L39_00470600[];
-extern Info_0054E010 D_L39_002667C0[];
+extern f32 view_half_fov_tangent[];
+typedef struct { u8 pA4[0xA4]; u8 flags[0x100]; } MpPlayerSettings;
+extern MpPlayerSettings mp_player_settings;
+extern u8 mp_sound_state[];
+extern u8 sniper_rumble_pattern[];
+extern PointLight point_lights[];
 
-extern void func_L01_00444F38(u8 *, s32, s32, s32, s32);
-extern void func_00382810(s32, s32, s32, f32, f32, f32, f32);
-extern void func_L01_004B14C8(s32);
-extern void func_L01_00404AD8(void *, void *);
-extern void func_L39_0054FAB8(u8 *);
-extern s32 func_L39_00620CF8(u8 *, s32);
-extern void func_L01_003F6F20(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
-extern s32 func_L39_00639D90(void *);
-extern u32 func_L39_005FFD20(void *, void *, s32, f32);
-extern f32 func_0038D160(f32, f32);
-extern void func_L39_0061C4D0(u8 *, u8 **);
-extern s32 func_L39_005F33E0(s32, s32, void *);
-extern void func_L39_005F3088(s32);
-extern s32 func_L39_006732D0(void *p, s32 a1, s32 a2, s32 a3);
-extern void func_L39_00621D60(void *, s32);
-extern s32 func_L01_003F2058(void *, void *);
-extern u8 *func_L39_0061D1D8(s32);
-extern void func_003C2F58(void *, s32, void *);
-extern f32 func_0038CF00(void *, void *);
-extern s32 func_L39_00550638(u8 *, f32 *);
-extern u8 *func_00382348(void *);
-extern void func_L01_00511158(void *, void *, void *, f32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern f32 func_L39_00632678(u8 *, f32 *);
-extern f32 func_0038CE68(void *, void *);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_L39_0054F4E0(u8 *, u8 *, s32, s32, s32);
-extern void func_L01_003F2278(s32, void *);
-extern s32 func_L01_0040E050(void *);
-extern void func_L01_00424D88(s32);
-extern s32 func_L39_0059EA90(void *, s32, f32, f32);
+extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
+extern void camera_fov_set(s32, s32, s32, f32, f32, f32, f32);
+extern void zoom_scaled_distances_set(s32);
+extern void frame_draw_callback_add(void *, void *);
+extern void flux_scope_draw_mp(u8 *);
+extern s32 hero_ammo_mp(u8 *, s32);
+extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+extern s32 hero_camera_option_active_mp(void *);
+extern u32 pulse_color_step(void *, void *, s32, f32);
+extern f32 fast_atan2(f32, f32);
+extern void mp_player_find_by_moby(u8 *, u8 **);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern void sound_stop_mp(s32);
+extern s32 gadget_event_take(void *p, s32 a1, s32 a2, s32 a3);
+extern void hero_fire_anim_start_mp(void *, s32);
+extern s32 rumble_start(void *, void *);
+extern u8 *guber_find(s32);
+extern void moby_point_position(void *, s32, void *);
+extern f32 vec_distance(void *, void *);
+extern s32 point_near_local_hero_in_view_mp(u8 *, f32 *);
+extern u8 *moby_damage_record(void *);
+extern void hero_raise_along_up(void *, void *, void *, f32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern f32 hero_up_component_mp(u8 *, f32 *);
+extern f32 vec3_dot(void *, void *);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void flux_rifle_fire_mp(u8 *, u8 *, s32, s32, s32);
+extern void rumble_stop(s32, void *);
+extern s32 timer_tick_seconds(void *);
+extern void light_remove(s32);
+extern s32 point_light_add_rgb_mp(void *, s32, f32, f32);
 
-/* the obfuscated byte at p, decoded (key table D_L39_004997E0) */
+/* the obfuscated byte at p, decoded (key table `hero_value_decode_table`) */
 static __inline__ u32 decode_0054E010(u8 *p) {
-    Buf_0054E010 buf;
+    ScrambledValueBuffer buf;
     s32 n;
     s32 k;
     s32 m;
@@ -509,7 +514,7 @@ static __inline__ u32 decode_0054E010(u8 *p) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
     }
     buf.w[0] ^= (u32)p;
     buf.w[1] ^= buf.w[0];
@@ -517,8 +522,8 @@ static __inline__ u32 decode_0054E010(u8 *p) {
 }
 
 /* player state (o->b19E4, decoded) == 0x1D */
-static __inline__ s32 respawning_0054E010(O_0054E010 *o) {
-    Buf_0054E010 buf;
+static __inline__ s32 respawning_0054E010(SniperRifleHero *o) {
+    ScrambledValueBuffer buf;
     u8 *p = &o->b19E4;
     s32 n;
     s32 k;
@@ -535,7 +540,7 @@ static __inline__ s32 respawning_0054E010(O_0054E010 *o) {
         m = n + 1;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+            *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
         }
         buf.w[0] ^= (u32)p;
         r = buf.w[1] ^ buf.w[0];
@@ -545,14 +550,14 @@ static __inline__ s32 respawning_0054E010(O_0054E010 *o) {
 }
 
 /* the player is on this console */
-static __inline__ s32 isLocal_0054E010(O_0054E010 *o) {
+static __inline__ s32 isLocal_0054E010(SniperRifleHero *o) {
     return o->b1A14;
 }
 
 /* set the local player's camera field of view */
-static __inline__ void camera_0054E010(O_0054E010 *o, f32 fov, f32 speed, f32 b) {
+static __inline__ void camera_0054E010(SniperRifleHero *o, f32 fov, f32 speed, f32 b) {
     if (o->b1A14 != 0) {
-        func_00382810(o->b24C9, 0, 3, fov, speed, b, 0.0f);
+        camera_fov_set(o->b24C9, 0, 3, fov, speed, b, 0.0f);
     }
 }
 
@@ -567,14 +572,14 @@ static __inline__ void vset_0054E010(V_0054E010 *out, f32 *in) {
 /* Per-frame update of the held Flux Rifle: handles the scope (zoom, turn sensitivity, hiding the
    gun), works out the aim of a shot event and fires it, and runs the reload timer and muzzle
    light. */
-void func_L39_0054E010(u8 *weapon) {
-    Self_0054E010 *rifle = (Self_0054E010 *)weapon;
+void flux_rifle_update_mp(u8 *weapon) {
+    SniperRifleMoby *rifle = (SniperRifleMoby *)weapon;
     V_0054E010 rifle_pos;
-    M_0054E010 *pvars;
-    O_0054E010 *holder;
+    SniperRifleVars *pvars;
+    SniperRifleHero *holder;
     u8 *target_guber;
     u8 *target;
-    O_0054E010 *target_hero;
+    SniperRifleHero *target_hero;
     u8 *damage_record;
     f32 dist;
     f32 aim_height;
@@ -584,14 +589,14 @@ void func_L39_0054E010(u8 *weapon) {
     s32 idx;
     s32 flag;
     s32 shot_event;
-    O_0054E010 *target_vehicle;
+    SniperRifleHero *target_vehicle;
     s32 fl;
     s32 flag2;
 
     pvars = rifle->m;
     holder = pvars->o;
     if (rifle->b42 == rifle->b43 && (rifle->b60 & 2)) {
-        func_L01_00444F38(weapon, 1, 0, 2, 0);
+        moby_anim_blend_flags(weapon, 1, 0, 2, 0);
     }
     if (holder != 0 && holder->w474 == 3) {
         if (rifle->b20 == 0) {
@@ -603,12 +608,12 @@ void func_L39_0054E010(u8 *weapon) {
             D_L39_0024B720[idx] = D_L39_0024B0B8[idx];
             D_L39_0024B730[idx] = D_L39_0024B0C8[idx];
             D_L39_0024B700[idx] = D_L39_0024B0D8[idx];
-            func_00382810(idx, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+            camera_fov_set(idx, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
             D_001D7AE8_sda = 0xE0;
-            func_L01_004B14C8(1);
+            zoom_scaled_distances_set(1);
         }
         if (pvars->w10 >= 0) {
-            func_L01_00424D88(pvars->w10);
+            light_remove(pvars->w10);
         }
         pvars->w10 = -1;
         return;
@@ -620,8 +625,8 @@ void func_L39_0054E010(u8 *weapon) {
         if (isLocal_0054E010(holder)) {
             rifle->b31 = 0;
             rifle->h34 |= 1;
-            func_L01_00404AD8(func_L39_0054FAB8, weapon);
-            if (*D_L39_00241120 == 1) {
+            frame_draw_callback_add(flux_scope_draw_mp, weapon);
+            if (*mp_local_player_count == 1) {
                 D_L39_0024BD14[1] = 1;
             }
         }
@@ -637,17 +642,17 @@ void func_L39_0054E010(u8 *weapon) {
             if (pvars->h2E >= 0x1A) {
                 pvars->h2E = 0;
             }
-            if (pvars->f4 <= 0.0f && func_L39_00620CF8((u8 *)holder, -1) != 0 && pvars->h2E >= 5 && isLocal_0054E010(holder)) {
-                func_L01_003F6F20(holder->b24C9, rifle, 0x200000FF, 0, 0x20, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f,
+            if (pvars->f4 <= 0.0f && hero_ammo_mp((u8 *)holder, -1) != 0 && pvars->h2E >= 5 && isLocal_0054E010(holder)) {
+                reticle_marker_add(holder->b24C9, rifle, 0x200000FF, 0, 0x20, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f,
                                   40.0f, 40.0f);
             }
         }
     } else if (holder != 0) {
-        if (func_L39_00639D90(holder) != 0) {
-            u32 c = func_L39_005FFD20(&holder->w1338, &holder->w133C, 0, 150.0f);
+        if (hero_camera_option_active_mp(holder) != 0) {
+            u32 c = pulse_color_step(&holder->w1338, &holder->w133C, 0, 150.0f);
 
             if (isLocal_0054E010(holder)) {
-                func_L01_003F6F20(holder->b24C9, rifle, c, 0, 0x20, -1, 4, 0.5f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f,
+                reticle_marker_add(holder->b24C9, rifle, c, 0, 0x20, -1, 4, 0.5f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f,
                                   40.0f);
             }
         }
@@ -661,12 +666,12 @@ void func_L39_0054E010(u8 *weapon) {
         pvars->f4 = 0.36666667f;
         rifle->b20 = 2;
         {
-            f32 t = func_0038D160(1.0f, D_L39_0025D770[0]) * 2.0f;
+            f32 t = fast_atan2(1.0f, view_half_fov_tangent[0]) * 2.0f;
 
             pvars->f8 = t;
             pvars->fC = t + (0.17453292f - t) * 0.25f;
         }
-        func_L39_0061C4D0(weapon, (u8 **)&pvars->o);
+        mp_player_find_by_moby(weapon, (u8 **)&pvars->o);
         holder = pvars->o;
         if (isLocal_0054E010(holder)) {
             s32 n = holder->b24C9;
@@ -714,7 +719,7 @@ void func_L39_0054E010(u8 *weapon) {
         if ((u8)busy) {
             f32 x;
 
-            if (D_001A5810.flags[holder->w2544] != 0) {
+            if (mp_player_settings.flags[holder->w2544] != 0) {
                 x = -holder->pad->f10C;
             } else {
                 x = holder->pad->f134;
@@ -728,25 +733,25 @@ void func_L39_0054E010(u8 *weapon) {
             if (x > 0.0f && pvars->fC > 0.17453292f) {
                 s32 snd = pvars->w20;
 
-                if (snd == -1 || ((Slot_0054E010 *)(D_001FE020 + (snd << 7)))->owner != rifle ||
-                    ((Slot_0054E010 *)(D_001FE020 + (snd << 7)))->bD0 == 0) {
-                    pvars->w20 = func_L39_005F33E0(2, 4, rifle);
+                if (snd == -1 || ((SoundSlot *)(mp_sound_state + (snd << 7)))->owner != rifle ||
+                    ((SoundSlot *)(mp_sound_state + (snd << 7)))->bD0 == 0) {
+                    pvars->w20 = moby_play_sound_mp(2, 4, rifle);
                 }
                 pvars->fC -= x * 0.02f;
             } else if (x < 0.0f && pvars->fC < pvars->f8) {
                 s32 snd = pvars->w20;
 
-                if (snd == -1 || ((Slot_0054E010 *)(D_001FE020 + (snd << 7)))->owner != rifle ||
-                    ((Slot_0054E010 *)(D_001FE020 + (snd << 7)))->bD0 == 0) {
-                    pvars->w20 = func_L39_005F33E0(3, 4, rifle);
+                if (snd == -1 || ((SoundSlot *)(mp_sound_state + (snd << 7)))->owner != rifle ||
+                    ((SoundSlot *)(mp_sound_state + (snd << 7)))->bD0 == 0) {
+                    pvars->w20 = moby_play_sound_mp(3, 4, rifle);
                 }
                 pvars->fC -= x * 0.02f;
             } else {
                 snd = pvars->w20;
                 if (snd != -1) {
-                    u8 *slot = D_001FE020 + (snd << 7);
-                    if (*(Self_0054E010 **)(slot + 0xDC) == rifle && slot[0xD0] != 0) {
-                        func_L39_005F3088(snd);
+                    u8 *slot = mp_sound_state + (snd << 7);
+                    if (*(SniperRifleMoby **)(slot + 0xDC) == rifle && slot[0xD0] != 0) {
+                        sound_stop_mp(snd);
                     }
                 }
                 pvars->w20 = -1;
@@ -758,16 +763,16 @@ void func_L39_0054E010(u8 *weapon) {
             }
             camera_0054E010(holder, pvars->fC, 0.02f, 0.2f);
             if (isLocal_0054E010(holder)) {
-                func_L01_004B14C8(0);
+                zoom_scaled_distances_set(0);
             }
             pvars->o->f12C0 = 200.0f;
             pvars->o->h1280 |= 0x20;
         } else {
             snd = pvars->w20;
             if (snd != -1) {
-                u8 *slot = D_001FE020 + (snd << 7);
-                if (*(Self_0054E010 **)(slot + 0xDC) == rifle && slot[0xD0] != 0) {
-                    func_L39_005F3088(snd);
+                u8 *slot = mp_sound_state + (snd << 7);
+                if (*(SniperRifleMoby **)(slot + 0xDC) == rifle && slot[0xD0] != 0) {
+                    sound_stop_mp(snd);
                 }
             }
             pvars->w20 = -1;
@@ -777,7 +782,7 @@ void func_L39_0054E010(u8 *weapon) {
                 pvars->h0 = 0;
                 if (isLocal_0054E010(holder)) {
                     D_001D7AE8_sda = 0xE0;
-                    func_L01_004B14C8(1);
+                    zoom_scaled_distances_set(1);
                 }
             }
             pvars->o->f12C0 = 75.0f;
@@ -791,14 +796,14 @@ void func_L39_0054E010(u8 *weapon) {
         }
         {
         V_0054E010 pos;
-        S_0054E010 s;
+        SniperShotEvent s;
         V_0054E010 v;
 
-        shot_event = func_L39_006732D0(holder->b1A40, 0, 1, (s32)&s);
+        shot_event = gadget_event_take(holder->b1A40, 0, 1, (s32)&s);
         if (shot_event == 8) {
-            func_L39_00621D60(holder, -1);
-            pvars->w24 = func_L01_003F2058(D_L39_00470600, holder->pad);
-            target_guber = func_L39_0061D1D8(s.w2C);
+            hero_fire_anim_start_mp(holder, -1);
+            pvars->w24 = rumble_start(sniper_rumble_pattern, holder->pad);
+            target_guber = guber_find(s.w2C);
             if (target_guber != 0) {
                 target = ((u8 * (*)(u8 *))(*(void ***)(target_guber + 0x14))[0x10 / 4])(target_guber);
             } else {
@@ -806,18 +811,18 @@ void func_L39_0054E010(u8 *weapon) {
             }
             target_hero = 0;
             if (target_guber != 0 && (target_guber[3] & 0xF) == 0) {
-                target_hero = (O_0054E010 *)target_guber;
+                target_hero = (SniperRifleHero *)target_guber;
             }
             target_vehicle = 0;
             if (target_guber != 0 && (target_guber[3] & 0xF) == 3) {
-                target_vehicle = (O_0054E010 *)target_guber;
+                target_vehicle = (SniperRifleHero *)target_guber;
             }
             if (!isLocal_0054E010(holder)) {
-                func_003C2F58(rifle, 0, &pos);
+                moby_point_position(rifle, 0, &pos);
                 dist = 0.0f;
                 flag2 = 0;
                 if (target != 0) {
-                    dist = func_0038CF00(&pos, target + 0x10);
+                    dist = vec_distance(&pos, target + 0x10);
                 }
                 if (s.b26 & 0x40) {
                     if (target != 0) {
@@ -829,14 +834,14 @@ void func_L39_0054E010(u8 *weapon) {
                     fl = 1;
                 }
                 if (s.b26 & 0x80) {
-                    if (func_L39_00550638(weapon, (f32 *)&pos) == 0) {
+                    if (point_near_local_hero_in_view_mp(weapon, (f32 *)&pos) == 0) {
                         flag2 = 1;
                         vset_0054E010(&pos, &s.x30);
                     }
                 }
                 if (target == 0 || target[0x20] == 0xFE || target[0x20] == 0xFD || dist > 190.0f) {
                     if (holder->b1A08 == 1) {
-                        func_0038CF68(&pvars->v40, &rifle->vD0, -1.0f);
+                        vec_set_length(&pvars->v40, &rifle->vD0, -1.0f);
                     } else if (s.b26 & 0x40) {
                         if (target != 0 && s.w2C != 0xFFFFFFFF) {
                             vset_0054E010(&v, &s.x3C);
@@ -845,7 +850,7 @@ void func_L39_0054E010(u8 *weapon) {
                             vset_0054E010(&pvars->v40, &s.x3C);
                         }
                         vec_sub_ab(&pvars->v40, &pvars->v40, &pos);
-                        func_0038CF68(&pvars->v40, &pvars->v40, 1.0f);
+                        vec_set_length(&pvars->v40, &pvars->v40, 1.0f);
                     } else {
                         vset_0054E010(&pvars->v40, &s.x3C);
                     }
@@ -854,7 +859,7 @@ void func_L39_0054E010(u8 *weapon) {
                         vset_0054E010(&v, &s.x3C);
                         vec_add_ab(&v, &v, target + 0x10);
                     } else {
-                        damage_record = func_00382348(target);
+                        damage_record = moby_damage_record(target);
                         if (damage_record != 0) {
                             if (target_hero != 0) {
                                 aim_height = *(f32 *)(damage_record + 0x10);
@@ -863,7 +868,7 @@ void func_L39_0054E010(u8 *weapon) {
                                 } else {
                                     aim_height += 0.5f;
                                 }
-                                func_L01_00511158(target_hero, &v, target + 0x10, aim_height);
+                                hero_raise_along_up(target_hero, &v, target + 0x10, aim_height);
                             } else {
                                 *(Q_0054E010 *)&v = *(Q_0054E010 *)(target + 0x10);
                                 v.z += *(f32 *)(damage_record + 0x10);
@@ -874,10 +879,10 @@ void func_L39_0054E010(u8 *weapon) {
                     V_0054E010 d;
                     V_0054E010 e;
 
-                    if (flag2 == 0 && func_003D3CB0(&pos, &v, 2, 0, 0) != 0) {
+                    if (flag2 == 0 && coll_line(&pos, &v, 2, 0, 0) != 0) {
                         vset_0054E010(&e, &s.x30);
                         vec_sub_ab(&d, &e, &pos);
-                        func_L01_00511158(holder, &pos, &pos, func_L39_00632678((u8 *)holder, (f32 *)&d));
+                        hero_raise_along_up(holder, &pos, &pos, hero_up_component_mp((u8 *)holder, (f32 *)&d));
                     }
                     if (target_hero != 0) {
                         *(Q_0054E010 *)&a = target_hero->q170;
@@ -887,14 +892,14 @@ void func_L39_0054E010(u8 *weapon) {
                         qzero(&a);
                     }
                     flag = 1;
-                    func_0038CE20(&a, &a, (f32)(s32)(dist / 32.000004f + 0.9f));
+                    vec_scale(&a, &a, (f32)(s32)(dist / 32.000004f + 0.9f));
                     vec_add_ba(&b, &v, &a);
                     vec_sub_ab(&d, &b, &pos);
-                    func_0038CF68(&pvars->v40, &d, 1.0f);
-                    if (func_0038CE68(&pvars->v40, &rifle->vD0) > 0.4f) {
-                        func_0038CF68(&pvars->v40, &rifle->vD0, -1.0f);
+                    vec_set_length(&pvars->v40, &d, 1.0f);
+                    if (vec3_dot(&pvars->v40, &rifle->vD0) > 0.4f) {
+                        vec_set_length(&pvars->v40, &rifle->vD0, -1.0f);
                         flag = 0;
-                        func_003C2F58(rifle, 0, &pos);
+                        moby_point_position(rifle, 0, &pos);
                     }
                     }
                 }
@@ -907,22 +912,22 @@ void func_L39_0054E010(u8 *weapon) {
                     fl = 0;
                 }
             }
-            func_003C3A10(rifle, 2, 0, 0);
+            moby_anim_blend(rifle, 2, 0, 0);
             snd = pvars->w20;
             if (snd != -1) {
-                u8 *slot = D_001FE020 + (snd << 7);
-                if (*(Self_0054E010 **)(slot + 0xDC) == rifle && slot[0xD0] != 0) {
-                    func_L39_005F3088(snd);
+                u8 *slot = mp_sound_state + (snd << 7);
+                if (*(SniperRifleMoby **)(slot + 0xDC) == rifle && slot[0xD0] != 0) {
+                    sound_stop_mp(snd);
                 }
             }
             pvars->w20 = -1;
-            func_L39_005F33E0(0, 0, rifle);
-            func_L39_0054F4E0(weapon, (u8 *)&pos, (s32)target, fl, flag ? (s32)&b : 0);
+            moby_play_sound_mp(0, 0, rifle);
+            flux_rifle_fire_mp(weapon, (u8 *)&pos, (s32)target, fl, flag ? (s32)&b : 0);
         } else if (shot_event == 4) {
-            func_L39_005F33E0(1, 0, rifle);
+            moby_play_sound_mp(1, 0, rifle);
         }
         if ((shot_event != 8 || holder->b1A07 == 0) && pvars->w24 >= 0) {
-            func_L01_003F2278(pvars->w24, holder->pad);
+            rumble_stop(pvars->w24, holder->pad);
             pvars->w24 = -1;
         }
         }
@@ -930,7 +935,7 @@ void func_L39_0054E010(u8 *weapon) {
     }
     case 2:
         holder->b1A0D = 1;
-        if (func_L01_0040E050(&pvars->f4) != 0) {
+        if (timer_tick_seconds(&pvars->f4) != 0) {
             holder->b1A0D = 0;
             rifle->b20 = 1;
         }
@@ -939,35 +944,35 @@ void func_L39_0054E010(u8 *weapon) {
     if (pvars->w14 == 0) {
         return;
     }
-    if (func_0038CAD0(&pvars->w14) != 0) {
+    if (timer_tick(&pvars->w14) != 0) {
         if (pvars->w10 >= 0) {
-            func_L01_00424D88(pvars->w10);
+            light_remove(pvars->w10);
         }
         pvars->w10 = -1;
     } else {
         if (pvars->w10 == -1) {
-            pvars->w10 = ((s32 (*)(void *, f32, f32, s32))func_L39_0059EA90)(&rifle->pos, 10.0f, 0.0f, 0xFF0000FF);
+            pvars->w10 = ((s32 (*)(void *, f32, f32, s32))point_light_add_rgb_mp)(&rifle->pos, 10.0f, 0.0f, 0xFF0000FF);
         }
         if (pvars->w10 >= 0) {
             V_0054E010 a;
             V_0054E010 b;
 
             if (holder->b1A08 == 1) {
-                func_003C2F58(rifle, 0, &a);
-                func_0038CF68(&b, &rifle->vD0, -1.5f);
+                moby_point_position(rifle, 0, &a);
+                vec_set_length(&b, &rifle->vD0, -1.5f);
             } else {
-                func_003C2F58(rifle, 0, &a);
-                func_0038CF68(&b, &holder->v3B0, 1.5f);
+                moby_point_position(rifle, 0, &a);
+                vec_set_length(&b, &holder->v3B0, 1.5f);
             }
-            vec_add_ab(&D_L39_002667C0[pvars->w10].v10, &a, &b);
-            D_L39_002667C0[pvars->w10].v10.w = 10.0f;
+            vec_add_ab(&point_lights[pvars->w10].v10, &a, &b);
+            point_lights[pvars->w10].v10.w = 10.0f;
             {
                 f32 t = (f32)pvars->w14 / 25.0f;
 
-                D_L39_002667C0[pvars->w10].f4 = t;
-                D_L39_002667C0[pvars->w10].f0 = t * 0.75f;
+                point_lights[pvars->w10].f4 = t;
+                point_lights[pvars->w10].f0 = t * 0.75f;
             }
-            D_L39_002667C0[pvars->w10].f8 = 0.0f;
+            point_lights[pvars->w10].f8 = 0.0f;
         }
     }
 }
@@ -984,104 +989,104 @@ typedef struct {
     u8 pad2[0x30 - 0x28];
     f32 f30;
     u8 pad3[0x80 - 0x34];
-} Ent_0054F4E0;
+} MpWeaponRow;
 
-extern Ent_0054F4E0 D_L39_0049C890[];
-extern u8 D_L39_004997E0[];
-extern u8 D_L39_0025F760[];
+extern MpWeaponRow mp_weapon_table[];
+extern u8 hero_value_decode_table[];
+extern u8 coll_hit_point_mp[];
 __asm__(".extern D_L39_00242930, 16");
-extern u8 D_L39_00242930[] __attribute__((section(".sdata")));
-extern s32 func_L39_0059EA90(void *, s32, f32, f32);
-extern s32 func_L39_00648AE0(u8 *, s32);
-extern void func_L01_00446780(void *, void *, s32, f32, f32, f32, s32, s32, s32);
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern f32 func_0038CEA8(void *);
-extern u8 *func_L39_00550700(void *, void *, void *, s32, s32, s32, s32);
-extern void func_003C2F58(void *, s32, void *);
-extern void func_00382580(void *, f32, f32);
-extern s32 func_L39_005B43C8(s32, s32);
-extern void func_L01_00474078(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
-extern u8 *func_L01_0046B458(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
-extern u8 *func_L01_00470C78(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
+extern u8 zero_vector[] __attribute__((section(".sdata")));
+extern s32 point_light_add_rgb_mp(void *, s32, f32, f32);
+extern s32 hero_weapon_upgraded_mp(u8 *, s32);
+extern void ball_damage_pushed(void *, void *, s32, f32, f32, f32, s32, s32, s32);
+extern void vec_set_length(void *, void *, f32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern f32 vec_length(void *);
+extern u8 *sniper_shot_spawn_mp(void *, void *, void *, s32, s32, s32, s32);
+extern void moby_point_position(void *, s32, void *);
+extern void rand_direction(void *, f32, f32);
+extern s32 rand_int_mp(s32, s32);
+extern void particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+extern u8 *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
                              void *velocity, s32 t2, s32 t3, s16 arg8, s32 arg9);
 
 /* Fires a Flux Rifle shot from pos: muzzle light, damage around the muzzle, the shot itself
    (ending at a wall that is between gun and muzzle) and, unless the local player is scoped,
    muzzle particles. */
-void func_L39_0054F4E0(u8 *rifle, u8 *muzzle_pos, s32 target, s32 a3, s32 predicted_point) {
+void flux_rifle_fire_mp(u8 *rifle, u8 *muzzle_pos, s32 target, s32 a3, s32 predicted_point) {
     vu0_v4 velocity;
     vu0_v4 tmp;
     u8 *pvars;
-    u8 *hero;
+    u8 *ratchet;
     u8 *state_byte;
     u8 *shot;
-    s32 hero_state;
+    s32 ratchet_state;
     s32 i;
     s32 j;
 
     pvars = *(u8 **)(rifle + 0x68);
-    hero = *(u8 **)(pvars + 0x3C);
-    *(s32 *)(pvars + 0x10) = func_L39_0059EA90(muzzle_pos, 0xFF0000FF, 10.0f, 0.0f);
+    ratchet = *(u8 **)(pvars + 0x3C);
+    *(s32 *)(pvars + 0x10) = point_light_add_rgb_mp(muzzle_pos, 0xFF0000FF, 10.0f, 0.0f);
     *(s32 *)(pvars + 0x14) = 0x19;
     {
         s32 id = 3;
-        Ent_0054F4E0 *e;
+        MpWeaponRow *e;
 
-        if (func_L39_00648AE0(hero, id)) {
-            e = &D_L39_0049C890[D_L39_0049C890[id].b21];
+        if (hero_weapon_upgraded_mp(ratchet, id)) {
+            e = &mp_weapon_table[mp_weapon_table[id].b21];
         } else {
-            e = &D_L39_0049C890[id];
+            e = &mp_weapon_table[id];
         }
-        func_L01_00446780(rifle, muzzle_pos, 0x110001, 0.3f, e->f30, 1.0f, 0, 1, 0);
+        ball_damage_pushed(rifle, muzzle_pos, 0x110001, 0.3f, e->f30, 1.0f, 0, 1, 0);
     }
     {
         s32 id = 3;
-        Ent_0054F4E0 *e;
+        MpWeaponRow *e;
 
-        if (func_L39_00648AE0(hero, id)) {
-            e = &D_L39_0049C890[D_L39_0049C890[id].b21];
+        if (hero_weapon_upgraded_mp(ratchet, id)) {
+            e = &mp_weapon_table[mp_weapon_table[id].b21];
         } else {
-            e = &D_L39_0049C890[id];
+            e = &mp_weapon_table[id];
         }
-        func_0038CF68(&velocity, pvars + 0x40, e->f24 * 0.020000001f);
+        vec_set_length(&velocity, pvars + 0x40, e->f24 * 0.020000001f);
     }
-    state_byte = hero + 0x19E4;
-    if (hero[0x1A14] != 0 && (({
+    state_byte = ratchet + 0x19E4;
+    if (ratchet[0x1A14] != 0 && (({
             u8 *b;
             s32 n;
             s32 m;
             s32 k;
             s32 v;
 
-            if (hero[0x19E4] == 0) {
+            if (ratchet[0x19E4] == 0) {
                 v = 0;
             } else {
-                n = hero[0x19E4];
+                n = ratchet[0x19E4];
                 m = n + 1;
                 k = ((s32)state_byte - n) & 7;
                 b = (u8 *)&tmp;
                 for (i = 0; i < 40; i += 5) {
-                    *b++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *b++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                 }
-                ((u32 *)&tmp)[0] ^= (u32)(hero + 0x19E4);
+                ((u32 *)&tmp)[0] ^= (u32)(ratchet + 0x19E4);
                 ((u32 *)&tmp)[1] ^= ((u32 *)&tmp)[0];
                 v = ((u32 *)&tmp)[1];
             }
             v;
         }) ^ 0x1D) == 0) {
-        shot = func_L39_00550700(muzzle_pos, &velocity, *(void **)(pvars + 0x3C), target, 1, a3, 0);
+        shot = sniper_shot_spawn_mp(muzzle_pos, &velocity, *(void **)(pvars + 0x3C), target, 1, a3, 0);
         if (shot) {
             *(u8 **)(shot + 0xB8) = rifle;
         }
     } else {
-        if (func_003D3CB0(rifle + 0x10, muzzle_pos, 0, *(void **)(*(u8 **)(pvars + 0x3C) + 0x424), 0)) {
+        if (coll_line(rifle + 0x10, muzzle_pos, 0, *(void **)(*(u8 **)(pvars + 0x3C) + 0x424), 0)) {
             predicted_point = 0;
-            vec_sub_ba(&tmp, D_L39_0025F760, rifle + 0x10);
-            func_0038CF68(&tmp, &tmp, func_0038CEA8(&tmp) - 0.05f);
+            vec_sub_ba(&tmp, coll_hit_point_mp, rifle + 0x10);
+            vec_set_length(&tmp, &tmp, vec_length(&tmp) - 0.05f);
             vec_add_ba(muzzle_pos, &tmp, rifle + 0x10);
         }
-        shot = func_L39_00550700(muzzle_pos, &velocity, *(void **)(pvars + 0x3C), target, 0, a3, predicted_point);
+        shot = sniper_shot_spawn_mp(muzzle_pos, &velocity, *(void **)(pvars + 0x3C), target, 0, a3, predicted_point);
         if (shot) {
             *(u8 **)(shot + 0xB8) = rifle;
         }
@@ -1092,37 +1097,37 @@ void func_L39_0054F4E0(u8 *rifle, u8 *muzzle_pos, s32 target, s32 a3, s32 predic
         s32 m;
         s32 k;
 
-        if (hero[0x19E4] == 0) {
-            hero_state = 0;
+        if (ratchet[0x19E4] == 0) {
+            ratchet_state = 0;
         } else {
-            n = hero[0x19E4];
+            n = ratchet[0x19E4];
             m = n + 1;
             k = ((s32)state_byte - n) & 7;
             b = (u8 *)&tmp;
             for (i = 0; i < 40; i += 5) {
-                *b++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                *b++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
             }
             ((u32 *)&tmp)[0] ^= (u32)state_byte;
             ((u32 *)&tmp)[1] ^= ((u32 *)&tmp)[0];
-            hero_state = ((u32 *)&tmp)[1];
+            ratchet_state = ((u32 *)&tmp)[1];
         }
     }
-    if ((hero_state ^ 0x1D) != 0 || hero[0x1A14] == 0) {
+    if ((ratchet_state ^ 0x1D) != 0 || ratchet[0x1A14] == 0) {
         vu0_v4 spark_velocity;
 
-        func_003C2F58(rifle, 0, &tmp);
+        moby_point_position(rifle, 0, &tmp);
         for (j = 0; j < 10; j++) {
-            func_00382580(&spark_velocity, 0.100000009f, 0.200000018f);
-            func_L01_00474078(&tmp, &spark_velocity, (func_L39_005B43C8(10, 25) * 5 + 2) / 6, 0.075f, 0.25f, 0.5f, 0.5f,
+            rand_direction(&spark_velocity, 0.100000009f, 0.200000018f);
+            particle_spawn_moving_ray(&tmp, &spark_velocity, (rand_int_mp(10, 25) * 5 + 2) / 6, 0.075f, 0.25f, 0.5f, 0.5f,
                               0x80408020, 0xFF00, 0, 0);
         }
-        func_L01_0046B458(&tmp, 0xE, 3.5f, 0.1f, 0xBF408020, 2, 1, D_L39_00242930, 0.0f, 1);
-        func_L01_0046B458(&tmp, 0xE, 2.5f, 0.1f, 0xBF406020, 2, -1, D_L39_00242930, 0.0f, 1);
-        func_L01_0046B458(&tmp, 0xE, 1.75f, 0.1f, 0xC0FFFFFF, 2, 1, D_L39_00242930, 0.0f, 1);
-        func_L01_0046B458(&tmp, 0xE, 1.25f, 0.1f, 0xB0FFFFFF, 2, -1, D_L39_00242930, 0.0f, 1);
-        func_L01_00470C78((u8 *)&tmp, 0x11, 0.71999997f, 0.56f, 0x46787878, 2, 2, D_L39_00242930, 0, 2, 6, 1);
-        func_L01_00470C78((u8 *)&tmp, 0x11, 1.36f, 0.56f, 0x46787878, 2, -1, D_L39_00242930, 1, 2, 6, 1);
-        func_L01_00470C78((u8 *)&tmp, 0x11, 1.6f, 1.2f, 0x2D787878, 2, 1, D_L39_00242930, 1, 2, 6, 1);
+        particle_spawn_sparkle(&tmp, 0xE, 3.5f, 0.1f, 0xBF408020, 2, 1, zero_vector, 0.0f, 1);
+        particle_spawn_sparkle(&tmp, 0xE, 2.5f, 0.1f, 0xBF406020, 2, -1, zero_vector, 0.0f, 1);
+        particle_spawn_sparkle(&tmp, 0xE, 1.75f, 0.1f, 0xC0FFFFFF, 2, 1, zero_vector, 0.0f, 1);
+        particle_spawn_sparkle(&tmp, 0xE, 1.25f, 0.1f, 0xB0FFFFFF, 2, -1, zero_vector, 0.0f, 1);
+        particle_spawn_burst((u8 *)&tmp, 0x11, 0.71999997f, 0.56f, 0x46787878, 2, 2, zero_vector, 0, 2, 6, 1);
+        particle_spawn_burst((u8 *)&tmp, 0x11, 1.36f, 0.56f, 0x46787878, 2, -1, zero_vector, 1, 2, 6, 1);
+        particle_spawn_burst((u8 *)&tmp, 0x11, 1.6f, 1.2f, 0x2D787878, 2, 1, zero_vector, 1, 2, 6, 1);
     }
 }
 /* localdecomp:end func_L39_0054F4E0 */

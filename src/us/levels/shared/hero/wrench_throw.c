@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004F5810 (src/levels/shared/L01_004EF3A8.c). */
 #include "common.h"
 
@@ -5,7 +7,7 @@
 typedef struct { f32 v[4]; } Vec4_3A8;
 typedef struct { u8 p0[0x1C]; s32 count; u8 p20[0x20]; vu0_v4 normal; } Hit_3A8;
 extern Hit_3A8 D_L01_001EAA00_3A8[] __asm__("D_L01_001EAA00");
-extern u8 D_001A4CD0[];
+extern u8 hero_intended_velocity_us[];
 extern s32 D_L01_001EAA1C[];
 typedef struct {
     u8 p0[0xF0]; vu0_v4 velocity;
@@ -14,10 +16,10 @@ typedef struct {
 } Hero_004EF3A8;
 extern Hero_004EF3A8 D_001A4BE0_004EF3A8;
 #include "vu0.h"
-extern s32 D_L01_001D673C;
-extern vu0_q D_001A4C60[];
-extern u8 D_001A4EC0[];
-extern s32 D_001A71A0[];
+extern s32 level_custom_gravity_us;
+extern vu0_q hero_position_us[];
+extern u8 hero_gravity_down_us[];
+extern s32 hero_moby[];
 extern void fe_func_0038CF68(void *, void *, f32);
 extern void func_L01_0044A850(void *, void *);
 typedef struct {
@@ -26,7 +28,7 @@ typedef struct {
     vu0_v4 pos;
     u8 p30[0x10];
     vu0_v4 normal;
-} Hit_004EF840;
+} CollisionHit;
 typedef struct {
     u8 p0[0x80]; vu0_v4 v80;
     u8 p90[0xB0 - 0x90]; vu0_v4 vB0;
@@ -54,12 +56,12 @@ typedef struct {
     s32 state;
     u8 p25C8[4]; s32 stype;
     u8 p25D0[0x25F4 - 0x25D0]; u8 b25F4;
-} Hero_004EF840;
-extern s32 D_001D545C;
+} Hero;
+extern s32 level_current_us;
 #include "vu0.h"
 extern u8 D_001A4BE0_004F0558[];
 typedef struct { u8 pad[0x364]; s32 value; } Clear_004F02D8;
-extern f32 D_001A4C68[];
+extern f32 hero_position_z_us[];
 extern f32 func_L01_005114B0(void *);
 extern f32 fe_func_0038CF38(void *, void *);
 extern void func_L01_00448340(void *, void *, void *, f32, f32, f32);
@@ -71,11 +73,11 @@ extern void fe_func_0038CE20_004F0558(void *, void *, f32);
 extern f32 fe_func_0038CEA8(void *);
 extern void fe_func_0038CF68(void *, void *, f32);
 typedef int Q_004F05F0 __attribute__((mode(TI)));
-extern void func_L01_0050D1A0(void *, void *, f32);
+extern void hero_offset_forward(void *, void *, f32);
 extern f32 fe_func_0038CE68(void *, void *);
 extern u8 D_001A4BE0_004F0640[];
 extern vu0_q D_L01_001EAA30_004F0640[];
-extern s32 D_L01_001D673C;
+extern s32 level_custom_gravity_us;
 extern void func_L01_00512490(void);
 extern f32 fe_func_0038CE68(void *, void *);
 extern void fe_func_0038D000(void *, void *, void *);
@@ -94,8 +96,8 @@ typedef struct {
     s32 idx;
     s32 count;
 } St_004ECCD8;
-extern St_004ECCD8 D_001A4BE0;
-extern s128_004ECCD8 D_001A6C20[];
+extern St_004ECCD8 hero_us;
+extern s128_004ECCD8 hero_position_history[];
 extern s32 func_L01_004F0640(s32);
 typedef struct {
     u8 p0[0x80]; vu0_v4 v80;
@@ -120,13 +122,13 @@ typedef struct {
 } Hero_004F0B78;
 typedef struct {
     f32 v[4];
-} Vec4ED3B8;
+} Vec4f;
 typedef struct {
     u8 pad0[0x1B4];
     f32 f1B4;
 } Cam4ED3B8;
-extern Vec4ED3B8 D_001A4CF0[];
-extern void fe_func_0038CE20(Vec4ED3B8 *, Vec4ED3B8 *, f32);
+extern Vec4f hero_velocity[];
+extern void fe_func_0038CE20(Vec4f *, Vec4f *, f32);
 #include "vu0.h"
 typedef struct {
     u8 p0[0xF0]; vu0_v4 velocity;
@@ -159,16 +161,16 @@ extern f32 func_L01_00511408(void *);
 extern void func_L01_00511588(void *, void *, f32);
 extern s32 func_L01_004606E8(s32, s32, s32, s32);
 #include "vu0.h"
-typedef struct { f32 f0; f32 f4; s32 n; } Step_4F1638_004F1638;
+typedef struct { f32 f0; f32 f4; s32 n; } HeroThrustStep;
 typedef struct {
     s32 start;
     s32 end;
     u8 pad8[0xC];
-    Step_4F1638_004F1638 *steps;
+    HeroThrustStep *steps;
     s32 idx;
     s32 count;
     f32 value;
-} Seq_4F1638_004F1638;
+} HeroThrustTable;
 typedef struct {
     u8 pad0[0x80];
     vu0_v4 pos;
@@ -177,7 +179,7 @@ typedef struct {
     u8 pad100[0x1B8 - 0x100];
     s32 timer;
     u8 pad1BC[0x400 - 0x1BC];
-    Seq_4F1638_004F1638 seq;
+    HeroThrustTable seq;
     u8 pad424[0x430 - 0x424];
     vu0_v4 anchor;
     u8 pad440[0x46C - 0x440];
@@ -207,12 +209,12 @@ typedef struct {
     u8 pad27A0[0x2884 - 0x27A0];
     s16 h2884;
 } Hero_4F1638_004F1638;
-typedef struct { u8 pad[0xD0]; u8 active; u8 padD1[0xDC - 0xD1]; void *owner; u8 padE0[0x80 - 0xE0 + 0x80]; } Slot_4F1638_004F1638;
-typedef struct { u8 pad[0x1a0]; s32 mask; } Pad_4F1638_004F1638;
-extern St_004ECCD8 D_001A4BE0;
-extern u8 D_00142CA2[];
-extern u8 D_001A30B0[];
-extern Pad_4F1638_004F1638 *D_001D52FC_004F1638;
+typedef struct { u8 pad[0xD0]; u8 active; u8 padD1[0xDC - 0xD1]; void *owner; u8 padE0[0x80 - 0xE0 + 0x80]; } SoundSlot;
+typedef struct { u8 pad[0x1a0]; s32 mask; } PadState;
+extern St_004ECCD8 hero_us;
+extern u8 heli_pack_owned_us[];
+extern u8 sound_slots_base_us[];
+extern PadState *D_001D52FC_004F1638;
 extern void func_L01_00511508_004F1638(void *, void *, f32);
 extern void func_L01_00510F08_004F1638(void *, void *, f32);
 extern f32 func_L01_005114B0_004F1638(void *);
@@ -231,9 +233,9 @@ typedef struct { u8 x0[0x18]; f32 x18; u8 x1C[0x364]; u128_004F1C88 x380; } S_1E
 #include "vu0.h"
 extern char D_001A4BE0_004F1C88[];
 extern char D_001A4D40[];
-extern char D_001A508C[];
+extern char flip_speed_us[];
 extern s32 D_L01_001D673C_004F1C88;
-extern f32 D_L01_001DBE18;
+extern f32 heli_pack_anim_rows;
 extern S_1E22C0_004F1C88 D_L01_001E2A40_004F1C88;
 extern void func_L01_004EE850_004F1C88(s32, f32);
 extern void func_L01_004F1220(f32);
@@ -243,7 +245,7 @@ extern void func_L01_004EEDD0_004F1C88(s32, f32, f32, f32);
 extern void func_L01_004EE388(void);
 extern void func_L01_004EF6F0_004F1C88(void *, void *, f32, f32, s32);
 extern void func_L01_00511588(void *, void *, f32);
-extern void func_L01_0050D1A0(void *, void *, f32);
+extern void hero_offset_forward(void *, void *, f32);
 extern f32 func_L01_00511408(void *);
 extern void func_L01_00511508_004F1C88(void *, void *, f32);
 extern void func_L01_004E5290(f32, f32, f32);
@@ -296,20 +298,20 @@ typedef struct {
     f32 gain;
     f32 damping;
     f32 one;
-} Spring_4F2A08;
+} HeroJointSpring;
 typedef struct {
-    Spring_4F2A08 root;
-    Spring_4F2A08 waist;
-    Spring_4F2A08 chest;
-    Spring_4F2A08 neck;
-    Spring_4F2A08 legs[4];
-    Spring_4F2A08 other_clavicle;
-    Spring_4F2A08 gun_clavicle;
-    Spring_4F2A08 elbow;
-    Spring_4F2A08 spring11;
-    Spring_4F2A08 eyes;
-    Spring_4F2A08 tail[4];
-} Springs_4F2A08;
+    HeroJointSpring root;
+    HeroJointSpring waist;
+    HeroJointSpring chest;
+    HeroJointSpring neck;
+    HeroJointSpring legs[4];
+    HeroJointSpring other_clavicle;
+    HeroJointSpring gun_clavicle;
+    HeroJointSpring elbow;
+    HeroJointSpring spring11;
+    HeroJointSpring eyes;
+    HeroJointSpring tail[4];
+} HeroJointSprings;
 typedef struct {
     u8 pad0[0x40];
     u8 matrix[0x40];
@@ -328,8 +330,8 @@ typedef struct {
     u8 pad25F5[0x2874 - 0x25F5];
     s16 gun_arm_raised;
 } H_4F2A08;
-extern s32 D_001D545C;
-extern Springs_4F2A08 D_L01_002F4540;
+extern s32 level_current_us;
+extern HeroJointSprings D_L01_002F4540;
 extern void fe_func_0038D028(f32 *out, void *a, void *b);
 extern f32 fe_func_0038CF00(void *a, void *b);
 extern void func_L01_004E63A8(f32 gain, f32 damping);
@@ -380,7 +382,7 @@ extern f32 fe_func_003C4138(f32 *, f32, f32);
 extern s32 func_L01_004606E8(s32, s32, s32, s32);
 extern f32 func_L01_004F4E20_004F2E68(void *a0, void *a1);
 #include "vu0.h"
-extern St_004ECCD8 D_001A4BE0;
+extern St_004ECCD8 hero_us;
 typedef struct {
     u8 p0[0x10E0]; f32 f10E0; u8 p10E4[4]; f32 f10E8;
     u8 p10EC[0x1190-0x10EC]; f32 f1190, f1194, f1198;
@@ -402,13 +404,13 @@ extern f32 D_L01_001DBD3C;
 #include "vu0.h"
 extern void fe_func_0038D328(void *, void *);
 extern void fe_func_0038D5B0(void *, void *);
-extern s32 D_001A71A0[];
+extern s32 hero_moby[];
 extern void fe_func_0038D028(f32 *out, void *a, void *b);
 extern f32 fe_func_0038D160(f32 a, f32 b);
 #include "vu0.h"
-extern St_004ECCD8 D_001A4BE0;
-extern u8 D_001A4C84[];
-extern u8 D_001A4C70[];
+extern St_004ECCD8 hero_us;
+extern u8 hero_tilt_spring_rate[];
+extern u8 hero_rotation_us[];
 extern f32 fe_func_0038CE68(void *, void *);
 extern f32 fe_func_0038D160(f32, f32);
 extern void fe_func_0038CE90(void *, void *, void *);
@@ -420,7 +422,7 @@ extern void func_003BF360(void *, void *);
 #include "vu0.h"
 typedef struct { u8 pad[0x218]; s16 h218; u8 pad21A[0x2C0 - 0x21A]; vu0_v4 direction; u8 pad2D0[0x33C - 0x2D0]; f32 f33C; u8 pad340[0x36E - 0x340]; s16 h36E; u8 pad370[0x25F4 - 0x370]; u8 mode; } Hero_004F4410;
 extern void fe_func_0038D028(f32 *, void *, void *);
-extern void fe_func_0038CE20(Vec4ED3B8 *, Vec4ED3B8 *, f32);
+extern void fe_func_0038CE20(Vec4f *, Vec4f *, f32);
 extern void fe_func_0038D000(void *, void *, void *);
 extern void func_L01_004F4148(void *, vu0_q *, void *, f32, f32, f32);
 extern f32 func_L01_00448728_004F45F0(void *, f32, void *, f32, f32, f32, s32);
@@ -476,15 +478,15 @@ typedef struct {
  f32 stick;
 } Hero_004F47F0;
 typedef struct { u8 pad[0x1d4]; s32 active; } State_004F47F0;
-extern State_004F47F0 *D_001D52FC;
-extern St_004ECCD8 D_001A4BE0;
-extern u8 D_001A4CD0[];
-extern vu0_v4 D_001A4D20;
-extern u8 D_001A4C20[];
+extern State_004F47F0 *hero_pad_us;
+extern St_004ECCD8 hero_us;
+extern u8 hero_intended_velocity_us[];
+extern vu0_v4 hero_achieved_velocity_us;
+extern u8 hero_rotation_matrix[];
 extern void fe_func_0038D028(f32 *out, void *a, void *b);
 extern f32 fe_func_0038D160(f32 a, f32 b);
 extern void func_L01_004485E0(void *p, f32 a, f32 b);
-extern St_004ECCD8 D_001A4BE0;
+extern St_004ECCD8 hero_us;
 typedef int u128_4F1068 __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[0x10];
@@ -501,11 +503,11 @@ typedef struct {
     u8 b25E4;
 } S_4F1068;
 extern s32 fe_func_003A52A0(s32 a0, s32 a1, S_4F1068b *a2);
-extern s32 D_001A71A0[];
+extern s32 hero_moby[];
 extern void func_L01_004AA760(s32, s32);
 extern void func_L01_004F4ED0(s32);
 extern s32 fe_func_003A52A0(s32 a0, s32 a1, S_4F1068b *a2);
-extern St_004ECCD8 D_001A4BE0;
+extern St_004ECCD8 hero_us;
 typedef struct {
     u8 pad0[202];
     s16 idx;
@@ -520,13 +522,13 @@ typedef struct {
     s32 slot[9];
     s32 id[9];
 } SlotMap;
-extern u8 D_001A30B0[];
-extern St_004ECCD8 D_001A4BE0;
+extern u8 sound_slots_base_us[];
+extern St_004ECCD8 hero_us;
 typedef struct { s16 on; s16 a; s16 b; s16 c; } Slot_4F4FC0;
 extern s32 fe_func_0038CB00(s16 *);
 extern void func_L01_004E11C0(s32, s32, s32, s32);
-typedef struct { s16 on; s16 id; s16 timer; s16 arg; } Slot_004F5010;
-typedef struct { u8 pad[0x147F]; u8 b147F; u8 pad1480[0x274C - 0x1480]; Slot_004F5010 slot[8]; } Hero_004F5010;
+typedef struct { s16 on; s16 id; s16 timer; s16 arg; } HeroDelayedSound;
+typedef struct { u8 pad[0x147F]; u8 b147F; u8 pad1480[0x274C - 0x1480]; HeroDelayedSound slot[8]; } Hero_004F5010;
 #include "vu0.h"
 typedef struct {
     u8 pad0[0x80]; vu0_q pos; vu0_v4 rot;
@@ -543,8 +545,8 @@ typedef struct {
     u8 pad26FC[0x27FC - 0x26FC]; s32 f27FC;
     u8 pad2800[0x2877 - 0x2800]; u8 b2877;
 } Hero_004F50C8;
-extern St_004ECCD8 D_001A4BE0;
-extern vu0_q D_001A4C60[];
+extern St_004ECCD8 hero_us;
+extern vu0_q hero_position_us[];
 extern s32 D_L01_001E2E90[];
 extern void func_L01_004606A8(s32);
 extern void fe_func_0038D328(void *, void *);
@@ -556,7 +558,7 @@ extern void func_L01_004E04E8(void);
 extern void func_L01_005003D0(s32, s32);
 extern void func_L01_0050FDD8(s32, s32);
 extern void *func_L01_004E9200(s32);
-extern s32 func_L01_004EA1D8(void *);
+extern s32 moby_is_wrench(void *);
 extern void fe_func_003C3938(void *, s32, s32);
 extern void func_L01_004EF840(void);
 extern f32 fe_func_0038CF00(void *, void *);
@@ -566,27 +568,27 @@ extern void func_L01_00412E70(void *, void *, void *, f32, f32);
 extern void func_L01_00513FD8(void);
 extern void func_L01_0043B260(void *);
 #include "vu0.h"
-extern u8 D_001A4CD0[];
+extern u8 hero_intended_velocity_us[];
 typedef struct {
     u8 p0[0x1C]; s32 count;
     u8 p20[0x20]; vu0_v4 normal;
 } Hit_004F52E0;
 extern Hit_004F52E0 D_L01_001EAA00[];
 extern f32 func_L01_00511408(void *);
-extern void fe_func_0038CE20(Vec4ED3B8 *, Vec4ED3B8 *, f32);
+extern void fe_func_0038CE20(Vec4f *, Vec4f *, f32);
 extern void func_L01_00511588(void *, void *, f32);
-extern void func_L01_0050D1A0(void *, void *, f32);
+extern void hero_offset_forward(void *, void *, f32);
 extern void func_L01_00511508(void *, void *, f32);
 extern void func_L01_00511280(void *, void *, f32);
 extern s32 fe_func_003D3CB0(void *, void *, s32, void *, void *);
 extern f32 func_L01_00511848(void *);
 extern void func_L01_004F1190(f32);
 #include "vu0.h"
-extern vu0_q D_001A4C60[];
-extern s32 D_001D545C;
+extern vu0_q hero_position_us[];
+extern s32 level_current_us;
 #include "vu0.h"
-typedef struct { vu0_v4 position; f32 pad10, pitch, yaw; } Camera_004F5730;
-extern Camera_004F5730 D_L01_001E2AC0;
+typedef struct { vu0_v4 position; f32 pad10, pitch, yaw; } CameraPose;
+extern CameraPose camera_transform_us;
 extern vu0_v4 D_L01_001EAA20;
 extern s32 fe_func_003D3CB0_004F5730(void *,void *,s32,void *,s32);
 extern void func_L01_005110E8(void *,s32,f32,f32,f32);
@@ -608,70 +610,70 @@ typedef struct {
 } Hero_004F5810;
 extern s32 D_L01_001DBD3C_004F1A08 __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DBD3C_004F1A08, 4");
-extern s32 func_L01_004EA1D8(void *);
-extern s32 func_L01_0050FF18(void);
+extern s32 moby_is_wrench(void *);
+extern s32 hero_camera_allowed(void);
 extern void func_00388BD0(void *, void *);
 extern void func_00388EB8(void *, void *, void *);
 extern void func_003BF360(void *, void *);
-extern void func_L01_0044B090(void *, void *);
-extern void func_L01_0044B0B8(void *, s32, s32, f32);
+extern void initialize_moby_transform_history(void *, void *);
+extern void moby_trail_add(void *, s32, s32, f32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-void func_L01_004F1A08(void)
+void wrench_throw_us(void)
 {
     vu0_v4 rotation, matrix[3], camera[3];
     s32 first_person;
     u8 *moby;
     u8 *vars;
     u8 *vel;
-    if(((Hero_004F5810 *)&D_001A4BE0)->active) return;
+    if(((Hero_004F5810 *)&hero_us)->active) return;
     D_L01_001DBD3C_004F1A08=0;
     first_person=0;
-    if(((Hero_004F5810 *)&D_001A4BE0)->camera_mode==2) first_person=1;
-    if(((Hero_004F5810 *)&D_001A4BE0)->state==1 || ((Hero_004F5810 *)&D_001A4BE0)->state==29) {
+    if(((Hero_004F5810 *)&hero_us)->camera_mode==2) first_person=1;
+    if(((Hero_004F5810 *)&hero_us)->state==1 || ((Hero_004F5810 *)&hero_us)->state==29) {
         first_person=0;
-        if(((Hero_004F5810 *)&D_001A4BE0)->timer>=21) first_person=1;
+        if(((Hero_004F5810 *)&hero_us)->timer>=21) first_person=1;
     }
 
-    if(first_person && !func_L01_004F1928()) {
-        ((Hero_004F5810 *)&D_001A4BE0)->pitch=D_L01_001E2AC0.yaw;
-        ((Hero_004F5810 *)&D_001A4BE0)->yaw=func_00389380(-D_L01_001E2AC0.pitch,0.122173049f);
+    if(first_person && !hero_aim_from_camera()) {
+        ((Hero_004F5810 *)&hero_us)->pitch=camera_transform_us.yaw;
+        ((Hero_004F5810 *)&hero_us)->yaw=func_00389380(-camera_transform_us.pitch,0.122173049f);
     }
-    moby=((Hero_004F5810 *)&D_001A4BE0)->target;
-    if(func_L01_004EA1D8(moby)) {
-        ((Hero_004F5810 *)&D_001A4BE0)->active=1;
-        if(first_person && ((Hero_004F5810 *)&D_001A4BE0)->mode!=127)
-            func_L01_004F1068(17,0);
+    moby=((Hero_004F5810 *)&hero_us)->target;
+    if(moby_is_wrench(moby)) {
+        ((Hero_004F5810 *)&hero_us)->active=1;
+        if(first_person && ((Hero_004F5810 *)&hero_us)->mode!=127)
+            hero_play_sound(17,0);
         vars=*(u8 **)(moby+0x68);
         moby[0x20]=10;
-        if(func_L01_0050FF18()!=2) {
-            if(((Hero_004F5810 *)&D_001A4BE0)->f298<1.2f && ((Hero_004F5810 *)&D_001A4BE0)->f2A0>0.663225114f && ((Hero_004F5810 *)&D_001A4BE0)->b2A4==0)
+        if(hero_camera_allowed()!=2) {
+            if(((Hero_004F5810 *)&hero_us)->f298<1.2f && ((Hero_004F5810 *)&hero_us)->f2A0>0.663225114f && ((Hero_004F5810 *)&hero_us)->b2A4==0)
                 *(s16 *)(vars+0x76)=1;
         }
         vel=vars+0x40;
         qzero(vel);
         if(!first_person)
-            func_L01_0050D1A0(vel,vel,1.0f);
+            hero_offset_forward(vel,vel,1.0f);
         else
-            func_0037E4B8(vel,1.0f,((Hero_004F5810 *)&D_001A4BE0)->pitch,((Hero_004F5810 *)&D_001A4BE0)->yaw);
+            func_0037E4B8(vel,1.0f,((Hero_004F5810 *)&hero_us)->pitch,((Hero_004F5810 *)&hero_us)->yaw);
         qzero(&rotation);
         func_00388BD0(matrix,&rotation);
         if(first_person) {
-            rotation.x=D_L01_001E2AC0.pad10;
-            rotation.y=D_L01_001E2AC0.pitch;
-            rotation.z=D_L01_001E2AC0.yaw;
+            rotation.x=camera_transform_us.pad10;
+            rotation.y=camera_transform_us.pitch;
+            rotation.z=camera_transform_us.yaw;
             func_00388BD0(camera,&rotation);
             func_00388EB8(matrix,camera,matrix);
         } else {
-            func_00388EB8(matrix,((Hero_004F5810 *)&D_001A4BE0)->moby+0xC0,matrix);
+            func_00388EB8(matrix,((Hero_004F5810 *)&hero_us)->moby+0xC0,matrix);
         }
         func_003BF360(matrix,moby+0xF0);
         *(s32 *)(vars+0x64)=0;
         *(f32 *)(vars+0x60)=0.383333355f;
-        if(((Hero_004F5810 *)&D_001A4BE0)->f184<0.333333343f) {
-            u8 *sound=((Hero_004F5810 *)&D_001A4BE0)->sound;
-            func_L01_0044B090(moby,sound);
-            func_L01_0044B0B8(sound,48,3,0.0f);
-            func_L01_0044B0B8(sound,23,5,0.0f);
+        if(((Hero_004F5810 *)&hero_us)->f184<0.333333343f) {
+            u8 *sound=((Hero_004F5810 *)&hero_us)->sound;
+            initialize_moby_transform_history(moby,sound);
+            moby_trail_add(sound,48,3,0.0f);
+            moby_trail_add(sound,23,5,0.0f);
         }
         func_003BE4F0(moby,6,0,5);
     }

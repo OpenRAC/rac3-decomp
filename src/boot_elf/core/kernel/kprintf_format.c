@@ -1,20 +1,21 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 120668.c's earlier functions */
 typedef s32 (*Out_00120730)(s32, s32 *, s32);
-extern s32 func_00120730(Out_00120730 out, s32 a1, s32 *a2, double value);
+extern s32 printf_float_exponent(Out_00120730 out, s32 a1, s32 *a2, double value);
 
 /* localdecomp:start func_00120908 */
-extern char D_00150880[];
-extern char D_00150898[];
+extern char kprintf_hex_digits_lower[];
+extern char kprintf_hex_digits_upper[];
 
 /* Small printf formatter that sends characters to a callback. Handles flags, width, precision
    and the o, x, X, d, i, u, e, f, s, c and p conversions, reading arguments from 8-byte slots.
    Writes a terminating zero and returns the number of characters written. */
-s32 func_00120908(Out_00120730 put_char, s32 cookie, s32 room, const char *format, char *args)
+s32 kprintf_format(Out_00120730 put_char, s32 cookie, s32 room, const char *format, char *args)
 {
     char buf[32];
     char prefix[32];
@@ -113,7 +114,7 @@ s32 func_00120908(Out_00120730 put_char, s32 cookie, s32 room, const char *forma
                 len = buf_end - cp;
                 break;
             case 'x':
-                digit_chars = D_00150880;
+                digit_chars = kprintf_hex_digits_lower;
                 if (flags & 0x10) {
                     prefix[0] = '0';
                     prefix[1] = 'x';
@@ -121,7 +122,7 @@ s32 func_00120908(Out_00120730 put_char, s32 cookie, s32 room, const char *forma
                 }
                 goto hex;
             case 'X':
-                digit_chars = D_00150898;
+                digit_chars = kprintf_hex_digits_upper;
                 if (flags & 0x10) {
                     prefix[0] = '0';
                     prefix[1] = 'X';
@@ -216,7 +217,7 @@ s32 func_00120908(Out_00120730 put_char, s32 cookie, s32 room, const char *forma
                 if (number == 0.0f) {
                     written += put_char(cookie, &room, '0');
                 } else {
-                    written += func_00120730(put_char, cookie, &room, number);
+                    written += printf_float_exponent(put_char, cookie, &room, number);
                 }
                 goto next;
             case 's': {
@@ -257,7 +258,7 @@ s32 func_00120908(Out_00120730 put_char, s32 cookie, s32 room, const char *forma
                 break;
             case 'p':
                 value = (args += 8, *(u32 *)(args - 8));
-                digit_chars = D_00150880;
+                digit_chars = kprintf_hex_digits_lower;
                 cp = buf_end;
                 if (value == 0) {
                     if (!(flags & 0x20) || prec != 0) {

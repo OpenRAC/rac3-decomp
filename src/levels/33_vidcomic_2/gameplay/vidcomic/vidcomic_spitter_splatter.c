@@ -1,29 +1,34 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_33.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/33_vidcomic_2/gameplay/vidcomic/vidcomic_spitter_splatter.h"
 
 /* localdecomp:start func_L33_0034D190 */
 #include "vu0.h"
 
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern f32 func_003824E0(f32, f32);
-extern void func_L01_00369C48(void *);
-extern void func_0038D890(void *, void *, void *, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382468(s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-extern void func_L01_00466F50(void *, void *, s32, f32, f32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern f32 rand_range(f32, f32);
+extern void infector_splash_gas(void *);
+extern void vec_rotate_axis(void *, void *, void *, f32);
+extern void vec_set_length(void *, void *, f32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern void particle_spawn_spark(void *, void *, s32, f32, f32);
 typedef struct { u8 pad[0x25C0]; void *f25C0; } S_1A4BE0_0034D190;
-extern S_1A4BE0_0034D190 D_001A4BE0;
-extern vu0_v4 D_L33_001E9620;
+extern S_1A4BE0_0034D190 hero;
+extern vu0_v4 vidcomic_blob_coll_hit_point;
 extern u8 D_L33_001E2700[];
 extern u8 *D_L33_0021F598[];
-extern f32 D_L33_001DD7B8;
+extern f32 vidcomic_spitter_splatter_speed;
 __asm__(".extern D_L33_001DD7B8, 4");
 
 /* Splatter burst of the vid-comic spitter: puffs gas where rays cast downward along its forward
    axis hit the ground, then sprays sprites and sparks from pos in randomly turned and scaled
    copies of velocity (which is modified). */
-void func_L33_0034D190(u8 *moby, vu0_v4 *position, vu0_v4 *velocity) {
+void vidcomic_spitter_splatter(u8 *moby, vu0_v4 *position, vu0_v4 *velocity) {
     vu0_v4 ray __attribute__((aligned(16)));
     vu0_v4 ray_start __attribute__((aligned(16)));
     vu0_v4 splash_point __attribute__((aligned(16)));
@@ -41,55 +46,55 @@ void func_L33_0034D190(u8 *moby, vu0_v4 *position, vu0_v4 *velocity) {
     ray_start.z += 1.5f;
     for (j = 0; j < 10; j++) {
         vec_add_ab(&ray_end, &ray_start, &ray);
-        if (func_003D3CB0(&ray_start, &ray_end, 2, D_001A4BE0.f25C0, 0) != 0) {
-            splash_point = D_L33_001E9620;
-            splash_point.y += func_003824E0(-0.5f, 0.5f);
-            func_L01_00369C48(&splash_point);
+        if (coll_line(&ray_start, &ray_end, 2, hero.f25C0, 0) != 0) {
+            splash_point = vidcomic_blob_coll_hit_point;
+            splash_point.y += rand_range(-0.5f, 0.5f);
+            infector_splash_gas(&splash_point);
         }
         ray_start.x -= *(f32 *)(moby + 0xC0) * 0.5f;
     }
 
     for (i = 0; i < amount * 4 + 2; i++) {
-        func_0038D890(velocity, velocity, D_L33_001E2700, func_003824E0(-2.0f, 1.0f) * 0.017453292f);
-        func_0038D890(velocity, velocity, D_L33_001E2700 + 0x20, func_003824E0(-3.0f, 3.0f) * 0.017453292f);
-        func_0038CF68(velocity, velocity, func_003824E0(D_L33_001DD7B8 * 0.25f, D_L33_001DD7B8));
-        particle = func_L01_004713C8(position, velocity, (func_00382498(30, 50) * 5 + 2) / 6, 0x5A182, func_00382498(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.002f, 0);
+        vec_rotate_axis(velocity, velocity, D_L33_001E2700, rand_range(-2.0f, 1.0f) * 0.017453292f);
+        vec_rotate_axis(velocity, velocity, D_L33_001E2700 + 0x20, rand_range(-3.0f, 3.0f) * 0.017453292f);
+        vec_set_length(velocity, velocity, rand_range(vidcomic_spitter_splatter_speed * 0.25f, vidcomic_spitter_splatter_speed));
+        particle = particle_spawn_sprite(position, velocity, (rand_int(30, 50) * 5 + 2) / 6, 0x5A182, rand_int(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.002f, 0);
         if (particle != 0) {
-            particle[3] = func_00382468(2) ? 0x48 : 0x44;
+            particle[3] = rand_below(2) ? 0x48 : 0x44;
             particle[2] = *D_L33_0021F598[0x1A4 / 4];
         }
     }
 
     for (i = 0; i < amount * 4; i++) {
-        func_0038D890(velocity, velocity, D_L33_001E2700, func_003824E0(-0.5f, 1.0f) * 0.017453292f);
-        func_0038D890(velocity, velocity, D_L33_001E2700 + 0x20, func_003824E0(-1.0f, 1.0f) * 0.017453292f);
-        speed = D_L33_001DD7B8;
-        func_0038CF68(velocity, velocity, func_003824E0(speed * 0.25f, speed - 0.1f));
-        particle = func_L01_004713C8(position, velocity, (func_00382498(30, 50) * 5 + 2) / 6, 0x5A182, func_00382498(-1, -3), 0x20, 0, 84000.0f, 168000.0f, 0.002f, 0);
+        vec_rotate_axis(velocity, velocity, D_L33_001E2700, rand_range(-0.5f, 1.0f) * 0.017453292f);
+        vec_rotate_axis(velocity, velocity, D_L33_001E2700 + 0x20, rand_range(-1.0f, 1.0f) * 0.017453292f);
+        speed = vidcomic_spitter_splatter_speed;
+        vec_set_length(velocity, velocity, rand_range(speed * 0.25f, speed - 0.1f));
+        particle = particle_spawn_sprite(position, velocity, (rand_int(30, 50) * 5 + 2) / 6, 0x5A182, rand_int(-1, -3), 0x20, 0, 84000.0f, 168000.0f, 0.002f, 0);
         if (particle != 0) {
-            particle[3] = func_00382468(2) ? 0x48 : 0x44;
+            particle[3] = rand_below(2) ? 0x48 : 0x44;
             particle[2] = *D_L33_0021F598[0x5C / 4];
         }
     }
 
     for (i = 0; i < amount * 2 + 2; i++) {
-        func_0038D890(velocity, velocity, D_L33_001E2700, func_003824E0(-2.0f, 1.0f) * 0.017453292f);
-        func_0038D890(velocity, velocity, D_L33_001E2700 + 0x20, func_003824E0(-3.0f, 3.0f) * 0.017453292f);
-        func_0038CF68(velocity, velocity, func_003824E0(D_L33_001DD7B8 * 0.25f, D_L33_001DD7B8));
-        particle = func_L01_004713C8(position, velocity, (func_00382498(30, 50) * 5 + 2) / 6, 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.00160000008f, 0);
+        vec_rotate_axis(velocity, velocity, D_L33_001E2700, rand_range(-2.0f, 1.0f) * 0.017453292f);
+        vec_rotate_axis(velocity, velocity, D_L33_001E2700 + 0x20, rand_range(-3.0f, 3.0f) * 0.017453292f);
+        vec_set_length(velocity, velocity, rand_range(vidcomic_spitter_splatter_speed * 0.25f, vidcomic_spitter_splatter_speed));
+        particle = particle_spawn_sprite(position, velocity, (rand_int(30, 50) * 5 + 2) / 6, 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.00160000008f, 0);
         if (particle != 0) {
-            particle[3] = func_00382468(2) ? 0x48 : 0x44;
+            particle[3] = rand_below(2) ? 0x48 : 0x44;
             particle[2] = *D_L33_0021F598[0x88 / 4];
         }
-        speed = D_L33_001DD7B8;
-        func_0038CF68(velocity, velocity, func_003824E0(speed * 0.25f, speed - 0.1f));
+        speed = vidcomic_spitter_splatter_speed;
+        vec_set_length(velocity, velocity, rand_range(speed * 0.25f, speed - 0.1f));
     }
 
     for (k = 0; k < amount * 2 + 2; k++) {
-        func_0038D890(velocity, velocity, D_L33_001E2700, func_003824E0(-2.0f, 1.0f) * 0.017453292f);
-        func_0038D890(velocity, velocity, D_L33_001E2700 + 0x20, func_003824E0(-3.0f, 3.0f) * 0.017453292f);
-        func_0038CF68(velocity, velocity, func_003824E0(D_L33_001DD7B8 * 0.25f, D_L33_001DD7B8 - 0.1f));
-        func_L01_00466F50(position, velocity, 0x4005A182, -1.0f, -0.008f);
+        vec_rotate_axis(velocity, velocity, D_L33_001E2700, rand_range(-2.0f, 1.0f) * 0.017453292f);
+        vec_rotate_axis(velocity, velocity, D_L33_001E2700 + 0x20, rand_range(-3.0f, 3.0f) * 0.017453292f);
+        vec_set_length(velocity, velocity, rand_range(vidcomic_spitter_splatter_speed * 0.25f, vidcomic_spitter_splatter_speed - 0.1f));
+        particle_spawn_spark(position, velocity, 0x4005A182, -1.0f, -0.008f);
     }
 }
 /* localdecomp:end func_L33_0034D190 */
@@ -122,21 +127,21 @@ typedef struct {
     f32 range_z;
     u8 padC0[4];
     s32 sound_handle;
-} Vars_0034D838;
+} SpitterVars;
 
 typedef struct {
     u8 pad0[0x10];
     s32 f10;
     u8 pad14[0x30];
     u16 f44;
-} Ref_0034D838;
+} SpitterClassRef;
 
 typedef struct {
     u8 pad0[0x10];
     V_0034D838 pos;
     u8 state;
     u8 pad21[3];
-    Ref_0034D838 *f24;
+    SpitterClassRef *f24;
     u8 pad28[0xC];
     u16 f34;
     u8 pad36[0x12];
@@ -144,7 +149,7 @@ typedef struct {
     u8 pad4C[0x14];
     u8 flags;
     u8 pad61[7];
-    Vars_0034D838 *vars;
+    SpitterVars *vars;
     u8 pad6C[0x2C];
     s32 f98;
     u8 pad9C[0x24];
@@ -152,65 +157,65 @@ typedef struct {
     V_0034D838 vD0;
     u8 padE0[0x18];
     f32 yaw;
-} Moby_0034D838;
+} SpitterMoby;
 
-extern s32 func_L31_00346798(void *, f32, f32, f32);
-extern s32 func_L31_00346800(void *, void *, s32, f32);
-extern void func_L31_00346470(f32, f32, f32, f32, f32, f32);
-extern void func_L31_003464C0(f32, f32, f32, f32, f32, f32, f32);
-extern void func_L31_00346B10(void *, void *, f32, f32, f32, f32, f32);
-extern s32 func_L30_0034D1E8(void *, void *, void *, void *, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32);
-extern void func_L30_0034C8A8(void *, void *);
-extern void func_L30_0034CCD0(void *, f32 *, f32 *, f32 *, f32 *);
-extern s32 func_L32_00349630(u8 *, f32 *, f32, f32, f32, f32, f32, f32, f32);
-extern void *func_L33_0034FEE8(void *, void *, void *, s32, f32, f32, f32, f32, f32, s32);
-void func_L33_0034F9D8(u8 *, f32, f32, s32, s32, s32, f32, f32, f32);
-void func_L33_0034EA80(u8 *);
-void func_L33_0034EC28(u8 *, s32);
-void func_L33_0034E8C0(u8 *);
-extern s32 func_L01_004561B8(void *);
-extern s32 func_L01_0044E1B8(void *, f32);
-extern s32 func_L01_00456250(void *);
-extern void func_L01_004AA7E8(void *, s32);
+extern s32 vidcomic_is_facing_hero(void *, f32, f32, f32);
+extern s32 vidcomic_snap_to_ground(void *, void *, s32, f32);
+extern void vidcomic_turn_to_hero(f32, f32, f32, f32, f32, f32);
+extern void moby_turn_to_side(f32, f32, f32, f32, f32, f32, f32);
+extern void vidcomic_steer_towards_x(void *, void *, f32, f32, f32, f32, f32);
+extern s32 sphere_move_collide(void *, void *, void *, void *, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern void particle_emitter_update(void *, void *);
+extern void cuboid_xz_bounds(void *, f32 *, f32 *, f32 *, f32 *);
+extern s32 moby_jump_anim_update(u8 *, f32 *, f32, f32, f32, f32, f32, f32, f32);
+extern void *vidcomic_glob_spawn(void *, void *, void *, s32, f32, f32, f32, f32, f32, s32);
+void vidcomic_glob_set_split(u8 *, f32, f32, s32, s32, s32, f32, f32, f32);
+void vidcomic_spitter_init(u8 *);
+void vidcomic_spitter_set_state(u8 *, s32);
+void vidcomic_spitter_take_hits(u8 *);
+extern s32 moby_state_entered(void *);
+extern s32 anim_frame_reached(void *, f32);
+extern s32 moby_is_triggered(void *);
+extern void moby_sounds_stop(void *, s32);
 extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
-extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
-extern f32 func_0038DB00(f32, f32);
-extern f32 func_0038DB48(f32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038CF00(void *, void *);
-extern s32 func_0038CAD0(void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038D890(void *, void *, void *, f32);
-extern s32 func_00382380(void *, s32, s32);
-extern void func_00382580(void *, f32, f32);
-extern s32 func_00382468(s32);
-extern s32 func_00382498(s32, s32);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_003C4088(f32, f32, f32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern void func_003A4F28(s32);
-extern void func_003C2F58(void *, s32, void *);
-extern void func_003C2880(void *);
+extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 angle_wrap_front(f32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern f32 vec_distance(void *, void *);
+extern s32 timer_tick(void *);
+extern void vec_scale(void *, void *, f32);
+extern void vec_rotate_axis(void *, void *, void *, f32);
+extern s32 point_in_cuboid(void *, s32, s32);
+extern void rand_direction(void *, f32, f32);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern f32 lerp(f32, f32, f32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern void sound_stop(s32);
+extern void moby_point_position(void *, s32, void *);
+extern void moby_remove(void *);
 
 typedef struct {
     u8 pad0[0x80];
     f32 pos[4];
     u8 pad90[0x10];
-} Hero_0034D838;
+} SpitterHeroView;
 
-extern f32 D_001A4C60[];
-extern u8 D_001A30B0[];
-extern u8 *D_001DFC00;
+extern f32 hero_position[];
+extern u8 sound_slots_base[];
+extern u8 *cuboid_table_base;
 typedef struct {
     u8 pad0[0x88];
     u8 *p88;
     u8 pad8C[0x1A4 - 0x8C];
     u8 *p1A4;
-} Tbl_0034D838;
+} SpitterSpriteTable;
 
-extern Tbl_0034D838 D_0021F598;
-extern u8 D_L33_001D66B0[8];
+extern SpitterSpriteTable D_0021F598;
+extern u8 vidcomic_breakable_glint_velocity[8];
 typedef struct {
     u8 pad0[8];
     f32 f8;
@@ -222,115 +227,115 @@ typedef struct {
     s32 val;
 } E_0034D838;
 
-extern H_0034D838 D_L33_001E17A0_0034D838 __attribute__((section(".sdata")));
-extern E_0034D838 D_L33_001E17D0_0034D838 __attribute__((section(".sdata")));
+extern H_0034D838 vidcomic_spitter_gravity __attribute__((section(".sdata")));
+extern E_0034D838 vidcomic_spitter_charge_emitter __attribute__((section(".sdata")));
 
-extern f32 D_L33_001DD580;
+extern f32 vidcomic_spitter_yaw_facing_neg_x;
 __asm__(".extern D_L33_001DD580, 4");
-extern f32 D_L33_001DD584;
+extern f32 vidcomic_spitter_yaw_facing_pos_x;
 __asm__(".extern D_L33_001DD584, 4");
-extern f32 D_L33_001DD590;
+extern f32 vidcomic_spitter_walk_anim_speed_min;
 __asm__(".extern D_L33_001DD590, 4");
-extern f32 D_L33_001DD594;
+extern f32 vidcomic_spitter_walk_arrive_distance;
 __asm__(".extern D_L33_001DD594, 4");
-extern f32 D_L33_001DD5A4;
+extern f32 vidcomic_spitter_death_hold_frame;
 __asm__(".extern D_L33_001DD5A4, 4");
-extern f32 D_L33_001DD5A8;
+extern f32 vidcomic_spitter_death_rise_frame;
 __asm__(".extern D_L33_001DD5A8, 4");
-extern f32 D_L33_001DD5B0;
+extern f32 vidcomic_spitter_death_friction;
 __asm__(".extern D_L33_001DD5B0, 4");
-extern f32 D_L33_001DD5B4;
+extern f32 vidcomic_spitter_death_fall_gravity;
 __asm__(".extern D_L33_001DD5B4, 4");
-extern f32 D_L33_001DD5B8;
+extern f32 vidcomic_spitter_death_rise_gravity;
 __asm__(".extern D_L33_001DD5B8, 4");
-extern f32 D_L33_001DD5CC;
+extern f32 vidcomic_spitter_facing_tolerance;
 __asm__(".extern D_L33_001DD5CC, 4");
-extern f32 D_L33_001DD5D0;
+extern f32 vidcomic_spitter_max_fall_speed;
 __asm__(".extern D_L33_001DD5D0, 4");
-extern f32 D_L33_001DD5D4;
+extern f32 vidcomic_spitter_spray_anim_frame;
 __asm__(".extern D_L33_001DD5D4, 4");
-extern f32 D_L33_001DD5D8;
+extern f32 vidcomic_spitter_gravity_z;
 __asm__(".extern D_L33_001DD5D8, 4");
-extern f32 D_L33_001DD5EC;
+extern f32 vidcomic_spitter_hit_hold_frame;
 __asm__(".extern D_L33_001DD5EC, 4");
-extern f32 D_L33_001DD5F0;
+extern f32 vidcomic_spitter_hit_rise_frame;
 __asm__(".extern D_L33_001DD5F0, 4");
-extern f32 D_L33_001DD5F8;
+extern f32 vidcomic_spitter_hit_friction;
 __asm__(".extern D_L33_001DD5F8, 4");
-extern f32 D_L33_001DD5FC;
+extern f32 vidcomic_spitter_hit_fall_gravity;
 __asm__(".extern D_L33_001DD5FC, 4");
-extern f32 D_L33_001DD600;
+extern f32 vidcomic_spitter_hit_rise_gravity;
 __asm__(".extern D_L33_001DD600, 4");
-extern f32 D_L33_001DD60C;
+extern f32 vidcomic_spitter_patrol_step;
 __asm__(".extern D_L33_001DD60C, 4");
-extern f32 D_L33_001DD614;
+extern f32 vidcomic_spitter_walk_accel;
 __asm__(".extern D_L33_001DD614, 4");
-extern f32 D_L33_001DD618;
+extern f32 vidcomic_spitter_walk_anim_speed_scale;
 __asm__(".extern D_L33_001DD618, 4");
-extern f32 D_L33_001DD61C;
+extern f32 vidcomic_spitter_body_radius;
 __asm__(".extern D_L33_001DD61C, 4");
-extern f32 D_L33_001DD620;
+extern f32 vidcomic_spitter_walk_speed;
 __asm__(".extern D_L33_001DD620, 4");
-extern f32 D_L33_001DD624;
+extern f32 vidcomic_spitter_walk_friction;
 __asm__(".extern D_L33_001DD624, 4");
-extern f32 D_L33_001DD630;
+extern f32 vidcomic_spitter_hidden_damping;
 __asm__(".extern D_L33_001DD630, 4");
-extern s32 D_L33_001DD760;
+extern s32 vidcomic_spitter_default_charge_frames;
 __asm__(".extern D_L33_001DD760, 4");
-extern s32 D_L33_001DD764;
+extern s32 vidcomic_spitter_spray_frames;
 __asm__(".extern D_L33_001DD764, 4");
-extern f32 D_L33_001DD768;
+extern f32 vidcomic_spitter_turn_accel;
 __asm__(".extern D_L33_001DD768, 4");
-extern f32 D_L33_001DD76C;
+extern f32 vidcomic_spitter_turn_anim_speed_scale;
 __asm__(".extern D_L33_001DD76C, 4");
-extern f32 D_L33_001DD770;
+extern f32 vidcomic_spitter_turn_speed_max;
 __asm__(".extern D_L33_001DD770, 4");
-extern f32 D_L33_001DD77C;
+extern f32 vidcomic_spitter_glob_start_opacity;
 __asm__(".extern D_L33_001DD77C, 4");
-extern f32 D_L33_001DD780;
+extern f32 vidcomic_spitter_glob_end_opacity;
 __asm__(".extern D_L33_001DD780, 4");
-extern s32 D_L33_001DD784;
+extern s32 vidcomic_spitter_spray_interval;
 __asm__(".extern D_L33_001DD784, 4");
-extern f32 D_L33_001DD788;
+extern f32 vidcomic_spitter_glob_radius;
 __asm__(".extern D_L33_001DD788, 4");
-extern f32 D_L33_001DD78C;
+extern f32 vidcomic_spitter_glob_spin;
 __asm__(".extern D_L33_001DD78C, 4");
-extern f32 D_L33_001DD790;
+extern f32 vidcomic_spitter_glob_end_size;
 __asm__(".extern D_L33_001DD790, 4");
-extern f32 D_L33_001DD794;
+extern f32 vidcomic_spitter_glob_start_size;
 __asm__(".extern D_L33_001DD794, 4");
-extern f32 D_L33_001DD798;
+extern f32 vidcomic_spitter_split_speed_scale;
 __asm__(".extern D_L33_001DD798, 4");
-extern f32 D_L33_001DD79C;
+extern f32 vidcomic_spitter_split_gravity;
 __asm__(".extern D_L33_001DD79C, 4");
-extern s32 D_L33_001DD7A0;
+extern s32 vidcomic_spitter_split_min_count;
 __asm__(".extern D_L33_001DD7A0, 4");
-extern s32 D_L33_001DD7A4;
+extern s32 vidcomic_spitter_split_max_count;
 __asm__(".extern D_L33_001DD7A4, 4");
-extern f32 D_L33_001DD7A8;
+extern f32 vidcomic_spitter_split_radius;
 __asm__(".extern D_L33_001DD7A8, 4");
-extern f32 D_L33_001DD7AC;
+extern f32 vidcomic_spitter_split_size;
 __asm__(".extern D_L33_001DD7AC, 4");
-extern f32 D_L33_001DD7B0;
+extern f32 vidcomic_spitter_split_spread;
 __asm__(".extern D_L33_001DD7B0, 4");
-extern f32 D_L33_001DD7B4;
+extern f32 vidcomic_spitter_spray_speed;
 __asm__(".extern D_L33_001DD7B4, 4");
-extern f32 D_L33_001DD7B8;
+extern f32 vidcomic_spitter_splatter_speed;
 __asm__(".extern D_L33_001DD7B8, 4");
-extern f32 D_L33_001DD7BC;
+extern f32 vidcomic_spitter_death_spray_turn;
 __asm__(".extern D_L33_001DD7BC, 4");
-extern f32 D_L33_001DD7C0;
+extern f32 vidcomic_spitter_death_drop_speed;
 __asm__(".extern D_L33_001DD7C0, 4");
 
 /* Update for the vid-comic spitter, an enemy that walks side to side, charges up and sprays
    globs (class 0x174B) along its facing direction. States: 0 set-up, 1 dying, 2 falling, 3
    charging, 4 recovering, 5 spraying, 6 hit, 7 idle, 8 walking to a point, 9 walking to the
    hero, 10 waiting to be activated. */
-void func_L33_0034D838(Moby_0034D838 *moby) {
-    Vars_0034D838 *pvars = moby->vars;
-    f32 turn_anim_speed = D_L33_001DD76C * pvars->turn_speed / D_L33_001DD770;
-    f32 walk_anim_speed = D_L33_001DD618 * fabs_asm(pvars->velocity_x) / D_L33_001DD620;
-    s32 facing = func_L31_00346798(moby, D_L33_001DD580, D_L33_001DD584, D_L33_001DD5CC) != 0;
+void vidcomic_spitter_update(SpitterMoby *moby) {
+    SpitterVars *pvars = moby->vars;
+    f32 turn_anim_speed = vidcomic_spitter_turn_anim_speed_scale * pvars->turn_speed / vidcomic_spitter_turn_speed_max;
+    f32 walk_anim_speed = vidcomic_spitter_walk_anim_speed_scale * fabs_asm(pvars->velocity_x) / vidcomic_spitter_walk_speed;
+    s32 facing = vidcomic_is_facing_hero(moby, vidcomic_spitter_yaw_facing_neg_x, vidcomic_spitter_yaw_facing_pos_x, vidcomic_spitter_facing_tolerance) != 0;
     s32 faces_left;
     s32 hero_level;
     s32 hero_near;
@@ -360,32 +365,32 @@ void func_L33_0034D838(Moby_0034D838 *moby) {
     f32 x_min;
     f32 x_max;
 
-    angle = fabs_asm(func_0038DB00(D_L33_001DD580, moby->yaw));
+    angle = fabs_asm(angle_sub(vidcomic_spitter_yaw_facing_neg_x, moby->yaw));
     faces_left = 1;
-    if (!(angle < fabs_asm(func_0038DB00(D_L33_001DD584, moby->yaw)))) {
+    if (!(angle < fabs_asm(angle_sub(vidcomic_spitter_yaw_facing_pos_x, moby->yaw)))) {
         faces_left = 0;
     }
     hero_level = 0;
-    if (((Hero_0034D838 *)&D_001A4BE0)->pos[2] < pvars->range_z + moby->pos.z) {
-        if (moby->pos.z - pvars->range_z < ((Hero_0034D838 *)&D_001A4BE0)->pos[2]) {
+    if (((SpitterHeroView *)&hero)->pos[2] < pvars->range_z + moby->pos.z) {
+        if (moby->pos.z - pvars->range_z < ((SpitterHeroView *)&hero)->pos[2]) {
             hero_level = 1;
         }
     }
-    hero_near = fabs_asm(((Hero_0034D838 *)&D_001A4BE0)->pos[0] - moby->pos.x) < pvars->range_x;
+    hero_near = fabs_asm(((SpitterHeroView *)&hero)->pos[0] - moby->pos.x) < pvars->range_x;
     hero_in_zone = 0;
-    if (pvars->trigger_cuboid == -1 || func_00382380(((Hero_0034D838 *)&D_001A4BE0)->pos, pvars->trigger_cuboid, 0) != 0) {
+    if (pvars->trigger_cuboid == -1 || point_in_cuboid(((SpitterHeroView *)&hero)->pos, pvars->trigger_cuboid, 0) != 0) {
         hero_in_zone = 1;
     }
-    on_ground = func_L31_00346800(moby, &moby->pos, 0, D_L33_001DD61C) != 0;
+    on_ground = vidcomic_snap_to_ground(moby, &moby->pos, 0, vidcomic_spitter_body_radius) != 0;
 
     switch (moby->state) {
     case 1:
-        D_L33_001E17A0_0034D838.f8 = 0.0f < pvars->velocity_z ? D_L33_001DD5B8 : D_L33_001DD5B4;
-        if (func_L01_004561B8(moby)) {
+        vidcomic_spitter_gravity.f8 = 0.0f < pvars->velocity_z ? vidcomic_spitter_death_rise_gravity : vidcomic_spitter_death_fall_gravity;
+        if (moby_state_entered(moby)) {
             *(vu0_q *)&pvars->target_position = *(vu0_q *)&moby->vC0;
             pvars->target_position.w = moby->pos.z + 2.4f;
-            func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity_x, &D_L33_001E17A0_0034D838, D_L33_001DD61C, D_L33_001DD61C,
-                              D_L33_001DD5D0, 0.0f, 0.0f, D_L33_001DD5B0, 1, 1, 1, 1);
+            sphere_move_collide(moby, &moby->pos, &pvars->velocity_x, &vidcomic_spitter_gravity, vidcomic_spitter_body_radius, vidcomic_spitter_body_radius,
+                              vidcomic_spitter_max_fall_speed, 0.0f, 0.0f, vidcomic_spitter_death_friction, 1, 1, 1, 1);
         }
         v10 = moby->pos;
         splat_z = v10.z;
@@ -393,304 +398,304 @@ void func_L33_0034D838(Moby_0034D838 *moby) {
             splat_z = pvars->target_position.w - 0.08f;
         }
         v10.z = splat_z;
-        func_0038CE20(&v20, &moby->vD0, -1.0f);
-        func_0038D890(&pvars->target_position, &pvars->target_position, &v20, D_L33_001DD7BC);
-        func_0038CE20(&v30, &pvars->target_position, D_L33_001DD7B8 * 0.020000001f);
-        func_L33_0034D190((u8 *)moby, (vu0_v4 *)&v10, (vu0_v4 *)&v30);
+        vec_scale(&v20, &moby->vD0, -1.0f);
+        vec_rotate_axis(&pvars->target_position, &pvars->target_position, &v20, vidcomic_spitter_death_spray_turn);
+        vec_scale(&v30, &pvars->target_position, vidcomic_spitter_splatter_speed * 0.020000001f);
+        vidcomic_spitter_splatter((u8 *)moby, (vu0_v4 *)&v10, (vu0_v4 *)&v30);
         pvars->target_position.w = v10.z;
-        func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity_x, &D_L33_001E17A0_0034D838, D_L33_001DD61C, D_L33_001DD61C,
-                          D_L33_001DD5D0, 0.0f, 0.0f, D_L33_001DD5B0, 1, 1, 1, 1);
-        func_L32_00349630((u8 *)moby, &moby->pos.x, D_L33_001DD61C, pvars->velocity_z, D_L33_001DD5B8, D_L33_001DD5A8,
-                          D_L33_001DD5A4, D_L33_001DD5B4, -1.0f);
+        sphere_move_collide(moby, &moby->pos, &pvars->velocity_x, &vidcomic_spitter_gravity, vidcomic_spitter_body_radius, vidcomic_spitter_body_radius,
+                          vidcomic_spitter_max_fall_speed, 0.0f, 0.0f, vidcomic_spitter_death_friction, 1, 1, 1, 1);
+        moby_jump_anim_update((u8 *)moby, &moby->pos.x, vidcomic_spitter_body_radius, pvars->velocity_z, vidcomic_spitter_death_rise_gravity, vidcomic_spitter_death_rise_frame,
+                          vidcomic_spitter_death_hold_frame, vidcomic_spitter_death_fall_gravity, -1.0f);
         if (!(moby->flags & 2)) {
             break;
         }
         for (i = 0; i < 30; i++) {
-            func_00382580(&drop_velocity, D_L33_001DD7C0 * 0.5f * 0.020000001f, D_L33_001DD7C0 * 0.020000001f);
+            rand_direction(&drop_velocity, vidcomic_spitter_death_drop_speed * 0.5f * 0.020000001f, vidcomic_spitter_death_drop_speed * 0.020000001f);
             drop_velocity.y = -fabs_asm(drop_velocity.y);
-            drop_velocity.z += D_L33_001DD7C0 * 0.4f * 0.020000001f;
-            func_00382580(&drop_position, 0.0f, 0.016f);
+            drop_velocity.z += vidcomic_spitter_death_drop_speed * 0.4f * 0.020000001f;
+            rand_direction(&drop_position, 0.0f, 0.016f);
             vec_add_ab(&drop_position, &drop_position, &moby->pos);
-            particle = func_L01_00475C60(&drop_position, &drop_velocity, 0x19, func_00382498(-3, 3), 0x7F05A182, 0x1005A182, 0,
+            particle = particle_spawn_spinning_sprite(&drop_position, &drop_velocity, 0x19, rand_int(-3, 3), 0x7F05A182, 0x1005A182, 0,
                                   252000.02f, 42000.0f, 20.0f);
             if (particle != 0) {
-                particle[3] = func_00382468(2) ? 0x48 : 0x44;
-                particle[2] = func_00382468(2) ? *D_0021F598.p1A4 : *D_0021F598.p88;
+                particle[3] = rand_below(2) ? 0x48 : 0x44;
+                particle[2] = rand_below(2) ? *D_0021F598.p1A4 : *D_0021F598.p88;
             }
         }
-        func_L01_00451FE0(moby, 0xFF, D_L33_001D66B0, 2.5f, 5.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23,
+        func_L01_00451FE0(moby, 0xFF, vidcomic_breakable_glint_velocity, 2.5f, 5.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23,
                           1.0f, 1.0f, 0, 3);
-        func_003A52A0(9, 0, moby);
-        func_003C2880(moby);
+        moby_play_sound(9, 0, moby);
+        moby_remove(moby);
         return;
     case 2:
-        func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity_x, &D_L33_001E17A0_0034D838, D_L33_001DD61C, D_L33_001DD61C,
-                          D_L33_001DD5D0, on_ground ? 0.0f : D_L33_001DD620, 0.0f, D_L33_001DD624, 1, 1, 1, 0);
+        sphere_move_collide(moby, &moby->pos, &pvars->velocity_x, &vidcomic_spitter_gravity, vidcomic_spitter_body_radius, vidcomic_spitter_body_radius,
+                          vidcomic_spitter_max_fall_speed, on_ground ? 0.0f : vidcomic_spitter_walk_speed, 0.0f, vidcomic_spitter_walk_friction, 1, 1, 1, 0);
         if (!on_ground) {
             break;
         }
         if (facing && hero_near && hero_level) {
-            func_L33_0034EC28((u8 *)moby, 3);
+            vidcomic_spitter_set_state((u8 *)moby, 3);
         } else if (hero_in_zone && hero_level) {
-            func_L33_0034EC28((u8 *)moby, 9);
+            vidcomic_spitter_set_state((u8 *)moby, 9);
         } else {
-            func_L33_0034EC28((u8 *)moby, 7);
+            vidcomic_spitter_set_state((u8 *)moby, 7);
         }
         break;
     case 3:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             if (pvars->charge_time > 0) {
                 pvars->timer = pvars->charge_time;
             } else {
-                pvars->timer = D_L33_001DD760;
+                pvars->timer = vidcomic_spitter_default_charge_frames;
             }
-            func_003A52A0(8, 0, moby);
+            moby_play_sound(8, 0, moby);
         }
-        func_L30_0034C8A8(D_L33_001E17D0_0034D838.obj, moby);
+        particle_emitter_update(vidcomic_spitter_charge_emitter.obj, moby);
         if (!on_ground) {
-            func_L33_0034EC28((u8 *)moby, 2);
+            vidcomic_spitter_set_state((u8 *)moby, 2);
         }
-        if (func_0038CAD0(&pvars->timer)) {
-            func_L33_0034EC28((u8 *)moby, 5);
+        if (timer_tick(&pvars->timer)) {
+            vidcomic_spitter_set_state((u8 *)moby, 5);
         }
         break;
     case 4:
         if (!on_ground) {
-            func_L33_0034EC28((u8 *)moby, 2);
+            vidcomic_spitter_set_state((u8 *)moby, 2);
         }
         if (facing && hero_near && hero_level) {
-            func_L33_0034EC28((u8 *)moby, 3);
+            vidcomic_spitter_set_state((u8 *)moby, 3);
         } else if (moby->flags & 2) {
             if (hero_in_zone && hero_level) {
-                func_L33_0034EC28((u8 *)moby, 9);
+                vidcomic_spitter_set_state((u8 *)moby, 9);
             } else {
-                func_L33_0034EC28((u8 *)moby, 7);
+                vidcomic_spitter_set_state((u8 *)moby, 7);
             }
         }
         break;
     case 5:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             pvars->timer = -1;
             pvars->first_shot = 1;
             pvars->turn_speed = 0.0f;
         }
-        if (func_L01_0044E1B8(moby, D_L33_001DD5D4)) {
+        if (anim_frame_reached(moby, vidcomic_spitter_spray_anim_frame)) {
             moby->f48 = 0.0f;
-            pvars->timer = D_L33_001DD764;
+            pvars->timer = vidcomic_spitter_spray_frames;
         }
         if (pvars->timer >= 0) {
-            if (func_0038CAD0(&pvars->timer)) {
+            if (timer_tick(&pvars->timer)) {
                 moby->f48 = 1.0f;
                 old_sound = pvars->sound_handle;
-                if (old_sound != -1 && (sound_slot = D_001A30B0 + old_sound * 128, *(u8 **)(sound_slot + 0xDC) == (u8 *)moby) && sound_slot[0xD0] != 0) {
-                    func_003A4F28(old_sound);
+                if (old_sound != -1 && (sound_slot = sound_slots_base + old_sound * 128, *(u8 **)(sound_slot + 0xDC) == (u8 *)moby) && sound_slot[0xD0] != 0) {
+                    sound_stop(old_sound);
                 }
                 pvars->sound_handle = -1;
-            } else if (pvars->timer % D_L33_001DD784 == 0) {
+            } else if (pvars->timer % vidcomic_spitter_spray_interval == 0) {
                 index = pvars->sound_handle;
-                if (index == -1 || (sound_slot = D_001A30B0 + index * 128, *(u8 **)(sound_slot + 0xDC) != (u8 *)moby) || sound_slot[0xD0] == 0) {
-                    pvars->sound_handle = func_003A52A0(0, 4, moby);
+                if (index == -1 || (sound_slot = sound_slots_base + index * 128, *(u8 **)(sound_slot + 0xDC) != (u8 *)moby) || sound_slot[0xD0] == 0) {
+                    pvars->sound_handle = moby_play_sound(0, 4, moby);
                 }
-                func_003C2F58(moby, 1, &v10);
-                if (fabs_asm(func_0038DB00(D_L33_001DD580, moby->yaw)) <
-                    fabs_asm(func_0038DB00(D_L33_001DD584, moby->yaw))) {
+                moby_point_position(moby, 1, &v10);
+                if (fabs_asm(angle_sub(vidcomic_spitter_yaw_facing_neg_x, moby->yaw)) <
+                    fabs_asm(angle_sub(vidcomic_spitter_yaw_facing_pos_x, moby->yaw))) {
                     angle = 3.1415927f;
-                    v20.x = func_0038D098(angle) * D_L33_001DD7B4;
-                    v20.z = func_0038D0B0(angle) * D_L33_001DD7B4;
+                    v20.x = fast_cos(angle) * vidcomic_spitter_spray_speed;
+                    v20.z = fast_sin(angle) * vidcomic_spitter_spray_speed;
                     v20.y = 0.0f;
                 } else {
                     angle = 0.0f;
-                    v20.x = func_0038D098(angle) * D_L33_001DD7B4;
-                    v20.z = func_0038D0B0(angle) * D_L33_001DD7B4;
+                    v20.x = fast_cos(angle) * vidcomic_spitter_spray_speed;
+                    v20.z = fast_sin(angle) * vidcomic_spitter_spray_speed;
                     v20.y = 0.0f;
                 }
-                angle = func_003C4088(D_L33_001DD780, D_L33_001DD77C, (f32)pvars->timer / (f32)D_L33_001DD764);
-                scale = func_003C4088(D_L33_001DD790, D_L33_001DD794, (f32)pvars->timer / (f32)D_L33_001DD764);
-                glob = func_L33_0034FEE8(&v10, &v20, moby, 0, angle, 0.0f, D_L33_001DD788, scale, D_L33_001DD78C, pvars->first_shot);
+                angle = lerp(vidcomic_spitter_glob_end_opacity, vidcomic_spitter_glob_start_opacity, (f32)pvars->timer / (f32)vidcomic_spitter_spray_frames);
+                scale = lerp(vidcomic_spitter_glob_end_size, vidcomic_spitter_glob_start_size, (f32)pvars->timer / (f32)vidcomic_spitter_spray_frames);
+                glob = vidcomic_glob_spawn(&v10, &v20, moby, 0, angle, 0.0f, vidcomic_spitter_glob_radius, scale, vidcomic_spitter_glob_spin, pvars->first_shot);
                 pvars->first_shot = 0;
                 if (glob != 0) {
-                    func_L33_0034F9D8(glob, D_L33_001DD798, D_L33_001DD79C, D_L33_001DD7A0, D_L33_001DD7A4, 0x174B,
-                                      D_L33_001DD7A8, D_L33_001DD7AC, D_L33_001DD7B0);
+                    vidcomic_glob_set_split(glob, vidcomic_spitter_split_speed_scale, vidcomic_spitter_split_gravity, vidcomic_spitter_split_min_count, vidcomic_spitter_split_max_count, 0x174B,
+                                      vidcomic_spitter_split_radius, vidcomic_spitter_split_size, vidcomic_spitter_split_spread);
                 }
             }
         }
-        ((void (*)(void *, void *, f32, f32, f32, f32, f32, f32))func_L31_00346470)(
-            moby, &pvars->turn_speed, D_L33_001DD580, D_L33_001DD584, D_L33_001DD770, D_L33_001DD768, D_L33_001DD768, D_L33_001DD5CC);
+        ((void (*)(void *, void *, f32, f32, f32, f32, f32, f32))vidcomic_turn_to_hero)(
+            moby, &pvars->turn_speed, vidcomic_spitter_yaw_facing_neg_x, vidcomic_spitter_yaw_facing_pos_x, vidcomic_spitter_turn_speed_max, vidcomic_spitter_turn_accel, vidcomic_spitter_turn_accel, vidcomic_spitter_facing_tolerance);
         if (!on_ground) {
-            func_L33_0034EC28((u8 *)moby, 2);
+            vidcomic_spitter_set_state((u8 *)moby, 2);
         }
         if (!(moby->flags & 2)) {
             break;
         }
         if (facing && hero_near && hero_level) {
-            func_L33_0034EC28((u8 *)moby, 3);
+            vidcomic_spitter_set_state((u8 *)moby, 3);
         } else if (hero_in_zone && !facing && hero_level) {
-            func_L33_0034EC28((u8 *)moby, 9);
+            vidcomic_spitter_set_state((u8 *)moby, 9);
         } else {
-            func_L33_0034EC28((u8 *)moby, 4);
+            vidcomic_spitter_set_state((u8 *)moby, 4);
         }
         break;
     case 6:
-        D_L33_001E17A0_0034D838.f8 = 0.0f < pvars->velocity_z ? D_L33_001DD600 : D_L33_001DD5FC;
-        if (func_L01_004561B8(moby)) {
-            func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity_x, &D_L33_001E17A0_0034D838, D_L33_001DD61C, D_L33_001DD61C,
-                              D_L33_001DD5D0, 0.0f, 0.0f, D_L33_001DD5F8, 1, 1, 1, 1);
+        vidcomic_spitter_gravity.f8 = 0.0f < pvars->velocity_z ? vidcomic_spitter_hit_rise_gravity : vidcomic_spitter_hit_fall_gravity;
+        if (moby_state_entered(moby)) {
+            sphere_move_collide(moby, &moby->pos, &pvars->velocity_x, &vidcomic_spitter_gravity, vidcomic_spitter_body_radius, vidcomic_spitter_body_radius,
+                              vidcomic_spitter_max_fall_speed, 0.0f, 0.0f, vidcomic_spitter_hit_friction, 1, 1, 1, 1);
         }
-        func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity_x, &D_L33_001E17A0_0034D838, D_L33_001DD61C, D_L33_001DD61C,
-                          D_L33_001DD5D0, 0.0f, 0.0f, D_L33_001DD5F8, 1, 1, 1, 1);
-        func_L32_00349630((u8 *)moby, &moby->pos.x, D_L33_001DD61C, pvars->velocity_z, D_L33_001DD600, D_L33_001DD5F0,
-                          D_L33_001DD5EC, D_L33_001DD5FC, -1.0f);
+        sphere_move_collide(moby, &moby->pos, &pvars->velocity_x, &vidcomic_spitter_gravity, vidcomic_spitter_body_radius, vidcomic_spitter_body_radius,
+                          vidcomic_spitter_max_fall_speed, 0.0f, 0.0f, vidcomic_spitter_hit_friction, 1, 1, 1, 1);
+        moby_jump_anim_update((u8 *)moby, &moby->pos.x, vidcomic_spitter_body_radius, pvars->velocity_z, vidcomic_spitter_hit_rise_gravity, vidcomic_spitter_hit_rise_frame,
+                          vidcomic_spitter_hit_hold_frame, vidcomic_spitter_hit_fall_gravity, -1.0f);
         if (!(moby->flags & 2)) {
             break;
         }
-        D_L33_001E17A0_0034D838.f8 = D_L33_001DD5D8;
+        vidcomic_spitter_gravity.f8 = vidcomic_spitter_gravity_z;
         if (on_ground) {
             if (facing && hero_near && hero_level) {
-                func_L33_0034EC28((u8 *)moby, 3);
+                vidcomic_spitter_set_state((u8 *)moby, 3);
             } else if (hero_in_zone && hero_level) {
-                func_L33_0034EC28((u8 *)moby, 9);
+                vidcomic_spitter_set_state((u8 *)moby, 9);
             } else {
-                func_L33_0034EC28((u8 *)moby, 7);
+                vidcomic_spitter_set_state((u8 *)moby, 7);
             }
         } else {
-            func_L33_0034EC28((u8 *)moby, 2);
+            vidcomic_spitter_set_state((u8 *)moby, 2);
         }
         break;
     case 7:
         if (!on_ground) {
-            func_L33_0034EC28((u8 *)moby, 2);
+            vidcomic_spitter_set_state((u8 *)moby, 2);
         } else if (facing && hero_near && hero_level) {
-            func_L33_0034EC28((u8 *)moby, 3);
+            vidcomic_spitter_set_state((u8 *)moby, 3);
         } else if (hero_in_zone && hero_level) {
-            func_L33_0034EC28((u8 *)moby, 9);
+            vidcomic_spitter_set_state((u8 *)moby, 9);
         } else if (moby->flags & 2) {
-            func_L33_0034EC28((u8 *)moby, 8);
+            vidcomic_spitter_set_state((u8 *)moby, 8);
         }
         break;
     case 8:
         /* Walks to the stored point; the two angles are the yaws for facing -x and +x. */
-        facing_yaw = pvars->target_position.x < moby->pos.x ? D_L33_001DD580 : D_L33_001DD584;
-        if (func_L01_004561B8(moby)) {
+        facing_yaw = pvars->target_position.x < moby->pos.x ? vidcomic_spitter_yaw_facing_neg_x : vidcomic_spitter_yaw_facing_pos_x;
+        if (moby_state_entered(moby)) {
             pvars->turn_speed = 0.0f;
             *(vu0_q *)&pvars->target_position = *(vu0_q *)&moby->pos;
             index = pvars->patrol_cuboid;
             if (index == -1) {
                 x = pvars->target_position.x;
                 if (faces_left) {
-                    pvars->target_position.x = x + D_L33_001DD60C;
+                    pvars->target_position.x = x + vidcomic_spitter_patrol_step;
                 } else {
-                    pvars->target_position.x = x - D_L33_001DD60C;
+                    pvars->target_position.x = x - vidcomic_spitter_patrol_step;
                 }
             } else {
-                func_L30_0034CCD0(D_001DFC00 + index * 128, &x_min, &x_max, 0, 0);
+                cuboid_xz_bounds(cuboid_table_base + index * 128, &x_min, &x_max, 0, 0);
                 start_x = pvars->target_position.x;
                 if (faces_left) {
                     edge_x = x_max;
-                    pvars->target_position.x = start_x + func_003C4088(moby->pos.x, edge_x, func_003824E0(0.4f, 0.8f));
+                    pvars->target_position.x = start_x + lerp(moby->pos.x, edge_x, rand_range(0.4f, 0.8f));
                 } else {
                     edge_x = x_min;
-                    pvars->target_position.x = start_x + func_003C4088(edge_x, moby->pos.x, func_003824E0(0.4f, 0.8f));
+                    pvars->target_position.x = start_x + lerp(edge_x, moby->pos.x, rand_range(0.4f, 0.8f));
                 }
             }
         }
-        if (!((s32 (*)(void *, void *, f32, f32, f32, f32, f32, f32, f32))func_L31_003464C0)(
-                moby, &pvars->turn_speed, pvars->target_position.x, D_L33_001DD580, D_L33_001DD584, D_L33_001DD770, D_L33_001DD768,
-                D_L33_001DD768, D_L33_001DD5CC)) {
-            f32 c = func_0038D098(func_0038DB48(func_0038DB00(
-                pvars->target_position.x < moby->pos.x ? D_L33_001DD580 : D_L33_001DD584, moby->yaw)));
+        if (!((s32 (*)(void *, void *, f32, f32, f32, f32, f32, f32, f32))moby_turn_to_side)(
+                moby, &pvars->turn_speed, pvars->target_position.x, vidcomic_spitter_yaw_facing_neg_x, vidcomic_spitter_yaw_facing_pos_x, vidcomic_spitter_turn_speed_max, vidcomic_spitter_turn_accel,
+                vidcomic_spitter_turn_accel, vidcomic_spitter_facing_tolerance)) {
+            f32 c = fast_cos(angle_wrap_front(angle_sub(
+                pvars->target_position.x < moby->pos.x ? vidcomic_spitter_yaw_facing_neg_x : vidcomic_spitter_yaw_facing_pos_x, moby->yaw)));
             if (c < 0.0f) {
                 c = 0.0f;
             }
-            speed = D_L33_001DD620 * fabs_asm(c);
+            speed = vidcomic_spitter_walk_speed * fabs_asm(c);
         } else {
-            speed = D_L33_001DD620;
+            speed = vidcomic_spitter_walk_speed;
         }
-        func_L31_00346B10(moby, &pvars->velocity_x, pvars->target_position.x, 0.0f, speed, D_L33_001DD614, D_L33_001DD614);
-        func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity_x, &D_L33_001E17A0_0034D838, D_L33_001DD61C, D_L33_001DD61C,
-                          D_L33_001DD5D0, speed, 0.0f, D_L33_001DD624, 1, 1, 1, 0);
-        yaw_error = fabs_asm(func_0038DB00(moby->yaw, facing_yaw));
-        anim_speed = func_003C4088(walk_anim_speed, turn_anim_speed, yaw_error / fabs_asm(func_0038DB00(D_L33_001DD580, D_L33_001DD584)));
+        vidcomic_steer_towards_x(moby, &pvars->velocity_x, pvars->target_position.x, 0.0f, speed, vidcomic_spitter_walk_accel, vidcomic_spitter_walk_accel);
+        sphere_move_collide(moby, &moby->pos, &pvars->velocity_x, &vidcomic_spitter_gravity, vidcomic_spitter_body_radius, vidcomic_spitter_body_radius,
+                          vidcomic_spitter_max_fall_speed, speed, 0.0f, vidcomic_spitter_walk_friction, 1, 1, 1, 0);
+        yaw_error = fabs_asm(angle_sub(moby->yaw, facing_yaw));
+        anim_speed = lerp(walk_anim_speed, turn_anim_speed, yaw_error / fabs_asm(angle_sub(vidcomic_spitter_yaw_facing_neg_x, vidcomic_spitter_yaw_facing_pos_x)));
         moby->f48 = anim_speed;
-        if (anim_speed < D_L33_001DD590) {
-            moby->f48 = D_L33_001DD590;
+        if (anim_speed < vidcomic_spitter_walk_anim_speed_min) {
+            moby->f48 = vidcomic_spitter_walk_anim_speed_min;
         }
         if (!on_ground) {
-            func_L33_0034EC28((u8 *)moby, 2);
+            vidcomic_spitter_set_state((u8 *)moby, 2);
         } else if (facing && hero_near && hero_level) {
-            func_L33_0034EC28((u8 *)moby, 3);
+            vidcomic_spitter_set_state((u8 *)moby, 3);
         } else if (hero_in_zone && hero_level) {
-            func_L33_0034EC28((u8 *)moby, 9);
-        } else if (func_0038CF00(&pvars->target_position, &moby->pos) < D_L33_001DD594) {
-            func_L33_0034EC28((u8 *)moby, 7);
+            vidcomic_spitter_set_state((u8 *)moby, 9);
+        } else if (vec_distance(&pvars->target_position, &moby->pos) < vidcomic_spitter_walk_arrive_distance) {
+            vidcomic_spitter_set_state((u8 *)moby, 7);
         }
         break;
     case 0:
-        func_L33_0034EA80((u8 *)moby);
-        func_L33_0034EC28((u8 *)moby, 10);
+        vidcomic_spitter_init((u8 *)moby);
+        vidcomic_spitter_set_state((u8 *)moby, 10);
         break;
     case 9:
-        facing_yaw = ((Hero_0034D838 *)&D_001A4BE0)->pos[0] < moby->pos.x ? D_L33_001DD580 : D_L33_001DD584;
-        if (func_L01_004561B8(moby)) {
+        facing_yaw = ((SpitterHeroView *)&hero)->pos[0] < moby->pos.x ? vidcomic_spitter_yaw_facing_neg_x : vidcomic_spitter_yaw_facing_pos_x;
+        if (moby_state_entered(moby)) {
             pvars->turn_speed = 0.0f;
         }
-        if (!((s32 (*)(void *, void *, f32, f32, f32, f32, f32, f32))func_L31_00346470)(
-                moby, &pvars->turn_speed, D_L33_001DD580, D_L33_001DD584, D_L33_001DD770, D_L33_001DD768, D_L33_001DD768,
-                D_L33_001DD5CC)) {
-            f32 c = func_0038D098(func_0038DB48(func_0038DB00(
-                ((Hero_0034D838 *)&D_001A4BE0)->pos[0] < moby->pos.x ? D_L33_001DD580 : D_L33_001DD584,
+        if (!((s32 (*)(void *, void *, f32, f32, f32, f32, f32, f32))vidcomic_turn_to_hero)(
+                moby, &pvars->turn_speed, vidcomic_spitter_yaw_facing_neg_x, vidcomic_spitter_yaw_facing_pos_x, vidcomic_spitter_turn_speed_max, vidcomic_spitter_turn_accel, vidcomic_spitter_turn_accel,
+                vidcomic_spitter_facing_tolerance)) {
+            f32 c = fast_cos(angle_wrap_front(angle_sub(
+                ((SpitterHeroView *)&hero)->pos[0] < moby->pos.x ? vidcomic_spitter_yaw_facing_neg_x : vidcomic_spitter_yaw_facing_pos_x,
                 moby->yaw)));
             if (c < 0.0f) {
                 c = 0.0f;
             }
-            speed = D_L33_001DD620 * fabs_asm(c);
+            speed = vidcomic_spitter_walk_speed * fabs_asm(c);
         } else {
-            speed = D_L33_001DD620;
+            speed = vidcomic_spitter_walk_speed;
         }
-        func_L31_00346B10(moby, &pvars->velocity_x, ((Hero_0034D838 *)&D_001A4BE0)->pos[0], 0.0f, speed, D_L33_001DD614, D_L33_001DD614);
-        func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity_x, &D_L33_001E17A0_0034D838, D_L33_001DD61C, D_L33_001DD61C,
-                          D_L33_001DD5D0, speed, 0.0f, D_L33_001DD624, 1, 1, 1, 0);
-        yaw_error = fabs_asm(func_0038DB00(moby->yaw, facing_yaw));
-        anim_speed = func_003C4088(walk_anim_speed, turn_anim_speed, yaw_error / fabs_asm(func_0038DB00(D_L33_001DD580, D_L33_001DD584)));
+        vidcomic_steer_towards_x(moby, &pvars->velocity_x, ((SpitterHeroView *)&hero)->pos[0], 0.0f, speed, vidcomic_spitter_walk_accel, vidcomic_spitter_walk_accel);
+        sphere_move_collide(moby, &moby->pos, &pvars->velocity_x, &vidcomic_spitter_gravity, vidcomic_spitter_body_radius, vidcomic_spitter_body_radius,
+                          vidcomic_spitter_max_fall_speed, speed, 0.0f, vidcomic_spitter_walk_friction, 1, 1, 1, 0);
+        yaw_error = fabs_asm(angle_sub(moby->yaw, facing_yaw));
+        anim_speed = lerp(walk_anim_speed, turn_anim_speed, yaw_error / fabs_asm(angle_sub(vidcomic_spitter_yaw_facing_neg_x, vidcomic_spitter_yaw_facing_pos_x)));
         moby->f48 = anim_speed;
-        if (anim_speed < D_L33_001DD590) {
-            moby->f48 = D_L33_001DD590;
+        if (anim_speed < vidcomic_spitter_walk_anim_speed_min) {
+            moby->f48 = vidcomic_spitter_walk_anim_speed_min;
         }
         if (!on_ground) {
-            func_L33_0034EC28((u8 *)moby, 2);
+            vidcomic_spitter_set_state((u8 *)moby, 2);
         } else if (facing && hero_near && hero_level) {
-            func_L33_0034EC28((u8 *)moby, 3);
+            vidcomic_spitter_set_state((u8 *)moby, 3);
         } else if (!hero_in_zone || (hero_near && !hero_level)) {
-            func_L33_0034EC28((u8 *)moby, 7);
+            vidcomic_spitter_set_state((u8 *)moby, 7);
         }
         break;
     case 10:
-        if (func_L01_004561B8(moby) && pvars->starts_hidden != 0) {
+        if (moby_state_entered(moby) && pvars->starts_hidden != 0) {
             moby->f98 = 0;
             moby->f34 = (moby->f34 | 0x41) & ~0x1000;
-            func_L01_004AA7E8(moby, 1);
+            moby_sounds_stop(moby, 1);
         }
         if (pvars->starts_hidden == 0) {
-            func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity_x, &D_L33_001E17A0_0034D838, D_L33_001DD61C, D_L33_001DD61C, 1.0f,
-                              0.0f, D_L33_001DD630, 0.0f, 1, 1, 0, 0);
+            sphere_move_collide(moby, &moby->pos, &pvars->velocity_x, &vidcomic_spitter_gravity, vidcomic_spitter_body_radius, vidcomic_spitter_body_radius, 1.0f,
+                              0.0f, vidcomic_spitter_hidden_damping, 0.0f, 1, 1, 0, 0);
         }
-        if ((pvars->alt_wake_cuboid == -1 && func_00382380(D_001A4C60, pvars->trigger_cuboid, 0)) ||
-            func_00382380(D_001A4C60, pvars->alt_wake_cuboid, 0)) {
+        if ((pvars->alt_wake_cuboid == -1 && point_in_cuboid(hero_position, pvars->trigger_cuboid, 0)) ||
+            point_in_cuboid(hero_position, pvars->alt_wake_cuboid, 0)) {
             if (pvars->starts_hidden != 0) {
-                if (!func_L01_00456250(moby)) {
+                if (!moby_is_triggered(moby)) {
                     break;
                 }
                 if (pvars->starts_hidden != 0) {
-                    Ref_0034D838 *q;
+                    SpitterClassRef *q;
                     moby->f34 &= 0xFFBE;
                     q = moby->f24;
                     moby->f34 |= q->f44 & 0x1000;
                     moby->f98 = q->f10;
                 }
             }
-            func_L33_0034EC28((u8 *)moby, 7);
+            vidcomic_spitter_set_state((u8 *)moby, 7);
         }
         break;
     }
-    func_L33_0034E8C0((u8 *)moby);
+    vidcomic_spitter_take_hits((u8 *)moby);
 }
 /* localdecomp:end func_L33_0034D838 */

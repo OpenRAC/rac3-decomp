@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0044A030 (src/levels/shared/L01_0044A030.c): 0.02 -> 0.0166667, 0.004 -> 0.00333333, 0.036 -> 0.03, frame counts not scaled by 5/6; the last loop draws its own s1/s2 */
 #include "vu0.h"
@@ -6,7 +7,7 @@
 typedef struct {
     vu0_v4 a;
     vu0_v4 b;
-} Scratch_0044A030;
+} TexturedSprayVolume;
 extern s32 fe_func_003C2B88(void *, s32);
 extern f32 fe_func_00382538(void);
 extern void fe_func_00382760(void *, f32, f32, f32);
@@ -21,7 +22,7 @@ extern s32 func_L01_00447938_0044A030(void *, s32, void *, void *, f32);
 /* localdecomp:start func_L01_00446E68 */
 extern u8 *D_L01_00221098_0044A030[];
 
-void func_L01_00446E68(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32 hi, s32 index, s32 offset, f32 strength, s32 type) {
+void moby_volume_spray_textured_us(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32 hi, s32 index, s32 offset, f32 strength, s32 type) {
     vu0_v4 a, b, c, d;
     vu0_v4 pts[8];
     s32 count;
@@ -29,11 +30,11 @@ void func_L01_00446E68(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32
     f32 r1, r2;
     f32 s1, s2;
     u8 *q;
-    Scratch_0044A030 *p;
+    TexturedSprayVolume *p;
 
     count = fe_func_003C2B88(obj, 0);
     if (count) {
-        p = (Scratch_0044A030 *)0x70000000;
+        p = (TexturedSprayVolume *)0x70000000;
         for (n = 0; n < count; n++, p++) {
             if (p->b.w == 0.0f) {
                 *(vu0_q *)&a = *(vu0_q *)&p->a;

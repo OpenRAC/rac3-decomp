@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/frontbin.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_0038D890(void *, void *, void *, f32);
-extern void func_0038D830(void *, void *);
-extern void func_0038D850(void *, void *, void *);
+extern void vec_rotate_axis(void *, void *, void *, f32);
+extern void mat4_from_quat_frontbin(void *, void *);
+extern void quat_rotate_vec(void *, void *, void *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D830 */
-/* the boot_elf twin func_0038DC10's VU0 block, with the pointers as operands (func_0038D810 with
+/* the boot_elf twin func_0038DC10's VU0 block, with the pointers as operands (`front_mat3_from_quat` with
    the fourth row stored from vf0) */
-void func_0038D830(void *in, void *out) {
+void mat4_from_quat_frontbin(void *in, void *out) {
     __asm__ __volatile__(
         "lqc2 $vf8, 0(%0)\n"
         "vcallms 0xE98\n"

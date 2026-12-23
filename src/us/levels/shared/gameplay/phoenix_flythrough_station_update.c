@@ -1,3 +1,5 @@
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L03_003C81D0 (src/levels/shared/L03_003C81D0.c). */
 #include "common.h"
 #include "vu0.h"
@@ -27,23 +29,23 @@ typedef struct {
     u8 pad2608[0x288C - 0x2608];
     s16 f288C;
     u8 pad288E[0x2920 - 0x288E];
-} Hero_003C81D0;
-extern Hero_003C81D0 D_001A4BE0;
-extern u8 *D_001D52FC;
-extern u8 D_001A30B0[];
-extern u8 D_001425C0[];
-extern s32 D_001427F0[];
-extern s16 D_001426A0[];
+} PhoenixStationHero;
+extern PhoenixStationHero hero_us;
+extern u8 *hero_pad_us;
+extern u8 sound_slots_base_us[];
+extern u8 item_weapon_rows_us[];
+extern s32 item_ammo_us[];
+extern s16 armor_worn_us[];
 extern s32 D_L03_00242940[];
-extern s32 D_L03_002E5330[];
-extern f32 D_L03_001DEEE0[] __attribute__((section(".sdata")));
+extern s32 help_state_phoenix_us[];
+extern f32 phoenix_station_stand_offset_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L03_001DEEE0, 4");
 typedef struct {
     u8 pad0[0x8A];
     u16 max;
     u8 pad8C[0xF0 - 0x8C];
 } __attribute__((aligned(16))) R_003C81D0;
-extern R_003C81D0 D_L03_002C4A00[];
+extern R_003C81D0 weapon_table_l03_us[];
 typedef struct {
     s32 list[4];
     s32 timer;
@@ -53,35 +55,35 @@ typedef struct {
     s32 f20;
     s32 f24;
     s32 f28;
-} M_003C81D0;
+} PhoenixStationVars;
 
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L01_004FC518(s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern s32 hero_change_state_us(s32, s32);
 extern s32 func_00388398(void *);
-extern f32 func_L01_0040C040(void *, void *);
-extern void func_L01_0044F2E8(s32, s32, s32, s32, s32, s32, s32);
-extern f32 func_L01_004C5828(void);
-extern void func_L01_004C5900(void);
-extern s32 func_L01_00452EC8(void *);
-extern void func_L03_003C6A68(void);
-extern void func_L03_003C6A80(u8 *m);
+extern f32 dist2_xy(void *, void *);
+extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
+extern f32 shield_charger_points_get(void);
+extern void shield_charger_clear(void);
+extern s32 moby_state_entered(void *);
+extern void phoenix_station_hold_hero(void);
+extern void phoenix_station_ring_particles_us(u8 *m);
 extern void func_003888C8(void *, void *, void *);
-extern void func_L01_0050DA68(void *, s32, f32);
-extern s32 func_L01_0050DAC0(void);
-extern void func_L01_00500F10(s32);
+extern void hero_move_to(void *, s32, f32);
+extern s32 hero_move_to_status(void);
+extern void hero_change_to_idle(s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern s32 func_0037DC58(void);
-extern s32 func_L01_005107D0(s32);
-extern void func_L01_00422BD0(s32);
+extern s32 skin_set(s32);
+extern void armor_change(s32);
 extern void func_0039BEC0_003C6338(s32, s32, s32, s32, s32);
-extern void func_L02_003C3A40(s32);
-extern void func_L01_003EAB30(s32);
+extern void camera_flythrough_reset(s32);
+extern void camera_flythrough_start(s32);
 extern s32 func_0039FE80(s32, s32, void *);
 extern void func_0039FB08(s32);
-extern void func_L01_0044EB38(void *, void *, s32, s32, f32);
+extern void moby_colour_pulse(void *, void *, s32, s32, f32);
 
-void func_L03_003C6338(u8 *a0) {
-    M_003C81D0 *m = *(M_003C81D0 **)(a0 + 0x68);
+void phoenix_flythrough_station_update_us(u8 *a0) {
+    PhoenixStationVars *m = *(PhoenixStationVars **)(a0 + 0x68);
     s32 r;
     s32 t;
     u8 *e;
@@ -93,158 +95,158 @@ void func_L03_003C6338(u8 *a0) {
         *(f32 *)(a0 + 0x2C) = *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24) * 1.65f;
         *(f32 *)(a0 + 0x48) = 0.5f;
         m->timer = 0;
-        func_L01_00441FB8(a0, 1, -1);
+        moby_set_state(a0, 1, -1);
         break;
     case 1:
-        if (m->f14 != 0 && D_001A4BE0.state != 0x74) {
+        if (m->f14 != 0 && hero_us.state != 0x74) {
             m->f14 = 0;
-            func_L01_004FC518(0, 0);
-            D_001A4BE0.f25F8 = m->f1C;
-            D_001A4BE0.f2604 = m->f20;
+            hero_change_state_us(0, 0);
+            hero_us.f25F8 = m->f1C;
+            hero_us.f2604 = m->f20;
         }
-        if (D_001A4BE0.body_kind == 0 && D_001A4BE0.f288C == 0 && func_00388398(&m->timer) &&
-            D_L03_002E5330[0] == 0 && D_L03_002E5330[9] == -1 &&
-            func_L01_0040C040(a0 + 0x10, &D_001A4BE0.pos) < 1.5f && D_001A4BE0.f360 != 0) {
-            f = D_001A4BE0.f98;
+        if (hero_us.body_kind == 0 && hero_us.f288C == 0 && func_00388398(&m->timer) &&
+            help_state_phoenix_us[0] == 0 && help_state_phoenix_us[9] == -1 &&
+            dist2_xy(a0 + 0x10, &hero_us.pos) < 1.5f && hero_us.f360 != 0) {
+            f = hero_us.f98;
             if (-1.5707964f < f && f < 1.5707964f) {
-                func_L01_0044F2E8(0, 1, 0x8BB, 1, 0, 0, 0);
-                if (*(s32 *)(D_001D52FC + 0x1A4) & 0x10) {
-                    if (func_L01_004C5828() != 0.0f) {
+                message_slot_show(0, 1, 0x8BB, 1, 0, 0, 0);
+                if (*(s32 *)(hero_pad_us + 0x1A4) & 0x10) {
+                    if (shield_charger_points_get() != 0.0f) {
                         R_003C81D0 t;
-                        func_L01_004C5900();
-                        D_001427F0[0x16]++;
-                        t = D_L03_002C4A00[D_001425C0[0x16]];
-                        if (t.max < D_001427F0[0x16]) {
-                            D_001427F0[0x16] = t.max;
+                        shield_charger_clear();
+                        item_ammo_us[0x16]++;
+                        t = weapon_table_l03_us[item_weapon_rows_us[0x16]];
+                        if (t.max < item_ammo_us[0x16]) {
+                            item_ammo_us[0x16] = t.max;
                         }
                     }
-                    func_L01_00441FB8(a0, 3, -1);
+                    moby_set_state(a0, 3, -1);
                 }
             }
         }
         break;
     case 2:
-        if (func_L01_00452EC8(a0)) {
-            *(vu0_v4 *)(&D_001A4BE0.pos) = *(vu0_v4 *)(a0 + 0x10);
-            D_001A4BE0.pos.z += 0.2f;
-            func_L01_004FC518(0x74, 1);
+        if (moby_state_entered(a0)) {
+            *(vu0_v4 *)(&hero_us.pos) = *(vu0_v4 *)(a0 + 0x10);
+            hero_us.pos.z += 0.2f;
+            hero_change_state_us(0x74, 1);
             m->timer = 0x32;
         }
-        ((void (*)(u8 *))func_L03_003C6A68)(a0);
+        ((void (*)(u8 *))phoenix_station_hold_hero)(a0);
         if (func_00388398(&m->timer)) {
-            func_L01_00441FB8(a0, 3, -1);
+            moby_set_state(a0, 3, -1);
         }
         break;
     case 3:
-        D_001A4BE0.f238 = 0x25;
-        if (func_L01_00452EC8(a0)) {
+        hero_us.f238 = 0x25;
+        if (moby_state_entered(a0)) {
             vu0_v4 v;
-            m->f1C = D_001A4BE0.f1228;
-            m->f20 = D_001A4BE0.f1318;
-            func_003888C8(&v, D_L03_001DEEE0, a0 + 0xC0);
+            m->f1C = hero_us.f1228;
+            m->f20 = hero_us.f1318;
+            func_003888C8(&v, phoenix_station_stand_offset_us, a0 + 0xC0);
             vec_add_ab(&v, &v, a0 + 0x10);
-            func_L01_0050DA68(&v, 0, *(f32 *)(a0 + 0xF8));
+            hero_move_to(&v, 0, *(f32 *)(a0 + 0xF8));
         }
-        r = func_L01_0050DAC0();
-        if (r == 2 && D_001A4BE0.moby[0x42] == D_001A4BE0.moby[0x43]) {
-            D_001A4BE0.f2604 = r;
-            D_001A4BE0.f25F8 = 1;
-            func_L01_00441FB8(a0, 4, -1);
+        r = hero_move_to_status();
+        if (r == 2 && hero_us.moby[0x42] == hero_us.moby[0x43]) {
+            hero_us.f2604 = r;
+            hero_us.f25F8 = 1;
+            moby_set_state(a0, 4, -1);
             break;
         }
         if ((*(u16 *)(a0 + 0x96))++ >= 0x12D) {
-            func_L01_00500F10(0);
-            D_001A4BE0.f25F8 = m->f1C;
-            D_001A4BE0.f2604 = m->f20;
-            func_L01_00441FB8(a0, 1, -1);
+            hero_change_to_idle(0);
+            hero_us.f25F8 = m->f1C;
+            hero_us.f2604 = m->f20;
+            moby_set_state(a0, 1, -1);
         } else if (r == 0) {
-            D_001A4BE0.f25F8 = m->f1C;
-            D_001A4BE0.f2604 = m->f20;
-            func_L01_00441FB8(a0, 1, -1);
+            hero_us.f25F8 = m->f1C;
+            hero_us.f2604 = m->f20;
+            moby_set_state(a0, 1, -1);
         }
         break;
     case 4:
-        if (func_L01_00452EC8(a0)) {
-            func_L01_004FC518(0x74, 1);
+        if (moby_state_entered(a0)) {
+            hero_change_state_us(0x74, 1);
             if (a0[0x43] != 1) {
                 func_003BE4F0(a0, 1, 0, 0);
             }
             a0[0xBC] = 0;
         }
-        ((void (*)(u8 *))func_L03_003C6A68)(a0);
+        ((void (*)(u8 *))phoenix_station_hold_hero)(a0);
         if (a0[0x60] & 2) {
             if (a0[0x43] != 2) {
                 func_003BE4F0(a0, 2, 0, 0);
             }
             m->f28 = func_0037DC58();
-            func_L01_005107D0(0);
+            skin_set(0);
             if (func_0037DC58() != m->f28) {
-                func_L01_00422BD0(D_001426A0[0]);
+                armor_change(armor_worn_us[0]);
             }
             ((s32 (*)(s32, s32, s32, s32, s32))func_0039BEC0_003C6338)(5, 1, 3, 0, 0);
             a0[0xBC] = 1;
         } else if ((t = a0[0xBC]) == 1) {
-            func_L01_004FC518(0x74, 1);
+            hero_change_state_us(0x74, 1);
             if (D_L03_00242940[0x768 / 4] != 0) {
-                func_L02_003C3A40(m->list[D_L03_00242940[0x768 / 4] - 1]);
-                func_L01_003EAB30(m->list[D_L03_00242940[0x768 / 4] - 1]);
+                camera_flythrough_reset(m->list[D_L03_00242940[0x768 / 4] - 1]);
+                camera_flythrough_start(m->list[D_L03_00242940[0x768 / 4] - 1]);
                 D_L03_00242940[0x768 / 4] = 0;
                 m->f14 = t;
-                if (m->f24 == -1 || *(u8 **)((e = D_001A30B0 + (m->f24 << 7)) + 0xDC) != a0 || e[0xD0] == 0) {
+                if (m->f24 == -1 || *(u8 **)((e = sound_slots_base_us + (m->f24 << 7)) + 0xDC) != a0 || e[0xD0] == 0) {
                     m->f24 = func_0039FE80(4, 4, a0);
                 }
                 func_0039FE80(5, 0, a0);
-                func_L01_00441FB8(a0, 5, -1);
+                moby_set_state(a0, 5, -1);
             } else {
                 if (a0[0x43] != 3) {
                     func_003BE4F0(a0, 3, 0, 0);
                 }
                 m->f14 = 0;
                 if (func_0037DC58() != m->f28) {
-                    func_L01_005107D0(m->f28);
-                    func_L01_00422BD0(D_001426A0[0]);
+                    skin_set(m->f28);
+                    armor_change(armor_worn_us[0]);
                 }
-                func_L01_00441FB8(a0, 6, -1);
+                moby_set_state(a0, 6, -1);
             }
         }
         break;
     case 5:
-        if (func_L01_00452EC8(a0)) {
-            func_L01_00422BD0(D_001426A0[0]);
+        if (moby_state_entered(a0)) {
+            armor_change(armor_worn_us[0]);
             m->timer = 0xDC;
         }
-        ((void (*)(u8 *))func_L03_003C6A68)(a0);
-        func_L03_003C6A80(a0);
+        ((void (*)(u8 *))phoenix_station_hold_hero)(a0);
+        phoenix_station_ring_particles_us(a0);
         if (func_00388398(&m->timer)) {
             idx = m->f24;
-            if (idx != -1 && *(u8 **)((e = D_001A30B0 + (idx << 7)) + 0xDC) == a0 && e[0xD0] != 0) {
+            if (idx != -1 && *(u8 **)((e = sound_slots_base_us + (idx << 7)) + 0xDC) == a0 && e[0xD0] != 0) {
                 func_0039FB08(idx);
             }
             m->f24 = -1;
             if (a0[0x43] != 3) {
                 func_003BE4F0(a0, 3, 0, 0);
             }
-            func_L01_00441FB8(a0, 6, -1);
+            moby_set_state(a0, 6, -1);
         }
         break;
     case 6:
-        ((void (*)(u8 *))func_L03_003C6A68)(a0);
+        ((void (*)(u8 *))phoenix_station_hold_hero)(a0);
         if (a0[0x60] & 2) {
             if (a0[0x43] != 0) {
                 func_003BE4F0(a0, 0, 0, 0);
             }
             m->timer = m->f14 ? 240 : 120;
             if (m->f14 == 0) {
-                func_L01_004FC518(0, 0);
-                D_001A4BE0.f25F8 = m->f1C;
-                D_001A4BE0.f2604 = m->f20;
+                hero_change_state_us(0, 0);
+                hero_us.f25F8 = m->f1C;
+                hero_us.f2604 = m->f20;
             }
-            func_L01_00441FB8(a0, 1, -1);
+            moby_set_state(a0, 1, -1);
         }
         break;
     }
     if (a0[0x31] != 0) {
-        func_L01_0044EB38(a0, m->f18, 0x7FA0A0A0, 0x7F505050, 0.139626354f);
+        moby_colour_pulse(a0, m->f18, 0x7FA0A0A0, 0x7F505050, 0.139626354f);
     }
 }
 /* localdecomp:end func_L03_003C6338 */

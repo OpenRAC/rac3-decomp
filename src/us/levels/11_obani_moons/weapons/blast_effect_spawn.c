@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_11.h"
 
 /* NTSC-U counterpart of func_L11_0034F0F0 (src/levels/11_obani_moons/L11_0034F0F0.c) */
 /* localdecomp:start func_L11_0034E148 */
@@ -21,10 +22,10 @@ typedef struct {
     s32 f30;
     s32 f34;
     s32 f38;
-} V_34F0F0;
-typedef struct { u8 pad0[0x20]; f32 f20; u8 pad24[4]; s32 f28; s32 f2C; } P_34F0F0;
+} BlastEffectSpawnVars;
+typedef struct { u8 pad0[0x20]; f32 f20; u8 pad24[4]; s32 f28; s32 f2C; } BlastCameraShakeView;
 extern vu0_v4 D_L11_001E1700_0034E148;
-extern P_34F0F0 D_L11_001E1780_0034E148;
+extern BlastCameraShakeView D_L11_001E1780_0034E148;
 extern u8 *func_003BCFB0(s32, s32);
 extern void func_00388830(void *, void *, f32);
 extern void func_003BFC18(void *, void *, s32);
@@ -33,9 +34,9 @@ extern s32 func_003894E8(void *, f32);
 extern f32 func_003887C8(void *, void *);
 extern f32 func_00388730(void *, void *);
 extern f32 func_00388990(f32);
-extern void func_L11_0034E638(u8 *, void *);
+extern void blast_effect_burst_us(u8 *, void *);
 
-u8 *func_L11_0034E148(vu0_v4 *pos, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 size, s32 a8, s32 a9, s32 a10)
+u8 *blast_effect_spawn_us(vu0_v4 *pos, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 size, s32 a8, s32 a9, s32 a10)
 {
     vu0_v4 d;
     vu0_v4 m[1];
@@ -43,8 +44,8 @@ u8 *func_L11_0034E148(vu0_v4 *pos, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a
     vu0_v4 e;
     u8 *mb;
     f32 zf;
-    V_34F0F0 *v;
-    P_34F0F0 *pl;
+    BlastEffectSpawnVars *v;
+    BlastCameraShakeView *pl;
 
     mb = func_003BCFB0(0x11E5, 0x80);
     if (mb != 0) {
@@ -53,7 +54,7 @@ u8 *func_L11_0034E148(vu0_v4 *pos, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a
         mb[0x20] = 0;
         pl = &D_L11_001E1780_0034E148;
         *(vu0_v4 *)(mb + 0x10) = *pos;
-        v = *(V_34F0F0 **)(mb + 0x68);
+        v = *(BlastEffectSpawnVars **)(mb + 0x68);
         *(f32 *)(mb + 0x1C) = 1.0f;
         vec_sub_ba(&d, pl, mb + 0x10);
         func_00388830(&d, &d, 1.0f);
@@ -103,7 +104,7 @@ u8 *func_L11_0034E148(vu0_v4 *pos, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a
             v->f4 = 0;
             v->f18 = 0;
         }
-        func_L11_0034E638(mb, m);
+        blast_effect_burst_us(mb, m);
     }
     return mb;
 }

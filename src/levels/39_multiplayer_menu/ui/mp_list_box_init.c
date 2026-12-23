@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 typedef s32 (*FnVcall_006826C0)(void *, s32, s32);
 
@@ -10,38 +12,38 @@ typedef struct {
     s32 f6C;
     s32 f70;
     s32 f74;
-} S_00683550;
+} MpButtonWidget;
 typedef struct {
     u8 pad0[0x48];
     s32 f48;
-} T_00683550;
+} MpButtonItem;
 
-typedef struct Vt_00685D48 {
+typedef struct MpWidgetVtable {
     u8 pad_00[0x30];
     s32 (*f30)(void *, void *, void *);
     s32 (*f34)(void *, void *, void *);
-} Vt_00685D48;
+} MpWidgetVtable;
 
 typedef void (*Fn_00686768)(void *);
-typedef struct S_00686768 {
+typedef struct MpMenuManager {
     u8 pad[0x110];
     u8 *arr[1];
-} S_00686768;
+} MpMenuManager;
 
 /* localdecomp:start func_L39_00681758 */
 /*
- * mp_list_box_init: Constructor of the list box widget class (vtable D_L39_0047BA80), a
+ * mp_list_box_init: Constructor of the list box widget class (vtable `mp_list_box_vtable`), a
  * scrolling list of up to 256 text entries (0x100 bytes each, from +0x68, count at +0x64). Runs
- * the base constructor (func_L39_0067EE40), sets the vtable, clears the three element ids
+ * the base constructor (`mp_menu_widget_init`), sets the vtable, clears the three element ids
  * (+0x10170 frame, +0x10174 cursor bar, +0x10178 text) and copies the entries, the empty-list
  * text (+0x10068), the number of visible rows (+0x1057C), the first cursor (+0x10168), the
  * first visible entry (+0x10580) and the font mode (+0x1059C) from the item description. A
  * positive width in the item turns on clipping (+0x48 = 1, width at +0x4C). The scale
  * (+0x105A0) starts at 1.0.
  */
-extern u8 D_L39_0047BA80[];
-extern S_00683550 *func_L39_0067EE40(void *, void *);
-extern void func_00120D28(s32, s32, s32);
+extern u8 mp_list_box_vtable[];
+extern MpButtonWidget *mp_menu_widget_init(void *, void *);
+extern void mp_strncpy(s32, s32, s32);
 
 typedef struct {
     u8 pad0[0x48];
@@ -53,13 +55,13 @@ typedef struct {
     s32 first_visible;
     s32 font_mode;
     f32 clip_width;
-} Src_00681758;
+} MpListBoxDesc;
 
-void *func_L39_00681758(u8 *self, Src_00681758 *item) {
+void *mp_list_box_init(u8 *self, MpListBoxDesc *item) {
     s32 i;
 
-    func_L39_0067EE40(self, item);
-    *(void **)(self + 0x60) = D_L39_0047BA80;
+    mp_menu_widget_init(self, item);
+    *(void **)(self + 0x60) = mp_list_box_vtable;
     *(s32 *)(self + 0x10170) = -1;
     *(s32 *)(self + 0x10174) = -1;
     *(s32 *)(self + 0x10178) = -1;
@@ -74,14 +76,14 @@ void *func_L39_00681758(u8 *self, Src_00681758 *item) {
     }
     for (i = 0; i < *(s32 *)(self + 0x64); i++) {
         if (item->entries[i] != 0) {
-            func_00120D28((s32)(self + 0x68 + i * 0x100), item->entries[i], 0x100);
+            mp_strncpy((s32)(self + 0x68 + i * 0x100), item->entries[i], 0x100);
             self[0x68 + i * 0x100 + 0xFF] = 0;
         } else {
             self[0x68 + i * 0x100] = 0;
         }
     }
     if (item->empty_text != 0) {
-        func_00120D28((s32)(self + 0x10068), item->empty_text, 0x100);
+        mp_strncpy((s32)(self + 0x10068), item->empty_text, 0x100);
     } else {
         self[0x10068] = 0;
     }

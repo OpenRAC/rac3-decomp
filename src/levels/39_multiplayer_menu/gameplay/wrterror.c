@@ -1,88 +1,92 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/gameplay/wrterror.h"
 #include "dnas.h"
 
 /* the first library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
-extern void func_L39_004BD350(s32, s32, s32, u32);
+extern void dnas_block_driver(s32, s32, s32, u32);
 
 /* localdecomp:start func_L39_004B5950 */
 /* wrterror() of phkmalloc (FreeBSD's malloc), Sony's DNAS allocator: empty in this build. Retail's
  * object starts here: ee-gcc 2.96 marks a function it has compiled TREE_NOTHROW, and the delay slots
- * of func_L39_004B6108's calls are retail's only when wrterror and wrtwarning are compiled before
+ * of `irealloc`'s calls are retail's only when wrterror and wrtwarning are compiled before
  * it in the same unit. */
 /* wrterror: Accept the allocator error message. This build leaves the reporting hook empty. */
-void func_L39_004B5950(char *message) {
+void wrterror(char *message) {
 }
 /* localdecomp:end func_L39_004B5950 */
 
 /* localdecomp:start func_L39_004B5958 */
 /* wrtwarning() of phkmalloc, empty in this build */
 /* wrtwarning: Accept a heap warning message without printing it in this build. */
-void func_L39_004B5958(char *message) {
+void wrtwarning(char *message) {
 }
 /* localdecomp:end func_L39_004B5958 */
 
 /* localdecomp:start func_L39_004B5960 */
-extern u32 D_L39_003E4384[];
-extern u32 D_L39_003E4388[];
-extern u32 D_L39_003E4390[];
-extern u32 D_L39_003E43A0[];
-extern u32 D_L39_003E43A4[];
-extern u32 D_L39_003E43A8[];
-extern u32 D_L39_003E43B0[];
+extern u32 dnas_heap_limit[];
+extern u32 dnas_heap_break[];
+extern u32 dnas_page_shift[];
+extern u32 dnas_page_adjustment[];
+extern u32 dnas_first_page_bias[];
+extern u32 dnas_last_page_index[];
+extern u32 dnas_page_slots[];
 
 /* map_pages: Advance the arena by pages and update the last directory index. Return the old
  * break or zero on exhaustion. */
-u32 func_L39_004B5960(u32 pages) {
-    u32 old_break = D_L39_003E4388[0];
-    u32 next_break = old_break + (pages << D_L39_003E4390[0]);
+u32 map_pages(u32 pages) {
+    u32 old_break = dnas_heap_break[0];
+    u32 next_break = old_break + (pages << dnas_page_shift[0]);
     u32 page_count;
 
-    if (next_break > D_L39_003E4384[0]) {
+    if (next_break > dnas_heap_limit[0]) {
         return 0;
     }
-    D_L39_003E4388[0] = next_break;
-    page_count = ((next_break + D_L39_003E43A0[0]) >> D_L39_003E4390[0]) - D_L39_003E43A4[0];
-    D_L39_003E43A8[0] = page_count - 1;
-    return page_count < D_L39_003E43B0[0] ? old_break : 0;
+    dnas_heap_break[0] = next_break;
+    page_count = ((next_break + dnas_page_adjustment[0]) >> dnas_page_shift[0]) - dnas_first_page_bias[0];
+    dnas_last_page_index[0] = page_count - 1;
+    return page_count < dnas_page_slots[0] ? old_break : 0;
 }
 /* localdecomp:end func_L39_004B5960 */
 
 /* localdecomp:start func_L39_004B59D8 */
-typedef struct FreeRun_004B59D8 {
-    struct FreeRun_004B59D8 *next;
-    struct FreeRun_004B59D8 *prev;
+typedef struct DnasHeapFreeRun {
+    struct DnasHeapFreeRun *next;
+    struct DnasHeapFreeRun *prev;
     u32 addr;
     u32 pad;
     u32 size;
-} FreeRun_004B59D8;
+} DnasHeapFreeRun;
 
-extern u32 D_L39_003E4394;
-extern FreeRun_004B59D8 *D_L39_003E43B8;
-extern s32 *D_L39_003E43AC;
-extern s32 D_L39_003E43E4;
-extern u32 D_L39_003E4400;
-extern u32 D_L39_003E4404;
-extern u32 D_L39_003E4408;
-extern u32 D_L39_003E438C;
-extern u32 D_L39_003E43FC;
-extern FreeRun_004B59D8 *D_L39_003E43E8;
-extern void func_0011D534(void *, s32, s32);
-extern void func_L39_004B6808(FreeRun_004B59D8 *);
+extern u32 dnas_page_mask;
+extern DnasHeapFreeRun *dnas_free_runs;
+extern s32 *dnas_page_directory;
+extern s32 dnas_fill_allocations;
+extern u32 dnas_pages_in_use;
+extern u32 dnas_peak_page_bytes;
+extern u32 dnas_peak_pages;
+extern u32 dnas_page_size;
+extern u32 dnas_heap_bytes;
+extern DnasHeapFreeRun *dnas_spare_run;
+extern void mp_memset(void *, s32, s32);
+extern void dnas_heap_release(DnasHeapFreeRun *);
 
 /* malloc_pages: Round size up to pages and claim a free run or extend the arena. Return the run
  * address or zero. */
-u32 func_L39_004B59D8(u32 size)
+u32 malloc_pages(u32 size)
 {
-    FreeRun_004B59D8 *node;
-    FreeRun_004B59D8 *remainder;
+    DnasHeapFreeRun *node;
+    DnasHeapFreeRun *remainder;
     u32 ptr;
     u32 i;
     s32 page_index;
 
-    size = (size + D_L39_003E4394) & ~D_L39_003E4394;
+    size = (size + dnas_page_mask) & ~dnas_page_mask;
     ptr = 0;
     remainder = 0;
-    for (node = D_L39_003E43B8; node != 0; node = node->next) {
+    for (node = dnas_free_runs; node != 0; node = node->next) {
         if (node->size >= size) {
             if (node->size == size) {
                 ptr = node->addr;
@@ -99,32 +103,32 @@ u32 func_L39_004B59D8(u32 size)
             break;
         }
     }
-    size >>= D_L39_003E4390[0];
+    size >>= dnas_page_shift[0];
     if (ptr == 0) {
-        ptr = func_L39_004B5960(size);
+        ptr = map_pages(size);
     }
     if (ptr != 0) {
-        page_index = ((ptr + D_L39_003E43A0[0]) >> D_L39_003E4390[0]) - D_L39_003E43A4[0];
+        page_index = ((ptr + dnas_page_adjustment[0]) >> dnas_page_shift[0]) - dnas_first_page_bias[0];
         /* Directory entries mark the run head with 2 and continuation pages with 3. */
-        D_L39_003E43AC[page_index] = 2;
+        dnas_page_directory[page_index] = 2;
         for (i = 1; i < size; i++) {
-            D_L39_003E43AC[page_index + i] = 3;
+            dnas_page_directory[page_index + i] = 3;
         }
-        if (D_L39_003E43E4 != 0) {
-            func_0011D534((void *)ptr, 0xD0, size << D_L39_003E4390[0]);
+        if (dnas_fill_allocations != 0) {
+            mp_memset((void *)ptr, 0xD0, size << dnas_page_shift[0]);
         }
-        D_L39_003E4400 += size;
-        if (D_L39_003E4408 < D_L39_003E4400) {
-            D_L39_003E4408 = D_L39_003E4400;
-            D_L39_003E4404 = D_L39_003E4408 * D_L39_003E438C;
+        dnas_pages_in_use += size;
+        if (dnas_peak_pages < dnas_pages_in_use) {
+            dnas_peak_pages = dnas_pages_in_use;
+            dnas_peak_page_bytes = dnas_peak_pages * dnas_page_size;
         }
-        D_L39_003E43FC += size * D_L39_003E438C;
+        dnas_heap_bytes += size * dnas_page_size;
     }
     if (remainder != 0) {
-        if (D_L39_003E43E8 == 0) {
-            D_L39_003E43E8 = remainder;
+        if (dnas_spare_run == 0) {
+            dnas_spare_run = remainder;
         } else {
-            func_L39_004B6808(remainder);
+            dnas_heap_release(remainder);
         }
     }
     return ptr;
@@ -132,47 +136,47 @@ u32 func_L39_004B59D8(u32 size)
 /* localdecomp:end func_L39_004B59D8 */
 
 /* localdecomp:start func_L39_004B5BE8 */
-typedef struct ChunkPage_004B5BE8 {
-    struct ChunkPage_004B5BE8 *next;
+typedef struct DnasHeapChunkPage {
+    struct DnasHeapChunkPage *next;
     u32 base;
     u32 size : 16;
     u32 shift : 16;
     u32 free : 16;
     u32 total : 16;
     u32 bitmap[1];
-} ChunkPage_004B5BE8;
+} DnasHeapChunkPage;
 
-extern void *func_L39_004B5F68_004B5BE8(u32);
+extern void *imalloc_004B5BE8(u32);
 
 /* grow_004B5BE8: Split a page into chunks of 1 << shift bytes. Return zero if the page or its
  * bitmap cannot be allocated. */
 static inline s32 grow_004B5BE8(s32 shift)
 {
-    ChunkPage_004B5BE8 *p;
+    DnasHeapChunkPage *p;
     u32 page;
     s32 hdr;
     s32 i;
     s32 cnt;
 
-    page = func_L39_004B59D8(D_L39_003E438C);
+    page = malloc_pages(dnas_page_size);
     if (page == 0) {
         return 0;
     }
-    D_L39_003E43FC -= D_L39_003E438C;
-    hdr = ((((D_L39_003E438C >> shift) + 31) >> 5) << 2) + 16;
+    dnas_heap_bytes -= dnas_page_size;
+    hdr = ((((dnas_page_size >> shift) + 31) >> 5) << 2) + 16;
     if ((1 << shift) <= hdr + hdr) {
-        p = (ChunkPage_004B5BE8 *)page;
+        p = (DnasHeapChunkPage *)page;
     } else {
-        p = func_L39_004B5F68_004B5BE8(hdr);
+        p = imalloc_004B5BE8(hdr);
         if (p == 0) {
-            func_L39_004B6808((FreeRun_004B59D8 *)page);
+            dnas_heap_release((DnasHeapFreeRun *)page);
             return 0;
         }
     }
     p->shift = shift;
     p->size = 1 << shift;
     i = 0;
-    p->total = p->free = D_L39_003E438C >> shift;
+    p->total = p->free = dnas_page_size >> shift;
     p->base = page;
     cnt = p->total;
     while ((u32)(cnt - i) >= 32) {
@@ -190,17 +194,17 @@ static inline s32 grow_004B5BE8(s32 shift)
             p->total--;
         }
     }
-    ((ChunkPage_004B5BE8 **)D_L39_003E43AC)[((page + D_L39_003E43A0[0]) >> D_L39_003E4390[0]) - D_L39_003E43A4[0]] = p;
-    *(ChunkPage_004B5BE8 **)p = ((ChunkPage_004B5BE8 **)D_L39_003E43AC)[shift];
-    ((ChunkPage_004B5BE8 **)D_L39_003E43AC)[shift] = p;
+    ((DnasHeapChunkPage **)dnas_page_directory)[((page + dnas_page_adjustment[0]) >> dnas_page_shift[0]) - dnas_first_page_bias[0]] = p;
+    *(DnasHeapChunkPage **)p = ((DnasHeapChunkPage **)dnas_page_directory)[shift];
+    ((DnasHeapChunkPage **)dnas_page_directory)[shift] = p;
     return 1;
 }
 
 /* malloc_bytes: Find a free chunk in the size class for size bytes. Return its address or null
  * if the class cannot grow. */
-void *func_L39_004B5BE8(u32 size)
+void *malloc_bytes(u32 size)
 {
-    ChunkPage_004B5BE8 *page;
+    DnasHeapChunkPage *page;
     u32 *bitmap_word;
     u32 bit;
     u32 rounded;
@@ -215,10 +219,10 @@ void *func_L39_004B5BE8(u32 size)
     while (rounded >>= 1) {
         shift++;
     }
-    if (((ChunkPage_004B5BE8 **)D_L39_003E43AC)[shift] == 0 && !grow_004B5BE8(shift)) {
+    if (((DnasHeapChunkPage **)dnas_page_directory)[shift] == 0 && !grow_004B5BE8(shift)) {
         return 0;
     }
-    page = ((ChunkPage_004B5BE8 **)D_L39_003E43AC)[shift];
+    page = ((DnasHeapChunkPage **)dnas_page_directory)[shift];
     bitmap_word = page->bitmap;
     while (*bitmap_word == 0) {
         bitmap_word++;
@@ -231,49 +235,49 @@ void *func_L39_004B5BE8(u32 size)
     }
     *bitmap_word ^= bit;
     if (--page->free == 0) {
-        ((ChunkPage_004B5BE8 **)D_L39_003E43AC)[shift] = page->next;
+        ((DnasHeapChunkPage **)dnas_page_directory)[shift] = page->next;
         page->next = 0;
     }
     offset += (bitmap_word - page->bitmap) * 32;
     offset <<= page->shift;
-    if (D_L39_003E43E4 != 0) {
-        func_0011D534((void *)(page->base + offset), 0xD0, page->size);
+    if (dnas_fill_allocations != 0) {
+        mp_memset((void *)(page->base + offset), 0xD0, page->size);
     }
-    D_L39_003E43FC += page->size;
+    dnas_heap_bytes += page->size;
     return (void *)(((u32 *)page)[1] + offset);
 }
 /* localdecomp:end func_L39_004B5BE8 */
 
 /* localdecomp:start func_L39_004B5F68 */
-extern s32 D_L39_003E43D0;
-extern s32 D_L39_003E43CC;
-extern s32 D_L39_003E43E0;
-extern void *func_L39_004B5BE8_004B5F68(u32);
-extern void func_L39_004B5950(char *);
+extern s32 dnas_heap_halted;
+extern s32 dnas_report_alloc_failure;
+extern s32 dnas_zero_allocations;
+extern void *malloc_bytes_004B5F68(u32);
+extern void wrterror(char *);
 
 /* imalloc: Allocate size bytes as a chunk up to half a page or a page run above that. Return
  * null on failure. */
-void *func_L39_004B5F68(u32 size) {
+void *imalloc(u32 size) {
     void *allocation;
 
-    if (D_L39_003E43D0 != 0) {
+    if (dnas_heap_halted != 0) {
         for (;;) {
         }
     }
-    if (size + D_L39_003E438C < size) {
+    if (size + dnas_page_size < size) {
         allocation = 0;
-    } else if (size <= D_L39_003E438C >> 1) {
-        allocation = func_L39_004B5BE8_004B5F68(size);
+    } else if (size <= dnas_page_size >> 1) {
+        allocation = malloc_bytes_004B5F68(size);
     } else {
-        allocation = (void *)func_L39_004B59D8(size);
+        allocation = (void *)malloc_pages(size);
     }
-    if (D_L39_003E43CC != 0 && allocation == 0) {
+    if (dnas_report_alloc_failure != 0 && allocation == 0) {
         DNAS_BEGIN(func_L39_004B5F68, 0, func_L39_004BD350);
-        func_L39_004B5950(DNAS_STRING("allocation failed."));
+        wrterror(DNAS_STRING("allocation failed."));
         DNAS_END_ONCE(func_L39_004B5F68, 0);
     }
-    if (D_L39_003E43E0 != 0 && allocation != 0) {
-        func_0011D534(allocation, 0, size);
+    if (dnas_zero_allocations != 0 && allocation != 0) {
+        mp_memset(allocation, 0, size);
     }
     return allocation;
 }
@@ -281,83 +285,83 @@ void *func_L39_004B5F68(u32 size) {
 
 /* localdecomp:start func_L39_004B6108 */
 /* irealloc() of phkmalloc (FreeBSD's malloc), as Sony's DNAS allocator has it */
-extern u32 D_L39_003E43A8[];
-extern s32 D_L39_003E43D4;
-extern void func_0011D380(void *, void *, u32);
-extern void func_L39_004B5958(char *);
+extern u32 dnas_last_page_index[];
+extern s32 dnas_force_realloc;
+extern void mp_memcpy(void *, void *, u32);
+extern void wrtwarning(char *);
 
 /* irealloc: Resize ptr to size bytes, copying the retained data if it moves. Return the
  * resulting address or null on failure. */
-void *func_L39_004B6108(void *ptr, u32 size) {
+void *irealloc(void *ptr, u32 size) {
     void *replacement;
     u32 old_size;
     u32 index;
     s32 *mp;
     u32 i;
 
-    if (D_L39_003E43D0 != 0) {
+    if (dnas_heap_halted != 0) {
         for (;;) {
         }
     }
-    index = (((u32)ptr + D_L39_003E43A0[0]) >> D_L39_003E4390[0]) - D_L39_003E43A4[0];
+    index = (((u32)ptr + dnas_page_adjustment[0]) >> dnas_page_shift[0]) - dnas_first_page_bias[0];
     DNAS_BEGIN(func_L39_004B6108, 0, func_L39_004BD350);
-    if (index < D_L39_003E4390[0]) {
-        func_L39_004B5958(DNAS_STRING("junk pointer, too low to make sense."));
+    if (index < dnas_page_shift[0]) {
+        wrtwarning(DNAS_STRING("junk pointer, too low to make sense."));
         return 0;
     }
-    if (index > D_L39_003E43A8[0]) {
-        func_L39_004B5958(DNAS_STRING("junk pointer, too high to make sense."));
+    if (index > dnas_last_page_index[0]) {
+        wrtwarning(DNAS_STRING("junk pointer, too high to make sense."));
         return 0;
     }
     DNAS_END_ONCE(func_L39_004B6108, 0);
-    mp = &D_L39_003E43AC[index];
+    mp = &dnas_page_directory[index];
     if (*mp == 2) {
-        if (((u32)ptr + D_L39_003E43A0[0]) & D_L39_003E4394) {
+        if (((u32)ptr + dnas_page_adjustment[0]) & dnas_page_mask) {
             DNAS_BEGIN(func_L39_004B6108, 1, func_L39_004BD350);
-            func_L39_004B5958(DNAS_STRING("modified (page-) pointer."));
+            wrtwarning(DNAS_STRING("modified (page-) pointer."));
             DNAS_END_ONCE(func_L39_004B6108, 1);
             return 0;
         }
-        for (old_size = D_L39_003E438C, mp++; *mp == 3; mp++) {
-            old_size += D_L39_003E438C;
+        for (old_size = dnas_page_size, mp++; *mp == 3; mp++) {
+            old_size += dnas_page_size;
         }
-        if (!D_L39_003E43D4 && size <= old_size && size > old_size - D_L39_003E438C) {
+        if (!dnas_force_realloc && size <= old_size && size > old_size - dnas_page_size) {
             return ptr;
         }
     } else if ((u32)*mp >= 4) {
-        ChunkPage_004B5BE8 *info = (ChunkPage_004B5BE8 *)*mp;
-        if (((u32)ptr + D_L39_003E43A0[0]) & (info->size - 1)) {
+        DnasHeapChunkPage *info = (DnasHeapChunkPage *)*mp;
+        if (((u32)ptr + dnas_page_adjustment[0]) & (info->size - 1)) {
             DNAS_BEGIN(func_L39_004B6108, 2, func_L39_004BD350);
-            func_L39_004B5958(DNAS_STRING("modified (page-) pointer."));
+            wrtwarning(DNAS_STRING("modified (page-) pointer."));
             DNAS_END_ONCE(func_L39_004B6108, 2);
             return 0;
         }
-        i = (((u32)ptr + D_L39_003E43A0[0]) & D_L39_003E4394) >> info->shift;
+        i = (((u32)ptr + dnas_page_adjustment[0]) & dnas_page_mask) >> info->shift;
         if (info->bitmap[i / 32] & (1 << (i % 32))) {
             DNAS_BEGIN(func_L39_004B6108, 3, func_L39_004BD350);
-            func_L39_004B5958(DNAS_STRING("chunk is already free."));
+            wrtwarning(DNAS_STRING("chunk is already free."));
             DNAS_END_ONCE(func_L39_004B6108, 3);
             return 0;
         }
         old_size = info->size;
-        if (!D_L39_003E43D4 && size < old_size && (size > old_size / 2 || old_size == 16)) {
+        if (!dnas_force_realloc && size < old_size && (size > old_size / 2 || old_size == 16)) {
             return ptr;
         }
     } else {
         DNAS_BEGIN(func_L39_004B6108, 4, func_L39_004BD350);
-        func_L39_004B5958(DNAS_STRING("pointer to wrong page."));
+        wrtwarning(DNAS_STRING("pointer to wrong page."));
         DNAS_END_ONCE(func_L39_004B6108, 4);
         return 0;
     }
-    replacement = func_L39_004B5F68(size);
+    replacement = imalloc(size);
     if (replacement) {
         if (!size || !old_size)
             ;
         else if (old_size < size)
-            func_0011D380(replacement, ptr, old_size);
+            mp_memcpy(replacement, ptr, old_size);
         else
-            func_0011D380(replacement, ptr, size);
-        func_L39_004B6808((FreeRun_004B59D8 *)ptr);
+            mp_memcpy(replacement, ptr, size);
+        dnas_heap_release((DnasHeapFreeRun *)ptr);
     }
     return replacement;
 }
@@ -369,7 +373,7 @@ void *func_L39_004B6108(void *ptr, u32 size) {
  * it counts the pages and bytes in use. free_pages()'s `if (pt) ifree(pt)` is a sibling call
  * because it was compiled inside free_pages(), where ifree is not the current function (so no tail
  * recursion), and ifree()'s closing `return;` lets the sibling pass thread the jump to the exit. */
-extern s32 D_L39_004646F0;
+extern s32 dnas_heap_users;
 /* phkmalloc's struct pgfree, the free list's page runs (S_004B59D8 with its own types) */
 typedef struct Pgfree_004B6808 {
     struct Pgfree_004B6808 *next;
@@ -378,12 +382,12 @@ typedef struct Pgfree_004B6808 {
     void *end;
     u32 size;
 } Pgfree_004B6808;
-extern Pgfree_004B6808 *D_L39_003E43E8_004B6808;   /* px */
-extern Pgfree_004B6808 *D_L39_003E43B8_004B6808;   /* free_list.next */
+extern Pgfree_004B6808 *dnas_spare_run_004B6808;   /* px */
+extern Pgfree_004B6808 *dnas_free_runs_004B6808;   /* free_list.next */
 
 /* free_pages_004B6808: Return the run at ptr to the free list and merge adjacent runs. Index
  * locates its first page in the directory. */
-static __inline__ void free_pages_004B6808(FreeRun_004B59D8 *ptr, u32 index, ChunkPage_004B5BE8 *info)
+static __inline__ void free_pages_004B6808(DnasHeapFreeRun *ptr, u32 index, DnasHeapChunkPage *info)
 {
     u32 i;
     u32 l;
@@ -394,56 +398,56 @@ static __inline__ void free_pages_004B6808(FreeRun_004B59D8 *ptr, u32 index, Chu
     pt = 0;
     if ((u32)info == 1) {
         DNAS_BEGIN(func_L39_004B6808, 1, func_L39_004BD350);
-        func_L39_004B5958(DNAS_STRING("page is already free."));
+        wrtwarning(DNAS_STRING("page is already free."));
         DNAS_END_ONCE(func_L39_004B6808, 1);
         return;
     }
     if ((u32)info != 2) {
         DNAS_BEGIN(func_L39_004B6808, 2, func_L39_004BD350);
-        func_L39_004B5958(DNAS_STRING("pointer to wrong page."));
+        wrtwarning(DNAS_STRING("pointer to wrong page."));
         DNAS_END_ONCE(func_L39_004B6808, 2);
         return;
     }
-    if (((u32)ptr + D_L39_003E43A0[0]) & D_L39_003E4394) {
+    if (((u32)ptr + dnas_page_adjustment[0]) & dnas_page_mask) {
         DNAS_BEGIN(func_L39_004B6808, 3, func_L39_004BD350);
-        func_L39_004B5958(DNAS_STRING("modified (page-) pointer."));
+        wrtwarning(DNAS_STRING("modified (page-) pointer."));
         DNAS_END_ONCE(func_L39_004B6808, 3);
         return;
     }
-    D_L39_003E43AC[index] = 1;
-    for (i = 1; D_L39_003E43AC[index + i] == 3; i++) {
-        D_L39_003E43AC[index + i] = 1;
+    dnas_page_directory[index] = 1;
+    for (i = 1; dnas_page_directory[index + i] == 3; i++) {
+        dnas_page_directory[index + i] = 1;
     }
-    D_L39_003E4400 -= i;
-    D_L39_003E43FC -= i * D_L39_003E438C;
-    l = i << D_L39_003E4390[0];
-    if (D_L39_003E43E4) {
-        func_0011D534(ptr, 0xD0, l);
+    dnas_pages_in_use -= i;
+    dnas_heap_bytes -= i * dnas_page_size;
+    l = i << dnas_page_shift[0];
+    if (dnas_fill_allocations) {
+        mp_memset(ptr, 0xD0, l);
     }
     tail = (u8 *)ptr + l;
-    if (!D_L39_003E43E8_004B6808) {
-        D_L39_003E43E8_004B6808 = func_L39_004B5F68(sizeof *pt);
+    if (!dnas_spare_run_004B6808) {
+        dnas_spare_run_004B6808 = imalloc(sizeof *pt);
     }
-    D_L39_003E43E8_004B6808->page = ptr;
-    D_L39_003E43E8_004B6808->end = tail;
-    D_L39_003E43E8_004B6808->size = l;
-    if (!D_L39_003E43B8_004B6808) {
-        D_L39_003E43E8_004B6808->next = D_L39_003E43B8_004B6808;
-        D_L39_003E43E8_004B6808->prev = (Pgfree_004B6808 *)&D_L39_003E43B8_004B6808;
-        D_L39_003E43B8_004B6808 = D_L39_003E43E8_004B6808;
-        pf = D_L39_003E43E8_004B6808;
-        D_L39_003E43E8_004B6808 = 0;
+    dnas_spare_run_004B6808->page = ptr;
+    dnas_spare_run_004B6808->end = tail;
+    dnas_spare_run_004B6808->size = l;
+    if (!dnas_free_runs_004B6808) {
+        dnas_spare_run_004B6808->next = dnas_free_runs_004B6808;
+        dnas_spare_run_004B6808->prev = (Pgfree_004B6808 *)&dnas_free_runs_004B6808;
+        dnas_free_runs_004B6808 = dnas_spare_run_004B6808;
+        pf = dnas_spare_run_004B6808;
+        dnas_spare_run_004B6808 = 0;
     } else {
         tail = (u8 *)ptr + l;
-        for (pf = D_L39_003E43B8_004B6808; pf->end < (void *)ptr && pf->next; pf = pf->next)
+        for (pf = dnas_free_runs_004B6808; pf->end < (void *)ptr && pf->next; pf = pf->next)
             ;
         if (pf->page > tail) {
-            D_L39_003E43E8_004B6808->next = pf;
-            D_L39_003E43E8_004B6808->prev = pf->prev;
-            pf->prev = D_L39_003E43E8_004B6808;
-            D_L39_003E43E8_004B6808->prev->next = D_L39_003E43E8_004B6808;
-            pf = D_L39_003E43E8_004B6808;
-            D_L39_003E43E8_004B6808 = 0;
+            dnas_spare_run_004B6808->next = pf;
+            dnas_spare_run_004B6808->prev = pf->prev;
+            pf->prev = dnas_spare_run_004B6808;
+            dnas_spare_run_004B6808->prev->next = dnas_spare_run_004B6808;
+            pf = dnas_spare_run_004B6808;
+            dnas_spare_run_004B6808 = 0;
         } else if (pf->end == (void *)ptr) {
             pf->end = (u8 *)pf->end + l;
             pf->size += l;
@@ -460,50 +464,50 @@ static __inline__ void free_pages_004B6808(FreeRun_004B59D8 *ptr, u32 index, Chu
             pf->size += l;
             pf->page = ptr;
         } else if (!pf->next) {
-            D_L39_003E43E8_004B6808->next = 0;
-            D_L39_003E43E8_004B6808->prev = pf;
-            pf->next = D_L39_003E43E8_004B6808;
-            pf = D_L39_003E43E8_004B6808;
-            D_L39_003E43E8_004B6808 = 0;
+            dnas_spare_run_004B6808->next = 0;
+            dnas_spare_run_004B6808->prev = pf;
+            pf->next = dnas_spare_run_004B6808;
+            pf = dnas_spare_run_004B6808;
+            dnas_spare_run_004B6808 = 0;
         } else {
             DNAS_BEGIN(func_L39_004B6808, 4, func_L39_004BD350);
-            func_L39_004B5950(DNAS_STRING("freelist is destroyed."));
+            wrterror(DNAS_STRING("freelist is destroyed."));
             DNAS_END_ONCE(func_L39_004B6808, 4);
         }
     }
     if (pt) {
-        func_L39_004B6808((FreeRun_004B59D8 *)pt);
+        dnas_heap_release((DnasHeapFreeRun *)pt);
     }
 }
 
 /* free_bytes_004B6808: Return ptr to the bitmap for its page at index. Release the page when
  * every chunk is free. */
-static __inline__ void free_bytes_004B6808(FreeRun_004B59D8 *ptr, u32 index, ChunkPage_004B5BE8 *info)
+static __inline__ void free_bytes_004B6808(DnasHeapFreeRun *ptr, u32 index, DnasHeapChunkPage *info)
 {
     u32 i;
-    ChunkPage_004B5BE8 **mp;
+    DnasHeapChunkPage **mp;
     void *vp;
 
-    i = (((u32)ptr + D_L39_003E43A0[0]) & D_L39_003E4394) >> info->shift;
-    if (((u32)ptr + D_L39_003E43A0[0]) & (info->size - 1)) {
+    i = (((u32)ptr + dnas_page_adjustment[0]) & dnas_page_mask) >> info->shift;
+    if (((u32)ptr + dnas_page_adjustment[0]) & (info->size - 1)) {
         DNAS_BEGIN(func_L39_004B6808, 5, func_L39_004BD350);
-        func_L39_004B5958(DNAS_STRING("modified (page-) pointer."));
+        wrtwarning(DNAS_STRING("modified (page-) pointer."));
         DNAS_END_ONCE(func_L39_004B6808, 5);
         return;
     }
     if (info->bitmap[i / 32] & (1 << (i % 32))) {
         DNAS_BEGIN(func_L39_004B6808, 6, func_L39_004BD350);
-        func_L39_004B5958(DNAS_STRING("page is already free."));
+        wrtwarning(DNAS_STRING("page is already free."));
         DNAS_END_ONCE(func_L39_004B6808, 6);
         return;
     }
-    if (D_L39_003E43E4) {
-        func_0011D534(ptr, 0xD0, info->size);
+    if (dnas_fill_allocations) {
+        mp_memset(ptr, 0xD0, info->size);
     }
     info->bitmap[i / 32] |= 1 << (i % 32);
     info->free++;
-    D_L39_003E43FC -= info->size;
-    mp = (ChunkPage_004B5BE8 **)D_L39_003E43AC + info->shift;
+    dnas_heap_bytes -= info->size;
+    mp = (DnasHeapChunkPage **)dnas_page_directory + info->shift;
     if (info->free == 1) {
         while (*mp && (*mp)->next && (*mp)->next->base < info->base) {
             mp = &(*mp)->next;
@@ -519,43 +523,43 @@ static __inline__ void free_bytes_004B6808(FreeRun_004B59D8 *ptr, u32 index, Chu
         mp = &((*mp)->next);
     }
     *mp = info->next;
-    D_L39_003E43AC[index] = 2;
+    dnas_page_directory[index] = 2;
     vp = (void *)info->base;
     if (vp != (void *)info) {
-        func_L39_004B6808((FreeRun_004B59D8 *)info);
+        dnas_heap_release((DnasHeapFreeRun *)info);
     }
-    D_L39_003E43FC += D_L39_003E438C;
-    func_L39_004B6808((FreeRun_004B59D8 *)vp);
+    dnas_heap_bytes += dnas_page_size;
+    dnas_heap_release((DnasHeapFreeRun *)vp);
 }
 
 /* dnas_heap_release: Validate ptr against the page directory and return its chunk or page run to
  * the arena. */
-void func_L39_004B6808(FreeRun_004B59D8 *ptr) {
-    ChunkPage_004B5BE8 *info;
+void dnas_heap_release(DnasHeapFreeRun *ptr) {
+    DnasHeapChunkPage *info;
     u32 index;
 
     if (!ptr) {
         return;
     }
     DNAS_BEGIN(func_L39_004B6808, 0, func_L39_004BD350);
-    if (!D_L39_004646F0) {
-        func_L39_004B5958(DNAS_STRING("malloc() has never been called."));
+    if (!dnas_heap_users) {
+        wrtwarning(DNAS_STRING("malloc() has never been called."));
         return;
     }
-    if (D_L39_003E43D0) {
+    if (dnas_heap_halted) {
         return;
     }
-    index = (((u32)ptr + D_L39_003E43A0[0]) >> D_L39_003E4390[0]) - D_L39_003E43A4[0];
-    if (index < D_L39_003E4390[0]) {
-        func_L39_004B5958(DNAS_STRING("junk pointer, too low to make sense."));
+    index = (((u32)ptr + dnas_page_adjustment[0]) >> dnas_page_shift[0]) - dnas_first_page_bias[0];
+    if (index < dnas_page_shift[0]) {
+        wrtwarning(DNAS_STRING("junk pointer, too low to make sense."));
         return;
     }
-    if (index > D_L39_003E43A8[0]) {
-        func_L39_004B5958(DNAS_STRING("junk pointer, too high to make sense."));
+    if (index > dnas_last_page_index[0]) {
+        wrtwarning(DNAS_STRING("junk pointer, too high to make sense."));
         return;
     }
     DNAS_END_ONCE(func_L39_004B6808, 0);
-    info = (ChunkPage_004B5BE8 *)D_L39_003E43AC[index];
+    info = (DnasHeapChunkPage *)dnas_page_directory[index];
     if ((u32)info < 4) {
         free_pages_004B6808(ptr, index, info);
     } else {
@@ -566,262 +570,262 @@ void func_L39_004B6808(FreeRun_004B59D8 *ptr) {
 /* localdecomp:end func_L39_004B6808 */
 
 /* localdecomp:start func_L39_004B7418 */
-typedef struct HeapSemaphoreParams_004B7418 {
+typedef struct DnasHeapSemaphoreParams {
     s32 count;
     s32 maximum;
     s32 initial;
     s32 waiters;
     s32 attributes;
     void *option;
-} HeapSemaphoreParams_004B7418;
+} DnasHeapSemaphoreParams;
 
-extern s32 D_L39_004646F0;
-extern u32 D_L39_004646F4;
-extern s32 D_L39_003E4398;
-extern s32 D_L39_003E43F0;
-extern s32 D_L39_003E43F4;
-extern s32 D_L39_003E43F8;
-extern u8 D_L39_003E4440[];
-extern s32 D_L39_003E43D4;
-extern u32 D_L39_003E4380;
-extern u8 D_L39_00474AE0[];
-extern s32 func_00126260(HeapSemaphoreParams_004B7418 *);
-/* func_0011D534 is memset; the file declares it void, but it returns its first argument in $v0 */
+extern s32 dnas_heap_users;
+extern u32 dnas_heap_cache_size;
+extern s32 dnas_heap_lock;
+extern s32 dnas_malloc_calls;
+extern s32 dnas_realloc_calls;
+extern s32 dnas_free_calls;
+extern u8 dnas_heap_storage[];
+extern s32 dnas_force_realloc;
+extern u32 dnas_heap_base;
+extern u8 dnas_heap_semaphore_option[];
+extern s32 mp_create_sema(DnasHeapSemaphoreParams *);
+/* `mp_memset` is memset; the file declares it void, but it returns its first argument in $v0 */
 typedef void *(*memset_004B7418)(void *, s32, s32);
 
 /* _sce_dnas_malloc_init: Acquire a reference to the DNAS heap. Set up its page directory and
  * lock on first use. Return zero or -1 if lock creation fails. */
-s32 func_L39_004B7418(void)
+s32 _sce_dnas_malloc_init(void)
 {
-    HeapSemaphoreParams_004B7418 params;
+    DnasHeapSemaphoreParams params;
     s32 directory_size;
     s32 semaphore;
     u32 aligned;
 
-    if (D_L39_004646F0 != 0) {
-        D_L39_004646F0++;
+    if (dnas_heap_users != 0) {
+        dnas_heap_users++;
         return 0;
     }
-    ((memset_004B7418)func_0011D534)(D_L39_003E4440, 0, 0x5E800);
-    ((memset_004B7418)func_0011D534)(&D_L39_003E43B8, 0, 0x14);
-    D_L39_003E43A8[0] = 0;
-    D_L39_004646F4 = 0x10;
-    D_L39_003E43D0 = 0;
-    D_L39_003E438C = 0x1000;
-    D_L39_003E4394 = 0xFFF;
-    for (D_L39_003E4390[0] = 0; (1L << D_L39_003E4390[0]) != D_L39_003E438C; D_L39_003E4390[0]++) {
+    ((memset_004B7418)mp_memset)(dnas_heap_storage, 0, 0x5E800);
+    ((memset_004B7418)mp_memset)(&dnas_free_runs, 0, 0x14);
+    dnas_last_page_index[0] = 0;
+    dnas_heap_cache_size = 0x10;
+    dnas_heap_halted = 0;
+    dnas_page_size = 0x1000;
+    dnas_page_mask = 0xFFF;
+    for (dnas_page_shift[0] = 0; (1L << dnas_page_shift[0]) != dnas_page_size; dnas_page_shift[0]++) {
     }
-    D_L39_003E4380 = (u32)D_L39_003E4440;
-    D_L39_003E4384[0] = (u32)D_L39_003E4440 + 0x5E800;
-    D_L39_003E4388[0] = (u32)D_L39_003E4440;
-    if (D_L39_003E43E0 != 0) {
-        D_L39_003E43E4 = 1;
+    dnas_heap_base = (u32)dnas_heap_storage;
+    dnas_heap_limit[0] = (u32)dnas_heap_storage + 0x5E800;
+    dnas_heap_break[0] = (u32)dnas_heap_storage;
+    if (dnas_zero_allocations != 0) {
+        dnas_fill_allocations = 1;
     }
-    if (D_L39_003E43E4 != 0) {
-        D_L39_003E43D4 = 1;
+    if (dnas_fill_allocations != 0) {
+        dnas_force_realloc = 1;
     }
-    D_L39_003E43AC = (s32 *)D_L39_003E4380;
-    directory_size = (u32)(0x5E800 >> D_L39_003E4390[0]) / (D_L39_003E438C >> 2) + 1;
-    ((memset_004B7418)func_0011D534)((void *)D_L39_003E4380, 0, directory_size * D_L39_003E438C);
-    directory_size *= D_L39_003E438C;
-    D_L39_003E4388[0] += directory_size;
-    aligned = (D_L39_003E4388[0] + D_L39_003E4394) & ~D_L39_003E4394;
-    D_L39_003E43A0[0] = aligned - D_L39_003E4388[0];
-    D_L39_003E43A4[0] = (aligned >> D_L39_003E4390[0]) - D_L39_003E4390[0];
-    D_L39_003E43B0[0] = (u32)directory_size >> 2;
-    if (D_L39_004646F4 == 0) {
-        D_L39_004646F4 = 1;
+    dnas_page_directory = (s32 *)dnas_heap_base;
+    directory_size = (u32)(0x5E800 >> dnas_page_shift[0]) / (dnas_page_size >> 2) + 1;
+    ((memset_004B7418)mp_memset)((void *)dnas_heap_base, 0, directory_size * dnas_page_size);
+    directory_size *= dnas_page_size;
+    dnas_heap_break[0] += directory_size;
+    aligned = (dnas_heap_break[0] + dnas_page_mask) & ~dnas_page_mask;
+    dnas_page_adjustment[0] = aligned - dnas_heap_break[0];
+    dnas_first_page_bias[0] = (aligned >> dnas_page_shift[0]) - dnas_page_shift[0];
+    dnas_page_slots[0] = (u32)directory_size >> 2;
+    if (dnas_heap_cache_size == 0) {
+        dnas_heap_cache_size = 1;
     }
-    D_L39_004646F4 <<= D_L39_003E4390[0];
-    D_L39_003E43E8 = func_L39_004B5F68(0x14);
-    ((memset_004B7418)func_0011D534)(&params, 0, 0x18);
+    dnas_heap_cache_size <<= dnas_page_shift[0];
+    dnas_spare_run = imalloc(0x14);
+    ((memset_004B7418)mp_memset)(&params, 0, 0x18);
     params.initial = 1;
     params.maximum = 1;
-    params.option = D_L39_00474AE0;
-    semaphore = func_00126260(&params);
-    D_L39_003E4398 = semaphore;
+    params.option = dnas_heap_semaphore_option;
+    semaphore = mp_create_sema(&params);
+    dnas_heap_lock = semaphore;
     if (semaphore < 0) {
         return -1;
     }
-    D_L39_004646F0++;
-    D_L39_003E43F0 = 0;
-    D_L39_003E43F4 = 0;
-    D_L39_003E43F8 = 0;
-    D_L39_003E4400 = 0;
-    D_L39_003E43FC = 0;
-    D_L39_003E4404 = 0;
-    D_L39_003E4408 = 0;
+    dnas_heap_users++;
+    dnas_malloc_calls = 0;
+    dnas_realloc_calls = 0;
+    dnas_free_calls = 0;
+    dnas_pages_in_use = 0;
+    dnas_heap_bytes = 0;
+    dnas_peak_page_bytes = 0;
+    dnas_peak_pages = 0;
     return 0;
 }
 /* localdecomp:end func_L39_004B7418 */
 
 /* localdecomp:start func_L39_004B76F8 */
-extern s32 D_L39_004646F0;
-extern s32 D_L39_003E4398;
-void func_00126270(s32);
+extern s32 dnas_heap_users;
+extern s32 dnas_heap_lock;
+void mp_delete_sema(s32);
 /* dnas_heap_shutdown: Drop one heap reference and delete the semaphore after the last user
  * leaves. */
-void func_L39_004B76F8(void) {
-    if (--D_L39_004646F0 == 0) {
-        func_00126270(D_L39_003E4398);
+void dnas_heap_shutdown(void) {
+    if (--dnas_heap_users == 0) {
+        mp_delete_sema(dnas_heap_lock);
     }
 }
 /* localdecomp:end func_L39_004B76F8 */
 
 /* localdecomp:start func_L39_004B7748 */
-extern s32 D_L39_003E4398;
-extern s32 D_L39_003E43F0;
-extern char *D_L39_003E43EC;
-extern s32 D_L39_003E439C;
-extern s32 D_L39_004646F0;
-extern s32 D_L39_003E43DC;
-extern s32 D_L39_003E43D8;
-extern s32 func_001262A0(s32);
-extern s32 func_00126280(s32);
-extern void func_L39_004B5958(char *);
-extern void func_L39_004B5950(char *);
-extern void *func_L39_004B5F68(u32);
+extern s32 dnas_heap_lock;
+extern s32 dnas_malloc_calls;
+extern char *dnas_allocator_label;
+extern s32 dnas_heap_depth;
+extern s32 dnas_heap_users;
+extern s32 dnas_free_on_zero;
+extern s32 dnas_heap_report_oom;
+extern s32 mp_wait_sema(s32);
+extern s32 mp_signal_sema(s32);
+extern void wrtwarning(char *);
+extern void wrterror(char *);
+extern void *imalloc(u32);
 
 /* _sce_dnas_malloc: Allocate size bytes under the DNAS heap lock. Return null for failure,
  * recursion or an inactive heap. */
-void *func_L39_004B7748(u32 size) {
+void *_sce_dnas_malloc(u32 size) {
     void *allocation;
     s32 old;
     char *name;
 
     DNAS_BEGIN(func_L39_004B7748, 0, func_L39_004BD350);
-    func_001262A0(D_L39_003E4398);
-    D_L39_003E43F0++;
+    mp_wait_sema(dnas_heap_lock);
+    dnas_malloc_calls++;
     name = DNAS_STRING(" in _sce_dnas_malloc():");
-    D_L39_003E43EC = name;
-    old = D_L39_003E439C;
-    if (++D_L39_003E439C != 1) {
-        func_L39_004B5958(DNAS_STRING("recursive call."));
-        D_L39_003E439C = old;
+    dnas_allocator_label = name;
+    old = dnas_heap_depth;
+    if (++dnas_heap_depth != 1) {
+        wrtwarning(DNAS_STRING("recursive call."));
+        dnas_heap_depth = old;
         goto fail;
     }
-    if (D_L39_004646F0 == 0) {
-        func_L39_004B5958(DNAS_STRING("call _sce_dnas_malloc_init() first."));
+    if (dnas_heap_users == 0) {
+        wrtwarning(DNAS_STRING("call _sce_dnas_malloc_init() first."));
         goto fail;
     }
     DNAS_END_ONCE(func_L39_004B7748, 0);
-    if (D_L39_003E43DC != 0 && size == 0) {
+    if (dnas_free_on_zero != 0 && size == 0) {
         allocation = 0;
     } else {
-        allocation = func_L39_004B5F68(size);
+        allocation = imalloc(size);
     }
-    D_L39_003E439C--;
-    do { func_00126280(D_L39_003E4398); } while (0);
-    if (allocation == 0 && (size != 0 || D_L39_003E43DC == 0) && D_L39_003E43D8 != 0) {
+    dnas_heap_depth--;
+    do { mp_signal_sema(dnas_heap_lock); } while (0);
+    if (allocation == 0 && (size != 0 || dnas_free_on_zero == 0) && dnas_heap_report_oom != 0) {
         DNAS_BEGIN(func_L39_004B7748, 1, func_L39_004BD350);
-        func_L39_004B5950(DNAS_STRING("out of memory."));
+        wrterror(DNAS_STRING("out of memory."));
         DNAS_END_ONCE(func_L39_004B7748, 1);
     }
     return allocation;
 fail:
-    do { func_00126280(D_L39_003E4398); } while (0);
+    do { mp_signal_sema(dnas_heap_lock); } while (0);
     return 0;
 }
 /* localdecomp:end func_L39_004B7748 */
 
 /* localdecomp:start func_L39_004B7A80 */
-extern s32 D_L39_003E4398;
-extern s32 D_L39_003E43F8;
-extern char *D_L39_003E43EC;
-extern s32 D_L39_003E439C;
-extern s32 func_001262A0(s32);
-extern s32 func_00126280(s32);
-extern void func_L39_004B5958(char *);
+extern s32 dnas_heap_lock;
+extern s32 dnas_free_calls;
+extern char *dnas_allocator_label;
+extern s32 dnas_heap_depth;
+extern s32 mp_wait_sema(s32);
+extern s32 mp_signal_sema(s32);
+extern void wrtwarning(char *);
 
 /* _sce_dnas_free: Release ptr under the heap lock after checking initialization and recursion. */
-void func_L39_004B7A80(FreeRun_004B59D8 *ptr) {
+void _sce_dnas_free(DnasHeapFreeRun *ptr) {
     s32 old;
     char *name;
 
     DNAS_BEGIN(func_L39_004B7A80, 0, func_L39_004BD350);
-    func_001262A0(D_L39_003E4398);
-    D_L39_003E43F8++;
+    mp_wait_sema(dnas_heap_lock);
+    dnas_free_calls++;
     name = DNAS_STRING(" in _sce_dnas_free():");
-    D_L39_003E43EC = name;
-    old = D_L39_003E439C;
-    if (++D_L39_003E439C != 1) {
-        func_L39_004B5958(DNAS_STRING("recursive call."));
-        D_L39_003E439C = old;
+    dnas_allocator_label = name;
+    old = dnas_heap_depth;
+    if (++dnas_heap_depth != 1) {
+        wrtwarning(DNAS_STRING("recursive call."));
+        dnas_heap_depth = old;
         goto out;
     }
-    func_L39_004B6808(ptr);
-    D_L39_003E439C--;
+    dnas_heap_release(ptr);
+    dnas_heap_depth--;
     DNAS_END_ONCE(func_L39_004B7A80, 0);
 out:
-    do { func_00126280(D_L39_003E4398); } while (0);
+    do { mp_signal_sema(dnas_heap_lock); } while (0);
 }
 /* localdecomp:end func_L39_004B7A80 */
 
 /* localdecomp:start func_L39_004B7C20 */
-extern s32 D_L39_003E43F4;
-extern void *func_L39_004B6108(void *, u32);
+extern s32 dnas_realloc_calls;
+extern void *irealloc(void *, u32);
 
 /* _sce_dnas_realloc: Resize ptr to size bytes under the heap lock. Return the resulting pointer
  * or null on failure or a configured zero-size free. */
-void *func_L39_004B7C20(void *ptr, u32 size) {
+void *_sce_dnas_realloc(void *ptr, u32 size) {
     void *allocation;
     s32 old;
     char *name;
 
     DNAS_BEGIN(func_L39_004B7C20, 0, func_L39_004BD350);
-    func_001262A0(D_L39_003E4398);
-    D_L39_003E43F4++;
+    mp_wait_sema(dnas_heap_lock);
+    dnas_realloc_calls++;
     name = DNAS_STRING(" in _sce_dnas_realloc():");
-    D_L39_003E43EC = name;
-    old = D_L39_003E439C;
-    if (++D_L39_003E439C != 1) {
-        func_L39_004B5958(DNAS_STRING("recursive call."));
-        D_L39_003E439C = old;
+    dnas_allocator_label = name;
+    old = dnas_heap_depth;
+    if (++dnas_heap_depth != 1) {
+        wrtwarning(DNAS_STRING("recursive call."));
+        dnas_heap_depth = old;
         goto fail;
     }
-    if (ptr != 0 && D_L39_004646F0 == 0) {
-        func_L39_004B5958(DNAS_STRING("malloc() has never been called."));
+    if (ptr != 0 && dnas_heap_users == 0) {
+        wrtwarning(DNAS_STRING("malloc() has never been called."));
         ptr = 0;
     }
-    if (D_L39_004646F0 == 0) {
-        func_L39_004B5958(DNAS_STRING("call _sce_dnas_malloc_init() first."));
+    if (dnas_heap_users == 0) {
+        wrtwarning(DNAS_STRING("call _sce_dnas_malloc_init() first."));
         goto fail;
     }
     DNAS_END_ONCE(func_L39_004B7C20, 0);
-    if (D_L39_003E43DC != 0 && size == 0) {
-        func_L39_004B6808(ptr);
+    if (dnas_free_on_zero != 0 && size == 0) {
+        dnas_heap_release(ptr);
         allocation = 0;
     } else if (ptr == 0) {
-        allocation = func_L39_004B5F68(size);
+        allocation = imalloc(size);
     } else {
-        allocation = func_L39_004B6108(ptr, size);
+        allocation = irealloc(ptr, size);
     }
-    D_L39_003E439C--;
-    do { func_00126280(D_L39_003E4398); } while (0);
-    if (allocation == 0 && (size != 0 || D_L39_003E43DC == 0) && D_L39_003E43D8 != 0) {
+    dnas_heap_depth--;
+    do { mp_signal_sema(dnas_heap_lock); } while (0);
+    if (allocation == 0 && (size != 0 || dnas_free_on_zero == 0) && dnas_heap_report_oom != 0) {
         DNAS_BEGIN(func_L39_004B7C20, 1, func_L39_004BD350);
-        func_L39_004B5950(DNAS_STRING("out of memory."));
+        wrterror(DNAS_STRING("out of memory."));
         DNAS_END_ONCE(func_L39_004B7C20, 1);
     }
     return allocation;
 fail:
-    do { func_00126280(D_L39_003E4398); } while (0);
+    do { mp_signal_sema(dnas_heap_lock); } while (0);
     return 0;
 }
 /* localdecomp:end func_L39_004B7C20 */
 
 /* localdecomp:start func_L39_004B7FF0 */
-extern u32 D_L39_003E438C;
+extern u32 dnas_page_size;
 
 /* dnas_alloc_aligned: Check the requested alignment against the page size. Allocate at least
  * that many bytes for size and return the address or zero. */
-s32 func_L39_004B7FF0(u32 alignment, u32 size) {
+s32 dnas_alloc_aligned(u32 alignment, u32 size) {
     u32 bit;
 
-    if (D_L39_003E438C < alignment) {
+    if (dnas_page_size < alignment) {
         return 0;
     }
-    for (bit = 2; bit < D_L39_003E438C; bit <<= 1) {
+    for (bit = 2; bit < dnas_page_size; bit <<= 1) {
         if (alignment & bit) {
             if (alignment & ~bit) {
                 return 0;
@@ -829,50 +833,50 @@ s32 func_L39_004B7FF0(u32 alignment, u32 size) {
             break;
         }
     }
-    return (s32)func_L39_004B7748(size < alignment ? alignment : size);
+    return (s32)_sce_dnas_malloc(size < alignment ? alignment : size);
 }
 /* localdecomp:end func_L39_004B7FF0 */
 
 /* localdecomp:start func_L39_004B80A0 */
-extern s32 D_L39_00464688;
-extern s32 D_L39_00464784_004B80A0;
-extern void func_00126290(s32);
+extern s32 dnas_timeout_signal;
+extern s32 dnas_alarm_id_004B80A0;
+extern void mp_interrupt_signal_sema(s32);
 
 /* dnas_timeout_alarm: Signal the timeout thread from the alarm callback and mark the timer idle.
  * Return zero. */
-s32 func_L39_004B80A0(void) {
-    func_00126290(D_L39_00464688);
-    D_L39_00464784_004B80A0 = -1;
+s32 dnas_timeout_alarm(void) {
+    mp_interrupt_signal_sema(dnas_timeout_signal);
+    dnas_alarm_id_004B80A0 = -1;
     return 0;
 }
 /* localdecomp:end func_L39_004B80A0 */
 
 /* localdecomp:start func_L39_004B80D8 */
-typedef struct DnasTimeoutState_004B80D8 {
+typedef struct DnasTimeoutState {
     u8 pad0[0x410];
     long timeout_ticks;
     u8 pad418[0x106F8 - 0x418];
     s32 timeout_disabled;
-} DnasTimeoutState_004B80D8;
-typedef struct DnasAlarm_004B80D8 {
+} DnasTimeoutState;
+typedef struct DnasAlarm {
     s32 id;
     s32 pad[3];
-} DnasAlarm_004B80D8;
-extern DnasTimeoutState_004B80D8 D_L39_00453FB0;
-extern DnasAlarm_004B80D8 D_L39_00464784;
+} DnasAlarm;
+extern DnasTimeoutState dnas_session;
+extern DnasAlarm dnas_alarm_id;
 extern s32 D_L39_004B80A0[];
-extern s32 func_0012E2B8(long, void *, s32);
+extern s32 alarm_schedule(long, void *, s32);
 
 /* dnas_arm_timeout: Schedule the connection timeout if enabled and idle. Return the alarm ID or
  * -1 when skipped. */
-s32 func_L39_004B80D8(void) {
-    DnasTimeoutState_004B80D8 *session = &D_L39_00453FB0;
-    DnasAlarm_004B80D8 *alarm;
+s32 dnas_arm_timeout(void) {
+    DnasTimeoutState *session = &dnas_session;
+    DnasAlarm *alarm;
 
     if (session->timeout_ticks != 0) {
-        alarm = &D_L39_00464784;
+        alarm = &dnas_alarm_id;
         if (alarm->id < 0 && session->timeout_disabled == 0) {
-            return alarm->id = func_0012E2B8(session->timeout_ticks, D_L39_004B80A0, 0);
+            return alarm->id = alarm_schedule(session->timeout_ticks, D_L39_004B80A0, 0);
         }
     }
     return -1;
@@ -880,87 +884,87 @@ s32 func_L39_004B80D8(void) {
 /* localdecomp:end func_L39_004B80D8 */
 
 /* localdecomp:start func_L39_004B8150 */
-extern s32 func_0012E4D8(s32);
+extern s32 alarm_cancel(s32);
 
 /* dnas_cancel_timeout: Cancel the active timeout and mark its ID unused. Callers ignore the
  * result. */
-s32 func_L39_004B8150(void) {
-    DnasAlarm_004B80D8 *alarm = &D_L39_00464784;
+s32 dnas_cancel_timeout(void) {
+    DnasAlarm *alarm = &dnas_alarm_id;
     s32 alarm_id = alarm->id;
     if (alarm_id >= 0) {
-        func_0012E4D8(alarm_id);
+        alarm_cancel(alarm_id);
         alarm->id = -1;
     }
 }
 /* localdecomp:end func_L39_004B8150 */
 
 /* localdecomp:start func_L39_004B8190 */
-extern s32 func_L39_004B8208(void);
-extern s32 func_L39_004B8A30();
-extern s32 func_L39_004B9078();
-extern void func_L39_004B92B8();
-extern s32 func_L39_004B9350();
-extern void func_L39_004B93F8();
-extern void func_L39_004B9570();
-extern void func_L39_004B96D0();
-extern void func_L39_004B9C78();
+extern s32 dnas_transport_init(void);
+extern s32 dnas_transport_connect();
+extern s32 dnas_transport_write();
+extern void dnas_transport_read();
+extern s32 dnas_transport_close();
+extern void dnas_transport_cleanup();
+extern void dnas_transport_interrupt();
+extern void dnas_set_endpoint();
+extern void dnas_set_ssl_enabled();
 
 /* dnas_init_transport_ops: Populate the nine transport callbacks in ops for the DNAS worker.
  * Return zero. */
-s32 func_L39_004B8190(void **ops) {
-    ops[0] = func_L39_004B8208;
-    ops[1] = func_L39_004B8A30;
-    ops[2] = func_L39_004B9078;
-    ops[3] = func_L39_004B92B8;
-    ops[4] = func_L39_004B9350;
-    ops[5] = func_L39_004B93F8;
-    ops[6] = func_L39_004B9570;
-    ops[7] = func_L39_004B96D0;
-    ops[8] = func_L39_004B9C78;
+s32 dnas_init_transport_ops(void **ops) {
+    ops[0] = dnas_transport_init;
+    ops[1] = dnas_transport_connect;
+    ops[2] = dnas_transport_write;
+    ops[3] = dnas_transport_read;
+    ops[4] = dnas_transport_close;
+    ops[5] = dnas_transport_cleanup;
+    ops[6] = dnas_transport_interrupt;
+    ops[7] = dnas_set_endpoint;
+    ops[8] = dnas_set_ssl_enabled;
     return 0;
 }
 /* localdecomp:end func_L39_004B8190 */
 
 /* localdecomp:start func_L39_004B8208 */
-typedef struct DnasTrustAnchor_004B8208 {
+typedef struct DnasTrustAnchor {
     /* 0x00 */ u8 *name;
     /* 0x04 */ s32 name_len;
     /* 0x08 */ u8 *key;
     /* 0x0C */ s32 key_len;
     /* 0x10 */ void *x509;
-} DnasTrustAnchor_004B8208;
+} DnasTrustAnchor;
 
-extern s32 func_L39_004B3100(s32, s32, void *);
-extern s32 func_00126150(void);
+extern s32 dnas_create_semaphore(s32, s32, void *);
+extern s32 mp_get_thread_id(void);
 extern s32 func_L39_00518860(s32);
-extern void func_L39_004BEE70(void *, void *, void *);
-extern void func_L39_004CB680(void);
-extern s32 func_L39_004C3278(void);
-extern void *func_L39_004BEFB8(void);
-extern void *func_L39_004C43D8(void *);
-extern s32 func_L39_004C3F68(void *, s32, s32, s32);
-extern void func_L39_004C47D0(void *, s32, s32);
-extern void func_L39_004C47C0(void *, void *, s32);
-extern s32 func_L39_004BAA78();
-extern void *func_L39_004BBEB8(void *, u8 **, s32);
-extern void *func_L39_004B7748(u32);
-extern void *func_L39_004B7C20(void *, u32);
-extern void func_L39_004B7A80(FreeRun_004B59D8 *);
-extern s32 D_L39_00464778;
-extern s32 D_L39_00464780;
-extern s32 D_L39_0046477C;
-extern s32 D_L39_00464788;
-extern void *D_L39_0046478C;
-extern void *D_L39_00442C40;
-extern void *D_L39_00442C44;
-extern void *D_L39_00442C48;
-extern u8 D_L39_00474B00[];
-extern DnasTrustAnchor_004B8208 D_L39_004646F8[];
+extern void CRYPTO_set_mem_functions(void *, void *, void *);
+extern void ssl_startup_stub(void);
+extern s32 ssl_library_init(void);
+extern void *SSLv23_client_method(void);
+extern void *ssl_ctx_new(void *);
+extern s32 SSL_CTX_ctrl(void *, s32, s32, s32);
+extern void ssl_ctx_set_verify(void *, s32, s32);
+extern void ssl_ctx_set_cert_verifier(void *, void *, s32);
+extern s32 dnas_verify_chain();
+extern void *ssl_dispatch_name_decode(void *, u8 **, s32);
+extern void *_sce_dnas_malloc(u32);
+extern void *_sce_dnas_realloc(void *, u32);
+extern void _sce_dnas_free(DnasHeapFreeRun *);
+extern s32 dnas_connected;
+extern s32 dnas_resolver_gate;
+extern s32 dnas_network_thread;
+extern s32 dnas_ssl_enabled;
+extern void *dnas_ssl_context;
+extern void *dnas_malloc_hook;
+extern void *dnas_realloc_hook;
+extern void *dnas_free_hook;
+extern u8 dnas_transport_semaphore_option[];
+extern DnasTrustAnchor dnas_trust_anchors[];
 
 /* dnas_transport_init: Create the resolver semaphore and save the worker thread ID. If SSL is
  * enabled, install the arena callbacks and decode six trusted names. Return zero or a negative
  * setup error. */
-s32 func_L39_004B8208(void) {
+s32 dnas_transport_init(void) {
     s32 ret;
     s32 semaphore;
     u32 i;
@@ -968,33 +972,33 @@ s32 func_L39_004B8208(void) {
     u8 *der;
 
     ret = -0x271;
-    D_L39_00464778 = 0;
-    semaphore = func_L39_004B3100(0, 1, D_L39_00474B00);
-    D_L39_00464780 = semaphore;
+    dnas_connected = 0;
+    semaphore = dnas_create_semaphore(0, 1, dnas_transport_semaphore_option);
+    dnas_resolver_gate = semaphore;
     if (semaphore < 0) {
         goto out;
     }
     /* The level 39 copy at 0x518860 is a shared stub that returns zero. */
-    ret = func_L39_00518860(func_00126150());
+    ret = func_L39_00518860(mp_get_thread_id());
     if (ret < 0) {
         ret = -0x271;
         goto out;
     }
-    if (D_L39_00464788 != 0) {
-        D_L39_00442C40 = func_L39_004B7748;
-        D_L39_00442C44 = func_L39_004B7C20;
-        D_L39_00442C48 = func_L39_004B7A80;
-        func_L39_004BEE70(func_L39_004B7748, func_L39_004B7C20, func_L39_004B7A80);
-        func_L39_004CB680();
-        func_L39_004C3278();
-        D_L39_0046478C = func_L39_004C43D8(func_L39_004BEFB8());
-        if (D_L39_0046478C == 0) {
+    if (dnas_ssl_enabled != 0) {
+        dnas_malloc_hook = _sce_dnas_malloc;
+        dnas_realloc_hook = _sce_dnas_realloc;
+        dnas_free_hook = _sce_dnas_free;
+        CRYPTO_set_mem_functions(_sce_dnas_malloc, _sce_dnas_realloc, _sce_dnas_free);
+        ssl_startup_stub();
+        ssl_library_init();
+        dnas_ssl_context = ssl_ctx_new(SSLv23_client_method());
+        if (dnas_ssl_context == 0) {
             ret = -0x262;
             goto out;
         }
-        func_L39_004C3F68(D_L39_0046478C, 0x20, 0xFFFF, 0);
-        func_L39_004C47D0(D_L39_0046478C, 5, 0);
-        func_L39_004C47C0(D_L39_0046478C, func_L39_004BAA78, 0);
+        SSL_CTX_ctrl(dnas_ssl_context, 0x20, 0xFFFF, 0);
+        ssl_ctx_set_verify(dnas_ssl_context, 5, 0);
+        ssl_ctx_set_cert_verifier(dnas_ssl_context, dnas_verify_chain, 0);
         DNAS_BEGIN(func_L39_004B8208, 0, func_L39_004BD350);
         DNAS_BYTES(der,
             0x30, 0x81, 0xA9, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13, 0x02, 0x4A, 0x50,
@@ -1009,7 +1013,7 @@ s32 func_L39_004B8208(void) {
             0x16, 0x1A, 0x73, 0x79, 0x73, 0x74, 0x65, 0x6D, 0x32, 0x40, 0x72, 0x64, 0x2E, 0x73, 0x63, 0x65,
             0x69, 0x2E, 0x73, 0x6F, 0x6E, 0x79, 0x2E, 0x63, 0x6F, 0x2E, 0x6A, 0x70
         );
-        D_L39_004646F8[0].name = der;
+        dnas_trust_anchors[0].name = der;
         DNAS_BYTES(der,
             0x30, 0x4C, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13, 0x02, 0x41, 0x55, 0x31,
             0x1A, 0x30, 0x18, 0x06, 0x03, 0x55, 0x04, 0x0A, 0x13, 0x11, 0x54, 0x45, 0x53, 0x54, 0x20, 0x4F,
@@ -1017,7 +1021,7 @@ s32 func_L39_004B8208(void) {
             0x03, 0x55, 0x04, 0x03, 0x13, 0x18, 0x52, 0x4F, 0x4F, 0x54, 0x20, 0x54, 0x45, 0x53, 0x54, 0x20,
             0x43, 0x45, 0x52, 0x54, 0x20, 0x28, 0x72, 0x6F, 0x6F, 0x74, 0x35, 0x31, 0x32, 0x29
         );
-        D_L39_004646F8[1].name = der;
+        dnas_trust_anchors[1].name = der;
         DNAS_BYTES(der,
             0x30, 0x5F, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13, 0x02, 0x55, 0x53, 0x31,
             0x17, 0x30, 0x15, 0x06, 0x03, 0x55, 0x04, 0x0A, 0x13, 0x0E, 0x56, 0x65, 0x72, 0x69, 0x53, 0x69,
@@ -1027,7 +1031,7 @@ s32 func_L39_004B8208(void) {
             0x69, 0x63, 0x61, 0x74, 0x69, 0x6F, 0x6E, 0x20, 0x41, 0x75, 0x74, 0x68, 0x6F, 0x72, 0x69, 0x74,
             0x79
         );
-        D_L39_004646F8[2].name = der;
+        dnas_trust_anchors[2].name = der;
         DNAS_BYTES(der,
             0x30, 0x5F, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13, 0x02, 0x55, 0x53, 0x31,
             0x17, 0x30, 0x15, 0x06, 0x03, 0x55, 0x04, 0x0A, 0x13, 0x0E, 0x56, 0x65, 0x72, 0x69, 0x53, 0x69,
@@ -1037,7 +1041,7 @@ s32 func_L39_004B8208(void) {
             0x69, 0x63, 0x61, 0x74, 0x69, 0x6F, 0x6E, 0x20, 0x41, 0x75, 0x74, 0x68, 0x6F, 0x72, 0x69, 0x74,
             0x79
         );
-        D_L39_004646F8[3].name = der;
+        dnas_trust_anchors[3].name = der;
         DNAS_BYTES(der,
             0x30, 0x5F, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13, 0x02, 0x55, 0x53, 0x31,
             0x17, 0x30, 0x15, 0x06, 0x03, 0x55, 0x04, 0x0A, 0x13, 0x0E, 0x56, 0x65, 0x72, 0x69, 0x53, 0x69,
@@ -1047,7 +1051,7 @@ s32 func_L39_004B8208(void) {
             0x69, 0x63, 0x61, 0x74, 0x69, 0x6F, 0x6E, 0x20, 0x41, 0x75, 0x74, 0x68, 0x6F, 0x72, 0x69, 0x74,
             0x79
         );
-        D_L39_004646F8[4].name = der;
+        dnas_trust_anchors[4].name = der;
         DNAS_BYTES(der,
             0x30, 0x5F, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13, 0x02, 0x55, 0x53, 0x31,
             0x20, 0x30, 0x1E, 0x06, 0x03, 0x55, 0x04, 0x0A, 0x13, 0x17, 0x52, 0x53, 0x41, 0x20, 0x44, 0x61,
@@ -1057,18 +1061,18 @@ s32 func_L39_004B8208(void) {
             0x69, 0x63, 0x61, 0x74, 0x69, 0x6F, 0x6E, 0x20, 0x41, 0x75, 0x74, 0x68, 0x6F, 0x72, 0x69, 0x74,
             0x79
         );
-        D_L39_004646F8[5].name = der;
+        dnas_trust_anchors[5].name = der;
         for (i = 0; i < 6; i++) {
-            cursor = D_L39_004646F8[i].name;
-            D_L39_004646F8[i].x509 = func_L39_004BBEB8(0, &cursor, D_L39_004646F8[i].name_len);
-            if (D_L39_004646F8[i].x509 == 0) {
+            cursor = dnas_trust_anchors[i].name;
+            dnas_trust_anchors[i].x509 = ssl_dispatch_name_decode(0, &cursor, dnas_trust_anchors[i].name_len);
+            if (dnas_trust_anchors[i].x509 == 0) {
                 ret = -0x262;
                 goto out;
             }
         }
         DNAS_END(func_L39_004B8208, 0, func_L39_004BD350);
     }
-    D_L39_0046477C = func_00126150();
+    dnas_network_thread = mp_get_thread_id();
 out:
     return ret;
 }
@@ -1081,7 +1085,7 @@ typedef struct {
     u16 sin_port;
     u8 sin_addr[4];
     u8 sin_zero[8];
-} DnasSocketAddress_004B87B0;
+} DnasSocketAddress;
 
 typedef struct {
     char *h_name;
@@ -1089,21 +1093,21 @@ typedef struct {
     s32 h_addrtype;
     u32 h_length;
     char **h_addr_list;
-} DnasHostEntry_004B87B0;
+} DnasHostEntry;
 
-extern s32 D_L39_00464774;
-extern s32 D_L39_00464780;
-extern void func_001262B0(s32);
-extern u16 func_L39_00518928(u16);
+extern s32 dnas_socket;
+extern s32 dnas_resolver_gate;
+extern void mp_poll_sema(s32);
+extern u16 byte_swap_u16_wrapper(u16);
 extern s32 func_L01_004127E8(char *, void *);
-extern DnasHostEntry_004B87B0 *func_L01_004127C0(char *);
-extern s32 *func_L01_004028B0(void);
-extern s32 func_L39_004B9640(s32);
+extern DnasHostEntry *func_L01_004127C0(char *);
+extern s32 *put_draw_buffer_large_thunk(void);
+extern s32 dnas_resolver_error(s32);
 extern s32 *func_L01_003E4008(void);
-extern s32 func_L39_004B95C0(s32);
+extern s32 dnas_socket_error(s32);
 extern s32 func_L01_00422FE0(s32, s32);
 extern s32 func_L01_00423000(s32, s32, s32);
-extern s32 func_L01_00412E30(s32, void *, s32);
+extern s32 font_textures_upload_thunk(s32, void *, s32);
 
 /* bzero_004B87B0: Zero n bytes starting at p. */
 static __inline__ void bzero_004B87B0(void *p, u32 n) {
@@ -1126,9 +1130,9 @@ static __inline__ void bcopy_004B87B0(void *src, void *dst, u32 n) {
 
 /* dnas_tcp_connect: Connect to host on port, trying resolved IPv4 addresses in order. Return
  * zero with a live socket or a negative DNAS error. */
-s32 func_L39_004B87B0(char *host, u16 port) {
-    DnasSocketAddress_004B87B0 address;
-    DnasHostEntry_004B87B0 *entry;
+s32 dnas_tcp_connect(char *host, u16 port) {
+    DnasSocketAddress address;
+    DnasHostEntry *entry;
     s32 numeric;
     s32 address_index;
     s32 ret;
@@ -1138,15 +1142,15 @@ s32 func_L39_004B87B0(char *host, u16 port) {
     stop = 0;
     bzero_004B87B0(&address, 16);
     address.sin_family = 2;
-    address.sin_port = func_L39_00518928(port);
+    address.sin_port = byte_swap_u16_wrapper(port);
     numeric = func_L01_004127E8(host, address.sin_addr);
     address_index = 0;
     if (!numeric) {
-        func_00126280(D_L39_00464780);
+        mp_signal_sema(dnas_resolver_gate);
         entry = func_L01_004127C0(host);
-        func_001262B0(D_L39_00464780);
+        mp_poll_sema(dnas_resolver_gate);
         if (entry == 0) {
-            ret = func_L39_004B9640(*func_L01_004028B0());
+            ret = dnas_resolver_error(*put_draw_buffer_large_thunk());
             goto out;
         }
         if (entry->h_length > 4) {
@@ -1157,33 +1161,33 @@ s32 func_L39_004B87B0(char *host, u16 port) {
         address_index = 0;
     }
     for (;;) {
-        D_L39_00464774 = -1;
-        D_L39_00464774 = func_L01_00423000(2, 1, 0);
-        if (D_L39_00464774 < 0) {
+        dnas_socket = -1;
+        dnas_socket = func_L01_00423000(2, 1, 0);
+        if (dnas_socket < 0) {
             goto fail;
         }
-        if (func_L01_00412E30(D_L39_00464774, &address, 16) == 0) {
+        if (font_textures_upload_thunk(dnas_socket, &address, 16) == 0) {
             break;
         }
-        if (func_L39_004B95C0(*func_L01_003E4008()) == -0x259 || numeric != 0 || entry->h_addr_list[++address_index] == 0) {
+        if (dnas_socket_error(*func_L01_003E4008()) == -0x259 || numeric != 0 || entry->h_addr_list[++address_index] == 0) {
             stop = 1;
             break;
         }
-        func_L01_00422FE0(D_L39_00464774, 0);
+        func_L01_00422FE0(dnas_socket, 0);
         bzero_004B87B0(&address, 16);
         address.sin_family = 2;
-        address.sin_port = func_L39_00518928(port);
+        address.sin_port = byte_swap_u16_wrapper(port);
         bcopy_004B87B0(entry->h_addr_list[address_index], address.sin_addr, 4);
     }
     if (stop <= 0) {
         return 0;
     }
 fail:
-    ret = func_L39_004B95C0(*func_L01_003E4008());
+    ret = dnas_socket_error(*func_L01_003E4008());
 out:
-    if (D_L39_00464774 >= 0) {
-        func_L01_00422FE0(D_L39_00464774, 0);
-        D_L39_00464774 = -1;
+    if (dnas_socket >= 0) {
+        func_L01_00422FE0(dnas_socket, 0);
+        dnas_socket = -1;
     }
     return ret;
 }
@@ -1191,63 +1195,63 @@ out:
 
 /* localdecomp:start func_L39_004B8A30 */
 /* Connects to the DNAS server: through the proxy (a CONNECT request built inside DNAS block 0) or
- * straight to the host, then the SSL handshake loop. The connection record D_L39_00453FB0 is read
- * through this view (func_L39_004B80D8 declares the same global as S_004B80D8). The switch lists
+ * straight to the host, then the SSL handshake loop. The connection record `dnas_session` is read
+ * through this view (`dnas_arm_timeout` declares the same global as S_004B80D8). The switch lists
  * SSL_get_error's codes 0-7, which gives retail's jump table. */
 typedef struct {
     u8 pad0[0x204];
     char host[0x200];
     s32 proxy;
     u16 port;
-} DnasTransportConnectView_004B8A30;
+} DnasTransportConnectView;
 
 /* the first library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
-extern void func_L39_004BD350(s32, s32, s32, u32);
-extern void func_00120D28(void *, void *, s32);
-extern void func_001209C0(void *, void *, s32);
-extern s32 func_00128BA8(char *, s32, char *, ...);
-extern s32 func_00120884(char *);
-extern long func_L01_0047C518(s32, u8 *, s32, s32);
-extern s32 func_L39_004B9720(s32);
-extern s32 func_L39_004C3F68(void *, s32, s32, s32);
-extern void *func_L39_004C37E0(void *);
-extern void func_L39_004C4EC0(void *, void *);
-extern void func_L39_004C4EC8(void *, void *, s32);
-extern void func_L39_004C4BD0(void *);
-extern void *func_L39_004BB4C0(s32, s32);
-extern void func_L39_004BB490(void *, void *);
-extern void func_L39_004C3BB8(void *, void *, void *);
-extern s32 func_L39_004C4B30(void *);
-extern s32 func_L39_004C4998(void *, s32);
+extern void dnas_block_driver(s32, s32, s32, u32);
+extern void mp_strncpy(void *, void *, s32);
+extern void mp_strncat(void *, void *, s32);
+extern s32 debug_snprintf(char *, s32, char *, ...);
+extern s32 mp_strlen(char *);
+extern long hud_gauges_stop(s32, u8 *, s32, s32);
+extern s32 dnas_read_proxy_response(s32);
+extern s32 SSL_CTX_ctrl(void *, s32, s32, s32);
+extern void *ssl_connection_new(void *);
+extern void ssl_set_info_callback(void *, void *);
+extern void ssl_set_message_callback(void *, void *, s32);
+extern void ssl_set_connect_state(void *);
+extern void *bio_wrap_socket(s32, s32);
+extern void bio_install_callback(void *, void *);
+extern void SSL_set_bio(void *, void *, void *);
+extern s32 ssl_do_handshake(void *);
+extern s32 SSL_get_error(void *, s32);
 extern s32 *func_L01_003E4008(void);
-extern s32 func_L39_004B95C0(s32);
-extern s32 func_L39_004B9350(void);
-extern s32 func_L39_004D0C78(void);
-extern void func_L39_004B9C88(void *);
-extern s32 func_L39_004BA208();
-extern long func_L39_004BB1E8(void *, s32, u8 *, s32, long, long);
-extern s32 D_L39_00464778;
-extern s32 D_L39_00464774;
-extern s32 D_L39_00464788;
-extern void *D_L39_0046478C;
-extern void *D_L39_00464790;
-extern char D_L39_00442C50[];
-extern u16 D_L39_00442E50;
-extern char D_L39_00442E58[];
-extern char D_L39_00474B18[];
+extern s32 dnas_socket_error(s32);
+extern s32 dnas_transport_close(void);
+extern s32 dnas_random(void);
+extern void dnas_trace_handshake(void *);
+extern s32 dnas_trace_alert();
+extern long dnas_capture_bio(void *, s32, u8 *, s32, long, long);
+extern s32 dnas_connected;
+extern s32 dnas_socket;
+extern s32 dnas_ssl_enabled;
+extern void *dnas_ssl_context;
+extern void *dnas_ssl_connection;
+extern char dnas_remote_host[];
+extern u16 dnas_remote_port;
+extern char dnas_connect_request[];
+extern char dnas_proxy_request_format[];
 
 /* wipe_004B8A30: Overwrite the temporary buffer with pseudorandom bytes. */
 static __inline__ void wipe_004B8A30(u8 *buf, u32 n) {
     u32 i;
 
     for (i = 0; i < n; i++) {
-        buf[i] = (u32)(((f32)func_L39_004D0C78() / 2147483520.0f) * 256.0f);
+        buf[i] = (u32)(((f32)dnas_random() / 2147483520.0f) * 256.0f);
     }
 }
 
 /* dnas_transport_connect: Connect to the configured server, tunnelling through the proxy if
  * enabled. Complete the optional SSL handshake. Return zero or a negative error. */
-s32 func_L39_004B8A30(void) {
+s32 dnas_transport_connect(void) {
     char method[9];
     char suffix[0x12];
     char *text;
@@ -1259,37 +1263,37 @@ s32 func_L39_004B8A30(void) {
     char *request;
 
     done = 0;
-    if (D_L39_00464778 != 0) {
+    if (dnas_connected != 0) {
         return -1;
     }
-    alarm_id = func_L39_004B80D8();
-    if (((DnasTransportConnectView_004B8A30 *)&D_L39_00453FB0)->proxy != 0) {
-        ret = func_L39_004B87B0(((DnasTransportConnectView_004B8A30 *)&D_L39_00453FB0)->host, ((DnasTransportConnectView_004B8A30 *)&D_L39_00453FB0)->port);
+    alarm_id = dnas_arm_timeout();
+    if (((DnasTransportConnectView *)&dnas_session)->proxy != 0) {
+        ret = dnas_tcp_connect(((DnasTransportConnectView *)&dnas_session)->host, ((DnasTransportConnectView *)&dnas_session)->port);
         if (ret < 0) {
             if (alarm_id >= 0) {
-                func_L39_004B8150();
+                dnas_cancel_timeout();
             }
             return ret;
         }
         DNAS_BEGIN(func_L39_004B8A30, 0, func_L39_004BD350);
         text = DNAS_STRING("CONNECT ");
-        func_00120D28(method, text, 9);
+        mp_strncpy(method, text, 9);
         text = DNAS_STRING(":443 HTTP/1.0");
-        func_00120D28(suffix, text, 0x12);
+        mp_strncpy(suffix, text, 0x12);
         text = DNAS_STRING("\r\n");
-        func_001209C0(suffix, text, 0x12);
-        func_001209C0(suffix, text, 0x12);
+        mp_strncat(suffix, text, 0x12);
+        mp_strncat(suffix, text, 0x12);
         DNAS_END(func_L39_004B8A30, 0, func_L39_004BD350);
-        func_00128BA8(D_L39_00442E58, 0x21A, D_L39_00474B18, method, D_L39_00442C50, suffix);
+        debug_snprintf(dnas_connect_request, 0x21A, dnas_proxy_request_format, method, dnas_remote_host, suffix);
         wipe_004B8A30(method, sizeof(method));
         wipe_004B8A30(suffix, sizeof(suffix));
-        request = D_L39_00442E58;
-        if (func_L01_0047C518(D_L39_00464774, (u8 *)request, func_00120884(request), 0) < 0) {
+        request = dnas_connect_request;
+        if (hud_gauges_stop(dnas_socket, (u8 *)request, mp_strlen(request), 0) < 0) {
             wipe_004B8A30(request, 0x21A);
             goto err;
         }
         wipe_004B8A30(request, 0x21A);
-        http_status = func_L39_004B9720(D_L39_00464774);
+        http_status = dnas_read_proxy_response(dnas_socket);
         /* The proxy must acknowledge CONNECT before SSL starts. */
         if (http_status != 200) {
             if (http_status > 0) {
@@ -1300,34 +1304,34 @@ s32 func_L39_004B8A30(void) {
             goto fail;
         }
     } else {
-        text = D_L39_00442C50;
-        ret = func_L39_004B87B0(text, D_L39_00442E50);
+        text = dnas_remote_host;
+        ret = dnas_tcp_connect(text, dnas_remote_port);
         if (ret < 0) {
             if (alarm_id >= 0) {
-                func_L39_004B8150();
+                dnas_cancel_timeout();
             }
             return ret;
         }
     }
-    D_L39_00464778 = 1;
-    if (D_L39_00464788 != 0) {
+    dnas_connected = 1;
+    if (dnas_ssl_enabled != 0) {
         ret = -0x262;
-        func_L39_004C3F68(D_L39_0046478C, 0x20, 0x40000, 0);
-        D_L39_00464790 = func_L39_004C37E0(D_L39_0046478C);
-        if (D_L39_00464790 == 0) {
+        SSL_CTX_ctrl(dnas_ssl_context, 0x20, 0x40000, 0);
+        dnas_ssl_connection = ssl_connection_new(dnas_ssl_context);
+        if (dnas_ssl_connection == 0) {
             goto fail;
         }
-        func_L39_004C4EC0(D_L39_00464790, func_L39_004B9C88);
-        func_L39_004C4EC8(D_L39_00464790, func_L39_004BA208, 0);
-        func_L39_004C4BD0(D_L39_00464790);
-        bio = func_L39_004BB4C0(D_L39_00464774, 0);
+        ssl_set_info_callback(dnas_ssl_connection, dnas_trace_handshake);
+        ssl_set_message_callback(dnas_ssl_connection, dnas_trace_alert, 0);
+        ssl_set_connect_state(dnas_ssl_connection);
+        bio = bio_wrap_socket(dnas_socket, 0);
         if (bio == 0) {
             goto fail;
         }
-        func_L39_004BB490(bio, func_L39_004BB1E8);
-        func_L39_004C3BB8(D_L39_00464790, bio, bio);
+        bio_install_callback(bio, dnas_capture_bio);
+        SSL_set_bio(dnas_ssl_connection, bio, bio);
         do {
-            switch (func_L39_004C4998(D_L39_00464790, func_L39_004C4B30(D_L39_00464790))) {
+            switch (SSL_get_error(dnas_ssl_connection, ssl_do_handshake(dnas_ssl_connection))) {
             case 0:
                 done = 1;
                 break;
@@ -1349,53 +1353,53 @@ s32 func_L39_004B8A30(void) {
         } while (!done);
     }
     if (alarm_id >= 0) {
-        func_L39_004B8150();
+        dnas_cancel_timeout();
     }
     return 0;
 err:
-    ret = func_L39_004B95C0(*func_L01_003E4008());
+    ret = dnas_socket_error(*func_L01_003E4008());
 fail:
     if (alarm_id > 0) {
-        func_L39_004B8150();
+        dnas_cancel_timeout();
     }
-    func_L39_004B9350();
+    dnas_transport_close();
     return ret;
 }
 /* localdecomp:end func_L39_004B8A30 */
 
 /* localdecomp:start func_L39_004B9078 */
-extern s32 func_L39_004B80D8(void);
-extern s32 func_L39_004B8150(void);
-extern s32 func_L39_004C3D60(void *, u8 *, s32);
-extern long func_L01_0047C518(s32, u8 *, s32, s32);
-extern s32 D_L39_00464788;
-extern void *D_L39_00464790;
+extern s32 dnas_arm_timeout(void);
+extern s32 dnas_cancel_timeout(void);
+extern s32 SSL_write(void *, u8 *, s32);
+extern long hud_gauges_stop(s32, u8 *, s32, s32);
+extern s32 dnas_ssl_enabled;
+extern void *dnas_ssl_connection;
 
 /* write len bytes of buf to the connection (SSL_write on a secure one, send otherwise) */
 /* dnas_transport_write: Send len bytes from buf through SSL or the raw socket. Return the write
  * count or a negative DNAS error. */
-s32 func_L39_004B9078(u8 *buf, s32 len) {
+s32 dnas_transport_write(u8 *buf, s32 len) {
     s32 alarm_id;
     s32 written;
 
-    alarm_id = func_L39_004B80D8();
-    if (D_L39_00464788 != 0) {
-        written = func_L39_004C3D60(D_L39_00464790, buf, len);
+    alarm_id = dnas_arm_timeout();
+    if (dnas_ssl_enabled != 0) {
+        written = SSL_write(dnas_ssl_connection, buf, len);
         if (written < 0) {
             if (*func_L01_003E4008() == 0x71) {
-                written = func_L39_004B95C0(*func_L01_003E4008());
+                written = dnas_socket_error(*func_L01_003E4008());
             } else {
                 written = -0x262;
             }
         }
     } else {
-        written = func_L01_0047C518(D_L39_00464774, buf, len, 0);
+        written = hud_gauges_stop(dnas_socket, buf, len, 0);
         if (written < 0) {
-            written = func_L39_004B95C0(*func_L01_003E4008());
+            written = dnas_socket_error(*func_L01_003E4008());
         }
     }
     if (alarm_id >= 0) {
-        func_L39_004B8150();
+        dnas_cancel_timeout();
     }
     return written;
 }

@@ -47,6 +47,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import srcnames
 import symbols  # noqa: E402
 from twin_mask import check_mask, key_of, masked, strip_padding, words_of  # noqa: E402
 
@@ -238,6 +239,13 @@ def read_text(path):
         return f.read()
 
 
+def source_text(repo, path):
+    raw = read_text(path)
+    if os.path.abspath(repo) == os.path.abspath(ROOT):
+        return srcnames.canon(raw, keep_lines=True)
+    return raw
+
+
 def scan_files(repo, exclude_dirs=()):
     """Yields (path relative to repo, defs, asm_names) for every .c/.cpp/.cc file under repo/src,
     leaving out the directories exclude_dirs (relative to src/)."""
@@ -251,7 +259,7 @@ def scan_files(repo, exclude_dirs=()):
         for f in sorted(fn):
             if f.endswith((".c", ".cpp", ".cc")):
                 p = os.path.join(dp, f)
-                defs, asm = scan_c(read_text(p))
+                defs, asm = scan_c(source_text(repo, p))
                 yield os.path.relpath(p, repo).replace("\\", "/"), defs, asm
 
 
@@ -274,7 +282,7 @@ def locate(repo, src, name):
     key = (repo, src)
     if key not in _located:
         p = os.path.join(repo, src)
-        _located[key] = scan_c(read_text(p))[0] if os.path.isfile(p) else []
+        _located[key] = scan_c(source_text(repo, p))[0] if os.path.isfile(p) else []
     ds = _located[key]
     stem = os.path.splitext(os.path.basename(src))[0]
     for want in (name, stem):

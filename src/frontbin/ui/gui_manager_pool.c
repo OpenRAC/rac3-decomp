@@ -1,52 +1,54 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/ui/gui_manager_pool.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 func_003E6FE8();
-extern s32 func_003E6FA0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern s32 func_003E6CD8();
-extern s32 func_003E6D10();
-extern s32 func_003E6E10();
-extern s32 func_003E6F18();
-extern void func_003E6FF8(void *p);
-extern s32 func_003E6DE8();
-extern s32 func_003E6CC0();
-extern void func_003E6FF8(void *);
-extern s32 func_003E6FA0(s32 *, s32, s32, s32, s32, s32);
-extern s32 func_003E7118();
-extern void func_003E7108();
-extern s32 func_003E6EA0();
-extern void func_003E7040();
-extern void func_003E7018();
-extern void func_003E6FF0();
-extern void func_003E7068();
-extern void func_003E7090();
-extern void func_003E70B8();
-extern s32 *func_003E6E80();
+extern s32 gui_screen_state();
+extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
+extern s32 gui_manager_add_page();
+extern s32 gui_manager_init_pool();
+extern s32 gui_manager_select_page();
+extern s32 gui_sweep_step();
+extern void gui_screen_stop(void *p);
+extern s32 gui_manager_current_page();
+extern s32 gui_manager_pool();
+extern void gui_screen_stop(void *);
+extern s32 gui_screen_init(s32 *, s32, s32, s32, s32, s32);
+extern s32 gui_object_release();
+extern void gui_object_add_ref();
+extern s32 gui_sweep_all();
+extern void gui_screen_run_stop();
+extern void gui_screen_run_start();
+extern void gui_screen_set_state();
+extern void gui_screen_run_update();
+extern void gui_screen_run_pre_draw();
+extern void gui_screen_run_post_draw();
+extern s32 *gui_sweep_init();
 /* --- end of declarations from other files --- */
 
 /* declarations of 3E66A0.c's earlier functions */
-extern s32 func_003E6920(s32 idx);
+extern s32 gui_pool_get(s32 idx);
 
 LINKER_REMNANT("asm/remnants", func_003E6CB0);
 
 /* localdecomp:start func_003E6CC0 */
-typedef struct { u8 pad[0x18]; s32 arr[1]; } S_3E1770;
+typedef struct { u8 pad[0x18]; s32 arr[1]; } GuiManagerData;
  
 /* Returns memory pool i of the GUI manager. */
-s32 func_003E6CC0(void *manager, s32 index) {
-    return (*(S_3E1770 **)((u8 *)manager + 0x4))->arr[index];
+s32 gui_manager_pool(void *manager, s32 index) {
+    return (*(GuiManagerData **)((u8 *)manager + 0x4))->arr[index];
 }
 /* localdecomp:end func_003E6CC0 */
 
 /* localdecomp:start func_003E6CD8 */
 /* Stores page v as GUI manager page i (below 8) if that entry is empty. Returns 1 when stored. */
-s32 func_003E6CD8(void *manager, u32 index, s32 page) {
+s32 gui_manager_add_page(void *manager, u32 index, s32 page) {
     if (index < 8) {
         s32 *q = *(s32 **)((u8 *)manager + 0x4) + index;
         if (*q == 0) {
@@ -59,19 +61,19 @@ s32 func_003E6CD8(void *manager, u32 index, s32 page) {
 /* localdecomp:end func_003E6CD8 */
 
 /* localdecomp:start func_003E6D10 */
-extern s32 func_003E6920(s32);
+extern s32 gui_pool_get(s32);
 /* Sets up GUI memory pool arg1 over the buffer arg3 of arg2 bytes (at most 0x31FFF) with blocks
    of arg4 bytes (below 0x190). Returns 1, or 0 if the pool already exists or a limit is
    exceeded. */
-s32 func_003E6D10(void *manager, s32 index, s32 bytes, s32 buffer, s32 block_size) {
+s32 gui_manager_init_pool(void *manager, s32 index, s32 bytes, s32 buffer, s32 block_size) {
     s32 offset;
 
     if ((buffer != 0) && (block_size < 0x190)) {
         if (bytes <= 0x31FFF) {
             offset = index * 4;
             if ((*(s32 *)((u8 *)((*(s32 *)((u8 *)manager + 4)) + offset) + 0x18)) == 0) {
-                (*(s32 *)((u8 *)((*(s32 *)((u8 *)manager + 4)) + offset) + 0x18)) = func_003E6920(index);
-                func_003F21E8(func_003E6920(index), block_size, buffer, bytes);
+                (*(s32 *)((u8 *)((*(s32 *)((u8 *)manager + 4)) + offset) + 0x18)) = gui_pool_get(index);
+                block_pool_init(gui_pool_get(index), block_size, buffer, bytes);
                 return 1;
             }
             goto block_5;
@@ -98,7 +100,7 @@ typedef struct
   SubStruct *sub;
 } MainStruct;
 /* Returns the GUI manager's current page, or 0 when the manager has no data yet. */
-s32 func_003E6DE8(MainStruct *manager)
+s32 gui_manager_current_page(MainStruct *manager)
 {
   SubStruct *data = manager->sub;
   int *new_var;
@@ -114,11 +116,11 @@ s32 func_003E6DE8(MainStruct *manager)
 /* localdecomp:end func_003E6DE8 */
 
 /* localdecomp:start func_003E6E10 */
-extern s32 func_003F23A8(s32 *);
+extern s32 word_slot_is_set(s32 *);
 /* Makes page a1 current if it exists and the manager's first word is zero. Returns 1 on success. */
-s32 func_003E6E10(s32 *manager, s32 index) {
+s32 gui_manager_select_page(s32 *manager, s32 index) {
     u8 *data;
-    if (func_003F23A8(manager) != 0) {
+    if (word_slot_is_set(manager) != 0) {
         return 0;
     }
     data = (u8 *)manager[1];
@@ -135,7 +137,7 @@ LINKER_REMNANT("asm/remnants", func_003E6E78);
 /* localdecomp:start func_003E6E80 */
 /* Constructs a sweep over the indices up to b that wraps to a, calling d(c, index); the cursor
    starts at 0. Returns p. */
-s32 *func_003E6E80(s32 *sweep, s32 first, s32 last, s32 context, s32 callback) {
+s32 *gui_sweep_init(s32 *sweep, s32 first, s32 last, s32 context, s32 callback) {
     sweep[2] = first;
     sweep[1] = last;
     sweep[4] = callback;
@@ -149,7 +151,7 @@ s32 *func_003E6E80(s32 *sweep, s32 first, s32 last, s32 context, s32 callback) {
 typedef struct { s32 x0; u32 x4; u32 x8; s32 xC; s32 (*x10)(s32, u32); } S_3E1950;
 /* Calls the sweep's callback for every index from its first to its last; returns 1 if any call
    returned nonzero. */
-s32 func_003E6EA0(S_3E1950 *sweep) {
+s32 gui_sweep_all(S_3E1950 *sweep) {
     u32 i;
     s32 any = 0;
     for (i = sweep->x8; i <= sweep->x4; i++) {
@@ -160,10 +162,10 @@ s32 func_003E6EA0(S_3E1950 *sweep) {
 /* localdecomp:end func_003E6EA0 */
 
 /* localdecomp:start func_003E6F18 */
-typedef struct { u32 i, max, wrap; s32 c; s32 (*fn)(s32, u32); } S_E19C8;
+typedef struct { u32 i, max, wrap; s32 c; s32 (*fn)(s32, u32); } GuiSweep;
 /* Calls the sweep's callback for the next n indices, advancing the cursor and wrapping past the
    last; returns 1 if any call returned nonzero. */
-s32 func_003E6F18(S_E19C8 *sweep, s32 count) {
+s32 gui_sweep_step(GuiSweep *sweep, s32 count) {
     s32 any = 0;
     u32 x, v;
     while (count > 0) {
@@ -179,53 +181,53 @@ s32 func_003E6F18(S_E19C8 *sweep, s32 count) {
 /* localdecomp:end func_003E6F18 */
 
 /* localdecomp:start func_003E6FA0 */
-extern void func_003E6FE0(void *);
+extern void gui_screen_reset_state(void *);
 /* Constructs a GUI screen record with five callbacks (start, stop, update, pre-draw, post-draw)
    and state 0. Returns the record. */
-s32 func_003E6FA0(s32 *screen, s32 on_start, s32 on_stop, s32 on_update, s32 on_pre_draw, s32 on_post_draw) {
+s32 gui_screen_init(s32 *screen, s32 on_start, s32 on_stop, s32 on_update, s32 on_pre_draw, s32 on_post_draw) {
     screen[1] = on_start;
     screen[2] = on_stop;
     screen[3] = on_update;
     screen[4] = on_pre_draw;
     screen[5] = on_post_draw;
-    func_003E6FE0(screen);
+    gui_screen_reset_state(screen);
     return (s32)screen;
 }
 /* localdecomp:end func_003E6FA0 */
 
 /* localdecomp:start func_003E6FE0 */
 /* Sets a screen's state to 0 (not running). */
-void func_003E6FE0(void *screen) {
+void gui_screen_reset_state(void *screen) {
     *(s32 *)screen = 0;
 }
 /* localdecomp:end func_003E6FE0 */
 
 /* localdecomp:start func_003E6FE8 */
 /* Returns a screen's state: 0 stopped, 1 running. */
-s32 func_003E6FE8(void *screen) {
+s32 gui_screen_state(void *screen) {
     return *(s32 *)((u8 *)screen + 0x0);
 }
 /* localdecomp:end func_003E6FE8 */
 
 /* localdecomp:start func_003E6FF0 */
 /* Sets a screen's state. */
-void func_003E6FF0(void *screen, s32 state) {
+void gui_screen_set_state(void *screen, s32 state) {
     *(s32 *)((u8 *)screen + 0x0) = state;
 }
 /* localdecomp:end func_003E6FF0 */
 
 /* localdecomp:start func_003E6FF8 */
-extern void func_003E6FF0(void *, s32);
+extern void gui_screen_set_state(void *, s32);
  
 /* Stops a screen (state 0); the page calls its stop callback on the next update. */
-void func_003E6FF8(void *screen) {
-    func_003E6FF0(screen, 0);
+void gui_screen_stop(void *screen) {
+    gui_screen_set_state(screen, 0);
 }
 /* localdecomp:end func_003E6FF8 */
 
 /* localdecomp:start func_003E7018 */
 /* Calls the screen's start callback if it has one. */
-void func_003E7018(void *screen) {
+void gui_screen_run_start(void *screen) {
     void (*callback)() = *(void (**)())((u8 *)screen + 0x4);
     if (callback != 0) {
         callback();
@@ -235,7 +237,7 @@ void func_003E7018(void *screen) {
 
 /* localdecomp:start func_003E7040 */
 /* Calls the screen's stop callback if it has one. */
-void func_003E7040(void *screen) {
+void gui_screen_run_stop(void *screen) {
     void (*callback)() = *(void (**)())((u8 *)screen + 0x8);
     if (callback != 0) {
         callback();
@@ -245,7 +247,7 @@ void func_003E7040(void *screen) {
 
 /* localdecomp:start func_003E7068 */
 /* Calls the screen's update callback if it has one. */
-void func_003E7068(void *screen) {
+void gui_screen_run_update(void *screen) {
     void (*callback)() = *(void (**)())((u8 *)screen + 0xC);
     if (callback != 0) {
         callback();
@@ -255,7 +257,7 @@ void func_003E7068(void *screen) {
 
 /* localdecomp:start func_003E7090 */
 /* Calls the screen's pre-draw callback if it has one. */
-void func_003E7090(void *screen) {
+void gui_screen_run_pre_draw(void *screen) {
     void (*callback)() = *(void (**)())((u8 *)screen + 0x10);
     if (callback != 0) {
         callback();
@@ -265,7 +267,7 @@ void func_003E7090(void *screen) {
 
 /* localdecomp:start func_003E70B8 */
 /* Calls the screen's post-draw callback if it has one. */
-void func_003E70B8(void *screen) {
+void gui_screen_run_post_draw(void *screen) {
     void (*callback)() = *(void (**)())((u8 *)screen + 0x14);
     if (callback != 0) {
         callback();
@@ -281,23 +283,23 @@ typedef struct {
     void* field_8;      /* Offset 0x08 - Targeted by sw $v0, 8($a0) */
 } TargetStruct;
 
-extern char D_001D9670[];
+extern char gui_object_vtable[];
 /* localdecomp:start func_003E70E8 */
-extern char D_001D9670[];
+extern char gui_object_vtable[];
 /* Base constructor of GUI objects: reference count 0 and the base vtable at +8. Returns p. */
-void **func_003E70E8(void **object) { object[0] = 0; object[2] = D_001D9670; return object; }
+void **gui_object_construct(void **object) { object[0] = 0; object[2] = gui_object_vtable; return object; }
 /* localdecomp:end func_003E70E8 */
 
 /* localdecomp:start func_003E7100 */
 /* Returns 1 when arg1 is 0; probably the base class's type test. */
-s32 func_003E7100(s32 arg0, s32 type) {
+s32 gui_object_is_kind(s32 arg0, s32 type) {
     return type == 0;
 }
 /* localdecomp:end func_003E7100 */
 
 /* localdecomp:start func_003E7108 */
 /* Adds a reference to a GUI object. */
-void func_003E7108(s32 *ref_count) {
+void gui_object_add_ref(s32 *ref_count) {
     *ref_count += 1;
 }
 /* localdecomp:end func_003E7108 */
@@ -310,7 +312,7 @@ typedef struct {
 
 /* Drops a reference to a GUI object, not going below 0, and returns the count left. */
 // Signature must take the context pointer ($a0) and return an s32 ($v0)
-s32 func_003E7118(CounterContext* object) {
+s32 gui_object_release(CounterContext* object) {
     // 0: lw $v0, 0($a0)
     s32 count = object->counter;
 
@@ -327,20 +329,20 @@ s32 func_003E7118(CounterContext* object) {
 /* localdecomp:end func_003E7118 */
 
 /* localdecomp:start func_003E7130 */
-extern u8 D_001D9670_g;
-extern s32 func_003F2380();
+extern u8 gui_object_vtable_g;
+extern s32 operator_delete();
 /* Destructor of the GUI object base class: restores the base vtable and frees the object when
    bit 0 of f is set. */
-void func_003E7130(u8 *object, s32 flags) {
-    *(u8 **)(object + 8) = &D_001D9670_g;
-    if (flags & 1) func_003F2380(object);
+void gui_object_destroy(u8 *object, s32 flags) {
+    *(u8 **)(object + 8) = &gui_object_vtable_g;
+    if (flags & 1) operator_delete(object);
 }
 /* localdecomp:end func_003E7130 */
 
 /* localdecomp:start func_003E7160 */
-extern void func_003A9440(s32, unsigned long);
+extern void packet_set_gs_register(s32, unsigned long);
 /* Sets the GS TEST_1 register (0x47) to 0x33001. */
-void func_003E7160(void) {
-    func_003A9440(0x47, 0x33001);
+void gui_set_gs_test(void) {
+    packet_set_gs_register(0x47, 0x33001);
 }
 /* localdecomp:end func_003E7160 */

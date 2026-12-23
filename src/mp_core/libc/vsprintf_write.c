@@ -14,8 +14,8 @@ typedef struct {
     void *cookie;
     void *read;
     s32 (*write)(void *, u8 *, s32);
-} OutputStream_118E78;
-extern s32 stdio_prepare_write(OutputStream_118E78 *);
+} StdioWriteFile;
+extern s32 stdio_prepare_write(StdioWriteFile *);
 extern void stdio_make_buffer(void *);
 /* --- end of declarations from other files --- */
 
@@ -35,14 +35,14 @@ typedef struct {
     s32 size;
     u8 pad18[0x54 - 0x18];
     void *context;
-} StringStream_11E800;
+} StdioStringFile;
 
 /* vsprintf: Format arguments into destination with no practical size limit. Terminate the
  * string and return the count or a negative error. */
 s32 func_00125C58(u8 *destination, s32 format, s32 arguments)
 {
     extern s32 func_00123540_00125C58();
-    StringStream_11E800 stream;
+    StdioStringFile stream;
     s32 count;
 
     stream.flags = 0x208;
@@ -77,15 +77,15 @@ long write_r(void *context, s32 descriptor, void *buffer, s32 bytes)
 
 /* localdecomp:start stdio_prepare_write */
 extern void *mp_libc_context[];
-typedef struct StreamContext_00118720 {
+typedef struct StdioCleanupContext {
     u8 pad0[0x38];
     void *cleanup;
-} StreamContext_00118720;
+} StdioCleanupContext;
 extern void stdio_init(void *);
 typedef struct {
     u8 pad0[0x3C];
     void *cleanup;
-} BufferState_119390;
+} StdioCleanupReent;
 typedef struct {
     u8 *current;
     s32 available;
@@ -106,15 +106,15 @@ typedef struct {
     u8 pad44[0x4C - 0x44];
     s32 blockSize;
     s32 offset;
-    BufferState_119390 *context;
+    StdioCleanupReent *context;
 } BufferFile_119390;
 extern void free_r();
 
-typedef struct StreamState_11E8C0 {
+typedef struct StdioInitReent {
     u8 pad0[0x38];
     s32 initialized;
-} StreamState_11E8C0;
-typedef struct WritableStream_11E8C0 {
+} StdioInitReent;
+typedef struct StdioPushbackFile {
     u8 *current;
     s32 available;
     s32 writeSpace;
@@ -128,21 +128,21 @@ typedef struct WritableStream_11E8C0 {
     u8 pad34[0x40 - 0x34];
     u8 ungetStorage[4];
     u8 pad44[0x54 - 0x44];
-    StreamState_11E8C0 *context;
-} WritableStream_11E8C0;
+    StdioInitReent *context;
+} StdioPushbackFile;
 
 /* stdio_prepare_write: Switch output to writing, discard pushback and allocate a buffer if
  * necessary. Set the available space according to buffering mode. Return zero or -1 if
  * writing is disallowed. */
-s32 stdio_prepare_write(OutputStream_118E78 *output) {
-    WritableStream_11E8C0 *stream = (WritableStream_11E8C0 *)output;
+s32 stdio_prepare_write(StdioWriteFile *output) {
+    StdioPushbackFile *stream = (StdioPushbackFile *)output;
 
     if (stream->context == 0) {
         stream->context = mp_libc_context[0];
     }
     do {
         if (stream->context->initialized == 0) {
-            stdio_init((StreamContext_00118720 *)stream->context);
+            stdio_init((StdioCleanupContext *)stream->context);
         }
     } while (0);
     if ((stream->flags & 8) == 0) {

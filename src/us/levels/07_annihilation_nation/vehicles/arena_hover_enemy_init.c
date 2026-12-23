@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003AE410 (src/levels/07_annihilation_nation/L07_003ADF68.c): 0.00392 -> 0.00272222; 0.0048 -> 0.00333333; 0.24 -> 0.2; 0.00251327 -> 0.00174533; 0.125664 -> 0.10472 */
 /* localdecomp:start func_L07_003ACBB8 */
@@ -33,20 +35,20 @@ typedef struct {
     u8 b25d;
     u8 pad25e[1];
     u8 b25f;
-} Vars_003AE410;
+} ArenaHoverEnemyVars;
 
-extern s32 func_L07_003C01A8(u8 *);
-extern f32 func_L07_003C01F0(s32);
-extern void func_L01_00442F20(void *, s32, s32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-void func_L07_003AD480(int *);
-void func_L07_003AD450(s32);
+extern s32 arena_get_mode(u8 *);
+extern f32 annihilation_mode_scale(s32);
+extern void moby_class_change(void *, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+void arena_hover_enemy_activate(int *);
+void arena_hover_enemy_reset(s32);
 
-void func_L07_003ACBB8(u8 *m) {
-    Vars_003AE410 *v = *(Vars_003AE410 **)(m + 0x68);
-    s32 kind = func_L07_003C01A8(m);
+void arena_hover_enemy_init_us(u8 *m) {
+    ArenaHoverEnemyVars *v = *(ArenaHoverEnemyVars **)(m + 0x68);
+    s32 kind = arena_get_mode(m);
     u8 *q = (u8 *)v + 0x120;
-    f32 scale = func_L07_003C01F0(kind);
+    f32 scale = annihilation_mode_scale(kind);
 
     *(s16 *)(q + 4) = v->life * scale;
     v->hp = *(s16 *)(q + 4);
@@ -54,7 +56,7 @@ void func_L07_003ACBB8(u8 *m) {
     q[0x15] = v->d1 * scale;
     q[0x16] = v->d2 * scale;
     if (kind == 1 || kind == 3) {
-        func_L01_00442F20(m, 0x1D88, 0x19D2);
+        moby_class_change(m, 0x1D88, 0x19D2);
     }
     q[0x28] = 20;
     *(f32 *)(q + 0x10) = 0.25f;
@@ -70,12 +72,12 @@ void func_L07_003ACBB8(u8 *m) {
     v->f40 = 3.1415927f;
     v->f60 = 0.7853982f;
     v->f5c = 0.00272222236f;
-    func_L01_00458A70(m, 0.00333333341f, 0.200000018f, 0.00174532935f, 0.104719765f);
-    v->cb244 = func_L07_003AD480;
-    v->cb248 = func_L07_003AD450;
+    walker_set_params(m, 0.00333333341f, 0.200000018f, 0.00174532935f, 0.104719765f);
+    v->cb244 = arena_hover_enemy_activate;
+    v->cb248 = arena_hover_enemy_reset;
     v->b25d = 6;
     v->h24c = -1;
     v->b25f = 7;
-    func_L07_003AD450((s32)m);
+    arena_hover_enemy_reset((s32)m);
 }
 /* localdecomp:end func_L07_003ACBB8 */

@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_006CC018 */
-extern s32 D_L39_00241640;
-extern s32 D_L39_00240640;
-extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
+extern s32 mp_match_settings_ptr;
+extern s32 mp_slot_update_channel;
+extern void dme_send_app(s32, s32, s32, s32, s32, void *);
 
 struct TeamSkinPlayerData {
     s32 player;
@@ -22,25 +24,25 @@ typedef struct TeamSkinConnectionData {
     s32 destinations[8];
     u8 pad664[8];
 } TeamSkinConnectionData;
-extern TeamSkinConnectionData D_001A5CD0;
+extern TeamSkinConnectionData mp_network_state;
 
 /* mp_team_skin_flush_updates: (screen) While the picker is open, let the host send queued slot
  * notices to up to seven peers. Clear each destination after sending. */
-void func_L39_006CC018(void *screen)
+void mp_team_skin_flush_updates(void *screen)
 {
     s32 i;
     struct TeamSkinPlayerData update;
 
-    if (D_L39_00241640 != 0) {
-        if (D_001A5CD0.isHost != 0) {
+    if (mp_match_settings_ptr != 0) {
+        if (mp_network_state.isHost != 0) {
             for (i = 0; i < 7; i++) {
-                if (D_001A5CD0.destinations[i] != -1) {
-                    update.state = *(u8 *)(&D_001A5CD0.destinations[i] + 8);
+                if (mp_network_state.destinations[i] != -1) {
+                    update.state = *(u8 *)(&mp_network_state.destinations[i] + 8);
                     update.player = 0;
                     update.flags = 0;
                     update.localIndex = 0;
-                    func_0014AD08(0x50, D_001A5CD0.connection, D_001A5CD0.destinations[i], D_L39_00240640, 0x20, &update);
-                    D_001A5CD0.destinations[i] = -1;
+                    dme_send_app(0x50, mp_network_state.connection, mp_network_state.destinations[i], mp_slot_update_channel, 0x20, &update);
+                    mp_network_state.destinations[i] = -1;
                 }
             }
         }

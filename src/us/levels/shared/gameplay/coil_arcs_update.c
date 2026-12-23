@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0030A670 (src/levels/shared/L01_003068B8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -24,10 +26,10 @@ typedef struct {
     u8 pad0[140];
     s32 a;
     u8 pad1[16];
-} A00309EA0;
-extern A00309EA0 D_L01_0026FDB0[30];
+} StormArcOwnerView;
+extern StormArcOwnerView storm_arcs_us[30];
 #include "vu0.h"
-extern A00309EA0 D_L01_0026FDB0[30];
+extern StormArcOwnerView storm_arcs_us[30];
 
 /* localdecomp:start func_L01_0030A3D0 */
 typedef struct {
@@ -36,35 +38,35 @@ typedef struct {
     f32 phase2[3], rate2[3], scale2[3];
     s32 delay; u8 *owner, *target;
     s32 timer, duration, done;
-} Arc_0030A670;
-typedef struct { u8 pad[0x70]; f32 damage; u8 tail[0x7C]; } Weapon_0030A670;
-typedef struct { u8 pad[0x10]; u8 weapon; } Selection_0030A670;
-extern A00309EA0 D_L01_0026FDB0[30];
-extern Weapon_0030A670 D_L01_002C5640[];
-extern Selection_0030A670 D_001425C0;
-void func_L01_0030A3D0(u8 *object) {
+} StormArc;
+typedef struct { u8 pad[0x70]; f32 damage; u8 tail[0x7C]; } StormArcWeaponRow;
+typedef struct { u8 pad[0x10]; u8 weapon; } StormWeaponSelection;
+extern StormArcOwnerView storm_arcs_us[30];
+extern StormArcWeaponRow weapon_table_l01_us[];
+extern StormWeaponSelection item_weapon_rows_us;
+void coil_arcs_update_us(u8 *object) {
     extern f32 func_00389380(f32, f32);
     extern f32 func_00388960(f32);
     extern f32 func_00388978(f32);
     extern u8 *func_0037E0B8(void *);
-    extern void func_L01_0044E010(u8 *, f32 *, s32);
+    extern void moby_gravity_up(u8 *, f32 *, s32);
     extern void func_003886E8(f32 *, f32 *, f32);
     extern void func_003886C0(void *, void *, void *, f32);
     extern s32 func_00388398(void *);
     extern void func_00388830(void *, void *, f32);
-    extern void func_L01_00443628(void *, u8 *, s32, f32, void *);
-    extern void func_L01_00443840(u8 *, void *);
+    extern void damage_info_fill(void *, u8 *, s32, f32, void *);
+    extern void damage_queue(u8 *, void *);
     extern void func_L01_0031AC38(u8 *, s32, s32);
     extern s32 func_0039FE80(s32, s32, void *);
-    extern void func_L01_0030BC80(void *, void *, s32, s32);
+    extern void coil_arc_sparks_us(void *, void *, s32, s32);
     vu0_v4 delta;
     Query_003090E0 packet;
     u8 *state = *(u8 **)(object + 0x68);
     s32 i;
-    Arc_0030A670 *e;
+    StormArc *e;
     u8 *info;
     for (i = 0; i < 30; i++) {
-        e = (Arc_0030A670 *)(i * sizeof(Arc_0030A670) + (u32)D_L01_0026FDB0);
+        e = (StormArc *)(i * sizeof(StormArc) + (u32)storm_arcs_us);
         if (e->owner != object) continue;
         *(vu0_q *)&e->start = *(vu0_q *)(object + 0x10);
         if (e->timer) {
@@ -91,7 +93,7 @@ void func_L01_0030A3D0(u8 *object) {
         if (e->target) {
             info = func_0037E0B8(e->target);
             if (info != 0) {
-                func_L01_0044E010(e->target, (f32 *)&delta, 1);
+                moby_gravity_up(e->target, (f32 *)&delta, 1);
                 func_003886E8((f32 *)&delta, (f32 *)&delta, *(f32 *)(info + 0x10));
                 vec_add_ab(&e->end, &delta, e->target + 0x10);
             } else {
@@ -103,15 +105,15 @@ void func_L01_0030A3D0(u8 *object) {
             if (*(s32 *)(e->target + 0x98) && !e->done) {
                 vec_sub_ab(&delta, &e->end, &e->start);
                 func_00388830(&delta, &delta, 0.0333333351f);
-                func_L01_00443628(&packet, object, 0x410000, ((Weapon_0030A670 *)(D_001425C0.weapon * sizeof(Weapon_0030A670) + (u32)D_L01_002C5640))->damage, &delta);
+                damage_info_fill(&packet, object, 0x410000, ((StormArcWeaponRow *)(item_weapon_rows_us.weapon * sizeof(StormArcWeaponRow) + (u32)weapon_table_l01_us))->damage, &delta);
                 packet.b18 = 1;
                 packet.b19 = 3;
                 packet.h1A = *(u16 *)(object + 0xAA);
-                func_L01_00443840(e->target, &packet);
+                damage_queue(e->target, &packet);
                 func_L01_0031AC38(e->target, 160, *(s32 *)(object + 0xB8));
                 func_0039FE80(1, 0, object);
                 func_00388830(&delta, &delta, -1.0f);
-                func_L01_0030BC80(&e->end, &delta, 9, 0xFF0000);
+                coil_arc_sparks_us(&e->end, &delta, 9, 0xFF0000);
                 e->done = 1;
             }
             if (func_00388398(&e->delay)) {

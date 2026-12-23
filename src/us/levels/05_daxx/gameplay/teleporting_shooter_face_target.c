@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_05.h"
 
 /* localdecomp:start func_L05_0035EFA0 */
 extern void func_L05_0043E4A0(u8 *, u8 *, f32, f32, f32, f32, s32);
@@ -6,7 +7,7 @@ extern f32 func_L05_00405B68(f32, f32);
 
 /* Per-frame step of a moby: sets its scale from its class to half and eases its heading angle
  * toward the direction of a target point stored in its vars. */
-void func_L05_0035EFA0(u8 *object) {
+void teleporting_shooter_face_target_us(u8 *object) {
     u8 *vars = *(u8 **)(object + 0x68);
     f32 direction;
     *(f32 *)(object + 0x2C) = *(f32 *)(*(u8 **)(object + 0x24) + 0x24) * 0.5f;

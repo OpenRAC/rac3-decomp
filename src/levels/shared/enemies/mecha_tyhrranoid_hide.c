@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/enemies/mecha_tyhrranoid_hide.h"
 #include "vu0.h"
 
 typedef void (*fn_3A2780)(u8 *);
@@ -12,26 +15,26 @@ float func_L01_003A4708(void)
 /* localdecomp:end func_L01_003A4708 */
 
 /* localdecomp:start func_L01_003A4720 */
-extern void func_L01_003A3EC8_003A4720(u8 *a0, s32 a1);
+extern void mecha_tyhrranoid_remove(u8 *a0, s32 a1);
 extern void func_L01_003A4720(void *p);
 extern void func_L01_003A4720(void *);
 
  
-/* Ends a Mecha-Tyhrranoid's life through func_L01_003A3EC8, without calling the second interface
+/* Ends a Mecha-Tyhrranoid's life through `mecha_tyhrranoid_remove`, without calling the second interface
    entry. */
 void func_L01_003A4720(void *moby) {
-    ((void (*)(void *, s32))func_L01_003A3EC8_003A4720)(moby, 0);
+    ((void (*)(void *, s32))mecha_tyhrranoid_remove)(moby, 0);
 }
 /* localdecomp:end func_L01_003A4720 */
 
 /* localdecomp:start func_L01_003A4740 */
 typedef int s128 __attribute__((mode(TI)));
-extern void func_L01_004450F0(u8 *, s32, s32);
-extern void func_003C3A10(u8 *, s32, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
+extern void moby_anim_blend(u8 *, s32, s32, s32);
 
 /* Returns a Mecha-Tyhrranoid to its spawn position and yaw at full size, restores its collision
    and drawing flags and puts it in state 7. */
-void func_L01_003A4740(u8 *moby) {
+void mecha_tyhrranoid_respawn(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     u8 *class_data;
     *(u8 *)(pvars + 0x5E) = 0;
@@ -46,12 +49,12 @@ void func_L01_003A4740(u8 *moby) {
     *(u16 *)(moby + 0x34) |= *(u16 *)(class_data + 0x44) & 0x1000;
     *(s32 *)(moby + 0x98) = *(s32 *)(class_data + 0x10);
     *(u16 *)(moby + 0x34) &= 0xFFFD;
-    func_L01_004450F0(moby, 7, 2);
+    moby_set_state(moby, 7, 2);
     if (*(u8 *)(moby + 0x43) != 8) {
-        func_003C3A10(moby, 8, 0, 0);
+        moby_anim_blend(moby, 8, 0, 0);
     }
     if (*(s32 *)(pvars + 0x2EC) != -1) {
-        func_L01_004450F0(moby, 9, -1);
+        moby_set_state(moby, 9, -1);
     }
 }
 /* localdecomp:end func_L01_003A4740 */
@@ -69,44 +72,44 @@ typedef struct {
 } S_003A4810;
 
 extern S_003A4810 *func_L01_00443828(u8 *);
-extern S_003A4810 *func_L01_00448FF0(u8 *);
-extern s32 func_L01_00456C98(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32);
-extern void func_L01_004AA7E8(u8 *, s32);
-extern s32 func_L01_004AA710(u8 *, s32);
+extern S_003A4810 *moby_reaction_vars(u8 *);
+extern s32 enemy_find_target(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32);
+extern void moby_sounds_stop(u8 *, s32);
+extern s32 sound_slot_active_for_moby(u8 *, s32);
 extern void func_L01_004AA878(s32);
-extern void func_L01_004450F0(u8 *, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
 
 /* Puts a Mecha-Tyhrranoid into hiding: hides it, turns its collision off, stops its sounds and
    sets state 0x10. */
-void func_L01_003A4810(u8 *moby) {
+void mecha_tyhrranoid_hide(u8 *moby) {
     S_003A4810 *p;
     S_003A4810 *q;
     s32 i = 0;
     *(u8 *)(moby + 0x7F) = 0;
     p = func_L01_00443828(moby);
     p->f0 = p->h4;
-    q = func_L01_00448FF0(moby);
+    q = moby_reaction_vars(moby);
     q->h38 = 0;
     q->b7 = 0;
     q->b9 = 0;
     q->b8 = 0;
-    func_L01_00456C98(moby, -1, 0, 0, 0, 0, 3, 0, 0.0f, 0.0f, 1.0f, 0, 0);
+    enemy_find_target(moby, -1, 0, 0, 0, 0, 3, 0, 0.0f, 0.0f, 1.0f, 0, 0);
     *(s32 *)(moby + 0x98) = 0;
     *(u8 *)(moby + 0xA8) = 0xFF;
     *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x43) & 0xEFFF;
-    func_L01_004AA7E8(moby, 1);
+    moby_sounds_stop(moby, 1);
     for (; i < 0x34; i++) {
-        if (func_L01_004AA710(moby, i) != 0) {
+        if (sound_slot_active_for_moby(moby, i) != 0) {
             func_L01_004AA878(i);
         }
     }
-    func_L01_004450F0(moby, 0x10, 6);
+    moby_set_state(moby, 0x10, 6);
 }
 /* localdecomp:end func_L01_003A4810 */
 
 /* localdecomp:start func_L01_003A4910 */
 /* Returns 1 when the moby is in state 0x10 (hidden) with sub-state 6, else 0. */
-long func_L01_003A4910(u8 *moby) {
+long mecha_tyhrranoid_is_hidden(u8 *moby) {
     long result = 0;
 
     if (moby[0x95] == 6) {

@@ -16,24 +16,24 @@ typedef struct {
     u32 sequence;
     u32 size;
     u8 data[0xF8];
-} AudioSlot_17C5A8;
+} PeerAudioSlot;
 
 typedef struct {
     s32 state; /* 0 idle, 1 closed, 2 draining (func_0017C748) */
     u32 codecType;
     s32 head;
     u32 count;
-    AudioSlot_17C5A8 slots[64];
-} AudioRing_17C5A8;
+    PeerAudioSlot slots[64];
+} PeerAudioRing;
 
 extern void *func_0011D380(void *, const void *, u32);
 
 /* peer_queue_audio: Store size bytes of data with sequence and codecType in ring. Skip stale or
  * oversized packets. */
-void peer_queue_audio(AudioRing_17C5A8 *ring, u32 codecType, s32 sequence, const void *data, u32 size) {
+void peer_queue_audio(PeerAudioRing *ring, u32 codecType, s32 sequence, const void *data, u32 size) {
     s32 index = sequence & 0x3F;
-    AudioSlot_17C5A8 *slot;
-    AudioSlot_17C5A8 *old;
+    PeerAudioSlot *slot;
+    PeerAudioSlot *old;
 
     if (size >= 0xF8 || ring == 0 || size == 0) {
         return;

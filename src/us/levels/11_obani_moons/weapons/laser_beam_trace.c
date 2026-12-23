@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_11.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L11_0034B900 */
 #include "vu0.h"
@@ -9,14 +11,14 @@ typedef struct {
     s32 st;
     s32 t;
     u8 pad28[8];
-} Seg_0034B900;
+} LaserBeamSegment;
 
 typedef struct {
     s32 st;
     s32 t;
     u8 *moby;
     s32 time;
-} Slot_0034B900;
+} LaserBeamHitState;
 
 typedef struct {
     s32 w0;
@@ -31,16 +33,16 @@ typedef struct {
     u8 *p30;
     s32 w34;
     u8 pad38[0x50 - 0x38];
-    Seg_0034B900 seg[4];
-    Slot_0034B900 slot[4];
-} S_0034B900;
+    LaserBeamSegment seg[4];
+    LaserBeamHitState slot[4];
+} LaserEmitterVars;
 
 typedef struct {
     u8 pad[0x18];
     u8 *moby;
     u8 pad1C[4];
     vu0_v4 pos;
-} Hit_0034B900;
+} LaserCollHit;
 
 typedef struct {
     vu0_v4 dir;
@@ -51,63 +53,63 @@ typedef struct {
     u16 cls;
     f32 dist;
     s32 enabled;
-} Q_0034B900;
+} LaserDamageRecord;
 
 __asm__(".extern D_L11_001E0808, 0");
 __asm__(".extern D_L11_001DD350, 4");
 __asm__(".extern D_L11_001DD308, 0");
-extern u8 *D_L11_001E0808[] __attribute__((section(".sdata")));
-extern s32 D_L11_001DD350;
-extern s32 D_L11_001DD308[][4] __attribute__((section(".sdata")));
-extern Hit_0034B900 D_L11_001E84C0;
-extern u8 *D_L11_001DEE1C;
-extern u8 *D_L11_001DEF00;
-extern s32 D_L11_001DE940;
-extern s32 D_001D545C;
+extern u8 *laser_ignore_list_obani[] __attribute__((section(".sdata")));
+extern s32 laser_ignore_count_obani_us;
+extern s32 laser_refractor_style_table_obani_us[][4] __attribute__((section(".sdata")));
+extern LaserCollHit coll_hit_result_obani;
+extern u8 *moby_array_base_obani;
+extern u8 *cuboids_obani;
+extern s32 frame_counter_obani;
+extern s32 level_current_us;
 typedef struct {
     u8 pad0[0x1DC];
     s16 h1DC;
     u8 pad1DE[0x25C0 - 0x1DE];
     u8 *moby;
-} Hero_0034B900;
-extern Hero_0034B900 D_001A4BE0;
-extern u8 *D_001A71A0 __attribute__((section(".data")));
-extern u8 D_001BBC40[][16];
-extern u8 D_001BBB18[][8];
+} LaserHeroView;
+extern LaserHeroView hero_us;
+extern u8 *hero_moby __attribute__((section(".data")));
+extern u8 progress_flags_us[][16];
+extern u8 rt_client_static_data_us[][8];
 
 extern void func_00388830(void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern void func_003886E8(void *, void *, f32);
-extern void func_L01_00443628(void *, void *, s32, f32, void *);
-extern s32 func_L04_003596C0(u8 **, s32 *, u8 *);
-extern void func_L04_00359700(u8 **, s32 *);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
+extern s32 coll_ignore_list_add(u8 **, s32 *, u8 *);
+extern void coll_ignore_list_restore(u8 **, s32 *);
 extern s32 func_L01_00366240_0034B900(void);
-extern void func_L01_003F15C8(s32);
-extern void func_L01_003F15F0(s32);
-extern void func_L04_00359588(s32 *, s32 *);
-extern s32 func_L01_003662F8(void *, void *, void *, void *);
-extern void func_L01_003664D8(void *, s32, s32, void *, void *, s32);
-extern void func_L04_003791A0(void *, s32, s32);
-extern void func_L01_00452F40(void *, s32);
-extern void func_L04_003788A8(u8 *, void *);
-extern s32 func_L04_00359618(void *, void *, void *);
-extern f32 func_L01_0040C018(void *, void *);
-extern void func_L04_003782C8(u8 *);
-extern f32 func_L01_004C5828(void);
+extern void camera_moby_collision_disable(s32);
+extern void camera_moby_collision_restore(s32);
+extern void laser_beam_switch_on(s32 *, s32 *);
+extern s32 refractor_clip_segment(void *, void *, void *, void *);
+extern void refractor_set_incoming_beam(void *, s32, s32, void *, void *, s32);
+extern void laser_receiver_set_lit(void *, s32, s32);
+extern void moby_set_triggered(void *, s32);
+extern void laser_receiver_get_point(u8 *, void *);
+extern s32 laser_path_reaches(void *, void *, void *);
+extern f32 vec_distance_squared(void *, void *);
+extern void laser_relay_shut_off(u8 *);
+extern f32 shield_charger_points_get(void);
 extern s32 func_003BF5E0(void *);
 extern u8 *func_0037E0B8(void *);
-extern s32 func_L01_004A72A8(s32, s32, void *, s32);
+extern s32 class_sound_play(s32, s32, void *, s32);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
 extern f32 func_00388730(void *, void *);
-extern s32 func_L04_0035A890(void *, u8 *, s32);
-extern void func_L01_003666A8(s32, f32);
+extern s32 laser_redirect_ready(void *, u8 *, s32);
+extern void refractor_power_beam(s32, f32);
 
 static __inline__ void vcopy_0034B900(void *d, void *s) {
     *(vu0_q *)d = *(vu0_q *)s;
 }
 
-void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
+void laser_beam_trace_us(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
     vu0_v4 save;
     vu0_v4 dir;
     vu0_v4 up;
@@ -117,9 +119,9 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
     vu0_v4 hp;
     vu0_v4 hn;
     vu0_v4 tp;
-    Q_0034B900 q;
-    Seg_0034B900 *seg = &s->seg[idx];
-    Slot_0034B900 *slot = &s->slot[idx];
+    LaserDamageRecord q;
+    LaserBeamSegment *seg = &s->seg[idx];
+    LaserBeamHitState *slot = &s->slot[idx];
     s32 mask = 0x110001;
     s32 i;
     s32 hit;
@@ -136,54 +138,54 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
     qzero(&up);
     up.z = 1.0f;
     func_00388758(&side, &dir, &up);
-    func_003886E8(&side, &side, func_L01_00440918(0.5f, 1.0f));
-    if (D_001D545C == 16) {
-        func_L01_00443628(&q, mob, mask, 50.0f, &side);
+    func_003886E8(&side, &side, rand_range_signed(0.5f, 1.0f));
+    if (level_current_us == 16) {
+        damage_info_fill(&q, mob, mask, 50.0f, &side);
     } else {
-        func_L01_00443628(&q, mob, mask, 1.0f, &side);
+        damage_info_fill(&q, mob, mask, 1.0f, &side);
     }
     q.first = 9;
     q.cls = *(u16 *)(mob + 0xAA);
     m = s->moby;
     if (m != 0) {
         if (idx == 2 || idx == 3) {
-            func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, m);
+            coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, m);
         } else {
             *(u16 *)(m + 0x34) &= 0xBFFF;
         }
     }
     if (func_L01_00366240_0034B900()) {
-        func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, D_001A71A0);
+        coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, hero_moby);
     }
     hit = 0;
-    func_L01_003F15C8(0);
+    camera_moby_collision_disable(0);
     r = 0;
     slot->st = 0;
-    func_L04_00359588((s32 *)seg, (s32 *)slot);
+    laser_beam_switch_on((s32 *)seg, (s32 *)slot);
     if (flag == 0) {
         switch (idx) {
         case 1:
         case 3:
-            r = func_L01_003662F8(seg, &seg->p1, &hp, &hn);
+            r = refractor_clip_segment(seg, &seg->p1, &hp, &hn);
             if (r == 0) {
                 break;
             }
             if (r == 2) {
                 s->w0 = 1;
-                func_L01_003664D8(mob, idx, D_L11_001DD308[idx][r], seg, &hp, -1);
+                refractor_set_incoming_beam(mob, idx, laser_refractor_style_table_obani_us[idx][r], seg, &hp, -1);
             } else {
                 hit = 1;
             }
             break;
         case 0:
         case 2:
-            r = func_L01_003662F8(seg, &seg->p1, &hp, &hn);
+            r = refractor_clip_segment(seg, &seg->p1, &hp, &hn);
             if (r == 0) {
                 break;
             }
             if (r == 2) {
                 s->w0 = 1;
-                func_L01_003664D8(mob, idx, D_L11_001DD308[idx][r], seg, &hp, -1);
+                refractor_set_incoming_beam(mob, idx, laser_refractor_style_table_obani_us[idx][r], seg, &hp, -1);
                 if (idx == 0) {
                     idx = 1;
                 } else {
@@ -193,12 +195,12 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
                 *(vu0_q *)&seg->p0 = *(vu0_q *)&hn;
                 *(vu0_q *)&seg->p1 = *(vu0_q *)&hn;
                 vcopy_0034B900(&s->seg[idx].p1, &save);
-                func_L11_0034B900(mob, s, idx, 1);
-                func_L04_00359700(D_L11_001E0808, &D_L11_001DD350);
+                laser_beam_trace_us(mob, s, idx, 1);
+                coll_ignore_list_restore(laser_ignore_list_obani, &laser_ignore_count_obani_us);
                 if (s->moby != 0 && idx != 2 && idx != 3) {
                     *(u16 *)(s->moby + 0x34) |= 0x4000;
                 }
-                func_L01_003F15F0(0);
+                camera_moby_collision_restore(0);
                 return;
             }
             hit = 1;
@@ -219,7 +221,7 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
     *(vu0_q *)&b = *(vu0_q *)&seg->p1;
     stop = 0;
     for (i = 0; i < 5 && func_003CE740(&a, &b, 0, 0, &q); i++) {
-        Hit_0034B900 *p = &D_L11_001E84C0;
+        LaserCollHit *p = &coll_hit_result_obani;
         u8 *o = p->moby;
 
         if (o == 0 || *(s16 *)(o + 0xAA) == 0x1B92) {
@@ -230,20 +232,20 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
             }
             if (idx == 2 || idx == 3) {
                 if (s->w1C != 0) {
-                    if (mob[0xB0] != 0xFF && (D_001BBC40[D_001D545C][mob[0xB0]] & 0x80)) {
+                    if (mob[0xB0] != 0xFF && (progress_flags_us[level_current_us][mob[0xB0]] & 0x80)) {
                         break;
                     }
-                    if (s->w34 != -1 && D_001BBB18[D_001D545C][s->w34]) {
+                    if (s->w34 != -1 && rt_client_static_data_us[level_current_us][s->w34]) {
                         break;
                     }
                 }
-                func_L04_003782C8(s->moby);
+                laser_relay_shut_off(s->moby);
             }
             break;
         }
         if (*(s16 *)(o + 0xAA) == 0x192F || *(s16 *)(o + 0xAA) == 0x1930) {
             *(vu0_q *)&a = *(vu0_q *)&p->pos;
-            if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, o)) {
+            if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, o)) {
                 break;
             }
             continue;
@@ -252,31 +254,31 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
             u8 *tgt = 0;
             s32 w;
 
-            func_L01_00452F40(o, 1);
+            moby_set_triggered(o, 1);
             w = **(s32 **)(p->moby + 0x68);
             if (w != -1) {
-                p->moby = D_L11_001DEE1C + (w << 8);
+                p->moby = moby_array_base_obani + (w << 8);
             }
-            if ((s->w24 != -1 && p->moby == D_L11_001DEE1C + (s->w24 << 8)) ||
-                (s->w28 != -1 && p->moby == D_L11_001DEE1C + (s->w28 << 8))) {
-                tgt = D_L11_001E84C0.moby;
+            if ((s->w24 != -1 && p->moby == moby_array_base_obani + (s->w24 << 8)) ||
+                (s->w28 != -1 && p->moby == moby_array_base_obani + (s->w28 << 8))) {
+                tgt = coll_hit_result_obani.moby;
             }
             if (tgt == 0) {
-                *(vu0_q *)&a = *(vu0_q *)&D_L11_001E84C0.pos;
-                if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, D_L11_001E84C0.moby)) {
+                *(vu0_q *)&a = *(vu0_q *)&coll_hit_result_obani.pos;
+                if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, coll_hit_result_obani.moby)) {
                     break;
                 }
                 continue;
             }
-            func_L04_003788A8(tgt, &tp);
-            if (func_L04_00359618(seg, &tp, &tp)) {
+            laser_receiver_get_point(tgt, &tp);
+            if (laser_path_reaches(seg, &tp, &tp)) {
                 *(vu0_q *)&seg->p1 = *(vu0_q *)&tp;
                 s->target = tgt;
-                func_L04_003791A0(tgt, (s32)mob, 1);
+                laser_receiver_set_lit(tgt, (s32)mob, 1);
                 slot->st = 3;
                 break;
             }
-            if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, tgt)) {
+            if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, tgt)) {
                 break;
             }
             continue;
@@ -289,59 +291,59 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
                 s32 k;
 
                 if (t != 0 && (k = *(s32 *)(*(u8 **)(t + 0x68) + 0x13C)) != -1 &&
-                    1.3f * 1.3f < func_L01_0040C018(t + 0x10, D_L11_001DEF00 + (k << 7) + 0x30)) {
+                    1.3f * 1.3f < vec_distance_squared(t + 0x10, cuboids_obani + (k << 7) + 0x30)) {
                     *(vu0_q *)&a = *(vu0_q *)&p->pos;
-                    if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, p->moby)) {
+                    if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, p->moby)) {
                         break;
                     }
                     continue;
                 }
                 if (s->p30 != 0) {
                     tgt = s->p30;
-                } else if ((s->w24 != -1 && D_L11_001E84C0.moby == D_L11_001DEE1C + (s->w24 << 8)) ||
-                           (s->w28 != -1 && D_L11_001E84C0.moby == D_L11_001DEE1C + (s->w28 << 8))) {
-                    tgt = D_L11_001E84C0.moby;
+                } else if ((s->w24 != -1 && coll_hit_result_obani.moby == moby_array_base_obani + (s->w24 << 8)) ||
+                           (s->w28 != -1 && coll_hit_result_obani.moby == moby_array_base_obani + (s->w28 << 8))) {
+                    tgt = coll_hit_result_obani.moby;
                 }
             } else {
                 u8 *v = *(u8 **)(o + 0x68);
                 s32 k = *(s32 *)(v + 0x13C);
 
-                if (k != -1 && 1.3f * 1.3f < func_L01_0040C018(o + 0x10, D_L11_001DEF00 + (k << 7) + 0x30)) {
+                if (k != -1 && 1.3f * 1.3f < vec_distance_squared(o + 0x10, cuboids_obani + (k << 7) + 0x30)) {
                     *(vu0_q *)&a = *(vu0_q *)&p->pos;
-                    if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, p->moby)) {
+                    if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, p->moby)) {
                         break;
                     }
                     continue;
                 }
                 tgt = 0;
-                if ((s->w24 != -1 && *(u8 **)(v + 0x12C) == D_L11_001DEE1C + (s->w24 << 8)) ||
-                    (s->w28 != -1 && *(u8 **)(v + 0x12C) == D_L11_001DEE1C + (s->w28 << 8))) {
+                if ((s->w24 != -1 && *(u8 **)(v + 0x12C) == moby_array_base_obani + (s->w24 << 8)) ||
+                    (s->w28 != -1 && *(u8 **)(v + 0x12C) == moby_array_base_obani + (s->w28 << 8))) {
                     tgt = *(u8 **)(v + 0x12C);
                 }
             }
             if (tgt == 0) {
-                *(vu0_q *)&a = *(vu0_q *)&D_L11_001E84C0.pos;
-                if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, D_L11_001E84C0.moby)) {
+                *(vu0_q *)&a = *(vu0_q *)&coll_hit_result_obani.pos;
+                if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, coll_hit_result_obani.moby)) {
                     break;
                 }
                 continue;
             }
-            func_L04_003788A8(tgt, &tp);
-            if (func_L04_00359618(seg, &tp, &tp)) {
+            laser_receiver_get_point(tgt, &tp);
+            if (laser_path_reaches(seg, &tp, &tp)) {
                 *(vu0_q *)&seg->p1 = *(vu0_q *)&tp;
                 s->target = tgt;
-                func_L04_003791A0(tgt, (s32)mob, 1);
+                laser_receiver_set_lit(tgt, (s32)mob, 1);
                 slot->st = 3;
                 break;
             }
-            if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, tgt)) {
+            if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, tgt)) {
                 break;
             }
             continue;
         }
         if (*(s16 *)(o + 0xAA) == 0x185F) {
             if (o != s->moby) {
-                if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, o)) {
+                if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, o)) {
                     break;
                 }
                 if (idx == 0 || idx == 2) {
@@ -355,8 +357,8 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
                 *(vu0_q *)&seg->p1 = *(vu0_q *)(s->moby + 0x10);
                 break;
             }
-            *(vu0_q *)&a = *(vu0_q *)&D_L11_001E84C0.pos;
-            if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, D_L11_001E84C0.moby)) {
+            *(vu0_q *)&a = *(vu0_q *)&coll_hit_result_obani.pos;
+            if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, coll_hit_result_obani.moby)) {
                 break;
             }
             continue;
@@ -369,34 +371,34 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
             }
             if (idx == 2 || idx == 3) {
                 if (s->w1C != 0) {
-                    if (mob[0xB0] != 0xFF && (D_001BBC40[D_001D545C][mob[0xB0]] & 0x80)) {
+                    if (mob[0xB0] != 0xFF && (progress_flags_us[level_current_us][mob[0xB0]] & 0x80)) {
                         break;
                     }
-                    if (s->w34 != -1 && D_001BBB18[D_001D545C][s->w34]) {
+                    if (s->w34 != -1 && rt_client_static_data_us[level_current_us][s->w34]) {
                         break;
                     }
                 }
-                func_L04_003782C8(s->moby);
+                laser_relay_shut_off(s->moby);
             }
             break;
         }
-        if (o == D_001A4BE0.moby) {
+        if (o == hero_us.moby) {
             if (func_L01_00366240_0034B900() == 0) {
-                if (p->moby == D_001A4BE0.moby && func_L01_004C5828() != 0.0f) {
+                if (p->moby == hero_us.moby && shield_charger_points_get() != 0.0f) {
                     if (idx == 0 || idx == 2) {
                         stop = 1;
                         *(vu0_q *)&seg->p1 = *(vu0_q *)&p->pos;
                         break;
                     }
                     *(vu0_q *)&a = *(vu0_q *)&p->pos;
-                    if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, p->moby)) {
+                    if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, p->moby)) {
                         break;
                     }
                     continue;
                 }
             } else {
                 *(vu0_q *)&a = *(vu0_q *)&p->pos;
-                if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, p->moby)) {
+                if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, p->moby)) {
                     break;
                 }
                 continue;
@@ -404,36 +406,36 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
         }
         if (idx == 0 || idx == 2) {
             stop = 1;
-            *(vu0_q *)&seg->p1 = *(vu0_q *)&D_L11_001E84C0.pos;
+            *(vu0_q *)&seg->p1 = *(vu0_q *)&coll_hit_result_obani.pos;
             break;
         }
-        *(vu0_q *)&a = *(vu0_q *)&D_L11_001E84C0.pos;
-        if (!func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, D_L11_001E84C0.moby)) {
+        *(vu0_q *)&a = *(vu0_q *)&coll_hit_result_obani.pos;
+        if (!coll_ignore_list_add(laser_ignore_list_obani, &laser_ignore_count_obani_us, coll_hit_result_obani.moby)) {
             break;
         }
-        if (D_L11_001E84C0.moby == D_001A4BE0.moby) {
-            if (D_001A4BE0.h1DC >= 2) {
+        if (coll_hit_result_obani.moby == hero_us.moby) {
+            if (hero_us.h1DC >= 2) {
                 continue;
             }
-        } else if (func_003BF5E0(D_L11_001E84C0.moby) ||
-                   (*(u8 **)(D_L11_001E84C0.moby + 0x24) != 0 && (*(u8 **)(D_L11_001E84C0.moby + 0x24))[0x46] == 0x16)) {
-            if (D_L11_001E84C0.moby == slot->moby && D_L11_001DE940 - slot->time < 60) {
+        } else if (func_003BF5E0(coll_hit_result_obani.moby) ||
+                   (*(u8 **)(coll_hit_result_obani.moby + 0x24) != 0 && (*(u8 **)(coll_hit_result_obani.moby + 0x24))[0x46] == 0x16)) {
+            if (coll_hit_result_obani.moby == slot->moby && frame_counter_obani - slot->time < 60) {
                 continue;
             }
         } else {
-            u8 *y = func_0037E0B8(D_L11_001E84C0.moby);
+            u8 *y = func_0037E0B8(coll_hit_result_obani.moby);
 
             if (y == 0) {
-                if (D_L11_001E84C0.moby == slot->moby && D_L11_001DE940 - slot->time < 60) {
+                if (coll_hit_result_obani.moby == slot->moby && frame_counter_obani - slot->time < 60) {
                     continue;
                 }
             } else if (*(u8 **)(y + 0x18) == mob && *(s16 *)(y + 0x1C) < 59) {
                 continue;
             }
         }
-        slot->moby = D_L11_001E84C0.moby;
-        slot->time = D_L11_001DE940;
-        func_L01_004A72A8(2, 0, D_L11_001E84C0.moby, 0x1937);
+        slot->moby = coll_hit_result_obani.moby;
+        slot->time = frame_counter_obani;
+        class_sound_play(2, 0, coll_hit_result_obani.moby, 0x1937);
         continue;
     }
     if (hit) {
@@ -451,11 +453,11 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
             }
             break;
         }
-        if (hit && idx == 0 && func_L04_0035A890(mob, (u8 *)s, 1)) {
-            if (D_001D545C == 16) {
-                func_L01_003666A8((s32)mob, 50.0f);
+        if (hit && idx == 0 && laser_redirect_ready(mob, (u8 *)s, 1)) {
+            if (level_current_us == 16) {
+                refractor_power_beam((s32)mob, 50.0f);
             } else {
-                func_L01_003666A8((s32)mob, 2.0f);
+                refractor_power_beam((s32)mob, 2.0f);
             }
         }
     }
@@ -469,8 +471,8 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
                 idx = 3;
             }
             func_003886E8(&s->seg[idx].p0, &dir, -0.01f);
-            if (stop != 0 || func_003CE740(&seg->p1, &hn, 0, D_001A71A0, 0) != 0) {
-                u8 *h = D_L11_001E84C0.moby;
+            if (stop != 0 || func_003CE740(&seg->p1, &hn, 0, hero_moby, 0) != 0) {
+                u8 *h = coll_hit_result_obani.moby;
 
                 if (h == 0 || (!(*(u16 *)(h + 0x34) & 0x4000) && *(s16 *)(h + 0xAA) != 0x1BA8 &&
                                *(s16 *)(h + 0xAA) != 0x1860 && *(s16 *)(h + 0xAA) != 0x185F)) {
@@ -483,16 +485,16 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
             }
             if (again) {
                 *(vu0_q *)&s->seg[idx].p1 = *(vu0_q *)&save;
-                func_L11_0034B900(mob, s, idx, flag);
+                laser_beam_trace_us(mob, s, idx, flag);
             } else {
                 vcopy_0034B900(&s->seg[idx].p1, &s->seg[idx].p0);
             }
         }
     }
-    func_L04_00359700(D_L11_001E0808, &D_L11_001DD350);
+    coll_ignore_list_restore(laser_ignore_list_obani, &laser_ignore_count_obani_us);
     if (s->moby != 0 && idx != 2 && idx != 3) {
         *(u16 *)(s->moby + 0x34) |= 0x4000;
     }
-    func_L01_003F15F0(0);
+    camera_moby_collision_restore(0);
 }
 /* localdecomp:end func_L11_0034B900 */

@@ -70,15 +70,12 @@ except ImportError:
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import srcnames
 import symbols
 import targets  # noqa: E402
 import version  # noqa: E402  (--version us: check against the NTSC-U disc, docs/build/versions.md)
 DEFAULT_TOOLCHAIN = os.environ.get("UYA_TOOLCHAIN", "C:/tools/eegcc_2.95.3_sn_v1.36")
-FUNC_DEF_RE = re.compile(
-    # Start at a return type. Calls in conditions and names of callback parameters
-    # cannot own a block. Some definitions have K&R parameter declarations.
-    r'^[ \t]*(?!(?:extern|typedef|static inline)\b)[A-Za-z_][\w \t*]*?\b([A-Za-z_]\w*)'
-    r'\s*\([^;{}]*\)\s*(?:[\w \t*]+;\s*)*\{', re.M)
+FUNC_DEF_RE = srcnames.FUNCTION
 LEVEL_FUNC = re.compile(r"^func_L(\d\d)_([0-9A-F]{8})$")
 # a level function being checked: {name: (address, size)} in the level, the level's names, and
 # its src/levels/ file's context (main() sets them)
@@ -88,7 +85,7 @@ LEVEL = {"places": {}, "names": None, "context": None, "fe": set()}
 def definitions(src):
     """Skip local helpers, macros and control flow when discovering a snippet's functions."""
     import srcfiles
-    return list(dict.fromkeys(n for n in FUNC_DEF_RE.findall(srcfiles.strip_comments(src))
+    return list(dict.fromkeys(n for n in FUNC_DEF_RE.findall(srcfiles.strip_comments(srcnames.canon(src)))
                               if symbols.is_function(n) or re.fullmatch(r"func_(?:U_)?(?:L\d\d_)?[0-9A-Fa-f]{8}", n)))
 
 
@@ -315,6 +312,15 @@ def remove_tmpdirs():
 atexit.register(remove_tmpdirs)
 
 
+ASM_BLOCK = re.compile(r"^[ \t]*(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\([^;\n]*\);?", re.M)
+
+
+def without_asm_blocks(src, flags):
+    """`src` as an @ps2as file's slice holds it. SN's assembler crashes on the .s files such a block
+    includes, so the build assembles them on their own (build_text.file_slices())."""
+    return ASM_BLOCK.sub("", src) if "@ps2as" in flags else src
+
+
 def compile_c(src_path, flags, args, name=None):
     import build_text
     import eeas
@@ -323,7 +329,7 @@ def compile_c(src_path, flags, args, name=None):
     except ValueError as e:
         print("COMPILE ERROR\n" + str(e))
         return None
-    src = open(src_path).read()
+    src = without_asm_blocks(open(src_path).read(), flags)
     if LEVEL["names"] is not None:
         import level_tree
         src = level_tree.level_names(src, LEVEL["fe"])
@@ -786,7 +792,8 @@ def main(argv=None):
 
     with open(args.file) as _sf:
         src = _sf.read()
-    names = args.names or definitions(src)
+    aliases = srcnames.aliases(src)
+    names = [aliases.get(n, n) for n in args.names] or definitions(src)
     if not names:
         sys.exit("no game function definitions found; pass the function name")
     m = LEVEL_FUNC.match(names[0])

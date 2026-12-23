@@ -1,21 +1,23 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L31_00427608 */
 #include "vu0.h"
 typedef struct {
     u8 pad0[0x80];
     f32 pos[4];
-} S_00427608;
+} HeroInFrontPositionView;
 
-extern S_00427608 D_001A4BE0;
-extern f32 func_L31_00424440(u8 *, f32 *, s32);
+extern HeroInFrontPositionView hero;
+extern f32 moby_bearing_to_point(u8 *, f32 *, s32);
 
 /* Returns 1 if the hero is within r of the moby in x and h in z and on the side it faces
    (bearing below 90 degrees). */
-s32 func_L31_00427608(u8 *moby, f32 x_range, f32 z_range) {
-    if (fabs_asm(D_001A4BE0.pos[0] - *(f32 *)(moby + 0x10)) < x_range
-        && func_L31_00424440(moby, D_001A4BE0.pos, 0) < 1.5707964f
-        && fabs_asm(D_001A4BE0.pos[2] - *(f32 *)(moby + 0x18)) < z_range) {
+s32 hero_in_front_within(u8 *moby, f32 x_range, f32 z_range) {
+    if (fabs_asm(hero.pos[0] - *(f32 *)(moby + 0x10)) < x_range
+        && moby_bearing_to_point(moby, hero.pos, 0) < 1.5707964f
+        && fabs_asm(hero.pos[2] - *(f32 *)(moby + 0x18)) < z_range) {
         return 1;
     }
     return 0;

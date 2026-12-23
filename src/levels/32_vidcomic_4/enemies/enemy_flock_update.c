@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_32.h"
 
 /* localdecomp:start func_L32_003B8160 */
-void func_003C2880(void *);
-void func_L32_003B8230(void *);
+void moby_remove(void *);
+void enemy_flock_cohesion(void *);
 
 /* Update of an enemy flock controller: forgets members that have been removed and counts the
    rest, removes itself once it is empty and no longer being fed, and otherwise pulls the members
    together. */
-void func_L32_003B8160(void *moby) {
+void enemy_flock_update(void *moby) {
     u8 *pvars;
     s32 *member;
     s32 i;
@@ -28,16 +30,16 @@ void func_L32_003B8160(void *moby) {
         member++;
     } while (i >= 0);
     if (*(s32 *)(pvars + 0x88) == 0 && *(s32 *)(pvars + 0x8C) == 0) {
-        func_003C2880(moby);
+        moby_remove(moby);
     } else {
-        func_L32_003B8230(moby);
+        enemy_flock_cohesion(moby);
     }
 }
 /* localdecomp:end func_L32_003B8160 */
 
 /* localdecomp:start func_L32_003B81F0 */
 /* Adds a member to the flock in its first free slot of 32; nothing happens if the flock is full. */
-void func_L32_003B81F0(u8 *flock, s32 member) {
+void enemy_flock_add(u8 *flock, s32 member) {
     s32 i;
     s32 added;
     s32 *slot;

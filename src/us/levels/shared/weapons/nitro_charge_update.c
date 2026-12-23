@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00361FA8 (src/levels/shared/L01_0035F480.c). */
 #include "common.h"
 
@@ -11,19 +13,19 @@ typedef struct {
 
 #include "vu0.h"
 typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_0035FEC8;
-extern u8 D_00142637[];
+extern u8 nitro_weapon_row_us[];
 typedef struct { u8 pad; u8 kind; u8 rest[238]; } Row_0035FEC8;
 extern Row_0035FEC8 D_L01_002C5600_0035FEC8[];
 extern u8 *D_L01_00221098[];
 #include "vu0.h"
 extern f32 D_L01_001DD710;
-extern u8 D_001A4C60[];
+extern u8 hero_position_us[];
 extern void func_L01_00361D60_003609D0(void *);
 extern void func_L01_003609D0(void *);
 extern void func_L01_00361AC0_003609D0();
 extern void fe_func_003A9440(s32, s32);
 extern void fe_func_0038AF30(s32, s32, s32, s32, unsigned long);
-extern s16 D_001CFEC0[];
+extern s16 screen_state_us[];
 #include "vu0.h"
 typedef struct {
     u8 pad00[0x18];
@@ -41,12 +43,12 @@ typedef struct {
 typedef struct { u8 p0; u8 kind; u8 pad[0xEE]; } Gun_00360A48;
 extern f32 D_L01_001DD718;
 extern f32 D_L01_001DD71C;
-extern f32 D_L01_001DD720;
+extern f32 agents_marker_red_colours;
 extern f32 D_L01_001DD724;
-extern f32 D_L01_001DD728;
-extern f32 D_L01_001DD72C;
+extern f32 agents_out_count_us;
+extern f32 agent_bullet_glow_texture;
 extern u8 D_L01_001E2A40[];
-extern u8 D_001A4EC0[];
+extern u8 hero_gravity_down_us[];
 extern f32 D_L01_0028C6B0[][3];
 extern s32 D_L01_0028C8A8[];
 extern f32 D_L01_0028C950[];
@@ -63,16 +65,16 @@ extern void fe_func_0038D640(s128 *, void *, s128 *);
 extern void func_003886E8(s128 *, s128 *, f32);
 extern void func_L01_003612E0(s128 *, f32, f32, f32, s32, f32, s32, s32);
 #include "vu0.h"
-extern u8 D_00142637[];
+extern u8 nitro_weapon_row_us[];
 typedef struct { u8 pad0; u8 active; u8 pad2[238]; } Row_00361690;
 extern Row_00361690 D_L01_002C5600_00361690[];
-extern u8 *D_001A71A0[];
+extern u8 *hero_moby[];
 extern f32 D_L01_001DD718;
 extern f32 D_L01_001DD724;
 extern f32 D_L01_001DD71C;
 extern f32 D_L01_001DD728_00361690;
-extern f32 D_L01_001DD720;
-extern f32 D_L01_001DD72C;
+extern f32 agents_marker_red_colours;
+extern f32 agent_bullet_glow_texture;
 extern f32 D_L01_001DD70C;
 extern f32 D_L01_001E1AA0;
 extern f32 D_L01_001E1AA4;
@@ -87,12 +89,12 @@ typedef struct {
     f32 uv[4][2];
     unsigned long tag0, texture, tag1, tag2;
 } Strip_00361AC0;
-extern s32 D_L01_001DD730, D_L01_001DD734, D_L01_001DD738, D_L01_001DD73C, D_L01_001DD740, D_L01_001DD744;
+extern s32 agent_bullet_glow_color, agent_bullet_spin_degrees, agent_bullet_spark_size, agent_bullet_glow_size, agent_bullet_tracer_distance, D_L01_001DD744;
 extern s32 D_L01_001DD748;
 extern f32 D_L01_001DD704;
-extern u8 D_00142637[];
+extern u8 nitro_weapon_row_us[];
 typedef struct { u8 p0; u8 kind; u8 pad[0xEE]; } Gun_00361AC0;
-extern Gun_00361AC0 D_L01_002C5600[];
+extern Gun_00361AC0 weapon_table_l01_us_l01[];
 extern s16 D_L01_002B3080[][8];
 extern S_38C110v D_L01_002B2B80[];
 extern f32 D_L01_002B3480[][2];
@@ -106,7 +108,7 @@ typedef struct {
     f32 uv[4][2];
     unsigned long tag0, texture, tag1, tag2;
 } Strip_00361D60;
-extern s32 D_L01_001DD730, D_L01_001DD734, D_L01_001DD738, D_L01_001DD73C, D_L01_001DD740, D_L01_001DD744;
+extern s32 agent_bullet_glow_color, agent_bullet_spin_degrees, agent_bullet_spark_size, agent_bullet_glow_size, agent_bullet_tracer_distance, D_L01_001DD744;
 extern s32 D_L01_001DD748;
 extern f32 D_L01_001DD704;
 extern s16 D_L01_002B3080[][8];
@@ -131,20 +133,20 @@ typedef struct {
     s32 w58;
 } S_00361FA8;
 typedef struct { u8 pad[0x25C0]; u8 *moby; } Hero_00361FA8;
-extern Hero_00361FA8 D_001A4BE0;
-extern u8 *D_L01_001EAA98[];
-extern s32 D_001D545C;
+extern Hero_00361FA8 hero_us;
+extern u8 *coll_hit_moby_us[];
+extern s32 level_current_us;
 extern u8 D_L01_001DB030;
-extern u8 D_L01_001EAA80[];
-extern u8 D_L01_001EAAA0[];
-extern u8 D_L01_001EAAC0[];
+extern u8 coll_result_us[];
+extern u8 coll_hit_point_us_l01[];
+extern u8 coll_hit_normal_us[];
 extern u8 D_L01_001DD790_00361218[8];
 __asm__(".extern D_L01_001DD790_00361218, 8");
 extern s32 D_L01_001E1178;
 __asm__(".extern D_L01_001E1178, 4");
-extern void func_L01_00444070(void *, f32);
+extern void blob_shadow_add(void *, f32);
 extern f32 func_00389380(f32, f32);
-extern void func_L01_004C41E8(void *, void *);
+extern void gravity_up(void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
 extern f32 func_00388730(void *, void *);
@@ -152,24 +154,24 @@ extern f32 func_00388978(f32);
 extern f32 func_00388960(f32);
 extern void func_003890D8(void *, void *);
 extern void func_00388EB8(void *, void *, void *);
-extern void func_L01_004C4AD8(s32, void *, s32);
-extern void func_L01_004C4190(void *, void *, f32);
-extern s32 func_L01_004C7670(void);
-extern void func_L01_004C6EC8(void *, void *);
+extern void projectile_curve_update(s32, void *, s32);
+extern void projectile_gravity(void *, void *, f32);
+extern s32 hero_ground_carry_check(void);
+extern void vec_copy_unless_flag(void *, void *);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern s32 func_003BF5E0();
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_0040C260(void *, void *, void *);
-extern s32 func_L01_003F9498(void *, s32, void *, f32);
-extern f32 func_L01_0040C040(void *, void *);
+extern void moby_set_state(void *, s32, s32);
+extern void vec_reflect(void *, void *, void *);
+extern s32 coll_sphere_push(void *, s32, void *, f32);
+extern f32 dist2_xy(void *, void *);
 extern s32 func_00388398(void *);
 extern f32 func_0037E250(f32, f32);
-extern void *func_L01_0035E5D8(s32, void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32);
-extern void *func_L01_0038A668(void *, void *, void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32);
+extern void *nitro_blast_spawn_us(s32, void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32);
+extern void *eruptor_blast_spawn_us(void *, void *, void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32);
 extern void func_0039FE80(s32, s32, s32);
 extern void func_003BD360(void *);
 
-void func_L01_00361218(u8 *o) {
+void nitro_charge_update_us(u8 *o) {
     S_00361FA8 *s;
     vu0_v4 v20;
     vu0_v4 *p20;
@@ -188,12 +190,12 @@ void func_L01_00361218(u8 *o) {
     s32 idx;
 
     s = *(S_00361FA8 **)(o + 0x68);
-    func_L01_00444070(o, 0.75f);
+    blob_shadow_add(o, 0.75f);
     switch (o[0x20]) {
     case 0:
         *(f32 *)(o + 0xF0) = func_00389380(*(f32 *)(o + 0xF0), 0.069813177f);
         *(f32 *)(o + 0xF4) = func_00389380(*(f32 *)(o + 0xF4), 0.189077333f);
-        func_L01_004C41E8(o + 0x10, &v30);
+        gravity_up(o + 0x10, &v30);
         func_00388830(&v40, o + 0xE0, 1.0f);
         func_00388758(&v60, &v40, &v30);
         f = func_00388730(&v40, &v30) * 0.5f;
@@ -204,92 +206,92 @@ void func_L01_00361218(u8 *o) {
         p20 = &v20;
         *p20 = *(vu0_v4 *)(o + 0x10);
         vec_add_ab(o + 0x10, o + 0x10, s);
-        func_L01_004C4AD8(s->w44, s, 0);
-        func_L01_004C4190(o + 0x10, s, 0.00333333341f);
-        if (func_L01_004C7670() != 0) {
-            func_L01_004C6EC8(o + 0x10, o + 0x10);
+        projectile_curve_update(s->w44, s, 0);
+        projectile_gravity(o + 0x10, s, 0.00333333341f);
+        if (hero_ground_carry_check() != 0) {
+            vec_copy_unless_flag(o + 0x10, o + 0x10);
         }
-        *(s32 *)(D_001A4BE0.moby + 0x98) = 0;
+        *(s32 *)(hero_us.moby + 0x98) = 0;
         if (func_003CE740(p20, o + 0x10, 0, o, 0) != 0) {
-            t = D_L01_001EAA98[0];
+            t = coll_hit_moby_us[0];
             if (t == 0) {
                 goto l23c;
             }
             h = *(s16 *)(t + 0xAA);
             if (h == 0x1865 || h == 0 || h == 0x1885) {
-                func_L01_00441FB8(o, 0, -1);
+                moby_set_state(o, 0, -1);
             } else {
                 if (func_003BF5E0(t) != 0) {
                     goto l23c;
                 }
-                func_L01_00441FB8(o, 1, -1);
+                moby_set_state(o, 1, -1);
             }
             goto l274;
 l23c:
-            func_L01_00441FB8(o, 2, -1);
+            moby_set_state(o, 2, -1);
             s->w4C = 10;
-            s->v30 = *(vu0_v4 *)D_L01_001EAAC0;
-            func_L01_0040C260(s, s, &s->v30);
+            s->v30 = *(vu0_v4 *)coll_hit_normal_us;
+            vec_reflect(s, s, &s->v30);
         }
 l274:
-        hero = D_001A4BE0.moby;
+        hero = hero_us.moby;
         *(s32 *)(hero + 0x98) = *(s32 *)(*(u8 **)(hero + 0x24) + 0x10);
-        if (func_L01_003F9498(o + 0x10, 0, D_001A4BE0.moby, 1.5f) != 0) {
-            gq = D_L01_001EAA80;
+        if (coll_sphere_push(o + 0x10, 0, hero_us.moby, 1.5f) != 0) {
+            gq = coll_result_us;
             t = *(u8 **)(gq + 0x18);
             if (t != 0 && func_003BF5E0(t) == 0) {
                 t = *(u8 **)(gq + 0x18);
                 if (t != 0 && *(u8 **)(t + 0x24) != 0 && *(u8 *)(*(u8 **)(t + 0x24) + 0x46) == 5) {
                     if (*(s16 *)(t + 0xAA) != 0x1AE6) {
-                        func_L01_00441FB8(o, 1, -1);
+                        moby_set_state(o, 1, -1);
                     }
                 }
             }
         }
         if (D_L01_001DB030 != 0) {
-            if (D_001D545C == 5) {
+            if (level_current_us == 5) {
                 if (*(f32 *)(o + 0x18) <= 32.5f) {
-                    func_L01_00441FB8(o, 1, -1);
+                    moby_set_state(o, 1, -1);
                 } else {
-                    g = func_L01_0040C040(D_L01_001DD790_00361218, o + 0x10);
+                    g = dist2_xy(D_L01_001DD790_00361218, o + 0x10);
                     if (400.0f < g) {
-                        func_L01_00441FB8(o, 1, -1);
+                        moby_set_state(o, 1, -1);
                     }
                 }
             }
         }
-        func_L01_004C41E8(o + 0x10, &m70[3]);
+        gravity_up(o + 0x10, &m70[3]);
         func_00388830(&m70[3], &m70[3], -1.0f);
         vec_add_ab(&m70[3], o + 0x10, &m70[3]);
         func_00388398(&s->w48);
         if (s->w48 < 10) {
             if (func_003CE740(o + 0x10, &m70[3], 0, o, 0) != 0) {
-                func_L01_00441FB8(o, 1, -1);
+                moby_set_state(o, 1, -1);
             }
         }
         break;
     case 2:
         if (func_00388398(&s->w4C) == 0) {
             vec_add_ab(o + 0x10, o + 0x10, s);
-            func_L01_004C4AD8(s->w44, s, 0);
-            func_L01_004C4190(o + 0x10, s, 0.00333333341f);
-            func_L01_004C6EC8(o + 0x10, o + 0x10);
+            projectile_curve_update(s->w44, s, 0);
+            projectile_gravity(o + 0x10, s, 0.00333333341f);
+            vec_copy_unless_flag(o + 0x10, o + 0x10);
         } else {
-            func_L01_00441FB8(o, 1, -1);
+            moby_set_state(o, 1, -1);
         }
         break;
     case 1:
-        func_L01_004C41E8(o + 0x10, &vb0);
+        gravity_up(o + 0x10, &vb0);
         func_00388830(&vb0, &vb0, -20.0f);
         vec_add_ba(&vb0, &vb0, o + 0x10);
         if (func_003CE740(o + 0x10, &vb0, 2, o, 0) != 0) {
-            vb0 = *(vu0_v4 *)D_L01_001EAAA0;
+            vb0 = *(vu0_v4 *)coll_hit_point_us_l01;
         }
         if (s->w50 == 0) {
-            func_L01_0035E5D8(s->w54, o + 0x10, &vb0, 0x18, 0x41, 0x1AFF2020, 0x1AFF2020, 0xFF2020, 0xFF2020, 120, s->w58,
+            nitro_blast_spawn_us(s->w54, o + 0x10, &vb0, 0x18, 0x41, 0x1AFF2020, 0x1AFF2020, 0xFF2020, 0xFF2020, 120, s->w58,
                                        func_0037E250(0.0145444116f, 0.0290888231f), 0.09f, 5.0f, 1.5f);
         } else {
-            func_L01_0038A668(o + 0x10, &vb0, s, 0x18, 0x41, 0x1AFF2020, 0x1AFF2020, 0xFF2020, 0xFF2020, 120,
+            eruptor_blast_spawn_us(o + 0x10, &vb0, s, 0x18, 0x41, 0x1AFF2020, 0x1AFF2020, 0xFF2020, 0xFF2020, 120,
                                        func_0037E250(0.0145444116f, 0.0290888231f), 0.09f, 5.0f, 1.5f);
         }
         func_0039FE80(0, 0, (s32)o);

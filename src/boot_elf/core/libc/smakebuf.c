@@ -1,59 +1,61 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/libc/smakebuf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 116F80.c's earlier functions */
-extern void func_0011B240(s32);
-extern void func_0013AFE8(s32) __attribute__((noreturn));
+extern void libc_raise(s32);
+extern void program_terminate(s32) __attribute__((noreturn));
 
-typedef struct Reent_116F98 {
+typedef struct AssertReent {
     u8 pad0[0xC];
     void *err;
-} Reent_116F98;
-extern void *D_0013D770[];
-extern char D_00150080[];
-extern s32 func_00118950(void *, char *, ...);
-extern void func_00116F80(void);
+} AssertReent;
+extern void *libc_impure_ptr[];
+extern char libc_assert_format[];
+extern s32 libc_fprintf(void *, char *, ...);
+extern void libc_abort(void);
 
-typedef struct At_116FD0 {
-    struct At_116FD0 *next;
+typedef struct AtexitBlock {
+    struct AtexitBlock *next;
     s32 ind;
     void (*fns[32])(void);
-} At_116FD0;
+} AtexitBlock;
 typedef struct {
     u8 pad148[0x148];
-    At_116FD0 *atexit;
-    At_116FD0 atexit0;
-} Reent_116FD0;
-extern void *D_0013D770[];
-extern void *func_001194E8(u32);
+    AtexitBlock *atexit;
+    AtexitBlock atexit0;
+} AtexitReent;
+extern void *libc_impure_ptr[];
+extern void *libc_malloc(u32);
 
-extern long func_0011BFD8(s32, s32, s32);
+extern long libc_strtol(s32, s32, s32);
 
 extern s32 func_0011A160();
 
-typedef struct Bigint_1171C8 {
-    struct Bigint_1171C8 *next;
+typedef struct Bigint {
+    struct Bigint *next;
     s32 k;
     s32 maxwds;
     s32 sign;
     s32 wds;
     u32 x[1];
-} Bigint_1171C8;
-extern s32 func_0011ABB8(Bigint_1171C8 *, Bigint_1171C8 *);
+} Bigint;
+extern s32 libc_bigint_compare(Bigint *, Bigint *);
 
-/* func_00118660: returns the global pointer stored at D_0013D770.
-   Retail reaches D_0013D770 through lui/%lo, so the global is declared as an
+/* `get_reent`: returns the global pointer stored at `libc_impure_ptr`.
+   Retail reaches `libc_impure_ptr` through lui/%lo, so the global is declared as an
    unsized array (never small data) and read at offset 0. */
 
-extern void *D_0013D770[];
+extern void *libc_impure_ptr[];
 
-typedef struct Reent_00118720 {
+typedef struct CleanupReent {
     u8 pad0[0x38];
     void *cleanup;
-} Reent_00118720;
-typedef struct File_00118720 {
+} CleanupReent;
+typedef struct FflushFile {
     u8 *p;
     s32 r;
     s32 w;
@@ -68,47 +70,47 @@ typedef struct File_00118720 {
     void *seek;
     void *close;
     u8 pad30[0x24];
-    Reent_00118720 *data;
-} File_00118720;
-extern void *D_0013D770[];
-extern void func_001188C0(Reent_00118720 *);
-extern s32 func_00119258(void *, void *);
+    CleanupReent *data;
+} FflushFile;
+extern void *libc_impure_ptr[];
+extern void sinit(CleanupReent *);
+extern s32 libc_fwalk(void *, void *);
 
-typedef struct { u8 *p; s32 r; s32 w; s16 flags; s16 file; u8 *base; s32 size; s32 lbfsize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *data; } F_118838;
-extern s32 func_0011B378();
-extern s32 func_0011B3E0();
-extern long func_0011B460();
-extern s32 func_0011B4C8();
+typedef struct { u8 *p; s32 r; s32 w; s16 flags; s16 file; u8 *base; s32 size; s32 lbfsize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *data; } StdStream;
+extern s32 sread();
+extern s32 swrite();
+extern long sseek();
+extern s32 sclose();
 
-extern s32 func_00118720(File_00118720 *);
+extern s32 libc_fflush(FflushFile *);
 
-extern s32 func_0011C108();
+extern s32 libc_vfiprintf();
 
-typedef struct Chunk_001189B0 {
+typedef struct MallocChunk {
     u32 prev_size;
     u32 size;
-    struct Chunk_001189B0 *fd;
-    struct Chunk_001189B0 *bk;
-} Chunk_001189B0;
-extern Chunk_001189B0 *D_0013D778[];
-extern unsigned long D_0013DB80;
-extern unsigned long D_0013DB88;
-extern void func_0011A328(void *);
-extern void func_0011A3A8(void *);
-extern s32 func_00118CA8(void *, u32);
+    struct MallocChunk *fd;
+    struct MallocChunk *bk;
+} MallocChunk;
+extern MallocChunk *libc_malloc_bins[];
+extern unsigned long libc_malloc_trim_threshold;
+extern unsigned long libc_malloc_top_pad;
+extern void malloc_lock(void *);
+extern void malloc_unlock(void *);
+extern s32 libc_malloc_trim_r(void *, u32);
 
-extern s32 func_0011F5A8();
-extern s32 D_1D48C0[];
+extern s32 libc_glue_fstat();
+extern s32 libc_errno[];
 
 typedef struct {
     u8 *base;
     u32 len;
-} Iov_118E78;
+} WriteIovec;
 typedef struct {
-    Iov_118E78 *iov;
+    WriteIovec *iov;
     s32 iovcnt;
     s32 resid;
-} Uio_118E78;
+} WriteUio;
 typedef struct {
     u8 *p;
     s32 r;
@@ -121,49 +123,49 @@ typedef struct {
     void *cookie;
     void *read;
     s32 (*write)(void *, u8 *, s32);
-} F_118E78;
-extern s32 func_0011E8C0(F_118E78 *);
-extern u8 *func_00119F3C(u8 *, s32, u32);
+} SfvwriteFile;
+extern s32 libc_swsetup(SfvwriteFile *);
+extern u8 *libc_memchr(u8 *, s32, u32);
 
 typedef struct {
     u8 pad0[0xC];
     s16 flags;
     u8 padE[0x58 - 0xE];
-} F_119258;
-typedef struct G_119258 {
-    struct G_119258 *next;
+} FwalkFile;
+typedef struct StreamGlue {
+    struct StreamGlue *next;
     s32 niobs;
-    F_119258 *iobs;
-} G_119258;
+    FwalkFile *iobs;
+} StreamGlue;
 typedef struct {
     u8 pad0[0x1D8];
-    G_119258 glue;
-} R_119258;
+    StreamGlue glue;
+} FwalkReent;
 
-extern void *D_0013D770[];
-extern void *func_001192F8(void *);
+extern void *libc_impure_ptr[];
+extern void *localeconv_r(void *);
 
 /* localdecomp:start func_00119330 */
 /* Moves the position of file descriptor fd and returns the new offset, or -1. On failure copies
    any error number into reent. */
-long func_00119330(void *reent, s32 fd, s32 offset, s32 whence) {
-    extern long func_0011F4E8();
+long libc_lseek_r(void *reent, s32 fd, s32 offset, s32 whence) {
+    extern long libc_glue_lseek();
     long result;
-    D_1D48C0[0] = 0;
-    result = func_0011F4E8(fd, offset, whence);
-    if (result == -1 && D_1D48C0[0] != 0) {
-        *(s32 *)reent = D_1D48C0[0];
+    libc_errno[0] = 0;
+    result = libc_glue_lseek(fd, offset, whence);
+    if (result == -1 && libc_errno[0] != 0) {
+        *(s32 *)reent = libc_errno[0];
     }
     return result;
 }
 /* localdecomp:end func_00119330 */
 
 /* localdecomp:start func_00119390 */
-extern long func_0011B460();
+extern long sseek();
 typedef struct {
     u8 pad0[0x3C];
     void *cleanup;
-} R_119390;
+} SmakebufReent;
 typedef struct {
     u8 *p;
     s32 r;
@@ -184,25 +186,25 @@ typedef struct {
     u8 pad44[0x4C - 0x44];
     s32 blksize;
     s32 offset;
-    R_119390 *data;
-} F_119390;
+    SmakebufReent *data;
+} SmakebufFile;
 typedef struct {
     s16 st_dev;
     u16 st_ino;
     u32 st_mode;
     u8 rest[0x70 - 8];
-} St_119390;
-extern s32 func_00118E18();
-extern void *func_001197E0();
-extern void func_00118898();
-extern s32 func_0011F5A0();
+} SmakebufStat;
+extern s32 libc_fstat_r();
+extern void *libc_malloc_r();
+extern void cleanup_r();
+extern s32 libc_glue_isatty();
 
 /* Gives stream fp its buffer. Unbuffered streams, and streams for which allocation fails, use
    the one-byte internal buffer; regular files are marked as seek-optimizable and terminals
    become line buffered. */
-void func_00119390(F_119390 *fp)
+void func_00119390(SmakebufFile *fp)
 {
-    St_119390 st;
+    SmakebufStat st;
     s32 size;
     s32 could_be_tty;
     u8 *buffer;
@@ -212,31 +214,31 @@ void func_00119390(F_119390 *fp)
         fp->size = 1;
         return;
     }
-    if (fp->file < 0 || func_00118E18(fp->data, fp->file, &st) < 0) {
+    if (fp->file < 0 || libc_fstat_r(fp->data, fp->file, &st) < 0) {
         could_be_tty = 0;
         size = 0x400;
         fp->flags |= 0x800;
     } else {
         could_be_tty = (st.st_mode & 0xF000) == 0x2000;
         size = 0x400;
-        if ((st.st_mode & 0xF000) == 0x8000 && fp->seek == (void *)func_0011B460) {
+        if ((st.st_mode & 0xF000) == 0x8000 && fp->seek == (void *)sseek) {
             fp->flags |= 0x400;
             fp->blksize = size;
         } else {
             fp->flags |= 0x800;
         }
     }
-    buffer = func_001197E0(fp->data, size);
+    buffer = libc_malloc_r(fp->data, size);
     if (buffer == 0) {
         fp->flags |= 2;
         fp->base = fp->p = fp->nbuf;
         fp->size = 1;
     } else {
-        fp->data->cleanup = func_00118898;
+        fp->data->cleanup = cleanup_r;
         fp->flags |= 0x80;
         fp->base = fp->p = buffer;
         fp->size = size;
-        if (could_be_tty && func_0011F5A0(fp->file)) {
+        if (could_be_tty && libc_glue_isatty(fp->file)) {
             fp->flags |= 1;
         }
     }

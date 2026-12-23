@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L03_003B2158 (src/levels/shared/L03_003B1E38.c). */
 #include "common.h"
 
@@ -13,8 +14,8 @@ typedef struct {
     u8 padF0[0x20];
     vu0_v4 velocity;
 } HeroAim_003B06A0;
-extern HeroAim_003B06A0 D_001A4BE0;
-extern u8 D_001A4CC0[];
+extern HeroAim_003B06A0 hero_us;
+extern u8 hero_pickup_point_us[];
 extern f32 func_00388800(void *, void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389468(f32, f32);
@@ -22,7 +23,7 @@ extern f32 func_00388770(void *);
 extern s32 func_00388398(void *);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_003887A0(void *);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
 /* PROVISIONAL, VU0 j-constraint form. Both paths share the vector subtraction. */
 static __inline__ void aim_load_target_003B2158(vu0_q *x, vu0_q *y, const void *a, const void *b) {
@@ -35,7 +36,7 @@ static __inline__ void aim_load_adjusted_003B2158(vu0_q *x, vu0_q *y, const void
             : "=j"(*x), "=j"(*y) : "m"(*(const vu0_v4 *)a), "m"(*(const vu0_v4 *)b));
 }
 
-void func_L03_003B06A0(void *arg) {
+void moby_look_at_hero_us(void *arg) {
     u8 *s = arg;
     u8 *t;
     f32 k1;
@@ -58,10 +59,10 @@ void func_L03_003B06A0(void *arg) {
         if (*(s32 *)(t + 0x128) != 0) {
             aim_load_target_003B2158(&x, &y, t + 0x100, s + 0x10);
         } else {
-            if (func_00388800(s + 0x10, &D_001A4BE0.position) < 8.0f) {
-                ang = func_00388A28(D_001A4BE0.direction.x - *(f32 *)(s + 0x10), D_001A4BE0.direction.y - *(f32 *)(s + 0x14));
+            if (func_00388800(s + 0x10, &hero_us.position) < 8.0f) {
+                ang = func_00388A28(hero_us.direction.x - *(f32 *)(s + 0x10), hero_us.direction.y - *(f32 *)(s + 0x14));
                 if (func_00389468(*(f32 *)(s + 0xF8), ang) < 1.5707964f) {
-                    if (func_00388770(&D_001A4BE0.velocity) > 0.01f) {
+                    if (func_00388770(&hero_us.velocity) > 0.01f) {
                         *(s32 *)(t + 0x114) = 120;
                     } else {
                         func_00388398(t + 0x114);
@@ -71,7 +72,7 @@ void func_L03_003B06A0(void *arg) {
             }
             if (*(s32 *)(t + 0x114) != 0) {
                 *(s32 *)(t + 0x114) = 0;
-                *(Q_003B2158 *)(t + 0x100) = *(Q_003B2158 *)D_001A4CC0;
+                *(Q_003B2158 *)(t + 0x100) = *(Q_003B2158 *)hero_pickup_point_us;
             }
         timer:
             if (func_00388398(t + 0x118)) {
@@ -80,7 +81,7 @@ void func_L03_003B06A0(void *arg) {
             if (*(s32 *)(t + 0x114) != 0) {
                 k1 = 0.04f;
                 k2 = 0.3f;
-                *(Q_003B2158 *)tgt = *(Q_003B2158 *)D_001A4CC0;
+                *(Q_003B2158 *)tgt = *(Q_003B2158 *)hero_pickup_point_us;
             } else {
                 *(Q_003B2158 *)tgt = *(Q_003B2158 *)(t + 0x100);
             }
@@ -106,7 +107,7 @@ void func_L03_003B06A0(void *arg) {
     *(f32 *)(t + 0x68) = yaw * 0.8f;
     *(f32 *)(t + 0xE8) = yaw * 0.2f;
     *(f32 *)(t + 0x64) = pitch;
-    func_L01_0044B5C8(s, t, 0, k1, k2);
-    func_L01_0044B5C8(s, t + 0x80, 1, k1, k2);
+    joint_layer_drive(s, t, 0, k1, k2);
+    joint_layer_drive(s, t + 0x80, 1, k1, k2);
 }
 /* localdecomp:end func_L03_003B06A0 */

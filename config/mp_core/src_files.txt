@@ -257,7 +257,7 @@ src/mp_core/dme/peer_stream.c 00174BE0
 src/mp_core/peer/stream_type.c 00175360
 src/mp_core/peer/request_image.c 001757C0
 src/mp_core/peer/deliver_image.c 00175868
-src/mp_core/peer/image.c 00175908
+src/mp_core/peer/stream_api.c 00175908
 src/mp_core/peer/dme_enable_peer_slot.c 00175A18
 src/mp_core/peer/state.c 00175AD0
 src/mp_core/peer/media_pool.c 00175F58

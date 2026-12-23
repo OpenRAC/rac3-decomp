@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     s32 id;
@@ -6,44 +10,44 @@ typedef struct {
     u8 b16;
     u8 b17;
     u8 pad18[2];
-} Slot_004B6C98;
+} VendorPriceSlot;
 typedef struct {
     u8 pad0[128];
     s32 cur;
     u8 pad84[188];
-    Slot_004B6C98 slots[79];
+    VendorPriceSlot slots[79];
     u8 pad76C[16];
     s32 unk77C;
-} S_00244740;
+} VendorScreenState;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} S_002C5640;
+} VendorPricedRow;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} Info_004B6C98;
+} VendorPriceRow;
 typedef struct {
     u8 active;
     u8 pad[0xEF];
-} Ent4B6DF8;
+} WeaponRowActiveView;
 typedef struct {
     s32 id;
     s32 val;
     s32 idx;
     s32 pad;
-} Item_004B7420;
+} ArmorListRow;
 typedef struct {
     u8 pad0[320];
-    Item_004B7420 items[96];
+    ArmorListRow items[96];
     s32 count;
-} List_004B7420;
+} ArmorList;
 typedef struct {
     s32 v[5];
-} Tbl_004B7420;
-typedef struct { u8 p0[72]; s32 f72; } A_4BBAF0;
+} ArmorPriceTable;
+typedef struct { u8 p0[72]; s32 f72; } VendorSaveFlags;
 typedef struct {
     s32 type;
     u8 b4;
@@ -51,28 +55,28 @@ typedef struct {
     u8 b16;
     u8 p17[2];
     u8 b19;
-} E_4BBAF0;
+} VendorFlagRow;
 typedef struct {
     u8 p0[320];
-    E_4BBAF0 e[76];
+    VendorFlagRow e[76];
     u8 p1[1856 - 320 - 76 * 20];
     s32 count;
     u8 p2[44];
     s32 f1904;
     u8 p3[4];
     s32 f1912;
-} B_4BBAF0;
+} VendorFlagScreen;
 typedef struct {
     char pad[1916];
     s32 v;
-} Unk244740;
+} VendorDiscountScreen;
 typedef struct {
     s32 id;
     s32 f4;
     s32 kind;
     s32 color;
     u8 pad[32];
-} Ent4BD808;
+} GuiTableElement;
 
 typedef struct {
     s32 a;
@@ -91,99 +95,99 @@ typedef struct {
     f32 y;
     s32 f38;
     s32 f3C;
-} S_004C17E8;
-extern S_004C17E8 D_L01_001E0F38 __attribute__((section(".sdata")));
+} VendorPopupBox;
+extern VendorPopupBox vendor_popup_box __attribute__((section(".sdata")));
 
 /* localdecomp:start func_L01_004C1838 */
 extern s32 D_L01_00244750[];
-extern u8 *D_001D52FC;
+extern u8 *hero_pad;
 typedef struct {
     u8 pad0[0x90];
     s32 v90;
-} S_004C1838;
-extern S_004C1838 D_L01_002446C0[];
+} VendorScreenPopupView;
+extern VendorScreenPopupView vendor_screen[];
 __asm__(".extern D_001D52FC, 16");
-extern s32 func_003B9BD0(s32);
-extern void func_L01_004991B8(s32, s32);
-extern void func_L01_00516D60(s32, s32);
-extern void func_L01_00516470(s32, f32, f32);
-extern void func_L01_00517538(s32, f32, f32);
-extern void func_L01_00516FD8(s32, s32);
-extern s32 func_00381FF0(s32);
+extern s32 list_widget_get(s32);
+extern void list_widget_set_overlay_visible(s32, s32);
+extern void gui_element_set_visible(s32, s32);
+extern void gui_element_set_position(s32, f32, f32);
+extern void gui_element_set_size(s32, f32, f32);
+extern void gui_element_set_text(s32, s32);
+extern s32 text_get(s32);
 
 /* Runs the popup box for one frame: fades it open (state 2), waits for one of its buttons (state
    3), fades it shut (state 4) and lays out its elements. Returns the matching pressed buttons
    while waiting, else 0. */
-s32 func_L01_004C1838(void) {
+s32 popup_update(void) {
     s8 vis; s32 visible; s32 pressed = 0, fully_open;
     f32 width, height, openness, padding, center_x, center_y, frame_width, frame_height;
     s32 show_prompt;
-    switch (D_L01_001E0F38.state) {
+    switch (vendor_popup_box.state) {
     case 0:
         break;
     case 1:
-        func_L01_004991B8(func_003B9BD0(0), 0);
+        list_widget_set_overlay_visible(list_widget_get(0), 0);
         break;
     case 2:
-        func_L01_004991B8(func_003B9BD0(0), 1);
-        D_L01_001E0F38.alpha += 0.14000001f;
+        list_widget_set_overlay_visible(list_widget_get(0), 1);
+        vendor_popup_box.alpha += 0.14000001f;
         D_L01_00244750[0] = 0;
-        D_L01_001E0F38.dir = 1;
-        if (D_L01_001E0F38.alpha > 1.0f) D_L01_001E0F38.alpha = 1.0f;
-        else if (D_L01_001E0F38.alpha < 0.0f) D_L01_001E0F38.alpha = 0.0f;
-        if (D_L01_001E0F38.alpha == 1.0f) D_L01_001E0F38.state = 3;
+        vendor_popup_box.dir = 1;
+        if (vendor_popup_box.alpha > 1.0f) vendor_popup_box.alpha = 1.0f;
+        else if (vendor_popup_box.alpha < 0.0f) vendor_popup_box.alpha = 0.0f;
+        if (vendor_popup_box.alpha == 1.0f) vendor_popup_box.state = 3;
         break;
     case 3:
         D_L01_00244750[0] = 0;
-        func_L01_004991B8(func_003B9BD0(0), 1);
-        pressed = *(s32 *)(D_001D52FC + 0x1A4) & D_L01_001E0F38.f38;
-        if (pressed) D_L01_001E0F38.state = 4;
+        list_widget_set_overlay_visible(list_widget_get(0), 1);
+        pressed = *(s32 *)(hero_pad + 0x1A4) & vendor_popup_box.f38;
+        if (pressed) vendor_popup_box.state = 4;
         break;
     case 4:
         /* the vendor's +0x90 is held at 0 while the popup is up */
-        D_L01_002446C0[0].v90 = 0;
-        func_L01_004991B8(func_003B9BD0(0), 1);
-        D_L01_001E0F38.alpha -= 0.14000001f;
-        D_L01_001E0F38.dir = -1;
-        if (D_L01_001E0F38.alpha > 1.0f) D_L01_001E0F38.alpha = 1.0f;
-        else if (D_L01_001E0F38.alpha < 0.0f) D_L01_001E0F38.alpha = 0.0f;
-        if (D_L01_001E0F38.alpha == 0.0f) {
-            D_L01_001E0F38.state = 1;
-            D_L01_002446C0[0].v90 = 0x80;
+        vendor_screen[0].v90 = 0;
+        list_widget_set_overlay_visible(list_widget_get(0), 1);
+        vendor_popup_box.alpha -= 0.14000001f;
+        vendor_popup_box.dir = -1;
+        if (vendor_popup_box.alpha > 1.0f) vendor_popup_box.alpha = 1.0f;
+        else if (vendor_popup_box.alpha < 0.0f) vendor_popup_box.alpha = 0.0f;
+        if (vendor_popup_box.alpha == 0.0f) {
+            vendor_popup_box.state = 1;
+            vendor_screen[0].v90 = 0x80;
         }
         break;
     }
-    fully_open = D_L01_001E0F38.alpha >= 1.0f;
-    visible = D_L01_001E0F38.alpha > 0.0f;
+    fully_open = vendor_popup_box.alpha >= 1.0f;
+    visible = vendor_popup_box.alpha > 0.0f;
     center_x = 0.5f;
-    func_L01_00516D60(D_L01_001E0F38.a, fully_open);
+    gui_element_set_visible(vendor_popup_box.a, fully_open);
     center_y = 0.3f;
-    func_L01_00516D60(D_L01_001E0F38.b, fully_open & D_L01_001E0F38.f3C);
+    gui_element_set_visible(vendor_popup_box.b, fully_open & vendor_popup_box.f3C);
     vis = visible;
-    func_L01_00516D60(D_L01_001E0F38.c, vis);
-    func_L01_00516D60(D_L01_001E0F38.d, vis);
-    func_L01_00516D60(D_L01_001E0F38.e, vis);
-    func_L01_00516D60(D_L01_001E0F38.f, vis);
-    width = D_L01_001E0F38.x;
-    height = D_L01_001E0F38.y;
-    openness = D_L01_001E0F38.alpha;
-    padding = D_L01_001E0F38.g;
-    show_prompt = D_L01_001E0F38.f3C;
+    gui_element_set_visible(vendor_popup_box.c, vis);
+    gui_element_set_visible(vendor_popup_box.d, vis);
+    gui_element_set_visible(vendor_popup_box.e, vis);
+    gui_element_set_visible(vendor_popup_box.f, vis);
+    width = vendor_popup_box.x;
+    height = vendor_popup_box.y;
+    openness = vendor_popup_box.alpha;
+    padding = vendor_popup_box.g;
+    show_prompt = vendor_popup_box.f3C;
     if (fully_open) {
-        func_L01_00516470(D_L01_001E0F38.a, center_x, 0.29000002f - (f32)show_prompt * 0.03f);
-        func_L01_00517538(D_L01_001E0F38.a, width, height);
-        func_L01_00516FD8(D_L01_001E0F38.a, func_00381FF0(D_L01_001E0F38.f20));
-        func_L01_00516470(D_L01_001E0F38.b, center_x, height * center_x + center_y - 0.02f);
+        gui_element_set_position(vendor_popup_box.a, center_x, 0.29000002f - (f32)show_prompt * 0.03f);
+        gui_element_set_size(vendor_popup_box.a, width, height);
+        gui_element_set_text(vendor_popup_box.a, text_get(vendor_popup_box.f20));
+        gui_element_set_position(vendor_popup_box.b, center_x, height * center_x + center_y - 0.02f);
     }
     if (visible) {
-        func_L01_00516470(D_L01_001E0F38.c, center_x, center_y);
+        gui_element_set_position(vendor_popup_box.c, center_x, center_y);
         frame_width = (width + padding) * openness;
         frame_height = (height + padding) * openness;
-        func_L01_00517538(D_L01_001E0F38.c, frame_width, frame_height);
-        func_L01_00516470(D_L01_001E0F38.d, center_x, center_y);
-        func_L01_00517538(D_L01_001E0F38.d, frame_width, frame_height);
-        func_L01_00516470(D_L01_001E0F38.e, center_x, center_y);
-        func_L01_00517538(D_L01_001E0F38.e, frame_width + 0.015f, frame_height + 0.015f);
+        gui_element_set_size(vendor_popup_box.c, frame_width, frame_height);
+        gui_element_set_position(vendor_popup_box.d, center_x, center_y);
+        gui_element_set_size(vendor_popup_box.d, frame_width, frame_height);
+        gui_element_set_position(vendor_popup_box.e, center_x, center_y);
+        gui_element_set_size(vendor_popup_box.e, frame_width + 0.015f, frame_height + 0.015f);
     }
     return pressed;
 }

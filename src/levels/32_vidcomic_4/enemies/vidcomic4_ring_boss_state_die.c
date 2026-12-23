@@ -1,151 +1,156 @@
 #include "common.h"
+#include "names/levels/data_32.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_32.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/32_vidcomic_4/enemies/vidcomic4_ring_boss_state_die.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L32_003A20C8 */
-s32 func_L01_004561B8(void *);
-extern s32 func_L30_0034D8D8(void *, f32);
-extern void func_L01_00456230(void *, s32);
-extern void func_L01_0043B9E8(void *, s32, s32, s32);
-extern void func_003C2880(void *);
-extern void func_L32_003A2468(void *, s32);
-extern u8 *D_L32_001DFE1C;
+s32 moby_state_entered(void *);
+extern s32 vidcomic_point_in_view(void *, f32);
+extern void moby_set_triggered(void *, s32);
+extern void moby_set_colour(void *, s32, s32, s32);
+extern void moby_remove(void *);
+extern void vidcomic4_ring_boss_set_camera_weights(void *, s32);
+extern u8 *moby_array;
 
 /* Ring boss death: on entry it triggers the orbiters that are on screen and removes the others,
    restores the camera weights, clears the two linked mobys' trigger flags and removes the boss. */
-void func_L32_003A20C8(void *moby) {
+void vidcomic4_ring_boss_state_die(void *moby) {
     u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
     s32 i;
     s32 *links;
     u8 **orbiter;
 
-    if (func_L01_004561B8(moby) != 0) {
+    if (moby_state_entered(moby) != 0) {
         for (i = 0; i < 6; i++) {
             orbiter = &((u8 **)(pvars + 0x200))[i];
-            if (*orbiter != 0 && func_L30_0034D8D8(*orbiter + 0x10, 1.5f) != 0) {
-                func_L01_00456230(*orbiter, 1);
-                func_L01_0043B9E8(*orbiter, pvars[0x44], pvars[0x45], pvars[0x46]);
+            if (*orbiter != 0 && vidcomic_point_in_view(*orbiter + 0x10, 1.5f) != 0) {
+                moby_set_triggered(*orbiter, 1);
+                moby_set_colour(*orbiter, pvars[0x44], pvars[0x45], pvars[0x46]);
                 (*orbiter)[0xA8] = 0xFF;
             } else {
-                func_003C2880(*orbiter);
+                moby_remove(*orbiter);
             }
             *orbiter = 0;
         }
-        func_L32_003A2468(moby, 0);
+        vidcomic4_ring_boss_set_camera_weights(moby, 0);
         links = (s32 *)(pvars + 0xE0);
         for (i = 0; i < 2; i++) {
             if (*links != -1) {
-                func_L01_00456230(D_L32_001DFE1C + (*links << 8), 0);
+                moby_set_triggered(moby_array + (*links << 8), 0);
             }
             links++;
         }
-        func_003C2880(moby);
+        moby_remove(moby);
     }
 }
 /* localdecomp:end func_L32_003A20C8 */
 
 /* localdecomp:start func_L32_003A21E0 */
-extern s32 D_L32_001DE6F8;
-extern f32 D_L32_001DE614;
-extern u8 *D_L32_001DFF00;
+extern s32 vidcomic4_ring_boss_brake_frames;
+extern f32 vidcomic4_ring_boss_fly_speed;
+extern u8 *cuboid_table;
 __asm__(".extern D_L32_001DE6F8, 4");
 __asm__(".extern D_L32_001DE614, 4");
 __asm__(".extern D_L32_001DFF00, 16");
-s32 func_L01_004561B8(void *);
-f32 func_003C4088(f32, f32, f32);
-void func_L32_003A1BF0(void *, void *, f32, f32);
-void func_L32_003A1670(void *, s32);
+s32 moby_state_entered(void *);
+f32 lerp(f32, f32, f32);
+void vidcomic4_ring_boss_move_towards(void *, void *, f32, f32);
+void vidcomic4_ring_boss_set_state(void *, s32);
 
-/* Ring boss moby state 1: brakes from full speed to zero over D_L32_001DE6F8 frames while
+/* Ring boss moby state 1: brakes from full speed to zero over `vidcomic4_ring_boss_brake_frames` frames while
    heading for its movement point, and changes to moby state 2 once the ring is at rest (pvars
    +0x229). */
-void func_L32_003A21E0(void *moby) {
+void vidcomic4_ring_boss_state_brake(void *moby) {
     u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
     f32 progress;
     f32 speed;
     s32 frames;
     u8 ring_at_rest;
 
-    if (func_L01_004561B8(moby) != 0) {
+    if (moby_state_entered(moby) != 0) {
         *(s32 *)(pvars + 0x78) = 0;
     }
     frames = *(s32 *)(pvars + 0x78);
-    progress = (f32) (frames + 1) / (f32) D_L32_001DE6F8;
+    progress = (f32) (frames + 1) / (f32) vidcomic4_ring_boss_brake_frames;
     *(s32 *)(pvars + 0x78) = frames + 1;
     if (progress > 1.0f) {
         progress = 1.0f;
     }
-    speed = func_003C4088(D_L32_001DE614, 0.0f, progress);
+    speed = lerp(vidcomic4_ring_boss_fly_speed, 0.0f, progress);
     if (*(s16 *)(pvars + 0x22A) != -1) {
-        func_L32_003A1BF0(moby, D_L32_001DFF00 + ((*(s32 *)(pvars + (*(s16 *)(pvars + 0x22A) << 2) + 0x90)) << 7) + 0x30, speed, 1.0f - progress);
+        vidcomic4_ring_boss_move_towards(moby, cuboid_table + ((*(s32 *)(pvars + (*(s16 *)(pvars + 0x22A) << 2) + 0x90)) << 7) + 0x30, speed, 1.0f - progress);
     } else {
-        func_L32_003A1BF0(moby, (u8 *)moby + 0x10, speed, 1.0f);
+        vidcomic4_ring_boss_move_towards(moby, (u8 *)moby + 0x10, speed, 1.0f);
     }
     ring_at_rest = *(u8 *)(pvars + 0x229);
     if (ring_at_rest != 0) {
-        func_L32_003A1670(moby, 2);
+        vidcomic4_ring_boss_set_state(moby, 2);
     }
 }
 /* localdecomp:end func_L32_003A21E0 */
 
 /* localdecomp:start func_L32_003A22E0 */
-extern f32 D_L32_001DE6A4;
+extern f32 vidcomic4_ring_boss_arrive_distance;
 __asm__(".extern D_L32_001DFF00, 16");
-f32 func_0038CF00(void *, void *);
-void func_L32_003A1D30(void *);
+f32 vec_distance(void *, void *);
+void vidcomic4_ring_boss_pick_move_point(void *);
 
 /* Returns the position of the cuboid that is the ring boss's current movement point. */
 static __inline__ u8 *target_pos_003A22E0(u8 *pvars) {
     u8 *points = pvars + 0x90;
 
-    return D_L32_001DFF00 + (*(s32 *)(points + (*(s16 *)(pvars + 0x22A) << 2)) << 7) + 0x30;
+    return cuboid_table + (*(s32 *)(points + (*(s16 *)(pvars + 0x22A) << 2)) << 7) + 0x30;
 }
 
 /* Ring boss moby state 2: flies to its movement point. On arrival (or with none) it picks the
    next one and requests an attack; when the ring leaves rest it goes back to moby state 1. */
-void func_L32_003A22E0(void *moby) {
+void vidcomic4_ring_boss_state_fly(void *moby) {
     u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
 
     if (*(s16 *)(pvars + 0x22A) == -1 ||
-        func_0038CF00((u8 *)moby + 0x10, target_pos_003A22E0(pvars)) < D_L32_001DE6A4) {
-        func_L32_003A1D30(moby);
+        vec_distance((u8 *)moby + 0x10, target_pos_003A22E0(pvars)) < vidcomic4_ring_boss_arrive_distance) {
+        vidcomic4_ring_boss_pick_move_point(moby);
         *(u8 *)(pvars + 0x228) = 1;
     }
-    func_L32_003A1BF0(moby, target_pos_003A22E0(pvars), D_L32_001DE614, 1.0f);
+    vidcomic4_ring_boss_move_towards(moby, target_pos_003A22E0(pvars), vidcomic4_ring_boss_fly_speed, 1.0f);
     if (*(u8 *)(pvars + 0x229) == 0) {
-        func_L32_003A1670(moby, 1);
+        vidcomic4_ring_boss_set_state(moby, 1);
     }
 }
 /* localdecomp:end func_L32_003A22E0 */
 
 /* localdecomp:start func_L32_003A23C8 */
-extern s32 func_00382380(void *, s32, s32);
-extern void func_L01_00456230(void *, s32);
-extern void func_L32_003A1670(void *, s32);
-extern void func_L32_003A2468(void *, s32);
-extern u8 D_1A4C60[];
-extern u8 *D_L32_001DFE1C;
+extern s32 point_in_cuboid(void *, s32, s32);
+extern void moby_set_triggered(void *, s32);
+extern void vidcomic4_ring_boss_set_state(void *, s32);
+extern void vidcomic4_ring_boss_set_camera_weights(void *, s32);
+extern u8 hero_position[];
+extern u8 *moby_array;
 
 /* Ring boss waiting state: once the hero enters the cuboid at pvars +0xEC it sets the camera
    weights, triggers the two linked mobys and starts flying. */
-void func_L32_003A23C8(void *moby) {
+void vidcomic4_ring_boss_state_wait_for_hero(void *moby) {
     u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
     s32 i;
     s32 none;
     s32 *links;
     u8 *base;
 
-    if (func_00382380(D_1A4C60, *(s32 *)(pvars + 0xEC), 0)) {
-        func_L32_003A2468(moby, 1);
+    if (point_in_cuboid(hero_position, *(s32 *)(pvars + 0xEC), 0)) {
+        vidcomic4_ring_boss_set_camera_weights(moby, 1);
         links = (s32 *)(pvars + 0xE0);
         none = -1;
         for (i = 1; i >= 0; i--) {
-            base = D_L32_001DFE1C;
+            base = moby_array;
             if (*links != none) {
-                func_L01_00456230(base + (*links << 8), 1);
+                moby_set_triggered(base + (*links << 8), 1);
             }
             links++;
         }
-        func_L32_003A1670(moby, 2);
+        vidcomic4_ring_boss_set_state(moby, 2);
     }
 }
 /* localdecomp:end func_L32_003A23C8 */
@@ -162,7 +167,7 @@ static __inline__ f32 *elem_003A2468(u8 **table, s32 index) {
 /* Switches the float weights in the pvars of the moby at pvars +0x218 (probably the camera's):
    with a nonzero flag the entry whose index is at +0xE8 is 1 and the entries named by the four
    indices at +0x80 are 0, and with zero the reverse. */
-void func_L32_003A2468(void *moby, s32 fight) {
+void vidcomic4_ring_boss_set_camera_weights(void *moby, s32 fight) {
     u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
     u8 *camera;
     u8 *camera_pvars;

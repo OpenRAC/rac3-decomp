@@ -1,17 +1,20 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00543818 */
 #include "vu0.h"
-extern s32 D_L39_002412DC;
-extern s32 D_L39_00243F20[2];
-extern void func_L01_0043A430(u8 *, s32, u8 *);
-extern void func_0038D278(u8 *);
-extern void func_L01_004450F0(u8 *, s32, s32);
+extern s32 current_level_mp;
+extern s32 world_up_mp[2];
+extern void joint_layer_hook(u8 *, s32, u8 *);
+extern void mat3_identity(u8 *);
+extern void moby_set_state(u8 *, s32, s32);
 
 /* Initializes a vehicle's pvars: clears its motion, sets its maximum health by level (100 to
    400), its ammunition and timers, hooks its joint layers and copies its starting position and
    axes. */
-void func_L39_00543818(u8 *moby) {
+void hover_vehicle_init_pvars(u8 *moby) {
     u8 *pvars;
     s32 i;
     s32 level;
@@ -21,7 +24,7 @@ void func_L39_00543818(u8 *moby) {
     qzero(pvars + 0x2A0);
     qzero(pvars + 0x2B0);
     qzero(pvars + 0x3F0);
-    level = D_L39_002412DC;
+    level = current_level_mp;
     *(s32 *)(pvars + 0x350) = 0;
     *(s32 *)(pvars + 0x354) = 0;
     if (level == 0x12) {
@@ -74,19 +77,19 @@ void func_L39_00543818(u8 *moby) {
     for (i = 0; i < 2; i++) {
         u8 *e = pvars + i * 0x40;
         if (e[0x91] == 0) {
-            func_L01_0043A430(moby, i + 4, pvars + 0x90 + i * 0x40);
+            joint_layer_hook(moby, i + 4, pvars + 0x90 + i * 0x40);
         }
         if (e[0x111] == 0) {
-            func_L01_0043A430(moby, i + 2, pvars + 0x110 + i * 0x40);
+            joint_layer_hook(moby, i + 2, pvars + 0x110 + i * 0x40);
         }
         if (e[0x191] == 0) {
-            func_L01_0043A430(moby, i + 9, pvars + 0x190 + i * 0x40);
+            joint_layer_hook(moby, i + 9, pvars + 0x190 + i * 0x40);
         }
     }
-    func_0038D278(pvars + 0x2D0);
-    *(vu0_q *)(pvars + 0x3C0) = *(vu0_q *)D_L39_00243F20;
+    mat3_identity(pvars + 0x2D0);
+    *(vu0_q *)(pvars + 0x3C0) = *(vu0_q *)world_up_mp;
     *(s32 *)(pvars + 0x3BC) = 1;
-    func_L01_004450F0(moby, 0, 2);
+    moby_set_state(moby, 0, 2);
     *(vu0_q *)(pvars + 0x420) = *(vu0_q *)(moby + 0x10);
     *(vu0_q *)(pvars + 0x2D0) = *(vu0_q *)(moby + 0xC0);
     *(vu0_q *)(pvars + 0x2E0) = *(vu0_q *)(moby + 0xD0);

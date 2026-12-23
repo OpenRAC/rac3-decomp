@@ -1,49 +1,52 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00611AC8 */
 /*
  * mp_gui_element_call_s32x2: Looks up the GUI element arg0 on the multiplayer menu's own GUI
- * manager (D_L39_0024CD50, set up by func_003E6C08 when it has no pages yet; func_003E6DE8
- * gives the current page and func_003E6378 finds the element by id). The element counts only if
+ * manager (`mp_gui_manager`, set up by `gui_manager_init` when it has no pages yet; `gui_manager_current_page`
+ * gives the current page and `gui_page_find_element` finds the element by id). The element counts only if
  * its class answers a type check: the virtual call at class +0x10 with the type word. Then it
  * takes the element's type id (virtual call at class +0xC), finds the handler for that type in
- * a hash table with func_L01_00519990 (table D_L39_002FA250) and calls it with the extra
+ * a hash table with `gui_l01_handlers_find_alignment` (table `mp_gui_element_handlers_s32x2`) and calls it with the extra
  * arguments. Returns the handler's result, or 0 when there is no such element or handler. It is
  * level 39's copy of one of the gui_element_set_* functions of level 1. Extra arguments: two
- * s32. The type check word is D_L39_00245C08.
+ * s32. The type check word is `mp_gui_element_type_word_s32x2`.
  */
-extern s32 func_L39_00611AC8(s32, s32, s32);
-extern s32 func_003E6DE8(void *);
-extern s32 func_003E6378();
-extern void *func_003E6C08();
-extern s32 D_L39_00245C08;
+extern s32 mp_gui_element_call_s32x2(s32, s32, s32);
+extern s32 gui_manager_current_page(void *);
+extern s32 gui_page_find_element();
+extern void *gui_manager_init();
+extern s32 mp_gui_element_type_word_s32x2;
 
-extern u8 func_L01_00519990[];
-typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E23C0;
-extern S_003E23C0 D_L39_0024CD50;
-extern u8 D_L39_002FA250[];
-s32 func_L39_00611AC8(s32 element_id, s32 a1, s32 a2) {
+extern u8 gui_l01_handlers_find_alignment[];
+typedef struct { s32 f0; s32 f4; s32 f8[4]; } MpGuiManagerHead;
+extern MpGuiManagerHead mp_gui_manager;
+extern u8 mp_gui_element_handlers_s32x2[];
+s32 mp_gui_element_call_s32x2(s32 element_id, s32 a1, s32 a2) {
     s32 *pages;
     s32 (*handler)(void *, s32, s32);
     s32 result;
     s32 type_id;
     void *element;
-    S_003E23C0 *manager;
+    MpGuiManagerHead *manager;
 
     result = 0;
-    manager = &D_L39_0024CD50;
+    manager = &mp_gui_manager;
     if (manager->f4 != 0) {
         pages = (s32 *)manager;
     } else {
-        pages = (s32 *)func_003E6C08(manager);
+        pages = (s32 *)gui_manager_init(manager);
     }
-    element = (void *)func_003E6378(func_003E6DE8(pages), element_id);
-    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L39_00245C08) == 0)) {
+    element = (void *)gui_page_find_element(gui_manager_current_page(pages), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, mp_gui_element_type_word_s32x2) == 0)) {
         element = 0;
     }
     if (element != 0) {
         type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
-        handler = (void *)((void *(*)(void *, s32))func_L01_00519990)(D_L39_002FA250, type_id);
+        handler = (void *)((void *(*)(void *, s32))gui_l01_handlers_find_alignment)(mp_gui_element_handlers_s32x2, type_id);
         if (handler != 0) {
             result = handler(element, a1, a2);
         }

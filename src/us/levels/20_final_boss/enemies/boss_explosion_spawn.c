@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003EE6E8 (src/levels/20_final_boss/L20_003EE6E8.c) */
 /* localdecomp:start func_L20_003EC788 */
 /* from rac2-decomp's func_0032C700 */
 #include "vu0.h"
-typedef struct { vu0_v4 pos; u8 pad10[0x10]; f32 f20; u8 pad24[4]; s32 w28; s32 w2C; u8 pad30[0x350]; vu0_v4 v380; u8 pad390[0xD0]; } C_003EE6E8;
+typedef struct { vu0_v4 pos; u8 pad10[0x10]; f32 f20; u8 pad24[4]; s32 w28; s32 w2C; u8 pad30[0x350]; vu0_v4 v380; u8 pad390[0xD0]; } BossExplosionViewCameraUs;
 typedef struct {
     f32 f0;
     f32 f4;
@@ -41,7 +43,7 @@ typedef struct {
     s32 w64;
     f32 f68;
     f32 f6C;
-} V_003EE6E8;
+} BossExplosionVarsUs;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
@@ -51,24 +53,24 @@ typedef struct {
     u8 pad31;
     s16 h32;
     u8 pad34[0x68 - 0x34];
-    V_003EE6E8 *vars;
+    BossExplosionVarsUs *vars;
     u8 pad6C[0xC0 - 0x6C];
     vu0_v4 m[3];
-} M_003EE6E8;
-extern s32 D_001D52F0;
-extern C_003EE6E8 D_L20_001E2E80_003EC788[];
+} BossExplosionMobyUs;
+extern s32 current_view_index_us;
+extern BossExplosionViewCameraUs D_L20_001E2E80_003EC788[];
 extern u8 *func_003BCFB0(s32, s32);
 extern void func_00388830(void *, void *, f32);
 extern void func_003BFC18(void *, void *, s32);
 extern void func_00388758(void *, void *, void *);
-extern void func_L01_004495F8(u8 *, s32, u8 *, void *);
-extern s32 func_L01_004562A0(void *, s32, f32);
-extern f32 func_L01_0040C018(void *, void *);
+extern void moby_carry_delta(u8 *, s32, u8 *, void *);
+extern s32 sphere_in_view(void *, s32, f32);
+extern f32 vec_distance_squared(void *, void *);
 extern f32 func_00388730(void *, void *);
 extern f32 func_00388990(f32);
-extern void func_L20_003ED568(u8 *, void *, void *, f32);
+extern void boss_explosion_burst_us(u8 *, void *, void *, f32);
 
-void *func_L20_003EC788(vu0_q *pos, s32 notify, s32 w20, s32 w24, s32 w28, s32 w2C, s16 h32, s16 h30,
+void *boss_explosion_spawn_us(vu0_q *pos, s32 notify, s32 w20, s32 w24, s32 w28, s32 w2C, s16 h32, s16 h30,
                         f32 scale, f32 last, f32 f6C, f32 f68,
                         s16 h18, s16 h1C, s16 h1A, s16 h1E, s16 h16, s16 h3C, s32 w64, s32 owner,
                         s32 u0, s32 u1, s32 u2, s32 u3, s32 u4, s32 u5,
@@ -79,8 +81,8 @@ void *func_L20_003EC788(vu0_q *pos, s32 notify, s32 w20, s32 w24, s32 w28, s32 w
     vu0_v4 zero;
     vu0_v4 sphere;
     vu0_v4 diff;
-    M_003EE6E8 *self = (M_003EE6E8 *)func_003BCFB0(0x1D46, 0x80);
-    V_003EE6E8 *v;
+    BossExplosionMobyUs *self = (BossExplosionMobyUs *)func_003BCFB0(0x1D46, 0x80);
+    BossExplosionVarsUs *v;
     f32 a;
 
     if (self != 0) {
@@ -90,7 +92,7 @@ void *func_L20_003EC788(vu0_q *pos, s32 notify, s32 w20, s32 w24, s32 w28, s32 w
         v = self->vars;
         *(vu0_q *)&self->pos = *pos;
         self->pos.w = 1.0f;
-        vec_sub_ba(&delta, &D_L20_001E2E80_003EC788[D_001D52F0].pos, &self->pos);
+        vec_sub_ba(&delta, &D_L20_001E2E80_003EC788[current_view_index_us].pos, &self->pos);
         func_00388830(&delta, &delta, 1.0f);
         func_003BFC18(&self->pos, &axis, 1);
         *(vu0_q *)&self->m[0] = *(vu0_q *)&delta;
@@ -131,22 +133,22 @@ void *func_L20_003EC788(vu0_q *pos, s32 notify, s32 w20, s32 w24, s32 w28, s32 w
         v->h36 = h36;
         qzero(&zero);
         if (owner != 0) {
-            func_L01_004495F8((u8 *)self, owner, (u8 *)&self->pos, &zero);
+            moby_carry_delta((u8 *)self, owner, (u8 *)&self->pos, &zero);
         }
         *(vu0_q *)&sphere = *(vu0_q *)&self->pos;
         sphere.w = scale * 3.0f;
-        if (func_L01_004562A0(&sphere, 0, 128.0f) == 1) {
+        if (sphere_in_view(&sphere, 0, 128.0f) == 1) {
             v->h14 = 10;
             v->f8 = 0.1f;
-            if (notify != 0 && func_L01_0040C018(pos, &D_L20_001E2E80_003EC788[D_001D52F0]) < 2304.0f) {
+            if (notify != 0 && vec_distance_squared(pos, &D_L20_001E2E80_003EC788[current_view_index_us]) < 2304.0f) {
                 D_L20_001E2E80_003EC788[0].w28 = 0x28;
                 D_L20_001E2E80_003EC788[0].f20 = 0.075f;
                 D_L20_001E2E80_003EC788[0].w2C = 0;
             }
             if (v->h18 != 0) {
-                vec_sub_ab(&diff, &self->pos, &D_L20_001E2E80_003EC788[D_001D52F0].pos);
+                vec_sub_ab(&diff, &self->pos, &D_L20_001E2E80_003EC788[current_view_index_us].pos);
                 func_00388830(&diff, &diff, 1.0f);
-                a = 1.5707964f - func_00388990(func_00388730(&diff, &D_L20_001E2E80_003EC788[D_001D52F0].v380));
+                a = 1.5707964f - func_00388990(func_00388730(&diff, &D_L20_001E2E80_003EC788[current_view_index_us].v380));
                 v->h18 = 0;
                 if (a < 0.45378560f) {
                     v->h18 = 1;
@@ -156,7 +158,7 @@ void *func_L20_003EC788(vu0_q *pos, s32 notify, s32 w20, s32 w24, s32 w28, s32 w
             v->h14 = 0;
             v->h18 = 0;
         }
-        func_L20_003ED568((u8 *)self, &axis, &zero, last);
+        boss_explosion_burst_us((u8 *)self, &axis, &zero, last);
     }
     return self;
 }

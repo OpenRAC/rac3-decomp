@@ -1,12 +1,13 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* localdecomp:start func_U_003C1A90 */
 /* FAKEMATCH: asm body: whole function. The original is hand-written assembly: NTSC-U's copy of PAL's ASM_FUNC func_003C6FE0
  * (asm/handwritten/func_003C6FE0.s): the same code without PAL's two 50 Hz speed scalings by 1.2f
  * (lui/ori 0x3F99999A, mtc1, mul.s at PAL 0x3C7028 and 0x3C70A8); NTSC-U adds $f3 unscaled.
  * Hand-written on PAL ($at as data, add/addi/sub, short loop kept as a raw .word), so no C form. */
-extern void func_U_0039FE80();
-extern void func_U_003BD550();
+extern void moby_play_sound();
+extern void moby_update_sound();
 __asm__(".extern D_U_001D9D80, 4");
 
 __asm__(

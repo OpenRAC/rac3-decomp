@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_19.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_19.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L19_00336008 */
 #include "vu0.h"
@@ -7,19 +11,19 @@ typedef int Q_00336008 __attribute__((mode(TI)));
 typedef struct {
     vu0_v4 head;
     vu0_v4 pts[1];
-} S_00336008;
+} CentroidPath;
 
-extern Q_00336008 D_L19_001D66F0[];
-extern void func_0038CE20(void *, void *, f32);
+extern Q_00336008 zero_vector[];
+extern void vec_scale(void *, void *, f32);
 
-/* Writes the average of the first n points of a path, or the vector in D_L19_001D66F0 when there
+/* Writes the average of the first n points of a path, or the vector in `zero_vector` when there
    is no path or no points. */
-void func_L19_00336008(vu0_v4 *center, S_00336008 *path, s32 point_count) {
+void path_centroid(vu0_v4 *center, CentroidPath *path, s32 point_count) {
     vu0_v4 *point;
     f32 divisor;
     s32 i;
 
-    *(Q_00336008 *)center = D_L19_001D66F0[0];
+    *(Q_00336008 *)center = zero_vector[0];
     if (path == 0 || point_count == 0) {
         return;
     }
@@ -29,6 +33,6 @@ void func_L19_00336008(vu0_v4 *center, S_00336008 *path, s32 point_count) {
         vec_add_ba(center, center, point);
         point++;
     }
-    func_0038CE20(center, center, 1.0f / divisor);
+    vec_scale(center, center, 1.0f / divisor);
 }
 /* localdecomp:end func_L19_00336008 */

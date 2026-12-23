@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_00630918 */
 typedef struct {
@@ -8,12 +9,12 @@ typedef struct {
     f32 speed;
 } State_L39_00630918;
 
-extern void func_L39_00630530(State_L39_00630918 *, s32, f32);
+extern void hero_stick_move_mp(State_L39_00630918 *, s32, f32);
 
-/* Calls func_L39_00630530 with 1.0, then if the state's elapsed time is above 0 resets it from a
+/* Calls `hero_stick_move_mp` with 1.0, then if the state's elapsed time is above 0 resets it from a
  * global tick value times 1/60 times the state's speed. */
-void func_L39_00630918(State_L39_00630918 *state) {
-    func_L39_00630530(state, 0, 1.0f);
+void hero_stick_move_scaled_mp_us(State_L39_00630918 *state) {
+    hero_stick_move_mp(state, 0, 1.0f);
     if (0.0f < state->elapsed) {
         state->elapsed = *(f32 *)0x00246190 * 0.016666667535f * state->speed;
     }

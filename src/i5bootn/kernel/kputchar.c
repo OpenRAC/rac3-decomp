@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/i5bootn.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 8010A8.c's earlier functions (tools/port_from_us.py) */
-extern int func_00801080(void);
-extern void func_00801090(void);
+extern int get_memory_size_i5bootn(void);
+extern void init_tlb_i5bootn(void);
 extern void func_00801138(void);
 
 /* localdecomp:start func_008014A0 */

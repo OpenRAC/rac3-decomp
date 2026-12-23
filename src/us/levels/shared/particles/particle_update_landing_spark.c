@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00473AC8 (src/levels/shared/L01_00472C98.c). */
 #include "common.h"
 #include "vu0.h"
@@ -9,7 +11,7 @@ typedef struct {
     s32 f14;
     s16 f18;
     u8 f1A;
-} Sub_00470258;
+} LandingSparkData;
 typedef struct {
     u8 f0;
     u8 f1;
@@ -21,39 +23,39 @@ typedef struct {
     s16 fA;
     f32 fC;
     s128_00470258 f10;
-    Sub_00470258 sub;
-} Part_00470258;
+    LandingSparkData sub;
+} LandingSparkParticle;
 
 /* localdecomp:start func_L01_00470348 */
 typedef int Q_00473AC8 __attribute__((mode(TI)));
-extern u8 *D_001A71A0[];
-extern Q_00473AC8 D_L01_001EAAA0[];
-extern s32 D_L01_001D673C;
+extern u8 *hero_moby[];
+extern Q_00473AC8 coll_hit_point_us_l01[];
+extern s32 level_custom_gravity_us;
 extern vu0_v4 D_001A4EC0_00470348;
-void func_L01_00470348(Part_00470258 *particle) {
-    extern void func_L01_004C6EC8(void *, void *);
+void particle_update_landing_spark(LandingSparkParticle *particle) {
+    extern void vec_copy_unless_flag(void *, void *);
     extern s32 func_003CE740(void *, void *, s32, u8 *, s32);
     extern s32 func_003894A0(s32, s32, f32);
     extern f32 func_0037E250(f32, f32);
     extern s32 func_0037E1D8(s32);
-    extern f32 func_L01_00440918(f32, f32);
-    extern void func_L01_00467288(void *, f32, f32, s32, s32);
+    extern f32 rand_range_signed(f32, f32);
+    extern void particle_spawn_ripple(void *, f32, f32, s32, s32);
     extern void func_003886E8(void *, void *, f32);
-    extern u8 *func_L01_004633E8(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+    extern u8 *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
     extern void func_003BFC18(void *, void *, s32);
     extern s32 func_003883C8(void *);
     extern void func_003C7CE0(u8 *);
     vu0_v4 next, at, velocity;
-    Sub_00470258 *s;
+    LandingSparkData *s;
     u8 *p = (u8 *)particle;
     s32 hit;
 
     if (particle == 0) return;
     s = &particle->sub;
-    func_L01_004C6EC8(&particle->f10, &particle->f10);
+    vec_copy_unless_flag(&particle->f10, &particle->f10);
     particle->fC += -100.0f;
     vec_add_ba(&next, &particle->f10, &s->v);
-    hit = func_003CE740(&particle->f10, &next, 2, D_001A71A0[0], 0) != 0;
+    hit = func_003CE740(&particle->f10, &next, 2, hero_moby[0], 0) != 0;
     particle->f4 = func_003894A0(s->f10, s->f14, 1.0f - (f32)particle->fA / (f32)s->f18);
     if (((f32 *)&s->v)[0] != 0.0f || ((f32 *)&s->v)[1] != 0.0f || ((f32 *)&s->v)[2] != 0.0f) {
         if (hit) {
@@ -62,7 +64,7 @@ void func_L01_00470348(Part_00470258 *particle) {
             u8 max;
             f32 scale;
             s32 color;
-            particle->f10 = D_L01_001EAAA0[0];
+            particle->f10 = coll_hit_point_us_l01[0];
             qzero(&s->v);
             color = particle->f4;
             particle->fC += particle->fC;
@@ -88,7 +90,7 @@ void func_L01_00470348(Part_00470258 *particle) {
                 at.y = ((f32 *)&particle->f10)[1];
                 at.z = ((f32 *)&particle->f10)[2] + 0.01f;
                 size = func_0037E250(0.01f, 0.15f);
-                func_L01_00467288(pos, size, 5250.0f, 0, ((func_0037E1D8(6) + 20) << 24) | 0xFF8040);
+                particle_spawn_ripple(pos, size, 5250.0f, 0, ((func_0037E1D8(6) + 20) << 24) | 0xFF8040);
                 break;
             }
             case 2: {
@@ -103,9 +105,9 @@ void func_L01_00470348(Part_00470258 *particle) {
                 for (i = 0; i < 5; i++) {
                     speed = func_0037E250(0.1f, 0.2f) * 0.0166666675f;
                     func_003886E8(vel, &D_001A4EC0_00470348, -speed);
-                    spin = (s32)func_L01_00440918(1.0f, 2.0f);
+                    spin = (s32)rand_range_signed(1.0f, 2.0f);
                     size = func_0037E250(0.15f, 0.25f) * 210000.0f;
-                    created = func_L01_004633E8(pos, 0.0f, 1.0f, 1.01f, size, spin, vel, 0x7F202020, 0);
+                    created = particle_spawn_smoke_us(pos, 0.0f, 1.0f, 1.01f, size, spin, vel, 0x7F202020, 0);
                     if (created) {
                         u8 *extra = created + 0x20;
                         created[3] = 0x44;
@@ -122,7 +124,7 @@ void func_L01_00470348(Part_00470258 *particle) {
             }
         } else {
             particle->f10 = *(Q_00473AC8 *)&next;
-            if (D_L01_001D673C) {
+            if (level_custom_gravity_us) {
                 f32 accel;
                 func_003BFC18(&particle->f10, &at, 0);
                 accel = ((f32 *)&s->v)[3];

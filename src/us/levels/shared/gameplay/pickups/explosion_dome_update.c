@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_002F9738 (src/levels/shared/L01_002F7800.c): 0.0628319 -> 0.0523599 */
 /* localdecomp:start func_L01_002F9760 */
@@ -27,7 +28,7 @@ extern void func_003C2880_002F9760(void *);
 
 /* explosion_dome_update: the explosions' dome (class 0x70) grows to its scale over its life,
  * turns on all three axes and fades over the last half of its life. */
-void func_L01_002F9760(DomeMoby_2F9738 *moby)
+void explosion_dome_update_us(DomeMoby_2F9738 *moby)
 {
     DomeVars_2F9738 *vars = moby->vars;
     f32 turn = 0.0523598827f; /* 2 pi / 100 rad (3.6 degrees) a frame: NTSC-U turns 3 degrees at 60 Hz */

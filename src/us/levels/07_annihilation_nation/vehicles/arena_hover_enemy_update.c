@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L07_003ADF68. */
 /* localdecomp:start func_U_L07_003AC710 */
-extern u8 D_U_001D66B0[8];
+extern u8 zero_vector_us[8];
 
 extern void func_U_003ACBB8(u8 *);
 extern void func_U_003ACDC0(u8 *);
@@ -29,7 +31,7 @@ extern void func_U_0044F2C8(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32
 extern void func_U_00330E70(void *);
 extern s32 func_U_004A60E0(s32, s32, void *);
 
-void func_U_L07_003AC710(u8 *obj) {
+void arena_hover_enemy_update_us(u8 *obj) {
     u8 *s;
     vu0_v4 tmp;
     vu0_v4 *q;
@@ -92,7 +94,7 @@ void func_U_L07_003AC710(u8 *obj) {
     case 10:
         if (func_U_003AD4C8(obj) != 0) {
             func_U_003AD720(obj, s + 0x220);
-            func_U_003AD858(obj, D_U_001D66B0, 0.0f);
+            func_U_003AD858(obj, zero_vector_us, 0.0f);
             func_U_003ADA40(obj, 0, 0.0f);
             if (func_U_0040C950(obj + 0x10, s + 0x220) > 225.0f) {
                 func_U_003AD248((s32)obj, 7);
@@ -110,7 +112,7 @@ void func_U_L07_003AC710(u8 *obj) {
             func_U_0032CC58(position, 0, 5, 0xA, 0xA, 3, 0x14, 0, 0.3f, 0.0f, (f32)s[0x135], 1.0f,
                               0, 0, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                               0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_U_0044F2C8(obj, 0x1F, D_U_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23,
+            func_U_0044F2C8(obj, 0x1F, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23,
                               1.0f, 1.0f, 0, 3);
             func_U_00330E70(obj);
             func_U_004A60E0(2, 0, obj);

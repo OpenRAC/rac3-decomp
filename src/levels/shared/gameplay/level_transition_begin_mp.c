@@ -1,4 +1,11 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l39_0025f740.h"
+#include "names/variants/levels/shared/gameplay/level_transition_begin_mp.h"
 
 /* localdecomp:start func_L39_0060B948 */
 #include "vu0.h"
@@ -9,7 +16,7 @@ typedef struct {
     s32 type_index;
     s32 a;
     s32 b;
-} E_0060B948;
+} TransitionRule;
 
 typedef struct {
     s32 f0;
@@ -18,7 +25,7 @@ typedef struct {
     s32 fC;
     void (*f10)(void);
     void (*f14)(void);
-} F_0060B948;
+} TransitionType;
 
 typedef struct {
     u8 pad0[0x10];
@@ -36,7 +43,7 @@ typedef struct {
     s32 f250;
     s32 f254;
     s32 f258;
-} Q_0060B948;
+} TransitionViewDefaults;
 
 typedef struct {
     u8 pad0[0x20];
@@ -47,7 +54,7 @@ typedef struct {
     s16 f2E;
     u8 pad2[0x64 - 0x30];
     s32 f64;
-} R_0060B948;
+} TransitionState;
 
 __asm__(".extern D_L39_0024BB6C, 16");
 __asm__(".extern D_L39_0024BB40, 16");
@@ -62,99 +69,99 @@ __asm__(".extern D_L39_0024BA70, 16");
 __asm__(".extern D_L39_0024BA74, 16");
 __asm__(".extern D_00240288, 16");
 extern u8 D_L39_0025F580[];
-extern P_0060B948 D_L39_0025F740;
-extern R_0060B948 D_001FC340;
-extern s32 D_001FE020[];
-extern s32 D_L39_0024BB6C;
-extern s32 D_L39_0024BB40;
-extern s32 D_002412DC;
-extern s32 D_L39_00243E90;
-extern E_0060B948 D_L39_0049C228[];
-extern F_0060B948 D_L39_0049C1E0[];
-extern Q_0060B948 D_L39_0025D6C0;
-extern u8 D_L39_0024BA64;
-extern u8 D_L39_0024BA65;
-extern u8 D_L39_0024BA66;
-extern f32 D_L39_0024BA68;
-extern f32 D_L39_0024BA6C;
-extern f32 D_L39_0024BA70;
-extern f32 D_L39_0024BA74;
+extern P_0060B948 coll_result;
+extern TransitionState mp_transition_state;
+extern s32 mp_sound_state[];
+extern s32 mp_level_sound_defs;
+extern s32 requested_level_mp;
+extern s32 mp_current_level;
+extern s32 pending_cutscene_id_mp;
+extern TransitionRule transition_rules_mp[];
+extern TransitionType transition_types_mp[];
+extern TransitionViewDefaults mp_view_context;
+extern u8 fog_red;
+extern u8 fog_green;
+extern u8 fog_blue;
+extern f32 fog_near_distance_mp;
+extern f32 fog_far_distance_mp;
+extern f32 fog_near_intensity_mp;
+extern f32 fog_far_intensity_mp;
 extern f32 D_L39_0024E050[];
-extern u8 D_L39_00269500[];
-extern s32 D_00240288;
-extern u8 D_00225660[];
+extern u8 level_toc_buffer_mp[];
+extern s32 mp_menu_load_state;
+extern u8 mp_stream_state[];
 
 extern s32 D_001DA138_sda;
 extern s32 D_001DA13C_sda;
 extern s32 D_001DA11C_sda;
 extern s32 D_001DA118_sda;
-extern void (*D_001DA110_sda)(void);
+extern void (*transition_render_callback_mp)(void);
 extern void (*D_001DA104_sda)(s32, s32);
 extern s32 D_001DA108_sda;
 extern s32 D_001DA10C_sda;
 extern void (*D_001DA114_sda)(void);
 
-extern void func_0038CB78(void *, s32, s32);
-extern void func_L39_005BF798(s32, s32, s32, s32, s32);
-extern void func_L39_005BF490(void);
-extern void func_001264E0(s32);
-extern void func_00194BC8(s32, s32, s32, s32, s32);
-extern void func_00194670(void);
-extern s32 func_00193590(void);
-extern void func_L39_005F3948(void);
-extern void func_L39_005C1E10(void);
-extern void func_00193B80(s32);
-extern void func_00193B50(void);
-extern void func_00392260(s32, s32, s32);
-extern void func_00194F58(s32, void *);
-extern s32 func_001959F8(void);
-extern void func_003BE0C0(void);
+extern void fill_words(void *, s32, s32);
+extern void game_mode_push_mp(s32, s32, s32, s32, s32);
+extern void game_mode_apply_pending_mp(void);
+extern void mp_flush_cache(s32);
+extern void sound_set_reverb(s32, s32, s32, s32, s32);
+extern void sound_before_pump_stub(void);
+extern s32 sound_pump(void);
+extern void sound_stop_all_mp(void);
+extern void stream_reset_mp(void);
+extern void sound_unload_bank(s32);
+extern void sound_resolve_bank_references(void);
+extern void gfx_set_fill_color(s32, s32, s32);
+extern void mp_load_directory_entry(s32, void *);
+extern s32 net_update(void);
+extern void queue_level_change_cutscene(void);
 extern void func_L01_004CEA60_0060B948(void);
-extern void func_L39_0060B560(void);
+extern void transition_draw_scene_mp(void);
 
 /* Starts a level transition: stops sound and banks, picks the transition type for the (from, to)
    level pair from a rule table, installs its callbacks, resets fog and view defaults, loads the
    destination's table of contents and calls the type's init callback. Returns 1. */
-s32 func_L39_0060B948(void) {
+s32 level_transition_begin_mp(void) {
     s32 i;
-    E_0060B948 *rule;
-    F_0060B948 *type;
+    TransitionRule *rule;
+    TransitionType *type;
     s32 type_index;
     s32 destination;
     s32 type_id;
     s32 from_level;
     s32 to_level;
 
-    func_0038CB78(D_L39_0025F580, -1, 0x80);
-    func_L39_005BF798(6, 2, 0, 0, 0);
-    func_L39_005BF490();
-    D_L39_0025F740.f10 |= 0x80000000;
-    func_001264E0(0);
-    func_00194BC8(2, 0, 0, 0, 0);
-    func_00194670();
-    func_00193590();
-    func_L39_005F3948();
-    func_L39_005C1E10();
-    D_00225660[7] = 1;
+    fill_words(D_L39_0025F580, -1, 0x80);
+    game_mode_push_mp(6, 2, 0, 0, 0);
+    game_mode_apply_pending_mp();
+    coll_result.f10 |= 0x80000000;
+    mp_flush_cache(0);
+    sound_set_reverb(2, 0, 0, 0, 0);
+    sound_before_pump_stub();
+    sound_pump();
+    sound_stop_all_mp();
+    stream_reset_mp();
+    mp_stream_state[7] = 1;
     for (i = 0; i < 6; i++) {
-        if (D_001FE020[0x24 + i] != 0) {
-            func_00193B80(D_001FE020[0x24 + i]);
-            func_00193B50();
-            D_L39_0024BB6C = 0;
-            D_001FE020[0x24 + i] = 0;
+        if (mp_sound_state[0x24 + i] != 0) {
+            sound_unload_bank(mp_sound_state[0x24 + i]);
+            sound_resolve_bank_references();
+            mp_level_sound_defs = 0;
+            mp_sound_state[0x24 + i] = 0;
         }
     }
-    D_001FC340.f20 = 2;
-    D_001FC340.f2E = -1;
-    D_001FC340.f22 = -1;
-    D_001FC340.f2C = 0;
-    D_001FC340.f64 = -1;
-    D_L39_00243E90 = 0;
-    from_level = D_002412DC;
-    to_level = D_L39_0024BB40;
+    mp_transition_state.f20 = 2;
+    mp_transition_state.f2E = -1;
+    mp_transition_state.f22 = -1;
+    mp_transition_state.f2C = 0;
+    mp_transition_state.f64 = -1;
+    pending_cutscene_id_mp = 0;
+    from_level = mp_current_level;
+    to_level = requested_level_mp;
     D_001DA138_sda = from_level;
     D_001DA13C_sda = to_level;
-    rule = D_L39_0049C228;
+    rule = transition_rules_mp;
     i = 0;
     do {
         if (rule->from_level == -1) {
@@ -175,8 +182,8 @@ s32 func_L39_0060B948(void) {
         D_001DA118_sda = rule->a;
         type_index = rule->type_index;
     }
-    type = &D_L39_0049C1E0[type_index];
-    D_001DA110_sda = func_L39_0060B560;
+    type = &transition_types_mp[type_index];
+    transition_render_callback_mp = transition_draw_scene_mp;
     D_001DA104_sda = 0;
     D_001DA108_sda = 0;
     D_001DA10C_sda = 0;
@@ -184,35 +191,35 @@ s32 func_L39_0060B948(void) {
     if (type->f4) D_001DA104_sda = type->f4;
     if (type->f8) D_001DA108_sda = type->f8;
     if (type->fC) D_001DA10C_sda = type->fC;
-    if (type->f10) D_001DA110_sda = type->f10;
+    if (type->f10) transition_render_callback_mp = type->f10;
     if (type->f14) D_001DA114_sda = type->f14;
-    D_L39_0025D6C0.f22C = 524288.0f;
-    D_L39_0025D6C0.f238 = 255.0f;
-    D_L39_0025D6C0.f23C = 128.0f;
-    D_L39_0025D6C0.f258 = 0x10;
-    D_L39_0025D6C0.f250 = 0;
-    D_L39_0025D6C0.f254 = 0;
-    D_L39_0025D6C0.f228 = 0.0f;
+    mp_view_context.f22C = 524288.0f;
+    mp_view_context.f238 = 255.0f;
+    mp_view_context.f23C = 128.0f;
+    mp_view_context.f258 = 0x10;
+    mp_view_context.f250 = 0;
+    mp_view_context.f254 = 0;
+    mp_view_context.f228 = 0.0f;
     type_id = type->f0;
-    D_001FC340.f2E = type_id;
-    D_L39_0024BA64 = D_L39_0025D6C0.f250;
-    D_L39_0024BA65 = D_L39_0025D6C0.f254;
-    D_L39_0024BA66 = D_L39_0025D6C0.f258;
-    D_L39_0024BA68 = D_L39_0025D6C0.f228;
-    D_L39_0024BA6C = 524288.0f;
-    D_L39_0024BA70 = 255.0f;
-    D_L39_0024BA74 = 128.0f;
-    func_00392260(0, 0, 0);
-    destination = D_L39_0024BB40;
-    D_L39_0025F740.f10 |= 0x80000000;
+    mp_transition_state.f2E = type_id;
+    fog_red = mp_view_context.f250;
+    fog_green = mp_view_context.f254;
+    fog_blue = mp_view_context.f258;
+    fog_near_distance_mp = mp_view_context.f228;
+    fog_far_distance_mp = 524288.0f;
+    fog_near_intensity_mp = 255.0f;
+    fog_far_intensity_mp = 128.0f;
+    gfx_set_fill_color(0, 0, 0);
+    destination = requested_level_mp;
+    coll_result.f10 |= 0x80000000;
     qzero(D_L39_0024E050);
     D_L39_0024E050[2] = -1.0f;
-    D_002412DC = destination;
-    D_00240288 = 0;
-    (&D_00240288)[1] = 0;
-    func_00194F58(destination, D_L39_00269500);
-    func_001959F8();
-    func_003BE0C0();
+    mp_current_level = destination;
+    mp_menu_load_state = 0;
+    (&mp_menu_load_state)[1] = 0;
+    mp_load_directory_entry(destination, level_toc_buffer_mp);
+    net_update();
+    queue_level_change_cutscene();
     func_L01_004CEA60_0060B948();
     if (D_001DA104_sda != 0) {
         D_001DA104_sda(D_001DA118_sda, D_001DA11C_sda);
@@ -225,17 +232,17 @@ s32 func_L39_0060B948(void) {
 /* localdecomp:start func_L39_0060BCC0 */
 extern u8 D_001DA121_sda;
 extern void (*D_001DA114_sda)(void);
-extern s32 D_L39_0024CC40;
+extern s32 mp_first_sound_bank;
 __asm__(".extern D_L39_0024CC40, 4");
-extern s32 D_00240288;
+extern s32 mp_menu_load_state;
 __asm__(".extern D_00240288, 16");
-extern s32 D_L39_001A43E0[];
-extern u8 D_00225660[];
-extern void func_001264E0(s32);
-extern s32 func_00139E08(s32);
+extern s32 mp_memcard_words[];
+extern u8 mp_stream_state[];
+extern void mp_flush_cache(s32);
+extern s32 mp_sce_gs_sync_v(s32);
 extern s32 func_L39_001959F8(void);
-extern void func_L39_005A61D8(void);
-extern void func_L39_005A5010(void);
+extern void memcard_l39_update(void);
+extern void save_l39_screen_update(void);
 extern s32 func_L39_005A4058(void);
 extern void func_L39_00193B80(s32);
 extern s32 func_L39_00193590(void);
@@ -243,30 +250,30 @@ extern void func_L39_00193B50(void);
 extern s32 func_L39_00194B88(s32);
 extern s32 func_L39_00194A38(s32);
 extern void func_L39_005FD6F8(void);
-extern void func_00387EF0(void);
+extern void reset_draw_queues(void);
 
 /* Ends a level transition: waits for loading and the memory card to finish, unloads the first
    sound bank, removes the interrupt handlers and calls the transition's finish callback. */
-void func_L39_0060BCC0(void) {
-    (&D_00240288)[1] = 0;
+void level_transition_end_mp(void) {
+    (&mp_menu_load_state)[1] = 0;
     if (D_001DA121_sda == 0) {
         do {
-            func_001264E0(0);
-            func_00139E08(0);
+            mp_flush_cache(0);
+            mp_sce_gs_sync_v(0);
             func_L39_001959F8();
-            func_L39_005A61D8();
-            func_L39_005A5010();
+            memcard_l39_update();
+            save_l39_screen_update();
         } while (!(D_001DA121_sda = func_L39_005A4058() != 0));
     }
-    while (D_L39_001A43E0[0x57] != 2 || D_L39_001A43E0[0x59] >= 0) {
-        func_001264E0(0);
-        func_00139E08(0);
-        func_L39_005A61D8();
-        func_L39_005A5010();
+    while (mp_memcard_words[0x57] != 2 || mp_memcard_words[0x59] >= 0) {
+        mp_flush_cache(0);
+        mp_sce_gs_sync_v(0);
+        memcard_l39_update();
+        save_l39_screen_update();
         func_L39_001959F8();
     }
-    if (D_L39_0024CC40 != 0) {
-        func_L39_00193B80(D_L39_0024CC40);
+    if (mp_first_sound_bank != 0) {
+        func_L39_00193B80(mp_first_sound_bank);
     }
     while (func_L39_00193590() != 0) {
         func_L39_001959F8();
@@ -275,12 +282,12 @@ void func_L39_0060BCC0(void) {
     func_L39_00194B88(0);
     func_L39_00194A38(0);
     func_L39_00194A38(0);
-    D_00225660[7] = 0;
+    mp_stream_state[7] = 0;
     func_L39_005FD6F8();
     if (D_001DA114_sda != 0) {
         D_001DA114_sda();
     }
-    func_00387EF0();
+    reset_draw_queues();
 }
 /* localdecomp:end func_L39_0060BCC0 */
 
@@ -290,94 +297,94 @@ __asm__(".extern D_L39_0024B9C8_b, 4");
 __asm__(".extern D_L39_0024BB40, 16");
 __asm__(".extern D_L39_00243E90, 16");
 __asm__(".extern D_00240288, 16");
-extern s32 D_L39_0024B9C8;
-extern s32 D_L39_0024B9C8_b;
-extern s32 D_L39_0024BB40;
-extern s32 D_L39_00243E90;
-extern s32 D_00240288;
+extern s32 mp_menu_frame_count;
+extern s32 mp_menu_frame_count_b;
+extern s32 requested_level_mp;
+extern s32 pending_cutscene_id_mp;
+extern s32 mp_menu_load_state;
 extern u8 D_001DA120_sda;
 extern u8 D_001DA121_sda;
 extern u8 D_001DA144_sda;
 extern f32 D_001DA140_sda;
-extern s32 D_L39_0024BB94;
+extern s32 level_occlusion_mode;
 
-extern s32 func_001959F8(void);
-extern void func_L39_0060B750(void);
-extern s32 func_L39_0060B948(void);
-extern void func_00387EF0(void);
-extern void func_L01_00461818(void);
-extern s32 func_L39_0060B4C8(s32);
-extern void func_00387218(void);
-extern void func_L39_0060B428(void);
-extern void func_L39_005A61D8(void);
-extern void func_L39_005A5010(void);
-extern void func_003A92F0(s32);
-extern s32 func_00139E08(s32);
+extern s32 net_update(void);
+extern void level_transition_shutdown_mp(void);
+extern s32 level_transition_begin_mp(void);
+extern void reset_draw_queues(void);
+extern void pads_update_all(void);
+extern s32 transition_update_mp(s32);
+extern void occlusion_update(void);
+extern void transition_draw_frame_mp(void);
+extern void memcard_l39_update(void);
+extern void save_l39_screen_update(void);
+extern void packet_wait_flags(s32);
+extern s32 mp_sce_gs_sync_v(s32);
 extern s32 func_L39_005A4058(void);
-extern void func_L39_005FCDF8(void);
-extern void func_003A9150(void);
-extern void func_003923D0(void);
-extern void func_003BE200(void);
-extern void func_00392748(s32);
-extern void func_L39_00597E70(void);
-extern void func_00392350(s32);
-extern void func_L39_0058A5D0(s32);
-extern void func_L39_0060BCC0(void);
+extern void display_list_send(void);
+extern void packet_buffer_swap(void);
+extern void gfx_queue_second_draw_env(void);
+extern void transition_fixed_packets_append(void);
+extern void gfx_queue_display_copy(s32);
+extern void gfx_put_draw_env_mp(void);
+extern void queue_clear_packet(s32);
+extern void fade_to_black_mp(s32);
+extern void level_transition_end_mp(void);
 
 /* Runs a whole level transition: begins it, then draws and updates frame by frame until the step
    callback reports done, fades out and ends it. If the destination level is negative it only
    shuts down. Returns 1. */
-s32 func_L39_0060BE00(void) {
+s32 level_transition_run_mp(void) {
     s32 done;
 
-    func_001959F8();
-    if (D_L39_0024BB40 < 0) {
-        func_L39_0060B750();
+    net_update();
+    if (requested_level_mp < 0) {
+        level_transition_shutdown_mp();
         return 1;
     }
     done = 0;
-    func_001959F8();
-    func_L39_0060B948();
-    func_001959F8();
+    net_update();
+    level_transition_begin_mp();
+    net_update();
     D_001DA120_sda = 0;
     D_001DA121_sda = 0;
     while (1) {
-        func_L39_005FCDF8();
-        func_003A9150();
-        func_003923D0();
+        display_list_send();
+        packet_buffer_swap();
+        gfx_queue_second_draw_env();
         if (D_001DA144_sda != 0) {
-            func_003BE200();
+            transition_fixed_packets_append();
         } else {
-            func_00392748(1);
+            gfx_queue_display_copy(1);
         }
-        func_L39_00597E70();
-        func_00392350(0);
+        gfx_put_draw_env_mp();
+        queue_clear_packet(0);
         if (done != 0) {
             break;
         }
-        func_00387EF0();
-        func_L01_00461818();
-        func_001959F8();
-        done = func_L39_0060B4C8(D_001DA120_sda);
-        D_L39_0024BB94 = 0;
-        func_00387218();
-        func_L39_0060B428();
-        func_L39_005A61D8();
-        func_L39_005A5010();
-        func_003A92F0(1);
-        func_00139E08(0);
-        D_L39_0024B9C8_b = D_L39_0024B9C8 + 1;
-        if (D_L39_00243E90 == 0) {
+        reset_draw_queues();
+        pads_update_all();
+        net_update();
+        done = transition_update_mp(D_001DA120_sda);
+        level_occlusion_mode = 0;
+        occlusion_update();
+        transition_draw_frame_mp();
+        memcard_l39_update();
+        save_l39_screen_update();
+        packet_wait_flags(1);
+        mp_sce_gs_sync_v(0);
+        mp_menu_frame_count_b = mp_menu_frame_count + 1;
+        if (pending_cutscene_id_mp == 0) {
             D_001DA121_sda = func_L39_005A4058() != 0;
         }
-        D_001DA120_sda = D_00240288 >= 2;
+        D_001DA120_sda = mp_menu_load_state >= 2;
     }
-    func_003A92F0(1);
-    func_00139E08(0);
+    packet_wait_flags(1);
+    mp_sce_gs_sync_v(0);
     if (D_001DA140_sda > 0.0f) {
-        func_L39_0058A5D0(2);
+        fade_to_black_mp(2);
     }
-    func_L39_0060BCC0();
+    level_transition_end_mp();
     return 1;
 }
 /* localdecomp:end func_L39_0060BE00 */

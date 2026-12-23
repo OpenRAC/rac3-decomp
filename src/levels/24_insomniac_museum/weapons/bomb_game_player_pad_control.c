@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_24.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L24_00355C18 */
 #include "vu0.h"
@@ -7,25 +10,25 @@ typedef struct {
     u32 held;
     u32 pressed;
     u8 pad1A8[0x5C0 - 0x1A8];
-} Pad_00355C18;
-extern void func_003C3A10(void *, s32, s32, s32);
-extern s32 func_L01_0045AA30(void *, void *);
-extern u8 *func_L24_003B87F0(void *, f32);
-extern Pad_00355C18 D_001CD0C0[];
-extern s32 D_L24_001E0FD0[] __attribute__((section(".sdata")));
+} BombGamePad;
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern s32 walker_move_by(void *, void *);
+extern u8 *bomb_game_spawn_bomb(void *, f32);
+extern BombGamePad D_001CD0C0[];
+extern s32 bomb_game_player_ports[] __attribute__((section(".sdata")));
 __asm__(".extern D_L24_001DD578, 4");
 __asm__(".extern D_L24_001DD57C, 4");
 __asm__(".extern D_L24_001DD588, 4");
 __asm__(".extern D_L24_001DD58C, 4");
-extern f32 D_L24_001DD578;
-extern f32 D_L24_001DD57C;
-extern f32 D_L24_001DD588;
-extern f32 D_L24_001DD58C;
+extern f32 bomb_game_grid_cell_size;
+extern f32 bomb_game_walk_speed;
+extern f32 bomb_game_grid_origin_x;
+extern f32 bomb_game_grid_origin_y;
 
 /* Lets a controller drive a minigame character: the d-pad moves and turns it, playing the walk
    or idle animation, and cross spawns an item into a free slot, snapped to the nearest grid
    cell. The character's class selects which player's controller is read. */
-void func_L24_00355C18(u8 *moby, s32 walk_anim, s32 idle_anim, u8 **items, s32 max_items, f32 item_value) {
+void bomb_game_player_pad_control(u8 *moby, s32 walk_anim, s32 idle_anim, u8 **items, s32 max_items, f32 item_value) {
     f32 move[4];
     s32 player;
     s32 port;
@@ -58,54 +61,54 @@ void func_L24_00355C18(u8 *moby, s32 walk_anim, s32 idle_anim, u8 **items, s32 m
         player = 3;
         break;
     }
-    port = D_L24_001E0FD0[player];
+    port = bomb_game_player_ports[player];
     if (port == -1) {
         return;
     }
     player = port;
     held = (D_001CD0C0 + player)->held;
     if (held & 0x1000) {
-        move[1] = move[1] - D_L24_001DD57C;
+        move[1] = move[1] - bomb_game_walk_speed;
         *(f32 *)(moby + 0xF8) = -1.5707964f;
     } else if (held & 0x4000) {
-        move[1] = move[1] + D_L24_001DD57C;
+        move[1] = move[1] + bomb_game_walk_speed;
         *(f32 *)(moby + 0xF8) = 1.5707964f;
     } else if (held & 0x8000) {
-        move[0] = move[0] + D_L24_001DD57C;
+        move[0] = move[0] + bomb_game_walk_speed;
         *(f32 *)(moby + 0xF8) = 0.0f;
     } else if (held & 0x2000) {
-        move[0] = move[0] - D_L24_001DD57C;
+        move[0] = move[0] - bomb_game_walk_speed;
         *(f32 *)(moby + 0xF8) = 3.1415927f;
     }
     if ((D_001CD0C0 + player)->held & 0xF000) {
         if (moby[0x43] != walk_anim) {
-            func_003C3A10(moby, walk_anim, 0, 3);
+            moby_anim_blend(moby, walk_anim, 0, 3);
         }
-        func_L01_0045AA30(moby, move);
+        walker_move_by(moby, move);
     } else if (moby[0x43] != idle_anim) {
-        func_003C3A10(moby, idle_anim, 0, 3);
+        moby_anim_blend(moby, idle_anim, 0, 3);
     }
     if ((D_001CD0C0 + player)->pressed & 0x40) {
         for (slot = 0; slot < max_items; slot++) {
             if (items[slot] == 0) {
-                items[slot] = func_L24_003B87F0(moby, item_value);
+                items[slot] = bomb_game_spawn_bomb(moby, item_value);
                 if (items[slot] != 0) {
-                    grid_x = (*(f32 *)(items[slot] + 0x10) - D_L24_001DD588) / D_L24_001DD578;
-                    grid_y = (*(f32 *)(items[slot] + 0x14) - D_L24_001DD58C) / D_L24_001DD578;
+                    grid_x = (*(f32 *)(items[slot] + 0x10) - bomb_game_grid_origin_x) / bomb_game_grid_cell_size;
+                    grid_y = (*(f32 *)(items[slot] + 0x14) - bomb_game_grid_origin_y) / bomb_game_grid_cell_size;
                     frac_x = grid_x - cvtsw_asm(cvtws_asm(grid_x));
                     frac_y = grid_y - cvtsw_asm(cvtws_asm(grid_y));
                     cell_x = (s32)((grid_x - frac_x) + 0.0001f);
                     cell_y = (s32)((grid_y - frac_y) + 0.0001f);
                     if (0.5f < frac_x) {
-                        *(f32 *)(items[slot] + 0x10) = D_L24_001DD588 + D_L24_001DD578 * (f32)(cell_x + 1);
+                        *(f32 *)(items[slot] + 0x10) = bomb_game_grid_origin_x + bomb_game_grid_cell_size * (f32)(cell_x + 1);
                     } else {
-                        *(f32 *)(items[slot] + 0x10) = D_L24_001DD588 + D_L24_001DD578 * (f32)cell_x;
+                        *(f32 *)(items[slot] + 0x10) = bomb_game_grid_origin_x + bomb_game_grid_cell_size * (f32)cell_x;
                     }
                     item = items[slot];
                     if (0.5f < frac_y) {
-                        *(f32 *)(item + 0x14) = D_L24_001DD58C + D_L24_001DD578 * (f32)(cell_y + 1);
+                        *(f32 *)(item + 0x14) = bomb_game_grid_origin_y + bomb_game_grid_cell_size * (f32)(cell_y + 1);
                     } else {
-                        *(f32 *)(item + 0x14) = D_L24_001DD58C + D_L24_001DD578 * (f32)cell_y;
+                        *(f32 *)(item + 0x14) = bomb_game_grid_origin_y + bomb_game_grid_cell_size * (f32)cell_y;
                     }
                     *(s32 *)(items[slot] + 0x98) = 0;
                     slot = max_items;

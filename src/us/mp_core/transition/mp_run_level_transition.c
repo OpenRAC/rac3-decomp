@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
 /* NTSC-U version of func_00294560 (src/mp_core/transition/run_level_transition.c): func_U_0027EC58(6) where PAL passes 5; D_U_0024145C is not small data; after the first loop it repeats the frame until the record at D_U_001A4560 is in state 2 with +0x164 negative, where PAL runs one more frame */
 
 extern void func_U_00294518(void);
 
 /* localdecomp:start func_U_00294518 */
-typedef struct S_005F3E58 {
+typedef struct ViewFogSettings {
     u8 pad0[0x228];
     f32 f228;
     f32 f22C;
@@ -16,19 +17,19 @@ typedef struct S_005F3E58 {
     s32 w250;
     s32 w254;
     s32 w258;
-} S_005F3E58;
+} ViewFogSettings;
 
-typedef struct { u8 pad[0x90]; s32 slots[6]; } T_005F3E58;
+typedef struct { u8 pad[0x90]; s32 slots[6]; } SoundStateBankHandles;
 typedef struct { u8 p0[0x15C]; s32 f15C; u8 p160[4]; s32 f164; } S_1A43E0_00294560;
 extern S_1A43E0_00294560 D_U_001A4560;
 extern s32 D_U_002444C0;
-extern s32 D_U_00240408;
+extern s32 mp_menu_load_state_us;
 extern s32 D_U_0024145C;
 __asm__(".extern D_U_0024145C, 16");
 extern s32 D_U_002444EC;
-extern u8 D_U_002257E0[];
+extern u8 mp_stream_state_us[];
 extern u8 D_U_001FE1A0[];
-extern S_005F3E58 D_U_00246200;
+extern ViewFogSettings D_U_00246200;
 extern u8 D_U_002443E4;
 extern u8 D_U_002443E5;
 extern u8 D_U_002443E6;
@@ -68,7 +69,7 @@ void func_U_00294518(void) {
     if (D_U_002444C0 != 0x27) {
         func_U_0027EC58(6);
     }
-    D_U_00240408 = 0;
+    mp_menu_load_state_us = 0;
     D_U_0024145C = D_U_002444C0;
     func_U_001264E0(0);
     func_U_00194CB8(2, 0, 0, 0, 0);
@@ -76,13 +77,13 @@ void func_U_00294518(void) {
     func_U_00193680();
     func_U_00294338();
     func_U_0028CE18();
-    D_U_002257E0[7] = 1;
+    mp_stream_state_us[7] = 1;
     for (i = 0; i < 6; i++) {
-        if (((T_005F3E58 *)D_U_001FE1A0)->slots[i] != 0) {
-            func_U_00193C70(((T_005F3E58 *)D_U_001FE1A0)->slots[i]);
+        if (((SoundStateBankHandles *)D_U_001FE1A0)->slots[i] != 0) {
+            func_U_00193C70(((SoundStateBankHandles *)D_U_001FE1A0)->slots[i]);
             func_U_00193C40();
             D_U_002444EC = 0;
-            ((T_005F3E58 *)D_U_001FE1A0)->slots[i] = 0;
+            ((SoundStateBankHandles *)D_U_001FE1A0)->slots[i] = 0;
         }
     }
     D_U_00246200.w258 = 0x10;
@@ -101,7 +102,7 @@ void func_U_00294518(void) {
     D_U_002443F4 = 128.0f;
     func_U_002842C8(0, 0, 0);
     func_U_00195048(D_U_0024145C, D_U_0024F280);
-    D_U_002257E0[7] = 1;
+    mp_stream_state_us[7] = 1;
     do {
         func_U_001264E0(0);
         func_U_00139E08(0);
@@ -122,7 +123,7 @@ void func_U_00294518(void) {
     func_U_00194C78(0);
     func_U_00194B28(0);
     func_U_00194B28(0);
-    D_U_002257E0[7] = 0;
+    mp_stream_state_us[7] = 0;
     func_U_00299480();
 }
 /* localdecomp:end func_U_00294518 */

@@ -1,23 +1,24 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_006461A8 */
 typedef struct {
     u8 reserved0[0xA4];
     u8 flags[0x100];
-} Flags_L39_006461A8;
+} MpCameraModeSettings;
 
-extern Flags_L39_006461A8 D_001A5990;
-extern void func_L39_006460E8(u8 *, u8 *);
-extern void func_L39_00646070(u8 *, u8 *);
+extern MpCameraModeSettings mp_player_settings_us;
+extern void help_show_mp_us(u8 *, u8 *);
+extern void mp_profile_flag_set(u8 *, u8 *);
 
-/* Calls func_L39_006460E8 with the second or first argument depending on a per-player flag in a
- * global table, then calls func_L39_00646070 with the first. */
-void func_L39_006461A8(u8 *object, u8 *first, u8 *second) {
-    if (D_001A5990.flags[*(s32 *)(object + 0x2544)]) {
-        func_L39_006460E8(object, second);
+/* Calls `help_show_mp_us` with the second or first argument depending on a per-player flag in a
+ * global table, then calls `mp_profile_flag_set` with the first. */
+void mp_help_show_by_camera_us(u8 *object, u8 *first, u8 *second) {
+    if (mp_player_settings_us.flags[*(s32 *)(object + 0x2544)]) {
+        help_show_mp_us(object, second);
     } else {
-        func_L39_006460E8(object, first);
+        help_show_mp_us(object, first);
     }
-    func_L39_00646070(object, first);
+    mp_profile_flag_set(object, first);
 }
 /* localdecomp:end func_L39_006461A8 */

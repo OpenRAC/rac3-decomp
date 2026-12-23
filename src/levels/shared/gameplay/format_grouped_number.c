@@ -1,38 +1,41 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_03.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L03_0044DB30 */
-typedef struct { char *s[6]; } T_0044DB30;
-extern T_0044DB30 D_L03_001D7E78;
-extern char D_L03_001D7E90[];
-extern char D_L03_001D7EA0[];
-extern char D_L03_001D7EB0[];
-extern s32 func_0011B2E8(char *, char *, ...);
+typedef struct { char *s[6]; } ThousandsSeparators;
+extern ThousandsSeparators thousands_separators;
+extern char grouped_number_millions_format[];
+extern char grouped_number_thousands_format[];
+extern char grouped_number_plain_format[];
+extern s32 libc_sprintf(char *, char *, ...);
 
 /* Writes a number to buf with a thousands separator chosen by language (k mod 6), up to
    millions. */
-void func_L03_0044DB30(char *buf, s32 value, s32 language) {
-    T_0044DB30 separators = D_L03_001D7E78;
+void format_grouped_number(char *buf, s32 value, s32 language) {
+    ThousandsSeparators separators = thousands_separators;
     if (value > 999999) {
-        func_0011B2E8(buf, D_L03_001D7E90, value / 1000000, separators.s[language % 6], (value % 1000000) / 1000, separators.s[language % 6],
+        libc_sprintf(buf, grouped_number_millions_format, value / 1000000, separators.s[language % 6], (value % 1000000) / 1000, separators.s[language % 6],
                       (value % 1000000) % 1000);
     } else if (value >= 1000) {
-        func_0011B2E8(buf, D_L03_001D7EA0, value / 1000, separators.s[language % 6], value % 1000);
+        libc_sprintf(buf, grouped_number_thousands_format, value / 1000, separators.s[language % 6], value % 1000);
     } else {
-        func_0011B2E8(buf, D_L03_001D7EB0, value);
+        libc_sprintf(buf, grouped_number_plain_format, value);
     }
 }
 /* localdecomp:end func_L03_0044DB30 */
 
 /* localdecomp:start func_L03_0044DC40 */
 typedef char *va_list_44A4C8;
-extern void func_L03_0044DC88(s32, s32, va_list_44A4C8);
-/* Variadic front end of func_L03_0044DC88: writes format to out, filling in the numbers that
+extern void format_numbers_va(s32, s32, va_list_44A4C8);
+/* Variadic front end of `format_numbers_va`: writes format to out, filling in the numbers that
    follow, ended by -1. */
 void func_L03_0044DC40(s32 out, s32 format, ...) {
     va_list_44A4C8 ap;
     ap = (char *)__builtin_next_arg(format)
          - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8);
-    func_L03_0044DC88(out, format, ap);
+    format_numbers_va(out, format, ap);
 }
 /* localdecomp:end func_L03_0044DC40 */
 
@@ -41,7 +44,7 @@ extern void func_0011BB58(char *, char *, int);
 extern void func_L01_003242C8(char *, int, int);
 
 /* from rac2-decomp's func_L01_00324410, renamed */
-void func_L03_0044DC88(s32 out_addr, s32 format_addr, va_list_44A4C8 args)
+void format_numbers_va(s32 out_addr, s32 format_addr, va_list_44A4C8 args)
 {
     char *out = (char *)out_addr;
     char *src = (char *)format_addr;

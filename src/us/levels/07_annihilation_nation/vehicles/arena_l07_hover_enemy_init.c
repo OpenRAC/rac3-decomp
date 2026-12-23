@@ -1,31 +1,33 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003BC4D8 (src/levels/07_annihilation_nation/L07_003BC4D8.c): 0.00502655 -> 0.00349066; 0.00392 -> 0.00272222; 0.125664 -> 0.10472 */
 /* localdecomp:start func_L07_003BABC8 */
 typedef int Q_003BC4D8 __attribute__((mode(TI)));
-extern void func_L01_00442E08(void *, s32);
-extern s32 func_L07_003C01A8(void);
-extern f32 func_L07_003C01F0(s32);
-extern void func_L01_00442F20(void *, s32, s32);
-extern void func_L07_003BB470(void *);
+extern void moby_set_class(void *, s32);
+extern s32 arena_get_mode(void);
+extern f32 annihilation_mode_scale(s32);
+extern void moby_class_change(void *, s32, s32);
+extern void arena_l07_hover_enemy_reset(void *);
 /* localdecomp:start func_L07_003BABC8 */
-void func_L07_003BABC8(u8 *obj) {
+void arena_l07_hover_enemy_init_us(u8 *obj) {
     u8 *p = *(u8 **)(obj + 0x68);
     u8 *sub;
     u8 *g;
     u8 *other;
     s32 mode;
     f32 scale;
-    func_L01_00442E08(obj, 0x19D2);
+    moby_set_class(obj, 0x19D2);
     sub = p + 0x120;
-    mode = func_L07_003C01A8();
-    scale = func_L07_003C01F0(mode);
+    mode = arena_get_mode();
+    scale = annihilation_mode_scale(mode);
     *(s16 *)(sub + 4) = (s16)(*(s16 *)(p + 0x124) * scale);
     *(f32 *)(p + 0x120) = *(s16 *)(sub + 4);
     sub[0x14] = (u8)(p[0x134] * scale);
     sub[0x15] = (u8)(p[0x135] * scale);
     sub[0x16] = (u8)(p[0x136] * scale);
-    if (mode == 1 || mode == 3) func_L01_00442F20(obj, 0x1D88, 0x19D2);
+    if (mode == 1 || mode == 3) moby_class_change(obj, 0x1D88, 0x19D2);
     sub[0x28] = 20;
     sub[0x2A] = 14;
     *(f32 *)(sub + 0x10) = 0.25f;
@@ -48,6 +50,6 @@ void func_L07_003BABC8(u8 *obj) {
     *(f32 *)(g + 0x18) = 0.00349065871f;
     *(s32 *)(g + 0xEC) = 0;
     obj[0x62] = 0;
-    func_L07_003BB470(obj);
+    arena_l07_hover_enemy_reset(obj);
 }
 /* localdecomp:end func_L07_003BABC8 */

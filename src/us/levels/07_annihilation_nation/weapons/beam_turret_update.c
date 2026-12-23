@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L07_003AFD10. */
@@ -8,8 +9,8 @@ typedef struct {
     f32 x, y;
 } Hero_003AFD10;
 extern Hero_003AFD10 D_001A4BE0_003AFD10;
-extern u8 D_001A4C60[];
-extern u8 D_001A30B0[];
+extern u8 hero_position_us[];
+extern u8 sound_slots_base_us[];
 extern s32 func_U_003AED30(void *);
 extern void func_U_00436AE0(void *);
 extern s32 func_U_00453488(void *);
@@ -37,7 +38,7 @@ extern void func_U_003AF0D0(u8 *);
 static __inline__ void release_003AFD10(u8 *self, u8 *p) {
     s32 index = *(s32 *)(p + 0x7C);
     if (index != -1) {
-        u8 *slot = D_001A30B0 + index * 128;
+        u8 *slot = sound_slots_base_us + index * 128;
         if (*(u8 **)(slot + 0xDC) == self && slot[0xD0])
             func_U_004A5D68(index);
     }
@@ -57,15 +58,15 @@ void func_U_L07_003AE498(u8 *self) {
     case 1:
         if (func_U_00453488(self) && self[0x43] != 0)
             func_U_004421E8(self, 0, 0, 10);
-        if (*(s32 *)(p + 0x80) != -1 ? func_U_004537B0(D_001A4C60, *(s32 *)(p + 0x80))
-                                     : func_U_0040C8F8(self + 0x10, D_001A4C60) < *(f32 *)(p + 0x84))
+        if (*(s32 *)(p + 0x80) != -1 ? func_U_004537B0(hero_position_us, *(s32 *)(p + 0x80))
+                                     : func_U_0040C8F8(self + 0x10, hero_position_us) < *(f32 *)(p + 0x84))
             func_U_00442528(self, 2, -1);
         break;
     case 2:
         if (func_U_00453488(self)) {
             s32 index = *(s32 *)(p + 0x7C);
             u8 *slot;
-            if (index == -1 || (slot = D_001A30B0 + index * 128, *(u8 **)(slot + 0xDC) != self) || !slot[0xD0])
+            if (index == -1 || (slot = sound_slots_base_us + index * 128, *(u8 **)(slot + 0xDC) != self) || !slot[0xD0])
                 *(s32 *)(p + 0x7C) = ((s32 (*)(s32, s32, void *))func_U_004A60E0)(3, 4, self);
             if (self[0x43] != 1)
                 func_U_004421E8(self, 1, 0, 0);
@@ -87,7 +88,7 @@ void func_U_L07_003AE498(u8 *self) {
         if (func_U_00453488(self)) {
             s32 index = *(s32 *)(p + 0x7C);
             u8 *slot;
-            if (index == -1 || (slot = D_001A30B0 + index * 128, *(u8 **)(slot + 0xDC) != self) || !slot[0xD0])
+            if (index == -1 || (slot = sound_slots_base_us + index * 128, *(u8 **)(slot + 0xDC) != self) || !slot[0xD0])
                 *(s32 *)(p + 0x7C) = ((s32 (*)(s32, s32, void *))func_U_004A60E0)(0, 4, self);
             if (self[0x43] != 2)
                 func_U_004421E8(self, 2, 0, 0);
@@ -125,7 +126,7 @@ void func_U_L07_003AE498(u8 *self) {
         if (func_U_00453488(self)) {
             s32 index = *(s32 *)(p + 0x7C);
             u8 *slot;
-            if (index == -1 || (slot = D_001A30B0 + index * 128, *(u8 **)(slot + 0xDC) != self) || !slot[0xD0])
+            if (index == -1 || (slot = sound_slots_base_us + index * 128, *(u8 **)(slot + 0xDC) != self) || !slot[0xD0])
                 *(s32 *)(p + 0x7C) = ((s32 (*)(s32, s32, void *))func_U_004A60E0)(1, 4, self);
             if (self[0x43] != 3)
                 func_U_004421E8(self, 3, 0, 0);
@@ -152,7 +153,7 @@ void func_U_L07_003AE498(u8 *self) {
         if (func_U_00453488(self)) {
             s32 index = *(s32 *)(p + 0x7C);
             u8 *slot;
-            if (index == -1 || (slot = D_001A30B0 + index * 128, *(u8 **)(slot + 0xDC) != self) || !slot[0xD0])
+            if (index == -1 || (slot = sound_slots_base_us + index * 128, *(u8 **)(slot + 0xDC) != self) || !slot[0xD0])
                 *(s32 *)(p + 0x7C) = ((s32 (*)(s32, s32, void *))func_U_004A60E0)(3, 4, self);
             if (self[0x43] != 0)
                 func_U_004421E8(self, 0, 0, 10);

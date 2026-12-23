@@ -1,23 +1,27 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d7c50.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_0037BE80 */
 #include "vu0.h"
-extern vu0_v4 D_L01_001D7C50[];
+extern vu0_v4 billboard_quad_corners[];
 /* Draws a two-pass masked quad in a moby's plane: the first pass writes the mask texture's alpha
    into the frame, the second draws the other texture weighted by it. mask_zoom and texture_zoom
    scale the texture coordinates, texture_turn rotates the second pass's, and a nonzero mode
    mixes it instead of adding it. */
-void func_L01_0037BE80(u8 *moby, vu0_v4 *position, s32 mask_texture, s32 texture, u32 colour, f32 size, f32 mask_zoom, f32 texture_zoom, f32 roll, f32 texture_turn, f32 push, s32 mode) {
-    extern unsigned long func_00389598(s32);
-    extern void func_0038D308(void *, void *);
-    extern void func_0038D5F0(void *, void *, void *);
-    extern void func_0038CE20(void *, void *, f32);
-    extern void func_0038D028(void *, void *, void *);
-    extern void func_003A9440(s32, unsigned long);
-    extern void func_003D2DA0(void *, s32, s32);
-    extern f32 func_0038D098(f32);
-    extern f32 func_0038D0B0(f32);
+void holo_masked_strip(u8 *moby, vu0_v4 *position, s32 mask_texture, s32 texture, u32 colour, f32 size, f32 mask_zoom, f32 texture_zoom, f32 roll, f32 texture_turn, f32 push, s32 mode) {
+    extern unsigned long fx_tex0(s32);
+    extern void mat3_from_euler_vu0(void *, void *);
+    extern void matrix_multiply(void *, void *, void *);
+    extern void vec_scale(void *, void *, f32);
+    extern void vec4_transform(void *, void *, void *);
+    extern void packet_set_gs_register(s32, unsigned long);
+    extern void fx_quad_draw(void *, s32, s32);
+    extern f32 fast_cos(f32);
+    extern f32 fast_sin(f32);
     struct {
         vu0_v4 v[4];
         u32 colors[4];
@@ -30,7 +34,7 @@ void func_L01_0037BE80(u8 *moby, vu0_v4 *position, s32 mask_texture, s32 texture
     s32 i;
     f32 *u, *v;
     f32 *pu, *pv;
-    unsigned long tex = func_00389598(mask_texture);
+    unsigned long tex = fx_tex0(mask_texture);
     packet.tex = tex;
     packet.alpha = 0xFF9000000260UL;
     packet.tag = 5;
@@ -45,8 +49,8 @@ void func_L01_0037BE80(u8 *moby, vu0_v4 *position, s32 mask_texture, s32 texture
     if (roll != 0.0f) {
         *(vu0_q *)&off = 0;
         off.x = roll;
-        func_0038D308(roll_matrix, &off);
-        func_0038D5F0(frame, frame, roll_matrix);
+        mat3_from_euler_vu0(roll_matrix, &off);
+        matrix_multiply(frame, frame, roll_matrix);
     }
     {
         f32 inv = 1.0f / mask_zoom;
@@ -61,15 +65,15 @@ void func_L01_0037BE80(u8 *moby, vu0_v4 *position, s32 mask_texture, s32 texture
             cu += 2; cv += 2;
         }
     }
-    func_0038CE20(&off, frame, push);
+    vec_scale(&off, frame, push);
     vec_add_ab(&frame[3], &frame[3], &off);
     for (i = 0; i < 4; i++) {
-        func_0038CE20(&packet.v[i], &D_L01_001D7C50[i], size);
-        func_0038D028(&packet.v[i], &packet.v[i], frame);
+        vec_scale(&packet.v[i], &billboard_quad_corners[i], size);
+        vec4_transform(&packet.v[i], &packet.v[i], frame);
     }
-    func_003A9440(0x47, 0x51001);
-    func_003D2DA0(&packet, 0, 0);
-    packet.tex = func_00389598(texture);
+    packet_set_gs_register(0x47, 0x51001);
+    fx_quad_draw(&packet, 0, 0);
+    packet.tex = fx_tex0(texture);
 
     if (mode != 0) packet.prim = 0x8000000054UL;
     else packet.prim = 0x8000000058UL;
@@ -81,32 +85,32 @@ void func_L01_0037BE80(u8 *moby, vu0_v4 *position, s32 mask_texture, s32 texture
         f32 x = *u - 0.5f;
         f32 y = *v - 0.5f;
         
-        *u = (x * func_0038D098(texture_turn) - y * func_0038D0B0(texture_turn)) * (1.0f / texture_zoom) + 0.5f;
-        *v = (y * func_0038D098(texture_turn) + x * func_0038D0B0(texture_turn)) * (1.0f / texture_zoom) + 0.5f;
+        *u = (x * fast_cos(texture_turn) - y * fast_sin(texture_turn)) * (1.0f / texture_zoom) + 0.5f;
+        *v = (y * fast_cos(texture_turn) + x * fast_sin(texture_turn)) * (1.0f / texture_zoom) + 0.5f;
         u += 2; v += 2;
     }
-    func_003D2DA0(&packet, 0, 0);
-    func_003A9440(0x47, 0x5360B);
+    fx_quad_draw(&packet, 0, 0);
+    packet_set_gs_register(0x47, 0x5360B);
 }
 /* localdecomp:end func_L01_0037BE80 */
 
 /* localdecomp:start func_L01_0037C208 */
-extern f32 func_0038DAB8(f32, f32);
-extern void func_003D9508(u8 *, s32, u32, s32, f32, f32, f32);
-extern f32 func_00382538(void);
+extern f32 angle_add(f32, f32);
+extern void fx_billboard(u8 *, s32, u32, s32, f32, f32, f32);
+extern f32 rand_angle(void);
 
 /* Draws the Holo Shield in flight: six billboards on top of each other, rolling at different
    rates from a phase in its pvars that it advances each call. */
-void func_L01_0037C208(u8 *shield) {
+void holo_shield_flight_draw(u8 *shield) {
     u8 *pvars;
 
     pvars = *(u8 **)(shield + 104);
-    *(f32 *)(pvars + 16) = func_0038DAB8(*(f32 *)(pvars + 16), 0.017453292f);
-    func_003D9508(shield + 16, 57, 0x40505050, 1, 0.5f, 0.08f, func_0038DAB8(*(f32 *)(pvars + 16) * 2.5f, 0.0f));
-    func_003D9508(shield + 16, 42, 0x207F2040, 1, 0.5f, 0.08f, func_0038DAB8(-*(f32 *)(pvars + 16) * 1.5f, 0.0f));
-    func_003D9508(shield + 16, 44, 0x207F2040, 1, 0.5f, 0.08f, func_0038DAB8(*(f32 *)(pvars + 16), 0.0f));
-    func_003D9508(shield + 16, 49, 0x20FF7F00, 1, 0.36f, 0.08f, *(f32 *)(pvars + 16) * 0.5f);
-    func_003D9508(shield + 16, 49, 0x0020FF7F, 1, 0.36f, 0.08f, *(f32 *)(pvars + 16) * -0.5f);
-    func_003D9508(shield + 16, 47, 0x507F7F7F, 1, 0.11f, 0.08f, func_00382538());
+    *(f32 *)(pvars + 16) = angle_add(*(f32 *)(pvars + 16), 0.017453292f);
+    fx_billboard(shield + 16, 57, 0x40505050, 1, 0.5f, 0.08f, angle_add(*(f32 *)(pvars + 16) * 2.5f, 0.0f));
+    fx_billboard(shield + 16, 42, 0x207F2040, 1, 0.5f, 0.08f, angle_add(-*(f32 *)(pvars + 16) * 1.5f, 0.0f));
+    fx_billboard(shield + 16, 44, 0x207F2040, 1, 0.5f, 0.08f, angle_add(*(f32 *)(pvars + 16), 0.0f));
+    fx_billboard(shield + 16, 49, 0x20FF7F00, 1, 0.36f, 0.08f, *(f32 *)(pvars + 16) * 0.5f);
+    fx_billboard(shield + 16, 49, 0x0020FF7F, 1, 0.36f, 0.08f, *(f32 *)(pvars + 16) * -0.5f);
+    fx_billboard(shield + 16, 47, 0x507F7F7F, 1, 0.11f, 0.08f, rand_angle());
 }
 /* localdecomp:end func_L01_0037C208 */

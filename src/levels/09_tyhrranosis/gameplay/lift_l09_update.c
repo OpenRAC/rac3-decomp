@@ -1,239 +1,244 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_09.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_09.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L09_003E9FD0 */
 #include "vu0.h"
 
-extern u8 D_001A4BE0[];
-extern u8 *D_001D52FC;
-extern s32 D_L09_002D1E30[];
-extern u8 *D_L09_001E009C;
-extern f32 D_L09_001DF9D0;
+extern u8 hero[];
+extern u8 *hero_pad;
+extern s32 message_slot0_owner[];
+extern u8 *moby_array;
+extern f32 chunk_fade_tyhrranosis;
 __asm__(".extern D_L09_001DF2F0, 8");
-extern s32 D_L09_001DF2F0[2];
+extern s32 lift_chunk2_hero_position_tyhrranosis[2];
 __asm__(".extern D_L09_001DF300, 8");
-extern s32 D_L09_001DF300[2];
+extern s32 lift_chunk2_hero_angles_tyhrranosis[2];
 __asm__(".extern D_L09_001DF310, 8");
-extern s32 D_L09_001DF310[2];
+extern s32 lift_chunk1_hero_position_tyhrranosis[2];
 __asm__(".extern D_L09_001DF320, 8");
-extern s32 D_L09_001DF320[2];
-extern f32 D_L09_001DF308;
-extern f32 D_L09_001DF328;
-extern s32 D_L09_001F2EC0[];
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L09_003EA810(u8 *);
-extern s32 func_L01_004561B8(void *);
-extern void func_L01_004AA760(s32, void *);
-extern void func_L01_00445188(u8 *, u8);
-extern s32 func_L01_00452560(s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_00511A40(void *, s32, f32);
-extern s32 func_L01_00511A98(void);
-extern void func_L01_003E8BD0(s32, s32, f32, f32);
-extern void func_L01_00511AE8(void);
-extern void func_L09_005164C0(s32, s32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern s32 func_0038CB00(void *);
-extern void func_L01_004F50C8(void *, void *, s32, s32);
-extern void func_L01_0042B068(s32, s32);
-extern f32 func_003C3BE8(f32, f32, f32);
-extern void func_003C4DA8(void *, void *, void *, void *);
+extern s32 lift_chunk1_hero_angles_tyhrranosis[2];
+extern f32 lift_chunk2_boarding_yaw_tyhrranosis;
+extern f32 lift_chunk1_boarding_yaw_tyhrranosis;
+extern s32 loaded_chunk_tyhrranosis[];
+extern void moby_set_state(void *, s32, s32);
+extern void lift_l09_init(u8 *);
+extern s32 moby_state_entered(void *);
+extern void class_sounds_stop(s32, void *);
+extern void moby_set_phase(u8 *, u8);
+extern s32 message_slot_show(s32, s32, s32, s32, s32, s32, s32);
+extern void hero_move_to(void *, s32, f32);
+extern s32 hero_move_to_status(void);
+extern void camera_set_distance(s32, s32, f32, f32);
+extern void hero_state_stop_or_run(void);
+extern void hero_change_state_tyhrranosis(s32, s32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern s32 timer_tick_short(void *);
+extern void hero_teleport(void *, void *, s32, s32);
+extern void level_chunk_load(s32, s32);
+extern f32 cosine_ease(f32, f32, f32);
+extern void moby_record_motion(void *, void *, void *, void *);
 
 /* Update for a lift that moves 10 units with a cosine ease. At one end a message offers to use
    it and the triangle button walks the hero into place; rides change the loaded level chunk,
-   with a fade (probably) driven by D_L09_001DF9D0. */
-void func_L09_003E9FD0(u8 *moby) {
+   with a fade (probably) driven by `chunk_fade_tyhrranosis`. */
+void lift_l09_update(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     vu0_v4 movement;
     u8 *hero_base;
 
-    func_L09_003EA810(moby);
+    lift_l09_init(moby);
     switch (moby[0x20]) {
     case 1:
-        if (func_L01_004561B8(moby)) {
-            func_L01_004AA760(0, moby);
-            func_L01_00445188(moby, 0);
+        if (moby_state_entered(moby)) {
+            class_sounds_stop(0, moby);
+            moby_set_phase(moby, 0);
         }
         {
         s32 phase = moby[0xBC];
         s16 y = phase;
         u8 b;
-        if (phase == 0 && D_001A4BE0[0x25E4] == 0 && *(s16 *)(D_001A4BE0 + 0x288C) == 0
-            && *(u8 **)(D_001A4BE0 + 0x35C) == moby && *(s32 *)(D_001A4BE0 + 0x360) >= 2) {
-            func_L01_00452560(0, 9, 0x11EA, 1, 0, 0, 0);
-            if (D_L09_002D1E30[0] == 9 && (*(s32 *)(D_001D52FC + 0x1A4) & 0x10)) {
-                func_L01_00445188(D_L09_001E009C + (*(s32 *)(pvars + 0x78) << 8), 1);
-                func_L01_00511A40(moby + 0x10, 0, D_L09_001DF328);
-                func_L01_00445188(moby, 1);
+        if (phase == 0 && hero[0x25E4] == 0 && *(s16 *)(hero + 0x288C) == 0
+            && *(u8 **)(hero + 0x35C) == moby && *(s32 *)(hero + 0x360) >= 2) {
+            message_slot_show(0, 9, 0x11EA, 1, 0, 0, 0);
+            if (message_slot0_owner[0] == 9 && (*(s32 *)(hero_pad + 0x1A4) & 0x10)) {
+                moby_set_phase(moby_array + (*(s32 *)(pvars + 0x78) << 8), 1);
+                hero_move_to(moby + 0x10, 0, lift_chunk1_boarding_yaw_tyhrranosis);
+                moby_set_phase(moby, 1);
             }
         } else if ((b = y) == 1) {
-            if (func_L01_00511A98() == 2) {
-                func_L01_003E8BD0(0, 0, 2.5f, 0.003f);
-                func_L01_00511AE8();
-                func_L09_005164C0(0x74, 1);
-                func_L01_004450F0(moby, 2, -1);
+            if (hero_move_to_status() == 2) {
+                camera_set_distance(0, 0, 2.5f, 0.003f);
+                hero_state_stop_or_run();
+                hero_change_state_tyhrranosis(0x74, 1);
+                moby_set_state(moby, 2, -1);
             } else if (moby[0xBC] == b) {
-                if (func_L01_00511A98()) {
-                    func_L01_003E8BD0(0, 0, 2.5f, 0.003f);
+                if (hero_move_to_status()) {
+                    camera_set_distance(0, 0, 2.5f, 0.003f);
                 }
             }
         }
         }
-        if (D_L09_001F2EC0[0] == 1) {
-            func_L01_004450F0(moby, 2, -1);
+        if (loaded_chunk_tyhrranosis[0] == 1) {
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             *(s16 *)(pvars + 0x74) = 150;
             *(f32 *)(pvars + 0x70) = 0.006666667f;
-            func_003A52A0(0, 4, moby);
+            moby_play_sound(0, 4, moby);
         }
-        if (func_0038CB00(pvars + 0x74)) {
-            if (D_L09_001F2EC0[0] != 1) {
-                func_L01_004F50C8(D_L09_001DF310, D_L09_001DF320, 0x74, 1);
-                D_L09_001DF9D0 = 1.5f;
-                func_L01_0042B068(1, 0);
+        if (timer_tick_short(pvars + 0x74)) {
+            if (loaded_chunk_tyhrranosis[0] != 1) {
+                hero_teleport(lift_chunk1_hero_position_tyhrranosis, lift_chunk1_hero_angles_tyhrranosis, 0x74, 1);
+                chunk_fade_tyhrranosis = 1.5f;
+                level_chunk_load(1, 0);
             }
-            func_L01_004450F0(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         } else {
-            *(f32 *)(moby + 0x18) = func_003C3BE8(*(f32 *)(pvars + 0x7C) + 10.0f, *(f32 *)(pvars + 0x7C),
+            *(f32 *)(moby + 0x18) = cosine_ease(*(f32 *)(pvars + 0x7C) + 10.0f, *(f32 *)(pvars + 0x7C),
                                                 (f32)*(s16 *)(pvars + 0x74) * *(f32 *)(pvars + 0x70));
-            func_L01_003E8BD0(0, 0, 2.5f, 0.003f);
+            camera_set_distance(0, 0, 2.5f, 0.003f);
             if (*(s16 *)(pvars + 0x74) < 50) {
-                D_L09_001DF9D0 += 0.060000002f;
-                if (D_L09_001DF9D0 >= 1.0f) {
-                    D_L09_001DF9D0 = 1.0f;
+                chunk_fade_tyhrranosis += 0.060000002f;
+                if (chunk_fade_tyhrranosis >= 1.0f) {
+                    chunk_fade_tyhrranosis = 1.0f;
                 }
             }
         }
         break;
     case 3:
-        if (func_L01_004561B8(moby)) {
-            func_L01_004AA760(0, moby);
-            func_L01_00445188(moby, 0);
+        if (moby_state_entered(moby)) {
+            class_sounds_stop(0, moby);
+            moby_set_phase(moby, 0);
         }
-        hero_base = D_001A4BE0;
+        hero_base = hero;
         if ((*(u8 **)(hero_base + 0x35C) == moby && *(s32 *)(hero_base + 0x360) >= 2)
-            || D_L09_001F2EC0[0] == 2) {
-            func_L01_004450F0(moby, 4, -1);
+            || loaded_chunk_tyhrranosis[0] == 2) {
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             *(s16 *)(pvars + 0x74) = 150;
             *(f32 *)(pvars + 0x70) = 0.006666667f;
-            func_003A52A0(0, 4, moby);
+            moby_play_sound(0, 4, moby);
         }
-        if (func_0038CB00(pvars + 0x74)) {
+        if (timer_tick_short(pvars + 0x74)) {
             if (moby[0xBC] == 1) {
-                func_L09_005164C0(0, 1);
+                hero_change_state_tyhrranosis(0, 1);
             }
-            func_L01_004450F0(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         } else {
-            *(f32 *)(moby + 0x18) = func_003C3BE8(*(f32 *)(pvars + 0x7C), *(f32 *)(pvars + 0x7C) + 10.0f,
+            *(f32 *)(moby + 0x18) = cosine_ease(*(f32 *)(pvars + 0x7C), *(f32 *)(pvars + 0x7C) + 10.0f,
                                                 (f32)*(s16 *)(pvars + 0x74) * *(f32 *)(pvars + 0x70));
             if (*(s16 *)(pvars + 0x74) < 0x85) {
-                D_L09_001DF9D0 -= 0.060000002f;
-                if (D_L09_001DF9D0 <= 0.0f) {
-                    D_L09_001DF9D0 = 0.0f;
+                chunk_fade_tyhrranosis -= 0.060000002f;
+                if (chunk_fade_tyhrranosis <= 0.0f) {
+                    chunk_fade_tyhrranosis = 0.0f;
                 }
             }
         }
         break;
     case 5:
-        if (func_L01_004561B8(moby)) {
-            func_L01_004AA760(0, moby);
-            func_L01_00445188(moby, 0);
+        if (moby_state_entered(moby)) {
+            class_sounds_stop(0, moby);
+            moby_set_phase(moby, 0);
         }
-        hero_base = D_001A4BE0;
+        hero_base = hero;
         if ((*(u8 **)(hero_base + 0x35C) == moby && *(s32 *)(hero_base + 0x360) >= 2)
-            || D_L09_001F2EC0[0] == 1) {
-            func_L01_004450F0(moby, 6, -1);
+            || loaded_chunk_tyhrranosis[0] == 1) {
+            moby_set_state(moby, 6, -1);
         }
         break;
     case 6:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             *(s16 *)(pvars + 0x74) = 150;
             *(f32 *)(pvars + 0x70) = 0.006666667f;
-            func_003A52A0(0, 4, moby);
+            moby_play_sound(0, 4, moby);
         }
-        if (func_0038CB00(pvars + 0x74)) {
+        if (timer_tick_short(pvars + 0x74)) {
             if (moby[0xBC] == 1) {
-                func_L09_005164C0(0, 1);
+                hero_change_state_tyhrranosis(0, 1);
             }
-            func_L01_004450F0(moby, 7, -1);
+            moby_set_state(moby, 7, -1);
         } else {
-            *(f32 *)(moby + 0x18) = func_003C3BE8(*(f32 *)(pvars + 0x7C), *(f32 *)(pvars + 0x7C) - 10.0f,
+            *(f32 *)(moby + 0x18) = cosine_ease(*(f32 *)(pvars + 0x7C), *(f32 *)(pvars + 0x7C) - 10.0f,
                                                 (f32)*(s16 *)(pvars + 0x74) * *(f32 *)(pvars + 0x70));
             if (*(s16 *)(pvars + 0x74) < 0x85) {
-                D_L09_001DF9D0 -= 0.060000002f;
-                if (D_L09_001DF9D0 <= 0.0f) {
-                    D_L09_001DF9D0 = 0.0f;
+                chunk_fade_tyhrranosis -= 0.060000002f;
+                if (chunk_fade_tyhrranosis <= 0.0f) {
+                    chunk_fade_tyhrranosis = 0.0f;
                 }
             }
         }
         break;
     case 7:
-        if (func_L01_004561B8(moby)) {
-            func_L01_004AA760(0, moby);
-            func_L01_00445188(moby, 0);
+        if (moby_state_entered(moby)) {
+            class_sounds_stop(0, moby);
+            moby_set_phase(moby, 0);
         }
         {
         s32 phase = moby[0xBC];
         s16 y = phase;
         u8 b;
-        if (phase == 0 && D_001A4BE0[0x25E4] == 0 && *(s16 *)(D_001A4BE0 + 0x288C) == 0
-            && *(u8 **)(D_001A4BE0 + 0x35C) == moby && *(s32 *)(D_001A4BE0 + 0x360) >= 2) {
-            func_L01_00452560(0, 9, 0x11EB, 1, 0, 0, 0);
-            if (D_L09_002D1E30[0] == 9 && (*(s32 *)(D_001D52FC + 0x1A4) & 0x10)) {
-                func_L01_00445188(D_L09_001E009C + (*(s32 *)(pvars + 0x78) << 8), 1);
-                func_L01_00511A40(moby + 0x10, 0, D_L09_001DF308);
-                func_L01_00445188(moby, 1);
+        if (phase == 0 && hero[0x25E4] == 0 && *(s16 *)(hero + 0x288C) == 0
+            && *(u8 **)(hero + 0x35C) == moby && *(s32 *)(hero + 0x360) >= 2) {
+            message_slot_show(0, 9, 0x11EB, 1, 0, 0, 0);
+            if (message_slot0_owner[0] == 9 && (*(s32 *)(hero_pad + 0x1A4) & 0x10)) {
+                moby_set_phase(moby_array + (*(s32 *)(pvars + 0x78) << 8), 1);
+                hero_move_to(moby + 0x10, 0, lift_chunk2_boarding_yaw_tyhrranosis);
+                moby_set_phase(moby, 1);
             }
         } else if ((b = y) == 1) {
-            if (func_L01_00511A98() == 2) {
-                func_L01_003E8BD0(0, 0, 2.5f, 0.003f);
-                func_L01_00511AE8();
-                func_L09_005164C0(0x74, 1);
-                func_L01_004450F0(moby, 8, -1);
+            if (hero_move_to_status() == 2) {
+                camera_set_distance(0, 0, 2.5f, 0.003f);
+                hero_state_stop_or_run();
+                hero_change_state_tyhrranosis(0x74, 1);
+                moby_set_state(moby, 8, -1);
             } else if (moby[0xBC] == b) {
-                if (func_L01_00511A98()) {
-                    func_L01_003E8BD0(0, 0, 2.5f, 0.003f);
+                if (hero_move_to_status()) {
+                    camera_set_distance(0, 0, 2.5f, 0.003f);
                 }
             }
         }
         }
-        if (D_L09_001F2EC0[0] == 2) {
-            func_L01_004450F0(moby, 8, -1);
+        if (loaded_chunk_tyhrranosis[0] == 2) {
+            moby_set_state(moby, 8, -1);
         }
         break;
     case 8:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             *(s16 *)(pvars + 0x74) = 150;
             *(f32 *)(pvars + 0x70) = 0.006666667f;
-            func_003A52A0(0, 4, moby);
+            moby_play_sound(0, 4, moby);
         }
-        if (func_0038CB00(pvars + 0x74)) {
-            if (D_L09_001F2EC0[0] != 2 && D_L09_001F2EC0[0] != 0) {
-                func_L01_004F50C8(D_L09_001DF2F0, D_L09_001DF300, 0x74, 1);
-                D_L09_001DF9D0 = 1.5f;
-                func_L01_0042B068(2, 0);
+        if (timer_tick_short(pvars + 0x74)) {
+            if (loaded_chunk_tyhrranosis[0] != 2 && loaded_chunk_tyhrranosis[0] != 0) {
+                hero_teleport(lift_chunk2_hero_position_tyhrranosis, lift_chunk2_hero_angles_tyhrranosis, 0x74, 1);
+                chunk_fade_tyhrranosis = 1.5f;
+                level_chunk_load(2, 0);
             }
-            func_L01_004450F0(moby, 5, -1);
+            moby_set_state(moby, 5, -1);
         } else {
-            *(f32 *)(moby + 0x18) = func_003C3BE8(*(f32 *)(pvars + 0x7C) - 10.0f, *(f32 *)(pvars + 0x7C),
+            *(f32 *)(moby + 0x18) = cosine_ease(*(f32 *)(pvars + 0x7C) - 10.0f, *(f32 *)(pvars + 0x7C),
                                                 (f32)*(s16 *)(pvars + 0x74) * *(f32 *)(pvars + 0x70));
-            func_L01_003E8BD0(0, 0, 2.5f, 0.003f);
+            camera_set_distance(0, 0, 2.5f, 0.003f);
             if (*(s16 *)(pvars + 0x74) < 50) {
-                D_L09_001DF9D0 += 0.060000002f;
-                if (D_L09_001DF9D0 >= 1.0f) {
-                    D_L09_001DF9D0 = 1.0f;
+                chunk_fade_tyhrranosis += 0.060000002f;
+                if (chunk_fade_tyhrranosis >= 1.0f) {
+                    chunk_fade_tyhrranosis = 1.0f;
                 }
             }
         }
         break;
     }
     vec_sub_ba(&movement, moby + 0x10, pvars + 0x80);
-    func_003C4DA8(pvars + 0x30, &movement, moby + 0xF0, moby + 0xF0);
+    moby_record_motion(pvars + 0x30, &movement, moby + 0xF0, moby + 0xF0);
     *(vu0_v4 *)(pvars + 0x80) = *(vu0_v4 *)(moby + 0x10);
 }
 /* localdecomp:end func_L09_003E9FD0 */

@@ -155,17 +155,17 @@ void *peer_previous_room_link(void *room) {
 }
 /* localdecomp:end peer_previous_room_link */
 
-typedef struct RoomLink_179090 {
+typedef struct PeerRoomRingNode {
     u8 pad00[4];
-    struct RoomLink_179090 *next;
+    struct PeerRoomRingNode *next;
     u8 pad08[4];
     s32 key;
-} RoomLink_179090;
+} PeerRoomRingNode;
 
 /* localdecomp:start peer_lookup_room */
 /* peer_lookup_room: Walk the ring from head and return the room matching key or null. */
 void *peer_lookup_room(void *head, s32 key) {
-    RoomLink_179090 *node = head;
+    PeerRoomRingNode *node = head;
 
     while (node != 0) {
         if (node->key == key) {
@@ -425,13 +425,13 @@ typedef struct {
     u16 size;
     u16 source;
     u16 sequence;
-} PeerHeader_1794F0;
+} PeerPacketHeader;
 
 typedef struct {
     u8 pad00[8];
     u32 *transport;
     u8 id;
-} Channel_1794F0;
+} PeerRoomSender;
 
 extern s32 peer_get_local_id(const u32 *, u32 *);
 extern u32 peer_next_packet_sequence(u32 *state);
@@ -444,8 +444,8 @@ extern void *func_0011D534(void *, s32, u32);
 /* peer_build_header: Write the eight-byte header for room to out with type, payload size, local
  * ID and the next sequence number. */
 void peer_build_header(void *room, u8 *out, s32 type, s32 size) {
-    Channel_1794F0 *channel = room;
-    PeerHeader_1794F0 *header = (PeerHeader_1794F0 *)out;
+    PeerRoomSender *channel = room;
+    PeerPacketHeader *header = (PeerPacketHeader *)out;
     u32 source = 0xFFFF;
     u16 sequence;
     u8 id;

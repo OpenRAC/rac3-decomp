@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_003EE130 (src/levels/shared/L40_003EE130.c): 26 -> 31 */
-extern s32 D_001A5F78[];
-extern void *func_L39_006699B0(void);
-extern s32 func_L39_00669978(s32, void *, s32, void *, void *);
+extern s32 net_time_us[];
+extern void *net_msg_alloc(void);
+extern s32 net_msg_header_us(s32, void *, s32, void *, void *);
 
 /* localdecomp:start func_L40_003EDC90 */
 typedef struct {
@@ -12,36 +14,36 @@ typedef struct {
 
 typedef struct {
     u8 b[16];
-} B_003EE130;
+} UnalignedBlock16;
 
 typedef struct {
     s32 f0;
     u8 *ent;
     u8 pad[0xC68];
-} P_003EE130;
+} NetPlayer;
 
-extern P_003EE130 D_L40_0022F550[];
-extern u8 *D_L40_0025BB18[];
-extern s32 D_L40_002412AC;
+extern NetPlayer net_player_slots_us[];
+extern u8 *coll_hit_moby_l40_us[];
+extern s32 frame_counter_l40_us;
 extern s32 *D_L40_0028FF00[];
-extern u8 D_L40_003BFF60[];
+extern u8 scramble_table_us[];
 
-extern u8 *func_L39_00619838(u32);
-extern f32 func_L01_0040C040(void *, void *);
+extern u8 *guber_find_player(u32);
+extern f32 dist2_xy(void *, void *);
 extern f32 func_00388800(void *, void *);
 extern s32 func_L40_0053B8F8(void *, s32, s32, s32, f32, f32, f32);
 extern u8 *func_L40_0053BEB0(s32, void *, s32, s32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern int func_L39_005BCB50(void *, void *, void *);
-extern s32 func_L39_005B2498(s32);
-extern s32 func_L39_005B24C8(s32, s32);
-extern void func_L40_003EDB68(u8 *);
-extern void func_L40_003F1538(V_003EE130 *);
+extern int segment_clear_of_walls_mp(void *, void *, void *);
+extern s32 rand_below_mp_us(s32);
+extern s32 rand_int_mp_us(s32, s32);
+extern void squad_bot_pick_aim_point(u8 *);
+extern void vec4_copy_discard(V_003EE130 *);
 
 /* Probably the network sync for a moby in multiplayer: depending on its kind, builds and sends
  * update packets (position, target or path index) when the values changed, including following a
  * path to the nearest point. */
-void func_L40_003EDC90(u8 *a0) {
+void ranger_bot_net_think(u8 *a0) {
     u8 *v;
     s32 uid;
     f32 best;
@@ -67,18 +69,18 @@ void func_L40_003EDC90(u8 *a0) {
         }
         switch (*(s32 *)(v + 0x300)) {
         case 1: {
-            P_003EE130 *e;
+            NetPlayer *e;
             u8 *p;
             u8 *q;
             for (i = 0; i < 8; i++) {
-                u8 *ent = D_L40_0022F550[i].ent;
+                u8 *ent = net_player_slots_us[i].ent;
                 u8 *pl;
                 u8 *m;
                 f32 d;
                 if (ent == 0) {
                     continue;
                 }
-                pl = func_L39_00619838(*(s32 *)(ent + 0x38));
+                pl = guber_find_player(*(s32 *)(ent + 0x38));
                 if (pl == 0) {
                     continue;
                 }
@@ -88,10 +90,10 @@ void func_L40_003EDC90(u8 *a0) {
                 } else {
                     out = *(V_003EE130 *)(*(u8 **)(pl + 0x2524) + 0x10);
                 }
-                d = func_L01_0040C040(a0 + 0x10, &out);
+                d = dist2_xy(a0 + 0x10, &out);
                 if (d <= best) {
                     if (*(s32 *)(v + 0x2C0) == -1 ||
-                        *(s32 *)(D_L40_0022F550[i].ent + 0x40) == *(s32 *)(v + 0x2C0)) {
+                        *(s32 *)(net_player_slots_us[i].ent + 0x40) == *(s32 *)(v + 0x2C0)) {
                         best = d;
                         idx = i;
                     }
@@ -100,12 +102,12 @@ void func_L40_003EDC90(u8 *a0) {
             if (!(best < 400.0f)) {
                 return;
             }
-            p = func_L39_006699B0();
+            p = net_msg_alloc();
             if (p == 0) {
                 return;
             }
-            q = p + func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, 0, p);
-            e = &D_L40_0022F550[idx];
+            q = p + net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, 0, p);
+            e = &net_player_slots_us[idx];
             *(s32 *)q = *(s32 *)(e->ent + 0x38);
             q += 4;
             *(s32 *)(v + 0x304) = *(s32 *)(e->ent + 0x38);
@@ -116,11 +118,11 @@ void func_L40_003EDC90(u8 *a0) {
         case 2: {
             u8 *p;
             u8 *q;
-            p = func_L39_006699B0();
+            p = net_msg_alloc();
             if (p == 0) {
                 return;
             }
-            q = p + func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, 0, p);
+            q = p + net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, 0, p);
             *(s32 *)q = *(s32 *)(v + 0x26C);
             q += 4;
             *(s32 *)(v + 0x304) = *(s32 *)(v + 0x26C);
@@ -137,7 +139,7 @@ void func_L40_003EDC90(u8 *a0) {
                 *(s32 *)(v + 0x300) = 0x18;
             }
             target = -1;
-            pl = func_L39_00619838(*(s32 *)(v + 0x304));
+            pl = guber_find_player(*(s32 *)(v + 0x304));
             if (pl != 0 && *(u8 **)(pl + 0x2558) != 0) {
                 target = func_L40_0053B8F8(a0, *(s32 *)(*(u8 **)(*(u8 **)(pl + 0x2558) + 4) + 0x40), 1, 0,
                                            43.0f, -1.0f, 30.0f);
@@ -153,7 +155,7 @@ void func_L40_003EDC90(u8 *a0) {
                     pos.z += 0.5f;
                     out.z += 0.1f;
                     if (func_003CE740(&pos, &out, 0x10, a0, 0) == 0 ||
-                        (D_L40_0025BB18[0] != 0 && D_L40_0025BB18[0] == m)) {
+                        (coll_hit_moby_l40_us[0] != 0 && coll_hit_moby_l40_us[0] == m)) {
                         found = 1;
                     } else {
                         target = -1;
@@ -161,11 +163,11 @@ void func_L40_003EDC90(u8 *a0) {
                 }
             }
             if (target != -1 && found) {
-                p = func_L39_006699B0();
+                p = net_msg_alloc();
                 if (p == 0) {
                     return;
                 }
-                q = p + func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, (void *)1, p);
+                q = p + net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, (void *)1, p);
                 *(s32 *)q = target;
                 q += 4;
                 *(s32 *)p = q - p;
@@ -173,7 +175,7 @@ void func_L40_003EDC90(u8 *a0) {
                 *(s32 *)(v + 0x300) = 0xC;
                 return;
             }
-            pl = func_L39_00619838(*(s32 *)(v + 0x304));
+            pl = guber_find_player(*(s32 *)(v + 0x304));
             if (pl == 0) {
                 return;
             }
@@ -186,11 +188,11 @@ void func_L40_003EDC90(u8 *a0) {
                     return;
                 }
             }
-            p = func_L39_006699B0();
+            p = net_msg_alloc();
             if (p == 0) {
                 return;
             }
-            *(s32 *)p = func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, (void *)4, p);
+            *(s32 *)p = net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, (void *)4, p);
             *(s32 *)(v + 0x300) = 0x1B;
             break;
         }
@@ -202,7 +204,7 @@ void func_L40_003EDC90(u8 *a0) {
             if (++*(s32 *)(v + 0x2F0) >= 31) {
                 *(s32 *)(v + 0x2F0) = 0;
                 target = -1;
-                pl = func_L39_00619838(*(s32 *)(v + 0x304));
+                pl = guber_find_player(*(s32 *)(v + 0x304));
                 if (pl != 0 && *(u8 **)(pl + 0x2558) != 0) {
                     target = func_L40_0053B8F8(a0, *(s32 *)(*(u8 **)(*(u8 **)(pl + 0x2558) + 4) + 0x40), 1, 0,
                                                48.0f, -1.0f, 30.0f);
@@ -219,7 +221,7 @@ void func_L40_003EDC90(u8 *a0) {
                             pos.z += 0.5f;
                             out.z += 0.1f;
                             if (func_003CE740(&pos, &out, 0x10, a0, 0) == 0 ||
-                                (D_L40_0025BB18[0] != 0 && D_L40_0025BB18[0] == m)) {
+                                (coll_hit_moby_l40_us[0] != 0 && coll_hit_moby_l40_us[0] == m)) {
                                 found = 1;
                             } else {
                                 target = -1;
@@ -227,11 +229,11 @@ void func_L40_003EDC90(u8 *a0) {
                         }
                     }
                     if (found || target == -1) {
-                        p = func_L39_006699B0();
+                        p = net_msg_alloc();
                         if (p == 0) {
                             return;
                         }
-                        q = p + func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, (void *)1, p);
+                        q = p + net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, (void *)1, p);
                         *(s32 *)q = target;
                         q += 4;
                         *(s32 *)p = q - p;
@@ -239,15 +241,15 @@ void func_L40_003EDC90(u8 *a0) {
                         *(s32 *)(v + 0x2A4) = target;
                     }
                 } else {
-                    if ((D_L40_002412AC & 0x3F) == (((s32)a0 >> 8) & 0x3F) &&
+                    if ((frame_counter_l40_us & 0x3F) == (((s32)a0 >> 8) & 0x3F) &&
                         func_L40_0053BEB0(target, &out, -1, 1) != 0 &&
-                        func_L39_005BCB50(a0 + 0x10, &out, 0) == 0) {
+                        segment_clear_of_walls_mp(a0 + 0x10, &out, 0) == 0) {
                         target = -1;
-                        p = func_L39_006699B0();
+                        p = net_msg_alloc();
                         if (p == 0) {
                             return;
                         }
-                        q = p + func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, (void *)1, p);
+                        q = p + net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, (void *)1, p);
                         *(s32 *)q = target;
                         q += 4;
                         *(s32 *)p = q - p;
@@ -259,7 +261,7 @@ void func_L40_003EDC90(u8 *a0) {
                     *(s32 *)(v + 0x300) = 0x17;
                 }
             }
-            pl = func_L39_00619838(*(s32 *)(v + 0x304));
+            pl = guber_find_player(*(s32 *)(v + 0x304));
             if (pl == 0) {
                 return;
             }
@@ -272,11 +274,11 @@ void func_L40_003EDC90(u8 *a0) {
                     return;
                 }
             }
-            p = func_L39_006699B0();
+            p = net_msg_alloc();
             if (p == 0) {
                 return;
             }
-            *(s32 *)p = func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, (void *)4, p);
+            *(s32 *)p = net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, (void *)4, p);
             *(s32 *)(v + 0x300) = 0x1B;
             break;
         }
@@ -292,7 +294,7 @@ void func_L40_003EDC90(u8 *a0) {
             f32 fr;
             u8 *src;
 
-            pl = func_L39_00619838(*(s32 *)(v + 0x304));
+            pl = guber_find_player(*(s32 *)(v + 0x304));
             if (pl == 0) {
                 return;
             }
@@ -312,7 +314,7 @@ void func_L40_003EDC90(u8 *a0) {
                     k = ((s32)pp - n) & 7;
                     b = (u8 *)&out;
                     for (j = 0; j < 40; j += 5) {
-                        *b++ = D_L40_003BFF60[mm + ((k + j) & 7) * 255];
+                        *b++ = scramble_table_us[mm + ((k + j) & 7) * 255];
                     }
                     ((u32 *)&out)[0] ^= (u32)pp;
                     ((u32 *)&out)[1] ^= ((u32 *)&out)[0];
@@ -337,7 +339,7 @@ void func_L40_003EDC90(u8 *a0) {
                     k = ((s32)pp - n) & 7;
                     b = (u8 *)&out;
                     for (j = 0; j < 40; j += 5) {
-                        *b++ = D_L40_003BFF60[mm + ((k + j) & 7) * 255];
+                        *b++ = scramble_table_us[mm + ((k + j) & 7) * 255];
                     }
                     ((u32 *)&out)[0] ^= (u32)pp;
                     ((u32 *)&out)[1] ^= ((u32 *)&out)[0];
@@ -348,13 +350,13 @@ void func_L40_003EDC90(u8 *a0) {
             if (!(u8)ok) {
                 return;
             }
-            p = func_L39_006699B0();
+            p = net_msg_alloc();
             if (p == 0) {
                 return;
             }
-            q = p + func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, (void *)5, p);
-            fr = func_L39_005B24C8(3, 7);
-            r = func_L39_005B24C8(3, 7);
+            q = p + net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, (void *)5, p);
+            fr = rand_int_mp_us(3, 7);
+            r = rand_int_mp_us(3, 7);
             src = *(u8 **)(pl + 0x2524);
             {
                 f32 px = fr + *(f32 *)(src + 0x10);
@@ -395,11 +397,11 @@ void func_L40_003EDC90(u8 *a0) {
                 if (target == -1) {
                     return;
                 }
-                p = func_L39_006699B0();
+                p = net_msg_alloc();
                 if (p == 0) {
                     return;
                 }
-                q = p + func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, (void *)1, p);
+                q = p + net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, (void *)1, p);
                 *(s32 *)q = target;
                 q += 4;
                 *(s32 *)p = q - p;
@@ -408,23 +410,23 @@ void func_L40_003EDC90(u8 *a0) {
             } else {
                 u8 *p;
                 u8 *q;
-                if (func_L39_005B2498(2500000 - 1) == 0) {
-                    func_L40_003EDB68(a0);
+                if (rand_below_mp_us(2500000 - 1) == 0) {
+                    squad_bot_pick_aim_point(a0);
                 }
                 if (*(s32 *)(v + 0x2B0) == 0) {
                     return;
                 }
                 *(s32 *)(v + 0x2B0) = 0;
-                p = func_L39_006699B0();
+                p = net_msg_alloc();
                 if (p == 0) {
                     return;
                 }
-                q = p + func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, (void *)7, p);
-                *(B_003EE130 *)q = *(B_003EE130 *)(v + 0x390);
+                q = p + net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, (void *)7, p);
+                *(UnalignedBlock16 *)q = *(UnalignedBlock16 *)(v + 0x390);
                 q += 0x10;
                 *(s32 *)p = q - p;
                 out = *(V_003EE130 *)(v + 0x390);
-                func_L40_003F1538(&out);
+                vec4_copy_discard(&out);
             }
             break;
         case 12: {
@@ -438,11 +440,11 @@ void func_L40_003EDC90(u8 *a0) {
             }
             tg = func_L40_0053B8F8(a0, *(s32 *)(v + 0x2C0), 1, 0, 42.0f, -1.0f, 30.0f);
             if (*(s32 *)(v + 0x2A4) != tg) {
-                p = func_L39_006699B0();
+                p = net_msg_alloc();
                 if (p == 0) {
                     return;
                 }
-                q = p + func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, (void *)1, p);
+                q = p + net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, (void *)1, p);
                 *(s32 *)q = tg;
                 q += 4;
                 *(s32 *)p = q - p;
@@ -478,11 +480,11 @@ void func_L40_003EDC90(u8 *a0) {
                 return;
             }
             *(s32 *)(v + 0x30C) = idx;
-            p = func_L39_006699B0();
+            p = net_msg_alloc();
             if (p == 0) {
                 return;
             }
-            q = p + func_L39_00669978(1, (void *)uid, D_001A5F78[0] + 0x1F4, (void *)3, p);
+            q = p + net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, (void *)3, p);
             *(s32 *)q = idx;
             q += 4;
             *(s32 *)p = q - p;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_05.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L05_0032A4B0 */
@@ -10,7 +12,7 @@ typedef struct {
     u8 pad1A[6];
     vu0_v4 v20;
     vu0_v4 v30;
-} St_0032A4B0;
+} TopplingStructureVars;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 v10;
@@ -18,32 +20,32 @@ typedef struct {
     u8 pad21[0x13];
     u16 h34;
     u8 pad36[0x32];
-    St_0032A4B0 *p68;
-} Obj_0032A4B0;
+    TopplingStructureVars *p68;
+} TopplingStructureMoby;
 
 extern u8 *D_001DFC1C_sda;
 __asm__(".extern D_001DFC1C_sda, 4");
 extern u8 *D_001DFD00_sda;
 __asm__(".extern D_001DFD00_sda, 4");
-extern vu0_v4 D_L05_001E2780;
-extern void func_L05_0032A910(void *);
-extern s32 func_L01_00452F60(void *);
-extern void func_L05_0032AD10(void *);
-extern void func_L01_00452F40(void *, s32);
+extern vu0_v4 camera_position_l05_us;
+extern void toppling_structure_init(void *);
+extern s32 moby_is_triggered(void *);
+extern void toppling_structure_segment_burst_us(void *);
+extern void moby_set_triggered(void *, s32);
 extern void func_0039FE80(s32, s32, void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L01_00452EC8(void *);
+extern void moby_set_state(void *, s32, s32);
+extern s32 moby_state_entered(void *);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388730(void *, void *);
 extern void func_00388758(void *, void *, void *);
-extern void func_L05_0032A970(void *, void *, void *, f32);
-extern void func_L05_0032AA00(void *, void *, s32);
+extern void toppling_piece_move(void *, void *, void *, f32);
+extern void toppling_piece_burst(void *, void *, s32);
 extern void func_003BD360(void *);
 
 /* Steps a moby's state machine: state 1 wakes five linked child mobies and moves to state 2; state
  * 2 turns toward the hero when it is in front, using vec_set_length and cross products. */
-void func_L05_0032A4B0(Obj_0032A4B0 *a) {
-    St_0032A4B0 *s;
+void toppling_structure_update_us(TopplingStructureMoby *a) {
+    TopplingStructureVars *s;
     vu0_v4 w0;
     vu0_v4 w10;
     vu0_v4 w20;
@@ -55,32 +57,32 @@ void func_L05_0032A4B0(Obj_0032A4B0 *a) {
     s32 j;
 
     s = a->p68;
-    func_L05_0032A910(a);
+    toppling_structure_init(a);
     switch (a->b20) {
     case 0:
         break;
     case 1:
-        if (func_L01_00452F60(a) != 0) {
+        if (moby_is_triggered(a) != 0) {
             for (i = 0; i < 5; i++) {
                 if (s->ids[i] != -1) {
                     child = D_001DFC1C_sda;
                     child += s->ids[i] << 8;
                     *(u16 *)(child + 0x34) |= 0x100;
-                    func_L05_0032AD10(child);
-                    func_L01_00452F40(child, 1);
+                    toppling_structure_segment_burst_us(child);
+                    moby_set_triggered(child, 1);
                 }
             }
             func_0039FE80(1, 0, a);
-            func_L01_00441FB8(a, 2, -1);
+            moby_set_state(a, 2, -1);
         }
         break;
     case 2:
-        if (func_L01_00452EC8(a) != 0 && s->w14 != -1) {
+        if (moby_state_entered(a) != 0 && s->w14 != -1) {
             ent = (u8 *)((s->w14 << 7) + (s32)D_001DFD00_sda);
             vec_sub_ba(&s->v20, ent + 0x30, (u8 *)a + 0x10);
             s->v20.z = 0.0f;
             func_00388830(&s->v20, &s->v20, 1.0f);
-            vec_sub_ba(&w0, &D_L05_001E2780, (u8 *)a + 0x10);
+            vec_sub_ba(&w0, &camera_position_l05_us, (u8 *)a + 0x10);
             w0.z = 0.0f;
             func_00388830(&w0, &w0, 1.0f);
             if (0.707f < func_00388730(&s->v20, &w0)) {
@@ -105,9 +107,9 @@ void func_L05_0032A4B0(Obj_0032A4B0 *a) {
         w0 = w10;
         w10 = s->v20;
         if (15.5f < a->v10.z) {
-            func_L05_0032A970(a, a, &w10, k);
+            toppling_piece_move(a, a, &w10, k);
             if (a->v10.z <= 19.5f && !(s->b19 & 0x20)) {
-                func_L05_0032AA00(a, a, 5);
+                toppling_piece_burst(a, a, 5);
             }
         }
         for (j = 0; j < 5; j++) {
@@ -116,7 +118,7 @@ void func_L05_0032A4B0(Obj_0032A4B0 *a) {
             if (s->ids[j] != -1) {
                 child = D_001DFC1C_sda + (s->ids[j] << 8);
                 if (*(f32 *)(child + 0x18) <= 19.5f && (((s->b19 >> j) ^ 1) & 1)) {
-                    func_L05_0032AA00(a, child, j);
+                    toppling_piece_burst(a, child, j);
                 }
                 if (*(f32 *)(child + 0x18) <= 15.5f) {
                     if ((s->b19 >> j) & 1) {
@@ -124,7 +126,7 @@ void func_L05_0032A4B0(Obj_0032A4B0 *a) {
                         func_003BD360(child);
                     }
                 } else {
-                    func_L05_0032A970(a, child, &w10, k);
+                    toppling_piece_move(a, child, &w10, k);
                 }
             }
         }
@@ -135,7 +137,7 @@ void func_L05_0032A4B0(Obj_0032A4B0 *a) {
             s->v20.z = -0.19f;
         }
         } else {
-            func_L01_00441FB8(a, 3, -1);
+            moby_set_state(a, 3, -1);
         }
         break;
     case 3:

@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_006B0720.c, which this file was cut from */
-void func_L39_00688400(void *, s32);
+void mp_menu_destroy(void *, s32);
 
 /* localdecomp:start func_L39_006B15F8 */
 typedef struct OnlineWidget OnlineWidget;
@@ -42,39 +44,39 @@ typedef struct {
     u8 requestBuddies;
 } OnlineScreen;
 
-extern char D_L39_00248EA0[];
-char *func_00381FF0(s32);
-s32 func_L39_0067F100(s32);
-void func_L39_0068A9B8(s32);
-void func_L39_00689BD8(void *, void *);
-void func_L39_00689D28(void *, char *);
-void func_L39_00689DB8(void *, char *);
-void func_L39_0068A6D0(void *, s32, f32, f32, f32, f32, u32);
-void func_L39_0068A4A8(void *, s32, s32, s32, f32, f32, f32, f32);
-void func_L39_0068AAB8(void *);
-s32 func_L39_0068B2F8(void *, s32, s32);
+extern char mp_online_empty_text[];
+char *text_get(s32);
+s32 mp_menu_slot_push(s32);
+void mp_menu_frame_reset(s32);
+void mp_menu_set_title(void *, void *);
+void mp_menu_set_footer_left(void *, char *);
+void mp_menu_set_footer_right(void *, char *);
+void mp_menu_scroll_arrow_set(void *, s32, f32, f32, f32, f32, u32);
+void mp_menu_row_bars_set(void *, s32, s32, s32, f32, f32, f32, f32);
+void mp_menu_enter(void *);
+s32 mp_menu_select_item(void *, s32, s32);
 
 /* mp_online_open: (screen) Screen 25 (Online Play). Set up the action list and buddy panel,
  * focus Quick Play and request a buddy refresh. */
-void func_L39_006B15F8(OnlineScreen *screen)
+void mp_online_open(OnlineScreen *screen)
 {
     OnlineWidget **items;
     s32 i;
 
     items = screen->items;
-    func_L39_0067F100(0x390000);
-    func_L39_0068A9B8(0);
-    func_L39_00689BD8(screen, func_00381FF0(0xF5B));
-    func_L39_00689D28(screen, func_00381FF0(0x124));
-    func_L39_00689DB8(screen, func_00381FF0(0x18D5));
-    func_L39_0068A6D0(screen, 0, 0.272f, 0.34f, 0.372f, 0.405f, 0x332299DE);
-    func_L39_0068A6D0(screen, 1, 0.688f, 0.34f, 0.445f, 0.405f, 0x332299DE);
-    func_L39_0068A6D0(screen, 2, 0.312f, 0.706f, 0.45f, 0.31f, 0x332299DE);
-    func_L39_0068A6D0(screen, 3, 0.728f, 0.706f, 0.367f, 0.31f, 0x332299DE);
-    func_L39_0068A4A8(screen, 0, 6, 0x332299DE, 0.272f, 0.2025f, 0.054999992f, 0.33200002f);
-    func_L39_0068AAB8(screen);
+    mp_menu_slot_push(0x390000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_title(screen, text_get(0xF5B));
+    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_right(screen, text_get(0x18D5));
+    mp_menu_scroll_arrow_set(screen, 0, 0.272f, 0.34f, 0.372f, 0.405f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 1, 0.688f, 0.34f, 0.445f, 0.405f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 2, 0.312f, 0.706f, 0.45f, 0.31f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 3, 0.728f, 0.706f, 0.367f, 0.31f, 0x332299DE);
+    mp_menu_row_bars_set(screen, 0, 6, 0x332299DE, 0.272f, 0.2025f, 0.054999992f, 0.33200002f);
+    mp_menu_enter(screen);
     {
-        char *second[2] = { D_L39_00248EA0, func_00381FF0(0x100C) };
+        char *second[2] = { mp_online_empty_text, text_get(0x100C) };
         screen->buddyList->methods->setChoices(screen->buddyList, 2, second);
     }
     screen->buddyList->methods->setState(screen->buddyList, 2, 0);
@@ -93,7 +95,7 @@ void func_L39_006B15F8(OnlineScreen *screen)
     screen->help->methods->setState(screen->help, 0, 0);
     screen->help->methods->setFont(screen->help, 1);
     screen->items[7]->methods->setState(screen->items[7], 0, 0);
-    func_L39_0068B2F8(screen, 0, 0);
+    mp_menu_select_item(screen, 0, 0);
     screen->lastAction = 0;
     screen->requestBuddies = 1;
     screen->searchState = 0;

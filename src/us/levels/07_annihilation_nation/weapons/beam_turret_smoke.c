@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L07_003AF0D0 */
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) V4_3AF0D0;
@@ -8,11 +10,11 @@ extern f32 func_0037E250(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern s32 func_0037E208(s32, s32);
-extern void func_L01_004632D8(V4_3AF0D0 *, V4_3AF0D0 *, s32, s32, f32, s32);
+extern void particle_spawn_growing_puff(V4_3AF0D0 *, V4_3AF0D0 *, s32, s32, f32, s32);
 
 /* Every fourth frame or so (when the frame counter has low bits set), spawns a small grey smoke
  * particle just above the moby at a random offset with random upward velocity and life. */
-void func_L07_003AF0D0(u8 *a0) {
+void beam_turret_smoke(u8 *a0) {
     V4_3AF0D0 pos;
     V4_3AF0D0 vel;
     V4_3AF0D0 tmp;
@@ -43,7 +45,7 @@ void func_L07_003AF0D0(u8 *a0) {
         color = 0x80000000 | (c << 16) | (c << 8) | c;
         pv = &vel;
         life = func_0037E250(315000.0f, 630000.0f);
-        func_L01_004632D8(&pos, pv, color, 0x101010, life, func_0037E208(0x3C, 0x50));
+        particle_spawn_growing_puff(&pos, pv, color, 0x101010, life, func_0037E208(0x3C, 0x50));
     }
 }
 /* localdecomp:end func_L07_003AF0D0 */

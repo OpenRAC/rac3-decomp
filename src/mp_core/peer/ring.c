@@ -56,24 +56,24 @@ typedef struct {
     u32 sequence;
     u32 size;
     u8 data[0x1F8];
-} ImageSlot_17C948;
+} PeerImageFragment;
 
 typedef struct {
     u32 head;
     u32 latest;
     s32 count;
-    ImageSlot_17C948 slots[64];
-} ImageRing_17C948;
+    PeerImageFragment slots[64];
+} PeerImageRing;
 
 
 extern void *func_0011D380(void *, const void *, u32);
-extern s32 peer_image_size(ImageRing_17C948 *ring);
+extern s32 peer_image_size(PeerImageRing *ring);
 
 /* localdecomp:start peer_queue_image_fragment */
 /* peer_queue_image_fragment: Store size bytes of image data by sequence in ring. Reject
  * superseded fragments and payloads over 504 bytes. */
-void peer_queue_image_fragment(ImageRing_17C948 *ring, u32 sequence, void *data, u32 size) {
-    ImageSlot_17C948 *slot;
+void peer_queue_image_fragment(PeerImageRing *ring, u32 sequence, void *data, u32 size) {
+    PeerImageFragment *slot;
     u32 slotIndex = sequence & 0x3F;
     s32 age;
     /* The low 29 bits number fragments. The next two bits delimit frames. */
@@ -121,7 +121,7 @@ void peer_queue_image_fragment(ImageRing_17C948 *ring, u32 sequence, void *data,
 #if 0 /* C version (18 diffs) */
 /* peer_image_size: Find a continuous frame in ring and move the read head to its start. Return
  * the complete byte count or 0. */
-s32 peer_image_size(ImageRing_17C948 *ring) {
+s32 peer_image_size(PeerImageRing *ring) {
     u32 head;
     u32 expected;
     u32 firstSequence = 0;
@@ -130,7 +130,7 @@ s32 peer_image_size(ImageRing_17C948 *ring) {
     s32 start;
     s32 slotIndex;
     u32 scanned;
-    ImageSlot_17C948 *slot;
+    PeerImageFragment *slot;
 
     if (ring == 0) {
         return 0;
@@ -332,8 +332,8 @@ __asm__(
 /* localdecomp:start peer_read_image */
 /* peer_read_image: Assemble and consume a frame from ring into buffer. Return its size, 0 when
  * incomplete or -1 if capacity is too small. */
-s32 peer_read_image(ImageRing_17C948 *ring, u8 *buffer, u32 capacity) {
-    ImageSlot_17C948 *slot;
+s32 peer_read_image(PeerImageRing *ring, u8 *buffer, u32 capacity) {
+    PeerImageFragment *slot;
     u32 total;
     u32 expected;
     u32 sequence;

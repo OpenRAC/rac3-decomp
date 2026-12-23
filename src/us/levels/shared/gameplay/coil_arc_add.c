@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L01_0030A3E8 (src/levels/shared/L01_003068B8.c): the slot at +0x88 is set to 20, not 17 */
@@ -8,16 +10,16 @@ typedef struct {
     s32 a;
     u8 pad1[16];
 } A_0030A148;
-extern A_0030A148 D_L01_0026FDB0[30];
+extern A_0030A148 storm_arcs_us[30];
 extern f32 func_0037E250(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern u8 *func_0037E0B8(void *);
-extern void func_L01_0044E010(u8 *, f32 *, s32);
+extern void moby_gravity_up(u8 *, f32 *, s32);
 extern void func_003886E8(f32 *, f32 *, f32);
-void func_L01_0030A148(u8 *m, u8 *target, s32 value) {
+void coil_arc_add_us(u8 *m, u8 *target, s32 value) {
     u8 *vars=*(u8 **)(m+0x68);
     u8 *r;
-    u8 *base=(u8 *)D_L01_0026FDB0;
+    u8 *base=(u8 *)storm_arcs_us;
     u8 *info;
     f32 tmp[4];
     s32 i;
@@ -33,12 +35,12 @@ void func_L01_0030A148(u8 *m, u8 *target, s32 value) {
         *(f32 *)(r+0x64)=func_0037E250(-3.1415927f,3.1415927f);
         *(f32 *)(r+0x68)=func_0037E250(-3.1415927f,3.1415927f);
         *(f32 *)(r+0x6c)=func_0037E250(-3.1415927f,3.1415927f);
-        *(f32 *)(r+0x4c)=func_L01_00440918(0.001f,0.005f);
-        *(f32 *)(r+0x50)=func_L01_00440918(0.001f,0.005f);
-        *(f32 *)(r+0x54)=func_L01_00440918(0.001f,0.005f);
-        *(f32 *)(r+0x70)=func_L01_00440918(0.001f,0.005f);
-        *(f32 *)(r+0x74)=func_L01_00440918(0.001f,0.005f);
-        *(f32 *)(r+0x78)=func_L01_00440918(0.001f,0.005f);
+        *(f32 *)(r+0x4c)=rand_range_signed(0.001f,0.005f);
+        *(f32 *)(r+0x50)=rand_range_signed(0.001f,0.005f);
+        *(f32 *)(r+0x54)=rand_range_signed(0.001f,0.005f);
+        *(f32 *)(r+0x70)=rand_range_signed(0.001f,0.005f);
+        *(f32 *)(r+0x74)=rand_range_signed(0.001f,0.005f);
+        *(f32 *)(r+0x78)=rand_range_signed(0.001f,0.005f);
         *(f32 *)(r+0x58)=func_0037E250(3.25f,4.75f);
         *(f32 *)(r+0x5c)=func_0037E250(3.25f,4.75f);
         *(f32 *)(r+0x60)=func_0037E250(3.25f,4.75f);
@@ -54,7 +56,7 @@ void func_L01_0030A148(u8 *m, u8 *target, s32 value) {
         *(s32 *)(r+0x9c)=0;
         info=func_0037E0B8(target);
         if (info) {
-            func_L01_0044E010(target,tmp,1);
+            moby_gravity_up(target,tmp,1);
             func_003886E8(tmp,tmp,*(f32 *)(info+0x10));
             vec_add_ba(r+0x30,tmp,target+0x10);
         } else {

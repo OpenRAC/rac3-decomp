@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00507510 */
-s32 func_L39_00508278(s32);
+s32 crypto_error_to_status(s32);
 
 typedef struct {
     s32 unk0;
@@ -20,23 +21,23 @@ typedef struct {
     s32 unk1C;
     u8 pad20[0x8];
     s32 unk28;
-} S_00507510;
+} AlgCipherFinishSlot;
 
 /* alg_cipher_slot_finish: Ends a cipher run: when the slot is marked for reset it calls the algorithm's reset method, clears the mark, then calls its finish method with the given arguments. Returns 0, or the converted error code.
  * Parameters: arg0 the slot, arg1 and arg2 passed to the finish method. */
-s32 func_L39_00507510(S_00507510 *slot, s32 key_obj, s32 iv_obj) {
+s32 alg_cipher_slot_finish(AlgCipherFinishSlot *slot, s32 key_obj, s32 iv_obj) {
     s32 ret;
 
     if (slot->unk28 == 1) {
         ret = slot->unkC->unk8(slot->unk1C, slot->unk14);
         if (ret != 0) {
-            return func_L39_00508278(ret);
+            return crypto_error_to_status(ret);
         }
     }
     slot->unk28 = 0;
     ret = slot->unkC->unk10(slot->unk1C, key_obj, iv_obj);
     if (ret != 0) {
-        return func_L39_00508278(ret);
+        return crypto_error_to_status(ret);
     }
     return 0;
 }

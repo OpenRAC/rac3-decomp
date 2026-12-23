@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L04_003BB4F8 (src/levels/shared/L04_003BB208.c): 8 -> 10 */
 typedef int u128_t __attribute__((mode(TI)));
@@ -26,7 +27,7 @@ extern void func_00388550(void *, void *, s32);
 
 /* Makes an attached moby follow its parent (field +0xB8): copies position, rotation and matrix from
  * the parent, and blends animation 1 or 0 depending on a flag in the parent's vars. */
-void func_L04_003B9770(u8 *a0) {
+void laser_emitter_second_model_update_us(u8 *a0) {
     u8 *p;
     if ((*(u16 *)(a0 + 0x34) & 0x80) == 0) {
         p = *(u8 **)(a0 + 0xB8);

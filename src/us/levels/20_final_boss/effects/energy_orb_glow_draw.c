@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003F3FF8 (src/levels/20_final_boss/L20_003F3FF8.c) */
 /* localdecomp:start func_L20_003F1EC0 */
@@ -14,7 +16,7 @@ extern void func_003D3FA0(void *, s32, u32, s32, f32, f32, f32);
 extern f32 func_0037E2A8(void);
 extern void func_00389158(void *, void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_004084B0(void *, void *, s32, s32, f32, f32, f32, u32, u32, u32, u32);
+extern void fx_beam(void *, void *, s32, s32, f32, f32, f32, u32, u32, u32, u32);
 extern f32 D_L20_001E2E00_003F1EC0[];
 __asm__(".extern D_L20_001E2E00_003F1EC0, 16");
 __asm__(".extern D_L20_001DF450_003F1EC0, 4");
@@ -44,10 +46,10 @@ typedef struct {
     f32 xC70[12][4];
     f32 xD30[12];
     f32 xD60;
-} S_003F3FF8;
+} EnergyOrbGlowVars;
 
-void func_L20_003F1EC0(u8 *obj) {
-    S_003F3FF8 *s = *(S_003F3FF8 **)(obj + 0x68);
+void energy_orb_glow_draw(u8 *obj) {
+    EnergyOrbGlowVars *s = *(EnergyOrbGlowVars **)(obj + 0x68);
     f32 d[4] __attribute__((aligned(16)));
     f32 a[4] __attribute__((aligned(16)));
     f32 b[4] __attribute__((aligned(16)));
@@ -72,7 +74,7 @@ void func_L20_003F1EC0(u8 *obj) {
         func_00388830(s->xC70[i], s->xC70[i], s->x4C);
         vec_add_ab(a, s->xC70[i], obj + 0x10);
         *(q_003F3FF8 *)b = *(q_003F3FF8 *)(obj + 0x10);
-        func_L01_004084B0(a, b, 0x12, 1, D_L20_001DF464_003F1EC0, 3.0f, s->xD60, D_L20_001DF468_003F1EC0, D_L20_001DF468_003F1EC0, D_L20_001DF46C_003F1EC0, D_L20_001DF46C_003F1EC0);
+        fx_beam(a, b, 0x12, 1, D_L20_001DF464_003F1EC0, 3.0f, s->xD60, D_L20_001DF468_003F1EC0, D_L20_001DF468_003F1EC0, D_L20_001DF46C_003F1EC0, D_L20_001DF46C_003F1EC0);
     }
     s->xD60 = s->xD60 - func_0037E250(0.025f, 0.035f);
     if (s->xD60 <= -8.0f) {

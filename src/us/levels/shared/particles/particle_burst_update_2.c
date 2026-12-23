@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 typedef struct {
@@ -17,7 +19,7 @@ typedef struct {
     s16 h16;
     f32 f18;
     f32 f1C;
-} Q_00471748;
+} PushableSmokeData;
 
 typedef struct {
     u8 pad0[4];
@@ -27,22 +29,22 @@ typedef struct {
     s16 hA;
     f32 fC;
     Vec4 pos;
-    Q_00471748 q;
-} T_00471748;
+    PushableSmokeData q;
+} PushableSmokeParticle;
 
 typedef struct {
     u8 pad0[0x80];
     Vec4 pos;
     u8 pad90[0x170 - 0x90];
     f32 f170;
-} H_00471748;
+} HeroPushSource;
 
-extern H_00471748 D_001A4BE0;
+extern HeroPushSource hero_us;
 extern s32 D_L01_001DFBC0_0046E030;
-extern vu0_v4 D_L01_001E2900;
+extern vu0_v4 game_camera_us;
 extern s32 func_003883C8(s16 *);
 extern void func_003C7CE0(void *);
-extern void func_L01_004C6EC8(void *, void *);
+extern void vec_copy_unless_flag(void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_003887C8(void *, void *);
@@ -50,24 +52,24 @@ extern f32 func_0037E250(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388978(f32);
 
-void func_L01_0046E030(T_00471748 *p) {
-    Q_00471748 *q = &p->q;
+void func_L01_0046E030(PushableSmokeParticle *p) {
+    PushableSmokeData *q = &p->q;
     Vec4 d;
     Vec4 t;
     s32 h;
     Vec4 *hp;
 
-    func_L01_004C6EC8(&p->pos, &p->pos);
+    vec_copy_unless_flag(&p->pos, &p->pos);
     func_003886E8(q, q, 0.9f);
     q->f8 = q->f8 - q->fC;
     vec_add_ab(&p->pos, &p->pos, q);
-    hp = &D_001A4BE0.pos;
+    hp = &hero_us.pos;
     if (func_003887C8(&p->pos, hp) < 1.05f) {
-        if (D_001A4BE0.f170 != 0.0f) {
+        if (hero_us.f170 != 0.0f) {
             t = *hp;
             vec_sub_ab(&d, &p->pos, &t);
-            func_00388830(&d, &d, D_001A4BE0.f170 * 0.2f + func_0037E250(0.1f, 2.0f) * 0.016666668f * 0.15f);
-            p->b8 += (s32)((f32)q->h16 * D_001A4BE0.f170 * 0.5f);
+            func_00388830(&d, &d, hero_us.f170 * 0.2f + func_0037E250(0.1f, 2.0f) * 0.016666668f * 0.15f);
+            p->b8 += (s32)((f32)q->h16 * hero_us.f170 * 0.5f);
             vec_add_ab(&p->pos, &p->pos, &d);
         }
     }
@@ -75,7 +77,7 @@ void func_L01_0046E030(T_00471748 *p) {
         f32 sway;
         q->f1C = func_00389380(q->f1C, 1.0f);
         sway = func_00388978(q->f1C) * 0.0075f;
-        func_00388830(&d, &D_L01_001E2900, sway);
+        func_00388830(&d, &game_camera_us, sway);
         vec_add_ab(q, q, &d);
     }
     h = q->h14;

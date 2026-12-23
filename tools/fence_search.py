@@ -34,6 +34,7 @@ import concurrent.futures as cf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 os.chdir(ROOT)
+import srcnames
 import symbols
 import targets  # noqa: E402
 import check as tf  # noqa: E402
@@ -153,7 +154,7 @@ def main():
     if not a.diagnose:
         sys.exit("fence_search.py injects inline asm and volatile, which are not allowed in matched C. "
                  "Its output is for study only and can't be committed; pass --diagnose to run it.")
-    src = open(a.file).read()
+    src = srcnames.canon(open(a.file).read())
     func = a.func or next(iter(tf.definitions(src)), None)
     lines = src.split("\n")
     start, end = func_range(lines, func)

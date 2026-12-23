@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003298C8 (src/levels/shared/L01_003298C8.c): 0.125664 -> 0.10472; 0.251327 -> 0.20944 */
 extern void func_003C26C8(u8 *a0);
@@ -19,7 +20,7 @@ typedef struct {
     s32 w38;
     s16 h3C;
     s16 h3E;
-} Vars_003298C8;
+} DebrisVars;
 typedef struct {
     u8 p0[0x10];
     Q_003298C8 pos;
@@ -31,18 +32,18 @@ typedef struct {
     u8 b31;
     s16 h32;
     u8 p34[0x34];
-    Vars_003298C8 *vars;
+    DebrisVars *vars;
     u8 p6C[0xC];
     s32 w78;
 } Moby_003298C8;
 extern Moby_003298C8 *func_003BCFB0(s32, s32);
 extern void func_00388550(void *, void *, s32);
-extern void func_L01_00438908(void *, s32, s32, s32);
+extern void moby_set_colour(void *, s32, s32, s32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E1D8(s32);
-u8 *func_L01_00329470(Q_003298C8 *pos, Q_003298C8 *origin, s32 life, s32 kind, s32 a4, s32 a5, void *colours, s32 a7, s16 a8, s16 a9, f32 scale, f32 opacity) {
+u8 *debris_spawn_us(Q_003298C8 *pos, Q_003298C8 *origin, s32 life, s32 kind, s32 a4, s32 a5, void *colours, s32 a7, s16 a8, s16 a9, f32 scale, f32 opacity) {
     Moby_003298C8 *moby = func_003BCFB0(0x1A50, 0x80);
-    Vars_003298C8 *vars;
+    DebrisVars *vars;
     s32 size;
     if (moby) {
         vars = moby->vars;
@@ -62,7 +63,7 @@ u8 *func_L01_00329470(Q_003298C8 *pos, Q_003298C8 *origin, s32 life, s32 kind, s
             vars->colours[2] = 0x2FC0C0C0;
             vars->colours[3] = 0x2F404040;
         }
-        func_L01_00438908(moby, 0x7F, 0x7F, 0x7F);
+        moby_set_colour(moby, 0x7F, 0x7F, 0x7F);
         moby->pos = *pos;
         vars->origin = *origin;
         vars->f10 = func_0037E250(0.104719765f, 0.209439531f);

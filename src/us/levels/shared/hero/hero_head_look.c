@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004E6D18 (src/levels/shared/L01_004DF428.c): 23 -> 28; 0.05328 -> 0.037; 0.432 -> 0.3; 0.03024 -> 0.021; 0.3888 -> 0.27; 0.02016 -> 0.014 */
-typedef struct { u8 pad[0xB0]; } S_4DC790;
+typedef struct { u8 pad[0xB0]; } JointSpringBytes;
 typedef struct {
     u8 pad0[4688];
     s32 f1250;
@@ -9,29 +11,29 @@ typedef struct {
     s32 f1278;
     u8 pad127C[4932];
     s32 f25C0;
-} G_4DD4B0;
+} HeroBlock;
 typedef int u128_t __attribute__((mode(TI)));
 typedef int s128 __attribute__((mode(TI)));
-extern G_4DD4B0 D_001A4BE0;
-extern S_4DC790 D_L01_002F4580[];
-extern S_4DC790 D_L01_002F4580[];
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
-extern void func_L01_0050D180(s128 *, s128 *, f32);
-extern G_4DD4B0 D_001A4BE0;
-extern void func_L01_0050D180(u128_t *, u128_t *, f32);
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
+extern HeroBlock hero_us;
+extern JointSpringBytes hero_joint_springs_us[];
+extern JointSpringBytes hero_joint_springs_us[];
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
+extern void hero_raise_along_up(s128 *, s128 *, f32);
+extern HeroBlock hero_us;
+extern void hero_raise_along_up(u128_t *, u128_t *, f32);
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
 extern f32 func_0038DB00(f32, f32);
-extern S_4DC790 D_L01_002F4580[];
-extern S_4DC790 D_L01_002F4580[];
-extern S_4DC790 D_L01_002F4580[];
-extern S_4DC790 D_L01_002F4580[];
+extern JointSpringBytes hero_joint_springs_us[];
+extern JointSpringBytes hero_joint_springs_us[];
+extern JointSpringBytes hero_joint_springs_us[];
+extern JointSpringBytes hero_joint_springs_us[];
 extern int func_003D3CB0(char *first, char *second, int mode, int flag, int extra);
-extern void func_L01_004E25E0(f32 a, f32 b);
-extern void func_L01_004E2610(f32 a, f32 b);
+extern void hero_waist_spring_set_gains(f32 a, f32 b);
+extern void hero_neck_spring_set_gains(f32 a, f32 b);
 
 /* localdecomp:start func_L01_004E2F50 */
 /* The pitch's fabs is the game's fabs_asm (include/vu0.h): retail loads the 50 deg limit before
@@ -53,7 +55,7 @@ typedef struct {
     f32 target_z;
     u8 pad6C[0xB0 - 0x6C];
 } Spring_4E6D18;
-/* the hero's joint springs (43, from D_L01_002F4580) */
+/* the hero's joint springs (43, from `hero_joint_springs_us`) */
 typedef struct {
     Spring_4E6D18 root;
     Spring_4E6D18 waist;
@@ -68,13 +70,13 @@ typedef struct {
     u8 range;
     u8 priority;
     u8 height8; /* in eighths of a unit */
-} Damage_4E6D18;
+} MobyDamageRecord;
 typedef struct {
     u8 pad0[0x10];
     V_4E6D18 pos;
     u8 pad20[0x43 - 0x20];
     u8 sequence;
-} Moby_4E6D18;
+} LookTargetMoby;
 typedef struct {
     u8 pad0[0x80];
     V_4E6D18 pos;
@@ -82,44 +84,44 @@ typedef struct {
     u8 padA0[0x1DC - 0xA0];
     s16 timer_1fc;
     u8 pad1DE[0xBD8 - 0x1DE];
-    Moby_4E6D18 *gun_target;
+    LookTargetMoby *aim_target;
     u8 padBDC[0x1430 - 0xBDC];
-    Moby_4E6D18 *lockon_target;
+    LookTargetMoby *lockon_target;
     u8 pad1434[0x25C0 - 0x1434];
-    Moby_4E6D18 *hero_moby;
+    LookTargetMoby *body_moby;
     s32 state;
     u8 pad25C8[0x25CC - 0x25C8];
     s32 state_type;
     u8 pad25D0[0x25E9 - 0x25D0];
     u8 firing;
     u8 pad25EA[0x27FC - 0x25EA];
-    Moby_4E6D18 *look_at;
-} H_4E6D18;
+    LookTargetMoby *look_at;
+} HeroHeadLook;
 extern s32 D_L01_001DFBC0_004E2F50; /* the frame counter */
-extern Moby_4E6D18 *D_L01_0021E8E0[]; /* what he may look at, to a 0 */
-extern Damage_4E6D18 *func_00382348(Moby_4E6D18 *moby);
+extern LookTargetMoby *target_mobys_us[]; /* what he may look at, to a 0 */
+extern MobyDamageRecord *func_00382348(LookTargetMoby *moby);
 extern f32 func_0038CF38(void *a, void *b);
 extern f32 func_0038D160(f32 x, f32 y);
 extern f32 func_0038DBA0(f32 a, f32 b);
 extern f32 func_0038DB00(f32, f32);
-extern void func_L01_0050D110(f32 forward, f32 left, f32 up, V_4E6D18 *out, s32 add_position);
-extern void func_L01_0050D180(s128 *, s128 *, f32);
+extern void hero_point_local(f32 forward, f32 left, f32 up, V_4E6D18 *out, s32 add_position);
+extern void hero_raise_along_up(s128 *, s128 *, f32);
 extern int func_003D3CB0(char *first, char *second, int mode, int flag, int extra);
-extern void func_L01_004E25E0(f32 a, f32 b);
-extern void func_L01_004E25F8(f32 a, f32 b);
-extern void func_L01_004E2610(f32 a, f32 b);
+extern void hero_waist_spring_set_gains(f32 a, f32 b);
+extern void hero_chest_spring_set_gains(f32 a, f32 b);
+extern void hero_neck_spring_set_gains(f32 a, f32 b);
 
 /* hero_head_look: in state types 0, 1, 2, 4 and 7, turns the upper chest and waist to the
    gun's target (yaw within 59 deg, pitch from 25 deg up to 35 deg down), or the neck to the
    nearest thing on the look-at list, picked every 7th frame. */
-void func_L01_004E2F50(void) {
+void hero_head_look_us(void) {
     s32 gun;
     s32 i;
-    Moby_4E6D18 *moby;
-    Moby_4E6D18 *best;
-    Damage_4E6D18 *record;
-    Moby_4E6D18 *aim;
-    Damage_4E6D18 *aim_record;
+    LookTargetMoby *moby;
+    LookTargetMoby *best;
+    MobyDamageRecord *record;
+    LookTargetMoby *aim;
+    MobyDamageRecord *aim_record;
     f32 best_score;
     f32 best_priority;
     f32 distance;
@@ -133,22 +135,22 @@ void func_L01_004E2F50(void) {
     V_4E6D18 eye;
 
     /* a gun target, unless locked on to something */
-    gun = (*(H_4E6D18 *)&D_001A4BE0).gun_target != 0 && (*(H_4E6D18 *)&D_001A4BE0).lockon_target == 0;
-    if ((*(H_4E6D18 *)&D_001A4BE0).state_type != 1 && (*(H_4E6D18 *)&D_001A4BE0).state_type != 4 &&
-        (*(H_4E6D18 *)&D_001A4BE0).state_type != 2 && (*(H_4E6D18 *)&D_001A4BE0).state_type != 7 &&
-        (*(H_4E6D18 *)&D_001A4BE0).state_type != 0) {
-        (*(H_4E6D18 *)&D_001A4BE0).gun_target = 0;
-        (*(H_4E6D18 *)&D_001A4BE0).look_at = 0;
+    gun = (*(HeroHeadLook *)&hero_us).aim_target != 0 && (*(HeroHeadLook *)&hero_us).lockon_target == 0;
+    if ((*(HeroHeadLook *)&hero_us).state_type != 1 && (*(HeroHeadLook *)&hero_us).state_type != 4 &&
+        (*(HeroHeadLook *)&hero_us).state_type != 2 && (*(HeroHeadLook *)&hero_us).state_type != 7 &&
+        (*(HeroHeadLook *)&hero_us).state_type != 0) {
+        (*(HeroHeadLook *)&hero_us).aim_target = 0;
+        (*(HeroHeadLook *)&hero_us).look_at = 0;
         return;
     }
-    if ((*(H_4E6D18 *)&D_001A4BE0).state == 0x2E) {
+    if ((*(HeroHeadLook *)&hero_us).state == 0x2E) {
         return;
     }
-    if ((*(H_4E6D18 *)&D_001A4BE0).firing != 0) {
-        (*(H_4E6D18 *)&D_001A4BE0).look_at = 0;
+    if ((*(HeroHeadLook *)&hero_us).firing != 0) {
+        (*(HeroHeadLook *)&hero_us).look_at = 0;
     }
     if (!gun) {
-        if ((*(H_4E6D18 *)&D_001A4BE0).hero_moby->sequence == 0x4A) {
+        if ((*(HeroHeadLook *)&hero_us).body_moby->sequence == 0x4A) {
             return;
         }
         /* every 7th frame, the best thing to look at */
@@ -156,31 +158,31 @@ void func_L01_004E2F50(void) {
             best_score = 100000000.0f;
             best_priority = 0.0f;
             best = 0;
-            for (i = 0; (moby = D_L01_0021E8E0[i]) != 0; i++) {
+            for (i = 0; (moby = target_mobys_us[i]) != 0; i++) {
                 record = func_00382348(moby);
                 if (record == 0) {
                     continue;
                 }
-                distance = func_0038CF38(&(*(H_4E6D18 *)&D_001A4BE0).pos, &moby->pos);
+                distance = func_0038CF38(&(*(HeroHeadLook *)&hero_us).pos, &moby->pos);
                 if (distance > record->range) {
                     continue;
                 }
                 /* within 90 deg of where he faces */
-                yaw = func_0038DBA0(func_0038D160(moby->pos.v.x - (*(H_4E6D18 *)&D_001A4BE0).pos.v.x,
-                                                  moby->pos.v.y - (*(H_4E6D18 *)&D_001A4BE0).pos.v.y),
-                                    (*(H_4E6D18 *)&D_001A4BE0).rot.v.z);
+                yaw = func_0038DBA0(func_0038D160(moby->pos.v.x - (*(HeroHeadLook *)&hero_us).pos.v.x,
+                                                  moby->pos.v.y - (*(HeroHeadLook *)&hero_us).pos.v.y),
+                                    (*(HeroHeadLook *)&hero_us).rot.v.z);
                 if (yaw > 1.57079637f) {
                     continue;
                 }
                 /* and 50 deg up or down */
-                pitch = func_0038D160(func_0038CF38(&moby->pos, &(*(H_4E6D18 *)&D_001A4BE0).pos),
-                                      (*(H_4E6D18 *)&D_001A4BE0).pos.v.z - moby->pos.v.z);
+                pitch = func_0038D160(func_0038CF38(&moby->pos, &(*(HeroHeadLook *)&hero_us).pos),
+                                      (*(HeroHeadLook *)&hero_us).pos.v.z - moby->pos.v.z);
                 if (fabs_asm(pitch) > 0.872664630f) {
                     continue;
                 }
                 score = yaw * distance + distance;
                 /* the one he looks at already is 1.5 u nearer */
-                if (moby == (*(H_4E6D18 *)&D_001A4BE0).look_at) {
+                if (moby == (*(HeroHeadLook *)&hero_us).look_at) {
                     score -= 1.5f;
                     if (score < 0.0f) {
                         score = 0.0f;
@@ -195,23 +197,23 @@ void func_L01_004E2F50(void) {
                     best = moby;
                 }
             }
-            (*(H_4E6D18 *)&D_001A4BE0).look_at = best;
+            (*(HeroHeadLook *)&hero_us).look_at = best;
         }
         /* within 50 u, and nothing between */
-        if ((*(H_4E6D18 *)&D_001A4BE0).look_at != 0 &&
-            func_0038CF38(&(*(H_4E6D18 *)&D_001A4BE0).pos, &(*(H_4E6D18 *)&D_001A4BE0).look_at->pos) < 50.0f) {
-            func_L01_0050D110(0.0f, 0.0f, 1.20000005f, &target, 1);
-            eye = (*(H_4E6D18 *)&D_001A4BE0).look_at->pos;
-            func_L01_0050D180(&eye.q, &eye.q, 0.5f);
+        if ((*(HeroHeadLook *)&hero_us).look_at != 0 &&
+            func_0038CF38(&(*(HeroHeadLook *)&hero_us).pos, &(*(HeroHeadLook *)&hero_us).look_at->pos) < 50.0f) {
+            hero_point_local(0.0f, 0.0f, 1.20000005f, &target, 1);
+            eye = (*(HeroHeadLook *)&hero_us).look_at->pos;
+            hero_raise_along_up(&eye.q, &eye.q, 0.5f);
             if (func_003D3CB0((char *)&target, (char *)&eye, 2, 0, 0) != 0) {
-                (*(H_4E6D18 *)&D_001A4BE0).look_at = 0;
+                (*(HeroHeadLook *)&hero_us).look_at = 0;
             }
         }
     }
-    if ((*(H_4E6D18 *)&D_001A4BE0).look_at != 0 || gun) {
-        aim = (*(H_4E6D18 *)&D_001A4BE0).look_at;
+    if ((*(HeroHeadLook *)&hero_us).look_at != 0 || gun) {
+        aim = (*(HeroHeadLook *)&hero_us).look_at;
         if (gun) {
-            aim = (*(H_4E6D18 *)&D_001A4BE0).gun_target;
+            aim = (*(HeroHeadLook *)&hero_us).aim_target;
         }
         target = aim->pos;
         /* raised by its damage record's height */
@@ -224,11 +226,11 @@ void func_L01_004E2F50(void) {
             }
         }
         if (gun) {
-            func_L01_0050D110(0.5f, 0.0f, 0.550000012f, &eye, 1);
+            hero_point_local(0.5f, 0.0f, 0.550000012f, &eye, 1);
         } else {
-            func_L01_0050D110(0.300000012f, 0.0f, 0.850000024f, &eye, 1);
+            hero_point_local(0.300000012f, 0.0f, 0.850000024f, &eye, 1);
         }
-        turn = func_0038DB00(func_0038D160(target.v.x - eye.v.x, target.v.y - eye.v.y), (*(H_4E6D18 *)&D_001A4BE0).rot.v.z);
+        turn = func_0038DB00(func_0038D160(target.v.x - eye.v.x, target.v.y - eye.v.y), (*(HeroHeadLook *)&hero_us).rot.v.z);
         tilt = func_0038D160(func_0038CF38(&target, &eye), eye.v.z - target.v.z);
         if (turn > 1.02974427f) {
             turn = 1.02974427f; /* 59 deg */
@@ -241,7 +243,7 @@ void func_L01_004E2F50(void) {
         if (tilt < -0.436332315f) {
             tilt = -0.436332315f; /* 25 deg up */
         }
-        if ((*(H_4E6D18 *)&D_001A4BE0).timer_1fc >= 28) {
+        if ((*(HeroHeadLook *)&hero_us).timer_1fc >= 28) {
             if (turn > 0.296705961f) {
                 turn = 0.296705961f; /* 17 deg */
             } else if (turn < -0.296705961f) {
@@ -250,18 +252,18 @@ void func_L01_004E2F50(void) {
             tilt = 0.0f;
         }
         if (gun) {
-            func_L01_004E25F8(0.0370000005f, 0.300000012f);
-            (*(Springs_4E6D18 *)D_L01_002F4580).chest.target_z = turn;
-            func_L01_004E25E0(0.0370000005f, 0.300000012f);
-            (*(Springs_4E6D18 *)D_L01_002F4580).waist.target_y = tilt;
+            hero_chest_spring_set_gains(0.0370000005f, 0.300000012f);
+            (*(Springs_4E6D18 *)hero_joint_springs_us).chest.target_z = turn;
+            hero_waist_spring_set_gains(0.0370000005f, 0.300000012f);
+            (*(Springs_4E6D18 *)hero_joint_springs_us).waist.target_y = tilt;
         } else {
-            func_L01_004E2610(0.0209999997f, 0.270000011f);
-            (*(Springs_4E6D18 *)D_L01_002F4580).neck.target_y = tilt;
-            (*(Springs_4E6D18 *)D_L01_002F4580).neck.target_z = turn * 0.75f;
-            func_L01_004E25F8(0.0140000004f, 0.300000012f);
-            (*(Springs_4E6D18 *)D_L01_002F4580).chest.target_z = (*(Springs_4E6D18 *)D_L01_002F4580).neck.target_z * 0.25f;
+            hero_neck_spring_set_gains(0.0209999997f, 0.270000011f);
+            (*(Springs_4E6D18 *)hero_joint_springs_us).neck.target_y = tilt;
+            (*(Springs_4E6D18 *)hero_joint_springs_us).neck.target_z = turn * 0.75f;
+            hero_chest_spring_set_gains(0.0140000004f, 0.300000012f);
+            (*(Springs_4E6D18 *)hero_joint_springs_us).chest.target_z = (*(Springs_4E6D18 *)hero_joint_springs_us).neck.target_z * 0.25f;
         }
     }
-    (*(H_4E6D18 *)&D_001A4BE0).gun_target = 0;
+    (*(HeroHeadLook *)&hero_us).aim_target = 0;
 }
 /* localdecomp:end func_L01_004E2F50 */

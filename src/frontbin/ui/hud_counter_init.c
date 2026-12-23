@@ -1,25 +1,27 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/ui/hud_counter_init.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 392F68.c's earlier functions */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern void func_00393538();
-typedef struct { s32 pad0; s32 f4; s32 pad8[7]; s32 f24; s32 pad28[15]; s32 id; s32 f68; s32 pad6C[9]; } S_38ED78;
-extern S_38ED78 D_00331AE0[];
-extern s32 func_00392F68(s32 key);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
+extern void hud_widget_set_anim();
+typedef struct { s32 pad0; s32 f4; s32 pad8[7]; s32 f24; s32 pad28[15]; s32 id; s32 f68; s32 pad6C[9]; } HudWidgetSlot;
+extern HudWidgetSlot front_hud_widget_slots[];
+extern s32 hud_anim_find(s32 key);
 
 /* localdecomp:start func_00393808 */
 typedef struct { u8 p0[8]; s32 f8; s32 *fC; u8 p1[0x48]; s32 f58; s32 f5C; s32 f60; u8 p2[0x10]; s32 f74; s32 f78; } S;
 /* Initializes a number counter widget: reads the starting value, capped at the maximum (99999 if
    there is no usable value pointer), and enlarges the widget to fit the digits of the maximum. */
-void func_00393808(void *widget) {
+void hud_counter_init(void *widget) {
     S *counter = (S *)widget;
     s32 *value_ptr;
     s32 extra_digits, limit, flags, old_height;
@@ -49,19 +51,19 @@ void func_00393808(void *widget) {
 }
 /* localdecomp:end func_00393808 */
 
-/* US draft of func_003938F8 (rac3-uya-decomp func_0038F0C0, commit 13cf5c5), names moved to PAL addresses
+/* US draft of `hud_counter_init_timed` (rac3-uya-decomp func_0038F0C0, commit 13cf5c5), names moved to PAL addresses
    where known. Not carried: differs: did not build, or built to other bytes, in PAL. */
 
 
 /* localdecomp:start func_003938F8 */
-extern void func_00393808(void *);
+extern void hud_counter_init(void *);
  
 /* Initializes a number counter widget that stays up for 180 frames. */
-void func_003938F8(void *widget) {
+void hud_counter_init_timed(void *widget) {
     *(s32 *)((u8 *)widget + 0x7C) = 0xB4;
     *(s16 *)((u8 *)widget + 0x48) = 0;
     *(s16 *)((u8 *)widget + 0x4A) = 0;
-    func_00393808(widget);
+    hud_counter_init(widget);
 }
 /* localdecomp:end func_003938F8 */
 
@@ -70,12 +72,12 @@ LINKER_REMNANT("asm/remnants", func_00393928);
 /* localdecomp:start func_00393930 */
 #include "vu0.h"
 extern int abs(int);
-typedef struct { u8 p0[8]; s32 f8; s32 *fC; u8 p10[0x5C]; s32 f6C; u8 b70[4]; s32 f74; s32 f78; s32 f7C; } S_00393930;
+typedef struct { u8 p0[8]; s32 f8; s32 *fC; u8 p10[0x5C]; s32 f6C; u8 b70[4]; s32 f74; s32 f78; s32 f7C; } HudCounterWidget;
 /* Updates a number counter: moves the shown number toward the current value in steps that grow
    with the difference (counted in halves), keeps the widget up for 150 frames after a change,
    winds its two opening steps up or down and advances its animation. */
-void func_00393930(S_00393930 *counter) {
-    extern s32 func_003963D0();
+void hud_counter_update(HudCounterWidget *counter) {
+    extern s32 hud_anim_frame();
     u8 *fade = counter->b70;
     s32 difference, step;
     if (counter->fC != 0) {
@@ -113,11 +115,11 @@ void func_00393930(S_00393930 *counter) {
         if (fade[1] != 0) fade[1]--;
         else if (fade[0] != 0) fade[0]--;
     }
-    func_003963D0((u8 *)counter + 0x40);
+    hud_anim_frame((u8 *)counter + 0x40);
 }
 /* localdecomp:end func_00393930 */
 
 typedef struct { u8 p0[8]; s32 f8; s32 *fC; u8 p10[0x5C]; s32 f6C; u8 b70[4]; s32 f74; s32 f78; s32 f7C; } S_38F0F8;
-extern s32 func_003963D0();
+extern s32 hud_anim_frame();
 
 LINKER_REMNANT("asm/remnants", func_00393AF0);

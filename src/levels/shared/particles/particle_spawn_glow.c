@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/data_01.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 typedef int Quad_4708C8 __attribute__((mode(TI)));
 typedef struct {
@@ -6,7 +9,7 @@ typedef struct {
     int color, end_color;
     short life, sheds_sparks;
     float size;
-} Sub_4708C8;
+} GlowParticleData;
 typedef struct {
     u8 b0, b1, b2, b3;
     int type;
@@ -14,11 +17,11 @@ typedef struct {
     short count;
     float duration;
     Quad_4708C8 position;
-    Sub_4708C8 sub;
-} Effect_4708C8;
-extern Effect_4708C8 *func_L01_004618E0(int);
+    GlowParticleData sub;
+} GlowParticle;
+extern GlowParticle *particle_alloc(int);
 extern int func_0013D3E0(void);
-extern u8 *D_L01_00221204[];
+extern u8 *glow_particle_textures[];
 __asm__(".extern D_L01_00221204, 16");
 
 /* localdecomp:start func_L01_004708C8 */
@@ -26,17 +29,17 @@ __asm__(".extern D_L01_00221204, 16");
    with velocity under gravity; with sheds_sparks set it throws off fire puffs. color -1 for
    blend means 0x48, and texture index -1 the first entry. Returns the particle, or 0 (also when
    life is 0). */
-Effect_4708C8 *func_L01_004708C8(Quad_4708C8 *pos, Quad_4708C8 *velocity, int start_color, int end_color,
+GlowParticle *particle_spawn_glow(Quad_4708C8 *pos, Quad_4708C8 *velocity, int start_color, int end_color,
                                  int life, int sheds_sparks, int texture_index, int blend, int carry,
                                  float size, float gravity_scale)
 {
-    Effect_4708C8 *particle;
-    Sub_4708C8 *data;
+    GlowParticle *particle;
+    GlowParticleData *data;
 
     if (!life) {
         return 0;
     }
-    particle = func_L01_004618E0(0x5b);
+    particle = particle_alloc(0x5b);
     if (particle) {
         particle->position = *pos;
         *(float *)((char *)&particle->position + 12) = (float)carry;
@@ -51,9 +54,9 @@ Effect_4708C8 *func_L01_004708C8(Quad_4708C8 *pos, Quad_4708C8 *velocity, int st
         particle->duration = size;
         particle->random = func_0013D3E0();
         if (texture_index == -1) {
-            particle->b2 = D_L01_00221204[0][0];
+            particle->b2 = glow_particle_textures[0][0];
         } else {
-            particle->b2 = D_L01_00221204[0][texture_index];
+            particle->b2 = glow_particle_textures[0][texture_index];
         }
         particle->count = life;
         data = &particle->sub;

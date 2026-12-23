@@ -1,9 +1,14 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/weapons/weapon_menu_page.h"
 
 typedef struct {
     int f0;
     char pad[64];
-} S_002EA318;
+} WeaponMenuCell;
 typedef struct {
     s32 idx;
     u8 pad[0x40];
@@ -43,7 +48,7 @@ typedef struct {
     u8 pad[56];
     u16 unk38;
     u8 pad2[182];
-} S_002C5640;
+} VendorPricedRow;
 typedef struct {
     u8 pad0[56];
     u16 f56;
@@ -53,26 +58,26 @@ typedef struct {
     s32 id;
     u8 flag;
     u8 pad[0xAB];
-} Ent4876B0;
+} GalaxyMapEntry;
 typedef struct {
     s32 obj;
     u8 pad[81];
     char name[91];
 } Slot_00487740;
-typedef struct VObj_487AC0 VObj_487AC0;
+typedef struct ImageLoaderObject ImageLoaderObject;
 typedef struct {
     u8 pad[12];
-    void (*fn)(VObj_487AC0 *self);
-} VTbl_487AC0;
-struct VObj_487AC0 {
+    void (*fn)(ImageLoaderObject *self);
+} ImageLoaderVtable;
+struct ImageLoaderObject {
     s32 pad;
-    VTbl_487AC0 *vtbl;
+    ImageLoaderVtable *vtbl;
 };
 
 /* declared by functions of L01_004838A0.c, which this file was cut from */
-extern u8 D_001425C0[];
-extern s32 D_L01_001D8560;
-extern s32 D_L01_001D855C;
+extern u8 item_weapon_rows[];
+extern s32 weapon_menu_row;
+extern s32 weapon_menu_column;
 
 /* localdecomp:start func_L01_00485D00 */
 typedef struct {
@@ -85,114 +90,114 @@ typedef struct {
     u8 pad6C[0x1E];
     u16 max_ammo;
     u8 pad8C[0x64];
-} E_00485D00;
+} WeaponMenuInfoRow;
 typedef struct {
     s32 x0;
     s32 level_text_ids[16];
-} T_00485D00;
+} WeaponMenuCellText;
 
 __asm__(".extern D_L01_001D855C, 4");
 __asm__(".extern D_L01_001D8560, 4");
-extern E_00485D00 D_L01_002C5600_00485D00[];
-extern T_00485D00 D_L01_002EA2D8_00485D00[];
-extern s32 D_L01_001D855C;
-extern s32 D_L01_001D8560;
-extern u8 D_001425C0[];
-extern u8 D_00142CA0[];
-extern s32 D_00142DE0[];
-extern s32 D_001427F0[];
-extern char D_L01_00233C58[];
-extern char D_L01_00233CD8[];
-extern char D_L01_001E07D0[] __attribute__((section(".sdata")));
-extern char D_L01_001E07E8[] __attribute__((section(".sdata")));
-extern char D_L01_001E07F0[] __attribute__((section(".sdata")));
-extern char D_L01_001E0810[] __attribute__((section(".sdata")));
-extern char D_L01_001D8648[];
-extern char D_L01_001D8650[];
-extern char D_L01_001D8660[];
-extern char D_L01_001D8668[];
-extern char D_L01_001D8670[];
-extern char D_L01_001D8680[];
-extern char D_L01_001D8688[];
-extern char D_L01_001D8698[];
-extern char D_L01_001D86A8[];
-extern char D_L01_001D86B0[];
-extern char D_L01_001D86B8[];
+extern WeaponMenuInfoRow weapon_table_l01[];
+extern WeaponMenuCellText weapon_menu_grid[];
+extern s32 weapon_menu_column;
+extern s32 weapon_menu_row;
+extern u8 item_weapon_rows[];
+extern u8 item_owned[];
+extern s32 item_xp[];
+extern s32 item_ammo[];
+extern char weapon_menu_name_text[];
+extern char weapon_menu_description_text[];
+extern char weapon_menu_ammo_text[] __attribute__((section(".sdata")));
+extern char weapon_menu_level_text[] __attribute__((section(".sdata")));
+extern char weapon_menu_damage_text[] __attribute__((section(".sdata")));
+extern char weapon_menu_xp_text[] __attribute__((section(".sdata")));
+extern char weapon_menu_string_format[];
+extern char weapon_menu_ammo_format[];
+extern char weapon_menu_level_format[];
+extern char weapon_menu_damage_format[];
+extern char weapon_menu_xp_format[];
+extern char weapon_menu_xp_max_format[];
+extern char weapon_menu_unowned_name[];
+extern char weapon_menu_unowned_ammo_format[];
+extern char weapon_menu_unowned_level_format[];
+extern char weapon_menu_unowned_damage_format[];
+extern char weapon_menu_unowned_xp_format[];
 
-extern int func_L01_00485A38(int, int);
-extern s32 func_L01_00485A60(s32, s32);
-extern s32 func_L01_00516D60(s32, s32);
-extern s32 func_L01_00418DE0(s32, s32);
-extern s32 func_L01_00485B68(s32);
-extern s32 func_00381FF0(s32);
-extern s32 func_0011B2E8(char *, char *, ...);
-extern s32 func_L01_00517538(s32, f32, f32);
+extern int weapon_menu_item_at(int, int);
+extern s32 weapon_menu_grid_index(s32, s32);
+extern s32 gui_element_set_visible(s32, s32);
+extern s32 weapon_set_level(s32, s32);
+extern s32 weapon_menu_damage_stat(s32);
+extern s32 text_get(s32);
+extern s32 libc_sprintf(char *, char *, ...);
+extern s32 gui_element_set_size(s32, f32, f32);
 
 /* Fills the weapon menu's info panel for the selected cell: name, ammo, level, strength,
    experience towards the next level and the description for that level. An item not owned gets
    placeholder text. */
-void func_L01_00485D00(void) {
+void weapon_menu_page(void) {
     s32 item;
     s32 level_xp;
     s32 level;
     s32 xp_into_level;
-    E_00485D00 *row;
+    WeaponMenuInfoRow *row;
 
     level_xp = 0;
-    item = func_L01_00485A38(D_L01_001D855C, D_L01_001D8560);
-    func_L01_00516D60(0xE0058, 0);
-    func_L01_00516D60(0xE0059, 0);
-    func_L01_00516D60(0xE005A, 0);
-    if (D_00142CA0[item] != 0) {
-        if ((&D_L01_002C5600_00485D00[D_001425C0[item]])->xp_to_leave > 0) {
-            level = (&D_L01_002C5600_00485D00[D_001425C0[item]])->level;
+    item = weapon_menu_item_at(weapon_menu_column, weapon_menu_row);
+    gui_element_set_visible(0xE0058, 0);
+    gui_element_set_visible(0xE0059, 0);
+    gui_element_set_visible(0xE005A, 0);
+    if (item_owned[item] != 0) {
+        if ((&weapon_table_l01[item_weapon_rows[item]])->xp_to_leave > 0) {
+            level = (&weapon_table_l01[item_weapon_rows[item]])->level;
             if (level > 0) {
                 /* Temporarily drops the weapon a level to read the previous level's experience
                    total. */
-                func_L01_00418DE0(item, level - 1);
-                level_xp = (&D_L01_002C5600_00485D00[D_001425C0[item]])->xp_to_leave;
-                func_L01_00418DE0(item, level);
+                weapon_set_level(item, level - 1);
+                level_xp = (&weapon_table_l01[item_weapon_rows[item]])->xp_to_leave;
+                weapon_set_level(item, level);
                 if (level_xp < 0) {
                     level_xp = 0;
                 }
             }
         }
-        switch ((&D_L01_002C5600_00485D00[D_001425C0[item]])->level) {
+        switch ((&weapon_table_l01[item_weapon_rows[item]])->level) {
         case 6:
-            func_L01_00516D60(0xE0059, 1);
+            gui_element_set_visible(0xE0059, 1);
             break;
         case 5:
-            func_L01_00516D60(0xE0058, 1);
+            gui_element_set_visible(0xE0058, 1);
             break;
         case 7:
-            func_L01_00516D60(0xE005A, 1);
+            gui_element_set_visible(0xE005A, 1);
             break;
         }
-        xp_into_level = (D_00142DE0[item] >> 5) - level_xp;
-        level_xp = (&D_L01_002C5600_00485D00[D_001425C0[item]])->xp_to_leave - level_xp;
-        func_0011B2E8(D_L01_00233C58, D_L01_001D8648, func_00381FF0((&D_L01_002C5600_00485D00[D_001425C0[item]])->name_text_id));
-        func_0011B2E8(D_L01_001E07D0, D_L01_001D8650, func_00381FF0(0x178), D_001427F0[item], (&D_L01_002C5600_00485D00[D_001425C0[item]])->max_ammo);
-        func_0011B2E8(D_L01_001E07E8, D_L01_001D8660, func_00381FF0(0xBF5), (&D_L01_002C5600_00485D00[D_001425C0[item]])->level + 1);
-        func_0011B2E8(D_L01_001E07F0, D_L01_001D8668, func_00381FF0(0x1604), func_L01_00485B68(item));
+        xp_into_level = (item_xp[item] >> 5) - level_xp;
+        level_xp = (&weapon_table_l01[item_weapon_rows[item]])->xp_to_leave - level_xp;
+        libc_sprintf(weapon_menu_name_text, weapon_menu_string_format, text_get((&weapon_table_l01[item_weapon_rows[item]])->name_text_id));
+        libc_sprintf(weapon_menu_ammo_text, weapon_menu_ammo_format, text_get(0x178), item_ammo[item], (&weapon_table_l01[item_weapon_rows[item]])->max_ammo);
+        libc_sprintf(weapon_menu_level_text, weapon_menu_level_format, text_get(0xBF5), (&weapon_table_l01[item_weapon_rows[item]])->level + 1);
+        libc_sprintf(weapon_menu_damage_text, weapon_menu_damage_format, text_get(0x1604), weapon_menu_damage_stat(item));
         if (level_xp > 0) {
             if (level_xp >= 10000) {
-                func_L01_00517538(0xE0007, 0.9f, 1.0f);
+                gui_element_set_size(0xE0007, 0.9f, 1.0f);
             } else {
-                func_L01_00517538(0xE0007, 1.0f, 1.0f);
+                gui_element_set_size(0xE0007, 1.0f, 1.0f);
             }
-            func_0011B2E8(D_L01_001E0810, D_L01_001D8670, func_00381FF0(0x1605), xp_into_level, level_xp);
+            libc_sprintf(weapon_menu_xp_text, weapon_menu_xp_format, text_get(0x1605), xp_into_level, level_xp);
         } else {
-            func_0011B2E8(D_L01_001E0810, D_L01_001D8680, func_00381FF0(0x1605), func_00381FF0(0x1606));
+            libc_sprintf(weapon_menu_xp_text, weapon_menu_xp_max_format, text_get(0x1605), text_get(0x1606));
         }
-        row = &D_L01_002C5600_00485D00[D_001425C0[item]];
-        func_0011B2E8(D_L01_00233CD8, D_L01_001D8648, func_00381FF0(D_L01_002EA2D8_00485D00[func_L01_00485A60(D_L01_001D855C, D_L01_001D8560)].level_text_ids[row->level]));
+        row = &weapon_table_l01[item_weapon_rows[item]];
+        libc_sprintf(weapon_menu_description_text, weapon_menu_string_format, text_get(weapon_menu_grid[weapon_menu_grid_index(weapon_menu_column, weapon_menu_row)].level_text_ids[row->level]));
     } else {
-        func_0011B2E8(D_L01_00233C58, D_L01_001D8688);
-        func_0011B2E8(D_L01_001E07D0, D_L01_001D8698, func_00381FF0(0x178));
-        func_0011B2E8(D_L01_001E07E8, D_L01_001D86A8, func_00381FF0(0xBF5));
-        func_0011B2E8(D_L01_001E07F0, D_L01_001D86B0, func_00381FF0(0x1604));
-        func_0011B2E8(D_L01_001E0810, D_L01_001D86B8, func_00381FF0(0x1605));
-        D_L01_00233CD8[0] = 0;
+        libc_sprintf(weapon_menu_name_text, weapon_menu_unowned_name);
+        libc_sprintf(weapon_menu_ammo_text, weapon_menu_unowned_ammo_format, text_get(0x178));
+        libc_sprintf(weapon_menu_level_text, weapon_menu_unowned_level_format, text_get(0xBF5));
+        libc_sprintf(weapon_menu_damage_text, weapon_menu_unowned_damage_format, text_get(0x1604));
+        libc_sprintf(weapon_menu_xp_text, weapon_menu_unowned_xp_format, text_get(0x1605));
+        weapon_menu_description_text[0] = 0;
     }
 }
 /* localdecomp:end func_L01_00485D00 */

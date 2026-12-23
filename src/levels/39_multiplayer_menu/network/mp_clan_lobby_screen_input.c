@@ -1,39 +1,44 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_clan_lobby_screen_input.h"
 
 /* localdecomp:start func_L39_00697130 */
 /*
  * mp_clan_lobby_screen_input: Handles one menu event for %s (msg is the event code) and returns
  * 1 when used. It is the largest of the clan pages: Cross (7) acts on the highlighted widget,
  * opening the member's details (screen 27), the clan's chat and invitation operations
- * (func_L39_006CF0A0, func_L39_006CF238, func_L39_006D0228), or, for the leader, the question
- * boxes (mp_menu_message_box, the titled list func_L39_00687800 to pick a new leader and the
- * two-choice popup func_L39_006878A0) before kick, leave and disband calls. The helpers
- * func_L39_006979B0, func_L39_00697B28, func_L39_00697B80, func_L39_00697E10, func_L39_006980F8
- * and func_L39_006983B8 handle the highlight moves, the clan checks and the list refreshes.
+ * (`mp_clan_disband`, `mp_clan_transfer_leadership`, `mp_clan_remove_member`), or, for the leader, the question
+ * boxes (mp_menu_message_box, the titled list `mp_menu_titled_list` to pick a new leader and the
+ * two-choice popup `mp_menu_two_choice_popup`) before kick, leave and disband calls. The helpers
+ * `mp_clan_lobby_screen_move_highlight`, `mp_clan_lobby_screen_check_state`, `mp_clan_lobby_screen_update_member_list`, `mp_clan_lobby_screen_refresh`, `mp_clan_lobby_screen_update_member_details`
+ * and `mp_clan_lobby_screen_challenge` handle the highlight moves, the clan checks and the list refreshes.
  */
-typedef struct W_00697130 W_00697130;
-typedef struct V_00697130 {
+typedef struct MpClanInputWidget MpClanInputWidget;
+typedef struct MpClanInputWidgetVtbl {
     char pad0[0x1C];
-    void (*f1C)(W_00697130 *, s32, s32);
+    void (*f1C)(MpClanInputWidget *, s32, s32);
     char pad20[0x10];
-    void (*f30)(W_00697130 *, f32 *, f32 *);
+    void (*f30)(MpClanInputWidget *, f32 *, f32 *);
     char pad34[0x58];
-    s32 (*f8C)(W_00697130 *);
+    s32 (*f8C)(MpClanInputWidget *);
     char pad90[0x8];
-    s32 (*f98)(W_00697130 *);
-    s32 (*f9C)(W_00697130 *, f32 *, f32 *);
+    s32 (*f98)(MpClanInputWidget *);
+    s32 (*f9C)(MpClanInputWidget *, f32 *, f32 *);
     char padA0[0x18];
-    void (*fB8)(W_00697130 *, void *);
-} V_00697130;
-struct W_00697130 {
+    void (*fB8)(MpClanInputWidget *, void *);
+} MpClanInputWidgetVtbl;
+struct MpClanInputWidget {
     s32 f0;
     s32 f4;
     char pad8[0x58];
-    V_00697130 *f60;
+    MpClanInputWidgetVtbl *f60;
 };
-typedef struct O_00697130 {
+typedef struct MpClanInputScreen {
     char pad0[0x110];
-    W_00697130 *f110[17];
+    MpClanInputWidget *f110[17];
     char pad154[0x290 - 0x154];
     s32 focus;
     char pad294[0x2A8 - 0x294];
@@ -43,90 +48,90 @@ typedef struct O_00697130 {
     s32 member_ids[66];
     s32 member_names[65];
     s32 member_id;
-} O_00697130;
-typedef struct M_00697130 {
+} MpClanInputScreen;
+typedef struct MpClanInputClan {
     s32 clan_id;
-} M_00697130;
-typedef struct G_00697130 {
+} MpClanInputClan;
+typedef struct MpClanInputServices {
     char pad0[0x30];
     s32 *f30;
     char pad34[4];
-    M_00697130 *f38;
+    MpClanInputClan *f38;
     char pad3C[0xC];
     void *f48;
     void *f4C;
     char pad50[4];
     void *f54;
-} G_00697130;
-typedef struct St_00697130 {
+} MpClanInputServices;
+typedef struct MpClanInputMenuManager {
     char pad0[0x284];
     s32 f284;
     s32 f288;
-} St_00697130;
-typedef struct S204_00697130 {
+} MpClanInputMenuManager;
+typedef struct MpClanInputPagePointers {
     char pad0[0xD0];
     void *fD0;
     char padD4[0xC];
     void *fE0;
     void *fE4;
-} S204_00697130;
-typedef struct P_00697130 {
+} MpClanInputPagePointers;
+typedef struct MpClanInputLocalState {
     char pad0[0x34];
     s32 f34;
     char pad38[0x80 - 0x38];
     u8 f80;
-} P_00697130;
+} MpClanInputLocalState;
 
-extern G_00697130 *D_L39_0024D760;
+extern MpClanInputServices *mp_lobby_context;
 __asm__(".extern D_L39_0024D760, 16");
-extern St_00697130 *D_L39_00247914;
+extern MpClanInputMenuManager *mp_menu_manager;
 __asm__(".extern D_L39_00247914, 16");
-extern S204_00697130 *D_001DC204_sda;
-extern G_00697130 *D_001E2050_sda;
-extern P_00697130 D_001A5CD0;
-extern u8 D_001A5D50[];
-extern char D_L39_00248030[];
-extern char D_L39_00248038[];
+extern MpClanInputPagePointers *mp_menu_manager_sda;
+extern MpClanInputServices *mp_lobby_context_sda;
+extern MpClanInputLocalState mp_network_state;
+extern u8 mp_local_clan_tag[];
+extern char mp_clan_tag_format[];
+extern char mp_clan_player_message_format[];
 
-extern void func_L39_00697E10(O_00697130 *);
-extern void func_L39_00697B80(O_00697130 *);
-extern void func_L39_006980F8(O_00697130 *);
-extern s32 func_L39_00697B28(O_00697130 *);
-extern void func_L39_0068A4A8(O_00697130 *, s32, s32, f32, f32, f32, f32, s32);
-extern s32 func_L39_006979B0(O_00697130 *, s32);
-extern s32 func_L39_0068AEF8(O_00697130 *, s32);
-extern s32 func_L39_00688340(s32, s32, s32);
-extern void func_L39_006B5288(void *, s32, s32);
-extern s32 func_L39_006DC308(void *, s32, s32 *);
-extern void func_L39_006BD408(void *, s32);
-extern char *func_00381FF0(s32);
-extern void *func_001206F4(void *, void *);
-extern void *func_00120D28(void *, void *, s32);
-extern s32 func_00120048(u8 *, char *, ...);
-extern s32 func_L39_00687450(St_00697130 *, char *, u8 *, s32, s32, s32, s32);
-extern s32 func_L39_006DD608(void *, u8 *, s32);
-extern void func_L39_006D2EB8(M_00697130 *, u8 *);
-extern void func_L39_006983B8(O_00697130 *);
-extern s32 func_L39_006D2F18(M_00697130 *, s32 *, s32 *);
-extern void func_L39_006D9E68(void *, s32, u8 *, s32);
-extern s32 func_L39_006D2EF0(M_00697130 *, s32, s32);
-extern void func_L39_0068B2F8(O_00697130 *, s32, s32);
-extern s32 func_L39_006DC228(void *, s32, s32, s32 *);
-extern s32 func_L39_006878A0(St_00697130 *, char *, char *, s32);
-extern s32 func_L39_006872E8(St_00697130 *, void *, char *, s32, s32, f32);
-extern void func_L39_006CF0A0(M_00697130 *);
-extern void func_L39_006CEA18(M_00697130 *, s32);
-extern s32 func_L39_00687800(St_00697130 *, char *, s32 *, s32, s32);
-extern s32 func_L39_006CF238(M_00697130 *, s32, s32);
-extern void func_L39_006D0228(M_00697130 *, s32);
-extern void func_L39_00689F00(O_00697130 *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+extern void mp_clan_lobby_screen_refresh(MpClanInputScreen *);
+extern void mp_clan_lobby_screen_update_member_list(MpClanInputScreen *);
+extern void mp_clan_lobby_screen_update_member_details(MpClanInputScreen *);
+extern s32 mp_clan_lobby_screen_check_state(MpClanInputScreen *);
+extern void mp_menu_row_bars_set(MpClanInputScreen *, s32, s32, f32, f32, f32, f32, s32);
+extern s32 mp_clan_lobby_screen_move_highlight(MpClanInputScreen *, s32);
+extern s32 mp_menu_input(MpClanInputScreen *, s32);
+extern s32 level_sound_play_now(s32, s32, s32);
+extern void mp_player_details_select(void *, s32, s32);
+extern s32 mp_channel_join_clan(void *, s32, s32 *);
+extern void mp_city_set_channel(void *, s32);
+extern char *text_get(s32);
+extern void *mp_strcpy(void *, void *);
+extern void *mp_strncpy(void *, void *, s32);
+extern s32 mp_sprintf(u8 *, char *, ...);
+extern s32 mp_menu_text_input(MpClanInputMenuManager *, char *, u8 *, s32, s32, s32, s32);
+extern s32 mp_news_check_text(void *, u8 *, s32);
+extern void mp_clan_set_tag(MpClanInputClan *, u8 *);
+extern void mp_clan_lobby_screen_challenge(MpClanInputScreen *);
+extern s32 mp_clan_get_opponent(MpClanInputClan *, s32 *, s32 *);
+extern void mp_player_lookup_send_private(void *, s32, u8 *, s32);
+extern s32 mp_clan_set_opponent(MpClanInputClan *, s32, s32);
+extern void mp_menu_select_item(MpClanInputScreen *, s32, s32);
+extern s32 mp_channel_join_challenge(void *, s32, s32, s32 *);
+extern s32 mp_menu_two_choice_popup(MpClanInputMenuManager *, char *, char *, s32);
+extern s32 mp_menu_message_box(MpClanInputMenuManager *, void *, char *, s32, s32, f32);
+extern void mp_clan_disband(MpClanInputClan *);
+extern void mp_clan_refresh(MpClanInputClan *, s32);
+extern s32 mp_menu_titled_list(MpClanInputMenuManager *, char *, s32 *, s32, s32);
+extern s32 mp_clan_transfer_leadership(MpClanInputClan *, s32, s32);
+extern void mp_clan_remove_member(MpClanInputClan *, s32);
+extern void mp_menu_highlight_set(MpClanInputScreen *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
 /* Handles one menu event for the clan lobby screen (screen 9), the leader's page, and returns 1
    when used. Cross (7) acts on the highlighted widget: member details, clan channel, edit the
    clan tag, open pages 10 and 7, issue or withdraw a challenge, join the challenge channel, or
    disband the clan or pass on leadership. Event 8 on a member other than the player asks before
    removing them. */
-s32 func_L39_00697130(O_00697130 *menu, s32 event)
+s32 mp_clan_lobby_screen_input(MpClanInputScreen *menu, s32 event)
 {
     u8 name[16];
     u8 tag_label[16];
@@ -138,7 +143,7 @@ s32 func_L39_00697130(O_00697130 *menu, s32 event)
     s32 challenge_world_id;
     f32 list_x, list_y;
     f32 button_x, button_y;
-    M_00697130 *clan = D_L39_0024D760->f38;
+    MpClanInputClan *clan = mp_lobby_context->f38;
     s32 row_count;
     s32 focus;
     s32 arrow_flags;
@@ -149,10 +154,10 @@ s32 func_L39_00697130(O_00697130 *menu, s32 event)
     s32 last_enabled;
     s32 widget_state;
 
-    func_L39_00697E10(menu);
-    func_L39_00697B80(menu);
-    func_L39_006980F8(menu);
-    if (func_L39_00697B28(menu)) {
+    mp_clan_lobby_screen_refresh(menu);
+    mp_clan_lobby_screen_update_member_list(menu);
+    mp_clan_lobby_screen_update_member_details(menu);
+    if (mp_clan_lobby_screen_check_state(menu)) {
         return 1;
     }
     row_count = menu->member_count;
@@ -162,80 +167,80 @@ s32 func_L39_00697130(O_00697130 *menu, s32 event)
     if (row_count < 1) {
         row_count = 1;
     }
-    func_L39_0068A4A8(menu, 0, row_count, 0.274f, 0.244999975f, 0.048f, 0.325000018f, 0x331465B7);
-    if (func_L39_006979B0(menu, event)) {
+    mp_menu_row_bars_set(menu, 0, row_count, 0.274f, 0.244999975f, 0.048f, 0.325000018f, 0x331465B7);
+    if (mp_clan_lobby_screen_move_highlight(menu, event)) {
         return 1;
     }
-    if (func_L39_0068AEF8(menu, event)) {
+    if (mp_menu_input(menu, event)) {
         return 1;
     }
     if (event == 7) {
-        func_L39_00688340(4, 0, 0);
+        level_sound_play_now(4, 0, 0);
         switch (menu->focus) {
         case 1:
             if (menu->member_id >= 0) {
-                func_L39_006B5288(D_001DC204_sda->fD0, menu->member_id, 1);
-                D_L39_00247914->f284 = 0x1B;
+                mp_player_details_select(mp_menu_manager_sda->fD0, menu->member_id, 1);
+                mp_menu_manager->f284 = 0x1B;
             }
             return 1;
         case 9:
             if (clan->clan_id != -1) {
-                if (func_L39_006DC308(D_001E2050_sda->f4C, clan->clan_id, &clan_world_id)) {
-                    func_L39_006BD408(D_001DC204_sda->fE4, clan_world_id);
-                    D_L39_00247914->f284 = 0x20;
+                if (mp_channel_join_clan(mp_lobby_context_sda->f4C, clan->clan_id, &clan_world_id)) {
+                    mp_city_set_channel(mp_menu_manager_sda->fE4, clan_world_id);
+                    mp_menu_manager->f284 = 0x20;
                 }
             }
             return 1;
         case 15: {
-            u8 *stored_tag = D_001A5D50;
+            u8 *stored_tag = mp_local_clan_tag;
             s32 tag_ok;
 
-            St_00697130 *g;
+            MpClanInputMenuManager *g;
 
-            func_001206F4(name, stored_tag);
-            g = D_L39_00247914;
-            func_L39_00687450(g, func_00381FF0(0x168F), name, 0, 5, 0, 0);
+            mp_strcpy(name, stored_tag);
+            g = mp_menu_manager;
+            mp_menu_text_input(g, text_get(0x168F), name, 0, 5, 0, 0);
             tag_ok = 1;
             if (name[0] != 0) {
-                tag_ok = func_L39_006DD608(D_L39_0024D760->f54, name, 0);
+                tag_ok = mp_news_check_text(mp_lobby_context->f54, name, 0);
             }
             if (tag_ok) {
-                func_L39_006D2EB8(clan, name);
-                func_00120D28(stored_tag, name, 5);
+                mp_clan_set_tag(clan, name);
+                mp_strncpy(stored_tag, name, 5);
                 stored_tag[5] = 0;
-                func_00120048(tag_label, D_L39_00248030, name);
+                mp_sprintf(tag_label, mp_clan_tag_format, name);
                 menu->f110[7]->f60->fB8(menu->f110[7], tag_label);
             }
             return 1;
         }
         case 10:
-            D_L39_00247914->f284 = 10;
+            mp_menu_manager->f284 = 10;
             return 1;
         case 11:
-            D_L39_00247914->f284 = 7;
+            mp_menu_manager->f284 = 7;
             return 1;
         case 12:
-            func_L39_006983B8(menu);
+            mp_clan_lobby_screen_challenge(menu);
             return 1;
         case 13:
             opponent_leader_id = -1;
             opponent_clan_id = -1;
-            if (func_L39_006D2F18(clan, &opponent_clan_id, &opponent_leader_id)) {
-                func_00120048(withdraw_message, D_L39_00248038, 0x4D, func_00381FF0(0x1733));
-                func_L39_006D9E68(D_L39_0024D760->f48, opponent_leader_id, withdraw_message, 0);
+            if (mp_clan_get_opponent(clan, &opponent_clan_id, &opponent_leader_id)) {
+                mp_sprintf(withdraw_message, mp_clan_player_message_format, 0x4D, text_get(0x1733));
+                mp_player_lookup_send_private(mp_lobby_context->f48, opponent_leader_id, withdraw_message, 0);
             }
-            func_L39_006D2EF0(clan, -1, -1);
+            mp_clan_set_opponent(clan, -1, -1);
             menu->f110[12]->f60->f1C(menu->f110[12], 3, 0);
             menu->f110[13]->f60->f1C(menu->f110[13], 0, 0);
             menu->f110[14]->f60->f1C(menu->f110[14], 2, 0);
-            menu->f110[8]->f60->fB8(menu->f110[8], func_00381FF0(0x1328));
-            func_L39_0068B2F8(menu, 12, 0);
+            menu->f110[8]->f60->fB8(menu->f110[8], text_get(0x1328));
+            mp_menu_select_item(menu, 12, 0);
             return 1;
         case 14:
-            if (func_L39_006D2F18(clan, &join_opponent_clan_id, &join_opponent_leader_id)) {
-                if (func_L39_006DC228(D_001E2050_sda->f4C, join_opponent_clan_id, clan->clan_id, &challenge_world_id)) {
-                    func_L39_006BD408(D_001DC204_sda->fE0, challenge_world_id);
-                    D_L39_00247914->f284 = 0x1F;
+            if (mp_clan_get_opponent(clan, &join_opponent_clan_id, &join_opponent_leader_id)) {
+                if (mp_channel_join_challenge(mp_lobby_context_sda->f4C, join_opponent_clan_id, clan->clan_id, &challenge_world_id)) {
+                    mp_city_set_channel(mp_menu_manager_sda->fE0, challenge_world_id);
+                    mp_menu_manager->f284 = 0x1F;
                 }
             }
             return 1;
@@ -244,59 +249,59 @@ s32 func_L39_00697130(O_00697130 *menu, s32 event)
             s32 j;
 
             if (menu->member_count >= 2) {
-                St_00697130 *g = D_L39_00247914;
-                char *t0 = func_00381FF0(0xFD2);
-                char *t1 = func_00381FF0(0x1706);
-                choice = func_L39_006878A0(g, t0, t1, 0);
+                MpClanInputMenuManager *g = mp_menu_manager;
+                char *t0 = text_get(0xFD2);
+                char *t1 = text_get(0x1706);
+                choice = mp_menu_two_choice_popup(g, t0, t1, 0);
             }
             if (choice == 0) {
-                St_00697130 *g = D_L39_00247914;
-                char *t0 = func_00381FF0(0x1037);
-                char *t1 = func_00381FF0(0x1031);
-                if (func_L39_006872E8(g, t0, t1, 3, 0, 0.6f) == 1) {
-                    func_00120048(disband_message, D_L39_00248038, 0x4D, func_00381FF0(0x1732));
+                MpClanInputMenuManager *g = mp_menu_manager;
+                char *t0 = text_get(0x1037);
+                char *t1 = text_get(0x1031);
+                if (mp_menu_message_box(g, t0, t1, 3, 0, 0.6f) == 1) {
+                    mp_sprintf(disband_message, mp_clan_player_message_format, 0x4D, text_get(0x1732));
                     for (j = 0; j < menu->member_count; j++) {
-                        if (menu->member_ids[j] != D_001A5CD0.f34) {
-                            func_L39_006D9E68(D_001E2050_sda->f48, menu->member_ids[j], disband_message, 1);
+                        if (menu->member_ids[j] != mp_network_state.f34) {
+                            mp_player_lookup_send_private(mp_lobby_context_sda->f48, menu->member_ids[j], disband_message, 1);
                         }
                     }
-                    func_L39_006D2EF0(clan, -1, -1);
-                    func_L39_006CF0A0(clan);
-                    func_L39_006CEA18(clan, 0);
-                    D_L39_00247914->f288 = 8;
+                    mp_clan_set_opponent(clan, -1, -1);
+                    mp_clan_disband(clan);
+                    mp_clan_refresh(clan, 0);
+                    mp_menu_manager->f288 = 8;
                 }
             } else if (choice == 1) {
-                St_00697130 *g = D_L39_00247914;
-                s32 new_leader_row = func_L39_00687800(g, func_00381FF0(0x1707), menu->member_names, menu->member_count, 0);
+                MpClanInputMenuManager *g = mp_menu_manager;
+                s32 new_leader_row = mp_menu_titled_list(g, text_get(0x1707), menu->member_names, menu->member_count, 0);
                 if (new_leader_row >= 0) {
-                    func_L39_006D2EF0(clan, -1, -1);
-                    func_L39_006CF238(clan, menu->member_ids[new_leader_row], menu->member_names[new_leader_row]);
-                    func_L39_006CEA18(clan, 0);
-                    D_L39_00247914->f288 = 6;
+                    mp_clan_set_opponent(clan, -1, -1);
+                    mp_clan_transfer_leadership(clan, menu->member_ids[new_leader_row], menu->member_names[new_leader_row]);
+                    mp_clan_refresh(clan, 0);
+                    mp_menu_manager->f288 = 6;
                 }
             }
-            D_001A5CD0.f80 = 0;
+            mp_network_state.f80 = 0;
             return 1;
         }
         }
     }
     focus = menu->focus;
-    if (event == 8 && focus == 1 && menu->member_id >= 0 && menu->member_id != *D_001E2050_sda->f30) {
-        char *fmt = func_00381FF0(0x1038);
-        St_00697130 *g;
+    if (event == 8 && focus == 1 && menu->member_id >= 0 && menu->member_id != *mp_lobby_context_sda->f30) {
+        char *fmt = text_get(0x1038);
+        MpClanInputMenuManager *g;
         char *t1;
 
-        func_00120048(name, fmt, menu->f110[1]->f60->f98(menu->f110[1]));
-        g = D_L39_00247914;
-        t1 = func_00381FF0(0x1031);
-        if (func_L39_006872E8(g, name, t1, 3, 0, 0.6f) == 1) {
-            func_L39_006D0228(D_L39_0024D760->f38, menu->member_id);
+        mp_sprintf(name, fmt, menu->f110[1]->f60->f98(menu->f110[1]));
+        g = mp_menu_manager;
+        t1 = text_get(0x1031);
+        if (mp_menu_message_box(g, name, t1, 3, 0, 0.6f) == 1) {
+            mp_clan_remove_member(mp_lobby_context->f38, menu->member_id);
             menu->f2A8 = 1;
         }
         return 1;
     }
     if (focus == 1) {
-        W_00697130 **p = menu->f110;
+        MpClanInputWidget **p = menu->f110;
 
         menu->f110[1]->f60->f9C(menu->f110[1], &list_x, &list_y);
         p += menu->focus;
@@ -308,7 +313,7 @@ s32 func_L39_00697130(O_00697130 *menu, s32 event)
         if (row < menu->member_count - 1) {
             arrow_flags |= 2;
         }
-        func_L39_00689F00(menu, arrow_flags, 3, 3, 0.274f, list_y + -0.001f, 0.325000018f, 0.032f, 0.04f, 1.0f);
+        mp_menu_highlight_set(menu, arrow_flags, 3, 3, 0.274f, list_y + -0.001f, 0.325000018f, 0.032f, 0.04f, 1.0f);
     } else {
         menu->f110[menu->focus]->f60->f30(menu->f110[menu->focus], &button_x, &button_y);
         first_enabled = -1;
@@ -325,7 +330,7 @@ s32 func_L39_00697130(O_00697130 *menu, s32 event)
         if (menu->focus != last_enabled) {
             button_arrow_flags |= 2;
         }
-        func_L39_00689F00(menu, button_arrow_flags, 3, 3, button_x, button_y + 0.0005f, 0.405f, 0.032f, 0.041f, 1.0f);
+        mp_menu_highlight_set(menu, button_arrow_flags, 3, 3, button_x, button_y + 0.0005f, 0.405f, 0.032f, 0.041f, 1.0f);
     }
     return 0;
 }

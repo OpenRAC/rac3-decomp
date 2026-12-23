@@ -12,6 +12,7 @@ other form can close, register pins and empty asm barriers, then asm-body blocks
 instructions (AGENTS.md, "Matching rules"). Comments inside `#if 0` (a kept C version) are
 skipped. Outside a marked asm-body site, inline asm for ordinary instructions stays forbidden.
 """
+import srcnames
 import symbols
 import re
 import subprocess
@@ -71,6 +72,7 @@ def owner(functions: list, line: int) -> str:
 
 def rows_of(rel: str, text: str) -> list:
     """[(file, function, reason)] for every FAKEMATCH comment in this file."""
+    text = srcnames.canon(text)
     functions = function_lines(text)
     rows = []
     disabled = 0   # depth inside `#if 0`: code kept for reference only, not compiled

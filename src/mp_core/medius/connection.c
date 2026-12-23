@@ -15,7 +15,7 @@ typedef void (*LobbyCallback_0017DE30)(void *, void *);
 typedef struct {
     s32 callback;
     void *context;
-} LobbyHandler_0017DE30;
+} MediusReplyHandler;
 
 extern s16 medius_initialized;
 extern LobbyCallback_0017DE30 medius_reply_callbacks[124];
@@ -26,7 +26,7 @@ extern s32 medius_register_messages(void);
 /* medius_initialize: Install five notice handlers and register lobby messages. Write 0 to result
  * on success or -1 on failure. Return 0, -19 if already initialized or -1 on registration
  * failure. */
-s32 medius_initialize(LobbyHandler_0017DE30 *handlers, s32 *result) {
+s32 medius_initialize(MediusReplyHandler *handlers, s32 *result) {
     if (medius_initialized == 1) {
         *result = -1;
         return -19;
@@ -108,12 +108,12 @@ typedef struct {
     LobbyEventCallback onEvent;
     void (*onConnect)(DmeClientEvent *);
     void (*onDisconnect)(DmeClientEvent *);
-} LobbyConfig_17DFE0;
+} MediusConnectConfig;
 
 typedef struct {
     DmeConnection *connection;
     s32 status;
-} LobbyResult_17DFE0;
+} MediusConnectResult;
 
 extern s16 medius_initialized_0017E480;
 extern void *medius_connection;
@@ -131,7 +131,7 @@ extern void medius_connection_event();
 /* medius_connect: Open the lobby connection from config and bind user to its event callback. With
  * no callback, make the connection current immediately. Write the handle and status to result.
  * Return 0, -15 before initialization, -17 if connected or -2 on failure. */
-s32 medius_connect(LobbyConfig_17DFE0 *config, LobbyResult_17DFE0 *result, void *user) {
+s32 medius_connect(MediusConnectConfig *config, MediusConnectResult *result, void *user) {
     ConnectInfo info;
     ConnectResult connected;
     s32 status;

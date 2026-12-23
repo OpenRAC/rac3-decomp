@@ -24,6 +24,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import progress  # noqa: E402
+import srcnames
 import symbols
 import targets  # noqa: E402
 
@@ -112,8 +113,10 @@ def errors_to_functions(log, hold):
             if start <= n < start + body.count("\n") + 1 and "localdecomp:start" in body:
                 owner = addr
         c = re.search(r"conflicting types for `(\w+)'", m.group(3))
-        if owner is None and c and symbols.is_function(c[1]):
-            owner = symbols.function_address(c[1])
+        if owner is None and c:
+            name = srcnames.aliases(text).get(c[1], c[1])
+            if symbols.is_function(name):
+                owner = symbols.function_address(name)
         if owner is not None:
             t = next((t for t in targets.EXECUTABLES.values()
                       if any(rel.startswith(u.src_dir + "/") for u in t.units)), None)

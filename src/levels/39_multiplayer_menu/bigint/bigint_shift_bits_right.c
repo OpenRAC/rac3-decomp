@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_00515030.c, which this file was cut from */
-typedef struct { s32 cap; s32 n; long *d; } S_00515030;
+typedef struct { s32 cap; s32 n; long *d; } BigNum;
 
 /* localdecomp:start func_L39_00515088 */
 /* best 27 diff: loop and tail match. Differs: retail hoists v0=0 into the prologue, expands bits/64 as
@@ -9,7 +10,7 @@ typedef struct { s32 cap; s32 n; long *d; } S_00515030;
    Tried: pointer loop (30), nested if (57). */
 /* bigint_shift_bits_right: Shifts a big number right by a number of bits: whole words first (bigint_shift_words_right), then the rest by shifting each word and pulling in the low bits of the next word. The top word is dropped when it becomes zero.
  * Parameters: bits the shift, s the number. Returns 0 or an error. */
-s32 func_L39_00515088(s32 bits, S_00515030 *s) {
+s32 bigint_shift_bits_right(s32 bits, BigNum *s) {
     s32 words;
     s32 ret;
     s32 i;
@@ -22,7 +23,7 @@ s32 func_L39_00515088(s32 bits, S_00515030 *s) {
     }
     if (bits >= 0x40) {
         words = bits / 64;
-        ret = func_L39_00515030(words, s);
+        ret = bigint_shift_words_right(words, s);
         if (ret != 0) {
             return ret;
         }

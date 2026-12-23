@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L40_00434240 */
-typedef struct V4_00434DA8 {
+typedef struct RechargeViewSphere {
     f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_00434DA8;
+} __attribute__((aligned(16))) RechargeViewSphere;
 
 typedef union Buf {
     u8 b[8];
@@ -10,7 +12,7 @@ typedef union Buf {
     f32 f[4];
 } Buf;
 
-typedef struct S_00434DA8 {
+typedef struct RechargeStationVars {
     f32 f0;
     f32 f4;
     s32 w8;
@@ -19,34 +21,34 @@ typedef struct S_00434DA8 {
     u8 b11;
     u8 pad12[0x30 - 0x12];
     f32 f30;
-} S_00434DA8;
+} RechargeStationVars;
 
-typedef struct G_00434DA8 {
+typedef struct RechargeMatchSettings {
     u8 pad[0x190];
     s8 b190;
-} G_00434DA8;
+} RechargeMatchSettings;
 
 __asm__(".extern D_L40_002417C0, 16");
-extern G_00434DA8 *D_L40_002417C0;
+extern RechargeMatchSettings *D_L40_002417C0;
 extern s32 *D_L40_002412A0;
-extern u8 D_L40_003BFF60[];
-extern u8 D_L40_003BFF61[];
+extern u8 scramble_table_us[];
+extern u8 scramble_spare_key_us[];
 __asm__(".extern D_L40_00248048, 16");
-extern u32 D_L40_00248048;
+extern u32 scramble_key_multiplier_us;
 
-extern s32 func_L39_005BC958(void *, s32, f32);
-extern s32 func_L40_00434200(void *);
+extern s32 sphere_in_view_mp(void *, s32, f32);
+extern s32 trigger_linked_light_enabled(void *);
 extern void func_003BD360(void *);
-extern void func_L01_00437350(void *, s32, void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern u8 *func_L39_006197C0(s32);
-extern void func_L39_005F0CE0(s32, s32, void *);
-extern s32 func_L01_00452EC8(void *);
-extern void func_L01_00402498(void *, void *);
+extern void joint_layer_hook(void *, s32, void *);
+extern void moby_set_state(void *, s32, s32);
+extern u8 *hero_local_get(s32);
+extern void moby_play_sound_mp(s32, s32, void *);
+extern s32 moby_state_entered(void *);
+extern void draw_callback2_add(void *, void *);
 extern f32 func_003BEBF8(void *, f32, f32);
 extern void func_00389018(void *, s32, f32);
 extern f32 func_003893C8(f32, f32);
-extern void func_L40_00434820(u8 *);
+extern void recharge_station_draw(u8 *);
 
 static inline u8 Gt(f32 a, f32 b) {
     return (u8)(a > b);
@@ -68,7 +70,7 @@ static inline f32 SfGet(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L40_003BFF60[m + ((k + i) & 7) * 255];
+        *d++ = scramble_table_us[m + ((k + i) & 7) * 255];
     }
     buf.w[0] ^= (u32)q;
     buf.w[1] ^= buf.w[0];
@@ -82,13 +84,13 @@ static inline void SfSet(u8 *q, f32 v) {
     s32 k, m, j, tt;
     u8 *d;
     if (*q == 0) {
-        *q = ++D_L40_003BFF60[0];
+        *q = ++scramble_table_us[0];
     } else {
         tt = *q;
-        *q = D_L40_003BFF61[0];
-        D_L40_003BFF61[0] = tt;
+        *q = scramble_spare_key_us[0];
+        scramble_spare_key_us[0] = tt;
     }
-    key = ((u32 *)D_L40_003BFF60)[((u32)hk * D_L40_00248048) % 510];
+    key = ((u32 *)scramble_table_us)[((u32)hk * scramble_key_multiplier_us) % 510];
     k = ((u32)q - *q) & 7;
     buf.w[0] = (u32)q ^ key;
     buf.f[1] = v;
@@ -96,27 +98,27 @@ static inline void SfSet(u8 *q, f32 v) {
     m = *q + 1;
     d = buf.b;
     for (j = 0; j < 40; j += 5) {
-        D_L40_003BFF60[m + ((k + j) & 7) * 255] = *d++;
+        scramble_table_us[m + ((k + j) & 7) * 255] = *d++;
     }
 }
 
-void func_L40_00434240(u8 *a0) {
-    S_00434DA8 *s;
-    V4_00434DA8 vec;
+void recharge_station_update(u8 *a0) {
+    RechargeStationVars *s;
+    RechargeViewSphere vec;
     s32 s5;
     s32 i;
 
-    s = *(S_00434DA8 **)(a0 + 0x68);
+    s = *(RechargeStationVars **)(a0 + 0x68);
     if (*(u16 *)(a0 + 0x96) < 0x7FFD) {
         *(u16 *)(a0 + 0x96) += 1;
     }
-    vec = *(V4_00434DA8 *)(a0 + 0x10);
+    vec = *(RechargeViewSphere *)(a0 + 0x10);
     vec.w = 2.0f;
-    if (func_L39_005BC958(&vec, 0, (f32)a0[0x30]) == -1) {
+    if (sphere_in_view_mp(&vec, 0, (f32)a0[0x30]) == -1) {
         s->w8 = 0;
         return;
     }
-    s5 = func_L40_00434200(a0);
+    s5 = trigger_linked_light_enabled(a0);
     switch (a0[0x20]) {
     case 0:
         if (D_L40_002417C0->b190 == 0) {
@@ -125,9 +127,9 @@ void func_L40_00434240(u8 *a0) {
         }
         s->p0C = 0;
         if (s->b11 == 0) {
-            func_L01_00437350(a0, 0, (u8 *)s + 0x10);
+            joint_layer_hook(a0, 0, (u8 *)s + 0x10);
         }
-        func_L01_00441FB8(a0, 1, -1);
+        moby_set_state(a0, 1, -1);
     case 1:
         if (s->p0C != 0) {
             if (*(u8 **)(s->p0C + 0x2CC) != a0) {
@@ -135,7 +137,7 @@ void func_L40_00434240(u8 *a0) {
             }
         } else {
             for (i = 0; i < *D_L40_002412A0; i++) {
-                u8 *t0 = func_L39_006197C0(i);
+                u8 *t0 = hero_local_get(i);
                 s32 ok;
                 s32 t4;
                 f32 zero;
@@ -155,8 +157,8 @@ void func_L40_00434240(u8 *a0) {
                                 *(s32 *)(t0 + 0x2514) = 360;
                             }
                             s->p0C = t0;
-                            func_L39_005F0CE0(arg, 0, a0);
-                            func_L01_00441FB8(a0, 2, -1);
+                            moby_play_sound_mp(arg, 0, a0);
+                            moby_set_state(a0, 2, -1);
                             break;
                         }
                     } else {
@@ -169,14 +171,14 @@ void func_L40_00434240(u8 *a0) {
         }
         break;
     case 2:
-        if (func_L01_00452EC8(a0) != 0) {
+        if (moby_state_entered(a0) != 0) {
             s->f0 = 0.0f;
         }
         if (s->f0 < 0.85f) {
-            func_L01_00402498(func_L40_00434820, a0);
+            draw_callback2_add(recharge_station_draw, a0);
             func_003BEBF8(s, 0.85f, 0.0333333351f);
         } else {
-            func_L01_00441FB8(a0, 1, -1);
+            moby_set_state(a0, 1, -1);
         }
         break;
     }

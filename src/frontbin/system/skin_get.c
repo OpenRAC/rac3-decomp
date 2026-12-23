@@ -1,41 +1,43 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/system/skin_get.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00381140 */
-extern void func_00397D48(s32, s32);
+extern void exec_disc_program(s32, s32);
 
-/* Calls func_00397D48 with both arguments zero. */
+/* Calls `exec_disc_program` with both arguments zero. */
 void func_00381140(void) {
-    func_00397D48(0, 0);
+    exec_disc_program(0, 0);
 }
 /* localdecomp:end func_00381140 */
 
 /* localdecomp:start func_00381160 */
 extern void func_003BB7B0(s32);
-extern void func_003B3228(void *);
-extern s32 func_003A0EC0(s32, s32, s32, s32, u8 *);
-extern u8 D_001E22C0[];
+extern void card_set_buffer(void *);
+extern s32 game_mode_push(s32, s32, s32, s32, u8 *);
+extern u8 front_end_card_buffer[];
 
-/* Calls func_003BB7B0(1), passes D_001E22C0 to func_003B3228, then asks for game mode 0x12 with
+/* Calls func_003BB7B0(1), passes `front_end_card_buffer` to `card_set_buffer`, then asks for game mode 0x12 with
    argument 7, keeping the current mode on the mode stack. */
 void func_00381160(void) {
     func_003BB7B0(1);
-    func_003B3228(D_001E22C0);
-    func_003A0EC0(0x12, 1, 7, 0, 0);
+    card_set_buffer(front_end_card_buffer);
+    game_mode_push(0x12, 1, 7, 0, 0);
 }
 /* localdecomp:end func_00381160 */
 
 /* localdecomp:start func_003811A0 */
 extern void func_003BB7B0(s32);
-extern s32 func_003A0EC0(s32, s32, s32, s32, u8 *);
+extern s32 game_mode_push(s32, s32, s32, s32, u8 *);
 
 /* Calls func_003BB7B0(1), then asks for game mode 0x12 with argument 8, keeping the current mode
    on the mode stack. */
 void func_003811A0(void) {
     func_003BB7B0(1);
-    func_003A0EC0(0x12, 1, 8, 0, 0);
+    game_mode_push(0x12, 1, 8, 0, 0);
 }
 /* localdecomp:end func_003811A0 */
 
@@ -51,81 +53,81 @@ LINKER_REMNANT("asm/remnants", func_003811E0);
 typedef struct {
     u8 pad[0x84];
     s32 f84;
-} Struct227600;
-extern Struct227600 D_00227580;
-extern s32 D_001D5C78;
-extern s32 D_00143950_003811E8[];
+} PacketBufferInfo;
+extern PacketBufferInfo memory_regions;
+extern s32 gui_memory_map;
+extern s32 game_settings_003811E8[];
 extern s32 func_0011A264(s32, s32, s32);
-extern s32 func_003F2388(s32, s32);
-extern void * func_003AF0B8();
-extern void func_003AAE60(s32);
-/* Fills the 256 KB buffer at D_00227580+0x84 with 0xCD, has func_003AF0B8 set up its structure
-   in it and stores the result in D_001D5C78, then passes the first word of D_00143950 (probably
-   the 50 Hz flag) to func_003AAE60, which sets screen scale factors. */
-void func_003811E8(void) {
-    func_0011A264(D_00227580.f84, 0xCD, 0x40000);
-    D_001D5C78 = (s32)func_003AF0B8(func_003F2388(0x24F10, D_00227580.f84), 0x40000);
-    func_003AAE60(D_00143950_003811E8[0]);
+extern s32 operator_new_placement(s32, s32);
+extern void * gui_memory_map_construct();
+extern void gui_set_aspect_mode(s32);
+/* Fills the 256 KB buffer at `memory_regions`+0x84 with 0xCD, has `gui_memory_map_construct` set up its structure
+   in it and stores the result in `gui_memory_map`, then passes the first word of `game_settings` (probably
+   the 50 Hz flag) to `gui_set_aspect_mode`, which sets screen scale factors. */
+void front_end_gui_memory_init(void) {
+    func_0011A264(memory_regions.f84, 0xCD, 0x40000);
+    gui_memory_map = (s32)gui_memory_map_construct(operator_new_placement(0x24F10, memory_regions.f84), 0x40000);
+    gui_set_aspect_mode(game_settings_003811E8[0]);
 }
 /* localdecomp:end func_003811E8 */
 
 /* localdecomp:start func_00381250 */
-typedef struct { u8 p0[4]; s32 f4; u8 p8[4]; s32 fC; u8 p10[0x14]; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; s32 f40; } S_1A1ED0_00381250;
-typedef struct { u8 p0[0x18]; u8 *f18; u8 p1C[0x5C]; s32 f78; } S_227580_00381250;
+typedef struct { u8 p0[4]; s32 f4; u8 p8[4]; s32 fC; u8 p10[0x14]; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; s32 f40; } VramLayout;
+typedef struct { u8 p0[0x18]; u8 *f18; u8 p1C[0x5C]; s32 f78; } FrontEndBuffers;
 typedef struct { u8 p0[7]; u8 f7; u8 p8[0x1C]; s32 f24; u8 p28[0x14]; s16 f3C; u8 p3E[2]; u8 f40; u8 f41; u8 f42; u8 f43; s32 f44; u8 p48[6]; s16 f4E; u8 p50[0x1C]; s32 f6C; u8 p70[6]; s16 f76; u8 p78[0x44]; s32 fBC; u8 pC0[6]; s16 fC6; } S_1CCFD0_00381250;
 typedef struct { u8 p0[0x18]; s32 f18; u8 p1C[0x14]; s32 f30; } S_16C580_00381250;
-typedef struct { u8 p0[0x64C]; s32 f64C; u8 p650[0x38]; s32 f688; s32 f68C; } S_160C40_00381250;
-typedef struct { s32 f0; u8 p4[0xB3]; u8 fB7; } S_143950_00381250;
+typedef struct { u8 p0[0x64C]; s32 f64C; u8 p650[0x38]; s32 f688; s32 f68C; } DiscToc;
+typedef struct { s32 f0; u8 p4[0xB3]; u8 fB7; } GameSettings;
 typedef struct { u8 p0[0x15C]; s32 f15C; u8 p160[4]; s32 f164; } S_142430_00381250;
-typedef struct { u8 p0[0x2C]; s32 f2C; } S_31CC80_00381250;
-typedef struct { u8 p0[0x1A0]; s32 f1A0; s32 f1A4; } S_pad_00381250;
-typedef struct { s32 a; s32 b; } E_00381250;
+typedef struct { u8 p0[0x2C]; s32 f2C; } TextTableHeader;
+typedef struct { u8 p0[0x1A0]; s32 f1A0; s32 f1A4; } FrontEndPad;
+typedef struct { s32 a; s32 b; } LevelSelectEntry;
 
-extern S_1A1ED0_00381250 D_001A1ED0_00381250;
-extern S_227580_00381250 D_00227580_00381250;
-extern S_1CCFD0_00381250 D_001CCFD0_00381250;
+extern VramLayout front_vram_layout_00381250;
+extern FrontEndBuffers memory_regions_00381250;
+extern S_1CCFD0_00381250 stream_state_00381250;
 extern S_16C580_00381250 D_0016C580_00381250;
-extern S_160C40_00381250 D_00160C40_00381250;
-extern S_143950_00381250 D_00143950_00381250;
-extern S_142430_00381250 D_00142430_00381250;
-extern S_31CC80_00381250 D_0031CC80_00381250;
-extern u8 D_001D5BDC;
-extern s32 D_001D4BB4;
-extern s32 D_001D4BB0;
-extern s32 D_001D4B64;
+extern DiscToc disc_toc_00381250;
+extern GameSettings game_settings_00381250;
+extern S_142430_00381250 memory_card_state_00381250;
+extern TextTableHeader text_table_header_00381250;
+extern u8 front_end_active;
+extern s32 front_vram_free_start;
+extern s32 front_vram_next_free;
+extern s32 armor_buffer;
 extern s32 D_001D4B60;
-extern s32 D_001D4B90;
-extern s32 D_001D4BA0;
-extern s32 D_001D4B4C;
-extern s32 D_001A7430[];
-extern s32 D_001D5B90;
-extern s32 D_001D5B94;
-extern s32 D_001D5B8C;
-extern s32 D_001D9D08;
-extern s32 D_001D9BC8;
-extern s32 D_001D5B9C;
-extern s32 D_001D9D2C;
+extern s32 wrench_current_look;
+extern s32 clank_texture_state;
+extern s32 transition_load_started;
+extern s32 hero_health[];
+extern s32 game_mode_pending;
+extern s32 game_mode;
+extern s32 front_game_mode_previous;
+extern s32 mode_frame_count;
+extern s32 frame_counter;
+extern s32 level_sound_count;
+extern s32 sound_def_table;
 extern u8 D_0031CCD0[];
-extern void *D_001D99A0;
-extern s32 D_001D5B74;
-extern unsigned long D_001D4AC0;
-extern s32 D_001D5750;
-extern s32 D_001D574C;
-extern s32 D_001D5738[2];
-extern E_00381250 D_001D5758_00381250[1];
-extern S_pad_00381250 *D_001D52FC_00381250;
-extern s32 D_001D5680;
-extern s32 D_001D5684;
-extern s32 D_001D5688;
-extern s32 D_001D568C;
-extern s32 D_001D5690;
-extern s32 D_001D5694;
-extern s32 D_00227400[];
-extern s32 D_001D4D40;
+extern void *text_table;
+extern s32 front_end_exit_requested;
+extern unsigned long timer_ticks_total;
+extern s32 level_select_row;
+extern s32 level_select_code_position;
+extern s32 level_select_code_buttons[2];
+extern LevelSelectEntry level_select_entries_00381250[1];
+extern FrontEndPad *pad_player_00381250;
+extern s32 front_end_combo_cooldown;
+extern s32 front_end_menu_screen;
+extern s32 front_end_idle_frames;
+extern s32 front_end_message_active;
+extern s32 front_end_message_step;
+extern s32 front_end_message_frames;
+extern s32 popup_queue[];
+extern s32 movie_play_flags;
 extern s32 D_00142BA4[];
-extern s32 D_001D9D04;
-extern f32 D_001D9D0C;
-extern u8 D_001D5570[8];
+extern s32 level_requested;
+extern f32 frame_time_fraction;
+extern u8 level_visited_flags[8];
 
 /* Ps2EeAs reaches these through $gp only if it knows their size before the use. */
 __asm__(".extern D_001D5750, 4");
@@ -138,78 +140,78 @@ __asm__(".extern D_001D5688, 4");
 __asm__(".extern D_001D568C, 4");
 __asm__(".extern D_001D5690, 4");
 
-extern void func_003A8630(void);
-extern void func_003A1330(void);
-extern void func_003A9050(void);
-extern void func_00397EA8(void);
-extern void func_00387268(void);
-extern void func_003A9108(void);
-extern void func_003A9A40(void);
-extern void func_0039A6E0(void);
-extern s32 func_003A2598(s32, s32, s32);
-extern void func_00392260(s32, long, long);
-extern void func_003922B8(void);
-extern void func_00392350(s32);
-extern void func_00387F68(void);
-extern s32 func_12C908(s32);
-extern void func_00392290(void);
-extern s32 func_003A2750(s32);
-extern void func_003A0760(u8 *, u32);
-extern void func_003A11F0(s32 a, s32 idx);
-extern void func_00398E50(void);
-extern void func_003A0D48(void);
-extern void func_003811E8(void);
-extern s32 func_003B2E50(void);
-extern void func_003A91D0(void);
-extern void func_003A9150(void);
-extern void func_003923D0(void);
-extern void func_00392748(s32);
-extern void func_00381080(void);
-extern void func_003A3B70(void);
-extern void func_00381D88(void);
-extern s32 func_13D3C8(void);
-extern void func_13D3C0(s32);
-extern s32 func_00392B20();
-extern s32 func_00392C78();
-extern void func_0038E150(s32);
-extern void func_003B3050(void);
-extern void func_003B3088();
-extern long func_003A9830(s32 src, s32 dst, s32 w, s32 h);
-extern void func_0038AE20(s32, s32, s32, s32);
-extern void func_003BB0B0(void);
-extern s32 func_003E8528(s32, s32 *);
-extern s32 func_003E6FE8();
-extern s32 func_003E84B0(s32);
-extern void *func_003B4FD0();
-extern void func_003E6FE0(void *);
-extern s32 func_003E8440(s32 arg0);
-extern s32 func_003A4288_00381250(void);
-extern void func_003A9440(s32, unsigned long);
-extern void func_00389240(s32);
-extern void func_003B30E8(void);
-extern void func_003B3158(s32);
-extern void func_003B3120(void);
-extern s32 func_00381FF0(s32);
-extern void func_0038E7E8_00381250(f32, f32, f32, unsigned long, s32, s32, f32, s32, s32, unsigned long, f32, f32);
-extern void func_00389370(void);
-extern void func_003A8B10(void);
-extern void func_003A1F30();
-extern void func_003B3910(void);
-extern void func_0039C410(void);
-extern void func_0039ADE0(void);
-extern void func_003A92F0(s32);
-extern void func_00388138(void);
-extern void func_003A78B8(void);
+extern void reset_buffer_upload(void);
+extern void disc_callback_install(void);
+extern void packet_buffers_set_size(void);
+extern void init_memory_slots(void);
+extern void screen_params_init(void);
+extern void packet_buffers_reset(void);
+extern void install_packet_dma_handlers(void);
+extern void gadget_buffers_init(void);
+extern s32 disc_read_start(s32, s32, s32);
+extern void gfx_set_fill_color(s32, long, long);
+extern void gfx_put_draw_env(void);
+extern void queue_clear_packet(s32);
+extern void queue_frame_setup(void);
+extern s32 sce_gs_sync_v(s32);
+extern void display_env_apply(void);
+extern s32 disc_read_update(s32);
+extern void wad_decompress(u8 *, u32);
+extern void load_level_sound_bank(s32 a, s32 idx);
+extern void hud_load(void);
+extern void screen_change_apply(void);
+extern void front_end_gui_memory_init(void);
+extern s32 gui_init(void);
+extern void packet_buffer_kick(void);
+extern void packet_buffer_swap(void);
+extern void gfx_queue_second_draw_env(void);
+extern void gfx_queue_display_copy(s32);
+extern void front_screen_bottom_line_draw(void);
+extern void update_all_pads(void);
+extern void front_end_message_update(void);
+extern s32 boot_screen_step_get(void);
+extern void boot_screen_step_set(s32);
+extern s32 popup_queue_push();
+extern s32 popup_queue_show_next();
+extern void font_select(s32);
+extern void gui_update_sources(void);
+extern void front_gui_update_context();
+extern long packet_upload_texture(s32 src, s32 dst, s32 w, s32 h);
+extern void fill_screen_rgba(s32, s32, s32, s32);
+extern void save_screen_request_close(void);
+extern s32 gui_screen_get(s32, s32 *);
+extern s32 gui_screen_state();
+extern s32 gui_screen_close(s32);
+extern void *main_menu_screen();
+extern void gui_screen_reset_state(void *);
+extern s32 gui_screen_open(s32 arg0);
+extern s32 front_sound_update(void);
+extern void packet_set_gs_register(s32, unsigned long);
+extern void begin_dma_section(s32);
+extern void gui_run_deferred_calls(void);
+extern void front_gui_draw_context(s32);
+extern void gui_run_deferred_calls_2(void);
+extern s32 text_get(s32);
+extern void font_draw_string_00381250(f32, f32, f32, unsigned long, s32, s32, f32, s32, s32, unsigned long, f32, f32);
+extern void dma_close_draw_section(void);
+extern void run_movie_session(void);
+extern void stream_update();
+extern void card_screen_update(void);
+extern void memcard_update(void);
+extern void save_card_run_state(void);
+extern void packet_wait_flags(s32);
+extern void set_display_registers(void);
+extern void level_change(void);
 
 /* Runs the front end: loads its data and the text for the selected language, then updates and
-   draws one frame at a time until D_001D5B74 is set, and changes level on the way out. Holding
+   draws one frame at a time until `front_end_exit_requested` is set, and changes level on the way out. Holding
    two buttons and entering a sequence opens a hidden list, probably a level select, and holding
-   all four shoulder buttons starts the message screen of func_00381D88. */
-void func_00381250(void) {
+   all four shoulder buttons starts the message screen of `front_end_message_update`. */
+void front_end_run(void) {
     u8 *data;
     u8 *work;
     u8 *section;
-    u8 *text_table;
+    u8 *texts;
     s32 *word;
     s32 i;
     s32 mode_at_start;
@@ -218,81 +220,81 @@ void func_00381250(void) {
     s32 step;
     s32 entry;
 
-    D_001D5BDC = 1;
-    func_003A8630();
-    func_003A1330();
-    func_003A9050();
-    func_00397EA8();
+    front_end_active = 1;
+    reset_buffer_upload();
+    disc_callback_install();
+    packet_buffers_set_size();
+    init_memory_slots();
 
-    D_001D4BB0 = D_001A1ED0_00381250.fC;
-    D_001D4BB4 = D_001A1ED0_00381250.fC;
-    D_001A1ED0_00381250.f28 = 0x60000;
-    D_001A1ED0_00381250.f2C = 0x70000;
-    D_001A1ED0_00381250.f30 = 0xB0000;
-    D_001A1ED0_00381250.f34 = 0xF0000;
-    D_001A1ED0_00381250.f38 = 0x160000;
-    D_001A1ED0_00381250.f3C = 0x1D0000;
-    D_001A1ED0_00381250.f24 = 0;
-    D_001D4BA0 = D_001D4B90 = D_001D4B60 = -1;
+    front_vram_next_free = front_vram_layout_00381250.fC;
+    front_vram_free_start = front_vram_layout_00381250.fC;
+    front_vram_layout_00381250.f28 = 0x60000;
+    front_vram_layout_00381250.f2C = 0x70000;
+    front_vram_layout_00381250.f30 = 0xB0000;
+    front_vram_layout_00381250.f34 = 0xF0000;
+    front_vram_layout_00381250.f38 = 0x160000;
+    front_vram_layout_00381250.f3C = 0x1D0000;
+    front_vram_layout_00381250.f24 = 0;
+    clank_texture_state = wrench_current_look = D_001D4B60 = -1;
     D_0016C580_00381250.f30 = -1;
-    D_001D4B64 = D_00227580_00381250.f78;
+    armor_buffer = memory_regions_00381250.f78;
     D_0016C580_00381250.f18 = -1;
-    D_001CCFD0_00381250.f24 = -1;
-    D_001CCFD0_00381250.f3C = -1;
-    D_001CCFD0_00381250.f41 = 0;
-    D_001CCFD0_00381250.f42 = 0;
-    D_001CCFD0_00381250.f43 = 0;
-    D_001CCFD0_00381250.f44 = 0;
-    D_001CCFD0_00381250.f4E = 0;
-    D_001CCFD0_00381250.f6C = 0;
-    D_001CCFD0_00381250.f76 = 0;
-    D_001CCFD0_00381250.fBC = 0;
-    D_001CCFD0_00381250.fC6 = 0;
-    D_001A1ED0_00381250.f40 = 0x1E0000;
-    D_001CCFD0_00381250.f40 = 0x20;
-    func_00387268();
-    func_003A9108();
-    func_003A9A40();
-    func_0039A6E0();
+    stream_state_00381250.f24 = -1;
+    stream_state_00381250.f3C = -1;
+    stream_state_00381250.f41 = 0;
+    stream_state_00381250.f42 = 0;
+    stream_state_00381250.f43 = 0;
+    stream_state_00381250.f44 = 0;
+    stream_state_00381250.f4E = 0;
+    stream_state_00381250.f6C = 0;
+    stream_state_00381250.f76 = 0;
+    stream_state_00381250.fBC = 0;
+    stream_state_00381250.fC6 = 0;
+    front_vram_layout_00381250.f40 = 0x1E0000;
+    stream_state_00381250.f40 = 0x20;
+    screen_params_init();
+    packet_buffers_reset();
+    install_packet_dma_handlers();
+    gadget_buffers_init();
 
-    data = D_00227580_00381250.f18 + 0x400000;
-    func_003A2598((s32)data, D_00160C40_00381250.f688 + D_00160C40_00381250.f64C, D_00160C40_00381250.f68C);
+    data = memory_regions_00381250.f18 + 0x400000;
+    disc_read_start((s32)data, disc_toc_00381250.f688 + disc_toc_00381250.f64C, disc_toc_00381250.f68C);
     work = data + 0x200000;
-    func_00392260(0, 0, 0);
-    func_003922B8();
-    func_00392350(0);
-    func_00387F68();
-    D_001A7430[0] = 1;
-    D_001CCFD0_00381250.f7 = 0;
-    D_001D5B90 = -2;
-    D_001D5B94 = 0;
-    D_001D5B8C = 0;
-    D_001D9D08 = 0;
-    D_001D9BC8 = 0;
-    func_12C908(0);
-    func_00392290();
-    D_001D9BC8 = 0;
-    func_12C908(0);
-    func_00392290();
-    func_003A2750(1);
-    func_003A0760(data + *(s32 *)(data + 0x60), (u32)work);
-    func_003A11F0((s32)work, 0);
+    gfx_set_fill_color(0, 0, 0);
+    gfx_put_draw_env();
+    queue_clear_packet(0);
+    queue_frame_setup();
+    hero_health[0] = 1;
+    stream_state_00381250.f7 = 0;
+    game_mode_pending = -2;
+    game_mode = 0;
+    front_game_mode_previous = 0;
+    mode_frame_count = 0;
+    frame_counter = 0;
+    sce_gs_sync_v(0);
+    display_env_apply();
+    frame_counter = 0;
+    sce_gs_sync_v(0);
+    display_env_apply();
+    disc_read_update(1);
+    wad_decompress(data + *(s32 *)(data + 0x60), (u32)work);
+    load_level_sound_bank((s32)work, 0);
     section = data + *(s32 *)(data + 0x58);
-    D_001D5B9C = 0x13;
-    D_001D9D2C = (s32)D_0031CCD0;
+    level_sound_count = 0x13;
+    sound_def_table = (s32)D_0031CCD0;
     work += 0x32000;
-    func_003A0760(section, (u32)work);
+    wad_decompress(section, (u32)work);
     word = (s32 *)(data + 0x28);
     for (i = 5; i >= 0; i--) {
         *word -= 0x10;
         word += 2;
     }
-    /* D_001D4B50, as the word after D_001D4B4C: a declared scalar goes into the jal's delay slot */
-    (&D_001D4B4C)[1] = (s32)(data + 0x10);
-    func_00398E50();
+    /* `front_level_archive`, as the word after `transition_load_started`: a declared scalar goes into the jal's delay slot */
+    (&transition_load_started)[1] = (s32)(data + 0x10);
+    hud_load();
 
     section = 0;
-    switch (D_00143950_00381250.fB7) {
+    switch (game_settings_00381250.fB7) {
     case 0:
     case 1:
         section = data + *(s32 *)(data + 0x00);
@@ -310,100 +312,100 @@ void func_00381250(void) {
         section = data + *(s32 *)(data + 0x20);
         break;
     }
-    func_003A0760(section, (u32)D_00227580_00381250.f18);
+    wad_decompress(section, (u32)memory_regions_00381250.f18);
 
-    text_table = D_00227580_00381250.f18;
-    D_0031CC80_00381250.f2C = *(u32 *)text_table >> 4;
-    D_001D99A0 = text_table;
-    for (i = 0; i < D_0031CC80_00381250.f2C; i++) {
-        *(s32 *)(text_table + i * 16) += (s32)text_table;
+    texts = memory_regions_00381250.f18;
+    text_table_header_00381250.f2C = *(u32 *)texts >> 4;
+    text_table = texts;
+    for (i = 0; i < text_table_header_00381250.f2C; i++) {
+        *(s32 *)(texts + i * 16) += (s32)texts;
     }
-    func_003A0D48();
-    func_003811E8();
-    func_003B2E50();
+    screen_change_apply();
+    front_end_gui_memory_init();
+    gui_init();
 
-    while (D_001D5B74 == 0) {
-        D_001D4AC0 += *(volatile u32 *)0x10000800;
+    while (front_end_exit_requested == 0) {
+        timer_ticks_total += *(volatile u32 *)0x10000800;
         *(volatile u32 *)0x10000800 = 0;
-        func_003A91D0();
-        func_003A9150();
-        func_003923D0();
-        func_00392748(1);
-        func_00381080();
-        func_003922B8();
-        func_00392350(0);
-        mode_at_start = D_001D5B94;
+        packet_buffer_kick();
+        packet_buffer_swap();
+        gfx_queue_second_draw_env();
+        gfx_queue_display_copy(1);
+        front_screen_bottom_line_draw();
+        gfx_put_draw_env();
+        queue_clear_packet(0);
+        mode_at_start = game_mode;
         entry = 0;
-        D_001D4BB0 = D_001A1ED0_00381250.fC;
+        front_vram_next_free = front_vram_layout_00381250.fC;
         switch (mode_at_start + 1) {
         case 0:
         case 1:
-            func_003A3B70();
-            /* D_001D5750 is the highlighted row of the hidden list, negative while it is closed. */
-            if (D_001D5750 >= 0) {
-                if (D_001D5750 > 0 && (D_001D52FC_00381250->f1A4 & 4)) {
-                    D_001D5750--;
+            update_all_pads();
+            /* `level_select_row` is the highlighted row of the hidden list, negative while it is closed. */
+            if (level_select_row >= 0) {
+                if (level_select_row > 0 && (pad_player_00381250->f1A4 & 4)) {
+                    level_select_row--;
                 } else {
-                    next_row = D_001D5750 + 1;
-                    if (D_001D5758_00381250[next_row].a > 0 && (D_001D52FC_00381250->f1A4 & 8)) {
-                        D_001D5750 = next_row;
+                    next_row = level_select_row + 1;
+                    if (level_select_entries_00381250[next_row].a > 0 && (pad_player_00381250->f1A4 & 8)) {
+                        level_select_row = next_row;
                     }
                 }
             } else {
-                if ((D_001D52FC_00381250->f1A0 & 0x600) != 0x600) {
-                    D_001D574C = 0;
-                } else if (D_001D52FC_00381250->f1A4 != 0) {
-                    if ((D_001D52FC_00381250->f1A4 & D_001D5738[D_001D574C]) == D_001D5738[D_001D574C]) {
-                        D_001D574C++;
-                        if (D_001D5738[D_001D574C] == -1) {
-                            D_001D5750 = 0;
+                if ((pad_player_00381250->f1A0 & 0x600) != 0x600) {
+                    level_select_code_position = 0;
+                } else if (pad_player_00381250->f1A4 != 0) {
+                    if ((pad_player_00381250->f1A4 & level_select_code_buttons[level_select_code_position]) == level_select_code_buttons[level_select_code_position]) {
+                        level_select_code_position++;
+                        if (level_select_code_buttons[level_select_code_position] == -1) {
+                            level_select_row = 0;
                         }
                     } else {
-                        D_001D574C = 0;
+                        level_select_code_position = 0;
                     }
                 }
             }
-            if (D_001D52FC_00381250->f1A0 != 0 || D_00142430_00381250.f15C >= 3 || D_00142430_00381250.f164 >= 0) {
-                D_001D5688 = 0;
+            if (pad_player_00381250->f1A0 != 0 || memory_card_state_00381250.f15C >= 3 || memory_card_state_00381250.f164 >= 0) {
+                front_end_idle_frames = 0;
             }
-            if (D_001D568C != 0) {
-                func_00381D88();
+            if (front_end_message_active != 0) {
+                front_end_message_update();
             } else {
-                cooldown = D_001D5680;
+                cooldown = front_end_combo_cooldown;
                 if (cooldown < 0) {
                     cooldown = 0;
                 }
-                D_001D5680 = --cooldown;
-                if (cooldown <= 0 && (D_001D52FC_00381250->f1A0 & 0xF) == 0xF) {
-                    D_001D568C = 1;
-                    D_001D5690 = 9;
-                    D_001D5680 = 0;
-                    D_001D5694 = 0;
+                front_end_combo_cooldown = --cooldown;
+                if (cooldown <= 0 && (pad_player_00381250->f1A0 & 0xF) == 0xF) {
+                    front_end_message_active = 1;
+                    front_end_message_step = 9;
+                    front_end_combo_cooldown = 0;
+                    front_end_message_frames = 0;
                 } else {
-                    if (func_13D3C8() == 7) {
-                        func_13D3C0(5);
-                        D_001D4D40 = 1;
-                        D_00227400[0] = 1;
-                        func_00392B20(D_00227400, 0);
-                        func_00392C78(D_00227400);
-                        func_13D3C0(9);
-                        D_001D5688 = 0;
-                    } else if (D_001D5688++ > 6000) {
-                        if (func_13D3C8() == 0) {
-                            func_13D3C0(5);
+                    if (boot_screen_step_get() == 7) {
+                        boot_screen_step_set(5);
+                        movie_play_flags = 1;
+                        popup_queue[0] = 1;
+                        popup_queue_push(popup_queue, 0);
+                        popup_queue_show_next(popup_queue);
+                        boot_screen_step_set(9);
+                        front_end_idle_frames = 0;
+                    } else if (front_end_idle_frames++ > 6000) {
+                        if (boot_screen_step_get() == 0) {
+                            boot_screen_step_set(5);
                         }
                     }
-                    step = func_13D3C8();
-                    func_0038E150(0);
-                    func_003B3050();
-                    func_003B3088(0);
+                    step = boot_screen_step_get();
+                    font_select(0);
+                    gui_update_sources();
+                    front_gui_update_context(0);
                     switch (step) {
                     case 0:
-                        func_003A9830((s32)(work + 0x10), D_001A1ED0_00381250.f4, 0x200, 0x1A0);
-                        func_0038AE20(0, 0, 0, 0x60);
+                        packet_upload_texture((s32)(work + 0x10), front_vram_layout_00381250.f4, 0x200, 0x1A0);
+                        fill_screen_rgba(0, 0, 0, 0x60);
                         break;
                     case 1:
-                        func_13D3C0(2);
+                        boot_screen_step_set(2);
                         break;
                     case 3: {
                         unsigned long t = D_00142BA4[0];
@@ -412,230 +414,230 @@ void func_00381250(void) {
                         }
                     }
                     case 2:
-                        func_13D3C0(4);
+                        boot_screen_step_set(4);
                         break;
                     case 4:
-                        D_001D5B74 = 1;
-                        D_001D9D04 = 1;
-                        func_13D3C0(0);
+                        front_end_exit_requested = 1;
+                        level_requested = 1;
+                        boot_screen_step_set(0);
                         break;
                     case 5:
-                        func_003BB0B0();
-                        func_13D3C0(6);
+                        save_screen_request_close();
+                        boot_screen_step_set(6);
                         break;
                     case 6:
-                        func_003A9830((s32)(work + 0x10), D_001A1ED0_00381250.f4, 0x200, 0x1A0);
-                        func_0038AE20(0, 0, 0, 0x60);
-                        func_003E8528(D_001D5684, &entry);
-                        if (entry == 0 || func_003E6FE8(entry) == 0) {
-                            func_13D3C0(7);
+                        packet_upload_texture((s32)(work + 0x10), front_vram_layout_00381250.f4, 0x200, 0x1A0);
+                        fill_screen_rgba(0, 0, 0, 0x60);
+                        gui_screen_get(front_end_menu_screen, &entry);
+                        if (entry == 0 || gui_screen_state(entry) == 0) {
+                            boot_screen_step_set(7);
                         }
                         break;
                     case 7:
                         break;
                     case 10:
-                        func_003E8528(D_001D5684, &entry);
-                        if (entry != 0 && func_003E6FE8(entry) != 0) {
-                            func_003E84B0(D_001D5684);
+                        gui_screen_get(front_end_menu_screen, &entry);
+                        if (entry != 0 && gui_screen_state(entry) != 0) {
+                            gui_screen_close(front_end_menu_screen);
                         }
-                        func_13D3C0(8);
+                        boot_screen_step_set(8);
                         break;
                     case 8:
-                        func_003E8528(D_001D5684, &entry);
-                        if (entry == 0 || func_003E6FE8(entry) == 0) {
-                            func_003E6FE0(func_003B4FD0());
-                            D_001D5684 = func_003E8440((s32)func_003B4FD0());
-                            func_13D3C0(0);
+                        gui_screen_get(front_end_menu_screen, &entry);
+                        if (entry == 0 || gui_screen_state(entry) == 0) {
+                            gui_screen_reset_state(main_menu_screen());
+                            front_end_menu_screen = gui_screen_open((s32)main_menu_screen());
+                            boot_screen_step_set(0);
                         }
-                        D_001D5688 = 0;
+                        front_end_idle_frames = 0;
                         break;
                     case 9:
-                        D_001D5688 = 0;
-                        func_13D3C0(10);
+                        front_end_idle_frames = 0;
+                        boot_screen_step_set(10);
                         break;
                     }
                 }
             }
-            func_003A4288_00381250();
-            if (D_001D568C == 0 || D_001D5690 != 9) {
-                func_00387F68();
-                func_003A9440(0x47, 0x33001);
-                func_00389240(0);
-                func_003B30E8();
-                func_003B3158(0);
-                func_003B3120();
-                if (D_001D5750 >= 0) {
+            front_sound_update();
+            if (front_end_message_active == 0 || front_end_message_step != 9) {
+                queue_frame_setup();
+                packet_set_gs_register(0x47, 0x33001);
+                begin_dma_section(0);
+                gui_run_deferred_calls();
+                front_gui_draw_context(0);
+                gui_run_deferred_calls_2();
+                if (level_select_row >= 0) {
                     f32 size = 32.0f;
-                    s32 text = func_00381FF0(D_001D5758_00381250[D_001D5750].b);
-                    func_0038E7E8_00381250(size, size, 1.0f, 0x80808080, text, -1, 1.0f, 0, 0, 0x80000000, 0.0f, 0.0f);
+                    s32 text = text_get(level_select_entries_00381250[level_select_row].b);
+                    font_draw_string_00381250(size, size, 1.0f, 0x80808080, text, -1, 1.0f, 0, 0, 0x80000000, 0.0f, 0.0f);
                 }
-                func_00389370();
+                dma_close_draw_section();
             }
             break;
         case 2:
-            func_003A8B10();
+            run_movie_session();
             break;
         case 4:
         case 5:
         case 19:
-            func_003A3B70();
-            func_003A2750(0);
-            func_003A1F30();
-            func_003B3910();
+            update_all_pads();
+            disc_read_update(0);
+            stream_update();
+            card_screen_update();
             break;
         }
 
-        D_001D9D08++;
-        func_003A4288_00381250();
-        func_0039C410();
-        func_0039ADE0();
-        func_003A92F0(1);
+        mode_frame_count++;
+        front_sound_update();
+        memcard_update();
+        save_card_run_state();
+        packet_wait_flags(1);
         /* The timer count as a fraction of one frame; the two divisors are probably the 50 Hz
            and 60 Hz frame lengths. */
-        D_001D9D0C = (f32)*(volatile u32 *)0x10000800 / (D_00143950_00381250.f0 != 0 ? 11520.0f : 9600.0f);
-        func_00388138();
-        func_003A0D48();
-        if (D_001D5B94 != mode_at_start) {
-            D_001D9D08 = 0;
+        frame_time_fraction = (f32)*(volatile u32 *)0x10000800 / (game_settings_00381250.f0 != 0 ? 11520.0f : 9600.0f);
+        set_display_registers();
+        screen_change_apply();
+        if (game_mode != mode_at_start) {
+            mode_frame_count = 0;
         }
-        D_001D9BC8++;
-        func_12C908(0);
+        frame_counter++;
+        sce_gs_sync_v(0);
     }
 
-    if (D_001D5750 >= 0) {
-        s32 choice = D_001D5758_00381250[D_001D5750].a;
-        if (D_001D5570[choice] != 0) {
-            D_001D9D04 = choice;
+    if (level_select_row >= 0) {
+        s32 choice = level_select_entries_00381250[level_select_row].a;
+        if (level_visited_flags[choice] != 0) {
+            level_requested = choice;
         }
     }
-    func_003A78B8();
+    level_change();
 }
 /* localdecomp:end func_00381250 */
 
 extern s32 func_0011A264(s32, s32, s32);
-extern s32 func_003F2388(s32, s32);
-extern void * func_003AF0B8();
-extern s32 D_001D5C78;
-extern Struct227600 D_00227580;
-extern s32 D_00227580_0037D1A8[];
-extern s32 D_001D5C78_0037D1A8[];
+extern s32 operator_new_placement(s32, s32);
+extern void * gui_memory_map_construct();
+extern s32 gui_memory_map;
+extern PacketBufferInfo memory_regions;
+extern s32 memory_regions_0037D1A8[];
+extern s32 gui_memory_map_0037D1A8[];
 extern void func_11A264(s32, s32, s32);
-extern s32 func_003F2388(s32, s32);
-extern void * func_003AF0B8();
-typedef struct { u8 p0[4]; s32 f4; u8 p8[4]; s32 fC; u8 p10[0x14]; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; s32 f40; } S_1A1ED0_37D200;
-typedef struct { u8 p0[0x18]; u8 *f18; u8 p1C[0x5C]; s32 f78; } S_227600_37D200;
-typedef struct { u8 p0[7]; u8 f7; u8 p8[0x1C]; s32 f24; u8 p28[0x14]; s16 f3C; u8 p3E[2]; u8 f40; u8 f41; u8 f42; u8 f43; s32 f44; u8 p48[6]; s16 f4E; u8 p50[0x1C]; s32 f6C; u8 p70[6]; s16 f76; u8 p78[0x44]; s32 fBC; u8 pC0[6]; s16 fC6; } S_1CCFD0_37D200;
+extern s32 operator_new_placement(s32, s32);
+extern void * gui_memory_map_construct();
+typedef struct { u8 p0[4]; s32 f4; u8 p8[4]; s32 fC; u8 p10[0x14]; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; s32 f40; } BootGsBufferLayout;
+typedef struct { u8 p0[0x18]; u8 *f18; u8 p1C[0x5C]; s32 f78; } BootMemoryBuffers;
+typedef struct { u8 p0[7]; u8 f7; u8 p8[0x1C]; s32 f24; u8 p28[0x14]; s16 f3C; u8 p3E[2]; u8 f40; u8 f41; u8 f42; u8 f43; s32 f44; u8 p48[6]; s16 f4E; u8 p50[0x1C]; s32 f6C; u8 p70[6]; s16 f76; u8 p78[0x44]; s32 fBC; u8 pC0[6]; s16 fC6; } BootMusicState;
 typedef struct { u8 p0[0x18]; s32 f18; u8 p1C[0x14]; s32 f30; } S_16C580_37D200;
-typedef struct { u8 p0[0x64C]; s32 f64C; u8 p650[0x38]; s32 f688; s32 f68C; } S_160C40_37D200;
-typedef struct { s32 f0; u8 p4[0xB3]; u8 fB7; } S_143950_37D200;
+typedef struct { u8 p0[0x64C]; s32 f64C; u8 p650[0x38]; s32 f688; s32 f68C; } BootDiscToc;
+typedef struct { s32 f0; u8 p4[0xB3]; u8 fB7; } BootRegionSettings;
 typedef struct { u8 p0[0x15C]; s32 f15C; u8 p160[4]; s32 f164; } S_142430_37D200;
-typedef struct { u8 p0[0x2C]; s32 f2C; } S_318CC0_37D200;
-typedef struct { u8 p0[0x1A0]; s32 f1A0; s32 f1A4; } S_pad_37D200;
-typedef struct { s32 a; s32 b; } E_37D200;
+typedef struct { u8 p0[0x2C]; s32 f2C; } TextTableInfo;
+typedef struct { u8 p0[0x1A0]; s32 f1A0; s32 f1A4; } BootPadButtons;
+typedef struct { s32 a; s32 b; } BootLevelSelectEntry;
 typedef struct { s32 off; s32 size; } H_37D200;
-extern S_1A1ED0_37D200 D_001A1ED0;
-extern S_227600_37D200 D_00227580_0037D200;
-extern S_1CCFD0_37D200 D_001CCFD0;
+extern BootGsBufferLayout front_vram_layout;
+extern BootMemoryBuffers memory_regions_0037D200;
+extern BootMusicState stream_state;
 extern S_16C580_37D200 D_0016C580;
-extern S_160C40_37D200 D_00160C40;
-extern S_143950_37D200 D_00143950;
-extern S_142430_37D200 D_00142430;
-extern S_318CC0_37D200 D_0031CC80_0037D200;
-extern u8 D_001D5BDC;
-extern s32 D_001D4BB4;
-extern s32 D_001D4BB0;
-extern s32 D_001D4B64;
+extern BootDiscToc disc_toc;
+extern BootRegionSettings game_settings;
+extern S_142430_37D200 memory_card_state;
+extern TextTableInfo text_table_header_0037D200;
+extern u8 front_end_active;
+extern s32 front_vram_free_start;
+extern s32 front_vram_next_free;
+extern s32 armor_buffer;
 extern s32 D_001D4B60;
-extern s32 D_001D4B90;
-extern s32 D_001D4BA0;
-extern void *D_001D4B50;
-extern s32 D_001A7430[];
-extern s32 D_001D5B90;
-extern s32 D_001D5B94;
-extern s32 D_001D5B8C;
-extern s32 D_001D9D08;
-extern s32 D_001D9BC8;
-extern s32 D_001D5B9C;
-extern s32 D_001D9D2C;
+extern s32 wrench_current_look;
+extern s32 clank_texture_state;
+extern void *front_level_archive;
+extern s32 hero_health[];
+extern s32 game_mode_pending;
+extern s32 game_mode;
+extern s32 front_game_mode_previous;
+extern s32 mode_frame_count;
+extern s32 frame_counter;
+extern s32 level_sound_count;
+extern s32 sound_def_table;
 extern u8 D_0031CCD0[];
-extern void *D_001D99A0;
-extern s32 D_001D5B74;
-extern unsigned long D_001D4AC0;
-extern s32 D_001D5750;
-extern s32 D_001D574C;
-extern E_37D200 D_001D5758[1];
+extern void *text_table;
+extern s32 front_end_exit_requested;
+extern unsigned long timer_ticks_total;
+extern s32 level_select_row;
+extern s32 level_select_code_position;
+extern BootLevelSelectEntry level_select_entries[1];
 extern s32 D_001D575C[2];
-extern s32 D_001D5738[2];
-extern void *D_001D52FC;
-extern s32 D_001D5680;
-extern s32 D_001D5684;
-extern s32 D_001D5688;
-extern s32 D_001D568C;
-extern s32 D_001D5690;
-extern s32 D_001D5694;
-extern s32 D_00227400[];
-extern s32 D_001D4D40;
+extern s32 level_select_code_buttons[2];
+extern void *pad_player;
+extern s32 front_end_combo_cooldown;
+extern s32 front_end_menu_screen;
+extern s32 front_end_idle_frames;
+extern s32 front_end_message_active;
+extern s32 front_end_message_step;
+extern s32 front_end_message_frames;
+extern s32 popup_queue[];
+extern s32 movie_play_flags;
 extern s32 D_00142BA4[];
-extern s32 D_001D9D04;
-extern f32 D_001D9D0C;
-extern u8 D_001D5570[8];
-extern void func_003A8630(void);
-extern void func_003A1330(void);
-extern void func_003A9050(void);
-extern void func_00397EA8(void);
-extern void func_00387268(void);
-extern void func_003A9108(void);
-extern void func_003A9A40(void);
-extern void func_0039A6E0(void);
-extern s32 func_003A2598(s32, s32, s32);
-extern void func_00392260(s32, long, long);
-extern void func_003922B8(void);
-extern void func_00392350(s32);
-extern void func_00387F68(void);
-extern s32 func_12C908(s32);
-extern void func_00392290(void);
-extern s32 func_003A2750(s32);
-extern void func_003A0760(u8 *, u32);
-extern void func_003A11F0(s32 a, s32 idx);
-extern void func_00398E50(void);
-extern void func_003A0D48(void);
-extern void func_003A91D0(void);
-extern void func_003A9150(void);
-extern void func_003923D0(void);
-extern void func_00392748(s32);
-extern void func_003A3B70(void);
-extern void func_00381D88(void);
-extern s32 func_13D3C8(void);
-extern void func_13D3C0(s32);
-extern s32 func_00392B20();
-extern s32 func_00392C78();
-extern void func_0038E150(s32);
-extern void func_003B3050(void);
-extern void func_003B3088();
-extern void func_003A9830_0037D200(u8 *, s32, s32, s32);
-extern void func_0038AE20(s32, s32, s32, s32);
-extern void func_003BB0B0(void);
-extern s32 func_003E8528(s32 arg0, s32 *arg1);
-extern s32 func_003E6FE8();
-extern s32 func_003E84B0(s32 a);
-extern void *func_003B4FD0();
-extern void func_003E6FE0(void *);
-extern s32 func_003E8440(s32 arg0);
-extern void func_003A9440(s32, unsigned long);
-extern void func_00389240(s32);
-extern void func_003B30E8(void);
-extern void func_003B3158(s32);
-extern void func_003B3120(void);
-extern s32 func_00381FF0(s32);
-extern void func_0038E7E8_0037D200(f32, f32, f32, unsigned long, s32, s32, f32, s32, s32, unsigned long, f32, f32);
-extern void func_00389370(void);
-extern void func_003A8B10(void);
-extern void func_003A1F30();
-extern void func_003B3910(void);
-extern void func_0039C410(void);
-extern void func_0039ADE0(void);
-extern void func_003A92F0(s32);
-extern void func_00388138(void);
+extern s32 level_requested;
+extern f32 frame_time_fraction;
+extern u8 level_visited_flags[8];
+extern void reset_buffer_upload(void);
+extern void disc_callback_install(void);
+extern void packet_buffers_set_size(void);
+extern void init_memory_slots(void);
+extern void screen_params_init(void);
+extern void packet_buffers_reset(void);
+extern void install_packet_dma_handlers(void);
+extern void gadget_buffers_init(void);
+extern s32 disc_read_start(s32, s32, s32);
+extern void gfx_set_fill_color(s32, long, long);
+extern void gfx_put_draw_env(void);
+extern void queue_clear_packet(s32);
+extern void queue_frame_setup(void);
+extern s32 sce_gs_sync_v(s32);
+extern void display_env_apply(void);
+extern s32 disc_read_update(s32);
+extern void wad_decompress(u8 *, u32);
+extern void load_level_sound_bank(s32 a, s32 idx);
+extern void hud_load(void);
+extern void screen_change_apply(void);
+extern void packet_buffer_kick(void);
+extern void packet_buffer_swap(void);
+extern void gfx_queue_second_draw_env(void);
+extern void gfx_queue_display_copy(s32);
+extern void update_all_pads(void);
+extern void front_end_message_update(void);
+extern s32 boot_screen_step_get(void);
+extern void boot_screen_step_set(s32);
+extern s32 popup_queue_push();
+extern s32 popup_queue_show_next();
+extern void font_select(s32);
+extern void gui_update_sources(void);
+extern void front_gui_update_context();
+extern void packet_upload_texture_0037D200(u8 *, s32, s32, s32);
+extern void fill_screen_rgba(s32, s32, s32, s32);
+extern void save_screen_request_close(void);
+extern s32 gui_screen_get(s32 arg0, s32 *arg1);
+extern s32 gui_screen_state();
+extern s32 gui_screen_close(s32 a);
+extern void *main_menu_screen();
+extern void gui_screen_reset_state(void *);
+extern s32 gui_screen_open(s32 arg0);
+extern void packet_set_gs_register(s32, unsigned long);
+extern void begin_dma_section(s32);
+extern void gui_run_deferred_calls(void);
+extern void front_gui_draw_context(s32);
+extern void gui_run_deferred_calls_2(void);
+extern s32 text_get(s32);
+extern void font_draw_string_0037D200(f32, f32, f32, unsigned long, s32, s32, f32, s32, s32, unsigned long, f32, f32);
+extern void dma_close_draw_section(void);
+extern void run_movie_session(void);
+extern void stream_update();
+extern void card_screen_update(void);
+extern void memcard_update(void);
+extern void save_card_run_state(void);
+extern void packet_wait_flags(s32);
+extern void set_display_registers(void);
 
 /* localdecomp:start func_00381C88 */
 /* Returns 0. */
@@ -669,36 +671,36 @@ s32 func_00381CA8(void) {
 /* localdecomp:end func_00381CA8 */
 
 /* localdecomp:start func_00381CB0 */
-extern u8 D_001427AB[];
-/* Returns the byte at D_001427AB: the worn armor skin, 0 for none. */
-u8 func_00381CB0(void) {
-    return D_001427AB[0];
+extern u8 skin_worn[];
+/* Returns the byte at `skin_worn`: the worn armor skin, 0 for none. */
+u8 skin_get(void) {
+    return skin_worn[0];
 }
 /* localdecomp:end func_00381CB0 */
 
-extern s32 func_003E6FA0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 /* localdecomp:start func_00381CC0 */
-extern s32 func_003E6FA0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 __asm__(".extern D_001D9898, 4");
 __asm__(".extern D_001D9880, 8");
-extern s32 D_001D9898;
-extern s32 D_001D9880[2];
-/* Returns the object at D_001D9880, initializing it with func_003E6FA0 (no callbacks) on the
+extern s32 gui_empty_screen_ready;
+extern s32 gui_empty_screen[2];
+/* Returns the object at `gui_empty_screen`, initializing it with `gui_screen_init` (no callbacks) on the
    first call. */
-s32 *func_00381CC0(void) {
-    if (D_001D9898 == 0) {
-        func_003E6FA0(D_001D9880, 0, 0, 0, 0, 0);
-        D_001D9898 = 1;
+s32 *gui_empty_screen_get(void) {
+    if (gui_empty_screen_ready == 0) {
+        gui_screen_init(gui_empty_screen, 0, 0, 0, 0, 0);
+        gui_empty_screen_ready = 1;
     }
-    return D_001D9880;
+    return gui_empty_screen;
 }
 /* localdecomp:end func_00381CC0 */
 
 /* localdecomp:start func_00381D08 */
-extern s32 * func_00381CC0();
-/* Makes sure the object at D_001D9880 is initialized. */
-void func_00381D08(void) {
-    func_00381CC0();
+extern s32 * gui_empty_screen_get();
+/* Makes sure the object at `gui_empty_screen` is initialized. */
+void gui_empty_screen_ensure(void) {
+    gui_empty_screen_get();
 }
 /* localdecomp:end func_00381D08 */
 
@@ -776,61 +778,61 @@ s32 func_00381D80(void) {
 
 typedef struct { u8 p0[0xAD]; u8 bAD; } S_143950_37DD30;
 typedef struct { u8 p0[0x15C]; s32 f15C; u8 p160[4]; s32 f164; s32 f168; } S_142430_37DD30;
-extern S_143950_37DD30 D_00143950_00381D88;
-extern S_142430_37DD30 D_00142430_00381D88;
-extern s32 D_001D568C;
-extern s32 D_001D5690;
-extern s32 D_001D5694;
-extern s32 D_00227400[];
-extern s32 D_001D4D40;
-extern void func_0038E150(s32);
-extern void func_13D3C0(s32);
-extern s32 func_00392B20();
-extern s32 func_00392C78();
-extern s32 func_00381FF0(s32);
-extern void func_003910C0(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
+extern S_143950_37DD30 game_settings_00381D88;
+extern S_142430_37DD30 memory_card_state_00381D88;
+extern s32 front_end_message_active;
+extern s32 front_end_message_step;
+extern s32 front_end_message_frames;
+extern s32 popup_queue[];
+extern s32 movie_play_flags;
+extern void font_select(s32);
+extern void boot_screen_step_set(s32);
+extern s32 popup_queue_push();
+extern s32 popup_queue_show_next();
+extern s32 text_get(s32);
+extern void font_set_window_forward(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 /* localdecomp:start func_00381D88 */
 __asm__(".extern D_001D568C, 4");
 __asm__(".extern D_001D5690, 4");
 __asm__(".extern D_001D5694, 4");
-extern void func_003820C8(void);
-extern void func_0038FA18(s32, long, s32, s32, unsigned long, s32, f32, f32);
-/* Updates one frame of a message screen, stepped by D_001D5690. In step 9 it draws text 0x1700,
-   fading in and out on a frame counter, and after 150 frames calls func_003820C8, which probably
+extern void front_end_exec_program(void);
+extern void text_box_draw(s32, long, s32, s32, unsigned long, s32, f32, f32);
+/* Updates one frame of a message screen, stepped by `front_end_message_step`. In step 9 it draws text 0x1700,
+   fading in and out on a frame counter, and after 150 frames calls `front_end_exec_program`, which probably
    starts another program; steps 7 and 8 queue a message and then leave the screen. */
-void func_00381D88(void) {
+void front_end_message_update(void) {
     s16 text_box[16];
     s32 color;
-    if (D_001D5694 < 0x4B) color = (D_001D5694 - 0xC) * 0xE0 / 0x19;
-    else color = (0x8A - D_001D5694) * 0xE0 / 0x19;
+    if (front_end_message_frames < 0x4B) color = (front_end_message_frames - 0xC) * 0xE0 / 0x19;
+    else color = (0x8A - front_end_message_frames) * 0xE0 / 0x19;
     if (color < 0) color = 0;
     if (color > 0xE0) color = 0xE0;
-    D_001D5694++;
+    front_end_message_frames++;
     color = (color | (((color << 16) | 0x80000000) | (color << 8)));
-    func_0038E150(1);
-    switch (D_001D5690) {
+    font_select(1);
+    switch (front_end_message_step) {
     case 7:
-        D_001D4D40 = 0;
-        if (D_00143950_00381D88.bAD != 0) func_00392B20(D_00227400, 0x1D);
-        else func_00392B20(D_00227400, 0x1F);
-        D_00227400[0] = 4;
-        func_00392C78(D_00227400);
-        D_001D5694 = 0;
-        D_001D5690 = 8;
+        movie_play_flags = 0;
+        if (game_settings_00381D88.bAD != 0) popup_queue_push(popup_queue, 0x1D);
+        else popup_queue_push(popup_queue, 0x1F);
+        popup_queue[0] = 4;
+        popup_queue_show_next(popup_queue);
+        front_end_message_frames = 0;
+        front_end_message_step = 8;
         break;
     case 8:
-        D_001D568C = 0;
-        func_13D3C0(10);
-        if (D_00142430_00381D88.f15C == 2 && D_00142430_00381D88.f164 < 0) {
-            D_00142430_00381D88.f168 = 0;
-            D_00142430_00381D88.f164 = 0x18;
+        front_end_message_active = 0;
+        boot_screen_step_set(10);
+        if (memory_card_state_00381D88.f15C == 2 && memory_card_state_00381D88.f164 < 0) {
+            memory_card_state_00381D88.f168 = 0;
+            memory_card_state_00381D88.f164 = 0x18;
         }
         break;
     case 9:
-        D_001D568C = 1;
-        func_003910C0(text_box, 0, 0x1E0, 0x20, 0x1E0, 0x100, 0xC8, 0x10, 3);
-        ((void (*)(s16 *, s32, s32, s32, unsigned long, f32, f32))func_0038FA18)(text_box, color, func_00381FF0(0x1700), -1, 0x80000000UL, 1.0f, 1.0f);
-        if (D_001D5694 >= 0x97) func_003820C8();
+        front_end_message_active = 1;
+        font_set_window_forward(text_box, 0, 0x1E0, 0x20, 0x1E0, 0x100, 0xC8, 0x10, 3);
+        ((void (*)(s16 *, s32, s32, s32, unsigned long, f32, f32))text_box_draw)(text_box, color, text_get(0x1700), -1, 0x80000000UL, 1.0f, 1.0f);
+        if (front_end_message_frames >= 0x97) front_end_exec_program();
         break;
     }
 }
@@ -838,20 +840,20 @@ void func_00381D88(void) {
 
 LINKER_REMNANT("asm/remnants", func_00381F78);
 
-extern void *D_001D99A0;
+extern void *text_table;
 typedef struct { u8 pad0[0x2C]; s32 f2C; } S_00318CC0_0037DF28;
-extern S_00318CC0_0037DF28 D_0031CC80[];
+extern S_00318CC0_0037DF28 text_table_header[];
 /* localdecomp:start func_00381F80 */
 __asm__(".extern D_001D99A0, 16");
-typedef struct { s32 unk00; s32 key; s32 unk08; s32 unk0C; } SelectorEntry_00381F80;
+typedef struct { s32 unk00; s32 key; s32 unk08; s32 unk0C; } TextEntry;
 
 /* Returns the index of the text table entry with the given id, or -1. */
-s32 func_00381F80(s32 key)
+s32 text_find(s32 key)
 {
     s32 index = -1;
     s32 i;
-    for (i = 0; i < D_0031CC80[0].f2C; i++) {
-        if (((SelectorEntry_00381F80 *)D_001D99A0)[i].key == key) {
+    for (i = 0; i < text_table_header[0].f2C; i++) {
+        if (((TextEntry *)text_table)[i].key == key) {
             index = i;
             break;
         }
@@ -860,36 +862,36 @@ s32 func_00381F80(s32 key)
 }
 /* localdecomp:end func_00381F80 */
 
-extern s32 func_00381F80(s32);
+extern s32 text_find(s32);
 /* localdecomp:start func_00381FF0 */
-extern u8 D_001D5788;
+extern u8 text_missing_string;
 __asm__(".extern D_001D5788, 1");
-/* Returns the string for a text id, or the error string at D_001D5788 if the table has no such
+/* Returns the string for a text id, or the error string at `text_missing_string` if the table has no such
    id. */
-s32 func_00381FF0(s32 key) {
-    s32 index = func_00381F80(key);
+s32 text_get(s32 key) {
+    s32 index = text_find(key);
     if (index >= 0) {
-        return ((SelectorEntry_00381F80 *)D_001D99A0)[index].unk00;
+        return ((TextEntry *)text_table)[index].unk00;
     }
-    return (s32)&D_001D5788;
+    return (s32)&text_missing_string;
 }
 /* localdecomp:end func_00381FF0 */
 
 /* localdecomp:start func_00382030 */
 __asm__(".extern D_001D99A0, 16");
 __asm__(".extern D_001D52FC, 16");
-extern void *D_001D52FC;
+extern void *pad_player;
 /* Returns the text id to use for a given id: the entry's alternate id (the halfword at +0xC)
-   when it has one and the byte at D_001D52FC+0x550 is set, otherwise the id itself. */
-s32 func_00382030(id)
+   when it has one and the byte at `pad_player`+0x550 is set, otherwise the id itself. */
+s32 text_id_resolve_alternate(id)
 s32 id;
 {
-    s32 index = func_00381F80(id);
-    register s32 alternate __asm__("$4") = *(s16 *)((u8 *)D_001D99A0 + (index * 0x10) + 0xC);
+    s32 index = text_find(id);
+    register s32 alternate __asm__("$4") = *(s16 *)((u8 *)text_table + (index * 0x10) + 0xC);
     register s32 chosen __asm__("$2") = id;
     if (alternate > 0) {
         register u8 use_alternate __asm__("$3");
-        chosen = (s32)D_001D52FC;
+        chosen = (s32)pad_player;
         use_alternate = *(volatile u8 *)(chosen + 0x550);
         chosen = alternate;
         __asm__ volatile("" : "+r"(chosen));
@@ -902,61 +904,61 @@ s32 id;
 /* localdecomp:end func_00382030 */
 
 /* localdecomp:start func_00382088 */
-extern s32 func_00382030();
-/* Looks up the string for the id that func_00382030 chooses; the id is passed through in a0. */
-void func_00382088(void) {
-    func_00381FF0(func_00382030());
+extern s32 text_id_resolve_alternate();
+/* Looks up the string for the id that `text_id_resolve_alternate` chooses; the id is passed through in a0. */
+void text_get_alternate(void) {
+    text_get(text_id_resolve_alternate());
 }
 /* localdecomp:end func_00382088 */
 
 /* localdecomp:start func_003820B0 */
-extern s32 D_001D5688;
-/* Resets the frame counter at D_001D5688, which the front end uses to time out while waiting. */
-void func_003820B0(void) { D_001D5688 = 0; }
+extern s32 front_end_idle_frames;
+/* Resets the frame counter at `front_end_idle_frames`, which the front end uses to time out while waiting. */
+void front_end_idle_reset(void) { front_end_idle_frames = 0; }
 /* localdecomp:end func_003820B0 */
 
-/* US draft of func_003820B8 (rac3-uya-decomp func_0037E060, commit 13cf5c5), names moved to PAL addresses
+/* US draft of `front_end_combo_cooldown_start` (rac3-uya-decomp func_0037E060, commit 13cf5c5), names moved to PAL addresses
    where known. Not carried: differs: did not build, or built to other bytes, in PAL. */
 
 
-extern s32 D_001D5680;
+extern s32 front_end_combo_cooldown;
 /* localdecomp:start func_003820B8 */
-extern s32 D_001D5680;
+extern s32 front_end_combo_cooldown;
 /* Sets an 8-frame cooldown before the front end reacts to its four-button combination again. */
-void func_003820B8(void) { D_001D5680 = 8; }
+void front_end_combo_cooldown_start(void) { front_end_combo_cooldown = 8; }
 /* localdecomp:end func_003820B8 */
 
 /* localdecomp:start func_003820C8 */
-extern void func_00397CC0();
-extern u8 D_001D5790[];
+extern void shutdown_and_exec();
+extern u8 front_end_exec_path[];
  
-/* Calls func_00397CC0 with the string or record at D_001D5790 (probably a program path) and two
+/* Calls `shutdown_and_exec` with the string or record at `front_end_exec_path` (probably a program path) and two
    zeros, which shuts subsystems down and hands over to it. */
-void func_003820C8(void) {
-    func_00397CC0(D_001D5790, 0, 0);
+void front_end_exec_program(void) {
+    shutdown_and_exec(front_end_exec_path, 0, 0);
 }
 /* localdecomp:end func_003820C8 */
 
 /* localdecomp:start func_003820F0 */
 #include "vu0.h"
-typedef struct { u8 p0[8]; s16 h8; u8 pA[2]; s16 hC; u8 pE[6]; s32 f14; } Img_003820F0;
+typedef struct { u8 p0[8]; s16 h8; u8 pA[2]; s16 hC; u8 pE[6]; s32 f14; } PifImage;
 typedef struct {
     u8 *f0; u8 *f4; u8 p8[0xC]; s32 f14; s32 f18; u8 p1C[0x10]; s32 f2C; u8 p30[0xC]; s32 f3C;
     u8 p40[0xC]; s32 f4C; s32 f50;
-} Tex_003820F0;
-extern void func_0038CB78(void *, s32, s32);
-extern void func_12C9A0(void *, s16, s16, s16, s32, s32, s16, s16);
-extern void func_11F0A0(s32);
-extern void func_12CCC8(void *, void *);
-extern s32 func_12A9F0(s32, s32);
+} PifUploadInfo;
+extern void fill_words(void *, s32, s32);
+extern void sceGsSetDefLoadImage(void *, s16, s16, s16, s32, s32, s16, s16);
+extern void flush_cache_syscall(s32);
+extern void sceGsExecLoadImage(void *, void *);
+extern s32 WaitGsPathsIdle(s32, s32);
 /* Uploads a paletted image (size at +8 and +0xC, palette format at +0x14, palette at +0x20,
    pixels after it) to GS memory at the given texture and palette addresses and writes the
    texture register values for it to tex_regs. */
-void func_003820F0(Img_003820F0 *img, unsigned long *tex_regs, s32 texture_addr, s32 palette_addr) {
-    Tex_003820F0 tex;
+void load_pif_as_psmt8h(PifImage *img, unsigned long *tex_regs, s32 texture_addr, s32 palette_addr) {
+    PifUploadInfo tex;
     u8 packet[0x60];
     s32 width, height, width_zeros, height_zeros, palette_block;
-    func_0038CB78(&tex, 0, sizeof(tex));
+    fill_words(&tex, 0, sizeof(tex));
     tex.f0 = (u8 *)img + 0x20;
     if (img->f14 == 0) tex.f14 = 0x400; else tex.f14 = 0x200;
     width = *(s32 *)((u8 *)img + 8);
@@ -968,17 +970,17 @@ void func_003820F0(Img_003820F0 *img, unsigned long *tex_regs, s32 texture_addr,
     tex.f4 = (u8 *)img + (tex.f14 + 0x20);
     tex.f18 = width * height;
     palette_block = palette_addr >> 8;
-    func_12C9A0(packet, palette_block, 1, img->f14, 0, 0, 0x10, 0x10);
-    func_11F0A0(0);
-    func_12CCC8(packet, tex.f0);
-    func_12A9F0(0, 0);
+    sceGsSetDefLoadImage(packet, palette_block, 1, img->f14, 0, 0, 0x10, 0x10);
+    flush_cache_syscall(0);
+    sceGsExecLoadImage(packet, tex.f0);
+    WaitGsPathsIdle(0, 0);
     tex.f3C = *(s32 *)((u8 *)img + 8) >> 6;
     if (tex.f3C <= 0) tex.f3C = 1;
     tex.f2C = texture_addr >> 8;
-    func_12C9A0(packet, tex.f2C, tex.f3C, 0x1B, 0, 0, img->h8, img->hC);
-    func_11F0A0(0);
-    func_12CCC8(packet, tex.f4);
-    func_12A9F0(0, 0);
+    sceGsSetDefLoadImage(packet, tex.f2C, tex.f3C, 0x1B, 0, 0, img->h8, img->hC);
+    flush_cache_syscall(0);
+    sceGsExecLoadImage(packet, tex.f4);
+    WaitGsPathsIdle(0, 0);
     tex_regs[0] = ((unsigned long)tex.f2C << 0) | ((unsigned long)tex.f3C << 14) | ((unsigned long)0x1B << 20)
         | ((unsigned long)tex.f4C << 26) | ((unsigned long)tex.f50 << 30) | ((unsigned long)1 << 34)
         | ((unsigned long)0 << 35) | ((unsigned long)palette_block << 37) | ((unsigned long)img->f14 << 51)
@@ -992,22 +994,22 @@ void func_003820F0(Img_003820F0 *img, unsigned long *tex_regs, s32 texture_addr,
 /* Reached with lui in retail, as the assembler expands an access to a global it does not know to be
    small: declared sized (gcc leaves the access to the assembler as one macro), then with a section
    attribute, which keeps gcc's .extern size hint out of the assembly. */
-extern unsigned long D_001D4D38_003822C8;
+extern unsigned long front_end_image_tex0;
 __asm__(".extern D_001D4D38_003822C8, 16");
 typedef struct { u8 p0[0x64C]; s32 f64C; s32 f650; s32 f654; } S_160C40_3826C8;
-extern S_160C40_3826C8 D_160C40_003826A8;
-extern u8 D_2D2100[];
+extern S_160C40_3826C8 disc_toc_003826A8;
+extern u8 front_end_image_buffer[];
 extern s32 D_1A1F0C[];
-extern s32 func_003A26F0(s32, s32, s32);
-extern void func_003820F0_003822C8(void *, unsigned long *, s32, s32);
-/* Reads an image from disc into D_2D2100, uploads it to GS memory and stores its texture
-   register value in D_001D4D38. */
-void func_003822C8(void) {
+extern s32 disc_read(s32, s32, s32);
+extern void load_pif_as_psmt8h_003822C8(void *, unsigned long *, s32, s32);
+/* Reads an image from disc into `front_end_image_buffer`, uploads it to GS memory and stores its texture
+   register value in `front_end_image_tex0`. */
+void front_end_image_load(void) {
     unsigned long tex_regs[4];
-    S_160C40_3826C8 *toc = &D_160C40_003826A8;
-    func_003A26F0((s32)D_2D2100, toc->f650 + toc->f64C, toc->f654);
-    func_003820F0_003822C8(D_2D2100, tex_regs, D_1A1F0C[0], 0x3FFC00);
-    D_001D4D38_003822C8 = tex_regs[0];
+    S_160C40_3826C8 *toc = &disc_toc_003826A8;
+    disc_read((s32)front_end_image_buffer, toc->f650 + toc->f64C, toc->f654);
+    load_pif_as_psmt8h_003822C8(front_end_image_buffer, tex_regs, D_1A1F0C[0], 0x3FFC00);
+    front_end_image_tex0 = tex_regs[0];
 }
 /* localdecomp:end func_003822C8 */
 
@@ -1016,7 +1018,7 @@ LINKER_REMNANT("asm/remnants", func_00382338);
 /* localdecomp:start func_00382348 */
 /* Returns a moby's damage record, the first word of its pvars, when its flags at +0x34 have bit
    0x20 set; returns 0 for no moby, no pvars or no such flag. */
-s32 func_00382348(u8 *moby) {
+s32 moby_damage_record(u8 *moby) {
     s32 *pvars;
     if (moby == 0 || (pvars = *(s32 **)(moby + 0x68)) == 0 || !(*(u16 *)(moby + 0x34) & 0x20)) {
         return 0;

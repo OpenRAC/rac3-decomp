@@ -1,14 +1,16 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0033C520 (src/levels/shared/L01_0033C520.c). */
 #include "common.h"
 
 /* localdecomp:start func_L01_0033BE30 */
 #include "vu0.h"
-typedef struct Obj_33C520 Obj_33C520;
-typedef struct Aux_33C520 Aux_33C520;
-struct Aux_33C520 {
+typedef struct CrateBreakMoby CrateBreakMoby;
+typedef struct CrateBreakVars CrateBreakVars;
+struct CrateBreakVars {
     u8 pad0[0xD0];
-    Obj_33C520 *wd0;
-    Obj_33C520 *wd4;
+    CrateBreakMoby *wd0;
+    CrateBreakMoby *wd4;
     u8 padd8[4];
     s32 wdc;
     u8 pade0[0x1A];
@@ -16,14 +18,14 @@ struct Aux_33C520 {
     u8 padfb[0x25];
     void *w120;
 };
-struct Obj_33C520 {
+struct CrateBreakMoby {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 b20;
     u8 pad21[0x13];
     u16 h34;
     u8 pad36[0x32];
-    Aux_33C520 *aux;
+    CrateBreakVars *aux;
     u8 pad6C[0x2C];
     s32 w98;
     u8 pad9C[0xE];
@@ -36,7 +38,7 @@ struct Obj_33C520 {
 typedef struct {
     u8 pad0[0x234];
     s32 w234;
-} Hero_33C520;
+} CrateBreakHero;
 typedef struct {
     u8 pad0[0x40];
     s16 h40;
@@ -53,29 +55,29 @@ typedef struct {
     f32 f40;
     u8 pad44[4];
     s32 w48;
-} Shake_33C520;
-extern Hero_33C520 D_001A4BE0;
+} CrateBreakCameraShake;
+extern CrateBreakHero hero_us;
 extern vu0_v4 D_L01_001E2A40_0033BE30;
-extern Shake_33C520 D_L01_001E2AC0_0033BE30;
-extern Cam_33C520 D_00142660;
-extern Obj_33C520 *D_001A71A0[];
-extern u16 D_001A8A6C[];
+extern CrateBreakCameraShake D_L01_001E2AC0_0033BE30;
+extern Cam_33C520 player_bolts_us;
+extern CrateBreakMoby *hero_moby[];
+extern u16 inferno_crate_help_count_us[];
 extern s32 D_L01_001DB02C_0033BE30;
 extern s32 D_L01_001DFBC0_0033BE30;
-extern s32 D_L01_001DFFC0;
-extern s32 D_L01_001E1914;
+extern s32 free_moby_count_us;
+extern s32 crate_break_sound_frame_us;
 extern s32 D_L01_001E1918;
-extern s32 D_L01_001DCFEC;
+extern s32 crate_debris_frame_us;
 __asm__(".extern D_L01_001DCFEC, 4");
-extern s32 D_L01_001DCFF0;
+extern s32 crate_debris_count_us;
 __asm__(".extern D_L01_001DCFF0, 4");
-extern void func_L01_0033BDC8(void *);
-extern void func_L01_004A72A8(s32, s32, Obj_33C520 *, s32);
-extern s32 func_0039FE80(s32, s32, Obj_33C520 *);
+extern void crate_skill_point_12_count(void *);
+extern void class_sound_play(s32, s32, CrateBreakMoby *, s32);
+extern s32 func_0039FE80(s32, s32, CrateBreakMoby *);
 extern s32 func_003BF5E0(void *);
-extern u8 *func_L01_00461E08(void *, s32, s32, f32, f32, f32, f32, f32);
-extern f32 func_L01_00445110(s32 *, s32, s32);
-extern void func_L01_004495F8(Obj_33C520 *, void *, void *, void *);
+extern u8 *particle_spawn_dust_us(void *, s32, s32, f32, f32, f32, f32, f32);
+extern f32 int_approach(s32 *, s32, s32);
+extern void moby_carry_delta(CrateBreakMoby *, void *, void *, void *);
 extern void func_L01_0044ED60(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern void func_00388830(void *, void *, f32);
 extern void *func_L01_0032FE90(void *pos, s32 notify, s32 w20, s32 w24, s32 w28, s32 w2C, s16 h32, s16 h30,
@@ -83,18 +85,18 @@ extern void *func_L01_0032FE90(void *pos, s32 notify, s32 w20, s32 w24, s32 w28,
                         s16 h18, s16 h1C, s16 h1A, s16 h1E, s16 h16, s16 h3C, s32 w64, s32 owner,
                         s32 u0, s32 u1, s32 u2, s32 u3, s32 u4, s32 u5,
                         s32 w58, s32 w5C, s32 w60, s16 h36);
-extern u8 *func_L01_00348FF0(s32, void *, void *, f32, s32);
-extern void func_L01_00422C60(s32);
-extern void func_L01_0044ECE0(s32, s32, s32);
-extern void func_L01_00417F60(s32, s32);
+extern u8 *big_blast_spawn(s32, void *, void *, f32, s32);
+extern void hero_mesh_swap(s32);
+extern void message_show(s32, s32, s32);
+extern void help_show(s32, s32);
 
-void func_L01_0033BE30(Obj_33C520 *m, s32 a1, Obj_33C520 *a2) {
+void func_L01_0033BE30(CrateBreakMoby *m, s32 a1, CrateBreakMoby *a2) {
     vu0_v4 pos;
     vu0_v4 dir;
     vu0_v4 spot;
     vu0_v4 aim;
-    Aux_33C520 *p;
-    Obj_33C520 *q;
+    CrateBreakVars *p;
+    CrateBreakMoby *q;
     vu0_v4 *pp;
     s32 d;
     s32 k;
@@ -102,20 +104,20 @@ void func_L01_0033BE30(Obj_33C520 *m, s32 a1, Obj_33C520 *a2) {
     s32 i;
 
     p = m->aux;
-    func_L01_0033BDC8(m);
-    if (abs_asm(D_L01_001DFBC0_0033BE30 - D_L01_001E1914) >= 2) {
+    crate_skill_point_12_count(m);
+    if (abs_asm(D_L01_001DFBC0_0033BE30 - crate_break_sound_frame_us) >= 2) {
         switch (m->haa) {
         case 0x1FA:
-            func_L01_004A72A8(0, 0, m, 0x1F4);
+            class_sound_play(0, 0, m, 0x1F4);
             break;
         case 0x1FF:
-            func_L01_004A72A8(1, 0, m, 0x1FF);
+            class_sound_play(1, 0, m, 0x1FF);
             break;
         default:
             func_0039FE80(0, 0, m);
             break;
         }
-        D_L01_001E1914 = D_L01_001DFBC0_0033BE30;
+        crate_break_sound_frame_us = D_L01_001DFBC0_0033BE30;
     }
     if (abs_asm(D_L01_001DFBC0_0033BE30 - D_L01_001E1918) >= 2) {
         D_L01_001E1918 = D_L01_001DFBC0_0033BE30;
@@ -132,44 +134,44 @@ void func_L01_0033BE30(Obj_33C520 *m, s32 a1, Obj_33C520 *a2) {
     q = m;
     pp = &pos;
     do {
-        Aux_33C520 *v = q->aux;
+        CrateBreakVars *v = q->aux;
         v->wdc |= 0x20;
         q = v->wd0;
     } while (q != 0);
     *(vu0_q *)&pos = *(vu0_q *)&m->pos;
     pos.z += 0.3f;
-    func_L01_00461E08(pp, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
+    particle_spawn_dust_us(pp, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
     for (i = 0; i < 5; i++) {
-        func_L01_00461E08(&pos, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
+        particle_spawn_dust_us(&pos, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
     }
     if (a2 != 0) {
         *(vu0_q *)&dir = *(vu0_q *)&a2->pos;
     } else {
-        vec_sub_ab(&dir, &m->pos, &D_001A71A0[0]->pos);
+        vec_sub_ab(&dir, &m->pos, &hero_moby[0]->pos);
     }
-    d = abs_asm(D_L01_001DFBC0_0033BE30 - D_L01_001DCFEC);
+    d = abs_asm(D_L01_001DFBC0_0033BE30 - crate_debris_frame_us);
     if (d >= 241) {
-        D_L01_001DCFEC = D_L01_001DFBC0_0033BE30;
-        D_L01_001DCFF0 = 0;
-    } else if (D_L01_001DFBC0_0033BE30 != D_L01_001DCFEC) {
-        func_L01_00445110(&D_L01_001DCFF0, 0, d >> 2);
-        D_L01_001DCFEC = D_L01_001DFBC0_0033BE30;
+        crate_debris_frame_us = D_L01_001DFBC0_0033BE30;
+        crate_debris_count_us = 0;
+    } else if (D_L01_001DFBC0_0033BE30 != crate_debris_frame_us) {
+        int_approach(&crate_debris_count_us, 0, d >> 2);
+        crate_debris_frame_us = D_L01_001DFBC0_0033BE30;
     }
-    if (D_L01_001DFFC0 >= 0xFB && D_L01_001DCFF0 < 5) {
+    if (free_moby_count_us >= 0xFB && crate_debris_count_us < 5) {
         k = 4;
-    } else if (D_L01_001DFFC0 >= 0xC9 && D_L01_001DCFF0 < 10) {
+    } else if (free_moby_count_us >= 0xC9 && crate_debris_count_us < 10) {
         k = 3;
-    } else if (D_L01_001DFFC0 >= 0x97 && D_L01_001DCFF0 < 15) {
+    } else if (free_moby_count_us >= 0x97 && crate_debris_count_us < 15) {
         k = 2;
     } else {
         k = 0;
-        if (D_L01_001DFFC0 >= 0x65) {
-            k = D_L01_001DCFF0 < 20;
+        if (free_moby_count_us >= 0x65) {
+            k = crate_debris_count_us < 20;
         }
     }
     if (k != 0) {
         n = 0;
-        D_L01_001DCFF0 = D_L01_001DCFF0 + k;
+        crate_debris_count_us = crate_debris_count_us + k;
         switch (m->haa) {
         case 0x1F4:
         case 0x1FF:
@@ -197,7 +199,7 @@ void func_L01_0033BE30(Obj_33C520 *m, s32 a1, Obj_33C520 *a2) {
         if (n != 0) {
             qzero(&spot);
             if (p->w120 != 0 && D_L01_001DB02C_0033BE30 == 0) {
-                func_L01_004495F8(m, p->w120, &m->pos, &spot);
+                moby_carry_delta(m, p->w120, &m->pos, &spot);
             }
             func_L01_0044ED60(m, n, &spot, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
         }
@@ -218,21 +220,21 @@ void func_L01_0033BE30(Obj_33C520 *m, s32 a1, Obj_33C520 *a2) {
     }
     vec_sub_ba(&aim, &D_L01_001E2A40_0033BE30, &spot);
     func_00388830(&aim, &aim, 1.0f);
-    if (D_001A4BE0.w234 == 0) {
-        D_00142660.w78 = D_00142660.h40;
-        D_00142660.h40 = 4;
+    if (hero_us.w234 == 0) {
+        player_bolts_us.w78 = player_bolts_us.h40;
+        player_bolts_us.h40 = 4;
     }
-    func_L01_00348FF0((s32)m, &m->pos, &aim, 5.0f, 1);
+    big_blast_spawn((s32)m, &m->pos, &aim, 5.0f, 1);
     D_L01_001E2AC0_0033BE30.f40 = 0.2f;
     D_L01_001E2AC0_0033BE30.w48 = 90;
     D_L01_001E2AC0_0033BE30.w28 = 60;
-    D_001A4BE0.w234 = 1200;
+    hero_us.w234 = 1200;
     D_L01_001E2AC0_0033BE30.f20 = 0.3f;
     D_L01_001E2AC0_0033BE30.w2C = 0;
-    func_L01_00422C60(1);
-    func_L01_0044ECE0(0x121A, -1, 0);
-    if (D_001A8A6C[0] == 0) {
-        func_L01_00417F60(0x1405, 0x107);
+    hero_mesh_swap(1);
+    message_show(0x121A, -1, 0);
+    if (inferno_crate_help_count_us[0] == 0) {
+        help_show(0x1405, 0x107);
     }
 }
 /* localdecomp:end func_L01_0033BE30 */

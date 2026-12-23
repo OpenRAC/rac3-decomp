@@ -1,34 +1,35 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* NTSC-U version of func_003C03A8 (frontbin): 0.02 -> 0.0166667 */
 
 typedef int Q_3BAE98 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3BAE98;
-extern f32 D_U_001D8E90;
-extern f32 D_U_001D8FF8;
-extern s32 D_U_001D8FC4;
-extern s32 D_U_001D8EB0;
-extern s32 D_U_001D8FCC;
-extern s32 D_U_001D8FC8;
-extern f32 D_U_001D8FD0;
-extern f32 D_U_001D8FD4;
-extern f32 D_U_001D8FD8;
-extern f32 D_U_001D8FDC;
-extern f32 D_U_001D8FE8;
-extern f32 D_U_001D8FEC;
-extern f32 D_U_001D8FF0;
-extern f32 D_U_001D8FF4;
-extern s32 D_U_001D8FE0;
-extern s32 D_U_001D8FE4;
-extern s32 D_U_001D8FC0;
-extern f32 D_U_001DA3B4;
-extern s32 D_U_001D9D80;
-extern void func_U_003A3EF0(s32, unsigned long);
-extern void func_U_00388018(void);
-extern void func_U_003888F0();
-extern s32 func_U_003894A0(s32, s32, f32);
-extern void func_U_003886E8(f32 *, void *, f32);
-extern void func_U_003D41E0(void *, s32, s32, s32, s32, f32);
+extern f32 ship_flame_full_strength_us;
+extern f32 ship_flame_min_strength_us;
+extern s32 ship_flame_scroll_period_us;
+extern s32 ship_flame_offsets_us;
+extern s32 ship_flame_layer_count_us;
+extern s32 ship_flame_cycle_frames_us;
+extern f32 ship_flame_inner_length_start_us;
+extern f32 ship_flame_inner_length_end_us;
+extern f32 ship_flame_inner_width_start_us;
+extern f32 ship_flame_inner_width_end_us;
+extern f32 ship_flame_outer_length_start_us;
+extern f32 ship_flame_outer_length_end_us;
+extern f32 ship_flame_outer_width_start_us;
+extern f32 ship_flame_outer_width_end_us;
+extern s32 ship_flame_color_start_us;
+extern s32 ship_flame_color_end_us;
+extern s32 ship_flame_texture_us;
+extern f32 ship_flame_strength_us;
+extern s32 level_frame_counter_us;
+extern void packet_set_gs_register(s32, unsigned long);
+extern void fx_strip_vu1_setup(void);
+extern void vec4_transform();
+extern s32 colour_lerp(s32, s32, f32);
+extern void vec_scale(f32 *, void *, f32);
+extern void fx_ring_fan(void *, s32, s32, s32, s32, f32);
 /* localdecomp:start func_U_003BAE98 */
 /* Based on the existing PAL source and the NTSC decomp draft for its boot counterpart. */
 
@@ -50,9 +51,9 @@ __asm__(".extern D_U_001D8FF4, 4");
 __asm__(".extern D_U_001D8FE0, 4");
 __asm__(".extern D_U_001D8FE4, 4");
 __asm__(".extern D_U_001D8FC0, 4");
-extern s32 D_U_001DA3B8;
-extern void func_U_003BD9A0();
-void func_U_003BAE98(void *p) {
+extern s32 ship_screen_frame_count_us;
+extern void moby_joint_matrix();
+void draw_ship_engine_flames_us(void *p) {
     V4_3BAE98 m0[3];
     V4_3BAE98 m30;
     V4_3BAE98 m40[3];
@@ -61,23 +62,23 @@ void func_U_003BAE98(void *p) {
     f32 k, ph, t, s, w;
     s32 i, j, n, col, al, lo;
     u8 ob;
-    k = D_U_001DA3B4 / (D_U_001D8E90 * 0.0166666675f);
-    if (D_U_001D8FF8 < k) {
-        func_U_003BD9A0(p, 0, m80);
+    k = ship_flame_strength_us / (ship_flame_full_strength_us * 0.0166666675f);
+    if (ship_flame_min_strength_us < k) {
+        moby_joint_matrix(p, 0, m80);
         k = 1.0f;
-        ph = (f32)(D_U_001D9D80 % D_U_001D8FC4) / (f32)D_U_001D8FC4;
-        func_U_003A3EF0(8, 0);
-        func_U_003A3EF0(0x14, 0xFF9000000260UL);
-        func_U_003A3EF0(0x47, 0x533F1);
-        func_U_00388018();
+        ph = (f32)(level_frame_counter_us % ship_flame_scroll_period_us) / (f32)ship_flame_scroll_period_us;
+        packet_set_gs_register(8, 0);
+        packet_set_gs_register(0x14, 0xFF9000000260UL);
+        packet_set_gs_register(0x47, 0x533F1);
+        fx_strip_vu1_setup();
         for (i = 0; i < 4; i++) {
             m0[0] = m80[1];
             m0[1] = m80[2];
             m0[2] = m80[0];
-            func_U_003888F0(&m30, (V4_3BAE98 *)&D_U_001D8EB0 + i, m80);
-            for (j = 0; j < D_U_001D8FCC; j++) {
-                n = D_U_001D8FC8;
-                t = (f32)((D_U_001DA3B8 + n / D_U_001D8FCC * j) % n) / (f32)n;
+            vec4_transform(&m30, (V4_3BAE98 *)&ship_flame_offsets_us + i, m80);
+            for (j = 0; j < ship_flame_layer_count_us; j++) {
+                n = ship_flame_cycle_frames_us;
+                t = (f32)((ship_screen_frame_count_us + n / ship_flame_layer_count_us * j) % n) / (f32)n;
                 ob = i & 1;
                 if (ob) {
                     t += 0.5f;
@@ -85,24 +86,24 @@ void func_U_003BAE98(void *p) {
                 }
                 t = t * t;
                 if (i < 2) {
-                    w = (D_U_001D8FD4 - D_U_001D8FD0) * t * k + D_U_001D8FD0;
-                    s = (D_U_001D8FDC - D_U_001D8FD8) * t + D_U_001D8FD8;
+                    w = (ship_flame_inner_length_end_us - ship_flame_inner_length_start_us) * t * k + ship_flame_inner_length_start_us;
+                    s = (ship_flame_inner_width_end_us - ship_flame_inner_width_start_us) * t + ship_flame_inner_width_start_us;
                 } else {
-                    w = (D_U_001D8FEC - D_U_001D8FE8) * t * k + D_U_001D8FE8;
-                    s = (D_U_001D8FF4 - D_U_001D8FF0) * t + D_U_001D8FF0;
+                    w = (ship_flame_outer_length_end_us - ship_flame_outer_length_start_us) * t * k + ship_flame_outer_length_start_us;
+                    s = (ship_flame_outer_width_end_us - ship_flame_outer_width_start_us) * t + ship_flame_outer_width_start_us;
                 }
-                col = func_U_003894A0(D_U_001D8FE0, D_U_001D8FE4, t);
+                col = colour_lerp(ship_flame_color_start_us, ship_flame_color_end_us, t);
                 lo = col & 0xFFFFFF;
                 al = (s32)((f32)((u32)(col & 0xFF000000) >> 24) * k);
                 col = lo | (al << 24);
-                func_U_003886E8((f32 *)&m40[0], &m0[0], s);
-                func_U_003886E8((f32 *)&m40[1], &m0[1], s);
-                func_U_003886E8((f32 *)&m40[2], &m0[2], w);
+                vec_scale((f32 *)&m40[0], &m0[0], s);
+                vec_scale((f32 *)&m40[1], &m0[1], s);
+                vec_scale((f32 *)&m40[2], &m0[2], w);
                 vec_sub_ab(&m70, &m30, &m40[2]);
-                func_U_003D41E0(m40, D_U_001D8FC0, col, 4, 1, ph + t + (f32)(i & 1) * 0.5f);
+                fx_ring_fan(m40, ship_flame_texture_us, col, 4, 1, ph + t + (f32)(i & 1) * 0.5f);
             }
         }
-        func_U_003A3EF0(0x47, 0x5360B);
+        packet_set_gs_register(0x47, 0x5360B);
     }
 }
 /* localdecomp:end func_U_003BAE98 */

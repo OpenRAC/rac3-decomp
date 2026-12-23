@@ -1,32 +1,34 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00577148 */
-extern s32 D_L39_00242A00[];
-extern u8 *D_L39_0024CE20[];
-extern void func_L01_00461818(void);
-extern void func_L39_005C3E30(s32);
-extern void func_L39_005FBF18(void);
-extern void func_L39_00578048(void);
+extern s32 split_screen_alternate_mp[];
+extern u8 *mp_player_objects[];
+extern void pads_update_all(void);
+extern void pad_reprocess_report_mp(s32);
+extern void mp_gameplay_update(void);
+extern void pad_rumble_update_mp(void);
 
 /* Small update run while split-screen drawing waits: reads the controllers of all connected
    players (or runs a single shared update when a flag is set), then advances two more
    subsystems, including rumble. */
-void func_L39_00577148(void)
+void pads_rumble_update_mp(void)
 {
     s32 i;
     u8 *player_data;
 
-    if (D_L39_00242A00[0] != 0) {
-        func_L01_00461818();
+    if (split_screen_alternate_mp[0] != 0) {
+        pads_update_all();
     } else {
         for (i = 0; i < 8; i++) {
-            player_data = D_L39_0024CE20[i];
+            player_data = mp_player_objects[i];
             if (player_data != 0 && *(s32 *)(player_data + 9524) != 0) {
-                func_L39_005C3E30(*(s32 *)(player_data + 9524));
+                pad_reprocess_report_mp(*(s32 *)(player_data + 9524));
             }
         }
     }
-    func_L39_005FBF18();
-    func_L39_00578048();
+    mp_gameplay_update();
+    pad_rumble_update_mp();
 }
 /* localdecomp:end func_L39_00577148 */

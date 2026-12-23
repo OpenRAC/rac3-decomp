@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef struct {
@@ -6,28 +7,28 @@ typedef struct {
     s32 a;
     s32 pad2;
     s32 b;
-} S_004E5540;
+} HeroStateAndType;
 typedef struct {
     u8 pad0[9836];
     f32 arr[32];
     s32 f26EC;
     s32 f26F0;
-} G_4E5630;
+} HeroYawHistory;
 typedef struct S_4E56A8vec {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
 } S_4E56A8vec __attribute__((aligned(16)));
-typedef struct S_4E56A8c {
+typedef struct TargetClassInfo {
     u8 pad0[0x46];
     u8 x46;
-} S_4E56A8c;
+} TargetClassInfo;
 typedef struct S_4E56A8m {
     u8 pad0[0x10];
     S_4E56A8vec x10;
     u8 pad20[4];
-    S_4E56A8c *x24;
+    TargetClassInfo *x24;
 } S_4E56A8m;
 typedef struct S_4E56A8g {
     u8 pad0[0x80];
@@ -58,7 +59,7 @@ typedef struct {
     u8 pad18[0x24 - 0x18];
     s32 w24;
     s32 w28;
-} S_4E8698e;
+} HeroItemSlotMobys;
 typedef struct {
     u8 pad0[9664];
     s32 unk25C0;
@@ -71,8 +72,8 @@ typedef struct {
     u8 unk25ED;
     u8 pad25EE;
     u8 unk25EF;
-} S_001A4BE0;
-typedef struct M004E9888 {
+} HeroHandFlags;
+typedef struct HeroAnimatedMoby {
     u8 pad0[16];
     s128 pos;
     u8 pad20[52 - 32];
@@ -87,27 +88,27 @@ typedef struct M004E9888 {
     s32 w92;
     u8 pad60[156 - 96];
     s32 w156;
-} M004E9888;
+} HeroAnimatedMoby;
 typedef struct {
     u8 pad0[128];
     s128 q128;
     u8 pad90[3060 - 144];
-    M004E9888 *m3060;
-    M004E9888 *m3064;
-    M004E9888 *m3068;
+    HeroAnimatedMoby *m3060;
+    HeroAnimatedMoby *m3064;
+    HeroAnimatedMoby *m3068;
     u8 padC00[3076 - 3072];
     f32 f3076;
     u8 padC08[6672 - 3080];
     s32 w6672;
     u8 pad1A14[6688 - 6676];
-    M004E9888 *m6688;
-    M004E9888 *m6692;
+    HeroAnimatedMoby *m6688;
+    HeroAnimatedMoby *m6692;
     u8 pad1A28[6736 - 6696];
-    M004E9888 *m6736;
+    HeroAnimatedMoby *m6736;
     u8 pad1A54[6744 - 6740];
-    M004E9888 *m6744;
+    HeroAnimatedMoby *m6744;
     u8 pad1A5C[9664 - 6748];
-    M004E9888 *m9664;
+    HeroAnimatedMoby *m9664;
     s32 w9668;
     u8 pad25C8[9700 - 9672];
     u8 b9700;
@@ -115,7 +116,7 @@ typedef struct {
     s32 w10320;
     s32 w10324;
     s16 h10328;
-} P004E9888;
+} HeroAttachedMobys;
 typedef struct { u8 pad[0xAA]; s16 t; } S4EA;
 typedef struct {
     /* 0x0000 */ u8 pad0[64];
@@ -147,7 +148,7 @@ typedef struct {
     /* 0x283C */ f32 f10300;
     /* 0x2840 */ f32 f10304;
 } func_004EA708_P;
-typedef struct { u8 pad[432]; s32 a; s32 b; } S_004EAA60;
+typedef struct { u8 pad[432]; s32 a; s32 b; } HeroSpeeds;
 typedef int u128_t __attribute__((mode(TI)));
 typedef union {
     u128_t q;
@@ -165,12 +166,12 @@ typedef struct {
     u8 f25E9;
     u8 pad25EA[10];
     u8 f25F4;
-} G_004EAFF8;
+} HeroTurnState;
 
 typedef union {
     s128 q;
     f32 f[4];
-} Vec_004E5300;
+} HeroRailPoint;
 typedef struct {
     u8 pad0[516];
     s16 f516;
@@ -185,7 +186,7 @@ typedef struct {
     s32 f1708;
     u8 pad1712[7964];
     s32 f9676;
-} Game_004E5300;
+} HeroRailSearchState;
 
 typedef struct {
     u8 pad0[0xE78];
@@ -201,9 +202,9 @@ typedef struct {
     u8 pad4;
     u8 active;
     u8 mode;
-} S_004EA638;
+} HeroFireResumeState;
 
-typedef struct Cap_004EE068 {
+typedef struct HeroBodyShape {
     /* 0x000 */ u8 pad0[0x80];
     /* 0x080 */ S_4E56A8vec v80;
     /* 0x090 */ u8 pad90[0x1B8 - 0x90];
@@ -240,22 +241,22 @@ typedef struct Cap_004EE068 {
     /* 0x25D8 */ u8 pad25D8[0x25E0 - 0x25D8];
     /* 0x25E0 */ s32 f25E0;
     /* 0x25E4 */ u8 vehicle_mode;
-} Cap_004EE068;
+} HeroBodyShape;
 
 typedef struct {
     u8 pad0[0xC18];
     f32 plane;
     f32 depth;
-} Interval_004EE7F8;
+} HeroAnimFrameStep;
 
-typedef struct MovementView_004EEEC0 {
+typedef struct HeroWalkTurnState {
     u8 pad0[0x3EF];
     u8 alternate;
     u8 pad1[0x25E9 - 0x3F0];
     u8 special;
     u8 pad2[0x2838 - 0x25EA];
     f32 speed;
-} MovementView_004EEEC0;
+} HeroWalkTurnState;
 
 typedef struct {
     u8 pad0[0x1FC];
@@ -274,7 +275,7 @@ typedef struct {
     void *obj27FC;
     u8 pad2800[0x287C - 0x2800];
     s16 h287C;
-} G_004E9D40;
+} HeroExtraLayerState;
 
 typedef struct {
     u8 pad0[0x18];
@@ -286,11 +287,11 @@ typedef struct {
     s32 flags;
     u8 pad34[0xF0 - 0x34];
     /* size 0xF0 */
-} Def_004EA7D8;
+} HeroWeaponRow;
 typedef struct {
     u8 first[0x600];
     u8 second[0x600];
-} Buf_004EA7D8;
+} HeroLayerPoseBuffers;
 
 typedef struct {
     u8 pad0[0xE78];
@@ -316,98 +317,98 @@ typedef struct {
     s32 item;
     u8 pad2838[0x2874 - 0x2838];
     s16 suppressed;
-} Anim_004EA7D8;
+} HeroFireAnimState;
 typedef struct {
     u8 pad0[8];
     f32 weight;
     u8 pad0C[0x38 - 0xC];
     u8 *first;
     u8 *second;
-} Slot_004EA7D8;
+} HeroFireLayer;
 
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 extern f32 func_00388800(S_4E56A8vec *a, S_4E56A8vec *b);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 func_003BEBF8(f32 *, f32, f32);
-typedef struct { u8 *m; s32 keep; f32 target; f32 out; } E_4E9C08;
-extern u8 D_001A4BE0[];
+typedef struct { u8 *m; s32 keep; f32 target; f32 out; } HeroAnimLayerEntry;
+extern u8 hero_us[];
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 /* localdecomp:start func_L01_004EA298 */
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern void func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 
 /* Sets the hero collision capsule's target top, bottom and radius from the vehicle mode and move
  * state, then eases the current values toward them (or snaps to them when a0 is nonzero). */
-void func_L01_004EA298(s32 a0) {
-    switch ((*(Cap_004EE068 *)&D_001A4BE0).vehicle_mode) {
+void hero_body_size_update(s32 a0) {
+    switch ((*(HeroBodyShape *)&hero_us).vehicle_mode) {
     case 0:
-        (*(Cap_004EE068 *)&D_001A4BE0).top_target = 0.8f;
-        (*(Cap_004EE068 *)&D_001A4BE0).bottom_target = 0.7f;
-        (*(Cap_004EE068 *)&D_001A4BE0).radius_target = 0.45f;
+        (*(HeroBodyShape *)&hero_us).top_target = 0.8f;
+        (*(HeroBodyShape *)&hero_us).bottom_target = 0.7f;
+        (*(HeroBodyShape *)&hero_us).radius_target = 0.45f;
         break;
     case 1:
-        (*(Cap_004EE068 *)&D_001A4BE0).top_target = 0.55f;
-        (*(Cap_004EE068 *)&D_001A4BE0).bottom_target = 0.45f;
-        (*(Cap_004EE068 *)&D_001A4BE0).radius_target = 0.25f;
+        (*(HeroBodyShape *)&hero_us).top_target = 0.55f;
+        (*(HeroBodyShape *)&hero_us).bottom_target = 0.45f;
+        (*(HeroBodyShape *)&hero_us).radius_target = 0.25f;
         break;
     case 3:
-        (*(Cap_004EE068 *)&D_001A4BE0).top_target = 0.8f;
-        (*(Cap_004EE068 *)&D_001A4BE0).bottom_target = 0.6f;
-        (*(Cap_004EE068 *)&D_001A4BE0).radius_target = 0.45f;
+        (*(HeroBodyShape *)&hero_us).top_target = 0.8f;
+        (*(HeroBodyShape *)&hero_us).bottom_target = 0.6f;
+        (*(HeroBodyShape *)&hero_us).radius_target = 0.45f;
         break;
     }
-    if ((*(Cap_004EE068 *)&D_001A4BE0).control_mode == 4) {
-        if ((*(Cap_004EE068 *)&D_001A4BE0).f47C < (*(Cap_004EE068 *)&D_001A4BE0).f1B8 &&
-            !(*(Cap_004EE068 *)&D_001A4BE0).f46E)
-            (*(Cap_004EE068 *)&D_001A4BE0).bottom_target = (*(Cap_004EE068 *)&D_001A4BE0).f488;
-    } else if ((*(Cap_004EE068 *)&D_001A4BE0).move_state == 6) {
-        (*(Cap_004EE068 *)&D_001A4BE0).bottom_target = 0.5f;
-    } else if ((*(Cap_004EE068 *)&D_001A4BE0).move_state == 4) {
-        (*(Cap_004EE068 *)&D_001A4BE0).top_target = 0.3500000238418579f;
-    } else if ((u32)((*(Cap_004EE068 *)&D_001A4BE0).control_mode - 17) < 2) {
-        (*(Cap_004EE068 *)&D_001A4BE0).top_target = 0.0f;
-        (*(Cap_004EE068 *)&D_001A4BE0).bottom_target = 0.0f;
-    } else if ((*(Cap_004EE068 *)&D_001A4BE0).f1474 && (*(Cap_004EE068 *)&D_001A4BE0).f360) {
-        (*(Cap_004EE068 *)&D_001A4BE0).top_target = 0.8f;
-        (*(Cap_004EE068 *)&D_001A4BE0).bottom_target = 0.9f;
-    } else if ((*(Cap_004EE068 *)&D_001A4BE0).move_state == 129) {
-        (*(Cap_004EE068 *)&D_001A4BE0).radius_target = 0.8f;
-    } else if ((*(Cap_004EE068 *)&D_001A4BE0).move_state == 80) {
-        (*(Cap_004EE068 *)&D_001A4BE0).radius_target = 0.5f;
+    if ((*(HeroBodyShape *)&hero_us).control_mode == 4) {
+        if ((*(HeroBodyShape *)&hero_us).f47C < (*(HeroBodyShape *)&hero_us).f1B8 &&
+            !(*(HeroBodyShape *)&hero_us).f46E)
+            (*(HeroBodyShape *)&hero_us).bottom_target = (*(HeroBodyShape *)&hero_us).f488;
+    } else if ((*(HeroBodyShape *)&hero_us).move_state == 6) {
+        (*(HeroBodyShape *)&hero_us).bottom_target = 0.5f;
+    } else if ((*(HeroBodyShape *)&hero_us).move_state == 4) {
+        (*(HeroBodyShape *)&hero_us).top_target = 0.3500000238418579f;
+    } else if ((u32)((*(HeroBodyShape *)&hero_us).control_mode - 17) < 2) {
+        (*(HeroBodyShape *)&hero_us).top_target = 0.0f;
+        (*(HeroBodyShape *)&hero_us).bottom_target = 0.0f;
+    } else if ((*(HeroBodyShape *)&hero_us).f1474 && (*(HeroBodyShape *)&hero_us).f360) {
+        (*(HeroBodyShape *)&hero_us).top_target = 0.8f;
+        (*(HeroBodyShape *)&hero_us).bottom_target = 0.9f;
+    } else if ((*(HeroBodyShape *)&hero_us).move_state == 129) {
+        (*(HeroBodyShape *)&hero_us).radius_target = 0.8f;
+    } else if ((*(HeroBodyShape *)&hero_us).move_state == 80) {
+        (*(HeroBodyShape *)&hero_us).radius_target = 0.5f;
     }
     if (a0 != 0) {
-        (*(Cap_004EE068 *)&D_001A4BE0).top = (*(Cap_004EE068 *)&D_001A4BE0).top_target;
-        (*(Cap_004EE068 *)&D_001A4BE0).bottom = (*(Cap_004EE068 *)&D_001A4BE0).bottom_target;
-        (*(Cap_004EE068 *)&D_001A4BE0).radius = (*(Cap_004EE068 *)&D_001A4BE0).radius_target;
+        (*(HeroBodyShape *)&hero_us).top = (*(HeroBodyShape *)&hero_us).top_target;
+        (*(HeroBodyShape *)&hero_us).bottom = (*(HeroBodyShape *)&hero_us).bottom_target;
+        (*(HeroBodyShape *)&hero_us).radius = (*(HeroBodyShape *)&hero_us).radius_target;
     }
-    if (!(*(Cap_004EE068 *)&D_001A4BE0).wall_hit ||
-        (*(Cap_004EE068 *)&D_001A4BE0).prev_control_mode == 18 ||
-        (*(Cap_004EE068 *)&D_001A4BE0).f25E0 == 18 ||
-        ((*(Cap_004EE068 *)&D_001A4BE0).vehicle_mode == 0 && (*(Cap_004EE068 *)&D_001A4BE0).bottom < 0.53f) ||
-        (*(Cap_004EE068 *)&D_001A4BE0).control_mode == 17 ||
-        (*(Cap_004EE068 *)&D_001A4BE0).f1476 ||
-        func_00388800(&(*(Cap_004EE068 *)&D_001A4BE0).v260, &(*(Cap_004EE068 *)&D_001A4BE0).v80) >
-            (*(Cap_004EE068 *)&D_001A4BE0).radius * 0.5f) {
-        func_003BEBF8(&(*(Cap_004EE068 *)&D_001A4BE0).top, (*(Cap_004EE068 *)&D_001A4BE0).top_target, 0.02f);
-        func_003BEBF8(&(*(Cap_004EE068 *)&D_001A4BE0).bottom, (*(Cap_004EE068 *)&D_001A4BE0).bottom_target, 0.02f);
-        func_L01_00445168(&(*(Cap_004EE068 *)&D_001A4BE0).radius, &(*(Cap_004EE068 *)&D_001A4BE0).radius_vel,
-                          (*(Cap_004EE068 *)&D_001A4BE0).radius_target, 0.02f, 0.3f, 0.0666666701f);
+    if (!(*(HeroBodyShape *)&hero_us).wall_hit ||
+        (*(HeroBodyShape *)&hero_us).prev_control_mode == 18 ||
+        (*(HeroBodyShape *)&hero_us).f25E0 == 18 ||
+        ((*(HeroBodyShape *)&hero_us).vehicle_mode == 0 && (*(HeroBodyShape *)&hero_us).bottom < 0.53f) ||
+        (*(HeroBodyShape *)&hero_us).control_mode == 17 ||
+        (*(HeroBodyShape *)&hero_us).f1476 ||
+        func_00388800(&(*(HeroBodyShape *)&hero_us).v260, &(*(HeroBodyShape *)&hero_us).v80) >
+            (*(HeroBodyShape *)&hero_us).radius * 0.5f) {
+        func_003BEBF8(&(*(HeroBodyShape *)&hero_us).top, (*(HeroBodyShape *)&hero_us).top_target, 0.02f);
+        func_003BEBF8(&(*(HeroBodyShape *)&hero_us).bottom, (*(HeroBodyShape *)&hero_us).bottom_target, 0.02f);
+        game_spring(&(*(HeroBodyShape *)&hero_us).radius, &(*(HeroBodyShape *)&hero_us).radius_vel,
+                          (*(HeroBodyShape *)&hero_us).radius_target, 0.02f, 0.3f, 0.0666666701f);
     }
 }
 /* localdecomp:end func_L01_004EA298 */

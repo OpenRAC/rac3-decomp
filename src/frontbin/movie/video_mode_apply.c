@@ -1,18 +1,20 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/movie/video_mode_apply.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern s32 func_003E13F0();
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
+extern s32 overlay_state_get();
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/remnants", func_003E1340);
 
-/* func_003E1370: from the US C of func_003DBE20 (rac3-uya-decomp, commit 13cf5c5), matched here with
+/* `video_mode_apply`: from the US C of func_003DBE20 (rac3-uya-decomp, commit 13cf5c5), matched here with
    this file's flags. */
 
 
@@ -20,35 +22,35 @@ LINKER_REMNANT("asm/remnants", func_003E1340);
 /* Reached with lui in retail, as the assembler expands an access to a global it does not know to be
    small: declared sized (gcc leaves the access to the assembler as one macro), then with a section
    attribute, which keeps gcc's .extern size hint out of the assembly. */
-extern s32 D_001D5520_003E1370;
+extern s32 display_wide_buffer_enabled_003E1370;
 __asm__(".extern D_001D5520_003E1370, 16");
-extern void func_003A92F0(s32);
-extern void func_00391328(void);
-extern s32 D_001D5520[];
-extern void func_00391678(s32, s32, s32, s32, s32, s32);
-extern void func_003D9338(void);
-/* Sets up the display again for the current video mode: 640 pixels wide when D_001D5520 is set
+extern void packet_wait_flags(s32);
+extern void front_video_reset_gs_mode(void);
+extern s32 display_wide_buffer_enabled[];
+extern void gfx_init_buffers(s32, s32, s32, s32, s32, s32);
+extern void screen_effects_init(void);
+/* Sets up the display again for the current video mode: 640 pixels wide when `display_wide_buffer_enabled` is set
    (probably progressive scan), 512 otherwise. */
-void func_003E1370(void) {   /* same as func_003B6438 plus the call below */
-    func_003A92F0(1);
-    func_00391328();
-    if (D_001D5520_003E1370 != 0) {
-        func_00391678(0x200, 0x1A0, 0x280, 0x1C0, 0, 0);
+void video_mode_apply(void) {   /* same as `options_apply_display_mode` plus the call below */
+    packet_wait_flags(1);
+    front_video_reset_gs_mode();
+    if (display_wide_buffer_enabled_003E1370 != 0) {
+        gfx_init_buffers(0x200, 0x1A0, 0x280, 0x1C0, 0, 0);
     } else {
-        func_00391678(0x200, 0x1A0, 0x200, 0x1C0, 0, 0);
+        gfx_init_buffers(0x200, 0x1A0, 0x200, 0x1C0, 0, 0);
     }
-    func_003D9338();
+    screen_effects_init();
 }
 /* localdecomp:end func_003E1370 */
 
 LINKER_REMNANT("asm/remnants", func_003E13E8);
 
 /* localdecomp:start func_003E13F0 */
-extern s32 D_00306D40[];
+extern s32 front_overlay_dialog_state[];
  
-/* Returns the current overlay state (the word at D_00306D00+0x40). */
-s32 func_003E13F0(void) {
-    return D_00306D40[0];
+/* Returns the current overlay state (the word at `overlay_state`+0x40). */
+s32 overlay_state_get(void) {
+    return front_overlay_dialog_state[0];
 }
 /* localdecomp:end func_003E13F0 */
 
@@ -61,7 +63,7 @@ typedef struct {
     s16 f10;
     u16 f12;
     s16 f14, f16, f18, f1A;
-} T_3DBEC8;
+} OverlayBoxLayout;
 typedef struct {
     u8 pad0[0x40];
     s32 f40;
@@ -74,49 +76,49 @@ typedef struct {
     s16 f7C, f7E;
     s32 f80;
     u8 pad84[0x98 - 0x84];
-} S_3DBEC8;
-extern S_3DBEC8 D_00306D00_003E1418;
-extern T_3DBEC8 D_001D94D0;
-extern T_3DBEC8 D_001D9510;
-extern char D_001D94F0[];
-extern char D_001D94F8[];
-extern char D_001D9500[];
-extern char D_001D9530[];
-extern s32 D_001D9BC8;
-extern u16 D_001D4BC4;
-extern s32 D_001D5B90;
-extern s32 D_001D4CE8;
-extern u8 D_001D9FA0;
-extern u8 D_001D5BDC;
+} OverlayDialog;
+extern OverlayDialog overlay_state;
+extern OverlayBoxLayout popup_wait_box_layout;
+extern OverlayBoxLayout popup_confirm_box_layout;
+extern char front_popup_blank_prompt[];
+extern char front_popup_empty_text[];
+extern char popup_two_line_format[];
+extern char popup_countdown_format[];
+extern s32 frame_counter;
+extern u16 front_screen_height;
+extern s32 game_mode_pending;
+extern s32 overlay_message_id;
+extern u8 save_card_is_load;
+extern u8 front_end_active;
 extern u8 D_001D5BDD;
-extern f32 D_001DA074;
-extern s32 D_001DA070;
-extern char *D_001D949C;
-extern char *D_001D94A0;
-extern char *D_001D94A4;
+extern f32 gui_aspect_scale_x;
+extern s32 gui_widescreen_enabled;
+extern char *popup_confirm_label;
+extern char *popup_cancel_label;
+extern char *popup_body_text;
 extern u8 D_001D94A8;
-extern s32 D_001D94BC;
-extern s32 D_001D94C0;
-extern u8 D_003357E0[];
-extern void func_0038AE20(s32, s32, s32, s32);
-extern void func_00389240(s32);
-extern void func_003A9440(s32, unsigned long);
-extern void func_00382088(s32);
+extern s32 confirm_text_color_start;
+extern s32 confirm_text_color_end;
+extern u8 gui_default_font[];
+extern void fill_screen_rgba(s32, s32, s32, s32);
+extern void begin_dma_section(s32);
+extern void packet_set_gs_register(s32, unsigned long);
+extern void text_get_alternate(s32);
 extern s32 func_11BB58(void *, void *, s32);
-extern s32 func_11B868(void *);
-extern void func_003AF408(T_3DBEC8 *, u32, void *, s32, s32, s32, s32, void *, void *, s32);
-extern s32 func_00396968(s32, s32);
-extern void func_00396C60(s32, s32, s32, s32, s32, s32);
-extern unsigned long func_00396A38(s32);
-extern void func_00397638(f32, f32, f32, f32, f32, s32, s32, unsigned long);
+extern s32 libc_strlen(void *);
+extern void gui_draw_framed_message(OverlayBoxLayout *, u32, void *, s32, s32, s32, s32, void *, void *, s32);
+extern s32 hud_get_texture(s32, s32);
+extern void hud_draw_sprite(s32, s32, s32, s32, s32, s32);
+extern unsigned long hud_texture_tex0(s32);
+extern void draw_rotated_quad(f32, f32, f32, f32, f32, s32, s32, unsigned long);
 extern s32 func_0011A264(void *, s32, s32);
-extern void func_0038E150(s32);
-extern void func_003820B0(void);
-extern s32 func_11B2E8();
-extern void func_0038C3B0(s32, s32, s32, s32, s32, s32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern s32 func_00390DB8(s32, s32, s32, void *, s32);
-extern long func_00389598(s32);
-extern void func_003910E0(T_3DBEC8 *, s32, void *, s32, long, void *);
-extern void func_003910C0(T_3DBEC8 *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_00389370(void);
+extern void font_select(s32);
+extern void front_end_idle_reset(void);
+extern s32 libc_sprintf();
+extern void draw_rounded_box(s32, s32, s32, s32, s32, s32);
+extern s32 colour_lerp(s32, s32, f32);
+extern s32 font_draw_centered(s32, s32, s32, void *, s32);
+extern long fx_tex0(s32);
+extern void text_box_draw_shadowed(OverlayBoxLayout *, s32, void *, s32, long, void *);
+extern void font_set_window_forward(OverlayBoxLayout *, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void dma_close_draw_section(void);

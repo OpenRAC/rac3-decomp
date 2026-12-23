@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006732D0 (src/levels/shared/L39_00672828.c) */
 #include "vu0.h"
 #include "vu0.h"
-extern s32 D_001A5F78[];
+extern s32 net_time_us[];
 extern void func_00388550(void *, void *, s32);
 
 /* localdecomp:start func_L39_00670988 */
@@ -53,14 +54,14 @@ typedef struct Ctx_006732D0 {
     G_006732D0 *p368;
 } Ctx_006732D0;
 
-extern s32 D_001A5F78[];
+extern s32 net_time_us[];
 extern void func_00388550(void *, void *, s32);
-extern void func_L39_0061E688(void *, s32, s32);
+extern void hero_ammo_use_mp(void *, s32, s32);
 
 /* Finds the entry with the given id (byte +2, optionally needing flag bits 0xC) in the context's
  * linked list, checks its timestamp and a position test, unlinks it, marks it free (0xFF) and
  * decrements the list count; returns 0 when none qualifies. */
-s32 func_L39_00670988(void *p, s32 a1, s32 a2, s32 a3) {
+s32 gadget_event_take(void *p, s32 a1, s32 a2, s32 a3) {
     Ctx_006732D0 *a0 = p;
     u8 id = a1;
     Ent_006732D0 *e;
@@ -75,7 +76,7 @@ s32 func_L39_00670988(void *p, s32 a1, s32 a2, s32 a3) {
         e = *(Ent_006732D0 **)((u8 *)e + 0x20);
         if (e == 0) return 0;
     }
-    if (e == 0 || D_001A5F78[0] < e->w4) return 0;
+    if (e == 0 || net_time_us[0] < e->w4) return 0;
     if (a0->p368->b1A14 == 0) {
         t = e->h0;
         if (t == 6 || t == 12) {
@@ -97,7 +98,7 @@ s32 func_L39_00670988(void *p, s32 a1, s32 a2, s32 a3) {
     e->b2 = 0xFF;
     if (a0->p368->b1A14 == 0) {
         if (e->b3 == 8) {
-            func_L39_0061E688(a0->p368, e->h0, 1);
+            hero_ammo_use_mp(a0->p368, e->h0, 1);
         }
     }
     if (a0->p368->slots[id].w28 != e->h0) return 0;

@@ -1,33 +1,37 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/gameplay/charset_setup.h"
 
 /* localdecomp:start func_L39_00595020 */
 /*
  * charset_setup: Prepares the game's text code page tables before a conversion. The table
- * D_L39_004AD9C0 starts with a pair of marker bytes: if the first is 0xFF the second is set to
- * 0xFE and the table is treated as big-endian (D_001D714D = 0), otherwise if the second is 0xFF
- * the first is set to 0xFE and it is little-endian (D_001D714D = 1). D_001D714C is set to 1
- * (table loaded), D_001D7150 points at the entries after the marker and D_001D7148 gets the
- * entry count from func_0038E1C8.
+ * `mp_keyboard_code_table` starts with a pair of marker bytes: if the first is 0xFF the second is set to
+ * 0xFE and the table is treated as big-endian (`charset_table_byte_swapped` = 0), otherwise if the second is 0xFF
+ * the first is set to 0xFE and it is little-endian (`charset_table_byte_swapped` = 1). `charset_table_loaded` is set to 1
+ * (table loaded), `charset_table_entries` points at the entries after the marker and `charset_table_entry_count` gets the
+ * entry count from `font_glyph_count`.
  */
-extern u8 D_L39_004AD9C0[];
-extern u8 D_001D714C_sda;
-extern u8 D_001D714D_sda;
-extern u8 *D_001D7150_sda;
-extern s32 D_001D7148_sda;
-extern s32 func_0038E1C8(void);
+extern u8 mp_keyboard_code_table[];
+extern u8 charset_table_loaded;
+extern u8 charset_table_byte_swapped;
+extern u8 *charset_table_entries;
+extern s32 charset_table_entry_count;
+extern s32 font_glyph_count(void);
 
-void func_L39_00595020(void) {
-    if (D_L39_004AD9C0[0] == 0xFF) {
-        D_L39_004AD9C0[1] = 0xFE;
-        D_001D714C_sda = 1;
-        D_001D714D_sda = 0;
-    } else if (D_L39_004AD9C0[1] == 0xFF) {
-        D_L39_004AD9C0[0] = 0xFE;
-        D_001D714C_sda = 1;
-        D_001D714D_sda = 1;
+void charset_setup(void) {
+    if (mp_keyboard_code_table[0] == 0xFF) {
+        mp_keyboard_code_table[1] = 0xFE;
+        charset_table_loaded = 1;
+        charset_table_byte_swapped = 0;
+    } else if (mp_keyboard_code_table[1] == 0xFF) {
+        mp_keyboard_code_table[0] = 0xFE;
+        charset_table_loaded = 1;
+        charset_table_byte_swapped = 1;
     }
-    D_001D7150_sda = &D_L39_004AD9C0[2];
-    D_001D7148_sda = func_0038E1C8();
+    charset_table_entries = &mp_keyboard_code_table[2];
+    charset_table_entry_count = font_glyph_count();
 }
 /* localdecomp:end func_L39_00595020 */
 
@@ -37,7 +41,7 @@ void func_L39_00595020(void) {
  * whose 16-bit big-endian code is at src (two bytes) into dst. The longer 4, 5 and 6 byte forms
  * are included, though a 16-bit code only ever needs up to 3.
  */
-void func_L39_00595098(u8 *src, u8 *dst) {
+void ucs2_to_utf8_char(u8 *src, u8 *dst) {
     u32 c = ((src[0] << 8) | src[1]) & 0xFFFF;
 
     if (c < 0x80) {

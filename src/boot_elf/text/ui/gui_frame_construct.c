@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void *func_003EEB18();
+extern void *frame_widget_construct();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003EEB18 */
-extern void func_003EDD40(void);
-extern unsigned char D_001D9738[];
+extern void gui_element_init(void);
+extern unsigned char gui_frame_vtable[];
 
 /* Constructs a frame element (a rectangle outline): a base element, half the parent's size, with
    bars 0.01 thick in color 0x80F00000 and no update callback. Returns it. */
-void *func_003EEB18(unsigned char *element) {
+void *frame_widget_construct(unsigned char *element) {
     /* FAKEMATCH: register pins; plain C leaves the vtable in $v0 and the result move after its store (every plain wording tried gave 4-6 differences) */
     register float half __asm__("$f0");
     register float small __asm__("$f1");
@@ -18,9 +19,9 @@ void *func_003EEB18(unsigned char *element) {
     register void *result __asm__("$2");
     register int color __asm__("$3");
 
-    func_003EDD40();
+    gui_element_init();
     half = 0.5f;
-    vtable = D_001D9738;
+    vtable = gui_frame_vtable;
     small = 0.01f;
     color = 0x80F00000;
     result = element;

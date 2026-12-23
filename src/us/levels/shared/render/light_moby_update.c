@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
@@ -45,26 +47,26 @@ typedef struct {
     E00300890 *b;
     u8 p6C[0x50];
     u8 bBC;
-} O00300890;
+} LightMoby;
 typedef struct {
     f32 f0, f4, f8, fC;
     u8 p10[0xC];
     f32 f1C;
-} T00300890;
+} PointLight;
 
-extern u8 *D_L01_001E009C;
-extern T00300890 D_L01_001F1BC0[];
+extern u8 *moby_array_base_veldin_us;
+extern PointLight light_slots_us[];
 extern s32 func_00388398(s32 *);
 extern s32 func_003883C8(void *);
-extern s32 func_L01_0040BAF0(void *);
+extern s32 fast_subtract_rotations_cf(void *);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_003894E8(Vec4 *, f32);
 extern void func_003886E8(void *, void *, f32);
 extern void func_003888C8(void *, void *, void *);
-extern void func_L01_00421FE0(s32);
-extern s32 func_L01_00421F08(void *, f32, f32, f32, f32, f32);
+extern void light_remove(s32);
+extern s32 light_add_floats(void *, f32, f32, f32, f32, f32);
 
-void func_L01_00300820(O00300890 *self) {
+void light_moby_update_us(LightMoby *self) {
     E00300890 *b;
     s32 fl;
     s32 fl2 = 0;
@@ -99,7 +101,7 @@ void func_L01_00300820(O00300890 *self) {
         b->f60 = b->f34;
         b->w50 = -1;
         if (b->w64 != -1) {
-            b->p20 = D_L01_001E009C + (b->w64 << 8);
+            b->p20 = moby_array_base_veldin_us + (b->w64 << 8);
         }
         if (b->f40 < 0.0f) {
             b->f40 = -b->f40;
@@ -115,7 +117,7 @@ void func_L01_00300820(O00300890 *self) {
     }
     if (b->u.s.w48 != -1 && func_00388398(&b->u.s.w48)) {
         if (b->w50 != -1) {
-            func_L01_00421FE0(b->w50);
+            light_remove(b->w50);
             b->w50 = -1;
         }
         func_003BD360((u8 *)self);
@@ -200,7 +202,7 @@ void func_L01_00300820(O00300890 *self) {
                 }
             }
         } else {
-            if (b->b6B != 0 && func_L01_0040BAF0(&b->b7F)) {
+            if (b->b6B != 0 && fast_subtract_rotations_cf(&b->b7F)) {
                 b->u.s.w4C ^= 2;
             }
         }
@@ -245,7 +247,7 @@ void func_L01_00300820(O00300890 *self) {
                 }
             }
         } else {
-            if (b->b68 != 0 && func_L01_0040BAF0(&b->b7C)) {
+            if (b->b68 != 0 && fast_subtract_rotations_cf(&b->b7C)) {
                 b->u.s.w4C ^= 0x20;
             }
         }
@@ -290,7 +292,7 @@ void func_L01_00300820(O00300890 *self) {
                 }
             }
         } else {
-            if (b->b69 != 0 && func_L01_0040BAF0(&b->b7D)) {
+            if (b->b69 != 0 && fast_subtract_rotations_cf(&b->b7D)) {
                 b->u.s.w4C ^= 0x200;
             }
         }
@@ -335,7 +337,7 @@ void func_L01_00300820(O00300890 *self) {
                 }
             }
         } else {
-            if (b->b6A != 0 && func_L01_0040BAF0(&b->b7E)) {
+            if (b->b6A != 0 && fast_subtract_rotations_cf(&b->b7E)) {
                 b->u.s.w4C ^= 0x2000;
             }
         }
@@ -344,9 +346,9 @@ void func_L01_00300820(O00300890 *self) {
     }
 
     if (b->w50 == -1) {
-        b->w50 = func_L01_00421F08((u8 *)self + 0x10, b->f60 * 0.8f, (f32)b->b24 / 100.0f, b->f54, b->f58, b->f5C);
+        b->w50 = light_add_floats((u8 *)self + 0x10, b->f60 * 0.8f, (f32)b->b24 / 100.0f, b->f54, b->f58, b->f5C);
     } else {
-        T00300890 *t = &D_L01_001F1BC0[b->w50];
+        PointLight *t = &light_slots_us[b->w50];
         *(s128 *)((u8 *)t + 0x10) = *(s128 *)((u8 *)self + 0x10);
         t->f1C = b->f60 * 0.8f;
         t->f0 = b->f54;
@@ -355,7 +357,7 @@ void func_L01_00300820(O00300890 *self) {
         t->fC = (f32)b->b24 / 100.0f;
     }
     } else if (b->w50 != -1) {
-        func_L01_00421FE0(b->w50);
+        light_remove(b->w50);
         b->w50 = -1;
     }
 }

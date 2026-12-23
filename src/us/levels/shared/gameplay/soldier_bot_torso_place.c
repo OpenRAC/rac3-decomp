@@ -1,3 +1,5 @@
+#include "names/us/levels/level_05.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L05_00358FF8 (src/levels/shared/L05_00355DD8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -5,7 +7,7 @@
 /* localdecomp:start func_L05_00357F78 */
 typedef struct {
     vu0_v4 v00, v10, v20, v30, v40, v50, v60, v70;
-} C_00358FF8;
+} SoldierBotJointMatrices;
 
 typedef struct {
     u8 p0[0x10];
@@ -16,7 +18,7 @@ typedef struct {
     vu0_v4 vD0;
     vu0_v4 vE0;
     vu0_v4 vF0;
-} Q_00358FF8;
+} SoldierBotTorso;
 
 typedef struct {
     u8 p0;
@@ -27,18 +29,18 @@ typedef struct {
     f32 f2C;
     u8 p30[0xC];
     f32 f3C;
-} R_00358FF8;
+} SoldierBotJointLayer;
 
 typedef struct {
     u8 p0[0x220];
     vu0_v4 v220;
     u8 p230[0x1BC];
-    Q_00358FF8 *q;
+    SoldierBotTorso *q;
     u8 p3F0[0x18];
     s16 h408;
     s16 h40A;
     u8 p40C[4];
-    R_00358FF8 r;
+    SoldierBotJointLayer r;
 } P_00358FF8;
 
 typedef struct {
@@ -57,13 +59,13 @@ typedef struct {
     vu0_v4 vF0;
 } M_00358FF8;
 
-extern f32 D_L05_001DD64C;
-extern f32 D_L05_001DD650;
-extern f32 D_L05_001DD654;
-extern f32 D_L05_001DD658;
-extern f32 D_L05_001DD65C;
-extern f32 D_L05_001DD660;
-extern f32 D_L05_001DD664;
+extern f32 soldier_bot_aim_pivot_height_us;
+extern f32 soldier_bot_aim_pivot_height_anims_11_13_us;
+extern f32 soldier_bot_aim_pitch_limit_us;
+extern f32 soldier_bot_aim_min_forward_us;
+extern f32 soldier_bot_torso_aim_turn_step_us;
+extern f32 soldier_bot_torso_rest_turn_step_us;
+extern f32 soldier_bot_torso_up_follow_step_us;
 __asm__(".extern D_L05_001DD64C, 4");
 __asm__(".extern D_L05_001DD650, 4");
 __asm__(".extern D_L05_001DD654, 4");
@@ -77,27 +79,27 @@ extern void func_003C4F30(void *, s32, void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_00388E38(void *, void *);
 extern void func_00388F08(void *, void *, void *);
-extern f32 func_L01_0040BF90(void *);
-extern s32 func_L02_003E4518(f32, f32, f32);
+extern f32 lensq_cc2e8(void *);
+extern s32 float_within(f32, f32, f32);
 extern f32 func_00388730(void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
 extern s32 func_L05_00354B48(void *);
 extern s32 func_L05_00354AB0(void *);
-extern void func_L01_0040C920(void *, void *);
+extern void matrix_invert_rotation(void *, void *);
 extern void func_003888C8(void *, void *, void *);
 extern f32 func_00388A28(f32, f32);
-extern void func_L01_00437350(void *, s32, void *);
-extern f32 func_L01_004455F0(f32 *, f32, f32 *, f32, f32, f32, s32);
+extern void joint_layer_hook(void *, s32, void *);
+extern f32 angle_spring(f32 *, f32, f32 *, f32, f32, f32, s32);
 extern f32 func_00388978(f32);
 extern f32 func_00388960(f32);
 
-void func_L05_00357F78(M_00358FF8 *m) {
+void soldier_bot_torso_place_us(M_00358FF8 *m) {
     P_00358FF8 *p;
-    Q_00358FF8 *q;
-    R_00358FF8 *r;
+    SoldierBotTorso *q;
+    SoldierBotJointLayer *r;
     s16 *st;
-    C_00358FF8 c;
+    SoldierBotJointMatrices c;
     vu0_v4 v80, v90, vA0, vB0, vC0, vD0, vE0;
     s32 loc;
     f32 fa, fb;
@@ -131,9 +133,9 @@ void func_L05_00357F78(M_00358FF8 *m) {
         if (p->h408 != 1) {
             vA0 = q->vE0;
             vec_sub_ab(&vB0, &v80, &vA0);
-            lenA = func_L01_0040BF90(&vB0);
-            f20 = (D_L05_001DD664 * D_L05_001DD664);
-            if (func_L02_003E4518(0.0f, lenA, f20)) {
+            lenA = lensq_cc2e8(&vB0);
+            f20 = (soldier_bot_torso_up_follow_step_us * soldier_bot_torso_up_follow_step_us);
+            if (float_within(0.0f, lenA, f20)) {
                 p->h408 = 1;
             } else {
                 p->h408 = 0;
@@ -147,9 +149,9 @@ void func_L05_00357F78(M_00358FF8 *m) {
         if (p->h408 != 2) {
             vA0 = q->vE0;
             vec_sub_ab(&vB0, &v80, &vA0);
-            lenB = func_L01_0040BF90(&vB0);
-            f20 = (D_L05_001DD664 * D_L05_001DD664);
-            if (func_L02_003E4518(0.0f, lenB, f20)) {
+            lenB = lensq_cc2e8(&vB0);
+            f20 = (soldier_bot_torso_up_follow_step_us * soldier_bot_torso_up_follow_step_us);
+            if (float_within(0.0f, lenB, f20)) {
                 p->h408 = 2;
             } else {
                 p->h408 = 0;
@@ -160,7 +162,7 @@ void func_L05_00357F78(M_00358FF8 *m) {
         }
     }
     *(vu0_q *)&q->vE0 = *(vu0_q *)&v80;
-    f21 = (D_L05_001DD65C * D_L05_001DD65C);
+    f21 = (soldier_bot_torso_aim_turn_step_us * soldier_bot_torso_aim_turn_step_us);
     if (func_L05_00354B48(q)) {
         f21 = f21 * 4.0f;
     }
@@ -176,7 +178,7 @@ void func_L05_00357F78(M_00358FF8 *m) {
         vec_sub_ab(&vB0, &vB0, &vA0);
         f20 = func_00388730(&vB0, &v90);
         if (f20 < f23) {
-            dot = func_L01_0040BF90(&vB0);
+            dot = lensq_cc2e8(&vB0);
             func_003886E8(&vA0, &vB0, f20 / dot);
             vec_sub_ab(&v90, &v90, &vA0);
         }
@@ -193,8 +195,8 @@ void func_L05_00357F78(M_00358FF8 *m) {
             vec_sub_ba(&vC0, &vC0, &vA0);
             func_00388830(&vC0, &vC0, f22);
             vec_sub_ab(&vD0, &v90, &vC0);
-            f20 = func_L01_0040BF90(&vD0);
-            if (func_L02_003E4518(f23, f20, f21)) {
+            f20 = lensq_cc2e8(&vD0);
+            if (float_within(f23, f20, f21)) {
                 *st = 2;
             } else {
                 *st = 0;
@@ -221,9 +223,9 @@ void func_L05_00357F78(M_00358FF8 *m) {
             vec_sub_ba(&vB0, &vB0, &vA0);
             func_00388830(&vB0, &vB0, f22);
             vec_sub_ab(&vC0, &v90, &vB0);
-            len = func_L01_0040BF90(&vC0);
-            f20 = (D_L05_001DD660 * D_L05_001DD660);
-            if (func_L02_003E4518(0.0f, len, f20)) {
+            len = lensq_cc2e8(&vC0);
+            f20 = (soldier_bot_torso_rest_turn_step_us * soldier_bot_torso_rest_turn_step_us);
+            if (float_within(0.0f, len, f20)) {
                 *st = 1;
             } else {
                 *st = 0;
@@ -239,21 +241,21 @@ void func_L05_00357F78(M_00358FF8 *m) {
     r = &p->r;
     f21 = 0.0f;
     if (q->flags & 2) {
-        func_L01_0040C920(&vA0, pc);
-        f20 = D_L05_001DD64C;
+        matrix_invert_rotation(&vA0, pc);
+        f20 = soldier_bot_aim_pivot_height_us;
         if (func_L05_00354AB0(m)) {
-            f20 = D_L05_001DD650;
+            f20 = soldier_bot_aim_pivot_height_anims_11_13_us;
         }
         func_003886E8(&vD0, &m->vE0, f20);
         vec_add_ba(&vE0, &vD0, &m->pos);
         vec_sub_ba(&vD0, &p->v220, &vE0);
         func_00388830(&vD0, &vD0, 1.0f);
         func_003888C8(&vD0, &vD0, &vA0);
-        if (vD0.x < D_L05_001DD658) {
+        if (vD0.x < soldier_bot_aim_min_forward_us) {
             if (vD0.z < 0.0f) {
-                f21 = -D_L05_001DD654;
+                f21 = -soldier_bot_aim_pitch_limit_us;
             } else {
-                f21 = D_L05_001DD654;
+                f21 = soldier_bot_aim_pitch_limit_us;
             }
         } else {
             f21 = func_00388A28(vD0.x, vD0.z);
@@ -261,16 +263,16 @@ void func_L05_00357F78(M_00358FF8 *m) {
         f21 = f21 * 0.5f;
     }
     if (r->b1 == 0) {
-        func_L01_00437350(q, 5, r);
+        joint_layer_hook(q, 5, r);
     }
     fa = r->f2C;
     fb = r->f3C;
-    func_L01_004455F0(&fa, f21, &fb, 0.03f, 0.3f, 0.0f, 0);
+    angle_spring(&fa, f21, &fb, 0.03f, 0.3f, 0.0f, 0);
     r->f2C = fa;
     r->f3C = fb;
     loc = 5;
     func_003C4F30(q, 1, &loc, &c);
-    func_L01_0040C920(&vA0, &c);
+    matrix_invert_rotation(&vA0, &c);
     r->v10 = vB0;
     func_003886E8(&r->v10, &r->v10, func_00388978(fa));
     r->v10.w = func_00388960(fa);

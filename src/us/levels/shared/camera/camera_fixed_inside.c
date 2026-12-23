@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 typedef struct { u8 pad[28]; u8 *p; } E_3EAB98;
 typedef struct {
@@ -71,7 +73,7 @@ typedef struct {
     u8 b0, b1, b2, b3;
     s16 s4, s6, s8, s10, s12;
     u8 e, f;
-} Rec_003F2058;
+} RumbleStep;
 typedef struct {
     u8 pad[0x54C];
     u8 b54C;
@@ -79,28 +81,28 @@ typedef struct {
     u8 b557;
 } Ctx_003F2058;
 typedef struct {
-    Rec_003F2058 r[8];
-} Tab_003F2058;
+    RumbleStep r[8];
+} RumblePadSteps;
 
-extern Ent003EC730 D_L01_001E2AC0[];
+extern Ent003EC730 camera_transform_us[];
 extern char * D_L01_001DF884 __attribute__((section(".sdata")));
 extern char *D_L01_001DF884 __attribute__((section(".sdata")));
 extern char *D_L01_001DF884;
 extern char *D_L01_001DF884;
 extern s32 fe_func_00382380(void *, s32, s32);
-extern s32 func_L01_00448D50(void *, s32);
-extern s32 func_L01_00448E00(void *, s32);
+extern s32 point_in_cylinder(void *, s32);
+extern s32 point_in_sphere(void *, s32);
 extern char *D_L01_001DF884;
 /* localdecomp:start func_L01_003EBE48 */
-extern Ent003EC730 D_L01_001E2AC0[];
-extern char *D_L01_001E0180;
+extern Ent003EC730 camera_transform_us[];
+extern char *level_cuboids_l01_us;
 extern f32 func_00388800(void *, void *);
 
 /* camera_fixed_inside: returns 1 when the owner's position lies inside the camera trigger's cuboid,
  * cylinder or sphere volume (point_in_cuboid, point_in_cylinder, point_in_sphere) and its movement
  * and rotation are nearly still, else 0. */
-s32 func_L01_003EBE48(u8 *a) {
-    u8 *owner = (u8 *)&D_L01_001E2AC0[*(s32 *)(a + 0x94)];
+s32 camera_fixed_inside_us(u8 *a) {
+    u8 *owner = (u8 *)&camera_transform_us[*(s32 *)(a + 0x94)];
     u8 *st = owner + 0x150;
     u8 *own = *(u8 **)(owner + 0x50);
     u8 *sub = *(u8 **)(own + 0x70);
@@ -127,16 +129,16 @@ s32 func_L01_003EBE48(u8 *a) {
     }
     {
         if (*(s32 *)(p + 0xC) >= 0) {
-            if (*(s32 *)(st + 0x100) == 0x66 && func_00388800(st + 0x40,D_L01_001E0180 + *(s32 *)(p + 0xC) * 128 + 0x30) < 3.0f) return 1;
+            if (*(s32 *)(st + 0x100) == 0x66 && func_00388800(st + 0x40,level_cuboids_l01_us + *(s32 *)(p + 0xC) * 128 + 0x30) < 3.0f) return 1;
             if (func_0037E0F0(st + 0x40,*(s32 *)(p + 0xC), 0)) return 1;
         }
         if (*(s32 *)(p + 0x10) >= 0) {
-            if (*(s32 *)(st + 0x100) == 0x66 && func_00388800(st + 0x40,D_L01_001E0180 + *(s32 *)(p + 0x10) * 128 + 0x30) < 3.0f) return 1;
-            if (func_L01_00448D50(st + 0x40,*(s32 *)(p + 0x10))) return 1;
+            if (*(s32 *)(st + 0x100) == 0x66 && func_00388800(st + 0x40,level_cuboids_l01_us + *(s32 *)(p + 0x10) * 128 + 0x30) < 3.0f) return 1;
+            if (point_in_cylinder(st + 0x40,*(s32 *)(p + 0x10))) return 1;
         }
         if (*(s32 *)(p + 8) >= 0) {
-            if (*(s32 *)(st + 0x100) == 0x66 && func_00388800(st + 0x40,D_L01_001E0180 + *(s32 *)(p + 8) * 128 + 0x30) < 3.0f) return 1;
-            if (func_L01_00448E00(st + 0x40,*(s32 *)(p + 8))) return 1;
+            if (*(s32 *)(st + 0x100) == 0x66 && func_00388800(st + 0x40,level_cuboids_l01_us + *(s32 *)(p + 8) * 128 + 0x30) < 3.0f) return 1;
+            if (point_in_sphere(st + 0x40,*(s32 *)(p + 8))) return 1;
         }
         r = 0;
         *(s16 *)(p + 0x26) = 1;

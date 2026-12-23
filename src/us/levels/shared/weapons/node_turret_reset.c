@@ -1,28 +1,30 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0055D828 (src/levels/shared/L39_0055D7F8.c): 50 -> 60 */
 /* localdecomp:start func_L39_0055CDB0 */
-typedef struct E_0055D828 {
+typedef struct NodeTurretResetHead {
     u8 pad0[0x34];
     u16 h34;
     u8 pad36[0x98 - 0x36];
     s32 w98;
-} E_0055D828;
+} NodeTurretResetHead;
 
-typedef struct P_0055D828 {
+typedef struct NodeTurretClass {
     u8 pad0[0x10];
     s32 w10;
     u8 pad14[0x44 - 0x14];
     u16 h44;
-} P_0055D828;
+} NodeTurretClass;
 
-typedef struct R_0055D828 {
+typedef struct NodeTurretTargetSlot {
     s32 w0;
     s32 w4;
     s32 w8;
-} R_0055D828;
+} NodeTurretTargetSlot;
 
-typedef struct Q_0055D828 {
+typedef struct NodeTurretResetVars {
     u8 pad0[0x30];
     f32 f30;
     s16 h34;
@@ -36,39 +38,39 @@ typedef struct Q_0055D828 {
     u8 pad228[0x24C - 0x228];
     s32 w24C;
     u8 pad250[0x258 - 0x250];
-    E_0055D828 *p258;
-} Q_0055D828;
+    NodeTurretResetHead *p258;
+} NodeTurretResetVars;
 
-typedef struct S_0055D828 {
+typedef struct NodeTurretResetMoby {
     u8 pad0[0x24];
-    P_0055D828 *p24;
+    NodeTurretClass *p24;
     u8 pad28[0x34 - 0x28];
     u16 h34;
     u8 pad36[0x68 - 0x36];
-    Q_0055D828 *p68;
+    NodeTurretResetVars *p68;
     u8 pad6C[0x98 - 0x6C];
     s32 w98;
     u8 pad9C[0xA8 - 0x9C];
     u8 bA8;
-} S_0055D828;
+} NodeTurretResetMoby;
 
-extern s32 D_001A5F78[];
+extern s32 net_time_us[];
 __asm__(".extern D_L39_002412AC, 16");
-extern s32 D_L39_002412AC;
+extern s32 frame_count_mp_us;
 __asm__(".extern D_L39_0024C05C, 16");
-extern u8 *D_L39_0024C05C;
-extern void func_L39_005F08F8(void *, s32);
-extern s32 func_L39_0055CD90(u8 *);
-extern s32 func_L39_0055CDA0(u8 *);
+extern u8 *mp_moby_instances_us;
+extern void moby_sounds_stop_mp(void *, s32);
+extern s32 turret_link_is_base_light(u8 *);
+extern s32 turret_link_is_siege_node(u8 *);
 
 /* Initialises a moby's state: copies flag bits and a value from its class data, sets up its child
- * object (flags, call func_L39_005F08F8), resets its timers and a 0x3C-based timer, and starts a
+ * object (flags, call `moby_sounds_stop_mp`), resets its timers and a 0x3C-based timer, and starts a
  * pending slot if it has one. */
-void func_L39_0055CDB0(S_0055D828 *s) {
-    P_0055D828 *p = s->p24;
-    Q_0055D828 *q = s->p68;
+void node_turret_reset_us(NodeTurretResetMoby *s) {
+    NodeTurretClass *p = s->p24;
+    NodeTurretResetVars *q = s->p68;
     s32 t;
-    R_0055D828 *r = (R_0055D828 *)((u8 *)q + 0x200);
+    NodeTurretTargetSlot *r = (NodeTurretTargetSlot *)((u8 *)q + 0x200);
 
     s->h34 &= 0xFFBE;
     s->h34 |= p->h44 & 0x1000;
@@ -76,18 +78,18 @@ void func_L39_0055CDB0(S_0055D828 *s) {
     q->p258->h34 |= 0x41;
     q->p258->h34 &= 0xEFFF;
     q->p258->w98 = 0;
-    func_L39_005F08F8(q->p258, 1);
+    moby_sounds_stop_mp(q->p258, 1);
     s->bA8 = 0xFF;
     r->w4 = 0;
-    t = D_L39_002412AC + 0x3C;
-    r->w8 = D_001A5F78[0];
+    t = frame_count_mp_us + 0x3C;
+    r->w8 = net_time_us[0];
     q->w200 = 0xFFFFFFFF;
     q->w224 = t;
     q->w220 = 0;
     q->f30 = q->h34;
     if (q->w24C >= 0) {
-        if (func_L39_0055CD90(D_L39_0024C05C + (q->w24C << 8)) == 0) {
-            func_L39_0055CDA0(D_L39_0024C05C + (q->w24C << 8));
+        if (turret_link_is_base_light(mp_moby_instances_us + (q->w24C << 8)) == 0) {
+            turret_link_is_siege_node(mp_moby_instances_us + (q->w24C << 8));
         }
     }
 }

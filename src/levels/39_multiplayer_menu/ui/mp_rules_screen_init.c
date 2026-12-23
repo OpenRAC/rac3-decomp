@@ -1,22 +1,25 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L39_0068C4E0.c, which this file was cut from */
-void func_00120D28(s32, s32, s32);
+void mp_strncpy(s32, s32, s32);
 
 /* localdecomp:start func_L39_0068CDA8 */
 /*
- * mp_rules_screen_init: Constructor of the rules page (screen 1, vtable D_L39_0047C520). Runs
+ * mp_rules_screen_init: Constructor of the rules page (screen 1, vtable `mp_rules_screen_vtable`). Runs
  * the menu base constructor, sets the vtable and arena (after the 0x2C4-byte object) and builds
  * six text row items (kind 7, each 0.05 high) stacked from the frame's centre, plus the item
  * table, which becomes widgets through mp_menu_build_items. The rows are filled in when the
  * screen opens.
  */
-extern void func_L39_0068CD28(u8 *menu, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-extern void func_00120D28(s32, s32, s32);
-extern u8 D_L39_0047C520[];
-extern void *func_L39_00688388(void *);
-extern void func_L39_00689670(void *, void *);
-extern s32 D_00247BC0[];
+extern void mp_menu_item_init(u8 *menu, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+extern void mp_strncpy(s32, s32, s32);
+extern u8 mp_rules_screen_vtable[];
+extern void *mp_menu_init(void *);
+extern void mp_menu_build_items(void *, void *);
+extern s32 mp_rules_empty_text[];
 __asm__(".extern D_001DC480_sda, 4");
 extern f32 D_001DC480_sda;
 __asm__(".extern D_001DC484_sda, 4");
@@ -35,34 +38,34 @@ typedef struct {
     f32 y;
     f32 w;
     f32 h;
-} H_0068CDA8;
+} MpRulesItemHeader;
 typedef struct {
-    H_0068CDA8 h;
+    MpRulesItemHeader h;
     char text[0x50];
     u8 pad98[0x8];
-} T_0068CDA8;
+} MpRulesTextRowDesc;
 typedef struct {
-    H_0068CDA8 h;
+    MpRulesItemHeader h;
     s32 f48;
     s32 count;
     void *items[0x60];
-} M_0068CDA8;
+} MpRulesItemPage;
 
-/* Constructs a menu item of type 0 with its text and rectangle (func_L39_0068CD28) and returns
+/* Constructs a menu item of type 0 with its text and rectangle (`mp_menu_item_init`) and returns
    it. */
 static __inline__ void *item_0068CDA8(void *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
-    ((H_0068CDA8 *)item)->type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    ((MpRulesItemHeader *)item)->type = 0;
+    mp_menu_item_init((u8 *)item, text, x, y, width, height);
     return item;
 }
 
 /* Constructs a text row item (type 7) and copies the string into it, at most 0x4F characters (an
    empty string when the pointer is 0); returns the item. */
-static __inline__ T_0068CDA8 *text_0068CDA8(T_0068CDA8 *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+static __inline__ MpRulesTextRowDesc *text_0068CDA8(MpRulesTextRowDesc *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
     item_0068CDA8(item, text, x, y, width, height);
     item->h.type = 7;
     if (text != 0) {
-        func_00120D28((s32)item->text, text, 0x4F);
+        mp_strncpy((s32)item->text, text, 0x4F);
         item->text[0x4F] = 0;
     } else {
         item->text[0] = 0;
@@ -70,34 +73,34 @@ static __inline__ T_0068CDA8 *text_0068CDA8(T_0068CDA8 *item, s32 text, f32 x, f
     return item;
 }
 
-void *func_L39_0068CDA8(void *menu)
+void *mp_rules_screen_init(void *menu)
 {
-    T_0068CDA8 row0, row1, row2, row3, row4, row5;
-    M_0068CDA8 item_table;
-    T_0068CDA8 *row1_item, *row2_item, *row3_item, *row4_item, *row5_item;
-    M_0068CDA8 *table;
+    MpRulesTextRowDesc row0, row1, row2, row3, row4, row5;
+    MpRulesItemPage item_table;
+    MpRulesTextRowDesc *row1_item, *row2_item, *row3_item, *row4_item, *row5_item;
+    MpRulesItemPage *table;
     f32 x, y, width;
 
-    func_L39_00688388(menu);
+    mp_menu_init(menu);
     x = D_001DC480_sda;
     y = D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -3.5f * 0.125f;
     width = D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda);
-    *(void **)((u8 *)menu + 0x60) = D_L39_0047C520;
+    *(void **)((u8 *)menu + 0x60) = mp_rules_screen_vtable;
     *(void **)((u8 *)menu + 0x2A4) = (u8 *)menu + 0x2C4;
-    text_0068CDA8(&row0, (s32)D_00247BC0, x, y, width, 0.05f);
-    row1_item = text_0068CDA8(&row1, (s32)D_00247BC0, D_001DC480_sda,
+    text_0068CDA8(&row0, (s32)mp_rules_empty_text, x, y, width, 0.05f);
+    row1_item = text_0068CDA8(&row1, (s32)mp_rules_empty_text, D_001DC480_sda,
                   D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -2.5f * 0.125f,
                   D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda), 0.05f);
-    row2_item = text_0068CDA8(&row2, (s32)D_00247BC0, D_001DC480_sda,
+    row2_item = text_0068CDA8(&row2, (s32)mp_rules_empty_text, D_001DC480_sda,
                   D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -1.5f * 0.125f,
                   D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda), 0.05f);
-    row3_item = text_0068CDA8(&row3, (s32)D_00247BC0, D_001DC480_sda,
+    row3_item = text_0068CDA8(&row3, (s32)mp_rules_empty_text, D_001DC480_sda,
                   D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -0.5f * 0.125f,
                   D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda), 0.05f);
-    row4_item = text_0068CDA8(&row4, (s32)D_00247BC0, D_001DC480_sda,
+    row4_item = text_0068CDA8(&row4, (s32)mp_rules_empty_text, D_001DC480_sda,
                   D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * 0.5f * 0.125f,
                   D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda), 0.05f);
-    row5_item = text_0068CDA8(&row5, (s32)D_00247BC0, D_001DC480_sda,
+    row5_item = text_0068CDA8(&row5, (s32)mp_rules_empty_text, D_001DC480_sda,
                   D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * 1.5f * 0.125f,
                   D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda), 0.05f);
 
@@ -116,7 +119,7 @@ void *func_L39_0068CDA8(void *menu)
     item_table.items[4] = row4_item;
     item_table.items[5] = row5_item;
     item_table.count = 6;
-    func_L39_00689670(menu, table);
+    mp_menu_build_items(menu, table);
     return menu;
 }
 /* localdecomp:end func_L39_0068CDA8 */

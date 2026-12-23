@@ -1,35 +1,37 @@
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L40_003F54B8 (src/levels/shared/L40_003F52E0.c). */
 #include "common.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L40_003F4FF8 */
 #include "vu0.h"
-extern void func_L01_004479A8(void *);
-extern void func_L39_00669B68(void *);
-extern u8 *func_L01_00444358(void *, int, int);
+extern void moby_colour_pulse_update_us(void *);
+extern void net_msg_send_destroy_us(void *);
+extern u8 *damage_queue_get(void *, int, int);
 extern int func_003883C8(void *);
-extern u8 *func_L39_005BF058(void *);
+extern u8 *moby_class_interface(void *);
 extern void func_003BF4F8(void *, void *);
-extern float func_L01_004443B0(void *,void *);
-extern int func_L40_0053C768(void *);
+extern float moby_hit_damage_us(void *,void *);
+extern int moby_guber_kind(void *);
 extern void func_003BE4F0(void *,int,int,int);
-extern void func_L01_00452B20(void *,void *,void *);
-extern u8 *D_L40_002485DC __attribute__((section(".sdata")));
-extern int D_L40_002412AC;
-int func_L40_003F4FF8(u8 *m,u8 *a,void *arg,int unused,int flag) {
+extern void moby_bangles_break_by_health_us(void *,void *,void *);
+extern u8 *moby_array_base_us __attribute__((section(".sdata")));
+extern int frame_counter_l40_us;
+int unit_take_damage(u8 *m,u8 *a,void *arg,int unused,int flag) {
  u8 *v=*(u8 **)(m+0x68), *x=*(u8 **)(m+0x90), *p=*(u8 **)v, *q=*(u8 **)(v+0x20), *hit;
  float damage;
- func_L01_004479A8(m);
+ moby_colour_pulse_update_us(m);
  if (*(float *)(v+0x30)<=0.0f) (*(int *)(v+0x2e4))++;
- if (*(int *)(v+0x2e4)>200) func_L39_00669B68(arg);
- if(flag) hit=func_L01_00444358(m,1,0); else hit=func_L01_00444358(m,65536,0);
+ if (*(int *)(v+0x2e4)>200) net_msg_send_destroy_us(arg);
+ if(flag) hit=damage_queue_get(m,1,0); else hit=damage_queue_get(m,65536,0);
  if(!func_003883C8(p+6)) hit=0;
  if(hit) {
   u8 *o=*(u8 **)(hit+0x20);
   if(o && x) {
    u8 *r=o, *obj;
    while(*(u8 **)(r+0xb8)) r=*(u8 **)(r+0xb8);
-   obj=((u8 *(*)(void *))*(void **)(func_L39_005BF058(r)+4))(r);
+   obj=((u8 *(*)(void *))*(void **)(moby_class_interface(r)+4))(r);
    if(obj && ((int (*)(void *,int))*(void **)(*(u8 **)(obj+0x14)+0x1c))(obj,*(int *)(x+0x18))) {hit=0; m[0xa8]=255;}
   }
   if(hit) {
@@ -41,11 +43,11 @@ int func_L40_003F4FF8(u8 *m,u8 *a,void *arg,int unused,int flag) {
    }
   }
  }
- damage=func_L01_004443B0(m,hit); m[0xa8]=255;
+ damage=moby_hit_damage_us(m,hit); m[0xa8]=255;
  *(float *)p-=damage;
- if(*(float *)(v+0x30)<=0.0f && func_L40_0053C768(m) && m[0x20]!=a[0x10]) func_L39_00669B68(arg);
+ if(*(float *)(v+0x30)<=0.0f && moby_guber_kind(m) && m[0x20]!=a[0x10]) net_msg_send_destroy_us(arg);
  else if(hit && *(float *)(v+0x30)*0.01f<damage && m[0x43]!=4) func_003BE4F0(m,4,0,10);
- if(q) func_L01_00452B20(m,q,p);
+ if(q) moby_bangles_break_by_health_us(m,q,p);
  if(damage==0.0f) {
   if((m[0x42]==4 || m[0x43]==4) && (m[0x60]&2)) {
    if(m[0x20]==4) {if(m[0x43]!=3) {func_003BE4F0(m,3,0,10);}}
@@ -56,10 +58,10 @@ int func_L40_003F4FF8(u8 *m,u8 *a,void *arg,int unused,int flag) {
  {
   int n;
   *(short *)(a+0x70)=-1;
-  if(hit && *(u8 **)(hit+0x20)) *(short *)(a+0x70)=(*(u8 **)(hit+0x20)-D_L40_002485DC)>>8;
+  if(hit && *(u8 **)(hit+0x20)) *(short *)(a+0x70)=(*(u8 **)(hit+0x20)-moby_array_base_us)>>8;
   n=300;
   if(*(short *)(p+4)**(float *)(a+0x58)<=0.0f) n=90;
-  if(a[0x77] || abs_asm(D_L40_002412AC-*(int *)(a+0x44))>(n)) return 0;
+  if(a[0x77] || abs_asm(frame_counter_l40_us-*(int *)(a+0x44))>(n)) return 0;
  }
  return 0;
 }

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005D2720 */
 #include "vu0.h"
@@ -11,28 +14,28 @@ typedef struct {
     f32 size_step;
     u8 alpha_step;
     u8 spin;
-} T_005D2720;
-extern s32 func_0038CB00(u8 *);
-extern void func_003CD250(u8 *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L39_005FFB48(void *, void *);
-extern void func_L39_005FF198(s32, void *, void *);
-extern s32 D_L39_002429BC;
+} PlanetGravityParticleData;
+extern s32 timer_tick_short(u8 *);
+extern void particle_free(u8 *);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_copy_unless_flag_mp(void *, void *);
+extern void gravity_up_mp(s32, void *, void *);
+extern s32 non_flat_gravity_mp;
 __asm__(".extern D_L39_002429BC, 16");
 
 /* Updates a type 97 particle: steps its alpha, moves it by its velocity, pulls that velocity
    down (along the planet's up where gravity is not along z), and advances its roll and size.
    Frees it when its lifetime ends. */
-void func_L39_005D2720(u8 *particle) {
-    T_005D2720 *data;
+void particle_update_planet_gravity_mp(u8 *particle) {
+    PlanetGravityParticleData *data;
     V4_005D2720 velocity;
     V4_005D2720 up;
     s32 color;
-    if (func_0038CB00(particle + 10) != 0) {
-        func_003CD250(particle);
+    if (timer_tick_short(particle + 10) != 0) {
+        particle_free(particle);
         return;
     }
-    data = (T_005D2720 *)(particle + 32);
+    data = (PlanetGravityParticleData *)(particle + 32);
     color = *(s32 *)(particle + 4);
     *(s32 *)(particle + 4) = (color & 0xFFFFFF) | (((color >> 24) + data->alpha_step) << 24);
     velocity.x = data->vx;
@@ -40,12 +43,12 @@ void func_L39_005D2720(u8 *particle) {
     velocity.y = data->vy;
     velocity.z = data->vz;
     vec_add_ab(particle + 0x10, particle + 0x10, &velocity);
-    func_L39_005FFB48(particle + 0x10, particle + 0x10);
-    if (D_L39_002429BC == 0) {
+    vec_copy_unless_flag_mp(particle + 0x10, particle + 0x10);
+    if (non_flat_gravity_mp == 0) {
         data->vz = data->vz - data->gravity;
     } else {
-        func_L39_005FF198(0, particle + 0x10, &up);
-        func_0038CF68(&up, &up, -data->gravity);
+        gravity_up_mp(0, particle + 0x10, &up);
+        vec_set_length(&up, &up, -data->gravity);
         vec_add_ab(particle + 0x10, particle + 0x10, &up);
     }
     particle[8] += data->spin;

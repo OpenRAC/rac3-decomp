@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
 
 /* NTSC-U counterpart of func_L24_00357F70 (src/levels/24_insomniac_museum/L24_00356100.c) */
 #include "vu0.h"
@@ -22,8 +23,8 @@ extern void func_003C0D70(void *, s32, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *,
 extern s32 func_003C0B10(void *, s32, s32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, u8 *);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern void func_003BF4F8(void *, void *);
-extern s32 func_L24_00357CC0(void *);
-extern void func_L24_00356D18(u8 *);
+extern s32 side_fighter_is_blocking(void *);
+extern void side_fighter_spawn_block_sparks(u8 *);
 extern f32 func_003BFB80(void *, void *, s32);
 extern void func_003BFC18(void *, void *, s32);
 extern void func_00388830(void *, void *, f32);
@@ -38,7 +39,7 @@ extern f32 func_00388A28(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern s32 D_L24_001D673C_00356F38;
 
-s32 func_L24_00356F38(void *arg0, void *arg1, void *arg2, s32 lvl, s32 anim) {
+s32 hit_reaction_start(void *arg0, void *arg1, void *arg2, s32 lvl, s32 anim) {
     u8 *obj = arg0;
     u8 *r = arg1;
     f32 *dir = arg2;
@@ -174,10 +175,10 @@ s32 func_L24_00356F38(void *arg0, void *arg1, void *arg2, s32 lvl, s32 anim) {
         *(f32 *)(r + 0x94) = 0.41887906193733215f;
         break;
     }
-    if (func_L24_00357CC0(obj) == 0) {
+    if (side_fighter_is_blocking(obj) == 0) {
         func_003BF4F8(obj, r);
     } else {
-        func_L24_00356D18(obj);
+        side_fighter_spawn_block_sparks(obj);
     }
     if (ret != 0) {
     if (lvl != 1) {

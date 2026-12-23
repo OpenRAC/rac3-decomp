@@ -1,32 +1,35 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L39_006A0AC0.c, which this file was cut from */
-typedef struct W_006A0AC0 W_006A0AC0;
+typedef struct MpDialogWidget MpDialogWidget;
 typedef struct {
     u8 pad0[0x1C];
-    void (*f1C)(W_006A0AC0 *, s32, s32);
+    void (*f1C)(MpDialogWidget *, s32, s32);
     u8 pad20[4];
-    void (*f24)(W_006A0AC0 *, void *);
-} VT_006A0AC0;
-struct W_006A0AC0 {
+    void (*f24)(MpDialogWidget *, void *);
+} MpDialogWidgetMethods;
+struct MpDialogWidget {
     u8 pad0[0x60];
-    VT_006A0AC0 *vt;
+    MpDialogWidgetMethods *vt;
 };
 typedef struct {
     u8 pad0[4];
     s32 state;
-} T_006A0AC0;
+} MpDialogElement;
 typedef struct {
     u8 pad0[0x110];
-    W_006A0AC0 *w110;
-    W_006A0AC0 *w114;
+    MpDialogWidget *w110;
+    MpDialogWidget *w114;
     u8 pad118[4];
-    T_006A0AC0 *t11C;
+    MpDialogElement *t11C;
     u8 pad120[4];
-    T_006A0AC0 *t124;
-    T_006A0AC0 *t128;
-} S_006A0AC0;
-extern void func_L39_0068B2F8(S_006A0AC0 *, s32, s32);
+    MpDialogElement *t124;
+    MpDialogElement *t128;
+} MpErrorDialogWidgets;
+extern void mp_menu_select_item(MpErrorDialogWidgets *, s32, s32);
 
 /* localdecomp:start func_L39_006A0BF8 */
 typedef struct {
@@ -46,51 +49,51 @@ typedef struct {
     u8 monitorCard;
 } ErrorDialogScreen;
 
-extern s32 func_L01_00516470(s32, f32, f32);
-extern s32 func_L01_00517538(s32, f32, f32);
-extern s32 func_L39_0068B1E0(void *, s32);
-extern s32 func_L39_0068AEF8(void *, s32);
-extern s32 D_001A43E8[];
-extern ErrorDialogMenuStack *D_L39_00247914;
+extern s32 gui_element_set_position(s32, f32, f32);
+extern s32 gui_element_set_size(s32, f32, f32);
+extern s32 mp_menu_next_selectable(void *, s32);
+extern s32 mp_menu_input(void *, s32);
+extern s32 mp_first_card_type[];
+extern ErrorDialogMenuStack *mp_menu_manager;
 
 /* mp_error_dialog_input: (screen, event) Track the focused button. Store its bit on
  * confirmation or 0x40 if the monitored memory card stops being ready. Return 1 for a handled
  * event, 0 otherwise. */
-s32 func_L39_006A0BF8(ErrorDialogScreen *screen, s32 event)
+s32 mp_error_dialog_input(ErrorDialogScreen *screen, s32 event)
 {
     s32 accepted;
     s32 focus;
 
     switch (screen->focus) {
     case 6:
-        func_L01_00516470(screen->highlight, 0.36f, 0.6f);
-        func_L01_00517538(screen->highlight, 0.16f, 0.05f);
+        gui_element_set_position(screen->highlight, 0.36f, 0.6f);
+        gui_element_set_size(screen->highlight, 0.16f, 0.05f);
         break;
     case 2:
-        func_L01_00516470(screen->highlight, 0.4f, 0.6f);
+        gui_element_set_position(screen->highlight, 0.4f, 0.6f);
         break;
     case 4:
-        func_L01_00516470(screen->highlight, 0.5f, 0.6f);
+        gui_element_set_position(screen->highlight, 0.5f, 0.6f);
         break;
     case 3:
     case 5:
     case 7:
-        func_L01_00516470(screen->highlight, 0.6f, 0.6f);
-        func_L01_00517538(screen->highlight, 0.25f, 0.05f);
+        gui_element_set_position(screen->highlight, 0.6f, 0.6f);
+        gui_element_set_size(screen->highlight, 0.25f, 0.05f);
         break;
     }
     if (event >= 1 && event <= 4) {
         if (event == 3 || event == 4) {
-            func_L39_0068B2F8((S_006A0AC0 *)screen, func_L39_0068B1E0(screen, -1), event);
+            mp_menu_select_item((MpErrorDialogWidgets *)screen, mp_menu_next_selectable(screen, -1), event);
         }
         return 1;
     }
-    if (func_L39_0068AEF8(screen, event) == 1) {
+    if (mp_menu_input(screen, event) == 1) {
         return 1;
     }
-    if (screen->monitorCard != 0 && D_001A43E8[0] != 2) {
+    if (screen->monitorCard != 0 && mp_first_card_type[0] != 2) {
         screen->result = 0x40;
-        D_L39_00247914->nextScreen = 0x2C;
+        mp_menu_manager->nextScreen = 0x2C;
         return 1;
     }
     /* Buttons 2 through 7 map to the low six result bits. */
@@ -117,7 +120,7 @@ s32 func_L39_006A0BF8(ErrorDialogScreen *screen, s32 event)
             accepted = 1;
         }
         if (accepted == 1) {
-            D_L39_00247914->nextScreen = 0x2C;
+            mp_menu_manager->nextScreen = 0x2C;
             return 1;
         }
         return 0;

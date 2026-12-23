@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_20.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_20.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
@@ -12,28 +16,28 @@ typedef struct {
     unsigned long u78;
     unsigned long u80;
     unsigned long gif;
-} Q_003CE2D0;
-extern f32 D_L20_001E2E80[];
+} OrbWarpQuad;
+extern f32 final_boss_game_camera[];
 __asm__(".extern D_L20_001E2E80, 16");
-extern vu0_v4 D_001A4EC0;
-extern vu0_v4 D_L20_001D7C50[4];
-extern s32 D_L20_001DEB00;
+extern vu0_v4 hero_gravity_down;
+extern vu0_v4 billboard_quad_corners[4];
+extern s32 orb_warp_texture;
 __asm__(".extern D_L20_001DEB00, 4");
-extern void func_003D93B0(void *, s32, s32, s32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038D028(void *, void *, void *);
-extern void func_003A9440(s32, unsigned long);
-extern void func_003D2DA0(void *, s32, s32);
-extern void func_00389478(void *, f32 *, f32 *);
+extern void fx_quad_setup(void *, s32, s32, s32);
+extern void vec_set_length(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern void vec4_transform(void *, void *, void *);
+extern void packet_set_gs_register(s32, unsigned long);
+extern void fx_quad_draw(void *, s32, s32);
+extern void world_to_screen_uv(void *, f32 *, f32 *);
 
-/* Adapted from the repository's matched func_L20_003E6150 family member. */
+/* Adapted from the repository's matched `red_orb_warp_quad_draw` family member. */
 /* Draws a camera-facing quad of the given size at the moby, pulled 0.05 toward the camera, in
    two passes: a textured one, then one whose texture coordinates are the corners' screen
    positions (probably a distortion of what is behind it). */
-void func_L20_003CE2D0(u8 *moby, f32 size) {
-    Q_003CE2D0 quad;
+void distortion_l20_quad_draw(u8 *moby, f32 size) {
+    OrbWarpQuad quad;
     vu0_v4 to_camera;
     vu0_v4 side;
     vu0_v4 up;
@@ -43,7 +47,7 @@ void func_L20_003CE2D0(u8 *moby, f32 size) {
     s32 i;
     s32 j;
 
-    func_003D93B0(&quad, D_L20_001DEB00, 1, 0x80);
+    fx_quad_setup(&quad, orb_warp_texture, 1, 0x80);
     quad.gif = (0x8000L << 24) | 0x4A;
     center = *(vu0_v4 *)(moby + 0x10);
     quad.col[3] = 0x80808080;
@@ -58,26 +62,26 @@ void func_L20_003CE2D0(u8 *moby, f32 size) {
     quad.uv[2][1] = 0.0f;
     quad.uv[3][0] = 1.0f;
     quad.uv[3][1] = 1.0f;
-    vec_sub_ab(&to_camera, D_L20_001E2E80, &center);
-    func_0038CF68(&to_camera, &to_camera, 1.0f);
-    func_0038CE90(&side, &to_camera, &D_001A4EC0);
-    func_0038CF68(&side, &side, 1.0f);
-    func_0038CE90(&up, &side, &to_camera);
-    func_0038CE20(&pull, &to_camera, 0.05f);
+    vec_sub_ab(&to_camera, final_boss_game_camera, &center);
+    vec_set_length(&to_camera, &to_camera, 1.0f);
+    vec3_cross(&side, &to_camera, &hero_gravity_down);
+    vec_set_length(&side, &side, 1.0f);
+    vec3_cross(&up, &side, &to_camera);
+    vec_scale(&pull, &to_camera, 0.05f);
     vec_add_ab(&center, &center, &pull);
     for (i = 0; i < 4; i++) {
-        func_0038CE20(&quad.v[i], &D_L20_001D7C50[i], size);
-        func_0038D028(&quad.v[i], &quad.v[i], &to_camera);
+        vec_scale(&quad.v[i], &billboard_quad_corners[i], size);
+        vec4_transform(&quad.v[i], &quad.v[i], &to_camera);
     }
-    func_003A9440(0x47, 0x31001);
-    func_003D2DA0(&quad, 0, 0);
+    packet_set_gs_register(0x47, 0x31001);
+    fx_quad_draw(&quad, 0, 0);
     for (j = 0; j < 4; j++) {
-        func_00389478(&quad.v[j], &quad.uv[j][0], &quad.uv[j][1]);
+        world_to_screen_uv(&quad.v[j], &quad.uv[j][0], &quad.uv[j][1]);
     }
-    func_003D93B0(&quad, -1, 1, 0x80);
+    fx_quad_setup(&quad, -1, 1, 0x80);
     quad.gif = (0x8000L << 22) | 0x54;
-    func_003D2DA0(&quad, 0, 0);
-    func_003A9440(0x47, 0x5360B);
+    fx_quad_draw(&quad, 0, 0);
+    packet_set_gs_register(0x47, 0x5360B);
 }
 /* localdecomp:end func_L20_003CE2D0 */
 
@@ -88,7 +92,7 @@ typedef struct {
     vu0_v4 fork_points[4][4];
     vu0_v4 fork_velocities[4][4];
     f32 angles[3];
-} Rope_003CE4F8;
+} TwinBoltStrand;
 
 typedef struct {
     u8 pad0[8];
@@ -98,8 +102,8 @@ typedef struct {
     s32 color;
     u8 fork_start[4];
     u8 pad2C[4];
-    Rope_003CE4F8 r[2];
-} V_003CE4F8;
+    TwinBoltStrand r[2];
+} TwinBoltVars;
 
 typedef struct {
     u8 pad0[0x10];
@@ -110,15 +114,15 @@ typedef struct {
     f32 rot[3];
 } M_003CE4F8;
 
-extern s32 D_L20_001DEB70;
-extern s32 D_L20_001DEB74;
-extern f32 D_L20_001DEB48;
-extern f32 D_L20_001DEB4C;
-extern s32 D_L20_001DEB54;
-extern s32 D_L20_001DEB58;
-extern f32 D_L20_001DEB60;
-extern s32 D_L20_001DEB68;
-extern s32 D_L20_001DEB6C;
+extern s32 orb_bolt_life_min;
+extern s32 orb_bolt_life_max;
+extern f32 orb_bolt_jitter;
+extern f32 orb_bolt_drift_speed;
+extern s32 orb_spark_start_color;
+extern s32 orb_spark_end_color;
+extern f32 orb_spark_size;
+extern s32 orb_spark_texture_a;
+extern s32 orb_spark_texture_b;
 __asm__(".extern D_L20_001DEB70, 4");
 __asm__(".extern D_L20_001DEB74, 4");
 __asm__(".extern D_L20_001DEB48, 4");
@@ -128,16 +132,16 @@ __asm__(".extern D_L20_001DEB58, 4");
 __asm__(".extern D_L20_001DEB60, 4");
 __asm__(".extern D_L20_001DEB68, 4");
 __asm__(".extern D_L20_001DEB6C, 4");
-extern f32 D_L20_001E2E00[];
-extern s32 func_00382498(s32, s32);
-extern f32 func_003824E0(f32, f32);
-extern void func_L01_00443B88(void *, f32, f32);
-extern f32 func_0038CF38(f32 *, f32 *);
-extern f32 func_L01_00443A18(f32, f32);
-extern f32 func_00382538(void);
-extern void func_0038D328(void *, void *);
-extern s32 func_00382468(s32);
-extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern f32 final_boss_camera_position[];
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern void vec_random_direction_length(void *, f32, f32);
+extern f32 vec_distance_xy(f32 *, f32 *);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_angle(void);
+extern void matrix_from_angles(void *, void *);
+extern s32 rand_below(s32);
+extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Copies one quadword vector. */
 static __inline__ void copy_003CE4F8(vu0_v4 *dest, vu0_v4 *src) {
@@ -147,19 +151,19 @@ static __inline__ void copy_003CE4F8(vu0_v4 *dest, vu0_v4 *src) {
 /* Builds a pair of lightning bolts in the moby's pvars from the same random base points, with a
    random lifetime, and, if the camera is at least 4 units away, spawns glow particles along
    each, turned by the moby's angles with some random spread. */
-void func_L20_003CE4F8(u8 *moby) {
+void twin_lightning_bolt_spawn(u8 *moby) {
     vu0_v4 raw_points[32];
     vu0_v4 raw_velocities[32];
-    V_003CE4F8 *pvars;
+    TwinBoltVars *pvars;
     s32 lifetime;
     f32 length;
 
     ((M_003CE4F8 *)moby)->pos.w = 1.0f;
     pvars = ((M_003CE4F8 *)moby)->pvar;
-    lifetime = func_00382498((D_L20_001DEB70 * 5 + 2) / 6, (D_L20_001DEB74 * 5 + 2) / 6);
+    lifetime = rand_int((orb_bolt_life_min * 5 + 2) / 6, (orb_bolt_life_max * 5 + 2) / 6);
     pvars->timer = lifetime;
     pvars->lifetime = pvars->timer;
-    length = func_003824E0(4.0f, 5.0f);
+    length = rand_range(4.0f, 5.0f);
     {
         s32 i;
 
@@ -171,8 +175,8 @@ void func_L20_003CE4F8(u8 *moby) {
                 qzero(&raw_points[i]);
                 qzero(&raw_velocities[i]);
             } else {
-                func_L01_00443B88(&raw_points[i], 0.0f, D_L20_001DEB48);
-                func_L01_00443B88(&raw_velocities[i], 0.0f, D_L20_001DEB4C * 0.020000001f);
+                vec_random_direction_length(&raw_points[i], 0.0f, orb_bolt_jitter);
+                vec_random_direction_length(&raw_velocities[i], 0.0f, orb_bolt_drift_speed * 0.020000001f);
             }
             raw_points[i].w = 1.0f;
             raw_points[i].y += along;
@@ -189,10 +193,10 @@ void func_L20_003CE4F8(u8 *moby) {
                 vu0_v4 sum;
                 vec_add_ab(&sum, &raw_points[i - 1], &raw_points[i]);
                 vec_add_ab(&sum, &sum, &raw_points[i + 1]);
-                func_0038CE20(&pvars->r[0].points[i], &sum, 0.333f);
+                vec_scale(&pvars->r[0].points[i], &sum, 0.333f);
                 vec_add_ab(&sum, &raw_velocities[i - 1], &raw_velocities[i]);
                 vec_add_ab(&sum, &sum, &raw_velocities[i + 1]);
-                func_0038CE20(&pvars->r[0].velocities[i], &sum, 0.333f);
+                vec_scale(&pvars->r[0].velocities[i], &sum, 0.333f);
             }
         }
     }
@@ -207,10 +211,10 @@ void func_L20_003CE4F8(u8 *moby) {
                 vu0_v4 sum;
                 vec_add_ab(&sum, &raw_points[i - 1], &raw_points[i]);
                 vec_add_ab(&sum, &sum, &raw_points[i + 1]);
-                func_0038CE20(&pvars->r[1].points[i], &sum, 0.333f);
+                vec_scale(&pvars->r[1].points[i], &sum, 0.333f);
                 vec_add_ab(&sum, &raw_velocities[i - 1], &raw_velocities[i]);
                 vec_add_ab(&sum, &sum, &raw_velocities[i + 1]);
-                func_0038CE20(&pvars->r[1].velocities[i], &sum, 0.333f);
+                vec_scale(&pvars->r[1].velocities[i], &sum, 0.333f);
             }
         }
     }
@@ -222,15 +226,15 @@ void func_L20_003CE4F8(u8 *moby) {
             s32 fork_start;
             s32 segment;
 
-            func_L01_00443B88(&direction, D_L20_001DEB48, D_L20_001DEB48);
-            fork_start = (s32)func_003824E0((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
+            vec_random_direction_length(&direction, orb_bolt_jitter, orb_bolt_jitter);
+            fork_start = (s32)rand_range((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
             pvars->fork_start[fork] = fork_start;
             copy_003CE4F8(&pvars->r[0].fork_points[0][fork], &pvars->r[0].points[fork_start]);
             copy_003CE4F8(&pvars->r[0].fork_velocities[0][fork], &pvars->r[0].velocities[fork_start]);
             for (segment = 1; segment < 4; segment++) {
                 vu0_v4 jitter;
-                func_L01_00443B88(&jitter, 0.1f, 0.1f);
-                func_L01_00443B88(&pvars->r[0].fork_velocities[segment][fork], 0.0f, D_L20_001DEB4C * 0.020000001f);
+                vec_random_direction_length(&jitter, 0.1f, 0.1f);
+                vec_random_direction_length(&pvars->r[0].fork_velocities[segment][fork], 0.0f, orb_bolt_drift_speed * 0.020000001f);
                 vec_add_ab(&pvars->r[0].fork_points[segment][fork], &pvars->r[0].fork_points[segment - 1][fork], &direction);
                 vec_add_ab(&pvars->r[0].fork_points[segment][fork], &pvars->r[0].fork_points[segment][fork], &jitter);
             }
@@ -245,15 +249,15 @@ void func_L20_003CE4F8(u8 *moby) {
             s32 fork_start;
             s32 segment;
 
-            func_L01_00443B88(&direction, D_L20_001DEB48, D_L20_001DEB48);
-            fork_start = (s32)func_003824E0((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
+            vec_random_direction_length(&direction, orb_bolt_jitter, orb_bolt_jitter);
+            fork_start = (s32)rand_range((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
             pvars->fork_start[fork] = fork_start;
             copy_003CE4F8(&pvars->r[1].fork_points[0][fork], &pvars->r[1].points[fork_start]);
             copy_003CE4F8(&pvars->r[1].fork_velocities[0][fork], &pvars->r[1].velocities[fork_start]);
             for (segment = 1; segment < 4; segment++) {
                 vu0_v4 jitter;
-                func_L01_00443B88(&jitter, 0.1f, 0.1f);
-                func_L01_00443B88(&pvars->r[1].fork_velocities[segment][fork], 0.0f, D_L20_001DEB4C * 0.020000001f);
+                vec_random_direction_length(&jitter, 0.1f, 0.1f);
+                vec_random_direction_length(&pvars->r[1].fork_velocities[segment][fork], 0.0f, orb_bolt_drift_speed * 0.020000001f);
                 vec_add_ab(&pvars->r[1].fork_points[segment][fork], &pvars->r[1].fork_points[segment - 1][fork], &direction);
                 vec_add_ab(&pvars->r[1].fork_points[segment][fork], &pvars->r[1].fork_points[segment][fork], &jitter);
             }
@@ -261,7 +265,7 @@ void func_L20_003CE4F8(u8 *moby) {
         }
     }
     {
-        f32 camera_distance = func_0038CF38((f32 *)(moby + 0x10), D_L20_001E2E00);
+        f32 camera_distance = vec_distance_xy((f32 *)(moby + 0x10), final_boss_camera_position);
 
         if (camera_distance >= 4.0f) {
             vu0_v4 matrix[4];
@@ -270,10 +274,10 @@ void func_L20_003CE4F8(u8 *moby) {
 
             pvars->r[0].angles[2] = ((M_003CE4F8 *)moby)->rot[2];
             pvars->r[0].angles[1] = ((M_003CE4F8 *)moby)->rot[1];
-            pvars->r[0].angles[1] += func_L01_00443A18(0.0f, 30.0f) * 0.017453292f;
+            pvars->r[0].angles[1] += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
             /* Random roll. */
-            pvars->r[0].angles[0] = func_00382538();
-            func_0038D328(matrix, pvars->r[0].angles);
+            pvars->r[0].angles[0] = rand_angle();
+            matrix_from_angles(matrix, pvars->r[0].angles);
             copy_003CE4F8(&matrix[3], &((M_003CE4F8 *)moby)->pos);
             {
                 s32 i;
@@ -281,12 +285,12 @@ void func_L20_003CE4F8(u8 *moby) {
                 for (i = 0; i < 32; i += 8) {
                     s32 color;
 
-                    func_0038D028(&world_pos, &pvars->r[0].points[i], matrix);
+                    vec4_transform(&world_pos, &pvars->r[0].points[i], matrix);
                     copy_003CE4F8(&velocity, &pvars->r[0].velocities[i]);
-                    velocity.w = D_L20_001DEB60;
-                    color = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
-                    func_L01_00463378(&world_pos, &velocity, &velocity, D_L20_001DEB54, D_L20_001DEB58, i >> 1, 0xF,
-                        ((func_00382468(10) + 20) * 5 + 2) / 6, color);
+                    velocity.w = orb_spark_size;
+                    color = rand_below(2) ? orb_spark_texture_a : orb_spark_texture_b;
+                    particle_spawn_three_phase(&world_pos, &velocity, &velocity, orb_spark_start_color, orb_spark_end_color, i >> 1, 0xF,
+                        ((rand_below(10) + 20) * 5 + 2) / 6, color);
                 }
             }
             {
@@ -295,18 +299,18 @@ void func_L20_003CE4F8(u8 *moby) {
                 for (i = 0; i < 2; i++) {
                     s32 color;
 
-                    func_0038D028(&world_pos, &pvars->r[0].fork_points[3][i], matrix);
+                    vec4_transform(&world_pos, &pvars->r[0].fork_points[3][i], matrix);
                     copy_003CE4F8(&velocity, &pvars->r[0].fork_velocities[3][i]);
-                    velocity.w = D_L20_001DEB60;
-                    color = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
-                    func_L01_00463378(&world_pos, &velocity, &velocity, D_L20_001DEB54, D_L20_001DEB58, pvars->fork_start[i] >> 1, 0xF,
-                        ((func_00382468(10) + 20) * 5 + 2) / 6, D_L20_001DEB6C);
+                    velocity.w = orb_spark_size;
+                    color = rand_below(2) ? orb_spark_texture_a : orb_spark_texture_b;
+                    particle_spawn_three_phase(&world_pos, &velocity, &velocity, orb_spark_start_color, orb_spark_end_color, pvars->fork_start[i] >> 1, 0xF,
+                        ((rand_below(10) + 20) * 5 + 2) / 6, orb_spark_texture_b);
                 }
             }
         }
     }
     {
-        f32 camera_distance = func_0038CF38((f32 *)(moby + 0x10), D_L20_001E2E00);
+        f32 camera_distance = vec_distance_xy((f32 *)(moby + 0x10), final_boss_camera_position);
 
         if (camera_distance >= 4.0f) {
             vu0_v4 matrix[4];
@@ -315,9 +319,9 @@ void func_L20_003CE4F8(u8 *moby) {
 
             pvars->r[1].angles[2] = ((M_003CE4F8 *)moby)->rot[2];
             pvars->r[1].angles[1] = ((M_003CE4F8 *)moby)->rot[1];
-            pvars->r[1].angles[1] += func_L01_00443A18(0.0f, 30.0f) * 0.017453292f;
-            pvars->r[1].angles[0] = func_00382538();
-            func_0038D328(matrix, pvars->r[1].angles);
+            pvars->r[1].angles[1] += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
+            pvars->r[1].angles[0] = rand_angle();
+            matrix_from_angles(matrix, pvars->r[1].angles);
             copy_003CE4F8(&matrix[3], &((M_003CE4F8 *)moby)->pos);
             {
                 s32 i;
@@ -325,12 +329,12 @@ void func_L20_003CE4F8(u8 *moby) {
                 for (i = 0; i < 32; i += 8) {
                     s32 color;
 
-                    func_0038D028(&world_pos, &pvars->r[1].points[i], matrix);
+                    vec4_transform(&world_pos, &pvars->r[1].points[i], matrix);
                     copy_003CE4F8(&velocity, &pvars->r[1].velocities[i]);
-                    velocity.w = D_L20_001DEB60;
-                    color = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
-                    func_L01_00463378(&world_pos, &velocity, &velocity, D_L20_001DEB54, D_L20_001DEB58, i >> 1, 0xF,
-                        ((func_00382468(10) + 20) * 5 + 2) / 6, color);
+                    velocity.w = orb_spark_size;
+                    color = rand_below(2) ? orb_spark_texture_a : orb_spark_texture_b;
+                    particle_spawn_three_phase(&world_pos, &velocity, &velocity, orb_spark_start_color, orb_spark_end_color, i >> 1, 0xF,
+                        ((rand_below(10) + 20) * 5 + 2) / 6, color);
                 }
             }
             {
@@ -339,12 +343,12 @@ void func_L20_003CE4F8(u8 *moby) {
                 for (i = 0; i < 2; i++) {
                     s32 color;
 
-                    func_0038D028(&world_pos, &pvars->r[1].fork_points[3][i], matrix);
+                    vec4_transform(&world_pos, &pvars->r[1].fork_points[3][i], matrix);
                     copy_003CE4F8(&velocity, &pvars->r[1].fork_velocities[3][i]);
-                    velocity.w = D_L20_001DEB60;
-                    color = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
-                    func_L01_00463378(&world_pos, &velocity, &velocity, D_L20_001DEB54, D_L20_001DEB58, pvars->fork_start[i] >> 1, 0xF,
-                        ((func_00382468(10) + 20) * 5 + 2) / 6, D_L20_001DEB6C);
+                    velocity.w = orb_spark_size;
+                    color = rand_below(2) ? orb_spark_texture_a : orb_spark_texture_b;
+                    particle_spawn_three_phase(&world_pos, &velocity, &velocity, orb_spark_start_color, orb_spark_end_color, pvars->fork_start[i] >> 1, 0xF,
+                        ((rand_below(10) + 20) * 5 + 2) / 6, orb_spark_texture_b);
                 }
             }
         }
@@ -374,21 +378,21 @@ typedef struct {
     vu0_v4 fork_velocities2[4][4];
 } V_003CEEB0;
 
-extern s32 D_L20_001DEB78;
-extern s32 D_L20_001DEB7C;
-extern s32 D_L20_001DEB1C;
-extern s32 D_L20_001DEB20;
-extern s32 D_L20_001DEB24;
+extern s32 orb_bolt_fade_mid_frames;
+extern s32 orb_lightning_draw_threshold;
+extern s32 orb_bolt_color_start;
+extern s32 orb_bolt_color_mid;
+extern s32 orb_bolt_color_end;
 __asm__(".extern D_L20_001DEB78, 4");
 __asm__(".extern D_L20_001DEB7C, 4");
 __asm__(".extern D_L20_001DEB1C, 4");
 __asm__(".extern D_L20_001DEB20, 4");
 __asm__(".extern D_L20_001DEB24, 4");
-extern s32 func_0038DBD8(s32, s32, f32);
+extern s32 colour_lerp(s32, s32, f32);
 
 /* Advances the pair of lightning bolts by one frame: drifts their points and forks and sets
    their shared color from the timer, fading through three stages. */
-void func_L20_003CEEB0(u8 *moby) {
+void twin_lightning_bolt_step(u8 *moby) {
     V_003CEEB0 *pvars = *(V_003CEEB0 **)(moby + 0x68);
     s32 i;
     s32 segment;
@@ -410,12 +414,12 @@ void func_L20_003CEEB0(u8 *moby) {
             *(vu0_q *)&pvars->fork_points[0][fork] = *(vu0_q *)&pvars->points[pvars->fork_start[fork]];
         }
     }
-    if (D_L20_001DEB78 < pvars->timer) {
-        pvars->color = func_0038DBD8(D_L20_001DEB20, D_L20_001DEB1C,
-            (f32)(pvars->timer - D_L20_001DEB78) / (f32)(pvars->lifetime - D_L20_001DEB78));
-    } else if (D_L20_001DEB7C < pvars->timer) {
-        pvars->color = func_0038DBD8(D_L20_001DEB24, D_L20_001DEB20,
-            (f32)(pvars->timer - D_L20_001DEB7C) / (f32)(D_L20_001DEB78 - D_L20_001DEB7C));
+    if (orb_bolt_fade_mid_frames < pvars->timer) {
+        pvars->color = colour_lerp(orb_bolt_color_mid, orb_bolt_color_start,
+            (f32)(pvars->timer - orb_bolt_fade_mid_frames) / (f32)(pvars->lifetime - orb_bolt_fade_mid_frames));
+    } else if (orb_lightning_draw_threshold < pvars->timer) {
+        pvars->color = colour_lerp(orb_bolt_color_end, orb_bolt_color_mid,
+            (f32)(pvars->timer - orb_lightning_draw_threshold) / (f32)(orb_bolt_fade_mid_frames - orb_lightning_draw_threshold));
     } else {
         pvars->color = 0;
     }

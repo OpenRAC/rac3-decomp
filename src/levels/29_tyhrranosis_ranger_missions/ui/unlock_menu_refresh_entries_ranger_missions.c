@@ -1,56 +1,59 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_29.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L29_004A7118 */
-typedef struct S_4A7118 {
+typedef struct UnlockMenuEntryRangerMissions {
     int a0;
     int a4;
     int a8;
     unsigned c;
     int kind;
     unsigned char flag;
-} S_4A7118;
-extern S_4A7118 D_L29_002EC018[];
+} UnlockMenuEntryRangerMissions;
+extern UnlockMenuEntryRangerMissions unlock_menu_entries_ranger_missions[];
 __asm__(".extern D_L29_002EC018, 16");
-extern unsigned D_00142BA0[];
+extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
 extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
-int func_L01_0041A4F0(void);
+int challenge_mode_active(void);
 
-/* Recomputes the flag byte of every entry in the table at D_L29_002EC018 (probably whether each
-   menu entry is unlocked), up to the entry with id 0. By kind it tests one bit of D_00142BA0,
+/* Recomputes the flag byte of every entry in the table at `unlock_menu_entries_ranger_missions` (probably whether each
+   menu entry is unlocked), up to the entry with id 0. By kind it tests one bit of `popup_seen_bits`,
    all of a zero-ended list of bits, or challenge mode; challenge mode also passes kinds 0 and 1,
    and id 0x1C3 of the default kind is always set. */
-void func_L29_004A7118(void) {
+void unlock_menu_refresh_entries_ranger_missions(void) {
     int index;
     int j;
-    for (index = 0; D_L29_002EC018[index].a0; index++) {
-        switch (D_L29_002EC018[index].kind) {
+    for (index = 0; unlock_menu_entries_ranger_missions[index].a0; index++) {
+        switch (unlock_menu_entries_ranger_missions[index].kind) {
         case 0:
-            D_L29_002EC018[index].flag = func_L01_0041A4F0() ||
-                (D_00142BA0[D_L29_002EC018[index].c >> 2] & (1 << (D_L29_002EC018[index].c & 0x1F)));
+            unlock_menu_entries_ranger_missions[index].flag = challenge_mode_active() ||
+                (popup_seen_bits[unlock_menu_entries_ranger_missions[index].c >> 2] & (1 << (unlock_menu_entries_ranger_missions[index].c & 0x1F)));
             break;
         case 1:
-            D_L29_002EC018[index].flag = 1;
-            for (j = 0; ((unsigned *)D_L29_002EC018[index].c)[j]; j++) {
-                D_L29_002EC018[index].flag = func_L01_0041A4F0() ||
-                    (D_L29_002EC018[index].flag &&
-                     (D_00142BA0[((unsigned *)D_L29_002EC018[index].c)[j] >> 2] & (1 << (((unsigned *)D_L29_002EC018[index].c)[j] & 0x1F))));
+            unlock_menu_entries_ranger_missions[index].flag = 1;
+            for (j = 0; ((unsigned *)unlock_menu_entries_ranger_missions[index].c)[j]; j++) {
+                unlock_menu_entries_ranger_missions[index].flag = challenge_mode_active() ||
+                    (unlock_menu_entries_ranger_missions[index].flag &&
+                     (popup_seen_bits[((unsigned *)unlock_menu_entries_ranger_missions[index].c)[j] >> 2] & (1 << (((unsigned *)unlock_menu_entries_ranger_missions[index].c)[j] & 0x1F))));
             }
             break;
         case 2:
-            D_L29_002EC018[index].flag = (D_00142BA0[D_L29_002EC018[index].c >> 2] & (1 << (D_L29_002EC018[index].c & 0x1F))) != 0;
+            unlock_menu_entries_ranger_missions[index].flag = (popup_seen_bits[unlock_menu_entries_ranger_missions[index].c >> 2] & (1 << (unlock_menu_entries_ranger_missions[index].c & 0x1F))) != 0;
             break;
         case 3:
-            D_L29_002EC018[index].flag = D_00142693[0] != 0;
-            D_L29_002EC018[index].flag = func_L01_0041A4F0();
+            unlock_menu_entries_ranger_missions[index].flag = D_00142693[0] != 0;
+            unlock_menu_entries_ranger_missions[index].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (D_L29_002EC018[index].a0 == 0x1C3) D_L29_002EC018[index].flag = 1;
+            if (unlock_menu_entries_ranger_missions[index].a0 == 0x1C3) unlock_menu_entries_ranger_missions[index].flag = 1;
             else {
-                D_L29_002EC018[index].flag = D_00142693[0] != 0;
-                D_L29_002EC018[index].flag = func_L01_0041A4F0();
+                unlock_menu_entries_ranger_missions[index].flag = D_00142693[0] != 0;
+                unlock_menu_entries_ranger_missions[index].flag = challenge_mode_active();
             }
             break;
         }

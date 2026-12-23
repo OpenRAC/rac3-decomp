@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L05_003C8890 (src/levels/shared/L05_003C87A8.c): 250 -> 300; 0.02 -> 0.0166667; 12 -> 14; 17 -> 20 */
 #include "vu0.h"
@@ -26,7 +27,7 @@ extern f32 D_L05_001DECF0_003C6778[2];
 __asm__(".extern D_L05_001DED10_003C6778, 8");
 extern s32 D_L05_001DED10_003C6778[2];
 
-u8 *func_L05_003C6778(void *a0, void *a1, void *pos, void *dir, f32 scale)
+u8 *projectile_1c33_spawn_us(void *a0, void *a1, void *pos, void *dir, f32 scale)
 {
     V_3C8890 v;
     V_3C8890 d;

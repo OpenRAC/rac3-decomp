@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_23.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_23.h"
+#include "names/levels/shared.h"
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
@@ -10,36 +15,36 @@ typedef struct {
     f32 x68, x6C;
     long x70, x78, x80, x88;
     V4 r[4];
-} S_3ABB50;
-typedef struct { s32 cooldown; f32 yaw_speed; u8 pad8[8]; u128_t home_position; } Vars_3AB2F0;
+} ShooterMarkQuad;
+typedef struct { s32 cooldown; f32 yaw_speed; u8 pad8[8]; u128_t home_position; } StraightShooterVars;
 
 /* localdecomp:start func_L23_003AAA58 */
 #include "vu0.h"
 #include "structs/hero.h"
-extern struct Hero D_001A4BE0;
-extern f32 func_L01_0040E570(void *, void *);
-extern void func_L01_004450F0(void *, s32, s32);
-void func_L23_003AAD58(u8 *self);
-void func_L23_003AAED8(u8 *a0);
-void func_L23_003AAF58(u8 *self);
-void func_L23_003AB058(u8 *a0);
-extern s32 D_L23_001DEC40;
+extern struct Hero hero;
+extern f32 dist2_xy(void *, void *);
+extern void moby_set_state(void *, s32, s32);
+void homing_shooter_check_destroy(u8 *self);
+void homing_shooter_init(u8 *a0);
+void homing_shooter_fire(u8 *self);
+void homing_shooter_explode(u8 *a0);
+extern s32 frame_counter;
 __asm__(".extern D_L23_001DEC40, 16");
-extern struct Moby *D_L23_001E8798[];
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern void func_L01_0045A9F0();
-extern f32 func_0038D160(f32, f32);
-extern void func_L01_00448890(void *a0, f32 f12, f32 f13, f32 f14, f32 f15, void *a1, s32 a2);
-extern f32 func_0038DBA0(f32, f32);
-extern s32 func_L01_004561B8(u8 *);
-extern void func_L01_004048D0(void *, u8 *);
-extern s32 func_0038CAD0(void *);
-void func_L23_003AB140(u8 *self);
+extern struct Moby *coll_hit_moby[];
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern void walker_step_in_place();
+extern f32 fast_atan2(f32, f32);
+extern void angle_approach(void *a0, f32 f12, f32 f13, f32 f14, f32 f15, void *a1, s32 a2);
+extern f32 angle_between(f32, f32);
+extern s32 moby_state_entered(u8 *);
+extern void draw_callback3_add(void *, u8 *);
+extern s32 timer_tick(void *);
+void homing_shooter_mark_draw(u8 *self);
 
 /* Update of a stationary enemy that fires homing shots: it waits until it has a clear line to
    the hero, turns to face him, fires, and pauses before aiming again. When it is destroyed it
    only queues its mark on the ground. */
-void func_L23_003AAA58(u8 *moby)
+void homing_shooter_update(u8 *moby)
 {
     u8 *pvars = *(u8 **)(moby + 0x68);
     V4 eye;
@@ -47,193 +52,193 @@ void func_L23_003AAA58(u8 *moby)
     u8 *position;
 
     if (moby[0x20] != 4)
-        func_L23_003AAD58(moby);
+        homing_shooter_check_destroy(moby);
     switch (moby[0x20]) {
     case 0:
-        func_L23_003AAED8(moby);
+        homing_shooter_init(moby);
         break;
     case 1:
-        if ((D_L23_001DEC40 & 0xF) == (((s32)moby >> 8) & 0xF) &&
-            func_L01_0040E570(moby + 0x10, &D_001A4BE0.pos) < 800.0f) {
+        if ((frame_counter & 0xF) == (((s32)moby >> 8) & 0xF) &&
+            dist2_xy(moby + 0x10, &hero.pos) < 800.0f) {
             eye = *(V4 *)(moby + 0x10);
             eye.z += 1.5f;
-            if (func_003D3CB0(&eye, &D_001A4BE0.pickup_point, 0, moby, 0) == 0 || D_L23_001E8798[0] == D_001A4BE0.hero_moby)
-                func_L01_004450F0(moby, 2, -1);
+            if (coll_line(&eye, &hero.pickup_point, 0, moby, 0) == 0 || coll_hit_moby[0] == hero.body_moby)
+                moby_set_state(moby, 2, -1);
         }
-        func_L01_0045A9F0(moby);
+        walker_step_in_place(moby);
         break;
     case 2:
-        direction = func_0038D160(D_001A4BE0.pos.x - *(f32 *)(moby + 0x10), D_001A4BE0.pos.y - *(f32 *)(moby + 0x14));
-        func_L01_00448890(moby + 0xF8, direction, 0.0025132743f, 0.0025132743f, 0.12566371f, pvars + 4, 0);
+        direction = fast_atan2(hero.pos.x - *(f32 *)(moby + 0x10), hero.pos.y - *(f32 *)(moby + 0x14));
+        angle_approach(moby + 0xF8, direction, 0.0025132743f, 0.0025132743f, 0.12566371f, pvars + 4, 0);
         *(u128_t *)(moby + 0x10) = *(u128_t *)(pvars + 0x10);
-        if (func_L01_0040E570(moby + 0x10, &D_001A4BE0.pos) > 800.0f)
-            func_L01_004450F0(moby, 1, -1);
-        if (func_0038DBA0(*(f32 *)(moby + 0xF8), direction) < 0.08726646f) {
+        if (dist2_xy(moby + 0x10, &hero.pos) > 800.0f)
+            moby_set_state(moby, 1, -1);
+        if (angle_between(*(f32 *)(moby + 0xF8), direction) < 0.08726646f) {
             if (fabs_asm(*(f32 *)(pvars + 4)) < 0.00087266468f) {
                 *(f32 *)(pvars + 4) = 0.0f;
-                func_L01_004450F0(moby, 3, -1);
+                moby_set_state(moby, 3, -1);
             }
         }
         break;
     case 3:
-        if (func_L01_004561B8(moby) != 0)
-            func_L23_003AAF58(moby);
+        if (moby_state_entered(moby) != 0)
+            homing_shooter_fire(moby);
         position = moby + 0x10;
         *(u128_t *)position = *(u128_t *)(pvars + 0x10);
         if (*(s32 *)pvars <= 0) {
-            if (func_003D3CB0(position, D_001A4BE0.pad_A0 + 0x30, 0, moby, 0) != 0 && D_L23_001E8798[0] != D_001A4BE0.hero_moby)
-                func_L01_004450F0(moby, 1, -1);
+            if (coll_line(position, hero.pad_A0 + 0x30, 0, moby, 0) != 0 && coll_hit_moby[0] != hero.body_moby)
+                moby_set_state(moby, 1, -1);
             else
-                func_L01_004450F0(moby, 2, -1);
+                moby_set_state(moby, 2, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L23_003AB058(moby);
+        if (moby_state_entered(moby) != 0) {
+            homing_shooter_explode(moby);
             *(s32 *)(moby + 0x98) = 0;
             *(u16 *)(moby + 0x34) |= 0x41;
         }
-        func_L01_004048D0(func_L23_003AB140, moby);
+        draw_callback3_add(homing_shooter_mark_draw, moby);
         return;
     }
     /* +0x96 counts the moby's age; the timer at pvars+0 is the pause between shots. */
     *(u16 *)(moby + 0x96) += 1;
-    func_0038CAD0(pvars);
+    timer_tick(pvars);
 }
 /* localdecomp:end func_L23_003AAA58 */
 
 /* localdecomp:start func_L23_003AAD58 */
 #include "vu0.h"
 #include "structs/hero.h"
-extern u8 D_L23_001E1A40[];
-extern struct Hero D_001A4BE0;
-extern u8 *D_L23_001DE2D0;
-extern f32 func_L01_0040E548(void *, void *);
-extern void func_L01_004472C0(void *);
-extern void func_L01_00456BD0(void *, s32);
-extern f32 func_L01_0040E570(void *, void *);
-extern s32 func_L01_00447490(void *, s32, s32);
-extern void func_L01_004450F0(void *, s32, s32);
+extern u8 camera_transform_holostar[];
+extern struct Hero hero;
+extern u8 *holostar_boss_moby;
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(void *);
+extern void enemy_roster_add(void *, s32);
+extern f32 dist2_xy(void *, void *);
+extern s32 damage_queue_get(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Damage and proximity check of the homing shooter: it is destroyed when the hero or the moby in
-   D_L23_001DE2D0 comes within 4 units at about its height, or when hits use up its health at
+   `holostar_boss_moby` comes within 4 units at about its height, or when hits use up its health at
    pvars+8. */
-void func_L23_003AAD58(u8 *moby)
+void homing_shooter_check_destroy(u8 *moby)
 {
     u8 *pvars = *(u8 **)(moby + 0x68);
     u8 *hit;
 
-    if (moby[0x31] != 0 && func_L01_0040E548(D_L23_001E1A40, moby + 0x10) < 1024.0f) {
-        func_L01_004472C0(moby);
+    if (moby[0x31] != 0 && vec_distance_squared(camera_transform_holostar, moby + 0x10) < 1024.0f) {
+        moby_ground_probe(moby);
         moby[0x6F] = 0x1E;
     }
     if (moby[0x20] == 0)
         return;
-    func_L01_00456BD0(moby, 3);
-    if ((fabs_asm(*(f32 *)(moby + 0x18) - D_001A4BE0.pos.z) < 1.0f &&
-         func_L01_0040E570(moby + 0x10, &D_001A4BE0.pos) < 16.0f) ||
-        (fabs_asm(*(f32 *)(moby + 0x18) - *(f32 *)(D_L23_001DE2D0 + 0x18)) < 1.0f &&
-         func_L01_0040E570(moby + 0x10, D_L23_001DE2D0 + 0x10) < 16.0f)) {
-        func_L01_004450F0(moby, 4, -1);
+    enemy_roster_add(moby, 3);
+    if ((fabs_asm(*(f32 *)(moby + 0x18) - hero.pos.z) < 1.0f &&
+         dist2_xy(moby + 0x10, &hero.pos) < 16.0f) ||
+        (fabs_asm(*(f32 *)(moby + 0x18) - *(f32 *)(holostar_boss_moby + 0x18)) < 1.0f &&
+         dist2_xy(moby + 0x10, holostar_boss_moby + 0x10) < 16.0f)) {
+        moby_set_state(moby, 4, -1);
     }
-    hit = (u8 *)func_L01_00447490(moby, -1, 0);
+    hit = (u8 *)damage_queue_get(moby, -1, 0);
     if (hit != 0) {
         *(f32 *)(pvars + 8) -= *(f32 *)(hit + 0x2C);
         if (*(f32 *)(pvars + 8) <= 0.0f)
-            func_L01_004450F0(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
     }
 }
 /* localdecomp:end func_L23_003AAD58 */
 
 /* localdecomp:start func_L23_003AAED8 */
-extern f32 func_003C3D30(void *, s32, s32, f32);
-extern void func_L01_004450F0(void *, s32, s32);
+extern f32 raycast_down_height_front(void *, s32, s32, f32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Sets up the homing shooter: drops it to the ground, gives it 40 health, clears its timers,
    saves its position and moves to state 1. */
-void func_L23_003AAED8(u8 *moby) {
+void homing_shooter_init(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
 
     *(u16 *)(moby + 0x34) |= 0x10;
-    *(f32 *)(moby + 0x18) = func_003C3D30(moby + 0x10, 0, 0, 0.5f);
+    *(f32 *)(moby + 0x18) = raycast_down_height_front(moby + 0x10, 0, 0, 0.5f);
     *(f32 *)(pvars + 8) = 40.0f;
     *(s32 *)(pvars + 0) = 0;
     *(s32 *)(pvars + 4) = 0;
     *(u128_t *)(pvars + 0x10) = *(u128_t *)(moby + 0x10);
-    func_L01_004450F0(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }
 /* localdecomp:end func_L23_003AAED8 */
 
 /* localdecomp:start func_L23_003AAF58 */
 #include "vu0.h"
 __asm__(".extern D_L23_001DE1D0, 4");
-extern s32 D_L23_001DE1D0;
-extern s32 D_001A71A0[];
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern void func_0038CF68(void *, void *, f32);
-extern void *func_L23_003B0978(void *, void *, void *, s32, s32, s32);
+extern s32 homing_shooter_fire_cooldown;
+extern s32 hero_moby[];
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern void vec_set_length(void *, void *, f32);
+extern void *holostar_projectile_spawn(void *, void *, void *, s32, s32, s32);
 
 /* Fires a homing projectile at the hero from just above the shooter, along its yaw, and starts
    the pause before the next shot. */
-void func_L23_003AAF58(u8 *moby)
+void homing_shooter_fire(u8 *moby)
 {
     u8 *pvars = *(u8 **)(moby + 0x68);
     V4 position, velocity;
 
-    position.x = func_0038D098(*(f32 *)(moby + 0xF8)) * 0.1f;
-    position.y = func_0038D0B0(*(f32 *)(moby + 0xF8)) * 0.1f;
+    position.x = fast_cos(*(f32 *)(moby + 0xF8)) * 0.1f;
+    position.y = fast_sin(*(f32 *)(moby + 0xF8)) * 0.1f;
     position.z = 1.0f;
     vec_add_ba(&position, &position, moby + 0x10);
-    velocity.x = func_0038D098(*(f32 *)(moby + 0xF8)) * 0.5f;
-    velocity.y = func_0038D0B0(*(f32 *)(moby + 0xF8)) * 0.5f;
+    velocity.x = fast_cos(*(f32 *)(moby + 0xF8)) * 0.5f;
+    velocity.y = fast_sin(*(f32 *)(moby + 0xF8)) * 0.5f;
     velocity.z = 0.5f;
-    func_0038CF68(&velocity, &velocity, 0.40000004f);
-    func_L23_003B0978(moby, &position, &velocity, D_001A71A0[0], 0x96, 1);
-    *(s32 *)pvars = D_L23_001DE1D0;
+    vec_set_length(&velocity, &velocity, 0.40000004f);
+    holostar_projectile_spawn(moby, &position, &velocity, hero_moby[0], 0x96, 1);
+    *(s32 *)pvars = homing_shooter_fire_cooldown;
 }
 /* localdecomp:end func_L23_003AAF58 */
 
 /* localdecomp:start func_L23_003AB058 */
-extern s32 func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_003A52A0(s32, s32, void *);
+extern void moby_play_sound(s32, s32, void *);
 
 /* Spawns the shooter's destruction explosion and plays its sound 0. */
-void func_L23_003AB058(u8 *moby) {
-    func_L01_003303B8(moby + 16, 1, 4, 20, 2, 10, 20, 4, 2.0f, 0.0f, 0.0f, 0.0f,
+void homing_shooter_explode(u8 *moby) {
+    explosion_spawn(moby + 16, 1, 4, 20, 2, 10, 20, 4, 2.0f, 0.0f, 0.0f, 0.0f,
                       1, 1, 1, 1, 1, 0, 0, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 1);
-    func_003A52A0(0, 0, moby);
+    moby_play_sound(0, 0, moby);
 }
 /* localdecomp:end func_L23_003AB058 */
 
 /* localdecomp:start func_L23_003AB140 */
 #include "vu0.h"
-extern f32 func_L01_0040E570(void *, void *);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern long func_00389598(s32);
-extern void func_0038D570(void *, void *);
-extern void func_003D2DA0(S_3ABB50 *, V4 *, s32);
-extern u8 D_L23_001E1A40[];
-extern s32 D_L23_001DE1D8[2];
-extern f32 D_L23_001DE1D4;
+extern f32 dist2_xy(void *, void *);
+extern s32 colour_lerp(s32, s32, f32);
+extern long fx_tex0(s32);
+extern void mat4_from_mat3(void *, void *);
+extern void fx_quad_draw(ShooterMarkQuad *, V4 *, s32);
+extern u8 camera_transform_holostar[];
+extern s32 homing_shooter_mark_textures[2];
+extern f32 homing_shooter_mark_half_size;
 __asm__(".extern D_L23_001DE1D8, 8");
 __asm__(".extern D_L23_001DE1D4, 4");
 
 /* Draw callback: draws a flat quad at the destroyed shooter's position, turned with it and
    fading out between 32 and 40 units from the camera. Probably a scorch mark. */
-void func_L23_003AB140(u8 *moby)
+void homing_shooter_mark_draw(u8 *moby)
 {
-    S_3ABB50 quad;
+    ShooterMarkQuad quad;
     f32 distance_sq;
     s32 color;
 
-    distance_sq = func_L01_0040E570(moby + 0x10, D_L23_001E1A40);
+    distance_sq = dist2_xy(moby + 0x10, camera_transform_holostar);
     if (distance_sq > 1600.0f) {
         return;
     }
     if (distance_sq > 1024.0f) {
-        color = func_0038DBD8(0x50000000, 0, (distance_sq - 1024.0f) / 576.0f);
+        color = colour_lerp(0x50000000, 0, (distance_sq - 1024.0f) / 576.0f);
         quad.c4C = color;
         quad.c48 = color;
         quad.c44 = color;
@@ -244,17 +249,17 @@ void func_L23_003AB140(u8 *moby)
         quad.c44 = 0x50000000;
         quad.c40 = 0x50000000;
     }
-    quad.x78 = func_00389598(D_L23_001DE1D8[((s32)moby >> 8) % 2]);
+    quad.x78 = fx_tex0(homing_shooter_mark_textures[((s32)moby >> 8) % 2]);
     qzero(quad.m[0]);
     qzero(quad.m[1]);
     qzero(quad.m[2]);
     qzero(quad.m[3]);
-    quad.m[0][0] = -D_L23_001DE1D4;
-    quad.m[1][1] = D_L23_001DE1D4;
+    quad.m[0][0] = -homing_shooter_mark_half_size;
+    quad.m[1][1] = homing_shooter_mark_half_size;
     quad.x80 = 0xFF9000000379L;
     quad.x70 = 5;
-    quad.m[2][1] = -D_L23_001DE1D4;
-    quad.m[3][0] = D_L23_001DE1D4;
+    quad.m[2][1] = -homing_shooter_mark_half_size;
+    quad.m[3][0] = homing_shooter_mark_half_size;
     quad.x88 = 0x8000000044L;
     quad.x50 = 0;
     quad.x54 = 0;
@@ -268,11 +273,11 @@ void func_L23_003AB140(u8 *moby)
     quad.m[1][3] = 1.0f;
     quad.m[2][3] = 1.0f;
     quad.m[3][3] = 1.0f;
-    func_0038D570(quad.r, moby + 0xC0);
+    mat4_from_mat3(quad.r, moby + 0xC0);
     quad.r[3] = *(V4 *)(moby + 0x10);
     quad.r[3].w = 1.0f;
     quad.r[3].z += 0.02f;
-    func_003D2DA0(&quad, quad.r, 0);
+    fx_quad_draw(&quad, quad.r, 0);
 }
 /* localdecomp:end func_L23_003AB140 */
 
@@ -280,226 +285,226 @@ void func_L23_003AB140(u8 *moby)
 /* 55 diff: only real difference is case 3's bgtzl (ours) vs bgtz + fallthrough delay slot (retail); everything else is the resulting branch-offset shift */
 #include "vu0.h"
 #include "structs/hero.h"
-extern struct Hero D_001A4BE0;
-extern s32 D_L23_001DEC40;
+extern struct Hero hero;
+extern s32 frame_counter;
 __asm__(".extern D_L23_001DEC40, 16");
-extern struct Moby *D_L23_001E8798[];
-extern f32 func_L01_0040E570(void *, void *);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern f32 func_0038D160(f32, f32);
-extern void func_L01_00448890(void *a0, f32 f12, f32 f13, f32 f14, f32 f15, void *a1, s32 a2);
-extern f32 func_0038DBA0(f32, f32);
-extern s32 func_L01_004561B8(u8 *);
-extern void func_L01_004048D0(void *, u8 *);
-extern s32 func_0038CAD0(void *);
-void func_L23_003AB5F0(u8 *self);
-void func_L23_003AB770(u8 *self);
-void func_L23_003AB7F0(u8 *self);
-void func_L23_003ABA68(u8 *self);
-void func_L23_003ABB50(u8 *self);
+extern struct Moby *coll_hit_moby[];
+extern f32 dist2_xy(void *, void *);
+extern s32 coll_line(void *, void *, s32, void *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern f32 fast_atan2(f32, f32);
+extern void angle_approach(void *a0, f32 f12, f32 f13, f32 f14, f32 f15, void *a1, s32 a2);
+extern f32 angle_between(f32, f32);
+extern s32 moby_state_entered(u8 *);
+extern void draw_callback3_add(void *, u8 *);
+extern s32 timer_tick(void *);
+void straight_shooter_check_destroy(u8 *self);
+void straight_shooter_init(u8 *self);
+void straight_shooter_fire(u8 *self);
+void straight_shooter_explode(u8 *self);
+void straight_shooter_mark_draw(u8 *self);
 
-/* Update of a second kind of stationary enemy, the same as func_L23_003AAA58 except that it
+/* Update of a second kind of stationary enemy, the same as `homing_shooter_update` except that it
    holds its saved position while idle and fires shots that do not home. */
-void func_L23_003AB2F0(u8 *moby)
+void straight_shooter_update(u8 *moby)
 {
-    Vars_3AB2F0 *pvars = *(Vars_3AB2F0 **)(moby + 0x68);
+    StraightShooterVars *pvars = *(StraightShooterVars **)(moby + 0x68);
     V4 eye;
     u8 *position;
     f32 direction;
 
     if (moby[0x20] != 4)
-        func_L23_003AB5F0(moby);
+        straight_shooter_check_destroy(moby);
     switch (moby[0x20]) {
     case 0:
-        func_L23_003AB770(moby);
+        straight_shooter_init(moby);
         break;
     case 1:
-        if ((D_L23_001DEC40 & 0xF) == (((s32)moby >> 8) & 0xF)) {
-            if (func_L01_0040E570(moby + 0x10, &D_001A4BE0.pos) < 800.0f) {
+        if ((frame_counter & 0xF) == (((s32)moby >> 8) & 0xF)) {
+            if (dist2_xy(moby + 0x10, &hero.pos) < 800.0f) {
                 eye = *(V4 *)(moby + 0x10);
                 eye.z += 1.5f;
-                if (func_003D3CB0(&eye, &D_001A4BE0.pickup_point, 0, moby, 0) == 0 ||
-                    D_L23_001E8798[0] == D_001A4BE0.hero_moby)
-                    func_L01_004450F0(moby, 2, -1);
+                if (coll_line(&eye, &hero.pickup_point, 0, moby, 0) == 0 ||
+                    coll_hit_moby[0] == hero.body_moby)
+                    moby_set_state(moby, 2, -1);
             }
         }
         *(u128_t *)(moby + 0x10) = pvars->home_position;
         break;
     case 2:
-        direction = func_0038D160(D_001A4BE0.pos.x - *(f32 *)(moby + 0x10), D_001A4BE0.pos.y - *(f32 *)(moby + 0x14));
-        func_L01_00448890(moby + 0xF8, direction, 0.0025132743f, 0.0025132743f, 0.12566371f, &pvars->yaw_speed, 0);
+        direction = fast_atan2(hero.pos.x - *(f32 *)(moby + 0x10), hero.pos.y - *(f32 *)(moby + 0x14));
+        angle_approach(moby + 0xF8, direction, 0.0025132743f, 0.0025132743f, 0.12566371f, &pvars->yaw_speed, 0);
         *(u128_t *)(moby + 0x10) = pvars->home_position;
-        if (func_L01_0040E570(moby + 0x10, &D_001A4BE0.pos) > 800.0f)
-            func_L01_004450F0(moby, 1, -1);
-        if (func_0038DBA0(*(f32 *)(moby + 0xF8), direction) < 0.08726646f) {
+        if (dist2_xy(moby + 0x10, &hero.pos) > 800.0f)
+            moby_set_state(moby, 1, -1);
+        if (angle_between(*(f32 *)(moby + 0xF8), direction) < 0.08726646f) {
             if (fabs_asm(pvars->yaw_speed) < 0.0008726647f) {
                 pvars->yaw_speed = 0.0f;
-                func_L01_004450F0(moby, 3, -1);
+                moby_set_state(moby, 3, -1);
             }
         }
         break;
     case 3:
-        if (func_L01_004561B8(moby) != 0)
-            func_L23_003AB7F0(moby);
+        if (moby_state_entered(moby) != 0)
+            straight_shooter_fire(moby);
         position = moby + 0x10;
         *(u128_t *)position = pvars->home_position;
         if (pvars->cooldown <= 0) {
-            if (func_003D3CB0(position, D_001A4BE0.pad_A0 + 0x30, 0, moby, 0) != 0 &&
-                D_L23_001E8798[0] != D_001A4BE0.hero_moby)
-                func_L01_004450F0(moby, 1, -1);
+            if (coll_line(position, hero.pad_A0 + 0x30, 0, moby, 0) != 0 &&
+                coll_hit_moby[0] != hero.body_moby)
+                moby_set_state(moby, 1, -1);
             else
-                func_L01_004450F0(moby, 2, -1);
+                moby_set_state(moby, 2, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(moby) != 0) {
-            func_L23_003ABA68(moby);
+        if (moby_state_entered(moby) != 0) {
+            straight_shooter_explode(moby);
             *(s32 *)(moby + 0x98) = 0;
             *(u16 *)(moby + 0x34) |= 0x41;
         }
-        func_L01_004048D0(func_L23_003ABB50, moby);
+        draw_callback3_add(straight_shooter_mark_draw, moby);
         return;
     }
     (*(u16 *)(moby + 0x96))++;
-    func_0038CAD0(pvars);
+    timer_tick(pvars);
 }
 /* localdecomp:end func_L23_003AB2F0 */
 
 /* localdecomp:start func_L23_003AB5F0 */
 /* Damage and proximity check of the straight shooter: it is destroyed when the hero or the moby
-   in D_L23_001DE2D0 comes within 4 units at about its height, or when hits use up its health at
+   in `holostar_boss_moby` comes within 4 units at about its height, or when hits use up its health at
    pvars+8. */
-void func_L23_003AB5F0(u8 *moby)
+void straight_shooter_check_destroy(u8 *moby)
 {
     u8 *pvars = *(u8 **)(moby + 0x68);
     u8 *hit;
 
-    if (moby[0x31] != 0 && func_L01_0040E548(D_L23_001E1A40, moby + 0x10) < 1024.0f) {
-        func_L01_004472C0(moby);
+    if (moby[0x31] != 0 && vec_distance_squared(camera_transform_holostar, moby + 0x10) < 1024.0f) {
+        moby_ground_probe(moby);
         moby[0x6F] = 0x1E;
     }
     if (moby[0x20] == 0)
         return;
-    func_L01_00456BD0(moby, 3);
-    if ((fabs_asm(*(f32 *)(moby + 0x18) - D_001A4BE0.pos.z) < 1.0f &&
-         func_L01_0040E570(moby + 0x10, &D_001A4BE0.pos) < 16.0f) ||
-        (fabs_asm(*(f32 *)(moby + 0x18) - *(f32 *)(D_L23_001DE2D0 + 0x18)) < 1.0f &&
-         func_L01_0040E570(moby + 0x10, D_L23_001DE2D0 + 0x10) < 16.0f)) {
-        func_L01_004450F0(moby, 4, -1);
+    enemy_roster_add(moby, 3);
+    if ((fabs_asm(*(f32 *)(moby + 0x18) - hero.pos.z) < 1.0f &&
+         dist2_xy(moby + 0x10, &hero.pos) < 16.0f) ||
+        (fabs_asm(*(f32 *)(moby + 0x18) - *(f32 *)(holostar_boss_moby + 0x18)) < 1.0f &&
+         dist2_xy(moby + 0x10, holostar_boss_moby + 0x10) < 16.0f)) {
+        moby_set_state(moby, 4, -1);
     }
-    hit = (u8 *)func_L01_00447490(moby, -1, 0);
+    hit = (u8 *)damage_queue_get(moby, -1, 0);
     if (hit != 0) {
         *(f32 *)(pvars + 8) -= *(f32 *)(hit + 0x2C);
         if (*(f32 *)(pvars + 8) <= 0.0f)
-            func_L01_004450F0(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
     }
 }
 /* localdecomp:end func_L23_003AB5F0 */
 
 /* localdecomp:start func_L23_003AB770 */
-extern f32 func_003C3D30(void *, s32, s32, f32);
-extern void func_L01_004450F0(void *, s32, s32);
+extern f32 raycast_down_height_front(void *, s32, s32, f32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Sets up the straight shooter: drops it to the ground, gives it 40 health, clears its timers,
    saves its position and moves to state 1. */
-void func_L23_003AB770(u8 *moby)
+void straight_shooter_init(u8 *moby)
 {
     u8 *pvars = *(u8 **)(moby + 0x68);
 
     *(u16 *)(moby + 0x34) |= 0x10;
-    *(f32 *)(moby + 0x18) = func_003C3D30(moby + 0x10, 0, 0, 0.5f);
+    *(f32 *)(moby + 0x18) = raycast_down_height_front(moby + 0x10, 0, 0, 0.5f);
     *(f32 *)(pvars + 0x8) = 40.0f;
     *(s32 *)(pvars + 0x0) = 0;
     *(s32 *)(pvars + 0x4) = 0;
     *(V4 *)(pvars + 0x10) = *(V4 *)(moby + 0x10);
-    func_L01_004450F0(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }
 /* localdecomp:end func_L23_003AB770 */
 
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern void func_0038CE20(void *, void *, f32);
-extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern void vec_scale(void *, void *, f32);
+extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 __asm__(".extern D_L23_001DE1E0, 4");
-extern s32 D_L23_001DE1E0;
+extern s32 straight_shooter_fire_cooldown;
 /* localdecomp:start func_L23_003AB7F0 */
 /* Fires a straight projectile toward the hero's chest from just above the shooter, with a spray
    of ten particles, and starts the pause before the next shot. */
-void func_L23_003AB7F0(u8 *moby)
+void straight_shooter_fire(u8 *moby)
 {
     u8 *pvars = *(u8 **)(moby + 0x68);
     V4 position, velocity, particle_velocity, end_velocity;
     s32 i;
     s32 blend_frames, fade_out_frames;
 
-    position.x = func_0038D098(*(f32 *)(moby + 0xF8)) * 0.1f;
-    position.y = func_0038D0B0(*(f32 *)(moby + 0xF8)) * 0.1f;
+    position.x = fast_cos(*(f32 *)(moby + 0xF8)) * 0.1f;
+    position.y = fast_sin(*(f32 *)(moby + 0xF8)) * 0.1f;
     position.z = 1.0f;
     vec_add_ba(&position, &position, moby + 0x10);
-    vec_sub_ab(&velocity, &D_001A4BE0.pickup_point, moby + 0x10);
-    func_0038CF68(&velocity, &velocity, 1.2f);
+    vec_sub_ab(&velocity, &hero.pickup_point, moby + 0x10);
+    vec_set_length(&velocity, &velocity, 1.2f);
     for (i = 9; i >= 0; i--) {
         particle_velocity = velocity;
-        particle_velocity.x += func_003824E0(-0.40000004f, 0.40000004f);
-        particle_velocity.y += func_003824E0(-0.40000004f, 0.40000004f);
-        particle_velocity.z += func_003824E0(-0.40000004f, 0.40000004f);
-        func_0038CE20(&particle_velocity, &particle_velocity, 0.25f);
-        particle_velocity.w = func_003824E0(0.5f, 1.0f);
+        particle_velocity.x += rand_range(-0.40000004f, 0.40000004f);
+        particle_velocity.y += rand_range(-0.40000004f, 0.40000004f);
+        particle_velocity.z += rand_range(-0.40000004f, 0.40000004f);
+        vec_scale(&particle_velocity, &particle_velocity, 0.25f);
+        particle_velocity.w = rand_range(0.5f, 1.0f);
         qzero(&end_velocity);
         end_velocity.z = 0.01f;
         end_velocity.w = 1.2f;
-        blend_frames = func_00382498(0x11, 0x19);
-        fade_out_frames = func_00382498(8, 0x11);
-        func_L01_00463378(&position, &particle_velocity, &end_velocity, 0x80406060, 0x80808080, 1, blend_frames, fade_out_frames, -1);
+        blend_frames = rand_int(0x11, 0x19);
+        fade_out_frames = rand_int(8, 0x11);
+        particle_spawn_three_phase(&position, &particle_velocity, &end_velocity, 0x80406060, 0x80808080, 1, blend_frames, fade_out_frames, -1);
     }
-    func_L23_003B0978(moby, &position, &velocity, (s32)D_001A4BE0.hero_moby, 0x96, 0);
-    *(s32 *)pvars = D_L23_001DE1E0;
+    holostar_projectile_spawn(moby, &position, &velocity, (s32)hero.body_moby, 0x96, 0);
+    *(s32 *)pvars = straight_shooter_fire_cooldown;
 }
 /* localdecomp:end func_L23_003AB7F0 */
 
 /* localdecomp:start func_L23_003ABA68 */
-extern s32 func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_003A52A0(s32, s32, void *);
+extern void moby_play_sound(s32, s32, void *);
 
 /* Spawns the straight shooter's destruction explosion and plays its sound 0. */
-void func_L23_003ABA68(u8 *moby)
+void straight_shooter_explode(u8 *moby)
 {
-    func_L01_003303B8(moby + 16, 1, 4, 20, 2, 10, 20, 4, 2.0f, 0.0f, 0.0f, 0.0f,
+    explosion_spawn(moby + 16, 1, 4, 20, 2, 10, 20, 4, 2.0f, 0.0f, 0.0f, 0.0f,
                       1, 1, 1, 1, 1, 0, 0, 0, 0x388EF7, 25591, 0x407FFF, 8447, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 1);
-    func_003A52A0(0, 0, moby);
+    moby_play_sound(0, 0, moby);
 }
 /* localdecomp:end func_L23_003ABA68 */
 
 /* localdecomp:start func_L23_003ABB50 */
 #include "vu0.h"
-extern f32 func_L01_0040E570(void *, void *);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern long func_00389598(s32);
-extern void func_0038D570(void *, void *);
-extern void func_003D2DA0(S_3ABB50 *, V4 *, s32);
-extern u8 D_L23_001E1A40[];
-extern s32 D_L23_001DE1E8[2];
-extern f32 D_L23_001DE1E4;
+extern f32 dist2_xy(void *, void *);
+extern s32 colour_lerp(s32, s32, f32);
+extern long fx_tex0(s32);
+extern void mat4_from_mat3(void *, void *);
+extern void fx_quad_draw(ShooterMarkQuad *, V4 *, s32);
+extern u8 camera_transform_holostar[];
+extern s32 straight_shooter_mark_textures[2];
+extern f32 straight_shooter_mark_half_size;
 __asm__(".extern D_L23_001DE1E8, 8");
 __asm__(".extern D_L23_001DE1E4, 4");
 
 /* Draw callback: draws a flat quad at the destroyed straight shooter's position, turned with it
    and fading out between 32 and 40 units from the camera. Probably a scorch mark. */
-void func_L23_003ABB50(u8 *moby)
+void straight_shooter_mark_draw(u8 *moby)
 {
-    S_3ABB50 quad;
+    ShooterMarkQuad quad;
     f32 distance_sq;
     s32 color;
 
-    distance_sq = func_L01_0040E570(moby + 0x10, D_L23_001E1A40);
+    distance_sq = dist2_xy(moby + 0x10, camera_transform_holostar);
     if (distance_sq > 1600.0f) {
         return;
     }
     if (distance_sq > 1024.0f) {
-        color = func_0038DBD8(0x50000000, 0, (distance_sq - 1024.0f) / 576.0f);
+        color = colour_lerp(0x50000000, 0, (distance_sq - 1024.0f) / 576.0f);
         quad.c4C = color;
         quad.c48 = color;
         quad.c44 = color;
@@ -510,17 +515,17 @@ void func_L23_003ABB50(u8 *moby)
         quad.c44 = 0x50000000;
         quad.c40 = 0x50000000;
     }
-    quad.x78 = func_00389598(D_L23_001DE1E8[((s32)moby >> 8) % 2]);
+    quad.x78 = fx_tex0(straight_shooter_mark_textures[((s32)moby >> 8) % 2]);
     qzero(quad.m[0]);
     qzero(quad.m[1]);
     qzero(quad.m[2]);
     qzero(quad.m[3]);
-    quad.m[0][0] = -D_L23_001DE1E4;
-    quad.m[1][1] = D_L23_001DE1E4;
+    quad.m[0][0] = -straight_shooter_mark_half_size;
+    quad.m[1][1] = straight_shooter_mark_half_size;
     quad.x80 = 0xFF9000000379L;
     quad.x70 = 5;
-    quad.m[2][1] = -D_L23_001DE1E4;
-    quad.m[3][0] = D_L23_001DE1E4;
+    quad.m[2][1] = -straight_shooter_mark_half_size;
+    quad.m[3][0] = straight_shooter_mark_half_size;
     quad.x88 = 0x8000000044L;
     quad.x50 = 0;
     quad.x54 = 0;
@@ -534,10 +539,10 @@ void func_L23_003ABB50(u8 *moby)
     quad.m[1][3] = 1.0f;
     quad.m[2][3] = 1.0f;
     quad.m[3][3] = 1.0f;
-    func_0038D570(quad.r, moby + 0xC0);
+    mat4_from_mat3(quad.r, moby + 0xC0);
     quad.r[3] = *(V4 *)(moby + 0x10);
     quad.r[3].w = 1.0f;
     quad.r[3].z += 0.02f;
-    func_003D2DA0(&quad, quad.r, 0);
+    fx_quad_draw(&quad, quad.r, 0);
 }
 /* localdecomp:end func_L23_003ABB50 */

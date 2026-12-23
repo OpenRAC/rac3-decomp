@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
 
 /* localdecomp:start func_L01_003BE0B8 */
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -10,10 +12,10 @@ typedef struct {
     u8 pad324[0x334 - 0x324]; f32 f334; f32 f338;
 } DstData;
 typedef struct { u8 pad0[0x43]; u8 b43; } X;
-extern void func_003C3A10(void *, s32, s32, s32);
+extern void moby_anim_blend(void *, s32, s32, s32);
 /* Copies the spawn settings from the spawner moby's pvars into the moby's, defaulting two values
    to 15 and 100, then blends to animation 1. */
-void func_L01_003BE0B8(void *moby, SrcData *spawner) {
+void veldin_moby_copy_spawner_settings(void *moby, SrcData *spawner) {
     SrcData *settings;
     DstData *pvars;
     settings = *(SrcData **)((u8 *)spawner + 0x68);
@@ -28,6 +30,6 @@ void func_L01_003BE0B8(void *moby, SrcData *spawner) {
     else pvars->f334 = 15.0f;
     if (settings->f64 > 0.0f) pvars->f338 = settings->f64;
     else pvars->f338 = 100.0f;
-    if (((X *)moby)->b43 != 1) func_003C3A10(moby, 1, 0, 0);
+    if (((X *)moby)->b43 != 1) moby_anim_blend(moby, 1, 0, 0);
 }
 /* localdecomp:end func_L01_003BE0B8 */

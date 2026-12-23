@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00556D80 (src/levels/shared/L39_00556D80.c) */
 /* localdecomp:start func_L39_00556370 */
@@ -15,50 +17,50 @@ typedef struct {
     u8 p4C[0x14];
     u8 f60;
     u8 p61[7];
-    struct P_00556D80 *f68;
+    struct MorphedCritterVars *f68;
     u8 p6C[0x54];
     V4_00556D80 vC0;
     u8 pD0[0x28];
     f32 fF8;
-} O_00556D80;
+} MorphedCritterMoby;
 typedef struct {
     u8 p0[0xA0];
     V4_00556D80 posA0;
     u8 pB0[0x2474];
     s32 f2524;
-} Q2_00556D80;
-typedef struct P_00556D80 {
+} MorphedCritterOwner;
+typedef struct MorphedCritterVars {
     u8 p0[0xB0];
     s32 fB0;
     u8 pB4[0xB4];
     u8 f168[0x18];
     s32 f180;
     u8 p184[8];
-    Q2_00556D80 *f18C;
-} P_00556D80;
+    MorphedCritterOwner *f18C;
+} MorphedCritterVars;
 typedef struct {
     u8 p0[0x18];
     s32 f18;
     u8 p1C[4];
     V4_00556D80 f20;
-} D_00556D80;
+} MorphedCritterCollResult;
 
-extern s32 func_L01_00444358(void *, s32, s32);
-extern void func_L39_00556E10(void *);
+extern s32 damage_queue_get(void *, s32, s32);
+extern void morphed_critter_burst_mp(void *);
 extern f32 func_00388A28(f32, f32);
-extern void func_L01_00444070(void *, f32);
-extern f32 func_L39_005B2510(f32, f32);
+extern void blob_shadow_add(void *, f32);
+extern f32 rand_range_mp_us(f32, f32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern f32 func_00389380(f32, f32);
-extern void func_L01_004424B0(void *, f32, f32, void *, f32, f32);
+extern void moby_yaw_turn_towards(void *, f32, f32, void *, f32, f32);
 extern f32 func_00388800(void *, void *);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern s32 func_00388398(void *);
-extern s32 func_L39_005B2498(s32);
-extern s32 func_L39_005B24C8(s32, s32);
+extern s32 rand_below_mp_us(s32);
+extern s32 rand_int_mp_us(s32, s32);
 extern void func_00388830(void *, void *, f32);
-extern s32 func_L01_00457590(void *, void *, f32);
-extern void func_L01_0044E010(void *, void *, s32);
+extern s32 walker_step(void *, void *, f32);
+extern void moby_gravity_up(void *, void *, s32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern s32 func_003D00C0(void);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
@@ -67,11 +69,11 @@ extern s32 D_001D72B0_sda_00556370; __asm__(".extern D_001D72B0_sda_00556370, 4"
 extern s32 D_001D72AC_sda_00556370; __asm__(".extern D_001D72AC_sda_00556370, 4");
 extern s32 D_L39_00242B40;
 __asm__(".extern D_L39_00242B40, 16");
-extern s32 D_L39_00242B3C;
+extern s32 non_flat_gravity_mp_us;
 __asm__(".extern D_L39_00242B3C, 16");
-extern D_00556D80 D_L39_0025F840;
+extern MorphedCritterCollResult coll_result_mp_us;
 
-void func_L39_00556370(O_00556D80 *obj) {
+void morphed_critter_update_mp(MorphedCritterMoby *obj) {
     V4_00556D80 t0;
     V4_00556D80 t1;
     V4_00556D80 pos;
@@ -79,8 +81,8 @@ void func_L39_00556370(O_00556D80 *obj) {
     V4_00556D80 t40;
     V4_00556D80 unused; /* never referenced: retail's frame has this 16-byte slot at 0x50 */
     Q_00556D80 x, y, r;
-    P_00556D80 *p;
-    Q2_00556D80 *q;
+    MorphedCritterVars *p;
+    MorphedCritterOwner *q;
     f32 f22;
     f32 r2;
     f32 d;
@@ -89,19 +91,19 @@ void func_L39_00556370(O_00556D80 *obj) {
     void *w;
 
     p = obj->f68;
-    if (func_L01_00444358(obj, 0x8010000, 0)) {
-        func_L39_00556E10(obj);
+    if (damage_queue_get(obj, 0x8010000, 0)) {
+        morphed_critter_burst_mp(obj);
     }
     q = p->f18C;
     f22 = func_00388A28(obj->pos.x - q->posA0.x, obj->pos.y - q->posA0.y);
-    func_L01_00444070(obj, 0.4f);
+    blob_shadow_add(obj, 0.4f);
     switch (obj->state) {
     case 0:
-        func_L01_00441FB8(obj, 1, -1);
+        moby_set_state(obj, 1, -1);
         break;
     case 1:
         if (obj->f60 & 2) {
-            r2 = func_L39_005B2510(0.0f, 100.0f);
+            r2 = rand_range_mp_us(0.0f, 100.0f);
             if (r2 >= 0.0f && r2 < 20.0f) {
                 func_003BE4F0(obj, 0, 0, 10);
             }
@@ -114,24 +116,24 @@ void func_L39_00556370(O_00556D80 *obj) {
         }
         if (obj->f42 == 2) {
             ang = func_00389380(obj->fF8, 3.14159274f);
-            func_L01_004424B0(obj, ang, 0.00033936958061531186f, p->f168, 0.0004363323387224227f, 0.02617994137108326f);
+            moby_yaw_turn_towards(obj, ang, 0.00033936958061531186f, p->f168, 0.0004363323387224227f, 0.02617994137108326f);
         }
         d = func_00388800(&obj->pos, &q->posA0);
         if (d < 2.0f && D_001D72B0_sda_00556370 == 0 && D_001D72AC_sda_00556370 == 0) {
-            func_L01_00441FB8(obj, 2, -1);
+            moby_set_state(obj, 2, -1);
             func_003BE4F0(obj, 3, 0, 10);
             obj->f48 = 0.75f;
         }
         if (func_00388398(&p->f180)) {
-            if (D_L39_00242B40 == 0 && D_L39_00242B3C == 0) {
-                if (func_L39_005B2498(2)) {
-                    func_L01_00441FB8(obj, 5, -1);
-                    p->f180 = func_L39_005B24C8(400, 600);
+            if (D_L39_00242B40 == 0 && non_flat_gravity_mp_us == 0) {
+                if (rand_below_mp_us(2)) {
+                    moby_set_state(obj, 5, -1);
+                    p->f180 = rand_int_mp_us(400, 600);
                     func_003BE4F0(obj, 3, 0, 10);
                     obj->f48 = 0.75f;
                 } else {
-                    func_L01_00441FB8(obj, 6, -1);
-                    p->f180 = func_L39_005B24C8(180, 360);
+                    moby_set_state(obj, 6, -1);
+                    p->f180 = rand_int_mp_us(180, 360);
                     func_003BE4F0(obj, 4, 0, 10);
                 }
             }
@@ -142,9 +144,9 @@ void func_L39_00556370(O_00556D80 *obj) {
             func_003BE4F0(obj, 4, 0, 10);
         }
         if (func_00388398(&p->f180)) {
-            func_L01_00441FB8(obj, 1, -1);
-            p->f180 = func_L39_005B24C8(120, 600);
-            func_003BE4F0(obj, func_L39_005B2498(2), 0, 10);
+            moby_set_state(obj, 1, -1);
+            p->f180 = rand_int_mp_us(120, 600);
+            func_003BE4F0(obj, rand_below_mp_us(2), 0, 10);
         }
         break;
     case 5:
@@ -154,51 +156,51 @@ void func_L39_00556370(O_00556D80 *obj) {
         }
         d = func_00388800(&obj->pos, &q->posA0);
         if (d < 2.0f) {
-            func_L01_00441FB8(obj, 2, -1);
+            moby_set_state(obj, 2, -1);
             obj->f48 = 0.1f;
             func_003BE4F0(obj, 3, 0, 10);
         }
         if (func_00388398(&p->f180)) {
-            func_L01_00441FB8(obj, 1, -1);
-            p->f180 = func_L39_005B24C8(400, 600);
+            moby_set_state(obj, 1, -1);
+            p->f180 = rand_int_mp_us(400, 600);
         }
         w = p->f168;
-        func_L01_004424B0(obj, func_00389380(obj->fF8, func_L39_005B2510(-45.0f, 45.0f) * 0.0174532924f), 0.00014544410805683583f, w, 0.0004363323387224227f, 0.01308997068554163f);
+        moby_yaw_turn_towards(obj, func_00389380(obj->fF8, rand_range_mp_us(-45.0f, 45.0f) * 0.0174532924f), 0.00014544410805683583f, w, 0.0004363323387224227f, 0.01308997068554163f);
         func_00388830(&t1, &obj->vC0, 10.0f);
         __asm__("lqc2 %0, %1" : "=j"(y) : "m"(t1));
         __asm__("lqc2 %0, %1" : "=j"(x) : "m"(obj->pos));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(r) : "j"(x), "j"(y));
         __asm__("sqc2 %1, %0" : "=m"(t0) : "j"(r));
         pos = obj->pos;
-        func_L01_00457590(obj, &t0, obj->fF8);
+        walker_step(obj, &t0, obj->fF8);
         if (p->fB0 >= 10) {
-            func_L01_004424B0(obj, func_00389380(obj->fF8, 3.14159274f), 0.00038785094511695206f, w, 0.0004363323387224227f, 0.01308997068554163f);
+            moby_yaw_turn_towards(obj, func_00389380(obj->fF8, 3.14159274f), 0.00038785094511695206f, w, 0.0004363323387224227f, 0.01308997068554163f);
         }
         break;
     case 2:
         d = func_00388800(&obj->pos, &q->posA0);
         if (d < 2.0f) {
             w = p->f168;
-            func_L01_004424B0(obj, func_00389380(obj->fF8, func_L39_005B2510(-30.0f, 30.0f) * 0.0174532924f), 0.00014544410805683583f, w, 0.0004363323387224227f, 0.01308997068554163f);
+            moby_yaw_turn_towards(obj, func_00389380(obj->fF8, rand_range_mp_us(-30.0f, 30.0f) * 0.0174532924f), 0.00014544410805683583f, w, 0.0004363323387224227f, 0.01308997068554163f);
             func_00388830(&t1, &obj->vC0, 10.0f);
             __asm__("lqc2 %0, %1" : "=j"(y) : "m"(t1));
             __asm__("lqc2 %0, %1" : "=j"(x) : "m"(obj->pos));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(r) : "j"(x), "j"(y));
             __asm__("sqc2 %1, %0" : "=m"(t0) : "j"(r));
             pos = obj->pos;
-            func_L01_00457590(obj, &t0, obj->fF8);
+            walker_step(obj, &t0, obj->fF8);
             if (p->fB0 >= 10) {
-                func_L01_004424B0(obj, func_00389380(obj->fF8, 3.14159274f), 5.8177643950330094e-05f, w, 0.0004363323387224227f, 0.01308997068554163f);
+                moby_yaw_turn_towards(obj, func_00389380(obj->fF8, 3.14159274f), 5.8177643950330094e-05f, w, 0.0004363323387224227f, 0.01308997068554163f);
             } else if (func_00389468(f22, obj->fF8) > 0.52359879f) {
-                func_L01_004424B0(obj, f22, 0.00038785094511695206f, w, 0.0004363323387224227f, 0.01308997068554163f);
+                moby_yaw_turn_towards(obj, f22, 0.00038785094511695206f, w, 0.0004363323387224227f, 0.01308997068554163f);
             }
         } else {
             obj->f48 = 1.0f;
-            func_L01_00441FB8(obj, 1, -1);
+            moby_set_state(obj, 1, -1);
         }
         break;
     case 4:
-        func_L01_0044E010(obj, &pos, 0);
+        moby_gravity_up(obj, &pos, 0);
         func_00388830(&pos, &pos, 4.0f);
         __asm__("lqc2 %0, %1" : "=j"(y) : "m"(pos));
         __asm__("lqc2 %0, %1" : "=j"(x) : "m"(obj->pos));
@@ -210,16 +212,16 @@ void func_L39_00556370(O_00556D80 *obj) {
         __asm__("vadd.xyz %0, %1, %2" : "=j"(r) : "j"(x), "j"(y));
         __asm__("sqc2 %1, %0" : "=m"(t40) : "j"(r));
         if (func_003CE740(&t40, &t30, 0, obj, 0)) {
-            if (D_L39_0025F840.f18 != q->f2524) {
-                obj->pos = D_L39_0025F840.f20;
+            if (coll_result_mp_us.f18 != q->f2524) {
+                obj->pos = coll_result_mp_us.f20;
             }
         }
         n = func_003D00C0();
         if (n > 0 && n != 10 && D_001D72B0_sda_00556370 == 0) {
-            func_L39_00556E10(obj);
+            morphed_critter_burst_mp(obj);
             return;
         }
-        func_L01_00441FB8(obj, 0, -1);
+        moby_set_state(obj, 0, -1);
         break;
     }
     pos = obj->pos;

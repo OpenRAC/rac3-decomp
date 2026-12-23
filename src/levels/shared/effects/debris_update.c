@@ -1,4 +1,14 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001d6694.h"
+#include "names/levels/single/d_l01_001df950.h"
+#include "names/levels/single/d_l01_001dfb40.h"
+#include "names/levels/single/d_l01_001e001c.h"
+#include "names/variants/levels/shared/effects/debris_update.h"
 
 typedef struct {
     int w[4];
@@ -22,7 +32,7 @@ typedef int s128_329AA8 __attribute__((mode(TI)));
 
 /* localdecomp:start func_L01_00329AD0 */
 #include "vu0.h"
-extern u8 D_L01_001EAA40[];
+extern u8 coll_hit_normal[];
 typedef struct {
     vu0_v4 velocity;
     f32 pitch, yaw;
@@ -30,76 +40,76 @@ typedef struct {
     s32 colors[4];
     s32 kind, collide, texture;
     s16 a, b;
-} Vars_00329AD0;
+} DebrisPieceVars;
 /* Updates a piece of debris: tumbles and moves it, optionally bouncing off the world at 0.76 of
    its speed, applies a pull scaled from its pvars, sheds particles and shrinks it over the last
    quarter of its life. */
-void func_L01_00329AD0(u8 *moby) {
-    extern f32 func_0038DAB8(f32, f32);
-    extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
-    extern void func_L01_0040E790(void *, void *, void *);
-    extern f32 func_0038CEA8(void *);
-    extern void func_0038CF68(void *, void *, f32);
-    extern void func_L01_00451388_00329AD0(void *, void *, void *, f32);
-    extern s32 func_00382468(s32);
-    extern f32 func_003824E0(f32, f32);
-    extern void func_L01_004637C8(void *, void *, s32, s32, s32, s32, s32, s32);
-    extern void func_003C2880(void *);
-    extern s32 func_0038CB00(void *);
-    Vars_00329AD0 *debris = *(Vars_00329AD0 **)(moby + 0x68);
+void debris_update(u8 *moby) {
+    extern f32 angle_add(f32, f32);
+    extern s32 coll_line(void *, void *, s32, void *, void *);
+    extern void vec_reflect(void *, void *, void *);
+    extern f32 vec_length(void *);
+    extern void vec_set_length(void *, void *, f32);
+    extern void moby_offset_along_gravity(void *, void *, void *, f32);
+    extern s32 rand_below(s32);
+    extern f32 rand_range(f32, f32);
+    extern void particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
+    extern void moby_remove(void *);
+    extern s32 timer_tick_short(void *);
+    DebrisPieceVars *debris = *(DebrisPieceVars **)(moby + 0x68);
     vu0_v4 scratch;
     s32 fade_frames;
     s32 i;
-    *(f32 *)(moby + 0xF0) = func_0038DAB8(*(f32 *)(moby + 0xF0), debris->pitch);
-    *(f32 *)(moby + 0xF4) = func_0038DAB8(*(f32 *)(moby + 0xF4), debris->yaw);
+    *(f32 *)(moby + 0xF0) = angle_add(*(f32 *)(moby + 0xF0), debris->pitch);
+    *(f32 *)(moby + 0xF4) = angle_add(*(f32 *)(moby + 0xF4), debris->yaw);
     if (debris->collide) {
         *(vu0_q *)&scratch = *(vu0_q *)(moby + 0x10);
         vec_add_ab(moby + 0x10, moby + 0x10, debris);
-        if (func_003D3CB0(&scratch, moby + 0x10, 16, moby, 0)) {
+        if (coll_line(&scratch, moby + 0x10, 16, moby, 0)) {
             f32 speed;
-            func_L01_0040E790(debris, debris, D_L01_001EAA40);
-            speed = func_0038CEA8(debris);
-            func_0038CF68(debris, debris, speed * 0.76f);
+            vec_reflect(debris, debris, coll_hit_normal);
+            speed = vec_length(debris);
+            vec_set_length(debris, debris, speed * 0.76f);
         }
     } else {
         vec_add_ab(moby + 0x10, moby + 0x10, debris);
     }
-    func_L01_00451388_00329AD0(moby, debris, debris, (f32)debris->alpha * 0.0078125f * 0.0004000000189989805f);
+    moby_offset_along_gravity(moby, debris, debris, (f32)debris->alpha * 0.0078125f * 0.0004000000189989805f);
     if (debris->kind == 1) {
-        if (func_00382468(2)) {
+        if (rand_below(2)) {
             vu0_v4 random = {0};
-            random.x = func_003824E0(-1.0f, 1.0f);
-            random.y = func_003824E0(-1.0f, 1.0f);
-            random.z = func_003824E0(-1.0f, 1.0f);
+            random.x = rand_range(-1.0f, 1.0f);
+            random.y = rand_range(-1.0f, 1.0f);
+            random.z = rand_range(-1.0f, 1.0f);
             *(vu0_q *)&scratch = *(vu0_q *)&random;
-            func_0038CF68(&scratch, &scratch, 0.020000001415610313f);
-            func_L01_004637C8(moby + 0x10, &scratch, debris->colors[func_00382468(4)], 0, 0x25, debris->a, debris->b, debris->texture);
+            vec_set_length(&scratch, &scratch, 0.020000001415610313f);
+            particle_spawn_smoke_puff(moby + 0x10, &scratch, debris->colors[rand_below(4)], 0, 0x25, debris->a, debris->b, debris->texture);
         }
     }
     if (debris->kind == 4 || debris->kind == 2) {
         for (i = 0; i < 3; i++) {
             vu0_v4 random = {0};
-            random.x = func_003824E0(-1.0f, 1.0f);
-            random.y = func_003824E0(-1.0f, 1.0f);
-            random.z = func_003824E0(-1.0f, 1.0f);
+            random.x = rand_range(-1.0f, 1.0f);
+            random.y = rand_range(-1.0f, 1.0f);
+            random.z = rand_range(-1.0f, 1.0f);
             *(vu0_q *)&scratch = *(vu0_q *)&random;
-            func_0038CF68(&scratch, &scratch, 0.020000001415610313f);
-            func_L01_004637C8(moby + 0x10, &scratch, debris->colors[func_00382468(4)], 0, 0x25, debris->a, debris->b, debris->texture);
+            vec_set_length(&scratch, &scratch, 0.020000001415610313f);
+            particle_spawn_smoke_puff(moby + 0x10, &scratch, debris->colors[rand_below(4)], 0, 0x25, debris->a, debris->b, debris->texture);
         }
     }
     if (*(f32 *)(moby + 0x10) < 0.0f || *(f32 *)(moby + 0x14) < 0.0f || *(f32 *)(moby + 0x18) < 0.0f) {
-        func_003C2880(moby);
+        moby_remove(moby);
         return;
     }
     fade_frames = debris->duration / 4;
     if (debris->timer < fade_frames)
         *(f32 *)(moby + 0x2C) = (f32)debris->scale * 0.0078125f * (f32)debris->timer / (f32)fade_frames;
-    if (func_0038CB00(&debris->timer)) func_003C2880(moby);
+    if (timer_tick_short(&debris->timer)) moby_remove(moby);
 }
 /* localdecomp:end func_L01_00329AD0 */
 
 /* localdecomp:start func_L01_00329E70 */
-extern void func_L01_004450F0(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 
 
@@ -123,65 +133,65 @@ void func_L01_00329E70(Obj_00329E70 *moby) {
         }
         moby->b48 = 255;
         moby->h52 |= 2;
-        ((void (*)(Obj_00329E70 *, int, int))func_L01_004450F0)(moby, 1, -1);
+        ((void (*)(Obj_00329E70 *, int, int))moby_set_state)(moby, 1, -1);
     }
 }
 /* localdecomp:end func_L01_00329E70 */
 
 /* localdecomp:start func_L01_00329F00 */
-extern u8 *D_L01_001E001C;
-extern u8 *D_L01_001E0100;
-extern void func_L01_003362B0(u8 *a0, s32 a1);
-extern void func_L01_00335F28(u8 *a0, s32 a1);
+extern u8 *moby_array;
+extern u8 *level_cuboids_l01;
+extern void controller_retire(u8 *a0, s32 a1);
+extern void controller_set_pending_order(u8 *a0, s32 a1);
 /* Runs the steps of a scripted action node: for each of its 24 non-zero step bytes, either
    chains to another node (in turn, stored, or after moving a moby to a cuboid), ends the script,
    or hands the runner the step as its next action and returns. */
-void func_L01_00329F00(u8 *node, u8 *runner) {
+void script_node_run(u8 *node, u8 *runner) {
     u8 *node_pvars;
     u8 *runner_pvars;
     s8 *targets;
     u8 *step;
     u8 *cuboid;
     u8 *moved;
-    s32 step_index;
+    s32 step_number;
     s32 value;
 
     node_pvars = *(u8 **)(node + 104);
     runner_pvars = *(u8 **)(runner + 104);
     targets = (s8 *)(node_pvars + 160);
-    for (step_index = 0, step = node_pvars + 16; step_index < 24; step_index++, step++) {
+    for (step_number = 0, step = node_pvars + 16; step_number < 24; step_number++, step++) {
         if (*step == 0) {
             continue;
         }
-        if (step_index == 17) {
+        if (step_number == 17) {
             value = *(s32 *)(node_pvars + 164);
             if (value >= 4 || targets[value] == -1) {
                 *(s32 *)(node_pvars + 164) = 0;
             }
             if (*(s32 *)(node_pvars + 164) != -1) {
-                func_L01_00329F00(D_L01_001E001C + (((s32 *)node_pvars)[targets[*(s32 *)(node_pvars + 164)]] << 8), runner);
+                script_node_run(moby_array + (((s32 *)node_pvars)[targets[*(s32 *)(node_pvars + 164)]] << 8), runner);
                 *(s32 *)(node_pvars + 164) += 1;
             }
-        } else if (step_index == 18) {
+        } else if (step_number == 18) {
             if (*(s32 *)(runner_pvars + 76) != -1) {
-                func_L01_00329F00(D_L01_001E001C + (*(s32 *)(runner_pvars + 76) << 8), runner);
+                script_node_run(moby_array + (*(s32 *)(runner_pvars + 76) << 8), runner);
             }
-        } else if (step_index == 19) {
-            func_L01_003362B0(runner, 0);
+        } else if (step_number == 19) {
+            controller_retire(runner, 0);
             return;
-        } else if (step_index == 21) {
+        } else if (step_number == 21) {
             value = *(s32 *)(node_pvars + 100);
             if (value != -1) {
-                cuboid = D_L01_001E0100 + (value << 7);
-                moved = D_L01_001E001C + (*(s32 *)(runner_pvars + 80) << 8);
+                cuboid = level_cuboids_l01 + (value << 7);
+                moved = moby_array + (*(s32 *)(runner_pvars + 80) << 8);
                 *(s128_329AA8 *)(moved + 16) = *(s128_329AA8 *)(cuboid + 48);
                 *(s128_329AA8 *)(moved + 240) = *(s128_329AA8 *)(cuboid + 112);
             }
-            func_L01_00329F00(D_L01_001E001C + (*(s32 *)node_pvars << 8), runner);
+            script_node_run(moby_array + (*(s32 *)node_pvars << 8), runner);
         } else {
-            *(s32 *)(runner_pvars + 76) = (*(u8 **)(runner + 184) - D_L01_001E001C) >> 8;
+            *(s32 *)(runner_pvars + 76) = (*(u8 **)(runner + 184) - moby_array) >> 8;
             *(u8 **)(runner + 184) = node;
-            func_L01_00335F28(runner, step_index);
+            controller_set_pending_order(runner, step_number);
             return;
         }
     }
@@ -192,17 +202,17 @@ void func_L01_00329F00(u8 *node, u8 *runner) {
 /* The integer abs is the game's abs_asm (include/vu0.h): retail runs it on a value it has just
    tested, which the compiler would fold away. */
 #include "vu0.h"
-extern u8 *D_L01_001E001C;
+extern u8 *moby_array;
 
 /* If the node's signed link byte at slot link_slot is positive, runs the linked node it numbers
    (1-based) on the runner. */
-void func_L01_0032A0C8(void *node, u8 *runner, s32 link_slot) {
+void script_node_run_met_link(void *node, u8 *runner, s32 link_slot) {
     u8 *pvars = *(u8 **)((u8 *)node + 0x68);
     s32 link = *(s8 *)(pvars + link_slot + 0x30);
 
     if (link > 0) {
         link = abs_asm(link);
-        func_L01_00329F00(D_L01_001E001C + (*(s32 *)(pvars + link * 4 - 4) << 8), runner);
+        script_node_run(moby_array + (*(s32 *)(pvars + link * 4 - 4) << 8), runner);
     }
 }
 /* localdecomp:end func_L01_0032A0C8 */
@@ -211,23 +221,23 @@ void func_L01_0032A0C8(void *node, u8 *runner, s32 link_slot) {
 /* The integer abs is the game's abs_asm (include/vu0.h): retail runs it on a value it has just
    tested, which the compiler would fold away. */
 #include "vu0.h"
-extern u8 *D_L01_001E001C;
+extern u8 *moby_array;
 
 /* If the node's signed link byte at slot link_slot is negative, runs the linked node it numbers
    (1-based) on the runner. */
-void func_L01_0032A118(void *node, u8 *runner, s32 link_slot) {
+void script_node_run_unmet_link(void *node, u8 *runner, s32 link_slot) {
     u8 *pvars = *(u8 **)((u8 *)node + 0x68);
     s32 link = *(s8 *)(pvars + link_slot + 0x30);
 
     if (link < 0) {
         link = abs_asm(link);
-        func_L01_00329F00(D_L01_001E001C + (*(s32 *)(pvars + link * 4 - 4) << 8), runner);
+        script_node_run(moby_array + (*(s32 *)(pvars + link * 4 - 4) << 8), runner);
     }
 }
 /* localdecomp:end func_L01_0032A118 */
 
 /* localdecomp:start func_L01_0032A168 */
-extern s32 D_001D545C;
+extern s32 level_current;
 #include "vu0.h"
 
 typedef struct {
@@ -251,20 +261,20 @@ typedef struct {
     u8 b39;
     u8 b3a;
     u8 b3b;
-} V_32A168;
+} CutsceneTriggerVars;
 
 typedef struct {
     u8 p0[0x20];
     u8 b20;
     u8 p21[0x47];
-    V_32A168 *vars;
+    CutsceneTriggerVars *vars;
     u8 p6c[0x28];
     u8 b94;
     u8 p95[0x1B];
     u8 bb0;
     u8 pb1[0xB];
     u8 bbc;
-} O_32A168;
+} CutsceneTriggerMoby;
 
 typedef struct {
     u8 p0[0x80];
@@ -277,7 +287,7 @@ typedef struct {
     s32 w25C4;
     u8 p25C8[0x2850 - 0x25C8];
     s32 w2850;
-} H_32A168;
+} CutsceneTriggerHeroView;
 
 typedef struct {
     u8 p0[0x26];
@@ -291,7 +301,7 @@ typedef struct {
     void (*f24)(s32, s32);
     u8 p28[0x1C];
     void (*f44)(s32);
-} Vt_32A168;
+} CutsceneTriggerClassCallbacks;
 
 typedef struct {
     u8 p0[0x30];
@@ -300,68 +310,68 @@ typedef struct {
     u16 h34;
     u8 p36[0x2E];
     void (*f64)(u8 *);
-} E_32A168;
+} CutsceneTriggerWokenMoby;
 
-extern u8 D_001D5530[8];
+extern u8 item_owned_flags[8];
 __asm__(".extern D_001D5530, 16");
-extern u8 D_001BBC40[][16];
-extern u8 *D_001D52FC;
-extern s32 D_L01_001DFB40;
-extern s32 D_L01_001DFB94;
+extern u8 progress_flags[][16];
+extern u8 *hero_pad;
+extern s32 frame_counter;
+extern s32 level_occlusion_mode;
 extern s32 D_L01_001E1880;
-extern s32 D_L01_001DFC28;
-extern f32 D_L01_001DF950;
-extern s32 D_L01_001E6DB0[];
-extern s32 D_L01_001D6694;
-extern s32 D_L01_001D6690;
-extern s32 D_L01_002D15F0[];
-extern u8 D_00142CAD[];
+extern s32 ship_sequence_mode_requested;
+extern f32 screen_fade_level;
+extern s32 cutscene_playing_id[];
+extern s32 game_mode_current;
+extern s32 game_mode_requested;
+extern s32 message_slots[];
+extern u8 gravity_boots_owned[];
 extern u8 D_0014275D[];
 extern u8 D_0014275C[];
-extern u8 D_00142CA0[];
-extern u8 D_00142CBE[];
+extern u8 item_owned[];
+extern u8 item_owned_1e_us[];
 extern u8 D_00142D62[];
-extern u8 D_001426E0[];
+extern u8 story_flags[];
 extern u8 D_001BBDA2;
 extern u8 D_L01_001DFE82;
-extern u32 D_00142BA0[];
-extern u8 D_L01_001EA7C0[];
-extern s32 D_L01_001F3F40[];
-extern s16 **D_L01_002AF350[];
-extern H_32A168 D_001A4BE0;
+extern u32 popup_seen_bits[];
+extern u8 popup_queue[];
+extern s32 level_chunk_current[];
+extern s16 **cutscene_level_scene_lists[];
+extern CutsceneTriggerHeroView hero;
 extern G_32A168 D_0016C580;
-extern u8 D_001A4C60[];
+extern u8 hero_position[];
 
-extern void func_L01_00456230(void *, s32);
-extern s32 func_L01_00456250(void *);
-extern void func_003C2880(void *);
-extern s32 func_00382380(void *, s32, s32);
-extern s32 func_00392B20(void *, s32);
-extern s32 func_00392C78(void *);
-extern void func_L01_004BA7B8(void);
-extern s32 func_L01_004BA800(void);
-extern void func_L01_004F50C8(void *, void *, s32, s32);
-extern void func_L01_0044CCC8(s32);
-extern void func_0039EF28(void);
-extern void func_L01_0044FC48(s32, s32);
-extern void func_L01_0043B510(s32);
-extern void func_L01_004A3610(u8 *, u8 *);
-extern void func_00392DF0(s32, s32);
-extern void func_003A0EC0(s32, s32, s32, s32, s32);
-extern void func_0039EC28(s32, s32);
-extern void func_L01_0042B068(s32, s32);
-extern Vt_32A168 *func_L01_0043B548(s32, s32);
-extern void func_L01_00419188(s32);
-extern void func_L01_00452560(s32, s32, s32, s32, s32, s32, s32);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_003C3D30(void *, s32, s32, f32);
-extern void func_L01_00511A40(void *, s32, f32);
+extern void moby_set_triggered(void *, s32);
+extern s32 moby_is_triggered(void *);
+extern void moby_remove(void *);
+extern s32 point_in_cuboid(void *, s32, s32);
+extern s32 popup_queue_push(void *, s32);
+extern s32 popup_queue_show_next(void *);
+extern void scene_start_fade_begin(void);
+extern s32 game_mode_in_cutscene(void);
+extern void hero_teleport(void *, void *, s32, s32);
+extern void hero_item_grant(s32);
+extern void objectives_refresh_all(void);
+extern void message_show_from_table(s32, s32);
+extern void progress_flag_set(s32);
+extern void checkpoint_save(u8 *, u8 *);
+extern void request_level_change(s32, s32);
+extern void game_mode_push(s32, s32, s32, s32, s32);
+extern void autosave_request(s32, s32);
+extern void level_chunk_load(s32, s32);
+extern CutsceneTriggerClassCallbacks *class_vtable_get_kind0(s32, s32);
+extern void item_give(s32);
+extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
+extern void vec_scale(void *, void *, f32);
+extern f32 raycast_down_height_front(void *, s32, s32, f32);
+extern void hero_move_to(void *, s32, f32);
 
 /* Update of what is probably a cutscene trigger moby: waits until triggered and allowed, loads
    its scenes, starts them behind a screen fade and, once they end, gives its rewards (items,
    flags, triggered mobys, level change or hero move) and removes itself. */
-void func_L01_0032A168(O_32A168 *moby) {
-    V_32A168 *pvars;
+void cutscene_trigger_update(CutsceneTriggerMoby *moby) {
+    CutsceneTriggerVars *pvars;
     s32 i;
     s32 j;
     s32 scene_id;
@@ -370,93 +380,93 @@ void func_L01_0032A168(O_32A168 *moby) {
     s32 granted_early;
     s16 **tbl;
     s16 *p;
-    u8 *hero;
-    E_32A168 *woken;
+    u8 *ratchet;
+    CutsceneTriggerWokenMoby *woken;
     vu0_v4 vector;
-    Vt_32A168 *vt;
+    CutsceneTriggerClassCallbacks *vt;
     s32 c;
     u32 request;
 
     pvars = moby->vars;
-    if (D_001D545C == 0x11 && moby->b20 == 0 && pvars->w10 != 0 && (D_001BBC40[D_001D545C][moby->bb0] & 0x80)) {
+    if (level_current == 0x11 && moby->b20 == 0 && pvars->w10 != 0 && (progress_flags[level_current][moby->bb0] & 0x80)) {
         for (i = 0; i < 4; i++) {
             if (pvars->w20[i] >= 0) {
-                func_L01_00456230(D_L01_001E001C + (pvars->w20[i] << 8), 1);
+                moby_set_triggered(moby_array + (pvars->w20[i] << 8), 1);
             }
         }
-        func_003C2880(moby);
+        moby_remove(moby);
         return;
     }
-    if (D_L01_001DFB40 <= 0) {
+    if (frame_counter <= 0) {
         return;
     }
     switch (moby->b20) {
     case 0:
-        if (pvars->c9 != -1 && D_001D5530[pvars->c9] != 0) {
-            func_003C2880(moby);
+        if (pvars->c9 != -1 && item_owned_flags[pvars->c9] != 0) {
+            moby_remove(moby);
             return;
         }
-        if (moby->bb0 != 0xFF && (D_001BBC40[D_001D545C][moby->bb0] & 0x80)) {
-            func_003C2880(moby);
+        if (moby->bb0 != 0xFF && (progress_flags[level_current][moby->bb0] & 0x80)) {
+            moby_remove(moby);
             return;
         }
-        func_L01_004450F0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
     case 1:
-        if (pvars->ba == 0 && func_L01_00456250(moby) == 0 && moby->bbc == 0) {
+        if (pvars->ba == 0 && moby_is_triggered(moby) == 0 && moby->bbc == 0) {
             return;
         }
         pvars->ba = 1;
-        func_L01_004450F0(moby, 2, -1);
+        moby_set_state(moby, 2, -1);
     case 2:
         if (pvars->w14 != 0) {
-            if (D_00142CAD[0] == 0) {
+            if (gravity_boots_owned[0] == 0) {
                 return;
             }
             if (D_0014275D[0] == 0) {
                 return;
             }
-            if (D_001D545C == 0xD) {
-                if ((*(s32 *)(D_001D52FC + 0x1A4) & 0x10) == 0) {
+            if (level_current == 0xD) {
+                if ((*(s32 *)(hero_pad + 0x1A4) & 0x10) == 0) {
                     return;
                 }
-                if (D_L01_002D15F0[0] == 0xC) {
+                if (message_slots[0] == 0xC) {
                     return;
                 }
             }
         }
-        if (D_001D545C == 4 && D_L01_001D6694 == 6) {
+        if (level_current == 4 && game_mode_current == 6) {
             return;
         }
         if (pvars->ba == 0) {
-            func_L01_004450F0(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
             return;
         }
-        if (D_001A4BE0.w25C4 == 0x1C) {
+        if (hero.w25C4 == 0x1C) {
             return;
         }
-        if (D_001A4BE0.w25C4 == 0x31) {
+        if (hero.w25C4 == 0x31) {
             return;
         }
-        if (D_001A4BE0.w2850 <= 0) {
+        if (hero.w2850 <= 0) {
             return;
         }
-        if (D_L01_001D6694 != 0) {
+        if (game_mode_current != 0) {
             return;
         }
-        if (pvars->w0 != -1 && func_00382380(&D_001A4BE0.x80, pvars->w0, 0) == 0) {
+        if (pvars->w0 != -1 && point_in_cuboid(&hero.x80, pvars->w0, 0) == 0) {
             return;
         }
         nothing_to_play = 1;
-        D_L01_001E1880 = D_L01_001DFB94;
+        D_L01_001E1880 = level_occlusion_mode;
         scene_id = -1;
-        if (D_L01_002AF350[D_001D545C] != 0 && D_L01_002AF350[D_001D545C][pvars->b8] != 0) {
-            for (j = 0; D_L01_002AF350[D_001D545C][pvars->b8][j] != -1; j++) {
-                scene_id = D_L01_002AF350[D_001D545C][pvars->b8][j];
-                if (pvars->bd == 0 && (pvars->w34 == -1 || (D_001BBC40[D_001D545C][pvars->w34] & 0x80)) &&
-                    (D_00142BA0[(u32)scene_id >> 2] & (1 << (scene_id & 0x1F)))) {
+        if (cutscene_level_scene_lists[level_current] != 0 && cutscene_level_scene_lists[level_current][pvars->b8] != 0) {
+            for (j = 0; cutscene_level_scene_lists[level_current][pvars->b8][j] != -1; j++) {
+                scene_id = cutscene_level_scene_lists[level_current][pvars->b8][j];
+                if (pvars->bd == 0 && (pvars->w34 == -1 || (progress_flags[level_current][pvars->w34] & 0x80)) &&
+                    (popup_seen_bits[(u32)scene_id >> 2] & (1 << (scene_id & 0x1F)))) {
                     continue;
                 }
-                if (func_00392B20(D_L01_001EA7C0, scene_id) == 0 && j == 0) {
+                if (popup_queue_push(popup_queue, scene_id) == 0 && j == 0) {
                     return;
                 }
                 nothing_to_play = 0;
@@ -464,116 +474,116 @@ void func_L01_0032A168(O_32A168 *moby) {
         }
         if (nothing_to_play != 0) {
             pvars->bf = 0;
-            func_L01_004450F0(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
             return;
         }
         pvars->bf = 1;
-        func_00392C78(D_L01_001EA7C0);
-        if (D_L01_001DFB40 < 5 || D_L01_001DF950 >= 0.83f) {
-            D_L01_001DF950 = 1.5f;
-            func_L01_004BA7B8();
+        popup_queue_show_next(popup_queue);
+        if (frame_counter < 5 || screen_fade_level >= 0.83f) {
+            screen_fade_level = 1.5f;
+            scene_start_fade_begin();
         }
-        func_L01_004450F0(moby, 3, -1);
+        moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (D_001D545C == 3 && pvars->b8 == 0) {
-            D_L01_001DFB94 = 0;
+        if (level_current == 3 && pvars->b8 == 0) {
+            level_occlusion_mode = 0;
         }
-        if (D_001D545C == 0xA && (u32)(D_L01_001E6DB0[0] - 5) < 2) {
-            D_L01_001DFB94 = 0;
+        if (level_current == 0xA && (u32)(cutscene_playing_id[0] - 5) < 2) {
+            level_occlusion_mode = 0;
         }
-        if (D_L01_001D6694 != 2) {
-            if (D_L01_001DFB40 < 300 && D_L01_001DF950 > 0.7f) {
-                D_L01_001DF950 = 1.5f;
+        if (game_mode_current != 2) {
+            if (frame_counter < 300 && screen_fade_level > 0.7f) {
+                screen_fade_level = 1.5f;
             }
-            if (pvars->w14 != 0 && D_001D545C == 0xD && D_L01_001D6690 != 6 && D_L01_001D6694 != 6) {
+            if (pvars->w14 != 0 && level_current == 0xD && game_mode_requested != 6 && game_mode_current != 6) {
                 vector.x = 260.53f;
                 vector.y = 268.38f;
                 vector.z = 100.0f;
-                D_L01_001DFC28 = 1;
+                ship_sequence_mode_requested = 1;
                 D_0016C580.h26 = 1;
                 D_0016C580.q70 = *(vu0_q *)&vector;
             }
         }
-        if (func_L01_004BA800() == 0) {
+        if (game_mode_in_cutscene() == 0) {
             if (pvars->w4 != -1) {
-                func_L01_004F50C8(D_L01_001E0100 + (pvars->w4 << 7) + 0x30, D_L01_001E0100 + (pvars->w4 << 7) + 0x70, 0, 1);
+                hero_teleport(level_cuboids_l01 + (pvars->w4 << 7) + 0x30, level_cuboids_l01 + (pvars->w4 << 7) + 0x70, 0, 1);
             }
-            func_L01_004450F0(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
-        if (D_001D545C != 0 || pvars->c9 == -1 || func_L01_004BA800() != 0) {
+        if (level_current != 0 || pvars->c9 == -1 || game_mode_in_cutscene() != 0) {
             goto chk;
         }
         granted_early = 0;
         if (pvars->c9 != -1) {
-            func_L01_0044CCC8(pvars->c9);
-            func_0039EF28();
+            hero_item_grant(pvars->c9);
+            objectives_refresh_all();
             if (pvars->c9 != 0x18) {
-                func_L01_0044FC48(pvars->c9, 0);
+                message_show_from_table(pvars->c9, 0);
             }
             granted_early = 1;
         }
-        if (moby->bb0 != 0xFF && (D_001BBC40[D_001D545C][moby->bb0] & 0x80) == 0) {
-            func_L01_0043B510(moby->bb0);
+        if (moby->bb0 != 0xFF && (progress_flags[level_current][moby->bb0] & 0x80) == 0) {
+            progress_flag_set(moby->bb0);
             granted_early = 1;
         }
         if (pvars->cb != 0) {
             if (*(u32 *)((u8 *)pvars + 0xC) & 0xFFFF0000) {
                 if (pvars->w4 != -1) {
-                    func_L01_004A3610(D_L01_001E0100 + (pvars->w4 << 7) + 0x30, D_L01_001E0100 + (pvars->w4 << 7) + 0x70);
+                    checkpoint_save(level_cuboids_l01 + (pvars->w4 << 7) + 0x30, level_cuboids_l01 + (pvars->w4 << 7) + 0x70);
                 } else {
-                    func_L01_004A3610((u8 *)moby + 0x10, (u8 *)moby + 0xF0);
+                    checkpoint_save((u8 *)moby + 0x10, (u8 *)moby + 0xF0);
                 }
             }
         }
         if (pvars->cc != -1) {
             if (pvars->b39 == 0) {
-                func_00392DF0(pvars->cc, 1);
+                request_level_change(pvars->cc, 1);
             } else {
-                D_L01_001D6694 = 3;
-                D_L01_001D6690 = -2;
-                func_003A0EC0(6, 2, 1, pvars->cc, 0);
+                game_mode_current = 3;
+                game_mode_requested = -2;
+                game_mode_push(6, 2, 1, pvars->cc, 0);
             }
         } else if (granted_early != 0 || pvars->bf != 0) {
-            func_0039EC28(0, -1);
+            autosave_request(0, -1);
         }
     chk:
         if (moby->b20 != 4) {
             break;
         }
     case 4:
-        D_L01_001DFB94 = D_L01_001E1880;
+        level_occlusion_mode = D_L01_001E1880;
         granted = 0;
         if (pvars->c9 != -1) {
-            func_L01_0044CCC8(pvars->c9);
-            func_0039EF28();
-            func_L01_0044FC48(pvars->c9, 0);
+            hero_item_grant(pvars->c9);
+            objectives_refresh_all();
+            message_show_from_table(pvars->c9, 0);
             if (pvars->c38 != -1) {
-                func_L01_0044CCC8(pvars->c38);
-                func_0039EF28();
-                func_L01_0044FC48(pvars->c38, 1);
+                hero_item_grant(pvars->c38);
+                objectives_refresh_all();
+                message_show_from_table(pvars->c38, 1);
             }
             granted = 1;
         }
-        if (moby->bb0 != 0xFF && (D_001BBC40[D_001D545C][moby->bb0] & 0x80) == 0) {
-            func_L01_0043B510(moby->bb0);
+        if (moby->bb0 != 0xFF && (progress_flags[level_current][moby->bb0] & 0x80) == 0) {
+            progress_flag_set(moby->bb0);
             granted = 1;
         }
         if (pvars->w10 != 0) {
-            if (D_001D545C == 0x13) {
-                D_001426E0[0x82] |= 1;
-                func_0039EF28();
-            } else if (D_001D545C == 0x11) {
-                if (D_00142CA0[0x22] == 0) {
-                    D_00142CA0[0x22] = 1;
+            if (level_current == 0x13) {
+                story_flags[0x82] |= 1;
+                objectives_refresh_all();
+            } else if (level_current == 0x11) {
+                if (item_owned[0x22] == 0) {
+                    item_owned[0x22] = 1;
                     D_00142D62[0] = 1;
-                    func_0039EF28();
-                    func_L01_00452560(0, 0xF, 0x14EB, 0x96, 0, 0, 0);
+                    objectives_refresh_all();
+                    message_slot_show(0, 0xF, 0x14EB, 0x96, 0, 0, 0);
                 }
-            } else if (D_001D545C == 7) {
-                if (D_00142CBE[0] == 0) {
-                    func_L01_00419188(0x1E);
-                    func_L01_00452560(0, 0xF, 0xAF0, 0x96, 0, 0, 0);
+            } else if (level_current == 7) {
+                if (item_owned_1e_us[0] == 0) {
+                    item_give(0x1E);
+                    message_slot_show(0, 0xF, 0xAF0, 0x96, 0, 0, 0);
                 }
             } else {
                 D_0014275C[0] = 1;
@@ -582,85 +592,85 @@ void func_L01_0032A168(O_32A168 *moby) {
         }
         if (pvars->cb > 0 && (*(u32 *)((u8 *)pvars + 0xC) & 0xFFFF0000)) {
             if (pvars->w4 != -1) {
-                func_L01_004A3610(D_L01_001E0100 + (pvars->w4 << 7) + 0x30, D_L01_001E0100 + (pvars->w4 << 7) + 0x70);
+                checkpoint_save(level_cuboids_l01 + (pvars->w4 << 7) + 0x30, level_cuboids_l01 + (pvars->w4 << 7) + 0x70);
             } else {
-                func_L01_004A3610(D_001A4C60, D_001A4C60 + 0x10);
+                checkpoint_save(hero_position, hero_position + 0x10);
             }
         }
         for (i = 0; i < 4; i++) {
             if (pvars->w20[i] >= 0) {
-                func_L01_00456230(D_L01_001E001C + (pvars->w20[i] << 8), 1);
+                moby_set_triggered(moby_array + (pvars->w20[i] << 8), 1);
             }
         }
-        if (D_001D545C == 0x16) {
+        if (level_current == 0x16) {
             if (pvars->w20[0] >= 0) {
-                vt = func_L01_0043B548(0x19E1, 0x6C);
+                vt = class_vtable_get_kind0(0x19E1, 0x6C);
                 vt->f24(0, 0);
                 vt->f44(1);
-                D_001BBC40[0x16][2] = 0x80;
+                progress_flags[0x16][2] = 0x80;
                 D_L01_001DFE82 = 0x80;
-                request = ((D_001D545C & 0x1F) << 11) | 0x64;
-                D_001426E0[0x72] = request;
-                D_001426E0[0x71] = request >> 8;
+                request = ((level_current & 0x1F) << 11) | 0x64;
+                story_flags[0x72] = request;
+                story_flags[0x71] = request >> 8;
             }
         }
         if (pvars->cc != -1) {
-            if (D_001D545C == 0xA && pvars->b8 == 0) {
-                func_L01_0042B068(1, 0);
-            } else if (pvars->cc == D_001D545C) {
-                if (D_L01_001F3F40[3] > 0) {
-                    func_L01_0042B068(1 - D_L01_001F3F40[0], 0);
+            if (level_current == 0xA && pvars->b8 == 0) {
+                level_chunk_load(1, 0);
+            } else if (pvars->cc == level_current) {
+                if (level_chunk_current[3] > 0) {
+                    level_chunk_load(1 - level_chunk_current[0], 0);
                 } else {
                     goto lab_a40;
                 }
             } else {
             lab_a40:
                 if (pvars->b39 == 0) {
-                    func_00392DF0(pvars->cc, 1);
+                    request_level_change(pvars->cc, 1);
                 } else {
-                    D_L01_001D6694 = 3;
-                    D_L01_001D6690 = -2;
-                    func_003A0EC0(6, 2, 1, pvars->cc, 0);
+                    game_mode_current = 3;
+                    game_mode_requested = -2;
+                    game_mode_push(6, 2, 1, pvars->cc, 0);
                 }
             }
         } else if (granted != 0 || pvars->bf != 0) {
             if (pvars->cb != pvars->cc) {
-                func_0039EC28(0, -1);
+                autosave_request(0, -1);
             }
         }
         if (pvars->w30 != -1) {
-            woken = (E_32A168 *)(D_L01_001E001C + (pvars->w30 << 8));
-            func_L01_00456230(woken, 1);
+            woken = (CutsceneTriggerWokenMoby *)(moby_array + (pvars->w30 << 8));
+            moby_set_triggered(woken, 1);
             woken->h34 &= ~2;
             woken->b30 = 0xFF;
             woken->f64((u8 *)woken);
         }
         if (pvars->b3a != 0) {
-            func_0038CE20(&vector, &D_001A4BE0, 3.0f);
-            vec_add_ab(&vector, &vector, &D_001A4BE0.x80);
+            vec_scale(&vector, &hero, 3.0f);
+            vec_add_ab(&vector, &vector, &hero.x80);
             vector.z += 0.5f;
-            vector.z = func_003C3D30(&vector, 0, 0, 0.5f);
-            if (fabs_asm(D_001A4BE0.z88 - vector.z) > 0.3f) {
+            vector.z = raycast_down_height_front(&vector, 0, 0, 0.5f);
+            if (fabs_asm(hero.z88 - vector.z) > 0.3f) {
                 return;
             }
-            func_L01_00511A40(&vector, 1, D_001A4BE0.f98);
+            hero_move_to(&vector, 1, hero.f98);
         }
         if (pvars->b3b != 0 && moby->b94 == 3) {
-            func_003A0EC0(5, 1, 6, 0, 0);
+            game_mode_push(5, 1, 6, 0, 0);
         }
-        func_003C2880(moby);
+        moby_remove(moby);
         break;
     }
 }
 /* localdecomp:end func_L01_0032A168 */
 
 /* localdecomp:start func_L01_0032AD70 */
-extern s32 D_001D545C;
-extern s16 **D_L01_002AF350[];
+extern s32 level_current;
+extern s16 **cutscene_level_scene_lists[];
 
 /* Returns the first id of the moby's scene list for the current level, or 0 without one. */
-s32 func_L01_0032AD70(u8 *moby) {
-    s16 **level_lists = D_L01_002AF350[D_001D545C];
+s32 cutscene_trigger_first_scene(u8 *moby) {
+    s16 **level_lists = cutscene_level_scene_lists[level_current];
     u8 *pvars = *(u8 **)(moby + 0x68);
     s16 *list;
 

@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005D1AB8 */
 /* LOG func_L39_005D1AB8: body matches retail's instructions (only prologue/epilogue differ).
@@ -11,10 +15,10 @@
 typedef int u128_t __attribute__((mode(TI)));
 
 extern u8 *func_L39_005C4390(s32);
-extern int func_0019D510(void);
-extern unsigned char *D_L39_00296984[];
+extern int mp_rand(void);
+extern unsigned char *glow_particle_textures[];
 
-/* from this file's neighbour func_L39_005C8990 (same effect-spawn shape) */
+/* from this file's neighbour `particle_spawn_type_21_mp` (same effect-spawn shape) */
 /* Spawns a type 91 particle with a position, velocity, color, lifetime, size and pull (`g` times
    0.0004); a texture or blend of -1 takes the default. Returns the particle, or 0 if the
    lifetime is 0 or none is free. */
@@ -37,11 +41,11 @@ void *func_L39_005D1AB8(void *position, void *velocity, int color, int a3, int l
             *(unsigned char *)(particle + 3) = 0x48;
         *(unsigned char *)(particle + 1) = 0;
         *(float *)(particle + 0xC) = size;
-        *(unsigned char *)(particle + 8) = func_0019D510();
+        *(unsigned char *)(particle + 8) = mp_rand();
         if (texture == -1)
-            *(unsigned char *)(particle + 2) = (*D_L39_00296984)[0];
+            *(unsigned char *)(particle + 2) = (*glow_particle_textures)[0];
         else
-            *(unsigned char *)(particle + 2) = (*D_L39_00296984)[texture];
+            *(unsigned char *)(particle + 2) = (*glow_particle_textures)[texture];
         *(short *)(particle + 0xA) = life;
         data = particle + 0x20;
         *(short *)(data + 0x18) = life;

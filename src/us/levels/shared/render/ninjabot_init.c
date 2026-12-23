@@ -1,25 +1,26 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L06_0034F9B8 (src/levels/shared/L06_0034A2B8.c) */
 #include "vu0.h"
 extern s32 func_0037E1D8(s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
+extern void moby_set_state(void *, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
 #include "vu0.h"
-extern s32 func_L06_0034ECC8(u8 *);
+extern s32 ninjabot_init_us(u8 *);
 
 /* localdecomp:start func_L06_0034ECC8 */
-/* func_L06_0034ECC8: from the NTSC-U draft of func_L06_0034ECC8, with PAL names, PAL (50 Hz) constants and PAL anim ids 3/5/8;
+/* `ninjabot_init_us`: from the NTSC-U draft of `ninjabot_init_us`, with PAL names, PAL (50 Hz) constants and PAL anim ids 3/5/8;
  * the store order (0x190 before 0x1A8, 0x194 after it; 0x180/0x184/0x188) and the u128 temp scope fix the scheduling and register choice */
 typedef int u128_0034F9B8 __attribute__((mode(TI)));
 extern s32 func_0037E1D8(s32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L06_00349480(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_set_variant_colors(void *);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
-s32 func_L06_0034ECC8(u8 *a) {
+extern void moby_sounds_stop(void *, s32);
+s32 ninjabot_init_us(u8 *a) {
     u8 *d = *(u8 **)(a + 0x68);
     { u128_0034F9B8 t = *(u128_0034F9B8 *)(a + 0x10);
       *(u128_0034F9B8 *)(d + 0x910) = t;
@@ -46,31 +47,31 @@ s32 func_L06_0034ECC8(u8 *a) {
     *(f32 *)(d + 0x78) = 0.5f; *(f32 *)(d + 0x7C) = 1.5f;
     *(f32 *)(d + 0x80) = 1.5184364f; *(f32 *)(d + 0xA0) = 0.34906584f;
     *(f32 *)(d + 0x9C) = 0.0027222223f;
-    func_L01_00458A70(a, 0.005f, 0.13333334f, 0.0069813174f, 0.20943953f);
+    walker_set_params(a, 0.005f, 0.13333334f, 0.0069813174f, 0.20943953f);
     d[0x58] = 20; d[0x5A] = 14;
     if (!*(s16 *)(d + 0x34)) { *(s16 *)(d + 0x34) = 20; *(f32 *)(d + 0x30) = 20.0f; }
     d[0x3E] = 1; d[0x39] = 0; d[0x3F] = 0; *(f32 *)(d + 0x40) = 1.0f;
-    func_L06_00349480(a);
+    moby_set_variant_colors(a);
     *(s32 *)(d + 0x934) = -1;
-    func_L01_00441FB8(a, 1, 0);
+    moby_set_state(a, 1, 0);
     if (a[0x43]) func_003BE4F0(a, 0, 0, 0);
     if (*(s32 *)(d + 0x94C)) {
-        func_L01_00441FB8(a, 31, -1);
+        moby_set_state(a, 31, -1);
         if (a[0x43] != 5) func_003BE4F0(a, 5, 0, 4);
     }
     if (*(s32 *)(d + 0x954)) {
         if (a[0x43] != 6) func_003BE4F0(a, 6, 0, 6);
-        func_L01_00441FB8(a, 4, -1);
+        moby_set_state(a, 4, -1);
     }
     if (*(s32 *)(d + 0x950) != -1) {
-        func_L01_00441FB8(a, 5, -1);
+        moby_set_state(a, 5, -1);
         if (a[0x43] != 6) func_003BE4F0(a, 6, 0, 10);
     }
     if (*(s32 *)(d + 0x958)) {
         *(s32 *)(a + 0x98) = 0;
         *(u16 *)(a + 0x34) = (*(u16 *)(a + 0x34) | 0x41) & 0xEFFF;
-        func_L01_004A6DF8(a, 1);
-        func_L01_00441FB8(a, 37, 5);
+        moby_sounds_stop(a, 1);
+        moby_set_state(a, 37, 5);
     }
     return 0;
 }

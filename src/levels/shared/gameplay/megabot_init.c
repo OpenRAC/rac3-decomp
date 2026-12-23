@@ -1,8 +1,13 @@
+#include "names/levels/frontbin.h"
+#include "names/levels/level_06.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l06_0021cb00.h"
+#include "names/variants/levels/shared/gameplay/megabot_init.h"
 #include "vu0.h"
 #include "common.h"
 
 /* declared by functions of L06_003506E0.c, which this file was cut from */
-extern void func_L06_00350BB8(void *arg0, u8 *arg1);
+extern void megabot_place_turret(void *arg0, u8 *arg1);
 typedef struct {
     u8 pad0[32];
     u8 state;
@@ -10,26 +15,26 @@ typedef struct {
     u16 flags;
     u8 pad2[104 - 54];
     void *vars;
-} Moby_0034F9E8;
-extern void func_L06_00350788(Moby_0034F9E8 *, void *);
+} MegabotMoby;
+extern void megabot_init(MegabotMoby *, void *);
 
 /* localdecomp:start func_L06_00350788 */
-extern void *D_L06_0021CB00[];
-extern void func_L06_00351410_00350788(Moby_0034F9E8 *, void *);
-extern void *func_003C24B0(s32, s32);
-extern void func_L06_00351358(void *, void *);
-extern void func_003C7C38(void *);
-extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
-extern void func_L06_0045B1F8(void *, void *, void *, void *);
-extern void func_0038CB78(void *, s32, s32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L06_00351930(u8 *, u8 *, s32, s32, s32);
-extern void func_L01_004AA7E8(void *, s32);
+extern void *map_path_table[];
+extern void megabot_path_marks(MegabotMoby *, void *);
+extern void *moby_spawn(s32, s32);
+extern void megabot_double_scale(void *, void *);
+extern void moby_update_bounds(void *);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void path_locate(void *, void *, void *, void *);
+extern void fill_words(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_blend_with_part(u8 *, u8 *, s32, s32, s32);
+extern void moby_sounds_stop(void *, s32);
 
 /* Sets up a new Megabot: finds its path, spawns the turret part moby (class 0x169B), fills in
    health (150 by default), hit reaction and movement settings, and chooses the starting state
    and animation. With +0x26C set it starts hidden in state 6. */
-void func_L06_00350788(Moby_0034F9E8 *m, void *pvars_arg) {
+void megabot_init(MegabotMoby *m, void *pvars_arg) {
     u8 *pvars = pvars_arg;
     u8 *moby_bytes = (u8 *)m;
     s32 start_hidden;
@@ -38,22 +43,22 @@ void func_L06_00350788(Moby_0034F9E8 *m, void *pvars_arg) {
         *(s32 *)(pvars + 0x358) = 0;
         *(s32 *)(pvars + 0x338) = 0;
     } else {
-        *(void **)(pvars + 0x358) = D_L06_0021CB00[*(s32 *)(pvars + 0x300)];
-        func_L06_00351410_00350788(m, pvars);
+        *(void **)(pvars + 0x358) = map_path_table[*(s32 *)(pvars + 0x300)];
+        megabot_path_marks(m, pvars);
     }
     moby_bytes[0x30] = 0x80;
     *(s16 *)(moby_bytes + 0x32) = 0x40;
     (*(u8 **)(moby_bytes + 0x24))[0x46] = 5;
     {
-        u8 *turret = func_003C24B0(0x169B, 0x80);
+        u8 *turret = moby_spawn(0x169B, 0x80);
         *(u8 **)(pvars + 0x260) = turret;
         *(u8 **)(pvars + 0x240) = turret;
     }
-    func_L06_00351358(m, pvars);
-    *(Moby_0034F9E8 **)(*(u8 **)(pvars + 0x260) + 0xB8) = m;
+    megabot_double_scale(m, pvars);
+    *(MegabotMoby **)(*(u8 **)(pvars + 0x260) + 0xB8) = m;
     *(long *)(*(u8 **)(pvars + 0x260) + 0x38) = *(long *)(moby_bytes + 0x38);
-    func_L06_00350BB8(m, pvars);
-    func_003C7C38(*(u8 **)(pvars + 0x260));
+    megabot_place_turret(m, pvars);
+    moby_update_bounds(*(u8 **)(pvars + 0x260));
     *(s16 *)(*(u8 **)(pvars + 0x260) + 0x32) = 0x40;
     *(*(u8 **)(pvars + 0x260) + 0x30) = 0x80;
     *(u16 *)(*(u8 **)(pvars + 0x260) + 0x34) |= 0x100;
@@ -88,7 +93,7 @@ void func_L06_00350788(Moby_0034F9E8 *m, void *pvars_arg) {
     *(f32 *)(pvars + 0x9C) = 0.00392f;
     *(u32 *)(pvars + 0xA8) |= 0x80;
     pvars[0x158] = 0x14;
-    func_L01_0045BD78(m, 0.0056000003f, 0.10000001f, 0.010053097f, 0.25132743f);
+    walker_set_params(m, 0.0056000003f, 0.10000001f, 0.010053097f, 0.25132743f);
     *(s32 *)(pvars + 0x394) = 0;
     *(s32 *)(pvars + 0x398) = 0;
     pvars[0x1A8] = 0xFF;
@@ -97,7 +102,7 @@ void func_L06_00350788(Moby_0034F9E8 *m, void *pvars_arg) {
     *(f32 *)(pvars + 0x1B8) = 0.1f;
     *(f32 *)(pvars + 0x1BC) = 0.2f;
     if (*(s32 *)(pvars + 0x270) == 0) {
-        func_L06_0045B1F8(*(void **)(pvars + 0x358), moby_bytes + 0x10, pvars + 0x344, pvars + 0x348);
+        path_locate(*(void **)(pvars + 0x358), moby_bytes + 0x10, pvars + 0x344, pvars + 0x348);
     }
     *(s32 *)(pvars + 0x350) = 0;
     *(s32 *)(pvars + 0x324) = 0;
@@ -121,8 +126,8 @@ void func_L06_00350788(Moby_0034F9E8 *m, void *pvars_arg) {
     *(void **)(pvars + 0x4F4) = pvars + 0x364;
     *(void **)(pvars + 0x4F8) = pvars + 0x368;
     *(s32 *)(pvars + 0x360) = 0;
-    func_0038CB78(pvars + 0x3A0, 0, 0x80);
-    func_0038CB78(pvars + 0x420, 0, 0x80);
+    fill_words(pvars + 0x3A0, 0, 0x80);
+    fill_words(pvars + 0x420, 0, 0x80);
     start_hidden = *(s32 *)(pvars + 0x26C);
     if (start_hidden != 0) {
         if (start_hidden >= 2) {
@@ -130,21 +135,21 @@ void func_L06_00350788(Moby_0034F9E8 *m, void *pvars_arg) {
         } else if (start_hidden < 0) {
             *(s32 *)(pvars + 0x26C) = 0;
         }
-        func_L01_004450F0(m, 1, 6);
-        func_L06_00351930(moby_bytes, pvars, 0, 0, 0);
+        moby_set_state(m, 1, 6);
+        moby_anim_blend_with_part(moby_bytes, pvars, 0, 0, 0);
         m->flags = (m->flags | 0x41) & ~0x1000;
         *(s32 *)(moby_bytes + 0x98) = 0;
-        func_L01_004AA7E8(m, 1);
+        moby_sounds_stop(m, 1);
         *(u16 *)(*(u8 **)(pvars + 0x260) + 0x34) |= 0x41;
         *(u16 *)(*(u8 **)(pvars + 0x260) + 0x34) &= ~0x1000;
         *(s32 *)(*(u8 **)(pvars + 0x260) + 0x98) = 0;
-        func_L01_004AA7E8(*(u8 **)(pvars + 0x260), 1);
+        moby_sounds_stop(*(u8 **)(pvars + 0x260), 1);
     } else if (*(s32 *)(pvars + 0x27C) != 0) {
-        func_L01_004450F0(m, 1, 4);
-        func_L06_00351930(moby_bytes, pvars, 2, 0, 0);
+        moby_set_state(m, 1, 4);
+        moby_anim_blend_with_part(moby_bytes, pvars, 2, 0, 0);
     } else {
-        func_L01_004450F0(m, 1, 0);
-        func_L06_00351930(moby_bytes, pvars, 0, 0, 0);
+        moby_set_state(m, 1, 0);
+        moby_anim_blend_with_part(moby_bytes, pvars, 0, 0, 0);
     }
 }
 /* localdecomp:end func_L06_00350788 */

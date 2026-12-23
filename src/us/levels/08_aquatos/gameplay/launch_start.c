@@ -1,6 +1,8 @@
 #include "common.h"
+#include "names/us/levels/level_08.h"
+#include "names/us/levels/shared.h"
 
-typedef struct LaunchState_0042CC70 {
+typedef struct LaunchState {
     /* 0x00 */ f32 direction[4];
     /* 0x10 */ u8 pad10[8];
     /* 0x18 */ f32 radius;
@@ -15,20 +17,20 @@ typedef struct LaunchState_0042CC70 {
     /* 0x3E */ s16 delay;
     /* 0x40 */ f32 heading;
     /* 0x44 */ s32 age;
-} LaunchState_0042CC70;
+} LaunchState;
 
 /* localdecomp:start func_L08_004295F0 */
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern f32 func_00389380(f32, f32);
 extern s32 func_0037E0B8(u8 *);
-extern void func_L01_00441E00(u8 *, s32, s32, s32, s32);
+extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
 extern void func_003BE4F0(u8 *, s32, s32, s32);
 
 /* Starts a launch in a record: sets its direction from the angle and radius, resets age and delay
  * with a lifetime of 300, checks the moby's damage record, and starts the given animation with the
  * matching blend call. */
-void func_L08_004295F0(u8 *m, LaunchState_0042CC70 *p, s32 animation, s32 flags, s32 frames, f32 angle)
+void launch_start(u8 *m, LaunchState *p, s32 animation, s32 flags, s32 frames, f32 angle)
 {
     s32 effect;
     s32 active;
@@ -52,7 +54,7 @@ void func_L08_004295F0(u8 *m, LaunchState_0042CC70 *p, s32 animation, s32 flags,
         *(s32 *)(m + 0x98) = 0;
     }
     if (p->flags & 2)
-        func_L01_00441E00(m, animation, frames, flags, active);
+        moby_anim_blend_flags(m, animation, frames, flags, active);
     else
         func_003BE4F0(m, animation, frames, flags);
 }

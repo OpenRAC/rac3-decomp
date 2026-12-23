@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_09.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L09_00407D08 (src/levels/shared/L09_00407670.c) */
 typedef int u128_00407D08 __attribute__((mode(TI)));
@@ -18,7 +20,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x1C];
     Cam_00407D08 *cam;
-} Row_00407D08;
+} VehicleCameraClassRow;
 typedef struct {
     s32 v;
     u8 pad[0x1C];
@@ -29,15 +31,15 @@ typedef struct {
 
 
 __asm__(".extern D_L09_001DF904, 16");
-extern Row_00407D08 *D_L09_001DF904;
+extern VehicleCameraClassRow *camera_classes_tyhrranosis_us;
 
-extern Pad_00407D08 D_00143A70[];
-extern u8 D_001439F4[];
-extern u8 D_L09_001E2C00[];
+extern Pad_00407D08 camera_invert_h_options_us[];
+extern u8 camera_setting_us[];
+extern u8 camera_transform_tyhrranosis_us[];
 __asm__(".extern D_L09_001DF7B8, 4");
-extern f32 D_L09_001DF7B8;
+extern f32 vehicle_camera_fov_default_us;
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern void func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
@@ -46,9 +48,9 @@ extern void func_0037E568(s32, s32, s32, f32, f32, f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
 
-extern u8 *D_001D52FC;
+extern u8 *hero_pad_us;
 __asm__(".extern D_001D52FC, 16");
-void func_L09_00405B60(u8 *a0)
+void vehicle_camera_aim(u8 *a0)
 {
     V_00407D08 off;
     V_00407D08 pos;
@@ -68,7 +70,7 @@ void func_L09_00405B60(u8 *a0)
 
     p = *(s32 *)(a0 + 0x94);
     flag = 1;
-    cam = D_L09_001DF904[*(s16 *)(a0 + 0x84)].cam;
+    cam = camera_classes_tyhrranosis_us[*(s16 *)(a0 + 0x84)].cam;
     fov = 80.0f;
     qzero(&off);
     *(u128_00407D08 *)&up = 0;
@@ -82,7 +84,7 @@ void func_L09_00405B60(u8 *a0)
     if (tgt != 0) {
         obj = tgt;
         if (*(s16 *)(obj + 0xAA) == 0x107E) {
-            s32 b = D_001439F4[0];
+            s32 b = camera_setting_us[0];
             f32 sign;
             f32 x;
             f32 t;
@@ -91,13 +93,13 @@ void func_L09_00405B60(u8 *a0)
             m = *(u8 **)(obj + 0x68);
             speed = 0.012f;
             sign = 1.0f;
-            if (D_00143A70[b].v != 0) {
+            if (camera_invert_h_options_us[b].v != 0) {
                 sign = -1.0f;
             }
             if (b == 0) {
                 sign = 1.0f;
             }
-            x = *(f32 *)(D_001D52FC + 0x100) * sign;
+            x = *(f32 *)(hero_pad_us + 0x100) * sign;
             *(u128_00407D08 *)&up = *(u128_00407D08 *)(m + 0x3C0);
             if (x > 0.01f) {
                 t = -1.4f;
@@ -107,7 +109,7 @@ void func_L09_00405B60(u8 *a0)
                 t = 0.0f;
                 speed = 0.009f;
             }
-            func_L01_00445168(&cam->f40[p], &cam->f50[p], t, speed, 0.4f, 0.1f);
+            game_spring(&cam->f40[p], &cam->f50[p], t, speed, 0.4f, 0.1f);
             if (*(s32 *)(m + 0x3BC) != 0) {
                 f32 a = func_00389380(*(f32 *)(tgt + 0xF8), 1.5707964f);
                 off.x = func_00388960(a) * cam->f40[p];
@@ -124,13 +126,13 @@ void func_L09_00405B60(u8 *a0)
                 cam->fB0[p] <= *(f32 *)(o + 0x138)) {
                 func_003BEBF8(&cam->fA0[p], 97.0f, 0.2908882200717926f);
             } else {
-                func_003BEBF8(&cam->fA0[p], D_L09_001DF7B8, 0.0872664675116539f);
+                func_003BEBF8(&cam->fA0[p], vehicle_camera_fov_default_us, 0.0872664675116539f);
             }
             fov = cam->fA0[p];
             cam->fB0[p] = *(f32 *)(o + 0x138);
         }
     } else {
-        u8 *e = (u8 *)(*(s32 *)(a0 + 0x94) * 0x460 + (s32)D_L09_001E2C00);
+        u8 *e = (u8 *)(*(s32 *)(a0 + 0x94) * 0x460 + (s32)camera_transform_tyhrranosis_us);
         obj = *(u8 **)(e + 0x240);
     }
     func_0037E568(*(s32 *)(a0 + 0x94), 0, 0, fov * 0.017453292f, 0.005f, 0.2f, 0.0f);

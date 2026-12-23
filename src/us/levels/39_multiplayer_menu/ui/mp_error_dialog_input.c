@@ -1,32 +1,34 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006A0BF8 (src/levels/39_multiplayer_menu/L39_006A0BF8.c) */
-typedef struct W_006A0AC0 W_006A0AC0;
+typedef struct MpDialogWidget MpDialogWidget;
 typedef struct {
     u8 pad0[0x1C];
-    void (*f1C)(W_006A0AC0 *, s32, s32);
+    void (*f1C)(MpDialogWidget *, s32, s32);
     u8 pad20[4];
-    void (*f24)(W_006A0AC0 *, void *);
-} VT_006A0AC0;
-struct W_006A0AC0 {
+    void (*f24)(MpDialogWidget *, void *);
+} MpDialogWidgetMethods;
+struct MpDialogWidget {
     u8 pad0[0x60];
-    VT_006A0AC0 *vt;
+    MpDialogWidgetMethods *vt;
 };
 typedef struct {
     u8 pad0[4];
     s32 state;
-} T_006A0AC0;
+} MpDialogElement;
 typedef struct {
     u8 pad0[0x110];
-    W_006A0AC0 *w110;
-    W_006A0AC0 *w114;
+    MpDialogWidget *w110;
+    MpDialogWidget *w114;
     u8 pad118[4];
-    T_006A0AC0 *t11C;
+    MpDialogElement *t11C;
     u8 pad120[4];
-    T_006A0AC0 *t124;
-    T_006A0AC0 *t128;
-} S_006A0AC0;
-extern void func_L39_00688750(S_006A0AC0 *, s32, s32);
+    MpDialogElement *t124;
+    MpDialogElement *t128;
+} MpErrorDialogWidgets;
+extern void mp_menu_select_item_us(MpErrorDialogWidgets *, s32, s32);
 
 /* localdecomp:start func_L39_0069E3E8 */
 typedef struct {
@@ -46,48 +48,48 @@ typedef struct {
     u8 f2CC;
 } S_006A0BF8_self;
 
-extern s32 func_L01_00512480(s32, f32, f32);
-extern s32 func_L01_00513548(s32, f32, f32);
-extern s32 func_L39_00688638(void *, s32);
-extern s32 func_L39_00688350(void *, s32);
-extern s32 D_001A4568[];
+extern s32 gui_element_set_position(s32, f32, f32);
+extern s32 gui_element_set_size(s32, f32, f32);
+extern s32 mp_menu_next_selectable(void *, s32);
+extern s32 mp_menu_input(void *, s32);
+extern s32 mp_first_card_type_us[];
 extern S_006A0BF8_g *D_L39_00247A74_0069E3E8;
 
 /* Menu helper: positions and scales a widget by the current selection mode (f290), handles input
  * codes 1-4 and 7 (selecting or going back) and returns 1 when it handled the input, else 0. */
-s32 func_L39_0069E3E8(S_006A0BF8_self *self, s32 arg1)
+s32 mp_error_dialog_input_us(S_006A0BF8_self *self, s32 arg1)
 {
     s32 ok;
     s32 sel;
 
     switch (self->f290) {
     case 6:
-        func_L01_00512480(self->f2C4, 0.36f, 0.6f);
-        func_L01_00513548(self->f2C4, 0.16f, 0.05f);
+        gui_element_set_position(self->f2C4, 0.36f, 0.6f);
+        gui_element_set_size(self->f2C4, 0.16f, 0.05f);
         break;
     case 2:
-        func_L01_00512480(self->f2C4, 0.4f, 0.6f);
+        gui_element_set_position(self->f2C4, 0.4f, 0.6f);
         break;
     case 4:
-        func_L01_00512480(self->f2C4, 0.5f, 0.6f);
+        gui_element_set_position(self->f2C4, 0.5f, 0.6f);
         break;
     case 3:
     case 5:
     case 7:
-        func_L01_00512480(self->f2C4, 0.6f, 0.6f);
-        func_L01_00513548(self->f2C4, 0.25f, 0.05f);
+        gui_element_set_position(self->f2C4, 0.6f, 0.6f);
+        gui_element_set_size(self->f2C4, 0.25f, 0.05f);
         break;
     }
     if (arg1 >= 1 && arg1 <= 4) {
         if (arg1 == 3 || arg1 == 4) {
-            func_L39_00688750((S_006A0AC0 *)self, func_L39_00688638(self, -1), arg1);
+            mp_menu_select_item_us((MpErrorDialogWidgets *)self, mp_menu_next_selectable(self, -1), arg1);
         }
         return 1;
     }
-    if (func_L39_00688350(self, arg1) == 1) {
+    if (mp_menu_input(self, arg1) == 1) {
         return 1;
     }
-    if (self->f2CC != 0 && D_001A4568[0] != 2) {
+    if (self->f2CC != 0 && mp_first_card_type_us[0] != 2) {
         self->f2A8 = 0x40;
         D_L39_00247A74_0069E3E8->f284 = 0x2C;
         return 1;

@@ -3,11 +3,11 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 stdio_refill(StdioFile *);
-typedef struct StreamContext_00118720 {
+typedef struct StdioCleanupContext {
     u8 pad0[0x38];
     void *cleanup;
-} StreamContext_00118720;
-typedef struct StreamFile_00118720 {
+} StdioCleanupContext;
+typedef struct FlushStreamFile {
     u8 *current;
     s32 available;
     s32 writeSpace;
@@ -22,8 +22,8 @@ typedef struct StreamFile_00118720 {
     void *seek;
     void *close;
     u8 pad30[0x24];
-    StreamContext_00118720 *context;
-} StreamFile_00118720;
+    StdioCleanupContext *context;
+} FlushStreamFile;
 /* --- end of declarations from other files --- */
 
 extern s32 func_0011A8A0(void *);
@@ -31,7 +31,7 @@ extern s32 func_0011A8A0(void *);
 /* localdecomp:start stdio_flush_line_output */
 /* stdio_flush_line_output: Flush file if open for line buffered output before a blocking
  * read. Return the flush status or zero if skipped. */
-s32 stdio_flush_line_output(StreamFile_00118720 *file) {
+s32 stdio_flush_line_output(FlushStreamFile *file) {
     if ((file->flags & 9) == 9) {
         return func_0011A8A0(file);
     }
@@ -45,7 +45,7 @@ extern s32 func_0011A8A0(void *);
 extern void free_r(void *, void *);
 extern void stdio_make_buffer(void *);
 extern s32 stdio_walk_files(void *, void *);
-extern s32 stdio_flush_line_output(StreamFile_00118720 *);
+extern s32 stdio_flush_line_output(FlushStreamFile *);
 
 /* localdecomp:start stdio_refill */
 /* stdio_refill: Prepare stream for reading and restore any saved input after pushback. Return

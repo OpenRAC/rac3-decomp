@@ -1,3 +1,5 @@
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L02_00350200 (src/levels/02_florana/L02_00350200.c). */
 #include "common.h"
 
@@ -6,13 +8,13 @@
 
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
-extern u8 D_001A4CC0[];
+extern u8 hero_pickup_point_us[];
 extern f32 func_00388A28(f32, f32);
 extern f32 func_003893C8(f32, f32);
 extern f32 func_003887A0(void *);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
-void func_L02_0034F1A0(u8 *a0, s32 a1)
+void florana_thrower_head_aim_us(u8 *a0, s32 a1)
 {
     u8 *v;
     V4 a;
@@ -26,7 +28,7 @@ void func_L02_0034F1A0(u8 *a0, s32 a1)
     v = *(u8 **)(a0 + 0x68);
     rate = 0.04f;
     rate2 = 0.3f;
-    *(u128_t *)&a = *(u128_t *)D_001A4CC0;
+    *(u128_t *)&a = *(u128_t *)hero_pickup_point_us;
     if (a1) {
         *(u128_t *)&b = *(u128_t *)(a0 + 0x10);
         b.z += 2.0f;
@@ -47,6 +49,6 @@ void func_L02_0034F1A0(u8 *a0, s32 a1)
         *(f32 *)(v + 0x2A8) = ang * 0.6f;
         *(f32 *)(v + 0x9A8) = ang * 0.4f;
     }
-    func_L01_0044B5C8(a0, v + 0x940, 3, rate, rate2);
+    joint_layer_drive(a0, v + 0x940, 3, rate, rate2);
 }
 /* localdecomp:end func_L02_0034F1A0 */

@@ -1,35 +1,36 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* NTSC-U boot counterpart of func_003B55D8. */
-extern void *func_U_003B4500(s32);
-extern s32 D_U_001D89EC;
-extern s32 D_U_001D8A14;
-extern u8 D_U_0037F910[];
+extern void *image_loader_get(s32);
+extern s32 options_preview_row_us;
+extern s32 options_screen_state_us;
+extern u8 options_screen_layout_us[];
 extern f32 D_U_001D96D8_003B5428;
-extern void func_U_003B5D40();
-extern void func_U_0038E478(s32);
-extern s32 func_U_003823F0();
-extern s32 func_U_0038E870(f32, s32, s32);
-extern f32 func_U_003C4308(f32, f32, f32);
-extern void func_U_003B9578(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32);
-extern s32 func_U_003E8448(s32, f32, f32);
-extern void func_U_003B5A60();
-extern s32 func_U_003E9240(s32, s32, s32, f32, f32, f32, f32);
-extern s32 func_U_003E7B80(s32, s32, s32);
-extern s32 func_U_003E7A90(s32, s32, s32);
-extern s32 func_U_003E8888(s32, s32);
-extern s32 func_U_003E85A0(s32, s32);
-extern s32 func_U_003E7C70(s32, s32);
-extern s32 func_U_003E8968(s32, s32);
-extern s32 func_U_003E80A0(s32, s32);
-extern s32 func_U_003E8A10(s32, s32, s32);
-extern void func_U_003B5F78();
+extern void options_load_images();
+extern void font_select(s32);
+extern s32 text_get();
+extern s32 font_string_width(f32, s32, s32);
+extern f32 lerp(f32, f32, f32);
+extern void gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32);
+extern s32 gui_element_set_size_by_id(s32, f32, f32);
+extern void gui_build_from_table();
+extern s32 gui_text_create(s32, s32, s32, f32, f32, f32, f32);
+extern s32 gui_element_set_alignment(s32, s32, s32);
+extern s32 gui_element_set_flags_by_id(s32, s32, s32);
+extern s32 gui_container_add(s32, s32);
+extern s32 gui_slot_assign(s32, s32);
+extern s32 gui_element_set_visible_by_id(s32, s32);
+extern s32 gui_sprite_set_image_loader_by_id(s32, s32);
+extern s32 gui_sprite_set_sprite_by_id(s32, s32);
+extern s32 gui_sprite_set_fade_frames_by_id(s32, s32, s32);
+extern void options_build_list();
 
 /* localdecomp:start func_U_003B5428 */
 __asm__(".extern D_U_001D89EC, 4");
 __asm__(".extern D_U_001D8A14, 4");
-extern void func_U_003B6220(void);
-void func_U_003B5428(void) {
+extern void options_refresh_values(void);
+void options_screen_build(void) {
     s32 flag = 0;
     f32 lim = 0.49f;
     f32 scale = 0.0f;
@@ -37,32 +38,32 @@ void func_U_003B5428(void) {
     f32 lo = 6.0f;
     f32 hi = 11.0f;
     f32 x, y;
-    D_U_001D89EC = -1;
-    D_U_001D8A14 = 0;
-    func_U_003B5D40();
-    func_U_0038E478(0);
-    x = (f32)func_U_0038E870(1.2f, func_U_003823F0(0x107), -1) / D_U_001D96D8_003B5428;
+    options_preview_row_us = -1;
+    options_screen_state_us = 0;
+    options_load_images();
+    font_select(0);
+    x = (f32)font_string_width(1.2f, text_get(0x107), -1) / D_U_001D96D8_003B5428;
     if (lim < x) {
         flag = 1;
         scale = 0.588000059f / x;
         x = lim;
     }
-    y = func_U_003C4308(lo, hi, (x - base) / lim);
+    y = lerp(lo, hi, (x - base) / lim);
     if (hi < y) y = hi;
     else if (y < lo) y = lo;
-    func_U_003B9578(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, y, 0xD0008, func_U_003823F0(0x107), 0xD0006, 0xFF, 0xD0007, 0xCD5);
-    if (flag) func_U_003E8448(0xD0005, scale, scale);
-    func_U_003B5A60(D_U_0037F910);
-    func_U_003E9240(0x1C0004, func_U_003823F0(0x1EBD), 0x8066CCFF, 0.5f, 0.932f, 0.9f, 0.9f);
-    func_U_003E7B80(0x1C0004, 3, 3);
-    func_U_003E7A90(0x1C0004, 0x2040, 1);
-    func_U_003E8888(0x1C0000, 0x1C0004);
-    func_U_003E85A0(0x11, 0x1C0000);
-    func_U_003E7C70(0x1C0003, 0);
-    func_U_003E8968(0x1C0003, func_U_003B4500(0));
-    func_U_003E80A0(0x1C0003, 5);
-    func_U_003E8A10(0x1C0003, 1, 10);
-    func_U_003B5F78();
-    func_U_003B6220();
+    gui_frame_build(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, y, 0xD0008, text_get(0x107), 0xD0006, 0xFF, 0xD0007, 0xCD5);
+    if (flag) gui_element_set_size_by_id(0xD0005, scale, scale);
+    gui_build_from_table(options_screen_layout_us);
+    gui_text_create(0x1C0004, text_get(0x1EBD), 0x8066CCFF, 0.5f, 0.932f, 0.9f, 0.9f);
+    gui_element_set_alignment(0x1C0004, 3, 3);
+    gui_element_set_flags_by_id(0x1C0004, 0x2040, 1);
+    gui_container_add(0x1C0000, 0x1C0004);
+    gui_slot_assign(0x11, 0x1C0000);
+    gui_element_set_visible_by_id(0x1C0003, 0);
+    gui_sprite_set_image_loader_by_id(0x1C0003, image_loader_get(0));
+    gui_sprite_set_sprite_by_id(0x1C0003, 5);
+    gui_sprite_set_fade_frames_by_id(0x1C0003, 1, 10);
+    options_build_list();
+    options_refresh_values();
 }
 /* localdecomp:end func_U_003B5428 */

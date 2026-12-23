@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004EBDA8 (src/levels/shared/L01_004E8EE0.c): the glow's period is
  * 120 counts of D_L01_001DFBC0 where PAL's is 100 (random_range and the float range_f, PAL's
@@ -20,20 +22,20 @@ typedef struct {
     s32 flags;
     u8 pad34[0xF0 - 0x34];
     /* size 0xF0 */
-} Def_004EA7D8;
-extern u8 D_001A4BE0[];
-extern u8 *D_001A71A0[];
-extern u8 D_001425C0[];
-extern Def_004EA7D8 D_L01_002C5640[];
-extern s32 D_L01_001D6694;
+} HeroWeaponRow;
+extern u8 hero_us[];
+extern u8 *hero_moby[];
+extern u8 item_weapon_rows_us[];
+extern HeroWeaponRow weapon_table_l01_us[];
+extern s32 game_mode_current_us;
 extern s32 D_L01_001DFBC0_004E7FD8;
 __asm__(".extern D_L01_001DBD70_004E7FD8, 4");
 extern s32 D_L01_001DBD70_004E7FD8;
 extern u8 D_L01_002F4530[];
 extern u8 D_L01_00251500[];
-extern u8 D_L01_00251700[];
-extern u8 D_L01_00251900[];
-extern u8 D_L01_00251A00[];
+extern u8 hero_prop_pose_buffer_1_us[];
+extern u8 hero_prop_pose_buffer_2_us[];
+extern u8 hero_prop_pose_buffer_3_us[];
 extern u8 D_L01_001DBDA0_004E7FD8[];
 extern u8 D_L01_001DBDB0[];
 extern u8 D_L01_001DBDC8[];
@@ -41,7 +43,7 @@ typedef int s64_X __attribute__((mode(DI)));
 typedef struct H_4EBDA8_mtx {
     s128 row[4];
 } H_4EBDA8_mtx;
-extern H_4EBDA8_mtx D_001A5810[];
+extern H_4EBDA8_mtx hero_attach_mats[];
 typedef struct H_4EBDA8_slot {
     s128 pos;
     s128 rot;
@@ -112,9 +114,9 @@ extern s32 func_L01_004E54D0_004E7FD8(s32) __asm__("func_L01_004E54D0");
 extern s32 func_L01_004E54F8_004E7FD8(s32) __asm__("func_L01_004E54F8");
 extern void fe_func_003C2EC0(u8 *, s32, void *);
 extern void *fe_func_003C24B0(s32, s32);
-extern void func_L01_00445CD8(void *);
-extern void func_L01_004DF4A0(void);
-extern void func_L01_004E1758(void *, void *, s32, s32, s32);
+extern void mat3_normalize_columns(void *);
+extern void hero_queue_glow_draw(void);
+extern void build_pose_frame(void *, void *, s32, s32, s32);
 extern void func_L01_004E7BA8(u8 *, void *, s32);
 
 /* hero_place_item_mobys: puts each item slot's moby on its attach matrix (his joints), and
@@ -126,12 +128,12 @@ static __inline__ void qcopy_4EBDA8(void *dst, const void *src) {
     *(s128 *)dst = *(const s128 *)src;
 }
 
-void func_L01_004E7FD8(s32 moby_arg)
+void hero_place_item_mobys_us(s32 moby_arg)
 {
     f32 vec[4];
     s128 scratch[4];
     f32 f;
-    u8 *hero_moby;
+    u8 *ratchet_moby;
     s32 k;
     s32 fp;
     s32 mode;
@@ -144,24 +146,24 @@ void func_L01_004E7FD8(s32 moby_arg)
     u8 *joint_mtx;
     u8 *pack;
 
-    hero_moby = (u8 *)moby_arg;
-    if (hero_moby == 0) {
-        hero_moby = D_001A71A0[0];
+    ratchet_moby = (u8 *)moby_arg;
+    if (ratchet_moby == 0) {
+        ratchet_moby = hero_moby[0];
     }
     range_f = 120.0f;
     for (k = 0; k < 7; k++) {
-        mode = D_L01_001D6694;
+        mode = game_mode_current_us;
         if (mode == 2 || mode == 6) {
-            if (!((k == 2 && (*(H_4EBDA8_hero *)&D_001A4BE0).slot[2].item == 0x17) || k == 1 || k == 5 || k == 4)) {
+            if (!((k == 2 && (*(H_4EBDA8_hero *)&hero_us).slot[2].item == 0x17) || k == 1 || k == 5 || k == 4)) {
                 continue;
             }
         }
-        joint_mtx = (u8 *)D_001A5810;
+        joint_mtx = (u8 *)hero_attach_mats;
         for (fp = 0; fp < 3; fp++) {
             if (fp > 0 && !(k == 1 || k == 3 || k == 4)) {
                 break;
             }
-            slot = (u8 *)&D_001A4BE0 + k * 0x50;
+            slot = (u8 *)&hero_us + k * 0x50;
             moby = (H_4EBDA8_moby *)*(u8 **)(slot + 0x1200);
             if (fp == 1) {
                 moby = (H_4EBDA8_moby *)*(u8 **)(slot + 0x1204);
@@ -169,20 +171,20 @@ void func_L01_004E7FD8(s32 moby_arg)
                 moby = (H_4EBDA8_moby *)*(u8 **)(slot + 0x1208);
             }
             if (moby != 0) {
-                *(s64_X *)((u8 *)moby + 0x38) = *(s64_X *)((*(H_4EBDA8_hero *)&D_001A4BE0).moby + 0x38);
-                mslot = ((H_4EBDA8_row *)&D_L01_002C5640[D_001425C0[(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].item]])->attach;
+                *(s64_X *)((u8 *)moby + 0x38) = *(s64_X *)((*(H_4EBDA8_hero *)&hero_us).moby + 0x38);
+                mslot = ((H_4EBDA8_row *)&weapon_table_l01_us[item_weapon_rows_us[(*(H_4EBDA8_hero *)&hero_us).slot[k].item]])->attach;
                 if (k == 1 && fp == 1) {
                     mslot = 3;
                 }
-                if ((*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].thrown != 0) {
-                    qcopy_4EBDA8(&(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].pos, &(*(H_4EBDA8_hero *)&D_001A4BE0).joint[mslot].row[3]);
-                    fe_func_003C48A8((Vec4 *)(H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx), (Vec4 *)&(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].rot);
+                if ((*(H_4EBDA8_hero *)&hero_us).slot[k].thrown != 0) {
+                    qcopy_4EBDA8(&(*(H_4EBDA8_hero *)&hero_us).slot[k].pos, &(*(H_4EBDA8_hero *)&hero_us).joint[mslot].row[3]);
+                    fe_func_003C48A8((Vec4 *)(H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx), (Vec4 *)&(*(H_4EBDA8_hero *)&hero_us).slot[k].rot);
                     fe_func_003C6FE0((u8 *)moby);
                     fe_func_003C7C38((u8 *)moby);
                     moby->h34 &= ~4;
                 } else {
-                    qcopy_4EBDA8((u8 *)moby + 0x10, &(*(H_4EBDA8_hero *)&D_001A4BE0).joint[mslot].row[3]);
-                    if (D_L01_001DBD70_004E7FD8 == 0 || ((H_4EBDA8_row *)&D_L01_002C5640[D_001425C0[(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].item]])->hold == 0) {
+                    qcopy_4EBDA8((u8 *)moby + 0x10, &(*(H_4EBDA8_hero *)&hero_us).joint[mslot].row[3]);
+                    if (D_L01_001DBD70_004E7FD8 == 0 || ((H_4EBDA8_row *)&weapon_table_l01_us[item_weapon_rows_us[(*(H_4EBDA8_hero *)&hero_us).slot[k].item]])->hold == 0) {
                         if (k == 0) {
                             func_L01_004E7BA8((u8 *)moby, (H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx), 0);
                         }
@@ -195,7 +197,7 @@ void func_L01_004E7FD8(s32 moby_arg)
                         fe_func_003C7C38((u8 *)moby);
                         fe_func_0038D590((u8 *)moby + 0xC0, (H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx));
                         if (!a && !b && !c) {
-                            func_L01_00445CD8((u8 *)moby + 0xC0);
+                            mat3_normalize_columns((u8 *)moby + 0xC0);
                         }
                         vec[0] = 1.0f;
                         vec[1] = 0.0f;
@@ -207,26 +209,26 @@ void func_L01_004E7FD8(s32 moby_arg)
                         fe_func_003C7DD8((u8 *)moby);
                         moby->h34 |= 6;
                         if (a) {
-                            func_L01_004E1758(D_L01_002F4530, D_L01_00251500, moby->w24, 0, (s32)hero_moby);
+                            build_pose_frame(D_L01_002F4530, D_L01_00251500, moby->w24, 0, (s32)ratchet_moby);
                             moby->w44 = 0;
                             moby->w40 = 0;
                             moby->p58 = D_L01_00251500;
                             moby->p5C = D_L01_00251500;
                         } else if (b) {
-                            func_L01_004E1758(D_L01_001DBDA0_004E7FD8, D_L01_00251700, moby->w24, 0, (s32)hero_moby);
+                            build_pose_frame(D_L01_001DBDA0_004E7FD8, hero_prop_pose_buffer_1_us, moby->w24, 0, (s32)ratchet_moby);
                             moby->w44 = 0;
                             moby->w40 = 0;
-                            moby->p58 = D_L01_00251700;
-                            moby->p5C = D_L01_00251700;
+                            moby->p58 = hero_prop_pose_buffer_1_us;
+                            moby->p5C = hero_prop_pose_buffer_1_us;
                         } else if (c) {
                             if (fp == 0) {
-                                func_L01_004E1758(D_L01_001DBDB0, D_L01_00251900, moby->w24, 0, (s32)hero_moby);
-                                moby->p58 = D_L01_00251900;
-                                moby->p5C = D_L01_00251900;
+                                build_pose_frame(D_L01_001DBDB0, hero_prop_pose_buffer_2_us, moby->w24, 0, (s32)ratchet_moby);
+                                moby->p58 = hero_prop_pose_buffer_2_us;
+                                moby->p5C = hero_prop_pose_buffer_2_us;
                             } else {
-                                func_L01_004E1758(D_L01_001DBDC8, D_L01_00251A00, moby->w24, 0, (s32)hero_moby);
-                                moby->p58 = D_L01_00251A00;
-                                moby->p5C = D_L01_00251A00;
+                                build_pose_frame(D_L01_001DBDC8, hero_prop_pose_buffer_3_us, moby->w24, 0, (s32)ratchet_moby);
+                                moby->p58 = hero_prop_pose_buffer_3_us;
+                                moby->p5C = hero_prop_pose_buffer_3_us;
                             }
                             moby->w44 = 0;
                             moby->w40 = 0;
@@ -245,29 +247,29 @@ void func_L01_004E7FD8(s32 moby_arg)
                 }
             }
             if (k == 3 && fp == 1 && moby != 0) {
-                if ((*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack == 0) {
-                    (*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack = fe_func_003C24B0(0x4B4, 0x80);
-                    if ((*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack == 0) {
+                if ((*(H_4EBDA8_hero *)&hero_us).slot[3].pack == 0) {
+                    (*(H_4EBDA8_hero *)&hero_us).slot[3].pack = fe_func_003C24B0(0x4B4, 0x80);
+                    if ((*(H_4EBDA8_hero *)&hero_us).slot[3].pack == 0) {
                         continue;
                     }
-                    ((H_4EBDA8_moby *)(*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack)->w78 = (s32)0x801432D7;
-                    qcopy_4EBDA8((*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack + 0x10, &(*(H_4EBDA8_hero *)&D_001A4BE0).w80);
-                    qcopy_4EBDA8((*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack + 0xF0, &(*(H_4EBDA8_hero *)&D_001A4BE0).w90);
-                    *(u16 *)((*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack + 0x32) = 0x40;
-                    (*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack[0x31] = 1;
-                    (*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack[0x30] = 0;
-                    *(u16 *)((*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack + 0x34) = 0;
-                    ((H_4EBDA8_moby *)(*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack)->scale = ((H_4EBDA8_moby *)(*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack)->scale * 1.3f;
-                    fe_func_003C7C38((*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack);
-                    if ((*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack == 0) {
+                    ((H_4EBDA8_moby *)(*(H_4EBDA8_hero *)&hero_us).slot[3].pack)->w78 = (s32)0x801432D7;
+                    qcopy_4EBDA8((*(H_4EBDA8_hero *)&hero_us).slot[3].pack + 0x10, &(*(H_4EBDA8_hero *)&hero_us).w80);
+                    qcopy_4EBDA8((*(H_4EBDA8_hero *)&hero_us).slot[3].pack + 0xF0, &(*(H_4EBDA8_hero *)&hero_us).w90);
+                    *(u16 *)((*(H_4EBDA8_hero *)&hero_us).slot[3].pack + 0x32) = 0x40;
+                    (*(H_4EBDA8_hero *)&hero_us).slot[3].pack[0x31] = 1;
+                    (*(H_4EBDA8_hero *)&hero_us).slot[3].pack[0x30] = 0;
+                    *(u16 *)((*(H_4EBDA8_hero *)&hero_us).slot[3].pack + 0x34) = 0;
+                    ((H_4EBDA8_moby *)(*(H_4EBDA8_hero *)&hero_us).slot[3].pack)->scale = ((H_4EBDA8_moby *)(*(H_4EBDA8_hero *)&hero_us).slot[3].pack)->scale * 1.3f;
+                    fe_func_003C7C38((*(H_4EBDA8_hero *)&hero_us).slot[3].pack);
+                    if ((*(H_4EBDA8_hero *)&hero_us).slot[3].pack == 0) {
                         continue;
                     }
                 }
-                pack = (*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack;
+                pack = (*(H_4EBDA8_hero *)&hero_us).slot[3].pack;
                 if ((pack[0x34] ^ 1) & 1) {
                     fe_func_003C2EC0((u8 *)moby, 8, scratch);
-                    qcopy_4EBDA8(&(*(H_4EBDA8_hero *)&D_001A4BE0).w22C0, &scratch[3]);
-                    func_L01_004DF4A0();
+                    qcopy_4EBDA8(&(*(H_4EBDA8_hero *)&hero_us).w22C0, &scratch[3]);
+                    hero_queue_glow_draw();
                     qcopy_4EBDA8(pack + 0x10, &scratch[3]);
                     fe_func_0038D590(pack + 0xC0, scratch);
                     fe_func_003C7C38(pack);
@@ -275,7 +277,7 @@ void func_L01_004E7FD8(s32 moby_arg)
                         f32 s;
                         s32 red, green, blue, color_red, color;
                         s32 rem = D_L01_001DFBC0_004E7FD8 % random_range;
-                    *(s64_X *)(pack + 0x38) = *(s64_X *)((*(H_4EBDA8_hero *)&D_001A4BE0).moby + 0x38);
+                    *(s64_X *)(pack + 0x38) = *(s64_X *)((*(H_4EBDA8_hero *)&hero_us).moby + 0x38);
                         s = fe_func_0038D0B0((((f32)rem / range_f) * 2.0f) * 3.14159274f + (-3.14159274f));
                         color_red = (s32)(s * 90.0f);
                         green = (s32)(s * 50.0f);

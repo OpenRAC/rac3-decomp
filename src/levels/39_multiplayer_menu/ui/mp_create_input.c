@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_create_input.h"
 
 /* localdecomp:start func_L39_0069A630 */
 typedef struct CreateWidget CreateWidget;
@@ -65,54 +70,54 @@ typedef struct {
     s32 *channels;
 } CreateChannelsData;
 
-extern CreateMenuStack *D_00247914;
+extern CreateMenuStack *mp_menu_manager_l39;
 __asm__(".extern D_00247914, 16");
 extern u8 D_00248138[];
-extern CreateMenuStack *D_001DC204_sda;
-extern CreateChannelsData *D_001E2050_sda;
+extern CreateMenuStack *mp_menu_manager;
+extern CreateChannelsData *mp_lobby_context;
 
-s32 func_L39_0068AEF8(CreateScreen *, s32);
-void func_0038CBC8(u8 *, s32);
-void func_00120D28(u8 *, u8 *, s32);
-void func_L39_0069BED8(CreateScreen *);
-void func_L39_0069C088(CreateScreen *);
-s32 func_L39_005C4350(void);
-s32 func_L39_00688340(s32, s32, s32);
-void func_L39_006BD408(s32, s32);
-void func_L39_00687750(CreateMenuStack *, s32 *);
-s32 func_L39_006CC350(u8 *, s32);
-s32 func_L39_00687508(CreateMenuStack *, u8 *, s32, s32, s32, s32 *, s32 *, s32 *,
+s32 mp_menu_input(CreateScreen *, s32);
+void fast_mem_zero(u8 *, s32);
+void mp_strncpy(u8 *, u8 *, s32);
+void mp_create_update_map(CreateScreen *);
+void mp_create_update_mode(CreateScreen *);
+s32 mp_active_player_count(void);
+s32 level_sound_play_now(s32, s32, s32);
+void mp_city_set_channel(s32, s32);
+void mp_menu_run_popup_40(CreateMenuStack *, s32 *);
+s32 mp_game_settings_get(u8 *, s32);
+s32 mp_menu_run_game_options(CreateMenuStack *, u8 *, s32, s32, s32, s32 *, s32 *, s32 *,
                        s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
-u8 *func_00381FF0(s32);
-s32 func_L39_00687450(CreateMenuStack *, u8 *, u8 *, s32, s32, s32, s32);
-void func_L39_0068B2F8(CreateScreen *, s32, s32);
-s32 func_L39_0069AEF0(CreateScreen *);
-void func_L39_0068A2D0(CreateScreen *, s32, s32, s32, f32, f32);
+u8 *text_get(s32);
+s32 mp_menu_text_input(CreateMenuStack *, u8 *, u8 *, s32, s32, s32, s32);
+void mp_menu_select_item(CreateScreen *, s32, s32);
+s32 mp_create_submit(CreateScreen *);
+void mp_menu_highlight_move(CreateScreen *, s32, s32, s32, f32, f32);
 
 /* mp_create_input: (screen, event) Keep reservations and local players within capacity. Open
  * the option dialogs or create the game on Start. Return 1 for a handled event, 0 otherwise. */
-s32 func_L39_0069A630(CreateScreen *screen, s32 event) {
+s32 mp_create_input(CreateScreen *screen, s32 event) {
     s32 handled;
 
-    handled = func_L39_0068AEF8(screen, event);
+    handled = mp_menu_input(screen, event);
     if ((u32)(event - 3) < 2 || event == 7) {
         switch (screen->focus) {
         case 0: {
             u8 *editedName = screen->items[0]->methods->getEditText(screen->items[0]);
             if (editedName != 0 && editedName[0] != 0) {
-                func_0038CBC8(screen->gameName, 0x11);
-                func_00120D28(screen->gameName, editedName, 0x10);
+                fast_mem_zero(screen->gameName, 0x11);
+                mp_strncpy(screen->gameName, editedName, 0x10);
             } else {
                 screen->items[0]->methods->setEditText(screen->items[0], screen->gameName);
             }
             break;
         }
         case 1:
-            func_L39_0069BED8(screen);
+            mp_create_update_map(screen);
             break;
         case 2: {
             s32 oldMode = screen->mode;
-            func_L39_0069C088(screen);
+            mp_create_update_mode(screen);
             if (oldMode != screen->mode) {
                 screen->savedMode = screen->mode;
             }
@@ -227,7 +232,7 @@ s32 func_L39_0069A630(CreateScreen *screen, s32 event) {
         }
     }
 
-    if (screen->items[6]->methods->getNumber(screen->items[6]) == 2 && func_L39_005C4350() < 2) {
+    if (screen->items[6]->methods->getNumber(screen->items[6]) == 2 && mp_active_player_count() < 2) {
         screen->items[6]->methods->setNumber(screen->items[6], 1);
     }
     if (((screen->mode == 1 && screen->captureLimit == 0) || (screen->mode == 2 && screen->killLimit == 0)) &&
@@ -242,26 +247,26 @@ s32 func_L39_0069A630(CreateScreen *screen, s32 event) {
 
     /* Back returns to Online Play or the city that opened this page. */
     if (event == 5) {
-        func_L39_00688340(0x17, 0, 0);
+        level_sound_play_now(0x17, 0, 0);
         if (screen->source == 0) {
-            D_00247914->nextScreen = 0x19;
+            mp_menu_manager_l39->nextScreen = 0x19;
             return 1;
         }
-        func_L39_006BD408(D_00247914->city, *D_001E2050_sda->channels);
-        D_00247914->nextScreen = 0x1F;
+        mp_city_set_channel(mp_menu_manager_l39->city, *mp_lobby_context->channels);
+        mp_menu_manager_l39->nextScreen = 0x1F;
         return 1;
     }
     if (event == 7) {
         if (screen->focus == 10) {
-            func_L39_00688340(4, 0, 0);
-            func_L39_00687750(D_00247914, &screen->weapons);
+            level_sound_play_now(4, 0, 0);
+            mp_menu_run_popup_40(mp_menu_manager_l39, &screen->weapons);
             return 1;
         }
         if (screen->focus == 11) {
             s32 ruleSet;
             CreateMenuStack *manager;
             s32 mapIndex;
-            func_L39_00688340(4, 0, 0);
+            level_sound_play_now(4, 0, 0);
             ruleSet = 0;
             if (screen->source == 3) {
                 ruleSet = 2;
@@ -270,11 +275,11 @@ s32 func_L39_0069A630(CreateScreen *screen, s32 event) {
             } else if (screen->source == 0 || screen->source == 1) {
                 ruleSet = 0;
             } else if (screen->source == 4) {
-                ruleSet = func_L39_006CC350(screen->settings, 0xC);
+                ruleSet = mp_game_settings_get(screen->settings, 0xC);
             }
-            manager = D_001DC204_sda;
+            manager = mp_menu_manager;
             mapIndex = screen->items[1]->methods->getSelection(screen->items[1]);
-            func_L39_00687508(manager, D_00248138, ruleSet, mapIndex, screen->mode, &screen->noVehicles,
+            mp_menu_run_game_options(manager, D_00248138, ruleSet, mapIndex, screen->mode, &screen->noVehicles,
                               &screen->nodes, &screen->killLimit, &screen->teams, &screen->option22, &screen->style,
                               &screen->captureLimit, &screen->option25, &screen->option28, &screen->option27, &screen->names);
             screen->teams = (screen->source == 3) ? 1 : screen->teams;
@@ -284,25 +289,25 @@ s32 func_L39_0069A630(CreateScreen *screen, s32 event) {
             u8 password[0x20];
             CreateMenuStack *manager;
             u8 *prompt;
-            func_L39_00688340(4, 0, 0);
-            func_00120D28(password, (u8 *)screen->items[9] + 0x14, 0x11);
+            level_sound_play_now(4, 0, 0);
+            mp_strncpy(password, (u8 *)screen->items[9] + 0x14, 0x11);
             password[0x10] = 0;
-            manager = D_001DC204_sda;
-            prompt = func_00381FF0(0x1183);
-            func_L39_00687450(manager, prompt, password, 0, 0x11, 1, 0);
+            manager = mp_menu_manager;
+            prompt = text_get(0x1183);
+            mp_menu_text_input(manager, prompt, password, 0, 0x11, 1, 0);
             if (password[0] == 0) {
                 screen->items[8]->methods->setChecked(screen->items[8], 0);
                 screen->items[9]->methods->changeState(screen->items[9], 0, 0);
-                func_L39_0068B2F8(screen, 8, 0);
+                mp_menu_select_item(screen, 8, 0);
             } else {
                 screen->items[9]->methods->setText(screen->items[9], password);
             }
             return 1;
         }
     } else if (event == 6) {
-        func_L39_00688340(4, 0, 0);
-        if (func_L39_0069AEF0(screen)) {
-            D_001DC204_sda->nextScreen = 0x21;
+        level_sound_play_now(4, 0, 0);
+        if (mp_create_submit(screen)) {
+            mp_menu_manager->nextScreen = 0x21;
             return 1;
         }
     }
@@ -328,7 +333,7 @@ s32 func_L39_0069A630(CreateScreen *screen, s32 event) {
         if (screen->focus != last) {
             flags |= 2;
         }
-        func_L39_0068A2D0(screen, flags, 3, 3, 0.293f, y + -0.0015f);
+        mp_menu_highlight_move(screen, flags, 3, 3, 0.293f, y + -0.0015f);
     }
     return 0;
 }

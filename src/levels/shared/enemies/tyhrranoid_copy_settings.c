@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L13_003AF6F8 */
-void func_003C3A10(s32, s32, s32, s32);
+void moby_anim_blend(s32, s32, s32, s32);
 /* Copies a Tyhrranoid's settings (zones, radii, paths, areas and flags) from the pvars of source
    into those of moby, probably when a spawner creates it, and switches to animation 0. */
-void func_L13_003AF6F8(void *moby, void *source) {
+void tyhrranoid_copy_settings(void *moby, void *source) {
     f32 radius;
     f32 radius_2;
     void *pvars;
@@ -35,7 +37,7 @@ void func_L13_003AF6F8(void *moby, void *source) {
     *(s32 *)((u8 *)pvars + 0x3D0) = (s32) (*(s32 *)((u8 *)settings + 0x88));
     *(u16 *)((u8 *)pvars + 0x3A8) = (u16) (*(u16 *)((u8 *)settings + 0x8C));
     if ((*(u8 *)((u8 *)moby + 0x43)) != 0) {
-        func_003C3A10((s32) moby, 0, 0, 0);
+        moby_anim_blend((s32) moby, 0, 0, 0);
     }
 }
 /* localdecomp:end func_L13_003AF6F8 */

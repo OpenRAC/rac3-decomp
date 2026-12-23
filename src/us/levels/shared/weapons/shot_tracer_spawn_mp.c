@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0054D5F8 (src/levels/shared/L39_0054D5F8.c). */
 /* localdecomp:start func_L39_0054CCE0 */
@@ -15,7 +16,7 @@ typedef struct {
 
 extern u8 *func_003BCFB0(s32, s32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L39_0054D478(void *, u8 *);
+extern void shot_impact_sparks_mp(void *, u8 *);
 
 void *func_L39_0054CCE0(V4_0054D5F8 *arg0, V4_0054D5F8 *arg1, V4_0054D5F8 *arg2, s32 arg3, s32 arg4, u8 *arg5) {
     V4_0054D5F8 tmp;
@@ -41,7 +42,7 @@ void *func_L39_0054CCE0(V4_0054D5F8 *arg0, V4_0054D5F8 *arg1, V4_0054D5F8 *arg2,
         p->w18 = arg5;
         p->f3C = 0.05f;
         p->w38 = 20;
-        func_L39_0054D478(pos, arg5);
+        shot_impact_sparks_mp(pos, arg5);
     }
     return obj;
 }

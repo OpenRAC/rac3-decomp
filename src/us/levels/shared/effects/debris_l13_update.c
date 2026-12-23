@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_13.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L13_00336530 (src/levels/shared/L13_00336530.c) */
 /* localdecomp:start func_L13_003359E0 */
@@ -11,7 +13,7 @@ typedef struct {
     s32 timer;      /* 0x30 */
     s32 flags;      /* 0x34 */
     f32 f38;        /* 0x38 */
-} V_00336530;
+} DebrisL13Vars;
 
 typedef struct {
     u8 pad0[0x10];
@@ -22,32 +24,32 @@ typedef struct {
     u8 pad24[0x10];
     u16 flags;      /* 0x34 */
     u8 pad36[0x32];
-    V_00336530 *vars; /* 0x68 */
+    DebrisL13Vars *vars; /* 0x68 */
     u8 pad6C[0x54];
     struct { vu0_v4 r[4]; } mtx; /* 0xC0 */
 } M_00336530;
 
 extern u8 D_L13_001D66B0_003359E0[] __attribute__((section(".sdata")));
-extern vu0_v4 D_L13_001E8F40;
+extern vu0_v4 coll_hit_normal_l13_us;
 extern s32 func_00388398(void *);
 extern void func_003888C8(void *, void *, void *);
 extern void func_00388BD0(void *, void *);
 extern void func_00388EB8(void *, void *, void *);
-extern s32 func_L01_003F9498(void *, f32, s32, void *);
+extern s32 coll_sphere_push(void *, f32, s32, void *);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388770(void *);
 extern f32 func_00388730(void *, void *);
-extern void func_L01_0040C260(void *, void *, void *);
+extern void vec_reflect(void *, void *, void *);
 extern void func_00388758(void *, void *, void *);
 extern void func_003BF2F8(void *, void *, f32);
 extern void func_003890F8(void *, void *);
 extern void func_003BF360(void *, void *);
 extern void func_003BD360(void *);
-extern void func_L13_00429058(void *, void *, f32, f32, s32);
-extern void func_L01_00447D00(void *, void *, void *, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
+extern void explosion_l13_fireball_burst_us(void *, void *, f32, f32, s32);
+extern void blast_pieces_spawn_us(void *, void *, void *, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
 
-void func_L13_003359E0(M_00336530 *m) {
-    V_00336530 *v = m->vars;
+void debris_l13_update(M_00336530 *m) {
+    DebrisL13Vars *v = m->vars;
     vu0_v4 p;
     vu0_v4 rot[3];
     vu0_v4 q;
@@ -76,9 +78,9 @@ void func_L13_003359E0(M_00336530 *m) {
         func_003888C8(&p, &v->v20, &m->mtx);
         vec_add_ab(&p, &p, &m->pos);
         if (v->flags & 2) {
-            func_L13_00429058(m, &p, 0.3f, 10.0f, -1);
+            explosion_l13_fireball_burst_us(m, &p, 0.3f, 10.0f, -1);
         } else {
-            func_L01_00447D00(m, D_L13_001D66B0_003359E0, &p, 0.0f, 0.0f, 5, 3, 5, -1, 1.0f, 0.5f, 9.0f, 0.333f, 0.0f, 0, 0, -1, 0, 0x1010001);
+            blast_pieces_spawn_us(m, D_L13_001D66B0_003359E0, &p, 0.0f, 0.0f, 5, 3, 5, -1, 1.0f, 0.5f, 9.0f, 0.333f, 0.0f, 0, 0, -1, 0, 0x1010001);
         }
         func_003BD360(m);
         return;
@@ -102,16 +104,16 @@ void func_L13_003359E0(M_00336530 *m) {
     v->v0.z = v->v0.z - v->f38;
     func_003888C8(&t, &v->v20, &m->mtx);
     vec_add_ab(&t, &t, &m->pos);
-    if (func_L01_003F9498(&t, r, 0, m)) {
-        func_00388830(&D_L13_001E8F40, &D_L13_001E8F40, 1.0f);
+    if (coll_sphere_push(&t, r, 0, m)) {
+        func_00388830(&coll_hit_normal_l13_us, &coll_hit_normal_l13_us, 1.0f);
         len = func_00388770(v);
-        dot = func_00388730(v, &D_L13_001E8F40);
+        dot = func_00388730(v, &coll_hit_normal_l13_us);
         if (dot < 0.0f) {
-            func_L01_0040C260(v, v, &D_L13_001E8F40);
-            func_00388830(&s, &D_L13_001E8F40, dot * 0.5f);
+            vec_reflect(v, v, &coll_hit_normal_l13_us);
+            func_00388830(&s, &coll_hit_normal_l13_us, dot * 0.5f);
             vec_add_ba(v, v, &s);
             func_00388830(v, v, len);
-            func_00388758(&axis, &D_L13_001E8F40, v);
+            func_00388758(&axis, &coll_hit_normal_l13_us, v);
             func_00388830(&axis, &axis, 1.0f);
             func_003BF2F8(&axis, &axis, func_00388770(&v->v10));
             func_003890F8(&axis, mtx);

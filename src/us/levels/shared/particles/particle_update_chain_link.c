@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00467DC8 (src/levels/shared/L01_00465878.c): 0.0288 -> 0.02 */
 #include "vu0.h"
@@ -18,21 +20,21 @@ typedef struct {
     vu0_v4 velocity;
     u8 *anchor, *next;
     s16 a18, a1A, collision, flags;
-} Chain_00467DC8;
+} ChainLinkVars;
 extern vu0_v4 D_L01_001E2A40_004647A8;
-extern vu0_v4 D_L01_001EAAB0, D_L01_001EAAC0;
-void func_L01_004647A8(u8 *self) {
+extern vu0_v4 coll_resolved_position_us, coll_hit_normal_us;
+void particle_update_chain_link(u8 *self) {
     extern void func_00388830(void *,void *,f32);
     extern void func_003886E8(void *,void *,f32);
     extern f32 func_00388770(void *);
-    extern s32 func_L01_003F9498(void *,s32,s32,f32);
-    extern void func_L01_0040C260(void *,void *,void *);
+    extern s32 coll_sphere_push(void *,s32,s32,f32);
+    extern void vec_reflect(void *,void *,void *);
     extern void func_003C7CE0(u8 *);
     extern void func_003888F0(void *,void *,void *);
     extern f32 func_00388A28(f32,f32);
     vu0_v4 position, delta, sum;
-    Chain_00467DC8 *state = (Chain_00467DC8 *)(self + 0x20);
-    Chain_00467DC8 *prior;
+    ChainLinkVars *state = (ChainLinkVars *)(self + 0x20);
+    ChainLinkVars *prior;
     u8 *p;
     f32 distance, damping, gain, angle;
     s32 alpha;
@@ -43,7 +45,7 @@ void func_L01_004647A8(u8 *self) {
             qzero(&sum);
             distance = 2.0f;
             damping = 0.15f;
-            if (p) prior = (Chain_00467DC8 *)(p + 0x20);
+            if (p) prior = (ChainLinkVars *)(p + 0x20);
             if (!state->collision) {
                 while (p && !(*(unsigned long *)((u8 *)prior + 0x18) & 0x1FFFF00000000UL)) {
                     vec_sub_ab(&position,p + 0x10,self + 0x10);
@@ -52,7 +54,7 @@ void func_L01_004647A8(u8 *self) {
                     damping *= 0.9990000128746033f;
                     vec_add_ab(&sum,&sum,&position);
                     p = prior->next;
-                    if (p) prior = (Chain_00467DC8 *)(p + 0x20);
+                    if (p) prior = (ChainLinkVars *)(p + 0x20);
                 }
             }
             damping = (0.15f - damping) + 1.0700000524520874f;
@@ -71,13 +73,13 @@ void func_L01_004647A8(u8 *self) {
                 func_00388830(&sum,&sum,0.15f);
                 vec_add_ab(&position,&sum,state->anchor + 0x10);
             }
-            if (func_L01_003F9498(&position,0,0,0.15f)) {
-                if (!state->collision) *(vu0_q *)&position = *(vu0_q *)&D_L01_001EAAB0;
+            if (coll_sphere_push(&position,0,0,0.15f)) {
+                if (!state->collision) *(vu0_q *)&position = *(vu0_q *)&coll_resolved_position_us;
                 else *(vu0_q *)&position = *(vu0_q *)(self + 0x10);
                 state->collision = 1;
             } else state->collision = 0;
             if (state->collision) {
-                func_L01_0040C260(state,state,&D_L01_001EAAC0);
+                vec_reflect(state,state,&coll_hit_normal_us);
                 func_003886E8(state,state,0.95f);
             } else {
                 vec_sub_ba(&delta,&position,self + 0x10);

@@ -1,4 +1,12 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e001c.h"
+#include "names/levels/single/d_l01_00236b90.h"
+#include "names/levels/single/d_l01_00237800.h"
 
 typedef struct {
     u8 pad0[0x34];
@@ -6,7 +14,7 @@ typedef struct {
     u8 pad36[0xB2 - 0x36];
     s16 fB2;
     u8 padB4[0x100 - 0xB4];
-} Type_004A3A90;
+} GameModeHandlerLeaveMoby;
 
 typedef struct {
     u8 pad0[0x4954];
@@ -15,10 +23,10 @@ typedef struct {
     u8 f4B90[1];
     u8 pad2[0x6D28 - 0x4B91];
     u8 fX[1];
-} S_func_0049A930;
-typedef struct O_49A988 O_49A988;
-typedef struct { u8 p0[0xC]; void (*fn)(O_49A988 *); } VT_49A988;
-struct O_49A988 { s32 w0; VT_49A988 *vt; };
+} MenuDiscTableView;
+typedef struct ImageLoader ImageLoader;
+typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
+struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
 typedef struct {
     s32 f0;
     s32 f4;
@@ -34,10 +42,10 @@ typedef struct {
     u8 f14;
     u8 pad[3];
 } S_2EC7A8;
-typedef struct { u8 b[16]; } V16_48DCD8;
+typedef struct { u8 b[16]; } PauseOptionsScreenTable;
 typedef struct {
     s32 v[12][3];
-} S_236B80;
+} OptionsButtonLabels;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -46,7 +54,7 @@ typedef struct {
     s32 x10;
     u8 x14;
     u8 pad[3];
-} E_49E5B8;
+} UnlockMenuRow;
 typedef struct {
     s32 offset;
     s32 data;
@@ -54,11 +62,11 @@ typedef struct {
     s16 kind;
     s16 arg1;
     s16 arg0;
-} Entry_4A0270;
+} GuiLayoutEntry;
 typedef struct {
     s32 count;
-    Entry_4A0270 entries[1];
-} Table_4A0270;
+    GuiLayoutEntry entries[1];
+} GuiLayoutTable;
 
 typedef struct {
     s32 f0;
@@ -79,7 +87,7 @@ typedef struct {
     u8 padAC[0xB2 - 0xAC];
     s16 fB2;
     u8 padB4[0x100 - 0xB4];
-} Type_004A3A90_004A3848;
+} CheckpointMoby;
 typedef int u128_004A3848 __attribute__((mode(TI)));
 typedef struct {
     s32 valid;
@@ -95,11 +103,11 @@ typedef struct {
     s32 w54;
     s32 w58;
     s32 w5C;
-    u8 data60[0xC04];
+    u8 moby_patches[0xC04];
     s32 wC64;
     s32 wC68;
     u8 padC6C[4];
-} Ckpt_004A3848;
+} CheckpointRecord;
 typedef struct {
     u8 pad0[0x20];
     u8 v20[0x10];
@@ -112,86 +120,86 @@ typedef struct {
     u8 *p25C0;
     u8 pad25C4[0x25F7 - 0x25C4];
     u8 b25F7;
-} Hero_004A3848;
+} HeroCheckpointView;
 typedef struct {
     u8 pad0[0x40];
     u8 b40, b41, b42, b43;
     u8 pad44[0xB4 - 0x44];
     s32 wB4;
-} Tab_004A3848;
+} CheckpointSoundSlotsView;
 typedef struct {
     u8 pad0[0x48];
     s16 h48;
-} Flg_004A3848;
+} CheckpointSoundStreamView;
 
-extern Hero_004A3848 D_001A4BE0;
-extern Ckpt_004A3848 D_L01_00237800;
-extern Ckpt_004A3848 D_L01_00236B90;
-extern Tab_004A3848 D_001A30B0;
-extern Flg_004A3848 D_001CCFD0;
-extern s32 D_L01_001F3F40[];
-extern u8 D_L01_001DF9E4;
+extern HeroCheckpointView hero;
+extern CheckpointRecord checkpoint_saved_record;
+extern CheckpointRecord checkpoint_live_record;
+extern CheckpointSoundSlotsView sound_slots_base;
+extern CheckpointSoundStreamView sound_stream_state;
+extern s32 level_chunk_current[];
+extern u8 level_fog_red;
 __asm__(".extern D_L01_001DF9E4, 16");
-extern u8 D_L01_001DF9E5;
+extern u8 level_fog_green;
 __asm__(".extern D_L01_001DF9E5, 16");
-extern u8 D_L01_001DF9E6;
+extern u8 level_fog_blue;
 __asm__(".extern D_L01_001DF9E6, 16");
-extern f32 D_L01_001DF9E8;
+extern f32 level_fog_near_dist;
 __asm__(".extern D_L01_001DF9E8, 16");
-extern f32 D_L01_001DF9EC;
+extern f32 level_fog_far_dist;
 __asm__(".extern D_L01_001DF9EC, 16");
-extern f32 D_L01_001DF9F0;
+extern f32 level_fog_near_intensity;
 __asm__(".extern D_L01_001DF9F0, 16");
-extern f32 D_L01_001DF9F4;
-extern Type_004A3A90_004A3848 *D_L01_001E001C;
-extern Type_004A3A90_004A3848 *D_L01_001E0020;
+extern f32 level_fog_far_intensity;
+extern CheckpointMoby *moby_array;
+extern CheckpointMoby *moby_array_end;
 __asm__(".extern D_L01_001E001C, 16");
 __asm__(".extern D_L01_001E0020, 16");
-extern void func_0038CB78(void *, s32, s32);
-extern void func_0038CC88(void *, void *, s32);
-extern void func_L01_0042B068(s32, s32);
-extern void func_L01_004ED3F8(s32, s32, void *);
-extern void func_003C7C38(void *);
-extern void func_0038D308(void *, void *);
-extern void func_L01_003F5AC0(s32, s32);
-extern void func_L01_004A3B88(void);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00412FE0(void *, void *, f32, f32);
+extern void fill_words(void *, s32, s32);
+extern void copy_memory_aligned(void *, void *, s32);
+extern void level_chunk_load(s32, s32);
+extern void hero_set_character(s32, s32, void *);
+extern void moby_update_bounds(void *);
+extern void mat3_from_euler_vu0(void *, void *);
+extern void camera_reset_follow(s32, s32);
+extern void checkpoint_moby_patches_apply(void);
+extern void vec_set_length(void *, void *, f32);
+extern void fps_cam_reset(void *, void *, f32, f32);
 
 /* Restores the saved checkpoint: hero position, rotation and settings, the level chunk, the
    hero's character and the patched moby variables, then resets the camera. With no saved
    checkpoint it only clears the working copy. */
-void func_L01_004A3848(void) {
+void checkpoint_restore(void) {
     vu0_v4 camera_target;
     s32 i;
     s32 character;
-    D_001A4BE0.b25F7 = 15;
-    if (D_L01_00237800.valid == 0) {
-        func_0038CB78(&D_L01_00236B90, 0, 0xC70);
+    hero.b25F7 = 15;
+    if (checkpoint_saved_record.valid == 0) {
+        fill_words(&checkpoint_live_record, 0, 0xC70);
         return;
     }
-    func_0038CC88(&D_L01_00236B90, &D_L01_00237800, 0xC70);
-    *(u128_004A3848 *)((u8 *)&D_001A4BE0 + 0x80) = D_L01_00237800.q10;
-    *(u128_004A3848 *)((u8 *)&D_001A4BE0 + 0x90) = D_L01_00237800.q20;
-    *(s32 *)(D_001A4BE0.p25C0 + 0x38) = D_L01_00237800.w30;
-    *(s32 *)(D_001A4BE0.p25C0 + 0x3C) = D_L01_00237800.w34;
-    D_001A30B0.wB4 = D_L01_00237800.w38;
-    D_001A30B0.b40 = D_L01_00237800.b3C;
-    D_001A30B0.b41 = D_L01_00237800.b3D;
-    D_001A30B0.b42 = D_L01_00237800.b3E;
-    D_001A30B0.b43 |= 7;
-    D_001CCFD0.h48 = D_L01_00237800.wC64;
-    if (D_L01_001F3F40[0] != D_L01_00237800.wC68) {
-        func_L01_0042B068(D_L01_00237800.wC68, D_L01_00237800.wC64);
+    copy_memory_aligned(&checkpoint_live_record, &checkpoint_saved_record, 0xC70);
+    *(u128_004A3848 *)((u8 *)&hero + 0x80) = checkpoint_saved_record.q10;
+    *(u128_004A3848 *)((u8 *)&hero + 0x90) = checkpoint_saved_record.q20;
+    *(s32 *)(hero.p25C0 + 0x38) = checkpoint_saved_record.w30;
+    *(s32 *)(hero.p25C0 + 0x3C) = checkpoint_saved_record.w34;
+    sound_slots_base.wB4 = checkpoint_saved_record.w38;
+    sound_slots_base.b40 = checkpoint_saved_record.b3C;
+    sound_slots_base.b41 = checkpoint_saved_record.b3D;
+    sound_slots_base.b42 = checkpoint_saved_record.b3E;
+    sound_slots_base.b43 |= 7;
+    sound_stream_state.h48 = checkpoint_saved_record.wC64;
+    if (level_chunk_current[0] != checkpoint_saved_record.wC68) {
+        level_chunk_load(checkpoint_saved_record.wC68, checkpoint_saved_record.wC64);
     }
-    D_L01_001DF9E4 = D_L01_00237800.b3F;
-    D_L01_001DF9E5 = D_L01_00237800.b40;
-    D_L01_001DF9E6 = D_L01_00237800.b41;
-    D_L01_001DF9E8 = D_L01_00237800.f44;
-    D_L01_001DF9EC = D_L01_00237800.f48;
-    D_L01_001DF9F0 = D_L01_00237800.f4C;
-    D_L01_001DF9F4 = D_L01_00237800.f50;
-    character = D_L01_00237800.w54;
+    level_fog_red = checkpoint_saved_record.b3F;
+    level_fog_green = checkpoint_saved_record.b40;
+    level_fog_blue = checkpoint_saved_record.b41;
+    level_fog_near_dist = checkpoint_saved_record.f44;
+    level_fog_far_dist = checkpoint_saved_record.f48;
+    level_fog_near_intensity = checkpoint_saved_record.f4C;
+    level_fog_far_intensity = checkpoint_saved_record.f50;
+    character = checkpoint_saved_record.w54;
     if (character != 0 && character != 3) {
         s32 class_id = 0;
         switch (character) {
@@ -204,19 +212,19 @@ void func_L01_004A3848(void) {
         default:
             break;
         }
-        for (i = 0; &D_L01_001E001C[i] < D_L01_001E0020; i++) {
-            if (D_L01_001E001C[i].fAA == class_id) {
-                func_L01_004ED3F8(D_L01_00237800.w54, D_L01_00237800.w5C, &D_L01_001E001C[i]);
+        for (i = 0; &moby_array[i] < moby_array_end; i++) {
+            if (moby_array[i].fAA == class_id) {
+                hero_set_character(checkpoint_saved_record.w54, checkpoint_saved_record.w5C, &moby_array[i]);
                 break;
             }
         }
     }
-    func_003C7C38(D_001A4BE0.p25C0);
-    func_0038D308(D_001A4BE0.p25C0 + 0xC0, (u8 *)&D_001A4BE0 + 0x90);
-    func_L01_003F5AC0(0, 1);
-    func_L01_004A3B88();
-    func_0038CF68(&camera_target, D_001A4BE0.v20, D_001A4BE0.f16CC);
-    vec_add_ab(&camera_target, &camera_target, (u8 *)&D_001A4BE0 + 0x80);
-    func_L01_00412FE0(D_001A4BE0.b1540, &camera_target, D_001A4BE0.f98, 0.0f);
+    moby_update_bounds(hero.p25C0);
+    mat3_from_euler_vu0(hero.p25C0 + 0xC0, (u8 *)&hero + 0x90);
+    camera_reset_follow(0, 1);
+    checkpoint_moby_patches_apply();
+    vec_set_length(&camera_target, hero.v20, hero.f16CC);
+    vec_add_ab(&camera_target, &camera_target, (u8 *)&hero + 0x80);
+    fps_cam_reset(hero.b1540, &camera_target, hero.f98, 0.0f);
 }
 /* localdecomp:end func_L01_004A3848 */

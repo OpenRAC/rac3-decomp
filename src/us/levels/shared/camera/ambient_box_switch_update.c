@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003F02D8 (src/levels/shared/L01_003EB9C8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -15,7 +16,7 @@ extern s32 func_L01_004A74A0(s32, s32, void *, s32);
 extern s32 func_L01_004A74A0(s32, s32, void *, s32);
 
 /* localdecomp:start func_L01_003EE398 */
-typedef struct Ent_003F02D8 {
+typedef struct SwitchBoxSoundDef {
     f32 f0;
     f32 f4;
     u8 pad8[4];
@@ -23,9 +24,9 @@ typedef struct Ent_003F02D8 {
     u8 pad10[8];
     u8 f18;
     u8 pad19[7];
-} Ent_003F02D8;
+} SwitchBoxSoundDef;
 
-typedef struct Sub_003F02D8 {
+typedef struct AmbientBoxSwitchVars {
     s32 ids[4];
     s32 s10;
     s32 s14;
@@ -35,11 +36,11 @@ typedef struct Sub_003F02D8 {
     s32 k;
     s32 pad28;
     s32 w2C;
-} Sub_003F02D8;
+} AmbientBoxSwitchVars;
 
 extern s32 D_L01_001DFBEC;
-extern u8 D_001A30B0[];
-extern u8 D_001A3190[];
+extern u8 sound_slots_base_us[];
+extern u8 sound_slot_positions[];
 extern void func_003888C8(void *, void *, void *);
 extern f32 func_00388770(void *);
 extern s32 func_00388398(void *);
@@ -48,13 +49,13 @@ extern void func_0039FB08(s32);
 extern s32 func_0039FFC8(u32, s32);
 extern s32 func_0037E1D8(s32);
 
-void func_L01_003EE398(u8 *self)
+void ambient_box_switch_update(u8 *self)
 {
-    Sub_003F02D8 *sub = *(Sub_003F02D8 **)(self + 8);
+    AmbientBoxSwitchVars *sub = *(AmbientBoxSwitchVars **)(self + 8);
     vu0_v4 d;
     vu0_v4 v;
     vu0_v4 w;
-    Ent_003F02D8 *ent;
+    SwitchBoxSoundDef *ent;
     s32 inside;
     s32 flags;
     f32 scale;
@@ -68,7 +69,7 @@ void func_L01_003EE398(u8 *self)
             u8 *slot;
 
             if (idx != -1) {
-                slot = D_001A30B0 + (idx << 7);
+                slot = sound_slots_base_us + (idx << 7);
                 if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_0039FB08(idx);
             }
         }
@@ -78,7 +79,7 @@ void func_L01_003EE398(u8 *self)
             u8 *slot;
 
             if (idx != -1) {
-                slot = D_001A30B0 + (idx << 7);
+                slot = sound_slots_base_us + (idx << 7);
                 if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_0039FB08(idx);
             }
         }
@@ -112,7 +113,7 @@ void func_L01_003EE398(u8 *self)
         v.z = -1.0f;
         inside = 0;
     }
-    ent = (Ent_003F02D8 *)(sub->ids[sub->k] * 32 + D_L01_001DFBEC);
+    ent = (SwitchBoxSoundDef *)(sub->ids[sub->k] * 32 + D_L01_001DFBEC);
     flags = 0;
     if (ent->f18) flags |= 4;
     if (inside == 1) {
@@ -121,7 +122,7 @@ void func_L01_003EE398(u8 *self)
             u8 *slot;
 
             if (idx != -1) {
-                slot = D_001A30B0 + (idx << 7);
+                slot = sound_slots_base_us + (idx << 7);
                 if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_0039FB08(idx);
             }
         }
@@ -130,7 +131,7 @@ void func_L01_003EE398(u8 *self)
             s32 idx = sub->sB;
             u8 *slot;
 
-            if (idx == -1 || (slot = D_001A30B0 + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
+            if (idx == -1 || (slot = sound_slots_base_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
                 if (func_00388398(&sub->s18)) {
                     sub->sB = func_L01_004A74A0(sub->ids[sub->k], flags | 0x110, self, 0x400);
                     if (sub->s14 > 0) {
@@ -152,7 +153,7 @@ void func_L01_003EE398(u8 *self)
             u8 *slot;
 
             if (idx != -1) {
-                slot = D_001A30B0 + (idx << 7);
+                slot = sound_slots_base_us + (idx << 7);
                 if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_0039FB08(idx);
             }
         }
@@ -162,7 +163,7 @@ void func_L01_003EE398(u8 *self)
             u8 *slot;
 
             if (idx != -1) {
-                slot = D_001A30B0 + (idx << 7);
+                slot = sound_slots_base_us + (idx << 7);
                 if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_0039FB08(idx);
             }
         }
@@ -181,7 +182,7 @@ void func_L01_003EE398(u8 *self)
             s32 idx = sub->sB;
             u8 *slot;
 
-            if (idx == -1 || (slot = D_001A30B0 + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
+            if (idx == -1 || (slot = sound_slots_base_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
                 sub->sB = func_L01_004A74A0(sub->ids[sub->k], flags | 0x110, self, 0x400);
             }
         }
@@ -192,7 +193,7 @@ void func_L01_003EE398(u8 *self)
             u8 *slot;
 
             if (idx != -1) {
-                slot = D_001A30B0 + (idx << 7);
+                slot = sound_slots_base_us + (idx << 7);
                 if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) {
                     func_0039FB08(idx);
                     sub->sB = -1;
@@ -205,12 +206,12 @@ void func_L01_003EE398(u8 *self)
         s32 idx = sub->sA;
         u8 *slot;
 
-        if (idx == -1 || (slot = D_001A30B0 + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
+        if (idx == -1 || (slot = sound_slots_base_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
             if (a > 0) sub->sA = func_L01_004A74A0(sub->ids[sub->k], flags | 0x10, self, 0x400);
         }
     }
     if (sub->sA != -1) {
-        *(vu0_q *)(D_001A3190 + (sub->sA << 7)) = *(vu0_q *)&v;
+        *(vu0_q *)(sound_slot_positions + (sub->sA << 7)) = *(vu0_q *)&v;
     }
     func_0039FFC8(sub->sA, a);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_005CDF48 */
 typedef int Quad_5CDF48 __attribute__((mode(TI)));
@@ -27,8 +28,8 @@ typedef struct {
 
 extern u8 *D_L39_00296A60 __attribute__((section(".data")));
 extern u8 *func_003C7B98(s32);
-extern u32 func_L01_00445B88(f32, f32, f32, f32);
-extern f32 func_L39_005B2510(f32, f32);
+extern u32 colour_from_floats(f32, f32, f32, f32);
+extern f32 rand_range_mp_us(f32, f32);
 extern s32 func_0019D650(void);
 
 /* Allocates a smoke-puff particle (probably alloc_part_slot) at a position and velocity with a
@@ -43,11 +44,11 @@ Particle_5CDF48 *func_L39_005CDF48(Quad_5CDF48 *pos, Quad_5CDF48 *vel, u8 kind, 
         p->position = *pos;
         puff = &p->puff;
         p->puff.velocity = *vel;
-        p->rgba = func_L01_00445B88(0.7f, 0.7f, 0.7f, 0.08f);
+        p->rgba = colour_from_floats(0.7f, 0.7f, 0.7f, 0.08f);
         p->flags = 0;
         p->render2 = 0x44;
         p->render = 0x44;
-        r = func_L39_005B2510(0.0f, 1.0f);
+        r = rand_range_mp_us(0.0f, 1.0f);
         puff->f10 = r;
         p->spin = (s32)(r * 256.0f);
         p->texture = D_L39_00296A60[func_0019D650() & 7];
@@ -55,7 +56,7 @@ Particle_5CDF48 *func_L39_005CDF48(Quad_5CDF48 *pos, Quad_5CDF48 *vel, u8 kind, 
         puff->h14 = 0;
         puff->h16 = 0;
         if (kind < 5) {
-            p->size = func_L39_005B2510(7000.0f, 10000.0f);
+            p->size = rand_range_mp_us(7000.0f, 10000.0f);
             p->life = 0x12 - func_0019D650() % 15;
         } else {
             p->life = 0x12;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L05_0035A380 (src/levels/shared/L05_0035A380.c) */
@@ -7,12 +8,12 @@ typedef int s128 __attribute__((mode(TI)));
 
 extern void func_00388BD0(void *, void *);
 extern void func_003886E8(void *, void *, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE418(void *, s32, s32);
 
 /* Places a moby and its linked moby at pos with a yaw of f12, copies flags from their classes, sets
  * speeds and scale to half, stores a2, then enters state 8 and cuts both to anim 0x11. */
-void func_L05_00359248(u8 *self, s128 *pos, s32 a2, f32 f12) {
+void soldier_bot_deploy_us(u8 *self, s128 *pos, s32 a2, f32 f12) {
     f32 v[4] __attribute__((aligned(16)));
     u8 *s;
 
@@ -45,7 +46,7 @@ void func_L05_00359248(u8 *self, s128 *pos, s32 a2, f32 f12) {
     *(f32 *)(s + 0x118) = 0.033333335f;
     qzero(s + 0xC0);
     *(s32 *)(s + 0x148) = -1;
-    func_L01_00441FB8(self, 8, 5);
+    moby_set_state(self, 8, 5);
     func_003BE418(self, 0x11, 1);
     func_003BE418(*(u8 **)(s + 0x3EC), 0x11, 1);
 }

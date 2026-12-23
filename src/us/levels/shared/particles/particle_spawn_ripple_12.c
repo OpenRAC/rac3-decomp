@@ -12,7 +12,7 @@ typedef struct {
     s16 h16;
     u8 b18;
     s32 i1C;
-} Q_0046F2B8;
+} WispData;
 
 typedef struct {
     u8 b0, b1, b2, b3;
@@ -21,8 +21,8 @@ typedef struct {
     s16 hA;
     f32 fC;
     vu0_v4 pos;
-    Q_0046F2B8 q;
-} T_0046F2B8;
+    WispData q;
+} WispParticle;
 
 typedef struct {
     u128_t v;
@@ -31,23 +31,23 @@ typedef struct {
     s32 w38;
     f32 f3C;
     s32 w40;
-} Ex_0046F2B8;
+} WispHitInfo;
 
 extern u8 *D_L01_00221260_0046BBE8[];
 
-void func_L01_0046BBE8(T_0046F2B8 *o) {
+void func_L01_0046BBE8(WispParticle *o) {
     extern s32 func_003883C8(s16 *);
     extern void func_003C7CE0(void *);
     extern f32 func_0037E250(f32, f32);
     extern void func_003886E8(void *, void *, f32);
     extern s32 func_0037E1D8(s32);
     extern s32 func_003CE740(void *, void *, s32, void *, void *);
-    extern T_0046F2B8 *func_L01_0046BA78_0046BBE8(u128_t *, u128_t *, u8, s32);
-    Q_0046F2B8 *q = &o->q;
+    extern WispParticle *func_L01_0046BA78_0046BBE8(u128_t *, u128_t *, u8, s32);
+    WispData *q = &o->q;
     vu0_v4 a;
     vu0_v4 b;
-    Ex_0046F2B8 ex;
-    T_0046F2B8 *ch;
+    WispHitInfo ex;
+    WispParticle *ch;
     u8 *d;
     f32 spread;
     f32 f;

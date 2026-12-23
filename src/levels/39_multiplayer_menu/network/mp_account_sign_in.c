@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_006CCD08 */
 __asm__(".extern D_L39_0024D760, 16");
@@ -22,30 +24,30 @@ typedef struct {
     u8 pad70[0xC];
     u8 connectionInfo[4];
 } SignInState;
-extern SignInLobby *D_L39_0024D760;
-extern u8 D_001A5CD0[];
-extern void func_00120D28(void *, void *, s32);
-extern s32 func_L39_006CCE90(SignInState *, u8 *, s32);
-extern s32 func_L39_006CD038(SignInState *, s32);
-extern s32 func_L39_006DD340(void *);
-extern s32 func_L39_006DD060(void *, void *);
-extern void func_L39_006DDDE8(void);
+extern SignInLobby *mp_lobby_context;
+extern u8 mp_network_state[];
+extern void mp_strncpy(void *, void *, s32);
+extern s32 mp_account_login(SignInState *, u8 *, s32);
+extern s32 mp_account_logout(SignInState *, s32);
+extern s32 mp_session_disconnect(void *);
+extern s32 mp_session_connect_world(void *, void *);
+extern void mp_news_clear_licence(void);
 
 /* mp_account_sign_in: (account, name, password) Log in, complete the lobby connection and
  * publish the local player name. Retry once after status -997. Return 1 on success, 0 on
  * failure. */
-s32 func_L39_006CCD08(SignInState *account, void *name, s32 password) {
-    SignInLobby *lobby = D_L39_0024D760;
+s32 mp_account_sign_in(SignInState *account, void *name, s32 password) {
+    SignInLobby *lobby = mp_lobby_context;
     void *connection;
     u8 *connectInfo;
     u8 accountName[0x21];
 
     connection = lobby->connection;
-    func_00120D28(accountName, name, 0x20);
+    mp_strncpy(accountName, name, 0x20);
     accountName[0x20] = 0;
-    if (func_L39_006CCE90(account, accountName, password) == 0) {
+    if (mp_account_login(account, accountName, password) == 0) {
         if (account->loginStatus == -0x3DF) {
-            func_L39_006CD038(account, 0);
+            mp_account_logout(account, 0);
         fail:
             lobby->error = 1;
             if (lobby->firstError == 0) {
@@ -54,17 +56,17 @@ s32 func_L39_006CCD08(SignInState *account, void *name, s32 password) {
             return 0;
         /* Log out the existing session before retrying login. */
         } else if (account->loginStatus == -0x3E5) {
-            if (func_L39_006CD038(account, 0) == 0) {
+            if (mp_account_logout(account, 0) == 0) {
                 goto fail;
             }
-            if (func_L39_006CCE90(account, accountName, password) == 0) {
+            if (mp_account_login(account, accountName, password) == 0) {
                 return 0;
             }
         } else {
             return 0;
         }
     }
-    if (func_L39_006DD340(connection) == 0) {
+    if (mp_session_disconnect(connection) == 0) {
         return 0;
     }
     connectInfo = 0;
@@ -73,17 +75,17 @@ s32 func_L39_006CCD08(SignInState *account, void *name, s32 password) {
             connectInfo = account->connectionInfo;
         }
     }
-    if (func_L39_006DD060(connection, connectInfo) == 0) {
+    if (mp_session_connect_world(connection, connectInfo) == 0) {
         return 0;
     }
-    func_00120D28(account->name, accountName, 0x20);
+    mp_strncpy(account->name, accountName, 0x20);
     account->nameEnd = 0;
-    func_00120D28(D_001A5CD0 + 0x5E, accountName, 0xE);
-    D_001A5CD0[0x6C] = 0;
-    D_001A5CD0[0x80] = 0;
+    mp_strncpy(mp_network_state + 0x5E, accountName, 0xE);
+    mp_network_state[0x6C] = 0;
+    mp_network_state[0x80] = 0;
     lobby->error = 0;
     lobby->firstError = 0;
-    ((void (*)(s32))func_L39_006DDDE8)(D_L39_0024D760->news);
+    ((void (*)(s32))mp_news_clear_licence)(mp_lobby_context->news);
     return 1;
 }
 /* localdecomp:end func_L39_006CCD08 */

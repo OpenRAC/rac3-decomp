@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L19_00333160 (src/levels/shared/L19_00331380.c): f16C = 1/180 (60 Hz) in place of 0.008 */
 /* localdecomp:start func_L19_00332788 */
-extern void func_L01_00441FB8(u8 *, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
 
 typedef struct {
     u8 pad0[0x30];
@@ -41,7 +43,7 @@ typedef struct {
     f32 f3BC;
     vu0_v4 v3C0;
     vu0_v4 v3D0;
-} S_00332788;
+} GadgebotInitVars;
 
 typedef struct {
     u8 pad0[0x10];
@@ -53,30 +55,30 @@ typedef struct {
     u8 pad36[0xD];
     u8 b43;
     u8 pad44[0x24];
-    S_00332788 *s;
+    GadgebotInitVars *s;
     u8 pad6C[0x12];
     u8 b7E;
     u8 pad7F[0x2B];
     s16 hAA;
     u8 padAC[0x14];
     vu0_v4 vC0;
-} A_00332788;
+} GadgebotInitMoby;
 
-extern s32 D_L19_001DCC20 __attribute__((section(".sdata")));
-extern s32 D_L19_001DCC14 __attribute__((section(".sdata")));
-extern s32 D_L19_001DCC10 __attribute__((section(".sdata")));
+extern s32 gadgebot_next_respawn_frame_us __attribute__((section(".sdata")));
+extern s32 gadgebot_last_destroy_frame_us __attribute__((section(".sdata")));
+extern s32 gadgebot_spawn_serial_us __attribute__((section(".sdata")));
 __asm__(".extern D_L19_001DCC20, 4");
 __asm__(".extern D_L19_001DCC14, 4");
 __asm__(".extern D_L19_001DCC10, 4");
 extern s32 func_0037E1D8(s32);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
-extern void func_L19_00332A90(u8 *);
+extern void gadgebot_spawn_attachment(u8 *);
 extern void func_00388830(void *, void *, f32);
 extern void func_003BE4F0(u8 *, s32, s32, s32);
 
-void func_L19_00332788(u8 *arg0) {
-    A_00332788 *a = (A_00332788 *)arg0;
-    S_00332788 *s = a->s;
+void gadgebot_init(u8 *arg0) {
+    GadgebotInitMoby *a = (GadgebotInitMoby *)arg0;
+    GadgebotInitVars *s = a->s;
     vu0_v4 v;
     f32 y;
 
@@ -86,11 +88,11 @@ void func_L19_00332788(u8 *arg0) {
         a->h34 &= 0x7FFF;
     }
     a->b7E |= 1;
-    D_L19_001DCC20 = 0;
-    D_L19_001DCC14 = 0;
+    gadgebot_next_respawn_frame_us = 0;
+    gadgebot_last_destroy_frame_us = 0;
     a->pos.z = func_003BE7F0(&a->pos, 0, 0, 0.5f);
     if (s->w350 == 0) {
-        func_L19_00332A90(arg0);
+        gadgebot_spawn_attachment(arg0);
     }
     s->f30 = 1.0f;
     s->h34 = 1;
@@ -143,14 +145,14 @@ void func_L19_00332788(u8 *arg0) {
     y = a->pos.z;
     s->f3A4 = y;
     s->w3A8 = -1;
-    s->w3B0 = D_L19_001DCC10++;
+    s->w3B0 = gadgebot_spawn_serial_us++;
     s->w3B4 = 0;
     if (s->f3BC <= -999.0f) {
         s->f3BC = y - 10.0f;
     }
     qzero(&s->v3C0);
     qzero(&s->v3D0);
-    func_L01_00441FB8(arg0, 1, 0);
+    moby_set_state(arg0, 1, 0);
     if (a->hAA == 0xA59) {
         if (a->b43 != 6) {
             func_003BE4F0(arg0, 6, 0, 0);

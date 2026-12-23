@@ -2147,15 +2147,15 @@ s32 medius_skip_file_chunk(void *connection, s32 index, s32 client, void *reply)
  * two values, the status and the name. */
 /* An enum has its own alias set in this compiler, so the status load is not
  * ordered against the s32 stores. */
-typedef enum { VOICE_STATUS_OK } VoiceStatus_001819F8;
+typedef enum { VOICE_STATUS_OK } MediusFileChunkStatus;
 
 typedef struct {
     s32 offset;
     s32 chunkTag;
     s32 more;
-    VoiceStatus_001819F8 status;
+    MediusFileChunkStatus status;
     char messageId[0x15];
-} FileChunkRequest_1819F8;
+} MediusFileChunkRequest;
 
 /* The message given to the callback: up to 0x1D0 bytes of the buffer, then
  * the reply's values. */
@@ -2168,7 +2168,7 @@ typedef struct {
     s32 status;
     char messageId[0x15];
     u8 pad1F9[3];
-} FileChunk_1819F8;
+} MediusFileChunk;
 
 extern s32 medius_initialized;
 extern s32 medius_upload_buffer;
@@ -2180,8 +2180,8 @@ extern s32 medius_send_lobby_message(s32, s32, s32, void *);
  * the upload buffer. Notify slot 104 and send 1/0xA8. Return 40 bytes consumed. connection, index
  * and client are unused. */
 s32 medius_file_chunk_request(void *connection, s32 index, s32 client, void *data) {
-    FileChunkRequest_1819F8 *reply = data;
-    FileChunk_1819F8 message;
+    MediusFileChunkRequest *reply = data;
+    MediusFileChunk message;
     s32 length;
 
     message.offset = reply->offset;

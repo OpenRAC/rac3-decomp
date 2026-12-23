@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003F7CE0 (src/levels/shared/L01_003F79D8.c): 0.0004 -> 0.000277778; 0.04 -> 0.0333333; 0.015708 -> 0.01309; 0.00251327 -> 0.00174533 */
 #include "vu0.h"
@@ -8,11 +9,11 @@ typedef struct {
 
 /* localdecomp:start func_L01_003F5B38 */
 extern s32 func_L01_004369B8_003F5B38(u8 *self, void *a, void *buf, s32 b);
-extern void func_L01_004367E8(void *, s32, void *);
+extern void moby_bangle_sphere(void *, s32, void *);
 extern void func_003BFAF8(void *, void *, void *, s32);
 extern void func_003886E8(V_003F6ED8 *, V_003F6ED8 *, f32);
 
-void func_L01_003F5B38(u8 *m, s32 mode, s32 index, vu0_q *a, vu0_q *b, s32 byte, s32 half, f32 f) {
+void debris_init(u8 *m, s32 mode, s32 index, vu0_q *a, vu0_q *b, s32 byte, s32 half, f32 f) {
     u8 *d = *(u8 **)(m + 0x68);
     vu0_v4 tmp;
     f *= 0.000277777785f;
@@ -50,7 +51,7 @@ void func_L01_003F5B38(u8 *m, s32 mode, s32 index, vu0_q *a, vu0_q *b, s32 byte,
     case 1:
         *(s16 *)(d + 0x36) = index;
         *(u16 *)(m + 0x7C) = (1 << index) | 0x8000;
-        func_L01_004367E8(m, index, &tmp);
+        moby_bangle_sphere(m, index, &tmp);
         vec_sub_ab(d + 0x20, &tmp, m + 0x10);
         func_003BFAF8(m, d + 0x20, d + 0x20, 0);
         break;

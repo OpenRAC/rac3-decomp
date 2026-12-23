@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003CE4F8 (src/levels/20_final_boss/L20_003CE2D0.c) */
 #include "vu0.h"
@@ -12,7 +14,7 @@ typedef struct {
     vu0_v4 grid[4][4];
     vu0_v4 gvel[4][4];
     f32 ang[3];
-} Rope_003CE4F8;
+} TwinBoltStrand;
 
 typedef struct {
     u8 pad0[8];
@@ -22,8 +24,8 @@ typedef struct {
     s32 color;
     u8 idx[4];
     u8 pad2C[4];
-    Rope_003CE4F8 r[2];
-} V_003CE4F8;
+    TwinBoltStrand r[2];
+} TwinBoltVars;
 
 typedef struct {
     u8 pad0[0x10];
@@ -42,7 +44,7 @@ extern s32 D_L20_001DEB94_003CCB38;
 extern s32 D_L20_001DEB98_003CCB38;
 extern f32 D_L20_001DEBA0_003CCB38;
 extern s32 D_L20_001DEBA8_003CCB38;
-extern s32 D_L20_001DEBAC;
+extern s32 orb_spark_texture_b_us;
 __asm__(".extern D_L20_001DEBB0_003CCB38, 4");
 __asm__(".extern D_L20_001DEBB4_003CCB38, 4");
 __asm__(".extern D_L20_001DEB88_003CCB38, 4");
@@ -55,22 +57,22 @@ __asm__(".extern D_L20_001DEBAC, 4");
 extern f32 D_L20_001E2E00_003CCB38[];
 extern s32 func_0037E208(s32, s32);
 extern f32 func_0037E250(f32, f32);
-extern void func_L01_00440A88(void *, f32, f32);
+extern void vec_random_direction_length(void *, f32, f32);
 extern f32 func_00388800(f32 *, f32 *);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_0037E2A8(void);
 extern void func_00388BF0(void *, void *);
 extern s32 func_0037E1D8(s32);
-extern s32 func_L01_0045FEC8(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 static __inline__ void copy_003CE4F8(vu0_v4 *d, vu0_v4 *s) {
     *d = *s;
 }
 
-void func_L20_003CCB38(u8 *obj) {
+void twin_lightning_bolt_spawn(u8 *obj) {
     vu0_v4 a[32];
     vu0_v4 b[32];
-    V_003CE4F8 *v;
+    TwinBoltVars *v;
     s32 r;
     f32 spread;
 
@@ -91,8 +93,8 @@ void func_L20_003CCB38(u8 *obj) {
                 qzero(&a[i]);
                 qzero(&b[i]);
             } else {
-                func_L01_00440A88(&a[i], 0.0f, D_L20_001DEB88_003CCB38);
-                func_L01_00440A88(&b[i], 0.0f, D_L20_001DEB8C_003CCB38 * 0.016666668f);
+                vec_random_direction_length(&a[i], 0.0f, D_L20_001DEB88_003CCB38);
+                vec_random_direction_length(&b[i], 0.0f, D_L20_001DEB8C_003CCB38 * 0.016666668f);
             }
             a[i].w = 1.0f;
             a[i].y += f;
@@ -142,15 +144,15 @@ void func_L20_003CCB38(u8 *obj) {
             s32 n;
             s32 j;
 
-            func_L01_00440A88(&t0, D_L20_001DEB88_003CCB38, D_L20_001DEB88_003CCB38);
+            vec_random_direction_length(&t0, D_L20_001DEB88_003CCB38, D_L20_001DEB88_003CCB38);
             n = (s32)func_0037E250((f32)k * 6.0f, (f32)(k + 1) * 6.0f) + 4;
             v->idx[k] = n;
             copy_003CE4F8(&v->r[0].grid[0][k], &v->r[0].p[n]);
             copy_003CE4F8(&v->r[0].gvel[0][k], &v->r[0].q[n]);
             for (j = 1; j < 4; j++) {
                 vu0_v4 t1;
-                func_L01_00440A88(&t1, 0.1f, 0.1f);
-                func_L01_00440A88(&v->r[0].gvel[j][k], 0.0f, D_L20_001DEB8C_003CCB38 * 0.016666668f);
+                vec_random_direction_length(&t1, 0.1f, 0.1f);
+                vec_random_direction_length(&v->r[0].gvel[j][k], 0.0f, D_L20_001DEB8C_003CCB38 * 0.016666668f);
                 vec_add_ab(&v->r[0].grid[j][k], &v->r[0].grid[j - 1][k], &t0);
                 vec_add_ab(&v->r[0].grid[j][k], &v->r[0].grid[j][k], &t1);
             }
@@ -165,15 +167,15 @@ void func_L20_003CCB38(u8 *obj) {
             s32 n;
             s32 j;
 
-            func_L01_00440A88(&t0, D_L20_001DEB88_003CCB38, D_L20_001DEB88_003CCB38);
+            vec_random_direction_length(&t0, D_L20_001DEB88_003CCB38, D_L20_001DEB88_003CCB38);
             n = (s32)func_0037E250((f32)k * 6.0f, (f32)(k + 1) * 6.0f) + 4;
             v->idx[k] = n;
             copy_003CE4F8(&v->r[1].grid[0][k], &v->r[1].p[n]);
             copy_003CE4F8(&v->r[1].gvel[0][k], &v->r[1].q[n]);
             for (j = 1; j < 4; j++) {
                 vu0_v4 t1;
-                func_L01_00440A88(&t1, 0.1f, 0.1f);
-                func_L01_00440A88(&v->r[1].gvel[j][k], 0.0f, D_L20_001DEB8C_003CCB38 * 0.016666668f);
+                vec_random_direction_length(&t1, 0.1f, 0.1f);
+                vec_random_direction_length(&v->r[1].gvel[j][k], 0.0f, D_L20_001DEB8C_003CCB38 * 0.016666668f);
                 vec_add_ab(&v->r[1].grid[j][k], &v->r[1].grid[j - 1][k], &t0);
                 vec_add_ab(&v->r[1].grid[j][k], &v->r[1].grid[j][k], &t1);
             }
@@ -190,7 +192,7 @@ void func_L20_003CCB38(u8 *obj) {
 
             v->r[0].ang[2] = ((M_003CE4F8 *)obj)->rot[2];
             v->r[0].ang[1] = ((M_003CE4F8 *)obj)->rot[1];
-            v->r[0].ang[1] += func_L01_00440918(0.0f, 30.0f) * 0.017453292f;
+            v->r[0].ang[1] += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
             v->r[0].ang[0] = func_0037E2A8();
             func_00388BF0(m, v->r[0].ang);
             copy_003CE4F8(&m[3], &((M_003CE4F8 *)obj)->pos);
@@ -203,8 +205,8 @@ void func_L20_003CCB38(u8 *obj) {
                     func_003888F0(&out, &v->r[0].p[i], m);
                     copy_003CE4F8(&vel, &v->r[0].q[i]);
                     vel.w = D_L20_001DEBA0_003CCB38;
-                    c = func_0037E1D8(2) ? D_L20_001DEBA8_003CCB38 : D_L20_001DEBAC;
-                    func_L01_0045FEC8(&out, &vel, &vel, D_L20_001DEB94_003CCB38, D_L20_001DEB98_003CCB38, i >> 1, 0xF,
+                    c = func_0037E1D8(2) ? D_L20_001DEBA8_003CCB38 : orb_spark_texture_b_us;
+                    particle_spawn_three_phase(&out, &vel, &vel, D_L20_001DEB94_003CCB38, D_L20_001DEB98_003CCB38, i >> 1, 0xF,
                         (func_0037E1D8(10) + 20), c);
                 }
             }
@@ -217,9 +219,9 @@ void func_L20_003CCB38(u8 *obj) {
                     func_003888F0(&out, &v->r[0].grid[3][i], m);
                     copy_003CE4F8(&vel, &v->r[0].gvel[3][i]);
                     vel.w = D_L20_001DEBA0_003CCB38;
-                    c = func_0037E1D8(2) ? D_L20_001DEBA8_003CCB38 : D_L20_001DEBAC;
-                    func_L01_0045FEC8(&out, &vel, &vel, D_L20_001DEB94_003CCB38, D_L20_001DEB98_003CCB38, v->idx[i] >> 1, 0xF,
-                        (func_0037E1D8(10) + 20), D_L20_001DEBAC);
+                    c = func_0037E1D8(2) ? D_L20_001DEBA8_003CCB38 : orb_spark_texture_b_us;
+                    particle_spawn_three_phase(&out, &vel, &vel, D_L20_001DEB94_003CCB38, D_L20_001DEB98_003CCB38, v->idx[i] >> 1, 0xF,
+                        (func_0037E1D8(10) + 20), orb_spark_texture_b_us);
                 }
             }
         }
@@ -234,7 +236,7 @@ void func_L20_003CCB38(u8 *obj) {
 
             v->r[1].ang[2] = ((M_003CE4F8 *)obj)->rot[2];
             v->r[1].ang[1] = ((M_003CE4F8 *)obj)->rot[1];
-            v->r[1].ang[1] += func_L01_00440918(0.0f, 30.0f) * 0.017453292f;
+            v->r[1].ang[1] += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
             v->r[1].ang[0] = func_0037E2A8();
             func_00388BF0(m, v->r[1].ang);
             copy_003CE4F8(&m[3], &((M_003CE4F8 *)obj)->pos);
@@ -247,8 +249,8 @@ void func_L20_003CCB38(u8 *obj) {
                     func_003888F0(&out, &v->r[1].p[i], m);
                     copy_003CE4F8(&vel, &v->r[1].q[i]);
                     vel.w = D_L20_001DEBA0_003CCB38;
-                    c = func_0037E1D8(2) ? D_L20_001DEBA8_003CCB38 : D_L20_001DEBAC;
-                    func_L01_0045FEC8(&out, &vel, &vel, D_L20_001DEB94_003CCB38, D_L20_001DEB98_003CCB38, i >> 1, 0xF,
+                    c = func_0037E1D8(2) ? D_L20_001DEBA8_003CCB38 : orb_spark_texture_b_us;
+                    particle_spawn_three_phase(&out, &vel, &vel, D_L20_001DEB94_003CCB38, D_L20_001DEB98_003CCB38, i >> 1, 0xF,
                         (func_0037E1D8(10) + 20), c);
                 }
             }
@@ -261,9 +263,9 @@ void func_L20_003CCB38(u8 *obj) {
                     func_003888F0(&out, &v->r[1].grid[3][i], m);
                     copy_003CE4F8(&vel, &v->r[1].gvel[3][i]);
                     vel.w = D_L20_001DEBA0_003CCB38;
-                    c = func_0037E1D8(2) ? D_L20_001DEBA8_003CCB38 : D_L20_001DEBAC;
-                    func_L01_0045FEC8(&out, &vel, &vel, D_L20_001DEB94_003CCB38, D_L20_001DEB98_003CCB38, v->idx[i] >> 1, 0xF,
-                        (func_0037E1D8(10) + 20), D_L20_001DEBAC);
+                    c = func_0037E1D8(2) ? D_L20_001DEBA8_003CCB38 : orb_spark_texture_b_us;
+                    particle_spawn_three_phase(&out, &vel, &vel, D_L20_001DEB94_003CCB38, D_L20_001DEB98_003CCB38, v->idx[i] >> 1, 0xF,
+                        (func_0037E1D8(10) + 20), orb_spark_texture_b_us);
                 }
             }
         }

@@ -1,52 +1,56 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/draw_screen_overlay.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     u8 pad[1120];
 } Ent1120;
 typedef int q128 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x120]; f32 x120[3]; } V_3E3730;
-typedef struct { u8 pad[0x70]; V_3E3730 *x70; } O_3E3730;
+typedef struct { u8 pad[0x120]; f32 x120[3]; } SpringFollowData;
+typedef struct { u8 pad[0x70]; SpringFollowData *x70; } SpringCameraObject;
 typedef struct {
     u8 pad[80];
     u8 *p50;
     u8 pad2[1036];
-} Entry_3E6C58;
+} CameraCurrentView;
 typedef struct {
     u8 pad[80];
     u8 *p50;
     u8 pad2[1036];
-} Entry_3E6CA8;
+} CameraClaimView;
 typedef struct {
     u8 pad[28];
     u8 *p1C;
-} M_3E6CA8;
+} CameraClaimRecord;
 typedef struct {
     u8 pad[80];
     u8 *p;
     u8 pad2[1120 - 84];
-} S_003E7430;
+} CameraTurnSlot;
 typedef struct {
     u8 pad[588];
     s32 v;
     u8 pad2[1120 - 592];
-} Unk003E8810;
+} CameraRequestView;
 typedef int s128_003E8C50 __attribute__((mode(TI)));
 typedef struct {
     u8 pad[512];
     u8 data[48];
     s128_003E8C50 q;
     u8 pad2[1120 - 576];
-} Slot_003E8C50;
+} CameraSavedPoseView;
 typedef struct {
     u8 pad[56];
     u8 a38[4];
     u8 a3C[4];
-} Base_003E8C50;
+} LookRestoreFlags;
 typedef struct {
     u8 pad[28];
-    Base_003E8C50 *p;
-} Ent_003E8C50;
+    LookRestoreFlags *p;
+} CameraInstancePvarsEntry;
 typedef struct {
     u8 pad[48];
     s128_003E8C50 q30;
@@ -58,11 +62,11 @@ typedef struct {
     s16 h84;
     u8 pad5[14];
     s32 f94;
-} Obj_003E8C50;
+} CameraObject;
 typedef int u128_3E8D18 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x200]; u8 x200[0x30]; u128_3E8D18 x230; u8 pad240[0x2A0 - 0x240]; s16 x2A0; u8 pad2A2[0x2C0 - 0x2A2]; f32 x2C0; u8 pad2C4[1120 - 0x2C4]; } E_3E8D18;
-typedef struct { u8 pad[0x25E5]; u8 x25E5; } G_3E8D18;
-typedef struct { u8 pad[0x30]; u128_3E8D18 x30; u8 pad40[0x94 - 0x40]; s32 x94; } O_3E8D18;
+typedef struct { u8 pad[0x200]; u8 x200[0x30]; u128_3E8D18 x230; u8 pad240[0x2A0 - 0x240]; s16 x2A0; u8 pad2A2[0x2C0 - 0x2A2]; f32 x2C0; u8 pad2C4[1120 - 0x2C4]; } CameraLookBlendView;
+typedef struct { u8 pad[0x25E5]; u8 x25E5; } LookHeroView;
+typedef struct { u8 pad[0x30]; u128_3E8D18 x30; u8 pad40[0x94 - 0x40]; s32 x94; } LookCameraPoseView;
 typedef struct {
     u8 pad0[292];
     s32 w124;
@@ -75,18 +79,18 @@ typedef struct {
     u8 pad2BC[712 - 700];
     f32 f2C8;
     u8 pad2CC[1120 - 716];
-} Entry_3E92A8;
+} CameraBlendRates;
 typedef int u128_003E94A0 __attribute__((mode(TI)));
-typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } Slot_003E94A0;
+typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } CameraScriptedPositionView;
 typedef int u128_003E9510 __attribute__((mode(TI)));
-typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } Slot_003E9510;
+typedef struct { u8 pad[80]; u8 *o; u8 pad2[1036]; } CameraScriptedAnglesView;
 
 typedef struct {
     u8 pad[0x70];
     u8 *x70;
     u8 pad2[0x86 - 0x74];
     s16 h86;
-} Q_003E8F20;
+} ArmSweepCamera;
 
 typedef struct {
     u8 pad00[0x10];
@@ -96,22 +100,22 @@ typedef struct {
     f32 f1C;
     u8 pad20[4];
     f32 f24;
-} Input_003E92F8;
+} CameraStickState;
 typedef struct {
     u8 pad00[0x134];
     f32 *p134;
-} Ent_003E92F8;
+} CameraStickHeroView;
 typedef struct {
     u8 pad00[0x60];
     u16 count;
     u8 pad62[2];
     u32 best;
     u32 flags;
-} Counter_003E92F8;
+} CameraStickStats;
 typedef struct {
     s32 v;
     u8 pad[0x1C];
-} Pad_003E92F8;
+} CameraOptionRow;
 
 typedef struct {
     u8 pad0[0x24C];
@@ -128,42 +132,42 @@ typedef struct {
     f32 f2C8;
     f32 f2CC;
     u8 pad4[1120 - 0x2D0];
-} Ent_003EB200;
+} CameraLookEndView;
 
 /* localdecomp:start func_L01_003EB750 */
-typedef struct { u8 pad[0x150]; s16 width, height; } Screen_003EB750;
-extern Screen_003EB750 D_L01_001CFEC0;
-extern s32 D_L01_001D5520;
+typedef struct { u8 pad[0x150]; s16 width, height; } ScreenSizeView;
+extern ScreenSizeView screen_state_l01;
+extern s32 video_wide_buffer;
 __asm__(".extern D_L01_001DF718, 4");
 __asm__(".extern D_L01_001DF710, 4");
 __asm__(".extern D_L01_001DF714, 4");
-extern s32 D_L01_001DF718;
-extern s32 D_L01_001DF710;
-extern s32 D_L01_001DF714;
+extern s32 screen_overlay_texture_id;
+extern s32 screen_overlay_u_max;
+extern s32 screen_overlay_v_max;
 /* Draws a full-screen overlay: one texture (0x42) mirrored into the four quarters of the screen,
    then a second texture stretched over the whole of it. */
-void func_L01_003EB750(void) {
-    extern void func_L01_004C5E28(void);
-    extern void func_003A9440(s32, unsigned long);
-    extern unsigned long func_00389598(s32);
-    extern void func_0038B4D0(s32, s32, s32, s32, s32, s32, s32, s32, unsigned long, unsigned long);
+void draw_screen_overlay(void) {
+    extern void gs_alpha_blend_state_add(void);
+    extern void packet_set_gs_register(s32, unsigned long);
+    extern unsigned long fx_tex0(s32);
+    extern void fx_screen_rect_textured(s32, s32, s32, s32, s32, s32, s32, s32, unsigned long, unsigned long);
     unsigned long quarter_texture, overlay_texture;
-    func_L01_004C5E28();
-    if (D_L01_001D5520) {
-        D_L01_001DF718 = -1;
-        D_L01_001DF710 = 236;
-        D_L01_001DF714 = 240;
+    gs_alpha_blend_state_add();
+    if (video_wide_buffer) {
+        screen_overlay_texture_id = -1;
+        screen_overlay_u_max = 236;
+        screen_overlay_v_max = 240;
     }
-    func_003A9440(0x47, 0x513F1);
-    func_003A9440(0x42, 0x800000006AUL);
-    quarter_texture = func_00389598(0x42);
-    func_0038B4D0(0, 0, (s32)(D_L01_001CFEC0.width * 0.5f), (s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
-    func_0038B4D0(D_L01_001CFEC0.width, 0, -(s32)(D_L01_001CFEC0.width * 0.5f), (s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
-    func_0038B4D0(0, D_L01_001CFEC0.height, (s32)(D_L01_001CFEC0.width * 0.5f), -(s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
-    func_0038B4D0(D_L01_001CFEC0.width, D_L01_001CFEC0.height, -(s32)(D_L01_001CFEC0.width * 0.5f), -(s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
-    func_003A9440(0x42, 0x800000006AUL);
-    func_003A9440(0x42, 0x8000000054UL);
-    overlay_texture = func_00389598(D_L01_001DF718);
-    func_0038B4D0(0, 0, D_L01_001CFEC0.width, D_L01_001CFEC0.height, 10, 8, D_L01_001DF710, D_L01_001DF714, 0x7F6F6F6F, overlay_texture);
+    packet_set_gs_register(0x47, 0x513F1);
+    packet_set_gs_register(0x42, 0x800000006AUL);
+    quarter_texture = fx_tex0(0x42);
+    fx_screen_rect_textured(0, 0, (s32)(screen_state_l01.width * 0.5f), (s32)(screen_state_l01.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
+    fx_screen_rect_textured(screen_state_l01.width, 0, -(s32)(screen_state_l01.width * 0.5f), (s32)(screen_state_l01.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
+    fx_screen_rect_textured(0, screen_state_l01.height, (s32)(screen_state_l01.width * 0.5f), -(s32)(screen_state_l01.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
+    fx_screen_rect_textured(screen_state_l01.width, screen_state_l01.height, -(s32)(screen_state_l01.width * 0.5f), -(s32)(screen_state_l01.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
+    packet_set_gs_register(0x42, 0x800000006AUL);
+    packet_set_gs_register(0x42, 0x8000000054UL);
+    overlay_texture = fx_tex0(screen_overlay_texture_id);
+    fx_screen_rect_textured(0, 0, screen_state_l01.width, screen_state_l01.height, 10, 8, screen_overlay_u_max, screen_overlay_v_max, 0x7F6F6F6F, overlay_texture);
 }
 /* localdecomp:end func_L01_003EB750 */

@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/us/levels/level_13.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L13_0044DB78 (src/levels/shared/L13_0044DB78.c): lifetime 0x37 frames for 60 Hz */
 /* localdecomp:start func_L13_0044A168 */
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0044DB78;
-extern u8 *func_L01_0045E438(s32);
+extern u8 *particle_alloc(s32);
 extern f32 func_0037E250(f32, f32);
-extern u8 *D_L13_0021F0B8[];
+extern u8 *snowflake_texture_lists_holostar_us[];
 
-void func_L13_0044A168(u128_t *pos, s32 kind, V4_0044DB78 vec, f32 scale)
+void particle_spawn_snowflake_us(u128_t *pos, s32 kind, V4_0044DB78 vec, f32 scale)
 {
-    u8 *p = func_L01_0045E438(0x49);
+    u8 *p = particle_alloc(0x49);
     f32 f;
     s32 c;
 
@@ -34,7 +36,7 @@ void func_L13_0044A168(u128_t *pos, s32 kind, V4_0044DB78 vec, f32 scale)
         p[9] = 0x24;
         p[3] = 0x48;
         p[1] = 0;
-        p[2] = D_L13_0021F0B8[1][kind];
+        p[2] = snowflake_texture_lists_holostar_us[1][kind];
         *(f32 *)(p + 0xC) = f * 210000.0f;
         p[8] = (s32)func_0037E250(0.0f, 360.0f);
         *(u128_t *)(p + 0x10) = *pos;

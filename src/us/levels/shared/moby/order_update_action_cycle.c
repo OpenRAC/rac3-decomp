@@ -1,9 +1,10 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00335D60 (src/levels/shared/L01_003355B8.c). */
 #include "common.h"
 
 
 /* localdecomp:start func_L01_00335720 */
-s32 func_L01_00335720(u8 *a, u8 *b, u8 *c, u8 *d, u8 *cfg, u8 *vt) {
+s32 order_update_action_cycle(u8 *a, u8 *b, u8 *c, u8 *d, u8 *cfg, u8 *vt) {
     extern s32 func_00388398(u8 *);
     extern s32 func_0037E208(s32,s32);
     if (a[0xbc] == 0) {

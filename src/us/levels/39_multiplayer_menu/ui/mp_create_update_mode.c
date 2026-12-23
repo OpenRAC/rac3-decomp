@@ -1,22 +1,23 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
-typedef struct Vtable_L39_00699878 Vtable_L39_00699878;
-typedef struct Object_L39_00699878 Object_L39_00699878;
-typedef struct Self_L39_00699878 Self_L39_00699878;
+typedef struct CreateWidgetMethods CreateWidgetMethods;
+typedef struct CreateWidget CreateWidget;
+typedef struct CreateScreen CreateScreen;
 
-struct Vtable_L39_00699878 {
+struct CreateWidgetMethods {
     u8 pad0[0x78];
     s32 (*mode)(void *);
     u8 pad7C[0x10];
     s32 (*count)(void *);
 };
-struct Object_L39_00699878 {
+struct CreateWidget {
     u8 pad0[0x60];
-    Vtable_L39_00699878 *vtable;
+    CreateWidgetMethods *vtable;
 };
-struct Self_L39_00699878 {
+struct CreateScreen {
     u8 pad0[0x118];
-    Object_L39_00699878 *object;
+    CreateWidget *object;
     u8 pad11C[0x2A8 - 0x11C];
     s32 current_mode;
     s32 count;
@@ -34,8 +35,8 @@ extern void func_0019AFD0(s32);
 /* Reads a count from its object's vtable (adding 1 unless the mode result is 3), then sets the
  * menu, flag and active fields from that count and the current mode and calls func_0019AFD0 with
  * the count. */
-void func_L39_00699878(Self_L39_00699878 *self) {
-    Object_L39_00699878 *object;
+void mp_create_update_mode_us(CreateScreen *self) {
+    CreateWidget *object;
     s32 value;
     s32 count;
     object = self->object;

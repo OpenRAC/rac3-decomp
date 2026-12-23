@@ -1,21 +1,23 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 LINKER_REMNANT("asm/levels", func_L18_00457C00);
 
 /* localdecomp:start func_L18_00457C10 */
 #include "vu0.h"
-extern f32 func_0038DB00(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 angle_add(f32, f32);
 
 /* Eases an angle toward a target: updates the turn speed in the first argument from the angle
    still to go (accelerating, damped, capped at the maximum when that is not zero) so that it
    never overshoots, then adds it to the angle, leaving the sum as the result. */
-void func_L18_00457C10(f32 *turn_speed, f32 angle, f32 target, f32 accel, f32 damping, f32 max_speed) {
+void angle_spring_step(f32 *turn_speed, f32 angle, f32 target, f32 accel, f32 damping, f32 max_speed) {
     f32 remaining;
     f32 ratio;
     f32 limit;
 
-    remaining = func_0038DB00(target, angle);
+    remaining = angle_sub(target, angle);
     ratio = remaining / 0.157079637f;
     if (ratio > 1.0f) {
         ratio = 1.0f;
@@ -36,6 +38,6 @@ void func_L18_00457C10(f32 *turn_speed, f32 angle, f32 target, f32 accel, f32 da
     } else if (turn_speed[0] < -limit) {
         turn_speed[0] = -limit;
     }
-    func_0038DAB8(angle, turn_speed[0]);
+    angle_add(angle, turn_speed[0]);
 }
 /* localdecomp:end func_L18_00457C10 */

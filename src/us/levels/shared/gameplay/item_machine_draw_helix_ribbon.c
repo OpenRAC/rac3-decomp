@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L02_003A0978 (src/levels/shared/L02_003A04D0.c): the particle fade rate is 0.0016 * (25/30)^2 = 1/900 at 60 Hz */
@@ -15,12 +17,12 @@ extern f32 func_00388978(f32);
 extern f32 func_00388960(f32);
 extern s32 func_0037E208(s32, s32);
 extern s32 func_0037E1D8(s32);
-extern u8 *func_L01_0046C468(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern u8 D_L02_001D66B0;
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 zero_vector_florana_us;
 __asm__(".extern D_L02_001D66B0, 16");
-extern u8 *D_L02_0021E2BC[];
+extern u8 *particle_type_89_textures_florana_us[];
 
-void func_L02_0039EBD8(u8 *a0) {
+void item_machine_spawn_helix_sparks_us(u8 *a0) {
     V4_0039EBD8 pos;
     V4_0039EBD8 v10;
     u8 *st;
@@ -58,17 +60,17 @@ void func_L02_0039EBD8(u8 *a0) {
     color = st[0x16] << 16 | st[0x15] << 8 | st[0x14];
     b5 = 0;
     r = func_0037E1D8(2);
-    p = func_L01_0046C468(&pos, &D_L02_001D66B0, life, color, r ? -1 : 1, 0x40, 0x20,
+    p = particle_spawn_flame(&pos, &zero_vector_florana_us, life, color, r ? -1 : 1, 0x40, 0x20,
                           sz * 210000.0f, sz * 210000.0f, 0.0011111111f, 0);
     if (p != 0) {
         b5 = p[8] + 0x20;
-        p[2] = *D_L02_0021E2BC[0];
+        p[2] = *particle_type_89_textures_florana_us[0];
     }
     r = func_0037E1D8(2);
-    p = func_L01_0046C468(&pos, &D_L02_001D66B0, life, 0xF7F7F7, r ? -1 : 1, 0x30, 0x30,
+    p = particle_spawn_flame(&pos, &zero_vector_florana_us, life, 0xF7F7F7, r ? -1 : 1, 0x30, 0x30,
                           sz * 0.4f * 210000.0f, sz * 0.4f * 210000.0f, 0.0011111111f, 0);
     if (p != 0) {
-        p[2] = *D_L02_0021E2BC[0];
+        p[2] = *particle_type_89_textures_florana_us[0];
         p[8] = b5;
     }
 }

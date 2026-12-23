@@ -1,9 +1,13 @@
 #include "common.h"
+#include "names/levels/data_40.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_40.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L40_00434DA8 */
-typedef struct V4_00434DA8 {
+typedef struct RechargeViewSphere {
     f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_00434DA8;
+} __attribute__((aligned(16))) RechargeViewSphere;
 
 typedef union Buf {
     u8 b[8];
@@ -11,7 +15,7 @@ typedef union Buf {
     f32 f[4];
 } Buf;
 
-typedef struct S_00434DA8 {
+typedef struct RechargeStationVars {
     f32 f0;
     f32 f4;
     s32 w8;
@@ -20,34 +24,34 @@ typedef struct S_00434DA8 {
     u8 b11;
     u8 pad12[0x30 - 0x12];
     f32 f30;
-} S_00434DA8;
+} RechargeStationVars;
 
-typedef struct G_00434DA8 {
+typedef struct RechargeMatchSettings {
     u8 pad[0x190];
     s8 b190;
-} G_00434DA8;
+} RechargeMatchSettings;
 
 __asm__(".extern D_L40_00241640, 16");
-extern G_00434DA8 *D_L40_00241640;
-extern s32 *D_L40_00241120;
-extern u8 D_L40_003BFE20[];
-extern u8 D_L40_003BFE21[];
+extern RechargeMatchSettings *mp_match_settings_l40;
+extern s32 *mp_local_player_count;
+extern u8 scramble_table[];
+extern u8 scramble_spare_key[];
 __asm__(".extern D_L40_00247EC8, 16");
-extern u32 D_L40_00247EC8;
+extern u32 scramble_key_multiplier;
 
-extern s32 func_L39_005BE900(void *, s32, f32);
-extern s32 func_L40_00434D68(void *);
-extern void func_003C2880(void *);
-extern void func_L01_0043A430(void *, s32, void *);
-extern void func_L01_004450F0(void *, s32, s32);
-extern u8 *func_L39_0061BF38(s32);
-extern void func_L39_005F33E0(s32, s32, void *);
-extern s32 func_L01_004561B8(void *);
-extern void func_L01_00404808(void *, void *);
-extern f32 func_003C4138(void *, f32, f32);
-extern void func_0038D750(void *, s32, f32);
-extern f32 func_0038DB00(f32, f32);
-extern void func_L40_00435388(u8 *);
+extern s32 sphere_in_view_mp(void *, s32, f32);
+extern s32 trigger_linked_light_enabled(void *);
+extern void moby_remove(void *);
+extern void joint_layer_hook(void *, s32, void *);
+extern void moby_set_state(void *, s32, s32);
+extern u8 *hero_local_get(s32);
+extern void moby_play_sound_mp(s32, s32, void *);
+extern s32 moby_state_entered(void *);
+extern void draw_callback2_add(void *, void *);
+extern f32 approach_float(void *, f32, f32);
+extern void quat_from_axis_rotation(void *, s32, f32);
+extern f32 angle_sub(f32, f32);
+extern void recharge_station_draw(u8 *);
 
 /* Returns 1 when a is greater than b. */
 static inline u8 Gt(f32 a, f32 b) {
@@ -59,7 +63,7 @@ static inline u8 Ne(f32 a, f32 b) {
     return (u8)(a != b);
 }
 
-/* Reads a float kept scrambled behind a byte: the byte selects eight entries of D_L40_003BFE20,
+/* Reads a float kept scrambled behind a byte: the byte selects eight entries of `scramble_table`,
    XORed with the byte's address; the second word is the value. A zero byte means 0. */
 static inline f32 SfGet(u8 *scrambled) {
     Buf buf;
@@ -73,7 +77,7 @@ static inline f32 SfGet(u8 *scrambled) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+        *d++ = scramble_table[m + ((k + i) & 7) * 255];
     }
     buf.w[0] ^= (u32)scrambled;
     buf.w[1] ^= buf.w[0];
@@ -89,13 +93,13 @@ static inline void SfSet(u8 *scrambled, f32 value) {
     s32 k, m, j, tt;
     u8 *d;
     if (*scrambled == 0) {
-        *scrambled = ++D_L40_003BFE20[0];
+        *scrambled = ++scramble_table[0];
     } else {
         tt = *scrambled;
-        *scrambled = D_L40_003BFE21[0];
-        D_L40_003BFE21[0] = tt;
+        *scrambled = scramble_spare_key[0];
+        scramble_spare_key[0] = tt;
     }
-    key = ((u32 *)D_L40_003BFE20)[((u32)hk * D_L40_00247EC8) % 510];
+    key = ((u32 *)scramble_table)[((u32)hk * scramble_key_multiplier) % 510];
     k = ((u32)scrambled - *scrambled) & 7;
     buf.w[0] = (u32)scrambled ^ key;
     buf.f[1] = value;
@@ -103,49 +107,49 @@ static inline void SfSet(u8 *scrambled, f32 value) {
     m = *scrambled + 1;
     d = buf.b;
     for (j = 0; j < 40; j += 5) {
-        D_L40_003BFE20[m + ((k + j) & 7) * 255] = *d++;
+        scramble_table[m + ((k + j) & 7) * 255] = *d++;
     }
 }
 
 /* recharge_station_update: update of a recharge pad: removed when the match setting +0x190 is off; state 1 watches the local players standing on it (player +0x2CC is the pad), and for one whose current value (a scrambled float at +0x2476)
  * is under the maximum (+0x2554) it sets the current to the maximum, starts its refill delay (+0x2514 = 300), plays a sound and goes to state 2 (a flash drawn by recharge_station_draw until +0.85). Spins its ring.
  * @param moby the pad */
-void func_L40_00434DA8(u8 *moby) {
-    S_00434DA8 *vars;
-    V4_00434DA8 view_sphere;
+void recharge_station_update(u8 *moby) {
+    RechargeStationVars *vars;
+    RechargeViewSphere view_sphere;
     s32 enabled;
     s32 i;
 
-    vars = *(S_00434DA8 **)(moby + 0x68);
+    vars = *(RechargeStationVars **)(moby + 0x68);
     if (*(u16 *)(moby + 0x96) < 0x7FFD) {
         *(u16 *)(moby + 0x96) += 1;
     }
-    view_sphere = *(V4_00434DA8 *)(moby + 0x10);
+    view_sphere = *(RechargeViewSphere *)(moby + 0x10);
     view_sphere.w = 2.0f;
-    if (func_L39_005BE900(&view_sphere, 0, (f32)moby[0x30]) == -1) {
+    if (sphere_in_view_mp(&view_sphere, 0, (f32)moby[0x30]) == -1) {
         vars->w8 = 0;
         return;
     }
-    enabled = func_L40_00434D68(moby);
+    enabled = trigger_linked_light_enabled(moby);
     switch (moby[0x20]) {
     case 0:
-        if (D_L40_00241640->b190 == 0) {
-            func_003C2880(moby);
+        if (mp_match_settings_l40->b190 == 0) {
+            moby_remove(moby);
             return;
         }
         vars->p0C = 0;
         if (vars->b11 == 0) {
-            func_L01_0043A430(moby, 0, (u8 *)vars + 0x10);
+            joint_layer_hook(moby, 0, (u8 *)vars + 0x10);
         }
-        func_L01_004450F0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
     case 1:
         if (vars->p0C != 0) {
             if (*(u8 **)(vars->p0C + 0x2CC) != moby) {
                 vars->p0C = 0;
             }
         } else {
-            for (i = 0; i < *D_L40_00241120; i++) {
-                u8 *player = func_L39_0061BF38(i);
+            for (i = 0; i < *mp_local_player_count; i++) {
+                u8 *player = hero_local_get(i);
                 s32 ok;
                 s32 refill_value;
                 f32 zero;
@@ -165,8 +169,8 @@ void func_L40_00434DA8(u8 *moby) {
                                 *(s32 *)(player + 0x2514) = 300;
                             }
                             vars->p0C = player;
-                            func_L39_005F33E0(sound_index, 0, moby);
-                            func_L01_004450F0(moby, 2, -1);
+                            moby_play_sound_mp(sound_index, 0, moby);
+                            moby_set_state(moby, 2, -1);
                             break;
                         }
                     } else {
@@ -179,14 +183,14 @@ void func_L40_00434DA8(u8 *moby) {
         }
         break;
     case 2:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             vars->f0 = 0.0f;
         }
         if (vars->f0 < 0.85f) {
-            func_L01_00404808(func_L40_00435388, moby);
-            func_003C4138(vars, 0.85f, 0.040000003f);
+            draw_callback2_add(recharge_station_draw, moby);
+            approach_float(vars, 0.85f, 0.040000003f);
         } else {
-            func_L01_004450F0(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     }
@@ -195,8 +199,8 @@ void func_L40_00434DA8(u8 *moby) {
     } else {
         vars->f30 = 0.0f;
     }
-    func_0038D750((u8 *)vars + 0x20, 2, vars->f4);
-    vars->f4 = func_0038DB00(vars->f4, 0.069813177f);
+    quat_from_axis_rotation((u8 *)vars + 0x20, 2, vars->f4);
+    vars->f4 = angle_sub(vars->f4, 0.069813177f);
 }
 /* localdecomp:end func_L40_00434DA8 */
 
@@ -207,24 +211,24 @@ typedef struct {
 
 typedef struct {
     f32 u, v;
-} UV_00435388;
+} RechargeStationUv;
 
 typedef struct {
     V4_00435388 pos[4];
     u32 col[4];
-    UV_00435388 uv[4];
+    RechargeStationUv uv[4];
     unsigned long a70;
     unsigned long a78;
     unsigned long a80;
     unsigned long a88;
-} Q_00435388;
+} RechargeStationQuad;
 
 typedef int U128_00435388 __attribute__((mode(TI)));
-extern void func_0038D570(void *, void *);
-extern void func_0038D308(void *, void *);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern unsigned long func_L39_00589890(s32);
-extern void func_L04_0041AE18(void *, s32, void *, s32, void *);
+extern void mat4_from_mat3(void *, void *);
+extern void mat3_from_euler_vu0(void *, void *);
+extern s32 colour_lerp(s32, s32, f32);
+extern unsigned long texture_tex0_get(s32);
+extern void fx_quad_ring_draw(void *, s32, void *, s32, void *);
 
 __asm__(".extern D_L40_00247B60, 4");
 __asm__(".extern D_L40_00247B64, 4");
@@ -233,18 +237,18 @@ __asm__(".extern D_L40_00247B6C, 4");
 __asm__(".extern D_L40_00247B70, 4");
 __asm__(".extern D_L40_00247BA0, 4");
 __asm__(".extern D_L40_00247BA8, 4");
-extern s32 D_L40_00247B60;
-extern s32 D_L40_00247B64;
-extern s32 D_L40_00247B68;
-extern s32 D_L40_00247B6C;
-extern s32 D_L40_00247B70;
+extern s32 recharge_station_blend_a;
+extern s32 recharge_station_blend_b;
+extern s32 recharge_station_blend_c;
+extern s32 recharge_station_blend_d;
+extern s32 recharge_station_ring_texture;
 __asm__(".extern D_L40_00247B78, 8");
 __asm__(".extern D_L40_00247B80, 8");
-extern u32 D_L40_00247B78[] __attribute__((section(".sdata")));
-extern UV_00435388 D_L40_00247B80[] __attribute__((section(".sdata")));
-extern f32 D_L40_00247BA0;
-extern f32 D_L40_00247BA8;
-extern f32 D_L40_00247ED8;
+extern u32 recharge_station_ring_colours[] __attribute__((section(".sdata")));
+extern RechargeStationUv recharge_station_ring_uvs[] __attribute__((section(".sdata")));
+extern f32 recharge_station_ring_height;
+extern f32 recharge_station_ring_half_height;
+extern f32 pad_ring_start_fade;
 
 /* Returns the larger of x and lo. */
 static __inline__ f32 max_00435388(f32 value, f32 minimum) {
@@ -254,10 +258,10 @@ static __inline__ f32 max_00435388(f32 value, f32 minimum) {
     return value;
 }
 
-/* recharge_station_draw: draw callback of the recharge pad's flash: four rings of textured quads at height D_L40_00247BA0 whose distance grows with the pad's progress (pVar +0x00), faded with it, drawn in one batch (func_L04_0041AE18).
+/* recharge_station_draw: draw callback of the recharge pad's flash: four rings of textured quads at height `recharge_station_ring_height` whose distance grows with the pad's progress (pVar +0x00), faded with it, drawn in one batch (`fx_quad_ring_draw`).
  * @param moby the pad */
-void func_L40_00435388(u8 *moby) {
-    Q_00435388 quads[4];
+void recharge_station_draw(u8 *moby) {
+    RechargeStationQuad quads[4];
     V4_00435388 matrix[4];
     V4_00435388 basis[3];
     V4_00435388 rotation;
@@ -265,14 +269,14 @@ void func_L40_00435388(u8 *moby) {
     f32 fade, spread, c, d;
     s32 k;
 
-    func_0038D570(matrix, moby + 0xC0);
+    mat4_from_mat3(matrix, moby + 0xC0);
     matrix[3] = *(V4_00435388 *)(moby + 0x10);
     for (k = 0; k < 4; k++) {
-        quads[k].a78 = func_L39_00589890(D_L40_00247B70);
+        quads[k].a78 = texture_tex0_get(recharge_station_ring_texture);
         quads[k].a80 = 0xFF9000000260UL;
         quads[k].a70 = 0;
-        quads[k].a88 = (long)D_L40_00247B60 | ((long)D_L40_00247B64 << 2) | ((long)D_L40_00247B68 << 4) |
-                    ((long)D_L40_00247B6C << 6) | 0x8000000000UL;
+        quads[k].a88 = (long)recharge_station_blend_a | ((long)recharge_station_blend_b << 2) | ((long)recharge_station_blend_c << 4) |
+                    ((long)recharge_station_blend_d << 6) | 0x8000000000UL;
     }
 
     fade = (0.85f - *progress) * 2.0f;
@@ -285,7 +289,7 @@ void func_L40_00435388(u8 *moby) {
     if (*progress < 1.15f) {
         c = max_00435388(1.15f - *progress, 0.0f);
         d = max_00435388((0.2f - *progress) / 0.2f, 0.0f);
-        D_L40_00247ED8 = d;
+        pad_ring_start_fade = d;
         spread = c + 0.15f;
     }
 
@@ -295,40 +299,40 @@ void func_L40_00435388(u8 *moby) {
 
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 4; j++) {
-                quads[i].uv[j].u = D_L40_00247B80[j].u;
-                quads[i].uv[j].v = D_L40_00247B80[j].v;
-                quads[i].col[j] = D_L40_00247B78[i != 0];
-                quads[i].col[j] = func_0038DBD8(quads[i].col[j] & 0xFFFFFF, quads[i].col[j], fade);
+                quads[i].uv[j].u = recharge_station_ring_uvs[j].u;
+                quads[i].uv[j].v = recharge_station_ring_uvs[j].v;
+                quads[i].col[j] = recharge_station_ring_colours[i != 0];
+                quads[i].col[j] = colour_lerp(quads[i].col[j] & 0xFFFFFF, quads[i].col[j], fade);
                 __asm__("sqc2 $vf0, %0" : "=m"(*(U128_00435388 *)&quads[i].pos[j]));
                 quads[i].pos[j].x = x = *progress + (i != 0 ? 0.01f : 0.0f);
                 if (j & 1) {
                     switch (i) {
                     case 0:
-                        quads[i].pos[j].z += D_L40_00247BA0 + spread;
+                        quads[i].pos[j].z += recharge_station_ring_height + spread;
                         break;
                     case 1:
-                        quads[i].pos[j].z += D_L40_00247BA0 + D_L40_00247BA8;
+                        quads[i].pos[j].z += recharge_station_ring_height + recharge_station_ring_half_height;
                         break;
                     case 2:
-                        quads[i].pos[j].z += D_L40_00247BA0 - spread * 0.8f + D_L40_00247BA8;
+                        quads[i].pos[j].z += recharge_station_ring_height - spread * 0.8f + recharge_station_ring_half_height;
                         break;
                     case 3:
-                        quads[i].pos[j].z += D_L40_00247BA0 + spread * 0.8f + D_L40_00247BA8;
+                        quads[i].pos[j].z += recharge_station_ring_height + spread * 0.8f + recharge_station_ring_half_height;
                         break;
                     }
                 } else {
                     switch (i) {
                     case 0:
-                        quads[i].pos[j].z += D_L40_00247BA0 - spread;
+                        quads[i].pos[j].z += recharge_station_ring_height - spread;
                         break;
                     case 1:
-                        quads[i].pos[j].z += D_L40_00247BA0 - D_L40_00247BA8;
+                        quads[i].pos[j].z += recharge_station_ring_height - recharge_station_ring_half_height;
                         break;
                     case 2:
-                        quads[i].pos[j].z += D_L40_00247BA0 - spread * 0.8f - D_L40_00247BA8;
+                        quads[i].pos[j].z += recharge_station_ring_height - spread * 0.8f - recharge_station_ring_half_height;
                         break;
                     case 3:
-                        quads[i].pos[j].z += D_L40_00247BA0 + spread * 0.8f - D_L40_00247BA8;
+                        quads[i].pos[j].z += recharge_station_ring_height + spread * 0.8f - recharge_station_ring_half_height;
                         break;
                     }
                 }
@@ -338,7 +342,7 @@ void func_L40_00435388(u8 *moby) {
 
     *(U128_00435388 *)&rotation = 0;
     rotation.z = 0.19634954f;
-    func_0038D308(basis, &rotation);
-    func_L04_0041AE18(quads, 4, basis, 0x20, matrix);
+    mat3_from_euler_vu0(basis, &rotation);
+    fx_quad_ring_draw(quads, 4, basis, 0x20, matrix);
 }
 /* localdecomp:end func_L40_00435388 */

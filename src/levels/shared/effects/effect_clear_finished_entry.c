@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef struct {
@@ -13,7 +15,7 @@ typedef struct {
     S_311A18m *p68;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} S_311A18;
+} ExplosionDrawMoby;
 
 /* localdecomp:start func_L01_003104B8 */
 typedef struct {
@@ -21,9 +23,9 @@ typedef struct {
     s32 b;
     s32 c;
     s32 d;
-} Ent_003104B8;
-extern Ent_003104B8 *D_L01_001E172C;
-extern s32 func_0038CAD0(void *);
+} EffectTimerEntry;
+extern EffectTimerEntry *effect_timer_entries;
+extern s32 timer_tick(void *);
 
 /* Goes through the ten-entry table and, for each entry tagged with `key`, counts its timer down;
    an entry whose timer has run out is cleared. */
@@ -31,9 +33,9 @@ void func_L01_003104B8(s32 key) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        if (D_L01_001E172C[i].b == key && func_0038CAD0(&D_L01_001E172C[i].c)) {
-            D_L01_001E172C[i].b = 0;
-            D_L01_001E172C[i].a = 0;
+        if (effect_timer_entries[i].b == key && timer_tick(&effect_timer_entries[i].c)) {
+            effect_timer_entries[i].b = 0;
+            effect_timer_entries[i].a = 0;
         }
     }
 }

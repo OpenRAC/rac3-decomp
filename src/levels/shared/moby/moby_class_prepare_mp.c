@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 LINKER_REMNANT("asm/levels", func_L39_005A0008);
 
@@ -10,19 +14,19 @@ typedef struct {
     s32 f4;
     s32 f8;
     s32 fC;
-} Rec_005A0010;
+} MpMobyClassPacket;
 
 typedef struct {
     u8 pad0[0xA];
     s16 fA;
     u8 padC[4];
-} Tab_005A0010;
+} MpMobyTextureEntry;
 
 typedef struct {
     u8 b0;
     u8 pad1[0xB];
     s32 fC;
-} Ent_005A0010;
+} MpMobyTexRemapEntry;
 
 typedef struct {
     u8 pad0[0x10];
@@ -31,7 +35,7 @@ typedef struct {
     s32 f14;
     u8 pad18[4];
     s32 f1C[1];
-} Obj_005A0010;
+} MpMobySequence;
 
 typedef struct {
     s32 f0;
@@ -55,22 +59,22 @@ typedef struct {
     u8 pad2D[0x1A];
     u8 b47;
     s32 tbl[1];
-} S_005A0010;
+} MpMobyClassHeader;
 
-extern s32 D_001FC450[];
-extern u8 D_L39_00268A40[];
-extern u8 D_L39_00272590[];
-extern u8 D_L39_002757B0[];
-extern void func_00399810(s32, void *, void *, s32);
+extern s32 mp_vram_layout[];
+extern u8 shared_texture_registers_mp[];
+extern u8 mp_moby_class_slot_by_id[];
+extern u8 moby_class_remaps_mp[];
+extern void texture_packets_setup(s32, void *, void *, s32);
 
 /* Prepares a loaded moby class: turns its offsets (packets, tables, animation sequences) into
    pointers, remaps its texture indices through remap, writes the CLUT block numbers it needs and
    builds its texture registers. A class_index of 0 or more also stores the class's 16-byte
    remap. */
-void func_L39_005A0010(S_005A0010 *moby_class, Tab_005A0010 *textures, u8 *remap, s32 class_index)
+void moby_class_prepare_mp(MpMobyClassHeader *moby_class, MpMobyTextureEntry *textures, u8 *remap, s32 class_index)
 {
     s32 packet_count;
-    Rec_005A0010 *r;
+    MpMobyClassPacket *r;
     s32 k;
     s32 q;
 
@@ -80,7 +84,7 @@ void func_L39_005A0010(S_005A0010 *moby_class, Tab_005A0010 *textures, u8 *remap
     }
     if (moby_class->f0 != 0) {
         moby_class->f0 = (s32)moby_class + moby_class->f0;
-        r = (Rec_005A0010 *)moby_class->f0;
+        r = (MpMobyClassPacket *)moby_class->f0;
         for (k = 0; k < packet_count; k++) {
             r->f0 = r->f0 + (s32)moby_class;
             r->f8 = r->f8 + (s32)moby_class;
@@ -107,10 +111,10 @@ void func_L39_005A0010(S_005A0010 *moby_class, Tab_005A0010 *textures, u8 *remap
         }
     }
     if (moby_class->f20 != 0) {
-        Ent_005A0010 *e;
+        MpMobyTexRemapEntry *e;
 
         moby_class->f20 = (s32)moby_class + moby_class->f20;
-        e = (Ent_005A0010 *)moby_class->f20;
+        e = (MpMobyTexRemapEntry *)moby_class->f20;
         for (;;) {
             u8 *d;
 
@@ -138,9 +142,9 @@ void func_L39_005A0010(S_005A0010 *moby_class, Tab_005A0010 *textures, u8 *remap
         for (m = 0; m < hi; m++) {
             if (textures != 0) {
                 v = textures[remap[m]].fA;
-                clut_blocks[m] = v + (D_001FC450[8] >> 8);
+                clut_blocks[m] = v + (mp_vram_layout[8] >> 8);
             } else {
-                clut_blocks[m] = (u16)((*(unsigned long *)(D_L39_00268A40 + remap[m] * 0x18) >> 37) & 0x3FFF);
+                clut_blocks[m] = (u16)((*(unsigned long *)(shared_texture_registers_mp + remap[m] * 0x18) >> 37) & 0x3FFF);
             }
         }
     }
@@ -148,11 +152,11 @@ void func_L39_005A0010(S_005A0010 *moby_class, Tab_005A0010 *textures, u8 *remap
         moby_class->f28 = (s32)moby_class + moby_class->f28;
     }
     for (q = 0; q < moby_class->bC; q++) {
-        Obj_005A0010 *o;
+        MpMobySequence *o;
         s32 t;
 
         if (moby_class->tbl[q] != 0) {
-            o = (Obj_005A0010 *)((s32)moby_class + moby_class->tbl[q]);
+            o = (MpMobySequence *)((s32)moby_class + moby_class->tbl[q]);
             moby_class->tbl[q] = (s32)o;
             if (moby_class->b8 == 0) {
                 if (o->b10 >= 2) {
@@ -168,10 +172,10 @@ void func_L39_005A0010(S_005A0010 *moby_class, Tab_005A0010 *textures, u8 *remap
         }
     }
     if (class_index >= 0) {
-        *(u128_t *)(D_L39_002757B0 + (D_L39_00272590[class_index] << 4)) = *(u128_t *)remap;
+        *(u128_t *)(moby_class_remaps_mp + (mp_moby_class_slot_by_id[class_index] << 4)) = *(u128_t *)remap;
     }
     if (moby_class->f0 != 0) {
-        func_00399810(moby_class->f0, textures, remap, packet_count);
+        texture_packets_setup(moby_class->f0, textures, remap, packet_count);
     }
     if (moby_class->b47 == 0xFF) {
         moby_class->b47 = 0;

@@ -1,37 +1,39 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/system/knockback_aim_at_targets.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003C6718);
 
 typedef int Q_3C0E10 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3C0E10;
-typedef struct { u8 p0[0x10]; V_3C0E10 pos; } O_3C0E10;
-typedef struct { u8 p0[0x46]; u8 b46; } P_3C0E10;
-typedef struct { u8 p0[0x10]; f32 f10; f32 f14; u8 p18[0xC]; P_3C0E10 *f24; } E_3C0E10;
-extern E_3C0E10 *D_0022B6C0[];
-extern s32 func_003D50B8(void *, s32, void *, s32, f32);
-extern s32 func_003C4F08();
-extern f32 func_0038DF80(f32, f32);
-extern f32 func_0038D540(f32, f32);
-extern f32 func_0038D2B8(f32 *);
-extern f32 func_0038D478(f32);
-extern f32 func_0038D490(f32);
-extern void func_0038D348(void *, void *, f32);
-s32 func_003C6720(void *, f32 *, f32 *, f32, f32, f32);
+typedef struct { u8 p0[0x10]; V_3C0E10 pos; } KnockbackSourceMoby;
+typedef struct { u8 p0[0x46]; u8 b46; } KnockbackTargetClass;
+typedef struct { u8 p0[0x10]; f32 f10; f32 f14; u8 p18[0xC]; KnockbackTargetClass *f24; } KnockbackTargetMoby;
+extern KnockbackTargetMoby *coll_ball_mobys[];
+extern s32 ball_damage(void *, s32, void *, s32, f32);
+extern s32 moby_is_class_500_to_540();
+extern f32 angle_between(f32, f32);
+extern f32 fast_atan2(f32, f32);
+extern f32 vec_length_xy(f32 *);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern void vec_set_length(void *, void *, f32);
+s32 steer_reaction_direction(void *, f32 *, f32 *, f32, f32, f32);
 /* localdecomp:start func_003C6720 */
 /* Bends a knockback direction toward nearby crates and similar targets: looks around a point a
    units along v and, among targets within lim radians of v, turns out to the median heading.
    Returns 1 if the search found anything. */
-s32 func_003C6720(void *moby_ptr, f32 *out, f32 *dir, f32 range, f32 max_angle, f32 unused) {
-    O_3C0E10 *moby = (O_3C0E10 *)moby_ptr;
+s32 steer_reaction_direction(void *moby_ptr, f32 *out, f32 *dir, f32 range, f32 max_angle, f32 unused) {
+    KnockbackSourceMoby *moby = (KnockbackSourceMoby *)moby_ptr;
     f32 t[4] __attribute__((aligned(16)));
     f32 u[4] __attribute__((aligned(16)));
     f32 headings[16];
@@ -40,21 +42,21 @@ s32 func_003C6720(void *moby_ptr, f32 *out, f32 *dir, f32 range, f32 max_angle, 
     *(Q_3C0E10 *)out = *(Q_3C0E10 *)dir;
     *(Q_3C0E10 *)t = *(Q_3C0E10 *)dir;
     t[2] = 0.0f;
-    func_0038D348(t, t, range);
+    vec_set_length(t, t, range);
     __asm__(
         "lqc2 $vf2, %1\n"
         "lqc2 $vf1, %2\n"
         "vadd.xyz $vf1, $vf1, $vf2\n"
         "sqc2 $vf1, %0\n"
         : "=m"(*(V_3C0E10 *)u) : "m"(*(V_3C0E10 *)t), "m"(moby->pos) : "vf1", "vf2");
-    ang = func_0038D540(t[0], t[1]);
-    found = func_003D50B8(u, 0, moby, 0, range);
+    ang = fast_atan2(t[0], t[1]);
+    found = ball_damage(u, 0, moby, 0, range);
     if (found != 0) {
         cnt = 0;
         for (i = 0; i < found && i < 16; i++) {
-            if (func_003C4F08(D_0022B6C0[i]) != 0 || (D_0022B6C0[i]->f24 != 0 && D_0022B6C0[i]->f24->b46 == 0x16)) {
-                d = func_0038D540(D_0022B6C0[i]->f10 - moby->pos.x, D_0022B6C0[i]->f14 - moby->pos.y);
-                if (func_0038DF80(ang, d) < max_angle) {
+            if (moby_is_class_500_to_540(coll_ball_mobys[i]) != 0 || (coll_ball_mobys[i]->f24 != 0 && coll_ball_mobys[i]->f24->b46 == 0x16)) {
+                d = fast_atan2(coll_ball_mobys[i]->f10 - moby->pos.x, coll_ball_mobys[i]->f14 - moby->pos.y);
+                if (angle_between(ang, d) < max_angle) {
                     headings[cnt++] = d;
                 }
             }
@@ -72,9 +74,9 @@ s32 func_003C6720(void *moby_ptr, f32 *out, f32 *dir, f32 range, f32 max_angle, 
                 }
             }
             d = headings[cnt >> 1];
-            ang = func_0038D2B8(out);
-            out[0] = func_0038D478(d) * ang;
-            out[1] = func_0038D490(d) * ang;
+            ang = vec_length_xy(out);
+            out[0] = fast_cos(d) * ang;
+            out[1] = fast_sin(d) * ang;
         }
         return 1;
     }

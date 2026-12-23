@@ -49,6 +49,7 @@ import shutil, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import srcfiles as sf  # noqa: E402
+import srcnames
 import symbols
 import targets  # noqa: E402
 FILES = None   # the target's source files, set in main() (--target boot_elf)
@@ -211,6 +212,7 @@ def check_sources():
 
 
 def check_file(raw, label):
+    raw = srcnames.canon(raw, keep_lines=True)
     code = strip_comments(raw)
     code_str = strip_comments(raw, keep_strings=True)
     macros = set(re.findall(r"^\s*#\s*define\s+(\w+)", raw, re.M))
@@ -519,7 +521,9 @@ def main():
     for e in errors:
         print("error:", e)
     total = len(asm) + len(defined)
-    counts = {m: len(re.findall(r"^%s\(" % m, all_text(), re.M))
+    # These macros keep their address keys. Scan once for the whole target.
+    text = all_text()
+    counts = {m: len(re.findall(r"^%s\(" % m, text, re.M))
               for m in ("ASM_FUNC", "LINKER_REMNANT", "DNAS_KEY_TABLE")}
     if any(counts.values()):
         print(f"{counts['ASM_FUNC']} hand-written asm functions (ASM_FUNC), "
@@ -528,8 +532,8 @@ def main():
         done = len(defined) + sum(counts.values())
         total_entries = len(defined) + len(asm)
         print(f"done: {done} of {total_entries} entries ({100.0 * done / total_entries:.1f}%): C plus assembly sources")
-    asm = {k: v for k, v in asm.items()
-           if re.search(r'INCLUDE_ASM\("[^"]+",\s*%s\)' % k, all_text())}
+    included = set(re.findall(r'INCLUDE_ASM\("[^"]+",\s*([A-Za-z_]\w*)\)', text))
+    asm = {k: v for k, v in asm.items() if k in included}
     print(f"{len(defined)} functions in C, {len(asm)} INCLUDE_ASM"
           + (f" ({100.0 * len(defined) / total:.1f}% in C)" if total else ""))
     print("OK" if not errors else f"{len(errors)} error(s)")

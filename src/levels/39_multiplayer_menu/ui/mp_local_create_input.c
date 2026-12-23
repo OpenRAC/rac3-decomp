@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_local_create_input.h"
 
 /* localdecomp:start func_L39_006AC468 */
 typedef struct LocalCreateWidgetMethods {
@@ -44,26 +46,26 @@ typedef struct LocalCreateScreen {
 
 __asm__(".extern D_L39_00247A34, 16");
 __asm__(".extern D_L39_00247A30, 16");
-extern u8 D_L39_00247A34;
-extern f32 D_L39_00247A30;
+extern u8 mp_menu_transition_pending;
+extern f32 mp_menu_transition_time;
 __asm__(".extern D_L39_00247914, 16");
-extern void *D_L39_00247914;
+extern void *mp_menu_manager;
 extern u8 D_L39_00248AA8[];
-extern LocalCreateScreen *D_001DC204_sda;
-extern u8 D_001DC324_sda;
-extern s32 func_L39_0068AEF8(void *, s32);
-extern void func_L39_006ACC60(void *);
-extern void func_L39_006ACE10(void *);
-extern void func_L39_00688340(s32, s32, s32);
-extern void func_L39_00687750(void *, s32);
-extern s32 func_L39_00687508(void *, void *, s32, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
-extern s32 func_L39_006AC860(void *);
-extern void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
+extern LocalCreateScreen *mp_menu_manager_sda;
+extern u8 mp_menu_transition_pending_sda;
+extern s32 mp_menu_input(void *, s32);
+extern void mp_local_create_update_map(void *);
+extern void mp_local_create_update_mode(void *);
+extern void level_sound_play_now(s32, s32, s32);
+extern void mp_menu_run_popup_40(void *, s32);
+extern s32 mp_menu_run_game_options(void *, void *, s32, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
+extern s32 mp_local_create_apply(void *);
+extern void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
 /* mp_local_create_input: (screen, event) Edit local match rules and prevent an unlimited game
  * without a score target. Start opens the player setup page. Return 1 for a handled event, 0
  * otherwise. */
-s32 func_L39_006AC468(LocalCreateScreen *screen, s32 event) {
+s32 mp_local_create_input(LocalCreateScreen *screen, s32 event) {
     s32 result;
     s32 first;
     s32 last;
@@ -73,21 +75,21 @@ s32 func_L39_006AC468(LocalCreateScreen *screen, s32 event) {
     f32 x;
     f32 y;
 
-    if (D_L39_00247A34) {
-        if (D_L39_00247A30 <= 0.0f) {
-            D_001DC204_sda->nextScreen = 0x18;
+    if (mp_menu_transition_pending) {
+        if (mp_menu_transition_time <= 0.0f) {
+            mp_menu_manager_sda->nextScreen = 0x18;
         }
         return 1;
     }
-    result = func_L39_0068AEF8(screen, event);
+    result = mp_menu_input(screen, event);
     if ((u32)(event - 3) < 2 || event == 7) {
         switch (screen->focus) {
         case 0:
-            func_L39_006ACC60(screen);
+            mp_local_create_update_map(screen);
             break;
         case 1: {
             s32 oldMode = screen->mode;
-            func_L39_006ACE10(screen);
+            mp_local_create_update_mode(screen);
             if (oldMode != screen->mode) {
                 screen->savedMode = screen->mode;
             }
@@ -115,26 +117,26 @@ s32 func_L39_006AC468(LocalCreateScreen *screen, s32 event) {
         return 1;
     }
     if (event == 5) {
-        func_L39_00688340(0x17, 0, 0);
-        D_001DC324_sda = 1;
+        level_sound_play_now(0x17, 0, 0);
+        mp_menu_transition_pending_sda = 1;
         return 1;
     }
     if (event == 7) {
-        func_L39_00688340(4, 0, 0);
+        level_sound_play_now(4, 0, 0);
         if (screen->focus == 3) {
-            func_L39_00687750(D_L39_00247914, (s32)&screen->weapons);
+            mp_menu_run_popup_40(mp_menu_manager, (s32)&screen->weapons);
             return 1;
         }
         if (screen->focus == 4) {
-            LocalCreateScreen *manager = D_001DC204_sda;
+            LocalCreateScreen *manager = mp_menu_manager_sda;
             result = screen->items[0]->methods->getSelection(screen->items[0]);
-            func_L39_00687508(manager, D_L39_00248AA8, 0, result, screen->mode, &screen->noVehicles, &screen->nodes, &screen->killLimit, &screen->teams, &screen->toggle, &screen->style, &screen->captureLimit, &screen->nodeRule, &screen->option27, &screen->option28, &screen->names);
+            mp_menu_run_game_options(manager, D_L39_00248AA8, 0, result, screen->mode, &screen->noVehicles, &screen->nodes, &screen->killLimit, &screen->teams, &screen->toggle, &screen->style, &screen->captureLimit, &screen->nodeRule, &screen->option27, &screen->option28, &screen->names);
             return 1;
         }
     } else if (event == 6) {
-        func_L39_00688340(4, 0, 0);
-        if (func_L39_006AC860(screen)) {
-            D_001DC204_sda->nextScreen = 0x17;
+        level_sound_play_now(4, 0, 0);
+        if (mp_local_create_apply(screen)) {
+            mp_menu_manager_sda->nextScreen = 0x17;
             return 1;
         }
     }
@@ -155,7 +157,7 @@ s32 func_L39_006AC468(LocalCreateScreen *screen, s32 event) {
     if (screen->focus != last) {
         arrows |= 2;
     }
-    func_L39_0068A2D0(screen, arrows, 3, 3, 0.293f, y + -0.0015f);
+    mp_menu_highlight_move(screen, arrows, 3, 3, 0.293f, y + -0.0015f);
     return 0;
 }
 /* localdecomp:end func_L39_006AC468 */

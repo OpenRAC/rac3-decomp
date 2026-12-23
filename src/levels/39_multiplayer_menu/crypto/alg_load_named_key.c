@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00508B48 */
 typedef struct {
@@ -7,19 +8,19 @@ typedef struct {
     void *extra;
 } S_00508B48_Req;
 
-extern u8 D_L39_0046F0A8[];
-extern u8 D_L39_0046F0A0[];
-extern u8 D_L39_0046F038[];
-extern s32 func_L39_00508F08(void *, void *, s32 *, s32 *);
-extern s32 func_L39_00509078(char *, void *);
-extern void func_L39_004F74E8(void *, s32, s32);
-extern s32 func_L39_0050F538(void *, s32, s32, s32, s32, void *);
-extern s32 func_L39_0050D890(s32);
-extern s32 func_L39_00508D40(void *, void *);
+extern u8 rsa_encryption_oid[];
+extern u8 rsa_x500_oid[];
+extern u8 rsa_public_key_template[];
+extern s32 key_store_query_pair(void *, void *, s32 *, s32 *);
+extern s32 bytes_equal_len_prefixed(char *, void *);
+extern void mem_set_checked(void *, s32, s32);
+extern s32 asn1_decode_value_simple(void *, s32, s32, s32, s32, void *);
+extern s32 codec_error_to_public(s32);
+extern s32 alg_make_key_digest(void *, void *);
 
-/* alg_load_named_key: Reads a key description (name, info and a key id) from the context's source, accepts it only when the name is one of two known names (error 0x21E otherwise), asks the key store for it with func_L39_0050F538 and registers the result as an entry of the context. Returns 0 or an error code.
+/* alg_load_named_key: Reads a key description (name, info and a key id) from the context's source, accepts it only when the name is one of two known names (error 0x21E otherwise), asks the key store for it with `asn1_decode_value_simple` and registers the result as an entry of the context. Returns 0 or an error code.
  * Parameters: arg0 the context, arg1 the source. */
-s32 func_L39_00508B48(void *ctx, s32 *src) {
+s32 alg_load_named_key(void *ctx, s32 *src) {
     s32 out[3];
     s32 key[2];
     char name[16];
@@ -27,67 +28,67 @@ s32 func_L39_00508B48(void *ctx, s32 *src) {
     S_00508B48_Req request;
     s32 status;
 
-    status = func_L39_00508F08(name, info, key, src);
+    status = key_store_query_pair(name, info, key, src);
     if (status != 0) {
         return status;
     }
-    if (!func_L39_00509078(name, D_L39_0046F0A8) && !func_L39_00509078(name, D_L39_0046F0A0)) {
+    if (!bytes_equal_len_prefixed(name, rsa_encryption_oid) && !bytes_equal_len_prefixed(name, rsa_x500_oid)) {
         return 0x21E;
     }
-    func_L39_004F74E8(&request, 0, sizeof(request));
+    mem_set_checked(&request, 0, sizeof(request));
     request.out = &out[0];
     request.extra = &out[2];
-    status = func_L39_0050D890(func_L39_0050F538(D_L39_0046F038, 0, key[0], key[1], 0, &request));
+    status = codec_error_to_public(asn1_decode_value_simple(rsa_public_key_template, 0, key[0], key[1], 0, &request));
     if (status != 0) {
         return status;
     }
-    return func_L39_00508D40(ctx, out);
+    return alg_make_key_digest(ctx, out);
 }
 /* localdecomp:end func_L39_00508B48 */
 
 /* localdecomp:start func_L39_00508C28 */
-typedef struct S_00508C28 { s32 a; u8 *b; u8 *c; } S_00508C28;
+typedef struct RsaPublicKeySlots { s32 a; u8 *b; u8 *c; } RsaPublicKeySlots;
 typedef struct S_00508C28_Buf { u8 *p; s32 n; } S_00508C28_Buf;
-extern u8 D_L39_0046F0B0[];
-extern u8 D_L39_0046F038[];
-extern u8 D_L39_0046F0A8[];
-extern u8 D_L39_0046F3F8[];
-extern s32 func_L39_005084A8(void *, s32 **, char *);
-extern void *func_L39_0050DA38(void *, s32, S_00508C28 *, void **);
-extern s32 func_L39_00508FD0(void *, void *, void *, void **);
-extern s32 func_L39_004F6130(void *, void *, s32);
-extern void func_L39_004F7620(void *);
+extern u8 rsa_public_key_id[];
+extern u8 rsa_public_key_template[];
+extern u8 rsa_encryption_oid[];
+extern u8 asn1_null_parameters[];
+extern s32 alg_fetch_or_make_entry(void *, s32 **, char *);
+extern void *codec_run_with_output_sink(void *, s32, RsaPublicKeySlots *, void **);
+extern s32 key_store_update(void *, void *, void *, void **);
+extern s32 pool_track_or_free(void *, void *, s32);
+extern void lib_free(void *);
 
-/* alg_make_key_entry: Builds a key entry from the cached entry D_L39_0046F0B0: allocates a pool record, runs the key store query for it (func_L39_0050DA38), formats the result through func_L39_00508FD0 and stores its size with func_L39_004F6130. Returns 0 or an error code; the temporary buffer is freed.
+/* alg_make_key_entry: Builds a key entry from the cached entry `rsa_public_key_id`: allocates a pool record, runs the key store query for it (`codec_run_with_output_sink`), formats the result through `key_store_update` and stores its size with `pool_track_or_free`. Returns 0 or an error code; the temporary buffer is freed.
  * Parameters: arg0 receives the record, arg1 the context. */
-s32 func_L39_00508C28(void **out_rec, void *ctx) {
+s32 alg_make_key_entry(void **out_rec, void *ctx) {
     void *result[2];
-    S_00508C28 d;
+    RsaPublicKeySlots d;
     S_00508C28_Buf buf;
     s32 status;
     void *rec;
 
-    status = func_L39_005084A8(ctx, (s32 **)&buf.p, (char *)D_L39_0046F0B0);
+    status = alg_fetch_or_make_entry(ctx, (s32 **)&buf.p, (char *)rsa_public_key_id);
     if (status != 0) {
         return status;
     }
-    status = func_L39_004F6060(ctx, out_rec, 8);
+    status = pool_alloc(ctx, out_rec, 8);
     if (status != 0) {
         return status;
     }
     do {
         rec = *out_rec;
         result[0] = 0;
-        func_L39_004F74E8(&d, 0, sizeof(d));
+        mem_set_checked(&d, 0, sizeof(d));
         d.b = buf.p;
         d.c = buf.p + 8;
-        status = func_L39_0050D890((s32)func_L39_0050DA38(D_L39_0046F038, 0, &d, result));
+        status = codec_error_to_public((s32)codec_run_with_output_sink(rsa_public_key_template, 0, &d, result));
         if (status != 0) break;
-        status = func_L39_00508FD0(rec, D_L39_0046F0A8, D_L39_0046F3F8, result);
+        status = key_store_update(rec, rsa_encryption_oid, asn1_null_parameters, result);
         if (status != 0) break;
-        status = func_L39_004F6130(ctx, rec, ((s32 *)rec)[1]);
+        status = pool_track_or_free(ctx, rec, ((s32 *)rec)[1]);
     } while (0);
-    func_L39_004F7620(result[0]);
+    lib_free(result[0]);
     return status;
 }
 /* localdecomp:end func_L39_00508C28 */
@@ -95,25 +96,25 @@ s32 func_L39_00508C28(void **out_rec, void *ctx) {
 LINKER_REMNANT("asm/levels", func_L39_00508D38);
 
 /* localdecomp:start func_L39_00508D40 */
-extern s32 func_L39_004F6060(void *, void *, s32);
-extern s32 func_L39_005155E8(s32, void *, void *, void *, s32, void *);
-extern s32 func_L39_004F5EA0(void *, void *, s32);
-extern u8 D_L39_0046F0B0[];
+extern s32 pool_alloc(void *, void *, s32);
+extern s32 key_fields_copy_trimmed(s32, void *, void *, void *, s32, void *);
+extern s32 entry_list_append(void *, void *, s32);
+extern u8 rsa_public_key_id[];
 
-/* alg_make_key_digest: Allocates a 16-byte pool record, fills it from a block of data by func_L39_005155E8 (two output words) and adds it as the entry D_L39_0046F0B0 of the context. Returns 0 or an error code.
+/* alg_make_key_digest: Allocates a 16-byte pool record, fills it from a block of data by `key_fields_copy_trimmed` (two output words) and adds it as the entry `rsa_public_key_id` of the context. Returns 0 or an error code.
  * Parameters: a0 the context, a1 the data block. */
-s32 func_L39_00508D40(void *ctx, void *data) {
+s32 alg_make_key_digest(void *ctx, void *data) {
     s32 s[4];
     void *t[2];
     s32 rec[4];
     s32 status;
-    status = func_L39_004F6060(ctx, rec, 16);
+    status = pool_alloc(ctx, rec, 16);
     if (status == 0) {
         t[0] = &s[0];
         t[1] = &s[2];
-        status = func_L39_005155E8(rec[0], data, s, t, 2, ctx);
+        status = key_fields_copy_trimmed(rec[0], data, s, t, 2, ctx);
         if (status == 0) {
-            status = func_L39_004F5EA0(ctx, D_L39_0046F0B0, rec[0]);
+            status = entry_list_append(ctx, rsa_public_key_id, rec[0]);
         }
     }
     return status;
@@ -121,18 +122,18 @@ s32 func_L39_00508D40(void *ctx, void *data) {
 /* localdecomp:end func_L39_00508D40 */
 
 /* localdecomp:start func_L39_00508DC0 */
-extern char D_L39_0046F468[];
-extern s32 func_L39_005084A8(void *, s32 **, char *);
-extern s32 func_L39_004F6060(void *, void *, s32);
-/* alg_copy_key_entry: Copies a 16-byte entry (four words) from the cached entry D_L39_0046F468 of the context into a new pool record.
+extern char rsa_private_key_id[];
+extern s32 alg_fetch_or_make_entry(void *, s32 **, char *);
+extern s32 pool_alloc(void *, void *, s32);
+/* alg_copy_key_entry: Copies a 16-byte entry (four words) from the cached entry `rsa_private_key_id` of the context into a new pool record.
  * Parameters: arg0 receives the new record, arg1 the context. Returns 0 or an error code. */
-s32 func_L39_00508DC0(s32 **out, void *ctx) {
+s32 alg_copy_key_entry(s32 **out, void *ctx) {
     s32 *from;
     s32 *to;
     s32 status;
-    status = func_L39_005084A8(ctx, &from, D_L39_0046F468);
+    status = alg_fetch_or_make_entry(ctx, &from, rsa_private_key_id);
     if (status != 0) return status;
-    status = func_L39_004F6060(ctx, out, 0x10);
+    status = pool_alloc(ctx, out, 0x10);
     if (status != 0) return status;
     to = *out;
     to[0] = from[0];

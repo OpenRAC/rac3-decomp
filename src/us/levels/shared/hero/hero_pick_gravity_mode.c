@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00510E40 (src/levels/shared/L01_0050F9E8.c) */
 typedef struct {
@@ -7,10 +8,10 @@ typedef struct {
     s32 xC24;
     s32 xC28;
 } D_001A4BE0_t;
-extern D_001A4BE0_t D_001A4BE0;
-extern D_001A4BE0_t D_001A4BE0;
-extern D_001A4BE0_t D_001A4BE0;
-extern D_001A4BE0_t D_001A4BE0;
+extern D_001A4BE0_t hero_us;
+extern D_001A4BE0_t hero_us;
+extern D_001A4BE0_t hero_us;
+extern D_001A4BE0_t hero_us;
 
 /* localdecomp:start func_L01_0050CE68 */
 typedef struct {
@@ -26,22 +27,22 @@ typedef struct {
     u8 b147C;
     u8 p147D[0x25C4 - 0x147D];
     s32 state;
-} H_510E40;
+} HeroGravityState;
 extern s32 D_L01_001D673C_0050CE68;
 extern s32 D_L01_001D6740_0050CE68;
 __asm__(".extern D_L01_001D6740_0050CE68, 4");
-extern u8 D_00142CAD[];
+extern u8 gravity_boots_owned_us[];
 
-s32 func_L01_0050CE68(void) {
-    s32 r = (*(H_510E40 *)&D_001A4BE0).h368;
+s32 hero_pick_gravity_mode(void) {
+    s32 r = (*(HeroGravityState *)&hero_us).h368;
     if (D_L01_001D673C_0050CE68 != 0 && D_L01_001D6740_0050CE68 == 0) {
         r = 2;
     }
-    if (D_L01_001D6740_0050CE68 != 0 || (*(H_510E40 *)&D_001A4BE0).state == 0x3B || ((*(H_510E40 *)&D_001A4BE0).state == 0x73 && (*(H_510E40 *)&D_001A4BE0).b147C == 0) || (*(H_510E40 *)&D_001A4BE0).state == 0x72 ||
-        (*(H_510E40 *)&D_001A4BE0).h218 != 0 || ((*(H_510E40 *)&D_001A4BE0).b1479 != 0 && D_00142CAD[0] != 0 && (*(H_510E40 *)&D_001A4BE0).state == 0 && (*(H_510E40 *)&D_001A4BE0).h36E < 4)) {
+    if (D_L01_001D6740_0050CE68 != 0 || (*(HeroGravityState *)&hero_us).state == 0x3B || ((*(HeroGravityState *)&hero_us).state == 0x73 && (*(HeroGravityState *)&hero_us).b147C == 0) || (*(HeroGravityState *)&hero_us).state == 0x72 ||
+        (*(HeroGravityState *)&hero_us).h218 != 0 || ((*(HeroGravityState *)&hero_us).b1479 != 0 && gravity_boots_owned_us[0] != 0 && (*(HeroGravityState *)&hero_us).state == 0 && (*(HeroGravityState *)&hero_us).h36E < 4)) {
         r = 1;
     }
-    if (r == 1 && (*(H_510E40 *)&D_001A4BE0).b147C != 0 && (*(H_510E40 *)&D_001A4BE0).b1479 == 0) {
+    if (r == 1 && (*(HeroGravityState *)&hero_us).b147C != 0 && (*(HeroGravityState *)&hero_us).b1479 == 0) {
         r = 0;
     }
     return r;

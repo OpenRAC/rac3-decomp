@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003CD2E8 (src/levels/07_annihilation_nation/L07_003CD2E8.c) */
-void func_L07_003CB8D0(void *, s32);
+void blade_bot_set_state_us(void *, s32);
 
 /* localdecomp:start func_L07_003CB8D0 */
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L07_003CC908(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void blade_trail_reset(void *);
+extern void moby_set_state(void *, s32, s32);
 
-void func_L07_003CB8D0(void *arg0, s32 state) {
+void blade_bot_set_state_us(void *arg0, s32 state) {
     u8 *a0 = arg0;
     u8 *p = *(u8 **)(a0 + 0x68);
 
@@ -73,21 +75,21 @@ void func_L07_003CB8D0(void *arg0, s32 state) {
         }
         break;
     case 14:
-        func_L07_003CC908(a0);
+        blade_trail_reset(a0);
         p[0x407] = 1;
         if (a0[0x43] != 0xC) {
             func_003BE4F0(a0, 0xC, 0, 3);
         }
         break;
     case 15:
-        func_L07_003CC908(a0);
+        blade_trail_reset(a0);
         p[0x407] = 1;
         if (a0[0x43] != 0xD) {
             func_003BE4F0(a0, 0xD, 0, 3);
         }
         break;
     case 16:
-        func_L07_003CC908(a0);
+        blade_trail_reset(a0);
         p[0x407] = 1;
         if (a0[0x43] != 0xD) {
             func_003BE4F0(a0, 0xD, 0, 3);
@@ -114,7 +116,7 @@ void func_L07_003CB8D0(void *arg0, s32 state) {
         }
         break;
     case 21:
-        func_L07_003CC908(a0);
+        blade_trail_reset(a0);
         p[0x407] = 1;
         if (a0[0x43] != 0xF) {
             func_003BE4F0(a0, 0xF, 0, 3);
@@ -131,6 +133,6 @@ void func_L07_003CB8D0(void *arg0, s32 state) {
         }
         break;
     }
-    func_L01_00441FB8(a0, state, -1);
+    moby_set_state(a0, state, -1);
 }
 /* localdecomp:end func_L07_003CB8D0 */

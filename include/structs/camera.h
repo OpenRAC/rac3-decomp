@@ -35,7 +35,7 @@ struct GameCamera {
     Vec4f hero_pos;                /* 0x190: [0x1E2C50] Copy of the hero's position; tested against camera cuboids */
     /* 0x198: hero_height (inside the field above): Hero's height read by the follow code (lies inside the +0x190 vector) */
     u8 pad_1A0[0x1A8 - 0x1A0];
-    f32 hero_yaw;                  /* 0x1A8: Hero's yaw read by the follow code */
+    f32 target_yaw;                  /* 0x1A8: Hero's yaw read by the follow code */
     u8 pad_1AC[0x1C0 - 0x1AC];
     Vec4f hero_carry;              /* 0x1C0: [0x1E2C80] Hero data +0x70: the move that carried him this frame (hero 0x1A4D... */
     u8 pad_1D0[0x24C - 0x1D0];

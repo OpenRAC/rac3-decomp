@@ -1,22 +1,25 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006B9F58 */
-extern u8 D_L39_0047E780[];
-extern void func_L39_00688400(u8 *, s32);
+extern u8 mp_recent_methods[];
+extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
 /* mp_recent_destroy: (screen, flags) Restore the Recent Players method table and call the base
  * destructor with the supplied flags. */
-void func_L39_006B9F58(void *screen, s32 flags)
+void mp_recent_destroy(void *screen, s32 flags)
 {
-    *(void **)((u8 *)screen + 96) = D_L39_0047E780;
-    func_L39_00688400(screen, flags);
+    *(void **)((u8 *)screen + 96) = mp_recent_methods;
+    mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006B9F58 */
 
 /* localdecomp:start func_L39_006B9F80 */
 /* vtable slot 0x1C is cast as returning s64 (result unused): that gives retail's $v0/$v1 in the
- * first loop's call. D_001FD638[i - 1].nextAccountId reads this row's id from the preceding view. */
+ * first loop's call. `mp_recent_name_view`[i - 1].nextAccountId reads this row's id from the preceding view. */
 typedef struct RecentWidget {
     u8 pad[0x60];
     void **methods;
@@ -34,7 +37,7 @@ typedef struct RecentNameView {
     s32 nextAccountId;
     s32 nextAge;
 } RecentNameView;
-extern RecentNameView D_001FD638[];
+extern RecentNameView mp_recent_name_view[];
 extern f32 D_001DDC54_sda;
 extern f32 D_001DDC58_sda;
 extern f32 D_001DDC5C_sda;
@@ -46,58 +49,58 @@ extern f32 D_001DDC70_sda;
 extern f32 D_001DDC74_sda;
 extern f32 D_001DDC80_sda;
 extern f32 D_001DDC84_sda;
-extern void func_L39_0067F100(s32);
-extern void func_L39_0068A9B8(s32);
-extern void func_L39_00689BD8(void *, s32);
-extern void func_L39_00689D28(void *, s32);
-extern void func_L39_00689DB8(void *, s32);
-extern void func_L39_0068A6D0(void *, s32, f32, f32, f32, f32, s32);
-extern void func_L39_0068A7B8(void *, s32, f32, f32, f32, f32, s32);
-extern void func_L39_0068A4A8(void *, s32, s32, f32, f32, f32, f32, s32);
-extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-extern void func_L39_0068AAB8(void *);
-extern void func_L39_0068B2F8(void *, s32, s32);
+extern void mp_menu_slot_push(s32);
+extern void mp_menu_frame_reset(s32);
+extern void mp_menu_set_title(void *, s32);
+extern void mp_menu_set_footer_left(void *, s32);
+extern void mp_menu_set_footer_right(void *, s32);
+extern void mp_menu_scroll_arrow_set(void *, s32, f32, f32, f32, f32, s32);
+extern void mp_menu_row_text_set(void *, s32, f32, f32, f32, f32, s32);
+extern void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
+extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+extern void mp_menu_enter(void *);
+extern void mp_menu_select_item(void *, s32, s32);
 /* mp_recent_open: (screen) Screen 30 (Recent Players). Fill the recent player rows and hide the
  * detail markers until a record is selected. */
-void func_L39_006B9F80(RecentScreen *screen) {
+void mp_recent_open(RecentScreen *screen) {
     s32 i;
     s32 j;
-    func_L39_0067F100(0x3E0000);
-    func_L39_0068A9B8(0);
-    func_L39_00689BD8(screen, func_00381FF0(0x10ED));
-    func_L39_00689D28(screen, func_00381FF0(0x124));
-    func_L39_00689DB8(screen, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(screen, 0, D_001DDC54_sda, D_001DDC58_sda, D_001DDC5C_sda, D_001DDC60_sda, 0x332299DE);
-    func_L39_0068A6D0(screen, 1, D_001DDC64_sda, D_001DDC68_sda, D_001DDC6C_sda, D_001DDC70_sda, 0x332299DE);
-    func_L39_0068A7B8(screen, 0, D_001DDC54_sda,
+    mp_menu_slot_push(0x3E0000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_title(screen, text_get(0x10ED));
+    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_right(screen, text_get(0xCD5));
+    mp_menu_scroll_arrow_set(screen, 0, D_001DDC54_sda, D_001DDC58_sda, D_001DDC5C_sda, D_001DDC60_sda, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 1, D_001DDC64_sda, D_001DDC68_sda, D_001DDC6C_sda, D_001DDC70_sda, 0x332299DE);
+    mp_menu_row_text_set(screen, 0, D_001DDC54_sda,
         D_001DDC58_sda + (D_001DDC60_sda - D_001DDC74_sda) * -5.0f / 12.0f,
         (D_001DDC58_sda + (D_001DDC60_sda - D_001DDC74_sda) * 5.5f / 12.0f) -
             (D_001DDC58_sda + (D_001DDC60_sda - D_001DDC74_sda) * -5.5f / 12.0f),
         D_001DDC5C_sda - D_001DDC74_sda, 0x332299DE);
-    func_L39_0068A4A8(screen, 0, 10, D_001DDC64_sda,
+    mp_menu_row_bars_set(screen, 0, 10, D_001DDC64_sda,
         D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * -4.5f / 11.0f,
         (D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * -4.0f / 11.0f) -
             (D_001DDC68_sda + (D_001DDC70_sda - D_001DDC74_sda) * -5.0f / 11.0f),
         D_001DDC6C_sda - D_001DDC74_sda * 2.0f, 0x332299DE);
-    func_L39_00689F00(screen, 0, 3, 3, 2.0f, 2.0f, D_001DDC5C_sda - D_001DDC74_sda, D_001DDC80_sda, D_001DDC84_sda, 1.0f);
-    func_L39_0068AAB8(screen);
+    mp_menu_highlight_set(screen, 0, 3, 3, 2.0f, 2.0f, D_001DDC5C_sda - D_001DDC74_sda, D_001DDC80_sda, D_001DDC84_sda, 1.0f);
+    mp_menu_enter(screen);
     screen->count = 0;
     screen->currentAccount = -1;
     screen->targetAccount = -1;
     for (i = 0, j = 1; i < 11; i++, j++) {
         ((void (*)(void *, s32, f32, f32))screen->items[j]->methods[0x44 / 4])(screen->items[j], 1, D_001DDC5C_sda - D_001DDC74_sda * 2.0f, 0.0f);
         ((void (*)(void *, s32))screen->items[j]->methods[0x40 / 4])(screen->items[j], 1);
-        ((void (*)(void *, u8 *))screen->items[j]->methods[0x24 / 4])(screen->items[j], D_001FD638[i].name);
-        ((s64 (*)(void *, s32, s32))screen->items[j]->methods[0x1C / 4])(screen->items[j], D_001FD638[i - 1].nextAccountId < 0 ? 0 : 3, 0);
+        ((void (*)(void *, u8 *))screen->items[j]->methods[0x24 / 4])(screen->items[j], mp_recent_name_view[i].name);
+        ((s64 (*)(void *, s32, s32))screen->items[j]->methods[0x1C / 4])(screen->items[j], mp_recent_name_view[i - 1].nextAccountId < 0 ? 0 : 3, 0);
         ((void (*)(void *, s32, s32))screen->items[j]->methods[0x48 / 4])(screen->items[j], 1, 3);
-        if (D_001FD638[i].nextAccountId >= 0) {
+        if (mp_recent_name_view[i].nextAccountId >= 0) {
             screen->count++;
         }
     }
     if (screen->count > 0) {
-        func_L39_0068B2F8(screen, 1, 0);
+        mp_menu_select_item(screen, 1, 0);
     }
-    func_L39_0068A4A8(screen, 1, screen->count < 11 ? screen->count : 10, D_001DDC54_sda,
+    mp_menu_row_bars_set(screen, 1, screen->count < 11 ? screen->count : 10, D_001DDC54_sda,
         D_001DDC58_sda + (D_001DDC60_sda - D_001DDC74_sda) * -4.0f / 12.0f,
         (D_001DDC58_sda + (D_001DDC60_sda - D_001DDC74_sda) * -4.5f / 12.0f) -
             (D_001DDC58_sda + (D_001DDC60_sda - D_001DDC74_sda) * -5.5f / 12.0f),
@@ -120,14 +123,14 @@ void func_L39_006B9F80(RecentScreen *screen) {
 /* localdecomp:end func_L39_006B9F80 */
 
 /* localdecomp:start func_L39_006BA468 */
-extern void func_L39_0068ADC8(void *);
-extern void func_L39_006BA468(void *);
+extern void mp_menu_close(void *);
+extern void mp_recent_close(void *);
 
-extern void func_L39_0067F168();
+extern void mp_menu_slot_pop();
 /* mp_recent_close: (screen) Pop the GUI slot and close the Recent Players widgets. */
-void func_L39_006BA468(void *screen) {
-    func_L39_0067F168(screen);
-    func_L39_0068ADC8(screen);
+void mp_recent_close(void *screen) {
+    mp_menu_slot_pop(screen);
+    mp_menu_close(screen);
 }
 /* localdecomp:end func_L39_006BA468 */
 
@@ -150,7 +153,7 @@ typedef struct {
     u8 pad[0x110];
     RecentWidget5 *items[11];
 } RecentScreen7;
-extern RecentAccountIdData D_001FD630[];
+extern RecentAccountIdData mp_recent_players[];
 typedef struct {
     u8 pad0[0xD0];
     void *details;
@@ -158,16 +161,16 @@ typedef struct {
     s32 nextScreen;
 } RecentMenuStack;
 __asm__(".extern D_L39_00247914, 16");
-extern RecentMenuStack *D_L39_00247914;
+extern RecentMenuStack *mp_menu_manager;
 extern f32 D_001DDC54_sda;
-extern void func_L39_006BA5C0(void *, s32);
-extern void func_L39_006B5288(void *arg0, s32 arg1, s8 arg2);
-extern s32 func_L39_0068AEF8(void *, s32);
-void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
+extern void mp_recent_refresh(void *, s32);
+extern void mp_player_details_select(void *arg0, s32 arg1, s8 arg2);
+extern s32 mp_menu_input(void *, s32);
+void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
 /* mp_recent_input: (screen, event) Refresh the highlighted player and open Player Details on
  * Cross. Return 1 for a handled event, 0 otherwise. */
-s32 func_L39_006BA498(u8 *screen, s32 event)
+s32 mp_recent_input(u8 *screen, s32 event)
 {
     s32 handled;
     s32 focus;
@@ -175,18 +178,18 @@ s32 func_L39_006BA498(u8 *screen, s32 event)
     s32 arrows;
     f32 position[2];
 
-    func_L39_006BA5C0(screen, event);
+    mp_recent_refresh(screen, event);
     if (event == 7) {
         focus = *(s32 *)(screen + 0x290);
         /* Rows 1 to 11 refer to zero-based recent player records. */
         if ((u32)(focus - 1) < 11) {
             i = focus - 1;
-            func_L39_006B5288(D_L39_00247914->details, D_001FD630[i].accountId, 1);
-            D_L39_00247914->nextScreen = 0x1B;
+            mp_player_details_select(mp_menu_manager->details, mp_recent_players[i].accountId, 1);
+            mp_menu_manager->nextScreen = 0x1B;
             return 1;
         }
     }
-    handled = func_L39_0068AEF8(screen, event);
+    handled = mp_menu_input(screen, event);
     if (*(s32 *)(screen + 0x2A8) > 0) {
         i = *(s32 *)(screen + 0x290);
         if (i >= 0) {
@@ -198,7 +201,7 @@ s32 func_L39_006BA498(u8 *screen, s32 event)
             }
             {
                 f32 y = position[1];
-                func_L39_0068A2D0(screen, arrows, 3, 3, D_001DDC54_sda, y);
+                mp_menu_highlight_move(screen, arrows, 3, 3, D_001DDC54_sda, y);
             }
         }
     }

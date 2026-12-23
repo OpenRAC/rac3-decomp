@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L01_00375C70 */
 #include "vu0.h"
 typedef struct {
@@ -6,16 +7,16 @@ typedef struct {
     f32 a, b, angle, angle2; u8 pad80[0x20];
     vu0_v4 direction[24], result[24]; f32 angles[24];
 } State_00376D08;
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; State_00376D08 *state; } M_00376D08;
+typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; State_00376D08 *state; } RiftMoby;
 extern f32 func_00389380(f32, f32);
-extern void func_L01_003750E0(void *, s32, f32, f32, f32, f32);
+extern void rift_ring_draw(void *, s32, f32, f32, f32, f32);
 extern void func_00389158(void *, void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_004084B0(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern void fx_beam(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_0037E2A8(void);
 extern void func_003D3FA0(void *, s32, s32, s32, f32, f32, f32);
-void func_L01_00375C70(M_00376D08 *obj)
+void rift_close_draw_us(RiftMoby *obj)
 {
     vu0_v4 at, center;
     State_00376D08 *s = obj->state;
@@ -30,10 +31,10 @@ void func_L01_00375C70(M_00376D08 *obj)
     }
     s->angle = func_00389380(s->angle, 0.0436332338f);
     s->angle2 = func_00389380(s->angle, 0.072722055f);
-    func_L01_003750E0(&obj->pos, 54, s->a, 0.5f, s->angle, 0.5f);
-    func_L01_003750E0(&obj->pos, 54, s->b, 0.5f, s->angle2, 0.5f);
-    func_L01_003750E0(&obj->pos, 54, s->radius, 0.5f, -s->angle, 0.8f);
-    func_L01_003750E0(&obj->pos, 54, s->radius, 0.5f, s->angle, 0.8f);
+    rift_ring_draw(&obj->pos, 54, s->a, 0.5f, s->angle, 0.5f);
+    rift_ring_draw(&obj->pos, 54, s->b, 0.5f, s->angle2, 0.5f);
+    rift_ring_draw(&obj->pos, 54, s->radius, 0.5f, -s->angle, 0.8f);
+    rift_ring_draw(&obj->pos, 54, s->radius, 0.5f, s->angle, 0.8f);
     s->radius -= 0.125f;
     if (s->radius < 0.0f) {
         s->radius = 0.0f;
@@ -43,7 +44,7 @@ void func_L01_00375C70(M_00376D08 *obj)
         func_00388830(&s->result[i], &s->result[i], s->radius);
         vec_add_ab(&at, &s->result[i], &obj->pos);
         *(vu0_q *)&center = *(vu0_q *)&obj->pos;
-        func_L01_004084B0(&at, &center, 18, 1, 0x2020FF, 0x2020FF, 0x1FFF2020, 0x1FFF2020, 0.08f, 3.0f, s->phase);
+        fx_beam(&at, &center, 18, 1, 0x2020FF, 0x2020FF, 0x1FFF2020, 0x1FFF2020, 0.08f, 3.0f, s->phase);
     }
     s->phase -= func_0037E250(0.025f, 0.035f);
     if (s->phase <= -8.0f) {

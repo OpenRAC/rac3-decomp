@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/levels/level_01.h"
 
 /* localdecomp:start func_L01_0040FDE0 */
-extern u8 D_L01_001D64FA;
-/* Stores a into the byte flag D_L01_001D64FA. */
-void func_L01_0040FDE0(u8 value) { D_L01_001D64FA = value; }
+extern u8 font_colour_codes_enabled_level;
+/* Stores a into the byte flag `font_colour_codes_enabled_level`. */
+void func_L01_0040FDE0(u8 value) { font_colour_codes_enabled_level = value; }
 /* localdecomp:end func_L01_0040FDE0 */

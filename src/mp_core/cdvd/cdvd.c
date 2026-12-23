@@ -172,13 +172,13 @@ s32 cd_sync_special(s32 poll) {
 typedef struct {
     u8 pad[0x24];
     s32 server;
-} DiscClient_12B1A8;
+} CdSpecialRpcClient;
 
 extern volatile s32 mp_cd_special_lock;
 extern s32 mp_cd_debug;
 extern s32 mp_cd_special_command;
 extern s32 mp_cd_special_binding;
-extern DiscClient_12B1A8 mp_cd_special_client_001385F0;
+extern CdSpecialRpcClient mp_cd_special_client_001385F0;
 extern char mp_cd_special_busy_format[];
 extern char mp_cd_special_bind_error[];
 extern void cd_init_semaphores_001385F0(void);
@@ -187,7 +187,7 @@ extern s32 func_00126280(s32);
 extern void func_00128BF0_001385F0(const char *, ...);
 extern s32 cd_sync_special(s32);
 extern void sce_sif_init_rpc(s32);
-extern s32 sce_sif_bind_rpc_001385F0(DiscClient_12B1A8 *, u32, s32);
+extern s32 sce_sif_bind_rpc_001385F0(CdSpecialRpcClient *, u32, s32);
 
 /* cd_acquire_special: Reserve the special channel for command and bind service 0x80000593 if
  * necessary. Return one with the lock held or zero if busy. */
@@ -237,7 +237,7 @@ s32 cd_acquire_special(s32 command) {
 typedef struct {
     u8 pad[0x24];
     s32 server;
-} RpcClient_138748;
+} CdInitRpcClient;
 
 extern s32 mp_cd_debug;
 extern volatile s32 mp_cd_callback_sema;
@@ -254,7 +254,7 @@ extern s32 mp_cd_special_binding;
 extern s32 mp_cd_init_binding;
 extern s32 mp_cd_init_attempts;
 extern s32 mp_cd_special_reply[];
-extern RpcClient_138748 mp_cd_init_client;
+extern CdInitRpcClient mp_cd_init_client;
 extern s32 mp_cd_init_request[];
 extern char mp_cd_init_bind_error[];
 extern char mp_cd_exit_message[];
@@ -268,9 +268,9 @@ extern void cd_shutdown_semaphores(void);
 extern void cd_init_semaphores(void);
 extern s32 cd_install_power_handler(void);
 
-typedef struct { u8 pad[0x24]; s32 server; } RpcClient_138A30;
+typedef struct { u8 pad[0x24]; s32 server; } CdDiskReadyRpcClient;
 extern s32 mp_cd_legacy_ready;
-extern RpcClient_138A30 mp_cd_ready_client;
+extern CdDiskReadyRpcClient mp_cd_ready_client;
 extern s32 mp_cd_ready_mode;
 extern char mp_cd_ready_start_message[];
 extern char mp_cd_ready_bind_error[];
@@ -433,7 +433,7 @@ typedef struct {
     u8 pad0[0x24];
     int server;
     u8 pad28[0x40 - 0x28];
-} DiscClient_12B800;
+} CdReadyRpcClient;
 extern int mp_cd_debug;
 extern volatile int mp_cd_ready_lock;
 extern int mp_cd_legacy_ready;
@@ -441,7 +441,7 @@ extern int mp_cd_ready_binding;
 extern char mp_cd_ready_bind_error[];
 extern char mp_cd_ready_end_message[];
 extern char mp_cd_extended_ready_message[];
-extern DiscClient_12B800 mp_cd_ready_client_00138C48;
+extern CdReadyRpcClient mp_cd_ready_client_00138C48;
 extern int mp_cd_ready_mode;
 extern int mp_cd_extended_ready_reply[];
 extern void func_00128BF0(const char *, ...);

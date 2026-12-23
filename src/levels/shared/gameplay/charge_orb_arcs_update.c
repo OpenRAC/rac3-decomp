@@ -1,17 +1,21 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e29c0.h"
 #include "vu0.h"
 
 typedef struct {
     u8 pad0[0x18];
     f32 f18;
-} S_33BDC8;
+} SkillPointCrate;
 typedef void (*Fn_33CA98)(u8 *);
 
 /* localdecomp:start func_L01_00340248 */
-extern s16 D_L01_001E18D0[];
+extern s16 charge_orb_arc_countdowns[];
 extern s16 D_L01_001E18E0[];
 extern s16 D_L01_001E18E8[];
-extern f32 D_L01_001E18F8[];
+extern f32 charge_orb_arcs_fade[];
 extern s32 D_L01_001E18F0[];
 extern s32 D_L01_001DD158;
 extern s32 D_L01_001DD15C;
@@ -19,20 +23,20 @@ extern s32 D_L01_001E18F4;
 
 /* Resets the state of the four lightning arcs: their rebuild countdowns, widths, overall opacity
    and two timers. */
-void func_L01_00340248(void) {
+void charge_orb_arcs_reset(void) {
     s32 i;
     s32 two = 2;
     s32 one = 1;
     s16 *r = D_L01_001E18E8;
     s16 *q = D_L01_001E18E0;
-    s16 *p = D_L01_001E18D0;
+    s16 *p = charge_orb_arc_countdowns;
 
     for (i = 3; i >= 0; i--) {
         *p++ = two;
         *q++ = two;
         *r++ = one;
     }
-    D_L01_001E18F8[0] = 1.0f;
+    charge_orb_arcs_fade[0] = 1.0f;
     D_L01_001E18F0[0] = (D_L01_001DD158 * 5 + 2) / 6;
     D_L01_001E18F4 = (D_L01_001DD15C * 5 + 2) / 6;
 }
@@ -41,31 +45,31 @@ void func_L01_00340248(void) {
 /* localdecomp:start func_L01_003402E8 */
 typedef struct {
     vu0_v4 p[5];
-} S_003402E8;
+} ChargeOrbArcPoints;
 
-extern s16 D_L01_001E18D8[];
-extern S_003402E8 D_L01_00278E20[];
-extern vu0_v4 D_L01_001E29C0;
+extern s16 charge_orb_arc_alphas[];
+extern ChargeOrbArcPoints charge_orb_arcs[];
+extern vu0_v4 camera_position;
 extern f32 D_L01_001DD154;
 __asm__(".extern D_L01_001DD154, 4");
 __asm__(".extern D_L01_001DD154_003402E8, 4");
 
-/* FAKEMATCH: asm body: whole function (coordinator-approved last resort, as func_L39_00605EF8). The C version
+/* FAKEMATCH: asm body: whole function (coordinator-approved last resort, as `quick_select_panel_update_mp`). The C version
  * under #if 0 is at 34 diffs: the loop-top schedule (sll/lui, move s5/addu a1, lh/addiu fp), the build
  * branch's p[0] mult + mtlo/madd preheader and its s1/s2 swap, the else branch's preheader order, and the
  * outer latch's bnel (retail fills its delay slot with the loop top's sll). Retail's instructions, with symbol
  * names (config/levels/functions.tsv: 00443C30 = fe_func_00382580, 004439C0 = fe_func_003824E0,
- * 0040F1D0 = fe_func_0038D890, 00443A18 = func_L01_00443A18; D_00278E10 = D_L01_00278E20-16); the short-loop
+ * 0040F1D0 = fe_func_0038D890, 00443A18 = `rand_range_signed`; D_00278E10 = `charge_orb_arcs`-16); the short-loop
  * branch stays a raw .word so ee-as can't pad it. */
 #if 0 /* C version (34 diffs) */
 /* Animates the four five-point lightning arcs around the moby. When an arc's countdown expires
    it is rebuilt as a new random zigzag starting at the moby; on other frames its segments are
    jittered and it is re-anchored there. */
-void func_L01_003402E8(u8 *self) {
-    extern f32 func_003824E0(f32, f32);
-    extern void func_00382580(void *, f32, f32);
-    extern void func_0038D890(void *, void *, void *, f32);
-    extern f32 func_L01_00443A18(f32, f32);
+void charge_orb_arcs_update(u8 *self) {
+    extern f32 rand_range(f32, f32);
+    extern void rand_direction(void *, f32, f32);
+    extern void vec_rotate_axis(void *, void *, void *, f32);
+    extern f32 rand_range_signed(f32, f32);
     vu0_v4 q;
     vu0_v4 dir;
     vu0_v4 t;
@@ -81,12 +85,12 @@ void func_L01_003402E8(u8 *self) {
     /* FAKEMATCH: opaque c80 so cse cannot fold i * c80 back to a constant multiply */
     __asm__("" : "+r"(c80));
     for (i = 0; i < 4; i++) {
-        if (D_L01_001E18D0[i] != 0) {
-            D_L01_001E18D0[i] = D_L01_001E18D0[i] - 1;
-            if (D_L01_001E18D0[i] < 0) {
-                D_L01_001E18D0[i] = 0;
+        if (charge_orb_arc_countdowns[i] != 0) {
+            charge_orb_arc_countdowns[i] = charge_orb_arc_countdowns[i] - 1;
+            if (charge_orb_arc_countdowns[i] < 0) {
+                charge_orb_arc_countdowns[i] = 0;
             }
-            if (D_L01_001E18D0[i] == 0) {
+            if (charge_orb_arc_countdowns[i] == 0) {
                 s32 j;
                 s32 k;
                 s32 g;
@@ -101,17 +105,17 @@ void func_L01_003402E8(u8 *self) {
 
                     sv = D_L01_001DD154;
                     __asm__ volatile("" : "+r"(h));
-                    D_L01_001E18D0[i] = h;
+                    charge_orb_arc_countdowns[i] = h;
                 }
-                /* FAKEMATCH: D_L01_001E18D8 tied into $2 through a matching "0" operand, so reload builds it with
+                /* FAKEMATCH: `charge_orb_arc_alphas` tied into $2 through a matching "0" operand, so reload builds it with
                  * lui/addiu in v0, the addu output, as retail */
-                ({ register s16 *h2 __asm__("$2"); __asm__("" : "=r"(h2) : "0"(D_L01_001E18D8)); h2; })[i] = ({ register s32 h4 __asm__("$4") = 0x40; __asm__("" : "+r"(h4)); h4; });
+                ({ register s16 *h2 __asm__("$2"); __asm__("" : "=r"(h2) : "0"(charge_orb_arc_alphas)); h2; })[i] = ({ register s32 h4 __asm__("$4") = 0x40; __asm__("" : "+r"(h4)); h4; });
                 /* FAKEMATCH: the do-while(0) loop notes end at the call; p[0] and the giv setup stay outside it so
                  * sched1 can interleave them with the inner loop preheader (29C0 high in s5) */
                 do {
                 /* FAKEMATCH: f13 tied by a matching "0" operand so the mov.s issues before the call and
                  * addiu a0 fills the delay slot, as retail */
-                func_00382580(&dir, sv, ({ register f32 f13 __asm__("$f13"); __asm__("" : "=f"(f13) : "0"(sv)); f13; }));
+                rand_direction(&dir, sv, ({ register f32 f13 __asm__("$f13"); __asm__("" : "=f"(f13) : "0"(sv)); f13; }));
                 sign = 1.0f;
                 } while (0);
                 /* the build loop indexes from g = i*80 (retail mult a0 / addu a0 giv init) */
@@ -120,31 +124,31 @@ void func_L01_003402E8(u8 *self) {
                 /* FAKEMATCH: k is an opaque copy of i (i dies here, so no move); p[0] uses k, so cse2 cannot share
                  * its k*80 with g and combine forms retail's mtlo/madd for p[0] */
                 __asm__("" : "+r"(k));
-                ((S_003402E8 *)((u8 *)D_L01_00278E20 + k * c80))->p[0] = q;
+                ((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + k * c80))->p[0] = q;
                 for (j = 1; j < 5; j++) {
-                    vec_sub_ab(&t, &((vu0_v4 *)((u8 *)D_L01_00278E20 + g))[j - 1], &D_L01_001E29C0);
-                    func_0038D890(&dir, &dir, &t, func_003824E0(0.17453292f, 0.7853982f) * sign);
+                    vec_sub_ab(&t, &((vu0_v4 *)((u8 *)charge_orb_arcs + g))[j - 1], &camera_position);
+                    vec_rotate_axis(&dir, &dir, &t, rand_range(0.17453292f, 0.7853982f) * sign);
                     sign = -sign;
-                    vec_add_ab(&((vu0_v4 *)((u8 *)D_L01_00278E20 + g))[j], &((vu0_v4 *)((u8 *)D_L01_00278E20 + g))[j - 1], &dir);
+                    vec_add_ab(&((vu0_v4 *)((u8 *)charge_orb_arcs + g))[j], &((vu0_v4 *)((u8 *)charge_orb_arcs + g))[j - 1], &dir);
                 }
             } else {
                 /* FAKEMATCH: alpha tied into $22 through a matching "0" operand: lui s6 / addiu s6,s6 as retail
                  * (it also replaces the earlier "+r" asm on alpha) */
-                s16 *alpha = ({ register s16 *h6 __asm__("$22"); __asm__("" : "=r"(h6) : "0"(D_L01_001E18D8)); h6; });
+                s16 *alpha = ({ register s16 *h6 __asm__("$22"); __asm__("" : "=r"(h6) : "0"(charge_orb_arc_alphas)); h6; });
                 s32 j;
 
 
                 for (j = 1; j < 5; j++) {
-                    vec_sub_ab(&d[j], &((S_003402E8 *)((u8 *)D_L01_00278E20 + i * c80))->p[j], &((S_003402E8 *)((u8 *)D_L01_00278E20 + i * c80))->p[j - 1]);
-                    dp[j].x += func_L01_00443A18(0.0f, 0.1f);
-                    dp[j].y += func_L01_00443A18(0.0f, 0.1f);
-                    dp[j].z += func_L01_00443A18(0.0f, 0.1f);
+                    vec_sub_ab(&d[j], &((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + i * c80))->p[j], &((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + i * c80))->p[j - 1]);
+                    dp[j].x += rand_range_signed(0.0f, 0.1f);
+                    dp[j].y += rand_range_signed(0.0f, 0.1f);
+                    dp[j].z += rand_range_signed(0.0f, 0.1f);
                 }
-                ((S_003402E8 *)((u8 *)D_L01_00278E20 + i * c80))->p[0] = q;
+                ((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + i * c80))->p[0] = q;
                 for (j = 1; j < 5; j++) {
-                    vec_add_ab(&((S_003402E8 *)((u8 *)D_L01_00278E20 + i * c80))->p[j], &((S_003402E8 *)((u8 *)D_L01_00278E20 + i * c80))->p[j - 1], &d[j]);
+                    vec_add_ab(&((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + i * c80))->p[j], &((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + i * c80))->p[j - 1], &d[j]);
                 }
-                if (D_L01_001E18D0[i] > 0) {
+                if (charge_orb_arc_countdowns[i] > 0) {
                     alpha[i] = 0x20;
                 } else {
                     alpha[i] = 0;

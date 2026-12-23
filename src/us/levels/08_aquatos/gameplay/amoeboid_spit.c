@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_08.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L08_00311438 (src/levels/08_aquatos/L08_00310D78.c): 0.251327 -> 0.20944; 0.753982 -> 0.628319 */
 typedef int u128_t __attribute__((mode(TI)));
@@ -8,11 +10,11 @@ extern u8 *func_003C24B0(s32, s32);
 extern f32 func_00382538(void);
 extern f32 func_003824E0(f32, f32);
 extern s32 func_003A52A0(s32, s32, void *);
-extern u8 D_001A30B0[];
+extern u8 sound_slots_base_us[];
 
 /* Spawns a moby of class 0xB7F with a parent a0, positions it from a1 and a2, sets a random scale
  * and timer and starts a sound unless one is already playing for it. Returns the moby or 0. */
-u8 *func_L08_00311088(u8 *a0, u128_t *a1, u128_t *a2, s32 a3, s32 a4, f32 a5) {
+u8 *amoeboid_spit_us(u8 *a0, u128_t *a1, u128_t *a2, s32 a3, s32 a4, f32 a5) {
     u8 *p;
     u8 *q;
     u8 *e;
@@ -38,7 +40,7 @@ u8 *func_L08_00311088(u8 *a0, u128_t *a1, u128_t *a2, s32 a3, s32 a4, f32 a5) {
         *(f32 *)(p + 0x2C) = func_003824E0(0.01f, 0.0125f) * *(f32 *)(q + 0x20);
         idx = *(s32 *)(q + 0x28);
         if (idx != -1) {
-            e = D_001A30B0 + (idx << 7);
+            e = sound_slots_base_us + (idx << 7);
             if (*(u8 **)(e + 0xDC) != p || e[0xD0] == 0) {
                 *(s32 *)(q + 0x28) = func_003A52A0(0, 4, p);
             }

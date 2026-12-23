@@ -1,41 +1,44 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0057D548 */
 /*
- * config_value_set: One handler of the menu's name/value command chain (func_L39_006DE8D8 tries
- * the handlers in turn). Reads the integer in text (func_00118F88). If the command name matches
- * the first string (D_L39_00242460) it stores the value in D_001A6A80.unk0; if it matches the
- * second (D_L39_00242470), in unk4; if it begins with the five characters at D_L39_00242480 it
+ * config_value_set: One handler of the menu's name/value command chain (`mp_news_apply_setting` tries
+ * the handlers in turn). Reads the integer in text (`mp_atoi`). If the command name matches
+ * the first string (`config_key_enable_cs`) it stores the value in `consistency_check_config`.unk0; if it matches the
+ * second (`config_key_enable_csdc`), in unk4; if it begins with the five characters at `config_key_csblk_prefix` it
  * reads an index from the rest of the name and stores the value in the 0xC0-entry table unkC
  * when the index is below 0xC0. Always returns 0.
  */
-extern u8 D_L39_00242460[];
-extern u8 D_L39_00242470[];
-extern u8 D_L39_00242480[];
+extern u8 config_key_enable_cs[];
+extern u8 config_key_enable_csdc[];
+extern u8 config_key_csblk_prefix[];
 typedef struct {
     s32 first;
     s32 second;
     s32 unk8;
     s32 indexed[0xC0];
-} S_0057D548;
+} ConsistencyCheckConfig;
 
-extern S_0057D548 D_001A6A80;
-extern s32 func_00118F88(s32);
-extern s32 func_001205B0(s32, s32);
-extern s32 func_00120B70(u8 *, u8 *, s32);
+extern ConsistencyCheckConfig consistency_check_config;
+extern s32 mp_atoi(s32);
+extern s32 mp_strcmp(s32, s32);
+extern s32 mp_strncmp(u8 *, u8 *, s32);
 
-s32 func_L39_0057D548(s32 name, s32 text) {
-    s32 value = func_00118F88(text);
+s32 config_value_set(s32 name, s32 text) {
+    s32 value = mp_atoi(text);
     u32 index;
 
-    if (func_001205B0(name, (s32)D_L39_00242460) == 0) {
-        D_001A6A80.first = value;
-    } else if (func_001205B0(name, (s32)D_L39_00242470) == 0) {
-        D_001A6A80.second = value;
-    } else if (func_00120B70((u8 *)name, D_L39_00242480, 5) == 0) {
-        index = func_00118F88(name + 5);
+    if (mp_strcmp(name, (s32)config_key_enable_cs) == 0) {
+        consistency_check_config.first = value;
+    } else if (mp_strcmp(name, (s32)config_key_enable_csdc) == 0) {
+        consistency_check_config.second = value;
+    } else if (mp_strncmp((u8 *)name, config_key_csblk_prefix, 5) == 0) {
+        index = mp_atoi(name + 5);
         if (index < 0xC0) {
-            D_001A6A80.indexed[index] = value;
+            consistency_check_config.indexed[index] = value;
         }
     }
     return 0;

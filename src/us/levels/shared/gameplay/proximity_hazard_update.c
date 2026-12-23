@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L19_003B8A40 (src/levels/shared/L19_003B8A40.c): push scale 1/6 (60 Hz) and the $gp spin rate at its NTSC-U slot */
@@ -7,7 +9,7 @@ typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003B6D90;
 typedef struct {
     u8 pad0[0x24];
     f32 f24;
-} W_003B6D90;
+} ProximityHazardClass;
 typedef struct {
     u8 pad0[0x30];
     f32 f30;
@@ -24,54 +26,54 @@ typedef struct {
     u8 b5A;
     u8 pad5B[0x35];
     s32 w90;
-} S_003B6D90;
+} ProximityHazardVars;
 typedef struct {
     u8 pad0[0x10];
     V4_003B6D90 v10;
     u8 b20;
     u8 pad21[3];
-    W_003B6D90 *w24;
+    ProximityHazardClass *w24;
     u8 pad28[4];
     f32 f2C;
     u8 pad30[4];
     u16 h34;
     u8 pad36[0x32];
-    S_003B6D90 *p68;
+    ProximityHazardVars *p68;
     u8 pad6C[0x2C];
     s32 w98;
     u8 pad9C[0xE];
     s16 hAA;
     u8 padAC[0x4C];
     f32 fF8;
-} O_003B6D90;
+} ProximityHazardMoby;
 
-extern f32 D_L19_001DE6A8;
+extern f32 proximity_hazard_spin_speed_us;
 __asm__(".extern D_L19_001DE6A8, 4");
-extern u8 D_001A30B0[];
-extern u8 D_001A4C60[];
-extern u8 D_L19_001D66F0[8];
-extern s32 func_L01_00448E90(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern u8 sound_slots_base_us[];
+extern u8 hero_position_us[];
+extern u8 zero_vector_thran_us[8];
+extern s32 level_chunk_is_current_at(void *);
+extern void moby_set_state(void *, s32, s32);
 extern s32 func_0039FE80(s32, s32, void *);
-extern void func_L01_004538E0(void *, s32);
+extern void enemy_roster_add(void *, s32);
 extern f32 func_00388800(void *, void *);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00443938(s32, void *, s32, void *, void *, f32);
-extern void *func_L01_00444358(void *, s32, s32);
-extern s32 func_L01_00452EC8(void *);
+extern void damage_queue_add(s32, void *, s32, void *, void *, f32);
+extern void *damage_queue_get(void *, s32, s32);
+extern s32 moby_state_entered(void *);
 extern void func_0039FB08(s32);
-extern void func_L01_00447D00(void *, void *, s32, f32, f32, s32, s32, s32, f32, f32, f32, f32, s32, s32, f32, s32, s32, s32, s32);
+extern void blast_pieces_spawn_us(void *, void *, s32, f32, f32, s32, s32, s32, f32, f32, f32, f32, s32, s32, f32, s32, s32, s32, s32);
 extern void func_L01_0044ED60(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
+extern void moby_sounds_stop(void *, s32);
 extern void func_003BD360(void *);
 extern f32 func_00389380(f32, f32);
 
-void func_L19_003B6D90(O_003B6D90 *a) {
-    S_003B6D90 *s;
+void proximity_hazard_update_us(ProximityHazardMoby *a) {
+    ProximityHazardVars *s;
     V4_003B6D90 d;
     f32 dist;
 
-    if (func_L01_00448E90((u8 *)a + 0x10) == 0) {
+    if (level_chunk_is_current_at((u8 *)a + 0x10) == 0) {
         return;
     }
     s = a->p68;
@@ -87,46 +89,46 @@ void func_L19_003B6D90(O_003B6D90 *a) {
         s->f40 = 1.0f;
         s->b39 = 0;
         a->h34 |= 0x1000;
-        func_L01_00441FB8(a, 1, -1);
+        moby_set_state(a, 1, -1);
     } else if (a->b20 == 1) {
         s32 id = s->w90;
         u8 *e;
-        if (id == -1 || *(s32 *)((e = (u8 *)((id << 7) + (s32)D_001A30B0)) + 0xDC) != (s32)a) {
+        if (id == -1 || *(s32 *)((e = (u8 *)((id << 7) + (s32)sound_slots_base_us)) + 0xDC) != (s32)a) {
             s->w90 = func_0039FE80(0, 4, a);
         }
-        func_L01_004538E0(a, 3);
-        dist = func_00388800((u8 *)a + 0x10, D_001A4C60);
+        enemy_roster_add(a, 3);
+        dist = func_00388800((u8 *)a + 0x10, hero_position_us);
         if (dist < a->f2C * 2.1f / a->w24->f24) {
-            vec_sub_ab(&d, D_001A4C60, &a->v10);
+            vec_sub_ab(&d, hero_position_us, &a->v10);
             func_00388830(&d, &d, 0.16666667f);
-            func_L01_00443938(*(s32 *)(D_001A4C60 + 0x2540), a, 0x10001, D_001A4C60, &d, 1.0f);
+            damage_queue_add(*(s32 *)(hero_position_us + 0x2540), a, 0x10001, hero_position_us, &d, 1.0f);
         }
-        if (func_L01_00444358(a, -1, 0) != 0) {
-            func_L01_00441FB8(a, 2, -1);
+        if (damage_queue_get(a, -1, 0) != 0) {
+            moby_set_state(a, 2, -1);
         }
     } else if (a->b20 == 2) {
-        if (func_L01_00452EC8(a) != 0) {
+        if (moby_state_entered(a) != 0) {
             s32 id = s->w90;
             if (id != -1) {
-                u8 *e = (u8 *)((id << 7) + (s32)D_001A30B0);
+                u8 *e = (u8 *)((id << 7) + (s32)sound_slots_base_us);
                 if (*(s32 *)(e + 0xDC) == (s32)a && *(u8 *)(e + 0xD0) != 0) {
                     func_0039FB08(id);
                 }
             }
             s->w90 = -1;
             qzero(&d);
-            func_L01_00447D00(a, &d, 0, 2.0f, 4.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 1, 15.0f, 1, -1, 0, 0x1010001);
+            blast_pieces_spawn_us(a, &d, 0, 2.0f, 4.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 1, 15.0f, 1, -1, 0, 0x1010001);
             func_0039FE80(1, 0, a);
-            func_L01_0044ED60(a, 0x3F, D_L19_001D66F0, 2.0f, 4.0f, 2.0f, 4.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            func_L01_0044ED60(a, 0x3F, zero_vector_thran_us, 2.0f, 4.0f, 2.0f, 4.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
             a->h34 = (a->h34 | 0x41) & 0xEFFF;
             a->w98 = 0;
-            func_L01_004A6DF8(a, 1);
+            moby_sounds_stop(a, 1);
             func_003BD360(a);
             return;
         }
     }
     if (a->hAA != 0x1B28) {
-        a->fF8 = func_00389380(a->fF8, D_L19_001DE6A8);
+        a->fF8 = func_00389380(a->fF8, proximity_hazard_spin_speed_us);
     }
 }
 /* localdecomp:end func_L19_003B6D90 */

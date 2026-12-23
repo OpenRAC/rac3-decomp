@@ -1,10 +1,15 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e29c0.h"
+#include "names/variants/levels/shared/weapons/charge_orb_mesh_draw.h"
 #include "vu0.h"
 
 typedef struct {
     u8 pad0[0x18];
     f32 f18;
-} S_33BDC8;
+} SkillPointCrate;
 typedef void (*Fn_33CA98)(u8 *);
 
 
@@ -15,17 +20,17 @@ typedef struct {
     s16 h6;
     s16 active;
     s16 hA;
-} R_0033F388;
-extern R_0033F388 D_L01_00278DA0[];
-extern s32 D_L01_001E18C0[] __attribute__((section(".sdata")));
+} ChargeOrbPulse;
+extern ChargeOrbPulse charge_orb_pulses[];
+extern s32 charge_orb_pulse_timer[] __attribute__((section(".sdata")));
 extern s32 D_L01_001E18C4[] __attribute__((section(".sdata")));
-extern s32 D_L01_001E18C8[] __attribute__((section(".sdata")));
-extern f32 D_L01_001E18CC[] __attribute__((section(".sdata")));
-extern s32 D_L01_001DD050;
-extern s32 D_L01_001DD054;
+extern s32 charge_orb_pulse_frames[] __attribute__((section(".sdata")));
+extern f32 charge_orb_pulse_frames_inverse[] __attribute__((section(".sdata")));
+extern s32 charge_orb_pulses_reset_pending;
+extern s32 charge_orb_pulse_interval;
 extern f32 D_L01_001DD058;
 extern f32 D_L01_001DD094;
-extern u16 D_L01_001DD098;
+extern u16 charge_orb_pulse_alpha;
 __asm__(".extern D_L01_001DD050, 4");
 __asm__(".extern D_L01_001DD054, 4");
 __asm__(".extern D_L01_001DD058, 4");
@@ -37,37 +42,37 @@ extern s32 func_L01_0040DFF0(u8 *);
 /* Updates the pool of ten pulse quads: clears it on the first call after a reset, starts a new
    pulse in a free slot each time the interval timer expires, and counts down the live ones until
    their slots are freed. */
-void func_L01_0033F388(void) {
+void charge_orb_pulses_update(void) {
     s32 i;
     s32 pulse_frames;
 
-    if (D_L01_001DD050 != 0) {
+    if (charge_orb_pulses_reset_pending != 0) {
         for (i = 9; i >= 0; i--) {
-            D_L01_00278DA0[i].active = 0;
+            charge_orb_pulses[i].active = 0;
         }
-        D_L01_001DD050 = 0;
-        D_L01_001E18C0[0] = 0;
+        charge_orb_pulses_reset_pending = 0;
+        charge_orb_pulse_timer[0] = 0;
         pulse_frames = (s32)(D_L01_001DD058 / (D_L01_001DD094 * 0.020000001f));
-        D_L01_001E18C8[0] = pulse_frames;
-        D_L01_001E18CC[0] = 1.0f / (f32)pulse_frames;
+        charge_orb_pulse_frames[0] = pulse_frames;
+        charge_orb_pulse_frames_inverse[0] = 1.0f / (f32)pulse_frames;
     }
     if (D_L01_001E18C4[0] == 0) {
-        if (func_L01_0040DFC0(D_L01_001E18C0) != 0) {
+        if (func_L01_0040DFC0(charge_orb_pulse_timer) != 0) {
             for (i = 0; i < 10; i++) {
-                if (D_L01_00278DA0[i].active == 0) {
-                    D_L01_001E18C0[0] = (D_L01_001DD054 * 5 + 2) / 6;
-                    D_L01_00278DA0[i].active = 1;
-                    D_L01_00278DA0[i].frames_left = D_L01_001E18C8[0];
-                    D_L01_00278DA0[i].h6 = D_L01_001DD098;
+                if (charge_orb_pulses[i].active == 0) {
+                    charge_orb_pulse_timer[0] = (charge_orb_pulse_interval * 5 + 2) / 6;
+                    charge_orb_pulses[i].active = 1;
+                    charge_orb_pulses[i].frames_left = charge_orb_pulse_frames[0];
+                    charge_orb_pulses[i].h6 = charge_orb_pulse_alpha;
                     break;
                 }
             }
         }
     }
     for (i = 0; i < 10; i++) {
-        if (D_L01_00278DA0[i].active != 0) {
-            if (func_L01_0040DFF0((u8 *)&D_L01_00278DA0[i].frames_left) != 0) {
-                D_L01_00278DA0[i].active = 0;
+        if (charge_orb_pulses[i].active != 0) {
+            if (func_L01_0040DFF0((u8 *)&charge_orb_pulses[i].frames_left) != 0) {
+                charge_orb_pulses[i].active = 0;
             }
         }
     }
@@ -89,55 +94,55 @@ typedef struct {
     unsigned long texture;
     unsigned long alpha;
     unsigned long prim;
-} Packet_0033F530;
+} ChargeOrbQuadPacket;
 typedef struct {
     u8 pad[8];
     s16 charge_frames;
-} P_0033F530;
+} ChargeOrbDrawVars;
 typedef struct {
     u8 pad[0x10];
     V_0033F530 pos;
     u8 state;
     u8 pad21[0x68 - 0x21];
-    P_0033F530 *p;
-} M_0033F530;
-extern s32 D_L01_001DD040;
+    ChargeOrbDrawVars *p;
+} ChargeOrbDrawMoby;
+extern s32 charge_orb_push_frames;
 __asm__(".extern D_L01_001DD040, 4");
-extern s32 D_L01_001DD098_0033F530;
+extern s32 charge_orb_pulse_alpha_0033F530;
 __asm__(".extern D_L01_001DD098_0033F530, 4");
-extern s32 D_L01_001DD09C;
+extern s32 charge_orb_pulse_color;
 __asm__(".extern D_L01_001DD09C, 4");
-extern f32 D_L01_001DD0A0;
+extern f32 charge_orb_quad_corners;
 __asm__(".extern D_L01_001DD0A0, 4");
-extern f32 D_L01_001DD0E0;
+extern f32 charge_orb_pulse_end_size;
 __asm__(".extern D_L01_001DD0E0, 4");
-extern f32 D_L01_001DD0E4;
+extern f32 charge_orb_pulse_start_size;
 __asm__(".extern D_L01_001DD0E4, 4");
-extern f32 D_L01_001DD0E8;
+extern f32 charge_orb_core_size;
 __asm__(".extern D_L01_001DD0E8, 4");
-extern s32 D_L01_001DD0EC;
+extern s32 charge_orb_core_alpha;
 __asm__(".extern D_L01_001DD0EC, 4");
-extern s32 D_L01_001DD0F0;
+extern s32 charge_orb_core_color;
 __asm__(".extern D_L01_001DD0F0, 4");
-extern f32 D_L01_001DD0F4;
+extern f32 charge_orb_core_camera_offset;
 __asm__(".extern D_L01_001DD0F4, 4");
-extern V_0033F530 D_L01_001E29C0[];
-extern V_0033F530 D_001A4EC0[];
-extern long func_00389598(s32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038D028(void *, void *, void *);
-extern void func_003D2DA0(void *, s32, s32);
-extern f32 func_L01_00443A18(f32, f32);
-extern void func_L01_0033F920(void *, f32);
-extern void func_L01_003405B8(void);
+extern V_0033F530 camera_position[];
+extern V_0033F530 hero_gravity_down[];
+extern long fx_tex0(s32);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_scale(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
+extern void vec4_transform(void *, void *, void *);
+extern void fx_quad_draw(void *, s32, s32);
+extern f32 rand_range_signed(f32, f32);
+extern void charge_orb_mesh_draw(void *, f32);
+extern void charge_orb_arcs_draw(void);
 
 /* Draw callback for the orb. Except while it is braking, draws the live pulse quads and a
    jittering core facing the camera, fading in at the start of the charge, and then the glowing
    mesh. The lightning arcs are always drawn. */
-void func_L01_0033F530(M_0033F530 *moby) {
-    Packet_0033F530 packet;
+void charge_orb_draw(ChargeOrbDrawMoby *moby) {
+    ChargeOrbQuadPacket packet;
     V_0033F530 to_camera;
     V_0033F530 side;
     V_0033F530 up;
@@ -157,15 +162,15 @@ void func_L01_0033F530(M_0033F530 *moby) {
     f32 fade;
     f32 age_fraction;
     f32 size;
-    P_0033F530 *vars = moby->p;
+    ChargeOrbDrawVars *vars = moby->p;
 
     if (moby->state != 2) {
-        if (vars->charge_frames >= ((D_L01_001DD040 - 30) * 5 + 2) / 6) {
-            fade = (f32)((D_L01_001DD040 * 5 + 2) / 6 - vars->charge_frames) / 25.0f;
+        if (vars->charge_frames >= ((charge_orb_push_frames - 30) * 5 + 2) / 6) {
+            fade = (f32)((charge_orb_push_frames * 5 + 2) / 6 - vars->charge_frames) / 25.0f;
         } else {
             fade = 1.0f;
         }
-        packet.texture = func_00389598(8);
+        packet.texture = fx_tex0(8);
         packet.prim = 0x8000000048UL;
         packet.alpha = 0xff9000000260UL;
         packet.zero = 0;
@@ -177,85 +182,85 @@ void func_L01_0033F530(M_0033F530 *moby) {
         packet.uv[5] = 0;
         packet.uv[6] = 1;
         packet.uv[7] = 1;
-        vec_sub_ba(&to_camera, D_L01_001E29C0, &moby->pos);
-        func_0038CF68(&to_camera, &to_camera, 1.0f);
+        vec_sub_ba(&to_camera, camera_position, &moby->pos);
+        vec_set_length(&to_camera, &to_camera, 1.0f);
         core_pos = moby->pos;
-        func_0038CE20(&up, D_001A4EC0, -1.0f);
-        func_0038CE90(&side, &to_camera, &up);
-        func_0038CF68(&side, &side, 1.0f);
-        func_0038CE90(&up, &side, &to_camera);
+        vec_scale(&up, hero_gravity_down, -1.0f);
+        vec3_cross(&side, &to_camera, &up);
+        vec_set_length(&side, &side, 1.0f);
+        vec3_cross(&up, &side, &to_camera);
         core_pos_ptr = &core_pos;
         i = 0;
         do {
             next = i + 1;
-            if (D_L01_00278DA0[i].active) {
-                age_fraction = (f32)D_L01_00278DA0[i].frames_left * D_L01_001E18CC[0];
+            if (charge_orb_pulses[i].active) {
+                age_fraction = (f32)charge_orb_pulses[i].frames_left * charge_orb_pulse_frames_inverse[0];
                 if (age_fraction > 1.0f) age_fraction = 1.0f;
-                color = (D_L01_001DD09C & 0xffffff) | ((s32)(fade * ((f32)D_L01_001DD098_0033F530 + (0.0f - (f32)D_L01_001DD098_0033F530) * age_fraction)) << 24);
-                size = D_L01_001DD0E0 + (D_L01_001DD0E4 - D_L01_001DD0E0) * age_fraction;
+                color = (charge_orb_pulse_color & 0xffffff) | ((s32)(fade * ((f32)charge_orb_pulse_alpha_0033F530 + (0.0f - (f32)charge_orb_pulse_alpha_0033F530) * age_fraction)) << 24);
+                size = charge_orb_pulse_end_size + (charge_orb_pulse_start_size - charge_orb_pulse_end_size) * age_fraction;
                 packet.colors[3] = color;
                 packet.colors[2] = color;
                 packet.colors[1] = color;
                 packet.colors[0] = color;
                 for (j = 0; j < 4; j++) {
-                    func_0038CE20(&corner, &((V_0033F530 *)&D_L01_001DD0A0)[j], size);
-                    func_0038D028(&packet.verts[j], &corner, &to_camera);
+                    vec_scale(&corner, &((V_0033F530 *)&charge_orb_quad_corners)[j], size);
+                    vec4_transform(&packet.verts[j], &corner, &to_camera);
                 }
-                func_003D2DA0(&packet, 0, 0);
+                fx_quad_draw(&packet, 0, 0);
             }
             i = next;
         } while (i < 10);
-        packet.texture = func_00389598(11);
-        color2 = (D_L01_001DD0F0 & 0xffffff) | D_L01_001DD0EC;
+        packet.texture = fx_tex0(11);
+        color2 = (charge_orb_core_color & 0xffffff) | charge_orb_core_alpha;
         packet.prim = 0x8000000044UL;
         packet.colors[3] = color2;
         packet.colors[2] = color2;
         packet.colors[1] = color2;
         packet.colors[0] = color2;
-        func_0038CF68(core_pos_ptr, &to_camera, D_L01_001DD0F4);
+        vec_set_length(core_pos_ptr, &to_camera, charge_orb_core_camera_offset);
         vec_add_ab(&core_pos, &core_pos, &moby->pos);
-        size = D_L01_001DD0E8 + func_L01_00443A18(0.0f, 0.1f);
+        size = charge_orb_core_size + rand_range_signed(0.0f, 0.1f);
         for (j2 = 0; j2 < 4; j2++) {
-            func_0038CE20(&corner, &((V_0033F530 *)&D_L01_001DD0A0)[j2], size);
-            func_0038D028(&packet.verts[j2], &corner, &to_camera);
+            vec_scale(&corner, &((V_0033F530 *)&charge_orb_quad_corners)[j2], size);
+            vec4_transform(&packet.verts[j2], &corner, &to_camera);
         }
-        func_003D2DA0(&packet, 0, 0);
-        func_L01_0033F920(moby, fade);
+        fx_quad_draw(&packet, 0, 0);
+        charge_orb_mesh_draw(moby, fade);
     }
-    func_L01_003405B8();
+    charge_orb_arcs_draw();
 }
 /* localdecomp:end func_L01_0033F530 */
 
 /* localdecomp:start func_L01_0033F920 */
 typedef unsigned int MeshQuad_0033F920 __attribute__((mode(TI)));
-typedef union { MeshQuad_0033F920 q; f32 v[4]; } MeshVector_0033F920;
-typedef struct { f32 x, y, z; } MeshPoint_0033F920;
+typedef union { MeshQuad_0033F920 q; f32 v[4]; } ChargeOrbMeshVector;
+typedef struct { f32 x, y, z; } ChargeOrbMeshPoint;
 extern s32 D_L01_001DD0F8;
 __asm__(".extern D_L01_001DD0F8, 4");
 extern s32 D_L01_001DD0FC[] __attribute__((section(".sdata")));
 extern s32 D_L01_001DD110;
 __asm__(".extern D_L01_001DD110, 4");
 extern s32 D_L01_001DD114[] __attribute__((section(".sdata")));
-extern s32 D_L01_001DD118;
+extern s32 charge_orb_mesh_texture;
 __asm__(".extern D_L01_001DD118, 4");
-extern f32 D_L01_001DD11C;
+extern f32 charge_orb_mesh_scroll;
 __asm__(".extern D_L01_001DD11C, 4");
-extern f32 D_L01_001DD120;
+extern f32 charge_orb_mesh_scroll_speed;
 __asm__(".extern D_L01_001DD120, 4");
-extern f32 D_L01_001DD124;
+extern f32 charge_orb_mesh_scale;
 __asm__(".extern D_L01_001DD124, 4");
-extern u32 D_L01_001DD128;
+extern u32 charge_orb_mesh_color;
 __asm__(".extern D_L01_001DD128, 4");
-extern s8 D_L01_001DD12F[] __attribute__((section(".sdata")));
-extern f32 D_L01_002B1570[][3];
-extern f32 D_L01_002B1C60[][3];
-extern f32 D_L01_002B1F30[][2];
-extern f32 D_L01_002B23D0[][2];
-extern u32 D_L01_002B25B0[];
-extern u32 D_L01_002B2800[];
-extern void func_003A9440(s32, unsigned long);
-extern void func_0038C750(void);
-extern void func_003D3A24(s32, void *, s32, void *, s32);
+extern s8 charge_orb_mesh_alpha[] __attribute__((section(".sdata")));
+extern f32 charge_orb_mesh_first_vertices[][3];
+extern f32 charge_orb_mesh_second_vertices[][3];
+extern f32 charge_orb_mesh_first_uvs[][2];
+extern f32 charge_orb_mesh_second_uvs[][2];
+extern u32 charge_orb_mesh_first_colors[];
+extern u32 charge_orb_mesh_second_colors[];
+extern void packet_set_gs_register(s32, unsigned long);
+extern void fx_strip_vu1_setup(void);
+extern void fx_strip(s32, void *, s32, void *, s32);
 
 #define MeshStorePoint_0033F920(point, value) \
     (point)->x = (value)->v[0]; \
@@ -265,154 +270,154 @@ extern void func_003D3A24(s32, void *, s32, void *, s32);
 /* Draws the four-sided glowing mesh that faces the camera, as eight flipped copies of two vertex
  * sets, fading with opacity: rac2's mesh_draw_four_signs_pal (rac2 src/pal/levels/shared/
  * L00_003B7FC0-cc-g8.c), with PAL's x1.2 scroll rate. */
-void func_L01_0033F920(void *object, f32 opacity)
+void charge_orb_mesh_draw(void *object, f32 opacity)
 {
-    MeshVector_0033F920 transform[4];
-    MeshPoint_0033F920 positions[148];
+    ChargeOrbMeshVector transform[4];
+    ChargeOrbMeshPoint positions[148];
     f32 uv[148][2];
-    MeshVector_0033F920 temp;
+    ChargeOrbMeshVector temp;
     s32 alpha;
     u8 *origin;
 
-    D_L01_001DD11C += D_L01_001DD120 * 1.2f;
-    if (D_L01_001DD11C >= 7.0f) D_L01_001DD11C -= 7.0f;
+    charge_orb_mesh_scroll += charge_orb_mesh_scroll_speed * 1.2f;
+    if (charge_orb_mesh_scroll >= 7.0f) charge_orb_mesh_scroll -= 7.0f;
     origin = (u8 *)object + 0x10;
-    func_003A9440(6, func_00389598(D_L01_001DD118));
-    func_003A9440(0x42, 0x8000000048UL);
-    func_003A9440(8, 0);
-    func_003A9440(0x14, 0xFF9000000260UL);
-    func_0038C750();
-    vec_sub_ba(&transform[0], D_L01_001E29C0, origin);
-    func_0038CF68(&transform[0], &transform[0], 1.0f);
-    func_0038CE90(&transform[1], &transform[0], D_001A4EC0);
-    func_0038CF68(&transform[1], &transform[1], -1.0f);
-    func_0038CE90(&transform[2], &transform[1], &transform[0]);
+    packet_set_gs_register(6, fx_tex0(charge_orb_mesh_texture));
+    packet_set_gs_register(0x42, 0x8000000048UL);
+    packet_set_gs_register(8, 0);
+    packet_set_gs_register(0x14, 0xFF9000000260UL);
+    fx_strip_vu1_setup();
+    vec_sub_ba(&transform[0], camera_position, origin);
+    vec_set_length(&transform[0], &transform[0], 1.0f);
+    vec3_cross(&transform[1], &transform[0], hero_gravity_down);
+    vec_set_length(&transform[1], &transform[1], -1.0f);
+    vec3_cross(&transform[2], &transform[1], &transform[0]);
     transform[3].q = *(MeshQuad_0033F920 *)origin;
     {
     s32 i;
     for (i = 0; i < 148; ++i) {
         temp.v[0] = 0.0f;
-        temp.v[1] = D_L01_002B1570[i][1] * D_L01_001DD124;
-        temp.v[2] = D_L01_002B1570[i][0] * D_L01_001DD124;
+        temp.v[1] = charge_orb_mesh_first_vertices[i][1] * charge_orb_mesh_scale;
+        temp.v[2] = charge_orb_mesh_first_vertices[i][0] * charge_orb_mesh_scale;
         temp.v[3] = 1.0f;
-        func_0038D028(&temp, &temp, transform);
+        vec4_transform(&temp, &temp, transform);
         MeshStorePoint_0033F920(&positions[i], &temp);
-        uv[i][0] = D_L01_002B1F30[i][1] + D_L01_001DD11C;
-        uv[i][1] = D_L01_002B1F30[i][0];
-        if (D_L01_002B25B0[i] & 0xFF000000) {
-            alpha = (s32)((f32)D_L01_001DD12F[0] * opacity);
+        uv[i][0] = charge_orb_mesh_first_uvs[i][1] + charge_orb_mesh_scroll;
+        uv[i][1] = charge_orb_mesh_first_uvs[i][0];
+        if (charge_orb_mesh_first_colors[i] & 0xFF000000) {
+            alpha = (s32)((f32)charge_orb_mesh_alpha[0] * opacity);
             if (alpha < 1) alpha = 1;
-            D_L01_002B25B0[i] = (alpha << 24) | D_L01_001DD128;
+            charge_orb_mesh_first_colors[i] = (alpha << 24) | charge_orb_mesh_color;
         } else {
-            D_L01_002B25B0[i] = D_L01_001DD128;
+            charge_orb_mesh_first_colors[i] = charge_orb_mesh_color;
         }
     }
-    func_003D3A24(D_L01_001DD0F8, positions, D_L01_001DD110, uv, 1);
+    fx_strip(D_L01_001DD0F8, positions, D_L01_001DD110, uv, 1);
     }
     {
     s32 i;
     for (i = 0; i < 60; ++i) {
         temp.v[0] = 0.0f;
-        temp.v[1] = D_L01_002B1C60[i][1] * D_L01_001DD124;
-        temp.v[2] = D_L01_002B1C60[i][0] * D_L01_001DD124;
+        temp.v[1] = charge_orb_mesh_second_vertices[i][1] * charge_orb_mesh_scale;
+        temp.v[2] = charge_orb_mesh_second_vertices[i][0] * charge_orb_mesh_scale;
         temp.v[3] = 1.0f;
-        func_0038D028(&temp, &temp, transform);
+        vec4_transform(&temp, &temp, transform);
         MeshStorePoint_0033F920(&positions[i], &temp);
-        uv[i][0] = D_L01_002B23D0[i][1] + D_L01_001DD11C;
-        uv[i][1] = D_L01_002B23D0[i][0];
-        if (D_L01_002B2800[i] & 0xFF000000) {
-            alpha = (s32)((f32)D_L01_001DD12F[0] * opacity);
+        uv[i][0] = charge_orb_mesh_second_uvs[i][1] + charge_orb_mesh_scroll;
+        uv[i][1] = charge_orb_mesh_second_uvs[i][0];
+        if (charge_orb_mesh_second_colors[i] & 0xFF000000) {
+            alpha = (s32)((f32)charge_orb_mesh_alpha[0] * opacity);
             if (alpha < 1) alpha = 1;
-            D_L01_002B2800[i] = (alpha << 24) | D_L01_001DD128;
+            charge_orb_mesh_second_colors[i] = (alpha << 24) | charge_orb_mesh_color;
         } else {
-            D_L01_002B2800[i] = D_L01_001DD128;
+            charge_orb_mesh_second_colors[i] = charge_orb_mesh_color;
         }
     }
-    func_003D3A24(D_L01_001DD0FC[0], positions, D_L01_001DD114[0], uv, 1);
+    fx_strip(D_L01_001DD0FC[0], positions, D_L01_001DD114[0], uv, 1);
     }
     {
     s32 i;
     for (i = 0; i < 148; ++i) {
         temp.v[0] = 0.0f;
-        temp.v[1] = -D_L01_002B1570[i][1] * D_L01_001DD124;
-        temp.v[2] = D_L01_002B1570[i][0] * D_L01_001DD124;
+        temp.v[1] = -charge_orb_mesh_first_vertices[i][1] * charge_orb_mesh_scale;
+        temp.v[2] = charge_orb_mesh_first_vertices[i][0] * charge_orb_mesh_scale;
         temp.v[3] = 1.0f;
-        func_0038D028(&temp, &temp, transform);
+        vec4_transform(&temp, &temp, transform);
         MeshStorePoint_0033F920(&positions[i], &temp);
-        uv[i][0] = D_L01_002B1F30[i][1] + D_L01_001DD11C;
-        uv[i][1] = D_L01_002B1F30[i][0];
+        uv[i][0] = charge_orb_mesh_first_uvs[i][1] + charge_orb_mesh_scroll;
+        uv[i][1] = charge_orb_mesh_first_uvs[i][0];
     }
-    func_003D3A24(D_L01_001DD0F8, positions, D_L01_001DD110, uv, 1);
+    fx_strip(D_L01_001DD0F8, positions, D_L01_001DD110, uv, 1);
     }
     {
     s32 i;
     for (i = 0; i < 60; ++i) {
         temp.v[0] = 0.0f;
-        temp.v[1] = -D_L01_002B1C60[i][1] * D_L01_001DD124;
-        temp.v[2] = D_L01_002B1C60[i][0] * D_L01_001DD124;
+        temp.v[1] = -charge_orb_mesh_second_vertices[i][1] * charge_orb_mesh_scale;
+        temp.v[2] = charge_orb_mesh_second_vertices[i][0] * charge_orb_mesh_scale;
         temp.v[3] = 1.0f;
-        func_0038D028(&temp, &temp, transform);
+        vec4_transform(&temp, &temp, transform);
         MeshStorePoint_0033F920(&positions[i], &temp);
-        uv[i][0] = D_L01_002B23D0[i][1] + D_L01_001DD11C;
-        uv[i][1] = D_L01_002B23D0[i][0];
+        uv[i][0] = charge_orb_mesh_second_uvs[i][1] + charge_orb_mesh_scroll;
+        uv[i][1] = charge_orb_mesh_second_uvs[i][0];
     }
-    func_003D3A24(D_L01_001DD0FC[0], positions, D_L01_001DD114[0], uv, 1);
+    fx_strip(D_L01_001DD0FC[0], positions, D_L01_001DD114[0], uv, 1);
     }
     {
     s32 i;
     for (i = 0; i < 148; ++i) {
         temp.v[0] = 0.0f;
-        temp.v[1] = D_L01_002B1570[i][1] * D_L01_001DD124;
-        temp.v[2] = -D_L01_002B1570[i][0] * D_L01_001DD124;
+        temp.v[1] = charge_orb_mesh_first_vertices[i][1] * charge_orb_mesh_scale;
+        temp.v[2] = -charge_orb_mesh_first_vertices[i][0] * charge_orb_mesh_scale;
         temp.v[3] = 1.0f;
-        func_0038D028(&temp, &temp, transform);
+        vec4_transform(&temp, &temp, transform);
         MeshStorePoint_0033F920(&positions[i], &temp);
-        uv[i][0] = D_L01_002B1F30[i][1] + D_L01_001DD11C;
-        uv[i][1] = D_L01_002B1F30[i][0];
+        uv[i][0] = charge_orb_mesh_first_uvs[i][1] + charge_orb_mesh_scroll;
+        uv[i][1] = charge_orb_mesh_first_uvs[i][0];
     }
-    func_003D3A24(D_L01_001DD0F8, positions, D_L01_001DD110, uv, 1);
+    fx_strip(D_L01_001DD0F8, positions, D_L01_001DD110, uv, 1);
     }
     {
     s32 i;
     for (i = 0; i < 60; ++i) {
         temp.v[0] = 0.0f;
-        temp.v[1] = D_L01_002B1C60[i][1] * D_L01_001DD124;
-        temp.v[2] = -D_L01_002B1C60[i][0] * D_L01_001DD124;
+        temp.v[1] = charge_orb_mesh_second_vertices[i][1] * charge_orb_mesh_scale;
+        temp.v[2] = -charge_orb_mesh_second_vertices[i][0] * charge_orb_mesh_scale;
         temp.v[3] = 1.0f;
-        func_0038D028(&temp, &temp, transform);
+        vec4_transform(&temp, &temp, transform);
         MeshStorePoint_0033F920(&positions[i], &temp);
-        uv[i][0] = D_L01_002B23D0[i][1] + D_L01_001DD11C;
-        uv[i][1] = D_L01_002B23D0[i][0];
+        uv[i][0] = charge_orb_mesh_second_uvs[i][1] + charge_orb_mesh_scroll;
+        uv[i][1] = charge_orb_mesh_second_uvs[i][0];
     }
-    func_003D3A24(D_L01_001DD0FC[0], positions, D_L01_001DD114[0], uv, 1);
+    fx_strip(D_L01_001DD0FC[0], positions, D_L01_001DD114[0], uv, 1);
     }
     {
     s32 i;
     for (i = 0; i < 148; ++i) {
         temp.v[0] = 0.0f;
-        temp.v[1] = -D_L01_002B1570[i][1] * D_L01_001DD124;
-        temp.v[2] = -D_L01_002B1570[i][0] * D_L01_001DD124;
+        temp.v[1] = -charge_orb_mesh_first_vertices[i][1] * charge_orb_mesh_scale;
+        temp.v[2] = -charge_orb_mesh_first_vertices[i][0] * charge_orb_mesh_scale;
         temp.v[3] = 1.0f;
-        func_0038D028(&temp, &temp, transform);
+        vec4_transform(&temp, &temp, transform);
         MeshStorePoint_0033F920(&positions[i], &temp);
-        uv[i][0] = D_L01_002B1F30[i][1] + D_L01_001DD11C;
-        uv[i][1] = D_L01_002B1F30[i][0];
+        uv[i][0] = charge_orb_mesh_first_uvs[i][1] + charge_orb_mesh_scroll;
+        uv[i][1] = charge_orb_mesh_first_uvs[i][0];
     }
-    func_003D3A24(D_L01_001DD0F8, positions, D_L01_001DD110, uv, 1);
+    fx_strip(D_L01_001DD0F8, positions, D_L01_001DD110, uv, 1);
     }
     {
     s32 i;
     for (i = 0; i < 60; ++i) {
         temp.v[0] = 0.0f;
-        temp.v[1] = -D_L01_002B1C60[i][1] * D_L01_001DD124;
-        temp.v[2] = -D_L01_002B1C60[i][0] * D_L01_001DD124;
+        temp.v[1] = -charge_orb_mesh_second_vertices[i][1] * charge_orb_mesh_scale;
+        temp.v[2] = -charge_orb_mesh_second_vertices[i][0] * charge_orb_mesh_scale;
         temp.v[3] = 1.0f;
-        func_0038D028(&temp, &temp, transform);
+        vec4_transform(&temp, &temp, transform);
         MeshStorePoint_0033F920(&positions[i], &temp);
-        uv[i][0] = D_L01_002B23D0[i][1] + D_L01_001DD11C;
-        uv[i][1] = D_L01_002B23D0[i][0];
+        uv[i][0] = charge_orb_mesh_second_uvs[i][1] + charge_orb_mesh_scroll;
+        uv[i][1] = charge_orb_mesh_second_uvs[i][0];
     }
-    func_003D3A24(D_L01_001DD0FC[0], positions, D_L01_001DD114[0], uv, 1);
+    fx_strip(D_L01_001DD0FC[0], positions, D_L01_001DD114[0], uv, 1);
     }
 }
 /* localdecomp:end func_L01_0033F920 */

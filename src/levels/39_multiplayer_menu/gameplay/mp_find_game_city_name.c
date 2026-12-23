@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/gameplay/mp_find_game_city_name.h"
 
 /* localdecomp:start func_L39_006A29D0 */
 typedef struct FindGameCity { u8 pad[0x18]; s32 id; u8 name[1]; } FindGameCity;
@@ -6,19 +10,19 @@ typedef struct FindGameSList { s32 pad0; s32 count; FindGameCity **items; } Find
 typedef struct FindGameSObj { u8 pad[0xD]; u8 has_list; u8 pad2[6]; FindGameSList list; } FindGameSObj;
 typedef struct FindGameLocationsData { u8 pad[0x78]; FindGameSObj *locations; } FindGameLocationsData;
 __asm__(".extern D_L39_0024D760, 16");
-extern FindGameLocationsData *D_L39_0024D760;
-extern u8 D_L39_00248628[];
-extern void *func_00381FF0(s32);
+extern FindGameLocationsData *mp_lobby_context;
+extern u8 mp_find_game_unknown_city_text[];
+extern void *text_get(s32);
 
 /* mp_find_game_city_name: (unused, cityId) Return the city label, the Any text for zero or an
  * empty string for an unknown id. */
-void *func_L39_006A29D0(s32 unused, s32 cityId) {
-    FindGameSList *list = D_L39_0024D760->locations->has_list ? &D_L39_0024D760->locations->list : 0;
+void *mp_find_game_city_name(s32 unused, s32 cityId) {
+    FindGameSList *list = mp_lobby_context->locations->has_list ? &mp_lobby_context->locations->list : 0;
     s32 i;
     s32 count;
 
     if (cityId == 0) {
-        return func_00381FF0(0xFBF);
+        return text_get(0xFBF);
     }
     if (list) {
         count = list->count;
@@ -28,7 +32,7 @@ void *func_L39_006A29D0(s32 unused, s32 cityId) {
             }
         }
     }
-    return D_L39_00248628;
+    return mp_find_game_unknown_city_text;
 }
 /* localdecomp:end func_L39_006A29D0 */
 
@@ -86,33 +90,33 @@ typedef struct FindGameScreen {
 typedef struct FindGameSCtx { u8 data[0x1E0]; } FindGameSCtx;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern u8 D_L39_00374590[][0x45];
-extern u8 D_L39_00248638[];
-extern u8 D_L39_003781F0[];
+extern u8 mp_find_game_row_buffers[][0x45];
+extern u8 mp_find_game_row_name_format[];
+extern u8 mp_find_game_display_names[];
 extern u8 D_001DCF1E_sda;
 extern u8 D_001DCF1F_sda;
 extern u8 D_001DCF20_sda;
-extern s32 D_001DCF24_sda;
-extern void func_L39_006CC8F0(void *, s32, s32, s32);
-extern void func_L39_006CC918(void *, s32);
-extern s32 func_L39_006CC930(void *);
-extern s32 func_L39_006D5AB8(u8 *);
-extern s32 func_L39_006CCA88(void *, FindGameGameEntry *, s32);
-extern void *func_L39_006CC120(void *);
-extern void func_L39_006CC648(FindGameSCtx *, FindGameGameEntry *);
-extern s32 func_L39_006CC350(FindGameSCtx *, s32);
-extern void func_L39_006CC158(FindGameSCtx *, s32);
-extern void func_L39_005958F8(u8 *, u8 *, s32);
-extern s32 func_00120048(u8 *, u8 *, ...);
-extern s32 func_00120884(u8 *);
+extern s32 mp_find_game_row_count;
+extern void mp_game_settings_set_filter(void *, s32, s32, s32);
+extern void mp_game_settings_clear_filter(void *, s32);
+extern s32 mp_game_settings_apply_filters(void *);
+extern s32 mp_game_list_refresh(u8 *);
+extern s32 mp_game_settings_matches(void *, FindGameGameEntry *, s32);
+extern void *mp_game_settings_create(void *);
+extern void mp_game_settings_unpack_listing(FindGameSCtx *, FindGameGameEntry *);
+extern s32 mp_game_settings_get(FindGameSCtx *, s32);
+extern void mp_game_settings_dispose(FindGameSCtx *, s32);
+extern void text_from_utf8_n(u8 *, u8 *, s32);
+extern s32 mp_sprintf(u8 *, u8 *, ...);
+extern s32 mp_strlen(u8 *);
 
 /* mp_find_game_refresh: (screen) Poll for a new list, filter up to 224 games and restore
  * selection by world id after converting the names. */
-void func_L39_006A2A58(FindGameScreen *screen) {
+void mp_find_game_refresh(FindGameScreen *screen) {
     u8 *rows[0xE0];
     FindGameSCtx settings;
     FindGameSGroup *group = 0;
-    FindGamePendingData *gameList = ((FindGameGameListData *)D_L39_0024D760)->gameList;
+    FindGamePendingData *gameList = ((FindGameGameListData *)mp_lobby_context)->gameList;
     FindGameGameEntry *record;
     s32 i;
     s32 remaining;
@@ -131,14 +135,14 @@ void func_L39_006A2A58(FindGameScreen *screen) {
     /* The two passes swap the clan ids in filter fields 13 and 14. */
     if (screen->firstPass == 1) {
         if (!gameList->pending) {
-            func_L39_006CC8F0(screen->filters, 0xD, 2, screen->location);
+            mp_game_settings_set_filter(screen->filters, 0xD, 2, screen->location);
             if (screen->cityId == 0) {
-                func_L39_006CC918(screen->filters, 0xE);
+                mp_game_settings_clear_filter(screen->filters, 0xE);
             } else {
-                func_L39_006CC8F0(screen->filters, 0xE, 2, screen->cityId);
+                mp_game_settings_set_filter(screen->filters, 0xE, 2, screen->cityId);
             }
-            func_L39_006CC930(screen->filters);
-            func_L39_006D5AB8((u8 *)gameList);
+            mp_game_settings_apply_filters(screen->filters);
+            mp_game_list_refresh((u8 *)gameList);
             screen->revision = gameList->revision;
             D_001DCF1E_sda = 1;
             D_001DCF1F_sda = 0;
@@ -148,13 +152,13 @@ void func_L39_006A2A58(FindGameScreen *screen) {
     } else if (screen->secondPass == 1) {
         if (!gameList->pending) {
             if (screen->cityId == 0) {
-                func_L39_006CC918(screen->filters, 0xD);
+                mp_game_settings_clear_filter(screen->filters, 0xD);
             } else {
-                func_L39_006CC8F0(screen->filters, 0xD, 2, screen->cityId);
+                mp_game_settings_set_filter(screen->filters, 0xD, 2, screen->cityId);
             }
-            func_L39_006CC8F0(screen->filters, 0xE, 2, screen->location);
-            func_L39_006CC930(screen->filters);
-            func_L39_006D5AB8((u8 *)gameList);
+            mp_game_settings_set_filter(screen->filters, 0xE, 2, screen->location);
+            mp_game_settings_apply_filters(screen->filters);
+            mp_game_list_refresh((u8 *)gameList);
             screen->revision = gameList->revision;
             D_001DCF1F_sda = 1;
             D_001DCF1E_sda = 0;
@@ -162,7 +166,7 @@ void func_L39_006A2A58(FindGameScreen *screen) {
             D_001DCF20_sda = 0;
         }
     } else if (screen->refresh == 1 && !gameList->pending) {
-        func_L39_006D5AB8((u8 *)gameList);
+        mp_game_list_refresh((u8 *)gameList);
         screen->revision = gameList->revision;
         D_001DCF1E_sda = 1;
         D_001DCF1F_sda = 1;
@@ -178,17 +182,17 @@ void func_L39_006A2A58(FindGameScreen *screen) {
         screen->secondPass = 1;
     }
     if (D_001DCF1E_sda == 1) {
-        D_001DCF24_sda = 0;
+        mp_find_game_row_count = 0;
     }
     screen->revision = gameList->revision;
-    remaining = 0xE0 - D_001DCF24_sda;
+    remaining = 0xE0 - mp_find_game_row_count;
     total = group->count;
     screen->count = total;
     if (remaining < total) {
         screen->count = remaining;
     }
     for (j = 0xDF; j >= 0; j--) {
-        rows[j] = D_L39_00374590[j];
+        rows[j] = mp_find_game_row_buffers[j];
     }
     selectedWorld = -1;
     selectedRow = screen->gameList->methods->getSelection(screen->gameList);
@@ -198,38 +202,38 @@ void func_L39_006A2A58(FindGameScreen *screen) {
     found = 0;
     for (i = 0; i < screen->count; i++) {
         record = group->items[i];
-        if (func_L39_006CCA88(screen->filters, record, screen->skill)) {
-            func_L39_006CC120(&settings);
-            func_L39_006CC648(&settings, record);
-            screen->worldIds[D_001DCF24_sda] = record->worldId;
-            screen->gameFields[D_001DCF24_sda] = record->gameField;
-            screen->levels[D_001DCF24_sda] = func_L39_006CC350(&settings, 2);
+        if (mp_game_settings_matches(screen->filters, record, screen->skill)) {
+            mp_game_settings_create(&settings);
+            mp_game_settings_unpack_listing(&settings, record);
+            screen->worldIds[mp_find_game_row_count] = record->worldId;
+            screen->gameFields[mp_find_game_row_count] = record->gameField;
+            screen->levels[mp_find_game_row_count] = mp_game_settings_get(&settings, 2);
             record->nameEnd = 0;
-            func_00120048(D_L39_00374590[D_001DCF24_sda], D_L39_00248638, record->name);
-            D_L39_00374590[D_001DCF24_sda][0x44] = 0;
-            name = D_L39_00374590[D_001DCF24_sda];
-            len = func_00120884(name) - 1;
+            mp_sprintf(mp_find_game_row_buffers[mp_find_game_row_count], mp_find_game_row_name_format, record->name);
+            mp_find_game_row_buffers[mp_find_game_row_count][0x44] = 0;
+            name = mp_find_game_row_buffers[mp_find_game_row_count];
+            len = mp_strlen(name) - 1;
             while (len > 0 && name[len] == ' ') {
                 len--;
             }
             name[len + 1] = 0;
             if (selectedWorld == record->worldId) {
-                found = D_001DCF24_sda;
+                found = mp_find_game_row_count;
             }
-            D_001DCF24_sda++;
-            func_L39_006CC158(&settings, 2);
+            mp_find_game_row_count++;
+            mp_game_settings_dispose(&settings, 2);
         }
     }
     if (D_001DCF1F_sda == 1) {
-        screen->count = D_001DCF24_sda;
-        for (j = D_001DCF24_sda; j < 0xE0; j++) {
+        screen->count = mp_find_game_row_count;
+        for (j = mp_find_game_row_count; j < 0xE0; j++) {
             screen->worldIds[j] = -1;
             screen->gameFields[j] = 0;
             screen->levels[j] = -1;
         }
         for (row = 0; row < screen->count; row++) {
-            func_L39_005958F8(D_L39_003781F0 + row * 0x50, rows[row], func_00120884(rows[row]));
-            rows[row] = D_L39_003781F0 + row * 0x50;
+            text_from_utf8_n(mp_find_game_display_names + row * 0x50, rows[row], mp_strlen(rows[row]));
+            rows[row] = mp_find_game_display_names + row * 0x50;
         }
         screen->gameList->methods->setChoices(screen->gameList, screen->count, rows);
         screen->gameList->methods->setSelection(screen->gameList, found);

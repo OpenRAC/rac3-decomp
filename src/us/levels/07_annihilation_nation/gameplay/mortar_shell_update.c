@@ -1,3 +1,5 @@
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L07_003D3938 (src/levels/07_annihilation_nation/L07_003D3938.c). */
 #include "common.h"
 
@@ -24,7 +26,7 @@ typedef struct {
     u8 pBC[4];
     u8 mtx[0x30];
     f32 rot[4];
-} M_003D3938;
+} MortarShellMoby;
 typedef struct {
     V4_003D3938 v;
     u8 *owner;
@@ -36,46 +38,46 @@ typedef struct {
     s32 w20;
     f32 f24;
     u8 p28[8];
-} S_003D3938;
+} MortarShellDamage;
 
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00449008(void *, void *, void *, s32, f32);
+extern void dir_turn_towards(void *, void *, void *, s32, f32);
 extern f32 func_00389380(f32, f32);
 extern s32 func_00388398(void *);
-extern void func_L01_004A6DF8(void *, s32);
-extern s32 func_L07_003D27D8(void *, void *);
+extern void moby_sounds_stop(void *, s32);
+extern s32 mortar_shell_pick_landing(void *, void *);
 extern void func_003BD360(void *);
 extern s32 func_0039FE80(s32, s32, void *);
 extern s32 func_0039FBD8(u8 *, s32, s32, s32, s32);
-extern void func_L01_00402498(void (*)(void *), void *);
-extern void func_L07_003D2D78(void *);
-extern s32 func_L01_00452EC8(void *);
-extern void func_L01_004C76B8(void);
+extern void draw_callback2_add(void (*)(void *), void *);
+extern void mortar_shell_draw_marker(void *);
+extern s32 moby_state_entered(void *);
+extern void moby_list_coll_on(void);
 extern s32 func_003CE740(void *, void *, s32, s32, s32);
-extern void func_L01_004C76F0(void);
-extern s32 func_L01_003F9498(void *, s32, f32, void *);
+extern void moby_list_coll_off(void);
+extern s32 coll_sphere_push(void *, s32, f32, void *);
 extern s32 func_003CF790(void *, s32, f32, void *, void *);
-extern void func_L01_00452F40(void *, s32);
+extern void moby_set_triggered(void *, s32);
 extern s32 func_L01_0032FE90(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern f32 func_00388770(void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_003887A0(void *);
 extern void func_00388BD0(void *, void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L06_00358D70(void *, void *);
+extern void moby_set_state(void *, s32, s32);
+extern void megabot_mortar_exhaust(void *, void *);
 extern s32 func_0037E1D8(s32);
 extern s16 D_L07_001DE800;
 extern s16 D_L07_001DE802;
-extern u8 D_L07_001D9B20[];
-extern u8 *D_L07_001E8C18[];
-extern s32 D_L07_001ECC80[];
-extern u8 D_001A4BE0[];
+extern u8 world_up_vector_l07_us[];
+extern u8 *annihilation_line_hit_moby_us[];
+extern s32 sphere_hit_mobys_l07_us[];
+extern u8 hero_us[];
 
-void func_L07_003D1DE0(M_003D3938 *m) {
+void mortar_shell_update_us(MortarShellMoby *m) {
     u8 *pv = m->vars;
     V4_003D3938 tmp;
-    S_003D3938 s;
+    MortarShellDamage s;
     V4_003D3938 dir;
     f32 k;
     f32 drop;
@@ -87,7 +89,7 @@ void func_L07_003D1DE0(M_003D3938 *m) {
 
     switch (m->state) {
     case 1:
-        if (func_L01_00452EC8(m) && (pv[0xC] & 4)) {
+        if (moby_state_entered(m) && (pv[0xC] & 4)) {
             *(s32 *)pv = (*(s32 *)pv >> 2) + func_0037E1D8(*(s32 *)pv - (*(s32 *)pv >> 2));
         }
         k = (f32)*(s32 *)pv / 100.0f;
@@ -95,7 +97,7 @@ void func_L07_003D1DE0(M_003D3938 *m) {
         *(s16 *)(pv + 0x38) = (f32)D_L07_001DE800 * k;
         *(s16 *)(pv + 0x3A) = (f32)D_L07_001DE802 * k;
         func_00388830(&dir, pv + 0x10, 1.0f);
-        func_L01_00449008(&dir, &dir, D_L07_001D9B20, 1, 0.00800000038f);
+        dir_turn_towards(&dir, &dir, world_up_vector_l07_us, 1, 0.00800000038f);
         func_00388830(pv + 0x10, &dir, func_00388770(pv + 0x10));
         m->rot[2] = func_00388A28(*(f32 *)(pv + 0x10), *(f32 *)(pv + 0x14));
         m->rot[1] = -func_00388A28(func_003887A0(pv + 0x10), *(f32 *)(pv + 0x18));
@@ -103,16 +105,16 @@ void func_L07_003D1DE0(M_003D3938 *m) {
         m->rot[0] = func_00389380(m->rot[0], 0.093084231f);
         func_00388BD0(m->mtx, m->rot);
         m->pos = tmp;
-        func_L06_00358D70(m, pv);
+        megabot_mortar_exhaust(m, pv);
         if (func_00388398(pv)) {
             if (pv[0xC] & 4) {
-                func_L01_00441FB8(m, 6, -1);
+                moby_set_state(m, 6, -1);
                 return;
             }
-            func_L01_00441FB8(m, 2, -1);
+            moby_set_state(m, 2, -1);
             m->flags = (m->flags | 0x41) & ~0x1000;
             m->w98 = 0;
-            func_L01_004A6DF8(m, 1);
+            moby_sounds_stop(m, 1);
             if (pv[0xC] & 2) {
                 *(s32 *)pv = 240;
             } else {
@@ -122,8 +124,8 @@ void func_L07_003D1DE0(M_003D3938 *m) {
         break;
     case 2:
         if (func_00388398(pv)) {
-            func_L01_00441FB8(m, 3, -1);
-            if (func_L07_003D27D8(m, pv) == 0) {
+            moby_set_state(m, 3, -1);
+            if (mortar_shell_pick_landing(m, pv) == 0) {
                 func_003BD360(m);
                 return;
             }
@@ -132,18 +134,18 @@ void func_L07_003D1DE0(M_003D3938 *m) {
         }
         break;
     case 3:
-        func_L01_00402498(func_L07_003D2D78, m);
+        draw_callback2_add(mortar_shell_draw_marker, m);
         if (func_00388398(pv)) {
-            func_L01_00441FB8(m, 4, -1);
+            moby_set_state(m, 4, -1);
             *(s32 *)pv = 5;
         }
         break;
     case 4:
-        func_L01_00402498(func_L07_003D2D78, m);
+        draw_callback2_add(mortar_shell_draw_marker, m);
         if (func_00388398(pv)) {
             u8 *c;
             u8 *vel = pv + 0x10;
-            func_L01_00441FB8(m, 5, -1);
+            moby_set_state(m, 5, -1);
             m->flags &= ~0x41;
             c = m->cls;
             m->flags |= *(u16 *)(c + 0x44) & 0x1000;
@@ -159,7 +161,7 @@ void func_L07_003D1DE0(M_003D3938 *m) {
         }
         break;
     case 5:
-        func_L01_00402498(func_L07_003D2D78, m);
+        draw_callback2_add(mortar_shell_draw_marker, m);
         k = *(f32 *)((u8 *)m + 0x2C) / *(f32 *)(m->cls + 0x24) + 0.037499998f;
         if (1.25f < k) {
             k = 1.25f;
@@ -185,23 +187,23 @@ void func_L07_003D1DE0(M_003D3938 *m) {
         s.v.w = 5627.925f;
         s.w20 |= 1;
         o = m->owner;
-        func_L01_004C76B8();
+        moby_list_coll_on();
         hit = func_003CE740(&m->pos, &tmp, 0, (s32)o, (s32)&s);
         if (hit) {
-            e = D_L07_001E8C18[0];
+            e = annihilation_line_hit_moby_us[0];
             if (e != 0 && *(s16 *)(e + 0xAA) == 0x186D && e[0x20] != 2 && e[0x20] != 5) {
                 e[0x20] = 4;
             }
         }
-        func_L01_004C76F0();
-        if (hit || func_L01_003F9498(&m->pos, 1, 0.2f, m->owner) ||
+        moby_list_coll_off();
+        if (hit || coll_sphere_push(&m->pos, 1, 0.2f, m->owner) ||
             func_00388398(pv)) {
             n = func_003CF790(&m->pos, 0, 1.5f, m->owner, &s);
             for (i = 0; i < n; i++) {
-                s32 *l = D_L07_001ECC80;
-                u8 *h = D_001A4BE0;
+                s32 *l = sphere_hit_mobys_l07_us;
+                u8 *h = hero_us;
                 if (l[i] == *(s32 *)(h + 0x25C0)) {
-                    func_L01_00452F40(m->owner, 1);
+                    moby_set_triggered(m->owner, 1);
                 }
             }
             func_0039FE80(0, 0, m);
@@ -210,25 +212,25 @@ void func_L07_003D1DE0(M_003D3938 *m) {
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             m->flags = (m->flags | 0x41) & ~0x1000;
             m->w98 = 0;
-            func_L01_004A6DF8(m, 1);
-            func_L01_00441FB8(m, 7, -1);
+            moby_sounds_stop(m, 1);
+            moby_set_state(m, 7, -1);
             return;
         }
         m->pos = tmp;
-        func_L06_00358D70(m, pv);
+        megabot_mortar_exhaust(m, pv);
         break;
     case 6:
         func_0039FE80(0, 0, m);
         m->flags = (m->flags | 0x41) & ~0x1000;
         m->w98 = 0;
-        func_L01_004A6DF8(m, 1);
+        moby_sounds_stop(m, 1);
         func_L01_0032FE90(&m->pos, 0, 0, 6, 6, 3, 0, 0, 0.75f, 0.0f, 0.0f, 2.0f,
                           0, 0, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                           0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-        func_L01_00441FB8(m, 7, -1);
+        moby_set_state(m, 7, -1);
         return;
     case 7:
-        if (func_L01_00452EC8(m)) {
+        if (moby_state_entered(m)) {
             *(s32 *)pv = 60;
         }
         if (func_00388398(pv)) {

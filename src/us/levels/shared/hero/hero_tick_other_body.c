@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004E13A0 (src/levels/shared/L01_004DF428.c). */
 #include "common.h"
 typedef struct {
@@ -7,16 +9,16 @@ typedef struct {
     s32 f1278;
     u8 pad127C[4932];
     s32 f25C0;
-} G_4DD4B0;
+} HeroBlock;
 #include "vu0.h"
-extern G_4DD4B0 D_001A4BE0;
+extern HeroBlock hero_us;
 #include "vu0.h"
 #include "vu0.h"
-extern f32 D_L01_001DBD7C __attribute__((section(".sdata")));
-extern G_4DD4B0 D_001A4BE0;
+extern f32 big_clank_scale_us __attribute__((section(".sdata")));
+extern HeroBlock hero_us;
 #include "vu0.h"
-extern G_4DD4B0 D_001A4BE0;
-extern G_4DD4B0 D_001A4BE0;
+extern HeroBlock hero_us;
+extern HeroBlock hero_us;
 
 /* localdecomp:start func_L01_004DD690 */
 typedef struct {
@@ -27,83 +29,83 @@ typedef struct {
     u8 p25FC[0x286C-0x25FC]; u8 *effect;
     u8 p2870[0x2888-0x2870]; s16 a, b, c;
     u8 p288E[0x28A8-0x288E]; s16 timer, type;
-} Hero_004E13A0;
-extern G_4DD4B0 D_001A4BE0;
-extern f32 D_L01_001DBD7C __attribute__((section(".sdata")));
+} HeroAltBodyState;
+extern HeroBlock hero_us;
+extern f32 big_clank_scale_us __attribute__((section(".sdata")));
 extern f32 D_L01_002F575C __attribute__((section(".data")));
 __asm__(".extern D_L01_001DBD7C, 4");
-void func_L01_004DD690(void) {
-    extern void func_L01_0050BF58(void);
-    extern void func_L01_004EA708(void);
+void hero_tick_other_body(void) {
+    extern void hero_anim_update_us(void);
+    extern void hero_update(void);
     extern void func_L01_004E3EF0_004DD690(void);
-    extern void func_L01_004E4550(void *, void *, void *);
-    extern void func_L01_004EFDD8(void);
-    extern void func_L01_004DCF08(void);
-    extern void func_L01_004DCFA0(void);
+    extern void hero_detect_ledge_us(void *, void *, void *);
+    extern void hero_body_twist_clank_us(void);
+    extern void hero_joint2_attachment_update(void);
+    extern void hero_draw_callback_queue_if_set(void);
     extern void func_L01_00503B68_004DD690(void);
-    extern void func_L01_004E5688(void);
-    extern void func_L01_004F1208(void);
-    extern void func_L01_004DC790(void);
-    extern void func_L01_004E09A8(void);
-    extern void func_L01_004DF380(void);
-    extern void func_L01_0050EE90(void);
-    extern void func_L01_004DF108(void);
+    extern void hero_enemy_roster_swap(void);
+    extern void UpdateDelayedSounds(void);
+    extern void hero_joint_springs_update(void);
+    extern void hero_alt_body_moby_sync(void);
+    extern void camera_pulse_update(void);
+    extern void hero_camera_update_us(void);
+    extern void hero_scale_update(void);
     extern void func_L01_004DCC10(void);
     extern void func_L01_004DCFC8(void);
-    extern void func_L01_004DD310(void);
+    extern void hero_joint5_attachment_update_us(void);
     extern void func_0039FE80(s32, s32, u8 *);
-    extern void func_L01_0042D288(void *);
-    extern void func_L01_004E0B00(void);
-    extern void func_L01_004405F4(u8 *);
-    func_L01_0050BF58();
-    func_L01_004EA708();
+    extern void map_reveal_around(void *);
+    extern void hero_shadow_update(void);
+    extern void moby_env_transition_apply(u8 *);
+    hero_anim_update_us();
+    hero_update();
     func_L01_004E3EF0_004DD690();
-    if ((*(Hero_004E13A0 *)&D_001A4BE0).critter == 1) {
-        func_L01_004E4550((u8 *)&D_001A4BE0 + 0x80, (u8 *)&D_001A4BE0 + 0x90, (u8 *)&D_001A4BE0 + 0x500);
-        func_L01_004EFDD8();
-        if ((*(Hero_004E13A0 *)&D_001A4BE0).critter == 1) {
-            func_L01_004DCF08();
-            func_L01_004DCFA0();
+    if ((*(HeroAltBodyState *)&hero_us).critter == 1) {
+        hero_detect_ledge_us((u8 *)&hero_us + 0x80, (u8 *)&hero_us + 0x90, (u8 *)&hero_us + 0x500);
+        hero_body_twist_clank_us();
+        if ((*(HeroAltBodyState *)&hero_us).critter == 1) {
+            hero_joint2_attachment_update();
+            hero_draw_callback_queue_if_set();
         }
     }
-    (*(Hero_004E13A0 *)&D_001A4BE0).mode = 4;
+    (*(HeroAltBodyState *)&hero_us).mode = 4;
     func_L01_00503B68_004DD690();
-    func_L01_004E5688();
-    if ((*(Hero_004E13A0 *)&D_001A4BE0).critter == 0) return;
-    func_L01_004F1208();
-    func_L01_004DC790();
-    if ((*(Hero_004E13A0 *)&D_001A4BE0).critter == 0) return;
-    func_L01_004E09A8();
-    func_L01_004DF380();
-    func_L01_0050EE90();
-    func_L01_004DF108();
-    if ((*(Hero_004E13A0 *)&D_001A4BE0).critter == 1) {
-        D_L01_002F575C = D_L01_001DBD7C;
+    hero_enemy_roster_swap();
+    if ((*(HeroAltBodyState *)&hero_us).critter == 0) return;
+    UpdateDelayedSounds();
+    hero_joint_springs_update();
+    if ((*(HeroAltBodyState *)&hero_us).critter == 0) return;
+    hero_alt_body_moby_sync();
+    camera_pulse_update();
+    hero_camera_update_us();
+    hero_scale_update();
+    if ((*(HeroAltBodyState *)&hero_us).critter == 1) {
+        D_L01_002F575C = big_clank_scale_us;
         func_L01_004DCC10();
         func_L01_004DCFC8();
-        func_L01_004DD310();
-        if ((*(Hero_004E13A0 *)&D_001A4BE0).effect) {
-            func_0039FE80((s32)((*(Hero_004E13A0 *)&D_001A4BE0).effect + 0x10), 0, (*(Hero_004E13A0 *)&D_001A4BE0).moby);
-            (*(Hero_004E13A0 *)&D_001A4BE0).timer = 57;
-            (*(Hero_004E13A0 *)&D_001A4BE0).type = *(u16 *)&(*(Hero_004E13A0 *)&D_001A4BE0).effect;
+        hero_joint5_attachment_update_us();
+        if ((*(HeroAltBodyState *)&hero_us).effect) {
+            func_0039FE80((s32)((*(HeroAltBodyState *)&hero_us).effect + 0x10), 0, (*(HeroAltBodyState *)&hero_us).moby);
+            (*(HeroAltBodyState *)&hero_us).timer = 57;
+            (*(HeroAltBodyState *)&hero_us).type = *(u16 *)&(*(HeroAltBodyState *)&hero_us).effect;
         }
-        (*(Hero_004E13A0 *)&D_001A4BE0).effect = 0;
+        (*(HeroAltBodyState *)&hero_us).effect = 0;
     }
-    func_L01_0042D288((u8 *)&D_001A4BE0 + 0x80);
-    if ((*(Hero_004E13A0 *)&D_001A4BE0).critter == 3) {
-        if ((*(Hero_004E13A0 *)&D_001A4BE0).active == 0 || (*(Hero_004E13A0 *)&D_001A4BE0).active == 30) {
+    map_reveal_around((u8 *)&hero_us + 0x80);
+    if ((*(HeroAltBodyState *)&hero_us).critter == 3) {
+        if ((*(HeroAltBodyState *)&hero_us).active == 0 || (*(HeroAltBodyState *)&hero_us).active == 30) {
             goto clear_active;
-        } else if ((*(Hero_004E13A0 *)&D_001A4BE0).c == 0) {
-            (*(Hero_004E13A0 *)&D_001A4BE0).a = 1;
-            (*(Hero_004E13A0 *)&D_001A4BE0).c = 18;
-            (*(Hero_004E13A0 *)&D_001A4BE0).b = 1;
+        } else if ((*(HeroAltBodyState *)&hero_us).c == 0) {
+            (*(HeroAltBodyState *)&hero_us).a = 1;
+            (*(HeroAltBodyState *)&hero_us).c = 18;
+            (*(HeroAltBodyState *)&hero_us).b = 1;
         }
         goto after_active;
 clear_active:
-        (*(Hero_004E13A0 *)&D_001A4BE0).active = 0;
+        (*(HeroAltBodyState *)&hero_us).active = 0;
     }
 after_active:
-    func_L01_004E0B00();
-    func_L01_004405F4((*(Hero_004E13A0 *)&D_001A4BE0).moby);
+    hero_shadow_update();
+    moby_env_transition_apply((*(HeroAltBodyState *)&hero_us).moby);
 }
 /* localdecomp:end func_L01_004DD690 */

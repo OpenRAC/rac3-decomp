@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_12.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L12_003D37F0 (src/levels/shared/L12_003D2E60.c) */
 /* localdecomp:start func_L12_003D1BE8 */
@@ -7,7 +9,7 @@ typedef struct {
     u8 *f19E0;
     u8 pad19E4[0x25C0 - 0x19E4];
     s32 f25C0;
-} G_003D1BE8;
+} TurretHeroView;
 
 typedef struct {
     u8 pad0[0x140];
@@ -21,14 +23,14 @@ typedef struct {
     u8 pad244[0x274 - 0x244];
     f32 f274;
     f32 f278;
-} P_003D1BE8;
+} TurretAimVars;
 
-extern G_003D1BE8 D_001A4BE0_003D1BE8;
+extern TurretHeroView D_001A4BE0_003D1BE8;
 extern f32 func_003893C8(f32, f32);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
-extern f32 func_L01_0040C018(void *, void *);
-extern void func_L01_00444188(void *);
-extern u8 D_L12_001E2800[];
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(void *);
+extern u8 camera_transform_rilgar_us[];
 extern f32 D_001DEF30_sda;
 extern f32 D_001DEF34_sda;
 extern f32 D_001DEF3C_sda;
@@ -39,24 +41,24 @@ __asm__(".extern D_001DEF3C_sda, 4");
 __asm__(".extern D_001DEF40_sda, 4");
 
 /* Drives two joint layers of a moby toward a target angle, at double speed when the hero's held
- * item is class 0x1A17 and the hero state matches, and triggers func_L01_00444188 when the hero is
+ * item is class 0x1A17 and the hero state matches, and triggers `moby_ground_probe` when the hero is
  * within 24 units. */
-void func_L12_003D1BE8(u8 *obj, P_003D1BE8 *p)
+void turret_l12_aim_joints_us(u8 *obj, TurretAimVars *p)
 {
     if (p->f140 == D_001A4BE0_003D1BE8.f25C0 && D_001A4BE0_003D1BE8.f19E0 != 0 &&
         *(s16 *)(D_001A4BE0_003D1BE8.f19E0 + 0xAA) == 0x1A17) {
         p->f1C8 = func_003893C8(p->f274, *(f32 *)(obj + 0xF8));
-        func_L01_0044B5C8(obj, p->f160, 0, D_001DEF30_sda * 2.0f, D_001DEF34_sda * 2.0f);
+        joint_layer_drive(obj, p->f160, 0, D_001DEF30_sda * 2.0f, D_001DEF34_sda * 2.0f);
         p->f240 = p->f278;
-        func_L01_0044B5C8(obj, p->f1E0, 2, D_001DEF3C_sda * 2.0f, D_001DEF40_sda * 2.0f);
+        joint_layer_drive(obj, p->f1E0, 2, D_001DEF3C_sda * 2.0f, D_001DEF40_sda * 2.0f);
     } else {
         p->f1C8 = func_003893C8(p->f274, *(f32 *)(obj + 0xF8));
-        func_L01_0044B5C8(obj, p->f160, 0, D_001DEF30_sda, D_001DEF34_sda);
+        joint_layer_drive(obj, p->f160, 0, D_001DEF30_sda, D_001DEF34_sda);
         p->f240 = p->f278;
-        func_L01_0044B5C8(obj, p->f1E0, 2, D_001DEF3C_sda, D_001DEF40_sda);
+        joint_layer_drive(obj, p->f1E0, 2, D_001DEF3C_sda, D_001DEF40_sda);
     }
-    if (obj[0x31] != 0 && func_L01_0040C018(D_L12_001E2800, obj + 0x10) < 576.0f) {
-        func_L01_00444188(obj);
+    if (obj[0x31] != 0 && vec_distance_squared(camera_transform_rilgar_us, obj + 0x10) < 576.0f) {
+        moby_ground_probe(obj);
         obj[0x6F] = 0x16;
     }
 }

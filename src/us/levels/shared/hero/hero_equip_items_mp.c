@@ -1,9 +1,11 @@
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L39_0063FDA8 (src/levels/shared/L39_0063EE68.c). */
 #include "common.h"
-extern u8 D_L39_004998A0[];
-extern void func_L39_0063D538(u8 *);
+extern u8 hero_value_decode_table_us[];
+extern void hero_equip_items_mp(u8 *);
 #include "vu0.h"
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 #define DEC_0063F0C8(q) ({ \
         u8 *p_ = (q); \
         s32 x_; \
@@ -28,10 +30,10 @@ extern u8 D_L39_004998A0[];
 #define HERO_0063F0C8 (*(u8 **)(g + 0x2524))
 #undef HERO_0063F0C8
 #undef DEC_0063F0C8
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_0063D538 */
-typedef union { u8 b[8]; u16 h[4]; u32 w[2]; } Buf_0063FDA8;
+typedef union { u8 b[8]; u16 h[4]; u32 w[2]; } ItemSpawnValueBuf;
 typedef struct {
     u8 p0[4];
     s16 primary;
@@ -45,27 +47,27 @@ typedef struct {
     u8 p22[6];
     f32 rate;
     u8 p2c[0x54];
-} Item_0063FDA8;
-extern u32 D_L39_0024BAC8;
-extern s32 D_L39_002412AC;
-extern u8 D_L39_00480820[];
-extern u8 D_L39_00483AC0[];
-extern u8 D_L39_0049AB80[];
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_004998A1[];
-extern Item_0063FDA8 D_L39_0049C950[];
-extern s32 func_L39_00646268(void *, s32);
+} MpWeaponTableRow;
+extern u32 mp_menu_frame_count_us;
+extern s32 frame_count_mp_us;
+extern u8 hero_value16_decode_table_us[];
+extern u8 hero_weapon_bits_decode_table_us[];
+extern u8 hero_fire_frame_decode_table_us[];
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_value_spare_handle_us[];
+extern MpWeaponTableRow mp_weapon_table_us[];
+extern s32 hero_weapon_upgraded_mp(void *, s32);
 
-static __inline__ Item_0063FDA8 *Item_0063FDA8f(u8 *g, s32 n) {
-    if (func_L39_00646268(g, n)) {
-        Item_0063FDA8 *t = &D_L39_0049C950[n];
-        return &D_L39_0049C950[t->alternate];
+static __inline__ MpWeaponTableRow *Item_0063FDA8f(u8 *g, s32 n) {
+    if (hero_weapon_upgraded_mp(g, n)) {
+        MpWeaponTableRow *t = &mp_weapon_table_us[n];
+        return &mp_weapon_table_us[t->alternate];
     }
-    return &D_L39_0049C950[n];
+    return &mp_weapon_table_us[n];
 }
 
 static __inline__ u32 GetA_0063FDA8(u8 *q) {
-    Buf_0063FDA8 buf;
+    ItemSpawnValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -83,7 +85,7 @@ static __inline__ u32 GetA_0063FDA8(u8 *q) {
         m = n + 1;
         d = buf.b;
         for (i = 0; i < 24; i += 3) {
-            *d++ = D_L39_00480820[((k + i) & 7) * 0xC1 + m];
+            *d++ = hero_value16_decode_table_us[((k + i) & 7) * 0xC1 + m];
         }
         a = buf.w[0] ^ (u32)q;
         b = buf.w[1] ^ a;
@@ -100,7 +102,7 @@ static __inline__ s32 EqA_0063FDA8(u8 *q, u32 v) {
 
 static __inline__ u32 GetT_0063FDA8(u8 *p) {
     u8 *q = p;
-    Buf_0063FDA8 buf;
+    ItemSpawnValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -117,7 +119,7 @@ static __inline__ u32 GetT_0063FDA8(u8 *p) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_0049AB80[((k + i) & 7) * 0xC1 + m];
+        *d++ = hero_fire_frame_decode_table_us[((k + i) & 7) * 0xC1 + m];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -127,7 +129,7 @@ static __inline__ u32 GetT_0063FDA8(u8 *p) {
 }
 
 static __inline__ s16 GetC_0063FDA8(u8 *q) {
-    Buf_0063FDA8 buf;
+    ItemSpawnValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -144,7 +146,7 @@ static __inline__ s16 GetC_0063FDA8(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_00483AC0[((k + i) & 7) * 0xD1 + m];
+        *d++ = hero_weapon_bits_decode_table_us[((k + i) & 7) * 0xD1 + m];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -155,7 +157,7 @@ static __inline__ s16 GetC_0063FDA8(u8 *q) {
 
 static __inline__ void SetB_0063FDA8(u8 *h, u8 v) {
     u8 *hk = h;
-    Buf_0063FDA8 buf;
+    ItemSpawnValueBuf buf;
     u32 k;
     s32 o;
     s32 id;
@@ -163,13 +165,13 @@ static __inline__ void SetB_0063FDA8(u8 *h, u8 v) {
     u8 *p;
 
     if (*h == 0) {
-        *h = ++D_L39_004998A0[0];
+        *h = ++hero_value_decode_table_us[0];
     } else {
         u8 t = *h;
-        *h = D_L39_004998A1[0];
-        D_L39_004998A1[0] = t;
+        *h = hero_value_spare_handle_us[0];
+        hero_value_spare_handle_us[0] = t;
     }
-    k = ((u32 *)D_L39_004998A0)[((u32)hk * D_L39_0024BAC8) % 0x1FE];
+    k = ((u32 *)hero_value_decode_table_us)[((u32)hk * mp_menu_frame_count_us) % 0x1FE];
     o = ((u32)h - *h) & 7;
     buf.b[4] = v;
     buf.w[0] = (u32)h ^ k;
@@ -177,11 +179,11 @@ static __inline__ void SetB_0063FDA8(u8 *h, u8 v) {
     id = *h + 1;
     p = buf.b;
     for (i = 0; i < 24; i += 3) {
-        D_L39_004998A0[id + ((o + i) & 7) * 0xFF] = *p++;
+        hero_value_decode_table_us[id + ((o + i) & 7) * 0xFF] = *p++;
     }
 }
 
-void func_L39_0063D538(u8 *g) {
+void hero_equip_items_mp(u8 *g) {
     extern u8 *func_003BCFB0(s32, s32);
     extern void func_003BD360(void *);
     extern void func_003BE4F0(void *, s32, s32, s32);
@@ -189,7 +191,7 @@ void func_L39_0063D538(u8 *g) {
     s32 elapsed;
     u8 *gn;
 
-    if (*(void **)(g + 0x450) == 0 && (s32)D_L39_0024BAC8 > *(s32 *)(g + 0x464) &&
+    if (*(void **)(g + 0x450) == 0 && (s32)mp_menu_frame_count_us > *(s32 *)(g + 0x464) &&
         (GetA_0063FDA8(g + 0x1A19) == 0 || EqA_0063FDA8(g + 0x1A19, GetA_0063FDA8(g + 0x1A1F)))) {
         s32 n = GetA_0063FDA8(g + 0x1A1F);
         if (n == 0) {
@@ -214,7 +216,7 @@ void func_L39_0063D538(u8 *g) {
             *(void **)(g + 0x450) = o;
             *(s32 *)(g + 0x474) = 2;
             g[0x468] = 0;
-            elapsed = D_L39_002412AC - GetT_0063FDA8(&g[n + 0x1A42]);
+            elapsed = frame_count_mp_us - GetT_0063FDA8(&g[n + 0x1A42]);
             gn = g + n;
             if (elapsed >= 0) {
                 if ((s32)(1.0f / Item_0063FDA8f(g, n)->rate * 60.0f) < elapsed) {

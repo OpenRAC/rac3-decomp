@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003155A8 (src/levels/shared/L01_00314158.c): the effect call passes 150 in place of 125 (60 Hz) */
 /* localdecomp:start func_L01_00315180 */
@@ -11,8 +12,8 @@ extern void func_0037E2F0(void *, f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E1D8(s32);
 extern void func_003886C0(void *, void *, void *, f32);
-extern void func_L01_00472700(void *, void *, s32, u8, f32, f32);
-void func_L01_00315180(u8 *m) {
+extern void particle_spawn_tinted_debris(void *, void *, s32, u8, f32, f32);
+void freeze_puffs_spawn_us(u8 *m) {
     vu0_v4 a,b,c;
     f32 f=func_003BE7F0(m+0x10,0,0,0.5f);
     s32 count=func_003BD668(m,0);
@@ -29,7 +30,7 @@ void func_L01_00315180(u8 *m) {
                     func_0037E2F0(&b,0.0f,p->a.w);
                     vec_add_ab(&a,&a,&b);
                     size=func_0037E250(0.7f,1.0f)*p->a.w;
-                    func_L01_00472700(&a,D_L01_001D66B0_00315180,150,(u8)func_0037E1D8(2),size,f);
+                    particle_spawn_tinted_debris(&a,D_L01_001D66B0_00315180,150,(u8)func_0037E1D8(2),size,f);
                 } else {
                     *(vu0_q *)&a=*(vu0_q *)&p->a;
                     *(vu0_q *)&b=*(vu0_q *)&p->b;
@@ -40,7 +41,7 @@ void func_L01_00315180(u8 *m) {
                     c.y+=func_0037E250(-p->a.w*0.4f,p->a.w*0.4f);
                     c.z+=func_0037E250(-p->a.w*0.4f,p->a.w*0.4f);
                     size=func_0037E250(0.7f,1.0f)*p->a.w;
-                    func_L01_00472700(&c,D_L01_001D66B0_00315180,150,(u8)func_0037E1D8(2),size,f);
+                    particle_spawn_tinted_debris(&c,D_L01_001D66B0_00315180,150,(u8)func_0037E1D8(2),size,f);
                 }
             }
         }

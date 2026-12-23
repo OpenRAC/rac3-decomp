@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_005C5C20 */
 typedef int s128 __attribute__((mode(TI)));
@@ -12,9 +14,9 @@ typedef struct {
     f32 f28;
 } Sub_005C5C20;
 
-extern f32 D_L39_0024BC48;
+extern f32 frame_time_fraction_mp_us;
 extern u8 *D_L39_00296958[];
-extern s32 func_L39_005B2498(s32);
+extern s32 rand_below_mp_us(s32);
 extern u8 *func_003C7B98(s32);
 extern u8 func_0019D650(void);
 
@@ -30,18 +32,18 @@ u8 *func_L39_005C5C20(s128 *a0, s128 *a1, s32 a2, s32 a3, s32 t0, s32 t1, f32 f1
         return 0;
     }
     {
-        if (0.9f < D_L39_0024BC48) {
-            if (func_L39_005B2498(3) == 0) {
+        if (0.9f < frame_time_fraction_mp_us) {
+            if (rand_below_mp_us(3) == 0) {
                 return 0;
             }
         }
-        if (0.95f < D_L39_0024BC48) {
-            if (func_L39_005B2498(2) == 0) {
+        if (0.95f < frame_time_fraction_mp_us) {
+            if (rand_below_mp_us(2) == 0) {
                 return 0;
             }
         }
-        if (1.0f < D_L39_0024BC48) {
-            if (func_L39_005B2498(1) == 0) {
+        if (1.0f < frame_time_fraction_mp_us) {
+            if (rand_below_mp_us(1) == 0) {
                 return 0;
             }
         }

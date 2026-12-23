@@ -4,36 +4,36 @@
 extern f64 func_00121E88(const char *, char **);
 /* --- end of declarations from other files --- */
 
-typedef struct Bigint_120F70 {
-    struct Bigint_120F70 *next;
+typedef struct StrtodBigint {
+    struct StrtodBigint *next;
     s32 sizeClass;
     s32 capacity;
     s32 sign;
     s32 used;
     u32 words[1];
-} Bigint_120F70;
+} StrtodBigint;
 typedef struct {
     s32 error;
-} ParseContext_120F70;
+} StrtodContext;
 typedef union {
     double value;
     u32 parts[2];
-} DoubleBits_120F70;
+} StrtodDoubleBits;
 extern double mp_powers_of_ten[];
 extern double mp_large_powers_of_ten[];
 extern double mp_negative_powers_of_ten[];
 extern double mp_decimal_overflow_result;
-extern Bigint_120F70 *decimal_alloc();
+extern StrtodBigint *decimal_alloc();
 extern void decimal_recycle();
-extern Bigint_120F70 *decimal_from_digits();
-extern Bigint_120F70 *decimal_from_word();
-extern Bigint_120F70 *decimal_multiply();
-extern Bigint_120F70 *decimal_scale_fives();
-extern Bigint_120F70 *decimal_shift_left();
+extern StrtodBigint *decimal_from_digits();
+extern StrtodBigint *decimal_from_word();
+extern StrtodBigint *decimal_multiply();
+extern StrtodBigint *decimal_scale_fives();
+extern StrtodBigint *decimal_shift_left();
 extern s32 decimal_compare();
-extern Bigint_120F70 *decimal_subtract();
+extern StrtodBigint *decimal_subtract();
 extern double double_ulp(double);
-extern Bigint_120F70 *decimal_unpack_double();
+extern StrtodBigint *decimal_unpack_double();
 extern double decimal_ratio();
 extern void *func_0011D380(void *, const void *, u32);
 
@@ -41,7 +41,7 @@ extern void *func_0011D380(void *, const void *, u32);
 /* strtod_r: Parse text into a double, storing the first unconsumed character through optional
  * end. Use context for scratch integers and range errors. Return the signed result or zero if
  * no number was found. */
-double strtod_r(ParseContext_120F70 *context, const char *text, char **end)
+double strtod_r(StrtodContext *context, const char *text, char **end)
 {
     s32 binaryTwos, binaryFives, binaryExponent, decimalTwos, decimalFives, binaryBits, scaleTwos, character, belowTarget, scaleExponent, exponentNegative, index, shift,
         power, digitCount, beforePoint, fractionalDigits, pendingZeros, leadingZeros, negative;
@@ -51,8 +51,8 @@ double strtod_r(ParseContext_120F70 *context, const char *text, char **end)
     long integerPart;
     unsigned long trailingDigits;
     u32 firstNine;
-    DoubleBits_120F70 result, previous;
-    Bigint_120F70 *binary, *product, *decimal, *exact, *halfUlp, *difference;
+    StrtodDoubleBits result, previous;
+    StrtodBigint *binary, *product, *decimal, *exact, *halfUlp, *difference;
 
     negative = leadingZeros = pendingZeros = 0;
     result.value = 0.;
@@ -392,7 +392,7 @@ ret:
 /* localdecomp:end strtod_r */
 
 extern void *mp_libc_context[];
-extern double strtod_r(ParseContext_120F70 *, const char *, char **);
+extern double strtod_r(StrtodContext *, const char *, char **);
 
 /* localdecomp:start func_00121E88 */
 /* strtod: Parse text with the current context. Return the double and store the first

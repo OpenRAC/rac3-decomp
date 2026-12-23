@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "structs/weapon.h"
 
@@ -30,11 +32,11 @@ typedef struct {
 extern f32 D_L01_001DDBC4_0037E830;
 extern f32 D_L01_001E1E50_0037E830;
 __asm__(".extern D_L01_001E1E50_0037E830, 16");
-extern Q_0037F860 D_L01_0028F620[];
-extern s32 D_L01_001E1F04;
+extern Q_0037F860 qwack_beam_points_us[];
+extern s32 qwack_pulse_spawn_timer_us;
 extern u8 D_L01_001E1F00_0037E830[3] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1F00_0037E830, 16");
-extern Q_0037F860 D_L01_001E1E90[3] __attribute__((section(".sdata")));
+extern Q_0037F860 qwack_pulse_directions_us[3] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E90, 48");
 __asm__(".extern D_L01_001DDBC4_0037E830, 4");
 __asm__(".extern D_L01_001E1F04, 16");
@@ -51,19 +53,19 @@ __asm__(".extern D_L01_001E1EE0_0037E830, 12");
 extern f32 D_L01_001E1E54_0037E830;
 __asm__(".extern D_L01_001E1E54_0037E830, 16");
 extern s8 D_L01_001DDC70_0037E830[4];
-extern Q_0037F860 D_L01_0028F6E0[];
-extern Q_0037F860 D_L01_0028F7A0[];
-extern Q_0037F860 D_L01_0028F860[][20];
+extern Q_0037F860 qwack_beam_spiral_path_a_us[];
+extern Q_0037F860 qwack_beam_spiral_path_b_us[];
+extern Q_0037F860 qwack_beam_tube_rings_us[][20];
 extern Hit_0037F948 D_L01_001EAA80_0037E830;
 extern Hero_0037F948 D_001A4BE0_0037E830;
-extern struct WeaponRow D_L01_002C5640[];
-extern u8 D_001425C0[];
-extern u8 D_001A4EC0[];
-extern u8 *D_L01_00221118[];
-extern u8 D_L01_001D66B0[8];
-extern f32 D_L01_001DDC00_0037E830, D_L01_001DDC08, D_L01_001DDC0C_0037E830, D_L01_001DDC14_0037E830, D_L01_001DDC18_0037E830, D_L01_001DDC1C_0037E830;
+extern struct WeaponRow weapon_table_l01_us[];
+extern u8 item_weapon_rows_us[];
+extern u8 hero_gravity_down_us[];
+extern u8 *particle_type_textures_us[];
+extern u8 zero_vector_us_l01[8];
+extern f32 D_L01_001DDC00_0037E830, qwack_beam_spiral_turn_speed_us, D_L01_001DDC0C_0037E830, D_L01_001DDC14_0037E830, D_L01_001DDC18_0037E830, D_L01_001DDC1C_0037E830;
 extern f32 D_L01_001DDC3C_0037E830, D_L01_001DDC40_0037E830, D_L01_001DDC44_0037E830, D_L01_001DDC4C_0037E830, D_L01_001DDC50_0037E830, D_L01_001DDC58_0037E830;
-extern f32 D_L01_001DDC68, D_L01_001DDC6C_0037E830, D_L01_001DDC78;
+extern f32 qwack_pulse_end_size_us, D_L01_001DDC6C_0037E830, qwack_pulse_alpha_fade_us;
 extern s32 D_L01_001DDC04_0037E830, D_L01_001DDC54_0037E830, D_L01_001DDC5C_0037E830, D_L01_001DDC60_0037E830;
 __asm__(".extern D_L01_001DDC00_0037E830, 4");
 __asm__(".extern D_L01_001DDC04_0037E830, 4");
@@ -121,15 +123,15 @@ static __inline__ void vsub_ba_0037F948(void *d, void *a, void *b) {
     vsubst_0037F948(d, qa, qb);
 }
 static __inline__ u8 weapon_0037F948(void) {
-    return D_001425C0[0x8F];
+    return item_weapon_rows_us[0x8F];
 }
 static __inline__ u8 level_0037F948(void) {
-    return (D_L01_002C5640 + weapon_0037F948())->level;
+    return (weapon_table_l01_us + weapon_0037F948())->level;
 }
-void func_L01_0037E830(void *obj) {
-    extern void func_L01_0037E748(u8 *);
-    extern void func_L01_0037F738(u8 *);
-    extern f32 func_L01_00447C00(f32);
+void qwack_beam_update_us(void *obj) {
+    extern void qwack_beam_reset(u8 *);
+    extern void qwack_beam_draw_us(u8 *);
+    extern f32 angle_wrap(f32);
     extern void fe_func_0038CF68(void *, void *, f32);
     extern void fe_func_0038CE20(void *, void *, f32);
     extern f32 *fe_func_00382348(void *);
@@ -137,19 +139,19 @@ void func_L01_0037E830(void *obj) {
     extern s32 fe_func_003D3CB0(void *, void *, s32, void *, s32);
     extern f32 fe_func_0038CE68(void *, void *);
     extern f32 fe_func_0038CEA8(void *);
-    extern void func_L01_004C6EC8(void *, void *);
+    extern void vec_copy_unless_flag(void *, void *);
     extern void fe_func_0038CDF8(void *, void *, void *, f32);
     extern void fe_func_0038CE90(void *, void *, void *);
     extern void fe_func_0038D890(void *, void *, void *, f32);
     extern f32 fe_func_0038D098(f32);
     extern f32 fe_func_0038D0B0(f32);
     extern void fe_func_0038D028(void *, void *, void *);
-    extern void func_L01_004026A0(void *, void *);
+    extern void draw_callback_add(void *, void *);
     extern f32 fe_func_003824E0(f32, f32);
     extern s32 fe_func_00382468(s32);
-    extern f32 func_L01_00440918(f32, f32);
-    extern u8 *func_L01_00467DA8(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
-    extern u8 *func_L01_0046AED8(void *, s32, f32, f32, s32, s32, s32, void *, u8 *);
+    extern f32 rand_range_signed(f32, f32);
+    extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
+    extern u8 *particle_spawn_homing_spark(void *, s32, f32, f32, s32, s32, s32, void *, u8 *);
     extern s32 fe_func_0038CAD0(void *);
     V_0037F860 bend;
     V_0037F860 seg;
@@ -177,8 +179,8 @@ void func_L01_0037E830(void *obj) {
 
     up.x = 0.0f;
     up.w = 1.0f;
-    func_L01_0037E748(self);
-    D_L01_001E1E54_0037E830 = func_L01_00447C00(D_L01_001E1E54_0037E830 + D_L01_001DDC08);
+    qwack_beam_reset(self);
+    D_L01_001E1E54_0037E830 = angle_wrap(D_L01_001E1E54_0037E830 + qwack_beam_spiral_turn_speed_us);
     fe_func_0038CF68(&bend, self + 0xD0, -D_L01_001E1E50_0037E830);
     if (vars->target != 0 && (rec = fe_func_00382348(vars->target)) != 0) {
         fe_func_0038CE20(&tmp, vars->target + 0xE0, rec[4]);
@@ -229,9 +231,9 @@ void func_L01_0037E830(void *obj) {
         dist = fe_func_0038CEA8(&a);
     }
     D_L01_001E1E50_0037E830 = dist * D_L01_001DDC00_0037E830;
-    D_L01_0028F620[0] = *(Q_0037F860 *)vars;
-    D_L01_0028F6E0[0] = *(Q_0037F860 *)vars;
-    D_L01_0028F7A0[0] = *(Q_0037F860 *)vars;
+    qwack_beam_points_us[0] = *(Q_0037F860 *)vars;
+    qwack_beam_spiral_path_a_us[0] = *(Q_0037F860 *)vars;
+    qwack_beam_spiral_path_b_us[0] = *(Q_0037F860 *)vars;
     for (i = 1; i < 12; i++) {
         {
         V_0037F860 b;
@@ -242,44 +244,44 @@ void func_L01_0037E830(void *obj) {
         f32 r;
         f32 ang;
 
-        func_L01_004C6EC8(&D_L01_0028F620[i], &D_L01_0028F620[i]);
+        vec_copy_unless_flag(&qwack_beam_points_us[i], &qwack_beam_points_us[i]);
         t = (f32)i * D_L01_001DDC00_0037E830;
         s = 0.9f + (0.4f - 0.9f) * t;
-        vec_sub_ab(&seg, &D_L01_0028F620[i], D_L01_0028F620 + i - 1);
+        vec_sub_ab(&seg, &qwack_beam_points_us[i], qwack_beam_points_us + i - 1);
         if (i > D_L01_001DDC04_0037E830 && vars->target != 0) {
-            vec_sub_ab(&tmp, vars->target + 0x10, &D_L01_0028F620[i]);
+            vec_sub_ab(&tmp, vars->target + 0x10, &qwack_beam_points_us[i]);
             fe_func_0038CF68(&tmp, &tmp, D_L01_001E1E50_0037E830);
             fe_func_0038CDF8(&bend, &bend, &tmp, 0.2f);
         }
         fe_func_0038CDF8(&tmp, &seg, &bend, s);
         len = fe_func_0038CEA8(&tmp);
         if (len == 0.0f) {
-            D_L01_0028F620[i] = *(D_L01_0028F620 + i - 1);
+            qwack_beam_points_us[i] = *(qwack_beam_points_us + i - 1);
         } else {
             fe_func_0038CE20(&tmp, &tmp, D_L01_001E1E50_0037E830 / len);
-            vec_add_ba(&D_L01_0028F620[i], D_L01_0028F620 + i - 1, &tmp);
+            vec_add_ba(&qwack_beam_points_us[i], qwack_beam_points_us + i - 1, &tmp);
         }
-        vec_sub_ab(&dir, &D_L01_0028F620[i], D_L01_0028F620 + i - 1);
-        fe_func_0038CE90(&a, &dir, D_001A4EC0);
+        vec_sub_ab(&dir, &qwack_beam_points_us[i], qwack_beam_points_us + i - 1);
+        fe_func_0038CE90(&a, &dir, hero_gravity_down_us);
         fe_func_0038CF68(&a, &a, D_L01_001DDC18_0037E830 + (D_L01_001DDC1C_0037E830 - D_L01_001DDC18_0037E830) * t);
         for (j = 0; j < 20; j++) {
             fe_func_0038D890(&b, &a, &dir, (f32)j * D_L01_001DDC14_0037E830);
-            vec_add_ab(&D_L01_0028F860[i][j], &b, &D_L01_0028F620[i]);
+            vec_add_ab(&qwack_beam_tube_rings_us[i][j], &b, &qwack_beam_points_us[i]);
         }
-        *(Q_0037F860 *)&mat[3] = D_L01_0028F620[i];
+        *(Q_0037F860 *)&mat[3] = qwack_beam_points_us[i];
         fe_func_0038CF68(&mat[0], &dir, 1.0f);
         fe_func_0038CF68(&mat[1], &a, 1.0f);
         fe_func_0038CE90(&mat[2], &mat[1], &mat[0]);
         r = D_L01_001DDC3C_0037E830 + (D_L01_001DDC40_0037E830 - D_L01_001DDC3C_0037E830) * t;
-        ang = func_L01_00447C00(D_L01_001E1E54_0037E830 + D_L01_001DDC0C_0037E830 * (f32)i);
+        ang = angle_wrap(D_L01_001E1E54_0037E830 + D_L01_001DDC0C_0037E830 * (f32)i);
         up.y = r * fe_func_0038D0B0(ang);
         up.z = r * fe_func_0038D098(ang);
-        fe_func_0038D028(&D_L01_0028F6E0[i], &up, mat);
+        fe_func_0038D028(&qwack_beam_spiral_path_a_us[i], &up, mat);
         up.z = -up.z;
-        fe_func_0038D028(&D_L01_0028F7A0[i], &up, mat);
+        fe_func_0038D028(&qwack_beam_spiral_path_b_us[i], &up, mat);
         }
     }
-    func_L01_004026A0(func_L01_0037F738, self);
+    draw_callback_add(qwack_beam_draw_us, self);
     size = fe_func_003824E0(0.1f, 1.7f);
     c0 = 0x7F7F1010;
     c1 = 0x7FFF4F10;
@@ -292,30 +294,30 @@ void func_L01_0037E830(void *obj) {
         c1 = 0x7F104FFF;
     }
     if (fe_func_00382468(2) == 0) {
-        *(Q_0037F860 *)&tmp = *(D_L01_0028F6E0 + 11);
-        p = func_L01_00467DA8(&tmp, 30, size * 0.1f, size, c0, 0, sgn, D_L01_001D66B0, 0.003f, 1);
+        *(Q_0037F860 *)&tmp = *(qwack_beam_spiral_path_a_us + 11);
+        p = particle_spawn_sparkle(&tmp, 30, size * 0.1f, size, c0, 0, sgn, zero_vector_us_l01, 0.003f, 1);
         if (p != 0) {
-            p[2] = D_L01_00221118[97][7];
+            p[2] = particle_type_textures_us[97][7];
         }
         sgn = -sgn;
-        p = func_L01_00467DA8(&tmp, 30, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, sgn, D_L01_001D66B0, 0.003f, 1);
+        p = particle_spawn_sparkle(&tmp, 30, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, sgn, zero_vector_us_l01, 0.003f, 1);
         if (p != 0) {
-            p[2] = D_L01_00221118[97][7];
+            p[2] = particle_type_textures_us[97][7];
         }
     }
     if (fe_func_00382468(2) == 0) {
-        *(Q_0037F860 *)&tmp = *(D_L01_0028F7A0 + 11);
-        p = func_L01_00467DA8(&tmp, 30, size * 0.1f, size, c1, 0, sgn, D_L01_001D66B0, 0.003f, 1);
+        *(Q_0037F860 *)&tmp = *(qwack_beam_spiral_path_b_us + 11);
+        p = particle_spawn_sparkle(&tmp, 30, size * 0.1f, size, c1, 0, sgn, zero_vector_us_l01, 0.003f, 1);
         if (p != 0) {
-            p[2] = D_L01_00221118[97][7];
+            p[2] = particle_type_textures_us[97][7];
         }
         sgn = -sgn;
-        p = func_L01_00467DA8(&tmp, 30, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, sgn, D_L01_001D66B0, 0.003f, 1);
+        p = particle_spawn_sparkle(&tmp, 30, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, sgn, zero_vector_us_l01, 0.003f, 1);
         if (p != 0) {
-            p[2] = D_L01_00221118[97][7];
+            p[2] = particle_type_textures_us[97][7];
         }
     }
-    vec_sub_ab(&dir, &D_L01_0028F620[1], &D_L01_0028F620[0]);
+    vec_sub_ab(&dir, &qwack_beam_points_us[1], &qwack_beam_points_us[0]);
     fe_func_0038CF68(&dir, &dir, D_L01_001DDC44_0037E830);
     if (fe_func_00382468(2) == 0) {
         s32 k0;
@@ -328,7 +330,7 @@ void func_L01_0037E830(void *obj) {
         f32 r1;
 
         fe_func_0038CF68(&a, self + 0xD0, D_L01_001DDC50_0037E830);
-        vec_add_ab(&tmp, &D_L01_0028F620[0], &a);
+        vec_add_ab(&tmp, &qwack_beam_points_us[0], &a);
         k0 = 0x7FFF7F30;
         k1 = 0x7FFF6400;
         k2 = 0x7FFF2020;
@@ -347,26 +349,26 @@ void func_L01_0037E830(void *obj) {
             V_0037F860 e;
 
             sel = cols[fe_func_00382468(5)];
-            r1 = func_L01_00440918(0.0f, D_L01_001DDC4C_0037E830);
-            fe_func_0038D890(&d, &dir, D_001A4EC0, func_L01_00440918(0.0f, D_L01_001DDC4C_0037E830));
-            fe_func_0038CE90(&e, &dir, D_001A4EC0);
+            r1 = rand_range_signed(0.0f, D_L01_001DDC4C_0037E830);
+            fe_func_0038D890(&d, &dir, hero_gravity_down_us, rand_range_signed(0.0f, D_L01_001DDC4C_0037E830));
+            fe_func_0038CE90(&e, &dir, hero_gravity_down_us);
             fe_func_0038D890(&d, &d, &e, r1);
             cnt = (s32)(dist * 1.2f / D_L01_001DDC44_0037E830);
             if (vars->target != 0) {
                 cnt *= 3;
             }
-            p = func_L01_0046AED8(&tmp, cnt, size * 0.1f, size, sel, 0, sgn, &d, vars->target);
+            p = particle_spawn_homing_spark(&tmp, cnt, size * 0.1f, size, sel, 0, sgn, &d, vars->target);
             if (p != 0) {
-                p[2] = D_L01_00221118[97][6];
+                p[2] = particle_type_textures_us[97][6];
             }
-            p = func_L01_0046AED8(&tmp, cnt, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sgn, &d, vars->target);
+            p = particle_spawn_homing_spark(&tmp, cnt, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sgn, &d, vars->target);
             if (p != 0) {
-                p[2] = D_L01_00221118[97][6];
+                p[2] = particle_type_textures_us[97][6];
             }
         }
     }
-    if (fe_func_0038CAD0(&D_L01_001E1F04) != 0) {
-        D_L01_001E1F04 = D_L01_001DDC54_0037E830;
+    if (fe_func_0038CAD0(&qwack_pulse_spawn_timer_us) != 0) {
+        qwack_pulse_spawn_timer_us = D_L01_001DDC54_0037E830;
         for (k = 0; k < 3; k++) {
             if (D_L01_001E1F00_0037E830[k] == 0) {
                 D_L01_001E1F00_0037E830[k] = 1;
@@ -375,8 +377,8 @@ void func_L01_0037E830(void *obj) {
                 D_L01_001E1EF0_0037E830[k] = D_L01_001DDC6C_0037E830;
                 D_L01_001E1ED0_0037E830[k] = (f32)D_L01_001DDC70_0037E830[3];
                 D_L01_001E1E60_0037E830[k] = *(Q_0037F860 *)vars;
-                vec_sub_ba(&a, &D_L01_0028F620[1], &D_L01_0028F620[0]);
-                fe_func_0038CF68(&D_L01_001E1E90[k], &a, 1.0f);
+                vec_sub_ba(&a, &qwack_beam_points_us[1], &qwack_beam_points_us[0]);
+                fe_func_0038CF68(&qwack_pulse_directions_us[k], &a, 1.0f);
                 break;
             }
         }
@@ -394,7 +396,7 @@ void func_L01_0037E830(void *obj) {
                 s32 at;
 
                 if (D_L01_001E1EC0_0037E830[q] < D_L01_001DDC60_0037E830) {
-                    D_L01_001E1ED0_0037E830[q] -= D_L01_001DDC78;
+                    D_L01_001E1ED0_0037E830[q] -= qwack_pulse_alpha_fade_us;
                 }
                 step = D_L01_001DDC58_0037E830 * 0.0166666675f;
                 D_L01_001E1EE0_0037E830[q] += step;
@@ -402,18 +404,18 @@ void func_L01_0037E830(void *obj) {
                 if (frac > 1.0f) {
                     frac = 1.0f;
                 }
-                D_L01_001E1EF0_0037E830[q] = D_L01_001DDC6C_0037E830 + (D_L01_001DDC68 - D_L01_001DDC6C_0037E830) * frac;
+                D_L01_001E1EF0_0037E830[q] = D_L01_001DDC6C_0037E830 + (qwack_pulse_end_size_us - D_L01_001DDC6C_0037E830) * frac;
                 if (D_L01_001E1EE0_0037E830[q] >= D_L01_001DDBC4_0037E830) {
-                    fe_func_0038CE20(&a, &D_L01_001E1E90[q], step);
+                    fe_func_0038CE20(&a, &qwack_pulse_directions_us[q], step);
                     vec_add_ab(&D_L01_001E1E60_0037E830[q], &D_L01_001E1E60_0037E830[q], &a);
                 } else {
                     at = (s32)(D_L01_001E1EE0_0037E830[q] / D_L01_001E1E50_0037E830);
                     rem = D_L01_001E1EE0_0037E830[q] - (f32)at * D_L01_001E1E50_0037E830;
-                    D_L01_001E1E60_0037E830[q] = D_L01_0028F620[at];
+                    D_L01_001E1E60_0037E830[q] = qwack_beam_points_us[at];
                     if (at == 11) {
-                        vsub_ab_0037F948(&a, &D_L01_0028F620[11], &D_L01_0028F620[10]);
+                        vsub_ab_0037F948(&a, &qwack_beam_points_us[11], &qwack_beam_points_us[10]);
                     } else {
-                        vsub_ba_0037F948(&a, D_L01_0028F620 + at + 1, &D_L01_0028F620[at]);
+                        vsub_ba_0037F948(&a, qwack_beam_points_us + at + 1, &qwack_beam_points_us[at]);
                     }
                     len = fe_func_0038CEA8(&a);
                     if (len != 0.0f) {
@@ -421,8 +423,8 @@ void func_L01_0037E830(void *obj) {
                         fe_func_0038CE20(&b, &a, rem * len);
                         vec_add_ba(&D_L01_001E1E60_0037E830[q], &D_L01_001E1E60_0037E830[q], &b);
                         fe_func_0038CF68(&b, &a, len);
-                        fe_func_0038CDF8(&D_L01_001E1E90[q], &D_L01_001E1E90[q], &b, 0.1f);
-                        fe_func_0038CF68(&D_L01_001E1E90[q], &D_L01_001E1E90[q], 1.0f);
+                        fe_func_0038CDF8(&qwack_pulse_directions_us[q], &qwack_pulse_directions_us[q], &b, 0.1f);
+                        fe_func_0038CF68(&qwack_pulse_directions_us[q], &qwack_pulse_directions_us[q], 1.0f);
                     }
                 }
             }

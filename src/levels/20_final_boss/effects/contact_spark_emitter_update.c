@@ -1,19 +1,23 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_20.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/20_final_boss/effects/contact_spark_emitter_update.h"
 
 /* localdecomp:start func_L20_0035CA68 */
-extern u8 D_1A30B0[];
-extern u8 D_1A4C60[];
-extern s32 D_L20_001DEBF4;
-extern s32 D_L20_001DEBF0;
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382468(s32);
-extern f32 func_00382538(void);
-extern void func_00382760(void *, f32, f32, f32);
-extern f32 func_L01_00443A18(f32, f32);
-extern void func_L01_0046B458(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
-extern s32 func_003A52A0(s32, s32, void *);
-extern void func_003A4F28(s32);
-extern s32 func_L01_003FB640(void *, s32, u8 *, f32);
+extern u8 sound_slots_base[];
+extern u8 hero_position[];
+extern s32 final_boss_emitters_stopped;
+extern s32 final_boss_defeated;
+extern f32 rand_range(f32, f32);
+extern s32 rand_below(s32);
+extern f32 rand_angle(void);
+extern void dir_from_angles(void *, f32, f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern void particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+extern s32 moby_play_sound(s32, s32, void *);
+extern void sound_stop(s32);
+extern s32 coll_sphere_push(void *, s32, u8 *, f32);
 
 typedef struct {
     f32 x, y, z, w;
@@ -24,9 +28,9 @@ typedef struct {
     u8 *moby;
     u8 pad1[4];
     V_0035CA68 pos;
-} S_0035CA68;
+} ContactSparkCollResult;
 
-extern S_0035CA68 D_L20_001E9BC0;
+extern ContactSparkCollResult final_boss_coll_result;
 
 typedef struct {
     u8 pad0[0xC];
@@ -36,14 +40,14 @@ typedef struct {
     f32 scroll_v;
     f32 scroll_v_speed;
     s32 flag;
-} St_0035CA68;
+} ContactSparkEmitterVars;
 
 /* Update for a moby that scrolls two texture offsets and, while the hero is touching a moby of
    class 0x10FB, sprays sparks from the contact point and keeps sound 1 playing. Two level flags
    switch it off for good and remove its collision. */
-void func_L20_0035CA68(u8 *moby)
+void contact_spark_emitter_update(u8 *moby)
 {
-    St_0035CA68 *pvars;
+    ContactSparkEmitterVars *pvars;
     u8 *sound_record;
     u8 *touched_moby;
     s32 slot;
@@ -58,7 +62,7 @@ void func_L20_0035CA68(u8 *moby)
     V_0035CA68 old;
     V_0035CA68 spark_pos;
 
-    pvars = *(St_0035CA68 **)(moby + 0x68);
+    pvars = *(ContactSparkEmitterVars **)(moby + 0x68);
     if (moby[0x20] == 0) {
         moby[0x20] = 2;
         *(u16 *)(moby + 0x34) |= 0x41;
@@ -72,48 +76,48 @@ void func_L20_0035CA68(u8 *moby)
         pvars->scroll_u -= 8.0f;
     if (pvars->scroll_v >= 8.0f)
         pvars->scroll_v -= 8.0f;
-    pvars->scroll_u_speed = func_003824E0(0.003f, 0.005f);
-    pvars->scroll_v_speed = func_003824E0(0.001f, 0.0025f);
+    pvars->scroll_u_speed = rand_range(0.003f, 0.005f);
+    pvars->scroll_v_speed = rand_range(0.001f, 0.0025f);
 
-    if (D_L20_001DEBF4 != 0 && pvars->flag == 0) {
+    if (final_boss_emitters_stopped != 0 && pvars->flag == 0) {
         *(s32 *)(moby + 0x98) = 0;
         moby[0x20] = 3;
     }
-    if (D_L20_001DEBF0 != 0) {
+    if (final_boss_defeated != 0) {
         *(s32 *)(moby + 0x98) = 0;
         moby[0x20] = 3;
     }
 
-    probe_pos = *(V_0035CA68 *)D_1A4C60;
+    probe_pos = *(V_0035CA68 *)hero_position;
     probe_pos.z += 0.75f;
-    if (func_L01_003FB640(&probe_pos, 0, *(u8 **)(D_1A4C60 + 0x2540), 0.5f) != 0
-        && (touched_moby = D_L20_001E9BC0.moby) != 0 && *(s16 *)(touched_moby + 0xAA) == 0x10FB) {
-        spark_pos = D_L20_001E9BC0.pos;
+    if (coll_sphere_push(&probe_pos, 0, *(u8 **)(hero_position + 0x2540), 0.5f) != 0
+        && (touched_moby = final_boss_coll_result.moby) != 0 && *(s16 *)(touched_moby + 0xAA) == 0x10FB) {
+        spark_pos = final_boss_coll_result.pos;
         for (i = 0; i < 3; i++) {
             slot_index = pvars->sound_slot;
-            if (slot_index == -1 || (sound_record = &D_1A30B0[slot_index * 128], *(u8 **)(sound_record + 0xDC) != moby) || sound_record[0xD0] == 0)
-                pvars->sound_slot = func_003A52A0(1, 4, moby);
-            size = func_003824E0(1.0f, 2.0f);
-            roll_direction = func_00382468(2);
+            if (slot_index == -1 || (sound_record = &sound_slots_base[slot_index * 128], *(u8 **)(sound_record + 0xDC) != moby) || sound_record[0xD0] == 0)
+                pvars->sound_slot = moby_play_sound(1, 4, moby);
+            size = rand_range(1.0f, 2.0f);
+            roll_direction = rand_below(2);
             if (roll_direction == 0)
                 roll_direction--;
-            yaw = func_00382538();
-            pitch = func_003824E0(0.34906584f, 1.5358897f);
-            func_00382760(&velocity, func_003824E0(0.05f, 0.1f), yaw, pitch);
+            yaw = rand_angle();
+            pitch = rand_range(0.34906584f, 1.5358897f);
+            dir_from_angles(&velocity, rand_range(0.05f, 0.1f), yaw, pitch);
             old = spark_pos;
-            spark_pos.x += func_L01_00443A18(0.0f, 0.15f);
-            spark_pos.y += func_L01_00443A18(0.0f, 0.15f);
-            spark_pos.z += func_L01_00443A18(0.0f, 0.15f);
-            func_L01_0046B458(&spark_pos, 12, size * 0.1f, size, 0xFF803040, 0, roll_direction, &velocity, 0.006f, 0);
+            spark_pos.x += rand_range_signed(0.0f, 0.15f);
+            spark_pos.y += rand_range_signed(0.0f, 0.15f);
+            spark_pos.z += rand_range_signed(0.0f, 0.15f);
+            particle_spawn_sparkle(&spark_pos, 12, size * 0.1f, size, 0xFF803040, 0, roll_direction, &velocity, 0.006f, 0);
         }
     } else {
         slot = pvars->sound_slot;
         if (slot != -1) {
             u8 *playing_record;
 
-            playing_record = D_1A30B0 + slot * 128;
+            playing_record = sound_slots_base + slot * 128;
             if (*(u8 **)(playing_record + 0xDC) == moby && playing_record[0xD0] != 0)
-                func_003A4F28(slot);
+                sound_stop(slot);
         }
         pvars->sound_slot = -1;
     }

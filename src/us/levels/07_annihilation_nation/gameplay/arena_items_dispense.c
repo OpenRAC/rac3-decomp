@@ -1,41 +1,43 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_00332098 (src/levels/07_annihilation_nation/L07_00332098.c) */
 /* localdecomp:start func_L07_00331958 */
-typedef struct Ent_332098 {
+typedef struct ArenaObstacleGroupVars {
     u8 b0;
     u8 pad1[0xB];
-} Ent_332098;
+} ArenaObstacleGroupVars;
 typedef struct Tab_332098 {
     u8 pad0[4];
-    Ent_332098 *ents;
+    ArenaObstacleGroupVars *ents;
     u8 pad8[8];
 } Tab_332098;
-typedef struct Vars_332098 {
+typedef struct ArenaItemDispenseVars {
     u8 pad0[0x50];
     s32 slot[8];
     u8 pad70[0x9E - 0x70];
     u8 b9E;
     u8 b9F;
-} Vars_332098;
+} ArenaItemDispenseVars;
 extern Tab_332098 D_L07_002B0D40_00331958[];
 __asm__(".extern D_L07_002B0D40_00331958, 16");
 extern u8 *D_L07_001DF41C_00331958;
 __asm__(".extern D_L07_001DF41C_00331958, 16");
-extern s32 func_L07_00333450(void);
-extern s32 func_L07_003334B8(void *);
+extern s32 arena_item_count(void);
+extern s32 arena_special_item_out(void *);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
-extern s32 func_L02_0039E538(void *, s32);
-extern s32 func_L07_003A0D08(void);
-extern void func_L07_003A0BC0(s32, void *, s32, s32);
+extern s32 item_machine_request_item(void *, s32);
+extern s32 sound_stream_queue_idle_frames(void);
+extern void sound_stream_queue_add(s32, void *, s32, s32);
 
 /* Updates a ring of eight slots for the object from a table entry: spreads the active count over
- * them with random rotation, calling func_L02_0039E538 to switch each on or off and playing a sound
+ * them with random rotation, calling `item_machine_request_item` to switch each on or off and playing a sound
  * when one first lights. */
-void func_L07_00331958(u8 *obj) {
-    Vars_332098 *vars = *(Vars_332098 **)(obj + 0x68);
-    Ent_332098 *ent = D_L07_002B0D40_00331958[vars->b9E].ents + vars->b9F;
+void arena_items_dispense_us(u8 *obj) {
+    ArenaItemDispenseVars *vars = *(ArenaItemDispenseVars **)(obj + 0x68);
+    ArenaObstacleGroupVars *ent = D_L07_002B0D40_00331958[vars->b9E].ents + vars->b9F;
     s32 flag;
     s32 diff;
     s32 rnd;
@@ -48,10 +50,10 @@ void func_L07_00331958(u8 *obj) {
     if (ent->b0 == 0) {
         return;
     }
-    diff = 8 - func_L07_00333450();
+    diff = 8 - arena_item_count();
     flag = ent->b0 == 2;
     if (flag) {
-        if (func_L07_003334B8(obj) != 0) {
+        if (arena_special_item_out(obj) != 0) {
             flag = 0;
         }
     }
@@ -74,15 +76,15 @@ void func_L07_00331958(u8 *obj) {
             }
             p = D_L07_001DF41C_00331958 + (vars->slot[k] << 8);
             if (flag) {
-                if (func_L02_0039E538(p, 1) == 0) {
+                if (item_machine_request_item(p, 1) == 0) {
                     continue;
                 }
-                if (func_L07_003A0D08() != 0) {
-                    func_L07_003A0BC0((u8)func_0037E208(0x25, 0x26), obj, 0, 0x78);
+                if (sound_stream_queue_idle_frames() != 0) {
+                    sound_stream_queue_add((u8)func_0037E208(0x25, 0x26), obj, 0, 0x78);
                 }
                 flag = 0;
             } else if (carry) {
-                func_L02_0039E538(p, 0);
+                item_machine_request_item(p, 0);
             }
         }
     }

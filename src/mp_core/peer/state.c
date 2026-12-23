@@ -62,18 +62,18 @@ typedef struct {
     void *(*open)(s32, s32);
     u8 pad14[4];
     s32 (*commit)(s32, s32, s32, void *);
-} ResourceApi_00175C18;
+} DmeImageApi;
 
-extern ResourceApi_00175C18 *dme_image_api;
+extern DmeImageApi *dme_image_api;
 
 /* localdecomp:start peer_encode_image */
-typedef struct ImageEncoder_175B60 {
+typedef struct PeerImageEncoder {
     u8 pad00[0x38];
     s32 frames;
     u8 pad3C[4];
     s32 elapsed;
     u8 pad44[0xC];
-    s32 (*poll)(struct ImageEncoder_175B60 *, s32, s32, s32);
+    s32 (*poll)(struct PeerImageEncoder *, s32, s32, s32);
     u8 pad54[0x44];
     s32 ready;
     s32 source;
@@ -81,12 +81,12 @@ typedef struct ImageEncoder_175B60 {
     s32 luma;
     s32 chromaU;
     s32 chromaV;
-} ImageEncoder_175B60;
+} PeerImageEncoder;
 
 
 /* peer_encode_image: Poll stream for three image planes and encode them into data. Return the
  * encoder result or 0 when no frame is ready. */
-s32 peer_encode_image(ImageEncoder_175B60 *stream, void *data, s32 capacity) {
+s32 peer_encode_image(PeerImageEncoder *stream, void *data, s32 capacity) {
     s32 result;
 
     result = 0;
@@ -100,13 +100,13 @@ s32 peer_encode_image(ImageEncoder_175B60 *stream, void *data, s32 capacity) {
 }
 /* localdecomp:end peer_encode_image */
 /* localdecomp:start peer_decode_image */
-typedef struct ImageDecoder_175C18 {
+typedef struct PeerImageDecoder {
     u8 pad00[0x3C];
     s32 frames;
     u8 pad40[4];
     s32 elapsed;
     u8 pad48[0xC];
-    s32 (*deliver)(struct ImageDecoder_175C18 *, s32, void *);
+    s32 (*deliver)(struct PeerImageDecoder *, s32, void *);
     u8 pad58[0x44];
     s32 source;
     s32 format;
@@ -114,7 +114,7 @@ typedef struct ImageDecoder_175C18 {
     s32 luma;
     s32 chromaU;
     s32 chromaV;
-} ImageDecoder_175C18;
+} PeerImageDecoder;
 
 typedef struct {
     u8 pad00[0x34];
@@ -125,13 +125,13 @@ typedef struct {
     u8 pad848[0x10];
     s32 pending;
     u8 *pendingData;
-} Channel_00175C18;
+} PeerImageReceiver;
 
 extern s32 peer_read_image(); /* defined with ImageRing_17C948 * in 17C948.c */
 
 /* peer_decode_image: Take a pending or queued frame from channel and deliver it through stream
  * after decoding. Return 0 even if no frame is ready. */
-s32 peer_decode_image(ImageDecoder_175C18 *stream, Channel_00175C18 *channel) {
+s32 peer_decode_image(PeerImageDecoder *stream, PeerImageReceiver *channel) {
     u8 buffer[0x7E00];
     s32 frameReady;
     u8 *data;
@@ -197,7 +197,7 @@ s32 peer_drain_audio(void *peer, PeerAudioQueue *packet) {
 }
 /* localdecomp:end peer_drain_audio */
 
-extern s32 peer_encode_image(ImageEncoder_175B60 *, void *, s32);
+extern s32 peer_encode_image(PeerImageEncoder *, void *, s32);
 extern void peer_send_image_packet(void *peer, u8 *data, s32 size);
 
 /* localdecomp:start peer_send_image */
@@ -222,18 +222,18 @@ typedef struct {
     void *connectState;
     u8 padC0[0x14];
     void *asyncConnect;
-} PeerStorage_175EA8;
+} PeerStateStorage;
 extern s32 dme_heap_calloc(void *, unsigned long);
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start peer_allocate_state */
 /* peer_allocate_state: Allocate and zero the peer state. Return its address or null. */
 void *peer_allocate_state(void) {
-    PeerStorage_175EA8 *peer = 0;
+    PeerStateStorage *peer = 0;
 
-    dme_heap_calloc(&peer, sizeof(PeerStorage_175EA8));
+    dme_heap_calloc(&peer, sizeof(PeerStateStorage));
     if (peer != 0) {
-        func_0011D534(peer, 0, sizeof(PeerStorage_175EA8));
+        func_0011D534(peer, 0, sizeof(PeerStateStorage));
         peer->streamType = 0;
         peer->channelState = 0;
         peer->connectState = 0;

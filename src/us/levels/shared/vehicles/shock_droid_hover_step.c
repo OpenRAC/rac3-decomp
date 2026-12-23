@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_003F52E0 (src/levels/shared/L40_003F52E0.c) */
 /* localdecomp:start func_L40_003F4E20 */
@@ -7,13 +9,13 @@ extern f32 func_00388770(void *v);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388978(f32);
-extern s32 func_L01_003F9498(void *, s32, u8 *, f32);
-extern s32 func_L40_003F4D88(f32 *v);
-extern vu0_v4 D_L40_0025BB30;
+extern s32 coll_sphere_push(void *, s32, u8 *, f32);
+extern s32 vec3_within_ten(f32 *v);
+extern vu0_v4 coll_probe_result_point_l40_us;
 
 /* Moves a moby along its velocity with a speed that is damped and capped, bobs its height with a
  * sine of an angle, clamps the vertical step, and pushes it out of the hero with coll_sphere_push. */
-void func_L40_003F4E20(u8 *m) {
+void shock_droid_hover_step(u8 *m) {
     u8 *v = *(u8 **)(m + 0x68);
     vu0_v4 tmp;
     f32 len;
@@ -41,9 +43,9 @@ void func_L40_003F4E20(u8 *m) {
     *(f32 *)(v + 0x2B8) = z;
     tmp = *(vu0_v4 *)(m + 0x10);
     tmp.z += 0.8f;
-    if (func_L01_003F9498(&tmp, 0, m, 0.8f) != 0) {
-        vec_sub_ba(&tmp, &D_L40_0025BB30, m + 0x10);
-        if (func_L40_003F4D88(&tmp.x) != 0) {
+    if (coll_sphere_push(&tmp, 0, m, 0.8f) != 0) {
+        vec_sub_ba(&tmp, &coll_probe_result_point_l40_us, m + 0x10);
+        if (vec3_within_ten(&tmp.x) != 0) {
             if (tmp.z > 0.05000000447f) {
                 tmp.z = 0.05000000447f;
             } else if (tmp.z < -0.05000000447f) {

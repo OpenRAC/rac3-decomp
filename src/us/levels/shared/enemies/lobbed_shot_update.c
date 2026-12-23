@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L01_003B64B8 */
 #include "vu0.h"
-/* NTSC-U counterpart of func_L01_003B7CB8. The trail and impact record is shared with func_L01_003034C0. */
+/* NTSC-U counterpart of func_L01_003B7CB8. The trail and impact record is shared with `projectile_update_trail_impact`. */
 
 typedef struct {
     vu0_v4 pos;
@@ -27,16 +29,16 @@ typedef struct {
 typedef struct {
     u8 pad00[0xF0];
     f32 rotation;
-} Moby_003B7CB8;
+} LobbedShotMoby;
 
-extern f32 D_L01_001DFBCC;
-extern f32 D_L01_001DFBD0;
+extern f32 frame_load_ratio_l01_us;
+extern f32 frame_load_veldin_us;
 extern s32 D_L01_001DFBC0_003B64B8;
 __asm__(".extern D_L01_001DFBC0_003B64B8, 4");
-extern u8 *D_L01_001EAA98[];
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
+extern u8 *coll_hit_moby_us[];
+extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
 
-void func_L01_003B64B8(u8 *self)
+void lobbed_shot_update(u8 *self)
 {
     extern f32 func_00389380(f32, f32);
     extern f32 func_00388770(void *);
@@ -51,19 +53,19 @@ void func_L01_003B64B8(u8 *self)
     extern void func_003BD360(void *);
     extern s32 func_003CE740(void *, void *, s32, void *, void *);
     extern void func_003CF790(void *, s32, void *, void *, f32);
-    extern s32 func_L01_003F9498(f32, void *, s32, void *);
-    extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32,
+    extern s32 coll_sphere_push(f32, void *, s32, void *);
+    extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32,
                                 f32, f32, f32, f32, f32);
-    extern void func_L01_00462FD0(void *, void *, s32, s32, s32, s32, f32);
-    extern void func_L01_00443628(void *, void *, s32, f32, void *);
-    extern void func_L01_00447D00(u8 *, void *, f32 *, f32, f32,
+    extern void particle_spawn_trailing_spark(void *, void *, s32, s32, s32, s32, f32);
+    extern void damage_info_fill(void *, void *, s32, f32, void *);
+    extern void blast_pieces_spawn_us(u8 *, void *, f32 *, f32, f32,
                                 s32, s32, s32, f32, f32, f32, f32,
                                 s32, f32, s32, s32, s32, u8, s32);
     struct {
         vu0_v4 predicted;
         Hit_003B7CB8 hit;
     } frame;
-    Moby_003B7CB8 *moby;
+    LobbedShotMoby *moby;
     u8 *vars;
     f32 rotation;
     f32 distance;
@@ -76,12 +78,12 @@ void func_L01_003B64B8(u8 *self)
         return;
     }
 
-    moby = (Moby_003B7CB8 *)self;
+    moby = (LobbedShotMoby *)self;
     rotation = func_00389380(moby->rotation, 0.104719765f);
-    distance = D_L01_001DFBCC;
+    distance = frame_load_ratio_l01_us;
     moby->rotation = rotation;
     vec_add_ba(&frame.predicted, self + 0x10, vars);
-    flag = distance > 0.9f || D_L01_001DFBD0 > 0.9f;
+    flag = distance > 0.9f || frame_load_veldin_us > 0.9f;
     if (flag == 0 || (D_L01_001DFBC0_003B64B8 & 1) == 0) {
         len = func_00388770(vars);
         *(vu0_q *)&frame.hit.u20.v = 0;
@@ -95,7 +97,7 @@ void func_L01_003B64B8(u8 *self)
         vec_add_ba(&frame.hit.u10.v, &frame.hit.u10.v, &frame.hit.pos);
         func_00388830(&frame.hit.pos, vars, func_0037E250(0.0f, 1.0f) * len);
         vec_add_ab(&frame.hit.pos, &frame.hit.pos, self + 0x10);
-        func_L01_00466F98(self + 0x10, &frame.hit.u10.v, 7, 0x7F,
+        particle_spawn_ember_us(self + 0x10, &frame.hit.u10.v, 7, 0x7F,
                          0xB0B0B0, 3, 40000.0f, 1000.0f, 1.0f, -0.0004f, 0.0f);
         *(vu0_q *)&frame.hit.u20.v = 0;
         frame.hit.u20.v.z = 0.01f;
@@ -103,12 +105,12 @@ void func_L01_003B64B8(u8 *self)
         func_00389158(&frame.hit.u20.v, &frame.hit.u20.v, self + 0xC0,
                       func_0037E2A8());
         if (func_0013D3E0() & 1) {
-            func_L01_00462FD0(&frame.hit.pos, &frame.hit.u20.v,
+            particle_spawn_trailing_spark(&frame.hit.pos, &frame.hit.u20.v,
                              0x4F007FFF, 0x1FFFFFFF, 0xD, 1, 25000.0f);
         }
     }
 
-    func_L01_00443628(&frame.hit.pos, *(u8 **)(self + 0xB8), 0x10001,
+    damage_info_fill(&frame.hit.pos, *(u8 **)(self + 0xB8), 0x10001,
                      *(f32 *)(vars + 0x14), vars);
     frame.hit.u10.record.class_id = *(u16 *)(self + 0xAA);
     vec_sub_ab(&frame.hit.pos, self + 0x10, *(u8 **)(self + 0xB8) + 0x10);
@@ -121,9 +123,9 @@ void func_L01_003B64B8(u8 *self)
     hit = func_003CE740(self + 0x10, &frame.predicted, 0,
                        *(u8 **)(self + 0xB8), &frame.hit);
     if (hit != 0
-        || func_L01_003F9498(0.3f, self + 0x10, 1, *(u8 **)(self + 0xB8)) != 0
+        || coll_sphere_push(0.3f, self + 0x10, 1, *(u8 **)(self + 0xB8)) != 0
         || func_00388398(vars + 0x10) != 0) {
-        u8 *target = D_L01_001EAA98[0];
+        u8 *target = coll_hit_moby_us[0];
 
         if (target != 0) {
             if (target == *(u8 **)(self + 0xB8)) {
@@ -133,12 +135,12 @@ void func_L01_003B64B8(u8 *self)
             if (*(s16 *)(target + 0xAA) != 0x4E) {
                 func_003CF790(self + 0x10, 0, *(u8 **)(self + 0xB8), &frame.hit, 0.5f);
             }
-            func_L01_00447D00(self, D_L01_001D66B0, 0, 0.0f, 0.0f,
+            blast_pieces_spawn_us(self, zero_vector_us_l01, 0, 0.0f, 0.0f,
                              0, 2, 10, 0.0f, 0.0f, 9.0f, 0.666f,
                              -1, 0.0f, 0, 1, -1, 0, 0x1010001);
             func_003BD360(self);
         } else {
-            func_L01_00447D00(self, D_L01_001D66B0, 0, 0.0f, 0.0f,
+            blast_pieces_spawn_us(self, zero_vector_us_l01, 0, 0.0f, 0.0f,
                              0, 2, 8, 0.0f, 0.0f, 9.0f, 0.5f,
                              -1, 0.0f, 0, 1, -1, 0, 0x1010001);
             func_003BD360(self);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0051E9A8 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0051E9A8;
@@ -14,7 +16,7 @@ typedef struct {
     S_0051E9A8_owner *f30;
     u8 pad34[0xC];
     V4_0051E9A8 v40;
-} P_0051E9A8;
+} MpBlastSpawnVars;
 typedef struct {
     u8 pad0[0x10];
     V4_0051E9A8 v10;
@@ -25,7 +27,7 @@ typedef struct {
     s16 s32;
     u16 flags;
     u8 pad36[0x32];
-    P_0051E9A8 *p68;
+    MpBlastSpawnVars *p68;
     u8 pad6C[0x24];
     s32 f90;
     u8 pad94[0x24];
@@ -34,24 +36,24 @@ typedef struct {
     V4_0051E9A8 vC0;
     u8 padD0[0x10];
     V4_0051E9A8 vE0;
-} O_0051E9A8;
-extern O_0051E9A8 *func_003C24B0(s32, s32);
-extern void func_0038D308(V4_0051E9A8 *, void *);
-extern void func_0038D278(V4_0051E9A8 *);
-extern void func_0038CF68(V4_0051E9A8 *, void *, f32);
-extern void func_0038CE90(V4_0051E9A8 *, V4_0051E9A8 *, V4_0051E9A8 *);
-extern f32 func_0038CE68(V4_0051E9A8 *, V4_0051E9A8 *);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038D098(f32);
-extern void func_0038CE20(V4_0051E9A8 *, V4_0051E9A8 *, f32);
-extern void func_0038D810(V4_0051E9A8 *, f32 *);
-extern void func_0038D5F0(V4_0051E9A8 *, f32 *, V4_0051E9A8 *);
+} MpBlastSpawnMoby;
+extern MpBlastSpawnMoby *moby_spawn(s32, s32);
+extern void mat3_from_euler_vu0(V4_0051E9A8 *, void *);
+extern void mat3_identity(V4_0051E9A8 *);
+extern void vec_set_length(V4_0051E9A8 *, void *, f32);
+extern void vec3_cross(V4_0051E9A8 *, V4_0051E9A8 *, V4_0051E9A8 *);
+extern f32 vec3_dot(V4_0051E9A8 *, V4_0051E9A8 *);
+extern f32 fast_sin(f32);
+extern f32 fast_cos(f32);
+extern void vec_scale(V4_0051E9A8 *, V4_0051E9A8 *, f32);
+extern void front_mat3_from_quat(V4_0051E9A8 *, f32 *);
+extern void matrix_multiply(V4_0051E9A8 *, f32 *, V4_0051E9A8 *);
 
 /* Spawns a class 0x108F explosion moby at a0 for owner a3, storing a1, a2 and the surface normal
    a4 in its pvars and turning it to face along that normal. Returns it, or 0 if none is free. */
-O_0051E9A8 *func_L39_0051E9A8(V4_0051E9A8 *pos, V4_0051E9A8 *velocity, s32 damage_value, S_0051E9A8_owner *owner, V4_0051E9A8 *normal) {
-    O_0051E9A8 *moby = func_003C24B0(0x108F, 0x80);
-    P_0051E9A8 *pvars;
+MpBlastSpawnMoby *mp_blast_spawn(V4_0051E9A8 *pos, V4_0051E9A8 *velocity, s32 damage_value, S_0051E9A8_owner *owner, V4_0051E9A8 *normal) {
+    MpBlastSpawnMoby *moby = moby_spawn(0x108F, 0x80);
+    MpBlastSpawnVars *pvars;
     V4_0051E9A8 rotation;
     V4_0051E9A8 axis;
     V4_0051E9A8 tmp;
@@ -72,18 +74,18 @@ O_0051E9A8 *func_L39_0051E9A8(V4_0051E9A8 *pos, V4_0051E9A8 *velocity, s32 damag
         moby->f90 = owner->f0;
         if (owner != 0) {
             moby->fB8 = owner->f2524;
-            func_0038D308(&moby->vC0, owner->f2524 + 0xF0);
+            mat3_from_euler_vu0(&moby->vC0, owner->f2524 + 0xF0);
         } else {
             moby->fB8 = 0;
-            func_0038D278(&moby->vC0);
+            mat3_identity(&moby->vC0);
         }
-        func_0038CF68(&tmp, normal, -1.0f);
-        func_0038CE90(&axis, &moby->vE0, &tmp);
-        half_angle = func_0038CE68(&moby->vE0, &tmp) * 0.5f;
-        func_0038CE20(&rotation, &axis, func_0038D0B0(half_angle));
-        rotation.w = func_0038D098(half_angle);
-        func_0038D810(&rotation, mat);
-        func_0038D5F0(&moby->vC0, mat, &moby->vC0);
+        vec_set_length(&tmp, normal, -1.0f);
+        vec3_cross(&axis, &moby->vE0, &tmp);
+        half_angle = vec3_dot(&moby->vE0, &tmp) * 0.5f;
+        vec_scale(&rotation, &axis, fast_sin(half_angle));
+        rotation.w = fast_cos(half_angle);
+        front_mat3_from_quat(&rotation, mat);
+        matrix_multiply(&moby->vC0, mat, &moby->vC0);
     }
     return moby;
 }

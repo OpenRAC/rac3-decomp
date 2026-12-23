@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels/level_21.h"
 
 /* localdecomp:start func_L21_003AB490 */
 /* Returns 1 when the moby is in state 6; the group controller counts such members as out. */
-s32 func_L21_003AB490(void *moby) {
+s32 boss_fight_group_member_is_out(void *moby) {
     return (*(u8 *)((u8 *)moby + 0x20)) == 6;
 }
 /* localdecomp:end func_L21_003AB490 */

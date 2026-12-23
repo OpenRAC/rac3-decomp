@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006CB8D8 */
-extern void func_L39_00688460(void *, void *, void *, void *, void *, void *, f32, f32, f32, f32, f32);
+extern void mp_menu_elements_create(void *, void *, void *, void *, void *, void *, f32, f32, f32, f32, f32);
 
 /* mp_team_skin_frame: (screen) Create the shared frame and highlight elements for team and skin
  * picker. */
-void func_L39_006CB8D8(void *screen)
+void mp_team_skin_frame(void *screen)
 {
     u8 scratch[16];
 
-    func_L39_00688460(screen, scratch, scratch, scratch, scratch, scratch, 0.6f, 0.5f, 1.0f, 1.0f, 1.5f);
+    mp_menu_elements_create(screen, scratch, scratch, scratch, scratch, scratch, 0.6f, 0.5f, 1.0f, 1.0f, 1.5f);
 }
 /* localdecomp:end func_L39_006CB8D8 */
 
@@ -41,40 +43,40 @@ typedef struct TeamSkinScreen {
     u8 allowTeam;
 } TeamSkinScreen;
 
-extern s32 func_L39_0066C7D8(s32);
-extern void func_L39_0067F100(s32);
-extern void func_L39_0068AAB8(void *);
-extern void func_L39_0068A4A8(void *, s32, s32, f32, f32, f32, f32, s32);
-extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-extern void func_L39_0068A6D0(void *, s32, s32, f32, f32, f32, f32);
-extern void func_L39_0068B2F8(void *, s32, s32);
-extern void func_L39_006B7E68(void *);
+extern s32 mp_team_name_get(s32);
+extern void mp_menu_slot_push(s32);
+extern void mp_menu_enter(void *);
+extern void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
+extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+extern void mp_menu_scroll_arrow_set(void *, s32, s32, f32, f32, f32, f32);
+extern void mp_menu_select_item(void *, s32, s32);
+extern void mp_profile_editor_set_preview_position(void *);
 extern s32 D_001DE380_sda;
 __asm__(".extern D_001DE380_sda, 4");
 
 /* mp_team_skin_open: (screen) Screen 34 (team and skin picker). Load up to eight teams, apply
  * the caller's permissions and restore the current team and skin. */
-void func_L39_006CB930(TeamSkinScreen *screen)
+void mp_team_skin_open(TeamSkinScreen *screen)
 {
     TeamSkinLabelsRef colors;
     TeamSkinLabelsRef teamLabels;
     TeamSkinWidget **item;
     s32 i;
 
-    teamLabels.labels[0] = func_L39_0066C7D8(0);
-    teamLabels.labels[1] = func_L39_0066C7D8(1);
-    teamLabels.labels[2] = func_L39_0066C7D8(2);
-    teamLabels.labels[3] = func_L39_0066C7D8(3);
-    teamLabels.labels[4] = func_L39_0066C7D8(4);
-    teamLabels.labels[5] = func_L39_0066C7D8(5);
-    teamLabels.labels[6] = func_L39_0066C7D8(6);
-    teamLabels.labels[7] = func_L39_0066C7D8(7);
+    teamLabels.labels[0] = mp_team_name_get(0);
+    teamLabels.labels[1] = mp_team_name_get(1);
+    teamLabels.labels[2] = mp_team_name_get(2);
+    teamLabels.labels[3] = mp_team_name_get(3);
+    teamLabels.labels[4] = mp_team_name_get(4);
+    teamLabels.labels[5] = mp_team_name_get(5);
+    teamLabels.labels[6] = mp_team_name_get(6);
+    teamLabels.labels[7] = mp_team_name_get(7);
     colors = teamLabels;
-    func_L39_0067F100(0x420000);
-    func_L39_0068AAB8(screen);
-    func_L39_0068A4A8(screen, 0, 1, 0.602f, 0.666f, 0.065f, 0.435f, 0x332299DE);
-    func_L39_00689F00(screen, 0, 3, 3, 1.5f, 1.5f, 0.435f, 0.048f, 0.05f, 0.1f);
-    func_L39_0068A6D0(screen, 0, 0x332299DE, 0.602f, 0.667f, 0.455f, 0.15f);
+    mp_menu_slot_push(0x420000);
+    mp_menu_enter(screen);
+    mp_menu_row_bars_set(screen, 0, 1, 0.602f, 0.666f, 0.065f, 0.435f, 0x332299DE);
+    mp_menu_highlight_set(screen, 0, 3, 3, 1.5f, 1.5f, 0.435f, 0.048f, 0.05f, 0.1f);
+    mp_menu_scroll_arrow_set(screen, 0, 0x332299DE, 0.602f, 0.667f, 0.455f, 0.15f);
 
     item = screen->items;
     for (i = 1; i >= 0; i--) {
@@ -86,10 +88,10 @@ void func_L39_006CB930(TeamSkinScreen *screen)
 
     if (screen->allowTeam != 0) {
         screen->items[0]->methods->setState(screen->items[0], 3, 0);
-        func_L39_0068B2F8(screen, 0, 0);
+        mp_menu_select_item(screen, 0, 0);
     } else {
         screen->items[0]->methods->setState(screen->items[0], 2, 0);
-        func_L39_0068B2F8(screen, 1, 0);
+        mp_menu_select_item(screen, 1, 0);
     }
     screen->items[0]->methods->setChoices(screen->items[0], (screen->teamCount > 8) ? 8 : screen->teamCount, &colors);
     if (screen->teamOut != 0) {
@@ -98,6 +100,6 @@ void func_L39_006CB930(TeamSkinScreen *screen)
     if (screen->skinOut != 0) {
         screen->items[1]->methods->setSelection(screen->items[1], *screen->skinOut);
     }
-    func_L39_006B7E68(&D_001DE380_sda);
+    mp_profile_editor_set_preview_position(&D_001DE380_sda);
 }
 /* localdecomp:end func_L39_006CB930 */

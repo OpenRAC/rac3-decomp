@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/pickups/vendor_input_update.h"
 
 typedef struct {
     s32 id;
@@ -6,25 +11,25 @@ typedef struct {
     u8 b16;
     u8 b17;
     u8 pad18[2];
-} Slot_004B6C98;
+} VendorPriceSlot;
 typedef struct {
     u8 pad0[128];
     s32 cur;
     u8 pad84[188];
-    Slot_004B6C98 slots[79];
+    VendorPriceSlot slots[79];
     u8 pad76C[16];
     s32 unk77C;
-} S_00244740;
+} VendorScreenState;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} S_002C5640;
+} VendorPricedRow;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} Info_004B6C98;
+} VendorPriceRow;
 typedef struct {
     u8 active;
     u8 pad[0xEF];
@@ -43,7 +48,7 @@ typedef struct {
 typedef struct {
     s32 v[5];
 } Tbl_004B7420;
-typedef struct { u8 p0[72]; s32 f72; } A_4BBAF0;
+typedef struct { u8 p0[72]; s32 f72; } VendorSaveFlags;
 typedef struct {
     s32 type;
     u8 b4;
@@ -51,21 +56,21 @@ typedef struct {
     u8 b16;
     u8 p17[2];
     u8 b19;
-} E_4BBAF0;
+} VendorFlagRow;
 typedef struct {
     u8 p0[320];
-    E_4BBAF0 e[76];
+    VendorFlagRow e[76];
     u8 p1[1856 - 320 - 76 * 20];
     s32 count;
     u8 p2[44];
     s32 f1904;
     u8 p3[4];
     s32 f1912;
-} B_4BBAF0;
+} VendorFlagScreen;
 typedef struct {
     char pad[1916];
     s32 v;
-} Unk244740;
+} VendorDiscountScreen;
 typedef struct {
     s32 id;
     s32 f4;
@@ -75,27 +80,27 @@ typedef struct {
 } Ent4BD808;
 
 /* declared by functions of L01_004BA278.c, which this file was cut from */
-extern S_00244740 D_L01_002446C0[];
-extern void func_0011B2E8(s32, u8 *, s32);
+extern VendorScreenState vendor_screen[];
+extern void libc_sprintf(s32, u8 *, s32);
 
 /* localdecomp:start func_L01_004BDF08 */
-extern s32 D_L01_00244710[];
-extern void func_L01_004BD618(void);
-extern void func_L01_004BDBA0(void);
+extern s32 vendor_mode[];
+extern void vendor_list_buttons(void);
+extern void vendor_skin_buttons(void);
 
 /* Runs the button handling for the vendor's current mode. */
-void func_L01_004BDF08(void) {
-    s32 mode = D_L01_00244710[0];
+void vendor_input_update(void) {
+    s32 mode = vendor_mode[0];
     switch (mode) {
     case 0:
     case 2:
-        func_L01_004BD618();
+        vendor_list_buttons();
         break;
     case 3:
-        func_L01_004BD618();
+        vendor_list_buttons();
         break;
     case 5:
-        func_L01_004BDBA0();
+        vendor_skin_buttons();
         break;
     }
 }
@@ -118,14 +123,14 @@ typedef struct {
     f32 ry;
     f32 rz;
     u8 padFC[4];
-} Obj_004BDF78;
+} VendorPreviewMoby;
 typedef struct {
     s32 type;
     s32 timer;
     s32 pending;
     u8 pad0C[0x28 - 0x0C];
     u8 *anchor;
-    Obj_004BDF78 *objs;
+    VendorPreviewMoby *objs;
     u8 pad30[4];
     s32 nobjs;
     u8 pad38[0x50 - 0x38];
@@ -155,7 +160,7 @@ typedef struct {
     u8 matrix[0x10];
     u8 xD0[0x10];
     u8 xE0[0x10];
-} UI_004BDF78;
+} VendorFrameScreen;
 typedef struct {
     u8 pad0[0x140];
     f32 stickx;
@@ -163,21 +168,21 @@ typedef struct {
     u8 pad148[0x1C0 - 0x148];
     s32 held;
     s32 pressed;
-} Pad_004BDF78;
-extern UI_004BDF78 D_L01_002446C0_004BDF78;
-extern Pad_004BDF78 *D_001D52FC;
+} VendorFramePad;
+extern VendorFrameScreen vendor_screen_004BDF78;
+extern VendorFramePad *hero_pad;
 __asm__(".extern D_001D52FC, 16");
-extern Pad_004BDF78 *D_001D52FC_sda;
+extern VendorFramePad *hero_pad_l01_sda;
 __asm__(".extern D_001D52FC_sda, 4");
-extern f32 D_L01_001DAC50;
+extern f32 vendor_transition_progress;
 extern f32 D_L01_001DAD5C;
-extern s32 D_L01_001DABA0;
-extern s32 D_L01_001DABA8;
-extern s32 D_L01_001DABD8;
-extern s32 D_L01_001D7BE0;
-extern s32 D_L01_001E0F88;
-extern s32 D_L01_001E0F8C;
-extern s32 D_L01_001E0F90;
+extern s32 vendor_preview_delay_frames;
+extern s32 vendor_saved_challenge_index;
+extern s32 vendor_close_argument;
+extern s32 challenge_current_index;
+extern s32 vendor_left_hold_frames;
+extern s32 vendor_right_hold_frames;
+extern s32 vendor_prev_pressed_buttons;
 __asm__(".extern D_L01_001DAC50, 4");
 __asm__(".extern D_L01_001DAD5C, 4");
 __asm__(".extern D_L01_001DABA0, 4");
@@ -185,12 +190,12 @@ __asm__(".extern D_L01_001DABA8, 4");
 __asm__(".extern D_L01_001DABD8, 4");
 __asm__(".extern D_L01_001D7BE0, 4");
 __asm__(".extern D_L01_001E0F90, 4");
-extern s32 D_L01_001E0F7C;
+extern s32 vendor_fade_frame;
 __asm__(".extern D_L01_001E0F7C, 16");
-extern u8 D_00143950[];
-typedef struct { s32 id; u8 pad4[16]; } Item_004BDF78;
-typedef struct { u8 pad0[0x4590]; Item_004BDF78 items[64]; } Toc_004BDF78;
-extern Toc_004BDF78 D_00160C40_004BDF78;
+extern u8 display_is_50hz[];
+typedef struct { s32 id; u8 pad4[16]; } GadgetTocEntry;
+typedef struct { u8 pad0[0x4590]; GadgetTocEntry items[64]; } GadgetTocView;
+extern GadgetTocView disc_toc;
 extern s16 D_0016C6A4[];
 
 /* Scales a raw analog stick value down by 100. */
@@ -201,42 +206,42 @@ static __inline__ f32 stick_004BDF78(f32 raw) {
 /* Per-frame update of the vendor menu: runs the opening, active and closing states, counts how
    long Left and Right are held, fades and turns the preview models (the analog stick turns the
    ship), and runs input, purchase and line updates. */
-void func_L01_004BDF78(void) {
-    extern void func_L01_004C1460(s32);
-    extern void func_L01_004C3840(s32);
-    extern void func_L01_004C42D0(s32);
-    extern void func_L01_004C4D90(s32);
-    extern void func_L01_004C26A8(void);
-    extern void func_003A2750(s32);
-    extern void func_0039AA38(s32);
-    extern void func_L01_0042D110(s32);
-    extern void func_003E5520(void);
-    extern void func_003CD058(void);
-    extern void func_L01_004AB0E0(void);
-    extern void func_L01_004E20E8(void);
-    extern void func_003CD350(void);
-    extern void func_003A0F98(s32, s32);
-    extern void func_00396568(s32);
-    extern void func_L01_003EB350(s32, void *);
-    extern void func_L01_003EB3C0(s32, void *);
-    extern void func_003D0B20(void);
-    extern void func_003E55B8(void);
-    extern void func_0038D000(void *, void *, void *);
-    extern f32 func_L01_0040DF68(f32);
-    extern f32 func_0038DAB8(f32, f32);
-    extern void func_003C7C38(void *);
-    extern void func_0038CE20(void *, void *, f32);
-    extern void func_L01_004BF980(void);
-    extern void func_L01_004BDF08(void);
-    extern void func_L01_004BD4A8(void);
+void vendor_frame(void) {
+    extern void vendor_weapon_panel_animate(s32);
+    extern void vendor_armor_screen_fade(s32);
+    extern void vendor_ship_screen_fade(s32);
+    extern void vendor_skin_screen_fade(s32);
+    extern void vendor_screen_close(void);
+    extern void disc_read_update(s32);
+    extern void gadget_prefetch(s32);
+    extern void gadget_select(s32);
+    extern void front_reset_frame_draw_counts(void);
+    extern void moby_update_all(void);
+    extern void sound_emitters_update(void);
+    extern void hero_tick(void);
+    extern void particle_update_all(void);
+    extern void game_mode_pop(s32, s32);
+    extern void hud_widgets_update(s32);
+    extern void camera_scripted_set_position(s32, void *);
+    extern void camera_scripted_set_angles(s32, void *);
+    extern void lights_update(void);
+    extern void level_frame_count_update(void);
+    extern void vec_rotate_by_matrix(void *, void *, void *);
+    extern f32 scale_by_frame_time_inverse(f32);
+    extern f32 angle_add(f32, f32);
+    extern void moby_update_bounds(void *);
+    extern void vec_scale(void *, void *, f32);
+    extern void vendor_preview(void);
+    extern void vendor_input_update(void);
+    extern void vendor_confirm(void);
     extern void func_L01_004C1EA0(void);
-    extern void func_003AF498(void);
-    extern void func_L01_00478898(void);
-    extern void func_L01_004788D0(s32);
-    extern void func_003A4288(void);
+    extern void gui_update_hooks(void);
+    extern void gui_sources_update(void);
+    extern void hud_weapon_fill(s32);
+    extern void front_sound_update(void);
     extern double fabs(double);
     V4_004BDF78 scaled_pos;
-    Obj_004BDF78 *preview_moby;
+    VendorPreviewMoby *preview_moby;
     s32 i;
     s32 gadget_class;
     s32 choice;
@@ -245,144 +250,144 @@ void func_L01_004BDF78(void) {
     f32 stick_turn;
     f32 scale;
 
-    if (D_L01_001DAC50 < 1.0f) D_L01_001DAC50 = 1.0f;
-    switch (D_L01_002446C0_004BDF78.type) {
+    if (vendor_transition_progress < 1.0f) vendor_transition_progress = 1.0f;
+    switch (vendor_screen_004BDF78.type) {
     case 0:
-        D_L01_001DAC50 += 0.1f;
-        if (1.0f <= D_L01_001DAC50) {
-            D_L01_002446C0_004BDF78.type = 1;
-            D_L01_001DAC50 = 1.0f;
-            D_L01_002446C0_004BDF78.timer = 0;
+        vendor_transition_progress += 0.1f;
+        if (1.0f <= vendor_transition_progress) {
+            vendor_screen_004BDF78.type = 1;
+            vendor_transition_progress = 1.0f;
+            vendor_screen_004BDF78.timer = 0;
         }
         break;
     case 2:
-        if (D_L01_002446C0_004BDF78.mode == 0) func_L01_004C1460(1);
-        else if (D_L01_002446C0_004BDF78.mode == 3) func_L01_004C3840(1);
-        else if (D_L01_002446C0_004BDF78.mode == 2) func_L01_004C42D0(1);
-        else if (D_L01_002446C0_004BDF78.mode == 5) func_L01_004C4D90(1);
-        D_L01_001DAC50 += 0.1f;
-        D_L01_001E0F7C++;
-        if (D_L01_001E0F7C >= 12) {
-            func_L01_004C26A8();
-            D_L01_001DAC50 = 1.0f;
-            if (D_L01_002446C0_004BDF78.pending != 0) {
-                choice = D_L01_002446C0_004BDF78.choice;
-                D_L01_002446C0_004BDF78.pending = 0;
+        if (vendor_screen_004BDF78.mode == 0) vendor_weapon_panel_animate(1);
+        else if (vendor_screen_004BDF78.mode == 3) vendor_armor_screen_fade(1);
+        else if (vendor_screen_004BDF78.mode == 2) vendor_ship_screen_fade(1);
+        else if (vendor_screen_004BDF78.mode == 5) vendor_skin_screen_fade(1);
+        vendor_transition_progress += 0.1f;
+        vendor_fade_frame++;
+        if (vendor_fade_frame >= 12) {
+            vendor_screen_close();
+            vendor_transition_progress = 1.0f;
+            if (vendor_screen_004BDF78.pending != 0) {
+                choice = vendor_screen_004BDF78.choice;
+                vendor_screen_004BDF78.pending = 0;
                 if (choice >= 0) {
-                    gadget_class = D_00160C40_004BDF78.items[choice].id;
-                    func_003A2750(1);
-                    func_0039AA38(gadget_class);
-                    func_003A2750(1);
-                    func_L01_0042D110(gadget_class);
+                    gadget_class = disc_toc.items[choice].id;
+                    disc_read_update(1);
+                    gadget_prefetch(gadget_class);
+                    disc_read_update(1);
+                    gadget_select(gadget_class);
                 } else {
                     D_0016C6A4[0] = -1;
                 }
             }
-            D_L01_002446C0_004BDF78.timer = 0;
-            w = D_L01_002446C0_004BDF78.f60;
+            vendor_screen_004BDF78.timer = 0;
+            w = vendor_screen_004BDF78.f60;
             if (w == 0) {
-                func_003E5520();
-                func_003CD058();
-                func_L01_004AB0E0();
-                func_L01_004E20E8();
-                func_003CD350();
+                front_reset_frame_draw_counts();
+                moby_update_all();
+                sound_emitters_update();
+                hero_tick();
+                particle_update_all();
             }
-            if (D_L01_001DABD8 > 0) func_003A0F98(D_L01_001DABD8, 0);
-            else func_003A0F98(0, 0);
-            func_00396568(1);
-            w = D_L01_002446C0_004BDF78.f60;
+            if (vendor_close_argument > 0) game_mode_pop(vendor_close_argument, 0);
+            else game_mode_pop(0, 0);
+            hud_widgets_update(1);
+            w = vendor_screen_004BDF78.f60;
             if (w == 0) {
-                func_L01_003EB350(0, D_L01_002446C0_004BDF78.xD0);
-                func_L01_003EB3C0(0, D_L01_002446C0_004BDF78.xE0);
+                camera_scripted_set_position(0, vendor_screen_004BDF78.xD0);
+                camera_scripted_set_angles(0, vendor_screen_004BDF78.xE0);
             }
-            func_003D0B20();
-            func_003E55B8();
-            if (D_L01_002446C0_004BDF78.mode == 5) D_L01_001D7BE0 = D_L01_001DABA8;
+            lights_update();
+            level_frame_count_update();
+            if (vendor_screen_004BDF78.mode == 5) challenge_current_index = vendor_saved_challenge_index;
         }
         break;
     case 1:
-        if (D_001D52FC->held & 0x8000) D_L01_001E0F88++;
-        else D_L01_001E0F88 = 0;
-        if (D_001D52FC->held & 0x2000) D_L01_001E0F8C++;
-        else D_L01_001E0F8C = 0;
-        if (D_L01_002446C0_004BDF78.fade == 0) {
-            D_L01_002446C0_004BDF78.alpha += 3;
-            if (D_L01_002446C0_004BDF78.alpha >= 0x80) {
-                D_L01_002446C0_004BDF78.alpha = 0x80;
-                D_L01_002446C0_004BDF78.fade = 2;
+        if (hero_pad->held & 0x8000) vendor_left_hold_frames++;
+        else vendor_left_hold_frames = 0;
+        if (hero_pad->held & 0x2000) vendor_right_hold_frames++;
+        else vendor_right_hold_frames = 0;
+        if (vendor_screen_004BDF78.fade == 0) {
+            vendor_screen_004BDF78.alpha += 3;
+            if (vendor_screen_004BDF78.alpha >= 0x80) {
+                vendor_screen_004BDF78.alpha = 0x80;
+                vendor_screen_004BDF78.fade = 2;
             }
-        } else if (D_L01_002446C0_004BDF78.fade == 1) {
-            D_L01_002446C0_004BDF78.spin *= 0.9f;
-            D_L01_002446C0_004BDF78.alpha -= 16;
-            if (D_L01_002446C0_004BDF78.alpha <= 0) {
-                D_L01_001DABA0--;
-                if (D_L01_001DABA0 <= 0) {
-                    D_L01_002446C0_004BDF78.fade = 3;
-                    D_L01_001DABA0 = 4;
+        } else if (vendor_screen_004BDF78.fade == 1) {
+            vendor_screen_004BDF78.spin *= 0.9f;
+            vendor_screen_004BDF78.alpha -= 16;
+            if (vendor_screen_004BDF78.alpha <= 0) {
+                vendor_preview_delay_frames--;
+                if (vendor_preview_delay_frames <= 0) {
+                    vendor_screen_004BDF78.fade = 3;
+                    vendor_preview_delay_frames = 4;
                 }
-                D_L01_002446C0_004BDF78.alpha = 0;
-                D_L01_002446C0_004BDF78.spin = 0.0f;
+                vendor_screen_004BDF78.alpha = 0;
+                vendor_screen_004BDF78.spin = 0.0f;
             }
         }
-        if (D_L01_002446C0_004BDF78.shown && D_L01_002446C0_004BDF78.mode != 0) {
-            for (i = 0; i < D_L01_002446C0_004BDF78.nobjs; i++) {
-                preview_moby = &D_L01_002446C0_004BDF78.objs[i];
-                func_0038D000(&preview_moby->pos, D_L01_002446C0_004BDF78.matrix, D_L01_002446C0_004BDF78.anchor + 0xC0);
-                __asm__("lqc2 $vf1, %0\n\tlqc2 $vf2, %1" : : "m"(preview_moby->pos), "m"(*(V4_004BDF78 *)(D_L01_002446C0_004BDF78.anchor + 0x10)) : "vf1", "vf2");
+        if (vendor_screen_004BDF78.shown && vendor_screen_004BDF78.mode != 0) {
+            for (i = 0; i < vendor_screen_004BDF78.nobjs; i++) {
+                preview_moby = &vendor_screen_004BDF78.objs[i];
+                vec_rotate_by_matrix(&preview_moby->pos, vendor_screen_004BDF78.matrix, vendor_screen_004BDF78.anchor + 0xC0);
+                __asm__("lqc2 $vf1, %0\n\tlqc2 $vf2, %1" : : "m"(preview_moby->pos), "m"(*(V4_004BDF78 *)(vendor_screen_004BDF78.anchor + 0x10)) : "vf1", "vf2");
                 __asm__("vadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(preview_moby->pos) : : "vf1");
-                scale = *(f32 *)(preview_moby->info + 0x24) * D_L01_002446C0_004BDF78.spin;
-                if (D_00143950[0xAD]) scale = scale * D_L01_001DAD5C;
+                scale = *(f32 *)(preview_moby->info + 0x24) * vendor_screen_004BDF78.spin;
+                if (display_is_50hz[0xAD]) scale = scale * D_L01_001DAD5C;
                 preview_moby->scale = scale;
-                if (preview_moby->kind == 0x10E3) preview_moby->alpha = D_L01_002446C0_004BDF78.alpha / 2;
-                else preview_moby->alpha = D_L01_002446C0_004BDF78.alpha;
-                if (D_L01_002446C0_004BDF78.mode != 2) {
-                    preview_moby->rz = func_0038DAB8(preview_moby->rz, func_L01_0040DF68(0.01f));
+                if (preview_moby->kind == 0x10E3) preview_moby->alpha = vendor_screen_004BDF78.alpha / 2;
+                else preview_moby->alpha = vendor_screen_004BDF78.alpha;
+                if (vendor_screen_004BDF78.mode != 2) {
+                    preview_moby->rz = angle_add(preview_moby->rz, scale_by_frame_time_inverse(0.01f));
                 } else {
-                    stick_turn = stick_004BDF78(D_001D52FC_sda->stickx);
-                    stick_tilt = stick_004BDF78(D_001D52FC_sda->sticky);
-                    if (D_L01_002446C0_004BDF78.idle <= 0 || D_L01_002446C0_004BDF78.active != 0) {
-                        D_L01_002446C0_004BDF78.rotx = func_0038DAB8(D_L01_002446C0_004BDF78.rotx,
-                            (D_L01_002446C0_004BDF78.goalx - D_L01_002446C0_004BDF78.rotx) / 150.0f);
-                        D_L01_002446C0_004BDF78.roty = func_0038DAB8(D_L01_002446C0_004BDF78.roty,
-                            (D_L01_002446C0_004BDF78.goaly - D_L01_002446C0_004BDF78.roty) / 150.0f);
-                        D_L01_002446C0_004BDF78.rotz = func_0038DAB8(D_L01_002446C0_004BDF78.rotz,
-                            (D_L01_002446C0_004BDF78.goalz - D_L01_002446C0_004BDF78.rotz) / 150.0f);
+                    stick_turn = stick_004BDF78(hero_pad_l01_sda->stickx);
+                    stick_tilt = stick_004BDF78(hero_pad_l01_sda->sticky);
+                    if (vendor_screen_004BDF78.idle <= 0 || vendor_screen_004BDF78.active != 0) {
+                        vendor_screen_004BDF78.rotx = angle_add(vendor_screen_004BDF78.rotx,
+                            (vendor_screen_004BDF78.goalx - vendor_screen_004BDF78.rotx) / 150.0f);
+                        vendor_screen_004BDF78.roty = angle_add(vendor_screen_004BDF78.roty,
+                            (vendor_screen_004BDF78.goaly - vendor_screen_004BDF78.roty) / 150.0f);
+                        vendor_screen_004BDF78.rotz = angle_add(vendor_screen_004BDF78.rotz,
+                            (vendor_screen_004BDF78.goalz - vendor_screen_004BDF78.rotz) / 150.0f);
                     } else {
-                        D_L01_002446C0_004BDF78.rotz = func_0038DAB8(D_L01_002446C0_004BDF78.rotz, stick_turn);
-                        D_L01_002446C0_004BDF78.roty = func_0038DAB8(D_L01_002446C0_004BDF78.roty, stick_tilt);
+                        vendor_screen_004BDF78.rotz = angle_add(vendor_screen_004BDF78.rotz, stick_turn);
+                        vendor_screen_004BDF78.roty = angle_add(vendor_screen_004BDF78.roty, stick_tilt);
                     }
-                    preview_moby->rx = D_L01_002446C0_004BDF78.rotx;
-                    preview_moby->ry = D_L01_002446C0_004BDF78.roty;
-                    preview_moby->rz = D_L01_002446C0_004BDF78.rotz;
-                    if (fabs(stick_turn) > 0.0001f || fabs(stick_tilt) > 0.0001f) D_L01_002446C0_004BDF78.idle = 180;
+                    preview_moby->rx = vendor_screen_004BDF78.rotx;
+                    preview_moby->ry = vendor_screen_004BDF78.roty;
+                    preview_moby->rz = vendor_screen_004BDF78.rotz;
+                    if (fabs(stick_turn) > 0.0001f || fabs(stick_tilt) > 0.0001f) vendor_screen_004BDF78.idle = 180;
                 }
-                func_003C7C38(preview_moby);
-                if (D_L01_002446C0_004BDF78.mode != 2 && D_L01_002446C0_004BDF78.mode != 5
-                    && D_L01_002446C0_004BDF78.mode != 3) {
-                    func_0038CE20(&scaled_pos, preview_moby, 0.0009765625f);
+                moby_update_bounds(preview_moby);
+                if (vendor_screen_004BDF78.mode != 2 && vendor_screen_004BDF78.mode != 5
+                    && vendor_screen_004BDF78.mode != 3) {
+                    vec_scale(&scaled_pos, preview_moby, 0.0009765625f);
                     preview_moby->pos.x = preview_moby->pos.x + (preview_moby->pos.x - scaled_pos.x);
                     preview_moby->pos.y = preview_moby->pos.y + (preview_moby->pos.y - scaled_pos.y);
-                    func_003C7C38(preview_moby);
+                    moby_update_bounds(preview_moby);
                 }
             }
-            if (D_L01_002446C0_004BDF78.idle > 0) D_L01_002446C0_004BDF78.idle--;
+            if (vendor_screen_004BDF78.idle > 0) vendor_screen_004BDF78.idle--;
         }
-        if (!D_L01_002446C0_004BDF78.locked && D_L01_002446C0_004BDF78.fade == 3
-            && D_L01_002446C0_004BDF78.active == 0 && D_L01_002446C0_004BDF78.scroll == 0) {
-            func_L01_004BF980();
+        if (!vendor_screen_004BDF78.locked && vendor_screen_004BDF78.fade == 3
+            && vendor_screen_004BDF78.active == 0 && vendor_screen_004BDF78.scroll == 0) {
+            vendor_preview();
         }
-        D_L01_002446C0_004BDF78.timer++;
-        func_L01_004BDF08();
-        func_L01_004BD4A8();
+        vendor_screen_004BDF78.timer++;
+        vendor_input_update();
+        vendor_confirm();
         func_L01_004C1EA0();
-        D_L01_001E0F90 = D_001D52FC->pressed;
-        func_00396568(1);
-        func_003AF498();
-        func_L01_00478898();
-        func_L01_004788D0(0);
+        vendor_prev_pressed_buttons = hero_pad->pressed;
+        hud_widgets_update(1);
+        gui_update_hooks();
+        gui_sources_update();
+        hud_weapon_fill(0);
         break;
     }
-    func_003A4288();
+    front_sound_update();
 }
 /* localdecomp:end func_L01_004BDF78 */
 
@@ -392,20 +397,20 @@ typedef struct {
     u8 v;
     s8 yoff;
     s8 width;
-} Glyph_004BE6B8;
+} VendorGlyph;
 typedef struct {
     u8 pad0[0x50];
     s32 mode;
-} Menu_004BE6B8;
-extern S_00244740 D_L01_002446C0[];
-extern Glyph_004BE6B8 D_L01_002EF780[];
-extern long func_00389598(s32);
-extern s32 func_L01_00406210(f32, f32, f32, f32, s32, s32, s32, s32, u32 *, long);
+} VendorTextScreen;
+extern VendorScreenState vendor_screen[];
+extern VendorGlyph vendor_font_glyphs[];
+extern long fx_tex0(s32);
+extern s32 gs_textured_rect_add(f32, f32, f32, f32, s32, s32, s32, s32, u32 *, long);
 
 /* Draws text with the vendor's glyph table, fading each glyph by its distance from the screen
    center line. Characters below 32 are wider button icons drawn in gray; n limits the number of
    characters (-1 for no limit). */
-void func_L01_004BE6B8(unsigned long rgb, u8 *text, s32 max_chars, f32 x, f32 y, f32 scale) {
+void vendor_draw_text(unsigned long rgb, u8 *text, s32 max_chars, f32 x, f32 y, f32 scale) {
     u32 colors[4];
     u32 gray[4];
     long tex;
@@ -417,16 +422,16 @@ void func_L01_004BE6B8(unsigned long rgb, u8 *text, s32 max_chars, f32 x, f32 y,
     u32 color_right;
     s32 is_icon;
     f32 y_offset;
-    Glyph_004BE6B8 *glyphs;
+    VendorGlyph *glyphs;
 
-    tex = func_00389598(2);
-    glyphs = D_L01_002EF780;
+    tex = fx_tex0(2);
+    glyphs = vendor_font_glyphs;
     glyph_size = scale * 16.0f;
     rgb &= 0xFFFFFF;
     for (i = 0; i != max_chars && text[i] != 0; i++) {
         if (glyphs[text[i]].width != 0) {
             y_offset = glyphs[text[i]].yoff * scale;
-            if (((Menu_004BE6B8 *)D_L01_002446C0)->mode == 2) {
+            if (((VendorTextScreen *)vendor_screen)->mode == 2) {
                 alpha_left = 128 - (s32)__builtin_fabs(215.0f - x);
                 alpha_right = 128 - (s32)__builtin_fabs(215.0f - (x + glyph_size));
             } else {
@@ -458,9 +463,9 @@ void func_L01_004BE6B8(unsigned long rgb, u8 *text, s32 max_chars, f32 x, f32 y,
                 gray[1] = c;
                 gray[2] = c;
                 gray[3] = c;
-                func_L01_00406210(x, y + y_offset, scale * 24.0f, scale * 16.0f, glyphs[text[i]].u, glyphs[text[i]].v, 24, 16, gray, tex);
+                gs_textured_rect_add(x, y + y_offset, scale * 24.0f, scale * 16.0f, glyphs[text[i]].u, glyphs[text[i]].v, 24, 16, gray, tex);
             } else if (text[i] > 32) {
-                func_L01_00406210(x, y + y_offset, glyph_size, glyph_size, glyphs[text[i]].u, glyphs[text[i]].v, 16, 16, colors, tex);
+                gs_textured_rect_add(x, y + y_offset, glyph_size, glyph_size, glyphs[text[i]].u, glyphs[text[i]].v, 16, 16, colors, tex);
             }
             x += glyphs[text[i]].width * scale;
         }

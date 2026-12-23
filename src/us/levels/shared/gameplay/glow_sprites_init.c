@@ -1,10 +1,11 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003DEB40 (src/levels/shared/L01_003D9510.c). */
 #include "common.h"
 #include "vu0.h"
 #include "structs/weapon.h"
 
 /* localdecomp:start func_L01_003DCF00 */
-void func_L01_003DCF00(u8 *obj) {
+void glow_sprites_init(u8 *obj) {
     extern s32 func_0037E1D8(s32);
     u8 *v = *(u8 **)(obj + 0x68);
     s32 i;

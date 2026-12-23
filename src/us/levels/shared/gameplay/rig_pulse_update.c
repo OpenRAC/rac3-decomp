@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003AD898 (src/levels/shared/L01_003AC8C0.c): 0.0432 -> 0.03; 0.432 -> 0.3 */
 /* localdecomp:start func_L01_003AC110 */
 extern f32 func_00388978(f32);
 extern void func_003886E8(void *, void *, f32);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
 /* Steps a fade state (0 idle, 1 fading in, 3 fading out) of a moby's effect level, then for each
  * entry of its table scales a vector by that level and a sine wobble and drives a joint layer with
  * joint_layer_drive. */
-void func_L01_003AC110(void *a0, u8 *m) {
+void rig_pulse_update(void *a0, u8 *m) {
     u8 *v = *(u8 **)(m + 0x68);
     s32 i;
     s32 j;
@@ -49,7 +50,7 @@ void func_L01_003AC110(void *a0, u8 *m) {
                 o = m + 0xA0 + (*(s32 *)(e + 4) << 7);
                 s = func_00388978(*(f32 *)(m + 0xD00) + *(f32 *)(e + 0x20));
                 func_003886E8(o + 0x60, e + 0x10, *(f32 *)(m + 0xCFC) * (s * *(f32 *)(e + 0x24) + 1.0f));
-                func_L01_0044B5C8(*(void **)(m + 0x64), o, *(s32 *)e, 0.0299999993f, 0.300000012f);
+                joint_layer_drive(*(void **)(m + 0x64), o, *(s32 *)e, 0.0299999993f, 0.300000012f);
                 e += 0x30;
             }
         }

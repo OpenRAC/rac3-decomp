@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L24_003515A8 (src/levels/24_insomniac_museum/) */
@@ -12,26 +14,26 @@ typedef struct {
     u16 h5A;
     f32 f5C;
     s32 f60;
-} Hit_00350620;
+} LobbedShellHitUs;
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E208(s32, s32);
 extern void func_00388830(void *, void *, f32);
 extern void func_003886E8(f32 *, void *, f32);
 extern f32 func_003887A0(void *);
 extern f32 func_00388A28(f32, f32);
-extern void func_L01_00460318(void *, void *, u32, u32, s32, s32, s32, s32);
-extern void func_L01_0044E108(void *, void *, void *, f32);
+extern void particle_spawn_smoke_puff(void *, void *, u32, u32, s32, s32, s32, s32);
+extern void moby_offset_along_gravity(void *, void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, s32, void *);
-extern s32 func_L01_003F9498(void *, s32, s32, f32);
+extern s32 coll_sphere_push(void *, s32, s32, f32);
 extern void func_0039FE80(s32, s32, void *);
-extern void func_L01_00447D00(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+extern void blast_pieces_spawn_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
 extern void func_003CF790(void *, s32, s32, void *, f32);
 extern void func_003BD360(void *);
 
 /* Steps a projectile moby: on its first frame sets its velocity and smoke, then tests its path with
  * coll_line and coll_sphere_push; on a hit plays a sound, spawns blast pieces, applies ball_damage
  * and removes it. Also removes it outside the map. */
-void func_L24_00350620(u8 *obj) {
+void lobbed_shell_update_us(u8 *obj) {
     u8 *pos = obj + 0x10;
     u8 *s = *(u8 **)(obj + 0x68);
     f32 a20[4];
@@ -58,26 +60,26 @@ void func_L24_00350620(u8 *obj) {
         vec_add_ab(v40, v40, pos);
         r0 = func_0037E208(0x1C, 0x28);
         r1 = func_0037E208(0x28, 0x46);
-        func_L01_00460318(v40, v50, 0x6F00AFFF, 0x100000FF, r0, 0x28, r1, 1);
+        particle_spawn_smoke_puff(v40, v50, 0x6F00AFFF, 0x100000FF, r0, 0x28, r1, 1);
         vec_add_ba(pos, pos, s);
         *(f32 *)(obj + 0xF8) = func_00388A28(*(f32 *)s, *(f32 *)(s + 4));
         *(f32 *)(obj + 0xF4) = -func_00388A28(func_003887A0(s), *(f32 *)(s + 8));
-        func_L01_0044E108(obj, s, s, *(f32 *)(s + 0x18));
-        ((Hit_00350620 *)v40)->owner = obj;
-        ((Hit_00350620 *)v40)->flags = 0x10001;
-        ((Hit_00350620 *)v40)->f5C = *(f32 *)(s + 0x20);
-        ((Hit_00350620 *)v40)->f60 = 1;
+        moby_offset_along_gravity(obj, s, s, *(f32 *)(s + 0x18));
+        ((LobbedShellHitUs *)v40)->owner = obj;
+        ((LobbedShellHitUs *)v40)->flags = 0x10001;
+        ((LobbedShellHitUs *)v40)->f5C = *(f32 *)(s + 0x20);
+        ((LobbedShellHitUs *)v40)->f60 = 1;
         *(vu0_q *)v40 = *(vu0_q *)s;
         func_00388830(v40, v40, *(f32 *)(s + 0x24));
         v40[3] = 5627.925f;
-        ((Hit_00350620 *)v40)->b58 = s[0x28];
-        ((Hit_00350620 *)v40)->b59 = s[0x2C];
-        ((Hit_00350620 *)v40)->h5A = *(u16 *)(obj + 0xAA);
+        ((LobbedShellHitUs *)v40)->b58 = s[0x28];
+        ((LobbedShellHitUs *)v40)->b59 = s[0x2C];
+        ((LobbedShellHitUs *)v40)->h5A = *(u16 *)(obj + 0xAA);
         if (func_003CE740(from, pos, 0, *(s32 *)(s + 0x10), v40) != 0
-            || func_L01_003F9498(pos, 0, *(s32 *)(s + 0x10), 0.2f) != 0) {
+            || coll_sphere_push(pos, 0, *(s32 *)(s + 0x10), 0.2f) != 0) {
             func_0039FE80(0, 0, obj);
             f = *(f32 *)(s + 0x14);
-            func_L01_00447D00(obj, s, 0, (s32)(f * 5.0f), (s32)(f * 4.0f), (s32)(f * 10.0f), -1, 1, 1, -1, 0,
+            blast_pieces_spawn_us(obj, s, 0, (s32)(f * 5.0f), (s32)(f * 4.0f), (s32)(f * 10.0f), -1, 1, 1, -1, 0,
                               0x01010001, 0.0f, 0.0f, f * 4.0f, f + f, 9.0f, *(f32 *)(s + 0x14), f * 15.0f);
             func_003CF790(pos, 0x10, *(s32 *)(s + 0x10), v40, *(f32 *)(s + 0x14) * 4.0f);
             func_003BD360(obj);

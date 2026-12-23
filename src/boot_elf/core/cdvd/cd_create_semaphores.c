@@ -1,63 +1,58 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/cdvd/cd_create_semaphores.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 12A948.c's earlier functions (tools/port_from_us.py) */
-extern s32 func_0012B098(s32);
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-extern s32 D_15A140;
-extern void *D_15A144;
-extern volatile int D_0013F914;
-extern volatile int D_0013F920;
-extern volatile int D_0013F928;
-extern volatile int D_0013F934;
-extern volatile int D_0013F960;
-extern volatile int D_0013F964;
-extern int D_15A140;
-extern void func_0011EE50(s32);
+extern s32 sce_cd_sync_s(s32);
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+extern s32 cd_user_callback;
+extern void *cd_callback_gp;
+extern volatile int cd_callback_thread;
+extern volatile int cdvd_callback_semaphore;
+extern volatile int cd_ncmd_semaphore;
+extern volatile int cdvd_busy;
+extern volatile int cd_completed_command;
+extern volatile int cd_callback_command;
+extern int cd_user_callback;
+extern void interrupt_signal_sema_syscall(s32);
 
 /* localdecomp:start func_0012AC40 */
-typedef struct {
-    int count;
-    int max_count;
-    int init_count;
-    int wait_threads;
-    u32 attr;
-    u32 option;
-} SemaParam_12AC40;
-extern volatile int D_0013F920;
-extern volatile int D_0013F928;
-extern volatile int D_0013F92C;
-extern volatile int D_0013F930;
-extern volatile int D_0013F934;
-extern char D_00151300[];
-extern char D_00151310[];
-extern char D_00151320[];
-extern char D_00151330[];
-extern int func_0011EE20();
+#include "structs/kernel_semaphore_params.h"
+extern volatile int cdvd_callback_semaphore;
+extern volatile int cd_ncmd_semaphore;
+extern volatile int cd_scmd_semaphore;
+extern volatile int cd_rcmd_semaphore;
+extern volatile int cdvd_busy;
+extern char cd_ncmd_semaphore_name[];
+extern char cd_scmd_semaphore_name[];
+extern char cd_rcmd_semaphore_name[];
+extern char cd_callback_semaphore_name[];
+extern int create_sema_syscall();
 
 /* Creates the four disc library semaphores unless the first three already exist, and clears the
-   busy flag. The one in D_0013F920, which signals the callback thread, starts at 0. */
-void func_0012AC40(void)
+   busy flag. The one in `cdvd_callback_semaphore`, which signals the callback thread, starts at 0. */
+void cd_create_semaphores(void)
 {
-    SemaParam_12AC40 params;
+    KernelSemaphoreParams params;
 
-    if (D_0013F928 != -1 && D_0013F92C != -1 && D_0013F930 != -1) {
+    if (cd_ncmd_semaphore != -1 && cd_scmd_semaphore != -1 && cd_rcmd_semaphore != -1) {
         return;
     }
     params.init_count = 1;
     params.max_count = 1;
-    params.option = (u32)D_00151300;
-    D_0013F928 = func_0011EE20(&params);
-    params.option = (u32)D_00151310;
-    D_0013F92C = func_0011EE20(&params);
-    params.option = (u32)D_00151320;
-    D_0013F930 = func_0011EE20(&params);
-    params.option = (u32)D_00151330;
+    params.option = (u32)cd_ncmd_semaphore_name;
+    cd_ncmd_semaphore = create_sema_syscall(&params);
+    params.option = (u32)cd_scmd_semaphore_name;
+    cd_scmd_semaphore = create_sema_syscall(&params);
+    params.option = (u32)cd_rcmd_semaphore_name;
+    cd_rcmd_semaphore = create_sema_syscall(&params);
+    params.option = (u32)cd_callback_semaphore_name;
     params.init_count = 0;
-    D_0013F920 = func_0011EE20(&params);
-    D_0013F934 = 0;
+    cdvd_callback_semaphore = create_sema_syscall(&params);
+    cdvd_busy = 0;
 }
 /* localdecomp:end func_0012AC40 */

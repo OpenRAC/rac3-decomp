@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_09.h"
 
 /* NTSC-U counterpart of func_L09_003BE330 (src/levels/09_tyhrranosis/L09_003BE330.c) */
 #include "vu0.h"
@@ -10,7 +11,7 @@ extern void func_003886E8(void *, void *, f32);
 extern void func_003BEA80(void *, void *);
 extern void func_00389018(void *, s32, f32);
 
-s32 func_L09_003BCAB8(u8 *a0, void *a1) {
+s32 boss_enter_aim_pose(u8 *a0, void *a1) {
     u8 *p = *(u8 **)(a0 + 0x68);
     if (p[0xD41] == 0) {
         p[0xD41] = 2;

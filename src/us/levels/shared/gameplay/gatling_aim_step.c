@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_004272D0 (src/levels/shared/L40_004272D0.c) */
-extern f32 func_L01_0040C018(void *a, void *b);
-extern u8 *func_L39_0061B038(void *);
+extern f32 vec_distance_squared(void *a, void *b);
+extern u8 *moby_get_guber(void *);
 
 /* localdecomp:start func_L40_004269C0 */
 #include "vu0.h"
@@ -13,7 +15,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x1F8];
     f32 a[1];
-} D_004272D0;
+} SiegeMatchState;
 typedef struct {
     u8 pad0[0x80];
     u8 j80[0x60];
@@ -31,24 +33,24 @@ typedef struct {
     s32 f27C;
     u8 pad280[0x2A0 - 0x280];
     s32 f2A0;
-} P_004272D0;
+} GatlingTurretVars;
 
-extern D_004272D0 D_L40_003573E0;
-extern u8 D_L40_003BFF60[];
+extern SiegeMatchState siege_match_state_us;
+extern u8 scramble_table_us[];
 extern f32 *func_0037E0B8(void *);
 extern void func_003886E8(void *, void *, f32);
 extern f32 func_00388800(void *, void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern void func_003BDA38(void *, s32, void *);
-extern void func_L01_0044B5C8(void *, void *, s32, f32, f32);
+extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
-void func_L40_004269C0(u8 *a0) {
+void gatling_aim_step(u8 *a0) {
     V_004272D0 pos;
     V_004272D0 old;
     V_004272D0 d;
     u32 buf[2];
-    P_004272D0 *v;
+    GatlingTurretVars *v;
     f32 *dmg;
     u8 *g;
     u8 *r;
@@ -56,12 +58,12 @@ void func_L40_004269C0(u8 *a0) {
     f32 s;
     s32 x;
 
-    v = *(P_004272D0 **)(a0 + 0x68);
+    v = *(GatlingTurretVars **)(a0 + 0x68);
     if (v->m230 != 0 && v->f2A0 == 0) {
         g = 0;
         dmg = func_0037E0B8(v->m230);
         pos = *(V_004272D0 *)(v->m230 + 0x10);
-        r = func_L39_0061B038(v->m230);
+        r = moby_get_guber(v->m230);
         if (r != 0 && (r[3] & 0xF) == 0) {
             g = r;
         }
@@ -86,7 +88,7 @@ void func_L40_004269C0(u8 *a0) {
                     k = ((s32)p - n) & 7;
                     b = (u8 *)buf;
                     for (i = 0; i < 40; i += 5) {
-                        *b++ = D_L40_003BFF60[m + ((k + i) & 7) * 255];
+                        *b++ = scramble_table_us[m + ((k + i) & 7) * 255];
                     }
                     buf[0] ^= (u32)p;
                     buf[1] ^= buf[0];
@@ -98,7 +100,7 @@ void func_L40_004269C0(u8 *a0) {
             }
         }
         old = pos;
-        if (func_L01_0040C018(&v->p210, &pos) < 0.0001f) {
+        if (vec_distance_squared(&v->p210, &pos) < 0.0001f) {
             if (dmg != 0) {
                 pos = *(V_004272D0 *)(v->m230 + 0x10);
                 func_003886E8(&d, v->m230 + 0xE0, dmg[4] + f);
@@ -112,7 +114,7 @@ void func_L40_004269C0(u8 *a0) {
         } else {
             vec_sub_ab(&d, &pos, &v->p210);
             f = 1.0f;
-            s = D_L40_003573E0.a[v->f27C] * 4.5f;
+            s = siege_match_state_us.a[v->f27C] * 4.5f;
             if (s < f) {
                 s = f;
             }
@@ -142,7 +144,7 @@ store:
     } else {
         qzero(&v->fE0);
     }
-    func_L01_0044B5C8(a0, v->j80, 0, v->f274 + D_L40_003573E0.a[v->f27C] * 0.009f,
+    joint_layer_drive(a0, v->j80, 0, v->f274 + siege_match_state_us.a[v->f27C] * 0.009f,
                       v->f278);
 }
 /* localdecomp:end func_L40_004269C0 */

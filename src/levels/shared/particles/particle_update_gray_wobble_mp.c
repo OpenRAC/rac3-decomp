@@ -1,35 +1,39 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005D2AA0 */
 #include "vu0.h"
-extern s32 D_L39_0024112C;
-extern vu0_v4 D_L39_0024DCC0;
-extern void func_L39_005FFB48(void *, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038D0B0(f32);
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_0038CB00(void *);
-extern void func_003CD250(s32);
+extern s32 frame_count_mp;
+extern vu0_v4 game_camera;
+extern void vec_copy_unless_flag_mp(void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern f32 angle_add(f32, f32);
+extern f32 fast_sin(f32);
+extern void vec_set_length(void *, void *, f32);
+extern s32 timer_tick_short(void *);
+extern void particle_free(s32);
 
 /* Updates a type 99 particle: damps and pulls its velocity, wobbles it every tenth tick, and
    fades it over the last part of its life, in dark or light gray depending on the fade length.
    Frees it when its lifetime ends. */
-void func_L39_005D2AA0(u8 *particle) {
+void particle_update_gray_wobble_mp(u8 *particle) {
     u8 *data = particle + 0x20;
     vu0_v4 wobble;
     f32 phase;
     f32 strength;
 
-    func_L39_005FFB48(particle + 0x10, particle + 0x10);
-    func_0038CE20(data, data, 0.9f);
+    vec_copy_unless_flag_mp(particle + 0x10, particle + 0x10);
+    vec_scale(data, data, 0.9f);
     *(f32 *)(data + 8) -= *(f32 *)(data + 0xC);
     vec_add_ab(particle + 0x10, particle + 0x10, particle + 0x20);
-    if (D_L39_0024112C % 10 == 0) {
-        phase = func_0038DAB8(*(f32 *)(data + 0x1C), 1.0f);
+    if (frame_count_mp % 10 == 0) {
+        phase = angle_add(*(f32 *)(data + 0x1C), 1.0f);
         *(f32 *)(data + 0x1C) = phase;
-        strength = func_0038D0B0(phase) * 0.0075f;
-        func_0038CF68(&wobble, &D_L39_0024DCC0, strength);
+        strength = fast_sin(phase) * 0.0075f;
+        vec_set_length(&wobble, &game_camera, strength);
         vec_add_ab(particle + 0x20, particle + 0x20, &wobble);
     }
     if (*(s16 *)(data + 0x14) >= 160) {
@@ -46,8 +50,8 @@ void func_L39_005D2AA0(u8 *particle) {
         }
     }
     particle[8] += data[0x16];
-    if (func_0038CB00(particle + 0xA)) {
-        func_003CD250((s32)particle);
+    if (timer_tick_short(particle + 0xA)) {
+        particle_free((s32)particle);
     }
 }
 /* localdecomp:end func_L39_005D2AA0 */

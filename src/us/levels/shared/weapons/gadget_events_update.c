@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00672C30 (src/levels/shared/L39_00672828.c) */
 #include "vu0.h"
@@ -51,13 +53,13 @@ typedef struct Me_00672C30 {
 } Me_00672C30;
 
 extern G_00672C30 D_001A5E50_006702E0;
-extern s32 D_L39_0024072C;
+extern s32 mp_app_channel_1_us;
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
 /* Per-frame multiplayer update: sends and clears up to two queued 13-type messages, counts frames
  * since the player's flag at +0x458 and clears a flag after 61, and advances the pending event list
  * when its timestamp has passed. */
-void func_L39_006702E0(Me_00672C30 *a0) {
+void gadget_events_update(Me_00672C30 *a0) {
     Msg_00672C30 m;
     s32 i;
     s32 r;
@@ -72,7 +74,7 @@ void func_L39_006702E0(Me_00672C30 *a0) {
             m.wC = D_001A5E50_006702E0.w128;
             m.w14 = 0;
             if (D_001A5E50_006702E0.w170 == 0) {
-                func_0014AD08(D_001A5E50_006702E0.b7D4 | 0x40, D_001A5E50_006702E0.w4, -1, D_L39_0024072C, 0x20, &m);
+                func_0014AD08(D_001A5E50_006702E0.b7D4 | 0x40, D_001A5E50_006702E0.w4, -1, mp_app_channel_1_us, 0x20, &m);
             }
             *p = -1;
         }

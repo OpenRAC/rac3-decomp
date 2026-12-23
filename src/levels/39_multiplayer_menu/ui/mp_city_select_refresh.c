@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_city_select_refresh.h"
 
 /* localdecomp:start func_L39_006C87E8 */
 typedef struct {
@@ -49,19 +52,19 @@ typedef struct {
     CitySelectPendingData *cities;
 } CitySelectCitiesData;
 __asm__(".extern D_L39_0024D760, 16");
-extern CitySelectCitiesData *D_L39_0024D760;
-extern f32 D_L39_00249854;
-extern f32 D_L39_00249858;
-extern f32 D_L39_00249868[];
-extern f32 D_L39_00249874 __attribute__((section(".data")));
-extern s32 func_L39_006D7018(void *);
-extern void func_L39_0068A4A8(CitySelectListData *, s32, s32, s32, f32, f32, f32, f32);
+extern CitySelectCitiesData *mp_lobby_context;
+extern f32 mp_city_select_row_y;
+extern f32 mp_city_select_row_step;
+extern f32 mp_city_select_row_x[];
+extern f32 mp_city_select_row_width __attribute__((section(".data")));
+extern s32 mp_cities_request(void *);
+extern void mp_menu_row_bars_set(CitySelectListData *, s32, s32, s32, f32, f32, f32, f32);
 
 /* mp_city_select_refresh: (screen) Request locations and rebuild the list on a new revision.
  * Keep up to 50 valid ids and preserve selection by id. */
-void func_L39_006C87E8(CitySelectListData *screen)
+void mp_city_select_refresh(CitySelectListData *screen)
 {
-    CitySelectPendingData *cities = D_L39_0024D760->cities;
+    CitySelectPendingData *cities = mp_lobby_context->cities;
     CitySelectHeaderData *page = 0;
     s32 selectedId;
     s32 i;
@@ -74,7 +77,7 @@ void func_L39_006C87E8(CitySelectListData *screen)
         page = &cities->locations;
     }
     if (screen->requestCities == 1 && cities->pending == 0) {
-        func_L39_006D7018(cities);
+        mp_cities_request(cities);
         screen->revision = cities->revision;
         screen->requestCities = 0;
     }
@@ -115,8 +118,8 @@ void func_L39_006C87E8(CitySelectListData *screen)
     } else {
         screen->list->methods->changeState(screen->list, 2, 0);
     }
-    func_L39_0068A4A8(screen, 0, visibleCount < 8 ? visibleCount : 7, 0x332299DE, D_L39_00249868[0], D_L39_00249854,
-                      D_L39_00249858, D_L39_00249874);
+    mp_menu_row_bars_set(screen, 0, visibleCount < 8 ? visibleCount : 7, 0x332299DE, mp_city_select_row_x[0], mp_city_select_row_y,
+                      mp_city_select_row_step, mp_city_select_row_width);
 }
 /* localdecomp:end func_L39_006C87E8 */
 
@@ -154,13 +157,13 @@ typedef struct CitySelectCachedList {
     CitySelectEnt **items;
 } CitySelectCachedList;
 __asm__(".extern D_L39_0024D760, 16");
-extern f32 D_001DE144_sda;
-extern f32 D_001DE148_sda;
-extern s32 func_00381FF0(s32);
+extern f32 mp_city_select_row_y_sda;
+extern f32 mp_city_select_row_step_sda;
+extern s32 text_get(s32);
 
 /* mp_city_select_filter: (screen) Add an id-zero choice before the cached cities. Mode 3 skips
  * the current location. */
-void func_L39_006C89D8(CitySelectScreen *screen)
+void mp_city_select_filter(CitySelectScreen *screen)
 {
     void *names[52];
     u8 *cities;
@@ -168,7 +171,7 @@ void func_L39_006C89D8(CitySelectScreen *screen)
     CitySelectEnt *city;
     s32 cityCount, id, i, visibleCount, selectedRow, oldRow, oldId, homeId, revision;
 
-    cities = (u8 *)((s32 *)D_L39_0024D760)[0x78 / 4];
+    cities = (u8 *)((s32 *)mp_lobby_context)[0x78 / 4];
     page = 0;
     if (cities[0xD] != 0) {
         page = (CitySelectCachedList *)(cities + 0x14);
@@ -181,7 +184,7 @@ void func_L39_006C89D8(CitySelectScreen *screen)
         return;
     }
     screen->revision = revision;
-    names[0] = (void *)func_00381FF0(0xFBF);
+    names[0] = (void *)text_get(0xFBF);
     /* Reserve row zero for the special choice. */
     screen->cityIds[0] = 0;
     cityCount = page->count;
@@ -195,7 +198,7 @@ void func_L39_006C89D8(CitySelectScreen *screen)
     if (oldRow != -1) {
         oldId = screen->cityIds[oldRow];
     }
-    homeId = *(s32 *)((u8 *)((s32 *)D_L39_0024D760)[0x30 / 4] + 0x28);
+    homeId = *(s32 *)((u8 *)((s32 *)mp_lobby_context)[0x30 / 4] + 0x28);
     visibleCount = 1;
     for (i = 0; i < screen->count; i++) {
         city = page->items[i];
@@ -218,8 +221,8 @@ void func_L39_006C89D8(CitySelectScreen *screen)
     } else {
         screen->list->methods->changeState(screen->list, 2, 0);
     }
-    func_L39_0068A4A8((CitySelectListData *)screen, 0, visibleCount < 8 ? visibleCount : 7, 0x332299DE,
-                      D_L39_00249868[0], D_001DE144_sda, D_001DE148_sda, D_L39_00249874);
+    mp_menu_row_bars_set((CitySelectListData *)screen, 0, visibleCount < 8 ? visibleCount : 7, 0x332299DE,
+                      mp_city_select_row_x[0], mp_city_select_row_y_sda, mp_city_select_row_step_sda, mp_city_select_row_width);
 }
 /* localdecomp:end func_L39_006C89D8 */
 

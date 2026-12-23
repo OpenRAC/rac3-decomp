@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
-typedef struct S_L02_003532F0 {
+typedef struct EmitterSplash {
     f32 x;
     f32 y;
     u8 pad08[0xC];
     s32 state;
     f32 t18;
     f32 t1C;
-} S_L02_003532F0;
-typedef struct T_L02_003532F0 {
+} EmitterSplash;
+typedef struct SplashStage {
     f32 thr;
     f32 pad[6];
-} T_L02_003532F0;
+} SplashStage;
 typedef struct O_L02_003532F0 {
     u8 pad00[0x20];
     s32 count;
@@ -20,7 +21,7 @@ typedef struct O_L02_003532F0 {
     f32 vy;
 } O_L02_003532F0;
 
-typedef struct B_L02_00352C80 {
+typedef struct SplashEmitterVars {
     s32 id;
     u8 pad04[0x1C];
     s32 cnt20;
@@ -35,21 +36,21 @@ typedef struct B_L02_00352C80 {
     s32 flag50;
     f32 f54;
     f32 f58;
-} B_L02_00352C80;
-typedef struct A_L02_00352C80 {
+} SplashEmitterVars;
+typedef struct SplashEmitterMoby {
     u8 pad00[0x20];
     u8 b20;
     u8 pad21[0x47];
-    B_L02_00352C80 *sub;
-} A_L02_00352C80;
+    SplashEmitterVars *sub;
+} SplashEmitterMoby;
 
 /* declared by functions of L02_00352C80.c, which this file was cut from */
-extern void func_L02_003536B8(u8 *);
+extern void splash_emitter_draw(u8 *);
 
 /* localdecomp:start func_L02_003536B8 */
-extern void func_L02_003536D8(s32);
+extern void splash_emitter_splashes_draw(s32);
 /* Draw callback of the effect emitter: draws the splashes held in the moby's pvars. */
-void func_L02_003536B8(u8 *moby) {
-    func_L02_003536D8(*(s32 *)(moby + 0x68));
+void splash_emitter_draw(u8 *moby) {
+    splash_emitter_splashes_draw(*(s32 *)(moby + 0x68));
 }
 /* localdecomp:end func_L02_003536B8 */

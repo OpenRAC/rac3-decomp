@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_31.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/vidcomic/vidcomic_enemy_update.h"
 
 typedef struct {
     f32 f0;
@@ -33,7 +38,7 @@ typedef struct {
     s32 fC0;
     f32 fC4;
     u8 fC8[4];
-} Vars_003480E0;
+} VidcomicEnemyVars;
 typedef struct {
     u8 pad0[0x10];
     V4_003480E0 pos;
@@ -45,7 +50,7 @@ typedef struct {
     u8 pad4C[0x14];
     u8 flags;
     u8 pad61[7];
-    Vars_003480E0 *vars;
+    VidcomicEnemyVars *vars;
     u8 pad6C[0x28];
     u8 b94;
     u8 pad95;
@@ -55,272 +60,272 @@ typedef struct {
     u8 fC0[0x30];
     u8 fF0[8];
     f32 fF8;
-} Moby_003480E0;
+} VidcomicEnemyMoby;
 
 /* localdecomp:start func_L31_003480E0 */
 #include "vu0.h"
-/* Vidcomic 1 actor state machine (levels 31 and 36). States 6 and 8 read the hero's x as a float (D_001A4C60_x, another
- * spelling of D_001A4C60) while func_L31_00349350 gets the position vector: two symbols, so gcse does not share one
+/* Vidcomic 1 actor state machine (levels 31 and 36). States 6 and 8 read the hero's x as a float (`hero_position_x`, another
+ * spelling of `hero_position`) while `vidcomic_target_on_level` gets the position vector: two symbols, so gcse does not share one
  * %hi register across those states (retail rebuilds it there; s0 holds it in states 4, 7 and 9). */
 
 
-extern f32 D_001A4C60[];
-extern f32 D_001A4C60_x[];
-extern s32 D_L31_001DCFFC;
+extern f32 hero_position[];
+extern f32 hero_position_x[];
+extern s32 vidcomic_enemy_anim_blend_frames;
 __asm__(".extern D_L31_001DCFFC, 4");
-extern f32 D_L31_001DD000;
+extern f32 vidcomic_enemy_walk_anim_speed;
 __asm__(".extern D_L31_001DD000, 4");
-extern f32 D_L31_001DD004;
+extern f32 vidcomic_enemy_standoff_x;
 __asm__(".extern D_L31_001DD004, 4");
-extern f32 D_L31_001DD00C;
+extern f32 vidcomic_enemy_attack_hit_frame;
 __asm__(".extern D_L31_001DD00C, 4");
-extern f32 D_L31_001DD014;
+extern f32 vidcomic_enemy_attack_range_x;
 __asm__(".extern D_L31_001DD014, 4");
-extern f32 D_L31_001DD018;
+extern f32 vidcomic_target_height_margin;
 __asm__(".extern D_L31_001DD018, 4");
-extern f32 D_L31_001DD024;
+extern f32 vidcomic_enemy_hurt_braking;
 __asm__(".extern D_L31_001DD024, 4");
-extern f32 D_L31_001DD030;
+extern f32 vidcomic_enemy_death_braking;
 __asm__(".extern D_L31_001DD030, 4");
-extern f32 D_L31_001DD03C;
+extern f32 vidcomic_enemy_facing_tolerance;
 __asm__(".extern D_L31_001DD03C, 4");
-extern f32 D_L31_001DD040;
+extern f32 vidcomic_enemy_decide_frame;
 __asm__(".extern D_L31_001DD040, 4");
-extern f32 D_L31_001DD044;
+extern f32 vidcomic_enemy_gravity;
 __asm__(".extern D_L31_001DD044, 4");
-extern f32 D_L31_001DD068;
+extern f32 vidcomic_enemy_walk_braking;
 __asm__(".extern D_L31_001DD068, 4");
-extern f32 D_L31_001DD078;
+extern f32 vidcomic_enemy_walk_accel;
 __asm__(".extern D_L31_001DD078, 4");
-extern f32 D_L31_001DD07C;
+extern f32 vidcomic_enemy_walk_decel;
 __asm__(".extern D_L31_001DD07C, 4");
-extern f32 D_L31_001DD080;
+extern f32 vidcomic_enemy_walk_speed_max;
 __asm__(".extern D_L31_001DD080, 4");
-extern f32 D_L31_001DD084;
+extern f32 vidcomic_enemy_air_speed_max;
 __asm__(".extern D_L31_001DD084, 4");
-extern f32 D_L31_001DD088;
+extern f32 vidcomic_enemy_fall_speed_max;
 __asm__(".extern D_L31_001DD088, 4");
-extern f32 D_L31_001DD08C;
+extern f32 vidcomic_enemy_walk_anim_min_speed;
 __asm__(".extern D_L31_001DD08C, 4");
 
-extern void func_L31_00348EE8();
-extern void func_L31_00348FE8(void *, s32);
-extern void func_L31_00348BD8();
-extern s32 func_L01_004561B8(void *);
-extern void func_003A52A0(s32, s32, void *);
-extern void func_L31_003478E8(void *, void *, void *, f32, f32, f32, f32, f32, f32, f32, s32);
-extern s32 func_L01_0044E1B8(void *, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L30_0034CB68(void *, void *, s32, s32, s32, s32, f32, f32);
-extern void func_L31_003A4280(void *, s32);
-extern void func_L30_0034DAC0(void *);
-extern void func_003C2880(void *);
-extern s32 func_L31_00346800(void *, void *, s32, f32);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_0038D308(void *, void *);
-extern s32 func_L31_00346798(void *, f32, f32, f32);
-extern s32 func_L31_00349350(void *, void *);
-extern s32 func_00382380(void *, s32, s32);
-extern f32 func_L31_00349270(void *);
-extern f32 func_L31_00349380(void *);
-extern void func_L31_00346B10(void *, f32, f32, f32, f32, f32, void *);
-extern s32 func_L31_00427608(void *, f32, f32);
-extern s32 func_L01_00456250(void *);
-extern s32 func_L01_00456500(void *, s32);
+extern void vidcomic_enemy_init();
+extern void vidcomic_l31_enemy_set_state(void *, s32);
+extern void vidcomic_enemy_upkeep();
+extern s32 moby_state_entered(void *);
+extern void moby_play_sound(s32, s32, void *);
+extern void vidcomic_move_with_gravity(void *, void *, void *, f32, f32, f32, f32, f32, f32, f32, s32);
+extern s32 anim_frame_reached(void *, f32);
+extern void vec_set_length(void *, void *, f32);
+extern void vidcomic_ball_damage(void *, void *, s32, s32, s32, s32, f32, f32);
+extern void moby_spawn_death_copy(void *, s32);
+extern void light_release(void *);
+extern void moby_remove(void *);
+extern s32 vidcomic_snap_to_ground(void *, void *, s32, f32);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern f32 angle_add(f32, f32);
+extern void mat3_from_euler_vu0(void *, void *);
+extern s32 vidcomic_is_facing_hero(void *, f32, f32, f32);
+extern s32 vidcomic_target_on_level(void *, void *);
+extern s32 point_in_cuboid(void *, s32, s32);
+extern f32 vidcomic_enemy_patrol_x(void *);
+extern f32 vidcomic_enemy_goal_x(void *);
+extern void vidcomic_steer_towards_x(void *, f32, f32, f32, f32, f32, void *);
+extern s32 hero_in_front_within(void *, f32, f32);
+extern s32 moby_is_triggered(void *);
+extern s32 point_in_shape_group(void *, s32);
 
 /* State machine of a vid-comic enemy: it sleeps until triggered, falls and lands, waits, turns,
    patrols within its cuboid, chases the hero along x, attacks, reacts to hits and dies. */
-void func_L31_003480E0(Moby_003480E0 *moby) {
-    Vars_003480E0 *vars = moby->vars;
+void vidcomic_enemy_update(VidcomicEnemyMoby *moby) {
+    VidcomicEnemyVars *vars = moby->vars;
 
     if (moby->state == 0) {
-        func_L31_00348EE8(moby);
-        func_L31_00348FE8(moby, vars->fB8 ? 0xA : 3);
+        vidcomic_enemy_init(moby);
+        vidcomic_l31_enemy_set_state(moby, vars->fB8 ? 0xA : 3);
     }
-    func_L31_00348BD8(moby);
+    vidcomic_enemy_upkeep(moby);
     switch (moby->state) {
     case 1:
-        if (func_L01_004561B8(moby)) {
-            func_003A52A0(0, 0, moby);
+        if (moby_state_entered(moby)) {
+            moby_play_sound(0, 0, moby);
         }
         if (moby->flags & 2) {
-            func_L31_00348FE8(moby, 8);
+            vidcomic_l31_enemy_set_state(moby, 8);
         }
-        func_L31_003478E8(moby, &moby->pos, &vars->move, D_L31_001DD044, vars->fB4, 0.0f, 0.0f, D_L31_001DD088, 1.0f, 0.0f, 1);
-        if (func_L01_0044E1B8(moby, D_L31_001DD00C)) {
+        vidcomic_move_with_gravity(moby, &moby->pos, &vars->move, vidcomic_enemy_gravity, vars->fB4, 0.0f, 0.0f, vidcomic_enemy_fall_speed_max, 1.0f, 0.0f, 1);
+        if (anim_frame_reached(moby, vidcomic_enemy_attack_hit_frame)) {
             V4_003480E0 d;
-            vec_sub_ba(&d, D_001A4C60, &moby->pos);
-            func_0038CF68(&d, &d, 1.0f);
-            func_L30_0034CB68(moby, &d, 1, 2, 0, 0, (f32)vars->b44, vars->fC4);
+            vec_sub_ba(&d, hero_position, &moby->pos);
+            vec_set_length(&d, &d, 1.0f);
+            vidcomic_ball_damage(moby, &d, 1, 2, 0, 0, (f32)vars->b44, vars->fC4);
         }
         break;
     case 0x42:
-        if (func_L01_004561B8(moby)) {
-            func_L31_003A4280(moby, -1);
-            func_L30_0034DAC0(vars->fC8);
-            func_003C2880(moby);
+        if (moby_state_entered(moby)) {
+            moby_spawn_death_copy(moby, -1);
+            light_release(vars->fC8);
+            moby_remove(moby);
         }
         break;
     case 2:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             moby->f98 = 0;
-            func_L31_003478E8(moby, &moby->pos, &vars->move, D_L31_001DD044, vars->fB4, 0.0f, 0.0f, D_L31_001DD088, 0.0f, D_L31_001DD030, 1);
+            vidcomic_move_with_gravity(moby, &moby->pos, &vars->move, vidcomic_enemy_gravity, vars->fB4, 0.0f, 0.0f, vidcomic_enemy_fall_speed_max, 0.0f, vidcomic_enemy_death_braking, 1);
         }
-        func_L31_003478E8(moby, &moby->pos, &vars->move, D_L31_001DD044, vars->fB4, 0.0f, 0.0f, D_L31_001DD088, 0.0f, D_L31_001DD030, 1);
+        vidcomic_move_with_gravity(moby, &moby->pos, &vars->move, vidcomic_enemy_gravity, vars->fB4, 0.0f, 0.0f, vidcomic_enemy_fall_speed_max, 0.0f, vidcomic_enemy_death_braking, 1);
         if (moby->flags & 2) {
-            func_L31_00348FE8(moby, 0x42);
+            vidcomic_l31_enemy_set_state(moby, 0x42);
         }
         break;
     case 3:
-        func_L01_004561B8(moby);
-        func_L31_003478E8(moby, &moby->pos, &vars->move, D_L31_001DD044, vars->fB4, D_L31_001DD080, D_L31_001DD084, D_L31_001DD088, 0.0f, D_L31_001DD068, 1);
-        if (func_L31_00346800(moby, &moby->pos, 1, vars->fB4)) {
-            func_L31_00348FE8(moby, 7);
+        moby_state_entered(moby);
+        vidcomic_move_with_gravity(moby, &moby->pos, &vars->move, vidcomic_enemy_gravity, vars->fB4, vidcomic_enemy_walk_speed_max, vidcomic_enemy_air_speed_max, vidcomic_enemy_fall_speed_max, 0.0f, vidcomic_enemy_walk_braking, 1);
+        if (vidcomic_snap_to_ground(moby, &moby->pos, 1, vars->fB4)) {
+            vidcomic_l31_enemy_set_state(moby, 7);
         }
         break;
     case 4:
-        func_L01_004561B8(moby);
-        func_L31_003478E8(moby, &moby->pos, &vars->move, D_L31_001DD044, vars->fB4, 0.0f, 0.0f, D_L31_001DD088, 1.0f, 0.0f, 1);
+        moby_state_entered(moby);
+        vidcomic_move_with_gravity(moby, &moby->pos, &vars->move, vidcomic_enemy_gravity, vars->fB4, 0.0f, 0.0f, vidcomic_enemy_fall_speed_max, 1.0f, 0.0f, 1);
         if ((moby->flags & 2) && moby->b43 == 7) {
-            func_003C3A10(moby, 1, 0, 1);
+            moby_anim_blend(moby, 1, 0, 1);
             moby->h96 = 0;
         }
         if (moby->b43 == 1 && moby->h96 == 1) {
-            moby->fF8 = func_0038DAB8(moby->fF8, 3.1415927f);
-            func_0038D308(moby->fC0, moby->fF0);
+            moby->fF8 = angle_add(moby->fF8, 3.1415927f);
+            mat3_from_euler_vu0(moby->fC0, moby->fF0);
         }
-        if (func_L01_0044E1B8(moby, D_L31_001DD040) && moby->b43 == 1) {
-            if (func_L31_00346798(moby, 3.1415927f, 0.0f, D_L31_001DD03C) && func_L31_00349350(moby, D_001A4C60)) {
-                func_L31_00348FE8(moby, 8);
-            } else if (func_L31_00349350(moby, D_001A4C60)) {
-                func_L31_00348FE8(moby, 4);
-            } else if (func_00382380(&moby->pos, vars->fC0, 0)) {
-                func_L31_00348FE8(moby, 6);
+        if (anim_frame_reached(moby, vidcomic_enemy_decide_frame) && moby->b43 == 1) {
+            if (vidcomic_is_facing_hero(moby, 3.1415927f, 0.0f, vidcomic_enemy_facing_tolerance) && vidcomic_target_on_level(moby, hero_position)) {
+                vidcomic_l31_enemy_set_state(moby, 8);
+            } else if (vidcomic_target_on_level(moby, hero_position)) {
+                vidcomic_l31_enemy_set_state(moby, 4);
+            } else if (point_in_cuboid(&moby->pos, vars->fC0, 0)) {
+                vidcomic_l31_enemy_set_state(moby, 6);
             } else {
-                func_L31_00348FE8(moby, 5);
+                vidcomic_l31_enemy_set_state(moby, 5);
             }
         }
         break;
     case 5:
-        func_L01_004561B8(moby);
-        func_L31_003478E8(moby, &moby->pos, &vars->move, D_L31_001DD044, vars->fB4, 0.0f, 0.0f, D_L31_001DD088, 1.0f, 0.0f, 1);
-        if (func_L31_00346798(moby, 3.1415927f, 0.0f, D_L31_001DD03C) && func_L31_00349350(moby, D_001A4C60)) {
-            func_L31_00348FE8(moby, 8);
+        moby_state_entered(moby);
+        vidcomic_move_with_gravity(moby, &moby->pos, &vars->move, vidcomic_enemy_gravity, vars->fB4, 0.0f, 0.0f, vidcomic_enemy_fall_speed_max, 1.0f, 0.0f, 1);
+        if (vidcomic_is_facing_hero(moby, 3.1415927f, 0.0f, vidcomic_enemy_facing_tolerance) && vidcomic_target_on_level(moby, hero_position)) {
+            vidcomic_l31_enemy_set_state(moby, 8);
         }
         if (moby->flags & 2) {
-            func_L31_00348FE8(moby, 4);
+            vidcomic_l31_enemy_set_state(moby, 4);
         }
         break;
     /* Patrol: walk towards a target x, picking a new one on each entry. */
     case 6: {
         f32 a;
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             f32 b;
             if (moby->b94 == 8) {
-                b = D_001A4C60_x[0];
+                b = hero_position_x[0];
             } else {
-                b = func_L31_00349270(moby);
+                b = vidcomic_enemy_patrol_x(moby);
             }
             vars->fB0 = b;
         }
-        moby->f48 = D_L31_001DD000 * fabs_asm(vars->move.x) / D_L31_001DD080;
-        if (!func_00382380(&moby->pos, vars->fC0, 0)) {
-            func_L31_00348FE8(moby, 5);
+        moby->f48 = vidcomic_enemy_walk_anim_speed * fabs_asm(vars->move.x) / vidcomic_enemy_walk_speed_max;
+        if (!point_in_cuboid(&moby->pos, vars->fC0, 0)) {
+            vidcomic_l31_enemy_set_state(moby, 5);
         }
-        if (!func_L31_00346800(moby, &moby->pos, 1, vars->fB4)) {
-            func_L31_00348FE8(moby, 3);
+        if (!vidcomic_snap_to_ground(moby, &moby->pos, 1, vars->fB4)) {
+            vidcomic_l31_enemy_set_state(moby, 3);
         }
-        a = func_L31_00349380(moby);
-        func_L31_00346B10(moby, a, D_L31_001DD004, D_L31_001DD080, D_L31_001DD078, D_L31_001DD07C, &vars->move);
-        func_L31_003478E8(moby, &moby->pos, &vars->move, D_L31_001DD044, vars->fB4, D_L31_001DD080, D_L31_001DD084, D_L31_001DD088, 0.0f, D_L31_001DD068, 1);
-        if (fabs_asm(vars->move.x) < D_L31_001DD08C && moby->b43 == 6 && a != vars->fB0) {
-            func_003C3A10(moby, 1, 0, (D_L31_001DCFFC * 5 + 2) / 6);
+        a = vidcomic_enemy_goal_x(moby);
+        vidcomic_steer_towards_x(moby, a, vidcomic_enemy_standoff_x, vidcomic_enemy_walk_speed_max, vidcomic_enemy_walk_accel, vidcomic_enemy_walk_decel, &vars->move);
+        vidcomic_move_with_gravity(moby, &moby->pos, &vars->move, vidcomic_enemy_gravity, vars->fB4, vidcomic_enemy_walk_speed_max, vidcomic_enemy_air_speed_max, vidcomic_enemy_fall_speed_max, 0.0f, vidcomic_enemy_walk_braking, 1);
+        if (fabs_asm(vars->move.x) < vidcomic_enemy_walk_anim_min_speed && moby->b43 == 6 && a != vars->fB0) {
+            moby_anim_blend(moby, 1, 0, (vidcomic_enemy_anim_blend_frames * 5 + 2) / 6);
         }
-        if (D_L31_001DD08C <= fabs_asm(vars->move.x) && moby->b43 != 6) {
-            func_003C3A10(moby, 6, 0, (D_L31_001DCFFC * 5 + 2) / 6);
+        if (vidcomic_enemy_walk_anim_min_speed <= fabs_asm(vars->move.x) && moby->b43 != 6) {
+            moby_anim_blend(moby, 6, 0, (vidcomic_enemy_anim_blend_frames * 5 + 2) / 6);
         }
         if (moby->b43 != 6) {
             moby->f48 = 1.0f;
         }
-        if (func_L31_00349350(moby, D_001A4C60)) {
-            if (func_L31_00346798(moby, 3.1415927f, 0.0f, D_L31_001DD03C)) {
-                func_L31_00348FE8(moby, 8);
+        if (vidcomic_target_on_level(moby, hero_position)) {
+            if (vidcomic_is_facing_hero(moby, 3.1415927f, 0.0f, vidcomic_enemy_facing_tolerance)) {
+                vidcomic_l31_enemy_set_state(moby, 8);
             } else {
-                func_L31_00348FE8(moby, 4);
+                vidcomic_l31_enemy_set_state(moby, 4);
             }
         }
-        if (fabs_asm(vars->fB0 - moby->pos.x) < D_L31_001DD004) {
-            func_L31_00348FE8(moby, 4);
+        if (fabs_asm(vars->fB0 - moby->pos.x) < vidcomic_enemy_standoff_x) {
+            vidcomic_l31_enemy_set_state(moby, 4);
         }
         break;
     }
     case 7:
-        func_L01_004561B8(moby);
-        if (!func_L31_00346800(moby, &moby->pos, 1, vars->fB4)) {
-            func_L31_00348FE8(moby, 3);
+        moby_state_entered(moby);
+        if (!vidcomic_snap_to_ground(moby, &moby->pos, 1, vars->fB4)) {
+            vidcomic_l31_enemy_set_state(moby, 3);
         }
         if (moby->flags & 2) {
-            if (func_L31_00346798(moby, 3.1415927f, 0.0f, D_L31_001DD03C) && func_L31_00349350(moby, D_001A4C60)) {
-                func_L31_00348FE8(moby, 8);
-            } else if (!func_L31_00349350(moby, D_001A4C60)) {
-                func_L31_00348FE8(moby, 6);
+            if (vidcomic_is_facing_hero(moby, 3.1415927f, 0.0f, vidcomic_enemy_facing_tolerance) && vidcomic_target_on_level(moby, hero_position)) {
+                vidcomic_l31_enemy_set_state(moby, 8);
+            } else if (!vidcomic_target_on_level(moby, hero_position)) {
+                vidcomic_l31_enemy_set_state(moby, 6);
             } else {
-                func_L31_00348FE8(moby, 4);
+                vidcomic_l31_enemy_set_state(moby, 4);
             }
         }
         break;
     case 8: {
         f32 a;
-        func_L01_004561B8(moby);
-        a = func_L31_00349380(moby);
-        func_L31_00346B10(moby, a, D_L31_001DD004, D_L31_001DD080, D_L31_001DD078, D_L31_001DD07C, &vars->move);
-        func_L31_003478E8(moby, &moby->pos, &vars->move, D_L31_001DD044, vars->fB4, D_L31_001DD080, D_L31_001DD084, D_L31_001DD088, 0.0f, D_L31_001DD068, 1);
-        moby->f48 = D_L31_001DD000 * fabs_asm(vars->move.x) / D_L31_001DD080;
-        if (fabs_asm(vars->move.x) < D_L31_001DD08C && moby->b43 == 6 && a != D_001A4C60_x[0]) {
-            func_003C3A10(moby, 1, 0, (D_L31_001DCFFC * 5 + 2) / 6);
+        moby_state_entered(moby);
+        a = vidcomic_enemy_goal_x(moby);
+        vidcomic_steer_towards_x(moby, a, vidcomic_enemy_standoff_x, vidcomic_enemy_walk_speed_max, vidcomic_enemy_walk_accel, vidcomic_enemy_walk_decel, &vars->move);
+        vidcomic_move_with_gravity(moby, &moby->pos, &vars->move, vidcomic_enemy_gravity, vars->fB4, vidcomic_enemy_walk_speed_max, vidcomic_enemy_air_speed_max, vidcomic_enemy_fall_speed_max, 0.0f, vidcomic_enemy_walk_braking, 1);
+        moby->f48 = vidcomic_enemy_walk_anim_speed * fabs_asm(vars->move.x) / vidcomic_enemy_walk_speed_max;
+        if (fabs_asm(vars->move.x) < vidcomic_enemy_walk_anim_min_speed && moby->b43 == 6 && a != hero_position_x[0]) {
+            moby_anim_blend(moby, 1, 0, (vidcomic_enemy_anim_blend_frames * 5 + 2) / 6);
         }
-        if (D_L31_001DD08C <= fabs_asm(vars->move.x) && moby->b43 != 6) {
-            func_003C3A10(moby, 6, 0, (D_L31_001DCFFC * 5 + 2) / 6);
+        if (vidcomic_enemy_walk_anim_min_speed <= fabs_asm(vars->move.x) && moby->b43 != 6) {
+            moby_anim_blend(moby, 6, 0, (vidcomic_enemy_anim_blend_frames * 5 + 2) / 6);
         }
         if (moby->b43 != 6) {
             moby->f48 = 1.0f;
         }
-        if (!func_L31_00346798(moby, 3.1415927f, 0.0f, D_L31_001DD03C)) {
-            func_L31_00348FE8(moby, 4);
+        if (!vidcomic_is_facing_hero(moby, 3.1415927f, 0.0f, vidcomic_enemy_facing_tolerance)) {
+            vidcomic_l31_enemy_set_state(moby, 4);
         }
-        if (!func_L31_00349350(moby, D_001A4C60)) {
-            func_L31_00348FE8(moby, 6);
+        if (!vidcomic_target_on_level(moby, hero_position)) {
+            vidcomic_l31_enemy_set_state(moby, 6);
         }
-        if (func_L31_00427608(moby, D_L31_001DD014, D_L31_001DD018)) {
-            func_L31_00348FE8(moby, 1);
+        if (hero_in_front_within(moby, vidcomic_enemy_attack_range_x, vidcomic_target_height_margin)) {
+            vidcomic_l31_enemy_set_state(moby, 1);
         }
-        if (!func_L31_00346800(moby, &moby->pos, 1, vars->fB4)) {
-            func_L31_00348FE8(moby, 3);
+        if (!vidcomic_snap_to_ground(moby, &moby->pos, 1, vars->fB4)) {
+            vidcomic_l31_enemy_set_state(moby, 3);
         }
         break;
     }
     case 9:
-        if (func_L01_004561B8(moby)) {
-            func_L31_003478E8(moby, &moby->pos, &vars->move, D_L31_001DD044, vars->fB4, 0.0f, 0.0f, D_L31_001DD088, 0.0f, D_L31_001DD024, 1);
+        if (moby_state_entered(moby)) {
+            vidcomic_move_with_gravity(moby, &moby->pos, &vars->move, vidcomic_enemy_gravity, vars->fB4, 0.0f, 0.0f, vidcomic_enemy_fall_speed_max, 0.0f, vidcomic_enemy_hurt_braking, 1);
         }
-        func_L31_003478E8(moby, &moby->pos, &vars->move, D_L31_001DD044, vars->fB4, 0.0f, 0.0f, D_L31_001DD088, 0.0f, D_L31_001DD024, 1);
+        vidcomic_move_with_gravity(moby, &moby->pos, &vars->move, vidcomic_enemy_gravity, vars->fB4, 0.0f, 0.0f, vidcomic_enemy_fall_speed_max, 0.0f, vidcomic_enemy_hurt_braking, 1);
         if (moby->flags & 2) {
-            if (func_L31_00346798(moby, 3.1415927f, 0.0f, D_L31_001DD03C) && func_L31_00349350(moby, D_001A4C60)) {
-                func_L31_00348FE8(moby, 8);
-            } else if (!func_L31_00349350(moby, D_001A4C60)) {
-                func_L31_00348FE8(moby, 6);
+            if (vidcomic_is_facing_hero(moby, 3.1415927f, 0.0f, vidcomic_enemy_facing_tolerance) && vidcomic_target_on_level(moby, hero_position)) {
+                vidcomic_l31_enemy_set_state(moby, 8);
+            } else if (!vidcomic_target_on_level(moby, hero_position)) {
+                vidcomic_l31_enemy_set_state(moby, 6);
             } else {
-                func_L31_00348FE8(moby, 4);
+                vidcomic_l31_enemy_set_state(moby, 4);
             }
         }
         break;
     case 10:
-        func_L01_004561B8(moby);
-        if (func_L01_00456250(moby) || func_L01_00456500(D_001A4C60, vars->fBC)) {
-            func_L31_00348FE8(moby, 8);
+        moby_state_entered(moby);
+        if (moby_is_triggered(moby) || point_in_shape_group(hero_position, vars->fBC)) {
+            vidcomic_l31_enemy_set_state(moby, 8);
         }
-        func_L31_003478E8(moby, &moby->pos, &vars->move, D_L31_001DD044, vars->fB4, 0.0f, 0.0f, D_L31_001DD088, 1.0f, 0.0f, 1);
+        vidcomic_move_with_gravity(moby, &moby->pos, &vars->move, vidcomic_enemy_gravity, vars->fB4, 0.0f, 0.0f, vidcomic_enemy_fall_speed_max, 1.0f, 0.0f, 1);
         break;
     }
 }
@@ -344,7 +349,7 @@ typedef struct {
     u8 padA8[0xC8 - 0xA8];
     u8 fC8[4];
     s32 fCC;
-} P_00348BD8;
+} VidcomicEnemyUpkeepVars;
 
 typedef struct {
     u8 pad0[0xAA];
@@ -357,7 +362,7 @@ typedef struct {
     C_00348BD8 *f20;
     u8 pad24[0x2C - 0x24];
     f32 f2C;
-} T_00348BD8;
+} VidcomicEnemyHit;
 
 typedef struct {
     u8 pad0[0x14];
@@ -366,49 +371,49 @@ typedef struct {
     u8 pad1C[4];
     u8 f20;
     u8 pad21[0x68 - 0x21];
-    P_00348BD8 *f68;
+    VidcomicEnemyUpkeepVars *f68;
     u8 pad6C[0x94 - 0x6C];
     u8 f94;
     u8 pad95;
     u16 f96;
     u8 pad98[0xA8 - 0x98];
     u8 fA8;
-} M_00348BD8;
+} VidcomicEnemyUpkeepMoby;
 
-extern s32 func_0038CAD0(void *);
-extern void func_L01_0044ABD0(void *, void *);
-extern void func_003C2F58(void *, s32, void *);
-extern f32 func_0038D098(f32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern f32 func_003C4088(f32, f32, f32);
-extern void func_L30_0034CF28(void *, void *, s32, f32, f32);
-extern void *func_L01_00447490(void *, u32, s32);
-extern void func_003C4A40(void *, void *);
-extern void func_003A52A0(s32, s32, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L31_00348FE8(void *, s32);
-extern void func_L31_003473F0(void *, f32, f32);
+extern s32 timer_tick(void *);
+extern void moby_colour_pulse_update(void *, void *);
+extern void moby_point_position(void *, s32, void *);
+extern f32 fast_cos(f32);
+extern s32 colour_lerp(s32, s32, f32);
+extern f32 lerp(f32, f32, f32);
+extern void vidcomic_light_update(void *, void *, s32, f32, f32);
+extern void *damage_queue_get(void *, u32, s32);
+extern void moby_hit_flash_start_front(void *, void *);
+extern void moby_play_sound(s32, s32, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void vidcomic_l31_enemy_set_state(void *, s32);
+extern void vidcomic_push_hero_out(void *, f32, f32);
 
-extern s32 D_L31_001DF340;
-extern s32 D_L31_001DD050;
-extern s32 D_L31_001DD048;
-extern s32 D_L31_001DD04C;
-extern s32 D_L31_001DD064;
-extern f32 D_L31_001DD05C;
-extern f32 D_L31_001DD060;
-extern s32 D_L31_001DD054;
-extern s32 D_L31_001DD058;
-extern f32 D_L31_001DD02C;
-extern f32 D_L31_001DD020;
-extern f32 D_L31_001DD074;
-extern f32 D_L31_001DD070;
+extern s32 vidcomic_spawner_frame_counter;
+extern s32 vidcomic_enemy_glow_color_period;
+extern s32 vidcomic_enemy_glow_color_a;
+extern s32 vidcomic_enemy_glow_color_b;
+extern s32 vidcomic_enemy_glow_size_period;
+extern f32 vidcomic_enemy_glow_size_from;
+extern f32 vidcomic_enemy_glow_size_to;
+extern s32 vidcomic_enemy_glow_off_last_frame;
+extern s32 vidcomic_enemy_glow_off_first_frame;
+extern f32 vidcomic_enemy_death_knockback;
+extern f32 vidcomic_enemy_hurt_knockback;
+extern f32 vidcomic_enemy_push_height;
+extern f32 vidcomic_enemy_push_width;
 typedef struct {
     u8 pad0[0x84];
     f32 f84;
     u8 pad88[0x25C0 - 0x88];
     C_00348BD8 *f25C0;
-} G_00348BD8;
-extern G_00348BD8 D_001A4BE0;
+} VidcomicEnemyHeroView;
+extern VidcomicEnemyHeroView hero;
 __asm__(".extern D_L31_001DD050, 4");
 __asm__(".extern D_L31_001DD048, 4");
 __asm__(".extern D_L31_001DD04C, 4");
@@ -425,38 +430,38 @@ __asm__(".extern D_L31_001DD070, 4");
 /* Per-frame upkeep of a vid-comic enemy: hit flash and glow light, damage handling with
    knockback (state 2 when health runs out, else 9), keeping it on the hero's plane and pushing
    the hero out of its body. */
-void func_L31_00348BD8(M_00348BD8 *moby) {
-    P_00348BD8 *vars = moby->f68;
-    T_00348BD8 *hit;
+void vidcomic_enemy_upkeep(VidcomicEnemyUpkeepMoby *moby) {
+    VidcomicEnemyUpkeepVars *vars = moby->f68;
+    VidcomicEnemyHit *hit;
     V4_00348BD8 knockback;
     V4_00348BD8 light_pos;
     V4_00348BD8 body_pos;
     f32 light_size;
 
-    func_0038CAD0(&vars->fA4);
-    func_L01_0044ABD0(moby, vars->f70);
-    func_003C2F58(moby, 1, &light_pos);
-    vars->fCC = func_0038DBD8(D_L31_001DD048, D_L31_001DD04C,
-        func_0038D098((f32)(D_L31_001DF340 % D_L31_001DD050) / (f32)D_L31_001DD050 * 6.2831855f) * 0.5f + 0.5f);
-    light_size = func_003C4088(D_L31_001DD05C, D_L31_001DD060,
-        func_0038D098((f32)(D_L31_001DF340 % D_L31_001DD064) / (f32)D_L31_001DD064 * 6.2831855f) * 0.5f + 0.5f);
+    timer_tick(&vars->fA4);
+    moby_colour_pulse_update(moby, vars->f70);
+    moby_point_position(moby, 1, &light_pos);
+    vars->fCC = colour_lerp(vidcomic_enemy_glow_color_a, vidcomic_enemy_glow_color_b,
+        fast_cos((f32)(vidcomic_spawner_frame_counter % vidcomic_enemy_glow_color_period) / (f32)vidcomic_enemy_glow_color_period * 6.2831855f) * 0.5f + 0.5f);
+    light_size = lerp(vidcomic_enemy_glow_size_from, vidcomic_enemy_glow_size_to,
+        fast_cos((f32)(vidcomic_spawner_frame_counter % vidcomic_enemy_glow_size_period) / (f32)vidcomic_enemy_glow_size_period * 6.2831855f) * 0.5f + 0.5f);
     if (moby->f20 != 0x42) {
-        if (moby->f94 != 4 || D_L31_001DD054 < moby->f96 || moby->f96 < D_L31_001DD058) {
-            func_L30_0034CF28(&light_pos, vars->fC8, vars->fCC, light_size, 0.0f);
+        if (moby->f94 != 4 || vidcomic_enemy_glow_off_last_frame < moby->f96 || moby->f96 < vidcomic_enemy_glow_off_first_frame) {
+            vidcomic_light_update(&light_pos, vars->fC8, vars->fCC, light_size, 0.0f);
         }
     }
-    hit = func_L01_00447490(moby, 0x10000, 0);
+    hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby->fA8 = 0xFF;
         if (0.0f < hit->f2C && hit->f20->fAA != 0x1644 && moby->f20 != 0x42 && moby->f20 != 2 && vars->fA4 <= 0) {
             vars->f77 = 0xFF;
             vars->f30 = 0.0f;
             vars->fA4 = 0xC;
-            func_003C4A40(moby, vars->f70);
-            func_003A52A0(5, 0, moby);
+            moby_hit_flash_start_front(moby, vars->f70);
+            moby_play_sound(5, 0, moby);
             if (vars->f30 <= 0.0f) {
-                if (hit->f20 == D_001A4BE0.f25C0) {
-                    func_0038CF68(&knockback, &hit->f10, D_L31_001DD02C);
+                if (hit->f20 == hero.f25C0) {
+                    vec_set_length(&knockback, &hit->f10, vidcomic_enemy_death_knockback);
                     __asm__ __volatile__(
                         "lqc2 $vf1, 0x90(%0)\n"
                         "lqc2 $vf2, 0(%1)\n"
@@ -464,10 +469,10 @@ void func_L31_00348BD8(M_00348BD8 *moby) {
                         "sqc2 $vf1, 0x90(%0)\n"
                         : : "r"(vars), "r"(&knockback) : "memory");
                 }
-                func_L31_00348FE8(moby, 2);
+                vidcomic_l31_enemy_set_state(moby, 2);
             } else {
-                if (hit->f20 == D_001A4BE0.f25C0) {
-                    func_0038CF68(&knockback, &hit->f10, D_L31_001DD020);
+                if (hit->f20 == hero.f25C0) {
+                    vec_set_length(&knockback, &hit->f10, vidcomic_enemy_hurt_knockback);
                     __asm__ __volatile__(
                         "lqc2 $vf1, 0x90(%0)\n"
                         "lqc2 $vf2, 0(%1)\n"
@@ -475,18 +480,18 @@ void func_L31_00348BD8(M_00348BD8 *moby) {
                         "sqc2 $vf1, 0x90(%0)\n"
                         : : "r"(vars), "r"(&knockback) : "memory");
                 }
-                func_L31_00348FE8(moby, 9);
+                vidcomic_l31_enemy_set_state(moby, 9);
             }
         }
     }
-    moby->f14 = D_001A4BE0.f84;
+    moby->f14 = hero.f84;
     if (moby->f96 <= 0xFFFE) {
         moby->f96++;
     }
-    func_003C2F58(moby, 4, &body_pos);
+    moby_point_position(moby, 4, &body_pos);
     body_pos.z = moby->f18;
     if (moby->f20 != 0x42 && moby->f20 != 2) {
-        func_L31_003473F0(&body_pos, D_L31_001DD074, D_L31_001DD070);
+        vidcomic_push_hero_out(&body_pos, vidcomic_enemy_push_height, vidcomic_enemy_push_width);
     }
 }
 /* localdecomp:end func_L31_00348BD8 */
@@ -495,7 +500,7 @@ void func_L31_00348BD8(M_00348BD8 *moby) {
 typedef struct {
     u8 pad0[0x24];
     f32 unk24;
-} Cls_00348EE8;
+} VidcomicEnemyClass;
 
 typedef struct {
     u8 pad0[0x30];
@@ -512,29 +517,29 @@ typedef struct {
     f32 unkC4;
     s32 unkC8;
     s32 unkCC;
-} Vars_00348EE8;
+} VidcomicEnemyInitVars;
 
 typedef struct {
     u8 pad0[0x24];
-    Cls_00348EE8 *cls;
+    VidcomicEnemyClass *cls;
     u8 pad28[0x2C - 0x28];
     f32 scale;
     u8 pad30[0x68 - 0x30];
-    Vars_00348EE8 *vars;
-} Moby_00348EE8;
+    VidcomicEnemyInitVars *vars;
+} VidcomicEnemyInitMoby;
 
 __asm__(".extern D_L31_001DD06C, 4");
 __asm__(".extern D_L31_001DD010, 4");
 __asm__(".extern D_L31_001DD048, 4");
-extern f32 D_L31_001DD06C;
-extern f32 D_L31_001DD010;
-extern s32 D_L31_001DD048;
-extern void func_L31_00346998(void *, void *);
+extern f32 vidcomic_enemy_body_radius_base;
+extern f32 vidcomic_enemy_attack_radius_base;
+extern s32 vidcomic_enemy_glow_color_a;
+extern void vidcomic_motion_reset(void *, void *);
 
 /* Initialises a vid-comic enemy's variables: default health 2 and damage 1, the motion record,
    and reach values scaled by the moby's size. */
-void func_L31_00348EE8(Moby_00348EE8 *moby) {
-    Vars_00348EE8 *vars = moby->vars;
+void vidcomic_enemy_init(VidcomicEnemyInitMoby *moby) {
+    VidcomicEnemyInitVars *vars = moby->vars;
 
     if (vars->unk34 <= 0.0f) {
         vars->unk34 = 2;
@@ -545,10 +550,10 @@ void func_L31_00348EE8(Moby_00348EE8 *moby) {
     }
     vars->unk7C = 4;
     vars->unk7E = 15;
-    func_L31_00346998(moby, vars->unk80);
-    vars->unkB4 = D_L31_001DD06C * moby->scale / moby->cls->unk24;
-    vars->unkC4 = D_L31_001DD010 * moby->scale / moby->cls->unk24;
+    vidcomic_motion_reset(moby, vars->unk80);
+    vars->unkB4 = vidcomic_enemy_body_radius_base * moby->scale / moby->cls->unk24;
+    vars->unkC4 = vidcomic_enemy_attack_radius_base * moby->scale / moby->cls->unk24;
     vars->unkC8 = -1;
-    vars->unkCC = D_L31_001DD048;
+    vars->unkCC = vidcomic_enemy_glow_color_a;
 }
 /* localdecomp:end func_L31_00348EE8 */

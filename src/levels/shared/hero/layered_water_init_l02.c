@@ -1,6 +1,11 @@
 #include "common.h"
+#include "names/levels/data_02.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_02.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l02_001de99c.h"
 
-typedef struct Obj_003A2C98 {
+typedef struct LayeredWaterScrollVars {
     u8 pad00[0x10];
     s32 f10;
     s32 f14;
@@ -14,18 +19,18 @@ typedef struct Obj_003A2C98 {
     f32 f58;
     u8 pad5C[4];
     f32 f60[1];
-} Obj_003A2C98;
+} LayeredWaterScrollVars;
 
 /* localdecomp:start func_L02_003A29D0 */
 /* log: start from NTSC-U draft with PAL names */
 typedef struct V4_003A29D0 { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003A29D0;
-typedef struct Mesh_003A29D0 {
+typedef struct LayeredWaterPath {
     s32 count;
     u8 pad4[0xC];
     V4_003A29D0 pts[1];
-} Mesh_003A29D0;
-typedef struct Ent_003A29D0 { s32 w0; s32 w4; } Ent_003A29D0;
-typedef struct St_003A29D0 {
+} LayeredWaterPath;
+typedef struct LayeredWaterScrollOffset { s32 w0; s32 w4; } LayeredWaterScrollOffset;
+typedef struct LayeredWaterSetupVars {
     u8 pad0[0x14];
     s32 layer_count;
     u8 pad18[0x18];
@@ -40,26 +45,26 @@ typedef struct St_003A29D0 {
     f32 drift_x;
     f32 drift_y;
     u8 pad5C[4];
-    Ent_003A29D0 scroll[4];
+    LayeredWaterScrollOffset scroll[4];
     V4_003A29D0 center;
     u8 pad90[8];
     s32 linked_moby_index;
-} St_003A29D0;
+} LayeredWaterSetupVars;
 
-extern Mesh_003A29D0 *D_L02_0021C700[];
-extern u8 *D_L02_001DE99C;
+extern LayeredWaterPath *map_path_table[];
+extern u8 *moby_array;
 __asm__(".extern D_L02_001DE99C, 4");
-extern void func_0038CDF8(f32 *, f32 *, f32 *, f32);
-extern void func_L01_004450F0(void *, s32, s32);
+extern void vec3_lerp(f32 *, f32 *, f32 *, f32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Initializes the path-shaped water surface: sets up the layer count and scroll offsets,
    converts the spin period, scale and drift to their per-frame forms, stores the center of the
    path's bounding box and sets flags 0x41 on the linked moby. */
-void func_L02_003A29D0(u8 *moby, void *vars) {
-    St_003A29D0 *pvars = vars;
+void layered_water_init_l02(u8 *moby, void *vars) {
+    LayeredWaterSetupVars *pvars = vars;
     V4_003A29D0 bounds_min;
     V4_003A29D0 bounds_max;
-    Mesh_003A29D0 *path;
+    LayeredWaterPath *path;
     s32 i;
     s32 k;
 
@@ -92,7 +97,7 @@ void func_L02_003A29D0(u8 *moby, void *vars) {
     if (pvars->drift_y != 0.0f) {
         pvars->drift_y = pvars->drift_y * 0.020000001f;
     }
-    path = D_L02_0021C700[pvars->path_index];
+    path = map_path_table[pvars->path_index];
     bounds_min = path->pts[0];
     bounds_max = path->pts[0];
     for (k = 1; k < path->count; k++) {
@@ -115,10 +120,10 @@ void func_L02_003A29D0(u8 *moby, void *vars) {
             bounds_max.z = path->pts[k].z;
         }
     }
-    func_0038CDF8((f32 *)&pvars->center, (f32 *)&bounds_min, (f32 *)&bounds_max, 0.5f);
+    vec3_lerp((f32 *)&pvars->center, (f32 *)&bounds_min, (f32 *)&bounds_max, 0.5f);
     if (pvars->linked_moby_index != -1) {
-        *(u16 *)(D_L02_001DE99C + (pvars->linked_moby_index << 8) + 0x34) |= 0x41;
+        *(u16 *)(moby_array + (pvars->linked_moby_index << 8) + 0x34) |= 0x41;
     }
-    func_L01_004450F0(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }
 /* localdecomp:end func_L02_003A29D0 */

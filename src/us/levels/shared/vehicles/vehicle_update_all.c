@@ -1,19 +1,21 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0066AFA0 (src/levels/shared/L39_0066AFA0.c) */
-typedef struct { s32 id; u8 p4[0x2CC]; s32 w2D0; u8 p2D4[0x340 - 0x2D4]; } E_665D48;
-extern s32 D_L39_00246378;
-extern E_665D48 D_L39_00337800[];
-extern s32 D_L39_00246378;
-extern u8 D_L39_004998A0[];
+typedef struct { s32 id; u8 p4[0x2CC]; s32 w2D0; u8 p2D4[0x340 - 0x2D4]; } MpVehicleListEntry;
+extern s32 mp_vehicle_count_us;
+extern MpVehicleListEntry mp_vehicles_us[];
+extern s32 mp_vehicle_count_us;
+extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_00668698 */
 #include "vu0.h"
-typedef struct Vt_0066AFA0 { u8 pad0[0x34]; void (*f34)(void *, s32, s32, s32, s32); } Vt_0066AFA0;
-typedef struct Sub_0066AFA0 { u8 pad0[0x10]; s32 w10; } Sub_0066AFA0;
-typedef struct Ply_0066AFA0 {
+typedef struct VehicleUpdateRiderMethods { u8 pad0[0x34]; void (*f34)(void *, s32, s32, s32, s32); } VehicleUpdateRiderMethods;
+typedef struct VehicleUpdateMobyClass { u8 pad0[0x10]; s32 w10; } VehicleUpdateMobyClass;
+typedef struct VehicleUpdateRider {
     u8 pad0[0x14];
-    Vt_0066AFA0 *vt;
+    VehicleUpdateRiderMethods *vt;
     u8 pad18[0x320 - 0x18];
     s16 h320;
     u8 pad322[0x19E4 - 0x322];
@@ -22,12 +24,12 @@ typedef struct Ply_0066AFA0 {
     u8 b1A0A;
     u8 pad1A0B[0x2548 - 0x1A0B];
     s32 w2548;
-} Ply_0066AFA0;
-typedef struct Obj_0066AFA0 {
+} VehicleUpdateRider;
+typedef struct VehicleUpdateMoby {
     u8 pad0[0x10];
     vu0_q v10;
     u8 pad20[4];
-    Sub_0066AFA0 *p24;
+    VehicleUpdateMobyClass *p24;
     u8 pad28[0x34 - 0x28];
     u16 h34;
     u8 pad36[0x78 - 0x36];
@@ -43,8 +45,8 @@ typedef struct Obj_0066AFA0 {
     u8 bBC;
     u8 padBD[0xF0 - 0xBD];
     vu0_q qF0;
-} Obj_0066AFA0;
-typedef struct Slf_0066AFA0 {
+} VehicleUpdateMoby;
+typedef struct VehicleUpdateRecord {
     u8 pad0[0x20];
     u8 v20[0x1F0 - 0x20];
     vu0_q q1F0;
@@ -53,10 +55,10 @@ typedef struct Slf_0066AFA0 {
     vu0_q q290;
     vu0_q q2A0;
     u8 pad2B0[0x2D0 - 0x2B0];
-    Obj_0066AFA0 *o2D0;
+    VehicleUpdateMoby *o2D0;
     u8 pad2D4[4];
-    Ply_0066AFA0 *p2D8;
-    Ply_0066AFA0 *p2DC;
+    VehicleUpdateRider *p2D8;
+    VehicleUpdateRider *p2DC;
     u8 pad2E0[0x2EC - 0x2E0];
     s32 w2EC;
     s32 w2F0;
@@ -75,34 +77,34 @@ typedef struct Slf_0066AFA0 {
     s32 w32C;
     s32 w330;
     u8 pad334[0x340 - 0x334];
-} Slf_0066AFA0;
-typedef struct G_0066AFA0 { u8 pad0[0x128]; s32 w128; u8 pad12C[0x168 - 0x12C]; u8 b168; u8 pad169[3]; s32 w16C; } G_0066AFA0;
+} VehicleUpdateRecord;
+typedef struct VehicleUpdateNetState { u8 pad0[0x128]; s32 w128; u8 pad12C[0x168 - 0x12C]; u8 b168; u8 pad169[3]; s32 w16C; } VehicleUpdateNetState;
 typedef void (*Fn_0066AFA0)(void *);
-typedef struct Tbl_0066AFA0 { Fn_0066AFA0 f0; s32 w4, w8, wC; Fn_0066AFA0 f10; s32 w14, w18; } Tbl_0066AFA0;
-typedef union Buf_0066AFA0 { u8 b[8]; u32 w[2]; } Buf_0066AFA0;
+typedef struct VehicleClassCallbacks { Fn_0066AFA0 f0; s32 w4, w8, wC; Fn_0066AFA0 f10; s32 w14, w18; } VehicleClassCallbacks;
+typedef union VehicleUpdateDecodeBuf { u8 b[8]; u32 w[2]; } VehicleUpdateDecodeBuf;
 
-extern G_0066AFA0 D_001A5E50;
-extern Tbl_0066AFA0 D_L39_0033AC08[];
-extern Obj_0066AFA0 *D_L39_002638C0 __attribute__((section(".data")));
-extern s32 *D_L39_0024CF20[8] __attribute__((section(".sdata")));
+extern VehicleUpdateNetState mp_network_state_us;
+extern VehicleClassCallbacks vehicle_type_callbacks_us[];
+extern VehicleUpdateMoby *coll_query_moby_list_us __attribute__((section(".data")));
+extern s32 *mp_player_objects_us[8] __attribute__((section(".sdata")));
 extern s32 func_00388398(void *);
 extern f32 func_00388730(void *, void *);
-extern void func_L01_00438908(void *, s32, s32, s32);
+extern void moby_set_colour(void *, s32, s32, s32);
 extern s32 func_003CF790(void *, s32, s32, s32, f32);
-extern void func_L39_006683A0(void *, s32);
-extern void func_L39_00664930(void *, u32, s32, s32);
-extern void func_L39_0061C568(void *, void *, s32);
-extern void func_L39_00666488(void *);
-extern void func_L39_00667DB8(void *, s32);
-extern void func_L39_006669C8(void *, u8 *);
-extern void func_L39_00664E28(void *, void *, s32);
-extern void func_L39_00664B10(void *, void *, s32);
-extern void func_L39_00625860(void *, s32);
-extern void func_L39_00667750(void *, u8);
+extern void vehicle_set_team_color(void *, s32);
+extern void vehicle_guber_event_new(void *, u32, s32, s32);
+extern void net_smooth_reset(void *, void *, s32);
+extern void vehicle_update_damage(void *);
+extern void vehicle_update_motion(void *, s32);
+extern void vehicle_update_seats(void *, u8 *);
+extern void vehicle_remove_driver_us(void *, void *, s32);
+extern void vehicle_remove_gunner_us(void *, void *, s32);
+extern void hero_die_mp(void *, s32);
+extern void vehicle_update_gunner_us(void *, u8);
 
 /* reads an encrypted u32 (the same sequence as func_L39_0066ADA0's) */
 static __inline__ u32 decrypt_0066AFA0(u8 *q) {
-    Buf_0066AFA0 buf;
+    VehicleUpdateDecodeBuf buf;
     u32 a;
     s32 n;
     s32 k;
@@ -118,7 +120,7 @@ static __inline__ u32 decrypt_0066AFA0(u8 *q) {
     m = n + 1;
     dp = buf.b;
     for (j = 0; j < 40; j += 5) {
-        *dp++ = D_L39_004998A0[m + ((k + j) & 7) * 255];
+        *dp++ = hero_value_decode_table_us[m + ((k + j) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     buf.w[0] = a;
@@ -126,21 +128,21 @@ static __inline__ u32 decrypt_0066AFA0(u8 *q) {
     return buf.w[1];
 }
 
-void func_L39_00668698(void) {
+void vehicle_update_all_us(void) {
     s32 i;
     s32 k;
     u8 flag;
     s32 t;
-    Slf_0066AFA0 *e;
-    Ply_0066AFA0 *pl;
-    Obj_0066AFA0 *o;
+    VehicleUpdateRecord *e;
+    VehicleUpdateRider *pl;
+    VehicleUpdateMoby *o;
     u8 b;
     s32 v;
 
     flag = 0;
-    t = D_001A5E50.w128;
-    for (i = 0; i < D_L39_00246378; i++) {
-        e = (Slf_0066AFA0 *)&D_L39_00337800[i];
+    t = mp_network_state_us.w128;
+    for (i = 0; i < mp_vehicle_count_us; i++) {
+        e = (VehicleUpdateRecord *)&mp_vehicles_us[i];
         if (e != 0 && e->o2D0 != 0) {
             if (++e->w330 > 100) {
                 e->w330 = 100;
@@ -164,7 +166,7 @@ void func_L39_00668698(void) {
                     }
                 }
             }
-            if (D_001A5E50.b168 != 0) {
+            if (mp_network_state_us.b168 != 0) {
                 func_00388398(&e->w31C);
                 func_00388398(&e->w320);
             }
@@ -189,28 +191,28 @@ void func_L39_00668698(void) {
             }
             if (e->p2D8 != 0) {
                 v = e->p2D8->w2548;
-                func_L39_006683A0(e, v);
+                vehicle_set_team_color(e, v);
                 e->w32C = v;
                 e->w2EC = 0;
             } else if (e->p2DC != 0) {
                 v = e->p2DC->w2548;
-                func_L39_006683A0(e, v);
+                vehicle_set_team_color(e, v);
                 e->w32C = v;
                 e->w2EC = 0;
             } else {
                 s32 f = e->w2F8;
                 if (f & 0x400) {
                     if (f & 0x100) {
-                        func_L39_006683A0(e, 0);
+                        vehicle_set_team_color(e, 0);
                         e->w32C = 0;
                     } else if (f & 0x200) {
-                        func_L39_006683A0(e, 1);
+                        vehicle_set_team_color(e, 1);
                         e->w32C = 1;
                     }
                 } else if (e->h2FC == 0) {
                     e->o2D0->w78 = 0x787878;
                 } else {
-                    func_L01_00438908(e->o2D0, 0x80, 0x80, 0x80);
+                    moby_set_colour(e->o2D0, 0x80, 0x80, 0x80);
                 }
                 if (e->o2D0->bBC == 0) {
                     vu0_v4 d;
@@ -218,7 +220,7 @@ void func_L39_00668698(void) {
                     if (func_00388730(&d, &d) > 10.0f) {
                         if (++e->w2EC > 7200) {
                             e->f308 = 0.0f;
-                            func_L39_00664930(e, 0xFFFFFFFF, 6, D_001A5E50.w16C);
+                            vehicle_guber_event_new(e, 0xFFFFFFFF, 6, mp_network_state_us.w16C);
                         }
                     }
                 }
@@ -230,17 +232,17 @@ void func_L39_00668698(void) {
                 func_00388398(&e->w2F0);
                 if (e->w2F0 <= 0) {
                     s32 r = func_003CF790(&e->q290, 1, 0, 0, e->f314 * 1.75f);
-                    if (r == 0 || (r == 1 && D_L39_002638C0->hAA == 0x1981)) {
+                    if (r == 0 || (r == 1 && coll_query_moby_list_us->hAA == 0x1981)) {
                         Fn_0066AFA0 fn;
                         e->o2D0->v10 = e->q290;
                         e->o2D0->qF0 = e->q2A0;
                         e->q1F0 = e->q290;
                         e->q200 = e->q2A0;
-                        fn = D_L39_0033AC08[e->h2FC].f0;
+                        fn = vehicle_type_callbacks_us[e->h2FC].f0;
                         if (fn != 0) {
                             fn(e->o2D0);
                         }
-                        func_L39_0061C568(e->v20, &e->o2D0->v10, D_001A5E50.w128);
+                        net_smooth_reset(e->v20, &e->o2D0->v10, mp_network_state_us.w128);
                         e->w324 = 0;
                         e->o2D0->bA8 = 0xFF;
                         e->w2F8 |= 8;
@@ -256,11 +258,11 @@ void func_L39_00668698(void) {
                 o->w98 = 0;
                 e->o2D0->h34 |= 0x41;
             } else if (o->bBC != 10) {
-                func_L39_00666488(e);
-                func_L39_00667DB8(e, t);
-                func_L39_006669C8(e, &flag);
-                if (D_L39_0033AC08[e->h2FC].f10 != 0) {
-                    (D_L39_0033AC08 + e->h2FC)->f10(e->o2D0);
+                vehicle_update_damage(e);
+                vehicle_update_motion(e, t);
+                vehicle_update_seats(e, &flag);
+                if (vehicle_type_callbacks_us[e->h2FC].f10 != 0) {
+                    (vehicle_type_callbacks_us + e->h2FC)->f10(e->o2D0);
                 }
             } else if (o->h96 > 180) {
                 o->bBC = 7;
@@ -272,9 +274,9 @@ void func_L39_00668698(void) {
                         pl->vt->f34(e->p2D8, 0x76, 0, 0, 0);
                         pl->b1A0A = 1;
                     }
-                    func_L39_00664E28(e, pl, 0);
+                    vehicle_remove_driver_us(e, pl, 0);
                     if (!(e->w2F8 & 0x4000000)) {
-                        func_L39_00625860(pl, 0);
+                        hero_die_mp(pl, 0);
                         pl->b1A0A = 1;
                     }
                 }
@@ -284,9 +286,9 @@ void func_L39_00668698(void) {
                         pl->vt->f34(e->p2DC, 0x76, 0, 0, 0);
                         pl->b1A0A = 1;
                     }
-                    func_L39_00664B10(e, pl, 0);
+                    vehicle_remove_gunner_us(e, pl, 0);
                     if (!(e->w2F8 & 0x4000000)) {
-                        func_L39_00625860(pl, 0);
+                        hero_die_mp(pl, 0);
                         pl->b1A0A = 1;
                     }
                 }
@@ -295,9 +297,9 @@ void func_L39_00668698(void) {
         }
     }
     for (k = 0; k < 8; k++) {
-        pl = (Ply_0066AFA0 *)D_L39_0024CF20[k];
+        pl = (VehicleUpdateRider *)mp_player_objects_us[k];
         if (pl != 0) {
-            func_L39_00667750(pl, flag);
+            vehicle_update_gunner_us(pl, flag);
         }
     }
 }

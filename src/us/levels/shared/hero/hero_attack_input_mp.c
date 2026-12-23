@@ -1,44 +1,46 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0065D0A0 (src/levels/shared/L39_0065D0A0.c) */
 /* localdecomp:start func_L39_0065A7C8 */
-typedef struct VT_0065D0A0 {
+typedef struct HeroAttackMethods {
     u8 pad0[0x34];
     void (*fn34)(void *, s32, s32, s32, s32);
-} VT_0065D0A0;
+} HeroAttackMethods;
 
-typedef struct Aux_0065D0A0 {
+typedef struct HeroAttackPad {
     u8 pad0[0x1A0];
     u32 w1A0;
     u32 w1A4;
-} Aux_0065D0A0;
+} HeroAttackPad;
 
-typedef struct Obj450_0065D0A0 {
+typedef struct HeroAttackWeaponMoby {
     u8 pad0[0x20];
     u8 b20;
-} Obj450_0065D0A0;
+} HeroAttackWeaponMoby;
 
-typedef struct Obj2524_0065D0A0 {
+typedef struct HeroAttackBodyMoby {
     u8 pad0[0x43];
     u8 b43;
-} Obj2524_0065D0A0;
+} HeroAttackBodyMoby;
 
-typedef struct Rec_0065D0A0 {
+typedef struct HeroAttackEntry {
     u8 pad0[0xC];
     s32 i0C;
     s32 i10;
     u8 pad14[0x18];
-} Rec_0065D0A0;
+} HeroAttackEntry;
 
-typedef union Buf_0065D0A0 {
+typedef union HeroAttackDecodeBuf {
     u8 b[8];
     u32 w[2];
     u16 h[4];
-} Buf_0065D0A0;
+} HeroAttackDecodeBuf;
 
-typedef struct Self_0065D0A0 {
+typedef struct HeroAttackInput {
     /* 0x000 */ u8 pad0[0x14];
-    /* 0x014 */ VT_0065D0A0 *vt;
+    /* 0x014 */ HeroAttackMethods *vt;
     /* 0x018 */ u8 pad18[0xE0 - 0x18];
     /* 0x0E0 */ u8 unkE0[0x2AC - 0xE0];
     /* 0x2AC */ f32 f2AC;
@@ -59,7 +61,7 @@ typedef struct Self_0065D0A0 {
     /* 0x340 */ u8 pad340[0x378 - 0x340];
     /* 0x378 */ u8 b378;
     /* 0x379 */ u8 pad379[0x450 - 0x379];
-    /* 0x450 */ Obj450_0065D0A0 *p450;
+    /* 0x450 */ HeroAttackWeaponMoby *p450;
     /* 0x454 */ u8 pad454[0x460 - 0x454];
     /* 0x460 */ s32 s460;
     /* 0x464 */ u8 pad464[0x46A - 0x464];
@@ -121,37 +123,37 @@ typedef struct Self_0065D0A0 {
     /* 0x2501 */ u8 pad2501[0x251C - 0x2501];
     /* 0x251C */ s32 s251C;
     /* 0x2520 */ u8 pad2520[4];
-    /* 0x2524 */ Obj2524_0065D0A0 *p2524;
+    /* 0x2524 */ HeroAttackBodyMoby *p2524;
     /* 0x2528 */ u8 pad2528[0x2534 - 0x2528];
-    /* 0x2534 */ Aux_0065D0A0 *p2534;
+    /* 0x2534 */ HeroAttackPad *p2534;
     /* 0x2538 */ u8 pad2538[0x2544 - 0x2538];
     /* 0x2544 */ s32 s2544;
-} Self_0065D0A0;
+} HeroAttackInput;
 
-typedef struct Glob_0065D0A0 {
+typedef struct HeroAttackPlayerSettings {
     u8 pad0[0xA4];
     u8 bA4[4];
-} Glob_0065D0A0;
+} HeroAttackPlayerSettings;
 
-extern Glob_0065D0A0 D_001A5990;
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_00483AC0[];
-extern Rec_0065D0A0 D_L39_0047A968[];
+extern HeroAttackPlayerSettings mp_player_settings_us;
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_weapon_bits_decode_table_us[];
+extern HeroAttackEntry hero_attack_table_l39_us[];
 
-extern s32 func_L01_0045D358(s32, s32, void *, void *);
-extern s32 func_L39_005C2098(s32, s32);
-extern s32 func_L39_00639598(void *, void *);
-extern void func_L39_0063A9F8(void *, s32);
-extern void func_L39_00628CD0(void *, s32, s32, s32, f32);
-extern s32 func_L39_0061FC10(void *, s32);
-extern s32 func_L39_00670818(void *, s32, s32, s32);
-extern void func_L39_0061F5C0(void *, s32);
-extern void func_L39_005F0CE0(s32, s32, void *);
+extern s32 pad_pressed_within(s32, s32, void *, void *);
+extern s32 hero_pad_button_for_mp_us(s32, s32);
+extern s32 hero_moby_is_wrench_mp(void *, void *);
+extern void hero_drop_flag_mp_us(void *, s32);
+extern void hero_anim_set_mp(void *, s32, s32, s32, f32);
+extern s32 hero_fire_sequence_mp(void *, s32);
+extern s32 gadget_event_peek(void *, s32, s32, s32);
+extern void hero_fire_anim_start_mp(void *, s32);
+extern void moby_play_sound_mp(s32, s32, void *);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern s32 func_003883C8(void *);
 
 static inline u32 Dec_0065D0A0(u8 *q) {
-    Buf_0065D0A0 buf;
+    HeroAttackDecodeBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -168,7 +170,7 @@ static inline u32 Dec_0065D0A0(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -181,13 +183,13 @@ static inline s32 DecEq_0065D0A0(u8 *q, s32 v) {
     return Dec_0065D0A0(q) == v;
 }
 
-static inline s32 Busy_0065D0A0(Self_0065D0A0 *s) {
+static inline s32 Busy_0065D0A0(HeroAttackInput *s) {
     return DecEq_0065D0A0(&s->b19E4, 1) || DecEq_0065D0A0(&s->b19E4, 0x1D) ||
            s->b24FE != 0 || s->b2500 != 0;
 }
 
 static inline u16 Dec2_0065D0A0(u8 *q) {
-    Buf_0065D0A0 buf;
+    HeroAttackDecodeBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -204,7 +206,7 @@ static inline u16 Dec2_0065D0A0(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_00483AC0[((k + i) & 7) * 209 + m];
+        *d++ = hero_weapon_bits_decode_table_us[((k + i) & 7) * 209 + m];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -216,14 +218,14 @@ static inline u16 Dec2_0065D0A0(u8 *q) {
 /* Decides from the player's state, its pad flags and the held object whether an action starts,
  * returning 0 when the player is busy and otherwise checking its mode (10 and others) with decoded
  * state fields and pad_pressed_within. */
-s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
+s32 hero_attack_input_mp(HeroAttackInput *s) {
     s32 flags;
     s32 out;
     s32 base;
     s32 mode;
     s32 x;
-    Rec_0065D0A0 *rec;
-    Obj450_0065D0A0 *obj;
+    HeroAttackEntry *rec;
+    HeroAttackWeaponMoby *obj;
     u8 f;
     u8 c16;
     u16 bits;
@@ -244,7 +246,7 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
     }
     mode = s->s478;
     flags = s->s460;
-    if (D_001A5990.bA4[s->s2544] != 0) {
+    if (mp_player_settings_us.bA4[s->s2544] != 0) {
         if (flags & 0x20) {
             flags |= 8;
         }
@@ -257,7 +259,7 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
         }
         if (DecEq_0065D0A0(&s->b19E6, 0) || DecEq_0065D0A0(&s->b19E6, 1) ||
             (DecEq_0065D0A0(&s->b19E6, 4) && s->b14AC != 0)) {
-            if (func_L01_0045D358(flags, 10, &out, s->p2534) == 0) {
+            if (pad_pressed_within(flags, 10, &out, s->p2534) == 0) {
                 break;
             }
             if (s->h320 != 0) {
@@ -267,7 +269,7 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
             if (obj == 0) {
                 break;
             }
-            if (func_L39_00639598(s, obj) == 0) {
+            if (hero_moby_is_wrench_mp(s, obj) == 0) {
                 break;
             }
             if (obj->b20 != 0) {
@@ -276,9 +278,9 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
             if (s->b24FE != 0) {
                 break;
             }
-            if ((s->p2534->w1A0 & func_L39_005C2098(8, s->s2544)) != 0 ||
+            if ((s->p2534->w1A0 & hero_pad_button_for_mp_us(8, s->s2544)) != 0 ||
                 ((f = Busy_0065D0A0(s)) != 0 &&
-                 (s->s2F0 >= 0x15 || D_001A5990.bA4[s->s2544] == 1))) {
+                 (s->s2F0 >= 0x15 || mp_player_settings_us.bA4[s->s2544] == 1))) {
                 c16 = 0;
                 f = Busy_0065D0A0(s);
                 if (f != 0) {
@@ -288,12 +290,12 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
                 }
                 if (c16 == 0 || s->b1A14 == 0) {
                     if (s->s251C != 0) {
-                        func_L39_0063A9F8(s, 0);
+                        hero_drop_flag_mp_us(s, 0);
                     } else {
                         s->vt->fn34(s, 0x15, 1, 0, 1);
                     }
                 } else {
-                    func_L39_00628CD0(s, 0x1A, 0, 0, 3.0f);
+                    hero_anim_set_mp(s, 0x1A, 0, 0, 3.0f);
                 }
                 s->b24FE = c16;
             } else {
@@ -312,7 +314,7 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
             if (DecEq_0065D0A0(&s->b19E4, 0xB) || DecEq_0065D0A0(&s->b19E4, 0xE)) {
                 lim = 18;
             }
-            if (func_L01_0045D358(flags, lim, 0, s->p2534) == 0) {
+            if (pad_pressed_within(flags, lim, 0, s->p2534) == 0) {
                 break;
             }
             if ((s->b14AE == 0 ? 0.1f < s->f2AC : 0.57f < s->f2AC) ||
@@ -326,13 +328,13 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
         if (!DecEq_0065D0A0(&s->b19E6, 6)) {
             break;
         }
-        rec = &D_L39_0047A968[s->h107C];
+        rec = &hero_attack_table_l39_us[s->h107C];
         if (DecEq_0065D0A0(&s->b19E4, 0x15) && s->s2F0 >= 0x1F && s->b46A == 0 &&
             s->s61C == 0 && (f32)rec->i10 <= s->f628 &&
-            (s->p2534->w1A0 & func_L39_005C2098(8, s->s2544)) &&
-            func_L01_0045D358(flags, 15, 0, s->p2534) != 0) {
+            (s->p2534->w1A0 & hero_pad_button_for_mp_us(8, s->s2544)) &&
+            pad_pressed_within(flags, 15, 0, s->p2534) != 0) {
             if (s->s251C != 0) {
-                func_L39_0063A9F8(s, 0);
+                hero_drop_flag_mp_us(s, 0);
             } else {
                 s->vt->fn34(s, 0x15, 1, 0, 1);
             }
@@ -353,13 +355,13 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
             if (n2 >= 16) {
                 n2 = 15;
             }
-            if (func_L01_0045D358(flags, n2, 0, s->p2534) == 0) {
+            if (pad_pressed_within(flags, n2, 0, s->p2534) == 0) {
                 break;
             }
         }
-        if ((s->p2534->w1A0 & func_L39_005C2098(8, s->s2544)) != 0) {
+        if ((s->p2534->w1A0 & hero_pad_button_for_mp_us(8, s->s2544)) != 0) {
             if (s->s251C != 0) {
-                func_L39_0063A9F8(s, 0);
+                hero_drop_flag_mp_us(s, 0);
             } else {
                 s->vt->fn34(s, 0x15, 1, 0, 1);
             }
@@ -377,7 +379,7 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
             DecEq_0065D0A0(&s->b19E6, 2) || DecEq_0065D0A0(&s->b19E6, 0x1E) ||
             DecEq_0065D0A0(&s->b19E6, 5) || DecEq_0065D0A0(&s->b19E4, 0x1D) ||
             DecEq_0065D0A0(&s->b19E4, 0x7D) || s->b24FE != 0) {
-            if (func_L01_0045D358(flags, id, 0, s->p2534) == 0) {
+            if (pad_pressed_within(flags, id, 0, s->p2534) == 0) {
                 if ((s->p2534->w1A0 & flags) == 0) {
                     break;
                 }
@@ -411,7 +413,7 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
                             s->s754 = 1;
                         } else if (DecEq_0065D0A0(&s->b19E4, 0) &&
                                    s->p2524->b43 == s->s2448) {
-                            func_L39_00628CD0(s, func_L39_0061FC10(s, 0), 0, 0, -2.0f);
+                            hero_anim_set_mp(s, hero_fire_sequence_mp(s, 0), 0, 0, -2.0f);
                         }
                         s->b1A07 = 0;
                         s->b1A05 = 0;
@@ -435,18 +437,18 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
         if (DecEq_0065D0A0(&s->b19E4, 0x22)) {
             break;
         }
-        x = func_L39_00670818(&s->b1A40, 0, 1, 0);
+        x = gadget_event_peek(&s->b1A40, 0, 1, 0);
         if (x == 8) {
             if (DecEq_0065D0A0(&s->b19E6, 0xC) || DecEq_0065D0A0(&s->b19E6, 0) ||
                 DecEq_0065D0A0(&s->b19E4, 3) ||
                 (DecEq_0065D0A0(&s->b19E6, 1) && s->f2468 < 0.7f)) {
                 s->vt->fn34(s, 0x22, 1, 0, 1);
             } else {
-                func_L39_0061F5C0(s, -1);
+                hero_fire_anim_start_mp(s, -1);
                 s->b1A0D = 1;
             }
         } else if (x == 4) {
-            func_L39_005F0CE0(1, 0, s->p450);
+            moby_play_sound_mp(1, 0, s->p450);
         }
         break;
     }
@@ -461,11 +463,11 @@ s32 func_L39_0065A7C8(Self_0065D0A0 *s) {
                      DecEq_0065D0A0(&s->b19E6, 0xC) ||
                      ((DecEq_0065D0A0(&s->b19E6, 2) || DecEq_0065D0A0(&s->b19E6, 4)) &&
                       s->s2D0 != 0))) {
-                    if (s->p2534->w1A4 & func_L39_005C2098(8, s->s2544)) {
+                    if (s->p2534->w1A4 & hero_pad_button_for_mp_us(8, s->s2544)) {
                         s->vt->fn34(s, 0x7D, 1, 0, 1);
                     }
                 }
-                if (s->p2534->w1A4 & func_L39_005C2098(8, s->s2544)) {
+                if (s->p2534->w1A4 & hero_pad_button_for_mp_us(8, s->s2544)) {
                     s->h24A0 = 0x1E;
                 }
             }

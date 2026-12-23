@@ -1,35 +1,38 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_23.h"
+#include "names/levels/shared.h"
 
 typedef struct { u8 pad[0x24]; s32 f; u8 pad2[0xC8]; } E240;
 
 /* localdecomp:start func_L23_004C16D8 */
-extern u8 D_001A4BE0[];
-extern u8 D_001425C0[];
+extern u8 hero[];
+extern u8 item_weapon_rows[];
 
-extern E240 D_L23_002C6740[];
-extern s32 D_001DBD14;
-extern s32 func_L01_004E9238(s32 a);
-extern s32 func_L01_004DFD60(void);
+extern E240 weapon_table_holostar[];
+extern s32 holostar_fight_body1_active;
+extern s32 hero_item_in_slot(s32 a);
+extern s32 hero_low_health(void);
 
 /* Returns the animation id the hero should play at rest, which depends on the body being
    controlled, the held item (when `use_item_anim` is set) and whether health is low. */
-s32 func_L23_004C16D8(s32 use_item_anim) {
-    s32 body_kind = D_001A4BE0[0x25E4];
+s32 hero_rest_anim(s32 use_item_anim) {
+    s32 body_kind = hero[0x25E4];
     s32 item;
     switch (body_kind) {
     case 1:
-        return D_001DBD14 == 0 ? 0x14 : 0x1D;
+        return holostar_fight_body1_active == 0 ? 0x14 : 0x1D;
     case 2:
         return 0;
     case 3:
         return 1;
     }
-    if (use_item_anim != 0 && D_001A4BE0[0x25EB] != 0 && *(s16 *)(D_001A4BE0 + 0x2874) == 0) {
-        item = func_L01_004E9238(0);
-        return (&D_L23_002C6740[0] + D_001425C0[item])->f;
+    if (use_item_anim != 0 && hero[0x25EB] != 0 && *(s16 *)(hero + 0x2874) == 0) {
+        item = hero_item_in_slot(0);
+        return (&weapon_table_holostar[0] + item_weapon_rows[item])->f;
     }
-    if (func_L01_004DFD60() == 0) {
-        return D_001A4BE0[0x1474] != 0 ? 0x55 : 0;
+    if (hero_low_health() == 0) {
+        return hero[0x1474] != 0 ? 0x55 : 0;
     }
     return 0x4A;
 }

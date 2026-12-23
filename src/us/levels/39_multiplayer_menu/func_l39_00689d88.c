@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* localdecomp:start func_L39_00689D88 */
 typedef struct {
@@ -13,28 +14,28 @@ typedef struct {
     void *status;
 } Network_00689D88;
 
-extern Network_00689D88 *D_L39_0024D860;
+extern Network_00689D88 *mp_lobby_context_us;
 extern Network_00689D88 *D_001E1FD0_sda;
 __asm__(".extern D_001E1FD0_sda, 4");
 extern char *func_0037DF98(s32);
-extern void func_L39_00686F20(void *, char *);
+extern void mp_menu_status_line_set(void *, char *);
 extern s32 func_L39_006CA210(void *, void *, void *);
-extern void func_L39_006DA8D8(void *);
-extern void func_L39_006CA198(void *);
+extern void mp_news_reset(void *);
+extern void mp_account_reset(void *);
 
 s32 func_L39_00689D88(Menu_00689D88 *menu, void *entry, char *name)
 {
     s32 result;
 
     menu->pending++;
-    func_L39_00686F20(menu, func_0037DF98(0xF70));
-    result = func_L39_006CA210(D_L39_0024D860->connection, entry, name);
+    mp_menu_status_line_set(menu, func_0037DF98(0xF70));
+    result = func_L39_006CA210(mp_lobby_context_us->connection, entry, name);
     if (result != 0) {
-        func_L39_00686F20(menu, func_0037DF98(0xF71));
+        mp_menu_status_line_set(menu, func_0037DF98(0xF71));
     } else {
-        func_L39_006DA8D8(D_001E1FD0_sda->status);
-        func_L39_006CA198(D_L39_0024D860->connection);
-        func_L39_00686F20(menu, func_0037DF98(0xF72));
+        mp_news_reset(D_001E1FD0_sda->status);
+        mp_account_reset(mp_lobby_context_us->connection);
+        mp_menu_status_line_set(menu, func_0037DF98(0xF72));
     }
     menu->pending--;
     return result;

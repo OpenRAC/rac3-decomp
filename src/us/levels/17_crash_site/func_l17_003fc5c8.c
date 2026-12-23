@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L17_003FC5C8 */
 typedef struct { char p0[0x20]; u8 *f20; char p24[0xC]; s32 f30; } S_L17_002EE220;
@@ -11,7 +12,7 @@ extern u8 D_L17_002EE270[];
 __asm__(".extern D_L17_002EE270, 16");
 extern s32 D_L17_001E5CC0_003FC5C8[];
 __asm__(".extern D_L17_001E5CC0_003FC5C8, 16");
-extern s32 D_001D545C;
+extern s32 level_current_us;
 __asm__(".extern D_001D545C, 16");
 extern u8 D_001D6AB0_sda_003FC5C8;
 __asm__(".extern D_001D6AB0_sda_003FC5C8, 4");
@@ -32,7 +33,7 @@ void func_L17_003FC5C8(void)
     a->f20 = &D_001D6AB0_sda_003FC5C8;
     a->f30 = 1;
     D_001D6AA5_sda_003FC5C8 = 0;
-    if (D_001D545C == 0x11 && D_L17_001E5CC0_003FC5C8[12] == 2) {
+    if (level_current_us == 0x11 && D_L17_001E5CC0_003FC5C8[12] == 2) {
         if (D_L17_001E5CC0_003FC5C8[13] < D_L17_002EE2D0.f38) {
             b = D_L17_002EE270;
         } else {

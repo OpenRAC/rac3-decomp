@@ -1,72 +1,76 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L39_00677D08.c, which this file was cut from */
-extern void func_L39_00589538(s32);
-extern void func_00389370(void);
+extern void texture_paging_begin_mp(s32);
+extern void dma_close_draw_section(void);
 
 /* localdecomp:start func_L39_0067A4E0 */
 /* log: */
 typedef int u128_t __attribute__((mode(TI)));
 __asm__(".extern D_00240300, 16");
-extern s32 D_00240300;
+extern s32 mp_screen_width;
 __asm__(".extern D_00240304, 16");
-extern s32 D_00240304;
-extern s32 D_L39_0024D018;
-extern s32 D_L39_0024D01C;
-extern s32 D_L39_0024D020;
-extern s32 D_L39_0024D024;
-extern s32 D_L39_002466E8;
-extern f32 D_L39_002466E4;
+extern s32 mp_screen_height;
+extern s32 mp_match_preview_half_width;
+extern s32 mp_match_preview_half_width_ready;
+extern s32 mp_match_preview_half_height;
+extern s32 mp_match_preview_half_height_ready;
+extern s32 mp_match_preview_v_crop;
+extern f32 mp_match_loading_dim;
 extern u8 D_L39_00352D10[];
 extern u8 D_L39_0024DE20[];
-extern void func_0038D308(void *, void *);
-extern void func_003861F0(void);
-extern void func_L39_00589538(s32);
-extern void func_L39_006793D8(s32);
-extern void func_L39_0058B1B8(s32, s32, s32, s32);
-extern long func_L39_00589890(s32);
-extern void func_0038B4D0(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
-extern void func_L39_00679B88(s32);
-extern void func_L39_00679F08(void);
-extern void func_L39_00679AE0(s32 *, s32 *);
-extern void func_L39_006792F8(void);
-extern void func_L39_00678A50(void);
-extern void func_00389370(void);
+extern void mat3_from_euler_vu0(void *, void *);
+extern void view_matrices_update(void);
+extern void texture_paging_begin_mp(s32);
+extern void scroll_map_backdrop_mp(s32);
+extern void screen_fill_rgba_mp(s32, s32, s32, s32);
+extern long texture_tex0_get(s32);
+extern void fx_screen_rect_textured(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
+extern void draw_loading_grid_mp(s32);
+extern void draw_loading_rules_mp(void);
+extern void draw_match_loading_caption_mp(s32 *, s32 *);
+extern void draw_loading_tip_mp(void);
+extern void draw_loading_weapons_mp(void);
+extern void dma_close_draw_section(void);
 
 /* Draws one frame of the match loading screen: the scrolling map, the four-part map preview, the
    panel lines, rules, caption, tip and weapon icons. */
-void func_L39_0067A4E0(void) {
-    func_0038D308(D_L39_0024DE20, D_L39_00352D10);
+void draw_match_loading_screen_mp(void) {
+    mat3_from_euler_vu0(D_L39_0024DE20, D_L39_00352D10);
     *(u128_t *)(D_L39_0024DE20 - 0x20) = *(u128_t *)(D_L39_00352D10 - 0x10);
-    func_003861F0();
-    if (D_L39_0024D01C == 0) {
-        D_L39_0024D01C = 1;
-        D_L39_0024D018 = D_00240300 >> 1;
+    view_matrices_update();
+    if (mp_match_preview_half_width_ready == 0) {
+        mp_match_preview_half_width_ready = 1;
+        mp_match_preview_half_width = mp_screen_width >> 1;
     }
-    if (D_L39_0024D024 == 0) {
-        D_L39_0024D024 = 1;
-        D_L39_0024D020 = D_00240304 >> 1;
+    if (mp_match_preview_half_height_ready == 0) {
+        mp_match_preview_half_height_ready = 1;
+        mp_match_preview_half_height = mp_screen_height >> 1;
     }
-    func_L39_00589538(1);
-    func_L39_006793D8(*(s32 *)(D_L39_00352D10 - 0x24) + 0x1A);
-    func_L39_0058B1B8(0, 0, 0, (s32)(D_L39_002466E4 * 128.0f));
-    func_0038B4D0(0, 0, D_L39_0024D018, D_L39_0024D020, 0, D_L39_002466E8, 0x100, 0x100 - D_L39_002466E8, (s32)0x80808080, func_L39_00589890(0x18));
-    func_0038B4D0(D_L39_0024D018, 0, D_L39_0024D018, D_L39_0024D020, 0, D_L39_002466E8, 0x100, 0x100 - D_L39_002466E8, (s32)0x80808080, func_L39_00589890(0x19));
-    func_0038B4D0(0, D_L39_0024D020, D_L39_0024D018, D_L39_0024D020, 0, 0, 0x100, 0x100 - D_L39_002466E8, (s32)0x80808080, func_L39_00589890(0x16));
-    func_0038B4D0(D_L39_0024D018, D_L39_0024D020, D_L39_0024D018, D_L39_0024D020, 0, 0, 0x100, 0x100 - D_L39_002466E8, (s32)0x80808080, func_L39_00589890(0x17));
-    func_L39_00679B88(10);
-    func_L39_00679F08();
-    func_L39_00679AE0(&D_L39_0024D018, &D_L39_0024D020);
-    func_L39_006792F8();
-    func_L39_00678A50();
-    func_00389370();
+    texture_paging_begin_mp(1);
+    scroll_map_backdrop_mp(*(s32 *)(D_L39_00352D10 - 0x24) + 0x1A);
+    screen_fill_rgba_mp(0, 0, 0, (s32)(mp_match_loading_dim * 128.0f));
+    fx_screen_rect_textured(0, 0, mp_match_preview_half_width, mp_match_preview_half_height, 0, mp_match_preview_v_crop, 0x100, 0x100 - mp_match_preview_v_crop, (s32)0x80808080, texture_tex0_get(0x18));
+    fx_screen_rect_textured(mp_match_preview_half_width, 0, mp_match_preview_half_width, mp_match_preview_half_height, 0, mp_match_preview_v_crop, 0x100, 0x100 - mp_match_preview_v_crop, (s32)0x80808080, texture_tex0_get(0x19));
+    fx_screen_rect_textured(0, mp_match_preview_half_height, mp_match_preview_half_width, mp_match_preview_half_height, 0, 0, 0x100, 0x100 - mp_match_preview_v_crop, (s32)0x80808080, texture_tex0_get(0x16));
+    fx_screen_rect_textured(mp_match_preview_half_width, mp_match_preview_half_height, mp_match_preview_half_width, mp_match_preview_half_height, 0, 0, 0x100, 0x100 - mp_match_preview_v_crop, (s32)0x80808080, texture_tex0_get(0x17));
+    draw_loading_grid_mp(10);
+    draw_loading_rules_mp();
+    draw_match_loading_caption_mp(&mp_match_preview_half_width, &mp_match_preview_half_height);
+    draw_loading_tip_mp();
+    draw_loading_weapons_mp();
+    dma_close_draw_section();
 }
 /* localdecomp:end func_L39_0067A4E0 */
 
 /* localdecomp:start func_L39_0067A6D0 */
 /* Returns the bit number of a weapon in the match's enabled-weapon mask for a weapon id, or -1
    for any other id. */
-s32 func_L39_0067A6D0(s32 weapon_id) {
+s32 weapon_mask_bit_mp(s32 weapon_id) {
     s32 bit = -1;
     switch (weapon_id) {
     case 3:

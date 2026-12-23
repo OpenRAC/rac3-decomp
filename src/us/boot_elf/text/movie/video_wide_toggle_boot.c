@@ -1,25 +1,26 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* localdecomp:start func_U_003B6430 */
-extern s32 D_001D5520;
+extern s32 video_wide_buffer_us;
 extern s32 D_U_001D89E0;
-extern s32 D_U_001D8A14;
-extern char D_U_0037F710[];
+extern s32 options_screen_state_us;
+extern char video_wide_confirm_message_us[];
 /* This alias keeps the absolute load separate from the GP-relative store. */
 extern s32 D_001D5520_003B6430[] __attribute__((section(".sdata")));
 
-extern char *func_U_003823F0(s32 id);
-extern s32 func_0011B2E8(char *dest, const char *format, ...);
-extern void func_U_003B6718(void);
-extern s32 func_U_003B99E0(
+extern char *text_get(s32 id);
+extern s32 libc_sprintf(char *dest, const char *format, ...);
+extern void options_apply_display_mode(void);
+extern s32 popup_open(
     s32 type,
     const char *first,
     const char *second,
     const char *message,
     s32 flags);
-extern void func_U_003B99B8(s32 first, s32 second);
+extern void popup_set_buttons(s32 first, s32 second);
 
-void func_U_003B6430(void)
+void video_wide_toggle_boot_us(void)
 {
     long mode;
     char *first;
@@ -28,20 +29,20 @@ void func_U_003B6430(void)
     mode = D_001D5520_003B6430[0];
 
     if (mode != 0) {
-        D_001D5520 = (mode == 0);
-        func_U_003B6718();
+        video_wide_buffer_us = (mode == 0);
+        options_apply_display_mode();
     } else {
-        func_0011B2E8(
-            D_U_0037F710,
-            func_U_003823F0(0x50A),
+        libc_sprintf(
+            video_wide_confirm_message_us,
+            text_get(0x50A),
             D_U_001D89E0);
 
-        first = func_U_003823F0(0x8E2);
-        second = func_U_003823F0(0x8DF);
+        first = text_get(0x8E2);
+        second = text_get(0x8DF);
 
-        func_U_003B99E0(0, first, second, D_U_0037F710, 0);
-        func_U_003B99B8(0x40, 0x10);
-        D_U_001D8A14 = 1;
+        popup_open(0, first, second, video_wide_confirm_message_us, 0);
+        popup_set_buttons(0x40, 0x10);
+        options_screen_state_us = 1;
     }
 }
 /* localdecomp:end func_U_003B6430 */

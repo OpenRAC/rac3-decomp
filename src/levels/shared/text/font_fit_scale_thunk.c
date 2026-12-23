@@ -1,20 +1,23 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/text/font_fit_scale_thunk.h"
 
 /* localdecomp:start func_L01_00412E30 */
-extern void func_0038DED0_00412E30();
+extern void font_textures_upload();
 
-/* Calls func_0038DED0, which uploads the font textures if they are stale. */
-void func_L01_00412E30(void) {
-    func_0038DED0_00412E30();
+/* Calls `font_textures_upload`, which uploads the font textures if they are stale. */
+void font_textures_upload_thunk(void) {
+    font_textures_upload();
 }
 /* localdecomp:end func_L01_00412E30 */
 
 /* localdecomp:start func_L01_00412E50 */
-extern void func_00390BF8_00412E50();
+extern void font_fit_scale();
 
-/* Forwards its arguments unchanged to func_00390BF8, which returns the scale that fits a string
+/* Forwards its arguments unchanged to `font_fit_scale`, which returns the scale that fits a string
    into a width. */
-void func_L01_00412E50(void) {
-    func_00390BF8_00412E50();
+void font_fit_scale_thunk(void) {
+    font_fit_scale();
 }
 /* localdecomp:end func_L01_00412E50 */

@@ -1,6 +1,8 @@
 #include "common.h"
+#include "names/us/levels/level_23.h"
+#include "names/us/levels/shared.h"
 
-typedef struct Player_004D0308 {
+typedef struct HeroCollisionSizeView {
     /* 0x000 */ u8 pad0[0x80];
     /* 0x080 */ u8 pos80[0x138];
     /* 0x1B8 */ s32 f1B8;
@@ -37,17 +39,17 @@ typedef struct Player_004D0308 {
     /* 0x25DC */ s32 f25DC;
     /* 0x25E0 */ s32 f25E0;
     /* 0x25E4 */ u8 vehicle_mode;
-} Player_004D0308;
+} HeroCollisionSizeView;
 
 /* localdecomp:start func_L23_004CC570 */
-extern Player_004D0308 D_1A4BE0;
+extern HeroCollisionSizeView D_1A4BE0;
 extern f32 func_00388800(void *, void *);
 extern void func_003BEBF8(f32 *, f32, f32);
-extern void func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 
 /* Sets the hero camera clearance targets (top, bottom, radius) from vehicle mode and move state,
  * snaps them when arg0 is set, and otherwise eases them toward the targets. */
-void func_L23_004CC570(s32 arg0)
+void hero_collision_size_update_us(s32 arg0)
 {
     switch (D_1A4BE0.vehicle_mode) {
     case 0:
@@ -102,7 +104,7 @@ void func_L23_004CC570(s32 arg0)
             D_1A4BE0.radius * 0.5f) {
         func_003BEBF8(&D_1A4BE0.top, D_1A4BE0.top_target, 0.02f);
         func_003BEBF8(&D_1A4BE0.bottom, D_1A4BE0.bottom_target, 0.02f);
-        func_L01_00445168(&D_1A4BE0.radius, &D_1A4BE0.radius_velocity,
+        game_spring(&D_1A4BE0.radius, &D_1A4BE0.radius_velocity,
                           D_1A4BE0.radius_target, 0.02f, 0.3f,
                           0.0666666701f);
     }

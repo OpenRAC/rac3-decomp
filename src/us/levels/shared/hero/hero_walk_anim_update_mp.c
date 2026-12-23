@@ -1,34 +1,36 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0062DA30 (src/levels/shared/L39_0062DA30.c) */
-extern u8 D_L39_004998A0[];
-extern s32 func_L01_0045D358(s32, s32, void *, void *);
-extern s32 func_L39_0061EB48(void *);
+extern u8 hero_value_decode_table_us[];
+extern s32 pad_pressed_within(s32, s32, void *, void *);
+extern s32 hero_held_item_mp(void *);
 
 /* localdecomp:start func_L39_0062B258 */
 typedef union {
     u8 b[8];
     u32 w[2];
-} Buf_0062DA30;
+} HeroGaitDecodeBuffer;
 
 typedef struct {
     u8 pad0[0x10];
     u8 b10;
-} Ent_0062DA30;
+} HeroAnimSequenceView;
 
 typedef struct {
     u8 pad0[0x48];
-    Ent_0062DA30 *e[1];
-} Arr_0062DA30;
+    HeroAnimSequenceView *e[1];
+} HeroMobyClassView;
 
 typedef struct {
     u8 pad0[0x24];
-    Arr_0062DA30 *p24;
+    HeroMobyClassView *p24;
     u8 pad28[0x41 - 0x28];
     u8 b41;
     u8 pad42;
     u8 b43;
-} Obj_0062DA30;
+} HeroMobyAnimView;
 
 typedef struct {
     u8 pad0[0x2F8];
@@ -49,25 +51,25 @@ typedef struct {
     u8 b19E4;
     u8 b19E5;
     u8 pad19E6[0x2524 - 0x19E6];
-    Obj_0062DA30 *p2524;
+    HeroMobyAnimView *p2524;
     u8 pad2528[0x2534 - 0x2528];
     void *p2534;
-} S_0062DA30;
+} HeroWalkAnimView;
 
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_004998A1[];
-extern u32 D_L39_0024BAC8;
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_value_spare_handle_us[];
+extern u32 mp_menu_frame_count_us;
 __asm__(".extern D_001DA8E8_sda_0062B258, 8");
 extern f32 D_001DA8E8_sda_0062B258[][4] __attribute__((section(".sdata")));
-extern f32 D_L39_0024617C[][4] __attribute__((section(".sdata")));
+extern f32 hero_gait_speeds_mp_us[][4] __attribute__((section(".sdata")));
 extern s32 D_L39_00246258_0062B258[][2] __attribute__((section(".sdata")));
 
-extern s32 func_L01_0045D358(s32, s32, void *, void *);
-extern s32 func_L39_0061EB48(void *);
-extern void func_L39_00628CD0(void *, s32, s32, s32, f32);
+extern s32 pad_pressed_within(s32, s32, void *, void *);
+extern s32 hero_held_item_mp(void *);
+extern void hero_anim_set_mp(void *, s32, s32, s32, f32);
 
 static __inline__ s32 Dec_0062DA30(u8 *q) {
-    Buf_0062DA30 buf;
+    HeroGaitDecodeBuffer buf;
     u32 a;
     u32 b;
     s32 n;
@@ -84,7 +86,7 @@ static __inline__ s32 Dec_0062DA30(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -104,17 +106,17 @@ static __inline__ s32 DecGt_0062DA30(u8 *q, s32 v) {
 static __inline__ void Prep_0062DA30(u8 *q) {
     s32 t;
     if (*q == 0) {
-        *q = ++D_L39_004998A0[0];
+        *q = ++hero_value_decode_table_us[0];
     } else {
         t = *q;
-        *q = D_L39_004998A1[0];
-        D_L39_004998A1[0] = t;
+        *q = hero_value_spare_handle_us[0];
+        hero_value_spare_handle_us[0] = t;
     }
 }
 
 static __inline__ void Set_0062DA30(u8 *q, s32 v) {
     u8 *hk = q;
-    Buf_0062DA30 buf;
+    HeroGaitDecodeBuffer buf;
     u32 key;
     s32 k;
     s32 m;
@@ -122,18 +124,18 @@ static __inline__ void Set_0062DA30(u8 *q, s32 v) {
     u8 *d;
 
     Prep_0062DA30(q);
-    key = ((u32 *)D_L39_004998A0)[((u32)hk * D_L39_0024BAC8) % 510];
+    key = ((u32 *)hero_value_decode_table_us)[((u32)hk * mp_menu_frame_count_us) % 510];
     k = ((u32)q - *q) & 7;
     buf.w[0] = (u32)q ^ key;
     buf.w[1] = v ^ key;
     m = *q + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        D_L39_004998A0[m + ((k + i) & 7) * 255] = *d++;
+        hero_value_decode_table_us[m + ((k + i) & 7) * 255] = *d++;
     }
 }
 
-void func_L39_0062B258(S_0062DA30 *s) {
+void func_L39_0062B258(HeroWalkAnimView *s) {
     s32 c;
     s32 cur;
     s32 t;
@@ -141,11 +143,11 @@ void func_L39_0062B258(S_0062DA30 *s) {
     u8 *p;
 
     if (s->h3E4 != 0 ||
-        (s->w1310 == 1 && func_L01_0045D358(0x28, 2, 0, s->p2534) != 0 &&
-         func_L39_0061EB48(s) != 10)) {
+        (s->w1310 == 1 && pad_pressed_within(0x28, 2, 0, s->p2534) != 0 &&
+         hero_held_item_mp(s) != 10)) {
         if (!DecEq_0062DA30(&s->b19E4, 16) && s->b3E6 != 0) {
             if (s->p2524->b43 != 0x14) {
-                func_L39_00628CD0(s, 0x14, 0, 0, 11.0f);
+                hero_anim_set_mp(s, 0x14, 0, 0, 11.0f);
             }
             s->f610 = s->fFB4 * 25.0f;
             if (s->f610 < 0.7f) {
@@ -158,11 +160,11 @@ void func_L39_0062B258(S_0062DA30 *s) {
         }
     }
     if (s->p2524->b43 == 0x14) {
-        func_L39_00628CD0(s, Dec_0062DA30(p = &s->b19E5) + 3, 0, 0, 7.0f);
+        hero_anim_set_mp(s, Dec_0062DA30(p = &s->b19E5) + 3, 0, 0, 7.0f);
     } else if (s->w2F8 >= 5 && s->b142E == 0) {
         c = s->fFB4 < D_001DA8E8_sda_0062B258[Dec_0062DA30(&s->b19E5)][0] * 0.01666666753590107f;
         p = &s->b19E5;
-        if (c || D_L39_0024617C[Dec_0062DA30(&s->b19E5)][0] * 0.01666666753590107f < s->fFB4) {
+        if (c || hero_gait_speeds_mp_us[Dec_0062DA30(&s->b19E5)][0] * 0.01666666753590107f < s->fFB4) {
             if (s->w2F8 >= 5 && s->b142E == 0) {
                 cur = Dec_0062DA30(&s->b19E5);
                 if (c) {
@@ -170,7 +172,7 @@ void func_L39_0062B258(S_0062DA30 *s) {
                         Set_0062DA30(p, Dec_0062DA30(&s->b19E5) - 1);
                     }
                 } else {
-                    while (D_L39_0024617C[Dec_0062DA30(&s->b19E5)][0] * 0.01666666753590107f < s->fFB4) {
+                    while (hero_gait_speeds_mp_us[Dec_0062DA30(&s->b19E5)][0] * 0.01666666753590107f < s->fFB4) {
                         Set_0062DA30(p, Dec_0062DA30(&s->b19E5) + 1);
                     }
                 }
@@ -184,7 +186,7 @@ void func_L39_0062B258(S_0062DA30 *s) {
                     t = *(D_L39_00246258_0062B258[cur] + Dec_0062DA30(&s->b19E5));
                     x = s->p2524->b41 * s->p2524->p24->e[Dec_0062DA30(&s->b19E5) + 3]->b10 /
                         s->p2524->p24->e[cur + 3]->b10;
-                    func_L39_00628CD0(s, Dec_0062DA30(&s->b19E5) + 3,
+                    hero_anim_set_mp(s, Dec_0062DA30(&s->b19E5) + 3,
                                       (x + t) % s->p2524->p24->e[Dec_0062DA30(&s->b19E5) + 3]->b10, 0, 8.0f);
                 }
             }

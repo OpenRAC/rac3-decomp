@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0062A4C0 (src/levels/shared/L39_0062A4C0.c) */
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_00627CE8 */
 #include "vu0.h"
@@ -43,21 +45,21 @@ typedef struct {
     u8 b19E4;
     u8 pad19E5;
     u8 b19E6;
-} O_0062A4C0;
+} HeroMp;
 typedef union {
     u8 b[16];
     u32 w[4];
     u16 h[8];
-} B_0062A4C0;
-extern f32 func_L39_0062FD90(void *, void *);
-extern void func_L39_0062FA50(void *, void *, void *, f32);
-extern f32 func_L39_0062FE30(void *, void *);
-extern void func_L39_0062FD10(void *, void *, void *, f32);
-extern void func_L39_00630320(void *, void *, void *);
-extern f32 func_L39_0062FFD0(void *, void *);
-extern void func_L39_00628588(void *);
-extern void func_L39_0062DD00(void *);
-extern void func_L39_0062E8B8(void *);
+} HandleDecodeBuf;
+extern f32 hero_flat_length_mp(void *, void *);
+extern void hero_set_flat_length_mp(void *, void *, void *, f32);
+extern f32 hero_up_component_mp(void *, void *);
+extern void hero_set_up_component_mp(void *, void *, void *, f32);
+extern void hero_remove_up_component_mp(void *, void *, void *);
+extern f32 hero_forward_component_mp(void *, void *);
+extern void hero_collide_or_rewind_mp(void *);
+extern void hero_l39_ground_probe_mp(void *);
+extern void hero_ground_settle_mp(void *);
 extern f32 func_00388770(void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
@@ -65,7 +67,7 @@ extern f32 func_00388730(void *, void *);
 
 /* the obfuscated-value getters: a byte key at q decodes to a 32-bit or a 16-bit value */
 static __inline__ u32 get32_0062A4C0(u8 *q) {
-    B_0062A4C0 buf;
+    HandleDecodeBuf buf;
     s32 n, k, m, j;
     u8 *bp;
     if (*q == 0) {
@@ -76,7 +78,7 @@ static __inline__ u32 get32_0062A4C0(u8 *q) {
     m = n + 1;
     bp = buf.b;
     for (j = 0; j < 40; j += 5) {
-        *bp++ = D_L39_004998A0[m + ((k + j) & 7) * 255];
+        *bp++ = hero_value_decode_table_us[m + ((k + j) & 7) * 255];
     }
     buf.w[0] ^= (u32)q;
     buf.w[1] ^= buf.w[0];
@@ -84,7 +86,7 @@ static __inline__ u32 get32_0062A4C0(u8 *q) {
 }
 
 static __inline__ s16 get16_0062A4C0(u8 *q) {
-    B_0062A4C0 buf;
+    HandleDecodeBuf buf;
     s32 n, k, m, j;
     u8 *bp;
     u32 a, b;
@@ -96,7 +98,7 @@ static __inline__ s16 get16_0062A4C0(u8 *q) {
     m = n + 1;
     bp = buf.b;
     for (j = 0; j < 24; j += 3) {
-        *bp++ = D_L39_004998A0[m + ((k + j) & 7) * 255];
+        *bp++ = hero_value_decode_table_us[m + ((k + j) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -105,8 +107,8 @@ static __inline__ s16 get16_0062A4C0(u8 *q) {
     return buf.h[2];
 }
 
-void func_L39_00627CE8(u8 *arg0) {
-    O_0062A4C0 *o = (O_0062A4C0 *)arg0;
+void hero_move_mp(u8 *arg0) {
+    HeroMp *o = (HeroMp *)arg0;
     V_0062A4C0 saved;
     f32 lim;
     f32 d;
@@ -115,11 +117,11 @@ void func_L39_00627CE8(u8 *arg0) {
     saved = o->vA0;
     if ((get32_0062A4C0(&o->b19E4) ^ 0x14) == 0 || (get32_0062A4C0(&o->b19E4) ^ 0x83) == 0) {
         if (get16_0062A4C0(&o->b313) == 0) {
-            if (lim < func_L39_0062FD90(o, &o->v120)) {
-                func_L39_0062FA50(o, &o->v120, &o->v120, lim);
+            if (lim < hero_flat_length_mp(o, &o->v120)) {
+                hero_set_flat_length_mp(o, &o->v120, &o->v120, lim);
             }
         }
-        d = func_L39_0062FE30(o, &o->v120);
+        d = hero_up_component_mp(o, &o->v120);
         if (d < 0.0f) {
             f32 m = -o->f2AC;
             if (d < m) {
@@ -130,7 +132,7 @@ void func_L39_00627CE8(u8 *arg0) {
                 if (d > 0.0f) {
                     d = 0.0f;
                 }
-                func_L39_0062FD10(o, &o->v120, &o->v120, d);
+                hero_set_up_component_mp(o, &o->v120, &o->v120, d);
             }
         }
         {
@@ -155,12 +157,12 @@ void func_L39_00627CE8(u8 *arg0) {
         qzero(&o->v15A0);
         o->w1FC = 0;
         if (func_00388770(&o->v130) <= 0.0001f) {
-            func_L39_00628588(o);
-            func_L39_0062DD00(o);
+            hero_collide_or_rewind_mp(o);
+            hero_l39_ground_probe_mp(o);
             vec_sub_ab(&o->v140, &o->vA0, &saved);
-            func_L39_0062E8B8(o);
+            hero_ground_settle_mp(o);
         } else {
-            func_L39_0062DD00(o);
+            hero_l39_ground_probe_mp(o);
         }
         vec_sub_ba(&o->v150, &o->vA0, &saved);
         o->v170 = o->v150;
@@ -175,8 +177,8 @@ void func_L39_00627CE8(u8 *arg0) {
         }
         a = o->v120;
         {
-            func_L39_00630320(o, &a, &a);
-            func_L39_00630320(o, &o->v170, &o->v170);
+            hero_remove_up_component_mp(o, &a, &a);
+            hero_remove_up_component_mp(o, &o->v170, &o->v170);
             func_00388830(&o->v170, &o->v170, 1.0f);
             {
                 f32 t = func_00388730(&o->v170, &a);
@@ -188,8 +190,8 @@ void func_L39_00627CE8(u8 *arg0) {
             {
                 V_0062A4C0 *d = &o->v160;
                 b = o->v120;
-                func_L39_0062FA50(o, &b, &b, 0.0f);
-                func_L39_0062FA50(o, d, d, 0.0f);
+                hero_set_flat_length_mp(o, &b, &b, 0.0f);
+                hero_set_flat_length_mp(o, d, d, 0.0f);
                 func_00388830(d, d, 1.0f);
                 {
                     f32 t = func_00388730(d, &b);
@@ -201,10 +203,10 @@ void func_L39_00627CE8(u8 *arg0) {
             }
         }
         o->f1A0 = func_00388770(&o->v150);
-        o->f1A4 = func_L39_0062FD90(o, &o->v150);
+        o->f1A4 = hero_flat_length_mp(o, &o->v150);
         a = o->v150;
-        o->f1A8 = func_L39_0062FFD0(o, &a);
-        o->f1B0 = func_L39_0062FE30(o, &o->v150);
+        o->f1A8 = hero_forward_component_mp(o, &a);
+        o->f1B0 = hero_up_component_mp(o, &o->v150);
         if (o->f1A8 < 0.0f) {
             o->f1A8 = 0.0f;
         }
@@ -217,10 +219,10 @@ void func_L39_00627CE8(u8 *arg0) {
                     qzero(&o->v130);
                     o->v130.w = w;
                 }
-                func_L39_00628588(o);
-                func_L39_0062DD00(o);
+                hero_collide_or_rewind_mp(o);
+                hero_l39_ground_probe_mp(o);
                 vec_sub_ab(&o->v140, &o->vA0, &saved);
-                func_L39_0062E8B8(o);
+                hero_ground_settle_mp(o);
             }
             vec_sub_ba(&o->v180, &o->vA0, &a);
         }

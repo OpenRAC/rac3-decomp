@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_19.h"
+#include "names/levels/single/d_l19_001e2100.h"
 
 /* localdecomp:start func_L19_003DF530 */
 typedef struct {
@@ -17,13 +19,13 @@ typedef struct {
     u8 pad0[0x50];
     O_3DF530 *object;
     u8 pad54[0x460 - 0x54];
-} E_3DF530;
+} TeleportCameraSlot;
 
-extern E_3DF530 D_L19_001E2100[];
+extern TeleportCameraSlot game_cameras[];
 
 /* from rac4-decomp's func_L00_0058E210 */
 void func_L19_003DF530(s32 index) {
-    E_3DF530 *entry = D_L19_001E2100 + index;
+    TeleportCameraSlot *entry = game_cameras + index;
     O_3DF530 *object = entry->object;
     if (object->busy == 0) {
         object->params->state = 4;

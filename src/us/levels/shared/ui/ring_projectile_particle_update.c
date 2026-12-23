@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_003B6370 (src/levels/shared/L03_003B6370.c): the random age is used as
  * it is and the fixed one is 36 frames; PAL scales the random age with (n * 5 + 2) / 6 and has 30 */
@@ -12,25 +14,25 @@ typedef struct {
     s32 kind;
     u8 pad28[0x18];
     f32 size;
-} Vars_003B6370;
+} RingProjectileParticleVarsUs;
 
 typedef struct {
     u8 pad0[0x10];
     V4_003B6370 pos;
     u8 state;
     u8 pad21[0x47];
-    Vars_003B6370 *vars;
-} Moby_003B6370;
+    RingProjectileParticleVarsUs *vars;
+} RingProjectileParticleMobyUs;
 
 typedef struct {
-    Moby_003B6370 *m;
+    RingProjectileParticleMobyUs *m;
     s32 on;
     s16 life;
     u16 flags;
     u16 padC;
     u16 tint;
     f32 x, y, z;
-} Src_003B6370;
+} RingProjectileParticleSourceUs;
 
 typedef struct {
     u8 pad0[2];
@@ -42,24 +44,24 @@ typedef struct {
     s16 age;
     f32 size;
     V4_003B6370 pos;
-} Dst_003B6370;
+} RingProjectileParticleUs;
 
 extern f32 fe_func_003824E0(f32, f32);
 extern s32 fe_func_00382498(s32, s32);
 extern f32 fe_func_0038DB48(f32);
 extern f32 fe_func_0038D098(f32);
 extern f32 fe_func_0038D0B0(f32);
-extern f32 func_L03_0034A588(s32, s32, f32);
+extern f32 progress_ease_in(s32, s32, f32);
 extern f32 fe_func_003C4088(f32, f32, f32);
-extern u8 *D_L03_0021F354[];
+extern u8 *ring_projectile_particle_texture_list_us[];
 extern u32 D_L03_001DEA74_003B4788;
 __asm__(".extern D_L03_001DEA74_003B4788, 4");
 extern f32 D_L03_001DEA70_003B4788;
 __asm__(".extern D_L03_001DEA70_003B4788, 4");
 
-void func_L03_003B4788(Dst_003B6370 *d, Src_003B6370 *s) {
-    Moby_003B6370 *m;
-    Vars_003B6370 *vars;
+void ring_projectile_particle_update_us(RingProjectileParticleUs *d, RingProjectileParticleSourceUs *s) {
+    RingProjectileParticleMobyUs *m;
+    RingProjectileParticleVarsUs *vars;
     s32 on;
     f32 a;
     f32 r;
@@ -94,7 +96,7 @@ void func_L03_003B4788(Dst_003B6370 *d, Src_003B6370 *s) {
         k = vars->kind;
         if (k == 0 || k == 3 || k == 6) {
             d->color = D_L03_001DEA74_003B4788;
-            d->sound = *D_L03_0021F354[0];
+            d->sound = *ring_projectile_particle_texture_list_us[0];
             d->size = 63000.004f;
             d->age = 36;
         } else {
@@ -108,7 +110,7 @@ void func_L03_003B4788(Dst_003B6370 *d, Src_003B6370 *s) {
         life = s->life;
         lo = s->tint & 0xFF;
         hi = lo + (f32)life * (f32)(s->tint >> 8) * 0.00390625f;
-        d->shade = (s32)fe_func_003C4088(lo, hi, func_L03_0034A588(d->age, life, 0.0f)) % 256;
+        d->shade = (s32)fe_func_003C4088(lo, hi, progress_ease_in(d->age, life, 0.0f)) % 256;
     }
     d->color = (d->color & 0xFFFFFF) | ((s32)((f32)d->age * 128.0f / (f32)s->life) << 24);
     if (vars != 0) {

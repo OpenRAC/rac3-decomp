@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003CAE10 (src/levels/shared/L07_003CAE10.c): 17 -> 20; 0.0588235 -> 0.05 */
 /* localdecomp:start func_L07_003C9438 */
-/* log: PAL port of the NTSC draft (func_L07_003C9438): 0x11 frames, 0.05882353f */
+/* log: PAL port of the NTSC draft (`laser_bolt_spawn`): 0x11 frames, 0.05882353f */
 #include "vu0.h"
 
 typedef int u128_003CAE10 __attribute__((mode(TI)));
 
 extern u8 *func_003BCFB0(s32, s32);
 
-u8 *func_L07_003C9438(u128_003CAE10 *pos, u128_003CAE10 *vec, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, f32 fa, f32 fb)
+u8 *laser_bolt_spawn(u128_003CAE10 *pos, u128_003CAE10 *vec, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, f32 fa, f32 fb)
 {
     u8 *o = func_003BCFB0(0x1B35, 0x80);
     u8 *v;

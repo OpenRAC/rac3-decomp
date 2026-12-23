@@ -1,7 +1,11 @@
 #include "common.h"
+#include "names/levels/data_13.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_13.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L13_0034C658 */
-/* log: 1. adapted from func_L13_003AF7F0 (same group walk) */
+/* log: 1. adapted from `tyhrranoid_find_dormant` (same group walk) */
 typedef struct {
     u8 pad0[0x20];
     u8 b20;
@@ -9,18 +13,18 @@ typedef struct {
     s16 hAA;
     u8 padAC[0x54];
 } M_0034C658;
-extern s16 *D_L13_0021C2A0[];
-extern s32 D_L13_001DF5D8;
+extern s16 *moby_groups[];
+extern s32 moby_group_last_index;
 __asm__(".extern D_L13_001DF5D8, 16");
-extern M_0034C658 *D_L13_001DF59C;
+extern M_0034C658 *moby_array;
 __asm__(".extern D_L13_001DF59C, 16");
 
 /* Walks moby group g and returns the first member of class 0x16BD or 0x1BA0 in state 0x12, or 0. */
-M_0034C658 *func_L13_0034C658(s32 group) {
-    s16 *member = D_L13_0021C2A0[group];
+M_0034C658 *one_eyed_tyhrranoid_find_waiting(s32 group) {
+    s16 *member = moby_groups[group];
 
-    while ((group & 0xFF) != 0xFF && group <= D_L13_001DF5D8 && member != 0 && (member[-1] >= 0 || member == D_L13_0021C2A0[group])) {
-        M_0034C658 *moby = &D_L13_001DF59C[*member & 0x7FFF];
+    while ((group & 0xFF) != 0xFF && group <= moby_group_last_index && member != 0 && (member[-1] >= 0 || member == moby_groups[group])) {
+        M_0034C658 *moby = &moby_array[*member & 0x7FFF];
         if (moby == 0) break;
         if ((moby->hAA == 0x16BD || moby->hAA == 0x1BA0) && moby->b20 == 0x12) {
             return moby;
@@ -38,7 +42,7 @@ typedef struct {
     s32 f10;
     char _p14[0x44 - 0x14];
     u16 f44;
-} C_34C730;
+} LaunchedTyhrranoidClass;
 typedef struct {
     char _p0[0x30];
     f32 f30;
@@ -51,32 +55,32 @@ typedef struct {
     V4_34C730 v2F0;
     char _p300[0x320 - 0x300];
     V4_34C730 v320;
-} X_34C730;
+} LaunchedTyhrranoidVars;
 typedef struct {
     char _p0[0x10];
     V4_34C730 v10;
     char _p20[0x24 - 0x20];
-    C_34C730 *f24;
+    LaunchedTyhrranoidClass *f24;
     char _p28[0x32 - 0x28];
     s16 s32;
     u16 u34;
     char _p36[0x68 - 0x36];
-    X_34C730 *f68;
+    LaunchedTyhrranoidVars *f68;
     char _p6C[0x98 - 0x6C];
     s32 f98;
     char _p9C[0xF8 - 0x9C];
     f32 fF8;
-} M_34C730;
+} LaunchedTyhrranoidMoby;
 
-extern f32 func_0038D160(f32, f32);
-extern void func_L01_004450F0(M_34C730 *, s32, s32);
+extern f32 fast_atan2(f32, f32);
+extern void moby_set_state(LaunchedTyhrranoidMoby *, s32, s32);
 
 /* Launches a moby from start towards target: places it at start facing the target, restores its
    collision, stores both points in its pvars and enters state 0x18. */
-void func_L13_0034C730(M_34C730 *moby, V4_34C730 *start, V4_34C730 *target) {
+void one_eyed_tyhrranoid_launch(LaunchedTyhrranoidMoby *moby, V4_34C730 *start, V4_34C730 *target) {
     V4_34C730 start_pos = *start;
     V4_34C730 target_pos = *target;
-    X_34C730 *vars = moby->f68;
+    LaunchedTyhrranoidVars *vars = moby->f68;
 
     moby->s32 = 0x50;
     vars->s198 = 0;
@@ -88,7 +92,7 @@ void func_L13_0034C730(M_34C730 *moby, V4_34C730 *start, V4_34C730 *target) {
     moby->v10 = start_pos;
     vars->v2F0 = start_pos;
     vars->f5F = 0;
-    moby->fF8 = func_0038D160(target_pos.x - start_pos.x, target_pos.y - start_pos.y);
-    func_L01_004450F0(moby, 0x18, 9);
+    moby->fF8 = fast_atan2(target_pos.x - start_pos.x, target_pos.y - start_pos.y);
+    moby_set_state(moby, 0x18, 9);
 }
 /* localdecomp:end func_L13_0034C730 */

@@ -1,23 +1,25 @@
 #include "common.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/popup_queue_mark_seen_mp.h"
 
-typedef struct Slot_0059A400 {
+typedef struct PopupQueueEntry {
     s32 value;
     s32 extra;
-} Slot_0059A400;
-typedef struct Ring_0059A400 {
+} PopupQueueEntry;
+typedef struct PopupQueueRing {
     s32 f00;
     s32 f04;
-    Slot_0059A400 entries[10];
+    PopupQueueEntry entries[10];
     s32 head;
     s32 tail;
-} Ring_0059A400;
+} PopupQueueRing;
 
 /* localdecomp:start func_L39_0059A400 */
-extern u32 D_1A4B50[];
+extern u32 mp_seen_movies[];
 
-/* Sets the bit in the bit set D_1A4B50 for every id still waiting in the queue, probably marking
+/* Sets the bit in the bit set `mp_seen_movies` for every id still waiting in the queue, probably marking
    those messages as seen. */
-void func_L39_0059A400(Ring_0059A400 *queue)
+void popup_queue_mark_seen_mp(PopupQueueRing *queue)
 {
     s32 index = queue->tail;
 
@@ -25,7 +27,7 @@ void func_L39_0059A400(Ring_0059A400 *queue)
         u32 id = queue->entries[index].value;
 
         if ((s32)id >= 0) {
-            D_1A4B50[id >> 2] |= 1u << (id & 0x1F);
+            mp_seen_movies[id >> 2] |= 1u << (id & 0x1F);
         }
 
         index = (index + 1 == 10) ? 0 : index + 1;

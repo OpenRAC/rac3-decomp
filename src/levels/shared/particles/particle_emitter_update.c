@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     s16 max_life;
@@ -6,22 +8,22 @@ typedef struct {
     f32 rate;
     f32 accumulator;
     int wC;
-} S_0034C8A8;
+} ParticleEmitter;
 
 /* localdecomp:start func_L30_0034C8A8 */
-extern int func_00382498(int, int);
-extern void func_L03_00461E88(void *, S_0034C8A8 *, int, int);
+extern int rand_int(int, int);
+extern void particle_spawn_custom(void *, ParticleEmitter *, int, int);
 
 /* Adds the emitter's rate to its accumulator and spawns one particle, owned by the given object,
    for each whole unit, with a random life between its limits. */
-void func_L30_0034C8A8(S_0034C8A8 *emitter, void *owner) {
+void particle_emitter_update(ParticleEmitter *emitter, void *owner) {
     if (emitter == 0) {
         return;
     }
     emitter->accumulator += emitter->rate;
     while (emitter->accumulator > 1.0f) {
         emitter->accumulator -= 1.0f;
-        func_L03_00461E88(owner, emitter, func_00382498(emitter->min_life, emitter->max_life), emitter->wC);
+        particle_spawn_custom(owner, emitter, rand_int(emitter->min_life, emitter->max_life), emitter->wC);
     }
 }
 /* localdecomp:end func_L30_0034C8A8 */

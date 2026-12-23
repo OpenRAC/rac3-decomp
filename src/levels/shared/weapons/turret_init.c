@@ -1,8 +1,13 @@
 #include "common.h"
+#include "names/levels/data_04.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_04.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/weapons/turret_init.h"
 
 /* declared by functions of L04_003D0968.c, which this file was cut from */
 typedef void (*Fn_003CF2A0)(u8 *);
-extern Fn_003CF2A0 *func_L01_0043B548(s32, s32);
+extern Fn_003CF2A0 *class_vtable_get_kind0(s32, s32);
 
 /* localdecomp:start func_L04_003D3018 */
 typedef void (*Fn_003D3018)(u8 *);
@@ -37,27 +42,27 @@ typedef struct {
     u8 padCC[0xD0 - 0xCC];
     s32 wD0;
     s32 wD4;
-} P_003D3018;
+} TurretVars;
 
 extern u8 *D_001A30F4 __attribute__((section(".data")));
-extern s32 D_001D545C_003D3018;
+extern s32 level_current;
 __asm__(".extern D_001D545C_003D3018, 16");
-extern u8 D_0014275B[];
-extern f32 D_L04_001DA8B8;
+extern u8 annihilation_alt_scale_flag[];
+extern f32 challenge_damage_scale_alt;
 __asm__(".extern D_L04_001DA8B8, 4");
-extern f32 D_L04_001DA8B0;
+extern f32 challenge_health_scale_alt;
 __asm__(".extern D_L04_001DA8B0, 4");
-extern f32 D_L04_002F1F70[];
-extern f32 D_L04_002F1D90[];
-extern f32 func_00382538(void);
-extern s32 func_L01_0041A4F0(void);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_00456230(void *, s32);
+extern f32 challenge_damage_scales[];
+extern f32 challenge_health_scales[];
+extern f32 rand_angle(void);
+extern s32 challenge_mode_active(void);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_set_triggered(void *, s32);
 
 /* Sets up a mountable object (probably a turret): default health 50 and a byte at +0x44 of 9,
    both scaled in challenge mode, then picks its starting state. If pvar +0x70 is positive, hands
    over to class 0x19E1's handler instead. */
-void func_L04_003D3018(u8 *moby, P_003D3018 *pvars) {
+void turret_init(u8 *moby, TurretVars *pvars) {
     s32 scaled_value;
 
     moby[0xBC] = 0;
@@ -72,18 +77,18 @@ void func_L04_003D3018(u8 *moby, P_003D3018 *pvars) {
     pvars->w88 = 0;
     pvars->wD4 = 0;
     D_001A30F4 = moby;
-    pvars->f9C = func_00382538();
+    pvars->f9C = rand_angle();
     if (pvars->h34 == 0) {
         pvars->h34 = 50;
-        if (func_L01_0041A4F0() != 0) {
-            pvars->h34 = pvars->h34 * ((D_001D545C_003D3018 == 7 && D_0014275B[0] != 0) ? D_L04_001DA8B8 : D_L04_002F1F70[D_001D545C_003D3018]);
+        if (challenge_mode_active() != 0) {
+            pvars->h34 = pvars->h34 * ((level_current == 7 && annihilation_alt_scale_flag[0] != 0) ? challenge_damage_scale_alt : challenge_damage_scales[level_current]);
         }
     }
     pvars->f30 = pvars->h34;
     if (pvars->b44 == 0) {
         pvars->b44 = 9;
-        if (func_L01_0041A4F0() != 0) {
-            scaled_value = pvars->b44 * ((D_001D545C_003D3018 == 7 && D_0014275B[0] != 0) ? D_L04_001DA8B0 : D_L04_002F1D90[D_001D545C_003D3018]);
+        if (challenge_mode_active() != 0) {
+            scaled_value = pvars->b44 * ((level_current == 7 && annihilation_alt_scale_flag[0] != 0) ? challenge_health_scale_alt : challenge_health_scales[level_current]);
             if (scaled_value > 255) {
                 scaled_value = 255;
             }
@@ -92,17 +97,17 @@ void func_L04_003D3018(u8 *moby, P_003D3018 *pvars) {
     }
     pvars->w84 = 0;
     pvars->w90 = 0;
-    func_L01_004450F0(moby, 1, -1);
-    func_L01_00456230(moby, 0);
+    moby_set_state(moby, 1, -1);
+    moby_set_triggered(moby, 0);
     if (pvars->w70 > 0) {
-        Fn_003CF2A0 *handlers = func_L01_0043B548(6625, 108);
+        Fn_003CF2A0 *handlers = class_vtable_get_kind0(6625, 108);
         pvars->w70 = -1;
         pvars->b7E = 4;
         (*handlers)(moby);
     } else if (pvars->b80 != 0) {
-        func_L01_004450F0(moby, 5, -1);
+        moby_set_state(moby, 5, -1);
     } else if (pvars->wD0 != -1) {
-        func_L01_004450F0(moby, 3, -1);
+        moby_set_state(moby, 3, -1);
     }
 }
 /* localdecomp:end func_L04_003D3018 */

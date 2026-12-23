@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00531FB0 (src/levels/shared/L39_00531FB0.c) */
 /* localdecomp:start func_L39_00531968 */
@@ -49,44 +51,44 @@ typedef struct {
     s32 f790[4];
     u8 pad7A0[0x14];
     s32 f7B4[7];
-} P_00531FB0;
+} VehicleType0Vars;
 
-extern s32 *D_L39_002412A0;
+extern s32 *mp_local_player_count_us;
 __asm__(".extern D_L39_0024C05C, 4");
-extern u8 *D_L39_0024C05C;
-extern s32 D_L39_0024145C;
+extern u8 *mp_moby_instances_us;
+extern s32 current_level_mp_us;
 extern f32 D_L39_0024AC40_00531968;
-extern f32 D_L39_0024AC44;
-extern u8 *D_L39_002417C0;
-extern u8 D_L39_00470360[];
-extern u8 D_L39_004703EC[];
-extern u8 D_L39_0024DF80[];
+extern f32 vehicle_type0_max_health_map18_us;
+extern u8 *mp_match_settings_ptr_us;
+extern u8 vehicle_type0_handling_alt_maps_us[];
+extern u8 vehicle_type0_handling_default_us[];
+extern u8 mp_game_cameras_us[];
 
 extern void func_003BD360(void *);
 extern void func_L39_00619A68(void *, s32);
-extern void func_L39_00666400(void *, void *, f32);
-extern void func_L39_005304B8(void);
-extern void func_L39_005307D0(void);
+extern void position_snap_to_ground(void *, void *, f32);
+extern void vehicle_type0_animate(void);
+extern void vehicle_type0_passenger_turret(void);
 extern void func_L39_0052CDE8(void);
-extern void func_L39_0052D458(void *);
-extern void func_L39_0052E8D8(void);
-extern void func_L39_0052FE70(void);
+extern void vehicle_type0_reset(void *);
+extern void vehicle_type0_drive_us(void);
+extern void vehicle_type0_drive_remote_us(void);
 extern void func_L39_0052CF88(void);
-extern void func_L39_006663B8(s32, void *, void *, void *, void *, void *, void *, void *);
-extern s32 func_L39_006646E0(s32, void *, u32, s32, s32, f32);
-extern void func_L09_003C9C28(void *);
-extern void func_L01_00437350(u8 *, s32, u8 *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_003E9730(s32, s32);
+extern void vehicle_class_register(s32, void *, void *, void *, void *, void *, void *, void *);
+extern s32 vehicle_create(s32, void *, u32, s32, s32, f32);
+extern void moby_align_to_ground(void *);
+extern void joint_layer_hook(u8 *, s32, u8 *);
+extern void moby_set_state(void *, s32, s32);
+extern void camera_end_current(s32, s32);
 extern f32 func_003893C8(f32, f32);
 extern void func_00389018(void *, s32, f32);
 extern f32 func_00389380(f32, f32);
-extern f32 func_L01_0040C018(void *, void *);
-extern void func_L01_00444188(void *);
-extern void func_L39_00531020(void *);
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(void *);
+extern void vehicle_type0_sound_update(void *);
 
-void func_L39_00531968(u8 *a0) {
-    P_00531FB0 *p = *(P_00531FB0 **)(a0 + 0x68);
+void vehicle_type0_update(u8 *a0) {
+    VehicleType0Vars *p = *(VehicleType0Vars **)(a0 + 0x68);
     u8 *q;
     s32 i;
     s32 n;
@@ -101,7 +103,7 @@ void func_L39_00531968(u8 *a0) {
         return;
     }
     q = p->f6D0;
-    if (*D_L39_002412A0 >= 2) {
+    if (*mp_local_player_count_us >= 2) {
         a0[0x62] = 0x10;
     }
     switch (a0[0x20]) {
@@ -111,7 +113,7 @@ void func_L39_00531968(u8 *a0) {
         s32 *ids = p->f7B4;
         s32 j;
 
-        u8 *ents = D_L39_0024C05C;
+        u8 *ents = mp_moby_instances_us;
         s32 lvl;
         s32 h;
         s32 lvl2;
@@ -123,11 +125,11 @@ void func_L39_00531968(u8 *a0) {
                 *(u16 *)(e + 0x34) |= 0x41;
             }
         }
-        lvl = D_L39_0024145C;
+        lvl = current_level_mp_us;
         p->f0 = *(u8 **)(a0 + 0x68) + 0x30;
         *(u16 *)(a0 + 0x34) |= 0x5020;
         if (lvl == 0x12) {
-            f32 t = D_L39_0024AC44;
+            f32 t = vehicle_type0_max_health_map18_us;
             p->f30 = t;
             p->f34 = t;
         } else if (lvl == 0x14) {
@@ -145,10 +147,10 @@ void func_L39_00531968(u8 *a0) {
         a0[0x30] = 0xFF;
         a0[0xBE] &= 0xE7;
         func_L39_00619A68(a0, -1);
-        func_L39_00666400(a0, pos, 1.5f);
-        func_L39_006663B8(0, func_L39_0052D458, func_L39_0052E8D8, func_L39_0052FE70, func_L39_0052CF88,
-                          func_L39_005304B8, func_L39_005307D0, func_L39_0052CDE8);
-        h = func_L39_006646E0(0, a0, 0xFFFFFFFF, 0xE10, 0x8000000, 1.5f);
+        position_snap_to_ground(a0, pos, 1.5f);
+        vehicle_class_register(0, vehicle_type0_reset, vehicle_type0_drive_us, vehicle_type0_drive_remote_us, func_L39_0052CF88,
+                          vehicle_type0_animate, vehicle_type0_passenger_turret, func_L39_0052CDE8);
+        h = vehicle_create(0, a0, 0xFFFFFFFF, 0xE10, 0x8000000, 1.5f);
         p->f6D0 = (u8 *)h;
         *(s32 *)(a0 + 0x90) = h;
         p->f778[0] = -1;
@@ -160,28 +162,28 @@ void func_L39_00531968(u8 *a0) {
             arr[i] = 0;
         }
         p->f75C = 0;
-        lvl2 = D_L39_0024145C;
+        lvl2 = current_level_mp_us;
         p->f6DC = *(f32 *)(a0 + 0x18);
         if (lvl2 == 0x15CC || lvl2 == 0xBC2 || lvl2 == 0x18) {
             p->f715 = 0;
-            p->f720 = D_L39_00470360;
+            p->f720 = vehicle_type0_handling_alt_maps_us;
         } else {
             p->f715 = 1;
-            p->f720 = D_L39_004703EC;
+            p->f720 = vehicle_type0_handling_default_us;
         }
-        func_L39_0052D458(a0);
-        func_L09_003C9C28(a0);
+        vehicle_type0_reset(a0);
+        moby_align_to_ground(a0);
         *(u128_00531FB0 *)(p->f6D0 + 0x290) = *(u128_00531FB0 *)(a0 + 0x10);
         *(u128_00531FB0 *)(p->f6D0 + 0x2A0) = *(u128_00531FB0 *)(a0 + 0xF0);
         *(f32 *)(a0 + 0x2C) = *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24) * 0.75f;
         for (j = 0; j < 17; j++) {
             if (((u8 *)p)[0x1E1 + j * 0x40] == 0) {
-                func_L01_00437350(a0, j, (u8 *)p + 0x1E0 + j * 0x40);
+                joint_layer_hook(a0, j, (u8 *)p + 0x1E0 + j * 0x40);
             }
         }
-        func_L01_00441FB8(a0, 1, -1);
+        moby_set_state(a0, 1, -1);
         if (p->f748 != 0) {
-            if (*(s8 *)(D_L39_002417C0 + 0x188) == 0) {
+            if (*(s8 *)(mp_match_settings_ptr_us + 0x188) == 0) {
                 p->f748 = 0;
             }
             if (p->f748 != 0) {
@@ -196,7 +198,7 @@ void func_L39_00531968(u8 *a0) {
             n = p->f72C;
             if (n >= 0) {
                 if (n != 0x63) {
-                    func_L01_003E9730(n, 0);
+                    camera_end_current(n, 0);
                 }
                 f = func_003893C8(p->f724, *(f32 *)(a0 + 0xF8));
                 m = fabs_asm(f);
@@ -243,11 +245,11 @@ void func_L39_00531968(u8 *a0) {
         break;
     }
     if (a0[0x31] != 0) {
-        if (func_L01_0040C018(D_L39_0024DF80, a0 + 0x10) < 484.0f) {
-            func_L01_00444188(a0);
+        if (vec_distance_squared(mp_game_cameras_us, a0 + 0x10) < 484.0f) {
+            moby_ground_probe(a0);
             a0[0x6F] = 0x14;
         }
     }
-    func_L39_00531020(a0);
+    vehicle_type0_sound_update(a0);
 }
 /* localdecomp:end func_L39_00531968 */

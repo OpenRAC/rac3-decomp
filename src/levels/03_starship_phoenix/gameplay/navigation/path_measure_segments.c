@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_03.h"
 
 /* localdecomp:start func_L03_004641C8 */
-extern f32 func_0038CF00(void *, void *);
+extern f32 vec_distance(void *, void *);
 
 /* For a closed path (a point count, then 16-byte points from +0x10), writes the length of each
    segment into its start point's w and returns the total length; returns -1 for a null path. */
-f32 func_L03_004641C8(unsigned char *path) {
+f32 path_measure_segments(unsigned char *path) {
     unsigned char *points;
     unsigned char *point;
     s32 i, next, count;
@@ -24,7 +26,7 @@ f32 func_L03_004641C8(unsigned char *path) {
     i = 0;
     do {
         next = i + 1;
-        length = func_0038CF00(points + 0x10 + (i << 4), points + 0x10 + ((next % count) << 4));
+        length = vec_distance(points + 0x10 + (i << 4), points + 0x10 + ((next % count) << 4));
         point = points + (i << 4);
         *(f32 *)(point + 0x1C) = length;
         total += length;

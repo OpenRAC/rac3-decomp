@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00392A90 (src/levels/shared/L01_00391F98.c). */
 #include "common.h"
 #include "vu0.h"
@@ -7,14 +9,14 @@ extern void func_00388830(void *out, void *in, f32 length);
 
 /* localdecomp:start func_L01_00391648 */
 #include "vu0.h"
-extern vu0_v4 D_L01_001E2AC0;
+extern vu0_v4 camera_transform_us;
 void func_L01_00391648(u8 *obj, vu0_v4 *position) {
     extern f32 func_00388770(void *);
     extern f32 func_0037E250(f32, f32);
     extern void func_00388830(void *, void *, f32);
-    extern void func_L01_0040C188(void *, void *, f32);
+    extern void clamp_vector_length(void *, void *, f32);
     extern s32 func_0037E208(s32, s32);
-    extern void func_L01_00329470(void *, void *, s32, s32, s32, u32, s32, s32, s32, s32, f32, f32);
+    extern void debris_spawn_us(void *, void *, s32, s32, s32, u32, s32, s32, s32, s32, f32, f32);
     extern f32 func_0037E2A8(void);
     extern void func_0037E4B8(void *, f32, f32, f32);
     extern s32 func_0013D3E0(void);
@@ -25,7 +27,7 @@ void func_L01_00391648(u8 *obj, vu0_v4 *position) {
     s32 kind;
     f32 a, b;
     vu0_v4 *d = &direction;
-    vec_sub_ab(&direction, &D_L01_001E2AC0, position);
+    vec_sub_ab(&direction, &camera_transform_us, position);
     distance = func_00388770(d);
     *(vu0_q *)&random = 0;
     random.x = func_0037E250(-1.0f, 1.0f);
@@ -36,8 +38,8 @@ void func_L01_00391648(u8 *obj, vu0_v4 *position) {
     func_00388830(&velocity, &velocity, distance / 5.0f * 0.01666666753590107f);
     func_00388830(d, d, distance * 2.0f * 0.01666666753590107f);
     vec_add_ab(&velocity, &velocity, &direction);
-    func_L01_0040C188(&velocity, &velocity, 0.1666666716337204f);
-    func_L01_00329470(position, &velocity, func_0037E208(60,90), 3, 0, 0x80808080, 0, 1, 50, 120, 1.6f, 14.6f);
+    clamp_vector_length(&velocity, &velocity, 0.1666666716337204f);
+    debris_spawn_us(position, &velocity, func_0037E208(60,90), 3, 0, 0x80808080, 0, 1, 50, 120, 1.6f, 14.6f);
     for (i = 6; i >= 0; --i) {
         a = func_0037E250(0.2617993950843811f, 1.3089969158172607f);
         b = func_0037E2A8();
@@ -49,7 +51,7 @@ void func_L01_00391648(u8 *obj, vu0_v4 *position) {
             kind = 0;
         }
         func_003888C8(&random, &random, obj + 0xC0);
-        func_L01_00329470(position, &random, func_0037E208(60,90), kind, 0, 0x80808080, 0, 1, 50, 120, 1.6f, 14.6f);
+        debris_spawn_us(position, &random, func_0037E208(60,90), kind, 0, 0x80808080, 0, 1, 50, 120, 1.6f, 14.6f);
     }
 }
 /* localdecomp:end func_L01_00391648 */

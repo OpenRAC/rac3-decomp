@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_00330EC8 (src/levels/03_starship_phoenix/L03_0032FBA8.c): 0.4 -> 0.333333; 17 -> 20 */
 #include "vu0.h"
@@ -7,13 +9,13 @@
 
 /* localdecomp:start func_L03_003307E8 */
 #include "vu0.h"
-typedef struct S_00330EC8b { u8 pad00[0xF7]; u8 fF7; f32 fF8; } S_00330EC8b;
-typedef struct S_00330EC8a { u8 pad00[0x10]; vu0_v4 pos; u8 pad20[0x48]; S_00330EC8b *f68; } S_00330EC8a;
+typedef struct ChallengeSparkVars { u8 pad00[0xF7]; u8 fF7; f32 fF8; } ChallengeSparkVars;
+typedef struct ChallengeSparkMoby { u8 pad00[0x10]; vu0_v4 pos; u8 pad20[0x48]; ChallengeSparkVars *f68; } ChallengeSparkMoby;
 extern s32 func_0037E1D8(s32);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_0037E2A8(void);
 extern void func_0037E4B8(void *, f32, f32, f32);
-extern void func_L01_004708F8(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern void particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
 
 /* 0 or 1 at random */
 static __inline__ s32 coin_00330EC8(void) {
@@ -51,9 +53,9 @@ static __inline__ f32 rand_len_00330EC8(f32 lo, f32 hi, s32 s) {
     return d * (f32)s;
 }
 
-void func_L03_003307E8(void *arg0) {
-    S_00330EC8a *a = arg0;
-    S_00330EC8b *p = a->f68;
+void challenge_opening_sparks_us(void *arg0) {
+    ChallengeSparkMoby *a = arg0;
+    ChallengeSparkVars *p = a->f68;
     vu0_v4 v;
     f32 t;
     f32 y;
@@ -109,7 +111,7 @@ void func_L03_003307E8(void *arg0) {
 
                         func_0037E4B8(&u, 0.333333343f, r, func_0037E250(1.0f, y) * 1.5707964f);
                     }
-                    func_L01_004708F8(&w, &u, 0x14, 0.08f, 2.0f, 1.5f, 1.0f, 0x80FF2020, 0x80404040, 10, 0);
+                    particle_spawn_moving_ray(&w, &u, 0x14, 0.08f, 2.0f, 1.5f, 1.0f, 0x80FF2020, 0x80404040, 10, 0);
                 }
             }
         }

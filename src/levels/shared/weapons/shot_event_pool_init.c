@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0066DE08 */
 typedef struct S_0066DE08e {
@@ -18,9 +20,9 @@ typedef struct S_0066DE08 {
     s32 w18;
 } S_0066DE08;
 
-extern s32 D_001A5DF8[];
+extern s32 net_time[];
 extern S_0066DE08e *D_L39_0024BF6C;
-extern s32 func_L39_0061D7B0(S_0066DE08e *);
+extern s32 moby_get_guber(S_0066DE08e *);
 
 /* Once more than 260 clock units have passed since the time at +0x18, calls the reference's
    handler with 0, provided the moby has a nonzero word at +0x28, is the one in D_L39_0024BF6C,
@@ -30,11 +32,11 @@ void func_L39_0066DE08(S_0066DE08 *ref) {
     S_0066DE08i *guber;
     if (moby != 0) {
         if (ref->fn14 != 0) {
-            if (D_001A5DF8[0] > ref->w18 + 0x104) {
+            if (net_time[0] > ref->w18 + 0x104) {
                 if (moby->w28 != 0 || moby == D_L39_0024BF6C) {
                     ref->fn14(moby, 0);
                 } else {
-                    guber = func_L39_0061D7B0(moby);
+                    guber = moby_get_guber(moby);
                     if (guber != 0 && guber->b2C != 0) {
                         ref->fn14(ref->w10, 0);
                     }
@@ -46,10 +48,10 @@ void func_L39_0066DE08(S_0066DE08 *ref) {
 /* localdecomp:end func_L39_0066DE08 */
 
 /* localdecomp:start func_L39_0066DEB0 */
-typedef struct S_0066DEB0 {
+typedef struct ShotEvent {
     u8 pad0[0x20];
-    struct S_0066DEB0 *prev;
-    struct S_0066DEB0 *next;
+    struct ShotEvent *prev;
+    struct ShotEvent *next;
     s32 w28;
     s32 w2C;
     s32 w30;
@@ -61,19 +63,19 @@ typedef struct S_0066DEB0 {
     u8 pad50[0x60 - 0x50];
     s32 w60;
     u8 pad64[0x70 - 0x64];
-} S_0066DEB0;
+} ShotEvent;
 
-extern S_0066DEB0 D_L39_00351360[];
-extern S_0066DEB0 D_L39_003512F0[];
-extern S_0066DEB0 *D_L39_0024CF78;
-extern S_0066DEB0 *D_L39_0024CF7C;
+extern ShotEvent shot_event_pool[];
+extern ShotEvent D_L39_003512F0[];
+extern ShotEvent *shot_event_free_list;
+extern ShotEvent *shot_event_active_list;
 
 /* Initializes the pool of 50 shot event records: clears their state, links them into a free list
    and empties the active list. */
-void func_L39_0066DEB0(void) {
+void shot_event_pool_init(void) {
     s32 i;
     for (i = 0; i < 50; i++) {
-        S_0066DEB0 *shot = &D_L39_00351360[i];
+        ShotEvent *shot = &shot_event_pool[i];
         shot->w28 = 0;
         shot->w4C = 0;
         shot->w40 = 0;
@@ -83,17 +85,17 @@ void func_L39_0066DEB0(void) {
         shot->w30 = 0;
         shot->w60 = 0;
         if (i == 0) {
-            D_L39_00351360[0].prev = 0;
+            shot_event_pool[0].prev = 0;
         } else {
             shot->prev = &D_L39_003512F0[i];
         }
         if (i == 49) {
-            (D_L39_00351360 + 49)->next = 0;
+            (shot_event_pool + 49)->next = 0;
         } else {
-            shot->next = &D_L39_00351360[i + 1];
+            shot->next = &shot_event_pool[i + 1];
         }
     }
-    D_L39_0024CF7C = 0;
-    D_L39_0024CF78 = D_L39_00351360;
+    shot_event_active_list = 0;
+    shot_event_free_list = shot_event_pool;
 }
 /* localdecomp:end func_L39_0066DEB0 */

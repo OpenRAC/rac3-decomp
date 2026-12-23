@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_41.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L41_00491978 (src/levels/shared/L41_00491978.c) */
 /* localdecomp:start func_L41_0048F968 */
@@ -22,22 +24,22 @@ typedef struct {
     V_00491978 xC0;
     u8 padD0[0x20];
     V_00491978 xF0;
-} M_00491978;
-typedef struct { u8 pad[0x64]; s32 x64; } S_00491978;
+} BurstDebrisMoby;
+typedef struct { u8 pad[0x64]; s32 x64; } BurstDrop;
 
 __asm__(".extern D_001D7BC4_sda, 4");
 extern s32 D_001D7BC4_sda;
-extern s32 D_L41_002412AC;
-extern s32 D_L41_00248998;
-extern void func_L01_004367A0(void *, s32 *, s32 *);
-extern void func_L39_005F0CE0(s32, s32, void *);
-extern f32 func_L39_005B2510(f32, f32);
-extern f32 func_L39_005B2568(f32, f32);
+extern s32 frame_counter_l41_us;
+extern s32 moby_burst_debris_frame_count_us;
+extern void moby_class_bangles(void *, s32 *, s32 *);
+extern void moby_play_sound_mp(s32, s32, void *);
+extern f32 rand_range_mp_us(f32, f32);
+extern f32 rand_range_signed_mp_us(f32, f32);
 extern void func_003888C8(void *, void *, void *);
-extern S_00491978 *func_L01_003F5830(void *, s32, s32, s32, void *, void *, void *, s32, f32, f32, s32, s32, s32);
-void func_L41_0048F968(void *mv, void *bv, void *cv, void *dv, s32 maskA, s32 id, s32 skip, s32 flags,
+extern BurstDrop *func_L01_003F5830(void *, s32, s32, s32, void *, void *, void *, s32, f32, f32, s32, s32, s32);
+void moby_burst_debris(void *mv, void *bv, void *cv, void *dv, s32 maskA, s32 id, s32 skip, s32 flags,
                        s32 maskB, u8 e, s32 f) {
-    M_00491978 *m = mv;
+    BurstDebrisMoby *m = mv;
     f32 *b = bv;
     f32 *c = cv;
     f32 *d = dv;
@@ -47,21 +49,21 @@ void func_L41_0048F968(void *mv, void *bv, void *cv, void *dv, s32 maskA, s32 id
     f32 r1;
     f32 r2;
     V_00491978 v;
-    S_00491978 *s;
+    BurstDrop *s;
 
-    if (D_001D7BC4_sda != D_L41_002412AC) {
-        D_001D7BC4_sda = D_L41_002412AC;
-        D_L41_00248998 = 0;
+    if (D_001D7BC4_sda != frame_counter_l41_us) {
+        D_001D7BC4_sda = frame_counter_l41_us;
+        moby_burst_debris_frame_count_us = 0;
     }
-    D_L41_00248998++;
+    moby_burst_debris_frame_count_us++;
     if (m == 0) {
         return;
     }
     m->x7C = 0;
     m->x98 = 0;
-    func_L01_004367A0(m, &n, &cnt);
+    moby_class_bangles(m, &n, &cnt);
     if (id != -1) {
-        func_L39_005F0CE0(id, 0, m);
+        moby_play_sound_mp(id, 0, m);
     }
     for (i = 0; i < cnt; i++) {
         if (skip == i) {
@@ -70,19 +72,19 @@ void func_L41_0048F968(void *mv, void *bv, void *cv, void *dv, s32 maskA, s32 id
         if (((maskB >> i) ^ 1) & 1) {
             continue;
         }
-        r1 = func_L39_005B2510(d[0], d[1]);
-        r2 = func_L39_005B2510(c[0], c[1]);
+        r1 = rand_range_mp_us(d[0], d[1]);
+        r2 = rand_range_mp_us(c[0], c[1]);
         if (flags & 2) {
-            v.x = func_L39_005B2568(b[0], b[4]) * 0.0166666675f;
+            v.x = rand_range_signed_mp_us(b[0], b[4]) * 0.0166666675f;
         } else {
-            v.x = func_L39_005B2510(b[0], b[4]) * 0.0166666675f;
+            v.x = rand_range_mp_us(b[0], b[4]) * 0.0166666675f;
         }
         if (flags & 4) {
-            v.y = func_L39_005B2568(b[1], b[5]) * 0.0166666675f;
+            v.y = rand_range_signed_mp_us(b[1], b[5]) * 0.0166666675f;
         } else {
-            v.y = func_L39_005B2510(b[1], b[5]) * 0.0166666675f;
+            v.y = rand_range_mp_us(b[1], b[5]) * 0.0166666675f;
         }
-        v.z = func_L39_005B2510(b[2], b[6]) * 0.0166666675f;
+        v.z = rand_range_mp_us(b[2], b[6]) * 0.0166666675f;
         if (!(flags & 8)) {
             func_003888C8(&v, &v, &m->xC0);
         }

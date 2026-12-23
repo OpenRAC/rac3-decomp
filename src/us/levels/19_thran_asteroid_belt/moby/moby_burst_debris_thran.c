@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_0044BFC8 (src/levels/19_thran_asteroid_belt/L19_0044BFC8.c): 0.02 -> 0.0166667 */
 typedef struct { u8 p0[0x64]; s32 f64; } S_44BFC8_R;
 typedef struct { u8 p0[0x7C]; s16 h7C; u8 p7E[0x1A]; s32 f98; } S_44BFC8_O;
 extern void func_L01_0044EBF8(void *, s32, f32);
-extern void func_L01_004367A0(void *, u16 *, s32 *);
+extern void moby_class_bangles(void *, u16 *, s32 *);
 extern void func_0039FE80(s32, s32, void *);
 extern f32 func_0037E250(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern void func_003888C8(float *, float *, void *);
 extern S_44BFC8_R *func_L01_003F5830(void *, s32, s32, s32, void *, void *, void *, s32, f32, f32, s32, s32, s32);
 
@@ -21,7 +23,7 @@ __asm__(".extern D_L19_001DF240_004485D0, 16");
 extern s32 D_L19_001DF918_004485D0;
 __asm__(".extern D_L19_001DF918_004485D0, 16");
 
-void func_L19_004485D0(S_44BFC8_O *obj, f32 *a1, f32 *a2, f32 *a3, s32 mask1, s32 t1, s32 skip, s32 flags, s32 mask2, u8 b, s32 extra) {
+void moby_burst_debris_thran_us(S_44BFC8_O *obj, f32 *a1, f32 *a2, f32 *a3, s32 mask1, s32 t1, s32 skip, s32 flags, s32 mask2, u8 b, s32 extra) {
     f32 vec[4];
     u16 n0;
     s32 count;
@@ -48,7 +50,7 @@ void func_L19_004485D0(S_44BFC8_O *obj, f32 *a1, f32 *a2, f32 *a3, s32 mask1, s3
     } else if (flags & 0x20) {
         func_L01_0044EBF8(obj, 2, 0.0f);
     }
-    func_L01_004367A0(obj, &n0, &count);
+    moby_class_bangles(obj, &n0, &count);
     if (t1 != -1) {
         func_0039FE80(t1, 0, obj);
     }
@@ -62,12 +64,12 @@ void func_L19_004485D0(S_44BFC8_O *obj, f32 *a1, f32 *a2, f32 *a3, s32 mask1, s3
         sa = func_0037E250(a3[0], a3[1]);
         sb = func_0037E250(a2[0], a2[1]);
         if (flags & 2) {
-            vec[0] = func_L01_00440918(a1[0], a1[4]) * 0.0166666675f;
+            vec[0] = rand_range_signed(a1[0], a1[4]) * 0.0166666675f;
         } else {
             vec[0] = func_0037E250(a1[0], a1[4]) * 0.0166666675f;
         }
         if (flags & 4) {
-            vec[1] = func_L01_00440918(a1[1], a1[5]) * 0.0166666675f;
+            vec[1] = rand_range_signed(a1[1], a1[5]) * 0.0166666675f;
         } else {
             vec[1] = func_0037E250(a1[1], a1[5]) * 0.0166666675f;
         }

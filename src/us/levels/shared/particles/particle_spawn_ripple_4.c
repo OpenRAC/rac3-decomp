@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0046BD88 (src/levels/shared/L01_0046A938.c) */
 /* localdecomp:start func_L01_004686D8 */
@@ -32,7 +33,7 @@ typedef struct {
     Inner_004686D8 in;
 } __attribute__((aligned(16))) Part_004686D8;
 
-extern Part_004686D8 *func_L01_0045E438(s32 id);
+extern Part_004686D8 *particle_alloc(s32 id);
 extern s32 func_0013D3E0(void);
 extern f32 func_0037E250(f32 low, f32 high);
 extern f32 func_0037E2A8(void);
@@ -41,8 +42,8 @@ extern u8 *D_L01_002211FC[];
 
 /* Allocates particle type 0x3A and fills it from the arguments; for sub-type 2 it gives it a random
  * direction (dir_from_angles), speed, size and alpha. Returns the particle or 0. */
-Part_004686D8 *func_L01_004686D8(s128 *pos, u8 a1, u8 a2, u8 a3, u8 t0, u8 t1, s32 t2, f32 f12, f32 f13) {
-    Part_004686D8 *p = func_L01_0045E438(0x3A);
+Part_004686D8 *particle_spawn_fire_vent_us(s128 *pos, u8 a1, u8 a2, u8 a3, u8 t0, u8 t1, s32 t2, f32 f12, f32 f13) {
+    Part_004686D8 *p = particle_alloc(0x3A);
     Inner_004686D8 *in;
     u8 type;
     s32 v;

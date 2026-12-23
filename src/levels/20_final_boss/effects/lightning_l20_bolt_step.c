@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_20.h"
 
 /* declared by functions of L20_003368E0.c, which this file was cut from */
-extern s32 D_L20_001DCAB8;
-extern void func_L20_00337140(void *);
+extern s32 lightning_l20_bolt_fade_end_frames;
+extern void lightning_l20_bolt_step(void *);
 
 /* localdecomp:start func_L20_00337140 */
 #include "vu0.h"
@@ -19,24 +21,24 @@ typedef struct {
     vu0_v4 fork_points[4][4];     /* 0x420 */
     vu0_v4 fork_velocities[4][4]; /* 0x520 */
     s32 lifetime;                 /* 0x620 */
-} V_00337140;
+} LightningL20BoltStepVars;
 
-extern s32 D_L20_001DCAB4;
+extern s32 lightning_l20_bolt_fade_mid_frames;
 __asm__(".extern D_L20_001DCAB4, 4");
 __asm__(".extern D_L20_001DCAB8, 4");
-extern s32 D_L20_001DCAE4;
+extern s32 lightning_l20_bolt_color_start;
 __asm__(".extern D_L20_001DCAE4, 4");
-extern s32 D_L20_001DCAE8;
+extern s32 lightning_l20_bolt_color_mid;
 __asm__(".extern D_L20_001DCAE8, 4");
-extern s32 D_L20_001DCAEC;
+extern s32 lightning_l20_bolt_color_end;
 __asm__(".extern D_L20_001DCAEC, 4");
-extern s32 func_0038DBD8(s32, s32, f32);
+extern s32 colour_lerp(s32, s32, f32);
 
 /* Advances the lightning bolt by one frame: counts its timer down, drifts the middle points and
    the fork points, keeps each fork attached to its starting point, and fades the color through
    three stages (0 once nearly expired). */
-void func_L20_00337140(void *moby) {
-    V_00337140 *pvars = *(V_00337140 **)((u8 *)moby + 0x68);
+void lightning_l20_bolt_step(void *moby) {
+    LightningL20BoltStepVars *pvars = *(LightningL20BoltStepVars **)((u8 *)moby + 0x68);
     s32 i;
     s32 segment;
     s32 fork;
@@ -55,12 +57,12 @@ void func_L20_00337140(void *moby) {
             *(vu0_q *)&pvars->fork_points[0][fork] = *(vu0_q *)&pvars->points[pvars->fork_start[fork]];
         }
     }
-    if (D_L20_001DCAB4 < pvars->timer) {
-        pvars->color = func_0038DBD8(D_L20_001DCAE8, D_L20_001DCAE4,
-            (f32)(pvars->timer - D_L20_001DCAB4) / (f32)(pvars->lifetime - D_L20_001DCAB4));
-    } else if (D_L20_001DCAB8 < pvars->timer) {
-        pvars->color = func_0038DBD8(D_L20_001DCAEC, D_L20_001DCAE8,
-            (f32)(pvars->timer - D_L20_001DCAB8) / (f32)(D_L20_001DCAB4 - D_L20_001DCAB8));
+    if (lightning_l20_bolt_fade_mid_frames < pvars->timer) {
+        pvars->color = colour_lerp(lightning_l20_bolt_color_mid, lightning_l20_bolt_color_start,
+            (f32)(pvars->timer - lightning_l20_bolt_fade_mid_frames) / (f32)(pvars->lifetime - lightning_l20_bolt_fade_mid_frames));
+    } else if (lightning_l20_bolt_fade_end_frames < pvars->timer) {
+        pvars->color = colour_lerp(lightning_l20_bolt_color_end, lightning_l20_bolt_color_mid,
+            (f32)(pvars->timer - lightning_l20_bolt_fade_end_frames) / (f32)(lightning_l20_bolt_fade_mid_frames - lightning_l20_bolt_fade_end_frames));
     } else {
         pvars->color = 0;
     }
@@ -75,7 +77,7 @@ typedef struct {
     u32 color[4];
     f32 uv[4][2];
     unsigned long u70, texture, u80, mode;
-} Draw_3372C8;
+} LightningL20BoltQuad;
 typedef struct {
     u8 pad0[0x14];
     s32 color;
@@ -87,14 +89,14 @@ typedef struct {
     vu0_v4 fork_velocities[4][4];
     u8 pad620[0x30];
     vu0_v4 rotation;
-} Vars_3372C8;
+} LightningL20BoltDrawVars;
 extern s32 D_L20_001DBCA0;
-extern vu0_v4 D_L20_001E2E00;
-extern s32 D_L20_001DCAD0;
-extern s32 D_L20_001DCAD4;
-extern s32 D_L20_001DCAD8;
-extern s32 D_L20_001DCADC;
-extern s32 D_L20_001DCAE0;
+extern vu0_v4 final_boss_camera_position;
+extern s32 lightning_l20_bolt_texture;
+extern s32 lightning_l20_bolt_blend_a;
+extern s32 lightning_l20_bolt_blend_b;
+extern s32 lightning_l20_bolt_blend_c;
+extern s32 lightning_l20_bolt_blend_d;
 __asm__(".extern D_L20_001DCAD0, 4");
 __asm__(".extern D_L20_001DCAD4, 4");
 __asm__(".extern D_L20_001DCAD8, 4");
@@ -102,13 +104,13 @@ __asm__(".extern D_L20_001DCADC, 4");
 __asm__(".extern D_L20_001DCAE0, 4");
 __asm__(".extern D_L20_001DCAF0_003372C8, 4");
 extern f32 D_L20_001DCAF0_003372C8[4][2] __attribute__((section(".sdata")));
-extern void func_0038D328(void *, void *);
-extern void func_0038D5B0(void *, void *);
-extern void func_0038D000(void *, void *, void *);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern long func_00389598(s32);
-extern void func_003D2DA0(void *, void *, s32);
+extern void matrix_from_angles(void *, void *);
+extern void matrix_transpose_rotation(void *, void *);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void vec3_cross(void *, void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern long fx_tex0(s32);
+extern void fx_quad_draw(void *, void *, s32);
 
 /* Copies one quadword vector. */
 static __inline__ void copy_3372C8(void *dest, void *src) {
@@ -117,8 +119,8 @@ static __inline__ void copy_3372C8(void *dest, void *src) {
 
 /* Draw callback for the lightning bolt: renders the main path and its four forks as textured
    quads that turn to face the camera, 0.1 units to each side of the points. */
-void func_L20_003372C8(void *moby) {
-    Draw_3372C8 quads[3];
+void lightning_l20_bolt_draw(void *moby) {
+    LightningL20BoltQuad quads[3];
     vu0_v4 matrix[3];
     vu0_v4 position;
     vu0_v4 inverse[4];
@@ -127,7 +129,7 @@ void func_L20_003372C8(void *moby) {
     vu0_v4 side;
     vu0_v4 view;
     vu0_v4 tangent;
-    Vars_3372C8 *pvars;
+    LightningL20BoltDrawVars *pvars;
     s32 fork;
     s32 segment;
     s32 corner;
@@ -138,18 +140,18 @@ void func_L20_003372C8(void *moby) {
     unsigned long alpha;
     u8 *fork_start;
 
-    pvars = *(Vars_3372C8 **)((u8 *)moby + 0x68);
+    pvars = *(LightningL20BoltDrawVars **)((u8 *)moby + 0x68);
     D_L20_001DBCA0 |= 1;
-    func_0038D328(matrix, &pvars->rotation);
-    func_0038D5B0(inverse, matrix);
+    matrix_from_angles(matrix, &pvars->rotation);
+    matrix_transpose_rotation(inverse, matrix);
     position = *(vu0_v4 *)((u8 *)moby + 0x10);
-    vec_sub_ba(&camera_local, &D_L20_001E2E00, (u8 *)moby + 0x10);
-    func_0038D000(&camera_local, &camera_local, inverse);
-    texture = func_00389598(D_L20_001DCAD0);
-    alpha = (unsigned long)D_L20_001DCAD4
-        | ((unsigned long)D_L20_001DCAD8 << 2)
-        | ((unsigned long)D_L20_001DCADC << 4)
-        | ((unsigned long)D_L20_001DCAE0 << 6)
+    vec_sub_ba(&camera_local, &final_boss_camera_position, (u8 *)moby + 0x10);
+    vec_rotate_by_matrix(&camera_local, &camera_local, inverse);
+    texture = fx_tex0(lightning_l20_bolt_texture);
+    alpha = (unsigned long)lightning_l20_bolt_blend_a
+        | ((unsigned long)lightning_l20_bolt_blend_b << 2)
+        | ((unsigned long)lightning_l20_bolt_blend_c << 4)
+        | ((unsigned long)lightning_l20_bolt_blend_d << 6)
         | (0x8000L << 24);
     quads[0].u80 = quads[1].u80 = quads[2].u80 = 0xFF9000000260UL;
     quads[0].texture = quads[1].texture = quads[2].texture = texture;
@@ -166,8 +168,8 @@ void func_L20_003372C8(void *moby) {
         if (segment < 30) {
             vec_sub_ab(&tangent, &pvars->points[segment], &pvars->points[segment+2]);
             vec_sub_ab(&view, &pvars->points[segment+1], &camera_local);
-            func_0038CE90(&side, &view, &tangent);
-            func_0038CF68(&side, &side, 0.1f);
+            vec3_cross(&side, &view, &tangent);
+            vec_set_length(&side, &side, 0.1f);
         } else {
             qzero(&side);
         }
@@ -183,7 +185,7 @@ void func_L20_003372C8(void *moby) {
             }
             quads[0].uv[corner][0] = D_L20_001DCAF0_003372C8[corner][0] + (f32)(segment % 4) * 0.25f;
         }
-        func_003D2DA0(&quads[0], matrix, 0);
+        fx_quad_draw(&quads[0], matrix, 0);
     }
     for (fork = 0; fork < 4; fork++) {
         s32 index;
@@ -198,8 +200,8 @@ void func_L20_003372C8(void *moby) {
                     if (fork_segment < 2) {
                         vec_sub_ab(&tangent, &pvars->fork_points[fork_segment][fork], &pvars->fork_points[fork_segment+2][fork]);
                         vec_sub_ba(&view, &pvars->fork_points[fork_segment+1][fork], &camera_local);
-                        func_0038CE90(&side, &view, &tangent);
-                        func_0038CF68(&side, &side, 0.1f);
+                        vec3_cross(&side, &view, &tangent);
+                        vec_set_length(&side, &side, 0.1f);
                     } else {
                         qzero(&side);
                     }
@@ -216,7 +218,7 @@ void func_L20_003372C8(void *moby) {
                         }
                         quads[0].uv[fork_corner][0] = D_L20_001DCAF0_003372C8[fork_corner][0] + (f32)(fork_segment % 4) * 0.25f;
                     }
-                    func_003D2DA0(&quads[0], matrix, 0);
+                    fx_quad_draw(&quads[0], matrix, 0);
                 }
         }
         }

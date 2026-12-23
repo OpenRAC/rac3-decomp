@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L06_00350788 (src/levels/shared/L06_00350788.c) */
 #include "vu0.h"
-extern void func_L06_0034FEC0(void *arg0, u8 *arg1);
+extern void megabot_place_turret(void *arg0, u8 *arg1);
 typedef struct {
     u8 pad0[32];
     u8 state;
@@ -10,23 +11,23 @@ typedef struct {
     u16 flags;
     u8 pad2[104 - 54];
     void *vars;
-} Moby_0034F9E8;
-extern void func_L06_0034FA90(Moby_0034F9E8 *, void *);
+} MegabotMoby;
+extern void megabot_init_us(MegabotMoby *, void *);
 
 /* localdecomp:start func_L06_0034FA90 */
 extern void *D_L06_0021CB00_0034FA90[];
-extern void func_L06_00350718_0034FA90(Moby_0034F9E8 *, void *);
+extern void func_L06_00350718_0034FA90(MegabotMoby *, void *);
 extern void *func_003BCFB0(s32, s32);
-extern void func_L06_00350660(void *, void *);
+extern void megabot_double_scale(void *, void *);
 extern void func_003C26C8(void *);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L06_00457BC0(void *, void *, void *, void *);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void path_locate(void *, void *, void *, void *);
 extern void func_00388440(void *, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L06_00350C38(u8 *, u8 *, s32, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_blend_with_part(u8 *, u8 *, s32, s32, s32);
+extern void moby_sounds_stop(void *, s32);
 
-void func_L06_0034FA90(Moby_0034F9E8 *m, void *vars) {
+void megabot_init_us(MegabotMoby *m, void *vars) {
     u8 *v = vars;
     u8 *mb = (u8 *)m;
     s32 n;
@@ -46,10 +47,10 @@ void func_L06_0034FA90(Moby_0034F9E8 *m, void *vars) {
         *(u8 **)(v + 0x260) = ship;
         *(u8 **)(v + 0x240) = ship;
     }
-    func_L06_00350660(m, v);
-    *(Moby_0034F9E8 **)(*(u8 **)(v + 0x260) + 0xB8) = m;
+    megabot_double_scale(m, v);
+    *(MegabotMoby **)(*(u8 **)(v + 0x260) + 0xB8) = m;
     *(long *)(*(u8 **)(v + 0x260) + 0x38) = *(long *)(mb + 0x38);
-    func_L06_0034FEC0(m, v);
+    megabot_place_turret(m, v);
     func_003C26C8(*(u8 **)(v + 0x260));
     *(s16 *)(*(u8 **)(v + 0x260) + 0x32) = 0x40;
     *(*(u8 **)(v + 0x260) + 0x30) = 0x80;
@@ -85,7 +86,7 @@ void func_L06_0034FA90(Moby_0034F9E8 *m, void *vars) {
     *(f32 *)(v + 0x9C) = 0.0027222223f;
     *(u32 *)(v + 0xA8) |= 0x80;
     v[0x158] = 0x14;
-    func_L01_00458A70(m, 0.003888889f, 0.083333336f, 0.0069813174f, 0.20943953f);
+    walker_set_params(m, 0.003888889f, 0.083333336f, 0.0069813174f, 0.20943953f);
     *(s32 *)(v + 0x394) = 0;
     *(s32 *)(v + 0x398) = 0;
     v[0x1A8] = 0xFF;
@@ -94,7 +95,7 @@ void func_L06_0034FA90(Moby_0034F9E8 *m, void *vars) {
     *(f32 *)(v + 0x1B8) = 0.1f;
     *(f32 *)(v + 0x1BC) = 0.2f;
     if (*(s32 *)(v + 0x270) == 0) {
-        func_L06_00457BC0(*(void **)(v + 0x358), mb + 0x10, v + 0x344, v + 0x348);
+        path_locate(*(void **)(v + 0x358), mb + 0x10, v + 0x344, v + 0x348);
     }
     *(s32 *)(v + 0x350) = 0;
     *(s32 *)(v + 0x324) = 0;
@@ -127,21 +128,21 @@ void func_L06_0034FA90(Moby_0034F9E8 *m, void *vars) {
         } else if (n < 0) {
             *(s32 *)(v + 0x26C) = 0;
         }
-        func_L01_00441FB8(m, 1, 6);
-        func_L06_00350C38(mb, v, 0, 0, 0);
+        moby_set_state(m, 1, 6);
+        moby_anim_blend_with_part(mb, v, 0, 0, 0);
         m->flags = (m->flags | 0x41) & ~0x1000;
         *(s32 *)(mb + 0x98) = 0;
-        func_L01_004A6DF8(m, 1);
+        moby_sounds_stop(m, 1);
         *(u16 *)(*(u8 **)(v + 0x260) + 0x34) |= 0x41;
         *(u16 *)(*(u8 **)(v + 0x260) + 0x34) &= ~0x1000;
         *(s32 *)(*(u8 **)(v + 0x260) + 0x98) = 0;
-        func_L01_004A6DF8(*(u8 **)(v + 0x260), 1);
+        moby_sounds_stop(*(u8 **)(v + 0x260), 1);
     } else if (*(s32 *)(v + 0x27C) != 0) {
-        func_L01_00441FB8(m, 1, 4);
-        func_L06_00350C38(mb, v, 2, 0, 0);
+        moby_set_state(m, 1, 4);
+        moby_anim_blend_with_part(mb, v, 2, 0, 0);
     } else {
-        func_L01_00441FB8(m, 1, 0);
-        func_L06_00350C38(mb, v, 0, 0, 0);
+        moby_set_state(m, 1, 0);
+        moby_anim_blend_with_part(mb, v, 0, 0, 0);
     }
 }
 /* localdecomp:end func_L06_0034FA90 */

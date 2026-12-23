@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_04.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/hero/hero_stand_transitions.h"
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x178];
@@ -22,60 +27,60 @@ typedef struct {
     /* 0x280C */ s32 reset;
     /* 0x2810 */ u8 pad9[0x2838 - 0x2810];
     /* 0x2838 */ f32 timer;
-} Game_00512970;
+} HeroStandView;
 
 /* localdecomp:start func_L04_00512970 */
-extern Game_00512970 D_1A4BE0;
+extern HeroStandView hero;
 extern u8 D_1A4D40[];
-extern s32 D_L04_001DBCB4;
-extern u8 *D_001D52FC;
+extern s32 hero_walk_seq4_start_keyframe_marcadia;
+extern u8 *hero_pad;
 
-extern void func_L01_004EE850(s32, f32);
-extern s32 func_003A3BB8(s32, s32);
-extern s32 func_L04_0050CB28(s32, s32);
-extern void func_L01_0050FB40(s32, s32, f32);
-extern void func_L01_0050FE88(s32, s32);
-extern s32 func_L04_004EFEC0(s32);
-extern void func_003C4BB0(void *, f32);
+extern void hero_stick_move(s32, f32);
+extern s32 pad_button_for(s32, s32);
+extern s32 hero_change_state_marcadia(s32, s32);
+extern void hero_anim_set(s32, s32, f32);
+extern void hero_queue_sequence(s32, s32);
+extern s32 hero_idle_anim(s32);
+extern void vec_clamp_length(void *, f32);
 
 /* Ground movement checks for the standing hero: changes to the state for a button press, stick
    movement or sliding speed, and otherwise picks the idle state and animation. */
-void func_L04_00512970(void) {
-    D_1A4BE0.reset = 0;
-    func_L01_004EE850(0, 1.0f);
-    if (*(s32 *)(D_001D52FC + 0x1A0) & func_003A3BB8(8, 0)) {
-        func_L04_0050CB28(4, 0);
-        func_L01_0050FB40(0xD, 2, -2.0f);
-        func_L01_0050FE88(3, 0x12);
+void hero_stand_transitions(void) {
+    hero.reset = 0;
+    hero_stick_move(0, 1.0f);
+    if (*(s32 *)(hero_pad + 0x1A0) & pad_button_for(8, 0)) {
+        hero_change_state_marcadia(4, 0);
+        hero_anim_set(0xD, 2, -2.0f);
+        hero_queue_sequence(3, 0x12);
         return;
     }
-    if (0.3f < D_1A4BE0.timer && D_1A4BE0.flag_1e0 == 0) {
-        if (D_1A4BE0.flag_1474 != 0 || D_1A4BE0.flag_25ea != 0) {
-            func_L04_0050CB28(2, 1);
+    if (0.3f < hero.timer && hero.flag_1e0 == 0) {
+        if (hero.flag_1474 != 0 || hero.flag_25ea != 0) {
+            hero_change_state_marcadia(2, 1);
         } else {
             s32 blend_frames;
-            if (!func_L04_0050CB28(2, 0)) return;
-            D_1A4BE0.frame = 1;
+            if (!hero_change_state_marcadia(2, 0)) return;
+            hero.frame = 1;
             blend_frames = 7;
-            if (D_1A4BE0.level_46c > 4) blend_frames = 12;
-            func_L01_0050FB40(4, D_L04_001DBCB4, (f32)blend_frames);
-            D_1A4BE0.flag_3ee = 1;
+            if (hero.level_46c > 4) blend_frames = 12;
+            hero_anim_set(4, hero_walk_seq4_start_keyframe_marcadia, (f32)blend_frames);
+            hero.flag_3ee = 1;
         }
         return;
     }
-    if ((0.060000002f < D_1A4BE0.speed_178 && D_1A4BE0.level_46c > 2) || D_1A4BE0.mode == 0x10) {
-        if (func_L04_0050CB28(3, 0)) {
-            func_L01_0050FB40(5, 0, -1.0f);
-            func_003C4BB0(D_1A4D40, 0.10000001f);
+    if ((0.060000002f < hero.speed_178 && hero.level_46c > 2) || hero.mode == 0x10) {
+        if (hero_change_state_marcadia(3, 0)) {
+            hero_anim_set(5, 0, -1.0f);
+            vec_clamp_length(D_1A4D40, 0.10000001f);
         }
         return;
     }
-    if (D_1A4BE0.level_46c < 11 && (D_1A4BE0.flags_c08 & 2) == 0) return;
-    if (!func_L04_0050CB28(0, 0)) return;
-    if (func_L04_004EFEC0(0) == 0x4A) {
-        func_L01_0050FB40(func_L04_004EFEC0(0), 0, 12.0f);
-    } else if (D_1A4BE0.flags_c08 & 2) {
-        func_L01_0050FB40(func_L04_004EFEC0(0), 0, -2.0f);
+    if (hero.level_46c < 11 && (hero.flags_c08 & 2) == 0) return;
+    if (!hero_change_state_marcadia(0, 0)) return;
+    if (hero_idle_anim(0) == 0x4A) {
+        hero_anim_set(hero_idle_anim(0), 0, 12.0f);
+    } else if (hero.flags_c08 & 2) {
+        hero_anim_set(hero_idle_anim(0), 0, -2.0f);
     }
 }
 /* localdecomp:end func_L04_00512970 */

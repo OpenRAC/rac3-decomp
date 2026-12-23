@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003D80D0 (src/levels/shared/L01_003D0D48.c): v->x14 is 0x28 (PAL 0x21) */
 /* localdecomp:start func_L01_003D6578 */
@@ -22,7 +23,7 @@ typedef struct {
     f32 x154;
     f32 x158;
     f32 x15C;
-} V_3D6578;
+} QuantumWhipWaveVarsUs;
 typedef struct {
     u8 p0[0x10];
     s128_3D6578 pos;
@@ -36,33 +37,33 @@ typedef struct {
     u16 x32;
     u16 x34;
     u8 p36[0x32];
-    V_3D6578 *x68;
+    QuantumWhipWaveVarsUs *x68;
     u8 p6C[0x54];
     u8 xC0[0x10];
     u8 xD0[0x20];
     f32 xF0;
     f32 xF4;
     f32 xF8;
-} M_3D6578;
+} QuantumWhipWaveMobyUs;
 extern void func_003BFC18(void *, void *, s32);
 extern f32 func_00388A28(f32 a, f32 b);
 extern f32 func_00389380(f32 a, f32 b);
 extern void func_00388BD0(void *a, void *b);
-extern void func_L01_00438908(void *, s32, s32, s32);
+extern void moby_set_colour(void *, s32, s32, s32);
 extern u8 *func_003BCFB0(s32, s32);
 extern void func_00388830(void *dst, void *src, f32 s);
 extern f32 func_003887A0(void *);
-extern s32 func_L01_004C4A18(void *, f32, f32, f32, s32);
+extern s32 projectile_curve_acquire(void *, f32, f32, f32, s32);
 
 /* quantum_whip_wave_spawn: spawns the Quantum Whip cutting wave (class 0x1CB8, 0.5 u/frame, 40 frames) at pos, flying along dir. */
-M_3D6578 *func_L01_003D6578(void *unused_a0, s128_3D6578 *pos, f32 *dir) {
+QuantumWhipWaveMobyUs *quantum_whip_wave_spawn_us(void *unused_a0, s128_3D6578 *pos, f32 *dir) {
     f32 tmp[4];
     f32 scaled[4];
     f32 hdg;
-    M_3D6578 *m;
-    V_3D6578 *v;
+    QuantumWhipWaveMobyUs *m;
+    QuantumWhipWaveVarsUs *v;
     func_003BFC18(pos, tmp, 1);
-    m = (M_3D6578 *)func_003BCFB0(0x1CB8, 0x200);
+    m = (QuantumWhipWaveMobyUs *)func_003BCFB0(0x1CB8, 0x200);
     if (m) {
         m->x30 = 0xFF;
         m->x32 = 0xFF;
@@ -93,8 +94,8 @@ M_3D6578 *func_L01_003D6578(void *unused_a0, s128_3D6578 *pos, f32 *dir) {
         func_00388830(m->xD0, m->xD0, 3.0f);
         m->x34 = (m->x34 | 0x100) & 0xFDFF;
         m->x23 = 0x40;
-        func_L01_00438908(m, 0, 0, 0);
-        v->x1C = func_L01_004C4A18(m, 1.0f, 1.0f, 1.0f, 0);
+        moby_set_colour(m, 0, 0, 0);
+        v->x1C = projectile_curve_acquire(m, 1.0f, 1.0f, 1.0f, 0);
     }
     return m;
 }

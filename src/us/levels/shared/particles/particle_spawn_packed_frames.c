@@ -1,17 +1,19 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004729D8 (src/levels/shared/L01_004729D8.c). */
 #include "common.h"
 /* localdecomp:start func_L01_0046F288 */
 typedef int Q_004729D8 __attribute__((mode(TI)));
 
-extern u8 *D_L01_002212C8[];
-extern u8 *func_L01_0045E438(s32);
+extern u8 *particle_packed_frames_texture_us[];
+extern u8 *particle_alloc(s32);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
 extern f32 func_0037E250(f32, f32);
 
-u8 *func_L01_0046F288(Q_004729D8 *pos, f32 *a, f32 *b, s32 render, s32 life, u8 c1E, u8 c1F, u8 c1C, u8 c1D, u8 tex, f32 scale)
+u8 *particle_spawn_packed_frames_us(Q_004729D8 *pos, f32 *a, f32 *b, s32 render, s32 life, u8 c1E, u8 c1F, u8 c1C, u8 c1D, u8 tex, f32 scale)
 {
-    u8 *p = func_L01_0045E438(0x6C);
+    u8 *p = particle_alloc(0x6C);
     u8 *s;
     f32 *v;
     s32 t, n;
@@ -23,7 +25,7 @@ u8 *func_L01_0046F288(Q_004729D8 *pos, f32 *a, f32 *b, s32 render, s32 life, u8 
         s = p + 0x20;
         p[8] = func_0037E1D8(0xFF);
         v = (f32 *)(p + 0x30);
-        p[2] = *D_L01_002212C8[0];
+        p[2] = *particle_packed_frames_texture_us[0];
         *(s16 *)(p + 0xA) = life;
         ((f32 *)s)[0] = a[0];
         ((f32 *)s)[1] = a[1];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -8,7 +9,7 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0012A950);
 /* localdecomp:start func_0012A9F0 */
 /* Busy-waits until the graphics paths are idle: the VIF1 and GIF DMA channels, VIF1, VU1 and the
    GIF. Returns 0. */
-s32 func_0012A9F0(void) {
+s32 WaitGsPathsIdle(void) {
     s32 busy;
     do {
         u32 vpu_status;

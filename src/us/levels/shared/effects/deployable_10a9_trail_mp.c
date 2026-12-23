@@ -1,23 +1,25 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00554A70 (src/levels/shared/L39_00554A70.c) */
 /* localdecomp:start func_L39_00554120 */
 #include "vu0.h"
-extern u8 D_L39_00296918[];
-extern u8 *D_L39_002969EC __attribute__((section(".data")));
+extern u8 particle_texture_table_mp_us[];
+extern u8 *sparkle_textures_mp_us __attribute__((section(".data")));
 extern f32 func_00388770(void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_003886E8(void *, void *, f32);
 extern void func_003BF6A8(void *, f32);
 extern s32 func_0019D650(void);
-extern f32 func_L39_005B2568(f32, f32);
-extern f32 func_L39_005B2510(f32, f32);
-extern s32 func_L39_005B24C8(s32, s32);
-extern s32 func_L39_005B2498(s32);
-extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern f32 rand_range_signed_mp_us(f32, f32);
+extern f32 rand_range_mp_us(f32, f32);
+extern s32 rand_int_mp_us(s32, s32);
+extern s32 rand_below_mp_us(s32);
+extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 *func_L39_005C5838(void *, void *, u32, s32, s32, s32, s32, s32, s32, f32);
 
-void func_L39_00554120(u8 *self, vu0_v4 *a1, vu0_v4 *a2) {
+void deployable_10a9_trail_mp(u8 *self, vu0_v4 *a1, vu0_v4 *a2) {
     vu0_v4 from;
     vu0_v4 to;
     vu0_v4 off;
@@ -51,13 +53,13 @@ void func_L39_00554120(u8 *self, vu0_v4 *a1, vu0_v4 *a2) {
     __asm__("sqc2 %1, %0" : "=m"(step) : "j"(qa));
     func_00388830(&step, &step, len / (f32)n);
     for (i = 0; i < n; i++) {
-        u8 *g = D_L39_00296918;
+        u8 *g = particle_texture_table_mp_us;
         u8 *ee;
 
-        life = func_L39_005B2568(1.0f, 3.0f);
-        spd = func_L39_005B2510(0.1f, 0.2f) * 0.016666668f;
+        life = rand_range_signed_mp_us(1.0f, 3.0f);
+        spd = rand_range_mp_us(0.1f, 0.2f) * 0.016666668f;
         func_003886E8(&off, h + 0x250, -spd);
-        r = func_L39_005B24C8(3, 6);
+        r = rand_int_mp_us(3, 6);
         if (func_0019D650() & 2) {
             size = 0x40;
             col = 0xFF7F40;
@@ -65,7 +67,7 @@ void func_L39_00554120(u8 *self, vu0_v4 *a1, vu0_v4 *a2) {
             size = 0x60;
             col = 0xFF4040;
         }
-        ee = func_L01_00466F98(&pos, &off, r, size, col, life, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
+        ee = particle_spawn_ember_us(&pos, &off, r, size, col, life, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pos));
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(step));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
@@ -78,18 +80,18 @@ void func_L39_00554120(u8 *self, vu0_v4 *a1, vu0_v4 *a2) {
     if (*(s32 *)(m + 0x14) >= 0x3C) {
         return;
     }
-    if (func_L39_005B2498(2) != 0) {
+    if (rand_below_mp_us(2) != 0) {
         func_003886E8(&p, m, -0.033333335f);
         func_003BF6A8(&p, 0.10000001f);
         p.z += 0.0500000063f;
         c = 0x7F80DFFF;
-        if (func_L39_005B2498(2) != 0) {
+        if (rand_below_mp_us(2) != 0) {
             c = 0x7F407FFF;
         }
-        e = func_L39_005C5838(self + 0x10, &p, c, 0xFF, func_L39_005B24C8(10, 20), 0, -1, -1, 0, 94500.0f);
+        e = func_L39_005C5838(self + 0x10, &p, c, 0xFF, rand_int_mp_us(10, 20), 0, -1, -1, 0, 94500.0f);
         if (e != 0) {
             *(f32 *)(e + 0x2C) = 0.0016666667f;
-            e[2] = *D_L39_002969EC;
+            e[2] = *sparkle_textures_mp_us;
         }
     }
 }

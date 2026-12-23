@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -7,7 +8,7 @@ ASM_FUNC("asm/boot_elf/handwritten", func_003D3038);
 
 /* localdecomp:start func_003D30F8 */
 /* Store the closest point on the segment and return the unclamped projection. */
-f32 func_003D30F8(void *out, void *start, void *end, void *point) {
+f32 closest_point_on_segment_vu0(void *out, void *start, void *end, void *point) {
     f32 t;
     __asm__ __volatile__(
         "vaddw.xyz $vf24, $vf0, $vf0w\n\t"

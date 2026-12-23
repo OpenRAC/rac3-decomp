@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 typedef struct S_00504410 {
     u8 pad[0x20];
@@ -22,9 +23,9 @@ struct S_504A30_B {
 };
 
 /* from rac4-decomp's func_L00_0051EE28 */
-/* method_call_finish_b: Calls the method at +0x14 of the object's method table with the object itself (the same shape as func_L39_004FCD30).
+/* method_call_finish_b: Calls the method at +0x14 of the object's method table with the object itself (the same shape as `method_call_finish`).
  * Parameter arg0 is the object. */
-void func_L39_00504A30(S_504A30_B *obj) {
+void method_call_finish_b(S_504A30_B *obj) {
     obj->f0->f14(obj);
 }
 /* localdecomp:end func_L39_00504A30 */

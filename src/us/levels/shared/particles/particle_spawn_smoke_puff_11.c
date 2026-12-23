@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00465650 (src/levels/shared/L01_00462978.c) */
 #include "vu0.h"
@@ -9,7 +10,7 @@ extern s32 func_003883C8(u8 *);
 /* localdecomp:start func_L01_004620A8 */
 #include "vu0.h"
 extern vu0_v4 D_L01_001E2A40_004620A8;
-void func_L01_004620A8(u8 *self) {
+void particle_moby_front_glow_update_us(u8 *self) {
     extern s32 func_003883C8(u8 *);
     extern void func_003C7CE0(u8 *);
     extern void func_00388830(void *, void *, f32);

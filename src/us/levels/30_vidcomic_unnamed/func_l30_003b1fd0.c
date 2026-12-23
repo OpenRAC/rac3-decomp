@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L30_003B1FD0 */
 typedef struct {
@@ -38,12 +39,12 @@ extern f32 D_001DED7C_sda;
 extern u16 D_001DEC68_sda;
 extern G_003B1FD0 D_L30_001E22C0_003B1FD0;
 __asm__(".extern D_L30_001E22C0_003B1FD0, 16");
-extern void func_L30_003B1680(void *);
+extern void vidcomic_explosion_flash(void *);
 extern void func_L30_003B1E58(void *, s32);
 extern void func_L30_003B1CD0(void *, s32);
-extern void func_L30_003B1AB0();
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_004026A0(void *, void *);
+extern void vidcomic_explosion_draw();
+extern void moby_set_state(void *, s32, s32);
+extern void draw_callback_add(void *, void *);
 extern s32 func_003883C8(void *);
 extern void func_003BD360(void *);
 
@@ -58,13 +59,13 @@ void func_L30_003B1FD0(u8 *self) {
 
     switch (self[0x20]) {
     case 0:
-        func_L30_003B1680(self + 0x10);
+        vidcomic_explosion_flash(self + 0x10);
         func_L30_003B1E58(self, D_001DED48_sda);
         func_L30_003B1CD0(self, D_001DED30_sda);
         D_L30_001E22C0_003B1FD0.f20 = D_001DED70_sda;
         D_L30_001E22C0_003B1FD0.w28 = D_001DED74_sda;
         D_L30_001E22C0_003B1FD0.w2C = 0;
-        func_L01_00441FB8(self, 1, -1);
+        moby_set_state(self, 1, -1);
         v->h0 = D_001DEC68_sda;
         break;
     case 1:
@@ -77,9 +78,9 @@ void func_L30_003B1FD0(u8 *self) {
         v->bD = (s32)((f32)v->bD * b);
         v->bE = (s32)((f32)v->bE * a);
         v->bF = (s32)((f32)v->bF * b);
-        func_L01_004026A0(func_L30_003B1AB0, self);
+        draw_callback_add(vidcomic_explosion_draw, self);
         if (func_003883C8(v) != 0) {
-            func_L01_00441FB8(self, 2, -1);
+            moby_set_state(self, 2, -1);
         }
         break;
     case 2:

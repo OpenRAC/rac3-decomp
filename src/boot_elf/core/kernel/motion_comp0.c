@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -42,15 +43,15 @@ typedef struct {
     u8 pad808[0x820 - 0x808];
     int cur_buffer;
 } S_130AA0;
-extern char D_00151CF0[];
-void func_0013A150(void *s, char *fmt, int x);
-void func_00130398(S_130AA0 *s, int x, int y, int flags, int mode, int *mv, int *fs, int *dmvec);
-void func_00132D48();
+extern char mpeg_invalid_motion_type_message[];
+void mpeg_error_format(void *s, char *fmt, int x);
+void _getAllRefs(S_130AA0 *s, int x, int y, int flags, int mode, int *mv, int *fs, int *dmvec);
+void mpeg_start_reference_fetch();
 
 /* Prepares reconstruction of one macroblock: records where it goes in the current picture and,
    unless it is intra, queues its predictions and starts fetching the reference data. Returns 0
    on an invalid motion type, otherwise 1. */
-int func_00130AA0(S_130AA0 *dec, int mb_address, int mba_increment, int mb_type, int motion_type, int *pmv, int *field_select, int *dmvector)
+int _motionComp0(S_130AA0 *dec, int mb_address, int mba_increment, int mb_type, int motion_type, int *pmv, int *field_select, int *dmvector)
 {
     int intra;
     int mb_x;
@@ -71,14 +72,14 @@ int func_00130AA0(S_130AA0 *dec, int mb_address, int mba_increment, int mb_type,
         dec->blk[dec->cur_buffer].needs_mc = 0;
     } else {
         if ((u32)(motion_type - 1) >= 3) {
-            func_0013A150(dec, D_00151CF0, motion_type);
+            mpeg_error_format(dec, mpeg_invalid_motion_type_message, motion_type);
             dec->error = 1;
             return 0;
         }
-        func_00130398(dec, pixel_x, pixel_y, mb_type, motion_type, pmv, field_select, dmvector);
+        _getAllRefs(dec, pixel_x, pixel_y, mb_type, motion_type, pmv, field_select, dmvector);
         while ((*(volatile u32 *)0x1000D400 >> 8) & 1) {
         }
-        func_00132D48(dec);
+        mpeg_start_reference_fetch(dec);
         dec->blk[dec->cur_buffer].needs_mc = 1;
     }
     if (mba_increment == 1 && (mb_type & 2)) {

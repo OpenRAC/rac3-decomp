@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_18.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L18_00352AF8 (src/levels/shared/L18_00352AF8.c): 0.48 -> 0.4; 0.02 -> 0.0166667 */
 #include "vu0.h"
@@ -15,22 +17,22 @@ extern void func_003BF6A8(void *, f32);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_00388770(void *);
 extern void func_0037E4B8(void *, f32, f32, f32);
-extern s32 func_L01_0046A9C8(void *, void *, void *, void *, s32);
+extern s32 particle_spawn_jet(void *, void *, void *, void *, s32);
 extern void func_003886E8(void *, void *, f32);
 __asm__(".extern D_L18_001DD398_00351EF0, 8");
 extern V_00352AF8 D_L18_001DD398_00351EF0[][3] __attribute__((section(".sdata")));
 __asm__(".extern D_L18_001DD3C8, 4");
-extern f32 D_L18_001DD3C8;
+extern f32 vehicle_exhaust_jitter_us;
 __asm__(".extern D_L18_001DD3CC, 4");
-extern f32 D_L18_001DD3CC;
+extern f32 vehicle_exhaust_speed_min_us;
 __asm__(".extern D_L18_001DD3D0, 4");
-extern f32 D_L18_001DD3D0;
+extern f32 vehicle_exhaust_speed_max_us;
 __asm__(".extern D_L18_001DD3D4, 4");
-extern f32 D_L18_001DD3D4;
+extern f32 vehicle_exhaust_speed_scale_min_us;
 __asm__(".extern D_L18_001DD3D8, 4");
-extern f32 D_L18_001DD3D8;
+extern f32 vehicle_exhaust_speed_scale_max_us;
 
-void func_L18_00351EF0(u8 *a0) {
+void vehicle_exhaust_update(u8 *a0) {
     u8 *st = *(u8 **)(a0 + 0x68);
     f32 a;
     f32 b;
@@ -59,15 +61,15 @@ void func_L18_00351EF0(u8 *a0) {
         *(u128_00352AF8 *)&v2 = *(u128_00352AF8 *)&v1;
         *(u128_00352AF8 *)&v3 = *(u128_00352AF8 *)&v1;
         *(u128_00352AF8 *)&v4 = *(u128_00352AF8 *)&v1;
-        func_003BF6A8(&v2, D_L18_001DD3C8);
-        func_003BF6A8(&v3, D_L18_001DD3C8);
-        func_003BF6A8(&v4, D_L18_001DD3C8);
-        func_0037E4B8(&vec, -(func_0037E250(D_L18_001DD3CC, D_L18_001DD3D0) * 0.0166666675f) * s, b, a);
-        func_L01_0046A9C8(a0, &v2, &vec, &D_L18_001DD398_00351EF0[k][0], 1);
-        func_003886E8(&vec, &vec, func_0037E250(D_L18_001DD3D4, D_L18_001DD3D8));
-        func_L01_0046A9C8(a0, &v3, &vec, &D_L18_001DD398_00351EF0[k][1], 1);
-        func_003886E8(&vec, &vec, func_0037E250(D_L18_001DD3D4, D_L18_001DD3D8));
-        func_L01_0046A9C8(a0, &v4, &vec, &D_L18_001DD398_00351EF0[k][2], 1);
+        func_003BF6A8(&v2, vehicle_exhaust_jitter_us);
+        func_003BF6A8(&v3, vehicle_exhaust_jitter_us);
+        func_003BF6A8(&v4, vehicle_exhaust_jitter_us);
+        func_0037E4B8(&vec, -(func_0037E250(vehicle_exhaust_speed_min_us, vehicle_exhaust_speed_max_us) * 0.0166666675f) * s, b, a);
+        particle_spawn_jet(a0, &v2, &vec, &D_L18_001DD398_00351EF0[k][0], 1);
+        func_003886E8(&vec, &vec, func_0037E250(vehicle_exhaust_speed_scale_min_us, vehicle_exhaust_speed_scale_max_us));
+        particle_spawn_jet(a0, &v3, &vec, &D_L18_001DD398_00351EF0[k][1], 1);
+        func_003886E8(&vec, &vec, func_0037E250(vehicle_exhaust_speed_scale_min_us, vehicle_exhaust_speed_scale_max_us));
+        particle_spawn_jet(a0, &v4, &vec, &D_L18_001DD398_00351EF0[k][2], 1);
     }
 }
 /* localdecomp:end func_L18_00351EF0 */

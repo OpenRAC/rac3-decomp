@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/gameplay/ssl23_write_bytes.h"
 
 /* localdecomp:start func_L39_004BFE20 */
 typedef struct Ssl23WriteBytesView_004BFE20 {
@@ -16,11 +20,11 @@ typedef struct Ssl23WriteBytesView2_004BFE20 {
     s32 init_off;
 } Ssl23WriteBytesView2_004BFE20;
 
-extern s32 func_L39_004DACB0(s32, u8 *, s32);
+extern s32 BIO_write(s32, u8 *, s32);
 
 /* ssl23_write_bytes: Flush the pending hello on ssl, retaining the offset on a short write.
  * Return the total or an I/O error. */
-s32 func_L39_004BFE20(Ssl23WriteBytesView2_004BFE20 *ssl) {
+s32 ssl23_write_bytes(Ssl23WriteBytesView2_004BFE20 *ssl) {
     s32 written, remaining, total;
     u8 *buf;
 
@@ -29,7 +33,7 @@ s32 func_L39_004BFE20(Ssl23WriteBytesView2_004BFE20 *ssl) {
     remaining = ssl->init_num;
     for (;;) {
         ssl->rwstate = 2;
-        written = func_L39_004DACB0(ssl->wbio, &buf[total], remaining);
+        written = BIO_write(ssl->wbio, &buf[total], remaining);
         if (written <= 0) {
             ssl->init_off = total;
             ssl->init_num = remaining;
@@ -57,11 +61,11 @@ typedef struct Ssl23ReadBytesView_004BFEC8 {
     u32 packet_length;
 } Ssl23ReadBytesView_004BFEC8;
 
-extern s32 func_L39_004DAB90(s32, u8 *, s32);
+extern s32 BIO_read(s32, u8 *, s32);
 
 /* ssl23_read_bytes: Accumulate count bytes in the packet buffer of ssl. Return the packet length
  * or the read status. */
-s32 func_L39_004BFEC8(Ssl23ReadBytesView_004BFEC8 *ssl, s32 count) {
+s32 ssl23_read_bytes(Ssl23ReadBytesView_004BFEC8 *ssl, s32 count) {
     u8 *cursor;
     s32 received;
 
@@ -69,7 +73,7 @@ s32 func_L39_004BFEC8(Ssl23ReadBytesView_004BFEC8 *ssl, s32 count) {
         cursor = ssl->packet;
         for (;;) {
             ssl->rwstate = 3;
-            received = func_L39_004DAB90(ssl->rbio, &cursor[ssl->packet_length], count - ssl->packet_length);
+            received = BIO_read(ssl->rbio, &cursor[ssl->packet_length], count - ssl->packet_length);
             if (received <= 0) {
                 return received;
             }
@@ -85,12 +89,12 @@ s32 func_L39_004BFEC8(Ssl23ReadBytesView_004BFEC8 *ssl, s32 count) {
 /* localdecomp:end func_L39_004BFEC8 */
 
 /* localdecomp:start func_L39_004BFF60 */
-extern s32 func_L39_004BFF90(void);
+extern s32 SSLv2_client_method(void);
 
 /* ssl2_client_method_for_version: Return the SSLv2 client method for version 2 or null. */
-s32 func_L39_004BFF60(s32 version) {
+s32 ssl2_client_method_for_version(s32 version) {
     if (version == 2) {
-        return func_L39_004BFF90();
+        return SSLv2_client_method();
     }
     return 0;
 }
@@ -98,31 +102,31 @@ s32 func_L39_004BFF60(s32 version) {
 
 /* localdecomp:start func_L39_004BFF90 */
 /* OpenSSL SSLv2_client_method (s2_clnt.c) */
-typedef struct Sslv2ClientMethodView_004BFF90 {
+typedef struct SslMethod {
     u8 pad0[0x14];
     s32 (*ssl_connect)(void *);
     u8 pad18[0x4C - 0x18];
     void *(*get_ssl_method)(s32);
     u8 pad50[0x5C - 0x50];
-} Sslv2ClientMethodView_004BFF90;
+} SslMethod;
 
 struct SSL_004C00E8;
-extern s32 D_L39_0046491C __attribute__((section(".data")));
-extern Sslv2ClientMethodView_004BFF90 D_L39_00443690;
-extern Sslv2ClientMethodView_004BFF90 *func_L39_004C1BE8(void);
-extern s32 func_L39_004C00E8(struct SSL_004C00E8 *);
-extern s32 func_L39_004BFF60(s32);
+extern s32 ssl2_client_first_call __attribute__((section(".data")));
+extern SslMethod ssl2_client_methods;
+extern SslMethod *ssl2_base_method(void);
+extern s32 ssl2_connect(struct SSL_004C00E8 *);
+extern s32 ssl2_client_method_for_version(s32);
 
 /* SSLv2_client_method: Install the SSLv2 client handshake and version selector once and return
  * the method address. */
-s32 func_L39_004BFF90(void) {
-    if (D_L39_0046491C) {
-        D_L39_0046491C = 0;
-        D_L39_00443690 = *func_L39_004C1BE8();
-        D_L39_00443690.ssl_connect = (s32 (*)(void *))func_L39_004C00E8;
-        D_L39_00443690.get_ssl_method = (void *(*)(s32))func_L39_004BFF60;
+s32 SSLv2_client_method(void) {
+    if (ssl2_client_first_call) {
+        ssl2_client_first_call = 0;
+        ssl2_client_methods = *ssl2_base_method();
+        ssl2_client_methods.ssl_connect = (s32 (*)(void *))ssl2_connect;
+        ssl2_client_methods.get_ssl_method = (void *(*)(s32))ssl2_client_method_for_version;
     }
-    return (s32)&D_L39_00443690;
+    return (s32)&ssl2_client_methods;
 }
 /* localdecomp:end func_L39_004BFF90 */
 
@@ -130,7 +134,7 @@ s32 func_L39_004BFF90(void) {
 /* OpenSSL ssl2_connect (s2_clnt.c) */
 typedef void (*CB_004C00E8)(void *, s32, s32);
 
-typedef struct HandshakeBuffer_004C04D0 BUF_004C00E8; /* BUF_MEM, laid out by func_L39_004C04D0 */
+typedef struct SslHandshakeBuffer BUF_004C00E8; /* BUF_MEM, laid out by `ssl2_get_server_hello` */
 
 typedef struct {
     u8 pad0[0x4];
@@ -146,7 +150,7 @@ typedef struct {
     s32 sess_hit;
     u8 pad74[0x7C - 0x74];
     CB_004C00E8 info_callback;
-} CTX_004C00E8;
+} SslCtx;
 
 typedef struct SSL_004C00E8 {
     s32 version;
@@ -168,43 +172,43 @@ typedef struct SSL_004C00E8 {
     u8 pad60[0xC0 - 0x60];
     CB_004C00E8 info_callback;
     u8 padC4[0xDC - 0xC4];
-    CTX_004C00E8 *ctx;
+    SslCtx *ctx;
 } SSL_004C00E8;
 
-struct SslConnection_004C04D0;
+struct SslConnection;
 struct SSL_004C09B0;
 struct Ssl2SendMasterKeyView6_004C0BD8;
-extern void *func_L39_004E5090(void);
-extern s32 func_L39_004E5058(void *, s32);
-extern void func_L39_004DE0C8(void);
-extern s32 *func_0011A6E0(void);
-extern BUF_004C00E8 *func_L39_004DB110(void);
-extern void func_L39_004DB168(BUF_004C00E8 *);
-extern s32 func_L39_004DB1C0(BUF_004C00E8 *, s32);
-extern void func_L39_004C3CC0(void);
-extern s32 func_L39_004C2068(void *);
-extern s32 func_L39_004C09B0(struct SSL_004C09B0 *);
-extern s32 func_L39_004C04D0(struct SslConnection_004C04D0 *);
-extern s32 func_L39_004C0BD8(struct Ssl2SendMasterKeyView6_004C0BD8 *);
-extern s32 func_L39_004C19B8(void *, s32);
-extern s32 func_L39_004C0E50(void *);
-extern s32 func_L39_004C1318(void *);
-extern s32 func_L39_004C1478(void *);
-extern s32 func_L39_004C0EC8(void *);
-extern void func_L39_004C47F8(void *, s32);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
+extern void *crypto_get_random_method(void);
+extern s32 crypto_random_reseed(void *, s32);
+extern void err_clear_error(void);
+extern s32 *libc_context_slot(void);
+extern BUF_004C00E8 *buf_mem_new(void);
+extern void buf_mem_free(BUF_004C00E8 *);
+extern s32 buf_mem_grow(BUF_004C00E8 *, s32);
+extern void SSL_connect(void);
+extern s32 ssl2_setup_buffers(void *);
+extern s32 client_hello(struct SSL_004C09B0 *);
+extern s32 ssl2_get_server_hello(struct SslConnection *);
+extern s32 ssl2_send_master_key(struct Ssl2SendMasterKeyView6_004C0BD8 *);
+extern s32 ssl2_init_cipher_state(void *, s32);
+extern s32 ssl2_client_finished(void *);
+extern s32 ssl2_get_server_verify(void *);
+extern s32 ssl2_get_server_finished(void *);
+extern s32 ssl2_send_client_certificate(void *);
+extern void ssl_update_cache(void *, s32);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 /* ssl2_connect: Advance the SSLv2 client handshake on ssl. Return 1 on completion or the status
  * of the failed or pending step. */
-s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
+s32 ssl2_connect(SSL_004C00E8 *ssl) {
     BUF_004C00E8 *buf;
     s32 ret = -1;
     CB_004C00E8 cb = 0;
     s32 new_state, state;
 
-    func_L39_004E5058(func_L39_004E5090(), 2);
-    func_L39_004DE0C8();
-    *func_0011A6E0() = 0;
+    crypto_random_reseed(crypto_get_random_method(), 2);
+    err_clear_error();
+    *libc_context_slot() = 0;
 
     if (ssl->info_callback != 0) {
         cb = ssl->info_callback;
@@ -229,11 +233,11 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
             ssl->version = 2;
             ssl->type = 0x1000;
             buf = ssl->init_buf;
-            if (buf == 0 && (buf = func_L39_004DB110()) == 0) {
+            if (buf == 0 && (buf = buf_mem_new()) == 0) {
                 ret = -1;
                 goto end;
             }
-            if (!func_L39_004DB1C0(buf, 0x800)) {
+            if (!buf_mem_grow(buf, 0x800)) {
                 ret = -1;
                 goto end;
             }
@@ -241,8 +245,8 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
             ssl->state = 0x1010;
             ssl->init_num = 0;
             ssl->ctx->sess_connect++;
-            ssl->handshake_func = func_L39_004C3CC0;
-            if (!func_L39_004C2068(ssl)) {
+            ssl->handshake_func = SSL_connect;
+            if (!ssl2_setup_buffers(ssl)) {
                 ret = -1;
                 goto end;
             }
@@ -251,7 +255,7 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
         case 0x1010:
         case 0x1011:
             ssl->shutdown = 0;
-            ret = func_L39_004C09B0((struct SSL_004C09B0 *)ssl);
+            ret = client_hello((struct SSL_004C09B0 *)ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -261,7 +265,7 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
 
         case 0x1020:
         case 0x1021:
-            ret = func_L39_004C04D0((struct SslConnection_004C04D0 *)ssl);
+            ret = ssl2_get_server_hello((struct SslConnection *)ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -276,7 +280,7 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
 
         case 0x1030:
         case 0x1031:
-            ret = func_L39_004C0BD8((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl);
+            ret = ssl2_send_master_key((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -286,7 +290,7 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
 
         /* Initialize the record ciphers before exchanging finished messages. */
         case 0x1080:
-            if (!func_L39_004C19B8(ssl, 1)) {
+            if (!ssl2_init_cipher_state(ssl, 1)) {
                 ret = -1;
                 goto end;
             }
@@ -296,7 +300,7 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
 
         case 0x1040:
         case 0x1041:
-            ret = func_L39_004C0E50(ssl);
+            ret = ssl2_client_finished(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -306,7 +310,7 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
 
         case 0x1060:
         case 0x1061:
-            ret = func_L39_004C1318(ssl);
+            ret = ssl2_get_server_verify(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -316,7 +320,7 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
 
         case 0x1070:
         case 0x1071:
-            ret = func_L39_004C1478(ssl);
+            ret = ssl2_get_server_finished(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -328,7 +332,7 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
         case 0x1052:
         case 0x1053:
         case 0x1090:
-            ret = func_L39_004C0EC8(ssl);
+            ret = ssl2_send_client_certificate(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -338,11 +342,11 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
 
         case 3:
             if (ssl->init_buf != 0) {
-                func_L39_004DB168(ssl->init_buf);
+                buf_mem_free(ssl->init_buf);
                 ssl->init_buf = 0;
             }
             ssl->init_num = 0;
-            func_L39_004C47F8(ssl, 1);
+            ssl_update_cache(ssl, 1);
             if (ssl->hit) {
                 ssl->ctx->sess_hit++;
             }
@@ -354,7 +358,7 @@ s32 func_L39_004C00E8(SSL_004C00E8 *ssl) {
             goto end;
 
         default:
-            func_L39_004BC6C8(0x14, 0x7B, 0xFF, 0, 0);
+            ERR_put_error(0x14, 0x7B, 0xFF, 0, 0);
             return -1;
         }
 
@@ -375,29 +379,29 @@ end:
 /* localdecomp:end func_L39_004C00E8 */
 
 /* localdecomp:start func_L39_004C04D0 */
-typedef struct HandshakeBuffer_004C04D0 {
+typedef struct SslHandshakeBuffer {
     s32 pad0;
     u8 *buf;
-} HandshakeBuffer_004C04D0;
-typedef struct PeerSlot_004C04D0 {
+} SslHandshakeBuffer;
+typedef struct SslCertKeySlot {
     s32 x509;
-} PeerSlot_004C04D0;
-typedef struct PeerCert_004C04D0 {
+} SslCertKeySlot;
+typedef struct SslSessionCert {
     s32 pad0;
-    PeerSlot_004C04D0 *peer_key;
-} PeerCert_004C04D0;
-typedef struct Session_004C04D0 {
+    SslCertKeySlot *peer_key;
+} SslSessionCert;
+typedef struct SslSession {
     u8 pad0[0x44];
     s32 session_id_len;
     u8 pad48[0x90 - 0x48];
-    PeerCert_004C04D0 *peer_cert;
+    SslSessionCert *peer_cert;
     s32 peer;
     u8 pad98[0xAC - 0x98];
     s32 cipher;
     u8 padB0[0xB8 - 0xB0];
     s32 cipher_list;
-} Session_004C04D0;
-typedef struct Ssl2State_004C04D0 {
+} SslSession;
+typedef struct Ssl2State {
     u8 pad0[0x90];
     s32 conn_id_len;
     u8 conn_id[0xE8 - 0x94];
@@ -405,30 +409,30 @@ typedef struct Ssl2State_004C04D0 {
     s32 cert_type;
     s32 cert_len;
     s32 cipher_len;
-} Ssl2State_004C04D0;
+} Ssl2State;
 typedef struct SslContext_004C04D0 {
     u8 pad0[0x80];
     s32 (*cb)(void *, s32, s32, s32);
     s32 arg;
 } SslContext_004C04D0;
-typedef struct CipherList_004C04D0 {
+typedef struct SslCipherStack {
     s32 n;
     s32 *d;
-} CipherList_004C04D0;
-typedef struct SslConnection_004C04D0 {
+} SslCipherStack;
+typedef struct SslConnection {
     s32 version;
     u8 pad4[0x30 - 4];
     s32 state;
     u8 pad34[0x3C - 0x34];
-    HandshakeBuffer_004C04D0 *init_buf;
+    SslHandshakeBuffer *init_buf;
     s32 init_num;
     s32 init_off;
     u8 pad48[0x50 - 0x48];
-    Ssl2State_004C04D0 *s2;
+    Ssl2State *s2;
     u8 pad54[0x5C - 0x54];
     s32 hit;
     u8 pad60[0xB0 - 0x60];
-    Session_004C04D0 *sess;
+    SslSession *sess;
     u8 padB4[0xC4 - 0xB4];
     s32 (*cb)(void *, s32, s32, s32);
     s32 arg;
@@ -436,27 +440,27 @@ typedef struct SslConnection_004C04D0 {
     SslContext_004C04D0 *ctx;
     u8 padE0[0x100 - 0xE0];
     unsigned long flags;
-} SslConnection_004C04D0;
+} SslConnection;
 struct Ssl2SendMasterKeyView6_004C0BD8;
-extern void func_L39_004C6100(struct Ssl2SendMasterKeyView6_004C0BD8 *, s32);
+extern void ssl2_send_error(struct Ssl2SendMasterKeyView6_004C0BD8 *, s32);
 extern s32 D_L39_004C4130[];
-extern s32 func_L39_004C52B0(SslConnection_004C04D0 *, u8 *, s32);
-extern s32 func_L39_004C5F70(SslConnection_004C04D0 *, s32, s32);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern s32 func_L39_004DB1C0(HandshakeBuffer_004C04D0 *, s32);
-extern s32 func_L39_004CB730(SslConnection_004C04D0 *, s32);
-extern s32 func_L39_004C1660(SslConnection_004C04D0 *, s32, s32, u8 *);
-extern void *func_L39_004C4270(SslConnection_004C04D0 *, u8 *, s32, s32 *);
-extern void func_L39_004CC178(void *, s32 *);
-extern s32 func_L39_004CC2C8(void *, s32);
-extern void func_L39_004BBBA0(s32);
-extern void func_L39_004BBCC0(s32);
-extern CipherList_004C04D0 *func_L39_004C4198(SslConnection_004C04D0 *);
-extern void func_11D380(void *, void *, s32);
+extern s32 ssl2_read(SslConnection *, u8 *, s32);
+extern s32 ssl2_partial_read(SslConnection *, s32, s32);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern s32 buf_mem_grow(SslHandshakeBuffer *, s32);
+extern s32 ssl_get_new_session(SslConnection *, s32);
+extern s32 ssl2_verify_server_certificate(SslConnection *, s32, s32, u8 *);
+extern void *ssl_decode_cipher_list(SslConnection *, u8 *, s32, s32 *);
+extern void sk_set_compare(void *, s32 *);
+extern s32 sk_find(void *, s32);
+extern void ssl_dispatch_cert_free(s32);
+extern void ssl_dispatch_cert_retain(s32);
+extern SslCipherStack *ssl_get_sorted_ciphers(SslConnection *);
+extern void mp_memcpy_short(void *, void *, s32);
 
 /* ssl2_get_server_hello: Parse the SSLv2 server hello on ssl and select a session cipher. Return
  * 1 on success or a read or handshake error. */
-s32 func_L39_004C04D0(SslConnection_004C04D0 *ssl) {
+s32 ssl2_get_server_hello(SslConnection *ssl) {
     s32 (*cb)(void *, s32, s32, s32) = 0;
     s32 callback_arg = 0;
     u8 *buf;
@@ -466,7 +470,7 @@ s32 func_L39_004C04D0(SslConnection_004C04D0 *ssl) {
     s32 remaining;
     s32 len;
     void *ciphers;
-    CipherList_004C04D0 *preferred;
+    SslCipherStack *preferred;
 
     if (ssl->cb) {
         cb = ssl->cb;
@@ -477,16 +481,16 @@ s32 func_L39_004C04D0(SslConnection_004C04D0 *ssl) {
     }
     cursor = ssl->init_buf->buf;
     if (ssl->state == 0x1020) {
-        i = func_L39_004C52B0(ssl, cursor + ssl->init_num, 11 - ssl->init_num);
+        i = ssl2_read(ssl, cursor + ssl->init_num, 11 - ssl->init_num);
         if (i < 11 - ssl->init_num) {
-            return func_L39_004C5F70(ssl, 0x6D, i);
+            return ssl2_partial_read(ssl, 0x6D, i);
         }
         if (*(cursor++) != 4) {
             if (cursor[-1] != 0) {
-                func_L39_004C6100((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 0);
-                func_L39_004BC6C8(0x14, 0x6D, 0xD4, 0, 0);
+                ssl2_send_error((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 0);
+                ERR_put_error(0x14, 0x6D, 0xD4, 0, 0);
             } else {
-                func_L39_004BC6C8(0x14, 0x6D, 0xC8, 0, 0);
+                ERR_put_error(0x14, 0x6D, 0xC8, 0, 0);
             }
             return -1;
         }
@@ -506,7 +510,7 @@ s32 func_L39_004C04D0(SslConnection_004C04D0 *ssl) {
         j = (cursor[0] << 8) | cursor[1];
         cursor += 2;
         if (j > 16) {
-            func_L39_004BC6C8(0x14, 0x6D, 0x456, 0, 0);
+            ERR_put_error(0x14, 0x6D, 0x456, 0, 0);
             return -1;
         }
         ssl->s2->conn_len = j;
@@ -515,13 +519,13 @@ s32 func_L39_004C04D0(SslConnection_004C04D0 *ssl) {
     }
     len = ssl->s2->cert_len + ssl->s2->cipher_len + ssl->s2->conn_len;
     remaining = len - ssl->init_num;
-    if (!func_L39_004DB1C0(ssl->init_buf, remaining + ssl->init_num)) {
+    if (!buf_mem_grow(ssl->init_buf, remaining + ssl->init_num)) {
         return -1;
     }
     buf = ssl->init_buf->buf;
-    i = func_L39_004C52B0(ssl, buf + ssl->init_num, remaining);
+    i = ssl2_read(ssl, buf + ssl->init_num, remaining);
     if (i != remaining) {
-        return func_L39_004C5F70(ssl, 0x6D, i);
+        return ssl2_partial_read(ssl, 0x6D, i);
     }
     cursor = buf;
     if (ssl->hit) {
@@ -529,68 +533,68 @@ s32 func_L39_004C04D0(SslConnection_004C04D0 *ssl) {
             if (cb) {
                 cb(ssl, 0x4004, 0, callback_arg);
             }
-            func_L39_004BC6C8(0x14, 0x6D, 0xD8, 0, 0);
+            ERR_put_error(0x14, 0x6D, 0xD8, 0, 0);
             return -1;
         }
         if (ssl->s2->cert_type != 0 && !(ssl->flags & 0x10)) {
             if (cb) {
                 cb(ssl, 0x4004, 0, callback_arg);
             }
-            func_L39_004BC6C8(0x14, 0x6D, 0xD9, 0, 0);
+            ERR_put_error(0x14, 0x6D, 0xD9, 0, 0);
             return -1;
         }
         if (ssl->s2->cipher_len != 0) {
             if (cb) {
                 cb(ssl, 0x4004, 0, callback_arg);
             }
-            func_L39_004BC6C8(0x14, 0x6D, 0xDA, 0, 0);
+            ERR_put_error(0x14, 0x6D, 0xDA, 0, 0);
             return -1;
         }
     } else {
         if (ssl->sess->session_id_len != 0) {
-            if (func_L39_004CB730(ssl, 0) == 0) {
-                func_L39_004C6100((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 0);
+            if (ssl_get_new_session(ssl, 0) == 0) {
+                ssl2_send_error((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 0);
                 return -1;
             }
         }
-        if (func_L39_004C1660(ssl, ssl->s2->cert_type, ssl->s2->cert_len, buf) <= 0) {
-            func_L39_004C6100((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 4);
+        if (ssl2_verify_server_certificate(ssl, ssl->s2->cert_type, ssl->s2->cert_len, buf) <= 0) {
+            ssl2_send_error((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 4);
             return -1;
         }
         cursor = buf + ssl->s2->cert_len;
         if (ssl->s2->cipher_len == 0) {
-            func_L39_004C6100((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 1);
-            func_L39_004BC6C8(0x14, 0x6D, 0xB8, 0, 0);
+            ssl2_send_error((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 1);
+            ERR_put_error(0x14, 0x6D, 0xB8, 0, 0);
             return -1;
         }
-        ciphers = func_L39_004C4270(ssl, cursor, ssl->s2->cipher_len, &ssl->sess->cipher_list);
+        ciphers = ssl_decode_cipher_list(ssl, cursor, ssl->s2->cipher_len, &ssl->sess->cipher_list);
         cursor += ssl->s2->cipher_len;
         if (ciphers == 0) {
-            func_L39_004C6100((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 0);
-            func_L39_004BC6C8(0x14, 0x6D, 0x21, 0, 0);
+            ssl2_send_error((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 0);
+            ERR_put_error(0x14, 0x6D, 0x21, 0, 0);
             return -1;
         }
-        func_L39_004CC178(ciphers, D_L39_004C4130);
-        preferred = func_L39_004C4198(ssl);
+        sk_set_compare(ciphers, D_L39_004C4130);
+        preferred = ssl_get_sorted_ciphers(ssl);
         for (i = 0; i < preferred->n; i++) {
-            if (func_L39_004CC2C8(ciphers, preferred->d[i]) >= 0) {
+            if (sk_find(ciphers, preferred->d[i]) >= 0) {
                 break;
             }
         }
         if (i >= preferred->n) {
-            func_L39_004C6100((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 1);
-            func_L39_004BC6C8(0x14, 0x6D, 0xB9, 0, 0);
+            ssl2_send_error((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 1);
+            ERR_put_error(0x14, 0x6D, 0xB9, 0, 0);
             return -1;
         }
         ssl->sess->cipher = preferred->d[i];
         if (ssl->sess->peer != 0) {
-            func_L39_004BBBA0(ssl->sess->peer);
+            ssl_dispatch_cert_free(ssl->sess->peer);
         }
-        func_L39_004BBCC0(ssl->sess->peer_cert->peer_key->x509);
+        ssl_dispatch_cert_retain(ssl->sess->peer_cert->peer_key->x509);
         ssl->sess->peer = ssl->sess->peer_cert->peer_key->x509;
     }
     ssl->s2->conn_id_len = ssl->s2->conn_len;
-    func_11D380(ssl->s2->conn_id, cursor, ssl->s2->conn_len);
+    mp_memcpy_short(ssl->s2->conn_id, cursor, ssl->s2->conn_len);
     return 1;
 }
 /* localdecomp:end func_L39_004C04D0 */
@@ -645,17 +649,17 @@ struct SSL_004C09B0 {
     CTX_004C09B0 *ctx;
 };
 
-extern void *func_0011D380(void *, void *, s32);
+extern void *mp_memcpy(void *, void *, s32);
 extern void *memcpy(void *, const void *, unsigned int);
-extern void *func_L39_004C4168(SSL_004C09B0 *);
-extern s32 func_L39_004C41D0(SSL_004C09B0 *, void *, u8 *);
-extern void *func_L39_004E5090(void);
-extern s32 func_L39_004E4FC8(void *, void *, s32);
-extern s32 func_L39_004C6020(struct Ssl2SendMasterKeyView6_004C0BD8 *);
+extern void *ssl_get_ciphers(SSL_004C09B0 *);
+extern s32 ssl_encode_cipher_list(SSL_004C09B0 *, void *, u8 *);
+extern void *crypto_get_random_method(void);
+extern s32 crypto_random_bytes(void *, void *, s32);
+extern s32 ssl2_do_write(struct Ssl2SendMasterKeyView6_004C0BD8 *);
 
 /* client_hello: Write the SSLv2 client hello for ssl with its offered ciphers, session ID and
  * challenge. Return the write status or -1. */
-s32 func_L39_004C09B0(SSL_004C09B0 *ssl) {
+s32 client_hello(SSL_004C09B0 *ssl) {
     u8 *buf;
     u8 *p;
     u8 *d;
@@ -668,8 +672,8 @@ s32 func_L39_004C09B0(SSL_004C09B0 *ssl) {
     if (ssl->state == 0x1010) {
         if (ssl->session == 0 || ssl->session->ssl_version != ssl->version ||
             ssl->session->not_resumable) {
-            if (!func_L39_004CB730((SslConnection_004C04D0 *)ssl, 0)) {
-                func_L39_004C6100((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 0);
+            if (!ssl_get_new_session((SslConnection *)ssl, 0)) {
+                ssl2_send_error((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl, 0);
                 return -1;
             }
         }
@@ -679,7 +683,7 @@ s32 func_L39_004C09B0(SSL_004C09B0 *ssl) {
         *(p++) = 1;
         (p[0] = (u8)((2 >> 8) & 0xff), p[1] = (u8)(2 & 0xff)), p += 2;
 
-        n = func_L39_004C41D0(ssl, func_L39_004C4168(ssl), d);
+        n = ssl_encode_cipher_list(ssl, ssl_get_ciphers(ssl), d);
         d += n;
 
         if (n == 0) {
@@ -693,7 +697,7 @@ s32 func_L39_004C09B0(SSL_004C09B0 *ssl) {
             if (cb != 0) {
                 cb(ssl, 0x4008, 1, arg);
             }
-            func_L39_004BC6C8(0x14, 0x65, 0xB5, 0, 0);
+            ERR_put_error(0x14, 0x65, 0xB5, 0, 0);
             return -1;
         }
 
@@ -702,7 +706,7 @@ s32 func_L39_004C09B0(SSL_004C09B0 *ssl) {
         if (ssl->session->session_id_length > 0 && ssl->session->session_id_length <= 0x20) {
             i = ssl->session->session_id_length;
             (p[0] = (u8)((i >> 8) & 0xff), p[1] = (u8)(i & 0xff)), p += 2;
-            func_0011D380(d, ssl->session->session_id, i);
+            mp_memcpy(d, ssl->session->session_id, i);
             d += i;
         } else {
             (p[0] = (u8)((0 >> 8) & 0xff), p[1] = (u8)(0 & 0xff)), p += 2;
@@ -710,7 +714,7 @@ s32 func_L39_004C09B0(SSL_004C09B0 *ssl) {
 
         ssl->s2->challenge_length = 0x10;
         (p[0] = (u8)((0x10 >> 8) & 0xff), p[1] = (u8)(0x10 & 0xff)), p += 2;
-        func_L39_004E4FC8(func_L39_004E5090(), ssl->s2->challenge, 0x10);
+        crypto_random_bytes(crypto_get_random_method(), ssl->s2->challenge, 0x10);
         memcpy(d, ssl->s2->challenge, 0x10);
         d += 0x10;
 
@@ -718,7 +722,7 @@ s32 func_L39_004C09B0(SSL_004C09B0 *ssl) {
         ssl->init_num = d - buf;
         ssl->init_off = 0;
     }
-    return func_L39_004C6020((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl);
+    return ssl2_do_write((struct Ssl2SendMasterKeyView6_004C0BD8 *)ssl);
 }
 /* localdecomp:end func_L39_004C09B0 */
 
@@ -738,10 +742,10 @@ typedef struct Ssl2SendMasterKeyView3_004C0BD8 {
     s32 ssl2_rollback;
 } Ssl2SendMasterKeyView3_004C0BD8;
 
-typedef struct Ssl2SendMasterKeyView4_004C0BD8 {
+typedef struct SslCipher {
     u8 pad0[0x18];
     unsigned long strength;
-} Ssl2SendMasterKeyView4_004C0BD8;
+} SslCipher;
 
 typedef struct Ssl2SendMasterKeyView5_004C0BD8 {
     u8 pad0[4];
@@ -751,7 +755,7 @@ typedef struct Ssl2SendMasterKeyView5_004C0BD8 {
     u8 master_key[0x7C];
     void *peer_cert;
     u8 pad94[0xAC - 0x94];
-    Ssl2SendMasterKeyView4_004C0BD8 *cipher;
+    SslCipher *cipher;
 } Ssl2SendMasterKeyView5_004C0BD8;
 
 typedef struct Ssl2SendMasterKeyView6_004C0BD8 {
@@ -771,21 +775,21 @@ typedef struct Ssl2SendMasterKeyView6_004C0BD8 {
     long options;
 } Ssl2SendMasterKeyView6_004C0BD8;
 
-extern void *func_L39_004E5090(void);
-extern s32 func_L39_004CA3D0(void *, void **, void **);
-extern void func_L39_004C6100(Ssl2SendMasterKeyView6_004C0BD8 *, s32);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern s32 func_L01_004CC758(void *);
-extern s32 func_L39_004DE8F8(void *);
-extern s32 func_L39_004E4FC8(void *, void *, s32);
-extern void *func_0011D380(void *, void *, s32);
-extern s32 func_L39_004C18B8(void *, s32, void *, void *, s32);
-extern s32 func_L39_004C6020(Ssl2SendMasterKeyView6_004C0BD8 *);
+extern void *crypto_get_random_method(void);
+extern s32 ssl_cipher_get_evp(void *, void **, void **);
+extern void ssl2_send_error(Ssl2SendMasterKeyView6_004C0BD8 *, s32);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern s32 level_widget_get_color(void *);
+extern s32 evp_cipher_key_length(void *);
+extern s32 crypto_random_bytes(void *, void *, s32);
+extern void *mp_memcpy(void *, void *, s32);
+extern s32 ssl2_encrypt_key(void *, s32, void *, void *, s32);
+extern s32 ssl2_do_write(Ssl2SendMasterKeyView6_004C0BD8 *);
 
 /* ssl2_send_master_key: Prepare the client master key message for ssl and return its write
  * status or -1. */
-s32 func_L39_004C0BD8(Ssl2SendMasterKeyView6_004C0BD8 *ssl) {
-    void *rng = func_L39_004E5090();
+s32 ssl2_send_master_key(Ssl2SendMasterKeyView6_004C0BD8 *ssl) {
+    void *rng = crypto_get_random_method();
     u8 *buf = ssl->init_buf->data;
     u8 *cursor;
     u8 *payload;
@@ -799,9 +803,9 @@ s32 func_L39_004C0BD8(Ssl2SendMasterKeyView6_004C0BD8 *ssl) {
 
     cursor = buf;
     if (ssl->state == 0x1030) {
-        if (!func_L39_004CA3D0(ssl->session->cipher, &cipher, &md)) {
-            func_L39_004C6100(ssl, 1);
-            func_L39_004BC6C8(0x14, 0x66, 0xCE, 0, 0);
+        if (!ssl_cipher_get_evp(ssl->session->cipher, &cipher, &md)) {
+            ssl2_send_error(ssl, 1);
+            ERR_put_error(0x14, 0x66, 0xCE, 0, 0);
             return -1;
         }
         sess = ssl->session;
@@ -810,16 +814,16 @@ s32 func_L39_004C0BD8(Ssl2SendMasterKeyView6_004C0BD8 *ssl) {
         i = ssl->method->put_cipher_by_char(sess->cipher, cursor);
         cursor += i;
 
-        i = func_L01_004CC758(cipher);
+        i = level_widget_get_color(cipher);
         sess->key_arg_length = i;
         if (i > 0) {
-            func_L39_004E4FC8(rng, sess->key_arg, i);
+            crypto_random_bytes(rng, sess->key_arg, i);
         }
 
-        i = func_L39_004DE8F8(cipher);
+        i = evp_cipher_key_length(cipher);
         sess->master_key_length = i;
         if (i > 0) {
-            func_L39_004E4FC8(rng, sess->master_key, i);
+            crypto_random_bytes(rng, sess->master_key, i);
         }
 
         enc = sess->cipher->strength & 0xFF;
@@ -827,21 +831,21 @@ s32 func_L39_004C0BD8(Ssl2SendMasterKeyView6_004C0BD8 *ssl) {
             enc = i;
         }
         if (i < enc) {
-            func_L39_004C6100(ssl, 0);
-            func_L39_004BC6C8(0x14, 0x66, 0x8B, 0, 0);
+            ssl2_send_error(ssl, 0);
+            ERR_put_error(0x14, 0x66, 0x8B, 0, 0);
             return -1;
         }
         clear = i - enc;
         cursor[1] = clear;
         cursor[0] = clear >> 8;
         cursor += 2;
-        func_0011D380(payload, sess->master_key, clear);
+        mp_memcpy(payload, sess->master_key, clear);
         payload += clear;
 
-        enc = func_L39_004C18B8(sess->peer_cert, enc, &sess->master_key[clear], payload, ssl->s2->ssl2_rollback ? 2 : 1);
+        enc = ssl2_encrypt_key(sess->peer_cert, enc, &sess->master_key[clear], payload, ssl->s2->ssl2_rollback ? 2 : 1);
         if (enc <= 0) {
-            func_L39_004C6100(ssl, 0);
-            func_L39_004BC6C8(0x14, 0x66, 0xD0, 0, 0);
+            ssl2_send_error(ssl, 0);
+            ERR_put_error(0x14, 0x66, 0xD0, 0, 0);
             return -1;
         }
         if (ssl->options & 0x8000000) {
@@ -858,13 +862,13 @@ s32 func_L39_004C0BD8(Ssl2SendMasterKeyView6_004C0BD8 *ssl) {
         cursor[1] = karg;
         cursor[0] = karg >> 8;
         cursor += 2;
-        func_0011D380(payload, sess->key_arg, karg);
+        mp_memcpy(payload, sess->key_arg, karg);
         payload += karg;
 
         ssl->state = 0x1031;
         ssl->init_num = payload - buf;
         ssl->init_off = 0;
     }
-    return func_L39_004C6020(ssl);
+    return ssl2_do_write(ssl);
 }
 /* localdecomp:end func_L39_004C0BD8 */

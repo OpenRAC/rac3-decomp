@@ -1,58 +1,61 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/network/net_close.h"
 
 /* localdecomp:start func_L39_0051A098 */
 /*
  * net_close: close(fd): closes a socket. Closes its endpoint handle with the RPC
- * (func_001488A8), unlinks the record from the socket list (D_L39_0046F550, tail
- * D_L39_0046F554), closes and frees every child on the +0x54 list, and frees the record. Fails
+ * (`net_rpc_command_three`), unlinks the record from the socket list (`net_socket_list_head`, tail
+ * `net_socket_list_tail`), closes and frees every child on the +0x54 list, and frees the record. Fails
  * with errno 9 for an unknown descriptor; an RPC error is mapped by net_error_to_errno. Returns
  * 0 or -1.
  */
-typedef struct N_0051A098 N_0051A098;
-struct N_0051A098 {
-    N_0051A098 *next_sock;
-    N_0051A098 *prev_sock;
+typedef struct NetSocket NetSocket;
+struct NetSocket {
+    NetSocket *next_sock;
+    NetSocket *prev_sock;
     s32 id;
     s32 fC;
     char p10[0x44];
-    N_0051A098 *children;
+    NetSocket *children;
     char p58[0x14];
     s32 close_arg;
 };
-typedef struct C_0051A098 { char p0[0x14]; char f14[0x40]; s32 children; } C_0051A098;
-extern N_0051A098 *D_L39_0046F550 __attribute__((section(".data")));
-extern N_0051A098 *D_L39_0046F554 __attribute__((section(".data")));
-extern C_0051A098 *func_L39_005190E8(s32);
-extern N_0051A098 *func_L39_00519388(s32);
-extern void func_L39_005190C8(void);
-extern s32 func_1488A8(void *, s32, s32, s32);
-extern s32 func_L39_00519058(void);
-extern void func_L39_00519018(void *);
-extern s32 func_L39_00519468(s32);
-extern s32 func_L39_005192A8(C_0051A098 *, s32);
+typedef struct NetContext { char p0[0x14]; char f14[0x40]; s32 children; } NetContext;
+extern NetSocket *net_socket_list_head __attribute__((section(".data")));
+extern NetSocket *net_socket_list_tail __attribute__((section(".data")));
+extern NetContext *net_context_get(s32);
+extern NetSocket *net_socket_find(s32);
+extern void net_unlock(void);
+extern s32 net_rpc_command_three(void *, s32, s32, s32);
+extern s32 net_lock(void);
+extern void net_free(void *);
+extern s32 net_error_to_errno(s32);
+extern s32 net_return(NetContext *, s32);
 
-s32 func_L39_0051A098(s32 fd) {
-    C_0051A098 *ctx;
-    N_0051A098 *sock;
-    N_0051A098 *child;
-    N_0051A098 *next_sock;
-    N_0051A098 *prev_sock;
+s32 net_close(s32 fd) {
+    NetContext *ctx;
+    NetSocket *sock;
+    NetSocket *child;
+    NetSocket *next_sock;
+    NetSocket *prev_sock;
     s32 rpc_err;
 
-    ctx = func_L39_005190E8(0);
+    ctx = net_context_get(0);
     if (ctx == 0) {
         return -1;
     }
-    sock = func_L39_00519388(fd);
+    sock = net_socket_find(fd);
     if (sock == 0) {
-        return func_L39_005192A8(ctx, 9);
+        return net_return(ctx, 9);
     }
     rpc_err = 0;
     if (sock->fC != 0) {
-        func_L39_005190C8();
-        rpc_err = func_1488A8(ctx->f14, ctx->children, sock->fC, sock->close_arg);
-        if (func_L39_00519058() < 0) {
-            return func_L39_005192A8(ctx, -1);
+        net_unlock();
+        rpc_err = net_rpc_command_three(ctx->f14, ctx->children, sock->fC, sock->close_arg);
+        if (net_lock() < 0) {
+            return net_return(ctx, -1);
         }
     }
     prev_sock = sock->prev_sock;
@@ -62,30 +65,30 @@ s32 func_L39_0051A098(s32 fd) {
         prev_sock = sock->prev_sock;
         next_sock = sock->next_sock;
     } else {
-        D_L39_0046F554 = prev_sock;
+        net_socket_list_tail = prev_sock;
     }
     if (prev_sock != 0) {
         prev_sock->next_sock = next_sock;
     } else {
-        D_L39_0046F550 = next_sock;
+        net_socket_list_head = next_sock;
     }
     while ((child = sock->children) != 0) {
         s32 child_handle = child->fC;
         sock->children = child->next_sock;
         if (child_handle != 0) {
-            func_L39_005190C8();
-            func_1488A8(ctx->f14, ctx->children, child->fC, 0);
-            if (func_L39_00519058() < 0) {
-                return func_L39_005192A8(ctx, -1);
+            net_unlock();
+            net_rpc_command_three(ctx->f14, ctx->children, child->fC, 0);
+            if (net_lock() < 0) {
+                return net_return(ctx, -1);
             }
         }
-        func_L39_00519018(child);
+        net_free(child);
     }
-    func_L39_00519018(sock);
+    net_free(sock);
     if (rpc_err < 0) {
-        return func_L39_005192A8(ctx, func_L39_00519468(rpc_err));
+        return net_return(ctx, net_error_to_errno(rpc_err));
     }
-    return func_L39_005192A8(ctx, 0);
+    return net_return(ctx, 0);
 }
 /* localdecomp:end func_L39_0051A098 */
 

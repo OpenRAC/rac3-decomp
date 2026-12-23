@@ -1,14 +1,16 @@
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of PAL func_L07_0030FFE8. */
 /* localdecomp:start func_L07_0030FC78 */
 extern u8 *func_003BCFB0(s32, s32);
 extern f32 func_0037E250(f32, f32);
-extern void func_L01_004A72A8(s32, s32, void *, s32);
+extern void class_sound_play(s32, s32, void *, s32);
 
-extern void func_L07_0030FDF0(void *, void *);
+extern void cone_wave_damage(void *, void *);
 
-u8 *func_L07_0030FC78(u8 *parent, vu0_q *pos, u8 b, f32 x) {
+u8 *cone_wave_spawn(u8 *parent, vu0_q *pos, u8 b, f32 x) {
     vu0_v4 tmp;
     u8 *m;
     u8 *v;
@@ -39,8 +41,8 @@ u8 *func_L07_0030FC78(u8 *parent, vu0_q *pos, u8 b, f32 x) {
                 p[i] = 0.0f;
             }
         }
-        func_L01_004A72A8(0x10, 4, m, 0x1A1F);
-        func_L07_0030FDF0(m, v);
+        class_sound_play(0x10, 4, m, 0x1A1F);
+        cone_wave_damage(m, v);
     }
     return m;
 }

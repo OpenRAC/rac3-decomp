@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/levels/level_09.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L09_003C5DB0 */
-extern f32 func_L01_0040E548(void *, void *);
-extern void func_L01_004472C0(void *);
-extern u8 D_L09_001E2B80[];
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(void *);
+extern u8 camera_transform_tyhrranosis[];
 
 /* Sets up the enemy data of a moby with 1 health and, when it is drawn and near the camera,
    probes the ground under it. */
-void func_L09_003C5DB0(void *moby) {
+void one_health_enemy_init(void *moby) {
     void *pvars;
 
     pvars = *(void **)((u8 *)moby + 0x68);
@@ -18,8 +20,8 @@ void func_L09_003C5DB0(void *moby) {
     *(s8 *)((u8 *)pvars + 0x3F) = 0;
     *(s8 *)((u8 *)pvars + 0x64) = 0;
     if (*(u8 *)((u8 *)moby + 0x31) != 0) {
-        if (func_L01_0040E548(D_L09_001E2B80, (u8 *)moby + 0x10) < 1024.0f) {
-            func_L01_004472C0(moby);
+        if (vec_distance_squared(camera_transform_tyhrranosis, (u8 *)moby + 0x10) < 1024.0f) {
+            moby_ground_probe(moby);
             *(s8 *)((u8 *)moby + 0x6F) = 0x1E;
         }
     }

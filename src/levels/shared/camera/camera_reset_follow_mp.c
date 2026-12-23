@@ -1,54 +1,59 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/camera/camera_reset_follow_mp.h"
 
 /* localdecomp:start func_L39_0057B4C0 */
-/* from this repository's func_L01_003F5AC0 (the same camera reset) */
+/* from this repository's `camera_reset_follow` (the same camera reset) */
 typedef int u128_0057B4C0 __attribute__((mode(TI)));
-extern u8 D_L39_0024DE80[];
-extern u8 D_L39_00257C90[];
-extern s32 D_L39_00241164;
-extern s32 D_L39_0024BF5C;
-extern u8 *func_L39_0061BF38(s32);
-extern void func_L39_0063B0A8(u8 *);
-extern u8 *func_L01_003F34E0(s32, s32);
-extern void func_00384498(s32, s32);
-extern void func_L01_003F37A0(u8 *);
-extern void func_00382A80(s32);
-extern void func_L01_003F3068(s32);
+extern u8 mp_game_cameras[];
+extern u8 camera_follow_vars_mp[];
+extern s32 mp_active_pad;
+extern s32 mp_moby_instances;
+extern u8 *hero_local_get(s32);
+extern void hero_camera_publish_mp(u8 *);
+extern u8 *camera_find_by_class(s32, s32);
+extern void camera_track_hero_update(s32, s32);
+extern void camera_class_init(u8 *);
+extern void snapshot_camera(s32);
+extern void camera_fov_reset(s32);
 
 /* Makes a player's follow camera current again: clears the old camera object, looks up the class
    0 one, runs its class initializer, snaps the camera to it and resets the field of view.
    reset_timer also clears the word at camera +0x454. */
-void func_L39_0057B4C0(s32 player, s32 reset_timer) {
-    u8 *camera = D_L39_0024DE80 + player * 0x460;
+void camera_reset_follow_mp(s32 player, s32 reset_timer) {
+    u8 *camera = mp_game_cameras + player * 0x460;
     u8 *camera_object;
-    u8 *hero;
+    u8 *ratchet;
     f32 *object_pos;
     f32 *hero_pos;
     f32 *follow_pos;
 
-    hero = func_L39_0061BF38(player);
-    if (*(s32 *)(hero + 0x2530) != 0) {
-        func_L39_0063B0A8(hero);
+    ratchet = hero_local_get(player);
+    if (*(s32 *)(ratchet + 0x2530) != 0) {
+        hero_camera_publish_mp(ratchet);
     } else {
-        *(s32 *)(camera + 0x240) = D_L39_0024BF5C;
-        *(s32 *)(camera + 0x284) = D_L39_00241164;
+        *(s32 *)(camera + 0x240) = mp_moby_instances;
+        *(s32 *)(camera + 0x284) = mp_active_pad;
     }
     if (*(u8 **)(camera + 0x50) != 0) {
         *(s16 *)(*(u8 **)(camera + 0x50) + 0x8E) = 0;
         *(u8 *)(*(u8 **)(camera + 0x50) + 0x7D) = 0;
         *(s16 *)(*(u8 **)(camera + 0x50) + 0x7E) = 0;
     }
-    *(u8 **)(camera + 0x50) = func_L01_003F34E0(player, 0);
+    *(u8 **)(camera + 0x50) = camera_find_by_class(player, 0);
     *(s16 *)(*(u8 **)(camera + 0x50) + 0x8E) = 1;
-    *(u8 **)(*(u8 **)(camera + 0x50) + 0x70) = D_L39_00257C90 + player * 0x780;
+    *(u8 **)(*(u8 **)(camera + 0x50) + 0x70) = camera_follow_vars_mp + player * 0x780;
     *(u8 *)(*(u8 **)(camera + 0x50) + 0x7D) = 0;
     *(s16 *)(camera + 0x2A0) = 0;
-    func_00384498(player, 1);
+    camera_track_hero_update(player, 1);
     if (reset_timer) {
         *(s32 *)(camera + 0x454) = 0;
     }
-    func_L01_003F37A0(*(u8 **)(camera + 0x50));
-    func_00382A80(player);
+    camera_class_init(*(u8 **)(camera + 0x50));
+    snapshot_camera(player);
     camera_object = *(u8 **)(camera + 0x50);
     *(u128_0057B4C0 *)camera = *(u128_0057B4C0 *)(camera_object + 0x30);
     object_pos = (f32 *)(camera_object + 0x64);
@@ -60,12 +65,12 @@ void func_L39_0057B4C0(s32 player, s32 reset_timer) {
     follow_pos[0] = hero_pos[0];
     follow_pos[1] = hero_pos[1];
     follow_pos[2] = hero_pos[2];
-    func_L01_003F3068(player);
+    camera_fov_reset(player);
 }
 /* localdecomp:end func_L39_0057B4C0 */
 
 /* localdecomp:start func_L39_0057B610 */
-/* LOG func_L39_0057B610 (MATCH with --as ps2as; float constants are built inline by Ps2EeAs, the file's flags lack @ps2as)
+/* LOG `cameras_level_init_mp` (MATCH with --as ps2as; float constants are built inline by Ps2EeAs, the file's flags lack @ps2as)
  * v1 plain structs: 168 diff. Fixes that mattered: qzero() for `sq $0` (vu0.h); .sdata/_sda float slot as
  * `extern f32 X[1]` + `.extern X, 4` ($gp); D_B850/B854 scalar + `.extern X, 16` (lui macro, no hoist);
  * separate temps for the first (clear) loop; sub-struct view at cam+0x60; f32 temp for the 5 stores;
@@ -93,7 +98,7 @@ typedef struct Obj_fwd_0057B610 {
     u8 pad90[4];
     s32 player;
     u8 pad98[0xB0 - 0x98];
-} Obj_0057B610;
+} CameraObjectMp;
 struct Obj_fwd_0057B610;
 typedef struct {
     u8 pad0[4];
@@ -102,13 +107,13 @@ typedef struct {
     u8 b1C;
     u8 pad1D[2];
     u8 b1F;
-} Info_0057B610;
+} LevelCameraSettings;
 typedef struct {
     u8 pad0[0xC];
     u16 hC;
     u8 pad0E[0x1C - 0xE];
-    Info_0057B610 *info;
-} Row_0057B610;
+    LevelCameraSettings *info;
+} LevelCameraRow;
 typedef struct {
     u8 pad0[0x20];
     s32 w20;
@@ -172,54 +177,54 @@ typedef struct {
     s32 w450;
     s32 w454;
     u8 pad458[0x460 - 0x458];
-} Cam_0057B610;
+} PlayerCameraMp;
 
-extern s32 D_L39_0024B940[1];
+extern s32 camera_ignore_mobys_mp[1];
 __asm__(".extern D_L39_0024B940, 64");
-extern Obj_0057B610 D_L39_0024F110[];
-extern u8 D_L39_00259A90[];
+extern CameraObjectMp camera_objects[];
+extern u8 camera_object_used[];
 
-extern s32 D_L39_0024B854;
+extern s32 level_camera_count_mp;
 __asm__(".extern D_L39_0024B854, 16");
-extern Row_0057B610 *D_L39_0024B850;
+extern LevelCameraRow *level_cameras_mp;
 __asm__(".extern D_L39_0024B850, 16");
-extern s32 D_L39_0024B840[1];
+extern s32 view_callback_counts[1];
 __asm__(".extern D_L39_0024B840, 64");
-extern f32 D_001D6C78_sda[1];
+extern f32 mp_settings_bindings[1];
 __asm__(".extern D_001D6C78_sda, 4");
 
-extern void func_L01_003F3068(s32);
-extern void func_L01_003F2A00(s32);
-extern s32 func_L01_003F5A78(s32);
-extern void func_L39_0057B4C0(s32, s32);
+extern void camera_fov_reset(s32);
+extern void camera_volumes_clear(s32);
+extern s32 camera_mode_index(s32);
+extern void camera_reset_follow_mp(s32, s32);
 
 /* Sets up the cameras of all four players: resets each view's state and field of view, clears
    its camera volumes, creates a camera object for every camera placed in the level and then
    makes the follow camera current. */
-void func_L39_0057B610(void) {
+void cameras_level_init_mp(void) {
     s32 i;
     s32 player;
     s32 j;
     u16 class_id;
     f32 initial_value;
-    Cam_0057B610 *cam;
-    Obj_0057B610 *camera_object;
-    Obj_0057B610 *slot;
+    PlayerCameraMp *cam;
+    CameraObjectMp *camera_object;
+    CameraObjectMp *slot;
     u8 *slot_used;
     u8 *used_flag;
-    Row_0057B610 *placement;
-    Info_0057B610 *info;
+    LevelCameraRow *placement;
+    LevelCameraSettings *info;
     s32 *q;
     Sub_0057B610 *sub;
 
     for (i = 15; i >= 0; i--) {
-        D_L39_0024B940[i] = 0;
+        camera_ignore_mobys_mp[i] = 0;
     }
     for (player = 0; player < 4; player++) {
-        cam = (Cam_0057B610 *)D_L39_0024DE80 + player;
+        cam = (PlayerCameraMp *)mp_game_cameras + player;
         cam->w450 = 0;
         cam->w454 = 0;
-        func_L01_003F3068(player);
+        camera_fov_reset(player);
         cam->w54 = 0;
         qzero(&cam->q410);
         cam->h2A0 = 0;
@@ -232,7 +237,7 @@ void func_L39_0057B610(void) {
         cam->q90 = *(u128_0057B610 *)&cam->w80;
         cam->qA0 = *(u128_0057B610 *)&cam->w80;
         cam->qC0 = cam->q190;
-        D_001D6C78_sda[player] = 0.85f;
+        mp_settings_bindings[player] = 0.85f;
         sub->wC4 = 0;
         sub->wE4 = 0;
         sub->wC0 = 0;
@@ -244,8 +249,8 @@ void func_L39_0057B610(void) {
         sub->fB4 = initial_value;
         sub->fB0 = initial_value;
         sub->fAC = initial_value;
-        used_flag = &D_L39_00259A90[player * 48];
-        slot = &D_L39_0024F110[player * 48];
+        used_flag = &camera_object_used[player * 48];
+        slot = &camera_objects[player * 48];
         for (j = 47; j >= 0; j--) {
             slot->h8E = 0;
             slot->player = player;
@@ -253,14 +258,14 @@ void func_L39_0057B610(void) {
             slot++;
             used_flag++;
         }
-        func_L01_003F2A00(player);
+        camera_volumes_clear(player);
         j = 0;
         q = &cam->w3F0;
-        if (D_L39_0024B854 > 0) {
-            slot_used = &D_L39_00259A90[player * 48];
-            camera_object = &D_L39_0024F110[player * 48];
+        if (level_camera_count_mp > 0) {
+            slot_used = &camera_object_used[player * 48];
+            camera_object = &camera_objects[player * 48];
             do {
-                placement = (Row_0057B610 *)(j * 32 + (s32)D_L39_0024B850);
+                placement = (LevelCameraRow *)(j * 32 + (s32)level_cameras_mp);
                 info = placement->info;
                 camera_object->placement_index = j;
                 info->obj = camera_object;
@@ -278,18 +283,18 @@ void func_L39_0057B610(void) {
                 class_id = placement->hC;
                 *slot_used = 1;
                 camera_object->class_id = class_id;
-                camera_object->mode_index = func_L01_003F5A78((s16)class_id);
+                camera_object->mode_index = camera_mode_index((s16)class_id);
                 slot_used++;
                 camera_object++;
-            } while (j < D_L39_0024B854);
+            } while (j < level_camera_count_mp);
         }
-        func_L39_0057B4C0(player, 1);
+        camera_reset_follow_mp(player, 1);
         cam->h2A0 = 0;
         q[3] = 0;
         q[1] = 0;
         cam->w3F0 = 0;
         q[4] = 0;
-        D_L39_0024B840[player] = 0;
+        view_callback_counts[player] = 0;
     }
 }
 /* localdecomp:end func_L39_0057B610 */

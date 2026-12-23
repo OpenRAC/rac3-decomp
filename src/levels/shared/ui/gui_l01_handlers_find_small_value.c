@@ -1,56 +1,59 @@
 #include "common.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/gui_l01_handlers_find_small_value.h"
 
 typedef struct { u32 key; void *val; } HE_8;
 typedef struct { s32 f0; s32 n; HE_8 e[8]; } HT_8;
-typedef struct { u32 key; void *val; } HE_003E4890;
-typedef struct { s32 f0; s32 n; HE_003E4890 e[3]; } HT_003E4890;
+typedef struct { u32 key; void *val; } GuiSmallHandlerEntry;
+typedef struct { s32 f0; s32 n; GuiSmallHandlerEntry e[3]; } GuiSmallHandlerTable;
 
 /* localdecomp:start func_L01_005195E0 */
-extern void func_L01_00516438_005195E0();
+extern void gui_set_screen_size();
 
-/* Calls func_L01_00516438 and nothing else. */
+/* Calls `gui_set_screen_size` and nothing else. */
 void func_L01_005195E0(void) {
-    func_L01_00516438_005195E0();
+    gui_set_screen_size();
 }
 /* localdecomp:end func_L01_005195E0 */
 
 /* localdecomp:start func_L01_00519600 */
-extern u8 D_L01_001E2449;
+extern u8 gui_l01_removed_handler_f32x2;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519600(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_f32x2(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E2449) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_f32x2) return handler;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00519600 */
 
 /* localdecomp:start func_L01_00519680 */
-extern u8 D_L01_001E244A;
+extern u8 gui_l01_removed_handler_get_pair;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519680(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_get_pair(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E244A) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_get_pair) return handler;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00519680 */
 
 /* localdecomp:start func_L01_00519700 */
-extern u8 D_L01_001E244B;
+extern u8 gui_l01_removed_handler_small_f32x2;
 /* Looks a key up in a 3-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519700(HT_003E4890 *table, u32 key) {
+void *gui_l01_handlers_find_small_f32x2(GuiSmallHandlerTable *table, u32 key) {
     s32 step_offset;
     s32 capacity;
     void *removed_marker;
@@ -60,7 +63,7 @@ void *func_L01_00519700(HT_003E4890 *table, u32 key) {
     s32 next_offset;
     probe = 0;
     capacity = 3;
-    removed_marker = &D_L01_001E244B;
+    removed_marker = &gui_l01_removed_handler_small_f32x2;
     step_offset = 0;
     for (; probe < 3; probe++) {
         slot = ((key % capacity) + step_offset) % capacity;
@@ -75,10 +78,10 @@ void *func_L01_00519700(HT_003E4890 *table, u32 key) {
 /* localdecomp:end func_L01_00519700 */
 
 /* localdecomp:start func_L01_00519788 */
-extern u8 D_L01_001E244C;
+extern u8 gui_l01_removed_handler_small_f32;
 /* Looks a key up in a 3-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519788(HT_003E4890 *table, u32 key) {
+void *gui_l01_handlers_find_small_f32(GuiSmallHandlerTable *table, u32 key) {
     s32 step_offset;
     s32 capacity;
     void *removed_marker;
@@ -88,7 +91,7 @@ void *func_L01_00519788(HT_003E4890 *table, u32 key) {
     s32 next_offset;
     probe = 0;
     capacity = 3;
-    removed_marker = &D_L01_001E244C;
+    removed_marker = &gui_l01_removed_handler_small_f32;
     step_offset = 0;
     for (; probe < 3; probe++) {
         slot = ((key % capacity) + step_offset) % capacity;
@@ -103,138 +106,138 @@ void *func_L01_00519788(HT_003E4890 *table, u32 key) {
 /* localdecomp:end func_L01_00519788 */
 
 /* localdecomp:start func_L01_00519810 */
-extern u8 D_L01_001E244D;
+extern u8 gui_l01_removed_handler_f32;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519810(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_f32(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E244D) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_f32) return handler;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00519810 */
 
 /* localdecomp:start func_L01_00519890 */
-extern u8 D_L01_001E244E;
+extern u8 gui_l01_removed_handler_s32x2;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519890(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_s32x2(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E244E) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_s32x2) return handler;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00519890 */
 
 /* localdecomp:start func_L01_00519910 */
-extern u8 D_L01_001E244F;
+extern u8 gui_l01_removed_handler_get_flag;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519910(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_get_flag(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E244F) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_get_flag) return handler;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00519910 */
 
 /* localdecomp:start func_L01_00519990 */
-extern u8 D_L01_001E2450;
+extern u8 gui_l01_removed_handler_alignment;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519990(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_alignment(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E2450) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_alignment) return handler;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00519990 */
 
 /* localdecomp:start func_L01_00519A10 */
-extern u8 D_L01_001E2451;
+extern u8 gui_l01_removed_handler_get_bounds;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519A10(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_get_bounds(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E2451) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_get_bounds) return handler;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00519A10 */
 
 /* localdecomp:start func_L01_00519A90 */
-extern u8 D_L01_001E2452;
+extern u8 gui_l01_removed_handler_set_text;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519A90(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_set_text(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E2452) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_set_text) return handler;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00519A90 */
 
 /* localdecomp:start func_L01_00519B10 */
-extern u8 D_L01_001E2453;
+extern u8 gui_l01_removed_handler_s32_s16_s16_s32;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519B10(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_s32_s16_s16_s32(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E2453) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_s32_s16_s16_s32) return handler;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00519B10 */
 
 /* localdecomp:start func_L01_00519B90 */
-extern u8 D_L01_001E2454;
+extern u8 gui_l01_removed_handler_value;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519B90(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_value(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E2454) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_value) return handler;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00519B90 */
 
 /* localdecomp:start func_L01_00519C10 */
-extern u8 D_L01_001E2455;
+extern u8 gui_l01_removed_handler_small_value;
 /* Looks a key up in a 3-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519C10(HT_003E4890 *table, u32 key) {
+void *gui_l01_handlers_find_small_value(GuiSmallHandlerTable *table, u32 key) {
     s32 step_offset;
     s32 capacity;
     void *removed_marker;
@@ -244,7 +247,7 @@ void *func_L01_00519C10(HT_003E4890 *table, u32 key) {
     s32 next_offset;
     probe = 0;
     capacity = 3;
-    removed_marker = &D_L01_001E2455;
+    removed_marker = &gui_l01_removed_handler_small_value;
     step_offset = 0;
     for (; probe < 3; probe++) {
         slot = ((key % capacity) + step_offset) % capacity;
@@ -259,16 +262,16 @@ void *func_L01_00519C10(HT_003E4890 *table, u32 key) {
 /* localdecomp:end func_L01_00519C10 */
 
 /* localdecomp:start func_L01_00519C98 */
-extern u8 D_L01_001E2456;
+extern u8 gui_l01_removed_handler_corner_colors;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519C98(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_corner_colors(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E2456) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_corner_colors) return handler;
     }
     return 0;
 }
@@ -291,7 +294,7 @@ void *func_L01_00519D18(HT_8 *table, u32 key) {
 /* localdecomp:end func_L01_00519D18 */
 
 /* localdecomp:start func_L01_00519D98 */
-extern u8 D_L01_001E2458;
+extern u8 gui_l01_removed_handler_f32x4;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
 void *func_L01_00519D98(HT_8 *table, u32 key) {
@@ -300,23 +303,23 @@ void *func_L01_00519D98(HT_8 *table, u32 key) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E2458) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_f32x4) return handler;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00519D98 */
 
 /* localdecomp:start func_L01_00519E18 */
-extern u8 D_L01_001E2459;
+extern u8 gui_l01_removed_handler_get_value;
 /* Looks a key up in a 8-entry open-addressed handler table and returns its handler, or 0. An
    empty slot ends the search; slots holding the table's removed-entry marker are skipped. */
-void *func_L01_00519E18(HT_8 *table, u32 key) {
+void *gui_l01_handlers_find_get_value(HT_8 *table, u32 key) {
     s32 probe;
     for (probe = 0; probe < 8; probe++) {
         s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
         void *handler = table->e[slot].val;
         if (handler == 0) return 0;
-        if (table->e[slot].key == key && handler != &D_L01_001E2459) return handler;
+        if (table->e[slot].key == key && handler != &gui_l01_removed_handler_get_value) return handler;
     }
     return 0;
 }

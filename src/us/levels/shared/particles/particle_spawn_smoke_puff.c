@@ -1,13 +1,14 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L01_00460518 */
 extern s32 func_00388398(void *);
 extern void func_003C7CE0(u8 *);
-extern void func_L01_004C6EC8(void *, void *);
+extern void vec_copy_unless_flag(void *, void *);
 
 /* Updates a particle: frees it when its timer runs out, otherwise moves it, advances a float field,
  * and fades its alpha over the last 6 frames. */
-void func_L01_00460518(u8 *p) {
+void particle_grow_fade_platform_update_us(u8 *p) {
     s32 life;
     u8 *v = p + 0x20;
 
@@ -15,7 +16,7 @@ void func_L01_00460518(u8 *p) {
         func_003C7CE0(p);
         return;
     }
-    func_L01_004C6EC8(p + 0x10, p + 0x10);
+    vec_copy_unless_flag(p + 0x10, p + 0x10);
     life = *(s32 *)(p + 0x20);
     *(f32 *)(p + 0xC) = *(f32 *)(p + 0xC) + *(f32 *)(v + 4);
     if (life < 6) {

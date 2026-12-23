@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_02.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_02.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L02_004C0358 */
 #include "vu0.h"
@@ -17,7 +22,7 @@ typedef struct {
     u8 pad2C[0xC];
     void *p38;
     void *p3C;
-} Obj_004C0358;
+} HeroArmLayer;
 
 typedef struct {
     u8 pad0[0x90];
@@ -27,7 +32,7 @@ typedef struct {
     V4_004C0358 v6F0;
     union { Q_004C0358 q; V4_004C0358 v; } u700;
     u8 pad710[0xE78 - 0x710];
-    Obj_004C0358 *objs[2];
+    HeroArmLayer *objs[2];
     u8 padE80[4];
     s32 wE84;
     u8 padE88[0x1434 - 0xE88];
@@ -48,34 +53,34 @@ typedef struct {
     s32 w2830;
     s32 w2834;
 } G_004C0358;
-extern G_004C0358 D_001A4BE0;
+extern G_004C0358 hero;
 __asm__(".extern D_001A4BE0, 16");
-extern u8 D_001425C0[];
-typedef struct { u8 a[0x600]; u8 b[0x600]; } Buf_004C0358;
-extern Buf_004C0358 D_L02_002528C0[];
-extern u8 D_L02_002C31C0[];
-typedef struct { u8 pad0[0xF8]; f32 fF8; u8 padFC[0x1A8 - 0xFC]; f32 f1A8; } C_004C0358;
-extern C_004C0358 D_L02_002F1F80;
+extern u8 item_weapon_rows[];
+typedef struct { u8 a[0x600]; u8 b[0x600]; } HeroArmLayerBuffers;
+extern HeroArmLayerBuffers hero_arm_layer_buffers[];
+extern u8 weapon_table_florana[];
+typedef struct { u8 pad0[0xF8]; f32 fF8; u8 padFC[0x1A8 - 0xFC]; f32 f1A8; } HeroJointSprings;
+extern HeroJointSprings hero_joint_springs;
 __asm__(".extern D_L02_002F1F80, 16");
-extern s32 func_L01_005119E0(s32);
-extern void func_L01_004EAA80(void);
-extern s32 func_L01_004E9238(s32);
-extern void func_L01_0043A1E8(void *, void *, s32, s32, s32, s32);
-extern void func_L01_00439E10(void *, void *);
-extern f32 func_003C4138(f32 *, f32, f32);
-extern void func_L01_00439D70(void *, void *);
-extern s32 func_L01_004606E8(s32, s32, s32, s32);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_0038D308(void *, void *);
-extern void func_0038D5F0(void *, void *, void *);
-extern void func_0038D000(void *, void *, void *);
+extern s32 ammo_get(s32);
+extern void hero_fire_stop(void);
+extern s32 hero_item_in_slot(s32);
+extern void moby_anim_layer_set(void *, void *, s32, s32, s32, s32);
+extern void moby_anim_layer_update(void *, void *);
+extern f32 approach_float(f32 *, f32, f32);
+extern void moby_anim_layer_free(void *, void *);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern f32 angle_add(f32, f32);
+extern void mat3_from_euler_vu0(void *, void *);
+extern void matrix_multiply(void *, void *, void *);
+extern void vec_rotate_by_matrix(void *, void *, void *);
 
 
 
 /* Updates the hero's two arm animation layers (weapon sequence, blend weight, removal when
    done), then recomputes his facing matrix, forward vector and aim angles with the current
    twist. */
-void func_L02_004C0358(void) {
+void hero_arm_layers_update(void) {
     s32 i;
     s32 item;
     s32 sequence;
@@ -87,70 +92,70 @@ void func_L02_004C0358(void) {
     u8 *body_moby;
     M3_004C0358 *facing;
 
-    if (D_001A4BE0.b25E9 != 0 && D_001A4BE0.b25EB != 0 && func_L01_005119E0(-1) == 0) {
-        func_L01_004EAA80();
+    if (hero.b25E9 != 0 && hero.b25EB != 0 && ammo_get(-1) == 0) {
+        hero_fire_stop();
     }
     for (i = 0; i < 2; i++) {
-        if (D_001A4BE0.objs[i] == 0) {
+        if (hero.objs[i] == 0) {
             continue;
         }
-        D_001A4BE0.objs[i]->p38 = D_L02_002528C0[i].a;
-        D_001A4BE0.objs[i]->p3C = D_L02_002528C0[i].b;
-        item = func_L01_004E9238(0);
-        if (item == D_001A4BE0.w2834) {
-            weapon_row = D_L02_002C31C0 + D_001425C0[item] * 0xF0;
+        hero.objs[i]->p38 = hero_arm_layer_buffers[i].a;
+        hero.objs[i]->p3C = hero_arm_layer_buffers[i].b;
+        item = hero_item_in_slot(0);
+        if (item == hero.w2834) {
+            weapon_row = weapon_table_florana + item_weapon_rows[item] * 0xF0;
             sequence = *(s32 *)(weapon_row + 0x28);
-            if (D_001A4BE0.w25CC == 12) {
+            if (hero.w25CC == 12) {
                 sequence = *(s32 *)(weapon_row + 0x2C);
             }
-            if (sequence != -1 && D_001A4BE0.objs[i]->b23 != sequence) {
-                D_001A4BE0.w2830 = sequence;
-                func_L01_0043A1E8(D_001A4BE0.p25C0, D_001A4BE0.objs[i], sequence, 0, 7, 1);
+            if (sequence != -1 && hero.objs[i]->b23 != sequence) {
+                hero.w2830 = sequence;
+                moby_anim_layer_set(hero.p25C0, hero.objs[i], sequence, 0, 7, 1);
             }
         }
-        func_L01_00439E10(D_001A4BE0.p25C0, D_001A4BE0.objs[i]);
-        fire_state = D_001A4BE0.wE84;
+        moby_anim_layer_update(hero.p25C0, hero.objs[i]);
+        fire_state = hero.wE84;
         if (fire_state != 0) {
             if (fire_state == 2) {
-                func_003C4138(&D_001A4BE0.objs[i]->f8, 0.0f, 0.3f);
+                approach_float(&hero.objs[i]->f8, 0.0f, 0.3f);
             } else {
-                func_003C4138(&D_001A4BE0.objs[i]->f8, 0.0f, 0.08400001f);
+                approach_float(&hero.objs[i]->f8, 0.0f, 0.08400001f);
             }
-            if (D_001A4BE0.objs[i]->f8 == 0.0f) {
-                func_L01_00439D70(D_001A4BE0.p25C0, &D_001A4BE0.objs[i]);
+            if (hero.objs[i]->f8 == 0.0f) {
+                moby_anim_layer_free(hero.p25C0, &hero.objs[i]);
                 return;
             }
         } else {
-            func_003C4138(&D_001A4BE0.objs[i]->f8, 1.0f, 0.24000001f);
-            if (D_001A4BE0.objs[i]->b5 & 2) {
-                if (D_001A4BE0.b25EB == 0) {
-                    D_001A4BE0.wE84 = 1;
-                    D_001A4BE0.objs[i]->w28 = 0;
-                    D_001A4BE0.b25E9 = 0;
+            approach_float(&hero.objs[i]->f8, 1.0f, 0.24000001f);
+            if (hero.objs[i]->b5 & 2) {
+                if (hero.b25EB == 0) {
+                    hero.wE84 = 1;
+                    hero.objs[i]->w28 = 0;
+                    hero.b25E9 = 0;
                     return;
                 }
             }
         }
     }
     twist = 0.0f;
-    if (D_001A4BE0.h1434 == 0) {
-        if (D_001A4BE0.w16B0 != 1 || func_L01_004606E8(0x28, 2, 0, 0) == 0) {
-            twist = func_0038DAB8(D_L02_002F1F80.f1A8, D_L02_002F1F80.fF8);
+    if (hero.h1434 == 0) {
+        if (hero.w16B0 != 1 || pad_pressed_within(0x28, 2, 0, 0) == 0) {
+            twist = angle_add(hero_joint_springs.f1A8, hero_joint_springs.fF8);
         }
     }
     qzero(&twist_angles);
     twist_angles.z = twist;
-    func_0038D308(twist_matrix, &twist_angles);
-    facing = &D_001A4BE0.m6C0;
-    func_0038D5F0(facing, facing, twist_matrix);
-    body_moby = D_001A4BE0.p25C0;
+    mat3_from_euler_vu0(twist_matrix, &twist_angles);
+    facing = &hero.m6C0;
+    matrix_multiply(facing, facing, twist_matrix);
+    body_moby = hero.p25C0;
     *facing = *(M3_004C0358 *)(body_moby + 0xC0);
-    qzero(&D_001A4BE0.v6F0);
-    D_001A4BE0.v6F0.x = 1.0f;
-    func_0038D000(&D_001A4BE0.v6F0, &D_001A4BE0.v6F0, &D_001A4BE0.m6C0);
-    D_001A4BE0.u700.q = D_001A4BE0.q90;
-    if (D_001A4BE0.b25F4 == 0) {
-        D_001A4BE0.u700.v.z = func_0038DAB8(D_001A4BE0.u700.v.z, twist);
+    qzero(&hero.v6F0);
+    hero.v6F0.x = 1.0f;
+    vec_rotate_by_matrix(&hero.v6F0, &hero.v6F0, &hero.m6C0);
+    hero.u700.q = hero.q90;
+    if (hero.b25F4 == 0) {
+        hero.u700.v.z = angle_add(hero.u700.v.z, twist);
     }
 }
 /* localdecomp:end func_L02_004C0358 */

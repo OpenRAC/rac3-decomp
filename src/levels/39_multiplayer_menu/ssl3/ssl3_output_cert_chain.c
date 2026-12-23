@@ -1,114 +1,115 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004EB100 */
 /* log: v1 ssl3_output_cert_chain shape */
 typedef struct {
     s32 num;
     void **data;
-} SK_004EB100;
+} SslStack;
 
 typedef struct {
     s32 length;
     u8 *data;
-} BUF_004EB100;
+} BufMem;
 
 typedef struct {
     u8 _p0[0x18];
     void *cert_store;
     u8 _p1C[0x110 - 0x1C];
-    SK_004EB100 *extra_certs;
-} CTX_004EB100;
+    SslStack *extra_certs;
+} SslCtx;
 
 typedef struct {
     u8 _p0[0x3C];
-    BUF_004EB100 *init_buf;
+    BufMem *init_buf;
     u8 _p40[0x88 - 0x40];
-    SK_004EB100 *chain;
+    SslStack *chain;
     u8 _p8C[0xDC - 0x8C];
-    CTX_004EB100 *ctx;
-} SSL_004EB100;
+    SslCtx *ctx;
+} SslConnection;
 
 typedef struct {
     s32 type;
     void *x509;
-} OBJ_004EB100;
+} X509Object;
 
-extern s32 func_L39_004DB1C0(void *, s32);
-extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void *func_L39_004BC198(void);
-extern s32 func_L39_004BC1E0(void *, void *, void *, void *);
-extern void *func_L39_004BBD50(void *);
-extern s32 func_L39_004BC150(void *, s32, void *, OBJ_004EB100 *);
-extern void func_L39_004BBBA0(void *);
-extern s32 func_L39_004BBC30(void *, u8 **);
-extern void *func_L39_004BBD98(void *);
-extern s32 func_L39_004BBE70(void *, void *);
-extern void func_L39_004BC270(void *);
-extern void func_L39_004BC228(void *);
+extern s32 buf_mem_grow(void *, s32);
+extern void ERR_put_error(s32, s32, s32, s32, s32);
+extern void *ssl_dispatch_store_ctx_new(void);
+extern s32 ssl_dispatch_store_ctx_init(void *, void *, void *, void *);
+extern void *ssl_dispatch_issuer(void *);
+extern s32 ssl_dispatch_find_subject(void *, s32, void *, X509Object *);
+extern void ssl_dispatch_cert_free(void *);
+extern s32 ssl_dispatch_cert_encode(void *, u8 **);
+extern void *ssl_dispatch_subject(void *);
+extern s32 ssl_dispatch_name_compare(void *, void *);
+extern void ssl_dispatch_store_ctx_cleanup(void *);
+extern void ssl_dispatch_store_ctx_free(void *);
 
 /* ssl3_output_cert_chain: Encode cert, its chain and extra certificates in the handshake buffer
  * of ssl. Return the complete message length or zero on error. */
-unsigned long func_L39_004EB100(SSL_004EB100 *ssl, void *cert) {
+unsigned long ssl3_output_cert_chain(SslConnection *ssl, void *cert) {
     u8 *cursor;
     s32 encoded_len, i;
     unsigned long length = 7;
-    BUF_004EB100 *buf;
+    BufMem *buf;
     void *store_ctx = 0;
-    OBJ_004EB100 issuer;
+    X509Object issuer;
 
     buf = ssl->init_buf;
-    if (!func_L39_004DB1C0(buf, 0x800)) {
-        func_L39_004BC6C8(20, 148, 0x807, 0, 0);
+    if (!buf_mem_grow(buf, 0x800)) {
+        ERR_put_error(20, 148, 0x807, 0, 0);
         return 0;
     }
     if (cert != 0) {
         if (ssl->ctx->cert_store != 0) {
-            store_ctx = func_L39_004BC198();
+            store_ctx = ssl_dispatch_store_ctx_new();
             if (store_ctx == 0) {
                 return 0;
             }
-            func_L39_004BC1E0(store_ctx, ssl->ctx->cert_store, 0, 0);
+            ssl_dispatch_store_ctx_init(store_ctx, ssl->ctx->cert_store, 0, 0);
         }
         for (;;) {
-            encoded_len = func_L39_004BBC30(cert, 0);
-            if (!func_L39_004DB1C0(buf, (s32)(encoded_len + length + 3))) {
-                func_L39_004BC6C8(20, 148, 0x807, 0, 0);
+            encoded_len = ssl_dispatch_cert_encode(cert, 0);
+            if (!buf_mem_grow(buf, (s32)(encoded_len + length + 3))) {
+                ERR_put_error(20, 148, 0x807, 0, 0);
                 return 0;
             }
             cursor = &buf->data[length];
             cursor[0] = (u8)((encoded_len >> 16) & 0xff), cursor[1] = (u8)((encoded_len >> 8) & 0xff), cursor[2] = (u8)(encoded_len & 0xff), cursor += 3;
-            func_L39_004BBC30(cert, &cursor);
+            ssl_dispatch_cert_encode(cert, &cursor);
             length += encoded_len + 3;
-            if (func_L39_004BBE70(func_L39_004BBD98(cert), func_L39_004BBD50(cert)) == 0) {
+            if (ssl_dispatch_name_compare(ssl_dispatch_subject(cert), ssl_dispatch_issuer(cert)) == 0) {
                 break;
             }
             if (ssl->ctx->cert_store == 0 || ssl->chain != 0) {
                 break;
             }
-            i = func_L39_004BC150(store_ctx, 1, func_L39_004BBD50(cert), &issuer);
+            i = ssl_dispatch_find_subject(store_ctx, 1, ssl_dispatch_issuer(cert), &issuer);
             if (i <= 0) {
                 break;
             }
             cert = issuer.x509;
-            func_L39_004BBBA0(cert);
+            ssl_dispatch_cert_free(cert);
         }
         if (ssl->ctx->cert_store != 0) {
-            func_L39_004BC270(store_ctx);
-            func_L39_004BC228(store_ctx);
+            ssl_dispatch_store_ctx_cleanup(store_ctx);
+            ssl_dispatch_store_ctx_free(store_ctx);
         }
     }
 
     if (ssl->chain != 0) {
         for (i = 0; i < ssl->chain->num; i++) {
             cert = ssl->chain->data[i];
-            encoded_len = func_L39_004BBC30(cert, 0);
-            if (!func_L39_004DB1C0(buf, (s32)(encoded_len + length + 3))) {
-                func_L39_004BC6C8(20, 148, 0x807, 0, 0);
+            encoded_len = ssl_dispatch_cert_encode(cert, 0);
+            if (!buf_mem_grow(buf, (s32)(encoded_len + length + 3))) {
+                ERR_put_error(20, 148, 0x807, 0, 0);
                 return 0;
             }
             cursor = &buf->data[length];
             cursor[0] = (u8)((encoded_len >> 16) & 0xff), cursor[1] = (u8)((encoded_len >> 8) & 0xff), cursor[2] = (u8)(encoded_len & 0xff), cursor += 3;
-            func_L39_004BBC30(cert, &cursor);
+            ssl_dispatch_cert_encode(cert, &cursor);
             length += encoded_len + 3;
         }
     }
@@ -116,14 +117,14 @@ unsigned long func_L39_004EB100(SSL_004EB100 *ssl, void *cert) {
     if (ssl->ctx->extra_certs != 0) {
         for (i = 0; i < ssl->ctx->extra_certs->num; i++) {
             cert = ssl->ctx->extra_certs->data[i];
-            encoded_len = func_L39_004BBC30(cert, 0);
-            if (!func_L39_004DB1C0(buf, (s32)(encoded_len + length + 3))) {
-                func_L39_004BC6C8(20, 148, 0x807, 0, 0);
+            encoded_len = ssl_dispatch_cert_encode(cert, 0);
+            if (!buf_mem_grow(buf, (s32)(encoded_len + length + 3))) {
+                ERR_put_error(20, 148, 0x807, 0, 0);
                 return 0;
             }
             cursor = &buf->data[length];
             cursor[0] = (u8)((encoded_len >> 16) & 0xff), cursor[1] = (u8)((encoded_len >> 8) & 0xff), cursor[2] = (u8)(encoded_len & 0xff), cursor += 3;
-            func_L39_004BBC30(cert, &cursor);
+            ssl_dispatch_cert_encode(cert, &cursor);
             length += encoded_len + 3;
         }
     }
@@ -148,25 +149,25 @@ typedef struct {
     s32 message_type;
     u8 _p15C[0x168 - 0x15C];
     s32 reuse_message;
-} Ssl3GetMessageView_004EB540;
+} Ssl3State;
 
 typedef struct {
     u8 _p0[0x30];
     s32 state;
     u8 _p34[0x3C - 0x34];
-    BUF_004EB100 *init_buf;
+    BufMem *init_buf;
     s32 init_num;
     u8 _p44[0x54 - 0x44];
-    Ssl3GetMessageView_004EB540 *s3;
+    Ssl3State *s3;
 } SSL_004EB540;
 
-extern s32 func_L39_004C9678(void *, s32, void *, s32);
-extern s32 func_L39_004C9F50(void *, s32, s32);
-extern s32 func_L39_004EC740(s32 *, s32);
+extern s32 ssl3_read_bytes(void *, s32, void *, s32);
+extern s32 ssl3_send_alert(void *, s32, s32);
+extern s32 ssl3_read_retry(s32 *, s32);
 
 /* ssl3_get_message: Read or reuse a handshake message on ssl. Check expected_type and limit
  * across the header and body states. Set complete and return the size or an I/O or error result. */
-long func_L39_004EB540(SSL_004EB540 *ssl, s32 header_state, s32 body_state, s32 expected_type, long limit, s32 *complete) {
+long ssl3_get_message(SSL_004EB540 *ssl, s32 header_state, s32 body_state, s32 expected_type, long limit, s32 *complete) {
     u8 *cursor;
     unsigned long length;
     long size, remaining;
@@ -177,7 +178,7 @@ long func_L39_004EB540(SSL_004EB540 *ssl, s32 header_state, s32 body_state, s32 
         ssl->s3->reuse_message = 0;
         if (expected_type >= 0 && ssl->s3->message_type != expected_type) {
             alert = 10;
-            func_L39_004BC6C8(20, 142, 244, 0, 0);
+            ERR_put_error(20, 142, 244, 0, 0);
             goto f_err;
         }
         *complete = 1;
@@ -188,11 +189,11 @@ long func_L39_004EB540(SSL_004EB540 *ssl, s32 header_state, s32 body_state, s32 
 
     if (ssl->state == header_state) {
     again1:
-        received = func_L39_004C9678(ssl, 22, &cursor[ssl->init_num], 4 - ssl->init_num);
+        received = ssl3_read_bytes(ssl, 22, &cursor[ssl->init_num], 4 - ssl->init_num);
         if (received < 4 - ssl->init_num) {
             if (received <= 0) {
                 *complete = 0;
-                return func_L39_004EC740((s32 *)ssl, received);
+                return ssl3_read_retry((s32 *)ssl, received);
             }
             ssl->init_num += received;
             goto again1;
@@ -200,7 +201,7 @@ long func_L39_004EB540(SSL_004EB540 *ssl, s32 header_state, s32 body_state, s32 
 
         if (expected_type >= 0 && *cursor != expected_type) {
             alert = 10;
-            func_L39_004BC6C8(20, 142, 244, 0, 0);
+            ERR_put_error(20, 142, 244, 0, 0);
             goto f_err;
         }
         ssl->s3->message_type = *(cursor++);
@@ -208,11 +209,11 @@ long func_L39_004EB540(SSL_004EB540 *ssl, s32 header_state, s32 body_state, s32 
         length = ((unsigned long)cursor[0] << 16) | ((unsigned long)cursor[1] << 8) | (unsigned long)cursor[2];
         if (length > (unsigned long)limit) {
             alert = 47;
-            func_L39_004BC6C8(20, 142, 152, 0, 0);
+            ERR_put_error(20, 142, 152, 0, 0);
             goto f_err;
         }
-        if (length && !func_L39_004DB1C0(ssl->init_buf, (s32)length)) {
-            func_L39_004BC6C8(20, 142, 0x807, 0, 0);
+        if (length && !buf_mem_grow(ssl->init_buf, (s32)length)) {
+            ERR_put_error(20, 142, 0x807, 0, 0);
             goto err;
         }
         ssl->s3->message_size = length;
@@ -225,7 +226,7 @@ long func_L39_004EB540(SSL_004EB540 *ssl, s32 header_state, s32 body_state, s32 
     remaining = size;
     if (remaining > 0) {
     again2:
-        received = func_L39_004C9678(ssl, 22, &cursor[ssl->init_num], (s32)remaining);
+        received = ssl3_read_bytes(ssl, 22, &cursor[ssl->init_num], (s32)remaining);
         if (received != (s32)remaining) {
             remaining -= received;
             if (received > 0) {
@@ -233,13 +234,13 @@ long func_L39_004EB540(SSL_004EB540 *ssl, s32 header_state, s32 body_state, s32 
                 goto again2;
             }
             *complete = 0;
-            return func_L39_004EC740((s32 *)ssl, received);
+            return ssl3_read_retry((s32 *)ssl, received);
         }
     }
     *complete = 1;
     return size;
 f_err:
-    func_L39_004C9F50(ssl, 2, alert);
+    ssl3_send_alert(ssl, 2, alert);
 err:
     *complete = 0;
     return -1;

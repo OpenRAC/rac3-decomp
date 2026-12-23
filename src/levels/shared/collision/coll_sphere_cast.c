@@ -1,31 +1,34 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/collision/coll_sphere_cast.h"
 
 /* localdecomp:start func_L01_00446E38 */
 #include "vu0.h"
 
-extern void func_0038CDF8(void *, void *, void *, f32);
-extern f32 func_0038CF00(void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_003A92F0(s32);
-extern s32 func_L01_003FB640_00446E38(void *, f32, s32, void *);
+extern void vec3_lerp(void *, void *, void *, f32);
+extern f32 vec_distance(void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_scale(void *, void *, f32);
+extern void packet_wait_flags(s32);
+extern s32 coll_sphere_push(void *, f32, s32, void *);
 extern s32 func_L01_003FDCA0_00446E38(void *, s32, f32);
-extern s32 func_L01_003FE1D8_00446E38(void *, s32, f32);
+extern s32 coll_sphere_camera_groups(void *, s32, f32);
 extern s32 func_L01_003FE378_00446E38(void *, void *, f32, s32);
 extern s32 func_L01_003FE540_00446E38(void *, void *, f32, f32, s32);
 
-extern s32 D_L01_001DFC08_00446E38;
-extern s32 D_L01_001E1060_00446E38[];
-extern s32 D_L01_001E1068_00446E38;
-extern s32 D_L01_001E1070_00446E38;
-extern s32 D_L01_001E1074_00446E38;
-typedef struct { s32 w0; u8 p4[0x14]; s32 w18; u8 p1C[4]; vu0_v4 v20; vu0_v4 v30; vu0_v4 v40; } T_446E38_00446E38;
-extern T_446E38_00446E38 D_L01_001EAA00_00446E38;
+extern s32 coll_temp_buffer;
+extern s32 dma_packet_buffers_veldin[];
+extern s32 dma_packet_cursor;
+extern s32 dma_packet_buffer_size_veldin;
+extern s32 dma_packet_buffer_index_veldin;
+typedef struct { s32 w0; u8 p4[0x14]; s32 w18; u8 p1C[4]; vu0_v4 v20; vu0_v4 v30; vu0_v4 v40; } CollSphereCastResult;
+extern CollSphereCastResult coll_result;
 
 /* Sweeps a sphere from one point to another and returns the fraction of the way to the first
    contact, 1 if there is none. On contact the collision globals receive the sphere's center
    there, the contact point and the unit normal. */
-f32 func_L01_00446E38(void *from, void *to, f32 radius, s32 flags, void *skip_moby) {
+f32 coll_sphere_cast(void *from, void *to, f32 radius, s32 flags, void *skip_moby) {
     vu0_v4 middle;
     f32 length;
     f32 fraction;
@@ -38,53 +41,53 @@ f32 func_L01_00446E38(void *from, void *to, f32 radius, s32 flags, void *skip_mo
     s32 piece;
 
     camera_groups = (flags >> 8) & 1;
-    func_0038CDF8(&middle, from, to, 0.5f);
+    vec3_lerp(&middle, from, to, 0.5f);
     fraction = 1.0f;
-    length = func_0038CF00(from, to);
+    length = vec_distance(from, to);
     reach = radius + length * 0.5f;
-    D_L01_001DFC08_00446E38 = D_L01_001E1060_00446E38[D_L01_001E1074_00446E38] + D_L01_001E1070_00446E38 - 0x8000;
-    if (D_L01_001DFC08_00446E38 < D_L01_001E1068_00446E38 + 0x1000) {
-        func_003A92F0(1);
-        D_L01_001DFC08_00446E38 = D_L01_001E1060_00446E38[1 - D_L01_001E1074_00446E38] + D_L01_001E1070_00446E38 - 0x8000;
+    coll_temp_buffer = dma_packet_buffers_veldin[dma_packet_buffer_index_veldin] + dma_packet_buffer_size_veldin - 0x8000;
+    if (coll_temp_buffer < dma_packet_cursor + 0x1000) {
+        packet_wait_flags(1);
+        coll_temp_buffer = dma_packet_buffers_veldin[1 - dma_packet_buffer_index_veldin] + dma_packet_buffer_size_veldin - 0x8000;
     }
     /* The gathering pass collects everything within reach of the segment's middle; the sweep is
        tested against that list below. */
     flags &= 0xA7;
     flags |= 0x50;
-    count = func_L01_003FB640_00446E38(&middle, reach, flags, skip_moby);
+    count = coll_sphere_push(&middle, reach, flags, skip_moby);
     if (flags & 0x80) {
-        k1 = func_L01_003FDCA0_00446E38(&middle, D_L01_001DFC08_00446E38, reach);
+        k1 = func_L01_003FDCA0_00446E38(&middle, coll_temp_buffer, reach);
         count += k1;
-        D_L01_001DFC08_00446E38 -= k1 << 6;
+        coll_temp_buffer -= k1 << 6;
     }
     if (camera_groups) {
-        k2 = func_L01_003FE1D8_00446E38(&middle, D_L01_001DFC08_00446E38, reach);
+        k2 = coll_sphere_camera_groups(&middle, coll_temp_buffer, reach);
         count += k2;
-        D_L01_001DFC08_00446E38 -= k2 << 6;
+        coll_temp_buffer -= k2 << 6;
     }
     if (count) {
-        qzero(&D_L01_001EAA00_00446E38.v40);
+        qzero(&coll_result.v40);
         if (func_L01_003FE378_00446E38(from, to, radius, count)) {
-            fraction = func_0038CF00(&D_L01_001EAA00_00446E38.v20, from) / length;
-            func_0038CF68(&D_L01_001EAA00_00446E38.v40, &D_L01_001EAA00_00446E38.v40, 1.0f);
+            fraction = vec_distance(&coll_result.v20, from) / length;
+            vec_set_length(&coll_result.v40, &coll_result.v40, 1.0f);
         }
-        piece = D_L01_001DFC08_00446E38;
+        piece = coll_temp_buffer;
         for (i = 0; i < count; i++) {
             if (func_L01_003FE540_00446E38(from, to, radius, fraction, piece)) {
-                fraction = func_0038CF00(&D_L01_001EAA00_00446E38.v20, from) / length;
-                func_0038CF68(&D_L01_001EAA00_00446E38.v40, &D_L01_001EAA00_00446E38.v40, 1.0f);
+                fraction = vec_distance(&coll_result.v20, from) / length;
+                vec_set_length(&coll_result.v40, &coll_result.v40, 1.0f);
             }
             piece += 0x40;
         }
     }
     if (fraction < 1.0f) {
-        vu0_v4 *q = &D_L01_001EAA00_00446E38.v30;
-        vu0_v4 *p20 = &D_L01_001EAA00_00446E38.v20;
+        vu0_v4 *q = &coll_result.v30;
+        vu0_v4 *p20 = &coll_result.v20;
         *q = *p20;
-        func_0038CE20(p20, &D_L01_001EAA00_00446E38.v40, -radius);
+        vec_scale(p20, &coll_result.v40, -radius);
         vec_add_ba(p20, p20, q);
-        if (D_L01_001EAA00_00446E38.w18 == D_L01_001EAA00_00446E38.w0) {
-            D_L01_001EAA00_00446E38.w18 = 0;
+        if (coll_result.w18 == coll_result.w0) {
+            coll_result.w18 = 0;
         }
     }
     return fraction;

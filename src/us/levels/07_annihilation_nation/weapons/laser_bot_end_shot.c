@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
 
 typedef struct {
     u8 reserved[0x4D4];
@@ -12,21 +13,21 @@ typedef struct {
     Child_L07_003C7270 *child;
 } Actor_L07_003C7270;
 
-extern void func_L07_003B9748(Actor_L07_003C7270 *);
-extern void func_L07_003C6D58(Actor_L07_003C7270 *, s32);
-extern void func_L07_003C71A0(Actor_L07_003C7270 *);
+extern void arena_enemy_queue_leave(Actor_L07_003C7270 *);
+extern void laser_bot_set_state(Actor_L07_003C7270 *, s32);
+extern void laser_bot_approach(Actor_L07_003C7270 *);
 
 /* localdecomp:start func_L07_003C7270 */
-/* Calls func_L07_003B9748, sets the child data's state to 45, then calls func_L07_003C6D58(actor,
- * 22) if the child is active, else func_L07_003C71A0. */
-void func_L07_003C7270(Actor_L07_003C7270 *actor) {
+/* Calls `arena_enemy_queue_leave`, sets the child data's state to 45, then calls `laser_bot_set_state`(actor,
+ * 22) if the child is active, else `laser_bot_approach`. */
+void laser_bot_end_shot(Actor_L07_003C7270 *actor) {
     Child_L07_003C7270 *child = actor->child;
-    func_L07_003B9748(actor);
+    arena_enemy_queue_leave(actor);
     child->state = 45;
     if (child->active != 0) {
-        func_L07_003C6D58(actor, 22);
+        laser_bot_set_state(actor, 22);
     } else {
-        func_L07_003C71A0(actor);
+        laser_bot_approach(actor);
     }
 }
 /* localdecomp:end func_L07_003C7270 */

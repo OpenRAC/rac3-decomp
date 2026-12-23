@@ -1,56 +1,58 @@
 #include "common.h"
+#include "names/us/levels/level_27.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L27_00472100 (src/levels/27_aquatos_base/L27_00472100.c) */
 /* localdecomp:start func_L27_0046EB18 */
-typedef struct S_472100 {
+typedef struct PopupUnlockEntry {
     int a0;
     int a4;
     int a8;
     unsigned c;
     int kind;
     unsigned char flag;
-} S_472100;
-extern S_472100 D_L27_002EE6E8[];
+} PopupUnlockEntry;
+extern PopupUnlockEntry popup_unlock_list_aquatos_base_us[];
 __asm__(".extern D_L27_002EE6E8, 16");
-extern unsigned D_00142BA0[];
+extern unsigned popup_seen_bits_us[];
 __asm__(".extern D_00142BA0, 16");
 extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
-int func_L01_00417EA0();
+int challenge_mode_active();
 
 /* Fills the flag byte of each entry of a table, from bit flags in a global bit array, with
  * challenge_mode_active making flags true; entry kinds decide whether one bit, all of a list, or a
  * fixed flag is used. */
-void func_L27_0046EB18(void) {
+void popup_unlock_list_refresh_us(void) {
     int i;
     int j;
-    for (i = 0; D_L27_002EE6E8[i].a0; i++) {
-        switch (D_L27_002EE6E8[i].kind) {
+    for (i = 0; popup_unlock_list_aquatos_base_us[i].a0; i++) {
+        switch (popup_unlock_list_aquatos_base_us[i].kind) {
         case 0:
-            D_L27_002EE6E8[i].flag = func_L01_00417EA0() ||
-                (D_00142BA0[D_L27_002EE6E8[i].c >> 2] & (1 << (D_L27_002EE6E8[i].c & 0x1F)));
+            popup_unlock_list_aquatos_base_us[i].flag = challenge_mode_active() ||
+                (popup_seen_bits_us[popup_unlock_list_aquatos_base_us[i].c >> 2] & (1 << (popup_unlock_list_aquatos_base_us[i].c & 0x1F)));
             break;
         case 1:
-            D_L27_002EE6E8[i].flag = 1;
-            for (j = 0; ((unsigned *)D_L27_002EE6E8[i].c)[j]; j++) {
-                D_L27_002EE6E8[i].flag = func_L01_00417EA0() ||
-                    (D_L27_002EE6E8[i].flag &&
-                     (D_00142BA0[((unsigned *)D_L27_002EE6E8[i].c)[j] >> 2] & (1 << (((unsigned *)D_L27_002EE6E8[i].c)[j] & 0x1F))));
+            popup_unlock_list_aquatos_base_us[i].flag = 1;
+            for (j = 0; ((unsigned *)popup_unlock_list_aquatos_base_us[i].c)[j]; j++) {
+                popup_unlock_list_aquatos_base_us[i].flag = challenge_mode_active() ||
+                    (popup_unlock_list_aquatos_base_us[i].flag &&
+                     (popup_seen_bits_us[((unsigned *)popup_unlock_list_aquatos_base_us[i].c)[j] >> 2] & (1 << (((unsigned *)popup_unlock_list_aquatos_base_us[i].c)[j] & 0x1F))));
             }
             break;
         case 2:
-            D_L27_002EE6E8[i].flag = (D_00142BA0[D_L27_002EE6E8[i].c >> 2] & (1 << (D_L27_002EE6E8[i].c & 0x1F))) != 0;
+            popup_unlock_list_aquatos_base_us[i].flag = (popup_seen_bits_us[popup_unlock_list_aquatos_base_us[i].c >> 2] & (1 << (popup_unlock_list_aquatos_base_us[i].c & 0x1F))) != 0;
             break;
         case 3:
-            D_L27_002EE6E8[i].flag = D_00142693[0] != 0;
-            D_L27_002EE6E8[i].flag = func_L01_00417EA0();
+            popup_unlock_list_aquatos_base_us[i].flag = D_00142693[0] != 0;
+            popup_unlock_list_aquatos_base_us[i].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (D_L27_002EE6E8[i].a0 == 0x1C3) D_L27_002EE6E8[i].flag = 1;
+            if (popup_unlock_list_aquatos_base_us[i].a0 == 0x1C3) popup_unlock_list_aquatos_base_us[i].flag = 1;
             else {
-                D_L27_002EE6E8[i].flag = D_00142693[0] != 0;
-                D_L27_002EE6E8[i].flag = func_L01_00417EA0();
+                popup_unlock_list_aquatos_base_us[i].flag = D_00142693[0] != 0;
+                popup_unlock_list_aquatos_base_us[i].flag = challenge_mode_active();
             }
             break;
         }

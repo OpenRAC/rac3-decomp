@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* NTSC-U boot counterpart of func_003A31C8. */
 typedef struct {
@@ -40,15 +41,15 @@ typedef struct {
     u8 x54F;
     u8 pad550[0x18];
     s32 delay;
-} Pad_3A3088;
-extern s32 D_U_001D5B94;
-extern f32 func_U_0038D200(f32 *);
-extern f32 func_U_0038D488(f32, f32);
-extern f32 func_U_0038DEC8(f32, f32);
+} PadInput;
+extern s32 game_mode_us;
+extern f32 vec_length_xy(f32 *);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_between(f32, f32);
 /* localdecomp:start func_U_003A3088 */
 /* from rac3-uya-decomp's func_003A3088 */
 extern u8 D_001D5470[8];
-void func_U_003A3088(Pad_3A3088 *o, u8 *raw, s32 len) {
+void pad_update_boot_us(PadInput *o, u8 *raw, s32 len) {
     f32 v2[2];
     s32 i, n, j, v, b;
     f32 m, a;
@@ -95,7 +96,7 @@ void func_U_003A3088(Pad_3A3088 *o, u8 *raw, s32 len) {
         }
         o->btn2[o->idx] = o->btn[o->idx];
     }
-    if (D_U_001D5B94 == 7) {
+    if (game_mode_us == 7) {
         if (o->an[o->idx][2] < 0.0f) {
             o->btn[o->idx] |= 0x8000;
         }
@@ -185,8 +186,8 @@ void func_U_003A3088(Pad_3A3088 *o, u8 *raw, s32 len) {
     }
     v2[0] = o->cur[2];
     v2[1] = o->cur[3];
-    m = func_U_0038D200(v2);
-    a = func_U_0038D488(v2[0], v2[1]);
+    m = vec_length_xy(v2);
+    a = fast_atan2(v2[0], v2[1]);
     o->mag[o->head] = m;
     o->ang[o->head] = a;
     if (m > 0.9f) {
@@ -202,14 +203,14 @@ void func_U_003A3088(Pad_3A3088 *o, u8 *raw, s32 len) {
         }
         if (!(o->x1A4 & 0x10000)) {
             for (n = 1; n < 5; n++) {
-                if (func_U_0038DEC8(o->ang[(o->head - n + 30) % 30], a) > 0.959931076f) {
+                if (angle_between(o->ang[(o->head - n + 30) % 30], a) > 0.959931076f) {
                     o->x1A4 |= 0x10000;
                     break;
                 }
             }
         }
     }
-    if (D_U_001D5B94 != -1) {
+    if (game_mode_us != -1) {
         o->hist[o->head] = o->x1A4;
         o->head = (o->head + 1) % 30;
         if (++o->cnt > 30) {

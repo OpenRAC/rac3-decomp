@@ -822,7 +822,7 @@ typedef struct {
     u8 head[0xCC];
     u8 voice[0x54];
     u8 tail[0x10];
-} LobbyInfo_0017F620;
+} DmeDefaultConnectInfo;
 
 typedef struct {
     s32 connectionType;
@@ -843,18 +843,18 @@ typedef struct {
     s32 onEvent;
     s32 onConnect;
     s32 onDisconnect;
-} LobbyEntry_0017F620;
+} MediusConnectSettings;
 
 extern void *func_0011D534(void *, s32, u32);
 extern void *func_0011D380(void *, const void *, u32);
-extern void dme_default_connect_info(LobbyInfo_0017F620 *);
+extern void dme_default_connect_info(DmeDefaultConnectInfo *);
 extern s32 func_00120884();
 extern char *func_00120D28(char *, const char *, u32);
 
 /* medius_init_connect_config: Initialize entry with the server address, port and slotId, optional
  * session text and default voice settings. Allow 256 clients. */
-void medius_init_connect_config(LobbyEntry_0017F620 *entry, const char *sessionText, const char *address, s32 port, s32 slotId) {
-    LobbyInfo_0017F620 info; /* filled by func_0014DD58; only its voice settings are kept */
+void medius_init_connect_config(MediusConnectSettings *entry, const char *sessionText, const char *address, s32 port, s32 slotId) {
+    DmeDefaultConnectInfo info; /* filled by func_0014DD58; only its voice settings are kept */
 
     func_0011D534(entry, 0, sizeof(*entry));
     dme_default_connect_info(&info);
@@ -1076,7 +1076,7 @@ typedef struct {
     s32 filterWord1;
     s32 filterWord2;
     s32 filterWord3;
-} LobbyValues_0017FBC8;
+} MediusChannelFilterWords;
 
 /* The lobby update 0017FCB0 builds: the request header, terminated at 0x14,
  * then the values kept in D_00240000. */
@@ -1084,26 +1084,26 @@ typedef struct {
     u8 header[0x14];
     u8 messageIdEnd;
     u8 pad15[3];
-    LobbyValues_0017FBC8 values;
+    MediusChannelFilterWords values;
     void *filterOptions; /* a pointer here: its load need not wait for the s32 stores */
     s32 active;
-} LobbyUpdate_0017FBC8;
+} MediusChannelFilterRequest;
 
 typedef struct {
-    LobbyValues_0017FBC8 values;
+    MediusChannelFilterWords values;
     s32 active;
     s32 filterOptions;
     s32 pending;
-} LobbyUpdateState_0017FBC8;
+} MediusChannelFilterState;
 
-extern LobbyUpdateState_0017FBC8 medius_channel_filter;
+extern MediusChannelFilterState medius_channel_filter;
 extern s16 medius_restore_channel_filter;
 extern void *func_0011D534(void *, s32, u32);
 
 /* medius_send_channel_filter: Cache the filter in request, save callback and context at slot 72
  * and send 4/0x12. Return 0 or a negative initialization, connection or send error. */
 s32 medius_send_channel_filter(void *request, s32 callback, s32 context) {
-    LobbyUpdate_0017FBC8 *update = request;
+    MediusChannelFilterRequest *update = request;
 
     update->messageIdEnd = 0;
     if (medius_initialized_0017E480 != 1) {

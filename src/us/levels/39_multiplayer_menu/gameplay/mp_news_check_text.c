@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006DD608 (src/levels/39_multiplayer_menu/L39_006DC228.c) */
 s32 func_001206F4(void *, s32);
@@ -7,20 +9,20 @@ long func_00130760(s32, long);
 void func_001962D8(s32);
 s32 func_001962E8();
 void func_00195500(void);
-s32 func_L39_006D5F80(u8 *);
-extern u8 D_001A5E50[];
+s32 net_request_check_timeout_us(u8 *);
+extern u8 mp_network_state_us[];
 void func_001962D8(s32);
-extern void *D_L39_0024D860;
+extern void *mp_lobby_context_us;
 void func_001962D8(s32);
 s32 func_0012DCB0(void);
 long func_00130760(s32, long);
 s32 func_001962E8();
 void func_00195500(void);
-s32 func_L39_006D5F80(u8 *);
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
+s32 net_request_check_timeout_us(u8 *);
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
 s32 func_001962E8();
 void func_001962D8(s32);
 
@@ -30,7 +32,7 @@ typedef struct {
     char _p02[0x28 - 0x02];
     s32 f28;
     u8 f2C[0x70 - 0x2C];
-} Loc_006DD608;
+} CheckTextRequest;
 typedef struct {
     char _p0[0x1];
     u8 f1;
@@ -43,21 +45,21 @@ typedef struct {
     u8 f1C;
     char _p1D[0x50 - 0x1D];
     s32 f50;
-} G_006DD608;
+} CheckTextLobby;
 typedef struct {
     u8 f0;
     char _p1[0x5C - 0x1];
     s32 f5C;
-} S_006DD608;
+} CheckTextState;
 typedef struct {
     char _p0[0x2DC];
     s32 f2DC;
-} P_006DD608;
+} CheckTextNetwork;
 
 __asm__(".extern D_L39_0024D860, 16");
-extern void *D_L39_0024D860;
-extern u16 D_L39_0024A120[];
-extern u8 D_001A5E50[];
+extern void *mp_lobby_context_us;
+extern u16 mp_news_message_id_us[];
+extern u8 mp_network_state_us[];
 s32 func_001206F4(void *, s32);
 s32 func_00120884(void *);
 s32 func_0012DCB0(void);
@@ -67,30 +69,30 @@ void func_001962D8(s32);
 s32 func_001962E8();
 void func_00195500(void);
 void func_00198050(void);
-void func_L39_005945F0(void *, void *, s32);
-s32 func_L39_006D5F80(u8 *);
+void text_to_utf8_n(void *, void *, s32);
+s32 net_request_check_timeout_us(u8 *);
 
 /* Starts a request with a copied string and value, then loops polling it (func_00195500,
- * func_L39_006D5F80) until it completes; sets error codes 0x52 or 3 in the global block on failure
+ * `net_request_check_timeout_us`) until it completes; sets error codes 0x52 or 3 in the global block on failure
  * and returns 0, else returns 1. */
-s32 func_L39_006DAAA8(s32 arg0, void *arg1, s32 arg2) {
-    Loc_006DD608 loc;
-    S_006DD608 *s = (S_006DD608 *)arg0;
-    G_006DD608 *g;
+s32 mp_news_check_text_us(s32 arg0, void *arg1, s32 arg2) {
+    CheckTextRequest loc;
+    CheckTextState *s = (CheckTextState *)arg0;
+    CheckTextLobby *g;
     u8 *dst;
 
-    loc.f00 = D_L39_0024A120[0];
-    g = (G_006DD608 *)D_L39_0024D860;
+    loc.f00 = mp_news_message_id_us[0];
+    g = (CheckTextLobby *)mp_lobby_context_us;
     func_001206F4((u8 *)&loc + 0x15, g->f50);
     dst = loc.f2C;
     loc.f28 = arg2;
-    func_L39_005945F0(dst, arg1, func_00120884(arg1));
+    text_to_utf8_n(dst, arg1, func_00120884(arg1));
     s->f0 = 1;
     g->f1 = 1;
     g->f8 = func_00130760(func_0012DCB0(), 0x24000);
     func_001962D8(func_0017E810(&loc, func_00198050, 0));
     while (s->f0 != 0) {
-        if (func_001962E8() != 0 || ((P_006DD608 *)D_001A5E50)->f2DC != 0) {
+        if (func_001962E8() != 0 || ((CheckTextNetwork *)mp_network_state_us)->f2DC != 0) {
             g->f10 = 0x52;
             if (g->f14 == 0) {
                 g->f14 = 0x52;
@@ -100,7 +102,7 @@ s32 func_L39_006DAAA8(s32 arg0, void *arg1, s32 arg2) {
         g->f1C = 1;
         func_00195500();
         g->f1C = 0;
-        if (func_L39_006D5F80((u8 *)g) == 0) {
+        if (net_request_check_timeout_us((u8 *)g) == 0) {
             return 0;
         }
     }

@@ -1,21 +1,22 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_004D6488 (src/levels/39_multiplayer_menu/L39_004D6488.c) */
 /* localdecomp:start func_L39_004D6288 */
 #include "dnas.h"
 
-typedef struct S_004D6488 {
+typedef struct DnasSessionPathView {
     /* 0x00000 */ u8 pad0[0x10688];
     /* 0x10688 */ u64 f10688;
     /* 0x10690 */ u8 pad10690[0xA8];
     /* 0x10738 */ s32 f10738;
-} S_004D6488;
+} DnasSessionPathView;
 
-extern S_004D6488 D_L39_004540B0;
-extern char D_L39_00476210[];
-extern void func_L39_004BD150(s32, s32, s32, u32);
-extern s32 func_L39_004D5750(s32);
-extern s32 func_L39_004D0A78(void);
+extern DnasSessionPathView dnas_session_us;
+extern char dnas_error_number_format_us[];
+extern void dnas_block_driver(s32, s32, s32, u32);
+extern s32 dnas_mode_is(s32);
+extern s32 dnas_random(void);
 extern char *func_001206F4(char *, char *);
 extern s32 func_00120884(char *);
 extern s32 func_00128BA8(char *, s32, char *, s32);
@@ -25,16 +26,16 @@ static __inline__ void wipe_004D6488(void *buf, u32 n) {
     u32 i;
 
     for (i = 0; i < n; i++) {
-        q[i] = (u32)((f32)func_L39_004D0A78() / 2147483520.0f * 256.0f);
+        q[i] = (u32)((f32)dnas_random() / 2147483520.0f * 256.0f);
     }
 }
 
-s32 func_L39_004D6288(s32 mode, char *buf) {
+s32 dnas_format_path_us(s32 mode, char *buf) {
     char *msg;
     s32 err = 0;
 
     DNAS_BEGIN(func_L39_004D6288, 0, func_L39_004BD150);
-    switch (D_L39_004540B0.f10738) {
+    switch (dnas_session_us.f10738) {
     case -101:
         msg = DNAS_STRING("debug_fermat/ng/busy");
         break;
@@ -67,10 +68,10 @@ s32 func_L39_004D6288(s32 mode, char *buf) {
     case -202:
     case -203:
     case -204:
-        if ((D_L39_004540B0.f10688 & 0x3F00) != 0x2200) {
+        if ((dnas_session_us.f10688 & 0x3F00) != 0x2200) {
             goto connect;
         }
-        switch (D_L39_004540B0.f10738) {
+        switch (dnas_session_us.f10738) {
         case -201:
             msg = DNAS_STRING("debug_fermat/down_result/not_exist");
             goto print;
@@ -87,10 +88,10 @@ s32 func_L39_004D6288(s32 mode, char *buf) {
     case -701:
     case -702:
     case -703:
-        if ((D_L39_004540B0.f10688 & 0x3800) != 0x800) {
+        if ((dnas_session_us.f10688 & 0x3800) != 0x800) {
             goto connect;
         }
-        switch (D_L39_004540B0.f10738) {
+        switch (dnas_session_us.f10738) {
         case -701:
             msg = DNAS_STRING("debug_fermat/id_result/not_registered");
             goto print;
@@ -102,16 +103,16 @@ s32 func_L39_004D6288(s32 mode, char *buf) {
             goto print;
         }
     default:
-        if (D_L39_004540B0.f10738 < -805 && D_L39_004540B0.f10738 != -896) {
+        if (dnas_session_us.f10738 < -805 && dnas_session_us.f10738 != -896) {
             msg = DNAS_STRING("debug_fermat/ng/unknown_ng/");
             err = 1;
             break;
         }
-        D_L39_004540B0.f10738 = 0;
+        dnas_session_us.f10738 = 0;
     case 0:
     connect:
         if (mode == 0) {
-            if (func_L39_004D5750(4) == 0) {
+            if (dnas_mode_is(4) == 0) {
                 msg = DNAS_STRING("us-gw/v2.5_i-connect");
             } else {
                 msg = DNAS_STRING("us-gw/v2.5_d-connect");
@@ -125,8 +126,8 @@ print:
     func_001206F4(buf, msg);
     if (err > 0) {
         s32 len = func_00120884(buf);
-        s32 n = -800 - D_L39_004540B0.f10738;
-        func_00128BA8(buf + len, 3, D_L39_00476210, n);
+        s32 n = -800 - dnas_session_us.f10738;
+        func_00128BA8(buf + len, 3, dnas_error_number_format_us, n);
     }
     DNAS_END(func_L39_004D6288, 0, func_L39_004BD150);
     wipe_004D6488(&msg, 4);

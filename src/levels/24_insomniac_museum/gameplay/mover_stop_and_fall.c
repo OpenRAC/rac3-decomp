@@ -1,20 +1,23 @@
 #include "common.h"
+#include "names/levels/data_24.h"
+#include "names/levels/level_24.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L24_003A5360 */
 #include "vu0.h"
 
-extern s32 func_L24_0042C1C8(void *, s32, s32, f32, f32);
-extern f32 D_L24_001E8F60[];
+extern s32 ground_probe(void *, s32, s32, f32, f32);
+extern f32 collision_hit_point[];
 
 /* Stops a mover's horizontal motion and lets it drop: snaps the moby to the ground if the probe
    finds it, otherwise applies gravity to the vertical speed. */
-void func_L24_003A5360(u8 *mover, u8 *moby) {
+void mover_stop_and_fall(u8 *mover, u8 *moby) {
     f32 old_vz = *(f32 *)(mover + 8);
     *(f32 *)(mover + 8) = 0;
     *(f32 *)(mover + 0x20) = 0;
     qzero(mover);
-    if (func_L24_0042C1C8(moby + 0x10, 0, 0, *(f32 *)(mover + 0x40), *(f32 *)(mover + 0x44)) != 0) {
-        *(f32 *)(moby + 0x18) = D_L24_001E8F60[2];
+    if (ground_probe(moby + 0x10, 0, 0, *(f32 *)(mover + 0x40), *(f32 *)(mover + 0x44)) != 0) {
+        *(f32 *)(moby + 0x18) = collision_hit_point[2];
     } else {
         *(f32 *)(mover + 8) = old_vz - *(f32 *)(mover + 0x1C);
         *(f32 *)(moby + 0x18) += *(f32 *)(mover + 8);
@@ -25,7 +28,7 @@ void func_L24_003A5360(u8 *mover, u8 *moby) {
 /* localdecomp:start func_L24_003A53E8 */
 /* Sets a mover's limits: top speed, acceleration and deceleration, then top turn rate, turn
    acceleration and turn deceleration. */
-void func_L24_003A53E8(u8 *mover, f32 top_speed, f32 accel, f32 decel, f32 turn_top, f32 turn_accel, f32 turn_decel) {
+void mover_set_limits(u8 *mover, f32 top_speed, f32 accel, f32 decel, f32 turn_top, f32 turn_accel, f32 turn_decel) {
     *(f32 *)(mover + 0x10) = top_speed;
     *(f32 *)(mover + 0x14) = accel;
     *(f32 *)(mover + 0x18) = decel;
@@ -36,13 +39,13 @@ void func_L24_003A53E8(u8 *mover, f32 top_speed, f32 accel, f32 decel, f32 turn_
 /* localdecomp:end func_L24_003A53E8 */
 
 /* localdecomp:start func_L24_003A5408 */
-extern void *D_001A71A0[];
-extern s32 func_L01_00446720(void);
+extern void *hero_moby[];
+extern s32 moby_damageable(void);
 
 /* Says whether a mover should be pushed away from a touched moby, by filter mode: never for the
-   ignored moby; always for no moby or mode 1; mode 0 asks func_L01_00446720 (probably whether it
-   can be damaged); mode 3 excludes the moby in D_001A71A0. */
-s32 func_L24_003A5408(void *touched, void *ignored, u8 mode) {
+   ignored moby; always for no moby or mode 1; mode 0 asks `moby_damageable` (probably whether it
+   can be damaged); mode 3 excludes the moby in `hero_moby`. */
+s32 mover_collides_with(void *touched, void *ignored, u8 mode) {
     if (ignored != 0 && touched == ignored) {
         return 0;
     }
@@ -50,10 +53,10 @@ s32 func_L24_003A5408(void *touched, void *ignored, u8 mode) {
         return 1;
     }
     if (mode == 0) {
-        return func_L01_00446720() != 0;
+        return moby_damageable() != 0;
     }
     if (mode == 3) {
-        return touched != D_001A71A0[0];
+        return touched != hero_moby[0];
     }
     return 0;
 }

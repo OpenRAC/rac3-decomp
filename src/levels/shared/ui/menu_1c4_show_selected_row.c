@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     u8 pad0[0x34];
@@ -6,7 +10,7 @@ typedef struct {
     u8 pad36[0xB2 - 0x36];
     s16 fB2;
     u8 padB4[0x100 - 0xB4];
-} Type_004A3A90;
+} GameModeHandlerLeaveMoby;
 
 typedef struct {
     u8 pad0[0x4954];
@@ -15,16 +19,16 @@ typedef struct {
     u8 f4B90[1];
     u8 pad2[0x6D28 - 0x4B91];
     u8 fX[1];
-} S_func_0049A930;
-typedef struct O_49A988 O_49A988;
-typedef struct { u8 p0[0xC]; void (*fn)(O_49A988 *); } VT_49A988;
-struct O_49A988 { s32 w0; VT_49A988 *vt; };
+} MenuDiscTableView;
+typedef struct ImageLoader ImageLoader;
+typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
+struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
 typedef struct {
     s32 f0;
     s32 f4;
     s32 f8;
     s32 pad[3];
-} Ent_0049AB20;
+} Menu1c4RowText;
 typedef struct {
     s32 f0;
     s32 f4;
@@ -33,11 +37,11 @@ typedef struct {
     s32 f10;
     u8 f14;
     u8 pad[3];
-} S_2EC7A8;
-typedef struct { u8 b[16]; } V16_48DCD8;
+} Menu1c4RowView;
+typedef struct { u8 b[16]; } PauseOptionsScreenTable;
 typedef struct {
     s32 v[12][3];
-} S_236B80;
+} OptionsButtonLabels;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -46,7 +50,7 @@ typedef struct {
     s32 x10;
     u8 x14;
     u8 pad[3];
-} E_49E5B8;
+} UnlockMenuRow;
 typedef struct {
     s32 offset;
     s32 data;
@@ -54,11 +58,11 @@ typedef struct {
     s16 kind;
     s16 arg1;
     s16 arg0;
-} Entry_4A0270;
+} GuiLayoutEntry;
 typedef struct {
     s32 count;
-    Entry_4A0270 entries[1];
-} Table_4A0270;
+    GuiLayoutEntry entries[1];
+} GuiLayoutTable;
 
 typedef struct {
     s32 f0;
@@ -66,25 +70,25 @@ typedef struct {
     s32 f8;
     u8 fC;
     u8 pad[11];
-} S_2EC760_0049E648;
+} Menu1c4RowPictureView;
 
 /* localdecomp:start func_L01_0049E380 */
 
-extern s32 D_L01_001D94C8;
-extern s32 D_L01_001D94CC;
-extern Ent_0049AB20 D_L01_002EC758[];
-extern s32 func_00381FF0(s32);
-extern s32 func_L01_00516FD8(s32, s32);
-extern void func_L01_00517190(s32, s32);
-extern void func_L01_00516D60(s32, s32);
+extern s32 menu_1c4_selected_row;
+extern s32 menu_1c4_current_picture_id;
+extern Menu1c4RowText menu_1c4_rows[];
+extern s32 text_get(s32);
+extern s32 gui_element_set_text(s32, s32);
+extern void gui_element_set_sprite(s32, s32);
+extern void gui_element_set_visible(s32, s32);
 
 /* Shows the description and picture of the selected row. */
-void func_L01_0049E380(void)
+void menu_1c4_show_selected_row(void)
 {
-    if (D_L01_001D94C8 >= 0) {
-        func_L01_00516FD8(0x500008, func_00381FF0(D_L01_002EC758[D_L01_001D94C8].f4));
-        func_L01_00517190(0x500003, D_L01_002EC758[D_L01_001D94C8].f8 + 1);
-        func_L01_00516D60(D_L01_001D94CC, 1);
+    if (menu_1c4_selected_row >= 0) {
+        gui_element_set_text(0x500008, text_get(menu_1c4_rows[menu_1c4_selected_row].f4));
+        gui_element_set_sprite(0x500003, menu_1c4_rows[menu_1c4_selected_row].f8 + 1);
+        gui_element_set_visible(menu_1c4_current_picture_id, 1);
     }
 }
 /* localdecomp:end func_L01_0049E380 */

@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006378B0 (src/levels/shared/L39_00637310.c) */
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_004998A0[];
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_00635068 */
 #include "vu0.h"
-typedef union { u8 b[8]; u32 w[2]; } Buf_006378B0;
+typedef union { u8 b[8]; u32 w[2]; } HeroHeightDecodeBuffer;
 typedef struct {
     u8 p0[0xA8];
     f32 fA8;
@@ -26,14 +28,14 @@ typedef struct {
     u8 b19E8;
     u8 p7[2];
     u8 b19EB;
-} S_006378B0;
-extern u8 D_L39_004998A0[];
+} HeroFloatHeightView;
+extern u8 hero_value_decode_table_us[];
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern void func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 
 /* the protected-byte decode the original inlined at each read (func_L39_00636F30 has it expanded) */
 static __inline__ u32 decode_006378B0(u8 *q) {
-    Buf_006378B0 buf;
+    HeroHeightDecodeBuffer buf;
     s32 n;
     s32 k;
     s32 m;
@@ -49,7 +51,7 @@ static __inline__ u32 decode_006378B0(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     buf.w[0] = a;
@@ -57,7 +59,7 @@ static __inline__ u32 decode_006378B0(u8 *q) {
     return buf.w[1];
 }
 
-void func_L39_00635068(S_006378B0 *self) {
+void hero_float_height_update_mp_us(HeroFloatHeightView *self) {
     f32 a;
     f32 b;
 
@@ -80,7 +82,7 @@ void func_L39_00635068(S_006378B0 *self) {
     }
     if ((decode_006378B0(&self->b19E4) ^ 0x7E) != 0) {
         if ((decode_006378B0(&self->b19E4) ^ 0x90) != 0) {
-            func_L01_00445168(&self->f13EC, &self->f13F0, self->f2C0, 0.027f, 0.3f, 0.0f);
+            game_spring(&self->f13EC, &self->f13F0, self->f2C0, 0.027f, 0.3f, 0.0f);
         }
     }
     self->fA8 = self->f13EC + -0.12f + self->f13E0;

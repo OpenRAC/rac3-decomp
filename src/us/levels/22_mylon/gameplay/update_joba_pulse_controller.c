@@ -1,24 +1,25 @@
 #include "common.h"
+#include "names/us/levels/level_22.h"
 
 /* NTSC-U counterpart of func_L22_0034CBD8 (src/levels/22_mylon/L22_0034CAD8.c) */
 #include "vu0.h"
 extern s32 D_L22_001DF8C0_0034C148;
-extern void func_L22_0034C148(char *);
+extern void joba_pulse_ring_draw_us(char *);
 
 /* localdecomp:start func_L22_0034C148 */
 typedef struct {
     vu0_v4 r[4];
-} M4_34CBD8;
+} JobaRingMatrixUs;
 
 typedef struct {
     vu0_v4 r[3];
-} M3_34CBD8;
+} JobaRingStepMatrixUs;
 
 typedef struct {
     vu0_v4 v[4];
     s32 c[4];
     u8 pad50[0x90 - 0x50];
-} R_34CBD8;
+} JobaRingQuadUs;
 
 __asm__(".extern D_L22_001DD240_0034C148, 4");
 __asm__(".extern D_L22_001DD270, 4");
@@ -26,12 +27,12 @@ __asm__(".extern D_L22_001DD250, 4");
 __asm__(".extern D_L22_001DD280_0034C148, 4");
 __asm__(".extern D_L22_001DD2C0, 4");
 extern s32 D_L22_001DD240_0034C148;
-extern s32 D_L22_001DD244;
-extern s32 D_L22_001DD270;
-extern s32 D_L22_001DD278;
-extern s32 D_L22_001DD250;
+extern s32 joba_pulse_ring_second_texture_us;
+extern s32 joba_pulse_ring_first_colour_us;
+extern s32 joba_pulse_ring_second_colour_us;
+extern s32 joba_pulse_ring_uvs_us;
 extern s32 D_L22_001DD280_0034C148;
-extern s32 D_L22_001DD2C0;
+extern s32 joba_pulse_ring_second_corners_us;
 extern void func_00388BF0(void *, void *);
 extern void func_003888F0(void *, void *, void *);
 extern s32 func_003894E8(void *, f32);
@@ -45,14 +46,14 @@ extern void func_003CD830(void *, void *, s32);
 /* Draws a spinning ring of 0x30 steps of fx_quad_draw quads around the moby, rotating two quad
  * records each step; the ring turns with a global frame counter and is drawn only when the sphere
  * is in view. */
-void func_L22_0034C148(char *p) {
-    M4_34CBD8 m0;
-    M4_34CBD8 m1;
-    M4_34CBD8 m2;
-    R_34CBD8 recs[2];
+void joba_pulse_ring_draw_us(char *p) {
+    JobaRingMatrixUs m0;
+    JobaRingMatrixUs m1;
+    JobaRingMatrixUs m2;
+    JobaRingQuadUs recs[2];
     vu0_v4 ang;
     vu0_v4 pt;
-    M3_34CBD8 m3;
+    JobaRingStepMatrixUs m3;
     s32 *pv;
     s32 i;
     s32 j;
@@ -76,8 +77,8 @@ void func_L22_0034C148(char *p) {
     if (func_003894E8(&pt, 512.0f) != -1) {
         func_00388F08(&m0, &m0, &m1);
     }
-    func_003D3EE0(&recs[0], D_L22_001DD240_0034C148, D_L22_001DD270, &D_L22_001DD250, &D_L22_001DD280_0034C148, 1);
-    func_003D3EE0(&recs[1], D_L22_001DD244, D_L22_001DD278, &D_L22_001DD250, &D_L22_001DD2C0, 1);
+    func_003D3EE0(&recs[0], D_L22_001DD240_0034C148, joba_pulse_ring_first_colour_us, &joba_pulse_ring_uvs_us, &D_L22_001DD280_0034C148, 1);
+    func_003D3EE0(&recs[1], joba_pulse_ring_second_texture_us, joba_pulse_ring_second_colour_us, &joba_pulse_ring_uvs_us, &joba_pulse_ring_second_corners_us, 1);
     for (k = 0; k < 4; k++) {
         recs[0].c[k] += *pv;
         recs[1].c[k] += *pv;

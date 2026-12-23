@@ -1,25 +1,29 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/crypto/des_set_key.h"
 
 /* localdecomp:start func_L39_004ECE38 */
-extern void *func_L39_004DBA08(void);
-extern s32 func_L39_004ECD80(u8 *);
-extern s32 func_L39_004ECDC8(void *);
-extern const s32 D_L39_0046D4B0[16];
-extern const unsigned long D_L39_004778B0[8][64];
+extern void *crypto_get_globals(void);
+extern s32 des_check_key_parity(u8 *);
+extern s32 des_is_weak_key(void *);
+extern const s32 des_round_shifts[16];
+extern const unsigned long des_key_permutation_tables[8][64];
 
 /* from OpenSSL's set_key.c des_set_key */
 /* des_set_key: Build the 16-round DES schedule from key. Return zero on success or, when
  * checking is enabled, -1 for parity or -2 for a listed weak key. */
-s32 func_L39_004ECE38(u8 *key, unsigned long *schedule) {
+s32 des_set_key(u8 *key, unsigned long *schedule) {
     unsigned long left, right, permuted, selected, pair;
     u8 *cursor;
     unsigned long *round_keys;
     s32 round;
 
-    if (*(s32 *)((u8 *)func_L39_004DBA08() + 0x1C)) {
-        if (!func_L39_004ECD80(key))
+    if (*(s32 *)((u8 *)crypto_get_globals() + 0x1C)) {
+        if (!des_check_key_parity(key))
             return -1;
-        if (func_L39_004ECDC8(key))
+        if (des_is_weak_key(key))
             return -2;
     }
 
@@ -46,21 +50,21 @@ s32 func_L39_004ECE38(u8 *key, unsigned long *schedule) {
     left &= 0x0fffffffL;
 
     for (round = 0; round < 16; round++) {
-        if (D_L39_0046D4B0[round]) {
+        if (des_round_shifts[round]) {
             left = ((left >> 2) | (left << 26)); right = ((right >> 2) | (right << 26));
         } else {
             left = ((left >> 1) | (left << 27)); right = ((right >> 1) | (right << 27));
         }
         left &= 0x0fffffffL;
         right &= 0x0fffffffL;
-        selected = D_L39_004778B0[0][(left) & 0x3f] |
-            D_L39_004778B0[1][((left >> 6) & 0x03) | ((left >> 7) & 0x3c)] |
-            D_L39_004778B0[2][((left >> 13) & 0x0f) | ((left >> 14) & 0x30)] |
-            D_L39_004778B0[3][((left >> 20) & 0x01) | ((left >> 21) & 0x06) | ((left >> 22) & 0x38)];
-        permuted = D_L39_004778B0[4][(right) & 0x3f] |
-            D_L39_004778B0[5][((right >> 7) & 0x03) | ((right >> 8) & 0x3c)] |
-            D_L39_004778B0[6][(right >> 15) & 0x3f] |
-            D_L39_004778B0[7][((right >> 21) & 0x0f) | ((right >> 22) & 0x30)];
+        selected = des_key_permutation_tables[0][(left) & 0x3f] |
+            des_key_permutation_tables[1][((left >> 6) & 0x03) | ((left >> 7) & 0x3c)] |
+            des_key_permutation_tables[2][((left >> 13) & 0x0f) | ((left >> 14) & 0x30)] |
+            des_key_permutation_tables[3][((left >> 20) & 0x01) | ((left >> 21) & 0x06) | ((left >> 22) & 0x38)];
+        permuted = des_key_permutation_tables[4][(right) & 0x3f] |
+            des_key_permutation_tables[5][((right >> 7) & 0x03) | ((right >> 8) & 0x3c)] |
+            des_key_permutation_tables[6][(right >> 15) & 0x3f] |
+            des_key_permutation_tables[7][((right >> 21) & 0x0f) | ((right >> 22) & 0x30)];
 
         pair = ((permuted << 16) | (selected & 0x0000ffffL)) & 0xffffffffL;
         *(round_keys++) = (((pair) >> (30)) + ((pair) << (32 - (30)))) & 0xffffffffL;
@@ -82,7 +86,7 @@ typedef struct {
     s32 dmax;
     s32 neg;
     s32 flags;
-} BN_004ED228;
+} SslBigNum;
 
 typedef struct {
     s32 length;
@@ -102,102 +106,102 @@ typedef struct {
     u8 *q;
     u8 **pp;
     s32 line;
-} AC_004ED228;
+} Asn1ParseContext;
 
 typedef struct {
     s32 pad;
     s32 version;
     s32 write_params;
-    BN_004ED228 *p;
-    BN_004ED228 *q;
-    BN_004ED228 *g;
-    BN_004ED228 *pub_key;
-    BN_004ED228 *priv_key;
-    BN_004ED228 *kinv;
-    BN_004ED228 *r;
+    SslBigNum *p;
+    SslBigNum *q;
+    SslBigNum *g;
+    SslBigNum *pub_key;
+    SslBigNum *priv_key;
+    SslBigNum *kinv;
+    SslBigNum *r;
     s32 flags;
     void *method_mont_p;
-} DSA_004ED228;
+} DsaKey;
 
-extern void *func_L39_004FC3C8(void);
-extern void func_L39_004FC370_004ED228(BN_004ED228 *);
-extern s32 func_L39_004FA2A8_004ED228(AC_004ED228 *, long *);
-extern void *func_L39_004F94F0_004ED228(AS_004ED228 **, u8 **, long);
-extern BN_004ED228 *func_L39_004FC780_004ED228(u8 *, s32, BN_004ED228 *);
-extern s32 func_L39_004FA228_004ED228(AC_004ED228 *);
+extern void *BN_CTX_new(void);
+extern void BN_init_004ED228(SslBigNum *);
+extern s32 asn1_GetSequence(Asn1ParseContext *, long *);
+extern void *d2i_ASN1_INTEGER(AS_004ED228 **, u8 **, long);
+extern SslBigNum *BN_bin2bn_004ED228(u8 *, s32, SslBigNum *);
+extern s32 asn1_Finish(Asn1ParseContext *);
 extern void *func_L39_004FCF40(void);
-extern s32 func_L39_004FFBB0_004ED228(void *, BN_004ED228 *, void *);
-extern BN_004ED228 *func_L39_004FBF10_004ED228(BN_004ED228 *, BN_004ED228 *, BN_004ED228 *, void *);
-extern s32 func_L39_004FFAF0_004ED228(BN_004ED228 *, BN_004ED228 *, BN_004ED228 *, BN_004ED228 *, void *);
-extern s32 func_L39_004FE728_004ED228(BN_004ED228 *, BN_004ED228 *, BN_004ED228 *, BN_004ED228 *, BN_004ED228 *, BN_004ED228 *, void *, void *);
-extern s32 func_L39_004FBED8_004ED228(BN_004ED228 *, BN_004ED228 *, BN_004ED228 *, void *);
-extern s32 func_L39_004FC960_004ED228(BN_004ED228 *, BN_004ED228 *);
-extern void func_L39_004FA4E8(void *);
-extern void func_L39_004FC228_004ED228(BN_004ED228 *);
-extern void func_L39_004FC448(void *);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
+extern s32 BN_MONT_CTX_set_004ED228(void *, SslBigNum *, void *);
+extern SslBigNum *BN_mod_inverse_004ED228(SslBigNum *, SslBigNum *, SslBigNum *, void *);
+extern s32 bn_mod_mul_004ED228(SslBigNum *, SslBigNum *, SslBigNum *, SslBigNum *, void *);
+extern s32 BN_mod_exp2_mont(SslBigNum *, SslBigNum *, SslBigNum *, SslBigNum *, SslBigNum *, SslBigNum *, void *, void *);
+extern s32 BN_mod_004ED228(SslBigNum *, SslBigNum *, SslBigNum *, void *);
+extern s32 BN_ucmp(SslBigNum *, SslBigNum *);
+extern void ASN1_STRING_free(void *);
+extern void BN_free_004ED228(SslBigNum *);
+extern void BN_CTX_free(void *);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 /* DSA_verify: Check siglen bytes of DER signature in sigbuf against dgst of dgst_len bytes using
  * dsa. Return 1 for a match or zero on failure. Type is unused. */
-s32 func_L39_004ED228(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DSA_004ED228 *dsa) {
+s32 DSA_verify(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DsaKey *dsa) {
     long length = siglen;
-    AC_004ED228 reader;
+    Asn1ParseContext reader;
     void *ctx;
-    BN_004ED228 u1, u2, sig_r, product;
+    SslBigNum u1, u2, sig_r, product;
     AS_004ED228 *integer = 0;
     void *mont;
     s32 valid = 0;
 
-    ctx = func_L39_004FC3C8();
+    ctx = BN_CTX_new();
     if (ctx == 0) goto err;
 
-    func_L39_004FC370_004ED228(&u1);
-    func_L39_004FC370_004ED228(&u2);
-    func_L39_004FC370_004ED228(&sig_r);
-    func_L39_004FC370_004ED228(&product);
+    BN_init_004ED228(&u1);
+    BN_init_004ED228(&u2);
+    BN_init_004ED228(&sig_r);
+    BN_init_004ED228(&product);
 
     reader.p = sigbuf;
     reader.max = (length == 0) ? 0 : (reader.p + length);
-    if (!func_L39_004FA2A8_004ED228(&reader, &length)) { reader.line = 57; goto err; }
+    if (!asn1_GetSequence(&reader, &length)) { reader.line = 57; goto err; }
     reader.q = reader.p;
-    if (func_L39_004F94F0_004ED228(&integer, &reader.p, reader.slen) == 0) { reader.line = 58; goto err; }
+    if (d2i_ASN1_INTEGER(&integer, &reader.p, reader.slen) == 0) { reader.line = 58; goto err; }
     reader.slen -= (reader.p - reader.q);
-    if (func_L39_004FC780_004ED228(integer->data, integer->length, &sig_r) == 0) goto err_bn;
+    if (BN_bin2bn_004ED228(integer->data, integer->length, &sig_r) == 0) goto err_bn;
     reader.q = reader.p;
-    if (func_L39_004F94F0_004ED228(&integer, &reader.p, reader.slen) == 0) { reader.line = 61; goto err; }
+    if (d2i_ASN1_INTEGER(&integer, &reader.p, reader.slen) == 0) { reader.line = 61; goto err; }
     reader.slen -= (reader.p - reader.q);
-    if (func_L39_004FC780_004ED228(integer->data, integer->length, &u1) == 0) goto err_bn;
-    if (!func_L39_004FA228_004ED228(&reader)) goto err;
+    if (BN_bin2bn_004ED228(integer->data, integer->length, &u1) == 0) goto err_bn;
+    if (!asn1_Finish(&reader)) goto err;
 
     if (dsa->method_mont_p == 0 && (dsa->flags & 1)) {
         if ((dsa->method_mont_p = func_L39_004FCF40()) != 0)
-            if (!func_L39_004FFBB0_004ED228(dsa->method_mont_p, dsa->p, ctx)) goto err;
+            if (!BN_MONT_CTX_set_004ED228(dsa->method_mont_p, dsa->p, ctx)) goto err;
     }
     mont = dsa->method_mont_p;
 
     /* u1 holds the signature's s here, so u2 becomes its inverse mod q; u1 is then reused for
        the digest. */
-    if (func_L39_004FBF10_004ED228(&u2, &u1, dsa->q, ctx) == 0) goto err_bn;
-    if (func_L39_004FC780_004ED228(dgst, dgst_len, &u1) == 0) goto err_bn;
-    if (!func_L39_004FFAF0_004ED228(&u1, &u1, &u2, dsa->q, ctx)) goto err_bn;
-    if (!func_L39_004FFAF0_004ED228(&u2, &sig_r, &u2, dsa->q, ctx)) goto err_bn;
-    if (!func_L39_004FE728_004ED228(&product, dsa->g, &u1, dsa->pub_key, &u2, dsa->p, ctx, mont)) goto err_bn;
-    if (!func_L39_004FBED8_004ED228(&u1, &product, dsa->q, ctx)) goto err_bn;
-    valid = func_L39_004FC960_004ED228(&u1, &sig_r) == 0;
+    if (BN_mod_inverse_004ED228(&u2, &u1, dsa->q, ctx) == 0) goto err_bn;
+    if (BN_bin2bn_004ED228(dgst, dgst_len, &u1) == 0) goto err_bn;
+    if (!bn_mod_mul_004ED228(&u1, &u1, &u2, dsa->q, ctx)) goto err_bn;
+    if (!bn_mod_mul_004ED228(&u2, &sig_r, &u2, dsa->q, ctx)) goto err_bn;
+    if (!BN_mod_exp2_mont(&product, dsa->g, &u1, dsa->pub_key, &u2, dsa->p, ctx, mont)) goto err_bn;
+    if (!BN_mod_004ED228(&u1, &product, dsa->q, ctx)) goto err_bn;
+    valid = BN_ucmp(&u1, &sig_r) == 0;
     if (0) {
 err:
-        func_L39_004BC6C8(10, 0x6C, reader.error, 0, 0);
+        ERR_put_error(10, 0x6C, reader.error, 0, 0);
     }
     if (0) {
 err_bn:
-        func_L39_004BC6C8(10, 0x6C, 0x803, 0, 0);
+        ERR_put_error(10, 0x6C, 0x803, 0, 0);
     }
-    if (integer != 0) func_L39_004FA4E8(integer);
-    func_L39_004FC228_004ED228(&sig_r);
-    func_L39_004FC228_004ED228(&u1);
-    func_L39_004FC228_004ED228(&u2);
-    func_L39_004FC228_004ED228(&product);
-    if (ctx != 0) func_L39_004FC448(ctx);
+    if (integer != 0) ASN1_STRING_free(integer);
+    BN_free_004ED228(&sig_r);
+    BN_free_004ED228(&u1);
+    BN_free_004ED228(&u2);
+    BN_free_004ED228(&product);
+    if (ctx != 0) BN_CTX_free(ctx);
     return valid;
 }
 /* localdecomp:end func_L39_004ED228 */
@@ -212,16 +216,16 @@ typedef struct {
 } OS_004ED578;
 
 extern s32 func_L39_004FAC48(OS_004ED578 *, u8 **);
-extern s32 func_L39_004EA5A8(void *);
-extern s32 func_L39_004EA938(s32, u8 *, u8 *, void *, s32);
-extern void *func_L39_004BEED8(s32);
-extern void func_L39_004BEF28(void *);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void func_0011D534(void *, s32, s32);
+extern s32 rsa_size(void *);
+extern s32 rsa_private_encrypt(s32, u8 *, u8 *, void *, s32);
+extern void *CRYPTO_malloc(s32);
+extern void CRYPTO_free(void *);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern void mp_memset(void *, s32, s32);
 
 /* RSA_sign_ASN1_OCTET_STRING: Encode m_len bytes at m as an octet string and sign with rsa.
  * Write sigret and siglen and return 1 on success or zero on failure. Type is unused. */
-s32 func_L39_004ED578(s32 type, u8 *m, u32 m_len, u8 *sigret, u32 *siglen, void *rsa) {
+s32 RSA_sign_ASN1_OCTET_STRING(s32 type, u8 *m, u32 m_len, u8 *sigret, u32 *siglen, void *rsa) {
     OS_004ED578 octets;
     s32 length, width, ok = 0;
     u8 *cursor, *encoded;
@@ -231,25 +235,25 @@ s32 func_L39_004ED578(s32 type, u8 *m, u32 m_len, u8 *sigret, u32 *siglen, void 
     octets.data = m;
 
     length = func_L39_004FAC48(&octets, 0);
-    width = func_L39_004EA5A8(rsa);
+    width = rsa_size(rsa);
     if ((length - 1) > width) {
-        func_L39_004BC6C8(4, 0x80, 0x6F, 0, 0);
+        ERR_put_error(4, 0x80, 0x6F, 0, 0);
         return 0;
     }
-    encoded = func_L39_004BEED8((u32)width + 1);
+    encoded = CRYPTO_malloc((u32)width + 1);
     if (encoded == 0) {
-        func_L39_004BC6C8(4, 0x80, 0x21, 0, 0);
+        ERR_put_error(4, 0x80, 0x21, 0, 0);
         return 0;
     }
     cursor = encoded;
     func_L39_004FAC48(&octets, &cursor);
-    length = func_L39_004EA938(length, encoded, sigret, rsa, 1);
+    length = rsa_private_encrypt(length, encoded, sigret, rsa, 1);
     if (length > 0) {
         *siglen = length;
         ok = 1;
     }
-    func_0011D534(encoded, 0, (u32)width + 1);
-    func_L39_004BEF28(encoded);
+    mp_memset(encoded, 0, (u32)width + 1);
+    CRYPTO_free(encoded);
     return ok;
 }
 /* localdecomp:end func_L39_004ED578 */
@@ -262,35 +266,35 @@ typedef struct {
     u8 *data;
 } OS_004ED6A8;
 
-extern s32 func_L39_004EA5A8(void *);
-extern s32 func_L39_004EA9D0(s32, u8 *, u8 *, void *, s32);
+extern s32 rsa_size(void *);
+extern s32 rsa_public_decrypt(s32, u8 *, u8 *, void *, s32);
 extern void *func_L39_004FAC68(void *, u8 **, s32);
-extern void func_L39_004FA4E8(void *);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void *func_L39_004BEED8(s32);
-extern void func_L39_004BEF28(void *);
-extern s32 func_0011D2EC(void *, void *, s32);
+extern void ASN1_STRING_free(void *);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern void *CRYPTO_malloc(s32);
+extern void CRYPTO_free(void *);
+extern s32 mp_memcmp(void *, void *, s32);
 
 /* RSA_verify_ASN1_OCTET_STRING: Check siglen bytes in sigbuf with rsa and compare the decoded
  * octets with m_len bytes of m. Return 1 for a match or zero otherwise. Dtype is unused. */
-s32 func_L39_004ED6A8(s32 dtype, u8 *m, u32 m_len, u8 *sigbuf, u32 siglen, void *rsa) {
+s32 RSA_verify_ASN1_OCTET_STRING(s32 dtype, u8 *m, u32 m_len, u8 *sigbuf, u32 siglen, void *rsa) {
     s32 length;
     s32 valid = 0;
     u8 *cursor;
     u8 *decoded;
     OS_004ED6A8 *octets = 0;
 
-    if (siglen != func_L39_004EA5A8(rsa)) {
-        func_L39_004BC6C8(4, 0x81, 0x75, 0, 0);
+    if (siglen != rsa_size(rsa)) {
+        ERR_put_error(4, 0x81, 0x75, 0, 0);
         return 0;
     }
 
-    decoded = func_L39_004BEED8(siglen);
+    decoded = CRYPTO_malloc(siglen);
     if (decoded == 0) {
-        func_L39_004BC6C8(4, 0x81, 0x21, 0, 0);
+        ERR_put_error(4, 0x81, 0x21, 0, 0);
         goto err;
     }
-    length = func_L39_004EA9D0(siglen, sigbuf, decoded, rsa, 1);
+    length = rsa_public_decrypt(siglen, sigbuf, decoded, rsa, 1);
 
     if (length <= 0) {
         goto err;
@@ -302,17 +306,17 @@ s32 func_L39_004ED6A8(s32 dtype, u8 *m, u32 m_len, u8 *sigbuf, u32 siglen, void 
         goto err;
     }
 
-    if ((u32)octets->length != m_len || func_0011D2EC(m, octets->data, m_len) != 0) {
-        func_L39_004BC6C8(4, 0x81, 0x67, 0, 0);
+    if ((u32)octets->length != m_len || mp_memcmp(m, octets->data, m_len) != 0) {
+        ERR_put_error(4, 0x81, 0x67, 0, 0);
     } else {
         valid = 1;
     }
 err:
     if (octets != 0) {
-        func_L39_004FA4E8(octets);
+        ASN1_STRING_free(octets);
     }
-    func_0011D534(decoded, 0, siglen);
-    func_L39_004BEF28(decoded);
+    mp_memset(decoded, 0, siglen);
+    CRYPTO_free(decoded);
     return valid;
 }
 /* localdecomp:end func_L39_004ED6A8 */
@@ -320,14 +324,14 @@ err:
 /* localdecomp:start func_L39_004ED810 */
 /* sha1_set_block_callback: Store callback in the context slot at 0xBC used by the block routine.
  * Return zero. */
-s32 func_L39_004ED810(u8 *ctx, s32 callback) {
+s32 sha1_set_block_callback(u8 *ctx, s32 callback) {
     *(s32 *)(ctx + 0xBC) = callback;
     return 0;
 }
 /* localdecomp:end func_L39_004ED810 */
 
 /* localdecomp:start func_L39_004ED820 */
-extern s32 func_L39_004EDE58();
+extern s32 sha1_block();
 
 typedef struct {
     u64 h[5];
@@ -340,7 +344,7 @@ typedef struct {
 
 /* sha1_init: Initialize the five SHA-1 chaining words in ctx, reset the length counters and
  * select the block routine. */
-void func_L39_004ED820(Sha1InitView_004ED820 *ctx) {
+void sha1_init(Sha1InitView_004ED820 *ctx) {
     ctx->h[0] = 0x67452301;
     ctx->h[1] = 0xEFCDAB89;
     ctx->h[2] = 0x98BADCFE;
@@ -349,7 +353,7 @@ void func_L39_004ED820(Sha1InitView_004ED820 *ctx) {
     ctx->count_low = 0;
     ctx->count_high = 0;
     ctx->num = 0;
-    ctx->block = func_L39_004EDE58;
+    ctx->block = sha1_block;
 }
 /* localdecomp:end func_L39_004ED820 */
 
@@ -365,7 +369,7 @@ typedef struct {
     u64 data[16];
     s32 num;
     void (*block)();
-} Sha1UpdateView_004ED888;
+} Sha1Context;
 
 #define c2nl_004ED888(c, l) (l = (((u64)(*((c)++))) << 24), \
                              l |= (((u64)(*((c)++))) << 16), \
@@ -374,7 +378,7 @@ typedef struct {
 
 /* SHA1_Update: Add len bytes from data to the SHA-1 count of ctx. Process complete blocks and
  * keep any partial word for the next call. */
-void func_L39_004ED888(Sha1UpdateView_004ED888 *ctx, u8 *data, u64 len) {
+void SHA1_Update(Sha1Context *ctx, u8 *data, u64 len) {
     u64 *words;
     s32 end_word, end_byte, start_word, start_byte;
     u64 word;
@@ -497,7 +501,7 @@ typedef struct {
 
 /* sha1_block: Process the full SHA-1 blocks in words for the supplied byte count and update the
  * five chaining words of ctx. */
-s32 func_L39_004EDE58(SHA_004EDE58 *ctx, u64 *words, s32 bytes) {
+s32 sha1_block(SHA_004EDE58 *ctx, u64 *words, s32 bytes) {
     u64 start_a, start_b, start_c, start_d, start_e, mixed;
     u64 a, b, c, d, e;
     u64 schedule[16];
@@ -575,15 +579,15 @@ typedef struct {
     void (*block)();
 } Sha1FinalView_004EE378;
 
-extern u8 D_L39_0046D4F8[];
+extern u8 sha1_padding[];
 
 /* SHA1_Final: Pad the remaining data of ctx, append its bit count and serialize the 20-byte
  * SHA-1 digest into md. */
-void func_L39_004EE378(u8 *md, Sha1FinalView_004EE378 *ctx) {
+void SHA1_Final(u8 *md, Sha1FinalView_004EE378 *ctx) {
     s32 index, used;
     u64 word;
     u64 *words;
-    u8 *cursor = D_L39_0046D4F8;
+    u8 *cursor = sha1_padding;
 
     words = ctx->data;
     used = ctx->num;
@@ -648,24 +652,24 @@ typedef struct {
     BN_004EE670 *r;
 } DSA_004EE670;
 
-extern void func_L39_004FC410(CTX_004EE670 *);
-extern void func_L39_004FC370_004EE670(BN_004EE670 *);
-extern s32 func_L39_004FC158_004EE670(BN_004EE670 *);
-extern s32 func_L39_004DD8B0(DSA_004EE670 *, CTX_004EE670 *, BN_004EE670 **, BN_004EE670 **);
-extern BN_004EE670 *func_L39_004FC780(u8 *, s32, BN_004EE670 *);
-extern s32 func_L39_004FFAF0(BN_004EE670 *, BN_004EE670 *, BN_004EE670 *, BN_004EE670 *, CTX_004EE670 *);
-extern s32 func_L39_004FB9A0_004EE670(BN_004EE670 *, BN_004EE670 *, BN_004EE670 *);
-extern s32 func_L39_004FC9D0(void *, void *);
-extern s32 func_L39_004FBDA0_004EE670(BN_004EE670 *, BN_004EE670 *, BN_004EE670 *);
-extern s32 func_L39_004FC8C0_004EE670(BN_004EE670 *, u8 *);
-extern s32 func_L39_004F9340(AI_004EE670 *, u8 **);
-extern void func_L39_004F9FF8(u8 **, s32, s32, s32, s32);
-extern void func_L39_004FC448(void *);
-extern void func_L39_004FC1A0(void *);
+extern void BN_CTX_init(CTX_004EE670 *);
+extern void BN_init_004EE670(BN_004EE670 *);
+extern s32 BN_num_bits_004EE670(BN_004EE670 *);
+extern s32 dsa_method_sign_setup(DSA_004EE670 *, CTX_004EE670 *, BN_004EE670 **, BN_004EE670 **);
+extern BN_004EE670 *BN_bin2bn(u8 *, s32, BN_004EE670 *);
+extern s32 bn_mod_mul(BN_004EE670 *, BN_004EE670 *, BN_004EE670 *, BN_004EE670 *, CTX_004EE670 *);
+extern s32 BN_add_004EE670(BN_004EE670 *, BN_004EE670 *, BN_004EE670 *);
+extern s32 BN_cmp(void *, void *);
+extern s32 BN_sub_004EE670(BN_004EE670 *, BN_004EE670 *, BN_004EE670 *);
+extern s32 BN_bn2bin_004EE670(BN_004EE670 *, u8 *);
+extern s32 i2d_ASN1_INTEGER(AI_004EE670 *, u8 **);
+extern void ASN1_put_object(u8 **, s32, s32, s32, s32);
+extern void BN_CTX_free(void *);
+extern void BN_clear_free(void *);
 
 /* DSA_sign: Sign dlen bytes at dgst using dsa and encode both signature integers in sig. Set
  * siglen and return 1 on success or zero on failure. Type is unused. */
-s32 func_L39_004EE670(s32 type, u8 *dgst, s32 dlen, u8 *sig, u32 *siglen, DSA_004EE670 *dsa) {
+s32 DSA_sign(s32 type, u8 *dgst, s32 dlen, u8 *sig, u32 *siglen, DSA_004EE670 *dsa) {
     CTX_004EE670 ctx;
     BN_004EE670 message;
     BN_004EE670 product;
@@ -682,19 +686,19 @@ s32 func_L39_004EE670(s32 type, u8 *dgst, s32 dlen, u8 *sig, u32 *siglen, DSA_00
 
     sig_r = 0;
     kinv = 0;
-    func_L39_004FC410(&ctx);
-    func_L39_004FC370_004EE670(&message);
-    func_L39_004FC370_004EE670(&product);
-    func_L39_004FC370_004EE670(&sig_s);
+    BN_CTX_init(&ctx);
+    BN_init_004EE670(&message);
+    BN_init_004EE670(&product);
+    BN_init_004EE670(&sig_s);
 
-    size = (func_L39_004FC158_004EE670(dsa->q) + 7) / 8;
+    size = (BN_num_bits_004EE670(dsa->q) + 7) / 8;
     if (dlen > size || dlen > 52) {
         reason = 100;
         goto err;
     }
 
     if (dsa->kinv == 0 || dsa->r == 0) {
-        if (!func_L39_004DD8B0(dsa, &ctx, &kinv, &sig_r)) {
+        if (!dsa_method_sign_setup(dsa, &ctx, &kinv, &sig_r)) {
             goto err;
         }
     } else {
@@ -704,40 +708,40 @@ s32 func_L39_004EE670(s32 type, u8 *dgst, s32 dlen, u8 *sig, u32 *siglen, DSA_00
         dsa->r = 0;
     }
 
-    if (func_L39_004FC780(dgst, dlen, &message) == 0) goto err;
-    if (!func_L39_004FFAF0(&product, dsa->priv_key, sig_r, dsa->q, &ctx)) goto err;
-    if (!func_L39_004FB9A0_004EE670(&sig_s, &product, &message)) goto err;
-    if (func_L39_004FC9D0(&sig_s, dsa->q) > 0) {
-        func_L39_004FBDA0_004EE670(&sig_s, &sig_s, dsa->q);
+    if (BN_bin2bn(dgst, dlen, &message) == 0) goto err;
+    if (!bn_mod_mul(&product, dsa->priv_key, sig_r, dsa->q, &ctx)) goto err;
+    if (!BN_add_004EE670(&sig_s, &product, &message)) goto err;
+    if (BN_cmp(&sig_s, dsa->q) > 0) {
+        BN_sub_004EE670(&sig_s, &sig_s, dsa->q);
     }
-    if (!func_L39_004FFAF0(&sig_s, &sig_s, kinv, dsa->q, &ctx)) goto err;
+    if (!bn_mod_mul(&sig_s, &sig_s, kinv, dsa->q, &ctx)) goto err;
 
     r_integer.data = rbuf;
     r_integer.type = 2;
-    r_integer.length = func_L39_004FC8C0_004EE670(sig_r, r_integer.data);
+    r_integer.length = BN_bn2bin_004EE670(sig_r, r_integer.data);
     s_integer.data = sbuf;
     s_integer.type = 2;
-    s_integer.length = func_L39_004FC8C0_004EE670(&sig_s, s_integer.data);
+    s_integer.length = BN_bn2bin_004EE670(&sig_s, s_integer.data);
 
-    length = func_L39_004F9340(&r_integer, 0);
-    length += func_L39_004F9340(&s_integer, 0);
+    length = i2d_ASN1_INTEGER(&r_integer, 0);
+    length += i2d_ASN1_INTEGER(&s_integer, 0);
 
     cursor = sig;
-    func_L39_004F9FF8(&cursor, 1, length, 16, 0);
-    func_L39_004F9340(&r_integer, &cursor);
-    func_L39_004F9340(&s_integer, &cursor);
+    ASN1_put_object(&cursor, 1, length, 16, 0);
+    i2d_ASN1_INTEGER(&r_integer, &cursor);
+    i2d_ASN1_INTEGER(&s_integer, &cursor);
     *siglen = cursor - sig;
     ok = 1;
     goto done;
 err:
-    func_L39_004BC6C8(10, 0x69, reason, 0, 0);
+    ERR_put_error(10, 0x69, reason, 0, 0);
 done:
-    func_L39_004FC448(&ctx);
-    if (kinv != 0) func_L39_004FC1A0(kinv);
-    if (sig_r != 0) func_L39_004FC1A0(sig_r);
-    func_L39_004FC1A0(&message);
-    func_L39_004FC1A0(&product);
-    func_L39_004FC1A0(&sig_s);
+    BN_CTX_free(&ctx);
+    if (kinv != 0) BN_clear_free(kinv);
+    if (sig_r != 0) BN_clear_free(sig_r);
+    BN_clear_free(&message);
+    BN_clear_free(&product);
+    BN_clear_free(&sig_s);
     return ok;
 }
 /* localdecomp:end func_L39_004EE670 */
@@ -761,31 +765,31 @@ typedef struct {
     void *method_mont_p;
 } DSA_004EE958;
 
-extern void *func_L39_004FC3C8(void);
+extern void *BN_CTX_new(void);
 extern void *func_L39_004FCF40(void);
-extern s32 func_L39_004FFBB0(void *, BN_004EE958 *, void *);
-extern void func_L39_004FC370_004EE958(BN_004EE958 *);
-extern BN_004EE958 *func_L39_004FC380_004EE958(void);
-extern void *func_L39_004E5090(void);
-extern s32 func_L39_004FC158_004EE958(BN_004EE958 *);
-extern s32 func_L39_004FFD58(void *, void *, s32, s32, s32);
-extern s32 func_L39_004FC9D0(void *, void *);
-extern s32 func_L39_004FBDA0_004EE958(BN_004EE958 *, BN_004EE958 *, BN_004EE958 *);
-extern s32 func_L39_004FECA0(BN_004EE958 *, BN_004EE958 *, BN_004EE958 *, BN_004EE958 *, void *, void *);
-extern s32 func_L39_004FBED8(void *, void *, s32, void *);
-extern BN_004EE958 *func_L39_004FBF10(BN_004EE958 *, BN_004EE958 *, BN_004EE958 *, void *);
-extern void func_L39_004FC1A0(void *);
-extern void func_L39_004FC448(void *);
+extern s32 BN_MONT_CTX_set(void *, BN_004EE958 *, void *);
+extern void BN_init_004EE958(BN_004EE958 *);
+extern BN_004EE958 *BN_new_004EE958(void);
+extern void *crypto_get_random_method(void);
+extern s32 BN_num_bits_004EE958(BN_004EE958 *);
+extern s32 bnrand(void *, void *, s32, s32, s32);
+extern s32 BN_cmp(void *, void *);
+extern s32 BN_sub_004EE958(BN_004EE958 *, BN_004EE958 *, BN_004EE958 *);
+extern s32 bn_mod_exp_mont_recipe(BN_004EE958 *, BN_004EE958 *, BN_004EE958 *, BN_004EE958 *, void *, void *);
+extern s32 BN_mod(void *, void *, s32, void *);
+extern BN_004EE958 *BN_mod_inverse(BN_004EE958 *, BN_004EE958 *, BN_004EE958 *, void *);
+extern void BN_clear_free(void *);
+extern void BN_CTX_free(void *);
 
 /* dsa_sign_setup: Prepare the DSA per-signature values in kinvp and rp, using ctx_in if
  * available. Return 1 on success or zero on failure. */
-s32 func_L39_004EE958(DSA_004EE958 *dsa, void *ctx_in, BN_004EE958 **kinvp, BN_004EE958 **rp) {
+s32 dsa_sign_setup(DSA_004EE958 *dsa, void *ctx_in, BN_004EE958 **kinvp, BN_004EE958 **rp) {
     void *ctx;
     BN_004EE958 nonce, *kinv = 0, *sig_r = 0;
     s32 ok = 0;
 
     if (ctx_in == 0) {
-        if ((ctx = func_L39_004FC3C8()) == 0) {
+        if ((ctx = BN_CTX_new()) == 0) {
             goto err;
         }
     } else {
@@ -794,45 +798,45 @@ s32 func_L39_004EE958(DSA_004EE958 *dsa, void *ctx_in, BN_004EE958 **kinvp, BN_0
 
     if (dsa->method_mont_p == 0 && (dsa->flags & 1)) {
         if ((dsa->method_mont_p = func_L39_004FCF40()) != 0) {
-            if (!func_L39_004FFBB0(dsa->method_mont_p, dsa->p, ctx)) {
+            if (!BN_MONT_CTX_set(dsa->method_mont_p, dsa->p, ctx)) {
                 goto err;
             }
         }
     }
 
-    func_L39_004FC370_004EE958(&nonce);
+    BN_init_004EE958(&nonce);
     kinv = 0;
-    if ((sig_r = func_L39_004FC380_004EE958()) == 0) {
+    if ((sig_r = BN_new_004EE958()) == 0) {
         goto err;
     }
 
     for (;;) {
-        if (!func_L39_004FFD58(&nonce, func_L39_004E5090(), func_L39_004FC158_004EE958(dsa->q), 1, 0)) {
+        if (!bnrand(&nonce, crypto_get_random_method(), BN_num_bits_004EE958(dsa->q), 1, 0)) {
             goto err;
         }
-        if (func_L39_004FC9D0(&nonce, dsa->q) >= 0) {
-            func_L39_004FBDA0_004EE958(&nonce, &nonce, dsa->q);
+        if (BN_cmp(&nonce, dsa->q) >= 0) {
+            BN_sub_004EE958(&nonce, &nonce, dsa->q);
         }
         if (!(nonce.top == 0 || (nonce.top == 1 && nonce.d[0] == 0))) {
             break;
         }
     }
 
-    if (!func_L39_004FECA0(sig_r, dsa->g, &nonce, dsa->p, ctx, dsa->method_mont_p)) {
+    if (!bn_mod_exp_mont_recipe(sig_r, dsa->g, &nonce, dsa->p, ctx, dsa->method_mont_p)) {
         goto err;
     }
-    if (!func_L39_004FBED8(sig_r, sig_r, (s32)dsa->q, ctx)) {
+    if (!BN_mod(sig_r, sig_r, (s32)dsa->q, ctx)) {
         goto err;
     }
-    if ((kinv = func_L39_004FBF10(0, &nonce, dsa->q, ctx)) == 0) {
+    if ((kinv = BN_mod_inverse(0, &nonce, dsa->q, ctx)) == 0) {
         goto err;
     }
 
     if (*rp != 0) {
-        func_L39_004FC1A0(*rp);
+        BN_clear_free(*rp);
     }
     if (*kinvp != 0) {
-        func_L39_004FC1A0(*kinvp);
+        BN_clear_free(*kinvp);
     }
     *rp = sig_r;
     sig_r = 0;
@@ -841,18 +845,18 @@ s32 func_L39_004EE958(DSA_004EE958 *dsa, void *ctx_in, BN_004EE958 **kinvp, BN_0
     kinv = 0;
     goto done;
 err:
-    func_L39_004BC6C8(10, 106, 0x803, 0, 0);
+    ERR_put_error(10, 106, 0x803, 0, 0);
 done:
     if (ctx_in == 0) {
-        func_L39_004FC448(ctx);
+        BN_CTX_free(ctx);
     }
     if (kinv != 0) {
-        func_L39_004FC1A0(kinv);
+        BN_clear_free(kinv);
     }
     if (sig_r != 0) {
-        func_L39_004FC1A0(sig_r);
+        BN_clear_free(sig_r);
     }
-    func_L39_004FC1A0(&nonce);
+    BN_clear_free(&nonce);
     return ok;
 }
 /* localdecomp:end func_L39_004EE958 */
@@ -864,56 +868,56 @@ typedef struct {
     u8 *ln;
     s32 nid;
     s32 length;
-} OBJ_004EEBC0;
+} Asn1Object;
 
 typedef struct {
     s32 type;
     void *ptr;
-} TYPE_004EEBC0;
+} Asn1Type;
 
 typedef struct {
-    OBJ_004EEBC0 *algorithm;
-    TYPE_004EEBC0 *parameter;
-} ALGOR_004EEBC0;
+    Asn1Object *algorithm;
+    Asn1Type *parameter;
+} X509Algorithm;
 
 typedef struct {
     s32 length;
     s32 type;
     u8 *data;
     long flags;
-} OS_004EEBC0;
+} Asn1String;
 
 typedef struct {
-    ALGOR_004EEBC0 *algor;
-    OS_004EEBC0 *digest;
-} SIG_004EEBC0;
+    X509Algorithm *algor;
+    Asn1String *digest;
+} X509Signature;
 
-extern void *func_L39_004E0A58(s32);
-extern s32 func_L39_004F3DC8(SIG_004EEBC0 *, u8 **);
-extern s32 func_L39_004EA5A8(void *);
-extern s32 func_L39_004EA938(s32, u8 *, u8 *, void *, s32);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void *func_L39_004BEED8(s32);
-extern void func_L39_004BEF28(void *);
+extern void *obj_nid2obj(s32);
+extern s32 i2d_X509_SIG(X509Signature *, u8 **);
+extern s32 rsa_size(void *);
+extern s32 rsa_private_encrypt(s32, u8 *, u8 *, void *, s32);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern void *CRYPTO_malloc(s32);
+extern void CRYPTO_free(void *);
 
 /* RSA_sign: Encode m_len bytes from m with digest type and sign the result using rsa. Write
  * sigret and siglen and return 1 on success or zero on failure. */
-s32 func_L39_004EEBC0(s32 type, u8 *m, u32 m_len, u8 *sigret, u32 *siglen, void *rsa) {
-    SIG_004EEBC0 info;
-    TYPE_004EEBC0 parameter;
+s32 RSA_sign(s32 type, u8 *m, u32 m_len, u8 *sigret, u32 *siglen, void *rsa) {
+    X509Signature info;
+    Asn1Type parameter;
     s32 length, width, ok = 1;
     u8 *cursor, *encoded;
-    ALGOR_004EEBC0 algor;
-    OS_004EEBC0 digest;
+    X509Algorithm algor;
+    Asn1String digest;
 
     info.algor = &algor;
-    info.algor->algorithm = func_L39_004E0A58(type);
+    info.algor->algorithm = obj_nid2obj(type);
     if (info.algor->algorithm == 0) {
-        func_L39_004BC6C8(4, 0x7E, 0x78, 0, 0);
+        ERR_put_error(4, 0x7E, 0x78, 0, 0);
         return 0;
     }
     if (info.algor->algorithm->length == 0) {
-        func_L39_004BC6C8(4, 0x7E, 0x77, 0, 0);
+        ERR_put_error(4, 0x7E, 0x77, 0, 0);
         return 0;
     }
     parameter.type = 5;
@@ -924,28 +928,28 @@ s32 func_L39_004EEBC0(s32 type, u8 *m, u32 m_len, u8 *sigret, u32 *siglen, void 
     info.digest->data = m;
     info.digest->length = m_len;
 
-    length = func_L39_004F3DC8(&info, 0);
-    width = func_L39_004EA5A8(rsa);
+    length = i2d_X509_SIG(&info, 0);
+    width = rsa_size(rsa);
     if (length - 1 > width) {
-        func_L39_004BC6C8(4, 0x7E, 0x6F, 0, 0);
+        ERR_put_error(4, 0x7E, 0x6F, 0, 0);
         return 0;
     }
-    encoded = func_L39_004BEED8(width + 1);
+    encoded = CRYPTO_malloc(width + 1);
     if (encoded == 0) {
-        func_L39_004BC6C8(4, 0x7E, 0x21, 0, 0);
+        ERR_put_error(4, 0x7E, 0x21, 0, 0);
         return 0;
     }
     cursor = encoded;
-    func_L39_004F3DC8(&info, &cursor);
-    length = func_L39_004EA938(length, encoded, sigret, rsa, 1);
+    i2d_X509_SIG(&info, &cursor);
+    length = rsa_private_encrypt(length, encoded, sigret, rsa, 1);
     if (length <= 0) {
         ok = 0;
     } else {
         *siglen = length;
     }
 
-    func_0011D534(encoded, 0, width + 1);
-    func_L39_004BEF28(encoded);
+    mp_memset(encoded, 0, width + 1);
+    CRYPTO_free(encoded);
     return ok;
 }
 /* localdecomp:end func_L39_004EEBC0 */
@@ -969,19 +973,19 @@ typedef struct {
     OS_004EED58 *digest;
 } SIG_004EED58;
 
-extern s32 func_L39_004EA5A8(void *);
-extern s32 func_L39_004EA9D0(s32, u8 *, u8 *, void *, s32);
-extern SIG_004EED58 *func_L39_004F3E90(SIG_004EED58 **, u8 **, s32);
-extern s32 func_L39_004E0C88(void *);
-extern void func_L39_004F40C8(SIG_004EED58 *);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void *func_L39_004BEED8(s32);
-extern void func_L39_004BEF28(void *);
-extern s32 func_0011D2EC(void *, void *, s32);
+extern s32 rsa_size(void *);
+extern s32 rsa_public_decrypt(s32, u8 *, u8 *, void *, s32);
+extern SIG_004EED58 *d2i_X509_SIG(SIG_004EED58 **, u8 **, s32);
+extern s32 OBJ_obj2nid(void *);
+extern void X509_SIG_free(SIG_004EED58 *);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern void *CRYPTO_malloc(s32);
+extern void CRYPTO_free(void *);
+extern s32 mp_memcmp(void *, void *, s32);
 
 /* RSA_verify: Check siglen bytes in sigbuf with rsa. Return 1 if the decoded digest type and
  * bytes match dtype and m of m_len bytes, otherwise zero. */
-s32 func_L39_004EED58(s32 dtype, u8 *m, u32 m_len, u8 *sigbuf, u32 siglen, void *rsa) {
+s32 RSA_verify(s32 dtype, u8 *m, u32 m_len, u8 *sigbuf, u32 siglen, void *rsa) {
     s32 length;
     s32 valid = 0;
     s32 algorithm;
@@ -989,68 +993,68 @@ s32 func_L39_004EED58(s32 dtype, u8 *m, u32 m_len, u8 *sigbuf, u32 siglen, void 
     u8 *decoded;
     SIG_004EED58 *info = 0;
 
-    if (siglen != func_L39_004EA5A8(rsa)) {
-        func_L39_004BC6C8(4, 0x7F, 0x75, 0, 0);
+    if (siglen != rsa_size(rsa)) {
+        ERR_put_error(4, 0x7F, 0x75, 0, 0);
         return 0;
     }
 
-    decoded = func_L39_004BEED8(siglen);
+    decoded = CRYPTO_malloc(siglen);
     if (decoded == 0) {
-        func_L39_004BC6C8(4, 0x7F, 0x21, 0, 0);
+        ERR_put_error(4, 0x7F, 0x21, 0, 0);
         goto err;
     }
-    length = func_L39_004EA9D0(siglen, sigbuf, decoded, rsa, 1);
+    length = rsa_public_decrypt(siglen, sigbuf, decoded, rsa, 1);
 
     if (length <= 0) {
         goto err;
     }
 
     cursor = decoded;
-    info = func_L39_004F3E90(0, &cursor, length);
+    info = d2i_X509_SIG(0, &cursor, length);
     if (info == 0) {
         goto err;
     }
-    algorithm = func_L39_004E0C88(info->algor->algorithm);
+    algorithm = OBJ_obj2nid(info->algor->algorithm);
     if (algorithm != dtype) {
-        func_L39_004BC6C8(4, 0x7F, 0x76, 0, 0);
+        ERR_put_error(4, 0x7F, 0x76, 0, 0);
         goto err;
     }
 
-    if ((u32)info->digest->length != m_len || func_0011D2EC(m, info->digest->data, m_len) != 0) {
-        func_L39_004BC6C8(4, 0x7F, 0x67, 0, 0);
+    if ((u32)info->digest->length != m_len || mp_memcmp(m, info->digest->data, m_len) != 0) {
+        ERR_put_error(4, 0x7F, 0x67, 0, 0);
     } else {
         valid = 1;
     }
 err:
     if (info != 0) {
-        func_L39_004F40C8(info);
+        X509_SIG_free(info);
     }
-    func_0011D534(decoded, 0, siglen);
-    func_L39_004BEF28(decoded);
+    mp_memset(decoded, 0, siglen);
+    CRYPTO_free(decoded);
     return valid;
 }
 /* localdecomp:end func_L39_004EED58 */
 
 /* localdecomp:start func_L39_004EEEF0 */
-extern void *func_L39_004BEF00(void *, s32, s32);
+extern void *crypto_realloc(void *, s32, s32);
 typedef struct {
     s32 num;
     char **data;
     s32 sorted;
     s32 num_alloc;
-} SkInsertView_004EEEF0;
+} SslStack;
 
 /* OpenSSL's sk_insert */
 /* sk_insert: Insert data at index in stack, appending for an out-of-range index. Return the new
  * size or zero on allocation failure. */
-s32 func_L39_004EEEF0(SkInsertView_004EEEF0 *stack, char *data, s32 index)
+s32 sk_insert(SslStack *stack, char *data, s32 index)
 {
     char **grown;
     s32 i;
     char **source, **destination;
 
     if (stack->num_alloc <= stack->num + 1) {
-        grown = func_L39_004BEF00(stack->data, sizeof(char *) * stack->num_alloc * 2, sizeof(char *) * stack->num_alloc);
+        grown = crypto_realloc(stack->data, sizeof(char *) * stack->num_alloc * 2, sizeof(char *) * stack->num_alloc);
         if (grown == 0) {
             return 0;
         }
@@ -1082,7 +1086,7 @@ typedef struct {
 
 /* sk_delete: Remove the entry at index from stack and close the gap. Return the removed pointer
  * or zero for an invalid index. */
-s32 func_L39_004EEFF0(SkDeleteView_004EEFF0 *stack, s32 index) {
+s32 sk_delete(SkDeleteView_004EEFF0 *stack, s32 index) {
     s32 removed;
     s32 i, last;
 
@@ -1102,19 +1106,19 @@ s32 func_L39_004EEFF0(SkDeleteView_004EEFF0 *stack, s32 index) {
 /* localdecomp:end func_L39_004EEFF0 */
 
 /* localdecomp:start func_L39_004EF078 */
-extern s32 func_L01_00494120(s32);
-extern void *func_L39_004DF010(void);
-extern void func_L39_004DF0E0(void *);
-extern s32 func_L39_004DF158(void *, void *);
-extern s32 func_L39_004DF260(void *, u8 *, s32, s32);
-extern void func_L39_004DF408(void *, void *, s32);
-extern s32 func_L39_004DF410(void *, u8 *, s32 *);
-extern void func_0011D380(void *, void *, s32);
-extern void func_0011D534(void *, s32, s32);
+extern s32 hash_method_digest_size(s32);
+extern void *hmac_ctx_new(void);
+extern void hmac_ctx_free(void *);
+extern s32 hmac_ctx_copy(void *, void *);
+extern s32 HMAC_Init(void *, u8 *, s32, s32);
+extern void HMAC_Update(void *, void *, s32);
+extern s32 HMAC_Final(void *, u8 *, s32 *);
+extern void mp_memcpy(void *, void *, s32);
+extern void mp_memset(void *, s32, s32);
 
 /* tls1_p_hash: Expand secret of secret_len bytes and seed of seed_len bytes with repeated HMAC
  * using md. Return 1 after writing length bytes to out or zero on error. */
-s32 func_L39_004EF078(s32 md, u8 *secret, s32 secret_len, s32 seed, s32 seed_len, u8 *out, s32 length) {
+s32 tls1_p_hash(s32 md, u8 *secret, s32 secret_len, s32 seed, s32 seed_len, u8 *out, s32 length) {
     s32 chunk;
     s32 written;
     void *ctx;
@@ -1123,64 +1127,64 @@ s32 func_L39_004EF078(s32 md, u8 *secret, s32 secret_len, s32 seed, s32 seed_len
     s32 chain_len;
     s32 ok = 0;
 
-    chunk = func_L01_00494120(md);
-    ctx = func_L39_004DF010();
-    next_ctx = func_L39_004DF010();
+    chunk = hash_method_digest_size(md);
+    ctx = hmac_ctx_new();
+    next_ctx = hmac_ctx_new();
     if (ctx == 0 || next_ctx == 0) {
         goto err;
     }
-    if (!func_L39_004DF260(ctx, secret, secret_len, md)) {
+    if (!HMAC_Init(ctx, secret, secret_len, md)) {
         goto err;
     }
-    func_L39_004DF408(ctx, (void *)seed, seed_len);
-    if (!func_L39_004DF410(ctx, chain, &chain_len)) {
+    HMAC_Update(ctx, (void *)seed, seed_len);
+    if (!HMAC_Final(ctx, chain, &chain_len)) {
         goto err;
     }
     for (;;) {
-        if (!func_L39_004DF260(ctx, 0, 0, 0)) {
+        if (!HMAC_Init(ctx, 0, 0, 0)) {
             goto err;
         }
-        func_L39_004DF408(ctx, chain, chain_len);
-        if (!func_L39_004DF158(next_ctx, ctx)) {
+        HMAC_Update(ctx, chain, chain_len);
+        if (!hmac_ctx_copy(next_ctx, ctx)) {
             goto err;
         }
-        func_L39_004DF408(ctx, (void *)seed, seed_len);
+        HMAC_Update(ctx, (void *)seed, seed_len);
         if (length > chunk) {
-            if (!func_L39_004DF410(ctx, out, &written)) {
+            if (!HMAC_Final(ctx, out, &written)) {
                 goto err;
             }
             out += written;
             length -= written;
-            if (!func_L39_004DF410(next_ctx, chain, &chain_len)) {
+            if (!HMAC_Final(next_ctx, chain, &chain_len)) {
                 goto err;
             }
         } else {
-            if (!func_L39_004DF410(ctx, chain, &chain_len)) {
+            if (!HMAC_Final(ctx, chain, &chain_len)) {
                 goto err;
             }
-            func_0011D380(out, chain, length);
+            mp_memcpy(out, chain, length);
             break;
         }
     }
     ok = 1;
 err:
     if (ctx != 0) {
-        func_L39_004DF0E0(ctx);
+        hmac_ctx_free(ctx);
     }
     if (next_ctx != 0) {
-        func_L39_004DF0E0(next_ctx);
+        hmac_ctx_free(next_ctx);
     }
-    func_0011D534(chain, 0, 0x40);
+    mp_memset(chain, 0, 0x40);
     return ok;
 }
 /* localdecomp:end func_L39_004EF078 */
 
 /* localdecomp:start func_L39_004EF240 */
-extern s32 func_L39_004EF078(s32, u8 *, s32, s32, s32, u8 *, s32);
+extern s32 tls1_p_hash(s32, u8 *, s32, s32, s32, u8 *, s32);
 
 /* tls1_prf: Combine the MD5 and SHA-1 streams for the supplied secret and seed lengths using
  * scratch. Return 1 after writing length bytes to out or zero on failure. */
-s32 func_L39_004EF240(s32 md5, s32 sha1, s32 seed, s32 seed_len, u8 *secret, s32 secret_len, u8 *out, u8 *scratch, s32 length) {
+s32 tls1_prf(s32 md5, s32 sha1, s32 seed, s32 seed_len, u8 *secret, s32 secret_len, u8 *out, u8 *scratch, s32 length) {
     s32 half = secret_len / 2;
     u8 *second = secret + half;
     s32 i;
@@ -1188,10 +1192,10 @@ s32 func_L39_004EF240(s32 md5, s32 sha1, s32 seed, s32 seed_len, u8 *secret, s32
     /* An odd-length secret shares the middle byte between both halves. */
     half += secret_len & 1;
 
-    if (!func_L39_004EF078(md5, secret, half, seed, seed_len, out, length)) {
+    if (!tls1_p_hash(md5, secret, half, seed, seed_len, out, length)) {
         return 0;
     }
-    if (!func_L39_004EF078(sha1, second, half, seed, seed_len, scratch, length)) {
+    if (!tls1_p_hash(sha1, second, half, seed, seed_len, scratch, length)) {
         return 0;
     }
     for (i = 0; i < length; i++) {
@@ -1202,29 +1206,29 @@ s32 func_L39_004EF240(s32 md5, s32 sha1, s32 seed, s32 seed_len, u8 *secret, s32
 /* localdecomp:end func_L39_004EF240 */
 
 /* localdecomp:start func_L39_004EF350 */
-extern char D_L39_004789E0[];
+extern char tls_key_expansion_label[];
 typedef struct Tls1GenerateKeyBlockView_004EF350 { u8 pad[0x44]; u8 server_random[32]; u8 client_random[32]; } Tls1GenerateKeyBlockView_004EF350;
 typedef struct Tls1GenerateKeyBlockView2_004EF350 { u8 pad[0x104]; s32 md5; s32 sha1; } Tls1GenerateKeyBlockView2_004EF350;
-typedef struct Sess_004EF350 { u8 pad[0x10]; s32 master_key_length; u8 master_key[48]; } Sess_004EF350;
+typedef struct SslSession { u8 pad[0x10]; s32 master_key_length; u8 master_key[48]; } SslSession;
 typedef struct Tls1GenerateKeyBlockView3_004EF350 {
     u8 pad[0x54];
     Tls1GenerateKeyBlockView_004EF350 *s3;
     u8 pad58[0xB0 - 0x58];
-    Sess_004EF350 *session;
+    SslSession *session;
     u8 padB4[0xDC - 0xB4];
     Tls1GenerateKeyBlockView2_004EF350 *ctx;
 } Tls1GenerateKeyBlockView3_004EF350;
 
 /* tls1_generate_key_block: Expand the master secret of ssl with the server and client randoms
  * using scratch. Return 1 for length bytes written to out or zero on failure. */
-s32 func_L39_004EF350(Tls1GenerateKeyBlockView3_004EF350 *ssl, u8 *out, u8 *scratch, s32 length) {
+s32 tls1_generate_key_block(Tls1GenerateKeyBlockView3_004EF350 *ssl, u8 *out, u8 *scratch, s32 length) {
     u8 seed[32 * 2 + 20];
 
     /* The key expansion label is followed by the server random first. */
-    __builtin_memcpy(seed, D_L39_004789E0, 13);
+    __builtin_memcpy(seed, tls_key_expansion_label, 13);
     __builtin_memcpy(&seed[13], ssl->s3->server_random, 32);
     __builtin_memcpy(&seed[13 + 32], ssl->s3->client_random, 32);
-    return func_L39_004EF240(ssl->ctx->md5, ssl->ctx->sha1, (s32)seed, 13 + 32 * 2,
+    return tls1_prf(ssl->ctx->md5, ssl->ctx->sha1, (s32)seed, 13 + 32 * 2,
                              ssl->session->master_key, ssl->session->master_key_length,
                              out, scratch, length);
 }
@@ -1236,7 +1240,7 @@ typedef struct {
     u8 pad0[0x10];
     unsigned long algorithms;
     unsigned long algo_strength;
-} CIPH_004EF448;
+} SslCipher;
 
 typedef struct {
     u8 pad0[0xC];
@@ -1247,19 +1251,19 @@ typedef struct {
     u8 server_random[0x20];
     u8 client_random[0x20];
     u8 pad84[0x15C - 0x84];
-    CIPH_004EF448 *new_cipher;
+    SslCipher *new_cipher;
     u8 pad160[0x184 - 0x160];
     s32 key_block_length;
     u8 *key_block;
     void *new_sym_enc;
     void *new_hash;
-} Tls1ChangeCipherStateView_004EF448;
+} Ssl3State;
 
 typedef struct {
     s32 mac_size;
     void *hmac;
     void *cipher;
-} DIR_004EF448;
+} SslCipherDirection;
 
 typedef struct {
     u8 pad0[4];
@@ -1270,37 +1274,37 @@ typedef struct {
     u8 pad0[0x104];
     s32 md5;
     s32 sha1;
-} CTX_004EF448;
+} SslContext;
 
 typedef struct {
     u8 pad0[0x54];
-    Tls1ChangeCipherStateView_004EF448 *s3;
+    Ssl3State *s3;
     u8 pad58[0x68 - 0x58];
-    DIR_004EF448 rd;
-    DIR_004EF448 wr;
+    SslCipherDirection rd;
+    SslCipherDirection wr;
     void (*hmac_free)(void *);
     u8 pad84[0xB0 - 0x84];
     SESS_004EF448 *session;
     u8 padB4[0xDC - 0xB4];
-    CTX_004EF448 *ctx;
-} SSL_004EF448;
+    SslContext *ctx;
+} SslConnection;
 
 /* memcpy and memset under their real return type (the file declares them void) */
-extern void *func_0011D380_004EF448(void *, const void *, u32);
-extern void *func_0011D534_004EF448(void *, s32, u32);
-extern char D_L39_004789F0[];
-extern char D_L39_00478A08[];
-extern char D_L39_00478A20[];
-extern char D_L39_00478A30[];
-extern void *func_L39_004DE550(void);
-extern s32 func_L39_004DE458(void *);
-extern s32 func_L39_004DE8F8(void *);
-extern s32 func_L01_004CC758(void *);
-extern s32 func_L39_00504B50(void *, void *, u8 *, u8 *, s32);
+extern void *mp_memcpy_004EF448(void *, const void *, u32);
+extern void *mp_memset_004EF448(void *, s32, u32);
+extern char tls_client_write_label[];
+extern char tls_server_write_label[];
+extern char tls_iv_block_label[];
+extern char tls1_iv_empty_secret[];
+extern void *evp_cipher_ctx_new(void);
+extern s32 evp_cipher_ctx_reset(void *);
+extern s32 evp_cipher_key_length(void *);
+extern s32 level_widget_get_color(void *);
+extern s32 EVP_CipherInit(void *, void *, u8 *, u8 *, s32);
 
 /* tls1_change_cipher_state: Install cipher and HMAC state for the direction selected by which on
  * ssl and reset its sequence. Return 1 on success or zero on failure. */
-s32 func_L39_004EF448(SSL_004EF448 *ssl, s32 which) {
+s32 tls1_change_cipher_state(SslConnection *ssl, s32 which) {
     u8 *cursor, *key_block, *mac_secret;
     u8 *exp_label;
     u8 seed[20 + 32 * 2];
@@ -1310,7 +1314,7 @@ s32 func_L39_004EF448(SSL_004EF448 *ssl, s32 which) {
     u8 iv_tmp[0x40];
     u8 *mac_key, *key, *iv;
     s32 client_write;
-    DIR_004EF448 *direction;
+    SslCipherDirection *direction;
     void *cipher_ctx;
     void *cipher;
     void *digest;
@@ -1322,37 +1326,37 @@ s32 func_L39_004EF448(SSL_004EF448 *ssl, s32 which) {
 
     if (which & 1) {
         direction = &ssl->rd;
-        func_0011D534_004EF448(ssl->s3->read_sequence, 0, 8);
+        mp_memset_004EF448(ssl->s3->read_sequence, 0, 8);
         mac_secret = ssl->s3->read_mac_secret;
     } else {
         direction = &ssl->wr;
-        func_0011D534_004EF448(ssl->s3->write_sequence, 0, 8);
+        mp_memset_004EF448(ssl->s3->write_sequence, 0, 8);
         mac_secret = ssl->s3->write_mac_secret;
     }
 
-    if (direction->cipher == 0 && (direction->cipher = func_L39_004DE550()) == 0) {
+    if (direction->cipher == 0 && (direction->cipher = evp_cipher_ctx_new()) == 0) {
         goto err;
     }
-    if (direction->hmac == 0 && (direction->hmac = func_L39_004DF010()) == 0) {
+    if (direction->hmac == 0 && (direction->hmac = hmac_ctx_new()) == 0) {
         goto err;
     }
-    ssl->hmac_free = func_L39_004DF0E0;
-    if (!func_L39_004DF260(direction->hmac, 0, 0, (s32)digest)) {
+    ssl->hmac_free = hmac_ctx_free;
+    if (!HMAC_Init(direction->hmac, 0, 0, (s32)digest)) {
         goto err;
     }
-    direction->mac_size = func_L01_00494120((s32)digest);
+    direction->mac_size = hash_method_digest_size((s32)digest);
     cipher_ctx = direction->cipher;
-    if (!func_L39_004DE458(cipher_ctx)) {
+    if (!evp_cipher_ctx_reset(cipher_ctx)) {
         goto err;
     }
 
     cursor = ssl->s3->key_block;
-    mac_len = func_L01_00494120((s32)digest);
+    mac_len = hash_method_digest_size((s32)digest);
     key_len = (s32)(ssl->s3->new_cipher->algo_strength & 0xFF);
     if (key_len == 0) {
-        key_len = func_L39_004DE8F8(cipher);
+        key_len = evp_cipher_key_length(cipher);
     }
-    iv_len = func_L01_004CC758(cipher);
+    iv_len = level_widget_get_color(cipher);
     /* Client write and server read share the same MAC, key and IV offsets. */
     if (which == 0x12 || which == 0x21) {
         mac_key = &cursor[0];
@@ -1361,7 +1365,7 @@ s32 func_L39_004EF448(SSL_004EF448 *ssl, s32 which) {
         offset += key_len + key_len;
         iv = &cursor[offset];
         offset += iv_len + iv_len;
-        exp_label = (u8 *)D_L39_004789F0;
+        exp_label = (u8 *)tls_client_write_label;
         exp_label_len = 16;
         client_write = 1;
     } else {
@@ -1372,41 +1376,41 @@ s32 func_L39_004EF448(SSL_004EF448 *ssl, s32 which) {
         offset += key_len + iv_len;
         iv = &cursor[offset];
         offset += iv_len;
-        exp_label = (u8 *)D_L39_00478A08;
+        exp_label = (u8 *)tls_server_write_label;
         exp_label_len = 16;
         client_write = 0;
     }
 
     if (offset > ssl->s3->key_block_length) {
-        func_L39_004BC6C8(20, 0xD2, 0x9D, 0, 0);
+        ERR_put_error(20, 0xD2, 0x9D, 0, 0);
         goto err2;
     }
 
-    func_0011D380_004EF448(mac_secret, mac_key, mac_len);
+    mp_memcpy_004EF448(mac_secret, mac_key, mac_len);
     if (export_cipher) {
         cursor = seed;
-        func_0011D380_004EF448(cursor, exp_label, exp_label_len);
+        mp_memcpy_004EF448(cursor, exp_label, exp_label_len);
         cursor += exp_label_len;
         __builtin_memcpy(cursor, ssl->s3->client_random, 32);
         cursor += 32;
         __builtin_memcpy(cursor, ssl->s3->server_random, 32);
         cursor += 32;
-        if (!func_L39_004EF240(ssl->ctx->md5, ssl->ctx->sha1, (s32)seed, cursor - seed, key, key_len,
-                               expanded_key, key_tmp, func_L39_004DE8F8(cipher))) {
+        if (!tls1_prf(ssl->ctx->md5, ssl->ctx->sha1, (s32)seed, cursor - seed, key, key_len,
+                               expanded_key, key_tmp, evp_cipher_key_length(cipher))) {
             return 0;
         }
         key = expanded_key;
 
         if (iv_len > 0) {
             cursor = seed;
-            __builtin_memcpy(cursor, D_L39_00478A20, 8);
+            __builtin_memcpy(cursor, tls_iv_block_label, 8);
             cursor += 8;
             __builtin_memcpy(cursor, ssl->s3->client_random, 32);
             cursor += 32;
             __builtin_memcpy(cursor, ssl->s3->server_random, 32);
             cursor += 32;
-            if (!func_L39_004EF240(ssl->ctx->md5, ssl->ctx->sha1, (s32)seed, cursor - seed,
-                                   (u8 *)D_L39_00478A30, 0, iv_block, iv_tmp, iv_len * 2)) {
+            if (!tls1_prf(ssl->ctx->md5, ssl->ctx->sha1, (s32)seed, cursor - seed,
+                                   (u8 *)tls1_iv_empty_secret, 0, iv_block, iv_tmp, iv_len * 2)) {
                 return 0;
             }
             if (client_write) {
@@ -1419,16 +1423,16 @@ s32 func_L39_004EF448(SSL_004EF448 *ssl, s32 which) {
 
     ssl->session->key_arg_length = 0;
 
-    if (!func_L39_00504B50(cipher_ctx, cipher, key, iv, which & 2)) {
+    if (!EVP_CipherInit(cipher_ctx, cipher, key, iv, which & 2)) {
         return 0;
     }
-    func_0011D534_004EF448(expanded_key, 0, sizeof(expanded_key));
-    func_0011D534_004EF448(key_tmp, 0, sizeof(key_tmp));
-    func_0011D534_004EF448(iv_block, 0, sizeof(iv_block));
-    func_0011D534_004EF448(iv_tmp, 0, sizeof(iv_tmp));
+    mp_memset_004EF448(expanded_key, 0, sizeof(expanded_key));
+    mp_memset_004EF448(key_tmp, 0, sizeof(key_tmp));
+    mp_memset_004EF448(iv_block, 0, sizeof(iv_block));
+    mp_memset_004EF448(iv_tmp, 0, sizeof(iv_tmp));
     return 1;
 err:
-    func_L39_004BC6C8(20, 0xD2, 0x21, 0, 0);
+    ERR_put_error(20, 0xD2, 0x21, 0, 0);
 err2:
     return 0;
 }
@@ -1456,18 +1460,18 @@ typedef struct {
     SESS_004EF8F8 *session;
 } SSL_004EF8F8;
 
-extern s32 func_L39_004CA3D0(s32, void **, void **);
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern s32 func_L39_004DE8F8(void *);
-extern s32 func_L01_004CC758(void *);
-extern void func_L39_004EBF88(SSL_004EF8F8 *);
-extern void *func_L39_004BEED8(s32);
-extern void func_L39_004BEF28(void *);
-extern s32 func_L39_004EF350();
+extern s32 ssl_cipher_get_evp(s32, void **, void **);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern s32 evp_cipher_key_length(void *);
+extern s32 level_widget_get_color(void *);
+extern void ssl3_cleanup_key_block(SSL_004EF8F8 *);
+extern void *CRYPTO_malloc(s32);
+extern void CRYPTO_free(void *);
+extern s32 tls1_generate_key_block();
 
 /* tls1_setup_key_block: Resolve the cipher and digest of ssl and prepare key material for both
  * directions once. Return 1 on success or zero on failure. */
-s32 func_L39_004EF8F8(SSL_004EF8F8 *ssl) {
+s32 tls1_setup_key_block(SSL_004EF8F8 *ssl) {
     u8 *block;
     u8 *scratch;
     void *cipher;
@@ -1478,37 +1482,37 @@ s32 func_L39_004EF8F8(SSL_004EF8F8 *ssl) {
         return 1;
     }
 
-    if (!func_L39_004CA3D0(ssl->session->cipher, &cipher, &hash)) {
-        func_L39_004BC6C8(0x14, 0xD4, 0x8A, 0, 0);
+    if (!ssl_cipher_get_evp(ssl->session->cipher, &cipher, &hash)) {
+        ERR_put_error(0x14, 0xD4, 0x8A, 0, 0);
         return 0;
     }
 
     ssl->s3->new_sym_enc = cipher;
     ssl->s3->new_hash = hash;
 
-    length = func_L39_004DE8F8(cipher) + func_L01_00494120((s32)hash) + func_L01_004CC758(cipher);
+    length = evp_cipher_key_length(cipher) + hash_method_digest_size((s32)hash) + level_widget_get_color(cipher);
     length = length * 2 + 1;
 
-    func_L39_004EBF88(ssl);
+    ssl3_cleanup_key_block(ssl);
 
-    if ((block = func_L39_004BEED8(length)) == 0) {
+    if ((block = CRYPTO_malloc(length)) == 0) {
         goto err;
     }
-    if ((scratch = func_L39_004BEED8(length)) == 0) {
+    if ((scratch = CRYPTO_malloc(length)) == 0) {
         goto err;
     }
 
     ssl->s3->key_block_length = length;
     ssl->s3->key_block = block;
 
-    if (!func_L39_004EF350(ssl, block, scratch, length)) {
+    if (!tls1_generate_key_block(ssl, block, scratch, length)) {
         goto end;
     }
-    func_0011D534(scratch, 0, length);
-    func_L39_004BEF28(scratch);
+    mp_memset(scratch, 0, length);
+    CRYPTO_free(scratch);
     return 1;
 err:
-    func_L39_004BC6C8(0x14, 0xD4, 0x21, 0, 0);
+    ERR_put_error(0x14, 0xD4, 0x21, 0, 0);
 end:
     return 0;
 }
@@ -1522,7 +1526,7 @@ typedef struct {
     u32 off;
     u8 *data;
     u8 *input;
-} Rec_004EFA50;
+} SslRecord;
 
 typedef struct {
     unsigned long flags;
@@ -1548,17 +1552,17 @@ typedef struct {
     unsigned long options;
 } SSL_004EFA50;
 
-extern void *func_L39_00505060(void *);
-extern s32 func_L39_004DE908(void *);
-extern void func_L39_00504A30(void *, u8 *, u8 *, u32);
-extern s32 func_11D2EC(void *, void *, s32);
-extern s32 func_L39_004C9F50(void *, s32, s32);
-extern char D_L39_00478A38[];
+extern void *evp_cipher_ctx_cipher(void *);
+extern s32 evp_cipher_ctx_block_size(void *);
+extern void method_call_finish_b(void *, u8 *, u8 *, u32);
+extern s32 mp_memcmp_short(void *, void *, s32);
+extern s32 ssl3_send_alert(void *, s32, s32);
+extern char tls_initial_sequence[];
 
 /* tls1_enc: Encrypt the outgoing TLS record for send or decrypt the incoming record on ssl.
  * Return 1 on success or zero after a padding alert. */
-s32 func_L39_004EFA50(SSL_004EFA50 *ssl, s32 send) {
-    Rec_004EFA50 *record;
+s32 tls1_enc(SSL_004EFA50 *ssl, s32 send) {
+    SslRecord *record;
     void *ctx;
     unsigned long length;
     s32 block_size, padding, last_byte, value, index;
@@ -1566,25 +1570,25 @@ s32 func_L39_004EFA50(SSL_004EFA50 *ssl, s32 send) {
     Dir_004EFA50 *direction;
 
     if (send) {
-        record = (Rec_004EFA50 *)((u8 *)ssl->s3 + 0xCC);
+        record = (SslRecord *)((u8 *)ssl->s3 + 0xCC);
         direction = &ssl->wr;
     } else {
-        record = (Rec_004EFA50 *)((u8 *)ssl->s3 + 0xB4);
+        record = (SslRecord *)((u8 *)ssl->s3 + 0xB4);
         direction = &ssl->rd;
     }
     ctx = direction->enc_ctx;
     if (ctx == 0) {
         cipher = 0;
     } else {
-        cipher = func_L39_00505060(ctx);
+        cipher = evp_cipher_ctx_cipher(ctx);
     }
 
     if (ssl->session == 0 || ctx == 0 || cipher == 0) {
-        ((void *(*)(void *, void *, s32))func_0011D380)(record->data, record->input, record->length);
+        ((void *(*)(void *, void *, s32))mp_memcpy)(record->data, record->input, record->length);
         record->input = record->data;
     } else {
         length = record->length;
-        block_size = func_L39_004DE908(ctx);
+        block_size = evp_cipher_ctx_block_size(ctx);
 
         if (block_size != 1 && send) {
             padding = block_size - ((s32)length % block_size);
@@ -1602,13 +1606,13 @@ s32 func_L39_004EFA50(SSL_004EFA50 *ssl, s32 send) {
             record->length += padding;
         }
 
-        func_L39_00504A30(ctx, record->data, record->input, length);
+        method_call_finish_b(ctx, record->data, record->input, length);
 
         if (block_size != 1 && !send) {
             last_byte = padding = record->data[length - 1];
             padding++;
             if (ssl->options & 0x200) {
-                if (func_11D2EC(ssl->s3->read_sequence, D_L39_00478A38, 8) == 0 && !(last_byte & 1)) {
+                if (mp_memcmp_short(ssl->s3->read_sequence, tls_initial_sequence, 8) == 0 && !(last_byte & 1)) {
                     ssl->s3->flags |= 8;
                 }
                 if (ssl->s3->flags & 8) {
@@ -1616,14 +1620,14 @@ s32 func_L39_004EFA50(SSL_004EFA50 *ssl, s32 send) {
                 }
             }
             if (padding > (s32)record->length) {
-                func_L39_004BC6C8(20, 0xD3, 0x81, 0, 0);
-                func_L39_004C9F50(ssl, 2, 21);
+                ERR_put_error(20, 0xD3, 0x81, 0, 0);
+                ssl3_send_alert(ssl, 2, 21);
                 return 0;
             }
             for (value = (s32)(length - padding); value < (s32)length; value++) {
                 if (record->data[value] != last_byte) {
-                    func_L39_004BC6C8(20, 0xD3, 0x93, 0, 0);
-                    func_L39_004C9F50(ssl, 2, 21);
+                    ERR_put_error(20, 0xD3, 0x93, 0, 0);
+                    ssl3_send_alert(ssl, 2, 21);
                     return 0;
                 }
             }
@@ -1635,18 +1639,18 @@ s32 func_L39_004EFA50(SSL_004EFA50 *ssl, s32 send) {
 /* localdecomp:end func_L39_004EFA50 */
 
 /* localdecomp:start func_L39_004EFD20 */
-extern s32 func_L39_00505120(void *, void *);
-extern void func_L39_004DD7A8(void *, void *, s32 *);
+extern s32 EVP_MD_CTX_copy(void *, void *);
+extern void evp_digest_final(void *, void *, s32 *);
 
 /* tls1_cert_verify_mac: Finish a copy of digest using the scratch context of ssl. Return bytes
  * written to out for CertificateVerify or zero on failure. */
-s32 func_L39_004EFD20(u8 *ssl, void *digest, void *out) {
+s32 tls1_cert_verify_mac(u8 *ssl, void *digest, void *out) {
     s32 length;
 
-    if (!func_L39_00505120(*(void **)(ssl + 0x128), digest)) {
+    if (!EVP_MD_CTX_copy(*(void **)(ssl + 0x128), digest)) {
         return 0;
     }
-    func_L39_004DD7A8(*(void **)(ssl + 0x128), out, &length);
+    evp_digest_final(*(void **)(ssl + 0x128), out, &length);
     return length;
 }
 /* localdecomp:end func_L39_004EFD20 */
@@ -1654,7 +1658,7 @@ s32 func_L39_004EFD20(u8 *ssl, void *digest, void *out) {
 /* localdecomp:start func_L39_004EFD78 */
 /* tls1_final_finish_mac: Use the label of label_len bytes and both handshake digests of ssl for
  * Finished. Return 12 bytes in out or zero on failure. */
-s32 func_L39_004EFD78(u8 *ssl, void *md5, void *sha1, void *label, s32 label_len, u8 *out)
+s32 tls1_final_finish_mac(u8 *ssl, void *md5, void *sha1, void *label, s32 label_len, u8 *out)
 {
     u8 seed[0x40];
     u8 scratch[12];
@@ -1662,21 +1666,21 @@ s32 func_L39_004EFD78(u8 *ssl, void *md5, void *sha1, void *label, s32 label_len
     u8 *cursor;
 
     cursor = seed;
-    func_0011D380(cursor, label, label_len);
+    mp_memcpy(cursor, label, label_len);
     cursor += label_len;
 
-    if (!func_L39_00505120(*(void **)(ssl + 0x128), md5)) {
+    if (!EVP_MD_CTX_copy(*(void **)(ssl + 0x128), md5)) {
         return 0;
     }
-    func_L39_004DD7A8(*(void **)(ssl + 0x128), cursor, &digest_len);
+    evp_digest_final(*(void **)(ssl + 0x128), cursor, &digest_len);
     cursor += digest_len;
-    if (!func_L39_00505120(*(void **)(ssl + 0x128), sha1)) {
+    if (!EVP_MD_CTX_copy(*(void **)(ssl + 0x128), sha1)) {
         return 0;
     }
-    func_L39_004DD7A8(*(void **)(ssl + 0x128), cursor, &digest_len);
+    evp_digest_final(*(void **)(ssl + 0x128), cursor, &digest_len);
     cursor += digest_len;
 
-    if (!func_L39_004EF240(*(s32 *)(*(u8 **)(ssl + 0xDC) + 0x104), *(s32 *)(*(u8 **)(ssl + 0xDC) + 0x108),
+    if (!tls1_prf(*(s32 *)(*(u8 **)(ssl + 0xDC) + 0x104), *(s32 *)(*(u8 **)(ssl + 0xDC) + 0x108),
                            (s32)seed, cursor - seed,
                            *(u8 **)(ssl + 0xB0) + 0x14, *(s32 *)(*(u8 **)(ssl + 0xB0) + 0x10),
                            out, scratch, 12)) {
@@ -1696,11 +1700,11 @@ typedef struct {
     u8 *input;
 } Tls1MacView_004EFE90;
 
-extern s32 func_L01_004CC748(void *);
+extern s32 level_widget_get_position(void *);
 
 /* tls1_mac: Compute the MAC in md over the sequence, TLS header and payload of ssl. Use the
  * write side for send and advance its sequence. Return the digest size or zero. */
-s32 func_L39_004EFE90(u8 *ssl, u8 *md, s32 send) {
+s32 tls1_mac(u8 *ssl, u8 *md, s32 send) {
     Tls1MacView_004EFE90 *record;
     u8 *secret;
     u8 *sequence;
@@ -1721,7 +1725,7 @@ s32 func_L39_004EFE90(u8 *ssl, u8 *md, s32 send) {
         hmac = *(void **)(ssl + 0x6C);
     }
 
-    md_size = func_L01_00494120(func_L01_004CC748(hmac));
+    md_size = hash_method_digest_size(level_widget_get_position(hmac));
 
     header[0] = record->type;
     /* TLS 1.0 uses wire version 3,1. */
@@ -1730,13 +1734,13 @@ s32 func_L39_004EFE90(u8 *ssl, u8 *md, s32 send) {
     header[3] = record->length >> 8;
     header[4] = record->length;
 
-    if (!func_L39_004DF260(hmac, secret, md_size, 0)) {
+    if (!HMAC_Init(hmac, secret, md_size, 0)) {
         return 0;
     }
-    func_L39_004DF408(hmac, sequence, 8);
-    func_L39_004DF408(hmac, header, 5);
-    func_L39_004DF408(hmac, record->input, record->length);
-    if (!func_L39_004DF410(hmac, md, &md_size)) {
+    HMAC_Update(hmac, sequence, 8);
+    HMAC_Update(hmac, header, 5);
+    HMAC_Update(hmac, record->input, record->length);
+    if (!HMAC_Final(hmac, md, &md_size)) {
         return 0;
     }
 
@@ -1750,7 +1754,7 @@ s32 func_L39_004EFE90(u8 *ssl, u8 *md, s32 send) {
 /* localdecomp:end func_L39_004EFE90 */
 
 /* localdecomp:start func_L39_004EFFE8 */
-extern char D_L39_00478A48[] __attribute__((aligned(8)));
+extern char tls_master_secret_label[] __attribute__((aligned(8)));
 typedef struct Tls1GenerateMasterSecretView_004EFFE8 { u8 pad[0x44]; u8 server_random[32]; u8 client_random[32]; } Tls1GenerateMasterSecretView_004EFFE8;
 typedef struct Tls1GenerateMasterSecretView2_004EFFE8 { u8 pad[0x104]; s32 md5; s32 sha1; } Tls1GenerateMasterSecretView2_004EFFE8;
 typedef struct Sess_004EFFE8 { u8 pad[0x14]; u8 master_key[48]; } Sess_004EFFE8;
@@ -1766,16 +1770,16 @@ typedef struct Tls1GenerateMasterSecretView3_004EFFE8 {
 /* OpenSSL's tls1_generate_master_secret */
 /* tls1_generate_master_secret: Derive the TLS master secret from len bytes of premaster and the
  * handshake randoms. Store it in the session of ssl. Return 48 or zero on failure. */
-s32 func_L39_004EFFE8(Tls1GenerateMasterSecretView3_004EFFE8 *ssl, u8 *unused, u8 *premaster, s32 len)
+s32 tls1_generate_master_secret(Tls1GenerateMasterSecretView3_004EFFE8 *ssl, u8 *unused, u8 *premaster, s32 len)
 {
     u8 buf[13 + 32 * 2] __attribute__((aligned(8)));
     u8 scratch[48];
 
     /* The master secret label is followed by the client random first. */
-    __builtin_memcpy(buf, D_L39_00478A48, 13);
+    __builtin_memcpy(buf, tls_master_secret_label, 13);
     __builtin_memcpy(&buf[13], ssl->s3->client_random, 32);
     __builtin_memcpy(&buf[13 + 32], ssl->s3->server_random, 32);
-    if (!func_L39_004EF240(ssl->ctx->md5, ssl->ctx->sha1, (s32)buf, 13 + 32 * 2, premaster, len,
+    if (!tls1_prf(ssl->ctx->md5, ssl->ctx->sha1, (s32)buf, 13 + 32 * 2, premaster, len,
                            ssl->session->master_key, scratch, 48)) {
         return 0;
     }
@@ -1785,7 +1789,7 @@ s32 func_L39_004EFFE8(Tls1GenerateMasterSecretView3_004EFFE8 *ssl, u8 *unused, u
 
 /* localdecomp:start func_L39_004F00E8 */
 /* tls1_alert_code: Return code for an alert supported by TLS 1.0 or -1 otherwise. */
-s32 func_L39_004F00E8(u32 code) {
+s32 tls1_alert_code(u32 code) {
     switch (code) {
     case 0: return 0;
     case 10: return 10;
@@ -1821,23 +1825,23 @@ typedef struct {
     s32 hi;
     u32 lo;
     u32 ns;
-} CryptoTimeCompareView_004F01D8;
+} CryptoTime;
 
 typedef struct {
     s32 f0;
     s32 f4;
-    CryptoTimeCompareView_004F01D8 t;
+    CryptoTime t;
 } CryptoTimeCompareView2_004F01D8;
 
 /* crypto_time_compare: Compare the two timestamps, substituting zero for null. Write -1, 0 or 1
  * to out and return zero. */
-s32 func_L39_004F01D8(CryptoTimeCompareView2_004F01D8 *left, CryptoTimeCompareView2_004F01D8 *right, s32 *out) {
-    CryptoTimeCompareView_004F01D8 zero;
-    CryptoTimeCompareView_004F01D8 *first;
-    CryptoTimeCompareView_004F01D8 *second;
+s32 crypto_time_compare(CryptoTimeCompareView2_004F01D8 *left, CryptoTimeCompareView2_004F01D8 *right, s32 *out) {
+    CryptoTime zero;
+    CryptoTime *first;
+    CryptoTime *second;
     s32 order;
 
-    func_0011D534(&zero, 0, sizeof(zero));
+    mp_memset(&zero, 0, sizeof(zero));
     first = (left == 0) ? &zero : &left->t;
     second = (right == 0) ? &zero : &right->t;
     if (first->hi > second->hi) {
@@ -1888,35 +1892,35 @@ typedef struct {
     s32 days[2][13];
 } CryptoTimeFormatView3_004F02A0;
 
-extern u8 D_L39_00478BF8[];
-extern u8 D_L39_00478C18[];
-extern u8 D_L39_00478C40[];
+extern u8 crypto_utc_time_format[];
+extern u8 crypto_generalized_time_format[];
+extern u8 crypto_separated_time_format[];
 
-extern void *func_L39_004DBA08(void);
-extern BN_004F02A0 *func_L39_004FC380_004F02A0(void);
-extern s32 func_L39_004FC6F8_004F02A0(BN_004F02A0 *, unsigned long);
-extern unsigned long func_L39_004FD228_004F02A0(BN_004F02A0 *, unsigned long);
-extern BN_004F02A0 *func_L39_004FC580_004F02A0(BN_004F02A0 *);
-extern s32 func_L39_004FD500_004F02A0(BN_004F02A0 *, unsigned long);
-extern s32 func_L39_004FD678_004F02A0(BN_004F02A0 *, unsigned long);
-extern unsigned long func_L39_004FD2D0_004F02A0(BN_004F02A0 *, unsigned long);
-extern s32 func_L39_004FB9A0_004F02A0(BN_004F02A0 *, BN_004F02A0 *, BN_004F02A0 *);
-extern s32 func_L39_004FBDA0_004F02A0(BN_004F02A0 *, BN_004F02A0 *, BN_004F02A0 *);
-extern s32 func_L39_004FD3B0_004F02A0(BN_004F02A0 *, unsigned long);
-extern void func_L39_004FC228_004F02A0(BN_004F02A0 *);
-extern s32 func_L39_004FCB28_004F02A0(BN_004F02A0 *, BN_004F02A0 *, s32);
-extern unsigned long func_L39_004FC668_004F02A0(BN_004F02A0 *);
-extern void func_0011D534(void *, s32, s32);
-extern s32 func_00120048(u8 *, u8 *, ...);
+extern void *crypto_get_globals(void);
+extern BN_004F02A0 *BN_new_004F02A0(void);
+extern s32 BN_set_word_004F02A0(BN_004F02A0 *, unsigned long);
+extern unsigned long BN_mod_word_004F02A0(BN_004F02A0 *, unsigned long);
+extern BN_004F02A0 *BN_dup_004F02A0(BN_004F02A0 *);
+extern s32 BN_sub_word_004F02A0(BN_004F02A0 *, unsigned long);
+extern s32 BN_mul_word_004F02A0(BN_004F02A0 *, unsigned long);
+extern unsigned long BN_div_word_004F02A0(BN_004F02A0 *, unsigned long);
+extern s32 BN_add_004F02A0(BN_004F02A0 *, BN_004F02A0 *, BN_004F02A0 *);
+extern s32 BN_sub_004F02A0(BN_004F02A0 *, BN_004F02A0 *, BN_004F02A0 *);
+extern s32 BN_add_word_004F02A0(BN_004F02A0 *, unsigned long);
+extern void BN_free_004F02A0(BN_004F02A0 *);
+extern s32 BN_lshift(BN_004F02A0 *, BN_004F02A0 *, s32);
+extern unsigned long BN_get_word(BN_004F02A0 *);
+extern void mp_memset(void *, s32, s32);
+extern s32 mp_sprintf(u8 *, u8 *, ...);
 
 /* crypto_time_format: Format timestamp as calendar text or binary seconds according to format.
  * Report size in plen for buf of capacity buflen. Return zero or a conversion error. */
-s32 func_L39_004F02A0(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8 *buf, s32 *plen, s32 buflen) {
+s32 crypto_time_format(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8 *buf, s32 *plen, s32 buflen) {
     CryptoTimeFormatView3_004F02A0 *globals;
     s32 status;
     CryptoTimeFormatView_004F02A0 *value;
 
-    globals = func_L39_004DBA08();
+    globals = crypto_get_globals();
     status = 0;
 
     if (buf == 0 || timestamp == 0) {
@@ -1935,7 +1939,7 @@ s32 func_L39_004F02A0(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8 
         BN_004F02A0 *leap_count;
         BN_004F02A0 *days;
         BN_004F02A0 *calendar_year;
-        days = func_L39_004FC380_004F02A0();
+        days = BN_new_004F02A0();
         if (days == 0) {
             status = 0x2715;
             goto end;
@@ -1951,66 +1955,66 @@ s32 func_L39_004F02A0(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8 
             }
             negative = 1;
         }
-        func_L39_004FC6F8_004F02A0(days, value->hi);
-        func_L39_004FCB28_004F02A0(days, days, 32);
-        func_L39_004FD3B0_004F02A0(days, value->lo);
+        BN_set_word_004F02A0(days, value->hi);
+        BN_lshift(days, days, 32);
+        BN_add_word_004F02A0(days, value->lo);
         if (negative) {
             days->neg = 1;
         }
-        sec = (s32)func_L39_004FD2D0_004F02A0(days, 60);
-        min = (s32)func_L39_004FD2D0_004F02A0(days, 60);
-        hour = (s32)func_L39_004FD2D0_004F02A0(days, 24);
-        calendar_year = func_L39_004FC580_004F02A0(days);
+        sec = (s32)BN_div_word_004F02A0(days, 60);
+        min = (s32)BN_div_word_004F02A0(days, 60);
+        hour = (s32)BN_div_word_004F02A0(days, 24);
+        calendar_year = BN_dup_004F02A0(days);
         if (calendar_year == 0) {
             status = 0x2715;
             goto end;
         }
-        func_L39_004FD678_004F02A0(calendar_year, 400);
-        func_L39_004FD2D0_004F02A0(calendar_year, 146097);
-        days_before = func_L39_004FC580_004F02A0(calendar_year);
+        BN_mul_word_004F02A0(calendar_year, 400);
+        BN_div_word_004F02A0(calendar_year, 146097);
+        days_before = BN_dup_004F02A0(calendar_year);
         if (days_before == 0) {
             status = 0x2715;
             goto end;
         }
-        func_L39_004FD3B0_004F02A0(calendar_year, 1970);
-        leap_count = func_L39_004FC580_004F02A0(calendar_year);
+        BN_add_word_004F02A0(calendar_year, 1970);
+        leap_count = BN_dup_004F02A0(calendar_year);
         if (leap_count == 0) {
             status = 0x2715;
             goto end;
         }
         if (days->neg == 0) {
-            func_L39_004FD500_004F02A0(leap_count, 1);
+            BN_sub_word_004F02A0(leap_count, 1);
         }
-        func_L39_004FD678_004F02A0(days_before, 365);
-        func_L39_004FD2D0_004F02A0(leap_count, 4);
-        func_L39_004FB9A0_004F02A0(days_before, days_before, leap_count);
-        func_L39_004FD2D0_004F02A0(leap_count, 25);
-        func_L39_004FBDA0_004F02A0(days_before, days_before, leap_count);
-        func_L39_004FD2D0_004F02A0(leap_count, 4);
-        func_L39_004FB9A0_004F02A0(days_before, days_before, leap_count);
-        func_L39_004FD500_004F02A0(days_before, 477);
+        BN_mul_word_004F02A0(days_before, 365);
+        BN_div_word_004F02A0(leap_count, 4);
+        BN_add_004F02A0(days_before, days_before, leap_count);
+        BN_div_word_004F02A0(leap_count, 25);
+        BN_sub_004F02A0(days_before, days_before, leap_count);
+        BN_div_word_004F02A0(leap_count, 4);
+        BN_add_004F02A0(days_before, days_before, leap_count);
+        BN_sub_word_004F02A0(days_before, 477);
         if (days->neg != 0 && calendar_year->neg == 0 &&
-            !(func_L39_004FD228_004F02A0(calendar_year, 400) == 0 || (func_L39_004FD228_004F02A0(calendar_year, 4) == 0 && func_L39_004FD228_004F02A0(calendar_year, 100) != 0))) {
-            func_L39_004FD3B0_004F02A0(days_before, 1);
+            !(BN_mod_word_004F02A0(calendar_year, 400) == 0 || (BN_mod_word_004F02A0(calendar_year, 4) == 0 && BN_mod_word_004F02A0(calendar_year, 100) != 0))) {
+            BN_add_word_004F02A0(days_before, 1);
         }
-        func_L39_004FBDA0_004F02A0(days, days, days_before);
+        BN_sub_004F02A0(days, days, days_before);
         if (days->neg != 0) {
-            func_L39_004FD500_004F02A0(calendar_year, 1);
-            func_L39_004FD3B0_004F02A0(days, (func_L39_004FD228_004F02A0(calendar_year, 400) == 0 || (func_L39_004FD228_004F02A0(calendar_year, 4) == 0 && func_L39_004FD228_004F02A0(calendar_year, 100) != 0)) ? 366 : 365);
+            BN_sub_word_004F02A0(calendar_year, 1);
+            BN_add_word_004F02A0(days, (BN_mod_word_004F02A0(calendar_year, 400) == 0 || (BN_mod_word_004F02A0(calendar_year, 4) == 0 && BN_mod_word_004F02A0(calendar_year, 100) != 0)) ? 366 : 365);
         }
         leap = 0;
-        yday = (s32)func_L39_004FC668_004F02A0(days);
-        if (func_L39_004FD228_004F02A0(calendar_year, 400) == 0 || (func_L39_004FD228_004F02A0(calendar_year, 4) == 0 && func_L39_004FD228_004F02A0(calendar_year, 100) != 0)) {
+        yday = (s32)BN_get_word(days);
+        if (BN_mod_word_004F02A0(calendar_year, 400) == 0 || (BN_mod_word_004F02A0(calendar_year, 4) == 0 && BN_mod_word_004F02A0(calendar_year, 100) != 0)) {
             if (yday < 366) {
                 leap = 1;
             } else {
-                func_L39_004FD3B0_004F02A0(calendar_year, 1);
+                BN_add_word_004F02A0(calendar_year, 1);
                 yday -= 366;
             }
         } else if (yday >= 365) {
-            func_L39_004FD3B0_004F02A0(calendar_year, 1);
+            BN_add_word_004F02A0(calendar_year, 1);
             yday -= 365;
-            if (func_L39_004FD228_004F02A0(calendar_year, 400) == 0 || (func_L39_004FD228_004F02A0(calendar_year, 4) == 0 && func_L39_004FD228_004F02A0(calendar_year, 100) != 0)) {
+            if (BN_mod_word_004F02A0(calendar_year, 400) == 0 || (BN_mod_word_004F02A0(calendar_year, 4) == 0 && BN_mod_word_004F02A0(calendar_year, 100) != 0)) {
                 leap = 1;
             }
         }
@@ -2022,7 +2026,7 @@ s32 func_L39_004F02A0(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8 
         }
         day++;
         if (format == 1) {
-            year = (s32)func_L39_004FC668_004F02A0(calendar_year);
+            year = (s32)BN_get_word(calendar_year);
             if (calendar_year->neg != 0 || year > 0x801 || year < 0x79E) {
                 status = 0x2723;
                 goto end;
@@ -2032,9 +2036,9 @@ s32 func_L39_004F02A0(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8 
                 status = 0x2720;
                 goto end;
             }
-            func_00120048(buf, D_L39_00478BF8, year % 100, month, day, hour, min, sec);
+            mp_sprintf(buf, crypto_utc_time_format, year % 100, month, day, hour, min, sec);
         } else if (format == 2) {
-            year = (s32)func_L39_004FC668_004F02A0(calendar_year);
+            year = (s32)BN_get_word(calendar_year);
             if (calendar_year->neg != 0 || year > 9999) {
                 status = 0x2723;
                 goto end;
@@ -2044,9 +2048,9 @@ s32 func_L39_004F02A0(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8 
                 status = 0x2720;
                 goto end;
             }
-            func_00120048(buf, D_L39_00478C18, year, month, day, hour, min, sec, value->ns / 100000000);
+            mp_sprintf(buf, crypto_generalized_time_format, year, month, day, hour, min, sec, value->ns / 100000000);
         } else if (format == 6) {
-            year = (s32)func_L39_004FC668_004F02A0(calendar_year);
+            year = (s32)BN_get_word(calendar_year);
             if (calendar_year->neg != 0 || year > 9999) {
                 status = 0x2723;
                 goto end;
@@ -2056,12 +2060,12 @@ s32 func_L39_004F02A0(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8 
                 status = 0x2720;
                 goto end;
             }
-            func_00120048(buf, D_L39_00478C40, year, month, day, hour, min, sec);
+            mp_sprintf(buf, crypto_separated_time_format, year, month, day, hour, min, sec);
         }
-        func_L39_004FC228_004F02A0(days);
-        func_L39_004FC228_004F02A0(calendar_year);
-        func_L39_004FC228_004F02A0(days_before);
-        func_L39_004FC228_004F02A0(leap_count);
+        BN_free_004F02A0(days);
+        BN_free_004F02A0(calendar_year);
+        BN_free_004F02A0(days_before);
+        BN_free_004F02A0(leap_count);
     } else if (format == 3) {
         s32 needed = 8;
         s32 fill = 0;
@@ -2098,7 +2102,7 @@ s32 func_L39_004F02A0(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8 
             status = 0x2720;
             goto end;
         }
-        func_0011D534(buf, fill, buflen - needed);
+        mp_memset(buf, fill, buflen - needed);
         *plen = buflen;
         dst = buf + buflen - 1;
         src = (u8 *)&value->lo;
@@ -2143,7 +2147,7 @@ typedef struct {
     s32 val;
     s32 width;
     s8 sep;
-} F_004F0A78;
+} CryptoTimeField;
 
 typedef struct {
     u32 *d;
@@ -2156,7 +2160,7 @@ typedef struct {
 typedef struct {
     u8 pad[0x1C8];
     s32 days[2][13];
-} C_004F0A78;
+} CryptoTimeGlobals;
 
 typedef struct {
     s32 f0;
@@ -2167,45 +2171,45 @@ typedef struct {
 } T_004F0A78;
 
 typedef struct {
-    F_004F0A78 f[10];
-} FA_004F0A78;
+    CryptoTimeField f[10];
+} CryptoTimeFieldSet;
 
-extern FA_004F0A78 D_L39_00478C68;
-extern u8 D_001B3331[];
+extern CryptoTimeFieldSet crypto_calendar_fields;
+extern u8 ctype_flags[];
 
-extern void *func_L39_004DBA08(void);
-extern BN_004F0A78 *func_L39_004FC380(void);
-extern s32 func_L39_004F1230(u8 *, u32, F_004F0A78 *, s32);
-extern s32 func_L39_004FC6F8(BN_004F0A78 *, unsigned long);
-extern unsigned long func_L39_004FD228(BN_004F0A78 *, unsigned long);
-extern BN_004F0A78 *func_L39_004FC580(BN_004F0A78 *);
-extern s32 func_L39_004FD500(BN_004F0A78 *, unsigned long);
-extern s32 func_L39_004FD678(BN_004F0A78 *, unsigned long);
-extern unsigned long func_L39_004FD2D0(BN_004F0A78 *, unsigned long);
-extern s32 func_L39_004FB9A0(BN_004F0A78 *, BN_004F0A78 *, BN_004F0A78 *);
-extern s32 func_L39_004FBDA0(BN_004F0A78 *, BN_004F0A78 *, BN_004F0A78 *);
-extern s32 func_L39_004FD3B0(BN_004F0A78 *, unsigned long);
-extern void func_L39_004FC370(BN_004F0A78 *);
-extern BN_004F0A78 *func_L39_004FC5C0(BN_004F0A78 *, BN_004F0A78 *);
-extern s32 func_L39_004FCA98(BN_004F0A78 *, s32);
-extern s32 func_L39_004FC158(BN_004F0A78 *);
-extern s32 func_L39_004FC8C0(BN_004F0A78 *, u8 *);
-extern void func_L39_004FC228(BN_004F0A78 *);
-extern s32 func_L39_004F1498(T_004F0A78 *, T_004F0A78 *, long);
+extern void *crypto_get_globals(void);
+extern BN_004F0A78 *BN_new(void);
+extern s32 crypto_time_parse_fields(u8 *, u32, CryptoTimeField *, s32);
+extern s32 BN_set_word(BN_004F0A78 *, unsigned long);
+extern unsigned long BN_mod_word(BN_004F0A78 *, unsigned long);
+extern BN_004F0A78 *BN_dup(BN_004F0A78 *);
+extern s32 BN_sub_word(BN_004F0A78 *, unsigned long);
+extern s32 BN_mul_word(BN_004F0A78 *, unsigned long);
+extern unsigned long BN_div_word(BN_004F0A78 *, unsigned long);
+extern s32 BN_add(BN_004F0A78 *, BN_004F0A78 *, BN_004F0A78 *);
+extern s32 BN_sub(BN_004F0A78 *, BN_004F0A78 *, BN_004F0A78 *);
+extern s32 BN_add_word(BN_004F0A78 *, unsigned long);
+extern void BN_init(BN_004F0A78 *);
+extern BN_004F0A78 *BN_copy(BN_004F0A78 *, BN_004F0A78 *);
+extern s32 BN_mask_bits(BN_004F0A78 *, s32);
+extern s32 BN_num_bits(BN_004F0A78 *);
+extern s32 BN_bn2bin(BN_004F0A78 *, u8 *);
+extern void BN_free(BN_004F0A78 *);
+extern s32 crypto_time_add_ms(T_004F0A78 *, T_004F0A78 *, long);
 
 /* crypto_time_parse: Decode len bytes at data in the requested calendar or binary format into
  * out. Apply the zone offset and return zero or a conversion error. */
-s32 func_L39_004F0A78(T_004F0A78 *out, s32 format, u8 *data, u32 len) {
+s32 crypto_time_parse(T_004F0A78 *out, s32 format, u8 *data, u32 len) {
     s32 status;
     s32 fraction;
     s32 zone_hour;
     s32 zone_minute;
     s32 zone_sign;
-    C_004F0A78 *globals;
+    CryptoTimeGlobals *globals;
     u32 *words;
 
     fraction = 0;
-    globals = func_L39_004DBA08();
+    globals = crypto_get_globals();
     status = 0;
     zone_hour = 0;
     zone_minute = 0;
@@ -2218,7 +2222,7 @@ s32 func_L39_004F0A78(T_004F0A78 *out, s32 format, u8 *data, u32 len) {
     words = &out->hi;
     if (format == 1 || format == 2 || format == 6) {
         s32 common_year = 0;
-        FA_004F0A78 fields = D_L39_00478C68;
+        CryptoTimeFieldSet fields = crypto_calendar_fields;
         BN_004F0A78 *total;
         BN_004F0A78 *year_count;
         BN_004F0A78 scratch;
@@ -2228,7 +2232,7 @@ s32 func_L39_004F0A78(T_004F0A78 *out, s32 format, u8 *data, u32 len) {
         s32 suffix;
         s32 leap;
 
-        total = func_L39_004FC380();
+        total = BN_new();
         if (total == 0) {
             status = 0x2715;
             goto end;
@@ -2240,7 +2244,7 @@ s32 func_L39_004F0A78(T_004F0A78 *out, s32 format, u8 *data, u32 len) {
             fields.f[0].width = 4;
             fields.f[1].sep = fields.f[2].sep = fields.f[3].sep = fields.f[4].sep = fields.f[5].sep = ':';
         }
-        count = func_L39_004F1230(data, len, fields.f, 10);
+        count = crypto_time_parse_fields(data, len, fields.f, 10);
         year = fields.f[0].val;
         month = fields.f[1].val;
         day = fields.f[2].val;
@@ -2270,14 +2274,14 @@ s32 func_L39_004F0A78(T_004F0A78 *out, s32 format, u8 *data, u32 len) {
                 zone_sign = suffix;
                 zone_minute = fields.f[7].val;
             }
-            func_L39_004FC6F8(total, year);
+            BN_set_word(total, year);
         } else if (format == 6) {
             if (count != 6) {
                 status = 0x2724;
                 goto end;
             }
             suffix = 'Z';
-            func_L39_004FC6F8(total, year);
+            BN_set_word(total, year);
         } else {
             if (count < 7) {
                 status = 0x2724;
@@ -2290,10 +2294,10 @@ s32 func_L39_004F0A78(T_004F0A78 *out, s32 format, u8 *data, u32 len) {
                 zone_sign = suffix;
                 zone_minute = fields.f[8].val;
             }
-            func_L39_004FC6F8(total, year);
+            BN_set_word(total, year);
         }
         leap = 0;
-        if (func_L39_004FD228(total, 400) == 0 || (func_L39_004FD228(total, 4) == 0 && func_L39_004FD228(total, 100) != 0)) {
+        if (BN_mod_word(total, 400) == 0 || (BN_mod_word(total, 4) == 0 && BN_mod_word(total, 100) != 0)) {
             leap = 1;
         } else {
             common_year = total->neg == 0;
@@ -2311,7 +2315,7 @@ s32 func_L39_004F0A78(T_004F0A78 *out, s32 format, u8 *data, u32 len) {
             goto end;
         }
         if (zone_sign != '+' && zone_sign != '-') {
-            s32 uppercase = (D_001B3331[suffix] & 2) ? suffix - 0x20 : suffix;
+            s32 uppercase = (ctype_flags[suffix] & 2) ? suffix - 0x20 : suffix;
             if (uppercase != 'Z') {
                 status = 0x2726;
                 goto end;
@@ -2320,41 +2324,41 @@ s32 func_L39_004F0A78(T_004F0A78 *out, s32 format, u8 *data, u32 len) {
         if (sec == 60) {
             sec = 59;
         }
-        year_count = func_L39_004FC580(total);
+        year_count = BN_dup(total);
         if (year_count == 0) {
             status = 0x2715;
             goto end;
         }
-        func_L39_004FD500(total, 1970);
+        BN_sub_word(total, 1970);
         if (total->neg == 0) {
-            func_L39_004FD500(year_count, 1);
+            BN_sub_word(year_count, 1);
         }
-        func_L39_004FD678(total, 365);
-        func_L39_004FD2D0(year_count, 4);
-        func_L39_004FB9A0(total, total, year_count);
-        func_L39_004FD2D0(year_count, 25);
-        func_L39_004FBDA0(total, total, year_count);
-        func_L39_004FD2D0(year_count, 4);
-        func_L39_004FB9A0(total, total, year_count);
-        func_L39_004FD500(total, 477);
+        BN_mul_word(total, 365);
+        BN_div_word(year_count, 4);
+        BN_add(total, total, year_count);
+        BN_div_word(year_count, 25);
+        BN_sub(total, total, year_count);
+        BN_div_word(year_count, 4);
+        BN_add(total, total, year_count);
+        BN_sub_word(total, 477);
         if (common_year && total->neg != 0) {
-            func_L39_004FD3B0(total, 1);
+            BN_add_word(total, 1);
         }
-        func_L39_004FD3B0(total, globals->days[leap][month - 1]);
-        func_L39_004FD3B0(total, day - 1);
-        func_L39_004FD678(total, 24);
-        func_L39_004FD3B0(total, hour);
-        func_L39_004FD678(total, 60);
-        func_L39_004FD3B0(total, min);
-        func_L39_004FD678(total, 60);
-        func_L39_004FD3B0(total, sec);
-        func_L39_004FC370(&scratch);
-        func_L39_004FC5C0(&scratch, total);
-        func_L39_004FCA98(&scratch, 0x40);
+        BN_add_word(total, globals->days[leap][month - 1]);
+        BN_add_word(total, day - 1);
+        BN_mul_word(total, 24);
+        BN_add_word(total, hour);
+        BN_mul_word(total, 60);
+        BN_add_word(total, min);
+        BN_mul_word(total, 60);
+        BN_add_word(total, sec);
+        BN_init(&scratch);
+        BN_copy(&scratch, total);
+        BN_mask_bits(&scratch, 0x40);
         bytes[0] = bytes[1] = bytes[2] = bytes[3] = 0;
         bytes[4] = bytes[5] = bytes[6] = bytes[7] = 0;
-        func_L39_004FC8C0(&scratch, &bytes[8 - (func_L39_004FC158(&scratch) + 7) / 8]);
-        func_L39_004FC228(&scratch);
+        BN_bn2bin(&scratch, &bytes[8 - (BN_num_bits(&scratch) + 7) / 8]);
+        BN_free(&scratch);
         words[1] = (unsigned long)bytes[7] | ((unsigned long)bytes[6] << 8) | ((unsigned long)bytes[5] << 16) | ((unsigned long)bytes[4] << 24);
         words[0] = (unsigned long)bytes[3] | ((unsigned long)bytes[2] << 8) | ((unsigned long)bytes[1] << 16) | ((unsigned long)bytes[0] << 24);
         if (total->neg != 0) {
@@ -2365,14 +2369,14 @@ s32 func_L39_004F0A78(T_004F0A78 *out, s32 format, u8 *data, u32 len) {
             }
         }
         words[2] = fraction * 100000000;
-        func_L39_004FC228(total);
-        func_L39_004FC228(year_count);
+        BN_free(total);
+        BN_free(year_count);
         {
             s32 offset = (zone_hour * 60 + zone_minute) * 60;
             if (zone_sign == '+') {
                 offset = -offset;
             }
-            func_L39_004F1498(out, out, offset * 1000);
+            crypto_time_add_ms(out, out, offset * 1000);
         }
     } else if (format == 3) {
         u8 *src;
@@ -2423,7 +2427,7 @@ end:
 /* localdecomp:start func_L39_004F1230 */
 /* crypto_time_parse_fields: Read up to count decimal fields from len bytes of data using the
  * specified separators and widths. Return the number completed. */
-s32 func_L39_004F1230(u8 *data, u32 len, F_004F0A78 *fields, s32 count) {
+s32 crypto_time_parse_fields(u8 *data, u32 len, CryptoTimeField *fields, s32 count) {
     s32 i;
     s32 pos;
     s32 ch;
@@ -2431,7 +2435,7 @@ s32 func_L39_004F1230(u8 *data, u32 len, F_004F0A78 *fields, s32 count) {
 
     pos = 0;
     for (i = 0; i < count && pos < (s32)len && (ch = (s8)data[pos++]) != 0; i++) {
-        if (!(D_001B3331[ch] & 4)) {
+        if (!(ctype_flags[ch] & 4)) {
             if (fields[i].sep != 0 && fields[i].sep != ch) {
                 goto end;
             }
@@ -2450,7 +2454,7 @@ s32 func_L39_004F1230(u8 *data, u32 len, F_004F0A78 *fields, s32 count) {
             if (ch == 0) {
                 goto end;
             }
-            if (!(D_001B3331[ch] & 4)) {
+            if (!(ctype_flags[ch] & 4)) {
                 goto end;
             }
             digits++;
@@ -2469,14 +2473,14 @@ typedef struct {
     u32 ns;
 } CryptoTimeAddView_004F1358;
 
-extern void *func_L39_004DBA08(void);
+extern void *crypto_get_globals(void);
 
 /* crypto_time_add: Add secs and nsec to src or the default time and write normalized seconds and
  * nanoseconds to dst. Return zero or a missing output error. */
-s32 func_L39_004F1358(T_004F0A78 *dst, T_004F0A78 *src, s32 nsec, s32 secs) {
+s32 crypto_time_add(T_004F0A78 *dst, T_004F0A78 *src, s32 nsec, s32 secs) {
     s32 status = 0;
     s32 carry = 0;
-    void *globals = func_L39_004DBA08();
+    void *globals = crypto_get_globals();
     CryptoTimeAddView_004F1358 *base;
     CryptoTimeAddView_004F1358 *result;
     s32 nanos;
@@ -2527,16 +2531,16 @@ typedef struct {
     u32 ns;
 } CryptoTimeAddMsView_004F1498;
 
-extern void *func_L39_004DBA08(void);
+extern void *crypto_get_globals(void);
 extern long func_00130090(long, long);
 extern long func_0012E840(long, long);
 
 /* crypto_time_add_ms: Add ms milliseconds to src or the default time, normalizing carries into
  * dst. Return zero or a missing output error. */
-s32 func_L39_004F1498(T_004F0A78 *dst, T_004F0A78 *src, long ms) {
+s32 crypto_time_add_ms(T_004F0A78 *dst, T_004F0A78 *src, long ms) {
     s32 status = 0;
     s32 carry = 0;
-    void *globals = func_L39_004DBA08();
+    void *globals = crypto_get_globals();
     CryptoTimeAddMsView_004F1498 *base;
     CryptoTimeAddMsView_004F1498 *result;
     s32 nanos, seconds;
@@ -2580,18 +2584,18 @@ s32 func_L39_004F1498(T_004F0A78 *dst, T_004F0A78 *src, long ms) {
 /* localdecomp:end func_L39_004F1498 */
 
 /* localdecomp:start func_L39_004F1608 */
-extern s32 func_L39_004ECA10(void);
+extern s32 ssl_read_clock(void);
 
 /* crypto_time_now: Read the clock in whole seconds into timestamp. Return zero or an argument or
  * clock error. */
-s32 func_L39_004F1608(T_004F0A78 *timestamp) {
+s32 crypto_time_now(T_004F0A78 *timestamp) {
     s32 status = 0;
     long now;
 
     if (timestamp == 0) {
         status = 0x2721;
     } else {
-        now = func_L39_004ECA10();
+        now = ssl_read_clock();
         if (now == -1) {
             status = 0x2723;
         } else {

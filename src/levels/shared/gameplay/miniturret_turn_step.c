@@ -1,23 +1,24 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 
 /* localdecomp:start func_L01_0032C5D0 */
 /* m2c3 */
-void func_L01_0032C6B8(void *, void *);              /* extern */
-f32 func_L01_004451A8(f32);                             /* extern */
-void func_L01_0044C280(void *, void *, void *, s32, f32); /* extern */
+void miniturret_barrel_point(void *, void *);              /* extern */
+f32 quad_ease_out(f32);                             /* extern */
+void dir_turn_towards(void *, void *, void *, s32, f32); /* extern */
 
 /* Turns the Miniturret's barrel one step from its old direction towards the new one, with an
    ease-out curve. Flags it as locked past 0.9 of the way and as finished at the end. */
-void func_L01_0032C5D0(void *moby) {
+void miniturret_turn_step(void *moby) {
     void *facing;
     void *vars;
 
     vars = (*(void **)((u8 *)(moby) + 0x68));
     facing = vars + 0x30;
-    func_L01_0044C280(facing, vars + 0x10, vars + 0x20, 0, func_L01_004451A8((*(f32 *)((u8 *)(vars) + 0x54))));
+    dir_turn_towards(facing, vars + 0x10, vars + 0x20, 0, quad_ease_out((*(f32 *)((u8 *)(vars) + 0x54))));
     (*(f32 *)((u8 *)(vars) + 0x54)) = (f32) ((*(f32 *)((u8 *)(vars) + 0x54)) + (*(f32 *)((u8 *)(vars) + 0x58)));
-    func_L01_0032C6B8(moby, facing);
+    miniturret_barrel_point(moby, facing);
     if ((*(f32 *)((u8 *)(vars) + 0x54)) > 0.9f) {
         (*(s32 *)((u8 *)(vars) + 0x50)) = 1;
     } else {

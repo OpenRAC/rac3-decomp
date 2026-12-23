@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00511B50 (src/levels/shared/L01_00511038.c). */
 #include "common.h"
 
@@ -38,41 +40,41 @@ typedef struct {
     u16 h52;
     u8 pad36[0xAA - 0x36];
     s16 h170;
-} M_50C8E8;
+} HeroItemMoby;
 typedef struct {
-    M_50C8E8 *p[3];
+    HeroItemMoby *p[3];
     u8 padC[0x28 - 0xC];
     s32 w40;
     u8 pad2C[0x50 - 0x2C];
-} E_50C8E8;
+} HeroItemMobySlot;
 typedef struct {
     u8 pad0[0xBF8];
-    M_50C8E8 *p3064;
+    HeroItemMoby *p3064;
     u8 padBFC[0x1200 - 0xBFC];
-    E_50C8E8 e[1];
+    HeroItemMobySlot e[1];
     u8 pad1250[0x12FC - 0x1250];
-    M_50C8E8 *p4860;
+    HeroItemMoby *p4860;
     u8 pad1300[0x1A24 - 0x1300];
-    M_50C8E8 *p6692;
+    HeroItemMoby *p6692;
     u8 pad1A28[0x25E4 - 0x1A28];
     u8 b9700;
-} G_50C8E8;
+} HeroItemMobys;
 typedef struct {
     u8 pad0[0x44];
     s16 h68;
     u8 pad46[0x1A0 - 0x46];
-    M_50C8E8 *arr[1];
-} H_50C8E8;
+    HeroItemMoby *arr[1];
+} PlayingScene;
 typedef struct {
     u8 pad0[0x20];
     s16 h32;
 } K_50C8E8;
 typedef struct {
     f32 m[16];
-} M_0050D430;
+} HeroMatrix;
 typedef struct {
     f32 v[4];
-} V_0050D430;
+} HeroFacingVector;
 typedef struct {
     f32 v[4];
 } __attribute__((aligned(16))) Vec4_50D4D8;
@@ -97,7 +99,7 @@ typedef struct {
     f32 m1[4][4];
     u8 pad[0x25F4 - 0x80];
     u8 mode;
-} Cam50D5B0;
+} HeroGravityFrame;
 typedef struct {
     f32 v[4];
 } __attribute__((aligned(16))) Vec4_00511618;
@@ -110,7 +112,7 @@ typedef struct {
     u8 pad[138];
     u16 h8A;
     u8 pad2[240 - 140];
-} S_50D8F8;
+} WeaponRowAmmo;
 typedef struct {
     u8 pad0[0x8A];
     u16 h8A;
@@ -125,82 +127,82 @@ typedef struct {
 typedef struct {
     u8 pad0[52];
     s32 x34;
-} G_0050F828;
+} PlayerXpTotal;
 
 typedef struct {
     u8 pad0[0x78];
     s32 color78;
-} Node_005124D8;
+} TintedMoby;
 typedef struct {
     u8 pad0[0x1340];
-    Node_005124D8 *p1340;
-    Node_005124D8 *p1344;
-    Node_005124D8 *p1348;
+    TintedMoby *p1340;
+    TintedMoby *p1344;
+    TintedMoby *p1348;
     u8 pad134C[0x1390 - 0x134C];
-    Node_005124D8 *p1390;
+    TintedMoby *p1390;
     u8 pad1394[0x2890 - 0x1394];
     f32 f2890;
     f32 f2894;
     f32 f2898;
     f32 f289C;
-} Glob_005124D8;
+} HeroItemPulseState;
 
-typedef struct Manip_00512A30 {
+typedef struct JointLayer {
     u8 pad0;
     u8 initialized;
     u8 pad2[0x1E];
     f32 scale[3];
     u8 pad2C[0x14];
-} Manip_00512A30;
+} JointLayer;
 
-extern s32 D_L01_001D6694;
+extern s32 game_mode_current_us;
 
 typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) Vector_00511038;
-extern D_001A4BE0_t D_001A4BE0;
+extern D_001A4BE0_t hero_us;
 #include "vu0.h"
-extern D_001A4BE0_t D_001A4BE0;
+extern D_001A4BE0_t hero_us;
 extern void func_L01_00510F08(f32);
 #include "vu0.h"
 extern void fe_func_0038CF68(void *, void *, f32);
 extern f32 fe_func_0038CE68(void *, void *);
 extern void fe_func_0038CE20(void *, void *, f32);
-extern D_001A4BE0_t D_001A4BE0;
-extern f32 func_003887A0(V_0050D430 *);
-extern void fe_func_0038D328(M_0050D430 *, u8 *);
-extern void fe_func_0038D5B0(M_0050D430 *, M_0050D430 *);
-extern void fe_func_0038D028(V_0050D430 *, V_0050D430 *, M_0050D430 *);
-extern D_001A4BE0_t D_001A4BE0;
+extern D_001A4BE0_t hero_us;
+extern f32 func_003887A0(HeroFacingVector *);
+extern void fe_func_0038D328(HeroMatrix *, u8 *);
+extern void fe_func_0038D5B0(HeroMatrix *, HeroMatrix *);
+extern void fe_func_0038D028(HeroFacingVector *, HeroFacingVector *, HeroMatrix *);
+extern D_001A4BE0_t hero_us;
 extern void fe_func_0038D000(Vec4_50D4D8 *, f32 *, Vec4_50D4D8 *);
-extern void fe_func_0038D028(V_0050D430 *, V_0050D430 *, M_0050D430 *);
-extern D_001A4BE0_t D_001A4BE0;
-extern void fe_func_0038D028(V_0050D430 *, V_0050D430 *, M_0050D430 *);
-extern D_001A4BE0_t D_001A4BE0;
+extern void fe_func_0038D028(HeroFacingVector *, HeroFacingVector *, HeroMatrix *);
+extern D_001A4BE0_t hero_us;
+extern void fe_func_0038D028(HeroFacingVector *, HeroFacingVector *, HeroMatrix *);
+extern D_001A4BE0_t hero_us;
 extern void func_00388880(f32 *, f32 *, f32);
-extern void fe_func_0038D028(V_0050D430 *, V_0050D430 *, M_0050D430 *);
-extern D_001A4BE0_t D_001A4BE0;
-extern void fe_func_0038D028(V_0050D430 *, V_0050D430 *, M_0050D430 *);
-extern D_001A4BE0_t D_001A4BE0;
-extern D_001A4BE0_t D_001A4BE0;
+extern void fe_func_0038D028(HeroFacingVector *, HeroFacingVector *, HeroMatrix *);
+extern D_001A4BE0_t hero_us;
+extern void fe_func_0038D028(HeroFacingVector *, HeroFacingVector *, HeroMatrix *);
+extern D_001A4BE0_t hero_us;
+extern D_001A4BE0_t hero_us;
 extern f32 func_L01_005114B0(f32 *a0);
-extern f32 func_003887A0(V_0050D430 *);
-extern void fe_func_0038D028(V_0050D430 *, V_0050D430 *, M_0050D430 *);
-extern D_001A4BE0_t D_001A4BE0;
+extern f32 func_003887A0(HeroFacingVector *);
+extern void fe_func_0038D028(HeroFacingVector *, HeroFacingVector *, HeroMatrix *);
+extern D_001A4BE0_t hero_us;
 extern f32 func_00388A28(f32, f32);
-extern s32 D_001A5E08[];
-extern u8 D_001425C0[];
-extern S_50D8F8 D_L01_002C5600[];
-extern s32 D_001427F0[];
-extern u8 D_001425C0[];
-extern s32 D_001427F0[];
-extern S_50D8F8 D_L01_002C5600[];
-extern s32 D_001427F0[];
-extern S_50D8F8 D_L01_002C5600[];
-extern u8 D_001425C0[];
-extern s32 D_001A5E08[];
-extern D_001A4BE0_t D_001A4BE0;
+extern s32 held_item_us[];
+extern u8 item_weapon_rows_us[];
+extern WeaponRowAmmo weapon_table_l01_us_l01[];
+extern s32 item_ammo_us[];
+extern u8 item_weapon_rows_us[];
+extern s32 item_ammo_us[];
+extern WeaponRowAmmo weapon_table_l01_us_l01[];
+extern s32 item_ammo_us[];
+extern WeaponRowAmmo weapon_table_l01_us_l01[];
+extern u8 item_weapon_rows_us[];
+extern s32 held_item_us[];
+extern D_001A4BE0_t hero_us;
 extern void func_L01_005003D0(s32, s32);
-extern int D_001A71A4[];
-extern D_001A4BE0_t D_001A4BE0;
+extern int hero_state_us[];
+extern D_001A4BE0_t hero_us;
 extern void func_L01_005003D0(s32, s32);
 
 
@@ -210,14 +212,14 @@ extern void func_L01_005003D0(s32, s32);
 typedef struct {
     u32 b0 : 1;
     u32 b1 : 1;
-} Flags_00511B50;
+} CarryPinFlags;
 
 static __inline__ u8 *hero_00511B50(void)
 {
-    return (u8 *)&D_001A4BE0;
+    return (u8 *)&hero_us;
 }
 
-void func_L01_0050DB78(void)
+void hero_platform_carry_us(void)
 {
     extern u8 *func_003BF7E8();
     extern f32 func_00388770(void *);
@@ -228,9 +230,9 @@ void func_L01_0050DB78(void)
     extern f32 func_00389380(f32, f32);
     extern f32 func_003BEBF8(f32 *, f32, f32);
     extern void func_00388880(f32 *, f32 *, f32);
-    extern s32 func_L01_004493C0(void *, void *, void *, void *, void *, void *);
-    extern s32 func_L01_004498A0(void *, void *, void *, void *, void *, void *);
-    extern s32 func_L01_00449720(void *, void *, void *, void *, void *, void *);
+    extern s32 moby_carry_pose(void *, void *, void *, void *, void *, void *);
+    extern s32 moby_pin_set(void *, void *, void *, void *, void *, void *);
+    extern s32 moby_pin_apply(void *, void *, void *, void *, void *, void *);
     Vec4 t0, t10, t20, t30, t40, t50, t60, t70, t80, t90, tA0;
     f32 b0, b4;
     u8 *obj;
@@ -251,7 +253,7 @@ void func_L01_0050DB78(void)
         if (*(s32 *)(hero_00511B50() + 0x35C) != 0) {
             mode = 1;
             if (*(s32 *)(hero_00511B50() + 0x3C0) != *(s32 *)(hero_00511B50() + 0x35C)) {
-                ((Flags_00511B50 *)(hero_00511B50() + 0x3C4))->b0 = 0;
+                ((CarryPinFlags *)(hero_00511B50() + 0x3C4))->b0 = 0;
             }
             *(s32 *)(hero_00511B50() + 0x3C0) = *(s32 *)(hero_00511B50() + 0x35C);
         } else {
@@ -304,15 +306,15 @@ void func_L01_0050DB78(void)
                 } else {
                     t20.f[2] -= -2.5f;
                 }
-                func_L01_004493C0(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x500, hero_00511B50() + 0x90, &t30, &t40);
-                func_L01_004493C0(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), &t20, hero_00511B50() + 0x90, &t20, &t40);
-                func_L01_004498A0(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x500, hero_00511B50() + 0x90, hero_00511B50() + 0x370, &t40);
-                func_L01_004498A0(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), &t20, hero_00511B50() + 0x90, hero_00511B50() + 0x390, &t40);
+                moby_carry_pose(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x500, hero_00511B50() + 0x90, &t30, &t40);
+                moby_carry_pose(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), &t20, hero_00511B50() + 0x90, &t20, &t40);
+                moby_pin_set(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x500, hero_00511B50() + 0x90, hero_00511B50() + 0x370, &t40);
+                moby_pin_set(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), &t20, hero_00511B50() + 0x90, hero_00511B50() + 0x390, &t40);
             } else if (*(s32 *)(obj + 0x3C) & 4) {
-                func_L01_004498A0(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, hero_00511B50() + 0x370, &t20);
+                moby_pin_set(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, hero_00511B50() + 0x370, &t20);
             } else {
-                func_L01_004493C0(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, &t30, &t40);
-                func_L01_004498A0(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), &t30, &t40, hero_00511B50() + 0x370, &t20);
+                moby_carry_pose(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, &t30, &t40);
+                moby_pin_set(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), &t30, &t40, hero_00511B50() + 0x370, &t20);
             }
             *(s32 *)(hero_00511B50() + 0x3C4) |= 1;
         }
@@ -322,7 +324,7 @@ void func_L01_0050DB78(void)
 
     if (check && *(f32 *)(hero_00511B50() + 0x1A4) == 0.0f && *(s16 *)(hero_00511B50() + 0x36E) == 0) {
         if (!(*(s32 *)(hero_00511B50() + 0x3C4) & 2)) {
-            func_L01_004498A0(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, &t20, hero_00511B50() + 0x380);
+            moby_pin_set(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, &t20, hero_00511B50() + 0x380);
             *(s32 *)(hero_00511B50() + 0x3C4) |= 2;
         }
     } else {
@@ -360,30 +362,30 @@ void func_L01_0050DB78(void)
                     b0 = 0.0f;
                 }
             }
-            func_00388880(t20.f, (f32 *)((u8 *)&D_001A4BE0 + 0x3B0), b4);
+            func_00388880(t20.f, (f32 *)((u8 *)&hero_us + 0x3B0), b4);
             t20.f[2] = b0;
         } else if (*(s32 *)(hero_00511B50() + 0x3C0) != 0) {
-            func_L01_004493C0(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, &t0, &t10);
+            moby_carry_pose(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, &t0, &t10);
             if (*(s16 *)(hero_00511B50() + 0x226) == 0) {
                 *(u128_t *)(hero_00511B50() + 0x90) = t10.q;
             }
-            vec_sub_ab(&t20, &t0, (u8 *)&D_001A4BE0 + 0x80);
+            vec_sub_ab(&t20, &t0, (u8 *)&hero_us + 0x80);
             *(u128_t *)(hero_00511B50() + 0x3B0) = t20.q;
         } else {
             t20.q = *(u128_t *)(hero_00511B50() + 0x3B0);
         }
         t30.q = t20.q;
     } else if (mode == 1) {
-        func_L01_004493C0(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, &t0, &t10);
+        moby_carry_pose(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, &t0, &t10);
         if (*(s16 *)(hero_00511B50() + 0x226) == 0) {
             *(u128_t *)(hero_00511B50() + 0x90) = t10.q;
         }
-        vec_sub_ab(&t20, &t0, (u8 *)&D_001A4BE0 + 0x80);
+        vec_sub_ab(&t20, &t0, (u8 *)&hero_us + 0x80);
         *(u128_t *)(hero_00511B50() + 0x3B0) = t20.q;
     } else if (mode == 2) {
-        func_L01_004493C0(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, &t40, &t50);
-        func_L01_00449720(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x370, hero_00511B50() + 0x380, &t60, &t70);
-        func_L01_00449720(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x390, hero_00511B50() + 0x380, &t80, &t90);
+        moby_carry_pose(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x80, hero_00511B50() + 0x90, &t40, &t50);
+        moby_pin_apply(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x370, hero_00511B50() + 0x380, &t60, &t70);
+        moby_pin_apply(*(void **)(hero_00511B50() + 0x25C0), *(void **)(hero_00511B50() + 0x3C0), hero_00511B50() + 0x390, hero_00511B50() + 0x380, &t80, &t90);
         if (*(s16 *)(hero_00511B50() + 0x226) == 0) {
             s32 s = *(s32 *)(hero_00511B50() + 0x25C4);
 
@@ -406,13 +408,13 @@ void func_L01_0050DB78(void)
                 } else {
                     tA0.f[2] += -2.5f;
                 }
-                vec_sub_ab(&t20, &t40, (u8 *)&D_001A4BE0 + 0x80);
-                *(u128_t *)((u8 *)&D_001A4BE0 + 0x500) = tA0.q;
-                *(f32 *)((u8 *)&D_001A4BE0 + 0x524) = func_00388A28(t60.f[0] - t80.f[0], t60.f[1] - t80.f[1]);
+                vec_sub_ab(&t20, &t40, (u8 *)&hero_us + 0x80);
+                *(u128_t *)((u8 *)&hero_us + 0x500) = tA0.q;
+                *(f32 *)((u8 *)&hero_us + 0x524) = func_00388A28(t60.f[0] - t80.f[0], t60.f[1] - t80.f[1]);
             } else {
                 f32 len;
 
-                vec_sub_ab(&t20, &t60, (u8 *)&D_001A4BE0 + 0x80);
+                vec_sub_ab(&t20, &t60, (u8 *)&hero_us + 0x80);
                 len = func_00388770(&t20);
                 if (len < 0.0001f) {
                     *(u128_t *)(hero_00511B50() + 0x80) = t60.q;
@@ -422,19 +424,19 @@ void func_L01_0050DB78(void)
                     *(s32 *)(hero_00511B50() + 0x3C4) &= ~1;
                     qzero(&t20);
                 }
-                vec_add_ba((u8 *)&D_001A4BE0 + 0x500, (u8 *)&D_001A4BE0 + 0x500, &t20);
-                vec_sub_ab(&tA0, &t20, (u8 *)&D_001A4BE0 + 0x150);
+                vec_add_ba((u8 *)&hero_us + 0x500, (u8 *)&hero_us + 0x500, &t20);
+                vec_sub_ab(&tA0, &t20, (u8 *)&hero_us + 0x150);
                 if (0.1f < func_00388770(&tA0)) {
                     *(s32 *)(hero_00511B50() + 0x3C4) &= ~1;
                 }
             }
         } else {
-            vec_sub_ba(&t20, &t40, (u8 *)&D_001A4BE0 + 0x80);
+            vec_sub_ba(&t20, &t40, (u8 *)&hero_us + 0x80);
             t30.q = t20.q;
         }
-        *(u128_t *)((u8 *)&D_001A4BE0 + 0x3B0) = t20.q;
+        *(u128_t *)((u8 *)&hero_us + 0x3B0) = t20.q;
     }
-    vec_add_ba((u8 *)&D_001A4BE0 + 0x100, (u8 *)&D_001A4BE0 + 0x100, &t20);
+    vec_add_ba((u8 *)&hero_us + 0x100, (u8 *)&hero_us + 0x100, &t20);
     *(f32 *)(hero_00511B50() + 0x10C) = func_003893C8(*(f32 *)(hero_00511B50() + 0x98), old98);
 }
 /* localdecomp:end func_L01_0050DB78 */

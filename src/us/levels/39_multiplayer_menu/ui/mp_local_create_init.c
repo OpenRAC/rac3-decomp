@@ -1,38 +1,39 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_006ABC38 (src/levels/39_multiplayer_menu/L39_006ABC38.c) */
 /* localdecomp:start func_L39_006A92E8 */
-extern u8 D_L39_0047DD60[];
+extern u8 mp_local_create_methods_us[];
 extern u8 D_L39_00248BE8[];
-extern void *func_L39_006857E0(void *);
+extern void *mp_menu_init(void *);
 extern s32 func_0037DF98(s32);
 extern void func_0019AFA0(void);
-extern void func_L39_0068A638(u8 *, void *, f32, f32, f32, f32);
-extern void func_L39_00686AC8(void *, void *);
+extern void mp_menu_item_init(u8 *, void *, f32, f32, f32, f32);
+extern void mp_menu_build_items(void *, void *);
 
 typedef struct {
     s32 type;
     char text[0x34];
     f32 x, y, w, h;
-} H_006ABC38;
+} LocalCreateItem;
 
 typedef struct {
-    H_006ABC38 h;
+    LocalCreateItem h;
     s32 count;
     s32 *values;
     s32 x50, x54, x58, x5C, x60;
     u8 pad64[0x70 - 0x64];
-} N_006ABC38;
+} LocalCreateNumber;
 
 typedef struct {
-    H_006ABC38 h;
+    LocalCreateItem h;
     u8 b48;
     u8 pad49[3];
     s32 x4C;
-} A_006ABC38;
+} LocalCreateLabel;
 
 typedef struct {
-    H_006ABC38 h;
+    LocalCreateItem h;
     s32 x48;
     s32 x4C;
     void *items[0x60];
@@ -53,14 +54,14 @@ typedef struct {
     u8 x2E4;
     u8 pad2E5[3];
     char text[1];
-} Obj_006ABC38;
+} LocalCreateScreen;
 
-static __inline__ void lab_006ABC38(H_006ABC38 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
+static __inline__ void lab_006ABC38(LocalCreateItem *t, void *text, f32 x, f32 y, f32 w, f32 h) {
     t->type = 0;
-    func_L39_0068A638((u8 *)t, text, x, y, w, h);
+    mp_menu_item_init((u8 *)t, text, x, y, w, h);
 }
 
-static __inline__ void S_init_006ABC38(N_006ABC38 *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 count, s32 *values) {
+static __inline__ void S_init_006ABC38(LocalCreateNumber *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 count, s32 *values) {
     lab_006ABC38(&t->h, text, x, y, w, h);
     t->h.type = 3;
     t->count = count;
@@ -68,7 +69,7 @@ static __inline__ void S_init_006ABC38(N_006ABC38 *t, void *text, f32 x, f32 y, 
     t->x50 = 0;
 }
 
-static __inline__ void N_init_006ABC38(N_006ABC38 *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 value, s32 a, s32 b, s32 c, s32 d, s32 e) {
+static __inline__ void N_init_006ABC38(LocalCreateNumber *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 value, s32 a, s32 b, s32 c, s32 d, s32 e) {
     lab_006ABC38(&t->h, text, x, y, w, h);
     t->h.type = 6;
     t->count = value;
@@ -80,12 +81,12 @@ static __inline__ void N_init_006ABC38(N_006ABC38 *t, void *text, f32 x, f32 y, 
     t->x5C = d;
 }
 
-static __inline__ void A_init_006ABC38(A_006ABC38 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
+static __inline__ void A_init_006ABC38(LocalCreateLabel *t, void *text, f32 x, f32 y, f32 w, f32 h) {
     lab_006ABC38(&t->h, text, x, y, w, h);
     t->h.type = 1;
 }
 
-static __inline__ void B_init_006ABC38(A_006ABC38 *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 n) {
+static __inline__ void B_init_006ABC38(LocalCreateLabel *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 n) {
     lab_006ABC38(&t->h, text, x, y, w, h);
     t->h.type = 4;
     t->x4C = n;
@@ -102,15 +103,15 @@ static __inline__ void D_init_006ABC38(D_006ABC38 *t) {
     t->h.h = 1.0f;
 }
 
-void *func_L39_006A92E8(Obj_006ABC38 *self) {
-    func_L39_006857E0(self);
-    self->vt60 = D_L39_0047DD60;
+void *mp_local_create_init_us(LocalCreateScreen *self) {
+    mp_menu_init(self);
+    self->vt60 = mp_local_create_methods_us;
     self->text_ptr = self->text;
     {
         s32 a[10] = { func_0037DF98(0xBB1), func_0037DF98(0xBB2), func_0037DF98(0xDA), func_0037DF98(0xBB4), func_0037DF98(0xD8), func_0037DF98(0xD4), func_0037DF98(0x18C4), func_0037DF98(0x18C5), func_0037DF98(0x18C6), func_0037DF98(0x18C7) };
         s32 b[3] = { func_0037DF98(0x1024), func_0037DF98(0x10E2), func_0037DF98(0x1026) };
-        N_006ABC38 i0, i1, i2;
-        A_006ABC38 i3, i4, i5, i6;
+        LocalCreateNumber i0, i1, i2;
+        LocalCreateLabel i3, i4, i5, i6;
         D_006ABC38 d;
         s32 i;
         u8 *p;
@@ -150,7 +151,7 @@ void *func_L39_006A92E8(Obj_006ABC38 *self) {
         d.items[4] = &i4;
         d.items[5] = &i5;
         d.items[6] = &i6;
-        func_L39_00686AC8(self, &d);
+        mp_menu_build_items(self, &d);
     }
     return self;
 }

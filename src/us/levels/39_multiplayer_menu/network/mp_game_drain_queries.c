@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006D4D48 (src/levels/39_multiplayer_menu/L39_006D08E8.c) */
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern s32 func_001962E8(void);
@@ -20,13 +22,13 @@ extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern s32 func_001962E8(void);
 extern void func_00195500(void);
-extern u8 D_001A5E50[];
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
+extern u8 mp_network_state_us[];
 extern void func_00195500(void);
 extern s32 func_001962E8(void);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern s32 func_001962E8(void);
@@ -53,18 +55,18 @@ typedef struct {
     u8 f12;
     u8 pad13[5];
     s32 f18;
-} T_006D4D48;
+} DrainQueriesState;
 typedef struct {
     u8 pad0[0x10];
     s32 f10;
     s32 f14;
     u8 pad18[4];
     u8 f1C;
-} G_006D4D48;
+} DrainQueriesLobby;
 typedef struct {
     u8 pad0[0x2DC];
     s32 f2DC;
-} P_006D4D48;
+} DrainQueriesNetwork;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern s32 func_001962E8(void);
@@ -72,13 +74,13 @@ extern void func_00195500(void);
 
 /* Waits in two loops (one per pending flag) for func_001962E8 to report done, giving up with error
  * code 0x2E on error or after 0x3A99 ticks; returns 1 only when both waits finished cleanly. */
-s32 func_L39_006D25C0(T_006D4D48 *a0) {
+s32 mp_game_drain_queries_us(DrainQueriesState *a0) {
     s32 r1 = 1;
     s32 r2;
-    G_006D4D48 *g = (G_006D4D48 *)D_001E1FD0_sda;
+    DrainQueriesLobby *g = (DrainQueriesLobby *)D_001E1FD0_sda;
 
     if (a0->f3) {
-        P_006D4D48 *p = (P_006D4D48 *)D_001A5E50;
+        DrainQueriesNetwork *p = (DrainQueriesNetwork *)mp_network_state_us;
 
         do {
         if (func_001962E8() != 0 || p->f2DC != 0) {
@@ -100,7 +102,7 @@ s32 func_L39_006D25C0(T_006D4D48 *a0) {
     a0->f3 = 0;
     r2 = 1;
     if (a0->f12) {
-        P_006D4D48 *p = (P_006D4D48 *)D_001A5E50;
+        DrainQueriesNetwork *p = (DrainQueriesNetwork *)mp_network_state_us;
 
         do {
         if (func_001962E8() != 0 || p->f2DC != 0) {

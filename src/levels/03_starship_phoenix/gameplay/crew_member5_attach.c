@@ -1,27 +1,31 @@
 #include "common.h"
+#include "names/levels/level_03.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l03_001df99c.h"
+#include "names/variants/levels/03_starship_phoenix/gameplay/crew_member5_attach.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
-typedef struct { char pad[0x120]; int idx; } T_003B2B30;
-typedef struct { char pad[0x68]; T_003B2B30 *p; } O_003B2B30;
+typedef struct { char pad[0x120]; int idx; } CrewMember5AttachVars;
+typedef struct { char pad[0x68]; CrewMember5AttachVars *p; } CrewMember5AttachMoby;
 
 
 /* localdecomp:start func_L03_003B2B30 */
-extern char *D_L03_001DF99C;
+extern char *moby_array;
 __asm__(".extern D_L03_001DF99C, 16");
-extern float D_001DE990_sda;
+extern float kerwan_boss_jet_end_size;
 __asm__(".extern D_001DE990_sda, 4");
-extern float D_L03_001DE994[4];
+extern float crew_member5_attach_offset_y[4];
 __asm__(".extern D_L03_001DE994, 16");
-extern float D_L03_001DE998[4];
+extern float crew_member5_attach_offset_z[4];
 __asm__(".extern D_L03_001DE998, 16");
-void func_L01_00450DE8(void *, void *, float, float, float);
+void moby_point_local(void *, void *, float, float, float);
 /* Keeps the moby attached to the moby indexed at pvars+0x120: copies its rotation and places
    this one at a fixed offset in its space. */
-void func_L03_003B2B30(O_003B2B30 *moby) {
-    char *parent = D_L03_001DF99C + (moby->p->idx << 8);
+void crew_member5_attach(CrewMember5AttachMoby *moby) {
+    char *parent = moby_array + (moby->p->idx << 8);
     *(u128_t *)((char *)moby + 0xF0) = *(u128_t *)(parent + 0xF8);
-    func_L01_00450DE8(parent, (char *)moby + 0x10, D_001DE990_sda, D_L03_001DE994[0], D_L03_001DE998[0]);
+    moby_point_local(parent, (char *)moby + 0x10, kerwan_boss_jet_end_size, crew_member5_attach_offset_y[0], crew_member5_attach_offset_z[0]);
 }
 /* localdecomp:end func_L03_003B2B30 */
 

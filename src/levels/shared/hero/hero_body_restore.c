@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_02.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_02.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L02_004C2D20 */
 typedef int u128_4BEAD0 __attribute__((mode(TI)));
@@ -14,70 +19,70 @@ typedef struct {
     s32 w5C;
     u8 p60[0x3C];
     s32 w9C;
-} M_4BEAD0;
+} RestoreBodyMoby;
 typedef struct {
     u8 p0[0x80];
     u128_4BEAD0 q80;
     u8 p90[0xB64];
-    M_4BEAD0 *wBF4;
-    M_4BEAD0 *wBF8;
+    RestoreBodyMoby *wBF4;
+    RestoreBodyMoby *wBF8;
     s32 wBFC;
     u8 pC00[4];
     f32 fC04;
     u8 pC08[0x19B8];
-    M_4BEAD0 *w25C0;
+    RestoreBodyMoby *w25C0;
     s32 w25C4;
     u8 p25C8[0x1C];
     u8 b25E4;
-} G_4BEAD0;
-extern G_4BEAD0 D_001A4BE0;
-extern s32 D_L02_001D6694;
-extern u8 D_L02_0024F8C0[];
-extern u8 D_L02_0024FEC0[];
-extern void func_00393BE8();
-extern void func_00393C40();
-extern void func_00394620();
-extern void func_L01_004E04E8(void);
-extern void func_00393348(s32, s32, void *, void *, void *, s32, s32);
-extern s32 func_L01_0041C828(s32);
-extern void func_003C2880(s32);
-extern void func_L01_004E1560(void);
-extern void func_L01_0050FED0(void);
-extern s32 func_L01_004DFCC8(M_4BEAD0 *, s32, s32, void *);
-extern s32 func_L02_004D36C0(s32, s32);
+} HeroBodyRestore;
+extern HeroBodyRestore hero;
+extern s32 game_mode_current;
+extern u8 hero_keyframe_from[];
+extern u8 hero_keyframe_to[];
+extern void quick_select_ring_init();
+extern void quick_select_ring_update();
+extern void quick_select_ring_draw();
+extern void hero_joint_springs_reset(void);
+extern void front_hud_widget_set(s32, s32, void *, void *, void *, s32, s32);
+extern s32 hud_run_slot_callback(s32);
+extern void moby_remove(s32);
+extern void hero_sounds_stop(void);
+extern void hero_clear_queued_sequence(void);
+extern s32 moby_anim_frame(RestoreBodyMoby *, s32, s32, void *);
+extern s32 hero_change_state_florana(s32, s32);
 /* Returns the hero to Ratchet's own body: restores the quick-select ring, frees the other body's
    extra moby, puts Ratchet at the hero position with his animation frames reloaded and resets
    his state. */
-void func_L02_004C2D20(void) {
-    G_4BEAD0 *hero;
-    M_4BEAD0 *ratchet;
-    func_L01_004E04E8();
-    hero = &D_001A4BE0;
-    hero->b25E4 = 0;
-    func_00393348(35, 0, func_00393BE8, func_00393C40, func_00394620, 0, 0);
-    func_L01_0041C828(3);
-    if (hero->wBF4 != 0) {
-        hero->wBF4->h34 &= ~6;
+void hero_body_restore(void) {
+    HeroBodyRestore *ratchet_data;
+    RestoreBodyMoby *ratchet;
+    hero_joint_springs_reset();
+    ratchet_data = &hero;
+    ratchet_data->b25E4 = 0;
+    front_hud_widget_set(35, 0, quick_select_ring_init, quick_select_ring_update, quick_select_ring_draw, 0, 0);
+    hud_run_slot_callback(3);
+    if (ratchet_data->wBF4 != 0) {
+        ratchet_data->wBF4->h34 &= ~6;
     }
-    hero->wBF4 = 0;
-    if (hero->wBFC != 0) {
-        func_003C2880(hero->wBFC);
-        hero->wBFC = 0;
+    ratchet_data->wBF4 = 0;
+    if (ratchet_data->wBFC != 0) {
+        moby_remove(ratchet_data->wBFC);
+        ratchet_data->wBFC = 0;
     }
-    func_L01_004E1560();
-    hero->w25C0 = hero->wBF8;
-    hero->w25C0->v10 = hero->q80;
-    hero->w25C0->w9C = 0;
-    hero->fC04 = 1.0f;
-    func_L01_0050FED0();
-    ratchet = hero->w25C0;
+    hero_sounds_stop();
+    ratchet_data->w25C0 = ratchet_data->wBF8;
+    ratchet_data->w25C0->v10 = ratchet_data->q80;
+    ratchet_data->w25C0->w9C = 0;
+    ratchet_data->fC04 = 1.0f;
+    hero_clear_queued_sequence();
+    ratchet = ratchet_data->w25C0;
     if (ratchet->b42 != 0xFF) {
-        hero->w25C0->w58 = func_L01_004DFCC8(ratchet, ratchet->b42, ratchet->b40, D_L02_0024F8C0);
+        ratchet_data->w25C0->w58 = moby_anim_frame(ratchet, ratchet->b42, ratchet->b40, hero_keyframe_from);
     }
-    ratchet = hero->w25C0;
-    hero->w25C0->w5C = func_L01_004DFCC8(ratchet, ratchet->b43, ratchet->b41, D_L02_0024FEC0);
-    if (hero->w25C4 != 101 || (D_L02_001D6694 != 2 && D_L02_001D6694 != 6)) {
-        func_L02_004D36C0(0, 1);
+    ratchet = ratchet_data->w25C0;
+    ratchet_data->w25C0->w5C = moby_anim_frame(ratchet, ratchet->b43, ratchet->b41, hero_keyframe_to);
+    if (ratchet_data->w25C4 != 101 || (game_mode_current != 2 && game_mode_current != 6)) {
+        hero_change_state_florana(0, 1);
     }
 }
 /* localdecomp:end func_L02_004C2D20 */

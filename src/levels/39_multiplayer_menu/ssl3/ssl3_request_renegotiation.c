@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004C3198 */
 /* ssl3_request_renegotiation: Set the pending handshake flag on an active ssl connection. Return
  * zero if prohibited or 1 otherwise. */
-s32 func_L39_004C3198(u8 *ssl) {
+s32 ssl3_request_renegotiation(u8 *ssl) {
     if (*(s32 *)(ssl + 0x20) == 0) {
         return 1;
     }

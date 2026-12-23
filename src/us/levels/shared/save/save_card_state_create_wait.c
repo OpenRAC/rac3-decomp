@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_005A3B88 */
 typedef struct {
@@ -12,16 +13,16 @@ typedef struct {
     s32 selected;
     u8 reserved168[4];
     s32 extra;
-} State_L39_005A3B88;
+} MpCardJobCancelView;
 
-extern State_L39_005A3B88 D_001A4560;
+extern MpCardJobCancelView mp_memcard_block_us;
 extern s32 D_001D4CEC_sda;
 
 /* When the state's mode is 2 and selected is negative, either sets D_001D4CEC_sda flag 0x40 and
  * writes 0x14 to the word at 0x00240578, or clears field 0x148, writes 0x1F there and resets the
  * phase. */
-void func_L39_005A3B88(void) {
-    State_L39_005A3B88 *state = &D_001A4560;
+void save_card_state_create_wait(void) {
+    MpCardJobCancelView *state = &mp_memcard_block_us;
     if (state->mode != 2 || state->selected >= 0) {
         return;
     }

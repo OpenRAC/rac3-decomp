@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L30_0034DA70 */
 /* m2c3 */
-f32 func_L30_0034DA70(s32 arg0, f32 fparg0, f32 fparg1, f32 fparg2) {
+f32 range_fraction_clamped(s32 arg0, f32 fparg0, f32 fparg1, f32 fparg2) {
     f32 var_f12;
 
     var_f12 = fparg0;

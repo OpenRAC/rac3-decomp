@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_05.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L05_0046CA50 */
@@ -20,19 +23,19 @@ typedef struct {
     f32 fC;
     V4_46CA50 v10;
     S_46CA50_Sub sub;
-} S_46CA50;
-extern S_46CA50 *func_L01_004618E0(s32 size);
-extern s32 func_00382468(s32);
-extern u8 *D_L05_00220918[];
-extern void func_L01_00473860(void);
+} RippleDriftParticle;
+extern RippleDriftParticle *particle_alloc(s32 size);
+extern s32 rand_below(s32);
+extern u8 *rippling_drift_textures_daxx[];
+extern void particle_update_rippling_drift(void);
 /* Spawns a particle that drifts, grows from size_start to size_end and steps its alpha from
    alpha_start toward alpha_end over its lifetime, which is rounded to whole alpha steps. Returns
    it, or 0. */
-S_46CA50 *func_L05_0046CA50(V4_46CA50 *position, f32 *velocity, s32 lifetime, s32 color, s32 spin, s32 alpha_start, s32 alpha_end, s32 texture_index, f32 size_start, f32 size_end, f32 gravity, s32 st) {
-    S_46CA50 *particle;
+RippleDriftParticle *particle_spawn_rippling_drift_daxx(V4_46CA50 *position, f32 *velocity, s32 lifetime, s32 color, s32 spin, s32 alpha_start, s32 alpha_end, s32 texture_index, f32 size_start, f32 size_end, f32 gravity, s32 st) {
+    RippleDriftParticle *particle;
     S_46CA50_Sub *motion;
     s32 alpha_change, alpha_step;
-    particle = func_L01_004618E0(0x70);
+    particle = particle_alloc(0x70);
     if (particle) {
         particle->v10 = *position;
         particle->v10.w = (f32)st;
@@ -41,10 +44,10 @@ S_46CA50 *func_L05_0046CA50(V4_46CA50 *position, f32 *velocity, s32 lifetime, s3
         particle->b3 = 0x48;
         particle->b1 = 0;
         particle->fC = size_start;
-        particle->b8 = func_00382468(255);
+        particle->b8 = rand_below(255);
         alpha_change = alpha_end - alpha_start;
         alpha_step = alpha_change / lifetime;
-        particle->b2 = D_L05_00220918[0][texture_index];
+        particle->b2 = rippling_drift_textures_daxx[0][texture_index];
         motion = &particle->sub;
         motion->pos[0] = velocity[0];
         motion->pos[1] = velocity[1];
@@ -58,7 +61,7 @@ S_46CA50 *func_L05_0046CA50(V4_46CA50 *position, f32 *velocity, s32 lifetime, s3
         motion->f10 = (size_end - size_start) / (f32)lifetime;
         lifetime = abs_asm(lifetime);
         particle->hA = lifetime;
-        motion->fn = func_L01_00473860;
+        motion->fn = particle_update_rippling_drift;
     }
     return particle;
 }

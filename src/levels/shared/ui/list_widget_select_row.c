@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_004986A8 */
 /* Selects a row of a list widget, scrolling so it sits near the middle of the visible rows. Does
    nothing if the row is past the end. */
-void func_L01_004986A8(void *list, s32 row) {
+void list_widget_select_row(void *list, s32 row) {
     s32 row_count;
     s32 visible_rows;
     s32 cursor;

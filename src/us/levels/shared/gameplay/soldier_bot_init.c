@@ -1,23 +1,24 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L05_00359C78 (src/levels/shared/L05_00355DD8.c). */
 #include "common.h"
 
 typedef union Mo_60C8_ Mo_60C8;
 extern u8 *D_L05_001DF84C_00358B60;
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L01_004A6DF8(Mo_60C8 *, s32);
-extern void func_L05_00359D90(Mo_60C8 *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L05_00359930(void *, s32, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_sounds_stop(Mo_60C8 *, s32);
+extern void soldier_bot_pick_move_mode(Mo_60C8 *);
+extern void moby_set_state(void *, s32, s32);
+extern void soldier_bot_anim_blend(void *, s32, s32, s32);
 extern void func_003BD360(void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
 
 /* localdecomp:start func_L05_00358B60 */
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) V4_359C78;
 typedef int Pair_359C78 __attribute__((mode(DI)));
-typedef struct Moby_359C78 Moby_359C78;
-typedef struct State_359C78 State_359C78;
-typedef struct { char pad[0x24]; float scale; } Model_359C78;
-struct State_359C78 {
+typedef struct SoldierBotMoby SoldierBotMoby;
+typedef struct SoldierBotPvars SoldierBotPvars;
+typedef struct { char pad[0x24]; float scale; } SoldierBotMobyClass;
+struct SoldierBotPvars {
  char pad0[48];
  float f30;
  short f34;
@@ -77,7 +78,7 @@ struct State_359C78 {
  unsigned char f1DB;
  int f1DC;
  char pad1E0[96];
- Moby_359C78 * f240;
+ SoldierBotMoby * f240;
  char pad244[284];
  V4_359C78 f360;
  char pad370[24];
@@ -101,7 +102,7 @@ struct State_359C78 {
  char pad3CC[14];
  short f3DA;
  char pad3DC[16];
- Moby_359C78 * f3EC;
+ SoldierBotMoby * f3EC;
  char pad3F0[6];
  short f3F6;
  char pad3F8[4];
@@ -111,36 +112,36 @@ struct State_359C78 {
  char pad408[6];
  short f40E;
 };
-struct Moby_359C78 {
+struct SoldierBotMoby {
  char pad0[0x10]; V4_359C78 position;
- char pad20[4]; Model_359C78 *model;
+ char pad20[4]; SoldierBotMobyClass *model;
  char pad28[4]; float scale;
  unsigned char type,active; unsigned short classid,flags;
  char pad36[2]; Pair_359C78 packed;
- char pad40[0x28]; State_359C78 *state;
+ char pad40[0x28]; SoldierBotPvars *state;
  char pad6c[0x10]; short anim;
  char pad7e[0x1a]; int update;
- char pad9c[0x1c]; Moby_359C78 *parent;
+ char pad9c[0x1c]; SoldierBotMoby *parent;
  char padbc[0x34]; V4_359C78 rotation;
 };
-extern Moby_359C78 *func_003BCFB0(int,int);
+extern SoldierBotMoby *func_003BCFB0(int,int);
 extern void func_003C26C8(void*);
 extern void func_00388BD0(void*,void*);
-static inline void show_359C78(Moby_359C78 *m, State_359C78 *s) {
+static inline void show_359C78(SoldierBotMoby *m, SoldierBotPvars *s) {
  m->update=0;
  m->flags=(m->flags|0x41)&0xefff;
- func_L01_004A6DF8((Mo_60C8 *)m,1);
+ moby_sounds_stop((Mo_60C8 *)m,1);
  s->f3EC->flags|=0x41;
  s->f3EC->flags&=0xefff;
  s->f3EC->update=0;
- func_L01_004A6DF8((Mo_60C8 *)s->f3EC,1);
+ moby_sounds_stop((Mo_60C8 *)s->f3EC,1);
  s->f3EC->flags|=2;
  s->f3EC->flags|=4;
 }
-s32 func_L05_00358B60(u8 *a0) {
- Moby_359C78 *m=(Moby_359C78 *)a0;
- State_359C78 *s=m->state;
- Moby_359C78 *child;
+s32 soldier_bot_init_us(u8 *a0) {
+ SoldierBotMoby *m=(SoldierBotMoby *)a0;
+ SoldierBotPvars *s=m->state;
+ SoldierBotMoby *child;
  s->f1A8=3;
  s->f170=6;
  s->f171=16;
@@ -175,7 +176,7 @@ s32 func_L05_00358B60(u8 *a0) {
  s->fA0=0.8726646304f;
  s->f9C=0.002722222358f;
 
- func_L01_00458A70((Mo_60C8 *)m,0.008333333768f,0.125f,0.01454441063f,0.14544411f);
+ walker_set_params((Mo_60C8 *)m,0.008333333768f,0.125f,0.01454441063f,0.14544411f);
  s->f58=20;
  s->f5A=14;
  if(!s->f34) {s->f34=10;s->f30=10.0f;}
@@ -211,46 +212,46 @@ s32 func_L05_00358B60(u8 *a0) {
    s->f388=value;
   }
  }
- func_L05_00359D90((Mo_60C8 *)m);
+ soldier_bot_pick_move_mode((Mo_60C8 *)m);
  if(s->f3B8) {
   s->f360=m->position;
   s->f3B4=m->rotation.z;
-  func_L01_00441FB8(m,7,4);
+  moby_set_state(m,7,4);
   show_359C78(m,s);
   goto configured;
  } else if(s->f3A4!=-1) {
-  func_L01_00441FB8(m,3,4);
+  moby_set_state(m,3,4);
   show_359C78(m,s);
   goto configured;
  } else if(s->f3A8!=-1) {
   if(s->f3AC) {
-   func_L01_00441FB8(m,4,4);
+   moby_set_state(m,4,4);
    s->f3EC->flags|=2;
    s->f3EC->flags|=4;
   } else {
-   func_L01_00441FB8(m,5,4);
+   moby_set_state(m,5,4);
    s->f39C=0;
   }
   show_359C78(m,s);
   goto configured;
  } else if(s->f3A0) {
-  func_L01_00441FB8(m,7,0);
-  func_L05_00359930(m,2,0,0);
+  moby_set_state(m,7,0);
+  soldier_bot_anim_blend(m,2,0,0);
   show_359C78(m,s);
   goto configured;
  }
 
- func_L01_00441FB8(m,1,0);
- func_L05_00359930(m,0,0,0);
+ moby_set_state(m,1,0);
+ soldier_bot_anim_blend(m,0,0,0);
 configured:
  if(s->f3C8) {
   m->update=0;
   m->flags=(m->flags|0x41)&0xefff;
-  func_L01_004A6DF8((Mo_60C8 *)m,1);
+  moby_sounds_stop((Mo_60C8 *)m,1);
   s->f3EC->flags|=0x41;
   s->f3EC->flags&=0xefff;
   s->f3EC->update=0;
-  func_L01_004A6DF8((Mo_60C8 *)s->f3EC,1);
+  moby_sounds_stop((Mo_60C8 *)s->f3EC,1);
   m->flags|=6;
   s->f3EC->flags|=2;
   s->f3EC->flags|=4;

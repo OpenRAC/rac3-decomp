@@ -1,12 +1,13 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0049AC88 (src/levels/shared/L01_0049A748.c). */
 #include "common.h"
 
-extern s32 func_L01_0047B380(void);
-extern void func_L01_00513758(s32);
+extern s32 pause_menu_exit_screen(void);
+extern void gui_screen_set_next(s32);
 extern char *func_0037DF98(s32);
-extern void func_L01_00512FE8(s32, char *);
-extern void func_L01_00512D70(s32, s32);
-extern s32 func_L01_00497C30(s32);
+extern void gui_element_set_text(s32, char *);
+extern void gui_element_set_visible(s32, s32);
+extern s32 model_viewer_next_entry(s32);
 
 /* localdecomp:start func_L01_00497448 */
 typedef struct {
@@ -57,12 +58,12 @@ extern f32 D_L01_001D93FC_00497448;
 __asm__(".extern D_L01_001D93FC_00497448, 4");
 extern PreviewRow D_L01_002EBE38_00497448[];
 extern void func_L01_005120B8_00497448(void *);
-extern s32 func_L01_00497BC8(s32);
+extern s32 model_viewer_prev_entry(s32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_003893C8(f32, f32);
 
 /* Model preview rotation uses a 60 Hz frame step. The size adjustment uses the native axis scale. */
-void func_L01_00497448(void *arg) {
+void model_viewer_update_us(void *arg) {
     PreviewObject *o;
     f32 v;
     f32 max;
@@ -72,15 +73,15 @@ void func_L01_00497448(void *arg) {
     f32 r2;
 
     if (D_L01_001D52FC_00497448->buttons & 0x910) {
-        func_L01_00513758(func_L01_0047B380());
+        gui_screen_set_next(pause_menu_exit_screen());
         func_L01_005120B8_00497448(arg);
     }
     if (D_L01_001D52FC_00497448->buttons & 4) {
         D_L01_001D93B0_00497448 = D_L01_001D93B4_00497448;
-        D_L01_001D93B4_00497448 = func_L01_00497BC8(D_L01_001D93B4_00497448);
+        D_L01_001D93B4_00497448 = model_viewer_prev_entry(D_L01_001D93B4_00497448);
     } else if (D_L01_001D52FC_00497448->buttons & 8) {
         D_L01_001D93B0_00497448 = D_L01_001D93B4_00497448;
-        D_L01_001D93B4_00497448 = func_L01_00497C30(D_L01_001D93B4_00497448);
+        D_L01_001D93B4_00497448 = model_viewer_next_entry(D_L01_001D93B4_00497448);
     }
     if (D_L01_001D93B4_00497448 != -1) {
         o = D_L01_001D9370_00497448[D_L01_001D93B4_00497448];
@@ -118,10 +119,10 @@ void func_L01_00497448(void *arg) {
                 o->scale = scale2 * r2;
             }
         }
-        func_L01_00512FE8(0x4D0003, func_0037DF98(D_L01_002EBE38_00497448[D_L01_001D93B4_00497448].text));
-        func_L01_00512D70(0x4D0003, 1);
+        gui_element_set_text(0x4D0003, func_0037DF98(D_L01_002EBE38_00497448[D_L01_001D93B4_00497448].text));
+        gui_element_set_visible(0x4D0003, 1);
     } else {
-        func_L01_00512D70(0x4D0003, 0);
+        gui_element_set_visible(0x4D0003, 0);
     }
 }
 /* localdecomp:end func_L01_00497448 */

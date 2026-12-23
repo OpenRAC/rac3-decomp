@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0031FC60 (src/levels/shared/L01_0031C1D0.c). */
 #include "common.h"
 #include "vu0.h"
@@ -6,12 +7,12 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern void func_L01_0031F768(u8 *a0);
+extern void bouncing_bomb_tint(u8 *a0);
 
 /* localdecomp:start func_L01_0031F768 */
 typedef int Q_0031FC60 __attribute__((mode(TI)));
 typedef union { Q_0031FC60 q; f32 f[4]; } V_0031FC60;
-void func_L01_0031F768(u8 *m) {
+void bouncing_bomb_tint(u8 *m) {
     extern s32 func_00388398(s32);
     V_0031FC60 color;
     u8 *p = *(u8 **)(m + 0x68);

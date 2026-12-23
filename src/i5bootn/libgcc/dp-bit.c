@@ -1,3 +1,4 @@
+#include "names/i5bootn.h"
 /* i5bootn: libgcc, dp-bit.o: fp-bit.c built for double. The linker dead-
    stripped dptoli (its last word is func_00804C00) and __negdf2 (nothing
    left).
@@ -753,7 +754,7 @@ int __fpcmp_parts (fp_number_type * a, fp_number_type *b);
  */
 
 /* __fpcmp_parts (__fpcmp_parts_d) */
-int func_008049E0 (fp_number_type * a, fp_number_type * b)
+int i5bootn_fpcmp_parts (fp_number_type * a, fp_number_type * b)
 {
 #if 0
   /* either nan -> unordered. Must be checked outside of this routine. */
@@ -892,7 +893,7 @@ LINKER_REMNANT("asm/i5bootn/remnants", func_00804C00);
    there'd be duplicate copies.  */
 
 /* float_to_usi (dptoul) */
-USItype func_00804C08 (FLO_type arg_a)
+USItype i5bootn_dptoul (FLO_type arg_a)
 {
   fp_number_type a;
 
@@ -921,7 +922,7 @@ USItype func_00804C08 (FLO_type arg_a)
 
 /* localdecomp:start func_00804CA8 */
 /* __make_dp */
-DFtype func_00804CA8 (fp_class_type class, unsigned int sign, int exp, UDItype frac)
+DFtype i5bootn_make_dp (fp_class_type class, unsigned int sign, int exp, UDItype frac)
 {
   fp_number_type in;
 

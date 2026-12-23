@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_003CEEF8 (src/levels/19_thran_asteroid_belt/L19_003CDD90.c) */
 #include "vu0.h"
-extern void func_L19_003CCD90(u8 *);
+extern void turret_l19_init_us(u8 *);
 extern void func_003BE418(void *, s32, s32);
 
 /* localdecomp:start func_L19_003CCD90 */
@@ -12,12 +14,12 @@ extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern f32 func_00388730(void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_003BDA38(void *, s32, void *);
-extern void func_L01_00437350(void *, s32, void *);
+extern void joint_layer_hook(void *, s32, void *);
 
 /* Initializes the moby's vars (small counters and constants), snaps it to a stored position if a
  * coll_line along its direction hits, then sets up an anim cut and two joint blocks via
- * func_L01_00437350. */
-void func_L19_003CCD90(u8 *obj) {
+ * `joint_layer_hook`. */
+void turret_l19_init_us(u8 *obj) {
     u8 *p = *(u8 **)(obj + 0x68);
     V4_3CEEF8 a;
     V4_3CEEF8 b;
@@ -44,7 +46,7 @@ void func_L19_003CCD90(u8 *obj) {
     vec_sub_ba(p + 0x130, p + 0x130, obj + 0x10);
     func_003886E8(p + 0x130, obj + 0xE0, func_00388730(p + 0x130, obj + 0xE0));
     vec_add_ba(p + 0x130, p + 0x130, obj + 0x10);
-    func_L01_00437350(obj, 2, p + 0x80);
-    func_L01_00437350(obj, 0, p + 0xC0);
+    joint_layer_hook(obj, 2, p + 0x80);
+    joint_layer_hook(obj, 0, p + 0xC0);
 }
 /* localdecomp:end func_L19_003CCD90 */

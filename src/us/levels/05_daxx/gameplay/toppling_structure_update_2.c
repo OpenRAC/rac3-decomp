@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_05.h"
 
 /* NTSC-U counterpart of func_L05_0032B3B8 (src/levels/05_daxx/L05_0032ADD0.c) */
 void func_L01_004450F0_0032AA98(s32, s32, s32);
 typedef int Q_32B290 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_32B290;
-void func_L05_0032AA98(u8 *);
+void daxx_particle_cloud_burst_us(u8 *);
 
 /* localdecomp:start func_L05_0032AA98 */
 #include "vu0.h"
@@ -15,11 +16,11 @@ extern f32 func_0037E2A8(void);
 extern void func_0037E4B8(void *, f32, f32, f32);
 extern void func_003BF6A8(void *, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L05_00468C10(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32);
+extern void particle_spawn_rippling_drift_daxx(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32);
 
 /* Spawns a random batch (80 to 110) of particles around the moby, each with random speed,
- * direction, size and colour, some larger, via func_L05_00468C10. */
-void func_L05_0032AA98(u8 *o) {
+ * direction, size and colour, some larger, via `particle_spawn_rippling_drift_daxx`. */
+void daxx_particle_cloud_burst_us(u8 *o) {
     vu0_v4 v;
     vu0_v4 vel;
     vu0_v4 pos;
@@ -70,7 +71,7 @@ void func_L05_0032AA98(u8 *o) {
                 a = 0x60;
                 col = 0x606060;
             }
-            func_L05_00468C10(pp, vp, cnt2, col, sgn, a, a, f, 21000.0f, 0.005f, big, 0);
+            particle_spawn_rippling_drift_daxx(pp, vp, cnt2, col, sgn, a, a, f, 21000.0f, 0.005f, big, 0);
             cnt--;
         } while (cnt != 0);
     }

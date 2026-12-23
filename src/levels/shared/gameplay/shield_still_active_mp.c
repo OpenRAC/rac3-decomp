@@ -1,27 +1,32 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l39_0025f740.h"
 
 /* localdecomp:start func_L39_00565008 */
-typedef union Buf_00565008 {
+typedef union ShieldDecodeBuf {
     u8 b[8];
     u32 w[2];
     f32 f[2];
-} Buf_00565008;
-typedef struct Inner_00565008 {
+} ShieldDecodeBuf;
+typedef struct ShieldVars {
     u8 pad0[0x40];
     u8 *p40;
-} Inner_00565008;
-typedef struct Self_00565008 {
+} ShieldVars;
+typedef struct ShieldMoby {
     u8 pad0[0x68];
-    Inner_00565008 *p68;
-} Self_00565008;
-extern u8 D_L39_004997E0[];
+    ShieldVars *p68;
+} ShieldMoby;
+extern u8 hero_value_decode_table[];
 
 /* Returns 1 while the shield should stay up: points is positive, the player's two encoded state
    bytes (+0x19E4, +0x19E6) do not decode to 0x31 or 0x14, and the encoded value at +0x2476 is
    positive. Returns 0 otherwise. */
-s32 func_L39_00565008(u8 *self, f32 points) {
-    Self_00565008 *s = (Self_00565008 *)self;
-    Inner_00565008 *o;
+s32 shield_still_active_mp(u8 *self, f32 points) {
+    ShieldMoby *s = (ShieldMoby *)self;
+    ShieldVars *o;
     u8 *q1;
     u8 *q2;
     u8 *q3;
@@ -30,7 +35,7 @@ s32 func_L39_00565008(u8 *self, f32 points) {
     u8 t;
     s32 x;
     f32 zero;
-    Buf_00565008 buf;
+    ShieldDecodeBuf buf;
 
     o = s->p68;
     if (points <= 0.0f) {
@@ -52,7 +57,7 @@ s32 func_L39_00565008(u8 *self, f32 points) {
         m = n + 1;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+            *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
         }
         a = buf.w[0] ^ (u32)q1;
         b = buf.w[1] ^ a;
@@ -79,7 +84,7 @@ s32 func_L39_00565008(u8 *self, f32 points) {
         m = n + 1;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+            *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
         }
         a = buf.w[0] ^ (u32)q2;
         b = buf.w[1] ^ a;
@@ -107,7 +112,7 @@ s32 func_L39_00565008(u8 *self, f32 points) {
         m = n + 1;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+            *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
         }
         a = buf.w[0] ^ (u32)q3;
         b = buf.w[1] ^ a;
@@ -140,60 +145,60 @@ typedef struct {
     s32 f44;
     s32 f48;
     f32 f4C;
-} P_005651F0;
+} BoltVars;
 
 typedef struct {
     u8 pad0[0x1A];
     u16 f1A;
     u8 pad1C[0x14];
     vu0_v4 v30;
-} H_005651F0;
+} BoltDamageRecord;
 
 typedef struct {
     u8 pad0[0x18];
     u8 *f18;
     u8 pad1C[4];
     vu0_v4 v20;
-} G_005651F0;
+} BoltCollResult;
 
 typedef struct {
     u8 pad0[0x2548];
     s32 team;
-} T_005651F0;
+} BoltTeamPlayer;
 
-extern f32 D_L39_0024B554;
+extern f32 bolt_fx_far_distance_mp;
 __asm__(".extern D_L39_0024B554, 4");
-extern u8 D_L39_00242930;
-extern T_005651F0 *D_L39_0024CE1C;
-extern G_005651F0 D_L39_0025F740;
+extern u8 zero_vector;
+extern BoltTeamPlayer *mp_local_player;
+extern BoltCollResult coll_result;
 
-extern s32 func_L39_005BE900(void *, s32, f32);
-extern f32 func_L39_005B44C8(void);
-extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_0038CF38(void *, void *);
-extern void func_L01_00446760(void *, void *, s32, f32, void *);
-extern void func_L39_005FFDF8(s32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
-extern void func_L39_005FFE78(void);
-extern s32 func_L01_00456250(void *);
-extern void func_L39_00565D30(void *, s32, s32, f32);
-extern void func_L01_00456230(void *, s32);
-extern void func_L01_00446780(s32, f32, s32, s32, f32, f32, s32, s32, s32);
-extern void func_L01_0031BC78(u8 *);
-extern void func_L01_00404A10(void *, void *);
+extern s32 sphere_in_view_mp(void *, s32, f32);
+extern f32 rand_angle_mp(void);
+extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern void vec_set_length(void *, void *, f32);
+extern f32 vec_distance_xy(void *, void *);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
+extern void player_moby_lists_coll_on(s32);
+extern s32 coll_line(void *, void *, s32, void *, void *);
+extern void player_moby_lists_coll_off(void);
+extern s32 moby_is_triggered(void *);
+extern void bolt_impact_effect_mp(void *, s32, s32, f32);
+extern void moby_set_triggered(void *, s32);
+extern void ball_damage_pushed(s32, f32, s32, s32, f32, f32, s32, s32, s32);
+extern void straight_shot_trail_callback(u8 *);
+extern void draw_callback_add(void *, void *);
 /* level 39 calls func_L01_003500C0's place, level 45 another empty function */
 extern void func_L01_003500C0_005651F0(void *);
-extern void func_003C2880(void *);
+extern void moby_remove(void *);
 
 /* Update function of a bolt projectile. Its head advances along its direction and is
    collision-tested; after 15 frames it stops growing and the tail catches up. A hit spawns an
    impact effect and damage and removes it. */
-void func_L39_005651F0(u8 *moby) {
-    P_005651F0 *pvars = *(P_005651F0 **)(moby + 0x68);
+void bolt_update_mp(u8 *moby) {
+    BoltVars *pvars = *(BoltVars **)(moby + 0x68);
     vu0_q seg[2];
     vu0_v4 dir;
-    H_005651F0 hit;
+    BoltDamageRecord hit;
     vu0_v4 back;
     f32 age;
     f32 s;
@@ -202,7 +207,7 @@ void func_L39_005651F0(u8 *moby) {
     s32 last;
     f32 step;
     s32 team;
-    G_005651F0 *g;
+    BoltCollResult *g;
     vu0_v4 *pos;
 
     age = pvars->f38 + 1.0f;
@@ -219,83 +224,83 @@ void func_L39_005651F0(u8 *moby) {
     }
     seg[1] = *(vu0_q *)&pvars->v10;
     ((f32 *)&seg[1])[3] = 0.5f;
-    if (func_L39_005BE900(&seg[1], 0, D_L39_0024B554) != -1) {
-        func_L01_0046A610(&pvars->v10, &D_L39_00242930, 3, 0x60, pvars->f44, (s32)func_L39_005B44C8(),
+    if (sphere_in_view_mp(&seg[1], 0, bolt_fx_far_distance_mp) != -1) {
+        particle_spawn_ember(&pvars->v10, &zero_vector, 3, 0x60, pvars->f44, (s32)rand_angle_mp(),
                           *(f32 *)(moby + 0x2C) * 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
     }
     if (pvars->f38 < 15.0f) {
         pvars->f34 += pvars->f4C * 0.020000001f;
-        func_0038CF68(&pvars->v10, &pvars->v20, pvars->f34);
-        func_0038CF68(&dir, &pvars->v20, 0.080000006f);
-        func_L01_00446760(&hit, moby, 0x10001, scale, &dir);
+        vec_set_length(&pvars->v10, &pvars->v20, pvars->f34);
+        vec_set_length(&dir, &pvars->v20, 0.080000006f);
+        damage_info_fill(&hit, moby, 0x10001, scale, &dir);
         hit.f1A = *(u16 *)(moby + 0xAA);
         vec_add_ba(&pvars->v10, &pvars->v0, &pvars->v10);
-        func_0038CF68(&hit.v30, &pvars->v20, -(pvars->f4C * 0.020000001f));
+        vec_set_length(&hit.v30, &pvars->v20, -(pvars->f4C * 0.020000001f));
         vec_add_ab(&hit.v30, &hit.v30, &pvars->v10);
         team = -1;
-        if (D_L39_0024CE1C != 0) {
-            team = D_L39_0024CE1C->team;
+        if (mp_local_player != 0) {
+            team = mp_local_player->team;
         }
-        func_L39_005FFDF8(team);
-        collided = func_003D3CB0(&pvars->v10, seg, 0x10, moby, &hit);
-        func_L39_005FFE78();
-        if (collided != 0 && (g = &D_L39_0025F740)->f18 != *(u8 **)(moby + 0xB8)) {
+        player_moby_lists_coll_on(team);
+        collided = coll_line(&pvars->v10, seg, 0x10, moby, &hit);
+        player_moby_lists_coll_off();
+        if (collided != 0 && (g = &coll_result)->f18 != *(u8 **)(moby + 0xB8)) {
             last = g->f18 == 0;
             pos = &g->v20;
             *(vu0_q *)&pvars->v10 = *(vu0_q *)pos;
-            if (func_L01_00456250(moby) == 0) {
-                func_L39_00565D30(pos, 0x14, pvars->f48, *(f32 *)(moby + 0x2C));
-                func_L01_00456230(moby, 1);
+            if (moby_is_triggered(moby) == 0) {
+                bolt_impact_effect_mp(pos, 0x14, pvars->f48, *(f32 *)(moby + 0x2C));
+                moby_set_triggered(moby, 1);
                 if (last) {
-                    func_L01_00446780((s32)moby, 0.75f, (s32)pos, 0x10001, scale, 1.0f, 0, 1, 0);
+                    ball_damage_pushed((s32)moby, 0.75f, (s32)pos, 0x10001, scale, 1.0f, 0, 1, 0);
                 }
             }
-            func_003C2880(moby);
+            moby_remove(moby);
             return;
         }
-        func_L01_00404A10(func_L01_0031BC78, moby);
+        draw_callback_add(straight_shot_trail_callback, moby);
     } else if (pvars->f38 < 38.0f) {
-        f32 d = func_0038CF38(pvars, &pvars->v10);
+        f32 d = vec_distance_xy(pvars, &pvars->v10);
         step = pvars->f4C * 0.020000001f;
         if (step < d) {
             pvars->f34 += step;
-            func_0038CF68(&pvars->v10, &pvars->v20, pvars->f34);
-            func_0038CF68(&dir, &pvars->v20, 0.080000006f);
-            func_L01_00446760(&hit, moby, 0x10001, scale, &dir);
+            vec_set_length(&pvars->v10, &pvars->v20, pvars->f34);
+            vec_set_length(&dir, &pvars->v20, 0.080000006f);
+            damage_info_fill(&hit, moby, 0x10001, scale, &dir);
             hit.f1A = *(u16 *)(moby + 0xAA);
             vec_add_ba(&pvars->v10, &pvars->v0, &pvars->v10);
-            func_0038CF68(&hit.v30, &pvars->v20, -(pvars->f4C * 0.020000001f));
+            vec_set_length(&hit.v30, &pvars->v20, -(pvars->f4C * 0.020000001f));
             vec_add_ab(&hit.v30, &hit.v30, &pvars->v10);
             team = -1;
-            if (D_L39_0024CE1C != 0) {
-                team = D_L39_0024CE1C->team;
+            if (mp_local_player != 0) {
+                team = mp_local_player->team;
             }
-            func_L39_005FFDF8(team);
-            collided = func_003D3CB0(&pvars->v10, seg, 0x10, moby, &hit);
-            func_L39_005FFE78();
-            if (collided != 0 && (g = &D_L39_0025F740)->f18 != *(u8 **)(moby + 0xB8)) {
+            player_moby_lists_coll_on(team);
+            collided = coll_line(&pvars->v10, seg, 0x10, moby, &hit);
+            player_moby_lists_coll_off();
+            if (collided != 0 && (g = &coll_result)->f18 != *(u8 **)(moby + 0xB8)) {
                 last = g->f18 == 0;
                 if (g->f18 == 0 || *(s16 *)(g->f18 + 0xAA) != 0x1625) {
                     pos = &g->v20;
                     *(vu0_q *)&pvars->v10 = *(vu0_q *)pos;
-                    if (func_L01_00456250(moby) == 0) {
-                        func_L39_00565D30(pos, 0x14, pvars->f48, *(f32 *)(moby + 0x2C));
-                        func_L01_00456230(moby, 1);
+                    if (moby_is_triggered(moby) == 0) {
+                        bolt_impact_effect_mp(pos, 0x14, pvars->f48, *(f32 *)(moby + 0x2C));
+                        moby_set_triggered(moby, 1);
                         if (last) {
-                            func_L01_00446780((s32)moby, 0.75f, (s32)pos, 0x10001, scale, 1.0f, 0, 1, 0);
+                            ball_damage_pushed((s32)moby, 0.75f, (s32)pos, 0x10001, scale, 1.0f, 0, 1, 0);
                         }
                     }
-                    func_003C2880(moby);
+                    moby_remove(moby);
                     return;
                 }
             }
-            func_0038CF68(&back, &pvars->v20, pvars->f4C * 2.0f * 0.020000001f);
+            vec_set_length(&back, &pvars->v20, pvars->f4C * 2.0f * 0.020000001f);
             vec_add_ab(&pvars->v0, &pvars->v0, &back);
-            func_L01_00404A10(func_L01_0031BC78, moby);
+            draw_callback_add(straight_shot_trail_callback, moby);
         }
     } else {
         func_L01_003500C0_005651F0(&pvars->v10);
-        func_003C2880(moby);
+        moby_remove(moby);
         return;
     }
     *(vu0_q *)(moby + 0x10) = *(vu0_q *)&pvars->v0;

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/effects/explosion_sprite_draw_facing_camera.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef struct {
@@ -13,17 +16,17 @@ typedef struct {
     S_311A18m *p68;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} S_311A18;
+} ExplosionDrawMoby;
 
 
 /* localdecomp:start func_L01_003136A0 */
-extern void func_0038CE20(f32 *, f32 *, f32);
+extern void vec_scale(f32 *, f32 *, f32);
 /* Scales the four consecutive vectors at `corners` (a quad's corners) by `scale`, in place. */
-void func_L01_003136A0(f32 *corners, f32 scale) {
-    func_0038CE20(corners, corners, scale);
-    func_0038CE20(corners + 4, corners + 4, scale);
-    func_0038CE20(corners + 8, corners + 8, scale);
-    func_0038CE20(corners + 12, corners + 12, scale);
+void explosion_quad_scale(f32 *corners, f32 scale) {
+    vec_scale(corners, corners, scale);
+    vec_scale(corners + 4, corners + 4, scale);
+    vec_scale(corners + 8, corners + 8, scale);
+    vec_scale(corners + 12, corners + 12, scale);
 }
 /* localdecomp:end func_L01_003136A0 */
 
@@ -43,7 +46,7 @@ typedef struct {
     s32 w70;
     u8 pad74[124 - 116];
     s32 w7C;
-} S_393258_00313708;
+} ExplosionSpriteSource;
 
 typedef struct {
     f32 m[16];
@@ -53,31 +56,31 @@ typedef struct {
     unsigned long d78;
     unsigned long d80;
     unsigned long d88;
-} S_313708_00313708;
+} ExplosionSpriteQuad;
 
-extern f32 D_L01_001E2A40_00313708[];
-extern void func_L01_00313618_00313708(S_313708_00313708 *);
-extern unsigned long func_00389598(s32);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038CF38(void *, void *);
-extern void func_0038D328(f32 *, f32 *);
-extern void func_0038CF68(void *dst, void *src, f32 s);
-extern void func_L01_003136A0_00313708(f32 *m, f32 s);
-extern void func_003D2DA0(S_313708_00313708 *, f32 *, s32);
+extern f32 camera_transform[];
+extern void explosion_quad_init(ExplosionSpriteQuad *);
+extern unsigned long fx_tex0(s32);
+extern f32 fast_atan2(f32, f32);
+extern f32 vec_distance_xy(void *, void *);
+extern void matrix_from_angles(f32 *, f32 *);
+extern void vec_set_length(void *dst, void *src, f32 s);
+extern void explosion_quad_scale_00313708(f32 *m, f32 s);
+extern void fx_quad_draw(ExplosionSpriteQuad *, f32 *, s32);
 
 /* Draws a square sprite at `position` turned to face the camera, with the given half size,
    color, alpha, roll, effect texture and blend setting, pulled `camera_offset` units toward the
    camera. */
-void func_L01_00313708(S_393258_00313708 *position, f32 size, s32 color, s32 alpha, f32 roll, s32 texture_id, s32 blend_mode, f32 camera_offset) {
-    S_313708_00313708 quad;
+void explosion_sprite_draw_facing_camera(ExplosionSpriteSource *position, f32 size, s32 color, s32 alpha, f32 roll, s32 texture_id, s32 blend_mode, f32 camera_offset) {
+    ExplosionSpriteQuad quad;
     f32 matrix[16];
     f32 rotation[4];
     vu0_v4 offset;
     u32 rgba;
     f32 *p = (f32 *)position;
 
-    func_L01_00313618_00313708(&quad);
-    quad.d78 = func_00389598(texture_id);
+    explosion_quad_init(&quad);
+    quad.d78 = fx_tex0(texture_id);
     quad.d80 = 0xFF9000000260L;
     quad.d88 = ((long)blend_mode << 2) | 0x8000000040L;
     quad.d70 = 0;
@@ -87,17 +90,17 @@ void func_L01_00313708(S_393258_00313708 *position, f32 size, s32 color, s32 alp
     quad.c40[1] = rgba;
     quad.c40[0] = rgba;
     rotation[3] = 0.0f;
-    rotation[2] = func_0038D160(D_L01_001E2A40_00313708[0] - p[0], D_L01_001E2A40_00313708[1] - p[1]);
-    rotation[1] = -func_0038D160(func_0038CF38(position, D_L01_001E2A40_00313708), D_L01_001E2A40_00313708[2] - p[2]);
+    rotation[2] = fast_atan2(camera_transform[0] - p[0], camera_transform[1] - p[1]);
+    rotation[1] = -fast_atan2(vec_distance_xy(position, camera_transform), camera_transform[2] - p[2]);
     rotation[0] = roll;
-    func_0038D328(matrix, rotation);
-    vec_sub_ba(&offset, D_L01_001E2A40_00313708, position);
-    func_0038CF68(&offset, &offset, camera_offset);
+    matrix_from_angles(matrix, rotation);
+    vec_sub_ba(&offset, camera_transform, position);
+    vec_set_length(&offset, &offset, camera_offset);
     matrix[12] = p[0] + offset.x;
     matrix[13] = p[1] + offset.y;
     matrix[14] = p[2] + offset.z;
     matrix[15] = 1.0f;
-    func_L01_003136A0_00313708(quad.m, size);
-    func_003D2DA0(&quad, matrix, 0);
+    explosion_quad_scale_00313708(quad.m, size);
+    fx_quad_draw(&quad, matrix, 0);
 }
 /* localdecomp:end func_L01_00313708 */

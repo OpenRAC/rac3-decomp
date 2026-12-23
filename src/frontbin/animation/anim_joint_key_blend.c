@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/frontbin.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -9,7 +10,7 @@ ASM_FUNC("asm/handwritten", func_0038DA64);
 
 /* localdecomp:start func_0038DA68 */
 /* interpolates two 3x4 matrices: out = a * (1 - t) + b * t, row by row */
-void func_0038DA68(void *out, void *from, void *to, f32 t) {
+void anim_joint_key_blend(void *out, void *from, void *to, f32 t) {
     __asm__ __volatile__(
         ".set noat\n"
         "mfc1 $at, %3\n"

@@ -1,17 +1,20 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00617CB8 */
-typedef struct { f32 v[4]; } V4_00617CB8;
-typedef struct { u8 p0[0x10]; f32 x; f32 y; f32 width; f32 height; f32 shadow_x; f32 shadow_y; } O_00617CB8;
-extern void func_003EDB40(void *, s32 *, s32 *);
-extern s32 func_003EDAF8(void *, s32);
-extern void func_0011D534(void *, s32, s32);
+typedef struct { f32 v[4]; } ContainerWidgetRectMp;
+typedef struct { u8 p0[0x10]; f32 x; f32 y; f32 width; f32 height; f32 shadow_x; f32 shadow_y; } ContainerWidgetBoundsMp;
+extern void gui_element_get_alignment_front(void *, s32 *, s32 *);
+extern s32 gui_element_test_flags(void *, s32);
+extern void mp_memset(void *, s32, s32);
 /* Computes a widget's rectangle (left, top, right, bottom) inside parent_rect: its position is a
    fraction of the parent and its size is taken as is, centered on the position unless
    use_alignment lets the widget's alignment bits choose an edge. With flag 0x40 the rectangle
    grows to cover the drop shadow. */
-void func_L39_00617CB8(O_00617CB8 *widget, f32 *parent_rect, V4_00617CB8 *bounds, s32 use_alignment) {
-    V4_00617CB8 shadow_bounds;
+void container_widget_get_bounds_mp(ContainerWidgetBoundsMp *widget, f32 *parent_rect, ContainerWidgetRectMp *bounds, s32 use_alignment) {
+    ContainerWidgetRectMp shadow_bounds;
     s32 align_x, align_y;
     f32 divisor_x, divisor_y, anchor_x, anchor_y;
     f32 ax, ay, x, y;
@@ -20,7 +23,7 @@ void func_L39_00617CB8(O_00617CB8 *widget, f32 *parent_rect, V4_00617CB8 *bounds
     if (use_alignment != 0) {
         align_x = 0;
         align_y = 0;
-        func_003EDB40(widget, &align_x, &align_y);
+        gui_element_get_alignment_front(widget, &align_x, &align_y);
         if (align_x != 3) {
             if (align_x == 1) {
                 anchor_x = 1.0f;
@@ -49,10 +52,10 @@ void func_L39_00617CB8(O_00617CB8 *widget, f32 *parent_rect, V4_00617CB8 *bounds
     bounds->v[1] = y;
     bounds->v[2] = x + widget->width;
     bounds->v[3] = y + widget->height;
-    if (func_003EDAF8(widget, 0x40)) {
+    if (gui_element_test_flags(widget, 0x40)) {
         f32 ox = widget->shadow_x;
         f32 oy = widget->shadow_y;
-        func_0011D534(&shadow_bounds, 0, 0x10);
+        mp_memset(&shadow_bounds, 0, 0x10);
         shadow_bounds = *bounds;
         shadow_bounds.v[0] += ox;
         shadow_bounds.v[2] += ox;

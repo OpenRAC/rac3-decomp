@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_0050B2B8 */
 typedef struct {
@@ -7,34 +8,34 @@ typedef struct {
     s32 dmax;
     s32 neg;
     s32 flags;
-} BN_0050B2B8;
+} BigNum;
 typedef struct {
     s32 tos;
-    BN_0050B2B8 bn[1];
-} Ctx_0050B2B8;
+    BigNum bn[1];
+} BigNumCtx;
 typedef struct {
     s32 use_word;
     s32 ri_bits;
     s32 ri;
-    BN_0050B2B8 RR;
-    BN_0050B2B8 N;
-    BN_0050B2B8 Ni;
+    BigNum RR;
+    BigNum N;
+    BigNum Ni;
     unsigned long n0;
 } Mont_0050B2B8;
 
 struct BN_0050B748;
-extern struct BN_0050B748 *func_L39_004FC4B8(struct BN_0050B748 *, s32);
-extern void func_L39_0050BA58(unsigned long *, unsigned long *, s32, unsigned long *);
-extern void func_L39_004FD0F8(unsigned long *, unsigned long *, s32, unsigned long *, s32);
-extern void func_L39_0050BEE0(unsigned long *, unsigned long *, unsigned long *, s32, unsigned long);
-extern void func_L39_004FC318(void *);
+extern struct BN_0050B748 *bn_expand(struct BN_0050B748 *, s32);
+extern void bn_sqr_normal(unsigned long *, unsigned long *, s32, unsigned long *);
+extern void bn_mul_normal(unsigned long *, unsigned long *, s32, unsigned long *, s32);
+extern void bn_mont_reduce_words(unsigned long *, unsigned long *, unsigned long *, s32, unsigned long);
+extern void bn_fix_top(void *);
 
 /* BN_mod_mul_montgomery: Montgomery multiplication: r = a * b * R^-1 mod N (a squaring when a
    and b are the same), followed by the Montgomery reduction. Parameters: r the result, a and b
    the factors, mont the Montgomery context, ctx the temporaries. Returns 1 on success, 0 on
    failure. */
-s32 func_L39_0050B2B8(BN_0050B2B8 *r, BN_0050B2B8 *a, BN_0050B2B8 *b, Mont_0050B2B8 *mont, Ctx_0050B2B8 *ctx) {
-    BN_0050B2B8 *product, *sqr_scratch;
+s32 BN_mod_mul_montgomery(BigNum *r, BigNum *a, BigNum *b, Mont_0050B2B8 *mont, BigNumCtx *ctx) {
+    BigNum *product, *sqr_scratch;
     s32 ok;
     s32 i, num_words, product_words;
 
@@ -44,23 +45,23 @@ s32 func_L39_0050B2B8(BN_0050B2B8 *r, BN_0050B2B8 *a, BN_0050B2B8 *b, Mont_0050B
     sqr_scratch = &ctx->bn[ctx->tos++];
 
     product_words = num_words * 2;
-    if (((product_words <= product->dmax) ? product : (BN_0050B2B8 *)func_L39_004FC4B8((struct BN_0050B748 *)product, product_words)) == 0) goto err;
-    if (((num_words * 2 <= r->dmax) ? r : (BN_0050B2B8 *)func_L39_004FC4B8((struct BN_0050B748 *)r, num_words * 2)) == 0) goto err;
+    if (((product_words <= product->dmax) ? product : (BigNum *)bn_expand((struct BN_0050B748 *)product, product_words)) == 0) goto err;
+    if (((num_words * 2 <= r->dmax) ? r : (BigNum *)bn_expand((struct BN_0050B748 *)r, num_words * 2)) == 0) goto err;
 
     if (a == b) {
-        if (((num_words * 2 <= sqr_scratch->dmax) ? sqr_scratch : (BN_0050B2B8 *)func_L39_004FC4B8((struct BN_0050B748 *)sqr_scratch, num_words * 2)) == 0) goto err;
-        func_L39_0050BA58(product->d, a->d, a->top, sqr_scratch->d);
+        if (((num_words * 2 <= sqr_scratch->dmax) ? sqr_scratch : (BigNum *)bn_expand((struct BN_0050B748 *)sqr_scratch, num_words * 2)) == 0) goto err;
+        bn_sqr_normal(product->d, a->d, a->top, sqr_scratch->d);
     } else {
-        func_L39_004FD0F8(product->d, a->d, a->top, b->d, b->top);
+        bn_mul_normal(product->d, a->d, a->top, b->d, b->top);
     }
     for (i = a->top + b->top; i < num_words * 2; i++) product->d[i] = 0;
     product->top = product_words;
     product->neg = 0;
     ok = 1;
-    func_L39_0050BEE0(r->d, product->d, mont->N.d, num_words, mont->n0);
+    bn_mont_reduce_words(r->d, product->d, mont->N.d, num_words, mont->n0);
     r->neg = 0;
     r->top = num_words;
-    func_L39_004FC318(r);
+    bn_fix_top(r);
 err:
     ctx->tos -= 2;
     return ok;
@@ -89,18 +90,18 @@ typedef struct {
     unsigned long n0;
 } Mont_0050B4C0;
 
-extern void *func_L39_004FC5C0(void *, void *);
+extern void *BN_copy(void *, void *);
 extern unsigned long func_001306F8(unsigned long, unsigned long);
-extern unsigned long func_L39_004FD710(unsigned long *, unsigned long *, s32, unsigned long);
-extern void func_L39_004FC318(void *);
-extern s32 func_L39_0050B748(struct BN_0050B748 *, struct BN_0050B748 *, s32);
-extern s32 func_L39_004FC960(BN_0050B4C0 *, BN_0050B4C0 *);
-extern s32 func_L39_004FBBE8(BN_0050B4C0 *, BN_0050B4C0 *, BN_0050B4C0 *);
+extern unsigned long bn_mul_add_words(unsigned long *, unsigned long *, s32, unsigned long);
+extern void bn_fix_top(void *);
+extern s32 BN_rshift(struct BN_0050B748 *, struct BN_0050B748 *, s32);
+extern s32 BN_ucmp(BN_0050B4C0 *, BN_0050B4C0 *);
+extern s32 BN_usub(BN_0050B4C0 *, BN_0050B4C0 *, BN_0050B4C0 *);
 
 /* OpenSSL BN_from_montgomery */
 /* BN_from_montgomery: Montgomery reduction: converts a big number out of Montgomery form (r = a * R^-1 mod N), word by word, with a final conditional subtraction of N.
  * Parameters: ret the result, a the input, mont the Montgomery context. Returns 1 on success, 0 on failure. */
-s32 func_L39_0050B4C0(BN_0050B4C0 *ret, BN_0050B4C0 *a, Mont_0050B4C0 *mont, Ctx_0050B4C0 *ctx) {
+s32 BN_from_montgomery(BN_0050B4C0 *ret, BN_0050B4C0 *a, Mont_0050B4C0 *mont, Ctx_0050B4C0 *ctx) {
     BN_0050B4C0 *modulus, *work;
     unsigned long *ap, *mod_digits, *low_pos, *high_pos, n0, word, carry;
     s32 ri_words, mod_words, work_words, i;
@@ -108,7 +109,7 @@ s32 func_L39_0050B4C0(BN_0050B4C0 *ret, BN_0050B4C0 *a, Mont_0050B4C0 *mont, Ctx
 
     ok = 0;
     work = &ctx->bn[ctx->tos];
-    if (!func_L39_004FC5C0(work, a)) goto err1;
+    if (!BN_copy(work, a)) goto err1;
     modulus = &mont->N;
     ri_words = mont->ri;
     mod_words = modulus->top;
@@ -117,8 +118,8 @@ s32 func_L39_0050B4C0(BN_0050B4C0 *ret, BN_0050B4C0 *a, Mont_0050B4C0 *mont, Ctx
         return 1;
     }
     work_words = mod_words + ri_words + 1;
-    if (((work_words <= work->dmax) ? work : (BN_0050B4C0 *)func_L39_004FC4B8((struct BN_0050B748 *)work, work_words)) == 0) goto err1;
-    if (((work_words <= ret->dmax) ? ret : (BN_0050B4C0 *)func_L39_004FC4B8((struct BN_0050B748 *)ret, work_words)) == 0) goto err1;
+    if (((work_words <= work->dmax) ? work : (BN_0050B4C0 *)bn_expand((struct BN_0050B748 *)work, work_words)) == 0) goto err1;
+    if (((work_words <= ret->dmax) ? ret : (BN_0050B4C0 *)bn_expand((struct BN_0050B748 *)ret, work_words)) == 0) goto err1;
 
     work->neg = a->neg ^ modulus->neg;
     mod_digits = modulus->d;
@@ -130,7 +131,7 @@ s32 func_L39_0050B4C0(BN_0050B4C0 *ret, BN_0050B4C0 *a, Mont_0050B4C0 *mont, Ctx
     carry = 0;
     n0 = mont->n0;
     for (i = 0; i < mod_words; i++) {
-        word = func_L39_004FD710(low_pos, mod_digits, mod_words, func_001306F8(low_pos[0], n0));
+        word = bn_mul_add_words(low_pos, mod_digits, mod_words, func_001306F8(low_pos[0], n0));
         low_pos++;
         word += carry;
         carry = word < carry;
@@ -139,9 +140,9 @@ s32 func_L39_0050B4C0(BN_0050B4C0 *ret, BN_0050B4C0 *a, Mont_0050B4C0 *mont, Ctx
         high_pos++;
     }
     *high_pos = carry;
-    func_L39_004FC318(work);
-    func_L39_0050B748((struct BN_0050B748 *)ret, (struct BN_0050B748 *)work, mont->ri * 64);
-    if (func_L39_004FC960(ret, &mont->N) >= 0) func_L39_004FBBE8(ret, ret, &mont->N);
+    bn_fix_top(work);
+    BN_rshift((struct BN_0050B748 *)ret, (struct BN_0050B748 *)work, mont->ri * 64);
+    if (BN_ucmp(ret, &mont->N) >= 0) BN_usub(ret, ret, &mont->N);
     ok = 1;
 err1:
     return ok;
@@ -153,24 +154,24 @@ typedef struct {
     s32 use_word;
     s32 ri_bits;
     s32 ri;
-    BN_0050B2B8 RR;
-    BN_0050B2B8 N;
-    BN_0050B2B8 Ni;
+    BigNum RR;
+    BigNum N;
+    BigNum Ni;
     unsigned long n0;
     s32 flags;
-} Mont_0050B6F0;
+} MontgomeryCtx;
 
-extern void func_L39_004FC228(void *);
-extern void func_L39_004BEF28(void *);
+extern void BN_free(void *);
+extern void CRYPTO_free(void *);
 
 /* OpenSSL BN_MONT_CTX_free */
 /* BN_MONT_CTX_free: Frees a Montgomery context: its three big numbers, and the structure when it was heap allocated. A null pointer is ignored.
  * Parameter mont is the context. */
-void func_L39_0050B6F0(Mont_0050B6F0 *mont) {
-    func_L39_004FC228(&mont->RR);
-    func_L39_004FC228(&mont->N);
-    func_L39_004FC228(&mont->Ni);
-    if (mont->flags & 1) func_L39_004BEF28(mont);
+void BN_MONT_CTX_free(MontgomeryCtx *mont) {
+    BN_free(&mont->RR);
+    BN_free(&mont->N);
+    BN_free(&mont->Ni);
+    if (mont->flags & 1) CRYPTO_free(mont);
 }
 /* localdecomp:end func_L39_0050B6F0 */
 
@@ -181,14 +182,14 @@ typedef struct BN_0050B748 {
     s32 dmax;
     s32 neg;
 } BN_0050B748;
-extern s32 func_L39_004FC6F8(BN_0050B748 *, unsigned long);
-extern BN_0050B748 *func_L39_004FC4B8(BN_0050B748 *, s32);
-extern void func_L39_004FC318(void *);
+extern s32 BN_set_word(BN_0050B748 *, unsigned long);
+extern BN_0050B748 *bn_expand(BN_0050B748 *, s32);
+extern void bn_fix_top(void *);
 
 /* BN_rshift (OpenSSL 0.9.x bn_shift.c) */
 /* BN_rshift: Shifts a big number right: r = a >> n. Whole words are dropped first, the rest by shifting each word and carrying the low bits down.
  * Parameters: r the result, a the source, n the shift in bits. Returns 1, or 0 on failure. */
-s32 func_L39_0050B748(BN_0050B748 *r, BN_0050B748 *a, s32 n) {
+s32 BN_rshift(BN_0050B748 *r, BN_0050B748 *a, s32 n) {
     s32 i, j, word_shift, carry_shift, bit_shift;
     unsigned long *dst, *src;
     unsigned long word, low_bits;
@@ -197,11 +198,11 @@ s32 func_L39_0050B748(BN_0050B748 *r, BN_0050B748 *a, s32 n) {
     bit_shift = n % 64;
     carry_shift = 64 - bit_shift;
     if (word_shift > a->top) {
-        func_L39_004FC6F8(r, 0);
+        BN_set_word(r, 0);
         return 1;
     }
     if (r != a) {
-        if (((a->top - word_shift + 2 <= r->dmax) ? r : func_L39_004FC4B8(r, a->top - word_shift + 2)) == 0) {
+        if (((a->top - word_shift + 2 <= r->dmax) ? r : bn_expand(r, a->top - word_shift + 2)) == 0) {
             return 0;
         }
         r->neg = a->neg;
@@ -224,7 +225,7 @@ s32 func_L39_0050B748(BN_0050B748 *r, BN_0050B748 *a, s32 n) {
         *(dst++) = word >> bit_shift;
         *dst = 0;
     }
-    func_L39_004FC318(r);
+    bn_fix_top(r);
     return 1;
 }
 /* localdecomp:end func_L39_0050B748 */
@@ -242,13 +243,13 @@ typedef struct {
     BN_0050B8C8 bn[1];
 } Ctx_0050B8C8;
 
-extern void func_L39_0050BA58(unsigned long *, unsigned long *, s32, unsigned long *);
-extern void *func_L39_004FC5C0(void *, void *);
+extern void bn_sqr_normal(unsigned long *, unsigned long *, s32, unsigned long *);
+extern void *BN_copy(void *, void *);
 
 /* OpenSSL BN_sqr */
 /* BN_sqr: Squares a big number: r = a * a, using bn_sqr_normal on a buffer in the context.
  * Parameters: r the result, a the number, ctx the temporaries. Returns 1 on success, 0 on failure. */
-s32 func_L39_0050B8C8(BN_0050B8C8 *r, BN_0050B8C8 *a, Ctx_0050B8C8 *ctx) {
+s32 BN_sqr(BN_0050B8C8 *r, BN_0050B8C8 *a, Ctx_0050B8C8 *ctx) {
     s32 product_words, num_words;
     BN_0050B8C8 *tmp, *product;
     unsigned long scratch4[8];
@@ -263,35 +264,35 @@ s32 func_L39_0050B8C8(BN_0050B8C8 *r, BN_0050B8C8 *a, Ctx_0050B8C8 *ctx) {
         return 1;
     }
     product_words = num_words + num_words;
-    if (((product_words <= product->dmax) ? product : (BN_0050B8C8 *)func_L39_004FC4B8((void *)product, product_words)) == 0) return 0;
+    if (((product_words <= product->dmax) ? product : (BN_0050B8C8 *)bn_expand((void *)product, product_words)) == 0) return 0;
     product->top = product_words;
     product->neg = 0;
 
     if (num_words == 4) {
-        func_L39_0050BA58(product->d, a->d, 4, scratch4);
+        bn_sqr_normal(product->d, a->d, 4, scratch4);
     } else if (num_words == 8) {
-        func_L39_0050BA58(product->d, a->d, 8, scratch8);
+        bn_sqr_normal(product->d, a->d, 8, scratch8);
     } else {
-        if (((product_words <= tmp->dmax) ? tmp : (BN_0050B8C8 *)func_L39_004FC4B8((void *)tmp, product_words)) == 0) return 0;
-        func_L39_0050BA58(product->d, a->d, num_words, tmp->d);
+        if (((product_words <= tmp->dmax) ? tmp : (BN_0050B8C8 *)bn_expand((void *)tmp, product_words)) == 0) return 0;
+        bn_sqr_normal(product->d, a->d, num_words, tmp->d);
     }
 
     if ((product_words > 0) && (product->d[product_words - 1] == 0)) product->top--;
-    if (product != r) func_L39_004FC5C0(r, product);
+    if (product != r) BN_copy(r, product);
     return 1;
 }
 /* localdecomp:end func_L39_0050B8C8 */
 
 /* localdecomp:start func_L39_0050BA58 */
-extern unsigned long func_L39_004FDA88(unsigned long *, unsigned long *, s32, unsigned long);
-extern unsigned long func_L39_004FD710(unsigned long *, unsigned long *, s32, unsigned long);
-extern unsigned long func_L39_004FE020(unsigned long *rp, unsigned long *ap, unsigned long *bp, s32 n);
-extern void func_L39_004FDDF0(unsigned long *, unsigned long *, s32);
+extern unsigned long bn_mul_words(unsigned long *, unsigned long *, s32, unsigned long);
+extern unsigned long bn_mul_add_words(unsigned long *, unsigned long *, s32, unsigned long);
+extern unsigned long bn_add_words(unsigned long *rp, unsigned long *ap, unsigned long *bp, s32 n);
+extern void bn_sqr_words(unsigned long *, unsigned long *, s32);
 
 /* OpenSSL bn_sqr_normal */
 /* bn_sqr_normal: Squares an array of digits: r[0..2n) = a[0..n)^2, by summing the cross products once, doubling and adding the squares of the digits.
  * Parameters: r the result, a the digits, n their count, tmp scratch space. */
-void func_L39_0050BA58(unsigned long *r, unsigned long *a, s32 n, unsigned long *tmp) {
+void bn_sqr_normal(unsigned long *r, unsigned long *a, s32 n, unsigned long *tmp) {
     s32 i, j, result_words;
     unsigned long *digit_pos, *out_pos;
     unsigned long digit;
@@ -305,20 +306,20 @@ void func_L39_0050BA58(unsigned long *r, unsigned long *a, s32 n, unsigned long 
 
     if (--j > 0) {
         digit = *digit_pos++;
-        out_pos[j] = func_L39_004FDA88(out_pos, digit_pos, j, digit);
+        out_pos[j] = bn_mul_words(out_pos, digit_pos, j, digit);
         out_pos += 2;
     }
 
     for (i = n - 2; i > 0; i--) {
         j--;
         digit = *digit_pos++;
-        out_pos[j] = func_L39_004FD710(out_pos, digit_pos, j, digit);
+        out_pos[j] = bn_mul_add_words(out_pos, digit_pos, j, digit);
         out_pos += 2;
     }
 
-    func_L39_004FE020(r, r, r, result_words);
-    func_L39_004FDDF0(tmp, a, n);
-    func_L39_004FE020(r, r, tmp, result_words);
+    bn_add_words(r, r, r, result_words);
+    bn_sqr_words(tmp, a, n);
+    bn_add_words(r, r, tmp, result_words);
 }
 /* localdecomp:end func_L39_0050BA58 */
 
@@ -334,16 +335,16 @@ typedef struct CTX_0050BB88 {
     s32 tos;
     BN_0050BB88 bn[1];
 } CTX_0050BB88;
-extern s32 func_L39_0050BD10();
-extern u8 D_L39_00479810[];
-extern u8 D_L39_00479820[];
-extern u8 D_L39_00479830[];
+extern s32 bn_exp_recipe_build();
+extern u8 bn_exp_recipe_3[];
+extern u8 bn_exp_recipe_17[];
+extern u8 bn_exp_recipe_65537[];
 
 /* Chooses a window size for an exponent from its length (and uses a fixed recipe table for the
    common exponents 3, 17 and 0x10001), then builds the recipe with bn_exp_recipe_build. Returns
    the recipe length, or 0. Parameters: exp the exponent, out_recipe receives the recipe pointer,
    limit (not used), ctx the temporaries. */
-s32 func_L39_0050BB88(BN_0050BB88 *exp, u8 **out_recipe, s32 limit, CTX_0050BB88 *ctx) {
+s32 bn_exp_recipe_select(BN_0050BB88 *exp, u8 **out_recipe, s32 limit, CTX_0050BB88 *ctx) {
     BN_0050BB88 *scratch;
     u8 *recipe;
     s32 num_words;
@@ -361,11 +362,11 @@ s32 func_L39_0050BB88(BN_0050BB88 *exp, u8 **out_recipe, s32 limit, CTX_0050BB88
     }
     if (num_words == 1) {
         if (exp->d[0] == 0x10001) {
-            recipe = D_L39_00479830;
+            recipe = bn_exp_recipe_65537;
         } else if (exp->d[0] == 17) {
-            recipe = D_L39_00479820;
+            recipe = bn_exp_recipe_17;
         } else if (exp->d[0] == 3) {
-            recipe = D_L39_00479810;
+            recipe = bn_exp_recipe_3;
         }
         window_bits = 1;
         table_size = 1;
@@ -386,10 +387,10 @@ s32 func_L39_0050BB88(BN_0050BB88 *exp, u8 **out_recipe, s32 limit, CTX_0050BB88
     needed_words = (num_words * i + 5) / 4;
     if (recipe == 0) {
         if (scratch->dmax < needed_words) {
-            func_L39_004FC4B8((BN_0050B748 *)scratch, needed_words);
+            bn_expand((BN_0050B748 *)scratch, needed_words);
         }
         recipe = (u8 *)scratch->d;
-        recipe_len = func_L39_0050BD10(recipe + 4, exp, window_bits) + 2;
+        recipe_len = bn_exp_recipe_build(recipe + 4, exp, window_bits) + 2;
         recipe[2] = window_bits;
         recipe[3] = table_size;
         recipe[0] = recipe_len >> 8;
@@ -408,13 +409,13 @@ typedef struct {
     s32 top;
 } BN_0050BD10;
 
-extern u8 *D_L39_0046F320[];
+extern u8 *bn_exp_zero_run_tables[];
 
 /* Turns an exponent into a recipe of (table value, squaring count) byte pairs for the windowed
    exponentiation, scanning the exponent from the low end with a window of window_bits bits (at
    most 6). The pairs are built backwards and then moved to the start. Returns the recipe length.
    Parameters: recipe the buffer, exp the exponent, window_bits the window size. */
-s32 func_L39_0050BD10(u8 *recipe, BN_0050BD10 *exp, s32 window_bits) {
+s32 bn_exp_recipe_build(u8 *recipe, BN_0050BD10 *exp, s32 window_bits) {
     u8 *zeros_table;
     s32 mask;
     u8 *write_pos;
@@ -428,7 +429,7 @@ s32 func_L39_0050BD10(u8 *recipe, BN_0050BD10 *exp, s32 window_bits) {
     s32 end_offset;
 
     if (window_bits > 6) window_bits = 6;
-    zeros_table = D_L39_0046F320[window_bits];
+    zeros_table = bn_exp_zero_run_tables[window_bits];
     mask = (1 << window_bits) - 1;
     bit_pos = 0;
     next_word = 0;
@@ -497,14 +498,14 @@ s32 func_L39_0050BD10(u8 *recipe, BN_0050BD10 *exp, s32 window_bits) {
 /* localdecomp:end func_L39_0050BD10 */
 
 /* localdecomp:start func_L39_0050BEE0 */
-extern unsigned long func_L39_004FE100(unsigned long *, unsigned long *, unsigned long *, s32);
+extern unsigned long bn_sub_words(unsigned long *, unsigned long *, unsigned long *, s32);
 
 /* Montgomery reduction on a double length word array: for each word it adds the multiple of N
    that clears it (bn_mul_add_words with the factor n0 * word), then keeps the upper half and
    subtracts N once when it is not below N. The result goes to r. Parameters: r the result, input
    the product (2 * num_words words), modulus, num_words its word count, n0 the Montgomery
    constant. */
-void func_L39_0050BEE0(unsigned long *r, unsigned long *input, unsigned long *modulus, s32 num_words, unsigned long n0) {
+void bn_mont_reduce_words(unsigned long *r, unsigned long *input, unsigned long *modulus, s32 num_words, unsigned long n0) {
     unsigned long *low_pos, *high_pos;
     unsigned long word, carry;
     s32 i;
@@ -513,7 +514,7 @@ void func_L39_0050BEE0(unsigned long *r, unsigned long *input, unsigned long *mo
     high_pos = &input[num_words];
     carry = 0;
     for (i = 0; i < num_words; i++) {
-        word = func_L39_004FD710(low_pos, modulus, num_words, func_001306F8(low_pos[0], n0));
+        word = bn_mul_add_words(low_pos, modulus, num_words, func_001306F8(low_pos[0], n0));
         low_pos++;
         word += carry;
         carry = word < carry;
@@ -531,7 +532,7 @@ void func_L39_0050BEE0(unsigned long *r, unsigned long *input, unsigned long *mo
         carry = low_pos[i] >= modulus[i];
     }
     if (carry) {
-        func_L39_004FE100(r, low_pos, modulus, num_words);
+        bn_sub_words(r, low_pos, modulus, num_words);
     } else {
         for (i = 0; i < num_words; i++) r[i] = low_pos[i];
     }
@@ -555,12 +556,12 @@ typedef struct {
     s32 references;
 } S_0050C0B8;
 
-extern void *func_L39_004BEED8(s32);
+extern void *CRYPTO_malloc(s32);
 
 /* RSA_new: Allocates an RSA key (0x34 bytes) with every part empty, the words at +8 and +0x28
    set to 1 and the reference count set to 1. Returns the key (the allocation is not checked). */
-S_0050C0B8 *func_L39_0050C0B8(void) {
-    S_0050C0B8 *rsa = func_L39_004BEED8(sizeof(S_0050C0B8));
+S_0050C0B8 *RSA_new(void) {
+    S_0050C0B8 *rsa = CRYPTO_malloc(sizeof(S_0050C0B8));
     rsa->f0 = 0;
     rsa->f4 = 0;
     rsa->f8 = 1;
@@ -593,28 +594,28 @@ typedef struct {
     void *f28;
     void *mont;
     s32 references;
-} RSA_0050C110;
+} DsaKey;
 
-extern s32 func_L39_004BECF0(void *, s32, s32, char *, s32);
-extern void func_L39_004FC1A0(void *);
-extern void func_L39_004BEF28(void *);
-extern char D_L39_004798A8[];
+extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
+extern void BN_clear_free(void *);
+extern void CRYPTO_free(void *);
+extern char dsa_lib_source_path[];
 
 /* RSA_free: Drops a reference to an RSA key and, at zero, frees its parts n, e, d, p, q, dmp1
    and dmq1 (cleared first), the Montgomery context and the key. A null pointer is ignored.
    Parameter rsa is the key. */
-void func_L39_0050C110(RSA_0050C110 *rsa) {
+void RSA_free(DsaKey *rsa) {
     if (rsa == 0) return;
-    if (func_L39_004BECF0(&rsa->references, -1, 8, D_L39_004798A8, 0x45) > 0) return;
-    if (rsa->n != 0) func_L39_004FC1A0(rsa->n);
-    if (rsa->e != 0) func_L39_004FC1A0(rsa->e);
-    if (rsa->d != 0) func_L39_004FC1A0(rsa->d);
-    if (rsa->p != 0) func_L39_004FC1A0(rsa->p);
-    if (rsa->q != 0) func_L39_004FC1A0(rsa->q);
-    if (rsa->dmp1 != 0) func_L39_004FC1A0(rsa->dmp1);
-    if (rsa->dmq1 != 0) func_L39_004FC1A0(rsa->dmq1);
-    if (rsa->mont != 0) func_L39_0050B6F0((Mont_0050B6F0 *)rsa->mont);
-    func_L39_004BEF28(rsa);
+    if (crypto_add_lock(&rsa->references, -1, 8, dsa_lib_source_path, 0x45) > 0) return;
+    if (rsa->n != 0) BN_clear_free(rsa->n);
+    if (rsa->e != 0) BN_clear_free(rsa->e);
+    if (rsa->d != 0) BN_clear_free(rsa->d);
+    if (rsa->p != 0) BN_clear_free(rsa->p);
+    if (rsa->q != 0) BN_clear_free(rsa->q);
+    if (rsa->dmp1 != 0) BN_clear_free(rsa->dmp1);
+    if (rsa->dmq1 != 0) BN_clear_free(rsa->dmq1);
+    if (rsa->mont != 0) BN_MONT_CTX_free((MontgomeryCtx *)rsa->mont);
+    CRYPTO_free(rsa);
 }
 /* localdecomp:end func_L39_0050C110 */
 

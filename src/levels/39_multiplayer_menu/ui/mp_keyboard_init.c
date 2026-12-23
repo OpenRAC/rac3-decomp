@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_006A9160 */
 typedef struct {
@@ -28,17 +31,17 @@ typedef struct {
 } KeyboardPage;
 
 extern u8 D_L39_00248978[];
-extern u8 D_L39_0047DB98[];
-extern void *func_L39_00688388(void *);
-extern s32 func_00381FF0(s32);
-extern void func_L39_0068CD28(u8 *, void *, f32, f32, f32, f32);
-extern void func_00120D28(void *, void *, s32);
-extern void func_L39_00689670(void *, void *);
+extern u8 mp_keyboard_methods[];
+extern void *mp_menu_init(void *);
+extern s32 text_get(s32);
+extern void mp_menu_item_init(u8 *, void *, f32, f32, f32, f32);
+extern void mp_strncpy(void *, void *, s32);
+extern void mp_menu_build_items(void *, void *);
 
 /* lab_006A9160: (item, text, x, y, width, height) Prepare the base item description. */
 static __inline__ void lab_006A9160(KeyboardItem *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
 /* A_init_006A9160: (item, text, x, y, width, height) Prepare the label description. */
@@ -52,7 +55,7 @@ static __inline__ void N_init_006A9160(KeyboardLabel *item, char *text, f32 x, f
     lab_006A9160(&item->base, text, x, y, width, height);
     item->base.type = 7;
     if (text != 0) {
-        func_00120D28(item->name, text, 0x4F);
+        mp_strncpy(item->name, text, 0x4F);
         item->name[0x4F] = 0;
     } else {
         item->name[0] = 0;
@@ -72,21 +75,21 @@ static __inline__ void D_init_006A9160(KeyboardPage *page) {
 
 /* mp_keyboard_init: (screen) Screen 19 (keyboard). Build the title, edit display and 52 key
  * widgets and invalidate auxiliary element ids. Return the initialized screen. */
-void *func_L39_006A9160(u8 *screen)
+void *mp_keyboard_init(u8 *screen)
 {
     KeyboardData title;
     KeyboardLabel header;
     KeyboardData lines[52];
     KeyboardPage page;
 
-    func_L39_00688388(screen);
+    mp_menu_init(screen);
     *(s32 *)(screen + 0x2AC) = 0;
     *(s32 *)(screen + 0x2B0) = 0;
     *(s32 *)(screen + 0x2B4) = 0;
-    *(u8 **)(screen + 0x60) = D_L39_0047DB98;
+    *(u8 **)(screen + 0x60) = mp_keyboard_methods;
     *(u8 **)(screen + 0x2A4) = screen + 0x3C0;
 
-    A_init_006A9160(&title, (void *)func_00381FF0(0xFDF), 0.5f, 0.45f, 1.0f, 1.0f);
+    A_init_006A9160(&title, (void *)text_get(0xFDF), 0.5f, 0.45f, 1.0f, 1.0f);
     N_init_006A9160(&header, (char *)D_L39_00248978, 0.2f, 0.55f, 1.0f, 1.0f);
     A_init_006A9160(&lines[0], D_L39_00248978, 0.0f, 0.0f, 1.0f, 1.0f);
     A_init_006A9160(&lines[1], D_L39_00248978, 0.0f, 0.0f, 1.0f, 1.0f);
@@ -207,7 +210,7 @@ void *func_L39_006A9160(u8 *screen)
     *(s32 *)(screen + 0x3B4) = -1;
     *(s32 *)(screen + 0x3B0) = -1;
     *(s32 *)(screen + 0x3B8) = -1;
-    func_L39_00689670(screen, &page);
+    mp_menu_build_items(screen, &page);
     return screen;
 }
 /* localdecomp:end func_L39_006A9160 */

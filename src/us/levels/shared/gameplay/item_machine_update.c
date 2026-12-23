@@ -1,3 +1,5 @@
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L02_0039FAF0 (src/levels/shared/L02_0039FAF0.c). */
 #include "common.h"
 #include "vu0.h"
@@ -15,9 +17,9 @@ typedef struct {
     u8 pad1A[2];
     s32 w1C;
     f32 v20[4];
-} St_0039FAF0;
-typedef struct Obj_0039FAF0 Obj_0039FAF0;
-struct Obj_0039FAF0 {
+} ItemMachineUpdateVars;
+typedef struct ItemMachineUpdateMoby ItemMachineUpdateMoby;
+struct ItemMachineUpdateMoby {
     u8 pad0[0x10];
     f32 pos[4];
     u8 b20;
@@ -30,7 +32,7 @@ struct Obj_0039FAF0 {
     u8 pad44[0x60 - 0x44];
     u8 b60;
     u8 pad61[7];
-    St_0039FAF0 *p68;
+    ItemMachineUpdateVars *p68;
     u8 pad6C[0x95 - 0x6C];
     u8 b95;
     u8 pad96[0xB0 - 0x96];
@@ -42,43 +44,43 @@ struct Obj_0039FAF0 {
 typedef struct {
     u8 pad0[0xDC];
     s32 wDC;
-} V_0039FAF0;
+} ItemMachineProducedVars;
 
-extern Obj_0039FAF0 *D_L02_001DEA1C;
-extern s32 D_001D545C;
-extern u8 D_001BBC40[][16];
-extern s32 func_L01_00448E90(void *);
+extern ItemMachineUpdateMoby *moby_array_base_l02_us;
+extern s32 level_current_us;
+extern u8 progress_flags_us[][16];
+extern s32 level_chunk_is_current_at(void *);
 extern void func_L02_0039E290_0039DD50(void *);
 extern void func_003888C8(void *, void *, void *);
-extern void func_L02_0039E538(void *, s32);
-extern void func_L02_003352C0(void *);
-extern void func_L02_0039E3B8(s32, s32);
+extern void item_machine_request_item(void *, s32);
+extern void moby_restore_with_holder(void *);
+extern void item_machine_set_item_state(s32, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern f32 func_00389380(f32, f32);
-extern void func_L02_0039EE78(void *);
-extern void func_L02_0039E2B8(void *, s32, f32, f32, f32, f32, f32, f32, f32);
-extern void func_L01_00402498(void *, void *);
-extern void func_L02_0039E6F8(u8 *);
+extern void item_machine_spawn_ring_burst_us(void *);
+extern void item_machine_pose_item(void *, s32, f32, f32, f32, f32, f32, f32, f32);
+extern void draw_callback2_add(void *, void *);
+extern void item_machine_draw_helix(u8 *);
 extern s32 func_0037E1D8(s32);
-extern void func_L02_0039EBD8(void *);
-extern s32 func_L01_00452EC8(void *);
+extern void item_machine_spawn_helix_sparks_us(void *);
+extern s32 moby_state_entered(void *);
 
-void func_L02_0039DD50(Obj_0039FAF0 *o) {
-    St_0039FAF0 *s;
-    Obj_0039FAF0 *m;
-    Obj_0039FAF0 *n;
+void item_machine_update_us(ItemMachineUpdateMoby *o) {
+    ItemMachineUpdateVars *s;
+    ItemMachineUpdateMoby *m;
+    ItemMachineUpdateMoby *n;
     f32 tmp[4];
     f32 r;
-    V_0039FAF0 *p;
+    ItemMachineProducedVars *p;
 
-    if (func_L01_00448E90(o->pos) == 0) {
+    if (level_chunk_is_current_at(o->pos) == 0) {
         return;
     }
     func_L02_0039E290_0039DD50(o);
     s = o->p68;
     if (s->w1C >= 0) {
-        m = D_L02_001DEA1C;
+        m = moby_array_base_l02_us;
         m = m + s->w1C;
         func_003888C8(tmp, s->v20, m->m);
         vec_add_ba(o->pos, tmp, m->pos);
@@ -90,22 +92,22 @@ void func_L02_0039DD50(Obj_0039FAF0 *o) {
     switch (o->b95) {
     case 1:
         if (s->b17 != 0 && o->b31 == 0) {
-            if (s->b19 == 0 || (D_001BBC40[D_001D545C][o->bB0] & 0x80) == 0) {
-                func_L02_0039E538(o, 0);
+            if (s->b19 == 0 || (progress_flags_us[level_current_us][o->bB0] & 0x80) == 0) {
+                item_machine_request_item(o, 0);
             }
         }
         break;
     case 2:
         if (o->b60 & 2) {
-            m = &D_L02_001DEA1C[s->b18 != 0 ? s->w4 : s->w0];
-            func_L02_003352C0(m);
-            func_L02_0039E3B8(s->b18 != 0 ? s->w4 : s->w0, 2);
+            m = &moby_array_base_l02_us[s->b18 != 0 ? s->w4 : s->w0];
+            moby_restore_with_holder(m);
+            item_machine_set_item_state(s->b18 != 0 ? s->w4 : s->w0, 2);
             *(vu0_q *)m->pos = *(vu0_q *)o->pos;
             m->pos[2] += -1.1f;
             if (o->b43 != 2) {
                 func_003BE4F0(o, 2, 0, 0);
             }
-            func_L01_00441FB8(o, 2, 3);
+            moby_set_state(o, 2, 3);
         }
         break;
     case 3:
@@ -131,49 +133,49 @@ void func_L02_0039DD50(Obj_0039FAF0 *o) {
             s->fC += 0.0500000007f;
             if (s->fC >= 1.0f) {
                 s->fC = 1.0f;
-                func_L02_0039EE78(o);
-                func_L01_00441FB8(o, 3, -1);
+                item_machine_spawn_ring_burst_us(o);
+                moby_set_state(o, 3, -1);
             }
         }
-        func_L02_0039E2B8(o, s->b18 != 0 ? s->w4 : s->w0, 1.0f, 0.1f, 1.0f, 3.0f, -0.55f, 3.0f, s->f8);
-        func_L01_00402498(func_L02_0039E6F8, o);
+        item_machine_pose_item(o, s->b18 != 0 ? s->w4 : s->w0, 1.0f, 0.1f, 1.0f, 3.0f, -0.55f, 3.0f, s->f8);
+        draw_callback2_add(item_machine_draw_helix, o);
         if (func_0037E1D8(3) == 0) {
-            func_L02_0039EBD8(o);
+            item_machine_spawn_helix_sparks_us(o);
         }
         break;
     case 3:
-        if (func_L01_00452EC8(o) != 0) {
+        if (moby_state_entered(o) != 0) {
             s->f8 = 0;
         }
         s->f8 += 0.150000006f;
         if (s->f8 >= 1.0f) {
             s->f8 = 1.0f;
-            func_L01_00441FB8(o, 4, -1);
+            moby_set_state(o, 4, -1);
         }
-        func_L02_0039E2B8(o, s->b18 != 0 ? s->w4 : s->w0, 0.1f, 2.0f, 3.0f, 0.5f, 3.0f, 3.0f, s->f8);
+        item_machine_pose_item(o, s->b18 != 0 ? s->w4 : s->w0, 0.1f, 2.0f, 3.0f, 0.5f, 3.0f, 3.0f, s->f8);
         break;
     case 4:
-        if (func_L01_00452EC8(o) != 0) {
+        if (moby_state_entered(o) != 0) {
             s->f8 = 0;
         }
         s->f8 += 0.0799999982f;
         if (s->f8 >= 1.0f) {
-            func_L02_0039E3B8(s->b18 != 0 ? s->w4 : s->w0, 0);
+            item_machine_set_item_state(s->b18 != 0 ? s->w4 : s->w0, 0);
             s->f8 = 1.0f;
-            func_L01_00441FB8(o, 5, -1);
+            moby_set_state(o, 5, -1);
         }
-        func_L02_0039E2B8(o, s->b18 != 0 ? s->w4 : s->w0, 2.0f, 1.0f, 0.5f, 1.0f, 3.0f, 3.0f, s->f8);
+        item_machine_pose_item(o, s->b18 != 0 ? s->w4 : s->w0, 2.0f, 1.0f, 0.5f, 1.0f, 3.0f, 3.0f, s->f8);
         break;
     case 5:
-        n = &D_L02_001DEA1C[s->b18 != 0 ? s->w4 : s->w0];
+        n = &moby_array_base_l02_us[s->b18 != 0 ? s->w4 : s->w0];
         if (fabs_asm(n->pos[2] - o->pos[2]) < 0.1f) {
-            p = (V_0039FAF0 *)n->p68;
+            p = (ItemMachineProducedVars *)n->p68;
             if (s->w1C < 0) {
                 p->wDC = 2;
             } else {
                 p->wDC = 0;
             }
-            func_L01_00441FB8(o, 1, -1);
+            moby_set_state(o, 1, -1);
         }
         break;
     }

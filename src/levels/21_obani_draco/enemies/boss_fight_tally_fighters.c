@@ -1,18 +1,23 @@
 #include "common.h"
+#include "names/levels/data_21.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_21.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/21_obani_draco/enemies/boss_fight_tally_fighters.h"
 
 /* localdecomp:start func_L21_00337BF0 */
-extern s32 func_L01_0043B568(s32, s32, s32);
-extern s32 func_L21_003AA068(void *arg0);
-extern void func_L01_0047C990(s32 a0, s32 idx, u8 flag, f32 f);
-extern u8 *D_L21_001DED9C_00337BF0;
+extern s32 class_vtable_get(s32, s32, s32);
+extern s32 obani_boss_is_defeated(void *arg0);
+extern void hud_l01_gauge_show(s32 a0, s32 idx, u8 flag, f32 f);
+extern u8 *level_moby_array_base_00337BF0;
 typedef struct {
     u8 pad[0x144];
     u8 *unk144;
     s32 unk148;
 } S_00337BF0;
-extern S_00337BF0 D_L21_001E1700;
-extern u16 *D_L21_0021B860[];
-extern s32 D_L21_001DEDD8;
+extern S_00337BF0 camera_position;
+extern u16 *level_moby_groups[];
+extern s32 moby_group_last_index;
 
 typedef struct {
     u8 pad0[0x24];
@@ -26,14 +31,14 @@ typedef struct {
     u8 n7C;
     u8 pad7D;
     u8 n7E;
-} V_00337BF0;
+} BossFightTallyVars;
 
 typedef s32 (*Fn1_00337BF0)(u8 *);
 typedef void (*Fn2_00337BF0)(u8 *, s32);
 
 /* from rac2-decomp's func_00325DA0 (the list walk) */
-void func_L21_00337BF0(void *moby) {
-    V_00337BF0 *pvars;
+void boss_fight_tally_fighters(void *moby) {
+    BossFightTallyVars *pvars;
     u8 *boss;
     u8 *boss_pvars;
     u8 *boss_funcs;
@@ -44,11 +49,11 @@ void func_L21_00337BF0(void *moby) {
     s32 status_b;
     s32 hide_bar;
 
-    pvars = *(V_00337BF0 **)((u8 *)moby + 0x68);
-    boss = D_L21_001DED9C_00337BF0 + (pvars->unk24 << 8);
+    pvars = *(BossFightTallyVars **)((u8 *)moby + 0x68);
+    boss = level_moby_array_base_00337BF0 + (pvars->unk24 << 8);
     boss_pvars = *(u8 **)(boss + 0x68);
-    boss_funcs = (u8 *)func_L01_0043B568(0x1BC5, 0, 0x44);
-    helper_funcs = (u8 *)func_L01_0043B568(0x1C18, 0, 0x44);
+    boss_funcs = (u8 *)class_vtable_get(0x1BC5, 0, 0x44);
+    helper_funcs = (u8 *)class_vtable_get(0x1C18, 0, 0x44);
     pvars->n7C = 0;
     pvars->n7E = 0;
     pvars->n7A = 0;
@@ -61,23 +66,23 @@ void func_L21_00337BF0(void *moby) {
         }
     }
     hide_bar = 0;
-    if (((Fn1_00337BF0)(*(void **)(boss_funcs + 0x30)))(boss) == 0 && func_L21_003AA068(boss) == 0) {
-        if (D_L21_001E1700.unk144 == 0) {
-            D_L21_001E1700.unk144 = boss;
-            D_L21_001E1700.unk148 = 0;
+    if (((Fn1_00337BF0)(*(void **)(boss_funcs + 0x30)))(boss) == 0 && obani_boss_is_defeated(boss) == 0) {
+        if (camera_position.unk144 == 0) {
+            camera_position.unk144 = boss;
+            camera_position.unk148 = 0;
         }
     } else {
-        if (D_L21_001E1700.unk144 == boss) {
-            D_L21_001E1700.unk144 = 0;
+        if (camera_position.unk144 == boss) {
+            camera_position.unk144 = 0;
         }
         hide_bar = 1;
     }
-    func_L01_0047C990(1, 0, hide_bar, *(f32 *)(boss_pvars + 0x30) / (f32)*(s16 *)(boss_pvars + 0x34));
-    for (member_ref = D_L21_0021B860[pvars->idx];
-         (pvars->idx & 0xFF) != 0xFF && pvars->idx <= D_L21_001DEDD8 && member_ref != 0 &&
-         ((member_ref != 0 && (s16)member_ref[-1] >= 0) || member_ref == D_L21_0021B860[pvars->idx]);
+    hud_l01_gauge_show(1, 0, hide_bar, *(f32 *)(boss_pvars + 0x30) / (f32)*(s16 *)(boss_pvars + 0x34));
+    for (member_ref = level_moby_groups[pvars->idx];
+         (pvars->idx & 0xFF) != 0xFF && pvars->idx <= moby_group_last_index && member_ref != 0 &&
+         ((member_ref != 0 && (s16)member_ref[-1] >= 0) || member_ref == level_moby_groups[pvars->idx]);
          member_ref++) {
-        helper = D_L21_001DED9C_00337BF0 + ((*member_ref & 0x7FFF) << 8);
+        helper = level_moby_array_base_00337BF0 + ((*member_ref & 0x7FFF) << 8);
         if (helper == 0) {
             return;
         }
@@ -102,15 +107,15 @@ void func_L21_00337BF0(void *moby) {
 
 /* localdecomp:start func_L21_00337F08 */
 #include "vu0.h"
-extern s32 func_L01_0043B568(s32, s32, s32);
-extern f32 func_0038D160(f32, f32);
-extern void func_L21_00337BF0(void *arg0);
-extern u8 *D_L21_001DED9C_00337F08;
-extern u16 *D_L21_0021B860[];
-extern vu0_v4 D_L21_001D66B0 __attribute__((section(".sdata")));
-extern f32 D_L21_001DCF40;
+extern s32 class_vtable_get(s32, s32, s32);
+extern f32 fast_atan2(f32, f32);
+extern void boss_fight_tally_fighters(void *arg0);
+extern u8 *level_moby_array_base_00337F08;
+extern u16 *level_moby_groups[];
+extern vu0_v4 obani_zero_vector __attribute__((section(".sdata")));
+extern f32 obani_arena_center;
 __asm__(".extern D_L21_001DCF40, 4");
-extern f32 D_L21_001DCF44;
+extern f32 obani_arena_center_y;
 
 typedef struct {
     u8 pad0[0x24];
@@ -120,30 +125,30 @@ typedef struct {
     s32 list;
     u8 pad34[0x60 - 0x34];
     u8 *slots[6];
-} V_00337F08;
+} BossFightSpotVars;
 
 
 /* Sends the boss to fight position idx, facing the arena center, if that position is free. A
    nonzero flag teleports it there instead of asking its own move routine. */
-s32 func_L21_00337F08(void *moby, s32 slot, s32 teleport) {
-    V_00337F08 *pvars;
+s32 boss_fight_boss_send_to_spot(void *moby, s32 slot, s32 teleport) {
+    BossFightSpotVars *pvars;
     u8 *boss;
     u8 *boss_funcs;
     u8 *spot;
     u16 *spot_ref;
     vu0_v4 facing;
 
-    pvars = *(V_00337F08 **)((u8 *)moby + 0x68);
-    boss = D_L21_001DED9C_00337F08 + (pvars->unk24 << 8);
-    boss_funcs = (u8 *)func_L01_0043B568(0x1BC5, 0, 0x44);
+    pvars = *(BossFightSpotVars **)((u8 *)moby + 0x68);
+    boss = level_moby_array_base_00337F08 + (pvars->unk24 << 8);
+    boss_funcs = (u8 *)class_vtable_get(0x1BC5, 0, 0x44);
     if (pvars->slots[slot] != 0) {
         return;
     }
     pvars->slots[slot] = boss;
-    spot_ref = D_L21_0021B860[pvars->list] + slot;
-    spot = D_L21_001DED9C_00337F08 + ((*spot_ref & 0x7FFF) << 8);
-    facing = D_L21_001D66B0;
-    facing.z = func_0038D160(D_L21_001DCF40 - *(f32 *)(spot + 0x10), D_L21_001DCF44 - *(f32 *)(spot + 0x14));
+    spot_ref = level_moby_groups[pvars->list] + slot;
+    spot = level_moby_array_base_00337F08 + ((*spot_ref & 0x7FFF) << 8);
+    facing = obani_zero_vector;
+    facing.z = fast_atan2(obani_arena_center - *(f32 *)(spot + 0x10), obani_arena_center_y - *(f32 *)(spot + 0x14));
     if (teleport != 0) {
         *(vu0_v4 *)(boss + 0x10) = *(vu0_v4 *)(spot + 0x10);
         *(vu0_v4 *)(boss + 0xF0) = facing;
@@ -154,6 +159,6 @@ s32 func_L21_00337F08(void *moby, s32 slot, s32 teleport) {
     ((void (*)(u8 *, s32))(*(void **)(boss_funcs + 0x28)))(boss, slot);
     ((void (*)(u8 *, s32))(*(void **)(boss_funcs + 0x10)))(boss, 0);
     *(f32 *)(boss + 0x2C) *= 1.2f;
-    func_L21_00337BF0(moby);
+    boss_fight_tally_fighters(moby);
 }
 /* localdecomp:end func_L21_00337F08 */

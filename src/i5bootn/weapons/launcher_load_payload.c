@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/i5bootn.h"
+#include "names/variants/i5bootn/weapons/launcher_load_payload.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00800488 */
 /* The launcher's loader (SN 2.95.3 at -O0, like main): decompress the payload at
-   D_00806080 into D_8C6200 with func_00800160, then copy each record (16-byte header:
+   `launcher_packed_payload` into `launcher_unpack_buffer` with func_00800160, then copy each record (16-byte header:
    destination, size, -, entry point) to its destination, 8 bytes at a time when
    everything is 8-aligned. Returns the entry point; stops at a record whose entry
    point differs from the first. */
@@ -14,26 +16,26 @@ typedef struct {
     u32 size;
     u32 pad8;
     u32 entry;
-} Hdr_800488;
-extern u8 D_8C6200[];
-extern u8 D_00806080[];
+} LauncherPayloadRecord;
+extern u8 launcher_unpack_buffer[];
+extern u8 launcher_packed_payload[];
 extern void func_00800160(void *, void *);
 
-u32 func_00800488(void) {
+u32 launcher_load_payload(void) {
     u8 *p;
     u32 entry;
     u32 *src;
     u32 *dst;
-    Hdr_800488 *hdr;
+    LauncherPayloadRecord *hdr;
     long *s8;
     long *d8;
     u32 *end;
 
-    p = D_8C6200;
+    p = launcher_unpack_buffer;
     entry = 0;
-    func_00800160(D_00806080, p);
+    func_00800160(launcher_packed_payload, p);
     while (1) {
-        hdr = (Hdr_800488 *)p;
+        hdr = (LauncherPayloadRecord *)p;
         p += 0x10;
         src = (u32 *)p;
         dst = hdr->dst;
@@ -71,13 +73,13 @@ u32 func_00800488(void) {
 
 /* localdecomp:start func_00800698 */
 extern void func_008026F0(void);
-extern u32 func_00800488(void);
+extern u32 launcher_load_payload(void);
 
 /* main(): built at -O0 (unfilled delay slots, $fp frame saved with sq), see
    docs/compiler_matrix_i5bootn.md. func_008026F0 is libgcc's __main. */
-int func_00800698(void) {
+int launcher_main(void) {
     func_008026F0();
-    func_00800488();
+    launcher_load_payload();
     return 0;
 }
 /* localdecomp:end func_00800698 */

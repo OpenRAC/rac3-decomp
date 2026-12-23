@@ -1,16 +1,18 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0033CBC0 (src/levels/shared/L01_0033CBC0.c). */
 #include "common.h"
 #include "vu0.h"
 /* localdecomp:start func_L01_0033C4D0 */
-typedef struct Obj_33CBC0 Obj_33CBC0;
-typedef struct Aux_33CBC0 Aux_33CBC0;
-struct Aux_33CBC0 {
+typedef struct CrateStackMoby CrateStackMoby;
+typedef struct CrateStackVars CrateStackVars;
+struct CrateStackVars {
     u8 pad0[0x70];
     f32 v70[4];
     u8 pad80[0x40];
     f32 vc0[4];
-    Obj_33CBC0 *wd0;
-    Obj_33CBC0 *wd4;
+    CrateStackMoby *wd0;
+    CrateStackMoby *wd4;
     u8 padd8[4];
     s32 wdc;
     f32 fe0;
@@ -21,16 +23,16 @@ struct Aux_33CBC0 {
     s32 w120;
     f32 f124;
     u8 pad128[4];
-    Obj_33CBC0 *w12c;
+    CrateStackMoby *w12c;
 };
-struct Obj_33CBC0 {
+struct CrateStackMoby {
     u8 pad0[0x10];
     f32 pos[4];
     u8 b20;
     u8 pad21[0x15];
     s16 h36;
     u8 pad38[0x30];
-    Aux_33CBC0 *aux;
+    CrateStackVars *aux;
     u8 pad6C[0x3E];
     s16 haa;
     u8 padAC[0x10];
@@ -44,25 +46,25 @@ typedef struct {
     f32 f270;
     u8 pad274[0x10];
     f32 f284;
-} Hero_33CBC0;
+} CrateStackHero;
 
 extern s32 D_L01_001DFBC0_0033C4D0;
-extern Hero_33CBC0 D_001A4BE0;
-extern f32 D_001A4C60[];
-extern u8 D_L01_001EAAA0[];
+extern CrateStackHero hero_us;
+extern f32 hero_position_us[];
+extern u8 coll_hit_point_us_l01[];
 extern s32 func_003BF5E0(void *);
 extern void func_003888C8(void *, void *, void *);
 extern void func_L01_0033BE30(void *, s32, s32);
-extern void func_L01_0033B940(void *);
+extern void crate_drop_us(void *);
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern void func_L01_00449720(void *, void *, void *, void *, void *, void *);
+extern void moby_pin_apply(void *, void *, void *, void *, void *, void *);
 extern s32 func_003BF7E8(void *);
 extern void func_003BF838(void *, void *, void *, void *);
 extern f32 func_00388800(void *, void *);
 extern s32 func_003CE740(void *, void *, s32, s32, s32);
 extern f32 func_00388770(void *);
 
-void func_L01_0033C4D0(Obj_33CBC0 *o) {
+void func_L01_0033C4D0(CrateStackMoby *o) {
     f32 pa[4];
     f32 pb[4];
     f32 pc[4];
@@ -71,9 +73,9 @@ void func_L01_0033C4D0(Obj_33CBC0 *o) {
     f32 old[4];
     f32 savf0[4];
     f32 delta[4];
-    Obj_33CBC0 *next;
-    Obj_33CBC0 *root;
-    Aux_33CBC0 *a;
+    CrateStackMoby *next;
+    CrateStackMoby *root;
+    CrateStackVars *a;
     u8 *zv;
     s32 hit;
     f32 t;
@@ -96,7 +98,7 @@ void func_L01_0033C4D0(Obj_33CBC0 *o) {
     do {
         o = next;
         a = o->aux;
-        zv = D_L01_001EAAA0;
+        zv = coll_hit_point_us_l01;
         next = a->wd0;
         if (!(a->wdc & 4)) {
             a->wdc &= ~0x10;
@@ -110,13 +112,13 @@ void func_L01_0033C4D0(Obj_33CBC0 *o) {
         }
         a->we4 = D_L01_001DFBC0_0033C4D0;
         if (o->b20 != 0) {
-            vec_sub_ab(d, D_001A4C60, o->pos);
+            vec_sub_ab(d, hero_position_us, o->pos);
             func_003888C8(d, d, o->mat);
             if (fabs_asm(d[0]) < 0.55f && fabs_asm(d[1]) < 0.55f && d[2] < 0.0f) {
-                if (-(((Hero_33CBC0 *)((u8 *)D_001A4C60 - 0x80))->f270 + ((Hero_33CBC0 *)((u8 *)D_001A4C60 - 0x80))->f284) < d[2]) {
+                if (-(((CrateStackHero *)((u8 *)hero_position_us - 0x80))->f270 + ((CrateStackHero *)((u8 *)hero_position_us - 0x80))->f284) < d[2]) {
                     if (o->b20 == 1 || o->b20 == 5) {
                         func_L01_0033BE30(o, o->haa == 0x1F9, 0);
-                        func_L01_0033B940(o);
+                        crate_drop_us(o);
                     }
                 }
             }
@@ -144,7 +146,7 @@ void func_L01_0033C4D0(Obj_33CBC0 *o) {
                 }
                 *(vu0_q *)old = *(vu0_q *)o->pos;
                 *(vu0_q *)savf0 = *(vu0_q *)o->vf0;
-                func_L01_00449720(o, (void *)a->w120, loc, a->v110, o->pos, o->vf0);
+                moby_pin_apply(o, (void *)a->w120, loc, a->v110, o->pos, o->vf0);
                 if (*(s32 *)(func_003BF7E8((void *)a->w120) + 0x3C) & 4) {
                     *(vu0_q *)a->v100 = *(vu0_q *)loc;
                     a->v100[2] -= a->f124;

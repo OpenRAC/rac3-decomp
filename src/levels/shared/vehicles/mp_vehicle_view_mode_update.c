@@ -1,14 +1,17 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/vehicles/mp_vehicle_view_mode_update.h"
 
 /* declared by functions of L39_00668620.c, which this file was cut from */
-typedef struct { s32 id; u8 p4[0x2CC]; s32 w2D0; u8 p2D4[0x340 - 0x2D4]; } E_665D48;
-extern s32 D_L39_002461F8;
-extern E_665D48 D_L39_00337700[];
+typedef struct { s32 id; u8 p4[0x2CC]; s32 w2D0; u8 p2D4[0x340 - 0x2D4]; } MpVehicleListEntry;
+extern s32 mp_vehicle_count;
+extern MpVehicleListEntry mp_vehicles[];
 
 /* localdecomp:start func_L39_0066ADA0 */
 /* LOG: first draft 67 diff; MATCH after (a) b382 read twice instead of a local c, (b) `(Dec ^ 0x14) == 0`,
- * (c) a per-function alias D_L39_0024BB90_0066ADA0 (.extern 16) for the non-delay-slot store (retail's lui $at form). */
-typedef struct Ply_0066ADA0 {
+ * (c) a per-function alias `local_hero_vehicle_view_mode_0066ADA0` (.extern 16) for the non-delay-slot store (retail's lui $at form). */
+typedef struct MpVehicleViewHero {
     u8 pad0[0x2D0];
     s32 w2D0;
     u8 pad2D4[0x19E6 - 0x2D4];
@@ -17,54 +20,54 @@ typedef struct Ply_0066ADA0 {
     u8 b1A14;
     u8 pad1A15[0x24C9 - 0x1A15];
     u8 b24C9;
-} Ply_0066ADA0;
+} MpVehicleViewHero;
 
-typedef struct Ref_0066ADA0 {
+typedef struct MpVehicleLinkVars {
     u8 pad0[0x382];
     u8 b382;
-} Ref_0066ADA0;
+} MpVehicleLinkVars;
 
-typedef struct Obj_0066ADA0 {
+typedef struct MpVehicleViewMoby {
     u8 pad0[0x23];
     u8 b23;
     u8 pad24[0x34 - 0x24];
     u16 h34;
     u8 pad36[0x68 - 0x36];
-    Ref_0066ADA0 *p68;
+    MpVehicleLinkVars *p68;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} Obj_0066ADA0;
+} MpVehicleViewMoby;
 
-typedef struct Ent_0066ADA0 {
+typedef struct MpVehicleViewEntry {
     u8 pad0[0x2D0];
-    Obj_0066ADA0 *o2D0;
+    MpVehicleViewMoby *o2D0;
     u8 pad2D4[4];
-    Ply_0066ADA0 *p2D8;
-    Ply_0066ADA0 *p2DC;
+    MpVehicleViewHero *p2D8;
+    MpVehicleViewHero *p2DC;
     u8 pad2E0[0x340 - 0x2E0];
-} Ent_0066ADA0;
+} MpVehicleViewEntry;
 
 typedef union Buf_0066ADA0 {
     u8 b[8];
     u32 w[2];
 } Buf_0066ADA0;
 
-extern s32 D_L39_002461F8;
-extern s32 D_L39_00241118;
-extern s32 D_L39_0024BB90;
-extern s32 D_L39_0024BB90_0066ADA0;
+extern s32 mp_vehicle_count;
+extern s32 split_screen_view_index;
+extern s32 local_hero_vehicle_view_mode;
+extern s32 local_hero_vehicle_view_mode_0066ADA0;
 __asm__(".extern D_L39_0024BB90_0066ADA0, 16");
-extern u8 D_L39_004997E0[];
-extern Ply_0066ADA0 *func_L39_0061BF38(s32);
+extern u8 hero_value_decode_table[];
+extern MpVehicleViewHero *hero_local_get(s32);
 
-/* Sets D_L39_0024BB90 to 2 when the hero of index D_L39_00241118 is in a class 0x107E vehicle or
+/* Sets `local_hero_vehicle_view_mode` to 2 when the hero of index `split_screen_view_index` is in a class 0x107E vehicle or
    is linked to it through its pvar byte +0x382, and changes that vehicle moby's byte +0x23 and
    mode bit 0x800 while he is its gunner. */
-void func_L39_0066ADA0(void) {
+void mp_vehicle_view_mode_update(void) {
     s32 i;
-    Ent_0066ADA0 *vehicle;
-    Obj_0066ADA0 *moby;
-    Ply_0066ADA0 *hero;
+    MpVehicleViewEntry *vehicle;
+    MpVehicleViewMoby *moby;
+    MpVehicleViewHero *ratchet;
     Buf_0066ADA0 buf;
     u32 a;
     u32 b;
@@ -77,17 +80,17 @@ void func_L39_0066ADA0(void) {
     u8 *q;
     long t;
 
-    D_L39_0024BB90 = 0;
-    for (i = 0; i < D_L39_002461F8; i++) {
-        vehicle = (Ent_0066ADA0 *)&D_L39_00337700[i];
+    local_hero_vehicle_view_mode = 0;
+    for (i = 0; i < mp_vehicle_count; i++) {
+        vehicle = (MpVehicleViewEntry *)&mp_vehicles[i];
         if (vehicle != 0) {
             moby = vehicle->o2D0;
             if (moby != 0 && moby->hAA == 0x107E) {
                 if (moby->p68->b382 != 0) {
-                    hero = func_L39_0061BF38(moby->p68->b382 - 1);
-                    if (hero != 0 && hero->b24C9 == D_L39_00241118) {
-                        q = &hero->b19E6;
-                        if (hero->w2D0 == 0 || (({
+                    ratchet = hero_local_get(moby->p68->b382 - 1);
+                    if (ratchet != 0 && ratchet->b24C9 == split_screen_view_index) {
+                        q = &ratchet->b19E6;
+                        if (ratchet->w2D0 == 0 || (({
                             dec = 0;
                             t = *q;
                             if (t != 0) {
@@ -96,7 +99,7 @@ void func_L39_0066ADA0(void) {
                                 m = n + 1;
                                 d = buf.b;
                                 for (j = 0; j < 40; j += 5) {
-                                    *d++ = D_L39_004997E0[m + ((k + j) & 7) * 255];
+                                    *d++ = hero_value_decode_table[m + ((k + j) & 7) * 255];
                                 }
                                 a = buf.w[0] ^ (u32)q;
                                 b = buf.w[1] ^ a;
@@ -106,17 +109,17 @@ void func_L39_0066ADA0(void) {
                             }
                             dec;
                         }) ^ 0x14) == 0) {
-                            D_L39_0024BB90_0066ADA0 = 2;
+                            local_hero_vehicle_view_mode_0066ADA0 = 2;
                         }
                     }
                 }
-                if (vehicle->p2D8 != 0 && vehicle->p2D8->b1A14 != 0 && vehicle->p2D8->b24C9 == D_L39_00241118) {
-                    D_L39_0024BB90 = 2;
+                if (vehicle->p2D8 != 0 && vehicle->p2D8->b1A14 != 0 && vehicle->p2D8->b24C9 == split_screen_view_index) {
+                    local_hero_vehicle_view_mode = 2;
                 }
-                if (vehicle->p2DC != 0 && vehicle->p2DC->b1A14 != 0 && vehicle->p2DC->b24C9 == D_L39_00241118) {
-                    D_L39_0024BB90 = 2;
+                if (vehicle->p2DC != 0 && vehicle->p2DC->b1A14 != 0 && vehicle->p2DC->b24C9 == split_screen_view_index) {
+                    local_hero_vehicle_view_mode = 2;
                 }
-                if (vehicle->p2DC != 0 && vehicle->p2DC->b1A14 != 0 && vehicle->p2DC->b24C9 == D_L39_00241118) {
+                if (vehicle->p2DC != 0 && vehicle->p2DC->b1A14 != 0 && vehicle->p2DC->b24C9 == split_screen_view_index) {
                     vehicle->o2D0->b23 = 0x20;
                     vehicle->o2D0->h34 |= 0x800;
                 } else {

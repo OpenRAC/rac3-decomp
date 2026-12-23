@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l39_0025f740.h"
 
 /* localdecomp:start func_L39_006384C0 */
 #include "vu0.h"
@@ -9,7 +13,7 @@ typedef struct {
 typedef union {
     u8 b[16];
     u32 w[2];
-} Buf_006384C0;
+} LedgeScrambleBuf;
 typedef struct {
     u8 pad0[0xA0];
     V4_006384C0 fA0;
@@ -29,41 +33,41 @@ typedef struct {
     f32 f2468;
     u8 pad246C[0x2524 - 0x246C];
     s32 f2524;
-} G_006384C0;
+} HeroLedgeGuardView;
 typedef struct {
     u8 pad0[0x1C];
     s32 f1C;
     u8 pad20[0x20];
     u8 f40[0x10];
-} D_0025F740_006384C0;
+} LedgeCollResult;
 
-extern u8 D_L39_004997E0[];
-extern D_0025F740_006384C0 D_L39_0025F740;
-extern f32 func_L39_006325D8(void *, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_L39_00632298(void *, void *, void *, f32);
-extern void func_L39_00632888(void *, void *, void *, f32);
-extern void func_L39_00632558(void *, void *, void *, f32);
-extern void func_L39_00632988(void *, void *, void *, f32);
-extern s32 func_003D3CB0(void *, void *, s32, s32, s32);
-extern f32 func_L39_00632100(void *, void *);
-void func_L39_006387D0(u8 *a0, f32 s);
+extern u8 hero_value_decode_table[];
+extern LedgeCollResult coll_result;
+extern f32 hero_flat_length_mp(void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern void hero_set_flat_length_mp(void *, void *, void *, f32);
+extern void hero_add_forward_mp(void *, void *, void *, f32);
+extern void hero_set_up_component_mp(void *, void *, void *, f32);
+extern void hero_add_up_mp(void *, void *, void *, f32);
+extern s32 coll_line(void *, void *, s32, s32, s32);
+extern f32 hero_slope_angle_mp(void *, void *);
+void hero_scale_velocity_mp(u8 *a0, f32 s);
 
 /* Ledge guard: probes downward a little ahead of the moving hero (at least min_distance away)
    and, when there is no walkable ground there, stops him and returns 1. Returns 0 when he is not
    moving, when ground is found, or when the checks at the top rule it out. */
-s32 func_L39_006384C0(G_006384C0 *hero, f32 lookahead, f32 min_distance) {
+s32 hero_stop_at_ledge_mp(HeroLedgeGuardView *ratchet, f32 lookahead, f32 min_distance) {
 
-    if (func_L39_006325D8(hero, &hero->f120) == 0.0f) {
+    if (hero_flat_length_mp(ratchet, &ratchet->f120) == 0.0f) {
         return 0;
     }
-    if (hero->f2468 > 0.5f) {
-        u8 *q = &hero->b19E6;
+    if (ratchet->f2468 > 0.5f) {
+        u8 *q = &ratchet->b19E6;
         u32 r;
         if (*q == 0) {
             r = 0;
         } else {
-            Buf_006384C0 buf;
+            LedgeScrambleBuf buf;
             s32 n = *q;
             s32 k = ((u32)q - n) & 7;
             s32 mm = n + 1;
@@ -71,7 +75,7 @@ s32 func_L39_006384C0(G_006384C0 *hero, f32 lookahead, f32 min_distance) {
             s32 i;
             u32 x, y;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004997E0[mm + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table[mm + ((k + i) & 7) * 255];
             }
             x = buf.w[0] ^ (u32)q;
             y = buf.w[1] ^ x;
@@ -79,11 +83,11 @@ s32 func_L39_006384C0(G_006384C0 *hero, f32 lookahead, f32 min_distance) {
             buf.w[1] = y;
             r = y;
         }
-        if ((r ^ 6) != 0 && hero->h33A == 0 && hero->b377 == 0) {
+        if ((r ^ 6) != 0 && ratchet->h33A == 0 && ratchet->b377 == 0) {
             return 0;
         }
     }
-    if (hero->h2DE != 0) {
+    if (ratchet->h2DE != 0) {
         return 0;
     }
     {
@@ -91,12 +95,12 @@ s32 func_L39_006384C0(G_006384C0 *hero, f32 lookahead, f32 min_distance) {
     V4_006384C0 probe_bottom;
     s32 should_stop;
     {
-        u8 *q = &hero->b19E4;
+        u8 *q = &ratchet->b19E4;
         u32 r;
         if (*q == 0) {
             r = 0;
         } else {
-            Buf_006384C0 buf;
+            LedgeScrambleBuf buf;
             s32 n = *q;
             s32 k = ((u32)q - n) & 7;
             s32 mm = n + 1;
@@ -104,7 +108,7 @@ s32 func_L39_006384C0(G_006384C0 *hero, f32 lookahead, f32 min_distance) {
             s32 i;
             u32 x, y;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004997E0[mm + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table[mm + ((k + i) & 7) * 255];
             }
             x = buf.w[0] ^ (u32)q;
             y = buf.w[1] ^ x;
@@ -116,27 +120,27 @@ s32 func_L39_006384C0(G_006384C0 *hero, f32 lookahead, f32 min_distance) {
             lookahead = 2.0f;
         }
     }
-    func_0038CE20(&probe_top, &hero->f120, lookahead);
-    if (0.0f < min_distance && func_L39_006325D8(hero, &probe_top) < min_distance) {
-        func_L39_00632298(hero, &probe_top, &probe_top, 0.0f);
-        func_L39_00632888(hero, &probe_top, &probe_top, min_distance);
+    vec_scale(&probe_top, &ratchet->f120, lookahead);
+    if (0.0f < min_distance && hero_flat_length_mp(ratchet, &probe_top) < min_distance) {
+        hero_set_flat_length_mp(ratchet, &probe_top, &probe_top, 0.0f);
+        hero_add_forward_mp(ratchet, &probe_top, &probe_top, min_distance);
     }
-    func_L39_00632558(hero, &probe_top, &probe_top, 0.0f);
+    hero_set_up_component_mp(ratchet, &probe_top, &probe_top, 0.0f);
     should_stop = 1;
-    vec_add_ab(&probe_top, &probe_top, &hero->fA0);
+    vec_add_ab(&probe_top, &probe_top, &ratchet->fA0);
     probe_bottom = probe_top;
-    func_L39_00632988(hero, &probe_top, &probe_top, 0.3f);
-    func_L39_00632988(hero, &probe_bottom, &probe_bottom, -0.35f);
-    if (func_003D3CB0(&probe_top, &probe_bottom, 4, hero->f2524, 0) != 0) {
-        D_0025F740_006384C0 *p = &D_L39_0025F740;
-        if (p->f1C > 0 && func_L39_00632100(hero, p->f40) <= 0.87266463f) {
+    hero_add_up_mp(ratchet, &probe_top, &probe_top, 0.3f);
+    hero_add_up_mp(ratchet, &probe_bottom, &probe_bottom, -0.35f);
+    if (coll_line(&probe_top, &probe_bottom, 4, ratchet->f2524, 0) != 0) {
+        LedgeCollResult *p = &coll_result;
+        if (p->f1C > 0 && hero_slope_angle_mp(ratchet, p->f40) <= 0.87266463f) {
             should_stop = 0;
         }
     }
     if (should_stop == 0) {
         return 0;
     }
-    func_L39_006387D0((u8 *)hero, 0.0f);
+    hero_scale_velocity_mp((u8 *)ratchet, 0.0f);
     return 1;
     }
 }

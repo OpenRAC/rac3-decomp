@@ -1,6 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
-typedef struct Hero_004C3638 {
+typedef struct HeroCollisionCapsule {
     u8 pad0[0x1B8];
     s32 state_timer;           /* 1B8 */
     u8 pad1[0x270 - 0x1BC];
@@ -34,62 +37,62 @@ typedef struct Hero_004C3638 {
     u8 pad12[0x25E0 - 0x25D8];
     s32 field25E0;             /* 25E0 */
     u8 vehicle_mode;           /* 25E4 */
-} Hero_004C3638;
+} HeroCollisionCapsule;
 
 /* localdecomp:start func_L02_004C3638 */
-extern Hero_004C3638 D_001A4BE0;
-extern f32 func_0038CF38(void *, void *);
-extern f32 func_003C4138(f32 *, f32, f32);
-extern void func_L01_004482A0(f32 *, f32 *, f32, f32, f32, f32);
+extern HeroCollisionCapsule hero;
+extern f32 vec_distance_xy(void *, void *);
+extern f32 approach_float(f32 *, f32, f32);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 
 /* Sets the hero's target collision capsule (top, bottom, radius) for his state and eases the
    current one toward it; with snap set, or when nothing blocks, the change applies. */
-void func_L02_004C3638(s32 snap) {
-    switch (D_001A4BE0.vehicle_mode) {
+void hero_collision_capsule_update(s32 snap) {
+    switch (hero.vehicle_mode) {
     case 0:
-        D_001A4BE0.top_target = 0.8f;
-        D_001A4BE0.bottom_target = 0.7f;
-        D_001A4BE0.radius_target = 0.45f;
+        hero.top_target = 0.8f;
+        hero.bottom_target = 0.7f;
+        hero.radius_target = 0.45f;
         break;
     case 3:
-        D_001A4BE0.top_target = 0.8f;
-        D_001A4BE0.bottom_target = 0.6f;
-        D_001A4BE0.radius_target = 0.45f;
+        hero.top_target = 0.8f;
+        hero.bottom_target = 0.6f;
+        hero.radius_target = 0.45f;
         break;
     }
-    if (D_001A4BE0.control_mode == 4) {
-        if (D_001A4BE0.takeoff_frame < D_001A4BE0.state_timer && !D_001A4BE0.past_jump_apex)
-            D_001A4BE0.bottom_target = D_001A4BE0.field488;
-    } else if (D_001A4BE0.move_state == 6) {
-        D_001A4BE0.bottom_target = 0.5f;
-    } else if (D_001A4BE0.move_state == 4) {
-        D_001A4BE0.top_target = 0.3500000238418579f;
-    } else if ((u32)(D_001A4BE0.control_mode - 17) < 2) {
-        D_001A4BE0.top_target = 0.0f;
-        D_001A4BE0.bottom_target = 0.0f;
-    } else if (D_001A4BE0.field1474 && D_001A4BE0.field360) {
-        D_001A4BE0.top_target = 0.8f;
-        D_001A4BE0.bottom_target = 0.9f;
-    } else if (D_001A4BE0.move_state == 129) {
-        D_001A4BE0.radius_target = 0.8f;
-    } else if (D_001A4BE0.move_state == 80) {
-        D_001A4BE0.radius_target = 0.5f;
+    if (hero.control_mode == 4) {
+        if (hero.takeoff_frame < hero.state_timer && !hero.past_jump_apex)
+            hero.bottom_target = hero.field488;
+    } else if (hero.move_state == 6) {
+        hero.bottom_target = 0.5f;
+    } else if (hero.move_state == 4) {
+        hero.top_target = 0.3500000238418579f;
+    } else if ((u32)(hero.control_mode - 17) < 2) {
+        hero.top_target = 0.0f;
+        hero.bottom_target = 0.0f;
+    } else if (hero.field1474 && hero.field360) {
+        hero.top_target = 0.8f;
+        hero.bottom_target = 0.9f;
+    } else if (hero.move_state == 129) {
+        hero.radius_target = 0.8f;
+    } else if (hero.move_state == 80) {
+        hero.radius_target = 0.5f;
     }
     if (snap) {
-        D_001A4BE0.capsule_top = D_001A4BE0.top_target;
-        D_001A4BE0.capsule_bottom = D_001A4BE0.bottom_target;
-        D_001A4BE0.radius = D_001A4BE0.radius_target;
+        hero.capsule_top = hero.top_target;
+        hero.capsule_bottom = hero.bottom_target;
+        hero.radius = hero.radius_target;
     }
-    if (!D_001A4BE0.wall_hit || D_001A4BE0.prev_control_mode == 18 ||
-        D_001A4BE0.field25E0 == 18 ||
-        (D_001A4BE0.vehicle_mode == 0 && D_001A4BE0.capsule_bottom < 0.53f) ||
-        D_001A4BE0.control_mode == 17 || D_001A4BE0.base_condition ||
-        func_0038CF38((u8 *)&D_001A4BE0 + 0x260, (u8 *)&D_001A4BE0 + 0x80) >
-            D_001A4BE0.radius * 0.5f) {
-        func_003C4138(&D_001A4BE0.capsule_top, D_001A4BE0.top_target, 0.024f);
-        func_003C4138(&D_001A4BE0.capsule_bottom, D_001A4BE0.bottom_target, 0.024f);
-        func_L01_004482A0(&D_001A4BE0.radius, &D_001A4BE0.radius_velocity,
-                          D_001A4BE0.radius_target, 0.028800001f, 0.43200004f, 0.080000006f);
+    if (!hero.wall_hit || hero.prev_control_mode == 18 ||
+        hero.field25E0 == 18 ||
+        (hero.vehicle_mode == 0 && hero.capsule_bottom < 0.53f) ||
+        hero.control_mode == 17 || hero.base_condition ||
+        vec_distance_xy((u8 *)&hero + 0x260, (u8 *)&hero + 0x80) >
+            hero.radius * 0.5f) {
+        approach_float(&hero.capsule_top, hero.top_target, 0.024f);
+        approach_float(&hero.capsule_bottom, hero.bottom_target, 0.024f);
+        game_spring(&hero.radius, &hero.radius_velocity,
+                          hero.radius_target, 0.028800001f, 0.43200004f, 0.080000006f);
     }
 }
 /* localdecomp:end func_L02_004C3638 */

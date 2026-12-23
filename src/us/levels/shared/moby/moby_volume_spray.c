@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00449BA8 (src/levels/shared/L01_00449BA8.c) */
 /* localdecomp:start func_L01_00446A00 */
@@ -7,9 +8,9 @@
 typedef struct {
     vu0_v4 a;
     vu0_v4 b;
-} Scratch_00449BA8;
-typedef struct { u8 pad0[0x1A0]; u8 *tex; } S_221098_00449BA8;
-extern S_221098_00449BA8 D_L01_00221118_00446A00;
+} SprayVolume;
+typedef struct { u8 pad0[0x1A0]; u8 *tex; } SprayTextureTable;
+extern SprayTextureTable D_L01_00221118_00446A00;
 extern s32 func_003BD668(void *, s32);
 extern f32 func_0037E2A8(void);
 extern void func_0037E4B8(void *, f32, f32, f32);
@@ -21,7 +22,7 @@ extern void func_003886C0(void *, void *, void *, f32);
 extern u8 *func_L01_0046DCB8_00446A00(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 func_L01_00444800_00446A00(void *, s32, void *, void *, f32);
 
-void func_L01_00446A00(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32 hi) {
+void moby_volume_spray_us(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32 hi) {
     vu0_v4 a, b, c, d;
     vu0_v4 pts[8];
     s32 count;
@@ -29,11 +30,11 @@ void func_L01_00446A00(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32
     s32 i;
     f32 r1, r2;
     u8 *q;
-    Scratch_00449BA8 *p;
+    SprayVolume *p;
 
     count = func_003BD668(obj, 0);
     if (count) {
-        p = (Scratch_00449BA8 *)0x70000000;
+        p = (SprayVolume *)0x70000000;
         for (n = 0; n < count; n++, p++) {
             if (p->b.w == 0.0f) {
                 *(vu0_q *)&a = *(vu0_q *)&p->a;

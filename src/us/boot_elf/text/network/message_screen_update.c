@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 typedef struct {
     u8 pad[0x40];
@@ -6,45 +7,45 @@ typedef struct {
     s32 phase;
 } MenuTransition;
 
-extern MenuTransition D_U_002D2040[];
-extern s32 func_U_0038CDF8(s32 *timer);
-extern void func_U_003BE2D0(f32);
-extern s32 func_U_003BE1E0(void);
-extern void func_U_003BBC48(void);
+extern MenuTransition timed_message_screen_us[];
+extern s32 timer_tick(s32 *timer);
+extern void screen_fade_set(f32);
+extern s32 level_load_past_step_2(void);
+extern void screen_sound_banks_unload(void);
 
 /* localdecomp:start func_U_003C0D80 */
-s32 func_U_003C0D80(s32 advance) {
-    MenuTransition *transition = D_U_002D2040;
+s32 timed_message_screen_update_us(s32 advance) {
+    MenuTransition *transition = timed_message_screen_us;
     s32 finished = 0;
 
     switch (transition->phase) {
     case 0:
-        if (func_U_0038CDF8(&transition->timer) == 1) {
+        if (timer_tick(&transition->timer) == 1) {
             transition->timer = 15;
             transition->phase = transition->phase + 1;
         }
         break;
     case 1:
-        if (func_U_0038CDF8(&transition->timer) == 1) {
+        if (timer_tick(&transition->timer) == 1) {
             transition->timer = 90;
             transition->phase = transition->phase + 1;
         }
-        func_U_003BE2D0((f32)transition->timer / 15.0f);
+        screen_fade_set((f32)transition->timer / 15.0f);
         break;
     case 2:
-        if (func_U_003BE1E0()) {
-            func_U_003BBC48();
+        if (level_load_past_step_2()) {
+            screen_sound_banks_unload();
         }
-        if (func_U_0038CDF8(&transition->timer) == 1 && advance != 0) {
+        if (timer_tick(&transition->timer) == 1 && advance != 0) {
             transition->timer = 15;
             transition->phase = transition->phase + 1;
         }
         break;
     case 3:
-        if (func_U_0038CDF8(&transition->timer) == 1) {
+        if (timer_tick(&transition->timer) == 1) {
             finished = 1;
         }
-        func_U_003BE2D0(1.0f - (f32)transition->timer / 15.0f);
+        screen_fade_set(1.0f - (f32)transition->timer / 15.0f);
         break;
     }
     return finished;

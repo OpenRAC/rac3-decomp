@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     u8 pad0[8128];
@@ -17,7 +20,7 @@ typedef struct {
     f32 m1[4][4];
     u8 pad[0x1A06 - 0xA0];
     u8 mode;
-} Obj62FA50;
+} HeroGravityFrame;
 typedef struct {
     u8 pad[32];
     u8 m20[64];
@@ -26,8 +29,8 @@ typedef struct {
 } S_62FD10;
 
 /* declared by functions of L39_0062D7C8.c, which this file was cut from */
-extern u8 D_L39_004997E0[];
-extern s32 func_L39_005C42E8(s32, s32);
+extern u8 hero_value_decode_table[];
+extern s32 hero_pad_button_for_mp(s32, s32);
 
 /* localdecomp:start func_L39_0062E930 */
 #include "vu0.h"
@@ -38,27 +41,27 @@ typedef union Buf_0062E930 {
     u128_t q;
 } Buf_0062E930;
 
-typedef struct Ent_0062E930 {
+typedef struct HeroSpeedCurveSegment {
     f32 f0;
     f32 f4;
     s32 n;
     s32 pad;
-} Ent_0062E930;
+} HeroSpeedCurveSegment;
 
-typedef struct Seq_0062E930 {
+typedef struct HeroSpeedCurve {
     s32 start;
     s32 end;
     u8 pad8[0xC];
-    Ent_0062E930 *arr;
+    HeroSpeedCurveSegment *arr;
     s32 idx;
     s32 cnt;
     f32 val;
-} Seq_0062E930;
+} HeroSpeedCurve;
 
-typedef struct Aux_0062E930 {
+typedef struct HeroPad {
     u8 pad0[0x1A0];
     u32 w1A0;
-} Aux_0062E930;
+} HeroPad;
 
 typedef struct S_0062E930 {
     u8 pad0[0xA0];
@@ -68,7 +71,7 @@ typedef struct S_0062E930 {
     u8 pad130[0x2F0 - 0x130];
     s32 state_timer;
     u8 pad2F4[0x1440 - 0x2F4];
-    Seq_0062E930 seq;
+    HeroSpeedCurve seq;
     u8 pad1464[0x1470 - 0x1464];
     Vec4 start_position;
     u8 pad1480[0x14AC - 0x1480];
@@ -92,30 +95,30 @@ typedef struct S_0062E930 {
     u8 pad1534[0x19E4 - 0x1534];
     u8 state_handle;
     u8 pad19E5[0x2534 - 0x19E5];
-    Aux_0062E930 *p2534;
+    HeroPad *p2534;
     u8 pad2538[0x2544 - 0x2538];
     s32 s2544;
 } S_0062E930;
 
-extern u8 D_L39_004997E0[];
-extern s32 func_L39_005C42E8(s32, s32);
-extern void func_L39_00632558(S_62FD10 *, Vec4 *, Vec4 *, f32);
-extern void func_L39_00632A20(void *, Vec4 *, Vec4 *, f32);
-extern f32 func_L39_00632678(u8 *, f32 *);
-extern void func_L39_00632988(void *, Vec4 *, Vec4 *, f32);
-extern void func_003C4138(f32 *, f32, f32);
+extern u8 hero_value_decode_table[];
+extern s32 hero_pad_button_for_mp(s32, s32);
+extern void hero_set_up_component_mp(S_62FD10 *, Vec4 *, Vec4 *, f32);
+extern void hero_apply_gravity_mp(void *, Vec4 *, Vec4 *, f32);
+extern f32 hero_up_component_mp(u8 *, f32 *);
+extern void hero_add_up_mp(void *, Vec4 *, Vec4 *, f32);
+extern void approach_float(f32 *, f32, f32);
 
 /* Updates the multiplayer hero's vertical velocity for the current state: applies gravity along
    the gravity mode's up axis, and runs the jump, where holding the jump button raises the target
    height and so adds upward speed. Some moves also add a per-frame speed curve from a segment
    table. */
-void func_L39_0062E930(S_0062E930 *hero) {
+void hero_vertical_velocity_mp(S_0062E930 *ratchet) {
     Buf_0062E930 buf;
     u32 dec;
     s32 eq;
 
     {
-    u8 *q = &hero->state_handle;
+    u8 *q = &ratchet->state_handle;
     if (*q == 0) {
         dec = 0;
     } else {
@@ -132,7 +135,7 @@ void func_L39_0062E930(S_0062E930 *hero) {
         m = n + 1;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+            *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
         }
         a = buf.w[0] ^ (u32)q;
         b = buf.w[1] ^ a;
@@ -142,28 +145,28 @@ void func_L39_0062E930(S_0062E930 *hero) {
     }
     }
     eq = dec == 0x1B;
-    if (!eq || hero->state_timer >= 8) {
-        if (hero->state_timer < hero->takeoff_frame) {
-            func_L39_00632558((S_62FD10 *)hero, &hero->velocity, &hero->velocity, 0.0f);
-            func_L39_00632A20(hero, &hero->velocity, &hero->velocity, 0.0192f);
-        } else if (hero->b14AC != 0) {
-            func_L39_00632558((S_62FD10 *)hero, &hero->velocity, &hero->velocity, 0.0f);
-            func_L39_00632A20(hero, &hero->velocity, &hero->velocity, 0.0216f);
+    if (!eq || ratchet->state_timer >= 8) {
+        if (ratchet->state_timer < ratchet->takeoff_frame) {
+            hero_set_up_component_mp((S_62FD10 *)ratchet, &ratchet->velocity, &ratchet->velocity, 0.0f);
+            hero_apply_gravity_mp(ratchet, &ratchet->velocity, &ratchet->velocity, 0.0192f);
+        } else if (ratchet->b14AC != 0) {
+            hero_set_up_component_mp((S_62FD10 *)ratchet, &ratchet->velocity, &ratchet->velocity, 0.0f);
+            hero_apply_gravity_mp(ratchet, &ratchet->velocity, &ratchet->velocity, 0.0216f);
         } else {
             f32 r;
             f32 lim;
-            func_L39_00632A20(hero, &hero->velocity, &hero->velocity, hero->gravity);
-            r = func_L39_00632678((u8 *)hero, (f32 *)&hero->velocity);
-            lim = -hero->max_fall_speed;
+            hero_apply_gravity_mp(ratchet, &ratchet->velocity, &ratchet->velocity, ratchet->gravity);
+            r = hero_up_component_mp((u8 *)ratchet, (f32 *)&ratchet->velocity);
+            lim = -ratchet->max_fall_speed;
             if (r < lim) {
                 r = lim;
             }
-            func_L39_00632558((S_62FD10 *)hero, &hero->velocity, &hero->velocity, r);
+            hero_set_up_component_mp((S_62FD10 *)ratchet, &ratchet->velocity, &ratchet->velocity, r);
         }
     }
 
     {
-    u8 *q = &hero->state_handle;
+    u8 *q = &ratchet->state_handle;
     if (*q == 0) {
         dec = 0;
     } else {
@@ -180,7 +183,7 @@ void func_L39_0062E930(S_0062E930 *hero) {
         m = n + 1;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+            *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
         }
         a = buf.w[0] ^ (u32)q;
         b = buf.w[1] ^ a;
@@ -196,31 +199,31 @@ void func_L39_0062E930(S_0062E930 *hero) {
         f32 r;
         Vec4 unused[2];
 
-        vec_sub_ab(&buf, &hero->position, &hero->start_position);
-        d = func_L39_00632678((u8 *)hero, (f32 *)&buf);
+        vec_sub_ab(&buf, &ratchet->position, &ratchet->start_position);
+        d = hero_up_component_mp((u8 *)ratchet, (f32 *)&buf);
         lim = 0.14000001f;
         if (2.1f < d) {
             lim = 0.063000008f;
         } else if (1.7f < d) {
             lim = 0.098000012f;
         }
-        if (hero->state_timer < 7) {
-            r = func_L39_00632678((u8 *)hero, (f32 *)&hero->velocity);
+        if (ratchet->state_timer < 7) {
+            r = hero_up_component_mp((u8 *)ratchet, (f32 *)&ratchet->velocity);
             if (r < lim) {
-                func_003C4138(&r, lim, 0.060000002f);
+                approach_float(&r, lim, 0.060000002f);
             }
-            func_L39_00632558((S_62FD10 *)hero, &hero->velocity, &hero->velocity, r);
+            hero_set_up_component_mp((S_62FD10 *)ratchet, &ratchet->velocity, &ratchet->velocity, r);
         }
     } else {
         s32 still = 0;
-        if (hero->pending_up_speed == 0.0f && hero->applied_up_speed == 0.0f) {
+        if (ratchet->pending_up_speed == 0.0f && ratchet->applied_up_speed == 0.0f) {
             still = 1;
         }
-        if ((hero->p2534->w1A0 & func_L39_005C42E8(0x40, hero->s2544)) != 0 || still != 0) {
+        if ((ratchet->p2534->w1A0 & hero_pad_button_for_mp(0x40, ratchet->s2544)) != 0 || still != 0) {
             goto ramp;
         }
         {
-        u8 *q = &hero->state_handle;
+        u8 *q = &ratchet->state_handle;
         if (*q == 0) {
             dec = 0;
         } else {
@@ -237,7 +240,7 @@ void func_L39_0062E930(S_0062E930 *hero) {
             m = n + 1;
             d = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
             }
             a = buf.w[0] ^ (u32)q;
             b = buf.w[1] ^ a;
@@ -249,25 +252,25 @@ void func_L39_0062E930(S_0062E930 *hero) {
         eq = dec == 0x12;
         if (eq) {
         ramp:
-            if (hero->jump_height < hero->jump_height_max && hero->jump_hold_frames >= hero->state_timer) {
-                f32 hi = hero->jump_height_max;
-                f32 v = hero->jump_height + (hi - hero->jump_height_min) / (f32)hero->jump_hold_frames;
-                hero->jump_height = v;
+            if (ratchet->jump_height < ratchet->jump_height_max && ratchet->jump_hold_frames >= ratchet->state_timer) {
+                f32 hi = ratchet->jump_height_max;
+                f32 v = ratchet->jump_height + (hi - ratchet->jump_height_min) / (f32)ratchet->jump_hold_frames;
+                ratchet->jump_height = v;
                 if (hi < v) {
-                    hero->jump_height = hi;
+                    ratchet->jump_height = hi;
                 }
-                hero->pending_up_speed = hero->pending_up_speed + (sqrt_asm((hero->jump_height + hero->jump_height) * hero->gravity) - hero->applied_up_speed - hero->pending_up_speed);
+                ratchet->pending_up_speed = ratchet->pending_up_speed + (sqrt_asm((ratchet->jump_height + ratchet->jump_height) * ratchet->gravity) - ratchet->applied_up_speed - ratchet->pending_up_speed);
             }
         }
-        if (hero->state_timer >= hero->takeoff_frame) {
-            if (0.0f < hero->pending_up_speed) {
-                func_L39_00632988(hero, &hero->velocity, &hero->velocity, hero->pending_up_speed);
-                hero->applied_up_speed = hero->applied_up_speed + hero->pending_up_speed;
-                hero->pending_up_speed = 0.0f;
+        if (ratchet->state_timer >= ratchet->takeoff_frame) {
+            if (0.0f < ratchet->pending_up_speed) {
+                hero_add_up_mp(ratchet, &ratchet->velocity, &ratchet->velocity, ratchet->pending_up_speed);
+                ratchet->applied_up_speed = ratchet->applied_up_speed + ratchet->pending_up_speed;
+                ratchet->pending_up_speed = 0.0f;
             }
         }
-        if (hero->b14AD != 0 && hero->state_timer >= hero->seq.start && hero->state_timer < hero->seq.end) {
-            Seq_0062E930 *p = &hero->seq;
+        if (ratchet->b14AD != 0 && ratchet->state_timer >= ratchet->seq.start && ratchet->state_timer < ratchet->seq.end) {
+            HeroSpeedCurve *p = &ratchet->seq;
             p->cnt++;
             while (p->idx == -1 || p->cnt >= (p->arr[p->idx].n * 5 + 2) / 6) {
                 p->idx++;
@@ -279,7 +282,7 @@ void func_L39_0062E930(S_0062E930 *hero) {
             if (p->cnt > 0) {
                 p->val += p->arr[p->idx].f4 * 0.00040000002f;
             }
-            func_L39_00632988(hero, &hero->velocity, &hero->velocity, p->val);
+            hero_add_up_mp(ratchet, &ratchet->velocity, &ratchet->velocity, p->val);
         }
     }
 }
@@ -290,19 +293,19 @@ void func_L39_0062E930(S_0062E930 *hero) {
 
 typedef int q_0062EF58 __attribute__((mode(TI)));
 
-typedef union Buf_0062EF58 {
+typedef union HeroValueDecodeBuffer {
     q_0062EF58 q;
     u8 b[8];
     u32 w[2];
     f32 f[4];
-} Buf_0062EF58;
+} HeroValueDecodeBuffer;
 
 typedef union V_0062EF58 {
     q_0062EF58 q;
     f32 f[4];
 } V_0062EF58;
 
-typedef struct S_0062EF58 {
+typedef struct HeroMp {
     u8 pad0[0x20];
     u8 m20[0x20];
     u8 m40[0x78];
@@ -377,44 +380,44 @@ typedef struct S_0062EF58 {
     u8 pad23BC[4];
     q_0062EF58 q23C0;
     u8 pad23D0[0x2468 - 0x23D0];
-    f32 stick_magnitude;
+    f32 stick_amount;
     u8 pad246C[0x2534 - 0x246C];
     s32 w2534;
-} S_0062EF58;
+} HeroMp;
 
-extern f32 D_L39_00246010;
+extern f32 hero_run_speed_mp;
 extern void func_L31_004F3CA0_0062EF58(void *, f32, f32);
-extern void func_L39_00633620(void *, f32, f32);
-extern void func_L39_00632298(void *, void *, void *, f32);
-extern void func_L39_00632888(void *, void *, void *, f32);
-extern void func_L39_00633308(void *, s32, f32, f32, f32);
-extern void func_L39_0062D190(void *, f32);
-extern f32 func_0038CE68(void *, void *);
-extern void func_0038D000(void *, void *, void *);
-extern s32 func_L01_004606E8(s32, s32, s32, s32);
-extern s32 func_L39_006212E8(void *);
-extern void func_L39_00637E10(void *);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038DBA0(f32, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_L01_00448728(void *, f32, void *, f32, f32, f32, s32);
-extern f32 func_0038DB00(f32, f32);
-extern void func_L39_00633980(void *, f32, f32, f32);
-extern f32 func_L39_006325D8(void *, void *);
+extern void hero_approach_speed_mp(void *, f32, f32);
+extern void hero_set_flat_length_mp(void *, void *, void *, f32);
+extern void hero_add_forward_mp(void *, void *, void *, f32);
+extern void hero_turn_towards_mp(void *, s32, f32, f32, f32);
+extern void hero_steer_velocity_mp(void *, f32);
+extern f32 vec3_dot(void *, void *);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern s32 hero_held_item_mp(void *);
+extern void hero_face_camera_mp(void *);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern f32 angle_between(f32, f32);
+extern void vec_set_length(void *, void *, f32);
+extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
+extern f32 angle_sub(f32, f32);
+extern void hero_rotate_about_center_mp(void *, f32, f32, f32);
+extern f32 hero_flat_length_mp(void *, void *);
 
 /* Updates the multiplayer hero's movement over the ground plane for the current state: target
    and current speed, heading, turning and velocity. Each state value picks its own branch; the
-   remaining states steer by the stick and pass an acceleration rate to func_L39_0062D190. */
-void func_L39_0062EF58(S_0062EF58 *hero) {
-    Buf_0062EF58 buf;
-    Buf_0062EF58 buf2;
+   remaining states steer by the stick and pass an acceleration rate to `hero_steer_velocity_mp`. */
+void hero_state_move_mp(HeroMp *ratchet) {
+    HeroValueDecodeBuffer buf;
+    HeroValueDecodeBuffer buf2;
     f32 spring_yaw;
     f32 len;
     f32 r;
 
     if (((({
-            u8 *q = &hero->state_handle;
+            u8 *q = &ratchet->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -433,7 +436,7 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -443,11 +446,11 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
             }
             dec;
         }) ^ 0xA) == 0)) {
-        func_L31_004F3CA0_0062EF58(hero, 0.7f, 0.0f);
-        hero->q190 = hero->q15A0;
-        hero->speed = hero->f1A4;
+        func_L31_004F3CA0_0062EF58(ratchet, 0.7f, 0.0f);
+        ratchet->q190 = ratchet->q15A0;
+        ratchet->speed = ratchet->f1A4;
     } else if (((({
-            u8 *q = &hero->state_handle;
+            u8 *q = &ratchet->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -466,7 +469,7 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -476,19 +479,19 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
             }
             dec;
         }) ^ 0x10) == 0)) {
-        if (hero->state_timer >= 0x2E) {
-            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f1530, 0.010000001f, 0.0028000001f);
+        if (ratchet->state_timer >= 0x2E) {
+            ((f32 (*)(f32 *, f32, f32))approach_float)(&ratchet->f1530, 0.010000001f, 0.0028000001f);
         }
-        if (hero->state_timer < 0x2E) {
-            hero->target_speed = hero->f1464;
+        if (ratchet->state_timer < 0x2E) {
+            ratchet->target_speed = ratchet->f1464;
         } else {
-            hero->target_speed = 0.07000001f;
+            ratchet->target_speed = 0.07000001f;
         }
-        func_L39_00633620(hero, 0.0176f, 0.018000001f);
-        func_L39_00632298(hero, &hero->velocity, &hero->velocity, 0.0f);
-        func_L39_00632888(hero, &hero->velocity, &hero->velocity, hero->speed);
+        hero_approach_speed_mp(ratchet, 0.0176f, 0.018000001f);
+        hero_set_flat_length_mp(ratchet, &ratchet->velocity, &ratchet->velocity, 0.0f);
+        hero_add_forward_mp(ratchet, &ratchet->velocity, &ratchet->velocity, ratchet->speed);
     } else if (((({
-            u8 *q = &hero->state_handle;
+            u8 *q = &ratchet->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -507,7 +510,7 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -519,24 +522,24 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
         }) ^ 0x1B) == 0)) {
         f32 x;
 
-        if (hero->state_timer >= 0x22) {
-            func_L39_00633308(hero, 0, 0.057600003f, 0.28800002f, 0.30019665f);
-            func_L39_0062D190(hero, 0.008f);
+        if (ratchet->state_timer >= 0x22) {
+            hero_turn_towards_mp(ratchet, 0, 0.057600003f, 0.28800002f, 0.30019665f);
+            hero_steer_velocity_mp(ratchet, 0.008f);
         }
-        x = hero->f628;
+        x = ratchet->f628;
         if (13.0f <= x && x <= 30.0f) {
             if (27.0f < x) {
-                ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f14CC, 0.0f, 0.0032000002f);
+                ((f32 (*)(f32 *, f32, f32))approach_float)(&ratchet->f14CC, 0.0f, 0.0032000002f);
             } else {
-                ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f14CC, 0.040000003f, 0.0032000002f);
+                ((f32 (*)(f32 *, f32, f32))approach_float)(&ratchet->f14CC, 0.040000003f, 0.0032000002f);
             }
         }
-        buf.f[0] = hero->f14CC;
+        buf.f[0] = ratchet->f14CC;
         buf.f[1] = 0.0f;
-        buf.f[2] = func_0038CE68(&hero->velocity, hero->m40);
-        func_0038D000(&hero->velocity, &buf, hero->m20);
+        buf.f[2] = vec3_dot(&ratchet->velocity, ratchet->m40);
+        vec_rotate_by_matrix(&ratchet->velocity, &buf, ratchet->m20);
     } else if (((({
-            u8 *q = &hero->state_handle;
+            u8 *q = &ratchet->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -555,7 +558,7 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -565,11 +568,11 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
             }
             dec;
         }) ^ 0xB) == 0)) {
-        if ((hero->h3E4 != 0 ||
-             (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->w2534) != 0 &&
-              func_L39_006212E8(hero) != 10)) &&
+        if ((ratchet->h3E4 != 0 ||
+             (ratchet->w1310 == 1 && pad_pressed_within(0x28, 2, 0, ratchet->w2534) != 0 &&
+              hero_held_item_mp(ratchet) != 10)) &&
             ((({
-                    u8 *q = &hero->state_handle;
+                    u8 *q = &ratchet->state_handle;
                     u32 dec;
                 
                     if (*q == 0) {
@@ -588,7 +591,7 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                         m = n + 1;
                         d = buf.b;
                         for (i = 0; i < 40; i += 5) {
-                            *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                            *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                         }
                         a = buf.w[0] ^ (u32)q;
                         b = buf.w[1] ^ a;
@@ -598,47 +601,47 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                     }
                     dec;
                 }) ^ 0x10) != 0)) {
-            func_L39_00637E10(hero);
+            hero_face_camera_mp(ratchet);
         } else {
-            hero->heading = hero->f14D4;
-            hero->stick_direction.q = hero->q1490;
-            func_L39_00633308(hero, 0, 0.057600003f, 0.28800002f, 0.13962635f);
+            ratchet->heading = ratchet->f14D4;
+            ratchet->stick_direction.q = ratchet->q1490;
+            hero_turn_towards_mp(ratchet, 0, 0.057600003f, 0.28800002f, 0.13962635f);
         }
-        if (hero->w14E4 != 3) {
-            hero->speed = hero->f14E8;
+        if (ratchet->w14E4 != 3) {
+            ratchet->speed = ratchet->f14E8;
         } else {
-            hero->speed = 0.0f;
+            ratchet->speed = 0.0f;
         }
-        if (hero->b153D != 0) {
-            f32 r = hero->stick_magnitude * 0.10000001f;
+        if (ratchet->b153D != 0) {
+            f32 r = ratchet->stick_amount * 0.10000001f;
             if (r < 0.040000003f) {
                 r = 0.040000003f;
             }
-            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f14EC, r, 0.014800001f);
-            hero->speed = hero->f1A4;
-        } else if (hero->b14AE != 0 && hero->h14BE < 10) {
-            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f14EC, 0.0f, 0.0032000002f);
+            ((f32 (*)(f32 *, f32, f32))approach_float)(&ratchet->f14EC, r, 0.014800001f);
+            ratchet->speed = ratchet->f1A4;
+        } else if (ratchet->b14AE != 0 && ratchet->h14BE < 10) {
+            ((f32 (*)(f32 *, f32, f32))approach_float)(&ratchet->f14EC, 0.0f, 0.0032000002f);
         } else {
-            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f14EC, 0.084f, 0.0032000002f);
+            ((f32 (*)(f32 *, f32, f32))approach_float)(&ratchet->f14EC, 0.084f, 0.0032000002f);
         }
-        if (hero->gravity_mode == 0) {
-            hero->velocity.f[0] = func_0038D098(hero->f14D0) * hero->f14EC;
-            hero->velocity.f[1] = func_0038D0B0(hero->f14D0) * hero->f14EC;
+        if (ratchet->gravity_mode == 0) {
+            ratchet->velocity.f[0] = fast_cos(ratchet->f14D0) * ratchet->f14EC;
+            ratchet->velocity.f[1] = fast_sin(ratchet->f14D0) * ratchet->f14EC;
         } else {
-            func_L39_00632298(hero, &buf, &hero->v1480, hero->f14EC);
-            func_L39_00632558((S_62FD10 *)hero, (Vec4 *)&buf, (Vec4 *)&buf, 0.0f);
-            func_L39_00632298(hero, &hero->velocity, &hero->velocity, 0.0f);
-            vec_add_ab(&hero->velocity, &hero->velocity, &buf);
+            hero_set_flat_length_mp(ratchet, &buf, &ratchet->v1480, ratchet->f14EC);
+            hero_set_up_component_mp((S_62FD10 *)ratchet, (Vec4 *)&buf, (Vec4 *)&buf, 0.0f);
+            hero_set_flat_length_mp(ratchet, &ratchet->velocity, &ratchet->velocity, 0.0f);
+            vec_add_ab(&ratchet->velocity, &ratchet->velocity, &buf);
         }
-        if (hero->gravity_mode == 0 && hero->b153D == 0) {
-            f32 k = hero->f14E8 * func_0038D0B0(func_0038DBA0(hero->f14D4, hero->f14D0));
-            hero->velocity.f[0] += func_0038D098(hero->f14D4) * k;
-            hero->velocity.f[1] += func_0038D0B0(hero->f14D4) * k;
+        if (ratchet->gravity_mode == 0 && ratchet->b153D == 0) {
+            f32 k = ratchet->f14E8 * fast_sin(angle_between(ratchet->f14D4, ratchet->f14D0));
+            ratchet->velocity.f[0] += fast_cos(ratchet->f14D4) * k;
+            ratchet->velocity.f[1] += fast_sin(ratchet->f14D4) * k;
         }
-        func_L31_004F3CA0_0062EF58(hero, 0.7f, 0.0f);
-        hero->q190 = hero->q15A0;
+        func_L31_004F3CA0_0062EF58(ratchet, 0.7f, 0.0f);
+        ratchet->q190 = ratchet->q15A0;
     } else if (((({
-            u8 *q = &hero->state_handle;
+            u8 *q = &ratchet->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -657,7 +660,7 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -667,26 +670,26 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
             }
             dec;
         }) ^ 0x11) == 0)) {
-        V_0062EF58 *dir = &hero->stick_direction;
+        V_0062EF58 *dir = &ratchet->stick_direction;
 
-        hero->heading = hero->v1500.f[3];
-        dir->q = hero->v1500.q;
-        if (hero->state_timer >= 8) {
-            func_L39_00633308(hero, -1, 0.060480002f, 0.28800002f, 0.23736478f);
+        ratchet->heading = ratchet->v1500.f[3];
+        dir->q = ratchet->v1500.q;
+        if (ratchet->state_timer >= 8) {
+            hero_turn_towards_mp(ratchet, -1, 0.060480002f, 0.28800002f, 0.23736478f);
         }
-        if (hero->state_timer >= 7) {
-            if (hero->h2D8 == 0) {
-                hero->velocity.f[0] = func_0038D098(hero->heading) * 0.09800001f;
-                hero->velocity.f[1] = func_0038D0B0(hero->heading) * 0.09800001f;
+        if (ratchet->state_timer >= 7) {
+            if (ratchet->h2D8 == 0) {
+                ratchet->velocity.f[0] = fast_cos(ratchet->heading) * 0.09800001f;
+                ratchet->velocity.f[1] = fast_sin(ratchet->heading) * 0.09800001f;
             } else {
-                func_L39_00632298(hero, &hero->velocity, &hero->velocity, 0.0f);
-                func_0038CF68(&buf, dir, 0.09800001f);
-                vec_add_ab(&hero->velocity, &hero->velocity, &buf);
+                hero_set_flat_length_mp(ratchet, &ratchet->velocity, &ratchet->velocity, 0.0f);
+                vec_set_length(&buf, dir, 0.09800001f);
+                vec_add_ab(&ratchet->velocity, &ratchet->velocity, &buf);
             }
         }
-        hero->speed = hero->f1A4;
+        ratchet->speed = ratchet->f1A4;
     } else if (((({
-            u8 *q = &hero->state_handle;
+            u8 *q = &ratchet->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -705,7 +708,7 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -715,14 +718,14 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
             }
             dec;
         }) ^ 0x83) == 0)) {
-        if (hero->w1310 != 0) {
-            hero->heading = hero->f23B8;
+        if (ratchet->w1310 != 0) {
+            ratchet->heading = ratchet->f23B8;
         }
-        func_L39_00633308(hero, 0, 0.057600003f, 0.28800002f, hero->f14A4);
-        hero->speed = 0.0f;
+        hero_turn_towards_mp(ratchet, 0, 0.057600003f, 0.28800002f, ratchet->f14A4);
+        ratchet->speed = 0.0f;
     } else {
         if (((({
-                u8 *q = &hero->state_handle;
+                u8 *q = &ratchet->state_handle;
                 u32 dec;
             
                 if (*q == 0) {
@@ -741,7 +744,7 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                     m = n + 1;
                     d = buf.b;
                     for (i = 0; i < 40; i += 5) {
-                        *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                        *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                     }
                     a = buf.w[0] ^ (u32)q;
                     b = buf.w[1] ^ a;
@@ -753,20 +756,20 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
             }) ^ 0x2C) == 0)) {
             f32 yaw;
 
-            spring_yaw = hero->fB8;
-            hero->fFD8 = func_L01_00448728(&spring_yaw, hero->heading, hero->mFD4, 0.02592f, 0.28800002f, 0.14660767f, 0);
-            yaw = func_0038DB00(spring_yaw, hero->fB8);
-            func_L39_00633980(hero, 0.0f, 0.0f, yaw);
+            spring_yaw = ratchet->fB8;
+            ratchet->fFD8 = angle_spring(&spring_yaw, ratchet->heading, ratchet->mFD4, 0.02592f, 0.28800002f, 0.14660767f, 0);
+            yaw = angle_sub(spring_yaw, ratchet->fB8);
+            hero_rotate_about_center_mp(ratchet, 0.0f, 0.0f, yaw);
         } else {
             f32 stick_heading;
 
-            buf.q = hero->stick_direction.q;
-            stick_heading = hero->heading;
-            if ((hero->h3E4 != 0 ||
-                 (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->w2534) != 0 &&
-                  func_L39_006212E8(hero) != 10)) &&
+            buf.q = ratchet->stick_direction.q;
+            stick_heading = ratchet->heading;
+            if ((ratchet->h3E4 != 0 ||
+                 (ratchet->w1310 == 1 && pad_pressed_within(0x28, 2, 0, ratchet->w2534) != 0 &&
+                  hero_held_item_mp(ratchet) != 10)) &&
                 ((({
-                        u8 *q = &hero->state_handle;
+                        u8 *q = &ratchet->state_handle;
                         u32 dec;
                     
                         if (*q == 0) {
@@ -785,7 +788,7 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                             m = n + 1;
                             d = buf2.b;
                             for (i = 0; i < 40; i += 5) {
-                                *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                                *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                             }
                             a = buf2.w[0] ^ (u32)q;
                             b = buf2.w[1] ^ a;
@@ -795,15 +798,15 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                         }
                         dec;
                     }) ^ 0x10) != 0)) {
-                hero->heading = hero->f23B8;
-                hero->stick_direction.q = hero->q23C0;
+                ratchet->heading = ratchet->f23B8;
+                ratchet->stick_direction.q = ratchet->q23C0;
             }
-            func_L39_00633308(hero, 0, 0.057600003f, 0.28800002f, hero->f14A4);
-            if ((hero->h3E4 != 0 ||
-                 (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->w2534) != 0 &&
-                  func_L39_006212E8(hero) != 10)) &&
+            hero_turn_towards_mp(ratchet, 0, 0.057600003f, 0.28800002f, ratchet->f14A4);
+            if ((ratchet->h3E4 != 0 ||
+                 (ratchet->w1310 == 1 && pad_pressed_within(0x28, 2, 0, ratchet->w2534) != 0 &&
+                  hero_held_item_mp(ratchet) != 10)) &&
                 ((({
-                        u8 *q = &hero->state_handle;
+                        u8 *q = &ratchet->state_handle;
                         u32 dec;
                     
                         if (*q == 0) {
@@ -822,7 +825,7 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                             m = n + 1;
                             d = buf2.b;
                             for (i = 0; i < 40; i += 5) {
-                                *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                                *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                             }
                             a = buf2.w[0] ^ (u32)q;
                             b = buf2.w[1] ^ a;
@@ -832,18 +835,18 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                         }
                         dec;
                     }) ^ 0x10) != 0)) {
-                hero->f3E8 = stick_heading;
-                hero->q3D0 = buf.q;
-                hero->heading = stick_heading;
-                hero->stick_direction.q = buf.q;
+                ratchet->f3E8 = stick_heading;
+                ratchet->q3D0 = buf.q;
+                ratchet->heading = stick_heading;
+                ratchet->stick_direction.q = buf.q;
             }
         }
-        func_L31_004F3CA0_0062EF58(hero, 0.7f, 0.0f);
-        hero->q190 = hero->q15A0;
+        func_L31_004F3CA0_0062EF58(ratchet, 0.7f, 0.0f);
+        ratchet->q190 = ratchet->q15A0;
         r = 0.008f;
-        if (hero->target_speed < D_L39_00246010 * 0.020000001f * 0.2f) {
+        if (ratchet->target_speed < hero_run_speed_mp * 0.020000001f * 0.2f) {
             if (((({
-                    u8 *q = &hero->state_type_handle;
+                    u8 *q = &ratchet->state_type_handle;
                     u32 dec;
                 
                     if (*q == 0) {
@@ -862,7 +865,7 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                         m = n + 1;
                         d = buf.b;
                         for (i = 0; i < 40; i += 5) {
-                            *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                            *d++ = hero_value_decode_table[m + ((k + i) & 7) * 255];
                         }
                         a = buf.w[0] ^ (u32)q;
                         b = buf.w[1] ^ a;
@@ -872,22 +875,22 @@ void func_L39_0062EF58(S_0062EF58 *hero) {
                     }
                     dec;
                 }) ^ 2) == 0)) {
-                f32 rate = hero->f15C4;
+                f32 rate = ratchet->f15C4;
 
-                len = func_L39_006325D8(hero, &hero->velocity);
-                ((f32 (*)(f32 *, f32, f32))func_003C4138)(&len, 0.0f, rate);
-                func_L39_00632298(hero, &hero->velocity, &hero->velocity, len);
+                len = hero_flat_length_mp(ratchet, &ratchet->velocity);
+                ((f32 (*)(f32 *, f32, f32))approach_float)(&len, 0.0f, rate);
+                hero_set_flat_length_mp(ratchet, &ratchet->velocity, &ratchet->velocity, len);
                 return;
             }
-            if (hero->h2DA != 0) {
+            if (ratchet->h2DA != 0) {
                 r = 0.0044f;
-            } else if (hero->h1534 != 0) {
+            } else if (ratchet->h1534 != 0) {
                 r = 0.00080000004f;
             } else {
                 r = 0.0032000002f;
             }
         }
-        func_L39_0062D190(hero, r);
+        hero_steer_velocity_mp(ratchet, r);
     }
 }
 /* localdecomp:end func_L39_0062EF58 */
@@ -899,7 +902,7 @@ typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0062FCF0;
 typedef struct {
     u8 p00[0x10];
     V4_0062FCF0 pos;
-} T_0062FCF0;
+} AimTarget;
 typedef struct {
     u8 p00[0x20];
     V4_0062FCF0 v20;
@@ -913,58 +916,58 @@ typedef struct {
     u8 pFD4[0x6C];
     V4_0062FCF0 aim_vector;
     u8 p1050[0x14];
-    T_0062FCF0 *aim_target;
+    AimTarget *aim_target;
     s32 f1068;
     f32 aim_yaw;
     u8 p1070[8];
-    T_0062FCF0 *locked_target;
+    AimTarget *locked_target;
     u8 p107C[0x998];
     u8 f1A14;
     u8 p1A15[0xA53];
-    f32 stick_magnitude;
+    f32 stick_amount;
 } O_0062FCF0;
 
-extern f32 func_0038D160(f32, f32);
-extern void func_L39_00632D78(void *, s32, f32);
-extern T_0062FCF0 *func_L39_00639B70(void *, f32, f32, f32, f32, V4_0062FCF0 *, s32, s32);
-extern void func_L39_00632558(S_62FD10 *, Vec4 *, Vec4 *, f32);
+extern f32 fast_atan2(f32, f32);
+extern void hero_stick_move_mp(void *, s32, f32);
+extern AimTarget *hero_find_target_mp(void *, f32, f32, f32, f32, V4_0062FCF0 *, s32, s32);
+extern void hero_set_up_component_mp(S_62FD10 *, Vec4 *, Vec4 *, f32);
 
 /* Chooses where the multiplayer hero's attack aims, once: along his facing or the stick, or at a
-   target found by func_L39_00639B70. Stores the target, the heading to it and the aim vector
+   target found by `hero_find_target_mp`. Stores the target, the heading to it and the aim vector
    flattened in his frame. */
-void func_L39_0062FCF0(O_0062FCF0 *hero, f32 a, f32 b, f32 c) {
+void hero_auto_aim_mp(O_0062FCF0 *ratchet, f32 a, f32 b, f32 c) {
     V4_0062FCF0 aim_dir;
-    T_0062FCF0 *target;
-    T_0062FCF0 *locked;
+    AimTarget *target;
+    AimTarget *locked;
     f32 yaw;
 
-    if (hero->f1068 == 0) {
-        aim_dir = hero->v20;
-        yaw = hero->yaw;
-        if (hero->stick_magnitude > 0.5f) {
-            func_L39_00632D78(hero, 0, 1.0f);
-            hero->f1068 = 1;
-            aim_dir = hero->stick_direction;
-            hero->aim_target = 0;
-            yaw = hero->stick_heading;
+    if (ratchet->f1068 == 0) {
+        aim_dir = ratchet->v20;
+        yaw = ratchet->yaw;
+        if (ratchet->stick_amount > 0.5f) {
+            hero_stick_move_mp(ratchet, 0, 1.0f);
+            ratchet->f1068 = 1;
+            aim_dir = ratchet->stick_direction;
+            ratchet->aim_target = 0;
+            yaw = ratchet->stick_heading;
         }
-        if (hero->f1A14 != 0 || (locked = hero->locked_target) == 0) {
-            target = func_L39_00639B70(hero, a, yaw, b, c, &aim_dir, -1, 0);
+        if (ratchet->f1A14 != 0 || (locked = ratchet->locked_target) == 0) {
+            target = hero_find_target_mp(ratchet, a, yaw, b, c, &aim_dir, -1, 0);
         } else {
             target = locked;
         }
-        if (target != 0 && (hero->aim_target == 0 || hero->f1068 != 0)) {
-            hero->aim_yaw = func_0038D160(target->pos.x - hero->position.x, target->pos.y - hero->position.y);
-            vec_sub_ab(&hero->aim_vector, &target->pos, &hero->position);
-            hero->aim_target = target;
-            if (hero->f1A14 != 0) {
-                hero->locked_target = target;
+        if (target != 0 && (ratchet->aim_target == 0 || ratchet->f1068 != 0)) {
+            ratchet->aim_yaw = fast_atan2(target->pos.x - ratchet->position.x, target->pos.y - ratchet->position.y);
+            vec_sub_ab(&ratchet->aim_vector, &target->pos, &ratchet->position);
+            ratchet->aim_target = target;
+            if (ratchet->f1A14 != 0) {
+                ratchet->locked_target = target;
             }
         } else {
-            hero->aim_yaw = yaw;
-            hero->aim_vector = aim_dir;
+            ratchet->aim_yaw = yaw;
+            ratchet->aim_vector = aim_dir;
         }
-        func_L39_00632558((S_62FD10 *)hero, (Vec4 *)&hero->aim_vector, (Vec4 *)&hero->aim_vector, 0.0f);
+        hero_set_up_component_mp((S_62FD10 *)ratchet, (Vec4 *)&ratchet->aim_vector, (Vec4 *)&ratchet->aim_vector, 0.0f);
     }
 }
 /* localdecomp:end func_L39_0062FCF0 */

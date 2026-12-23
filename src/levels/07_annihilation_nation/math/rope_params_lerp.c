@@ -1,9 +1,13 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_07.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L07_003DC598 */
-extern void func_0038CC88(void *, void *, s32);
-extern f32 func_003C4088(f32, f32, f32);
-extern int func_L01_00448070(int, int, f32);
+extern void copy_memory_aligned(void *, void *, s32);
+extern f32 lerp(f32, f32, f32);
+extern int lerp_int(int, int, f32);
 
 typedef struct {
     f32 f0;
@@ -16,25 +20,25 @@ typedef struct {
     u8 b16;
     u8 b17;
     u8 pad[8];
-} S_3DC598;
+} RopeParams;
 
 /* Blends two rope parameter sets into dst by t, copying one of them outright when t is at an end
    or both are the same. */
-void func_L07_003DC598(S_3DC598 *dst, S_3DC598 *from, S_3DC598 *to, f32 t) {
+void rope_params_lerp(RopeParams *dst, RopeParams *from, RopeParams *to, f32 t) {
     if (from == to || t <= 0.0f) {
-        func_0038CC88(dst, from, 0x20);
+        copy_memory_aligned(dst, from, 0x20);
     } else if (t >= 1.0f) {
-        func_0038CC88(dst, to, 0x20);
+        copy_memory_aligned(dst, to, 0x20);
     } else {
-        dst->f0 = func_003C4088(from->f0, to->f0, t);
-        dst->f4 = func_003C4088(from->f4, to->f4, t);
-        dst->f8 = func_003C4088(from->f8, to->f8, t);
-        dst->fC = func_003C4088(from->fC, to->fC, t);
-        dst->f10 = func_003C4088(from->f10, to->f10, t);
-        dst->b14 = func_L01_00448070(from->b14, to->b14, t);
-        dst->b15 = func_L01_00448070(from->b15, to->b15, t);
-        dst->b16 = func_L01_00448070(from->b16, to->b16, t);
-        dst->b17 = func_L01_00448070(from->b17, to->b17, t);
+        dst->f0 = lerp(from->f0, to->f0, t);
+        dst->f4 = lerp(from->f4, to->f4, t);
+        dst->f8 = lerp(from->f8, to->f8, t);
+        dst->fC = lerp(from->fC, to->fC, t);
+        dst->f10 = lerp(from->f10, to->f10, t);
+        dst->b14 = lerp_int(from->b14, to->b14, t);
+        dst->b15 = lerp_int(from->b15, to->b15, t);
+        dst->b16 = lerp_int(from->b16, to->b16, t);
+        dst->b17 = lerp_int(from->b17, to->b17, t);
     }
 }
 /* localdecomp:end func_L07_003DC598 */
@@ -45,56 +49,56 @@ typedef int Q_3DC6E8 __attribute__((mode(TI)));
 typedef struct {
     u8 p0[0x10];
     Q_3DC6E8 pos;
-} M_3DC6E8;
+} RopeTargetMoby;
 
 typedef struct {
     u8 p0[0x68];
     u8 *f68;
     u8 p6C[0xB8 - 0x6C];
-    M_3DC6E8 *fB8;
-} S_3DC6E8;
+    RopeTargetMoby *fB8;
+} RopeMoby;
 
 typedef struct {
     u8 p0[0xE0];
     Q_3DC6E8 aE0;
     u8 pF0[0x25C0 - 0xF0];
-    M_3DC6E8 *a25C0;
-} H_3DC6E8;
+    RopeTargetMoby *a25C0;
+} RopeHeroTarget;
 
-extern f32 func_L01_0040E548(void *, void *);
-extern void func_L07_003DC790(S_3DC6E8 *, M_3DC6E8 *, Q_3DC6E8 *, f32);
-extern M_3DC6E8 *D_L07_0021C460[];
-extern H_3DC6E8 D_001A4BE0;
+extern f32 vec_distance_squared(void *, void *);
+extern void rope_hit_test(RopeMoby *, RopeTargetMoby *, Q_3DC6E8 *, f32);
+extern RopeTargetMoby *attack_target_mobys[];
+extern RopeHeroTarget hero;
 
 /* Tests every moby in the target list, except the rope's owner, and then the hero against the
    rope. */
-void func_L07_003DC6E8(S_3DC6E8 *rope) {
+void rope_hit_targets(RopeMoby *rope) {
     f32 reach_sq;
     s32 i;
-    M_3DC6E8 *target;
+    RopeTargetMoby *target;
     Q_3DC6E8 position;
 
-    reach_sq = func_L01_0040E548(rope->f68, rope->f68 + 0x70);
-    for (i = 0; (target = D_L07_0021C460[i]) != 0; i++) {
+    reach_sq = vec_distance_squared(rope->f68, rope->f68 + 0x70);
+    for (i = 0; (target = attack_target_mobys[i]) != 0; i++) {
         if (target != rope->fB8) {
             position = target->pos;
-            func_L07_003DC790(rope, target, &position, reach_sq);
+            rope_hit_test(rope, target, &position, reach_sq);
         }
     }
-    position = D_001A4BE0.aE0;
-    func_L07_003DC790(rope, D_001A4BE0.a25C0, &position, reach_sq);
+    position = hero.aE0;
+    rope_hit_test(rope, hero.a25C0, &position, reach_sq);
 }
 /* localdecomp:end func_L07_003DC6E8 */
 
 /* localdecomp:start func_L07_003DC790 */
 /* If a position within reach of the rope's base lies within 1 unit of the rope, queues damage on
    the target, pushing it the way that part of the rope is moving. */
-void func_L07_003DC790(S_3DC6E8 *rope, M_3DC6E8 *target, Q_3DC6E8 *position, f32 reach_sq) {
-    extern f32 func_L01_0040E570(void *, void *);
-    extern f32 func_L01_0040E548(void *, void *);
-    extern void func_L01_00446630(void *, void *, void *, void *);
-    extern void func_0038CE20(void *, void *, f32);
-    extern void func_L01_00446A70(void *, void *, s32, void *, void *, f32);
+void rope_hit_test(RopeMoby *rope, RopeTargetMoby *target, Q_3DC6E8 *position, f32 reach_sq) {
+    extern f32 dist2_xy(void *, void *);
+    extern f32 vec_distance_squared(void *, void *);
+    extern void segment_closest_point(void *, void *, void *, void *);
+    extern void vec_scale(void *, void *, f32);
+    extern void damage_queue_add(void *, void *, s32, void *, void *, f32);
     Q_3DC6E8 direction, projected, point;
     u8 *pvars=rope->f68;
     s32 point_address=(s32)&point;
@@ -105,41 +109,41 @@ void func_L07_003DC790(S_3DC6E8 *rope, M_3DC6E8 *target, Q_3DC6E8 *position, f32
     u8 *cur;
     f32 closest_sq, d, prev;
     point=*position;
-    closest_sq=func_L01_0040E570((void *)point_address,(u8 *)rope+0x10);
+    closest_sq=dist2_xy((void *)point_address,(u8 *)rope+0x10);
     if (reach_sq < closest_sq) return;
     cur=pvars+16;
     i=1;
     projected_address=(s32)&projected;
     for (;i<7;i++,cur+=16) {
-        d=func_L01_0040E570((void *)point_address,cur);
+        d=dist2_xy((void *)point_address,cur);
         if (d<closest_sq) { closest_sq=d; best=i; }
     }
     offset=best*16;
-    prev=func_L01_0040E570((void *)point_address,pvars+(offset-16));
+    prev=dist2_xy((void *)point_address,pvars+(offset-16));
     neighbor=best+1;
-    d=func_L01_0040E570((void *)point_address,pvars+(offset+16));
+    d=dist2_xy((void *)point_address,pvars+(offset+16));
     if (prev<d) neighbor=best-1;
-    func_L01_00446630((void *)projected_address,pvars+best*16,pvars+neighbor*16,(void *)point_address);
-    d=func_L01_0040E548((void *)point_address,(void *)projected_address);
+    segment_closest_point((void *)projected_address,pvars+best*16,pvars+neighbor*16,(void *)point_address);
+    d=vec_distance_squared((void *)point_address,(void *)projected_address);
     if (1.0f < d) return;
     __asm__ __volatile__("lqc2 $vf1, 0x80(%0)\n\tlqc2 $vf2, 0(%0)" : : "r"(pvars+best*16) : "vf1", "vf2");
     direction_address=(s32)&direction;
     __asm__ __volatile__("vsub.xyz $vf2, $vf2, $vf1" : : : "vf1", "vf2");
     __asm__("sqc2 $vf2, %0" : "=m"(direction) : : "vf2");
-    func_0038CE20((void *)direction_address,(void *)direction_address,1.0f);
-    func_L01_00446A70(target,rope,0x10001,(void *)projected_address,(void *)direction_address,*(f32 *)(pvars+0x11C));
+    vec_scale((void *)direction_address,(void *)direction_address,1.0f);
+    damage_queue_add(target,rope,0x10001,(void *)projected_address,(void *)direction_address,*(f32 *)(pvars+0x11C));
 }
 /* localdecomp:end func_L07_003DC790 */
 
 /* localdecomp:start func_L07_003DC940 */
 typedef int Q_003DC940 __attribute__((mode(TI)));
-extern void func_L07_003DCFF8(void *, void *, void *);
-extern f32 func_003824E0(f32, f32);
-extern void func_L07_003DCB60(void *, s32, s32, s32, s32, s32, f32, f32);
+extern void rope_segment_draw(void *, void *, void *);
+extern f32 rand_range(f32, f32);
+extern void ribbon_l07_draw(void *, s32, s32, s32, s32, s32, f32, f32);
 
 /* Draws the rope: scrolls its texture, draws the glow along each of the seven segments and then
    a ribbon through the points, wider when moby byte 0x95 is 1. */
-void func_L07_003DC940(u8 *moby)
+void rope_draw(u8 *moby)
 {
     u8 *pvars;
     s32 i;
@@ -160,14 +164,14 @@ void func_L07_003DC940(u8 *moby)
         a = point[-1];
         b = point[0];
         point++;
-        func_L07_003DCFF8(moby, &a, &b);
+        rope_segment_draw(moby, &a, &b);
     }
-    width = func_003824E0(0.03f, 0.05f);
-    width_ratio = func_003824E0(3.0f, 5.0f);
+    width = rand_range(0.03f, 0.05f);
+    width_ratio = rand_range(3.0f, 5.0f);
     if (moby[0x95] == 1) {
-        width = func_003824E0(0.05f, 0.07f);
-        width_ratio = func_003824E0(3.0f, 5.0f);
+        width = rand_range(0.05f, 0.07f);
+        width_ratio = rand_range(3.0f, 5.0f);
     }
-    func_L07_003DCB60(pvars, 7, 79, 0x7F7F7F, 0xFF2020, 0, width, width_ratio);
+    ribbon_l07_draw(pvars, 7, 79, 0x7F7F7F, 0xFF2020, 0, width, width_ratio);
 }
 /* localdecomp:end func_L07_003DC940 */

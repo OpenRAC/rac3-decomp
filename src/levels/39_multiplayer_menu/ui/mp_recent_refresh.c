@@ -1,11 +1,15 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006BA5C0 */
 __asm__(".extern D_L39_0024D760, 16");
-extern u8 *D_L39_0024D760;
-extern char D_L39_002493A8[];
+extern u8 *mp_lobby_context;
+extern char mp_recent_number_format[];
 typedef struct { s32 accountId; u8 pad[0x24]; } RecentAccountIdData;
-extern RecentAccountIdData D_001FD630[];
+extern RecentAccountIdData mp_recent_players[];
 typedef struct { u8 pad[0x60]; void **methods; } RecentWidget;
 typedef struct {
     u8 pad0[8];
@@ -20,14 +24,14 @@ typedef struct {
     s32 clanId;
     u8 pad34[0x190 - 0x34];
 } RecentStatOneData;
-s32 func_L39_006D6E50(void *, s32, s32, void *);
-u8 *func_L39_006D31B8(void *, s32, s32);
-u8 *func_L39_006D6CF8(void *, s32, s32, s32);
-u8 *func_L39_006D98C8(void *, s32);
-extern s32 func_L39_006D9328(void *, void *);
-s32 func_L39_006DF598(f32, f32);
-s32 func_00381FF0(s32);
-s32 func_00120048(void *, char *, ...);
+s32 mp_ladder_read_stats(void *, s32, s32, void *);
+u8 *mp_clan_find_by_id(void *, s32, s32);
+u8 *mp_ladder_get_position(void *, s32, s32, s32);
+u8 *mp_player_lookup_find_by_id(void *, s32);
+extern s32 mp_player_lookup_account_info(void *, void *);
+s32 mp_skill_icon_count(f32, f32);
+s32 text_get(s32);
+s32 mp_sprintf(void *, char *, ...);
 
 typedef void (*SetText_006BA5C0)(void *, void *);
 typedef void (*Show_006BA5C0)(void *, s32, s32);
@@ -44,10 +48,10 @@ typedef struct {
 
 /* mp_recent_refresh: (screen) Read career, clan, presence and skill data only when the selected
  * account changes. Hide details for an empty row. */
-void func_L39_006BA5C0(RecentScreen *screen) {
+void mp_recent_refresh(RecentScreen *screen) {
     RecentStatOneData info;
     char text[0x100];
-    u8 *lobby = D_L39_0024D760;
+    u8 *lobby = mp_lobby_context;
     void *accounts = *(void **)(lobby + 0x48);
     void *rankings = *(void **)(lobby + 0x44);
     u8 *location;
@@ -57,7 +61,7 @@ void func_L39_006BA5C0(RecentScreen *screen) {
     s32 i;
 
     if (screen->focus < 12) {
-        screen->targetAccount = D_001FD630[screen->focus - 1].accountId;
+        screen->targetAccount = mp_recent_players[screen->focus - 1].accountId;
     }
     if (screen->targetAccount < 0) {
         RecentWidget **rank = screen->items;
@@ -76,41 +80,41 @@ void func_L39_006BA5C0(RecentScreen *screen) {
         return;
     }
     screen->displayedAccount = screen->targetAccount;
-    if (func_L39_006D6E50(rankings, screen->displayedAccount, 0, &info)) {
+    if (mp_ladder_read_stats(rankings, screen->displayedAccount, 0, &info)) {
         u8 *clan = 0;
         u8 *rank;
 
         if (info.clanId >= 0) {
-            clan = func_L39_006D31B8(*(void **)(lobby + 0x38), screen->displayedAccount, info.clanId);
+            clan = mp_clan_find_by_id(*(void **)(lobby + 0x38), screen->displayedAccount, info.clanId);
         }
         if (clan) {
             ((SetText_006BA5C0)screen->items[2]->methods[0xB8 / 4])(screen->items[2], clan + 0x20);
         } else {
-            ((SetText_006BA5C0)screen->items[2]->methods[0xB8 / 4])(screen->items[2], (void *)func_00381FF0(0x1328));
+            ((SetText_006BA5C0)screen->items[2]->methods[0xB8 / 4])(screen->items[2], (void *)text_get(0x1328));
         }
-        rank = func_L39_006D6CF8(rankings, screen->displayedAccount, 1, 0);
+        rank = mp_ladder_get_position(rankings, screen->displayedAccount, 1, 0);
         if (rank) {
-            func_00120048(text, D_L39_002493A8, *(s32 *)(rank + 0x1C));
+            mp_sprintf(text, mp_recent_number_format, *(s32 *)(rank + 0x1C));
         } else {
             text[0] = 0;
         }
         ((SetText_006BA5C0)screen->items[3]->methods[0xB8 / 4])(screen->items[3], text);
-        func_00120048(text, D_L39_002493A8, info.statOne);
+        mp_sprintf(text, mp_recent_number_format, info.statOne);
         ((SetText_006BA5C0)screen->items[6]->methods[0xB8 / 4])(screen->items[6], text);
-        func_00120048(text, D_L39_002493A8, info.statTwo);
+        mp_sprintf(text, mp_recent_number_format, info.statTwo);
         ((SetText_006BA5C0)screen->items[7]->methods[0xB8 / 4])(screen->items[7], text);
-        func_00120048(text, D_L39_002493A8, info.statFour);
+        mp_sprintf(text, mp_recent_number_format, info.statFour);
         ((SetText_006BA5C0)screen->items[8]->methods[0xB8 / 4])(screen->items[8], text);
-        func_00120048(text, D_L39_002493A8, info.statFive);
+        mp_sprintf(text, mp_recent_number_format, info.statFive);
         ((SetText_006BA5C0)screen->items[9]->methods[0xB8 / 4])(screen->items[9], text);
-        func_00120048(text, D_L39_002493A8, info.statSix);
+        mp_sprintf(text, mp_recent_number_format, info.statSix);
         ((SetText_006BA5C0)screen->items[10]->methods[0xB8 / 4])(screen->items[10], text);
-        func_00120048(text, D_L39_002493A8, info.statSeven);
+        mp_sprintf(text, mp_recent_number_format, info.statSeven);
         ((SetText_006BA5C0)screen->items[5]->methods[0xB8 / 4])(screen->items[5], text);
     }
     state = 0;
-    location = func_L39_006D98C8(accounts, screen->displayedAccount);
-    account = (u8 *)func_L39_006D9328(accounts, (void *)screen->displayedAccount);
+    location = mp_player_lookup_find_by_id(accounts, screen->displayedAccount);
+    account = (u8 *)mp_player_lookup_account_info(accounts, (void *)screen->displayedAccount);
     if (location) {
         if (*(s32 *)(location + 0x40) == 0) {
             state = 3;
@@ -125,7 +129,7 @@ void func_L39_006BA5C0(RecentScreen *screen) {
         count = 1;
         for (i = 3; i >= 0; i--) {
             if (0.0f < field[0]) {
-                count = count > func_L39_006DF598(field[0], field[4]) ? count : func_L39_006DF598(field[0], field[4]);
+                count = count > mp_skill_icon_count(field[0], field[4]) ? count : mp_skill_icon_count(field[0], field[4]);
             }
             field++;
         }
@@ -134,21 +138,21 @@ void func_L39_006BA5C0(RecentScreen *screen) {
         ((Show_006BA5C0)screen->items[13]->methods[0x1C / 4])(screen->items[13], count >= 3, 0);
         ((Show_006BA5C0)screen->items[14]->methods[0x1C / 4])(screen->items[14], count >= 4, 0);
     }
-    if (**(s32 **)(D_L39_0024D760 + 0x30) == screen->displayedAccount) {
-        ((SetText_006BA5C0)screen->items[0]->methods[0xB8 / 4])(screen->items[0], (void *)func_00381FF0(0xFAE));
-        ((SetText_006BA5C0)screen->items[1]->methods[0xB8 / 4])(screen->items[1], (void *)func_00381FF0(0xFAC));
+    if (**(s32 **)(mp_lobby_context + 0x30) == screen->displayedAccount) {
+        ((SetText_006BA5C0)screen->items[0]->methods[0xB8 / 4])(screen->items[0], (void *)text_get(0xFAE));
+        ((SetText_006BA5C0)screen->items[1]->methods[0xB8 / 4])(screen->items[1], (void *)text_get(0xFAC));
     } else if (state == 0) {
-        ((SetText_006BA5C0)screen->items[0]->methods[0xB8 / 4])(screen->items[0], (void *)func_00381FF0(0xFAD));
-        ((SetText_006BA5C0)screen->items[1]->methods[0xB8 / 4])(screen->items[1], (void *)func_00381FF0(0xFAD));
+        ((SetText_006BA5C0)screen->items[0]->methods[0xB8 / 4])(screen->items[0], (void *)text_get(0xFAD));
+        ((SetText_006BA5C0)screen->items[1]->methods[0xB8 / 4])(screen->items[1], (void *)text_get(0xFAD));
     } else if (state == 1) {
-        ((SetText_006BA5C0)screen->items[0]->methods[0xB8 / 4])(screen->items[0], (void *)func_00381FF0(0xFAE));
-        ((SetText_006BA5C0)screen->items[1]->methods[0xB8 / 4])(screen->items[1], (void *)func_00381FF0(0xF76));
+        ((SetText_006BA5C0)screen->items[0]->methods[0xB8 / 4])(screen->items[0], (void *)text_get(0xFAE));
+        ((SetText_006BA5C0)screen->items[1]->methods[0xB8 / 4])(screen->items[1], (void *)text_get(0xF76));
     } else if (state == 2) {
-        ((SetText_006BA5C0)screen->items[0]->methods[0xB8 / 4])(screen->items[0], (void *)func_00381FF0(0xFAE));
-        ((SetText_006BA5C0)screen->items[1]->methods[0xB8 / 4])(screen->items[1], (void *)func_00381FF0(0xFAF));
+        ((SetText_006BA5C0)screen->items[0]->methods[0xB8 / 4])(screen->items[0], (void *)text_get(0xFAE));
+        ((SetText_006BA5C0)screen->items[1]->methods[0xB8 / 4])(screen->items[1], (void *)text_get(0xFAF));
     } else if (state == 3) {
-        ((SetText_006BA5C0)screen->items[0]->methods[0xB8 / 4])(screen->items[0], (void *)func_00381FF0(0xFAE));
-        ((SetText_006BA5C0)screen->items[1]->methods[0xB8 / 4])(screen->items[1], (void *)func_00381FF0(0xFB1));
+        ((SetText_006BA5C0)screen->items[0]->methods[0xB8 / 4])(screen->items[0], (void *)text_get(0xFAE));
+        ((SetText_006BA5C0)screen->items[1]->methods[0xB8 / 4])(screen->items[1], (void *)text_get(0xFB1));
     }
 }
 /* localdecomp:end func_L39_006BA5C0 */
@@ -196,24 +200,24 @@ typedef struct {
     u8 padC0[0x110];
 } CityPage;
 
-extern char D_L39_00249468[];
-extern char D_L39_00249470[];
-extern char D_L39_00249478[];
-extern u8 D_L39_0047E880[];
-extern char *D_L39_003D2680[];
-extern char D_L39_003CE740[128][0x70];
-extern void *func_L39_00688388(void *);
-extern void *func_L39_006CC120(void *);
-extern void func_L39_0068CD28(u8 *, s32, f32, f32, f32, f32);
-extern void func_L39_00689670(void *, void *);
+extern char mp_city_empty_text[];
+extern char mp_city_previous_text[];
+extern char mp_city_next_text[];
+extern u8 mp_city_methods[];
+extern char *mp_city_chat_lines[];
+extern char mp_chat_log_lines[128][0x70];
+extern void *mp_menu_init(void *);
+extern void *mp_game_settings_create(void *);
+extern void mp_menu_item_init(u8 *, s32, f32, f32, f32, f32);
+extern void mp_menu_build_items(void *, void *);
 
 /* The menu items are C++ objects built on the stack; their constructors are inlined here.
- * Base: type 0, then the shared init (func_L39_0068CD28). */
+ * Base: type 0, then the shared init (`mp_menu_item_init`). */
 /* base_006BAB00: (item, label, x, y, width, height) Prepare the base item description. */
 static __inline__ void base_006BAB00(CityItem *item, s32 label, f32 x, f32 y, f32 width, f32 height)
 {
     item->type = 0;
-    func_L39_0068CD28((u8 *)item, label, x, y, width, height);
+    mp_menu_item_init((u8 *)item, label, x, y, width, height);
 }
 
 /* plain label item (type 1) */
@@ -270,7 +274,7 @@ static __inline__ void page_006BAB00(CityPage *page)
 
 /* mp_city_init: (screen) Screen 31 (city lobby). Build the game, player and chat lists with the
  * city commands and prepare the row buffers. Return the initialized screen. */
-void *func_L39_006BAB00(u8 *screen)
+void *mp_city_init(u8 *screen)
 {
     CityPlain cityName;
     CityPlain previous;
@@ -288,23 +292,23 @@ void *func_L39_006BAB00(u8 *screen)
     CityPage page;
     s32 i;
 
-    func_L39_00688388(screen);
-    *(u8 **)(screen + 0x60) = D_L39_0047E880;
-    func_L39_006CC120(screen + 0x8590);
+    mp_menu_init(screen);
+    *(u8 **)(screen + 0x60) = mp_city_methods;
+    mp_game_settings_create(screen + 0x8590);
     *(u8 **)(screen + 0x2A4) = screen + 0x8768;
 
-    plain_006BAB00(&cityName, (s32)D_L39_00249468, 0.31f, 0.18f, 0.42f, 0.04f);
-    plain_006BAB00(&previous, (s32)D_L39_00249470, 0.11f, 0.18f, 0.42f, 0.04f);
-    plain_006BAB00(&next, (s32)D_L39_00249478, 0.51f, 0.18f, 0.42f, 0.04f);
-    list_006BAB00(&players, (s32)D_L39_00249468, 0.725f, 0.685f, 0.329f, 0.34f, (char *)func_00381FF0(0x1015), 7, 1);
-    list_006BAB00(&games, (s32)D_L39_00249468, 0.725f, 0.315f, 0.329f, 0.225f, (char *)func_00381FF0(0x1016), 4, 1);
-    plain_006BAB00(&gamesTitle, func_00381FF0(0x1006), 0.5595f, 0.173f, 0.34f, 0.03f);
-    plain_006BAB00(&playersTitle, func_00381FF0(0x1005), 0.5595f, 0.48f, 0.34f, 0.03f);
-    plain_006BAB00(&chat, func_00381FF0(0xF85), 0.31f, 0.71f, 0.42f, 0.04f);
-    plain_006BAB00(&findGame, func_00381FF0(0xF83), 0.31f, 0.772f, 0.42f, 0.04f);
-    plain_006BAB00(&createGame, func_00381FF0(0xF82), 0.31f, 0.83f, 0.42f, 0.04f);
-    list_006BAB00(&messages, (s32)D_L39_00249468, 0.31f, 0.44f, 0.4f, 0.44f, (char *)func_00381FF0(0xF87), 10, -1);
-    plain_006BAB00(&skillTitle, func_00381FF0(0x1607), 0.885f, 0.173f, 0.3f, 0.05f);
+    plain_006BAB00(&cityName, (s32)mp_city_empty_text, 0.31f, 0.18f, 0.42f, 0.04f);
+    plain_006BAB00(&previous, (s32)mp_city_previous_text, 0.11f, 0.18f, 0.42f, 0.04f);
+    plain_006BAB00(&next, (s32)mp_city_next_text, 0.51f, 0.18f, 0.42f, 0.04f);
+    list_006BAB00(&players, (s32)mp_city_empty_text, 0.725f, 0.685f, 0.329f, 0.34f, (char *)text_get(0x1015), 7, 1);
+    list_006BAB00(&games, (s32)mp_city_empty_text, 0.725f, 0.315f, 0.329f, 0.225f, (char *)text_get(0x1016), 4, 1);
+    plain_006BAB00(&gamesTitle, text_get(0x1006), 0.5595f, 0.173f, 0.34f, 0.03f);
+    plain_006BAB00(&playersTitle, text_get(0x1005), 0.5595f, 0.48f, 0.34f, 0.03f);
+    plain_006BAB00(&chat, text_get(0xF85), 0.31f, 0.71f, 0.42f, 0.04f);
+    plain_006BAB00(&findGame, text_get(0xF83), 0.31f, 0.772f, 0.42f, 0.04f);
+    plain_006BAB00(&createGame, text_get(0xF82), 0.31f, 0.83f, 0.42f, 0.04f);
+    list_006BAB00(&messages, (s32)mp_city_empty_text, 0.31f, 0.44f, 0.4f, 0.44f, (char *)text_get(0xF87), 10, -1);
+    plain_006BAB00(&skillTitle, text_get(0x1607), 0.885f, 0.173f, 0.3f, 0.05f);
 
     {
         CityChoice8 *cursor = slots;
@@ -333,10 +337,10 @@ void *func_L39_006BAB00(u8 *screen)
         slots[i].imageId = 0xED26;
         page.items[12 + i] = &slots[i].base;
     }
-    func_L39_00689670(screen, &page);
+    mp_menu_build_items(screen, &page);
 
     for (i = 127; i >= 0; i--) {
-        D_L39_003D2680[i] = D_L39_003CE740[i];
+        mp_city_chat_lines[i] = mp_chat_log_lines[i];
     }
     *(s32 *)(screen + 0x290) = 0;
     return screen;

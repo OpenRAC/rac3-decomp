@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004948E8 (src/levels/shared/L01_00494540.c): the last call passes 0xA, not 8 */
 /* localdecomp:start func_L01_004910F0 */
@@ -35,7 +36,7 @@ __asm__(".extern D_L01_001D8FC4_004910F0, 4");
 extern s32 D_L01_001DC1F0_004910F0;
 __asm__(".extern D_L01_001DC1F0_004910F0, 4");
 typedef struct { u8 pad[0x4954]; s32 f4954; u8 pad4958[0x6878 - 0x4958]; u8 f6878[1]; } S_160C40_004910F0;
-extern S_160C40_004910F0 D_00160C40;
+extern S_160C40_004910F0 disc_toc_us;
 extern S_004910F0 D_L01_001E1660_004910F0;
 extern s32 func_0037DF98(s32);
 extern void func_L01_00494880_004910F0(s32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -64,7 +65,7 @@ extern s32 func_003E1898(void *);
 extern s32 func_003E0E28();
 extern s32 func_003E3250(s32, s32, s32);
 
-void func_L01_004910F0(void)
+void menu_19e1_screen_start_us(void)
 {
     s32 buf;
     s32 size;
@@ -114,7 +115,7 @@ void func_L01_004910F0(void)
     D_L01_001D8FC0_004910F0 = buf;
     D_L01_001D8FC4_004910F0 = (buf + size / 2 + 0xF) & 0xFFFFFFF0;
     func_003AEF70(func_003AED40(0), D_L01_001D8FC4_004910F0, D_L01_001D8FC0_004910F0,
-                  D_00160C40.f4954, (s32)D_00160C40.f6878);
+                  disc_toc_us.f4954, (s32)disc_toc_us.f6878);
     q = &D_L01_001E1660_004910F0;
     if (q->f4 != 0) {
         base = q;

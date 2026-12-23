@@ -1,31 +1,33 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_003DA390 (src/levels/shared/L40_003DA2D0.c): 17 -> 20 */
 typedef int u128_t_003DA350 __attribute__((mode(TI)));
 typedef union {
     u128_t_003DA350 q;
     f32 f[4];
-} V_003DA350;
+} ViewTestPoint;
 
 /* localdecomp:start func_L40_003DA188 */
 #include "vu0.h"
 
-extern u8 *D_L40_002497C0;
+extern u8 *orb_direction_owner_us;
 __asm__(".extern D_L40_002497C0, 4");
 extern void func_003886E8(void *, void *, f32);
-extern s32 func_L40_003D9C70(void *, void *);
-extern s32 func_L39_005B2498(s32);
-extern void func_L40_003D9B20(void *, void *);
+extern s32 orb_trail_flares_update(void *, void *);
+extern s32 rand_below_mp_us(s32);
+extern void orb_trail_emit_sparks(void *, void *);
 extern s32 func_003883C8(void *);
-extern void func_L40_003DAE40(u8 *);
+extern void glow_destroy(u8 *);
 extern void func_003C7CE0(u8 *);
-extern f32 func_L01_00442098(f32, f32, f32, f32, f32);
-extern f32 func_L39_005B2568(f32, f32);
-extern u8 *func_L01_00469378(void *, s32, s32, s32);
-extern void func_L40_003DA0C8(void);
-extern s32 func_L40_003DA148(V_003DA350 *a0, f32 radius);
+extern f32 scalar_cubic(f32, f32, f32, f32, f32);
+extern f32 rand_range_signed_mp_us(f32, f32);
+extern u8 *particle_spawn_follow_sparkle(void *, s32, s32, s32);
+extern void orb_trail_rotate_directions(void);
+extern s32 sphere_visible_mp(ViewTestPoint *a0, f32 radius);
 
-void func_L40_003DA188(u8 *self) {
+void orb_trail_update(u8 *self) {
     vu0_v4 vB;
     vu0_v4 vA;
     vu0_v4 v20;
@@ -46,22 +48,22 @@ void func_L40_003DA188(u8 *self) {
     if (t == 0) {
         return;
     }
-    if (func_L40_003DA148((V_003DA350 *)(t + 0xA0), 48.0f) == 0) {
+    if (sphere_visible_mp((ViewTestPoint *)(t + 0xA0), 48.0f) == 0) {
         return;
     }
-    if (D_L40_002497C0 == self) {
-        func_L40_003DA0C8();
+    if (orb_direction_owner_us == self) {
+        orb_trail_rotate_directions();
     }
     if (m[0x42] != 0) {
         func_003886E8(self + 0x10, t + 0x250, -0.75f);
         vec_add_ab(self + 0x10, t + 0xA0, self + 0x10);
         *(f32 *)(self + 0xFC) = 0.5235988f;
-        if (func_L40_003D9C70(self, t) != 0 && func_L39_005B2498(5) == 0) {
-            func_L40_003D9B20(self, t);
+        if (orb_trail_flares_update(self, t) != 0 && rand_below_mp_us(5) == 0) {
+            orb_trail_emit_sparks(self, t);
         }
     }
     if (func_003883C8(m + 0x40) != 0) {
-        func_L40_003DAE40(self);
+        glow_destroy(self);
         return;
     }
     func_003886E8(&v20, t + 0x250, -0.75f);
@@ -74,7 +76,7 @@ void func_L40_003DA188(u8 *self) {
         }
         d = c + 0x20;
         if (func_003883C8(d + 0x1E) != 0) {
-            if (m[0x42] == 0 && D_L40_002497C0 != 0) {
+            if (m[0x42] == 0 && orb_direction_owner_us != 0) {
                 m[0x42] = 1;
             }
             func_003C7CE0(c);
@@ -93,13 +95,13 @@ void func_L40_003DA188(u8 *self) {
         vC.x = v20.x - *(f32 *)(d + 0x4);
         vC.y = v20.y - *(f32 *)(d + 0x8);
         vC.z = v20.z - *(f32 *)(d + 0xC);
-        *(f32 *)(c + 0x10) = func_L01_00442098(vB.x, vA.x, v20.x, vC.x, ratio);
-        *(f32 *)(c + 0x14) = func_L01_00442098(vB.y, vA.y, v20.y, vC.y, ratio);
-        *(f32 *)(c + 0x18) = func_L01_00442098(vB.z, vA.z, v20.z, vC.z, ratio);
-        v40.x = func_L39_005B2568(0.0f, 0.01f) + *(f32 *)(c + 0x10);
-        v40.y = func_L39_005B2568(0.0f, 0.01f) + *(f32 *)(c + 0x14);
-        v40.z = func_L39_005B2568(0.0f, 0.01f) + *(f32 *)(c + 0x18);
-        p = func_L01_00469378(&v40, 0x14, 0, 0);
+        *(f32 *)(c + 0x10) = scalar_cubic(vB.x, vA.x, v20.x, vC.x, ratio);
+        *(f32 *)(c + 0x14) = scalar_cubic(vB.y, vA.y, v20.y, vC.y, ratio);
+        *(f32 *)(c + 0x18) = scalar_cubic(vB.z, vA.z, v20.z, vC.z, ratio);
+        v40.x = rand_range_signed_mp_us(0.0f, 0.01f) + *(f32 *)(c + 0x10);
+        v40.y = rand_range_signed_mp_us(0.0f, 0.01f) + *(f32 *)(c + 0x14);
+        v40.z = rand_range_signed_mp_us(0.0f, 0.01f) + *(f32 *)(c + 0x18);
+        p = particle_spawn_follow_sparkle(&v40, 0x14, 0, 0);
         if (p != 0) {
             *(s32 *)(p + 4) = 0x7F7F4040;
             *(f32 *)(p + 0xC) = 10000.0f;

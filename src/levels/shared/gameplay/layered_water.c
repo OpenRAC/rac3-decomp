@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_02.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_02.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 typedef struct {
@@ -31,96 +36,96 @@ typedef struct {
     f32 fFC;
 } Obj_416A50;
 
-typedef struct { f32 x, y; } F2_00326C90;
+typedef struct { f32 x, y; } LayeredWaterVec2;
 typedef struct {
     u8 p0[0x10]; s32 w10; s32 layer_count; f32 cell_size; u8 p1C[4]; f32 base_height; f32 f24; u8 p28[4]; f32 height;
     f32 bob_amplitude; s32 w34; s32 w38; s32 w3C; f32 scroll_speed; f32 swirl_radius; f32 swirl_rate; f32 swirl_angle; u8 p50[8]; s32 w58; u8 p5C[4]; vu0_v4 last_camera_pos;
-} S_00326C90;
-typedef struct { u8 p0[0x20]; u8 b20; u8 p21[0x47]; S_00326C90 *p68; } M_00326C90;
+} LayeredWaterVars;
+typedef struct { u8 p0[0x20]; u8 b20; u8 p21[0x47]; LayeredWaterVars *p68; } LayeredWaterMoby;
 
 /* localdecomp:start func_L02_00326C90 */
 #include "vu0.h"
 
-extern u8 D_001A4C60[];
-extern s32 D_L02_001F1580[];
-extern vu0_v4 D_L02_001E1280;
-extern F2_00326C90 D_L02_001E0220[1];
-extern F2_00326C90 D_L02_001DC988[1];
+extern u8 hero_position[];
+extern s32 current_chunk[];
+extern vu0_v4 camera_position;
+extern LayeredWaterVec2 layered_water_scroll_offsets_florana[1];
+extern LayeredWaterVec2 layered_water_scroll_speeds_paired_florana[1];
 __asm__(".extern D_L02_001DC988, 8");
-extern F2_00326C90 D_L02_001DC968[1];
+extern LayeredWaterVec2 layered_water_scroll_speeds_florana[1];
 __asm__(".extern D_L02_001DC968, 8");
-extern f32 D_L02_001DC958[2];
+extern f32 layered_water_uv_scales_paired_florana[2];
 __asm__(".extern D_L02_001DC958, 8");
 extern f32 D_L02_001DC948_00326C90[2];
 __asm__(".extern D_L02_001DC948_00326C90, 8");
-extern s32 D_L02_001DE4C0;
-extern s32 func_00382380(void *, s32, s32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_L02_00327B50(void *, void *);
-extern void func_L02_00327C70(f32 *, f32, f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038D098(f32);
-extern s32 func_L02_00327CC0(void *);
-extern void func_L01_004048D0(void *, void *);
-extern void func_L01_00404808(void *, void *);
-extern void func_L02_00327038();
-extern f32 D_001D5324;
+extern s32 level_frame_count;
+extern s32 point_in_cuboid(void *, s32, s32);
+extern void vec_scale(void *, void *, f32);
+extern void layered_water_init(void *, void *);
+extern void uv_offset_scroll(f32 *, f32, f32);
+extern f32 fast_sin(f32);
+extern f32 angle_add(f32, f32);
+extern f32 fast_cos(f32);
+extern s32 layered_water_uses_list3(void *);
+extern void draw_callback3_add(void *, void *);
+extern void draw_callback2_add(void *, void *);
+extern void layered_water_draw();
+extern f32 frame_time_step;
 __asm__(".extern D_001D5324, 16");
 /* Update function of what is probably a water surface. While its level chunk is current and the
    hero is not in one of its excluded cuboids, it bobs the surface height, scrolls the texture
    layers (compensating for camera movement, with an optional swirl) and queues the draw
    callback. */
-void func_L02_00326C90(M_00326C90 *moby) {
-    S_00326C90 *pvars = moby->p68;
+void layered_water_update(LayeredWaterMoby *moby) {
+    LayeredWaterVars *pvars = moby->p68;
     vu0_v4 camera_delta;
     vu0_v4 shift;
-    F2_00326C90 *scroll_speeds;
+    LayeredWaterVec2 *scroll_speeds;
     f32 *layer_scales;
     s32 layer;
     f32 cell_size;
-    if (pvars->w58 != -1 && func_00382380(D_001A4C60, pvars->w58, 0) == 0) return;
-    if (moby->b20 == 0) func_L02_00327B50(moby, pvars);
-    if (D_L02_001F1580[0] != pvars->w34) return;
-    if (func_00382380(D_001A4C60, pvars->w38, 0) != 0) {
-        *(s16 *)(D_001A4C60 + 0x17E) = 0;
+    if (pvars->w58 != -1 && point_in_cuboid(hero_position, pvars->w58, 0) == 0) return;
+    if (moby->b20 == 0) layered_water_init(moby, pvars);
+    if (current_chunk[0] != pvars->w34) return;
+    if (point_in_cuboid(hero_position, pvars->w38, 0) != 0) {
+        *(s16 *)(hero_position + 0x17E) = 0;
         return;
     }
-    if (func_00382380(D_001A4C60, pvars->w3C, 0) != 0) {
-        *(s16 *)(D_001A4C60 + 0x17E) = 0;
+    if (point_in_cuboid(hero_position, pvars->w3C, 0) != 0) {
+        *(s16 *)(hero_position + 0x17E) = 0;
         return;
     }
     cell_size = pvars->cell_size;
-    *(s16 *)(D_001A4C60 + 0x17E) = 2;
-    vec_sub_ba(&camera_delta, &D_L02_001E1280, &pvars->last_camera_pos);
-    pvars->last_camera_pos = D_L02_001E1280;
-    if (!(pvars->f24 < D_L02_001E1280.z)) return;
+    *(s16 *)(hero_position + 0x17E) = 2;
+    vec_sub_ba(&camera_delta, &camera_position, &pvars->last_camera_pos);
+    pvars->last_camera_pos = camera_position;
+    if (!(pvars->f24 < camera_position.z)) return;
     if (pvars->w10 != 0 && pvars->layer_count >= 3) {
-        scroll_speeds = D_L02_001DC988;
-        layer_scales = D_L02_001DC958;
+        scroll_speeds = layered_water_scroll_speeds_paired_florana;
+        layer_scales = layered_water_uv_scales_paired_florana;
     } else {
-        scroll_speeds = D_L02_001DC968;
+        scroll_speeds = layered_water_scroll_speeds_florana;
         layer_scales = D_L02_001DC948_00326C90;
     }
     for (layer = 0; layer < pvars->layer_count; layer++) {
-        func_0038CE20(&shift, &camera_delta, (layer_scales[layer] * 1.5f) / (cell_size * 5.0f));
-        func_L02_00327C70(&D_L02_001E0220[layer].x, shift.x, shift.y);
+        vec_scale(&shift, &camera_delta, (layer_scales[layer] * 1.5f) / (cell_size * 5.0f));
+        uv_offset_scroll(&layered_water_scroll_offsets_florana[layer].x, shift.x, shift.y);
     }
-    pvars->height = pvars->base_height + func_0038D0B0((f32)(D_L02_001DE4C0 % 360) * 0.017444445f - 3.14f) * pvars->bob_amplitude;
+    pvars->height = pvars->base_height + fast_sin((f32)(level_frame_count % 360) * 0.017444445f - 3.14f) * pvars->bob_amplitude;
     for (layer = 0; layer < pvars->layer_count; layer++, scroll_speeds++) {
-        f32 t = D_001D5324 * pvars->scroll_speed;
-        func_L02_00327C70(&D_L02_001E0220[layer].x, scroll_speeds->x * t, scroll_speeds->y * t);
+        f32 t = frame_time_step * pvars->scroll_speed;
+        uv_offset_scroll(&layered_water_scroll_offsets_florana[layer].x, scroll_speeds->x * t, scroll_speeds->y * t);
         if (pvars->swirl_radius != 0.0f) {
             f32 x;
-            pvars->swirl_angle = func_0038DAB8(pvars->swirl_angle, pvars->swirl_rate);
+            pvars->swirl_angle = angle_add(pvars->swirl_angle, pvars->swirl_rate);
             t = pvars->swirl_angle;
             if (layer & 1) t = -t;
-            x = scroll_speeds->x * pvars->swirl_radius * func_0038D098(t);
-            func_L02_00327C70(&D_L02_001E0220[layer].x, x, scroll_speeds->y * pvars->swirl_radius * func_0038D0B0(t));
+            x = scroll_speeds->x * pvars->swirl_radius * fast_cos(t);
+            uv_offset_scroll(&layered_water_scroll_offsets_florana[layer].x, x, scroll_speeds->y * pvars->swirl_radius * fast_sin(t));
         }
     }
-    if (func_L02_00327CC0(pvars)) func_L01_004048D0(func_L02_00327038, moby);
-    else func_L01_00404808(func_L02_00327038, moby);
+    if (layered_water_uses_list3(pvars)) draw_callback3_add(layered_water_draw, moby);
+    else draw_callback2_add(layered_water_draw, moby);
 }
 /* localdecomp:end func_L02_00326C90 */
 
@@ -128,22 +133,22 @@ void func_L02_00326C90(M_00326C90 *moby) {
 typedef int u128_00326730 __attribute__((mode(TI)));
 typedef union { u128_00326730 q; f32 f[4]; s32 w[4]; } V_00326730;
 
-extern u128_00326730 D_L02_001E12A0[];
-extern void func_0038CF68(V_00326730 *, V_00326730 *, f32);
-extern void func_0038CE90(void *, V_00326730 *, V_00326730 *);
+extern u128_00326730 camera_forward[];
+extern void vec_set_length(V_00326730 *, V_00326730 *, f32);
+extern void vec3_cross(void *, V_00326730 *, V_00326730 *);
 
 /* Writes the camera's horizontal direction, at length 1, to the first argument, and its cross
    product with the up axis (probably the sideways axis) to the second. */
-void func_L02_00326FC0(V_00326730 *forward, void *side) {
+void camera_heading_axes(V_00326730 *forward, void *side) {
     V_00326730 up;
-    forward->q = D_L02_001E12A0[0];
+    forward->q = camera_forward[0];
     up.q = 0;
     forward->w[2] = 0;
     up.f[2] = 1.0f;
     up.f[3] = 1.0f;
     forward->f[3] = 1.0f;
-    func_0038CF68(forward, forward, 1.0f);
-    func_0038CE90(side, forward, &up);
+    vec_set_length(forward, forward, 1.0f);
+    vec3_cross(side, forward, &up);
 }
 /* localdecomp:end func_L02_00326FC0 */
 
@@ -169,48 +174,48 @@ typedef struct {
 } S_00327038;
 typedef struct { u8 p0[0x68]; S_00327038 *s; } M_00327038;
 typedef struct { u8 pad[0x238]; f32 f238; f32 f23C; } R_00327038;
-typedef struct { u8 pad[0x140]; vu0_v4 pos; } C_00327038;
-typedef struct { f32 x, y, z; } P_00327038;
-typedef struct { f32 u, v; } T_00327038;
+typedef struct { u8 pad[0x140]; vu0_v4 pos; } LayeredWaterCamera;
+typedef struct { f32 x, y, z; } LayeredWaterVec3;
+typedef struct { f32 u, v; } LayeredWaterUv;
 
-extern s32 D_001D545C;
+extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
-extern s32 D_001A71A4[];
+extern s32 hero_state[];
 extern u8 D_L02_001D60F8[] __attribute__((section(".sdata")));
 extern R_00327038 D_L02_001E5E40;
-extern C_00327038 D_L02_001E1140;
-extern F2_00326C90 D_L02_001DC9D8[] __attribute__((section(".sdata")));
+extern LayeredWaterCamera camera_view;
+extern LayeredWaterVec2 layered_water_strip_offsets_florana[] __attribute__((section(".sdata")));
 __asm__(".extern D_L02_001DC9D8, 8");
-extern F2_00326C90 D_L02_001DC9F8[] __attribute__((section(".sdata")));
+extern LayeredWaterVec2 layered_water_strip_offsets_high_florana[] __attribute__((section(".sdata")));
 __asm__(".extern D_L02_001DC9F8, 8");
-extern f32 D_L02_001DC9A8[] __attribute__((section(".sdata")));
+extern f32 layered_water_layer_fade_heights_florana[] __attribute__((section(".sdata")));
 __asm__(".extern D_L02_001DC9A8, 8");
-extern f32 D_L02_001DC9B8[] __attribute__((section(".sdata")));
+extern f32 layered_water_layer_alphas_florana[] __attribute__((section(".sdata")));
 __asm__(".extern D_L02_001DC9B8, 8");
-extern f32 D_L02_001DC9C8[] __attribute__((section(".sdata")));
+extern f32 layered_water_layer_grid_scales_florana[] __attribute__((section(".sdata")));
 __asm__(".extern D_L02_001DC9C8, 8");
 __asm__(".extern D_L02_001DC948_00326C90, 8");
 __asm__(".extern D_L02_001DC958, 8");
-extern P_00327038 D_L02_002750D0[];
-extern s32 D_L02_001E0240[] __attribute__((section(".sdata")));
-extern s32 D_L02_00275860[];
-extern f32 D_L02_00275190[][2];
-extern f32 D_L02_00275370[];
-extern P_00327038 D_L02_00275460[];
-extern s32 D_L02_00275760[];
-extern T_00327038 D_L02_002758E0[];
-extern void func_003A9440(s32, unsigned long);
-extern long func_00389598(s32);
-extern void func_0038C750(void);
-extern void func_0038CC88(void *, void *, s32);
-extern void func_003D3A24(s32, void *, void *, void *, s32);
-extern s32 func_0038DBD8(u32, u32, f32);
-extern void func_L02_00326FC0(V_00326730 *, void *);
+extern LayeredWaterVec3 layered_water_strip_positions_florana[];
+extern s32 layered_water_strip_colors_florana[] __attribute__((section(".sdata")));
+extern s32 layered_water_strip_uvs_florana[];
+extern f32 layered_water_grid_points_florana[][2];
+extern f32 layered_water_grid_weights_florana[];
+extern LayeredWaterVec3 layered_water_vertex_positions_florana[];
+extern s32 layered_water_vertex_colors_florana[];
+extern LayeredWaterUv layered_water_vertex_uvs_florana[];
+extern void packet_set_gs_register(s32, unsigned long);
+extern long fx_tex0(s32);
+extern void fx_strip_vu1_setup(void);
+extern void copy_memory_aligned(void *, void *, s32);
+extern void fx_strip(s32, void *, void *, void *, s32);
+extern s32 colour_lerp(u32, u32, f32);
+extern void camera_heading_axes(V_00326730 *, void *);
 
 /* Draw callback of the water surface. It draws a 12-vertex strip aligned with the camera, then
    for each texture layer a 60-vertex grid centered under the camera, fading layers out with
    height above the water. */
-void func_L02_00327038(M_00327038 *moby) {
+void layered_water_draw(M_00327038 *moby) {
     S_00327038 *pvars;
     vu0_v4 t;
     V_00326730 forward;
@@ -222,8 +227,8 @@ void func_L02_00327038(M_00327038 *moby) {
     u32 color0;
     u32 color1;
     f32 *layer_scales;
-    F2_00326C90 *corner_offsets;
-    F2_00326C90 *scroll;
+    LayeredWaterVec2 *corner_offsets;
+    LayeredWaterVec2 *scroll;
     f32 (*grid)[2];
     f32 saved_fog_near;
     f32 saved_fog_far;
@@ -239,40 +244,40 @@ void func_L02_00327038(M_00327038 *moby) {
     s32 layer;
     s32 vertex;
 
-    if (D_001D545C == 5) return;
+    if (level_current == 5) return;
     saved_fog_near = D_L02_001E5E40.f238;
     saved_fog_far = D_L02_001E5E40.f23C;
     pvars = moby->s;
-    if (D_001A71A4[0] != 0x1C && D_L02_001D60F8[0] == 0) {
+    if (hero_state[0] != 0x1C && D_L02_001D60F8[0] == 0) {
         D_L02_001E5E40.f238 = 255.0f;
         D_L02_001E5E40.f23C = 249.9f;
     }
-    func_003A9440(0x42, 0x3200000044UL);
-    func_003A9440(8, 0);
-    func_003A9440(0x14, 0xFF9000000260UL);
+    packet_set_gs_register(0x42, 0x3200000044UL);
+    packet_set_gs_register(8, 0);
+    packet_set_gs_register(0x14, 0xFF9000000260UL);
     if (pvars->b3 & 0x80) {
-        func_003A9440(0x47, 0x5310B);
+        packet_set_gs_register(0x47, 0x5310B);
     } else {
-        func_003A9440(0x47, 0x513F1);
+        packet_set_gs_register(0x47, 0x513F1);
     }
-    func_003A9440(6, func_00389598(0x16));
-    func_0038C750();
-    func_L02_00326FC0(&forward, &side);
-    corner_offsets = D_L02_001DC9D8;
-    if (D_L02_001E1140.pos.z - pvars->f20 > 200.0f) {
-        corner_offsets = D_L02_001DC9F8;
+    packet_set_gs_register(6, fx_tex0(0x16));
+    fx_strip_vu1_setup();
+    camera_heading_axes(&forward, &side);
+    corner_offsets = layered_water_strip_offsets_florana;
+    if (camera_view.pos.z - pvars->f20 > 200.0f) {
+        corner_offsets = layered_water_strip_offsets_high_florana;
     }
     for (i = 0; i < 4; i++) {
-        func_0038CE20(&corners[i], &forward, corner_offsets[i].x);
-        func_0038CE20(&t, &side, corner_offsets[i].y);
+        vec_scale(&corners[i], &forward, corner_offsets[i].x);
+        vec_scale(&t, &side, corner_offsets[i].y);
         if (i & 1) {
-            func_0038CE20(&skew, &forward, pvars->f28);
+            vec_scale(&skew, &forward, pvars->f28);
             vec_add_ab(&t, &skew, &t);
         }
         vec_add_ab(&corners[i], &corners[i], &t);
     }
     for (i = 0; i < 4; i++) {
-        vec_add_ab(&corners[i], &corners[i], &D_L02_001E1280);
+        vec_add_ab(&corners[i], &corners[i], &camera_position);
         corners[i].z = pvars->height;
     }
     vec_sub_ba(&near_edge, &corners[1], &corners[0]);
@@ -280,30 +285,30 @@ void func_L02_00327038(M_00327038 *moby) {
     for (i = 0; i < 12; i += 2) {
         f = i;
         f /= 10.0f;
-        func_0038CE20(&t, &near_edge, f);
+        vec_scale(&t, &near_edge, f);
         vec_add_ab(&t, &t, &corners[0]);
-        func_0038CC88(&D_L02_002750D0[i], &t, 12);
-        func_0038CE20(&t, &far_edge, f);
+        copy_memory_aligned(&layered_water_strip_positions_florana[i], &t, 12);
+        vec_scale(&t, &far_edge, f);
         vec_add_ab(&t, &t, &corners[2]);
-        func_0038CC88(&D_L02_002750D0[i + 1], &t, 12);
+        copy_memory_aligned(&layered_water_strip_positions_florana[i + 1], &t, 12);
     }
-    func_003D3A24(12, D_L02_002750D0, D_L02_001E0240, D_L02_00275860, 1);
+    fx_strip(12, layered_water_strip_positions_florana, layered_water_strip_colors_florana, layered_water_strip_uvs_florana, 1);
     color0 = (pvars->col0[3] << 24) | (pvars->col0[2] << 16) | (pvars->col0[1] << 8) | pvars->col0[0];
     color1 = (pvars->col1[3] << 24) | (pvars->col1[2] << 16) | (pvars->col1[1] << 8) | pvars->col1[0];
     if (pvars->w10 != 0 && pvars->layer_count >= 3) {
-        layer_scales = D_L02_001DC958;
+        layer_scales = layered_water_uv_scales_paired_florana;
     } else {
         layer_scales = D_L02_001DC948_00326C90;
     }
     if (pvars->w10 != 0) {
-        func_003A9440(6, func_00389598(pvars->tex1C + 100));
+        packet_set_gs_register(6, fx_tex0(pvars->tex1C + 100));
     } else {
-        func_003A9440(0x42, 0x8000000048UL);
+        packet_set_gs_register(0x42, 0x8000000048UL);
     }
-    func_003A9440(8, 0);
-    func_003A9440(0x14, 0xFF9000000260UL);
-    func_003A9440(0x47, 0x513F1);
-    height_dist = fabs_asm(D_L02_001E1140.pos.z - pvars->height);
+    packet_set_gs_register(8, 0);
+    packet_set_gs_register(0x14, 0xFF9000000260UL);
+    packet_set_gs_register(0x47, 0x513F1);
+    height_dist = fabs_asm(camera_view.pos.z - pvars->height);
     r = pvars->cell_size;
     size = r * 2.5f;
     if (height_dist < 10.0f) {
@@ -316,12 +321,12 @@ void func_L02_00327038(M_00327038 *moby) {
         lift = height_dist * r * 2e-5f;
         if (lift < 0.125f) lift = 0.125f;
     }
-    if (D_L02_001E1140.pos.z < pvars->height) {
+    if (camera_view.pos.z < pvars->height) {
         lift = -lift;
     }
     for (layer = 0; layer < pvars->layer_count; layer++) {
-        if (D_L02_001DC9A8[layer] < height_dist) continue;
-        layer_alpha = (1.0f - height_dist / D_L02_001DC9A8[layer]) * D_L02_001DC9B8[layer];
+        if (layered_water_layer_fade_heights_florana[layer] < height_dist) continue;
+        layer_alpha = (1.0f - height_dist / layered_water_layer_fade_heights_florana[layer]) * layered_water_layer_alphas_florana[layer];
         if (1.0f < layer_alpha) {
             layer_alpha = 1.0f;
         } else if (layer_alpha < 0.0f) {
@@ -339,71 +344,71 @@ void func_L02_00327038(M_00327038 *moby) {
             if ((pvars->layer_count & 1) && layer == pvars->layer_count - 1) continue;
             if (layer & 1) {
                 if (pvars->w50 != 0) {
-                    func_003A9440(0x42, 0x8000000051UL);
+                    packet_set_gs_register(0x42, 0x8000000051UL);
                 } else {
-                    func_003A9440(0x42, 0x8000000058UL);
+                    packet_set_gs_register(0x42, 0x8000000058UL);
                 }
             } else {
-                func_003A9440(0x42, 0x800000006AUL);
+                packet_set_gs_register(0x42, 0x800000006AUL);
             }
         } else {
-            func_003A9440(6, func_00389598(pvars->tex1C + 100 + layer));
+            packet_set_gs_register(6, fx_tex0(pvars->tex1C + 100 + layer));
         }
         uv_scale = layer_scales[layer] / size;
-        xy_scale = D_L02_001DC9C8[layer];
-        scroll = &D_L02_001E0220[layer];
-        grid = D_L02_00275190;
+        xy_scale = layered_water_layer_grid_scales_florana[layer];
+        scroll = &layered_water_scroll_offsets_florana[layer];
+        grid = layered_water_grid_points_florana;
         for (vertex = 0; vertex < 60; vertex++) {
-            s32 c = func_0038DBD8(color1, color0, D_L02_00275370[vertex] * layer_alpha);
+            s32 c = colour_lerp(color1, color0, layered_water_grid_weights_florana[vertex] * layer_alpha);
             f32 x = grid[vertex][0];
             f32 y = grid[vertex][1];
-            D_L02_00275760[vertex] = c;
-            D_L02_002758E0[vertex].u = x * uv_scale + scroll->x;
-            D_L02_002758E0[vertex].v = y * uv_scale + scroll->y;
-            D_L02_00275460[vertex].x = x * xy_scale + D_L02_001E1140.pos.x;
-            D_L02_00275460[vertex].y = y * xy_scale + D_L02_001E1140.pos.y;
-            D_L02_00275460[vertex].z = pvars->height + lift;
+            layered_water_vertex_colors_florana[vertex] = c;
+            layered_water_vertex_uvs_florana[vertex].u = x * uv_scale + scroll->x;
+            layered_water_vertex_uvs_florana[vertex].v = y * uv_scale + scroll->y;
+            layered_water_vertex_positions_florana[vertex].x = x * xy_scale + camera_view.pos.x;
+            layered_water_vertex_positions_florana[vertex].y = y * xy_scale + camera_view.pos.y;
+            layered_water_vertex_positions_florana[vertex].z = pvars->height + lift;
         }
-        func_003D3A24(60, D_L02_00275460, D_L02_00275760, D_L02_002758E0, 1);
+        fx_strip(60, layered_water_vertex_positions_florana, layered_water_vertex_colors_florana, layered_water_vertex_uvs_florana, 1);
     }
     D_L02_001E5E40.f238 = saved_fog_near;
     D_L02_001E5E40.f23C = saved_fog_far;
-    func_003A9440(0x47, 0x5360B);
+    packet_set_gs_register(0x47, 0x5360B);
 }
 /* localdecomp:end func_L02_00327038 */
 
 /* localdecomp:start func_L02_003278C0 */
 #include "vu0.h"
-extern f32 D_L02_00275190[][2];
-extern f32 D_L02_00275370[];
+extern f32 layered_water_grid_points_florana[][2];
+extern f32 layered_water_grid_weights_florana[];
 
 /* Appends one vertex (x, y) to the water grid and stores its blend weight, which eases from 1 at
    the center to 0 at distance d, then advances the vertex count. */
-void func_L02_003278C0(f32 max_dist, void *count, f32 x, f32 y) {
+void layered_water_add_vertex(f32 max_dist, void *count, f32 x, f32 y) {
     s32 *vertex_count = (s32 *)count;
     f32 weight = sqrt_asm(x * x + y * y);
 
-    D_L02_00275190[*vertex_count][0] = x;
+    layered_water_grid_points_florana[*vertex_count][0] = x;
     weight = weight / max_dist;
-    D_L02_00275190[*vertex_count][1] = y;
+    layered_water_grid_points_florana[*vertex_count][1] = y;
     if (1.0f < weight) {
         weight = 1.0f;
     }
     weight = 1.0f - weight;
-    D_L02_00275370[*vertex_count] = weight + weight - weight * weight;
+    layered_water_grid_weights_florana[*vertex_count] = weight + weight - weight * weight;
     (*vertex_count)++;
 }
 /* localdecomp:end func_L02_003278C0 */
 
 /* localdecomp:start func_L02_00327960 */
-extern s32 D_L02_00275860[];
-extern s32 D_L02_001E0240[] __attribute__((section(".sdata")));
-extern s32 func_0038DBD8(u32, u32, f32);
-extern void func_L02_003278C0(f32, void *, f32, f32);
+extern s32 layered_water_strip_uvs_florana[];
+extern s32 layered_water_strip_colors_florana[] __attribute__((section(".sdata")));
+extern s32 colour_lerp(u32, u32, f32);
+extern void layered_water_add_vertex(f32, void *, f32, f32);
 
 /* Builds the fixed geometry of the water surface: the edge strip's colors, blending the two
    surface colors, and a 5 by 5 cell grid of zigzag rows. */
-void func_L02_00327960(s32 unused, u8 *pvars) {
+void layered_water_build_mesh(s32 unused, u8 *pvars) {
     s32 i;
     s32 *colors;
     s32 *uvs;
@@ -419,15 +424,15 @@ void func_L02_00327960(s32 unused, u8 *pvars) {
     s32 k;
     s32 r;
 
-    uvs = D_L02_00275860;
+    uvs = layered_water_strip_uvs_florana;
     i = 0;
     color0 = (pvars[3] << 24) | (pvars[2] << 16) | (pvars[1] << 8) | pvars[0];
     color1 = (pvars[7] << 24) | (pvars[6] << 16) | (pvars[5] << 8) | pvars[4];
-    colors = D_L02_001E0240;
+    colors = layered_water_strip_colors_florana;
     for (; i < 12; i += 2) {
         uvs[0] = 0;
         uvs[1] = 0;
-        r = func_0038DBD8(color0, color1, i / 10.0f);
+        r = colour_lerp(color0, color1, i / 10.0f);
         colors[0] = r;
         colors[1] = r;
         colors += 2;
@@ -442,16 +447,16 @@ void func_L02_00327960(s32 unused, u8 *pvars) {
             next_y = row_y + cell_size;
             x = half_width;
             for (j = 5; j >= 0; j--) {
-                func_L02_003278C0(half_width, &vertex_count, x, row_y);
-                func_L02_003278C0(half_width, &vertex_count, x, next_y);
+                layered_water_add_vertex(half_width, &vertex_count, x, row_y);
+                layered_water_add_vertex(half_width, &vertex_count, x, next_y);
                 x -= cell_size;
             }
         } else {
             x = -half_width;
             next_y = row_y + cell_size;
             for (j = 5; j >= 0; j--) {
-                func_L02_003278C0(half_width, &vertex_count, x, row_y);
-                func_L02_003278C0(half_width, &vertex_count, x, next_y);
+                layered_water_add_vertex(half_width, &vertex_count, x, row_y);
+                layered_water_add_vertex(half_width, &vertex_count, x, next_y);
                 x += cell_size;
             }
         }
@@ -466,38 +471,38 @@ void func_L02_00327960(s32 unused, u8 *pvars) {
  */
 #include "vu0.h"
 
-extern vu0_v4 D_L02_001E1280;
-extern F2_00326C90 D_L02_001E0220[1];
-extern void func_L01_004450F0(void *, int, int);
-extern float func_003824E0(float, float);
-extern void func_L02_00327960(s32 unused, u8 *p);
+extern vu0_v4 camera_position;
+extern LayeredWaterVec2 layered_water_scroll_offsets_florana[1];
+extern void moby_set_state(void *, int, int);
+extern float rand_range(float, float);
+extern void layered_water_build_mesh(s32 unused, u8 *p);
 
 /* Initializes the water surface: makes it opaque, doubles the layer count (at most 4), caps the
    cell size at 32, gives each layer a random scroll offset and builds the grid. */
-void func_L02_00327B50(void *moby_ptr, void *pvars_ptr) {
+void layered_water_init(void *moby_ptr, void *pvars_ptr) {
     u8 *moby = moby_ptr;
-    S_00326C90 *pvars = pvars_ptr;
+    LayeredWaterVars *pvars = pvars_ptr;
     s32 i;
 
-    func_L01_004450F0(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
     moby[0x30] = 0xFF;
     pvars->layer_count = pvars->layer_count * 2;
     if (pvars->layer_count > 4) pvars->layer_count = 4;
     else if (pvars->layer_count < 0) pvars->layer_count = 0;
     if (pvars->cell_size > 32.0f) pvars->cell_size = 32.0f;
     for (i = 0; i < pvars->layer_count; i++) {
-        D_L02_001E0220[i].x = func_003824E0(0.0f, 1.0f);
-        D_L02_001E0220[i].y = func_003824E0(0.0f, 1.0f);
+        layered_water_scroll_offsets_florana[i].x = rand_range(0.0f, 1.0f);
+        layered_water_scroll_offsets_florana[i].y = rand_range(0.0f, 1.0f);
     }
     pvars->swirl_angle = 0.0f;
-    func_L02_00327960((s32)moby, (u8 *)pvars);
-    pvars->last_camera_pos = D_L02_001E1280;
+    layered_water_build_mesh((s32)moby, (u8 *)pvars);
+    pvars->last_camera_pos = camera_position;
 }
 /* localdecomp:end func_L02_00327B50 */
 
 /* localdecomp:start func_L02_00327C70 */
 /* Adds (x, y) to a pair of texture offsets and keeps only the fractional part of each. */
-void func_L02_00327C70(f32 *offset, f32 x, f32 y) {
+void uv_offset_scroll(f32 *offset, f32 x, f32 y) {
     f32 new_u = offset[0] + x;
     f32 new_v = offset[1] + y;
 
@@ -509,7 +514,7 @@ void func_L02_00327C70(f32 *offset, f32 x, f32 y) {
 /* localdecomp:start func_L02_00327CC0 */
 /* Returns bit 7 of byte 3 of the pvars (the alpha of the first color). The water update uses it
    to choose which draw callback list to use. */
-s32 func_L02_00327CC0(void *pvars) {
+s32 layered_water_uses_list3(void *pvars) {
     return (*(u8 *)((u8 *)pvars + 3)) & 0x80;
 }
 /* localdecomp:end func_L02_00327CC0 */

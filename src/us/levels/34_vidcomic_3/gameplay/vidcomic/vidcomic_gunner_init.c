@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/us/levels/level_34.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L34_003508A8 (src/levels/34_vidcomic_3/L34_0034F718.c) */
 /* localdecomp:start func_L34_0034FB88 */
-extern void func_L01_00441FB8(void *, s32, s32);
-typedef struct { u8 pad[0x84]; f32 f84; } G_0034FB88;
-extern G_0034FB88 D_001A4BE0_0034FB88;
-extern s32 *D_L34_0021D8C0[];
+extern void moby_set_state(void *, s32, s32);
+typedef struct { u8 pad[0x84]; f32 f84; } VidcomicGunnerSplinePoint;
+extern VidcomicGunnerSplinePoint D_001A4BE0_0034FB88;
+extern s32 *vidcomic_splines_l34_us[];
 
 /* Initializes a moby's vars with constants, sets its y to a global height, copies that height into
  * each point of its path table, then enters state 1 (with flags set) or state 2 depending on a vars
  * flag. */
-void func_L34_0034FB88(u8 *obj)
+void vidcomic_gunner_init_us(u8 *obj)
 {
     u8 *p = *(u8 **)(obj + 0x68);
     s32 *tbl;
@@ -28,7 +30,7 @@ void func_L34_0034FB88(u8 *obj)
     *(u16 *)(obj + 0x34) |= 0x100;
     *(f32 *)(obj + 0x14) = D_001A4BE0_0034FB88.f84;
     if (*(s32 *)(p + 0x260) != -1) {
-        tbl = D_L34_0021D8C0[*(s32 *)(p + 0x260)];
+        tbl = vidcomic_splines_l34_us[*(s32 *)(p + 0x260)];
         for (i = 0; i < tbl[0]; i++) {
             *(f32 *)((u8 *)tbl + 0x14 + i * 16) = D_001A4BE0_0034FB88.f84;
         }
@@ -36,9 +38,9 @@ void func_L34_0034FB88(u8 *obj)
     if (*(s32 *)(p + 0x26C) != 0) {
         *(s32 *)(obj + 0x98) = 0;
         *(u16 *)(obj + 0x34) |= 0x41;
-        func_L01_00441FB8(obj, 1, -1);
+        moby_set_state(obj, 1, -1);
     } else {
-        func_L01_00441FB8(obj, 2, -1);
+        moby_set_state(obj, 2, -1);
     }
 }
 /* localdecomp:end func_L34_0034FB88 */

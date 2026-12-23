@@ -1,37 +1,39 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/moby/moby_wobble_update.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern unsigned long func_003C7348(u8 *, unsigned long, unsigned long, unsigned long, unsigned long);
-extern void func_003C6D48();
-extern s32 func_003A56A0();
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
+extern unsigned long moby_pack_render_fields(u8 *, unsigned long, unsigned long, unsigned long, unsigned long);
+extern void moby_sway_update();
+extern s32 moby_play_sound();
 /* --- end of declarations from other files --- */
 
 typedef int Q_3C1440 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3C1440;
-typedef struct { u8 p0[0x10]; V_3C1440 pos; u8 p20[0xA0]; u8 fC0[0x30]; V_3C1440 fF0; } O_3C1440;
+typedef struct { u8 p0[0x10]; V_3C1440 pos; u8 p20[0xA0]; u8 fC0[0x30]; V_3C1440 fF0; } SwayingMoby;
 typedef struct {
     V_3C1440 f0; V_3C1440 f10; u8 f20[0x10]; f32 f30[3]; f32 f3C[3]; f32 f48[3]; f32 f54[3];
     f32 f60; f32 f64; f32 f68; f32 f6C; f32 f70; f32 f74; f32 f78[3]; f32 f84[3]; f32 f90[3]; f32 f9C[3]; s32 fA8; s32 fAC;
-} C_3C1440;
-typedef struct { u8 p0[0x80]; V_3C1440 f80; u8 p90[0x2CC]; O_3C1440 *f35C; s32 f360; } W_3C1440;
-extern W_3C1440 D_1A4BE0;
+} MobySway;
+typedef struct { u8 p0[0x80]; V_3C1440 f80; u8 p90[0x2CC]; SwayingMoby *f35C; s32 f360; } SwayHeroView;
+extern SwayHeroView hero;
 extern s32 func_0011A264(void *, s32, s32);
-extern void func_003C5418();
-extern s32 func_0038CEB0(void *);
-extern f32 func_0038DE98_003C6D48(f32, f32);
-extern f32 func_0038D490(f32);
-extern void func_0038D6E8();
-extern void func_0038D9D0();
-extern void func_0038D3E0(void *, void *, void *);
-extern void func_003C56B0(void *, void *, void *, f32);
-extern s32 func_003C5110();
-extern void func_003C5160();
+extern void vec_to_moby_space();
+extern s32 timer_tick(void *);
+extern f32 angle_add(f32, f32);
+extern f32 fast_sin(f32);
+extern void mat3_from_euler_vu0();
+extern void matrix_multiply();
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void moby_offset_down_gravity(void *, void *, void *, f32);
+extern s32 moby_moving_collision();
+extern void moby_record_motion();
 #define VSUB_3C1440(d, a, b) { Q_3C1440 p, q; __asm__("lqc2 %0, %1" : "=j"(p) : "m"(a)); __asm__("lqc2 %0, %1" : "=j"(q) : "m"(b)); __asm__("vsub.xyz %0, %1, %2" : "=j"(p) : "j"(p), "j"(q)); __asm__("sqc2 %1, %0" : "=m"(d) : "j"(p)); }
 /* localdecomp:start func_003C6D48 */
 /* v = a - b (xyz) through VU0: an inlined vector helper; both branches' asm carry its lines, so cross-jumping merges their vsub/sqc2 tails */
@@ -45,7 +47,7 @@ static __inline__ void vsub_3C6D48(V_3C1440 *d, V_3C1440 *a, V_3C1440 *b) {
 /* Updates a bobbing moby for one tick: a load (load_pos, or the hero standing on it) tilts and
    pushes its spring, idle bobbing is added, and the moby is turned and moved about its pivot.
    Its motion is recorded for anything riding it. */
-void func_003C6D48(O_3C1440 *moby, C_3C1440 *wobble, V_3C1440 *load_pos) {
+void moby_sway_update(SwayingMoby *moby, MobySway *wobble, V_3C1440 *load_pos) {
     V_3C1440 old_pos, old_rot;
     f32 torque[4] __attribute__((aligned(16)));
     V_3C1440 offset, tilt, f, tilt_matrix[3], i, k, delta_pos;
@@ -56,10 +58,10 @@ void func_003C6D48(O_3C1440 *moby, C_3C1440 *wobble, V_3C1440 *load_pos) {
     old_pos = moby->pos;
     old_rot = moby->fF0;
     func_0011A264(torque, 0, 0x10);
-    if (load_pos != 0 || (D_1A4BE0.f35C == moby && D_1A4BE0.f360 >= 2)) {
+    if (load_pos != 0 || (hero.f35C == moby && hero.f360 >= 2)) {
         if (load_pos != 0) vsub_3C6D48(&offset, load_pos, &moby->pos);
-        else vsub_3C6D48(&offset, &D_1A4BE0.f80, &moby->pos);
-        func_003C5418(moby, &offset, &offset, 0);
+        else vsub_3C6D48(&offset, &hero.f80, &moby->pos);
+        vec_to_moby_space(moby, &offset, &offset, 0);
         vsub_3C6D48(&offset, &offset, &wobble->f10);
         torque[0] = -offset.y * wobble->f6C;
         torque[1] = offset.x * wobble->f70;
@@ -70,15 +72,15 @@ void func_003C6D48(O_3C1440 *moby, C_3C1440 *wobble, V_3C1440 *load_pos) {
             wobble->fAC = 8;
         }
     } else {
-        func_0038CEB0(&wobble->fAC);
+        timer_tick(&wobble->fAC);
     }
     bob = &offset.x;
     for (n = 0; n < 3; n++) {
         wobble->f3C[n] += wobble->f48[n] * (torque[n] - wobble->f30[n]);
         wobble->f3C[n] -= wobble->f54[n] * wobble->f3C[n];
         wobble->f30[n] += wobble->f3C[n];
-        wobble->f84[n] = func_0038DE98_003C6D48(wobble->f84[n], wobble->f90[n]);
-        bob[n] = wobble->f9C[n] * func_0038D490(wobble->f84[n]);
+        wobble->f84[n] = angle_add(wobble->f84[n], wobble->f90[n]);
+        bob[n] = wobble->f9C[n] * fast_sin(wobble->f84[n]);
     }
     *(Q_3C1440 *)&f = 0;
     f.x = wobble->f30[0] + offset.x;
@@ -88,12 +90,12 @@ void func_003C6D48(O_3C1440 *moby, C_3C1440 *wobble, V_3C1440 *load_pos) {
     else if (tilt.x < -wobble->f60) tilt.x = -wobble->f60;
     if (tilt.y > wobble->f64) tilt.y = wobble->f64;
     else if (tilt.y < -wobble->f64) tilt.y = -wobble->f64;
-    func_0038D6E8(tilt_matrix, &tilt);
-    func_0038D6E8(moby->fC0, wobble->f20);
-    func_0038D9D0(moby->fC0, moby->fC0, tilt_matrix);
+    mat3_from_euler_vu0(tilt_matrix, &tilt);
+    mat3_from_euler_vu0(moby->fC0, wobble->f20);
+    matrix_multiply(moby->fC0, moby->fC0, tilt_matrix);
     f = wobble->f10;
     f.z = f.z + offset.z;
-    func_0038D3E0(&i, &f, moby->fC0);
+    vec_rotate_by_matrix(&i, &f, moby->fC0);
     {
         Q_3C1440 t1, t2, t3, t4, w, t5, t6, t7, t8;
         __asm__("lqc2 %0, %1" : "=j"(t1) : "m"(i));
@@ -113,16 +115,16 @@ void func_003C6D48(O_3C1440 *moby, C_3C1440 *wobble, V_3C1440 *load_pos) {
         f32 v = -wobble->f30[2];
         if (wobble->f68 < v) v = wobble->f68;
         else if (v < -wobble->f68) v = -wobble->f68;
-        func_003C56B0(moby, &moby->pos, &moby->pos, v);
+        moby_offset_down_gravity(moby, &moby->pos, &moby->pos, v);
     }
-    motion_record = func_003C5110(moby);
+    motion_record = moby_moving_collision(moby);
     if (motion_record != 0) {
         Q_3C1440 x, y;
         __asm__("lqc2 %0, %1" : "=j"(y) : "m"(old_pos));
         __asm__("lqc2 %0, %1" : "=j"(x) : "m"(moby->pos));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
         __asm__("sqc2 %1, %0" : "=m"(delta_pos) : "j"(x));
-        func_003C5160(motion_record, &delta_pos, &old_rot, &moby->fF0);
+        moby_record_motion(motion_record, &delta_pos, &old_rot, &moby->fF0);
     }
 }
 /* localdecomp:end func_003C6D48 */
@@ -130,23 +132,23 @@ void func_003C6D48(O_3C1440 *moby, C_3C1440 *wobble, V_3C1440 *load_pos) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_003C7200);
 
 /* localdecomp:start func_003C7258 */
-typedef struct { u16 id; u16 t; } E_C1950;
-typedef struct { u8 p0[0x10]; u8 k; u8 p11; u8 n; u8 p13[9]; E_C1950 e[1]; } Y_C1950;
-typedef struct { u8 p0[0xC]; u8 cnt; u8 pD[0x3B]; Y_C1950 *y[1]; } X_C1950;
-typedef struct { u8 p0[0x24]; X_C1950 *x; } O_C1950;
+typedef struct { u16 id; u16 t; } AnimSoundTrigger;
+typedef struct { u8 p0[0x10]; u8 k; u8 p11; u8 n; u8 p13[9]; AnimSoundTrigger e[1]; } AnimSoundSequence;
+typedef struct { u8 p0[0xC]; u8 cnt; u8 pD[0x3B]; AnimSoundSequence *y[1]; } AnimSoundClass;
+typedef struct { u8 p0[0x24]; AnimSoundClass *x; } AnimSoundMoby;
 /* Plays the sounds attached to sequence idx of the moby's class whose time is no later than
    keyframe t. */
-void func_003C7258(O_C1950 *moby, s32 seq, u16 key) {
-    X_C1950 *class_data = moby->x;
-    Y_C1950 *sequence;
-    E_C1950 *sounds;
+void moby_play_triggers_until(AnimSoundMoby *moby, s32 seq, u16 key) {
+    AnimSoundClass *class_data = moby->x;
+    AnimSoundSequence *sequence;
+    AnimSoundTrigger *sounds;
     s32 i;
     if (class_data != 0 && seq < class_data->cnt) {
         sequence = class_data->y[seq];
         if (sequence->n != 0) {
-            sounds = (E_C1950 *)((u8 *)sequence + (sequence->k * 4 + 0x1C));
+            sounds = (AnimSoundTrigger *)((u8 *)sequence + (sequence->k * 4 + 0x1C));
             for (i = 0; i < sequence->n && (key << 4) >= sounds[i].t; i++) {
-                func_003A56A0(sounds[i].id, 0, moby);
+                moby_play_sound(sounds[i].id, 0, moby);
             }
         }
     }
@@ -158,7 +160,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003C7330);
 /* localdecomp:start func_003C7348 */
 /* Packs a into the upper word and b, c, d into the low three bytes of the 64-bit value at +0x38,
    stores it and returns it. */
-unsigned long func_003C7348(u8 *moby, unsigned long upper, unsigned long byte0, unsigned long byte1, unsigned long byte2) {
+unsigned long moby_pack_render_fields(u8 *moby, unsigned long upper, unsigned long byte0, unsigned long byte1, unsigned long byte2) {
     register unsigned long shifted __asm__("$5") = upper << 32;
     __asm__ volatile("" : "+r"(shifted));
     byte1 <<= 8;

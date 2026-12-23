@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003F0140 (src/levels/shared/L01_003EB9C8.c) */
 #include "vu0.h"
@@ -19,7 +20,7 @@ typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003EE200;
 extern u8 D_001A30B0_003EE200[];
 extern void func_0039FB08(s32);
 
-void func_L01_003EE200(u8 *self) {
+void ambient_box_loop_update(u8 *self) {
     s32 *sub = *(s32 **)(self + 8);
     V4_003EE200 d;
     V4_003EE200 l;

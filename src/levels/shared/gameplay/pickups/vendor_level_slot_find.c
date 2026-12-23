@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     s32 id;
@@ -6,25 +8,25 @@ typedef struct {
     u8 b16;
     u8 b17;
     u8 pad18[2];
-} Slot_004B6C98;
+} VendorPriceSlot;
 typedef struct {
     u8 pad0[128];
     s32 cur;
     u8 pad84[188];
-    Slot_004B6C98 slots[79];
+    VendorPriceSlot slots[79];
     u8 pad76C[16];
     s32 unk77C;
-} S_00244740;
+} VendorScreenState;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} S_002C5640;
+} VendorPricedRow;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} Info_004B6C98;
+} VendorPriceRow;
 typedef struct {
     u8 active;
     u8 pad[0xEF];
@@ -34,16 +36,16 @@ typedef struct {
     s32 val;
     s32 idx;
     s32 pad;
-} Item_004B7420;
+} VendorListEntry;
 typedef struct {
     u8 pad0[320];
-    Item_004B7420 items[96];
+    VendorListEntry items[96];
     s32 count;
-} List_004B7420;
+} VendorEntryList;
 typedef struct {
     s32 v[5];
-} Tbl_004B7420;
-typedef struct { u8 p0[72]; s32 f72; } A_4BBAF0;
+} VendorArmorPrices;
+typedef struct { u8 p0[72]; s32 f72; } VendorSaveFlags;
 typedef struct {
     s32 type;
     u8 b4;
@@ -51,45 +53,45 @@ typedef struct {
     u8 b16;
     u8 p17[2];
     u8 b19;
-} E_4BBAF0;
+} VendorFlagRow;
 typedef struct {
     u8 p0[320];
-    E_4BBAF0 e[76];
+    VendorFlagRow e[76];
     u8 p1[1856 - 320 - 76 * 20];
     s32 count;
     u8 p2[44];
     s32 f1904;
     u8 p3[4];
     s32 f1912;
-} B_4BBAF0;
+} VendorFlagScreen;
 typedef struct {
     char pad[1916];
     s32 v;
-} Unk244740;
+} VendorDiscountScreen;
 typedef struct {
     s32 id;
     s32 f4;
     s32 kind;
     s32 color;
     u8 pad[32];
-} Ent4BD808;
+} GuiTableElement;
 
 /* localdecomp:start func_L01_004C0ED0 */
 typedef struct {
     s32 key;
     s32 val;
-} Map_004C0ED0;
+} VendorLevelSlot;
 
-extern Map_004C0ED0 D_L01_001DAE00[] __attribute__((section(".sdata")));
+extern VendorLevelSlot vendor_level_slot_table[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DAE00, 8");
 
 /* Looks a0 up in a key/value table ended by a negative key; -1 when absent. */
-s32 func_L01_004C0ED0(s32 a0) {
+s32 vendor_level_slot_find(s32 a0) {
     s32 i;
 
-    for (i = 0; (D_L01_001DAE00[i].key >= 0) & (i < 60); i++) {
-        if (a0 == D_L01_001DAE00[i].key) {
-            return D_L01_001DAE00[i].val;
+    for (i = 0; (vendor_level_slot_table[i].key >= 0) & (i < 60); i++) {
+        if (a0 == vendor_level_slot_table[i].key) {
+            return vendor_level_slot_table[i].val;
         }
     }
     return -1;

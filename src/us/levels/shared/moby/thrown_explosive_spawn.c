@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L08_003AA088 (src/levels/shared/L08_003AA088.c) */
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L08_003A81D8 */
-typedef struct S_003AA088 {
+typedef struct ThrownExplosiveSpawnMoby {
     u8 pad0[0x10];
     u128_t pos;
     u8 b20;
@@ -24,9 +25,9 @@ typedef struct S_003AA088 {
     u8 padBC[0xF0 - 0xBC];
     f32 rot[3];
     s32 fFC;
-} S_003AA088;
+} ThrownExplosiveSpawnMoby;
 
-typedef struct T_003AA088 {
+typedef struct ThrownExplosiveVars {
     u128_t pos;
     s32 i10;
     s32 i14;
@@ -35,19 +36,19 @@ typedef struct T_003AA088 {
     f32 f20;
     s32 pad24;
     f32 f28;
-} T_003AA088;
+} ThrownExplosiveVars;
 
-extern S_003AA088 *func_003BCFB0(s32, s32);
+extern ThrownExplosiveSpawnMoby *func_003BCFB0(s32, s32);
 extern f32 func_0037E250(f32, f32);
-extern void func_003C26C8(S_003AA088 *);
+extern void func_003C26C8(ThrownExplosiveSpawnMoby *);
 extern s32 D_L08_001DE2F0_003A81D8;
 __asm__(".extern D_L08_001DE2F0_003A81D8, 4");
 extern s32 D_L08_001DE2E8_003A81D8;
 __asm__(".extern D_L08_001DE2E8_003A81D8, 4");
 
-S_003AA088 *func_L08_003A81D8(u8 *a0, u8 *a1, u8 *a2, f32 f12, f32 f13) {
-    S_003AA088 *m = func_003BCFB0(0x1A98, 0x80);
-    T_003AA088 *d;
+ThrownExplosiveSpawnMoby *thrown_explosive_spawn_us(u8 *a0, u8 *a1, u8 *a2, f32 f12, f32 f13) {
+    ThrownExplosiveSpawnMoby *m = func_003BCFB0(0x1A98, 0x80);
+    ThrownExplosiveVars *d;
     s32 t;
 
     if (m != 0) {
@@ -57,7 +58,7 @@ S_003AA088 *func_L08_003A81D8(u8 *a0, u8 *a1, u8 *a2, f32 f12, f32 f13) {
         m->h34 |= 0x2000;
         m->b31 = 1;
         m->b20 = 0;
-        d = (T_003AA088 *)m->p68;
+        d = (ThrownExplosiveVars *)m->p68;
         m->f2C = *(f32 *)(m->p24 + 0x24) * 0.35f;
         if (a2 != 0) {
             m->pB8 = a2;

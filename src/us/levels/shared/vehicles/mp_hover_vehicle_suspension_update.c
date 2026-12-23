@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0052DF20 (src/levels/shared/L39_0052DF20.c): 38 -> 46; 9 -> 11; 0.04 -> 0.0333333; 37 -> 45 */
 /* localdecomp:start func_L39_0052D998 */
@@ -39,20 +41,20 @@ extern void func_003886E8(void *, void *, f32);
 extern void func_003888C8(void *, void *, void *);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern s32 func_003D00C0(void);
-extern void func_L39_00624540(u8 *);
-extern void func_L39_00664930(void *, u32, s32, s32);
+extern void hero_clear_attacker_mp(u8 *);
+extern void vehicle_guber_event_new(void *, u32, s32, s32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388770(void *);
 extern void func_003888F0(void *, void *, void *);
 extern f32 func_003BEBF8(f32 *, f32, f32);
 
 __asm__(".extern D_L39_002440A0, 16");
-extern vu0_v4 D_L39_002440A0 __attribute__((section(".sdata")));
+extern vu0_v4 world_up_mp_us __attribute__((section(".sdata")));
 extern S_0052DF20 D_L39_0025F840_0052D998;
-extern vu0_v4 D_L39_0025F880;
-extern f32 D_L39_0024D610[] __attribute__((section(".sdata")));
-extern const f32 D_L39_0024AD78[] __attribute__((section(".sdata")));
-extern const f32 D_L39_0024AD68[] __attribute__((section(".sdata")));
+extern vu0_v4 coll_hit_normal_mp_us;
+extern f32 vehicle_type0_suspension_lengths_us[] __attribute__((section(".sdata")));
+extern const f32 vehicle_type0_suspension_ground_offsets_us[] __attribute__((section(".sdata")));
+extern const f32 vehicle_type0_suspension_air_offsets_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024AC50_0052D998, 4");
 extern vu0_v4 D_L39_0024AC50_0052D998[] __attribute__((section(".sdata")));
 
@@ -60,7 +62,7 @@ static __inline__ vu0_v4 *wheel_offset_0052DF20(s32 idx) {
     return &D_L39_0024AC50_0052D998[idx];
 }
 
-void func_L39_0052D998(A_0052DF20 *a0) {
+void vehicle_type0_suspension_us(A_0052DF20 *a0) {
     vu0_v4 from;
     vu0_v4 to;
     vu0_v4 normal;
@@ -88,7 +90,7 @@ void func_L39_0052D998(A_0052DF20 *a0) {
     sum = 0.0f;
     moby = *(u8 **)(veh + 0x2D0);
     local = (*(s32 *)(veh + 0x2F8) >> 2) & 1;
-    func_003886E8(&gravity, &D_L39_002440A0, -0.002f);
+    func_003886E8(&gravity, &world_up_mp_us, -0.002f);
     qzero(&normal);
     if (a0->f7A8 != 0) {
         *(f32 *)(moby + 0x18) += a0->f7A4;
@@ -104,7 +106,7 @@ void func_L39_0052D998(A_0052DF20 *a0) {
         vec_add_ab(&from, &from, moby + 0x10);
         to = from;
         from.z += 1.5f;
-        to.z -= D_L39_0024D610[i];
+        to.z -= vehicle_type0_suspension_lengths_us[i];
         if (func_003CE740(&from, &to, 0xC24, moby, 0) != 0) {
             hit = func_003D00C0();
             n_free--;
@@ -124,19 +126,19 @@ void func_L39_0052D998(A_0052DF20 *a0) {
                         a0->f710 |= 8;
                         if (moby[0xBC] != 9 && moby[0xBC] != 10) {
                             if (*(u8 **)(veh + 0x2D8) != 0) {
-                                func_L39_00624540(*(u8 **)(veh + 0x2D8));
+                                hero_clear_attacker_mp(*(u8 **)(veh + 0x2D8));
                             }
                             if (*(u8 **)(veh + 0x2DC) != 0) {
-                                func_L39_00624540(*(u8 **)(veh + 0x2DC));
+                                hero_clear_attacker_mp(*(u8 **)(veh + 0x2DC));
                             }
                         }
                         if (local != 0) {
-                            func_L39_00664930(veh, -1, 0xE, -1);
+                            vehicle_guber_event_new(veh, -1, 0xE, -1);
                         }
                     }
                 }
             }
-            tmp = D_L39_0025F880;
+            tmp = coll_hit_normal_mp_us;
             func_00388830(&normal, &tmp, 1.0f);
             if (normal.z < 0.707f) {
                 continue;
@@ -151,26 +153,26 @@ void func_L39_0052D998(A_0052DF20 *a0) {
                 *(f32 *)(moby + 0x18) -= gap;
                 gap = 0.0f;
             }
-            rest = D_L39_0024AD78[i] - gap;
+            rest = vehicle_type0_suspension_ground_offsets_us[i] - gap;
             func_003888F0(&push, &normal, veh + 0x1B0);
-            gap = D_L39_0024D610[i] - gap;
-            ratio = gap / D_L39_0024D610[i];
+            gap = vehicle_type0_suspension_lengths_us[i] - gap;
+            ratio = gap / vehicle_type0_suspension_lengths_us[i];
             k = gap * 0.025f;
             if (a0->f713 != 0 && i >= 2 && a0->f71A >= 0x2E) {
                 k *= 0.5f;
             }
             func_003886E8(&tmp, &push, k);
             vec_add_ba(&a0->v660[i], &a0->v660[i], &tmp);
-            func_003886E8(&tmp, &D_L39_002440A0, k * (ratio * 0.275f * ratio));
+            func_003886E8(&tmp, &world_up_mp_us, k * (ratio * 0.275f * ratio));
             vec_add_ab(&a0->v6A0, &a0->v6A0, &tmp);
             a0->f6B0[i] = rest;
         } else {
             if (was_flag == 0 || *(s16 *)(veh + 0x302) >= 11) {
                 vec_add_ab(&a0->v660[i], &a0->v660[i], &gravity);
             }
-            func_003BEBF8(&a0->f6B0[i], D_L39_0024AD68[i], 0.0333333351f);
+            func_003BEBF8(&a0->f6B0[i], vehicle_type0_suspension_air_offsets_us[i], 0.0333333351f);
         }
-        sum += D_L39_0024D610[i] - a0->f6B0[i];
+        sum += vehicle_type0_suspension_lengths_us[i] - a0->f6B0[i];
     }
     if (n_free >= 2 && local != 0) {
         *(u32 *)(veh + 0x2F8) &= ~0x800;
@@ -180,7 +182,7 @@ void func_L39_0052D998(A_0052DF20 *a0) {
     }
     if (a0->f754 == 0) {
         a0->f7A8 = 1;
-        func_003BEBF8(&a0->f7A4, (1.0f - sum * 0.25f / D_L39_0024D610[0]) * -0.8f, 0.0333333351f);
+        func_003BEBF8(&a0->f7A4, (1.0f - sum * 0.25f / vehicle_type0_suspension_lengths_us[0]) * -0.8f, 0.0333333351f);
         *(f32 *)(moby + 0x18) -= a0->f7A4;
     }
     if (local != 0 && can_flag != 0) {

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0066EAA8 (src/levels/shared/L39_0066E378.c): timeout 0x12D frames instead of 0xFB */
 /* localdecomp:start func_L39_0066C158 */
@@ -8,9 +10,9 @@ typedef struct { u8 pad[0x20]; u8 b20; } Src_0066C158;
 typedef struct { u8 pad[0x2524]; u8 *target; } OwnA_0066C158;
 typedef struct { u8 pad[0x2D0]; u8 *target; } OwnB_0066C158;
 typedef struct { u8 pad[0x1C]; u8 *target; } OwnC_0066C158;
-typedef struct Node_0066C158 {
+typedef struct ShotEvent {
     u8 pad0[0x24];
-    struct Node_0066C158 *next;
+    struct ShotEvent *next;
     Src_0066C158 *src;
     u8 pad2C[0x36 - 0x2C];
     s16 state;
@@ -22,23 +24,23 @@ typedef struct Node_0066C158 {
     u8 *moby;
     u8 pad50[0x64 - 0x50];
     s32 spawned;
-} Node_0066C158;
+} ShotEvent;
 
-extern Node_0066C158 *D_L39_0024D07C;
+extern ShotEvent *shot_event_active_list_us;
 extern void func_003886E8(void *, void *, f32);
-extern void func_L39_0066BA58(void *, u8 *, u8 *);
-extern Node_0066C158 *func_L39_0066B690(Node_0066C158 *);
+extern void shot_event_replay(void *, u8 *, u8 *);
+extern ShotEvent *shot_event_free(ShotEvent *);
 
-void func_L39_0066C158(void)
+void shot_events_update_us(void)
 {
-    Node_0066C158 *n;
+    ShotEvent *n;
     vu0_v4 pos;
     vu0_v4 tmp;
     u8 *target;
     s32 v;
     long done = 3;
 
-    n = D_L39_0024D07C;
+    n = shot_event_active_list_us;
     while (n != 0) {
         switch (n->state) {
         case 0:
@@ -66,7 +68,7 @@ void func_L39_0066C158(void)
                     if (n->ownC != 0) {
                         target = n->ownC->target;
                     }
-                    func_L39_0066BA58(&pos, (u8 *)n, target);
+                    shot_event_replay(&pos, (u8 *)n, target);
                 }
                 v = 2;
                 n->state = v;
@@ -84,7 +86,7 @@ void func_L39_0066C158(void)
             n = n->next;
             break;
         case 3:
-            n = func_L39_0066B690(n);
+            n = shot_event_free(n);
             break;
         }
     }

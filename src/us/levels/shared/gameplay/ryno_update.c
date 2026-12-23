@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00381720 (src/levels/shared/L01_0037EFC8.c), the RY3NO's
  * update at 60 Hz: its frame counts a fifth longer (33 -> 40, 19 -> 23, 12 -> 15, 17 -> 20,
@@ -20,7 +22,7 @@ typedef struct {
     s32 w20;                   /* 0x20 */
     s32 sound;                 /* 0x24 */
     f32 spin;                  /* 0x28 */
-} Vars_00381720;
+} RynoVars;
 typedef struct {
     f32 f0, f4, f8, fC;
     vu0_v4 pos;
@@ -55,9 +57,9 @@ typedef struct {
     s32 wait;                  /* 0x28BC */
 } Hero_00381720;
 extern Hero_00381720 D_001A4BE0_003805B0;
-extern struct WeaponRow D_L01_002C5640[];
-extern u8 D_001425C0[];
-extern vu0_v4 D_L01_001E2A60;
+extern struct WeaponRow weapon_table_l01_us[];
+extern u8 item_weapon_rows_us[];
+extern vu0_v4 camera_forward_us;
 extern vu0_v4 D_L01_001E2A40_003805B0;
 extern u8 *D_L01_001EEB00_003805B0[];
 extern u8 D_L01_002B3B90_003805B0[];
@@ -66,60 +68,60 @@ extern vu0_v4 D_L01_001D66B0_003805B0 __attribute__((section(".sdata")));
 extern Slot_00381720 D_L01_001F1BC0_003805B0[];
 extern u8 D_L01_001DDD20_003805B0[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DDD20_003805B0, 8");
-extern s32 D_L01_001D673C;
-extern s32 D_L01_001D6694;
+extern s32 level_custom_gravity_us;
+extern s32 game_mode_current_us;
 extern s32 D_L01_001E1F10_003805B0;
 extern s32 D_L01_001E1F14_003805B0;
 extern struct { u8 pad[0x18]; u8 *moby; } D_L01_001EAA80_003805B0;
-/* The pad block behind $gp slot D_001D52FC (the file's D_001D52FC_sda names only the 0x1A0 mask):
+/* The pad block behind $gp slot `hero_pad_us` (the file's D_001D52FC_sda names only the 0x1A0 mask):
    one alias for all three reads, as src/levels/03_starship_phoenix/L03_00397698.c does. */
 extern struct { u8 pad[0x1A0]; u32 mask; u32 w1A4; } *D_001D52FC_sda_00381720;
 
 static __inline__ struct WeaponRow *row_00381720(void)
 {
-    return D_L01_002C5640 + D_001425C0[0x97];
+    return weapon_table_l01_us + item_weapon_rows_us[0x97];
 }
 
-void func_L01_003805B0(u8 *m) {
-    extern s32 func_L01_0040BB20(void *);
-    extern void func_L01_004FC518(s32, s32);
+void ryno_update_us(u8 *m) {
+    extern s32 timer_tick_seconds(void *);
+    extern void hero_change_state_us(s32, s32);
     extern s32 fe_func_0038CAD0(void *);
     extern void fe_func_0038CB00(void *);
-    extern void func_L01_00441E00(void *, s32, s32, s32, s32);
+    extern void moby_anim_blend_flags(void *, s32, s32, s32, s32);
     extern void fe_func_0038CE20(void *, void *, f32);
     extern void fe_func_0038CBA0(void *, s32);
-    extern void func_L01_004C4928(void *);
+    extern void ReleaseDeadOrExpiredSlots(void *);
     /* The prototype of the sibling callers L01_0031E788.c, L01_0032C6B8.c, L01_002F7800.c, L01_003BE598.c:
        the 4th and 5th float arguments after the four int ones, so expand_call loads $f15 after $t1, where
        sched2 keeps retail's mov.s $f15, $f13. */
-    extern u8 *func_L01_0044CF68(void *, void *, f32, f32, f32, void *, s32, s32, s32, f32, f32, s32, void *, s32, s32, s32);
+    extern u8 *gun_aim_target(void *, void *, f32, f32, f32, void *, s32, s32, s32, f32, f32, s32, void *, s32, s32, s32);
     extern f32 fe_func_0038CF00(void *, void *);
-    extern void func_L01_004C74C0(void *, void *, s32);
+    extern void target_mark_draw(void *, void *, s32);
     extern f32 fe_func_0038DAB8(f32, f32);
-    extern void func_L01_003F4D78(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
-    extern s32 func_L01_0050DA08(s32);
-    extern void func_L01_004E6A08(s32);
+    extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+    extern s32 ammo_get(s32);
+    extern void hero_fire_anim_us(s32);
     extern s32 fe_func_003D4D00(void *centre, f32 radius, s32 kinds, void *skip, s32 extra);
     extern f32 *fe_func_00382348(void *);
     extern s32 fe_func_003C4B50(void *);
-    extern void func_L01_00381730(void *);
+    extern void ryno_muzzle_smoke_us(void *);
     extern void fe_func_003C3A10(void *, s32, s32, s32);
-    extern s32 func_L01_003F0118(void *, s32);
+    extern s32 rumble_start(void *, s32);
     extern void fe_func_0038D000(void *, void *, void *);
-    extern void func_L01_004C41E8(void *, void *);
+    extern void gravity_up(void *, void *);
     extern s32 fe_func_003A52A0(s32, s32, void *);
-    extern s32 func_L01_004A72A8(s32, s32, void *, s32);
-    extern u8 *func_L01_004C4820(void *, void *, s32, s32 *, s32);
-    extern void func_L01_004C4640(void *, void *, s32);
+    extern s32 class_sound_play(s32, s32, void *, s32);
+    extern u8 *target_next_unclaimed(void *, void *, s32, s32 *, s32);
+    extern void target_claim(void *, void *, s32);
     extern u8 *func_L01_00382E18_003805B0(void *, void *, void *, void *, f32, f32, f32, f32);
-    extern u8 *func_L01_003DAEA8(void *, void *, f32, f32, f32, f32, void *, void *, void *, s32);
-    extern s32 func_L01_0050D8F8(s32, s32);
-    extern void func_L01_003F0338(s32, s32);
-    extern void func_L01_004E6CB0(void);
-    extern s32 func_L01_00421F08(void *, f32, f32, f32, f32, f32);
-    extern void func_L01_00421FE0(s32);
-    extern void func_L01_004026A0(void *, void *);
-    extern void func_L01_003813A0(u8 *a0);
+    extern u8 *ryno_missile_v2_spawn(void *, void *, f32, f32, f32, f32, void *, void *, void *, s32);
+    extern s32 ammo_use(s32, s32);
+    extern void rumble_stop(s32, s32);
+    extern void hero_fire_stop(void);
+    extern s32 light_add_floats(void *, f32, f32, f32, f32, f32);
+    extern void light_remove(s32);
+    extern void draw_callback_add(void *, void *);
+    extern void ryno_warp(u8 *a0);
     vu0_v4 aim;
     vu0_v4 from;
     vu0_v4 at;
@@ -128,7 +130,7 @@ void func_L01_003805B0(u8 *m) {
     s32 best;
     s32 found;
     s32 shots;
-    Vars_00381720 *v;
+    RynoVars *v;
     u8 *tgt;
     u8 *o;
     u8 *r;
@@ -148,7 +150,7 @@ void func_L01_003805B0(u8 *m) {
     f32 hp;
     f32 c0, c2, c1;
 
-    v = *(Vars_00381720 **)(m + 0x68);
+    v = *(RynoVars **)(m + 0x68);
     if (m[0x20] == 0) {
         v->glow = 0;
         v->light = -1;
@@ -157,9 +159,9 @@ void func_L01_003805B0(u8 *m) {
         m[0x20] = 1;
         v->sound = -1;
     }
-    func_L01_0040BB20(v);
+    timer_tick_seconds(v);
     if (D_001A4BE0_003805B0.state == 1) {
-        func_L01_004FC518(0x1D, 1);
+        hero_change_state_us(0x1D, 1);
     }
     ok = 1;
     if (D_001A4BE0_003805B0.state == 0x1D) {
@@ -182,13 +184,13 @@ void func_L01_003805B0(u8 *m) {
         *(s16 *)(m + 0x7C) = 4;
     }
     if (m[0x42] == m[0x43] && (m[0x60] & 2)) {
-        func_L01_00441E00(m, 1, 0, 2, 0);
+        moby_anim_blend_flags(m, 1, 0, 2, 0);
     }
     v->w20 = 0;
     if (D_001A4BE0_003805B0.h2874 != 0) {
         fe_func_0038CE20(&aim, m + 0xD0, -1.0f);
     } else if (D_001A4BE0_003805B0.mode == 1) {
-        *(Q_00381720 *)&aim = *(Q_00381720 *)&D_L01_001E2A60;
+        *(Q_00381720 *)&aim = *(Q_00381720 *)&camera_forward_us;
     } else {
         *(Q_00381720 *)&aim = *(Q_00381720 *)&D_001A4BE0_003805B0.v6F0;
     }
@@ -196,14 +198,14 @@ void func_L01_003805B0(u8 *m) {
     vec_add_ba(&from, &D_001A4BE0_003805B0.v80, &from);
     count = 0;
     fe_func_0038CBA0(list, 0x80);
-    func_L01_004C4928(m);
+    ReleaseDeadOrExpiredSlots(m);
     best = -1;
     range = 48.0f;
     t = row_00381720()->level;
     if (t >= 4) {
         range = 60.0f;
     }
-    if (D_L01_001D673C != 0) {
+    if (level_custom_gravity_us != 0) {
         range = 20.0f;
     }
     max = 8;
@@ -211,12 +213,12 @@ void func_L01_003805B0(u8 *m) {
         max = 0x10;
     }
     if (t >= 4) {
-        func_L01_0044CF68(m + 0x10, &aim, 4.712389f, 1.3962634f, range, &count, (s32)list, max, 0, 1.3962634f, 1.2217305f, 1, &best, 1, -1, 0);
+        gun_aim_target(m + 0x10, &aim, 4.712389f, 1.3962634f, range, &count, (s32)list, max, 0, 1.3962634f, 1.2217305f, 1, &best, 1, -1, 0);
         if (max < count) {
             count = max;
         }
     } else {
-        func_L01_0044CF68(m + 0x10, &aim, 0.43633232f, 0.43633232f, range, &count, (s32)list, max, 0, 0.78539819f, 0.78539819f, 1, &best, 1, -1, 0);
+        gun_aim_target(m + 0x10, &aim, 0.43633232f, 0.43633232f, range, &count, (s32)list, max, 0, 0.78539819f, 0.78539819f, 1, &best, 1, -1, 0);
         if (max < count) {
             count = max;
         }
@@ -230,19 +232,19 @@ void func_L01_003805B0(u8 *m) {
             do {
                 if (D_001A4BE0_003805B0.w1430 == 0) {
                     d = fe_func_0038CF00(&D_L01_001E2A40_003805B0, list[i] + 0x10) / 150.0f;
-                    func_L01_004C74C0(&at, list[i], 0);
+                    target_mark_draw(&at, list[i], 0);
                     if (i == 0) {
                         v->spin = fe_func_0038DAB8(v->spin, 0.034906585f);
                     }
-                    func_L01_003F4D78(0, m, 0xFF0FFF0F, &at, 0x26, -1, 4, fabs_asm(0.9f - d * 0.65f), -v->spin, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+                    reticle_marker_add(0, m, 0xFF0FFF0F, &at, 0x26, -1, 4, fabs_asm(0.9f - d * 0.65f), -v->spin, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
                 }
                 i++;
             } while (i < count);
         }
     }
     tgt = 0;
-    if (D_L01_001D6694 == 0) {
-        if (v->rate != 0.0f && func_L01_0050DA08(-1) != 0) {
+    if (game_mode_current_us == 0) {
+        if (v->rate != 0.0f && ammo_get(-1) != 0) {
             goto tail;
         }
         if (D_001A4BE0_003805B0.b25ED != 0) {
@@ -263,10 +265,10 @@ void func_L01_003805B0(u8 *m) {
         if (D_001A4BE0_003805B0.w1430 != 0) {
             D_001A4BE0_003805B0.wBD8 = D_001A4BE0_003805B0.w1430;
         }
-        if (func_L01_0050DA08(-1) != 0) {
+        if (ammo_get(-1) != 0) {
             vu0_v4 pos, dir, muzzle, off, side;
 
-            func_L01_004E6A08(-1);
+            hero_fire_anim_us(-1);
             fe_func_0038CE20(&pos, m + 0xD0, -1.0f);
             vec_add_ab(&pos, &pos, m + 0x10);
             fe_func_0038CE20(&dir, m + 0xC0, 0.275f);
@@ -290,10 +292,10 @@ void func_L01_003805B0(u8 *m) {
                 }
             }
             v->glow = 15;
-            func_L01_00381730(m);
+            ryno_muzzle_smoke_us(m);
             hp = 0.0f;
             fe_func_003C3A10(m, 2, 0, 0);
-            v->sound = func_L01_003F0118(D_L01_002B3B90_003805B0, 0);
+            v->sound = rumble_start(D_L01_002B3B90_003805B0, 0);
             shots = 8;
             fe_func_0038D000(&muzzle, D_L01_001DDD20_003805B0, m + 0xC0);
             vec_add_ba(&muzzle, m + 0x10, &muzzle);
@@ -303,7 +305,7 @@ void func_L01_003805B0(u8 *m) {
             *(Q_00381720 *)&off = *(Q_00381720 *)&D_L01_001D66B0_003805B0;
             if (row_00381720()->level >= 4) {
                 fe_func_0038CE20(&off, D_001A4BE0_003805B0.moby + 0xC0, 10.0f);
-                func_L01_004C41E8(&D_001A4BE0_003805B0.v80, &side);
+                gravity_up(&D_001A4BE0_003805B0.v80, &side);
                 fe_func_0038CE20(&side, &side, 3.0f);
                 vec_add_ba(&off, &D_001A4BE0_003805B0.vE0, &off);
                 vec_add_ab(&off, &off, &side);
@@ -311,7 +313,7 @@ void func_L01_003805B0(u8 *m) {
             if (row_00381720()->level != 0) {
                 fe_func_003A52A0(3, 0, m);
                 if (row_00381720()->level >= 4) {
-                    func_L01_004A72A8(1, 0, D_001A4BE0_003805B0.moby, 500);
+                    class_sound_play(1, 0, D_001A4BE0_003805B0.moby, 500);
                 }
             } else {
                 fe_func_003A52A0(1, 0, m);
@@ -320,10 +322,10 @@ void func_L01_003805B0(u8 *m) {
                 first = row_00381720()->level >= 4 && k == 0;
                 if (tgt == 0) {
                     found = 0;
-                    tgt = func_L01_004C4820(m, list, count, &found, -1);
+                    tgt = target_next_unclaimed(m, list, count, &found, -1);
                     if (tgt != 0) {
                         if (found != 0) {
-                            func_L01_004C4640(m, tgt, 0x14);
+                            target_claim(m, tgt, 0x14);
                         }
                     } else {
                         tgt = list[0];
@@ -341,12 +343,12 @@ void func_L01_003805B0(u8 *m) {
                 }
                 if (D_001A4BE0_003805B0.wBD8 != 0) {
                     if (row_00381720()->level != 0) {
-                        r = func_L01_003DAEA8(m, &muzzle, hp, 2.0f, 5.0f, 0.6f, D_001A4BE0_003805B0.wBD8, &D_L01_001D66B0_003805B0, &off, first);
+                        r = ryno_missile_v2_spawn(m, &muzzle, hp, 2.0f, 5.0f, 0.6f, D_001A4BE0_003805B0.wBD8, &D_L01_001D66B0_003805B0, &off, first);
                     } else {
                         r = func_L01_00382E18_003805B0(m, &muzzle, D_001A4BE0_003805B0.wBD8, &D_L01_001D66B0_003805B0, hp, 2.0f, 5.0f, 0.6f);
                     }
                 } else if (row_00381720()->level != 0) {
-                    r = func_L01_003DAEA8(m, &muzzle, hp, 2.0f, 5.0f, 0.6f, tgt, &D_L01_001D66B0_003805B0, &off, first);
+                    r = ryno_missile_v2_spawn(m, &muzzle, hp, 2.0f, 5.0f, 0.6f, tgt, &D_L01_001D66B0_003805B0, &off, first);
                 } else {
                     r = func_L01_00382E18_003805B0(m, &muzzle, tgt, &D_L01_001D66B0_003805B0, hp, 2.0f, 5.0f, 0.6f);
                 }
@@ -366,16 +368,16 @@ void func_L01_003805B0(u8 *m) {
             } else {
                 D_L01_001E1F14_003805B0 = 10;
             }
-            func_L01_0050D8F8(-1, 1);
+            ammo_use(-1, 1);
             D_L01_001E1F10_003805B0 = 1;
         } else if ((D_001D52FC_sda_00381720->w1A4 & D_001A4BE0_003805B0.buttons) != 0 || D_L01_001E1F10_003805B0 == 1) {
             fe_func_003A52A0(2, 0, m);
             D_L01_001E1F10_003805B0 = 0;
         }
         if (((D_001D52FC_sda_00381720->mask & D_001A4BE0_003805B0.buttons) == 0 || D_001A4BE0_003805B0.b25E9 == 0) && v->sound >= 0) {
-            func_L01_003F0338(v->sound, 0);
+            rumble_stop(v->sound, 0);
             v->sound = -1;
-            func_L01_004E6CB0();
+            hero_fire_stop();
         }
         if (row_00381720()->level == 0) {
             v->rate = 1.0f / row_00381720()->shots_per_second;
@@ -385,7 +387,7 @@ void func_L01_003805B0(u8 *m) {
     }
 tail:
     if (m[0x42] == m[0x43] && (m[0x60] & 2)) {
-        func_L01_00441E00(m, 1, 0, 2, 0);
+        moby_anim_blend_flags(m, 1, 0, 2, 0);
     }
     if (m[0x42] != 2 && v->glow > 0) {
         vu0_v4 spot, flash, ofs;
@@ -409,7 +411,7 @@ tail:
             fe_func_0038D000(&spot, D_L01_001DDD20_003805B0, m + 0xC0);
             vec_add_ba(&spot, m + 0x10, &spot);
         } else if (D_001A4BE0_003805B0.mode == 1) {
-            *(Q_00381720 *)&flash = *(Q_00381720 *)&D_L01_001E2A60;
+            *(Q_00381720 *)&flash = *(Q_00381720 *)&camera_forward_us;
             fe_func_0038D000(&spot, D_L01_001DDD20_003805B0, m + 0xC0);
             vec_add_ba(&spot, m + 0x10, &spot);
         } else {
@@ -421,7 +423,7 @@ tail:
         fe_func_0038CE20(&ofs, D_001A4BE0_003805B0.moby + 0xE0, 0.3f);
         vec_add_ab(&spot, &spot, &ofs);
         if (v->light == -1) {
-            v->light = func_L01_00421F08(&spot, 8.0f, 0.0f, c0, c2, c1);
+            v->light = light_add_floats(&spot, 8.0f, 0.0f, c0, c2, c1);
         } else {
             slot = &D_L01_001F1BC0_003805B0[v->light];
             *(Q_00381720 *)&slot->pos = *(Q_00381720 *)&spot;
@@ -432,12 +434,12 @@ tail:
         }
         fe_func_0038CB00(&v->glow);
     } else if (v->light != -1) {
-        func_L01_00421FE0(v->light);
+        light_remove(v->light);
         v->light = -1;
         v->glow = 0;
     }
     if (fe_func_0038CAD0(&D_L01_001E1F14_003805B0) == 0) {
-        func_L01_004026A0(func_L01_003813A0, m);
+        draw_callback_add(ryno_warp, m);
     }
 }
 /* localdecomp:end func_L01_003805B0 */

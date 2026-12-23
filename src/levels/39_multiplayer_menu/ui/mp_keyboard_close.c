@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006AA9B8 */
-extern void func_L39_0068ADC8(void *);
-extern s32 func_L39_0067F168();
+extern void mp_menu_close(void *);
+extern s32 mp_menu_slot_pop();
 
 /* mp_keyboard_close: (screen) Release the GUI slot and invalidate the extra keyboard element
  * ids. */
-void func_L39_006AA9B8(void *screen) {
-    func_L39_0067F168(screen);
-    func_L39_0068ADC8(screen);
+void mp_keyboard_close(void *screen) {
+    mp_menu_slot_pop(screen);
+    mp_menu_close(screen);
     *(s32 *)((u8 *)screen + 0x39C) = -1;
     *(s32 *)((u8 *)screen + 0x3A0) = -1;
     *(s32 *)((u8 *)screen + 0x3AC) = -1;

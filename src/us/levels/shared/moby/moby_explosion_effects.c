@@ -1,29 +1,31 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L01_003BACE8 */
 extern u8 D_L01_002BB0F0_003BACE8[];
-extern u8 D_L01_001E2AC0[];
-extern s32 *func_L01_00438488(s32,s32,s32);
-extern void func_L01_00441FB8(void *,s32,s32);
-extern void func_L01_004A6DF8(void *,s32);
-extern f32 func_L01_0040C018(void *,void *);
-extern void func_L01_00444188(void *);
+extern u8 camera_transform_us[];
+extern s32 *class_vtable_get(s32,s32,s32);
+extern void moby_set_state(void *,s32,s32);
+extern void moby_sounds_stop(void *,s32);
+extern f32 vec_distance_squared(void *,void *);
+extern void moby_ground_probe(void *);
 
 /* Steps a moby state machine: state 0 calls a handler from an allocated record, state 2 triggers
- * func_L01_00444188 when the hero is near, state 3 times out after 0x259 frames, and state 1 resets
+ * `moby_ground_probe` when the hero is near, state 3 times out after 0x259 frames, and state 1 resets
  * flags and stops its sounds. */
 void func_L01_003BACE8(u8 *a0) {
     s32 *r;
     s32 h;
     switch(a0[0x20]) {
     case 0:
-        r=func_L01_00438488(0x194C,0,4);
+        r=class_vtable_get(0x194C,0,4);
         if(r!=0)((void (*)(void *,void *))r[0])(a0,D_L01_002BB0F0_003BACE8);
         goto trans;
     case 2:
         if(a0[0x31]!=0) {
-            if(func_L01_0040C018(D_L01_001E2AC0,a0+0x10)<1024.0f) {
-                func_L01_00444188(a0);
+            if(vec_distance_squared(camera_transform_us,a0+0x10)<1024.0f) {
+                moby_ground_probe(a0);
                 a0[0x6F]=30;
             }
         }
@@ -33,11 +35,11 @@ void func_L01_003BACE8(u8 *a0) {
         *(u16 *)(a0+0x96)=h;
         if((u16)h<0x259)break;
 trans:
-        func_L01_00441FB8(a0,1,-1);
+        moby_set_state(a0,1,-1);
     case 1:
         *(s32 *)(a0+0x98)=0;
         *(u16 *)(a0+0x34)=(*(u16 *)(a0+0x34)|0x41)&0xEFFF;
-        func_L01_004A6DF8(a0,1);
+        moby_sounds_stop(a0,1);
         *(u16 *)(a0+0x34)|=2;
         break;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0055F8D8 (src/levels/shared/L39_0055F8D8.c). */
 /* localdecomp:start func_L39_0055EE28 */
@@ -16,8 +17,8 @@ extern f32 D_L39_0024B50C_0055EE28;
 extern f32 D_L39_0024B510_0055EE28;
 extern T_0055F8D8 D_L39_00352A40;
 extern void func_003BDA38(u8 *, s32, f32 *);
-extern s32 func_L39_0061B038(void *);
-extern f32 func_L01_0040C018(void *, void *);
+extern s32 moby_get_guber(void *);
+extern f32 vec_distance_squared(void *, void *);
 extern f32 func_003887C8(void *, void *);
 extern void func_003886E8(f32 *, void *, f32);
 extern f32 func_00388A28(f32, f32);
@@ -43,13 +44,13 @@ void func_L39_0055EE28(void *a0, u8 *a1) {
     q.w = 0;
     func_003BDA38(a0, 2, &v.x);
     pos = q;
-    r = (u8 *)func_L39_0061B038(*(void **)(a1 + 0x220));
+    r = (u8 *)moby_get_guber(*(void **)(a1 + 0x220));
     if (r != 0 && (r[3] & 0xF) == 0) {
         m = r;
     }
     if (m != 0) {
         dist = 23.0f;
-        if (func_L01_0040C018(&q, &v) < 4.0f) {
+        if (vec_distance_squared(&q, &v) < 4.0f) {
             dist = 15.0f;
         }
         dist = dist + dist * *(f32 *)(a1 + 0x218);

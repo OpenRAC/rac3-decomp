@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 /* localdecomp:start func_L39_00570DF0 */
 typedef vu0_v4 V;
@@ -15,49 +17,49 @@ typedef struct { char pad[0x30]; V pos; char p40[0x30]; Control *control; } Moby
 typedef struct { char pad[0x40]; V pos; char p50[0x30]; V dir; } Cam;
 typedef struct { char pad[0x50]; Moby *moby; char p54[0xFC]; Cam cam; char pe0[0x280]; } Ent;
 typedef struct {char p[0x1A0]; int mask;} Game;
-extern Ent D_L39_0024DF80[];
-extern Row *D_L39_0024B950;
+extern Ent mp_game_cameras_us[];
+extern Row *level_cameras_mp_us;
 __asm__(".extern D_L39_0024B950, 16");
 extern Row *D_001E00C0_sda;
-extern Game *D_L39_002412E4;
+extern Game *mp_active_pad_us;
 __asm__(".extern D_L39_002412E4, 16");
 extern int D_001E03B4_sda;
-extern int func_L39_00570BA8(Obj *),func_L01_003E6CA8(Obj *);
-extern int func_L39_005C2098(int,int);
-extern void func_L01_003E6C58(Obj *);
+extern int camera_volume_hero_inside_mp_us(Obj *),camera_follow_claim(Obj *);
+extern int hero_pad_button_for_mp_us(int,int);
+extern void camera_follow_release(Obj *);
 extern float func_00388A28(float,float),func_00389468(float,float),func_003893C8(float,float);
 extern float func_00388730(void *,void *),func_00388770(void *);
 extern void func_003886E8(void *,void *,float);
 extern float func_00388978(float),func_00388960(float);
-extern void func_L01_003E6D50(int,int,float,float),func_L01_003E6FF0(int),func_L01_003E6DA8(int,float,float),func_L01_003E6DF0(int,int,float,float);
-extern void func_L01_003E6EC8(int,float),func_L01_003E6F00(int,int),func_L01_003E6E60(int,float,float,float);
+extern void camera_set_distance(int,int,float,float),camera_no_push_back(int),camera_set_height(int,float,float),camera_set_look_height(int,int,float,float);
+extern void camera_set_tilt(int,float),camera_set_arm_drag(int,int),camera_set_extra_yaw(int,float,float,float);
 
 /* Updates a fixed-camera moby's state: leaves when its state is off, otherwise turns its yaw toward
  * the player's camera position, and sets the camera distance, height, look height and tilt with the
  * camera_set_* helpers. */
-void func_L39_00570DF0(Obj *o) {
+void camera_volume_reframe_update_mp_us(Obj *o) {
     V pos,delta,temp,remainder;
     V *dir;
-    Ent *ent=&D_L39_0024DF80[o->id];
-    Info *info=D_L39_0024B950[o->index].info;
+    Ent *ent=&mp_game_cameras_us[o->id];
+    Info *info=level_cameras_mp_us[o->index].info;
     Cam *cam=&ent->cam;
     float angle,dot,theta,tanvalue;
-    if(func_L39_00570BA8(o)) {
-        if(func_L01_003E6CA8(o)<=0) {
+    if(camera_volume_hero_inside_mp_us(o)) {
+        if(camera_follow_claim(o)<=0) {
             if(info->state) info->flag26=1;
             info->state=0;
             return;
         }
-        if((D_L39_002412E4->mask & func_L39_005C2098(4,0)) && D_001E03B4_sda>=11) {
+        if((mp_active_pad_us->mask & hero_pad_button_for_mp_us(4,0)) && D_001E03B4_sda>=11) {
             if(info->state) info->flag26=1;
             info->state=0;
-            func_L01_003E6C58(o);
+            camera_follow_release(o);
             return;
         }
     } else {
         if(info->state) info->flag26=1;
         info->state=0;
-        func_L01_003E6C58(o);
+        camera_follow_release(o);
         return;
     }
     if(info->state<2) {
@@ -65,11 +67,11 @@ void func_L39_00570DF0(Obj *o) {
             info->angle=D_001E00C0_sda[o->index].angle;
             info->yaw=D_001E00C0_sda[o->index].yaw;
         }
-        angle=func_00388A28(cam->pos.x-D_L39_0024B950[o->index].pos.x,cam->pos.y-D_L39_0024B950[o->index].pos.y);
+        angle=func_00388A28(cam->pos.x-level_cameras_mp_us[o->index].pos.x,cam->pos.y-level_cameras_mp_us[o->index].pos.y);
         if(func_00389468(info->yaw,angle)>0.034906585f) info->turn=func_003893C8(info->yaw,angle);
-        pos.x=D_L39_0024B950[o->index].pos.x;
-        pos.y=D_L39_0024B950[o->index].pos.y;
-        pos.z=D_L39_0024B950[o->index].pos.z;
+        pos.x=level_cameras_mp_us[o->index].pos.x;
+        pos.y=level_cameras_mp_us[o->index].pos.y;
+        pos.z=level_cameras_mp_us[o->index].pos.z;
         pos.w=0;
         dir=&cam->dir;
         vec_sub_ab(&delta,&pos,&cam->pos);
@@ -116,11 +118,11 @@ void func_L39_00570DF0(Obj *o) {
         }
     }
     if(++info->state>200)info->state=200;
-    if(info->dist!=0) {func_L01_003E6D50(o->id,0,info->dist,0.003f);func_L01_003E6FF0(o->id);}
-    if(info->along!=0)func_L01_003E6DA8(o->id,info->along,0.003f);
-    if(info->height!=0)func_L01_003E6DF0(o->id,0,info->height,0.005f);
-    if(info->rate!=0)func_L01_003E6EC8(o->id,info->rate*0.017453292f);
-    if(info->flag24==0)func_L01_003E6F00(o->id,0);
-    if(info->turn!=0)func_L01_003E6E60(o->id,info->turn,60,60);
+    if(info->dist!=0) {camera_set_distance(o->id,0,info->dist,0.003f);camera_no_push_back(o->id);}
+    if(info->along!=0)camera_set_height(o->id,info->along,0.003f);
+    if(info->height!=0)camera_set_look_height(o->id,0,info->height,0.005f);
+    if(info->rate!=0)camera_set_tilt(o->id,info->rate*0.017453292f);
+    if(info->flag24==0)camera_set_arm_drag(o->id,0);
+    if(info->turn!=0)camera_set_extra_yaw(o->id,info->turn,60,60);
 }
 /* localdecomp:end func_L39_00570DF0 */

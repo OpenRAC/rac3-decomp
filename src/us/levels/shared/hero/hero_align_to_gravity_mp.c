@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006302E0 (src/levels/shared/L39_0062D7C8.c): 0.0504 -> 0.035; 0.432 -> 0.3; 8 -> 10; 0.00144 -> 0.001 */
 typedef int u128_t __attribute__((mode(TI)));
@@ -6,7 +7,7 @@ typedef union {
     u128_t q;
     f32 f[4];
 } Vec4;
-extern void func_L39_0062DA98(u8 *s);
+extern void hero_align_to_gravity_mp(u8 *s);
 
 /* localdecomp:start func_L39_0062DA98 */
 typedef struct {
@@ -30,18 +31,18 @@ typedef struct {
     s32 s1310;
     u8 pad1314[0x1A06 - 0x1314];
     u8 mode;
-} S_006302E0;
+} HeroAlignUpView;
 
 extern void func_003888F0(Vec4 *, Vec4 *, u8 *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_003888C8(f32 *, f32 *, u8 *);
-extern void func_L39_00631168(void *, Vec4 *, f32 *, s32, f32, f32, f32);
+extern void hero_align_up_mp(void *, Vec4 *, f32 *, s32, f32, f32, f32);
 
-/* Builds a view matrix for an object from its mode and offsets (func_L39_00631168), applying
+/* Builds a view matrix for an object from its mode and offsets (`hero_align_up_mp`), applying
  * vec4_transform and vec_rotate_by_matrix to its forward and offset vectors, adjusting them by mode
  * and flags. */
-void func_L39_0062DA98(u8 *s) {
-    S_006302E0 *p = (S_006302E0 *)s;
+void hero_align_to_gravity_mp(u8 *s) {
+    HeroAlignUpView *p = (HeroAlignUpView *)s;
     f32 m[16];
     Vec4 pos;
     Vec4 fwd;
@@ -73,7 +74,7 @@ void func_L39_0062DA98(u8 *s) {
     if (p->s1310 != 0) {
         func_003888C8(p->m1290, p->m1290, (u8 *)p->m60);
     }
-    func_L39_00631168(p, &pos, m, 0, a, b, 0.0f);
+    hero_align_up_mp(p, &pos, m, 0, a, b, 0.0f);
     if (p->s1310 != 0) {
         func_003888C8(p->m1290, p->m1290, (u8 *)m);
     }

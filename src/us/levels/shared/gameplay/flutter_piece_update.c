@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00300550 (src/levels/shared/L01_003002A8.c): 0.004 -> 0.00277778; 25 -> 30 */
 #include "vu0.h"
@@ -15,7 +17,7 @@ typedef struct {
     s32 w24;
     f32 f28;
     f32 f2C;
-} G_00300550;
+} FlutterPieceVars;
 typedef struct {
     u8 pad0[0x10];
     V_00300550 pos;
@@ -24,28 +26,28 @@ typedef struct {
     u8 pad24[0x31 - 0x24];
     u8 b31;
     u8 pad32[0x68 - 0x32];
-    G_00300550 *x68;
+    FlutterPieceVars *x68;
     u8 pad6C[0xF0 - 0x6C];
     f32 fF0;
     u8 padF4[4];
     f32 fF8;
-} O_00300550;
+} FlutterPieceMoby;
 
-extern f32 D_L01_001DC49C;
+extern f32 flutter_piece_drag_us;
 __asm__(".extern D_L01_001DC49C, 4");
 extern f32 func_00389380(f32, f32);
 extern s32 func_00388398(void *);
-extern s32 func_L01_0040BAF0(void *);
+extern s32 fast_subtract_rotations_cf(void *);
 extern void func_003BD360(u8 *);
 
-void func_L01_003004E0(O_00300550 *o) {
-    G_00300550 *g = o->x68;
+void flutter_piece_update(FlutterPieceMoby *o) {
+    FlutterPieceVars *g = o->x68;
     f32 t;
 
     vec_add_ab(&o->pos, &o->pos, g);
     g->f8 = g->f8 - 0.00277777785f;
-    g->x0 = g->x0 * D_L01_001DC49C;
-    g->x4 = g->x4 * D_L01_001DC49C;
+    g->x0 = g->x0 * flutter_piece_drag_us;
+    g->x4 = g->x4 * flutter_piece_drag_us;
     if (g->f8 < g->f20) {
         g->f8 = g->f20;
     }
@@ -59,7 +61,7 @@ void func_L01_003004E0(O_00300550 *o) {
         func_003BD360((u8 *)o);
         return;
     }
-    if (g->w1C < 30 && func_L01_0040BAF0(&o->b23) != 0) {
+    if (g->w1C < 30 && fast_subtract_rotations_cf(&o->b23) != 0) {
         func_003BD360((u8 *)o);
     }
 }

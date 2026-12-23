@@ -1,56 +1,60 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_28.h"
+#include "names/levels/level_28.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L28_00463AC0 */
-typedef struct S_463AC0 {
+typedef struct UnlockMenuEntry {
     int a0;
     int a4;
     int a8;
     unsigned c;
     int kind;
     unsigned char flag;
-} S_463AC0;
-extern S_463AC0 D_L28_002E9198[];
+} UnlockMenuEntry;
+extern UnlockMenuEntry unlock_menu_entries[];
 __asm__(".extern D_L28_002E9198, 16");
-extern unsigned D_00142BA0[];
+extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
 extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
-int func_L01_0041A4F0(void);
+int challenge_mode_active(void);
 
-/* Recomputes the flag byte of every entry in the table at D_L28_002E9198 (probably whether each
-   menu entry is unlocked), up to the entry with id 0. By kind it tests one bit of D_00142BA0,
+/* Recomputes the flag byte of every entry in the table at `unlock_menu_entries` (probably whether each
+   menu entry is unlocked), up to the entry with id 0. By kind it tests one bit of `popup_seen_bits`,
    all of a zero-ended list of bits, or challenge mode; challenge mode also passes kinds 0 and 1,
    and id 0x1C3 of the default kind is always set. */
-void func_L28_00463AC0(void) {
+void unlock_menu_refresh_entries_aquatos_sewers(void) {
     int index;
     int j;
-    for (index = 0; D_L28_002E9198[index].a0; index++) {
-        switch (D_L28_002E9198[index].kind) {
+    for (index = 0; unlock_menu_entries[index].a0; index++) {
+        switch (unlock_menu_entries[index].kind) {
         case 0:
-            D_L28_002E9198[index].flag = func_L01_0041A4F0() ||
-                (D_00142BA0[D_L28_002E9198[index].c >> 2] & (1 << (D_L28_002E9198[index].c & 0x1F)));
+            unlock_menu_entries[index].flag = challenge_mode_active() ||
+                (popup_seen_bits[unlock_menu_entries[index].c >> 2] & (1 << (unlock_menu_entries[index].c & 0x1F)));
             break;
         case 1:
-            D_L28_002E9198[index].flag = 1;
-            for (j = 0; ((unsigned *)D_L28_002E9198[index].c)[j]; j++) {
-                D_L28_002E9198[index].flag = func_L01_0041A4F0() ||
-                    (D_L28_002E9198[index].flag &&
-                     (D_00142BA0[((unsigned *)D_L28_002E9198[index].c)[j] >> 2] & (1 << (((unsigned *)D_L28_002E9198[index].c)[j] & 0x1F))));
+            unlock_menu_entries[index].flag = 1;
+            for (j = 0; ((unsigned *)unlock_menu_entries[index].c)[j]; j++) {
+                unlock_menu_entries[index].flag = challenge_mode_active() ||
+                    (unlock_menu_entries[index].flag &&
+                     (popup_seen_bits[((unsigned *)unlock_menu_entries[index].c)[j] >> 2] & (1 << (((unsigned *)unlock_menu_entries[index].c)[j] & 0x1F))));
             }
             break;
         case 2:
-            D_L28_002E9198[index].flag = (D_00142BA0[D_L28_002E9198[index].c >> 2] & (1 << (D_L28_002E9198[index].c & 0x1F))) != 0;
+            unlock_menu_entries[index].flag = (popup_seen_bits[unlock_menu_entries[index].c >> 2] & (1 << (unlock_menu_entries[index].c & 0x1F))) != 0;
             break;
         case 3:
-            D_L28_002E9198[index].flag = D_00142693[0] != 0;
-            D_L28_002E9198[index].flag = func_L01_0041A4F0();
+            unlock_menu_entries[index].flag = D_00142693[0] != 0;
+            unlock_menu_entries[index].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (D_L28_002E9198[index].a0 == 0x1C3) D_L28_002E9198[index].flag = 1;
+            if (unlock_menu_entries[index].a0 == 0x1C3) unlock_menu_entries[index].flag = 1;
             else {
-                D_L28_002E9198[index].flag = D_00142693[0] != 0;
-                D_L28_002E9198[index].flag = func_L01_0041A4F0();
+                unlock_menu_entries[index].flag = D_00142693[0] != 0;
+                unlock_menu_entries[index].flag = challenge_mode_active();
             }
             break;
         }

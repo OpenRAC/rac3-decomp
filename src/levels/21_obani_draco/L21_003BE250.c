@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
 
 /* localdecomp:start func_L21_003BE250 */
-extern void func_003C2880(void *);
+extern void moby_remove(void *);
 
 /* Removes the moby if it has no pvars; on its first frame sets bit 0 of the flags at pvars
    +0x6C. */
@@ -9,7 +10,7 @@ void func_L21_003BE250(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
 
     if (pvars == 0) {
-        func_003C2880(moby);
+        moby_remove(moby);
         return;
     }
     if (moby[0x20] == 0) {

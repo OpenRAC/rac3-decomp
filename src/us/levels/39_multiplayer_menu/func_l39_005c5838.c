@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
-/* Regional counterpart using the same source as func_L01_00462190. */
+/* Regional counterpart using the same source as `particle_spawn_fire_puff_us`. */
 #include "structs/vector.h"
 
 /* localdecomp:start func_L39_005C5838 */
@@ -19,7 +20,7 @@ typedef struct {
     s16 life;                      /* 0x0A */
     f32 size;                      /* 0x0C */
     Vec4f position;                /* 0x10: w is the spawner's last integer argument, as a float */
-    struct FirePuffMotion_465738 {
+    struct FirePuffMotion {
         Vec4f velocity;            /* 0x20: w is the gravity */
         u32 rgba_start;            /* 0x30: the colour it lerps from */
         u32 rgba_end;              /* 0x34: the colour it lerps to */
@@ -38,7 +39,7 @@ FirePuff_465738 *func_L39_005C5838(u128_465738 *position, u128_465738 *velocity,
     extern FirePuff_465738 *func_003C7B98(s32);
     extern u8 func_0019D650(void);
     FirePuff_465738 *puff;
-    struct FirePuffMotion_465738 *motion;
+    struct FirePuffMotion *motion;
     if (life == 0) return 0;
     puff = func_003C7B98(15);
     if (puff != 0) {

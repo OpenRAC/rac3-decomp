@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003DB680 (src/levels/shared/L01_003D9510.c). */
 #include "common.h"
 #include "vu0.h"
@@ -11,15 +13,15 @@ typedef struct {
     u8 pad_24[0x28 - 0x24];
     f32 phase;
     u8 pad_2C[0x30 - 0x2C];
-} Duck_3DB428;
-extern Duck_3DB428 D_L01_002A2EC0[];
-extern Duck_3DB428 D_L01_002A2EC0[64];
+} DuckV5Slot;
+extern DuckV5Slot duck_v5_slots_us[];
+extern DuckV5Slot duck_v5_slots_us[64];
 
 /* localdecomp:start func_L01_003D9AB0 */
-void func_L01_003D9AB0(void) {
+void duck_v5_spawn_us(void) {
     extern f32 func_0037E250(f32, f32);
-    Duck_3DB428 *p = D_L01_002A2EC0;
-    Duck_3DB428 *end = (Duck_3DB428 *)((u8 *)p + 0xC00);
+    DuckV5Slot *p = duck_v5_slots_us;
+    DuckV5Slot *end = (DuckV5Slot *)((u8 *)p + 0xC00);
     do {
         if (!p->active) {
             p->active = 1;

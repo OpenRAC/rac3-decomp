@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
 
 /* NTSC-U counterpart of func_L03_003307D0 (src/levels/03_starship_phoenix/L03_0032FBA8.c) */
 #include "vu0.h"
@@ -11,9 +12,9 @@ typedef struct {
     s32 color[4];
     f32 uv[4][2];
     long x70, x78, x80, x88;
-} Q_003307D0;
-typedef struct { u8 pad0[0xE0]; f32 scroll[2]; u8 padE8[0xFC - 0xE8]; u8 bFC; } S_003307D0;
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; S_003307D0 *p68; } A_003307D0;
+} ChallengePlaneQuad;
+typedef struct { u8 pad0[0xE0]; f32 scroll[2]; u8 padE8[0xFC - 0xE8]; u8 bFC; } ChallengePlaneVars;
+typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; ChallengePlaneVars *p68; } ChallengePlaneMoby;
 extern f32 D_001DD150_sda[2];
 __asm__(".extern D_001DD150_sda, 8");
 extern long func_00384EC0(s32);
@@ -24,11 +25,11 @@ extern void func_003CD830(void *, s32, s32);
 static __inline__ s32 left_003307D0(s32 i) { return i < 2; }
 static __inline__ s32 top_003307D0(s32 i) { return i & 1; }
 
-void func_L03_00330100(void *arg) {
-    A_003307D0 *a = arg;
-    S_003307D0 *s = a->p68;
+void challenge_draw_scrolling_plane_us(void *arg) {
+    ChallengePlaneMoby *a = arg;
+    ChallengePlaneVars *s = a->p68;
     vu0_v4 pos;
-    Q_003307D0 q;
+    ChallengePlaneQuad q;
     f32 off[4];
     s32 i;
     s32 j;

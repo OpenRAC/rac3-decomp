@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_clan_screen_update_member_list.h"
 
 /* declared by functions of L39_00694418.c, which this file was cut from */
 typedef struct {
@@ -6,12 +10,12 @@ typedef struct {
     u8 fc8;
     s32 fcc;
     s32 fd0;
-} R_006948A0;
+} MpClanStatusMessage;
 typedef struct {
     s32 f0;
     s32 f4;
-    R_006948A0 **f8;
-} E_006948A0;
+    MpClanStatusMessage **f8;
+} MpClanStatusMessageList;
 typedef struct {
     u8 pad0[0x3EC];
     u8 f3ec;
@@ -20,10 +24,10 @@ typedef struct {
     u8 pad1[0x3FC - 0x3F5];
     s32 f3fc;
     u8 pad2[0x404 - 0x400];
-    E_006948A0 entries[1];
-} Q_006948A0;
-typedef struct { u8 pad[0x38]; Q_006948A0 *f38; } G_006948A0;
-extern void *func_00381FF0(s32);
+    MpClanStatusMessageList entries[1];
+} MpClanStatusMessageData;
+typedef struct { u8 pad[0x38]; MpClanStatusMessageData *f38; } MpClanStatusLobby;
+extern void *text_get(s32);
 
 /* localdecomp:start func_L39_006949F0 */
 /*
@@ -35,12 +39,12 @@ typedef struct {
     u8 pad[0x1C];
     s32 id;
     char name[1];
-} I_006949F0;
+} MpClanRosterMember;
 typedef struct {
     s32 f0;
     s32 count;
-    I_006949F0 **items;
-} E_006949F0;
+    MpClanRosterMember **items;
+} MpClanRoster;
 typedef struct {
     u8 pad0[0x38];
     s32 f38;
@@ -52,42 +56,42 @@ typedef struct {
     u8 pad3[7];
     s32 f3c4;
     u8 pad4[4];
-    E_006949F0 ent[1];
-} M_006949F0;
-typedef struct L_006949F0 L_006949F0;
+    MpClanRoster ent[1];
+} MpClanRosterData;
+typedef struct MpClanRosterListWidget MpClanRosterListWidget;
 typedef struct {
     u8 pad0[0x20];
-    s32 (*mode)(L_006949F0 *, s32, s32);
+    s32 (*mode)(MpClanRosterListWidget *, s32, s32);
     u8 pad1[0x6C - 0x24];
-    void (*items)(L_006949F0 *, s32, char **);
+    void (*items)(MpClanRosterListWidget *, s32, char **);
     u8 pad2[0x88 - 0x70];
-    void (*select)(L_006949F0 *, s32);
-    s32 (*get)(L_006949F0 *);
-} LV_006949F0;
-struct L_006949F0 {
+    void (*select)(MpClanRosterListWidget *, s32);
+    s32 (*get)(MpClanRosterListWidget *);
+} MpClanRosterListVtbl;
+struct MpClanRosterListWidget {
     u8 pad[0x60];
-    LV_006949F0 *vt;
+    MpClanRosterListVtbl *vt;
 };
 typedef struct {
     u8 pad0[0x114];
-    L_006949F0 *f114;
+    MpClanRosterListWidget *f114;
     u8 pad1[0x2BC - 0x118];
     u8 refresh_pending;
     u8 pad2[3];
     s32 shown_change_count;
     s32 member_count;
     s32 member_ids[65];
-} S_006949F0;
-extern char D_L39_00247EE0[];
-extern G_006948A0 *D_L39_0024D760_006949F0;
-extern void func_L39_006D08E8(M_006949F0 *);
-extern s32 func_00120884(void *);
-extern void func_L39_005958F8(char *, char *, s32);
+} MpClanRosterScreen;
+extern char mp_clan_screen_blank_text[];
+extern MpClanStatusLobby *mp_lobby_context;
+extern void mp_clan_request_members(MpClanRosterData *);
+extern s32 mp_strlen(void *);
+extern void text_from_utf8_n(char *, char *, s32);
 
-void func_L39_006949F0(S_006949F0 *menu)
+void mp_clan_screen_update_member_list(MpClanRosterScreen *menu)
 {
-    M_006949F0 *clan = (M_006949F0 *)D_L39_0024D760_006949F0->f38;
-    E_006949F0 *member_list = 0;
+    MpClanRosterData *clan = (MpClanRosterData *)mp_lobby_context->f38;
+    MpClanRoster *member_list = 0;
     s32 selected_id;
     s32 row;
     s32 j;
@@ -102,7 +106,7 @@ void func_L39_006949F0(S_006949F0 *menu)
     }
     if (menu->refresh_pending && !clan->f3bc) {
         menu->shown_change_count = clan->f3c4;
-        func_L39_006D08E8(clan);
+        mp_clan_request_members(clan);
         menu->refresh_pending = 0;
     }
     if (member_list == 0) {
@@ -124,7 +128,7 @@ void func_L39_006949F0(S_006949F0 *menu)
     menu->member_ids[0] = clan->f38;
     cursor_row = 0;
     for (j = 0; j < menu->member_count; j++) {
-        I_006949F0 *member = member_list->items[j];
+        MpClanRosterMember *member = member_list->items[j];
         if (member->id == menu->member_ids[0]) {
             names[0] = member->name;
         } else {
@@ -141,7 +145,7 @@ void func_L39_006949F0(S_006949F0 *menu)
             char name_buffers[64][0x50];
 
             for (c = 0; c < menu->member_count; c++) {
-                func_L39_005958F8(name_buffers[c], names[c], func_00120884(names[c]));
+                text_from_utf8_n(name_buffers[c], names[c], mp_strlen(names[c]));
                 names[c] = name_buffers[c];
             }
             menu->f114->vt->mode(menu->f114, 3, 0);
@@ -150,7 +154,7 @@ void func_L39_006949F0(S_006949F0 *menu)
 
         }
     } else {
-        char *empty_rows[2] = { D_L39_00247EE0, (char *)func_00381FF0(0x101B) };
+        char *empty_rows[2] = { mp_clan_screen_blank_text, (char *)text_get(0x101B) };
         menu->f114->vt->mode(menu->f114, 2, 0);
         menu->f114->vt->items(menu->f114, 2, empty_rows);
         menu->f114->vt->select(menu->f114, cursor_row);

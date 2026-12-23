@@ -1,33 +1,36 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* declared by functions of L39_006BA5C0.c, which this file was cut from */
-void func_L39_006CC158(void *, s32);
+void mp_game_settings_dispose(void *, s32);
 
 /* declared by functions of L39_006BBB38.c, which this file was cut from */
-extern u8 *D_L39_0024D760;
+extern u8 *mp_lobby_context;
 
 /* localdecomp:start func_L39_006BDE00 */
 /* best: 80 diff with --as ps2as (file flags lack @ps2as: lui/ori float consts need it).
- * Remaining: (1) retail loads game+0x164 into $v1 after func_L39_006DAB18, mine $v0;
+ * Remaining: (1) retail loads game+0x164 into $v1 after `mp_channel_request_players`, mine $v0;
  * (2) retail copies found ($t1) to $v0 before 'beql' in the 2nd loop, like an inlined
  * helper's return value (list-contains-id search); a scoped temp gets propagated away.
  * Everything else lines up (the rest of the diff is the 2-instruction shift). */
 __asm__(".extern D_L39_0024D760, 16");
-extern u8 *D_L39_0024D760;
-extern char D_L39_002494F0[];
-extern char D_L39_0037D7C8[][0x40];
+extern u8 *mp_lobby_context;
+extern char mp_city_heading_count_format[];
+extern char mp_city_player_names[][0x40];
 typedef struct { s32 words[0x23]; } CityWordsRef;
 typedef struct { s32 header; s32 count; u8 **items; } CityHeaderData;
 typedef struct { u8 pad[0x178]; CityHeaderData lists[1]; } CityData;
 typedef struct { u8 pad[0x28]; CityHeaderData lists[1]; } CityData4;
-s32 func_L39_006DAB18(void *);
-s32 func_00381FF0(s32);
-s32 func_00120048(void *, char *, ...);
-s32 func_00120884(char *);
-void func_L39_005958F8(void *, void *, s32);
-void func_L39_006BE580(s32 *, s32 *);
-void func_L39_006BE598(s32 *, s32 *);
-void func_L39_006BE5B0(CityWordsRef *, CityWordsRef *);
+s32 mp_channel_request_players(void *);
+s32 text_get(s32);
+s32 mp_sprintf(void *, char *, ...);
+s32 mp_strlen(char *);
+void text_from_utf8_n(void *, void *, s32);
+void mp_city_swap_names(s32 *, s32 *);
+void mp_city_swap_accounts(s32 *, s32 *);
+void mp_city_swap_players(CityWordsRef *, CityWordsRef *);
 
 typedef struct {
     u8 pad0[0x134];
@@ -46,9 +49,9 @@ typedef struct {
 
 /* mp_city_refresh_players: (screen) Fetch channel players, keep names and account records
  * together while sorting and restore the selected account. */
-void func_L39_006BDE00(CityHeadingData *screen) {
+void mp_city_refresh_players(CityHeadingData *screen) {
     char *names[0xE0];
-    u8 *channels = *(u8 **)(D_L39_0024D760 + 0x4C);
+    u8 *channels = *(u8 **)(mp_lobby_context + 0x4C);
     u8 *group = 0;
     u8 *buddies;
     u8 *widget;
@@ -65,9 +68,9 @@ void func_L39_006BDE00(CityHeadingData *screen) {
     if (*(s32 *)(channels + 0x170) >= 0) {
         group = (u8 *)&((CityData *)channels)->lists[*(s32 *)(channels + 0x170)];
     }
-    buddies = *(u8 **)(D_L39_0024D760 + 0x34);
+    buddies = *(u8 **)(mp_lobby_context + 0x34);
     if (screen->requestPlayers == 1 && *(u8 *)(channels + 0x15D) == 0 && screen->changingCity == 0) {
-        func_L39_006DAB18(channels);
+        mp_channel_request_players(channels);
         selection = (screen->revision = *(s32 *)(channels + 0x164));
         screen->requestPlayers = 0;
     }
@@ -79,7 +82,7 @@ void func_L39_006BDE00(CityHeadingData *screen) {
     if (group == 0 || *(s32 *)(channels + 0x164) == screen->revision) {
         return;
     }
-    func_00120048(screen->heading + 0x14, D_L39_002494F0, func_00381FF0(0x1005), *(s32 *)(group + 4));
+    mp_sprintf(screen->heading + 0x14, mp_city_heading_count_format, text_get(0x1005), *(s32 *)(group + 4));
     screen->revision = *(s32 *)(channels + 0x164);
     total = *(s32 *)(group + 4);
     screen->count = total;
@@ -121,15 +124,15 @@ void func_L39_006BDE00(CityHeadingData *screen) {
         }
         selection = found;
         if (selection) {
-            func_L39_006BE580((s32 *)&names[otherRow], (s32 *)&names[i]);
-            func_L39_006BE598(&screen->ids[otherRow], &screen->ids[i]);
-            func_L39_006BE5B0(&screen->entries[otherRow], &screen->entries[i]);
+            mp_city_swap_names((s32 *)&names[otherRow], (s32 *)&names[i]);
+            mp_city_swap_accounts(&screen->ids[otherRow], &screen->ids[i]);
+            mp_city_swap_players(&screen->entries[otherRow], &screen->entries[i]);
             otherRow++;
         }
     }
     for (entryIndex = 0; entryIndex < screen->count; entryIndex++) {
-        func_L39_005958F8(D_L39_0037D7C8[entryIndex], names[entryIndex], func_00120884(names[entryIndex]));
-        names[entryIndex] = D_L39_0037D7C8[entryIndex];
+        text_from_utf8_n(mp_city_player_names[entryIndex], names[entryIndex], mp_strlen(names[entryIndex]));
+        names[entryIndex] = mp_city_player_names[entryIndex];
     }
     widget = screen->playerList;
     (*(void (**)(void *, s32, char **))(*(u8 **)(widget + 0x60) + 0x6C))(widget, screen->count, names);

@@ -1,12 +1,13 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* NTSC-U counterpart of func_003A78B8 (src/frontbin/3A6890.c): argument 6, and the second wait loop polls D_00142430 */
 /* localdecomp:start func_U_003A2460 */
 typedef struct { u8 p0[0x228]; f32 f228; f32 f22C; u8 p230[8]; f32 f238; f32 f23C; u8 p240[0x10]; s32 f250; s32 f254; s32 f258; } S_225980_003A2460;
-typedef struct { u8 pad[0x90]; s32 f90[6]; } Q_003A2460;
+typedef struct { u8 pad[0x90]; s32 f90[6]; } LevelChangeSoundBanks;
 typedef struct { u8 p0[0x15C]; s32 f15C; u8 p160[4]; s32 f164; } S_142430_003A2460;
 extern u8 D_001CCFD0_003A2460[];
-extern Q_003A2460 D_001A30B0_003A2460;
+extern LevelChangeSoundBanks D_001A30B0_003A2460;
 extern S_225980_003A2460 D_U_00225980_003A2460;
 extern S_142430_003A2460 D_00142430_003A2460;
 extern s32 D_U_001D9D84_003A2460;
@@ -48,7 +49,7 @@ extern s32 func_U_003953F0_003A2460(void);
 extern void func_0013CF40_003A2460(s32);
 extern long func_0013CDF0_003A2460(s32);
 extern void func_U_003A4580_003A2460(void);
-void func_U_003A2460(void) {
+void level_change(void) {
     s32 i;
     S_225980_003A2460 *q;
     if (func_U_003B7FD8_003A2460() != 0) return;

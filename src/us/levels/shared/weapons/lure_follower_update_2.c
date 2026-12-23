@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L10_003B0940 (src/levels/shared/L10_003AEE90.c) */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003AEE90;
@@ -14,14 +15,14 @@ typedef struct M_003AEE90 {
     u8 pad44[0x1C];
     u8 b60;
     u8 pad61[7];
-    struct P_003AEE90 *pv;
+    struct LureFollowerVars *pv;
     u8 pad6C[0x2A];
     u16 h96;
     s32 w98;
     u8 pad9C[0x5C];
     f32 fF8;
 } __attribute__((aligned(16))) M_003AEE90;
-typedef struct P_003AEE90 {
+typedef struct LureFollowerVars {
     u8 pad0[0x61];
     u8 b61;
     u8 pad62[0xE];
@@ -67,11 +68,11 @@ typedef struct P_003AEE90 {
     u8 pad51C[0x24];
     V4_003AEE90 v540;
     V4_003AEE90 v550;
-} P_003AEE90;
+} LureFollowerVars;
 #include "vu0.h"
-extern void func_L01_00441FB8(M_003AEE90 *, s32, s32);
-extern void func_L01_00458A70(f32, f32, f32, f32, M_003AEE90 *);
-extern void func_L10_003AE9F8(void *);
+extern void moby_set_state(M_003AEE90 *, s32, s32);
+extern void walker_set_params(f32, f32, f32, f32, M_003AEE90 *);
+extern void lure_follower_init_us(void *);
 
 /* localdecomp:start func_L10_003AE9F8 */
 #include "vu0.h"
@@ -145,13 +146,13 @@ typedef struct {
     V4_003AEE90 v520;
     u8 pad530[0x20];
     V4_003AEE90 v550;
-} S_003B0940;
+} LureFollowerInitVars;
 
-void func_L10_003AE9F8(void *arg) {
+void lure_follower_init_us(void *arg) {
     M_003AEE90 *m = arg;
-    S_003B0940 *p;
+    LureFollowerInitVars *p;
 
-    p = (S_003B0940 *)m->pv;
+    p = (LureFollowerInitVars *)m->pv;
     p->f40 = 0.45f;
     p->b39 = 1;
     p->f70 = 0.3f;
@@ -171,7 +172,7 @@ void func_L10_003AE9F8(void *arg) {
     p->fA0 = 0.34906584f;
     p->f9C = 0.0027222223f;
     p->wA8 |= 0x80;
-    func_L01_00458A70(0.0044444446f, 0.016666668f, 0.0052359877f, 0.13962635f, m);
+    walker_set_params(0.0044444446f, 0.016666668f, 0.0052359877f, 0.13962635f, m);
     p->b170 = 0xA;
     p->b1A8 = 4;
     p->f190 = 0.3f;
@@ -199,6 +200,6 @@ void func_L10_003AE9F8(void *arg) {
     p->w3DC = 0;
     p->v550 = m->pos;
     qzero(&p->v520);
-    func_L01_00441FB8(m, 1, 1);
+    moby_set_state(m, 1, 1);
 }
 /* localdecomp:end func_L10_003AE9F8 */

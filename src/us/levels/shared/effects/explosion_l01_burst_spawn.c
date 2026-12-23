@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 #include "vu0.h"
 
@@ -22,16 +24,16 @@ extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
 extern f32 func_0037E250(f32, f32);
 extern void func_003886E8(void *, void *, f32);
-extern void func_L01_003D72E0(void *, void *, f32, f32, s32, f32, s32, s32, s32, void *, s32);
-extern u8 *func_L01_00472438(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern void fire_burst_spawn(void *, void *, f32, f32, s32, f32, s32, s32, s32, void *, s32);
+extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_L01_0032FE90(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern u8 D_L01_00221118[];
+extern u8 particle_type_textures_us[];
 __asm__(".extern D_L01_00221118, 16");
 
 /* Spawns a spray of particles at a position: one larger burst, an occasional extra effect, then n
- * random-direction particles via func_L01_00472438, some with a second smaller flatter particle. */
-void func_L01_003B6CF0(f32 x, u8 *p, s32 n, u8 *a, s32 cnt, s32 w) {
+ * random-direction particles via `particle_spawn_spinning_sprite`, some with a second smaller flatter particle. */
+void explosion_l01_burst_spawn_us(f32 x, u8 *p, s32 n, u8 *a, s32 cnt, s32 w) {
     u8 loc[0x10];
     u8 *r;
     s32 k;
@@ -39,7 +41,7 @@ void func_L01_003B6CF0(f32 x, u8 *p, s32 n, u8 *a, s32 cnt, s32 w) {
     s32 v;
 
     func_0037E2F0(loc, D_001DE80C_sda * 0.5f * 0.016666668f, D_001DE80C_sda * 0.016666668f);
-    func_L01_003D72E0(p, loc, -1e+05f, x * 3.5f, D_001DE814_sda, -5.0f, 7, 5, n, a, 0);
+    fire_burst_spawn(p, loc, -1e+05f, x * 3.5f, D_001DE814_sda, -5.0f, 7, 5, n, a, 0);
     if (cnt > 0) {
         if (func_0037E1D8(cnt) == 0) {
             func_L01_0032FE90(p, x, 0, 2, 2, 2, 1, 2, 1, 0.0f, 0.0f, 0.0f,
@@ -48,7 +50,7 @@ void func_L01_003B6CF0(f32 x, u8 *p, s32 n, u8 *a, s32 cnt, s32 w) {
         }
     }
     if (n > 0) {
-        u8 *tb = D_L01_00221118;
+        u8 *tb = particle_type_textures_us;
         cnt = n;
         v = 0xF2;
         do {
@@ -58,7 +60,7 @@ void func_L01_003B6CF0(f32 x, u8 *p, s32 n, u8 *a, s32 cnt, s32 w) {
             fa = fa * x;
             fa = fa * 2.1e+05f;
             t = func_0037E250(D_001DE828_sda * 0.6f, D_001DE828_sda);
-            r = func_L01_00472438(p, loc, w, k, 0x7F407FFF, 0x407FFF, fa, fa, t, 0);
+            r = particle_spawn_spinning_sprite(p, loc, w, k, 0x7F407FFF, 0x407FFF, fa, fa, t, 0);
             if (r != 0) {
                 r[9] = (u8)v;
                 r[2] = ((u8 *)*(u8 **)(tb + 0x184))[3];
@@ -74,7 +76,7 @@ void func_L01_003B6CF0(f32 x, u8 *p, s32 n, u8 *a, s32 cnt, s32 w) {
                 f21 = f21 * 2.1e+05f;
                 f20 = f20 * 2.1e+05f;
                 t = func_0037E250(D_001DE82C_sda * 0.6f, D_001DE82C_sda);
-                r = func_L01_00472438(p, loc, w, k, 0x7F0048FF, 0x48FF, f20, f21, t, 0);
+                r = particle_spawn_spinning_sprite(p, loc, w, k, 0x7F0048FF, 0x48FF, f20, f21, t, 0);
                 if (r != 0) {
                     r[9] = (u8)v;
                     r[2] = ((u8 *)*(u8 **)(tb + 0x184))[3];

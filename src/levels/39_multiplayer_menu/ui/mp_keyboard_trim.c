@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_006ABBB8 */
-s32 func_00120884(u8 *);
+s32 mp_strlen(u8 *);
 
 /* from rac4-decomp's func_L00_0071AC50, renamed, constants adapted */
 /* mp_keyboard_trim: (screen) Remove trailing spaces in place and return the edit buffer for
  * copying to the caller. */
-u8 *func_L39_006ABBB8(u8 *screen) {
+u8 *mp_keyboard_trim(u8 *screen) {
     u8 *text = screen + 0x2c8;
-    s32 length = func_00120884(text) - 1;
+    s32 length = mp_strlen(text) - 1;
     if (length > 0 && text[length] == 0x20) {
         do {
             length--;

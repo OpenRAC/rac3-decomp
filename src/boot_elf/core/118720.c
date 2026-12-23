@@ -1,60 +1,61 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 116F80.c's earlier functions */
-extern void func_0011B240(s32);
-extern void func_0013AFE8(s32) __attribute__((noreturn));
+extern void libc_raise(s32);
+extern void program_terminate(s32) __attribute__((noreturn));
 
-typedef struct Reent_116F98 {
+typedef struct AssertReent {
     u8 pad0[0xC];
     void *err;
-} Reent_116F98;
-extern void *D_0013D770[];
-extern char D_00150080[];
-extern s32 func_00118950(void *, char *, ...);
-extern void func_00116F80(void);
+} AssertReent;
+extern void *libc_impure_ptr[];
+extern char libc_assert_format[];
+extern s32 libc_fprintf(void *, char *, ...);
+extern void libc_abort(void);
 
-typedef struct At_116FD0 {
-    struct At_116FD0 *next;
+typedef struct AtexitBlock {
+    struct AtexitBlock *next;
     s32 ind;
     void (*fns[32])(void);
-} At_116FD0;
+} AtexitBlock;
 typedef struct {
     u8 pad148[0x148];
-    At_116FD0 *atexit;
-    At_116FD0 atexit0;
-} Reent_116FD0;
-extern void *D_0013D770[];
-extern void *func_001194E8(u32);
+    AtexitBlock *atexit;
+    AtexitBlock atexit0;
+} AtexitReent;
+extern void *libc_impure_ptr[];
+extern void *libc_malloc(u32);
 
-extern long func_0011BFD8(s32, s32, s32);
+extern long libc_strtol(s32, s32, s32);
 
 extern s32 func_0011A160();
 
-typedef struct Bigint_1171C8 {
-    struct Bigint_1171C8 *next;
+typedef struct Bigint {
+    struct Bigint *next;
     s32 k;
     s32 maxwds;
     s32 sign;
     s32 wds;
     u32 x[1];
-} Bigint_1171C8;
-extern s32 func_0011ABB8(Bigint_1171C8 *, Bigint_1171C8 *);
+} Bigint;
+extern s32 libc_bigint_compare(Bigint *, Bigint *);
 
-/* func_00118660: returns the global pointer stored at D_0013D770.
-   Retail reaches D_0013D770 through lui/%lo, so the global is declared as an
+/* `get_reent`: returns the global pointer stored at `libc_impure_ptr`.
+   Retail reaches `libc_impure_ptr` through lui/%lo, so the global is declared as an
    unsized array (never small data) and read at offset 0. */
 
-extern void *D_0013D770[];
+extern void *libc_impure_ptr[];
 
 /* localdecomp:start func_00118720 */
-typedef struct Reent_00118720 {
+typedef struct CleanupReent {
     u8 pad0[0x38];
     void *cleanup;
-} Reent_00118720;
-typedef struct File_00118720 {
+} CleanupReent;
+typedef struct FflushFile {
     u8 *p;
     s32 r;
     s32 w;
@@ -69,29 +70,29 @@ typedef struct File_00118720 {
     void *seek;
     void *close;
     u8 pad30[0x24];
-    Reent_00118720 *data;
-} File_00118720;
-extern void *D_0013D770[];
-extern void func_001188C0(Reent_00118720 *);
-extern s32 func_00119258(void *, void *);
+    CleanupReent *data;
+} FflushFile;
+extern void *libc_impure_ptr[];
+extern void sinit(CleanupReent *);
+extern s32 libc_fwalk(void *, void *);
 
 /* Writes out the buffered output of stream fp, or of every open stream when fp is 0. Returns 0
    on success; on a write error it sets the stream's error flag (0x40) and returns -1. */
-s32 func_00118720(File_00118720 *fp)
+s32 libc_fflush(FflushFile *fp)
 {
     u8 *data_start;
     s32 remaining;
     s32 t;
 
     if (fp == 0) {
-        return func_00119258(D_0013D770[0], func_00118720);
+        return libc_fwalk(libc_impure_ptr[0], libc_fflush);
     }
     if (fp->data == 0) {
-        fp->data = D_0013D770[0];
+        fp->data = libc_impure_ptr[0];
     }
     do {
         if (fp->data->cleanup == 0) {
-            func_001188C0(fp->data);
+            sinit(fp->data);
         }
     } while (0);
     t = fp->flags;

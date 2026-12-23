@@ -1,14 +1,17 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_07.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L07_003BF158 */
 /* Spawns a homing shot (class 0x1A9F) and, recursively, the rest of its chain of count segments,
    each fainter than the one before. Returns the moby, or 0. */
-u8 *func_L07_003BF158(u8 *owner, u128_t *position, u128_t *rotation, s32 target, u8 damage, s32 count, s32 index) {
-    extern u8 *func_003C24B0(s32, s32);
-    extern void func_003C7C38(void *);
-    u8 *moby = func_003C24B0(0x1A9F, 0x80);
+u8 *arena_homing_shot_spawn(u8 *owner, u128_t *position, u128_t *rotation, s32 target, u8 damage, s32 count, s32 index) {
+    extern u8 *moby_spawn(s32, s32);
+    extern void moby_update_bounds(void *);
+    u8 *moby = moby_spawn(0x1A9F, 0x80);
     u8 *vars;
     u128_t *moby_position, *moby_rotation;
     if (moby != 0) {
@@ -33,9 +36,9 @@ u8 *func_L07_003BF158(u8 *owner, u128_t *position, u128_t *rotation, s32 target,
             *(u16 *)(moby + 0x34) |= 9;
         }
         if (index + 1 < count) {
-            *(u8 **)vars = func_L07_003BF158(moby, moby_position, moby_rotation, target, damage, count, index + 1);
+            *(u8 **)vars = arena_homing_shot_spawn(moby, moby_position, moby_rotation, target, damage, count, index + 1);
         }
-        func_003C7C38(moby);
+        moby_update_bounds(moby);
     }
     return moby;
 }
@@ -43,12 +46,12 @@ u8 *func_L07_003BF158(u8 *owner, u128_t *position, u128_t *rotation, s32 target,
 
 /* localdecomp:start func_L07_003BF2D0 */
 /* Clears mode bit 1 on this segment and all that follow, probably making them visible. */
-void func_L07_003BF2D0(void *moby) {
+void arena_homing_shot_show_chain(void *moby) {
     void *next;
 
     next = *(*(void ***)((u8 *)moby + 0x68));
     if (next != 0) {
-        func_L07_003BF2D0(next);
+        arena_homing_shot_show_chain(next);
     }
     *(u16 *)((u8 *)moby + 0x34) = (u16) ((*(u16 *)((u8 *)moby + 0x34)) & 0xFFFE);
 }
@@ -56,9 +59,9 @@ void func_L07_003BF2D0(void *moby) {
 
 /* localdecomp:start func_L07_003BF318 */
 /* Gives every following segment of the chain the position and rotation of a. */
-void func_L07_003BF318(u8 *leader, u8 *segment) {
+void arena_homing_shot_move_chain(u8 *leader, u8 *segment) {
     if (segment != 0) {
-        func_L07_003BF318(segment, **(u8 ***)(segment + 0x68));
+        arena_homing_shot_move_chain(segment, **(u8 ***)(segment + 0x68));
         *(u128_t *)(segment + 0x10) = *(u128_t *)(leader + 0x10);
         *(u128_t *)(segment + 0xF0) = *(u128_t *)(leader + 0xF0);
     }
@@ -66,17 +69,17 @@ void func_L07_003BF318(u8 *leader, u8 *segment) {
 /* localdecomp:end func_L07_003BF318 */
 
 /* localdecomp:start func_L07_003BF368 */
-void func_003C2880(void *);
+void moby_remove(void *);
 
 /* Removes the moby and every segment after it. */
-void func_L07_003BF368(void *moby) {
+void arena_homing_shot_remove_chain(void *moby) {
     void *next;
 
     next = *(*(void ***)((u8 *)moby + 0x68));
     if (next != 0) {
-        func_L07_003BF368(next);
+        arena_homing_shot_remove_chain(next);
     }
-    func_003C2880(moby);
+    moby_remove(moby);
 }
 /* localdecomp:end func_L07_003BF368 */
 
@@ -84,11 +87,11 @@ void func_L07_003BF368(void *moby) {
 typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_003BF3A8;
 /* Turns the moby's yaw toward the target by at most maxTurn radians; if a direction is given,
    only while the target lies ahead of it. */
-void func_L07_003BF3A8(u8 *moby, u8 *target, f32 max_turn, void *direction) {
-    extern f32 func_0038CE68(void *, void *);
-    extern f32 func_0038D160(f32, f32);
-    extern f32 func_0038DB00(f32, f32);
-    extern f32 func_0038DAB8(f32, f32);
+void arena_homing_shot_turn_toward(u8 *moby, u8 *target, f32 max_turn, void *direction) {
+    extern f32 vec3_dot(void *, void *);
+    extern f32 fast_atan2(f32, f32);
+    extern f32 angle_sub(f32, f32);
+    extern f32 angle_add(f32, f32);
     V_003BF3A8 to_target;
     f32 angle;
     if (target != 0) {
@@ -98,13 +101,13 @@ void func_L07_003BF3A8(u8 *moby, u8 *target, f32 max_turn, void *direction) {
             "vsub.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, %0\n"
             : "=m"(to_target) : "r"(target), "r"(moby) : "vf1", "vf2", "memory");
-        if (direction == 0 || func_0038CE68(&to_target, direction) > 0.0f) {
-            angle = func_0038D160(*(f32 *)(target + 0x10) - *(f32 *)(moby + 0x10),
+        if (direction == 0 || vec3_dot(&to_target, direction) > 0.0f) {
+            angle = fast_atan2(*(f32 *)(target + 0x10) - *(f32 *)(moby + 0x10),
                                   *(f32 *)(target + 0x14) - *(f32 *)(moby + 0x14));
-            angle = func_0038DB00(angle, *(f32 *)(moby + 0xF8));
+            angle = angle_sub(angle, *(f32 *)(moby + 0xF8));
             if (angle > max_turn) angle = max_turn;
             else if (angle < -max_turn) angle = -max_turn;
-            *(f32 *)(moby + 0xF8) = func_0038DAB8(*(f32 *)(moby + 0xF8), angle);
+            *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), angle);
         }
     }
 }
@@ -125,21 +128,21 @@ void func_L07_003BF3A8(u8 *moby, u8 *target, f32 max_turn, void *direction) {
 /* localdecomp:start func_L07_003BF480 */
 extern f32 D_001DE520_sda[] __attribute__((section(".sdata"))); __asm__(".extern D_001DE520_sda, 4");
 extern s32 D_001DE510_sda[] __attribute__((section(".sdata"))); __asm__(".extern D_001DE510_sda, 4");
-extern u8 D_L07_0021EC98[];
+extern u8 particle_texture_lists_l07[];
 /* Emits the shot's flight effects behind it: a flash effect moby, two sparks and, one frame in
    six, an extra sprite particle. */
-void func_L07_003BF480(u8 *moby) {
-    extern s32 func_00382468(s32);
-    extern s32 func_00382498(s32, s32);
-    extern f32 func_003824E0(f32, f32);
-    extern void func_L07_003B9C28(void *, s32, s32, s32, s32, f32, f32, f32, f32);
-    extern void func_0038D750(void *, s32, f32);
-    extern void func_0038D810(void *, void *);
-    extern void func_0038CE20(void *, void *, f32);
-    extern void func_0038D000(void *, void *, void *);
-    extern void func_003C4C18(void *, f32);
-    extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+void arena_homing_shot_emit_effects(u8 *moby) {
+    extern s32 rand_below(s32);
+    extern s32 rand_int(s32, s32);
+    extern f32 rand_range(f32, f32);
+    extern void fx_flash_spawn(void *, s32, s32, s32, s32, f32, f32, f32, f32);
+    extern void quat_from_axis_rotation(void *, s32, f32);
+    extern void front_mat3_from_quat(void *, void *);
+    extern void vec_scale(void *, void *, f32);
+    extern void vec_rotate_by_matrix(void *, void *, void *);
+    extern void vec_jitter(void *, f32);
+    extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     f32 yaw_rotation[4];
     f32 matrix[3][4];
     V_003BF3A8 tail, position, velocity, scratch;
@@ -149,15 +152,15 @@ void func_L07_003BF480(u8 *moby) {
     f32 scale;
     u8 *base;
 
-    index = (u8)func_00382468(3);
+    index = (u8)rand_below(3);
     scale = D_001DE520_sda[index];
     tint = D_001DE510_sda[index];
-    func_L07_003B9C28(moby + 0x10, 8, 2, tint, tint, scale * 3.0f, scale * 15.0f, scale * 3.0f, scale * 8.0f);
-    func_0038D750(yaw_rotation, 2, *(f32 *)(moby + 0xF8));
-    func_0038D810(yaw_rotation, matrix);
-    func_0038CE20(&tail, matrix, 1.25f);
+    fx_flash_spawn(moby + 0x10, 8, 2, tint, tint, scale * 3.0f, scale * 15.0f, scale * 3.0f, scale * 8.0f);
+    quat_from_axis_rotation(yaw_rotation, 2, *(f32 *)(moby + 0xF8));
+    front_mat3_from_quat(yaw_rotation, matrix);
+    vec_scale(&tail, matrix, 1.25f);
     vec_add_ab(&tail, moby + 0x10, &tail);
-    base = D_L07_0021EC98;
+    base = particle_texture_lists_l07;
     for (i = 1; i >= 0; i--) {
         s32 life;
         s32 rotation;
@@ -165,26 +168,26 @@ void func_L07_003BF480(u8 *moby) {
         u8 *particle;
 
         *(u128_t *)&position = *(u128_t *)&tail;
-        func_003C4C18(&position, 1.5f);
+        vec_jitter(&position, 1.5f);
         *(u128_t *)&scratch = 0;
-        scratch.y = func_00382468(2) ? -0.060000002f : 0.060000002f;
+        scratch.y = rand_below(2) ? -0.060000002f : 0.060000002f;
         scratch.z = 0.060000002f;
         *(u128_t *)&velocity = *(u128_t *)&scratch;
-        func_0038D000(&velocity, &velocity, matrix);
-        func_003C4C18(&velocity, 0.0200000014f);
-        life = func_00382498(17, 33);
+        vec_rotate_by_matrix(&velocity, &velocity, matrix);
+        vec_jitter(&velocity, 0.0200000014f);
+        life = rand_int(17, 33);
         rotation = 254;
-        if (func_00382468(2) != 0) {
+        if (rand_below(2) != 0) {
             rotation = 2;
         }
-        size = func_003824E0(126000.0078125f, 189000.0f);
-        particle = func_L01_00475C60(&position, &velocity, life, rotation, 0x7F5786AE, 0x2E475C, size, size * 1.5f, 0.0200000014f, 0);
+        size = rand_range(126000.0078125f, 189000.0f);
+        particle = particle_spawn_spinning_sprite(&position, &velocity, life, rotation, 0x7F5786AE, 0x2E475C, size, size * 1.5f, 0.0200000014f, 0);
         if (particle != 0) {
             particle[2] = **(u8 **)(base + 0x10);
             particle[3] = 0x44;
         }
     }
-    if (func_00382468(6) == 0) {
+    if (rand_below(6) == 0) {
         s32 life;
         s32 color;
         s32 rotation;
@@ -192,24 +195,24 @@ void func_L07_003BF480(u8 *moby) {
         u8 *particle;
 
         *(u128_t *)&position = *(u128_t *)&tail;
-        func_003C4C18(&position, 0.15f);
+        vec_jitter(&position, 0.15f);
         *(u128_t *)&scratch = 0;
-        scratch.y = func_00382468(2) ? -0.3f : 0.3f;
+        scratch.y = rand_below(2) ? -0.3f : 0.3f;
         scratch.z = 0.2000000179f;
         *(u128_t *)&velocity = *(u128_t *)&scratch;
-        func_0038D000(&velocity, &velocity, matrix);
-        func_003C4C18(&velocity, 0.100000009f);
-        life = func_00382498(50, 67);
+        vec_rotate_by_matrix(&velocity, &velocity, matrix);
+        vec_jitter(&velocity, 0.100000009f);
+        life = rand_int(50, 67);
         color = 0x2E475C;
-        if (func_00382468(2) != 0) {
+        if (rand_below(2) != 0) {
             color = 0x5786AE;
         }
         rotation = 254;
-        if (func_00382468(2) != 0) {
+        if (rand_below(2) != 0) {
             rotation = 2;
         }
-        size = func_003824E0(42000.0f, 63000.00390625f);
-        particle = func_L01_004713C8(&position, &velocity, life, color, rotation, 127, 127, size, size, 0.0100000007f, func_00382468(3) + 10);
+        size = rand_range(42000.0f, 63000.00390625f);
+        particle = particle_spawn_sprite(&position, &velocity, life, color, rotation, 127, 127, size, size, 0.0100000007f, rand_below(3) + 10);
         if (particle != 0) {
             particle[3] = 0x44;
         }
@@ -222,33 +225,33 @@ void func_L07_003BF480(u8 *moby) {
 typedef struct {
     u8 pad0[0x10];
     f32 f10;
-} S_003BF838;
+} HomingShotVars;
 
-extern void func_L01_00404808(void (*)(void *), void *);
-void func_L07_003BF8A8(void *);
+extern void draw_callback2_add(void (*)(void *), void *);
+void arena_homing_shot_draw(void *);
 
 /* Advances the shot's animation phase, wrapping it back, and registers its draw callback. */
-void func_L07_003BF838(u8 *moby) {
-    S_003BF838 *vars = *(S_003BF838 **)(moby + 0x68);
+void arena_homing_shot_animate(u8 *moby) {
+    HomingShotVars *vars = *(HomingShotVars **)(moby + 0x68);
     f32 phase = vars->f10 + 0.036000002f;
 
     vars->f10 = phase;
     if (phase > 1.0f) {
         vars->f10 = phase - 0.180000007f;
     }
-    func_L01_00404808(func_L07_003BF8A8, moby);
+    draw_callback2_add(arena_homing_shot_draw, moby);
 }
 /* localdecomp:end func_L07_003BF838 */
 
 /* localdecomp:start func_L07_003BF8A8 */
-extern f32 D_001E1EC0[];
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DB00(f32, f32);
-extern void func_L07_003BFAE8(void *, f32, f32, u8);
+extern f32 camera_position_floats[];
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern void arena_homing_shot_draw_ribbon(void *, f32, f32, u8);
 
 /* Draw callback of a homing shot: draws a pair of ribbons for each animation step, ordered by
    which side the camera is on. */
-void func_L07_003BF8A8(void *moby_arg) {
+void arena_homing_shot_draw(void *moby_arg) {
     u8 *moby = moby_arg;
     u8 *vars;
     f32 strength, view_angle;
@@ -260,20 +263,20 @@ void func_L07_003BF8A8(void *moby_arg) {
     strength = *(f32 *)(vars + 0x10) / 0.85f;
     count = i + 1;
     if (strength > 1.0f) strength = 1.0f;
-    view_angle = func_0038D160(D_001E1EC0[0] - *(f32 *)(moby + 0x10), D_001E1EC0[1] - *(f32 *)(moby + 0x14));
-    view_angle = func_0038DB00(view_angle, *(f32 *)(moby + 0xF8));
+    view_angle = fast_atan2(camera_position_floats[0] - *(f32 *)(moby + 0x10), camera_position_floats[1] - *(f32 *)(moby + 0x14));
+    view_angle = angle_sub(view_angle, *(f32 *)(moby + 0xF8));
     if (__builtin_fabsf(view_angle) < 0.34906584f) {
         for (j = 0; j < count; i--, j++) {
             f32 t = *(f32 *)(vars + 0x10) - i * 0.15f;
-            func_L07_003BFAE8(moby, t, strength, 0);
-            func_L07_003BFAE8(moby, t, strength, 1);
+            arena_homing_shot_draw_ribbon(moby, t, strength, 0);
+            arena_homing_shot_draw_ribbon(moby, t, strength, 1);
         }
     } else {
         f32 step = 0.15f;
         side = view_angle > 0.0f;
         for (i = 0; i < count * 2; i++) {
-            if (i < count) func_L07_003BFAE8(moby, *(f32 *)(vars + 0x10) - i * step, strength, !side);
-            else func_L07_003BFAE8(moby, *(f32 *)(vars + 0x10) - (count * 2 - i - 1) * step, strength, side);
+            if (i < count) arena_homing_shot_draw_ribbon(moby, *(f32 *)(vars + 0x10) - i * step, strength, !side);
+            else arena_homing_shot_draw_ribbon(moby, *(f32 *)(vars + 0x10) - (count * 2 - i - 1) * step, strength, side);
         }
     }
 }
@@ -281,30 +284,30 @@ void func_L07_003BF8A8(void *moby_arg) {
 
 /* localdecomp:start func_L07_003BFAE8 */
 #include "vu0.h"
-typedef struct { f32 x, y, z; } V3_003BFAE8;
-extern V3_003BFAE8 D_L07_002A2A90[];
-static __inline__ void put_003BFAE8(V3_003BFAE8 *d, vu0_v4 *s) {
+typedef struct { f32 x, y, z; } HomingShotRibbonVertex;
+extern HomingShotRibbonVertex homing_shot_ribbon_vertices[];
+static __inline__ void put_003BFAE8(HomingShotRibbonVertex *d, vu0_v4 *s) {
     d->x = s->x;
     d->y = s->y;
     d->z = s->z;
 }
-extern f32 D_L07_002A2B50[];
-extern u32 D_L07_001E16C8[] __attribute__((section(".sdata")));
+extern f32 homing_shot_ribbon_texcoords[];
+extern u32 homing_shot_ribbon_colors[] __attribute__((section(".sdata")));
 
 /* Draws one curved ribbon trailing along the shot's chain of segments: t sets its length, width
    and fade, mode which side it is on. */
-void func_L07_003BFAE8(void *moby_arg, f32 age, f32 strength, u8 side)
+void arena_homing_shot_draw_ribbon(void *moby_arg, f32 age, f32 strength, u8 side)
 {
-    extern f32 func_0038D098(f32);
-    extern f32 func_0038D0B0(f32);
-    extern f32 func_003C4088(f32, f32, f32);
-    extern void func_0038D750(void *, s32, f32);
-    extern void func_0038D810(void *, void *);
-    extern void func_0038D000(void *, void *, void *);
-    extern void func_0038C750(void);
-    extern long func_00389598(s32);
-    extern void func_003A9440(s32, unsigned long);
-    extern void func_003D3A24(s32, void *, void *, void *, s32);
+    extern f32 fast_cos(f32);
+    extern f32 fast_sin(f32);
+    extern f32 lerp(f32, f32, f32);
+    extern void quat_from_axis_rotation(void *, s32, f32);
+    extern void front_mat3_from_quat(void *, void *);
+    extern void vec_rotate_by_matrix(void *, void *, void *);
+    extern void fx_strip_vu1_setup(void);
+    extern long fx_tex0(s32);
+    extern void packet_set_gs_register(s32, unsigned long);
+    extern void fx_strip(s32, void *, void *, void *, s32);
     vu0_v4 rot;
     vu0_v4 matrix_rows[3];
     vu0_v4 offset;
@@ -319,14 +322,14 @@ void func_L07_003BFAE8(void *moby_arg, f32 age, f32 strength, u8 side)
     vu0_v4 *matrix;
     u32 *colors;
 
-    blend = (1.0f - func_0038D098(age * 3.1415927f)) * 0.5f;
-    height = func_003C4088(12.0f, 8.0f, age) * strength;
-    r0 = func_003C4088(1.8f, 1.0f, age);
-    r1 = func_003C4088(3.0f, 6.0f, age);
-    a0 = func_003C4088(1.5707964f, 1.3089969f, blend);
-    a1 = func_003C4088(1.5707964f, 0.0f, blend);
+    blend = (1.0f - fast_cos(age * 3.1415927f)) * 0.5f;
+    height = lerp(12.0f, 8.0f, age) * strength;
+    r0 = lerp(1.8f, 1.0f, age);
+    r1 = lerp(3.0f, 6.0f, age);
+    a0 = lerp(1.5707964f, 1.3089969f, blend);
+    a1 = lerp(1.5707964f, 0.0f, blend);
     position = 0.0f;
-    f1 = func_003C4088(-0.5f, 4.0f, age);
+    f1 = lerp(-0.5f, 4.0f, age);
     if (age < 0.5f) {
         color = ((s32)(age * 2.0f * 128.0f) << 24) | 0x808080;
     } else {
@@ -343,32 +346,32 @@ void func_L07_003BFAE8(void *moby_arg, f32 age, f32 strength, u8 side)
     i = 0;
     matrix = matrix_rows;
     edge = 0x808080;
-    colors = D_L07_001E16C8;
+    colors = homing_shot_ribbon_colors;
     for (; i < 8; i++) {
-        func_0038D750(&rot, 2, *(f32 *)(self + 0xF8));
-        func_0038D810(&rot, matrix);
-        s = (1.0f - func_0038D098(position * 3.1415927f)) * 0.5f;
-        radius = func_003C4088(r0, r1, s);
-        angle = func_003C4088(a0, a1, s);
-        fade = func_003C4088(0.12f, f1, position);
+        quat_from_axis_rotation(&rot, 2, *(f32 *)(self + 0xF8));
+        front_mat3_from_quat(&rot, matrix);
+        s = (1.0f - fast_cos(position * 3.1415927f)) * 0.5f;
+        radius = lerp(r0, r1, s);
+        angle = lerp(a0, a1, s);
+        fade = lerp(0.12f, f1, position);
         *(vu0_q *)&offset = 0;
         offset.x = negh * position;
         offset.y = sign * fade;
-        func_0038D000(&offset, &offset, matrix);
+        vec_rotate_by_matrix(&offset, &offset, matrix);
         *(vu0_q *)&temp = 0;
-        temp.y = sign * radius * func_0038D098(angle);
-        temp.z = radius * func_0038D0B0(angle);
+        temp.y = sign * radius * fast_cos(angle);
+        temp.z = radius * fast_sin(angle);
         radial = temp;
-        func_0038D000(&radial, &radial, matrix);
+        vec_rotate_by_matrix(&radial, &radial, matrix);
         vec_add_ba(&temp, original + 0x10, &offset);
         u = s * 2.3f - phase;
-        D_L07_002A2B50[i * 4 + 1] = 1.0f;
-        put_003BFAE8(&D_L07_002A2A90[i * 2], &temp);
+        homing_shot_ribbon_texcoords[i * 4 + 1] = 1.0f;
+        put_003BFAE8(&homing_shot_ribbon_vertices[i * 2], &temp);
         vec_add_ab(&temp, &temp, &radial);
-        put_003BFAE8(&D_L07_002A2A90[i * 2 + 1], &temp);
-        D_L07_002A2B50[i * 4] = u;
-        D_L07_002A2B50[i * 4 + 2] = u;
-        D_L07_002A2B50[i * 4 + 3] = 0.0f;
+        put_003BFAE8(&homing_shot_ribbon_vertices[i * 2 + 1], &temp);
+        homing_shot_ribbon_texcoords[i * 4] = u;
+        homing_shot_ribbon_texcoords[i * 4 + 2] = u;
+        homing_shot_ribbon_texcoords[i * 4 + 3] = 0.0f;
         if (i == 0 || i == 7) {
             colors[0] = edge;
         } else {
@@ -383,10 +386,10 @@ void func_L07_003BFAE8(void *moby_arg, f32 age, f32 strength, u8 side)
         }
         colors += 2;
     }
-    func_0038C750();
-    func_003A9440(6, func_00389598(0x65));
-    func_003A9440(8, 4);
-    func_003A9440(0x42, 0x8000000044UL);
-    func_003D3A24(16, D_L07_002A2A90, D_L07_001E16C8, D_L07_002A2B50, 1);
+    fx_strip_vu1_setup();
+    packet_set_gs_register(6, fx_tex0(0x65));
+    packet_set_gs_register(8, 4);
+    packet_set_gs_register(0x42, 0x8000000044UL);
+    fx_strip(16, homing_shot_ribbon_vertices, homing_shot_ribbon_colors, homing_shot_ribbon_texcoords, 1);
 }
 /* localdecomp:end func_L07_003BFAE8 */

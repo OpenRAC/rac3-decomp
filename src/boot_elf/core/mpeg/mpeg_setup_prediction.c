@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -40,10 +41,10 @@ typedef struct {
     u8 pad808[0x820 - 0x808];
     int f820;
 } S_130AA0;
-extern char D_00151CF0[];
-void func_0013A150(void *s, char *fmt, int x);
-void func_00130398(S_130AA0 *s, int x, int y, int flags, int mode, int *mv, int *fs, int *dmvec);
-void func_00132D48();
+extern char mpeg_invalid_motion_type_message[];
+void mpeg_error_format(void *s, char *fmt, int x);
+void _getAllRefs(S_130AA0 *s, int x, int y, int flags, int mode, int *mv, int *fs, int *dmvec);
+void mpeg_start_reference_fetch();
 
 /* localdecomp:start func_00130CF0 */
 typedef struct {
@@ -54,7 +55,7 @@ typedef struct {
     s32 stride;
     u8 *src0;
     u8 *src1;
-} E_00130CF0;
+} MpegPredictionJob;
 typedef struct {
     u8 *buf;
     s32 idct_buffer;
@@ -62,34 +63,34 @@ typedef struct {
     void *ref_mb1[4];
     void (*luma_kernel[4])(void *);
     void (*chroma_kernel[4])(void *);
-    E_00130CF0 luma_job[4];
-    E_00130CF0 chroma_job[4];
+    MpegPredictionJob luma_job[4];
+    MpegPredictionJob chroma_job[4];
     s32 dst;
     s32 job_count;
     u8 pad130[0x10];
-} B_00130CF0;
+} MpegMacroblock;
 typedef struct {
     u8 pad0[0x5A0];
-    B_00130CF0 blk[2];
+    MpegMacroblock blk[2];
     s32 cur_buffer;
     u8 pad824[0xC];
     u8 *pred_buffer;
     u8 pad834[0x48];
     s32 buffer_type;
-} G_00130CF0;
-typedef struct { void *data; u8 pad4[0xC]; s32 mb_height; } R_00130CF0;
-extern void (*D_001415E0[])(void *);
-extern void (*D_00141600[])(void *);
+} MpegDecoder;
+typedef struct { void *data; u8 pad4[0xC]; s32 mb_height; } MpegReferenceImage;
+extern void (*mpeg_luma_mc_kernels[])(void *);
+extern void (*mpeg_chroma_mc_kernels[])(void *);
 
 /* Adds one motion-compensated prediction to the current macroblock's job list: notes which
    reference macroblocks to fetch and, for luma and chroma, the source lines, destination and
    half-pel kernel. mv_x and mv_y are in half pixels; average blends with the prediction already
    written. */
-void func_00130CF0(G_00130CF0 *dec, R_00130CF0 *ref_frame, s32 src_field, s32 dst_field, s32 row_offset, s32 height,
+void mpeg_setup_prediction(MpegDecoder *dec, MpegReferenceImage *ref_frame, s32 src_field, s32 dst_field, s32 row_offset, s32 height,
                    s32 mb_px, s32 mb_py, s32 mv_x, s32 mv_y, s32 field_prediction, s32 average) {
     s32 job;
-    E_00130CF0 *luma;
-    E_00130CF0 *chroma;
+    MpegPredictionJob *luma;
+    MpegPredictionJob *chroma;
     u8 *pred_buffer;
     void *mb0;
     void *mb1;
@@ -202,8 +203,8 @@ void func_00130CF0(G_00130CF0 *dec, R_00130CF0 *ref_frame, s32 src_field, s32 ds
     }
     chroma->stride = 8 << field_prediction;
     chroma_mode = (average << 2) | (half_x << 1) | half_y;
-    dec->blk[dec->cur_buffer].luma_kernel[job] = D_001415E0[luma_mode];
-    dec->blk[dec->cur_buffer].chroma_kernel[job] = D_00141600[chroma_mode];
+    dec->blk[dec->cur_buffer].luma_kernel[job] = mpeg_luma_mc_kernels[luma_mode];
+    dec->blk[dec->cur_buffer].chroma_kernel[job] = mpeg_chroma_mc_kernels[chroma_mode];
     dec->blk[dec->cur_buffer].job_count++;
 }
 /* localdecomp:end func_00130CF0 */

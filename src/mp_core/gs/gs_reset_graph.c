@@ -11,8 +11,8 @@ typedef struct {
     u16 version;
     int vsyncCallback;
     int handlerId;
-} GraphicsState_12BEE8;
-GraphicsState_12BEE8 *gs_parameters_001393E8(void);
+} GsParameters;
+GsParameters *gs_parameters_001393E8(void);
 u64 func_001265A0(u64 imr);
 void func_00126D00(int n);
 void func_00125F60(int n, int id);
@@ -23,7 +23,7 @@ void func_00125E60(int inter, int omode, int ffmode);
  * reset. */
 void sce_gs_reset_graph(short mode, short interlace, short outputMode, short frameMode)
 {
-    GraphicsState_12BEE8 *graphics;
+    GsParameters *graphics;
 
     switch (mode) {
     case 0:

@@ -6,7 +6,7 @@
 typedef union {
     float value;
     u32 word;
-} FloatBits_11FCA8;
+} CopysignFloatBits;
 
 extern float func_0011FCA8(float, float);
 
@@ -15,17 +15,17 @@ extern float func_0011FCA8(float, float);
 float func_0011FCA8(float magnitude, float signSource) {
     u32 magnitudeBits, signBits;
     do {
-        FloatBits_11FCA8 input;
+        CopysignFloatBits input;
         input.value = magnitude;
         magnitudeBits = input.word;
     } while (0);
     do {
-        FloatBits_11FCA8 input;
+        CopysignFloatBits input;
         input.value = signSource;
         signBits = input.word;
     } while (0);
     do {
-        FloatBits_11FCA8 result;
+        CopysignFloatBits result;
         result.word = (magnitudeBits & 0x7fffffff) | (signBits & 0x80000000);
         magnitude = result.value;
     } while (0);
@@ -41,7 +41,7 @@ float func_0011FCE8(float value, s32 power) {
     u32 magnitude;
 
     do {
-        FloatBits_11FCA8 input;
+        CopysignFloatBits input;
         input.value = value;
         bits = input.word;
     } while (0);
@@ -54,7 +54,7 @@ float func_0011FCE8(float value, s32 power) {
         return 1.0e+30f * func_0011FCA8(1.0e+30f, value);
     if (exponent > 0) {
         do {
-            FloatBits_11FCA8 result;
+            CopysignFloatBits result;
             result.word = (bits & 0x807fffff) | (exponent << 23);
             value = result.value;
         } while (0);

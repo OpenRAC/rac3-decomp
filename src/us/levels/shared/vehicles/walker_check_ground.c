@@ -1,13 +1,14 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0045B110 (src/levels/shared/L01_0045B110.c): the func_003BE4F0 calls pass 10 instead of 8 (60 Hz frames) */
 /* localdecomp:start func_L01_00457E08 */
-typedef struct Rec_00457E08 {
+typedef struct WalkerGroundZone {
     u8 pad0[0x49];
     u8 b49;
     u16 h4A;
-} Rec_00457E08;
-typedef struct Obj_00457E08 {
+} WalkerGroundZone;
+typedef struct WalkerGroundMoby {
     u8 pad0[0x10];
     u8 v10[8];
     f32 f18;
@@ -15,8 +16,8 @@ typedef struct Obj_00457E08 {
     u8 b43;
     u8 pad44[4];
     f32 f48;
-} Obj_00457E08;
-typedef struct Dsc_00457E08 {
+} WalkerGroundMoby;
+typedef struct WalkerGroundVars {
     u8 pad0[8];
     f32 f8;
     f32 fC;
@@ -53,28 +54,28 @@ typedef struct Dsc_00457E08 {
     u8 bE8;
     u8 bE9;
     u8 bEA;
-} Dsc_00457E08;
+} WalkerGroundVars;
 
-extern void func_L01_004583C0(void *, void *, f32);
-extern void func_L01_004585E8(void *, void *);
+extern void walker_probe_ground(void *, void *, f32);
+extern void walker_restore_position(void *, void *);
 extern f32 func_003887A0(void *);
 extern f32 func_00388A28(f32, f32);
-extern Rec_00457E08 *func_L01_00445EB8(void *);
+extern WalkerGroundZone *moby_reaction_vars(void *);
 extern f32 func_003887C8(void *, void *);
 extern f32 func_00388800(void *, void *);
-extern s32 func_L01_00459DA8(void *);
+extern s32 walker_inside_boundary(void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern s32 func_L01_00459E50(void *, void *);
-extern void func_L01_00443A90(void *, void *, s32, void *, f32);
+extern s32 walker_below_zone_height(void *, void *);
+extern void damage_queue_add_unpushed(void *, void *, s32, void *, f32);
 
-void func_L01_00457E08(Obj_00457E08 *obj, Dsc_00457E08 *d, void *pos) {
+void walker_check_ground_us(WalkerGroundMoby *obj, WalkerGroundVars *d, void *pos) {
     s32 hit;
     f32 f;
     f32 g;
-    Rec_00457E08 *r;
+    WalkerGroundZone *r;
 
     hit = 0;
-    func_L01_004583C0(obj, d, 0.0f);
+    walker_probe_ground(obj, d, 0.0f);
     if (obj->f18 < d->f90 - d->f8) {
         hit = 1;
         d->w94 |= 2;
@@ -91,15 +92,15 @@ void func_L01_00457E08(Obj_00457E08 *obj, Dsc_00457E08 *d, void *pos) {
         }
     }
     if (d->wD8 != -1 && d->hC0 != 0) {
-        r = func_L01_00445EB8(obj);
+        r = moby_reaction_vars(obj);
         if (r != 0 && r->b49 != 0 && r->h4A != 0 && ((r->h4A >> d->wD8) & 1)) {
             hit = 1;
             d->w94 |= 0x200;
         }
     }
     if (hit) {
-        func_L01_004585E8(obj, d);
-        func_L01_004583C0(obj, d, 0.0f);
+        walker_restore_position(obj, d);
+        walker_probe_ground(obj, d, 0.0f);
     }
     if (obj->f18 <= d->f90) {
         if (d->f90 <= obj->f18 - d->fA8) {
@@ -120,7 +121,7 @@ void func_L01_00457E08(Obj_00457E08 *obj, Dsc_00457E08 *d, void *pos) {
         d->w94 |= 0x80;
     }
     if (d->w9C & 1) {
-        if (func_L01_00459DA8(obj) != 0) {
+        if (walker_inside_boundary(obj) != 0) {
             d->w9C &= ~1;
         } else {
             d->w94 |= 0x100;
@@ -160,8 +161,8 @@ void func_L01_00457E08(Obj_00457E08 *obj, Dsc_00457E08 *d, void *pos) {
         }
     }
     if (d->w38 & 0x200) {
-        if (func_L01_00459E50(obj, d) != 0) {
-            func_L01_00443A90(obj, 0, 0x10000, obj->v10, 255.0f);
+        if (walker_below_zone_height(obj, d) != 0) {
+            damage_queue_add_unpushed(obj, 0, 0x10000, obj->v10, 255.0f);
         }
     }
 }

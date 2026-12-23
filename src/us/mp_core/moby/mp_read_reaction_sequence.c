@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
 /* NTSC-U version of func_0029BF88 (src/mp_core/moby/read_reaction_sequence.c): 0.02 -> 0.0166667; 0.0004 -> 0.000277778 */
 
-extern void func_U_0029BF18();
+extern void mp_read_reaction_sequence_us();
 
 /* localdecomp:start func_U_0029BF18 */
-typedef struct { u8 pad[0x48]; void *a[1]; } S_3C0D70;
-void func_U_0029BF18(void *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, f32 *arg6, f32 *arg7, f32 *arg_sp0, u8 *arg_sp8) {
+typedef struct { u8 pad[0x48]; void *a[1]; } ReactionModelUs;
+void mp_read_reaction_sequence_us(void *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, f32 *arg6, f32 *arg7, f32 *arg_sp0, u8 *arg_sp8) {
     u8 temp_3_2;
     void *temp_3;
-    S_3C0D70 *s;
+    ReactionModelUs *s;
 
-    s = *(S_3C0D70 **)((u8 *)arg0 + 0x24);
+    s = *(ReactionModelUs **)((u8 *)arg0 + 0x24);
     temp_3 = (*(void **)((u8 *)s->a[arg1] + 0x14));
     if (temp_3 != 0) {
         *arg2 = (*(f32 *)((u8 *)temp_3 + 8)) * 0.0166666675f;

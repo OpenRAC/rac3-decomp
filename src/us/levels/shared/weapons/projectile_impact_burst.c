@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00310538 (src/levels/shared/L01_00310538.c): 0.05 -> 0.0416667; 17 -> 20; 25 -> 30; 42 -> 50 */
 /* localdecomp:start func_L01_00310248 */
@@ -14,11 +16,11 @@ extern void func_00389158(void *, void *, void *, f32);
 extern s32 func_0013D3E0(void);
 extern f32 func_00389380(f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern void func_L01_0046EAE8(void *, void *, s32, s32, f32);
-extern s32 func_L01_0046EE10(void *, void *, s32, f32, s32);
-extern Pair8 D_L01_001DC6D8[];
+extern void particle_spawn_ember_smoke(void *, void *, s32, s32, f32);
+extern s32 particle_spawn_ranged_ember_smoke_us(void *, void *, s32, f32, s32);
+extern Pair8 impact_burst_ember_blends_us[];
 
-void func_L01_00310248(u8 *m, s32 unused, void *pos, void *dir) {
+void projectile_impact_burst(u8 *m, s32 unused, void *pos, void *dir) {
     u8 *vars = *(u8 **)(m + 0x68);
     vu0_v4 v0;
     vu0_v4 v1;
@@ -38,16 +40,16 @@ void func_L01_00310248(u8 *m, s32 unused, void *pos, void *dir) {
     func_00388830(&v3, &v3, 1.0f);
     func_003886E8(&v2, dir, 0.0009765625f);
     func_00388830(&v2, &v2, 1.0f);
-    tbl = D_L01_001DC6D8[0];
+    tbl = impact_burst_ember_blends_us[0];
     f = func_0037E2A8();
     for (i = 23; i >= 0; i--) {
         func_00389158(&v4, &v3, dir, f);
-        func_L01_0046EAE8(&v1, &v4, tbl.v[func_0013D3E0() % 2], 20, 0.0416666679f);
+        particle_spawn_ember_smoke(&v1, &v4, tbl.v[func_0013D3E0() % 2], 20, 0.0416666679f);
         f = func_00389380(f, 0.27318197f);
     }
     for (i = 0; i < 24; i++) {
         f32 t = (f32)i / 23.0f * 1.5f;
-        func_L01_0046EE10(pos, &v2, tbl.v[func_0013D3E0() % 2], t, func_0037E208(30, 50));
+        particle_spawn_ranged_ember_smoke_us(pos, &v2, tbl.v[func_0013D3E0() % 2], t, func_0037E208(30, 50));
     }
     *(u128_t *)vars = *(u128_t *)&v2;
 }

@@ -64,11 +64,12 @@ or starting another, and leaves index.tsv as it was. Editing a tool of check_too
 table therefore redoes every function, a header the functions whose compile can include it (all of
 them for common.h and what it includes), a source file the functions of that file (and of the
 later files of its core program when the declarations or includes it exports change); another
-tool, or a header no compile includes (include/names.h), none.
+tool, or a header no compile includes (include/bytematch_names.h), none.
 """
 import argparse
 import hashlib
 import os
+import srcnames
 import symbols
 import re
 import subprocess
@@ -725,7 +726,12 @@ class FileInputs:
                     h.update(repr(self.flags("levels", src, src.startswith("src/us/"))).encode() + b"\0")
                     data = (data or b"") + b"\n" + original
                 data = (data or b"") + b"\n" + self.joined(rel)[1].encode()
-            names = set(re.findall(r"\w+", data.decode("latin-1"))) if data else set()
+            text = data.decode("latin-1") if data else ""
+            names = set(re.findall(r"\w+", text))
+            # Joined files may give the same word different addresses.
+            for part in srcnames.INCLUDE.findall(text):
+                table = srcnames.part(part)
+                names.update(table[n] for n in names.intersection(table))
             if nat and program == "levels":
                 import version_map
                 inherited = {version_map.native_level_counterpart(n, self.native_rows) for n in names}
@@ -806,6 +812,10 @@ class Watch:
             if stat_of(p) != self.before[p]:
                 return p
         return None
+
+    def all_changed(self, paths):
+        """Those of PATHS (noted) that are not as they were."""
+        return {p for p in paths if stat_of(p) != self.before[p]}
 
     def global_pass(self):
         """(when it began (time.monotonic()), the first global path that changed or None): a
@@ -1092,13 +1102,8 @@ def main():
                 stopped.append("%s %s: %s" % (item[0], item[1], e))
             return item, None, "not checked: the run stopped"
         # stored only under a key still true now: nothing it read changed since the keys were taken
-        # (its own paths here, the global ones by settle())
+        # (settle(), for its own paths and the global ones)
         ended = time.monotonic()
-        moved = None if notes.get("transient") else watch.changed(inputs)
-        if moved is not None:
-            notes["transient"] = True
-            notes.setdefault("lost", []).append("%s changed during the run (its key may be stale)"
-                                                % _relpath(moved, ROOT))
         if a.verbose or notes.get("lost"):
             print("checked %s %s: %s%s" % (item[0], item[1], why, "".join(
                 "; not stored: " + x for x in notes.get("lost", []))), flush=True)
@@ -1107,25 +1112,32 @@ def main():
             counts["checked"] += 1
             if not notes.get("transient"):
                 rec = (k, rel, stamps.file_sha1(obj_path), why.replace("\t", " ").replace("\n", " "))
-                pending.append((ended, item, why, rec))
+                pending.append((ended, item, why, rec, inputs))
         settle()
         return item, obj, why
 
-    # A result waits for a global comparison begun after its check ended. On a slow filesystem
-    # a sweep can itself exceed SETTLE: leave workers at least that much time between sweeps,
-    # rather than immediately sweeping again. The last comparison is always forced at the end.
+    # A result waits for a comparison of the global paths and of its own begun after its check ended.
+    # The results of one sweep are compared together, each path once: a core file's paths are every
+    # file before it in link order, and a comparison in each worker kept them all waiting on it.
+    # On a slow filesystem a sweep can itself exceed SETTLE: leave workers at least that much time
+    # between sweeps, rather than immediately sweeping again. The last comparison is always forced
+    # at the end.
     pending, next_settle = [], [float("-inf")]
 
     def settle(final=False):
         with lock:
             if not pending or not final and time.monotonic() < next_settle[0]:
                 return
-            begun, moved = watch.global_pass()
-            finished = time.monotonic()
-            next_settle[0] = finished + max(SETTLE, finished - begun)
+            begun, global_moved = watch.global_pass()
             ready = [p for p in pending if p[0] <= begun]
             pending[:] = [p for p in pending if p[0] > begun]
-            for _, item, why, rec in ready:
+            own_moved = watch.all_changed(set().union(*{id(p[4]): p[4] for p in ready}.values()))
+            finished = time.monotonic()
+            next_settle[0] = finished + max(SETTLE, finished - begun)
+            for _, item, why, rec, inputs in ready:
+                moved = global_moved
+                if moved is None and own_moved:
+                    moved = next((p for p in inputs if p in own_moved), None)
                 if moved is not None:
                     print("checked %s %s: %s; not stored: %s changed during the run (its key may be stale)"
                           % (item[0], item[1], why, _relpath(moved, ROOT)), flush=True)

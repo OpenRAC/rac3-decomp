@@ -1,30 +1,32 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0061E330 */
-typedef struct S_61BBB8 S_61BBB8;
+typedef struct OwnedGuberUpdateNode OwnedGuberUpdateNode;
 
 typedef struct {
     u8 pad[16];
-    void (*fn)(S_61BBB8 *);
-} V_61BBB8;
+    void (*fn)(OwnedGuberUpdateNode *);
+} OwnedGuberUpdateVtable;
 
-struct S_61BBB8 {
+struct OwnedGuberUpdateNode {
     u8 pad[4];
-    S_61BBB8 *next;
+    OwnedGuberUpdateNode *next;
     u8 pad2[4];
-    V_61BBB8 *vt;
+    OwnedGuberUpdateVtable *vt;
 };
 
-extern S_61BBB8 *D_L39_0024CEA0[];
+extern OwnedGuberUpdateNode *guber_owned_used_lists[];
 
 /* Calls the per-frame function of every owned record in use, of all 8 types. */
-void func_L39_0061E330(void) {
+void guber_owned_update_all(void) {
     s32 i;
-    S_61BBB8 *record;
-    S_61BBB8 *current;
+    OwnedGuberUpdateNode *record;
+    OwnedGuberUpdateNode *current;
 
     for (i = 0; i < 8; i++) {
-        record = D_L39_0024CEA0[i];
+        record = guber_owned_used_lists[i];
         while (record != 0) {
             current = record;
             record = record->next;

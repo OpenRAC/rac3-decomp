@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L08_003A81F0 (src/levels/shared/L08_003A8090.c) */
-extern u8 D_001A4C60[];
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_00452F40(void *, s32);
-extern s32 func_L01_00452F60(void *);
+extern u8 hero_position_us[];
+extern void moby_set_state(void *, s32, s32);
+extern void moby_set_triggered(void *, s32);
+extern s32 moby_is_triggered(void *);
 extern f32 func_00388800(void *, void *);
 extern void func_00388830(void *, void *, f32);
 
@@ -12,15 +13,15 @@ extern void func_00388830(void *, void *, f32);
 #include "vu0.h"
 
 extern s32 func_0039FE80(s32, s32, void *);
-extern void func_L01_00442AA8(s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_00452F40(void *, s32);
-extern s32 func_L01_00452F60(void *);
+extern void alert_group_e81e0(s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_set_triggered(void *, s32);
+extern s32 moby_is_triggered(void *);
 extern f32 func_00388800(void *, void *);
 extern void func_00388830(void *, void *, f32);
-extern u8 D_001A4C60[];
+extern u8 hero_position_us[];
 
-void func_L08_003A63F8(u8 *o) {
+void sliding_door_sounded_update_us(u8 *o) {
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 c;
@@ -30,17 +31,17 @@ void func_L08_003A63F8(u8 *o) {
             if (o[0xBC] != 0) {
                 if (o[0xBC] != 2) {
                     func_0039FE80(0, 0, o);
-                    func_L01_00442AA8(o[0x21], 2);
+                    alert_group_e81e0(o[0x21], 2);
                 }
-                func_L01_00441FB8(o, 1, -1);
-                func_L01_00452F40(o, 1);
-            } else if (func_L01_00452F60(o) != 0) {
-                func_L01_00441FB8(o, 1, -1);
+                moby_set_state(o, 1, -1);
+                moby_set_triggered(o, 1);
+            } else if (moby_is_triggered(o) != 0) {
+                moby_set_state(o, 1, -1);
             }
-        } else if (func_00388800(o + 0x10, D_001A4C60) < 7.0f) {
+        } else if (func_00388800(o + 0x10, hero_position_us) < 7.0f) {
             func_0039FE80(0, 0, o);
-            func_L01_00441FB8(o, 1, -1);
-            func_L01_00452F40(o, 1);
+            moby_set_state(o, 1, -1);
+            moby_set_triggered(o, 1);
         }
     }
     if (o[0x20] == 1) {
@@ -61,7 +62,7 @@ void func_L08_003A63F8(u8 *o) {
             : "+m"(*(vu0_v4 *)(o + 0x10)), "+m"(c)
             : "m"(a), "m"(b));
         if (*(u16 *)(o + 0x96) >= 0x1F) {
-            func_L01_00441FB8(o, 2, -1);
+            moby_set_state(o, 2, -1);
         }
     }
 }

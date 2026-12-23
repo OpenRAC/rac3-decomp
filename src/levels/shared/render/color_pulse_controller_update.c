@@ -1,17 +1,20 @@
 #include "common.h"
+#include "names/levels/data_05.h"
+#include "names/levels/level_05.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L05_00352618 */
-extern s32 D_L05_001DF6C0;
-extern u8 *D_L05_001DFB9C;
-extern s16 *D_L05_0021DAE0[];
-extern void func_L01_004450F0(u8 *, s32, s32);
-extern s32 func_L01_00445AD0(s32, s32, s32);
-extern s32 func_L03_0043F5D0(s32, s32, float);
+extern s32 frame_counter;
+extern u8 *moby_array;
+extern s16 *moby_groups[];
+extern void moby_set_state(u8 *, s32, s32);
+extern s32 moby_group_count(s32, s32, s32);
+extern s32 PulseColor(s32, s32, float);
 
 /* Pulses a color, blended between the two packed in pvars, onto the drawn mobys (+0x78) of its
    moby group (state 1) or of up to four mobys listed in pvars (state 2). pvars word 8 sets the
    period. */
-void func_L05_00352618(u8 *moby) {
+void color_pulse_controller_update(u8 *moby) {
     int *pvars = *(int **)(moby + 0x68);
     int i;
     int listed;
@@ -39,31 +42,31 @@ void func_L05_00352618(u8 *moby) {
             } while (1);
         }
         if (pvars[9]) {
-            func_L01_004450F0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         } else {
-            func_L01_004450F0(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 1:
-        if (func_L01_00445AD0(moby[0x21], -1, 0) >= 2) {
-            members = D_L05_0021DAE0[moby[0x21]];
+        if (moby_group_count(moby[0x21], -1, 0) >= 2) {
+            members = moby_groups[moby[0x21]];
             do {
-                member = D_L05_001DFB9C + ((*(u16 *)members & 0x7FFF) << 8);
+                member = moby_array + ((*(u16 *)members & 0x7FFF) << 8);
                 if (member[0x31]) {
                     period = (pvars[8] * 5 + 2) / 6;
-                    phase = (float)(D_L05_001DF6C0 % period) * 6.2831855f / (float)period - 3.1415927f;
-                    *(int *)(member + 0x78) = func_L03_0043F5D0(pvars[10], pvars[11], phase);
+                    phase = (float)(frame_counter % period) * 6.2831855f / (float)period - 3.1415927f;
+                    *(int *)(member + 0x78) = PulseColor(pvars[10], pvars[11], phase);
                 }
             } while (*members++ >= 0);
         }
     /* State 1 falls through to here, so listed mobys are pulsed in both states. */
     case 2:
         for (i = 0; i < pvars[9]; i++) {
-            u8 *target = D_L05_001DFB9C + (pvars[12 + i] << 8);
+            u8 *target = moby_array + (pvars[12 + i] << 8);
             if (target[0x31]) {
                 period = (pvars[8] * 5 + 2) / 6;
-                phase = (float)(D_L05_001DF6C0 % period) * 6.2831855f / (float)period - 3.1415927f;
-                *(int *)(target + 0x78) = func_L03_0043F5D0(pvars[10], pvars[11], phase);
+                phase = (float)(frame_counter % period) * 6.2831855f / (float)period - 3.1415927f;
+                *(int *)(target + 0x78) = PulseColor(pvars[10], pvars[11], phase);
             }
         }
         break;

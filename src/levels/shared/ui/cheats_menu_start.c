@@ -1,22 +1,27 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/cheats_menu_start.h"
 
 /* declared by functions of L01_0047F220.c, which this file was cut from */
-extern s32 func_L01_0047EBE0(void);
-extern void func_L01_00517748(s32);
-extern s32 func_L01_00492870(void);
+extern s32 pause_menu_exit_screen(void);
+extern void gui_screen_set_next(s32);
+extern s32 pause_list_menu_get(void);
 
-/* a row of the options list D_L01_002EA230: func_L01_00480170 builds it, func_L01_00480800 updates it
-   (was S_00480800 { pad0[4]; type; pad8[4]; enabled; on; padE[6]; w14 } in func_L01_00480800) */
+/* a row of the options list `cheats_menu_rows`: `cheats_menu_start` builds it, `cheats_menu_update` updates it
+   (was S_00480800 { pad0[4]; type; pad8[4]; enabled; on; padE[6]; w14 } in `cheats_menu_update`) */
 typedef struct {
     s32 text_id;        /* label text id */
-    s32 type;           /* index into the option values D_001D5468 */
+    s32 type;           /* index into the option values `cheat_option_values` */
     s32 cost;           /* argument of check, printed as the value */
     u8 enabled;         /* set when check accepts the row */
     u8 on;              /* the option's value */
     u8 padE[2];
     s32 (*check)(s32);
     s32 sprite;
-} S_00480800;
+} CheatMenuRow;
 
 /* localdecomp:start func_L01_00480170 */
 typedef struct {
@@ -32,15 +37,15 @@ typedef struct {
     f32 a24[4];
     f32 a34[4];
     f32 a44[4];
-} S_00233A00; /* layout record of the options list (as the S_0049C338 / S_004A1F78 locals) */
-extern S_00233A00 D_L01_00233A00;
-extern S_00480800 D_L01_002EA230[];
-typedef struct { u8 pad0[0x694]; s32 f694; u8 pad698[0x10E0 - 0x698]; u8 f10E0[1]; } S_160C40_00480170;
-extern S_160C40_00480170 D_00160C40;
-extern u8 D_001D5468[] __attribute__((section(".sdata")));
-extern u8 D_001D5480[] __attribute__((section(".sdata")));
-extern s32 D_L01_001E06A8;
-extern s32 D_L01_001D8318;
+} ListWidgetDesc; /* layout record of the options list (as the S_0049C338 / S_004A1F78 locals) */
+extern ListWidgetDesc cheats_menu_list_desc;
+extern CheatMenuRow cheats_menu_rows[];
+typedef struct { u8 pad0[0x694]; s32 f694; u8 pad698[0x10E0 - 0x698]; u8 f10E0[1]; } CheatsMenuDiscToc;
+extern CheatsMenuDiscToc disc_toc;
+extern u8 cheat_option_values[] __attribute__((section(".sdata")));
+extern u8 cheat_option_values_snapshot[] __attribute__((section(".sdata")));
+extern s32 cheats_menu_list_desc_ready;
+extern s32 cheats_menu_image_buffer;
 extern f32 D_L01_001D831C;
 extern f32 D_L01_001D8320;
 extern f32 D_L01_001D8324;
@@ -69,126 +74,126 @@ __asm__(".extern D_L01_001D8340, 4");
 __asm__(".extern D_L01_001D8344, 4");
 __asm__(".extern D_L01_001D8348, 4");
 __asm__(".extern D_L01_001D834C, 4");
-extern char D_L01_001D8350[];
-extern char D_L01_001D8358[];
-extern char D_L01_001D8360[];
-extern void func_003B9298(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
-extern s32 func_L01_00518D40(s32);
-extern s32 func_003E8348(s32, s32);
-extern s32 func_003E9138(s32, s32, f32, f32, f32, f32, s32);
-extern s32 func_003E8FE8(s32, s32, s32, f32, f32, f32, f32);
-extern s32 func_00381FF0(s32);
-extern void *func_003BB3A8(s32);
-extern void *func_003B42F8(s32);
-extern s32 func_003B4528(void *, s32, s32, s32, s32);
-extern s32 func_003E8710(s32, s32);
-extern s32 func_003E8630(s32, s32);
+extern char cheats_menu_label_format[];
+extern char cheats_menu_cost_format[];
+extern char cheats_menu_locked_cost_format[];
+extern void gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
+extern s32 gui_l01_container_create(s32);
+extern s32 gui_slot_assign(s32, s32);
+extern s32 gui_sprite_create(s32, s32, f32, f32, f32, f32, s32);
+extern s32 gui_text_create(s32, s32, s32, f32, f32, f32, f32);
+extern s32 text_get(s32);
+extern void *buffer_pool_take(s32);
+extern void *image_loader_get(s32);
+extern s32 image_loader_configure(void *, s32, s32, s32, s32);
+extern s32 gui_sprite_set_image_loader_by_id(s32, s32);
+extern s32 gui_container_add(s32, s32);
 extern s32 func_0011A264(void *, s32, s32);
-extern void func_L01_0047DE68(void);
-extern s32 func_L01_0047DAE0(void);
-extern s32 func_003BB118(s32);
-extern s32 func_003B9BD0(s32);
-extern s32 func_003B9C68(s32, void *);
-extern void func_003BABB0(s32, f32, f32, f32, f32, f32, s32);
-extern void func_003BABD0(s32, f32, f32, f32, f32);
-extern s32 func_003B9E30(s32, s32, s32);
-extern void func_L01_00498948(s32, s32, s32);
-extern s32 func_0011B2E8(char *, ...);
-extern void func_003BA358(s32, s32, s32, s32);
-extern s32 func_003E9270(s32, s32, f32, f32, f32, f32, f32, f32);
-extern s32 func_003E8A08(s32, s32, s32);
+extern void pause_menu_text_buffers_clear(void);
+extern s32 pause_menu_list_buffer_size(void);
+extern s32 save_screen_text_buffer(s32);
+extern s32 list_widget_get(s32);
+extern s32 list_widget_setup(s32, void *);
+extern void list_widget_set_highlight(s32, f32, f32, f32, f32, f32, s32);
+extern void list_widget_set_rect(s32, f32, f32, f32, f32);
+extern s32 list_widget_cell(s32, s32, s32);
+extern void list_widget_set_row_state(s32, s32, s32);
+extern s32 libc_sprintf(char *, ...);
+extern void list_widget_set_column_alignment(s32, s32, s32, s32);
+extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
+extern s32 gui_container_add_two(s32, s32, s32);
 
-/* The options screen's setup; func_L01_00480800 below is its update (both use D_L01_002EA230 and
- * D_001D5468). The file starts at 0x00480170 (8-aligned at all 34 places): retail's float constants here
+/* The options screen's setup; `cheats_menu_update` below is its update (both use `cheats_menu_rows` and
+ * `cheat_option_values`). The file starts at 0x00480170 (8-aligned at all 34 places): retail's float constants here
  * are Ps2EeAs li.s (@ps2as), and the other functions of L01_0047FDC0.c do not match under @ps2as.
- * - col0/col1 are set right after the memset, as `width` is in func_L01_0049C338 (L01_0049C338.c):
+ * - col0/col1 are set right after the memset, as `width` is in `unlock_menu_list_create` (L01_0049C338.c):
  *   sched1 then loads 0.11/0.89 before 0.45/0.053 and still stores 0x1C/0x20 first, as retail does.
- * - row = &D_L01_002EA230[i] serves the call and D_L01_002EA230[i] the rest, the same mix as e in
- *   func_L01_00480800: retail loads check twice through two addresses, and loop.c then reduces retail's
+ * - row = &`cheats_menu_rows`[i] serves the call and `cheats_menu_rows`[i] the rest, the same mix as e in
+ *   `cheats_menu_update`: retail loads check twice through two addresses, and loop.c then reduces retail's
  *   givs (the row giv for the call and the fields, D+8+24i only for the true arm's arg).
- * - D_001D5468 is one name for the lookup and the final copy: gcse makes its address (one la, from
+ * - `cheat_option_values` is one name for the lookup and the final copy: gcse makes its address (one la, from
  *   section(".sdata"), docs/build/globals.md) one pseudo for both, global-alloc gives it no register and
- *   reload puts the la before each use, as retail. D_001D5480 is .sdata for the copy's adjacent lui/addiu. */
-void func_L01_00480170(void) {
+ *   reload puts the la before each use, as retail. `cheat_option_values_snapshot` is .sdata for the copy's adjacent lui/addiu. */
+void cheats_menu_start(void) {
     f32 col0, col1;
     u32 i;
     s32 enabled_value;
     s32 cell_state;
     s32 n;
-    S_00480800 *row;
+    CheatMenuRow *row;
 
-    func_003B9298(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 0xD0008,
-                  func_00381FF0(0x1C1), 0xD0006, 0xFF, 0xD0007, 0x177, 8.5f);
-    func_L01_00518D40(0x520000);
-    func_003E8348(0x11, 0x520000);
-    func_003E9138(0x520003, 0x80808080, D_L01_001D831C, D_L01_001D8320, D_L01_001D8324, D_L01_001D8328, 1);
-    func_003E8FE8(0x520004, func_00381FF0(0x1C1), 0x8066CCFF, D_L01_001D8344, D_L01_001D8348, 1.0f, 1.0f);
-    func_003E8FE8(0x520005, func_00381FF0(0x1BF), 0x8066CCFF, D_L01_001D834C, D_L01_001D8348, 1.0f, 1.0f);
-    D_L01_001D8318 = (s32)func_003BB3A8(0);
-    func_003B4528(func_003B42F8(0), D_L01_001D8318, 0, D_00160C40.f694, (s32)D_00160C40.f10E0);
-    func_003E8710(0x520003, (s32)func_003B42F8(0));
-    func_003E8630(0x520000, 0x520003);
-    func_003E8630(0x520000, 0x520004);
-    func_003E8630(0x520000, 0x520005);
-    if (D_L01_001E06A8 == 0) {
-        func_0011A264(&D_L01_00233A00, 0, sizeof(D_L01_00233A00));
+    gui_frame_build(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 0xD0008,
+                  text_get(0x1C1), 0xD0006, 0xFF, 0xD0007, 0x177, 8.5f);
+    gui_l01_container_create(0x520000);
+    gui_slot_assign(0x11, 0x520000);
+    gui_sprite_create(0x520003, 0x80808080, D_L01_001D831C, D_L01_001D8320, D_L01_001D8324, D_L01_001D8328, 1);
+    gui_text_create(0x520004, text_get(0x1C1), 0x8066CCFF, D_L01_001D8344, D_L01_001D8348, 1.0f, 1.0f);
+    gui_text_create(0x520005, text_get(0x1BF), 0x8066CCFF, D_L01_001D834C, D_L01_001D8348, 1.0f, 1.0f);
+    cheats_menu_image_buffer = (s32)buffer_pool_take(0);
+    image_loader_configure(image_loader_get(0), cheats_menu_image_buffer, 0, disc_toc.f694, (s32)disc_toc.f10E0);
+    gui_sprite_set_image_loader_by_id(0x520003, (s32)image_loader_get(0));
+    gui_container_add(0x520000, 0x520003);
+    gui_container_add(0x520000, 0x520004);
+    gui_container_add(0x520000, 0x520005);
+    if (cheats_menu_list_desc_ready == 0) {
+        func_0011A264(&cheats_menu_list_desc, 0, sizeof(cheats_menu_list_desc));
         col0 = 0.11f;
         col1 = 0.89f;
-        D_L01_00233A00.f8 = 0x14;
-        D_L01_00233A00.fC = 7;
-        D_L01_00233A00.f10 = 7;
-        D_L01_00233A00.f14 = 2;
-        D_L01_00233A00.f18 = 1.0f;
-        D_L01_00233A00.f1C = 0.45f;
-        D_L01_00233A00.f20 = 0.053f;
-        D_L01_00233A00.a24[0] = col0;
-        D_L01_00233A00.a24[1] = col1;
-        D_L01_00233A00.a34[0] = 0.35f;
-        D_L01_00233A00.a34[1] = 0.35f;
-        D_L01_00233A00.a44[0] = 0.75f;
-        D_L01_00233A00.a44[1] = 0.75f;
-        D_L01_001E06A8 = 1;
+        cheats_menu_list_desc.f8 = 0x14;
+        cheats_menu_list_desc.fC = 7;
+        cheats_menu_list_desc.f10 = 7;
+        cheats_menu_list_desc.f14 = 2;
+        cheats_menu_list_desc.f18 = 1.0f;
+        cheats_menu_list_desc.f1C = 0.45f;
+        cheats_menu_list_desc.f20 = 0.053f;
+        cheats_menu_list_desc.a24[0] = col0;
+        cheats_menu_list_desc.a24[1] = col1;
+        cheats_menu_list_desc.a34[0] = 0.35f;
+        cheats_menu_list_desc.a34[1] = 0.35f;
+        cheats_menu_list_desc.a44[0] = 0.75f;
+        cheats_menu_list_desc.a44[1] = 0.75f;
+        cheats_menu_list_desc_ready = 1;
     }
-    func_L01_0047DE68();
-    D_L01_00233A00.f0 = func_L01_0047DAE0();
-    D_L01_00233A00.f4 = func_003BB118(0);
-    func_003B9C68(func_003B9BD0(0), &D_L01_00233A00);
-    func_003BABB0(func_003B9BD0(0), 0.5f, 0.79f, 0.045f, 0.38f, 0.35f, 1);
-    func_003BABD0(func_003B9BD0(0), 0.5f, 0.58f, 0.81f, 0.56f);
+    pause_menu_text_buffers_clear();
+    cheats_menu_list_desc.f0 = pause_menu_list_buffer_size();
+    cheats_menu_list_desc.f4 = save_screen_text_buffer(0);
+    list_widget_setup(list_widget_get(0), &cheats_menu_list_desc);
+    list_widget_set_highlight(list_widget_get(0), 0.5f, 0.79f, 0.045f, 0.38f, 0.35f, 1);
+    list_widget_set_rect(list_widget_get(0), 0.5f, 0.58f, 0.81f, 0.56f);
     for (i = 0; i < 7; i++) {
-        row = &D_L01_002EA230[i];
-        if (D_L01_002EA230[i].check != 0 && row->check(D_L01_002EA230[i].cost) != 0) {
-            func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 0, i), D_L01_001D8350, func_00381FF0(D_L01_002EA230[i].text_id));
-            if (D_L01_002EA230[i].type == 0x11) {
-                func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, i), (char *)func_00381FF0(0x16FB));
+        row = &cheats_menu_rows[i];
+        if (cheats_menu_rows[i].check != 0 && row->check(cheats_menu_rows[i].cost) != 0) {
+            libc_sprintf((char *)list_widget_cell(list_widget_get(0), 0, i), cheats_menu_label_format, text_get(cheats_menu_rows[i].text_id));
+            if (cheats_menu_rows[i].type == 0x11) {
+                libc_sprintf((char *)list_widget_cell(list_widget_get(0), 1, i), (char *)text_get(0x16FB));
             } else {
-                func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, i), D_L01_001D8358, D_L01_002EA230[i].cost);
+                libc_sprintf((char *)list_widget_cell(list_widget_get(0), 1, i), cheats_menu_cost_format, cheats_menu_rows[i].cost);
             }
-            D_L01_002EA230[i].enabled = 1;
-            enabled_value = D_001D5468[D_L01_002EA230[i].type] != 0;
+            cheats_menu_rows[i].enabled = 1;
+            enabled_value = cheat_option_values[cheats_menu_rows[i].type] != 0;
             cell_state = enabled_value ? 3 : 0;
-            D_L01_002EA230[i].on = enabled_value;
-            func_L01_00498948(func_003B9BD0(0), i, cell_state);
+            cheats_menu_rows[i].on = enabled_value;
+            list_widget_set_row_state(list_widget_get(0), i, cell_state);
         } else {
-            func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 0, i), D_L01_001D8350, func_00381FF0(0x16CE));
-            if (D_L01_002EA230[i].type == 0x11) {
-                func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, i), (char *)func_00381FF0(0x16CE));
+            libc_sprintf((char *)list_widget_cell(list_widget_get(0), 0, i), cheats_menu_label_format, text_get(0x16CE));
+            if (cheats_menu_rows[i].type == 0x11) {
+                libc_sprintf((char *)list_widget_cell(list_widget_get(0), 1, i), (char *)text_get(0x16CE));
             } else {
-                func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, i), D_L01_001D8360, D_L01_002EA230[i].cost, func_00381FF0(0x1BF));
+                libc_sprintf((char *)list_widget_cell(list_widget_get(0), 1, i), cheats_menu_locked_cost_format, cheats_menu_rows[i].cost, text_get(0x1BF));
             }
-            D_L01_002EA230[i].enabled = 0;
-            D_L01_002EA230[i].on = 0;
-            func_L01_00498948(func_003B9BD0(0), i, 1);
+            cheats_menu_rows[i].enabled = 0;
+            cheats_menu_rows[i].on = 0;
+            list_widget_set_row_state(list_widget_get(0), i, 1);
         }
     }
-    func_003BA358(func_003B9BD0(0), 0, 1, 3);
-    func_003BA358(func_003B9BD0(0), 1, 3, 3);
-    func_003E9270(0x520001, 0x332299DE, D_L01_001D8334, D_L01_001D8338, D_L01_001D833C, D_L01_001D8340, 0.0035f, 0.006f);
-    func_003E9270(0x520002, 0x332299DE, D_L01_001D831C, D_L01_001D832C, D_L01_001D8324, D_L01_001D8330, 0.0035f, 0.006f);
-    func_003E8A08(0x520000, 0x520001, 0x520002);
+    list_widget_set_column_alignment(list_widget_get(0), 0, 1, 3);
+    list_widget_set_column_alignment(list_widget_get(0), 1, 3, 3);
+    gui_outline_create(0x520001, 0x332299DE, D_L01_001D8334, D_L01_001D8338, D_L01_001D833C, D_L01_001D8340, 0.0035f, 0.006f);
+    gui_outline_create(0x520002, 0x332299DE, D_L01_001D831C, D_L01_001D832C, D_L01_001D8324, D_L01_001D8330, 0.0035f, 0.006f);
+    gui_container_add_two(0x520000, 0x520001, 0x520002);
     {
-        u8 *d = D_001D5480;
-        u8 *p = D_001D5468;
+        u8 *d = cheat_option_values_snapshot;
+        u8 *p = cheat_option_values;
         for (n = 18; n != -1; n--) {
             *d++ = *p++;
         }
@@ -198,66 +203,66 @@ void func_L01_00480170(void) {
 
 /* localdecomp:start func_L01_00480800 */
 
-extern s32 func_003B9BD0(s32);
-extern void func_003BA4F8(s32, s32);
-extern s32 func_003B9C58(s32);
-extern s32 func_L01_00517190(s32, s32);
-extern void func_003A5348(s32, s32, s32);
-extern void func_L01_00498948(s32, s32, s32);
-extern s32 func_L01_00492870(void);
-extern void func_L01_00517748(s32);
-extern void func_L01_00516090_00480800(void *);
-extern s32 func_L01_0047DAB0(void);
-extern void func_L01_0047DAC8(void);
-extern s32 func_L01_0047EBE0(void);
-extern u8 *D_001D52FC;
-extern S_00480800 D_L01_002EA230[];
-extern u8 D_001D5468[] __attribute__((section(".sdata")));
-extern u8 D_001D5470[] __attribute__((section(".sdata")));
-extern u8 D_001D5471[] __attribute__((section(".sdata")));
+extern s32 list_widget_get(s32);
+extern void list_widget_update(s32, s32);
+extern s32 list_widget_selected_row(s32);
+extern s32 gui_element_set_sprite(s32, s32);
+extern void level_sound_play(s32, s32, s32);
+extern void list_widget_set_row_state(s32, s32, s32);
+extern s32 pause_list_menu_get(void);
+extern void gui_screen_set_next(s32);
+extern void gui_screen_set_stopped(void *);
+extern s32 pause_menu_close_requested(void);
+extern void pause_menu_clear_close_request(void);
+extern s32 pause_menu_exit_screen(void);
+extern u8 *hero_pad;
+extern CheatMenuRow cheats_menu_rows[];
+extern u8 cheat_option_values[] __attribute__((section(".sdata")));
+extern u8 cheat_big_clank[] __attribute__((section(".sdata")));
+extern u8 cutscene_joint_scale_enabled[] __attribute__((section(".sdata")));
 extern u8 D_L01_001D672C;
 __asm__(".extern D_L01_001D672C, 16");
 
 /* Update callback of the options list screen: scrolls the list, shows the selected row's
    picture, toggles an unlocked option on Cross and goes back on Triangle. */
-void func_L01_00480800(void *screen) {
+void cheats_menu_update(void *screen) {
     s32 selected;
-    S_00480800 *e;
+    CheatMenuRow *e;
     s32 new_value;
 
-    func_003BA4F8(func_003B9BD0(0), *(s32 *)(D_001D52FC + 0x1C4));
-    selected = func_003B9C58(func_003B9BD0(0));
-    if (D_L01_002EA230[selected].enabled) {
-        func_L01_00517190(0x520003, D_L01_002EA230[selected].sprite);
+    list_widget_update(list_widget_get(0), *(s32 *)(hero_pad + 0x1C4));
+    selected = list_widget_selected_row(list_widget_get(0));
+    if (cheats_menu_rows[selected].enabled) {
+        gui_element_set_sprite(0x520003, cheats_menu_rows[selected].sprite);
     } else {
-        func_L01_00517190(0x520003, 1);
+        gui_element_set_sprite(0x520003, 1);
     }
-    if (*(s32 *)(D_001D52FC + 0x1C4) & 0x40) {
-        selected = func_003B9C58(func_003B9BD0(0));
-        e = &D_L01_002EA230[selected];
+    if (*(s32 *)(hero_pad + 0x1C4) & 0x40) {
+        selected = list_widget_selected_row(list_widget_get(0));
+        e = &cheats_menu_rows[selected];
         if (e->enabled) {
             new_value = e->on ^ 1;
             e->on = new_value;
-            D_001D5468[D_L01_002EA230[selected].type] = new_value;
-            if (D_L01_002EA230[selected].type == 10) {
-                D_001D5470[0] = new_value;
+            cheat_option_values[cheats_menu_rows[selected].type] = new_value;
+            if (cheats_menu_rows[selected].type == 10) {
+                cheat_big_clank[0] = new_value;
             }
-            if (D_L01_002EA230[selected].type == 11) {
-                D_001D5471[0] = e->on;
+            if (cheats_menu_rows[selected].type == 11) {
+                cutscene_joint_scale_enabled[0] = e->on;
             }
-            func_003A5348(4, 0, 0);
-            func_L01_00498948(func_003B9BD0(0), selected, e->on ? 3 : 0);
+            level_sound_play(4, 0, 0);
+            list_widget_set_row_state(list_widget_get(0), selected, e->on ? 3 : 0);
         }
-    } else if (*(s32 *)(D_001D52FC + 0x1C4) & 0x10) {
-        func_L01_00517748(func_L01_00492870());
-        func_L01_00516090_00480800(screen);
-        func_003A5348(4, 0, 0);
+    } else if (*(s32 *)(hero_pad + 0x1C4) & 0x10) {
+        gui_screen_set_next(pause_list_menu_get());
+        gui_screen_set_stopped(screen);
+        level_sound_play(4, 0, 0);
     }
-    if (func_L01_0047DAB0()) {
-        func_L01_0047DAC8();
-        func_L01_00516090_00480800(screen);
+    if (pause_menu_close_requested()) {
+        pause_menu_clear_close_request();
+        gui_screen_set_stopped(screen);
         if (D_L01_001D672C == 0) {
-            func_L01_00517748(func_L01_0047EBE0());
+            gui_screen_set_next(pause_menu_exit_screen());
         }
     }
 }

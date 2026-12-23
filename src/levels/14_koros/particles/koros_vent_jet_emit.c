@@ -1,11 +1,14 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_14.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L14_0035D670 */
 #include "vu0.h"
 typedef struct {
     u8 pad[0x10];
     u8 *p10;
-} S_0035D670;
+} KorosParticleTextureLists;
 __asm__(".extern D_L14_001DD6E0, 4");
 __asm__(".extern D_L14_001DD6E8, 4");
 __asm__(".extern D_L14_001DD6EC, 4");
@@ -20,39 +23,39 @@ __asm__(".extern D_L14_001DD70C, 4");
 __asm__(".extern D_L14_001DD710, 4");
 __asm__(".extern D_L14_001DD714, 4");
 __asm__(".extern D_L14_001DD718, 4");
-extern s32 D_L14_001DD6E0;
-extern s32 D_L14_001DD6E8;
-extern s32 D_L14_001DD6EC;
-extern s32 D_L14_001DD6F0;
-extern s32 D_L14_001DD6F4;
-extern s32 D_L14_001DD6F8;
-extern f32 D_L14_001DD6FC;
-extern f32 D_L14_001DD700;
-extern f32 D_L14_001DD704;
-extern f32 D_L14_001DD708;
-extern f32 D_L14_001DD70C;
-extern f32 D_L14_001DD710;
-extern f32 D_L14_001DD714;
-extern f32 D_L14_001DD718;
-extern S_0035D670 D_L14_0021F958;
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038D000(void *, void *, void *);
-extern void func_00382580(void *, f32, f32);
-extern f32 func_003824E0(f32, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_00382468(s32);
-extern s32 func_00382498(s32, s32);
-extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
-extern void func_L01_00470668(void *, void *, s32, f32);
+extern s32 koros_vent_jet_sprite_count;
+extern s32 koros_vent_jet_sprite_life_frames;
+extern s32 koros_vent_jet_glare_life_frames;
+extern s32 koros_vent_jet_color_rare;
+extern s32 koros_vent_jet_end_color;
+extern s32 koros_vent_jet_color_main;
+extern f32 koros_vent_jet_start_size;
+extern f32 koros_vent_jet_end_size;
+extern f32 koros_vent_nozzle_height;
+extern f32 koros_vent_nozzle_radius;
+extern f32 koros_vent_reference_scale;
+extern f32 koros_vent_jet_spread;
+extern f32 koros_vent_jet_speed;
+extern f32 koros_vent_jet_gravity;
+extern KorosParticleTextureLists koros_particle_texture_lists;
+extern void vec_scale(void *, void *, f32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void rand_direction(void *, f32, f32);
+extern f32 rand_range(f32, f32);
+extern void vec_set_length(void *, void *, f32);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern void particle_spawn_glare(void *, void *, s32, f32);
 /* Emits one frame of the jet venting from one of the moby's four sides: spinning sprites that
    fade as the vent timer (pvar +0x44) runs out, with an occasional glare. */
-void func_L14_0035D670(u8 *moby, s32 side) {
+void koros_vent_jet_emit(u8 *moby, s32 side) {
     vu0_v4 nozzle;
     vu0_v4 velocity;
-    vu0_v4 offset0 = { D_L14_001DD708, 0.0f, D_L14_001DD704 };
-    vu0_v4 offset1 = { 0.0f, D_L14_001DD708, D_L14_001DD704 };
-    vu0_v4 offset2 = { -D_L14_001DD708, 0.0f, D_L14_001DD704 };
-    vu0_v4 offset3 = { 0.0f, -D_L14_001DD708, D_L14_001DD704 };
+    vu0_v4 offset0 = { koros_vent_nozzle_radius, 0.0f, koros_vent_nozzle_height };
+    vu0_v4 offset1 = { 0.0f, koros_vent_nozzle_radius, koros_vent_nozzle_height };
+    vu0_v4 offset2 = { -koros_vent_nozzle_radius, 0.0f, koros_vent_nozzle_height };
+    vu0_v4 offset3 = { 0.0f, -koros_vent_nozzle_radius, koros_vent_nozzle_height };
     vu0_v4 rise_point;
     vu0_v4 d;
     vu0_q qp1, qp2, qv, qw;
@@ -80,16 +83,16 @@ void func_L14_0035D670(u8 *moby, s32 side) {
         nozzle = offset3;
         break;
     }
-    scale = *(f32 *)(moby + 0x2C) / D_L14_001DD70C;
-    func_0038CE20(&nozzle, &nozzle, scale);
-    func_0038D000(&nozzle, &nozzle, moby + 0xC0);
+    scale = *(f32 *)(moby + 0x2C) / koros_vent_reference_scale;
+    vec_scale(&nozzle, &nozzle, scale);
+    vec_rotate_by_matrix(&nozzle, &nozzle, moby + 0xC0);
     __asm__("lqc2 %0, %1" : "=j"(qp1) : "m"(*(vu0_v4 *)(moby + 0x10)));
     __asm__("lqc2 %0, %1" : "=j"(qp2) : "m"(*(vu0_v4 *)(moby + 0x10)));
     __asm__("lqc2 %0, %1" : "=j"(qv) : "m"(nozzle));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(qv) : "j"(qv), "j"(qp1));
     __asm__("sqc2 %1, %0" : "=m"(nozzle) : "j"(qv));
     *(vu0_q *)&d = 0;
-    d.z = D_L14_001DD704 * scale;
+    d.z = koros_vent_nozzle_height * scale;
     rise_point = d;
     __asm__("lqc2 %0, %1" : "=j"(qw) : "m"(rise_point));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(qw) : "j"(qw), "j"(qp2));
@@ -100,25 +103,25 @@ void func_L14_0035D670(u8 *moby, s32 side) {
     } else {
         alpha = 0x7F;
     }
-    for (i = 0; i < D_L14_001DD6E0; i++) {
+    for (i = 0; i < koros_vent_jet_sprite_count; i++) {
         vec_sub_ba(&d, &nozzle, &rise_point);
-        x = D_L14_001DD710 * scale;
-        func_00382580(&velocity, x * 0.5f, x);
+        x = koros_vent_jet_spread * scale;
+        rand_direction(&velocity, x * 0.5f, x);
         vec_add_ab(&velocity, &velocity, &d);
-        func_0038CF68(&velocity, &velocity, func_003824E0(D_L14_001DD714 * 0.5f, D_L14_001DD714) * 0.020000001f);
-        color = func_00382468(4) ? D_L14_001DD6F8 : D_L14_001DD6F0;
-        life = (D_L14_001DD6E8 * 5 + 2) / 6;
+        vec_set_length(&velocity, &velocity, rand_range(koros_vent_jet_speed * 0.5f, koros_vent_jet_speed) * 0.020000001f);
+        color = rand_below(4) ? koros_vent_jet_color_main : koros_vent_jet_color_rare;
+        life = (koros_vent_jet_sprite_life_frames * 5 + 2) / 6;
         color |= alpha << 24;
-        spin = func_00382498(-2, 2);
-        particle = func_L01_00475C60(&nozzle, &velocity, life, spin, color, D_L14_001DD6F4, 0, D_L14_001DD6FC * 210000.0f, D_L14_001DD700 * 210000.0f,
-                              func_003824E0(D_L14_001DD718 * 0.3f, D_L14_001DD718));
+        spin = rand_int(-2, 2);
+        particle = particle_spawn_spinning_sprite(&nozzle, &velocity, life, spin, color, koros_vent_jet_end_color, 0, koros_vent_jet_start_size * 210000.0f, koros_vent_jet_end_size * 210000.0f,
+                              rand_range(koros_vent_jet_gravity * 0.3f, koros_vent_jet_gravity));
         if (particle != 0) {
-            particle[2] = D_L14_0021F958.p10[0];
-            particle[3] = func_00382468(2) ? 0x48 : 0x44;
+            particle[2] = koros_particle_texture_lists.p10[0];
+            particle[3] = rand_below(2) ? 0x48 : 0x44;
         }
     }
-    if (func_00382468(6) == 0) {
-        func_L01_00470668(&nozzle, &velocity, (func_00382498(D_L14_001DD6EC - 5, D_L14_001DD6EC) * 5 + 2) / 6, func_003824E0(40.0f, 80.0f) * 0.00040000002f);
+    if (rand_below(6) == 0) {
+        particle_spawn_glare(&nozzle, &velocity, (rand_int(koros_vent_jet_glare_life_frames - 5, koros_vent_jet_glare_life_frames) * 5 + 2) / 6, rand_range(40.0f, 80.0f) * 0.00040000002f);
     }
 }
 /* localdecomp:end func_L14_0035D670 */

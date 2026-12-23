@@ -50,8 +50,8 @@ s32 osd_needs_compatibility(void) {
 /* localdecomp:end osd_needs_compatibility */
 
 /* localdecomp:start osd_init_compatibility */
-typedef struct { u32 number; u32 handler; } SettingsEntry_124CB8;
-extern SettingsEntry_124CB8 mp_osd_entries[3];
+typedef struct { u32 number; u32 handler; } OsdSupportEntry;
+extern OsdSupportEntry mp_osd_entries[3];
 extern u8 mp_osd_support_block[];
 extern void func_0012D028(u32, u32);
 extern void func_0012D038(u32, void *, s32);
@@ -61,7 +61,7 @@ extern void func_001264E0(s32);
  * probe fails to stick. Flush the caches before registering its handlers. */
 void osd_init_compatibility(void) {
     u32 index;
-    SettingsEntry_124CB8 *entry;
+    OsdSupportEntry *entry;
     if (osd_needs_compatibility() == 0) {
         return;
     }

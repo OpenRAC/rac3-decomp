@@ -1,26 +1,28 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/movie/video_reset_gs_mode.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
-extern s32 D_00143950[];
-extern s32 D_001D5520;
-extern void func_12A950(void);
-extern void func_12BEE8(s32, s32, s32, s32);
+extern s32 display_is_50hz[];
+extern s32 video_wide_buffer;
+extern void reset_vif1_gif(void);
+extern void sceGsResetGraph(s32, s32, s32, s32);
 /* localdecomp:start func_00391708 */
-/* Resets the GS video mode: 480p when the progressive flag (D_001D5520) is set, otherwise
-   interlaced PAL or NTSC depending on D_00143950[0]. A nonzero D_00143950[0] also clears the
+/* Resets the GS video mode: 480p when the progressive flag (`video_wide_buffer`) is set, otherwise
+   interlaced PAL or NTSC depending on `display_is_50hz`[0]. A nonzero `display_is_50hz`[0] also clears the
    progressive flag. */
-void func_00391708(void) {
-    func_12A950();
-    if (D_00143950[0]) D_001D5520 = 0;
-    if (D_001D5520) func_12BEE8(0, 0, 0x50, 1);
-    else func_12BEE8(0, 1, D_00143950[0] ? 3 : 2, 0);
+void front_video_reset_gs_mode(void) {
+    reset_vif1_gif();
+    if (display_is_50hz[0]) video_wide_buffer = 0;
+    if (video_wide_buffer) sceGsResetGraph(0, 0, 0x50, 1);
+    else sceGsResetGraph(0, 1, display_is_50hz[0] ? 3 : 2, 0);
 }
 /* localdecomp:end func_00391708 */

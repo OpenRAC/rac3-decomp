@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0064E3B0 */
 #include "vu0.h"
@@ -9,7 +13,7 @@ typedef struct {
     u8 p8[0x18];
     s32 w20;
     u8 p24[8];
-} T_0064E3B0;
+} HeroAttackRow;
 
 typedef struct {
     u8 p0[0xA0];
@@ -46,29 +50,29 @@ typedef struct {
     s16 h107C;
     u8 p107E[0x1A06 - 0x107E];
     u8 b1A06;
-} S_0064E3B0;
+} HeroAttackView;
 
-extern T_0064E3B0 D_L39_0047A8A8[];
-extern s32 D_L39_002429BC;
-extern f32 func_0038CF38(void *, void *);
-extern f32 func_0038CF00(void *, void *);
-extern void func_003C4138(void *, f32, f32);
-extern f32 func_L39_00633C78(void *, void *, s32);
-extern f32 func_0038DB00(f32, f32);
-extern void func_L39_00633308(void *, s32, f32, f32, f32);
-extern void func_L39_0062FCF0(void *, f32, f32, f32);
-extern void func_L39_00633620(void *, f32, f32);
-extern void func_L39_00633728(void *, void *);
-extern void func_L39_00633670(void *, f32);
-extern void func_L39_00632A20(void *, void *, void *, f32);
-extern void func_L39_006384C0(void *, f32, f32, f32);
+extern HeroAttackRow hero_attack_table[];
+extern s32 non_flat_gravity_mp;
+extern f32 vec_distance_xy(void *, void *);
+extern f32 vec_distance(void *, void *);
+extern void approach_float(void *, f32, f32);
+extern f32 hero_local_heading_mp(void *, void *, s32);
+extern f32 angle_sub(f32, f32);
+extern void hero_turn_towards_mp(void *, s32, f32, f32, f32);
+extern void hero_auto_aim_mp(void *, f32, f32, f32);
+extern void hero_approach_speed_mp(void *, f32, f32);
+extern void hero_set_velocity_along_mp(void *, void *);
+extern void hero_set_velocity_mp(void *, f32);
+extern void hero_apply_gravity_mp(void *, void *, void *, f32);
+extern void hero_stop_at_ledge_mp(void *, f32, f32, f32);
 
 /* State handler for a melee attack step: lunges at the target with a speed that depends on the
    distance and the attack's row in the attack table, turns towards the target or stick, and
    moves the hero. */
-void func_L39_0064E3B0(S_0064E3B0 *hero)
+void hero_state_attack_mp(HeroAttackView *ratchet)
 {
-    T_0064E3B0 *attack;
+    HeroAttackRow *attack;
     f32 distance;
     f32 e;
     f32 r;
@@ -80,15 +84,15 @@ void func_L39_0064E3B0(S_0064E3B0 *hero)
     f32 angle_size;
     s32 turn;
 
-    if (hero->w61C != 0 || hero->f628 < (f32)D_L39_0047A8A8[hero->h107C].w20) {
-        hero->b469 = 2;
+    if (ratchet->w61C != 0 || ratchet->f628 < (f32)hero_attack_table[ratchet->h107C].w20) {
+        ratchet->b469 = 2;
     }
-    attack = &D_L39_0047A8A8[hero->h107C];
-    hero->fFB0 = 0.0f;
-    if (hero->w1064 != 0 && hero->w2F0 < 3) {
-        distance = func_0038CF38(hero->w1064 + 0x10, hero->vA0);
-        if (D_L39_002429BC != 0) {
-            distance = func_0038CF00(hero->w1064 + 0x10, hero->vA0);
+    attack = &hero_attack_table[ratchet->h107C];
+    ratchet->fFB0 = 0.0f;
+    if (ratchet->w1064 != 0 && ratchet->w2F0 < 3) {
+        distance = vec_distance_xy(ratchet->w1064 + 0x10, ratchet->vA0);
+        if (non_flat_gravity_mp != 0) {
+            distance = vec_distance(ratchet->w1064 + 0x10, ratchet->vA0);
         }
         distance = distance - 0.5f;
         if (distance < 0.0f) {
@@ -113,71 +117,71 @@ void func_L39_0064E3B0(S_0064E3B0 *hero)
                 r = hi;
             }
             if (1.0f < r) {
-                hero->f1074 = r;
+                ratchet->f1074 = r;
             }
         }
     }
     switch (attack->w4) {
     case 0:
-        if (hero->f628 < 18.0f) {
-            hero->fFB0 = hero->f1074 * 0.088000007f;
+        if (ratchet->f628 < 18.0f) {
+            ratchet->fFB0 = ratchet->f1074 * 0.088000007f;
         }
         break;
     case 1:
-        if (hero->w61C != 0 || hero->f628 < 9.0f) {
-            if (8.0f < hero->f628) {
-                hero->fFB0 = hero->f1074 * 0.0600000024f;
-            } else if (7.0f < hero->f628) {
-                hero->fFB0 = hero->f1074 * 0.0900000036f;
+        if (ratchet->w61C != 0 || ratchet->f628 < 9.0f) {
+            if (8.0f < ratchet->f628) {
+                ratchet->fFB0 = ratchet->f1074 * 0.0600000024f;
+            } else if (7.0f < ratchet->f628) {
+                ratchet->fFB0 = ratchet->f1074 * 0.0900000036f;
             } else {
-                hero->fFB0 = hero->f1074 * 0.114000008f;
+                ratchet->fFB0 = ratchet->f1074 * 0.114000008f;
             }
         }
         break;
     case 2:
-        if (hero->w61C != 0 || hero->f628 < 12.0f) {
-            hero->fFB0 = hero->f1074 * 0.0740000084f;
+        if (ratchet->w61C != 0 || ratchet->f628 < 12.0f) {
+            ratchet->fFB0 = ratchet->f1074 * 0.0740000084f;
         }
         break;
     }
-    func_003C4138(&hero->f610, 1.0f, 0.200000003f);
-    if (hero->w1068 != 0 || hero->w1064 != 0) {
-        if (hero->b1A06 != 0) {
-            angle = func_L39_00633C78(hero, &hero->q1040, 0);
+    approach_float(&ratchet->f610, 1.0f, 0.200000003f);
+    if (ratchet->w1068 != 0 || ratchet->w1064 != 0) {
+        if (ratchet->b1A06 != 0) {
+            angle = hero_local_heading_mp(ratchet, &ratchet->q1040, 0);
         } else {
-            angle = func_0038DB00(hero->f106C, hero->fB8);
+            angle = angle_sub(ratchet->f106C, ratchet->fB8);
         }
         angle_size = fabs_asm(angle);
         if (attack->w4 == 1 && 0.0f < angle) {
-            hero->f610 = 1.0f / (angle_size + 1.0f);
+            ratchet->f610 = 1.0f / (angle_size + 1.0f);
         }
-        hero->fFD0 = hero->f106C;
-        hero->qFC0 = hero->q1040;
-        func_L39_00633308(hero, 0, 0.0720000044f, 0.288000017f, 0.3385939f);
+        ratchet->fFD0 = ratchet->f106C;
+        ratchet->qFC0 = ratchet->q1040;
+        hero_turn_towards_mp(ratchet, 0, 0.0720000044f, 0.288000017f, 0.3385939f);
     } else {
         turn = 1;
-        if (attack->w4 == 1 && hero->w61C == 0 && 7.0f < hero->f628) {
+        if (attack->w4 == 1 && ratchet->w61C == 0 && 7.0f < ratchet->f628) {
             turn = 0;
         }
         if (turn) {
-            func_L39_0062FCF0(hero, 5.0f, 0.785398185f, 0.785398185f);
+            hero_auto_aim_mp(ratchet, 5.0f, 0.785398185f, 0.785398185f);
         }
     }
-    func_L39_00633620(hero, 0.0148000009f, 0.0112000005f);
-    if (hero->w1068 != 0) {
-        if (hero->b1A06 != 0) {
-            func_L39_00633728(hero, &hero->q1040);
+    hero_approach_speed_mp(ratchet, 0.0148000009f, 0.0112000005f);
+    if (ratchet->w1068 != 0) {
+        if (ratchet->b1A06 != 0) {
+            hero_set_velocity_along_mp(ratchet, &ratchet->q1040);
         } else {
-            func_L39_00633670(hero, hero->f106C);
+            hero_set_velocity_mp(ratchet, ratchet->f106C);
         }
     } else {
-        func_L39_00633670(hero, 99999.0f);
+        hero_set_velocity_mp(ratchet, 99999.0f);
     }
-    if (hero->h2DE != 0) {
-        func_L39_00632A20(hero, hero->v120, hero->v160, 0.0100000007f);
+    if (ratchet->h2DE != 0) {
+        hero_apply_gravity_mp(ratchet, ratchet->v120, ratchet->v160, 0.0100000007f);
     } else {
-        func_L39_00632A20(hero, hero->v120, hero->v120, 0.0216000006f);
+        hero_apply_gravity_mp(ratchet, ratchet->v120, ratchet->v120, 0.0216000006f);
     }
-    func_L39_006384C0(hero, 3.70000005f, 0.0f, 0.349999994f);
+    hero_stop_at_ledge_mp(ratchet, 3.70000005f, 0.0f, 0.349999994f);
 }
 /* localdecomp:end func_L39_0064E3B0 */

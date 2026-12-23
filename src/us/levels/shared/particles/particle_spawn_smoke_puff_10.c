@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of the PAL function at the same position (L01 shared, @ps2as) */
 /* localdecomp:start func_L01_00461F70 */
@@ -7,7 +8,7 @@ extern void func_003C7CE0(void *);
 
 /* Per-frame update of a particle: advances its spin, size and scale, and fades its alpha in over 10
  * frames, then out over 30; frees it with particle_free at the end of the fade-out. */
-void func_L01_00461F70(u8 *obj) {
+void particle_dust_update_us(u8 *obj) {
     u8 *rec = obj + 0x20;
 
     obj[8] += rec[8];

@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004749C8 (src/levels/shared/L01_00472C98.c). */
 #include "common.h"
 #include "vu0.h"
@@ -15,7 +17,7 @@ typedef struct {
     s32 f14;
     s16 f18;
     u8 f1A;
-} Sub_00470258;
+} SplineMeasureHeader;
 typedef struct {
     u8 f0;
     u8 f1;
@@ -27,9 +29,9 @@ typedef struct {
     s16 fA;
     f32 fC;
     s128_00470258 f10;
-    Sub_00470258 sub;
-} Part_00470258;
-extern Part_00470258 *func_L01_0045E438_00471248(s32);
+    SplineMeasureHeader sub;
+} LandingSparkParticle;
+extern LandingSparkParticle *func_L01_0045E438_00471248(s32);
 extern u8 func_L01_00440878_00471248(s32, s32);
 #include "vu0.h"
 #include "vu0.h"
@@ -39,10 +41,10 @@ extern u8 func_L01_00440878_00471248(s32, s32);
 
 /* localdecomp:start func_L01_00471248 */
 typedef int Q_004749C8 __attribute__((mode(TI)));
-extern u8 *D_L01_002212FC[];
-u8 *func_L01_00471248(Q_004749C8 *pos, Q_004749C8 *vel, s32 life)
+extern u8 *fluttering_scrap_textures_us[];
+u8 *particle_spawn_fluttering_scrap(Q_004749C8 *pos, Q_004749C8 *vel, s32 life)
 {
-    extern Part_00470258 *func_L01_0045E438_00471248(s32);
+    extern LandingSparkParticle *func_L01_0045E438_00471248(s32);
     extern s32 func_L01_00440848_00471248(s32);
     extern f32 func_L01_004408C0_00471248(f32, f32);
     extern u8 func_L01_00440878_00471248(s32, s32);
@@ -54,7 +56,7 @@ u8 *func_L01_00471248(Q_004749C8 *pos, Q_004749C8 *vel, s32 life)
         p[3] = func_L01_00440848_00471248(4) ? 72 : 68;
         p[1] = 0;
         s = p + 32;
-        p[2] = *D_L01_002212FC[0];
+        p[2] = *fluttering_scrap_textures_us[0];
         *(f32 *)(p + 12) = func_L01_004408C0_00471248(0.05f, 0.15f) * 210000.0f;
         p[8] = func_L01_00440848_00471248(255);
         *(s16 *)(p + 10) = (life);

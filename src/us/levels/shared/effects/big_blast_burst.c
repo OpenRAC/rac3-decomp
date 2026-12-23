@@ -1,15 +1,17 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0034A3C8 (src/levels/shared/L01_00348620.c). */
 #include "common.h"
 #include "vu0.h"
 #include "vu0.h"
 extern s32 func_0037E208(s32, s32);
 extern f32 func_0037E250(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_00389380(f32, f32);
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
+extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
 
 
 /* localdecomp:start func_L01_003499E8 */
@@ -22,30 +24,30 @@ typedef struct {
     u8 pad24[4];
     s32 w28;
     s32 w2C;
-} E_0034A3C8;
+} BigBlastCameraShake;
 
-extern E_0034A3C8 D_L01_001E2A40_0034A3C8[] __asm__("D_L01_001E2AC0");
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
-extern u8 *D_L01_00221118[];
-extern s32 func_L01_004562A0(void *, s32, f32);
+extern BigBlastCameraShake D_L01_001E2A40_0034A3C8[] __asm__("D_L01_001E2AC0");
+extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
+extern u8 *particle_type_textures_us[];
+extern s32 sphere_in_view(void *, s32, f32);
 extern f32 func_003887C8(void *, void *);
-extern void func_L01_0034B8A8(u8 *, f32);
-extern void func_L01_00447D00(void *, void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern void blast_fog_flash_start(u8 *, f32);
+extern void blast_pieces_spawn_us(void *, void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388A28(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern void func_0037E4B8(void *, f32, f32, f32);
-extern u8 *func_L01_004633E8(void *, f32, f32, f32, s32, f32, void *, u32, s32);
+extern u8 *particle_spawn_smoke_us(void *, f32, f32, f32, s32, f32, void *, u32, s32);
 extern s32 func_0037E208(s32, s32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
-extern u8 *func_L01_0046C468(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern f32 D_001A4EC0[];
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern f32 hero_gravity_down_us[];
 extern void func_003886E8(f32 *, f32 *, f32);
 
-void func_L01_003499E8(u8 *a0, f32 *a1, s32 a2) {
+void big_blast_burst(u8 *a0, f32 *a1, s32 a2) {
     vu0_v4 sphere;
     vu0_v4 d;
     vu0_v4 mid;
@@ -62,13 +64,13 @@ void func_L01_003499E8(u8 *a0, f32 *a1, s32 a2) {
 
     sphere = *pos;
     sphere.w = 2.0f;
-    if (func_L01_004562A0(&sphere, 0, 48.0f) == 1) {
-        func_L01_0034B8A8(*(u8 **)(a0 + 0x68), func_003887C8(pos, D_L01_001E2A40_0034A3C8));
+    if (sphere_in_view(&sphere, 0, 48.0f) == 1) {
+        blast_fog_flash_start(*(u8 **)(a0 + 0x68), func_003887C8(pos, D_L01_001E2A40_0034A3C8));
         D_L01_001E2A40_0034A3C8[0].w28 = 0x28;
         D_L01_001E2A40_0034A3C8[0].f20 = 0.1f;
         D_L01_001E2A40_0034A3C8[0].w2C = 0;
     }
-    func_L01_00447D00(a0, D_L01_001D66B0, pos, 0, 0, 0, -1, 0,
+    blast_pieces_spawn_us(a0, zero_vector_us_l01, pos, 0, 0, 0, -1, 0,
                       0.0f, 0.0f, 0.0f, 0.0f, 9.0f, 0.0f, 20.0f, 0, -1, 0, 0x1010001);
     vec_sub_ba(&d, D_L01_001E2A40_0034A3C8, pos);
     func_00388830(&d, &d, 0.5f);
@@ -94,14 +96,14 @@ void func_L01_003499E8(u8 *a0, f32 *a1, s32 a2) {
         f32 a;
         f32 b;
         u8 *q;
-        p50.x = mid.x + func_L01_00440918(0.0f, 1.0f);
+        p50.x = mid.x + rand_range_signed(0.0f, 1.0f);
         s = -s;
-        p50.y = mid.y + func_L01_00440918(0.0f, 1.0f);
-        p50.z = mid.z + func_L01_00440918(0.0f, 1.0f);
+        p50.y = mid.y + rand_range_signed(0.0f, 1.0f);
+        p50.z = mid.z + rand_range_signed(0.0f, 1.0f);
         a = func_0037E250(0.0166666675f, 0.0333333351f);
-        b = func_L01_00440918(0.0f, 1.3962634f);
-        func_0037E4B8(&v60, a, func_00389380(heading, func_L01_00440918(0.0f, 1.5707964f)), b);
-        q = func_L01_004633E8(&p50, 0.0f, 1.0f, 1.01f, s, 315000.0f, &v60, 0x7F60A0FF, 1);
+        b = rand_range_signed(0.0f, 1.3962634f);
+        func_0037E4B8(&v60, a, func_00389380(heading, rand_range_signed(0.0f, 1.5707964f)), b);
+        q = particle_spawn_smoke_us(&p50, 0.0f, 1.0f, 1.01f, s, 315000.0f, &v60, 0x7F60A0FF, 1);
         if (q != 0) {
             s32 r;
             u8 *data;
@@ -138,14 +140,14 @@ void func_L01_003499E8(u8 *a0, f32 *a1, s32 a2) {
         f32 sp;
         f32 yaw;
         u8 *q;
-        k = func_L01_00440918(2.0f, 5.0f);
+        k = rand_range_signed(2.0f, 5.0f);
         r = func_0037E208(0x32, 0x50);
-        p50.x = mid.x + func_L01_00440918(0.0f, 0.1f);
-        p50.y = mid.y + func_L01_00440918(0.0f, 0.1f);
-        p50.z = mid.z + func_L01_00440918(0.0f, 0.1f);
+        p50.x = mid.x + rand_range_signed(0.0f, 0.1f);
+        p50.y = mid.y + rand_range_signed(0.0f, 0.1f);
+        p50.z = mid.z + rand_range_signed(0.0f, 0.1f);
         sz = func_0037E250(0.35f, 0.75f);
         sp = func_0037E250(4.0f, 8.0f);
-        yaw = func_00389380(heading, func_L01_00440918(0.0f, 1.3962634f));
+        yaw = func_00389380(heading, rand_range_signed(0.0f, 1.3962634f));
         sp *= 0.0166666675f;
         big = sz * 210000.0f;
         v60.x = func_00388960(yaw) * sp;
@@ -153,16 +155,16 @@ void func_L01_003499E8(u8 *a0, f32 *a1, s32 a2) {
         v60.z = 0.0f;
         v60.z = func_0037E250(0.0f, 12.0f) * 0.0166666675f;
         col = (r);
-        func_L01_0046C468(&p50, &v60, col, 0x7F7F7F, k, 0x7F, 0x7F, big, 2100.0f, 0.00405555591f, 1);
-        p70.x = p50.x + func_L01_00440918(0.0f, 0.01f);
-        p70.y = p50.y + func_L01_00440918(0.0f, 0.01f);
-        p70.z = p50.z + func_L01_00440918(0.0f, 0.01f);
-        func_L01_0046C468(&p70, &v60, col, 0x7F7F7F, -k, 0x7F, 0x7F, big, 2100.0f, 0.00405555591f, 1);
+        particle_spawn_flame(&p50, &v60, col, 0x7F7F7F, k, 0x7F, 0x7F, big, 2100.0f, 0.00405555591f, 1);
+        p70.x = p50.x + rand_range_signed(0.0f, 0.01f);
+        p70.y = p50.y + rand_range_signed(0.0f, 0.01f);
+        p70.z = p50.z + rand_range_signed(0.0f, 0.01f);
+        particle_spawn_flame(&p70, &v60, col, 0x7F7F7F, -k, 0x7F, 0x7F, big, 2100.0f, 0.00405555591f, 1);
         k *= 2;
         sz *= 6.0f;
-        q = func_L01_0046C468(&p50, &v60, col, 0x202080, -k, 0x30, 0x30, sz * 210000.0f, 4200.0f, 0.00405555591f, 1);
+        q = particle_spawn_flame(&p50, &v60, col, 0x202080, -k, 0x30, 0x30, sz * 210000.0f, 4200.0f, 0.00405555591f, 1);
         if (q != 0) {
-            q[2] = *D_L01_00221118[0x35];
+            q[2] = *particle_type_textures_us[0x35];
         }
     }
 
@@ -187,14 +189,14 @@ void func_L01_003499E8(u8 *a0, f32 *a1, s32 a2) {
         s32 r;
         f32 sz;
         u8 *q;
-        func_003886E8(&v60.x, D_001A4EC0, -(func_0037E250(0.2f, 3.0f) * 0.0166666675f));
+        func_003886E8(&v60.x, hero_gravity_down_us, -(func_0037E250(0.2f, 3.0f) * 0.0166666675f));
         r = (func_0037E208(0x5A, 0xB4));
-        k = func_L01_00440918(1.0f, 2.0f);
+        k = rand_range_signed(1.0f, 2.0f);
         sz = func_0037E250(0.5f, 1.5f) * 210000.0f;
-        p70.x = mid.x + func_L01_00440918(0.0f, 0.75f);
-        p70.y = mid.y + func_L01_00440918(0.0f, 0.75f);
-        p70.z = mid.z + func_L01_00440918(0.0f, 0.75f);
-        q = func_L01_004633E8(&p70, 0.0f, 1.0f, 1.01f, k, sz, &v60, 0x7F202020, 1);
+        p70.x = mid.x + rand_range_signed(0.0f, 0.75f);
+        p70.y = mid.y + rand_range_signed(0.0f, 0.75f);
+        p70.z = mid.z + rand_range_signed(0.0f, 0.75f);
+        q = particle_spawn_smoke_us(&p70, 0.0f, 1.0f, 1.01f, k, sz, &v60, 0x7F202020, 1);
         if (q != 0) {
             u8 *data;
             *(s16 *)(q + 0xA) = r;

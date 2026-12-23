@@ -1,17 +1,19 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 /* localdecomp:start func_L39_00521728 */
-extern char D_L39_00242AB0[8];
+extern char zero_vector_mp_us[8];
 typedef struct { char pad[0xd4]; unsigned char *value; } EffectData;
-extern EffectData D_L39_00296918[];
+extern EffectData particle_texture_table_mp_us[];
 extern void func_003886E8(void *,void *,float);
-extern float func_L39_005B2568(float,float);
-extern int func_L39_005B2498(int);
-extern unsigned char *func_L01_0046C468(void *,void *,int,int,int,int,int,float,float,float,int);
+extern float rand_range_signed_mp_us(float,float);
+extern int rand_below_mp_us(int);
+extern unsigned char *particle_spawn_flame(void *,void *,int,int,int,int,int,float,float,float,int);
 
 /* Spawns a line of nine particle pairs along the moby's trail with random jitter and colour, each a
  * small particle and a larger glow, via particle_spawn_flame. */
-void func_L39_00521728(void *moby) {
+void mp_twin_gun_muzzle_flash(void *moby) {
     vu0_v4 pos,offset,step,particle; void *data=*(void **)((char *)moby+0x68); float scale, factor, large, jitter; int i,color; unsigned char *q;
     if(*(short *)((char *)data+0x64)) *(vu0_q *)&pos=*(vu0_q *)data;
     else *(vu0_q *)&pos=*(vu0_q *)((char *)data+0x10);
@@ -23,15 +25,15 @@ void func_L39_00521728(void *moby) {
     func_003886E8(&step,(char *)moby+0xe0,-0.033333335f);
     jitter=0.15f;
     for(i=8;i>=0;i--) {
-        particle.x=pos.x+func_L39_005B2568(0.0f,jitter);
-        particle.y=pos.y+func_L39_005B2568(0.0f,jitter);
-        particle.z=pos.z+func_L39_005B2568(0.0f,jitter);
-        color=func_L39_005B2498(255);
+        particle.x=pos.x+rand_range_signed_mp_us(0.0f,jitter);
+        particle.y=pos.y+rand_range_signed_mp_us(0.0f,jitter);
+        particle.z=pos.z+rand_range_signed_mp_us(0.0f,jitter);
+        color=rand_below_mp_us(255);
         factor=scale*210000.0f;
-        func_L01_0046C468(&particle,D_L39_00242AB0,4,0x808080,color,127,127,factor,factor,0.0f,1);
+        particle_spawn_flame(&particle,zero_vector_mp_us,4,0x808080,color,127,127,factor,factor,0.0f,1);
         large=262500.0f;
-        q=func_L01_0046C468(&pos,D_L39_00242AB0,4,0x203080,color,16,16,large,large,0.0f,1);
-        if(q) q[2]=*D_L39_00296918[0].value;
+        q=particle_spawn_flame(&pos,zero_vector_mp_us,4,0x203080,color,16,16,large,large,0.0f,1);
+        if(q) q[2]=*particle_texture_table_mp_us[0].value;
         vec_add_ab(&pos,&pos,&step);
     }
 }

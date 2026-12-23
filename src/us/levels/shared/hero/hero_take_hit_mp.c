@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00626D38 (src/levels/shared/L39_00626D38.c) */
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_004998A0[];
-extern void func_L39_0062FAE0(void *, void *, void *, f32);
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_value_decode_table_us[];
+extern void hero_scale_up_component_mp(void *, void *, void *, f32);
 
 /* localdecomp:start func_L39_00624560 */
 #include "vu0.h"
@@ -67,26 +69,26 @@ typedef struct Vt_00626D38 {
     void (*f38)(void *, void *, s32, s32, s32);
 } Vt_00626D38;
 
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_004998A1[];
-extern u32 D_L39_0024BAC8;
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_value_spare_handle_us[];
+extern u32 mp_menu_frame_count_us;
 extern s32 D_001D5A18_sda_00624560;
 extern s32 D_001DA8E0_sda_00624560;
 extern Rec_00626D38 D_L39_00263AC0[];
-extern void func_L39_00624540(u8 *);
-extern Hit_00626D38 *func_L01_00444358(void *, s32, s32);
-extern s32 func_L39_0065FDA0(void *, s32, s32);
-extern void *func_L39_0065FCD0(void *, s32, s32, s32);
-extern void func_L39_006601C8(void *, void *, s32);
-extern s32 func_L39_006241C0(void *, void *, s32);
-extern u8 *func_L39_0061AA60(s32);
-extern void func_L39_00638D98(void *, s32);
-extern void func_L39_006378A8(void *);
-extern void func_L39_0062F938(void *, void *, s32, f32, f32, f32);
-extern s32 func_L01_003EFFE0(s32, s32);
-extern void func_L39_006377E8(void *, s32, s32);
-extern void func_L39_00624138(void *, void *, s32, f32, f32);
-extern void func_L39_0062FAE0(void *, void *, void *, f32);
+extern void hero_clear_attacker_mp(u8 *);
+extern Hit_00626D38 *damage_queue_get(void *, s32, s32);
+extern s32 guber_event_find(void *, s32, s32);
+extern void *guber_event_new_us(void *, s32, s32, s32);
+extern void guber_event_write(void *, void *, s32);
+extern s32 hero_record_attacker_mp(void *, void *, s32);
+extern u8 *guber_find(s32);
+extern void hero_take_damage_mp(void *, s32);
+extern void hero_loop_sounds_stop_mp(void *);
+extern void hero_point_local_mp(void *, void *, s32, f32, f32, f32);
+extern s32 rumble_start_id(s32, s32);
+extern void hero_play_sound_mp(void *, s32, s32);
+extern void hero_shape_knockback_mp(void *, void *, s32, f32, f32);
+extern void hero_scale_up_component_mp(void *, void *, void *, f32);
 extern void func_003BF4F8(s32, void *);
 struct Ret_00628428;
 extern struct Ret_00628428 *func_0037E0B8(void *);
@@ -108,7 +110,7 @@ static __inline__ u32 DecU_00626D38(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     buf.w[0] = a;
@@ -133,7 +135,7 @@ static __inline__ f32 DecF_00626D38(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     buf.w[0] = a;
@@ -159,7 +161,7 @@ static __inline__ s16 Dec16_00626D38(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -171,11 +173,11 @@ static __inline__ s16 Dec16_00626D38(u8 *q) {
 static __inline__ void Prep_00626D38(u8 *q) {
     s32 t;
     if (*q == 0) {
-        *q = ++D_L39_004998A0[0];
+        *q = ++hero_value_decode_table_us[0];
     } else {
         t = *q;
-        *q = D_L39_004998A1[0];
-        D_L39_004998A1[0] = t;
+        *q = hero_value_spare_handle_us[0];
+        hero_value_spare_handle_us[0] = t;
     }
 }
 
@@ -190,19 +192,19 @@ static __inline__ void Set16_00626D38(u8 *q, s16 v) {
 
     Prep_00626D38(q);
     buf.h[2] = v;
-    key = ((u32 *)D_L39_004998A0)[((u32)hk * D_L39_0024BAC8) % 510];
+    key = ((u32 *)hero_value_decode_table_us)[((u32)hk * mp_menu_frame_count_us) % 510];
     k = ((u32)q - *q) & 7;
     buf.w[1] = ((buf.w[1] & 0xFFFF) | (buf.w[1] << 16)) ^ key;
     buf.w[0] = (u32)q ^ key;
     m = *q + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        D_L39_004998A0[m + ((k + i) & 7) * 255] = *d++;
+        hero_value_decode_table_us[m + ((k + i) & 7) * 255] = *d++;
     }
 }
 
 static __inline__ void PutByte_00626D38(void *x, u8 b) {
-    func_L39_006601C8(x, &b, 1);
+    guber_event_write(x, &b, 1);
 }
 
 static __inline__ s32 GtF_00626D38(u8 *q, f32 v) {
@@ -221,7 +223,7 @@ static __inline__ s32 IsLocal_00626D38(u8 *g) {
     return g[0x1A14] != 0;
 }
 
-s32 func_L39_00624560(u8 *g, s32 a1) {
+s32 hero_take_hit_mp(u8 *g, s32 a1) {
     Rec_00626D38 *rec;
     Moby_00626D38 *m;
     s32 bit;
@@ -247,7 +249,7 @@ s32 func_L39_00624560(u8 *g, s32 a1) {
     if (Dec16_00626D38(g + 0x311) == 0 && (u8)GtF_00626D38(g + 0x2476, 0.0f) &&
         (DecU_00626D38(g + 0x19E4) ^ 6) != 0 && (DecU_00626D38(g + 0x19E4) ^ 0x16) != 0 &&
         (DecU_00626D38(g + 0x19E4) ^ 0x8F) != 0 && (DecU_00626D38(g + 0x19E4) ^ 0x8E) != 0) {
-        func_L39_00624540(g);
+        hero_clear_attacker_mp(g);
     }
 
     rec = 0;
@@ -266,7 +268,7 @@ s32 func_L39_00624560(u8 *g, s32 a1) {
     if (bit == 0) {
         if (m == 0 || (m->hAA != 0x1099 && (m->hAA != 0x18AB || *(s32 *)(g + 0x24D0) != 10))) {
             if ((DecU_00626D38(g + 0x19E6) ^ 7) == 0 || Dec16_00626D38(g + 0x311) != 0) {
-                Hit_00626D38 *h = func_L01_00444358(*(void **)(g + 0x2524), 1, 1);
+                Hit_00626D38 *h = damage_queue_get(*(void **)(g + 0x2524), 1, 1);
                 if (h != 0 && *(s32 *)(g + 0x24D4) < (s32)h->f2C) {
                     wait = *(s32 *)(g + 0x24D4);
                 }
@@ -288,8 +290,8 @@ s32 func_L39_00624560(u8 *g, s32 a1) {
              (*(s32 *)(g + 0x254C) == 5 && *(u8 **)(g + 0x2528) != 0 &&
               *(s16 *)(*(u8 **)(g + 0x2528) + 0x2FC) == 2))) {
             if (r->bE == 2) {
-                if (func_L39_0065FDA0(g, 5, 0) == 0) {
-                    void *x = func_L39_0065FCD0(g, 5, 0, 0);
+                if (guber_event_find(g, 5, 0) == 0) {
+                    void *x = guber_event_new_us(g, 5, 0, 0);
                     if (*(u8 **)(g + 0x2460) != 0) {
                         PutByte_00626D38(x, (*(u8 **)(g + 0x2460))[0x2544]);
                     } else {
@@ -303,8 +305,8 @@ s32 func_L39_00624560(u8 *g, s32 a1) {
                     *(s32 *)(g + 0x2460) = 0;
                 }
             } else {
-                if (func_L39_0065FDA0(g, 7, 0) == 0) {
-                    void *x = func_L39_0065FCD0(g, 7, 0, 0);
+                if (guber_event_find(g, 7, 0) == 0) {
+                    void *x = guber_event_new_us(g, 7, 0, 0);
                     if (*(u8 **)(g + 0x2460) != 0) {
                         PutByte_00626D38(x, (*(u8 **)(g + 0x2460))[0x2544]);
                     } else {
@@ -332,7 +334,7 @@ s32 func_L39_00624560(u8 *g, s32 a1) {
     if ((rec->f24 & 9) == 0) {
         return 0;
     }
-    if (D_001DA8E0_sda_00624560 != 0 && func_L39_006241C0(g, m, bit) == 0 && bit == 0) {
+    if (D_001DA8E0_sda_00624560 != 0 && hero_record_attacker_mp(g, m, bit) == 0 && bit == 0) {
         return 0;
     }
     o = rec->f20;
@@ -353,7 +355,7 @@ s32 func_L39_00624560(u8 *g, s32 a1) {
         if (t != 0 && t->hAA == 0x108C) {
             u8 *p;
             team = t->b94;
-            p = func_L39_0061AA60(*(s32 *)(g + 0x24CC));
+            p = guber_find(*(s32 *)(g + 0x24CC));
             if (p != 0 && (p[3] & 0xF) == 0 && p[0x1A14] != 0) {
                 *(s8 *)(g + 0x2502) = team;
             }
@@ -364,7 +366,7 @@ s32 func_L39_00624560(u8 *g, s32 a1) {
             return 0;
         }
         if (wait != 0) {
-            func_L39_00638D98(g, wait);
+            hero_take_damage_mp(g, wait);
             return 0;
         }
     }
@@ -378,7 +380,7 @@ s32 func_L39_00624560(u8 *g, s32 a1) {
         s32 stop;
         V4_00626D38 v;
 
-        func_L39_006378A8(g);
+        hero_loop_sounds_stop_mp(g);
         zero = 0;
         big = 0;
         stop = 0;
@@ -390,16 +392,16 @@ s32 func_L39_00624560(u8 *g, s32 a1) {
         } else if (rec->f20 != 0) {
             vec_sub_ba(&v, g + 0xA0, &rec->f20->pos);
         } else {
-            func_L39_0062F938(g, &v, 0, -1.0f, 0.0f, 0.0f);
+            hero_point_local_mp(g, &v, 0, -1.0f, 0.0f, 0.0f);
         }
         if ((DecU_00626D38(g + 0x19E4) ^ 0x37) == 0) {
             (*(Moby_00626D38 **)(g + 0x2524))->h34 &= 0x7FFF;
         }
         if ((DecU_00626D38(g + 0x19E4) ^ 0x8F) == 0 && !(rec->f24 & 8)) {
-            Hit_00626D38 *h = func_L01_00444358(*(void **)(g + 0x2524), 1, 0);
+            Hit_00626D38 *h = damage_queue_get(*(void **)(g + 0x2524), 1, 0);
             if (h != 0) {
-                func_L39_00638D98(g, (s32)h->f2C);
-                func_L01_003EFFE0(0x12, *(s32 *)(g + 0x2534));
+                hero_take_damage_mp(g, (s32)h->f2C);
+                rumble_start_id(0x12, *(s32 *)(g + 0x2534));
             }
             if ((u8)EqF_00626D38(g + 0x2476, 0.0f)) {
                 (*(Vt_00626D38 **)(g + 0x14))->f34(g, 0x16, 1, 0, 1);
@@ -408,21 +410,21 @@ s32 func_L39_00624560(u8 *g, s32 a1) {
             if (*(s16 *)(g + 0x342) == 0) {
                 *(s16 *)(g + 0x342) = 18;
             }
-            func_L39_006377E8(g, 0x14, 0);
+            hero_play_sound_mp(g, 0x14, 0);
             return 0;
         }
         if (rec->f24 & 8) {
             (*(Vt_00626D38 **)(g + 0x14))->f34(g, 0x8E, 1, 0, 1);
             *(s16 *)(g + 0x320) = 0xC8;
         } else {
-            Hit_00626D38 *h = func_L01_00444358(*(void **)(g + 0x2524), 1, 1);
+            Hit_00626D38 *h = damage_queue_get(*(void **)(g + 0x2524), 1, 1);
             if (!((*(s32 *)(g + 0x24D0) == 2 && (h == 0 || (s32)h->f2C < 2)) ||
                   (!IsLocal_00626D38(g) && open != 0 && (DecU_00626D38(g + 0x19E4) ^ 0x7D) == 0))) {
                 (*(Vt_00626D38 **)(g + 0x14))->f34(g, 0x16, 1, 0, 1);
             } else {
-                func_L39_00638D98(g, (s32)h->f2C);
+                hero_take_damage_mp(g, (s32)h->f2C);
                 zero = 1;
-                func_L01_003EFFE0(0x12, *(s32 *)(g + 0x2534));
+                rumble_start_id(0x12, *(s32 *)(g + 0x2534));
                 (*(Moby_00626D38 **)(g + 0x2524))->bA8 = 0xFF;
             }
         }
@@ -430,9 +432,9 @@ s32 func_L39_00624560(u8 *g, s32 a1) {
             qzero(&v);
             stop = 1;
         } else {
-            func_L39_00624138(g, &v, big, g[0x377] != 0 ? 0.0f : 0.055000003427267075f, 0.028333336114883423f);
+            hero_shape_knockback_mp(g, &v, big, g[0x377] != 0 ? 0.0f : 0.055000003427267075f, 0.028333336114883423f);
             if (big != 0 && rec->b28 == 4) {
-                func_L39_0062FAE0(g, &v, &v, 2.0f);
+                hero_scale_up_component_mp(g, &v, &v, 2.0f);
             }
         }
         if (zero != 0) {

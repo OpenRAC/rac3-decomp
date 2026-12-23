@@ -160,14 +160,19 @@ def typedef_names(src):
     return set(_TYPEDEF_NAME_RE.findall(strip_comments(src)))
 
 
+_STRUCT_RE = re.compile(r'^(?:struct|union)\s+(\w+)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}\s*;', re.M)
+
+
 def drop_repeated_typedefs(context, src):
-    """`src` without the typedefs that `context` already defines identically
-    (C forbids defining one twice). A typedef with the same name but a
+    """`src` without the typedefs and tagged structs that `context` already defines identically
+    (C forbids defining one twice). One with the same name but a
     different body is left in: that is a real conflict."""
     norm = lambda t: re.sub(r'\s+', ' ', strip_comments(t)).strip()
-    have = {m.group(1): norm(m.group(0)) for m in _TYPEDEF_NAME_RE.finditer(strip_comments(context))}
-    return _TYPEDEF_NAME_RE.sub(
-        lambda m: '' if have.get(m.group(1)) == norm(m.group(0)) else m.group(0), src)
+    context = strip_comments(context)
+    for pattern in (_TYPEDEF_NAME_RE, _STRUCT_RE):
+        have = {m.group(1): norm(m.group(0)) for m in pattern.finditer(context)}
+        src = pattern.sub(lambda m: '' if have.get(m.group(1)) == norm(m.group(0)) else m.group(0), src)
+    return src
 
 
 ASM_ONLY_DROP = ("@ps2as",)

@@ -1,9 +1,13 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/weapons/weapon_menu_item_at.h"
 
 typedef struct {
     int item;
     char pad[64];
-} S_002EA318;
+} WeaponMenuCell;
 typedef struct {
     s32 idx;
     u8 pad[0x40];
@@ -43,7 +47,7 @@ typedef struct {
     u8 pad[56];
     u16 unk38;
     u8 pad2[182];
-} S_002C5640;
+} VendorPricedRow;
 typedef struct {
     u8 pad0[56];
     u16 f56;
@@ -53,26 +57,26 @@ typedef struct {
     s32 id;
     u8 flag;
     u8 pad[0xAB];
-} Ent4876B0;
+} GalaxyMapEntry;
 typedef struct {
     s32 obj;
     u8 pad[81];
     char name[91];
 } Slot_00487740;
-typedef struct VObj_487AC0 VObj_487AC0;
+typedef struct ImageLoaderObject ImageLoaderObject;
 typedef struct {
     u8 pad[12];
-    void (*fn)(VObj_487AC0 *self);
-} VTbl_487AC0;
-struct VObj_487AC0 {
+    void (*fn)(ImageLoaderObject *self);
+} ImageLoaderVtable;
+struct ImageLoaderObject {
     s32 pad;
-    VTbl_487AC0 *vtbl;
+    ImageLoaderVtable *vtbl;
 };
 
 /* localdecomp:start func_L01_00485A10 */
 /* Returns the element id for grid index: even indices count up from even_base and odd ones from
    odd_base, one step per pair. */
-s32 func_L01_00485A10(s32 index, s32 even_base, s32 odd_base) {
+s32 weapon_menu_element_id(s32 index, s32 even_base, s32 odd_base) {
     s32 is_odd = index % 2;
     if (is_odd) {
         even_base = odd_base;
@@ -82,54 +86,54 @@ s32 func_L01_00485A10(s32 index, s32 even_base, s32 odd_base) {
 /* localdecomp:end func_L01_00485A10 */
 
 /* localdecomp:start func_L01_00485A38 */
-extern S_002EA318 D_L01_002EA2D8[];
+extern WeaponMenuCell weapon_menu_grid[];
 
 /* Returns the item in the weapon grid at column and row. */
-int func_L01_00485A38(int column, int row)
+int weapon_menu_item_at(int column, int row)
 {
-    return D_L01_002EA2D8[column * 2 + row].item;
+    return weapon_menu_grid[column * 2 + row].item;
 }
 /* localdecomp:end func_L01_00485A38 */
 
 /* localdecomp:start func_L01_00485A60 */
 /* Returns the grid index of column and row (column * 2 + row). */
-s32 func_L01_00485A60(s32 column, s32 row) {
+s32 weapon_menu_grid_index(s32 column, s32 row) {
     return column * 2 + row;
 }
 /* localdecomp:end func_L01_00485A60 */
 
 /* localdecomp:start func_L01_00485A70 */
-extern S_002EA318 D_L01_002EA2D8[];
-extern u8 D_001425C0[];
-extern Entry_00483CD8 D_L01_002C5600[];
-extern s32 func_L01_00485A10(s32, s32, s32);
-extern s32 func_L01_00517190(s32, s32);
+extern WeaponMenuCell weapon_menu_grid[];
+extern u8 item_weapon_rows[];
+extern Entry_00483CD8 weapon_table_l01[];
+extern s32 weapon_menu_element_id(s32, s32, s32);
+extern s32 gui_element_set_sprite(s32, s32);
 
 /* Gives each of the 20 grid icons the sprite of its item's current weapon table row. */
-void func_L01_00485A70(void) {
+void weapon_menu_set_icons(void) {
     s32 i;
-    S_002EA318 *entry = D_L01_002EA2D8;
+    WeaponMenuCell *entry = weapon_menu_grid;
     for (i = 0; i < 20; i++) {
-        s32 element_id = func_L01_00485A10(i, 0xE002D, 0xE0038);
-        func_L01_00517190(element_id, (&D_L01_002C5600[D_001425C0[entry->item]])->x38);
+        s32 element_id = weapon_menu_element_id(i, 0xE002D, 0xE0038);
+        gui_element_set_sprite(element_id, (&weapon_table_l01[item_weapon_rows[entry->item]])->x38);
         entry++;
     }
 }
 /* localdecomp:end func_L01_00485A70 */
 
 /* localdecomp:start func_L01_00485B18 */
-extern s32 D_L01_001D8560;
-extern s32 D_L01_001D855C;
-extern f32 D_L01_001D8584;
-extern f32 D_L01_001D8588;
-extern f32 D_L01_001D858C;
-extern f32 D_L01_001D8590;
-extern void func_L01_00516470(s32 a0, f32 a1, f32 a2);
+extern s32 weapon_menu_row;
+extern s32 weapon_menu_column;
+extern f32 weapon_menu_grid_x;
+extern f32 weapon_menu_column_step;
+extern f32 weapon_menu_top_row_y;
+extern f32 weapon_menu_bottom_row_y;
+extern void gui_element_set_position(s32 a0, f32 a1, f32 a2);
 /* Moves the cursor model over the selected grid cell. */
-void func_L01_00485B18(void) {
+void weapon_menu_move_cursor(void) {
     f32 y;
-    if (D_L01_001D8560 == 0) y = D_L01_001D858C; else y = D_L01_001D8590;
-    func_L01_00516470(0xE000B, D_L01_001D8584 + (f32)D_L01_001D855C * D_L01_001D8588, y);
+    if (weapon_menu_row == 0) y = weapon_menu_top_row_y; else y = weapon_menu_bottom_row_y;
+    gui_element_set_position(0xE000B, weapon_menu_grid_x + (f32)weapon_menu_column * weapon_menu_column_step, y);
 }
 /* localdecomp:end func_L01_00485B18 */
 
@@ -140,14 +144,14 @@ typedef struct {
     u8 pad2[0x6A];
     f32 x6C;
     u8 pad70[0x80];
-} E_00485B68;
-extern u8 D_001425C0[];
-extern E_00485B68 D_L01_002C5600_00485B68[];
+} WeaponStrengthRow;
+extern u8 item_weapon_rows[];
+extern WeaponStrengthRow weapon_table_l01_00485B68[];
 
 /* Returns the number the weapon menu shows for an item's strength (probably damage): the row's
    float at +0x6C times 20, with further factors for some items that depend on the level. */
-s32 func_L01_00485B68(s32 item) {
-    E_00485B68 *row = &D_L01_002C5600_00485B68[D_001425C0[item]];
+s32 weapon_menu_damage_stat(s32 item) {
+    WeaponStrengthRow *row = &weapon_table_l01_00485B68[item_weapon_rows[item]];
     f32 damage = row->x6C * 20.0f;
     s32 level = row->level;
 

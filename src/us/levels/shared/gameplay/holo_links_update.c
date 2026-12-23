@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L01_0037BB28 */
 #include "vu0.h"
 typedef int s128 __attribute__((mode(TI)));
@@ -22,20 +24,20 @@ typedef struct {
     S_Slot slots[12];
 } S_Obj;
 
-extern u8 D_001A4BE0[];
-extern s32 D_L01_001EEB00[];
+extern u8 hero_us[];
+extern s32 ball_touched_mobys_us[];
 extern void func_003BDA38(void *, s32, void *);
 extern s32 func_003CF790(void *, s32, f32, void *, void *);
-extern void func_L01_0037B870(void *, s32, s32);
+extern void holo_link_add(void *, s32, s32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
-extern void func_L01_004C41E8(void *, void *);
+extern void gravity_up(void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern u8 *func_0037E0B8(u8 *);
 extern s32 func_00388398(void *);
 
-void func_L01_0037BB28(u8 *a) {
+void holo_links_update_us(u8 *a) {
     S_Obj *s5 = *(S_Obj **)(a + 0x68);
     s128 q0;
     s128 tmp;
@@ -48,7 +50,7 @@ void func_L01_0037BB28(u8 *a) {
     func_003BDA38(a, 0, &q0);
     n = func_003CF790(a + 0x10, 1, 6.0f, a, 0);
     for (i = 0; i < n; i++) {
-        func_L01_0037B870(a, D_L01_001EEB00[i], 3000);
+        holo_link_add(a, ball_touched_mobys_us[i], 3000);
     }
     for (k = 0; k < 12; k++) {
         if (s5->slots[k].owner != a) {
@@ -71,15 +73,15 @@ void func_L01_0037BB28(u8 *a) {
         p->e4 = func_00388978(p->f78) * p->f90;
         p->e8 = -func_00388978(p->f7C) * p->f94;
         p->q20 = q0;
-        h = D_001A4BE0;
+        h = hero_us;
         if (s5->slots[k].target == *(u8 **)(h + 0x25C0)) {
-            func_L01_004C41E8(a + 0x10, &tmp);
+            gravity_up(a + 0x10, &tmp);
             func_003886E8(&tmp, &tmp, 0.8f);
             vec_add_ba(&p->q30, h + 0x80, &tmp);
         } else {
             v = func_0037E0B8(s5->slots[k].target);
             if (v != 0) {
-                func_L01_004C41E8(a + 0x10, &tmp);
+                gravity_up(a + 0x10, &tmp);
                 func_003886E8(&tmp, &tmp, *(f32 *)(v + 0x10));
                 vec_add_ba(&p->q30, s5->slots[k].target + 0x10, &tmp);
             }

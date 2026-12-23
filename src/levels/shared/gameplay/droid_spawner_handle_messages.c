@@ -1,7 +1,10 @@
 #include "common.h"
+#include "names/levels/level_40.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L40_00421300 */
-typedef struct N_00421300 {
+typedef struct DroidSpawnerMsg {
     u8 p0[8];
     s32 type;
     s32 wC;
@@ -9,34 +12,34 @@ typedef struct N_00421300 {
     s32 w14;
     s32 data[3];
     u8 p24[0x84 - 0x24];
-    struct N_00421300 *next;
-} N_00421300;
-typedef struct { s32 w[3]; } B_00421300;
-typedef struct { u8 pad[0x128]; s32 w128; } G_00421300;
+    struct DroidSpawnerMsg *next;
+} DroidSpawnerMsg;
+typedef struct { s32 w[3]; } DroidSpawnerMsgPoint;
+typedef struct { u8 pad[0x128]; s32 w128; } MpNetworkFrameView;
 
-extern G_00421300 D_001A5CD0;
-extern u8 D_001FE020[];
+extern MpNetworkFrameView mp_network_state;
+extern u8 mp_sound_state[];
 typedef struct { f32 x, y, z, w; } V_00421300;
 __asm__(".extern D_L40_00242930, 16");
-extern V_00421300 D_L40_00242930 __attribute__((section(".sdata")));
+extern V_00421300 ranger_debris_pieces __attribute__((section(".sdata")));
 extern void func_L01_00451FE0(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, s32 e,
                               f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one,
                               s32 h, s32 k);
-extern s32 func_L39_005F33E0(s32, s32, u8 *);
-extern void func_L39_005F3088(s32);
-extern void func_L40_0053F6E0(u8 *);
-extern s32 func_L40_0053DC18(s32);
-extern void func_L39_005F2FF8(void *, s32);
-extern N_00421300 *func_L39_0066C3C8(N_00421300 *, N_00421300 **);
+extern s32 moby_play_sound_mp(s32, s32, u8 *);
+extern void sound_stop_mp(s32);
+extern void moby_guber_destroy(u8 *);
+extern s32 target_registry_remove(s32);
+extern void moby_sounds_stop_mp(void *, s32);
+extern DroidSpawnerMsg *net_msg_recv_free(DroidSpawnerMsg *, DroidSpawnerMsg **);
 
 /* droid_spawner_handle_messages: Handles the messages queued on a Shock Droid spawner's guber (list at +0x38) that are due: type 1 with argument 0 goes to state 2 and stores the target position (pVar +0x2D0),
  * argument 1 stores the path point (+0x450); type 2 destroys the spawner (debris, sounds, moby_guber_destroy, target_registry_remove, state 0x25).
  * @param a0 the spawner's guber UID.
  * @param self the spawner moby.
  */
-void func_L40_00421300(s32 uid, u8 *self) {
+void droid_spawner_handle_messages(s32 uid, u8 *self) {
     u8 *guber = *(u8 **)(self + 0x90);
-    N_00421300 *msg = *(N_00421300 **)(guber + 0x38);
+    DroidSpawnerMsg *msg = *(DroidSpawnerMsg **)(guber + 0x38);
     u8 *pvar = *(u8 **)(self + 0x68);
     s32 *hdr;
     s32 idx;
@@ -44,7 +47,7 @@ void func_L40_00421300(s32 uid, u8 *self) {
 
     while (msg != 0) {
         hdr = &msg->type;
-        if (hdr[2] > D_001A5CD0.w128) {
+        if (hdr[2] > mp_network_state.w128) {
             msg = msg->next;
             continue;
         }
@@ -52,40 +55,40 @@ void func_L40_00421300(s32 uid, u8 *self) {
         case 1:
             switch (hdr[3]) {
             case 0:
-                func_L01_004450F0(self, 2, -1);
-                *(B_00421300 *)(pvar + 0x2D0) = *(B_00421300 *)msg->data;
+                moby_set_state(self, 2, -1);
+                *(DroidSpawnerMsgPoint *)(pvar + 0x2D0) = *(DroidSpawnerMsgPoint *)msg->data;
                 break;
             case 1:
                 *(s32 *)(pvar + 0x450) = msg->data[0];
-                msg = func_L39_0066C3C8(msg, (N_00421300 **)(guber + 0x38));
+                msg = net_msg_recv_free(msg, (DroidSpawnerMsg **)(guber + 0x38));
                 continue;
             default:
                 continue;
             }
             break;
         case 2:
-            func_L01_00451FE0(self, 15, &D_L40_00242930, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-            func_L39_005F33E0(2, 0, self);
+            func_L01_00451FE0(self, 15, &ranger_debris_pieces, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            moby_play_sound_mp(2, 0, self);
             idx = *(s32 *)(pvar + 0x2AC);
             if (idx != -1) {
-                slot = D_001FE020 + (idx << 7);
+                slot = mp_sound_state + (idx << 7);
                 if (*(u8 **)(slot + 0xDC) == self && slot[0xD0]) {
-                    func_L39_005F3088(idx);
+                    sound_stop_mp(idx);
                 }
             }
             *(s32 *)(pvar + 0x2AC) = -1;
-            func_L40_0053F6E0(self);
-            func_L40_0053DC18(uid);
+            moby_guber_destroy(self);
+            target_registry_remove(uid);
             *(s32 *)(self + 0x98) = 0;
             *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) | 0x41) & 0xEFFF;
-            func_L39_005F2FF8(self, 1);
-            func_L01_004450F0(self, 0x25, -1);
+            moby_sounds_stop_mp(self, 1);
+            moby_set_state(self, 0x25, -1);
             return;
         default:
-            msg = func_L39_0066C3C8(msg, (N_00421300 **)(guber + 0x38));
+            msg = net_msg_recv_free(msg, (DroidSpawnerMsg **)(guber + 0x38));
             continue;
         }
-        msg = func_L39_0066C3C8(msg, (N_00421300 **)(guber + 0x38));
+        msg = net_msg_recv_free(msg, (DroidSpawnerMsg **)(guber + 0x38));
     }
 }
 /* localdecomp:end func_L40_00421300 */

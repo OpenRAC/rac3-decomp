@@ -1,17 +1,19 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L40_00430608 (src/levels/shared/L40_00430068.c): the hero +0x350 threshold is 0xB5 instead of 0x97, frame counter D_001A5F78 */
+/* NTSC-U counterpart of func_L40_00430608 (src/levels/shared/L40_00430068.c): the hero +0x350 threshold is 0xB5 instead of 0x97, frame counter `net_time_us` */
 /* localdecomp:start func_L40_0042FB80 */
-extern f32 func_L01_0040C018(void *, void *);
-extern s32 func_L40_0042F5E0(s32 a0);
-extern void func_L40_0042F608(s32 a0, s32 a1);
-extern s32 func_L40_0042F650(s32 a0);
-extern void func_L40_0042F678(s32 a0, s32 a1, u8 a2);
-extern s32 func_L40_0042FB28(void *arg0);
-extern u8 D_L40_003BFF60[];
-extern u8 *D_L40_002494B0[8] __attribute__((section(".sdata")));
-extern s32 D_001A5F78[];
-extern f32 D_L40_00247B50;
+extern f32 vec_distance_squared(void *, void *);
+extern s32 flag_event_pending_pickup(s32 a0);
+extern void flag_event_send_pickup(s32 a0, s32 a1);
+extern s32 flag_event_pending_return(s32 a0);
+extern void flag_event_send_return(s32 a0, s32 a1, u8 a2);
+extern s32 flag_is_at_home(void *arg0);
+extern u8 scramble_table_us[];
+extern u8 *mp_player_table_us[8] __attribute__((section(".sdata")));
+extern s32 net_time_us[];
+extern f32 ctf_flag_touch_radius_us;
 
 static __inline__ s32 decode_0042FB80(u8 *key)
 {
@@ -32,7 +34,7 @@ static __inline__ s32 decode_0042FB80(u8 *key)
     index = *key + 1;
     base = ((s32)key - *key) & 7;
     do {
-        *out++ = D_L40_003BFF60[index + ((base + step) & 7) * 255];
+        *out++ = scramble_table_us[index + ((base + step) & 7) * 255];
         step += 5;
     } while (step < 40);
     value.words[0] ^= (u32)key;
@@ -55,7 +57,7 @@ static __inline__ s32 ignored_0042FB80(u8 *o, u32 st)
     return r;
 }
 
-s32 func_L40_0042FB80(u8 *o, s32 mode)
+s32 flag_think_touch(u8 *o, s32 mode)
 {
     u8 *p = *(u8 **)(o + 0x68);
     u8 *hero;
@@ -69,15 +71,15 @@ s32 func_L40_0042FB80(u8 *o, s32 mode)
         if (o[0x20] != 1) {
             return 0;
         }
-        if (!func_L40_0042F650((s32)o) && !func_L40_0042F5E0((s32)o) && D_001A5F78[0] > *(s32 *)(p + 0x1C) + 1500) {
+        if (!flag_event_pending_return((s32)o) && !flag_event_pending_pickup((s32)o) && net_time_us[0] > *(s32 *)(p + 0x1C) + 1500) {
             ok = 1;
-            if (*(s32 *)(p + 0x1C) + 40000 < D_001A5F78[0] && !func_L40_0042FB28(o)) {
-                func_L40_0042F678((s32)o, 0, 255);
+            if (*(s32 *)(p + 0x1C) + 40000 < net_time_us[0] && !flag_is_at_home(o)) {
+                flag_event_send_return((s32)o, 0, 255);
                 ok = 0;
             }
             if (ok) {
                 for (x = 0; x < 8; x++) {
-                    hero = D_L40_002494B0[x];
+                    hero = mp_player_table_us[x];
                     if (!hero) {
                         continue;
                     }
@@ -98,15 +100,15 @@ s32 func_L40_0042FB80(u8 *o, s32 mode)
                     if (rider && *(s16 *)(rider + 0xAA) == 0x10C3) {
                         continue;
                     }
-                    range = D_L40_00247B50;
+                    range = ctf_flag_touch_radius_us;
                     range *= range;
-                    if (func_L01_0040C018(o + 0x10, hero + 0xA0) < range) {
+                    if (vec_distance_squared(o + 0x10, hero + 0xA0) < range) {
                         if (*(s32 *)(hero + 0x2548) != *(s16 *)(p + 0x14)) {
-                            func_L40_0042F608((s32)o, x);
+                            flag_event_send_pickup((s32)o, x);
                             return 0;
                         }
-                        if (0.1f < func_L01_0040C018(p, o + 0x10)) {
-                            func_L40_0042F678((s32)o, 0, hero[0x2544]);
+                        if (0.1f < vec_distance_squared(p, o + 0x10)) {
+                            flag_event_send_return((s32)o, 0, hero[0x2544]);
                             return 0;
                         }
                     }

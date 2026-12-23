@@ -1,34 +1,36 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L24_003B6050 (src/levels/24_insomniac_museum/L24_003B6050.c): 3 -> 4 */
 #include "vu0.h"
 
 /* localdecomp:start func_L24_003B4458 */
-extern s32 D_001D545C;
+extern s32 level_current_us;
 extern s32 D_L24_001DD5B0_003B4458;
 __asm__(".extern D_L24_001DD5B0_003B4458, 16");
-extern s32 func_L24_003B4728(u8 *);
+extern s32 bomb_game_player1_common_update(u8 *);
 extern void func_003BD360(void *);
-extern void func_L24_00354BE0(u8 *, s32, s32, void *, s32, f32);
-extern s32 func_L01_00444358(void *, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void bomb_game_player_pad_control_us(u8 *, s32, s32, void *, s32, f32);
+extern s32 damage_queue_get(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern void func_003BDA38(void *, s32, void *);
 extern s32 func_L01_0032FE90(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
+extern void moby_sounds_stop(void *, s32);
 
 /* Steps a moby that pairs with a linked one: removes itself when finished, only acts in certain
  * global modes, copies hero-relative flags, plays animation 4 in state 1, and on a hit event in
  * state 2 spawns a burst effect and disables both. */
-void func_L24_003B4458(u8 *a0) {
+void bomb_game_player1_update(u8 *a0) {
     u8 *p = *(u8 **)(a0 + 0x68);
     s32 t;
-    if (func_L24_003B4728(a0) != 0) {
+    if (bomb_game_player1_common_update(a0) != 0) {
         func_003BD360(a0);
         return;
     }
-    t = D_001D545C;
+    t = level_current_us;
     if (t != 0x539 && t != 0x18 && t != 3) {
         return;
     }
@@ -45,9 +47,9 @@ void func_L24_003B4458(u8 *a0) {
         *(u16 *)(a0 + 0x34) &= 0xFFBE;
         *(u16 *)(a0 + 0x34) |= *(u16 *)(*(u8 **)(a0 + 0x24) + 0x44) & 0x1000;
         *(s32 *)(a0 + 0x98) = *(s32 *)(*(u8 **)(a0 + 0x24) + 0x10);
-        func_L24_00354BE0(a0, 1, 0, p + 0x910, *(s32 *)(p + 0x90C), *(f32 *)(p + 0x930));
-        if (func_L01_00444358(a0, -1, 0) != 0) {
-            func_L01_00441FB8(a0, 2, -1);
+        bomb_game_player_pad_control_us(a0, 1, 0, p + 0x910, *(s32 *)(p + 0x90C), *(f32 *)(p + 0x930));
+        if (damage_queue_get(a0, -1, 0) != 0) {
+            moby_set_state(a0, 2, -1);
             if (a0[0x43] != 4) {
                 func_003BE4F0(a0, 4, 0, 4);
             }
@@ -63,12 +65,12 @@ void func_L24_003B4458(u8 *a0) {
             *(u16 *)(*(u8 **)(p + 0x8DC) + 0x34) |= 0x41;
             *(u16 *)(*(u8 **)(p + 0x8DC) + 0x34) &= 0xEFFF;
             *(s32 *)(*(u8 **)(p + 0x8DC) + 0x98) = 0;
-            func_L01_004A6DF8(*(u8 **)(p + 0x8DC), 1);
+            moby_sounds_stop(*(u8 **)(p + 0x8DC), 1);
             *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & 0xEFFF;
             *(s32 *)(a0 + 0x98) = 0;
-            func_L01_004A6DF8(a0, 1);
+            moby_sounds_stop(a0, 1);
             *(u16 *)(a0 + 0x34) |= 2;
-            func_L01_00441FB8(a0, 3, -1);
+            moby_set_state(a0, 3, -1);
         }
     }
 }

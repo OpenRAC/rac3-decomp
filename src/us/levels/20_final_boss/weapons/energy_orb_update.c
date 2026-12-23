@@ -1,22 +1,24 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003F22C0 (src/levels/20_final_boss/L20_003F1A78.c) */
 #include "vu0.h"
 #include "vu0.h"
-extern u8 D_001A30B0[];
+extern u8 sound_slots_base_us[];
 extern vu0_v4 D_L20_001E9BE0_003F0250;
 extern void func_0039FB08(s32);
 extern s32 func_0039FE80(s32, s32, void *);
 extern s32 func_0037E1D8(s32);
 extern f32 func_0037E250(f32, f32);
-extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern void func_00389158(void *, void *, void *, f32);
 extern f32 func_00389380(f32, f32);
 extern s32 func_003CE740(void *, void *, s32, s32, s32);
-extern void func_L01_00443648(void *, void *, s32, s32, s32, s32, f32, f32, f32);
+extern void ball_damage_pushed(void *, void *, s32, s32, s32, s32, f32, f32, f32);
 extern void func_003BD360(void *);
-extern void func_L01_004026A0(void (*)(void *), void *);
+extern void draw_callback_add(void (*)(void *), void *);
 extern f32 func_00389380(f32, f32);
 extern s32 func_0037E1D8(s32);
 
@@ -53,22 +55,22 @@ typedef struct { u8 pad0[0xD0]; u8 active; u8 padD1[0xB]; void *owner; } E_003F2
 extern vu0_v4 D_L20_001D66B0_003F0250 __attribute__((section(".sdata")));
 extern u8 *D_L20_002202B4_003F0250 __attribute__((section(".data")));
 __asm__(".extern D_L20_002202B4_003F0250, 16");
-extern u8 D_001A30B0[];
+extern u8 sound_slots_base_us[];
 extern vu0_v4 D_L20_001E9BE0_003F0250;
-extern vu0_v4 D_001A4CB0;
+extern vu0_v4 hero_beam_target_block_us;
 extern vu0_v4 D_L20_001E2E00_003F0250;
 extern s32 D_L20_001DF444_003F0250;
 __asm__(".extern D_L20_001DF444_003F0250, 4");
-void func_L20_003F0250(M_003F22C0 *m) {
+void energy_orb_update(M_003F22C0 *m) {
     extern s32 func_0037E1D8(s32);
     extern f32 func_0037E250(f32, f32);
-    extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern s32 func_0039FE80(s32, s32, void *);
     extern s32 func_003CE740(void *, void *, s32, s32, s32);
-    extern void func_L01_00441FB8(void *, s32, s32);
+    extern void moby_set_state(void *, s32, s32);
     extern void func_0039FB08(s32);
-    extern s32 func_L04_00324BA8(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
-    extern void func_L01_00443648(void *, void *, s32, s32, s32, s32, f32, f32, f32);
+    extern s32 explosion_l04_spawn(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
+    extern void ball_damage_pushed(void *, void *, s32, s32, s32, s32, f32, f32, f32);
     extern void func_003BD360(void *);
     extern f32 func_00389380(f32, f32);
     extern f32 func_00388960(f32);
@@ -77,13 +79,13 @@ void func_L20_003F0250(M_003F22C0 *m) {
     extern void func_00388758(void *, void *, void *);
     extern f32 func_0037E2A8(void);
     extern void func_00389158(void *, void *, void *, f32);
-    extern void func_L20_003F0878(void *);
+    extern void energy_orb_ribbons_reset(void *);
     extern s32 func_003883C8(s16 *);
-    extern void func_L01_004026A0(void (*)(void *), void *);
-    extern void func_L20_003F1DF0(void *);
-    extern void func_L20_003F1EC0(void *);
-    extern void func_L20_003F13F0(void *);
-    extern void func_L20_003F1198(void *);
+    extern void draw_callback_add(void (*)(void *), void *);
+    extern void homing_missile_camera_distance_ease(void *);
+    extern void energy_orb_glow_draw(void *);
+    extern void energy_orb_ribbons_draw(void *);
+    extern void energy_orb_ribbons_step(void *);
     S_003F22C0 *s = m->s;
     vu0_v4 old, delta;
     vu0_v4 *position = &m->pos;
@@ -94,14 +96,14 @@ void func_L20_003F0250(M_003F22C0 *m) {
     E_003F22C0 *entry;
     random = func_0037E1D8(40);
     size = func_0037E250(500.0f, 1500.0f);
-    particle = func_L01_00466F98(position, &D_L20_001D66B0_003F0250, 40, 127, 0x101010, random,
+    particle = particle_spawn_ember_us(position, &D_L20_001D66B0_003F0250, 40, 127, 0x101010, random,
         672000.0f, size, 1.0f, 0.0f, 0.0f);
     if (particle) {
         u8 color = D_L20_002202B4_003F0250[0];
         particle[3] = 0x44;
         particle[2] = color;
     }
-    if (s->id == -1 || (entry = (E_003F22C0 *)(D_001A30B0 + (s->id << 7)))->owner != m || !entry->active) {
+    if (s->id == -1 || (entry = (E_003F22C0 *)(sound_slots_base_us + (s->id << 7)))->owner != m || !entry->active) {
         s->id = func_0039FE80(0, 4, m);
     }
     switch (m->state) {
@@ -111,18 +113,18 @@ void func_L20_003F0250(M_003F22C0 *m) {
         s->vel.z -= s->gravity;
         if (func_003CE740(&old, &m->pos, 0, m->collision, 0)) {
             m->pos = D_L20_001E9BE0_003F0250;
-            func_L01_00441FB8(m, 1, -1);
+            moby_set_state(m, 1, -1);
         }
         break;
     case 1:
         if (s->id != -1) {
-            entry = (E_003F22C0 *)(D_001A30B0 + (s->id << 7));
+            entry = (E_003F22C0 *)(sound_slots_base_us + (s->id << 7));
             if (entry->owner == m && entry->active) func_0039FB08(s->id);
         }
         s->id = -1;
         func_0039FE80(1, 0, m);
-        func_L04_00324BA8(&m->pos, 1.0f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, 0, 20.0f);
-        func_L01_00443648(m, &m->pos, 1, 0, 1, 0, 2.0f, s->radius, 1.0f);
+        explosion_l04_spawn(&m->pos, 1.0f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, 0, 20.0f);
+        ball_damage_pushed(m, &m->pos, 1, 0, 1, 0, 2.0f, s->radius, 1.0f);
         func_003BD360(m);
         return;
     }
@@ -130,7 +132,7 @@ void func_L20_003F0250(M_003F22C0 *m) {
     s->angle1 = func_00389380(s->angle1, 0.087266468f);
     switch (m->phase) {
     case 0:
-        s->base = D_001A4CB0;
+        s->base = hero_beam_target_block_us;
         for (i = 0; i < 12; i++) {
             s->rates[i] = func_0037E250(0.014544412f, 0.043633234f);
             s->scale = 2.0f;
@@ -143,7 +145,7 @@ void func_L20_003F0250(M_003F22C0 *m) {
             func_00388830(&s->vectors[i], &s->vectors[i], s->scale);
             func_00389158(&s->vectors[i], &s->vectors[i], &delta, func_0037E2A8());
         }
-        func_L20_003F0878(m);
+        energy_orb_ribbons_reset(m);
         s->timer = s->i3C;
         m->phase = 2;
         s->f2C = 2.5f;
@@ -154,7 +156,7 @@ void func_L20_003F0250(M_003F22C0 *m) {
         if (func_003883C8(&s->timer)) {
             m->phase = 1;
             s->timer = s->h34;
-            func_L20_003F0878(m);
+            energy_orb_ribbons_reset(m);
         }
         break;
     case 1:
@@ -164,15 +166,15 @@ void func_L20_003F0250(M_003F22C0 *m) {
                 s->timer = 5;
             } else s->timer = 5;
         } else if (s->hits == 0) {
-            func_L20_003F0878(m);
+            energy_orb_ribbons_reset(m);
         }
         break;
     }
-    func_L01_004026A0(func_L20_003F1DF0, m);
-    func_L01_004026A0(func_L20_003F1EC0, m);
+    draw_callback_add(homing_missile_camera_distance_ease, m);
+    draw_callback_add(energy_orb_glow_draw, m);
     if (s->hits) {
-        func_L20_003F1198(m);
-        if (s->hits > D_L20_001DF444_003F0250) func_L01_004026A0(func_L20_003F13F0, m);
+        energy_orb_ribbons_step(m);
+        if (s->hits > D_L20_001DF444_003F0250) draw_callback_add(energy_orb_ribbons_draw, m);
     }
 }
 /* localdecomp:end func_L20_003F0250 */

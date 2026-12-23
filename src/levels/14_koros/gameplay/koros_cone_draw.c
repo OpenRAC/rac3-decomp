@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_14.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_14.h"
+#include "names/variants/levels/14_koros/gameplay/koros_cone_draw.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L14_003F7C70 */
@@ -16,15 +20,15 @@ typedef struct {
     s32 col[60];
     u8 pad2[0x18];
     f32 radius[2];
-} S_3F7C70;
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038CE20(void *, void *, f32);
+} KorosConeMesh;
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern void vec_set_length(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
+extern void vec_scale(void *, void *, f32);
 /* Builds a star-shaped conical strip: vertices alternate between two radii and two heights
    around the z axis, with per-face normals and centers, one color and fixed texture coordinates. */
-void func_L14_003F7C70(S_3F7C70 *cone, s32 color, s32 points, s32 layers, f32 inner_radius, f32 outer_radius, f32 depth) {
+void koros_cone_mesh_build(KorosConeMesh *cone, s32 color, s32 points, s32 layers, f32 inner_radius, f32 outer_radius, f32 depth) {
     vu0_v4 a;
     vu0_v4 b;
     s32 i;
@@ -41,22 +45,22 @@ void func_L14_003F7C70(S_3F7C70 *cone, s32 color, s32 points, s32 layers, f32 in
         angle = (f32)i * 6.2831855f / (f32)(cone->vertex_count - 2) + -3.1415927f;
         odd = i & 1;
         radius = cone->radius[odd];
-        cone->verts[i].x = radius * func_0038D098(angle);
-        cone->verts[i].y = radius * func_0038D0B0(angle);
+        cone->verts[i].x = radius * fast_cos(angle);
+        cone->verts[i].y = radius * fast_sin(angle);
         cone->verts[i].z = (f32)(-odd) * cone->depth;
         if (i >= 2) {
             vec_sub_ab(&a, &cone->verts[i - 2], &cone->verts[i - 1]);
-            func_0038CF68(&a, &a, 1.0f);
+            vec_set_length(&a, &a, 1.0f);
             vec_sub_ab(&b, &cone->verts[i - 1], &cone->verts[i]);
-            func_0038CF68(&b, &b, 1.0f);
-            func_0038CE90(&cone->normals[i], &a, &b);
+            vec_set_length(&b, &b, 1.0f);
+            vec3_cross(&cone->normals[i], &a, &b);
             if (odd) {
-                func_0038CE20(&cone->normals[i], &cone->normals[i], -1.0f);
+                vec_scale(&cone->normals[i], &cone->normals[i], -1.0f);
             }
-            func_0038CF68(&cone->normals[i], &cone->normals[i], 1.0f);
+            vec_set_length(&cone->normals[i], &cone->normals[i], 1.0f);
             vec_add_ab(&cone->centers[i], &cone->verts[i - 2], &cone->verts[i - 1]);
             vec_add_ab(&cone->centers[i], &cone->centers[i], &cone->verts[i]);
-            func_0038CE20(&cone->centers[i], &cone->centers[i], 0.33333334f);
+            vec_scale(&cone->centers[i], &cone->centers[i], 0.33333334f);
         }
         cone->col[i] = color;
         cone->uv[i][0] = 0.5f;
@@ -66,12 +70,12 @@ void func_L14_003F7C70(S_3F7C70 *cone, s32 color, s32 points, s32 layers, f32 in
 /* localdecomp:end func_L14_003F7C70 */
 
 /* localdecomp:start func_L14_003F7EB8 */
-extern vu0_v4 D_L14_001E20C0_v;
-extern f32 func_0038CE68(void *, void *);
+extern vu0_v4 camera_position_v;
+extern f32 vec3_dot(void *, void *);
 /* Finds where the cone's faces change between facing towards and away from the camera. Writes
    the first change, the facing after it and the second change; returns 1 if there is no second
    change and 0 otherwise. */
-s32 func_L14_003F7EB8(S_3F7C70 *cone, vu0_v4 *position, s32 *first_change, s32 *facing, s32 *second_change, f32 scale) {
+s32 koros_cone_find_facing_changes(KorosConeMesh *cone, vu0_v4 *position, s32 *first_change, s32 *facing, s32 *second_change, f32 scale) {
     vu0_v4 origin;
     vu0_v4 to_face;
     vu0_v4 *pp;
@@ -89,9 +93,9 @@ s32 func_L14_003F7EB8(S_3F7C70 *cone, vu0_v4 *position, s32 *first_change, s32 *
         to_face.x = scale * *(f32 *)((u8 *)cone + i * 16 + 0x7B0);
         to_face.y = scale * *(f32 *)((u8 *)cone + i * 16 + 0x7B4);
         to_face.z = *(f32 *)((u8 *)cone + i * 16 + 0x7B8);
-        vec_sub_ba(&to_face, &to_face, &D_L14_001E20C0_v);
+        vec_sub_ba(&to_face, &to_face, &camera_position_v);
         vec_add_ab(&to_face, &to_face, pp);
-        current = func_0038CE68(&to_face, &cone->normals[i + 2]) < 0.0f ? 0.0f : 1.0f;
+        current = vec3_dot(&to_face, &cone->normals[i + 2]) < 0.0f ? 0.0f : 1.0f;
         if (previous == -2.0f) {
             previous = current;
         }
@@ -111,31 +115,31 @@ s32 func_L14_003F7EB8(S_3F7C70 *cone, vu0_v4 *position, s32 *first_change, s32 *
 /* localdecomp:end func_L14_003F7EB8 */
 
 /* localdecomp:start func_L14_003F8060 */
-typedef struct { f32 x, y, z, w; } V_3F8060;
-extern V_3F8060 D_L14_001E20C0;
-extern f32 D_L14_001E20C0_z[];
-extern f32 func_003C4088(f32, f32, f32);
-extern f32 func_0038CF00(void *, void *);
+typedef struct { f32 x, y, z, w; } KorosConeAxisPoint;
+extern KorosConeAxisPoint camera_position;
+extern f32 camera_position_z[];
+extern f32 lerp(f32, f32, f32);
+extern f32 vec_distance(void *, void *);
 /* Returns an opacity from 0 to 128 that rises with the camera's horizontal distance outside the
    cone's radius at the camera's height. */
-s32 func_L14_003F8060(u8 *cone, vu0_v4 *position, f32 scale) {
+s32 koros_cone_camera_opacity(u8 *cone, vu0_v4 *position, f32 scale) {
     vu0_v4 origin;
-    V_3F8060 axis_point;
+    KorosConeAxisPoint axis_point;
     f32 radius;
     f32 distance;
     s32 opacity;
     origin = *position;
     axis_point.x = origin.x;
     axis_point.y = origin.y;
-    axis_point.z = D_L14_001E20C0_z[2];
-    radius = func_003C4088(*(f32 *)(cone + 0xE68), *(f32 *)(cone + 0xE6C), (origin.z - D_L14_001E20C0_z[2]) / *(f32 *)(cone + 8));
+    axis_point.z = camera_position_z[2];
+    radius = lerp(*(f32 *)(cone + 0xE68), *(f32 *)(cone + 0xE6C), (origin.z - camera_position_z[2]) / *(f32 *)(cone + 8));
     if (radius > *(f32 *)(cone + 8)) {
         radius = *(f32 *)(cone + 8);
     } else if (radius < 0.0f) {
         radius = 0.0f;
     }
-    distance = func_0038CF00(&axis_point, &D_L14_001E20C0);
-    opacity = (s32)func_003C4088(0.0f, 127.0f, scale * (distance - (radius + 0.5f)));
+    distance = vec_distance(&axis_point, &camera_position);
+    opacity = (s32)lerp(0.0f, 127.0f, scale * (distance - (radius + 0.5f)));
     if (opacity > 0x80) {
         opacity = 0x80;
     } else if (opacity < 0) {
@@ -146,26 +150,26 @@ s32 func_L14_003F8060(u8 *cone, vu0_v4 *position, f32 scale) {
 /* localdecomp:end func_L14_003F8060 */
 
 /* localdecomp:start func_L14_003F8170 */
-extern void func_003D3A24(s32, s32, s32, s32, s32);
+extern void fx_strip(s32, s32, s32, s32, s32);
 /* Draws the part of the cone strip from vertex `first` to two past `last`. */
-void func_L14_003F8170(s32 first, s32 last, s32 verts, s32 colors, s32 uvs) {
+void koros_cone_draw_faces(s32 first, s32 last, s32 verts, s32 colors, s32 uvs) {
     s32 start = first;
     s32 k = start - 3;
-    func_003D3A24(last - k, start * 12 + verts, colors + start * 4, uvs + start * 8, 1);
+    fx_strip(last - k, start * 12 + verts, colors + start * 4, uvs + start * 8, 1);
 }
 /* localdecomp:end func_L14_003F8170 */
 
 /* localdecomp:start func_L14_003F81B8 */
-extern f32 D_L14_001E8AD0[];
-extern void func_003A9440(s32, unsigned long);
-extern long func_00389598(s32);
-extern void func_0038C750(void);
-extern s32 func_L14_003F7EB8(S_3F7C70 *, vu0_v4 *, s32 *, s32 *, s32 *, f32);
-extern s32 func_L14_003F8060(u8 *, vu0_v4 *, f32);
-extern void func_L14_003F8170(s32, s32, s32, s32, s32);
+extern f32 koros_cone_draw_vertices[];
+extern void packet_set_gs_register(s32, unsigned long);
+extern long fx_tex0(s32);
+extern void fx_strip_vu1_setup(void);
+extern s32 koros_cone_find_facing_changes(KorosConeMesh *, vu0_v4 *, s32 *, s32 *, s32 *, f32);
+extern s32 koros_cone_camera_opacity(u8 *, vu0_v4 *, f32);
+extern void koros_cone_draw_faces(s32, s32, s32, s32, s32);
 /* Draws the cone at a position in layers, each pulled 3% closer to the axis, drawing the faces
    turned away before the ones turned to the camera and fading when the camera is near. */
-void func_L14_003F81B8(S_3F7C70 *cone, vu0_v4 *position) {
+void koros_cone_draw(KorosConeMesh *cone, vu0_v4 *position) {
     vu0_v4 origin;
     s32 first_change;
     s32 facing;
@@ -179,50 +183,50 @@ void func_L14_003F81B8(S_3F7C70 *cone, vu0_v4 *position) {
     f32 scale;
     origin = *position;
     position = &origin;
-    func_003A9440(8, 0);
-    func_003A9440(0x14, 0xFF9000000260UL);
-    func_003A9440(0x47, 0x513F1);
-    func_003A9440(6, func_00389598(1));
-    func_0038C750();
-    out = D_L14_001E8AD0 - 1;
+    packet_set_gs_register(8, 0);
+    packet_set_gs_register(0x14, 0xFF9000000260UL);
+    packet_set_gs_register(0x47, 0x513F1);
+    packet_set_gs_register(6, fx_tex0(1));
+    fx_strip_vu1_setup();
+    out = koros_cone_draw_vertices - 1;
     for (i = 0; i < cone->vertex_count; i++) {
         *++out = cone->verts[i].x + position->x;
         *++out = cone->verts[i].y + position->y;
         *++out = cone->verts[i].z + position->z;
     }
     scale = 1.0f;
-    single_change = func_L14_003F7EB8(cone, position, &first_change, &facing, &second_change, scale);
+    single_change = koros_cone_find_facing_changes(cone, position, &first_change, &facing, &second_change, scale);
     opacity = *((u8 *)cone + 0xD63);
-    opacity = (opacity * func_L14_003F8060((u8 *)cone, position, 1.5f)) >> 7;
+    opacity = (opacity * koros_cone_camera_opacity((u8 *)cone, position, 1.5f)) >> 7;
     if (opacity <= 0) {
         return;
     }
     for (layer = 0; layer < cone->layer_count; layer = next) {
         if (facing != 0) {
-            func_003A9440(0x42, ((unsigned long)(opacity + 2) << 32) | 0x68);
-            func_L14_003F8170(first_change, second_change - 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
-            func_003A9440(0x42, ((unsigned long)opacity << 32) | 0x62);
-            func_L14_003F8170(0, first_change - 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
+            packet_set_gs_register(0x42, ((unsigned long)(opacity + 2) << 32) | 0x68);
+            koros_cone_draw_faces(first_change, second_change - 1, (s32)koros_cone_draw_vertices, (s32)cone->col, (s32)cone->uv);
+            packet_set_gs_register(0x42, ((unsigned long)opacity << 32) | 0x62);
+            koros_cone_draw_faces(0, first_change - 1, (s32)koros_cone_draw_vertices, (s32)cone->col, (s32)cone->uv);
             if (single_change == 0) {
-                func_L14_003F8170(second_change, cone->n0 + 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
+                koros_cone_draw_faces(second_change, cone->n0 + 1, (s32)koros_cone_draw_vertices, (s32)cone->col, (s32)cone->uv);
             }
         } else {
-            func_003A9440(0x42, ((unsigned long)(opacity + 2) << 32) | 0x68);
-            func_L14_003F8170(0, first_change - 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
+            packet_set_gs_register(0x42, ((unsigned long)(opacity + 2) << 32) | 0x68);
+            koros_cone_draw_faces(0, first_change - 1, (s32)koros_cone_draw_vertices, (s32)cone->col, (s32)cone->uv);
             if (single_change == 0) {
-                func_L14_003F8170(second_change, cone->n0 + 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
+                koros_cone_draw_faces(second_change, cone->n0 + 1, (s32)koros_cone_draw_vertices, (s32)cone->col, (s32)cone->uv);
             }
-            func_003A9440(0x42, ((unsigned long)opacity << 32) | 0x62);
-            func_L14_003F8170(first_change, second_change - 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
+            packet_set_gs_register(0x42, ((unsigned long)opacity << 32) | 0x62);
+            koros_cone_draw_faces(first_change, second_change - 1, (s32)koros_cone_draw_vertices, (s32)cone->col, (s32)cone->uv);
         }
         for (i = 0; i < cone->vertex_count * 3; i += 3) {
-            D_L14_001E8AD0[i] = (D_L14_001E8AD0[i] - position->x) * 0.97f + position->x;
-            D_L14_001E8AD0[i + 1] = (D_L14_001E8AD0[i + 1] - position->y) * 0.97f + position->y;
+            koros_cone_draw_vertices[i] = (koros_cone_draw_vertices[i] - position->x) * 0.97f + position->x;
+            koros_cone_draw_vertices[i + 1] = (koros_cone_draw_vertices[i + 1] - position->y) * 0.97f + position->y;
         }
         next = layer + 1;
         if (layer != 0) {
             scale *= 0.97f;
-            single_change = func_L14_003F7EB8(cone, position, &first_change, &facing, &second_change, scale);
+            single_change = koros_cone_find_facing_changes(cone, position, &first_change, &facing, &second_change, scale);
         }
     }
 }

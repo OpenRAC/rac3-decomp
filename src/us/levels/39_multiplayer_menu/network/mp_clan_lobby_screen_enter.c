@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_00696AF0 (src/levels/39_multiplayer_menu/L39_00696AF0.c) */
 typedef struct S_00695FC0_T { s32 f0; u8 pad[0x30]; u8 f34; } S_00695FC0_T;
 typedef struct S_00695FC0_G { u8 pad[0x38]; S_00695FC0_T *f38; } S_00695FC0_G;
-extern S_00695FC0_G *D_L39_0024D860;
+extern S_00695FC0_G *mp_lobby_context_us;
 
 /* localdecomp:start func_L39_006943F8 */
 __asm__(".extern D_L39_00248180, 16");
@@ -49,41 +50,41 @@ typedef struct S_00696AF0_O {
     s32 f4BC;
     s32 f4C0;
 } S_00696AF0_O;
-extern u8 D_L39_00248180[];
-extern char D_L39_00248188[];
+extern u8 mp_clan_lobby_empty_text_us[];
+extern char mp_clan_lobby_heading_pair_format_us[];
 extern u8 *func_0037DF98(s32);
 extern s32 func_00120048(char *, char *, ...);
-extern void func_L39_0067C5E0(s32);
-extern void func_L39_00687E10(s32);
-extern void func_L39_00687030(void *, u8 *);
-extern void func_L39_00687180(void *, u8 *);
-extern void func_L39_00687210(void *, u8 *);
-extern void func_L39_00687B28(void *, s32, f32, f32, f32, f32, u32);
-extern void func_L39_00687900(void *, s32, s32, f32, f32, f32, f32, s32);
-extern void func_L39_00687C10(void *, s32, f32, f32, f32, f32, u32);
-extern void func_L39_00687F10(void *);
-extern void func_L39_00688750(void *, s32, s32);
+extern void mp_menu_slot_push(s32);
+extern void mp_menu_frame_reset(s32);
+extern void mp_menu_set_title(void *, u8 *);
+extern void mp_menu_set_footer_left(void *, u8 *);
+extern void mp_menu_set_footer_right(void *, u8 *);
+extern void mp_menu_scroll_arrow_set(void *, s32, f32, f32, f32, f32, u32);
+extern void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
+extern void mp_menu_row_text_set(void *, s32, f32, f32, f32, f32, u32);
+extern void mp_menu_enter(void *);
+extern void mp_menu_select_item_us(void *, s32, s32);
 
-void func_L39_006943F8(S_00696AF0_O *o)
+void mp_clan_lobby_screen_enter(S_00696AF0_O *o)
 {
     s32 i;
     s32 j;
 
-    func_L39_0067C5E0(0x2A0000);
-    func_L39_00687E10(0);
-    func_L39_00687030(o, (u8 *)D_L39_0024D860->f38 + 4);
-    func_L39_00687180(o, func_0037DF98(0x124));
-    func_L39_00687210(o, func_0037DF98(0xCD5));
-    func_L39_00687B28(o, 0, 0.274f, 0.5f, 0.365f, 0.72f, 0x332299DE);
-    func_L39_00687B28(o, 1, 0.688f, 0.314f, 0.445f, 0.348f, 0x332299DE);
-    func_L39_00687B28(o, 2, 0.688f, 0.679f, 0.445f, 0.362f, 0x332299DE);
-    func_L39_00687900(o, 0, 1, 0.274f, 0.24499997f, 0.048f, 0.32500002f, 0x331465B7);
-    func_L39_00687900(o, 1, 6, 0.688f, 0.19685715f, 0.04685715f, 0.405f, 0x331465B7);
-    func_L39_00687900(o, 2, 6, 0.688f, 0.55685717f, 0.048857093f, 0.405f, 0x331465B7);
-    func_L39_00687C10(o, 0, 0.274f, 0.19999999f, 0.6400001f, 0.34500003f, 0x332299DE);
-    func_L39_00687F10(o);
+    mp_menu_slot_push(0x2A0000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_title(o, (u8 *)mp_lobby_context_us->f38 + 4);
+    mp_menu_set_footer_left(o, func_0037DF98(0x124));
+    mp_menu_set_footer_right(o, func_0037DF98(0xCD5));
+    mp_menu_scroll_arrow_set(o, 0, 0.274f, 0.5f, 0.365f, 0.72f, 0x332299DE);
+    mp_menu_scroll_arrow_set(o, 1, 0.688f, 0.314f, 0.445f, 0.348f, 0x332299DE);
+    mp_menu_scroll_arrow_set(o, 2, 0.688f, 0.679f, 0.445f, 0.362f, 0x332299DE);
+    mp_menu_row_bars_set(o, 0, 1, 0.274f, 0.24499997f, 0.048f, 0.32500002f, 0x331465B7);
+    mp_menu_row_bars_set(o, 1, 6, 0.688f, 0.19685715f, 0.04685715f, 0.405f, 0x331465B7);
+    mp_menu_row_bars_set(o, 2, 6, 0.688f, 0.55685717f, 0.048857093f, 0.405f, 0x331465B7);
+    mp_menu_row_text_set(o, 0, 0.274f, 0.19999999f, 0.6400001f, 0.34500003f, 0x332299DE);
+    mp_menu_enter(o);
     {
-        u8 *e[2] = { D_L39_00248180, func_0037DF98(0x100E) };
+        u8 *e[2] = { mp_clan_lobby_empty_text_us, func_0037DF98(0x100E) };
         o->items[1]->f60->f6C(o->items[1], 2, e);
     }
     o->items[1]->f60->f1C(o->items[1], 2, 0);
@@ -110,9 +111,9 @@ void func_L39_006943F8(S_00696AF0_O *o)
         o->items[j]->f60->f5C(o->items[j], 0.405f);
         o->items[j]->f60->f4C(o->items[j], 0x40, 1);
     }
-    func_00120048(s, D_L39_00248188, func_0037DF98(0x1334), func_0037DF98(0x1335));
+    func_00120048(s, mp_clan_lobby_heading_pair_format_us, func_0037DF98(0x1334), func_0037DF98(0x1335));
     o->items[5]->f60->f24(o->items[5], s);
-    func_00120048(s, D_L39_00248188, func_0037DF98(0x1336), func_0037DF98(0x1337));
+    func_00120048(s, mp_clan_lobby_heading_pair_format_us, func_0037DF98(0x1336), func_0037DF98(0x1337));
     o->items[6]->f60->f24(o->items[6], s);
     o->items[2]->f60->f4C(o->items[2], 0x40, 1);
     o->items[0]->f60->f4C(o->items[0], 0x40, 1);
@@ -120,7 +121,7 @@ void func_L39_006943F8(S_00696AF0_O *o)
     o->items[0]->f60->f1C(o->items[0], 1, 0);
     o->items[2]->f60->f44(o->items[2], 1, 0.405f, 0.0f);
     o->items[0]->f60->f44(o->items[0], 1, 0.32500002f, 0.0f);
-    func_L39_00688750(o, 9, 0);
+    mp_menu_select_item_us(o, 9, 0);
     o->f3B4 = 9;
     o->f4BC = -1;
     o->f4C0 = -1;

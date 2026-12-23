@@ -1,19 +1,22 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/effects/fx_frame_reset_thunk.h"
 
 /* localdecomp:start func_L01_005162B0 */
-extern void func_00389240_005162B0();
+extern void begin_dma_section();
 
-/* Calls func_00389240 (fx_frame_reset) with 0. */
-void func_L01_005162B0(void) {
-    func_00389240_005162B0(0);
+/* Calls `begin_dma_section` (fx_frame_reset) with 0. */
+void fx_frame_reset_thunk(void) {
+    begin_dma_section(0);
 }
 /* localdecomp:end func_L01_005162B0 */
 
 /* localdecomp:start func_L01_005162D0 */
-extern void func_00389370_005162D0();
+extern void dma_close_draw_section();
 
-/* Calls func_00389370 (DoGifPaging). */
-void func_L01_005162D0(void) {
-    func_00389370_005162D0();
+/* Calls `dma_close_draw_section` (DoGifPaging). */
+void dma_close_draw_section_thunk(void) {
+    dma_close_draw_section();
 }
 /* localdecomp:end func_L01_005162D0 */

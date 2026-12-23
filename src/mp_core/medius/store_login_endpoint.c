@@ -127,12 +127,12 @@ void medius_copy_deferred_request(void *data) {
 typedef struct {
     u8 data[0x94];
     u8 addresses[0x30];
-} DeferredJoin_17DC48;
+} MediusDeferredJoinRequest;
 
 typedef struct {
     u8 data[0xBC];
     u8 addresses[0x30];
-} DeferredCreate_17DC48;
+} MediusDeferredCreateRequest;
 
 extern s32 medius_address_state(void);
 extern void medius_set_address_state(s32 value);
@@ -144,8 +144,8 @@ extern s32 medius_send_lobby_message(s32, s32, s32, void *);
 /* medius_flush_game_request: Attach discovered addresses and send the deferred join or creation
  * request. Return -10 for discovery or send failure and 0 otherwise. */
 s32 medius_flush_game_request(void) {
-    DeferredJoin_17DC48 joinRequest;
-    DeferredCreate_17DC48 createRequest;
+    MediusDeferredJoinRequest joinRequest;
+    MediusDeferredCreateRequest createRequest;
     s32 kind;
     s32 result;
 

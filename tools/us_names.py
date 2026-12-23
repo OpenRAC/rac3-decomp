@@ -42,6 +42,7 @@ place); a global none of these place has no NTSC-U value yet.
 import argparse
 import bisect
 import os
+import srcnames
 import symbols
 import re
 import struct
@@ -156,7 +157,7 @@ def used(program):
             for f in files:
                 if f.endswith(".c"):
                     text = open(os.path.join(d, f), errors="replace").read()
-                    for m in GLOBAL.finditer(symbols.translate(text, reverse)):
+                    for m in GLOBAL.finditer(symbols.translate(srcnames.canon(text), reverse)):
                         if int(m.group(1), 16) >= inventory.resident_end(program):
                             out.add(m.group(0))
     return out

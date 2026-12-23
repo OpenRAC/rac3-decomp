@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_004DC2E8 (src/levels/19_thran_asteroid_belt/L19_004DC2E8.c): 75 -> 90 */
 /* localdecomp:start func_L19_004D7DE8 */
@@ -26,89 +28,89 @@ typedef struct S_4DC2E8 {
     char p17[4]; s32 x2850;
 } S_4DC2E8;
 
-extern S_4DC2E8 D_001A4BE0;
-extern u8 D_00142CAD[];
-extern s32 D_00142668[];
+extern S_4DC2E8 hero_us;
+extern u8 gravity_boots_owned_us[];
+extern s32 hero_max_health_us[];
 extern void func_00388468(void *, s32);
-extern void func_L01_004DC1C0(s32);
-extern void func_L01_004E3EC0(void);
-extern s32 func_L19_004EECE0(s32, s32);
+extern void hero_damage_us(s32);
+extern void hero_guise_end(void);
+extern s32 hero_change_state_thran_us(s32, s32);
 
 /* Per-frame hero reaction to the damage or hit id stored in its record: clears the record, sets
  * per-kind flags, deals hero_damage for id 0x11, and for some ids switches the hero to another
  * state. */
-void func_L19_004D7DE8(void) {
+void hero_floor_material_thran_us(void) {
     s16 id;
     u8 sv;
     s32 t;
-    id = D_001A4BE0.x1470;
-    sv = D_001A4BE0.x147F;
-    func_00388468(&D_001A4BE0.x1470, 0x10);
-    D_001A4BE0.x147F = sv;
-    D_001A4BE0.x1470 = id;
-    D_001A4BE0.x25EA = 0;
-    D_001A4BE0.x368 = 0;
-    if (D_001A4BE0.x25EE != 0) return;
+    id = hero_us.x1470;
+    sv = hero_us.x147F;
+    func_00388468(&hero_us.x1470, 0x10);
+    hero_us.x147F = sv;
+    hero_us.x1470 = id;
+    hero_us.x25EA = 0;
+    hero_us.x368 = 0;
+    if (hero_us.x25EE != 0) return;
     t = 0;
-    if (D_001A4BE0.x360 != 0 || (D_001A4BE0.x25C4 == 0x80 && D_001A4BE0.x33C < 0.4f)) t = 1;
+    if (hero_us.x360 != 0 || (hero_us.x25C4 == 0x80 && hero_us.x33C < 0.4f)) t = 1;
     if (id == -1) return;
     if (id == 2 || id == 0x11 || id == 0x12) {
-        if (D_001A4BE0.x1DE == 0 && (D_001A4BE0.x36C == 0 || D_001A4BE0.x33C < 2.5f)) {
-            D_001A4BE0.x1479 = 1;
-            if (D_001A4BE0.x25E4 == 0 && D_00142CAD[0] != 0) D_001A4BE0.x368 = 1;
+        if (hero_us.x1DE == 0 && (hero_us.x36C == 0 || hero_us.x33C < 2.5f)) {
+            hero_us.x1479 = 1;
+            if (hero_us.x25E4 == 0 && gravity_boots_owned_us[0] != 0) hero_us.x368 = 1;
         }
     }
     if (id == 0x11) {
-        if (D_001A4BE0.x1DC == 0 && D_001A4BE0.x36C == 0 && D_001A4BE0.x25CC != 7) {
-            func_L01_004DC1C0(D_00142668[0] / 8);
-            D_001A4BE0.x1DC = 0x5A;
-            func_L19_004EECE0(0xB1, 1);
+        if (hero_us.x1DC == 0 && hero_us.x36C == 0 && hero_us.x25CC != 7) {
+            hero_damage_us(hero_max_health_us[0] / 8);
+            hero_us.x1DC = 0x5A;
+            hero_change_state_thran_us(0xB1, 1);
         }
     }
     if (id == 0xE) {
-        D_001A4BE0.x1476 = 1;
-        D_001A4BE0.x2848 = 0.2f;
-        D_001A4BE0.x350 = D_001A4BE0.x338 + 0.2f;
+        hero_us.x1476 = 1;
+        hero_us.x2848 = 0.2f;
+        hero_us.x350 = hero_us.x338 + 0.2f;
     }
     if (id == 0) {
-        f32 d = D_001A4BE0.x350 - D_001A4BE0.x338;
-        D_001A4BE0.x2848 = d;
-        if (d < 0.85f && 0.25f < d) D_001A4BE0.x25EA = 1;
-        D_001A4BE0.x1476 = 1;
+        f32 d = hero_us.x350 - hero_us.x338;
+        hero_us.x2848 = d;
+        if (d < 0.85f && 0.25f < d) hero_us.x25EA = 1;
+        hero_us.x1476 = 1;
     }
-    if (id == 0xB) D_001A4BE0.x147D = 1;
-    if (id == 4) D_001A4BE0.x1475 = 1;
-    if (id == 7) D_001A4BE0.x1474 = 1;
-    if (id == 0xD) D_001A4BE0.x147E = 1;
-    if (id == 1) D_001A4BE0.x1477 = id;
-    if (id == 8 || id == 0x12) D_001A4BE0.x147C = 1;
-    if (id == 0xC) D_001A4BE0.x147C = 1;
-    if (D_001A4BE0.x1475 != 0 && t != 0 && D_001A4BE0.x25CC != 0x10 && D_001A4BE0.x25CC != 0x14 && D_001A4BE0.x25CC != 7) {
-        func_L19_004EECE0(0x30, 1); return;
+    if (id == 0xB) hero_us.x147D = 1;
+    if (id == 4) hero_us.x1475 = 1;
+    if (id == 7) hero_us.x1474 = 1;
+    if (id == 0xD) hero_us.x147E = 1;
+    if (id == 1) hero_us.x1477 = id;
+    if (id == 8 || id == 0x12) hero_us.x147C = 1;
+    if (id == 0xC) hero_us.x147C = 1;
+    if (hero_us.x1475 != 0 && t != 0 && hero_us.x25CC != 0x10 && hero_us.x25CC != 0x14 && hero_us.x25CC != 7) {
+        hero_change_state_thran_us(0x30, 1); return;
     }
-    if (D_001A4BE0.x1477 != 0 && t != 0 && D_001A4BE0.x25E4 == 1 && D_001A4BE0.x25C4 != 0x7F) {
-        func_L19_004EECE0(0x7F, 1); return;
+    if (hero_us.x1477 != 0 && t != 0 && hero_us.x25E4 == 1 && hero_us.x25C4 != 0x7F) {
+        hero_change_state_thran_us(0x7F, 1); return;
     }
-    if (D_001A4BE0.x1477 != 0 && t != 0 && (D_001A4BE0.x25C4 != 0x38 || D_001A4BE0.x46E != 0)) {
-        func_L01_004E3EC0();
-        if (D_001A4BE0.x2850 != 0) { func_L19_004EECE0(0x38, 1); return; }
-        if (D_001A4BE0.x25C0->x24->x1A8 != 0) { func_L19_004EECE0(0x7E, 1); return; }
-        func_L19_004EECE0(0x39, 1); return;
+    if (hero_us.x1477 != 0 && t != 0 && (hero_us.x25C4 != 0x38 || hero_us.x46E != 0)) {
+        hero_guise_end();
+        if (hero_us.x2850 != 0) { hero_change_state_thran_us(0x38, 1); return; }
+        if (hero_us.x25C0->x24->x1A8 != 0) { hero_change_state_thran_us(0x7E, 1); return; }
+        hero_change_state_thran_us(0x39, 1); return;
     }
-    if (D_001A4BE0.x25E4 == 1) {
-        if (D_001A4BE0.x147E != 0 && D_001A4BE0.x25C4 != 0x50) {
-            f32 a = D_001A4BE0.x88; f32 b = D_001A4BE0.x350;
+    if (hero_us.x25E4 == 1) {
+        if (hero_us.x147E != 0 && hero_us.x25C4 != 0x50) {
+            f32 a = hero_us.x88; f32 b = hero_us.x350;
             f32 e = __builtin_fabsf(b - (a + 0.15f));
-            if (e < 0.5f && 0.0f < b - a && (D_001A4BE0.x118 < 0.0f || D_001A4BE0.x25C4 == 0x80)) {
-                func_L19_004EECE0(0x50, 1); return;
+            if (e < 0.5f && 0.0f < b - a && (hero_us.x118 < 0.0f || hero_us.x25C4 == 0x80)) {
+                hero_change_state_thran_us(0x50, 1); return;
             }
         }
-    } else if (D_001A4BE0.x147E != 0 && D_001A4BE0.x25C4 != 0x81) {
-        f32 a = D_001A4BE0.x88; f32 b = D_001A4BE0.x350;
+    } else if (hero_us.x147E != 0 && hero_us.x25C4 != 0x81) {
+        f32 a = hero_us.x88; f32 b = hero_us.x350;
         f32 e = __builtin_fabsf(b - (a + 0.25f));
-        if (e < 1.0f && 0.0f < b - a && (D_001A4BE0.x118 < 0.0f || D_001A4BE0.x25C4 == 0x80)) {
-            func_L01_004E3EC0();
-            func_L19_004EECE0(0x81, 1); return;
+        if (e < 1.0f && 0.0f < b - a && (hero_us.x118 < 0.0f || hero_us.x25C4 == 0x80)) {
+            hero_guise_end();
+            hero_change_state_thran_us(0x81, 1); return;
         }
     }
 }

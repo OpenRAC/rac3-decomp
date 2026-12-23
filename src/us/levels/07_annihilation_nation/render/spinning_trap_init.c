@@ -1,18 +1,20 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L07_003DB958 */
 #include "vu0.h"
 typedef struct {
     u8 pad[0x24];
     f32 scale;
-} Class_3DD5D8;
+} SpinningTrapClass;
 
-typedef struct Obj_3DD5D8 {
+typedef struct SpinningTrapMoby {
     u8 p0[0x10];
     vu0_q pos;
     u8 state;
     u8 p21[3];
-    Class_3DD5D8 *cls;
+    SpinningTrapClass *cls;
     u8 p28[4];
     f32 scale;
     u8 b30, b31;
@@ -23,7 +25,7 @@ typedef struct Obj_3DD5D8 {
     void *vars;
     u8 p6C[0x84];
     vu0_q rot;
-} Obj_3DD5D8;
+} SpinningTrapMoby;
 
 typedef struct {
     void *f0;
@@ -31,20 +33,20 @@ typedef struct {
     u8 p8[8];
     u8 f10[0x40];
     u8 f50[0x10];
-    Obj_3DD5D8 *child;
-} Vars_3DD5D8;
+    SpinningTrapMoby *child;
+} SpinningTrapInitVars;
 
-extern Obj_3DD5D8 *func_003BCFB0(s32, s32);
+extern SpinningTrapMoby *func_003BCFB0(s32, s32);
 extern void func_003C26C8(void *);
 extern void func_00389018(void *, s32, f32);
 extern void func_00388440(void *, s32, s32);
-extern void func_L01_00437350(void *, s32, void *);
-extern void func_L07_003DBA58(void *);
+extern void joint_layer_hook(void *, s32, void *);
+extern void spinning_trap_reset(void *);
 
-void func_L07_003DB958(Obj_3DD5D8 *m)
+void spinning_trap_init_us(SpinningTrapMoby *m)
 {
-    Vars_3DD5D8 *v;
-    Obj_3DD5D8 *o;
+    SpinningTrapInitVars *v;
+    SpinningTrapMoby *o;
 
     if (m->state != 0) return;
     v = m->vars;
@@ -62,8 +64,8 @@ void func_L07_003DB958(Obj_3DD5D8 *m)
     v->child = o;
     func_00389018(v->f50, 2, -0.122173056f);
     func_00388440(v->f10, 0, 0x40);
-    func_L01_00437350(m, 0, v->f10);
-    v->cb = func_L07_003DBA58;
-    func_L07_003DBA58(m);
+    joint_layer_hook(m, 0, v->f10);
+    v->cb = spinning_trap_reset;
+    spinning_trap_reset(m);
 }
 /* localdecomp:end func_L07_003DB958 */

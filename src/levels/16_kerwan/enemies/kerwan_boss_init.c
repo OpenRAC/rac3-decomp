@@ -1,16 +1,19 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_16.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L16_003C9768.c, which this file was cut from */
-extern void func_L16_003CBBF0(u8 *a0);
+extern void kerwan_boss_timers_update(u8 *a0);
 
 /* localdecomp:start func_L16_003CBA28 */
-extern s32 D_001DE96C;
-extern s8 D_001DE970;
+extern s32 kerwan_boss_attempt_count;
+extern s8 kerwan_boss_attempt_counted;
 extern f32 D_001DE918;
-extern f32 D_001DE910;
-extern void func_L01_00456230(void *, s32);
-extern s32 func_L01_0044E7D8(void *);
-extern void func_L01_004450F0(void *, s32, s32);
+extern f32 kerwan_boss_scale;
+extern void moby_set_triggered(void *, s32);
+extern s32 moby_get_colour_packed(void *);
+extern void moby_set_state(void *, s32, s32);
 
 typedef struct {
     u8 pad0[0x40];
@@ -67,13 +70,13 @@ typedef struct {
     s16 h21A;
     u8 pad21C[8];
     s32 w224;
-} S_003CBA28;
+} KerwanBossVars;
 
 /* Sets up the Kerwan boss's private data on its first frame: health (lowered after four or more
    attempts at the fight), timers, node indices, color and initial state. */
-void func_L16_003CBA28(u8 *moby)
+void kerwan_boss_init(u8 *moby)
 {
-    S_003CBA28 *pvars = *(S_003CBA28 **)(moby + 0x68);
+    KerwanBossVars *pvars = *(KerwanBossVars **)(moby + 0x68);
     s32 attempts;
 
     pvars->b68 = 0x14;
@@ -81,8 +84,8 @@ void func_L16_003CBA28(u8 *moby)
     if (pvars->max_health == 0) {
         pvars->max_health = 1000;
     }
-    attempts = D_001DE96C;
-    D_001DE970 = 0;
+    attempts = kerwan_boss_attempt_count;
+    kerwan_boss_attempt_counted = 0;
     if (attempts >= 7) {
         pvars->max_health = pvars->max_health / 2;
     } else if (attempts == 6) {
@@ -127,24 +130,24 @@ void func_L16_003CBA28(u8 *moby)
     pvars->w1C4 = 0;
     pvars->w1C8 = 0;
     pvars->w1CC = 0;
-    *(f32 *)(moby + 0x2C) = *(f32 *)(moby + 0x2C) * D_001DE910;
-    func_L01_00456230(moby, 0);
-    pvars->w20C = func_L01_0044E7D8(moby);
-    func_L01_004450F0(moby, 2, 0);
+    *(f32 *)(moby + 0x2C) = *(f32 *)(moby + 0x2C) * kerwan_boss_scale;
+    moby_set_triggered(moby, 0);
+    pvars->w20C = moby_get_colour_packed(moby);
+    moby_set_state(moby, 2, 0);
 }
 /* localdecomp:end func_L16_003CBA28 */
 
 /* localdecomp:start func_L16_003CBBF0 */
-extern s32 func_0038CAD0(void *);
-extern void func_L01_0044E850(void *, void *, f32, f32, s32);
-extern f32 D_001DE964;
+extern s32 timer_tick(void *);
+extern void joint_layer_drive(void *, void *, f32, f32, s32);
+extern f32 kerwan_boss_joint_gain;
 __asm__(".extern D_001DE964, 4");
-extern f32 D_001DE968;
+extern f32 kerwan_boss_joint_damping;
 __asm__(".extern D_001DE968, 4");
 
 /* Per-frame upkeep of the Kerwan boss: advances a saturating frame counter at +0x96, runs down
    its timers and drives the two joint layers in its private data. */
-void func_L16_003CBBF0(u8 *self_moby)
+void kerwan_boss_timers_update(u8 *self_moby)
 {
     u8 *moby = self_moby;
     u8 *pvars = *(u8 **)(moby + 0x68);
@@ -152,11 +155,11 @@ void func_L16_003CBBF0(u8 *self_moby)
     if (*(u16 *)(moby + 0x96) <= 0xFFFE) {
         *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
     }
-    func_0038CAD0(pvars + 0x1D4);
-    func_0038CAD0(pvars + 0x1D8);
+    timer_tick(pvars + 0x1D4);
+    timer_tick(pvars + 0x1D8);
     *(u32 *)(pvars + 0x1AC) += 1;
-    func_0038CAD0(pvars + 0x1E4);
-    func_L01_0044E850(moby, pvars + 0x270, D_001DE964, D_001DE968, 6);
-    func_L01_0044E850(moby, pvars + 0x2F0, D_001DE964, D_001DE968, 7);
+    timer_tick(pvars + 0x1E4);
+    joint_layer_drive(moby, pvars + 0x270, kerwan_boss_joint_gain, kerwan_boss_joint_damping, 6);
+    joint_layer_drive(moby, pvars + 0x2F0, kerwan_boss_joint_gain, kerwan_boss_joint_damping, 7);
 }
 /* localdecomp:end func_L16_003CBBF0 */

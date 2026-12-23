@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L32_003B8498 */
 #include "vu0.h"
@@ -19,7 +21,7 @@ typedef struct {
     u8 fBC;
     u8 fBD;
     u8 fBE;
-} P_003B8498;
+} MineBlastVars;
 
 typedef struct {
     char pad0[0x10];
@@ -30,23 +32,23 @@ typedef struct {
     char pad31;
     s16 f32;
     char pad34[0x34];
-    P_003B8498 *f68;
-} O_003B8498;
+    MineBlastVars *f68;
+} MineBlastMoby;
 
-extern u8 *func_003C24B0(s32, s32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_004450F0(void *, s32, s32);
+extern u8 *moby_spawn(s32, s32);
+extern void vec_set_length(void *, void *, f32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Spawns a class 0x1C9E moby at pos and fills its pvars; returns it, or 0 if none is free. With
    a direction (a6) it flies that way for a fixed time; without one the two durations a4 and a5
    are converted from 60 to 50 frames per second. */
-O_003B8498 *func_L32_003B8498(V4_003B8498 *pos, s32 a1, u8 a2, u8 a3, s16 duration_a, s16 duration_b, void *dir,
+MineBlastMoby *mine_blast_spawn(V4_003B8498 *pos, s32 a1, u8 a2, u8 a3, s16 duration_a, s16 duration_b, void *dir,
                               f32 f0, f32 f1, f32 f2, f32 f3) {
-    O_003B8498 *moby;
-    P_003B8498 *pvars;
+    MineBlastMoby *moby;
+    MineBlastVars *pvars;
     s32 life = 0x57; /* FRAMES(105) */
 
-    moby = (O_003B8498 *)func_003C24B0(0x1C9E, 0xC0);
+    moby = (MineBlastMoby *)moby_spawn(0x1C9E, 0xC0);
     if (moby == 0) {
         return 0;
     }
@@ -63,7 +65,7 @@ O_003B8498 *func_L32_003B8498(V4_003B8498 *pos, s32 a1, u8 a2, u8 a3, s16 durati
     pvars->fBD = a3;
     pvars->fA8 = f3;
     if (dir != 0) {
-        func_0038CF68(pvars, dir, 1.0f);
+        vec_set_length(pvars, dir, 1.0f);
         pvars->fBE = 1;
         pvars->fAE = life;
         pvars->fAC = 0x53;
@@ -74,7 +76,7 @@ O_003B8498 *func_L32_003B8498(V4_003B8498 *pos, s32 a1, u8 a2, u8 a3, s16 durati
         pvars->fAC = (duration_a * 5 + 2) / 6;
         pvars->fAE = (duration_b * 5 + 2) / 6;
     }
-    func_L01_004450F0(moby, 0, -1);
+    moby_set_state(moby, 0, -1);
     return moby;
 }
 /* localdecomp:end func_L32_003B8498 */

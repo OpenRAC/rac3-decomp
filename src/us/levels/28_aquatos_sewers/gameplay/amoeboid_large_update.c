@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_28.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L28_0039F2C0 (src/levels/28_aquatos_sewers/L28_0039F2C0.c) */
 #include "vu0.h"
@@ -90,37 +92,37 @@ extern f32 D_L28_001DE138_0039D400;
 __asm__(".extern D_L28_001DE138_0039D400, 4");
 extern s32 D_L28_001DE13C_0039D400;
 __asm__(".extern D_L28_001DE13C_0039D400, 4");
-extern s32 D_L28_001DE140;
+extern s32 amoeboid_large_burst_end_color_a_us;
 __asm__(".extern D_L28_001DE140, 4");
-extern s32 D_L28_001DE144;
+extern s32 amoeboid_large_burst_start_color_b_us;
 __asm__(".extern D_L28_001DE144, 4");
-extern s32 D_L28_001DE148;
+extern s32 amoeboid_large_burst_end_color_b_us;
 __asm__(".extern D_L28_001DE148, 4");
-extern s32 D_L28_001DE14C;
+extern s32 amoeboid_large_burst_fade_in_time_us;
 __asm__(".extern D_L28_001DE14C, 4");
-extern s32 D_L28_001DE150;
+extern s32 amoeboid_large_burst_blend_time_us;
 __asm__(".extern D_L28_001DE150, 4");
-extern s32 D_L28_001DE154;
+extern s32 amoeboid_large_burst_fade_out_time_us;
 __asm__(".extern D_L28_001DE154, 4");
-extern s32 D_L28_001DE158;
+extern s32 amoeboid_large_splash_count_us;
 __asm__(".extern D_L28_001DE158, 4");
-extern f32 D_L28_001DE15C;
+extern f32 amoeboid_large_splash_height_us;
 __asm__(".extern D_L28_001DE15C, 4");
-extern s32 D_L28_001DE160;
+extern s32 amoeboid_large_splash_start_color_us;
 __asm__(".extern D_L28_001DE160, 4");
-extern s32 D_L28_001DE164;
+extern s32 amoeboid_large_splash_end_color_us;
 __asm__(".extern D_L28_001DE164, 4");
-extern f32 D_L28_001DE168;
+extern f32 amoeboid_large_splash_speed_min_us;
 __asm__(".extern D_L28_001DE168, 4");
-extern f32 D_L28_001DE16C;
+extern f32 amoeboid_large_splash_speed_max_us;
 __asm__(".extern D_L28_001DE16C, 4");
-extern f32 D_L28_001DE170;
+extern f32 amoeboid_large_splash_size_min_us;
 __asm__(".extern D_L28_001DE170, 4");
-extern f32 D_L28_001DE174;
+extern f32 amoeboid_large_splash_size_max_us;
 __asm__(".extern D_L28_001DE174, 4");
-extern f32 D_L28_001DE178;
+extern f32 amoeboid_large_splash_position_jitter_us;
 __asm__(".extern D_L28_001DE178, 4");
-extern f32 D_L28_001DE17C;
+extern f32 amoeboid_large_splash_velocity_jitter_us;
 __asm__(".extern D_L28_001DE17C, 4");
 
 
@@ -128,19 +130,19 @@ extern u8 *D_L28_001DEC9C_0039D400;
 __asm__(".extern D_L28_001DEC9C_0039D400, 16");
 extern s32 D_L28_001DE840_0039D400;
 extern u8 *D_001A73E8[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 
-extern s32 func_L28_0039E690(u8 *);
-extern void func_L28_0039EAE8(u8 *);
-extern void func_L28_0039ED48(u8 *);
+extern s32 amoeboid_large_take_hit(u8 *);
+extern void amoeboid_large_split(u8 *);
+extern void amoeboid_large_tick(u8 *);
 extern void func_003BD360(void *);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
 extern f32 func_0037E2A8(void);
 extern f32 func_0037E250(f32, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L01_00452EC8(void *);
-extern s32 func_L01_00459F10(void *, void *);
+extern void moby_set_state(void *, s32, s32);
+extern s32 moby_state_entered(void *);
+extern s32 walker_frame_move_to(void *, void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388730(void *, void *);
@@ -153,15 +155,15 @@ extern f32 func_00388978(f32);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389468(f32, f32);
 extern void func_00389158(void *, void *, void *, f32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern f32 func_L01_00436500(void *);
-extern void func_L01_00443790(u8 *, s32, s32, s32, s32, s32, f32, f32, f32);
-extern s32 func_L01_00451078(void *, void *);
-extern void func_L01_004A6DF8(void *, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern f32 moby_anim_frame_number(void *);
+extern void ball_damage_pushed_at_joint(u8 *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern s32 enemy_knockback_update(void *, void *);
+extern void moby_sounds_stop(void *, s32);
 extern void func_003BF6A8(void *, f32);
 extern s32 func_003894A0(f32, u32, u32);
 extern void func_L01_00470258(void *, void *, s32, s32, s16, u8, f32);
-extern s32 func_L01_0045FEC8(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 static inline f32 fmin_0039F2C0(f32 a, f32 b) {
     if (a < b) return a;
@@ -206,7 +208,7 @@ static inline f32 fmin2_0039F2C0(f32 a, f32 b) {
                           (s32)g, -1);                                         \
     }
 
-void func_L28_0039D400(u8 *self) {
+void amoeboid_large_update(u8 *self) {
     V4_0039F2C0 v;
     V4_0039F2C0 a;
     V4_0039F2C0 b;
@@ -219,8 +221,8 @@ void func_L28_0039D400(u8 *self) {
     s32 i, j, k, n6, r8;
     f32 f, g, f6, f9, save;
 
-    if (func_L28_0039E690(self) != 0) {
-        func_L28_0039EAE8(self);
+    if (amoeboid_large_take_hit(self) != 0) {
+        amoeboid_large_split(self);
         func_003BD360(self);
         return;
     }
@@ -228,7 +230,7 @@ void func_L28_0039D400(u8 *self) {
     switch (self[0x20]) {
     case 1:
         if (S32(st, 0x2FC) == 2) {
-            func_L01_00441FB8(self, 2, -1);
+            moby_set_state(self, 2, -1);
             break;
         }
         idx = S32(st, 0x2F0);
@@ -236,7 +238,7 @@ void func_L28_0039D400(u8 *self) {
             m = D_L28_001DEC9C_0039D400 + (idx << 8);
             if (m == 0 || m[0x20] == 0xFE || m[0x20] == 0xFD) {
                 if (func_0037E1D8(0x3C) == 0) {
-                    func_L01_00441FB8(self, 2, -1);
+                    moby_set_state(self, 2, -1);
                     break;
                 }
             }
@@ -244,19 +246,19 @@ void func_L28_0039D400(u8 *self) {
             m = D_L28_001DEC9C_0039D400 + (S32(st, 0x2F8) << 8);
             if (m == 0 || m[0x20] == 0xFE || m[0x20] == 0xFD) {
                 if (func_0037E1D8(0x3C) == 0) {
-                    func_L01_00441FB8(self, 2, -1);
+                    moby_set_state(self, 2, -1);
                     break;
                 }
             }
         } else if (S16(st, 0x234) == 1) {
             if (func_0037E1D8(0x3C) == 0) {
-                func_L01_00441FB8(self, 2, -1);
+                moby_set_state(self, 2, -1);
                 break;
             }
         }
         break;
     case 2:
-        if (func_L01_00452EC8(self) != 0) {
+        if (moby_state_entered(self) != 0) {
             u8 *o = *(u8 **)(self + 0x24);
             U16(self, 0x34) &= ~0x41;
             U16(self, 0x34) |= U16(o, 0x44) & 0x1000;
@@ -283,10 +285,10 @@ void func_L28_0039D400(u8 *self) {
             F32(st, 0x308) = F32(self, 0x2C);
             func_0039FE80(6, 0, self);
         }
-        func_L01_00459F10(self, self + 0x10);
+        walker_frame_move_to(self, self + 0x10);
         F32(self, 0x2C) = fmin2_0039F2C0(F32(st, 0x308) * (f32)U16(self, 0x96) / 30.0f, F32(st, 0x308));
         if (self[0x60] & 2) {
-            func_L01_00441FB8(self, 3, -1);
+            moby_set_state(self, 3, -1);
             if (self[0x43] != 1) {
                 func_003BE4F0(self, 1, 0, 10);
             }
@@ -294,23 +296,23 @@ void func_L28_0039D400(u8 *self) {
         }
         break;
     case 3:
-        if (func_L01_00452EC8(self) != 0) {
+        if (moby_state_entered(self) != 0) {
             if (self[0x42] != 1 && self[0x43] != 1) {
                 func_003BE4F0(self, 1, 0, 10);
             }
         }
-        func_L01_00459F10(self, self + 0x10);
+        walker_frame_move_to(self, self + 0x10);
         if (S16(st, 0x234) == 1 && (func_0037E1D8(0x3C) == 0 || U16(self, 0x96) > 0x3C)) {
-            func_L01_00441FB8(self, 6, -1);
+            moby_set_state(self, 6, -1);
             break;
         }
         if (S32(st, 0x300) != 0 && (func_0037E1D8(0x1E) == 0 || U16(self, 0x96) > 0x1E)) {
-            func_L01_00441FB8(self, 5, -1);
+            moby_set_state(self, 5, -1);
             S32(st, 0x300) = 0;
         }
         break;
     case 4:
-        if (func_L01_00452EC8(self) != 0) {
+        if (moby_state_entered(self) != 0) {
             f32 ang4, r4;
             if (self[0x42] != 0 && self[0x43] != 0) {
                 func_003BE4F0(self, 0, 0, 10);
@@ -321,12 +323,12 @@ void func_L28_0039D400(u8 *self) {
             F32(st, 0x2E0) = func_00388960(ang4) * r4;
             F32(st, 0x2E4) = func_00388978(ang4) * r4;
             vec_add_ab(st + 0x2E0, st + 0x2E0, st + 0x2D0);
-            func_L01_00458A70(self, D_L28_001DE084_0039D400 * 0.5f * 0.00027777778f, D_L28_001DE080_0039D400 * 0.5f * 0.016666668f,
+            walker_set_params(self, D_L28_001DE084_0039D400 * 0.5f * 0.00027777778f, D_L28_001DE080_0039D400 * 0.5f * 0.016666668f,
                               0.0069813174f, 0.20943953f);
         }
         func_00388830(&a, self + 0xC0, 3.0f);
         vec_add_ba(&v, self + 0x10, &a);
-        func_L01_00459F10(self, &v);
+        walker_frame_move_to(self, &v);
         f = func_00388A28(F32(st, 0x2E0) - F32(self, 0x10), F32(st, 0x2E4) - F32(self, 0x14));
         if (func_00389468(F32(self, 0xF8), f) > 0.17453292f) {
             func_00389158(self + 0xC0, self + 0xC0, self + 0xE0, 0.07563094f);
@@ -334,41 +336,41 @@ void func_L28_0039D400(u8 *self) {
             F32(self, 0xF8) = func_00388A28(F32(self, 0xC0), F32(self, 0xC4));
         }
         if (func_00388800(self + 0x10, st + 0x2E0) < 0.75f) {
-            func_L01_00441FB8(self, 4, -1);
+            moby_set_state(self, 4, -1);
         }
         if (S16(st, 0x234) == 1 || (D_L28_001DE0B4_0039D400) < U16(self, 0x96)) {
-            func_L01_00441FB8(self, 3, -1);
+            moby_set_state(self, 3, -1);
         }
         break;
     case 5:
-        if (func_L01_00452EC8(self) != 0) {
+        if (moby_state_entered(self) != 0) {
             if (self[0x42] != 1 && self[0x43] != 1) {
                 func_003BE4F0(self, 1, 0, 10);
             }
         }
-        func_L01_00459F10(self, self + 0x10);
+        walker_frame_move_to(self, self + 0x10);
         if (S16(st, 0x234) == 1) {
-            func_L01_00441FB8(self, 6, -1);
+            moby_set_state(self, 6, -1);
             break;
         }
         if ((D_L28_001DE0B8_0039D400) < U16(self, 0x96) && func_0037E1D8(0x64) == 0) {
-            func_L01_00441FB8(self, 3, -1);
+            moby_set_state(self, 3, -1);
         }
         break;
     case 6:
-        if (func_L01_00452EC8(self) != 0) {
+        if (moby_state_entered(self) != 0) {
             if (self[0x43] != 0) {
                 func_003BE4F0(self, 0, 0, 10);
             }
             self[0xBC] = 0;
-            func_L01_00458A70(self, D_L28_001DE084_0039D400 * 0.00027777778f, D_L28_001DE080_0039D400 * 0.016666668f, 0.0069813174f,
+            walker_set_params(self, D_L28_001DE084_0039D400 * 0.00027777778f, D_L28_001DE080_0039D400 * 0.016666668f, 0.0069813174f,
                               0.20943953f);
         }
         if (self[0xBC] == 0) {
-            func_L01_00459F10(self, st + 0x220);
+            walker_frame_move_to(self, st + 0x220);
             F32(self, 0xF8) = func_00388A28(F32(self, 0xC0), F32(self, 0xC4));
             if (func_0037E1D8((D_L28_001DE0BC_0039D400)) == 0) {
-                func_L01_00441FB8(self, 7, -1);
+                moby_set_state(self, 7, -1);
             }
             vec_sub_ba(&v, st + 0x220, self + 0x10);
             func_00388830(&v, &v, 1.0f);
@@ -378,11 +380,11 @@ void func_L28_0039D400(u8 *self) {
                 if (self[0x43] != 4) {
                     func_003BE4F0(self, 4, 0, 10);
                 }
-                func_L01_00458A70(self, D_L28_001DE094_0039D400 * 0.00027777778f, D_L28_001DE090_0039D400 * 0.016666668f,
+                walker_set_params(self, D_L28_001DE094_0039D400 * 0.00027777778f, D_L28_001DE090_0039D400 * 0.016666668f,
                                   0.0069813174f, 0.20943953f);
             }
         } else if (self[0xBC] == 1) {
-            if (func_L01_00436500(self) > 11.0f && func_L01_00436500(self) < 18.0f && self[0x42] == 4 &&
+            if (moby_anim_frame_number(self) > 11.0f && moby_anim_frame_number(self) < 18.0f && self[0x42] == 4 &&
                 func_00388800(self + 0x10, st + 0x220) > 1.75f) {
                 save = F32(st, 0xA4);
                 S32(st, 0xA4) = 0;
@@ -390,39 +392,39 @@ void func_L28_0039D400(u8 *self) {
                     vec_sub_ba(&v, st + 0x220, self + 0x10);
                     func_003886E8(&v, &v, 1.0f / (f32)D_L28_001DE098_0039D400);
                     vec_add_ba(&a, self + 0x10, &v);
-                    func_L01_00459F10(self, &a);
+                    walker_frame_move_to(self, &a);
                     S32(st, 0x12C) = D_L28_001DE840_0039D400 - 1;
                 }
                 F32(st, 0xA4) = save;
                 {
-                    u8 *h = D_001A4BE0;
-                    func_L01_00443790(self, 0, S32(st, 0x230) == S32(h, 0x25C0) ? 1 : 0x10001, 0, 1, 0, 1.1f,
+                    u8 *h = hero_us;
+                    ball_damage_pushed_at_joint(self, 0, S32(st, 0x230) == S32(h, 0x25C0) ? 1 : 0x10001, 0, 1, 0, 1.1f,
                                       9.0f, 1.5f);
                 }
             }
             if (self[0x60] & 2) {
                 if (D_001A73E8[0] == self) {
-                    func_L01_00441FB8(self, 7, -1);
+                    moby_set_state(self, 7, -1);
                 } else {
-                    func_L01_00441FB8(self, 6, -1);
+                    moby_set_state(self, 6, -1);
                 }
             }
         }
         if (S16(st, 0x234) != 1) {
-            func_L01_00441FB8(self, 4, -1);
+            moby_set_state(self, 4, -1);
         }
         break;
     case 7:
-        if (func_L01_00452EC8(self) != 0 && self[0x43] != 3) {
+        if (moby_state_entered(self) != 0 && self[0x43] != 3) {
             func_003BE4F0(self, 3, 0, 6);
         }
-        func_L01_00459F10(self, self + 0x10);
+        walker_frame_move_to(self, self + 0x10);
         if (self[0x60] & 2) {
-            func_L01_00441FB8(self, self[0x94], -1);
+            moby_set_state(self, self[0x94], -1);
         }
         break;
     case 8:
-        if (func_L01_00452EC8(self) != 0) {
+        if (moby_state_entered(self) != 0) {
             if (self[0x43] != 5) {
                 func_003BE4F0(self, 5, 0, 3);
             }
@@ -431,9 +433,9 @@ void func_L28_0039D400(u8 *self) {
                 BURST_0039F2C0(v, a, b, c, n);
             }
         }
-        r8 = func_L01_00451078(self, st + 0x160);
+        r8 = enemy_knockback_update(self, st + 0x160);
         if ((r8 & 1) || F32(st, 0x30) <= 0.0f) {
-            func_L01_00441FB8(self, 9, -1);
+            moby_set_state(self, 9, -1);
             break;
         }
         if (r8 & 2) {
@@ -446,24 +448,24 @@ void func_L28_0039D400(u8 *self) {
                 }
                 S32(self, 0x98) = 0;
                 U16(self, 0x34) = (U16(self, 0x34) | 0x41) & ~0x1000;
-                func_L01_004A6DF8(self, 1);
-                func_L01_00441FB8(self, 2, 0);
+                moby_sounds_stop(self, 1);
+                moby_set_state(self, 2, 0);
             } else {
-                func_L01_00441FB8(self, 6, 0);
+                moby_set_state(self, 6, 0);
             }
         }
         break;
     case 9:
-        func_L28_0039EAE8(self);
+        amoeboid_large_split(self);
         v = *(V4_0039F2C0 *)(self + 0xE0);
-        for (i = 0; i < D_L28_001DE158; i++) {
-            func_00388830(&a, &v, func_0037E250(D_L28_001DE168, D_L28_001DE16C) * 0.016666668f);
-            func_003BF6A8(&a, D_L28_001DE17C * 0.016666668f);
-            func_00388830(&b, &v, D_L28_001DE15C);
+        for (i = 0; i < amoeboid_large_splash_count_us; i++) {
+            func_00388830(&a, &v, func_0037E250(amoeboid_large_splash_speed_min_us, amoeboid_large_splash_speed_max_us) * 0.016666668f);
+            func_003BF6A8(&a, amoeboid_large_splash_velocity_jitter_us * 0.016666668f);
+            func_00388830(&b, &v, amoeboid_large_splash_height_us);
             vec_add_ab(&b, &b, self + 0x10);
-            func_003BF6A8(&b, D_L28_001DE178);
-            f9 = func_0037E250(D_L28_001DE170, D_L28_001DE174) * 210000.0f;
-            func_L01_00470258(&b, &a, D_L28_001DE160, D_L28_001DE164, (func_0037E208(0x78, 0xF0)), 0, f9);
+            func_003BF6A8(&b, amoeboid_large_splash_position_jitter_us);
+            f9 = func_0037E250(amoeboid_large_splash_size_min_us, amoeboid_large_splash_size_max_us) * 210000.0f;
+            func_L01_00470258(&b, &a, amoeboid_large_splash_start_color_us, amoeboid_large_splash_end_color_us, (func_0037E208(0x78, 0xF0)), 0, f9);
         }
         for (j = 0; j < D_L28_001DE10C_0039D400; j++) {
             f32 ang, r, z;
@@ -477,7 +479,7 @@ void func_L28_0039D400(u8 *self) {
             b.y += func_00388978(ang) * (r * 0.016666668f);
             b.z += z * 0.016666668f;
             c = b;
-            c.z -= D_L28_001DE130_0039D400 * 0.00027777778f * (f32)(D_L28_001DE150);
+            c.z -= D_L28_001DE130_0039D400 * 0.00027777778f * (f32)(amoeboid_large_burst_blend_time_us);
             for (k = 0; k < D_L28_001DE110_0039D400; k++) {
                 f32 s, g;
                 s32 c1, c2;
@@ -486,17 +488,17 @@ void func_L28_0039D400(u8 *self) {
                 c.w = s * D_L28_001DE138_0039D400;
                 func_003BF6A8(&a, D_L28_001DE118_0039D400);
                 func_003BF6A8(&c, D_L28_001DE11C_0039D400 * 0.016666668f);
-                c1 = func_003894A0(func_0037E250(0.0f, 1.0f), D_L28_001DE13C_0039D400, D_L28_001DE144);
-                c2 = func_003894A0(func_0037E250(0.0f, 1.0f), D_L28_001DE140, D_L28_001DE148);
-                g = (f32)D_L28_001DE154;
+                c1 = func_003894A0(func_0037E250(0.0f, 1.0f), D_L28_001DE13C_0039D400, amoeboid_large_burst_start_color_b_us);
+                c2 = func_003894A0(func_0037E250(0.0f, 1.0f), amoeboid_large_burst_end_color_a_us, amoeboid_large_burst_end_color_b_us);
+                g = (f32)amoeboid_large_burst_fade_out_time_us;
                 g = func_0037E250(g * 0.5f, g * 2.5f);
-                func_L01_0045FEC8(&a, &b, &c, c1, c2, (D_L28_001DE14C), (D_L28_001DE150),
+                particle_spawn_three_phase(&a, &b, &c, c1, c2, (amoeboid_large_burst_fade_in_time_us), (amoeboid_large_burst_blend_time_us),
                                   (s32)g, -1);
             }
         }
         func_003BD360(self);
         return;
     }
-    func_L28_0039ED48(self);
+    amoeboid_large_tick(self);
 }
 /* localdecomp:end func_L28_0039D400 */

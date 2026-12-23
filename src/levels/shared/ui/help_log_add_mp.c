@@ -1,23 +1,24 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0059BC28 */
-extern s32 D_00241418;
-extern u16 D_00201558[];
+extern s32 help_history_count_mp;
+extern u16 help_history_mp[];
 
-/* Moves id to the end of the list D_00201558 (D_00241418 entries), adding it if it is not there.
+/* Moves id to the end of the list `help_history_mp` (`help_history_count_mp` entries), adding it if it is not there.
    The caller does this for each help message it starts. */
-void func_L39_0059BC28(u16 id) {
+void help_log_add_mp(u16 id) {
     s32 i;
 
-    for (i = 0; D_00201558[i] != id && i < D_00241418; i++) {
+    for (i = 0; help_history_mp[i] != id && i < help_history_count_mp; i++) {
     }
-    if (i < D_00241418) {
-        for (; i < D_00241418 - 1; i++) {
-            D_00201558[i] = D_00201558[i + 1];
+    if (i < help_history_count_mp) {
+        for (; i < help_history_count_mp - 1; i++) {
+            help_history_mp[i] = help_history_mp[i + 1];
         }
-        D_00201558[i] = 0;
-        D_00241418--;
+        help_history_mp[i] = 0;
+        help_history_count_mp--;
     }
-    D_00201558[D_00241418++] = id;
+    help_history_mp[help_history_count_mp++] = id;
 }
 /* localdecomp:end func_L39_0059BC28 */

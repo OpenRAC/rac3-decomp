@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_28.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L28_00333448 (src/levels/28_aquatos_sewers/L28_00333448.c): 0.0028 -> 0.00194444; 0.982 -> 0.985; 2 -> 3; 0.03 -> 0.025; 29 -> 35 */
 /* localdecomp:start func_L28_003328F8 */
@@ -8,7 +10,7 @@ typedef struct {
     s32 n;
     u8 pad4[0xC];
     vu0_v4 pts[1];
-} Path_00333448;
+} WaterCurrentPath;
 
 typedef struct {
     vu0_v4 vel;
@@ -18,26 +20,26 @@ typedef struct {
     f32 x28;
     s16 x2C;
     s16 x2E;
-} State_00333448;
+} WaterCurrentVars;
 
-extern u8 D_001A4BE0[];
-extern Path_00333448 *D_L28_0021C940_003328F8[];
+extern u8 hero_us[];
+extern WaterCurrentPath *D_L28_0021C940_003328F8[];
 extern f32 func_003887C8(void *, void *);
 extern f32 func_00388800(void *, void *);
 extern f32 func_00388770(void *);
 extern void func_00388830(void *, void *, f32);
-extern s32 func_L01_00473340(void *, void *, void *, void *, void *, s32, f32, f32, f32);
-extern s32 func_L01_00472C40(void *, void *, void *, void *, s32, f32);
+extern s32 spline_nearest(void *, void *, void *, void *, void *, s32, f32, f32, f32);
+extern s32 spline_advance(void *, void *, void *, void *, s32, f32);
 
-void func_L28_003328F8(u8 *p) {
+void water_current_update_us(u8 *p) {
     vu0_v4 at;
     vu0_v4 v10;
     vu0_v4 v20;
     vu0_v4 v30;
     f32 t;
     s32 seg;
-    State_00333448 *st;
-    Path_00333448 *path;
+    WaterCurrentVars *st;
+    WaterCurrentPath *path;
     s32 i;
     s32 r;
     f32 d;
@@ -46,7 +48,7 @@ void func_L28_003328F8(u8 *p) {
     u8 *h2;
     u8 *h3;
 
-    st = *(State_00333448 **)(p + 0x68);
+    st = *(WaterCurrentVars **)(p + 0x68);
     if (st == 0 || st->path == -1) {
         return;
     }
@@ -59,17 +61,17 @@ void func_L28_003328F8(u8 *p) {
         path->pts[i].w = func_003887C8(&path->pts[i], &path->pts[0]);
         p[0x30] = 0xFF;
     }
-    h1 = D_001A4BE0;
+    h1 = hero_us;
     if (*(s32 *)(h1 + 0x25CC) == 0x11 || *(s32 *)(h1 + 0x25CC) == 0x12 ||
         *(s32 *)(h1 + 0x25D4) == 0x11 || *(s32 *)(h1 + 0x25D4) == 0x12 ||
         *(s32 *)(h1 + 0x25C4) == 0x12 || *(s32 *)(h1 + 0x25D0) == 0x12) {
-        func_L01_00473340(path, D_001A4BE0 + 0x80, &at, &t, &seg, 0, 999.0f, 5.0f, 0.0f);
-        r = func_L01_00472C40(path, &v10, &t, &seg, 0, 2.0f);
-        d = func_00388800(D_001A4BE0 + 0x80, &at);
+        spline_nearest(path, hero_us + 0x80, &at, &t, &seg, 0, 999.0f, 5.0f, 0.0f);
+        r = spline_advance(path, &v10, &t, &seg, 0, 2.0f);
+        d = func_00388800(hero_us + 0x80, &at);
         if (st->x28 < d) {
             return;
         }
-        h2 = D_001A4BE0;
+        h2 = hero_us;
         if (*(s32 *)(h2 + 0x25CC) == 0x11 || *(s32 *)(h2 + 0x25CC) == 0x12) {
             if (*(f32 *)(h2 + 0x2864) < d) {
                 return;
@@ -100,7 +102,7 @@ void func_L28_003328F8(u8 *p) {
                     {
                         vu0_q qa, qb, qr;
                         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(at));
-                        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(D_001A4BE0 + 0x80)));
+                        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(hero_us + 0x80)));
                         __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
                         __asm__("sqc2 %1, %0" : "=m"(v30) : "j"(qr));
                     }
@@ -121,7 +123,7 @@ void func_L28_003328F8(u8 *p) {
                 func_00388830(st, st, func_00388770(st) * 0.985000014f);
                 *(vu0_q *)(h2 + 0x100) = *(vu0_q *)st;
             }
-            h3 = D_001A4BE0;
+            h3 = hero_us;
             if (*(s32 *)(h3 + 0x25CC) == 0x12 && *(s32 *)(h3 + 0x25D0) == 0x12 &&
                 *(s32 *)(h3 + 0x1B8) < 3) {
                 if (0.0250000022f < *(f32 *)(h3 + 0x1B4)) {

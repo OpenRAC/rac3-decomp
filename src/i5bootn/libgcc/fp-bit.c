@@ -1,3 +1,4 @@
+#include "names/i5bootn.h"
 /* i5bootn: libgcc, fp-bit.o: fp-bit.c built with -DFLOAT. The linker
    dead-stripped everything but __pack_f, __unpack_f, __make_fp and fptodp;
    func_00804ED0 and func_00804EF8 are the last words of the stripped ones.
@@ -274,7 +275,7 @@ LINKER_REMNANT("asm/i5bootn/remnants", func_00804EF8);
 
 /* localdecomp:start func_00804F00 */
 /* __make_fp */
-SFtype func_00804F00 (fp_class_type class,
+SFtype i5bootn_make_fp (fp_class_type class,
 	     unsigned int sign,
 	     int exp, 
 	     USItype frac)
@@ -293,7 +294,7 @@ SFtype func_00804F00 (fp_class_type class,
 extern DFtype __make_dp (fp_class_type, unsigned int, int, UDItype frac);
 
 /* sf_to_df (fptodp) */
-DFtype func_00804F30 (SFtype arg_a)
+DFtype i5bootn_fptodp (SFtype arg_a)
 {
   fp_number_type in;
 

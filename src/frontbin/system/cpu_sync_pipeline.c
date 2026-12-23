@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/system/cpu_sync_pipeline.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_003A0D48(void);
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern s32 func_003A0EA8(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void screen_change_apply(void);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern s32 screen_is_pending(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 ASM_FUNC("asm/handwritten", func_003A0C00);
@@ -24,7 +26,7 @@ ASM_FUNC("asm/handwritten", func_003A0C80);
 /* localdecomp:start func_003A0C90 */
 #include "cpu.h"
 /* Executes the CPU pipeline synchronization instruction. */
-void func_003A0C90(void) {
+void cpu_sync_pipeline(void) {
     CpuSyncP();
 }
 /* localdecomp:end func_003A0C90 */
@@ -41,40 +43,40 @@ s32 func_003A0D40(void) {
 }
 /* localdecomp:end func_003A0D40 */
 
-extern s32 D_001D5B94_003A0D48;
-extern s32 D_001D5B90_003A0D48;
-extern s32 D_001D5B8C;
-extern s32 D_001D6D98;
-extern s32 D_001D6D9C_003A0D48;
-extern s32 D_001D6DA0_003A0D48;
-extern u8 *D_001D6DA8_003A0D48;
-extern f32 D_002259B0[];
-extern void func_003A8A58(void);
-extern void func_00382810(s32, s32, s32, f32, f32, f32, f32);
-extern void func_003873C0();
-extern void func_003A88B8();
-extern void func_003B3218();
+extern s32 game_mode;
+extern s32 game_mode_pending_003A0D48;
+extern s32 front_game_mode_previous;
+extern s32 front_screen_change_delay;
+extern s32 game_mode_arg;
+extern s32 game_mode_arg_second;
+extern u8 *game_mode_done_flag;
+extern f32 render_view_fov_tangent[];
+extern void finish_movie_playback(void);
+extern void camera_fov_set(s32, s32, s32, f32, f32, f32, f32);
+extern void view_projection_setup();
+extern void queue_movie();
+extern void card_screen_open();
 /* localdecomp:start func_003A0D48 */
 /* Carries out a pending screen change once its delay has run out: runs the leave and enter work,
    sets the caller's completion byte and makes the pending screen current. */
-void func_003A0D48(void) {
-    s32 current = D_001D5B94_003A0D48;
+void screen_change_apply(void) {
+    s32 current = game_mode;
     s32 delay;
     u8 *done_flag;
     s32 next;
-    D_001D5B8C = current;
-    if (D_001D5B90_003A0D48 == -2) return;
-    delay = D_001D6D98;
+    front_game_mode_previous = current;
+    if (game_mode_pending_003A0D48 == -2) return;
+    delay = front_screen_change_delay;
     if (delay > 0) {
-        D_001D6D98 = delay - 1;
+        front_screen_change_delay = delay - 1;
         return;
     }
     switch (current) {
     case 1:
-        func_003A8A58();
-        D_002259B0[0] = 0.62f;
-        func_00382810(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
-        func_003873C0();
+        finish_movie_playback();
+        render_view_fov_tangent[0] = 0.62f;
+        camera_fov_set(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+        view_projection_setup();
         break;
     case 0:
     case 2:
@@ -82,13 +84,13 @@ void func_003A0D48(void) {
     case 18:
         break;
     }
-    switch (D_001D5B90_003A0D48) {
+    switch (game_mode_pending_003A0D48) {
     case 1:
-        func_003A88B8(D_001D6DA0_003A0D48);
-        done_flag = D_001D6DA8_003A0D48;
+        queue_movie(game_mode_arg_second);
+        done_flag = game_mode_done_flag;
         break;
     case 18:
-        func_003B3218(D_001D6D9C_003A0D48);
+        card_screen_open(game_mode_arg);
     case 0:
     case 2:
     case 3:
@@ -107,32 +109,32 @@ void func_003A0D48(void) {
     case 16:
     case 17:
     default:
-        done_flag = D_001D6DA8_003A0D48;
+        done_flag = game_mode_done_flag;
         break;
     }
     if (done_flag) *done_flag = 1;
-    next = D_001D5B90_003A0D48;
-    D_001D5B90_003A0D48 = -2;
-    D_001D5B94_003A0D48 = next;
-    D_001D6DA8_003A0D48 = 0;
+    next = game_mode_pending_003A0D48;
+    game_mode_pending_003A0D48 = -2;
+    game_mode = next;
+    game_mode_done_flag = 0;
 }
 /* localdecomp:end func_003A0D48 */
 
 LINKER_REMNANT("asm/remnants", func_003A0E90);
 
 /* localdecomp:start func_003A0EA0 */
-extern s32 D_001D6D98;
+extern s32 front_screen_change_delay;
 /* Sets the number of frames to wait before a pending screen change is carried out. */
-void func_003A0EA0(s32 frames) {
-    D_001D6D98 = frames;
+void screen_change_set_delay(s32 frames) {
+    front_screen_change_delay = frames;
 }
 /* localdecomp:end func_003A0EA0 */
 
-/* PAL candidate for func_003A0EA8 (US draft rac3-uya-decomp func_0039BEA8).
+/* PAL candidate for `screen_is_pending` (US draft rac3-uya-decomp `save_card_take_trouble_flag`).
  *
  * Retail bytes (frontbin 0x003A0EA8):
- *   lui  $v0, %hi(D_001D5B90)
- *   lw   $v0, %lo(D_001D5B90)($v0)   <- hi half and loaded value share $v0
+ *   lui  $v0, %hi(`game_mode_pending`)
+ *   lw   $v0, %lo(`game_mode_pending`)($v0)   <- hi half and loaded value share $v0
  *   xor  $v0, $v0, $a0
  *   jr   $ra
  *   sltiu $v0, $v0, 1
@@ -145,14 +147,14 @@ void func_003A0EA0(s32 frames) {
  * giving retail's lui/lw pair.
  */
 
-extern s32 D_001D5B90[];
+extern s32 game_mode_pending[];
 /* localdecomp:start func_003A0EA8 */
-extern s32 D_001D5B90_003A0EA8;
+extern s32 game_mode_pending_003A0EA8;
 __asm__(".extern D_001D5B90_003A0EA8, 16");
-extern s32 D_001D5B90[];
+extern s32 game_mode_pending[];
 
 /* Returns 1 if screen is the screen waiting to be switched to (-2 means none). */
-s32 func_003A0EA8(s32 screen) {
-    return D_001D5B90_003A0EA8 == screen;
+s32 screen_is_pending(s32 screen) {
+    return game_mode_pending_003A0EA8 == screen;
 }
 /* localdecomp:end func_003A0EA8 */

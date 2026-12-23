@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0044D360 (src/levels/shared/L01_0044CCC0.c). */
 #include "common.h"
 #include "structs/moby.h"
@@ -5,7 +7,7 @@
 /* localdecomp:start func_L01_0044A0E8 */
 #include "vu0.h"
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_44D360;
-typedef struct { u8 p0[0x18]; f32 f18; } Path_44D360;
+typedef struct { u8 p0[0x18]; f32 f18; } BoltFloorPath;
 typedef struct {
     u8 pad0[0x32];
     u8 x32;
@@ -14,7 +16,7 @@ typedef struct {
     s32 x3C;
     u8 pad40[0x5A - 0x40];
     u8 x5A;
-} Stats_44D360;
+} BoltWallet;
 
 extern s32 func_0037E1D8(s32);
 extern f32 func_0037E2A8(void);
@@ -23,22 +25,22 @@ extern void func_003886E8(void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
-extern s32 func_L01_00443080(f32 *, f32 *, f32, f32, f32);
-extern void func_L01_00473E10(s32, void *, void *, void *);
-extern void func_L01_002F8F60(void *, void *, void *, s32, s32, s32);
-extern s32 D_001D545C;
+extern s32 quadratic_solve(f32 *, f32 *, f32, f32, f32);
+extern void spline_line_first_hit_xy(s32, void *, void *, void *);
+extern void bolt_coin_spawn_us(void *, void *, void *, s32, s32, s32);
+extern s32 level_current_us;
 __asm__(".extern D_001D545C, 4");
-extern s32 D_L01_001D6714;
+extern s32 bolt_drop_counts_toward_rate_us;
 extern u8 D_L01_001DFF00_0044A0E8[] __attribute__((section(".sdata")));
-extern s32 D_001A91E8[];
-extern s32 D_001A9280[];
-extern Stats_44D360 D_00142660;
-extern Path_44D360 *D_L01_0021F740[];
+extern s32 bolt_rate_frames_us[];
+extern s32 bolt_rate_bolts_us[];
+extern BoltWallet player_bolts_us;
+extern BoltFloorPath *map_path_table_veldin_us[];
 extern u8 D_L01_00000258[];
 
 /* Splits a bolt value into pickups (1 to 30000) and throws them out of the object, scaling the value by
    how fast the level is played (PAL). As rac2's moby_spawn_bolt_pickups_pal (src/pal/game/002AE6D8-g8.c). */
-void func_L01_0044A0E8(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s32 maximum, f32 height) {
+void bolts_drop_us(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s32 maximum, f32 height) {
     V4_44D360 offset;
     V4_44D360 position;
     V4_44D360 velocity;
@@ -57,19 +59,19 @@ void func_L01_0044A0E8(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s3
     if (!(flags & 32) && object[0xB0] != 255 && (u32)(*(u16 *)(object + 0xAA) - 500) >= 41) {
         u32 index = object[0xB0];
         u8 *table = D_L01_001DFF00_0044A0E8;
-        D_L01_001D6714 = table[index] >> 7;
+        bolt_drop_counts_toward_rate_us = table[index] >> 7;
     }
     {
         s32 allowed = ((flags >> 5) ^ 1) & 1;
         enabled = 0;
-        if (D_L01_001D6714) enabled = allowed;
+        if (bolt_drop_counts_toward_rate_us) enabled = allowed;
     }
     if (!flags || (!low && !high)) return;
     if (low <= 0) low = 1;
     value = func_0037E1D8(high - low + 1) + low;
-    if (value < 500 && enabled && D_001A91E8[D_001D545C]) {
-        s32 rate = D_001A9280[D_001D545C] * 3600 / D_001A91E8[D_001D545C];
-        if (D_00142660.x32 || D_00142660.x33) rate /= 2;
+    if (value < 500 && enabled && bolt_rate_frames_us[level_current_us]) {
+        s32 rate = bolt_rate_bolts_us[level_current_us] * 3600 / bolt_rate_frames_us[level_current_us];
+        if (player_bolts_us.x32 || player_bolts_us.x33) rate /= 2;
 #define limit ((s32)D_L01_00000258)
         if (rate < limit / 2) {
             if (rate <= limit * 3 / 10) {
@@ -77,7 +79,7 @@ void func_L01_0044A0E8(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s3
             } else {
                 value = value * (limit * 19 / 30 - rate) / (limit / 15);
             }
-            if (D_00142660.x33) {
+            if (player_bolts_us.x33) {
                 if (value > limit * 10 / 3) value = limit * 10 / 3;
             } else if (value > limit * 5 / 3) value = limit * 5 / 3;
         } else if (limit < rate) {
@@ -107,8 +109,8 @@ void func_L01_0044A0E8(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s3
         if (count > 0) { ones = remaining; if (remaining > count) ones = count; }
         }}}}}}}}
 #undef TAKE
-        remaining /= D_00142660.x5A + 1;
-        D_00142660.x3C += remaining;
+        remaining /= player_bolts_us.x5A + 1;
+        player_bolts_us.x3C += remaining;
     } else {
 #define SPLIT(n, denom) if (remaining >= denom) { q = remaining / denom; n = q; remaining -= n * denom; }
         SPLIT(thirtythousands, 30000); SPLIT(tenthousands, 10000); SPLIT(threethousands, 3000);
@@ -140,10 +142,10 @@ void func_L01_0044A0E8(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s3
         position.z += height;
         if (surface >= 0) {
             duration = 120;
-            if ((f32)func_L01_00443080(&t0, &t1, -0.00150000001f, velocity.z - (-0.00150000001f), position.z - D_L01_0021F740[surface]->f18) >= 1 && t0 > 0 && t0 < duration) duration = t0;
+            if ((f32)quadratic_solve(&t0, &t1, -0.00150000001f, velocity.z - (-0.00150000001f), position.z - map_path_table_veldin_us[surface]->f18) >= 1 && t0 > 0 && t0 < duration) duration = t0;
             func_003886E8(&end, &velocity, duration);
             vec_add_ab(&end, &end, object + 16);
-            func_L01_00473E10(surface, object + 16, &end, &hit);
+            spline_line_first_hit_xy(surface, object + 16, &end, &hit);
             vec_sub_ab(&end, &hit, &position);
             end.z = 0;
             func_00388830(&correction, &end, 0.25f);
@@ -152,16 +154,16 @@ void func_L01_0044A0E8(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s3
             velocity.x = end.x; velocity.y = end.y;
         }
         vec_add_ab(&velocity, &velocity, &offset);
-        if (thirtythousands) { func_L01_002F8F60(object, &position, &velocity, flags, 30000, enabled); thirtythousands--; }
-        else if (tenthousands) { func_L01_002F8F60(object, &position, &velocity, flags, 10000, enabled); tenthousands--; }
-        else if (threethousands) { func_L01_002F8F60(object, &position, &velocity, flags, 3000, enabled); threethousands--; }
-        else if (thousands) { func_L01_002F8F60(object, &position, &velocity, flags, 1000, enabled); thousands--; }
-        else if (fivehundreds) { func_L01_002F8F60(object, &position, &velocity, flags, 500, enabled); fivehundreds--; }
-        else if (hundreds) { func_L01_002F8F60(object, &position, &velocity, flags, 100, enabled); hundreds--; }
-        else if (fifties) { func_L01_002F8F60(object, &position, &velocity, flags, 50, enabled); fifties--; }
-        else if (twenties) { func_L01_002F8F60(object, &position, &velocity, flags, 20, enabled); twenties--; }
-        else if (fives) { func_L01_002F8F60(object, &position, &velocity, flags, 5, enabled); fives--; }
-        else { func_L01_002F8F60(object, &position, &velocity, flags, 1, enabled); ones--; }
+        if (thirtythousands) { bolt_coin_spawn_us(object, &position, &velocity, flags, 30000, enabled); thirtythousands--; }
+        else if (tenthousands) { bolt_coin_spawn_us(object, &position, &velocity, flags, 10000, enabled); tenthousands--; }
+        else if (threethousands) { bolt_coin_spawn_us(object, &position, &velocity, flags, 3000, enabled); threethousands--; }
+        else if (thousands) { bolt_coin_spawn_us(object, &position, &velocity, flags, 1000, enabled); thousands--; }
+        else if (fivehundreds) { bolt_coin_spawn_us(object, &position, &velocity, flags, 500, enabled); fivehundreds--; }
+        else if (hundreds) { bolt_coin_spawn_us(object, &position, &velocity, flags, 100, enabled); hundreds--; }
+        else if (fifties) { bolt_coin_spawn_us(object, &position, &velocity, flags, 50, enabled); fifties--; }
+        else if (twenties) { bolt_coin_spawn_us(object, &position, &velocity, flags, 20, enabled); twenties--; }
+        else if (fives) { bolt_coin_spawn_us(object, &position, &velocity, flags, 5, enabled); fives--; }
+        else { bolt_coin_spawn_us(object, &position, &velocity, flags, 1, enabled); ones--; }
     }
 }
 /* localdecomp:end func_L01_0044A0E8 */

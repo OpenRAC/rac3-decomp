@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_game_info_input.h"
 
 /* localdecomp:start func_L39_006A3AB0 */
 typedef struct GameInfoWidget GameInfoWidget;
@@ -63,45 +68,45 @@ typedef struct GameInfoIdRef { s32 id; } GameInfoIdRef;
 typedef struct GameInfoSCtx { u8 data[0x1E0]; } GameInfoSCtx;
 typedef struct GameInfoClanData { u8 pad[0x38]; GameInfoIdRef *clan; void *games; u8 pad40[0xC]; GameInfoIdRef *channels; } GameInfoClanData;
 
-extern void *func_00381FF0(s32);
-extern void *func_L39_006CC120(void *);
-extern s32 func_L39_006CC350(GameInfoSCtx *, s32);
-extern void func_L39_006CC158(GameInfoSCtx *, s32);
+extern void *text_get(s32);
+extern void *mp_game_settings_create(void *);
+extern s32 mp_game_settings_get(GameInfoSCtx *, s32);
+extern void mp_game_settings_dispose(GameInfoSCtx *, s32);
 __asm__(".extern D_L39_0024D760, 16");
-extern GameInfoClanData *D_L39_0024D760;
-extern GameInfoMenuStack *D_001DC204_sda;
+extern GameInfoClanData *mp_lobby_context;
+extern GameInfoMenuStack *mp_menu_manager_sda;
 __asm__(".extern D_L39_00247914, 16");
-extern GameInfoMenuStack *D_L39_00247914;
-extern u8 D_001A5CD0[];
-extern u8 D_L39_00248698[];
-extern u8 D_L39_00248788[];
-extern void func_L39_006A4510(GameInfoScreen *, s32);
-extern s32 func_L39_0068AEF8(void *, s32);
-extern void func_L39_00688340(s32, s32, s32);
-extern void func_L39_0068B2F8(void *, s32, s32);
-extern void func_L39_005F1718(void);
-extern s32 func_L39_006DA680(GameInfoIdRef *, s32, s32);
-extern void func_L39_006CC4F8(void *, void *);
-extern s32 func_L39_00687450(void *, void *, u8 *, s32, s32, s32, s32);
-extern s32 func_L39_006D34D8(void *, s32, u8 *, s32, s32, s32);
-extern s32 func_L39_006872E8(void *, void *, void *, s32, s32, f32);
-extern void func_L39_006B5288(void *, s32, s32);
-extern void func_L39_00687640(void *, s32, s32, s32, u8, s32, s32, u8 *, u8, u8, u8, u8, s32);
-extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-extern void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
-extern s32 func_L39_005C4350(void);
-extern void func_L39_006A50F8(GameInfoScreen *);
+extern GameInfoMenuStack *mp_menu_manager;
+extern u8 mp_network_state[];
+extern u8 mp_game_info_empty_text[];
+extern u8 mp_game_info_message_empty_line[];
+extern void mp_game_info_refresh(GameInfoScreen *, s32);
+extern s32 mp_menu_input(void *, s32);
+extern void level_sound_play_now(s32, s32, s32);
+extern void mp_menu_select_item(void *, s32, s32);
+extern void sound_update_mp(void);
+extern s32 mp_channel_join(GameInfoIdRef *, s32, s32);
+extern void mp_game_settings_unpack(void *, void *);
+extern s32 mp_menu_text_input(void *, void *, u8 *, s32, s32, s32, s32);
+extern s32 mp_game_join(void *, s32, u8 *, s32, s32, s32);
+extern s32 mp_menu_message_box(void *, void *, void *, s32, s32, f32);
+extern void mp_player_details_select(void *, s32, s32);
+extern void mp_menu_run_ctf_options(void *, s32, s32, s32, u8, s32, s32, u8 *, u8, u8, u8, u8, s32);
+extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+extern void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
+extern s32 mp_active_player_count(void);
+extern void mp_game_info_update_focus(GameInfoScreen *);
 
 /* isPlayer_006A3AB0: (ply, id) Return success if already in the channel, otherwise return the
  * join result. */
 static __inline__ s32 isPlayer_006A3AB0(GameInfoIdRef *ply, s32 id) {
-    return ply->id == id ? 1 : func_L39_006DA680(ply, id, 0);
+    return ply->id == id ? 1 : mp_channel_join(ply, id, 0);
 }
 
 /* mp_game_info_input: (screen, event) Browse players and rules or join the selected world. Ask
  * for a password when required and enter staging on success. Return 1 for a handled event, 0
  * otherwise. */
-s32 func_L39_006A3AB0(GameInfoScreen *screen, s32 event) {
+s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
     u8 password[16];
     u8 prompt[16];
     GameInfoSCtx settings;
@@ -112,73 +117,73 @@ s32 func_L39_006A3AB0(GameInfoScreen *screen, s32 event) {
     if (event == 6 || (screen->focus == 0x17 && event == 7)) {
         forceRefresh = 1;
     }
-    func_L39_006A4510(screen, forceRefresh);
+    mp_game_info_refresh(screen, forceRefresh);
     if (screen->listing == 0 || screen->listing->valid == 0) {
-        if (*(s32 *)(D_001A5CD0 + 0x2E0) < 10) {
-            GameInfoMenuStack *menuStack = D_001DC204_sda;
-            func_L39_006872E8(menuStack, func_00381FF0(0x131F), D_L39_00248698, 4, 0, 0.6f);
+        if (*(s32 *)(mp_network_state + 0x2E0) < 10) {
+            GameInfoMenuStack *menuStack = mp_menu_manager_sda;
+            mp_menu_message_box(menuStack, text_get(0x131F), mp_game_info_empty_text, 4, 0, 0.6f);
         }
-        D_L39_00247914->nextScreen = 0x2C;
+        mp_menu_manager->nextScreen = 0x2C;
         return 1;
     }
-    if (func_L39_0068AEF8(screen, event) == 1) {
+    if (mp_menu_input(screen, event) == 1) {
         return 1;
     }
     if (event == 2) {
-        func_L39_00688340(3, 0, 0);
+        level_sound_play_now(3, 0, 0);
         focus = screen->focus;
         if (focus == 0x14) {
-            func_L39_0068B2F8(screen, 0x16, 0);
+            mp_menu_select_item(screen, 0x16, 0);
         } else if (focus == 0x16) {
-            func_L39_0068B2F8(screen, 0x17, 0);
+            mp_menu_select_item(screen, 0x17, 0);
         } else if (focus == 0x17) {
-            func_L39_0068B2F8(screen, 0x14, 0);
+            mp_menu_select_item(screen, 0x14, 0);
         }
         return 1;
     }
     if (event == 1) {
-        func_L39_00688340(3, 0, 0);
+        level_sound_play_now(3, 0, 0);
         focus = screen->focus;
         if (focus == 0x14) {
-            func_L39_0068B2F8(screen, 0x17, 0);
+            mp_menu_select_item(screen, 0x17, 0);
         } else if (focus == 0x16) {
-            func_L39_0068B2F8(screen, 0x14, 0);
+            mp_menu_select_item(screen, 0x14, 0);
         } else if (focus == 0x17) {
-            func_L39_0068B2F8(screen, 0x16, 0);
+            mp_menu_select_item(screen, 0x16, 0);
         }
         return 1;
     }
     if (event == 3 || event == 4) {
-        func_L39_00688340(3, 0, 0);
+        level_sound_play_now(3, 0, 0);
         if (screen->focus == 0x13) {
-            func_L39_0068B2F8(screen, screen->lastAction, 0);
+            mp_menu_select_item(screen, screen->lastAction, 0);
         } else {
             screen->lastAction = screen->focus;
-            func_L39_0068B2F8(screen, 0x13, 0);
+            mp_menu_select_item(screen, 0x13, 0);
         }
         return 1;
     }
     if (event == 7) {
-        func_L39_00688340(4, 0, 0);
-        func_L39_005F1718();
+        level_sound_play_now(4, 0, 0);
+        sound_update_mp();
         focus = screen->focus;
         if (focus == 0x14 && screen->playerCount != 0) {
             screen->roster->methods->listAction(screen->roster, 1);
             screen->roster->methods->changeState(screen->roster, 3, 0);
-            func_L39_0068B2F8(screen, 0x15, 0);
+            mp_menu_select_item(screen, 0x15, 0);
             screen->roster->methods->setListMode(screen->roster, 1);
             screen->roster->methods->setSelection(screen->roster, 0);
             return 1;
         }
         if (focus == 0x17) {
-            GameInfoClanData *lobby = D_L39_0024D760;
+            GameInfoClanData *lobby = mp_lobby_context;
             void *game = lobby->games;
             GameInfoIdRef *channels = lobby->channels;
             s32 localPlayers;
             s32 otherClan;
             GameInfoMenuStack *manager;
 
-            screen->item23->methods->setText(screen->item23, func_00381FF0(0x1184));
+            screen->item23->methods->setText(screen->item23, text_get(0x1184));
             screen->item23->methods->setFont(screen->item23, 1);
             if (~screen->channelId == 0 || isPlayer_006A3AB0(channels, screen->channelId)) {
             otherClan = 0;
@@ -186,53 +191,53 @@ s32 func_L39_006A3AB0(GameInfoScreen *screen, s32 event) {
             prompt[0] = 0;
             password[0] = 0;
             if (screen->listing != 0) {
-                func_L39_006CC120(&settings);
-                func_L39_006CC4F8(&settings, screen->listing);
-                if (func_L39_006CC350(&settings, 0xC) == 2) {
-                    otherClan = lobby->clan->id != func_L39_006CC350(&settings, 0xD);
+                mp_game_settings_create(&settings);
+                mp_game_settings_unpack(&settings, screen->listing);
+                if (mp_game_settings_get(&settings, 0xC) == 2) {
+                    otherClan = lobby->clan->id != mp_game_settings_get(&settings, 0xD);
                 }
-                func_L39_006CC158(&settings, 2);
+                mp_game_settings_dispose(&settings, 2);
             }
             if (screen->needsPassword == 1) {
-                manager = D_L39_00247914;
-                func_L39_00687450(manager, func_00381FF0(0x1183), password, 0, 0x11, 1, 0);
+                manager = mp_menu_manager;
+                mp_menu_text_input(manager, text_get(0x1183), password, 0, 0x11, 1, 0);
             }
-            D_001A5CD0[0xAA] = localPlayers >= 2;
-            if (func_L39_006D34D8(game, screen->worldId, password, localPlayers, otherClan, screen->joinOption)) {
-                D_001DC204_sda->nextScreen = 0x21;
+            mp_network_state[0xAA] = localPlayers >= 2;
+            if (mp_game_join(game, screen->worldId, password, localPlayers, otherClan, screen->joinOption)) {
+                mp_menu_manager_sda->nextScreen = 0x21;
             } else {
-            if (*(s32 *)(D_001A5CD0 + 0x634) == 1 || screen->playerCount == screen->capacity) {
-                manager = *(s32 *)(D_001A5CD0 + 0x634) == 1 ? D_001DC204_sda : D_L39_00247914;
-                func_L39_006872E8(manager, func_00381FF0(0x12F5), D_L39_00248698, 4, 0, 0.6f);
-            } else if (*(s32 *)(D_001A5CD0 + 0x634) == 3) {
-                manager = D_L39_00247914;
-                func_L39_006872E8(manager, func_00381FF0(0x12F6), D_L39_00248698, 4, 0, 0.6f);
+            if (*(s32 *)(mp_network_state + 0x634) == 1 || screen->playerCount == screen->capacity) {
+                manager = *(s32 *)(mp_network_state + 0x634) == 1 ? mp_menu_manager_sda : mp_menu_manager;
+                mp_menu_message_box(manager, text_get(0x12F5), mp_game_info_empty_text, 4, 0, 0.6f);
+            } else if (*(s32 *)(mp_network_state + 0x634) == 3) {
+                manager = mp_menu_manager;
+                mp_menu_message_box(manager, text_get(0x12F6), mp_game_info_empty_text, 4, 0, 0.6f);
             } else if (screen->needsPassword == 1) {
-                manager = D_001DC204_sda;
-                func_L39_006872E8(manager, func_00381FF0(0x18C3), D_L39_00248698, 4, 0, 0.6f);
+                manager = mp_menu_manager_sda;
+                mp_menu_message_box(manager, text_get(0x18C3), mp_game_info_empty_text, 4, 0, 0.6f);
             } else {
-                manager = D_001DC204_sda;
-                func_L39_006872E8(manager, func_00381FF0(0x1FCF), D_L39_00248788, 4, 0, 0.6f);
+                manager = mp_menu_manager_sda;
+                mp_menu_message_box(manager, text_get(0x1FCF), mp_game_info_message_empty_line, 4, 0, 0.6f);
             }
-            screen->item23->methods->setText(screen->item23, func_00381FF0(0xF8C));
+            screen->item23->methods->setText(screen->item23, text_get(0xF8C));
             screen->item23->methods->setFont(screen->item23, 0);
             }
             } else {
-                manager = D_001DC204_sda;
-                func_L39_006872E8(manager, func_00381FF0(0x1326), D_L39_00248788, 4, 0, 0.6f);
-                screen->item23->methods->setText(screen->item23, func_00381FF0(0xF8C));
+                manager = mp_menu_manager_sda;
+                mp_menu_message_box(manager, text_get(0x1326), mp_game_info_message_empty_line, 4, 0, 0.6f);
+                screen->item23->methods->setText(screen->item23, text_get(0xF8C));
                 screen->item23->methods->setFont(screen->item23, 0);
             }
             return 1;
         } else if (focus == 0x15) {
             u32 selection = screen->roster->methods->getSelection(screen->roster);
-            if (selection < 8 && D_001DC204_sda->playerDetails != 0) {
-                func_L39_006B5288(D_001DC204_sda->playerDetails, screen->accounts[selection], 0);
-                D_L39_00247914->nextScreen = 0x1B;
+            if (selection < 8 && mp_menu_manager_sda->playerDetails != 0) {
+                mp_player_details_select(mp_menu_manager_sda->playerDetails, screen->accounts[selection], 0);
+                mp_menu_manager->nextScreen = 0x1B;
             }
             return 1;
         } else if (focus == 0x13) {
-            func_L39_00687640(D_L39_00247914, screen->mode, screen->minutes, screen->killLimit, screen->vehicles,
+            mp_menu_run_ctf_options(mp_menu_manager, screen->mode, screen->minutes, screen->killLimit, screen->vehicles,
                               screen->captures, screen->style, screen->weapons, screen->option26, screen->option27,
                               screen->option25, screen->option28, screen->teams != 0);
             return 1;
@@ -241,7 +246,7 @@ s32 func_L39_006A3AB0(GameInfoScreen *screen, s32 event) {
     if (event == 5 && screen->focus == 0x15) {
         screen->roster->methods->listAction(screen->roster, 0);
         screen->roster->methods->changeState(screen->roster, 2, 0);
-        func_L39_0068B2F8(screen, 0x14, 0);
+        mp_menu_select_item(screen, 0x14, 0);
         return 1;
     }
     if (screen->focus == 0x15) {
@@ -251,7 +256,7 @@ s32 func_L39_006A3AB0(GameInfoScreen *screen, s32 event) {
 
         screen->roster->methods->getRowPosition(screen->roster, &value[0], &value[1]);
         screen->items[screen->focus]->methods->getRowSize(screen->items[screen->focus], &value[2], &value[3]);
-        func_L39_00689F00(screen, 0, 3, 3, value[0] + value[2] * 0.5f, value[1], value[2] * 1.228f, value[3], 0.004f, 1.225f);
+        mp_menu_highlight_set(screen, 0, 3, 3, value[0] + value[2] * 0.5f, value[1], value[2] * 1.228f, value[3], 0.004f, 1.225f);
         playerIndex = screen->items[screen->focus]->methods->getSelection(screen->items[screen->focus]);
         last = screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1;
         if (playerIndex == 0) {
@@ -259,7 +264,7 @@ s32 func_L39_006A3AB0(GameInfoScreen *screen, s32 event) {
         } else if (playerIndex == screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1) {
             arrows = 1;
         }
-        func_L39_0068A2D0(screen, arrows, 3, 3, value[0] + value[2] * 0.5f + 0.033f, value[1]);
+        mp_menu_highlight_move(screen, arrows, 3, 3, value[0] + value[2] * 0.5f + 0.033f, value[1]);
     } else {
         focus = screen->focus;
         if (focus == 0x14) {
@@ -271,13 +276,13 @@ s32 func_L39_006A3AB0(GameInfoScreen *screen, s32 event) {
         } else if (focus == 0x13) {
             value[2] = 0.37f; value[3] = 0.0425f; value[0] = 0.076f; value[1] = 0.831f;
         }
-        func_L39_00689F00(screen, 0, 3, 3, value[0], value[1], value[2], value[3], 0.1f, 0.1f);
-        func_L39_0068A2D0(screen, 0, 1, 3, value[0] + 0.033f, value[1]);
+        mp_menu_highlight_set(screen, 0, 3, 3, value[0], value[1], value[2], value[3], 0.1f, 0.1f);
+        mp_menu_highlight_move(screen, 0, 1, 3, value[0] + 0.033f, value[1]);
     }
-    if (screen->localPlayers->methods->getNumber(screen->localPlayers) == 2 && func_L39_005C4350() == 1) {
+    if (screen->localPlayers->methods->getNumber(screen->localPlayers) == 2 && mp_active_player_count() == 1) {
         screen->localPlayers->methods->setNumber(screen->localPlayers, 1);
     }
-    func_L39_006A50F8(screen);
+    mp_game_info_update_focus(screen);
     return 0;
 }
 /* localdecomp:end func_L39_006A3AB0 */

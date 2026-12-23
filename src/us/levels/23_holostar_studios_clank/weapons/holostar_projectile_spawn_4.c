@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_23.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L23_003B3998 (src/levels/23_holostar_studios_clank/L23_003AD800.c): 60 Hz timers (40, 80 frames) */
 /* localdecomp:start func_L23_003B2090 */
@@ -63,28 +65,28 @@ typedef struct {
     s32 x390;
     u8 pad394[4];
     s32 x398;
-} Vars_3B2090;
+} HolostarBossVars;
 
-extern Moby_3B2090 *D_L23_001DE310;
-extern void func_L01_00441FB8(void *, s32, s32);
-extern u16 D_L23_001DE370;
+extern Moby_3B2090 *holostar_boss_moby;
+extern void moby_set_state(void *, s32, s32);
+extern u16 holostar_boss_default_health;
 __asm__(".extern D_L23_001DE370, 4");
-extern f32 D_L23_001DE368;
+extern f32 holostar_boss_radius_us;
 __asm__(".extern D_L23_001DE368, 4");
 extern s32 D_L23_001DDFE0_003B2090;
 
 extern f32 func_003BE7F0(void *, s32, s32, f32);
 
-void func_L23_003B2090(u8 *self)
+void holostar_boss_init(u8 *self)
 {
-    Vars_3B2090 *v = *(Vars_3B2090 **)(self + 0x68);
+    HolostarBossVars *v = *(HolostarBossVars **)(self + 0x68);
     f32 f;
     f32 s;
 
     v->x58 = 0x14;
     v->x5A = 0xE;
     if (v->x34 == 0)
-        v->x34 = D_L23_001DE370;
+        v->x34 = holostar_boss_default_health;
     if (D_L23_001DDFE0_003B2090 > 0) {
         f = 1.0f - D_L23_001DDFE0_003B2090 * 0.1f;
         if (f > 0.25f)
@@ -96,14 +98,14 @@ void func_L23_003B2090(u8 *self)
     v->x30 = v->x34;
     v->x39 = 1;
     v->x2DC = 0;
-    v->x70 = D_L23_001DE368;
+    v->x70 = holostar_boss_radius_us;
     v->x40 = 3.5f;
     v->x2E0 = 0x28;
     v->x2E4 = 0x50;
     v->x2B8 = 1.0f;
     v->x300 = 0;
     v->x2A4 = 0.87266463f;
-    v->x74 = D_L23_001DE368;
+    v->x74 = holostar_boss_radius_us;
     v->x304 = 0;
     v->x80 = 1.3962634f;
     v->xA8 = 1;
@@ -138,7 +140,7 @@ void func_L23_003B2090(u8 *self)
     *(s16 *)(self + 0x32) = 0xF0;
     self[0x30] = 0xF0;
     *(s16 *)(self + 0x7C) = 0xFF;
-    D_L23_001DE310 = (Moby_3B2090 *)self;
-    func_L01_00441FB8(self, 1, 0);
+    holostar_boss_moby = (Moby_3B2090 *)self;
+    moby_set_state(self, 1, 0);
 }
 /* localdecomp:end func_L23_003B2090 */

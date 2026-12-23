@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/us/frontbin.h"
 
 /* NTSC-U counterpart of func_00393C40 (frontbin). */
-extern s32 D_U_001D5CAC;
-extern u8 D_001425C0[];
-extern void func_U_0038F310(s32);
+extern s32 quick_select_page_frontbin_us;
+extern u8 item_weapon_rows_us[];
+extern void quick_select_fill_slots(s32);
 
 /* localdecomp:start func_U_0038F3F8 */
 #include "vu0.h"
@@ -12,7 +13,7 @@ typedef struct {
     s32 f4;
     s32 nb[4];
     s32 id;
-} Row_00393C40;
+} QuickSelectSlot;
 typedef struct {
     u8 pad0[0x64];
     s32 f64;
@@ -22,7 +23,7 @@ typedef struct {
     s32 sel;
     s32 timer;
     s32 f7C;
-} O_00393C40;
+} QuickSelectRing;
 typedef struct {
     u8 pad0[0x148];
     f32 x;
@@ -34,7 +35,7 @@ typedef struct {
     s32 f1CC;
     u8 pad1D0[8];
     s32 f1D8;
-} Pad_00393C40;
+} QuickSelectPad;
 typedef struct {
     u8 pad0[0x10];
     s32 f10;
@@ -43,68 +44,68 @@ typedef struct {
     u8 pad86[4];
     u16 f8A;
     u8 pad8C[0xF0 - 0x8C];
-} T_00393C40;
-typedef struct { u8 pad0[0x1228]; s32 f1228; u8 pad122C[0x25F8 - 0x122C]; s32 f25F8; } W_00393C40;
-typedef struct { u8 pad0[0xF0]; u16 fF0; u8 padF2[2]; u32 fF4; u32 fF8; } X_00393C40;
+} WeaponTableRow;
+typedef struct { u8 pad0[0x1228]; s32 f1228; u8 pad122C[0x25F8 - 0x122C]; s32 f25F8; } QuickSelectHeroView;
+typedef struct { u8 pad0[0xF0]; u16 fF0; u8 padF2[2]; u32 fF4; u32 fF8; } QuickSelectUseStats;
 
 extern s32 D_U_00319090[];
-typedef struct { u8 pad0[0xA4]; u8 bA4; u8 padA5[0xB6 - 0xA5]; u8 bB6; } N_00393C40;
-extern N_00393C40 D_00143950_b_00393C40;
+typedef struct { u8 pad0[0xA4]; u8 bA4; u8 padA5[0xB6 - 0xA5]; u8 bB6; } QuickSelectHeroFlags;
+extern QuickSelectHeroFlags D_00143950_b_00393C40;
 extern s32 D_U_001D5C78_0038F3F8;
-extern s32 D_U_001D5C98;
-extern s32 D_U_001D5D5C;
-extern u8 D_U_001D5D58;
-extern f32 D_U_001D5D54;
-extern Pad_00393C40 *D_001D52FC_0038F3F8;
+extern s32 frame_counter_60hz_us;
+extern s32 quick_select_second_ring_timer_us;
+extern u8 quick_select_committed_us;
+extern f32 quick_select_stick_slot_offset_us;
+extern QuickSelectPad *D_001D52FC_0038F3F8;
 extern u8 D_001A745E_0038F3F8[];
 extern s32 D_U_001D9F68_0038F3F8;
-extern Row_00393C40 **D_U_001D9F70_0038F3F8;
-/* nav defaults {6, 2, 0, 4} at D_001D5D00..0C, read as [2]..[5] (from rac2-decomp's func_0028BE00, D_001A8D90[2..5]) */
+extern QuickSelectSlot **D_U_001D9F70_0038F3F8;
+/* nav defaults {6, 2, 0, 4} at `quick_select_start_slot_left_us`..0C, read as [2]..[5] (from rac2-decomp's func_0028BE00, D_001A8D90[2..5]) */
 extern s32 D_U_001D5CF8_0038F3F8[] __attribute__((section(".sdata")));
-extern T_00393C40 D_U_001DAAC0_0038F3F8[];
+extern WeaponTableRow D_U_001DAAC0_0038F3F8[];
 extern s16 D_001CCFD4[];
-extern W_00393C40 D_001A4BE0_0038F3F8;
-extern X_00393C40 D_001A7C10_0038F3F8;
-extern s32 D_001427F0[];
+extern QuickSelectHeroView D_001A4BE0_0038F3F8;
+extern QuickSelectUseStats D_001A7C10_0038F3F8;
+extern s32 item_ammo_us[];
 extern s32 D_001D4C38_0038F3F8;
-extern s32 D_001D545C;
-extern s32 D_U_001D9FAC;
-extern s32 D_U_001D9FB0;
-extern s32 D_U_001D9FA8;
+extern s32 level_current;
+extern s32 ring_closed_timer_us;
+extern s32 ring_closed_selection_us;
+extern s32 ring_closed_frame_us;
 extern s32 D_U_001D9C48_0038F3F8;
 __asm__(".extern D_U_001D5C98, 4");
 __asm__(".extern D_U_001D5D5C, 4");
 __asm__(".extern D_U_001D5D58, 1");
 __asm__(".extern D_U_001D5CAC, 4");
-extern s32 func_U_003DE8A0(void);
-extern void func_U_003DE8B8(void);
-extern void func_U_003DE870(void);
-extern void func_U_003A95A0(void *, s32);
-extern s32 func_U_0039E928(s32, s32);
-extern s32 func_U_0039FF28(s32, s32, s32);
-extern s32 func_U_003883C8(void *);
-extern f32 func_U_00388A28(f32, f32);
-extern f32 func_U_003893C8(f32, f32);
-extern f32 func_U_00389468(f32, f32);
-extern f32 func_U_00389410(f32);
-extern void func_U_0039D4D0(void);
-extern s32 func_U_00395E18(s32);
-extern void func_U_00395C48(s32);
+extern s32 quick_select_pause_active(void);
+extern void quick_select_pause_start_countdown_front(void);
+extern void quick_select_pause_close(void);
+extern void weapon_panel_reset_wheel_front(void *, s32);
+extern s32 pad_button_for(s32, s32);
+extern s32 level_sound_play(s32, s32, s32);
+extern s32 timer_tick_short(void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 angle_between(f32, f32);
+extern f32 angle_wrap_front(f32);
+extern void disc_read_cancel(void);
+extern s32 gadget_is_ready(s32);
+extern void gadget_prefetch(s32);
 extern void func_U_0037DC50(s32);
 extern void func_U_0037DD18(s32);
-extern s32 func_U_0038EC80(s32);
-extern void func_U_00393430(void);
-extern s32 func_U_00393448(void);
-extern void func_U_00393428(void);
+extern s32 remove_hud_item(s32);
+extern void quick_select_request_start_front(void);
+extern s32 quick_select_request_is_done_front(void);
+extern void quick_select_request_reset_front(void);
 extern void func_U_00393420(void);
-extern void func_U_0038F310(s32);
+extern void quick_select_fill_slots(s32);
 
 /* from rac2-decomp's InfoOf (func_0028BE00): an item's entry in the D_001DAA40 table */
-static __inline__ T_00393C40 *info_00393C40(s32 id) {
-    return &D_U_001DAAC0_0038F3F8[D_001425C0[id]];
+static __inline__ WeaponTableRow *info_00393C40(s32 id) {
+    return &D_U_001DAAC0_0038F3F8[item_weapon_rows_us[id]];
 }
 
-void func_U_0038F3F8(O_00393C40 *o) {
+void quick_select_ring_update(QuickSelectRing *o) {
     s32 active;
     u8 *st;
     u8 *st0;
@@ -123,38 +124,38 @@ void func_U_0038F3F8(O_00393C40 *o) {
     }
     {
         s32 ok = 0;
-        if (D_00143950_b_00393C40.bB6 == 0 || func_U_003DE8A0() != 0 || D_00143950_b_00393C40.bB6 == 0) {
+        if (D_00143950_b_00393C40.bB6 == 0 || quick_select_pause_active() != 0 || D_00143950_b_00393C40.bB6 == 0) {
             ok = 1;
         }
         active = ok;
     }
     if (D_00143950_b_00393C40.bB6 == 0) {
-        func_U_00393430();
-        if (func_U_00393448() == 0) {
+        quick_select_request_start_front();
+        if (quick_select_request_is_done_front() == 0) {
             active = 0;
         }
     }
     st0 = o->st;
     if (active && D_U_001D5C78_0038F3F8 != 0) {
         void *p = (u8 *)D_U_001D5C78_0038F3F8 + 0x21548;
-        func_U_003A95A0(p, func_U_003DE8A0() ? D_U_001D5C98 : 2);
-        func_U_003DE8B8();
+        weapon_panel_reset_wheel_front(p, quick_select_pause_active() ? frame_counter_60hz_us : 2);
+        quick_select_pause_start_countdown_front();
     }
     if (D_001D52FC_0038F3F8->pressed & 0x10) {
-        if (D_001D52FC_0038F3F8->pressed & func_U_0039E928(8, 0)) {
-            D_U_001D5D5C = 0xF;
+        if (D_001D52FC_0038F3F8->pressed & pad_button_for(8, 0)) {
+            quick_select_second_ring_timer_us = 0xF;
         }
-        func_U_0038F310(D_U_001D5D5C > 0);
-        if (D_U_001D5D58) {
-            D_U_001D5D58 = 0;
-            func_U_0039FF28(0x15, 0, 0);
+        quick_select_fill_slots(quick_select_second_ring_timer_us > 0);
+        if (quick_select_committed_us) {
+            quick_select_committed_us = 0;
+            level_sound_play(0x15, 0, 0);
         }
     }
-    t = D_U_001D5D5C;
-    D_U_001D5D5C = (--t < 0) ? 0 : t;
+    t = quick_select_second_ring_timer_us;
+    quick_select_second_ring_timer_us = (--t < 0) ? 0 : t;
     o->f7C = 0xB4;
     o->f6C = 0x18;
-    if (func_U_003883C8(D_001A745E_0038F3F8) && D_00143950_b_00393C40.bB6 == 0) {
+    if (timer_tick_short(D_001A745E_0038F3F8) && D_00143950_b_00393C40.bB6 == 0) {
         D_001D52FC_0038F3F8->f1CC = 2;
     }
     x = D_001D52FC_0038F3F8->x;
@@ -164,7 +165,7 @@ void func_U_0038F3F8(O_00393C40 *o) {
         x /= len;
         y /= len;
     }
-    a = func_U_00388A28(x, y);
+    a = fast_atan2(x, y);
     if ((o->timer >> 24) == 0) {
         if ((D_001D52FC_0038F3F8->held & 0xF000) || len < 0.5f || --o->timer == -1) {
             o->sel = -1;
@@ -174,14 +175,14 @@ void func_U_0038F3F8(O_00393C40 *o) {
     dir = 0;
     old = o->sel;
     if ((o->timer >> 24) == 1 && (D_001D52FC_0038F3F8->pressed & 0x10) && active) {
-        Pad_00393C40 *pad = D_001D52FC_0038F3F8;
-        Row_00393C40 *row;
+        QuickSelectPad *pad = D_001D52FC_0038F3F8;
+        QuickSelectSlot *row;
         if (0.9f < len) {
             f32 n = (f32)D_U_001D9F68_0038F3F8;
             f32 b = a + 3.1415927f + 3.1415927f + 1.5707964f + 3.1415927f / n;
             f32 pos = b * (n / 6.2831855f);
             f32 c = (f32)old * 6.2831855f / n - 3.1415927f;
-            if (old == -1 || 0.58904862f < func_U_00389468(c, func_U_003893C8(a, 1.5707964f))) {
+            if (old == -1 || 0.58904862f < angle_between(c, angle_sub(a, 1.5707964f))) {
                 s32 i = (s32)pos;
                 s32 m = i % D_U_001D9F68_0038F3F8;
                 if ((m ^ 1) & 1) {
@@ -195,8 +196,8 @@ void func_U_0038F3F8(O_00393C40 *o) {
                 }
                 dir = -1;
                 o->sel = m;
-                D_U_001D5D54 = func_U_00389410(b - ((f32)m * 0.7853982f + 0.3926991f));
-                if (0.0f < D_U_001D5D54) {
+                quick_select_stick_slot_offset_us = angle_wrap_front(b - ((f32)m * 0.7853982f + 0.3926991f));
+                if (0.0f < quick_select_stick_slot_offset_us) {
                     dir = 1;
                 }
             }
@@ -205,25 +206,25 @@ void func_U_0038F3F8(O_00393C40 *o) {
                 s32 s = old;
                 s32 t;
                 if (D_001D52FC_0038F3F8->held & 0x1000) {
-                    if (s == -1) t = D_U_001D5CF8_0038F3F8[4]; else t = D_U_001D9F70_0038F3F8[D_U_001D5CAC][s].nb[2];
+                    if (s == -1) t = D_U_001D5CF8_0038F3F8[4]; else t = D_U_001D9F70_0038F3F8[quick_select_page_frontbin_us][s].nb[2];
                     s = t;
                 }
                 if (D_001D52FC_0038F3F8->held & 0x4000) {
-                    if (s == -1) t = D_U_001D5CF8_0038F3F8[5]; else t = D_U_001D9F70_0038F3F8[D_U_001D5CAC][s].nb[3];
+                    if (s == -1) t = D_U_001D5CF8_0038F3F8[5]; else t = D_U_001D9F70_0038F3F8[quick_select_page_frontbin_us][s].nb[3];
                     s = t;
                 }
                 if (D_001D52FC_0038F3F8->held & 0x8000) {
-                    if (s == -1) t = D_U_001D5CF8_0038F3F8[2]; else t = D_U_001D9F70_0038F3F8[D_U_001D5CAC][s].nb[0];
+                    if (s == -1) t = D_U_001D5CF8_0038F3F8[2]; else t = D_U_001D9F70_0038F3F8[quick_select_page_frontbin_us][s].nb[0];
                     s = t;
                 }
                 if (D_001D52FC_0038F3F8->held & 0x2000) {
-                    if (s == -1) t = D_U_001D5CF8_0038F3F8[3]; else t = D_U_001D9F70_0038F3F8[D_U_001D5CAC][s].nb[1];
+                    if (s == -1) t = D_U_001D5CF8_0038F3F8[3]; else t = D_U_001D9F70_0038F3F8[quick_select_page_frontbin_us][s].nb[1];
                     s = t;
                 }
                 o->sel = s;
             }
         }
-        row = D_U_001D9F70_0038F3F8[D_U_001D5CAC];
+        row = D_U_001D9F70_0038F3F8[quick_select_page_frontbin_us];
         sel = o->sel;
         if (row[sel].f0 == 0 && dir != 0) {
             t = (sel + dir) % D_U_001D9F68_0038F3F8;
@@ -234,23 +235,23 @@ void func_U_0038F3F8(O_00393C40 *o) {
     }
     st = o->st;
     if (o->sel != old) {
-        func_U_0039D4D0();
+        disc_read_cancel();
         st[1] = 0;
-        func_U_0039FF28(3, 0, 0);
+        level_sound_play(3, 0, 0);
     } else if (st[1] < 8) {
         st[1]++;
     }
-    if (o->sel >= 0 && func_U_00395E18(info_00393C40(D_U_001D9F70_0038F3F8[D_U_001D5CAC][o->sel].id)->f10) == 0) {
-        func_U_00395C48(info_00393C40(D_U_001D9F70_0038F3F8[D_U_001D5CAC][o->sel].id)->f10);
+    if (o->sel >= 0 && gadget_is_ready(info_00393C40(D_U_001D9F70_0038F3F8[quick_select_page_frontbin_us][o->sel].id)->f10) == 0) {
+        gadget_prefetch(info_00393C40(D_U_001D9F70_0038F3F8[quick_select_page_frontbin_us][o->sel].id)->f10);
     } else {
         if (!(D_001D52FC_0038F3F8->pressed & 0x10) && D_001CCFD4[0] == 0) {
             if (st[0] == 0 || --st[0] == 0) {
-                if (o->sel >= 0 && D_U_001D9F70_0038F3F8[D_U_001D5CAC][o->sel].id != 0) {
-                    if (D_U_001D5D58 == 0) {
-                        func_U_0039FF28(4, 0, 0);
+                if (o->sel >= 0 && D_U_001D9F70_0038F3F8[quick_select_page_frontbin_us][o->sel].id != 0) {
+                    if (quick_select_committed_us == 0) {
+                        level_sound_play(4, 0, 0);
                     }
-                    id = D_U_001D9F70_0038F3F8[D_U_001D5CAC][o->sel].id;
-                    D_U_001D5D5C = 0;
+                    id = D_U_001D9F70_0038F3F8[quick_select_page_frontbin_us][o->sel].id;
+                    quick_select_second_ring_timer_us = 0;
                     switch (id) {
                     case 0x24:
                         D_00143950_b_00393C40.bA4 = 0;
@@ -265,7 +266,7 @@ void func_U_0038F3F8(O_00393C40 *o) {
                         func_U_0037DC50(1);
                         break;
                     default: {
-                        T_00393C40 *t;
+                        WeaponTableRow *t;
                         u32 v;
                         if (D_001A4BE0_0038F3F8.f1228 != id) {
                             if (D_001A7C10_0038F3F8.fF0 < 0xFFFF) {
@@ -276,13 +277,13 @@ void func_U_0038F3F8(O_00393C40 *o) {
                         if (D_001A7C10_0038F3F8.fF4 < v) {
                             D_001A7C10_0038F3F8.fF4 = v;
                         }
-                        D_001A7C10_0038F3F8.fF8 = D_001A7C10_0038F3F8.fF8 | (1 << D_001D545C) | 0x80000000;
+                        D_001A7C10_0038F3F8.fF8 = D_001A7C10_0038F3F8.fF8 | (1 << level_current) | 0x80000000;
                         D_001A4BE0_0038F3F8.f25F8 = id;
                         func_U_0037DD18(id);
                         t = info_00393C40(id);
                         if (t->f84 != 0) {
-                            if (t->f8A < D_001427F0[id]) {
-                                D_001427F0[id] = t->f8A;
+                            if (t->f8A < item_ammo_us[id]) {
+                                item_ammo_us[id] = t->f8A;
                             }
                         }
                         break;
@@ -291,22 +292,22 @@ void func_U_0038F3F8(O_00393C40 *o) {
                 }
             }
             if (D_00143950_b_00393C40.bB6 != 0) {
-                func_U_003DE870();
+                quick_select_pause_close();
             } else {
-                func_U_00393428();
+                quick_select_request_reset_front();
                 func_U_00393420();
             }
-            D_U_001D5D58 = 1;
+            quick_select_committed_us = 1;
         } else if (st[0] < 8) {
             st[0]++;
         }
     }
     if (st0[0] == 0) {
-        D_U_001D9FB0 = o->sel;
-        D_U_001D9FAC = o->timer;
-        func_U_0038EC80(o->f64);
+        ring_closed_selection_us = o->sel;
+        ring_closed_timer_us = o->timer;
+        remove_hud_item(o->f64);
         o->f6C = -6;
-        D_U_001D9FA8 = D_U_001D9C48_0038F3F8;
+        ring_closed_frame_us = D_U_001D9C48_0038F3F8;
     }
 }
 /* localdecomp:end func_U_0038F3F8 */

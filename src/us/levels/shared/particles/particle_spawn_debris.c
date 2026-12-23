@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00475770 (src/levels/shared/L01_00472C98.c). */
 #include "common.h"
 #include "vu0.h"
@@ -11,7 +13,7 @@ typedef struct {
     s32 f14;
     s16 f18;
     u8 f1A;
-} Sub_00470258;
+} LandingSparkData;
 typedef struct {
     u8 f0;
     u8 f1;
@@ -23,9 +25,9 @@ typedef struct {
     s16 fA;
     f32 fC;
     s128_00470258 f10;
-    Sub_00470258 sub;
-} Part_00470258;
-extern Part_00470258 *func_L01_0045E438(s32);
+    LandingSparkData sub;
+} LandingSparkParticle;
+extern LandingSparkParticle *particle_alloc(s32);
 extern u8 func_0037E208(s32, s32);
 #include "structs/hero.h"
 
@@ -33,13 +35,13 @@ extern u8 func_0037E208(s32, s32);
 typedef int Q_00475770 __attribute__((mode(TI)));
 extern u8 *D_L01_002212B0[];
 extern u8 *D_L01_00221174_00471F78[];
-extern u8 *D_L01_0022129C[];
+extern u8 *particle_sprite_textures_us[];
 u8 *func_U_L01_00471F78(Q_00475770 *pos, Q_00475770 *vel, s32 unused, u8 alpha, f32 size, f32 endsize) {
-    extern Part_00470258 *func_L01_0045E438(s32);
+    extern LandingSparkParticle *particle_alloc(s32);
     extern u8 func_0037E208(s32, s32);
     extern s32 func_0037E1D8(s32);
     extern f32 func_0037E250(f32, f32);
-    u8 *p = (u8 *)func_L01_0045E438(126);
+    u8 *p = (u8 *)particle_alloc(126);
     u8 *s;
     s32 n;
     if (p != 0) {
@@ -50,7 +52,7 @@ u8 *func_U_L01_00471F78(Q_00475770 *pos, Q_00475770 *vel, s32 unused, u8 alpha, 
         n = func_0037E208(0,2);
         if (n == 0) p[2] = *D_L01_002212B0[0];
         else if (n == 1) p[2] = *D_L01_00221174_00471F78[0];
-        else if (n == 2) p[2] = D_L01_0022129C[0][10];
+        else if (n == 2) p[2] = particle_sprite_textures_us[0][10];
         *(f32 *)(p + 0xC) = size * 210000.0f;
         p[8] = func_0037E1D8(255);
         *(s16 *)(p + 0xA) = (func_0037E208(100,120));

@@ -1,9 +1,12 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_32.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L32_003A16C8 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003A16C8;
-typedef struct { u8 pad[0x200]; u8 *orbiters[6]; } Own_003A16C8;
+typedef struct { u8 pad[0x200]; u8 *orbiters[6]; } RingArcOwnerPvars;
 typedef struct {
     u8 pad0[3];
     u8 alpha;
@@ -13,18 +16,18 @@ typedef struct {
     u32 col1;
     V4_003A16C8 p0;
     V4_003A16C8 p1;
-} O_003A16C8;
+} RingArcParticle;
 void *memcpy(void *, const void *, unsigned int);
-extern u8 D_L32_001E2280[] __attribute__((section(".sdata")));
-extern f32 D_L32_001DE790;
-extern f32 D_L32_001DE78C;
-extern s32 D_L32_001DE798;
-extern s32 D_L32_001DE794;
-extern s32 D_L32_001DE7A8;
-extern f32 D_L32_001DE77C;
-extern f32 D_L32_001DE7A4;
-extern s32 D_L32_001DE7A0;
-extern s32 D_L32_001DE79C;
+extern u8 ring_arc_emitter[] __attribute__((section(".sdata")));
+extern f32 ring_arc_width_from;
+extern f32 ring_arc_width_to;
+extern s32 ring_arc_life_from;
+extern s32 ring_arc_life_to;
+extern s32 ring_arc_tail_lag_power;
+extern f32 ring_arc_bow_height;
+extern f32 ring_arc_outward_offset_max;
+extern s32 ring_arc_start_color;
+extern s32 ring_arc_end_color;
 __asm__(".extern D_L32_001DE790, 4");
 __asm__(".extern D_L32_001DE78C, 4");
 __asm__(".extern D_L32_001DE798, 4");
@@ -34,21 +37,21 @@ __asm__(".extern D_L32_001DE77C, 4");
 __asm__(".extern D_L32_001DE7A4, 4");
 __asm__(".extern D_L32_001DE7A0, 4");
 __asm__(".extern D_L32_001DE79C, 4");
-extern s32 func_00382498(s32, s32);
-extern f32 func_003824E0(f32, f32);
-extern f32 func_003C4088(f32, f32, f32);
-extern s32 func_L01_00448070(f32, s32, s32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038CF68(void *, void *, f32);
-extern s32 func_0038DBD8(f32, s32, s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern f32 lerp(f32, f32, f32);
+extern s32 lerp_int(f32, s32, s32);
+extern void vec_scale(void *, void *, f32);
+extern void vec_set_length(void *, void *, f32);
+extern s32 colour_lerp(f32, s32, s32);
 
 /* Particle update for an arc between two of the ring boss's orbiters. On its first frame it
    chooses the pair; every frame it places the segment's two ends along the line between them,
    bowed away from the boss, and fades its colors. */
-void func_L32_003A16C8(O_003A16C8 *particle, u8 *params) {
+void vidcomic4_ring_boss_arc_particle_update(RingArcParticle *particle, u8 *params) {
     V4_003A16C8 along, outward, point;
     u8 *owner;
-    Own_003A16C8 *owner_pvars;
+    RingArcOwnerPvars *owner_pvars;
     u8 *settings;
     u8 *first_pvars;
     u8 *second_pvars;
@@ -58,15 +61,15 @@ void func_L32_003A16C8(O_003A16C8 *particle, u8 *params) {
 
     if (params == 0) return;
     owner = *(u8 **)params;
-    settings = D_L32_001E2280;
-    owner_pvars = *(Own_003A16C8 **)(owner + 0x68);
+    settings = ring_arc_emitter;
+    owner_pvars = *(RingArcOwnerPvars **)(owner + 0x68);
     if (owner == 0) return;
     if (owner_pvars == 0) return;
     if (settings == 0) return;
-    first = func_00382498(0, 5);
-    if (func_003824E0(0.0f, 1.0f) < 0.33f) {
+    first = rand_int(0, 5);
+    if (rand_range(0.0f, 1.0f) < 0.33f) {
         second = first + 3;
-    } else if (func_003824E0(0.0f, 1.0f) < 0.5f) {
+    } else if (rand_range(0.0f, 1.0f) < 0.5f) {
         second = first + 1;
     } else {
         second = first + 5;
@@ -74,8 +77,8 @@ void func_L32_003A16C8(O_003A16C8 *particle, u8 *params) {
     wrapped = second % 6;
     second = (s16)wrapped;
     if (params[9] & 1) {
-        random_bow = func_003824E0(0.0f, 1.0f);
-        random_scale = func_003824E0(0.0f, 1.0f);
+        random_bow = rand_range(0.0f, 1.0f);
+        random_scale = rand_range(0.0f, 1.0f);
         *(u16 *)(params + 0xA) = first + (second << 3) + ((s32)(random_scale * 31.0f) << 6) + ((s32)(random_bow * 31.0f) << 11);
         if (owner_pvars->orbiters[first] == 0) goto fail;
         if (owner_pvars->orbiters[second] == 0) {
@@ -85,9 +88,9 @@ void func_L32_003A16C8(O_003A16C8 *particle, u8 *params) {
         *(vu0_q *)&particle->p0 = *(vu0_q *)(owner_pvars->orbiters[first] + 0x10);
         half = (random_bow + 1.0f) * 0.5f;
         *(vu0_q *)&particle->p1 = *(vu0_q *)(owner_pvars->orbiters[first] + 0x10);
-        particle->p0.w = func_003C4088(D_L32_001DE790, D_L32_001DE78C, half);
+        particle->p0.w = lerp(ring_arc_width_from, ring_arc_width_to, half);
         particle->p1.w = 1.0f;
-        params[8] = func_L01_00448070(half, D_L32_001DE798, D_L32_001DE794) / 4;
+        params[8] = lerp_int(half, ring_arc_life_from, ring_arc_life_to) / 4;
         particle->len = params[8] << 2;
         particle->alpha = settings[0x10];
     }
@@ -99,7 +102,7 @@ fail:
     fraction = 1.0f - (f32)particle->len * 0.25f / (f32)params[8];
     tail_fraction = 1.0f;
     bits = *(u16 *)(params + 0xA);
-    for (i = 0; i < D_L32_001DE7A8; i++) {
+    for (i = 0; i < ring_arc_tail_lag_power; i++) {
         tail_fraction *= fraction;
     }
     first = bits & 7;
@@ -113,23 +116,23 @@ fail:
     random_scale = (f32)((bits & 0x7C0) >> 6) / 31.0f;
 
     vec_sub_ba(&along, second_pvars + 0x30, first_pvars + 0x30);
-    func_0038CE20(&along, &along, fraction);
+    vec_scale(&along, &along, fraction);
     vec_add_ab(&point, &along, first_pvars + 0x30);
     vec_sub_ab(&outward, &point, owner + 0x10);
-    func_0038CF68(&outward, &outward, D_L32_001DE77C * random_scale * ((0.5f - fabs_asm(fraction - 0.5f)) + (0.5f - fabs_asm(fraction - 0.5f))) + random_bow * D_L32_001DE7A4);
+    vec_set_length(&outward, &outward, ring_arc_bow_height * random_scale * ((0.5f - fabs_asm(fraction - 0.5f)) + (0.5f - fabs_asm(fraction - 0.5f))) + random_bow * ring_arc_outward_offset_max);
     vec_add_ba(&point, &point, &outward);
     memcpy(&particle->p0, &point, 12);
 
     vec_sub_ba(&along, second_pvars + 0x30, first_pvars + 0x30);
-    func_0038CE20(&along, &along, tail_fraction);
+    vec_scale(&along, &along, tail_fraction);
     vec_add_ab(&point, &along, first_pvars + 0x30);
     vec_sub_ab(&outward, &point, owner + 0x10);
-    func_0038CF68(&outward, &outward, D_L32_001DE77C * random_scale * ((0.5f - fabs_asm(tail_fraction - 0.5f)) + (0.5f - fabs_asm(tail_fraction - 0.5f))) + random_bow * D_L32_001DE7A4);
+    vec_set_length(&outward, &outward, ring_arc_bow_height * random_scale * ((0.5f - fabs_asm(tail_fraction - 0.5f)) + (0.5f - fabs_asm(tail_fraction - 0.5f))) + random_bow * ring_arc_outward_offset_max);
     vec_add_ab(&point, &point, &outward);
     memcpy(&particle->p1, &point, 12);
 
-    particle->col0 = (func_0038DBD8(fraction, D_L32_001DE7A0, D_L32_001DE79C) & 0xFFFFFF) + ((s32)(fraction * 64.0f + 63.0f) << 24);
-    func_0038DBD8(tail_fraction, D_L32_001DE7A0, D_L32_001DE79C);
+    particle->col0 = (colour_lerp(fraction, ring_arc_start_color, ring_arc_end_color) & 0xFFFFFF) + ((s32)(fraction * 64.0f + 63.0f) << 24);
+    colour_lerp(tail_fraction, ring_arc_start_color, ring_arc_end_color);
     particle->col1 = (particle->col0 & 0xFFFFFF) + ((s32)(tail_fraction * 64.0f + 63.0f) << 24);
 }
 /* localdecomp:end func_L32_003A16C8 */

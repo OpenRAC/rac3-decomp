@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/levels/level_33.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L33_0034ADF0 */
 typedef struct {
     u8 pad0[2];
     u8 b2;
     u8 pad3[0x2D];
-} E_0034ADF0;
+} VidcomicSpawnerWeightEntry;
 
 typedef struct {
-    E_0034ADF0 e[8];
+    VidcomicSpawnerWeightEntry e[8];
     s16 s180[8];
     s32 f190;
     s32 f194;
@@ -17,17 +19,17 @@ typedef struct {
     s32 f1A0;
     u8 f1A4;
     u8 f1A5;
-} P_0034ADF0;
+} VidcomicSpawnerVars;
 
-extern void func_L01_004AA7E8(void *, s32);
+extern void moby_sounds_stop(void *, s32);
 
 /* Initializes a moby with two weighted lists of up to eight entries: finds each list's length
    (ended by weight 0xFF and by a weight of 0 or less) and total weight, then hides and silences
    the moby. */
-void func_L33_0034ADF0(u8 *moby) {
-    P_0034ADF0 *pvars = *(P_0034ADF0 **)(moby + 0x68);
+void vidcomic2_spawner_init_l33(u8 *moby) {
+    VidcomicSpawnerVars *pvars = *(VidcomicSpawnerVars **)(moby + 0x68);
     s32 i;
-    E_0034ADF0 *entry;
+    VidcomicSpawnerWeightEntry *entry;
 
     pvars->f1A4 = 8;
     pvars->f194 = 0;
@@ -52,6 +54,6 @@ void func_L33_0034ADF0(u8 *moby) {
     }
     *(s32 *)(moby + 0x98) = 0;
     *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & ~0x1000;
-    func_L01_004AA7E8(moby, 1);
+    moby_sounds_stop(moby, 1);
 }
 /* localdecomp:end func_L33_0034ADF0 */

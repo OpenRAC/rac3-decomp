@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0052A2B8 (src/levels/shared/L39_0052A2B8.c) */
 /* localdecomp:start func_L39_00529D78 */
@@ -10,7 +12,7 @@ typedef struct {
     u32 col[4];
     f32 uv[4][2];
     unsigned long tag[4];
-} Q_0052A2B8;
+} SwingshotCableQuad;
 typedef struct {
     u8 pad0[0x14];
     u8 *f14;
@@ -21,29 +23,29 @@ typedef struct {
     f32 f28;
     s32 f2C;
     u32 f30;
-} P_0052A2B8;
-extern u8 *D_L39_002969EC __attribute__((section(".data")));
-extern unsigned long func_L39_00588720(int);
+} SwingshotCableVars;
+extern u8 *sparkle_textures_mp_us __attribute__((section(".data")));
+extern unsigned long texture_tex0_get_us(int);
 extern void func_003BDA38(struct Self_0052AA00 *, s32, void *);
 extern f32 func_00388770(void *);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388A28(f32, f32);
-extern f32 func_L39_005B2568(f32, f32);
-extern f32 func_L39_005B2510(f32, f32);
+extern f32 rand_range_signed_mp_us(f32, f32);
+extern f32 rand_range_mp_us(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
-extern s32 func_L39_005B24C8(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern s32 rand_int_mp_us(s32, s32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_003D3FA0(void *, s32, u32, s32, f32, f32, f32);
 extern void func_00388758(void *, void *, void *);
 extern f32 func_00389410(f32);
 extern void func_003CD830(void *, s32, s32);
 
 /* from rac2-decomp's func_L01_0038EF40 (the wavy link strip), here drawn twice with sparks */
-void func_L39_00529D78(struct Self_0052AA00 *self) {
+void swingshot_cable_draw(struct Self_0052AA00 *self) {
     u8 *a0 = (u8 *)self;
-    Q_0052A2B8 q;
+    SwingshotCableQuad q;
     V4_0052A2B8 start;
     V4_0052A2B8 cur;
     V4_0052A2B8 end;
@@ -55,7 +57,7 @@ void func_L39_00529D78(struct Self_0052AA00 *self) {
     V4_0052A2B8 off;
     V4_0052A2B8 pos;
     V4_0052A2B8 vel;
-    P_0052A2B8 *pv;
+    SwingshotCableVars *pv;
     u8 *tgt;
     s32 i;
     s32 n;
@@ -80,7 +82,7 @@ void func_L39_00529D78(struct Self_0052AA00 *self) {
     if (a0 == 0) {
         return;
     }
-    pv = *(P_0052A2B8 **)(a0 + 0x68);
+    pv = *(SwingshotCableVars **)(a0 + 0x68);
     if (pv == 0) {
         return;
     }
@@ -99,7 +101,7 @@ void func_L39_00529D78(struct Self_0052AA00 *self) {
             pv->f30 = 0x80208040;
             width = 0.05f;
         }
-        tex = func_L39_00588720(pv->f2C);
+        tex = texture_tex0_get_us(pv->f2C);
         q.col[3] = pv->f30;
         q.col[2] = pv->f30;
         q.col[1] = pv->f30;
@@ -121,30 +123,30 @@ void func_L39_00529D78(struct Self_0052AA00 *self) {
         cur = start;
         dang = func_00388A28(*(f32 *)(tgt + 0x23A0) - *(f32 *)(a0 + 0x10),
                             *(f32 *)(tgt + 0x23A4) - *(f32 *)(a0 + 0x14));
-        n = func_L39_005B2568(2.0f, 5.0f);
-        pos.x = *(f32 *)(a0 + 0x10) + func_L39_005B2510(-0.01f, 0.01f);
-        pos.y = *(f32 *)(a0 + 0x14) + func_L39_005B2510(-0.01f, 0.01f);
-        pos.z = *(f32 *)(a0 + 0x18) + func_L39_005B2510(-0.01f, 0.01f);
-        s = func_L39_005B2510(0.4f, 0.6f);
-        sc = func_L39_005B2510(4.5f, 6.0f);
-        ang = func_00389380(dang, func_L39_005B2568(0.0f, 1.3962634f));
+        n = rand_range_signed_mp_us(2.0f, 5.0f);
+        pos.x = *(f32 *)(a0 + 0x10) + rand_range_mp_us(-0.01f, 0.01f);
+        pos.y = *(f32 *)(a0 + 0x14) + rand_range_mp_us(-0.01f, 0.01f);
+        pos.z = *(f32 *)(a0 + 0x18) + rand_range_mp_us(-0.01f, 0.01f);
+        s = rand_range_mp_us(0.4f, 0.6f);
+        sc = rand_range_mp_us(4.5f, 6.0f);
+        ang = func_00389380(dang, rand_range_signed_mp_us(0.0f, 1.3962634f));
         sc *= 0.016666668f;
         vel.x = func_00388960(ang);
         vel.x *= sc;
         vel.y = func_00388978(ang);
         vel.y *= sc;
         vel.z = 0.0f;
-        vel.z = func_L39_005B2510(0.0f, 0.5f);
+        vel.z = rand_range_mp_us(0.0f, 0.5f);
         vel.z *= 0.016666668f;
-        func_L01_0046DCB8(&start, &vel, func_L39_005B24C8(15, 25), 0x40FF7F, n, 0x7F, 0x7F,
+        particle_spawn_sprite(&start, &vel, rand_int_mp_us(15, 25), 0x40FF7F, n, 0x7F, 0x7F,
                           s * 210000.0f, 2100.0f, 0.0044444446f, 6);
         n = -(n * 2);
-        k = func_L39_005B24C8(15, 25);
+        k = rand_int_mp_us(15, 25);
         s *= 3.0f;
-        r = func_L01_0046DCB8(&start, &vel, k, 0xFF20, n, 0x30, 0x30,
+        r = particle_spawn_sprite(&start, &vel, k, 0xFF20, n, 0x30, 0x30,
                               s * 210000.0f, 4200.0f, 0.0044444446f, 0);
         if (r != 0) {
-            r[2] = *D_L39_002969EC;
+            r[2] = *sparkle_textures_mp_us;
         }
         func_003D3FA0(&start, 0x31, 0x2F208040, 1, 0.25f, 0.125f, 0.0f);
         func_003D3FA0(&start, 0x31, 0x2F208040, 1, 0.4f, 0.124f, 0.0f);

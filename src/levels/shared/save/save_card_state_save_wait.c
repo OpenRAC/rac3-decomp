@@ -1,7 +1,11 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/save/save_card_state_save_wait.h"
 
 /* localdecomp:start func_L39_005A5B98 */
-typedef struct G_005A5B98 {
+typedef struct MpCardSaveWaitView {
     u8 pad0[0x24];
     s32 load_errors;
     u8 pad28[0x15C - 0x28];
@@ -10,31 +14,31 @@ typedef struct G_005A5B98 {
     s32 queued_state;
     u8 pad168[4];
     s32 error_code;
-} G_005A5B98;
+} MpCardSaveWaitView;
 
-extern G_005A5B98 D_001A43E0;
-extern s32 D_L39_002403FC;
-extern s32 D_L39_002403F8;
+extern MpCardSaveWaitView mp_memcard_block;
+extern s32 card_dialog_flags_mp;
+extern s32 card_dialog_state_mp;
 __asm__(".extern D_001D7998_sda, 4");
-extern void (*D_001D7998_sda)(void);
+extern void (*save_card_save_done_callback_mp)(void);
 
 /* Waits for the save to finish (probably save screen state 25): goes to the save failed message
    (24) on an error, otherwise to state 1, and runs the after-save callback once. */
-void func_L39_005A5B98(void) {
-    s32 flags = D_L39_002403FC & ~2;
+void save_card_state_save_wait(void) {
+    s32 flags = card_dialog_flags_mp & ~2;
 
-    D_L39_002403FC = flags;
-    if (D_001A43E0.state == 2) {
-        if (D_001A43E0.queued_state < 0) {
-            if (D_001A43E0.error_code != 0 || D_001A43E0.load_errors != 0) {
-                D_L39_002403FC = flags | 0x40;
-                D_L39_002403F8 = 0x18;
+    card_dialog_flags_mp = flags;
+    if (mp_memcard_block.state == 2) {
+        if (mp_memcard_block.queued_state < 0) {
+            if (mp_memcard_block.error_code != 0 || mp_memcard_block.load_errors != 0) {
+                card_dialog_flags_mp = flags | 0x40;
+                card_dialog_state_mp = 0x18;
             } else {
-                D_L39_002403F8 = 1;
+                card_dialog_state_mp = 1;
             }
-            if (D_001D7998_sda != 0) {
-                D_001D7998_sda();
-                D_001D7998_sda = 0;
+            if (save_card_save_done_callback_mp != 0) {
+                save_card_save_done_callback_mp();
+                save_card_save_done_callback_mp = 0;
             }
         }
     }

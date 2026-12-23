@@ -1,33 +1,35 @@
 #include "common.h"
+#include "names/us/levels/level_12.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L12_003D5570 (src/levels/shared/L12_003D5210.c): the retarget timer threshold and its random range (0x29, 0x14..0x28 against 0x22, 0x11..0x21) */
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L12_003D38C0 */
 #include "vu0.h"
-extern u8 D_001A4BE0[];
-extern vu0_v4 D_001A4CB0;
-extern vu0_v4 D_001A4D00;
+extern u8 hero_us[];
+extern vu0_v4 hero_beam_target_block_us;
+extern vu0_v4 hero_lead_velocity_us;
 __asm__(".extern D_L12_001DEFB4, 4");
-extern f32 D_L12_001DEFB4;
+extern f32 homing_rocket_cruise_turn_rate_us;
 __asm__(".extern D_L12_001DEFB8, 4");
-extern f32 D_L12_001DEFB8;
+extern f32 homing_rocket_cruise_step_us;
 __asm__(".extern D_L12_001DEFBC, 4");
-extern f32 D_L12_001DEFBC;
+extern f32 homing_rocket_approach_distance_us;
 __asm__(".extern D_L12_001DEFC0, 4");
-extern f32 D_L12_001DEFC0;
+extern f32 homing_rocket_approach_height_us;
 __asm__(".extern D_L12_001DEFC8, 4");
-extern f32 D_L12_001DEFC8;
+extern f32 homing_rocket_approach_turn_rate_us;
 __asm__(".extern D_L12_001DEFCC, 4");
-extern f32 D_L12_001DEFCC;
+extern f32 homing_rocket_final_distance_us;
 __asm__(".extern D_L12_001DEFD4, 4");
-extern f32 D_L12_001DEFD4;
+extern f32 homing_rocket_vehicle_turn_rate_us;
 __asm__(".extern D_L12_001DEFD8, 4");
-extern f32 D_L12_001DEFD8;
+extern f32 homing_rocket_hover_turn_rate_us;
 __asm__(".extern D_L12_001DEFDC, 4");
-extern f32 D_L12_001DEFDC;
+extern f32 homing_rocket_hover_direct_distance_us;
 __asm__(".extern D_L12_001DEFE0, 4");
-extern f32 D_L12_001DEFE0;
+extern f32 homing_rocket_hover_step_us;
 extern void func_003886E8(void *, void *, f32);
 extern f32 func_003887C8(void *, void *);
 extern f32 func_00388730(void *, void *);
@@ -35,10 +37,10 @@ extern u8 *func_0037E0B8(void *);
 extern s32 func_0037E208(s32, s32);
 extern f32 func_003887A0(void *);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L12_003D3768(void *, void *, void *, f32);
+extern void moby_set_state(void *, s32, s32);
+extern void homing_rocket_turn(void *, void *, void *, f32);
 
-void func_L12_003D38C0(u8 *o, u8 *p) {
+void homing_rocket_home(u8 *o, u8 *p) {
     vu0_v4 dir;
     vu0_v4 delta;
     vu0_v4 goal;
@@ -62,7 +64,7 @@ void func_L12_003D38C0(u8 *o, u8 *p) {
         }
         *(u128_t *)&goal = *(u128_t *)(p + 0x10);
     } else {
-        u8 *h = D_001A4BE0;
+        u8 *h = hero_us;
 
         if (e == *(u8 **)(h + 0x25C0)) {
             if (*(s32 *)(h + 0x2850) <= 0) {
@@ -79,23 +81,23 @@ void func_L12_003D38C0(u8 *o, u8 *p) {
                 }
             }
             if (riding1A17 == 0 && (riding != 0 || o[0x20] == 3 || o[0x20] == 2)) {
-                *(u128_t *)&goal = *(u128_t *)&D_001A4CB0;
+                *(u128_t *)&goal = *(u128_t *)&hero_beam_target_block_us;
             } else {
                 if (riding1A17 != 0) {
-                    u8 *hero = D_001A4BE0;
+                    u8 *hero = hero_us;
 
                     func_003886E8(&dir, *(u8 **)(*(u8 **)(*(u8 **)(hero + 0x19E0) + 0x68) + 0x6D0) + 0xC0, 0.5f);
                 } else {
-                    *(u128_t *)&dir = *(u128_t *)&D_001A4D00;
+                    *(u128_t *)&dir = *(u128_t *)&hero_lead_velocity_us;
                 }
-                d = func_003887C8(&D_001A4CB0, o + 0x10);
+                d = func_003887C8(&hero_beam_target_block_us, o + 0x10);
                 func_003886E8(&delta, &dir, d / *(f32 *)(p + 0x38));
                 delta.z = 0.0f;
-                vec_add_ab(&goal, &D_001A4CB0, &delta);
+                vec_add_ab(&goal, &hero_beam_target_block_us, &delta);
                 vec_sub_ab(&delta, &goal, o + 0x10);
-                vec_sub_ab(&dir, &D_001A4CB0, o + 0x10);
+                vec_sub_ab(&dir, &hero_beam_target_block_us, o + 0x10);
                 if (func_00388730(&delta, &dir) < 0.3f) {
-                    *(u128_t *)&goal = *(u128_t *)&D_001A4CB0;
+                    *(u128_t *)&goal = *(u128_t *)&hero_beam_target_block_us;
                 }
             }
         } else {
@@ -127,46 +129,46 @@ void func_L12_003D38C0(u8 *o, u8 *p) {
         }
     }
     if (riding1A17 != 0) {
-        if (func_003887A0(&delta) < D_L12_001DEFDC) {
+        if (func_003887A0(&delta) < homing_rocket_hover_direct_distance_us) {
             *(u128_t *)&point = *(u128_t *)&goal;
         } else {
-            func_00388830(&point, &delta, D_L12_001DEFE0);
+            func_00388830(&point, &delta, homing_rocket_hover_step_us);
             vec_add_ab(&point, &point, o + 0x10);
-            point.z = goal.z + D_L12_001DEFE0;
+            point.z = goal.z + homing_rocket_hover_step_us;
         }
-        k = D_L12_001DEFD8;
+        k = homing_rocket_hover_turn_rate_us;
     } else if (riding != 0) {
         *(u128_t *)&point = *(u128_t *)&goal;
-        k = D_L12_001DEFD4;
+        k = homing_rocket_vehicle_turn_rate_us;
     } else {
         len = func_003887A0(&delta);
-        if (len < D_L12_001DEFCC) {
+        if (len < homing_rocket_final_distance_us) {
             if (o[0x20] != 3) {
-                func_L01_00441FB8(o, 3, -1);
+                moby_set_state(o, 3, -1);
             }
             *(u128_t *)&point = *(u128_t *)&goal;
-            k = D_L12_001DEFC8;
-        } else if (len < D_L12_001DEFBC) {
+            k = homing_rocket_approach_turn_rate_us;
+        } else if (len < homing_rocket_approach_distance_us) {
             if (o[0x20] == 1) {
                 *(s32 *)(o + 0x98) = 0;
-                func_L01_00441FB8(o, 2, -1);
+                moby_set_state(o, 2, -1);
             }
-            func_00388830(&point, &delta, D_L12_001DEFB8);
+            func_00388830(&point, &delta, homing_rocket_cruise_step_us);
             vec_add_ab(&point, &point, o + 0x10);
-            point.z = goal.z + D_L12_001DEFC0;
-            k = D_L12_001DEFC8;
+            point.z = goal.z + homing_rocket_approach_height_us;
+            k = homing_rocket_approach_turn_rate_us;
         } else {
-            if (D_L12_001DEFBC + 0.25f < len) {
+            if (homing_rocket_approach_distance_us + 0.25f < len) {
                 if (o[0x20] == 2) {
-                    func_L01_00441FB8(o, 1, -1);
+                    moby_set_state(o, 1, -1);
                 }
             }
-            func_00388830(&point, &delta, D_L12_001DEFB8);
+            func_00388830(&point, &delta, homing_rocket_cruise_step_us);
             vec_add_ab(&point, &point, o + 0x10);
-            point.z = goal.z + D_L12_001DEFB8;
-            k = D_L12_001DEFB4;
+            point.z = goal.z + homing_rocket_cruise_step_us;
+            k = homing_rocket_cruise_turn_rate_us;
         }
     }
-    func_L12_003D3768(o, p, &point, k);
+    homing_rocket_turn(o, p, &point, k);
 }
 /* localdecomp:end func_L12_003D38C0 */

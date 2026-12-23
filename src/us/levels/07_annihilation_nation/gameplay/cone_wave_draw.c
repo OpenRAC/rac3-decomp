@@ -1,3 +1,5 @@
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L07_00310558 (src/levels/07_annihilation_nation/L07_0030FF28.c). */
 #include "common.h"
 #include "vu0.h"
@@ -26,8 +28,8 @@ typedef struct {
     long x70, x78, x80, x88;
 } __attribute__((aligned(16))) Q_00310558;
 
-extern s32 D_L07_001DEF40;
-extern f32 func_L01_0040CFE8(f32, f32);
+extern s32 annihilation_frame_counter_us;
+extern f32 fast_fmod(f32, f32);
 extern void func_00388BF0(void *, void *);
 extern long func_00384EC0(s32);
 extern f32 func_00389410(f32);
@@ -38,7 +40,7 @@ extern void func_003CD830(void *, void *, s32);
 extern s32 func_003894A0(s32, s32, f32);
 extern f32 func_0037E250(f32, f32);
 
-void func_L07_003101E8(u8 *arg0) {
+void cone_wave_draw(u8 *arg0) {
     Q_00310558 q;
     vu0_v4 mtx[4];
     vu0_v4 rot;
@@ -58,7 +60,7 @@ void func_L07_003101E8(u8 *arg0) {
     }
     s = *(S_00310558 **)(arg0 + 0x68);
     r = s->f70 * s->f78;
-    scroll = func_L01_0040CFE8((f32)D_L07_001DEF40, 30.0f) / 30.0f;
+    scroll = fast_fmod((f32)annihilation_frame_counter_us, 30.0f) / 30.0f;
     rot = *(vu0_v4 *)(arg0 + 0xF0);
     rot.x = 0.0f;
     func_00388BF0(mtx, &rot);

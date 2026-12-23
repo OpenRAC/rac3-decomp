@@ -1,9 +1,10 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0046D5A8 (src/levels/shared/L01_0046A938.c). */
 #include "common.h"
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
-typedef struct S_469D90 S_469D90;
+typedef struct OrbitTrailParticle OrbitTrailParticle;
 extern void func_003886E8(void *, void *, f32);
 extern s32 func_003883C8(s16 *);
 extern void func_003C7CE0(void *);
@@ -16,26 +17,26 @@ typedef struct {
     u8 *tgt;
     f32 f10, f14;
     s16 h18, h1A, h1C;
-} St_46D5A8;
-extern s32 func_L01_00442D70(u8 *, s32);
+} OrbitTrailData;
+extern s32 decrement_packed_countdown(u8 *, s32);
 extern void func_00388BF0(void *, void *);
 extern void func_003888F0(void *, void *, void *);
 extern void func_003888C8(void *, void *, void *);
 extern f32 func_00389380(f32, f32);
 
-void func_L01_00469EF8(u8 *obj)
+void particle_orbit_trail_update_us(u8 *obj)
 {
-    St_46D5A8 *st;
-    extern S_469D90 *func_L01_00469D90(s32, void *, s32, f32, f32, s32, s32, f32 *);
-    S_469D90 *r;
+    OrbitTrailData *st;
+    extern OrbitTrailParticle *particle_spawn_orbit_trail(s32, void *, s32, f32, f32, s32, s32, f32 *);
+    OrbitTrailParticle *r;
     vu0_v4 A;
     vu0_v4 B;
     vu0_v4 C;
     f32 M[16] __attribute__((aligned(16)));
 
-    st = (St_46D5A8 *)(obj + 0x20);
+    st = (OrbitTrailData *)(obj + 0x20);
     if (st->h1C == 0) {
-        if (func_L01_00442D70(obj + 4, st->h1A) != 0) {
+        if (decrement_packed_countdown(obj + 4, st->h1A) != 0) {
             func_003C7CE0(obj);
             return;
         }
@@ -49,17 +50,17 @@ void func_L01_00469EF8(u8 *obj)
         vec_add_ba(obj + 0x10, st->tgt + 0x10, &A);
         return;
     }
-    if (func_003883C8((s16 *)(obj + 0xA)) != 0 || (*(s16 *)(obj + 0xA) < 10 && func_L01_00442D70(obj + 4, 0x10) != 0)) {
+    if (func_003883C8((s16 *)(obj + 0xA)) != 0 || (*(s16 *)(obj + 0xA) < 10 && decrement_packed_countdown(obj + 4, 0x10) != 0)) {
         func_003C7CE0(obj);
         return;
     }
     if (st->h1C == 1) {
-        func_L01_00469D90(0, obj + 0x10, 10, 0.0f, 0.0f, 0, *(s8 *)(obj + 7), 0);
+        particle_spawn_orbit_trail(0, obj + 0x10, 10, 0.0f, 0.0f, 0, *(s8 *)(obj + 7), 0);
     } else {
         A.x = st->f0;
         A.y = st->f4;
         A.z = st->f8;
-        r = func_L01_00469D90((s32)st->tgt, obj + 0x10, 10, 0.0f, 0.0f, 0, *(s8 *)(obj + 7), &A.x);
+        r = particle_spawn_orbit_trail((s32)st->tgt, obj + 0x10, 10, 0.0f, 0.0f, 0, *(s8 *)(obj + 7), &A.x);
         if (r != 0) {
             *(u16 *)((u8 *)r + 0x38) = st->h18;
         }

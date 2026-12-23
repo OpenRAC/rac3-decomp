@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* localdecomp:start func_U_003B64D8 */
 typedef struct {
@@ -6,12 +7,12 @@ typedef struct {
     u8 language;
 } Settings_003B64D8;
 
-extern Settings_003B64D8 D_00143950;
-extern void func_U_003B6560(void);
+extern Settings_003B64D8 display_is_50hz_us;
+extern void options_reload_language(void);
 
 void func_U_003B64D8(void)
 {
-    Settings_003B64D8 *settings = &D_00143950;
+    Settings_003B64D8 *settings = &display_is_50hz_us;
     u32 current = settings->language;
 
     if (current == 0) {
@@ -22,6 +23,6 @@ void func_U_003B64D8(void)
         settings->language = 0;
     }
 
-    func_U_003B6560();
+    options_reload_language();
 }
 /* localdecomp:end func_U_003B64D8 */

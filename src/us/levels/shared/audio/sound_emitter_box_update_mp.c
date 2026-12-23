@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00573DE0 (src/levels/shared/L39_00573DE0.c) */
 /* localdecomp:start func_L39_005730B8 */
 #include "vu0.h"
 
-typedef struct Ent_00573DE0 {
+typedef struct BoxSoundDef {
     f32 f0;
     f32 f4;
     u8 pad8[4];
@@ -12,26 +14,26 @@ typedef struct Ent_00573DE0 {
     u8 pad10[8];
     u8 f18;
     u8 pad19[7];
-} Ent_00573DE0;
+} BoxSoundDef;
 
-extern s32 D_L39_0024BC6C;
-extern u8 D_L39_0024DF00[];
-extern u8 D_L39_001FE1A0[];
-extern u8 D_L39_001FE280[];
+extern s32 mp_level_sound_defs_us;
+extern u8 view_camera_mp_us[];
+extern u8 mp_sound_state_us[];
+extern u8 mp_sound_slot_positions_us[];
 extern f32 func_003888C8(void *, void *, void *);
 extern f32 func_00388770(void *);
 extern s32 func_00388398(void *);
-extern s32 func_L39_005F0ED8(s32, s32, void *, s32);
-extern void func_L39_005F0988(s32);
-extern s32 func_L39_005F1060(u32, s32);
-extern s32 func_L39_005B2498(s32);
+extern s32 sound_play_at_object_mp(s32, s32, void *, s32);
+extern void sound_stop_mp(s32);
+extern s32 sound_set_volume_mp(u32, s32);
+extern s32 rand_below_mp_us(s32);
 
-void func_L39_005730B8(u8 *self) {
+void sound_emitter_box_update_mp_us(u8 *self) {
     s32 *sub = *(s32 **)(self + 8);
     vu0_v4 d;
     vu0_v4 v;
     vu0_v4 w;
-    Ent_00573DE0 *ent;
+    BoxSoundDef *ent;
     s32 inside;
     s32 flags;
     f32 scale;
@@ -41,7 +43,7 @@ void func_L39_005730B8(u8 *self) {
 
     if (sub[6] == 0) return;
     if (sub[0] == -1) return;
-    vec_sub_ba(&d, D_L39_0024DF00, self + 0x40);
+    vec_sub_ba(&d, view_camera_mp_us, self + 0x40);
     d.w = 0;
     inside = 1;
     func_003888C8(&v, &d, self + 0x50);
@@ -67,7 +69,7 @@ void func_L39_005730B8(u8 *self) {
         v.z = -1.0f;
         inside = 0;
     }
-    ent = (Ent_00573DE0 *)(sub[0] * 32 + D_L39_0024BC6C);
+    ent = (BoxSoundDef *)(sub[0] * 32 + mp_level_sound_defs_us);
     flags = 0;
     if (ent->f18) flags |= 4;
     if (inside == 1) {
@@ -76,8 +78,8 @@ void func_L39_005730B8(u8 *self) {
             u8 *slot;
 
             if (idx != -1) {
-                slot = D_L39_001FE1A0 + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_L39_005F0988(idx);
+                slot = mp_sound_state_us + (idx << 7);
+                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) sound_stop_mp(idx);
             }
         }
         sub[4] = -1;
@@ -85,15 +87,15 @@ void func_L39_005730B8(u8 *self) {
             s32 idx = sub[5];
             u8 *slot;
 
-            if (idx == -1 || (slot = D_L39_001FE1A0 + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
+            if (idx == -1 || (slot = mp_sound_state_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
                 if (func_00388398(sub + 3)) {
-                    sub[5] = func_L39_005F0ED8(sub[0], flags | 0x110, self, 0x400);
+                    sub[5] = sound_play_at_object_mp(sub[0], flags | 0x110, self, 0x400);
                     if (sub[2] > 0) {
-                        sub[3] = (s32)((sub[1] + func_L39_005B2498(sub[2] - sub[1])) * 60.0f);
+                        sub[3] = (s32)((sub[1] + rand_below_mp_us(sub[2] - sub[1])) * 60.0f);
                     }
                 }
             } else {
-                func_L39_005F1060(idx, ent->fC);
+                sound_set_volume_mp(idx, ent->fC);
             }
         }
         return;
@@ -101,7 +103,7 @@ void func_L39_005730B8(u8 *self) {
     scale = 1.0f;
     func_003888C8(&v, &v, self + 0x10);
     vec_add_ba(&v, &v, self + 0x40);
-    vec_sub_ba(&w, D_L39_0024DF00, &v);
+    vec_sub_ba(&w, view_camera_mp_us, &v);
     len = func_00388770(&w);
     if (ent->f4 < len) {
         {
@@ -109,8 +111,8 @@ void func_L39_005730B8(u8 *self) {
             u8 *slot;
 
             if (idx != -1) {
-                slot = D_L39_001FE1A0 + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_L39_005F0988(idx);
+                slot = mp_sound_state_us + (idx << 7);
+                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) sound_stop_mp(idx);
             }
         }
         sub[4] = -1;
@@ -119,8 +121,8 @@ void func_L39_005730B8(u8 *self) {
             u8 *slot;
 
             if (idx != -1) {
-                slot = D_L39_001FE1A0 + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_L39_005F0988(idx);
+                slot = mp_sound_state_us + (idx << 7);
+                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) sound_stop_mp(idx);
             }
         }
         sub[5] = -1;
@@ -138,20 +140,20 @@ void func_L39_005730B8(u8 *self) {
             s32 idx = sub[5];
             u8 *slot;
 
-            if (idx == -1 || (slot = D_L39_001FE1A0 + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
-                sub[5] = func_L39_005F0ED8(sub[0], flags | 0x110, self, 0x400);
+            if (idx == -1 || (slot = mp_sound_state_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
+                sub[5] = sound_play_at_object_mp(sub[0], flags | 0x110, self, 0x400);
             }
         }
-        func_L39_005F1060(sub[5], b);
+        sound_set_volume_mp(sub[5], b);
     } else {
         {
             s32 idx = sub[5];
             u8 *slot;
 
             if (idx != -1) {
-                slot = D_L39_001FE1A0 + (idx << 7);
+                slot = mp_sound_state_us + (idx << 7);
                 if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) {
-                    func_L39_005F0988(idx);
+                    sound_stop_mp(idx);
                     sub[5] = -1;
                 }
             }
@@ -162,13 +164,13 @@ void func_L39_005730B8(u8 *self) {
         s32 idx = sub[4];
         u8 *slot;
 
-        if (idx == -1 || (slot = D_L39_001FE1A0 + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
-            if (a > 0) sub[4] = func_L39_005F0ED8(sub[0], flags | 0x10, self, 0x400);
+        if (idx == -1 || (slot = mp_sound_state_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
+            if (a > 0) sub[4] = sound_play_at_object_mp(sub[0], flags | 0x10, self, 0x400);
         }
     }
     if (sub[4] != -1) {
-        *(vu0_q *)(D_L39_001FE280 + (sub[4] << 7)) = *(vu0_q *)&v;
+        *(vu0_q *)(mp_sound_slot_positions_us + (sub[4] << 7)) = *(vu0_q *)&v;
     }
-    func_L39_005F1060(sub[4], a);
+    sound_set_volume_mp(sub[4], a);
 }
 /* localdecomp:end func_L39_005730B8 */

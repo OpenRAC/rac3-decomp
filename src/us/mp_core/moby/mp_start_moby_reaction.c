@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
-/* NTSC-U version of func_0029B3A0 (src/mp_core/moby/reaction.c): the mode argument 2 -> 3 of its 15 calls of func_U_0029A890; 0.125663713f (2 pi / 50) -> 0.104719765f (2 pi / 60), 0.50265485f -> 0.418879062f */
+/* NTSC-U version of func_0029B3A0 (src/mp_core/moby/reaction.c): the mode argument 2 -> 3 of its 15 calls of `mp_blend_moby_animation_us`; 0.125663713f (2 pi / 50) -> 0.104719765f (2 pi / 60), 0.50265485f -> 0.418879062f */
 
 extern s32 D_241DBC;
 extern void func_U_002802C0(f32 *, void *, f32);
@@ -14,31 +15,31 @@ typedef struct {
     f32 f4C; f32 f50; f32 f54; u8 p58[8]; f32 f60; f32 f64; u8 p68[4]; s8 f6C; s8 f6D; s8 f6E; s8 f6F;
     u8 p70[2]; s8 f72; s8 f73; u8 p74[2]; u8 f76; u8 p77; u8 f78; u8 f79; u8 f7A; u8 p7B[5];
     f32 f80; f32 f84; f32 f88; u8 p8C[4]; f32 f90; f32 f94;
-} E_3C0188;
-typedef struct { u8 p0[0x1C]; f32 *f1C; } T_3C0188;
+} KnockbackState;
+typedef struct { u8 p0[0x1C]; f32 *f1C; } KnockbackMobyData;
 typedef struct {
-    u8 p0[0x34]; u16 f34; u8 p36[0xE]; f32 f44; u8 p48[4]; f32 f4C; u8 p50[0x18]; T_3C0188 *f68; u8 p6C[0x2C]; s32 f98;
-} O_3C0188;
+    u8 p0[0x34]; u16 f34; u8 p36[0xE]; f32 f44; u8 p48[4]; f32 f4C; u8 p50[0x18]; KnockbackMobyData *f68; u8 p6C[0x2C]; s32 f98;
+} KnockbackMoby;
 extern s32 D_U_00241F3C_0029B3A0;
 extern void func_U_0029AF58(void *, void *);
 extern f32 func_U_002802F0(void *, void *);
 extern s32 func_U_0029BFB8(void *, f32 *, f32 *, f32, f32, f32);
 extern f32 func_U_00280360(f32 *);
-extern s32 func_U_0029BCB8();
-extern void func_U_0029BF18();
+extern s32 mp_pick_reaction_sequence_us();
+extern void mp_read_reaction_sequence_us();
 extern f32 func_U_00280508(f32, f32);
 extern void func_U_00280440(void);
-typedef struct { f32 x, y, z, w; } V4_3C0188;
+typedef struct { f32 x, y, z, w; } ReactionVectorUs;
 typedef int Q_3C0188 __attribute__((mode(TI)));
-extern void func_U_0029A890(void *, s32, s32, s32);
+extern void mp_blend_moby_animation_us(void *, s32, s32, s32);
 extern f32 func_U_002809C0(f32, f32);
-extern void func_U_0029AC50(void *, void *);
+extern void mp_start_moby_colour_timer_us(void *, void *);
 extern void func_U_002803F0(void *, void *, f32);
 extern f32 func_U_00280330(void *);
 extern void func_U_002802C0(f32 *, void *, f32);
 extern void func_U_0029B200(void *, f32 *, s32);
 
-s32 func_U_0029B330(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
+s32 mp_start_moby_reaction_us(KnockbackMoby *obj, KnockbackState *e, f32 *v, s32 mode, s32 idx) {
     u8 cc[2];
     f32 m30[4] __attribute__((aligned(16)));
     f32 m40[4] __attribute__((aligned(16)));
@@ -78,19 +79,19 @@ s32 func_U_0029B330(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
     case 2:
         e->f7 = 0xFF;
         if (idx != -1) {
-            func_U_0029BF18(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f78);
-            func_U_0029A890(obj, idx, e->f78, 3);
+            mp_read_reaction_sequence_us(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f78);
+            mp_blend_moby_animation_us(obj, idx, e->f78, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_0029BCB8((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
-            func_U_0029A890(obj, k, e->f78, 3);
+        } else if (mp_pick_reaction_sequence_us((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
+            mp_blend_moby_animation_us(obj, k, e->f78, 3);
             obj->f44 = obj->f4C;
-        } else if (!func_U_0029BCB8((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
+        } else if (!mp_pick_reaction_sequence_us((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
             if (e->f11 != 0xFF) {
                 a *= 0.5f;
                 b *= 0.5f;
                 ee = e->f6C;
                 f = e->f6D;
-                func_U_0029A890(obj, e->f11, e->f78, 3);
+                mp_blend_moby_animation_us(obj, e->f11, e->f78, 3);
                 obj->f44 = obj->f4C;
             } else {
                 ok = 0;
@@ -100,21 +101,21 @@ s32 func_U_0029B330(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
     case 3:
         e->f7 = 0xFF;
         if (idx != -1) {
-            func_U_0029BF18(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f79);
-            func_U_0029A890(obj, idx, e->f79, 3);
+            mp_read_reaction_sequence_us(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f79);
+            mp_blend_moby_animation_us(obj, idx, e->f79, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_0029BCB8((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
-            func_U_0029A890(obj, k, e->f79, 3);
+        } else if (mp_pick_reaction_sequence_us((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
+            mp_blend_moby_animation_us(obj, k, e->f79, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_0029BCB8((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
-            func_U_0029A890(obj, k, e->f79, 3);
+        } else if (mp_pick_reaction_sequence_us((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
+            mp_blend_moby_animation_us(obj, k, e->f79, 3);
             obj->f44 = obj->f4C;
         } else if (e->f12 != 0xFF) {
             a *= 0.75f;
             b *= 0.75f;
             ee = e->f6E;
             f = e->f6F;
-            func_U_0029A890(obj, e->f12, e->f79, 3);
+            mp_blend_moby_animation_us(obj, e->f12, e->f79, 3);
             obj->f44 = obj->f4C;
         } else {
             ok = 0;
@@ -123,11 +124,11 @@ s32 func_U_0029B330(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
     case 6:
         e->f7 = 0xFF;
         if (idx != -1) {
-            func_U_0029BF18(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[0]);
-            func_U_0029A890(obj, k, 0, 3);
+            mp_read_reaction_sequence_us(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[0]);
+            mp_blend_moby_animation_us(obj, k, 0, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_0029BCB8((void *)obj, 5, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[0])) {
-            func_U_0029A890(obj, k, 0, 3);
+        } else if (mp_pick_reaction_sequence_us((void *)obj, 5, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[0])) {
+            mp_blend_moby_animation_us(obj, k, 0, 3);
             obj->f44 = obj->f4C;
         } else {
             ok = 0;
@@ -139,16 +140,16 @@ s32 func_U_0029B330(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
         obj->f98 = 0;
         obj->f34 &= 0xEFFF;
         if (idx != -1) {
-            func_U_0029BF18(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f7A);
-            func_U_0029A890(obj, k, e->f7A, 3);
+            mp_read_reaction_sequence_us(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f7A);
+            mp_blend_moby_animation_us(obj, k, e->f7A, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_0029BCB8((void *)obj, 3, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f7A)) {
-            func_U_0029A890(obj, k, e->f7A, 3);
+        } else if (mp_pick_reaction_sequence_us((void *)obj, 3, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f7A)) {
+            mp_blend_moby_animation_us(obj, k, e->f7A, 3);
             obj->f44 = obj->f4C;
         } else if (e->f16 != 0xFF) {
             ee = e->f72;
             f = e->f73;
-            func_U_0029A890(obj, e->f16, e->f7A, 3);
+            mp_blend_moby_animation_us(obj, e->f16, e->f7A, 3);
             obj->f44 = obj->f4C;
         } else {
             ok = 0;
@@ -160,18 +161,18 @@ s32 func_U_0029B330(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
         obj->f98 = 0;
         obj->f34 &= 0xEFFF;
         if (idx != -1) {
-            func_U_0029BF18(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[1]);
-            func_U_0029A890(obj, k, 0, 3);
+            mp_read_reaction_sequence_us(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[1]);
+            mp_blend_moby_animation_us(obj, k, 0, 3);
             obj->f44 = obj->f4C;
-        } else if (func_U_0029BCB8((void *)obj, 4, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[1])) {
-            func_U_0029A890(obj, k, 0, 3);
+        } else if (mp_pick_reaction_sequence_us((void *)obj, 4, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[1])) {
+            mp_blend_moby_animation_us(obj, k, 0, 3);
             obj->f44 = obj->f4C;
         } else if (e->f17 != 0xFF) {
             a *= 1.5f;
             b *= 1.5f;
             ee = e->f72;
             f = e->f73;
-            func_U_0029A890(obj, e->f17, 0, 3);
+            mp_blend_moby_animation_us(obj, e->f17, 0, 3);
             obj->f44 = obj->f4C;
         } else {
             ok = 0;
@@ -180,7 +181,7 @@ s32 func_U_0029B330(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
         e->f94 = 0.418879062f;
         break;
     }
-    func_U_0029AC50(obj, e);
+    mp_start_moby_colour_timer_us(obj, e);
     if (ok) {
         if (mode != 1) {
             if (D_U_00241F3C_0029B3A0 != 0) {

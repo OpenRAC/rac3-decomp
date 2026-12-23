@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00543818 (src/levels/shared/L39_00543818.c) */
 /* localdecomp:start func_L39_00542F90 */
 #include "vu0.h"
-extern s32 D_L39_0024145C;
-extern s32 D_L39_002440A0[2];
-extern void func_L01_00437350(u8 *, s32, u8 *);
+extern s32 current_level_mp_us;
+extern s32 world_up_mp_us[2];
+extern void joint_layer_hook(u8 *, s32, u8 *);
 extern void func_00388B40(u8 *);
-extern void func_L01_00441FB8(u8 *, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
 
-void func_L39_00542F90(u8 *a0) {
+void hover_vehicle_init_pvars(u8 *a0) {
     u8 *s;
     s32 i;
     s32 m;
@@ -19,7 +21,7 @@ void func_L39_00542F90(u8 *a0) {
     qzero(s + 0x2A0);
     qzero(s + 0x2B0);
     qzero(s + 0x3F0);
-    m = D_L39_0024145C;
+    m = current_level_mp_us;
     *(s32 *)(s + 0x350) = 0;
     *(s32 *)(s + 0x354) = 0;
     if (m == 0x12) {
@@ -72,19 +74,19 @@ void func_L39_00542F90(u8 *a0) {
     for (i = 0; i < 2; i++) {
         u8 *e = s + i * 0x40;
         if (e[0x91] == 0) {
-            func_L01_00437350(a0, i + 4, s + 0x90 + i * 0x40);
+            joint_layer_hook(a0, i + 4, s + 0x90 + i * 0x40);
         }
         if (e[0x111] == 0) {
-            func_L01_00437350(a0, i + 2, s + 0x110 + i * 0x40);
+            joint_layer_hook(a0, i + 2, s + 0x110 + i * 0x40);
         }
         if (e[0x191] == 0) {
-            func_L01_00437350(a0, i + 9, s + 0x190 + i * 0x40);
+            joint_layer_hook(a0, i + 9, s + 0x190 + i * 0x40);
         }
     }
     func_00388B40(s + 0x2D0);
-    *(vu0_q *)(s + 0x3C0) = *(vu0_q *)D_L39_002440A0;
+    *(vu0_q *)(s + 0x3C0) = *(vu0_q *)world_up_mp_us;
     *(s32 *)(s + 0x3BC) = 1;
-    func_L01_00441FB8(a0, 0, 2);
+    moby_set_state(a0, 0, 2);
     *(vu0_q *)(s + 0x420) = *(vu0_q *)(a0 + 0x10);
     *(vu0_q *)(s + 0x2D0) = *(vu0_q *)(a0 + 0xC0);
     *(vu0_q *)(s + 0x2E0) = *(vu0_q *)(a0 + 0xD0);

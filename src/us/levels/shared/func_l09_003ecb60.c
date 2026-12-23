@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L09_003EE908. */
 
@@ -14,37 +15,37 @@ typedef struct {
     s32 i10;
 } S_003ECB60;
 
-extern s32 D_001D545C;
-extern u8 D_001426E0[];
+extern s32 level_current_us;
+extern u8 story_flags_us[];
 extern void func_00388BD0(void *, void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L01_00452EC8(void *);
+extern void moby_set_state(void *, s32, s32);
+extern s32 moby_state_entered(void *);
 extern s32 func_0039FE80(s32, s32, void *);
 extern s32 func_00388398(void *);
 extern s32 func_0037E208(s32, s32);
 extern s32 func_003894E8(void *, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00440A88(void *, f32, f32);
+extern void vec_random_direction_length(void *, f32, f32);
 extern f32 func_0037E250(f32, f32);
-extern u8 *func_L03_00454FD8(u128_003ECB60 *, u128_003ECB60 *, f32, s32, s32, s32);
+extern u8 *particle_spawn_spin(u128_003ECB60 *, u128_003ECB60 *, f32, s32, s32, s32);
 
 void func_L09_003ECB60(u8 *self) {
     S_003ECB60 *v = *(S_003ECB60 **)(self + 0x68);
 
-    if (D_001D545C == 10 && (D_001426E0[2] == 0 || D_001426E0[0x7A] != 0)) {
+    if (level_current_us == 10 && (story_flags_us[2] == 0 || story_flags_us[0x7A] != 0)) {
         return;
     }
     switch (self[0x20]) {
     case 0:
         func_00388BD0(self + 0xC0, self + 0xF0);
-        func_L01_00441FB8(self, 1, -1);
+        moby_set_state(self, 1, -1);
         break;
     case 1: {
         vu0_v4 pos;
         vu0_v4 a;
         vu0_v4 b;
         u128_003ECB60 *p;
-        if (func_L01_00452EC8(self)) {
+        if (moby_state_entered(self)) {
             func_0039FE80(0, 0, self);
         }
         if (func_00388398(&v->i10)) {
@@ -52,7 +53,7 @@ void func_L09_003ECB60(u8 *self) {
             if (v->i10 < 60) {
                 v->i10 = 60;
             }
-            func_L01_00441FB8(self, 2, -1);
+            moby_set_state(self, 2, -1);
         }
         p = (u128_003ECB60 *)(self + 0x10);
         *(u128_003ECB60 *)&pos = *p;
@@ -61,11 +62,11 @@ void func_L09_003ECB60(u8 *self) {
             f32 size;
             s32 life;
             func_00388830(&a, self + 0xC0, -(v->f8 * 0.016666668f));
-            func_L01_00440A88(&b, 0.0f, v->f8 * 0.2f * 0.016666668f);
+            vec_random_direction_length(&b, 0.0f, v->f8 * 0.2f * 0.016666668f);
             vec_add_ab(&a, &b, &a);
             size = v->fC * func_0037E250(0.6f, 1.3f);
             life = func_0037E208(40, 80);
-            func_L03_00454FD8(p, (u128_003ECB60 *)&a, size, life, func_0037E208(-4, 4), 0x30FFFFFF);
+            particle_spawn_spin(p, (u128_003ECB60 *)&a, size, life, func_0037E208(-4, 4), 0x30FFFFFF);
         }
         break;
     }
@@ -75,7 +76,7 @@ void func_L09_003ECB60(u8 *self) {
             if (v->i10 < 60) {
                 v->i10 = 60;
             }
-            func_L01_00441FB8(self, 1, -1);
+            moby_set_state(self, 1, -1);
         }
         break;
     }

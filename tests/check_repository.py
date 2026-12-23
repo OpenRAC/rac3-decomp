@@ -20,8 +20,8 @@ keeps working on its own (`--obj`, `--no-git`, ...).
    draft in nonmatching/ has its row in nonmatching/README.md.
 4. The level code: every level has its configuration, and src/levels/ holds every shared and
    level-specific function of config/levels/functions.tsv once, each file with its flags line.
-5. The readable names (docs/contributing/names.md): config/names.tsv and the mp_core identifiers agree and include/names.h is what
-   tools/names.py header makes from it (tools/names.py check).
+5. The readable names (docs/contributing/names.md): config/names.tsv and the mp_core identifiers agree and include/names/ agrees
+   with both name tables (tools/names.py check).
 6. No game data or build output is tracked: no ELF, flat binary, object, disc image or
    archive of game files, nothing under asm/, build/, baserom/ or a toolchain folder, no
    file that starts with an ELF header, and no file over 2.5 MB except the progress reports
@@ -45,7 +45,8 @@ import targets  # noqa: E402
 # Tracked files that look like game data by name but are not (checked by hand).
 KNOWN: set = set()
 BIG_OK = {"progress/report.json", "config/levels/functions.tsv", "progress/us/report.json",
-          "config/names.tsv", "config/us/levels/functions.tsv", "config/us/levels/names.tsv"}
+          "config/names.tsv", "config/type_names.tsv", "config/us/levels/functions.tsv",
+          "config/us/levels/names.tsv"}
 MAX_BYTES = 2_500_000
 DATA_SUFFIXES = (".elf", ".bin", ".o", ".a", ".iso", ".wad", ".irx", ".7z", ".zip", ".gz")
 DATA_DIRS = ("asm/", "build/", "baserom/", "toolchain/", "toolchains/", ".localdecomp_work/")
@@ -170,12 +171,13 @@ def check_levels(errors):
         errors.append(f"config/levels/joins.txt: {rel} is not a source file of src/levels/")
     # config/us/joins.txt: native level files, each compiled after C NTSC-U has before it in its unit
     import version_map
+    pal, native = level_tree.source_entries(), version_map.native_sources_by_us_name()
     for rel in sorted(version_map.us_joins()):
         if not rel.startswith("src/us/levels/") or not (ROOT / rel).is_file():
             errors.append(f"config/us/joins.txt: {rel} is not a native level file of src/us/levels/")
             continue
         try:
-            version_map.native_joined_context(rel)
+            version_map.native_joined_context(rel, sources=pal, native=native)
         except ValueError as error:
             errors.append(f"config/us/joins.txt: {rel}: {error}")
 
@@ -225,7 +227,7 @@ def check_nonmatching(errors):
 
 
 def check_names(errors):
-    """Validate scoped identifiers, variants and the remaining reference header (tools/names.py check)."""
+    """Validate scoped identifiers, variants and generated headers (tools/names.py check)."""
     import names
     errors += ["names: " + e for e in names.check(names.read_table())]
 
@@ -249,8 +251,13 @@ def main() -> int:
     import move_src
     try:
         move_src.check(ROOT)
+        with (ROOT / move_src.LAYOUT).open() as table:
+            move_src.layout(ROOT, table, check_only=True)
+        import rename
+        for path in rename.type_changes():
+            errors.append(f"{path}: stale local names, run tools/rename.py --write")
     except (OSError, ValueError) as exc:
-        errors.append(f"mp_core layout: {exc}")
+        errors.append(f"source layout: {exc}")
     check_levels(errors)
     check_progress(errors)
     check_nonmatching(errors)

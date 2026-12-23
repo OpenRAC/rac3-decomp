@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006B63B8 */
 typedef struct {
@@ -22,17 +24,17 @@ typedef struct {
     void *items[6];
     u8 pad68[0x1D0 - 0x68];
 } PrivateMessagePage;
-extern char D_L39_002490D8[];
-extern int D_L39_0047E540[];
-extern void *func_00381FF0(s32);
-extern void *func_L39_00688388(void *);
-void func_L39_0068CD28(u8 *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-void func_L39_00689670(void *, void *);
+extern char mp_private_message_empty_text[];
+extern int mp_private_message_methods[];
+extern void *text_get(s32);
+extern void *mp_menu_init(void *);
+void mp_menu_item_init(u8 *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+void mp_menu_build_items(void *, void *);
 
 /* lab_006B63B8: (item, text, x, y, width, height) Prepare the base item description. */
 static __inline__ void lab_006B63B8(PrivateMessageItem *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
 /* A_init_006B63B8: (item, text, x, y, width, height) Prepare the label description. */
@@ -43,7 +45,7 @@ static __inline__ void A_init_006B63B8(PrivateMessageItem *item, void *text, f32
 
 /* B_init_006B63B8: (item) Prepare the text panel description. */
 static __inline__ void B_init_006B63B8(PrivateMessageData *item) {
-    lab_006B63B8(&item->base, D_L39_002490D8, 0.5f, 0.52f, 0.42f, 0.3f);
+    lab_006B63B8(&item->base, mp_private_message_empty_text, 0.5f, 0.52f, 0.42f, 0.3f);
     item->base.type = 9;
     item->base.textMode = 0;
 }
@@ -61,7 +63,7 @@ static __inline__ void Z_init_006B63B8(PrivateMessagePage *page) {
 
 /* mp_private_message_init: (storage) Screen 28 (Private Message). Create the heading, message
  * panel and four alternative actions. Return the initialized screen. */
-void *func_L39_006B63B8(s32 storage) {
+void *mp_private_message_init(s32 storage) {
     u8 *screen = (u8 *)storage;
     PrivateMessageItem title;
     PrivateMessageData message;
@@ -71,16 +73,16 @@ void *func_L39_006B63B8(s32 storage) {
     PrivateMessageItem lastAction;
     PrivateMessagePage page;
 
-    func_L39_00688388(screen);
+    mp_menu_init(screen);
     *(u8 **)(screen + 0x2A4) = screen + 0x320;
-    *(int **)(screen + 0x60) = D_L39_0047E540;
+    *(int **)(screen + 0x60) = mp_private_message_methods;
 
-    A_init_006B63B8(&title, func_00381FF0(0xFE0), 0.5f, 0.33f, 1.0f, 1.0f);
+    A_init_006B63B8(&title, text_get(0xFE0), 0.5f, 0.33f, 1.0f, 1.0f);
     B_init_006B63B8(&message);
-    A_init_006B63B8(&compose, func_00381FF0(0xFE3), 0.4f, 0.68f, 1.0f, 1.0f);
-    A_init_006B63B8(&accept, func_00381FF0(0x1030), 0.6f, 0.68f, 1.0f, 1.0f);
-    A_init_006B63B8(&alternate, func_00381FF0(0xFFD), 0.4f, 0.68f, 1.0f, 1.0f);
-    A_init_006B63B8(&lastAction, func_00381FF0(0x1185), 0.6f, 0.68f, 1.0f, 1.0f);
+    A_init_006B63B8(&compose, text_get(0xFE3), 0.4f, 0.68f, 1.0f, 1.0f);
+    A_init_006B63B8(&accept, text_get(0x1030), 0.6f, 0.68f, 1.0f, 1.0f);
+    A_init_006B63B8(&alternate, text_get(0xFFD), 0.4f, 0.68f, 1.0f, 1.0f);
+    A_init_006B63B8(&lastAction, text_get(0x1185), 0.6f, 0.68f, 1.0f, 1.0f);
     Z_init_006B63B8(&page);
     page.items[0] = &title;
     page.items[1] = &message;
@@ -89,7 +91,7 @@ void *func_L39_006B63B8(s32 storage) {
     page.items[4] = &alternate;
     page.items[5] = &lastAction;
     page.itemCount = 6;
-    func_L39_00689670(screen, &page);
+    mp_menu_build_items(screen, &page);
     return screen;
 }
 /* localdecomp:end func_L39_006B63B8 */

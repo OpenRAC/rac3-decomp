@@ -1,16 +1,18 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00413B68 (src/levels/shared/L01_00412FE0.c). */
 #include "common.h"
 #include "vu0.h"
-extern void func_L01_00411538(void *, void *, void *);
-extern f32 D_L01_001D6530;
-extern void func_L01_00411538(void *, void *, void *);
+extern void fps_cam_place_us(void *, void *, void *);
+extern f32 fps_cam_probe_radius_us;
+extern void fps_cam_place_us(void *, void *, void *);
 
 /* localdecomp:start func_L01_00411538 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00413B68;
-typedef struct { u8 pad0[0x18]; u8 *f18; u8 pad1C[4]; V_00413B68 v20; V_00413B68 v30; } S_00413B68;
+typedef struct { u8 pad0[0x18]; u8 *f18; u8 pad1C[4]; V_00413B68 v20; V_00413B68 v30; } FpsCamCollResult;
 extern f32 func_00388730(void *, void *);
 extern f32 func_00388770(void *);
-extern f32 func_L01_00443D00(void *, void *, s32, f32, void *);
+extern f32 coll_sphere_cast(void *, void *, s32, f32, void *);
 extern void func_003BEC60(f32 *, void *, f32, f32, f32, f32);
 extern void func_003888C8(void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
@@ -19,13 +21,13 @@ extern s32 func_003CF790(void *, s32, f32, void *, void *);
 extern f32 func_003887C8(void *, void *);
 extern void func_00388BD0(void *, void *);
 extern void func_00388EB8(void *, void *, void *);
-extern f32 D_L01_001D6530;
-extern f32 D_L01_001D6534;
+extern f32 fps_cam_probe_radius_us;
+extern f32 fps_cam_end_sphere_radius_us;
 __asm__(".extern D_L01_001D6530, 4");
 __asm__(".extern D_L01_001D6534, 4");
-extern S_00413B68 D_L01_001EAA80;
+extern FpsCamCollResult coll_result_us;
 
-void func_L01_00411538(void *o_, void *a, void *b) {
+void fps_cam_place_us(void *o_, void *a, void *b) {
     u8 *o = o_;
     V_00413B68 v0;
     V_00413B68 v10;
@@ -48,10 +50,10 @@ void func_L01_00411538(void *o_, void *a, void *b) {
     d = func_00388730(&v20, &v20);
     len = func_00388770(o + 0xC0);
     if (fabs_asm(d) > 0.01f) {
-        t = func_L01_00443D00(pv10, &v0, 0x84, D_L01_001D6530, *(void **)(o + 0xBC));
+        t = coll_sphere_cast(pv10, &v0, 0x84, fps_cam_probe_radius_us, *(void **)(o + 0xBC));
         if (t < 1.0f) {
-            if (D_L01_001EAA80.f18 == 0 || t > 0.0f) {
-                v0 = D_L01_001EAA80.v30;
+            if (coll_result_us.f18 == 0 || t > 0.0f) {
+                v0 = coll_result_us.v30;
             }
         }
     }
@@ -67,11 +69,11 @@ void func_L01_00411538(void *o_, void *a, void *b) {
         func_00388830(&v50, &v50, len + 0.5f);
         vec_add_ab(&v50, &v50, &v30);
         if (func_003CE740(pv0, &v50, 4, *(void **)(o + 0xBC), 0) != 0) {
-            *(vu0_q *)&v60 = *(vu0_q *)&D_L01_001EAA80.v20;
-            if (D_L01_001EAA80.f18 != 0 && *(s16 *)(D_L01_001EAA80.f18 + 0xAA) != 0xD54 && func_003CF790(o + 0x30, 0, 0.51f, *(void **)(o + 0xBC), 0) != 0) {
+            *(vu0_q *)&v60 = *(vu0_q *)&coll_result_us.v20;
+            if (coll_result_us.f18 != 0 && *(s16 *)(coll_result_us.f18 + 0xAA) != 0xD54 && func_003CF790(o + 0x30, 0, 0.51f, *(void **)(o + 0xBC), 0) != 0) {
                 len = func_003887C8(&v30, &v60) - 0.5f;
             } else if (func_003CE740(pv0, &v50, 2, *(void **)(o + 0xBC), 0) != 0) {
-                len = func_003887C8(&v30, &D_L01_001EAA80.v20) - 0.5f;
+                len = func_003887C8(&v30, &coll_result_us.v20) - 0.5f;
             }
             if (len < 0.0f) {
                 *(V_00413B68 *)(o + 0x30) = *pv0;
@@ -93,8 +95,8 @@ void func_L01_00411538(void *o_, void *a, void *b) {
     func_00388830(o + 0x30, o + 0x30, *(f32 *)(o + 0x124));
     vec_add_ba(o + 0x30, o + 0x30, &v30);
     vec_add_ba(&v40, &v40, pv0);
-    if (func_L01_00443D00(&v40, o + 0x30, 0x104, D_L01_001D6534, *(void **)(o + 0xBC)) < 1.0f) {
-        *(vu0_q *)(o + 0x30) = *(vu0_q *)&D_L01_001EAA80.v30;
+    if (coll_sphere_cast(&v40, o + 0x30, 0x104, fps_cam_end_sphere_radius_us, *(void **)(o + 0xBC)) < 1.0f) {
+        *(vu0_q *)(o + 0x30) = *(vu0_q *)&coll_result_us.v30;
     }
     func_00388BD0(m70, o + 0xD0);
     func_00388EB8(o, o, m70);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00510CA0 */
 typedef struct S_00510CA0_Src S_00510CA0_Src;
@@ -17,20 +18,20 @@ typedef struct {
     u32 fill;
     s32 unk14;
     S_00510CA0_Src *src;
-} S_00510CA0;
-extern u8 *func_L39_004F7590(s32);
-extern s32 func_L39_004F7538(void *, void *, s32);
+} BerStream;
+extern u8 *lib_malloc(s32);
+extern s32 mem_move_checked(void *, void *, s32);
 
 /* Refills the read buffer of an input stream: the unread bytes are moved to the front and the
    rest is read from the source. The buffer is allocated at first (0x7D00 bytes). A short read
    marks the end of input. Parameters: stream the stream, pos in/out the read position, len
    receives the bytes now in the buffer. Returns 0, 0x803 when out of memory, or the read error. */
-s32 func_L39_00510CA0(S_00510CA0 *stream, u8 **pos, s32 *len) {
+s32 ber_stream_refill(BerStream *stream, u8 **pos, s32 *len) {
     s32 bytes_read;
     s32 status;
 
     if (stream->buf == 0) {
-        stream->buf = func_L39_004F7590(0x7D00);
+        stream->buf = lib_malloc(0x7D00);
         if (stream->buf == 0) {
             return 0x803;
         }
@@ -40,7 +41,7 @@ s32 func_L39_00510CA0(S_00510CA0 *stream, u8 **pos, s32 *len) {
     }
     if (*pos != stream->buf) {
         stream->fill -= *pos - stream->buf;
-        func_L39_004F7538(stream->buf, *pos, stream->fill);
+        mem_move_checked(stream->buf, *pos, stream->fill);
         stream->unk14 = 0;
         if (stream->eof == 0) {
             status = stream->src->vt->read(stream->src, stream->buf + stream->fill, &bytes_read, stream->cap - stream->fill);
@@ -81,14 +82,14 @@ typedef struct {
 } S_00510DB8;
 
 
-extern void func_L39_004F7510(void *, void *, s32);
-extern void func_L39_004F7620(void *);
+extern void mem_copy_checked(void *, void *, s32);
+extern void lib_free(void *);
 
 /* Grows the read buffer of an input stream to hold grow more bytes (plus 0x32), keeps the bytes
    already read and reads more from the source. Nothing is done when grow is 0. Parameters:
    stream the stream, outBuf and outLen receive the new buffer and its length, grow the extra
    size. Returns 0, 0x803 when out of memory, or the read error. */
-s32 func_L39_00510DB8(S_00510DB8 *stream, u8 **outBuf, s32 *outLen, s32 grow) {
+s32 ber_stream_grow(S_00510DB8 *stream, u8 **outBuf, s32 *outLen, s32 grow) {
     u8 *new_buf;
     s32 bytes_read;
     s32 status;
@@ -97,12 +98,12 @@ s32 func_L39_00510DB8(S_00510DB8 *stream, u8 **outBuf, s32 *outLen, s32 grow) {
         return 0;
     }
     stream->cap = grow + 0x32;
-    new_buf = func_L39_004F7590(grow + 0x32);
+    new_buf = lib_malloc(grow + 0x32);
     if (new_buf == 0) {
         return 0x803;
     }
-    func_L39_004F7510(new_buf, stream->buf, stream->len);
-    func_L39_004F7620(stream->buf);
+    mem_copy_checked(new_buf, stream->buf, stream->len);
+    lib_free(stream->buf);
     stream->buf = new_buf;
     if (stream->eof == 0) {
         status = stream->src->vt->fn4(stream->src, new_buf + stream->len, &bytes_read, stream->cap - stream->len);
@@ -122,11 +123,11 @@ s32 func_L39_00510DB8(S_00510DB8 *stream, u8 **outBuf, s32 *outLen, s32 grow) {
 /* localdecomp:end func_L39_00510DB8 */
 
 /* localdecomp:start func_L39_00510EB0 */
-typedef struct S_00510EB0 { s32 cap; s32 n; long *d; } S_00510EB0;
+typedef struct BigNum { s32 cap; s32 n; long *d; } BigNum;
 /* Swaps the contents (data pointer, capacity and length) of two big number records. Always
    returns 0. Parameters: a and b the two records. */
-s32 func_L39_00510EB0(S_00510EB0 *a, S_00510EB0 *b) {
-    S_00510EB0 tmp;
+s32 bn_swap_words(BigNum *a, BigNum *b) {
+    BigNum tmp;
 
     tmp.d = a->d;
     a->d = b->d;

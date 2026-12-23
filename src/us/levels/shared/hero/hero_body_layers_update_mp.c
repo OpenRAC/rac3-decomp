@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0062BF58 (src/levels/shared/L39_0062BE20.c) */
-extern s32 D_L39_002462C8[2];
-extern u8 D_L39_00272690[];
-extern s32 D_L39_00271C40[];
-extern void func_L39_005A8F80(void *, void *);
+extern s32 hero_anim_layer_mask_classes_us[2];
+extern u8 mp_moby_class_slot_by_id_us[];
+extern s32 mp_moby_class_headers_us[];
+extern void moby_anim_layer_update_mp(void *, void *);
 
 /* localdecomp:start func_L39_00629780 */
 typedef struct {
@@ -24,7 +26,7 @@ typedef struct {
     u8 b33;
     s32 w34;
     u8 *p38[2];
-} Obj_0062BF58;
+} HeroAnimLayer;
 
 typedef struct {
     u8 pad0[0x40];
@@ -40,8 +42,8 @@ typedef struct {
     u8 pad618[8];
     s32 w620;
     u8 pad624[0x740 - 0x624];
-    Obj_0062BF58 *objA[2];
-    Obj_0062BF58 *objB[2];
+    HeroAnimLayer *objA[2];
+    HeroAnimLayer *objB[2];
     u8 pad750[4];
     s32 w754;
     u8 pad758[0xD44 - 0x758];
@@ -58,23 +60,23 @@ typedef struct {
     Pl_0062BF58 *pl;
     u8 pad2528[0x2D00 - 0x2528];
     u8 buf[4][0x400];
-} G_0062BF58;
+} HeroBodyLayersState;
 
-extern s32 D_L39_00246270[4] __attribute__((section(".sdata")));
-extern s32 D_L39_002462C8[2];
-extern u8 D_L39_00272690[];
-extern s32 D_L39_00271C40[];
-extern void func_L39_00629648(u8 *, s32, s32, s32, s32);
-extern void func_L39_005A8F80(void *, void *);
-extern s32 func_L39_00629458(void *, s32, s32);
-extern s32 func_L39_0062F1C0(void *, void *, s32);
-extern s32 func_L39_0062F1D8(void *, s32, f32 *);
+extern s32 hero_anim_layer_blend_ticks_us[4] __attribute__((section(".sdata")));
+extern s32 hero_anim_layer_mask_classes_us[2];
+extern u8 mp_moby_class_slot_by_id_us[];
+extern s32 mp_moby_class_headers_us[];
+extern void hero_anim_layer_create_mp(u8 *, s32, s32, s32, s32);
+extern void moby_anim_layer_update_mp(void *, void *);
+extern s32 hero_anim_layer_needed_mp(void *, s32, s32);
+extern s32 hero_layer_sequence_or_default_mp(void *, void *, s32);
+extern s32 hero_sequence_forced_pitch_mp(void *, s32, f32 *);
 extern f32 func_003BEBF8(f32 *, f32, f32);
-extern void func_L01_00436C90(void *, void *);
-extern void func_L01_00437170(u8 *, u8 *, s32, s32, s32, s32);
+extern void moby_anim_layer_free(void *, void *);
+extern void moby_anim_layer_blend_from_pose(u8 *, u8 *, s32, s32, s32, s32);
 
-void func_L39_00629780(G_0062BF58 *g) {
-    Obj_0062BF58 *o;
+void hero_body_layers_update_mp(HeroBodyLayersState *g) {
+    HeroAnimLayer *o;
     s32 i;
     s32 j;
     s32 k;
@@ -91,26 +93,26 @@ void func_L39_00629780(G_0062BF58 *g) {
 
     for (i = 0; i < 2; i++) {
         x = 0;
-        fg = func_L39_00629458(g, i, g->pl->b42[1]);
+        fg = hero_anim_layer_needed_mp(g, i, g->pl->b42[1]);
         flag8 = (fg & 0x40) > 0;
         if (g->objA[i] != 0 && g->objA[i]->w34 != 0) {
             if (func_003BEBF8(g->objA[i]->v8, 0.0f, 0.1f) == 0.0f) {
-                func_L01_00436C90(g->pl, &g->objA[i]);
+                moby_anim_layer_free(g->pl, &g->objA[i]);
             }
         } else if (fg != 0) {
             if (g->objA[i] == 0) {
                 x = 1;
                 if (fg & 0x20) {
-                    ((void (*)(u8 *, s32, s32, s32, s32, s32))func_L39_00629648)((u8 *)g, i, flag8, 0, 0, 0xF);
+                    ((void (*)(u8 *, s32, s32, s32, s32, s32))hero_anim_layer_create_mp)((u8 *)g, i, flag8, 0, 0, 0xF);
                 } else {
-                    s32 v = func_L39_0062F1C0(g, g->pl, g->pl->b42[1]);
+                    s32 v = hero_layer_sequence_or_default_mp(g, g->pl, g->pl->b42[1]);
                     s32 a;
                     if (g->w620 < 0) {
                         a = 1.0f / g->f614;
                     } else {
-                        a = D_L39_00246270[g->w620];
+                        a = hero_anim_layer_blend_ticks_us[g->w620];
                     }
-                    ((void (*)(u8 *, s32, s32, s32, s32, s32))func_L39_00629648)((u8 *)g, i, flag8, v, g->pl->b41, a);
+                    ((void (*)(u8 *, s32, s32, s32, s32, s32))hero_anim_layer_create_mp)((u8 *)g, i, flag8, v, g->pl->b41, a);
                 }
             }
         } else {
@@ -120,18 +122,18 @@ void func_L39_00629780(G_0062BF58 *g) {
             if (g->objA[i]->b32 == 0) {
                 g->objA[i]->w34 = fading;
                 if (func_003BEBF8(g->objA[i]->v8, 0.0f, 0.15f) == 0.0f) {
-                    func_L01_00436C90(g->pl, &g->objA[i]);
+                    moby_anim_layer_free(g->pl, &g->objA[i]);
                 }
             }
         }
         {
-            Obj_0062BF58 *p = g->objA[i];
+            HeroAnimLayer *p = g->objA[i];
             if (p == 0) {
                 continue;
             }
             if (flag8 && p->w18 == 0) {
-                tbl = D_L39_00272690;
-                p->w18 = D_L39_00271C40[tbl[D_L39_002462C8[i]]];
+                tbl = mp_moby_class_slot_by_id_us;
+                p->w18 = mp_moby_class_headers_us[tbl[hero_anim_layer_mask_classes_us[i]]];
             }
         }
         o = g->objA[i];
@@ -147,7 +149,7 @@ void func_L39_00629780(G_0062BF58 *g) {
             func_003BEBF8(o->v8, 1.0f, 0.25f);
         }
         o->s30 = 0;
-        r = func_L39_0062F1D8(g, g->pl->b42[1], &f);
+        r = hero_sequence_forced_pitch_mp(g, g->pl->b42[1], &f);
         if (r != 0 || o->b32 != 0) {
             if (f != 0.0f) {
                 c1 = 0.05f;
@@ -161,22 +163,22 @@ void func_L39_00629780(G_0062BF58 *g) {
             }
             if (r != 0 && (o->b32 == 0 || o->b22[1] != 0)) {
                 if (x == 0) {
-                    func_L01_00437170((u8 *)g->pl, (u8 *)o, 0, 0, 0xF, 0);
+                    moby_anim_layer_blend_from_pose((u8 *)g->pl, (u8 *)o, 0, 0, 0xF, 0);
                 }
                 o->b33 = 0;
                 o->b32 = 1;
             }
             if (r == 0) {
-                s32 v = func_L39_0062F1C0(g, g->pl, g->pl->b42[1]);
+                s32 v = hero_layer_sequence_or_default_mp(g, g->pl, g->pl->b42[1]);
                 if (o->b33 == 0) {
                     s32 a;
                     o->b33 = 1;
                     if (g->w620 < 0) {
                         a = 1.0f / g->f614;
                     } else {
-                        a = D_L39_00246270[g->w620];
+                        a = hero_anim_layer_blend_ticks_us[g->w620];
                     }
-                    func_L01_00437170((u8 *)g->pl, (u8 *)o, v, g->pl->b41, a, 0);
+                    moby_anim_layer_blend_from_pose((u8 *)g->pl, (u8 *)o, v, g->pl->b41, a, 0);
                     if (fg != 0) {
                         o->b32 = 0;
                     }
@@ -185,9 +187,9 @@ void func_L39_00629780(G_0062BF58 *g) {
                     if (g->w620 < 0) {
                         a = 1.0f / g->f614;
                     } else {
-                        a = D_L39_00246270[g->w620];
+                        a = hero_anim_layer_blend_ticks_us[g->w620];
                     }
-                    func_L01_00437170((u8 *)g->pl, (u8 *)o, v, g->pl->b41, a, 0);
+                    moby_anim_layer_blend_from_pose((u8 *)g->pl, (u8 *)o, v, g->pl->b41, a, 0);
                 } else if (!diff) {
                     o->b32 = 0;
                     o->w34 = fading;
@@ -201,22 +203,22 @@ void func_L39_00629780(G_0062BF58 *g) {
                     o->b6[j] = 0;
                 }
             }
-            func_L39_005A8F80(g->pl, o);
+            moby_anim_layer_update_mp(g->pl, o);
         } else {
             if (x == 0) {
-                s32 v = func_L39_0062F1C0(g, g->pl, g->pl->b42[1]);
+                s32 v = hero_layer_sequence_or_default_mp(g, g->pl, g->pl->b42[1]);
                 if (!diff && o->b22[0] != 0xFF) {
                     for (k = 0; k < 2; k++) {
-                        o->b22[k] = func_L39_0062F1C0(g, g->pl, g->pl->b42[k]);
+                        o->b22[k] = hero_layer_sequence_or_default_mp(g, g->pl, g->pl->b42[k]);
                     }
                 } else if (o->b22[1] != v && fg != 0) {
                     s32 a;
                     if (g->w620 < 0) {
                         a = 1.0f / g->f614;
                     } else {
-                        a = D_L39_00246270[g->w620];
+                        a = hero_anim_layer_blend_ticks_us[g->w620];
                     }
-                    func_L01_00437170((u8 *)g->pl, (u8 *)o, v, g->pl->b41, a, 0);
+                    moby_anim_layer_blend_from_pose((u8 *)g->pl, (u8 *)o, v, g->pl->b41, a, 0);
                 }
                 if (!diff && o->b22[0] != 0xFF) {
                     o->b20 = g->pl->b40;
@@ -239,7 +241,7 @@ void func_L39_00629780(G_0062BF58 *g) {
                     }
                 }
             }
-            func_L39_005A8F80(g->pl, o);
+            moby_anim_layer_update_mp(g->pl, o);
         }
     }
 }

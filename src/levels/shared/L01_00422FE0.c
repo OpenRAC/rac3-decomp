@@ -1,40 +1,42 @@
 #include "common.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/l01_00422fe0.h"
 
 typedef int s128 __attribute__((mode(TI)));
 
 /* localdecomp:start func_L01_00422FE0 */
-extern void func_L01_003FE938_00422FE0();
+extern void text_screen_enter();
 
-/* Forwards its arguments unchanged to func_L01_003FE938. */
+/* Forwards its arguments unchanged to `text_screen_enter`. */
 void func_L01_00422FE0(void) {
-    func_L01_003FE938_00422FE0();
+    text_screen_enter();
 }
 /* localdecomp:end func_L01_00422FE0 */
 
 /* localdecomp:start func_L01_00423000 */
-extern void func_L01_003FEA00_00423000();
+extern void text_screen_leave();
 
-/* Forwards its arguments unchanged to func_L01_003FEA00. */
+/* Forwards its arguments unchanged to `text_screen_leave`. */
 void func_L01_00423000(void) {
-    func_L01_003FEA00_00423000();
+    text_screen_leave();
 }
 /* localdecomp:end func_L01_00423000 */
 
 /* localdecomp:start func_L01_00423020 */
-extern void func_L01_003FEA68_00423020();
+extern void text_screen_update();
 
-/* Forwards its arguments unchanged to func_L01_003FEA68. */
+/* Forwards its arguments unchanged to `text_screen_update`. */
 void func_L01_00423020(void) {
-    func_L01_003FEA68_00423020();
+    text_screen_update();
 }
 /* localdecomp:end func_L01_00423020 */
 
 /* localdecomp:start func_L01_00423040 */
-extern void func_L01_003FF240_00423040();
+extern void text_screen_draw();
 
-/* Forwards its arguments unchanged to func_L01_003FF240. */
+/* Forwards its arguments unchanged to `text_screen_draw`. */
 void func_L01_00423040(void) {
-    func_L01_003FF240_00423040();
+    text_screen_draw();
 }
 /* localdecomp:end func_L01_00423040 */
 

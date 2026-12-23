@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0051DB38 (src/levels/shared/L39_0051CEF8.c) */
 /* localdecomp:start func_L39_0051D720 */
@@ -18,28 +20,28 @@ typedef struct {
     s32 f94;
     s32 f98;
     s32 f9C;
-} P_0051DB38;
+} MorphCreatureSpawnVars;
 typedef struct {
     u8 pad0[0x10];
     s32 f10;
-} Q_0051DB38;
+} MorphCreatureSpawnClass;
 typedef struct {
     u8 pad0[0x10];
     V4_0051DB38 v10;
     u8 b20;
     u8 pad21[3];
-    Q_0051DB38 *p24;
+    MorphCreatureSpawnClass *p24;
     u8 pad28[8];
     u8 b30;
     u8 b31;
     s16 s32;
     u8 pad34[0x34];
-    P_0051DB38 *p68;
+    MorphCreatureSpawnVars *p68;
     u8 pad6C[0x2C];
     s32 f98;
     u8 pad9C[0x54];
     V4_0051DB38 vF0;
-} O_0051DB38;
+} MorphCreatureSpawnMoby;
 typedef struct {
     u8 pad0[0x40];
     V4_0051DB38 v40;
@@ -49,22 +51,22 @@ typedef struct {
     s16 s2D8;
     u8 pad2DA[0x226A];
     s32 f2544;
-} A_0051DB38;
-extern O_0051DB38 *func_003BCFB0(s32, s32);
+} MorphCreatureSpawnPlayer;
+extern MorphCreatureSpawnMoby *func_003BCFB0(s32, s32);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_003CE740(V4_0051DB38 *, V4_0051DB38 *, s32, s32, s32);
-extern s16 func_L39_005B24C8(s32, s32);
-extern void func_L39_0051DE88(O_0051DB38 *);
-extern void func_003C26C8(O_0051DB38 *);
-extern V4_0051DB38 D_L39_0025F860[];
-extern s32 D_001A5F78[];
+extern s16 rand_int_mp_us(s32, s32);
+extern void mp_morph_list_add(MorphCreatureSpawnMoby *);
+extern void func_003C26C8(MorphCreatureSpawnMoby *);
+extern V4_0051DB38 coll_hit_point_mp_us[];
+extern s32 net_time_us[];
 
 /* Spawns a moby of class 0x1080 near the parent a0, copying its position and rotation, nudging it
  * by a1's vectors and a line check, setting random timers and a time-based speed from a2, and
  * returns it. */
-O_0051DB38 *func_L39_0051D720(O_0051DB38 *a0, A_0051DB38 *a1, s32 a2) {
-    O_0051DB38 *o = func_003BCFB0(0x1080, 0xA0);
-    P_0051DB38 *p;
+MorphCreatureSpawnMoby *mp_morph_creature_spawn(MorphCreatureSpawnMoby *a0, MorphCreatureSpawnPlayer *a1, s32 a2) {
+    MorphCreatureSpawnMoby *o = func_003BCFB0(0x1080, 0xA0);
+    MorphCreatureSpawnVars *p;
     V4_0051DB38 tmp;
     f32 t;
 
@@ -84,22 +86,22 @@ O_0051DB38 *func_L39_0051D720(O_0051DB38 *a0, A_0051DB38 *a1, s32 a2) {
         tmp = o->v10;
         tmp.z += 1.0f;
         if (func_003CE740(&tmp, &o->v10, 2, 0, 0)) {
-            func_00388830(&tmp, &D_L39_0025F860[2], 0.005f);
-            vec_add_ab(&o->v10, &D_L39_0025F860[0], &tmp);
+            func_00388830(&tmp, &coll_hit_point_mp_us[2], 0.005f);
+            vec_add_ab(&o->v10, &coll_hit_point_mp_us[0], &tmp);
         }
         o->b20 = 0;
         p->s76 = 0;
-        p->s74 = func_L39_005B24C8(120, 300);
+        p->s74 = rand_int_mp_us(120, 300);
         p->f90 = 600;
         p->f94 = 30;
         p->f7C = 0;
         p->f98 = 0;
         p->f9C = a1->f2544;
         o->b20 = 3;
-        func_L39_0051DE88(o);
+        mp_morph_list_add(o);
         o->f98 = o->p24->f10;
         p->f88 = 1.0f;
-        t = (f32)(a2 - D_001A5F78[0]) / 1000.0f;
+        t = (f32)(a2 - net_time_us[0]) / 1000.0f;
         if (t < 0.0f) {
             t = 0.017f;
         }

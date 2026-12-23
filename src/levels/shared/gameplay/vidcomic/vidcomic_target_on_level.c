@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_31.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     f32 f0;
@@ -18,15 +20,15 @@ typedef struct {
 } Obj_00349D18;
 
 /* localdecomp:start func_L31_00349350 */
-extern f32 D_L31_001DD018;
+extern f32 vidcomic_target_height_margin;
 
 /* Returns 1 if the point's height is below the moby's z plus a margin, so the hero is not far
    above it. */
-s32 func_L31_00349350(void *moby, void *point) {
+s32 vidcomic_target_on_level(void *moby, void *point) {
     s32 result;
 
     result = 1;
-    if (!((*(f32 *)((u8 *)point + 8)) < ((*(f32 *)((u8 *)moby + 0x18)) + D_L31_001DD018))) {
+    if (!((*(f32 *)((u8 *)point + 8)) < ((*(f32 *)((u8 *)moby + 0x18)) + vidcomic_target_height_margin))) {
         result = 0;
     }
     return result;

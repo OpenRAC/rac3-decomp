@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 typedef struct {
     u8 pad0[0x740];
@@ -10,13 +11,13 @@ typedef struct {
 } Global_L02_004B4968;
 
 /* localdecomp:start func_L02_004B4968 */
-extern Global_L02_004B4968 D_001A4BE0;
+extern Global_L02_004B4968 hero_us;
 extern void func_L02_00422FA0(u8 *, f32 *, f32 *, f32, f32, f32);
 
 /* When the hero global's mode is 0x81 or 0x50, turns the target object toward its two stored angles
  * via func_L02_00422FA0 with fixed rate limits. */
-void func_L02_004B4968(void) {
-    Global_L02_004B4968 *global = &D_001A4BE0;
+void hero_body_wobble_update_us(void) {
+    Global_L02_004B4968 *global = &hero_us;
     if (global->mode != 0x81 && global->mode != 0x50) {
         return;
     }

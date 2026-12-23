@@ -1,36 +1,38 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003C1528 (src/levels/07_annihilation_nation/L07_003C1528.c): pulse step
- * 0.06f -> 0.05f (60 Hz), $gp slots 0x40 higher (D_001DE590_sda, D_L07_001DE594/5) */
+ * 0.06f -> 0.05f (60 Hz), $gp slots 0x40 higher (D_001DE590_sda, `arena_menu_cursor_us`/5) */
 /* localdecomp:start func_L07_003BFBD8 */
 typedef struct {
     u8 b0;
     u8 pad1;
     s16 h2;
     u8 pad4[0x20];
-} E_003BFBD8;
+} ArenaMenuEntryUs;
 extern u8 *D_001DE590_sda;
 __asm__(".extern D_001DE590_sda, 4");
-extern u8 D_L07_001DE594;
+extern u8 arena_menu_cursor_us;
 __asm__(".extern D_L07_001DE594, 1");
-extern u8 D_L07_001DE595;
+extern u8 arena_menu_window_top_us;
 __asm__(".extern D_L07_001DE595, 1");
-extern E_003BFBD8 D_L07_002BC920[];
-extern u8 *D_001D52FC;
-extern u8 D_00142CA0[];
-extern s32 func_L01_0044F2E8(s32, s32, s32, s32, s32, s32, s32);
+extern ArenaMenuEntryUs arena_challenge_menu_table[];
+extern u8 *hero_pad_us;
+extern u8 item_owned_us[];
+extern s32 message_slot_show(s32, s32, s32, s32, s32, s32, s32);
 extern void func_0039FF28(s32, s32, s32);
 extern void func_003A2F98(void *);
-extern void func_L07_003BFE70(void *);
-extern void func_L07_003BF3B0(s32);
-extern s32 func_L07_00334330(s32);
-extern void func_L07_003BF5F0(u8 *);
-extern void func_L01_00512568(s32, f32 *, f32 *);
-extern s32 func_L01_00512480(s32, f32, f32);
+extern void arena_menu_refresh(void *);
+extern void arena_menu_close(s32);
+extern s32 arena_challenge_weapon(s32);
+extern void arena_start_selected_challenge(u8 *);
+extern void gui_element_get_position(s32, f32 *, f32 *);
+extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 func_003894A0(s32, s32, f32);
-extern s32 func_L01_005130C8(s32, s32);
+extern s32 gui_element_set_colour(s32, s32);
 
-s32 func_L07_003BFBD8(void) {
+s32 arena_menu_input_us(void) {
     u8 *self;
     u8 *st;
     s32 r;
@@ -44,44 +46,44 @@ s32 func_L07_003BFBD8(void) {
     self = D_001DE590_sda;
     st = *(u8 **)(self + 0x68);
     r = 0;
-    func_L01_0044F2E8(0, 5, 0, 1, 0, 0, 0);
-    buttons = *(u32 *)(D_001D52FC + 0x1C4);
+    message_slot_show(0, 5, 0, 1, 0, 0, 0);
+    buttons = *(u32 *)(hero_pad_us + 0x1C4);
     if (buttons & 0x1000) {
-        if (D_L07_001DE594 != 0) {
+        if (arena_menu_cursor_us != 0) {
             func_0039FF28(3, 0, 0);
-            D_L07_001DE594 = D_L07_001DE594 - 1;
-            if (D_L07_001DE594 < D_L07_001DE595) {
-                D_L07_001DE595 = D_L07_001DE595 - 1;
+            arena_menu_cursor_us = arena_menu_cursor_us - 1;
+            if (arena_menu_cursor_us < arena_menu_window_top_us) {
+                arena_menu_window_top_us = arena_menu_window_top_us - 1;
             }
-            func_L07_003BFE70(self);
+            arena_menu_refresh(self);
         }
-        func_003A2F98(D_001D52FC);
+        func_003A2F98(hero_pad_us);
     } else if (buttons & 0x4000) {
-        if (D_L07_001DE594 < st[0x39] + st[0x3A] - 1) {
+        if (arena_menu_cursor_us < st[0x39] + st[0x3A] - 1) {
             func_0039FF28(3, 0, 0);
-            D_L07_001DE594 = D_L07_001DE594 + 1;
-            if (D_L07_001DE594 - D_L07_001DE595 >= 5) {
-                D_L07_001DE595 = D_L07_001DE595 + 1;
+            arena_menu_cursor_us = arena_menu_cursor_us + 1;
+            if (arena_menu_cursor_us - arena_menu_window_top_us >= 5) {
+                arena_menu_window_top_us = arena_menu_window_top_us + 1;
             }
-            func_L07_003BFE70(self);
+            arena_menu_refresh(self);
         }
-        func_003A2F98(D_001D52FC);
+        func_003A2F98(hero_pad_us);
     } else if (buttons & 0x10) {
         r = 1;
-        func_L07_003BF3B0((s32)self);
-        func_003A2F98(D_001D52FC);
+        arena_menu_close((s32)self);
+        func_003A2F98(hero_pad_us);
     } else if (buttons & 0x40) {
-        E_003BFBD8 *e = &D_L07_002BC920[st[0x38]];
+        ArenaMenuEntryUs *e = &arena_challenge_menu_table[st[0x38]];
         if (e->b0 == 0) {
-            s32 idx = func_L07_00334330(e->h2);
-            if (idx != -1 && D_00142CA0[idx] == 0) {
+            s32 idx = arena_challenge_weapon(e->h2);
+            if (idx != -1 && item_owned_us[idx] == 0) {
                 func_0039FF28(5, 0, 0);
                 return 2;
             }
         }
         func_0039FF28(4, 0, 0);
-        func_L07_003BF5F0(self);
-        func_003A2F98(D_001D52FC);
+        arena_start_selected_challenge(self);
+        func_003A2F98(hero_pad_us);
         r = 3;
     }
     w = *(f32 *)(st + 0x28) + 0.05f;
@@ -89,12 +91,12 @@ s32 func_L07_003BFBD8(void) {
     if (2.0f < w) {
         *(f32 *)(st + 0x28) = w - 2.0f;
     }
-    id = 0x470024 + (D_L07_001DE594 - D_L07_001DE595);
-    func_L01_00512568(id, &buf[0], &buf[1]);
-    func_L01_00512480(0x470023, buf[0], buf[1]);
+    id = 0x470024 + (arena_menu_cursor_us - arena_menu_window_top_us);
+    gui_element_get_position(id, &buf[0], &buf[1]);
+    gui_element_set_position(0x470023, buf[0], buf[1]);
     t = *(f32 *)(st + 0x28);
     u = (t <= 1.0f) ? t : 2.0f - t;
-    func_L01_005130C8(id, func_003894A0(0x66D6EEFA, 0x80FFFFFF, u));
+    gui_element_set_colour(id, func_003894A0(0x66D6EEFA, 0x80FFFFFF, u));
     return r;
 }
 /* localdecomp:end func_L07_003BFBD8 */

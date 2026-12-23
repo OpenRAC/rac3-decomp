@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L01_0035D738 (src/levels/shared/L01_0035C8D0.c) */
+/* NTSC-U counterpart of `agent_pod_open` (src/levels/shared/L01_0035C8D0.c) */
 typedef int s128 __attribute__((mode(TI)));
 extern f32 func_00388770(void *);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 func_00388770(void *);
 
 /* localdecomp:start func_L01_0035C9F0 */
@@ -11,7 +13,7 @@ typedef struct {
     u8 a;
     u8 b;
     u8 pad[0xEE];
-} Row_0035D738;
+} AgentsGloveWeaponRow;
 
 typedef struct {
     u8 pad0[0x20];
@@ -33,33 +35,33 @@ typedef struct {
     u8 b25ED;
     u8 pad4[0x28BC - 0x25EE];
     s32 f28BC;
-} G_0035D738;
+} AgentsGloveHeroView;
 
-extern u8 *D_001D52FC;
-extern u8 D_00142617[];
-extern Row_0035D738 D_L01_002C5640[];
+extern u8 *hero_pad_us;
+extern u8 agents_weapon_row_us[];
+extern AgentsGloveWeaponRow weapon_table_l01_us[];
 extern f32 D_L01_002F4DBC[];
-extern s32 D_L01_001DD728;
+extern s32 agents_out_count_us;
 
 extern void func_003BDA38(void *, s32, void *);
-extern void func_L01_004C3888(void *out, void *in, s32 a, s32 b, f32 c, f32 d, f32 e, f32 f);
-extern s32 func_L01_004C3E68(f32 h, void *a, void *b, void *c, void *d, void *e, s32 f, s32 g);
+extern void lob_velocity(void *out, void *in, s32 a, s32 b, f32 c, f32 d, f32 e, f32 f);
+extern s32 throw_landing_find_us(f32 h, void *a, void *b, void *c, void *d, void *e, s32 f, s32 g);
 extern s32 func_00388398(void *);
-extern s32 func_L01_0050DA08(s32 item);
-extern void func_L01_004E6A08(s32);
+extern s32 ammo_get(s32 item);
+extern void hero_fire_anim_us(s32);
 extern void func_0039FE80(s32, s32, void *);
-extern s32 func_L01_0050D8F8(s32, s32);
-extern s32 func_L01_003C15A8(void);
-extern u8 *func_L01_003C0F78(void *, void *);
-extern u8 D_001A4C60[];
+extern s32 ammo_use(s32, s32);
+extern s32 agent_slot_free(void);
+extern u8 *agent_spawn_us(void *, void *);
+extern u8 hero_position_us[];
 extern void func_00388830(void *, void *, f32);
-extern u8 *func_L01_0035D178(s128 *pos, s128 *velocity);
-extern void func_L01_004E6CB0(void);
-extern void func_L01_0035CDA0(u8 *glove);
+extern u8 *agent_pod_spawn_us(s128 *pos, s128 *velocity);
+extern void hero_fire_stop(void);
+extern void agents_marker_draw(u8 *glove);
 extern void func_L01_004026A0_0035C9F0(void *, void *);
 
 /* agents_glove_update: the Agents of Doom glove's update */
-void func_L01_0035C9F0(u8 *glove)
+void agents_glove_update_us(u8 *glove)
 {
     Vars_0035D738 *vars = *(Vars_0035D738 **)(glove + 0x68);
     f32 v[8];
@@ -73,20 +75,20 @@ void func_L01_0035C9F0(u8 *glove)
     func_003BDA38(glove, 0, &v[0]);
     pos = &v[4];
     speed = 4.5f;
-    if ((*(G_0035D738 *)&D_001A4BE0).f16B0 == 2) {
+    if ((*(AgentsGloveHeroView *)&hero_us).f16B0 == 2) {
         speed = 11.0f;
     }
-    func_L01_004C3888(pos, &v[0], 0, 0, 1.5f, speed, 0.25f, 0.0030555557f);
+    lob_velocity(pos, &v[0], 0, 0, 1.5f, speed, 0.25f, 0.0030555557f);
     ready = 1;
-    vars->w24 = func_L01_004C3E68(0.0030555557f, &v[0], pos, vars, (u8 *)vars + 0x10, glove, 0, (s32)((u8 *)vars + 0x2C));
-    if ((*(G_0035D738 *)&D_001A4BE0).f25C4 == 0x1D) {
-        if (func_00388398(&(*(G_0035D738 *)&D_001A4BE0).f28BC) == 0) {
+    vars->w24 = throw_landing_find_us(0.0030555557f, &v[0], pos, vars, (u8 *)vars + 0x10, glove, 0, (s32)((u8 *)vars + 0x2C));
+    if ((*(AgentsGloveHeroView *)&hero_us).f25C4 == 0x1D) {
+        if (func_00388398(&(*(AgentsGloveHeroView *)&hero_us).f28BC) == 0) {
             ready = 0;
         }
     } else {
-        (*(G_0035D738 *)&D_001A4BE0).f28BC = 0x28;
+        (*(AgentsGloveHeroView *)&hero_us).f28BC = 0x28;
     }
-    level = (D_L01_002C5640 + D_00142617[0])->b;
+    level = (weapon_table_l01_us + agents_weapon_row_us[0])->b;
     if (glove[0x31] != 0) {
         D_L01_002F4DBC[0] = 0.1f;
     }
@@ -97,43 +99,43 @@ void func_L01_0035C9F0(u8 *glove)
         vars->armed = 1;
         vars->w24 = 0;
     case 1:
-        if (((*(s32 *)(D_001D52FC + 0x1A4) & (*(G_0035D738 *)&D_001A4BE0).f1210) ||
-             ((*(s32 *)(D_001D52FC + 0x1A4) & 8) && (*(G_0035D738 *)&D_001A4BE0).f25C4 == 0x1D)) &&
-            (*(G_0035D738 *)&D_001A4BE0).b25ED == 0 && ready && vars->armed != 0 && D_L01_001DD728 < 8 && vars->delay == 0) {
-            if (func_L01_0050DA08(-1)) {
-                func_L01_004E6A08(-1);
+        if (((*(s32 *)(hero_pad_us + 0x1A4) & (*(AgentsGloveHeroView *)&hero_us).f1210) ||
+             ((*(s32 *)(hero_pad_us + 0x1A4) & 8) && (*(AgentsGloveHeroView *)&hero_us).f25C4 == 0x1D)) &&
+            (*(AgentsGloveHeroView *)&hero_us).b25ED == 0 && ready && vars->armed != 0 && agents_out_count_us < 8 && vars->delay == 0) {
+            if (ammo_get(-1)) {
+                hero_fire_anim_us(-1);
                 glove[0x20] = 2;
                 vars->timer = 0x14;
                 vars->delay = 0x2D;
             } else {
                 func_0039FE80(0, 0, glove);
             }
-        } else if (!func_L01_0050DA08(-1) || D_L01_001DD728 >= 8) {
-            if (*(s32 *)(D_001D52FC + 0x1A4) & (*(G_0035D738 *)&D_001A4BE0).f1210) {
+        } else if (!ammo_get(-1) || agents_out_count_us >= 8) {
+            if (*(s32 *)(hero_pad_us + 0x1A4) & (*(AgentsGloveHeroView *)&hero_us).f1210) {
                 func_0039FE80(0, 0, glove);
             }
         }
         break;
     case 2:
         if (func_00388398(&vars->timer)) {
-            func_L01_0050D8F8(-1, 1);
-            if (level >= 3 && func_L01_003C15A8()) {
+            ammo_use(-1, 1);
+            if (level >= 3 && agent_slot_free()) {
                 for (i = 3; i >= 0; i--) {
-                    if (func_L01_003C15A8()) {
-                        func_L01_003C0F78(glove, D_001A4C60);
-                        D_L01_001DD728++;
+                    if (agent_slot_free()) {
+                        agent_spawn_us(glove, hero_position_us);
+                        agents_out_count_us++;
                     }
                 }
-                func_L01_004E6CB0();
+                hero_fire_stop();
                 glove[0x20] = 3;
                 vars->timer = 10;
             } else {
                 if (func_00388770(pos) > 0.33333334f) {
                     func_00388830(pos, pos, 0.33333334f);
                 }
-                pod = func_L01_0035D178((s128 *)&v[0], (s128 *)pos);
+                pod = agent_pod_spawn_us((s128 *)&v[0], (s128 *)pos);
                 *(u8 **)(pod + 0xB8) = glove;
-                func_L01_004E6CB0();
+                hero_fire_stop();
                 glove[0x20] = 3;
                 vars->timer = 10;
             }
@@ -145,6 +147,6 @@ void func_L01_0035C9F0(u8 *glove)
         }
         break;
     }
-    func_L01_004026A0_0035C9F0(func_L01_0035CDA0, glove);
+    func_L01_004026A0_0035C9F0(agents_marker_draw, glove);
 }
 /* localdecomp:end func_L01_0035C9F0 */

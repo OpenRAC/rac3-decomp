@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_21.h"
 
 /* declared by functions of L21_003AA740.c, which this file was cut from */
-extern void func_L21_003AABA0(void *);
+extern void holo_screen_draw(void *);
 
 /* localdecomp:start func_L21_003AABA0 */
 #include "vu0.h"
@@ -13,7 +15,7 @@ typedef struct {
     unsigned long u78;
     unsigned long u80;
     unsigned long gif;
-} Q_003AABA0;
+} HoloScreenQuad;
 
 typedef struct {
     s32 pad0;
@@ -23,38 +25,38 @@ typedef struct {
     s32 texture_id;
     f32 v_start;
     f32 v_end;
-} P_003AABA0;
+} HoloScreenDrawVars;
 
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 pad20[0x68 - 0x20];
-    P_003AABA0 *pvars;
+    HoloScreenDrawVars *pvars;
     u8 pad6C[0xAA - 0x6C];
     s16 moby_class;
     u8 padAC[0xF4 - 0xAC];
     f32 rot_y;
     f32 rot_z;
-} M_003AABA0;
+} HoloScreenDrawMoby;
 
-extern vu0_v4 D_L21_001DE140[] __attribute__((section(".sdata")));
+extern vu0_v4 holo_screen_corners[] __attribute__((section(".sdata")));
 __asm__(".extern D_L21_001DE140, 4");
-extern vu0_v4 D_L21_001D9B80 __attribute__((section(".sdata")));
-extern vu0_v4 D_L21_001D9BA0 __attribute__((section(".sdata")));
-extern long func_00389598(s32);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_0038D890(void *, void *, void *, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_003D2DA0(void *, s32, s32);
+extern vu0_v4 holo_screen_rot_y_axis __attribute__((section(".sdata")));
+extern vu0_v4 holo_screen_rot_z_axis __attribute__((section(".sdata")));
+extern long fx_tex0(s32);
+extern f32 angle_add(f32, f32);
+extern void vec_rotate_axis(void *, void *, void *, f32);
+extern void vec_scale(void *, void *, f32);
+extern void fx_quad_draw(void *, s32, s32);
 
 /* Draws the screen as up to three stacked quads: a band 0.1 tall with its own tint sweeps up the
    1.4 unit tall picture, with the normal picture below and above it. Then advances the sweep
    position by its speed, wrapping at 1. The moby class (0x1BCC to 0x1BCE) sets the size. */
-void func_L21_003AABA0(void *moby_ptr)
+void holo_screen_draw(void *moby_ptr)
 {
-    M_003AABA0 *moby = moby_ptr;
-    P_003AABA0 *pvars = moby->pvars;
-    Q_003AABA0 quad;
+    HoloScreenDrawMoby *moby = moby_ptr;
+    HoloScreenDrawVars *pvars = moby->pvars;
+    HoloScreenQuad quad;
     vu0_v4 t;
     vu0_v4 w;
     s32 visible_parts;
@@ -82,7 +84,7 @@ void func_L21_003AABA0(void *moby_ptr)
             if (skip) {
                 break;
             }
-            quad.u78 = func_00389598(pvars->texture_id);
+            quad.u78 = fx_tex0(pvars->texture_id);
             quad.u80 = 0xFF9000000260L;
             quad.u70 = 0;
             quad.gif = (0x8000L << 25) | 0x48;
@@ -97,28 +99,28 @@ void func_L21_003AABA0(void *moby_ptr)
             for (j = 0; j < 4; j++) {
                 if (j < 2) {
                     quad.uv[j][1] = pvars->v_start;
-                    func_0038D890(&t, &D_L21_001DE140[j], &D_L21_001D9B80, func_0038DAB8(moby->rot_y, 0.0f));
+                    vec_rotate_axis(&t, &holo_screen_corners[j], &holo_screen_rot_y_axis, angle_add(moby->rot_y, 0.0f));
                 } else {
-                    w = D_L21_001DE140[j];
+                    w = holo_screen_corners[j];
                     w.z = band_height + 0.05f - 0.7f;
                     quad.uv[j][1] = (1.0f - (band_height + 0.05f) / 1.4f) * pvars->v_end;
-                    func_0038D890(&t, &w, &D_L21_001D9B80, func_0038DAB8(moby->rot_y, 0.0f));
+                    vec_rotate_axis(&t, &w, &holo_screen_rot_y_axis, angle_add(moby->rot_y, 0.0f));
                 }
-                func_0038D890(&t, &t, &D_L21_001D9BA0, func_0038DAB8(moby->rot_z, 1.5707964f));
+                vec_rotate_axis(&t, &t, &holo_screen_rot_z_axis, angle_add(moby->rot_z, 1.5707964f));
                 switch (moby->moby_class) {
                 case 0x1BCC:
-                    func_0038CE20(&t, &t, 1.0f);
+                    vec_scale(&t, &t, 1.0f);
                     break;
                 case 0x1BCD:
-                    func_0038CE20(&t, &t, 1.4f);
+                    vec_scale(&t, &t, 1.4f);
                     break;
                 case 0x1BCE:
-                    func_0038CE20(&t, &t, 1.7f);
+                    vec_scale(&t, &t, 1.7f);
                     break;
                 }
                 vec_add_ba(&quad.v[j], &moby->pos, &t);
             }
-            func_003D2DA0(&quad, 0, 0);
+            fx_quad_draw(&quad, 0, 0);
             break;
         }
         case 2: {
@@ -128,7 +130,7 @@ void func_L21_003AABA0(void *moby_ptr)
             if (!(visible_parts & 2)) {
                 break;
             }
-            quad.u78 = func_00389598(pvars->texture_id);
+            quad.u78 = fx_tex0(pvars->texture_id);
             quad.u80 = 0xFF9000000260L;
             quad.u70 = 0;
             quad.gif = (0x8000L << 25) | 0x48;
@@ -143,40 +145,40 @@ void func_L21_003AABA0(void *moby_ptr)
             for (j = 0; j < 4; j++) {
                 if (j < 2) {
                     y = band_height + 0.05f;
-                    w = D_L21_001DE140[j];
+                    w = holo_screen_corners[j];
                     if (1.4f < y) {
                         w.z = 0.7f;
                     } else {
                         w.z = y - 0.7f;
                     }
                     quad.uv[j][1] = (1.0f - y / 1.4f) * (pvars->v_end + 0.05f);
-                    func_0038D890(&t, &w, &D_L21_001D9B80, func_0038DAB8(moby->rot_y, 0.0f));
+                    vec_rotate_axis(&t, &w, &holo_screen_rot_y_axis, angle_add(moby->rot_y, 0.0f));
                 } else {
                     y = band_height - 0.05f;
-                    w = D_L21_001DE140[j];
+                    w = holo_screen_corners[j];
                     if (y < 0.0f) {
                         w.z = -0.7f;
                     } else {
                         w.z = y - 0.7f;
                     }
                     quad.uv[j][1] = (1.0f - y / 1.4f) * (pvars->v_end - 0.05f);
-                    func_0038D890(&t, &w, &D_L21_001D9B80, func_0038DAB8(moby->rot_y, 0.0f));
+                    vec_rotate_axis(&t, &w, &holo_screen_rot_y_axis, angle_add(moby->rot_y, 0.0f));
                 }
-                func_0038D890(&t, &t, &D_L21_001D9BA0, func_0038DAB8(moby->rot_z, 1.5707964f));
+                vec_rotate_axis(&t, &t, &holo_screen_rot_z_axis, angle_add(moby->rot_z, 1.5707964f));
                 switch (moby->moby_class) {
                 case 0x1BCC:
-                    func_0038CE20(&t, &t, 1.0f);
+                    vec_scale(&t, &t, 1.0f);
                     break;
                 case 0x1BCD:
-                    func_0038CE20(&t, &t, 1.4f);
+                    vec_scale(&t, &t, 1.4f);
                     break;
                 case 0x1BCE:
-                    func_0038CE20(&t, &t, 1.7f);
+                    vec_scale(&t, &t, 1.7f);
                     break;
                 }
                 vec_add_ba(&quad.v[j], &moby->pos, &t);
             }
-            func_003D2DA0(&quad, 0, 0);
+            fx_quad_draw(&quad, 0, 0);
             break;
         }
         case 4: {
@@ -185,7 +187,7 @@ void func_L21_003AABA0(void *moby_ptr)
             if (!(visible_parts & 4)) {
                 break;
             }
-            quad.u78 = func_00389598(pvars->texture_id);
+            quad.u78 = fx_tex0(pvars->texture_id);
             quad.u80 = 0xFF9000000260L;
             quad.u70 = 0;
             quad.gif = (0x8000L << 25) | 0x48;
@@ -199,29 +201,29 @@ void func_L21_003AABA0(void *moby_ptr)
             quad.uv[3][0] = 1.0f;
             for (j = 0; j < 4; j++) {
                 if (j < 2) {
-                    w = D_L21_001DE140[j];
+                    w = holo_screen_corners[j];
                     w.z = band_height - 0.05f - 0.7f;
                     quad.uv[j][1] = (1.0f - (band_height - 0.05f) / 1.4f) * pvars->v_end;
-                    func_0038D890(&t, &w, &D_L21_001D9B80, func_0038DAB8(moby->rot_y, 0.0f));
+                    vec_rotate_axis(&t, &w, &holo_screen_rot_y_axis, angle_add(moby->rot_y, 0.0f));
                 } else {
                     quad.uv[j][1] = pvars->v_end;
-                    func_0038D890(&t, &D_L21_001DE140[j], &D_L21_001D9B80, func_0038DAB8(moby->rot_y, 0.0f));
+                    vec_rotate_axis(&t, &holo_screen_corners[j], &holo_screen_rot_y_axis, angle_add(moby->rot_y, 0.0f));
                 }
-                func_0038D890(&t, &t, &D_L21_001D9BA0, func_0038DAB8(moby->rot_z, 1.5707964f));
+                vec_rotate_axis(&t, &t, &holo_screen_rot_z_axis, angle_add(moby->rot_z, 1.5707964f));
                 switch (moby->moby_class) {
                 case 0x1BCC:
-                    func_0038CE20(&t, &t, 1.0f);
+                    vec_scale(&t, &t, 1.0f);
                     break;
                 case 0x1BCD:
-                    func_0038CE20(&t, &t, 1.4f);
+                    vec_scale(&t, &t, 1.4f);
                     break;
                 case 0x1BCE:
-                    func_0038CE20(&t, &t, 1.7f);
+                    vec_scale(&t, &t, 1.7f);
                     break;
                 }
                 vec_add_ba(&quad.v[j], &moby->pos, &t);
             }
-            func_003D2DA0(&quad, 0, 0);
+            fx_quad_draw(&quad, 0, 0);
             break;
         }
         }

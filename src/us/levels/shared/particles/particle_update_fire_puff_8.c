@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00469018 (src/levels/shared/L01_00465878.c): 0.012 -> 0.01; 0.976 -> 0.98 */
 #include "vu0.h"
@@ -19,7 +20,7 @@ extern s32 func_003883C8(u8 *);
 
 /* localdecomp:start func_L01_004659C0 */
 #include "vu0.h"
-void func_L01_004659C0(u8 *self) {
+void particle_update_fading_puff_us(u8 *self) {
     extern s32 func_003883C8(u8 *);
     extern void func_003C7CE0(u8 *);
     extern void func_003886E8(void *, void *, f32);

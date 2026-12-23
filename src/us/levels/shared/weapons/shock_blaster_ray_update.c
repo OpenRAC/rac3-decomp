@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0036AB88 (src/levels/shared/L01_00363E68.c). */
 #include "common.h"
 #include "vu0.h"
@@ -18,8 +20,8 @@ typedef struct {
     u8 *p1200;
     u8 pad2[0x24];
     s32 mode1228;
-} State_00366240;
-extern State_00366240 D_001A4BE0;
+} RefractorHeldItemView;
+extern RefractorHeldItemView hero_us;
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -32,7 +34,7 @@ extern s32 func_00388398(void *);
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
+extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
 typedef struct {
     u8 p0[0x80];
     s128 x80;
@@ -57,22 +59,22 @@ typedef struct {
 
 /* localdecomp:start func_L01_00369CC0 */
 #include "vu0.h"
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
-extern u8 *D_L01_002211EC[];
-extern u8 *D_L01_00221118[];
-void func_L01_00369CC0(u8 *obj) {
+extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
+extern u8 *sparkle_textures_us[];
+extern u8 *particle_type_textures_us[];
+void shock_blaster_ray_update_us(u8 *obj) {
     extern void func_003BFC18(void *, void *, s32);
-    extern s32 func_L01_004C7670(void);
-    extern void func_L01_004C6EC8(void *, void *);
+    extern s32 hero_ground_carry_check(void);
+    extern void vec_copy_unless_flag(void *, void *);
     extern s32 func_00388398(void *);
     extern void func_003BD360(void *);
     extern void func_00388830(void *, void *, f32);
     extern s32 func_0037E1D8(s32);
-    extern u8 *func_L01_0046C468(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern void func_L01_0036A198(u8 *);
-    extern void func_L01_004026A0(void (*)(u8 *), u8 *);
+    extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern void shock_blaster_ray_ribbon(u8 *);
+    extern void draw_callback_add(void (*)(u8 *), u8 *);
     extern f32 func_0037E250(f32, f32);
-    extern f32 func_L01_00440918(f32, f32);
+    extern f32 rand_range_signed(f32, f32);
     extern void func_003886C0(void *, void *, void *, f32);
     vu0_v4 samples[3];
     vu0_v4 head, point;
@@ -83,10 +85,10 @@ void func_L01_00369CC0(u8 *obj) {
     samples[0] = *(vu0_v4 *)(obj + 0x10);
     func_003BFC18(obj + 0x10, &samples[1], 1);
     samples[2] = *(vu0_v4 *)(obj + 0x10);
-    if (func_L01_004C7670()) {
-        func_L01_004C6EC8(obj + 0x10, obj + 0x10);
-        func_L01_004C6EC8(state + 0x50, state + 0x50);
-        func_L01_004C6EC8(state, state);
+    if (hero_ground_carry_check()) {
+        vec_copy_unless_flag(obj + 0x10, obj + 0x10);
+        vec_copy_unless_flag(state + 0x50, state + 0x50);
+        vec_copy_unless_flag(state, state);
     }
     if (obj[0x20] == 0) {
         vec_add_ab(state + 0x50, state + 0x50, state + 0x20);
@@ -97,12 +99,12 @@ void func_L01_00369CC0(u8 *obj) {
         func_00388830(&head, state + 0x20, -0.5f);
         vec_add_ba(&head, obj + 0x10, &head);
         rotation = func_0037E1D8(255);
-        particle = func_L01_0046C468(&head, D_L01_001D66B0, 2, 0x202080, rotation, 32, 16, 420000.0f, 420000.0f, 0.0f, 2);
-        if (particle) particle[2] = *D_L01_002211EC[0];
+        particle = particle_spawn_flame(&head, zero_vector_us_l01, 2, 0x202080, rotation, 32, 16, 420000.0f, 420000.0f, 0.0f, 2);
+        if (particle) particle[2] = *sparkle_textures_us[0];
         rotation = (rotation + 128) % 255;
-        particle = func_L01_0046C468(&head, D_L01_001D66B0, 2, 0x204080, rotation, 32, 16, 420000.0f, 420000.0f, 0.0f, 2);
-        if (particle) particle[2] = *D_L01_002211EC[0];
-        func_L01_004026A0(func_L01_0036A198, obj);
+        particle = particle_spawn_flame(&head, zero_vector_us_l01, 2, 0x204080, rotation, 32, 16, 420000.0f, 420000.0f, 0.0f, 2);
+        if (particle) particle[2] = *sparkle_textures_us[0];
+        draw_callback_add(shock_blaster_ray_ribbon, obj);
         for (i = 1; i >= 0; i--) {
             s32 spin;
             f32 len;
@@ -114,18 +116,18 @@ void func_L01_00369CC0(u8 *obj) {
             count = (s32)(t * 20.0f - angle);
             if (count >= 10) count = 9;
             else if (count <= 1) count = 2;
-            point.x += func_L01_00440918(0.0f, 0.04f);
-            point.y += func_L01_00440918(0.0f, 0.04f);
-            point.z += func_L01_00440918(0.0f, 0.04f);
+            point.x += rand_range_signed(0.0f, 0.04f);
+            point.y += rand_range_signed(0.0f, 0.04f);
+            point.z += rand_range_signed(0.0f, 0.04f);
             len = size * 0.2f * 210000.0f;
             count = (count);
             angle = angle * 5.0f * 0.000277777785f;
-            { u8 *spark = func_L01_0046C468(&point, state + 0x20, count, 0xFF1010, spin, 48, 0, size * 210000.0f, len, angle, 2);
-            if (spark) spark[2] = *D_L01_00221118[91]; }
+            { u8 *spark = particle_spawn_flame(&point, state + 0x20, count, 0xFF1010, spin, 48, 0, size * 210000.0f, len, angle, 2);
+            if (spark) spark[2] = *particle_type_textures_us[91]; }
             size *= 0.5f;
             len = size * 0.2f * 210000.0f;
-            { u8 *spark = func_L01_0046C468(&point, state + 0x20, count, 0x808080, spin, 48, 0, size * 210000.0f, len, angle, 2);
-            if (spark) spark[2] = *D_L01_00221118[91]; }
+            { u8 *spark = particle_spawn_flame(&point, state + 0x20, count, 0x808080, spin, 48, 0, size * 210000.0f, len, angle, 2);
+            if (spark) spark[2] = *particle_type_textures_us[91]; }
         }
     }
     if (*(f32 *)(obj + 0x10) < 2.0f || *(f32 *)(obj + 0x10) > 1021.0f ||

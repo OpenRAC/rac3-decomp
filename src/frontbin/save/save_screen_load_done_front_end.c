@@ -1,110 +1,112 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/save/save_screen_load_done_front_end.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
 
 
-extern s32 D_001425AC[];
+extern s32 level_1_requested[];
 extern s32 D_00143958[];
-extern s32 D_001D545C_gp_003B66F0;
-extern s32 D_001D545C_003B66F0;
-extern u8 D_001D5571_003B66F0;
-extern s32 D_001D5B74;
-extern s32 D_001D9D04;
-extern u8 D_001D5638;
+extern s32 level_current_gp_003B66F0;
+extern s32 level_current_003B66F0;
+extern u8 level_1_visited;
+extern s32 front_end_exit_requested;
+extern s32 level_requested;
+extern u8 save_load_just_completed;
 extern s32 D_0022CF90[];
-extern s32 D_001D8A9C;
-extern s32 D_001D8A40_003B66F0;
-extern s32 func_0039C048();
-extern void func_0039C220();
-extern void func_003A3FE0(void);
-extern s32 func_003A2750(s32);
-extern void func_0013BFE0(s32);
-extern void func_003A8F50(void);
+extern s32 save_data_buffer;
+extern s32 save_card_next_step_003B66F0;
+extern s32 save_card_message_active();
+extern void save_data_restore();
+extern void sound_group_volumes_rebuild(void);
+extern s32 disc_read_update(s32);
+extern void snd_queue_command_0b(s32);
+extern void request_level_1(void);
 /* localdecomp:start func_003B66F0 */
 /* from boot_elf's func_003B6AA8 (its twin), without its volatile casts */
-extern u8 D_001D5570[8];
-/* Load completion callback used when D_001D5BDC is set: applies the sound settings and starts
+extern u8 level_visited_flags[8];
+/* Load completion callback used when `front_end_active` is set: applies the sound settings and starts
    level 1 for a new game, else sets the saved level as the next one. With card flag 0x40 set it
    instead restores the game from the card buffer. */
-void func_003B66F0(void) {
-    if (func_0039C048()) {
-        func_0039C220(D_001D8A9C);
-        D_001D8A40_003B66F0 = 5;
+void save_screen_load_done_front_end(void) {
+    if (save_card_message_active()) {
+        save_data_restore(save_data_buffer);
+        save_card_next_step_003B66F0 = 5;
         return;
     }
-    D_001425AC[0] = 1;
-    func_003A3FE0();
-    func_003A2750(1);
-    func_0013BFE0(D_00143958[0] == 0);
-    if (D_001D545C_003B66F0 < 2 && D_001D5570[1] == 0) {
-        func_003A8F50();
+    level_1_requested[0] = 1;
+    sound_group_volumes_rebuild();
+    disc_read_update(1);
+    snd_queue_command_0b(D_00143958[0] == 0);
+    if (level_current_003B66F0 < 2 && level_visited_flags[1] == 0) {
+        request_level_1();
     } else {
-        D_001D5B74 = 1;
-        D_001D9D04 = D_001D545C_003B66F0;
+        front_end_exit_requested = 1;
+        level_requested = level_current_003B66F0;
     }
-    D_001D5638 = 1;
+    save_load_just_completed = 1;
     D_0022CF90[0] = 0;
 }
 /* localdecomp:end func_003B66F0 */
 
-/* func_003B67A8: from the US C of func_003B12C8 (rac3-uya-decomp, commit 13cf5c5), matched here with
+/* `save_screen_load_done_in_game`: from the US C of func_003B12C8 (rac3-uya-decomp, commit 13cf5c5), matched here with
    this file's flags. */
 
 
 /* localdecomp:start func_003B67A8 */
-extern u8 D_001D5638_003B67A8_lui;
+extern u8 save_load_just_completed_003B67A8_lui;
 __asm__(".extern D_001D5638_003B67A8_lui, 16");
 __asm__(".extern D_001D8A9C, 4");
 __asm__(".extern D_001D8A40_003B67A8, 4");
 __asm__(".extern D_001D8AB9, 1");
 __asm__(".extern D_001D545C_003B67A8, 4");
-extern s32 func_0039C048(void);
-extern void func_0039C220(s32);
+extern s32 save_card_message_active(void);
+extern void save_data_restore(s32);
 extern void func_003BB0D8(void);
-extern void func_003BB0E8(s32);
-extern void func_003A3FE0(void);
-extern void func_0013BFE0(s32);
-extern s32 D_001D8A9C;
-extern s32 D_001D8A40_003B67A8;
-extern u8 D_001D8AB9;
-extern s32 D_001D545C_003B67A8;
-extern s32 D_001425AC[];
+extern void save_screen_request_level(s32);
+extern void sound_group_volumes_rebuild(void);
+extern void snd_queue_command_0b(s32);
+extern s32 save_data_buffer;
+extern s32 save_card_next_step_003B67A8;
+extern u8 save_load_from_new_game;
+extern s32 level_current_003B67A8;
+extern s32 level_1_requested[];
 extern s32 D_00143958[];
-extern s8 D_001D5638_003B67A8;
+extern s8 save_load_just_completed_003B67A8;
 extern s32 D_0022CF90[];
-/* Load completion callback used when D_001D5BDC is clear: applies the sound settings, leaves for
+/* Load completion callback used when `front_end_active` is clear: applies the sound settings, leaves for
    the loaded level and sets the screen to its closing state. With card flag 0x40 set it instead
    restores the game from the card buffer. */
-void func_003B67A8(void) {
-    if (func_0039C048() != 0) {
-        func_0039C220(D_001D8A9C);
-        D_001D8A40_003B67A8 = 5;
+void save_screen_load_done_in_game(void) {
+    if (save_card_message_active() != 0) {
+        save_data_restore(save_data_buffer);
+        save_card_next_step_003B67A8 = 5;
         return;
     }
-    D_001425AC[0] = 1;
-    func_003A3FE0();
-    ((s32 (*)(s32))func_003A2750)(1);
-    func_0013BFE0(D_00143958[0] == 0);
-    if (D_001D8AB9 != 0) {
+    level_1_requested[0] = 1;
+    sound_group_volumes_rebuild();
+    ((s32 (*)(s32))disc_read_update)(1);
+    snd_queue_command_0b(D_00143958[0] == 0);
+    if (save_load_from_new_game != 0) {
         func_003BB0D8();
     } else {
-        func_003BB0E8(D_001D545C_003B67A8);
+        save_screen_request_level(level_current_003B67A8);
     }
-    D_001D8A40_003B67A8 = 6;
+    save_card_next_step_003B67A8 = 6;
     /* Retail reaches 0x001D5638 with a lui/lo pair, not through $gp: a sized
        global is small data and would be stored through $gp. An alias declared
        sized with an `.extern X, 16` hint
-       (docs/wiki/Matching-Patterns.md) keeps the lui + offset form (as in func_003B66A0's D_001D5571). */
-    D_001D5638_003B67A8_lui = 1;
+       (docs/wiki/Matching-Patterns.md) keeps the lui + offset form (as in `save_screen_load_start`'s `level_1_visited`). */
+    save_load_just_completed_003B67A8_lui = 1;
     D_0022CF90[0] = 0;
 }
 /* localdecomp:end func_003B67A8 */

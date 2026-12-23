@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -15,14 +17,14 @@ typedef struct {
 typedef struct {
     u8 pad0[0x2C];
     u8 f2C;
-} B_006AF570;
+} MpLicenseAcceptRecord;
 typedef struct {
     u8 pad0[0x30];
-    B_006AF570 *f30;
+    MpLicenseAcceptRecord *f30;
     u8 pad34[0x54 - 0x34];
     void *f54;
-} G_006AF570;
-extern G_006AF570 *D_L39_0024D760;
+} MpLicenseLobby;
+extern MpLicenseLobby *mp_lobby_context;
 
 /* localdecomp:start func_L39_006AF5D8 */
 typedef struct {
@@ -33,40 +35,40 @@ typedef struct {
     u8 pad0[0x60];
     LicenseWidgetMethods *methods;
 } LicenseWidget;
-extern s32 func_L39_0068AEF8(void *, s32);
-extern s32 func_L39_00688340(s32, s32, s32);
-extern void func_L39_006AF7D0(void *);
-extern void func_L39_006AF7A8(void *);
-extern u8 D_001A5D44 __attribute__((section(".data")));
+extern s32 mp_menu_input(void *, s32);
+extern s32 level_sound_play_now(s32, s32, s32);
+extern void mp_license_clear_account(void *);
+extern void mp_license_end_session(void *);
+extern u8 mp_license_accepted __attribute__((section(".data")));
 typedef struct {
     char _p0[0x284];
     s32 nextScreen;
 } LicenseMenuStack;
 __asm__(".extern D_L39_00247914, 16");
-extern LicenseMenuStack *D_L39_00247914;
+extern LicenseMenuStack *mp_menu_manager;
 __asm__(".extern D_001DD524_sda, 4");
 extern f32 D_001DD524_sda;
 
 /* mp_license_input: (screen, event) Scroll the agreement, record acceptance and continue to
  * announcements, or decline and end the session. Return 1 for a handled event, 0 otherwise. */
-s32 func_L39_006AF5D8(u8 *screen, s32 event) {
+s32 mp_license_input(u8 *screen, s32 event) {
     LicenseWidget *widget;
     f32 scrollLimit;
 
-    if (func_L39_0068AEF8(screen, event) != 0) {
+    if (mp_menu_input(screen, event) != 0) {
         return 1;
     }
     if (event == 8) {
-        func_L39_00688340(4, 0, 0);
-        D_L39_0024D760->f30->f2C = 1;
-        D_001A5D44 = 1;
-        D_L39_00247914->nextScreen = 2;
+        level_sound_play_now(4, 0, 0);
+        mp_lobby_context->f30->f2C = 1;
+        mp_license_accepted = 1;
+        mp_menu_manager->nextScreen = 2;
         return 1;
     } else if (event == 6) {
-        func_L39_00688340(0x17, 0, 0);
-        func_L39_006AF7D0(screen);
-        func_L39_006AF7A8(screen);
-        D_L39_00247914->nextScreen = 0x2C;
+        level_sound_play_now(0x17, 0, 0);
+        mp_license_clear_account(screen);
+        mp_license_end_session(screen);
+        mp_menu_manager->nextScreen = 0x2C;
         return 1;
     } else if (event == 1 || event == 14) {
         *(f32 *)(screen + 0x2A8) += 0.03f;

@@ -1,14 +1,17 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_03.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L03_00411E60 */
-extern s32 D_L03_001E6834[];
-extern void func_0038CF68(void *, void *, f32);
+extern s32 phoenix_scene_frame[];
+extern void vec_set_length(void *, void *, f32);
 
 /* During the sequence frames from a to b (60 Hz), shrinks the first two axes of the moby's
    matrix from full to nothing while stretching the third from 1 to 2. */
-void func_L03_00411E60(u8 *moby, s32 start, s32 end) {
+void cutscene_moby_squash(u8 *moby, s32 start, s32 end) {
     s32 first_frame = (start * 5 + 2) / 6;
-    s32 frame = D_L03_001E6834[0];
+    s32 frame = phoenix_scene_frame[0];
     s32 last_frame;
     f32 remaining;
     s32 i;
@@ -28,19 +31,19 @@ void func_L03_00411E60(u8 *moby, s32 start, s32 end) {
     q = moby + 0xE0;
     p = moby + 0xC0;
     for (i = 0; i < 2; i++) {
-        func_0038CF68(p, p, remaining);
+        vec_set_length(p, p, remaining);
         p += 0x10;
     }
-    func_0038CF68(q, q, 1.0f - remaining + 1.0f);
+    vec_set_length(q, q, 1.0f - remaining + 1.0f);
 }
 /* localdecomp:end func_L03_00411E60 */
 
 /* localdecomp:start func_L03_00411F50 */
 typedef int u128_00411F50 __attribute__((mode(TI)));
 typedef struct { f32 a; f32 b; } F2_00411F50;
-extern s16 D_L03_001D6C90;
+extern s16 joint_sprite_life_max;
 __asm__(".extern D_L03_001D6C90, 2");
-extern s16 D_L03_001D6C92;
+extern s16 joint_sprite_life_min;
 __asm__(".extern D_L03_001D6C92, 16");
 extern f32 D_L03_001D6C94;
 __asm__(".extern D_L03_001D6C94, 16");
@@ -50,9 +53,9 @@ extern F2_00411F50 D_L03_001D6C98_00411F50;
 __asm__(".extern D_L03_001D6C98_00411F50, 16");
 extern F2_00411F50 D_L03_001D6C9C_00411F50;
 __asm__(".extern D_L03_001D6C9C_00411F50, 16");
-extern s32 D_L03_001D6CA4;
+extern s32 joint_sprite_color;
 __asm__(".extern D_L03_001D6CA4, 16");
-extern s32 D_L03_001D6CA8;
+extern s32 joint_sprite_color_second;
 __asm__(".extern D_L03_001D6CA8, 16");
 extern s16 D_L03_001D6CB0;
 __asm__(".extern D_L03_001D6CB0, 2");
@@ -66,21 +69,21 @@ extern F2_00411F50 D_L03_001D6CB8_00411F50;
 __asm__(".extern D_L03_001D6CB8_00411F50, 16");
 extern F2_00411F50 D_L03_001D6CBC_00411F50;
 __asm__(".extern D_L03_001D6CBC_00411F50, 16");
-extern s32 D_L03_001D6CC4;
+extern s32 joint_smoke_color;
 __asm__(".extern D_L03_001D6CC4, 16");
-extern s32 D_L03_001D6CC8;
+extern s32 joint_smoke_color_second;
 __asm__(".extern D_L03_001D6CC8, 16");
-extern void func_003C2EC0(void *, s32, void *);
-extern void func_0038D028(void *, void *, void *);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382468(s32);
-extern s32 func_00382498(s32, s32);
-extern u8 *func_L01_004637C8(void *, void *, s32, s32, s32, s32, s32, s32);
-extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern void moby_joint_matrix(void *, s32, void *);
+extern void vec4_transform(void *, void *, void *);
+extern f32 rand_range(f32, f32);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern u8 *particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
+extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* For a moby of class 0x1C86 only, emits a smoke puff and a spinning sprite moving down from one
    of its joints. */
-void func_L03_00411F50(u8 *moby, s32 joint) {
+void moby_joint_smoke_emit(u8 *moby, s32 joint) {
     f32 matrix[4][4];
     f32 pos[4];
     f32 velocity[4];
@@ -90,17 +93,17 @@ void func_L03_00411F50(u8 *moby, s32 joint) {
     }
     *(u128_00411F50 *)velocity = 0;
     velocity[2] = -1.0f;
-    func_003C2EC0(moby, joint, matrix);
+    moby_joint_matrix(moby, joint, matrix);
     *(u128_00411F50 *)pos = *(u128_00411F50 *)matrix[3];
-    func_0038D028(velocity, velocity, matrix);
-    func_0038CF68(velocity, velocity, func_003824E0(D_L03_001D6CBC_00411F50.b, D_L03_001D6CB8_00411F50.b));
-    particle = func_L01_004637C8(pos, velocity, D_L03_001D6CC4, D_L03_001D6CC8, D_L03_001D6CB0 + func_00382468(D_L03_001D6CB2),
-                          (s32)D_L03_001D6CB8, (s32)D_L03_001D6CB4 + func_00382468(2), 0);
+    vec4_transform(velocity, velocity, matrix);
+    vec_set_length(velocity, velocity, rand_range(D_L03_001D6CBC_00411F50.b, D_L03_001D6CB8_00411F50.b));
+    particle = particle_spawn_smoke_puff(pos, velocity, joint_smoke_color, joint_smoke_color_second, D_L03_001D6CB0 + rand_below(D_L03_001D6CB2),
+                          (s32)D_L03_001D6CB8, (s32)D_L03_001D6CB4 + rand_below(2), 0);
     if (particle != 0) {
         particle[9] = 0x40;
     }
-    func_0038CF68(velocity, velocity, func_003824E0(D_L03_001D6C9C_00411F50.b, D_L03_001D6C98_00411F50.b));
-    particle = func_L01_00475C60(pos, velocity, func_00382498(D_L03_001D6C92, D_L03_001D6C90), 0, D_L03_001D6CA4, D_L03_001D6CA8,
+    vec_set_length(velocity, velocity, rand_range(D_L03_001D6C9C_00411F50.b, D_L03_001D6C98_00411F50.b));
+    particle = particle_spawn_spinning_sprite(pos, velocity, rand_int(joint_sprite_life_min, joint_sprite_life_max), 0, joint_sprite_color, joint_sprite_color_second,
                           (f32)(s32)(D_L03_001D6C94 * 210000.0f), (f32)(s32)(D_L03_001D6C98 * 210000.0f), 0.0f, 1);
     if (particle != 0) {
         particle[9] = 0x40;

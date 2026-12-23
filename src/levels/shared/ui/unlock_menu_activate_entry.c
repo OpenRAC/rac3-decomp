@@ -1,4 +1,10 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/unlock_menu_activate_entry.h"
 
 typedef struct {
     u8 pad0[0x4954];
@@ -6,9 +12,9 @@ typedef struct {
     u8 pad1[0x7058 - 0x4958];
     u8 fX[1];
 } S_func_00498868;
-typedef struct O_49A988 O_49A988;
-typedef struct { u8 p0[0xC]; void (*fn)(O_49A988 *); } VT_49A988;
-struct O_49A988 { s32 w0; VT_49A988 *vt; };
+typedef struct ImageLoader ImageLoader;
+typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
+struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
 typedef struct {
     s32 title_text;
     s32 desc_text;
@@ -17,82 +23,82 @@ typedef struct {
     s32 kind;
     u8 unlocked;
     u8 pad[3];
-} E_498978;
-typedef struct { u8 pad0[0x1C4]; s32 w1C4; } S_0049C950;
-extern S_0049C950 *D_001D52FC[] __attribute__((section(".sdata")));
+} UnlockEntry;
+typedef struct { u8 pad0[0x1C4]; s32 w1C4; } MenuPadButtons;
+extern MenuPadButtons *hero_pad[] __attribute__((section(".sdata")));
 
 /* localdecomp:start func_L01_0049BE80 */
-extern void func_L01_0047DAD0();
-extern s32 func_L01_0047EBE0(void);
-extern s32 func_L01_00517748();
-extern void *func_L01_0049B550();
-extern void func_L01_00516090_0049BE80(void *p);
+extern void pause_menu_set_exit_action();
+extern s32 pause_menu_exit_screen(void);
+extern s32 gui_screen_set_next();
+extern void *unlock_menu_screen_get();
+extern void gui_screen_set_stopped_0049BE80(void *p);
 
 /* Leaves the menu with exit code 9: switches to the pause menu's exit screen and closes the
    unlockable-entries menu. */
-void func_L01_0049BE80(void) {
-    func_L01_0047DAD0(9);
-    func_L01_00517748(func_L01_0047EBE0());
-    func_L01_00516090_0049BE80(func_L01_0049B550());
+void unlock_menu_leave(void) {
+    pause_menu_set_exit_action(9);
+    gui_screen_set_next(pause_menu_exit_screen());
+    gui_screen_set_stopped_0049BE80(unlock_menu_screen_get());
 }
 /* localdecomp:end func_L01_0049BE80 */
 
 /* localdecomp:start func_L01_0049BEC0 */
-extern s32 D_L01_001D940C;
-extern E_498978 D_L01_002EBED8[];
-extern u8 D_L01_001EA7C0[];
-extern s32 func_00392B20(void *, s32);
-extern void func_L01_0049BE80(void);
-extern s32 func_L01_0049D590(void);
-extern s32 func_L01_0049C630(void);
-extern void func_L01_0047DAD0();
-extern s32 func_L01_0047EBE0(void);
-extern s32 func_L01_00517748();
-extern void *func_L01_0049B550();
-extern void func_L01_00516090_0049BEC0(void *p);
+extern s32 unlock_menu_selected_entry;
+extern UnlockEntry unlock_menu_entries[];
+extern u8 popup_queue[];
+extern s32 popup_queue_push(void *, s32);
+extern void unlock_menu_leave(void);
+extern s32 menu_1c4_screen_get(void);
+extern s32 menu_1c3_screen_get(void);
+extern void pause_menu_set_exit_action();
+extern s32 pause_menu_exit_screen(void);
+extern s32 gui_screen_set_next();
+extern void *unlock_menu_screen_get();
+extern void gui_screen_set_stopped_0049BEC0(void *p);
 
 /* Activates the selected entry if it is unlocked, by its kind: queue one popup or a list of
    them, leave with exit code 9, or act on its title number (open another screen, or queue popup
    2 and leave with code 8). */
-void func_L01_0049BEC0(void *screen) {
+void unlock_menu_activate_entry(void *screen) {
     s32 popup_index;
 
-    if (!D_L01_002EBED8[D_L01_001D940C].unlocked) {
+    if (!unlock_menu_entries[unlock_menu_selected_entry].unlocked) {
         return;
     }
-    switch (D_L01_002EBED8[D_L01_001D940C].kind) {
+    switch (unlock_menu_entries[unlock_menu_selected_entry].kind) {
     case 0:
-        func_00392B20(D_L01_001EA7C0, D_L01_002EBED8[D_L01_001D940C].data);
+        popup_queue_push(popup_queue, unlock_menu_entries[unlock_menu_selected_entry].data);
         return;
     case 1:
-        for (popup_index = 0; ((s32 *)D_L01_002EBED8[D_L01_001D940C].data)[popup_index] != 0; popup_index++) {
-            func_00392B20(D_L01_001EA7C0, ((s32 *)D_L01_002EBED8[D_L01_001D940C].data)[popup_index]);
+        for (popup_index = 0; ((s32 *)unlock_menu_entries[unlock_menu_selected_entry].data)[popup_index] != 0; popup_index++) {
+            popup_queue_push(popup_queue, ((s32 *)unlock_menu_entries[unlock_menu_selected_entry].data)[popup_index]);
         }
         return;
     case 2:
         return;
     case 3:
-        func_L01_0049BE80();
+        unlock_menu_leave();
         return;
     case 4:
     default:
-        if (!D_L01_002EBED8[D_L01_001D940C].unlocked) {
+        if (!unlock_menu_entries[unlock_menu_selected_entry].unlocked) {
             return;
         }
-        switch (D_L01_002EBED8[D_L01_001D940C].title_text) {
+        switch (unlock_menu_entries[unlock_menu_selected_entry].title_text) {
         case 0x1C4:
-            func_L01_00517748(func_L01_0049D590());
-            func_L01_00516090_0049BEC0(screen);
+            gui_screen_set_next(menu_1c4_screen_get());
+            gui_screen_set_stopped_0049BEC0(screen);
             break;
         case 0x1C3:
-            func_L01_00517748(func_L01_0049C630());
-            func_L01_00516090_0049BEC0(screen);
+            gui_screen_set_next(menu_1c3_screen_get());
+            gui_screen_set_stopped_0049BEC0(screen);
             break;
         case 0x1C0:
-            func_00392B20(D_L01_001EA7C0, 2);
-            func_L01_0047DAD0(8);
-            func_L01_00517748(func_L01_0047EBE0());
-            func_L01_00516090_0049BEC0(func_L01_0049B550());
+            popup_queue_push(popup_queue, 2);
+            pause_menu_set_exit_action(8);
+            gui_screen_set_next(pause_menu_exit_screen());
+            gui_screen_set_stopped_0049BEC0(unlock_menu_screen_get());
             break;
         }
         return;
@@ -101,95 +107,95 @@ void func_L01_0049BEC0(void *screen) {
 /* localdecomp:end func_L01_0049BEC0 */
 
 /* localdecomp:start func_L01_0049C0C8 */
-extern S_func_00498868 D_00160C40[];
-extern void *D_L01_001D9410;
-extern void *D_L01_001D9414;
-extern void *func_003BB3A8(s32);
-extern void *func_003B42F8(s32);
-extern s32 func_003B4528(void *, s32, s32, s32, s32);
+extern S_func_00498868 disc_toc[];
+extern void *unlock_menu_image_buffer_a;
+extern void *unlock_menu_image_buffer_b;
+extern void *buffer_pool_take(s32);
+extern void *image_loader_get(s32);
+extern s32 image_loader_configure(void *, s32, s32, s32, s32);
 /* Takes two pooled buffers and configures image loader 0 with them and the image table at
-   D_00160C40 +0x7058. */
-void func_L01_0049C0C8(void) {
-    D_L01_001D9410 = func_003BB3A8(0);
-    D_L01_001D9414 = func_003BB3A8(0);
-    func_003B4528(func_003B42F8(0), (s32)D_L01_001D9410, (s32)D_L01_001D9414, D_00160C40->f4954, (s32)D_00160C40->fX);
+   `disc_toc` +0x7058. */
+void unlock_menu_image_loader_start(void) {
+    unlock_menu_image_buffer_a = buffer_pool_take(0);
+    unlock_menu_image_buffer_b = buffer_pool_take(0);
+    image_loader_configure(image_loader_get(0), (s32)unlock_menu_image_buffer_a, (s32)unlock_menu_image_buffer_b, disc_toc->f4954, (s32)disc_toc->fX);
 }
 /* localdecomp:end func_L01_0049C0C8 */
 
 /* localdecomp:start func_L01_0049C120 */
-extern void *D_L01_001D9414;
-extern void *D_L01_001D9410;
-extern void *func_003B42F8(s32);
-extern void func_003BB468(s32);
+extern void *unlock_menu_image_buffer_b;
+extern void *unlock_menu_image_buffer_a;
+extern void *image_loader_get(s32);
+extern void buffer_pool_release(s32);
 /* Releases the image loader and returns its two pooled buffers. */
-void func_L01_0049C120(void) {
-    O_49A988 *loader = ((O_49A988 * (*)(s32))func_003B42F8)(0);
+void unlock_menu_image_loader_stop(void) {
+    ImageLoader *loader = ((ImageLoader * (*)(s32))image_loader_get)(0);
     loader->vt->fn(loader);
-    func_003BB468((*(s32 *)&D_L01_001D9410));
-    func_003BB468((*(s32 *)&D_L01_001D9414));
+    buffer_pool_release((*(s32 *)&unlock_menu_image_buffer_a));
+    buffer_pool_release((*(s32 *)&unlock_menu_image_buffer_b));
 }
 /* localdecomp:end func_L01_0049C120 */
 
 /* localdecomp:start func_L01_0049C160 */
-extern s32 D_L01_001D940C;
-extern void func_L01_0049BEC0(void *a0);
-extern s32 func_L01_00492870(void);
-extern s32 func_L01_00517748();
-extern void func_L01_00516090_0049C160(void *p);
+extern s32 unlock_menu_selected_entry;
+extern void unlock_menu_activate_entry(void *a0);
+extern s32 pause_list_menu_get(void);
+extern s32 gui_screen_set_next();
+extern void gui_screen_set_stopped_0049C160(void *p);
 
 /* Input of the unlockable-entries menu: cross activates the selected entry; triangle, select or
-   start goes back to screen func_L01_00492870. */
-void func_L01_0049C160(void *screen) {
-    if (D_L01_001D940C >= 0 && (D_001D52FC[0]->w1C4 & 0x40)) {
-        func_L01_0049BEC0(screen);
+   start goes back to screen `pause_list_menu_get`. */
+void unlock_menu_handle_input(void *screen) {
+    if (unlock_menu_selected_entry >= 0 && (hero_pad[0]->w1C4 & 0x40)) {
+        unlock_menu_activate_entry(screen);
     }
-    if (D_001D52FC[0]->w1C4 & 0x910) {
-        func_L01_00517748(func_L01_00492870());
-        func_L01_00516090_0049C160(screen);
+    if (hero_pad[0]->w1C4 & 0x910) {
+        gui_screen_set_next(pause_list_menu_get());
+        gui_screen_set_stopped_0049C160(screen);
     }
 }
 /* localdecomp:end func_L01_0049C160 */
 
 /* localdecomp:start func_L01_0049C1D8 */
-extern s32 *func_003B9BD0(s32);
-extern s32 func_003B9C58(s32 *);
-extern s32 func_00381FF0(s32);
-extern s32 func_L01_00516FD8(s32, s32);
-extern s32 func_L01_00516D60(s32, s32);
-extern s32 func_L01_00517190(s32, s32);
-extern s32 D_L01_001D940C;
-extern s32 D_L01_001D9404;
-extern s32 D_L01_001D9454;
-extern E_498978 D_L01_002EBED8[];
-extern char D_L01_001D9458[];
+extern s32 *list_widget_get(s32);
+extern s32 list_widget_selected_row(s32 *);
+extern s32 text_get(s32);
+extern s32 gui_element_set_text(s32, s32);
+extern s32 gui_element_set_visible(s32, s32);
+extern s32 gui_element_set_sprite(s32, s32);
+extern s32 unlock_menu_selected_entry;
+extern s32 unlock_menu_shown_entry;
+extern s32 unlock_menu_picture_delay;
+extern UnlockEntry unlock_menu_entries[];
+extern char unlock_menu_locked_description[];
 
 /* Follows the list selection: updates the title and description texts when it changes
    (placeholders for locked entries) and shows or hides the picture 30 frames later. */
-void func_L01_0049C1D8(void) {
-    D_L01_001D940C = func_003B9C58(func_003B9BD0(0));
-    if (D_L01_001D940C < 0) {
+void unlock_menu_follow_selection(void) {
+    unlock_menu_selected_entry = list_widget_selected_row(list_widget_get(0));
+    if (unlock_menu_selected_entry < 0) {
         return;
     }
-    if (D_L01_001D9404 != D_L01_001D940C) {
-        if (D_L01_002EBED8[D_L01_001D940C].unlocked) {
-            func_L01_00516FD8(0x4E0005, func_00381FF0(D_L01_002EBED8[D_L01_001D940C].title_text));
-            func_L01_00516FD8(0x4E0006, func_00381FF0(D_L01_002EBED8[D_L01_001D940C].desc_text));
+    if (unlock_menu_shown_entry != unlock_menu_selected_entry) {
+        if (unlock_menu_entries[unlock_menu_selected_entry].unlocked) {
+            gui_element_set_text(0x4E0005, text_get(unlock_menu_entries[unlock_menu_selected_entry].title_text));
+            gui_element_set_text(0x4E0006, text_get(unlock_menu_entries[unlock_menu_selected_entry].desc_text));
         } else {
-            func_L01_00516FD8(0x4E0005, func_00381FF0(456));
-            func_L01_00516FD8(0x4E0006, (s32)D_L01_001D9458);
+            gui_element_set_text(0x4E0005, text_get(456));
+            gui_element_set_text(0x4E0006, (s32)unlock_menu_locked_description);
         }
-        D_L01_001D9454 = 30;
+        unlock_menu_picture_delay = 30;
     }
-    if (D_L01_001D9454 != 0) {
-        if (--D_L01_001D9454 == 0) {
-            if (D_L01_002EBED8[D_L01_001D940C].unlocked) {
-                func_L01_00517190(0x4E0009, D_L01_002EBED8[D_L01_001D940C].image + 1);
-                func_L01_00516D60(0x4E0009, 1);
+    if (unlock_menu_picture_delay != 0) {
+        if (--unlock_menu_picture_delay == 0) {
+            if (unlock_menu_entries[unlock_menu_selected_entry].unlocked) {
+                gui_element_set_sprite(0x4E0009, unlock_menu_entries[unlock_menu_selected_entry].image + 1);
+                gui_element_set_visible(0x4E0009, 1);
             } else {
-                func_L01_00516D60(0x4E0009, 0);
+                gui_element_set_visible(0x4E0009, 0);
             }
         }
     }
-    D_L01_001D9404 = D_L01_001D940C;
+    unlock_menu_shown_entry = unlock_menu_selected_entry;
 }
 /* localdecomp:end func_L01_0049C1D8 */

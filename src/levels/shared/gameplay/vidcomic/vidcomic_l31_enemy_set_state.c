@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_31.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     f32 f0;
@@ -26,80 +29,80 @@ typedef struct {
     f32 unk44;
     f32 unk48;
     f32 unk4C;
-} Moby_00348FE8;
+} VidcomicEnemySetStateMoby;
 
-extern f32 D_L31_001DD008;
-extern s32 D_L31_001DD028;
-extern f32 D_L31_001DD034;
-extern s32 D_L31_001DCFFC;
-extern s32 D_L31_001DD01C;
-extern f32 D_L31_001DD038;
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_003A52A0(s32, s32, void *);
+extern f32 vidcomic_enemy_attack_anim_speed;
+extern s32 vidcomic_enemy_death_anim_blend_frames;
+extern f32 vidcomic_enemy_death_anim_frame;
+extern s32 vidcomic_enemy_anim_blend_frames;
+extern s32 vidcomic_enemy_hurt_anim_blend_frames;
+extern f32 vidcomic_enemy_hurt_anim_frame;
+extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void moby_play_sound(s32, s32, void *);
 
 /* Puts a vid-comic enemy into state a1 and starts the matching animation, speed and sound. */
-void func_L31_00348FE8(void *moby, s32 state) {
-    Moby_00348FE8 *m = moby;
+void vidcomic_l31_enemy_set_state(void *moby, s32 state) {
+    VidcomicEnemySetStateMoby *m = moby;
 
-    func_L01_004450F0(m, state, -1);
+    moby_set_state(m, state, -1);
     switch (m->unk20) {
     case 0:
         break;
     case 1:
         if (m->unk43 != 3) {
-            func_003C3A10(m, 3, 7, 2);
+            moby_anim_blend(m, 3, 7, 2);
         }
-        m->unk48 = D_L31_001DD008;
+        m->unk48 = vidcomic_enemy_attack_anim_speed;
         break;
     case 2:
         if (m->unk43 != 10) {
-            func_003C3A10(m, 10, D_L31_001DD034, (D_L31_001DD028 * 5 + 2) / 6);
+            moby_anim_blend(m, 10, vidcomic_enemy_death_anim_frame, (vidcomic_enemy_death_anim_blend_frames * 5 + 2) / 6);
         }
-        func_003A52A0(2, 0, m);
+        moby_play_sound(2, 0, m);
         m->unk48 = 1.0f;
         m->unk44 += m->unk4C;
         break;
     case 3:
         if (m->unk43 != 4) {
-            func_003C3A10(m, 4, 0, (D_L31_001DCFFC * 5 + 2) / 6);
+            moby_anim_blend(m, 4, 0, (vidcomic_enemy_anim_blend_frames * 5 + 2) / 6);
         }
         m->unk48 = 1.0f;
         break;
     case 4:
         if (m->unk43 != 7) {
-            func_003C3A10(m, 7, 0, (D_L31_001DCFFC * 5 + 2) / 6);
+            moby_anim_blend(m, 7, 0, (vidcomic_enemy_anim_blend_frames * 5 + 2) / 6);
         }
         m->unk48 = 1.0f;
         break;
     case 5:
         if (m->unk43 != 2) {
-            func_003C3A10(m, 2, 0, D_L31_001DCFFC);
+            moby_anim_blend(m, 2, 0, vidcomic_enemy_anim_blend_frames);
         }
         break;
     case 7:
         if (m->unk43 != 5) {
-            func_003C3A10(m, 5, 3, 2);
+            moby_anim_blend(m, 5, 3, 2);
         }
         m->unk48 = 1.0f;
         break;
     case 6:
     case 8:
         if (m->unk43 != 6) {
-            func_003C3A10(m, 6, 0, (D_L31_001DCFFC * 5 + 2) / 6);
+            moby_anim_blend(m, 6, 0, (vidcomic_enemy_anim_blend_frames * 5 + 2) / 6);
         }
         break;
     case 9:
         if (m->unk43 != 8) {
-            func_003C3A10(m, 8, D_L31_001DD038, (D_L31_001DD01C * 5 + 2) / 6);
+            moby_anim_blend(m, 8, vidcomic_enemy_hurt_anim_frame, (vidcomic_enemy_hurt_anim_blend_frames * 5 + 2) / 6);
         }
         m->unk48 = 1.0f;
-        func_003A52A0(2, 0, m);
+        moby_play_sound(2, 0, m);
         m->unk44 += m->unk4C;
         break;
     case 10:
         if (m->unk43 != 1) {
-            func_003C3A10(m, 1, 0, D_L31_001DCFFC);
+            moby_anim_blend(m, 1, 0, vidcomic_enemy_anim_blend_frames);
         }
         break;
     case 0x42:

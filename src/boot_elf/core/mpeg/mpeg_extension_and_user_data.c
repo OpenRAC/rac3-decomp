@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/mpeg/mpeg_extension_and_user_data.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_001349F8();
+extern void mpeg_extension_and_user_data();
 /* --- end of declarations from other files --- */
 
 /* declarations of 133BB8.c's earlier functions (tools/port_from_us.py) */
-extern s32 func_00124920(void);
-extern void func_00124970_00133BB8(void);
+extern s32 DIntr(void);
+extern void EIntr(void);
 typedef struct {
     u8 pad0[0x12C];
     int f12C;
@@ -17,17 +19,17 @@ typedef struct {
     int f1C4;
     u8 pad1C8[0x878 - 0x1C8];
     int f878;
-} S_133C58;
-void func_00134D68(void *s);
-void func_00134D60(void *s);
-int func_00132970(void *s, int n);
-int func_00132888_00133C58(void *s, int n);
-void func_00134C00_00133C58(void *s, int n);
-int func_00132428(void *s);
-void func_0013A150(void *s, char *fmt, int x);
-extern s32 func_0013A0F8();
-extern char D_00151DF8[];
-extern char D_00151E20[];
+} MpegSlice;
+void mpeg_byte_align_boot(void *s);
+void mpeg_skip_start_code_boot(void *s);
+int mpeg_peek_bits_boot(void *s, int n);
+int mpeg_get_bits_00133C58(void *s, int n);
+void mpeg_skip_header_bits_boot_00133C58(void *s, int n);
+int mpeg_read_mb_address_increment(void *s);
+void mpeg_error_format(void *s, char *fmt, int x);
+extern s32 _Error();
+extern char mpeg_slice_start_code_message[];
+extern char mpeg_slice_error_message[];
 typedef struct {
     s32 f0;
     s32 f4;
@@ -35,7 +37,7 @@ typedef struct {
     s32 fC;
     s32 f10;
     u8 pad14[0x68 - 0x14];
-} Fb_133DF8;
+} MpegFrameBuffer;
 typedef struct {
     u8 pad0[0x10C];
     u32 f10C;
@@ -59,20 +61,20 @@ typedef struct {
     u8 pad190[0x198 - 0x190];
     s32 f198;
     u8 pad19C[0x1F8 - 0x19C];
-    Fb_133DF8 fb[9];
+    MpegFrameBuffer fb[9];
     u8 pad5A0[0x858 - 0x5A0];
     s32 f858;
     u8 pad85C[0x87C - 0x85C];
     s32 f87C;
-} S_133DF8;
+} MpegSequence;
 typedef struct {
     s32 w;
     s32 h;
     u8 pad8[0x40 - 8];
-    S_133DF8 *q;
-} H_133DF8;
-extern void func_00136000();
-extern u32 func_00136010();
+    MpegSequence *q;
+} MpegHandle;
+extern void arena_rewind();
+extern u32 reserve_aligned_buffer_space();
 typedef struct {
     u8 pad0[0x160];
     s32 f160;
@@ -86,9 +88,9 @@ typedef struct {
     s32 f85C;
     s32 f860;
     s32 f864;
-} S_134460;
-extern u32 func_00132888();
-extern void func_00134C00();
+} MpegPictureHeader;
+extern u32 mpeg_get_bits();
+extern void mpeg_skip_header_bits_boot();
 typedef struct {
     u8 pad0[0x134];
     u32 f134;
@@ -100,11 +102,11 @@ typedef struct {
     int f150;
     u8 pad154[0x858 - 0x154];
     int f858;
-} S_1345A8;
-extern char D_00151E60[];
-extern char D_00151E88[];
-int func_00132888_001345A8(void *s, int n);
-extern s32 func_0013A0F8();
+} MpegSequenceExtension;
+extern char mpeg_chroma_format_message[];
+extern char mpeg_unsupported_profile_message[];
+int mpeg_get_bits_001345A8(void *s, int n);
+extern s32 _Error();
 typedef struct {
     u8 pad0[0x828];
     s32 x828;           
@@ -112,54 +114,54 @@ typedef struct {
     u8 pad830[0x850 - 0x830];
     u32 x850;           
     u32 x854;           
-} S_1346E8;
-extern u32 func_00132888();
-extern void func_00134BC8(S_1346E8 *);
-extern s32 func_0013A0F8();
-extern char D_00151EA8[];
-extern char D_00151ED0[];
+} MpegQuantizers;
+extern u32 mpeg_get_bits();
+extern void mpeg_ipu_wait_if_busy(MpegQuantizers *);
+extern s32 _Error();
+extern char mpeg_chroma_intra_matrix_message[];
+extern char mpeg_chroma_non_intra_matrix_message[];
 
 /* localdecomp:start func_001349F8 */
 /* libmpeg: walk the extension and user data start codes (0x1B5 / 0x1B2); 2.9-ee-991111 */
-typedef struct { u8 pad[0x878]; s32 x878; } S_1349F8;
-typedef struct { void (*f[11])(S_1349F8 *); } T_1349F8;
+typedef struct { u8 pad[0x878]; s32 x878; } MpegExtensionState;
+typedef struct { void (*f[11])(MpegExtensionState *); } MpegExtensionHandlers;
 
-extern void func_00134D68_001349F8(S_1349F8 *);
-extern void func_00134D60_001349F8(S_1349F8 *);
-extern void func_00134C00_001349F8(S_1349F8 *, s32);
-extern s32 func_00132970_001349F8(S_1349F8 *, s32);
-extern u32 func_00132888_001349F8(S_1349F8 *, s32);
-extern u8 D_00151FB8[];
+extern void mpeg_byte_align_boot_001349F8(MpegExtensionState *);
+extern void mpeg_skip_start_code_boot_001349F8(MpegExtensionState *);
+extern void mpeg_skip_header_bits_boot_001349F8(MpegExtensionState *, s32);
+extern s32 mpeg_peek_bits_boot_001349F8(MpegExtensionState *, s32);
+extern u32 mpeg_get_bits_001349F8(MpegExtensionState *, s32);
+extern u8 mpeg_extension_handlers_boot[];
 
 /* Moves to the next start code: byte aligns, then skips bytes until the next 24 bits are 1,
    unless decoding is aborted. */
-static __inline__ void next_1349F8(S_1349F8 *dec) {
-    func_00134D68_001349F8(dec);
-    while (func_00132970_001349F8(dec, 0x18) != 1) {
+static __inline__ void next_1349F8(MpegExtensionState *dec) {
+    mpeg_byte_align_boot_001349F8(dec);
+    while (mpeg_peek_bits_boot_001349F8(dec, 0x18) != 1) {
         if (dec->x878 != 0) {
             break;
         }
-        func_00134C00_001349F8(dec, 8);
+        mpeg_skip_header_bits_boot_001349F8(dec, 8);
     }
 }
 
 /* Consumes the extension and user data sections that follow a header, passing each extension to
    the handler chosen by its 4-bit identifier and ignoring user data. */
-void func_001349F8(S_1349F8 *dec) {
-    T_1349F8 handlers = *(T_1349F8 *)D_00151FB8;
+void mpeg_extension_and_user_data(MpegExtensionState *dec) {
+    MpegExtensionHandlers handlers = *(MpegExtensionHandlers *)mpeg_extension_handlers_boot;
     s32 code;
 
     next_1349F8(dec);
-    while ((code = func_00132970_001349F8(dec, 0x20)) == 0x1B5 || code == 0x1B2) {
+    while ((code = mpeg_peek_bits_boot_001349F8(dec, 0x20)) == 0x1B5 || code == 0x1B2) {
         if (code == 0x1B5) {
             u32 extension_id;
-            func_00134D60_001349F8(dec);
-            extension_id = func_00132888_001349F8(dec, 4);
+            mpeg_skip_start_code_boot_001349F8(dec);
+            extension_id = mpeg_get_bits_001349F8(dec, 4);
             extension_id = extension_id > 10 ? 0 : extension_id;
             handlers.f[extension_id](dec);
             next_1349F8(dec);
         } else {
-            func_00134D60_001349F8(dec);
+            mpeg_skip_start_code_boot_001349F8(dec);
             next_1349F8(dec);
         }
     }

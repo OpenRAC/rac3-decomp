@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_0046B0B8 (src/levels/shared/L01_0046A938.c): 0.02 -> 0.0166667 */
 #include "vu0.h"
@@ -28,7 +29,7 @@ typedef struct {
     u8 increment;
     u8 pad[3];
     f32 gravity;
-} Motion_46B0B8;
+} DelayedGravityMotion;
 typedef struct {
     u8 a, b, c, d;
     s32 color;
@@ -36,16 +37,16 @@ typedef struct {
     s16 life;
     f32 size;
     vu0_v4 pos;
-    Motion_46B0B8 motion;
-} Particle_46B0B8;
+    DelayedGravityMotion motion;
+} DelayedGravityParticle;
 extern u8 *D_L01_002211E0_00467A08[];
 extern f32 D_L01_001D7F34_00467A08;
 __asm__(".extern D_L01_001D7F34_00467A08, 4");
 extern s32 func_003883C8(s16 *);
 
-void func_L01_00467A08(Particle_46B0B8 *p)
+void particle_delayed_gravity_update_us(DelayedGravityParticle *p)
 {
-    Motion_46B0B8 *motion = &p->motion;
+    DelayedGravityMotion *motion = &p->motion;
     if (func_003883C8(&p->life)) {
         motion->z -= motion->gravity;
     }

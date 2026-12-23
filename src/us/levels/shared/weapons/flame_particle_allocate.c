@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00393EF8 (src/levels/shared/L01_00391F98.c). */
 #include "common.h"
 #include "vu0.h"
@@ -7,26 +8,26 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern u8 *func_L01_00392AB0(void *, s32, f32, f32, void *);
+extern u8 *flame_particle_allocate(void *, s32, f32, f32, void *);
 
 /* localdecomp:start func_L01_00392AB0 */
 #include "vu0.h"
 typedef vu0_v4 V_00393EF8;
 typedef vu0_q Q_00393EF8;
-typedef struct { V_00393EF8 axis,dir,pos; char p30[8]; int active; float size; int n0,n1; } Source_00393EF8;
-typedef struct { V_00393EF8 pos,dir; float f20,f24,f28,f2c,f30,f34,f38,f3c,f40,f44,f48,f4c; int f50,f54,f58,f5c,f60,color64,color68,color6c,mode,f74,type; Source_00393EF8 *owner; } Particle_00393EF8;
-extern Particle_00393EF8 *D_L01_001E209C;
+typedef struct { V_00393EF8 axis,dir,pos; char p30[8]; int active; float size; int n0,n1; } FlameEmitter;
+typedef struct { V_00393EF8 pos,dir; float f20,f24,f28,f2c,f30,f34,f38,f3c,f40,f44,f48,f4c; int f50,f54,f58,f5c,f60,color64,color68,color6c,mode,f74,type; FlameEmitter *owner; } FlameParticle;
+extern FlameParticle *D_L01_001E209C;
 __asm__(".extern D_L01_001E209C, 16");
 extern int func_0037E208(int,int);
-extern float func_0037E2A8(void),func_0037E250(float,float),func_L01_00440918(float,float);
+extern float func_0037E2A8(void),func_0037E250(float,float),rand_range_signed(float,float);
 extern void func_00389158(void *,void *,void *,float),func_00388830(void *,void *,float);
 
-u8 *func_L01_00392AB0(void *source_,s32 type,f32 angle,f32 unused,void *point_) {
-    Source_00393EF8 *source=source_;
+u8 *flame_particle_allocate(void *source_,s32 type,f32 angle,f32 unused,void *point_) {
+    FlameEmitter *source=source_;
     V_00393EF8 *point=point_;
     V_00393EF8 temp,temp2;
     int i,c0,c1,c2;
-    Particle_00393EF8 *p;
+    FlameParticle *p;
     for(i=0;i<300;i++) {
         if(D_L01_001E209C[i].owner)continue;
         switch(type) {
@@ -78,12 +79,12 @@ u8 *func_L01_00392AB0(void *source_,s32 type,f32 angle,f32 unused,void *point_) 
             vec_add_ba(&p->pos,&p->owner->pos,&temp);
             func_00388830(&temp2,&p->dir,0.75f);
             vec_add_ab(&p->pos,&temp2,&p->pos);
-            p->f30=func_L01_00440918(0.0523598827f,0.104719765f);
+            p->f30=rand_range_signed(0.0523598827f,0.104719765f);
             p->mode=type;
         }
         p->color68=p->color64=0x103080;
         p->f20=0.000555555569f;
-        p->f2c=p->f28=func_L01_00440918(0.314159274f,0.356338084f);
+        p->f2c=p->f28=rand_range_signed(0.314159274f,0.356338084f);
         p->f34=func_0037E2A8();
         p->f74=0;
         return (u8 *)p;

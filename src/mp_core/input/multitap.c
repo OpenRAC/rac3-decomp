@@ -35,8 +35,8 @@ extern int func_00128BF0();
 typedef struct {
     u8 pad0[0x24];
     int server;
-} MultitapClient_12EA38;
-extern MultitapClient_12EA38 mp_multitap_client;
+} MultitapRpcClient;
+extern MultitapRpcClient mp_multitap_client;
 extern u8 mp_multitap_buffer[];
 extern char mp_multitap_bind_message[];
 extern char mp_multitap_version_message[];

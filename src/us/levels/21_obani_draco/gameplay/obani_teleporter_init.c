@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/us/levels/level_21.h"
 
 /* NTSC-U counterpart of func_L21_003AF758 (src/levels/21_obani_draco/L21_003AEB70.c) */
 #include "vu0.h"
-extern s32 func_L21_003ADC08(u8 *);
-extern void func_L21_003AE058(void *);
+extern s32 obani_teleporter_init(u8 *);
+extern void obani_teleporter_reset(void *);
 extern void func_003BE4F0(u8 *, s32, s32, s32);
 
 /* localdecomp:start func_L21_003ADC08 */
 extern void func_003BE4F0(u8 *, s32, s32, s32);
-extern void func_L21_003AE058(void *);
+extern void obani_teleporter_reset(void *);
 
-s32 func_L21_003ADC08(u8 *a0) {
+s32 obani_teleporter_init(u8 *a0) {
     u8 *s;
     if (a0[0x20] != 0) {
         return 0;
@@ -68,7 +69,7 @@ s32 func_L21_003ADC08(u8 *a0) {
     if (a0[0x43] != 0) {
         func_003BE4F0(a0, 0, 0, 0);
     }
-    func_L21_003AE058(a0);
+    obani_teleporter_reset(a0);
     return 1;
 }
 /* localdecomp:end func_L21_003ADC08 */

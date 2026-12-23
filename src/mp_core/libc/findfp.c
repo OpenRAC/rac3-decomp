@@ -5,14 +5,14 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start stdio_init_file */
-typedef struct { u8 *current; s32 available; s32 writeSpace; s16 flags; s16 descriptor; u8 *buffer; s32 size; s32 lineSize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *context; } StandardFile_118838;
+typedef struct { u8 *current; s32 available; s32 writeSpace; s16 flags; s16 descriptor; u8 *buffer; s32 size; s32 lineSize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *context; } StandardStreamFile;
 extern s32 stdio_read_cookie();
 extern s32 stdio_write_cookie();
 extern long stdio_seek_cookie();
 extern s32 stdio_close_cookie();
 /* stdio_init_file: Set up a standard stream with flags, descriptor and context. Use the
  * stream itself as the cookie for the four descriptor callbacks. */
-void stdio_init_file(StandardFile_118838 *stream, s32 flags, s32 descriptor, void *context) {
+void stdio_init_file(StandardStreamFile *stream, s32 flags, s32 descriptor, void *context) {
     stream->current = 0;
     stream->available = 0;
     stream->writeSpace = 0;
@@ -97,11 +97,11 @@ available:
 /* localdecomp:end stdio_reserve_file */
 
 /* localdecomp:start stdio_cleanup */
-typedef struct StreamContext_00118720 {
+typedef struct StdioCleanupContext {
     u8 pad0[0x38];
     void *cleanup;
-} StreamContext_00118720;
-typedef struct StreamFile_00118720 {
+} StdioCleanupContext;
+typedef struct FlushStreamFile {
     u8 *current;
     s32 available;
     s32 writeSpace;
@@ -116,10 +116,10 @@ typedef struct StreamFile_00118720 {
     void *seek;
     void *close;
     u8 pad30[0x24];
-    StreamContext_00118720 *context;
-} StreamFile_00118720;
+    StdioCleanupContext *context;
+} FlushStreamFile;
 extern s32 stdio_walk_files(void *, void *);
-extern s32 func_0011A8A0(StreamFile_00118720 *);
+extern s32 func_0011A8A0(FlushStreamFile *);
 /* stdio_cleanup: Flush all open files in context at exit. Ignore the combined error status. */
 void stdio_cleanup(void *context) {
     stdio_walk_files(context, func_0011A8A0);
@@ -129,7 +129,7 @@ void stdio_cleanup(void *context) {
 LINKER_REMNANT("asm/mp_core/remnants", func_0011ACE0);
 
 extern void stdio_cleanup(void *);
-extern void stdio_init_file(StandardFile_118838 *, s32, s32, void *);
+extern void stdio_init_file(StandardStreamFile *, s32, s32, void *);
 
 /* localdecomp:start stdio_init */
 /* stdio_init: Install the exit flush hook and attach the three standard streams to context. */

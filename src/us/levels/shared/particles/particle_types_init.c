@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 /* localdecomp:start func_L01_0045FB90 */
 #include "vu0.h"
 extern s32 D_001D545C_0045FB90;
@@ -9,9 +10,9 @@ extern f32 D_L01_001E0330_0045FB90;
 __asm__(".extern D_L01_001E0330_0045FB90, 16");
 extern f32 D_L01_001E0328_0045FB90;
 __asm__(".extern D_L01_001E0328_0045FB90, 16");
-void func_L01_0045FB90(u8 *p) {
+void particle_update_falling_streak_us(u8 *p) {
     extern void func_003C7CE0(u8 *);
-    extern f32 func_L01_0044E4E8(void *);
+    extern f32 height_map_at(void *);
     u8 *vars=p+0x30;
     vu0_v4 delta;
     s32 x,y;
@@ -30,8 +31,8 @@ void func_L01_0045FB90(u8 *p) {
     if(*(s16 *)(p+10)!=2 && (x!=(s32)*(f32 *)(p+32) || y!=(s32)*(f32 *)(p+36))) {
         vu0_v4 first,second;
         first=*(vu0_v4 *)(p+32);
-        if(func_L01_0044E4E8(&first)<D_L01_001E0330_0045FB90) floor=D_L01_001E0330_0045FB90;
-        else {second=*(vu0_v4 *)(p+32);floor=func_L01_0044E4E8(&second);}
+        if(height_map_at(&first)<D_L01_001E0330_0045FB90) floor=D_L01_001E0330_0045FB90;
+        else {second=*(vu0_v4 *)(p+32);floor=height_map_at(&second);}
         if(*(f32 *)(p+40)<floor) {
 kill:
             func_003C7CE0(p);

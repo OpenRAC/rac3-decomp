@@ -1,42 +1,44 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006E08A0 (src/levels/39_multiplayer_menu/L39_006E08A0.c) */
-extern u8 D_001A5E50[];
+extern u8 mp_network_state_us[];
 
 /* localdecomp:start func_L39_006DDD40 */
 typedef struct {
     s16 v;
     s16 _pad;
-} H_006E08A0;
+} UpdateByKillsRecord;
 typedef struct {
     char _p0[0x8C];
     s32 count;
     char _p90[0xA4 - 0x90];
-} E_006E08A0;
+} UpdateByKillsRecord4;
 typedef struct {
     char _p0[0x120];
     s32 f120[8];
-    H_006E08A0 f140[8];
+    UpdateByKillsRecord f140[8];
     char _p160[0x1A8 - 0x160];
     s32 f1A8;
     char _p1AC[0x2E8 - 0x1AC];
-    E_006E08A0 ent[8];
+    UpdateByKillsRecord4 ent[8];
 } S_006E08A0_D;
 typedef struct {
     char _p0[0x88];
     f32 f88[4];
     f32 f98[4];
-} S_006E08A0;
+} UpdateByKillsRecord6;
 
-f32 func_L39_006DDA60(s32);
-f32 func_L39_006DDB28(s32, s32);
-void func_L39_006DDBD0(s32 *, s32 *);
-void func_L39_006DDC88(s32 *, s32 *);
-extern f32 (*D_L39_0024A1E4)(f32, f32, f32, f32, f32);
-extern f32 D_001A6AD0[];
+f32 mp_skill_opponent_rating_us(s32);
+f32 mp_skill_opponent_deviation(s32, s32);
+void mp_skill_team_kill_range(s32 *, s32 *);
+void mp_skill_kill_range(s32 *, s32 *);
+extern f32 (*mp_skill_delta_callback_us)(f32, f32, f32, f32, f32);
+extern f32 net_rating_settings_us[];
 extern S_006E08A0_D D_L39_001FD968_006DDD40;
 
-void func_L39_006DDD40(f32 *x, f32 *y, s32 total, s32 num, s32 key, s32 out, s32 idx) {
+void mp_skill_update_by_kills_us(f32 *x, f32 *y, s32 total, s32 num, s32 key, s32 out, s32 idx) {
     s32 l[4];
     f32 a;
     f32 b;
@@ -47,12 +49,12 @@ void func_L39_006DDD40(f32 *x, f32 *y, s32 total, s32 num, s32 key, s32 out, s32
     f32 diff;
     f32 t;
 
-    a = ((S_006E08A0 *)D_001A5E50)->f88[idx];
-    b = ((S_006E08A0 *)D_001A5E50)->f98[idx];
-    c = func_L39_006DDA60(key);
-    e = func_L39_006DDB28(key, total);
-    func_L39_006DDBD0(&l[0], &l[1]);
-    func_L39_006DDC88(&l[2], &l[3]);
+    a = ((UpdateByKillsRecord6 *)mp_network_state_us)->f88[idx];
+    b = ((UpdateByKillsRecord6 *)mp_network_state_us)->f98[idx];
+    c = mp_skill_opponent_rating_us(key);
+    e = mp_skill_opponent_deviation(key, total);
+    mp_skill_team_kill_range(&l[0], &l[1]);
+    mp_skill_kill_range(&l[2], &l[3]);
     r1 = (f32)D_L39_001FD968_006DDD40.f140[key].v / (f32)l[1];
     r2 = 1.0f / (f32)(D_L39_001FD968_006DDD40.ent[out].count + 1);
     t = 0.5f;
@@ -68,14 +70,14 @@ void func_L39_006DDD40(f32 *x, f32 *y, s32 total, s32 num, s32 key, s32 out, s32
             t = 0.0f;
         }
     }
-    *x = a + D_L39_0024A1E4(a, c, b, e, t);
-    if (D_001A6AD0[0xE4 / 4] < b) {
-        *y = b - D_001A6AD0[0xE8 / 4];
-        if (D_001A6AD0[0xDC / 4] < *y) {
-            *y = D_001A6AD0[0xDC / 4];
+    *x = a + mp_skill_delta_callback_us(a, c, b, e, t);
+    if (net_rating_settings_us[0xE4 / 4] < b) {
+        *y = b - net_rating_settings_us[0xE8 / 4];
+        if (net_rating_settings_us[0xDC / 4] < *y) {
+            *y = net_rating_settings_us[0xDC / 4];
         }
-        if (*y < D_001A6AD0[0xE4 / 4]) {
-            *y = D_001A6AD0[0xE4 / 4];
+        if (*y < net_rating_settings_us[0xE4 / 4]) {
+            *y = net_rating_settings_us[0xE4 / 4];
         }
     }
 }

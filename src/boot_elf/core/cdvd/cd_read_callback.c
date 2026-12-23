@@ -1,44 +1,46 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/core/cdvd/cd_read_callback.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 12A948.c's earlier functions (tools/port_from_us.py) */
-extern s32 func_0012B098(s32);
-extern s32 func_00124920(void);
-extern s32 func_00124970(void);
-extern s32 D_15A140;
-extern void *D_15A144;
-extern volatile int D_0013F914;
-extern volatile int D_0013F920;
-extern volatile int D_0013F928;
-extern volatile int D_0013F934;
-extern volatile int D_0013F960;
-extern volatile int D_0013F964;
-extern int D_15A140;
-extern void func_0011EE50(s32);
+extern s32 sce_cd_sync_s(s32);
+extern s32 DIntr(void);
+extern s32 EIntr(void);
+extern s32 cd_user_callback;
+extern void *cd_callback_gp;
+extern volatile int cd_callback_thread;
+extern volatile int cdvd_callback_semaphore;
+extern volatile int cd_ncmd_semaphore;
+extern volatile int cdvd_busy;
+extern volatile int cd_completed_command;
+extern volatile int cd_callback_command;
+extern int cd_user_callback;
+extern void interrupt_signal_sema_syscall(s32);
 
 /* localdecomp:start func_0012AB88 */
-typedef struct Cb_0012AB88 {
+typedef struct CdReadReply {
     s32 size1;
     s32 size2;
     u8 *dst1;
     u8 *dst2;
     u8 src1[0x40];
     u8 src2[0x40];
-} Cb_0012AB88;
+} CdReadReply;
 
 /* Completion handler for a disc read: copies up to two short byte runs from the reply to their
    destinations, through both the cached and uncached addresses, then finishes the command. */
-void func_0012AB88(void *arg)
+void cd_read_callback(void *arg)
 {
-    extern void func_0012AAE0(s32 *);
-    Cb_0012AB88 *data;
+    extern void cd_ncmd_callback(s32 *);
+    CdReadReply *data;
     u8 *dst;
     u8 *uncached_dst;
     s32 i;
 
-    data = (Cb_0012AB88 *)((u32)arg | 0x20000000);
+    data = (CdReadReply *)((u32)arg | 0x20000000);
     if (data->size1 > 0) {
         uncached_dst = (u8 *)((u32)data->dst1 | 0x20000000);
         dst = data->dst1;
@@ -53,6 +55,6 @@ void func_0012AB88(void *arg)
             dst[i] = uncached_dst[i] = data->src2[i];
         }
     }
-    func_0012AAE0((s32 *)&D_0013F960);
+    cd_ncmd_callback((s32 *)&cd_completed_command);
 }
 /* localdecomp:end func_0012AB88 */

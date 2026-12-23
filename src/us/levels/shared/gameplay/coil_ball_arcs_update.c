@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0030CB20 (src/levels/shared/L01_003068B8.c). */
 #include "common.h"
 #include "vu0.h"
@@ -26,7 +28,7 @@ typedef struct {
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern u8 *D_L01_001E17A4;
+extern u8 *coil_arcs_us;
 
 /* localdecomp:start func_L01_0030C880 */
 typedef struct {
@@ -48,32 +50,32 @@ typedef struct {
     s32 timer;
     u8 *owner, *target;
     s32 remaining, duration, done;
-} Arc_0030CB20;
-extern u8 *D_L01_001E17A4;
-extern u8 D_001425C0[];
-extern u8 D_L01_002C5640[];
-void func_L01_0030C880(u8 *obj) {
+} CoilArcMotion;
+extern u8 *coil_arcs_us;
+extern u8 item_weapon_rows_us[];
+extern u8 weapon_table_l01_us[];
+void coil_ball_arcs_update_us(u8 *obj) {
     extern f32 func_00389380(f32, f32);
     extern f32 func_00388960(f32);
     extern f32 func_00388978(f32);
     extern u8 *func_0037E0B8(void *);
-    extern void func_L01_0044E010(void *, void *, s32);
+    extern void moby_gravity_up(void *, void *, s32);
     extern void func_003886E8(f32 *, f32 *, f32);
     extern void func_003886C0(void *, void *, void *, f32);
     extern s32 func_00388398(void *);
     extern void func_00388830(S_0030CD20_CB20 *, S_0030CD20_CB20 *, f32);
-    extern void func_L01_00443628(void *, void *, s32, f32, void *);
-    extern void func_L01_00443840(void *, void *);
-    extern void func_L01_0030E388(void *, s32, s32);
+    extern void damage_info_fill(void *, void *, s32, f32, void *);
+    extern void damage_queue(void *, void *);
+    extern void coil_ball_burst_us(void *, s32, s32);
     extern void func_L01_0031AC38(void *, s32, void *);
     vu0_v4 delta;
     Query_003090E0 hit;
     u8 *vars=*(u8 **)(obj+0x68);
-    Arc_0030CB20 *a;
+    CoilArcMotion *a;
     s32 i;
     u8 *rec;
     for (i=0;i<12;i++) {
-        a=(Arc_0030CB20 *)(i*160+(s32)D_L01_001E17A4);
+        a=(CoilArcMotion *)(i*160+(s32)coil_arcs_us);
         if (a->owner != obj) continue;
         *(vu0_q *)&a->start=*(vu0_q *)(obj+0x10);
         if (a->remaining) {
@@ -100,7 +102,7 @@ void func_L01_0030C880(u8 *obj) {
         if (a->target) {
             u8 *state=func_0037E0B8(a->target);
             if (state) {
-                func_L01_0044E010(a->target,&delta,1);
+                moby_gravity_up(a->target,&delta,1);
                 func_003886E8((f32 *)&delta,(f32 *)&delta,*(f32 *)(state+0x10));
                 vec_add_ab(&a->end,&delta,a->target+0x10);
             } else {
@@ -112,14 +114,14 @@ void func_L01_0030C880(u8 *obj) {
             if (*(s32 *)(a->target+0x98) && !a->done) {
                 vec_sub_ab(&delta,&a->end,&a->start);
                 func_00388830((S_0030CD20_CB20 *)&delta,(S_0030CD20_CB20 *)&delta,0.0333333351f);
-                rec=D_L01_002C5640+D_001425C0[0x10]*240;
-                func_L01_00443628(&hit,obj,0x410000,*(f32 *)(rec+0x70),&delta);
+                rec=weapon_table_l01_us+item_weapon_rows_us[0x10]*240;
+                damage_info_fill(&hit,obj,0x410000,*(f32 *)(rec+0x70),&delta);
                 hit.b18=1;
                 hit.b19=3;
                 hit.h1A=*(u16 *)(obj+0xAA);
-                func_L01_00443840(a->target,&hit);
+                damage_queue(a->target,&hit);
                 a->done=1;
-                func_L01_0030E388(&a->end,10,1);
+                coil_ball_burst_us(&a->end,10,1);
                 func_L01_0031AC38(a->target,0x10,*(void **)(obj+0xB8));
             }
             if (func_00388398(&a->timer)) {

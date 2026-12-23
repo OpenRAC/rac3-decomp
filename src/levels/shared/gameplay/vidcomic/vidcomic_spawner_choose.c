@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_31.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L31_00344FC8 */
 #include "vu0.h"
@@ -25,22 +29,22 @@ typedef struct {
 typedef struct {
     u8 pad0[0x68];
     S_00344FC8 *s;
-} O_00344FC8;
+} VidcomicSpawnerMoby;
 
-extern struct Hero D_001A4BE0;
-extern f32 D_L31_001DCFB8;
+extern struct Hero hero;
+extern f32 vidcomic_spawn_min_hero_distance;
 extern f32 D_L31_001DCFBC;
 extern f32 D_L31_001DCFC0;
-extern f32 D_L31_001DCFC4;
-extern f32 func_0038DB00(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern f32 func_003824E0(f32, f32);
-extern void func_L31_00344C30(void *, s32, f32 *);
+extern f32 vidcomic_spawn_side_bias;
+extern f32 angle_sub(f32, f32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern void vidcomic_spawner_point(void *, s32, f32 *);
 
 /* Returns the index of the spawner entry to use next, by mode: 0 cycles through the entries,
    repeating each by its weight; 1 is a weighted random pick; 2 picks at random among the entries
    on one side of the hero or the other. */
-s32 func_L31_00344FC8(O_00344FC8 *spawner) {
+s32 vidcomic_spawner_choose(VidcomicSpawnerMoby *spawner) {
     S_00344FC8 *vars = spawner->s;
     s32 i;
     s32 count;
@@ -48,7 +52,7 @@ s32 func_L31_00344FC8(O_00344FC8 *spawner) {
     if (vars->mode == 1) {
         s32 pick;
         i = 0;
-        pick = func_00382498(0, vars->total - 1);
+        pick = rand_int(0, vars->total - 1);
         count = vars->count;
         for (; i < count && vars->e[i].weight < pick; pick -= vars->e[i].weight, i++) {
         }
@@ -62,16 +66,16 @@ s32 func_L31_00344FC8(O_00344FC8 *spawner) {
         s32 pick;
         s32 facing_a = 1;
 
-        a = fabs_asm(func_0038DB00(D_L31_001DCFBC, D_001A4BE0.hero_moby->rotation.z));
-        if (!(a < fabs_asm(func_0038DB00(D_L31_001DCFC0, D_001A4BE0.hero_moby->rotation.z)))) {
+        a = fabs_asm(angle_sub(D_L31_001DCFBC, hero.body_moby->rotation.z));
+        if (!(a < fabs_asm(angle_sub(D_L31_001DCFC0, hero.body_moby->rotation.z)))) {
             facing_a = 0;
         }
         for (k = 0; k < 8; k++) {
             f32 x, hx;
-            func_L31_00344C30(spawner, k, buf);
+            vidcomic_spawner_point(spawner, k, buf);
             x = buf[0];
-            hx = D_001A4BE0.hero_moby->position.x;
-            if (fabs_asm(x - hx) < D_L31_001DCFB8) continue;
+            hx = hero.body_moby->position.x;
+            if (fabs_asm(x - hx) < vidcomic_spawn_min_hero_distance) continue;
             if (vars->e[k].weight == 0xFF) continue;
             if ((x < hx && !facing_a) || (hx < x && facing_a)) {
                 count_a++;
@@ -79,13 +83,13 @@ s32 func_L31_00344FC8(O_00344FC8 *spawner) {
                 count_b++;
             }
         }
-        if (D_L31_001DCFC4 < func_003824E0(0.0f, 1.0f) && count_b > 0) {
-            pick = func_00382498(0, count_b - 1);
+        if (vidcomic_spawn_side_bias < rand_range(0.0f, 1.0f) && count_b > 0) {
+            pick = rand_int(0, count_b - 1);
             for (k = 0; k < 8; k++) {
                 f32 x, hx;
-                func_L31_00344C30(spawner, k, buf);
+                vidcomic_spawner_point(spawner, k, buf);
                 x = buf[0];
-                hx = D_001A4BE0.hero_moby->position.x;
+                hx = hero.body_moby->position.x;
                 if ((x < hx && facing_a) || (hx < x && !facing_a)) {
                     if (vars->e[k].weight != 0xFF) {
                         if (pick <= 0) return k;
@@ -95,12 +99,12 @@ s32 func_L31_00344FC8(O_00344FC8 *spawner) {
             }
             return 0;
         } else if (count_a > 0) {
-            pick = func_00382498(0, count_a - 1);
+            pick = rand_int(0, count_a - 1);
             for (k = 0; k < 8; k++) {
                 f32 x, hx;
-                func_L31_00344C30(spawner, k, buf);
+                vidcomic_spawner_point(spawner, k, buf);
                 x = buf[0];
-                hx = D_001A4BE0.hero_moby->position.x;
+                hx = hero.body_moby->position.x;
                 if ((x < hx && !facing_a) || (hx < x && facing_a)) {
                     if (vars->e[k].weight != 0xFF) {
                         if (pick <= 0) return k;

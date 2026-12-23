@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00443AC0 */
@@ -17,39 +19,39 @@ float func_L01_00443AC0(float scale)
 /* localdecomp:end func_L01_00443AC0 */
 
 /* localdecomp:start func_L01_00443B18 */
-extern f32 func_00382538(void);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
+extern f32 rand_angle(void);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
 
 /* Writes a random horizontal vector (z = 0): uniform angle, length from func_L01_00443AC0 up to
    `max_length`. */
-void func_L01_00443B18(f32 *out, f32 max_length) {
-    f32 angle = func_00382538();
+void random_vector_xy(f32 *out, f32 max_length) {
+    f32 angle = rand_angle();
     f32 length = func_L01_00443AC0(max_length);
     qzero(out);
-    out[0] = func_0038D098(angle) * length;
-    out[1] = func_0038D0B0(angle) * length;
+    out[0] = fast_cos(angle) * length;
+    out[1] = fast_sin(angle) * length;
 }
 /* localdecomp:end func_L01_00443B18 */
 
 /* localdecomp:start func_L01_00443B88 */
-extern f32 func_003824E0(void);
-extern f32 func_00382538(void);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
+extern f32 rand_range(void);
+extern f32 rand_angle(void);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
 
 /* Writes a vector of random direction and random length. The length range is whatever the caller
    left in the float argument registers, which go straight to rand_range. */
-void func_L01_00443B88(f32 *out) {
+void vec_random_direction_length(f32 *out) {
     f32 length;
     f32 yaw;
     f32 pitch;
 
-    length = func_003824E0();
-    yaw = func_00382538();
-    pitch = func_00382538();
-    out[0] = func_0038D098(yaw) * func_0038D0B0(pitch) * length;
-    out[1] = func_0038D0B0(yaw) * func_0038D0B0(pitch) * length;
-    out[2] = func_0038D098(pitch) * length;
+    length = rand_range();
+    yaw = rand_angle();
+    pitch = rand_angle();
+    out[0] = fast_cos(yaw) * fast_sin(pitch) * length;
+    out[1] = fast_sin(yaw) * fast_sin(pitch) * length;
+    out[2] = fast_cos(pitch) * length;
 }
 /* localdecomp:end func_L01_00443B88 */

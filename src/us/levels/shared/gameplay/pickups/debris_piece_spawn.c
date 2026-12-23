@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_002FB660 (src/levels/shared/L01_002F7800.c). */
 #include "common.h"
 #include "vu0.h"
@@ -5,7 +7,7 @@
 typedef struct {
     float a[4];
     float b[4];
-} Pair_002F7888;
+} BoltCoinSpinPair;
 typedef struct {
     float scale;
     float f4;
@@ -14,10 +16,10 @@ typedef struct {
     float f;
     float speed;
     s32 bolts;
-} Src_002F7888;
+} BoltCoinKind;
 extern s32 D_L01_001DC2C0;
-extern Pair_002F7888 D_L01_0026E050[];
-extern const Src_002F7888 D_L01_002BE708[];
+extern BoltCoinSpinPair D_L01_0026E050[];
+extern const BoltCoinKind D_L01_002BE708[];
 extern void fe_func_0038D750(float *, s32, float);
 typedef struct {
     vu0_v4 home;
@@ -36,7 +38,7 @@ typedef struct {
     f32 f70;
     f32 f74;
     f32 floor;
-} St_2F78B0;
+} BoltCoinVars;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
@@ -52,7 +54,7 @@ typedef struct {
     u8 pad36[0x63 - 0x36];
     u8 f63;
     u8 pad64[4];
-    St_2F78B0 *vars;
+    BoltCoinVars *vars;
     u8 pad6C[0xB0 - 0x6C];
     u8 fB0;
     u8 padB1;
@@ -61,7 +63,7 @@ typedef struct {
     vu0_v4 m0;
     vu0_v4 m1;
     vu0_v4 m2;
-} M_2F78B0;
+} BoltCoinMoby;
 typedef struct {
     u8 pad0[0x18];
     u8 *obj;
@@ -69,7 +71,7 @@ typedef struct {
     vu0_v4 pos;
     u8 pad30[0x10];
     vu0_v4 normal;
-} Hit_2F78B0;
+} BoltCoinCollResult;
 typedef struct {
     u8 pad0[0x20];
     vu0_v4 v20;
@@ -90,34 +92,34 @@ typedef struct {
     f32 near_h;
     u8 pad282C[0x2850 - 0x282C];
     s32 f2850;
-} G_2F78B0;
+} BoltCoinHeroView;
 typedef struct { f32 scale; u8 pad4[8]; f32 pitch; f32 f10; f32 speed; s32 bolts; } Kind_2F78B0;
 typedef struct { u8 pad0[0x3C]; s32 bolts; } P_2F78B0;
 typedef struct { u8 pad[0x464]; u8 arr[1]; } Drop_2F78B0;
-extern G_2F78B0 D_001A4BE0_002F78B0;
-extern vu0_v4 D_001A4CC0;
+extern BoltCoinHeroView D_001A4BE0_002F78B0;
+extern vu0_v4 hero_pickup_point_us;
 extern u8 D_L01_001EAA00[];
 extern Kind_2F78B0 D_L01_002BE708_002F78B0[];
 extern P_2F78B0 D_00142660_002F78B0;
 extern u8 *D_L01_001E0020;
-extern M_2F78B0 *D_L01_001E0020_002F78B0;
-extern s32 D_001D545C;
-extern u8 D_001BBC40[];
+extern BoltCoinMoby *D_L01_001E0020_002F78B0;
+extern s32 level_current_us;
+extern u8 progress_flags_us[];
 extern u8 D_L01_001DFE80[] __attribute__((section(".sdata")));
 extern Drop_2F78B0 D_L01_00236B90;
 extern Drop_2F78B0 D_L01_00237800;
 typedef struct { u8 b[0x50]; } __attribute__((aligned(16))) P_002FAAA0;
-extern s32 D_00142660[];
-extern s32 D_L01_001D6714;
+extern s32 player_bolts_us[];
+extern s32 bolt_drop_counts_toward_rate_us;
 extern u8 *D_L01_001E0020;
 extern s32 D_001D545C_sda;
-extern s32 D_001A9280[];
+extern s32 bolt_rate_bolts_us[];
 typedef struct { u8 pad[24]; s32 val; } Row_88E0;
 typedef struct { Row_88E0 arr[10]; } Tbl_88E0;
 typedef struct {
     u8 pad[0xAA];
     u16 f_AA;
-} S_002F94F8;
+} BoltCoinClassView;
 #include "vu0.h"
 typedef struct {
     u8 pad[0xAA];
@@ -131,10 +133,10 @@ extern s32 D_L01_001DFB40_002F8AA8;
 typedef struct {
     u8 pad[0x3C];
     s32 bolts;
-} Stats_002F8F20;
+} PlayerBoltStats;
 extern vu0_v4 D_L01_001E29C0;
-extern Stats_002F8F20 D_00142660_002F8F20;
-extern u8 *D_001A71A0[];
+extern PlayerBoltStats D_00142660_002F8F20;
+extern u8 *hero_moby[];
 typedef struct {
     f32 x, y, z, w;
 } __attribute__((aligned(16))) Vec_2F9578;
@@ -145,7 +147,7 @@ typedef struct {
     f32 scale;
     s16 timer;
     s16 opacity;
-} DomeVars_2F9578;
+} ExplosionDomeVars;
 typedef struct {
     u8 pad_0[0x10];
     Vec_2F9578 position;
@@ -158,13 +160,13 @@ typedef struct {
     u8 drawn;
     s16 draw_dist;
     u8 pad_34[0x68 - 0x34];
-    DomeVars_2F9578 *vars;
+    ExplosionDomeVars *vars;
     u8 pad_6C[0xF0 - 0x6C];
     Vec_2F9578 rotation;
-} DomeMoby_2F9578;
-extern DomeMoby_2F9578 *func_003BCFB0(s32, s32);
+} ExplosionDomeMoby;
+extern ExplosionDomeMoby *func_003BCFB0(s32, s32);
 extern f32 func_L01_004408C0_002FB638(f32, f32);
-extern void func_L01_00438908(u8 *, s32, s32, s32);
+extern void moby_set_colour(u8 *, s32, s32, s32);
 extern void func_003C26C8(u8 *);
 typedef struct {
     u8 pad_0[0x14];
@@ -189,13 +191,13 @@ extern void fe_func_003C2880(void *);
 typedef int Q_002F98F8 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Color_002F9A18;
 #include "vu0.h"
-typedef struct { vu0_v4 vector; u8 *object; u32 flags; u8 mode,active; u16 oclass; f32 scale; s32 enabled; } Packet_002F9B08;
-typedef struct { u8 pad[0x18]; u8 *object; s32 count; vu0_v4 position; u8 pad30[0x10]; vu0_v4 normal; } Hit_002F9B08;
+typedef struct { vu0_v4 vector; u8 *object; u32 flags; u8 mode,active; u16 oclass; f32 scale; s32 enabled; } BombDamageRecord;
+typedef struct { u8 pad[0x18]; u8 *object; s32 count; vu0_v4 position; u8 pad30[0x10]; vu0_v4 normal; } BombFlightCollResult;
 extern s32 D_L01_001E1090;
 extern s32 D_L01_001E1098;
 extern f32 D_L01_001EAA28[];
 extern u8 D_L01_001EAA00[];
-extern u8 *D_001A71A0[];
+extern u8 *hero_moby[];
 extern s32 D_L01_001D9E60;
 #include "vu0.h"
 typedef struct {
@@ -206,7 +208,7 @@ typedef struct {
     u16 kind;
     f32 scale;
     s32 active;
-} Hit_002F9F20;
+} BombUnderwaterDamageRecord;
 typedef struct {
     u8 pad[0x18];
     u8 *object;
@@ -214,9 +216,9 @@ typedef struct {
     vu0_v4 position;
     u8 pad30[0x10];
     vu0_v4 normal;
-} Collision_002F9F20;
+} BombUnderwaterCollResult;
 extern u8 D_L01_001EAA00[];
-extern u8 *D_001A71A0[];
+extern u8 *hero_moby[];
 extern s32 D_L01_001D9E60;
 typedef int Q_002FAAA0 __attribute__((mode(TI)));
 typedef struct {
@@ -226,9 +228,9 @@ typedef struct {
     u8 pad24[4];
     s32 x28;
     s32 x2C;
-} L_002FAAA0;
+} BombWaterShakeCamera;
 extern const P_002FAAA0 D_L01_002BE820;
-extern L_002FAAA0 D_L01_001E2A40;
+extern BombWaterShakeCamera D_L01_001E2A40;
 extern u8 *D_L01_00221098[];
 typedef int Q_002FB208 __attribute__((mode(TI)));
 extern u8 D_L01_001EEA80[];
@@ -242,7 +244,7 @@ extern void func_L01_00468678(u8 *position, f32 *velocity, f32 size, f32 f13, s3
 
 /* localdecomp:start func_L01_002FB638 */
 typedef int Q_002FB660 __attribute__((mode(TI)));
-u8 *func_L01_002FB638(Q_002FB660 *position, Q_002FB660 *origin, s32 life, s32 mode, s32 flag, s32 value) {
+u8 *debris_piece_spawn_us(Q_002FB660 *position, Q_002FB660 *origin, s32 life, s32 mode, s32 flag, s32 value) {
     u8 *moby = (u8 *)func_003BCFB0(0x7A, 0x80);
     u8 *vars;
     if (moby) {
@@ -252,7 +254,7 @@ u8 *func_L01_002FB638(Q_002FB660 *position, Q_002FB660 *origin, s32 life, s32 mo
         moby[0x31] = 1;
         moby[0x23] = 0x80;
         *(s32 *)(vars + 0x24) = value;
-        func_L01_00438908(moby, 0x7F, 0x7F, 0x7F);
+        moby_set_colour(moby, 0x7F, 0x7F, 0x7F);
         *(Q_002FB660 *)(moby + 0x10) = *position;
         *(Q_002FB660 *)vars = *origin;
         *(f32 *)(vars + 0x10) = func_L01_004408C0_002FB638(0.104719765f, 0.209439531f);

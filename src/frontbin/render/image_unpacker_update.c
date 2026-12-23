@@ -1,17 +1,19 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/render/image_unpacker_update.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 3B3750.c's earlier functions */
-extern void func_003A0760(u8 *, u32);
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-void func_003A0760(u8 *, u32);
+extern void wad_decompress(u8 *, u32);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
+void wad_decompress(u8 *, u32);
 
 /* localdecomp:start func_003B4680 */
 /* Returns 1. */
@@ -23,11 +25,11 @@ s32 func_003B4680(void) {
 /* localdecomp:start func_003B4688 */
 /* Decompresses the unpacker's source into its destination buffer and marks it ready (state 2);
    without a source it goes back to state 1. Returns 1. */
-s32 func_003B4688(s32 *unpacker) {
+s32 image_unpacker_update(s32 *unpacker) {
     s32 state = 1;
     if (unpacker[3] != 0) {
         if (unpacker[4] != 0) {
-            func_003A0760((u8 *)unpacker[3], unpacker[4]);
+            wad_decompress((u8 *)unpacker[3], unpacker[4]);
         }
         state = 2;
     }
@@ -38,7 +40,7 @@ s32 func_003B4688(s32 *unpacker) {
 
 /* localdecomp:start func_003B46D8 */
 /* Returns the unpacker's image data: the destination buffer if it has one, else the source. */
-s32 func_003B46D8(s32 *unpacker) {
+s32 image_unpacker_data(s32 *unpacker) {
     if (unpacker[4] != 0) {
         return unpacker[4];
     }
@@ -119,71 +121,71 @@ s32 func_003B4748(void) {
 /* localdecomp:end func_003B4748 */
 
 /* localdecomp:start func_003B4750 */
-extern void func_00397D48(s32, s32);
+extern void exec_disc_program(s32, s32);
  
-/* Main menu action that calls func_00397D48, which probably launches another program. */
-void func_003B4750(void) {
-    func_00397D48(0, 0);
+/* Main menu action that calls `exec_disc_program`, which probably launches another program. */
+void menu_action_exec_program(void) {
+    exec_disc_program(0, 0);
 }
 /* localdecomp:end func_003B4750 */
 
 /* localdecomp:start func_003B4770 */
 extern void func_003BB7B0(s32);
-extern void func_003B3228(void *);
-extern void func_003B6508(s32);
-extern s32 func_003B7F80(void);
-extern s32 func_003E83C8();
-extern void *func_003B4FD0();
-extern void func_003E6FF8(void *p);
-extern u8 D_00240AF0[];
-/* Main menu action for a new game: opens the save slot screen in mode 2, with D_00240AF0 as the
+extern void card_set_buffer(void *);
+extern void save_screen_set_mode(s32);
+extern s32 save_screen_gui_get(void);
+extern s32 gui_screen_queue_next();
+extern void *main_menu_screen();
+extern void gui_screen_stop(void *p);
+extern u8 save_screen_buffer[];
+/* Main menu action for a new game: opens the save slot screen in mode 2, with `save_screen_buffer` as the
    card buffer. */
-void func_003B4770(void) {
+void main_menu_new_game(void) {
     func_003BB7B0(1);
-    func_003B3228(D_00240AF0);
-    func_003B6508(2);
-    func_003E83C8(func_003B7F80());
-    func_003E6FF8(func_003B4FD0());
+    card_set_buffer(save_screen_buffer);
+    save_screen_set_mode(2);
+    gui_screen_queue_next(save_screen_gui_get());
+    gui_screen_stop(main_menu_screen());
 }
 /* localdecomp:end func_003B4770 */
 
 /* localdecomp:start func_003B47C0 */
 extern void func_003BB7B0(s32);
-extern void func_003B6508(s32);
-extern s32 func_003B7F80(void);
-extern s32 func_003E83C8();
-extern void *func_003B4FD0();
-extern void func_003E6FF8(void *p);
+extern void save_screen_set_mode(s32);
+extern s32 save_screen_gui_get(void);
+extern s32 gui_screen_queue_next();
+extern void *main_menu_screen();
+extern void gui_screen_stop(void *p);
 /* Main menu action for loading: opens the save slot screen in load mode. */
-void func_003B47C0(void) {
-    func_003B6508(1);
+void main_menu_load_game(void) {
+    save_screen_set_mode(1);
     func_003BB7B0(1);
-    func_003E83C8(func_003B7F80());
-    func_003E6FF8(func_003B4FD0());
+    gui_screen_queue_next(save_screen_gui_get());
+    gui_screen_stop(main_menu_screen());
 }
 /* localdecomp:end func_003B47C0 */
 
 /* localdecomp:start func_003B4808 */
-extern s32 func_003B51C8(void);
-extern s32 func_003E83C8();
-extern void *func_003B4FD0();   /* no prototype: func_003B5028 passes an arg */
-extern void func_003E6FF8(void *p);
+extern s32 options_screen(void);
+extern s32 gui_screen_queue_next();
+extern void *main_menu_screen();   /* no prototype: `main_menu_screen_get_with_arg` passes an arg */
+extern void gui_screen_stop(void *p);
  
 /* Main menu action that switches to the options screen. */
-void func_003B4808(void) {
-    func_003E83C8(func_003B51C8());
-    func_003E6FF8(func_003B4FD0());
+void main_menu_options(void) {
+    gui_screen_queue_next(options_screen());
+    gui_screen_stop(main_menu_screen());
 }
 /* localdecomp:end func_003B4808 */
 
 /* localdecomp:start func_003B4840 */
-extern u8 D_00227400[];
-extern s32 func_00392B20();
-extern s32 func_00392C78(void *);
+extern u8 popup_queue[];
+extern s32 popup_queue_push();
+extern s32 popup_queue_show_next(void *);
 /* Main menu action that queues entry 0x2B and asks for the game mode that plays it (probably a
    movie). */
-void func_003B4840(void) {
-    func_00392B20(D_00227400, 0x2B);
-    func_00392C78(D_00227400);
+void main_menu_movie_play(void) {
+    popup_queue_push(popup_queue, 0x2B);
+    popup_queue_show_next(popup_queue);
 }
 /* localdecomp:end func_003B4840 */

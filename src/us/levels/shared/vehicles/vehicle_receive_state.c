@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006684A0 (src/levels/shared/L39_006683F8.c) */
 /* localdecomp:start func_L39_00665BC8 */
@@ -12,12 +13,12 @@ typedef struct {
     s32 w18;
     s32 id;
     u8 flags;
-} Msg_006684A0;
+} VehicleStateMsg;
 
 typedef struct {
     u8 pad0[0x10];
     V4_006684A0 pos;
-} Mob_006684A0;
+} VehicleStateMoby;
 
 typedef struct {
     u8 pad0[0x1F0];
@@ -28,7 +29,7 @@ typedef struct {
     u8 pad230[0x80];
     V4_006684A0 v2B0;
     V4_006684A0 v2C0;
-    Mob_006684A0 *w2D0;
+    VehicleStateMoby *w2D0;
     u8 pad2D4[0xC];
     s32 w2E0;
     s32 w2E4;
@@ -38,7 +39,7 @@ typedef struct {
     u8 b301;
     u8 pad302[0x16];
     s32 w318;
-} E_006684A0;
+} MpVehicle;
 
 /* func_L39_006685D8 is defined later in this file, returning a pointer to a typedef of its own
  * block (E_665D00), so it cannot be prototyped here under its name: an alias of it. */
@@ -51,9 +52,9 @@ static __inline__ void Set_006684A0(V4_006684A0 *d, f32 *s) {
     d->w = 0.0f;
 }
 
-void func_L39_00665BC8(void *a0) {
-    Msg_006684A0 *msg = a0;
-    E_006684A0 *e = (E_006684A0 *)func_L39_00665D00_00665BC8(msg->id);
+void vehicle_receive_state_us(void *a0) {
+    VehicleStateMsg *msg = a0;
+    MpVehicle *e = (MpVehicle *)func_L39_00665D00_00665BC8(msg->id);
     u8 f;
     s32 t;
 

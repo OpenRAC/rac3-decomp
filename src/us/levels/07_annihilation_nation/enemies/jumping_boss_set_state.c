@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L07_003B4BE0 */
 typedef struct {
@@ -9,14 +11,14 @@ typedef struct {
     u8 p4C[0x1C];
     u8 *f68;
 } R_B4BE0;
-extern f32 func_L07_003B54D8(void *, void *);
+extern f32 jumping_boss_lead_yaw(void *, void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Sets a moby's animation for a numeric state: a switch that calls moby_anim_blend with that
  * state's animation index and blend time unless it is already playing (state 8 picks between
  * animations 7 and 8). */
-void func_L07_003B4BE0(R_B4BE0 *a0, s32 a1) {
+void jumping_boss_set_state(R_B4BE0 *a0, s32 a1) {
     u8 *p = a0->f68;
 
     switch (a1) {
@@ -38,7 +40,7 @@ void func_L07_003B4BE0(R_B4BE0 *a0, s32 a1) {
         if (a0->b43 != 5) func_003BE4F0(a0, 5, 0, 4);
         break;
     case 8:
-        if (func_L07_003B54D8(a0, p + 0x80) > 0.0f) {
+        if (jumping_boss_lead_yaw(a0, p + 0x80) > 0.0f) {
             if (a0->b43 != 7) func_003BE4F0(a0, 7, 0, 3);
         } else {
             if (a0->b43 != 8) func_003BE4F0(a0, 8, 0, 3);
@@ -95,6 +97,6 @@ void func_L07_003B4BE0(R_B4BE0 *a0, s32 a1) {
         if (a0->b43 != 0x19) func_003BE4F0(a0, 0x19, 0, 4);
         break;
     }
-    func_L01_00441FB8(a0, a1, -1);
+    moby_set_state(a0, a1, -1);
 }
 /* localdecomp:end func_L07_003B4BE0 */

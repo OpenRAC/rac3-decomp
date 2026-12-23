@@ -1,24 +1,29 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_02.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/item_machine_request_item.h"
 
 typedef struct {
     u8 pad0[16];
     s32 unk10;
-} C39E3B8;
+} ItemMachineItemClass;
 typedef struct {
     u8 pad0[220];
     s32 unkDC;
-} V39E3B8;
+} ItemMachineItemVars;
 typedef struct {
     u8 pad0[36];
-    C39E3B8 *unk24;
+    ItemMachineItemClass *unk24;
     u8 pad28[52 - 40];
     u16 unk34;
     u8 pad36[104 - 54];
-    V39E3B8 *pVars;
+    ItemMachineItemVars *pVars;
     u8 pad6C[152 - 108];
     s32 unk98;
     u8 pad9C[256 - 156];
-} M39E3B8;
+} ItemMachineItemMoby;
 
 typedef struct {
     s32 f0;
@@ -26,11 +31,11 @@ typedef struct {
     s32 f8;
     s32 fC;
     s32 f10;
-} V_003A0200;
+} ItemMachineVars;
 typedef struct {
     u8 pad0[0x24];
     f32 f24;
-} C_003A0200;
+} ItemMachineClass;
 typedef struct {
     u8 pad0[0x36];
     s16 f36;
@@ -38,18 +43,18 @@ typedef struct {
 } M_003A0200;
 typedef struct {
     u8 pad0[0x24];
-    C_003A0200 *f24;
+    ItemMachineClass *f24;
     u8 pad28[4];
     f32 f2C;
     u8 pad30[0x43 - 0x30];
     u8 f43;
     u8 pad44[0x68 - 0x44];
-    V_003A0200 *f68;
-} O_003A0200;
+    ItemMachineVars *f68;
+} ItemMachineMoby;
 
 /* declared by functions of L02_003A0158.c, which this file was cut from */
-extern void func_003C3A10(O_003A0200 *, s32, s32, s32);
-extern void func_L01_004450F0(O_003A0200 *, s32, s32);
+extern void moby_anim_blend(ItemMachineMoby *, s32, s32, s32);
+extern void moby_set_state(ItemMachineMoby *, s32, s32);
 
 /* localdecomp:start func_L02_003A02D8 */
 typedef struct {
@@ -68,7 +73,7 @@ typedef struct {
     u8 uses;
     s32 parent_index;
     Vec_003A02D8 parent_offset;
-} V_003A02D8;
+} ItemMachineRequestVars;
 
 typedef struct {
     u8 pad0[0xDC];
@@ -77,7 +82,7 @@ typedef struct {
     Vec_003A02D8 f100;
     u8 pad110[0x10];
     void *f120;
-} P_003A02D8;
+} ItemMachineRequestedItemVars;
 
 typedef struct {
     u8 pad0[0x10];
@@ -90,36 +95,36 @@ typedef struct {
     u8 pad6C[0x95 - 0x6C];
     u8 f95;
     u8 pad96[0x100 - 0x96];
-} Mob_003A02D8;
+} ItemMachineRequestMoby;
 
-extern u8 D_001A4C60[];
-extern u8 D_L02_001E1300[];
-extern Mob_003A02D8 *D_L02_001DE99C_003A02D8;
-extern f32 func_0038CF38(void *, void *);
-extern s32 func_L01_0033D178(void *);
-extern void func_003C3A10(O_003A0200 *, s32, s32, s32);
-extern void func_L01_004450F0(O_003A0200 *, s32, s32);
+extern u8 hero_position[];
+extern u8 camera_transform_florana[];
+extern ItemMachineRequestMoby *moby_array;
+extern f32 vec_distance_xy(void *, void *);
+extern s32 crate_is_deactivated(void *);
+extern void moby_anim_blend(ItemMachineMoby *, s32, s32, s32);
+extern void moby_set_state(ItemMachineMoby *, s32, s32);
 
 /* Returns the item moby the machine is set to produce, the normal or the alternative one. */
-static __inline__ Mob_003A02D8 *target_003A02D8(V_003A02D8 *pvars) {
+static __inline__ ItemMachineRequestMoby *target_003A02D8(ItemMachineRequestVars *pvars) {
     if (pvars->use_alt) {
-        return D_L02_001DE99C_003A02D8 + pvars->alt_item_index;
+        return moby_array + pvars->alt_item_index;
     }
-    return D_L02_001DE99C_003A02D8 + pvars->item_index;
+    return moby_array + pvars->item_index;
 }
 
 /* Asks the machine to produce an item (the alternative one if bit 0 of the second argument is
    set). Returns 1 if it started, or 0 if something is within 3 units, the use limit is reached,
    the machine is busy or the item is not available. */
-s32 func_L02_003A02D8(Mob_003A02D8 *moby, s32 use_alt) {
-    V_003A02D8 *pvars;
-    Mob_003A02D8 *item;
-    P_003A02D8 *item_pvars;
+s32 item_machine_request_item(ItemMachineRequestMoby *moby, s32 use_alt) {
+    ItemMachineRequestVars *pvars;
+    ItemMachineRequestMoby *item;
+    ItemMachineRequestedItemVars *item_pvars;
 
-    if (func_0038CF38(&moby->pos, D_001A4C60) < 3.0f) {
+    if (vec_distance_xy(&moby->pos, hero_position) < 3.0f) {
         return 0;
     }
-    if (func_0038CF38(&moby->pos, D_L02_001E1300) < 3.0f) {
+    if (vec_distance_xy(&moby->pos, camera_transform_florana) < 3.0f) {
         return 0;
     }
     pvars = moby->vars;
@@ -131,9 +136,9 @@ s32 func_L02_003A02D8(Mob_003A02D8 *moby, s32 use_alt) {
         if (moby->f95 != 1) {
             return 0;
         }
-        if (func_L01_0033D178(D_L02_001DE99C_003A02D8 + pvars->item_index) != 0) {
+        if (crate_is_deactivated(moby_array + pvars->item_index) != 0) {
             if (pvars->alt_item_index != -1) {
-                if (func_L01_0033D178(D_L02_001DE99C_003A02D8 + pvars->alt_item_index) == 0) {
+                if (crate_is_deactivated(moby_array + pvars->alt_item_index) == 0) {
                     return 0;
                 }
             }
@@ -142,15 +147,15 @@ s32 func_L02_003A02D8(Mob_003A02D8 *moby, s32 use_alt) {
             item_pvars = item->vars;
             item_pvars->fDC = 0;
             if (pvars->parent_index >= 0) {
-                item_pvars->f120 = D_L02_001DE99C_003A02D8 + pvars->parent_index;
+                item_pvars->f120 = moby_array + pvars->parent_index;
                 item_pvars->f100 = pvars->parent_offset;
             }
             pvars->progress = 0.0f;
             pvars->helix_tighten = 0.0f;
             if (moby->f43 != 1) {
-                func_003C3A10((O_003A0200 *)moby, 1, 0, 0);
+                moby_anim_blend((ItemMachineMoby *)moby, 1, 0, 0);
             }
-            func_L01_004450F0((O_003A0200 *)moby, 1, 2);
+            moby_set_state((ItemMachineMoby *)moby, 1, 2);
             if (pvars->max_uses != 0xFF) {
                 pvars->uses++;
             }

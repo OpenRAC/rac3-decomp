@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L04_0041E590 */
 /* Initializes an effect quad: a unit square in the YZ plane with corners at -1 and 1, texture
    coordinates covering 0 to 1, and default draw registers. */
-void func_L04_0041E590(u8 *quad)
+void fx_l04_quad_init(u8 *quad)
 {
     *(unsigned long *)(quad + 128) = 0xFF9000000260;
     *(unsigned long *)(quad + 112) = 0;

@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_01.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/level_movie_audio_send.h"
 
 /* localdecomp:start func_L01_004D3060 */
 /* Does nothing. */
@@ -8,12 +12,12 @@ void func_L01_004D3060(void) {
 /* localdecomp:end func_L01_004D3060 */
 
 /* localdecomp:start func_L01_004D3068 */
-extern s32 func_003B0408_004D3068();
-extern s32 D_L01_001E11E8[];
+extern s32 audio_decoder_send();
+extern s32 movie_audio_decoder[];
 
-/* Feeds the movie's audio decoder (the one at D_L01_001E11E8), sending its buffered audio on to
+/* Feeds the movie's audio decoder (the one at `movie_audio_decoder`), sending its buffered audio on to
    playback. */
-void func_L01_004D3068(void) {
-    func_003B0408_004D3068(D_L01_001E11E8[0]);
+void level_movie_audio_send(void) {
+    audio_decoder_send(movie_audio_decoder[0]);
 }
 /* localdecomp:end func_L01_004D3068 */

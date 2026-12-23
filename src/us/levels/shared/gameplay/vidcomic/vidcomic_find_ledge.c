@@ -1,12 +1,13 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L30_004E6200 (src/levels/shared/L30_004E6200.c) */
 typedef struct {
     u8 pad0[0x25C0];
     u8 *p25C0;
     s32 w25C4;
-} S_004E6988;
-extern S_004E6988 D_001A4BE0;
+} VidcomicHeroStateView;
+extern VidcomicHeroStateView hero_us;
 extern f32 func_00388A28(f32, f32);
 
 /* localdecomp:start func_L30_004E2300 */
@@ -21,7 +22,7 @@ typedef struct {
     u8 pad2C[0x34 - 0x2C];
     s32 w34;
     void *p38;
-} Ledge_004E6200;
+} VidcomicLedge;
 
 typedef struct {
     vu0_v4 v0;
@@ -42,13 +43,13 @@ typedef struct {
     u8 pad340[0x46E - 0x340];
     u8 b46E;
     u8 pad46F[0x500 - 0x46F];
-    Ledge_004E6200 ledge;
+    VidcomicLedge ledge;
     u8 pad540[0x25C0 - 0x540];
     void *p25C0;
     s32 w25C4;
     u8 pad25C8[0x25CC - 0x25C8];
     s32 w25CC;
-} Hero_004E6200;
+} VidcomicLedgeHeroView;
 
 typedef struct {
     u8 pad0[0x18];
@@ -57,28 +58,28 @@ typedef struct {
     vu0_v4 v20;
     u8 pad30[0x40 - 0x30];
     vu0_v4 v40;
-} C_004E6200;
+} VidcomicLedgeCollResult;
 
-extern C_004E6200 D_L30_001E9000_004E2300;
+extern VidcomicLedgeCollResult D_L30_001E9000_004E2300;
 __asm__(".extern D_L30_001E9000_004E2300, 80");
 
 extern void func_00388830(void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern s32 func_003D00C0(void);
-extern f32 func_L01_0050D870(void *);
-extern f32 func_L01_0050D4D8(void *);
-extern void func_L01_0050D530(void *, void *, f32);
+extern f32 hero_frame_angle_from_up(void *);
+extern f32 hero_up_component(void *);
+extern void hero_set_up_component(void *, void *, f32);
 extern f32 func_00388730(void *, void *);
 extern f32 func_00388960(f32);
 extern void func_003888C8(void *, void *, void *);
-extern s32 func_L01_003F9498(void *, s32, f32, void *);
+extern s32 coll_sphere_push(void *, s32, f32, void *);
 extern u8 *func_0037E0B8(void *);
 extern u8 *func_003BF7E8(u8 *);
 
 
-s32 func_L30_004E2300(s8 *pos_, s8 *rot, s8 *out_) {
+s32 vidcomic_find_ledge_us(s8 *pos_, s8 *rot, s8 *out_) {
     vu0_v4 *pos = (vu0_v4 *)pos_;
-    Ledge_004E6200 *out = (Ledge_004E6200 *)out_;
+    VidcomicLedge *out = (VidcomicLedge *)out_;
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 c;
@@ -114,40 +115,40 @@ s32 func_L30_004E2300(s8 *pos_, s8 *rot, s8 *out_) {
     f32 limit;
     f32 f;
 
-    if (out != 0 && ((Hero_004E6200 *)&D_001A4BE0)->w25C4 != 0xA8) {
+    if (out != 0 && ((VidcomicLedgeHeroView *)&hero_us)->w25C4 != 0xA8) {
         out->w28 = 0;
     }
-    if (((Hero_004E6200 *)&D_001A4BE0)->h1D0 != 0) {
+    if (((VidcomicLedgeHeroView *)&hero_us)->h1D0 != 0) {
         return 0;
     }
     ok = 0;
-    if ((((Hero_004E6200 *)&D_001A4BE0)->w25CC == 4 && ((Hero_004E6200 *)&D_001A4BE0)->w1B8 >= 11 && (((Hero_004E6200 *)&D_001A4BE0)->b46E != 0 || ((Hero_004E6200 *)&D_001A4BE0)->f118 < 0.083333336f))
-        || ((Hero_004E6200 *)&D_001A4BE0)->w25CC == 2) {
+    if ((((VidcomicLedgeHeroView *)&hero_us)->w25CC == 4 && ((VidcomicLedgeHeroView *)&hero_us)->w1B8 >= 11 && (((VidcomicLedgeHeroView *)&hero_us)->b46E != 0 || ((VidcomicLedgeHeroView *)&hero_us)->f118 < 0.083333336f))
+        || ((VidcomicLedgeHeroView *)&hero_us)->w25CC == 2) {
         ok = 1;
     }
-    if (out != &((Hero_004E6200 *)&D_001A4BE0)->ledge) {
+    if (out != &((VidcomicLedgeHeroView *)&hero_us)->ledge) {
         ok = 1;
     }
     if (ok) {
 
         a = *pos;
-        func_00388830(&tmp, &((Hero_004E6200 *)&D_001A4BE0)->v0, ((Hero_004E6200 *)&D_001A4BE0)->f284);
+        func_00388830(&tmp, &((VidcomicLedgeHeroView *)&hero_us)->v0, ((VidcomicLedgeHeroView *)&hero_us)->f284);
         down = -0.7f;
         vec_add_ba(&a, &a, &tmp);
-        func_00388830(&tmp, &((Hero_004E6200 *)&D_001A4BE0)->v20, 2.8500001f);
+        func_00388830(&tmp, &((VidcomicLedgeHeroView *)&hero_us)->v20, 2.8500001f);
         back = -2.5f;
         vec_add_ba(&b, &a, &tmp);
-        func_00388830(&tmp, &((Hero_004E6200 *)&D_001A4BE0)->v20, 2.15f);
+        func_00388830(&tmp, &((VidcomicLedgeHeroView *)&hero_us)->v20, 2.15f);
         vec_add_ab(&c, &a, &tmp);
-        func_00388830(&d, &((Hero_004E6200 *)&D_001A4BE0)->v0, 0.125f);
+        func_00388830(&d, &((VidcomicLedgeHeroView *)&hero_us)->v0, 0.125f);
         i = 0;
         hit = 0;
         for (; i < 4; i++) {
             vec_add_ab(&b, &b, &d);
             vec_add_ab(&c, &c, &d);
-            if (func_003CE740(&b, &c, 4, ((Hero_004E6200 *)&D_001A4BE0)->p25C0, 0)) {
+            if (func_003CE740(&b, &c, 4, ((VidcomicLedgeHeroView *)&hero_us)->p25C0, 0)) {
                 t2 = func_003D00C0();
-                if (t2 != 9 && t2 != 12 && t2 != 0 && func_L01_0050D870(&D_L30_001E9000_004E2300.v40) < 0.34906584f) {
+                if (t2 != 9 && t2 != 12 && t2 != 0 && hero_frame_angle_from_up(&D_L30_001E9000_004E2300.v40) < 0.34906584f) {
                     hit = 1;
                 }
             }
@@ -179,29 +180,29 @@ s32 func_L30_004E2300(s8 *pos_, s8 *rot, s8 *out_) {
             }
             *(vu0_q *)&e = *(vu0_q *)&D_L30_001E9000_004E2300.v20;
             vec_sub_ba(&dir, &e, pos);
-            if (func_L01_0050D4D8(&dir) > 2.7f) {
+            if (hero_up_component(&dir) > 2.7f) {
                 return 0;
             }
-            func_00388830(&g, &((Hero_004E6200 *)&D_001A4BE0)->v20, 0.005f);
+            func_00388830(&g, &((VidcomicLedgeHeroView *)&hero_us)->v20, 0.005f);
             vec_add_ab(&g, &g, &e);
-            func_00388830(&h, &((Hero_004E6200 *)&D_001A4BE0)->v0, -1.0f);
+            func_00388830(&h, &((VidcomicLedgeHeroView *)&hero_us)->v0, -1.0f);
             vec_add_ab(&h, &h, &g);
-            if (func_003CE740(&h, &g, 2, ((Hero_004E6200 *)&D_001A4BE0)->p25C0, 0)) {
+            if (func_003CE740(&h, &g, 2, ((VidcomicLedgeHeroView *)&hero_us)->p25C0, 0)) {
                 if (D_L30_001E9000_004E2300.p18 == 0 || D_L30_001E9000_004E2300.p18 != obj) {
                     return 0;
                 }
             }
             if (out != 0) {
-                func_00388830(&k, &((Hero_004E6200 *)&D_001A4BE0)->v20, 0.6f);
+                func_00388830(&k, &((VidcomicLedgeHeroView *)&hero_us)->v20, 0.6f);
                 vec_add_ab(&k, &k, &e);
-                if (func_L01_003F9498(&k, 4, ((Hero_004E6200 *)&D_001A4BE0)->f284, ((Hero_004E6200 *)&D_001A4BE0)->p25C0)) {
+                if (coll_sphere_push(&k, 4, ((VidcomicLedgeHeroView *)&hero_us)->f284, ((VidcomicLedgeHeroView *)&hero_us)->p25C0)) {
                     out->w34 |= 1;
                 } else {
                     out->w34 &= ~1;
                 }
             }
-            len = func_L01_0050D4D8(&dir);
-            if (len + ((Hero_004E6200 *)&D_001A4BE0)->f33C < 4.1f) {
+            len = hero_up_component(&dir);
+            if (len + ((VidcomicLedgeHeroView *)&hero_us)->f33C < 4.1f) {
                 return 0;
             }
             if (len < 0.5f) {
@@ -211,18 +212,18 @@ s32 func_L30_004E2300(s8 *pos_, s8 *rot, s8 *out_) {
                 *(vu0_q *)&m = 0;
                 m.x = 1.0f;
                 m.z = down;
-                func_003888C8(&m, &m, ((Hero_004E6200 *)&D_001A4BE0));
+                func_003888C8(&m, &m, ((VidcomicLedgeHeroView *)&hero_us));
                 found = 0;
                 vec_add_ab(&m, &m, &e);
                 vec_sub_ab(&k, pos, &m);
-                func_L01_0050D530(&k, &k, 0.0f);
+                hero_set_up_component(&k, &k, 0.0f);
                 vec_add_ab(&k, &k, &m);
-                func_00388830(&n, &((Hero_004E6200 *)&D_001A4BE0)->v20, -down / 5.0f);
+                func_00388830(&n, &((VidcomicLedgeHeroView *)&hero_us)->v20, -down / 5.0f);
                 for (j = 0; j < 5; j++) {
                     if (func_003CE740(&k, &m, 2, 0, 0)) {
                         func_00388830(&o, &D_L30_001E9000_004E2300.v40, 1.0f);
                         found = 1;
-                        func_L01_0050D530(&o, &o, 0.0f);
+                        hero_set_up_component(&o, &o, 0.0f);
                         break;
                     }
                     vec_add_ab(&k, &k, &n);
@@ -231,13 +232,13 @@ s32 func_L30_004E2300(s8 *pos_, s8 *rot, s8 *out_) {
                 if (!found) {
                     return 0;
                 }
-                dot = func_00388730(((Hero_004E6200 *)&D_001A4BE0), &o);
+                dot = func_00388730(((VidcomicLedgeHeroView *)&hero_us), &o);
                 if (!(dot < func_00388960(1.3962634f))) {
                     return 0;
                 }
                 q = e;
                 step = 0.03f;
-                func_00388830(&r, &((Hero_004E6200 *)&D_001A4BE0)->v2E0, -0.05f);
+                func_00388830(&r, &((VidcomicLedgeHeroView *)&hero_us)->v2E0, -0.05f);
                 limit = 2.4f;
                 func_00388830(&s, &o, step);
                 f = 0.0f;
@@ -246,11 +247,11 @@ s32 func_L30_004E2300(s8 *pos_, s8 *rot, s8 *out_) {
                 vec_add_ab(&w, &q, &s);
                 vec_add_ab(&u, &q, &t);
                 do {
-                    if (!func_003CE740(&u, &w, 2, ((Hero_004E6200 *)&D_001A4BE0)->p25C0, 0)) {
+                    if (!func_003CE740(&u, &w, 2, ((VidcomicLedgeHeroView *)&hero_us)->p25C0, 0)) {
                         if (out != 0) {
                             out->v10 = q;
                             func_00388830(&x, &o, 0.9f);
-                            func_00388830(out, &((Hero_004E6200 *)&D_001A4BE0)->v2E0, -back);
+                            func_00388830(out, &((VidcomicLedgeHeroView *)&hero_us)->v2E0, -back);
                             vec_add_ab(&out->v0, &x, &out->v0);
                             vec_add_ab(&out->v0, &out->v10, &out->v0);
                             out->f24 = func_00388A28(o.x, o.y);

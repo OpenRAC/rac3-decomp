@@ -1,14 +1,22 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_01.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001df950.h"
+#include "names/levels/single/d_l01_0021f6c0.h"
+#include "names/variants/levels/shared/vehicles/ship_exhaust_spawn.h"
 
 /* localdecomp:start func_L01_004AD7A8 */
-extern void func_003A62D0(s32, s32, s32);
-extern void func_003A8450(void);
-/* Draw callback of the object flown in the departure sequence: calls func_003A62D0 for parts 1
-   and 2, then func_003A8450. */
-void func_L01_004AD7A8(s32 moby) {
-    func_003A62D0(moby, 1, 1);
-    func_003A62D0(moby, 2, 1);
-    func_003A8450();
+extern void emit_thruster_flame(s32, s32, s32);
+extern void draw_particles(void);
+/* Draw callback of the object flown in the departure sequence: calls `emit_thruster_flame` for parts 1
+   and 2, then `draw_particles`. */
+void ship_sequence_ship_draw(s32 moby) {
+    emit_thruster_flame(moby, 1, 1);
+    emit_thruster_flame(moby, 2, 1);
+    draw_particles();
 }
 /* localdecomp:end func_L01_004AD7A8 */
 
@@ -19,18 +27,18 @@ LINKER_REMNANT("asm/levels", func_L01_004AD7F0);
 
 typedef int u128_004AD808 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_004AD808;
-typedef struct { u8 pad0[0x10]; V_004AD808 pos; } O_004AD808;
+typedef struct { u8 pad0[0x10]; V_004AD808 pos; } ShipExhaustMoby;
 
-extern u128_004AD808 D_L01_002EDEB0[];
-extern f32 func_003824E0(f32, f32);
-extern s32 func_00382468(s32);
-extern void func_0038D000(void *, void *, void *);
-extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern u128_004AD808 ship_exhaust_offsets[];
+extern f32 rand_range(f32, f32);
+extern s32 rand_below(s32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Spawns six particles at fixed points of the object, with small random velocities around
    vertical speed `z_speed`; probably the engine exhaust. */
-void func_L01_004AD808(void *object, f32 z_speed) {
-    O_004AD808 *moby = object;
+void ship_exhaust_spawn(void *object, f32 z_speed) {
+    ShipExhaustMoby *moby = object;
     V_004AD808 velocity;
     V_004AD808 velocity_b;
     V_004AD808 position;
@@ -39,17 +47,17 @@ void func_L01_004AD808(void *object, f32 z_speed) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        velocity.x = func_003824E0(-0.020000001f, 0.020000001f);
-        velocity.y = func_003824E0(-0.020000001f, 0.020000001f);
-        velocity.z = z_speed + func_003824E0(-0.0050000004f, 0.0050000004f);
+        velocity.x = rand_range(-0.020000001f, 0.020000001f);
+        velocity.y = rand_range(-0.020000001f, 0.020000001f);
+        velocity.z = z_speed + rand_range(-0.0050000004f, 0.0050000004f);
         velocity.w = 0.4f;
         *(u128_004AD808 *)&velocity_b = *(u128_004AD808 *)&velocity;
         velocity_b.w = 0.6f;
-        offset = &D_L01_002EDEB0[i];
+        offset = &ship_exhaust_offsets[i];
         *(u128_004AD808 *)&position = *offset;
-        func_0038D000(&position, &position, (u8 *)moby + 0xC0);
+        vec_rotate_by_matrix(&position, &position, (u8 *)moby + 0xC0);
         vec_add_ab(&position, &position, &moby->pos);
-        func_L01_00463378(&position, velocity_ptr, &velocity_b, 0x30F0F0F0, 0x14F0F0F0, 3, 3, func_00382468(3) + 3, 0x17);
+        particle_spawn_three_phase(&position, velocity_ptr, &velocity_b, 0x30F0F0F0, 0x14F0F0F0, 3, 3, rand_below(3) + 3, 0x17);
     }
 }
 /* localdecomp:end func_L01_004AD808 */
@@ -105,7 +113,7 @@ typedef struct {
     u8 pad04[4];
     PlaybackMoby *extra;
     u8 pad0C[4];
-    PlaybackMoby *hero;
+    PlaybackMoby *body_moby;
     PlaybackMoby *companion;
     u8 pad18[8];
     s16 mode, frame;
@@ -143,103 +151,103 @@ typedef struct { u8 pad00[0x10]; u8 n10; u8 pad11[2]; u8 n13; u8 pad14[8]; s32 a
 typedef struct { u8 pad[0x70]; f32 angles[4]; } PlaybackCamRecord;
 
 extern PlaybackState D_0016C580;
-extern PlaybackScene D_L01_001E6D80;
-extern PlaybackSkip D_L01_002EDF10[][4];
-extern s32 D_00143950[];
-extern f32 D_L01_001DF950;
+extern PlaybackScene playing_scene;
+extern PlaybackSkip ship_sequence_skip_frames[][4];
+extern s32 display_is_50hz[];
+extern f32 screen_fade_level;
 extern f32 D_L01_001DF958;
-extern PlaybackPad *D_001D52FC;
-extern PlaybackStream D_001CCFD0;
-extern s32 D_001D545C;
+extern PlaybackPad *hero_pad;
+extern PlaybackStream sound_stream_state;
+extern s32 level_current;
 extern s32 D_00142C54[];
 extern s32 D_00142C08[];
-extern s32 D_00142BA0[];
-extern u8 D_001426E0[];
-extern s32 D_L01_001D9A70, D_L01_001D9A74, D_L01_001D9A78, D_L01_001D9A7C, D_L01_001D9A80;
+extern s32 popup_seen_bits[];
+extern u8 story_flags[];
+extern s32 ship_sequence_level19_end_frame, ship_sequence_level19_popup_queued, ship_sequence_level5_end_frame, ship_sequence_level5_popup_queued, ship_sequence_level1_end_frame;
 extern s32 D_L01_001DFB54;
-extern s32 D_L01_001D6674;
+extern s32 level_exit_requested;
 extern s16 D_L01_001D6706;
-extern PlaybackScreen D_L01_001E7580;
-extern PlaybackCamera D_L01_001E2880;
-extern PlaybackMoby *D_L01_0023AC70[];
+extern PlaybackScreen fog_flash_view_settings;
+extern PlaybackCamera game_camera;
+extern PlaybackMoby *ship_part_mobys_l01[];
 extern PlaybackMoby *D_L01_001E0E68;
-extern u8 D_L01_001EA7C0[];
-extern u8 *D_L01_001E0100;
-extern PlaybackCurve *D_L01_0021F6C0[];
+extern u8 popup_queue[];
+extern u8 *level_cuboids_l01;
+extern PlaybackCurve *map_path_table[];
 extern u8 D_L01_001FDBDA[];
-extern u8 D_001A4BE0[];
-extern u8 D_001439F4[];
-extern f32 D_L01_001D9A50[2] __attribute__((section(".sdata")));
+extern u8 hero[];
+extern u8 camera_setting[];
+extern f32 ship_sequence_hero_offset[2] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D9A50, 8");
-extern f32 D_L01_001D9A60[2] __attribute__((section(".sdata")));
+extern f32 ship_sequence_companion_offset[2] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D9A60, 8");
-extern u8 D_L01_00252880[];
+extern u8 hero_pose_buffer[];
 
-extern void func_003E5520();
-extern void func_003CD058(void);
-extern void func_L01_004AB0E0(void);
-extern void func_L01_004E20E8(void);
-extern void func_003CD350(void);
-extern void func_0039A690(s32);
-extern void func_0038A238(s32);
-extern void func_003A9050(void);
-extern void func_003873C0(void);
-extern void func_003C2880(void *);
-extern void func_L01_004B9798(s32);
-extern void func_00392B20(void *, s32);
-extern s32 func_00392C78(void *);
-extern void func_0039EF28(void);
-extern void func_L01_004BA7B8(void);
-extern void func_L01_004ACBC8(s32);
-extern s32 func_003A0EC0(s32, s32, s32, s32, s32);
-extern void func_003A0F98(s32, s32);
-extern void func_0038D000(void *, void *, void *);
+extern void front_reset_frame_draw_counts();
+extern void moby_update_all(void);
+extern void sound_emitters_update(void);
+extern void hero_tick(void);
+extern void particle_update_all(void);
+extern void front_scene_load_set(s32);
+extern void fade_to_black(s32);
+extern void packet_buffers_set_size(void);
+extern void view_projection_setup(void);
+extern void moby_remove(void *);
+extern void whip_rope_set_hidden(s32);
+extern void popup_queue_push(void *, s32);
+extern s32 popup_queue_show_next(void *);
+extern void objectives_refresh_all(void);
+extern void scene_start_fade_begin(void);
+extern void level_travel_start(s32);
+extern s32 game_mode_push(s32, s32, s32, s32, s32);
+extern void game_mode_pop(s32, s32);
+extern void vec_rotate_by_matrix(void *, void *, void *);
 extern void func_0012FF40(void *);
 extern void func_00130088(void *, void *, f32);
 extern void func_00130130(void *, void *, f32);
 extern void func_0012FFE0(void *, void *, f32);
-extern void func_0038D5F0(void *, void *, void *);
-extern void func_003C29B0(void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038D590(void *, void *);
-extern void func_003C7C38(void *);
-extern void func_L01_00447450_004AD9A0(void *);
-extern void func_L01_004E2988(void *);
-extern void func_L01_00512A30(void *, s32);
-extern void func_003A58C0(void *, s32);
-extern void func_003A7AF8();
-extern void func_L01_004AC618();
-extern void func_L01_004ACF48();
-extern void func_L01_00404A10_004AD9A0(void *, void *);
-extern void func_L01_00404808(void *, void *);
-extern f32 func_0038D098(f32);
-extern void func_003A4288(void);
-extern void func_003D0B20(void);
+extern void matrix_multiply(void *, void *, void *);
+extern void moby_anim_keys(void *);
+extern void vec_scale(void *, void *, f32);
+extern void copy_matrix_rows3(void *, void *);
+extern void moby_update_bounds(void *);
+extern void moby_ground_probe_thunk(void *);
+extern void hero_moby_effects(void *);
+extern void hero_model_setup(void *, s32);
+extern void update_ship_moby(void *, s32);
+extern void draw_ship_glass();
+extern void ship_shadow_draw();
+extern void ship_engine_glow_draw();
+extern void draw_callback_add(void *, void *);
+extern void draw_callback2_add(void *, void *);
+extern f32 fast_cos(f32);
+extern void front_sound_update(void);
+extern void lights_update(void);
 extern void func_L01_0043AB98(void);
-extern void func_003E55B8(void);
-extern void func_L01_0045F328(s32);
-extern void func_003A2750(s32);
-extern void func_003A2B68(s32, s32);
-extern void func_0012C908(s32);
-extern void func_003A1798(void);
-extern PlaybackMoby *func_003C24B0(s32, s32);
-extern void func_L01_003EB438(s32, void *, void *, s32, s32, s32);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DB00(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038CF00(void *, void *);
-extern f32 func_0038CF38(void *, void *);
-extern void func_003C41A0(void *, f32, f32, f32, f32, void *);
-extern void func_0038CDF8(void *, void *, void *, f32);
-extern void func_L01_003EB350(s32, void *);
-extern void func_L01_003EB3C0(s32, void *);
-extern void func_0038D328(void *, void *);
-extern void func_003C7DD8(void *);
-extern void func_L01_004AD808(void *, f32);
-extern void func_L01_00477998(void *, s32, void *, void *, s32, f32);
-extern void func_L01_0043C8F8(void *, s32, void *, s32);
-extern void func_00384D88(void);
-extern void func_L01_004AD7A8(s32);
+extern void level_frame_count_update(void);
+extern void music_Pause(s32);
+extern void disc_read_update(s32);
+extern void stream_voice_request(s32, s32);
+extern void sce_gs_sync_v(s32);
+extern void stream_voice_play_preloaded(void);
+extern PlaybackMoby *moby_spawn(s32, s32);
+extern void camera_scripted_set(s32, void *, void *, s32, s32, s32);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 vec_distance(void *, void *);
+extern f32 vec_distance_xy(void *, void *);
+extern void approach_eased(void *, f32, f32, f32, f32, void *);
+extern void vec3_lerp(void *, void *, void *, f32);
+extern void camera_scripted_set_position(s32, void *);
+extern void camera_scripted_set_angles(s32, void *);
+extern void matrix_from_angles(void *, void *);
+extern void refresh_moby_spatial_bounds_from_basis(void *);
+extern void ship_exhaust_spawn(void *, f32);
+extern void spline_sample(void *, s32, void *, void *, s32, f32);
+extern void anim_frame_unpack(void *, s32, void *, s32);
+extern void camera_manager_update(void);
+extern void ship_sequence_ship_draw(s32);
 
 #define state (&D_0016C580)
 #define W(p,o) (*(s32 *)((u8 *)(p)+(o)))
@@ -250,7 +258,7 @@ extern void func_L01_004AD7A8(s32);
 /* Per-frame update of the departure sequences. Modes 0 and 3 play a cutscene from keyframes
    (camera and actors, with skipping and fades); mode 1 flies the ship along its curve with the
    hero aboard, then loads the next level. Returns 0. */
-s32 func_L01_004AD9A0(void)
+s32 ship_sequence_update(void)
 {
     f32 scratch[16] __attribute__((aligned(16)));
 
@@ -258,49 +266,49 @@ s32 func_L01_004AD9A0(void)
     switch (state->mode) {
     case 0:
     case 3:
-        func_003E5520();
-        func_003CD058();
-        func_L01_004AB0E0();
-        func_L01_004E20E8();
-        func_003CD350();
+        front_reset_frame_draw_counts();
+        moby_update_all();
+        sound_emitters_update();
+        hero_tick();
+        particle_update_all();
         scene->streamFrame++;
         scene->frame++;
         {
             s32 skipIndex, advance, chunkLength;
-            for (skipIndex = 0; D_L01_002EDF10[scene->selected][skipIndex].at >= 0; skipIndex++) {
-                if (scene->frame == (D_L01_002EDF10[scene->selected][skipIndex].at * 5 + 2) / 6) {
-                    advance = (D_L01_002EDF10[scene->selected][skipIndex].advance * 5 + 2) / 6;
-                    chunkLength = D_00143950[0] ? 80 : 96;
+            for (skipIndex = 0; ship_sequence_skip_frames[scene->selected][skipIndex].at >= 0; skipIndex++) {
+                if (scene->frame == (ship_sequence_skip_frames[scene->selected][skipIndex].at * 5 + 2) / 6) {
+                    advance = (ship_sequence_skip_frames[scene->selected][skipIndex].advance * 5 + 2) / 6;
+                    chunkLength = display_is_50hz[0] ? 80 : 96;
                     scene->frame += advance;
                     scene->streamFrame += advance;
                     if (scene->streamFrame >= chunkLength) {
                         scene->chunk = scene->frame / chunkLength;
-                        func_0039A690(scene->chunk);
+                        front_scene_load_set(scene->chunk);
                         scene->streamFrame = scene->frame % chunkLength;
                     }
                     break;
                 }
             }
         }
-        D_L01_001DF950 -= 0.125f;
-        if (D_L01_001DF950 < 0.0f) D_L01_001DF950 = 0.0f;
+        screen_fade_level -= 0.125f;
+        if (screen_fade_level < 0.0f) screen_fade_level = 0.0f;
         {
             s32 limit, skip;
-            limit = D_00143950[0] ? 80 : 96;
+            limit = display_is_50hz[0] ? 80 : 96;
             skip = state->skip;
-            if ((D_001D52FC->pressed & 0x9FF) && scene->frame >= 11 && D_L01_001DF950 == 0.0f
+            if ((hero_pad->pressed & 0x9FF) && scene->frame >= 11 && screen_fade_level == 0.0f
                 && scene->frame < scene->endFrame - 25) skip = 1;
             if (skip) {
-                if ((u16)((u16)D_001CCFD0.mode0 - 6) >= 2) D_001CCFD0.mode0 = 5;
-                if ((u16)((u16)D_001CCFD0.mode1 - 6) >= 2) D_001CCFD0.mode1 = 5;
+                if ((u16)((u16)sound_stream_state.mode0 - 6) >= 2) sound_stream_state.mode0 = 5;
+                if ((u16)((u16)sound_stream_state.mode1 - 6) >= 2) sound_stream_state.mode1 = 5;
                 if (state->mode == 0) {
                     scene->frame = scene->endFrame - 25;
                     scene->chunk = scene->frame / limit;
-                    func_0039A690(scene->chunk);
+                    front_scene_load_set(scene->chunk);
                     scene->streamFrame = scene->frame % limit;
                     if (state->skip) state->skip = 0;
-                    else func_0038A238(4);
-                    D_L01_001DF950 = 1.0f;
+                    else fade_to_black(4);
+                    screen_fade_level = 1.0f;
                 } else {
                     if (state->skip) state->skip = 0;
                     if (scene->frame < 5) state->fadeStart = -5;
@@ -313,119 +321,119 @@ s32 func_L01_004AD9A0(void)
             j = state->fadeStart;
             if (j == 0) j = scene->endFrame - 6;
             if (scene->frame >= j) {
-                D_L01_001DF950 = (scene->frame - j) * 0.2f;
-                if (D_L01_001DF950 > 1.0f) scene->frame = scene->endFrame;
-                if (D_L01_001DF950 > 1.0f) D_L01_001DF950 = 1.0f;
+                screen_fade_level = (scene->frame - j) * 0.2f;
+                if (screen_fade_level > 1.0f) scene->frame = scene->endFrame;
+                if (screen_fade_level > 1.0f) screen_fade_level = 1.0f;
             }
         }
         {
             s32 endFrame, flagA, flagB, flagC;
             endFrame = scene->endFrame;
             flagA = 0;
-            if (D_001D545C == 0x13 && state->mode == 0 && (D_00142C54[0] & 0x200000))
+            if (level_current == 0x13 && state->mode == 0 && (D_00142C54[0] & 0x200000))
                 if (!(D_00142C54[0] & 0x400000)) flagA = 1;
             flagB = 0;
-            if (D_001D545C == 5 && state->mode == 0 && (D_00142BA0[0x88 / 4] & 0x800))
-                if (!(D_00142BA0[0x8C / 4] & 0x1000)) flagB = 1;
+            if (level_current == 5 && state->mode == 0 && (popup_seen_bits[0x88 / 4] & 0x800))
+                if (!(popup_seen_bits[0x8C / 4] & 0x1000)) flagB = 1;
             flagC = 0;
-            if (D_001D545C == 1 && state->mode == 0 && (D_00142C08[0] & 0x400))
-                flagC = D_001D545C;
-            if (flagA) endFrame = (D_L01_001D9A70 * 5 + 2) / 6;
-            else if (flagB) endFrame = (D_L01_001D9A78 * 5 + 2) / 6;
-            else if (flagC) endFrame = (D_L01_001D9A80 * 5 + 2) / 6;
+            if (level_current == 1 && state->mode == 0 && (D_00142C08[0] & 0x400))
+                flagC = level_current;
+            if (flagA) endFrame = (ship_sequence_level19_end_frame * 5 + 2) / 6;
+            else if (flagB) endFrame = (ship_sequence_level5_end_frame * 5 + 2) / 6;
+            else if (flagC) endFrame = (ship_sequence_level1_end_frame * 5 + 2) / 6;
             if (scene->frame >= endFrame) {
                 s32 i;
-                if ((u16)((u16)D_001CCFD0.mode0 - 6) >= 2) D_001CCFD0.mode0 = 5;
-                if ((u16)((u16)D_001CCFD0.mode1 - 6) >= 2) D_001CCFD0.mode1 = 5;
-                func_003A9050();
-                D_L01_001E7580.fieldOfView = 0.62f;
-                func_003873C0();
+                if ((u16)((u16)sound_stream_state.mode0 - 6) >= 2) sound_stream_state.mode0 = 5;
+                if ((u16)((u16)sound_stream_state.mode1 - 6) >= 2) sound_stream_state.mode1 = 5;
+                packet_buffers_set_size();
+                fog_flash_view_settings.fieldOfView = 0.62f;
+                view_projection_setup();
                 for (i = 0; i < scene->objectCount; i++) {
                     PlaybackMoby *object = scene->objects[i];
                     if (object) {
                         object->classData->count--;
                         object->classData->slots[object->classData->count] = 0;
-                        func_003C2880(object);
+                        moby_remove(object);
                         scene->objects[i] = 0;
                     }
-                    if (state->extra) func_003C2880(state->extra);
+                    if (state->extra) moby_remove(state->extra);
                 }
                 state->object->flags &= 0xFFFE;
                 {
                     s32 k;
-                    for (k = 0; D_L01_0023AC70[k]; k++)
-                        if (D_L01_0023AC70[k]->mobyState) D_L01_0023AC70[k]->mobyState = 8;
+                    for (k = 0; ship_part_mobys_l01[k]; k++)
+                        if (ship_part_mobys_l01[k]->mobyState) ship_part_mobys_l01[k]->mobyState = 8;
                 }
-                func_L01_004B9798(0);
+                whip_rope_set_hidden(0);
                 if (flagA) {
-                    func_00392B20(D_L01_001EA7C0, 0xB6);
-                    func_00392C78(D_L01_001EA7C0);
-                    D_L01_001D9A74 = 1;
-                    func_0038A238(6);
-                    D_001426E0[0x82] |= 1;
-                    func_0039EF28();
-                    func_L01_004BA7B8();
+                    popup_queue_push(popup_queue, 0xB6);
+                    popup_queue_show_next(popup_queue);
+                    ship_sequence_level19_popup_queued = 1;
+                    fade_to_black(6);
+                    story_flags[0x82] |= 1;
+                    objectives_refresh_all();
+                    scene_start_fade_begin();
                 } else if (flagB) {
-                    func_00392B20(D_L01_001EA7C0, 0x8C);
-                    func_00392C78(D_L01_001EA7C0);
-                    D_L01_001D9A7C = 1;
-                    func_0038A238(6);
-                    func_L01_004BA7B8();
+                    popup_queue_push(popup_queue, 0x8C);
+                    popup_queue_show_next(popup_queue);
+                    ship_sequence_level5_popup_queued = 1;
+                    fade_to_black(6);
+                    scene_start_fade_begin();
                 } else if (flagC) {
-                    func_L01_004ACBC8(2);
+                    level_travel_start(2);
                 } else if (state->mode == 0) {
-                    if (!func_003A0EC0(3, 1, 4, 0, 0)) {
-                        func_0038A238(2);
+                    if (!game_mode_push(3, 1, 4, 0, 0)) {
+                        fade_to_black(2);
                         D_L01_001DFB54 = 1;
                     }
                 } else {
-                    func_003A0F98(0, 0);
+                    game_mode_pop(0, 0);
                 }
             } else {
                 u8 *key, *rotation;
                 s32 last, i;
                 {
-                    s32 chunkLength = D_00143950[0] ? 80 : 96;
+                    s32 chunkLength = display_is_50hz[0] ? 80 : 96;
                     if (scene->streamFrame >= chunkLength) {
                         scene->chunk++;
-                        func_0039A690(scene->chunk);
+                        front_scene_load_set(scene->chunk);
                     }
                 }
                 key = scene->keys + scene->streamFrame * 32;
                 last = key[0xC];
                 rotation = key + 0x10;
-                D_L01_001E7580.fieldOfView = ((f32 *)rotation)[3];
-                func_003873C0();
-                *(vu0_q *)&D_L01_001E2880.position = *(vu0_q *)key;
-                func_0038D000(&D_L01_001E2880.position, &D_L01_001E2880.position, state->matrix);
-                vec_add_ba(&D_L01_001E2880.position, &D_L01_001E2880.position, &state->matrix[3]);
+                fog_flash_view_settings.fieldOfView = ((f32 *)rotation)[3];
+                view_projection_setup();
+                *(vu0_q *)&game_camera.position = *(vu0_q *)key;
+                vec_rotate_by_matrix(&game_camera.position, &game_camera.position, state->matrix);
+                vec_add_ba(&game_camera.position, &game_camera.position, &state->matrix[3]);
                 func_0012FF40(scratch);
                 func_00130088(scratch, scratch, *(f32 *)(key + 0x10));
                 func_00130130(scratch, scratch, ((f32 *)rotation)[1]);
                 func_0012FFE0(scratch, scratch, ((f32 *)rotation)[2]);
-                D_L01_001E2880.forward[0] = -scratch[8]; D_L01_001E2880.right[0] = -scratch[0]; D_L01_001E2880.up[0] = scratch[4];
-                D_L01_001E2880.forward[1] = -scratch[9]; D_L01_001E2880.right[1] = -scratch[1]; D_L01_001E2880.up[1] = scratch[5];
-                D_L01_001E2880.forward[2] = -scratch[10]; D_L01_001E2880.right[2] = -scratch[2]; D_L01_001E2880.up[2] = scratch[6];
-                func_0038D5F0(D_L01_001E2880.forward, state->matrix, D_L01_001E2880.forward);
+                game_camera.forward[0] = -scratch[8]; game_camera.right[0] = -scratch[0]; game_camera.up[0] = scratch[4];
+                game_camera.forward[1] = -scratch[9]; game_camera.right[1] = -scratch[1]; game_camera.up[1] = scratch[5];
+                game_camera.forward[2] = -scratch[10]; game_camera.right[2] = -scratch[2]; game_camera.up[2] = scratch[6];
+                matrix_multiply(game_camera.forward, state->matrix, game_camera.forward);
                 for (i = 0; i < scene->objectCount; i++) {
                     PlaybackMoby *object = scene->objects[i];
                     u8 *keys;
                     s32 half = scene->streamFrame >> 1;
                     object->frame = half;
                     object->nextFrame = half + 1;
-                    func_003C29B0(object);
+                    moby_anim_keys(object);
                     object->animTime = (f32)(scene->streamFrame & 1) * 0.5f;
                     if (last && (scene->streamFrame & 1)) object->animTime = 1.0f;
                     keys = object->keys;
-                    func_0038CE20(scratch, keys + object->frame * 16, 1.0f - object->animTime);
-                    func_0038CE20(scratch + 4, keys + object->nextFrame * 16, object->animTime);
+                    vec_scale(scratch, keys + object->frame * 16, 1.0f - object->animTime);
+                    vec_scale(scratch + 4, keys + object->nextFrame * 16, object->animTime);
                     vec_add_ba(&object->position, scratch, scratch + 4);
-                    func_0038D000(&object->position, &object->position, state->matrix);
+                    vec_rotate_by_matrix(&object->position, &object->position, state->matrix);
                     vec_add_ab(&object->position, &object->position, &state->matrix[3]);
-                    func_0038D590(object->matrix, state->matrix);
+                    copy_matrix_rows3(object->matrix, state->matrix);
                     object->animId = 255;
                     object->flags |= 0x100;
-                    func_003C7C38(object);
+                    moby_update_bounds(object);
                     if (object->classId == 0) {
                         object->shadowRange = 0;
                         if (state->mode == 0) {
@@ -434,21 +442,21 @@ s32 func_L01_004AD9A0(void)
                             if (scene->frame >= 0x95) object->shadowRange = 24;
                         }
                     }
-                    if (object->shadowRange) func_L01_00447450_004AD9A0(object);
-                    if (object->classId == 0x259) func_L01_004E2988(object);
-                    if (object->classId == 0) func_L01_00512A30(object, 0);
+                    if (object->shadowRange) moby_ground_probe_thunk(object);
+                    if (object->classId == 0x259) hero_moby_effects(object);
+                    if (object->classId == 0) hero_model_setup(object, 0);
                     if (object->classId == 0xD54) {
                         PlaybackMoby *cast_moby;
                         s32 cast;
                         object->mobyState = 8;
-                        func_003A58C0(object, 0);
+                        update_ship_moby(object, 0);
                         if (!D_L01_001E0E68 || D_L01_001E0E68->classId == 0xD54)
-                            func_L01_00404A10_004AD9A0(func_003A7AF8, object);
-                        func_L01_00404808(func_L01_004AC618, object);
+                            draw_callback_add(draw_ship_glass, object);
+                        draw_callback2_add(ship_shadow_draw, object);
                         cast_moby = 0;
-                        for (cast = 0; D_L01_0023AC70[cast]; cast++) {
-                            if (D_L01_0023AC70[cast]->classId == D_L01_001D6706) {
-                                cast_moby = D_L01_0023AC70[cast];
+                        for (cast = 0; ship_part_mobys_l01[cast]; cast++) {
+                            if (ship_part_mobys_l01[cast]->classId == D_L01_001D6706) {
+                                cast_moby = ship_part_mobys_l01[cast];
                                 break;
                             }
                         }
@@ -462,7 +470,7 @@ s32 func_L01_004AD9A0(void)
                                     if (scene->frame >= 0x120) {
                                         object->effectScale = (s32)((scene->frame - 287.0f) * 1.44f);
                                         object->partFlags = 0;
-                                        func_L01_00404808(func_L01_004ACF48, object);
+                                        draw_callback2_add(ship_engine_glow_draw, object);
                                     }
                                     if (scene->frame >= 0x144) {
                                         D_L01_001DF958 += 0.0324f;
@@ -479,51 +487,51 @@ s32 func_L01_004AD9A0(void)
                                     cast_moby->color = color | (color << 8) | (color << 16);
                                     if (scene->frame < 0x3A) object->effectScale = ((0x3A - scene->frame) * 100) / 0x3A;
                                     object->partFlags = 0;
-                                    func_L01_00404808(func_L01_004ACF48, object);
+                                    draw_callback2_add(ship_engine_glow_draw, object);
                                 } else {
-                                    s32 color = (s32)(func_0038D098((f32)((scene->frame & 63) - 32) * 0.09817477f) * 80.0f) + 120;
+                                    s32 color = (s32)(fast_cos((f32)((scene->frame & 63) - 32) * 0.09817477f) * 80.0f) + 120;
                                     cast_moby->color = color | (color << 8) | (color << 16);
                                 }
                             }
                         }
                     }
                 }
-                func_003A4288();
-                func_003D0B20();
+                front_sound_update();
+                lights_update();
                 func_L01_0043AB98();
-                func_003E55B8();
+                level_frame_count_update();
             }
         }
         break;
     case 1:
-        { u8 *h = D_001A4BE0; *(s32 *)(h + 0x16B0) = 0; }
-        func_003E5520();
-        func_003CD058();
-        func_L01_004AB0E0();
-        func_L01_004E20E8();
-        func_003CD350();
+        { u8 *h = hero; *(s32 *)(h + 0x16B0) = 0; }
+        front_reset_frame_draw_counts();
+        moby_update_all();
+        sound_emitters_update();
+        hero_tick();
+        particle_update_all();
         if (state->frame == 0) {
-            func_L01_0045F328(0);
-            func_003A2750(0);
-            func_003A2B68(0x138E, 0);
-            while (D_001CCFD0.mode0 != 0 || D_001CCFD0.mode1 != 3 || D_001CCFD0.position >= 7000) {
-                func_003A4288();
-                func_0012C908(0);
+            music_Pause(0);
+            disc_read_update(0);
+            stream_voice_request(0x138E, 0);
+            while (sound_stream_state.mode0 != 0 || sound_stream_state.mode1 != 3 || sound_stream_state.position >= 7000) {
+                front_sound_update();
+                sce_gs_sync_v(0);
             }
-            func_003A1798();
+            stream_voice_play_preloaded();
             state->object->opacity = 255;
             state->object->updateState = 0;
             if (state->curveIndex >= 0) {
                 u8 *global;
-                state->hero = func_003C24B0(0, 0x80);
-                global = D_001A4BE0;
-                state->hero->drawDistance = 0x1FF;
-                state->hero->opacity = 255;
-                state->hero->updateState = 0;
-                state->hero->flags |= 6;
-                state->hero->colorData = *(unsigned long *)(*(u8 **)(global + 0x25C0) + 0x38);
+                state->body_moby = moby_spawn(0, 0x80);
+                global = hero;
+                state->body_moby->drawDistance = 0x1FF;
+                state->body_moby->opacity = 255;
+                state->body_moby->updateState = 0;
+                state->body_moby->flags |= 6;
+                state->body_moby->colorData = *(unsigned long *)(*(u8 **)(global + 0x25C0) + 0x38);
                 if (D_L01_001FDBDA[0] != 255 && *(s16 *)(global + 0x2884) == 0) {
-                    state->companion = func_003C24B0(10, 0x80);
+                    state->companion = moby_spawn(10, 0x80);
                     state->companion->drawDistance = 0x1FF;
                     state->companion->opacity = 255;
                     state->companion->updateState = 0;
@@ -531,13 +539,13 @@ s32 func_L01_004AD9A0(void)
                     state->companion->colorData = *(unsigned long *)(*(u8 **)(global + 0x25C0) + 0x38);
                 } else state->companion = 0;
             }
-            func_L01_003EB438(0, &D_L01_001E2880.position, &D_L01_001E2880.rotation, 4, 0, 0);
+            camera_scripted_set(0, &game_camera.position, &game_camera.rotation, 4, 0, 0);
             state->cameraBlend = 0;
             state->cameraVelocity = 0;
             if (state->curveIndex >= 0) {
                 u8 *curve;
                 f32 maximum, angle, factor;
-                curve = (u8 *)D_L01_0021F6C0[state->curveIndex];
+                curve = (u8 *)map_path_table[state->curveIndex];
                 maximum = state->cameraBlend;
                 {
                     s32 pathIndex;
@@ -545,13 +553,13 @@ s32 func_L01_004AD9A0(void)
                         u8 *point = curve + pathIndex * 16;
                         {
                             u8 *previous = curve + (pathIndex - 1) * 16;
-                            angle = func_0038D160(F(point, 0x10) - F(previous, 0x10), F(point, 0x14) - F(previous, 0x14));
+                            angle = fast_atan2(F(point, 0x10) - F(previous, 0x10), F(point, 0x14) - F(previous, 0x14));
                         }
                         {
                             u8 *next = curve + (pathIndex + 1) * 16;
-                            factor = func_0038D160(F(next, 0x10) - F(point, 0x10), F(next, 0x14) - F(point, 0x14));
+                            factor = fast_atan2(F(next, 0x10) - F(point, 0x10), F(next, 0x14) - F(point, 0x14));
                         }
-                        F(point, 0x1C) = func_0038DB00(angle, factor);
+                        F(point, 0x1C) = angle_sub(angle, factor);
                         if (maximum < fabs_asm(F(point, 0x1C))) maximum = fabs_asm(F(point, 0x1C));
                     }
                 }
@@ -559,13 +567,13 @@ s32 func_L01_004AD9A0(void)
                 {
                     u8 *last = curve + (W(curve, 0) - 1) * 16;
                     u8 *previous = curve + (W(curve, 0) - 2) * 16;
-                    angle = func_0038D160(F(last, 0x10) - F(previous, 0x10), F(last, 0x14) - F(previous, 0x14));
+                    angle = fast_atan2(F(last, 0x10) - F(previous, 0x10), F(last, 0x14) - F(previous, 0x14));
                 }
                 {
                     u8 *last = curve + (W(curve, 0) - 1) * 16;
-                    factor = func_0038D160(F(curve, 0x10) - F(last, 0x10), F(curve, 0x14) - F(last, 0x14));
+                    factor = fast_atan2(F(curve, 0x10) - F(last, 0x10), F(curve, 0x14) - F(last, 0x14));
                 }
-                angle = func_0038DB00(factor, angle);
+                angle = angle_sub(factor, angle);
                 factor = 0.2268928f / maximum;
                 {
                     u8 *last = curve + (W(curve, 0) - 1) * 16;
@@ -580,33 +588,33 @@ s32 func_L01_004AD9A0(void)
                     for (rampIndex = 0; rampIndex < 20; rampIndex++)
                         F(curve + rampIndex * 16, 0x1C) = F(curve + rampIndex * 16, 0x1C) * (rampIndex * 0.05f);
                 }
-                state->length = func_0038CF00(curve + 0x10, curve + 0x20);
+                state->length = vec_distance(curve + 0x10, curve + 0x20);
                 state->progress = 0;
                 state->speed = 0;
                 *(vu0_q *)&state->startPosition = *(vu0_q *)&state->object->position;
                 *(vu0_q *)&state->endPosition = *(vu0_q *)(curve + 0x10);
                 *(vu0_q *)&state->startRotation = *(vu0_q *)&state->object->rotation;
                 state->endRotation.x = F(curve, 0x1C);
-                angle = func_0038CF38(curve + 0x20, curve + 0x10);
-                state->endRotation.y = func_0038D160(angle, F(curve, 0x18) - F(curve, 0x28));
-                state->endRotation.z = func_0038D160(F(curve, 0x20) - F(curve, 0x10), F(curve, 0x24) - F(curve, 0x14));
+                angle = vec_distance_xy(curve + 0x20, curve + 0x10);
+                state->endRotation.y = fast_atan2(angle, F(curve, 0x18) - F(curve, 0x28));
+                state->endRotation.z = fast_atan2(F(curve, 0x20) - F(curve, 0x10), F(curve, 0x24) - F(curve, 0x14));
             }
         }
         if (state->cameraStart >= 0 && state->cameraEnd >= 0) {
             f32 angle;
-            func_003C41A0(&state->cameraBlend, 1.0f, 0.00026640002f, 0.00026640002f, 0.010000001f, &state->cameraVelocity);
-            func_0038CDF8(scratch, D_L01_001E0100 + state->cameraStart * 128 + 0x30, D_L01_001E0100 + state->cameraEnd * 128 + 0x30, state->cameraBlend);
-            angle = func_0038DB00(REC(state->cameraEnd)->angles[0], REC(state->cameraStart)->angles[0]);
+            approach_eased(&state->cameraBlend, 1.0f, 0.00026640002f, 0.00026640002f, 0.010000001f, &state->cameraVelocity);
+            vec3_lerp(scratch, level_cuboids_l01 + state->cameraStart * 128 + 0x30, level_cuboids_l01 + state->cameraEnd * 128 + 0x30, state->cameraBlend);
+            angle = angle_sub(REC(state->cameraEnd)->angles[0], REC(state->cameraStart)->angles[0]);
             scratch[4] = angle * state->cameraBlend;
-            scratch[4] = func_0038DAB8(REC(state->cameraStart)->angles[0], scratch[4]);
-            angle = func_0038DB00(REC(state->cameraEnd)->angles[1], REC(state->cameraStart)->angles[1]);
+            scratch[4] = angle_add(REC(state->cameraStart)->angles[0], scratch[4]);
+            angle = angle_sub(REC(state->cameraEnd)->angles[1], REC(state->cameraStart)->angles[1]);
             scratch[5] = angle * state->cameraBlend;
-            scratch[5] = func_0038DAB8(REC(state->cameraStart)->angles[1], scratch[5]);
-            angle = func_0038DB00(REC(state->cameraEnd)->angles[2], REC(state->cameraStart)->angles[2]);
+            scratch[5] = angle_add(REC(state->cameraStart)->angles[1], scratch[5]);
+            angle = angle_sub(REC(state->cameraEnd)->angles[2], REC(state->cameraStart)->angles[2]);
             scratch[6] = angle * state->cameraBlend;
-            scratch[6] = func_0038DAB8(REC(state->cameraStart)->angles[2], scratch[6]);
-            func_L01_003EB350(0, scratch);
-            func_L01_003EB3C0(0, scratch + 4);
+            scratch[6] = angle_add(REC(state->cameraStart)->angles[2], scratch[6]);
+            camera_scripted_set_position(0, scratch);
+            camera_scripted_set_angles(0, scratch + 4);
         }
         if (state->curveIndex >= 0) {
             u8 *classData;
@@ -614,76 +622,76 @@ s32 func_L01_004AD9A0(void)
             s32 *table;
             if (state->frame < 100) {
                 f32 blend;
-                blend = (1.0f - func_0038D098(state->frame * 0.041887902f)) * 0.5f;
+                blend = (1.0f - fast_cos(state->frame * 0.041887902f)) * 0.5f;
                 if (state->frame >= 75) blend = 1.0f;
-                func_0038CDF8(&state->object->position, &state->startPosition, &state->endPosition, blend);
+                vec3_lerp(&state->object->position, &state->startPosition, &state->endPosition, blend);
                 state->object->rotation.x = state->endRotation.x * blend;
-                state->object->rotation.y = func_0038DAB8(state->startRotation.y, func_0038DB00(state->endRotation.y, state->startRotation.y) * blend);
-                state->object->rotation.z = func_0038DAB8(state->startRotation.z, func_0038DB00(state->endRotation.z, state->startRotation.z) * blend);
-                func_0038D328(scratch, &state->object->rotation);
-                func_0038D590(state->object->matrix, scratch);
-                func_003C7DD8(state->object);
-                if (D_L01_001DF950 > 0.0f) {
-                    D_L01_001DF950 -= 0.125f;
-                    if (D_L01_001DF950 < 0.0f) D_L01_001DF950 = 0.0f;
+                state->object->rotation.y = angle_add(state->startRotation.y, angle_sub(state->endRotation.y, state->startRotation.y) * blend);
+                state->object->rotation.z = angle_add(state->startRotation.z, angle_sub(state->endRotation.z, state->startRotation.z) * blend);
+                matrix_from_angles(scratch, &state->object->rotation);
+                copy_matrix_rows3(state->object->matrix, scratch);
+                refresh_moby_spatial_bounds_from_basis(state->object);
+                if (screen_fade_level > 0.0f) {
+                    screen_fade_level -= 0.125f;
+                    if (screen_fade_level < 0.0f) screen_fade_level = 0.0f;
                 }
                 state->object->effectOpacity = (u16)state->frame >> 2;
-                if (blend < 1.0f) func_L01_004AD808(state->object, -0.075f);
+                if (blend < 1.0f) ship_exhaust_spawn(state->object, -0.075f);
             } else {
                 PlaybackCurve *curve;
                 f32 step;
-                curve = D_L01_0021F6C0[state->curveIndex];
+                curve = map_path_table[state->curveIndex];
                 state->speed += 0.8f;
                 if (state->speed > 100.0f) state->speed = 100.0f;
-                if ((D_001D52FC->pressed & 0x50) && D_L01_001DF950 < 0.1f) D_L01_001DF950 = 0.1f;
+                if ((hero_pad->pressed & 0x50) && screen_fade_level < 0.1f) screen_fade_level = 0.1f;
                 step = state->speed * 0.020000001f / state->length;
-                if ((f32)curve->count - step * 12.0f < state->progress && D_L01_001DF950 < 0.1f) D_L01_001DF950 = 0.1f;
-                if (D_L01_001DF950 > 0.0f) {
-                    D_L01_001DF950 += 0.1f;
-                    if (D_L01_001DF950 > 1.0f) D_L01_001DF950 = 1.0f;
+                if ((f32)curve->count - step * 12.0f < state->progress && screen_fade_level < 0.1f) screen_fade_level = 0.1f;
+                if (screen_fade_level > 0.0f) {
+                    screen_fade_level += 0.1f;
+                    if (screen_fade_level > 1.0f) screen_fade_level = 1.0f;
                 }
                 if (state->object->effectOpacity < 200) state->object->effectOpacity += 6;
                 state->progress += step;
-                if (state->progress > (f32)(curve->count - 1) || D_L01_001DF950 >= 1.0f) {
-                    { u8 *h = D_001A4BE0; *(s32 *)(h + 0x16B0) = D_001439F4[0]; }
-                    func_0038A238(2);
-                    D_L01_001D6674 = 1;
+                if (state->progress > (f32)(curve->count - 1) || screen_fade_level >= 1.0f) {
+                    { u8 *h = hero; *(s32 *)(h + 0x16B0) = camera_setting[0]; }
+                    fade_to_black(2);
+                    level_exit_requested = 1;
                 } else {
-                    func_L01_00477998(curve, 1, &state->object->position, &state->object->rotation, 0, state->progress);
+                    spline_sample(curve, 1, &state->object->position, &state->object->rotation, 0, state->progress);
                     state->object->rotation.x = state->object->rotation.w;
-                    func_0038D328(scratch, &state->object->rotation);
-                    func_0038D590(state->object->matrix, scratch);
-                    func_003C7DD8(state->object);
+                    matrix_from_angles(scratch, &state->object->rotation);
+                    copy_matrix_rows3(state->object->matrix, scratch);
+                    refresh_moby_spatial_bounds_from_basis(state->object);
                 }
             }
-            *(vu0_q *)&state->hero->rotation = *(vu0_q *)&state->object->rotation;
-            func_0038D000(&state->hero->position, D_L01_001D9A50, state->object->matrix);
-            vec_add_ab(&state->hero->position, &state->hero->position, &state->object->position);
-            func_003C7C38(state->hero);
-            classData = (u8 *)state->hero->classData;
+            *(vu0_q *)&state->body_moby->rotation = *(vu0_q *)&state->object->rotation;
+            vec_rotate_by_matrix(&state->body_moby->position, ship_sequence_hero_offset, state->object->matrix);
+            vec_add_ab(&state->body_moby->position, &state->body_moby->position, &state->object->position);
+            moby_update_bounds(state->body_moby);
+            classData = (u8 *)state->body_moby->classData;
             bones = *(PlaybackBones **)(classData + 0x48);
             table = &bones->a1C[bones->n10];
-            func_L01_0043C8F8(table + bones->n13, bones->a1C[0], D_L01_00252880, classData[8]);
-            state->hero->joints = D_L01_00252880;
-            state->hero->previousJoints = D_L01_00252880;
+            anim_frame_unpack(table + bones->n13, bones->a1C[0], hero_pose_buffer, classData[8]);
+            state->body_moby->joints = hero_pose_buffer;
+            state->body_moby->previousJoints = hero_pose_buffer;
             if (state->companion) {
                 *(vu0_q *)&state->companion->rotation = *(vu0_q *)&state->object->rotation;
-                func_0038D000(&state->companion->position, D_L01_001D9A60, state->object->matrix);
+                vec_rotate_by_matrix(&state->companion->position, ship_sequence_companion_offset, state->object->matrix);
                 vec_add_ab(&state->companion->position, &state->companion->position, &state->object->position);
-                func_003C7C38(state->companion);
+                moby_update_bounds(state->companion);
             }
         } else {
-            D_L01_001DF950 = 1.0f;
-            { u8 *h = D_001A4BE0; *(s32 *)(h + 0x16B0) = D_001439F4[0]; }
-            D_L01_001D6674 = 1;
+            screen_fade_level = 1.0f;
+            { u8 *h = hero; *(s32 *)(h + 0x16B0) = camera_setting[0]; }
+            level_exit_requested = 1;
         }
-        func_003A58C0(state->object, 0);
-        func_L01_00404A10_004AD9A0(func_L01_004AD7A8, state->object);
-        func_00384D88();
-        func_003A4288();
-        func_003D0B20();
+        update_ship_moby(state->object, 0);
+        draw_callback_add(ship_sequence_ship_draw, state->object);
+        camera_manager_update();
+        front_sound_update();
+        lights_update();
         func_L01_0043AB98();
-        func_003E55B8();
+        level_frame_count_update();
         break;
     }
     return 0;
@@ -696,22 +704,22 @@ s32 func_L01_004AD9A0(void)
 /* localdecomp:end func_L01_004AD9A0 */
 
 /* localdecomp:start func_L01_004AF178 */
-extern s16 D_0016C5A0[];
-extern s32 D_L01_001DF944;
+extern s16 ship_sequence_mode[];
+extern s32 draw_layer_mask;
 extern void func_L01_00403BB8(void);
-extern void func_00388AF8(s32);
+extern void draw_frame(s32);
 
 /* Draws the current departure sequence: modes 0 and 3 call func_L01_00403BB8; mode 1 sets
-   D_L01_001DF944 to 127 and calls func_00388AF8. */
-void func_L01_004AF178(void) {
-    switch (D_0016C5A0[0]) {
+   `draw_layer_mask` to 127 and calls `draw_frame`. */
+void ship_sequence_draw(void) {
+    switch (ship_sequence_mode[0]) {
     case 0:
     case 3:
         func_L01_00403BB8();
         break;
     case 1:
-        D_L01_001DF944 = 127;
-        func_00388AF8(0);
+        draw_layer_mask = 127;
+        draw_frame(0);
         break;
     }
 }

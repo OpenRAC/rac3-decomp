@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006B2FF0 */
 typedef struct PasswordWidgetMethods PasswordWidgetMethods;
@@ -23,14 +24,14 @@ typedef struct {
     PasswordWidget *entry;
 } PasswordHeadingData;
 
-s32 func_L39_0067F100(s32);
-void func_L39_0068AAB8(void *);
+s32 mp_menu_slot_push(s32);
+void mp_menu_enter(void *);
 
 /* mp_password_open: (screen) Screen 26 (password popup). Enable the password field and set its
  * text flags for the modal prompt. */
-void func_L39_006B2FF0(PasswordHeadingData *screen) {
-    func_L39_0067F100(0x3A0000);
-    func_L39_0068AAB8(screen);
+void mp_password_open(PasswordHeadingData *screen) {
+    mp_menu_slot_push(0x3A0000);
+    mp_menu_enter(screen);
     screen->heading->methods->setState(screen->heading, 1, 0);
     screen->heading->methods->setFlags(screen->heading, 0x40, 1);
     screen->heading->methods->setAlignment(screen->heading, 3, 3);

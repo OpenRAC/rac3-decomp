@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004F2A08 (src/levels/shared/L01_004EF3A8.c): 0.01872 -> 0.013; 0.432 -> 0.3; 0.072 -> 0.05 */
 typedef int s128_004ECCD8 __attribute__((mode(TI)));
@@ -9,7 +11,7 @@ typedef struct {
     s32 idx;
     s32 count;
 } St_004ECCD8;
-extern St_004ECCD8 D_001A4BE0;
+extern St_004ECCD8 hero_us;
 
 /* localdecomp:start func_L01_004EEC00 */
 typedef int s128_4F2A08 __attribute__((mode(TI)));
@@ -31,21 +33,21 @@ typedef struct {
     f32 gain;
     f32 damping;
     f32 one;
-} Spring_4F2A08;
-/* the hero's joint springs (43, from D_L01_002F4580) */
+} HeroJointSpring;
+/* the hero's joint springs (43, from `hero_joint_springs_us`) */
 typedef struct {
-    Spring_4F2A08 root;
-    Spring_4F2A08 waist;
-    Spring_4F2A08 chest;
-    Spring_4F2A08 neck;
-    Spring_4F2A08 legs[4];
-    Spring_4F2A08 other_clavicle;
-    Spring_4F2A08 gun_clavicle;
-    Spring_4F2A08 elbow;
-    Spring_4F2A08 spring11;
-    Spring_4F2A08 eyes;
-    Spring_4F2A08 tail[4];
-} Springs_4F2A08;
+    HeroJointSpring root;
+    HeroJointSpring waist;
+    HeroJointSpring chest;
+    HeroJointSpring neck;
+    HeroJointSpring legs[4];
+    HeroJointSpring other_clavicle;
+    HeroJointSpring gun_clavicle;
+    HeroJointSpring elbow;
+    HeroJointSpring spring11;
+    HeroJointSpring eyes;
+    HeroJointSpring tail[4];
+} HeroJointSprings;
 typedef struct {
     u8 pad0[0x40];
     u8 matrix[0x40]; /* 0x40: his rotation */
@@ -64,16 +66,16 @@ typedef struct {
     u8 pad25F5[0x2874 - 0x25F5];
     s16 gun_arm_raised;
 } H_4F2A08;
-extern s32 D_001D545C; /* the level */
-extern Springs_4F2A08 D_L01_002F4580;
+extern s32 level_current_us; /* the level */
+extern HeroJointSprings hero_joint_springs_us;
 extern void func_0038D028(f32 *out, void *a, void *b);
 extern f32 func_0038CF00(void *a, void *b);
-extern void func_L01_004E25E0(f32 gain, f32 damping);
+extern void hero_waist_spring_set_gains(f32 gain, f32 damping);
 
 /* hero_slope_lean: on a slope, not firing a held gun, the waist leans with the ground's tilt
    (up to 21 deg; 7 deg with a gun), the neck half of it back, the clavicles against it with a
    gun not raised; the tail too. */
-void func_L01_004EEC00(void) {
+void hero_slope_lean_us(void) {
     V_4F2A08 v; /* the ground's down in his frame, then a spot */
     f32 limit;
     f32 lean;
@@ -81,38 +83,38 @@ void func_L01_004EEC00(void) {
     f32 tail;
     s32 near;
 
-    if (D_001D545C == 21) {
+    if (level_current_us == 21) {
         return;
     }
-    if ((*(H_4F2A08 *)&D_001A4BE0).on_slope != 0 && (*(H_4F2A08 *)&D_001A4BE0).firing_held == 0) {
+    if ((*(H_4F2A08 *)&hero_us).on_slope != 0 && (*(H_4F2A08 *)&hero_us).firing_held == 0) {
         v.q = 0;
         v.v.z = -1.0f;
-        func_0038D028(&v.v.x, &v, (*(H_4F2A08 *)&D_001A4BE0).matrix);
-        func_L01_004E25E0(0.0130000003f, 0.300000012f);
+        func_0038D028(&v.v.x, &v, (*(H_4F2A08 *)&hero_us).matrix);
+        hero_waist_spring_set_gains(0.0130000003f, 0.300000012f);
         limit = 0.366519153f; /* 21 deg */
-        if ((*(H_4F2A08 *)&D_001A4BE0).state == 0x72) {
+        if ((*(H_4F2A08 *)&hero_us).state == 0x72) {
             limit = 0.0872664601f; /* 5 deg */
-        } else if ((*(H_4F2A08 *)&D_001A4BE0).state == 0x73 || (*(H_4F2A08 *)&D_001A4BE0).state == 4) {
+        } else if ((*(H_4F2A08 *)&hero_us).state == 0x73 || (*(H_4F2A08 *)&hero_us).state == 4) {
             limit = 0.191986218f; /* 11 deg */
         }
-        if ((*(H_4F2A08 *)&D_001A4BE0).hold_type != 0 && limit > 0.122173049f) {
+        if ((*(H_4F2A08 *)&hero_us).hold_type != 0 && limit > 0.122173049f) {
             limit = 0.122173049f; /* 7 deg with a gun */
         }
-        if ((*(H_4F2A08 *)&D_001A4BE0).ground_moby != 0 && limit > 0.157079637f) {
+        if ((*(H_4F2A08 *)&hero_us).ground_moby != 0 && limit > 0.157079637f) {
             limit = 0.157079637f; /* 9 deg on a moby */
         }
-        if ((*(H_4F2A08 *)&D_001A4BE0).gun_arm_raised == 0) {
+        if ((*(H_4F2A08 *)&hero_us).gun_arm_raised == 0) {
             lean = v.v.x * 0.698131680f; /* 40 deg */
             if (lean > limit) {
                 lean = limit;
             } else if (lean < -limit) {
                 lean = -limit;
             }
-            D_L01_002F4580.waist.target_y = lean;
-            D_L01_002F4580.neck.target_y = -lean * 0.5f;
-            if ((*(H_4F2A08 *)&D_001A4BE0).hold_type != 0) {
-                D_L01_002F4580.other_clavicle.target_y = -lean;
-                D_L01_002F4580.gun_clavicle.target_y = -lean;
+            hero_joint_springs_us.waist.target_y = lean;
+            hero_joint_springs_us.neck.target_y = -lean * 0.5f;
+            if ((*(H_4F2A08 *)&hero_us).hold_type != 0) {
+                hero_joint_springs_us.other_clavicle.target_y = -lean;
+                hero_joint_springs_us.gun_clavicle.target_y = -lean;
             }
         }
         tilt = -v.v.y * 0.698131680f;
@@ -121,8 +123,8 @@ void func_L01_004EEC00(void) {
         } else if (tilt < -limit) {
             tilt = -limit;
         }
-        D_L01_002F4580.waist.target_x = tilt;
-        D_L01_002F4580.neck.target_x = -tilt * 0.25f;
+        hero_joint_springs_us.waist.target_x = tilt;
+        hero_joint_springs_us.neck.target_x = -tilt * 0.25f;
         tail = -v.v.x * 1.22173047f; /* 70 deg */
         if (tail > 0.994837642f) {
             tail = 0.994837642f; /* 57 deg */
@@ -140,36 +142,36 @@ void func_L01_004EEC00(void) {
             }
         }
         tilt = v.v.y * 1.22173047f;
-        D_L01_002F4580.tail[0].target_y = tail * 0.569999993f;
-        D_L01_002F4580.tail[1].target_y = tail * 0.5f;
-        D_L01_002F4580.tail[2].target_y = tail * 0.5f;
-        D_L01_002F4580.tail[3].target_y = tail * 0.349999994f;
+        hero_joint_springs_us.tail[0].target_y = tail * 0.569999993f;
+        hero_joint_springs_us.tail[1].target_y = tail * 0.5f;
+        hero_joint_springs_us.tail[2].target_y = tail * 0.5f;
+        hero_joint_springs_us.tail[3].target_y = tail * 0.349999994f;
         if (tilt > 1.22173047f) {
             tilt = 1.22173047f;
         } else if (tilt < -1.22173047f) {
             tilt = -1.22173047f;
         }
-        D_L01_002F4580.tail[3].target_x = tilt;
-        D_L01_002F4580.tail[0].target_x = tilt * 0.699999988f;
-        D_L01_002F4580.tail[1].target_x = tilt * 0.699999988f;
-        D_L01_002F4580.tail[2].target_x = tilt * 0.699999988f;
+        hero_joint_springs_us.tail[3].target_x = tilt;
+        hero_joint_springs_us.tail[0].target_x = tilt * 0.699999988f;
+        hero_joint_springs_us.tail[1].target_x = tilt * 0.699999988f;
+        hero_joint_springs_us.tail[2].target_x = tilt * 0.699999988f;
     }
-    if ((*(H_4F2A08 *)&D_001A4BE0).b25F4 == 1) {
+    if ((*(H_4F2A08 *)&hero_us).b25F4 == 1) {
         v.q = 0;
         v.v.x = 330.0f;
         v.v.y = 245.0f;
         v.v.z = 138.0f;
         near = 0;
-        if (func_0038CF00(&(*(H_4F2A08 *)&D_001A4BE0).pos, &v) < 35.0f) {
+        if (func_0038CF00(&(*(H_4F2A08 *)&hero_us).pos, &v) < 35.0f) {
             near = 1;
         }
-        if ((*(H_4F2A08 *)&D_001A4BE0).hold_type != 0 && near) {
-            D_L01_002F4580.gun_clavicle.gain = 0.0500000007f;
-            D_L01_002F4580.gun_clavicle.damping = 0.300000012f;
-            D_L01_002F4580.gun_clavicle.target_y = -0.226892799f;
-            D_L01_002F4580.other_clavicle.gain = 0.0500000007f;
-            D_L01_002F4580.other_clavicle.damping = 0.300000012f;
-            D_L01_002F4580.other_clavicle.target_y = -0.226892799f;
+        if ((*(H_4F2A08 *)&hero_us).hold_type != 0 && near) {
+            hero_joint_springs_us.gun_clavicle.gain = 0.0500000007f;
+            hero_joint_springs_us.gun_clavicle.damping = 0.300000012f;
+            hero_joint_springs_us.gun_clavicle.target_y = -0.226892799f;
+            hero_joint_springs_us.other_clavicle.gain = 0.0500000007f;
+            hero_joint_springs_us.other_clavicle.damping = 0.300000012f;
+            hero_joint_springs_us.other_clavicle.target_y = -0.226892799f;
         }
     }
 }

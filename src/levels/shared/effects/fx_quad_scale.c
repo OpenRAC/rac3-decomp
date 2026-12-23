@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef struct {
@@ -13,16 +15,16 @@ typedef struct {
     S_311A18m *p68;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} S_311A18;
+} ExplosionDrawMoby;
 
 
 /* localdecomp:start func_L01_00310A20 */
-extern void func_0038CE20(f32 *, f32 *, f32);
+extern void vec_scale(f32 *, f32 *, f32);
 /* Scales the four consecutive vectors at `corners` (a quad's corners) by `scale`, in place. */
-void func_L01_00310A20(f32 *corners, f32 scale) {
-    func_0038CE20(corners, corners, scale);
-    func_0038CE20(corners + 4, corners + 4, scale);
-    func_0038CE20(corners + 8, corners + 8, scale);
-    func_0038CE20(corners + 12, corners + 12, scale);
+void fx_quad_scale(f32 *corners, f32 scale) {
+    vec_scale(corners, corners, scale);
+    vec_scale(corners + 4, corners + 4, scale);
+    vec_scale(corners + 8, corners + 8, scale);
+    vec_scale(corners + 12, corners + 12, scale);
 }
 /* localdecomp:end func_L01_00310A20 */

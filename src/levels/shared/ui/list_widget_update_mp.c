@@ -1,37 +1,40 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/list_widget_update_mp.h"
 
 /* localdecomp:start func_L39_005E8598 */
-extern void func_L01_0047E7C8_005E8598(void *);
-extern void func_003BA608(void *);
-extern void func_003BA6D0(void *);
-extern void func_003BA790(void *);
-extern void func_003BACD8(void *);
-extern void func_003BA430(void *);
-extern void func_L39_005E74C8(void);
-extern void func_L39_005E89A0(void *, s32);
-extern s32 func_L01_00516470(s32, f32, f32);
-extern s32 func_L01_00517538(s32, f32, f32);
-extern s32 func_L01_00516D60(s32, s32);
+extern void pause_menu_exit_start(void *);
+extern void list_widget_animate_scroll(void *);
+extern void list_widget_finish_scroll(void *);
+extern void list_widget_position_rows(void *);
+extern void list_widget_refresh_cells(void *);
+extern void list_widget_update_panels(void *);
+extern void list_highlight_pulse_step(void);
+extern void list_widget_handle_input_mp(void *, s32);
+extern s32 gui_element_set_position(s32, f32, f32);
+extern s32 gui_element_set_size(s32, f32, f32);
+extern s32 gui_element_set_visible(s32, s32);
 
 /* Per-frame update of a list widget: animates and applies scrolling, refreshes positions, texts
    and panels, pulses the highlight, handles up and down when no scroll is in progress, and
    places the list and highlight elements. */
-void func_L39_005E8598(u8 *list, s32 pressed) {
-    func_L01_0047E7C8_005E8598(list);
-    func_003BA608(list);
-    func_003BA6D0(list);
-    func_003BA790(list);
-    func_003BACD8(list);
-    func_003BA430(list);
-    func_L39_005E74C8();
+void list_widget_update_mp(u8 *list, s32 pressed) {
+    pause_menu_exit_start(list);
+    list_widget_animate_scroll(list);
+    list_widget_finish_scroll(list);
+    list_widget_position_rows(list);
+    list_widget_refresh_cells(list);
+    list_widget_update_panels(list);
+    list_highlight_pulse_step();
     if (*(s32 *)(list + 0x1C) == 0) {
-        func_L39_005E89A0(list, pressed);
+        list_widget_handle_input_mp(list, pressed);
     }
-    func_L01_00516470(0x4F00A8, *(f32 *)(list + 0x7C), *(f32 *)(list + 0x80));
-    func_L01_00517538(0x4F00A8, *(f32 *)(list + 0x84), *(f32 *)(list + 0x88));
-    func_L01_00516470(0x4F00B3, *(f32 *)(list + 0x7C), *(f32 *)(list + 0x80));
-    func_L01_00517538(0x4F00B3, *(f32 *)(list + 0x84), *(f32 *)(list + 0x88));
-    func_L01_00516D60(0x4F00B3, *(u8 *)(list + 0xA9));
-    func_L01_00517538(0x4F00AF, *(f32 *)(list + 0x60), *(f32 *)(list + 0x64));
+    gui_element_set_position(0x4F00A8, *(f32 *)(list + 0x7C), *(f32 *)(list + 0x80));
+    gui_element_set_size(0x4F00A8, *(f32 *)(list + 0x84), *(f32 *)(list + 0x88));
+    gui_element_set_position(0x4F00B3, *(f32 *)(list + 0x7C), *(f32 *)(list + 0x80));
+    gui_element_set_size(0x4F00B3, *(f32 *)(list + 0x84), *(f32 *)(list + 0x88));
+    gui_element_set_visible(0x4F00B3, *(u8 *)(list + 0xA9));
+    gui_element_set_size(0x4F00AF, *(f32 *)(list + 0x60), *(f32 *)(list + 0x64));
 }
 /* localdecomp:end func_L39_005E8598 */

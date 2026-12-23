@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006BB1A0 */
 typedef struct CityWidgetMethods {
@@ -46,65 +48,65 @@ __asm__(".extern D_L39_00249494, 4");
 __asm__(".extern D_L39_00249498, 4");
 __asm__(".extern D_L39_002494A8, 4");
 __asm__(".extern D_L39_002494B8, 4");
-extern f32 D_L39_0024947C;
-extern f32 D_L39_00249480;
-extern f32 D_L39_00249484;
-extern f32 D_L39_00249488;
-extern f32 D_L39_0024948C;
-extern f32 D_L39_00249490;
-extern f32 D_L39_00249494;
-extern f32 D_L39_00249498;
-extern f32 D_L39_002494A8;
-extern f32 D_L39_002494B8;
-extern f32 D_L39_0024949C;
-extern f32 D_L39_002494A0;
-extern f32 D_L39_002494A4;
-extern f32 D_L39_002494AC;
-extern f32 D_L39_002494B0;
-extern f32 D_L39_002494B4;
-extern f32 D_L39_002494BC;
-extern f32 D_L39_002494C0;
-extern f32 D_L39_002494C4;
+extern f32 mp_city_title_width;
+extern f32 mp_city_title_height;
+extern f32 mp_city_prev_arrow_x;
+extern f32 mp_city_channel_arrow_y;
+extern f32 mp_city_next_arrow_x;
+extern f32 mp_city_channel_arrow_width;
+extern f32 mp_city_channel_arrow_height;
+extern f32 mp_city_row_bars1_x;
+extern f32 mp_city_row_bars2_x;
+extern f32 mp_city_row_bars3_x;
+extern f32 mp_city_row_bars1_y;
+extern f32 mp_city_row_bars1_step;
+extern f32 mp_city_row_bars1_width;
+extern f32 mp_city_row_bars2_y;
+extern f32 mp_city_row_bars2_step;
+extern f32 mp_city_row_bars2_width;
+extern f32 mp_city_row_bars3_y;
+extern f32 mp_city_row_bars3_step;
+extern f32 mp_city_row_bars3_width;
 
-s32 func_L39_0067F100(s32);
-void func_L39_0068A9B8(s32);
-s32 func_00381FF0(s32);
-void func_L39_00689D28(void *, s32);
-void func_L39_00689E58(void *, s32, f32, f32, u32);
-void func_L39_00689DB8(void *, s32);
-void func_L39_0068A6D0(void *, s32, f32, f32, f32, f32, u32);
-void func_L39_0068A7B8(void *, s32, f32, f32, f32, f32, u32);
-void func_L39_0068A4A8(void *, s32, s32, f32, f32, f32, f32, u32);
-void func_L39_0068AAB8(void *);
-void func_L39_00689BB0(void *, s32, s32);
-void func_L39_006BD788(void *);
-s32 func_L39_0068B2F8(void *, s32, s32);
+s32 mp_menu_slot_push(s32);
+void mp_menu_frame_reset(s32);
+s32 text_get(s32);
+void mp_menu_set_footer_left(void *, s32);
+void mp_menu_footer_centre_set(void *, s32, f32, f32, u32);
+void mp_menu_set_footer_right(void *, s32);
+void mp_menu_scroll_arrow_set(void *, s32, f32, f32, f32, f32, u32);
+void mp_menu_row_text_set(void *, s32, f32, f32, f32, f32, u32);
+void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, u32);
+void mp_menu_enter(void *);
+void mp_menu_element_set_flags(void *, s32, s32);
+void mp_city_reset_lists(void *);
+s32 mp_menu_select_item(void *, s32, s32);
 
 /* matches with the file flags plus @ps2as (inline lui/ori float immediates, mixed $gp/lui floats) */
 /* mp_city_open: (page) Screen 31 (city lobby). Set up list panels and headings, initialize the
  * channel and reset the refresh timers. */
-void func_L39_006BB1A0(u8 *page) {
+void mp_city_open(u8 *page) {
     CityScreen *screen = (CityScreen *)page;
     CityWidget **items = screen->items;
     CityWidget **item;
     s32 i;
 
-    func_L39_0067F100(0x3F0000);
-    func_L39_0068A9B8(0);
-    func_L39_00689D28(page, func_00381FF0(0x124));
-    func_L39_00689E58(page, func_00381FF0(0x1924), 0.7f, 1.0f, 0x706EC8FF);
-    func_L39_00689DB8(page, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(page, 0, 0.311f, 0.404f, 0.443f, 0.53f, 0x332299DE);
-    func_L39_0068A7B8(page, 0, 0.311f, 0.22f, 0.435f, 0.4f, 0x331465B7);
-    func_L39_0068A6D0(page, 1, 0.725f, 0.287f, 0.37f, 0.29924f, 0x332299DE);
-    func_L39_0068A7B8(page, 1, 0.725f, 0.195f, 0.227f, 0.33f, 0x331465B7);
-    func_L39_0068A4A8(page, 1, 3, D_L39_00249498, D_L39_0024949C, D_L39_002494A0, D_L39_002494A4, 0x192299DE);
-    func_L39_0068A6D0(page, 2, 0.311f, 0.769f, 0.443f, 0.185f, 0x332299DE);
-    func_L39_0068A4A8(page, 2, 2, D_L39_002494A8, D_L39_002494AC, D_L39_002494B0, D_L39_002494B4, 0x192299DE);
-    func_L39_0068A6D0(page, 3, 0.725f, 0.6525f, 0.37f, 0.42f, 0x332299DE);
-    func_L39_0068A7B8(page, 3, 0.723f, 0.509f, 0.338f, 0.332f, 0x331465B7);
-    func_L39_0068A4A8(page, 3, 6, D_L39_002494B8, D_L39_002494BC, D_L39_002494C0, D_L39_002494C4, 0x192299DE);
-    func_L39_0068AAB8(page);
+    mp_menu_slot_push(0x3F0000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_footer_left(page, text_get(0x124));
+    mp_menu_footer_centre_set(page, text_get(0x1924), 0.7f, 1.0f, 0x706EC8FF);
+    mp_menu_set_footer_right(page, text_get(0xCD5));
+    mp_menu_scroll_arrow_set(page, 0, 0.311f, 0.404f, 0.443f, 0.53f, 0x332299DE);
+    mp_menu_row_text_set(page, 0, 0.311f, 0.22f, 0.435f, 0.4f, 0x331465B7);
+    mp_menu_scroll_arrow_set(page, 1, 0.725f, 0.287f, 0.37f, 0.29924f, 0x332299DE);
+    mp_menu_row_text_set(page, 1, 0.725f, 0.195f, 0.227f, 0.33f, 0x331465B7);
+    mp_menu_row_bars_set(page, 1, 3, mp_city_row_bars1_x, mp_city_row_bars1_y, mp_city_row_bars1_step, mp_city_row_bars1_width, 0x192299DE);
+    mp_menu_scroll_arrow_set(page, 2, 0.311f, 0.769f, 0.443f, 0.185f, 0x332299DE);
+    mp_menu_row_bars_set(page, 2, 2, mp_city_row_bars2_x, mp_city_row_bars2_y, mp_city_row_bars2_step, mp_city_row_bars2_width, 0x192299DE);
+    mp_menu_scroll_arrow_set(page, 3, 0.725f, 0.6525f, 0.37f, 0.42f, 0x332299DE);
+    mp_menu_row_text_set(page, 3, 0.723f, 0.509f, 0.338f, 0.332f, 0x331465B7);
+    mp_menu_row_bars_set(page, 3, 6, mp_city_row_bars3_x, mp_city_row_bars3_y, mp_city_row_bars3_step, mp_city_row_bars3_width, 0x192299DE);
+    mp_menu_enter(page);
 
     screen->items[10]->methods->setExtent(screen->items[10], 1);
     screen->items[10]->methods->setPitch(screen->items[10], 0.045f);
@@ -144,11 +146,11 @@ void func_L39_006BB1A0(u8 *page) {
     screen->items[0]->methods->setTextOffset(screen->items[0], 1, 0.4f, 0.0f);
     screen->items[1]->methods->changeState(screen->items[1], 0, 0);
     screen->items[2]->methods->changeState(screen->items[2], 0, 0);
-    screen->items[0]->methods->setBounds(screen->items[0], D_L39_0024947C, D_L39_00249480);
-    screen->items[1]->methods->setBounds(screen->items[1], D_L39_00249490, D_L39_00249494);
-    screen->items[2]->methods->setBounds(screen->items[2], D_L39_00249490, D_L39_00249494);
-    screen->items[1]->methods->setPosition(screen->items[1], D_L39_00249484, D_L39_00249488);
-    screen->items[2]->methods->setPosition(screen->items[2], D_L39_0024948C, D_L39_00249488);
+    screen->items[0]->methods->setBounds(screen->items[0], mp_city_title_width, mp_city_title_height);
+    screen->items[1]->methods->setBounds(screen->items[1], mp_city_channel_arrow_width, mp_city_channel_arrow_height);
+    screen->items[2]->methods->setBounds(screen->items[2], mp_city_channel_arrow_width, mp_city_channel_arrow_height);
+    screen->items[1]->methods->setPosition(screen->items[1], mp_city_prev_arrow_x, mp_city_channel_arrow_y);
+    screen->items[2]->methods->setPosition(screen->items[2], mp_city_next_arrow_x, mp_city_channel_arrow_y);
 
     item = &screen->items[4];
     for (i = 2; i >= 0; i--) {
@@ -168,17 +170,17 @@ void func_L39_006BB1A0(u8 *page) {
 
     *(s32 *)(page + 0x2FC) = 0;
     *(s32 *)(page + 0x300) = 0;
-    func_L39_00689BB0(page, 0x40, 1);
-    func_L39_006BD788(page);
+    mp_menu_element_set_flags(page, 0x40, 1);
+    mp_city_reset_lists(page);
     if (*(s32 *)(page + 0x2F0) == 2) {
         screen->items[0]->methods->setState(screen->items[0], 3, 0);
-        func_L39_0068B2F8(page, 4, 0);
+        mp_menu_select_item(page, 4, 0);
     } else if (*(s32 *)(page + 0x2F0) == 3) {
         screen->items[0]->methods->setState(screen->items[0], 1, 0);
-        func_L39_0068B2F8(page, 4, 0);
+        mp_menu_select_item(page, 4, 0);
     } else {
         screen->items[0]->methods->setState(screen->items[0], 3, 0);
-        func_L39_0068B2F8(page, 0, 0);
+        mp_menu_select_item(page, 0, 0);
     }
     *(s32 *)(page + 0x310) = 250;
     *(s32 *)(page + 0x8764) = 6;

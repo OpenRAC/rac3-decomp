@@ -514,7 +514,7 @@ typedef struct {
     u16 id;
     u16 owner;
     char name[0x3C];
-} RoomInfo_179F80;
+} PeerRoomInfoReply;
 
 extern u32 peer_current_channel_id(const u32 *);
 extern void peer_build_header(void *, u8 *, s32, s32);
@@ -543,7 +543,7 @@ extern void peer_exclude_relay(ChannelOwner *list, s32 id, s32 key);
  * and negotiate channels, probes and membership. Return 0 or the reply status. */
 s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer, u8 *data, s32 size) {
     u8 replyHeader[16];
-    RoomInfo_179F80 info;
+    PeerRoomInfoReply info;
     u16 currentChannel;
     u16 channel;
     RoomMessage_179F80 *body;

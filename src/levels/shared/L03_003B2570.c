@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/data_03.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_03.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/l03_003b2570.h"
 
 /* localdecomp:start func_L03_003B2570 */
 typedef struct {
@@ -6,19 +11,19 @@ typedef struct {
     s32 fidget_timer;
 } S_003B2570;
 
-extern s32 D_L03_001D6694;
-extern u8 D_00142CBE[];
+extern s32 game_mode_current;
+extern u8 item_owned_1e_us[];
 __asm__(".extern D_00142CBE, 16");
-extern u8 D_00142CC2[];
+extern u8 item_owned_22[];
 __asm__(".extern D_00142CC2, 16");
-extern s32 func_L01_004BA800();
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_003C2880(void *);
-extern s32 func_0038CAD0(void *);
-extern s32 func_L01_004561B8(void *);
-extern s32 func_00382498(s32, s32);
-extern void func_L03_003B27D0_003B2570(void *);
+extern s32 game_mode_in_cutscene();
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_remove(void *);
+extern s32 timer_tick(void *);
+extern s32 moby_state_entered(void *);
+extern s32 rand_int(s32, s32);
+extern void crew_member2_attach(void *);
 
 /* Update of an animated character present only once item 0x1E is owned: plays the sequence for
    each state with an occasional idle fidget and hides during cutscenes. */
@@ -27,64 +32,64 @@ void func_L03_003B2570(u8 *moby) {
 
     switch (moby[0x20]) {
     case 0:
-        if (D_00142CBE[0] != 0) {
+        if (item_owned_1e_us[0] != 0) {
             if (moby[0x43] != 0) {
-                func_003C3A10(moby, 0, 0, 8);
+                moby_anim_blend(moby, 0, 0, 8);
             }
-            func_L01_004450F0(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         } else {
-            func_003C2880(moby);
+            moby_remove(moby);
             return;
         }
     case 3:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             if (moby[0x43] != 0) {
-                func_003C3A10(moby, 0, 0, 8);
+                moby_anim_blend(moby, 0, 0, 8);
             }
-            vars->fidget_timer = (func_00382498(0x226, 0x352) * 5 + 2) / 6;
+            vars->fidget_timer = (rand_int(0x226, 0x352) * 5 + 2) / 6;
         }
-        if (func_0038CAD0(&vars->fidget_timer) != 0) {
-            vars->fidget_timer = (func_00382498(0x226, 0x352) * 5 + 2) / 6;
+        if (timer_tick(&vars->fidget_timer) != 0) {
+            vars->fidget_timer = (rand_int(0x226, 0x352) * 5 + 2) / 6;
             if (moby[0x43] != 1) {
-                func_003C3A10(moby, 1, 0, 0x11);
+                moby_anim_blend(moby, 1, 0, 0x11);
             }
         } else if ((moby[0x60] & 2) != 0) {
             if (moby[0x43] != 0) {
-                func_003C3A10(moby, 0, 0, 0x11);
+                moby_anim_blend(moby, 0, 0, 0x11);
             }
         }
         break;
     case 5:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             if (moby[0x43] != 2) {
-                func_003C3A10(moby, 2, 0, 8);
+                moby_anim_blend(moby, 2, 0, 8);
             }
         }
         break;
     case 4:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             if (moby[0x43] != 3) {
-                func_003C3A10(moby, 3, 0, 8);
+                moby_anim_blend(moby, 3, 0, 8);
             }
         }
         break;
     case 6:
-        if (func_L01_004561B8(moby) != 0) {
+        if (moby_state_entered(moby) != 0) {
             if (moby[0x43] != 4) {
-                func_003C3A10(moby, 4, 0, 8);
+                moby_anim_blend(moby, 4, 0, 8);
             }
         }
         break;
     }
-    if (D_L03_001D6694 == 2) {
+    if (game_mode_current == 2) {
         moby[0x31] = 0;
         *(u16 *)(moby + 0x34) |= 1;
         return;
     }
-    if (func_L01_004BA800() == 0 && D_00142CC2[0] == 0) {
+    if (game_mode_in_cutscene() == 0 && item_owned_22[0] == 0) {
         moby[0x31] = 1;
         *(u16 *)(moby + 0x34) &= 0xFFFE;
     }
-    func_L03_003B27D0_003B2570(moby);
+    crew_member2_attach(moby);
 }
 /* localdecomp:end func_L03_003B2570 */

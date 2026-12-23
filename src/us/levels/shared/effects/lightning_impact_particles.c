@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0039AB60 (src/levels/shared/L01_00396B78.c). */
 #include "common.h"
 #include "vu0.h"
@@ -7,14 +9,14 @@ typedef struct {
     u8 pad[112];
     f32 f112;
     u8 pad2[124];
-} Ent_003985C0;
+} WeaponStatsRow;
 typedef struct {
     f32 v[4];
 } __attribute__((aligned(16))) Vec4;
 
 #include "vu0.h"
 typedef int u128_00396B78 __attribute__((mode(TI)));
-typedef struct { s32 v[2]; } Pair8_00396B78;
+typedef struct { s32 v[2]; } CometSparkKinds;
 extern void fe_func_003A52A0(s32, s32, void *);
 extern void fe_func_0038CF68_00396B78(void *, void *, f32);
 extern void fe_func_0038CE90(void *, void *, void *);
@@ -24,7 +26,7 @@ extern f32 func_00389380(f32, f32);
 extern s32 fe_func_00382498(s32, s32);
 extern void func_L01_00472238(void *, void *, s32, s32, f32);
 extern s32 func_L01_00472560(void *, void *, s32, f32, s32);
-extern Pair8_00396B78 D_L01_001DE0C8_00396B78[];
+extern CometSparkKinds D_L01_001DE0C8_00396B78[];
 typedef struct {
     u8 pad0[0x10];
     Vec4 vector;
@@ -34,7 +36,7 @@ typedef struct {
     s32 timer;
     u8 pad60[0x6C - 0x60];
     s32 disabled;
-} Data_00396E08;
+} AgentCometTrailVars;
 typedef struct {
     u8 pad0[0x10];
     Vec4 position;
@@ -42,15 +44,15 @@ typedef struct {
     u8 pad21[0x2C - 0x21];
     f32 scale;
     u8 pad30[0x68 - 0x30];
-    Data_00396E08 *data;
-} Object_00396E08;
+    AgentCometTrailVars *data;
+} AgentComet;
 extern void func_L01_003973F8(Vec4 *, Vec4 *, f32, u32, s32, f32, f32);
 extern s32 fe_func_00382498(s32, s32);
 extern f32 fe_func_00382538(void);
 extern void func_L01_003970C8_00396E08(Vec4 *, u32, f32, s32, s32, s32, f32, f32);
 extern void func_L01_00397278_00396E08(Vec4 *, u32, s32, f32, f32, s32, s32, Vec4 *);
 extern void func_003886E8(f32 *, f32 *, f32);
-typedef struct { f32 x, y, z; } V3_003970C8;
+typedef struct { f32 x, y, z; } GlowOrigin;
 typedef struct {
     f32 verts[4][4];
     u32 color[4];
@@ -59,7 +61,7 @@ typedef struct {
     unsigned long tex;
     unsigned long reg80;
     unsigned long prim;
-} Quad_003970C8;
+} GlowQuad;
 extern f32 D_L01_001E2880[];
 extern void func_L01_00396FD8_003970C8(u8 *p);
 extern void func_L01_00397060_003970C8(f32 *m, f32 s);
@@ -68,8 +70,8 @@ extern f32 func_00388A28(f32 a, f32 b);
 extern f32 fe_func_0038CF38(void *, void *);
 extern void fe_func_0038D328(f32 *mat, f32 *rot);
 extern void fe_func_0038CF68_003970C8(f32 *dst, f32 *src, f32 s);
-extern void fe_func_003D2DA0_003970C8(Quad_003970C8 *quad, f32 *mat, int a);
-typedef struct { f32 x, y, z; } V3_00397278;
+extern void fe_func_003D2DA0_003970C8(GlowQuad *quad, f32 *mat, int a);
+typedef struct { f32 x, y, z; } FacingGlowOrigin;
 typedef struct {
     f32 verts[4][4];
     u32 color[4];
@@ -78,7 +80,7 @@ typedef struct {
     unsigned long tex;
     unsigned long reg80;
     unsigned long prim;
-} Quad_00397278;
+} FacingGlowQuad;
 extern void func_L01_00396FD8_00397278(u8 *p);
 extern void func_L01_00397060_00397278(f32 *m, f32 s);
 extern unsigned long fe_func_00389598(int tex);
@@ -86,15 +88,15 @@ extern f32 func_00388A28(f32 a, f32 b);
 extern f32 fe_func_0038CED8(f32 *v);
 extern void fe_func_0038D328(f32 *mat, f32 *rot);
 extern void fe_func_0038CF68_00397278(f32 *dst, f32 *src, f32 s);
-extern void fe_func_003D2DA0(Quad_00397278 *quad, f32 *mat, int a);
+extern void fe_func_003D2DA0(FacingGlowQuad *quad, f32 *mat, int a);
 #include "vu0.h"
-typedef union { vu0_q q; f32 f[4]; } V_310DB8;
+typedef union { vu0_q q; f32 f[4]; } RibbonVector;
 typedef struct {
-    V_310DB8 pos[4];
+    RibbonVector pos[4];
     u32 color[4];
     f32 uv[4][2];
     u8 tail[0x20];
-} Poly_310DB8;
+} RibbonPoly;
 extern vu0_v4 D_L01_001E2A40_00399680;
 typedef struct {
     f32 aim[3];
@@ -112,7 +114,7 @@ typedef struct {
     vu0_v4 dir;
     u8 pad40[0x10];
     s32 sound;
-} Vars_00397A28;
+} MissileSpawnVars;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
@@ -124,33 +126,33 @@ typedef struct {
     s16 h32;
     u16 flags;
     u8 pad36[0x32];
-    Vars_00397A28 *vars;
+    MissileSpawnVars *vars;
     u8 pad6C[0x50];
     u8 bBC;
     u8 padBD[3];
     vu0_v4 mat[3];
-} Moby_00397A28;
+} MissileSpawnMoby;
 typedef struct {
     u8 pad0[0x16B0];
     s32 f16B0;
     u8 pad16B4[0x25C0 - 0x16B4];
-    Moby_00397A28 *moby;
+    MissileSpawnMoby *moby;
     u8 pad25C4[0x2874 - 0x25C4];
     s16 f2874;
-} Hero_00397A28;
+} MissileSpawnHeroView;
 typedef struct {
     u8 b0;
     u8 level;
     u8 pad2[0x4A];
     f32 f4C;
     u8 pad50[0xA0];
-} Row_00397A28;
-extern s32 D_L01_001DE0D0;
+} MissileSpawnStats;
+extern s32 whip_wave_rock_count_us;
 extern u8 D_001425C0_00397A28[];
-extern Row_00397A28 D_L01_002C5600_00397A28[];
-extern Hero_00397A28 D_001A4BE0_00397A28;
-extern u8 D_001A52D0[];
-extern s32 D_L01_001D673C;
+extern MissileSpawnStats D_L01_002C5600_00397A28[];
+extern MissileSpawnHeroView D_001A4BE0_00397A28;
+extern u8 hero_aim_dir_us[];
+extern s32 level_custom_gravity_us;
 extern vu0_q D_L01_001EAA20;
 extern u8 D_L01_002A19F0[];
 extern u8 D_L01_001E0140[8];
@@ -170,13 +172,13 @@ typedef struct {
     vu0_v4 dir;
     u8 pad40[0x10];
     s32 sound;
-} Vars_00397E98;
+} MissileVars;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 state;
     u8 pad21[0x47];
-    Vars_00397E98 *vars;
+    MissileVars *vars;
     u8 pad6C[0x3E];
     s16 oclass;
     u8 padAC[0xC];
@@ -184,49 +186,49 @@ typedef struct {
     u8 kind;
     u8 padBD[3];
     vu0_v4 mat[3];
-} Moby_00397E98;
+} MissileMoby;
 typedef struct {
     vu0_v4 vel;
-    Moby_00397E98 *moby;
+    MissileMoby *moby;
     u32 flags;
     u8 b18;
     u8 b19;
     u16 oclass;
     f32 f1C;
     s32 i20;
-} Hit_00397E98;
+} MissileDamage;
 typedef struct {
     u8 pad0[0x18];
-    Moby_00397E98 *object;
+    MissileMoby *object;
     s32 count;
     vu0_v4 hit;
     u8 pad30[0x10];
     vu0_v4 normal;
-} Coll_00397E98;
+} MissileLineHit;
 typedef struct {
     u8 b0;
     u8 level;
     u8 pad2[0x6A];
     f32 f6C;
     u8 pad70[0x80];
-} Row_00397E98;
-extern Coll_00397E98 D_L01_001EAA00;
-extern s32 D_L01_001D673C;
-extern Moby_00397E98 *D_001A71A0[];
-extern s32 D_001A6290[];
+} MissileBlastStats;
+extern MissileLineHit D_L01_001EAA00;
+extern s32 level_custom_gravity_us;
+extern MissileMoby *hero_moby[];
+extern s32 hero_camera_mode_us[];
 extern u8 D_L01_002A19F0[];
 extern u8 D_001425C0_00397E98[];
-extern Ent_003985C0 D_L01_002C5600[];
-extern Row_00397E98 D_L01_002C5600_00397E98[];
+extern WeaponStatsRow weapon_table_l01_us_l01[];
+extern MissileBlastStats D_L01_002C5600_00397E98[];
 extern u8 D_L01_001E2A40[];
-typedef struct { f32 x, y, z, w; u8 pad[0x450]; } Pl_00397E98;
-extern Pl_00397E98 D_L01_001E2A40_00397E98[];
-extern s32 D_001D52F0;
+typedef struct { f32 x, y, z, w; u8 pad[0x450]; } MissileCameraView;
+extern MissileCameraView D_L01_001E2A40_00397E98[];
+extern s32 current_view_index_us;
 extern u8 *D_L01_00221098_00397E98[];
 extern vu0_v4 D_L01_001E2A40_00399680;
-extern u8 D_L01_001D66B0[8];
+extern u8 zero_vector_us_l01[8];
 extern u8 D_L01_001E0140[8];
-extern u8 D_001A4C60[];
+extern u8 hero_position_us[];
 extern void fe_func_003C5180(void *, void *, s32);
 extern void func_L01_004471A8(void *, f32);
 extern s32 func_L01_004CB2D8(void);
@@ -252,7 +254,7 @@ extern void func_L01_00399B18();
 extern void func_L01_00446978(void *, void *);
 extern s32 func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern f32 func_00388A28(f32, f32);
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern u8 *func_L01_00344A88(void *, void *, u8, u8, u8, u8, u16, f32, f32, f32, f32, void *, s32, s32);
@@ -276,17 +278,17 @@ extern void fe_func_003C2880(void *);
 extern s32 fe_func_0038CB00(void *);
 extern f32 fe_func_0038CF38(void *, void *);
 extern void func_003886E8(f32 *, f32 *, f32);
-extern u8 D_001425FF[];
-extern Ent_003985C0 D_L01_002C5600[];
+extern u8 annihilator_weapon_row_us[];
+extern WeaponStatsRow weapon_table_l01_us_l01[];
 extern u8 D_L01_001EEA80[];
 extern s32 fe_func_003D4D00(void *, s32, void *, s32, f32);
 extern void func_L01_00447718(void *, void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 typedef struct {
     f32 v[4];
 } __attribute__((aligned(16))) Vec4_00399B18;
-typedef struct { u8 pad[0x5C]; u8 *type; } State_00399B18;
-extern State_00399B18 D_L01_00221098;
-extern f32 D_001A4EC0[];
+typedef struct { u8 pad[0x5C]; u8 *type; } MissileTrailTextureView;
+extern MissileTrailTextureView D_L01_00221098;
+extern f32 hero_gravity_down_us[];
 extern void fe_func_0038D000(void *, void *, void *);
 extern u8 D_L01_002A19F0[];
 extern void func_L01_00399D78(u8 *a0, u8 *a1);
@@ -301,38 +303,38 @@ typedef struct {
     u16 class_id;
     f32 damage;
     s32 enabled;
-} Query_0039A320;
+} BoltDamage;
 typedef struct {
     vu0_v4 initial, starting, direction, previous, axis;
-    Query_0039A320 query;
+    BoltDamage query;
     vu0_v4 temporary;
-} Scratch_0039A320;
-typedef struct { u8 pad[0x25c0]; u8 *moby; } Hero_0039A320;
-extern Hero_0039A320 D_001A4BE0_0039A320;
-typedef struct { u8 pad[0x6c]; f32 damage; } Gun_0039A320;
+} BoltScratch;
+typedef struct { u8 pad[0x25c0]; u8 *moby; } BoltHeroView;
+extern BoltHeroView D_001A4BE0_0039A320;
+typedef struct { u8 pad[0x6c]; f32 damage; } BoltWeaponStats;
 extern f32 D_L01_001DE0E4;
 extern s32 D_L01_001DE0E0;
-extern u8 D_00142607[];
+extern u8 lightning_bolt_weapon_row_us[];
 extern vu0_v4 D_L01_001EAA20_0039A320;
-typedef struct { u8 pad0[0x64]; u8 *first; u8 pad68[0x1a0-0x68]; u8 *second; } Settings_0039A320;
-extern Settings_0039A320 D_L01_00221098_0039A320;
-extern u8 D_L01_001D66B0[8];
+typedef struct { u8 pad0[0x64]; u8 *first; u8 pad68[0x1a0-0x68]; u8 *second; } BoltTextureView;
+extern BoltTextureView D_L01_00221098_0039A320;
+extern u8 zero_vector_us_l01[8];
 extern u8 D_L01_002A1BF0[];
 
 
 /* localdecomp:start func_L01_00399680 */
 extern vu0_v4 D_L01_001E2A40_00399680;
-extern f32 D_001A4EC0[];
-typedef struct { u8 pad[0x184]; u8 *p184; } T_0039AB60;
-extern T_0039AB60 D_L01_00221118[1];
-void func_L01_00399680(f32 *origin) {
+extern f32 hero_gravity_down_us[];
+typedef struct { u8 pad[0x184]; u8 *p184; } BoltHitTextureView;
+extern BoltHitTextureView particle_type_textures_us[1];
+void lightning_bolt_hit_effects_us(f32 *origin) {
     extern f32 func_00388A28(f32, f32);
     extern f32 func_0037E250(f32, f32);
-    extern f32 func_L01_00440918(f32, f32);
+    extern f32 rand_range_signed(f32, f32);
     extern f32 func_00389380(f32, f32);
     extern void func_0037E4B8(void *, f32, f32, f32);
-    extern u8 *func_L01_004633E8(void *, f32, f32, f32, f32, s32, void *, u32, s32);
-    extern u8 *func_L01_00466F98(void *, void *, s32, s32, u32, s32, f32, f32, f32, f32, f32);
+    extern u8 *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+    extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, u32, s32, f32, f32, f32, f32, f32);
     vu0_v4 delta, velocity, position;
     f32 angle, lifetime, radius, pitch, yaw;
     s32 i, size;
@@ -344,13 +346,13 @@ void func_L01_00399680(f32 *origin) {
     angle = func_00388A28(delta.x, delta.y);
     for (i = 0; i < 20; i++) {
         color = (alpha << 24) | 0xFF8040;
-        func_003886E8((f32 *)&velocity, D_001A4EC0, -(func_0037E250(0.2f, 3.0f) * 0.0166666675f));
-        size = func_L01_00440918(1.0f, 2.0f);
+        func_003886E8((f32 *)&velocity, hero_gravity_down_us, -(func_0037E250(0.2f, 3.0f) * 0.0166666675f));
+        size = rand_range_signed(1.0f, 2.0f);
         lifetime = func_0037E250(0.3f, 0.75f) * 210000.0f;
-        position.x = origin[0] + func_L01_00440918(0.0f, 0.2f);
-        position.y = origin[1] + func_L01_00440918(0.0f, 0.2f);
-        position.z = origin[2] + func_L01_00440918(0.0f, 0.2f);
-        p = func_L01_004633E8(&position, 0.0f, 1.0f, 1.01f, lifetime, size, &velocity, 0x7F202020, 0);
+        position.x = origin[0] + rand_range_signed(0.0f, 0.2f);
+        position.y = origin[1] + rand_range_signed(0.0f, 0.2f);
+        position.z = origin[2] + rand_range_signed(0.0f, 0.2f);
+        p = particle_spawn_smoke_us(&position, 0.0f, 1.0f, 1.01f, lifetime, size, &velocity, 0x7F202020, 0);
         if (p != 0) {
             *(u16 *)(p + 0xA) = 90;
             d = p + 0x20;
@@ -363,15 +365,15 @@ void func_L01_00399680(f32 *origin) {
         }
         radius = func_0037E250(1.0f, 2.0f);
         pitch = func_0037E250(0.0f, 1.39626336f);
-        yaw = func_L01_00440918(0.0f, 1.39626336f);
+        yaw = rand_range_signed(0.0f, 1.39626336f);
         yaw = func_00389380(angle, yaw);
         func_0037E4B8(&velocity, radius * 0.0166666675f, yaw, pitch);
-        position.x = origin[0] + func_L01_00440918(0.0f, 0.1f);
-        position.y = origin[1] + func_L01_00440918(0.0f, 0.1f);
-        position.z = origin[2] + func_L01_00440918(0.0f, 0.1f);
+        position.x = origin[0] + rand_range_signed(0.0f, 0.1f);
+        position.y = origin[1] + rand_range_signed(0.0f, 0.1f);
+        position.z = origin[2] + rand_range_signed(0.0f, 0.1f);
         lifetime = func_0037E250(0.1f, 0.3f) * 210000.0f;
-        p = func_L01_00466F98(&position, &velocity, 30, alpha, color, size, lifetime, 500.0f, 1.0f, 0.0f, 0.0f);
-        if (p != 0) p[2] = D_L01_00221118[0].p184[6];
+        p = particle_spawn_ember_us(&position, &velocity, 30, alpha, color, size, lifetime, 500.0f, 1.0f, 0.0f, 0.0f);
+        if (p != 0) p[2] = particle_type_textures_us[0].p184[6];
     }
 }
 /* localdecomp:end func_L01_00399680 */

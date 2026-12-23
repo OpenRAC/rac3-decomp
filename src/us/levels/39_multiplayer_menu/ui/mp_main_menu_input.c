@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006B0C90 (src/levels/39_multiplayer_menu/L39_006B0C90.c) */
 /* localdecomp:start func_L39_006AE328 */
@@ -16,26 +18,26 @@ typedef struct S_006B0C90_G {
     s32 f2C4;
     u8 f2C8;
 } S_006B0C90_G;
-extern S_006B0C90_G D_001A5E50;
-extern S_006B0C90_C D_L39_00248F68;
+extern S_006B0C90_G mp_network_state_us;
+extern S_006B0C90_C mp_master_server_address_us;
 extern s32 D_001A5FC4[];
-extern u8 D_L39_00247B94;
+extern u8 mp_menu_transition_pending_us;
 __asm__(".extern D_L39_00247B94, 16");
-extern f32 D_L39_00247B90;
+extern f32 mp_menu_transition_time_us;
 __asm__(".extern D_L39_00247B90, 16");
-extern s32 D_L39_00242A90;
+extern s32 mp_pending_game_mode_us;
 __asm__(".extern D_L39_00242A90, 16");
 extern u8 D_001DC304_sda;
 extern u8 *D_L39_00247A74_006AE328;
 __asm__(".extern D_L39_00247A74_006AE328, 16");
-extern void func_L39_00686EC8(void);
-extern void func_L39_005BD7D8(int, int, int, int, int);
+extern void mp_menu_elements_free(void);
+extern void game_mode_push_mp(int, int, int, int, int);
 extern void func_00139328(void *);
 extern void func_0019D640(u32);
-extern void func_L39_0059C740(s32, s32);
-extern s32 func_L39_00685798(s32, s32, s32);
-extern s32 func_L39_00688350(void *, s32);
-void func_L39_00687728(void *, s32, s32, s32, f32, f32);
+extern void mp_entry(s32, s32);
+extern s32 level_sound_play_now(s32, s32, s32);
+extern s32 mp_menu_input(void *, s32);
+void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
 typedef struct S_006B0C90_VT {
     u8 pad[0x30];
@@ -44,7 +46,7 @@ typedef struct S_006B0C90_VT {
     void (*fF0)(void *);
 } S_006B0C90_VT;
 
-s32 func_L39_006AE328(u8 *this, s32 arg)
+s32 mp_main_menu_input_us(u8 *this, s32 arg)
 {
     u8 buf[8];
     f32 pos[2];
@@ -58,14 +60,14 @@ s32 func_L39_006AE328(u8 *this, s32 arg)
     s32 last;
     s32 flags;
 
-    if (D_L39_00247B94) {
-        if (D_L39_00247B90 <= 0.0f) {
+    if (mp_menu_transition_pending_us) {
+        if (mp_menu_transition_time_us <= 0.0f) {
             sel = *(s32 *)(this + 0x290);
             if (sel == 0) {
                 D_001A5FC4[0] = 0;
                 (*(S_006B0C90_VT **)(this + 0x60))->fF0(this);
-                func_L39_00686EC8();
-                func_L39_005BD7D8(0xB, 2, 0, 0, 0);
+                mp_menu_elements_free();
+                game_mode_push_mp(0xB, 2, 0, 0, 0);
             } else if (sel == 1) {
                 D_001A5FC4[0] = sel;
                 func_00139328(buf);
@@ -75,7 +77,7 @@ s32 func_L39_006AE328(u8 *this, s32 arg)
                 D_001A5FC4[0] = 1;
                 *(s32 *)(D_L39_00247A74_006AE328 + 0x284) = 0;
             } else if (sel == 3) {
-                func_L39_0059C740(0, 0);
+                mp_entry(0, 0);
             } else {
                 D_001DC304_sda = 0;
             }
@@ -83,22 +85,22 @@ s32 func_L39_006AE328(u8 *this, s32 arg)
         return 1;
     }
     if (arg == 5) {
-        func_L39_00685798(0x17, 0, 0);
+        level_sound_play_now(0x17, 0, 0);
         return 1;
     }
     if (arg == 7) {
-        func_L39_00685798(4, 0, 0);
+        level_sound_play_now(4, 0, 0);
         st = *(s32 *)(this + 0x290);
         if (st == 0) {
-            c = &D_001A5E50.f1A2;
-            *c = D_L39_00248F68;
-            D_001A5E50.f2C4 = 0x275B;
-            D_001A5E50.f17C = 0;
-            D_001A5E50.f181 = 0;
-            D_001A5E50.f180 = 1;
-            D_001A5E50.f2C8 = 1;
-            D_L39_00242A90 = -2;
-            D_L39_00247B94 = 1;
+            c = &mp_network_state_us.f1A2;
+            *c = mp_master_server_address_us;
+            mp_network_state_us.f2C4 = 0x275B;
+            mp_network_state_us.f17C = 0;
+            mp_network_state_us.f181 = 0;
+            mp_network_state_us.f180 = 1;
+            mp_network_state_us.f2C8 = 1;
+            mp_pending_game_mode_us = -2;
+            mp_menu_transition_pending_us = 1;
             return 1;
         }
         if (st == 1) {
@@ -114,7 +116,7 @@ s32 func_L39_006AE328(u8 *this, s32 arg)
             return 1;
         }
     }
-    if (func_L39_00688350(this, arg)) {
+    if (mp_menu_input(this, arg)) {
         return 1;
     }
     sel = *(s32 *)(this + 0x290);
@@ -148,7 +150,7 @@ s32 func_L39_006AE328(u8 *this, s32 arg)
     if (*(s32 *)(this + 0x290) != last) {
         flags |= 2;
     }
-    func_L39_00687728(this, flags, 3, 3, pos[0], pos[1]);
+    mp_menu_highlight_move(this, flags, 3, 3, pos[0], pos[1]);
     return 0;
 }
 /* localdecomp:end func_L39_006AE328 */

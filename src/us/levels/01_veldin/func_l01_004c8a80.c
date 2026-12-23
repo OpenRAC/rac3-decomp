@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
 /* localdecomp:start func_L01_004C8A80 */
-extern int D_L01_001E1220;
+extern int screen_height_us_l01;
 extern float D_L01_001E1224;
 extern float D_L01_001E1228;
 
@@ -8,7 +9,7 @@ void func_L01_004C8A80(int a0)
 {
     float value;
 
-    D_L01_001E1220 = a0;
+    screen_height_us_l01 = a0;
     value = 1.076923f;
     if (a0 == 0)
         value = 1.0f;

@@ -1,27 +1,29 @@
 #include "common.h"
+#include "names/us/levels/level_09.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L09_003BBB58 (src/levels/09_tyhrranosis/L09_003B8580.c) */
 #include "vu0.h"
 #include "vu0.h"
-extern u8 D_001426E0[];
-extern u8 *D_L09_001E011C;
+extern u8 story_flags_us[];
+extern u8 *moby_array_base_tyhrranosis_us;
 extern void func_00399F90(void);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_00442050(u8 *, u8);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_set_phase(u8 *, u8);
 
 /* localdecomp:start func_L09_003BA2E0 */
-extern u8 *D_L09_001E011C;
+extern u8 *moby_array_base_tyhrranosis_us;
 __asm__(".extern D_L09_001E011C, 16");
-extern u8 D_001426E0[];
+extern u8 story_flags_us[];
 extern void func_00399F90(void);
 extern void func_00388440(void *, s32, s32);
-extern void func_L01_00437350(void *, s32, void *);
+extern void joint_layer_hook(void *, s32, void *);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_00442050(u8 *, u8);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_set_phase(u8 *, u8);
 
-s32 func_L09_003BA2E0(u8 *a0) {
+s32 boss_init(u8 *a0) {
     u8 *p;
     u8 *e;
     u8 *g;
@@ -73,13 +75,13 @@ s32 func_L09_003BA2E0(u8 *a0) {
         *(s16 *)(p + 0x34) = 500;
         *(f32 *)(p + 0x30) = 500.0f;
     }
-    g = D_001426E0;
+    g = story_flags_us;
     if (g[0x3C] == 0) {
         g[0x3C] |= 1;
         func_00399F90();
     }
     for (i = 0; i < 8; i++) {
-        if ((u32)i < 8 && ((D_001426E0[0x3C] >> i) & 1)) {
+        if ((u32)i < 8 && ((story_flags_us[0x3C] >> i) & 1)) {
             *(f32 *)(p + 0x30) = *(f32 *)(p + 0x30) * ((f32)(p + i)[0xD44] * 0.01f);
             *(s16 *)(p + 0x34) = *(f32 *)(p + 0x30);
             break;
@@ -99,10 +101,10 @@ s32 func_L09_003BA2E0(u8 *a0) {
     func_00388440(p + 0x280, 0, 0x480);
     func_00388440(p + 0xB80, 0, 0x80);
     func_00388440(p + 0xC00, 0, 0x40);
-    func_L01_00437350(a0, 0x33, p + 0xC00);
+    joint_layer_hook(a0, 0x33, p + 0xC00);
     func_00388440(p + 0xC40, 0, 0x40);
-    func_L01_00437350(a0, 0x32, p + 0xC40);
-    e = D_L09_001E011C + (*(s32 *)(p + 0xCD0) << 8);
+    joint_layer_hook(a0, 0x32, p + 0xC40);
+    e = moby_array_base_tyhrranosis_us + (*(s32 *)(p + 0xCD0) << 8);
     if (e != 0) {
         func_003BE4F0(e, 0, 0, 0);
         p[0xD2C] = 1;
@@ -112,8 +114,8 @@ s32 func_L09_003BA2E0(u8 *a0) {
     p[0xD41] = 0;
     p[0xD43] = *(f32 *)(p + 0x30) / 250.0f - 1.0f;
     func_003BE4F0(a0, 8, 0, 0);
-    func_L01_00441FB8(a0, 1, 0);
-    func_L01_00442050(a0, 0);
+    moby_set_state(a0, 1, 0);
+    moby_set_phase(a0, 0);
     return 1;
 }
 /* localdecomp:end func_L09_003BA2E0 */

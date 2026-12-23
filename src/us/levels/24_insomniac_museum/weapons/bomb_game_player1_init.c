@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L24_003B64C8 (src/levels/24_insomniac_museum/L24_003B6050.c) */
 #include "vu0.h"
-extern void func_L01_00441FB8(void *, s32, s32);
-extern s32 func_L24_003B48D0();
+extern void moby_set_state(void *, s32, s32);
+extern s32 bomb_game_player1_init();
 
 /* localdecomp:start func_L24_003B48D0 */
 typedef int vu0_q_003B64C8 __attribute__((mode(TI)));
 
 __asm__(".extern D_L24_001DE840, 4");
-extern f32 D_L24_001DE840;
+extern f32 bomb_game_player1_scale_us;
 extern s32 D_L24_001DD5C4_003B48D0;
 extern f32 D_L24_001DD5C0_003B48D0;
 extern f32 D_L24_001DD5BC;
@@ -25,7 +27,7 @@ typedef struct {
     u16 x34;
     u8 pad36[0x62];
     s32 x98;
-} M_003B64C8;
+} BombGamePlayer1Moby;
 
 typedef struct {
     u8 pad0[0x30];
@@ -49,7 +51,7 @@ typedef struct {
     f32 x9C;
     f32 xA0;
     u8 padA4[0x8DC - 0xA4];
-    M_003B64C8 *x8DC;
+    BombGamePlayer1Moby *x8DC;
     u8 pad8E0[0x4];
     f32 x8E4;
     f32 x8E8;
@@ -62,17 +64,17 @@ typedef struct {
     f32 x930;
     u8 pad934[0xC];
     vu0_q_003B64C8 x940;
-} S_003B64C8;
+} BombGamePlayer1Vars;
 
-extern M_003B64C8 *func_003BCFB0(s32, s32);
-extern void func_L01_00452E70(void *, void *);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern BombGamePlayer1Moby *func_003BCFB0(s32, s32);
+extern void moby_follow_parent(void *, void *);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void moby_set_state(void *, s32, s32);
 
-s32 func_L24_003B48D0(u8 *arg) {
-    M_003B64C8 *a0 = (M_003B64C8 *)arg;
-    S_003B64C8 *p = *(S_003B64C8 **)(arg + 0x68);
-    M_003B64C8 *e;
+s32 bomb_game_player1_init(u8 *arg) {
+    BombGamePlayer1Moby *a0 = (BombGamePlayer1Moby *)arg;
+    BombGamePlayer1Vars *p = *(BombGamePlayer1Vars **)(arg + 0x68);
+    BombGamePlayer1Moby *e;
     p->x70 = 0.5f;
     p->x74 = 0.1f;
     p->x78 = 0.5f;
@@ -88,14 +90,14 @@ s32 func_L24_003B48D0(u8 *arg) {
     p->x40 = 2.0f;
     p->x58 = 0x14;
     p->x5A = 0xE;
-    func_L01_00452E70(p->x8DC = func_003BCFB0(0x1B5C, 0x80), a0);
-    a0->x2C = *(f32 *)(a0->x24 + 0x24) * D_L24_001DE840;
+    moby_follow_parent(p->x8DC = func_003BCFB0(0x1B5C, 0x80), a0);
+    a0->x2C = *(f32 *)(a0->x24 + 0x24) * bomb_game_player1_scale_us;
     p->x8F0 = 0x4096006B;
     p->x8F4 = 0x450030;
     p->x8E4 = 2.0f;
     p->x8E8 = 2.0f;
     e = p->x8DC;
-    e->x2C = *(f32 *)(e->x24 + 0x24) * 0.300000012f * D_L24_001DE840;
+    e->x2C = *(f32 *)(e->x24 + 0x24) * 0.300000012f * bomb_game_player1_scale_us;
     a0->x34 &= 0xFFBE;
     a0->x34 |= *(u16 *)(a0->x24 + 0x44) & 0x1000;
     a0->x98 = *(s32 *)(a0->x24 + 0x10);
@@ -104,9 +106,9 @@ s32 func_L24_003B48D0(u8 *arg) {
     p->x8DC->x98 = *(s32 *)(p->x8DC->x24 + 0x10);
     p->x90C = D_L24_001DD5C4_003B48D0;
     p->x930 = D_L24_001DD5C0_003B48D0;
-    func_L01_00458A70(a0, D_L24_001DD5BC, D_L24_001DD5BC, 0.41887906f, 0.41887906f);
+    walker_set_params(a0, D_L24_001DD5BC, D_L24_001DD5BC, 0.41887906f, 0.41887906f);
     p->x940 = a0->x10;
-    func_L01_00441FB8(a0, 1, -1);
+    moby_set_state(a0, 1, -1);
     return 0;
 }
 /* localdecomp:end func_L24_003B48D0 */

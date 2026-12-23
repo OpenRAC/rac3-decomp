@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_23.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L23_003B65F0, with regional timing. */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
@@ -13,24 +15,24 @@ typedef struct {
     s32 x2C0; s32 x2C4; s32 x2C8; s32 x2CC;
     s32 w2D0; f32 f2D4; s32 w2D8; f32 f2DC; u8 pad2E0[0x8]; s32 x2E8; u8 pad2EC[0x4]; s32 x2F0; s32 x2F4;
     u8 pad2F8[0x10]; s32 x308; s32 w30C; u8 pad310[0x10]; V4 x320; V4 x330;
-} V_3B4CA0;
+} Enemy1be3VarsUs;
 typedef struct {
     u8 pad0[0x10]; V4 pos; u8 b20; u8 pad21[0x10]; u8 b31; u8 pad32[0x68 - 0x32];
-    V_3B4CA0 *vars; u8 pad6C[3]; u8 b6F; u8 pad70[0x25]; u8 b95;
-} M_3B4CA0;
+    Enemy1be3VarsUs *vars; u8 pad6C[3]; u8 b6F; u8 pad70[0x25]; u8 b95;
+} Enemy1be3MobyUs;
 
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* localdecomp:start func_L23_003B4CA0 */
 extern f32 D_L23_001DE4B4;
 __asm__(".extern D_L23_001DE4B4, 4");
-extern f32 D_L23_001DE4B8;
+extern f32 enemy_1be3_arrive_radius_us;
 __asm__(".extern D_L23_001DE4B8, 4");
 
-void func_L23_003B4CA0(void *obj)
+void enemy_1be3_init_us(void *obj)
 {
-    M_3B4CA0 *m = obj;
-    V_3B4CA0 *v = m->vars;
+    Enemy1be3MobyUs *m = obj;
+    Enemy1be3VarsUs *v = m->vars;
     f32 g;
     f32 h;
 
@@ -43,7 +45,7 @@ void func_L23_003B4CA0(void *obj)
         v->x30 = 2.0f;
     }
     g = D_L23_001DE4B4;
-    h = D_L23_001DE4B8;
+    h = enemy_1be3_arrive_radius_us;
     v->x70 = g;
     v->x78 = 0.5f;
     v->xA4 = h;
@@ -81,8 +83,8 @@ void func_L23_003B4CA0(void *obj)
     v->x320 = m->pos;
     v->x330 = m->pos;
     if (v->x308 != 0)
-        func_L01_00441FB8(m, 4, 1);
+        moby_set_state(m, 4, 1);
     else
-        func_L01_00441FB8(m, 4, 2);
+        moby_set_state(m, 4, 2);
 }
 /* localdecomp:end func_L23_003B4CA0 */

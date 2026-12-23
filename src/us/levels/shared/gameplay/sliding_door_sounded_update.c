@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L08_003A8090 (src/levels/shared/L08_003A8090.c) */
 /* localdecomp:start func_L08_003A6298 */
@@ -6,14 +7,14 @@ typedef struct {
     f32 x, y, z, w;
 } __attribute__((aligned(16))) V4_003A8090;
 
-extern u8 D_001A4C60[];
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_00452F40(void *, s32);
-extern s32 func_L01_00452F60(void *);
+extern u8 hero_position_us[];
+extern void moby_set_state(void *, s32, s32);
+extern void moby_set_triggered(void *, s32);
+extern s32 moby_is_triggered(void *);
 extern f32 func_00388800(void *, void *);
 extern void func_00388830(void *, void *, f32);
 
-void func_L08_003A6298(u8 *o) {
+void sliding_door_silent_update_us(u8 *o) {
     V4_003A8090 a;
     V4_003A8090 b;
     V4_003A8090 c;
@@ -21,14 +22,14 @@ void func_L08_003A6298(u8 *o) {
     if (o[0x20] == 0) {
         if (o[0x21] != 0xFF) {
             if (o[0xBC] != 0) {
-                func_L01_00441FB8(o, 1, -1);
-                func_L01_00452F40(o, 1);
-            } else if (func_L01_00452F60(o) != 0) {
-                func_L01_00441FB8(o, 1, -1);
+                moby_set_state(o, 1, -1);
+                moby_set_triggered(o, 1);
+            } else if (moby_is_triggered(o) != 0) {
+                moby_set_state(o, 1, -1);
             }
-        } else if (func_00388800(o + 0x10, D_001A4C60) < 7.0f) {
-            func_L01_00441FB8(o, 1, -1);
-            func_L01_00452F40(o, 1);
+        } else if (func_00388800(o + 0x10, hero_position_us) < 7.0f) {
+            moby_set_state(o, 1, -1);
+            moby_set_triggered(o, 1);
         }
     }
     if (o[0x20] == 1) {
@@ -50,7 +51,7 @@ void func_L08_003A6298(u8 *o) {
             : "m"(a), "m"(b)
             : "memory");
         if (*(u16 *)(o + 0x96) >= 31) {
-            func_L01_00441FB8(o, 2, -1);
+            moby_set_state(o, 2, -1);
         }
     }
 }

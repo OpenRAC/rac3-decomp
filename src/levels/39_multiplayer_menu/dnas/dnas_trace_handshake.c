@@ -1,66 +1,68 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* declared by functions of L39_004B9160.c, which this file was cut from */
-extern s32 func_L39_004D0C78(void);
+extern s32 dnas_random(void);
 
 /* localdecomp:start func_L39_004B9C88 */
-/* pointer p for the clear loops and D == state -> 2 diff; func_L39_004BB368 called as void (its definition never returns a value) -> MATCH (@ee296 file line). */
-extern char *func_L39_004C4C58(void *);
-extern s32 func_001205B0(char *, char *);
-extern s32 func_L39_004C4EE0(void *);
+/* pointer p for the clear loops and D == state -> 2 diff; `dnas_end_capture` called as void (its definition never returns a value) -> MATCH (@ee296 file line). */
+extern char *ssl_version_string(void *);
+extern s32 mp_strcmp(char *, char *);
+extern s32 SSL_state(void *);
 extern void func_L01_0032ADE8(s32);
-extern s32 func_L39_004BB368(void);
-extern char D_L39_00474D58[];
-extern char D_L39_00474D60[];
-extern char D_L39_00474D68[];
-extern s32 D_L39_00443074;
-extern s32 D_L39_004647A0;
-extern s32 D_L39_004647A4;
-extern s32 D_L39_004647A8;
-extern s32 D_L39_00443278;
-extern s32 D_L39_00464794[];
-extern s32 D_L39_00464798[];
-extern u8 D_L39_00443280[];
-extern u8 D_L39_00443078[];
-extern u8 D_L39_00443178[];
-extern u8 D_L39_004432B8[];
+extern s32 dnas_end_capture(void);
+extern char dnas_ssl2_version_label[];
+extern char dnas_ssl3_version_label[];
+extern char dnas_tls1_version_label[];
+extern s32 dnas_ssl_version;
+extern s32 dnas_ssl_trace_count;
+extern s32 dnas_trace_scratch_state;
+extern s32 dnas_ssl_trace_mode;
+extern s32 dnas_handshake_state;
+extern s32 dnas_read_trace_length[];
+extern s32 dnas_write_trace_length[];
+extern u8 dnas_ssl_trace_prefix[];
+extern u8 dnas_read_trace[];
+extern u8 dnas_write_trace[];
+extern u8 dnas_ssl_trace_scratch[];
 
 /* dnas_trace_handshake: Track the version and handshake state of ssl. Reset captured traffic
  * when the operation changes. */
-void func_L39_004B9C88(void *ssl) {
+void dnas_trace_handshake(void *ssl) {
     s32 state;
     u32 i;
     u8 *bytes;
 
-    if (func_001205B0(func_L39_004C4C58(ssl), D_L39_00474D58) == 0) {
-        D_L39_00443074 = 2;
-    } else if (func_001205B0(func_L39_004C4C58(ssl), D_L39_00474D60) == 0) {
-        D_L39_00443074 = 3;
-    } else if (func_001205B0(func_L39_004C4C58(ssl), D_L39_00474D68) == 0) {
-        D_L39_00443074 = 1;
+    if (mp_strcmp(ssl_version_string(ssl), dnas_ssl2_version_label) == 0) {
+        dnas_ssl_version = 2;
+    } else if (mp_strcmp(ssl_version_string(ssl), dnas_ssl3_version_label) == 0) {
+        dnas_ssl_version = 3;
+    } else if (mp_strcmp(ssl_version_string(ssl), dnas_tls1_version_label) == 0) {
+        dnas_ssl_version = 1;
     } else {
-        D_L39_00443074 = -1;
+        dnas_ssl_version = -1;
     }
-    if (D_L39_004647A0 > 0 && D_L39_004647A8 == 3) {
-        ((void (*)(void))func_L39_004BB368)();
-        bytes = D_L39_00443280;
+    if (dnas_ssl_trace_count > 0 && dnas_ssl_trace_mode == 3) {
+        ((void (*)(void))dnas_end_capture)();
+        bytes = dnas_ssl_trace_prefix;
         for (i = 0; i < 50; i++) {
             bytes[i] = 0;
         }
-        D_L39_004647A0 = 0;
+        dnas_ssl_trace_count = 0;
     }
-    state = func_L39_004C4EE0(ssl);
-    if (D_L39_00443278 == state) {
-        if (D_L39_00464794[0] != 0) {
-            bytes = D_L39_00443078;
+    state = SSL_state(ssl);
+    if (dnas_handshake_state == state) {
+        if (dnas_read_trace_length[0] != 0) {
+            bytes = dnas_read_trace;
             for (i = 0; i < 0x100; i++) {
                 bytes[i] = 0;
             }
-            D_L39_00464794[0] = 0;
+            dnas_read_trace_length[0] = 0;
         }
         return;
     }
-    D_L39_00443278 = state;
+    dnas_handshake_state = state;
     switch (state) {
     case 0x1110:
     case 0x1111:
@@ -151,33 +153,33 @@ void func_L39_004B9C88(void *ssl) {
     case 0x1090:
         break;
     }
-    if (D_L39_00464794[0] > 0) {
-        if (D_L39_004647A8 == 3) {
-            ((void (*)(void))func_L39_004BB368)();
+    if (dnas_read_trace_length[0] > 0) {
+        if (dnas_ssl_trace_mode == 3) {
+            ((void (*)(void))dnas_end_capture)();
         }
-        if (D_L39_00464794[0] != 0) {
-            bytes = D_L39_004432B8;
+        if (dnas_read_trace_length[0] != 0) {
+            bytes = dnas_ssl_trace_scratch;
             for (i = 0; i < 0x100; i++) {
                 bytes[i] = 0;
             }
-            D_L39_004647A4 = 0;
-            bytes = D_L39_00443078;
+            dnas_trace_scratch_state = 0;
+            bytes = dnas_read_trace;
             for (i = 0; i < 0x100; i++) {
                 bytes[i] = 0;
             }
-            D_L39_00464794[0] = 0;
+            dnas_read_trace_length[0] = 0;
         }
     }
-    if (D_L39_00464798[0] > 0) {
-        if (D_L39_004647A8 == 3) {
-            ((void (*)(void))func_L39_004BB368)();
+    if (dnas_write_trace_length[0] > 0) {
+        if (dnas_ssl_trace_mode == 3) {
+            ((void (*)(void))dnas_end_capture)();
         }
-        if (D_L39_00464798[0] != 0) {
-            bytes = D_L39_00443178;
+        if (dnas_write_trace_length[0] != 0) {
+            bytes = dnas_write_trace;
             for (i = 0; i < 0x100; i++) {
                 bytes[i] = 0;
             }
-            D_L39_00464798[0] = 0;
+            dnas_write_trace_length[0] = 0;
         }
     }
 }
@@ -185,19 +187,19 @@ void func_L39_004B9C88(void *ssl) {
 
 /* localdecomp:start func_L39_004BA208 */
 extern void func_L39_004BB3E8(s32);
-extern s32 D_L39_00443074;
-extern s32 D_L39_00464794[];
-extern s32 D_L39_00464798[];
-extern s32 D_L39_0046479C[];
-extern s32 D_L39_004647A0;
-extern s32 D_L39_004647A8;
-extern u8 D_L39_00443078[];
-extern u8 D_L39_00443178[];
-extern u8 D_L39_00443280[];
+extern s32 dnas_ssl_version;
+extern s32 dnas_read_trace_length[];
+extern s32 dnas_write_trace_length[];
+extern s32 dnas_ssl_no_certificate[];
+extern s32 dnas_ssl_trace_count;
+extern s32 dnas_ssl_trace_mode;
+extern u8 dnas_read_trace[];
+extern u8 dnas_write_trace[];
+extern u8 dnas_ssl_trace_prefix[];
 
 /* dnas_trace_alert: Use the SSL callback flags in where and alert code in ret to record the
  * direction and kind of alert for ssl. */
-void func_L39_004BA208(void *ssl, s32 where, s32 ret) {
+void dnas_trace_alert(void *ssl, s32 where, s32 ret) {
     u32 i;
     u8 *bytes;
 
@@ -221,7 +223,7 @@ void func_L39_004BA208(void *ssl, s32 where, s32 ret) {
                 break;
             case 0x29:
                 func_L39_004BB3E8(0x45);
-                D_L39_0046479C[0] = 1;
+                dnas_ssl_no_certificate[0] = 1;
                 break;
             case 0x2A:
                 func_L39_004BB3E8(0x46);
@@ -282,7 +284,7 @@ void func_L39_004BA208(void *ssl, s32 where, s32 ret) {
                 break;
             case 0x2:
                 func_L39_004BB3E8(0x61);
-                D_L39_0046479C[0] = 1;
+                dnas_ssl_no_certificate[0] = 1;
                 break;
             case 0x4:
                 func_L39_004BB3E8(0x62);
@@ -380,35 +382,35 @@ void func_L39_004BA208(void *ssl, s32 where, s32 ret) {
                 break;
             }
         }
-        if (D_L39_00443074 == 2) {
-            if (D_L39_004647A0 > 0) {
-                if (D_L39_004647A8 == 3) {
-                    ((void (*)(void))func_L39_004BB368)();
+        if (dnas_ssl_version == 2) {
+            if (dnas_ssl_trace_count > 0) {
+                if (dnas_ssl_trace_mode == 3) {
+                    ((void (*)(void))dnas_end_capture)();
                 }
-                bytes = D_L39_00443280;
+                bytes = dnas_ssl_trace_prefix;
                 for (i = 0; i < 0x32; i++) {
                     bytes[i] = 0;
                 }
-                D_L39_004647A0 = 0;
+                dnas_ssl_trace_count = 0;
             }
-        } else if (D_L39_00464794[0] > 0 && (where & 4)) {
-            if (D_L39_004647A8 == 3) {
-                ((void (*)(void))func_L39_004BB368)();
+        } else if (dnas_read_trace_length[0] > 0 && (where & 4)) {
+            if (dnas_ssl_trace_mode == 3) {
+                ((void (*)(void))dnas_end_capture)();
             }
-            bytes = D_L39_00443078;
+            bytes = dnas_read_trace;
             for (i = 0; i < 0x100; i++) {
                 bytes[i] = 0;
             }
-            D_L39_00464794[0] = 0;
-        } else if (D_L39_00464798[0] > 0 && (where & 8)) {
-            if (D_L39_004647A8 == 3) {
-                ((void (*)(void))func_L39_004BB368)();
+            dnas_read_trace_length[0] = 0;
+        } else if (dnas_write_trace_length[0] > 0 && (where & 8)) {
+            if (dnas_ssl_trace_mode == 3) {
+                ((void (*)(void))dnas_end_capture)();
             }
-            bytes = D_L39_00443178;
+            bytes = dnas_write_trace;
             for (i = 0; i < 0x100; i++) {
                 bytes[i] = 0;
             }
-            D_L39_00464798[0] = 0;
+            dnas_write_trace_length[0] = 0;
         }
     }
 }
@@ -417,30 +419,30 @@ void func_L39_004BA208(void *ssl, s32 where, s32 ret) {
 /* localdecomp:start func_L39_004BA760 */
 #include "dnas.h"
 
-extern void *func_L39_004CC800(void);
-extern void func_L39_004CC810(void *, void *, s32);
-extern s32 func_L39_004BBF08(void *);
-extern void *func_L39_004BBF50(void *, s32);
-extern s32 func_L39_004BBF98(void *, s32, s32 *, s64 *, s32 *, char **, s32 *);
-extern char *func_L39_004BC4F8(s32, s64, s32);
-extern void func_L39_004BD350(s32, s32, s32, u32);
-extern s32 func_001205B0(char *, char *);
-extern void func_00120D28(void *, void *, s32);
-extern char D_L39_004750A8[];
-extern char D_L39_004750B8[];
+extern void *x509_subject_name(void);
+extern void X509_NAME_oneline(void *, void *, s32);
+extern s32 ssl_dispatch_name_count(void *);
+extern void *ssl_dispatch_name_entry(void *, s32);
+extern s32 ssl_unpack_name_entry(void *, s32, s32 *, s64 *, s32 *, char **, s32 *);
+extern char *x509_attribute_label(s32, s64, s32);
+extern void dnas_block_driver(s32, s32, s32, u32);
+extern s32 mp_strcmp(char *, char *);
+extern void mp_strncpy(void *, void *, s32);
+extern char dnas_subject_attribute_fallback[];
+extern char dnas_subject_name_attribute[];
 
 /* fill_random_004BA760: Overwrite size bytes of scratch space at p. */
 static __inline__ void fill_random_004BA760(u8 *p, u32 size) {
     u32 i;
 
     for (i = 0; i < size; i++) {
-        p[i] = func_L39_004D0C78() / 2147483647.0f * 256.0f;
+        p[i] = dnas_random() / 2147483647.0f * 256.0f;
     }
 }
 
 /* dnas_check_server_name: Check the subject name in cert against the expected DNAS gateway.
  * Return zero for a match or -1. */
-s32 func_L39_004BA760(void *cert) {
+s32 dnas_check_server_name(void *cert) {
     u8 subject_text[0x2000];
     u8 expected[0x100];
     s32 oid_length;
@@ -454,13 +456,13 @@ s32 func_L39_004BA760(void *cert) {
     s32 ret;
     char *attribute;
 
-    subject = func_L39_004CC800();
-    func_L39_004CC810(subject, subject_text, 0x2000);
-    count = func_L39_004BBF08(subject);
+    subject = x509_subject_name();
+    X509_NAME_oneline(subject, subject_text, 0x2000);
+    count = ssl_dispatch_name_count(subject);
     for (i = 0; i < count; i++) {
-        if (func_L39_004BBF98(func_L39_004BBF50(subject, i), 0, &oid_length, &oid, &value_type, &value, &value_length)) {
-            attribute = func_L39_004BC4F8(oid_length, oid, 0);
-            if (func_001205B0(attribute ? attribute : D_L39_004750A8, D_L39_004750B8) == 0) {
+        if (ssl_unpack_name_entry(ssl_dispatch_name_entry(subject, i), 0, &oid_length, &oid, &value_type, &value, &value_length)) {
+            attribute = x509_attribute_label(oid_length, oid, 0);
+            if (mp_strcmp(attribute ? attribute : dnas_subject_attribute_fallback, dnas_subject_name_attribute) == 0) {
                 break;
             }
         }
@@ -469,10 +471,10 @@ s32 func_L39_004BA760(void *cert) {
         ret = -1;
     } else {
         DNAS_BEGIN(func_L39_004BA760, 0, func_L39_004BD350);
-        func_00120D28(expected, DNAS_STRING("gate1.eu.dnas.playstation.org"), 0x100);
+        mp_strncpy(expected, DNAS_STRING("gate1.eu.dnas.playstation.org"), 0x100);
         DNAS_END(func_L39_004BA760, 0, func_L39_004BD350);
         ret = 0;
-        if (func_001205B0(value, (char *)expected) != 0) {
+        if (mp_strcmp(value, (char *)expected) != 0) {
             ret = -1;
         }
     }
@@ -483,28 +485,28 @@ s32 func_L39_004BA760(void *cert) {
 /* localdecomp:end func_L39_004BA760 */
 
 /* localdecomp:start func_L39_004BAA78 */
-typedef struct DnasTrustAnchor_004BAA78 {
+typedef struct DnasTrustAnchor {
     /* 0x00 */ u8 *name;
     /* 0x04 */ s32 name_len;
     /* 0x08 */ u8 *key;
     /* 0x0C */ s32 key_len;
     /* 0x10 */ void *x509;
-} DnasTrustAnchor_004BAA78;
+} DnasTrustAnchor;
 
-extern void *func_L39_004BBD50(void *);
-extern void *func_L39_004BBD98(void *);
-extern s32 func_L39_004BBE70(void *, void *);
-extern void *func_L39_004BC468(s32, void **, u8 **, s32);
-extern s32 func_L39_004BBBE8(void *, void *);
-extern void func_L39_004BC420(void *);
-extern void *func_L39_004BBDE0(void *);
-extern s32 func_L39_004BA760(void *);
-extern void func_L39_004BD350(s32, s32, s32, u32);
-extern DnasTrustAnchor_004BAA78 D_L39_004646F8[];
+extern void *ssl_dispatch_issuer(void *);
+extern void *ssl_dispatch_subject(void *);
+extern s32 ssl_dispatch_name_compare(void *, void *);
+extern void *ssl_dispatch_key_decode(s32, void **, u8 **, s32);
+extern s32 ssl_dispatch_cert_verify(void *, void *);
+extern void ssl_dispatch_key_free(void *);
+extern void *ssl_dispatch_public_key(void *);
+extern s32 dnas_check_server_name(void *);
+extern void dnas_block_driver(s32, s32, s32, u32);
+extern DnasTrustAnchor dnas_trust_anchors[];
 
 /* dnas_verify_chain: Verify n certificates in chain against a built-in issuer and check the leaf
  * host. Return 1 for a verified chain or zero. */
-s32 func_L39_004BAA78(void *unused, void **chain, s32 n) {
+s32 dnas_verify_chain(void *unused, void **chain, s32 n) {
     void *pkey;
     u8 *cursor;
     s32 ret;
@@ -539,7 +541,7 @@ s32 func_L39_004BAA78(void *unused, void **chain, s32 n) {
         0x4F, 0x03, 0x28, 0x30, 0xE5, 0x94, 0xEE, 0x86, 0x4D, 0x62, 0x78, 0xC5, 0x7F, 0xEA, 0x61, 0xB2,
         0x41, 0x02, 0x03, 0x01, 0x00, 0x01
     );
-    D_L39_004646F8[0].key = der;
+    dnas_trust_anchors[0].key = der;
     DNAS_BYTES(der,
         0x30, 0x5C, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01, 0x05,
         0x00, 0x03, 0x4B, 0x00, 0x30, 0x48, 0x02, 0x41, 0x00, 0xCE, 0x73, 0x52, 0xAA, 0xE7, 0xFF, 0xA9,
@@ -548,7 +550,7 @@ s32 func_L39_004BAA78(void *unused, void **chain, s32 n) {
         0x08, 0x16, 0x2E, 0x2E, 0x14, 0xBC, 0x2B, 0x11, 0x3E, 0x2F, 0x65, 0x03, 0x7F, 0xD7, 0x4E, 0x1E,
         0xDD, 0x11, 0x1F, 0x41, 0x6F, 0xC8, 0x1A, 0x6F, 0x0B, 0x02, 0x03, 0x01, 0x00, 0x01
     );
-    D_L39_004646F8[1].key = der;
+    dnas_trust_anchors[1].key = der;
     DNAS_BYTES(der,
         0x30, 0x81, 0x9F, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01,
         0x05, 0x00, 0x03, 0x81, 0x8D, 0x00, 0x30, 0x81, 0x89, 0x02, 0x81, 0x81, 0x00, 0xE5, 0x19, 0xBF,
@@ -562,7 +564,7 @@ s32 func_L39_004BAA78(void *unused, void **chain, s32 n) {
         0xB0, 0x7B, 0x30, 0xBA, 0x2A, 0x2F, 0x31, 0xAA, 0xEE, 0xA3, 0x67, 0xDA, 0xDB, 0x02, 0x03, 0x01,
         0x00, 0x01
     );
-    D_L39_004646F8[2].key = der;
+    dnas_trust_anchors[2].key = der;
     DNAS_BYTES(der,
         0x30, 0x81, 0x9F, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01,
         0x05, 0x00, 0x03, 0x81, 0x8D, 0x00, 0x30, 0x81, 0x89, 0x02, 0x81, 0x81, 0x00, 0xB6, 0x5A, 0x8B,
@@ -576,7 +578,7 @@ s32 func_L39_004BAA78(void *unused, void **chain, s32 n) {
         0x71, 0xEA, 0x19, 0x24, 0x47, 0x04, 0x9E, 0x75, 0xBF, 0xC8, 0xA6, 0x00, 0x1F, 0x02, 0x03, 0x01,
         0x00, 0x01
     );
-    D_L39_004646F8[3].key = der;
+    dnas_trust_anchors[3].key = der;
     DNAS_BYTES(der,
         0x30, 0x81, 0x9F, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01,
         0x05, 0x00, 0x03, 0x81, 0x8D, 0x00, 0x30, 0x81, 0x89, 0x02, 0x81, 0x81, 0x00, 0xC9, 0x5C, 0x59,
@@ -590,7 +592,7 @@ s32 func_L39_004BAA78(void *unused, void **chain, s32 n) {
         0x15, 0xED, 0x0F, 0xA2, 0x71, 0x64, 0x4C, 0x65, 0x2E, 0x81, 0x68, 0x45, 0xA7, 0x02, 0x03, 0x01,
         0x00, 0x01
     );
-    D_L39_004646F8[4].key = der;
+    dnas_trust_anchors[4].key = der;
     DNAS_BYTES(der,
         0x30, 0x81, 0x9B, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01,
         0x05, 0x00, 0x03, 0x81, 0x89, 0x00, 0x30, 0x81, 0x85, 0x02, 0x7E, 0x00, 0x92, 0xCE, 0x7A, 0xC1,
@@ -603,53 +605,53 @@ s32 func_L39_004BAA78(void *unused, void **chain, s32 n) {
         0x1E, 0x15, 0xD5, 0x49, 0x54, 0x2C, 0x73, 0x3A, 0x69, 0x82, 0xB1, 0x97, 0x39, 0x9C, 0x6D, 0x70,
         0x67, 0x48, 0xE5, 0xDD, 0x2D, 0xD6, 0xC8, 0x1E, 0x7B, 0x02, 0x03, 0x01, 0x00, 0x01
     );
-    D_L39_004646F8[5].key = der;
+    dnas_trust_anchors[5].key = der;
     if (n == 0) {
         goto out;
     }
     for (i = 0;; i++) {
-        issuer = func_L39_004BBD50(chain[i]);
+        issuer = ssl_dispatch_issuer(chain[i]);
         for (anchor = 0; anchor < 6; anchor++) {
-            if (func_L39_004BBE70(D_L39_004646F8[anchor].x509, issuer) == 0) {
+            if (ssl_dispatch_name_compare(dnas_trust_anchors[anchor].x509, issuer) == 0) {
                 goto found;
             }
         }
         if (i + 1 >= n) {
             goto err;
         }
-        if (func_L39_004BBE70(issuer, func_L39_004BBD98(chain[i + 1])) != 0) {
+        if (ssl_dispatch_name_compare(issuer, ssl_dispatch_subject(chain[i + 1])) != 0) {
             goto err;
         }
     }
 found:
     ret = 0;
-    if (func_L39_004BA760(chain[0]) < 0) {
+    if (dnas_check_server_name(chain[0]) < 0) {
         goto out;
     }
-    cursor = D_L39_004646F8[anchor].key;
-    if (func_L39_004BC468(6, &pkey, &cursor, D_L39_004646F8[anchor].key_len) == 0) {
+    cursor = dnas_trust_anchors[anchor].key;
+    if (ssl_dispatch_key_decode(6, &pkey, &cursor, dnas_trust_anchors[anchor].key_len) == 0) {
         goto out;
     }
-    if (func_L39_004BBBE8(chain[i], pkey) == 0) {
+    if (ssl_dispatch_cert_verify(chain[i], pkey) == 0) {
     err:
         ret = 0;
         goto out;
     }
-    func_L39_004BC420(pkey);
+    ssl_dispatch_key_free(pkey);
     pkey = 0;
     for (k = i; k > 0; k--) {
-        key = func_L39_004BBDE0(chain[k]);
+        key = ssl_dispatch_public_key(chain[k]);
         if (key == 0) {
             goto err;
         }
-        if (func_L39_004BBBE8(chain[k - 1], key) == 0) {
+        if (ssl_dispatch_cert_verify(chain[k - 1], key) == 0) {
             goto err;
         }
     }
     ret = 1;
 out:
     if (pkey != 0) {
-        func_L39_004BC420(pkey);
+        ssl_dispatch_key_free(pkey);
         pkey = 0;
     }
     DNAS_END(func_L39_004BAA78, 0, func_L39_004BD350);
@@ -658,14 +660,14 @@ out:
 /* localdecomp:end func_L39_004BAA78 */
 
 /* localdecomp:start func_L39_004BB1E8 */
-extern s32 D_L39_00464794[];
-extern s32 D_L39_00464798[];
-extern u8 D_L39_00443078[];
-extern u8 D_L39_00443178[];
+extern s32 dnas_read_trace_length[];
+extern s32 dnas_write_trace_length[];
+extern u8 dnas_read_trace[];
+extern u8 dnas_write_trace[];
 
 /* dnas_capture_bio: On BIO read and write completion, save up to 255 bytes from buf using len.
  * Return the original callback result ret. */
-long func_L39_004BB1E8(void *bio, s32 oper, u8 *buf, s32 len, long argl, long ret) {
+long dnas_capture_bio(void *bio, s32 oper, u8 *buf, s32 len, long argl, long ret) {
     s32 used;
     s32 i;
 
@@ -674,37 +676,37 @@ long func_L39_004BB1E8(void *bio, s32 oper, u8 *buf, s32 len, long argl, long re
     }
     /* The high bit marks completion. Operations 2 and 3 are read and write. */
     if (oper == 0x82) {
-        used = D_L39_00464794[0];
+        used = dnas_read_trace_length[0];
         if (used < 0xFF) {
             if (used + len < 0xFF) {
-                u8 *append = D_L39_00443078 + used;
+                u8 *append = dnas_read_trace + used;
                 for (i = 0; i < len; i++) {
                     append[i] = buf[i];
                 }
-                D_L39_00464794[0] += len;
+                dnas_read_trace_length[0] += len;
             } else {
-                u8 *tail = D_L39_00443078 + used;
+                u8 *tail = dnas_read_trace + used;
                 for (i = 0; i < 0xFF - used; i++) {
                     tail[i] = buf[i];
                 }
-                D_L39_00464794[0] = 0xFF;
+                dnas_read_trace_length[0] = 0xFF;
             }
         }
     } else if (oper == 0x83) {
-        used = D_L39_00464798[0];
+        used = dnas_write_trace_length[0];
         if (used < 0xFF) {
             if (used + len < 0xFF) {
-                u8 *append = D_L39_00443178 + used;
+                u8 *append = dnas_write_trace + used;
                 for (i = 0; i < len; i++) {
                     append[i] = buf[i];
                 }
-                D_L39_00464798[0] += len;
+                dnas_write_trace_length[0] += len;
             } else {
-                u8 *tail = D_L39_00443178 + used;
+                u8 *tail = dnas_write_trace + used;
                 for (i = 0; i < 0xFF - used; i++) {
                     tail[i] = buf[i];
                 }
-                D_L39_00464798[0] = 0xFF;
+                dnas_write_trace_length[0] = 0xFF;
             }
         }
     }
@@ -713,21 +715,21 @@ long func_L39_004BB1E8(void *bio, s32 oper, u8 *buf, s32 len, long argl, long re
 /* localdecomp:end func_L39_004BB1E8 */
 
 /* localdecomp:start func_L39_004BB368 */
-extern s32 D_L39_00464798[];
-extern s32 D_L39_00464794[];
+extern s32 dnas_write_trace_length[];
+extern s32 dnas_read_trace_length[];
 
 /* dnas_end_capture: Walk the two recorded byte counts. The loop bodies are empty and callers use
  * no return value. */
-s32 func_L39_004BB368(void) {
+s32 dnas_end_capture(void) {
     s32 i;
     s32 count;
 
-    count = D_L39_00464798[0];
+    count = dnas_write_trace_length[0];
     if (count > 0) {
         for (i = 0; i < count; i++) {
         }
     }
-    count = D_L39_00464794[0];
+    count = dnas_read_trace_length[0];
     if (count > 0) {
         for (i = 0; i < count; i++) {
         }

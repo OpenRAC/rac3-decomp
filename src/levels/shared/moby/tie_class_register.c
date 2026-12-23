@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/data_01.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_00427220 */
 #include "vu0.h"
@@ -13,7 +16,7 @@ typedef struct {
     s16 cbp;
     s16 tbp2;
     s16 tbp3;
-} Tex_00427220;
+} TieTextureEntry;
 
 typedef union {
     struct {
@@ -49,7 +52,7 @@ typedef union {
 typedef struct {
     s32 f0;
     s32 pad4[3];
-} Sub_00427220;
+} TieClassPart;
 
 typedef struct {
     s32 f[3];
@@ -67,33 +70,33 @@ typedef struct {
     u8 pad40[6];
     s16 f46;
     f32 f48;
-} Obj_00427220;
+} TieClass;
 
-extern s32 D_L01_001E0ED0;
+extern s32 tie_class_count;
 __asm__(".extern D_L01_001E0ED0, 16");
-extern u8 D_L01_0023C800[];
-extern s16 D_L01_0023C700[];
-extern u8 *D_L01_0023C500[];
+extern u8 tie_class_slot_table[];
+extern s16 tie_class_ids_by_slot[];
+extern u8 *tie_class_table[];
 extern s32 D_L01_00243800[];
-extern u8 D_L01_00243C00[];
-extern unsigned long D_L01_001F3DC0[];
-extern s32 D_L01_001A1ED0[];
+extern u8 tie_class_texture_indices[];
+extern unsigned long class_texture_gs_regs[];
+extern s32 gs_buffer_addresses_level[];
 
 /* Registers a tie class: records it under class_id, turns the offsets in its data into pointers,
    stores its 16 texture indices and fills its GS texture register packets. The registers come
    from textures, or from the already built texture list when textures is null. */
-void func_L01_00427220(Obj_00427220 *tie_class, Tex_00427220 *textures, u128_00427220 *texture_indices, s32 class_id) {
+void tie_class_register(TieClass *tie_class, TieTextureEntry *textures, u128_00427220 *texture_indices, s32 class_id) {
     s32 i;
     s32 j;
     s32 k;
     u8 *indices;
     Rec_00427220 *packet;
 
-    D_L01_0023C800[class_id] = D_L01_001E0ED0;
-    D_L01_0023C700[D_L01_001E0ED0] = class_id;
-    D_L01_0023C500[D_L01_001E0ED0] = (u8 *)tie_class;
-    tie_class->f46 = D_L01_001E0ED0;
-    D_L01_00243800[D_L01_001E0ED0++] = tie_class->f48 * 1024.0f;
+    tie_class_slot_table[class_id] = tie_class_count;
+    tie_class_ids_by_slot[tie_class_count] = class_id;
+    tie_class_table[tie_class_count] = (u8 *)tie_class;
+    tie_class->f46 = tie_class_count;
+    D_L01_00243800[tie_class_count++] = tie_class->f48 * 1024.0f;
     tie_class->f20 = -1;
     tie_class->f3E = 0;
 
@@ -101,7 +104,7 @@ void func_L01_00427220(Obj_00427220 *tie_class, Tex_00427220 *textures, u128_004
         if (tie_class->f[i] != 0) {
             tie_class->f[i] += (s32)tie_class;
             for (j = 0; j < tie_class->b[i]; j++) {
-                ((Sub_00427220 *)tie_class->f[i])[j].f0 += tie_class->f[i];
+                ((TieClassPart *)tie_class->f[i])[j].f0 += tie_class->f[i];
             }
         }
     }
@@ -115,7 +118,7 @@ void func_L01_00427220(Obj_00427220 *tie_class, Tex_00427220 *textures, u128_004
     tie_class->f34 += (s32)tie_class;
     tie_class->f1C += (s32)tie_class;
 
-    indices = D_L01_00243C00 + (D_L01_0023C800[class_id] << 4);
+    indices = tie_class_texture_indices + (tie_class_slot_table[class_id] << 4);
     *(u128_00427220 *)indices = *texture_indices;
 
     packet = (Rec_00427220 *)tie_class->f1C;
@@ -127,8 +130,8 @@ void func_L01_00427220(Obj_00427220 *tie_class, Tex_00427220 *textures, u128_004
         s32 k34 = packet->w.f34;
 
         if (textures != 0) {
-            Tex_00427220 *e = &textures[t];
-            s32 base = D_L01_001A1ED0[8] >> 8;
+            TieTextureEntry *e = &textures[t];
+            s32 base = gs_buffer_addresses_level[8] >> 8;
             s32 w = (s16)e->w;
             s32 tw = 30 - plzcw_asm(w);
             s32 th = 30 - plzcw_asm(e->h);
@@ -153,9 +156,9 @@ void func_L01_00427220(Obj_00427220 *tie_class, Tex_00427220 *textures, u128_004
                        ((unsigned long)1 << 34) | ((unsigned long)tbp3 << 40) | ((unsigned long)1 << 54);
             packet->q.d30 = ((unsigned long)k30 << 0) | ((unsigned long)k34 << 2) | ((unsigned long)t << 24);
         } else {
-            unsigned long v0 = D_L01_001F3DC0[t * 3];
-            unsigned long v1 = D_L01_001F3DC0[t * 3 + 1];
-            unsigned long v2 = D_L01_001F3DC0[t * 3 + 2];
+            unsigned long v0 = class_texture_gs_regs[t * 3];
+            unsigned long v1 = class_texture_gs_regs[t * 3 + 1];
+            unsigned long v2 = class_texture_gs_regs[t * 3 + 2];
             packet->q.d0 = v0;
             packet->q.d10 = (v1 & 0x1C) | ((unsigned long)1 << 5) | ((unsigned long)k14 << 6) | ((unsigned long)k10 << 32);
             packet->q.d20 = v2;
@@ -177,7 +180,7 @@ typedef struct {
     s16 cbp;
     s16 tbp2;
     s16 tbp3;
-} Tex_004275F8;
+} ShrubTextureEntry;
 
 typedef union {
     struct {
@@ -213,7 +216,7 @@ typedef union {
 typedef struct {
     s32 f0;
     s32 f4;
-} Ent_004275F8;
+} ShrubClassMeshEntry;
 
 typedef struct {
     u8 pad0[0x10];
@@ -228,30 +231,30 @@ typedef struct {
     u8 pad2A[2];
     s32 f2C;
     u8 pad30[0x10];
-    Ent_004275F8 list[1];
-} Obj_004275F8;
+    ShrubClassMeshEntry list[1];
+} ShrubClass;
 
-extern s32 D_L01_001E0DC0;
-extern u8 D_L01_002385F0[];
-extern s16 D_L01_00238570[];
-extern u8 *D_L01_00238470[];
+extern s32 shrub_class_count;
+extern u8 shrub_class_slot_table[];
+extern s16 shrub_class_ids_by_slot[];
+extern u8 *shrub_classes[];
 extern s32 D_L01_00239DF0[];
-extern u8 D_L01_0023A3F0[];
+extern u8 shrub_class_texture_indices[];
 
 /* Registers a shrub class: records it under class_id, relocates its data, stores its 16 texture
    indices, fills the billboard's texture registers (from billboard when not null) and fills the
    texture registers of each of its draw packets. */
-void func_L01_004275F8(Obj_004275F8 *shrub_class, Tex_004275F8 *textures, u128_004275F8 *texture_indices, s16 *billboard, s32 class_id) {
+void shrub_class_register(ShrubClass *shrub_class, ShrubTextureEntry *textures, u128_004275F8 *texture_indices, s16 *billboard, s32 class_id) {
     s32 i;
     s32 j;
     u8 *indices;
     Rec_004275F8 *r;
 
-    D_L01_002385F0[class_id] = D_L01_001E0DC0;
-    D_L01_00238570[D_L01_001E0DC0] = class_id;
-    D_L01_00238470[D_L01_001E0DC0] = (u8 *)shrub_class;
-    shrub_class->f26 = D_L01_001E0DC0;
-    D_L01_00239DF0[D_L01_001E0DC0++] = shrub_class->f10 * 1024.0f;
+    shrub_class_slot_table[class_id] = shrub_class_count;
+    shrub_class_ids_by_slot[shrub_class_count] = class_id;
+    shrub_classes[shrub_class_count] = (u8 *)shrub_class;
+    shrub_class->f26 = shrub_class_count;
+    D_L01_00239DF0[shrub_class_count++] = shrub_class->f10 * 1024.0f;
     shrub_class->f18 = 0;
     shrub_class->f16 = 0;
     if (shrub_class->f2C != 0) {
@@ -281,7 +284,7 @@ void func_L01_004275F8(Obj_004275F8 *shrub_class, Tex_004275F8 *textures, u128_0
                 if (buf[b] <= 0) buf[b] = 1;
             }
             {
-                s32 base = D_L01_001A1ED0[8] >> 8;
+                s32 base = gs_buffer_addresses_level[8] >> 8;
                 s32 tw = 30 - plzcw_asm(billboard[0]);
                 s32 th = 30 - plzcw_asm(billboard[1]);
                 s32 mxl = billboard[2] - 1;
@@ -302,12 +305,12 @@ void func_L01_004275F8(Obj_004275F8 *shrub_class, Tex_004275F8 *textures, u128_0
         } else {
             s32 d;
 
-            for (d = 0; D_L01_001F3DC0[(d + 1) * 3] != 0; d++) {
+            for (d = 0; class_texture_gs_regs[(d + 1) * 3] != 0; d++) {
             }
             {
-                unsigned long v0 = D_L01_001F3DC0[d * 3];
-                unsigned long v1 = D_L01_001F3DC0[d * 3 + 1];
-                unsigned long v2 = D_L01_001F3DC0[d * 3 + 2];
+                unsigned long v0 = class_texture_gs_regs[d * 3];
+                unsigned long v1 = class_texture_gs_regs[d * 3 + 1];
+                unsigned long v2 = class_texture_gs_regs[d * 3 + 2];
                 r->q.d20 = v0;
                 r->q.d30 = v2;
                 r->q.d10 = (v1 & 0x1C) | ((unsigned long)1 << 5) | ((unsigned long)k14 << 6) | ((unsigned long)k10 << 32);
@@ -315,7 +318,7 @@ void func_L01_004275F8(Obj_004275F8 *shrub_class, Tex_004275F8 *textures, u128_0
         }
     }
 
-    indices = D_L01_0023A3F0 + (D_L01_002385F0[class_id] << 4);
+    indices = shrub_class_texture_indices + (shrub_class_slot_table[class_id] << 4);
     *(u128_004275F8 *)indices = *texture_indices;
 
     for (i = 0; i < shrub_class->f28; i++) {
@@ -331,8 +334,8 @@ void func_L01_004275F8(Obj_004275F8 *shrub_class, Tex_004275F8 *textures, u128_0
             s32 k14 = pkt->w.f14;
 
             if (textures != 0) {
-                Tex_004275F8 *e = &textures[t];
-                s32 base = D_L01_001A1ED0[8] >> 8;
+                ShrubTextureEntry *e = &textures[t];
+                s32 base = gs_buffer_addresses_level[8] >> 8;
                 s32 w = (s16)e->w;
                 s32 tbw = w >> 6;
                 s32 tbw1 = w >> 7;
@@ -355,9 +358,9 @@ void func_L01_004275F8(Obj_004275F8 *shrub_class, Tex_004275F8 *textures, u128_0
                              ((unsigned long)th << 30) | ((unsigned long)1 << 34) | ((unsigned long)cbp << 37) |
                              ((unsigned long)4 << 61);
             } else {
-                unsigned long v0 = D_L01_001F3DC0[t * 3];
-                unsigned long v1 = D_L01_001F3DC0[t * 3 + 1];
-                unsigned long v2 = D_L01_001F3DC0[t * 3 + 2];
+                unsigned long v0 = class_texture_gs_regs[t * 3];
+                unsigned long v1 = class_texture_gs_regs[t * 3 + 1];
+                unsigned long v2 = class_texture_gs_regs[t * 3 + 2];
                 pkt->q.d0 = (v1 & 0x1C) | ((unsigned long)1 << 5) | ((unsigned long)k4 << 6) | ((unsigned long)k0 << 32);
                 pkt->q.d10 = ((unsigned long)k10 << 0) | ((unsigned long)k14 << 2) | ((unsigned long)t << 24);
                 pkt->q.d20 = v2;

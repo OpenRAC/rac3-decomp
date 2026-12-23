@@ -1,31 +1,33 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0065F4B8 (src/levels/shared/L39_0065D0A0.c) */
-typedef struct Glob_0065D0A0 {
+typedef struct HeroAttackPlayerSettings {
     u8 pad0[0xA4];
     u8 bA4[4];
-} Glob_0065D0A0;
-extern Glob_0065D0A0 D_001A5990;
-extern u8 D_L39_004998A0[];
-extern u8 D_L39_00483AC0[];
-extern s32 func_L39_005C2098(s32, s32);
-extern u8 D_L39_004998A0[];
+} HeroAttackPlayerSettings;
+extern HeroAttackPlayerSettings mp_player_settings_us;
+extern u8 hero_value_decode_table_us[];
+extern u8 hero_weapon_bits_decode_table_us[];
+extern s32 hero_pad_button_for_mp_us(s32, s32);
+extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_0065CBE0 */
-typedef struct V_0065F4B8 {
+typedef struct HeroUpdateVec {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
-} __attribute__((aligned(16))) V_0065F4B8;
+} __attribute__((aligned(16))) HeroUpdateVec;
 
-typedef union Buf_0065F4B8 {
+typedef union HeroUpdateDecodeBuf {
     u8 b[8];
     u32 w[2];
     u16 h[4];
-} Buf_0065F4B8;
+} HeroUpdateDecodeBuf;
 
-typedef struct Hdr_0065F4B8 {
+typedef struct HeroPacketHeader {
     unsigned long x : 16;
     unsigned long y : 16;
     unsigned long z : 16;
@@ -34,66 +36,66 @@ typedef struct Hdr_0065F4B8 {
     unsigned long f57 : 1;
     unsigned long f58 : 2;
     unsigned long f60 : 4;
-} Hdr_0065F4B8;
+} HeroPacketHeader;
 
-typedef struct Pkt_0065F4B8 {
+typedef struct HeroStatePacket {
     s32 w[4];
-    Hdr_0065F4B8 hdr;
+    HeroPacketHeader hdr;
     u8 data[0x88];
-} Pkt_0065F4B8;
+} HeroStatePacket;
 
-typedef struct VT_0065F4B8 {
+typedef struct HeroUpdateMethods {
     u8 pad0[0x28];
     void (*fn28)(void *);
-} VT_0065F4B8;
+} HeroUpdateMethods;
 
-typedef struct Pad_0065F4B8 {
+typedef struct HeroUpdatePad {
     u8 pad0[0x1A0];
     s32 w1A0;
     u8 pad1A4[0x1CC - 0x1A4];
     s32 w1CC;
-} Pad_0065F4B8;
+} HeroUpdatePad;
 
-typedef struct O2530_0065F4B8 {
+typedef struct HeroUpdateCamera {
     u8 pad0[0x27B];
     u8 b27B;
-} O2530_0065F4B8;
+} HeroUpdateCamera;
 
-typedef struct O24_0065F4B8 {
+typedef struct HeroLinkedMobyClass {
     u8 pad0[0x10];
     s32 w10;
-} O24_0065F4B8;
+} HeroLinkedMobyClass;
 
-typedef struct O424_0065F4B8 {
+typedef struct HeroLinkedMoby {
     u8 pad0[0x24];
-    O24_0065F4B8 *p24;
+    HeroLinkedMobyClass *p24;
     u8 pad28[0x98 - 0x28];
     s32 w98;
-} O424_0065F4B8;
+} HeroLinkedMoby;
 
-typedef struct In_0065F4B8 {
+typedef struct HeroNetPlayerRecord {
     u8 pad0[0x48];
     s32 w48;
     u8 pad4C[0x80 - 0x4C];
     u16 h80;
     u16 h82;
     u16 h84;
-} In_0065F4B8;
+} HeroNetPlayerRecord;
 
-typedef struct O2558_0065F4B8 {
+typedef struct HeroNetData {
     u8 pad0[4];
-    In_0065F4B8 *p4;
+    HeroNetPlayerRecord *p4;
     u8 pad8[0x160 - 8];
     s32 w160;
     s32 w164;
     u8 pad168[4];
     s32 s16C;
-    V_0065F4B8 v170;
-    V_0065F4B8 v180;
-    V_0065F4B8 v190;
-} O2558_0065F4B8;
+    HeroUpdateVec v170;
+    HeroUpdateVec v180;
+    HeroUpdateVec v190;
+} HeroNetData;
 
-typedef struct Core_0065F4B8 {
+typedef struct HeroUpdateNetState {
     u8 pad0[4];
     s32 w4;
     u8 pad8[0x128 - 8];
@@ -104,21 +106,21 @@ typedef struct Core_0065F4B8 {
     u8 pad174[0x7D0 - 0x174];
     s32 w7D0;
     u8 b7D4;
-} Core_0065F4B8;
+} HeroUpdateNetState;
 
-typedef struct E_0065F4B8 {
+typedef struct HeroRequestSlot {
     s32 w0;
     s32 w4;
     s32 w8;
     u8 padC[0x1C - 0xC];
-} E_0065F4B8;
+} HeroRequestSlot;
 
-typedef struct S_0065F4B8 {
+typedef struct HeroLocalUpdate {
     /* 0x0000 */ u8 pad0[0x14];
-    /* 0x0014 */ VT_0065F4B8 *vt;
+    /* 0x0014 */ HeroUpdateMethods *vt;
     /* 0x0018 */ u8 pad18[0xA0 - 0x18];
-    /* 0x00A0 */ V_0065F4B8 pos;
-    /* 0x00B0 */ V_0065F4B8 vB0;
+    /* 0x00A0 */ HeroUpdateVec pos;
+    /* 0x00B0 */ HeroUpdateVec vB0;
     /* 0x00C0 */ u8 padC0[0x2A8 - 0xC0];
     /* 0x02A8 */ f32 f2A8;
     /* 0x02AC */ f32 f2AC;
@@ -129,7 +131,7 @@ typedef struct S_0065F4B8 {
     /* 0x0322 */ u8 pad322[0x370 - 0x322];
     /* 0x0370 */ s16 h370;
     /* 0x0372 */ u8 pad372[0x424 - 0x372];
-    /* 0x0424 */ O424_0065F4B8 *p424;
+    /* 0x0424 */ HeroLinkedMoby *p424;
     /* 0x0428 */ u8 pad428[0x478 - 0x428];
     /* 0x0478 */ s32 s478;
     /* 0x047C */ u8 pad47C[0x1540 - 0x47C];
@@ -172,8 +174,8 @@ typedef struct S_0065F4B8 {
     /* 0x2520 */ u8 pad2520[4];
     /* 0x2524 */ void *p2524;
     /* 0x2528 */ u8 pad2528[8];
-    /* 0x2530 */ O2530_0065F4B8 *p2530;
-    /* 0x2534 */ Pad_0065F4B8 *p2534;
+    /* 0x2530 */ HeroUpdateCamera *p2530;
+    /* 0x2534 */ HeroUpdatePad *p2534;
     /* 0x2538 */ f32 f2538;
     /* 0x253C */ f32 f253C;
     /* 0x2540 */ f32 f2540;
@@ -182,7 +184,7 @@ typedef struct S_0065F4B8 {
     /* 0x254C */ s32 s254C;
     /* 0x2550 */ s32 s2550;
     /* 0x2554 */ u8 pad2554[4];
-    /* 0x2558 */ O2558_0065F4B8 *p2558;
+    /* 0x2558 */ HeroNetData *p2558;
     /* 0x255C */ u8 pad255C[0x430C - 0x255C];
     /* 0x430C */ u8 x430C[0x431C - 0x430C];
     /* 0x431C */ u8 x431C[8];
@@ -193,66 +195,66 @@ typedef struct S_0065F4B8 {
     /* 0x44EE */ u8 b44EE;
     /* 0x44EF */ u8 b44EF;
     /* 0x44F0 */ u8 pad44F0[0x4500 - 0x44F0];
-} S_0065F4B8;
+} HeroLocalUpdate;
 
 __asm__(".extern D_L39_002412A0, 16");
-extern s32 *D_L39_002412A0;
-extern s32 D_L39_002412AC;
+extern s32 *mp_local_player_count_us;
+extern s32 frame_count_mp_us;
 __asm__(".extern D_L39_0024635C, 4");
-extern s32 D_L39_0024635C;
+extern s32 mp_hero_packet_counter_us;
 __asm__(".extern D_L39_0024074C, 16");
-extern s32 D_L39_0024074C;
+extern s32 mp_hero_packet_msg_type_us;
 extern s32 D_L39_00352A44 __attribute__((section(".data")));
-extern E_0065F4B8 D_L39_00484160[];
-extern S_0065F4B8 D_L39_002FB100[];
-extern Core_0065F4B8 D_001A5E50_0065CBE0;
+extern HeroRequestSlot mp_request_slots_us[];
+extern HeroLocalUpdate mp_local_heroes_us[];
+extern HeroUpdateNetState D_001A5E50_0065CBE0;
 
-extern f32 func_L01_0040C018(void *, void *);
-extern void func_L39_0065EAF8();
-extern void func_L39_0065EBB0(void *);
-extern void func_L39_0061FCB0(void *);
-extern void func_L01_0044ECE0(s32, s32, s32);
-extern void func_L39_006201C0(void *);
-extern void func_L39_00620458(void *);
-extern void func_L39_00620BD8(void *, void *, void *, void *);
-extern void func_L39_0065EEF0(u8 *);
-extern void func_L39_00627808(void *, s32);
-extern void func_L39_00654650(void *);
+extern f32 vec_distance_squared(void *, void *);
+extern void hero_record_aim_history_mp();
+extern void hero_camera_from_history_mp(void *);
+extern void hero_anim_advance_mp(void *);
+extern void message_show(s32, s32, s32);
+extern void hero_update_mp(void *);
+extern void hero_surface_update_mp(void *);
+extern void hero_ledge_search_mp(void *, void *, void *, void *);
+extern void hero_proximity_help_mp(u8 *);
+extern void hero_find_aim_target_mp(void *, s32);
+extern void hero_l39_update_state_mp_us(void *);
 extern void func_L39_0063C5F8_0065CBE0(void *);
-extern void func_L39_006379E8(void *);
-extern void func_L39_00636888(void *);
-extern s32 func_L39_00637548(void *);
-extern void func_L39_0061F020(void *);
-extern void func_L39_00639C20(void *);
-extern void func_L39_00639FF8(void *);
+extern void hero_queued_sounds_update_mp(void *);
+extern void hero_offset_joint_targets_mp(void *);
+extern s32 hero_camera_option_active_mp_us(void *);
+extern void hero_aim_pitch_update_mp(void *);
+extern void hero_idle_look_mp(void *);
+extern void hero_look_at_target_mp(void *);
 extern void func_L39_0063C600_0065CBE0(void *);
-extern void func_L39_0063C3B0(void *);
-extern void func_L35_003A3AA8(void *);
-extern void func_L39_006385C8(void *);
-extern void func_L39_00629060(void *, s32);
-extern void func_L39_0063C608(void *);
-extern void func_L39_0063D420(void *);
-extern void func_L39_0061EBE8(void *);
-extern void func_L39_0061EE60(void *);
-extern void func_L39_0062F648(void *);
-extern void func_L39_00637CF8(void *);
+extern void hero_joint_springs_update_mp(void *);
+extern void vidcomic_rocket_trail_effects(void *);
+extern void hero_moby_sync_mp(void *);
+extern void hero_update_joints_mp(void *, s32);
+extern void hero_items_update_mp_us(void *);
+extern void hero_color_flicker_mp(void *);
+extern void hero_mobys_hide_mp(void *);
+extern void hero_mobys_show_mp(void *);
+extern void hero_squash_stretch_mp(void *);
+extern void hero_footsteps_update_mp(void *);
 extern void func_L39_006424D8(void *);
-extern void func_L01_004405F4(void *);
+extern void moby_env_transition_apply(void *);
 extern void func_L39_0063C850_0065CBE0(void *);
-extern void func_L39_0063C858(void *);
-extern void func_L39_00638860(void *);
-extern s32 func_L39_0066C540(void *, void *);
+extern void hero_shadow_update_mp(void *);
+extern void hero_camera_publish_mp(void *);
+extern s32 pad_history_serialize(void *, void *);
 extern void func_00388550(void *, void *, s32);
-extern void func_L39_005B83E8(f32 *v, s32 *out);
+extern void pack_angles_mp(f32 *v, s32 *out);
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
-extern void func_L39_00674960(s32, s32);
-extern void func_L39_00674910(s32, s32);
-extern void func_L39_0065F0B0(u8 *);
-extern void func_L39_00671848(void *);
+extern void overlay_set_first_flag_mp(s32, s32);
+extern void overlay_set_respawn_message_mp(s32, s32);
+extern void hero_store_camera_settings_mp_us(u8 *);
+extern void mp_hero_target_store(void *);
 
 
 static __inline__ u32 Dec_0065F4B8(u8 *q) {
-    Buf_0065F4B8 buf;
+    HeroUpdateDecodeBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -269,7 +271,7 @@ static __inline__ u32 Dec_0065F4B8(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -283,7 +285,7 @@ static __inline__ s32 DecEq_0065F4B8(u8 *q, s32 v) {
 }
 
 static __inline__ s16 Dec16_0065F4B8(u8 *q) {
-    Buf_0065F4B8 buf;
+    HeroUpdateDecodeBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -300,7 +302,7 @@ static __inline__ s16 Dec16_0065F4B8(u8 *q) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -311,7 +313,7 @@ static __inline__ s16 Dec16_0065F4B8(u8 *q) {
 
 static __inline__ s16 Dec2_0065F4B8(u8 *p) {
     u8 *q = p;
-    Buf_0065F4B8 buf;
+    HeroUpdateDecodeBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -330,7 +332,7 @@ static __inline__ s16 Dec2_0065F4B8(u8 *p) {
     for (i = 0; i < 24; i += 3) {
         s32 x = ((k + i) & 7) * 209 + m;
 
-        *d++ = D_L39_00483AC0[x];
+        *d++ = hero_weapon_bits_decode_table_us[x];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -340,13 +342,13 @@ static __inline__ s16 Dec2_0065F4B8(u8 *p) {
 }
 
 
-static __inline__ s32 Busy_0065F4B8(S_0065F4B8 *s) {
+static __inline__ s32 Busy_0065F4B8(HeroLocalUpdate *s) {
     return DecEq_0065F4B8(&s->b19E4, 1) || DecEq_0065F4B8(&s->b19E4, 0x1D) || s->b24FE != 0 ||
            s->b2500 != 0;
 }
 
-void func_L39_0065CBE0(S_0065F4B8 *s) {
-    V_0065F4B8 v;
+void hero_update_local_mp(HeroLocalUpdate *s) {
+    HeroUpdateVec v;
     f32 thr;
     s32 c;
     s32 x;
@@ -359,88 +361,88 @@ void func_L39_0065CBE0(S_0065F4B8 *s) {
     v.x = s->f2538;
     v.y = s->f253C;
     v.z = s->f2540;
-    if (100.0f < func_L01_0040C018(&v, &s->pos)) {
+    if (100.0f < vec_distance_squared(&v, &s->pos)) {
         s->pos = v;
     }
-    func_L39_0065EAF8(s);
-    func_L39_0065EBB0(s);
+    hero_record_aim_history_mp(s);
+    hero_camera_from_history_mp(s);
     s->h19E2 = 0;
     s->h19E0 = 0;
-    func_L39_0061FCB0(s);
+    hero_anim_advance_mp(s);
     if (D_001A5E50_0065CBE0.w170 == 0 && D_001A5E50_0065CBE0.w12C >= 2 &&
         D_001A5E50_0065CBE0.w7D0 < D_001A5E50_0065CBE0.w128 - 3000 && D_L39_00352A44 > 0 &&
         D_L39_00352A44 + 25000 < D_001A5E50_0065CBE0.w128) {
         s->p2534->w1CC = 1;
         s->h320 = 2;
-        D_L39_00484160[s->s2544].w0 = 5;
-        D_L39_00484160[s->s2544].w8 = 2;
-        func_L01_0044ECE0(0x18D2, 2, 0);
+        mp_request_slots_us[s->s2544].w0 = 5;
+        mp_request_slots_us[s->s2544].w8 = 2;
+        message_show(0x18D2, 2, 0);
     }
     s->vt->fn28(s);
-    func_L39_006201C0(s);
-    func_L39_00620458(s);
-    func_L39_00620BD8(s, &s->pos, &s->vB0, s->x1540);
-    func_L39_0065EEF0((u8 *)s);
+    hero_update_mp(s);
+    hero_surface_update_mp(s);
+    hero_ledge_search_mp(s, &s->pos, &s->vB0, s->x1540);
+    hero_proximity_help_mp((u8 *)s);
     thr = 2.5f;
     if (s->h370 == -1) {
         thr = 10.0f;
     }
     c = s->f2A8 == 0.0f || thr < s->f2AC;
     if (!DecEq_0065F4B8(&s->b19E6, 0x14) && !DecEq_0065F4B8(&s->b19E4, 0x83) && (s->s478 == 11 || c)) {
-        func_L39_00627808(s, c);
+        hero_find_aim_target_mp(s, c);
         if (s->s478 != 11 && c && (s->b1A0E == 0 || s->s251C != 0) && s->b1A0B == 0 &&
             s->b15EE != 0) {
             s->b1A13 = 1;
         }
     }
-    func_L39_00654650(s);
+    hero_l39_update_state_mp_us(s);
     func_L39_0063C5F8_0065CBE0(s);
-    func_L39_006379E8(s);
-    func_L39_00636888(s);
-    if (s->b1A08 != 0 || func_L39_00637548(s) != 0 || DecEq_0065F4B8(&s->b19E4, 1) ||
-        DecEq_0065F4B8(&s->b19E4, 0x1D) || s->s2544 == (D_L39_002412AC & 7)) {
-        func_L39_0061F020(s);
+    hero_queued_sounds_update_mp(s);
+    hero_offset_joint_targets_mp(s);
+    if (s->b1A08 != 0 || hero_camera_option_active_mp_us(s) != 0 || DecEq_0065F4B8(&s->b19E4, 1) ||
+        DecEq_0065F4B8(&s->b19E4, 0x1D) || s->s2544 == (frame_count_mp_us & 7)) {
+        hero_aim_pitch_update_mp(s);
     }
-    func_L39_00639C20(s);
-    func_L39_00639FF8(s);
+    hero_idle_look_mp(s);
+    hero_look_at_target_mp(s);
     func_L39_0063C600_0065CBE0(s);
-    func_L39_0063C3B0(s);
-    func_L35_003A3AA8(s);
-    func_L39_006385C8(s);
-    func_L39_00629060(s, 0);
-    func_L39_0063C608(s);
-    func_L39_0063D420(s);
-    x = func_L39_00637548(s);
+    hero_joint_springs_update_mp(s);
+    vidcomic_rocket_trail_effects(s);
+    hero_moby_sync_mp(s);
+    hero_update_joints_mp(s, 0);
+    hero_items_update_mp_us(s);
+    hero_color_flicker_mp(s);
+    x = hero_camera_option_active_mp_us(s);
     if (s->b1A0A != 0 || (x == 2 && !DecEq_0065F4B8(&s->b19E6, 0x14)) ||
         (x == 1 && (f = Busy_0065F4B8(s)) != 0) ||
         Dec16_0065F4B8(&s->b314) != 0) {
-        func_L39_0061EBE8(s);
+        hero_mobys_hide_mp(s);
     } else {
-        func_L39_0061EE60(s);
+        hero_mobys_show_mp(s);
     }
-    func_L39_0062F648(s);
-    func_L39_00637CF8(s);
+    hero_squash_stretch_mp(s);
+    hero_footsteps_update_mp(s);
     func_L39_006424D8(s);
-    func_L01_004405F4(s->p2524);
+    moby_env_transition_apply(s->p2524);
     func_L39_0063C850_0065CBE0(s);
-    func_L39_0063C858(s);
-    if (func_L39_00637548(s) != 0 && s->s2450 != 4 && s->s2450 != 0x51) {
+    hero_shadow_update_mp(s);
+    if (hero_camera_option_active_mp_us(s) != 0 && s->s2450 != 4 && s->s2450 != 0x51) {
         s->s2450 = 0x20;
     } else if (s->s2450 == 0x20) {
         s->s2450 = 0;
     }
-    func_L39_00638860(s);
+    hero_camera_publish_mp(s);
     if (s->s2544 == 0 && s->b44EC < 5) {
-        if ((s->p2534->w1A0 & func_L39_005C2098(0x40, 0)) == 0 || s->b44EC != 0) {
+        if ((s->p2534->w1A0 & hero_pad_button_for_mp_us(0x40, 0)) == 0 || s->b44EC != 0) {
             s->b44EC++;
         }
     } else {
-        Pkt_0065F4B8 pkt;
+        HeroStatePacket pkt;
 
-        if (D_L39_0024635C++ > 600) {
-            D_L39_0024635C = 0;
+        if (mp_hero_packet_counter_us++ > 600) {
+            mp_hero_packet_counter_us = 0;
         }
-        n = func_L39_0066C540(s->x430C, pkt.data);
+        n = pad_history_serialize(s->x430C, pkt.data);
         if (n != 0) {
             pkt.hdr.f57 = s->b24C9;
             pkt.hdr.f58 = 0;
@@ -466,7 +468,7 @@ void func_L39_0065CBE0(S_0065F4B8 *s) {
                 s32 packed;
 
                 s->b44EF = 5;
-                func_L39_005B83E8(&s->vB0.x, &packed);
+                pack_angles_mp(&s->vB0.x, &packed);
                 func_00388550(&pkt.data[n], &packed, 4);
                 n += 4;
                 pkt.data[n++] = Dec_0065F4B8(&s->b19E4);
@@ -480,7 +482,7 @@ void func_L39_0065CBE0(S_0065F4B8 *s) {
             pkt.hdr.f60 = (u8)s->w4324;
             s->b44EE = 0;
             if (D_001A5E50_0065CBE0.w170 == 0) {
-                func_0014AD08(D_001A5E50_0065CBE0.b7D4 | 0x80, D_001A5E50_0065CBE0.w4, -1, D_L39_0024074C,
+                func_0014AD08(D_001A5E50_0065CBE0.b7D4 | 0x80, D_001A5E50_0065CBE0.w4, -1, mp_hero_packet_msg_type_us,
                               n + 0x18, &pkt);
             }
         } else {
@@ -494,22 +496,22 @@ void func_L39_0065CBE0(S_0065F4B8 *s) {
         s->p2558->w164 = s->p2558->s16C - 0xF5;
         s->p2558->s16C = -1;
     }
-    for (i = 0; i < *D_L39_002412A0; i++) {
-        if (&D_L39_002FB100[i] == s) {
+    for (i = 0; i < *mp_local_player_count_us; i++) {
+        if (&mp_local_heroes_us[i] == s) {
             break;
         }
     }
     if (DecEq_0065F4B8(&s->b19E6, 0x14)) {
-        func_L39_00674960(i, 1);
-        func_L39_00674910(i, 1);
+        overlay_set_first_flag_mp(i, 1);
+        overlay_set_respawn_message_mp(i, 1);
     } else {
-        func_L39_00674960(i, 0);
-        func_L39_00674910(i, 0);
+        overlay_set_first_flag_mp(i, 0);
+        overlay_set_respawn_message_mp(i, 0);
     }
     if (s->p2558 != 0) {
-        func_L39_0065F0B0((u8 *)s);
+        hero_store_camera_settings_mp_us((u8 *)s);
         s->p2558->p4->w48 = s->s478;
-        func_L39_00671848(s);
+        mp_hero_target_store(s);
         s->p2558->p4->h84 = 0;
         for (j = 0; j < 16; j++) {
             if (Dec2_0065F4B8(&s->a1A52[j]) != 0 || j == 11 || j == 14 || j == 15) {
@@ -519,7 +521,7 @@ void func_L39_0065CBE0(S_0065F4B8 *s) {
         s->p2558->p4->h80 = Dec2_0065F4B8(&s->b1A40);
         s->p2558->p4->h82 = Dec2_0065F4B8(&s->b1A41);
     }
-    if (s->b1A0A == 0 && D_001A5990.bA4[s->s2544] == 2 && !DecEq_0065F4B8(&s->b19E4, 0x90)) {
+    if (s->b1A0A == 0 && mp_player_settings_us.bA4[s->s2544] == 2 && !DecEq_0065F4B8(&s->b19E4, 0x90)) {
         s->p424->w98 = s->p424->p24->w10;
     }
     if (++s->s2550 > 120) {

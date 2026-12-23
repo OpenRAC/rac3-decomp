@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_09.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L09_003E75B0 (src/levels/09_tyhrranosis/L09_003E75B0.c): turn clamp pi/360 (60 Hz) in place of pi/300 */
@@ -11,24 +13,24 @@ extern void func_L01_00449148(void *, void *, void *, void *, f32, f32, void *, 
 extern void func_003BF360(void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_003886E8(void *, void *, f32);
-extern void func_L01_00443610(void *, void *, s32, f32);
+extern void damage_info_fill_unpushed(void *, void *, s32, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
 extern s32 func_003CF790(void *, s32, f32, void *, void *);
-extern void func_L01_00443628(void *, void *, s32, f32, void *);
-extern void func_L01_00443840(void *, void *);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
+extern void damage_queue(void *, void *);
 extern s32 func_0039FE80(s32, s32, void *);
-extern s32 func_L01_003F9498(void *, s32, f32, void *);
+extern s32 coll_sphere_push(void *, s32, f32, void *);
 extern s32 func_L01_0032FE90(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_003BD360(void *);
-extern void func_L09_003E60D0(u8 *);
-extern u8 D_L09_001D9BA0[] __attribute__((section(".sdata")));
-extern s32 D_L09_001ED9C0[];
-typedef struct { u8 pad[0x1DC]; s16 f1DC; } H_003E58D8;
-extern H_003E58D8 D_001A4BE0;
-extern vu0_v4 D_001A4C60;
+extern void homing_shot_trail(u8 *);
+extern u8 world_up_axis_tyhrranosis_us[] __attribute__((section(".sdata")));
+extern s32 coll_query_mobys_tyhrranosis_us[];
+typedef struct { u8 pad[0x1DC]; s16 f1DC; } HomingShotHeroView;
+extern HomingShotHeroView hero_us;
+extern vu0_v4 hero_position_us;
 
-void func_L09_003E58D8(u8 *a0) {
+void homing_l09_shot_update_us(u8 *a0) {
     u8 *v;
     u8 *pos;
     s32 n;
@@ -57,10 +59,10 @@ void func_L09_003E58D8(u8 *a0) {
         }
     } else {
         if (v[0x2F] == 1) {
-            func_L01_00449148(pos, a0 + 0xC0, v + 0x10, v + 0x28, 0.003f, 0.003f, D_L09_001D9BA0, 0.0f, 0.0f, 0);
+            func_L01_00449148(pos, a0 + 0xC0, v + 0x10, v + 0x28, 0.003f, 0.003f, world_up_axis_tyhrranosis_us, 0.0f, 0.0f, 0);
             func_003BF360(a0 + 0xC0, a0 + 0xF0);
         } else {
-            func_L01_00449148(pos, a0 + 0xC0, v + 0x10, v + 0x28, 0.003f, 0.003f, D_L09_001D9BA0, 0.0f, 7.0f, 0);
+            func_L01_00449148(pos, a0 + 0xC0, v + 0x10, v + 0x28, 0.003f, 0.003f, world_up_axis_tyhrranosis_us, 0.0f, 7.0f, 0);
             func_003BF360(a0 + 0xC0, a0 + 0xF0);
         }
     }
@@ -68,7 +70,7 @@ void func_L09_003E58D8(u8 *a0) {
     func_003886E8(v, a0 + 0xC0, *(f32 *)(v + 0x24));
     vec_add_ab(a0 + 0x10, v, a0 + 0x10);
     if (v[0x2F] == 0) {
-        func_L01_00443610(buf, a0, v[0x2E] ? 0x1090001 : 0x1010001, (f32)*(s16 *)(v + 0x2C));
+        damage_info_fill_unpushed(buf, a0, v[0x2E] ? 0x1090001 : 0x1010001, (f32)*(s16 *)(v + 0x2C));
         if (func_003CE740(&old, a0 + 0x10, 0, *(void **)(a0 + 0xB8), buf) != 0
             || func_003CF790(a0 + 0x10, 0, 0.1f, *(void **)(a0 + 0xB8), buf) != 0) {
             func_0039FE80(0, 0, a0);
@@ -83,7 +85,7 @@ void func_L09_003E58D8(u8 *a0) {
         n = func_003CF790(a0 + 0x10, 1, 1.0f, a0, 0);
         if (n != 0) {
             for (i = 0; i < n; i++) {
-                if (D_L09_001ED9C0[i] == *(s32 *)(v + 0x20)) {
+                if (coll_query_mobys_tyhrranosis_us[i] == *(s32 *)(v + 0x20)) {
                     if (v[0x2F] == 2) {
                         func_003886E8(&tgt, *(u8 **)(a0 + 0xB8) + 0xC0, 10.0f);
                         tgt.w = 5627.9248f;
@@ -91,11 +93,11 @@ void func_L09_003E58D8(u8 *a0) {
                         func_003886E8(&tgt, *(u8 **)(a0 + 0xB8) + 0xC0, 4.0f);
                         tgt.w = 5627.9248f;
                     }
-                    func_L01_00443628(&diff, a0, 1, (f32)*(s16 *)(v + 0x2C), &tgt);
+                    damage_info_fill(&diff, a0, 1, (f32)*(s16 *)(v + 0x2C), &tgt);
                     if (v[0x2F] == 2) {
-                        D_001A4BE0.f1DC = 0;
+                        hero_us.f1DC = 0;
                     }
-                    func_L01_00443840((void *)D_L09_001ED9C0[i], &diff);
+                    damage_queue((void *)coll_query_mobys_tyhrranosis_us[i], &diff);
                     func_0039FE80(0, 0, a0);
                     func_L01_0032FE90(a0 + 0x10, 0, 5, 5, 5, 5, 10, 1, 0.8f, 0.0f, 0.0f, 2.0f,
                         0, 1, 0, 0, 0, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
@@ -106,8 +108,8 @@ void func_L09_003E58D8(u8 *a0) {
             }
         }
         if (func_003CE740(&old, a0 + 0x10, 0, *(void **)(a0 + 0xB8), 0) != 0
-            || func_L01_003F9498(a0 + 0x10, 0, 0.1f, *(void **)(a0 + 0xB8)) != 0) {
-            func_L01_00443610(&diff, a0, 0x10000, (f32)*(s16 *)(v + 0x2C));
+            || coll_sphere_push(a0 + 0x10, 0, 0.1f, *(void **)(a0 + 0xB8)) != 0) {
+            damage_info_fill_unpushed(&diff, a0, 0x10000, (f32)*(s16 *)(v + 0x2C));
             func_003CF790(a0 + 0x10, 0, 1.7f, a0, &diff);
             func_0039FE80(0, 0, a0);
             func_L01_0032FE90(a0 + 0x10, 0, 5, 5, 5, 5, 10, 1, 0.8f, 0.0f, 0.0f, 2.0f,
@@ -121,8 +123,8 @@ void func_L09_003E58D8(u8 *a0) {
     return;
 miss:
     if (*(u8 **)(v + 0x20) != 0 && *(s16 *)(*(u8 **)(v + 0x20) + 0xAA) == 0 && v[0x2F] == 2) {
-        *(vu0_v4 *)(v + 0x10) = D_001A4C60;
+        *(vu0_v4 *)(v + 0x10) = hero_position_us;
     }
-    func_L09_003E60D0(a0);
+    homing_shot_trail(a0);
 }
 /* localdecomp:end func_L09_003E58D8 */

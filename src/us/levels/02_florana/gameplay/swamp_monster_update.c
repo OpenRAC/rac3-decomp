@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L02_0034F400 */
@@ -29,7 +31,7 @@ typedef struct {
     u8 b95;
     u8 p96[2];
     s32 w98;
-} S_350478;
+} SwampMonsterMoby;
 typedef struct {
     u8 p00[0x30];
     f32 f30;
@@ -48,42 +50,42 @@ typedef struct {
     s16 h2D6;
     s32 w2D8;
     s32 w2DC;
-} P_350478;
+} SwampMonsterVars;
 
-extern s32 func_L02_003500F8(u8 *);
+extern s32 swamp_monster_upkeep(u8 *);
 extern void func_003BD360(void *);
-extern s32 func_L01_00452EF0(void *);
+extern s32 moby_substate_entered(void *);
 extern s32 func_0037E208(s32, s32);
 extern s32 func_003883C8(void *);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern s32 func_0037E1D8(s32);
-extern s32 func_L01_00451078(void *, void *);
+extern s32 enemy_knockback_update(void *, void *);
 extern void func_0039FE80(s32, s32, void *);
-extern s32 func_L01_0044AF40(void *, f32);
+extern s32 anim_frame_reached_us(void *, f32);
 extern f32 func_003BE7F0(void *, s32, void *, f32);
-extern void func_L01_00301508(void *, f32, f32, s32);
+extern void fx_ring_spawn_level(void *, f32, f32, s32);
 extern f32 func_0037E2A8(void);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
-extern void func_L01_00465410(void *, void *, s32, s32);
-extern void func_L02_00350598(s32);
-extern void func_L01_003154D8(void *, s32, s32);
+extern void particle_spawn_falling_us(void *, void *, s32, s32);
+extern void moby_killed_default(s32);
+extern void death_list_add(void *, s32, s32);
 extern f32 func_00388A28(f32, f32);
-extern s32 func_L01_00458A08(void *, f32);
+extern s32 walker_turn_towards(void *, f32);
 extern f32 func_00388800(void *, void *);
-extern void func_L01_00457440(void *, void *);
-extern f32 func_L01_00436500(void *);
-extern s32 func_L01_00443790(u8 *, s32, f32, s32, f32, f32, s32, s32, s32);
+extern void walker_step_facing_point(void *, void *);
+extern f32 moby_anim_frame_number(void *);
+extern s32 ball_damage_pushed_at_joint(u8 *, s32, f32, s32, f32, f32, s32, s32, s32);
 extern void func_003BDA38(void *, s32, void *);
 extern void func_00388830(void *, void *, f32);
-extern void func_L02_0039B0D8(void *, void *, void *, f32, s32);
-extern s32 func_L01_00452EC8(void *);
-extern void func_L02_003505B8(u8 *);
+extern void swamp_monster_spit(void *, void *, void *, f32, s32);
+extern s32 moby_state_entered(void *);
+extern void swamp_monster_post_update(u8 *);
 
-void func_L02_0034F400(S_350478 *self) {
-    P_350478 *p = (P_350478 *)self->p68;
+void swamp_monster_update(SwampMonsterMoby *self) {
+    SwampMonsterVars *p = (SwampMonsterVars *)self->p68;
     s32 fl;
     s32 i;
     s32 j;
@@ -95,13 +97,13 @@ void func_L02_0034F400(S_350478 *self) {
     f32 a1;
     V4_350478 v[3];
 
-    if (func_L02_003500F8((u8 *)self)) {
+    if (swamp_monster_upkeep((u8 *)self)) {
         func_003BD360(self);
         return;
     }
     switch (self->b95) {
     case 0:
-        if (func_L01_00452EF0(self)) {
+        if (moby_substate_entered(self)) {
             if (p->h2D6 == 0) {
                 p->h2D6 = func_0037E208(0, 0x28);
             }
@@ -111,7 +113,7 @@ void func_L02_0034F400(S_350478 *self) {
                 self->h34 &= 0xFFBE;
                 self->h34 |= *(u16 *)(self->p24 + 0x44) & 0x1000;
                 self->w98 = *(s32 *)(self->p24 + 0x10);
-                func_L01_00441FB8(self, 3, 2);
+                moby_set_state(self, 3, 2);
                 if (self->b43 != 0xB) {
                     func_003BE4F0(self, 0xB, 0, func_0037E208(6, 0xE));
                 }
@@ -127,7 +129,7 @@ void func_L02_0034F400(S_350478 *self) {
         }
         if (p->w2D8 != 0) {
             if (func_003883C8(&p->h2D6)) {
-                func_L01_00441FB8(self, 2, 1);
+                moby_set_state(self, 2, 1);
                 p->w2D8 = 0;
                 if (p->w2D0 < 0x12C) {
                     p->w2D0 = func_0037E208(0x1E0, 0x258);
@@ -140,9 +142,9 @@ void func_L02_0034F400(S_350478 *self) {
             if (self->b43 != 7) {
                 func_003BE4F0(self, 7, 0, 0x14);
             }
-            func_L01_00441FB8(self, 8, 2);
+            moby_set_state(self, 8, 2);
         } else if (p->w2D0 == 0) {
-            func_L01_00441FB8(self, 1, 0);
+            moby_set_state(self, 1, 0);
         }
         break;
     case 2:
@@ -151,25 +153,25 @@ void func_L02_0034F400(S_350478 *self) {
                 if (self->b43 != 0xF) {
                     func_003BE4F0(self, 0xF, 0, 0x19);
                 }
-                func_L01_00441FB8(self, 2, 1);
+                moby_set_state(self, 2, 1);
                 p->w2D0 = func_0037E208(0x244, 0x258);
             }
         }
         break;
     case 3:
-        fl = func_L01_00451078(self, p->a160);
-        if (func_L01_00452EF0(self)) {
+        fl = enemy_knockback_update(self, p->a160);
+        if (moby_substate_entered(self)) {
             if (self->b43 == 0x10) {
                 func_0039FE80(4, 0, self);
             }
         }
         if (self->b42 == 2 || self->b42 == 0x10) {
-            if (func_L01_0044AF40(self, 25.0f)) {
+            if (anim_frame_reached_us(self, 25.0f)) {
                 h = func_003BE7F0(&self->x, 0, self, 2.0f) + 0.2f;
                 *(s128_350478 *)&v[0] = *(s128_350478 *)&self->x;
                 v[0].z = h - 0.2f;
-                func_L01_00301508(v, 9.0f, 1.025f, 3);
-                func_L01_00301508(v, 9.0f, 1.025f, 3);
+                fx_ring_spawn_level(v, 9.0f, 1.025f, 3);
+                fx_ring_spawn_level(v, 9.0f, 1.025f, 3);
                 for (i = 0x13; i >= 0; i--) {
                     f32 ang = func_0037E2A8();
                     f32 mag = func_0037E250(0.0f, 0.05000000447f);
@@ -180,15 +182,15 @@ void func_L02_0034F400(S_350478 *self) {
                     v[2].y = v[0].y + v[1].x * 8.0f;
                     v[2].z = h - func_0037E250(0.0f, 0.2f);
                     r = func_0037E1D8(2);
-                    func_L01_00465410(v, &v[1], r, func_0037E208(0x5A, 0x78));
+                    particle_spawn_falling_us(v, &v[1], r, func_0037E208(0x5A, 0x78));
                 }
             }
         }
         fl2 = fl & 1;
         if (((u8)fl2 && self->b42 != 0x10) ||
-            (self->b42 == 0x10 && func_L01_0044AF40(self, 38.0f))) {
-            func_L02_00350598((s32)self);
-            func_L01_003154D8(self, 0, 0);
+            (self->b42 == 0x10 && anim_frame_reached_us(self, 38.0f))) {
+            moby_killed_default((s32)self);
+            death_list_add(self, 0, 0);
             return;
         }
         if (fl & 2) {
@@ -197,9 +199,9 @@ void func_L02_0034F400(S_350478 *self) {
                     func_003BE4F0(self, 4, 0, 10);
                 }
                 if (p->h234 == 1) {
-                    func_L01_00441FB8(self, 4, 2);
+                    moby_set_state(self, 4, 2);
                 } else {
-                    func_L01_00441FB8(self, 2, 1);
+                    moby_set_state(self, 2, 1);
                     p->w2D0 = func_0037E208(0x244, 0x258);
                 }
             }
@@ -226,12 +228,12 @@ void func_L02_0034F400(S_350478 *self) {
         break;
     case 3:
         if (self->b42 == 0xB) {
-            if (func_L01_0044AF40(self, 2.0f)) {
+            if (anim_frame_reached_us(self, 2.0f)) {
                 h = func_003BE7F0(&self->x, 0, self, 2.0f) + 0.2f;
                 *(s128_350478 *)&v[0] = *(s128_350478 *)&self->x;
                 v[0].z = h - 0.2f;
-                func_L01_00301508(v, 9.0f, 1.025f, 3);
-                func_L01_00301508(v, 9.0f, 1.025f, 3);
+                fx_ring_spawn_level(v, 9.0f, 1.025f, 3);
+                fx_ring_spawn_level(v, 9.0f, 1.025f, 3);
                 for (j = 0x13; j >= 0; j--) {
                     f32 ang = func_0037E2A8();
                     f32 mag = func_0037E250(0.0f, 0.05000000447f);
@@ -242,52 +244,52 @@ void func_L02_0034F400(S_350478 *self) {
                     v[2].y = v[0].y + v[1].x * 8.0f;
                     v[2].z = h - func_0037E250(0.0f, 0.2f);
                     r = func_0037E1D8(2);
-                    func_L01_00465410(v, &v[1], r, func_0037E208(0x5A, 0x78));
+                    particle_spawn_falling_us(v, &v[1], r, func_0037E208(0x5A, 0x78));
                 }
             }
         }
-        func_L01_00458A08(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
+        walker_turn_towards(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
         if (self->b60 & 2) {
             if (func_00388800(&self->x, &p->f220) < 9.0f) {
                 if (self->b43 != 6) {
                     func_003BE4F0(self, 6, 0, 10);
                 }
-                func_L01_00441FB8(self, 6, -1);
+                moby_set_state(self, 6, -1);
             } else {
                 if (self->b43 != 7) {
                     func_003BE4F0(self, 7, 0, func_0037E208(0xA, 0xF));
                 }
-                func_L01_00441FB8(self, 8, -1);
+                moby_set_state(self, 8, -1);
             }
         }
         break;
     case 4:
-        func_L01_00458A08(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
+        walker_turn_towards(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
         if (func_00388800(&self->x, &p->f220) < 9.0f) {
             if (self->b43 != 6) {
                 func_003BE4F0(self, 6, 0, 10);
             }
-            func_L01_00441FB8(self, 6, -1);
+            moby_set_state(self, 6, -1);
         } else {
             if (self->b43 != 7) {
                 func_003BE4F0(self, 7, 0, func_0037E208(8, 0x14));
             }
-            func_L01_00441FB8(self, 8, -1);
+            moby_set_state(self, 8, -1);
         }
         break;
     case 5:
-        func_L01_00457440(self, &p->f220);
+        walker_step_facing_point(self, &p->f220);
         if (func_00388800(&self->x, &p->f220) < 7.0f) {
             if (self->b43 != 6) {
                 func_003BE4F0(self, 6, 0, 10);
             }
-            func_L01_00441FB8(self, 6, -1);
+            moby_set_state(self, 6, -1);
         }
         break;
     case 6:
-        func_L01_00458A08(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
+        walker_turn_towards(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
         if (self->b60 & 2) {
-            func_L01_00441FB8(self, 7, -1);
+            moby_set_state(self, 7, -1);
             if (self->b43 != 9) {
                 func_003BE4F0(self, 9, 0, 4);
             }
@@ -295,33 +297,33 @@ void func_L02_0034F400(S_350478 *self) {
         break;
     case 7:
         if (self->b60 & 2) {
-            func_L01_00441FB8(self, 0xA, -1);
+            moby_set_state(self, 0xA, -1);
             if (self->b43 != 0xF) {
                 func_003BE4F0(self, 0xF, 6, 0x1E);
             }
         }
-        if (func_L01_00436500(self) < 3.0f || 18.0f < func_L01_00436500(self)) {
-            func_L01_00458A08(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
+        if (moby_anim_frame_number(self) < 3.0f || 18.0f < moby_anim_frame_number(self)) {
+            walker_turn_towards(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
         }
-        if (func_L01_00436500(self) < 10.0f) {
-            func_L01_00443790((u8 *)self, 1, 1.75f, 0x10008, (f32)p->b45, 2.5f, 0, 1, 0);
-            func_L01_00443790((u8 *)self, 2, 1.5f, 0x10008, (f32)p->b45, 2.5f, 0, 1, 0);
+        if (moby_anim_frame_number(self) < 10.0f) {
+            ball_damage_pushed_at_joint((u8 *)self, 1, 1.75f, 0x10008, (f32)p->b45, 2.5f, 0, 1, 0);
+            ball_damage_pushed_at_joint((u8 *)self, 2, 1.5f, 0x10008, (f32)p->b45, 2.5f, 0, 1, 0);
         }
         break;
     case 8:
-        func_L01_00458A08(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
+        walker_turn_towards(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
         if (self->b60 & 2) {
-            func_L01_00441FB8(self, 9, -1);
+            moby_set_state(self, 9, -1);
             if (self->b43 != 0xA) {
                 func_003BE4F0(self, 0xA, 0, 10);
             }
         }
         break;
     case 9:
-        func_L01_00458A08(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
-        if (func_L01_0044AF40(self, 32.0f)) {
+        walker_turn_towards(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
+        if (anim_frame_reached_us(self, 32.0f)) {
             if (self->b42 == 0xA) {
-                func_L01_00441FB8(self, 0xA, -1);
+                moby_set_state(self, 0xA, -1);
                 if (self->b43 != 0xF) {
                     func_003BE4F0(self, 0xF, 4, func_0037E208(0x19, 0x1E));
                 }
@@ -332,26 +334,26 @@ void func_L02_0034F400(S_350478 *self) {
                 }
             }
         }
-        if (func_L01_0044AF40(self, 8.0f)) {
+        if (anim_frame_reached_us(self, 8.0f)) {
             func_003BDA38(self, 0, v);
             vec_sub_ab(&v[1], &p->f220, v);
             func_00388830(&v[1], &v[1], 0.5f);
-            func_L02_0039B0D8(self, &v[1], v, (f32)p->b44, 0);
+            swamp_monster_spit(self, &v[1], v, (f32)p->b44, 0);
         }
         break;
     case 10:
-        if (func_L01_00452EC8(self)) {
+        if (moby_state_entered(self)) {
             self->f48 = func_0037E250(0.85f, 1.15f);
         }
-        func_L01_00458A08(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
+        walker_turn_towards(self, func_00388A28(p->f220 - self->x, p->f224 - self->y));
         if (self->b60 & 2) {
-            func_L01_00441FB8(self, 4, -1);
+            moby_set_state(self, 4, -1);
             if (self->b43 != 0xD) {
                 func_003BE4F0(self, 0xD, 0, 0x19);
             }
         }
         break;
     }
-    func_L02_003505B8((u8 *)self);
+    swamp_monster_post_update((u8 *)self);
 }
 /* localdecomp:end func_L02_0034F400 */

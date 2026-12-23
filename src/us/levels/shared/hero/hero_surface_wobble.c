@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L01_004DF068 */
 typedef struct {
@@ -13,27 +14,27 @@ typedef struct {
     s32 mode25C4;
 } State_L01_004DF068;
 
-extern State_L01_004DF068 D_001A4BE0;
-extern void func_L01_0044B920(u8 *, f32 *, f32 *, f32, f32, f32);
+extern State_L01_004DF068 hero_us;
+extern void moby_wobble(u8 *, f32 *, f32 *, f32, f32, f32);
 
 /* When the hero global's mode is 0x81 or 0x50, turns the target moby toward its two stored angles
- * via func_L01_0044B920; then, if field 0x65C is set and 0x600 is clear, copies a float (0x650)
+ * via `moby_wobble`; then, if field 0x65C is set and 0x600 is clear, copies a float (0x650)
  * into the target's +0xF4. */
-void func_L01_004DF068(void) {
-    if ((*(State_L01_004DF068 *)&D_001A4BE0).mode25C4 == 0x81 ||
-        (*(State_L01_004DF068 *)&D_001A4BE0).mode25C4 == 0x50) {
-        func_L01_0044B920((*(State_L01_004DF068 *)&D_001A4BE0).target25C0,
-                           (f32 *)((u8 *)&D_001A4BE0 + 0x740),
-                           (f32 *)((u8 *)&D_001A4BE0 + 0x744), 0.1745329252f,
+void hero_surface_wobble_us(void) {
+    if ((*(State_L01_004DF068 *)&hero_us).mode25C4 == 0x81 ||
+        (*(State_L01_004DF068 *)&hero_us).mode25C4 == 0x50) {
+        moby_wobble((*(State_L01_004DF068 *)&hero_us).target25C0,
+                           (f32 *)((u8 *)&hero_us + 0x740),
+                           (f32 *)((u8 *)&hero_us + 0x744), 0.1745329252f,
                            0.02617994137f, 0.03490658849f);
     }
-    if ((*(State_L01_004DF068 *)&D_001A4BE0).field65C == 0) {
+    if ((*(State_L01_004DF068 *)&hero_us).field65C == 0) {
         return;
     }
-    if ((*(State_L01_004DF068 *)&D_001A4BE0).field600 != 0) {
+    if ((*(State_L01_004DF068 *)&hero_us).field600 != 0) {
         return;
     }
-    *(f32 *)((*(State_L01_004DF068 *)&D_001A4BE0).target25C0 + 0xF4) =
-        (*(State_L01_004DF068 *)&D_001A4BE0).value650;
+    *(f32 *)((*(State_L01_004DF068 *)&hero_us).target25C0 + 0xF4) =
+        (*(State_L01_004DF068 *)&hero_us).value650;
 }
 /* localdecomp:end func_L01_004DF068 */

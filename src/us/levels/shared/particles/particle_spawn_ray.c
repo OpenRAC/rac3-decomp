@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004735F0 (src/levels/shared/L01_004729D8.c) */
 /* localdecomp:start func_L01_0046FE70 */
@@ -17,16 +19,16 @@ typedef struct {
     u8 pad_20[0xC];
     f32 drag;                      /* 0x2C: velocity kept a frame, 1.0 for none */
     Quad_4735F0 tail;              /* 0x30: w is the scale */
-} Ray_4735F0;
+} RayParticle;
 
-extern u8 *D_L01_002212D4[];
+extern u8 *ray_particle_textures_us[];
 /* func_L01_004618E0, under an alias: a later block declares it with its own particle type */
-extern Ray_4735F0 *func_L01_0045E438_0046FE70(s32 type);
+extern RayParticle *func_L01_0045E438_0046FE70(s32 type);
 
 /* particle_spawn_ray: a type 0x6F particle, a ray from head to tail for life frames: white at
  * 0x64 at scale 1, else blue (0x20, 0x20, 0xFF), added, half width scale x 0.013. */
-Ray_4735F0 *func_L01_0046FE70(Quad_4735F0 *head, Quad_4735F0 *tail, s32 life, f32 scale) {
-    Ray_4735F0 *ray = func_L01_0045E438_0046FE70(0x6F);
+RayParticle *particle_spawn_ray_us(Quad_4735F0 *head, Quad_4735F0 *tail, s32 life, f32 scale) {
+    RayParticle *ray = func_L01_0045E438_0046FE70(0x6F);
 
     if (ray != 0) {
         if (scale != 1.0f) ray->rgba = 0x64FF2020;
@@ -35,7 +37,7 @@ Ray_4735F0 *func_L01_0046FE70(Quad_4735F0 *head, Quad_4735F0 *tail, s32 life, f3
         ray->render2 = 0x22;
         ray->render = 0x48;
         ray->flags = 3;
-        ray->texture = *D_L01_002212D4[0];
+        ray->texture = *ray_particle_textures_us[0];
         ray->tail = *tail;
         ((f32 *)&ray->tail)[3] = scale;
         ray->head = *head;

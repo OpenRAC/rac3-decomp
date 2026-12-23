@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003DAB88 */
 /* NTSC-U counterpart of func_L01_003DC780. The 60 Hz gravity term is smaller. */
-extern s32 D_001A71A0[];
+extern s32 hero_moby[];
 typedef struct {
     u8 pad[0xD0];
     vu0_v4 aim_point;
@@ -13,15 +15,15 @@ typedef struct {
     s32 health;
 } Hero_003DAB88;
 extern Hero_003DAB88 D_001A4BE0_003DAB88;
-extern f32 D_L01_001DF560;
-extern f32 D_L01_001DF564;
+extern f32 homing_shot_turn_rate_hero_us;
+extern f32 homing_shot_turn_rate_us;
 extern s32 D_L01_001DF550_003DA0B0;
-extern s32 D_L01_001DF54C;
+extern s32 homing_shot_near_life_min_us;
 __asm__(".extern D_L01_001DF560, 4");
 __asm__(".extern D_L01_001DF564, 4");
 __asm__(".extern D_L01_001DF550_003DA0B0, 4");
 __asm__(".extern D_L01_001DF54C, 4");
-extern void func_L01_003DAA98(u8 *, u8 *, vu0_q *, f32);
+extern void turn_toward_point(u8 *, u8 *, vu0_q *, f32);
 typedef struct {
     vu0_v4 direction;
     f32 life;
@@ -30,10 +32,10 @@ typedef struct {
     s32 state;
     f32 speed;
 } Vars_003DAB88;
-void func_L01_003DAB88(void *object, void *data) {
+void homing_shot_steer(void *object, void *data) {
     u8 *obj = object;
     Vars_003DAB88 *vars = data;
-    extern f32 func_L01_00445558(void *, s32, f32, f32);
+    extern f32 StepAngleTowardTarget(void *, s32, f32, f32);
     extern void func_00388BD0(void *, void *);
     extern void func_003886E8(void *, void *, f32);
     extern f32 func_003887C8(void *, void *);
@@ -47,8 +49,8 @@ void func_L01_003DAB88(void *object, void *data) {
     u8 *tracked = vars->target;
 
     if (tracked == 0) {
-        rate = D_001A71A0[0] ? D_L01_001DF564 : D_L01_001DF560;
-        func_L01_00445558(obj + 0xF4, 0, -1.5707964f, rate * 0.5f);
+        rate = hero_moby[0] ? homing_shot_turn_rate_us : homing_shot_turn_rate_hero_us;
+        StepAngleTowardTarget(obj + 0xF4, 0, -1.5707964f, rate * 0.5f);
         func_00388BD0(obj + 0xC0, obj + 0xF0);
         func_003886E8(vars, obj + 0xC0, vars->speed);
         return;
@@ -129,17 +131,17 @@ void func_L01_003DAB88(void *object, void *data) {
     vec_sub_ab(&delta, &target, obj + 0x10);
     if (*(f32 *)(vars->target + 0x18) - 10.0f < *(f32 *)(obj + 0x18)) {
         if (vars->ticks > D_L01_001DF550_003DA0B0) {
-            vars->ticks = func_0037E208(D_L01_001DF54C, D_L01_001DF550_003DA0B0);
+            vars->ticks = func_0037E208(homing_shot_near_life_min_us, D_L01_001DF550_003DA0B0);
         }
     } else if (target.z < *(f32 *)(obj + 0x18)) {
         vars->target = 0;
     }
     *(vu0_q *)&copy = *(vu0_q *)&target;
     if (vars->target == D_001A4BE0_003DAB88.moby) {
-        rate = D_L01_001DF560;
+        rate = homing_shot_turn_rate_hero_us;
     } else {
-        rate = D_L01_001DF564;
+        rate = homing_shot_turn_rate_us;
     }
-    func_L01_003DAA98(obj, (u8 *)vars, (vu0_q *)&copy, rate);
+    turn_toward_point(obj, (u8 *)vars, (vu0_q *)&copy, rate);
 }
 /* localdecomp:end func_L01_003DAB88 */

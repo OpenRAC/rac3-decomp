@@ -1,21 +1,23 @@
 #include "common.h"
+#include "names/levels/level_08.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L08_00413218 */
-extern int func_L01_004308B0(int);
-extern struct { int a, b, c; char *p; } D_L08_001F2020 __attribute__((section(".data")));
+extern int map_tile_cache_get(int);
+extern struct { int a, b, c; char *p; } map_marked_tiles_aquatos __attribute__((section(".data")));
 
 /* from rac2-decomp's func_L00_00308408, renamed */
-void func_L08_00413218(int x, int y0, int w, int h) {
+void map_marked_tiles_decode(int x, int y0, int w, int h) {
     int y = y0;
     for (; y < y0 + h; y++) {
         int row_first_tile = (y >> 5) << 4;
         int i;
         for (i = x; i < x + w; i++) {
-            unsigned char *mark = (unsigned char *)D_L08_001F2020.p + (y << 6) + i / 8;
+            unsigned char *mark = (unsigned char *)map_marked_tiles_aquatos.p + (y << 6) + i / 8;
             if (*mark != 0) {
                 int bit = 1 << (i & 7);
                 if (*mark & bit) {
-                    func_L01_004308B0((i >> 5) + row_first_tile);
+                    map_tile_cache_get((i >> 5) + row_first_tile);
                     *mark = *mark & ~bit;
                 }
             }

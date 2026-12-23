@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0066D888 */
 typedef struct {
@@ -11,18 +12,18 @@ typedef struct {
     u8 unk50;
 } Obj;
 
-extern s32 func_L39_0061CF78(s32);
+extern s32 mp_client_present(s32);
 
 /* Decides whether a type-7 control event is current: one from a different client that is present
    changes the deciding client and is accepted, one from the same client only if its sequence
    byte is newer, allowing for wrap-around. */
-s32 func_L39_0066D888(Obj *guber, u8 sequence, u8 sender) {
+s32 guber_type7_accept_event(Obj *guber, u8 sequence, u8 sender) {
     s32 accept = 0;
     s32 same_sender = 1;
 
     if (sender != guber->team.b) {
         same_sender = 0;
-        if (func_L39_0061CF78(sender) != 0) {
+        if (mp_client_present(sender) != 0) {
             guber->team.w = sender;
             accept = 1;
         }

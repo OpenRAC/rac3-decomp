@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_30.h"
 
 /* NTSC-U counterpart of func_L30_00341E38 (src/levels/30_vidcomic_unnamed/L30_003417B8.c) */
 /* localdecomp:start func_L30_003411D0 */
@@ -46,12 +47,12 @@ typedef struct Vars_341E38 {
     u8 s2C0[0x10];
 } Vars_341E38;
 extern void func_003BDA38(void *, s32, void *);
-extern s32 func_L30_003401B0(void *, void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32);
+extern s32 vidcomic_beam_spawn(void *, void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32);
 
 /* Initialises a moby's state block: sets its speeds, angle limits and flags scaled from the moby's
  * size, saves its position, reads two joint positions with moby_point_position, and creates a
- * linked effect via func_L30_003401B0. */
-void func_L30_003411D0(Obj_341E38 *obj) {
+ * linked effect via `vidcomic_beam_spawn`. */
+void vidcomic_beam_walker_init_us(Obj_341E38 *obj) {
     Vars_341E38 *vars = (Vars_341E38 *)obj->vars;
     f32 t = obj->f2C / obj->model->f24;
 
@@ -80,7 +81,7 @@ void func_L30_003411D0(Obj_341E38 *obj) {
     vars->wA8 |= 0x10;
     func_003BDA38(obj, 2, vars->s2B0);
     func_003BDA38(obj, 3, vars->s2C0);
-    vars->w2A0 = func_L30_003401B0(vars->s2B0, obj, vars->s2C0, 0x32, 0x32, 0x14, 5, 0xFF0808, 0xFF0808, 1, -1, 1, 0.2f, 0.22f, 0.1f, 1.3f);
+    vars->w2A0 = vidcomic_beam_spawn(vars->s2B0, obj, vars->s2C0, 0x32, 0x32, 0x14, 5, 0xFF0808, 0xFF0808, 1, -1, 1, 0.2f, 0.22f, 0.1f, 1.3f);
     vars->w298 = 0;
 }
 /* localdecomp:end func_L30_003411D0 */

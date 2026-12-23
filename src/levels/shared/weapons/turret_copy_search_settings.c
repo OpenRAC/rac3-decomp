@@ -1,22 +1,24 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     void (*f0)(u8 *);
     void (*f4)(u8 *);
-} Vt003D1AA8;
+} TurretHandlerIface;
 typedef struct {
     s32 a;
     f32 first_radius;
     s32 c;
     f32 second_radius;
-} Src_3D1EB8;
+} TurretSearchSettings;
 
 typedef struct {
     u8 pad0[0x19E0];
     u8 *f19E0;
     u8 pad19E4[0x25C0 - 0x19E4];
     s32 f25C0;
-} G_003D1BE8;
+} TurretHeroView;
 typedef struct {
     u8 pad0[0x140];
     s32 f140;
@@ -29,20 +31,20 @@ typedef struct {
     u8 pad244[0x274 - 0x244];
     f32 f274;
     f32 f278;
-} P_003D1BE8;
+} TurretAimVars;
 
 /* declared by functions of L12_003D2E60.c, which this file was cut from */
-extern void func_003C3938(void *a0, s32 a1, s32 a2);
+extern void moby_anim_cut(void *a0, s32 a1, s32 a2);
 
 /* localdecomp:start func_L12_003D3B00 */
 
-extern void func_003C3938(void *a0, s32 a1, s32 a2);
+extern void moby_anim_cut(void *a0, s32 a1, s32 a2);
 
 /* Copies the two target search settings from the source moby's pvars into this moby's (positive
    radii only) and restarts animation 0. */
-void func_L12_003D3B00(u8 *moby, u8 *source)
+void turret_copy_search_settings(u8 *moby, u8 *source)
 {
-    Src_3D1EB8 *settings = *(Src_3D1EB8 **)(source + 104);
+    TurretSearchSettings *settings = *(TurretSearchSettings **)(source + 104);
     u8 *pvars = *(u8 **)(moby + 104);
 
     *(s32 *)(pvars + 608) = settings->a;
@@ -53,6 +55,6 @@ void func_L12_003D3B00(u8 *moby, u8 *source)
     if (0.0f < settings->second_radius) {
         *(f32 *)(pvars + 620) = settings->second_radius;
     }
-    func_003C3938(moby, 0, 0);
+    moby_anim_cut(moby, 0, 0);
 }
 /* localdecomp:end func_L12_003D3B00 */

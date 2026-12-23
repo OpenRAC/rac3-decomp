@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_00420A38 (src/levels/shared/L40_00420A38.c): 0.02 -> 0.0166667 */
-extern f32 func_L39_005B2510(void);
+extern f32 rand_range_mp_us(void);
 
 /* localdecomp:start func_L40_00420198 */
 #include "vu0.h"
@@ -12,20 +14,20 @@ __asm__(".extern D_L40_00247860, 4");
 __asm__(".extern D_L40_00247864, 4");
 __asm__(".extern D_L40_00247868, 4");
 __asm__(".extern D_L40_00247830, 8");
-extern s32 D_L40_0024786C;
-extern s32 D_L40_00247814;
-extern f32 D_L40_00247860;
-extern f32 D_L40_00247864;
-extern f32 D_L40_00247868;
-extern vu0_v4 D_L40_00247830[] __attribute__((section(".sdata")));
+extern s32 droid_drips_per_frame_us;
+extern s32 droid_drip_model_point_us;
+extern f32 droid_drip_start_drop_us;
+extern f32 droid_drip_jitter_min_us;
+extern f32 droid_drip_jitter_range_us;
+extern vu0_v4 droid_drip_jet_configs_us[] __attribute__((section(".sdata")));
 extern void func_003BDA38(void *, s32, void *);
-extern void func_L40_004200F8(f32 *out);
-extern s32 func_L39_005B2498(s32);
+extern void random_flat_direction(f32 *out);
+extern s32 rand_below_mp_us(s32);
 extern s32 func_L39_005CD310(void *, void *, void *, void *, s32);
 
 /* When the moby is drawn, spawns a configured number of falling particles at a joint position with
  * a small random offset and a downward random velocity, using func_L39_005CD310. */
-void func_L40_00420198(u8 *self) {
+void droid_spawner_drip_particles(u8 *self) {
     vu0_v4 pos;
     vu0_v4 off;
     vu0_v4 vel;
@@ -33,15 +35,15 @@ void func_L40_00420198(u8 *self) {
     s32 i;
 
     if (self[0x31] != 0) {
-        for (i = 0; i < D_L40_0024786C; i++) {
+        for (i = 0; i < droid_drips_per_frame_us; i++) {
             *(vu0_q *)&tmp = 0;
-            tmp.z = -(((f32 (*)(f32, f32))func_L39_005B2510)(1.5f, 2.5f) * 0.0166666675f);
+            tmp.z = -(((f32 (*)(f32, f32))rand_range_mp_us)(1.5f, 2.5f) * 0.0166666675f);
             vel = tmp;
-            func_003BDA38(self, D_L40_00247814, &pos);
-            pos.z -= D_L40_00247860;
-            ((void (*)(f32 *, f32, f32))func_L40_004200F8)(&off.x, D_L40_00247864, D_L40_00247864 + D_L40_00247868);
+            func_003BDA38(self, droid_drip_model_point_us, &pos);
+            pos.z -= droid_drip_start_drop_us;
+            ((void (*)(f32 *, f32, f32))random_flat_direction)(&off.x, droid_drip_jitter_min_us, droid_drip_jitter_min_us + droid_drip_jitter_range_us);
             vec_add_ab(&pos, &pos, &off);
-            func_L39_005CD310(self, &pos, &vel, &D_L40_00247830[func_L39_005B2498(3)], 1);
+            func_L39_005CD310(self, &pos, &vel, &droid_drip_jet_configs_us[rand_below_mp_us(3)], 1);
         }
     }
 }

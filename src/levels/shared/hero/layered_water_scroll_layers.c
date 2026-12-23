@@ -1,6 +1,9 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_02.h"
+#include "names/levels/shared.h"
 
-typedef struct Obj_003A2C98 {
+typedef struct LayeredWaterScrollVars {
     u8 pad00[0x10];
     s32 f10;
     s32 layer_count;
@@ -14,20 +17,20 @@ typedef struct Obj_003A2C98 {
     f32 drift_y;
     u8 pad5C[4];
     f32 offsets[1];
-} Obj_003A2C98;
+} LayeredWaterScrollVars;
 
 /* localdecomp:start func_L02_003A2C98 */
-extern f32 D_L02_001DC968[];
-extern f32 D_L02_001DC988[];
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
+extern f32 layered_water_scroll_speeds_florana[];
+extern f32 layered_water_scroll_speeds_paired_florana[];
+extern f32 angle_add(f32, f32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
 
-extern f32 D_001D5324;
+extern f32 frame_time_step;
 __asm__(".extern D_001D5324, 16");
 /* Scrolls the texture offsets of each water layer by one frame: the layer's base speed, plus the
    drift and an optional swirl, wrapped to the fractional part. The first argument is not used. */
-void func_L02_003A2C98(s32 moby_addr, Obj_003A2C98 *pvars) {
+void layered_water_scroll_layers(s32 moby_addr, LayeredWaterScrollVars *pvars) {
     f32 *speeds;
     f32 *offset;
     s32 layer;
@@ -38,16 +41,16 @@ void func_L02_003A2C98(s32 moby_addr, Obj_003A2C98 *pvars) {
 
     if (pvars->f10 != 0) {
         s32 n = pvars->layer_count;
-        speeds = D_L02_001DC988;
+        speeds = layered_water_scroll_speeds_paired_florana;
         if (n >= 3) {
             goto done;
         }
     }
-    speeds = D_L02_001DC968;
+    speeds = layered_water_scroll_speeds_florana;
 done:
     for (layer = 0; layer < pvars->layer_count; layer++, speeds += 2) {
         offset = &pvars->offsets[layer * 2];
-        a = D_001D5324 * pvars->scroll_speed;
+        a = frame_time_step * pvars->scroll_speed;
         {
             f32 x = offset[0] + speeds[0] * a;
             f32 y = offset[1] + speeds[1] * a;
@@ -64,17 +67,17 @@ done:
         }
         if (pvars->swirl_radius != 0.0f) {
             f32 x, y, s, nx, ny, t;
-            t = func_0038DAB8(pvars->swirl_angle, pvars->swirl_rate);
+            t = angle_add(pvars->swirl_angle, pvars->swirl_rate);
             pvars->swirl_angle = t;
             a = t;
             if (layer & 1) {
                 a = -a;
             }
-            s = func_0038D098(a);
+            s = fast_cos(a);
             x = speeds[0];
             x *= pvars->swirl_radius;
             x *= s;
-            s = func_0038D0B0(a);
+            s = fast_sin(a);
             y = speeds[1];
             y *= pvars->swirl_radius;
             y *= s;

@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_006CB348 */
 typedef struct TipsNewsData { u8 pad[0x54]; void *news; } TipsNewsData;
 __asm__(".extern D_L39_0024D760, 16");
-extern TipsNewsData *D_L39_0024D760;
-extern u8 D_L39_00249A18[];
-extern u8 D_L39_00249A20[];
-extern s32 func_L39_006DD860(void *, s32);
-extern s32 func_00120B70(void *, void *, s32);
+extern TipsNewsData *mp_lobby_context;
+extern u8 mp_tips_separator[];
+extern u8 mp_tips_prefix[];
+extern s32 mp_news_request(void *, s32);
+extern s32 mp_strncmp(void *, void *, s32);
 
 typedef struct TipsHeaderData { s32 header; s32 count; s32 *list; } TipsHeaderData;
 typedef struct TipsWidget { u8 pad[0x60]; void **methods; } TipsWidget;
@@ -16,7 +18,7 @@ typedef struct TipsListData { u8 pad[0x114]; TipsWidget *list; u8 pad2[0x2A8 - 0
 
 /* mp_tips_refresh: (screen) Fetch announcements and keep messages with the five-byte tips
  * prefix. Pair each with a separator for the text widget. */
-void func_L39_006CB348(TipsListData *screen)
+void mp_tips_refresh(TipsListData *screen)
 {
     TipsNewsList *news;
     TipsHeaderData *entry;
@@ -27,25 +29,25 @@ void func_L39_006CB348(TipsListData *screen)
     u8 pending;
     s32 lastIndex = 0x3F;
 
-    news = (TipsNewsList *)D_L39_0024D760->news;
+    news = (TipsNewsList *)mp_lobby_context->news;
     entry = 0;
     if (news->currentGroup >= 0) {
         entry = &news->groups[news->currentGroup];
     }
     if (screen->requestNews != 0 && news->pending == 0) {
-        func_L39_006DD860(news, 1);
+        mp_news_request(news, 1);
         screen->requestNews = 0;
     }
     pending = news->pending;
     if (pending == 0 && entry != 0) {
         if (screen->revision != news->revision) {
             screen->revision = news->revision;
-            tag = D_L39_00249A18;
+            tag = mp_tips_separator;
             screen->count = entry->count > lastIndex ? 0x40 : entry->count;
             count = 0;
             for (i = 0; i < screen->count; i++) {
                 u8 *message = (u8 *)entry->list[i] + 0x20;
-                if (func_00120B70(message, D_L39_00249A20, 5) == 0) {
+                if (mp_strncmp(message, mp_tips_prefix, 5) == 0) {
                     /* The widget takes alternating lines of text and separators. */
                     pairs[count].message = message;
                     pairs[count].separator = tag;

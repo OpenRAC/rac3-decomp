@@ -1,16 +1,18 @@
 #include "common.h"
+#include "names/us/levels/level_09.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L09_003C6388: the 60 Hz values (frame % 45 for % 37, scale 0.5f for 0.6f, cooldown 10 for 8, no 50 Hz rescale of the random wait, 1/60 steps for 0.02, turn 0.0581776f for 0.0698132f). accel/speed declared swapped so the f22/f23 allocation matches. */
 /* localdecomp:start func_L09_003C4A30 */
-/* functional: high. Rewritten from the PAL assembly (NTSC draft differs: frame counter % 37, cooldown 8, scale 0.6f, other globals/callees); VU0 xyz subs as plain float ops. Compiles at level 09, same stack (0xA0); diffs are scheduling. Switch-free; D_001A4CC0+0x24E4 is the game-mode word the draft names as .state. */
+/* functional: high. Rewritten from the PAL assembly (NTSC draft differs: frame counter % 37, cooldown 8, scale 0.6f, other globals/callees); VU0 xyz subs as plain float ops. Compiles at level 09, same stack (0xA0); diffs are scheduling. Switch-free; `hero_pickup_point_us`+0x24E4 is the game-mode word the draft names as .state. */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003C6388;
-extern s32 D_L09_001DFC40;
-extern s32 D_001D545C;
-extern f32 D_L09_001DAA30;
-extern u8 D_0014275B[];
-extern f32 D_L09_002F1DD0[];
-extern V4_003C6388 D_001A4CC0;
+extern s32 frame_counter_tyhrranosis_us;
+extern s32 level_current_us;
+extern f32 annihilation_alt_damage_scale_us;
+extern u8 annihilation_alt_scale_flag_us[];
+extern f32 challenge_damage_scale_by_level_us[];
+extern V4_003C6388 hero_pickup_point_us;
 extern void func_003C2F58(void *, s32, void *);
 extern u8 *func_L01_004E9980(void *, f32, f32, f32, f32, s32, s32);
 extern f32 func_L01_0040E570(void *, void *);
@@ -26,11 +28,11 @@ extern s32 func_00382498(s32, s32);
 extern void func_0038CF68(void *, void *, f32);
 extern s32 func_L01_0041A4F0(void);
 extern void func_003A52A0(s32, s32, void *);
-extern u8 *func_L09_003DDD48(void *, void *, void *, s32, f32);
+extern u8 *vehicle_bullet_spawn(void *, void *, void *, s32, f32);
 extern f32 func_L01_00448728(void *, f32, void *, f32, f32, f32, s32);
 extern void func_0038D750(void *, s32, f32);
 
-void func_L09_003C4A30(u8 *m) {
+void hover_vehicle_auto_turret_update_us(u8 *m) {
     V4_003C6388 temp, direction, origin, target;
     V4_003C6388 *po;
     u8 *p = *(u8 **)(m + 0x68);
@@ -41,12 +43,12 @@ void func_L09_003C4A30(u8 *m) {
     if (*(s32 *)(p + 0x758) == -1) {
         return;
     }
-    if (D_L09_001DFC40 % 45 == 0) {
-        temp = D_001A4CC0;
+    if (frame_counter_tyhrranosis_us % 45 == 0) {
+        temp = hero_pickup_point_us;
         func_003C2F58(m, *(s16 *)(p + 0x762) ? 18 : 17, &origin);
         po = &origin;
-        D_001A4CC0 = origin;
-        if (*(s32 *)((u8 *)&D_001A4CC0 + 0x24E4) == 49) {
+        hero_pickup_point_us = origin;
+        if (*(s32 *)((u8 *)&hero_pickup_point_us + 0x24E4) == 49) {
             a = func_L01_004E9980(&target, 18.0f, *(f32 *)(m + 0xF8), 2.3561945f, 0.5f, 5, 1);
             b = func_L01_004E9980(&target, 30.0f, *(f32 *)(p + 0x724), 2.3561945f, 0.5f, 5, 1);
             if (a == 0) {
@@ -71,7 +73,7 @@ void func_L09_003C4A30(u8 *m) {
         } else {
             *(u8 **)(p + 0x75C) = func_L01_004E9980(&target, 30.0f, *(f32 *)(p + 0x724), 2.3561945f, 0.5f, 5, 1);
         }
-        D_001A4CC0 = temp;
+        hero_pickup_point_us = temp;
     }
     func_0038CB00(p + 0x716);
     if (*(u8 **)(p + 0x75C) != 0) {
@@ -106,10 +108,10 @@ void func_L09_003C4A30(u8 *m) {
             func_0038CF68(&direction, &direction, 0.5f);
             shot = 10.0f;
             if (func_L01_0041A4F0() != 0) {
-                shot = (D_001D545C == 7 && D_0014275B[0] != 0 ? D_L09_001DAA30 : D_L09_002F1DD0[D_001D545C]) * shot;
+                shot = (level_current_us == 7 && annihilation_alt_scale_flag_us[0] != 0 ? annihilation_alt_damage_scale_us : challenge_damage_scale_by_level_us[level_current_us]) * shot;
             }
             func_003A52A0(3, 0, m);
-            func_L09_003DDD48(m, po, &direction, 0x10000, shot);
+            vehicle_bullet_spawn(m, po, &direction, 0x10000, shot);
             *(s16 *)(p + 0x716) = 10;
             *(u8 *)(p + 0x7AE) = 1;
             *(u16 *)(p + 0x762) ^= 1;

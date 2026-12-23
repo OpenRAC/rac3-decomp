@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00693F40 */
 /*
  * mp_clan_screen_leave: Closes the CLAN MEMBERS and CLAN STATS screen (screen 6, vtable
- * D_L39_0047CA68) (vtable +0xF0): pops the menu slot and closes the menu.
+ * `mp_clan_screen_vtable`) (vtable +0xF0): pops the menu slot and closes the menu.
  */
-extern void func_L39_0068ADC8(void *);
-extern void func_L39_00693F40(void *);
+extern void mp_menu_close(void *);
+extern void mp_clan_screen_leave(void *);
 
-extern s32 func_L39_0067F168();
-void func_L39_00693F40(void *menu) {
-    func_L39_0067F168(menu);
-    func_L39_0068ADC8(menu);
+extern s32 mp_menu_slot_pop();
+void mp_clan_screen_leave(void *menu) {
+    mp_menu_slot_pop(menu);
+    mp_menu_close(menu);
 }
 /* localdecomp:end func_L39_00693F40 */

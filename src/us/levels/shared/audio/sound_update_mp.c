@@ -1,18 +1,20 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* declared by functions of L39_005F1470.c, which this file was cut from */
-extern u8 D_L39_001FE1A0[];
+extern u8 mp_sound_state_us[];
 
 /* NTSC-U counterpart of func_L39_005F1718 (src/levels/shared/L39_005F1718.c). */
 /* localdecomp:start func_L39_005EF018 */
 
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_005F1718;
-typedef struct { u8 pad0[0x18]; u8 b18; u8 b19; s16 s1A; s32 s1C; } Info_005F1718;
-typedef struct { u8 pad0[0x10]; V4_005F1718 pos; u8 b20; u8 pad21[0xC0 - 0x21]; u8 mtx[0x40]; } Moby_005F1718;
+typedef struct { u8 pad0[0x18]; u8 b18; u8 b19; s16 s1A; s32 s1C; } SoundDefinitionMp;
+typedef struct { u8 pad0[0x10]; V4_005F1718 pos; u8 b20; u8 pad21[0xC0 - 0x21]; u8 mtx[0x40]; } SoundSourceMobyMp;
 typedef struct {
     u32 handle;                 /* 0x00 */
-    Info_005F1718 *info;        /* 0x04 */
+    SoundDefinitionMp *info;        /* 0x04 */
     s32 pad08;                  /* 0x08 */
     s16 vol;                    /* 0x0C */
     u16 cnt;                    /* 0x0E */
@@ -21,7 +23,7 @@ typedef struct {
     u8 b13;                     /* 0x13 */
     s32 s14;                    /* 0x14 */
     s32 s18;                    /* 0x18 */
-    Moby_005F1718 *moby;        /* 0x1C */
+    SoundSourceMobyMp *moby;        /* 0x1C */
     V4_005F1718 pos;            /* 0x20 */
     V4_005F1718 offs;           /* 0x30 */
     s32 s40;                    /* 0x40 */
@@ -31,7 +33,7 @@ typedef struct {
     u8 b54[4];                  /* 0x54 */
     s32 flags;                  /* 0x58 */
     u8 b5C[36];                 /* 0x5C */
-} Slot_005F1718;
+} SoundSlotMp;
 typedef struct {
     s32 vol[8];                 /* 0x00 */
     s32 prev[8];                /* 0x20 */
@@ -47,15 +49,15 @@ typedef struct {
     s32 padB0;
     s32 sB4;                    /* 0xB4 */
     u8 padB8[8];
-    Slot_005F1718 slots[52];    /* 0xC0 */
+    SoundSlotMp slots[52];    /* 0xC0 */
     V4_005F1718 vecs[6];        /* 0x1AC0 */
     s32 f1B20;                  /* 0x1B20 */
-} G_005F1718;
+} SoundStateMp;
 
 extern s32 D_L39_0024E3D0[];
-extern V4_005F1718 D_L39_0024DF00;
+extern V4_005F1718 view_camera_mp_us;
 extern s32 D_L39_002412A8;
-extern s32 D_L39_002412AC;
+extern s32 frame_count_mp_us;
 extern u8 D_L39_00242B2C;
 extern s32 D_L39_00242A70;
 extern s16 D_L39_001FC4E0 __attribute__((section(".data")));
@@ -81,15 +83,15 @@ extern f32 func_00388730(void *, void *);
 extern f32 func_00388770(void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_003888C8(void *, void *, void *);
-extern s32 func_L39_0058F888(u8 *, s32);
-extern void func_L39_005C0100(void);
-extern void func_L39_005EEA30(void *, void *);
-extern s32 func_L39_005EEAE8(u8 *, void *, void *);
+extern s32 FastCountChars(u8 *, s32);
+extern void stream_update_mp_us(void);
+extern void sound_random_probe_point(void *, void *);
+extern s32 sound_occlusion_test(u8 *, void *, void *);
 extern s32 func_0039EB38(void *, void *, void *, void *);
 extern s32 func_0039EB98(void *, void *);
 extern void func_003A00E8(s32, long);
 extern void func_003A0130(s32, long);
-extern u8 *func_L39_006197C0(s32);
+extern u8 *hero_local_get(s32);
 extern void func_L39_005EEF00(void);
 
 static __inline__ void copy_005F1718(V4_005F1718 *d, V4_005F1718 *s) {
@@ -107,25 +109,25 @@ s32 func_L39_005EF018(void) {
     s32 *flags;
     s32 *vols;
     f32 *dists;
-    Slot_005F1718 *sl = ((G_005F1718 *)D_L39_001FE1A0)->slots;
+    SoundSlotMp *sl = ((SoundStateMp *)mp_sound_state_us)->slots;
 
     func_00193680();
     zero = 0.0f;
     func_L39_005EEF00();
     {
-        u8 fl = ((G_005F1718 *)D_L39_001FE1A0)->b43;
+        u8 fl = ((SoundStateMp *)mp_sound_state_us)->b43;
         if (fl & 8) {
             func_00194CB8(2, 0, 0, 0, 0);
         } else if (fl & 0x13) {
-            func_00194CB8(2, ((G_005F1718 *)D_L39_001FE1A0)->b40, ((G_005F1718 *)D_L39_001FE1A0)->sB4,
-                          ((G_005F1718 *)D_L39_001FE1A0)->b41, ((G_005F1718 *)D_L39_001FE1A0)->b42);
+            func_00194CB8(2, ((SoundStateMp *)mp_sound_state_us)->b40, ((SoundStateMp *)mp_sound_state_us)->sB4,
+                          ((SoundStateMp *)mp_sound_state_us)->b41, ((SoundStateMp *)mp_sound_state_us)->b42);
         } else if (fl & 4) {
-            func_00194D30(2, ((G_005F1718 *)D_L39_001FE1A0)->sB4, 0xC, 3);
+            func_00194D30(2, ((SoundStateMp *)mp_sound_state_us)->sB4, 0xC, 3);
         }
     }
-    ((G_005F1718 *)D_L39_001FE1A0)->b43 = 0;
+    ((SoundStateMp *)mp_sound_state_us)->b43 = 0;
     if (func_L39_00576AD8() == 0 && (D_L39_002412A8 == 0 || D_L39_002412A8 == 2) && D_L39_00242B2C == 0) {
-        func_L39_005EEA30(&pos, 0);
+        sound_random_probe_point(&pos, 0);
     }
     {
         s32 j, k, n, h;
@@ -133,20 +135,20 @@ s32 func_L39_005EF018(void) {
         u8 *p;
         n = 0;
         qzero(&acc);
-        h = ((G_005F1718 *)D_L39_001FE1A0)->ring_i + 1;
+        h = ((SoundStateMp *)mp_sound_state_us)->ring_i + 1;
         h %= 4;
-        ((G_005F1718 *)D_L39_001FE1A0)->ring_i = h;
-        copy_005F1718(&((G_005F1718 *)D_L39_001FE1A0)->ring[h], &D_L39_0024DF00);
+        ((SoundStateMp *)mp_sound_state_us)->ring_i = h;
+        copy_005F1718(&((SoundStateMp *)mp_sound_state_us)->ring[h], &view_camera_mp_us);
         base = 0.0f;
-        p = func_L39_006197C0(0);
+        p = hero_local_get(0);
         if (p != 0) {
             base = func_00388770(p + 0x180);
         }
-        j = ((G_005F1718 *)D_L39_001FE1A0)->ring_i;
+        j = ((SoundStateMp *)mp_sound_state_us)->ring_i;
         k = (j + 3) % 4;
         if (k != j) {
             do {
-                vec_sub_ab(&d, &((G_005F1718 *)D_L39_001FE1A0)->ring[j], &((G_005F1718 *)D_L39_001FE1A0)->ring[k]);
+                vec_sub_ab(&d, &((SoundStateMp *)mp_sound_state_us)->ring[j], &((SoundStateMp *)mp_sound_state_us)->ring[k]);
                 if (!(func_00388770(&d) < base + 1.0f)) {
                     break;
                 }
@@ -154,41 +156,41 @@ s32 func_L39_005EF018(void) {
                 vec_add_ab(&acc, &acc, &d);
                 k = (j + 3) % 4;
                 n++;
-            } while (k != ((G_005F1718 *)D_L39_001FE1A0)->ring_i);
+            } while (k != ((SoundStateMp *)mp_sound_state_us)->ring_i);
         }
         if (n >= 2) {
             func_003886E8(&acc, &acc, 1.0f / n);
         }
     }
-    if (D_L39_00242A70 != 0 || ((G_005F1718 *)D_L39_001FE1A0)->sAC > 0) {
+    if (D_L39_00242A70 != 0 || ((SoundStateMp *)mp_sound_state_us)->sAC > 0) {
         f32 div = 1.0f;
-        f32 v = ((G_005F1718 *)D_L39_001FE1A0)->vol[0];
+        f32 v = ((SoundStateMp *)mp_sound_state_us)->vol[0];
         s32 r;
         if (D_L39_00242A70 == 0) {
-            if (((G_005F1718 *)D_L39_001FE1A0)->sAC == 2) {
-                ((G_005F1718 *)D_L39_001FE1A0)->sAC = 3;
-                ((G_005F1718 *)D_L39_001FE1A0)->sAE = 30;
+            if (((SoundStateMp *)mp_sound_state_us)->sAC == 2) {
+                ((SoundStateMp *)mp_sound_state_us)->sAC = 3;
+                ((SoundStateMp *)mp_sound_state_us)->sAE = 30;
             }
-        } else if (((G_005F1718 *)D_L39_001FE1A0)->sAC == 0) {
+        } else if (((SoundStateMp *)mp_sound_state_us)->sAC == 0) {
             if (D_L39_00242A70 == 2) {
-                ((G_005F1718 *)D_L39_001FE1A0)->sAC = 2;
+                ((SoundStateMp *)mp_sound_state_us)->sAC = 2;
             } else {
-                ((G_005F1718 *)D_L39_001FE1A0)->sAC = 1;
-                ((G_005F1718 *)D_L39_001FE1A0)->sAE = 30;
+                ((SoundStateMp *)mp_sound_state_us)->sAC = 1;
+                ((SoundStateMp *)mp_sound_state_us)->sAE = 30;
             }
         }
-        ((G_005F1718 *)D_L39_001FE1A0)->sAE--;
-        switch (((G_005F1718 *)D_L39_001FE1A0)->sAC) {
+        ((SoundStateMp *)mp_sound_state_us)->sAE--;
+        switch (((SoundStateMp *)mp_sound_state_us)->sAC) {
         case 3:
-            div = ((G_005F1718 *)D_L39_001FE1A0)->sAE / 30.0f * 3.0f + 1.0f;
-            if (((G_005F1718 *)D_L39_001FE1A0)->sAE <= 0) {
-                ((G_005F1718 *)D_L39_001FE1A0)->sAC = 0;
+            div = ((SoundStateMp *)mp_sound_state_us)->sAE / 30.0f * 3.0f + 1.0f;
+            if (((SoundStateMp *)mp_sound_state_us)->sAE <= 0) {
+                ((SoundStateMp *)mp_sound_state_us)->sAC = 0;
             }
             break;
         case 1:
-            div = (1.0f - ((G_005F1718 *)D_L39_001FE1A0)->sAE / 30.0f) * 3.0f + 1.0f;
-            if (((G_005F1718 *)D_L39_001FE1A0)->sAE <= 0) {
-                ((G_005F1718 *)D_L39_001FE1A0)->sAC = 2;
+            div = (1.0f - ((SoundStateMp *)mp_sound_state_us)->sAE / 30.0f) * 3.0f + 1.0f;
+            if (((SoundStateMp *)mp_sound_state_us)->sAE <= 0) {
+                ((SoundStateMp *)mp_sound_state_us)->sAC = 2;
             }
             break;
         case 2:
@@ -200,37 +202,37 @@ s32 func_L39_005EF018(void) {
         func_00193CA0(0, r);
         func_00193CA0(3, r);
     } else if (D_L39_002412A8 == 2 || (D_L39_002412A8 == 6 && (D_L39_001FC4E0 == 3 || D_L39_001FC4E0 == 0))) {
-        ((G_005F1718 *)D_L39_001FE1A0)->vol[1] = 0;
+        ((SoundStateMp *)mp_sound_state_us)->vol[1] = 0;
         func_00193CA0(1, 0);
-        ((G_005F1718 *)D_L39_001FE1A0)->vol[0] >>= 1;
-        func_00193CA0(0, ((G_005F1718 *)D_L39_001FE1A0)->vol[0]);
-        ((G_005F1718 *)D_L39_001FE1A0)->vol[3] >>= 1;
-        func_00193CA0(3, ((G_005F1718 *)D_L39_001FE1A0)->vol[3]);
+        ((SoundStateMp *)mp_sound_state_us)->vol[0] >>= 1;
+        func_00193CA0(0, ((SoundStateMp *)mp_sound_state_us)->vol[0]);
+        ((SoundStateMp *)mp_sound_state_us)->vol[3] >>= 1;
+        func_00193CA0(3, ((SoundStateMp *)mp_sound_state_us)->vol[3]);
     } else {
-        if (((G_005F1718 *)D_L39_001FE1A0)->f1B20 & 2) {
-            s32 v = ((G_005F1718 *)D_L39_001FE1A0)->vol[1];
+        if (((SoundStateMp *)mp_sound_state_us)->f1B20 & 2) {
+            s32 v = ((SoundStateMp *)mp_sound_state_us)->vol[1];
             if (snd != 0) {
                 v = v * 3 / 5;
             }
-            ((G_005F1718 *)D_L39_001FE1A0)->vol[1] = v;
+            ((SoundStateMp *)mp_sound_state_us)->vol[1] = v;
             func_00193CA0(1, v);
         }
-        if (((G_005F1718 *)D_L39_001FE1A0)->f1B20 & 1) {
-            func_00193CA0(0, ((G_005F1718 *)D_L39_001FE1A0)->vol[0]);
+        if (((SoundStateMp *)mp_sound_state_us)->f1B20 & 1) {
+            func_00193CA0(0, ((SoundStateMp *)mp_sound_state_us)->vol[0]);
         }
-        if (((G_005F1718 *)D_L39_001FE1A0)->f1B20 & 8) {
-            func_00193CA0(3, ((G_005F1718 *)D_L39_001FE1A0)->vol[3]);
+        if (((SoundStateMp *)mp_sound_state_us)->f1B20 & 8) {
+            func_00193CA0(3, ((SoundStateMp *)mp_sound_state_us)->vol[3]);
         }
     }
-    if (((G_005F1718 *)D_L39_001FE1A0)->f1B20 & 0x10) {
-        func_00193CA0(4, ((G_005F1718 *)D_L39_001FE1A0)->vol[4]);
+    if (((SoundStateMp *)mp_sound_state_us)->f1B20 & 0x10) {
+        func_00193CA0(4, ((SoundStateMp *)mp_sound_state_us)->vol[4]);
     }
-    if (((G_005F1718 *)D_L39_001FE1A0)->f1B20 & 4) {
-        func_00193CA0(2, ((G_005F1718 *)D_L39_001FE1A0)->vol[2]);
-        func_00193CA0(6, ((G_005F1718 *)D_L39_001FE1A0)->vol[2]);
+    if (((SoundStateMp *)mp_sound_state_us)->f1B20 & 4) {
+        func_00193CA0(2, ((SoundStateMp *)mp_sound_state_us)->vol[2]);
+        func_00193CA0(6, ((SoundStateMp *)mp_sound_state_us)->vol[2]);
     }
-    if (((G_005F1718 *)D_L39_001FE1A0)->f1B20 & 0x20) {
-        func_00193CA0(5, ((G_005F1718 *)D_L39_001FE1A0)->vol[5]);
+    if (((SoundStateMp *)mp_sound_state_us)->f1B20 & 0x20) {
+        func_00193CA0(5, ((SoundStateMp *)mp_sound_state_us)->vol[5]);
     }
 
     flags = (s32 *)0x70000000;
@@ -241,7 +243,7 @@ s32 func_L39_005EF018(void) {
     func_00388440(dists, 0, 0xD0);
 
     for (i = 0; i < 52; i++) {
-        Moby_005F1718 *m;
+        SoundSourceMobyMp *m;
         s32 dead;
         if (sl[i].state != 7 && (sl[i].handle == 0 || sl[i].handle == 0xFFFFFFFF)) {
             continue;
@@ -264,7 +266,7 @@ s32 func_L39_005EF018(void) {
         if (D_L39_002412A8 == 0 || D_L39_002412A8 == 2 || D_L39_002412A8 == 6 || sl[i].state == 7) {
             s32 r;
             if (sl[i].flags & 0x100) {
-                copy_005F1718(&sl[i].pos, &D_L39_0024DF00);
+                copy_005F1718(&sl[i].pos, &view_camera_mp_us);
             }
             if (sl[i].moby != 0 && !(sl[i].flags & 8)) {
                 if (sl[i].flags & 0x40) {
@@ -282,7 +284,7 @@ s32 func_L39_005EF018(void) {
                 qzero(&d);
             }
             vec_sub_ab(&d, &d, &acc);
-            vec_sub_ab(&t, &D_L39_0024DF00, &sl[i].pos);
+            vec_sub_ab(&t, &view_camera_mp_us, &sl[i].pos);
             func_00388830(&t, &t, 1.0f);
             dists[i] = func_00388730(&t, &d);
             if (!(sl[i].flags & 0x10)) {
@@ -328,14 +330,14 @@ s32 func_L39_005EF018(void) {
                 continue;
             }
             n = 0;
-            if (D_L39_002412AC != ((G_005F1718 *)D_L39_001FE1A0)->sA8) {
+            if (frame_count_mp_us != ((SoundStateMp *)mp_sound_state_us)->sA8) {
                 for (j = 0; j < 6; j++) {
-                    func_L39_005EEA30(&((G_005F1718 *)D_L39_001FE1A0)->vecs[j], 0);
+                    sound_random_probe_point(&((SoundStateMp *)mp_sound_state_us)->vecs[j], 0);
                 }
-                ((G_005F1718 *)D_L39_001FE1A0)->sA8 = D_L39_002412AC;
+                ((SoundStateMp *)mp_sound_state_us)->sA8 = frame_count_mp_us;
             }
             for (k = 0, j = 0; k < 36; j++, k += 6) {
-                sl[i].b5C[k] = func_L39_005EEAE8((u8 *)&sl[i], &((G_005F1718 *)D_L39_001FE1A0)->vecs[j], 0);
+                sl[i].b5C[k] = sound_occlusion_test((u8 *)&sl[i], &((SoundStateMp *)mp_sound_state_us)->vecs[j], 0);
                 for (m = 1; m < 6; m++) {
                     sl[i].b5C[k + m] = sl[i].b5C[k];
                 }
@@ -353,17 +355,17 @@ s32 func_L39_005EF018(void) {
             if ((D_L39_002412A8 == 0 || D_L39_002412A8 == 2) && D_L39_00242B2C == 0) {
                 s32 t2;
                 sl[i].cnt = (sl[i].cnt + 1) % 36;
-                t2 = (i ^ D_L39_002412AC) & 1;
+                t2 = (i ^ frame_count_mp_us) & 1;
                 if (!(sl[i].flags & 4)) {
-                    t2 = (i & 3) == (D_L39_002412AC & 3);
+                    t2 = (i & 3) == (frame_count_mp_us & 3);
                 }
                 if (t2) {
-                    sl[i].b5C[sl[i].cnt] = func_L39_005EEAE8((u8 *)&sl[i], &pos, 0);
+                    sl[i].b5C[sl[i].cnt] = sound_occlusion_test((u8 *)&sl[i], &pos, 0);
                 } else {
                     sl[i].b5C[sl[i].cnt] = sl[i].b5C[(sl[i].cnt + 35) % 36];
                 }
             }
-            c = func_L39_0058F888(sl[i].b5C, 36);
+            c = FastCountChars(sl[i].b5C, 36);
             if (c >= 36) {
                 vols[i] = 0;
             } else if (c >= 19) {
@@ -388,11 +390,11 @@ s32 func_L39_005EF018(void) {
             }
             func_00193E88(h);
             sl[i].state = 6;
-            func_00193F70(h, func_003A0130, &((G_005F1718 *)D_L39_001FE1A0)->slots[i]);
-            ((G_005F1718 *)D_L39_001FE1A0)->slots[i].s4C = ((G_005F1718 *)D_L39_001FE1A0)->slots[i].b13;
+            func_00193F70(h, func_003A0130, &((SoundStateMp *)mp_sound_state_us)->slots[i]);
+            ((SoundStateMp *)mp_sound_state_us)->slots[i].s4C = ((SoundStateMp *)mp_sound_state_us)->slots[i].b13;
         } else if (flags[i] & 0x10) {
-            func_00193F70(h, func_003A0130, &((G_005F1718 *)D_L39_001FE1A0)->slots[i]);
-            ((G_005F1718 *)D_L39_001FE1A0)->slots[i].s4C = ((G_005F1718 *)D_L39_001FE1A0)->slots[i].b13;
+            func_00193F70(h, func_003A0130, &((SoundStateMp *)mp_sound_state_us)->slots[i]);
+            ((SoundStateMp *)mp_sound_state_us)->slots[i].s4C = ((SoundStateMp *)mp_sound_state_us)->slots[i].b13;
         } else {
             s32 a7 = 0;
             s32 a8 = 0;
@@ -426,30 +428,30 @@ s32 func_L39_005EF018(void) {
                 a8 -= 0x5F4;
             }
             if (sl[i].state != 7) {
-                func_00193FF8(h, mode, vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, func_003A0130, &((G_005F1718 *)D_L39_001FE1A0)->slots[i]);
-                ((G_005F1718 *)D_L39_001FE1A0)->slots[i].s4C = ((G_005F1718 *)D_L39_001FE1A0)->slots[i].b13;
+                func_00193FF8(h, mode, vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, func_003A0130, &((SoundStateMp *)mp_sound_state_us)->slots[i]);
+                ((SoundStateMp *)mp_sound_state_us)->slots[i].s4C = ((SoundStateMp *)mp_sound_state_us)->slots[i].b13;
             } else {
-                Info_005F1718 *inf = sl[i].info;
+                SoundDefinitionMp *inf = sl[i].info;
                 s32 c;
-                if (inf == 0 || (c = ((G_005F1718 *)D_L39_001FE1A0)->tbl90[inf->s1C]) == -1 || c == 0) {
+                if (inf == 0 || (c = ((SoundStateMp *)mp_sound_state_us)->tbl90[inf->s1C]) == -1 || c == 0) {
                     sl[i].moby = 0;
                     sl[i].s40 = 0;
                     sl[i].state = 0;
                 } else {
                     sl[i].state = 1;
-                    func_00193E28(((G_005F1718 *)D_L39_001FE1A0)->tbl90[inf->s1C], inf->s1A,
-                                  vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, func_003A00E8, &((G_005F1718 *)D_L39_001FE1A0)->slots[i]);
+                    func_00193E28(((SoundStateMp *)mp_sound_state_us)->tbl90[inf->s1C], inf->s1A,
+                                  vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, func_003A00E8, &((SoundStateMp *)mp_sound_state_us)->slots[i]);
                 }
             }
         }
     }
 
-    func_L39_005C0100();
+    stream_update_mp_us();
     func_00194760();
     func_00193680();
     func_00194758();
-    ((G_005F1718 *)D_L39_001FE1A0)->s44 = 0;
-    ((G_005F1718 *)D_L39_001FE1A0)->f1B20 = 0;
+    ((SoundStateMp *)mp_sound_state_us)->s44 = 0;
+    ((SoundStateMp *)mp_sound_state_us)->f1B20 = 0;
     return 0;
 }
 /* localdecomp:end func_L39_005EF018 */

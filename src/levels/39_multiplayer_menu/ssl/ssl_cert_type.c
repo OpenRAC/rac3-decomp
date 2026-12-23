@@ -1,23 +1,24 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004EB798 */
 typedef struct {
     s32 type;
-} PKEY_004EB798;
+} SslPrivateKey;
 
-extern PKEY_004EB798 *func_L39_004BBDE0(void *);
-extern s32 func_L39_004BBD08(void *);
+extern SslPrivateKey *ssl_dispatch_public_key(void *);
+extern s32 ssl_dispatch_signature_type(void *);
 
 /* OpenSSL's ssl_cert_type(X509 *x, EVP_PKEY *pkey) */
 /* ssl_cert_type: Return the SSL certificate slot for pkey or the key in certificate. Use the
  * signing algorithm to distinguish DH slots. Return -1 if unsupported. */
-s32 func_L39_004EB798(void *certificate, PKEY_004EB798 *pkey) {
-    PKEY_004EB798 *key;
+s32 ssl_cert_type(void *certificate, SslPrivateKey *pkey) {
+    SslPrivateKey *key;
     s32 slot = -1;
     s32 type, signature_type;
 
     if (pkey == 0) {
-        key = func_L39_004BBDE0(certificate);
+        key = ssl_dispatch_public_key(certificate);
     } else {
         key = pkey;
     }
@@ -31,7 +32,7 @@ s32 func_L39_004EB798(void *certificate, PKEY_004EB798 *pkey) {
             if (certificate == 0) {
                 slot = 4;
             } else {
-                signature_type = func_L39_004BBD08(certificate);
+                signature_type = ssl_dispatch_signature_type(certificate);
                 if (signature_type == 6) {
                     slot = 3;
                 } else if (signature_type == 0x74) {

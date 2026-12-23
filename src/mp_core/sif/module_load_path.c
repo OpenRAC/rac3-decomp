@@ -8,13 +8,13 @@ typedef struct {
     s32 status;
     char path[0xFC];
     char arguments[0xFC];
-} LoaderPacket_12C300;
+} ModulePathPacket;
 
 typedef struct {
     char bytes[0xFC];
-} ModuleArguments_12C300;
+} ModuleArgumentBlock;
 
-extern LoaderPacket_12C300 mp_loader_packet;
+extern ModulePathPacket mp_loader_packet;
 extern u8 mp_loader_client[];
 extern s32 module_loader_bind();
 extern s32 loader_tag_mismatch();
@@ -37,7 +37,7 @@ s32 module_load_path(const char *path, s32 length, s32 arguments, s32 *status, s
     mp_loader_packet.path[0xFB] = 0;
     if (arguments != 0) {
         if (length > 0xFC) {
-            *(ModuleArguments_12C300 *)mp_loader_packet.arguments = *(ModuleArguments_12C300 *)arguments;
+            *(ModuleArgumentBlock *)mp_loader_packet.arguments = *(ModuleArgumentBlock *)arguments;
             mp_loader_packet.lengthOrResult = 0xFC;
         } else {
             func_0011D380(mp_loader_packet.arguments, (void *)arguments, length);

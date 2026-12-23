@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 #include "enums/image_header.h"
 
 /* NTSC-U version of func_00285A68 (src/mp_core/mp/init.c): it clears the state word where PAL sets it to 1, copies a
@@ -46,7 +47,7 @@ extern Prof_00285AA8 D_U_001A5E50;
 extern N33_00285AA8 D_U_002420C8;
 extern N32_00285AA8 D_U_002420F0;
 extern Sizes_00285AA8 D_U_001FC5D0;
-extern Cache_00285AA8 D_U_001FC4C0;
+extern Cache_00285AA8 mp_core_transition_state_us;
 extern s32 D_U_00240420;
 __asm__(".extern D_U_00240420, 16");
 extern s32 D_U_00240424;
@@ -222,8 +223,8 @@ void func_U_00285AA8(void) {
     D_U_00240420 = -1;
     D_U_00240450 = -1;
     D_U_00240460 = -1;
-    D_U_001FC4C0.b = -1;
-    D_U_001FC4C0.a = -1;
+    mp_core_transition_state_us.b = -1;
+    mp_core_transition_state_us.a = -1;
     func_U_00138C48(0);
     func_U_0028B0F0();
     func_U_0027D1D0();

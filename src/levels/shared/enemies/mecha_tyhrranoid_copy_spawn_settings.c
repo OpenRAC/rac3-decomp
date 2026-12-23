@@ -1,22 +1,24 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_003A45F0 */
 /* Forgets the moby that launched this one by clearing pvars +0x3B8. */
-void func_L01_003A45F0(u8 *moby) {
+void mecha_tyhrranoid_clear_launcher(u8 *moby) {
     *(s32 *)(*(u8 **)(moby + 0x68) + 0x3B8) = 0;
 }
 /* localdecomp:end func_L01_003A45F0 */
 
 /* localdecomp:start func_L01_003A4600 */
-extern s32 func_L01_00449050(u8 *);
-extern void func_003C3A10(u8 *, s32, s32, s32);
+extern s32 moby_pool_link(u8 *);
+extern void moby_anim_blend(u8 *, s32, s32, s32);
 
 /* Copies behavior settings from another moby's pvars (probably its spawner's) into this
    Mecha-Tyhrranoid's, and resets its animation. The two float settings are copied only when
    positive. */
-void func_L01_003A4600(u8 *moby, u8 *source) {
+void mecha_tyhrranoid_copy_spawn_settings(u8 *moby, u8 *source) {
     u8 *pvars = *(u8 **)(moby + 104);
-    u8 *link = func_L01_00449050(moby);
+    u8 *link = moby_pool_link(moby);
     s32 *source_pvars = *(s32 **)(source + 104);
     u8 *linked_pvars = *(u8 **)(*(u8 **)(link + 8) + 104);
 
@@ -42,7 +44,7 @@ void func_L01_003A4600(u8 *moby, u8 *source) {
     *(s32 *)(pvars + 1060) = source_pvars[34];
     *(s32 *)(pvars + 948) = *(s32 *)(linked_pvars + 120);
     if (moby[67] != 0) {
-        func_003C3A10(moby, 0, 0, 0);
+        moby_anim_blend(moby, 0, 0, 0);
     }
 }
 /* localdecomp:end func_L01_003A4600 */

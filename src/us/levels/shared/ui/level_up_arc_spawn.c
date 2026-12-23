@@ -1,19 +1,20 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00319258 (src/levels/shared/L01_00314158.c). */
 #include "common.h"
 typedef int u128_t __attribute__((mode(TI)));
 #include "vu0.h"
 #include "vu0.h"
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern void func_L01_00318E00(void *, void *, s32);
+extern void level_up_arc_spawn(void *, void *, s32);
 #include "vu0.h"
 #include "vu0.h"
-extern f32 func_L01_00440918(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00318E00 */
@@ -25,13 +26,13 @@ typedef struct {
     u8 padAC[4];
 } P_00319258;
 extern P_00319258 D_L01_00273C00[];
-extern u128_t D_001A4CC0;
+extern u128_t hero_pickup_point_us;
 extern f32 func_0037E250(f32 a, f32 b);
-extern f32 func_L01_00440918(f32 a, f32 b);
-void func_L01_00318E00(void *a, void *bb, s32 c) {
+extern f32 rand_range_signed(f32 a, f32 b);
+void level_up_arc_spawn(void *a, void *bb, s32 c) {
     s32 i;
     P_00319258 *tbl = D_L01_00273C00;
-    u128_t *src = &D_001A4CC0;
+    u128_t *src = &hero_pickup_point_us;
     u128_t *b = bb;
     for (i = 0; i < 6; i++) {
         P_00319258 *p = &tbl[i];
@@ -45,12 +46,12 @@ void func_L01_00318E00(void *a, void *bb, s32 c) {
             p->f74 = func_0037E250(-3.14159274101f, 3.14159274101f);
             p->f78 = func_0037E250(-3.14159274101f, 3.14159274101f);
             p->f7C = func_0037E250(-3.14159274101f, 3.14159274101f);
-            p->f5C = func_L01_00440918(0.001f, 0.005f);
-            p->f60 = func_L01_00440918(0.001f, 0.005f);
-            p->f64 = func_L01_00440918(0.001f, 0.005f);
-            p->f80 = func_L01_00440918(0.001f, 0.005f);
-            p->f84 = func_L01_00440918(0.001f, 0.005f);
-            p->f88 = func_L01_00440918(0.001f, 0.005f);
+            p->f5C = rand_range_signed(0.001f, 0.005f);
+            p->f60 = rand_range_signed(0.001f, 0.005f);
+            p->f64 = rand_range_signed(0.001f, 0.005f);
+            p->f80 = rand_range_signed(0.001f, 0.005f);
+            p->f84 = rand_range_signed(0.001f, 0.005f);
+            p->f88 = rand_range_signed(0.001f, 0.005f);
             p->f68 = func_0037E250(3.25f, 4.75f);
             p->f6C = func_0037E250(3.25f, 4.75f);
             p->f70 = func_0037E250(3.25f, 4.75f);

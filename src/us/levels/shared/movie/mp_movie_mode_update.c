@@ -1,24 +1,26 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_005FB960 (src/levels/shared/L39_005FB708.c) */
-typedef struct { s32 sector; s32 size; } TocFile_005FB708;
+typedef struct { s32 sector; s32 size; } MovieTocEntry;
 typedef struct {
     s32 header;
     s32 base;
-    TocFile_005FB708 files[1];
-} Toc_005FB708;
-extern Toc_005FB708 D_L39_001F0B80;
-extern s32 D_L39_0025F600[];
-extern s32 D_L39_0024CBB4;
+    MovieTocEntry files[1];
+} MovieToc;
+extern MovieToc mp_disc_directory_level_us;
+extern s32 movie_queue_mp_us[];
+extern s32 movie_sector_size_mp_us;
 extern s32 func_003A3220(s32);
-extern s32  D_L39_0024CBB0;
-extern s32  D_L39_0024CBB4;
-extern s32  D_L39_0024CBB8;
-extern s32  D_L39_0024CBBC;
+extern s32  movie_sector_mp_us;
+extern s32  movie_sector_size_mp_us;
+extern s32  movie_toc_entry_mp_us;
+extern s32  movie_audio_channel_mp_us;
 extern s32 D_L39_0024CBC0 __attribute__((section(".sdata")));
 extern void func_001264E0(s32 a);
-extern void func_L39_005BFDC8(void);
-extern void func_L39_005F1248(void);
+extern void stream_reset_mp_us(void);
+extern void sound_stop_all_mp_us(void);
 extern s32 D_L39_002405E8_005F91C8;
 extern u8 D_1FE020[];
 extern void func_003A3BB8(void);
@@ -38,29 +40,29 @@ typedef struct S_005FB960_Sav {
     s32 a164;
 } S_005FB960_Sav;
 
-extern u8 D_001A5990[];
-extern s32 D_L39_0025F600[];
+extern u8 mp_player_settings_us[];
+extern s32 movie_queue_mp_us[];
 extern s32 D_L39_0025F780_005F91C8[];
-extern s32 D_L39_00240474;
+extern s32 texture_allocation_base_mp_us;
 extern s32 D_001D4BE0_sda_005F91C8;
 __asm__(".extern D_001D4BE0_sda_005F91C8, 4");
-extern S_005FB960_Sav D_001A4560;
-extern S_005FB960_Slot D_L39_0025CFC0;
+extern S_005FB960_Sav mp_memcard_block_us;
+extern S_005FB960_Slot scene_player_mp_us;
 extern s32 D_L39_0024CBD8_005F91C8;
-extern u8 D_L39_00241264;
+extern u8 disc_read_mode_mp_us;
 extern s32 D_L39_002405E8_005F91C8;
-extern long D_L39_0025DEC0[];
-extern u8 D_00194F40[];
+extern long texture_table_mp_us[];
+extern u8 mp_game_vsync_callback_us[];
 
 extern void func_0038E410(u8 *);
 extern void func_003A3DA0(s32);
 extern void func_L01_00478CA8_005F91C8(void);
-extern void func_L39_005FA660(void);
+extern void display_list_send(void);
 extern void func_001264E0(s32);
-extern void func_L39_005F1248(void);
-extern void func_L39_005BFDC8(void);
+extern void sound_stop_all_mp_us(void);
+extern void stream_reset_mp_us(void);
 extern s32 func_00194B28(s32);
-extern void func_L39_005A43D8(void);
+extern void memcard_l39_update(void);
 extern s32 func_00194A60(s32, s32, s32, u8 *);
 extern void func_003A3288(s32, s32, s32, s32);
 extern s32 func_003A32E0(s32, s32);
@@ -69,12 +71,12 @@ extern s32 func_003A3220(s32);
 extern void func_0038E248(u8 *, s32 *, s32 *);
 extern void func_0013A9D8(u8 *);
 extern void func_001331A0(s32, s32);
-extern void func_L39_005F3D60(void);
+extern void instance_draw_state_reset(void);
 extern void func_003A3BB8(void);
-extern void func_L39_005BD7D8(s32, s32, s32, s32, s32);
-extern void func_L39_005BD880(s32, s32);
+extern void game_mode_push_mp(s32, s32, s32, s32, s32);
+extern void game_mode_pop_mp(s32, s32);
 
-void func_L39_005F91C8(void) {
+void mp_movie_mode_update_us(void) {
     u8 buf[16];
     s32 sp10;
     s32 sp14;
@@ -86,44 +88,44 @@ void func_L39_005F91C8(void) {
     s32 end;
     s32 *p;
 
-    if (D_L39_0024CBB4 == 0) {
-        func_0038E410((u8 *)D_L39_0025F600);
-        func_L39_005BD880(0, 0);
+    if (movie_sector_size_mp_us == 0) {
+        func_0038E410((u8 *)movie_queue_mp_us);
+        game_mode_pop_mp(0, 0);
         return;
     }
     spA = D_L39_0025F780_005F91C8[3];
     spB = D_L39_0025F780_005F91C8[5];
     end = spB + 0xF8000;
     func_003A3DA0(1);
-    D_001D4BE0_sda_005F91C8 = D_L39_00240474;
+    D_001D4BE0_sda_005F91C8 = texture_allocation_base_mp_us;
     func_L01_00478CA8_005F91C8();
-    func_L39_005FA660();
+    display_list_send();
     func_003A3DA0(1);
     func_001264E0(0);
-    func_L39_005F1248();
-    func_L39_005BFDC8();
+    sound_stop_all_mp_us();
+    stream_reset_mp_us();
     func_00194B28(0);
-    while (D_001A4560.a15C >= 3 || D_001A4560.a164 >= 0) {
-        func_L39_005A43D8();
+    while (mp_memcard_block_us.a15C >= 3 || mp_memcard_block_us.a164 >= 0) {
+        memcard_l39_update();
     }
     sp14 = -1;
     done = sp10 = 0;
     do {
-        if (D_L39_0024CBB8 != 0 && *(s32 *)D_L39_0024CBB8 != 0) {
+        if (movie_toc_entry_mp_us != 0 && *(s32 *)movie_toc_entry_mp_us != 0) {
             buf[0] = 100;
             buf[2] = 0;
-            buf[1] = D_L39_00241264;
+            buf[1] = disc_read_mode_mp_us;
             func_00194B28(0);
-            func_00194A60(*(s32 *)D_L39_0024CBB8 + D_L39_001F0B80.base, 0x10, end, buf);
+            func_00194A60(*(s32 *)movie_toc_entry_mp_us + mp_disc_directory_level_us.base, 0x10, end, buf);
             func_00194B28(0);
-            D_L39_0025CFC0.w4C = end;
+            scene_player_mp_us.w4C = end;
         } else {
-            D_L39_0025CFC0.w4C = 0;
+            scene_player_mp_us.w4C = 0;
         }
-        D_L39_0025CFC0.w34 = 0;
+        scene_player_mp_us.w34 = 0;
         func_003A3288(spA, D_L39_0024CBD8_005F91C8 << 1, spB, 0xF8000);
-        r = func_003AA2E8(D_L39_0024CBB0, D_L39_0024CBB4, func_003A32E0, D_L39_0024CBBC, D_L39_0024CBC0);
-        p = D_L39_0025F600;
+        r = func_003AA2E8(movie_sector_mp_us, movie_sector_size_mp_us, func_003A32E0, movie_audio_channel_mp_us, D_L39_0024CBC0);
+        p = movie_queue_mp_us;
         if ((r ^ 1) == 0) {
             ((u8 *)p)[0x64] = 1;
         }
@@ -133,21 +135,21 @@ void func_L39_005F91C8(void) {
                 func_0038E410((u8 *)p);
             }
         }
-        if (D_L39_0025F600[0] != 0) {
-            D_L39_0025F600[0] = D_L39_0025F600[0] + 1;
-            if (D_L39_0025F600[0] + D_001A5990[0xAD] >= 4) {
-                D_L39_0025F600[0] = 1;
+        if (movie_queue_mp_us[0] != 0) {
+            movie_queue_mp_us[0] = movie_queue_mp_us[0] + 1;
+            if (movie_queue_mp_us[0] + mp_player_settings_us[0xAD] >= 4) {
+                movie_queue_mp_us[0] = 1;
             }
-            if (D_L39_0025F600[0] == 2) {
+            if (movie_queue_mp_us[0] == 2) {
                 D_L39_002405E8_005F91C8 = 0;
-                if (D_001A5990[0xAD] != 0) {
+                if (mp_player_settings_us[0xAD] != 0) {
                     D_L39_0024CBC0 = 0;
                     idx = func_003A3220(0x1D);
                 } else {
                     D_L39_0024CBC0 = 1;
                     idx = func_003A3220(0x1F);
                 }
-            } else if (D_L39_0025F600[0] == 3) {
+            } else if (movie_queue_mp_us[0] == 3) {
                 D_L39_0024CBC0 = 1;
                 D_L39_002405E8_005F91C8 = 0;
                 idx = func_003A3220(0x1E);
@@ -156,34 +158,34 @@ void func_L39_005F91C8(void) {
                 D_L39_002405E8_005F91C8 = 1;
                 idx = func_003A3220(0);
             }
-            D_L39_0024CBB8 = (s32)&D_L39_001F0B80.files[idx * 2];
-            D_L39_0024CBB0 = D_L39_001F0B80.files[idx * 2 + 1].sector + D_L39_001F0B80.base;
-            D_L39_0024CBB4 = D_L39_001F0B80.files[idx * 2 + 1].size;
-        } else if (D_L39_0025F600[0x18] == 0) {
+            movie_toc_entry_mp_us = (s32)&mp_disc_directory_level_us.files[idx * 2];
+            movie_sector_mp_us = mp_disc_directory_level_us.files[idx * 2 + 1].sector + mp_disc_directory_level_us.base;
+            movie_sector_size_mp_us = mp_disc_directory_level_us.files[idx * 2 + 1].size;
+        } else if (movie_queue_mp_us[0x18] == 0) {
             done = 1;
         } else {
-            func_0038E248((u8 *)D_L39_0025F600, &sp10, &sp14);
+            func_0038E248((u8 *)movie_queue_mp_us, &sp10, &sp14);
             if (sp14 == 0) {
                 D_L39_0024CBC0 = sp10 == 0x1F;
                 idx = func_003A3220(sp10);
-                D_L39_0024CBB8 = (s32)&D_L39_001F0B80.files[idx * 2];
-                D_L39_0024CBB0 = D_L39_001F0B80.files[idx * 2 + 1].sector + D_L39_001F0B80.base;
-                D_L39_0024CBB4 = D_L39_001F0B80.files[idx * 2 + 1].size;
+                movie_toc_entry_mp_us = (s32)&mp_disc_directory_level_us.files[idx * 2];
+                movie_sector_mp_us = mp_disc_directory_level_us.files[idx * 2 + 1].sector + mp_disc_directory_level_us.base;
+                movie_sector_size_mp_us = mp_disc_directory_level_us.files[idx * 2 + 1].size;
             } else if (sp14 == 1) {
                 done = 1;
             }
         }
     } while (!done);
     func_00194B28(0);
-    func_0013A9D8(D_00194F40);
+    func_0013A9D8(mp_game_vsync_callback_us);
     func_001331A0(0, 0);
-    func_L39_005F3D60();
-    D_L39_0025DEC0[4] = 0;
+    instance_draw_state_reset();
+    texture_table_mp_us[4] = 0;
     func_003A3BB8();
     if (r == 0 && sp14 == 1) {
-        func_L39_005BD7D8(2, 2, sp10, 0, 0);
+        game_mode_push_mp(2, 2, sp10, 0, 0);
     } else {
-        func_L39_005BD880(0, 0);
+        game_mode_pop_mp(0, 0);
     }
 }
 /* localdecomp:end func_L39_005F91C8 */

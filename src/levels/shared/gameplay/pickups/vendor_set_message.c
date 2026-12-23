@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     s32 id;
@@ -6,25 +9,25 @@ typedef struct {
     u8 b16;
     u8 b17;
     u8 pad18[2];
-} Slot_004B6C98;
+} VendorPriceSlot;
 typedef struct {
     u8 pad0[128];
     s32 cur;
     u8 pad84[188];
-    Slot_004B6C98 slots[79];
+    VendorPriceSlot slots[79];
     u8 pad76C[16];
     s32 unk77C;
-} S_00244740;
+} VendorScreenState;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} S_002C5640;
+} VendorPricedRow;
 typedef struct {
     u8 pad0[124];
     s32 value;
     u8 pad80[112];
-} Info_004B6C98;
+} VendorPriceRow;
 typedef struct {
     u8 active;
     u8 pad[0xEF];
@@ -43,7 +46,7 @@ typedef struct {
 typedef struct {
     s32 v[5];
 } Tbl_004B7420;
-typedef struct { u8 p0[72]; s32 f72; } A_4BBAF0;
+typedef struct { u8 p0[72]; s32 f72; } VendorSaveFlags;
 typedef struct {
     s32 type;
     u8 b4;
@@ -51,21 +54,21 @@ typedef struct {
     u8 b16;
     u8 p17[2];
     u8 b19;
-} E_4BBAF0;
+} VendorFlagRow;
 typedef struct {
     u8 p0[320];
-    E_4BBAF0 e[76];
+    VendorFlagRow e[76];
     u8 p1[1856 - 320 - 76 * 20];
     s32 count;
     u8 p2[44];
     s32 f1904;
     u8 p3[4];
     s32 f1912;
-} B_4BBAF0;
+} VendorFlagScreen;
 typedef struct {
     char pad[1916];
     s32 v;
-} Unk244740;
+} VendorDiscountScreen;
 typedef struct {
     s32 id;
     s32 f4;
@@ -75,18 +78,18 @@ typedef struct {
 } Ent4BD808;
 
 /* declared by functions of L01_004BA278.c, which this file was cut from */
-extern S_00244740 D_L01_002446C0[];
+extern VendorScreenState vendor_screen[];
 
 /* localdecomp:start func_L01_004BC0B8 */
-extern S_00244740 D_L01_002446C0[];
-extern u8 D_L01_001DACC8[];
-extern void func_0011B2E8(s32, u8 *, s32);
+extern VendorScreenState vendor_screen[];
+extern u8 vendor_message_format[];
+extern void libc_sprintf(s32, u8 *, s32);
 
 /* Copies a message into the vendor's scrolling text line and restarts the scroll from the
    beginning. */
-void func_L01_004BC0B8(s32 message) {
-    u8 *s = ((u8 *)&D_L01_002446C0);
-    func_0011B2E8(*(s32 *)(s + 60), D_L01_001DACC8, message);
+void vendor_set_message(s32 message) {
+    u8 *s = ((u8 *)&vendor_screen);
+    libc_sprintf(*(s32 *)(s + 60), vendor_message_format, message);
     *(s32 *)(s + 100) = 0;
 }
 /* localdecomp:end func_L01_004BC0B8 */

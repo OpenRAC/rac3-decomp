@@ -1,45 +1,47 @@
 #include "common.h"
+#include "names/frontbin.h"
+#include "names/variants/frontbin/movie/queue_unseen_transition_cutscene.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_003BE0C0();
+extern void queue_level_change_cutscene();
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-typedef struct { u8 p0[0x44]; s16 n; u8 p1[0x15A]; void *slot[1]; } S_B7288;
-extern S_B7288 D_00225700;
-extern void func_003BE200(void);
+extern void (*front_camera_callbacks[2])(s32);
+extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern void (*front_draw_callback_funcs[])(s32);
+extern void (*front_early_draw_callback_funcs[])(s32);
+extern void (*front_pre_moby_draw_callback_funcs[])(s32);
+extern void (*front_draw_callback2_funcs[])(s32);
+typedef struct { u8 p0[0x44]; s16 n; u8 p1[0x15A]; void *slot[1]; } SceneMobyList;
+extern SceneMobyList moby_display_holder;
+extern void transition_fixed_packets_append(void);
 
 
-extern u32 D_00142BA0[];
-extern s32 D_001D6E90;
+extern u32 movie_seen_flags[];
+extern s32 pending_cutscene_id;
 /* localdecomp:start func_003BE010 */
-/* D_001D6E90 is reached through the absolute (lui %hi / %lo) form in the retail, not through $gp.
+/* `pending_cutscene_id` is reached through the absolute (lui %hi / %lo) form in the retail, not through $gp.
    That is the form the assembler picks for a global it may not reach through $gp, so the global is
    declared with a size above the -G8 small-data limit through an .extern hint (as the file's other
-   block for D_001D6E90 does), so the assembler expands the store into "lui $at, %hi(sym)" /
+   block for `pending_cutscene_id` does), so the assembler expands the store into "lui $at, %hi(sym)" /
    "sw .., %lo(sym)($at)" like the retail. */
 
 
-extern u32 D_00142BA0[];
+extern u32 movie_seen_flags[];
 __asm__(".extern D_001D6E90, 16");
-extern s32 D_001D6E90;
-extern s32 func_003BB7C0();
-extern s32 func_003BB7B8();
+extern s32 pending_cutscene_id;
+extern s32 transition_source_level();
+extern s32 transition_destination_level();
 /* Queues a cutscene (probably) for a level change if the change matches and its seen bit is
    still clear. A level of -1 matches any. Returns 1 when it was queued. */
-s32 func_003BE010(s32 from_level, s32 to_level, s32 cutscene) {
+s32 queue_unseen_transition_cutscene(s32 from_level, s32 to_level, s32 cutscene) {
     u32 word;
-    if (from_level == -1 || func_003BB7C0() == from_level) {
-        if (to_level == -1 || func_003BB7B8() == to_level) {
+    if (from_level == -1 || transition_source_level() == from_level) {
+        if (to_level == -1 || transition_destination_level() == to_level) {
             word = (u32)cutscene >> 2;
-            if (!(D_00142BA0[word] & (1 << (cutscene & 0x1F)))) {
-                D_001D6E90 = cutscene;
+            if (!(movie_seen_flags[word] & (1 << (cutscene & 0x1F)))) {
+                pending_cutscene_id = cutscene;
                 return 1;
             }
         }
@@ -48,7 +50,7 @@ s32 func_003BE010(s32 from_level, s32 to_level, s32 cutscene) {
 }
 /* localdecomp:end func_003BE010 */
 
-/* func_003BE0C0 (frontbin, PAL).
+/* `queue_level_change_cutscene` (frontbin, PAL).
 
    The retail bytes read the flag byte with the destination register reused as
    the address base:
@@ -69,103 +71,103 @@ s32 func_003BE010(s32 from_level, s32 to_level, s32 cutscene) {
    not seen yet). */
 
 /* localdecomp:start func_003BE0C0 */
-extern s32 func_003BE010(s32, s32, s32);
+extern s32 queue_unseen_transition_cutscene(s32, s32, s32);
 extern u8 D_001D558C;
 __asm__(".extern D_001D558C, 16");
 /* Looks for a one-off cutscene for the current level change. A few changes involving level 8 or
    0x1C are queued with id 0, which only stops the search; otherwise arriving at level 8 queues
    cutscene 0x11, and leaving it queues 0x12 when D_001D558C is set. */
-void func_003BE0C0(void) {
-    if (func_003BE010(0x1C, 8, 0)) return;
-    if (func_003BE010(8, 8, 0)) return;
-    if (func_003BE010(8, 0x1B, 0)) return;
-    if (func_003BE010(8, 0x1C, 0)) return;
-    if (func_003BE010(-1, 8, 0x11)) return;
-    if (D_001D558C != 0) func_003BE010(8, -1, 0x12);
+void queue_level_change_cutscene(void) {
+    if (queue_unseen_transition_cutscene(0x1C, 8, 0)) return;
+    if (queue_unseen_transition_cutscene(8, 8, 0)) return;
+    if (queue_unseen_transition_cutscene(8, 0x1B, 0)) return;
+    if (queue_unseen_transition_cutscene(8, 0x1C, 0)) return;
+    if (queue_unseen_transition_cutscene(-1, 8, 0x11)) return;
+    if (D_001D558C != 0) queue_unseen_transition_cutscene(8, -1, 0x12);
 }
 /* localdecomp:end func_003BE0C0 */
 
-void func_003A7480(s32);
-void func_003A7618(s32);
-extern s32 D_001D5B94;
-extern s32 D_001D6E90;
+void play_cutscene(s32);
+void play_movie(s32);
+extern s32 game_mode;
+extern s32 pending_cutscene_id;
 typedef struct { u8 pad0[0x7]; s8 f7; } S_001CCFD0_003B8C70_003B8C70;
-extern S_001CCFD0_003B8C70_003B8C70 D_001CCFD0_003BE168[];
+extern S_001CCFD0_003B8C70_003B8C70 stream_state[];
 /* localdecomp:start func_003BE168 */
-void func_003A7480(s32);
-void func_003A7618(s32);
+void play_cutscene(s32);
+void play_movie(s32);
 __asm__(".extern D_001D6E90, 16");
 __asm__(".extern D_001D5B94, 16");
 
 /* Runs the pending cutscene, if any (ids 17 and 18 are handled), then returns to game mode 6 and
    clears the request. */
-void func_003BE168(void) {
-    s32 v = D_001D6E90;
+void play_queued_cutscene(void) {
+    s32 v = pending_cutscene_id;
     if (v != 0) {
-        D_001CCFD0_003BE168->f7 = 0;
+        stream_state->f7 = 0;
         switch (v) {
         case 17:
-            func_003A7480(0x11);
+            play_cutscene(0x11);
             break;
         case 18:
-            func_003A7618(0x12);
+            play_movie(0x12);
             break;
         }
-        D_001CCFD0_003BE168->f7 = 1;
-        D_001D5B94 = 6;
-        D_001D6E90 = 0;
+        stream_state->f7 = 1;
+        game_mode = 6;
+        pending_cutscene_id = 0;
     }
 }
 /* localdecomp:end func_003BE168 */
 
 /* localdecomp:start func_003BE1F8 */
-extern u8 D_001D8CF4;
-/* Sets whether the transition screen's renderer also sends the fixed packets of func_003BE200. */
-void func_003BE1F8(s32 enabled) {
-    D_001D8CF4 = enabled;
+extern u8 transition_alt_copy;
+/* Sets whether the transition screen's renderer also sends the fixed packets of `transition_fixed_packets_append`. */
+void transition_fixed_packets_set_enabled(s32 enabled) {
+    transition_alt_copy = enabled;
 }
 /* localdecomp:end func_003BE1F8 */
 
 /* localdecomp:start func_003BE200 */
 __asm__(".extern D_001D8D00, 4");
-extern u32 *D_001DA050;
-extern u8 D_001D02D0[];
-extern u8 D_001D7300[];
-extern s32 D_001D8D00;
+extern u32 *front_dma_cursor;
+extern u8 gfx_display_copy_packet[];
+extern u8 gif_packet_test_alpha[];
+extern s32 transition_copy_preamble;
 /* Appends three DMA reference tags to the display list, each sending a prebuilt block straight
-   to the GS path: 2 quadwords from D_001D8D00, 0x29 from D_001D02D0 and 3 from D_001D7300. */
-void func_003BE200(void) {
-    D_001DA050[0] = 0x30000002;
-    D_001DA050[1] = (u32)&D_001D8D00;
-    D_001DA050[2] = 0;
-    D_001DA050[3] = 0x50000002;
-    D_001DA050 += 4;
-    D_001DA050[0] = 0x30000029;
-    D_001DA050[1] = (u32)D_001D02D0;
-    D_001DA050[2] = 0;
-    D_001DA050[3] = 0x50000029;
-    D_001DA050 += 4;
-    D_001DA050[0] = 0x30000003;
-    D_001DA050[1] = (u32)D_001D7300;
-    D_001DA050[2] = 0;
-    D_001DA050[3] = 0x50000003;
-    D_001DA050 += 4;
+   to the GS path: 2 quadwords from `transition_copy_preamble`, 0x29 from `gfx_display_copy_packet` and 3 from `gif_packet_test_alpha`. */
+void transition_fixed_packets_append(void) {
+    front_dma_cursor[0] = 0x30000002;
+    front_dma_cursor[1] = (u32)&transition_copy_preamble;
+    front_dma_cursor[2] = 0;
+    front_dma_cursor[3] = 0x50000002;
+    front_dma_cursor += 4;
+    front_dma_cursor[0] = 0x30000029;
+    front_dma_cursor[1] = (u32)gfx_display_copy_packet;
+    front_dma_cursor[2] = 0;
+    front_dma_cursor[3] = 0x50000029;
+    front_dma_cursor += 4;
+    front_dma_cursor[0] = 0x30000003;
+    front_dma_cursor[1] = (u32)gif_packet_test_alpha;
+    front_dma_cursor[2] = 0;
+    front_dma_cursor[3] = 0x50000003;
+    front_dma_cursor += 4;
 }
 /* localdecomp:end func_003BE200 */
 
 /* localdecomp:start func_003BE300 */
-extern u8 D_001D8CD1;
+extern u8 screen_load_done;
 /* Returns the flag that is set once the background level load has completed. */
-u8 func_003BE300(void) {
-    return D_001D8CD1;
+u8 level_load_is_done(void) {
+    return screen_load_done;
 }
 /* localdecomp:end func_003BE300 */
 
-/* PAL candidate for func_003BE308 (frontbin).
+/* PAL candidate for `scene_for_each_moby` (frontbin).
  *
- * Retail reaches D_001DA49C and D_001DA4A0 through lui/lw, not through $gp:
- *     lui $2, %hi(D_001DA4A0) ; lw $2, %lo(D_001DA4A0)($2)
- *     lui $16, %hi(D_001DA49C) ; lw $16, %lo(D_001DA49C)($16)
+ * Retail reaches `moby_array_begin` and `moby_array_end` through lui/lw, not through $gp:
+ *     lui $2, %hi(`moby_array_end`) ; lw $2, %lo(`moby_array_end`)($2)
+ *     lui $16, %hi(`moby_array_begin`) ; lw $16, %lo(`moby_array_begin`)($16)
  * With the file's assembler a sized scalar extern is small data, so the
  * default assembler reaches it through $gp. The project's way to get retail's
  * lui/lw form with the default assembler is the size hint .extern SYM, 16,
@@ -174,27 +176,27 @@ u8 func_003BE300(void) {
  */
 
 /* localdecomp:start func_003BE308 */
-extern u32 D_001DA49C;
-extern u32 D_001DA4A0;
+extern u32 moby_array_begin;
+extern u32 moby_array_end;
 __asm__(".extern D_001DA49C, 16");
 __asm__(".extern D_001DA4A0, 16");
 /* Calls a function on every moby in the main moby array, then on every moby of the current
    scene. */
-void func_003BE308(void (*callback)(u32)) {
+void scene_for_each_moby(void (*callback)(u32)) {
     u32 moby;
     s32 i;
-    for (moby = D_001DA49C; moby != D_001DA4A0; moby += 0x100) {
+    for (moby = moby_array_begin; moby != moby_array_end; moby += 0x100) {
         callback(moby);
     }
-    for (i = 0; i < D_00225700.n; i++) {
-        if (D_00225700.slot[i] != 0) {
-            ((void (*)(void *))callback)(D_00225700.slot[i]);
+    for (i = 0; i < moby_display_holder.n; i++) {
+        if (moby_display_holder.slot[i] != 0) {
+            ((void (*)(void *))callback)(moby_display_holder.slot[i]);
         }
     }
 }
 /* localdecomp:end func_003BE308 */
 
-/* func_003BE3B8 (frontbin, PAL).
+/* `timed_screen_init` (frontbin, PAL).
    Based on the US draft (rac3-uya-decomp func_003B8EC0, commit 13cf5c5), names moved to PAL
    addresses where known. PAL differs in the two constants: 5 instead of 6, 250 instead of 300.
 
@@ -207,40 +209,40 @@ void func_003BE308(void (*callback)(u32)) {
 
 
 /* localdecomp:start func_003BE3B8 */
-extern void func_003BBA08(s32, s32);
-extern void func_0038A238(s32);
-extern s32 D_001DA2C0;
+extern void screen_chunk_load(s32, s32);
+extern void fade_to_black(s32);
+extern s32 timed_screen_frames_left;
 __asm__(".extern D_001DA2C0, 16");
 /* Init callback of a timed screen: resets the level state and starts a 250-frame timer. Returns
    1. */
-s32 func_003BE3B8(void) {
-    func_003BBA08(0, 0);
-    func_0038A238(5);
-    D_001DA2C0 = 250;
+s32 timed_screen_init(void) {
+    screen_chunk_load(0, 0);
+    fade_to_black(5);
+    timed_screen_frames_left = 250;
     return 1;
 }
 /* localdecomp:end func_003BE3B8 */
 
 extern s16 D_0016C5A2[];
-extern s32 func_0038CAD0(s32 *);
-extern u8 D_001DA2C0_003BE3F0;
+extern s32 timer_tick(s32 *);
+extern u8 timed_screen_frames_left_003BE3F0;
 /* localdecomp:start func_003BE3F0 */
-/* US draft of func_003BE3F0 (rac3-uya-decomp func_003BE6B8, commit 13cf5c5), names moved to PAL addresses
+/* US draft of `timed_screen_update` (rac3-uya-decomp func_003BE6B8, commit 13cf5c5), names moved to PAL addresses
    where known. Not carried: differs: did not build, or built to other bytes, in PAL. */
 
 
 extern s16 D_0016C5A2_003BE3F0[];
-extern s32 func_0038CAD0_003BE3F0(s32 *);
-void func_003BDF60(s16, s32, s32, s32);
-extern u8 D_001DA2C0_003BE3F0_003BE3F0;
+extern s32 timer_tick_003BE3F0(s32 *);
+void screen_fade_update(s16, s32, s32, s32);
+extern u8 timed_screen_frames_left_003BE3F0_003BE3F0;
 
 /* Step callback of the timed screen: counts the timer down and fades in and out over 12 frames.
    Returns 1 when the timer has run out. */
-s32 func_003BE3F0(void) {
+s32 timed_screen_update(void) {
     s32 done;
 
-    done = func_0038CAD0_003BE3F0(&D_001DA2C0_003BE3F0_003BE3F0) != 0;
-    func_003BDF60(D_0016C5A2_003BE3F0[0], 0xFA, 0xC, 0xC);
+    done = timer_tick_003BE3F0(&timed_screen_frames_left_003BE3F0_003BE3F0) != 0;
+    screen_fade_update(D_0016C5A2_003BE3F0[0], 0xFA, 0xC, 0xC);
     return done;
 }
 /* localdecomp:end func_003BE3F0 */

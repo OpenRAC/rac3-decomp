@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_003F8208 (src/levels/shared/L01_003F79D8.c): 0.04 -> 0.0333333; 0.0028 -> 0.00194444 */
 #include "vu0.h"
-extern s32 func_L01_003F6060(u8 *self);
+extern s32 debris_ball_step(u8 *self);
 extern void func_00388830(void *a, void *b, f32 s);
 extern void func_00388758(void *out, void *m, void *v);
 extern void func_003BFC18(void *a, void *b, s32 c);
@@ -32,7 +33,7 @@ extern void func_L01_004A75E0_003F6060(s32 a, void *b);
 extern void func_L01_0040C260_003F6060(void *, void *, void *);
 extern u8 D_L01_001EAAC0_003F6060[];
 
-s32 func_L01_003F6060(u8 *self) {
+s32 debris_ball_step(u8 *self) {
     V4_003F5ED8_003F8208 a;
     V4_003F5ED8_003F8208 b;
     V4_003F5ED8_003F8208 c;

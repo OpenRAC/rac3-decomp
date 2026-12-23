@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_00669C50 */
 typedef struct {
@@ -6,19 +7,19 @@ typedef struct {
     s32 field8;
     u8 reservedC[0x11C];
     s32 field128;
-} State_L39_00669C50;
+} NetHeirState;
 
-extern State_L39_00669C50 D_001A5E50;
-extern void *func_L39_006699B0(void);
-extern s32 func_L39_00669978(s32, void *, s32, s32, void *);
+extern NetHeirState mp_network_state_us;
+extern void *net_msg_alloc(void);
+extern s32 net_msg_header_us(s32, void *, s32, s32, void *);
 
-/* Fetches a free entry from func_L39_006699B0 and, if there is one, fills its first word with the
- * result of func_L39_00669978(6, object, ...) using two fields of the global D_001A5E50. */
-void func_L39_00669C50(void *object) {
-    void *entry = func_L39_006699B0();
+/* Fetches a free entry from `net_msg_alloc` and, if there is one, fills its first word with the
+ * result of `net_msg_header_us`(6, object, ...) using two fields of the global `mp_network_state_us`. */
+void unit_send_ownership_us(void *object) {
+    void *entry = net_msg_alloc();
     if (entry != 0) {
-        *(s32 *)entry = func_L39_00669978(6, object, D_001A5E50.field128,
-                                          D_001A5E50.field8, entry);
+        *(s32 *)entry = net_msg_header_us(6, object, mp_network_state_us.field128,
+                                          mp_network_state_us.field8, entry);
     }
 }
 /* localdecomp:end func_L39_00669C50 */

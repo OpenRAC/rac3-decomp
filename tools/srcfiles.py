@@ -25,6 +25,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import srcnames
 import symbols
 import targets  # noqa: E402
 
@@ -335,7 +336,7 @@ def find_function(name, files=None, root=ROOT):
 
 def read_all(root=ROOT, files=None):
     """Every source file concatenated in link order (for searches and counts)."""
-    return "\n".join(read_source(rel, root) for rel, _ in (files or read_file_list()))
+    return "\n".join(srcnames.canon(read_source(rel, root)) for rel, _ in (files or read_file_list()))
 
 
 def transform_all(fn, root=ROOT, files=None, binary=False):

@@ -12,26 +12,26 @@ typedef struct {
     void *destination;
     s32 command;
     u32 options;
-} SifHeader_121C38;
+} SifCommandHeader;
 
 typedef struct {
     u32 source;
     u32 destination;
     s32 size;
     s32 attributes;
-} SifTransfer_121C38;
+} SifDmaTransfer;
 
 extern void *mp_sif_command_destination;
 extern void func_001293E0(void *, s32);
-extern s32 func_00126630(SifTransfer_121C38 *, s32);
-extern s32 func_00126620(SifTransfer_121C38 *, s32);
+extern s32 func_00126630(SifDmaTransfer *, s32);
+extern s32 func_00126620(SifDmaTransfer *, s32);
 
 /* sif_submit_command: Send packetSize bytes for command, optionally preceded by bytes from
  * source to destination. Mode selects cache handling and interrupt submission. Return a DMA
  * ID or zero. */
-s32 sif_submit_command(s32 command, s32 mode, SifHeader_121C38 *packet, s32 packetSize, s32 source, s32 destination, s32 bytes)
+s32 sif_submit_command(s32 command, s32 mode, SifCommandHeader *packet, s32 packetSize, s32 source, s32 destination, s32 bytes)
 {
-    SifTransfer_121C38 transfers[2];
+    SifDmaTransfer transfers[2];
     s32 count;
 
     /* A packet needs the 16 byte header and can carry at most 96 additional bytes. */

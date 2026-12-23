@@ -1,12 +1,13 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_0038D680();
+extern void mat4_identity();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D658 */
 /* Writes a three-row identity matrix (rows of four floats) to the first argument. */
-void func_0038D658(void) {
+void mat3_identity(void) {
     __asm__ __volatile__(
         "vmulx.xyzw $vf1, $vf0, $vf0x\n"
         "vmulx.xyzw $vf2, $vf0, $vf0x\n"
@@ -22,7 +23,7 @@ void func_0038D658(void) {
 
 /* localdecomp:start func_0038D680 */
 /* Writes a 4x4 identity matrix to the first argument. */
-void func_0038D680(void) {
+void mat4_identity(void) {
     __asm__ __volatile__(
         "vmulx.xyzw $vf1, $vf0, $vf0x\n"
         "vmulx.xyzw $vf2, $vf0, $vf0x\n"

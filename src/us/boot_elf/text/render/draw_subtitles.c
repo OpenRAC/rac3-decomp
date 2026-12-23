@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* NTSC-U counterpart of func_0038A8F8 (boot_elf). */
-extern void func_U_0038A8A0(void);
+extern void boot_subtitles_draw_us(void);
 
 /* localdecomp:start func_U_0038A8A0 */
-typedef struct { s16 start, end, text[7]; } R_0038A8F8;
-typedef struct { u8 pad[0x34]; s32 time; u8 pad38[0x14]; u8 *subs; } S_0038A8F8;
-extern S_0038A8F8 D_U_00225780_0038A8A0;
+typedef struct { s16 start, end, text[7]; } SubtitleLine;
+typedef struct { u8 pad[0x34]; s32 time; u8 pad38[0x14]; u8 *subs; } SubtitlePlayback;
+extern SubtitlePlayback D_U_00225780_0038A8A0;
 extern u8 D_00143950_0038A8A0[];
-typedef struct { s32 w, h; } Z_0038A8F8;
-extern Z_0038A8F8 D_001D4BC0_0038A8A0;
+typedef struct { s32 w, h; } ScreenExtent;
+extern ScreenExtent D_001D4BC0_0038A8A0;
 extern void func_U_00391180_0038A8A0(s32, s32, unsigned long, u8 *, s32);
 extern void func_U_003912D0_0038A8A0(s32, s32, s32, u8 *, s32);
 extern void func_U_003913E0_0038A8A0(u16 *, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -18,9 +19,9 @@ extern u32 func_0011B868_0038A8A0(u8 *);
 extern void func_U_0038C6D8_0038A8A0(s32, s32, s32, s32, s32, s32);
 
 /* from frontbin's func_0038A518 (src/frontbin/382380.c) */
-void func_U_0038A8A0(void) {
-    R_0038A8F8 *end;
-    R_0038A8F8 *p;
+void boot_subtitles_draw_us(void) {
+    SubtitleLine *end;
+    SubtitleLine *p;
     s32 idx;
     s32 ty;
     s32 t, s, e;
@@ -31,8 +32,8 @@ void func_U_0038A8A0(void) {
     else if (D_00143950_0038A8A0[0xB7] == 4) idx = D_00143950_0038A8A0[0xB7];
     else if (D_00143950_0038A8A0[0xB7] >= 2 && D_00143950_0038A8A0[0xB7] < 6) idx = D_00143950_0038A8A0[0xB7] - 1;
 
-    end = (R_0038A8F8 *)(D_U_00225780_0038A8A0.subs + ((R_0038A8F8 *)D_U_00225780_0038A8A0.subs)->text[0]);
-    p = (R_0038A8F8 *)D_U_00225780_0038A8A0.subs;
+    end = (SubtitleLine *)(D_U_00225780_0038A8A0.subs + ((SubtitleLine *)D_U_00225780_0038A8A0.subs)->text[0]);
+    p = (SubtitleLine *)D_U_00225780_0038A8A0.subs;
     ty = 0xD0;
     for (; p < end; p++) {
         s = p->start;

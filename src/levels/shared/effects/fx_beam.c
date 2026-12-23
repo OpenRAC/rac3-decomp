@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l01_001e29c0.h"
 
 typedef struct {
     f32 value;
@@ -14,42 +18,42 @@ typedef struct {
     s32 color[4];
     f32 uv[4][2];
     u8 data[32];
-} Packet_0040A8C0;
+} BeamQuadPacket;
 typedef struct {
     vu0_v4 p0;
     vu0_v4 p1;
-    Packet_0040A8C0 pkt;
+    BeamQuadPacket pkt;
     vu0_v4 dir;
     vu0_v4 view;
     vu0_v4 side;
-} Frame_0040A8C0;
-extern vu0_v4 D_L01_001E29C0;
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_003D93B0(void *, s32, s32, s32);
-extern void func_003D2DA0(void *, void *, s32);
+} BeamQuadFrame;
+extern vu0_v4 camera_position;
+extern void vec3_cross(void *, void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void fx_quad_setup(void *, s32, s32, s32);
+extern void fx_quad_draw(void *, void *, s32);
 /* Draws a camera-facing beam quad from one point to the other, width wide at the start and width
    * ratio at the end, with four corner colors and the texture scrolled by scroll. */
-void func_L01_0040A8C0(vu0_v4 *from, vu0_v4 *to, s32 tex, s32 blend, f32 width, f32 ratio, f32 scroll, s32 c0, s32 c1, s32 c2, s32 c3) {
-    Frame_0040A8C0 f;
+void fx_beam(vu0_v4 *from, vu0_v4 *to, s32 tex, s32 blend, f32 width, f32 ratio, f32 scroll, s32 c0, s32 c1, s32 c2, s32 c3) {
+    BeamQuadFrame f;
     f32 end_width, one, zero, u0, u1;
     one = 1.0f;
     f.p0 = *from;
     f.p1 = *to;
-    func_003D93B0(&f.pkt, tex, blend, 128);
+    fx_quad_setup(&f.pkt, tex, blend, 128);
     vec_sub_ba(&f.dir, &f.p1, &f.p0);
-    vec_sub_ab(&f.view, &D_L01_001E29C0, &f.p0);
-    func_0038CF68(&f.view, &f.view, one);
-    func_0038CE90(&f.side, &f.dir, &f.view);
-    func_0038CF68(&f.side, &f.side, width);
+    vec_sub_ab(&f.view, &camera_position, &f.p0);
+    vec_set_length(&f.view, &f.view, one);
+    vec3_cross(&f.side, &f.dir, &f.view);
+    vec_set_length(&f.side, &f.side, width);
     vec_add_ba(&f.pkt.pos[0], &f.side, &f.p0);
-    func_0038CF68(&f.side, &f.side, -width);
+    vec_set_length(&f.side, &f.side, -width);
     vec_add_ba(&f.pkt.pos[1], &f.side, &f.p0);
-    func_0038CE90(&f.side, &f.dir, &f.view);
+    vec3_cross(&f.side, &f.dir, &f.view);
     end_width = width * ratio;
-    func_0038CF68(&f.side, &f.side, end_width);
+    vec_set_length(&f.side, &f.side, end_width);
     vec_add_ba(&f.pkt.pos[2], &f.side, &f.p1);
-    func_0038CF68(&f.side, &f.side, -end_width);
+    vec_set_length(&f.side, &f.side, -end_width);
     vec_add_ab(&f.pkt.pos[3], &f.side, &f.p1);
     zero = 0.0f;
     u0 = scroll + zero;
@@ -70,7 +74,7 @@ void func_L01_0040A8C0(vu0_v4 *from, vu0_v4 *to, s32 tex, s32 blend, f32 width, 
     f.pkt.color[1] = c1;
     f.pkt.color[2] = c2;
     f.pkt.color[3] = c3;
-    func_003D2DA0(&f.pkt, 0, 0);
+    fx_quad_draw(&f.pkt, 0, 0);
 }
 /* localdecomp:end func_L01_0040A8C0 */
 
@@ -85,99 +89,99 @@ typedef struct {
     vu0_v4 up;       /* 0x50 */
     vu0_v4 pos;      /* 0x60 */
     vu0_v4 roll;     /* 0x70 */
-    vu0_v4 rollm[4]; /* 0x80: func_0038D830 writes a 3-row matrix here */
-} Frame_0040AAC8;
-extern vu0_v4 D_L01_001E29C0;
-typedef struct { f32 x, y, z; } V3_0040AAC8;
-extern V3_0040AAC8 D_L01_001E9080[];
+    vu0_v4 rollm[4]; /* 0x80: `mat4_from_quat_frontbin` writes a 3-row matrix here */
+} MaskedDiscFrame;
+extern vu0_v4 camera_position;
+typedef struct { f32 x, y, z; } MaskedDiscVertex;
+extern MaskedDiscVertex masked_disc_vertices[];
 /* the colour table: retail passes and walks it through an la (adjacent lui/addiu), small data to the compiler (docs/build/globals.md) */
-extern u32 D_L01_001DFA20[16] __attribute__((section(".sdata")));
+extern u32 masked_disc_vertex_colors[16] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DFA20, 64");
-extern f32 D_L01_001E9140[];
-extern f32 D_L01_002C5200[];
-extern f32 D_L01_002C5308[];
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038D028(void *, void *, void *);
-extern void func_0038D5F0(void *, void *, void *);
-extern void func_0038D750(void *, s32, f32);
-extern void func_0038D830(void *, void *);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern void func_0038C750(void);
-extern long func_00389598(s32);
-extern void func_003A9440(s32, unsigned long);
-extern void func_003D3A24(s32, void *, void *, void *, s32);
+extern f32 masked_disc_uvs[];
+extern f32 masked_disc_circle_z[];
+extern f32 masked_disc_circle_y[];
+extern void vec_set_length(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern void vec4_transform(void *, void *, void *);
+extern void matrix_multiply(void *, void *, void *);
+extern void quat_from_axis_rotation(void *, s32, f32);
+extern void mat4_from_quat_frontbin(void *, void *);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern void fx_strip_vu1_setup(void);
+extern long fx_tex0(s32);
+extern void packet_set_gs_register(s32, unsigned long);
+extern void fx_strip(s32, void *, void *, void *, s32);
 
 /* Draws a 16-sided disc facing the camera: first the mask texture, then a second texture rotated
    by uv_angle, in the given color. radius sizes the disc, uv_scale scales the texture, push
    moves it towards the camera. */
-void func_L01_0040AAC8(vu0_v4 *pos, s32 mask_texture, s32 texture, s32 colour, s32 mix, f32 radius, f32 uv_scale, f32 unused, f32 roll,
+void fx_masked_disc(vu0_v4 *pos, s32 mask_texture, s32 texture, s32 colour, s32 mix, f32 radius, f32 uv_scale, f32 unused, f32 roll,
                        f32 uv_angle, f32 push) {
-    Frame_0040AAC8 f;
+    MaskedDiscFrame f;
     f32 one, half, sn, cs, tA, tB;
     s32 i, j;
     u32 *c;
 
     one = 1.0f;
     f.pos = *pos;
-    vec_sub_ab(&f.view, &D_L01_001E29C0, &f.pos);
-    func_0038CF68(&f.view, &f.view, one);
-    func_0038CE90(&f.side, &f.view, (u8 *)&D_L01_001E29C0 + 0x40);
-    func_0038CF68(&f.side, &f.side, one);
-    func_0038CE90(&f.up, &f.side, &f.view);
+    vec_sub_ab(&f.view, &camera_position, &f.pos);
+    vec_set_length(&f.view, &f.view, one);
+    vec3_cross(&f.side, &f.view, (u8 *)&camera_position + 0x40);
+    vec_set_length(&f.side, &f.side, one);
+    vec3_cross(&f.up, &f.side, &f.view);
     if (roll != 0.0f) {
-        func_0038D750(&f.roll, 0, roll);
-        func_0038D830(&f.roll, &f.rollm[0]);
-        func_0038D5F0(&f.view, &f.view, &f.rollm[0]);
+        quat_from_axis_rotation(&f.roll, 0, roll);
+        mat4_from_quat_frontbin(&f.roll, &f.rollm[0]);
+        matrix_multiply(&f.view, &f.view, &f.rollm[0]);
     }
     uv_scale = one / uv_scale;
-    func_0038CE20(&f.off, &f.view, push);
+    vec_scale(&f.off, &f.view, push);
     vec_add_ab(&f.pos, &f.pos, &f.off);
     half = 0.5f;
-    func_0038CE20(&f.side, &f.side, radius);
-    func_0038CE20(&f.up, &f.up, radius);
+    vec_scale(&f.side, &f.side, radius);
+    vec_scale(&f.up, &f.up, radius);
     qzero(&f.q);
-    for (i = 0, c = D_L01_001DFA20; i < 16; i++) {
+    for (i = 0, c = masked_disc_vertex_colors; i < 16; i++) {
         j = (i * ((((i & 1) << 1) - 1) << 2)) & 0x3C;
-        f.q.y = D_L01_002C5308[j];
-        f.q.z = D_L01_002C5200[j];
-        func_0038D028(&f.r2, &f.q, &f.view);
-        D_L01_001E9080[i].x = f.r2.x;
-        D_L01_001E9080[i].y = f.r2.y;
-        D_L01_001E9080[i].z = f.r2.z;
+        f.q.y = masked_disc_circle_y[j];
+        f.q.z = masked_disc_circle_z[j];
+        vec4_transform(&f.r2, &f.q, &f.view);
+        masked_disc_vertices[i].x = f.r2.x;
+        masked_disc_vertices[i].y = f.r2.y;
+        masked_disc_vertices[i].z = f.r2.z;
         *c++ = 0x80808080;
-        D_L01_001E9140[i * 2] = f.q.y * half * uv_scale + half;
-        D_L01_001E9140[i * 2 + 1] = f.q.z * half * uv_scale + half;
+        masked_disc_uvs[i * 2] = f.q.y * half * uv_scale + half;
+        masked_disc_uvs[i * 2 + 1] = f.q.z * half * uv_scale + half;
     }
-    func_003A9440(8, 5);
-    func_003A9440(0x14, 0xFF9000000260UL);
-    func_003A9440(0x47, 0x513F1UL);
-    func_0038C750();
-    func_003A9440(6, func_00389598(mask_texture));
-    func_003A9440(0x42, 0x800000006AUL);
-    func_003D3A24(16, D_L01_001E9080, D_L01_001DFA20, D_L01_001E9140, 1);
-    sn = func_0038D098(uv_angle);
-    cs = func_0038D0B0(uv_angle);
+    packet_set_gs_register(8, 5);
+    packet_set_gs_register(0x14, 0xFF9000000260UL);
+    packet_set_gs_register(0x47, 0x513F1UL);
+    fx_strip_vu1_setup();
+    packet_set_gs_register(6, fx_tex0(mask_texture));
+    packet_set_gs_register(0x42, 0x800000006AUL);
+    fx_strip(16, masked_disc_vertices, masked_disc_vertex_colors, masked_disc_uvs, 1);
+    sn = fast_cos(uv_angle);
+    cs = fast_sin(uv_angle);
     for (i = 0; i < 16; i++) {
         j = (i * ((((i & 1) << 1) - 1) << 2)) & 0x3C;
-        D_L01_001DFA20[i] = colour;
-        tB = D_L01_002C5308[j];
-        tA = D_L01_002C5200[j];
+        masked_disc_vertex_colors[i] = colour;
+        tB = masked_disc_circle_y[j];
+        tA = masked_disc_circle_z[j];
         f.q.z = tA;
         f.q.y = tB;
-        D_L01_001E9140[i * 2] = (tB * sn - tA * cs) * 0.5f * uv_scale + 0.5f;
-        D_L01_001E9140[i * 2 + 1] = (tA * sn + tB * cs) * 0.5f * uv_scale + 0.5f;
+        masked_disc_uvs[i * 2] = (tB * sn - tA * cs) * 0.5f * uv_scale + 0.5f;
+        masked_disc_uvs[i * 2 + 1] = (tA * sn + tB * cs) * 0.5f * uv_scale + 0.5f;
     }
-    func_003A9440(6, func_00389598(texture));
+    packet_set_gs_register(6, fx_tex0(texture));
     if (mix != 0) {
-        func_003A9440(0x42, 0x8000000054UL);
+        packet_set_gs_register(0x42, 0x8000000054UL);
     } else {
-        func_003A9440(0x42, 0x8000000058UL);
+        packet_set_gs_register(0x42, 0x8000000058UL);
     }
-    func_003D3A24(16, D_L01_001E9080, D_L01_001DFA20, D_L01_001E9140, 1);
-    func_003A9440(0x47, 0x5360BUL);
+    fx_strip(16, masked_disc_vertices, masked_disc_vertex_colors, masked_disc_uvs, 1);
+    packet_set_gs_register(0x47, 0x5360BUL);
 }
 /* localdecomp:end func_L01_0040AAC8 */
 

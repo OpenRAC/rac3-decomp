@@ -1,10 +1,13 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L39_00550D48.c, which this file was cut from */
-extern s32 func_L39_00551918(u8 *);
+extern s32 sniper_trail_update_mp(u8 *);
 
 /* declared by functions of L39_00551918.c, which this file was cut from */
-extern u8 D_L39_003C13E0[];
+extern u8 sniper_trail_points_mp[];
 
 /* localdecomp:start func_L39_00551A38 */
 #include "vu0.h"
@@ -14,21 +17,21 @@ typedef struct {
     u32 color[4];
     f32 uv[8];
     u8 pad[0x20];
-} Quad_00551A38;
+} SniperTrailQuadMp;
 
-extern u8 D_L39_003C13E0[];
-extern u8 D_L39_004997E0[];
-extern void func_003D93B0(void *, s32, s32, s32);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern void func_003D2DA0(void *, void *, s32);
+extern u8 sniper_trail_points_mp[];
+extern u8 hero_value_decode_table[];
+extern void fx_quad_setup(void *, s32, s32, s32);
+extern void vec3_cross(void *, void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern void vec_scale(void *, void *, f32);
+extern s32 colour_lerp(s32, s32, f32);
+extern void fx_quad_draw(void *, void *, s32);
 
-typedef struct Pt_00551A38 {
+typedef struct SniperTrailDrawPointMp {
     vu0_v4 pos;
     u8 pad10[0x20];
-} Pt_00551A38;
+} SniperTrailDrawPointMp;
 
 typedef union Buf_00551A38 {
     u8 b[8];
@@ -39,11 +42,11 @@ typedef union Buf_00551A38 {
 /* Draws the shot's trail as two camera-facing ribbons, a narrow one and one three times wider,
    with colors graded along the length and alpha fading with the trail's timer. The alpha is
    halved for a local hero whose decoded byte is 0x1D or whose word at +0x1310 is set. */
-void func_L39_00551A38(u8 *moby) {
-    Quad_00551A38 core_quad;
-    Quad_00551A38 glow_quad;
+void sniper_trail_draw_mp(u8 *moby) {
+    SniperTrailQuadMp core_quad;
+    SniperTrailQuadMp glow_quad;
     u8 *shot = *(u8 **)(moby + 0x68);
-    Pt_00551A38 *points;
+    SniperTrailDrawPointMp *points;
     f32 fade;
     s32 c0, c1, c2, c3;
     s32 alpha;
@@ -56,8 +59,8 @@ void func_L39_00551A38(u8 *moby) {
     if (*(s16 *)(shot + 0x30) < 2 || *(s16 *)(shot + 0x32) == 0) {
         return;
     }
-    points = (Pt_00551A38 *)(D_L39_003C13E0 + shot[0x3A] * 0x12C0);
-    func_003D93B0(&core_quad, 0xE, 1, 0x80);
+    points = (SniperTrailDrawPointMp *)(sniper_trail_points_mp + shot[0x3A] * 0x12C0);
+    fx_quad_setup(&core_quad, 0xE, 1, 0x80);
     core_quad.uv[0] = 0.0f;
     core_quad.uv[2] = 0.0f;
     core_quad.uv[4] = 1.0f;
@@ -68,7 +71,7 @@ void func_L39_00551A38(u8 *moby) {
     core_quad.uv[7] = 1.0f;
     core_quad.uv[0] = core_quad.uv[2] = *(f32 *)(shot + 0x48) + core_quad.uv[0];
     core_quad.uv[4] = core_quad.uv[6] = *(f32 *)(shot + 0x48) + core_quad.uv[4];
-    func_003D93B0(&glow_quad, 0xE, 1, 0x80);
+    fx_quad_setup(&glow_quad, 0xE, 1, 0x80);
     glow_quad.uv[0] = 0.0f;
     glow_quad.uv[2] = 0.0f;
     glow_quad.uv[4] = 1.0f;
@@ -93,7 +96,7 @@ void func_L39_00551A38(u8 *moby) {
             s32 j;
             u8 *d = cr.b;
             for (j = 0; j < 40; j += 5) {
-                *d++ = D_L39_004997E0[m + ((k + j) & 7) * 255];
+                *d++ = hero_value_decode_table[m + ((k + j) & 7) * 255];
             }
             a = cr.w[0] ^ (u32)q;
             cr.w[0] = a;
@@ -119,29 +122,29 @@ void func_L39_00551A38(u8 *moby) {
 
     vec_sub_ab(&to_camera, &points[0], *(u8 **)(shot + 0x3C) + 0x23A0);
     vec_sub_ab(&segment, &points[1], &points[0]);
-    func_0038CE90(&cr.v, &segment, &to_camera);
-    func_0038CF68(&side, &cr.v, points[0].pos.w);
+    vec3_cross(&cr.v, &segment, &to_camera);
+    vec_set_length(&side, &cr.v, points[0].pos.w);
     vec_add_ba(core_quad.v[0], &points[0], &side);
     vec_sub_ab(core_quad.v[1], &points[0], &side);
-    func_0038CE20(&side, &side, 3.0f);
+    vec_scale(&side, &side, 3.0f);
     vec_add_ba(glow_quad.v[0], &points[0], &side);
     vec_sub_ab(glow_quad.v[1], &points[0], &side);
     inv = 1.0f / (f32)*(s16 *)(shot + 0x30);
     for (i = 1; i < *(s16 *)(shot + 0x30); i++) {
         vec_sub_ab(&to_camera, &points[i], *(u8 **)(shot + 0x3C) + 0x23A0);
         vec_sub_ab(&segment, &points[i], &points[i - 1]);
-        func_0038CE90(&cr.v, &segment, &to_camera);
-        func_0038CF68(&side, &cr.v, points[i].pos.w);
+        vec3_cross(&cr.v, &segment, &to_camera);
+        vec_set_length(&side, &cr.v, points[i].pos.w);
         vec_add_ba(core_quad.v[2], &points[i], &side);
         vec_sub_ab(core_quad.v[3], &points[i], &side);
-        func_0038CE20(&side, &side, 3.0f);
+        vec_scale(&side, &side, 3.0f);
         t = (f32)i * inv;
         vec_add_ba(glow_quad.v[2], &points[i], &side);
         vec_sub_ab(glow_quad.v[3], &points[i], &side);
-        core_quad.color[2] = core_quad.color[3] = func_0038DBD8(c0, c1, t);
-        glow_quad.color[2] = glow_quad.color[3] = func_0038DBD8(c2, c3, t);
-        func_003D2DA0(&core_quad, 0, 0);
-        func_003D2DA0(&glow_quad, 0, 0);
+        core_quad.color[2] = core_quad.color[3] = colour_lerp(c0, c1, t);
+        glow_quad.color[2] = glow_quad.color[3] = colour_lerp(c2, c3, t);
+        fx_quad_draw(&core_quad, 0, 0);
+        fx_quad_draw(&glow_quad, 0, 0);
         *(vu0_q *)core_quad.v[0] = *(vu0_q *)core_quad.v[2];
         *(vu0_q *)core_quad.v[1] = *(vu0_q *)core_quad.v[3];
         *(vu0_q *)glow_quad.v[0] = *(vu0_q *)glow_quad.v[2];

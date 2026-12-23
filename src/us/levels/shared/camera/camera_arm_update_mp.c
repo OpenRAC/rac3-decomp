@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0056CFF8 (src/levels/shared/L39_0056CC48.c) */
 #include "vu0.h"
-extern u8 D_L39_0024DF80[];
-extern vu0_v4 D_L39_0025F860;
+extern u8 mp_game_cameras_us[];
+extern vu0_v4 coll_hit_point_mp_us;
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388730(void *, void *);
 extern void func_003886E8(void *, void *, f32);
-extern s32 func_L01_003E2378(void *);
+extern s32 point_in_camera_collider(void *);
 
 /* localdecomp:start func_L39_0056C308 */
 #include "vu0.h"
@@ -35,7 +37,7 @@ typedef struct {
     V_0056CFF8 v; /* 0x00 */
     u8 pad10[0x2C - 0x10];
     f32 f2C; /* 0x2C */
-} D_0056CFF8;
+} CameraArm;
 
 typedef struct {
     u8 pad0[0x30];
@@ -47,25 +49,25 @@ typedef struct {
     u8 pad3C[0x4C - 0x3C];
     s16 h4C;
     s16 h4E;
-} E_0056CFF8;
+} CameraArmState;
 
 typedef struct {
     u8 pad0[0x60];
     C_0056CFF8 c;  /* 0x60 */
     u8 padC0[0x180 - 0xC0];
-    D_0056CFF8 d;  /* 0x180 */
+    CameraArm d;  /* 0x180 */
     u8 pad1B0[0x210 - 0x1B0];
-    E_0056CFF8 e;  /* 0x210 */
-} B_0056CFF8;
+    CameraArmState e;  /* 0x210 */
+} CameraFollowVars;
 
 typedef struct {
     u8 pad0[0x30];
     V_0056CFF8 pos; /* 0x30 */
     u8 pad40[0x70 - 0x40];
-    B_0056CFF8 *base; /* 0x70 */
+    CameraFollowVars *base; /* 0x70 */
     u8 pad74[0x94 - 0x74];
     s32 idx; /* 0x94 */
-} S_0056CFF8;
+} FollowCameraObject;
 
 typedef struct {
     u8 pad0[0x80];
@@ -98,11 +100,11 @@ typedef struct {
     u8 pad458[0x460 - 0x458];
 } P_0056CFF8;
 
-extern u8 D_L39_0024DF80[];
-extern s32 D_L39_0024B958[] __attribute__((section(".sdata")));
-extern M_0056CFF8 *D_L39_002638C0[];
-extern M_0056CFF8 *D_L39_003CE640[];
-extern vu0_v4 D_L39_0025F860;
+extern u8 mp_game_cameras_us[];
+extern s32 camera_line_coll_flags_mp_us[] __attribute__((section(".sdata")));
+extern M_0056CFF8 *coll_query_moby_list_us[];
+extern M_0056CFF8 *camera_arm_hidden_coll_mobys_us[];
+extern vu0_v4 coll_hit_point_mp_us;
 extern f32 D_L39_0024B7B8 __attribute__((section(".sdata")));
 extern s32 D_001D7B10_sda;
 __asm__(".extern D_L39_0024B7B8, 4");
@@ -110,36 +112,36 @@ __asm__(".extern D_001D7B10_sda, 4");
 
 extern void func_003886C0(void *, void *, void *, f32);
 extern s32 func_003CF790(void *, s32, void *, void *, f32);
-extern void func_L01_003E70A0(s32, f32, f32, f32);
-extern s32 func_L01_004435E8(char *);
+extern void camera_set_arm_sweep(s32, f32, f32, f32);
+extern s32 moby_damageable(char *);
 extern f32 func_00388730(void *, void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388990(f32);
 extern void func_00388758(void *, void *, void *);
 extern void func_00389158(void *, void *, void *, f32);
-extern s32 func_L39_0056BF58(u8 *);
-extern s32 func_L01_003E5C20(void *);
-extern s32 func_L01_003E5930(void *);
+extern s32 camera_arm_sweep_mp(u8 *);
+extern s32 camera_obstacle_none(void *);
+extern s32 camera_end_sphere(void *);
 extern s32 func_003883C8(void *);
 extern f32 func_003BE6A8(f32, f32, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern s32 func_L01_003E2378(void *);
-extern void func_L39_0057A518(s32, s32);
+extern s32 point_in_camera_collider(void *);
+extern void camera_reset_follow_mp(s32, s32);
 extern f32 func_00388770(void *);
 
-void func_L39_0056C308(S_0056CFF8 *self) {
+void camera_arm_update_mp(FollowCameraObject *self) {
     V_0056CFF8 v0;
     V_0056CFF8 v10;
     V_0056CFF8 v20;
     V_0056CFF8 v30;
     V_0056CFF8 v40;
-    P_0056CFF8 *p = &((P_0056CFF8 *)D_L39_0024DF80)[self->idx];
-    B_0056CFF8 *base = self->base;
+    P_0056CFF8 *p = &((P_0056CFF8 *)mp_game_cameras_us)[self->idx];
+    CameraFollowVars *base = self->base;
     R_0056CFF8 *r = &p->r;
     C_0056CFF8 *c = &base->c;
-    E_0056CFF8 *e;
-    D_0056CFF8 *d = &base->d;
+    CameraArmState *e;
+    CameraArm *d = &base->d;
     T_0056CFF8 *t;
     f32 len;
     s32 flag = 0;
@@ -159,15 +161,15 @@ void func_L39_0056C308(S_0056CFF8 *self) {
     n = func_003CF790(&v0, 1, r->pF0, 0, len * 0.5f);
     if (n > 0) {
         for (i = 0; i < n; i++) {
-            M_0056CFF8 *m = D_L39_002638C0[i];
+            M_0056CFF8 *m = coll_query_moby_list_us[i];
             if (m->hAA == 0x191F || m->hAA == 0x1920) {
-                func_L01_003E70A0(self->idx, -1.0f, -1.0f, D_L39_0024B7B8);
+                camera_set_arm_sweep(self->idx, -1.0f, -1.0f, D_L39_0024B7B8);
             }
-            if (m->w98 != 0 && (!func_L01_004435E8((char *)m) || m->hAA == 0xB6B)) {
+            if (m->w98 != 0 && (!moby_damageable((char *)m) || m->hAA == 0xB6B)) {
                 if (m->hAA != 0x477 && m->hAA != 0xB && m->hAA != 0x1AD6 && m->hAA != 0x1ADA &&
                     m->hAA != 0x1944 && m->hAA != 0x18DE && m->hAA != 0x1F89 && m->hAA != 0x1CAA &&
                     m->hAA != 0x109E && m->hAA != 0x109F) {
-                    D_L39_003CE640[nsaved++] = m;
+                    camera_arm_hidden_coll_mobys_us[nsaved++] = m;
                     m->w98 = 0;
                 } else {
                     vec_sub_ab(&v10, &m->pos, &c->pos);
@@ -189,14 +191,14 @@ void func_L39_0056C308(S_0056CFF8 *self) {
     }
 
     if (e->h4E == 0) {
-        if (func_L39_0056BF58((u8 *)self)) {
+        if (camera_arm_sweep_mp((u8 *)self)) {
             flag = 1;
         }
-        if (func_L01_003E5C20(self)) {
+        if (camera_obstacle_none(self)) {
             flag = 1;
         }
     }
-    if (func_L01_003E5930(self)) {
+    if (camera_end_sphere(self)) {
         flag = 1;
     }
     x = d->f2C;
@@ -231,15 +233,15 @@ void func_L39_0056C308(S_0056CFF8 *self) {
 
     set = 0;
     vec_add_ab(&v10, d, &c->pos);
-    if (!(D_L39_0024B958[self->idx] & 0x20)) {
-        D_L39_0024B958[self->idx] |= 0x20;
+    if (!(camera_line_coll_flags_mp_us[self->idx] & 0x20)) {
+        camera_line_coll_flags_mp_us[self->idx] |= 0x20;
         set = 1;
     }
     if (r->w100 != 0x31 && D_001D7B10_sda == -1 && e->h4E == 0 &&
-        func_003CE740(&c->pos, &v10, D_L39_0024B958[self->idx], r->pF0, 0) &&
-        !func_L01_003E2378(&D_L39_0025F860)) {
+        func_003CE740(&c->pos, &v10, camera_line_coll_flags_mp_us[self->idx], r->pF0, 0) &&
+        !point_in_camera_collider(&coll_hit_point_mp_us)) {
         if (++e->h4C >= 30) {
-            func_L39_0057A518(self->idx, 1);
+            camera_reset_follow_mp(self->idx, 1);
         }
     } else {
         e->h4C = 0;
@@ -251,14 +253,14 @@ void func_L39_0056C308(S_0056CFF8 *self) {
     func_00388830(&v20, &v20, 1.0f);
     if ((30.0f < dist && p->w454 >= 9) ||
         (r->w11C > 0 && func_00388730(&v20, &r->v80) > 0.0f && dist < 20.0f &&
-         func_003CE740(&self->pos, &v10, D_L39_0024B958[self->idx], r->pF0, 0))) {
-        func_L39_0057A518(self->idx, 0);
+         func_003CE740(&self->pos, &v10, camera_line_coll_flags_mp_us[self->idx], r->pF0, 0))) {
+        camera_reset_follow_mp(self->idx, 0);
     }
     if (set) {
-        D_L39_0024B958[self->idx] &= ~0x20;
+        camera_line_coll_flags_mp_us[self->idx] &= ~0x20;
     }
     for (j = 0; j < nsaved; j++) {
-        D_L39_003CE640[j]->w98 = D_L39_003CE640[j]->p24->w10;
+        camera_arm_hidden_coll_mobys_us[j]->w98 = camera_arm_hidden_coll_mobys_us[j]->p24->w10;
     }
 }
 /* localdecomp:end func_L39_0056C308 */

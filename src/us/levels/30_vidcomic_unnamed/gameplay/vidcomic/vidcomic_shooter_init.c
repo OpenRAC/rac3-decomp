@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_30.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L30_0034B688 (src/levels/30_vidcomic_unnamed/L30_00349390.c) */
 /* localdecomp:start func_L30_0034A7E8 */
@@ -23,11 +25,11 @@ extern f32 D_001DD484_sda;
 __asm__(".extern D_001DD484_sda, 4");
 extern f32 D_001DD488_sda;
 __asm__(".extern D_001DD488_sda, 4");
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Initialises a moby's data block with a 0.75 scale and three small rotation rates converted from
  * degrees, sets flag 0x100 on the moby and switches it to state 1. */
-void func_L30_0034A7E8(Q_0034A7E8 *a0) {
+void vidcomic_shooter_init(Q_0034A7E8 *a0) {
     P_0034A7E8 *p = a0->f68;
 
     p->f60 = 0.75f;
@@ -35,6 +37,6 @@ void func_L30_0034A7E8(Q_0034A7E8 *a0) {
     p->fA8 = D_001DD484_sda * 0.017453292f * 0.00027777778f;
     p->fAC = D_001DD488_sda * 0.017453292f * 0.016666668f;
     a0->f34 |= 0x100;
-    func_L01_00441FB8(a0, 1, -1);
+    moby_set_state(a0, 1, -1);
 }
 /* localdecomp:end func_L30_0034A7E8 */

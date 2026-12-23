@@ -1,44 +1,50 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_24.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_24.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l24_001df51c.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L24_00359528 */
 typedef struct {
     s32 anim_index;
     f32 activate_range;
-} S_359528;
-extern u8 D_001A4C60[];
-extern u8 *D_001D52FC;
-extern f32 func_0038CF38(void *, void *);
-extern void func_L01_00452560(s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_003C3A10(void *, s32, s32, s32);
+} MuseumExhibitPvars;
+extern u8 hero_position[];
+extern u8 *hero_pad;
+extern f32 vec_distance_xy(void *, void *);
+extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_blend(void *, s32, s32, s32);
 
 /* Update of a display exhibit: while the hero is within range it shows a prompt, and each press
    of triangle moves it to the next of its class's animations, wrapping at the end. */
-void func_L24_00359528(u8 *moby) {
-    S_359528 *pvars = *(S_359528 **)(moby + 0x68);
+void museum_exhibit_update(u8 *moby) {
+    MuseumExhibitPvars *pvars = *(MuseumExhibitPvars **)(moby + 0x68);
     switch (moby[0x20]) {
     case 0:
         pvars->anim_index = 0;
-        func_L01_004450F0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (func_0038CF38(D_001A4C60, moby + 0x10) <= pvars->activate_range) {
-            func_L01_00452560(0, 1, 0x16BE, 1, 0, 0, 0);
-            if (*(u32 *)(D_001D52FC + 0x1A4) & 0x10) {
+        if (vec_distance_xy(hero_position, moby + 0x10) <= pvars->activate_range) {
+            message_slot_show(0, 1, 0x16BE, 1, 0, 0, 0);
+            if (*(u32 *)(hero_pad + 0x1A4) & 0x10) {
                 pvars->anim_index++;
                 if (pvars->anim_index >= *(u8 *)(*(u8 **)(moby + 0x24) + 0xC)) {
                     pvars->anim_index = 0;
                 }
-                func_L01_004450F0(moby, 2, -1);
+                moby_set_state(moby, 2, -1);
             }
         }
         break;
     case 2:
         if (moby[0x43] != pvars->anim_index) {
-            func_003C3A10(moby, pvars->anim_index, 0, 10);
+            moby_anim_blend(moby, pvars->anim_index, 0, 10);
         }
-        func_L01_004450F0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     }
 }
@@ -47,18 +53,18 @@ void func_L24_00359528(u8 *moby) {
 /* localdecomp:start func_L24_00359650 */
 typedef int Q_00359650 __attribute__((mode(TI)));
 typedef struct { u8 pad0[0x160]; f32 x160; f32 x164; } S_00359650;
-extern f32 D_L24_001DD5F0;
-extern f32 D_L24_001DD5EC;
-extern f32 D_L24_001DD60C;
-extern f32 D_L24_001DD608;
-extern f32 D_L24_001DD5BC;
-extern f32 D_L24_001DD5D4;
-extern f32 D_L24_001DD638;
-extern s32 D_L24_001DD63C;
-extern s32 D_L24_001DD640;
-extern s32 D_L24_001DD644;
-extern s32 D_L24_001DD648;
-extern s32 D_L24_001DD64C;
+extern f32 hover_enemy_state3_jitter;
+extern f32 hover_enemy_state3_arrive_distance;
+extern f32 hover_enemy_state4_jitter;
+extern f32 hover_enemy_state4_arrive_distance;
+extern f32 hover_enemy_lunge_range;
+extern f32 hover_enemy_lunge_distance;
+extern f32 hover_enemy_tilt_limit_inverse;
+extern s32 hover_enemy_recover_delay_max;
+extern s32 hover_enemy_mode_delay_max;
+extern s32 hover_enemy_calm_delay_min;
+extern s32 hover_enemy_attack_delay_min;
+extern s32 hover_enemy_charge_time;
 __asm__(".extern D_L24_001DD5F0, 4");
 __asm__(".extern D_L24_001DD5EC, 4");
 __asm__(".extern D_L24_001DD60C, 4");
@@ -72,36 +78,36 @@ __asm__(".extern D_L24_001DD644, 4");
 __asm__(".extern D_L24_001DD648, 4");
 __asm__(".extern D_L24_001DD64C, 4");
 extern u8 D_L24_001D9A20[] __attribute__((section(".sdata")));
-extern void func_L24_0035A908(void *, s32);
-extern void func_L24_0035AB58(void *);
-extern void func_L24_00359FE0(u8 *);
-extern s32 func_L24_0035A470(u8 *);
-extern s32 func_0038CB00(void *);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382468(s32);
-extern f32 func_003824E0(f32, f32);
-extern s32 func_L01_004561E0(void *);
-extern s32 func_L01_00454370(void *, void *);
-extern void func_L02_003A5010(s32);
-extern void func_L01_00315900(void *, s32, s32);
-extern s32 func_L01_0044E1B8(void *, f32);
-extern f32 func_L01_004395E0(void *);
-extern s32 func_L24_003A4E60(void *, void *, void *, f32);
-extern void func_L24_003A5360(void *, void *);
-extern void func_L24_0035ABD0(void *, s32);
-extern s32 func_L24_0035B0D0(void *);
-extern s32 func_L24_0035ACB0(void *, s32, s32);
-extern void func_L24_0035A970(void *, s32);
-extern s32 func_L24_0035A580(void *);
-extern f32 func_0038CE68(void *, void *);
-extern f32 func_0038D0C8(f32);
-extern void func_L24_0035B1F8(void *, f32);
-extern void func_0038CF68(void *, void *, f32);
+extern void hover_enemy_end_charge(void *, s32);
+extern void hover_enemy_try_change_mode(void *);
+extern void hover_enemy_common_update(u8 *);
+extern s32 hover_enemy_can_see_target(u8 *);
+extern s32 timer_tick_short(void *);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern f32 rand_range(f32, f32);
+extern s32 moby_substate_entered(void *);
+extern s32 enemy_knockback_update(void *, void *);
+extern void flying_enemy_report_killed(s32);
+extern void death_list_add(void *, s32, s32);
+extern s32 anim_frame_reached(void *, f32);
+extern f32 moby_anim_frame_number(void *);
+extern s32 mover_step(void *, void *, void *, f32);
+extern void mover_stop_and_fall(void *, void *);
+extern void hover_enemy_enter_mode(void *, s32);
+extern s32 pick_random_reachable_point(void *);
+extern s32 museum_enemy_set_state(void *, s32, s32);
+extern void hover_enemy_steer_by_anim_frame(void *, s32);
+extern s32 hover_enemy_charge_step(void *);
+extern f32 vec3_dot(void *, void *);
+extern f32 fast_asin(f32);
+extern void start_four_frame_turn(void *, f32);
+extern void vec_set_length(void *, void *, f32);
 
 /* Per-frame behavior update of a hovering enemy: picks a new behavior as its timers and target
    sighting change, then runs the current state, covering wandering, aiming, a flying charge at
    the hero and recovery. */
-void func_L24_00359650(u8 *moby)
+void hover_enemy_update(u8 *moby)
 {
     u8 *pvars = *(u8 **)(moby + 0x68);
     S_00359650 *sv = (S_00359650 *)pvars;
@@ -110,7 +116,7 @@ void func_L24_00359650(u8 *moby)
     f32 lunge[4] __attribute__((aligned(16)));
     f32 *lunge_dir;
 
-    func_L24_00359FE0(moby);
+    hover_enemy_common_update(moby);
     /* +0x95 is the current behavior, pvars +0x198 the one wanted next, and +0x20 the state
        within it. */
     mode = moby[0x95];
@@ -118,165 +124,165 @@ void func_L24_00359650(u8 *moby)
     case 1:
         if (pvars[0x199] != 0 && pvars[0x198] != 2) {
             pvars[0x198] = 2;
-            r = func_00382498(0, D_L24_001DD640);
+            r = rand_int(0, hover_enemy_mode_delay_max);
             pvars[0x199] = 0;
             *(s16 *)(pvars + 0x194) = (r * 5 + 2) / 6;
         }
-        if (func_L24_0035A470(moby) != 0 && func_0038CB00(pvars + 0x222) != 0 && pvars[0x198] != 2) {
+        if (hover_enemy_can_see_target(moby) != 0 && timer_tick_short(pvars + 0x222) != 0 && pvars[0x198] != 2) {
             pvars[0x198] = 2;
-            r = func_00382498(0, D_L24_001DD640);
+            r = rand_int(0, hover_enemy_mode_delay_max);
             *(s16 *)(pvars + 0x194) = (r * 5 + 2) / 6;
         }
         break;
     case 2:
-        if (func_L01_004561E0(moby) != 0) {
+        if (moby_substate_entered(moby) != 0) {
             pvars[0x198] = 1;
-            r = func_00382498(0, D_L24_001DD640);
-            *(s16 *)(pvars + 0x194) = ((D_L24_001DD644 + r) * 5 + 2) / 6;
+            r = rand_int(0, hover_enemy_mode_delay_max);
+            *(s16 *)(pvars + 0x194) = ((hover_enemy_calm_delay_min + r) * 5 + 2) / 6;
         }
-        if (func_L24_0035A470(moby) != 0 && func_0038CB00(pvars + 0x226) != 0 && pvars[0x198] != 3) {
+        if (hover_enemy_can_see_target(moby) != 0 && timer_tick_short(pvars + 0x226) != 0 && pvars[0x198] != 3) {
             pvars[0x198] = 3;
-            r = func_00382498(0, D_L24_001DD640);
+            r = rand_int(0, hover_enemy_mode_delay_max);
             *(s16 *)(pvars + 0x194) = (r * 5 + 2) / 6;
         }
         break;
     case 3:
-        if (func_L24_0035A470(moby) == 0 && pvars[0x198] != 2) {
-            func_L24_0035A908(moby, 0);
+        if (hover_enemy_can_see_target(moby) == 0 && pvars[0x198] != 2) {
+            hover_enemy_end_charge(moby, 0);
             pvars[0x198] = 2;
-            r = func_00382498(0, D_L24_001DD640);
+            r = rand_int(0, hover_enemy_mode_delay_max);
             *(s16 *)(pvars + 0x194) = (r * 5 + 2) / 6;
         }
         break;
     case 4:
-        if (func_L01_004561E0(moby) != 0) {
+        if (moby_substate_entered(moby) != 0) {
             pvars[0x198] = mode;
         }
-        r = func_L01_00454370(moby, pvars + 0x70);
+        r = enemy_knockback_update(moby, pvars + 0x70);
         if (r & 1) {
-            func_L02_003A5010((s32)moby);
-            func_L01_00315900(moby, 0, 0);
+            flying_enemy_report_killed((s32)moby);
+            death_list_add(moby, 0, 0);
             return;
         }
         if (r & 2) {
-            if (*(s16 *)(pvars + 0x144) == 1 && func_L24_0035A470(moby) != 0) {
+            if (*(s16 *)(pvars + 0x144) == 1 && hover_enemy_can_see_target(moby) != 0) {
                 pvars[0x198] = 3;
             } else {
                 pvars[0x198] = 2;
             }
-            r = func_00382498(0, D_L24_001DD63C);
+            r = rand_int(0, hover_enemy_recover_delay_max);
             *(s16 *)(pvars + 0x194) = (r * 5 + 2) / 6;
         }
         break;
     }
-    func_L24_0035AB58(moby);
+    hover_enemy_try_change_mode(moby);
     switch (moby[0x20]) {
     case 1:
-        if (func_L01_0044E1B8(moby, 29.0f) != 0) {
-            func_L24_0035ABD0(moby, 1);
+        if (anim_frame_reached(moby, 29.0f) != 0) {
+            hover_enemy_enter_mode(moby, 1);
             return;
         }
         break;
     case 2:
-        if (func_L01_0044E1B8(moby, 89.0f) != 0) {
-            func_L24_0035ABD0(moby, 1);
+        if (anim_frame_reached(moby, 89.0f) != 0) {
+            hover_enemy_enter_mode(moby, 1);
             return;
         }
         break;
     case 3:
-        if ((func_L24_003A4E60(pvars + 0x1C0, moby, pvars + 0x160, -9999999827968.0f) & 0xA) != 0) {
+        if ((mover_step(pvars + 0x1C0, moby, pvars + 0x160, -9999999827968.0f) & 0xA) != 0) {
             *(Q_00359650 *)(pvars + 0x160) = *(Q_00359650 *)(pvars + 0x150);
-            sv->x160 += func_003824E0(-D_L24_001DD5F0, D_L24_001DD5F0);
-            sv->x164 += func_003824E0(-D_L24_001DD5F0, D_L24_001DD5F0);
+            sv->x160 += rand_range(-hover_enemy_state3_jitter, hover_enemy_state3_jitter);
+            sv->x164 += rand_range(-hover_enemy_state3_jitter, hover_enemy_state3_jitter);
         }
-        if (func_0038CF38(moby + 0x10, pvars + 0x160) < D_L24_001DD5EC) {
-            func_L24_0035ABD0(moby, 1);
+        if (vec_distance_xy(moby + 0x10, pvars + 0x160) < hover_enemy_state3_arrive_distance) {
+            hover_enemy_enter_mode(moby, 1);
             return;
         }
         break;
     case 4:
-        if ((func_L24_003A4E60(pvars + 0x1C0, moby, pvars + 0x160, -9999999827968.0f) & 0xA) != 0) {
+        if ((mover_step(pvars + 0x1C0, moby, pvars + 0x160, -9999999827968.0f) & 0xA) != 0) {
             *(Q_00359650 *)(pvars + 0x160) = *(Q_00359650 *)(pvars + 0x150);
-            sv->x160 += func_003824E0(-D_L24_001DD60C, D_L24_001DD60C);
-            sv->x164 += func_003824E0(-D_L24_001DD60C, D_L24_001DD60C);
+            sv->x160 += rand_range(-hover_enemy_state4_jitter, hover_enemy_state4_jitter);
+            sv->x164 += rand_range(-hover_enemy_state4_jitter, hover_enemy_state4_jitter);
         }
-        if (func_0038CF38(moby + 0x10, pvars + 0x160) < D_L24_001DD608) {
-            func_L24_0035ABD0(moby, 1);
+        if (vec_distance_xy(moby + 0x10, pvars + 0x160) < hover_enemy_state4_arrive_distance) {
+            hover_enemy_enter_mode(moby, 1);
             return;
         }
         break;
     case 5:
-        if (func_L01_0044E1B8(moby, 89.0f) != 0) {
-            func_L24_0035ABD0(moby, 2);
+        if (anim_frame_reached(moby, 89.0f) != 0) {
+            hover_enemy_enter_mode(moby, 2);
             return;
         }
         break;
     case 6:
-        if (func_L01_0044E1B8(moby, 23.0f) != 0) {
-            func_L24_003A5360(pvars + 0x1C0, moby);
-            if (func_0038CB00(pvars + 0x196) == 0) {
+        if (anim_frame_reached(moby, 23.0f) != 0) {
+            mover_stop_and_fall(pvars + 0x1C0, moby);
+            if (timer_tick_short(pvars + 0x196) == 0) {
                 return;
             }
-            if (func_00382468(2) != 0) {
-                if (func_L24_0035B0D0(moby) == 0) {
-                    func_L24_0035ACB0(moby, 4, 2);
+            if (rand_below(2) != 0) {
+                if (pick_random_reachable_point(moby) == 0) {
+                    museum_enemy_set_state(moby, 4, 2);
                     return;
                 }
-                r = func_00382498(0, D_L24_001DD640);
-                *(s16 *)(pvars + 0x196) = ((D_L24_001DD648 + r) * 5 + 2) / 6;
+                r = rand_int(0, hover_enemy_mode_delay_max);
+                *(s16 *)(pvars + 0x196) = ((hover_enemy_attack_delay_min + r) * 5 + 2) / 6;
                 break;
             }
-            func_L24_0035ABD0(moby, 2);
+            hover_enemy_enter_mode(moby, 2);
             return;
         }
-        func_L24_0035A970(moby, (s32)(pvars + 0x160));
+        hover_enemy_steer_by_anim_frame(moby, (s32)(pvars + 0x160));
         return;
     case 7:
-        if (func_L01_004395E0(moby) < 8.0f || 23.0f <= func_L01_004395E0(moby)) {
+        if (moby_anim_frame_number(moby) < 8.0f || 23.0f <= moby_anim_frame_number(moby)) {
             *(Q_00359650 *)(pvars + 0x160) = *(Q_00359650 *)(pvars + 0x130);
-            if (func_0038CF38(D_001A4C60, moby + 0x10) < D_L24_001DD5BC) {
-                func_L24_0035ACB0(moby, 8, 3);
+            if (vec_distance_xy(hero_position, moby + 0x10) < hover_enemy_lunge_range) {
+                museum_enemy_set_state(moby, 8, 3);
             }
         }
-        func_L24_0035A970(moby, (s32)(pvars + 0x160));
+        hover_enemy_steer_by_anim_frame(moby, (s32)(pvars + 0x160));
         return;
     case 8:
-        if (func_L01_0044E1B8(moby, 25.0f) != 0) {
-            vec_sub_ba(lunge, D_001A4C60, moby + 0x10);
+        if (anim_frame_reached(moby, 25.0f) != 0) {
+            vec_sub_ba(lunge, hero_position, moby + 0x10);
             lunge[2] = 0.0f;
-            func_0038CF68(lunge, lunge, D_L24_001DD5D4);
+            vec_set_length(lunge, lunge, hover_enemy_lunge_distance);
             lunge_dir = (f32 *)(pvars + 0x1B0);
             lunge_dir[0] = lunge[0];
             lunge_dir[1] = lunge[1];
             lunge_dir[2] = lunge[2];
             vec_add_ab(pvars + 0x160, moby + 0x10, lunge);
-            *(s16 *)(pvars + 0x196) = (D_L24_001DD64C * 5 + 2) / 6;
-            func_L24_0035ACB0(moby, 9, 3);
+            *(s16 *)(pvars + 0x196) = (hover_enemy_charge_time * 5 + 2) / 6;
+            museum_enemy_set_state(moby, 9, 3);
         }
-        func_L24_003A4E60(pvars + 0x1C0, moby, pvars + 0x130, -9999999827968.0f);
+        mover_step(pvars + 0x1C0, moby, pvars + 0x130, -9999999827968.0f);
         return;
     case 9:
-        if (func_0038CB00(pvars + 0x196) == 0) {
+        if (timer_tick_short(pvars + 0x196) == 0) {
             f32 up_angle;
             f32 max_tilt;
-            if (func_L24_0035A580(moby) != 0) {
+            if (hover_enemy_charge_step(moby) != 0) {
                 return;
             }
-            up_angle = func_0038D0C8(func_0038CE68(moby + 0xE0, D_L24_001D9A20));
-            max_tilt = 1.0f / D_L24_001DD638;
+            up_angle = fast_asin(vec3_dot(moby + 0xE0, D_L24_001D9A20));
+            max_tilt = 1.0f / hover_enemy_tilt_limit_inverse;
             if (1.5707964f - up_angle < max_tilt) {
-                func_L24_0035B1F8(moby, 1.5707964f - up_angle);
-                func_L24_0035ACB0(moby, 0xB, 3);
+                start_four_frame_turn(moby, 1.5707964f - up_angle);
+                museum_enemy_set_state(moby, 0xB, 3);
                 return;
             }
-            func_L24_0035B1F8(moby, 1.5707964f - up_angle);
-            func_L24_0035ACB0(moby, 0xB, 3);
+            start_four_frame_turn(moby, 1.5707964f - up_angle);
+            museum_enemy_set_state(moby, 0xB, 3);
             qzero(pvars + 0x1C0);
             return;
         }
-        func_L24_0035B1F8(moby, 1.5707964f - func_0038D0C8(func_0038CE68(moby + 0xE0, D_L24_001D9A20)));
-        func_L24_0035ACB0(moby, 0xB, 3);
-        func_L24_003A5360(pvars + 0x1C0, moby);
+        start_four_frame_turn(moby, 1.5707964f - fast_asin(vec3_dot(moby + 0xE0, D_L24_001D9A20)));
+        museum_enemy_set_state(moby, 0xB, 3);
+        mover_stop_and_fall(pvars + 0x1C0, moby);
         return;
     case 10:
     case 11: {
@@ -284,30 +290,30 @@ void func_L24_00359650(u8 *moby)
         if (*(s16 *)(pvars + 0x196) != 0) {
             winding_down = 1;
             if (moby[0x42] == moby[0x43]) {
-                if (6.5f < func_L01_004395E0(moby)) {
-                    func_L24_0035A580(moby);
-                    if (func_0038CB00(pvars + 0x196) != 0) {
+                if (6.5f < moby_anim_frame_number(moby)) {
+                    hover_enemy_charge_step(moby);
+                    if (timer_tick_short(pvars + 0x196) != 0) {
                         *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) & 0xFEFF;
                     }
                 }
             }
         }
-        if (func_L01_0044E1B8(moby, 29.0f) != 0) {
-            func_L24_0035ACB0(moby, 7, 3);
+        if (anim_frame_reached(moby, 29.0f) != 0) {
+            museum_enemy_set_state(moby, 7, 3);
         }
         if (winding_down != 0) {
             return;
         }
-        func_L24_003A4E60(pvars + 0x1C0, moby, pvars + 0x130, -9999999827968.0f);
+        mover_step(pvars + 0x1C0, moby, pvars + 0x130, -9999999827968.0f);
         return;
     }
     case 12:
         if (moby[0x60] & 2) {
             *(f32 *)(moby + 0x48) = 1.0f;
             if (moby[0x43] != 5) {
-                func_003C3A10(moby, 5, 0, 2);
+                moby_anim_blend(moby, 5, 0, 2);
             }
-            func_L01_004450F0(moby, 0xD, -1);
+            moby_set_state(moby, 0xD, -1);
         }
         break;
     case 13:
@@ -383,15 +389,15 @@ typedef struct {
     f32 x204;
     u8 pad208[0xC];
     f32 x214;
-} S_00359E30;
-extern void func_L24_0035AB58(void *);
-extern void func_L24_0035A300(u8 *);
+} HoverEnemyPvars;
+extern void hover_enemy_try_change_mode(void *);
+extern void hover_enemy_stagger_group(u8 *);
 
 /* Sets up the hovering enemy's pvars on its first frame (damage reaction, hover and movement
    settings, health), records its spawn point and staggers the attack timers of its group. */
-void func_L24_00359E30(void *moby_arg) {
+void hover_enemy_init(void *moby_arg) {
     u8 *moby = moby_arg;
-    S_00359E30 *pvars = *(S_00359E30 **)(moby + 0x68);
+    HoverEnemyPvars *pvars = *(HoverEnemyPvars **)(moby + 0x68);
     f32 f6;
     pvars->xB8 = 4;
     pvars->x86 = 7;
@@ -433,90 +439,90 @@ void func_L24_00359E30(void *moby_arg) {
     pvars->x198 = 1;
     pvars->x1BC = 0;
     pvars->x194 = 0;
-    func_L24_0035AB58(moby);
-    func_L24_0035A300(moby);
+    hover_enemy_try_change_mode(moby);
+    hover_enemy_stagger_group(moby);
 }
 /* localdecomp:end func_L24_00359E30 */
 
 /* localdecomp:start func_L24_00359FE0 */
-extern u8 D_L24_001E2200[];
-extern f32 func_L01_0040E548(void *, void *);
-extern void func_L01_004472C0(void *);
-extern void func_L24_00359E30(void *);
-extern void func_L01_00446BC8(void *, void *, s32, void *, f32);
-extern void func_L24_0035A908(void *, s32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_L01_004443E8(void *, s32, s32);
-extern void func_003C2880(void *);
+extern u8 camera_transform_museum[];
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(void *);
+extern void hover_enemy_init(void *);
+extern void damage_queue_add_unpushed(void *, void *, s32, void *, f32);
+extern void hover_enemy_end_charge(void *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void moby_killed(void *, s32, s32);
+extern void moby_remove(void *);
 extern s32 func_L01_00452FB0(void *, void *, s32, s32, s32);
-extern void func_L24_0035A248(u8 *);
-extern s32 func_L01_00452860(void *, void *, s32);
-extern void func_L01_00456BD0(void *, s32);
-extern f32 func_L24_0035AA18(void *);
-extern void func_L01_00456C98(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern void hover_enemy_alert_group(u8 *);
+extern s32 enemy_infection_update(void *, void *, s32);
+extern void enemy_roster_add(void *, s32);
+extern f32 hover_enemy_search_radius(void *);
+extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Common part of the hovering enemy's frame: ground probe, first-frame setup, falling out of the
    world, a scripted stun, death, incoming hits and target search. */
-void func_L24_00359FE0(u8 *moby) {
+void hover_enemy_common_update(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     if (moby[0x31] != 0) {
-        if (func_L01_0040E548(D_L24_001E2200, moby + 0x10) < 576.0f) {
-            func_L01_004472C0(moby);
+        if (vec_distance_squared(camera_transform_museum, moby + 0x10) < 576.0f) {
+            moby_ground_probe(moby);
             moby[0x6F] = 0x16;
         }
     }
     if (moby[0x95] == 0 && moby[0x20] == 0) {
-        func_L24_00359E30(moby);
+        hover_enemy_init(moby);
     }
     if (*(f32 *)(moby + 0x18) <= *(f32 *)(pvars + 0xB0)) {
-        func_L01_00446BC8(moby, moby, 0x10000, moby + 0x10, (f32)*(s16 *)(pvars + 0x34));
+        damage_queue_add_unpushed(moby, moby, 0x10000, moby + 0x10, (f32)*(s16 *)(pvars + 0x34));
     }
     if (moby[0xBC] != 0 && moby[0x95] != 5 && 0.0f < *(f32 *)(pvars + 0x30)) {
-        func_L24_0035A908(moby, 0);
-        func_L01_004450F0(moby, 0xC, 5);
+        hover_enemy_end_charge(moby, 0);
+        moby_set_state(moby, 0xC, 5);
         if (moby[0x43] != 4) {
-            func_003C3A10(moby, 4, 0, 0xC);
+            moby_anim_blend(moby, 4, 0, 0xC);
         }
         *(f32 *)(moby + 0x48) = 0.75f;
     }
     if (pvars[0x5E] != 0) {
-        func_L01_004443E8(moby, 0, 3);
-        func_003C2880(moby);
+        moby_killed(moby, 0, 3);
+        moby_remove(moby);
         return;
     }
     if (func_L01_00452FB0(moby, pvars + 0x70, 0, 0, 0) != 0) {
-        func_L24_0035A248(moby);
-        func_L24_0035A908(moby, 1);
+        hover_enemy_alert_group(moby);
+        hover_enemy_end_charge(moby, 1);
     }
-    func_L01_00452860(moby, pvars + 0x30, 0);
+    enemy_infection_update(moby, pvars + 0x30, 0);
     if (pvars[0x5F] != 0) {
-        func_L01_00456BD0(moby, 5);
-        func_L01_00456C98(moby, *(s32 *)(pvars + 0x180), 0, 0, 0, 0, 3, 0, 0, 0, func_L24_0035AA18(moby), 10.0f, 1.0f);
+        enemy_roster_add(moby, 5);
+        enemy_find_target(moby, *(s32 *)(pvars + 0x180), 0, 0, 0, 0, 3, 0, 0, 0, hover_enemy_search_radius(moby), 10.0f, 1.0f);
     } else {
-        func_L01_00456BD0(moby, 3);
-        func_L01_00456C98(moby, *(s32 *)(pvars + 0x180), 0, 0, 0, 0, 1, 0, 0, 0, func_L24_0035AA18(moby), 10.0f, 1.0f);
+        enemy_roster_add(moby, 3);
+        enemy_find_target(moby, *(s32 *)(pvars + 0x180), 0, 0, 0, 0, 1, 0, 0, 0, hover_enemy_search_radius(moby), 10.0f, 1.0f);
     }
 }
 /* localdecomp:end func_L24_00359FE0 */
 
 /* localdecomp:start func_L24_0035A248 */
 __asm__(".extern D_L24_001DF558, 4");
-extern u16 *D_L24_0021C360[];
-extern u8 *D_L24_001DF51C;
-extern s32 D_L24_001DF558;
+extern u16 *moby_group_table[];
+extern u8 *moby_array;
+extern s32 moby_group_last_index;
 
 /* Sets the alert flag (pvars +0x199) on every moby of the same class in this moby's group. */
-void func_L24_0035A248(u8 *moby)
+void hover_enemy_alert_group(u8 *moby)
 {
     u16 *member;
 
     if (moby[0x21] == 0xFF)
         return;
-    member = D_L24_0021C360[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= D_L24_001DF558 && member != 0 &&
-           ((member != 0 && (s16)member[-1] >= 0) || member == D_L24_0021C360[moby[0x21]])) {
-        u8 *other = D_L24_001DF51C + ((*member & 0x7FFF) << 8);
+    member = moby_group_table[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= moby_group_last_index && member != 0 &&
+           ((member != 0 && (s16)member[-1] >= 0) || member == moby_group_table[moby[0x21]])) {
+        u8 *other = moby_array + ((*member & 0x7FFF) << 8);
         if (other == 0)
             break;
         if (*(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA)) {
@@ -529,14 +535,14 @@ void func_L24_0035A248(u8 *moby)
 
 /* localdecomp:start func_L24_0035A300 */
 __asm__(".extern D_L24_001DF558, 4");
-extern u16 *D_L24_0021C360[];
-extern u8 *D_L24_001DF51C;
-extern s32 D_L24_001DF558;
-s32 func_00382498(s32, s32);
+extern u16 *moby_group_table[];
+extern u8 *moby_array;
+extern s32 moby_group_last_index;
+s32 rand_int(s32, s32);
 /* Gives the living members of the moby's group of the same class staggered attack timers, each a
    random 2 to 4 ticks (at 60 Hz) after the previous one. Stops if a member already has its timer
    set. */
-void func_L24_0035A300(u8 *moby)
+void hover_enemy_stagger_group(u8 *moby)
 {
     u16 *member;
     s32 delay;
@@ -544,10 +550,10 @@ void func_L24_0035A300(u8 *moby)
     if (moby[0x21] == 0xFF)
         return;
     delay = 0;
-    member = D_L24_0021C360[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= D_L24_001DF558 && member != 0 &&
-           ((member != 0 && (s16)member[-1] >= 0) || member == D_L24_0021C360[moby[0x21]])) {
-        u8 *other = D_L24_001DF51C + ((*member & 0x7FFF) << 8);
+    member = moby_group_table[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= moby_group_last_index && member != 0 &&
+           ((member != 0 && (s16)member[-1] >= 0) || member == moby_group_table[moby[0x21]])) {
+        u8 *other = moby_array + ((*member & 0x7FFF) << 8);
         if (other == 0)
             break;
         if (*(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA)) {
@@ -563,7 +569,7 @@ void func_L24_0035A300(u8 *moby)
                 *(s16 *)(other_pvars + 0x220) = ticks;
                 *(s16 *)(other_pvars + 0x222) = ticks;
                 *(s16 *)(other_pvars + 0x224) = ticks;
-                delay += func_00382498(2, 4);
+                delay += rand_int(2, 4);
             }
         }
         member++;
@@ -574,7 +580,7 @@ void func_L24_0035A300(u8 *moby)
 /* localdecomp:start func_L24_0035A438 */
 /* Reloads the moby's two attack countdowns (pvars +0x222 and +0x224) from its stagger delay at
    +0x220. */
-void func_L24_0035A438(int *moby) {
+void hover_enemy_reset_attack_timers(int *moby) {
     short *pvars = (short *)moby[0x68/4];
     pvars[0x222/2] = pvars[0x220/2];
     pvars[0x224/2] = pvars[0x220/2];

@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_003A65F0 (src/levels/shared/L01_003A4970.c). */
 #include "common.h"
 typedef struct {
@@ -5,7 +6,7 @@ typedef struct {
     void (*f4)(void *);
     u8 pad8[8];
     void (*f10)(u8 *);
-} Tbl_003A5118;
+} SaucerHandlerVtable;
 typedef struct {
     u8 pad0[576];
     s32 f240;
@@ -13,11 +14,11 @@ typedef struct {
     s32 ids[10];
     u8 pad388[32];
     s32 f3A8;
-} Vars_003A5118;
+} SaucerRemoveVars;
 typedef struct {
     u8 pad0[104];
-    Vars_003A5118 *vars;
-} Obj_003A5118;
+    SaucerRemoveVars *vars;
+} TyhrranoidSaucerMoby;
 typedef struct {
     u8 pad[0x30];
     u8 b30;
@@ -33,19 +34,19 @@ typedef struct {
 #define MS32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define MF32(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define MPTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
-typedef struct { u8 p[0x12]; s16 n; u8 p14[0xC]; s32 *list; u8 p24[0xC]; } Grp_003A4970;
-typedef struct { s32 count; u8 p4[0x1C]; Grp_003A4970 recs[1]; } Hdr_003A4970;
-extern Hdr_003A4970 *D_L01_001DFC4C;
-extern Tbl_003A5118 *func_L01_00438468(s32, s32);
-extern void func_L01_00441FB8(S_3A9AC0m *, int, int);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
+typedef struct { u8 p[0x12]; s16 n; u8 p14[0xC]; s32 *list; u8 p24[0xC]; } CarrierRiderVars;
+typedef struct { s32 count; u8 p4[0x1C]; CarrierRiderVars recs[1]; } SaucerCuboidGroupTable;
+extern SaucerCuboidGroupTable *D_L01_001DFC4C;
+extern SaucerHandlerVtable *class_vtable_get_kind0(s32, s32);
+extern void moby_set_state(S_3A9AC0m *, int, int);
+extern void walker_set_params(void *, f32, f32, f32, f32);
 #define GRP(i) (&D_L01_001DFC4C->recs[i])
 #define B(p, o) (*(u8 *)((u8 *)(p) + (o)))
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define F(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define L(p, o) (*(unsigned long *)((u8 *)(p) + (o)))
-extern s32 func_L01_003A4E70(void *);
+extern s32 tyhrranoid_saucer_init(void *);
 
 /* localdecomp:start func_L01_003A4E70 */
 typedef int Q_003A65F0 __attribute__((mode(TI)));
@@ -122,17 +123,17 @@ typedef struct {
     u8 pad38C[0x1C];
     s32 f3A8;
     f32 f3AC;
-} Vars_003A65F0;
-s32 func_L01_003A4E70(void *arg) {
+} TyhrranoidSaucerVars;
+s32 tyhrranoid_saucer_init(void *arg) {
     extern f32 func_0037E2A8(void);
-    extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-    extern Tbl_003A5118 *func_L01_00438468(s32, s32);
+    extern void walker_set_params(void *, f32, f32, f32, f32);
+    extern SaucerHandlerVtable *class_vtable_get_kind0(s32, s32);
     extern void func_003BE4F0(void *, s32, s32, s32);
-    extern void func_L01_003A5800(Obj_003A5118 *);
-    extern void func_L01_00441FB8(S_3A9AC0m *, int, int);
+    extern void tyhrranoid_saucer_park(TyhrranoidSaucerMoby *);
+    extern void moby_set_state(S_3A9AC0m *, int, int);
     u8 *m = arg;
-    Vars_003A65F0 *v = *(Vars_003A65F0 **)(m + 0x68);
-    Tbl_003A5118 *t;
+    TyhrranoidSaucerVars *v = *(TyhrranoidSaucerVars **)(m + 0x68);
+    SaucerHandlerVtable *t;
     *(f32 *)(m + 0x2C) = *(f32 *)(*(u8 **)(m + 0x24) + 0x24);
     v->f320 = *(Q_003A65F0 *)(m + 0x10);
     v->f3AC = *(f32 *)(m + 0xF8);
@@ -157,7 +158,7 @@ s32 func_L01_003A4E70(void *arg) {
     v->f80 = 0.7853981852531433f;
     v->fA0 = 0.3490658402442932f;
     v->f9C = 0.00272222236f;
-    func_L01_00458A70(m, 0.00166666671f, 0.13333334f, 0.00698131742f, 0.209439531f);
+    walker_set_params(m, 0.00166666671f, 0.13333334f, 0.00698131742f, 0.209439531f);
     v->f58 = 20;
     v->f5A = 14;
     if (v->f34 == 0) {
@@ -180,19 +181,19 @@ s32 func_L01_003A4E70(void *arg) {
     v->f308 = 0;
     v->f30C = 0;
     if (v->f240 > 0) {
-        t = func_L01_00438468(0x19E1, 0x6C);
+        t = class_vtable_get_kind0(0x19E1, 0x6C);
         v->f240 = -1;
         if (m[0x43]) func_003BE4F0(m, 0, 0, 0);
         v->f24E = 15;
         v->f24F = 5;
         t->f0(m);
     } else if (v->f3A8) {
-        func_L01_003A5800((Obj_003A5118 *)m);
+        tyhrranoid_saucer_park((TyhrranoidSaucerMoby *)m);
     } else {
-        func_L01_00441FB8((S_3A9AC0m *)m, 2, 0);
+        moby_set_state((S_3A9AC0m *)m, 2, 0);
         if (m[0x43]) func_003BE4F0(m, 0, 0, 0);
-        if (v->f310) func_L01_00441FB8((S_3A9AC0m *)m, 1, -1);
-        if (v->f300 != -1) func_L01_00441FB8((S_3A9AC0m *)m, 3, -1);
+        if (v->f310) moby_set_state((S_3A9AC0m *)m, 1, -1);
+        if (v->f300 != -1) moby_set_state((S_3A9AC0m *)m, 3, -1);
     }
     return 0;
 }

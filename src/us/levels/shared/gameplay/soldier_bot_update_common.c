@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L05_00359878 (src/levels/shared/L05_00355DD8.c): func_003BE4F0 gets 3 instead of 2 */
 /* localdecomp:start func_L05_00358760 */
@@ -46,22 +47,22 @@ typedef struct {
     s32 w3FC;
 } C_358760;
 
-extern s32 D_001D545C;
-extern s32 func_L05_00354AF8(u8 *a0);
-extern s32 func_L05_00358B60(u8 *);
-extern void func_L05_00359430(u8 *, s32);
-extern void func_L05_00359848(u8 *);
-extern void func_L05_00354FE0(u8 *);
+extern s32 level_current_us;
+extern s32 soldier_bot_is_flying(u8 *a0);
+extern s32 soldier_bot_init_us(u8 *);
+extern void soldier_bot_destroy(u8 *, s32);
+extern void soldier_bot_alert_group(u8 *);
+extern void soldier_bot_release_fire_turn(u8 *);
 extern void func_003BD360(u8 *);
 extern s32 func_L01_0044FCD0(void *, void *, s32, s32, s32);
-extern s32 func_L01_0044F5E8(void *, void *, s32);
+extern s32 enemy_infection_update_us(void *, void *, s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern void func_003C1A60(void *, s32 *, s32 *, s32 *);
-extern void func_L01_00438908(void *, s32, s32, s32);
-extern void func_L01_004538E0(void *, s32);
-extern void func_L01_004539A8(void *, s32, f32, void *, s32, s32, s32, s32, s32, f32, f32, s32, s32);
+extern void moby_set_colour(void *, s32, s32, s32);
+extern void enemy_roster_add(void *, s32);
+extern void enemy_find_target(void *, s32, f32, void *, s32, s32, s32, s32, s32, f32, f32, s32, s32);
 
-s32 func_L05_00358760(u8 *a0) {
+s32 soldier_bot_update_common_us(u8 *a0) {
     M_358760 *m = (M_358760 *)a0;
     C_358760 *c = (C_358760 *)m->p68;
     s32 v[3];
@@ -70,26 +71,26 @@ s32 func_L05_00358760(u8 *a0) {
     u8 save;
     f32 f;
 
-    if (m->b20 == 0 && func_L05_00358B60(a0) != 0) {
+    if (m->b20 == 0 && soldier_bot_init_us(a0) != 0) {
         return 1;
     }
-    if (D_001D545C == 0xE) {
+    if (level_current_us == 0xE) {
         m->b62 = 0;
         if (c->x3EC != 0) {
             c->x3EC->b62 = 0;
         }
     }
     if (c->b60 != 0 || c->b5E != 0 || c->b3E == 2) {
-        func_L05_00359430(a0, 0);
+        soldier_bot_destroy(a0, 0);
         func_003BD360(a0);
         return 1;
     }
-    s5 = func_L05_00354AF8(a0);
+    s5 = soldier_bot_is_flying(a0);
     f = c->f30;
     save = m->b94;
     r = func_L01_0044FCD0(m, c->x160, 0, 0, c->h3DA);
     if (f != c->f30) {
-        func_L05_00359848(a0);
+        soldier_bot_alert_group(a0);
     }
     if (r != 0) {
         if (r != 1) {
@@ -112,35 +113,35 @@ s32 func_L05_00358760(u8 *a0) {
     m->bA8 = 0xFF;
     if (c->x3EC != 0) {
         func_003C1A60(m, &v[0], &v[1], &v[2]);
-        func_L01_00438908(c->x3EC, v[0], v[1], v[2]);
+        moby_set_colour(c->x3EC, v[0], v[1], v[2]);
     }
-    func_L01_0044F5E8(m, &c->f30, 0);
+    enemy_infection_update_us(m, &c->f30, 0);
     if (c->b5F != 0) {
-        func_L05_00354FE0(a0);
+        soldier_bot_release_fire_turn(a0);
         if ((m->q30 & 0x104100000000UL) != 0x4100000000UL || m->w98 != 0) {
             if (c->f30 > 0.0f) {
-                func_L01_004538E0(m, 5);
+                enemy_roster_add(m, 5);
             }
         }
         if (m->b95 == 0) {
-            func_L01_004539A8(m, c->w370, c->f374, 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(m, c->w370, c->f374, 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
             return 0;
         } else {
-            func_L01_004539A8(m, c->w378, c->f37C, 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
+            enemy_find_target(m, c->w378, c->f37C, 0, 0, 0, 0, 3, 0, 10.0f, 1.0f, 0, 0);
         }
         return 0;
     }
     if ((m->q30 & 0x104100000000UL) != 0x4100000000UL || m->w98 != 0) {
         if (c->f30 > 0.0f) {
-            func_L01_004538E0(m, 3);
+            enemy_roster_add(m, 3);
         }
     }
     if (c->h3D8 != 0) {
-        func_L01_004539A8(m, -1, 255.0f, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
+        enemy_find_target(m, -1, 255.0f, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
     } else if (m->b95 == 0) {
-        func_L01_004539A8(m, c->w370, c->f374, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
+        enemy_find_target(m, c->w370, c->f374, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
     } else {
-        func_L01_004539A8(m, c->w378, c->f37C, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
+        enemy_find_target(m, c->w378, c->f37C, 0, 0, 0, 0, 1, 0, 10.0f, 1.0f, 0, 0);
     }
     return 0;
 }

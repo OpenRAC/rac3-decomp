@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L05_003DCF78 (src/levels/shared/L05_003DCF78.c) */
 #include "vu0.h"
@@ -14,9 +15,9 @@ extern void func_003886E8(void *, void *, f32);
 extern f32 func_0037E250(f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_0037E208(s32, s32);
-extern void func_L02_003E0520(void *, void *, f32, void *, s32, s32, f32, f32, f32, f32, s32);
+extern void moby_particle_spray_us(void *, void *, f32, void *, s32, s32, f32, f32, f32, f32, s32);
 
-void func_L05_003DAAE8(u8 *m) {
+void burst_jet_emitter_spray_us(u8 *m) {
     s32 *v;
     V4_003DCF78 b;
     V4_003DCF78 q;
@@ -46,7 +47,7 @@ void func_L05_003DAAE8(u8 *m) {
         vec_add_ab(&c, &w, &c);
         func_00388830(&c, &c, func_0037E250(1.5f, 3.0f) * 0.016666668f);
         r = func_0037E208(3, 6);
-        func_L02_003E0520(m, &q, 0.0f, &c, r, (i & 1) ? 3 : 0, 0.033333335f, s, 15.0f, 1.0f, 0);
+        moby_particle_spray_us(m, &q, 0.0f, &c, r, (i & 1) ? 3 : 0, 0.033333335f, s, 15.0f, 1.0f, 0);
     }
     v[1]--;
     *v = func_0037E208(0x5A, 0xB4);

@@ -1,18 +1,19 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_006BBC08 (src/levels/39_multiplayer_menu/L39_006BBC08.c): retry timer 900 frames (PAL 750) */
 /* localdecomp:start func_L39_006B90F0 */
 __asm__(".extern D_L39_0024D860, 16");
 __asm__(".extern D_L39_00247A74_006B90F0, 16");
-extern u8 *D_L39_0024D860;
+extern u8 *mp_lobby_context_us;
 extern s32 *D_L39_00247A74_006B90F0;
 extern u8 *D_001E2050_sda;
 extern u8 *D_001DC204_sda;
-extern u8 D_L39_002495B8[];
+extern u8 mp_city_empty_text_us[];
 extern s32 func_00388398(void *);
 extern s32 func_0037DF98(s32);
-extern s32 func_L39_006CC290(void *, s32);
-extern s32 func_L39_006D0790(void *, void *, void *);
+extern s32 mp_clan_refresh_us(void *, s32);
+extern s32 mp_clan_get_opponent(void *, void *, void *);
 typedef struct {
     u8 pad0[0x2F0];
     s32 f2F0;
@@ -20,12 +21,12 @@ typedef struct {
     s32 f308;
     u8 pad30C[4];
     s32 f310;
-} S_006B90F0;
+} CityScreen;
 
-extern s32 func_L39_006847C8(void *, s32, void *, s32, s32, f32);
+extern s32 mp_menu_message_box(void *, s32, void *, s32, s32, f32);
 
-s32 func_L39_006B90F0(void *self) {
-    S_006B90F0 *arg0 = self;
+s32 mp_city_check_membership_us(void *self) {
+    CityScreen *arg0 = self;
     s32 buf[2];
     s32 ok;
     u8 *net;
@@ -36,32 +37,32 @@ s32 func_L39_006B90F0(void *self) {
     }
     arg0->f310 = 0x384;
     ok = 1;
-    net = *(u8 **)(D_L39_0024D860 + 0x38);
+    net = *(u8 **)(mp_lobby_context_us + 0x38);
     switch (arg0->f2F0) {
     case 1:
         break;
     case 3:
-        func_L39_006CC290(net, 0);
+        mp_clan_refresh_us(net, 0);
         if (*(s32 *)net < 0) {
             s32 *p = D_L39_00247A74_006B90F0;
 
             ok = 0;
-            func_L39_006847C8(p, func_0037DF98(0x1732), D_L39_002495B8, 4, 0, 0.6f);
-        } else if (!func_L39_006D0790(*(void **)(D_001E2050_sda + 0x38), &buf[0], &buf[1])
+            mp_menu_message_box(p, func_0037DF98(0x1732), mp_city_empty_text_us, 4, 0, 0.6f);
+        } else if (!mp_clan_get_opponent(*(void **)(D_001E2050_sda + 0x38), &buf[0], &buf[1])
                    || buf[0] != arg0->f308) {
             s32 *p = D_L39_00247A74_006B90F0;
 
             ok = 0;
-            func_L39_006847C8(p, func_0037DF98(0x1733), D_L39_002495B8, 4, 0, 0.6f);
+            mp_menu_message_box(p, func_0037DF98(0x1733), mp_city_empty_text_us, 4, 0, 0.6f);
         }
         break;
     case 2:
-        func_L39_006CC290(net, 0);
+        mp_clan_refresh_us(net, 0);
         if (*(s32 *)net < 0) {
             s32 *p = D_L39_00247A74_006B90F0;
 
             ok = 0;
-            func_L39_006847C8(p, func_0037DF98(0x1732), D_L39_002495B8, 4, 0, 0.6f);
+            mp_menu_message_box(p, func_0037DF98(0x1732), mp_city_empty_text_us, 4, 0, 0.6f);
         }
         break;
     default:

@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_003AF848 (src/levels/03_starship_phoenix/L03_003AF848.c) */
 /* localdecomp:start func_L03_003ADEE8 */
 #include "vu0.h"
 #include "structs/hero.h"
-extern struct Hero D_001A4BE0;
-typedef struct { u8 pad0[0x64]; f32 f64; f32 f68; u8 pad6C[0x80 - 0x6C]; u8 j80[0xE8 - 0x80]; f32 fE8; u8 padEC[0x100 - 0xEC]; vu0_v4 v100; u8 pad110[4]; s32 f114; s32 f118; u8 pad11C[0x144 - 0x11C]; s32 f144; } P_003AF848;
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x42 - 0x20]; u8 f42; u8 pad43[0x68 - 0x43]; P_003AF848 *f68; u8 pad6C[0xF8 - 0x6C]; f32 fF8; } M_003AF848;
+extern struct Hero hero_us;
+typedef struct { u8 pad0[0x64]; f32 f64; f32 f68; u8 pad6C[0x80 - 0x6C]; u8 j80[0xE8 - 0x80]; f32 fE8; u8 padEC[0x100 - 0xEC]; vu0_v4 v100; u8 pad110[4]; s32 f114; s32 f118; u8 pad11C[0x144 - 0x11C]; s32 f144; } CrewHeadPvars;
+typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x42 - 0x20]; u8 f42; u8 pad43[0x68 - 0x43]; CrewHeadPvars *f68; u8 pad6C[0xF8 - 0x6C]; f32 fF8; } CrewHeadMoby;
 f32 func_00388800(void *, void *);
 f32 func_00388A28(f32, f32);
 f32 func_00389468(f32, f32);
@@ -17,11 +19,11 @@ f32 func_00389380(f32, f32);
 f32 func_003893C8(f32, f32);
 f32 func_003887A0(void *);
 void func_0037E4B8(void *, f32, f32, f32);
-void func_L01_0044B5C8(void *, void *, s32, f32, f32);
+void joint_layer_drive(void *, void *, s32, f32, f32);
 
-void func_L03_003ADEE8(void *self) {
-    M_003AF848 *a = (M_003AF848 *)self;
-    P_003AF848 *p = a->f68;
+void crew_look_at(void *self) {
+    CrewHeadMoby *a = (CrewHeadMoby *)self;
+    CrewHeadPvars *p = a->f68;
     vu0_v4 d;
     vu0_q qa, qb;
     vu0_v4 tgt;
@@ -38,16 +40,16 @@ void func_L03_003ADEE8(void *self) {
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(a->pos));
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(p->v100));
         } else {
-            if (func_00388800(&a->pos, &D_001A4BE0.pos) < 8.0f &&
-                func_00389468(a->fF8, func_00388A28(D_001A4BE0.pickup_point.x - a->pos.x, D_001A4BE0.pickup_point.y - a->pos.y)) < 1.5707964f) {
-                if (0.01f < func_00388770(&D_001A4BE0.vel)) {
+            if (func_00388800(&a->pos, &hero_us.pos) < 8.0f &&
+                func_00389468(a->fF8, func_00388A28(hero_us.pickup_point.x - a->pos.x, hero_us.pickup_point.y - a->pos.y)) < 1.5707964f) {
+                if (0.01f < func_00388770(&hero_us.vel)) {
                     p->f114 = 120;
                 } else {
                     func_00388398(&p->f114);
                 }
             } else if (p->f114 != 0) {
                 p->f114 = 0;
-                p->v100 = *(vu0_v4 *)&D_001A4BE0.pickup_point;
+                p->v100 = *(vu0_v4 *)&hero_us.pickup_point;
             }
             if (((s32 (*)(s32 *))func_00388398)(&p->f118)) {
                 p->f118 = func_0037E250(180.0f, 300.0f);
@@ -59,7 +61,7 @@ void func_L03_003ADEE8(void *self) {
             if (p->f114 != 0) {
                 s1 = 0.04f;
                 s2 = 0.3f;
-                tgt = *(vu0_v4 *)&D_001A4BE0.pickup_point;
+                tgt = *(vu0_v4 *)&hero_us.pickup_point;
             } else {
                 tgt = p->v100;
             }
@@ -86,7 +88,7 @@ void func_L03_003ADEE8(void *self) {
     p->f68 = yaw * 0.8f;
     p->fE8 = yaw * 0.2f;
     p->f64 = pitch;
-    func_L01_0044B5C8(a, p, 0, s1, s2);
-    func_L01_0044B5C8(a, p->j80, 1, s1, s2);
+    joint_layer_drive(a, p, 0, s1, s2);
+    joint_layer_drive(a, p->j80, 1, s1, s2);
 }
 /* localdecomp:end func_L03_003ADEE8 */

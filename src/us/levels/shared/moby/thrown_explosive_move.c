@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L08_003AA300 (src/levels/shared/L08_003AA300.c): 0.0004 -> 0.000277778; 0.25 -> 0.208333; 0.01 -> 0.00833333 */
 typedef struct V_003A8330 {
@@ -21,11 +22,11 @@ typedef struct {
 
 extern S_003AA300 D_L08_001E8A80_003A8420;
 extern void func_003886E8(void *, void *, f32);
-extern s32 func_L01_003F9498(void *, s32, void *, f32);
-extern void func_L01_0040C260(void *, void *, void *);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_004C76B8(void);
-extern void func_L01_004C76F0(void);
+extern s32 coll_sphere_push(void *, s32, void *, f32);
+extern void vec_reflect(void *, void *, void *);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_list_coll_on(void);
+extern void moby_list_coll_off(void);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388770(void *);
@@ -37,7 +38,7 @@ static __inline__ void vcopy_003AA300(V_003A8330 *d, V_003A8330 *s) {
     *d = *s;
 }
 
-void func_L08_003A8420(u8 *o) {
+void thrown_explosive_move_us(u8 *o) {
     u8 *p;
     V_003A8330 old;
     V_003A8330 g;
@@ -58,27 +59,27 @@ void func_L08_003A8420(u8 *o) {
     }
     func_003886E8(&g, &g, *(f32 *)(p + 0x28) * 0.000277777785f);
     vec_sub_ab(p, p, &g);
-    if (func_L01_003F9498(o + 0x10, 0, o, 0.1f) != 0) {
+    if (coll_sphere_push(o + 0x10, 0, o, 0.1f) != 0) {
         if (D_L08_001E8A80_003A8420.moby != 0) {
             if (D_L08_001E8A80_003A8420.moby != *(u8 **)(o + 0xB8)) {
                 *(V_003A8330 *)(o + 0x10) = D_L08_001E8A80_003A8420.v30;
-                func_L01_0040C260(p, p, &D_L08_001E8A80_003A8420.v40);
+                vec_reflect(p, p, &D_L08_001E8A80_003A8420.v40);
                 *(f32 *)(p + 8) = *(f32 *)(p + 8) * 2.0f;
                 func_003886E8(p, p, 0.208333343f);
                 *(V_003A8330 *)(o + 0x10) = D_L08_001E8A80_003A8420.v20;
-                func_L01_00441FB8(o, 1, -1);
+                moby_set_state(o, 1, -1);
             }
         } else {
             *(V_003A8330 *)(o + 0x10) = D_L08_001E8A80_003A8420.v30;
-            func_L01_0040C260(p, p, &D_L08_001E8A80_003A8420.v40);
+            vec_reflect(p, p, &D_L08_001E8A80_003A8420.v40);
             *(f32 *)(p + 8) = *(f32 *)(p + 8) * 2.0f;
             func_003886E8(p, p, 0.208333343f);
             *(V_003A8330 *)(o + 0x10) = D_L08_001E8A80_003A8420.v20;
             *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) + 0.5f;
-            func_L01_00441FB8(o, 1, -1);
+            moby_set_state(o, 1, -1);
         }
     } else {
-        func_L01_004C76B8();
+        moby_list_coll_on();
         hit = func_003CE740(&old, o + 0x10, 0x10, o, 0);
         if (hit != 0) {
             m = D_L08_001E8A80_003A8420.moby;
@@ -86,27 +87,27 @@ void func_L08_003A8420(u8 *o) {
                 m[0x20] = 4;
             }
         }
-        func_L01_004C76F0();
+        moby_list_coll_off();
         if (hit != 0) {
             if (D_L08_001E8A80_003A8420.moby != 0) {
                 if (D_L08_001E8A80_003A8420.moby != *(u8 **)(o + 0xB8)) {
                     *(V_003A8330 *)(o + 0x10) = D_L08_001E8A80_003A8420.v30;
-                    func_L01_0040C260(p, p, &D_L08_001E8A80_003A8420.v40);
+                    vec_reflect(p, p, &D_L08_001E8A80_003A8420.v40);
                     *(f32 *)(p + 8) = *(f32 *)(p + 8) * 2.0f;
                     func_003886E8(p, p, 0.208333343f);
                     *(V_003A8330 *)(o + 0x10) = D_L08_001E8A80_003A8420.v20;
-                    func_L01_00441FB8(o, 1, -1);
+                    moby_set_state(o, 1, -1);
                 }
             } else {
                 *(V_003A8330 *)(o + 0x10) = D_L08_001E8A80_003A8420.v20;
                 func_00388830(&d, &D_L08_001E8A80_003A8420.v40, 0.1f);
                 vec_add_ba(o + 0x10, o + 0x10, &d);
-                func_L01_0040C260(p, p, &D_L08_001E8A80_003A8420.v40);
+                vec_reflect(p, p, &D_L08_001E8A80_003A8420.v40);
                 *(f32 *)(p + 8) = *(f32 *)(p + 8) * 2.0f;
                 func_003886E8(p, p, 0.208333343f);
                 *(V_003A8330 *)(o + 0x10) = D_L08_001E8A80_003A8420.v20;
                 *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) + 0.5f;
-                func_L01_00441FB8(o, 1, -1);
+                moby_set_state(o, 1, -1);
             }
         }
     }

@@ -52,8 +52,8 @@ typedef struct {
     u16 version;
     int vsyncCallback;
     int handlerId;
-} GraphicsState_12BEE8;
-GraphicsState_12BEE8 *gs_parameters_00139638(void);
+} GsParameters;
+GsParameters *gs_parameters_00139638(void);
 
 /* libgraph sceGsSetDefDispEnv (graph003.o), as rac1-decomp and rac2-decomp have it */
 typedef struct {
@@ -62,16 +62,16 @@ typedef struct {
     u64 dispfb;
     u64 display;
     u64 backgroundColor;
-} DisplayEnvironment_12C138;
+} GsDisplayEnv;
 extern char mp_gs_display_mode_error[];
 
 /* sce_gs_set_def_disp_env: Build the default display registers for a width by height
  * framebuffer in format. Apply x and y offsets and the timing corrections for the current
  * output mode. */
-void sce_gs_set_def_disp_env(DisplayEnvironment_12C138 *display, s16 format, s16 width, s16 height, s16 x, s16 y) {
+void sce_gs_set_def_disp_env(GsDisplayEnv *display, s16 format, s16 width, s16 height, s16 x, s16 y) {
     extern s32 gs_check_rom_date(void);
     extern void func_00139628(s32, s32 *, s32 *, s32 *, s32 *);
-    GraphicsState_12BEE8 *graphics;
+    GsParameters *graphics;
     int firstX, firstY, secondX, secondY;
     int mode;
     short outputMode;

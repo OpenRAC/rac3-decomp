@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "structs/weapon.h"
 extern void *func_003BCFB0(s32, s32);
@@ -23,26 +25,26 @@ typedef struct {
     vu0_v4 right;
     vu0_v4 up;
     vu0_v4 fwd;
-} Cam_00383FB8;
+} RynoCameraAxes;
 extern Hero_00383FB8 D_001A4BE0_00382E18;
-extern Cam_00383FB8 D_L01_001E2A40_00382E18;
-extern vu0_v4 D_L01_001EAAA0;
+extern RynoCameraAxes D_L01_001E2A40_00382E18;
+extern vu0_v4 coll_hit_point_us_l01;
 extern s16 D_L01_001E01C0_00382E18[] __attribute__((section(".sdata")));
-extern u8 D_001425C0[];
-extern struct WeaponRow D_L01_002C5640[];
+extern u8 item_weapon_rows_us[];
+extern struct WeaponRow weapon_table_l01_us[];
 
 u8 *func_L01_00382E18(u8 *owner, vu0_q *position, u8 *target, vu0_q *data) {
-    extern void func_L01_004C74C0(void *, void *, s32);
+    extern void target_mark_draw(void *, void *, s32);
     extern void func_003886E8(vu0_q *, vu0_q *, f32);
     extern void func_00388830(void *, void *, f32);
     extern s32 func_003CE740(void *, void *, s32, void *, void *);
     extern void func_00388758(void *, void *, void *);
     extern f32 func_0037E250(f32, f32);
-    extern f32 func_L01_00440918(f32, f32);
+    extern f32 rand_range_signed(f32, f32);
     extern f32 func_0037E2A8(void);
     extern void func_003C26C8(void *);
     extern void func_L01_00448BD8(void *, short *, short);
-    extern s32 func_L01_004C4A18(void *, s32, f32, f32, f32);
+    extern s32 projectile_curve_acquire(void *, s32, f32, f32, f32);
     vu0_v4 tpos, start, off1, off2, end, delta;
     u8 *obj;
     u8 *d;
@@ -60,7 +62,7 @@ u8 *func_L01_00382E18(u8 *owner, vu0_q *position, u8 *target, vu0_q *data) {
         obj[0x20] = 0;
         *(s32 *)(d + 0x50) = -1;
         if (target) {
-            func_L01_004C74C0(&tpos, target, 0);
+            target_mark_draw(&tpos, target, 0);
             *(u8 **)(d + 0x10) = target;
         } else {
             qzero(&tpos);
@@ -89,7 +91,7 @@ u8 *func_L01_00382E18(u8 *owner, vu0_q *position, u8 *target, vu0_q *data) {
                 func_003886E8((vu0_q *)&end, (vu0_q *)&D_L01_001E2A40_00382E18.right, 30.0f);
                 vec_add_ab(&end, &D_L01_001E2A40_00382E18.pos, &end);
                 if (func_003CE740(&D_L01_001E2A40_00382E18.pos, &end, 0, D_001A4BE0_00382E18.body, 0)) {
-                    end = D_L01_001EAAA0;
+                    end = coll_hit_point_us_l01;
                 }
                 vec_sub_ab(&delta, &end, obj + 0x10);
                 func_00388830(r0, &delta, 1.0f);
@@ -120,8 +122,8 @@ u8 *func_L01_00382E18(u8 *owner, vu0_q *position, u8 *target, vu0_q *data) {
         *(f32 *)(obj + 0xCC) = *(f32 *)(obj + 0xDC) = *(f32 *)(obj + 0xEC) = 0.0f;
         *(u8 **)(d + 0xC) = owner;
         *(f32 *)(d + 0x1C) = func_0037E250(4.0f, 10.0f);
-        *(f32 *)(d + 0x20) = func_L01_00440918(6.0f, 10.0f);
-        *(f32 *)(d + 0x18) = (D_L01_002C5640 + D_001425C0[0x97])->shot_speed * 0.016666668f;
+        *(f32 *)(d + 0x20) = rand_range_signed(6.0f, 10.0f);
+        *(f32 *)(d + 0x18) = (weapon_table_l01_us + item_weapon_rows_us[0x97])->shot_speed * 0.016666668f;
         *(f32 *)(d + 0x28) = func_0037E2A8();
         d[0x27] = 1;
         d[0x26] = 1;
@@ -138,11 +140,11 @@ u8 *func_L01_00382E18(u8 *owner, vu0_q *position, u8 *target, vu0_q *data) {
         start.z = ((f32 *)position)[2];
         if (func_003CE740(&start, position, 0, D_001A4BE0_00382E18.body, 0)) {
             obj[0xBC] = 1;
-            *(vu0_v4 *)(obj + 0x10) = D_L01_001EAAA0;
+            *(vu0_v4 *)(obj + 0x10) = coll_hit_point_us_l01;
         }
         func_003C26C8(obj);
         func_L01_00448BD8(obj, D_L01_001E01C0_00382E18, 31);
-        *(s32 *)(d + 0x54) = func_L01_004C4A18(obj, 0, 0.6f, 1.0f, 1.0f);
+        *(s32 *)(d + 0x54) = projectile_curve_acquire(obj, 0, 0.6f, 1.0f, 1.0f);
         *(f32 *)(obj + 0x2C) *= 2.5f;
     }
     return obj;

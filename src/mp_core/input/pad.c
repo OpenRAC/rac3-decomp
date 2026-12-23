@@ -23,11 +23,11 @@ extern int func_00128BF0();
 typedef struct {
     u8 pad[0x24];
     s32 server;
-} PadClient_12EC90;
+} PadRpcClient;
 
 extern s32 mp_pad_active;
 extern s32 mp_pad_diagnostics;
-extern PadClient_12EC90 mp_pad_clients_0013C268[];
+extern PadRpcClient mp_pad_clients_0013C268[];
 extern char mp_pad_version_message[];
 extern char mp_pad_version_format[];
 extern s32 pad_get_version(void);
@@ -73,16 +73,16 @@ s32 pad_init(s32 mode) {
 /* localdecomp:end pad_init */
 
 /* localdecomp:start pad_dispatch_event */
-typedef struct PadEvent_0012EDD0 {
+typedef struct PadEventPacket {
     u8 pad0[0xC];
     s32 event;
-} PadEvent_0012EDD0;
+} PadEventPacket;
 extern s32 mp_pad_callback;
 extern void *mp_pad_callback_gp;
 
 /* pad_dispatch_event: Call the registered controller callback with the event word from
  * packet. Restore its saved global pointer for the call and reenable interrupts on exit. */
-void pad_dispatch_event(PadEvent_0012EDD0 *packet) {
+void pad_dispatch_event(PadEventPacket *packet) {
     void (*callback)(s32) = (void (*)(s32))mp_pad_callback;
 
     if (callback != 0) {
@@ -98,7 +98,7 @@ void pad_dispatch_event(PadEvent_0012EDD0 *packet) {
 /* localdecomp:start pad_init_slots */
 typedef struct { u8 pad[0x10]; s32 open, slotState, slotFlags; } PadSlot_0013C3F0;
 extern PadSlot_0013C3F0 mp_pad_slots_0013C3F0[2][4];
-typedef struct { s32 command, port, slot, result; void *start; s32 mode; s32 pad[26]; } PadInitRequest_0013C3F0;
+typedef struct { s32 command, port, slot, result; void *start; s32 mode; s32 pad[26]; } PadInitRequest;
 extern s32 mp_pad_request_0013C3F0[];
 extern u8 mp_pad_clients_0013C3F0[];
 extern s32 mp_pad_start_mode;
@@ -121,15 +121,15 @@ s32 pad_init_slots(s32 unusedMode) {
         mp_pad_slots_0013C3F0[1][slot].slotFlags = 0;
         mp_pad_slots_0013C3F0[1][slot].slotState = 0;
     }
-    ((PadInitRequest_0013C3F0 *)mp_pad_request_0013C3F0)->start = 0;
-    ((PadInitRequest_0013C3F0 *)mp_pad_request_0013C3F0)->command = 16;
-    ((PadInitRequest_0013C3F0 *)mp_pad_request_0013C3F0)->mode = mp_pad_start_mode;
+    ((PadInitRequest *)mp_pad_request_0013C3F0)->start = 0;
+    ((PadInitRequest *)mp_pad_request_0013C3F0)->command = 16;
+    ((PadInitRequest *)mp_pad_request_0013C3F0)->mode = mp_pad_start_mode;
     if (sce_sif_call_rpc(mp_pad_clients_0013C3F0, 1, 0, (void *)mp_pad_request_0013C3F0, 128, (void *)mp_pad_request_0013C3F0, 128, 0, 0) < 0) return 0;
     mp_pad_callback = 0;
     restoreInterrupts = func_0012CD60();
     sif_register_handler(0x80000019, pad_dispatch_event, 0);
     if (restoreInterrupts == 1) func_0012CDB0_0013C3F0();
-    return ((PadInitRequest_0013C3F0 *)mp_pad_request_0013C3F0)->result;
+    return ((PadInitRequest *)mp_pad_request_0013C3F0)->result;
 }
 /* localdecomp:end pad_init_slots */
 
@@ -170,7 +170,7 @@ extern s32 func_00126620(PadTransfer_121C38 *, s32);
 extern int func_00128BF0();
 typedef struct { u32 area; s32 *output; u8 *iopBuffer; s32 transferId; u8 pad10[0xC]; } PadSlot_12EFA0;
 typedef struct { PadSlot_12EFA0 slots[4]; } PadPort_12EFA0;
-typedef struct { u32 source; u32 destination; s32 size; s32 attributes; } PadTransfer_12EFA0;
+typedef struct { u32 source; u32 destination; s32 size; s32 attributes; } PadDmaTransfer;
 extern PadPort_12EFA0 mp_pad_slots_0013C578[];
 extern s32 mp_pad_diagnostics;
 extern char mp_pad_transfer_message[];
@@ -181,7 +181,7 @@ s32 func_0013C578(s32 port, s32 slot) {
     extern s32 func_00126600(s32);
     extern void func_00126B28(void *, void *);
     extern s32 func_00126620();
-    PadTransfer_12EFA0 transfers[16];
+    PadDmaTransfer transfers[16];
     s32 *output;
     s32 sequence;
     s32 transferId;
@@ -230,17 +230,17 @@ typedef struct {
     u8 state;
     u8 requestState;
     u8 pad72[0xE];
-} PadFrame_12F0B8;
+} PadFrame;
 typedef struct {
-    PadFrame_12F0B8 *area;             /* 0x00 the pad area (64-byte aligned, two PadFrame_12F0B8) */
+    PadFrame *area;             /* 0x00 the pad area (64-byte aligned, two PadFrame_12F0B8) */
     void *output;                   /* 0x04 this slot's entry in D_001CC900 */
     void *iopBuffer;                   /* 0x08 the IOP's buffer, from the RPC reply */
     s32 transferId;
     s32 open;                    /* 0x10 open */
     u8 pad14[8];
-} PadSlot_12F0B8;
-typedef struct { PadSlot_12F0B8 slots[4]; } PadPort_12F0B8;
-extern PadPort_12F0B8 mp_pad_slots[];
+} PadSlot;
+typedef struct { PadSlot slots[4]; } PadPort;
+extern PadPort mp_pad_slots[];
 extern u8 mp_pad_clients[];
 extern s32 mp_pad_output_packets[][4][8];
 extern s32 mp_pad_request[];
@@ -252,9 +252,9 @@ extern char mp_pad_already_open_message[];
 /* pad_port_open: Open port and slot with a 64 byte aligned area for two input frames. Save
  * the IOP output address. Return the server result or zero for invalid setup or transport
  * failure. */
-s32 pad_port_open(s32 port, s32 slot, PadFrame_12F0B8 *area) {
+s32 pad_port_open(s32 port, s32 slot, PadFrame *area) {
     s32 index;
-    PadFrame_12F0B8 *frame;
+    PadFrame *frame;
     s32 *request;
     s32 *output;
     if ((u32)area & 0x3F) {
@@ -471,7 +471,7 @@ typedef struct {
     u8 pad6B[7];
     u8 valid;
     u8 pad73[0xD];
-} PadActuatorInfo_13CC98;
+} PadActuatorFrame;
 
 typedef struct {
     u8 pad[0x10];
@@ -485,7 +485,7 @@ extern PadFrame_12F2A0 *pad_latest_frame(s32, s32, PadFrame_12F2A0 *);
 /* pad_info_actuator: Read actuator information for port and slot. Index -1 returns the count.
  * Selectors one through four return a byte of the chosen record. Return zero if unavailable. */
 s32 pad_info_actuator(s32 port, s32 slot, s32 actuator, s32 selector) {
-    PadActuatorInfo_13CC98 snapshot;
+    PadActuatorFrame snapshot;
 
     if (mp_pad_slots_0013CC90[port][slot].open == 0) {
         return 0;
@@ -538,13 +538,13 @@ typedef struct {
     u8 requestState;
     u8 valid;
     u8 pad73[0xD];
-} PadModeInfo_13CDB8;
+} PadModeFrame;
 
 /* pad_info_mode: Query the current mode of port and slot. Selectors one to three return the
  * ID, extended ID or current index. Four returns a mode by index or the count for -1. Return
  * zero if unavailable. */
 s32 pad_info_mode(s32 port, s32 slot, s32 selector, s32 index) {
-    PadModeInfo_13CDB8 snapshot;
+    PadModeFrame snapshot;
     u8 modeId;
 
     if (mp_pad_slots_0013CC90[port][slot].open == 0) {
@@ -602,8 +602,8 @@ typedef struct {
     int lock;
     int result;
     u8 pad18[0x80 - 0x18];
-} PadModeRequest_12F860;
-extern PadModeRequest_12F860 mp_pad_request_0013CEF0;
+} PadMainModeRequest;
+extern PadMainModeRequest mp_pad_request_0013CEF0;
 extern u8 mp_pad_clients[];
 extern void pad_set_request_state_0013CEF0(int port, int slot, int n);
 
@@ -611,7 +611,7 @@ extern void pad_set_request_state_0013CEF0(int port, int slot, int n);
  * status or zero on RPC failure. An accepted change marks the request busy. */
 int pad_set_main_mode(int port, int slot, int mode, int lock)
 {
-    PadModeRequest_12F860 *request;
+    PadMainModeRequest *request;
     int result;
 
     request = &mp_pad_request_0013CEF0;
@@ -634,8 +634,8 @@ int pad_set_main_mode(int port, int slot, int mode, int lock)
 
 /* localdecomp:start pad_set_act_direct */
 /* libpad: send direct actuator values (scePadSetActDirect-style); 2.9-ee-991111 */
-typedef struct { u8 pad0[4]; s32 command; s32 length; u8 strengths[6]; } PadOutput_12F918;
-typedef struct { u8 pad0[4]; PadOutput_12F918 *output; u8 pad8[0x1C - 8]; } PadSlot_12F918;
+typedef struct { u8 pad0[4]; s32 command; s32 length; u8 strengths[6]; } PadActuatorPacket;
+typedef struct { u8 pad0[4]; PadActuatorPacket *output; u8 pad8[0x1C - 8]; } PadSlot_12F918;
 
 extern void pad_latest_frame_0013CFA8(s32, s32, u8 *);
 extern s32 func_0013C578(s32, s32);
@@ -645,7 +645,7 @@ extern PadSlot_12F918 mp_pad_slots_0013CFA8[][4];
  * for port and slot. Return one if the frame was valid and DMA started, otherwise zero. */
 s32 pad_set_act_direct(s32 port, s32 slot, u8 *strengths) {
     u8 frame[0x80];
-    PadOutput_12F918 *output;
+    PadActuatorPacket *output;
     s32 index;
 
     pad_latest_frame_0013CFA8(port, slot, frame);
@@ -673,9 +673,9 @@ typedef struct {
     u8 alignment[8];
     s32 result;
     u8 pad18[0x80 - 0x18];
-} PadAlignmentRequest_12F9E0;
+} PadActAlignRequest;
 
-extern PadAlignmentRequest_12F9E0 mp_pad_request_0013D070;
+extern PadActAlignRequest mp_pad_request_0013D070;
 extern u8 mp_pad_clients[];
 extern s32 sce_sif_call_rpc();
 extern s32 pad_set_request_state_0013D070(s32, s32, s32);
@@ -685,7 +685,7 @@ extern s32 pad_set_request_state_0013D070(s32, s32, s32);
 s32 pad_set_act_align(s32 port, s32 slot, u8 *alignment)
 {
     s32 index;
-    PadAlignmentRequest_12F9E0 *request = &mp_pad_request_0013D070;
+    PadActAlignRequest *request = &mp_pad_request_0013D070;
 
     request->command = 8;
     request->port = port;
@@ -734,11 +734,11 @@ s32 pad_button_mask(s32 port, s32 slot)
 
 /* localdecomp:start pad_set_button_mask */
 /* libpad: pad RPC command 10 for a port/slot, then follow-up when it answers 1; 2.9-ee-991111 */
-typedef struct { s32 command; s32 port; s32 slot; s32 mask; s32 result; } PadMaskRequest_12FB68;
+typedef struct { s32 command; s32 port; s32 slot; s32 mask; s32 result; } PadButtonMaskRequest;
 
 extern s32 sce_sif_call_rpc();
 extern void pad_set_request_state_0013D1F8(s32, s32, s32);
-extern PadMaskRequest_12FB68 mp_pad_request_0013D1F8;
+extern PadButtonMaskRequest mp_pad_request_0013D1F8;
 extern u8 mp_pad_clients[];
 
 /* pad_set_button_mask: Send command ten with the button mask for port and slot. Mark an
@@ -809,10 +809,10 @@ extern u8 mp_pad_clients[];
 typedef struct {
     s32 command;
     s32 enabled;
-} PadEventRequest_12FD50;
+} PadCallbackRequest;
 
 extern s32 mp_pad_callback;
-extern PadEventRequest_12FD50 mp_pad_request_0013D3E0;
+extern PadCallbackRequest mp_pad_request_0013D3E0;
 extern void *mp_pad_callback_gp;
 extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 extern s32 func_0012CD60(void);
@@ -823,7 +823,7 @@ extern s32 func_0012CDB0(void);
 s32 pad_set_callback(s32 callback) {
     s32 previous;
     s32 restoreInterrupts;
-    PadEventRequest_12FD50 *request;
+    PadCallbackRequest *request;
 
     previous = mp_pad_callback;
     if (callback == 0) {

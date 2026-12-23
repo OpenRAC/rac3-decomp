@@ -1,14 +1,18 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* declared by functions of L39_00629DE0.c, which this file was cut from */
 typedef int q128 __attribute__((mode(TI)));
 
 /* localdecomp:start func_L39_0062B4A8 */
-typedef struct { u8 pad[17]; u8 b11; } Info_0062B4A8;
-typedef struct { u8 pad[72]; Info_0062B4A8 *info[1]; } Tbl_0062B4A8;
+typedef struct { u8 pad[17]; u8 b11; } AnimSequenceInfo;
+typedef struct { u8 pad[72]; AnimSequenceInfo *info[1]; } MobyClassSequences;
 typedef struct {
     u8 pad0[36];
-    Tbl_0062B4A8 *tbl;
+    MobyClassSequences *tbl;
     u8 pad28[0x40 - 0x28];
     u8 b40; u8 b41; u8 b42; u8 b43;
     f32 f44;
@@ -18,7 +22,7 @@ typedef struct {
     u8 b7E;
     u8 pad7F[0xA9 - 0x7F];
     u8 bA9;
-} Sub_0062B4A8;
+} HeroMoby;
 typedef struct {
     u8 pad0[0x610];
     f32 f610;
@@ -32,65 +36,65 @@ typedef struct {
     u8 pad1A06[0x2448 - 0x1A06];
     s32 w2448;
     u8 pad244C[0x2524 - 0x244C];
-    Sub_0062B4A8 *sub;
-} Obj_0062B4A8;
-extern q128 D_L39_00271500[];
-extern s32 func_003C2D30(void *);
-extern void func_003C8B18(void *, s32);
-extern void func_001264E0(s32);
-extern void func_003C29B0(void *);
-extern void func_003C6EA0(void *, s32, u16);
-extern void func_L39_0062B718(void *);
-extern void func_L39_00622288(void *);
+    HeroMoby *sub;
+} HeroMpAnimView;
+extern q128 anim_pose_slot_vectors[];
+extern s32 anim_pose_slot_claim(void *);
+extern void capture_moby_blend_pose(void *, s32);
+extern void mp_flush_cache(s32);
+extern void moby_anim_keys(void *);
+extern void moby_play_triggers_until(void *, s32, u16);
+extern void hero_anim_clear_loop_mp(void *);
+extern void hero_fire_anim_stop_mp(void *);
 
 /* Starts an animation sequence on the hero's moby from a given keyframe, blending over blend
    ticks from the pose it was in (a negative blend picks a blend curve), and resets the hero's
    animation speed. */
-void func_L39_0062B4A8(Obj_0062B4A8 *hero, s32 sequence, s32 keyframe, s32 flags, f32 blend) {
-    Sub_0062B4A8 *moby = hero->sub;
+void hero_anim_set_mp(HeroMpAnimView *ratchet, s32 sequence, s32 keyframe, s32 flags, f32 blend) {
+    HeroMoby *moby = ratchet->sub;
     s32 pose_slot;
-    if (hero->w618 & 2) {
+    if (ratchet->w618 & 2) {
         moby->f44 = 0;
     }
-    pose_slot = func_003C2D30(moby);
+    pose_slot = anim_pose_slot_claim(moby);
     if (pose_slot >= 0) {
-        func_003C8B18(moby, pose_slot | 0x300);
-        func_001264E0(0);
-        D_L39_00271500[pose_slot] = *(q128 *)moby;
+        capture_moby_blend_pose(moby, pose_slot | 0x300);
+        mp_flush_cache(0);
+        anim_pose_slot_vectors[pose_slot] = *(q128 *)moby;
         if (moby->b42 != 0xFF) {
             moby->bA9 = moby->b42;
         }
-        D_L39_00271500[pose_slot] = *(q128 *)((u8 *)moby + 0x80);
+        anim_pose_slot_vectors[pose_slot] = *(q128 *)((u8 *)moby + 0x80);
         moby->b42 = 0xFF;
         moby->b40 = pose_slot;
     }
     moby->b41 = keyframe;
     moby->b43 = sequence;
-    func_003C29B0(moby);
+    moby_anim_keys(moby);
     if ((u32)(keyframe - 1) < 11 && !(flags & 8)) {
-        func_003C6EA0(moby, sequence, keyframe);
+        moby_play_triggers_until(moby, sequence, keyframe);
     }
-    hero->f610 = 1.0f;
+    ratchet->f610 = 1.0f;
     if (blend > 0.0f) {
-        hero->f614 = 1.0f / blend;
+        ratchet->f614 = 1.0f / blend;
         moby->f44 = 0;
-        hero->w620 = -1;
+        ratchet->w620 = -1;
     } else {
-        hero->f614 = 1.0f;
-        hero->w624 = 0;
-        hero->w620 = (s32)-blend - 1;
+        ratchet->f614 = 1.0f;
+        ratchet->w624 = 0;
+        ratchet->w620 = (s32)-blend - 1;
         moby->f44 = 0;
     }
-    func_L39_0062B718(hero);
+    hero_anim_clear_loop_mp(ratchet);
     moby->b6C = moby->tbl->info[sequence]->b11;
     if (flags & 0x10) {
         moby->b7E |= 4;
     } else {
         moby->b7E &= ~4;
     }
-    hero->w61C = 1;
-    if (hero->b1A05 == 0 && sequence != hero->w2448) {
-        func_L39_00622288(hero);
+    ratchet->w61C = 1;
+    if (ratchet->b1A05 == 0 && sequence != ratchet->w2448) {
+        hero_fire_anim_stop_mp(ratchet);
     }
 }
 /* localdecomp:end func_L39_0062B4A8 */

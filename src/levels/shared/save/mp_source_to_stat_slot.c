@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00672118 */
 /* Maps a damage source code to its statistics slot, 0 to 8; -1 if unknown. */
-s32 func_L39_00672118(u32 source)
+s32 mp_source_to_stat_slot(u32 source)
 {
     s32 slot = -1;
     switch (source) {
@@ -40,7 +41,7 @@ s32 func_L39_00672118(u32 source)
 
 /* localdecomp:start func_L39_00672190 */
 /* Maps a statistics slot, 0 to 8, back to its damage source code; -1 if out of range. */
-s32 func_L39_00672190(u32 slot) {
+s32 mp_stat_slot_to_source(u32 slot) {
     s32 source = -1;
     switch (slot) {
     case 0: source = 3; break;

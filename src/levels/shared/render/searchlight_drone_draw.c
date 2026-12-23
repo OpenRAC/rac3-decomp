@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_19.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_19.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L19_003ABAE8 */
 #include "vu0.h"
@@ -9,12 +13,12 @@ typedef struct {
     s32 colour;
     u8 pad7C[0x96 - 0x7C];
     u16 frame;
-} S_003ABAE8;
-extern s32 func_0038CAD0(void *);
+} SearchlightColourMoby;
+extern s32 timer_tick(void *);
 
 /* Advances the moby's frame counter and cooldown timer and sets its color: a pulsing red glow
    while its lights are on, otherwise a dim fixed tint. */
-void func_L19_003ABAE8(S_003ABAE8 *moby) {
+void searchlight_drone_colour_update(SearchlightColourMoby *moby) {
     u8 *pvars = moby->p68;
     f32 red_level;
     f32 green_level;
@@ -24,7 +28,7 @@ void func_L19_003ABAE8(S_003ABAE8 *moby) {
     if (moby->frame < 0xFFFF) {
         moby->frame++;
     }
-    func_0038CAD0(pvars + 0x27C);
+    timer_tick(pvars + 0x27C);
     if (*(s32 *)(pvars + 0x240) != 0) {
         red_level = fabs_asm(0.75f - (f32)(s32)(moby->frame % 60) / 40.0f) + 0.25f;
         green_level = red_level - 0.25f;
@@ -45,10 +49,10 @@ typedef struct {
     s32 col[4];
     f32 uv[4][2];
     long zero, tex, prim, mode;
-} Pkt_003ABBD8;
-extern s32 D_L19_001DF240;
-extern f32 D_L19_002BDC30[][4];
-extern f32 D_L19_001DE568[] __attribute__((section(".sdata")));
+} SearchlightQuadPacket;
+extern s32 frame_counter;
+extern f32 searchlight_cone_ray_offsets[][4];
+extern f32 searchlight_cone_jitter_table[] __attribute__((section(".sdata")));
 __asm__(".extern D_L19_001DE568, 4");
 
 typedef struct {
@@ -59,42 +63,42 @@ typedef struct {
     s32 glow_on;
     u8 pad278[0x27C - 0x278];
     s32 cooldown;
-} V_003ABBD8;
+} SearchlightDrawVars;
 typedef struct {
     u8 pad0[0x68];
-    V_003ABBD8 *pv;
+    SearchlightDrawVars *pv;
     u8 pad6C[0x95 - 0x6C];
     u8 b95;
-} O_003ABBD8;
+} SearchlightDrawMoby;
 
 /* Draw callback for the searchlight enemy: three glow sprites while deployed, the light cone
    below it (faded back in after the cooldown), and thruster flames at joints 1 and 2 with dust
    where they meet the ground. */
-void func_L19_003ABBD8(O_003ABBD8 *moby) {
-    extern long func_00389598(s32);
-    extern void func_003C2F58(void *, s32, void *);
-    extern void func_003C2EC0(void *, s32, void *);
-    extern void func_003D9508(void *, s32, s32, s32, f32, f32, f32);
-    extern void func_0038CE20(void *, void *, f32);
-    extern s32 func_0038DBD8(s32, s32, f32);
-    extern f32 func_0038DB48(f32);
-    extern f32 func_0038D0B0(f32);
-    extern f32 func_0038D098(f32);
-    extern f32 func_003824E0(f32, f32);
-    extern f32 func_003C3D30(void *, s32, s32, f32);
-    extern void func_003D2DA0(void *, void *, s32);
-    extern void func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
-    V_003ABBD8 *pvars = moby->pv;
-    Pkt_003ABBD8 glow_quad;
+void searchlight_drone_draw(SearchlightDrawMoby *moby) {
+    extern long fx_tex0(s32);
+    extern void moby_point_position(void *, s32, void *);
+    extern void moby_joint_matrix(void *, s32, void *);
+    extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
+    extern void vec_scale(void *, void *, f32);
+    extern s32 colour_lerp(s32, s32, f32);
+    extern f32 angle_wrap_front(f32);
+    extern f32 fast_sin(f32);
+    extern f32 fast_cos(f32);
+    extern f32 rand_range(f32, f32);
+    extern f32 raycast_down_height_front(void *, s32, s32, f32);
+    extern void fx_quad_draw(void *, void *, s32);
+    extern void particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+    SearchlightDrawVars *pvars = moby->pv;
+    SearchlightQuadPacket glow_quad;
     vu0_v4 mtx[4];
     vu0_v4 pos;
-    Pkt_003ABBD8 cone_quad;
+    SearchlightQuadPacket cone_quad;
     f32 beam_strength, zero;
     s32 i, k, t;
     long tex;
 
     if (pvars->glow_on != 0) {
-        tex = func_00389598(0x16);
+        tex = fx_tex0(0x16);
         glow_quad.tex = tex;
         glow_quad.prim = 0xFF9000000260L;
         glow_quad.zero = 4;
@@ -108,9 +112,9 @@ void func_L19_003ABBD8(O_003ABBD8 *moby) {
         glow_quad.uv[3][0] = 1.0f;
         glow_quad.uv[3][1] = 1.0f;
         for (i = 3; i < 6; i++) {
-            func_003C2F58(moby, i, &mtx[0]);
-            t = abs_asm(20 - D_L19_001DF240 % 40);
-            func_003D9508(&mtx[0], 6, 0x40000080, 1, (f32)t * 0.02f + 0.1f, 0.08f, 0.0f);
+            moby_point_position(moby, i, &mtx[0]);
+            t = abs_asm(20 - frame_counter % 40);
+            fx_billboard(&mtx[0], 6, 0x40000080, 1, (f32)t * 0.02f + 0.1f, 0.08f, 0.0f);
         }
     }
     beam_strength = 1.0f;
@@ -124,17 +128,17 @@ void func_L19_003ABBD8(O_003ABBD8 *moby) {
     }
     zero = 0.0f;
     if (zero < beam_strength) {
-        func_003C2EC0(moby, 0, &mtx[1]);
-        func_0038CE20(&mtx[0], &mtx[1], 0.7f);
+        moby_joint_matrix(moby, 0, &mtx[1]);
+        vec_scale(&mtx[0], &mtx[1], 0.7f);
         vec_add_ab(&pos, &pos, &mtx[0]);
-        func_003D9508(&pos, 0xB, func_0038DBD8(0x7F7F7F, 0x7F7F7F7F, beam_strength), 1, 0.5f, zero, zero);
+        fx_billboard(&pos, 0xB, colour_lerp(0x7F7F7F, 0x7F7F7F7F, beam_strength), 1, 0.5f, zero, zero);
     }
     if (zero < beam_strength) {
         s32 m, col;
-        func_003C2EC0(moby, 0, &mtx[0]);
-        func_0038CE20(&pos, &mtx[0], 0.43f);
+        moby_joint_matrix(moby, 0, &mtx[0]);
+        vec_scale(&pos, &mtx[0], 0.43f);
         vec_add_ab(&mtx[3], &mtx[3], &pos);
-        tex = func_00389598(0x16);
+        tex = fx_tex0(0x16);
         cone_quad.tex = tex;
         cone_quad.prim = 0xFF9000000260L;
         cone_quad.zero = 4;
@@ -158,7 +162,7 @@ void func_L19_003ABBD8(O_003ABBD8 *moby) {
         cone_quad.v[2].w = 1.0f;
         cone_quad.v[1].w = 1.0f;
         cone_quad.v[3].w = 1.0f;
-        col = func_0038DBD8(0x508080, 0x30508080, beam_strength);
+        col = colour_lerp(0x508080, 0x30508080, beam_strength);
         cone_quad.col[0] = col;
         cone_quad.col[1] = col;
         cone_quad.col[2] = 0x508080;
@@ -167,25 +171,25 @@ void func_L19_003ABBD8(O_003ABBD8 *moby) {
         for (m = 0; m < 16; m++) {
             f32 h, x, l;
             l = pvars->cone_length - 1.30395f;
-            x = D_L19_001DE568[(m * 2 + m) % 16] * 0.05f + 1.1f;
+            x = searchlight_cone_jitter_table[(m * 2 + m) % 16] * 0.05f + 1.1f;
             h = pvars->cone_width * 0.5f * x;
-            cone_quad.v[1].y = D_L19_001DE568[(m + 12) % 16] * 0.25f;
-            cone_quad.v[1].z = D_L19_001DE568[m] * 0.25f;
+            cone_quad.v[1].y = searchlight_cone_jitter_table[(m + 12) % 16] * 0.25f;
+            cone_quad.v[1].z = searchlight_cone_jitter_table[m] * 0.25f;
             cone_quad.v[3].x = l * x;
-            cone_quad.v[3].y = D_L19_001DE568[(m + 12) % 16] * h;
-            cone_quad.v[3].z = D_L19_001DE568[m] * h;
-            func_003D2DA0(&cone_quad, &mtx[0], 0);
+            cone_quad.v[3].y = searchlight_cone_jitter_table[(m + 12) % 16] * h;
+            cone_quad.v[3].z = searchlight_cone_jitter_table[m] * h;
+            fx_quad_draw(&cone_quad, &mtx[0], 0);
             *(Q_003ABBD8 *)&cone_quad.v[0] = *(Q_003ABBD8 *)&cone_quad.v[1];
             *(Q_003ABBD8 *)&cone_quad.v[2] = *(Q_003ABBD8 *)&cone_quad.v[3];
         }
         {
             f32 a, b, c, u, v, d, e, f, g, s, w, *T;
             f32 t0, t1, t2, t3;
-            T = D_L19_002BDC30[0];
+            T = searchlight_cone_ray_offsets[0];
             for (m = 0; m < 8; m++, T += 4) {
-                a = func_0038DB48((f32)m * 0.89759785f);
+                a = angle_wrap_front((f32)m * 0.89759785f);
                 t = (m * 17) % 5 + 2;
-                b = func_0038DB48(a + (f32)t * 0.17453292f);
+                b = angle_wrap_front(a + (f32)t * 0.17453292f);
                 c = (f32)(m * 2);
                 u = c + a;
                 v = c + b;
@@ -193,10 +197,10 @@ void func_L19_003ABBD8(O_003ABBD8 *moby) {
                 t1 = T[1];
                 t2 = T[2];
                 t3 = T[3];
-                d = func_0038D0B0(func_0038DB48(u + (f32)((D_L19_001DF240 >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
-                e = func_0038D0B0(func_0038DB48(v + (f32)((D_L19_001DF240 >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
-                f = func_0038D098(func_0038DB48(u));
-                s = func_0038D0B0(func_0038DB48(v));
+                d = fast_sin(angle_wrap_front(u + (f32)((frame_counter >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
+                e = fast_sin(angle_wrap_front(v + (f32)((frame_counter >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
+                f = fast_cos(angle_wrap_front(u));
+                s = fast_sin(angle_wrap_front(v));
                 w = pvars->cone_width * 0.5f * (f * 0.2f + 0.7f);
                 g = (pvars->cone_length - 1.30395f) * (s * 0.2f + 0.7f);
                 cone_quad.v[2].x = g * d;
@@ -209,11 +213,11 @@ void func_L19_003ABBD8(O_003ABBD8 *moby) {
                 cone_quad.v[3].y = t2 * w * e;
                 cone_quad.v[3].z = t3 * w * e;
                 cone_quad.v[1].y = t2 * 0.25f;
-                func_003D2DA0(&cone_quad, &mtx[0], 0);
+                fx_quad_draw(&cone_quad, &mtx[0], 0);
             }
         }
     }
-    tex = func_00389598(8);
+    tex = fx_tex0(8);
     glow_quad.prim = 0xFF9000000260L;
     glow_quad.tex = tex;
     glow_quad.zero = 4;
@@ -228,11 +232,11 @@ void func_L19_003ABBD8(O_003ABBD8 *moby) {
     glow_quad.uv[3][1] = 1.0f;
     for (k = 0; k < 2; k++) {
         s32 q, p;
-        func_003C2EC0(moby, k + 1, &mtx[0]);
+        moby_joint_matrix(moby, k + 1, &mtx[0]);
         for (q = 0; q < 4; q++) {
             f32 ff, h;
             s32 col;
-            ff = (f32)((D_L19_001DF240 + (q * 25) / 4) % 25) / 25.0f;
+            ff = (f32)((frame_counter + (q * 25) / 4) % 25) / 25.0f;
             pos.x = 0.0f;
             pos.y = 0.0f;
             pos.w = 1.0f;
@@ -251,20 +255,20 @@ void func_L19_003ABBD8(O_003ABBD8 *moby) {
             glow_quad.col[2] = col;
             glow_quad.col[1] = col;
             glow_quad.col[0] = col;
-            func_003D2DA0(&glow_quad, &mtx[0], 0);
+            fx_quad_draw(&glow_quad, &mtx[0], 0);
         }
-        t = abs_asm(10 - D_L19_001DF240 % 20);
+        t = abs_asm(10 - frame_counter % 20);
         pos = mtx[3];
-        func_003D9508(&pos, 6, 0x40804000, 1, (f32)t * 0.01f + 0.05f, 0.08f, 0.0f);
+        fx_billboard(&pos, 6, 0x40804000, 1, (f32)t * 0.01f + 0.05f, 0.08f, 0.0f);
         pos = mtx[3];
-        pos.z = func_003C3D30(&pos, 0, 0, 0.5f);
+        pos.z = raycast_down_height_front(&pos, 0, 0, 0.5f);
         for (p = 1; p >= 0; p--) {
             f32 angle;
-            angle = func_003824E0(-3.1415927f, 3.1415927f);
+            angle = rand_range(-3.1415927f, 3.1415927f);
             qzero(&cone_quad.v[0]);
-            cone_quad.v[0].x = func_003824E0(0.05f, 0.1f) * func_0038D098(angle);
-            cone_quad.v[0].y = func_003824E0(0.05f, 0.1f) * func_0038D0B0(angle);
-            cone_quad.v[0].z = func_003824E0(0.005f, 0.015f);
+            cone_quad.v[0].x = rand_range(0.05f, 0.1f) * fast_cos(angle);
+            cone_quad.v[0].y = rand_range(0.05f, 0.1f) * fast_sin(angle);
+            cone_quad.v[0].z = rand_range(0.005f, 0.015f);
             qzero(&cone_quad.v[1]);
             cone_quad.v[0].w = 0.2f;
             cone_quad.v[1].x = cone_quad.v[0].x * 0.5f;
@@ -272,9 +276,9 @@ void func_L19_003ABBD8(O_003ABBD8 *moby) {
             cone_quad.v[1].w = 0.25f;
             cone_quad.v[1].z = 0.01f;
             vec_add_ab(&cone_quad.v[2], &pos, &cone_quad.v[0]);
-            cone_quad.v[2].x += func_0038D098(angle) * 0.5f;
-            cone_quad.v[2].y += func_0038D0B0(angle) * 0.5f;
-            func_L01_00463378(&cone_quad.v[2], &cone_quad.v[0], &cone_quad.v[1], 0x30808080, 0x20808080, 4, 8, 8, -1);
+            cone_quad.v[2].x += fast_cos(angle) * 0.5f;
+            cone_quad.v[2].y += fast_sin(angle) * 0.5f;
+            particle_spawn_three_phase(&cone_quad.v[2], &cone_quad.v[0], &cone_quad.v[1], 0x30808080, 0x20808080, 4, 8, 8, -1);
         }
     }
 }

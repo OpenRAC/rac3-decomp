@@ -1,28 +1,33 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/options_screen_start.h"
 
 typedef struct {
     s32 w0;
     s32 w4;
     s32 w8;
     s32 w12;
-} E_488750;
-typedef struct VT_00489FA8 { u8 p0[12]; void (*f12)(void *); } VT_00489FA8;
-typedef struct O_00489FA8 { u8 p0[4]; VT_00489FA8 *vt; } O_00489FA8;
-typedef struct Obj_0048B530 Obj_0048B530;
+} CollectionItemText;
+typedef struct OptionsImageLoaderVtable { u8 p0[12]; void (*f12)(void *); } OptionsImageLoaderVtable;
+typedef struct OptionsImageLoader { u8 p0[4]; OptionsImageLoaderVtable *vt; } OptionsImageLoader;
+typedef struct MissionImageLoader MissionImageLoader;
 typedef struct {
     void *pad0[3];
-    void (*fn)(Obj_0048B530 *);
-} ObjVtbl_0048B530;
-struct Obj_0048B530 {
+    void (*fn)(MissionImageLoader *);
+} MissionImageLoaderVtable;
+struct MissionImageLoader {
     s32 pad0;
-    ObjVtbl_0048B530 *vtbl;
+    MissionImageLoaderVtable *vtbl;
 };
 typedef struct {
     u8 pad0[0x4954];
     s32 f4954;
     u8 pad1[0x6F30 - 0x4958];
     u8 f6F30[1];
-} S_48D030;
+} MissionDiscTableView;
 typedef struct Obj Obj;
 typedef struct {
     s32 pad[3];
@@ -36,20 +41,20 @@ typedef struct {
     s32 w0;
     void (*fn)(u32);
     s32 w8;
-} E_0048D0C8;
-typedef struct { u8 b[16]; } V16_48DCD8;
+} OptionsScreenRow;
+typedef struct { u8 b[16]; } PauseOptionsScreenTable;
 
 /* declared by functions of L01_0048B738.c, which this file was cut from */
-extern char *func_00381FF0(s32 id);
-extern s32 func_L01_00517190(s32 id, s32 v);
-extern s32 func_L01_00516D60(s32 id, s32 v);
-extern u8 *D_001D52FC[] __attribute__((section(".sdata")));
-extern void *func_L01_0047EBE0(void);
-extern s32 func_L01_00517748(void *);
-extern s32 func_L01_005170B8(s32, s32);
-extern s32 func_L01_0047DAB0(void);
-extern void func_L01_0047DAC8(void);
-extern s32 func_L01_00517538(s32, f32, f32);
+extern char *text_get(s32 id);
+extern s32 gui_element_set_sprite(s32 id, s32 v);
+extern s32 gui_element_set_visible(s32 id, s32 v);
+extern u8 *hero_pad[] __attribute__((section(".sdata")));
+extern void *pause_menu_exit_screen(void);
+extern s32 gui_screen_set_next(void *);
+extern s32 gui_element_set_colour(s32, s32);
+extern s32 pause_menu_close_requested(void);
+extern void pause_menu_clear_close_request(void);
+extern s32 gui_element_set_size(s32, f32, f32);
 
 /* localdecomp:start func_L01_0048FBF0 */
 __asm__(".extern D_L01_001D8D68, 4");
@@ -59,85 +64,85 @@ __asm__(".extern D_L01_001D8D88, 4");
 __asm__(".extern D_L01_001D8D8C, 4");
 __asm__(".extern D_L01_001D8D90, 4");
 __asm__(".extern D_L01_001D8D94, 4");
-extern s32 D_L01_001D8D68;
-extern f32 D_L01_001D8D7C;
-extern f32 D_L01_001D8D84;
-extern f32 D_L01_001D8D88;
-extern f32 D_L01_001D8D8C;
-extern f32 D_L01_001D8D90;
-extern f32 D_L01_001D8D94;
-extern u8 D_L01_002EB098[];
-extern void func_L01_004908D8(void);
-extern void func_L01_004903F0(void *);
-extern void func_L01_00499B20(s32, s32, s32);
+extern s32 options_screen_previous_row;
+extern f32 options_screen_menu_top_y;
+extern f32 options_screen_row_spacing;
+extern f32 options_screen_list_left_x;
+extern f32 options_screen_list_right_x;
+extern f32 options_screen_label_column_width;
+extern f32 options_screen_slider_height;
+extern u8 options_screen_elements[];
+extern void options_screen_images_load(void);
+extern void options_screen_create_elements(void *);
+extern void gui_title_fit_by_text_id(s32, s32, s32);
 extern s32 func_L01_0041A878(s32);
 extern s32 func_L01_00497C90(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
-extern s32 func_L01_00517538(s32, f32, f32);
+extern s32 gui_element_set_size(s32, f32, f32);
 extern s32 func_L01_005176C8(s32, s32);
-extern void func_L01_004906D0(void);
-extern void func_L01_00518D40_0048FBF0(s32);
+extern void options_screen_setup_list(void);
+extern void gui_l01_container_create(s32);
 extern s32 func_L01_00518B60(s32, s32, f32, f32, f32, f32, f32, f32);
 extern s32 func_L01_00518A28(s32, s32, s32, f32, f32, f32, f32);
 extern s32 func_L01_00516B90(s32, s32, s32);
-extern s32 func_L01_005170B8(s32, s32);
+extern s32 gui_element_set_colour(s32, s32);
 extern s32 func_L01_005182C0(s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_L01_005180C0(s32, s32, s32);
-extern void func_L01_00490FC8(void);
+extern void options_screen_place_sliders(void);
 extern s32 func_L01_00494160(s32);
 extern s32 func_L01_00517A80(s32, s32);
 extern s32 func_L01_00517B28(s32, s32, s32);
 
 /* Start callback of the options screen: creates the image loader buffers and elements, the
    titled frame, the option list and the two slider bars with their knobs. */
-void func_L01_0048FBF0(void) {
+void options_screen_start(void) {
     f32 title_scale;
     f32 title_angle;
 
     title_scale = 1.0f;
     title_angle = 0.0f;
-    D_L01_001D8D68 = -1;
-    func_L01_004908D8();
-    func_L01_004903F0(D_L01_002EB098);
-    func_L01_00499B20(0xCBD, (s32)&title_scale, (s32)&title_angle);
+    options_screen_previous_row = -1;
+    options_screen_images_load();
+    options_screen_create_elements(options_screen_elements);
+    gui_title_fit_by_text_id(0xCBD, (s32)&title_scale, (s32)&title_angle);
     func_L01_00497C90(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008,
                       func_L01_0041A878(0xCBD), 0xD0006, 0xFF, 0xD0007, 0xCD5, title_angle);
-    func_L01_00517538(0xD0005, title_scale, title_scale);
+    gui_element_set_size(0xD0005, title_scale, title_scale);
     func_L01_005176C8(0x11, 0x1E0000);
-    func_L01_004906D0();
-    func_L01_00518D40_0048FBF0(0x1E0006);
+    options_screen_setup_list();
+    gui_l01_container_create(0x1E0006);
 
-    func_L01_00518B60(0x1E0009, 0x706EC8FF, D_L01_001D8D88 + D_L01_001D8D90,
-                      D_L01_001D8D7C + D_L01_001D8D84 * 2.0f, 0.01953f, 0.040868f, 0.004f, 0.005f);
+    func_L01_00518B60(0x1E0009, 0x706EC8FF, options_screen_list_left_x + options_screen_label_column_width,
+                      options_screen_menu_top_y + options_screen_row_spacing * 2.0f, 0.01953f, 0.040868f, 0.004f, 0.005f);
     func_L01_00518B60(0x1E0008, 0x332299DE,
-                      (D_L01_001D8D88 + D_L01_001D8D90 + D_L01_001D8D8C) * 0.5f,
-                      D_L01_001D8D7C + D_L01_001D8D84 * 2.0f,
-                      D_L01_001D8D8C - (D_L01_001D8D88 + D_L01_001D8D90), D_L01_001D8D94, 0.004f, 0.005f);
-    func_L01_00518A28(0x1E0007, 0x332299DE, 0, D_L01_001D8D88 + D_L01_001D8D90 + 0.004f,
-                      D_L01_001D8D7C + D_L01_001D8D84 * 2.0f,
-                      D_L01_001D8D8C - (D_L01_001D8D88 + D_L01_001D8D90) - 0.008f, D_L01_001D8D94 - 0.01f);
+                      (options_screen_list_left_x + options_screen_label_column_width + options_screen_list_right_x) * 0.5f,
+                      options_screen_menu_top_y + options_screen_row_spacing * 2.0f,
+                      options_screen_list_right_x - (options_screen_list_left_x + options_screen_label_column_width), options_screen_slider_height, 0.004f, 0.005f);
+    func_L01_00518A28(0x1E0007, 0x332299DE, 0, options_screen_list_left_x + options_screen_label_column_width + 0.004f,
+                      options_screen_menu_top_y + options_screen_row_spacing * 2.0f,
+                      options_screen_list_right_x - (options_screen_list_left_x + options_screen_label_column_width) - 0.008f, options_screen_slider_height - 0.01f);
     func_L01_00516B90(0x1E0007, 1, 3);
 
-    func_L01_00518B60(0x1E000C, 0x706EC8FF, D_L01_001D8D88 + D_L01_001D8D90,
-                      D_L01_001D8D7C + D_L01_001D8D84 * 3.0f, 0.01953f, 0.040868f, 0.004f, 0.005f);
+    func_L01_00518B60(0x1E000C, 0x706EC8FF, options_screen_list_left_x + options_screen_label_column_width,
+                      options_screen_menu_top_y + options_screen_row_spacing * 3.0f, 0.01953f, 0.040868f, 0.004f, 0.005f);
     func_L01_00518B60(0x1E000B, 0x332299DE,
-                      (D_L01_001D8D88 + D_L01_001D8D90 + D_L01_001D8D8C) * 0.5f,
-                      D_L01_001D8D7C + D_L01_001D8D84 * 3.0f,
-                      D_L01_001D8D8C - (D_L01_001D8D88 + D_L01_001D8D90), D_L01_001D8D94, 0.004f, 0.005f);
-    func_L01_00518A28(0x1E000A, 0x332299DE, 0, D_L01_001D8D88 + D_L01_001D8D90 + 0.004f,
-                      D_L01_001D8D7C + D_L01_001D8D84 * 3.0f,
-                      D_L01_001D8D8C - (D_L01_001D8D88 + D_L01_001D8D90) - 0.008f, D_L01_001D8D94 - 0.01f);
+                      (options_screen_list_left_x + options_screen_label_column_width + options_screen_list_right_x) * 0.5f,
+                      options_screen_menu_top_y + options_screen_row_spacing * 3.0f,
+                      options_screen_list_right_x - (options_screen_list_left_x + options_screen_label_column_width), options_screen_slider_height, 0.004f, 0.005f);
+    func_L01_00518A28(0x1E000A, 0x332299DE, 0, options_screen_list_left_x + options_screen_label_column_width + 0.004f,
+                      options_screen_menu_top_y + options_screen_row_spacing * 3.0f,
+                      options_screen_list_right_x - (options_screen_list_left_x + options_screen_label_column_width) - 0.008f, options_screen_slider_height - 0.01f);
 
-    func_L01_005170B8(0x1E0008, 0x331465B7);
-    func_L01_005170B8(0x1E0007, 0x60000000);
-    func_L01_005170B8(0x1E000B, 0x331465B7);
-    func_L01_005170B8(0x1E000A, 0x60000000);
+    gui_element_set_colour(0x1E0008, 0x331465B7);
+    gui_element_set_colour(0x1E0007, 0x60000000);
+    gui_element_set_colour(0x1E000B, 0x331465B7);
+    gui_element_set_colour(0x1E000A, 0x60000000);
     func_L01_00516B90(0x1E000A, 1, 3);
     func_L01_005182C0(0x1E0006, 0x1E0007, 0x1E0008, 0x1E000A, 0x1E0009, 0x1E000B, 0x1E000C);
     func_L01_005180C0(0x1E0000, 0x1E0006, 0x1E000D);
-    func_L01_00490FC8();
+    options_screen_place_sliders();
     func_L01_00517A80(0x1E0003, func_L01_00494160(1));
-    func_L01_00517190(0x1E0003, 0);
-    func_L01_00516D60(0x1E0003, 0);
+    gui_element_set_sprite(0x1E0003, 0);
+    gui_element_set_visible(0x1E0003, 0);
     func_L01_00517B28(0x1E0003, 1, 8);
 }
 /* localdecomp:end func_L01_0048FBF0 */
@@ -146,38 +151,38 @@ void func_L01_0048FBF0(void) {
 /* localdecomp:start func_L01_00490050 */
 extern s32 D_L01_001D8D98_00490050;
 __asm__(".extern D_L01_001D8D98_00490050, 4");
-extern s32 D_L01_001D8D70;
+extern s32 options_screen_confirm_frames_per_second;
 __asm__(".extern D_L01_001D8D70, 4");
-extern s32 D_L01_001D8D6C;
+extern s32 options_screen_confirm_seconds;
 __asm__(".extern D_L01_001D8D6C, 4");
 extern s32 D_L01_001D8D9C_00490050;
 __asm__(".extern D_L01_001D8D9C_00490050, 4");
-extern s32 D_L01_001D8DA0;
+extern s32 options_screen_confirm_seconds_left;
 __asm__(".extern D_L01_001D8DA0, 4");
-extern s32 D_L01_001D8D64;
+extern s32 options_screen_selected_row;
 __asm__(".extern D_L01_001D8D64, 4");
-extern s32 D_001D5520;
+extern s32 video_wide_buffer;
 __asm__(".extern D_001D5520, 16");
-extern s32 D_001D5520_00490050;
-extern u8 *D_001D52FC_00490050;
+extern s32 video_wide_buffer_00490050;
+extern u8 *hero_pad_00490050;
 extern u8 D_L01_001D672C;
 __asm__(".extern D_L01_001D672C, 16");
-extern char D_L01_002EAF38[];
-extern char D_L01_001D8DA8[];
-extern s32 func_003B97B0(void);
-extern s32 func_L01_00498110_00490050(void);
-extern s32 func_0011B2E8(char *, char *, ...);
-extern s32 func_003B9700(s32, s32, s32, s32, s32);
-extern void func_003B96D8(s32, s32);
-extern void func_003B6438(void);
-extern void func_003B9890(void);
-extern s32 func_003B9BD0(s32);
-extern void func_003BA4F8(s32, s32);
-extern s32 func_003B9C58(s32);
-extern void func_L01_00490970(void *, u32);
-extern void func_L01_00490A50(void);
-extern void func_00391408(s32, s32, s32);
-extern void func_L01_00516090_00490050(void *);
+extern char options_screen_confirm_text[];
+extern char options_screen_confirm_format[];
+extern s32 popup_update_input(void);
+extern s32 popup_answer_get(void);
+extern s32 libc_sprintf(char *, char *, ...);
+extern s32 popup_open(s32, s32, s32, s32, s32);
+extern void popup_set_buttons(s32, s32);
+extern void options_apply_display_mode(void);
+extern void popup_reset(void);
+extern s32 list_widget_get(s32);
+extern void list_widget_update(s32, s32);
+extern s32 list_widget_selected_row(s32);
+extern void options_screen_handle_input(void *, u32);
+extern void options_screen_refresh_rows(void);
+extern void display_position_adjust(s32, s32, s32);
+extern void gui_screen_set_stopped(void *);
 
 static inline s32 pad_axis(u8 *q, u32 neg, u32 pos) {
     u32 w = *(u32 *)(q + 0x1C4);
@@ -190,7 +195,7 @@ static inline s32 pad_axis(u8 *q, u32 neg, u32 pos) {
 /* Update callback of the options screen. State 0 runs the list; states 1 to 4 run the
    progressive scan confirmation, with a countdown that switches the mode back unless confirmed;
    state 5 moves the picture on screen with the d-pad until the popup closes. */
-void func_L01_00490050(u8 *screen) {
+void options_screen_update(u8 *screen) {
     char *body;
     char *format;
     char *text_before;
@@ -204,21 +209,21 @@ void func_L01_00490050(u8 *screen) {
 
     switch (D_L01_001D8D98_00490050) {
     case 1:
-        if (func_003B97B0() == 0) {
-            result = func_L01_00498110_00490050();
+        if (popup_update_input() == 0) {
+            result = popup_answer_get();
             switch (result) {
             case 1:
 
-                D_L01_001D8DA0 = D_L01_001D8D6C;
-                D_L01_001D8D9C_00490050 = D_L01_001D8D70;
-                body = D_L01_002EAF38;
-                format = D_L01_001D8DA8;
-                text_before = func_00381FF0(0x511);
-                text_middle = func_00381FF0(0x512);
-                text_after = (char *)func_00381FF0(0x513);
-                func_0011B2E8(body, format, text_before, text_middle, D_L01_001D8DA0, text_after);
-                func_003B9700(0, (s32)func_00381FF0(0x8E3), (s32)func_00381FF0(0x8DF), (s32)body, 0);
-                func_003B96D8(0x20, 0x10);
+                options_screen_confirm_seconds_left = options_screen_confirm_seconds;
+                D_L01_001D8D9C_00490050 = options_screen_confirm_frames_per_second;
+                body = options_screen_confirm_text;
+                format = options_screen_confirm_format;
+                text_before = text_get(0x511);
+                text_middle = text_get(0x512);
+                text_after = (char *)text_get(0x513);
+                libc_sprintf(body, format, text_before, text_middle, options_screen_confirm_seconds_left, text_after);
+                popup_open(0, (s32)text_get(0x8E3), (s32)text_get(0x8DF), (s32)body, 0);
+                popup_set_buttons(0x20, 0x10);
                 D_L01_001D8D98_00490050 = 2;
                 break;
             case 2:
@@ -228,21 +233,21 @@ void func_L01_00490050(u8 *screen) {
         }
         break;
     case 2:
-        D_001D5520_00490050 = D_001D5520 == 0;
-        func_003B6438();
+        video_wide_buffer_00490050 = video_wide_buffer == 0;
+        options_apply_display_mode();
         D_L01_001D8D98_00490050 = 3;
         break;
     case 3:
         {
-        char *countdown_body = D_L01_002EAF38;
-        char *countdown_format = D_L01_001D8DA8;
-        text_before = func_00381FF0(0x511);
-        text_middle = func_00381FF0(0x512);
-        text_after = func_00381FF0(0x513);
-        func_0011B2E8(countdown_body, countdown_format, text_before, text_middle, D_L01_001D8DA0, text_after);
+        char *countdown_body = options_screen_confirm_text;
+        char *countdown_format = options_screen_confirm_format;
+        text_before = text_get(0x511);
+        text_middle = text_get(0x512);
+        text_after = text_get(0x513);
+        libc_sprintf(countdown_body, countdown_format, text_before, text_middle, options_screen_confirm_seconds_left, text_after);
         }
-        if (func_003B97B0() == 0) {
-            result = func_L01_00498110_00490050();
+        if (popup_update_input() == 0) {
+            result = popup_answer_get();
             if (result == 1) {
                 D_L01_001D8D98_00490050 = 0;
             } else if (result == 2) {
@@ -251,44 +256,44 @@ void func_L01_00490050(u8 *screen) {
         } else {
             D_L01_001D8D9C_00490050 = D_L01_001D8D9C_00490050 - 1;
             if (D_L01_001D8D9C_00490050 <= 0) {
-                D_L01_001D8DA0 = D_L01_001D8DA0 - 1;
-                if (D_L01_001D8DA0 <= 0) {
-                    func_003B9890();
+                options_screen_confirm_seconds_left = options_screen_confirm_seconds_left - 1;
+                if (options_screen_confirm_seconds_left <= 0) {
+                    popup_reset();
                     result = 4;
                     D_L01_001D8D98_00490050 = result;
                 }
-                D_L01_001D8D9C_00490050 = D_L01_001D8D70;
+                D_L01_001D8D9C_00490050 = options_screen_confirm_frames_per_second;
             }
         }
         break;
     case 4:
-        D_001D5520_00490050 = D_001D5520 == 0;
-        func_003B6438();
+        video_wide_buffer_00490050 = video_wide_buffer == 0;
+        options_apply_display_mode();
         D_L01_001D8D98_00490050 = 0;
         break;
     case 5:
-        if (func_003B97B0() == 0) {
+        if (popup_update_input() == 0) {
             D_L01_001D8D98_00490050 = 0;
         } else {
-            dx = pad_axis(D_001D52FC_00490050, 0x8000, 0x2000);
-            dy = pad_axis(D_001D52FC_00490050, 0x1000, 0x4000);
-            func_00391408(dx, dy, 1);
+            dx = pad_axis(hero_pad_00490050, 0x8000, 0x2000);
+            dy = pad_axis(hero_pad_00490050, 0x1000, 0x4000);
+            display_position_adjust(dx, dy, 1);
         }
         break;
     case 0:
-        buttons = *(u32 *)(D_001D52FC[0] + 0x1C4);
-        func_003BA4F8(func_003B9BD0(0), buttons);
-        D_L01_001D8D64 = func_003B9C58(func_003B9BD0(0));
-        func_L01_00490970(screen, buttons);
-        func_L01_00490A50();
-        func_L01_00490FC8();
+        buttons = *(u32 *)(hero_pad[0] + 0x1C4);
+        list_widget_update(list_widget_get(0), buttons);
+        options_screen_selected_row = list_widget_selected_row(list_widget_get(0));
+        options_screen_handle_input(screen, buttons);
+        options_screen_refresh_rows();
+        options_screen_place_sliders();
         break;
     }
-    if (func_L01_0047DAB0() != 0) {
-        func_L01_0047DAC8();
-        func_L01_00516090_00490050(screen);
+    if (pause_menu_close_requested() != 0) {
+        pause_menu_clear_close_request();
+        gui_screen_set_stopped(screen);
         if (D_L01_001D672C == 0) {
-            func_L01_00517748(func_L01_0047EBE0());
+            gui_screen_set_next(pause_menu_exit_screen());
         }
     }
 }

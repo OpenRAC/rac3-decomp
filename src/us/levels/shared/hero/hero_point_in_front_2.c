@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L01_0050E9D0 */
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 func_00389380(f32, f32);
 extern f32 func_00388978(f32);
 extern s32 func_003894A0(s32, s32, f32);
 
 /* Advances a hero-state angle, derives a 0..1 factor from its sine, blends two grey colours with
  * colour_lerp, and writes the result to the object's colour at +0x78 and to the linked object's. */
-void func_L01_0050E9D0(char *object) {
-    u8 *state = D_001A4BE0;
+void hero_model_color_pulse_us(char *object) {
+    u8 *state = hero_us;
     f32 value;
     f32 factor;
     s32 color;

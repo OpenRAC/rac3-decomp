@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0069AEF0 */
 typedef struct {
@@ -103,8 +108,8 @@ typedef struct {
     s16 teams[1];
 } CreateTeamTable;
 
-extern CreateAccountData *D_L39_0024D760;
-extern CreateMenuStack *D_L39_00247914;
+extern CreateAccountData *mp_lobby_context;
+extern CreateMenuStack *mp_menu_manager;
 typedef struct {
     CreateTeamTable *match;
     u8 pad4[4];
@@ -127,16 +132,16 @@ typedef struct {
     u8 option27;
     u8 teamPlay;
 } CreateOptions;
-extern CreateOptions D_L39_00241640 __attribute__((section(".sdata")));
-extern s32 *D_L39_00241120;
-extern char D_L39_002480E0[];
-extern char D_L39_002480E8[];
-extern char D_L39_00248138[];
-extern char D_L39_00248258[];
-extern char D_L39_00248260[];
-extern char D_L39_00248268[];
+extern CreateOptions mp_match_settings_ptr __attribute__((section(".sdata")));
+extern s32 *mp_local_player_count;
+extern char mp_hex8_format[];
+extern char mp_hex8_pair_format[];
+extern char mp_create_empty_text[];
+extern char mp_string_pair_format[];
+extern char mp_clan_game_name_prefix[];
+extern char mp_rematch_count_format[];
 extern char D_L39_00248270[];
-extern char D_L39_00248278[];
+extern char mp_guest_name_truncated_format[];
 
 typedef struct {
     u8 pad0[0xAA];
@@ -144,30 +149,30 @@ typedef struct {
     u8 padAB[0x17C - 0xAB];
     s32 gameFlag;
 } CreateSplitScreenData;
-extern CreateSplitScreenData D_001A5CD0;
+extern CreateSplitScreenData mp_network_state;
 
-extern s32 func_00183BDC(void);
-extern s32 func_001200E0(char *, char *, ...);
-extern s32 func_00120048(char *, char *, ...);
-extern s32 func_001206F4(char *, char *);
-extern u32 func_00120884(char *);
-extern void func_00196208(void);
-extern char *func_00381FF0(s32);
-extern void func_L39_006CC120(void *);
-extern u8 *func_L39_006DB750(s32 *, s32);
-extern s32 func_L39_006CC350(void *, s32);
-extern void func_L39_006CC340(void *, s32, s32);
-extern void func_L39_006CEA18(s32 *, s32);
-extern s32 func_L39_006872E8(void *, char *, char *, s32, f32, s32);
-extern void func_L39_006CC360(void *, void *);
-extern s32 func_L39_006DC228(s32 *, s32, s32, s32 *);
-extern s32 func_L39_006D3A30(s32, void *, s32, s32);
-extern s32 func_L39_006DC3D0(s32 *, s32 *);
-extern void func_L39_006D4ED8(s32, s32, char *, s32, s32, s32, s32);
+extern s32 medius_get_application_id(void);
+extern s32 mp_sscanf(char *, char *, ...);
+extern s32 mp_sprintf(char *, char *, ...);
+extern s32 mp_strcpy(char *, char *);
+extern u32 mp_strlen(char *);
+extern void net_request_player_report(void);
+extern char *text_get(s32);
+extern void mp_game_settings_create(void *);
+extern u8 *mp_channel_get_info(s32 *, s32);
+extern s32 mp_game_settings_get(void *, s32);
+extern void mp_game_settings_set(void *, s32, s32);
+extern void mp_clan_refresh(s32 *, s32);
+extern s32 mp_menu_message_box(void *, char *, char *, s32, f32, s32);
+extern void mp_game_settings_pack(void *, void *);
+extern s32 mp_channel_join_challenge(s32 *, s32, s32, s32 *);
+extern s32 mp_game_create(s32, void *, s32, s32);
+extern s32 mp_channel_join_game_chat(s32 *, s32 *);
+extern void mp_room_slot_update(s32, s32, char *, s32, s32, s32, s32);
 
 /* mp_create_submit: (screen) Pack the listing and join the clan channel if needed. Return
  * success after hosting and adding local guests. Leave the temporary channel on failure. */
-s32 func_L39_0069AEF0(CreateScreen *screen) {
+s32 mp_create_submit(CreateScreen *screen) {
     CreateListing listing;
     CreateSettings settings;
     char guestName[0x20];
@@ -194,8 +199,8 @@ s32 func_L39_0069AEF0(CreateScreen *screen) {
     s32 challenge, opponent;
     s32 appId;
 
-    game = D_L39_0024D760->game;
-    appId = func_00183BDC();
+    game = mp_lobby_context->game;
+    appId = medius_get_application_id();
     listing.maxPlayers = 8;
     listing.applicationId = appId;
     listing.minPlayers = 1;
@@ -209,15 +214,15 @@ s32 func_L39_0069AEF0(CreateScreen *screen) {
     listing.reservedB = 0;
     listing.name[0] = 0;
     listing.password[0] = 0;
-    func_L39_006CC120(&settings);
+    mp_game_settings_create(&settings);
     maxPlayers = screen->capacity->methods->getNumber(screen->capacity);
     mapNumber = screen->map->methods->getSelection(screen->map) + 1;
     localPlayers = screen->localPlayers->methods->getNumber(screen->localPlayers);
-    cityCode = D_L39_0024D760->account->cityCode;
-    channels = D_L39_0024D760->channels;
+    cityCode = mp_lobby_context->account->cityCode;
+    channels = mp_lobby_context->channels;
     worldId = *channels;
     if (screen->source == 1) {
-        channel = func_L39_006DB750(channels, worldId);
+        channel = mp_channel_get_info(channels, worldId);
         if (channel != 0) {
             u8 *tag = channel + 0x1C;
             s32 *numberOut = &cityNumber;
@@ -226,17 +231,17 @@ s32 func_L39_0069AEF0(CreateScreen *screen) {
             if (tag[0] == 'C') {
                 if (tag[1] == 'Y') {
                     kind = 1;
-                    func_001200E0((char *)channel + 0x1E, D_L39_002480E0, numberOut, detailOut);
+                    mp_sscanf((char *)channel + 0x1E, mp_hex8_format, numberOut, detailOut);
                 } else if (tag[1] == 'R') {
                     kind = 4;
-                    func_001200E0((char *)channel + 0x1E, D_L39_002480E0, numberOut, detailOut);
+                    mp_sscanf((char *)channel + 0x1E, mp_hex8_format, numberOut, detailOut);
                 } else if (tag[1] == 'C') {
                     kind = 2;
-                    func_001200E0((char *)channel + 0x1E, D_L39_002480E8, numberOut, detailOut);
+                    mp_sscanf((char *)channel + 0x1E, mp_hex8_pair_format, numberOut, detailOut);
                 }
             } else if (tag[0] == 'H') {
                 kind = 6;
-                func_001200E0((char *)channel + 0x1E, D_L39_002480E0, numberOut, detailOut);
+                mp_sscanf((char *)channel + 0x1E, mp_hex8_format, numberOut, detailOut);
             }
             if (kind == 1) {
                 cityCode = cityNumber + 40;
@@ -254,62 +259,62 @@ s32 func_L39_0069AEF0(CreateScreen *screen) {
     } else if (screen->source >= 2) {
         /* A rematch keeps the original rules and clan ids. */
         if (screen->source == 4) {
-            mode = func_L39_006CC350(screen->settings, 0xC);
+            mode = mp_game_settings_get(screen->settings, 0xC);
         }
     }
-    D_001A5CD0.gameFlag = 0;
+    mp_network_state.gameFlag = 0;
     listing.reservedA = screen->reservedA->methods->getNumber(screen->reservedA);
     listing.reservedB = screen->reservedB->methods->getNumber(screen->reservedB);
     if (mode == 2) {
-        func_00120048(listing.name, D_L39_00248258, D_L39_00248260, screen->gameName);
+        mp_sprintf(listing.name, mp_string_pair_format, mp_clan_game_name_prefix, screen->gameName);
     } else {
-        func_001206F4(listing.name, screen->gameName);
+        mp_strcpy(listing.name, screen->gameName);
     }
     {
         s32 len;
-        for (len = func_00120884(listing.name); len < 0x12; len++) {
+        for (len = mp_strlen(listing.name); len < 0x12; len++) {
             listing.name[len] = ' ';
         }
     }
-    func_00120048(listing.cityText, D_L39_002480E0, cityCode);
-    func_00120048(listing.rematchText, D_L39_00248268, screen->rematch);
+    mp_sprintf(listing.cityText, mp_hex8_format, cityCode);
+    mp_sprintf(listing.rematchText, mp_rematch_count_format, screen->rematch);
     if (screen->usePassword->methods->isChecked(screen->usePassword)) {
-        func_001206F4(listing.password, (char *)screen->password + 0x14);
+        mp_strcpy(listing.password, (char *)screen->password + 0x14);
     } else {
         listing.password[0] = 0;
     }
     if (mapNumber >= 7) {
-        D_L39_00241640.mapFlag = 0;
+        mp_match_settings_ptr.mapFlag = 0;
     }
-    /* The match pointer is followed by option bytes starting at D_L39_00241648. */
-    D_L39_00241640.nodes = screen->nodes;
+    /* The match pointer is followed by option bytes starting at `mp_match_option_bytes`. */
+    mp_match_settings_ptr.nodes = screen->nodes;
     screen->teams = screen->source == 3 ? 1 : screen->teams;
     if (screen->noVehicles == 0) {
-        D_L39_00241640.vehicleA = 1;
-        D_L39_00241640.vehicleB = 1;
-        D_L39_00241640.vehicleC = 1;
-        D_L39_00241640.vehicleD = 1;
+        mp_match_settings_ptr.vehicleA = 1;
+        mp_match_settings_ptr.vehicleB = 1;
+        mp_match_settings_ptr.vehicleC = 1;
+        mp_match_settings_ptr.vehicleD = 1;
     } else {
-        D_L39_00241640.vehicleA = 0;
-        D_L39_00241640.vehicleB = 0;
-        D_L39_00241640.vehicleC = 0;
-        D_L39_00241640.vehicleD = 0;
+        mp_match_settings_ptr.vehicleA = 0;
+        mp_match_settings_ptr.vehicleB = 0;
+        mp_match_settings_ptr.vehicleC = 0;
+        mp_match_settings_ptr.vehicleD = 0;
     }
-    D_L39_00241640.style = 0;
+    mp_match_settings_ptr.style = 0;
     if (screen->style == 1) {
-        D_L39_00241640.style = 1;
+        mp_match_settings_ptr.style = 1;
     }
-    D_L39_00241640.killLimit = screen->killLimit;
-    D_L39_00241640.captureLimit = screen->captureLimit;
+    mp_match_settings_ptr.killLimit = screen->killLimit;
+    mp_match_settings_ptr.captureLimit = screen->captureLimit;
     if (screen->mode == 2) {
-        D_L39_00241640.option25 = 0;
+        mp_match_settings_ptr.option25 = 0;
     } else {
-        D_L39_00241640.option25 = screen->option25;
+        mp_match_settings_ptr.option25 = screen->option25;
     }
-    D_L39_00241640.names = screen->names;
-    D_L39_00241640.option28 = screen->option28;
-    D_L39_00241640.option27 = screen->option27;
-    D_L39_00241640.teamPlay = screen->teams == 1;
+    mp_match_settings_ptr.names = screen->names;
+    mp_match_settings_ptr.option28 = screen->option28;
+    mp_match_settings_ptr.option27 = screen->option27;
+    mp_match_settings_ptr.teamPlay = screen->teams == 1;
     weaponMask = 0;
     {
         s32 bit;
@@ -319,110 +324,110 @@ s32 func_L39_0069AEF0(CreateScreen *screen) {
             }
         }
     }
-    D_L39_00241640.weaponMask = weaponMask;
+    mp_match_settings_ptr.weaponMask = weaponMask;
     ok = 1;
-    func_L39_006CC340(&settings, 1, maxPlayers);
-    func_L39_006CC340(&settings, 0x10, mapNumber);
-    func_L39_006CC340(&settings, 0xF, screen->timeLimit / 5);
-    func_L39_006CC340(&settings, 0x11, screen->mode);
-    func_L39_006CC340(&settings, 0x14, screen->teams);
-    func_L39_006CC340(&settings, 0x15, screen->killLimit / 5);
-    func_L39_006CC340(&settings, 0x16, screen->option22);
-    func_L39_006CC340(&settings, 0x18, screen->style);
-    func_L39_006CC340(&settings, 0x17, screen->captureLimit);
-    func_L39_006CC340(&settings, 0x17, screen->captureLimit);
-    func_L39_006CC340(&settings, 0x19, screen->option25);
-    func_L39_006CC340(&settings, 0x1A, screen->names);
-    func_L39_006CC340(&settings, 0x1B, screen->option27);
-    func_L39_006CC340(&settings, 0x1C, screen->option28);
-    func_L39_006CC340(&settings, 0x13, screen->noVehicles);
+    mp_game_settings_set(&settings, 1, maxPlayers);
+    mp_game_settings_set(&settings, 0x10, mapNumber);
+    mp_game_settings_set(&settings, 0xF, screen->timeLimit / 5);
+    mp_game_settings_set(&settings, 0x11, screen->mode);
+    mp_game_settings_set(&settings, 0x14, screen->teams);
+    mp_game_settings_set(&settings, 0x15, screen->killLimit / 5);
+    mp_game_settings_set(&settings, 0x16, screen->option22);
+    mp_game_settings_set(&settings, 0x18, screen->style);
+    mp_game_settings_set(&settings, 0x17, screen->captureLimit);
+    mp_game_settings_set(&settings, 0x17, screen->captureLimit);
+    mp_game_settings_set(&settings, 0x19, screen->option25);
+    mp_game_settings_set(&settings, 0x1A, screen->names);
+    mp_game_settings_set(&settings, 0x1B, screen->option27);
+    mp_game_settings_set(&settings, 0x1C, screen->option28);
+    mp_game_settings_set(&settings, 0x13, screen->noVehicles);
     /* Each bit in the listing means that weapon is unavailable. */
-    func_L39_006CC340(&settings, 4, screen->weapons[0] ? 0 : ok);
-    func_L39_006CC340(&settings, 5, screen->weapons[1] ? 0 : ok);
-    func_L39_006CC340(&settings, 6, screen->weapons[2] ? 0 : ok);
-    func_L39_006CC340(&settings, 7, screen->weapons[3] ? 0 : ok);
-    func_L39_006CC340(&settings, 8, screen->weapons[4] ? 0 : ok);
-    func_L39_006CC340(&settings, 9, screen->weapons[5] ? 0 : ok);
-    func_L39_006CC340(&settings, 0xA, screen->weapons[6] ? 0 : ok);
-    func_L39_006CC340(&settings, 0xB, screen->weapons[7] ? 0 : ok);
+    mp_game_settings_set(&settings, 4, screen->weapons[0] ? 0 : ok);
+    mp_game_settings_set(&settings, 5, screen->weapons[1] ? 0 : ok);
+    mp_game_settings_set(&settings, 6, screen->weapons[2] ? 0 : ok);
+    mp_game_settings_set(&settings, 7, screen->weapons[3] ? 0 : ok);
+    mp_game_settings_set(&settings, 8, screen->weapons[4] ? 0 : ok);
+    mp_game_settings_set(&settings, 9, screen->weapons[5] ? 0 : ok);
+    mp_game_settings_set(&settings, 0xA, screen->weapons[6] ? 0 : ok);
+    mp_game_settings_set(&settings, 0xB, screen->weapons[7] ? 0 : ok);
     if (screen->source == 4) {
-        s32 ruleSet = func_L39_006CC350(screen->settings, 0xC);
-        s32 firstId = func_L39_006CC350(screen->settings, 0xD);
-        s32 secondId = func_L39_006CC350(screen->settings, 0xE);
-        func_L39_006CC340(&settings, 0xC, ruleSet);
-        func_L39_006CC340(&settings, 0xD, firstId);
-        func_L39_006CC340(&settings, 0xE, secondId);
-        D_L39_00247914->staging->rematch = 1;
+        s32 ruleSet = mp_game_settings_get(screen->settings, 0xC);
+        s32 firstId = mp_game_settings_get(screen->settings, 0xD);
+        s32 secondId = mp_game_settings_get(screen->settings, 0xE);
+        mp_game_settings_set(&settings, 0xC, ruleSet);
+        mp_game_settings_set(&settings, 0xD, firstId);
+        mp_game_settings_set(&settings, 0xE, secondId);
+        mp_menu_manager->staging->rematch = 1;
     } else {
         switch (mode) {
         case 0:
-            func_L39_006CC340(&settings, 0xD, cityCode);
+            mp_game_settings_set(&settings, 0xD, cityCode);
             break;
         case 1:
-            clan = D_L39_0024D760->clan;
-            func_L39_006CEA18(clan, 0);
+            clan = mp_lobby_context->clan;
+            mp_clan_refresh(clan, 0);
             if (*clan == -1) {
-                manager = D_L39_00247914;
-                func_L39_006872E8(manager, func_00381FF0(0x116F), D_L39_00248138, 4, 0.6f, 0);
-                D_L39_00247914->nextScreen = 0x19;
+                manager = mp_menu_manager;
+                mp_menu_message_box(manager, text_get(0x116F), mp_create_empty_text, 4, 0.6f, 0);
+                mp_menu_manager->nextScreen = 0x19;
             } else {
-                func_L39_006CC340(&settings, 0xD, *clan);
+                mp_game_settings_set(&settings, 0xD, *clan);
             }
             break;
         case 2:
-            clan = D_L39_0024D760->clan;
-            func_L39_006CEA18(clan, 0);
+            clan = mp_lobby_context->clan;
+            mp_clan_refresh(clan, 0);
             clanId = *clan;
             if (clanId == -1) {
-                manager = D_L39_00247914;
-                func_L39_006872E8(manager, func_00381FF0(0x116F), D_L39_00248138, 4, 0.6f, 0);
-                D_L39_00247914->nextScreen = 0x19;
+                manager = mp_menu_manager;
+                mp_menu_message_box(manager, text_get(0x116F), mp_create_empty_text, 4, 0.6f, 0);
+                mp_menu_manager->nextScreen = 0x19;
             } else if (clanId < screen->otherClanId) {
-                func_L39_006CC340(&settings, 0xD, clanId);
-                func_L39_006CC340(&settings, 0xE, screen->otherClanId);
+                mp_game_settings_set(&settings, 0xD, clanId);
+                mp_game_settings_set(&settings, 0xE, screen->otherClanId);
             } else {
-                func_L39_006CC340(&settings, 0xD, screen->otherClanId);
-                func_L39_006CC340(&settings, 0xE, clanId);
+                mp_game_settings_set(&settings, 0xD, screen->otherClanId);
+                mp_game_settings_set(&settings, 0xE, clanId);
             }
             challenge = screen->challenge;
             opponent = screen->opponent;
-            staging = D_L39_00247914->staging;
+            staging = mp_menu_manager->staging;
             staging->challenge = challenge;
             staging->opponent = opponent;
             break;
         }
     }
-    func_L39_006CC340(&settings, 0xC, mode);
+    mp_game_settings_set(&settings, 0xC, mode);
     ok = 1;
-    func_L39_006CC340(&settings, 2, *D_L39_0024D760->channels);
-    func_L39_006CC360(&settings, &listing);
+    mp_game_settings_set(&settings, 2, *mp_lobby_context->channels);
+    mp_game_settings_pack(&settings, &listing);
     if (screen->source == 3) {
-        firstClan = func_L39_006CC350(&settings, 0xD);
-        secondClan = func_L39_006CC350(&settings, 0xE);
-        ok = func_L39_006DC228(D_L39_0024D760->channels, firstClan, secondClan, &joinResult);
+        firstClan = mp_game_settings_get(&settings, 0xD);
+        secondClan = mp_game_settings_get(&settings, 0xE);
+        ok = mp_channel_join_challenge(mp_lobby_context->channels, firstClan, secondClan, &joinResult);
     }
     if (ok) {
-        ok = func_L39_006D3A30(game, &listing, localPlayers, 0);
+        ok = mp_game_create(game, &listing, localPlayers, 0);
         if (!ok) {
             if (screen->source == 3) {
-                func_L39_006DC3D0(D_L39_0024D760->channels, &leaveResult);
+                mp_channel_join_game_chat(mp_lobby_context->channels, &leaveResult);
             }
         } else {
             for (i = 1; i < localPlayers; i++) {
-                char *hostName = (char *)D_L39_0024D760->account + 4;
-                if (func_00120884(hostName) < 10) {
-                    func_00120048(guestName, D_L39_00248270, hostName, i + 1);
+                char *hostName = (char *)mp_lobby_context->account + 4;
+                if (mp_strlen(hostName) < 10) {
+                    mp_sprintf(guestName, D_L39_00248270, hostName, i + 1);
                 } else {
-                    func_00120048(guestName, D_L39_00248278, hostName, i + 1);
+                    mp_sprintf(guestName, mp_guest_name_truncated_format, hostName, i + 1);
                 }
-                func_L39_006D4ED8(game, i, guestName, 0, D_L39_00241640.match->teams[i], 0, 0);
+                mp_room_slot_update(game, i, guestName, 0, mp_match_settings_ptr.match->teams[i], 0, 0);
             }
-            *D_L39_00241120 = localPlayers;
-            D_001A5CD0.splitScreen = localPlayers >= 2;
-            func_00196208();
+            *mp_local_player_count = localPlayers;
+            mp_network_state.splitScreen = localPlayers >= 2;
+            net_request_player_report();
         }
     }
-    func_L39_006CC158(&settings, 2);
+    mp_game_settings_dispose(&settings, 2);
     return ok;
 }
 /* localdecomp:end func_L39_0069AEF0 */

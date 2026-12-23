@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_00513FD8 (src/levels/shared/L01_00513FD8.c). */
 #include "common.h"
 typedef struct {
@@ -14,7 +16,7 @@ typedef union {
     u128_t q;
     f32 f[4];
 } Vec4;
-extern D_001A4BE0_t D_001A4BE0;
+extern D_001A4BE0_t hero_us;
 /* localdecomp:start func_L01_00510000 */
 #include "vu0.h"
 typedef struct {
@@ -51,14 +53,14 @@ typedef struct {
     s32 state_type;
     u8 pad25D0[0x14];
     u8 character;
-} Hero_00513FD8;
-extern f32 D_L01_001DBD98;
-extern f32 D_L01_001DBD9C;
+} HeroEyeView;
+extern f32 hero_look_eye_height_body2_us;
+extern f32 hero_look_side_offset_body2_us;
 __asm__(".extern D_L01_001DBD98, 4");
 __asm__(".extern D_L01_001DBD9C, 4");
-void func_L01_00510000(void) {
-    extern void func_L01_0050D530(Vec4 *, Vec4 *, f32);
-    extern f32 func_L01_0050D4D8(f32 *);
+void hero_eye_update_us(void) {
+    extern void hero_set_up_component(Vec4 *, Vec4 *, f32);
+    extern f32 hero_up_component(f32 *);
     extern f32 func_003887C8(void *, void *);
     extern void func_003BEC60(f32 *, f32 *, f32, f32, f32, f32);
     extern void func_00388830(void *, void *, f32);
@@ -68,50 +70,50 @@ void func_L01_00510000(void) {
     extern f32 func_00388978(f32);
     f32 scale;
     Vec4 out;
-    if (((Hero_00513FD8 *)&D_001A4BE0)->scale == 0.0f) {
-        if (((Hero_00513FD8 *)&D_001A4BE0)->character == 1) ((Hero_00513FD8 *)&D_001A4BE0)->scale = 1.1f;
-        else if (((Hero_00513FD8 *)&D_001A4BE0)->character == 2) ((Hero_00513FD8 *)&D_001A4BE0)->scale = D_L01_001DBD98;
-        else ((Hero_00513FD8 *)&D_001A4BE0)->scale = 1.75f;
+    if (((HeroEyeView *)&hero_us)->scale == 0.0f) {
+        if (((HeroEyeView *)&hero_us)->character == 1) ((HeroEyeView *)&hero_us)->scale = 1.1f;
+        else if (((HeroEyeView *)&hero_us)->character == 2) ((HeroEyeView *)&hero_us)->scale = hero_look_eye_height_body2_us;
+        else ((HeroEyeView *)&hero_us)->scale = 1.75f;
     }
-    switch (((Hero_00513FD8 *)&D_001A4BE0)->character) {
+    switch (((HeroEyeView *)&hero_us)->character) {
     case 1:
         scale = 1.1f;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->scale > scale) ((Hero_00513FD8 *)&D_001A4BE0)->scale = scale;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->offset != 0.0f) ((Hero_00513FD8 *)&D_001A4BE0)->offset = -3.0f;
+        if (((HeroEyeView *)&hero_us)->scale > scale) ((HeroEyeView *)&hero_us)->scale = scale;
+        if (((HeroEyeView *)&hero_us)->offset != 0.0f) ((HeroEyeView *)&hero_us)->offset = -3.0f;
         break;
     case 2:
-        scale = D_L01_001DBD98;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->scale > scale) ((Hero_00513FD8 *)&D_001A4BE0)->scale = scale;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->offset != 0.0f) ((Hero_00513FD8 *)&D_001A4BE0)->offset = D_L01_001DBD9C;
+        scale = hero_look_eye_height_body2_us;
+        if (((HeroEyeView *)&hero_us)->scale > scale) ((HeroEyeView *)&hero_us)->scale = scale;
+        if (((HeroEyeView *)&hero_us)->offset != 0.0f) ((HeroEyeView *)&hero_us)->offset = hero_look_side_offset_body2_us;
         break;
     default:
-        if (((Hero_00513FD8 *)&D_001A4BE0)->mode == 2) {
+        if (((HeroEyeView *)&hero_us)->mode == 2) {
             scale = 1.75f;
-            if (((Hero_00513FD8 *)&D_001A4BE0)->state == 4) scale = 1.0f;
+            if (((HeroEyeView *)&hero_us)->state == 4) scale = 1.0f;
         } else scale = 2.0f;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->offset != 0.0f) ((Hero_00513FD8 *)&D_001A4BE0)->offset = -6.0f;
+        if (((HeroEyeView *)&hero_us)->offset != 0.0f) ((HeroEyeView *)&hero_us)->offset = -6.0f;
     }
     {
-    Vec4 *transformed = (Vec4 *)((u8 *)&D_001A4BE0 + 0x1510);
-    Hero_00513FD8 *h = (Hero_00513FD8 *)((u8 *)transformed - 0x1510);
+    Vec4 *transformed = (Vec4 *)((u8 *)&hero_us + 0x1510);
+    HeroEyeView *h = (HeroEyeView *)((u8 *)transformed - 0x1510);
     Vec4 *velocity = (Vec4 *)((u8 *)transformed - 0x1400);
     *transformed = *velocity;
     if (h->mode == 1) {
         if (h->state_type == 4 && h->state != 0x86) {
             if (h->distance < 3.0f && !h->blocked) {
                 f32 d;
-                func_L01_0050D530(transformed, velocity, 0.0f);
-                h->scale -= func_L01_0050D4D8(velocity->f);
+                hero_set_up_component(transformed, velocity, 0.0f);
+                h->scale -= hero_up_component(velocity->f);
                 d = func_003887C8(h->point, h->origin);
                 if (d > 1.0f) d = h->distance;
                 scale = 2.0f - d;
-            } else ((Hero_00513FD8 *)&D_001A4BE0)->blocked = 1;
-        } else ((Hero_00513FD8 *)&D_001A4BE0)->blocked = 0;
+            } else ((HeroEyeView *)&hero_us)->blocked = 1;
+        } else ((HeroEyeView *)&hero_us)->blocked = 0;
     }
     }
     {
-    f32 *current = (f32 *)((u8 *)&D_001A4BE0 + 0x16CC);
-    Hero_00513FD8 *h = (Hero_00513FD8 *)((u8 *)current - 0x16CC);
+    f32 *current = (f32 *)((u8 *)&hero_us + 0x16CC);
+    HeroEyeView *h = (HeroEyeView *)((u8 *)current - 0x16CC);
     func_003BEC60(current, current + 1, scale, 0.00444444455f, 0.00444444455f, 0.533333361f);
     func_00388830((u8 *)current - 0x1AC, (u8 *)current - 0x22C, h->scale);
     {
@@ -127,7 +129,7 @@ void func_L01_00510000(void) {
     }
     }
     {
-    Hero_00513FD8 *h = (Hero_00513FD8 *)&D_001A4BE0;
+    HeroEyeView *h = (HeroEyeView *)&hero_us;
     if (h->angle > 0.0f) {
         Vec4 zero = { 0 };
         zero.f[0] = func_00388960(h->angle);

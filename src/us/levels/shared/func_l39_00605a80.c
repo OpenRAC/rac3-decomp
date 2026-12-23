@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_00608180 (src/levels/shared/L39_00608180.c) */
+/* NTSC-U counterpart of `video_dec_decode_stream_mp` (src/levels/shared/L39_00608180.c) */
 /* localdecomp:start func_L39_00605A80 */
 extern void func_00194E58(s32, s32, s32, s32, s32);
 typedef struct { s32 f0, f4; s32 f8, fC, f10; s32 f14, f18; u8 p1C[0x2C]; s32 f48, f4C; u8 p50[0xC]; s32 f5C; } Type1;

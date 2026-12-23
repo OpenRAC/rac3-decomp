@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/data_08.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_08.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 typedef struct {
@@ -28,20 +32,20 @@ typedef struct {
 } Moby_3A1DD8;
 
 /* localdecomp:start func_L08_003A17C0 */
-extern f32 D_L08_001DE25C;
+extern f32 particle_spray_along_axis_speed;
 __asm__(".extern D_L08_001DE25C, 4");
-extern u8 *D_L08_0021EB18[];
-extern f32 func_003824E0(f32, f32);
-extern f32 func_L01_00443A18(f32, f32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_00382468(s32);
-extern void func_0038CE20(void *, void *, f32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-extern void func_L01_00466F50(void *, void *, s32, f32, f32);
+extern u8 *particle_type_textures[];
+extern f32 rand_range(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern void vec_scale(void *, void *, f32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern void particle_spawn_spark(void *, void *, s32, f32, f32);
 
 /* Sprays particles from pos, their velocities spread around the first of the three axis vectors
    at axes along the other two. */
-void func_L08_003A17C0(void *unused, void *pos, void *axes) {
+void particle_spray_along_axis(void *unused, void *pos, void *axes) {
     vu0_v4 direction;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -55,38 +59,38 @@ void func_L08_003A17C0(void *unused, void *pos, void *axes) {
 
     i = 0;
     do {
-        func_0038CE20(&v50, (u8 *)axes + 0x20, func_003824E0(0.0f, 0.75f));
+        vec_scale(&v50, (u8 *)axes + 0x20, rand_range(0.0f, 0.75f));
         vec_add_ab(&direction, &v50, axes);
-        func_0038CE20(&v50, (u8 *)axes + 0x10, func_L01_00443A18(0.0f, 0.5f));
+        vec_scale(&v50, (u8 *)axes + 0x10, rand_range_signed(0.0f, 0.5f));
         vec_add_ab(&direction, &v50, &direction);
-        func_0038CE20(&v10, &direction, func_003824E0(D_L08_001DE25C * 0.25f, D_L08_001DE25C) * 0.020000001f);
-        particle = func_L01_004713C8(pos, &v10, (func_00382498(50, 70) * 5 + 2) / 6, 0x5A182, func_00382498(1, 4), 0x30, 0, 63000.004f,
+        vec_scale(&v10, &direction, rand_range(particle_spray_along_axis_speed * 0.25f, particle_spray_along_axis_speed) * 0.020000001f);
+        particle = particle_spawn_sprite(pos, &v10, (rand_int(50, 70) * 5 + 2) / 6, 0x5A182, rand_int(1, 4), 0x30, 0, 63000.004f,
                               42000.0f, 0.002f, 0);
         n = 3;
         if (particle != 0) {
-            particle[3] = func_00382468(2) != 0 ? 0x48 : 0x44;
-            particle[2] = D_L08_0021EB18[0x69][0];
+            particle[3] = rand_below(2) != 0 ? 0x48 : 0x44;
+            particle[2] = particle_type_textures[0x69][0];
         }
-        speed = D_L08_001DE25C;
+        speed = particle_spray_along_axis_speed;
         if (i < n * 4) {
-            func_0038CE20(&v20, &direction, func_003824E0(speed * 0.12f, speed * 0.5f) * 0.020000001f);
-            particle = func_L01_004713C8(pos, &v20, (func_00382498(50, 70) * 5 + 2) / 6, 0x5A182, func_00382498(-1, -3), 0x20, 0, 84000.0f,
+            vec_scale(&v20, &direction, rand_range(speed * 0.12f, speed * 0.5f) * 0.020000001f);
+            particle = particle_spawn_sprite(pos, &v20, (rand_int(50, 70) * 5 + 2) / 6, 0x5A182, rand_int(-1, -3), 0x20, 0, 84000.0f,
                                   168000.0f, 0.002f, 0);
             if (particle != 0) {
-                particle[3] = func_00382468(2) != 0 ? 0x48 : 0x44;
-                particle[2] = D_L08_0021EB18[0x17][0];
+                particle[3] = rand_below(2) != 0 ? 0x48 : 0x44;
+                particle[2] = particle_type_textures[0x17][0];
             }
-            func_0038CE20(&v30, &direction, func_003824E0(D_L08_001DE25C * 0.3f, D_L08_001DE25C * 0.55f) * 0.020000001f);
-            particle = func_L01_004713C8(pos, &v30, (func_00382498(50, 70) * 5 + 2) / 6, 0xFFC8, -1, 0x60, 0, 126000.01f,
+            vec_scale(&v30, &direction, rand_range(particle_spray_along_axis_speed * 0.3f, particle_spray_along_axis_speed * 0.55f) * 0.020000001f);
+            particle = particle_spawn_sprite(pos, &v30, (rand_int(50, 70) * 5 + 2) / 6, 0xFFC8, -1, 0x60, 0, 126000.01f,
                                   42000.0f, 0.0016000001f, 0);
             if (particle != 0) {
-                particle[3] = func_00382468(2) != 0 ? 0x48 : 0x44;
-                particle[2] = D_L08_0021EB18[0x22][0];
+                particle[3] = rand_below(2) != 0 ? 0x48 : 0x44;
+                particle[2] = particle_type_textures[0x22][0];
             }
         }
         if (i < 9) {
-            func_0038CE20(&v40, &direction, func_003824E0(D_L08_001DE25C * 0.12f, D_L08_001DE25C * 0.5f) * 0.020000001f);
-            func_L01_00466F50(pos, &v40, 0x4000FFC8, -1.0f, -0.008f);
+            vec_scale(&v40, &direction, rand_range(particle_spray_along_axis_speed * 0.12f, particle_spray_along_axis_speed * 0.5f) * 0.020000001f);
+            particle_spawn_spark(pos, &v40, 0x4000FFC8, -1.0f, -0.008f);
         }
     } while (++i < n * 4 + 3);
 }

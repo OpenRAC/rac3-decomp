@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006B09C0 (src/levels/39_multiplayer_menu/L39_006B09C0.c) */
 /* localdecomp:start func_L39_006AE070 */
@@ -41,21 +43,21 @@ typedef struct {
     u8 pad2CA[0x63C - 0x2CA];
     s32 f63C;
 } S_006B09C0_G;
-extern S_006B09C0_G D_001A5E50;
-extern s32 D_L39_003D2980[];
-s32 func_L39_0067C5E0(s32);
-void func_L39_00687E10(s32);
-void func_L39_00687900(void *, s32, s32, f32, f32, f32, f32, s32);
-void func_L39_00687358(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-void func_L39_00686FD8(void *);
-void func_L39_00687F10(void *);
-s32 func_L01_005129D8(s32, f32);
+extern S_006B09C0_G mp_network_state_us;
+extern s32 mp_menu_frame_elements_us[];
+s32 mp_menu_slot_push(s32);
+void mp_menu_frame_reset(s32);
+void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
+void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+void mp_menu_status_line_hide(void *);
+void mp_menu_enter(void *);
+s32 gui_model_set_frame(s32, f32);
 s32 func_0037DF98(s32);
-void func_L39_00688750(void *, s32, s32);
+void mp_menu_select_item_us(void *, s32, s32);
 
 /* Updates a menu page through its objects' virtual calls: handles pad input and selection among up
  * to four child objects, plays sounds and sets texts. */
-void func_L39_006AE070(S_006B09C0_This *this)
+void mp_main_menu_open_us(S_006B09C0_This *this)
 {
     s32 i;
     S_006B09C0_G2 *g = D_L39_00247A74_006AE070;
@@ -64,32 +66,32 @@ void func_L39_006AE070(S_006B09C0_This *this)
     g->f280 = 1;
     this->f2AC = 0;
     this->f2A8 = old;
-    func_L39_0067C5E0(0x380000);
-    func_L39_00687E10(1);
-    func_L39_00687900(this, 0, 3, 0.501f, 0.4257500171661377f, 0.07825002074241638f, 0.432f, 0x332299DE);
-    func_L39_00687358(this, 0, 3, 3, 1.5f, 1.5f, 0.432f, 0.057f, 0.057f, 0.1f);
-    func_L39_00686FD8(this);
-    func_L39_00687F10(this);
-    func_L01_005129D8(D_L39_003D2980[0], 0.5f);
-    func_L01_005129D8(D_L39_003D2980[1], 0.5f);
-    func_L01_005129D8(D_L39_003D2980[2], 0.5f);
-    func_L01_005129D8(D_L39_003D2980[3], 0.5f);
+    mp_menu_slot_push(0x380000);
+    mp_menu_frame_reset(1);
+    mp_menu_row_bars_set(this, 0, 3, 0.501f, 0.4257500171661377f, 0.07825002074241638f, 0.432f, 0x332299DE);
+    mp_menu_highlight_set(this, 0, 3, 3, 1.5f, 1.5f, 0.432f, 0.057f, 0.057f, 0.1f);
+    mp_menu_status_line_hide(this);
+    mp_menu_enter(this);
+    gui_model_set_frame(mp_menu_frame_elements_us[0], 0.5f);
+    gui_model_set_frame(mp_menu_frame_elements_us[1], 0.5f);
+    gui_model_set_frame(mp_menu_frame_elements_us[2], 0.5f);
+    gui_model_set_frame(mp_menu_frame_elements_us[3], 0.5f);
     for (i = 0; i < 4; i++) {
         this->f110[i]->vt->f4C(this->f110[i], 0x40, 1);
         this->f110[i]->vt->f44(this->f110[i], 1, 0.432f, 0.0f);
     }
-    if (D_001A5E50.f2C9 != 0) {
+    if (mp_network_state_us.f2C9 != 0) {
         this->f120->vt->f1C(this->f120, 0, 0);
     } else {
         this->f120->vt->f1C(this->f120, 1, 0);
         this->f120->vt->fB8(this->f120, func_0037DF98(0x1A5F));
         this->f120->vt->f48(this->f120, 3, 3);
     }
-    if (D_001A5E50.f2C9 == 0) {
+    if (mp_network_state_us.f2C9 == 0) {
         this->f110[0]->vt->f1C(this->f110[0], 2, 0);
-        func_L39_00688750(this, 1, 0);
+        mp_menu_select_item_us(this, 1, 0);
     } else {
-        func_L39_00688750(this, 0, 0);
+        mp_menu_select_item_us(this, 0, 0);
     }
 }
 /* localdecomp:end func_L39_006AE070 */

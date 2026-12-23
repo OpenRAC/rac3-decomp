@@ -1,25 +1,30 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0056DF80 */
-typedef struct { u8 p0[0x100]; f32 f100; f32 f104; } H_0056DF80;
-typedef struct { u8 p0[0x134]; H_0056DF80 *w134; u8 p138[0x460 - 0x138]; } E_0056DF80;
-typedef struct { u8 p0[0x10]; s32 w10; f32 f14; u8 p18[4]; f32 f1C; u8 p20[4]; f32 f24; } Q_0056DF80;
-typedef struct { u8 p0[0x1E0]; Q_0056DF80 q; } W_0056DF80;
-typedef struct { u8 p0[0x70]; W_0056DF80 *w70; u8 p74[0x20]; s32 w94; } O_0056DF80;
+typedef struct { u8 p0[0x100]; f32 f100; f32 f104; } CameraPadStick;
+typedef struct { u8 p0[0x134]; CameraPadStick *w134; u8 p138[0x460 - 0x138]; } MpCameraHeroEntry;
+typedef struct { u8 p0[0x10]; s32 w10; f32 f14; u8 p18[4]; f32 f1C; u8 p20[4]; f32 f24; } CameraStickState;
+typedef struct { u8 p0[0x1E0]; CameraStickState q; } MpLookFollowData;
+typedef struct { u8 p0[0x70]; MpLookFollowData *w70; u8 p74[0x20]; s32 w94; } MpLookCamera;
 typedef struct { u8 pad[0xA4]; u8 flags[0x100]; } Tab_0056DF80;
-extern E_0056DF80 D_L39_0024DFD0[];
-extern Tab_0056DF80 D_001A5810;
-extern s32 D_001A5930[][8];
-extern s32 D_001A58D0[][8];
+extern MpCameraHeroEntry mp_game_camera_heroes[];
+extern Tab_0056DF80 mp_player_settings;
+extern s32 net_camera_invert_x[][8];
+extern s32 net_camera_invert_y[][8];
 extern f32 D_L39_00242398[];
-extern u8 *func_L39_0061BF38(s32);
+extern u8 *hero_local_get(s32);
 
 /* Reads the player's look stick into x and y, applying the invert options, and substitutes
    stored automatic turn values when the stick is idle or locked out. */
-void func_L39_0056DF80(O_0056DF80 *camera, f32 *x, f32 *y) {
-    Q_0056DF80 *q = &camera->w70->q;
-    E_0056DF80 *entry = &D_L39_0024DFD0[camera->w94];
-    s32 idx = *(s32 *)(func_L39_0061BF38(camera->w94) + 0x2544);
+void camera_read_look_input_mp(MpLookCamera *camera, f32 *x, f32 *y) {
+    CameraStickState *q = &camera->w70->q;
+    MpCameraHeroEntry *entry = &mp_game_camera_heroes[camera->w94];
+    s32 idx = *(s32 *)(hero_local_get(camera->w94) + 0x2544);
     f32 f;
     f32 k = 0.6981317f;
 
@@ -27,7 +32,7 @@ void func_L39_0056DF80(O_0056DF80 *camera, f32 *x, f32 *y) {
         *x = 0;
     } else {
         *x = entry->w134->f100;
-        if (D_001A5930[D_001A5810.flags[idx]][idx] == 0) *x = -*x;
+        if (net_camera_invert_x[mp_player_settings.flags[idx]][idx] == 0) *x = -*x;
     }
     if (*x == 0) {
         if (q->f1C != 0) *x = q->f1C;
@@ -40,7 +45,7 @@ void func_L39_0056DF80(O_0056DF80 *camera, f32 *x, f32 *y) {
     } else {
         f = entry->w134->f104;
         *y = -f;
-        if (D_001A58D0[D_001A5810.flags[idx]][idx] == 0) *y = f;
+        if (net_camera_invert_y[mp_player_settings.flags[idx]][idx] == 0) *y = f;
         if (*y == 0) *y = q->f24 / 0.6981317f;
     }
 }
@@ -79,23 +84,23 @@ typedef struct S_0056E140_Ent {
     u8 pad30[0x430];
 } S_0056E140_Ent;
 
-extern S_0056E140_Ent D_L39_0024DEE0[];
-extern s32 *D_L39_00241120;
-extern s32 D_L39_0024111C;
-extern f32 D_L39_0024B6F0[2];
-extern f32 func_L39_00578EA0(f32, f32 *, f32, f32, f32, f32);
-extern f32 func_0038CE68(void *, void *);
-extern f32 func_0038CEA8(void *);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038CF68(void *, void *, f32);
-extern f32 func_0038D160(f32, f32);
-extern void func_0038D890(void *, void *, void *, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038DB00(f32, f32);
+extern S_0056E140_Ent mp_game_camera_bodies[];
+extern s32 *mp_local_player_count;
+extern s32 frame_step_count_mp;
+extern f32 camera_pitch_step_max_mp[2];
+extern f32 spring_step_mp(f32, f32 *, f32, f32, f32, f32);
+extern f32 vec3_dot(void *, void *);
+extern f32 vec_length(void *);
+extern void vec3_cross(void *, void *, void *);
+extern void vec_set_length(void *, void *, f32);
+extern f32 fast_atan2(f32, f32);
+extern void vec_rotate_axis(void *, void *, void *, f32);
+extern f32 angle_add(f32, f32);
+extern f32 angle_sub(f32, f32);
 
 /* Turns the camera arm from the look input: a smoothed horizontal input rotates it about the up
    axis, and the vertical input, past a 0.3 dead zone, tilts it within a per-frame limit. */
-void func_L39_0056E140(S_0056E140_Ctl *camera, f32 input_x, f32 input_y) {
+void camera_look_turn_mp(S_0056E140_Ctl *camera, f32 input_x, f32 input_y) {
     S_0056E140_Obj *obj;
     S_0056E140_Ent *e;
     f32 *w;
@@ -107,13 +112,13 @@ void func_L39_0056E140(S_0056E140_Ctl *camera, f32 input_x, f32 input_y) {
     f32 sp[4];
     f32 *tab;
 
-    e = &D_L39_0024DEE0[camera->idx];
+    e = &mp_game_camera_bodies[camera->idx];
     obj = camera->obj;
     w = &obj->a1E0[0];
     f21 = w[5];
     v = (S_0056E140_Vec *)obj->v180;
-    obj->a1E0[0] = func_L39_00578EA0(obj->a1E0[0], &obj->a1E0[1], input_x, 2.0f, 4.0f, 0.0f);
-    if (*D_L39_00241120 >= 2 && D_L39_0024111C == 1) {
+    obj->a1E0[0] = spring_step_mp(obj->a1E0[0], &obj->a1E0[1], input_x, 2.0f, 4.0f, 0.0f);
+    if (*mp_local_player_count >= 2 && frame_step_count_mp == 1) {
         f21 = f21 * 60.0f / 30.0f;
     }
     v->f34 = f21 * w[0];
@@ -129,39 +134,39 @@ void func_L39_0056E140(S_0056E140_Ctl *camera, f32 input_x, f32 input_y) {
     } else {
         f23 = 0.02f;
     }
-    w[2] = func_L39_00578EA0(w[2], &w[3], input_y, 2.0f, 4.0f, f23);
+    w[2] = spring_step_mp(w[2], &w[3], input_y, 2.0f, 4.0f, f23);
     t = w[2] * 0.6981317f;
     if (input_x == 0.0f) {
-        func_0038D890(v, v, e->v20, w[8]);
+        vec_rotate_axis(v, v, e->v20, w[8]);
         vec = e->v20;
     } else {
         vec = e->v20;
-        func_0038D890(v, v, vec, v->f34);
+        vec_rotate_axis(v, v, vec, v->f34);
     }
-    f21 = func_0038CE68(v, vec);
-    input_y = func_0038CEA8(v);
-    func_0038CE90(sp, vec, v);
-    func_0038CF68(sp, sp, 1.0f);
-    input_y = func_0038D160(input_y, f21);
+    f21 = vec3_dot(v, vec);
+    input_y = vec_length(v);
+    vec3_cross(sp, vec, v);
+    vec_set_length(sp, sp, 1.0f);
+    input_y = fast_atan2(input_y, f21);
     if (__builtin_fabsf(input_y) < __builtin_fabsf(t)) {
         if (f23 == 0.01f) {
             w[2] = input_y / 0.6981317f;
         }
     }
     if (input_y < t) {
-        tab = D_L39_0024B6F0;
-        if (t < func_0038DAB8(input_y, tab[D_L39_0024111C])) {
-            v->f38 = func_0038DB00(t, input_y);
+        tab = camera_pitch_step_max_mp;
+        if (t < angle_add(input_y, tab[frame_step_count_mp])) {
+            v->f38 = angle_sub(t, input_y);
         } else {
-            v->f38 = tab[D_L39_0024111C];
+            v->f38 = tab[frame_step_count_mp];
         }
     } else if (t < input_y) {
         if (camera->obj->f248 >= 0) {
-            tab = D_L39_0024B6F0;
-            if (func_0038DAB8(input_y, -tab[D_L39_0024111C]) < t) {
-                v->f38 = func_0038DB00(t, input_y);
+            tab = camera_pitch_step_max_mp;
+            if (angle_add(input_y, -tab[frame_step_count_mp]) < t) {
+                v->f38 = angle_sub(t, input_y);
             } else {
-                v->f38 = -tab[D_L39_0024111C];
+                v->f38 = -tab[frame_step_count_mp];
             }
         } else {
             v->f38 = 0.0f;
@@ -172,6 +177,6 @@ void func_L39_0056E140(S_0056E140_Ctl *camera, f32 input_x, f32 input_y) {
     if (t < 0.0f) {
         camera->obj->f22 = 1;
     }
-    func_0038D890(v, v, sp, v->f38);
+    vec_rotate_axis(v, v, sp, v->f38);
 }
 /* localdecomp:end func_L39_0056E140 */

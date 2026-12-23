@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006B1080 */
 typedef struct OnlineItem {
@@ -38,32 +40,32 @@ typedef struct OnlinePage {
     void *items[0x60];
 } OnlinePage;
 
-extern u8 D_L39_0047E210[];
-extern char D_L39_00248EA0[];
-void func_L39_00688388(void *);
-void *func_L39_006CC120(void *);
-void func_L39_00689670(void *, void *);
-void func_L39_0068CD28(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-extern s32 func_00381FF0(s32);
+extern u8 mp_online_methods[];
+extern char mp_online_empty_text[];
+void mp_menu_init(void *);
+void *mp_game_settings_create(void *);
+void mp_menu_build_items(void *, void *);
+void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+extern s32 text_get(s32);
 
 /* item_006B1080: (item, text, x, y, width, height) Prepare the base item description and return
  * its address. */
 static __inline__ void *item_006B1080(void *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
     ((OnlineItem *)item)->type = 0;
-    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    mp_menu_item_init((u8 *)item, text, x, y, width, height);
     return item;
 }
 /* blank_006B1080: (item, x, y, width, height) Prepare the base item description and return its
  * address. */
 static __inline__ void *blank_006B1080(void *item, f32 x, f32 y, f32 width, f32 height) {
     ((OnlineItem *)item)->type = 0;
-    func_L39_0068CD28((u8 *)item, (s32)D_L39_00248EA0, x, y, width, height);
+    mp_menu_item_init((u8 *)item, (s32)mp_online_empty_text, x, y, width, height);
     return item;
 }
 
 /* mp_online_init: (screen) Screen 25 (Online Play). Build eight commands, the buddies panel and
  * the help display. Initialize the quick play filters. Return the initialized screen. */
-void *func_L39_006B1080(void *screen) {
+void *mp_online_init(void *screen) {
     OnlineLabel quickPlay;
     OnlineLabel create;
     OnlineLabel find;
@@ -83,40 +85,40 @@ void *func_L39_006B1080(void *screen) {
     OnlinePage *page;
     s32 name;
 
-    func_L39_00688388(screen);
-    *(void **)((u8 *)screen + 0x60) = D_L39_0047E210;
-    func_L39_006CC120((u8 *)screen + 0x2B8);
+    mp_menu_init(screen);
+    *(void **)((u8 *)screen + 0x60) = mp_online_methods;
+    mp_game_settings_create((u8 *)screen + 0x2B8);
     *(void **)((u8 *)screen + 0x2A4) = (u8 *)screen + 0x2898;
 
-    name = func_00381FF0(0x10DA);
+    name = text_get(0x10DA);
     quickPlayPtr = &quickPlay;
     item_006B1080(quickPlayPtr, name, 0.272f, 0.17500001f, 0.33200002f, 0.05f);
     quickPlay.base.type = 1;
-    name = func_00381FF0(0xF82);
+    name = text_get(0xF82);
     createPtr = &create;
     item_006B1080(createPtr, name, 0.272f, 0.23f, 0.33200002f, 0.05f);
     create.base.type = 1;
-    name = func_00381FF0(0xF65);
+    name = text_get(0xF65);
     findPtr = &find;
     item_006B1080(findPtr, name, 0.272f, 0.285f, 0.33200002f, 0.05f);
     find.base.type = 1;
-    name = func_00381FF0(0x10DB);
+    name = text_get(0x10DB);
     cityPtr = &city;
     item_006B1080(cityPtr, name, 0.272f, 0.34f, 0.33200002f, 0.05f);
     city.base.type = 1;
-    name = func_00381FF0(0xF66);
+    name = text_get(0xF66);
     buddiesPtr = &buddies;
     item_006B1080(buddiesPtr, name, 0.272f, 0.395f, 0.33200002f, 0.05f);
     buddies.base.type = 1;
-    name = func_00381FF0(0xF67);
+    name = text_get(0xF67);
     clanPtr = &clan;
     item_006B1080(clanPtr, name, 0.272f, 0.45f, 0.33200002f, 0.05f);
     clan.base.type = 1;
-    name = func_00381FF0(0xF68);
+    name = text_get(0xF68);
     statsPtr = &stats;
     item_006B1080(statsPtr, name, 0.272f, 0.505f, 0.33200002f, 0.05f);
     stats.base.type = 1;
-    name = func_00381FF0(0x1655);
+    name = text_get(0x1655);
     tipsPtr = &tips;
     item_006B1080(tipsPtr, name, 0.272f, 0.56f, 0.33200002f, 0.05f);
     tips.base.type = 1;
@@ -127,7 +129,7 @@ void *func_L39_006B1080(void *screen) {
     heading.imageIndex = 0;
     heading.textMode = 1;
 
-    name = func_00381FF0(0x117E);
+    name = text_get(0x117E);
     buddyHeadingPtr = &buddyHeading;
     item_006B1080(buddyHeadingPtr, name, 0.728f, 0.58516663f, 0.32700002f, 0.05f);
     buddyHeading.base.type = 1;
@@ -170,7 +172,7 @@ void *func_L39_006B1080(void *screen) {
     menu.items[9] = buddyHeadingPtr;
     menu.items[10] = buddyListPtr;
     menu.items[11] = helpPtr;
-    func_L39_00689670(screen, page);
+    mp_menu_build_items(screen, page);
     return screen;
 }
 /* localdecomp:end func_L39_006B1080 */

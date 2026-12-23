@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 #include "structs/vector.h"
 
 /* localdecomp:start func_L01_00465738 */
@@ -17,7 +19,7 @@ typedef struct {
     s16 life;                      /* 0x0A */
     f32 size;                      /* 0x0C */
     Vec4f position;                /* 0x10: w is the spawner's last integer argument, as a float */
-    struct FirePuffMotion_465738 {
+    struct FirePuffMotion {
         Vec4f velocity;            /* 0x20: w is the gravity */
         u32 rgba_start;            /* 0x30: the colour it lerps from */
         u32 rgba_end;              /* 0x34: the colour it lerps to */
@@ -27,18 +29,18 @@ typedef struct {
     } motion;
 } FirePuff_465738;
 
-extern u8 *D_L01_002210D4[];
+extern u8 *fire_puff_textures[];
 
 /* particle_spawn_fire_puff: spawns a type-0x0F particle, the fire and smoke puffs that shrink,
    lerp to an end colour and fall (open-rac-engine docs/research/effects.md). A texture or
    render byte of -1 takes the default. */
-FirePuff_465738 *func_L01_00465738(u128_465738 *position, u128_465738 *velocity, s32 rgba, s32 rgba_end, s32 life, s32 sheds, s32 texture, s32 render, s32 w, f32 size) {
-    extern FirePuff_465738 *func_L01_004618E0(s32);
+FirePuff_465738 *particle_spawn_fire_puff(u128_465738 *position, u128_465738 *velocity, s32 rgba, s32 rgba_end, s32 life, s32 sheds, s32 texture, s32 render, s32 w, f32 size) {
+    extern FirePuff_465738 *particle_alloc(s32);
     extern u8 func_0013D3E0(void);
     FirePuff_465738 *puff;
-    struct FirePuffMotion_465738 *motion;
+    struct FirePuffMotion *motion;
     if (life == 0) return 0;
-    puff = func_L01_004618E0(15);
+    puff = particle_alloc(15);
     if (puff != 0) {
         *(u128_465738 *)&puff->position = *position;
         puff->rgba = rgba;
@@ -49,7 +51,7 @@ FirePuff_465738 *func_L01_00465738(u128_465738 *position, u128_465738 *velocity,
         puff->flags = 0;
         puff->size = size;
         puff->spin = func_0013D3E0();
-        if (texture == -1) puff->texture = *D_L01_002210D4[0];
+        if (texture == -1) puff->texture = *fire_puff_textures[0];
         else puff->texture = texture;
         puff->life = life;
         motion = &puff->motion;

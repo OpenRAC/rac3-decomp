@@ -1,56 +1,60 @@
 #include "common.h"
+#include "names/levels/data_21.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_21.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L21_003B0F18 */
 /* PAL port of the NTSC-U match src/us/levels/func_L21_003AF360.c */
 #include "vu0.h"
-extern void func_003C2880(void *);
-extern void func_0038CE20(void *,void *,float);
-extern void func_L01_00446748(void *,void *,int,float);
-extern void func_L01_004CB320(void);
-extern void func_L01_004CB358(void);
-extern int func_003D3CB0(void *,void *,int,void *,void *);
-extern u8 *D_L21_001E8458[];
-extern void func_L21_003B1280(u8 *arg0);
-extern void func_L01_003303B8(void *,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,float,float,float,float);
+extern void moby_remove(void *);
+extern void vec_scale(void *,void *,float);
+extern void damage_info_fill_unpushed(void *,void *,int,float);
+extern void moby_list_coll_on(void);
+extern void moby_list_coll_off(void);
+extern int coll_line(void *,void *,int,void *,void *);
+extern u8 *coll_hit_moby[];
+extern void obani_shot_emit_trail(u8 *arg0);
+extern void explosion_spawn(void *,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,float,float,float,float);
 /* Update of a straight-flying shot: moves it along its forward axis, ends it after 250 frames,
    and on hitting something bursts in an explosion (a Holo Shield hit also makes the shield
    react). Otherwise leaves a sprite trail. */
-void func_L21_003B0F18(u8 *moby) {
+void obani_bullet_update(u8 *moby) {
     vu0_v4 start_pos; u8 loc[0x30];
     vu0_v4 *op;
     u8 *pvars=*(u8 **)(moby+0x68);
     int hit;
     u8 *shooter;
-    if (++*(int *)(pvars+0x2c)>250) {func_003C2880(moby);return;}
+    if (++*(int *)(pvars+0x2c)>250) {moby_remove(moby);return;}
     op=&start_pos; start_pos=*(vu0_v4 *)(moby+0x10);
     *(vu0_v4 *)(pvars+0x10)=*(vu0_v4 *)(moby+0xc0);
-    func_0038CE20(pvars+0x10,pvars+0x10,*(float *)(pvars+0x28));
+    vec_scale(pvars+0x10,pvars+0x10,*(float *)(pvars+0x28));
     vec_add_ba(moby+0x10,pvars+0x10,moby+0x10);
-    func_L01_00446748(&loc,moby,0x10001,*(float *)(pvars+0x24));
+    damage_info_fill_unpushed(&loc,moby,0x10001,*(float *)(pvars+0x24));
     shooter=*(u8 **)(moby+0xb8);
-    func_L01_004CB320();
-    hit=func_003D3CB0(op,moby+0x10,16,shooter,&loc);
+    moby_list_coll_on();
+    hit=coll_line(op,moby+0x10,16,shooter,&loc);
     /* Class 0x186D is the Holo Shield; state 4 is its hit reaction, 2 and 5 are unfolding and
        folding. */
-    if(hit && D_L21_001E8458[0] && *(short *)(D_L21_001E8458[0]+0xaa)==0x186d &&
-       D_L21_001E8458[0][0x20]!=2 && D_L21_001E8458[0][0x20]!=5)
-        D_L21_001E8458[0][0x20]=4;
-    func_L01_004CB358();
+    if(hit && coll_hit_moby[0] && *(short *)(coll_hit_moby[0]+0xaa)==0x186d &&
+       coll_hit_moby[0][0x20]!=2 && coll_hit_moby[0][0x20]!=5)
+        coll_hit_moby[0][0x20]=4;
+    moby_list_coll_off();
     if(hit) {
-        func_L01_003303B8(moby+0x10,0,0,5,0,5,5,0,0,0,0,0,0,0,0,0,0xffde5ced,0xffe01fc8,0x407fff,0x20ff,0x8fff,0x3064ff,0x7f60a0ff,0x280000ff,0x3064ff,0,0.75f,0.0f,0.0f,0.0f);
-        func_003C2880(moby);
-    } else func_L21_003B1280(moby);
+        explosion_spawn(moby+0x10,0,0,5,0,5,5,0,0,0,0,0,0,0,0,0,0xffde5ced,0xffe01fc8,0x407fff,0x20ff,0x8fff,0x3064ff,0x7f60a0ff,0x280000ff,0x3064ff,0,0.75f,0.0f,0.0f,0.0f);
+        moby_remove(moby);
+    } else obani_shot_emit_trail(moby);
 }
 /* localdecomp:end func_L21_003B0F18 */
 
 /* localdecomp:start func_L21_003B1118 */
-extern u8 *func_003C24B0(s32, s32);
-extern f32 func_0038CEA8(void *);
-void func_0038CF68(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_003C48A8(void *, void *);
-extern vu0_v4 D_001D9BA0 __attribute__((section(".sdata")));
+extern u8 *moby_spawn(s32, s32);
+extern f32 vec_length(void *);
+void vec_set_length(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
+extern void matrix_to_angles(void *, void *);
+extern vu0_v4 obani_shot_up_vector __attribute__((section(".sdata")));
 
 typedef unsigned long u_long_003B1118;
 
@@ -61,60 +65,60 @@ typedef struct {
     f32 damage;
     f32 speed;
     s32 age;
-} S_003B1118;
+} ObaniStraightShot;
 
 /* Spawns a straight shot (class 0x1C6B) for owner at pos flying along dir, with the given target
    and damage, and returns it (0 if no slot is free). */
-u8 *func_L21_003B1118(u8 *owner, s32 target, vu0_v4 pos, vu0_v4 dir, f32 unused, f32 damage) {
+u8 *obani_bullet_spawn(u8 *owner, s32 target, vu0_v4 pos, vu0_v4 dir, f32 unused, f32 damage) {
     u8 *moby;
-    S_003B1118 *pvars;
+    ObaniStraightShot *pvars;
 
-    moby = func_003C24B0(0x1C6B, 0x30);
+    moby = moby_spawn(0x1C6B, 0x30);
     if (moby != 0) {
         moby[0x30] = 0xFF;
         *(s16 *)(moby + 0x32) = 0xFF;
         moby[0x31] = 1;
         *(u8 **)(moby + 0xB8) = owner;
-        pvars = *(S_003B1118 **)(moby + 0x68);
+        pvars = *(ObaniStraightShot **)(moby + 0x68);
         *(u_long_003B1118 *)(moby + 0x38) = *(u_long_003B1118 *)(owner + 0x38);
         *(vu0_v4 *)(moby + 0x10) = pos;
         pvars->pos = pos;
         pvars->dir = dir;
         pvars->dir.z = 0.0f;
-        pvars->speed = func_0038CEA8(&pvars->dir);
+        pvars->speed = vec_length(&pvars->dir);
         pvars->target = target;
         pvars->damage = damage;
         pvars->age = 0;
         {
             vu0_v4 t;
-            func_0038CF68(&t, &dir, 1.0f);
+            vec_set_length(&t, &dir, 1.0f);
             *(vu0_v4 *)(moby + 0xC0) = t;
         }
-        func_0038CE90(moby + 0xD0, moby + 0xC0, &D_001D9BA0);
-        func_0038CF68(moby + 0xD0, moby + 0xD0, 1.0f);
-        func_0038CE90(moby + 0xE0, moby + 0xD0, moby + 0xC0);
+        vec3_cross(moby + 0xD0, moby + 0xC0, &obani_shot_up_vector);
+        vec_set_length(moby + 0xD0, moby + 0xD0, 1.0f);
+        vec3_cross(moby + 0xE0, moby + 0xD0, moby + 0xC0);
         *(f32 *)(moby + 0xCC) = *(f32 *)(moby + 0xDC) = *(f32 *)(moby + 0xEC) = 0.0f;
-        func_003C48A8(moby + 0xC0, moby + 0xF0);
+        matrix_to_angles(moby + 0xC0, moby + 0xF0);
     }
     return moby;
 }
 /* localdecomp:end func_L21_003B1118 */
 
 /* localdecomp:start func_L21_003B1280 */
-extern s32 func_00382498(s32, s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-extern u8 D_001D66B0;
+extern s32 rand_int(s32, s32);
+extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 zero_vector_phoenix_attack;
 extern u8 *D_0021E644[];
 
 /* Emits one trail sprite at the shot's position, living 20 to 30 frames with a random spin. */
-void func_L21_003B1280(u8 *moby) {
+void obani_shot_emit_trail(u8 *moby) {
     u8 *pos;
     s32 lifetime;
     u8 *particle;
 
     pos = moby + 0x10;
-    lifetime = func_00382498(0x14, 0x1E);
-    particle = func_L01_004713C8(pos, &D_001D66B0, lifetime, 0x7FFFFFFF, func_00382498(-5, 5), 0x4F, 0, 210000.0f, 0.0f, -0.00040000002f, 0);
+    lifetime = rand_int(0x14, 0x1E);
+    particle = particle_spawn_sprite(pos, &zero_vector_phoenix_attack, lifetime, 0x7FFFFFFF, rand_int(-5, 5), 0x4F, 0, 210000.0f, 0.0f, -0.00040000002f, 0);
     if (particle != 0) {
         particle[2] = D_0021E644[0][3];
     }
@@ -122,21 +126,21 @@ void func_L21_003B1280(u8 *moby) {
 /* localdecomp:end func_L21_003B1280 */
 
 /* localdecomp:start func_L21_003B1328 */
-extern s32 func_L01_004561B8(void *);
-extern void func_003A52A0(s32, s32, void *);
-extern void func_L01_004AA760(s32, void *);
-extern void func_003C2880(void *);
-extern f32 func_0038CE68(void *, void *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DB00(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern void func_0038CE20(void *,void *,float);
-extern void func_L01_00446748(void *,void *,int,float);
-extern int func_003D3CB0(void *,void *,int,void *,void *);
-extern void func_003D4D00(void *, s32, void *, void *, f32);
-extern void func_L01_00404A10(void *, void *);
-void func_L21_003B1690(u8 *arg0);
-extern f32 D_L21_001DE270; __asm__(".extern D_L21_001DE270, 4");
+extern s32 moby_state_entered(void *);
+extern void moby_play_sound(s32, s32, void *);
+extern void class_sounds_stop(s32, void *);
+extern void moby_remove(void *);
+extern f32 vec3_dot(void *, void *);
+extern f32 fast_atan2(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 angle_add(f32, f32);
+extern void vec_scale(void *,void *,float);
+extern void damage_info_fill_unpushed(void *,void *,int,float);
+extern int coll_line(void *,void *,int,void *,void *);
+extern void ball_damage(void *, s32, void *, void *, f32);
+extern void draw_callback_add(void *, void *);
+void obani_homing_shot_draw(u8 *arg0);
+extern f32 obani_homing_shot_probe_drop; __asm__(".extern D_L21_001DE270, 4");
 
 typedef struct {
     u8 pad0[0x10];
@@ -150,7 +154,7 @@ typedef struct {
 
 /* Update of a homing shot: turns its heading slightly toward the target while the target is
    ahead, moves it, sweeps for hits and queues its draw. Removes it after 250 frames. */
-void func_L21_003B1328(u8 *moby) {
+void obani_homing_shot_update(u8 *moby) {
     S_003B1328 *pvars;
     vu0_v4 start_pos;
     vu0_v4 ground_probe_pos;
@@ -159,19 +163,19 @@ void func_L21_003B1328(u8 *moby) {
     f32 turn;
 
     pvars = *(S_003B1328 **)(moby + 0x68);
-    if (func_L01_004561B8(moby)) {
-        func_003A52A0(0, 4, moby);
+    if (moby_state_entered(moby)) {
+        moby_play_sound(0, 4, moby);
     }
     pvars->timer++;
     if (pvars->timer > 0xFA) {
-        func_L01_004AA760(0, moby);
-        func_003C2880(moby);
+        class_sounds_stop(0, moby);
+        moby_remove(moby);
         return;
     }
     start_pos = *(vu0_v4 *)(moby + 0x10);
     vec_sub_ba(&to_target, pvars->target + 0x10, moby + 0x10);
-    if (func_0038CE68(moby + 0xC0, &to_target) > 0.0f) {
-        turn = func_0038DB00(func_0038D160(*(f32 *)(pvars->target + 0x10) - *(f32 *)(moby + 0x10),
+    if (vec3_dot(moby + 0xC0, &to_target) > 0.0f) {
+        turn = angle_sub(fast_atan2(*(f32 *)(pvars->target + 0x10) - *(f32 *)(moby + 0x10),
                                         *(f32 *)(pvars->target + 0x14) - *(f32 *)(moby + 0x14)),
                           *(f32 *)(moby + 0xF8));
         if (turn > 0.0052359881f) {
@@ -179,27 +183,27 @@ void func_L21_003B1328(u8 *moby) {
         } else if (turn < -0.0052359881f) {
             turn = -0.0052359881f;
         }
-        *(f32 *)(moby + 0xF8) = func_0038DAB8(*(f32 *)(moby + 0xF8), turn);
+        *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), turn);
     }
     pvars->velocity = *(vu0_v4 *)(moby + 0xC0);
-    func_0038CE20(&pvars->velocity, &pvars->velocity, pvars->speed);
+    vec_scale(&pvars->velocity, &pvars->velocity, pvars->speed);
     vec_add_ba(moby + 0x10, &pvars->velocity, moby + 0x10);
-    func_L01_00446748(damage_info, moby, 0x10001, pvars->damage);
-    func_003D3CB0(&start_pos, moby + 0x10, 0x10, *(void **)(moby + 0xB8), damage_info);
+    damage_info_fill_unpushed(damage_info, moby, 0x10001, pvars->damage);
+    coll_line(&start_pos, moby + 0x10, 0x10, *(void **)(moby + 0xB8), damage_info);
     ground_probe_pos = *(vu0_v4 *)(moby + 0x10);
-    ground_probe_pos.z -= D_L21_001DE270;
-    func_003D4D00(&ground_probe_pos, 0, *(void **)(moby + 0xB8), damage_info, 0.5f);
-    func_L01_00404A10(func_L21_003B1690, moby);
+    ground_probe_pos.z -= obani_homing_shot_probe_drop;
+    ball_damage(&ground_probe_pos, 0, *(void **)(moby + 0xB8), damage_info, 0.5f);
+    draw_callback_add(obani_homing_shot_draw, moby);
 }
 /* localdecomp:end func_L21_003B1328 */
 
 /* localdecomp:start func_L21_003B1518 */
-extern u8 *func_003C24B0(s32, s32);
-extern f32 func_0038CEA8(void *);
-void func_0038CF68(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_003C48A8(void *, void *);
-extern vu0_v4 D_001D9BA0 __attribute__((section(".sdata")));
+extern u8 *moby_spawn(s32, s32);
+extern f32 vec_length(void *);
+void vec_set_length(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
+extern void matrix_to_angles(void *, void *);
+extern vu0_v4 obani_shot_up_vector __attribute__((section(".sdata")));
 
 typedef unsigned long u_long_003B1518;
 
@@ -211,41 +215,41 @@ typedef struct {
     f32 damage;
     f32 speed;
     s32 age;
-} S_003B1518;
+} ObaniHomingShot;
 
 /* Spawns a homing shot (class 0x1C6C) for owner at pos flying along dir toward target, and
    returns it (0 if no slot is free). a is the initial spin angle and b the damage. */
-u8 *func_L21_003B1518(u8 *owner, s32 target, vu0_v4 pos, vu0_v4 dir, f32 spin_angle, f32 damage) {
+u8 *obani_homing_shot_spawn(u8 *owner, s32 target, vu0_v4 pos, vu0_v4 dir, f32 spin_angle, f32 damage) {
     u8 *moby;
-    S_003B1518 *pvars;
+    ObaniHomingShot *pvars;
 
-    moby = func_003C24B0(0x1C6C, 0x90);
+    moby = moby_spawn(0x1C6C, 0x90);
     if (moby != 0) {
         moby[0x30] = 0xFF;
         *(s16 *)(moby + 0x32) = 0xFF;
         moby[0x31] = 1;
         *(u8 **)(moby + 0xB8) = owner;
-        pvars = *(S_003B1518 **)(moby + 0x68);
+        pvars = *(ObaniHomingShot **)(moby + 0x68);
         *(u_long_003B1518 *)(moby + 0x38) = *(u_long_003B1518 *)(owner + 0x38);
         *(vu0_v4 *)(moby + 0x10) = pos;
         pvars->pos = pos;
         pvars->dir = dir;
         pvars->dir.z = 0.0f;
-        pvars->speed = func_0038CEA8(&pvars->dir);
+        pvars->speed = vec_length(&pvars->dir);
         pvars->target = target;
         pvars->spin_angle = spin_angle;
         pvars->damage = damage;
         pvars->age = 0;
         {
             vu0_v4 t;
-            func_0038CF68(&t, &dir, 1.0f);
+            vec_set_length(&t, &dir, 1.0f);
             *(vu0_v4 *)(moby + 0xC0) = t;
         }
-        func_0038CE90(moby + 0xD0, moby + 0xC0, &D_001D9BA0);
-        func_0038CF68(moby + 0xD0, moby + 0xD0, 1.0f);
-        func_0038CE90(moby + 0xE0, moby + 0xD0, moby + 0xC0);
+        vec3_cross(moby + 0xD0, moby + 0xC0, &obani_shot_up_vector);
+        vec_set_length(moby + 0xD0, moby + 0xD0, 1.0f);
+        vec3_cross(moby + 0xE0, moby + 0xD0, moby + 0xC0);
         *(f32 *)(moby + 0xCC) = *(f32 *)(moby + 0xDC) = *(f32 *)(moby + 0xEC) = 0.0f;
-        func_003C48A8(moby + 0xC0, moby + 0xF0);
+        matrix_to_angles(moby + 0xC0, moby + 0xF0);
     }
     return moby;
 }
@@ -260,27 +264,27 @@ typedef struct {
     u8 pad38[0x8];
     vu0_q trail_pos[4];
     f32 trail_angle[4];
-} S_003B1690;
+} ObaniHomingShotTrail;
 
 static __inline__ void copy_003B1690(vu0_q *d, vu0_q *src) {
     *d = *src;
 }
 
-extern f32 func_0038DAB8(f32, f32);
-void func_L21_003B17D8(void *pos, s32 alpha, f32 ang);
+extern f32 angle_add(f32, f32);
+void obani_homing_shot_square_draw(void *pos, s32 alpha, f32 ang);
 
 /* Draw callback of the homing shot: spins it, draws it with up to three fading copies at its
    earlier positions, then shifts the position history. */
-void func_L21_003B1690(u8 *moby) {
-    S_003B1690 *pvars;
+void obani_homing_shot_draw(u8 *moby) {
+    ObaniHomingShotTrail *pvars;
     s32 i;
     s32 j;
 
-    pvars = *(S_003B1690 **)(moby + 0x68);
-    pvars->angle = func_0038DAB8(pvars->angle, -0.62831855f);
-    func_L21_003B17D8(moby + 0x10, 0xFF, pvars->angle);
+    pvars = *(ObaniHomingShotTrail **)(moby + 0x68);
+    pvars->angle = angle_add(pvars->angle, -0.62831855f);
+    obani_homing_shot_square_draw(moby + 0x10, 0xFF, pvars->angle);
     for (i = 0; i < pvars->trail_count; i++) {
-        func_L21_003B17D8(&pvars->trail_pos[i], 0xFF - i * 0x10, pvars->trail_angle[i]);
+        obani_homing_shot_square_draw(&pvars->trail_pos[i], 0xFF - i * 0x10, pvars->trail_angle[i]);
     }
     pvars->trail_count++;
     if (pvars->trail_count >= 4) {
@@ -304,24 +308,24 @@ typedef struct {
     s32 c40, c44, c48, c4C;
     f32 x50, x54, x58, x5C, x60, x64, x68, x6C;
     long x70, x78, x80, x88;
-} S_003B17D8;
-extern long func_00389598(s32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern void func_003D2DA0(void *, void *, s32);
+} ObaniHomingShotQuad;
+extern long fx_tex0(s32);
+extern f32 angle_add(f32, f32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern void fx_quad_draw(void *, void *, s32);
 
 /* Draws one horizontal square (texture 0x65, pink, half-diagonal 2) at pos, turned by ang, with
    the given alpha. */
-void func_L21_003B17D8(void *pos, s32 alpha, f32 angle) {
-    S_003B17D8 quad;
+void obani_homing_shot_square_draw(void *pos, s32 alpha, f32 angle) {
+    ObaniHomingShotQuad quad;
     vu0_v4 corners[4];
     vu0_v4 offset;
     f32 a;
     s32 color;
     s32 i;
 
-    quad.x78 = func_00389598(0x65);
+    quad.x78 = fx_tex0(0x65);
     quad.x80 = 0xFF9000000260L;
     quad.x88 = ((long)alpha << 32) | 0x48;
     color = (alpha << 24) + 0xFF20AF;
@@ -340,8 +344,8 @@ void func_L21_003B17D8(void *pos, s32 alpha, f32 angle) {
     quad.x6C = 1.0f;
     for (i = 0; i < 4; i++) {
         a = (f32)(i * 90) * 0.017453292f;
-        offset.x = func_0038D098(func_0038DAB8(angle, a)) * 2.0f;
-        offset.y = func_0038D0B0(func_0038DAB8(angle, a)) * 2.0f;
+        offset.x = fast_cos(angle_add(angle, a)) * 2.0f;
+        offset.y = fast_sin(angle_add(angle, a)) * 2.0f;
         offset.z = 0.0f;
         vec_add_ab(&corners[i], pos, &offset);
     }
@@ -349,6 +353,6 @@ void func_L21_003B17D8(void *pos, s32 alpha, f32 angle) {
     quad.m[2] = corners[1];
     quad.m[3] = corners[2];
     quad.m[1] = corners[3];
-    func_003D2DA0(&quad, 0, 0);
+    fx_quad_draw(&quad, 0, 0);
 }
 /* localdecomp:end func_L21_003B17D8 */

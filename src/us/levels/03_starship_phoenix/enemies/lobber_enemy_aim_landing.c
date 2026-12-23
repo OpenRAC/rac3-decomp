@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
 
 /* NTSC-U counterpart of func_L03_003A14D0 (src/levels/03_starship_phoenix/L03_0039E470.c): 0.904 -> 0.92 */
 void func_003C2F58(void *, s32, void *);
@@ -13,7 +14,7 @@ void func_0038CF68(void *, void *, f32);
 
 /* localdecomp:start func_L03_0039FCE8 */
 #include "vu0.h"
-typedef struct { u8 pad0[0x130]; vu0_v4 v130; u8 pad140[0x1C0]; void *p300; } P_003A14D0;
+typedef struct { u8 pad0[0x130]; vu0_v4 v130; u8 pad140[0x1C0]; void *p300; } LobberAimVars;
 extern void func_003C2F58(void *, s32, void *);
 extern f32 func_0038CEA8(void *);
 extern void func_0038CF68(void *, void *, f32);
@@ -23,8 +24,8 @@ extern void func_003C4098(void *, void *, void *, f32);
 /* Computes a follow position: from a point on the object's path it takes the XY offset from the
  * stored position, clamps its length to 4..6, adds it back, sets Z from func_003C3D30, and writes
  * or eases the result into out. */
-void func_L03_0039FCE8(void *a, void *out, void *opt, s32 flag) {
-    P_003A14D0 *p = *(P_003A14D0 **)((u8 *)a + 0x68);
+void lobber_enemy_aim_landing(void *a, void *out, void *opt, s32 flag) {
+    LobberAimVars *p = *(LobberAimVars **)((u8 *)a + 0x68);
     vu0_v4 v0;
     vu0_v4 d;
     vu0_v4 pos;

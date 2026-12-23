@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003FA478. */
 
@@ -27,23 +29,23 @@ typedef struct {
     u8 p310[4];
     s32 w314;
 } S_3FA478;
-extern s32 func_L20_003F8A48(u8 *);
+extern s32 enemy_pair_update_common(u8 *);
 extern void func_003BD360(void *);
-extern s32 func_L01_00452EF0(void *);
-extern s32 func_L01_00452EC8(void *);
+extern s32 moby_substate_entered(void *);
+extern s32 moby_state_entered(void *);
 extern s32 func_0037E208(s32, s32);
 extern s32 func_003883C8(void *);
-extern void func_L20_003F9018(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_00407180(void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_L01_00451078(void *, void *);
-extern void func_L20_003F8E90(void *);
+extern void enemy_pair_anim_blend(void *, s32, s32, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void teleport_fade_start(void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
+extern s32 enemy_knockback_update(void *, void *);
+extern void enemy_pair_killed(void *);
 /* The four floats follow the first argument in the prototype: arguments are evaluated and
    moved in parameter order, and this puts retail's f12 move and constant registers where they are. */
 extern s32 func_L01_0032FE90(u8 *, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L03_0043C598(s32, s32, u8 *, s32, s32, f32, f32, f32, f32, s32, f32, f32, s32, s32, f32);
+extern void moby_debris_throw(s32, s32, u8 *, s32, s32, f32, f32, f32, f32, s32, f32, f32, s32, s32, f32);
 extern u8 *func_003BCFB0(s32, s32);
-extern void func_L01_00452E70(u8 *, u8 *);
+extern void moby_follow_parent(u8 *, u8 *);
 extern void func_003BE4F0(void *, s32, s32, s32);
 extern void func_003BEB58(void *, void *, void *, f32);
 extern void func_003BD9A0(void *, s32, void *);
@@ -52,18 +54,18 @@ extern f32 func_003887A0(void *);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389468(f32, f32);
 extern f32 func_00388800(void *, void *);
-extern void func_L06_00357C38(void *, void *, void *, s32, f32, f32);
-extern u8 *func_L01_00467DA8(f32 *, f32, s32, f32, f32, s32, s32, s32, f32 *, s32);
-extern void func_L01_00457440(void *, void *);
-extern s32 func_L01_00453210(void *, s32);
-extern void func_L20_003F8EF0(void *);
+extern void megabot_spawn_shot(void *, void *, void *, s32, f32, f32);
+extern u8 *particle_spawn_sparkle(f32 *, f32, s32, f32, f32, s32, s32, s32, f32 *, s32);
+extern void walker_step_facing_point(void *, void *);
+extern s32 point_in_shape_group(void *, s32);
+extern void enemy_pair_frame_end(void *);
 /* the sdata attribute makes gcc emit the address as one `la` (lui and addiu adjacent) */
-extern u8 D_L20_001D66B0[] __attribute__((section(".sdata")));
-extern s32 D_L20_001DFD40;
+extern u8 final_boss_zero_vector[] __attribute__((section(".sdata")));
+extern s32 frame_counter_final_boss_us;
 __asm__(".extern D_L20_001DEC2C, 4");
 __asm__(".extern D_L20_001DEC30, 4");
-extern s32 D_L20_001DEC2C;
-extern s32 D_L20_001DEC30;
+extern s32 final_boss_phase_two_started_us;
+extern s32 final_boss_defeated_us;
 
 void func_L20_003F8218(u8 *obj) {
     S_3FA478 *s;
@@ -79,14 +81,14 @@ void func_L20_003F8218(u8 *obj) {
     vu0_v4 *ep;
 
     s = *(S_3FA478 **)(obj + 0x68);
-    r = func_L20_003F8A48(obj);
+    r = enemy_pair_update_common(obj);
     if (r != 0) {
         goto L225;
     }
-    if (D_L20_001DEC2C == 0) {
+    if (final_boss_phase_two_started_us == 0) {
         return;
     }
-    if (D_L20_001DEC30 != 0) {
+    if (final_boss_defeated_us != 0) {
         func_003BD360(s->p2EC);
         s->w240 = 0;
         goto L225;
@@ -94,18 +96,18 @@ void func_L20_003F8218(u8 *obj) {
     hit = 1;
     switch (obj[0x95]) {
     case 0:
-        if (func_L01_00452EF0(obj) != 0) {
+        if (moby_substate_entered(obj) != 0) {
             s->h2E6 = func_0037E208(0, 0x1E);
         }
         if (s->h234 == 1) {
             if (func_003883C8(&s->h2E6) != 0) {
-                func_L20_003F9018(obj, 1, 0, 10);
-                func_L01_00441FB8(obj, 3, 2);
+                enemy_pair_anim_blend(obj, 1, 0, 10);
+                moby_set_state(obj, 3, 2);
                 if (s->w2F8 == 0) {
                     goto Lpost;
                 }
-                func_L01_00407180(obj, obj + 0x10, obj + 0xF0, 0, 2, 3, 0x2D, 0x2D, 0xFF8040, 0x8F1010);
-                func_L01_00407180(s->p2EC, s->p2EC + 0x10, s->p2EC + 0xF0, 0, 2, 3, 0x2D, 0x2D, 0xFF8040, 0x8F1010);
+                teleport_fade_start(obj, obj + 0x10, obj + 0xF0, 0, 2, 3, 0x2D, 0x2D, 0xFF8040, 0x8F1010);
+                teleport_fade_start(s->p2EC, s->p2EC + 0x10, s->p2EC + 0xF0, 0, 2, 3, 0x2D, 0x2D, 0xFF8040, 0x8F1010);
                 goto Lpost;
             }
         }
@@ -115,7 +117,7 @@ void func_L20_003F8218(u8 *obj) {
         if (func_003883C8(&s->h2E6) == 0) {
             goto Lpost;
         }
-        func_L01_00441FB8(obj, 2, 1);
+        moby_set_state(obj, 2, 1);
         s->w2E8 = 0;
         if (!(s->w2E0 < 0x12C)) {
             goto Lpost;
@@ -129,29 +131,29 @@ void func_L20_003F8218(u8 *obj) {
         if (s->w2E0 != 0) {
             goto Lpost;
         }
-        func_L01_00441FB8(obj, 1, 0);
+        moby_set_state(obj, 1, 0);
         goto Lpost;
     case 2:
         if (s->h234 == 1) {
             goto Lpost;
         }
-        if (func_L01_00452EF0(obj) != 0) {
+        if (moby_substate_entered(obj) != 0) {
             goto Lpost;
         }
         goto L249;
     case 3:
-        r = func_L01_00451078(obj, (u8 *)s + 0x160);
+        r = enemy_knockback_update(obj, (u8 *)s + 0x160);
         if ((r & 1) == 0) {
             if (!(s->f30 <= 0.0f)) {
                 goto L229;
             }
         }
         one = 1.0f;
-        func_L20_003F8E90(obj);
+        enemy_pair_killed(obj);
         func_L01_0032FE90(obj + 0x10, one, 0.0f, 0.0f, 2.0f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-        func_L03_0043C598((s32)obj, 0x7FFF, D_L20_001D66B0, 2, 3, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, one);
+        moby_debris_throw((s32)obj, 0x7FFF, final_boss_zero_vector, 2, 3, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, one);
         if ((u16)(*(u16 *)(obj + 0xB2) - 0x3F) >= 2) {
-            func_L01_00452E70(func_003BCFB0(0x1E09, 0x80), obj);
+            moby_follow_parent(func_003BCFB0(0x1E09, 0x80), obj);
         }
 L225:
         func_003BD360(obj);
@@ -163,13 +165,13 @@ L229:
         if (s->h234 != 1) {
             goto L249;
         }
-        func_L20_003F9018(obj, 0x14, 0, 10);
+        enemy_pair_anim_blend(obj, 0x14, 0, 10);
         func_003BE4F0(s->p2EC, 0xB, 0, 10);
 L244:
-        func_L01_00441FB8(obj, 4, 2);
+        moby_set_state(obj, 4, 2);
         goto Lpost;
 L249:
-        func_L01_00441FB8(obj, 2, 1);
+        moby_set_state(obj, 2, 1);
         s->w2E0 = func_0037E208(0x244, 0x258);
         goto Lpost;
     default:
@@ -177,7 +179,7 @@ L249:
     }
 Lpost:
     if (s->p2EC[0x42] == 0xB) {
-        if ((D_L20_001DFD40 & 3) == (((s32)obj >> 8) & 3)) {
+        if ((frame_counter_final_boss_us & 3) == (((s32)obj >> 8) & 3)) {
             *(vu0_q *)&d = *(vu0_q *)&s->v300;
             *(vu0_q *)&w = *(vu0_q *)&s->v220;
             func_003BEB58(&s->v300, &d, &w, 0.075f);
@@ -187,8 +189,8 @@ Lpost:
             func_00388830(&d, &d, 0.58333337f);
             ep = &e;
             f = func_003887A0(vp);
-            func_L06_00357C38(obj, ep, &d, 3, -func_00388A28(f, *(f32 *)(v + 8)), 10.0f);
-            func_L01_00467DA8((f32 *)ep, 4.0f, 10, 5.0f, 0.0f, 0x5F005F00, 0, 2, (f32 *)D_L20_001D66B0, 0);
+            megabot_spawn_shot(obj, ep, &d, 3, -func_00388A28(f, *(f32 *)(v + 8)), 10.0f);
+            particle_spawn_sparkle((f32 *)ep, 4.0f, 10, 5.0f, 0.0f, 0x5F005F00, 0, 2, (f32 *)final_boss_zero_vector, 0);
             s->w2F4 = s->w2F4 + 1;
             if (s->w2F4 >= 6) {
                 s->w2F4 = 0;
@@ -218,12 +220,12 @@ Lpost:
         if ((obj[0x60] & 2) == 0) {
             goto Lend;
         }
-        func_L20_003F9018(obj, 0x14, 0, 10);
+        enemy_pair_anim_blend(obj, 0x14, 0, 10);
         func_003BE4F0(s->p2EC, 0xB, 0, 10);
-        func_L01_00441FB8(obj, 4, -1);
+        moby_set_state(obj, 4, -1);
         break;
     case 4:
-        if (func_L01_00452EC8(obj) != 0) {
+        if (moby_state_entered(obj) != 0) {
             *(vu0_q *)&s->v300 = *(vu0_q *)&s->v220;
             vec_sub_ab(&d, &s->v300, obj + 0x10);
             d.z = 0.0f;
@@ -231,11 +233,11 @@ Lpost:
             vec_add_ab(&s->v300, &s->v300, &d);
         }
         if (obj[0x42] == 5) {
-            func_L01_00457440(obj, (u8 *)s + 0x220);
+            walker_step_facing_point(obj, (u8 *)s + 0x220);
         }
         hit = 1;
         if (s->w314 != -1) {
-            if (func_L01_00453210((u8 *)s + 0x220, s->w314) != 0) {
+            if (point_in_shape_group((u8 *)s + 0x220, s->w314) != 0) {
                 hit = 0;
             }
         }
@@ -280,6 +282,6 @@ L517:
         break;
     }
 Lend:
-    func_L20_003F8EF0(obj);
+    enemy_pair_frame_end(obj);
 }
 /* localdecomp:end func_L20_003F8218 */

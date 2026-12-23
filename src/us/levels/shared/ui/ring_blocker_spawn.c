@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 #include "vu0.h"
 
@@ -18,7 +20,7 @@ typedef struct {
     s16 h96;
     u8 pad98[0x20];
     u8 *pB8;
-} O_3B50B0;
+} RingBlockerSpawnMobyUs;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 v10;
@@ -33,31 +35,31 @@ typedef struct {
     u8 pad40[4];
     f32 f44;
     s32 w48;
-} S_3B50B0;
+} RingBlockerSpawnVarsUs;
 extern f32 D_001DEAA8_sda;
 __asm__(".extern D_001DEAA8_sda, 4");
 extern f32 D_001DEAA4_sda;
 __asm__(".extern D_001DEAA4_sda, 4");
 extern s32 D_001DEA78_sda;
 __asm__(".extern D_001DEA78_sda, 4");
-extern u8 D_L03_001E1E68;
+extern u8 ring_blocker_emitter_us;
 extern u8 *func_003BCFB0(s32, s32);
 extern void func_003BDA38(void *, void *, void *);
-extern void func_L03_0034A658(f32, void *, s32, s32, s32, void *);
-extern void func_L03_003B5580(void);
+extern void particle_emitter_init(f32, void *, s32, s32, s32, void *);
+extern void ring_blocker_particle_update(void);
 
 /* Spawns a moby (class 0x1C06) attached to a parent, copies the parent's joint positions into it
  * with moby_point_position, and on first use registers a draw hook; returns the new moby or 0. */
-O_3B50B0 *func_L03_003B50B0(u8 *parent, u8 *pos, f32 f) {
-    O_3B50B0 *o = (O_3B50B0 *)func_003BCFB0(0x1C06, 0x80);
-    S_3B50B0 *st;
+RingBlockerSpawnMobyUs *ring_blocker_spawn_us(u8 *parent, u8 *pos, f32 f) {
+    RingBlockerSpawnMobyUs *o = (RingBlockerSpawnMobyUs *)func_003BCFB0(0x1C06, 0x80);
+    RingBlockerSpawnVarsUs *st;
     u8 **ps;
     if (o != 0) {
         o->b30 = 0xFF;
         o->b31 = 1;
         o->b20 = 5;
         o->h32 = 0x40;
-        st = (S_3B50B0 *)o->p68;
+        st = (RingBlockerSpawnVarsUs *)o->p68;
         o->pB8 = parent;
         o->h96 = 0;
         st->f20 = f * 0.016666668f;
@@ -76,7 +78,7 @@ O_3B50B0 *func_L03_003B50B0(u8 *parent, u8 *pos, f32 f) {
     }
     if (D_001DEA78_sda == 0) {
         D_001DEA78_sda = 1;
-        func_L03_0034A658(2.1f, &D_L03_001E1E68, 0x1E, 0x14, 0, func_L03_003B5580);
+        particle_emitter_init(2.1f, &ring_blocker_emitter_us, 0x1E, 0x14, 0, ring_blocker_particle_update);
     }
     return o;
 }

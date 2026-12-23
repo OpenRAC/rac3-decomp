@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_40.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L40_004903C8 */
 typedef struct {
@@ -6,15 +9,15 @@ typedef struct {
     s16 h20[8];
     f32 f30[8];
     u8 pad50[0x10];
-} S_004903C8;
+} NavNodeLinks;
 
-extern S_004903C8 D_L40_002926E0[];
+extern NavNodeLinks nav_node_table[];
 
 /* nav_node_link: links two navigation nodes both ways, with their distance, in the first free
    neighbor slot of each (8 per node). Does nothing when either node is full. */
-void func_L40_004903C8(s32 index_a, s32 index_b, f32 distance) {
-    S_004903C8 *node_a = &D_L40_002926E0[index_a];
-    S_004903C8 *node_b = &D_L40_002926E0[index_b];
+void nav_node_link(s32 index_a, s32 index_b, f32 distance) {
+    NavNodeLinks *node_a = &nav_node_table[index_a];
+    NavNodeLinks *node_b = &nav_node_table[index_b];
     s32 slot_a = -1;
     s32 slot_b = -1;
     s32 i;
@@ -43,13 +46,13 @@ void func_L40_004903C8(s32 index_a, s32 index_b, f32 distance) {
 /* localdecomp:start func_L40_004904B8 */
 #include "vu0.h"
 
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038CF00(void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern f32 vec_distance(void *, void *);
 
 /* points_bounding_sphere: finds a bounding sphere of a set of points: the center is their
    average and the radius the distance to the farthest one. Also returns the highest and lowest
    z. The points are 16 bytes each; out receives the center, with the radius at +0xC. */
-void func_L40_004904B8(u8 *points, s32 count, u8 *out, f32 *z_max, f32 *z_min)
+void points_bounding_sphere(u8 *points, s32 count, u8 *out, f32 *z_max, f32 *z_min)
 {
     vu0_v4 sum;
     u8 *point;
@@ -74,12 +77,12 @@ void func_L40_004904B8(u8 *points, s32 count, u8 *out, f32 *z_max, f32 *z_min)
             k--;
         } while (k != 0);
     }
-    func_0038CE20(&sum, &sum, 1.0f / (f32)count);
+    vec_scale(&sum, &sum, 1.0f / (f32)count);
     if (count > 0) {
         point = points;
         i = count;
         do {
-            distance = func_0038CF00(&sum, point);
+            distance = vec_distance(&sum, point);
             z = *(f32 *)(point + 8);
             if (radius < distance) {
                 radius = distance;

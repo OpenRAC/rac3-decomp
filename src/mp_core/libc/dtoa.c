@@ -91,19 +91,19 @@ extern s32 decimal_quotient_digit();
 typedef union {
     double value;
     u32 parts[2];
-} DoubleBits_1173F8;
-typedef struct DecimalContext_1173F8 {
+} DtoaDouble;
+typedef struct DtoaContext {
     u8 pad0[0x40];
     Bigint_1171C8 *result;
     s32 resultClass;
-} DecimalContext_1173F8;
+} DtoaContext;
 extern double mp_powers_of_ten[];
 extern double mp_large_powers_of_ten[];
 
 /* dtoa_r: Format value into digits owned by context. Mode selects shortest, significant or
  * fractional digits. Return the string and report the decimal point and sign. If supplied,
  * end receives the position past the digits. */
-char *dtoa_r(DecimalContext_1173F8 *context, double value, s32 mode, s32 digits, s32 *decimalPoint, s32 *negative, char **end)
+char *dtoa_r(DtoaContext *context, double value, s32 mode, s32 digits, s32 *decimalPoint, s32 *negative, char **end)
 {
     extern void *decimal_alloc();
     extern void decimal_recycle();
@@ -118,7 +118,7 @@ char *dtoa_r(DecimalContext_1173F8 *context, double value, s32 mode, s32 digits,
     extern void *func_0011D380();
     s32 significantBits, numTwos, numFives, binaryExponent, digit, index, errorUnits, limit, savedLimit, shorterLimit, shift, comparison, exponent, savedExponent,
         checkExponent, useMargins, marginTwos, marginFives, denTwos, denFives, exactPowerOfTwo, tryFast;
-    DoubleBits_1173F8 scaled, normalized, tolerance;
+    DtoaDouble scaled, normalized, tolerance;
     s32 wholeDigit;
     s32 subnormal;
     u32 leadingBits;

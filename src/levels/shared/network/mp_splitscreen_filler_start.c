@@ -1,83 +1,88 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/network/mp_splitscreen_filler_start.h"
 
 /* localdecomp:start func_L39_005DE818 */
-struct W_005DE818;
-typedef struct { u8 pad0[0x10]; s32 (*fn10)(struct W_005DE818 *, void *); } V_005DE818;
-typedef struct W_005DE818 { u8 pad0[8]; V_005DE818 *vt; u8 padC[0x50 - 0xC]; s32 f50; } W_005DE818;
-typedef struct { u8 pad0[4]; s32 f4; } S_005DE818;
-extern u8 D_001D8204_sda;
-extern void *D_001DA5F0_sda;
-extern u8 D_L39_0049A0E0[];
-extern S_005DE818 D_L39_0024CD50[];
-extern s32 *D_L39_00241120;
+struct MpFillerGuiElement;
+typedef struct { u8 pad0[0x10]; s32 (*fn10)(struct MpFillerGuiElement *, void *); } MpFillerGuiElementVtable;
+typedef struct MpFillerGuiElement { u8 pad0[8]; MpFillerGuiElementVtable *vt; u8 padC[0x50 - 0xC]; s32 f50; } MpFillerGuiElement;
+typedef struct { u8 pad0[4]; s32 f4; } MpFillerGuiManager;
+extern u8 mp_splitscreen_filler_open;
+extern void *mp_sprite_type_id;
+extern u8 mp_splitscreen_filler_color[];
+extern MpFillerGuiManager mp_gui_manager[];
+extern s32 *mp_local_player_count;
 extern void func_L01_004D2110_005DE818(s32);
-extern void func_003B5060(s32);
-extern void func_003E51F8(s32);
-extern void func_003E82F8(s32);
-extern s32 func_L01_005170B8(s32, s32);
-extern s32 func_L01_00516470(s32, f32, f32);
-extern s32 func_L01_00517538(s32, f32, f32);
-extern void *func_003E6C08();
-extern void *func_003E6DE8(void *);
-extern W_005DE818 *func_003E6378(void *, s32);
-extern s32 func_003B43B0(s32);
-extern s32 func_L01_00517190(s32, s32);
-extern void func_003E8630(s32, s32);
-extern void func_003E8348(s32, s32);
-extern void func_003E6FF0(s32, s32);
+extern void gui_container_create(s32);
+extern void gui_create_sprite(s32);
+extern void gui_context_select(s32);
+extern s32 gui_element_set_colour(s32, s32);
+extern s32 gui_element_set_position(s32, f32, f32);
+extern s32 gui_element_set_size(s32, f32, f32);
+extern void *gui_manager_init();
+extern void *gui_manager_current_page(void *);
+extern MpFillerGuiElement *gui_page_find_element(void *, s32);
+extern s32 image_unpacker_get(s32);
+extern s32 gui_element_set_sprite(s32, s32);
+extern void gui_container_add(s32, s32);
+extern void gui_slot_assign(s32, s32);
+extern void gui_screen_set_state(s32, s32);
 
 /* Start callback of the split-screen filler screen: creates the three pictures that cover unused
    parts of the display, puts them in one container in GUI slot 0 and marks the screen ready. */
-void func_L39_005DE818(s32 screen) {
+void mp_splitscreen_filler_start(s32 screen) {
     void *base;
-    S_005DE818 *manager;
-    W_005DE818 *element;
-    D_001D8204_sda = 1;
+    MpFillerGuiManager *manager;
+    MpFillerGuiElement *element;
+    mp_splitscreen_filler_open = 1;
     func_L01_004D2110_005DE818(1);
-    func_003B5060(0x80000);
-    func_003E51F8(0x80001);
-    func_003E51F8(0x80002);
-    func_003E51F8(0x80003);
-    func_003E82F8((*D_L39_00241120 < 2) ? 0 : 4);
+    gui_container_create(0x80000);
+    gui_create_sprite(0x80001);
+    gui_create_sprite(0x80002);
+    gui_create_sprite(0x80003);
+    gui_context_select((*mp_local_player_count < 2) ? 0 : 4);
 
-    func_L01_005170B8(0x80001, (D_L39_0049A0E0[3] << 24) | (D_L39_0049A0E0[2] << 16) | (D_L39_0049A0E0[1] << 8) | D_L39_0049A0E0[0]);
-    func_L01_00516470(0x80001, 0.8333333f, 0.25f);
-    func_L01_00517538(0x80001, -0.3333333f, -0.5f);
-    manager = D_L39_0024CD50;
+    gui_element_set_colour(0x80001, (mp_splitscreen_filler_color[3] << 24) | (mp_splitscreen_filler_color[2] << 16) | (mp_splitscreen_filler_color[1] << 8) | mp_splitscreen_filler_color[0]);
+    gui_element_set_position(0x80001, 0.8333333f, 0.25f);
+    gui_element_set_size(0x80001, -0.3333333f, -0.5f);
+    manager = mp_gui_manager;
     if (manager->f4) base = manager;
-    else base = func_003E6C08();
-    element = func_003E6378(func_003E6DE8(base), 0x80001);
-    if (element == 0 || element->vt->fn10(element, D_001DA5F0_sda) == 0) element = 0;
-    element->f50 = func_003B43B0(1);
-    func_L01_00517190(0x80001, 1);
+    else base = gui_manager_init();
+    element = gui_page_find_element(gui_manager_current_page(base), 0x80001);
+    if (element == 0 || element->vt->fn10(element, mp_sprite_type_id) == 0) element = 0;
+    element->f50 = image_unpacker_get(1);
+    gui_element_set_sprite(0x80001, 1);
 
-    func_L01_005170B8(0x80002, (D_L39_0049A0E0[3] << 24) | (D_L39_0049A0E0[2] << 16) | (D_L39_0049A0E0[1] << 8) | D_L39_0049A0E0[0]);
-    func_L01_00516470(0x80002, 0.16666667f, 0.75f);
-    func_L01_00517538(0x80002, 0.33333334f, 0.5f);
-    manager = D_L39_0024CD50;
+    gui_element_set_colour(0x80002, (mp_splitscreen_filler_color[3] << 24) | (mp_splitscreen_filler_color[2] << 16) | (mp_splitscreen_filler_color[1] << 8) | mp_splitscreen_filler_color[0]);
+    gui_element_set_position(0x80002, 0.16666667f, 0.75f);
+    gui_element_set_size(0x80002, 0.33333334f, 0.5f);
+    manager = mp_gui_manager;
     if (manager->f4) base = manager;
-    else base = func_003E6C08();
-    element = func_003E6378(func_003E6DE8(base), 0x80002);
-    if (element == 0 || element->vt->fn10(element, D_001DA5F0_sda) == 0) element = 0;
-    element->f50 = func_003B43B0(2);
-    func_L01_00517190(0x80002, 1);
+    else base = gui_manager_init();
+    element = gui_page_find_element(gui_manager_current_page(base), 0x80002);
+    if (element == 0 || element->vt->fn10(element, mp_sprite_type_id) == 0) element = 0;
+    element->f50 = image_unpacker_get(2);
+    gui_element_set_sprite(0x80002, 1);
 
-    func_L01_005170B8(0x80003, (D_L39_0049A0E0[3] << 24) | (D_L39_0049A0E0[2] << 16) | (D_L39_0049A0E0[1] << 8) | D_L39_0049A0E0[0]);
-    func_L01_00516470(0x80003, 0.75f, 0.95f);
-    func_L01_00517538(0x80003, 0.5f, 0.9f);
-    manager = D_L39_0024CD50;
+    gui_element_set_colour(0x80003, (mp_splitscreen_filler_color[3] << 24) | (mp_splitscreen_filler_color[2] << 16) | (mp_splitscreen_filler_color[1] << 8) | mp_splitscreen_filler_color[0]);
+    gui_element_set_position(0x80003, 0.75f, 0.95f);
+    gui_element_set_size(0x80003, 0.5f, 0.9f);
+    manager = mp_gui_manager;
     if (manager->f4) base = manager;
-    else base = func_003E6C08();
-    element = func_003E6378(func_003E6DE8(base), 0x80003);
-    if (element == 0 || element->vt->fn10(element, D_001DA5F0_sda) == 0) element = 0;
-    element->f50 = func_003B43B0(1);
-    func_L01_00517190(0x80003, 1);
+    else base = gui_manager_init();
+    element = gui_page_find_element(gui_manager_current_page(base), 0x80003);
+    if (element == 0 || element->vt->fn10(element, mp_sprite_type_id) == 0) element = 0;
+    element->f50 = image_unpacker_get(1);
+    gui_element_set_sprite(0x80003, 1);
 
-    func_003E8630(0x80000, 0x80001);
-    func_003E8630(0x80000, 0x80002);
-    func_003E8630(0x80000, 0x80003);
-    func_003E8348(0, 0x80000);
-    func_003E6FF0(screen, 1);
+    gui_container_add(0x80000, 0x80001);
+    gui_container_add(0x80000, 0x80002);
+    gui_container_add(0x80000, 0x80003);
+    gui_slot_assign(0, 0x80000);
+    gui_screen_set_state(screen, 1);
     func_L01_004D2110_005DE818(0);
 }
 /* localdecomp:end func_L39_005DE818 */

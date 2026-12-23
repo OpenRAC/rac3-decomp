@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006CC0E8 */
 /* mp_team_skin_configure: (screen, teamOut, skinOut, pad, teamCount, allowTeam, unlockSkin21,
  * unlockSkin18) Bind the output pointers and controller and set the available teams and special
  * skins. */
-void func_L39_006CC0E8(u8 *screen, s32 teamOut, s32 skinOut, s32 pad, s32 teamCount, u8 allowTeam, u8 unlockSkin21, u8 unlockSkin18) {
+void mp_team_skin_configure(u8 *screen, s32 teamOut, s32 skinOut, s32 pad, s32 teamCount, u8 allowTeam, u8 unlockSkin21, u8 unlockSkin18) {
     *(s32 *)(screen + 0x2A8) = teamOut;
     *(s32 *)(screen + 0x2AC) = skinOut;
     *(s32 *)(screen + 0x2B0) = pad;
@@ -19,34 +21,34 @@ void func_L39_006CC0E8(u8 *screen, s32 teamOut, s32 skinOut, s32 pad, s32 teamCo
 /* from rac2-decomp's func_00343028, renamed, constants adapted */
 /* mp_team_skin_set_position: (screen, x, y) Store the two coordinates supplied when opening the
  * picker. */
-void func_L39_006CC108(u8 *screen, f32 x, f32 y) { *(f32 *)(screen + 0x2bc) = x; *(f32 *)(screen + 0x2c0) = y; }
+void mp_team_skin_set_position(u8 *screen, f32 x, f32 y) { *(f32 *)(screen + 0x2bc) = x; *(f32 *)(screen + 0x2c0) = y; }
 /* localdecomp:end func_L39_006CC108 */
 
 LINKER_REMNANT("asm/levels", func_L39_006CC118);
 
 /* localdecomp:start func_L39_006CC120 */
-extern s32 D_L39_00249AF8[];
-extern void func_L39_006CC188(void *);
+extern s32 mp_game_settings_methods[];
+extern void mp_game_settings_reset(void *);
 
 /* mp_game_settings_create: (settings) Install the method table, clear all options and filters
  * and return the initialized settings. */
-void *func_L39_006CC120(void *settings) {
-    *(s32 **)((u8 *)settings + 0x1D0) = D_L39_00249AF8;
-    func_L39_006CC188(settings);
+void *mp_game_settings_create(void *settings) {
+    *(s32 **)((u8 *)settings + 0x1D0) = mp_game_settings_methods;
+    mp_game_settings_reset(settings);
     return settings;
 }
 /* localdecomp:end func_L39_006CC120 */
 
 /* localdecomp:start func_L39_006CC158 */
-extern s32 D_L39_00249AF8[];
-extern void func_L01_004BF5B0(void *);
+extern s32 mp_game_settings_methods[];
+extern void vendor_upgrade_step_empty(void *);
 
 /* mp_game_settings_dispose: (settings, flags) Restore the method table and free the settings
  * object when bit zero of flags is set. */
-void func_L39_006CC158(void *settings, s32 flags) {
-    *(u8 **)((u8 *)settings + 0x1D0) = D_L39_00249AF8;
+void mp_game_settings_dispose(void *settings, s32 flags) {
+    *(u8 **)((u8 *)settings + 0x1D0) = mp_game_settings_methods;
     if (flags & 1) {
-        func_L01_004BF5B0(settings);
+        vendor_upgrade_step_empty(settings);
     }
 }
 /* localdecomp:end func_L39_006CC158 */
@@ -54,7 +56,7 @@ void func_L39_006CC158(void *settings, s32 flags) {
 /* localdecomp:start func_L39_006CC188 */
 /* mp_game_settings_reset: (settings) Clear all 29 option values and disable their search
  * conditions. */
-void func_L39_006CC188(void *settings) {
+void mp_game_settings_reset(void *settings) {
     s32 i;
 
     /* The filter records follow the 29 unpacked words at offset 0x74. */

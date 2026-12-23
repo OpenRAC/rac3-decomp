@@ -1,37 +1,42 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_30.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_30.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L30_00341D88 */
 extern s32 func_L01_00452FB0(u8 *, u8 *, s32, s32, s32);
-extern void func_L01_004450F0(u8 *, s32, s32);
-extern void func_L24_0043C3B0(u8 *, s32, s32, s32, f32, f32);
-extern f32 D_001A4C60[];
+extern void moby_set_state(u8 *, s32, s32);
+extern void enemy_select_aim_target(u8 *, s32, s32, s32, f32, f32);
+extern f32 hero_position[];
 
 /* Hit handling for the beam enemy: a hit sends it to state 3 (dying), otherwise it is kept on
    the roster and target search; finally locks its y to the hero's, keeping it on the
    side-scrolling plane (probably). */
-void func_L30_00341D88(u8 *moby) {
+void vidcomic_beam_walker_take_hit(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     if (func_L01_00452FB0(moby, pvars + 0x160, 0, 0, 0) != 0) {
         if (moby[0x20] != 3 && moby[0x20] != 0x42) {
-            func_L01_004450F0(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
     }
     if (moby[0x20] != 3 && moby[0x20] != 0x42) {
-        func_L24_0043C3B0(moby, *(s32 *)(pvars + 0x290), 0, 0, 16.0f, 8.0f);
+        enemy_select_aim_target(moby, *(s32 *)(pvars + 0x290), 0, 0, 16.0f, 8.0f);
     }
-    *(f32 *)(moby + 0x14) = D_001A4C60[1];
+    *(f32 *)(moby + 0x14) = hero_position[1];
 }
 /* localdecomp:end func_L30_00341D88 */
 
 /* localdecomp:start func_L30_00341E38 */
-extern void func_003C2F58(u8 *, s32, u8 *);
-extern s32 func_L30_00340E18(u8 *, u8 *, u8 *, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern void moby_point_position(u8 *, s32, u8 *);
+extern s32 vidcomic_beam_spawn(u8 *, u8 *, u8 *, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32);
 
 /* Sets up the beam enemy: hit reaction and walker settings scaled by its size, its home
    position, and the beam between joints 2 and 3. */
-void func_L30_00341E38(u8 *moby) {
+void vidcomic_beam_walker_init(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     f32 size_scale = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
 
@@ -58,94 +63,94 @@ void func_L30_00341E38(u8 *moby) {
     *(f32 *)(pvars + 0x88) = 0.010053097f;
     *(f32 *)(pvars + 0x8C) = 0.50265485f;
     *(s32 *)(pvars + 0xA8) |= 0x10;
-    func_003C2F58(moby, 2, pvars + 0x2B0);
-    func_003C2F58(moby, 3, pvars + 0x2C0);
-    *(s32 *)(pvars + 0x2A0) = func_L30_00340E18(pvars + 0x2B0, moby, pvars + 0x2C0, 0x32, 0x32, 0x14, 5, 0xFF0808,
+    moby_point_position(moby, 2, pvars + 0x2B0);
+    moby_point_position(moby, 3, pvars + 0x2C0);
+    *(s32 *)(pvars + 0x2A0) = vidcomic_beam_spawn(pvars + 0x2B0, moby, pvars + 0x2C0, 0x32, 0x32, 0x14, 5, 0xFF0808,
                                             0.2f, 0.22f, 0.1f, 1.3f, 0xFF0808, 1, -1, 1);
     *(s32 *)(pvars + 0x298) = 0;
 }
 /* localdecomp:end func_L30_00341E38 */
 
 /* localdecomp:start func_L30_00342030 */
-extern void func_L01_0043A430(void *, s32, void *);
-extern void func_0038D750(void *, s32, f32);
-extern f32 func_0038DB00(f32, f32);
+extern void joint_layer_hook(void *, s32, void *);
+extern void quat_from_axis_rotation(void *, s32, f32);
+extern f32 angle_sub(f32, f32);
 
 /* Hooks a joint layer on the moby's point 0 once and spins it about axis 2 by 10 degrees a
    frame. */
-void func_L30_00342030(u8 *moby) {
+void vidcomic_beam_walker_spin_joint(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
 
     if (pvars[0x251] == 0) {
-        func_L01_0043A430(moby, 0, pvars + 0x250);
+        joint_layer_hook(moby, 0, pvars + 0x250);
     }
-    func_0038D750(pvars + 0x260, 2, *(f32 *)(pvars + 0x29C));
-    *(f32 *)(pvars + 0x29C) = func_0038DB00(*(f32 *)(pvars + 0x29C), 0.17453293f);
+    quat_from_axis_rotation(pvars + 0x260, 2, *(f32 *)(pvars + 0x29C));
+    *(f32 *)(pvars + 0x29C) = angle_sub(*(f32 *)(pvars + 0x29C), 0.17453293f);
 }
 /* localdecomp:end func_L30_00342030 */
 
 /* localdecomp:start func_L30_00342090 */
-extern void func_L01_00446780(u8 *, u8 *, s32, s32, s32, s32, f32, f32, f32);
+extern void ball_damage_pushed(u8 *, u8 *, s32, s32, s32, s32, f32, f32, f32);
 
 /* Damages everything within 1 unit of the given point on the moby's behalf, with the strength
    taken from the byte at pvars +0x44. The second argument is not used. */
-void func_L30_00342090(u8 *moby, s32 damage, u8 *center) {
+void vidcomic_beam_walker_damage_point(u8 *moby, s32 damage, u8 *center) {
     u8 *pvars = *(u8 **)(moby + 0x68);
-    func_L01_00446780(moby, center, 0x10001, 0, 1, 0, 1.0f, (f32)pvars[0x44], 0.0f);
+    ball_damage_pushed(moby, center, 0x10001, 0, 1, 0, 1.0f, (f32)pvars[0x44], 0.0f);
 }
 /* localdecomp:end func_L30_00342090 */
 
 /* localdecomp:start func_L30_003420E0 */
 #include "vu0.h"
-extern f32 D_001A4C60[];
+extern f32 hero_position[];
 __asm__(".extern D_L30_001DCE24, 4");
-extern s32 D_L30_001DCE24;
+extern s32 vidcomic_bomber_anim_blend_frames;
 __asm__(".extern D_L30_001DCE30, 2");
-extern s16 D_L30_001DCE30;
+extern s16 vidcomic_bomber_default_health;
 __asm__(".extern D_L30_001DCE38, 4");
-extern f32 D_L30_001DCE38;
-extern u8 D_L30_001D66B0[8];
-extern u8 D_001A4BE0[];
-extern s32 func_L01_004561B8(u8 *);
-extern void func_003A52A0(s32, s32, void *);
-extern void func_003C2880(void *);
-extern void func_L01_004AA7E8(void *, s32);
-extern s32 func_L30_0034D8D8(void *, f32);
-extern void func_L01_004450F0(u8 *, s32, s32);
-extern void func_003C3A10(void *, s32, s32, s32);
-extern void func_L30_003427F8(u8 *);
-extern s32 func_L30_00342980(u8 *);
-extern void func_L30_00342A08(u8 *);
-extern f32 func_0038CF00(void *, void *);
-extern void func_L30_0034CB68(u8 *, s32, s32, s32, u128_t *, s32, f32, f32);
-extern s32 func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern f32 vidcomic_bomber_charge_accel;
+extern u8 zero_vector[8];
+extern u8 hero[];
+extern s32 moby_state_entered(u8 *);
+extern void moby_play_sound(s32, s32, void *);
+extern void moby_remove(void *);
+extern void moby_sounds_stop(void *, s32);
+extern s32 vidcomic_point_in_view(void *, f32);
+extern void moby_set_state(u8 *, s32, s32);
+extern void moby_anim_blend(void *, s32, s32, s32);
+extern void vidcomic_bomber_fall(u8 *);
+extern s32 vidcomic_bomber_snap_to_ground(u8 *);
+extern void vidcomic_bomber_burst(u8 *);
+extern f32 vec_distance(void *, void *);
+extern void vidcomic_ball_damage(u8 *, s32, s32, s32, u128_t *, s32, f32, f32);
+extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L30_00342600(u8 *);
+extern void vidcomic_bomber_take_hit(u8 *);
 
 
 /* Update of a vid-comic enemy that patrols, attacks and then rushes the hero, exploding when
    close (state 4). State 0x42 is dead: it returns home and is removed, or hides until its home
    has left the view and come back. */
-void func_L30_003420E0(u8 *moby) {
+void vidcomic_bomber_update(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     s32 flags;
 
     switch (moby[0x20]) {
     case 0x42:
-        if (func_L01_004561B8(moby)) {
+        if (moby_state_entered(moby)) {
             *(u128_t *)(moby + 0x10) = *(u128_t *)(pvars + 0x50);
-            func_003A52A0(2, 0, moby);
+            moby_play_sound(2, 0, moby);
             flags = *(s32 *)(pvars + 0x84);
             *(s32 *)(pvars + 0x84) = flags & ~4;
             if ((flags & 2) || ((pvars[0x84] ^ 1) & 1)) {
-                func_003C2880(moby);
+                moby_remove(moby);
                 return;
             }
             *(s32 *)(moby + 0x98) = 0;
             *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(moby, 1);
+            moby_sounds_stop(moby, 1);
         }
-        if (func_L30_0034D8D8(moby + 0x10, 1.5f) != 0) {
+        if (vidcomic_point_in_view(moby + 0x10, 1.5f) != 0) {
             flags = *(s32 *)(pvars + 0x84);
             if (flags & 1) {
                 if (flags & 4) {
@@ -154,7 +159,7 @@ void func_L30_003420E0(u8 *moby) {
                 class_data = *(u8 **)(moby + 0x24);
                 *(u16 *)(moby + 0x34) |= *(u16 *)(class_data + 0x44) & 0x1000;
                 *(s32 *)(moby + 0x98) = *(s32 *)(class_data + 0x10);
-                func_L01_004450F0(moby, 0, -1);
+                moby_set_state(moby, 0, -1);
                 }
             }
         } else {
@@ -162,26 +167,26 @@ void func_L30_003420E0(u8 *moby) {
         }
         break;
     case 1:
-        if (func_L01_004561B8(moby) && moby[0x43] != 1) {
-            func_003C3A10(moby, 1, 0, (D_L30_001DCE24 * 5 + 2) / 6);
+        if (moby_state_entered(moby) && moby[0x43] != 1) {
+            moby_anim_blend(moby, 1, 0, (vidcomic_bomber_anim_blend_frames * 5 + 2) / 6);
         }
-        func_L30_003427F8(moby);
-        if (func_L30_00342980(moby)) {
-            func_L30_00342A08(moby);
-            func_L01_004450F0(moby, 3, -1);
+        vidcomic_bomber_fall(moby);
+        if (vidcomic_bomber_snap_to_ground(moby)) {
+            vidcomic_bomber_burst(moby);
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 2:
-        if (func_L01_004561B8(moby) && moby[0x43] != 5) {
-            func_003C3A10(moby, 5, 0, (D_L30_001DCE24 * 5 + 2) / 6);
+        if (moby_state_entered(moby) && moby[0x43] != 5) {
+            moby_anim_blend(moby, 5, 0, (vidcomic_bomber_anim_blend_frames * 5 + 2) / 6);
         }
-        if (__builtin_fabsf(D_001A4C60[0] - *(f32 *)(moby + 0x10)) <= *(f32 *)(pvars + 0x78)) {
-            func_L01_004450F0(moby, 1, -1);
+        if (__builtin_fabsf(hero_position[0] - *(f32 *)(moby + 0x10)) <= *(f32 *)(pvars + 0x78)) {
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 0:
         if (*(s16 *)(pvars + 4) <= 0) {
-            *(s16 *)(pvars + 4) = D_L30_001DCE30;
+            *(s16 *)(pvars + 4) = vidcomic_bomber_default_health;
         }
         *(s16 *)(pvars + 0x4C) = 4;
         *(s16 *)(pvars + 0x4E) = 0xF;
@@ -191,89 +196,89 @@ void func_L30_003420E0(u8 *moby) {
         *(f32 *)(pvars + 0x74) = *(f32 *)(moby + 0x2C) * 1.6f / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
         *(s32 *)(pvars + 0x80) = 0;
         if (*(s32 *)(pvars + 0x84) & 2) {
-            func_L01_004450F0(moby, 5, -1);
+            moby_set_state(moby, 5, -1);
         } else {
             qzero(pvars + 0x60);
-            func_L01_004450F0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 3:
-        if (func_L01_004561B8(moby) && moby[0x43] != 2) {
-            func_003C3A10(moby, 2, 0, (D_L30_001DCE24 * 5 + 2) / 6);
+        if (moby_state_entered(moby) && moby[0x43] != 2) {
+            moby_anim_blend(moby, 2, 0, (vidcomic_bomber_anim_blend_frames * 5 + 2) / 6);
         }
         if (moby[0x60] & 2) {
-            func_L01_004450F0(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(moby) && moby[0x43] != 4) {
-            func_003C3A10(moby, 4, 0, (D_L30_001DCE24 * 5 + 2) / 6);
+        if (moby_state_entered(moby) && moby[0x43] != 4) {
+            moby_anim_blend(moby, 4, 0, (vidcomic_bomber_anim_blend_frames * 5 + 2) / 6);
         }
         {
             f32 speed = *(f32 *)(pvars + 0x60);
-            *(f32 *)(pvars + 0x60) = D_001A4C60[0] < *(f32 *)(moby + 0x10) ? speed - D_L30_001DCE38 : speed + D_L30_001DCE38;
+            *(f32 *)(pvars + 0x60) = hero_position[0] < *(f32 *)(moby + 0x10) ? speed - vidcomic_bomber_charge_accel : speed + vidcomic_bomber_charge_accel;
         }
-        func_L30_003427F8(moby);
-        if (func_0038CF00(D_001A4BE0 + 0x80, moby + 0x10) < *(f32 *)(pvars + 0x7C)) {
-            func_L30_0034CB68(moby, (s32)D_L30_001D66B0, 1, -1, 0, 0, (f32)pvars[0x14], *(f32 *)(pvars + 0x7C) * 1.5f);
-            func_L01_003303B8(moby + 0x10, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, *(f32 *)(pvars + 0x7C) / 3.0f, 1.0f, 0.0f, 0.0f,
+        vidcomic_bomber_fall(moby);
+        if (vec_distance(hero + 0x80, moby + 0x10) < *(f32 *)(pvars + 0x7C)) {
+            vidcomic_ball_damage(moby, (s32)zero_vector, 1, -1, 0, 0, (f32)pvars[0x14], *(f32 *)(pvars + 0x7C) * 1.5f);
+            explosion_spawn(moby + 0x10, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, *(f32 *)(pvars + 0x7C) / 3.0f, 1.0f, 0.0f, 0.0f,
                               1, 1, 0, 0, 1, 1, 0, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                               0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_L01_004450F0(moby, 0x42, -1);
+            moby_set_state(moby, 0x42, -1);
         }
         break;
     case 5:
-        func_L01_004561B8(moby);
-        func_L01_004450F0(moby, 1, -1);
+        moby_state_entered(moby);
+        moby_set_state(moby, 1, -1);
         break;
     }
-    func_L30_00342600(moby);
+    vidcomic_bomber_take_hit(moby);
 }
 /* localdecomp:end func_L30_003420E0 */
 
 /* localdecomp:start func_L30_00342600 */
-extern f32 D_001A4C64[];
+extern f32 hero_position_y[];
 __asm__(".extern D_L30_001DCE34, 4");
-extern s32 D_L30_001DCE34;
-extern s32 func_0038CAD0(void *);
-extern void func_L01_0044ABD0(void *, void *);
-extern s32 func_L01_00447490(void *, s32, s32);
-extern void func_003C4A40(void *, void *);
-extern s32 func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern s32 vidcomic_bomber_hit_cooldown_frames;
+extern s32 timer_tick(void *);
+extern void moby_colour_pulse_update(void *, void *);
+extern s32 damage_queue_get(void *, s32, s32);
+extern void moby_hit_flash_start_front(void *, void *);
+extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_004450F0(u8 *, s32, s32);
-extern s32 func_L30_0034D8D8(void *, f32);
+extern void moby_set_state(u8 *, s32, s32);
+extern s32 vidcomic_point_in_view(void *, f32);
 
 /* Damage handling for the exploding enemy: a hit takes its damage from the health at pvars +0
    and flashes it, exploding it at zero. Also pins its y to the hero's and, for respawning ones,
    retires it once it leaves the view. */
-void func_L30_00342600(u8 *moby) {
+void vidcomic_bomber_take_hit(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     u8 *hit;
     f32 damage;
 
-    func_0038CAD0(pvars + 0x80);
-    func_L01_0044ABD0(moby, pvars + 0x40);
-    hit = (u8 *)func_L01_00447490(moby, 0x10000, 0);
+    timer_tick(pvars + 0x80);
+    moby_colour_pulse_update(moby, pvars + 0x40);
+    hit = (u8 *)damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby[0xA8] = 0xFF;
         damage = *(f32 *)(hit + 0x2C);
         if (damage > 0.0f && moby[0x20] != 0x42 && *(s32 *)(pvars + 0x80) == 0) {
             pvars[0x47] = 0xFF;
             *(f32 *)pvars -= damage;
-            func_003C4A40(moby, pvars + 0x40);
-            *(s32 *)(pvars + 0x80) = D_L30_001DCE34;
+            moby_hit_flash_start_front(moby, pvars + 0x40);
+            *(s32 *)(pvars + 0x80) = vidcomic_bomber_hit_cooldown_frames;
             if (*(f32 *)pvars <= 0.0f) {
-                func_L01_003303B8(moby + 0x10, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, *(f32 *)(pvars + 0x7C) / 3.0f, 1.0f, 0.0f, 0.0f,
+                explosion_spawn(moby + 0x10, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, *(f32 *)(pvars + 0x7C) / 3.0f, 1.0f, 0.0f, 0.0f,
                                   1, 1, 0, 0, 1, 1, 0, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                                   0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-                func_L01_004450F0(moby, 0x42, -1);
+                moby_set_state(moby, 0x42, -1);
             }
         }
     }
-    *(f32 *)(moby + 0x14) = D_001A4C64[0];
-    if (moby[0x20] != 0x42 && (*(s32 *)(pvars + 0x84) & 1) && !func_L30_0034D8D8(moby + 0x10, 1.5f)) {
-        func_L01_004450F0(moby, 0x42, -1);
+    *(f32 *)(moby + 0x14) = hero_position_y[0];
+    if (moby[0x20] != 0x42 && (*(s32 *)(pvars + 0x84) & 1) && !vidcomic_point_in_view(moby + 0x10, 1.5f)) {
+        moby_set_state(moby, 0x42, -1);
     }
 }
 /* localdecomp:end func_L30_00342600 */

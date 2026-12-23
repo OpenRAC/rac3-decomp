@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/data_40.h"
+#include "names/levels/level_40.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -31,39 +34,39 @@ typedef int u128_3F1460 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Vec4_003F1538;
 
 /* localdecomp:start func_L40_003F12A0 */
-extern u8 D_L40_00249FC0[];
-extern s32 func_L40_003F1388(Moby *, s32);
-extern void func_L39_00557EF0(Moby *, s32);
-extern f32 func_L01_0040E548(void *, void *);
-extern void func_L01_004472C0(void *);
-extern void func_L40_003F1AD0(Moby *, void *, s32, s32, s32);
-extern void func_L40_003EEE80(s32, Moby *);
+extern u8 mp_game_cameras[];
+extern s32 ranger_bot_init_state(Moby *, s32);
+extern void squad_collect_members(Moby *, s32);
+extern f32 vec_distance_squared(void *, void *);
+extern void moby_ground_probe(void *);
+extern void unit_take_damage_common(Moby *, void *, s32, s32, s32);
+extern void squad_bot_handle_messages(s32, Moby *);
 
-/* squad_bot_pre_update: First part of the squad bot's frame: boot in state 0, set the draw flag, probe the ground when the bot is within 16 of D_L40_00249FC0, take damage and handle messages.
+/* squad_bot_pre_update: First part of the squad bot's frame: boot in state 0, set the draw flag, probe the ground when the bot is within 16 of `mp_game_cameras`, take damage and handle messages.
  * @param self the bot moby.
  * @param a1 its guber UID.
  * @return 1 when squad_bot_update must stop for this frame.
  */
-s32 func_L40_003F12A0(Moby *moby, s32 uid) {
+s32 squad_bot_pre_update(Moby *moby, s32 uid) {
     u8 *pvar = moby->pVar;
 
     if (moby->field_20 == 0) {
-        if (func_L40_003F1388(moby, uid) != 0) {
+        if (ranger_bot_init_state(moby, uid) != 0) {
             return 1;
         }
         if (*(s32 *)(pvar + 0x264) == 0x539) {
-            func_L39_00557EF0(moby, 0);
+            squad_collect_members(moby, 0);
         }
     }
     *(u16 *)((u8 *)moby + 0x34) |= 0x1000;
     if (((u8 *)moby)[0x31] != 0) {
-        if (func_L01_0040E548(D_L40_00249FC0, &moby->pos) < 256.0f) {
-            func_L01_004472C0(moby);
+        if (vec_distance_squared(mp_game_cameras, &moby->pos) < 256.0f) {
+            moby_ground_probe(moby);
             ((u8 *)moby)[0x6F] = 0xF;
         }
     }
-    func_L40_003F1AD0(moby, pvar + 0x160, uid, 0, 0);
-    func_L40_003EEE80(uid, moby);
+    unit_take_damage_common(moby, pvar + 0x160, uid, 0, 0);
+    squad_bot_handle_messages(uid, moby);
     return 0;
 }
 /* localdecomp:end func_L40_003F12A0 */

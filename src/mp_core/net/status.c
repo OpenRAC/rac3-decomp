@@ -62,11 +62,11 @@ typedef struct {
     s32 upper;
     const char *text;
     void (*format)(char *, s32, const char *, NetworkStatus_1378A8 *, s32 *);
-} RangeEntry_1378A8;
+} NetStatusMessage;
 
-extern RangeEntry_1378A8 *mp_net_error_ranges_001378A8;
-extern RangeEntry_1378A8 *mp_net_detail_ranges_001378A8;
-extern RangeEntry_1378A8 *mp_net_state_ranges_001378A8;
+extern NetStatusMessage *mp_net_error_ranges_001378A8;
+extern NetStatusMessage *mp_net_detail_ranges_001378A8;
+extern NetStatusMessage *mp_net_state_ranges_001378A8;
 extern RangeEntry *net_status_find_range(s32, RangeEntry *);
 extern void *func_0011D534(void *, s32, u32);
 extern char *func_00120D28(char *, const char *, u32);
@@ -79,7 +79,7 @@ void net_status_format(void *output, void *capacity, NetStatusRecord *status, vo
     s32 size = (s32)capacity;
     NetworkStatus_1378A8 *record = (NetworkStatus_1378A8 *)status;
     s32 *decoded = details;
-    RangeEntry_1378A8 *entry = 0;
+    NetStatusMessage *entry = 0;
     s32 code = 0;
 
     if (destination == 0 || size == 0)
@@ -185,7 +185,7 @@ typedef struct {
     s32 code;
     s32 interfaceState;
     u8 pad34[0x04];
-} NetworkStatus_137BA0;
+} NetStatusCodes;
 
 typedef struct {
     const char *name;
@@ -199,7 +199,7 @@ typedef struct {
     s32 status;
     s32 detail;
     char message[0x80];
-} Reply_137BA0;
+} NetStatusReply;
 
 typedef struct {
     s32 status;
@@ -210,7 +210,7 @@ typedef struct {
     char message[0x50];
     char extra[0x20];
     char description[0x80];
-} Detail_137BA0;
+} NetStatusDetail;
 
 extern ErrorName_137BA0 mp_net_reply_names[];
 extern const char mp_net_error_prefix[], mp_net_error_404_name[], mp_net_error_401_name[], mp_net_error_401_second[], mp_net_error_401_third[];
@@ -227,13 +227,13 @@ extern s32 func_001205B0(const char *, const char *);
  * record. */
 void net_status_decode(void *payload, NetStatusRecord *status, void *details) {
     char *text = payload;
-    NetworkStatus_137BA0 *record = (NetworkStatus_137BA0 *)status;
-    Reply_137BA0 *reply = details;
-    Detail_137BA0 *extended = details;
+    NetStatusCodes *record = (NetStatusCodes *)status;
+    NetStatusReply *reply = details;
+    NetStatusDetail *extended = details;
     char *word;
     ErrorName_137BA0 *entry;
 
-    func_0011D534(details, 0, sizeof(Detail_137BA0));
+    func_0011D534(details, 0, sizeof(NetStatusDetail));
     if (func_00120884(text) == 0)
         return;
     /* The first space separates the reply category from its lookup key. */

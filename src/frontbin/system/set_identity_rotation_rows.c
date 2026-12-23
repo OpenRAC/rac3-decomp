@@ -1,12 +1,13 @@
 #include "common.h"
+#include "names/frontbin.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_0038D2A0();
+extern void mat4_identity();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D278 */
 /* Writes a 3x4 identity matrix (three rows of four floats) to the first argument. */
-void func_0038D278(void) {
+void mat3_identity(void) {
     __asm__ __volatile__(
         "vmulx.xyzw $vf1, $vf0, $vf0x\n"
         "vmulx.xyzw $vf2, $vf0, $vf0x\n"
@@ -22,7 +23,7 @@ void func_0038D278(void) {
 
 /* localdecomp:start func_0038D2A0 */
 /* Writes a 4x4 identity matrix to the first argument. */
-void func_0038D2A0(void) {
+void mat4_identity(void) {
     __asm__ __volatile__(
         "vmulx.xyzw $vf1, $vf0, $vf0x\n"
         "vmulx.xyzw $vf2, $vf0, $vf0x\n"

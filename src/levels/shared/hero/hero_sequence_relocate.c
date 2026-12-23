@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_00426B60 */
 typedef unsigned char BatchA_A02_u8;
@@ -8,7 +9,7 @@ typedef struct { char _0[0x10]; BatchA_A02_u8 n; char _11[3]; BatchA_A02_s32 off
 /* from rac2-decomp's func_00293260, renamed */
 /* Relocates one animation sequence of the hero's class, which is kept outside the class data:
    its offsets count from the sequence's own start. */
-void func_L01_00426B60(int *class_data, int sequence){
+void hero_sequence_relocate(int *class_data, int sequence){
   BatchA_A02_Blk *header;
   int i;
   class_data += sequence;

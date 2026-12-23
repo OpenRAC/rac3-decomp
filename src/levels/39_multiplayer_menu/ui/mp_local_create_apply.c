@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_local_create_apply.h"
 
 /* localdecomp:start func_L39_006AC860 */
 typedef struct LocalCreateWidgetMethods {
@@ -46,27 +51,27 @@ typedef struct LocalCreateLevelData {
     u8 pad178[0x535];
     u8 flag;
 } LocalCreateLevelData;
-extern LocalCreateLevelData D_001A5CD0;
+extern LocalCreateLevelData mp_network_state;
 __asm__(".extern D_L39_00241120, 16");
-extern s32 *D_L39_00241120;
+extern s32 *mp_local_player_count;
 typedef struct LocalCreateBytesRef {
     u8 bytes[0x16];
 } LocalCreateBytesRef;
 typedef struct LocalCreateWordsRef {
     s32 words[4];
 } LocalCreateWordsRef;
-extern LocalCreateBytesRef D_L39_00241648 __attribute__((section(".sdata")));
-extern LocalCreateWordsRef D_L39_00240628 __attribute__((section(".sdata")));
-extern u8 D_001D5F38_sda;
-extern void *func_L39_006CC120(void *);
-extern void func_L39_006CC340(s32 *, s32, s32);
-extern void func_L39_006CC158(void *, s32);
-extern s32 func_00195530(s32);
-extern s32 func_00195810(void);
+extern LocalCreateBytesRef mp_match_option_bytes __attribute__((section(".sdata")));
+extern LocalCreateWordsRef mp_match_rules __attribute__((section(".sdata")));
+extern u8 mp_match_option_bytes_sda;
+extern void *mp_game_settings_create(void *);
+extern void mp_game_settings_set(s32 *, s32, s32);
+extern void mp_game_settings_dispose(void *, s32);
+extern s32 net_connect_target(s32);
+extern s32 net_join_session(void);
 
 /* mp_local_create_apply: (screen) Copy the options and weapon mask into local match state,
  * initialize offline play and return 1. */
-s32 func_L39_006AC860(LocalCreateScreen *screen) {
+s32 mp_local_create_apply(LocalCreateScreen *screen) {
     s32 settings[120];
     s32 mapNumber;
     s32 i;
@@ -75,83 +80,83 @@ s32 func_L39_006AC860(LocalCreateScreen *screen) {
     LocalCreateLevelData *network;
 
     mapNumber = screen->firstItem->methods->getSelection(screen->firstItem) + 1;
-    func_L39_006CC120(settings);
-    func_L39_006CC340(settings, 1, 4);
-    func_L39_006CC340(settings, 16, mapNumber);
-    func_L39_006CC340(settings, 15, screen->timeLimit / 5);
-    func_L39_006CC340(settings, 17, screen->mode);
-    func_L39_006CC340(settings, 20, screen->teams);
-    func_L39_006CC340(settings, 21, screen->killLimit / 5);
-    func_L39_006CC340(settings, 22, screen->toggle);
-    func_L39_006CC340(settings, 24, screen->style);
-    func_L39_006CC340(settings, 23, screen->captureLimit);
-    func_L39_006CC340(settings, 25, screen->nodeRule);
-    func_L39_006CC340(settings, 26, screen->names);
-    func_L39_006CC340(settings, 27, screen->option28);
-    func_L39_006CC340(settings, 28, screen->option27);
-    func_L39_006CC340(settings, 19, screen->noVehicles);
-    func_L39_006CC340(settings, 4, screen->weapons[0] ? 0 : enabled);
-    func_L39_006CC340(settings, 5, screen->weapons[1] ? 0 : enabled);
-    func_L39_006CC340(settings, 6, screen->weapons[2] ? 0 : enabled);
-    func_L39_006CC340(settings, 7, screen->weapons[3] ? 0 : enabled);
-    func_L39_006CC340(settings, 8, screen->weapons[4] ? 0 : enabled);
-    func_L39_006CC340(settings, 9, screen->weapons[5] ? 0 : enabled);
-    func_L39_006CC340(settings, 10, screen->weapons[6] ? 0 : enabled);
-    func_L39_006CC340(settings, 11, screen->weapons[7] ? 0 : enabled);
+    mp_game_settings_create(settings);
+    mp_game_settings_set(settings, 1, 4);
+    mp_game_settings_set(settings, 16, mapNumber);
+    mp_game_settings_set(settings, 15, screen->timeLimit / 5);
+    mp_game_settings_set(settings, 17, screen->mode);
+    mp_game_settings_set(settings, 20, screen->teams);
+    mp_game_settings_set(settings, 21, screen->killLimit / 5);
+    mp_game_settings_set(settings, 22, screen->toggle);
+    mp_game_settings_set(settings, 24, screen->style);
+    mp_game_settings_set(settings, 23, screen->captureLimit);
+    mp_game_settings_set(settings, 25, screen->nodeRule);
+    mp_game_settings_set(settings, 26, screen->names);
+    mp_game_settings_set(settings, 27, screen->option28);
+    mp_game_settings_set(settings, 28, screen->option27);
+    mp_game_settings_set(settings, 19, screen->noVehicles);
+    mp_game_settings_set(settings, 4, screen->weapons[0] ? 0 : enabled);
+    mp_game_settings_set(settings, 5, screen->weapons[1] ? 0 : enabled);
+    mp_game_settings_set(settings, 6, screen->weapons[2] ? 0 : enabled);
+    mp_game_settings_set(settings, 7, screen->weapons[3] ? 0 : enabled);
+    mp_game_settings_set(settings, 8, screen->weapons[4] ? 0 : enabled);
+    mp_game_settings_set(settings, 9, screen->weapons[5] ? 0 : enabled);
+    mp_game_settings_set(settings, 10, screen->weapons[6] ? 0 : enabled);
+    mp_game_settings_set(settings, 11, screen->weapons[7] ? 0 : enabled);
     if (mapNumber >= 7) {
-        D_L39_00241648.bytes[8] = 0;
+        mp_match_option_bytes.bytes[8] = 0;
     }
-    D_L39_00241648.bytes[7] = screen->nodes;
+    mp_match_option_bytes.bytes[7] = screen->nodes;
     if (screen->noVehicles == 0) {
-        D_L39_00241648.bytes[0] = enabled;
-        D_L39_00241648.bytes[1] = enabled;
-        D_L39_00241648.bytes[2] = enabled;
-        D_L39_00241648.bytes[3] = enabled;
+        mp_match_option_bytes.bytes[0] = enabled;
+        mp_match_option_bytes.bytes[1] = enabled;
+        mp_match_option_bytes.bytes[2] = enabled;
+        mp_match_option_bytes.bytes[3] = enabled;
     } else {
-        D_001D5F38_sda = 0;
-        D_L39_00241648.bytes[1] = 0;
-        D_L39_00241648.bytes[2] = 0;
-        D_L39_00241648.bytes[3] = 0;
+        mp_match_option_bytes_sda = 0;
+        mp_match_option_bytes.bytes[1] = 0;
+        mp_match_option_bytes.bytes[2] = 0;
+        mp_match_option_bytes.bytes[3] = 0;
     }
-    D_L39_00241648.bytes[14] = 0;
+    mp_match_option_bytes.bytes[14] = 0;
     if (screen->style == 1) {
-        D_L39_00241648.bytes[14] = 1;
+        mp_match_option_bytes.bytes[14] = 1;
     }
-    D_L39_00241648.bytes[15] = screen->killLimit;
-    D_L39_00241648.bytes[16] = screen->captureLimit;
+    mp_match_option_bytes.bytes[15] = screen->killLimit;
+    mp_match_option_bytes.bytes[16] = screen->captureLimit;
     if (screen->mode == 2) {
-        D_L39_00241648.bytes[12] = 0;
+        mp_match_option_bytes.bytes[12] = 0;
     } else {
-        D_L39_00241648.bytes[12] = screen->nodeRule;
+        mp_match_option_bytes.bytes[12] = screen->nodeRule;
     }
-    D_L39_00241648.bytes[18] = screen->names;
-    D_L39_00241648.bytes[19] = screen->option27;
-    D_L39_00241648.bytes[20] = screen->option28;
-    D_L39_00241648.bytes[21] = screen->teams;
+    mp_match_option_bytes.bytes[18] = screen->names;
+    mp_match_option_bytes.bytes[19] = screen->option27;
+    mp_match_option_bytes.bytes[20] = screen->option28;
+    mp_match_option_bytes.bytes[21] = screen->teams;
     /* The local player screen reads the mode from the first word. */
-    D_L39_00240628.words[0] = screen->mode;
-    D_L39_00240628.words[1] = 0;
-    D_L39_00240628.words[3] = 0;
+    mp_match_rules.words[0] = screen->mode;
+    mp_match_rules.words[1] = 0;
+    mp_match_rules.words[3] = 0;
     mask = 0;
     for (i = 0; i < 8; i++) {
         if (screen->weapons[i]) {
             mask |= 1 << i;
         }
     }
-    D_L39_00241648.bytes[17] = mask;
-    *D_L39_00241120 = 4;
-    network = &D_001A5CD0;
+    mp_match_option_bytes.bytes[17] = mask;
+    *mp_local_player_count = 4;
+    network = &mp_network_state;
     network->level = screen->firstItem->methods->getSelection(screen->firstItem) + 40;
-    D_L39_00240628.words[2] = screen->item2->methods->getNumber(screen->item2);
-    D_L39_00240628.words[3] = screen->toggle == 1;
+    mp_match_rules.words[2] = screen->item2->methods->getNumber(screen->item2);
+    mp_match_rules.words[3] = screen->toggle == 1;
     network->offline = 1;
     network->localMode = 1;
     network->state = 0;
     network->flag = 0;
     network->ready = 1;
-    func_00195530(0);
-    func_00195810();
-    func_L39_006CC158(settings, 2);
+    net_connect_target(0);
+    net_join_session();
+    mp_game_settings_dispose(settings, 2);
     return 1;
 }
 /* localdecomp:end func_L39_006AC860 */
@@ -181,14 +186,14 @@ typedef struct LocalCreateScreen9 {
     s32 mode;
     s32 savedMode;
 } LocalCreateScreen9;
-extern s32 func_00381FF0(s32);
+extern s32 text_get(s32);
 struct LocalCreateModeData;
-extern void func_L39_006ACE10(struct LocalCreateModeData *);
+extern void mp_local_create_update_mode(struct LocalCreateModeData *);
 extern s32 D_001DD39C_sda;
 
 /* mp_local_create_update_map: (screen) Select the preview images and remove Siege on maps six
  * through nine. Restore the saved mode when possible. */
-void func_L39_006ACC60(LocalCreateScreen9 *screen) {
+void mp_local_create_update_map(LocalCreateScreen9 *screen) {
     LocalCreateWidget8 *modeItem;
     s32 changed = 0;
     s32 mapIndex = screen->firstItem->methods->getSelection(screen->firstItem);
@@ -200,7 +205,7 @@ void func_L39_006ACC60(LocalCreateScreen9 *screen) {
     if (mapIndex >= 6 && D_001DD39C_sda < 6) {
         screen->savedMode = screen->mode;
         {
-            s32 modeNames[2] = { func_00381FF0(0x10E2), func_00381FF0(0x1026) };
+            s32 modeNames[2] = { text_get(0x10E2), text_get(0x1026) };
             modeItem = screen->item1;
             modeItem->methods->setChoices(modeItem, 2, modeNames);
             if (screen->savedMode == 0) {
@@ -211,14 +216,14 @@ void func_L39_006ACC60(LocalCreateScreen9 *screen) {
             changed = 1;
         }
     } else if (D_001DD39C_sda >= 6 && mapIndex < 6) {
-        s32 modeNames[3] = { func_00381FF0(0x1024), func_00381FF0(0x10E2), func_00381FF0(0x1026) };
+        s32 modeNames[3] = { text_get(0x1024), text_get(0x10E2), text_get(0x1026) };
         changed = 1;
         modeItem = screen->item1;
         modeItem->methods->setChoices(modeItem, 3, modeNames);
         screen->item1->methods->setSelection(screen->item1, screen->savedMode);
     }
     if (changed) {
-        func_L39_006ACE10((struct LocalCreateModeData *)screen);
+        mp_local_create_update_mode((struct LocalCreateModeData *)screen);
     }
     D_001DD39C_sda = mapIndex;
 }
@@ -245,11 +250,11 @@ typedef struct LocalCreateModeData {
     u8 pad2B8[0x2C];
     u8 nodes;
 } LocalCreateModeData;
-extern void func_0019AE90(s32);
+extern void net_set_mode_defaults(s32);
 
 /* mp_local_create_update_mode: (screen) Recover the mode from the available choices and reset
  * dependent team and node options. */
-void func_L39_006ACE10(LocalCreateModeData *screen) {
+void mp_local_create_update_mode(LocalCreateModeData *screen) {
     screen->mode = screen->obj->methods->getSelection(screen->obj);
     if (screen->obj->methods->choiceCount(screen->obj) - 1 != 2) {
         screen->mode++;
@@ -260,7 +265,7 @@ void func_L39_006ACE10(LocalCreateModeData *screen) {
     } else {
         screen->nodes = screen->teams = 1;
     }
-    func_0019AE90(screen->mode);
+    net_set_mode_defaults(screen->mode);
 }
 /* localdecomp:end func_L39_006ACE10 */
 

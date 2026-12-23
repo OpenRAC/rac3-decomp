@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/math/vec_set_length.h"
 #include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
-extern void func_0038D348(s32 a, s32 b, f32 x);
-extern void func_0038D408();
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
+extern void vec_set_length(s32 a, s32 b, f32 x);
+extern void vec4_transform();
 /* --- end of declarations from other files --- */
 
 ASM_FUNC("asm/boot_elf/handwritten", func_0038D348);
@@ -21,7 +23,7 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038D398);
 /* localdecomp:start func_0038D3E0 */
 /* Transforms the vector at the second argument by the three rows at the third: v.x * row0 + v.y
    * row1 + v.z * row2, with v.w added to w. Writes the result to the first argument. */
-void func_0038D3E0(void) {
+void vec_rotate_by_matrix(void) {
     __asm__ __volatile__(
         "lqc2 $vf5, 0($5)\n"
         "lqc2 $vf1, 0($6)\n"
@@ -39,7 +41,7 @@ void func_0038D3E0(void) {
 /* localdecomp:start func_0038D408 */
 /* Transforms the vector at the second argument by the 4x4 matrix at the third (v.x * row0 + v.y
    * row1 + v.z * row2 + v.w * row3) and writes the result to the first. */
-void func_0038D408(void) {
+void vec4_transform(void) {
     __asm__ __volatile__(
         "lqc2 $vf5, 0($5)\n"
         "lqc2 $vf1, 0($6)\n"
@@ -60,7 +62,7 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038D438);
 
 /* localdecomp:start func_0038D460 */
 /* Converts four packed signed 16-bit integers to four floats and stores them. */
-void func_0038D460(vu0_v4 *out, vu0_q packed) {
+void vec4_from_s16(vu0_v4 *out, vu0_q packed) {
     vu0_q floats;
     __asm__("qmtc2.ni %1, %0" : "=j"(floats) : "r"(psraw_asm(pextlh_asm(packed, 0), 16)));
     __asm__("vitof0.xyzw %0, %1" : "=j"(floats) : "j"(floats));

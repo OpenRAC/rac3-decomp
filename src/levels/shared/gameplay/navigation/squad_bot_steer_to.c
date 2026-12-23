@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/data_40.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_40.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
@@ -13,11 +18,11 @@ typedef struct {
     s32 id;
     u8 pad0C[0x11C];
     s32 time;
-} G_003EEE80;
+} MpNetworkState;
 typedef union {
     u8 b[8];
     u32 w[2];
-} Buf_003EEE80;
+} HeroValueDecodeBuffer;
 
 /* localdecomp:start func_L40_003EEC40 */
 #include "vu0.h"
@@ -25,22 +30,22 @@ typedef union {
 
 __asm__(".extern D_L40_00246DFC, 4");
 __asm__(".extern D_L40_00246D38, 4");
-extern f32 D_L40_00246DFC;
-extern f32 D_L40_00246D38;
-extern f32 func_0038CF38(void *, void *);
-extern f32 func_0038CEA8(void *);
-extern void func_0038CE20(void *, void *, f32);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern s32 func_L40_00482190(void *, void *, s32, f32, f32, f32);
+extern f32 squad_bot_arrive_distance;
+extern f32 squad_bot_far_player_distance;
+extern f32 vec_distance_xy(void *, void *);
+extern f32 vec_length(void *);
+extern void vec_scale(void *, void *, f32);
+extern f32 fast_atan2(f32, f32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern s32 moby_move_and_collide(void *, void *, s32, f32, f32, f32);
 
 /* Moves a squad bot one frame towards its destination at pVar +0x2E0. The velocity at +0x110 is
    pulled towards the destination, damped, and pushed away from the followed player (+0x340) when
    closer than 1.1. When the move is blocked for 0x12 frames in a row (counter at +0x290) the bot
    snaps to the destination. A squad leader (pVar +0x264 = 0x539) just takes the position in
    leader_pos. */
-void func_L40_003EEC40(u8 *moby, u8 *leader_pos) {
+void squad_bot_steer_to(u8 *moby, u8 *leader_pos) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     V_003EEC40 delta;
     f32 len;
@@ -53,23 +58,23 @@ void func_L40_003EEC40(u8 *moby, u8 *leader_pos) {
         return;
     }
     delta_ptr = &delta;
-    player_distance = func_0038CF38(moby + 0x10, pvars + 0x340);
+    player_distance = vec_distance_xy(moby + 0x10, pvars + 0x340);
     vec_sub_ab(delta_ptr, pvars + 0x2E0, moby + 0x10);
-    len = func_0038CEA8(delta_ptr);
+    len = vec_length(delta_ptr);
     arrive_scale = 0.020000001f;
-    if (len < D_L40_00246DFC * arrive_scale) {
+    if (len < squad_bot_arrive_distance * arrive_scale) {
         return;
     }
-    func_0038CE20(&delta, &delta, 0.048f);
+    vec_scale(&delta, &delta, 0.048f);
     vec_sub_ab(&delta, &delta, pvars + 0x110);
-    if (D_L40_00246D38 < player_distance) {
-        func_0038CE20(&delta, &delta, 0.1872f);
+    if (squad_bot_far_player_distance < player_distance) {
+        vec_scale(&delta, &delta, 0.1872f);
     } else {
-        func_0038CE20(&delta, &delta, 0.36f);
+        vec_scale(&delta, &delta, 0.36f);
     }
     delta.z = delta.z * 0.88f;
     vec_add_ab(pvars + 0x110, pvars + 0x110, &delta);
-    if (func_L40_00482190(moby, pvars + 0x110, 0, 0.7f, 0.4f, 0.0f) != 0) {
+    if (moby_move_and_collide(moby, pvars + 0x110, 0, 0.7f, 0.4f, 0.0f) != 0) {
         if (10.0f < len) {
             *(s32 *)(pvars + 0x290) += 1;
             if (*(s32 *)(pvars + 0x290) >= 0x12) {
@@ -83,10 +88,10 @@ void func_L40_003EEC40(u8 *moby, u8 *leader_pos) {
     len = 1.1f;
     if (player_distance < len) {
         f32 delta = len - player_distance;
-        f32 away_angle = func_0038D160(*(f32 *)(pvars + 0x340) - *(f32 *)(moby + 0x10),
+        f32 away_angle = fast_atan2(*(f32 *)(pvars + 0x340) - *(f32 *)(moby + 0x10),
                               *(f32 *)(pvars + 0x344) - *(f32 *)(moby + 0x14));
-        *(f32 *)(pvars + 0x110) -= delta * func_0038D098(away_angle) * 0.14400001f;
-        delta *= func_0038D0B0(away_angle);
+        *(f32 *)(pvars + 0x110) -= delta * fast_cos(away_angle) * 0.14400001f;
+        delta *= fast_sin(away_angle);
         delta *= 0.14400001f;
         *(f32 *)(pvars + 0x114) -= delta;
     }
@@ -104,51 +109,51 @@ void func_L40_003EEC40(u8 *moby, u8 *leader_pos) {
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
 
 
-extern G_003EEE80 D_001A5CD0;
-extern s32 D_001A5DF8[];
+extern MpNetworkState mp_network_state;
+extern s32 net_time[];
 __asm__(".extern D_L40_00246D90, 4");
-extern f32 D_L40_00246D90;
+extern f32 squad_bot_hop_interval;
 __asm__(".extern D_L40_00246D94, 4");
-extern f32 D_L40_00246D94;
+extern f32 squad_bot_hop_duration;
 __asm__(".extern D_L40_00246E04, 4");
 extern s32 D_L40_00246E04;
-extern s32 D_L40_0024112C;
-extern s32 D_L40_00249750[2];
-extern u8 *D_L40_0025B998[];
-extern u8 D_L40_003BFE20[];
+extern s32 frame_counter;
+extern s32 squad_bot_claimed_uids[2];
+extern u8 *coll_hit_moby[];
+extern u8 scramble_table[];
 
-extern u8 *func_L39_0066C3C8(u8 *, void *);
-extern void func_L40_003F0B28(u8 *, s32);
-extern u8 *func_L39_0061BFB0(s32);
-extern s32 func_L40_0053DAE8(s32, s32);
-extern void func_L40_003ED980(u8 *, s32);
-extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L40_003F1660(u8 *, s32, s32, s32);
-extern void func_L39_005F2FF8(void *, s32);
-extern f32 func_003C3D30(void *, s32, s32, f32);
-extern void func_L40_003F0D58(u8 *);
-extern f32 func_0038CF00(void *, void *);
-extern s32 func_L40_0053F018(u8 *);
-extern u8 *func_L39_0066C2B8(void);
-extern s32 func_L39_0066C280(s32, s32, s32, s32, u8 *);
-extern void func_L40_0053F068(u8 *, s32, s32);
-extern void func_L40_0053F038(u8 *, s32);
-extern s32 func_L39_0066C1F0(s32);
-extern void func_L40_003EDC68(u8 *, s32, s32);
-extern void func_L40_003F19E0(void *);
-extern void func_L40_003F17E0(u8 *);
-extern void func_L40_003F1568(u8 *);
-extern void func_L39_0066C470(s32);
-extern void func_L40_0053F6E0(u8 *);
-extern u8 *func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32,
+extern u8 *net_msg_recv_free(u8 *, void *);
+extern void squad_table_add_member(u8 *, s32);
+extern u8 *guber_find_player(s32);
+extern s32 target_registry_add(s32, s32);
+extern void squad_bot_set_team_colour(u8 *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_blend_if_changed(u8 *, s32, s32, s32);
+extern void moby_sounds_stop_mp(void *, s32);
+extern f32 raycast_down_height_front(void *, s32, s32, f32);
+extern void squad_leader_release_followers(u8 *);
+extern f32 vec_distance(void *, void *);
+extern s32 moby_guber_kind(u8 *);
+extern u8 *net_msg_alloc(void);
+extern s32 net_msg_header(s32, s32, s32, s32, u8 *);
+extern void moby_guber_give_away(u8 *, s32, s32);
+extern void moby_guber_take_ownership(u8 *, s32);
+extern s32 guber_find_unit(s32);
+extern void squad_bot_plan_hop(u8 *, s32, s32);
+extern void vec4_copy_discard(void *);
+extern void squad_leader_number_followers(u8 *);
+extern void squad_bot_die_effects(u8 *);
+extern void net_msg_send_destroy(s32);
+extern void moby_guber_destroy(u8 *);
+extern u8 *explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L40_003F11C8(u8 *, s32);
+extern void squad_leader_send_release(u8 *, s32);
 extern u8 *func_L40_0053E760(s32, void *, s32, s32);
-extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
+extern s32 coll_line(void *, void *, s32, void *, s32);
 
 
 /* Decodes a value the game keeps scrambled in the player struct: the byte at q selects 8 bytes
-   of the table D_L40_003BFE20, which are XORed with the address to give the second word. Returns
+   of the table `scramble_table`, which are XORed with the address to give the second word. Returns
    0 when the byte is 0. */
 static inline u32 dec_3EEE80(u8 *scrambled) {
     u32 value;
@@ -157,7 +162,7 @@ static inline u32 dec_3EEE80(u8 *scrambled) {
     if (*scrambled == 0) {
         value = 0;
     } else {
-        Buf_003EEE80 buf;
+        HeroValueDecodeBuffer buf;
         u8 *out;
         u32 first_word;
         s32 shift;
@@ -169,7 +174,7 @@ static inline u32 dec_3EEE80(u8 *scrambled) {
         table_base = key + 1;
         out = buf.b;
         for (j = 0; j < 40; j += 5) {
-            *out++ = D_L40_003BFE20[table_base + ((shift + j) & 7) * 255];
+            *out++ = scramble_table[table_base + ((shift + j) & 7) * 255];
         }
         first_word = buf.w[0] ^ (u32)scrambled;
         value = buf.w[1] ^ first_word;
@@ -207,7 +212,7 @@ static inline s32 alive_3EEE80(u8 *player) {
     if (*scrambled == 0) {
         health = zero;
     } else {
-        Buf_003EEE80 buf;
+        HeroValueDecodeBuffer buf;
         u8 *out;
         u32 first_word;
         u32 key;
@@ -220,7 +225,7 @@ static inline s32 alive_3EEE80(u8 *player) {
         table_base = key + 1;
         out = buf.b;
         for (j = 0; j < 40; j += 5) {
-            *out++ = D_L40_003BFE20[table_base + ((shift + j) & 7) * 255];
+            *out++ = scramble_table[table_base + ((shift + j) & 7) * 255];
         }
         first_word = buf.w[0] ^ (u32)scrambled;
         buf.w[0] = first_word;
@@ -241,7 +246,7 @@ static inline s32 alive_3EEE80(u8 *player) {
    when due, follows the player's hero (or blows the bot up when the player is dead) and, in
    state 0xC, tests sight to the target every 8th or 32nd frame, by moby address. uid is the
    bot's guber UID. */
-void func_L40_003EEE80(s32 uid, u8 *moby) {
+void squad_bot_handle_messages(s32 uid, u8 *moby) {
     u8 *guber = PTR(moby, 0x90);
     u8 *pvars = PTR(moby, 0x68);
     u8 *msg;
@@ -250,14 +255,14 @@ void func_L40_003EEE80(s32 uid, u8 *moby) {
     if (U8(moby, 0x20) == 0x1C) {
         msg = PTR(guber, 0x38);
         while (msg != 0) {
-            msg = func_L39_0066C3C8(msg, guber + 0x38);
+            msg = net_msg_recv_free(msg, guber + 0x38);
         }
         return;
     }
     msg = PTR(guber, 0x38);
     while (msg != 0) {
         u8 *hdr = msg + 8;
-        if (D_001A5CD0.time < S32(hdr, 8)) {
+        if (mp_network_state.time < S32(hdr, 8)) {
             msg = PTR(msg, 0x84);
             continue;
         }
@@ -268,11 +273,11 @@ void func_L40_003EEE80(s32 uid, u8 *moby) {
             case 0: {
                 S32(pvars, 0x304) = S32(data, 0);
                 S32(pvars, 0x29C) = S32(data, 0);
-                S32(pvars, 0x2B4) = D_001A5CD0.time;
-                func_L40_003F0B28(moby, S32(pvars, 0x304));
-                player = func_L39_0061BFB0(S32(pvars, 0x29C));
+                S32(pvars, 0x2B4) = mp_network_state.time;
+                squad_table_add_member(moby, S32(pvars, 0x304));
+                player = guber_find_player(S32(pvars, 0x29C));
                 if (player != 0 && PTR(player, 0x2558) != 0 && S32(pvars, 0x2C0) == -1) {
-                    func_L40_0053DAE8(uid, S32(PTR(PTR(player, 0x2558), 4), 0x40));
+                    target_registry_add(uid, S32(PTR(PTR(player, 0x2558), 4), 0x40));
                     S32(pvars, 0x2C0) = S32(PTR(PTR(player, 0x2558), 4), 0x40);
                 }
                 {
@@ -280,9 +285,9 @@ void func_L40_003EEE80(s32 uid, u8 *moby) {
                     if (player != 0 && PTR(player, 0x2558) != 0) {
                         t = S32(PTR(PTR(player, 0x2558), 4), 0x40);
                     }
-                    func_L40_003ED980(moby, t);
+                    squad_bot_set_team_colour(moby, t);
                 }
-                func_L01_004450F0(moby, 0x17, -1);
+                moby_set_state(moby, 0x17, -1);
                 break;
             }
             case 1: {
@@ -291,15 +296,15 @@ void func_L40_003EEE80(s32 uid, u8 *moby) {
                 S32(pvars, 0x308) = new_target;
                 if (new_target == -1) {
                     if (S32(pvars, 0x29C) != 0) {
-                        func_L01_004450F0(moby, 0x17, -1);
+                        moby_set_state(moby, 0x17, -1);
                     } else {
-                        func_L01_004450F0(moby, 1, -1);
+                        moby_set_state(moby, 1, -1);
                     }
                 } else {
                     if (U8(moby, 0x20) == 0x1B) {
                         break;
                     }
-                    func_L01_004450F0(moby, 0xC, -1);
+                    moby_set_state(moby, 0xC, -1);
                 }
                 break;
             }
@@ -319,7 +324,7 @@ void func_L40_003EEE80(s32 uid, u8 *moby) {
                     data += 0x10;
                     *(B_003EEE80 *)(pvars + 0x380) = *(B_003EEE80 *)data;
                     ((struct { u8 _p[0x2B4]; s32 v; } *)pvars)->v = S32(data, 0x10);
-                    if (!(D_L40_00246D90 < (f32)(D_001A5CD0.time - S32(pvars, 0x2B4)))) {
+                    if (!(squad_bot_hop_interval < (f32)(mp_network_state.time - S32(pvars, 0x2B4)))) {
                         U8(moby, 0x20) = 0x18;
                     }
                 }
@@ -329,15 +334,15 @@ void func_L40_003EEE80(s32 uid, u8 *moby) {
                 S32(pvars, 0x280) = S32(data, 0);
                 break;
             case 4:
-                func_L01_004450F0(moby, 0x1B, -1);
-                func_L40_003F1660(moby, 0, 0, 8);
+                moby_set_state(moby, 0x1B, -1);
+                moby_anim_blend_if_changed(moby, 0, 0, 8);
                 S32(moby, 0x98) = 0;
                 U16(moby, 0x34) = (U16(moby, 0x34) | 0x41) & ~0x1000;
-                func_L39_005F2FF8(moby, 1);
+                moby_sounds_stop_mp(moby, 1);
                 break;
             case 5: {
                 u8 *t;
-                func_L01_004450F0(moby, 0x17, -1);
+                moby_set_state(moby, 0x17, -1);
                 t = PTR(moby, 0x24);
                 U16(moby, 0x34) &= ~0x41;
                 U16(moby, 0x34) |= U16(t, 0x44) & 0x1000;
@@ -346,77 +351,77 @@ void func_L40_003EEE80(s32 uid, u8 *moby) {
                 data += 4;
                 F32(moby, 0x14) = F32(data, 0);
                 F32(moby, 0x18) = F32(data, 4) + 1.3f;
-                F32(moby, 0x18) = func_003C3D30(moby + 0x10, 0, 0, 0.5f);
-                S32(pvars, 0x2B4) = D_001A5CD0.time;
+                F32(moby, 0x18) = raycast_down_height_front(moby + 0x10, 0, 0, 0.5f);
+                S32(pvars, 0x2B4) = mp_network_state.time;
                 break;
             }
             case 6:
-                func_L40_003F0D58(moby);
+                squad_leader_release_followers(moby);
                 break;
             case 7: {
                 B_003EEE80 tmp;
                 {
                     tmp = *(B_003EEE80 *)data;
-                    func_0038CF00(pvars + 0x390, &tmp);
-                    func_0038CF00(pvars + 0x390, moby + 0x10);
+                    vec_distance(pvars + 0x390, &tmp);
+                    vec_distance(pvars + 0x390, moby + 0x10);
                     *(vu0_q *)(pvars + 0x390) = *(vu0_q *)&tmp;
                     if (U8(moby, 0x20) == 1) {
-                        func_L01_004450F0(moby, 3, -1);
+                        moby_set_state(moby, 3, -1);
                     }
                 }
                 break;
             }
             }
-            msg = func_L39_0066C3C8(msg, guber + 0x38);
+            msg = net_msg_recv_free(msg, guber + 0x38);
             break;
         }
         case 2:
-            func_L01_004450F0(moby, 0x1C, -1);
-            func_L39_0066C3C8(msg, guber + 0x38);
+            moby_set_state(moby, 0x1C, -1);
+            net_msg_recv_free(msg, guber + 0x38);
             return;
         case 4:
-            if (func_L40_0053F018(moby) != 0 && U8(pvars, 0x33C) == 0) {
+            if (moby_guber_kind(moby) != 0 && U8(pvars, 0x33C) == 0) {
                 u8 *reply;
                 u8 *reply_cursor;
                 U8(pvars, 0x33C) = 1;
                 S32(pvars, 0x26C) = S32(msg, 0x18);
-                reply = func_L39_0066C2B8();
+                reply = net_msg_alloc();
                 if (reply == 0) {
                     return;
                 }
-                reply_cursor = reply + func_L39_0066C280(5, uid, D_001A5CD0.time + 0x1F4, S32(hdr, 0xC), reply);
+                reply_cursor = reply + net_msg_header(5, uid, mp_network_state.time + 0x1F4, S32(hdr, 0xC), reply);
                 *(s32 *)reply_cursor = S32(pvars, 0x26C);
                 reply_cursor += 4;
                 *(s32 *)reply = reply_cursor - reply;
             }
-            msg = func_L39_0066C3C8(msg, guber + 0x38);
+            msg = net_msg_recv_free(msg, guber + 0x38);
             break;
         case 5: {
             u8 *data;
             U8(pvars, 0x33C) = 1;
             data = msg + 0x18;
-            if (S32(hdr, 0xC) != D_001A5CD0.id) {
-                func_L40_0053F068(moby, S32(hdr, 0xC), S32(hdr, 8));
+            if (S32(hdr, 0xC) != mp_network_state.id) {
+                moby_guber_give_away(moby, S32(hdr, 0xC), S32(hdr, 8));
             } else {
-                func_L40_0053F038(moby, S32(hdr, 8));
+                moby_guber_take_ownership(moby, S32(hdr, 8));
                 S32(pvars, 0x300) = 2;
                 U8(pvars, 0x33D) = 0;
-                if (func_L39_0066C1F0(D_L40_00249750[0]) == 0) {
-                    D_L40_00249750[0] = uid;
+                if (guber_find_unit(squad_bot_claimed_uids[0]) == 0) {
+                    squad_bot_claimed_uids[0] = uid;
                 } else {
-                    D_L40_00249750[1] = uid;
+                    squad_bot_claimed_uids[1] = uid;
                 }
             }
             S32(pvars, 0x26C) = S32(data, 0);
-            msg = func_L39_0066C3C8(msg, guber + 0x38);
+            msg = net_msg_recv_free(msg, guber + 0x38);
             break;
         }
         default:
-            msg = func_L39_0066C3C8(msg, guber + 0x38);
+            msg = net_msg_recv_free(msg, guber + 0x38);
             break;
         }
     }
-    if (U8(moby, 0x20) == 0x18 && D_L40_00246D94 < (f32)(D_001A5DF8[0] - S32(pvars, 0x2B4))) {
+    if (U8(moby, 0x20) == 0x18 && squad_bot_hop_duration < (f32)(net_time[0] - S32(pvars, 0x2B4))) {
         if (S16(pvars, 0x254) != 0) {
             U8(moby, 0x20) = 0x19;
         } else {
@@ -434,72 +439,72 @@ void func_L40_003EEE80(s32 uid, u8 *moby) {
                 vu0_v4 tmp;
                 {
                     *(vu0_q *)&tmp = *(vu0_q *)(pvars + 0x2D0);
-                    func_L40_003F19E0(&tmp);
+                    vec4_copy_discard(&tmp);
                 }
             }
             {
                 vu0_v4 tmp;
                 {
                     *(vu0_q *)&tmp = *(vu0_q *)(pvars + 0x370);
-                    func_L40_003F19E0(&tmp);
+                    vec4_copy_discard(&tmp);
                 }
             }
         }
-        S32(pvars, 0x12C) = D_L40_0024112C - 1;
+        S32(pvars, 0x12C) = frame_counter - 1;
     }
     if (S32(pvars, 0x304) != 0) {
         if (U8(moby, 0x20) == 0x17 || U8(moby, 0x20) == 0x19) {
-            s32 now = D_001A5DF8[0];
-            if (D_L40_00246D90 < (f32)(now - S32(pvars, 0x2B4))) {
+            s32 now = net_time[0];
+            if (squad_bot_hop_interval < (f32)(now - S32(pvars, 0x2B4))) {
                 S32(pvars, 0x2B4) = now;
                 U8(moby, 0x20) = 0x18;
-                func_L40_003EDC68(moby, uid, func_L40_0053F018(moby));
+                squad_bot_plan_hop(moby, uid, moby_guber_kind(moby));
                 return;
             }
         }
-        player = func_L39_0061BFB0(S32(pvars, 0x29C));
+        player = guber_find_player(S32(pvars, 0x29C));
         if (player != 0 && (dec_3EEE80(player + 0x19E6) ^ 0x14) != 0 && (u8)hit31_3EEE80(player) == 0 && (u8)alive_3EEE80(player)) {
             *(vu0_q *)(pvars + 0x340) = *(vu0_q *)(PTR(player, 0x2524) + 0x10);
             F32(pvars, 0x240) = F32(PTR(player, 0x2524), 0xF8);
             if (S16(pvars, 0x254) == 1) {
                 if (U8(moby, 0x20) == 0x17) {
-                    func_L01_004450F0(moby, 0x19, -1);
+                    moby_set_state(moby, 0x19, -1);
                 }
             } else if (U8(moby, 0x20) == 0x19) {
-                func_L01_004450F0(moby, 0x17, -1);
+                moby_set_state(moby, 0x17, -1);
             }
             if (S32(pvars, 0x264) == 0x539) {
-                func_L40_003F17E0(moby);
+                squad_leader_number_followers(moby);
             }
         } else if (player != 0 && ((dec_3EEE80(player + 0x19E6) ^ 0x14) == 0 || (u8)hit31_3EEE80(player) != 0) && U8(moby, 0x20) != 0x1C) {
             u8 *explosion;
-            func_L40_003F1568(moby);
-            func_L39_0066C470(uid);
-            func_L40_0053F6E0(moby);
-            explosion = func_L01_003303B8(moby + 0x10, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x1010000, 0,
+            squad_bot_die_effects(moby);
+            net_msg_send_destroy(uid);
+            moby_guber_destroy(moby);
+            explosion = explosion_spawn(moby + 0x10, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x1010000, 0,
                                   0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             if (explosion != 0) {
                 PTR(explosion, 0xB8) = moby;
             }
-            func_L01_004450F0(moby, 0x25, -1);
+            moby_set_state(moby, 0x25, -1);
             S32(moby, 0x98) = 0;
             U16(moby, 0x34) = (U16(moby, 0x34) | 0x41) & ~0x1000;
-            func_L39_005F2FF8(moby, 1);
+            moby_sounds_stop_mp(moby, 1);
             return;
         }
-        func_L40_003F11C8(moby, uid);
+        squad_leader_send_release(moby, uid);
     }
     if (U8(moby, 0x20) != 0xC || S32(pvars, 0x308) == 0) {
         return;
     }
-    if (((u32)S32(pvars, 0x29C) >> 28) == D_001A5CD0.id) {
-        func_L39_0061BFB0(S32(pvars, 0x29C));
+    if (((u32)S32(pvars, 0x29C) >> 28) == mp_network_state.id) {
+        guber_find_player(S32(pvars, 0x29C));
     }
     if (S32(pvars, 0x308) == -1) {
         if (S32(pvars, 0x304) != 0) {
-            func_L01_004450F0(moby, 0x17, -1);
+            moby_set_state(moby, 0x17, -1);
         } else {
-            func_L01_004450F0(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
     }
     PTR(pvars, 0x230) = func_L40_0053E760(S32(pvars, 0x308), pvars + 0x220, -1, 1);
@@ -519,13 +524,13 @@ void func_L40_003EEE80(s32 uid, u8 *moby) {
             target_ptr = &b;
             if (S16(pvars, 0x234) == 1) {
                 vu0_v4 *eye_ptr;
-                if ((D_L40_0024112C & 0x1F) != (((s32)moby >> 8) & 0x1F)) {
+                if ((frame_counter & 0x1F) != (((s32)moby >> 8) & 0x1F)) {
                     return;
                 }
                 eye_ptr = &a;
-                if (func_0038CF00(eye_ptr, target_ptr) < 50.0f) {
-                    if (func_003D3CB0(eye_ptr, target_ptr, 0, moby, 0) == 0 ||
-                        (D_L40_0025B998[0] != 0 && D_L40_0025B998[0] == PTR(pvars, 0x230))) {
+                if (vec_distance(eye_ptr, target_ptr) < 50.0f) {
+                    if (coll_line(eye_ptr, target_ptr, 0, moby, 0) == 0 ||
+                        (coll_hit_moby[0] != 0 && coll_hit_moby[0] == PTR(pvars, 0x230))) {
                         S16(pvars, 0x234) = 1;
                     } else {
                         S16(pvars, 0x234) = 0;
@@ -535,13 +540,13 @@ void func_L40_003EEE80(s32 uid, u8 *moby) {
                 }
             } else {
                 vu0_v4 *eye_ptr;
-                if ((D_L40_0024112C & 7) != (((s32)moby >> 8) & 7)) {
+                if ((frame_counter & 7) != (((s32)moby >> 8) & 7)) {
                     return;
                 }
                 eye_ptr = &a;
-                if (func_0038CF00(eye_ptr, target_ptr) < 50.0f) {
-                    if (func_003D3CB0(eye_ptr, target_ptr, 0, moby, 0) == 0 ||
-                        (D_L40_0025B998[0] != 0 && D_L40_0025B998[0] == PTR(pvars, 0x230))) {
+                if (vec_distance(eye_ptr, target_ptr) < 50.0f) {
+                    if (coll_line(eye_ptr, target_ptr, 0, moby, 0) == 0 ||
+                        (coll_hit_moby[0] != 0 && coll_hit_moby[0] == PTR(pvars, 0x230))) {
                         S16(pvars, 0x234) = 1;
                     } else {
                         S16(pvars, 0x234) = 0;
@@ -558,16 +563,16 @@ void func_L40_003EEE80(s32 uid, u8 *moby) {
 /* localdecomp:start func_L40_003EFC00 */
 #include "vu0.h"
 __asm__(".extern D_L40_00246D94, 4");
-extern f32 D_L40_00246D94;
-extern s32 D_001A5DF8[];
-extern void func_0038CE20(void *d, void *s, f32 k);
-extern f32 func_0038CEA8(void *);
-extern f32 func_0038D160(f32, f32);
-extern void func_L40_003F1E48(u8 *m, void *p, f32 yaw);
+extern f32 squad_bot_hop_duration;
+extern s32 net_time[];
+extern void vec_scale(void *d, void *s, f32 k);
+extern f32 vec_length(void *);
+extern f32 fast_atan2(f32, f32);
+extern void walker_follow_goal(u8 *m, void *p, f32 yaw);
 
 /* Sets a hopping squad bot's per-frame velocity to the flat vector to its destination divided by
    the frames left in the hop (timed from pVar +0x2B4), and turns it towards the destination. */
-void func_L40_003EFC00(u8 *moby) {
+void squad_bot_hop_velocity(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0x68);
     vu0_v4 to_dest;
     s32 frames_left;
@@ -576,7 +581,7 @@ void func_L40_003EFC00(u8 *moby) {
     f32 step;
 
     vec_sub_ba(&to_dest, pvars + 0x2D0, moby + 0x10);
-    frames_left = *(s32 *)(pvars + 0x2B4) + (s32)D_L40_00246D94 - D_001A5DF8[0];
+    frames_left = *(s32 *)(pvars + 0x2B4) + (s32)squad_bot_hop_duration - net_time[0];
     frames_left = (s32)(frames_left * 0.06f);
     to_dest.z = 0.0f;
     if (frames_left <= 0) {
@@ -584,16 +589,16 @@ void func_L40_003EFC00(u8 *moby) {
     }
     frames_left += 1;
     step = 1.0f / frames_left;
-    func_0038CE20(pvars + 0x110, &to_dest, step);
-    speed = func_0038CEA8(pvars + 0x110);
+    vec_scale(pvars + 0x110, &to_dest, step);
+    speed = vec_length(pvars + 0x110);
     if (speed == 0.0f) {
         *(s32 *)(pvars + 0x250) -= 1;
     } else {
-        yaw = func_0038D160(*(f32 *)(pvars + 0x2D0) - *(f32 *)(moby + 0x10), *(f32 *)(pvars + 0x2D4) - *(f32 *)(moby + 0x14));
+        yaw = fast_atan2(*(f32 *)(pvars + 0x2D0) - *(f32 *)(moby + 0x10), *(f32 *)(pvars + 0x2D4) - *(f32 *)(moby + 0x14));
         if (frames_left != 1) {
-            func_L40_003F1E48(moby, pvars + 0x2D0, yaw);
+            walker_follow_goal(moby, pvars + 0x2D0, yaw);
         } else {
-            func_L40_003F1E48(moby, pvars + 0x2D0, yaw);
+            walker_follow_goal(moby, pvars + 0x2D0, yaw);
         }
         *(s32 *)(pvars + 0x250) -= 1;
     }

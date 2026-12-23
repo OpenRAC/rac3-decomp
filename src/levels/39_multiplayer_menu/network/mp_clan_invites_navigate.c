@@ -1,8 +1,11 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_clan_invites_navigate.h"
 
 /* localdecomp:start func_L39_006C99F0 */
-s32 func_L39_00688340(s32, s32, s32);
-void func_L39_0068B2F8(void *, s32, s32);
+s32 level_sound_play_now(s32, s32, s32);
+void mp_menu_select_item(void *, s32, s32);
 
 typedef struct ClanInvitesWidgetMethods {
     u8 pad[0x20];
@@ -29,29 +32,29 @@ typedef struct ClanInvitesScreen {
 
 /* mp_clan_invites_navigate: (screen, event) Wrap the selected list at its ends or leave it for
  * its heading on Back. Return 1 for these actions, 0 otherwise. */
-s32 func_L39_006C99F0(ClanInvitesScreen *screen, s32 event)
+s32 mp_clan_invites_navigate(ClanInvitesScreen *screen, s32 event)
 {
     if (screen->focus < 2) {
         if (event == 1 && screen->items[screen->focus]->methods->getSelection(screen->items[screen->focus]) <= 0) {
-            func_L39_00688340(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             screen->items[screen->focus]->methods->setSelection(screen->items[screen->focus],
                 screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1);
             return 1;
         }
         if (event == 2 && screen->items[screen->focus]->methods->getSelection(screen->items[screen->focus]) ==
                 screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1) {
-            func_L39_00688340(3, 0, 0);
+            level_sound_play_now(3, 0, 0);
             screen->items[screen->focus]->methods->setSelection(screen->items[screen->focus], 0);
             return 1;
         }
         if (event == 5) {
-            func_L39_00688340(0x17, 0, 0);
+            level_sound_play_now(0x17, 0, 0);
             screen->items[screen->focus]->methods->setListFocus(screen->items[screen->focus], 0);
             screen->items[screen->focus]->methods->changeState(screen->items[screen->focus], 2, 0);
             if (screen->focus == 1) {
-                func_L39_0068B2F8(screen, 3, 0);
+                mp_menu_select_item(screen, 3, 0);
             } else if (screen->focus == 0) {
-                func_L39_0068B2F8(screen, 2, 0);
+                mp_menu_select_item(screen, 2, 0);
             }
             return 1;
         }
@@ -80,22 +83,22 @@ typedef struct {
     s32 nextScreen;
 } ClanInvitesMenuStack;
 
-extern s32 *D_L39_0024D760;
-extern u8 *D_L39_00247914;
-extern ClanInvitesMenuStack *D_001DC204_sda;
+extern s32 *mp_lobby_context;
+extern u8 *mp_menu_manager;
+extern ClanInvitesMenuStack *mp_menu_manager_sda;
 
 /* mp_clan_invites_check_access: Redirect to screen 8 after losing membership or screen 6 after
  * losing leadership. Return 1 for a redirect, otherwise 0. */
-s32 func_L39_006C9BF0(void)
+s32 mp_clan_invites_check_access(void)
 {
-    ClanInvitesClanIdData *clan = ((ClanInvitesClansData *)D_L39_0024D760)->clans;
+    ClanInvitesClanIdData *clan = ((ClanInvitesClansData *)mp_lobby_context)->clans;
 
     if (clan->clanId == -1) {
-        ((ClanInvitesMenuStack *)D_L39_00247914)->nextScreen = 8;
+        ((ClanInvitesMenuStack *)mp_menu_manager)->nextScreen = 8;
         return 1;
     }
     if (clan->isLeader == 0) {
-        D_001DC204_sda->nextScreen = 6;
+        mp_menu_manager_sda->nextScreen = 6;
         return 1;
     }
     return 0;
@@ -103,13 +106,13 @@ s32 func_L39_006C9BF0(void)
 /* localdecomp:end func_L39_006C9BF0 */
 
 /* localdecomp:start func_L39_006C9C48 */
-extern s32 *D_L39_0024D760;
+extern s32 *mp_lobby_context;
 __asm__(".extern D_L39_0024D760, 16");
-extern u8 D_L39_00384A20[][0x50];
-extern s32 func_00120884(void *);
-void func_L39_005958F8(void *, void *, s32);
-void func_L39_006D1658(void *);
-void func_L39_0068B2F8(void *, s32, s32);
+extern u8 mp_clan_invite_display_names[][0x50];
+extern s32 mp_strlen(void *);
+void text_from_utf8_n(void *, void *, s32);
+void mp_clan_request_sent_invites(void *);
+void mp_menu_select_item(void *, s32, s32);
 
 typedef struct ClanInvitesHeaderData {
     s32 header;
@@ -145,7 +148,7 @@ typedef struct ClanInvitesScreen10 {
 
 /* mp_clan_invites_refresh_outgoing: (screen) Refresh up to 64 invitations and restore selection
  * by id. Leave the list if it empties. */
-void func_L39_006C9C48(ClanInvitesScreen10 *screen)
+void mp_clan_invites_refresh_outgoing(ClanInvitesScreen10 *screen)
 {
     u8 *names[0x40];
     u8 *clans;
@@ -157,14 +160,14 @@ void func_L39_006C9C48(ClanInvitesScreen10 *screen)
     s32 visibleCount;
     u8 *invitation;
 
-    clans = (u8 *)D_L39_0024D760[0x38 / 4];
+    clans = (u8 *)mp_lobby_context[0x38 / 4];
     page = 0;
     if (clans[0x424] != 0 && *(s32 *)(clans + 0x428) >= 0) {
         page = (ClanInvitesHeaderData *)(clans + 0x43C + *(s32 *)(clans + 0x428) * 12);
     }
     if (screen->dirty && clans[0x42C] == 0) {
         screen->last = *(s32 *)(clans + 0x434);
-        func_L39_006D1658(clans);
+        mp_clan_request_sent_invites(clans);
         screen->dirty = 0;
     }
     if (page != 0 && *(s32 *)(clans + 0x434) != screen->last) {
@@ -188,14 +191,14 @@ void func_L39_006C9C48(ClanInvitesScreen10 *screen)
             }
         }
         for (i = 0; i < screen->count; i++) {
-            func_L39_005958F8(D_L39_00384A20[i], names[i], func_00120884(names[i]));
-            names[i] = D_L39_00384A20[i];
+            text_from_utf8_n(mp_clan_invite_display_names[i], names[i], mp_strlen(names[i]));
+            names[i] = mp_clan_invite_display_names[i];
         }
         screen->items[0]->methods->setChoices(screen->items[0], screen->count, names);
         screen->items[0]->methods->setSelection(screen->items[0], selection);
     }
     if (screen->focus == 0 && screen->count <= 0) {
-        func_L39_0068B2F8(screen, 2, 0);
+        mp_menu_select_item(screen, 2, 0);
         screen->items[0]->methods->setState(screen->items[0], 2, 0);
     }
 }
@@ -253,18 +256,18 @@ typedef struct ClanInvitesScreen16 {
     s32 ids[64];
 } ClanInvitesScreen16;
 
-extern void func_L39_006CD768(ClanInvitesList *);
-extern void func_L39_0068B2F8(void *, s32, s32);
+extern void mp_buddies_request(ClanInvitesList *);
+extern void mp_menu_select_item(void *, s32, s32);
 __asm__(".extern D_L39_0024D760, 16");
-extern s32 *D_L39_0024D760;
-extern u8 D_L39_00385E20[][0x50];
+extern s32 *mp_lobby_context;
+extern u8 mp_clan_buddy_display_names[][0x50];
 
 /* mp_clan_invites_refresh_buddies: (screen) Refresh the buddy choices on a new revision and
  * decode names for display. Fall back to the heading for an empty list. */
-void func_L39_006C9E50(ClanInvitesScreen16 *screen)
+void mp_clan_invites_refresh_buddies(ClanInvitesScreen16 *screen)
 {
     u8 *names[64];
-    ClanInvitesList *list = ((ClanInvitesList **)D_L39_0024D760)[0x34 / 4];
+    ClanInvitesList *list = ((ClanInvitesList **)mp_lobby_context)[0x34 / 4];
     ClanInvitesEntry *entry = 0;
     s32 selection;
     s32 selectedId;
@@ -280,7 +283,7 @@ void func_L39_006C9E50(ClanInvitesScreen16 *screen)
     }
     if (screen->dirty && !list->busy) {
         screen->stamp = list->stamp;
-        func_L39_006CD768(list);
+        mp_buddies_request(list);
         screen->dirty = 0;
     }
     if (entry != 0 && list->stamp != screen->stamp) {
@@ -304,14 +307,14 @@ void func_L39_006C9E50(ClanInvitesScreen16 *screen)
             }
         }
         for (j = 0; j < screen->count; j++) {
-            func_L39_005958F8(D_L39_00385E20[j], names[j], func_00120884(names[j]));
-            names[j] = D_L39_00385E20[j];
+            text_from_utf8_n(mp_clan_buddy_display_names[j], names[j], mp_strlen(names[j]));
+            names[j] = mp_clan_buddy_display_names[j];
         }
         screen->buddyList->methods->setChoices(screen->buddyList, screen->count, names);
         screen->buddyList->methods->setSelection(screen->buddyList, selection);
     }
     if (screen->focus == 1 && screen->count <= 0) {
-        func_L39_0068B2F8(screen, 3, 0);
+        mp_menu_select_item(screen, 3, 0);
         screen->buddyList->methods->setState(screen->buddyList, 2, 0);
     }
 }

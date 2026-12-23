@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L14_0035E0E8 (src/levels/shared/L14_0035E0E8.c) */
 /* localdecomp:start func_L14_0035E470 */
 extern s32 func_0037E1D8(s32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_sounds_stop(void *, s32);
 
 /* Initialises a walking enemy moby's state block: sets default speeds, angles and flags, calls
  * walker_set_params, then picks its starting state (1, 0xA or 0xC) from the preset fields; returns
  * 0. */
-s32 func_L14_0035E470(u8 *o) {
+s32 battledrone_init(u8 *o) {
     u8 *st;
     s32 t;
 
@@ -32,7 +33,7 @@ s32 func_L14_0035E470(u8 *o) {
     *(f32 *)(st + 0x80) = 1.483529806137085f;
     *(f32 *)(st + 0xA0) = 0.3490658402442932f;
     *(f32 *)(st + 0x9C) = 0.0024444444570690393f;
-    func_L01_00458A70(o, 0.004999999888241291f, 0.10000000894069672f, 0.0069813174195587635f, 0.20943953096866608f);
+    walker_set_params(o, 0.004999999888241291f, 0.10000000894069672f, 0.0069813174195587635f, 0.20943953096866608f);
     st[0x58] = 0x14;
     st[0x5A] = 0xE;
     if (*(s16 *)(st + 0x34) == 0) {
@@ -56,23 +57,23 @@ s32 func_L14_0035E470(u8 *o) {
         } else if (t < 0) {
             *(s32 *)(st + 0x2D0) = 0;
         }
-        func_L01_00441FB8(o, 1, 4);
+        moby_set_state(o, 1, 4);
         *(u16 *)(o + 0x34) = (*(u16 *)(o + 0x34) | 0x41) & 0xEFFF;
         *(s32 *)(o + 0x98) = 0;
-        func_L01_004A6DF8(o, 1);
+        moby_sounds_stop(o, 1);
     } else if (*(s32 *)(st + 0x320) != -1) {
-        func_L01_00441FB8(o, 0xA, 6);
+        moby_set_state(o, 0xA, 6);
         *(u16 *)(o + 0x34) = (*(u16 *)(o + 0x34) | 0x41) & 0xEFFF;
         *(s32 *)(o + 0x98) = 0;
-        func_L01_004A6DF8(o, 1);
+        moby_sounds_stop(o, 1);
     } else {
-        func_L01_00441FB8(o, 1, 0);
+        moby_set_state(o, 1, 0);
     }
     if (*(s32 *)(st + 0x328) != 0) {
-        func_L01_00441FB8(o, 0xC, 7);
+        moby_set_state(o, 0xC, 7);
         *(u16 *)(o + 0x34) = (*(u16 *)(o + 0x34) | 0x41) & 0xEFFF;
         *(s32 *)(o + 0x98) = 0;
-        func_L01_004A6DF8(o, 1);
+        moby_sounds_stop(o, 1);
         *(u16 *)(o + 0x34) |= 2;
     }
     *(s32 *)(st + 0x330) = 0;

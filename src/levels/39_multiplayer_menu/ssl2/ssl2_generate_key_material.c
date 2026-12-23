@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_004BB4C0.c, which this file was cut from */
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 /* localdecomp:start func_L39_004C1F40 */
-typedef struct Ssl2GenerateKeyMaterialView_004C1F40 {
+typedef struct Ssl2SessionKey {
     u8 pad0[0x10];
     u32 len;
     u8 data[1];
-} Ssl2GenerateKeyMaterialView_004C1F40;
+} Ssl2SessionKey;
 
-typedef struct Ssl2GenerateKeyMaterialView2_004C1F40 {
+typedef struct Ssl2KeyMaterialState {
     u8 pad0[0x6C];
     u32 challenge_len;
     u8 challenge[0x90 - 0x70];
@@ -18,32 +19,32 @@ typedef struct Ssl2GenerateKeyMaterialView2_004C1F40 {
     u8 conn_id[0xA4 - 0x94];
     u32 total;
     u8 key_material[1];
-} Ssl2GenerateKeyMaterialView2_004C1F40;
+} Ssl2KeyMaterialState;
 
-typedef struct Ssl2GenerateKeyMaterialView3_004C1F40 {
+typedef struct Ssl2KeyMaterialConnection {
     u8 pad0[0x50];
-    Ssl2GenerateKeyMaterialView2_004C1F40 *ssl2;
+    Ssl2KeyMaterialState *ssl2;
     u8 pad54[0xB0 - 0x54];
-    Ssl2GenerateKeyMaterialView_004C1F40 *session;
-} Ssl2GenerateKeyMaterialView3_004C1F40;
+    Ssl2SessionKey *session;
+} Ssl2KeyMaterialConnection;
 
-extern void *func_L39_004DE940(void);
-extern s32 func_L39_004DF698(void);
-extern void func_L39_004DD690(void *, s32);
-extern u32 func_L39_004DE8E8(void *);
-extern void func_L39_004DD778(void *, void *, u32);
-extern void func_L39_004DD7A8(void *, void *, void *);
-extern void func_L39_004DE9B8(void *);
+extern void *evp_md_ctx_new(void);
+extern s32 evp_md5(void);
+extern void evp_digest_init(void *, s32);
+extern u32 evp_md_ctx_size(void *);
+extern void evp_digest_update(void *, void *, u32);
+extern void evp_digest_final(void *, void *, void *);
+extern void evp_md_ctx_free(void *);
 
-typedef struct Ssl2GenerateKeyMaterialView4_004C1F40 {
+typedef struct Ssl2KeyMaterialScratch {
     u8 c;
     u32 out[3];
-} Ssl2GenerateKeyMaterialView4_004C1F40;
+} Ssl2KeyMaterialScratch;
 
 /* ssl2_generate_key_material: Fill the SSLv2 key material of ssl in digest-sized blocks using
  * the session secret and both hello values. */
-void func_L39_004C1F40(Ssl2GenerateKeyMaterialView3_004C1F40 *ssl) {
-    Ssl2GenerateKeyMaterialView4_004C1F40 scratch;
+void ssl2_generate_key_material(Ssl2KeyMaterialConnection *ssl) {
+    Ssl2KeyMaterialScratch scratch;
     void *ctx;
     u32 step;
     u32 generated;
@@ -51,65 +52,65 @@ void func_L39_004C1F40(Ssl2GenerateKeyMaterialView3_004C1F40 *ssl) {
 
     scratch.c = '0';
     generated = 0;
-    ctx = func_L39_004DE940();
-    func_L39_004DD690(ctx, func_L39_004DF698());
-    step = func_L39_004DE8E8(ctx);
+    ctx = evp_md_ctx_new();
+    evp_digest_init(ctx, evp_md5());
+    step = evp_md_ctx_size(ctx);
     cursor = ssl->ssl2->key_material;
     while (generated < ssl->ssl2->total) {
-        func_L39_004DD690(ctx, 0);
+        evp_digest_init(ctx, 0);
         generated += step;
-        func_L39_004DD778(ctx, ssl->session->data, ssl->session->len);
-        func_L39_004DD778(ctx, &scratch.c, 1);
+        evp_digest_update(ctx, ssl->session->data, ssl->session->len);
+        evp_digest_update(ctx, &scratch.c, 1);
         scratch.c++;
-        func_L39_004DD778(ctx, ssl->ssl2->challenge, ssl->ssl2->challenge_len);
-        func_L39_004DD778(ctx, ssl->ssl2->conn_id, ssl->ssl2->conn_id_len);
-        func_L39_004DD7A8(ctx, cursor, scratch.out);
+        evp_digest_update(ctx, ssl->ssl2->challenge, ssl->ssl2->challenge_len);
+        evp_digest_update(ctx, ssl->ssl2->conn_id, ssl->ssl2->conn_id_len);
+        evp_digest_final(ctx, cursor, scratch.out);
         cursor += step;
     }
-    func_L39_004DE9B8(ctx);
+    evp_md_ctx_free(ctx);
 }
 /* localdecomp:end func_L39_004C1F40 */
 
 /* localdecomp:start func_L39_004C2068 */
 /* Near miss, ported from rac4-decomp's func_L00_004FDE68 (cross-game near pair). NEAR: SQ_RA: frame 0x20/ra@0x10 vs 0x10; v0/v1 swap in inner-pointer loads goes with it; rest of body identical */
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-extern char *func_L39_004BEED8(void);
-extern int func_L39_004C2118(void *, int);
-typedef struct Ssl2Buffers_004C2068 { int pad[12]; int read_buffer; void *write_buffer; } Ssl2Buffers_004C2068;
-typedef struct Ssl2BufferSettings_004C2068 { char pad[80]; Ssl2Buffers_004C2068 *ssl2; char pad2[188]; unsigned int write_size; int read_size; } Ssl2BufferSettings_004C2068;
+extern char *CRYPTO_malloc(void);
+extern int ssl2_grow_read_buffer(void *, int);
+typedef struct Ssl2RecordBuffers { int pad[12]; int read_buffer; void *write_buffer; } Ssl2RecordBuffers;
+typedef struct Ssl2SetupConnection { char pad[80]; Ssl2RecordBuffers *ssl2; char pad2[188]; unsigned int write_size; int read_size; } Ssl2SetupConnection;
 
 /* ssl2_setup_buffers: Ensure ssl has both SSLv2 record buffers. Return 1 on success or zero. */
-int func_L39_004C2068(Ssl2BufferSettings_004C2068 *ssl)
+int ssl2_setup_buffers(Ssl2SetupConnection *ssl)
 {
     void *write_buffer;
     unsigned int size;
-    if (ssl->ssl2->read_buffer == 0 && func_L39_004C2118(ssl, ssl->read_size) == 0) goto fail;
+    if (ssl->ssl2->read_buffer == 0 && ssl2_grow_read_buffer(ssl, ssl->read_size) == 0) goto fail;
     if (ssl->ssl2->write_buffer) goto success;
     size = ssl->write_size;
     if (size - 1 > 0x8000) { ssl->write_size = 0x8001; size = 0x8001; }
-    write_buffer = ((void *(*)(unsigned int))func_L39_004BEED8)(size);
+    write_buffer = ((void *(*)(unsigned int))CRYPTO_malloc)(size);
     if (!write_buffer) goto fail;
     ssl->ssl2->write_buffer = write_buffer;
 success:
     return 1;
 fail:
-    func_L39_004BC6C8(20, 219, 33, 0, 0);
+    ERR_put_error(20, 219, 33, 0, 0);
     return 0;
 }
 /* localdecomp:end func_L39_004C2068 */
 
 /* localdecomp:start func_L39_004C2118 */
-extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void *func_L39_004BEF00(void *, s32, s32);
-typedef struct Ssl2GrowReadBufferView_004C2118 { char pad[48]; char *buf; } Ssl2GrowReadBufferView_004C2118;
-typedef struct Ssl2GrowReadBufferView2_004C2118 { char pad[72]; char *cur; char pad2[4]; Ssl2GrowReadBufferView_004C2118 *inner; char pad3[192]; s32 cap; } Ssl2GrowReadBufferView2_004C2118;
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern void *crypto_realloc(void *, s32, s32);
+typedef struct Ssl2GrowReadState { char pad[48]; char *buf; } Ssl2GrowReadState;
+typedef struct Ssl2GrowReadConnection { char pad[72]; char *cur; char pad2[4]; Ssl2GrowReadState *inner; char pad3[192]; s32 cap; } Ssl2GrowReadConnection;
 
 /* ssl2_grow_read_buffer: Grow the read buffer of connection to size while preserving the packet
  * offset. Return 1 or zero on failure. */
-int func_L39_004C2118(void *connection, int size)
+int ssl2_grow_read_buffer(void *connection, int size)
 {
-    Ssl2GrowReadBufferView2_004C2118 *ssl = connection;
+    Ssl2GrowReadConnection *ssl = connection;
     s32 offset;
     char *buf;
 
@@ -120,9 +121,9 @@ int func_L39_004C2118(void *connection, int size)
         buf = ssl->inner->buf;
         offset = ssl->cur - buf;
         if (buf != 0) {
-            buf = func_L39_004BEF00(buf, size, ssl->cap);
+            buf = crypto_realloc(buf, size, ssl->cap);
         } else {
-            buf = ((char *(*)(s32))func_L39_004BEED8)(size);
+            buf = ((char *(*)(s32))CRYPTO_malloc)(size);
         }
         if (buf == 0) goto err;
         ssl->inner->buf = buf;
@@ -131,39 +132,39 @@ int func_L39_004C2118(void *connection, int size)
     }
     return 1;
 err:
-    func_L39_004BC6C8(20, 218, 33, 0, 0);
+    ERR_put_error(20, 218, 33, 0, 0);
     return 0;
 }
 /* localdecomp:end func_L39_004C2118 */
 
 /* localdecomp:start func_L39_004C21E0 */
-typedef struct Ssl3SetupBuffersView_004C21E0 {
+typedef struct Ssl3SetupState {
     u8 pad0[0x94];
     char *rbuf;
     u8 pad98[0xAC - 0x98];
     char *wbuf;
     u32 wlen;
-} Ssl3SetupBuffersView_004C21E0;
-typedef struct Ssl3SetupBuffersView2_004C21E0 {
+} Ssl3SetupState;
+typedef struct Ssl3SetupConnection {
     u8 pad0[0x48];
     char *packet;
     u8 pad4C[0x54 - 0x4C];
-    Ssl3SetupBuffersView_004C21E0 *s3;
+    Ssl3SetupState *s3;
     u8 pad58[0x110 - 0x58];
     u32 len;
     s32 rlen;
-} Ssl3SetupBuffersView2_004C21E0;
-struct SslConnection_004C22B0;
-extern int func_L39_004C22B0(struct SslConnection_004C22B0 *, int);
+} Ssl3SetupConnection;
+struct Ssl3GrowReadConnection;
+extern int ssl3_grow_read_buffer(struct Ssl3GrowReadConnection *, int);
 
 /* ssl3_setup_buffers: Allocate record buffers for ssl and reserve space for the record overhead.
  * Return 1 or zero on failure. */
-s32 func_L39_004C21E0(Ssl3SetupBuffersView2_004C21E0 *ssl) {
+s32 ssl3_setup_buffers(Ssl3SetupConnection *ssl) {
     char *write_buffer;
     u32 len;
     u32 size;
 
-    if (ssl->s3->rbuf == 0 && func_L39_004C22B0((struct SslConnection_004C22B0 *)ssl, ssl->rlen) == 0) goto err;
+    if (ssl->s3->rbuf == 0 && ssl3_grow_read_buffer((struct Ssl3GrowReadConnection *)ssl, ssl->rlen) == 0) goto err;
     if (ssl->s3->wbuf == 0) {
         len = ssl->len;
         if (len - 1 >= 0x4000) {
@@ -172,7 +173,7 @@ s32 func_L39_004C21E0(Ssl3SetupBuffersView2_004C21E0 *ssl) {
         }
         /* Allow room for the record header, authentication and padding. */
         size = len + 0x39;
-        write_buffer = ((char *(*)(u32))func_L39_004BEED8)(size);
+        write_buffer = ((char *(*)(u32))CRYPTO_malloc)(size);
         if (write_buffer == 0) goto err;
         ssl->s3->wbuf = write_buffer;
         ssl->s3->wlen = size;
@@ -180,19 +181,19 @@ s32 func_L39_004C21E0(Ssl3SetupBuffersView2_004C21E0 *ssl) {
     ssl->packet = ssl->s3->rbuf;
     return 1;
 err:
-    func_L39_004BC6C8(20, 157, 33, 0, 0);
+    ERR_put_error(20, 157, 33, 0, 0);
     return 0;
 }
 /* localdecomp:end func_L39_004C21E0 */
 
 /* localdecomp:start func_L39_004C22B0 */
-extern void *func_L39_004BEF00(void *, s32, s32);
-typedef struct Ssl3Buffer_004C22B0 { char pad[0x94]; char *buf; s32 size; } Ssl3Buffer_004C22B0;
-typedef struct SslConnection_004C22B0 { char pad[0x48]; char *cur; char pad2[8]; Ssl3Buffer_004C22B0 *inner; char pad3[0x114 - 0x58]; s32 cap; } SslConnection_004C22B0;
+extern void *crypto_realloc(void *, s32, s32);
+typedef struct Ssl3ReadBufferState { char pad[0x94]; char *buf; s32 size; } Ssl3ReadBufferState;
+typedef struct Ssl3GrowReadConnection { char pad[0x48]; char *cur; char pad2[8]; Ssl3ReadBufferState *inner; char pad3[0x114 - 0x58]; s32 cap; } Ssl3GrowReadConnection;
 
 /* ssl3_grow_read_buffer: Grow the SSLv3 read buffer to size and relocate the packet cursor.
  * Return 1 on success or zero. */
-int func_L39_004C22B0(SslConnection_004C22B0 *ssl, int size)
+int ssl3_grow_read_buffer(Ssl3GrowReadConnection *ssl, int size)
 {
     s32 offset = 0;
     s32 adjust = 0;
@@ -210,9 +211,9 @@ int func_L39_004C22B0(SslConnection_004C22B0 *ssl, int size)
             adjust = 1;
         }
         if (buf != 0) {
-            buf = func_L39_004BEF00(buf, size, ssl->inner->size);
+            buf = crypto_realloc(buf, size, ssl->inner->size);
         } else {
-            buf = ((char *(*)(s32))func_L39_004BEED8)(size);
+            buf = ((char *(*)(s32))CRYPTO_malloc)(size);
         }
         if (buf == 0) return 0;
         ssl->inner->buf = buf;
@@ -227,34 +228,34 @@ int func_L39_004C22B0(SslConnection_004C22B0 *ssl, int size)
 /* localdecomp:end func_L39_004C22B0 */
 
 /* localdecomp:start func_L39_004C23A0 */
-typedef struct Ssl3InitFinishedHashesView_004C23A0 { u8 _00[0xF8]; s32 md5_ctx; s32 sha1_ctx; } Ssl3InitFinishedHashesView_004C23A0;
-typedef struct Ssl3InitFinishedHashesView2_004C23A0 { u8 _00[0x104]; s32 md5; s32 sha1; } Ssl3InitFinishedHashesView2_004C23A0;
-typedef struct Ssl3InitFinishedHashesView3_004C23A0 { u8 _00[0x54]; Ssl3InitFinishedHashesView_004C23A0 *ssl3; u8 _58[0xDC - 0x58]; Ssl3InitFinishedHashesView2_004C23A0 *context; } Ssl3InitFinishedHashesView3_004C23A0;
+typedef struct Ssl3HandshakeDigests { u8 _00[0xF8]; s32 md5_ctx; s32 sha1_ctx; } Ssl3HandshakeDigests;
+typedef struct Ssl3DigestTypes { u8 _00[0x104]; s32 md5; s32 sha1; } Ssl3DigestTypes;
+typedef struct Ssl3InitDigestConnection { u8 _00[0x54]; Ssl3HandshakeDigests *ssl3; u8 _58[0xDC - 0x58]; Ssl3DigestTypes *context; } Ssl3InitDigestConnection;
 
 /* ssl3_init_finished_hashes: Initialize both handshake digests for ssl. Return 1 if both succeed
  * or zero. */
-s32 func_L39_004C23A0(Ssl3InitFinishedHashesView3_004C23A0 *ssl) {
-    if (((s32 (*)(s32, s32))func_L39_004DD690)(ssl->ssl3->md5_ctx, ssl->context->md5) == 0) {
+s32 ssl3_init_finished_hashes(Ssl3InitDigestConnection *ssl) {
+    if (((s32 (*)(s32, s32))evp_digest_init)(ssl->ssl3->md5_ctx, ssl->context->md5) == 0) {
         return 0;
     }
-    return ((s32 (*)(s32, s32))func_L39_004DD690)(ssl->ssl3->sha1_ctx, ssl->context->sha1) != 0;
+    return ((s32 (*)(s32, s32))evp_digest_init)(ssl->ssl3->sha1_ctx, ssl->context->sha1) != 0;
 }
 /* localdecomp:end func_L39_004C23A0 */
 
 /* localdecomp:start func_L39_004C23F8 */
-typedef struct Ssl3UpdateFinishedHashesView_004C23F8 { u8 _00[0xF8]; void *md5_ctx; void *sha1_ctx; } Ssl3UpdateFinishedHashesView_004C23F8;
-typedef struct Ssl3UpdateFinishedHashesView2_004C23F8 { u8 _00[0x54]; Ssl3UpdateFinishedHashesView_004C23F8 *ssl3; } Ssl3UpdateFinishedHashesView2_004C23F8;
+typedef struct Ssl3UpdateDigests { u8 _00[0xF8]; void *md5_ctx; void *sha1_ctx; } Ssl3UpdateDigests;
+typedef struct Ssl3UpdateDigestConnection { u8 _00[0x54]; Ssl3UpdateDigests *ssl3; } Ssl3UpdateDigestConnection;
 
 /* ssl3_update_finished_hashes: Include length bytes from data in both handshake digests for ssl. */
-void func_L39_004C23F8(Ssl3UpdateFinishedHashesView2_004C23F8 *ssl, void *data, u32 length) {
-    func_L39_004DD778(ssl->ssl3->md5_ctx, data, length);
-    func_L39_004DD778(ssl->ssl3->sha1_ctx, data, length);
+void ssl3_update_finished_hashes(Ssl3UpdateDigestConnection *ssl, void *data, u32 length) {
+    evp_digest_update(ssl->ssl3->md5_ctx, data, length);
+    evp_digest_update(ssl->ssl3->sha1_ctx, data, length);
 }
 /* localdecomp:end func_L39_004C23F8 */
 
 /* localdecomp:start func_L39_004C2450 */
 /* ssl3_default_timeout: Return the SSLv3 session timeout of two hours. */
-s32 func_L39_004C2450(void) {
+s32 ssl3_default_timeout(void) {
     return 7200;
 }
 /* localdecomp:end func_L39_004C2450 */

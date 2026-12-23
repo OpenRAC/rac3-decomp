@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
 
 /* NTSC-U counterpart of func_L24_0034FA98 (src/levels/24_insomniac_museum/L24_0034F040.c) */
 /* localdecomp:start func_L24_0034EBA8 */
@@ -10,16 +11,16 @@ extern void func_003BDA38(void *, s32, void *);
 extern void func_00388BD0(void *, void *);
 extern void func_00388E78(void *, void *);
 extern void func_003888F0(void *, void *, void *);
-extern s32 func_L24_0034FA20(u8 *, void *, s32, f32, f32, f32, f32, f32, f32, f32);
+extern s32 homing_l24_missile_spawn_us(u8 *, void *, s32, f32, f32, f32, f32, f32, f32, f32);
 __asm__(".extern D_L24_001DD4F0_0034EBA8, 4");
 __asm__(".extern D_L24_001DD4D8_0034EBA8, 2");
 extern f32 D_L24_001DD4F0_0034EBA8;
 extern u16 D_L24_001DD4D8_0034EBA8;
 
 /* Builds a rotation from the moby's stored angles, transforms its direction vector by it, takes the
- * position of the moby's point 2, and calls func_L24_0034FA20 with them; when that succeeds it
+ * position of the moby's point 2, and calls `homing_l24_missile_spawn_us` with them; when that succeeds it
  * stores a constant in a s16 field. */
-void func_L24_0034EBA8(u8 *obj) {
+void vehicle_fire_missile_us(u8 *obj) {
     u8 *s = *(u8 **)(obj + 0x68);
     f32 out[4];
     f32 a[4];
@@ -40,7 +41,7 @@ void func_L24_0034EBA8(u8 *obj) {
     func_00388BD0(m1, b);
     func_00388E78(m2, m1);
     func_003888F0(w, s + 0x100, m2);
-    if (func_L24_0034FA20(obj, out, *(s32 *)(s + 0x15C), b[2], b[1], *(f32 *)(s + 0x160), b[2], b[1], w[0], D_L24_001DD4F0_0034EBA8) != 0) {
+    if (homing_l24_missile_spawn_us(obj, out, *(s32 *)(s + 0x15C), b[2], b[1], *(f32 *)(s + 0x160), b[2], b[1], w[0], D_L24_001DD4F0_0034EBA8) != 0) {
         *(s16 *)(s + 0x168) = D_L24_001DD4D8_0034EBA8;
     }
 }

@@ -12,7 +12,7 @@ typedef struct {
     int waitingThreads;
     u32 attributes;
     u32 option;
-} CardSemaphore_12DA60;
+} CardSemaphoreParams;
 extern int mp_card_lock;
 extern int mp_card_completion;
 extern char mp_card_lock_option[];
@@ -37,7 +37,7 @@ extern int func_00128BF0();
  * server. Return its status or a negative setup, transport or version error. */
 int sce_mc_init(void)
 {
-    CardSemaphore_12DA60 semaphore;
+    CardSemaphoreParams semaphore;
     int attempts;
     int delay;
     int status;
@@ -148,10 +148,10 @@ typedef struct {
     s32 mode;
     u8 padC[0x14 - 0xC];
     char path[0x400];
-} CardPathRequest_12DCA0;
+} CardPathRequest;
 
 extern CardClient_12DCA0 mp_card_client_0013B1F8;
-extern CardPathRequest_12DCA0 mp_card_path_request;
+extern CardPathRequest mp_card_path_request;
 extern u8 mp_card_reply[];
 extern s32 mp_card_lock;
 extern s32 mp_card_pending_command[];
@@ -255,10 +255,10 @@ typedef struct {
     s32 offset;
     s32 origin;
     u8 pad18[0x18];
-} CardSeekRequest_12DEC0;
+} CardSeekRequest;
 
 extern CardClient_12B1A8 mp_card_client_0013B418;
-extern CardSeekRequest_12DEC0 mp_card_request_0013B418;
+extern CardSeekRequest mp_card_request_0013B418;
 extern s32 mp_card_lock;
 extern u8 mp_card_reply[];
 extern void card_signal_completion(void);
@@ -287,21 +287,21 @@ s32 sce_mc_seek(s32 descriptor, s32 offset, s32 origin) {
 
 /* localdecomp:start card_finish_read */
 extern s32 func_00126290(s32);
-typedef struct CardReadEdges_12DFA0 {
+typedef struct CardReadEdges {
     s32 leadingSize;
     s32 trailingSize;
     u8 *leadingDest;
     u8 *trailingDest;
     u8 leadingBytes[0x40];
     u8 trailingBytes[0x40];
-} CardReadEdges_12DFA0;
+} CardReadEdges;
 extern s32 mp_card_completion;
 
 /* card_finish_read: Copy both partial cache lines from the uncached reply at replyAddress to
  * the cached and uncached destinations. Signal completion once the read buffer is whole. */
 void card_finish_read(u32 replyAddress) {
     extern s32 func_00126290(s32);
-    CardReadEdges_12DFA0 *reply = (CardReadEdges_12DFA0 *)(replyAddress | 0x20000000);
+    CardReadEdges *reply = (CardReadEdges *)(replyAddress | 0x20000000);
     u8 *destination;
     u8 *uncached;
     s32 index;
@@ -380,10 +380,10 @@ typedef struct {
     u8 *transferBuffer;
     u8 pad1C[0x20 - 0x1C];
     u8 inlineData[16];
-} CardWriteRequest_12E168;
+} CardWriteRequest;
 
 extern CardClient_12E168 mp_card_client_0013B6C0;
-extern CardWriteRequest_12E168 mp_card_request_0013B6C0;
+extern CardWriteRequest mp_card_request_0013B6C0;
 extern u8 mp_card_reply[];
 extern s32 mp_card_lock;
 extern s32 mp_card_pending_command[];
@@ -512,10 +512,10 @@ typedef struct {
     s32 wantType;
     s32 bufferAddress;
     void *replyBuffer;
-} CardInfoRequest_12E400;
+} CardInfoRequest;
 
 extern CardClient_12E400 mp_card_client_0013B958;
-extern CardInfoRequest_12E400 mp_card_request_0013B958;
+extern CardInfoRequest mp_card_request_0013B958;
 extern u8 mp_card_reply_buffer_0013B958[];
 extern u8 mp_card_reply[];
 extern s32 *mp_card_type_output;
@@ -587,8 +587,8 @@ typedef struct {
     int maxEntries;
     void *entries;
     char pattern[0x400];
-} CardDirectoryRequest_12E580;
-extern CardDirectoryRequest_12E580 mp_card_path_request_0013BAD8;
+} CardDirectoryRequest;
+extern CardDirectoryRequest mp_card_path_request_0013BAD8;
 extern int func_001262B0();
 extern int func_00120D28_0013BAD8();
 extern void func_001293E0();
@@ -726,10 +726,10 @@ typedef struct {
     s32 descriptor;
     s32 port;
     s32 slot;
-} CardSlotRequest_12E8D8;
+} CardSlotRequest;
 
 extern CardClient_12E8D8 mp_card_client_0013BE30;
-extern CardSlotRequest_12E8D8 mp_card_request_0013BE30;
+extern CardSlotRequest mp_card_request_0013BE30;
 extern u8 mp_card_reply[];
 extern s32 mp_card_lock;
 extern s32 mp_card_pending_command[];

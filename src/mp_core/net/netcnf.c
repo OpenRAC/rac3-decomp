@@ -8,10 +8,10 @@ typedef struct {
     u8 pad00[0x24];
     s32 server;
     u8 pad28[0x04];
-} ConfigClient_136D58;
+} NetConfigRpcClient;
 
 extern const char mp_net_config_module_name[], mp_net_config_log_format[], mp_net_config_init_label[], mp_net_config_lookup_error[], mp_net_config_bind_error[];
-extern ConfigClient_136D58 mp_net_config_client;
+extern NetConfigRpcClient mp_net_config_client;
 extern s32 mp_net_config_module_id;
 extern s32 mp_net_config_ready;
 extern s32 sce_sif_search_module(const char *);
@@ -76,8 +76,8 @@ typedef struct {
     u8 pad08[8];
     char name[256];
     char options[112];
-} ConfigListRequest_136ED0;
-extern ConfigListRequest_136ED0 mp_net_config_request;
+} NetConfigListRequest;
+extern NetConfigListRequest mp_net_config_request;
 extern const char mp_net_config_inactive_error[], mp_net_config_result_format[], mp_net_config_list_label[], mp_net_config_alignment_error[];
 extern void func_00126C58(void *, void *);
 extern char *func_00120D28(char *, const char *, u32);
@@ -87,7 +87,7 @@ extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, 
  * aligned buffer. Return the count or a negative error. The lobby passes type 6 and scans the
  * resulting slots. */
 s32 ez_net_cnf_get_combination_list(const char *name, s32 type, u8 *buffer) {
-    ConfigListRequest_136ED0 *request = &mp_net_config_request;
+    NetConfigListRequest *request = &mp_net_config_request;
     if (!mp_net_config_ready) {
         func_00128BF0(mp_net_config_log_format, mp_net_config_list_label);
         func_00128BF0(mp_net_config_inactive_error);
@@ -186,10 +186,10 @@ typedef struct {
     u8 pad00[0x24];
     s32 server;
     u8 pad28[0x04];
-} RpcClient_1371F8;
+} NetControlRpcClient;
 
 extern const char mp_net_control_module_name[], mp_net_control_log_format[], mp_net_control_init_label[], mp_net_control_lookup_error[], mp_net_control_bind_error[];
-extern RpcClient_1371F8 mp_net_control_client;
+extern NetControlRpcClient mp_net_control_client;
 extern s32 mp_net_control_module_id;
 extern s32 mp_net_control_ready;
 extern s32 sce_sif_search_module(const char *);

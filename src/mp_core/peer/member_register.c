@@ -168,18 +168,18 @@ typedef struct {
     void (*close)(void *, void *);
     u8 pad3c[0x20];
     void (*update)(void *, void *);
-} TransportApi_00178050;
+} PeerEventTransportApi;
 
 typedef struct {
     u8 pad00[0x20];
     u32 address;
     u8 pad24[4];
     u32 port;
-} PeerInfo_00178050;
+} PeerMemberEndpoint;
 
-typedef struct Socket_00178050 {
+typedef struct PeerSocketState {
     u8 pad00[0x68];
-    PeerInfo_00178050 *peer;
+    PeerMemberEndpoint *peer;
     u8 pad6c[0x18];
     u32 address;
     u32 port;
@@ -187,15 +187,15 @@ typedef struct Socket_00178050 {
     u8 pad90[0x2C];
     enum { LOCAL_ADDRESS_DONE = 2 } state;
     u8 padC0[0x14];
-    void (*onLocal)(struct Socket_00178050 *, u32, u32);
-} Socket_00178050;
+    void (*onLocal)(struct PeerSocketState *, u32, u32);
+} PeerSocketState;
 
-extern TransportApi_00178050 *dme_transport_api;
+extern PeerEventTransportApi *dme_transport_api;
 
 /* localdecomp:start peer_finish_address_lookup */
 /* peer_finish_address_lookup: Store the local endpoint on socket and its record, using zeroes if
  * failed. Signal completion to the registered callback. */
-void peer_finish_address_lookup(Socket_00178050 *socket, s32 failed) {
+void peer_finish_address_lookup(PeerSocketState *socket, s32 failed) {
     if (failed == 0) {
         dme_transport_api->getLocal(socket->handle, &socket->address, &socket->port);
         socket->peer->address = socket->address;
@@ -220,7 +220,7 @@ void peer_finish_address_lookup(Socket_00178050 *socket, s32 failed) {
 /* localdecomp:start peer_socket_event */
 /* peer_socket_event: Handle a transport event for socket. Event 5 completes address lookup with
  * status. Update or close the supplied endpoint for other events. */
-void peer_socket_event(void *transport, void *endpoint, s32 event, s32 status, Socket_00178050 *socket) {
+void peer_socket_event(void *transport, void *endpoint, s32 event, s32 status, PeerSocketState *socket) {
     if (socket == 0) {
         return;
     }

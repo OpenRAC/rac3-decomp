@@ -1,4 +1,10 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_06.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_06.h"
+#include "names/levels/shared.h"
+#include "names/levels/single/d_l06_001ded9c.h"
 
 /* localdecomp:start func_L06_0032E168 */
 typedef struct {
@@ -24,45 +30,45 @@ typedef struct {
     S_0032E168_O *f68;
 } S_0032E168_A;
 
-extern S_0032E168_E *D_L06_001DED9C;
-extern S_0032E168_E *D_L06_001DEDA0;
+extern S_0032E168_E *moby_array;
+extern S_0032E168_E *moby_array_end;
 __asm__(".extern D_L06_001DED9C, 16");
-extern void func_003C2880(void *);
+extern void moby_remove(void *);
 
 /* Removes the live mobys of classes 0x1699, 0x1619 and 0x1BDC whose group byte matches the pvars
    word at +0x10; for class 0x1699 the moby stored in its pvars +0x260 is removed too. */
-void func_L06_0032E168(S_0032E168_A *moby) {
-    S_0032E168_E *other = D_L06_001DED9C;
+void phoenix_attack_group_remove(S_0032E168_A *moby) {
+    S_0032E168_E *other = moby_array;
     S_0032E168_A *pvars = (S_0032E168_A *)moby->f68;
-    if (other < D_L06_001DEDA0) {
+    if (other < moby_array_end) {
         do {
             if (other->group == pvars->f10 && other != 0 && other->state != 0xFE && other->state != 0xFD) {
                 switch (other->class_id) {
                 case 0x1699: {
                     S_0032E168_O *other_pvars = other->f68;
-                    func_003C2880(other_pvars->f260);
+                    moby_remove(other_pvars->f260);
                     other_pvars->f260 = 0;
                 }
                     /* fall through */
                 case 0x1619:
                 case 0x1BDC:
-                    func_003C2880(other);
+                    moby_remove(other);
                 }
             }
             other = (S_0032E168_E *)((u8 *)other + 0x100);
-        } while (other < D_L06_001DEDA0);
+        } while (other < moby_array_end);
     }
 }
 /* localdecomp:end func_L06_0032E168 */
 
 /* localdecomp:start func_L06_0032E280 */
-void func_L01_00459C50(s32);
-extern s16 D_001426A0[];
+void skill_point_award(s32);
+extern s16 armor_worn[];
 
 /* Awards skill point 4 if the hero is wearing armor 4. */
-void func_L06_0032E280(void) {
-    if (D_001426A0[0] == 4) {
-        func_L01_00459C50(4);
+void phoenix_attack_armor_skill_point(void) {
+    if (armor_worn[0] == 4) {
+        skill_point_award(4);
     }
 }
 /* localdecomp:end func_L06_0032E280 */
@@ -73,12 +79,12 @@ typedef struct {
     s16 state;
     u8 played_mask;
     u8 line;
-} Sub_0032E2B0;
+} PositionVoicePvars;
 
 typedef struct {
     u8 pad[0x68];
-    Sub_0032E2B0 *sub;
-} Obj_0032E2B0;
+    PositionVoicePvars *sub;
+} PositionVoiceMoby;
 
 typedef struct {
     u8 pad00[0x24];
@@ -93,37 +99,37 @@ typedef struct {
     s16 f9A;
     s16 f9C;
     s16 f9E;
-} Glob_0032E2B0;
+} PositionVoiceStreamState;
 
-extern u8 D_001426F4[];
-extern f32 D_001A4C64[];
-extern Glob_0032E2B0 D_001CCFD0;
+extern u8 story_flag_14[];
+extern f32 hero_position_y[];
+extern PositionVoiceStreamState sound_stream_state;
 __asm__(".extern D_001426F4, 16");
 __asm__(".extern D_001A4C64, 16");
 
-extern void func_003A2B68(s32, s32);
-extern void func_003A1798(void);
+extern void stream_voice_request(s32, s32);
+extern void stream_voice_play_preloaded(void);
 
 /* Plays up to three voice lines, one each as the hero's y position passes 150, 215 and 280,
-   until the saved flag at D_001426F4 is set. */
-void func_L06_0032E2B0(Obj_0032E2B0 *moby) {
-    Sub_0032E2B0 *pvars = moby->sub;
+   until the saved flag at `story_flag_14` is set. */
+void phoenix_attack_position_voice_update(PositionVoiceMoby *moby) {
+    PositionVoicePvars *pvars = moby->sub;
     s32 bit;
 
-    if (!D_001426F4[0]) {
-        if (D_001A4C64[0] > 280.0f) {
+    if (!story_flag_14[0]) {
+        if (hero_position_y[0] > 280.0f) {
             pvars->line = 2;
-        } else if (D_001A4C64[0] > 215.0f) {
+        } else if (hero_position_y[0] > 215.0f) {
             pvars->line = 1;
-        } else if (D_001A4C64[0] > 150.0f) {
+        } else if (hero_position_y[0] > 150.0f) {
             pvars->line = 0;
         }
 
         switch (pvars->state) {
         case 0:
-            if (D_001CCFD0.f6C == 0 && D_001CCFD0.f24 == -1 && D_001CCFD0.f94 == 0 &&
+            if (sound_stream_state.f6C == 0 && sound_stream_state.f24 == -1 && sound_stream_state.f94 == 0 &&
                 pvars->line != 255 && ((1 ^ (pvars->played_mask >> pvars->line)) & 1)) {
-                func_003A2B68((pvars->voice_ids[pvars->line] & 0x3FFF) + 2000, 0);
+                stream_voice_request((pvars->voice_ids[pvars->line] & 0x3FFF) + 2000, 0);
                 bit = 1 << pvars->line;
                 pvars->line = 255;
                 pvars->state = 1;
@@ -131,8 +137,8 @@ void func_L06_0032E2B0(Obj_0032E2B0 *moby) {
             }
             break;
         case 1:
-            if (D_001CCFD0.f76 == 0 && D_001CCFD0.f9E == 3 && D_001CCFD0.f98 < 7000) {
-                func_003A1798();
+            if (sound_stream_state.f76 == 0 && sound_stream_state.f9E == 3 && sound_stream_state.f98 < 7000) {
+                stream_voice_play_preloaded();
                 pvars->state = 0;
             }
             break;

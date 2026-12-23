@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_20.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L20_003EA258 (src/levels/20_final_boss/L20_003E6150.c) */
 #include "vu0.h"
@@ -8,14 +10,14 @@ extern f32 D_001DF27C_sda;
 __asm__(".extern D_001DF27C_sda, 4");
 extern f32 D_001DF280_sda;
 __asm__(".extern D_001DF280_sda, 4");
-extern s32 D_L20_001D66B0;
+extern s32 final_boss_zero_vector;
 __asm__(".extern D_L20_001D66B0, 16");
-extern void func_L20_003E8548(void *);
-extern void func_L01_004A6DF8(void *, s32);
+extern void shockwave_ring_draw(void *);
+extern void moby_sounds_stop(void *, s32);
 extern void func_003BD360(void *);
-extern void func_L01_00402498(void (*)(void *), void *);
+extern void draw_callback2_add(void (*)(void *), void *);
 extern u8 *func_0037E0B8(s32);
-extern void func_L01_00443628(void *, void *, s32, f32, void *);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern f32 func_00389380(f32, f32);
@@ -24,7 +26,7 @@ extern s32 func_003CE740(void *, void *, s32, void *, void *);
 /* Updates an expanding ring moby: on first call saves its position and goes to state 3, then each
  * frame grows a radius, draws it, and tests a 12-segment circle with coll_line; removes the moby
  * when the radius passes a limit. */
-void func_L20_003E8318(u8 *obj) {
+void shockwave_ring_update_us(u8 *obj) {
     u8 buf[0x30];
     vu0_v4 q;
     vu0_v4 r;
@@ -45,12 +47,12 @@ void func_L20_003E8318(u8 *obj) {
     case 3:
         *(s32 *)(obj + 0x98) = 0;
         *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
-        func_L01_004A6DF8(obj, 1);
+        moby_sounds_stop(obj, 1);
         if (*(f32 *)(vars + 0x1C) > D_001DF27C_sda) {
             func_003BD360(obj);
             return;
         }
-        func_L01_00402498(func_L20_003E8548, obj);
+        draw_callback2_add(shockwave_ring_draw, obj);
         k = D_001DF280_sda * 0.016666668f;
         *(f32 *)(vars + 0x1C) = *(f32 *)(vars + 0x1C) + k;
         *(f32 *)(vars + 0x20) = *(f32 *)(vars + 0x20) + k;
@@ -61,7 +63,7 @@ void func_L20_003E8318(u8 *obj) {
                 sc = (f32)e[0x16];
             }
         }
-        func_L01_00443628(buf, obj, 0x08000001, sc, &D_L20_001D66B0);
+        damage_info_fill(buf, obj, 0x08000001, sc, &final_boss_zero_vector);
         ang = 0.0f;
         q.x = func_00388960(ang) * *(f32 *)(vars + 0x1C);
         q.y = func_00388978(ang) * *(f32 *)(vars + 0x1C);

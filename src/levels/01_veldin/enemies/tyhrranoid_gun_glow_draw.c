@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/levels/level_01.h"
+#include "names/levels/single/d_l01_001e29c0.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00356BA8 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_356BA8;
-typedef struct { V4_356BA8 r[4]; } M4_356BA8;
-extern V4_356BA8 D_L01_001E29C0;
+typedef struct { V4_356BA8 r[4]; } TyhrranoidGunJointMatrix;
+extern V4_356BA8 camera_position;
 extern u8 D_001DD630_sda[8];
 __asm__(".extern D_001DD630_sda, 8");
 extern f32 D_001DD640_sda;
@@ -27,9 +29,9 @@ extern void func_004518A0(void *, s32, f32, f32);
 
 /* Draw callback for the Tyhrranoid's gun: draws a glow just off joint 0 when the gun faces the
    camera enough, with color and strength rising with the square of that facing value. */
-void func_L01_00356BA8(void *gun) {
+void tyhrranoid_gun_glow_draw(void *gun) {
     V4_356BA8 glow_pos;
-    M4_356BA8 joint_matrix;
+    TyhrranoidGunJointMatrix joint_matrix;
     V4_356BA8 offset;
     V4_356BA8 to_camera;
     V4_356BA8 forward;
@@ -38,7 +40,7 @@ void func_L01_00356BA8(void *gun) {
     func_0043A6E0(gun, 0, &joint_matrix);
     func_0040E828(&offset, &D_001DD630_sda, &joint_matrix);
     vec_add_ba(&glow_pos, &glow_pos, &offset);
-    vec_sub_ab(&to_camera, &D_L01_001E29C0, &glow_pos);
+    vec_sub_ab(&to_camera, &camera_position, &glow_pos);
     func_0040E620(&to_camera, &to_camera, 1.0f);
     forward = joint_matrix.r[0];
     facing = func_0040E428(&to_camera, &forward);

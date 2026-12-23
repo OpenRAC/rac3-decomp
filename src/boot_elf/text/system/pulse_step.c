@@ -1,33 +1,34 @@
 #include "common.h"
+#include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_003BB988();
+extern void gui_highlight_step_pulse();
 /* --- end of declarations from other files --- */
 
 /* declarations of 3BB948.c's earlier functions */
-extern f32 D_001D8C2C;
+extern f32 highlight_pulse_value;
 
-extern f32 D_001D8C30;
-extern f32 D_001D8C2C;
+extern f32 highlight_pulse_speed;
+extern f32 highlight_pulse_value;
 /* localdecomp:start func_003BB988 */
 __asm__(".extern D_001D8C30, 4");
 __asm__(".extern D_001D8C2C, 4");
-extern f32 D_001D8C30;
-extern f32 D_001D8C2C;
-/* Advances the highlight pulse: moves D_001D8C2C between 0 and 1 by 0.05 times D_001D8C30 each
+extern f32 highlight_pulse_speed;
+extern f32 highlight_pulse_value;
+/* Advances the highlight pulse: moves `highlight_pulse_value` between 0 and 1 by 0.05 times `highlight_pulse_speed` each
    call, reversing direction at either end. */
-void func_003BB988(void) {
+void gui_highlight_step_pulse(void) {
     f32 value, speed;
-    D_001D8C2C += D_001D8C30 * 0.05f;
-    speed = D_001D8C30;
-    if (D_001D8C2C > 1.0f || D_001D8C2C < 0.0f) speed = -speed;
-    D_001D8C30 = speed;
-    value = (D_001D8C2C > 1.0f) ? 1.0f : D_001D8C2C;
-    D_001D8C2C = value;
+    highlight_pulse_value += highlight_pulse_speed * 0.05f;
+    speed = highlight_pulse_speed;
+    if (highlight_pulse_value > 1.0f || highlight_pulse_value < 0.0f) speed = -speed;
+    highlight_pulse_speed = speed;
+    value = (highlight_pulse_value > 1.0f) ? 1.0f : highlight_pulse_value;
+    highlight_pulse_value = value;
     {
         f32 z = 0.0f;
         if (!(value < z)) z = value;
-        D_001D8C2C = z;
+        highlight_pulse_value = z;
     }
 }
 /* localdecomp:end func_003BB988 */

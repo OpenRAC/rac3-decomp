@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005247C0 */
 #include "vu0.h"
 
-extern void func_L01_00307058(s32 unused, f32 *pos, f32 *dir, s32 color, f32 scale);
-extern unsigned long func_L39_00589890(s32);
-extern void func_L39_005BC330(void *, void *, s32);
-extern void func_0038CF68(void *, void *, f32);
-extern void func_0038CE90(void *, void *, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_003D2DA0(void *, void *, s32);
+extern void lava_pool_glow_draw(s32 unused, f32 *pos, f32 *dir, s32 color, f32 scale);
+extern unsigned long texture_tex0_get(s32);
+extern void gravity_up_at_mp(void *, void *, s32);
+extern void vec_set_length(void *, void *, f32);
+extern void vec3_cross(void *, void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern void fx_quad_draw(void *, void *, s32);
 
 /* Draws the weapon's active splats: a two-part glow lying on the surface, and two scrolling
    textured quads turned toward the camera, with the splat's opacity. */
@@ -35,15 +37,15 @@ void func_L39_005247C0(u8 *moby)
         else
             alpha = 0x40;
         a = alpha << 24;
-        func_L01_00307058((s32)moby, (f32 *)(splat + 0x20), (f32 *)splat, a | 0x103080, 0.35f);
-        func_L01_00307058((s32)moby, (f32 *)(splat + 0x20), (f32 *)splat, a | 0xFFFFFF, 0.075f);
+        lava_pool_glow_draw((s32)moby, (f32 *)(splat + 0x20), (f32 *)splat, a | 0x103080, 0.35f);
+        lava_pool_glow_draw((s32)moby, (f32 *)(splat + 0x20), (f32 *)splat, a | 0xFFFFFF, 0.075f);
         flip = (s32 *)(splat + 0x4E0);
         scroll = (f32 *)(splat + 0x500);
         quads = splat + 0x2A0;
         for (j = 0; j < 2; j++) {
             t = &scroll[j];
             v = (f32 *)(splat + 0x20 + j * 0x10);
-            *(unsigned long *)(quads + j * 0x90 + 0x78) = func_L39_00589890(0x17);
+            *(unsigned long *)(quads + j * 0x90 + 0x78) = texture_tex0_get(0x17);
             *(unsigned long *)(quads + j * 0x90 + 0x80) = 0xFF9000000260UL;
             *(unsigned long *)(quads + j * 0x90 + 0x70) = 0;
             *(s32 *)(quads + j * 0x90 + 0x48) = (alpha << 24) + 0x103080;
@@ -78,27 +80,27 @@ void func_L39_005247C0(u8 *moby)
                 __asm__("vsub.xyz %0, %1, %2" : "=j"(qc) : "j"(qc), "j"(qv));
                 __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)to_camera) : "j"(qc));
             }
-            func_L39_005BC330(v, up, 1);
-            func_0038CF68(matrix[0], to_camera, 1.0f);
-            func_0038CE90(matrix[1], matrix[0], up);
-            func_0038CF68(matrix[1], matrix[1], 1.0f);
-            func_0038CE90(matrix[2], matrix[1], matrix[0]);
+            gravity_up_at_mp(v, up, 1);
+            vec_set_length(matrix[0], to_camera, 1.0f);
+            vec3_cross(matrix[1], matrix[0], up);
+            vec_set_length(matrix[1], matrix[1], 1.0f);
+            vec3_cross(matrix[2], matrix[1], matrix[0]);
             matrix[3][0] = v[0];
             matrix[3][1] = v[1];
             matrix[3][2] = v[2];
             matrix[3][3] = 1.0f;
             if (*(s32 *)(splat + 0x518) == 1) {
-                func_0038CE20(quads + j * 0x90, src, 0.5f);
-                func_0038CE20(splat + j * 0x90 + 0x2B0, splat + j * 0x90 + 0x70, 0.5f);
-                func_0038CE20(splat + j * 0x90 + 0x2C0, splat + j * 0x90 + 0x80, 0.5f);
-                func_0038CE20(splat + j * 0x90 + 0x2D0, splat + j * 0x90 + 0x90, 0.5f);
+                vec_scale(quads + j * 0x90, src, 0.5f);
+                vec_scale(splat + j * 0x90 + 0x2B0, splat + j * 0x90 + 0x70, 0.5f);
+                vec_scale(splat + j * 0x90 + 0x2C0, splat + j * 0x90 + 0x80, 0.5f);
+                vec_scale(splat + j * 0x90 + 0x2D0, splat + j * 0x90 + 0x90, 0.5f);
             } else {
-                func_0038CE20(quads + j * 0x90, src, *(f32 *)(splat + 0x510));
-                func_0038CE20(splat + j * 0x90 + 0x2B0, splat + j * 0x90 + 0x70, *(f32 *)(splat + 0x510));
-                func_0038CE20(splat + j * 0x90 + 0x2C0, splat + j * 0x90 + 0x80, *(f32 *)(splat + 0x510));
-                func_0038CE20(splat + j * 0x90 + 0x2D0, splat + j * 0x90 + 0x90, *(f32 *)(splat + 0x510));
+                vec_scale(quads + j * 0x90, src, *(f32 *)(splat + 0x510));
+                vec_scale(splat + j * 0x90 + 0x2B0, splat + j * 0x90 + 0x70, *(f32 *)(splat + 0x510));
+                vec_scale(splat + j * 0x90 + 0x2C0, splat + j * 0x90 + 0x80, *(f32 *)(splat + 0x510));
+                vec_scale(splat + j * 0x90 + 0x2D0, splat + j * 0x90 + 0x90, *(f32 *)(splat + 0x510));
             }
-            func_003D2DA0(quads + j * 0x90, matrix, 0);
+            fx_quad_draw(quads + j * 0x90, matrix, 0);
         }
     }
 }

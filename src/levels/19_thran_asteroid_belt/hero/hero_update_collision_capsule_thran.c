@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_19.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/19_thran_asteroid_belt/hero/hero_update_collision_capsule_thran.h"
 
 typedef struct {
     u8 pad0[0x1B8];
@@ -34,65 +38,65 @@ typedef struct {
     u8 pad12[0x25E0 - 0x25D8];
     s32 field25E0;          /* 25E0 */
     u8 body_kind;           /* 25E4 */
-} Capsule_004E24F8;
+} HeroCapsuleStateUs;
 
 /* localdecomp:start func_L19_004E24F8 */
-extern Capsule_004E24F8 D_1A4BE0;
-extern f32 func_0038CF38(void *, void *);
-extern void func_003C4138(f32 *, f32, f32);
-extern void func_L01_004482A0(f32 *, f32 *, f32, f32, f32, f32);
+extern HeroCapsuleStateUs hero;
+extern f32 vec_distance_xy(void *, void *);
+extern void approach_float(f32 *, f32, f32);
+extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 
 /* Picks the target size of the hero's collision capsule from his body kind and state, then eases
    the capsule's top, bottom and radius towards it. A nonzero snap sets them at once. */
-void func_L19_004E24F8(s32 snap)
+void hero_update_collision_capsule_thran(s32 snap)
 {
-    switch (D_1A4BE0.body_kind) {
+    switch (hero.body_kind) {
     case 0:
-        D_1A4BE0.top_target = 0.8f;
-        D_1A4BE0.bottom_target = 0.7f;
-        D_1A4BE0.radius_target = 0.45f;
+        hero.top_target = 0.8f;
+        hero.bottom_target = 0.7f;
+        hero.radius_target = 0.45f;
         break;
     case 1:
-        D_1A4BE0.top_target = 0.55f;
-        D_1A4BE0.bottom_target = 0.45f;
-        D_1A4BE0.radius_target = 0.25f;
+        hero.top_target = 0.55f;
+        hero.bottom_target = 0.45f;
+        hero.radius_target = 0.25f;
         break;
     case 3:
-        D_1A4BE0.top_target = 0.8f;
-        D_1A4BE0.bottom_target = 0.6f;
-        D_1A4BE0.radius_target = 0.45f;
+        hero.top_target = 0.8f;
+        hero.bottom_target = 0.6f;
+        hero.radius_target = 0.45f;
         break;
     }
-    if (D_1A4BE0.state_type == 4) {
-        if (D_1A4BE0.takeoff_frame < D_1A4BE0.state_timer && !D_1A4BE0.past_jump_apex)
-            D_1A4BE0.bottom_target = D_1A4BE0.field488;
-    } else if (D_1A4BE0.move_state == 6) {
-        D_1A4BE0.bottom_target = 0.5f;
-    } else if (D_1A4BE0.move_state == 4) {
-        D_1A4BE0.top_target = 0.3500000238418579f;
-    } else if (D_1A4BE0.on_material_7 && D_1A4BE0.ground_frames) {
-        D_1A4BE0.top_target = 0.8f;
-        D_1A4BE0.bottom_target = 0.9f;
-    } else if (D_1A4BE0.move_state == 0x81) {
-        D_1A4BE0.radius_target = 0.8f;
-    } else if (D_1A4BE0.move_state == 0x50) {
-        D_1A4BE0.radius_target = 0.5f;
+    if (hero.state_type == 4) {
+        if (hero.takeoff_frame < hero.state_timer && !hero.past_jump_apex)
+            hero.bottom_target = hero.field488;
+    } else if (hero.move_state == 6) {
+        hero.bottom_target = 0.5f;
+    } else if (hero.move_state == 4) {
+        hero.top_target = 0.3500000238418579f;
+    } else if (hero.on_material_7 && hero.ground_frames) {
+        hero.top_target = 0.8f;
+        hero.bottom_target = 0.9f;
+    } else if (hero.move_state == 0x81) {
+        hero.radius_target = 0.8f;
+    } else if (hero.move_state == 0x50) {
+        hero.radius_target = 0.5f;
     }
     if (snap) {
-        D_1A4BE0.capsule_top = D_1A4BE0.top_target;
-        D_1A4BE0.capsule_bottom = D_1A4BE0.bottom_target;
-        D_1A4BE0.radius = D_1A4BE0.radius_target;
+        hero.capsule_top = hero.top_target;
+        hero.capsule_bottom = hero.bottom_target;
+        hero.radius = hero.radius_target;
     }
-    if (!D_1A4BE0.wall_hit || D_1A4BE0.prev_state_type == 0x12 ||
-        D_1A4BE0.field25E0 == 0x12 ||
-        (D_1A4BE0.body_kind == 0 && D_1A4BE0.capsule_bottom < 0.53f) ||
-        D_1A4BE0.state_type == 0x11 || D_1A4BE0.in_water ||
-        func_0038CF38((u8 *)&D_1A4BE0 + 0x260, (u8 *)&D_1A4BE0 + 0x80) >
-            D_1A4BE0.radius * 0.5f) {
-        func_003C4138(&D_1A4BE0.capsule_top, D_1A4BE0.top_target, 0.024f);
-        func_003C4138(&D_1A4BE0.capsule_bottom, D_1A4BE0.bottom_target, 0.024f);
-        func_L01_004482A0(&D_1A4BE0.radius, &D_1A4BE0.radius_velocity,
-                          D_1A4BE0.radius_target, 0.028800002f, 0.43200003f, 0.0800000057f);
+    if (!hero.wall_hit || hero.prev_state_type == 0x12 ||
+        hero.field25E0 == 0x12 ||
+        (hero.body_kind == 0 && hero.capsule_bottom < 0.53f) ||
+        hero.state_type == 0x11 || hero.in_water ||
+        vec_distance_xy((u8 *)&hero + 0x260, (u8 *)&hero + 0x80) >
+            hero.radius * 0.5f) {
+        approach_float(&hero.capsule_top, hero.top_target, 0.024f);
+        approach_float(&hero.capsule_bottom, hero.bottom_target, 0.024f);
+        game_spring(&hero.radius, &hero.radius_velocity,
+                          hero.radius_target, 0.028800002f, 0.43200003f, 0.0800000057f);
     }
 }
 /* localdecomp:end func_L19_004E24F8 */

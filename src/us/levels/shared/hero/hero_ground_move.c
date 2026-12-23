@@ -1,7 +1,8 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004F47F0 (src/levels/shared/L01_004EF3A8.c). */
 #include "common.h"
 #include "vu0.h"
-extern u8 D_001A4CD0[];
+extern u8 hero_intended_velocity_us[];
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -13,25 +14,25 @@ typedef struct {
     s32 idx;
     s32 count;
 } St_004ECCD8;
-extern St_004ECCD8 D_001A4BE0;
+extern St_004ECCD8 hero_us;
 typedef struct {
     f32 v[4];
-} Vec4ED3B8;
+} Vec4f;
 #include "vu0.h"
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
 #include "vu0.h"
-extern St_004ECCD8 D_001A4BE0;
+extern St_004ECCD8 hero_us;
 #include "vu0.h"
 #include "vu0.h"
-extern s32 func_L01_0045D358(s32,s32,s32,s32);
+extern s32 pad_pressed_within(s32,s32,s32,s32);
 extern void func_L01_004EAA78_004F09E8(s32,f32);
 #include "vu0.h"
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
 #include "vu0.h"
-extern St_004ECCD8 D_001A4BE0;
+extern St_004ECCD8 hero_us;
 #include "vu0.h"
 #include "vu0.h"
-extern St_004ECCD8 D_001A4BE0;
+extern St_004ECCD8 hero_us;
 #include "vu0.h"
 
 /* localdecomp:start func_L01_004F09E8 */
@@ -76,112 +77,112 @@ typedef struct {
  f32 stick;
 } Hero_004F47F0;
 typedef struct { u8 pad[0x1d4]; s32 active; } State_004F47F0;
-extern State_004F47F0 *D_001D52FC;
-extern St_004ECCD8 D_001A4BE0;
-extern u8 D_001A4CD0[];
-extern vu0_v4 D_001A4D20;
-void func_L01_004F09E8(void) {
+extern State_004F47F0 *hero_pad_us;
+extern St_004ECCD8 hero_us;
+extern u8 hero_intended_velocity_us[];
+extern vu0_v4 hero_achieved_velocity_us;
+void hero_ground_move(void) {
  extern void func_L01_004EAA78_004F09E8(s32,f32);
- extern s32 func_L01_0045D358(s32,s32,s32,s32);
- extern void func_L01_004EA628(void);
- extern void func_L01_004EF060(void);
- extern void func_L01_004EAFF8(s32,f32,f32,f32);
+ extern s32 pad_pressed_within(s32,s32,s32,s32);
+ extern void hero_strafe_walk(void);
+ extern void hero_body_twist_us(void);
+ extern void hero_turn_towards(s32,f32,f32,f32);
  extern f32 func_00388960(f32);
  extern f32 func_00388978(f32);
- extern void func_L01_004EC780(f32,f32);
+ extern void hero_push_decay(f32,f32);
  extern f32 func_003887A0(void *);
  extern f32 func_00388730(void *,void *);
  extern f32 func_00388770(void *);
  extern void func_00388830(void *,void *,f32);
  extern f32 func_00388A28(f32,f32);
- extern void func_003886E8(Vec4ED3B8 *,Vec4ED3B8 *,f32);
+ extern void func_003886E8(Vec4f *,Vec4f *,f32);
  extern void func_L01_004EB5D0_004F09E8(s32);
  vu0_v4 desired,original,push,delta,other;
  f32 heading,amount,step,component,length,rate;
  func_L01_004EAA78_004F09E8(0,1.0f);
- if((*(Hero_004F47F0 *)&D_001A4BE0).lock ||
-   ((*(Hero_004F47F0 *)&D_001A4BE0).camera==1 && func_L01_0045D358(40,2,0,0))) {
-  func_L01_004EA628();
-  func_L01_004EF060();
+ if((*(Hero_004F47F0 *)&hero_us).lock ||
+   ((*(Hero_004F47F0 *)&hero_us).camera==1 && pad_pressed_within(40,2,0,0))) {
+  hero_strafe_walk();
+  hero_body_twist_us();
  } else {
-  func_L01_004EAFF8(0,0.0199999996f,0.200000003f,0.061086528f);
+  hero_turn_towards(0,0.0199999996f,0.200000003f,0.061086528f);
  }
- if((*(Hero_004F47F0 *)&D_001A4BE0).state==19) {
-  if((*(Hero_004F47F0 *)&D_001A4BE0).stick<0.2f)
-   (*(Hero_004F47F0 *)&D_001A4BE0).heading=(*(Hero_004F47F0 *)&D_001A4BE0).yaw;
-  (*(Hero_004F47F0 *)&D_001A4BE0).magnitude=0.4f;
- } else if((*(Hero_004F47F0 *)&D_001A4BE0).state==21) {
-  (*(Hero_004F47F0 *)&D_001A4BE0).magnitude=0;
+ if((*(Hero_004F47F0 *)&hero_us).state==19) {
+  if((*(Hero_004F47F0 *)&hero_us).stick<0.2f)
+   (*(Hero_004F47F0 *)&hero_us).heading=(*(Hero_004F47F0 *)&hero_us).yaw;
+  (*(Hero_004F47F0 *)&hero_us).magnitude=0.4f;
+ } else if((*(Hero_004F47F0 *)&hero_us).state==21) {
+  (*(Hero_004F47F0 *)&hero_us).magnitude=0;
  }
- heading=(*(Hero_004F47F0 *)&D_001A4BE0).heading;
- if((*(Hero_004F47F0 *)&D_001A4BE0).lock ||
-   ((*(Hero_004F47F0 *)&D_001A4BE0).camera==1 && func_L01_0045D358(40,2,0,0))) {
-  heading=(*(Hero_004F47F0 *)&D_001A4BE0).lock_heading;
+ heading=(*(Hero_004F47F0 *)&hero_us).heading;
+ if((*(Hero_004F47F0 *)&hero_us).lock ||
+   ((*(Hero_004F47F0 *)&hero_us).camera==1 && pad_pressed_within(40,2,0,0))) {
+  heading=(*(Hero_004F47F0 *)&hero_us).lock_heading;
  }
- desired.x=func_00388960(heading)*((*(Hero_004F47F0 *)&D_001A4BE0).magnitude*0.0983333364f);
- desired.y=func_00388978(heading)*((*(Hero_004F47F0 *)&D_001A4BE0).magnitude*0.0983333364f);
+ desired.x=func_00388960(heading)*((*(Hero_004F47F0 *)&hero_us).magnitude*0.0983333364f);
+ desired.y=func_00388978(heading)*((*(Hero_004F47F0 *)&hero_us).magnitude*0.0983333364f);
  desired.z=0;
  original=desired;
- if((*(Hero_004F47F0 *)&D_001A4BE0).push_time>0) {
-  func_L01_004EC780(0.7f,0.0f);
-  push=(*(Hero_004F47F0 *)&D_001A4BE0).push;
-  vec_add_ba(&desired,&desired,&(*(Hero_004F47F0 *)&D_001A4BE0).push);
-  qzero(&(*(Hero_004F47F0 *)&D_001A4BE0).push);
+ if((*(Hero_004F47F0 *)&hero_us).push_time>0) {
+  hero_push_decay(0.7f,0.0f);
+  push=(*(Hero_004F47F0 *)&hero_us).push;
+  vec_add_ba(&desired,&desired,&(*(Hero_004F47F0 *)&hero_us).push);
+  qzero(&(*(Hero_004F47F0 *)&hero_us).push);
  }
- amount=-((*(Hero_004F47F0 *)&D_001A4BE0).velocity.x*desired.x+
-          (*(Hero_004F47F0 *)&D_001A4BE0).velocity.y*desired.y);
+ amount=-((*(Hero_004F47F0 *)&hero_us).velocity.x*desired.x+
+          (*(Hero_004F47F0 *)&hero_us).velocity.y*desired.y);
  if(amount>0) {
   amount/=func_003887A0(&desired);
-  amount/=func_003887A0(&(*(Hero_004F47F0 *)&D_001A4BE0).velocity);
+  amount/=func_003887A0(&(*(Hero_004F47F0 *)&hero_us).velocity);
  }
  if(amount>1) amount=1;
  if(amount<0) amount=0;
- step=(*(Hero_004F47F0 *)&D_001A4BE0).magnitude*0.000680555589f;
+ step=(*(Hero_004F47F0 *)&hero_us).magnitude*0.000680555589f;
  step+=amount*0.000555555569f;
- if(D_001D52FC->active) step=0.000305555557f;
- if((*(Hero_004F47F0 *)&D_001A4BE0).state==19 &&
-    (*(Hero_004F47F0 *)&D_001A4BE0).ticks<15 &&
-    (*(Hero_004F47F0 *)&D_001A4BE0).speed<0.0500000045f) step=0.00305555575f;
- if((*(Hero_004F47F0 *)&D_001A4BE0).speed>0.0983333364f) step=0.00361111108f;
- if((*(Hero_004F47F0 *)&D_001A4BE0).push_time>0) {
+ if(hero_pad_us->active) step=0.000305555557f;
+ if((*(Hero_004F47F0 *)&hero_us).state==19 &&
+    (*(Hero_004F47F0 *)&hero_us).ticks<15 &&
+    (*(Hero_004F47F0 *)&hero_us).speed<0.0500000045f) step=0.00305555575f;
+ if((*(Hero_004F47F0 *)&hero_us).speed>0.0983333364f) step=0.00361111108f;
+ if((*(Hero_004F47F0 *)&hero_us).push_time>0) {
   component=-func_00388730(&original,&push);
   length=func_00388770(&original);
   if(length>0) component/=length;
   length=func_003887A0(&push);
   rate=(length-component)/length*0.000833333354f;
-  if((*(Hero_004F47F0 *)&D_001A4BE0).stick<0.3f && rate<0.000833333354f) rate=0.000833333354f;
+  if((*(Hero_004F47F0 *)&hero_us).stick<0.3f && rate<0.000833333354f) rate=0.000833333354f;
   if(rate>step) step=rate;
  }
- vec_sub_ab(&delta,&desired,((u8 *)&D_001A4BE0+0x140));
+ vec_sub_ab(&delta,&desired,((u8 *)&hero_us+0x140));
  delta.z=0;
  if(func_00388770(&delta)>step) func_00388830(&delta,&delta,step);
- vec_add_ab(((u8 *)&D_001A4BE0+0xf0),((u8 *)&D_001A4BE0+0x140),&delta);
- if((*(Hero_004F47F0 *)&D_001A4BE0).slope_angle>0.0872664600610733f) {
+ vec_add_ab(((u8 *)&hero_us+0xf0),((u8 *)&hero_us+0x140),&delta);
+ if((*(Hero_004F47F0 *)&hero_us).slope_angle>0.0872664600610733f) {
   f32 slope_heading,slope_rate,slope_amount;
-  slope_heading=func_00388A28((*(Hero_004F47F0 *)&D_001A4BE0).slope.x,(*(Hero_004F47F0 *)&D_001A4BE0).slope.y);
-  slope_amount=(*(Hero_004F47F0 *)&D_001A4BE0).slope_angle*0.13333334f/0.7853981852531433f;
-  slope_rate=(*(Hero_004F47F0 *)&D_001A4BE0).slope_angle*0.00236111111f/0.7853981852531433f;
+  slope_heading=func_00388A28((*(Hero_004F47F0 *)&hero_us).slope.x,(*(Hero_004F47F0 *)&hero_us).slope.y);
+  slope_amount=(*(Hero_004F47F0 *)&hero_us).slope_angle*0.13333334f/0.7853981852531433f;
+  slope_rate=(*(Hero_004F47F0 *)&hero_us).slope_angle*0.00236111111f/0.7853981852531433f;
   delta.x=func_00388960(slope_heading)*slope_amount;
   delta.y=func_00388978(slope_heading)*slope_amount;
   delta.z=0;
-  vec_sub_ba(&other,&delta,((u8 *)&D_001A4BE0+0xf0));
+  vec_sub_ba(&other,&delta,((u8 *)&hero_us+0xf0));
   other.z=0;
   if(func_00388770(&other)>slope_rate) func_00388830(&other,&other,slope_rate);
-  vec_add_ab(((u8 *)&D_001A4BE0+0xf0),((u8 *)&D_001A4BE0+0xf0),&other);
+  vec_add_ab(((u8 *)&hero_us+0xf0),((u8 *)&hero_us+0xf0),&other);
  }
- delta=*(vu0_v4 *)((u8 *)&D_001A4BE0+0xf0);
+ delta=*(vu0_v4 *)((u8 *)&hero_us+0xf0);
  delta.z=0;
- (*(Hero_004F47F0 *)&D_001A4BE0).alignment=func_00388730(&delta,&desired);
+ (*(Hero_004F47F0 *)&hero_us).alignment=func_00388730(&delta,&desired);
  { f32 length=func_00388770(&desired);
- if(length>0) (*(Hero_004F47F0 *)&D_001A4BE0).alignment/=length*0.0983333364f; }
+ if(length>0) (*(Hero_004F47F0 *)&hero_us).alignment/=length*0.0983333364f; }
  func_L01_004EB5D0_004F09E8(0);
- if((*(Hero_004F47F0 *)&D_001A4BE0).last_slope<0.01745329238474369f &&
-    (*(Hero_004F47F0 *)&D_001A4BE0).last_angle>0.0872664600610733f) {
-  func_003886E8((Vec4ED3B8 *)((u8 *)&D_001A4BE0+0xf0),(Vec4ED3B8 *)((u8 *)&D_001A4BE0+0xf0),
-                func_00388960((*(Hero_004F47F0 *)&D_001A4BE0).last_angle));
+ if((*(Hero_004F47F0 *)&hero_us).last_slope<0.01745329238474369f &&
+    (*(Hero_004F47F0 *)&hero_us).last_angle>0.0872664600610733f) {
+  func_003886E8((Vec4f *)((u8 *)&hero_us+0xf0),(Vec4f *)((u8 *)&hero_us+0xf0),
+                func_00388960((*(Hero_004F47F0 *)&hero_us).last_angle));
  }
- (*(Hero_004F47F0 *)&D_001A4BE0).last_slope=(*(Hero_004F47F0 *)&D_001A4BE0).last_angle;
- if(fabs_asm((*(Hero_004F47F0 *)&D_001A4BE0).z-(*(Hero_004F47F0 *)&D_001A4BE0).floor)<0.15f)
-  (*(Hero_004F47F0 *)&D_001A4BE0).z=(*(Hero_004F47F0 *)&D_001A4BE0).floor;
+ (*(Hero_004F47F0 *)&hero_us).last_slope=(*(Hero_004F47F0 *)&hero_us).last_angle;
+ if(fabs_asm((*(Hero_004F47F0 *)&hero_us).z-(*(Hero_004F47F0 *)&hero_us).floor)<0.15f)
+  (*(Hero_004F47F0 *)&hero_us).z=(*(Hero_004F47F0 *)&hero_us).floor;
 }
 /* localdecomp:end func_L01_004F09E8 */

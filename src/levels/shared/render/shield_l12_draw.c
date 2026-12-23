@@ -1,9 +1,13 @@
 #include "common.h"
+#include "names/levels/data_12.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_12.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     void (*f0)(void *);
     void (*f4)(void *);
-} S_3E40A0;
+} Class19E1Interface;
 
 /* localdecomp:start func_L12_003E61E0 */
 #include "vu0.h"
@@ -14,84 +18,84 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x4C];
-    f32 f4C;
+    f32 radius;
     s32 i50;
     u8 pad54[0x5C - 0x54];
-    f32 f5C;
-} Var_003E61E0;
+    f32 growth;
+} ShieldDrawVars;
 
 typedef struct {
     u8 pad000[0x250];
     s32 r;
     s32 g;
     s32 b;
-} Rgb_003E61E0;
+} LevelFogRecord;
 
-extern s32 func_0038DC20(void *, f32);
-extern f32 func_0038CF00(void *, void *);
-extern void func_003A9440(s32, unsigned long);
-extern s32 func_0038DBD8(s32, s32, f32);
-extern f32 func_0038D098(f32);
-extern f32 func_0038D0B0(f32);
-extern f32 func_0038DB48(f32);
-extern void func_0038D328(void *, void *);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_0038D5F0(void *, void *, void *);
-extern void func_L12_0040DEE0(void *, s32, s32, s32, s32, f32, f32, f32);
+extern s32 sphere_frustum_classify(void *, f32);
+extern f32 vec_distance(void *, void *);
+extern void packet_set_gs_register(s32, unsigned long);
+extern s32 colour_lerp(s32, s32, f32);
+extern f32 fast_cos(f32);
+extern f32 fast_sin(f32);
+extern f32 angle_wrap_front(f32);
+extern void matrix_from_angles(void *, void *);
+extern void vec_scale(void *, void *, f32);
+extern void matrix_multiply(void *, void *, void *);
+extern void fx_sphere_draw(void *, s32, s32, s32, s32, f32, f32, f32);
 
-extern u8 D_L12_001E2700[];
-extern s32 D_L12_001DF840;
-extern Rgb_003E61E0 D_L12_001E72C0;
+extern u8 view_camera_position[];
+extern s32 level_frame_counter_rilgar;
+extern LevelFogRecord level_fog_record_rilgar;
 
-extern f32 D_L12_001DF2F0;
+extern f32 shield_l12_fade_distance;
 __asm__(".extern D_L12_001DF2F0, 4");
-extern s32 D_L12_001DF324;
+extern s32 shield_l12_shell_texture;
 __asm__(".extern D_L12_001DF324, 4");
-extern s32 D_L12_001DF328;
+extern s32 shield_l12_ripple_texture;
 __asm__(".extern D_L12_001DF328, 4");
-extern s32 D_L12_001DF32C;
+extern s32 shield_l12_shell_colour;
 __asm__(".extern D_L12_001DF32C, 4");
-extern s32 D_L12_001DF330;
+extern s32 shield_l12_ripple_colour;
 __asm__(".extern D_L12_001DF330, 4");
-extern s32 D_L12_001DF334;
+extern s32 shield_l12_wobble_period;
 __asm__(".extern D_L12_001DF334, 4");
-extern f32 D_L12_001DF338;
+extern f32 shield_l12_wobble_degrees;
 __asm__(".extern D_L12_001DF338, 4");
-extern f32 D_L12_001DF344;
+extern f32 shield_l12_shell_facing_threshold;
 __asm__(".extern D_L12_001DF344, 4");
-extern f32 D_L12_001DF348;
+extern f32 shield_l12_shell_facing_slope;
 __asm__(".extern D_L12_001DF348, 4");
-extern f32 D_L12_001DF34C;
+extern f32 shield_l12_ripple_facing_threshold;
 __asm__(".extern D_L12_001DF34C, 4");
-extern f32 D_L12_001DF350;
+extern f32 shield_l12_ripple_facing_slope;
 __asm__(".extern D_L12_001DF350, 4");
-extern s32 D_L12_001DF354;
+extern s32 shield_l12_scroll_period;
 __asm__(".extern D_L12_001DF354, 4");
-extern f32 D_L12_001DF358;
+extern f32 shield_l12_ripple_fade_in_start;
 __asm__(".extern D_L12_001DF358, 4");
-extern f32 D_L12_001DF35C;
+extern f32 shield_l12_ripple_fade_in_end;
 __asm__(".extern D_L12_001DF35C, 4");
-extern f32 D_L12_001DF360;
+extern f32 shield_l12_shell_fade_in_start;
 __asm__(".extern D_L12_001DF360, 4");
-extern f32 D_L12_001DF364;
+extern f32 shield_l12_shell_fade_in_end;
 __asm__(".extern D_L12_001DF364, 4");
-extern f32 D_L12_001DF368;
+extern f32 shield_l12_ripple_fade_out_start;
 __asm__(".extern D_L12_001DF368, 4");
-extern f32 D_L12_001DF36C;
+extern f32 shield_l12_ripple_fade_out_end;
 __asm__(".extern D_L12_001DF36C, 4");
-extern f32 D_L12_001DF370;
+extern f32 shield_l12_shell_fade_out_start;
 __asm__(".extern D_L12_001DF370, 4");
-extern f32 D_L12_001DF374;
+extern f32 shield_l12_shell_fade_out_end;
 __asm__(".extern D_L12_001DF374, 4");
 
 /* Draw callback for the shield: fades its layers by growth and camera distance, then draws a
    scrolling sphere and two rippling ones with fog color set to black. */
-void func_L12_003E61E0(u8 *moby) {
+void shield_l12_draw(u8 *moby) {
     V4_003E61E0 bounds;
     V4_003E61E0 angles;
     V4_003E61E0 matrix[4];
     V4_003E61E0 *pos;
-    Var_003E61E0 *pvars;
+    ShieldDrawVars *pvars;
     f32 camera_distance;
     f32 shell_alpha;
     f32 ripple_alpha;
@@ -102,98 +106,98 @@ void func_L12_003E61E0(u8 *moby) {
 
     pos = (V4_003E61E0 *)(moby + 0x10);
     bounds = *pos;
-    pvars = *(Var_003E61E0 **)(moby + 0x68);
-    bounds.w = pvars->f4C;
-    if (func_0038DC20(&bounds, (f32)*(s16 *)(moby + 0x32)) == -1) {
+    pvars = *(ShieldDrawVars **)(moby + 0x68);
+    bounds.w = pvars->radius;
+    if (sphere_frustum_classify(&bounds, (f32)*(s16 *)(moby + 0x32)) == -1) {
         return;
     }
-    camera_distance = func_0038CF00(pos, D_L12_001E2700);
+    camera_distance = vec_distance(pos, view_camera_position);
     if ((f32)*(s16 *)(moby + 0x32) < camera_distance) {
         return;
     }
     type = moby[0x20];
     if (type == 2) {
-        if (pvars->f5C < D_L12_001DF358) {
+        if (pvars->growth < shield_l12_ripple_fade_in_start) {
             ripple_alpha = 0.0f;
-        } else if (D_L12_001DF35C < pvars->f5C) {
+        } else if (shield_l12_ripple_fade_in_end < pvars->growth) {
             ripple_alpha = 1.0f;
         } else {
-            ripple_alpha = (pvars->f5C - D_L12_001DF358) / (D_L12_001DF35C - D_L12_001DF358);
+            ripple_alpha = (pvars->growth - shield_l12_ripple_fade_in_start) / (shield_l12_ripple_fade_in_end - shield_l12_ripple_fade_in_start);
         }
-        if (pvars->f5C < D_L12_001DF360) {
+        if (pvars->growth < shield_l12_shell_fade_in_start) {
             shell_alpha = 0.0f;
-        } else if (D_L12_001DF364 < pvars->f5C) {
+        } else if (shield_l12_shell_fade_in_end < pvars->growth) {
             shell_alpha = 1.0f;
         } else {
-            shell_alpha = (pvars->f5C - D_L12_001DF360) / (D_L12_001DF364 - D_L12_001DF360);
+            shell_alpha = (pvars->growth - shield_l12_shell_fade_in_start) / (shield_l12_shell_fade_in_end - shield_l12_shell_fade_in_start);
         }
     } else if (type == 3) {
-        if (D_L12_001DF368 < pvars->f5C) {
+        if (shield_l12_ripple_fade_out_start < pvars->growth) {
             ripple_alpha = 1.0f;
-        } else if (pvars->f5C < D_L12_001DF36C) {
+        } else if (pvars->growth < shield_l12_ripple_fade_out_end) {
             ripple_alpha = 0.0f;
         } else {
-            ripple_alpha = (pvars->f5C - D_L12_001DF36C) / (D_L12_001DF368 - D_L12_001DF36C);
+            ripple_alpha = (pvars->growth - shield_l12_ripple_fade_out_end) / (shield_l12_ripple_fade_out_start - shield_l12_ripple_fade_out_end);
         }
-        if (D_L12_001DF370 < pvars->f5C) {
+        if (shield_l12_shell_fade_out_start < pvars->growth) {
             shell_alpha = 1.0f;
-        } else if (pvars->f5C < D_L12_001DF374) {
+        } else if (pvars->growth < shield_l12_shell_fade_out_end) {
             shell_alpha = 0.0f;
         } else {
-            shell_alpha = (pvars->f5C - D_L12_001DF374) / (D_L12_001DF370 - D_L12_001DF374);
+            shell_alpha = (pvars->growth - shield_l12_shell_fade_out_end) / (shield_l12_shell_fade_out_start - shield_l12_shell_fade_out_end);
         }
     } else {
         ripple_alpha = 1.0f;
         shell_alpha = 1.0f;
     }
-    fade_start = (f32)*(s16 *)(moby + 0x32) - D_L12_001DF2F0;
+    fade_start = (f32)*(s16 *)(moby + 0x32) - shield_l12_fade_distance;
     if (fade_start < camera_distance) {
-        f32 k = 1.0f - (camera_distance - fade_start) / D_L12_001DF2F0;
+        f32 k = 1.0f - (camera_distance - fade_start) / shield_l12_fade_distance;
         ripple_alpha *= k;
         shell_alpha *= k;
     }
-    func_003A9440(0x3D, 0);
-    scroll = (f32)(D_L12_001DF840 % D_L12_001DF354) / (f32)D_L12_001DF354;
+    packet_set_gs_register(0x3D, 0);
+    scroll = (f32)(level_frame_counter_rilgar % shield_l12_scroll_period) / (f32)shield_l12_scroll_period;
     if (0.0f < shell_alpha) {
         f32 phase;
 
-        color = func_0038DBD8(0x7F000000, D_L12_001DF32C, shell_alpha);
+        color = colour_lerp(0x7F000000, shield_l12_shell_colour, shell_alpha);
         qzero(&angles);
-        phase = (f32)(D_L12_001DF840 % D_L12_001DF334) / (f32)D_L12_001DF334;
+        phase = (f32)(level_frame_counter_rilgar % shield_l12_wobble_period) / (f32)shield_l12_wobble_period;
         phase = (phase + phase) * 3.1415927f - 3.1415927f;
-        angles.z = func_0038DB48(func_0038D098(phase) * (D_L12_001DF338 * 0.017453292f));
-        func_0038D328(matrix, &angles);
-        func_0038CE20(&matrix[0], &matrix[0], pvars->f4C);
-        func_0038CE20(&matrix[1], &matrix[1], pvars->f4C);
-        func_0038CE20(&matrix[2], &matrix[2], pvars->f4C);
-        func_0038D5F0(matrix, moby + 0xC0, matrix);
+        angles.z = angle_wrap_front(fast_cos(phase) * (shield_l12_wobble_degrees * 0.017453292f));
+        matrix_from_angles(matrix, &angles);
+        vec_scale(&matrix[0], &matrix[0], pvars->radius);
+        vec_scale(&matrix[1], &matrix[1], pvars->radius);
+        vec_scale(&matrix[2], &matrix[2], pvars->radius);
+        matrix_multiply(matrix, moby + 0xC0, matrix);
         matrix[3] = *(V4_003E61E0 *)(moby + 0x10);
-        func_L12_0040DEE0(matrix, D_L12_001DF324, color, pvars->i50, 1, scroll + 0.5f, D_L12_001DF344, D_L12_001DF348);
+        fx_sphere_draw(matrix, shield_l12_shell_texture, color, pvars->i50, 1, scroll + 0.5f, shield_l12_shell_facing_threshold, shield_l12_shell_facing_slope);
     }
     if (0.0f < ripple_alpha) {
         f32 phase;
 
-        color = func_0038DBD8(0x7F000000, D_L12_001DF330, ripple_alpha);
+        color = colour_lerp(0x7F000000, shield_l12_ripple_colour, ripple_alpha);
         qzero(&angles);
-        phase = (f32)((D_L12_001DF840 + D_L12_001DF334 / 2) % D_L12_001DF334) / (f32)D_L12_001DF334 * 2.0f * 3.1415927f - 3.1415927f;
-        angles.z = func_0038DB48(func_0038D098(phase) * (D_L12_001DF338 * 0.017453292f));
-        func_0038D328(matrix, &angles);
-        func_0038CE20(&matrix[0], &matrix[0], pvars->f4C);
-        func_0038CE20(&matrix[1], &matrix[1], pvars->f4C);
-        func_0038CE20(&matrix[2], &matrix[2], pvars->f4C);
-        func_0038D5F0(matrix, moby + 0xC0, matrix);
+        phase = (f32)((level_frame_counter_rilgar + shield_l12_wobble_period / 2) % shield_l12_wobble_period) / (f32)shield_l12_wobble_period * 2.0f * 3.1415927f - 3.1415927f;
+        angles.z = angle_wrap_front(fast_cos(phase) * (shield_l12_wobble_degrees * 0.017453292f));
+        matrix_from_angles(matrix, &angles);
+        vec_scale(&matrix[0], &matrix[0], pvars->radius);
+        vec_scale(&matrix[1], &matrix[1], pvars->radius);
+        vec_scale(&matrix[2], &matrix[2], pvars->radius);
+        matrix_multiply(matrix, moby + 0xC0, matrix);
         matrix[3] = *(V4_003E61E0 *)(moby + 0x10);
-        func_L12_0040DEE0(matrix, D_L12_001DF328, color, pvars->i50, 1, scroll, D_L12_001DF34C, D_L12_001DF350);
+        fx_sphere_draw(matrix, shield_l12_ripple_texture, color, pvars->i50, 1, scroll, shield_l12_ripple_facing_threshold, shield_l12_ripple_facing_slope);
         qzero(&angles);
-        angles.z = func_0038DB48(func_0038D0B0(phase) * (D_L12_001DF338 * 0.017453292f));
-        func_0038D328(matrix, &angles);
-        func_0038CE20(&matrix[0], &matrix[0], pvars->f4C);
-        func_0038CE20(&matrix[1], &matrix[1], pvars->f4C);
-        func_0038CE20(&matrix[2], &matrix[2], pvars->f4C);
-        func_0038D5F0(matrix, moby + 0xC0, matrix);
+        angles.z = angle_wrap_front(fast_sin(phase) * (shield_l12_wobble_degrees * 0.017453292f));
+        matrix_from_angles(matrix, &angles);
+        vec_scale(&matrix[0], &matrix[0], pvars->radius);
+        vec_scale(&matrix[1], &matrix[1], pvars->radius);
+        vec_scale(&matrix[2], &matrix[2], pvars->radius);
+        matrix_multiply(matrix, moby + 0xC0, matrix);
         matrix[3] = *(V4_003E61E0 *)(moby + 0x10);
-        func_L12_0040DEE0(matrix, D_L12_001DF328, color, pvars->i50, 1, scroll + 0.5f, D_L12_001DF34C, D_L12_001DF350);
+        fx_sphere_draw(matrix, shield_l12_ripple_texture, color, pvars->i50, 1, scroll + 0.5f, shield_l12_ripple_facing_threshold, shield_l12_ripple_facing_slope);
     }
-    func_003A9440(0x3D, (unsigned long)D_L12_001E72C0.r | ((unsigned long)D_L12_001E72C0.g << 8) | ((unsigned long)D_L12_001E72C0.b << 16));
+    packet_set_gs_register(0x3D, (unsigned long)level_fog_record_rilgar.r | ((unsigned long)level_fog_record_rilgar.g << 8) | ((unsigned long)level_fog_record_rilgar.b << 16));
 }
 /* localdecomp:end func_L12_003E61E0 */

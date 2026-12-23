@@ -1,33 +1,34 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
 
 /* NTSC-U counterpart of func_L39_006DA3F8 (src/levels/39_multiplayer_menu/L39_006D9FD8.c) */
-typedef struct Loc_006DA090 {
+typedef struct MpPrivateMessageRequest {
     s16 f00;
     u8 pad02[0x26];
     s32 f28;
     s32 f2C;
     u8 f30[0x40];
-} Loc_006DA090;
-typedef struct Obj_006DA090 {
+} MpPrivateMessageRequest;
+typedef struct MpLobbyContextHead {
     u8 pad00[0x10];
     s32 f10;
     s32 f14;
     u8 pad18[0x38];
     s32 f50;
     s32 f54;
-} Obj_006DA090;
+} MpLobbyContextHead;
 
 /* declared by functions of L39_006D8E90.c, which this file was cut from */
-extern Obj_006DA090 *D_L39_0024D860;
+extern MpLobbyContextHead *mp_lobby_context_us;
 s32 func_001206F4(void *, s32);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 void func_001962D8(void *);
 s32 func_001962E8(void);
 void func_00195500(void);
-extern s32 func_L39_006D5F80(void *);
-void func_L39_005945F0(void *, void *, s32);
-extern Obj_006DA090 *D_L39_0024D860 __attribute__((section(".data")));
+extern s32 net_request_check_timeout_us(void *);
+void text_to_utf8_n(void *, void *, s32);
+extern MpLobbyContextHead *mp_lobby_context_us __attribute__((section(".data")));
 
 typedef struct {
  int f0; char f4; char pad5[0xBB]; char fC0; char padC1[0x23];
@@ -39,25 +40,25 @@ typedef struct {
 } Type1;
 s32 func_L39_006DD608_006D78A0(s32, void *, s32);
 s32 func_001206F4(void *, s32);
-void func_L39_005945F0(void *, void *, s32);
+void text_to_utf8_n(void *, void *, s32);
 void *func_0017EC38(void *);
 void func_001962D8(void *);
 s32 func_001962E8(void);
-extern u16 D_L39_0024A050[];
+extern u16 mp_channel_message_id_us[];
 s32 func_L39_006E16A0_006D78A0(void *, s32, s32, s32);
 typedef struct {
     s32 f0;
     s32 f4;
     s32 f8;
-} Q_006DA1C0;
+} CreateRequest;
 typedef struct {
     u8 pad0[0x15C];
     u8 f15C;
     u8 f15D;
     u8 pad15E[0x16];
     s32 f174;
-    Q_006DA1C0 f178;
-    Q_006DA1C0 f184;
+    CreateRequest f178;
+    CreateRequest f184;
     s32 f190;
     s32 f194;
 } S_006DA1C0;
@@ -108,14 +109,14 @@ typedef struct {
     s32 f6C;
     s32 f70;
     s32 f74;
-} Src_006DA3F8;
+} CreateRecord;
 typedef struct {
     u8 pad0[0xC0];
     u8 fC0;
     u8 padC1[0x1B];
     s32 fDC;
     s32 fE0;
-} S_006DA3F8;
+} CreateState;
 typedef struct {
     u8 pad0;
     u8 f1;
@@ -128,11 +129,11 @@ typedef struct {
     u8 f1C;
     u8 pad1D[0x33];
     s32 f50;
-} G_006DA3F8;
+} CreateLobby;
 typedef struct {
     u8 pad0[0x2DC];
     s32 f2DC;
-} P_006DA3F8;
+} CreateNetwork;
 
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
@@ -140,21 +141,21 @@ s32 func_00183CCC_006D78A0(void);
 void *func_0017E890_006D78A0(void *, void (*)(void), s32);
 void func_00197EC0_006D78A0(void);
 void func_00195500(void);
-extern P_006DA3F8 D_001A5E50_006D78A0;
+extern CreateNetwork D_001A5E50_006D78A0;
 
 /* Starts a request from a local record built from a source struct (name, ids and 32-byte text),
  * pumps the system until it completes or fails, and returns 1 on success or 0 on failure with an
  * error code such as 0x40 in the global state. */
-s32 func_L39_006D78A0(S_006DA3F8 *a0, Src_006DA3F8 *a1, s32 *a2) {
+s32 mp_channel_create_us(CreateState *a0, CreateRecord *a1, s32 *a2) {
     Loc_006DA3F8 loc;
-    G_006DA3F8 *g = (G_006DA3F8 *)D_L39_0024D860;
+    CreateLobby *g = (CreateLobby *)mp_lobby_context_us;
     s32 x = g->f50;
     s32 r;
-    P_006DA3F8 *p;
+    CreateNetwork *p;
     s32 v;
 
     func_0011D534((s32)&loc, 0, sizeof(loc));
-    loc.f00 = D_L39_0024A050[0];
+    loc.f00 = mp_channel_message_id_us[0];
     func_001206F4((u8 *)&loc + 0x15, x);
     loc.f28 = func_00183CCC_006D78A0();
     loc.f2C = a1->f60;
@@ -163,8 +164,8 @@ s32 func_L39_006D78A0(S_006DA3F8 *a0, Src_006DA3F8 *a1, s32 *a2) {
     loc.f98 = a1->f6C;
     loc.f9C = a1->f70;
     loc.fA0 = a1->f74;
-    func_L39_005945F0(loc.f30, a1->f00, 0x40);
-    func_L39_005945F0(loc.f70, a1->f40, 0x20);
+    text_to_utf8_n(loc.f30, a1->f00, 0x40);
+    text_to_utf8_n(loc.f70, a1->f40, 0x20);
     a0->fC0 = 1;
     g->f1 = 1;
     r = 1;
@@ -183,7 +184,7 @@ s32 func_L39_006D78A0(S_006DA3F8 *a0, Src_006DA3F8 *a1, s32 *a2) {
         g->f1C = 1;
         func_00195500();
         g->f1C = 0;
-        if (func_L39_006D5F80((u8 *)g) == 0) {
+        if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }

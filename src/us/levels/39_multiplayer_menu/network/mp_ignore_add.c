@@ -1,25 +1,27 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_006D6210 (src/levels/39_multiplayer_menu/L39_006D5208.c) */
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
 s32 func_001206F4(void *, s32);
 s32 func_0012DCB0(void);
 long func_00130760(s32, long);
 void func_001962D8(s32);
 s32 func_001962E8(void);
 void func_00195500(void);
-s32 func_L39_006D5F80(u8 *);
-extern void *D_L39_0024D860;
-extern void *D_L39_0024D860;
-extern u8 D_001A5E50[];
+s32 net_request_check_timeout_us(u8 *);
+extern void *mp_lobby_context_us;
+extern void *mp_lobby_context_us;
+extern u8 mp_network_state_us[];
 s32 func_001206F4(void *, s32);
 s32 func_0012DCB0(void);
 long func_00130760(s32, long);
 void func_001962D8(s32);
 s32 func_001962E8(void);
 void func_00195500(void);
-s32 func_L39_006D5F80(u8 *);
+s32 net_request_check_timeout_us(u8 *);
 s32 func_0012DCB0(void);
 long func_00130760(s32, long);
 s32 func_0012DCB0(void);
@@ -28,7 +30,7 @@ void func_001962D8(s32);
 s32 func_001962E8(void);
 s32 func_0012DCB0(void);
 long func_00130760(s32, long);
-extern u16 D_L39_00249E90[];
+extern u16 mp_ignore_message_id_us[];
 s32 func_0012DCB0(void);
 long func_00130760(s32, long);
 void func_001962D8(s32);
@@ -40,7 +42,7 @@ typedef struct {
     u8 f14;
     u8 pad15[3];
     s32 f18;
-} S_006D6210;
+} AddState;
 typedef struct {
     u8 pad0;
     u8 f1;
@@ -53,17 +55,17 @@ typedef struct {
     u8 f1C;
     u8 pad1D[0x50 - 0x1D];
     s32 f50;
-} G_006D6210;
+} AddLobby;
 typedef struct {
     u16 f0;
     u8 pad2[0x26];
     s32 f28;
-} Loc_006D6210;
+} AddRequest;
 __asm__(".extern D_L39_0024D860, 16");
-extern void *D_L39_0024D860;
-extern u16 D_L39_00249E90[];
-extern u8 D_00197D80[];
-extern u8 D_001A5E50[];
+extern void *mp_lobby_context_us;
+extern u16 mp_ignore_message_id_us[];
+extern u8 net_forward_ignore_add_callback_us[];
+extern u8 mp_network_state_us[];
 s32 func_001206F4(void *, s32);
 s32 func_0012DCB0(void);
 long func_00130760(s32, long);
@@ -71,28 +73,28 @@ s32 func_0017EF20(void *, void *, s32);
 void func_001962D8(s32);
 s32 func_001962E8(void);
 void func_00195500(void);
-s32 func_L39_006D5F80(u8 *);
+s32 net_request_check_timeout_us(u8 *);
 
 /* Sends a network request built from arg1, waits until its done flag clears, records error code
  * 0x38 on abort, and returns 0 for reply -0x3DD or after reply -0x3DC records the error; else 1. */
-s32 func_L39_006D3A80(S_006D6210 *arg0, s32 arg1) {
-    Loc_006D6210 loc;
-    G_006D6210 *g;
+s32 mp_ignore_add_us(AddState *arg0, s32 arg1) {
+    AddRequest loc;
+    AddLobby *g;
     u8 *p;
     s32 r;
     s32 n;
 
-    g = D_L39_0024D860;
+    g = mp_lobby_context_us;
     n = g->f50;
-    loc.f0 = D_L39_00249E90[0];
+    loc.f0 = mp_ignore_message_id_us[0];
     func_001206F4((u8 *)&loc + 0x15, n);
     loc.f28 = arg1;
     arg0->f14 = 1;
     g->f1 = 1;
     r = 1;
     g->f8 = func_00130760(func_0012DCB0(), 0x24000);
-    func_001962D8(func_0017EF20(&loc, D_00197D80, 0));
-    p = D_001A5E50;
+    func_001962D8(func_0017EF20(&loc, net_forward_ignore_add_callback_us, 0));
+    p = mp_network_state_us;
     while (arg0->f14 != 0) {
         if (func_001962E8() != 0 || *(s32 *)(p + 0x2DC) != 0) {
             g->f10 = 0x38;
@@ -105,7 +107,7 @@ s32 func_L39_006D3A80(S_006D6210 *arg0, s32 arg1) {
         g->f1C = 1;
         func_00195500();
         g->f1C = 0;
-        if (func_L39_006D5F80((u8 *)g) == 0) {
+        if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }

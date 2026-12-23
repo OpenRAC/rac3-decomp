@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L01_003DE3A8 */
 typedef int s128 __attribute__((mode(TI)));
@@ -17,7 +18,7 @@ extern f32 func_0037E2A8(void);
 extern f32 func_0037E250(f32 low, f32 high);
 extern void func_00388BD0(void *dst, void *angles);
 extern void func_003BF2F8(void *dst, void *src, f32 amount);
-extern s32 func_L01_004C4A18(u8 *moby, s32 a1, f32 x, f32 y, f32 z);
+extern s32 projectile_curve_acquire(u8 *moby, s32 a1, f32 x, f32 y, f32 z);
 extern void func_003C26C8(u8 *moby);
 
 /* Spawns a class 0x1E05 moby at pos with a direction in its vars, a random rotation and spin, a
@@ -45,7 +46,7 @@ u8 *func_L01_003DE3A8(s128 *pos, s128 *dir) {
         func_003BF2F8((u8 *)vars + 0x10, moby + 0xD0, r);
         r = func_0037E250(0.25f, 0.3f);
         *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * r;
-        vars->w28 = func_L01_004C4A18(moby, 0, 1.0f, 1.0f, 1.0f);
+        vars->w28 = projectile_curve_acquire(moby, 0, 1.0f, 1.0f, 1.0f);
         func_003C26C8(moby);
     }
     return moby;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -47,12 +49,12 @@ typedef struct {
     u8 pad94[0xC];
     Vec4 xA0;
     f32 xB0;
-} S_003F1FA0;
-extern s32 func_L01_0045B968(Moby *, S_003F1FA0 *);
-extern s32 func_L01_0045BAC0(Moby *, S_003F1FA0 *);
-extern f32 func_0038CED8(void *);
-extern void func_0038CFB8(void *, void *, f32);
-extern s32 func_0038CAD0(void *);
+} MoveCollideWalker;
+extern s32 walker_collide_sphere(Moby *, MoveCollideWalker *);
+extern s32 walker_collide_boundary(Moby *, MoveCollideWalker *);
+extern f32 vec_length_xy(void *);
+extern void set_vector_length_xy(void *, void *, f32);
+extern s32 timer_tick(void *);
 
 /* walker_move_and_collide: Moves a walking unit by its velocity and slides it along level collision.
  * It runs up to 8 passes of the two collision tests, then clamps the corrected move to the speed budget (m +0xB0), lifts the unit to the start height when it is under the ground limit
@@ -61,7 +63,7 @@ extern s32 func_0038CAD0(void *);
  * @param m its walker variables.
  * @param dst the position it started the frame at.
  */
-void func_L40_003F1FA0(Moby *unit, S_003F1FA0 *walker, Vec4 *start) {
+void walker_move_and_collide(Moby *unit, MoveCollideWalker *walker, Vec4 *start) {
     Vec4 before;
     s32 any;
     s32 i;
@@ -77,8 +79,8 @@ void func_L40_003F1FA0(Moby *unit, S_003F1FA0 *walker, Vec4 *start) {
     walker->x84 = 0;
     qzero(&walker->x60);
     for (i = 0; i < 8; i++) {
-        r = func_L01_0045B968(unit, walker);
-        r |= func_L01_0045BAC0(unit, walker);
+        r = walker_collide_sphere(unit, walker);
+        r |= walker_collide_boundary(unit, walker);
         any |= r;
         if (r == 0) {
             break;
@@ -86,9 +88,9 @@ void func_L40_003F1FA0(Moby *unit, S_003F1FA0 *walker, Vec4 *start) {
     }
     if (any) {
         vec_sub_ab(&walker->xA0, &unit->pos, start);
-        len = func_0038CED8(&walker->xA0);
+        len = vec_length_xy(&walker->xA0);
         if (walker->xB0 < len) {
-            func_0038CFB8(&walker->xA0, &walker->xA0, walker->xB0);
+            set_vector_length_xy(&walker->xA0, &walker->xA0, walker->xB0);
         } else {
             walker->xB0 = len;
         }
@@ -103,10 +105,10 @@ void func_L40_003F1FA0(Moby *unit, S_003F1FA0 *walker, Vec4 *start) {
         if (walker->xB0 < walker->x28 * 0.5f) {
             walker->x80++;
         } else {
-            func_0038CAD0(&walker->x80);
+            timer_tick(&walker->x80);
         }
     } else {
-        func_0038CAD0(&walker->x80);
+        timer_tick(&walker->x80);
     }
     vec_sub_ab(&walker->x70, &unit->pos, &before);
 }

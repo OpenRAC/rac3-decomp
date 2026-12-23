@@ -1,19 +1,20 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_0050A580 */
-extern s32 func_L39_00509EA0(s32, s32, s32, s32);
+extern s32 d2i_ASN1_type_bytes(s32, s32, s32, s32);
 
 /* d2i_ASN1_PRINTABLESTRING: Decodes a DER PrintableString: d2i_ASN1_type_bytes with the printable-string mask (2).
  * Parameters: a0 an optional in/out string, a1 the in/out read pointer, a2 the bytes available. */
 s32 func_L39_0050A580(s32 a, s32 pp, s32 length) {
-    return func_L39_00509EA0(a, pp, length, 2);
+    return d2i_ASN1_type_bytes(a, pp, length, 2);
 }
 /* localdecomp:end func_L39_0050A580 */
 
 /* localdecomp:start func_L39_0050A5A0 */
 /* asn1_check_infinite_end: Checks for the two zero bytes that end an indefinite length encoding: returns 1 (and moves past them) at the end marker, or when no bytes are left; returns 0 otherwise.
  * Parameters: arg0 the in/out pointer, arg1 the bytes left. */
-s32 func_L39_0050A5A0(void **pp, s32 len) {
+s32 asn1_check_infinite_end(void **pp, s32 len) {
     void *temp_v1;
 
     if (len <= 0) {

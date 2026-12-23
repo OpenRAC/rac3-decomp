@@ -46,6 +46,7 @@ import collections
 import gzip
 import json
 import os
+import srcnames
 import symbols
 import re
 import shutil
@@ -820,7 +821,7 @@ class Source:
             p = os.path.join(ROOT, rel)
             try:
                 with open(p, errors="replace") as fh:
-                    self.cache[rel] = fh.read().split("\n")
+                    self.cache[rel] = srcnames.canon(fh.read(), keep_lines=True).split("\n")
             except OSError:
                 self.cache[rel] = []
         return self.cache[rel]

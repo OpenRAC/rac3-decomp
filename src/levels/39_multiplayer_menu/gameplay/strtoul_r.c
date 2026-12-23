@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00518A78 */
 /*
@@ -6,10 +7,10 @@
  * 0x for hex, 0 for octal, else decimal), as newlib's _strtoul_r does. Skips white space and
  * takes a sign. Stores the first unparsed character in *endptr when endptr is not 0. On
  * overflow it returns 0xFFFFFFFF and stores 0x22 (ERANGE) in *err. Its caller is inet_aton
- * (func_L39_00518C30).
+ * (`inet_aton`).
  */
 /* newlib-style _strtoul_r (args: nptr, endptr, base, errno ptr) */
-u32 func_L39_00518A78(const char *nptr, char **endptr, s32 base, s32 *err) {
+u32 dnas_strtoul_r(const char *nptr, char **endptr, s32 base, s32 *err) {
     const char *cur = nptr;
     u32 accum;
     u8 ch;

@@ -1,4 +1,10 @@
 #include "common.h"
+#include "names/levels/data_41.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_41.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/effects/destructible_burst_effects.h"
 
 typedef struct { u8 bytes[8]; } __attribute__((packed)) B8_0041C778;
 typedef struct { f32 v[8]; } __attribute__((aligned(16))) B32_0041C778;
@@ -12,19 +18,19 @@ typedef struct {
     s32 delay;
     s32 ownArg;
     s32 otherArg;
-} P_0041C778;
+} DestructibleVars;
 
 typedef struct {
     u8 p[0x10];
     void *collision;
-} C_0041C778;
+} DestructibleClass;
 
 typedef struct {
     u8 p[0x10];
     f32 pos[4];
     u8 state;
     u8 p21[3];
-    C_0041C778 *cl;
+    DestructibleClass *cl;
     u8 p28[4];
     f32 scale;
     u8 byte30;
@@ -32,18 +38,18 @@ typedef struct {
     u16 distance;
     u16 flags;
     u8 p36[0x32];
-    P_0041C778 *vars;
+    DestructibleVars *vars;
     u8 p6C[0x2C];
     void *collision;
     u8 p9C[0xC];
     u8 hit;
     u8 pA9[0x57];
-} M_0041C778;
+} DestructibleMoby;
 
 typedef struct {
     u8 p[0x2C];
     f32 damage;
-} H_0041C778;
+} DestructibleHit;
 
 typedef struct {
     u8 p[0x20];
@@ -51,133 +57,133 @@ typedef struct {
     s32 p24;
     s32 duration;
     s32 timer;
-} F_0041C778;
+} CameraShakeView;
 
 /* the moby table pointer at 0x24865C in level 41, read here both through $gp (this alias:
    gp + 0x69C in levels 41 and 51, gp + 0x59C in levels 42, 45 and 52, where the variable
-   is at 0x24855C) and with %hi/%lo (D_L41_0024865C) */
-extern M_0041C778 *D_L41_0024865C_0041C778;
+   is at 0x24855C) and with %hi/%lo (`moby_array`) */
+extern DestructibleMoby *moby_array_0041C778;
 __asm__(".extern D_L41_0024865C_0041C778, 4");
 
 /* localdecomp:start func_L41_0041C568 */
 #include "vu0.h"
 
-extern s32 D_002412DC_0041C568;
+extern s32 mp_current_level_0041C568;
 __asm__(".extern D_002412DC_0041C568, 16");
-extern u8 D_L41_00242930[] __attribute__((section(".sdata")));
-extern s32 D_L41_002477BC;
+extern u8 zero_vector[] __attribute__((section(".sdata")));
+extern s32 destructible_burst_count;
 __asm__(".extern D_L41_002477BC, 4");
-extern f32 D_L41_002477C4;
+extern f32 destructible_burst_smoke_size_min;
 __asm__(".extern D_L41_002477C4, 4");
-extern f32 D_L41_002477C8;
+extern f32 destructible_burst_smoke_size_max;
 __asm__(".extern D_L41_002477C8, 4");
-extern f32 D_L41_002477CC;
+extern f32 destructible_burst_smoke_speed_min;
 __asm__(".extern D_L41_002477CC, 4");
-extern f32 D_L41_002477D0;
+extern f32 destructible_burst_smoke_speed_max;
 __asm__(".extern D_L41_002477D0, 4");
-extern f32 D_L41_002477D4;
+extern f32 destructible_burst_smoke_rise_min;
 __asm__(".extern D_L41_002477D4, 4");
-extern f32 D_L41_002477D8;
+extern f32 destructible_burst_smoke_rise_max;
 __asm__(".extern D_L41_002477D8, 4");
-extern f32 D_L41_002477DC;
+extern f32 destructible_burst_height;
 __asm__(".extern D_L41_002477DC, 4");
 
-extern s32 func_L41_0041C2E8(f32 *, f32);
-extern f32 func_L39_005B4410(f32, f32);
-extern void func_0038CE20(void *, void *, f32);
-extern void func_L41_0041B350(void *, s32, f32, f32, f32, f32, f32, f32, f32);
-extern void func_L41_0041C430(void *);
-extern void func_L41_0041B858(M_0041C778 *);
+extern s32 point_in_view(f32 *, f32);
+extern f32 rand_range_mp(f32, f32);
+extern void vec_scale(void *, void *, f32);
+extern void smoke_puff_burst(void *, s32, f32, f32, f32, f32, f32, f32, f32);
+extern void spark_burst_emit_fixed(void *);
+extern void destructible_spark_burst(DestructibleMoby *);
 
-/* destructible_burst_effects: when the machine is on screen (func_L41_0041C2E8, 64) throws a ring of sparks and smoke above it (z 1.9 for level 0x2D, else the table value) and makes the two linked parts (pVar +0x8 and +0xC) with health left spark as well.
+/* destructible_burst_effects: when the machine is on screen (`point_in_view`, 64) throws a ring of sparks and smoke above it (z 1.9 for level 0x2D, else the table value) and makes the two linked parts (pVar +0x8 and +0xC) with health left spark as well.
  * @param moby the machine */
-void func_L41_0041C568(M_0041C778 *moby) {
+void destructible_burst_effects(DestructibleMoby *moby) {
     u8 *machine_vars = (u8 *)moby->vars;
     f32 z;
     f32 rangeA;
     f32 rangeB;
     s32 i;
     s32 id;
-    M_0041C778 *part;
+    DestructibleMoby *part;
 
-    if (func_L41_0041C2E8(moby->pos, 64.0f) != 0) {
-        if (D_002412DC_0041C568 == 0x2D) {
+    if (point_in_view(moby->pos, 64.0f) != 0) {
+        if (mp_current_level_0041C568 == 0x2D) {
             z = 1.9f;
             rangeA = 3.0f;
             rangeB = 7.5f;
         } else {
-            z = D_L41_002477DC;
+            z = destructible_burst_height;
             rangeA = 2.8f;
             rangeB = 8.5f;
         }
-        for (i = 0; i < D_L41_002477BC; i++) {
+        for (i = 0; i < destructible_burst_count; i++) {
             vu0_v4 out;
             vu0_v4 off;
             vu0_v4 tmp;
 
-            func_0038CE20(&tmp, (u8 *)moby + 0xC0, func_L39_005B4410(-rangeA, rangeA));
-            vec_add_ba(&off, &tmp, D_L41_00242930);
-            func_0038CE20(&tmp, (u8 *)moby + 0xD0, func_L39_005B4410(-rangeB, rangeB));
+            vec_scale(&tmp, (u8 *)moby + 0xC0, rand_range_mp(-rangeA, rangeA));
+            vec_add_ba(&off, &tmp, zero_vector);
+            vec_scale(&tmp, (u8 *)moby + 0xD0, rand_range_mp(-rangeB, rangeB));
             vec_add_ab(&off, &tmp, &off);
             off.z = z;
             vec_add_ba(&out, moby->pos, &off);
-            func_L41_0041B350(&out, 3, 16.0f, D_L41_002477C4, D_L41_002477C8, D_L41_002477CC,
-                              D_L41_002477D0, D_L41_002477D4, D_L41_002477D8);
-            func_L41_0041C430(&out);
+            smoke_puff_burst(&out, 3, 16.0f, destructible_burst_smoke_size_min, destructible_burst_smoke_size_max, destructible_burst_smoke_speed_min,
+                              destructible_burst_smoke_speed_max, destructible_burst_smoke_rise_min, destructible_burst_smoke_rise_max);
+            spark_burst_emit_fixed(&out);
         }
         id = *(s32 *)(machine_vars + 8);
-        part = id < 0 ? 0 : &D_L41_0024865C_0041C778[id];
+        part = id < 0 ? 0 : &moby_array_0041C778[id];
         if (part != 0 && 0.0f < *(f32 *)((u8 *)part->vars + 4)) {
-            func_L41_0041B858(part);
+            destructible_spark_burst(part);
         }
         id = *(s32 *)(machine_vars + 0xC);
-        part = id < 0 ? 0 : &D_L41_0024865C_0041C778[id];
+        part = id < 0 ? 0 : &moby_array_0041C778[id];
         if (part != 0 && 0.0f < *(f32 *)((u8 *)part->vars + 4)) {
-            func_L41_0041B858(part);
+            destructible_spark_burst(part);
         }
     }
 }
 /* localdecomp:end func_L41_0041C568 */
 
 /* localdecomp:start func_L41_0041C778 */
-extern M_0041C778 *D_L41_0024865C;
-extern u8 D_L41_00242930[] __attribute__((section(".sdata")));
-extern B8_0041C778 D_L41_002477E8[];
-extern B8_0041C778 D_L41_002477F0[];
-extern B32_0041C778 D_L41_00247800;
-extern F_0041C778 D_L41_0024A100;
-extern s32 D_001A5DF8[];
-extern s32 D_002412DC;
+extern DestructibleMoby *moby_array;
+extern u8 zero_vector[] __attribute__((section(".sdata")));
+extern B8_0041C778 destructible_debris_life_range[];
+extern B8_0041C778 destructible_debris_size_range[];
+extern B32_0041C778 destructible_debris_speed_range;
+extern CameraShakeView camera_shake_record_l41;
+extern s32 net_time[];
+extern s32 mp_current_level;
 __asm__(".extern D_002412DC, 16");
 
-extern void func_L41_0048B4B8(M_0041C778 *, s32);
-extern void func_L40_004897A8(M_0041C778 *, s32);
-extern H_0041C778 *func_L41_0041C1E8(M_0041C778 *);
-extern s32 func_L03_003FB6C8(void *, void *, s32);
-extern void func_L41_0041BAF8(void *, s32, u32, f32);
-extern void func_L41_0041C328(M_0041C778 *, s32);
-extern void func_L41_0041C170(M_0041C778 *, s32);
-extern s32 func_L41_0041C2E8(f32 *, f32);
-extern void func_L41_00491978(M_0041C778 *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_004398C8(M_0041C778 *, s32, f32 *);
-extern void func_L41_0041B9C8(f32 *, s32, f32, f32, f32);
-extern void func_L01_00439880(M_0041C778 *, s32 *, s32 *);
-extern void func_L40_004C5C78(s32, s32, M_0041C778 *, s32);
-extern void func_003C2880(M_0041C778 *);
+extern void tie_show_nearest(DestructibleMoby *, s32);
+extern void tie_hide_nearest(DestructibleMoby *, s32);
+extern DestructibleHit *destructible_hit_get(DestructibleMoby *);
+extern s32 mem_equal(void *, void *, s32);
+extern void smoke_plume_emit(void *, s32, u32, f32);
+extern void linked_pair_trigger_ready(DestructibleMoby *, s32);
+extern void unit_send_timer_message(DestructibleMoby *, s32);
+extern s32 point_in_view(f32 *, f32);
+extern void moby_burst_debris(DestructibleMoby *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
+extern void moby_bangle_sphere(DestructibleMoby *, s32, f32 *);
+extern void debris_and_smoke_burst(f32 *, s32, f32, f32, f32);
+extern void moby_class_bangles(DestructibleMoby *, s32 *, s32 *);
+extern void ambient_sound_start(s32, s32, DestructibleMoby *, s32);
+extern void moby_remove(DestructibleMoby *);
 
 /* destructible_update: update of a destructible machine (a level building with a damage model): state 0 hides it and hooks the linked part's light; state 1 takes the hits the linked part queues (destructible_hit_get), one every 25 frames, takes the damage off the health (pVar +0x14, maximum +0x10),
- * bursts effects at 60 % and 30 % and at 0 starts the break (func_L41_0041C170 and func_L41_0041C328). After the break timer it plays the level's break sound, throws debris from the part's bangles (func_L41_00491978), shakes the screen, swaps in the broken collision and removes the part.
+ * bursts effects at 60 % and 30 % and at 0 starts the break (`unit_send_timer_message` and `linked_pair_trigger_ready`). After the break timer it plays the level's break sound, throws debris from the part's bangles (`moby_burst_debris`), shakes the screen, swaps in the broken collision and removes the part.
  * @param moby the machine */
-void func_L41_0041C778(M_0041C778 *moby) {
+void destructible_update(DestructibleMoby *moby) {
     B8_0041C778 mask_a;
     B8_0041C778 range_b;
     B32_0041C778 speed_b;
     f32 pos[4] __attribute__((aligned(16)));
     s32 n1;
     s32 n2;
-    P_0041C778 *machine_vars = moby->vars;
-    M_0041C778 *part;
-    H_0041C778 *hit_block;
+    DestructibleVars *machine_vars = moby->vars;
+    DestructibleMoby *part;
+    DestructibleHit *hit_block;
     s32 dead;
     s32 sound;
     f32 old;
@@ -191,44 +197,44 @@ void func_L41_0041C778(M_0041C778 *moby) {
         moby->byte30 = 255;
         moby->distance = 255;
         if (machine_vars->other >= 0) {
-            M_0041C778 *initOther;
+            DestructibleMoby *initOther;
 
-            initOther = &D_L41_0024865C_0041C778[machine_vars->other];
+            initOther = &moby_array_0041C778[machine_vars->other];
             initOther->distance = 255;
             initOther->flags |= 0x4041;
-            func_L41_0048B4B8(initOther, machine_vars->otherArg);
+            tie_show_nearest(initOther, machine_vars->otherArg);
         }
         moby->collision = 0;
         moby->flags |= 0x41;
-        func_L40_004897A8(moby, machine_vars->ownArg);
+        tie_hide_nearest(moby, machine_vars->ownArg);
         machine_vars->max = machine_vars->health;
     }
     if (moby->state == 1) {
         if (machine_vars->index == -1) {
             dead = 0;
             if (machine_vars->other >= 0) {
-                part = &D_L41_0024865C[machine_vars->other];
-                hit_block = func_L41_0041C1E8(part);
+                part = &moby_array[machine_vars->other];
+                hit_block = destructible_hit_get(part);
                 if (machine_vars->delay > 0) {
                     machine_vars->delay--;
                 }
                 if (hit_block && machine_vars->delay == 0) {
                     machine_vars->delay = 25;
-                    if (!func_L03_003FB6C8(D_L41_00242930, hit_block, 16)) {
+                    if (!mem_equal(zero_vector, hit_block, 16)) {
                         if (hit_block->damage >= 8.0f) {
-                            func_L41_0041C568(moby);
+                            destructible_burst_effects(moby);
                         }
-                        func_L41_0041BAF8(hit_block, 20, 0x80555E6A, 1.0f);
+                        smoke_plume_emit(hit_block, 20, 0x80555E6A, 1.0f);
                     }
                     old = machine_vars->health;
                     mid = machine_vars->max * 0.6f;
                     low = machine_vars->max * 0.3f;
                     machine_vars->health = old - hit_block->damage;
                     if (old > mid && machine_vars->health <= mid) {
-                        func_L41_0041C328(moby, 500);
+                        linked_pair_trigger_ready(moby, 500);
                     }
                     if (old > low && machine_vars->health <= low) {
-                        func_L41_0041C328(moby, 500);
+                        linked_pair_trigger_ready(moby, 500);
                     }
                     if (machine_vars->health <= 0.0f) {
                         machine_vars->health = 0.0f;
@@ -238,42 +244,42 @@ void func_L41_0041C778(M_0041C778 *moby) {
                 part->hit = 255;
             }
             if (dead) {
-                func_L41_0041C170(moby, 250);
-                func_L41_0041C328(moby, 500);
-                func_L41_0041C328(moby, 1000);
+                unit_send_timer_message(moby, 250);
+                linked_pair_trigger_ready(moby, 500);
+                linked_pair_trigger_ready(moby, 1000);
             }
         }
-        if (machine_vars->index >= 0 && machine_vars->index < D_001A5DF8[0] && machine_vars->other >= 0) {
-            part = &D_L41_0024865C_0041C778[machine_vars->other];
-            if (func_L41_0041C2E8(moby->pos, 64.0f)) {
-                mask_a = D_L41_002477E8[0];
-                range_b = D_L41_002477F0[0];
-                speed_b = D_L41_00247800;
-                func_L41_00491978(part, &speed_b, &range_b, &mask_a, 65535, -1, -1, 1, 65535, 255, 0);
-                func_L01_004398C8(part, 0, pos);
-                func_L41_0041B9C8(pos, 5, 1.0f, 6.0f, 12.0f);
-                func_L41_0041BAF8(pos, 20, 0x80555E6A, 1.5f);
-                func_L01_00439880(moby, &n1, &n2);
+        if (machine_vars->index >= 0 && machine_vars->index < net_time[0] && machine_vars->other >= 0) {
+            part = &moby_array_0041C778[machine_vars->other];
+            if (point_in_view(moby->pos, 64.0f)) {
+                mask_a = destructible_debris_life_range[0];
+                range_b = destructible_debris_size_range[0];
+                speed_b = destructible_debris_speed_range;
+                moby_burst_debris(part, &speed_b, &range_b, &mask_a, 65535, -1, -1, 1, 65535, 255, 0);
+                moby_bangle_sphere(part, 0, pos);
+                debris_and_smoke_burst(pos, 5, 1.0f, 6.0f, 12.0f);
+                smoke_plume_emit(pos, 20, 0x80555E6A, 1.5f);
+                moby_class_bangles(moby, &n1, &n2);
                 if (n2 >= 2) {
-                    func_L01_004398C8(part, 1, pos);
-                    func_L41_0041BAF8(pos, 25, 0x80555E6A, 2.0f);
+                    moby_bangle_sphere(part, 1, pos);
+                    smoke_plume_emit(pos, 25, 0x80555E6A, 2.0f);
                 }
                 if (n2 >= 5) {
-                    func_L01_004398C8(part, 4, pos);
-                    func_L41_0041B9C8(pos, 5, 1.0f, 8.0f, 12.0f);
-                    func_L41_0041BAF8(pos, 20, 0x80555E6A, 1.5f);
+                    moby_bangle_sphere(part, 4, pos);
+                    debris_and_smoke_burst(pos, 5, 1.0f, 8.0f, 12.0f);
+                    smoke_plume_emit(pos, 20, 0x80555E6A, 1.5f);
                 }
                 if (n2 >= 8) {
-                    func_L01_004398C8(part, 7, pos);
-                    func_L41_0041B9C8(pos, 5, 1.0f, 6.0f, 12.0f);
-                    func_L41_0041BAF8(pos, 20, 0x80555E6A, 1.5f);
+                    moby_bangle_sphere(part, 7, pos);
+                    debris_and_smoke_burst(pos, 5, 1.0f, 6.0f, 12.0f);
+                    smoke_plume_emit(pos, 20, 0x80555E6A, 1.5f);
                 }
-                D_L41_0024A100.scale = 0.15f;
-                D_L41_0024A100.duration = 50;
-                D_L41_0024A100.timer = 0;
+                camera_shake_record_l41.scale = 0.15f;
+                camera_shake_record_l41.duration = 50;
+                camera_shake_record_l41.timer = 0;
             }
             sound = -1;
-            switch (D_002412DC) {
+            switch (mp_current_level) {
             case 41:
             case 51:
                 sound = 19;
@@ -288,15 +294,15 @@ void func_L41_0041C778(M_0041C778 *moby) {
                 break;
             }
             if (sound != -1) {
-                func_L40_004C5C78(sound, 0, moby, 0);
+                ambient_sound_start(sound, 0, moby, 0);
             }
             moby->state = 2;
-            func_L41_0048B4B8(moby, machine_vars->ownArg);
+            tie_show_nearest(moby, machine_vars->ownArg);
             if (machine_vars->other >= 0) {
-                func_L40_004897A8(&D_L41_0024865C_0041C778[machine_vars->other], machine_vars->otherArg);
+                tie_hide_nearest(&moby_array_0041C778[machine_vars->other], machine_vars->otherArg);
             }
             moby->collision = moby->cl->collision;
-            func_003C2880(part);
+            moby_remove(part);
         }
     }
 }

@@ -462,8 +462,8 @@ s32 dme_receive_join_order(DmeConnection *connection, s32 unused, u32 sender, co
 typedef struct {
     u8 pad0[0x24];
     s32 (*configurePeer)(s32, s32);
-} PeerConfigApi_173E90;
-extern PeerConfigApi_173E90 *dme_stream_api;
+} DmePeerConfigApi;
+extern DmePeerConfigApi *dme_stream_api;
 
 /* dme_receive_peer_config: Pass the peer settings in packet to the stream service. Return 28
  * bytes consumed or -1 for a missing connection or invalid sender. messageIndex is unused. */
@@ -523,7 +523,7 @@ typedef struct {
     u32 time;
     u16 objectBase;
     u16 streamBase;
-} JoinMessage_173FC0;
+} DmeJoinMessage;
 
 extern DmeRuntime *dme_runtime;
 extern s32 dme_read_host_index(s32 *out, DmeConnection *connection);
@@ -539,7 +539,7 @@ extern void dme_ping_client(s32 client);
 /* dme_assign_client_ranges: As host of connection, send client base IDs for objectCount and
  * streamCount slots. Assign the next join order and issue three timing probes. */
 void dme_assign_client_ranges(DmeConnection *connection, u32 client, s32 objectCount, s32 streamCount) {
-    JoinMessage_173FC0 message;
+    DmeJoinMessage message;
     s32 host;
     u32 order;
     ClientInfo *info;

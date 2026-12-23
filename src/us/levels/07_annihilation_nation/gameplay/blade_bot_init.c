@@ -1,17 +1,19 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of PAL func_L07_003CCAF0. */
 /* localdecomp:start func_L07_003CB0D8 */
 typedef int Quad_3CCAF0 __attribute__((mode(TI)));
-typedef struct Obj_3CCAF0 {
+typedef struct BladeBotMoby {
     u8 pad0[0x10];
     Quad_3CCAF0 pos;
     u8 pad20[0x68 - 0x20];
     u8 *vars;
     u8 pad6C[0xF0 - 0x6C];
     Quad_3CCAF0 qF0;
-} Obj_3CCAF0;
-typedef struct Vars_3CCAF0 {
+} BladeBotMoby;
+typedef struct BladeBotVars {
     u8 pad0[0x30];
     f32 f30;
     s16 h34;
@@ -28,26 +30,26 @@ typedef struct Vars_3CCAF0 {
     s32 w400;
     u8 pad404[0x40C - 0x404];
     s32 w40C;
-} Vars_3CCAF0;
-extern void func_L01_00442E08(void *, s32);
-extern s32 func_L07_003C01A8(void);
-extern f32 func_L07_003C01F0(s32);
-extern void func_L01_00442F20(void *, s32, s32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-extern void func_L07_003CB3E0(void *);
+} BladeBotVars;
+extern void moby_set_class(void *, s32);
+extern s32 arena_get_mode(void);
+extern f32 annihilation_mode_scale(s32);
+extern void moby_class_change(void *, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+extern void blade_bot_deactivate(void *);
 
-void func_L07_003CB0D8(Obj_3CCAF0 *obj) {
-    Vars_3CCAF0 *vars = (Vars_3CCAF0 *)obj->vars;
+void blade_bot_init_us(BladeBotMoby *obj) {
+    BladeBotVars *vars = (BladeBotVars *)obj->vars;
     u8 *p;
     u8 *q;
     s32 height;
     s32 k;
     f32 scale;
 
-    func_L01_00442E08(obj, 0x1769);
-    k = func_L07_003C01A8();
+    moby_set_class(obj, 0x1769);
+    k = arena_get_mode();
     p = (u8 *)vars + 0x30;
-    scale = func_L07_003C01F0(k);
+    scale = annihilation_mode_scale(k);
     height = (f32)vars->h34 * scale;
     *(s16 *)(p + 4) = height;
     vars->f30 = (f32)(s16)height;
@@ -55,7 +57,7 @@ void func_L07_003CB0D8(Obj_3CCAF0 *obj) {
     p[0x15] = (f32)vars->b45 * scale;
     p[0x16] = (f32)vars->b46 * scale;
     if (k == 1) {
-        func_L01_00442F20(obj, 0x1D8B, 0x1769);
+        moby_class_change(obj, 0x1D8B, 0x1769);
     }
     q = (u8 *)vars + 0x70;
     p[0x28] = 0x14;
@@ -87,10 +89,10 @@ void func_L07_003CB0D8(Obj_3CCAF0 *obj) {
     vars->f180 = 0.34906584f;
     vars->f17C = 0.0027222224f;
     vars->f184 = 0.2f;
-    func_L01_00458A70(obj, 0.0022222223f, 0.041666668f, 0.0034906587f, 0.104719765f);
+    walker_set_params(obj, 0.0022222223f, 0.041666668f, 0.0034906587f, 0.104719765f);
     vars->w400 = 0;
     vars->q280 = obj->pos;
     vars->q290 = obj->qF0;
-    func_L07_003CB3E0(obj);
+    blade_bot_deactivate(obj);
 }
 /* localdecomp:end func_L07_003CB0D8 */

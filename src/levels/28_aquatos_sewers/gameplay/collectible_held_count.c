@@ -1,29 +1,34 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_28.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_28.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L28_003098F0 */
-extern s32 D_001D545C;
+extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
-extern s16 D_001426A2[];
+extern s16 sewer_crystals_carried[];
 extern s32 D_001426A4[];
 /* Returns how many of the level's collectible the player is carrying: the sewer crystals on
    level 28, a second count on level 19, 0 elsewhere. */
-s32 func_L28_003098F0(void) {
-    if (D_001D545C == 0x1C) return D_001426A2[0];
-    if (D_001D545C == 0x13) return D_001426A4[0];
+s32 collectible_held_count(void) {
+    if (level_current == 0x1C) return sewer_crystals_carried[0];
+    if (level_current == 0x13) return D_001426A4[0];
     return 0;
 }
 /* localdecomp:end func_L28_003098F0 */
 
 /* localdecomp:start func_L28_00309928 */
 __asm__(".extern D_001D545C, 16");
-extern s32 D_001D545C;
+extern s32 level_current;
 
 /* from rac2-decomp's func_L08_003DB4E8 */
 /* Returns the frame of the collectible counter's HUD icon for the current level: 2 on level 19,
    otherwise 1. */
-s32 func_L28_00309928(void)
+s32 collectible_icon_frame(void)
 {
-    s32 level = D_001D545C;
+    s32 level = level_current;
     s32 frame = 1;
     if (level == 8)
         return 1;
@@ -34,10 +39,10 @@ s32 func_L28_00309928(void)
 /* localdecomp:end func_L28_00309928 */
 
 /* localdecomp:start func_L28_00309958 */
-extern s32 func_L28_00309928(void);
+extern s32 collectible_icon_frame(void);
 typedef struct {
     u8 b[16];
-} V16_309958;
+} CollectibleIconColors;
 
 __asm__(".extern D_L28_001DC560, 4");
 __asm__(".extern D_L28_001DC544, 4");
@@ -48,41 +53,41 @@ __asm__(".extern D_L28_001DC540, 4");
 __asm__(".extern D_L28_001DC538, 4");
 __asm__(".extern D_L28_001DC554, 4");
 __asm__(".extern D_L28_001DC558, 4");
-extern u8 *D_L28_001DC560;
-extern f32 D_L28_001DC544;
-extern s32 D_L28_001DC564;
-extern s32 D_L28_001DC568;
-extern f32 D_L28_001DC56C;
-extern f32 D_L28_001DC540;
-extern f32 D_L28_001DC538;
-extern s32 D_L28_001DC554;
-extern s32 D_L28_001DC558;
-extern u8 *D_L28_001D67C8;
-extern s32 D_001D4BC4;
-extern f32 D_L28_001DFE24;
-extern s32 D_L28_001DFE20;
-extern V16_309958 D_L28_001DC570[];
-extern char D_L28_001DC580[];
+extern u8 *collectible_counter_moby;
+extern f32 collectible_icon_grow_rate;
+extern s32 collectible_model_x;
+extern s32 collectible_model_y;
+extern f32 collectible_model_anim_time;
+extern f32 collectible_icon_y_from_bottom;
+extern f32 collectible_icon_x;
+extern s32 collectible_count_text_offset_x;
+extern s32 collectible_count_text_offset_y;
+extern u8 *hud_object;
+extern s32 screen_height;
+extern f32 screen_scale_y;
+extern s32 gui_aspect_mode_aquatos_sewers;
+extern CollectibleIconColors collectible_icon_colors[];
+extern char collectible_count_format[];
 extern void func_L01_004C5DC8(void);
-extern s32 func_L24_00402798(void);
-extern void func_L24_00402808(void);
-extern int func_L24_004027C8(void);
-extern void *func_003ABDD8(void *, s32);
-extern void func_003AA320(void *, s32, f32, f32, f32, f32, f32);
-extern s32 func_00396968(s32, s32);
-extern void func_00396E50(s32, s32, s32, s32, s32, void *);
-extern s32 func_0011B2E8(char *, char *, ...);
-extern s32 func_0011B868(char *);
-extern s32 func_L01_00412858(s32, s32, unsigned long, char *, s32);
+extern s32 view_fov_save(void);
+extern void view_fov_reset(void);
+extern int view_fov_restore(void);
+extern void *widget3d_archive_find(void *, s32);
+extern void widget3d_draw_scaled(void *, s32, f32, f32, f32, f32, f32);
+extern s32 hud_get_texture(s32, s32);
+extern void hud_draw_sprite_gradient(s32, s32, s32, s32, s32, void *);
+extern s32 libc_sprintf(char *, char *, ...);
+extern s32 libc_strlen(char *);
+extern s32 font_draw_centered_no_shadow(s32, s32, unsigned long, char *, s32);
 
 static __inline__ s32 func_L28_00309958_scr(f32 v, f32 off) {
-    return v * D_L28_001DFE24 + 0.5f + (D_L28_001DFE20 == 1 ? off : 0.0f);
+    return v * screen_scale_y + 0.5f + (gui_aspect_mode_aquatos_sewers == 1 ? off : 0.0f);
 }
 
 /* HUD draw callback for the collectible counter: grows the icon in, then draws it with the
    number held (pvars +0) beside it. Returns 0. */
-s32 func_L28_00309958(void) {
-    V16_309958 colors;
+s32 collectible_counter_draw(void) {
+    CollectibleIconColors colors;
     char text[16];
     u8 *pvars;
     f32 icon_size;
@@ -92,67 +97,67 @@ s32 func_L28_00309958(void) {
     s32 size;
     void *model;
 
-    pvars = *(u8 **)(D_L28_001DC560 + 0x68);
+    pvars = *(u8 **)(collectible_counter_moby + 0x68);
     func_L01_004C5DC8();
     icon_size = 32.0f;
-    *(f32 *)(pvars + 4) += D_L28_001DC544 * 1.2f;
+    *(f32 *)(pvars + 4) += collectible_icon_grow_rate * 1.2f;
     if (1.0f < *(f32 *)(pvars + 4)) {
         *(f32 *)(pvars + 4) = 1.0f;
     }
-    if (D_L28_001D67C8 != 0) {
-        func_L24_00402798();
-        func_L24_00402808();
-        model = func_003ABDD8(D_L28_001D67C8 + 0x7090, 0x77);
-        func_003AA320(model, 0x411465B7, D_L28_001DC564, func_L28_00309958_scr(D_L28_001DC568, 0.0f), 1.0f, 1.0f, D_L28_001DC56C);
-        model = func_003ABDD8(D_L28_001D67C8 + 0x7090, 0x76);
-        func_003AA320(model, 0x462299DE, D_L28_001DC564, func_L28_00309958_scr(D_L28_001DC568, 0.0f), 1.0f, 1.0f, D_L28_001DC56C);
-        func_L24_004027C8();
+    if (hud_object != 0) {
+        view_fov_save();
+        view_fov_reset();
+        model = widget3d_archive_find(hud_object + 0x7090, 0x77);
+        widget3d_draw_scaled(model, 0x411465B7, collectible_model_x, func_L28_00309958_scr(collectible_model_y, 0.0f), 1.0f, 1.0f, collectible_model_anim_time);
+        model = widget3d_archive_find(hud_object + 0x7090, 0x76);
+        widget3d_draw_scaled(model, 0x462299DE, collectible_model_x, func_L28_00309958_scr(collectible_model_y, 0.0f), 1.0f, 1.0f, collectible_model_anim_time);
+        view_fov_restore();
     }
     inset = icon_size * (1.0f - *(f32 *)(pvars + 4)) * 0.5f;
-    y = D_001D4BC4 - func_L28_00309958_scr(D_L28_001DC540, 0.0f);
-    colors = D_L28_001DC570[0];
-    texture = func_00396968(0xEAA2, func_L28_00309928());
+    y = screen_height - func_L28_00309958_scr(collectible_icon_y_from_bottom, 0.0f);
+    colors = collectible_icon_colors[0];
+    texture = hud_get_texture(0xEAA2, collectible_icon_frame());
     size = icon_size * *(f32 *)(pvars + 4);
-    func_00396E50(texture, D_L28_001DC538 + inset, y, size, func_L28_00309958_scr(size, 0.0f), &colors);
-    func_0011B2E8(text, D_L28_001DC580, *(s32 *)pvars);
-    func_L01_00412858(D_L28_001DC538 + D_L28_001DC554, (s32)y + func_L28_00309958_scr(D_L28_001DC558, 4.0f),
-                      0x80F0F0F0, text, func_0011B868(text));
+    hud_draw_sprite_gradient(texture, collectible_icon_x + inset, y, size, func_L28_00309958_scr(size, 0.0f), &colors);
+    libc_sprintf(text, collectible_count_format, *(s32 *)pvars);
+    font_draw_centered_no_shadow(collectible_icon_x + collectible_count_text_offset_x, (s32)y + func_L28_00309958_scr(collectible_count_text_offset_y, 4.0f),
+                      0x80F0F0F0, text, libc_strlen(text));
     return 0;
 }
 /* localdecomp:end func_L28_00309958 */
 
 /* localdecomp:start func_L28_00309CE8 */
 /* Ps2EeAs uses $gp for these only if it knows they are small before the first use;
-   D_L28_001DE840 stays unknown, so its delay-slot copy is the only $gp read of it. */
+   `level_frame_count` stays unknown, so its delay-slot copy is the only $gp read of it. */
 __asm__(".extern D_L28_001DC560, 4");
 __asm__(".extern D_L28_001D6694, 4");
 typedef int u128_00309CE8 __attribute__((mode(TI)));
-extern u128_00309CE8 D_001A4C60;
-extern u8 *D_L28_001DC560;
-extern s32 D_L28_001DE840;
-extern s32 D_L28_001D6694;
-extern s32 func_L28_00309958(void);
-extern s32 func_L24_0041CE48(s32 a, void *b, s32 c);
+extern u128_00309CE8 hero_position;
+extern u8 *collectible_counter_moby;
+extern s32 level_frame_count;
+extern s32 game_mode_current;
+extern s32 collectible_counter_draw(void);
+extern s32 hud_draw_callback_set(s32 a, void *b, s32 c);
 
 /* from rac2-decomp's func_L08_003DB8E8 */
 /* Update of the moby that shows the collectible counter: moves the displayed number one step
    towards the real count every 10 frames, and keeps the draw callback registered while the count
    is above 0 and the game mode is not 2. */
-void func_L28_00309CE8(u8 *moby) {
+void collectible_counter_update(u8 *moby) {
     s32 *pvars = *(s32 **)(moby + 0x68);
     s32 held;
     s32 displayed;
 
-    *(u128_00309CE8 *)(moby + 0x10) = D_001A4C60;
-    held = func_L28_003098F0();
+    *(u128_00309CE8 *)(moby + 0x10) = hero_position;
+    held = collectible_held_count();
     if (moby[0x20] == 0) {
         moby[0x20] = 1;
         pvars[0] = held;
         pvars[1] = 0;
         moby[0x30] = 0xFF;
-        D_L28_001DC560 = moby;
+        collectible_counter_moby = moby;
     }
-    if (D_L28_001DE840 % 10 == 0) {
+    if (level_frame_count % 10 == 0) {
         displayed = pvars[0];
         if (displayed < held) {
             pvars[1] = 0;
@@ -161,13 +166,13 @@ void func_L28_00309CE8(u8 *moby) {
             pvars[0] = displayed - 1;
         }
     }
-    if (held > 0 && D_L28_001D6694 != 2 && (moby[0x20] == 1 || moby[0x20] == 2)) {
+    if (held > 0 && game_mode_current != 2 && (moby[0x20] == 1 || moby[0x20] == 2)) {
         moby[0x20] = 2;
-        func_L24_0041CE48(0, func_L28_00309958, 2);
+        hud_draw_callback_set(0, collectible_counter_draw, 2);
         return;
     }
-    if ((held <= 0 || D_L28_001D6694 == 2) && moby[0x20] == 2) {
-        func_L24_0041CE48(0, 0, 2);
+    if ((held <= 0 || game_mode_current == 2) && moby[0x20] == 2) {
+        hud_draw_callback_set(0, 0, 2);
         moby[0x20] = 1;
     }
 }

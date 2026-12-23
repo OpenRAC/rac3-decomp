@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_002F78B0 (src/levels/shared/L01_002F7800.c): rates at 60 Hz (0.00432 -> 0.003, 0.16 -> 0.133333, 0.02 -> 0.0138889), frame counts not scaled by 5/6 */
 #include "vu0.h"
@@ -6,7 +8,7 @@
 typedef struct {
     float a[4];
     float b[4];
-} Pair_002F7888;
+} BoltCoinSpinPair;
 typedef struct {
     float scale;
     float f4;
@@ -15,8 +17,8 @@ typedef struct {
     float f;
     float speed;
     s32 bolts;
-} Src_002F7888;
-extern const Src_002F7888 D_L01_002BE708_002F7930[];
+} BoltCoinKind;
+extern const BoltCoinKind D_L01_002BE708_002F7930[];
 extern void fe_func_0038D750(float *, s32, float);
 
 /* localdecomp:start func_L01_002F7930 */
@@ -37,7 +39,7 @@ typedef struct {
     f32 f70;                    /* 0x70 */
     f32 f74;                    /* 0x74 */
     f32 floor;                  /* 0x78 */
-} St_2F78B0;
+} BoltCoinVars;
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;                 /* 0x10 */
@@ -53,7 +55,7 @@ typedef struct {
     u8 pad36[0x63 - 0x36];
     u8 f63;                     /* 0x63 */
     u8 pad64[4];
-    St_2F78B0 *vars;            /* 0x68 */
+    BoltCoinVars *vars;            /* 0x68 */
     u8 pad6C[0xB0 - 0x6C];
     u8 fB0;                     /* 0xB0 */
     u8 padB1;
@@ -62,7 +64,7 @@ typedef struct {
     vu0_v4 m0;                  /* 0xC0 */
     vu0_v4 m1;                  /* 0xD0 */
     vu0_v4 m2;                  /* 0xE0 */
-} M_2F78B0;
+} BoltCoinMoby;
 typedef struct {
     u8 pad0[0x18];
     u8 *obj;                    /* 0x18 */
@@ -70,7 +72,7 @@ typedef struct {
     vu0_v4 pos;                 /* 0x20 */
     u8 pad30[0x10];
     vu0_v4 normal;              /* 0x40 */
-} Hit_2F78B0;
+} BoltCoinCollResult;
 typedef struct {
     u8 pad0[0x20];
     vu0_v4 v20;                 /* 0x20 */
@@ -91,43 +93,43 @@ typedef struct {
     f32 near_h;                 /* 0x2828 */
     u8 pad282C[0x2850 - 0x282C];
     s32 f2850;                  /* 0x2850 */
-} G_2F78B0;
+} BoltCoinHeroView;
 typedef struct { f32 scale; u8 pad4[8]; f32 pitch; f32 f10; f32 speed; s32 bolts; } Kind_2F78B0;
 typedef struct { u8 pad0[0x3C]; s32 bolts; } P_2F78B0;
 typedef struct { u8 pad[0x464]; u8 arr[1]; } Drop_2F78B0;
-extern G_2F78B0 D_001A4BE0_002F78B0;
-extern vu0_v4 D_001A4CC0;
-extern u8 D_L01_001EAA80[];
+extern BoltCoinHeroView D_001A4BE0_002F78B0;
+extern vu0_v4 hero_pickup_point_us;
+extern u8 coll_result_us[];
 extern Kind_2F78B0 D_L01_002BE708_002F78B0[];
 extern P_2F78B0 D_00142660_002F78B0;
-extern u8 *D_L01_001E00A0;
+extern u8 *moby_array_end_veldin_us;
 __asm__(".extern D_L01_001E00A0, 4");
-extern M_2F78B0 *D_L01_001E0020_002F78B0;
-extern s32 D_001D545C;
+extern BoltCoinMoby *D_L01_001E0020_002F78B0;
+extern s32 level_current_us;
 __asm__(".extern D_001D545C, 4");
-extern u8 D_001BBC40[];
+extern u8 progress_flags_us[];
 extern u8 D_L01_001DFF00_002F7930[] __attribute__((section(".sdata")));
-extern Drop_2F78B0 D_L01_00236C10;
-extern Drop_2F78B0 D_L01_00237880;
+extern Drop_2F78B0 checkpoint_live_record_us;
+extern Drop_2F78B0 checkpoint_saved_record_us;
 
 /* The bolt's update: spawn, hop, rest, hop in place, pulled to the hero. The f31 check that ends
  * cases 1-3 is written out where each branch returns; gcc cross-jumps the copies into one. */
-void func_L01_002F7930(M_2F78B0 *self) {
-    extern void func_L01_002F8918(u8 *);
-    extern void func_L01_002F8AE0(u8 *, vu0_q *, vu0_q *);
-    extern s32 func_L01_002F8D80(u8 *, u8 *, s32, f32, f32);
-    extern void func_L01_002F9350(void *, s32);
-    extern s32 func_L01_002F9520();
+void bolt_coin_update_us(BoltCoinMoby *self) {
+    extern void bolt_pickup_collect_us(u8 *);
+    extern void bolt_coin_update_pose_us(u8 *, vu0_q *, vu0_q *);
+    extern s32 bolt_coin_start_collect_us(u8 *, u8 *, s32, f32, f32);
+    extern void bolt_coin_spawn_glints_us(void *, s32);
+    extern s32 bolt_coin_kind();
     extern s32 fe_func_003D3CB0(void *, void *, s32, void *, void *);
-    extern s32 func_L01_003F9498(void *, s32, void *, f32);
+    extern s32 coll_sphere_push(void *, s32, void *, f32);
     extern s32 fe_func_003D5630(void);
     extern void fe_func_0038CDF8(f32 *, f32 *, f32 *, f32);
     extern f32 fe_func_0038CEA8(void *);
     extern f32 fe_func_0038CED8(void *);
-    extern f32 func_L01_0040BF90(u8 *);
-    extern f32 func_L01_0040C018(void *, void *);
-    extern f32 func_L01_0040C040(void *, void *);
-    extern void func_L01_0040C260(void *, void *, void *);
+    extern f32 lensq_cc2e8(u8 *);
+    extern f32 vec_distance_squared(void *, void *);
+    extern f32 dist2_xy(void *, void *);
+    extern void vec_reflect(void *, void *, void *);
     extern void fe_func_0038CF68(void *, void *, f32);
     extern void fe_func_0038D000(void *, void *, void *);
     extern void fe_func_0038D028(void *, void *, void *);
@@ -136,25 +138,25 @@ void func_L01_002F7930(M_2F78B0 *self) {
     extern void fe_func_0038D688(void *, void *, void *);
     extern void fe_func_0038D6C8(void *, void *, void *, f32);
     extern void fe_func_0038D810(void *, void *);
-    extern void func_L01_0040CBF8(void *, void *, void *, void *, void *, void *, void *);
+    extern void mat3_rotate_by_quat(void *, void *, void *, void *, void *, void *, void *);
     extern f32 fe_func_0038DAB8(f32, f32);
     extern void fe_func_003C2880(void *);
     extern void fe_func_003C6F90(void *, s32, s32, s32, s32);
-    extern void func_L01_00438908(u8 *, s32, s32, s32);
+    extern void moby_set_colour(u8 *, s32, s32, s32);
     extern void fe_func_003C6FB0(void *, s32 *, s32 *, s32 *);
     extern s32 fe_func_00382468(s32);
     extern f32 fe_func_003824E0(f32, f32);
-    extern void func_L01_00441FB8(u8 *, s32, s32);
+    extern void moby_set_state(u8 *, s32, s32);
     extern void fe_func_003C3FC0(void *, void *);
     extern f32 fe_func_003C4138(f32 *, f32, f32);
     extern void fe_func_003C4840(void *, void *, f32);
     extern void fe_func_003C48A8(void *, void *);
     extern void fe_func_003C4BB0(float *, float);
     extern u8 *fe_func_003C4D58(void *);
-    extern void func_L01_004498A0(void *, void *, void *, void *, void *, void *);
-    extern void func_L01_0044B598(u8 *, s32);
+    extern void moby_pin_set(void *, void *, void *, void *, void *, void *);
+    extern void moby_set_colour_packed(u8 *, s32);
     extern s32 fe_func_003A52A0(s32, s32, void *);
-    St_2F78B0 *st = self->vars;
+    BoltCoinVars *st = self->vars;
     vu0_v4 a;           /* 0x00 */
     vu0_v4 b;           /* 0x10 */
     vu0_v4 c;           /* 0x20 */
@@ -168,8 +170,8 @@ void func_L01_002F7930(M_2F78B0 *self) {
 
     switch (self->state) {
     case 0:
-        func_L01_002F7888();
-        func_L01_00441FB8((u8 *)self, 3, -1);
+        bolt_coin_spin_init();
+        moby_set_state((u8 *)self, 3, -1);
         self->f63 = 10;
         self->flags |= 0x100;
         self->f30 = 0x20;
@@ -185,44 +187,44 @@ void func_L01_002F7930(M_2F78B0 *self) {
         hit = fe_func_003D3CB0(&a, &b, 0x22, 0, 0);
         if (st->landed == 0 && hit != 0) {
             qzero(&c);
-            c.y = fe_func_0038D160(((Hit_2F78B0 *)D_L01_001EAA80)->normal.z, fe_func_0038CED8(&((Hit_2F78B0 *)D_L01_001EAA80)->normal));
-            c.y = fe_func_0038DAB8(c.y, D_L01_002BE708_002F78B0[func_L01_002F9520(self)].pitch);
-            c.z = fe_func_0038D160(((Hit_2F78B0 *)D_L01_001EAA80)->normal.x, ((Hit_2F78B0 *)D_L01_001EAA80)->normal.y);
+            c.y = fe_func_0038D160(((BoltCoinCollResult *)coll_result_us)->normal.z, fe_func_0038CED8(&((BoltCoinCollResult *)coll_result_us)->normal));
+            c.y = fe_func_0038DAB8(c.y, D_L01_002BE708_002F78B0[bolt_coin_kind(self)].pitch);
+            c.z = fe_func_0038D160(((BoltCoinCollResult *)coll_result_us)->normal.x, ((BoltCoinCollResult *)coll_result_us)->normal.y);
             fe_func_0038D750((f32 *)&q1, 1, c.y);
             fe_func_0038D750((f32 *)&q2, 2, c.z);
             fe_func_0038D688(&st->rot, &q1, &q2);
             fe_func_0038D750((f32 *)&st->tilt, 0, 0.0f);
-            fe_func_0038CF68(&st->up, &((Hit_2F78B0 *)D_L01_001EAA80)->normal, 1.0f);
+            fe_func_0038CF68(&st->up, &((BoltCoinCollResult *)coll_result_us)->normal, 1.0f);
             if (st->flags & 1) {
-                fe_func_003C4840(&st->vel, &st->up, -D_L01_002BE708_002F78B0[func_L01_002F9520(self)].speed);
+                fe_func_003C4840(&st->vel, &st->up, -D_L01_002BE708_002F78B0[bolt_coin_kind(self)].speed);
             } else {
-                fe_func_003C4840(&st->vel, &st->up, D_L01_002BE708_002F78B0[func_L01_002F9520(self)].speed);
+                fe_func_003C4840(&st->vel, &st->up, D_L01_002BE708_002F78B0[bolt_coin_kind(self)].speed);
             }
-            *(vu0_q *)&st->home = *(vu0_q *)&((Hit_2F78B0 *)D_L01_001EAA80)->pos;
-            if (((Hit_2F78B0 *)D_L01_001EAA80)->obj != 0 && fe_func_003C4D58(((Hit_2F78B0 *)D_L01_001EAA80)->obj) != 0) {
-                st->hit = ((Hit_2F78B0 *)D_L01_001EAA80)->obj;
-                func_L01_004498A0(self, st->hit, st, &c, st, &c);
+            *(vu0_q *)&st->home = *(vu0_q *)&((BoltCoinCollResult *)coll_result_us)->pos;
+            if (((BoltCoinCollResult *)coll_result_us)->obj != 0 && fe_func_003C4D58(((BoltCoinCollResult *)coll_result_us)->obj) != 0) {
+                st->hit = ((BoltCoinCollResult *)coll_result_us)->obj;
+                moby_pin_set(self, st->hit, st, &c, st, &c);
             }
         } else {
             *(vu0_q *)&st->home = *(vu0_q *)&self->pos;
             fe_func_0038D750((f32 *)&st->rot, 2, 0.0f);
             fe_func_0038D750((f32 *)&st->tilt, 0, 0.0f);
             if (st->flags & 1) {
-                fe_func_0038D750((f32 *)&st->vel, 2, -D_L01_002BE708_002F78B0[func_L01_002F9520(self)].speed);
+                fe_func_0038D750((f32 *)&st->vel, 2, -D_L01_002BE708_002F78B0[bolt_coin_kind(self)].speed);
             } else {
-                fe_func_0038D750((f32 *)&st->vel, 2, D_L01_002BE708_002F78B0[func_L01_002F9520(self)].speed);
+                fe_func_0038D750((f32 *)&st->vel, 2, D_L01_002BE708_002F78B0[bolt_coin_kind(self)].speed);
             }
         }
         st->floor = self->pos.z;
-        func_L01_0044B598((u8 *)self, 0x80181010);
+        moby_set_colour_packed((u8 *)self, 0x80181010);
         fe_func_003C6FB0(self, &rx, &ry, &rz);
         fe_func_003C6F90(self, 0, 13, 0, 0);
-        func_L01_00438908((u8 *)self, rx, ry, rz);
-        self->scale = *(f32 *)(self->cls + 0x24) * D_L01_002BE708_002F78B0[func_L01_002F9520(self)].scale;
+        moby_set_colour((u8 *)self, rx, ry, rz);
+        self->scale = *(f32 *)(self->cls + 0x24) * D_L01_002BE708_002F78B0[bolt_coin_kind(self)].scale;
         return;
     case 1:
         {
-        f32 dd = func_L01_0040C040(&self->pos, &D_001A4BE0_002F78B0.pos);
+        f32 dd = dist2_xy(&self->pos, &D_001A4BE0_002F78B0.pos);
         f = st->flags;
         if (!(f & 4) && dd < D_001A4BE0_002F78B0.near_r * D_001A4BE0_002F78B0.near_r && fabs_asm(self->pos.z - D_001A4BE0_002F78B0.pos.z) < D_001A4BE0_002F78B0.near_h) {
             st->flags = f | 4;
@@ -230,61 +232,61 @@ void func_L01_002F7930(M_2F78B0 *self) {
         }
         st->vel.z -= 0.003f;
         vec_add_ab(&self->pos, &self->pos, &st->vel);
-        func_L01_0040CBF8(&self->m0, &self->m1, &self->m2, &self->m0, &self->m1, &self->m2, &st->spin);
+        mat3_rotate_by_quat(&self->m0, &self->m1, &self->m2, &self->m0, &self->m1, &self->m2, &st->spin);
         if (self->pos.z < st->floor - 2.0f && self->pos.z < D_001A4BE0_002F78B0.pos.z - 2.0f) {
-            func_L01_002F8D80((u8 *)self, D_001A4BE0_002F78B0.hero, 0, fe_func_003824E0(-0.261799395f, 0.261799395f), 0.0f);
-        } else if (func_L01_003F9498(&self->pos, 0x22, self, 0.25f) != 0) {
-            vec_sub_ab(&a, &self->pos, &((Hit_2F78B0 *)D_L01_001EAA80)->pos);
-            func_L01_0040C260(&st->vel, &st->vel, &a);
-            fe_func_0038CF68(&st->up, &((Hit_2F78B0 *)D_L01_001EAA80)->normal, 1.0f);
+            bolt_coin_start_collect_us((u8 *)self, D_001A4BE0_002F78B0.hero, 0, fe_func_003824E0(-0.261799395f, 0.261799395f), 0.0f);
+        } else if (coll_sphere_push(&self->pos, 0x22, self, 0.25f) != 0) {
+            vec_sub_ab(&a, &self->pos, &((BoltCoinCollResult *)coll_result_us)->pos);
+            vec_reflect(&st->vel, &st->vel, &a);
+            fe_func_0038CF68(&st->up, &((BoltCoinCollResult *)coll_result_us)->normal, 1.0f);
             if (D_001A4BE0_002F78B0.f2850 != 0 && ((st->flags & 4)
-                    || (func_L01_0040C040(&self->pos, &D_001A4BE0_002F78B0.pos) < D_001A4BE0_002F78B0.near_r * D_001A4BE0_002F78B0.near_r && fabs_asm(self->pos.z - D_001A4BE0_002F78B0.pos.z) < D_001A4BE0_002F78B0.near_h)
+                    || (dist2_xy(&self->pos, &D_001A4BE0_002F78B0.pos) < D_001A4BE0_002F78B0.near_r * D_001A4BE0_002F78B0.near_r && fabs_asm(self->pos.z - D_001A4BE0_002F78B0.pos.z) < D_001A4BE0_002F78B0.near_h)
                     || fe_func_003D5630() != -1)) {
                 fe_func_0038CF68(&st->vel, &st->vel, 0.13333334f);
-                func_L01_002F8D80((u8 *)self, D_001A4BE0_002F78B0.hero, 0, 0.0f, 0.0f);
+                bolt_coin_start_collect_us((u8 *)self, D_001A4BE0_002F78B0.hero, 0, 0.0f, 0.0f);
             } else if (fe_func_0038D160(a.z, fe_func_0038CED8(&a)) < 0.785398185f
-                       && fe_func_0038D160(((Hit_2F78B0 *)D_L01_001EAA80)->normal.z, fe_func_0038CED8(&((Hit_2F78B0 *)D_L01_001EAA80)->normal)) < 0.785398185f) {
+                       && fe_func_0038D160(((BoltCoinCollResult *)coll_result_us)->normal.z, fe_func_0038CED8(&((BoltCoinCollResult *)coll_result_us)->normal)) < 0.785398185f) {
                 qzero(&b);
-                b.y = fe_func_0038D160(((Hit_2F78B0 *)D_L01_001EAA80)->normal.z, fe_func_0038CED8(&((Hit_2F78B0 *)D_L01_001EAA80)->normal));
-                b.y = fe_func_0038DAB8(b.y, D_L01_002BE708_002F78B0[func_L01_002F9520(self)].pitch);
-                b.z = fe_func_0038D160(((Hit_2F78B0 *)D_L01_001EAA80)->normal.x, ((Hit_2F78B0 *)D_L01_001EAA80)->normal.y);
+                b.y = fe_func_0038D160(((BoltCoinCollResult *)coll_result_us)->normal.z, fe_func_0038CED8(&((BoltCoinCollResult *)coll_result_us)->normal));
+                b.y = fe_func_0038DAB8(b.y, D_L01_002BE708_002F78B0[bolt_coin_kind(self)].pitch);
+                b.z = fe_func_0038D160(((BoltCoinCollResult *)coll_result_us)->normal.x, ((BoltCoinCollResult *)coll_result_us)->normal.y);
                 fe_func_0038D750((f32 *)&c, 1, b.y);
                 fe_func_0038D750((f32 *)&q1, 2, b.z);
                 fe_func_0038D688(&st->rot, &c, &q1);
                 fe_func_0038D750((f32 *)&st->tilt, 0, 0.0f);
                 if (st->flags & 1) {
-                    fe_func_003C4840(&st->vel, &st->up, -D_L01_002BE708_002F78B0[func_L01_002F9520(self)].speed);
+                    fe_func_003C4840(&st->vel, &st->up, -D_L01_002BE708_002F78B0[bolt_coin_kind(self)].speed);
                 } else {
-                    fe_func_003C4840(&st->vel, &st->up, D_L01_002BE708_002F78B0[func_L01_002F9520(self)].speed);
+                    fe_func_003C4840(&st->vel, &st->up, D_L01_002BE708_002F78B0[bolt_coin_kind(self)].speed);
                 }
-                *(vu0_q *)&st->home = *(vu0_q *)&((Hit_2F78B0 *)D_L01_001EAA80)->pos;
-                func_L01_00441FB8((u8 *)self, 2, -1);
+                *(vu0_q *)&st->home = *(vu0_q *)&((BoltCoinCollResult *)coll_result_us)->pos;
+                moby_set_state((u8 *)self, 2, -1);
                 st->hop = st->hop_len = fe_func_003824E0(30.0f, 40.0f);
-                if (((Hit_2F78B0 *)D_L01_001EAA80)->obj != 0 && fe_func_003C4D58(((Hit_2F78B0 *)D_L01_001EAA80)->obj) != 0) {
-                    st->hit = ((Hit_2F78B0 *)D_L01_001EAA80)->obj;
-                    func_L01_004498A0(self, st->hit, st, &b, st, &b);
+                if (((BoltCoinCollResult *)coll_result_us)->obj != 0 && fe_func_003C4D58(((BoltCoinCollResult *)coll_result_us)->obj) != 0) {
+                    st->hit = ((BoltCoinCollResult *)coll_result_us)->obj;
+                    moby_pin_set(self, st->hit, st, &b, st, &b);
                 }
                 fe_func_003C48A8(&self->m0, &q2);
                 fe_func_003C3FC0(&st->spin, &q2);
                 if (self->f31 != 0) {
-                    func_L01_002F9350(self, 1);
+                    bolt_coin_spawn_glints_us(self, 1);
                 }
                 return;
             }
         }
         if (self->f31 != 0) {
-            func_L01_002F9350(self, 1);
+            bolt_coin_spawn_glints_us(self, 1);
         }
         return;
     case 2:
         {
-        f32 dd = func_L01_0040C040(&self->pos, &D_001A4BE0_002F78B0.pos);
+        f32 dd = dist2_xy(&self->pos, &D_001A4BE0_002F78B0.pos);
         f = st->flags;
         if (!(f & 4) && dd < D_001A4BE0_002F78B0.near_r * D_001A4BE0_002F78B0.near_r && fabs_asm(self->pos.z - D_001A4BE0_002F78B0.pos.z) < D_001A4BE0_002F78B0.near_h) {
             st->flags = f | 4;
         }
         }
-        func_L01_002F8AE0((u8 *)self, (vu0_q *)&a, (vu0_q *)&b);
+        bolt_coin_update_pose_us((u8 *)self, (vu0_q *)&a, (vu0_q *)&b);
         a.z += 0.25f;
         {
             f32 k = st->hop;
@@ -297,37 +299,37 @@ void func_L01_002F7930(M_2F78B0 *self) {
         }
         fe_func_0038D810(&st->spin, &self->m0);
         if (--st->hop == 0) {
-            func_L01_00441FB8((u8 *)self, 3, -1);
+            moby_set_state((u8 *)self, 3, -1);
             st->hop = st->hop_len = fe_func_003824E0(10.0f, 20.0f);
         }
         if (self->f31 != 0) {
-            func_L01_002F9350(self, 1);
+            bolt_coin_spawn_glints_us(self, 1);
         }
         return;
     case 3:
-        d = func_L01_0040C040(&self->pos, &D_001A4BE0_002F78B0.pos);
+        d = dist2_xy(&self->pos, &D_001A4BE0_002F78B0.pos);
         if ((st->flags & 4) || (d < D_001A4BE0_002F78B0.near_r * D_001A4BE0_002F78B0.near_r && fabs_asm(self->pos.z - D_001A4BE0_002F78B0.pos.z) < D_001A4BE0_002F78B0.near_h)) {
-            func_L01_002F8D80((u8 *)self, D_001A4BE0_002F78B0.hero, 0, 0.0f, 0.0f);
-        } else if (self > (M_2F78B0 *)D_L01_001E00A0 && d > 1024.0f && self->f31 == 0) {
-            D_00142660_002F78B0.bolts += D_L01_002BE708_002F78B0[func_L01_002F9520(self)].bolts;
+            bolt_coin_start_collect_us((u8 *)self, D_001A4BE0_002F78B0.hero, 0, 0.0f, 0.0f);
+        } else if (self > (BoltCoinMoby *)moby_array_end_veldin_us && d > 1024.0f && self->f31 == 0) {
+            D_00142660_002F78B0.bolts += D_L01_002BE708_002F78B0[bolt_coin_kind(self)].bolts;
             fe_func_003C2880(self);
             return;
         } else if (self->f31 != 0 || st->hit != 0) {
-            func_L01_002F8AE0((u8 *)self, 0, 0);
+            bolt_coin_update_pose_us((u8 *)self, 0, 0);
             if (st->hop != 0) {
                 f32 k = (f32)st->hop / st->hop_len - 0.5f;
                 self->pos.z += -(k * k - 0.25f) * (st->hop_len * 0.0125000002f);
                 st->hop--;
             }
             if (self->f31 != 0) {
-                func_L01_002F9350(self, 1);
+                bolt_coin_spawn_glints_us(self, 1);
             }
             return;
         } else if (st->hop != 0) {
             st->hop--;
         }
         if (self->f31 != 0) {
-            func_L01_002F9350(self, 1);
+            bolt_coin_spawn_glints_us(self, 1);
         }
         return;
     case 4:
@@ -363,15 +365,15 @@ void func_L01_002F7930(M_2F78B0 *self) {
             vec_add_ab(&self->pos, &self->pos, &a);
             }
         }
-        func_L01_0040CBF8(&self->m0, &self->m1, &self->m2, &self->m0, &self->m1, &self->m2, &st->spin);
+        mat3_rotate_by_quat(&self->m0, &self->m1, &self->m2, &self->m0, &self->m1, &self->m2, &st->spin);
         vec_add_ab(&self->pos, &self->pos, &st->vel);
-        if (!(st->flags & 8) || !(func_L01_0040C018(st->target + 0x10, &self->pos) < 0.25f)) {
+        if (!(st->flags & 8) || !(vec_distance_squared(st->target + 0x10, &self->pos) < 0.25f)) {
             if (*(s16 *)(st->target + 0xAA) == 0) {
-                vec_sub_ab(&a, &D_001A4CC0, &self->pos);
+                vec_sub_ab(&a, &hero_pickup_point_us, &self->pos);
             } else {
                 vec_sub_ab(&a, st->target + 0x10, &self->pos);
             }
-            if (func_L01_0040BF90((u8 *)&a) > st->radius * st->radius) {
+            if (lensq_cc2e8((u8 *)&a) > st->radius * st->radius) {
                 if (st->f74 != 0.0f || st->f70 != 0.0f) {
                     fe_func_0038D000(&a, &a, &D_001A4BE0_002F78B0.v40);
                     ang = fe_func_0038D160(a.x, a.y);
@@ -393,13 +395,13 @@ void func_L01_002F7930(M_2F78B0 *self) {
                 break;
             }
         }
-        func_L01_002F8918((u8 *)self);
+        bolt_pickup_collect_us((u8 *)self);
         fe_func_003A52A0(0, 0x20, (u8 *)self);
         if (self < D_L01_001E0020_002F78B0) {
-            (&D_L01_00236C10)->arr[self->fB2] = self->fB0 + 2;
+            (&checkpoint_live_record_us)->arr[self->fB2] = self->fB0 + 2;
             if (self->fB0 == 0xFF
-                || (!(D_L01_001DFF00_002F7930[self->fB0] & 0x80) && (D_001BBC40[self->fB0 + (D_001D545C << 4)] & 0x80))) {
-                D_L01_00237880.arr[self->fB2] = self->fB0 + 2;
+                || (!(D_L01_001DFF00_002F7930[self->fB0] & 0x80) && (progress_flags_us[self->fB0 + (level_current_us << 4)] & 0x80))) {
+                checkpoint_saved_record_us.arr[self->fB2] = self->fB0 + 2;
             }
         }
         fe_func_003C2880(self);
@@ -408,16 +410,16 @@ void func_L01_002F7930(M_2F78B0 *self) {
         return;
     }
     if (self->f31 != 0) {
-        func_L01_002F9350(self, 0);
+        bolt_coin_spawn_glints_us(self, 0);
     }
 }
 
 /* The file's read-only data that retail's object holds right after this function's jump table, in this order
  * and with nothing between (docs/build/levels.md, "Read-only data of a level file"): the bolt kinds' table
- * (10 kinds of 28 bytes, read by func_L01_002F7888, this function, func_L01_002F8918, func_L01_002F8AE0 and
+ * (10 kinds of 28 bytes, read by `bolt_coin_spin_init`, this function, `bolt_pickup_collect_us`, `bolt_coin_update_pose_us` and
  * func_L01_002F8F20) and the 0x50-byte block func_L01_002FA1F8 and func_L01_002FAAA0 copy. */
 typedef struct { u8 b[0x50]; } __attribute__((aligned(16))) P_002FAAA0;
-const Src_002F7888 D_L01_002BE708_002F7930[10] = {
+const BoltCoinKind D_L01_002BE708_002F7930[10] = {
     { 0.5f, 0.04875f, 0.325f, -0.25f, 0.04f, -0.0125f, 1 },
     { 0.5f, 0.0245f, 0.35f, -0.5f, 0.03f, -0.0125f, 5 },
     { 0.5f, 0.05625f, 0.375f, -0.4f, 0.025f, -0.0125f, 20 },

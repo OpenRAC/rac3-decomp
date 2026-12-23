@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_006AB098 */
 typedef struct KeyboardWidget KeyboardWidget;
@@ -24,30 +27,30 @@ typedef struct KeyboardShiftKeyData {
     u8 pad1E8[0x2B0 - 0x1E8];
     s32 activePage;
 } KeyboardShiftKeyData;
-extern s16 D_L39_004B0688[45][5];
-extern u8 D_L39_002489D8[];
-extern u8 D_L39_002489E0[];
-extern u8 D_L39_002489E8[];
-extern u8 D_L39_002489F0[];
-extern u8 D_L39_002489F8[];
-extern u8 D_L39_00248A00[];
-extern u8 D_L39_00248A08[];
-extern void func_0011D534(void *, s32, s32);
-extern s32 func_00120048(u8 *, u8 *, ...);
-extern u8 *func_00381FF0(s32);
-extern s32 func_L39_006A8FB0(s16);
+extern s16 mp_keyboard_layout[45][5];
+extern u8 mp_keyboard_space_format[];
+extern u8 mp_keyboard_action_format[];
+extern u8 mp_keyboard_caps_format[];
+extern u8 mp_keyboard_shift_format[];
+extern u8 mp_keyboard_delete_format[];
+extern u8 mp_keyboard_done_format[];
+extern u8 mp_keyboard_alt_label[];
+extern void mp_memset(void *, s32, s32);
+extern s32 mp_sprintf(u8 *, u8 *, ...);
+extern u8 *text_get(s32);
+extern s32 mp_keyboard_glyph(s16);
 
 /* mp_keyboard_update_labels: (page) Redraw the working key set and the special actions for the
  * active character page. */
-void func_L39_006AB098(void *page) {
+void mp_keyboard_update_labels(void *page) {
     KeyboardShiftKeyData *screen = page;
     u8 caption[0x20];
     s32 i;
     KeyboardWidget *key;
 
-    ((void *(*)(void *, s32, s32))func_0011D534)(caption, 0, 0x20);
+    ((void *(*)(void *, s32, s32))mp_memset)(caption, 0, 0x20);
     for (i = 0; i < 45; i++) {
-        s32 code = func_L39_006A8FB0(D_L39_004B0688[i][screen->activePage]);
+        s32 code = mp_keyboard_glyph(mp_keyboard_layout[i][screen->activePage]);
         if (code & 0x8000) {
             caption[1] = code;
             caption[0] = code >> 8;
@@ -59,27 +62,27 @@ void func_L39_006AB098(void *page) {
         key = screen->keys[i];
         key->methods->setText(key, caption);
     }
-    func_00120048(caption, D_L39_002489D8, func_00381FF0(0x11C2));
+    mp_sprintf(caption, mp_keyboard_space_format, text_get(0x11C2));
     key = screen->spaceKey;
     key->methods->setText(key, caption);
-    func_00120048(caption, D_L39_002489E0, func_00381FF0(0x1396));
+    mp_sprintf(caption, mp_keyboard_action_format, text_get(0x1396));
     key = screen->actionKey;
     key->methods->setText(key, caption);
-    func_00120048(caption, D_L39_002489E8, func_00381FF0(0x11C3));
+    mp_sprintf(caption, mp_keyboard_caps_format, text_get(0x11C3));
     key = screen->capsKey;
     key->methods->setText(key, caption);
-    func_00120048(caption, D_L39_002489F0, func_00381FF0(0x11C4));
+    mp_sprintf(caption, mp_keyboard_shift_format, text_get(0x11C4));
     key = screen->shiftKey;
     key->methods->setText(key, caption);
-    func_00120048(caption, D_L39_002489F8, func_00381FF0(0x1397));
+    mp_sprintf(caption, mp_keyboard_delete_format, text_get(0x1397));
     key = screen->deleteKey;
     key->methods->setText(key, caption);
-    func_00120048(caption, D_L39_00248A00, func_00381FF0(0x1398));
+    mp_sprintf(caption, mp_keyboard_done_format, text_get(0x1398));
     key = screen->doneKey;
     key->methods->setText(key, caption);
     key = screen->doneKey;
     key->methods->changeState(key, 0, 0);
-    func_00120048(caption, D_L39_002489F0, D_L39_00248A08);
+    mp_sprintf(caption, mp_keyboard_shift_format, mp_keyboard_alt_label);
     key = screen->lastKey;
     key->methods->setText(key, caption);
     key = screen->lastKey;

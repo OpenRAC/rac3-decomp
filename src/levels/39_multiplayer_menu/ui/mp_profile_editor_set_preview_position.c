@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006B7E68 */
 typedef struct {
@@ -10,7 +11,7 @@ __asm__(".extern D_001DDBC0_sda, 8");
 
 /* mp_profile_editor_set_preview_position: (position) Copy the model position for the next skin
  * preview. */
-void func_L39_006B7E68(ProfileEditorVec4 *position) {
+void mp_profile_editor_set_preview_position(ProfileEditorVec4 *position) {
     ProfileEditorVec4 point;
     point = *position;
     D_001DDBC0_sda = point;

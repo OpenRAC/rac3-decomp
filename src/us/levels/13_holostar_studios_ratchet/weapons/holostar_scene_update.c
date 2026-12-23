@@ -1,34 +1,36 @@
 #include "common.h"
+#include "names/us/levels/level_13.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L13_004053F0 (src/levels/13_holostar_studios_ratchet/L13_004053F0.c): 0.0733038 -> 0.0610865; 0.0383972 -> 0.0319977; 0.0453786 -> 0.0378155; 0.132645 -> 0.110538 */
 /* localdecomp:start func_L13_00402320 */
-typedef struct { u8 pad0[0x30]; s32 f30; u8 pad34[0x44 - 0x34]; s16 count; u8 pad46[0x1A0 - 0x46]; u8 *mobys[1]; } L_4053F0;
-extern L_4053F0 D_L13_001E6500;
+typedef struct { u8 pad0[0x30]; s32 f30; u8 pad34[0x44 - 0x34]; s16 count; u8 pad46[0x1A0 - 0x46]; u8 *mobys[1]; } HolostarPlayingScene;
+extern HolostarPlayingScene playing_scene_holostar_us;
 extern u8 *D_L13_00238B70[];
-extern s32 D_001D545C;
+extern s32 level_current_us;
 __asm__(".extern D_L13_001D6A90_00402320, 4");
 extern f32 D_L13_001D6A90_00402320;
 extern f32 D_L13_001D6A94_00402320;
 extern f32 D_L13_001D6A98_00402320;
-extern void func_L01_00420D88(void);
+extern void cutscene_joint_scale_by_class(void);
 extern void func_003A04A0(void *, s32);
 extern void func_003A26D0(void *);
-extern void func_L01_004026A0(void *, void *);
-extern void func_L01_0044EB38(void *, void *, s32, s32, f32);
-extern void func_L01_00402498(void *, void *);
-extern void func_L01_00421438(void *);
+extern void draw_callback_add(void *, void *);
+extern void moby_colour_pulse(void *, void *, s32, s32, f32);
+extern void draw_callback2_add(void *, void *);
+extern void moby_joint2_glow_draw(void *);
 extern void func_L03_0040E698(s32 arg0, s32 arg1);
 
-void func_L13_00402320(void)
+void holostar_scene_update_us(void)
 {
     s32 i;
     u8 *m;
     s16 id;
     s32 j;
 
-    func_L01_00420D88();
-    for (i = 0; i < D_L13_001E6500.count; i++) {
-        m = D_L13_001E6500.mobys[i];
+    cutscene_joint_scale_by_class();
+    for (i = 0; i < playing_scene_holostar_us.count; i++) {
+        m = playing_scene_holostar_us.mobys[i];
         if (m != 0 && *(s16 *)(m + 0xAA) == 0xE29) {
             *(u16 *)(m + 0x34) |= 0x800;
         }
@@ -40,26 +42,26 @@ void func_L13_00402320(void)
                 }
             }
             func_003A04A0(m, 0);
-            func_L01_004026A0(func_003A26D0, m);
+            draw_callback_add(func_003A26D0, m);
         }
         if (m != 0) {
             id = *(s16 *)(m + 0xAA);
             if (id == 0xFA0) {
                 if (*(u8 **)(m + 0x68) != 0) {
-                    func_L01_0044EB38(m, *(u8 **)(m + 0x68) + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
+                    moby_colour_pulse(m, *(u8 **)(m + 0x68) + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
                 }
             } else if (id == 0x1DEE || id == 0x19BC) {
-                func_L01_0044EB38(m, &D_L13_001D6A90_00402320, 0x80505080, 0x80404038, 0.031997703f);
+                moby_colour_pulse(m, &D_L13_001D6A90_00402320, 0x80505080, 0x80404038, 0.031997703f);
             } else if (id == 0x1977) {
-                func_L01_0044EB38(m, &D_L13_001D6A94_00402320, 0x8080AAAA, 0x80464646, 0.0378154702f);
+                moby_colour_pulse(m, &D_L13_001D6A94_00402320, 0x8080AAAA, 0x80464646, 0.0378154702f);
             } else if (id == 0x1766) {
-                func_L01_0044EB38(m, &D_L13_001D6A98_00402320, 0x80AAAAFF, 0x80646496, 0.110537529f);
+                moby_colour_pulse(m, &D_L13_001D6A98_00402320, 0x80AAAAFF, 0x80646496, 0.110537529f);
             } else if (id == 0x195B || id == 0x1B58 || id == 0x195C || id == 0x175A) {
-                func_L01_00402498(func_L01_00421438, m);
+                draw_callback2_add(moby_joint2_glow_draw, m);
             }
         }
     }
-    if (D_001D545C == 0xD && D_L13_001E6500.f30 == 1) {
+    if (level_current_us == 0xD && playing_scene_holostar_us.f30 == 1) {
         func_L03_0040E698(0x712, 0x788);
     }
 }

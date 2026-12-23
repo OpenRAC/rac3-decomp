@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_003C6D28 (src/levels/03_starship_phoenix/L03_003C6D28.c) */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } V4_003B5710;
+typedef struct { f32 x, y, z, w; } SparkleBurstVector;
 
 /* localdecomp:start func_L03_003C4EA8 */
 extern u8 D_L03_001E24C0_003C4EA8[];
@@ -10,13 +12,13 @@ extern void func_00388830(void *, void *, f32);
 extern void func_00389158(void *, void *, void *, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E1D8(s32);
-extern f32 func_L01_00440918(f32, f32);
-extern u8 *func_L01_00467DA8(f32 *, f32, s32, f32, f32, s32, s32, s32, f32 *, s32);
+extern f32 rand_range_signed(f32, f32);
+extern u8 *particle_spawn_sparkle(f32 *, f32, s32, f32, f32, s32, s32, s32, f32 *, s32);
 
-void func_L03_003C4EA8(f32 *pos, s32 count) {
+void phoenix_collectible_b7_sparkle_burst_us(f32 *pos, s32 count) {
     f32 velocity[4], origin[4];
-    V4_003B5710 direction;
-    V4_003B5710 axis;
+    SparkleBurstVector direction;
+    SparkleBurstVector axis;
     f32 offset[4];
     f32 size, zero, angle, k;
     s32 sign;
@@ -42,12 +44,12 @@ void func_L03_003C4EA8(f32 *pos, s32 count) {
         func_00388830(velocity, velocity, func_0037E250(0.05f, 3.0f) * k);
         velocity[2] = func_0037E250(1.0f, 5.0f) * k;
         vec_add_ab(origin, pos, offset);
-        pos[0] += func_L01_00440918(zero, 0.15f);
-        pos[1] += func_L01_00440918(zero, 0.15f);
-        pos[2] += func_L01_00440918(zero, 0.15f);
-        p = func_L01_00467DA8(origin, size * 0.1f, 0x3C, size, 0.002f, 0xDD10FFFF, 0, sign, velocity, 0);
+        pos[0] += rand_range_signed(zero, 0.15f);
+        pos[1] += rand_range_signed(zero, 0.15f);
+        pos[2] += rand_range_signed(zero, 0.15f);
+        p = particle_spawn_sparkle(origin, size * 0.1f, 0x3C, size, 0.002f, 0xDD10FFFF, 0, sign, velocity, 0);
         if (p) p[9] = 0x74;
-        p = func_L01_00467DA8(origin, size * 0.07f, 0x3C, size * 0.7f, 0.002f, 0xDD10FFFF, 1, -sign, velocity, 0);
+        p = particle_spawn_sparkle(origin, size * 0.07f, 0x3C, size * 0.7f, 0.002f, 0xDD10FFFF, 1, -sign, velocity, 0);
         if (p) p[9] = 0x74;
     }
     }

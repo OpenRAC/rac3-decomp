@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_31.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L31_003A53F8 */
@@ -21,24 +24,24 @@ typedef struct {
     float pos[4];
 } Player;
 
-extern Player D_001A4BE0;
-extern float D_L31_001DE9F4;
-extern float D_L31_001DE9F8;
-extern int func_L31_003A5178(void *, float *);
+extern Player hero;
+extern float vidcomic_enemy_idle_sight_range;
+extern float vidcomic_enemy_sight_range;
+extern int vidcomic_enemy_is_facing(void *, float *);
 
 /* Returns 1 if the hero is within range of the moby in x and z and the moby is facing that way.
    The range depends on the enemy's behavior mode. */
-int func_L31_003A53F8(Moby *moby) {
+int vidcomic_enemy_sees_hero(Moby *moby) {
     float range;
 
     if (moby->vars->mode == 2) {
-        range = D_L31_001DE9F4;
+        range = vidcomic_enemy_idle_sight_range;
     } else {
-        range = D_L31_001DE9F8;
+        range = vidcomic_enemy_sight_range;
     }
-    if (fabs_asm(moby->x - D_001A4BE0.pos[0]) < range &&
-        fabs_asm(moby->z - D_001A4BE0.pos[2]) < range &&
-        func_L31_003A5178(moby, D_001A4BE0.pos) != 0) {
+    if (fabs_asm(moby->x - hero.pos[0]) < range &&
+        fabs_asm(moby->z - hero.pos[2]) < range &&
+        vidcomic_enemy_is_facing(moby, hero.pos) != 0) {
         return 1;
     }
     return 0;

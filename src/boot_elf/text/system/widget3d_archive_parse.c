@@ -1,45 +1,47 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/system/widget3d_archive_parse.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003AC0F0 */
-extern void func_00121760();
-extern void *func_003AA070();
-extern char D_001D8230[];
-extern char D_001D8270[];
-extern char D_001D82A0[];
-extern s32 D_001D5C84;
+extern void kprintf();
+extern void *widget3d_fix_up();
+extern char widget3d_parse_begin_message[];
+extern char widget3d_parse_count_format[];
+extern char widget3d_parse_end_message[];
+extern s32 widget3d_archive_model_count;
 /* Parses a loaded 3D widget archive: turns each entry's offset into a pointer, prepares that
-   model and counts it in D_001D5C84, logging before and after. */
-void func_003AC0F0(s32 *archive)
+   model and counts it in `widget3d_archive_model_count`, logging before and after. */
+void widget3d_archive_parse(s32 *archive)
 {
   s32 *entry;
   s32 count;
   s32 *entries;
   entries = archive + 7;
-  func_00121760(D_001D8230);
+  kprintf(widget3d_parse_begin_message);
   entry = entries;
   count = archive[6];
-  func_00121760(D_001D8270, entry, count);
+  kprintf(widget3d_parse_count_format, entry, count);
   if (count > 0)
   {
     do
     {
       entry[1] += (s32) archive;
-      func_003AA070(entry[1]);
+      widget3d_fix_up(entry[1]);
       entry += 2;
-      D_001D5C84 = D_001D5C84 + 1;
+      widget3d_archive_model_count = widget3d_archive_model_count + 1;
       count--;
     }
     while (count != 0);
   }
-  func_00121760(D_001D82A0);
+  kprintf(widget3d_parse_end_message);
 }
 /* localdecomp:end func_003AC0F0 */

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0062EF58 (src/levels/shared/L39_0062E930.c) */
 typedef int u128_t __attribute__((mode(TI)));
@@ -11,11 +13,11 @@ typedef struct {
     u8 m20[64];
     u8 m60[6662 - 96];
     u8 mode;
-} S_62FD10;
-extern u8 D_L39_004998A0[];
+} HeroWallGravityView;
+extern u8 hero_value_decode_table_us[];
 #include "vu0.h"
-extern u8 D_L39_004998A0[];
-extern void func_L39_0062FD10(S_62FD10 *, Vec4 *, Vec4 *, f32);
+extern u8 hero_value_decode_table_us[];
+extern void hero_set_up_component_mp(HeroWallGravityView *, Vec4 *, Vec4 *, f32);
 extern void func_003BEBF8(f32 *, f32, f32);
 
 /* localdecomp:start func_L39_0062C710 */
@@ -23,19 +25,19 @@ extern void func_003BEBF8(f32 *, f32, f32);
 
 typedef int q_0062EF58 __attribute__((mode(TI)));
 
-typedef union Buf_0062EF58 {
+typedef union HeroValueDecodeBuffer {
     q_0062EF58 q;
     u8 b[8];
     u32 w[2];
     f32 f[4];
-} Buf_0062EF58;
+} HeroValueDecodeBuffer;
 
 typedef union V_0062EF58 {
     q_0062EF58 q;
     f32 f[4];
 } V_0062EF58;
 
-typedef struct S_0062EF58 {
+typedef struct HeroMp {
     u8 pad0[0x20];
     u8 m20[0x20];
     u8 m40[0x78];
@@ -113,32 +115,32 @@ typedef struct S_0062EF58 {
     f32 f2468;
     u8 pad246C[0x2534 - 0x246C];
     s32 w2534;
-} S_0062EF58;
+} HeroMp;
 
 extern f32 D_L39_00246190;
 extern void func_L31_004F0040_0062C710(void *, f32, f32);
-extern void func_L39_00630DD8(void *, f32, f32);
-extern void func_L39_0062FA50(void *, void *, void *, f32);
-extern void func_L39_00630040(void *, void *, void *, f32);
-extern void func_L39_00630AC0(void *, s32, f32, f32, f32);
+extern void hero_approach_speed_mp(void *, f32, f32);
+extern void hero_set_flat_length_mp(void *, void *, void *, f32);
+extern void hero_add_forward_mp(void *, void *, void *, f32);
+extern void hero_turn_towards_mp_us(void *, s32, f32, f32, f32);
 extern void func_L39_0062A9B8(void *, f32);
 extern f32 func_00388730(void *, void *);
 extern void func_003888C8(void *, void *, void *);
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
-extern s32 func_L39_0061EB48(void *);
-extern void func_L39_006355C8(void *);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern s32 hero_held_item_mp(void *);
+extern void hero_face_camera_mp(void *);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern f32 func_00389468(f32, f32);
 extern void func_00388830(void *, void *, f32);
-extern f32 func_L01_004455F0(void *, f32, void *, f32, f32, f32, s32);
+extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
 extern f32 func_003893C8(f32, f32);
-extern void func_L39_00631138(void *, f32, f32, f32);
-extern f32 func_L39_0062FD90(void *, void *);
+extern void hero_rotate_about_center_mp(void *, f32, f32, f32);
+extern f32 hero_flat_length_mp(void *, void *);
 
-void func_L39_0062C710(S_0062EF58 *s) {
-    Buf_0062EF58 buf;
-    Buf_0062EF58 buf2;
+void func_L39_0062C710(HeroMp *s) {
+    HeroValueDecodeBuffer buf;
+    HeroValueDecodeBuffer buf2;
     f32 t;
     f32 len;
     f32 r;
@@ -163,7 +165,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -196,7 +198,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -214,9 +216,9 @@ void func_L39_0062C710(S_0062EF58 *s) {
         } else {
             s->fFB0 = 0.05833333730697632f;
         }
-        func_L39_00630DD8(s, 0.012222222983837128f, 0.012500000186264515f);
-        func_L39_0062FA50(s, &s->v120, &s->v120, 0.0f);
-        func_L39_00630040(s, &s->v120, &s->v120, s->fFB4);
+        hero_approach_speed_mp(s, 0.012222222983837128f, 0.012500000186264515f);
+        hero_set_flat_length_mp(s, &s->v120, &s->v120, 0.0f);
+        hero_add_forward_mp(s, &s->v120, &s->v120, s->fFB4);
     } else if (((({
             u8 *q = &s->b19E4;
             u32 dec;
@@ -237,7 +239,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -250,7 +252,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
         f32 x;
 
         if (s->t2F0 >= 0x29) {
-            func_L39_00630AC0(s, 0, 0.03999999910593033f, 0.20000000298023224f, 0.25016388297080994f);
+            hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, 0.25016388297080994f);
             func_L39_0062A9B8(s, 0.0055555556900799274f);
         }
         x = s->f628;
@@ -285,7 +287,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -296,8 +298,8 @@ void func_L39_0062C710(S_0062EF58 *s) {
             dec;
         }) ^ 0xB) == 0)) {
         if ((s->h3E4 != 0 ||
-             (s->w1310 == 1 && func_L01_0045D358(0x28, 2, 0, s->w2534) != 0 &&
-              func_L39_0061EB48(s) != 10)) &&
+             (s->w1310 == 1 && pad_pressed_within(0x28, 2, 0, s->w2534) != 0 &&
+              hero_held_item_mp(s) != 10)) &&
             ((({
                     u8 *q = &s->b19E4;
                     u32 dec;
@@ -318,7 +320,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
                         m = n + 1;
                         d = buf.b;
                         for (i = 0; i < 40; i += 5) {
-                            *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                            *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                         }
                         a = buf.w[0] ^ (u32)q;
                         b = buf.w[1] ^ a;
@@ -328,11 +330,11 @@ void func_L39_0062C710(S_0062EF58 *s) {
                     }
                     dec;
                 }) ^ 0x10) != 0)) {
-            func_L39_006355C8(s);
+            hero_face_camera_mp(s);
         } else {
             s->fFD0 = s->f14D4;
             s->vFC0.q = s->q1490;
-            func_L39_00630AC0(s, 0, 0.03999999910593033f, 0.20000000298023224f, 0.1163552924990654f);
+            hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, 0.1163552924990654f);
         }
         if (s->w14E4 != 3) {
             s->fFB4 = s->f14E8;
@@ -355,9 +357,9 @@ void func_L39_0062C710(S_0062EF58 *s) {
             s->v120.f[0] = func_00388960(s->f14D0) * s->f14EC;
             s->v120.f[1] = func_00388978(s->f14D0) * s->f14EC;
         } else {
-            func_L39_0062FA50(s, &buf, &s->v1480, s->f14EC);
-            func_L39_0062FD10((S_62FD10 *)s, (Vec4 *)&buf, (Vec4 *)&buf, 0.0f);
-            func_L39_0062FA50(s, &s->v120, &s->v120, 0.0f);
+            hero_set_flat_length_mp(s, &buf, &s->v1480, s->f14EC);
+            hero_set_up_component_mp((HeroWallGravityView *)s, (Vec4 *)&buf, (Vec4 *)&buf, 0.0f);
+            hero_set_flat_length_mp(s, &s->v120, &s->v120, 0.0f);
             vec_add_ab(&s->v120, &s->v120, &buf);
         }
         if (s->b1A06 == 0 && s->b153D == 0) {
@@ -387,7 +389,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -402,14 +404,14 @@ void func_L39_0062C710(S_0062EF58 *s) {
         s->fFD0 = s->v1500.f[3];
         dir->q = s->v1500.q;
         if (s->t2F0 >= 10) {
-            func_L39_00630AC0(s, -1, 0.041999999433755875f, 0.20000000298023224f, 0.19780398905277252f);
+            hero_turn_towards_mp_us(s, -1, 0.041999999433755875f, 0.20000000298023224f, 0.19780398905277252f);
         }
         if (s->t2F0 >= 9) {
             if (s->h2D8 == 0) {
                 s->v120.f[0] = func_00388960(s->fFD0) * 0.08166667073965073f;
                 s->v120.f[1] = func_00388978(s->fFD0) * 0.08166667073965073f;
             } else {
-                func_L39_0062FA50(s, &s->v120, &s->v120, 0.0f);
+                hero_set_flat_length_mp(s, &s->v120, &s->v120, 0.0f);
                 func_00388830(&buf, dir, 0.08166667073965073f);
                 vec_add_ab(&s->v120, &s->v120, &buf);
             }
@@ -435,7 +437,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
                 m = n + 1;
                 d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                    *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                 }
                 a = buf.w[0] ^ (u32)q;
                 b = buf.w[1] ^ a;
@@ -448,7 +450,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
         if (s->w1310 != 0) {
             s->fFD0 = s->f23B8;
         }
-        func_L39_00630AC0(s, 0, 0.03999999910593033f, 0.20000000298023224f, s->f14A4);
+        hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, s->f14A4);
         s->fFB4 = 0.0f;
     } else {
         if (((({
@@ -471,7 +473,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
                     m = n + 1;
                     d = buf.b;
                     for (i = 0; i < 40; i += 5) {
-                        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                     }
                     a = buf.w[0] ^ (u32)q;
                     b = buf.w[1] ^ a;
@@ -484,17 +486,17 @@ void func_L39_0062C710(S_0062EF58 *s) {
             f32 yaw;
 
             t = s->fB8;
-            s->fFD8 = func_L01_004455F0(&t, s->fFD0, s->mFD4, 0.017999999225139618f, 0.20000000298023224f, 0.12217305600643158f, 0);
+            s->fFD8 = angle_spring(&t, s->fFD0, s->mFD4, 0.017999999225139618f, 0.20000000298023224f, 0.12217305600643158f, 0);
             yaw = func_003893C8(t, s->fB8);
-            func_L39_00631138(s, 0.0f, 0.0f, yaw);
+            hero_rotate_about_center_mp(s, 0.0f, 0.0f, yaw);
         } else {
             f32 sf;
 
             buf.q = s->vFC0.q;
             sf = s->fFD0;
             if ((s->h3E4 != 0 ||
-                 (s->w1310 == 1 && func_L01_0045D358(0x28, 2, 0, s->w2534) != 0 &&
-                  func_L39_0061EB48(s) != 10)) &&
+                 (s->w1310 == 1 && pad_pressed_within(0x28, 2, 0, s->w2534) != 0 &&
+                  hero_held_item_mp(s) != 10)) &&
                 ((({
                         u8 *q = &s->b19E4;
                         u32 dec;
@@ -515,7 +517,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
                             m = n + 1;
                             d = buf2.b;
                             for (i = 0; i < 40; i += 5) {
-                                *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                                *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                             }
                             a = buf2.w[0] ^ (u32)q;
                             b = buf2.w[1] ^ a;
@@ -528,10 +530,10 @@ void func_L39_0062C710(S_0062EF58 *s) {
                 s->fFD0 = s->f23B8;
                 s->vFC0.q = s->q23C0;
             }
-            func_L39_00630AC0(s, 0, 0.03999999910593033f, 0.20000000298023224f, s->f14A4);
+            hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, s->f14A4);
             if ((s->h3E4 != 0 ||
-                 (s->w1310 == 1 && func_L01_0045D358(0x28, 2, 0, s->w2534) != 0 &&
-                  func_L39_0061EB48(s) != 10)) &&
+                 (s->w1310 == 1 && pad_pressed_within(0x28, 2, 0, s->w2534) != 0 &&
+                  hero_held_item_mp(s) != 10)) &&
                 ((({
                         u8 *q = &s->b19E4;
                         u32 dec;
@@ -552,7 +554,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
                             m = n + 1;
                             d = buf2.b;
                             for (i = 0; i < 40; i += 5) {
-                                *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                                *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                             }
                             a = buf2.w[0] ^ (u32)q;
                             b = buf2.w[1] ^ a;
@@ -592,7 +594,7 @@ void func_L39_0062C710(S_0062EF58 *s) {
                         m = n + 1;
                         d = buf.b;
                         for (i = 0; i < 40; i += 5) {
-                            *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+                            *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
                         }
                         a = buf.w[0] ^ (u32)q;
                         b = buf.w[1] ^ a;
@@ -604,9 +606,9 @@ void func_L39_0062C710(S_0062EF58 *s) {
                 }) ^ 2) == 0)) {
                 f32 rate = s->f15C4;
 
-                len = func_L39_0062FD90(s, &s->v120);
+                len = hero_flat_length_mp(s, &s->v120);
                 ((f32 (*)(f32 *, f32, f32))func_003BEBF8)(&len, 0.0f, rate);
-                func_L39_0062FA50(s, &s->v120, &s->v120, len);
+                hero_set_flat_length_mp(s, &s->v120, &s->v120, len);
                 return;
             }
             if (s->h2DA != 0) {

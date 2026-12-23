@@ -1,3 +1,4 @@
+#include "names/i5bootn.h"
 /* i5bootn: libgcc, L__main module (__do_global_ctors, __main;
    __do_global_dtors was dead-stripped by the linker, its last word is
    func_008025F0's end in 8010A8.c).
@@ -58,7 +59,7 @@ extern void func_008026F0(void);
 #endif
 
 /* __do_global_ctors */
-void func_00802640 ()
+void do_global_ctors_i5bootn ()
 {
   DO_GLOBAL_CTORS_BODY;
   ON_EXIT (__do_global_dtors, 0);
@@ -68,7 +69,7 @@ void func_00802640 ()
 /* localdecomp:start func_008026F0 */
 /* i5bootn: __main's `static int initialized;` is in .bss, which is not built
    from C; this names it.  */
-extern int D_008C61D4;
+extern int global_ctors_initialized_i5bootn;
 #define initialized D_008C61D4
 
 /* Subroutine called automatically by `main'.

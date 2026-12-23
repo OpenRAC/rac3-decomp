@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 LINKER_REMNANT("asm/levels", func_L01_00448140);
 
@@ -6,7 +7,7 @@ LINKER_REMNANT("asm/levels", func_L01_00448140);
 /* One step of a damped spring rate: the rate is clamped to the size of the error, gains gain
    times error less damping times itself, is capped when cap is positive, and is clamped to the
    error again. */
-void func_L01_00448148(f32 *rate, f32 error, f32 gain, f32 damping, f32 cap) {
+void angle_rate_step(f32 *rate, f32 error, f32 gain, f32 damping, f32 cap) {
     f32 old_rate;
     f32 abs_error;
     f32 new_rate;

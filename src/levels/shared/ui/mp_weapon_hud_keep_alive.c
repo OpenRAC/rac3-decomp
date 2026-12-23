@@ -1,25 +1,28 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005DA7A8 */
-extern s32 D_L39_00243648[2];
-extern s8 D_L39_00243658[8];
-extern s32 func_L01_0047B638(void);
-extern s32 func_L39_00610490(s32);
-extern void func_003E82F8(s32);
-extern void func_L01_00516D60(s32, s32);
-/* If func_L39_00610490 reports 1 for the screen from func_L01_0047B638, selects context
-   `player`, records `value` for that player, clears its byte in D_L39_00243658 and shows HUD
+extern s32 mp_weapon_hud_timer[2];
+extern s8 mp_weapon_hud_expired[8];
+extern s32 hud_health_screen(void);
+extern s32 gui_screen_get_state_mp(s32);
+extern void gui_context_select(s32);
+extern void gui_element_set_visible(s32, s32);
+/* If `gui_screen_get_state_mp` reports 1 for the screen from `hud_health_screen`, selects context
+   `player`, records `value` for that player, clears its byte in `mp_weapon_hud_expired` and shows HUD
    element 0x20001. */
-void func_L39_005DA7A8(s32 player, s32 value) {
-    if (func_L39_00610490(func_L01_0047B638()) == 1) {
+void mp_weapon_hud_keep_alive(s32 player, s32 value) {
+    if (gui_screen_get_state_mp(hud_health_screen()) == 1) {
         s32 *p;
         s8 *q;
-        func_003E82F8(player);
-        q = D_L39_00243658;
-        p = D_L39_00243648;
+        gui_context_select(player);
+        q = mp_weapon_hud_expired;
+        p = mp_weapon_hud_timer;
         p[player] = value;
         q[player] = 0;
-        func_L01_00516D60(0x20001, 1);
+        gui_element_set_visible(0x20001, 1);
     }
 }
 /* localdecomp:end func_L39_005DA7A8 */

@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/us/levels/level_19.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L19_003361E0 (src/levels/shared/L19_003361E0.c) */
 /* localdecomp:start func_L19_00335808 */
 typedef int u128_003361E0 __attribute__((mode(TI)));
 
-extern s32 D_L19_001DCD60;
+extern s32 random_vector_table_frame_us;
 __asm__(".extern D_L19_001DCD60, 4");
 
-void func_L19_00335808(u8 *obj)
+void strand_obstacle_init(u8 *obj)
 {
     u8 *p = *(u8 **)(obj + 0x68);
 
@@ -31,6 +33,6 @@ void func_L19_00335808(u8 *obj)
     *(s32 *)(p + 0xD8) = -1;
     *(s32 *)(p + 0xDC) = *(s32 *)(p + 0xDC) << 3;
     *(f32 *)(p + 0xE8) = *(f32 *)(p + 0xE8) + 1.1f;
-    D_L19_001DCD60 = 0;
+    random_vector_table_frame_us = 0;
 }
 /* localdecomp:end func_L19_00335808 */

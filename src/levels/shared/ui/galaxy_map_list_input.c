@@ -1,4 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/galaxy_map_list_input.h"
 
 typedef struct {
     int f0;
@@ -59,94 +64,94 @@ typedef struct {
     u8 pad[81];
     char name[91];
 } Slot_00487740;
-typedef struct VObj_487AC0 VObj_487AC0;
+typedef struct ImageLoaderObject ImageLoaderObject;
 typedef struct {
     u8 pad[12];
-    void (*fn)(VObj_487AC0 *self);
-} VTbl_487AC0;
-struct VObj_487AC0 {
+    void (*fn)(ImageLoaderObject *self);
+} ImageLoaderVtable;
+struct ImageLoaderObject {
     s32 pad;
-    VTbl_487AC0 *vtbl;
+    ImageLoaderVtable *vtbl;
 };
 
 /* declared by functions of L01_004838A0.c, which this file was cut from */
-extern void func_L01_00517748(s32);
-extern s32 func_L01_0047EBE0(void);
-extern Obj *func_003B42F8(s32);
-extern void func_003BB468(s32);
-extern void func_003A2750(s32);
-extern s32 func_00381FF0(s32);
-extern s32 func_0011B2E8(char *, char *, ...);
-extern void func_003BB468(s32 a0);
-extern void func_003A2750(s32 a0);
-extern int func_0011B2E8(char *, char *, ...);
-extern u8 *D_001D52FC;
-extern s32 func_003A5348(s32, s32, s32);
-extern s32 D_001D545C;
-extern s32 func_003B9BD0(s32);
-extern void func_003BB0E8(s32);
-extern void func_L01_0048B338(void);
+extern void gui_screen_set_next(s32);
+extern s32 pause_menu_exit_screen(void);
+extern Obj *image_loader_get(s32);
+extern void buffer_pool_release(s32);
+extern void disc_read_update(s32);
+extern s32 text_get(s32);
+extern s32 libc_sprintf(char *, char *, ...);
+extern void buffer_pool_release(s32 a0);
+extern void disc_read_update(s32 a0);
+extern int libc_sprintf(char *, char *, ...);
+extern u8 *hero_pad;
+extern s32 level_sound_play(s32, s32, s32);
+extern s32 level_current;
+extern s32 list_widget_get(s32);
+extern void save_screen_request_level(s32);
+extern void galaxy_map_release(void);
 
 /* localdecomp:start func_L01_0048AF28 */
 
-extern Ent4876B0 D_L01_00233DD8[];
-extern s32 D_L01_001D8A2C;
-extern u8 *func_L01_00438D40(s32);
+extern Ent4876B0 galaxy_map_entries[];
+extern s32 galaxy_map_shown_entry;
+extern u8 *objective_log_find_open_category1(s32);
 
 /* Selects in the planet list the visitable entry for the level of the first record in
-   D_00143B30, probably the current objective. */
-void func_L01_0048AF28(void) {
-    u8 *objective = func_L01_00438D40(-1);
+   `objective_log_open_category1`, probably the current objective. */
+void galaxy_map_select_objective_level(void) {
+    u8 *objective = objective_log_find_open_category1(-1);
     s32 level = *objective - 1;
     s32 i;
     if (objective == 0) return;
     for (i = 0; i < 60; i++) {
-        if (D_L01_00233DD8[i].id != level) continue;
-        if (!D_L01_00233DD8[i].flag) continue;
-        D_L01_001D8A2C = i;
+        if (galaxy_map_entries[i].id != level) continue;
+        if (!galaxy_map_entries[i].flag) continue;
+        galaxy_map_shown_entry = i;
         break;
     }
 }
 /* localdecomp:end func_L01_0048AF28 */
 
 /* localdecomp:start func_L01_0048AFB8 */
-extern int func_0011B2E8(char *, char *, ...);
-extern u8 *func_L01_00438D40(s32);
-extern Ent4876B0 D_L01_00233DD8[];
+extern int libc_sprintf(char *, char *, ...);
+extern u8 *objective_log_find_open_category1(s32);
+extern Ent4876B0 galaxy_map_entries[];
 
-extern s32 D_L01_001D8A34;
-extern char D_L01_00233E2D[];
-extern char D_L01_001D8BA8[];
-extern s32 func_L01_00438DD8(s32);
-extern u8 *func_L01_00437B38(s32);
-extern s32 func_00381FF0(s32);
+extern s32 galaxy_map_cursor_entry;
+extern char galaxy_map_entry_objectives[];
+extern char galaxy_map_text_format[];
+extern s32 objective_log_find_open_other(s32);
+extern u8 *objective_record_get_by_pair(s32);
+extern s32 text_get(s32);
 
 /* Writes into planet table entry i the text of that level's objective, looked up in the two
    96-record lists, or an empty string if there is none. */
-void func_L01_0048AFB8(s32 index) {
+void galaxy_map_set_objective_text(s32 index) {
     s32 level;
     s32 record;
     u8 *info;
 
-    if (D_L01_001D8A34 < 0) {
+    if (galaxy_map_cursor_entry < 0) {
         return;
     }
-    level = ((Slot_00487740 *)&D_L01_00233DD8)[index].obj;
-    record = ((s32 (*)(s32))func_L01_00438D40)(level);
+    level = ((Slot_00487740 *)&galaxy_map_entries)[index].obj;
+    record = ((s32 (*)(s32))objective_log_find_open_category1)(level);
     if (record == 0) {
-        record = func_L01_00438DD8(level);
+        record = objective_log_find_open_other(level);
     }
     if (record != 0) {
-        info = func_L01_00437B38(record);
+        info = objective_record_get_by_pair(record);
     } else {
         info = 0;
     }
     if (info != 0) {
-        record = func_00381FF0(*(s16 *)(info + 8));
-        ((void (*)(char *, char *, s32))func_0011B2E8)(D_L01_00233E2D + index * 176, D_L01_001D8BA8, record);
+        record = text_get(*(s16 *)(info + 8));
+        ((void (*)(char *, char *, s32))libc_sprintf)(galaxy_map_entry_objectives + index * 176, galaxy_map_text_format, record);
         return;
     }
-    ((Slot_00487740 *)&D_L01_00233DD8)[index].name[0] = 0;
+    ((Slot_00487740 *)&galaxy_map_entries)[index].name[0] = 0;
 }
 /* localdecomp:end func_L01_0048AFB8 */
 
@@ -156,58 +161,58 @@ typedef struct {
     u8 flag;
     char text[0xAB];
 } E_0048B080;
-typedef struct { s32 w0; s32 w4; } T_0048B080;
+typedef struct { s32 w0; s32 w4; } PlanetTitleTextIds;
 extern void *func_0011A264(void *, s32, s32);
-extern s32 func_003BB118(s32);
+extern s32 save_screen_text_buffer(s32);
 typedef struct {
     s32 base;
     s32 end;
     s32 slot[6];
-} B_0048B080;
-extern B_0048B080 D_L01_001E08B0 __attribute__((section(".sdata")));
-extern s32 D_L01_001D8A3C;
-extern E_0048B080 D_L01_00233DD8_0048B080[];
-extern T_0048B080 D_L01_002E9DC0_0048B080[];
-extern s32 func_00381FF0(s32);
-extern int func_0011B2E8(char *, char *, ...);
-extern void func_L01_0048AFB8(s32);
+} GalaxyMapTextBuffers;
+extern GalaxyMapTextBuffers galaxy_map_text_buffers __attribute__((section(".sdata")));
+extern s32 galaxy_map_entry_count;
+extern E_0048B080 galaxy_map_entries_0048B080[];
+extern PlanetTitleTextIds level_name_text_table[];
+extern s32 text_get(s32);
+extern int libc_sprintf(char *, char *, ...);
+extern void galaxy_map_set_objective_text(s32);
 
 /* Hands out the map page's small text buffers, then writes each listed planet's title into the
    planet table and adds its objective text. */
-void func_L01_0048B080(void) {
+void galaxy_map_build_entry_texts(void) {
     char fmt[32];
     s32 buffer;
     s32 i;
     s32 title;
 
     func_0011A264(fmt, 0, 32);
-    buffer = func_003BB118(0);
-    D_L01_001E08B0.base = buffer;
+    buffer = save_screen_text_buffer(0);
+    galaxy_map_text_buffers.base = buffer;
     buffer += 0x10;
     for (i = 0; i < 6; i++) {
-        D_L01_001E08B0.slot[i] = buffer;
+        galaxy_map_text_buffers.slot[i] = buffer;
         buffer += 0x20;
     }
-    D_L01_001E08B0.end = buffer;
-    for (i = 0; i < D_L01_001D8A3C; i++) {
-        s32 level = D_L01_00233DD8_0048B080[i].id;
+    galaxy_map_text_buffers.end = buffer;
+    for (i = 0; i < galaxy_map_entry_count; i++) {
+        s32 level = galaxy_map_entries_0048B080[i].id;
         if (level == 1 || level == 2 || level == 4 || level == 8 || level == 27 || level == 28 || level == 9 || level == 29 ||
             level == 5 || level == 13 || level == 23 || level == 10 || level == 18 || level == 14) {
-            title = level > 0 ? D_L01_002E9DC0_0048B080[level % 60].w4 : D_L01_002E9DC0_0048B080[1].w4;
+            title = level > 0 ? level_name_text_table[level % 60].w4 : level_name_text_table[1].w4;
         } else {
-            title = level > 0 ? D_L01_002E9DC0_0048B080[level % 60].w0 : D_L01_002E9DC0_0048B080[1].w0;
+            title = level > 0 ? level_name_text_table[level % 60].w0 : level_name_text_table[1].w0;
         }
         if (title != 0) {
             fmt[0] = '%';
             fmt[1] = 's';
             fmt[2] = 0;
-            func_0011B2E8(D_L01_00233DD8_0048B080[i].text, fmt, func_00381FF0(title));
+            libc_sprintf(galaxy_map_entries_0048B080[i].text, fmt, text_get(title));
         } else {
             fmt[0] = ' ';
             fmt[1] = 0;
-            func_0011B2E8(D_L01_00233DD8_0048B080[i].text, fmt);
+            libc_sprintf(galaxy_map_entries_0048B080[i].text, fmt);
         }
-        func_L01_0048AFB8(i);
+        galaxy_map_set_objective_text(i);
     }
 }
 /* localdecomp:end func_L01_0048B080 */
@@ -216,118 +221,118 @@ void func_L01_0048B080(void) {
 typedef struct {
     u8 pad0[0x4954];
     s32 f4954;
-} S_160C40_0048B270;
-extern S_160C40_0048B270 D_00160C40;
-extern s32 D_L01_001D8A40_0048B270;
-extern s32 D_L01_001D8A44_0048B270;
-extern s32 D_L01_001D8A48_0048B270;
+} GalaxyMapDiscToc;
+extern GalaxyMapDiscToc disc_toc;
+extern s32 galaxy_map_loader0_buffer_a_0048B270;
+extern s32 galaxy_map_loader0_buffer_b_0048B270;
+extern s32 galaxy_map_loader1_buffer_0048B270;
 extern s32 D_L01_001D8A4C_0048B270;
-extern s32 D_L01_001D8A50_0048B270;
+extern s32 galaxy_map_loader2_buffer_0048B270;
 extern s32 D_L01_001D8A54_0048B270;
-extern void *func_003BB3A8(s32);
-extern Obj *func_003B42F8(s32);
-extern s32 func_003B4528(void *, s32, s32, s32, s32);
+extern void *buffer_pool_take(s32);
+extern Obj *image_loader_get(s32);
+extern s32 image_loader_configure(void *, s32, s32, s32, s32);
 
 /* Takes the planet map page's buffers and sets up its three image loaders. */
-void func_L01_0048B270(void) {
+void galaxy_map_images_init(void) {
     s32 half_size = 0x9600;
-    D_L01_001D8A40_0048B270 = (s32)func_003BB3A8(1);
-    D_L01_001D8A44_0048B270 = (s32)func_003BB3A8(1);
-    D_L01_001D8A48_0048B270 = (s32)func_003BB3A8(0);
-    D_L01_001D8A4C_0048B270 = D_L01_001D8A48_0048B270 + half_size;
-    D_L01_001D8A50_0048B270 = (s32)func_003BB3A8(0);
-    D_L01_001D8A54_0048B270 = D_L01_001D8A50_0048B270 + half_size;
-    func_003B4528(func_003B42F8(0), D_L01_001D8A40_0048B270, D_L01_001D8A44_0048B270, D_00160C40.f4954, (s32)&D_00160C40 + 0x6C68);
-    func_003B4528(func_003B42F8(1), D_L01_001D8A48_0048B270, D_L01_001D8A4C_0048B270, D_00160C40.f4954, (s32)&D_00160C40 + 0x6C78);
-    func_003B4528(func_003B42F8(2), D_L01_001D8A50_0048B270, D_L01_001D8A54_0048B270, D_00160C40.f4954, (s32)&D_00160C40 + 0x7080);
+    galaxy_map_loader0_buffer_a_0048B270 = (s32)buffer_pool_take(1);
+    galaxy_map_loader0_buffer_b_0048B270 = (s32)buffer_pool_take(1);
+    galaxy_map_loader1_buffer_0048B270 = (s32)buffer_pool_take(0);
+    D_L01_001D8A4C_0048B270 = galaxy_map_loader1_buffer_0048B270 + half_size;
+    galaxy_map_loader2_buffer_0048B270 = (s32)buffer_pool_take(0);
+    D_L01_001D8A54_0048B270 = galaxy_map_loader2_buffer_0048B270 + half_size;
+    image_loader_configure(image_loader_get(0), galaxy_map_loader0_buffer_a_0048B270, galaxy_map_loader0_buffer_b_0048B270, disc_toc.f4954, (s32)&disc_toc + 0x6C68);
+    image_loader_configure(image_loader_get(1), galaxy_map_loader1_buffer_0048B270, D_L01_001D8A4C_0048B270, disc_toc.f4954, (s32)&disc_toc + 0x6C78);
+    image_loader_configure(image_loader_get(2), galaxy_map_loader2_buffer_0048B270, D_L01_001D8A54_0048B270, disc_toc.f4954, (s32)&disc_toc + 0x7080);
 }
 /* localdecomp:end func_L01_0048B270 */
 
 /* localdecomp:start func_L01_0048B338 */
-extern Obj *func_003B42F8(s32);
+extern Obj *image_loader_get(s32);
 
-extern s32 D_L01_001D8A40;
-extern s32 D_L01_001D8A44;
-extern s32 D_L01_001D8A48;
-extern s32 D_L01_001D8A50;
-extern s32 D_L01_001D8A6C;
+extern s32 galaxy_map_loader0_buffer_a;
+extern s32 galaxy_map_loader0_buffer_b;
+extern s32 galaxy_map_loader1_buffer;
+extern s32 galaxy_map_loader2_buffer;
+extern s32 galaxy_map_sound_slot;
 
-extern void func_003BB468(s32 a);
-extern void func_003A4F28(s32 a);
-extern void func_003A2750(s32 a);
+extern void buffer_pool_release(s32 a);
+extern void sound_stop(s32 a);
+extern void disc_read_update(s32 a);
 
 /* Frees the planet map page's buffers, stops its looping sound if one plays, calls the release
-   method of the three image loaders and resets the menu state with func_003A2750. */
-void func_L01_0048B338(void) {
-    VObj_487AC0 *loader;
-    func_003BB468(D_L01_001D8A40);
-    func_003BB468(D_L01_001D8A44);
-    func_003BB468(D_L01_001D8A48);
-    func_003BB468(D_L01_001D8A50);
-    if (D_L01_001D8A6C != -1) {
-        func_003A4F28(D_L01_001D8A6C);
-        D_L01_001D8A6C = -1;
+   method of the three image loaders and resets the menu state with `disc_read_update`. */
+void galaxy_map_release(void) {
+    ImageLoaderObject *loader;
+    buffer_pool_release(galaxy_map_loader0_buffer_a);
+    buffer_pool_release(galaxy_map_loader0_buffer_b);
+    buffer_pool_release(galaxy_map_loader1_buffer);
+    buffer_pool_release(galaxy_map_loader2_buffer);
+    if (galaxy_map_sound_slot != -1) {
+        sound_stop(galaxy_map_sound_slot);
+        galaxy_map_sound_slot = -1;
     }
-    loader = ((VObj_487AC0 * (*)(s32 i))func_003B42F8)(0);
+    loader = ((ImageLoaderObject * (*)(s32 i))image_loader_get)(0);
     loader->vtbl->fn(loader);
-    loader = ((VObj_487AC0 * (*)(s32 i))func_003B42F8)(1);
+    loader = ((ImageLoaderObject * (*)(s32 i))image_loader_get)(1);
     loader->vtbl->fn(loader);
-    loader = ((VObj_487AC0 * (*)(s32 i))func_003B42F8)(2);
+    loader = ((ImageLoaderObject * (*)(s32 i))image_loader_get)(2);
     loader->vtbl->fn(loader);
-    func_003A2750(1);
+    disc_read_update(1);
 }
 /* localdecomp:end func_L01_0048B338 */
 
 /* localdecomp:start func_L01_0048B3F0 */
-extern Ent4876B0 D_L01_00233DD8[];
-extern char D_L01_00233E2D[];
-extern s32 D_L01_001D8A2C;
-extern s32 D_L01_001D8A34;
-extern char *D_L01_001E08B0_0048B3F0[] __attribute__((section(".sdata")));
-extern char D_L01_001D8BB0[];
-extern s32 func_L01_004527A0(s32);
-extern s32 func_L01_004527F0(s32);
-extern int func_0011B2E8(char *, char *, ...);
-extern s32 func_L01_00516FD8(s32, void *);
+extern Ent4876B0 galaxy_map_entries[];
+extern char galaxy_map_entry_objectives[];
+extern s32 galaxy_map_shown_entry;
+extern s32 galaxy_map_cursor_entry;
+extern char *galaxy_map_text_buffers_0048B3F0[] __attribute__((section(".sdata")));
+extern char galaxy_map_bolt_count_format[];
+extern s32 titanium_bolts_found_in_level(s32);
+extern s32 titanium_bolts_in_level(s32);
+extern int libc_sprintf(char *, char *, ...);
+extern s32 gui_element_set_text(s32, void *);
 
 /* Updates the map page's texts for the selected planet: its collected count out of the total
    (probably titanium bolts), adding the levels that belong to the same planet, and its
    objective. */
-void func_L01_0048B3F0(void) {
-    s32 collected = func_L01_004527A0(D_L01_00233DD8[D_L01_001D8A2C].id);
-    s32 total = func_L01_004527F0(D_L01_00233DD8[D_L01_001D8A2C].id);
+void galaxy_map_update_texts(void) {
+    s32 collected = titanium_bolts_found_in_level(galaxy_map_entries[galaxy_map_shown_entry].id);
+    s32 total = titanium_bolts_in_level(galaxy_map_entries[galaxy_map_shown_entry].id);
 
-    switch (D_L01_00233DD8[D_L01_001D8A2C].id) {
+    switch (galaxy_map_entries[galaxy_map_shown_entry].id) {
     case 3:
-        collected += func_L01_004527A0(6);
-        total += func_L01_004527F0(6);
+        collected += titanium_bolts_found_in_level(6);
+        total += titanium_bolts_in_level(6);
         break;
     case 8:
-        collected += func_L01_004527A0(0x1B);
-        total += func_L01_004527F0(0x1B);
-        collected += func_L01_004527A0(0x1C);
-        total += func_L01_004527F0(0x1C);
+        collected += titanium_bolts_found_in_level(0x1B);
+        total += titanium_bolts_in_level(0x1B);
+        collected += titanium_bolts_found_in_level(0x1C);
+        total += titanium_bolts_in_level(0x1C);
         break;
     case 9:
-        collected += func_L01_004527A0(0x1D);
-        total += func_L01_004527F0(0x1D);
+        collected += titanium_bolts_found_in_level(0x1D);
+        total += titanium_bolts_in_level(0x1D);
         break;
     case 13:
-        collected += func_L01_004527A0(0x17);
-        total += func_L01_004527F0(0x17);
+        collected += titanium_bolts_found_in_level(0x17);
+        total += titanium_bolts_in_level(0x17);
         break;
     case 16:
-        collected += func_L01_004527A0(0x1A);
-        total += func_L01_004527F0(0x1A);
+        collected += titanium_bolts_found_in_level(0x1A);
+        total += titanium_bolts_in_level(0x1A);
         break;
     case 20:
-        collected += func_L01_004527A0(0x16);
-        total += func_L01_004527F0(0x16);
+        collected += titanium_bolts_found_in_level(0x16);
+        total += titanium_bolts_in_level(0x16);
         break;
     }
-    func_0011B2E8(D_L01_001E08B0_0048B3F0[0], D_L01_001D8BB0, collected, total);
-    func_L01_00516FD8(0x13000A, D_L01_001E08B0_0048B3F0[0]);
-    func_L01_00516FD8(0x130005, D_L01_00233E2D + D_L01_001D8A34 * 0xB0);
+    libc_sprintf(galaxy_map_text_buffers_0048B3F0[0], galaxy_map_bolt_count_format, collected, total);
+    gui_element_set_text(0x13000A, galaxy_map_text_buffers_0048B3F0[0]);
+    gui_element_set_text(0x130005, galaxy_map_entry_objectives + galaxy_map_cursor_entry * 0xB0);
 }
 /* localdecomp:end func_L01_0048B3F0 */
 
@@ -337,69 +342,69 @@ typedef struct {
     u8 flag;
     u8 pad5[0xA7];
     void (*fn)(void *, s32);
-} S_0048B588;
+} GalaxyMapEntry;
 
 typedef struct {
     u8 pad[0x1C4];
     s32 x1C4;
-} P_0048B588;
+} GalaxyMapPad;
 
-extern S_0048B588 D_L01_00233DD8_0048B588[];
-extern s32 D_L01_001D8A34;
-extern s32 D_L01_001D8A28;
-extern u8 *D_001D52FC;
+extern GalaxyMapEntry galaxy_map_entries_0048B588[];
+extern s32 galaxy_map_cursor_entry;
+extern s32 galaxy_map_scroll_top;
+extern u8 *hero_pad;
 __asm__(".extern D_001D52FC, 16");
-extern s32 D_001D545C;
+extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
-extern s32 func_003B9BD0(s32);
-extern s32 func_003B9C58(s32);
-extern s32 func_003A5348(s32, s32, s32);
-extern void func_003BB0E8(s32);
-extern s32 func_L01_0048EE70(void);
-extern s32 func_L01_00495030(void);
-extern void func_L01_0048D930(s32, s32);
-extern void func_L01_00516090_0048B588(void *);
-extern void func_L01_00517748(s32);
-extern s32 func_L01_0047EBE0(void);
+extern s32 list_widget_get(s32);
+extern s32 list_widget_selected_row(s32);
+extern s32 level_sound_play(s32, s32, s32);
+extern void save_screen_request_level(s32);
+extern s32 mission_screen_get(void);
+extern s32 menu_19e1_screen(void);
+extern void mission_screen_set_mode(s32, s32);
+extern void gui_screen_set_stopped(void *);
+extern void gui_screen_set_next(s32);
+extern s32 pause_menu_exit_screen(void);
 
 /* Handles the planet list's input: cross chooses the entry, square opens another screen, and
    start, select or triangle leave. Also keeps the seven-row scroll window around the selection. */
-void func_L01_0048B588(void *screen) {
+void galaxy_map_list_input(void *screen) {
     s32 sound;
-    D_L01_001D8A34 = func_003B9C58(func_003B9BD0(0));
-    if (((P_0048B588 *)D_001D52FC)->x1C4 & 0x40) {
-        s32 index = D_L01_001D8A34;
-        if (D_L01_00233DD8_0048B588[index].flag && D_L01_00233DD8_0048B588[index].fn) {
-            D_L01_00233DD8_0048B588[index].fn(screen, D_L01_00233DD8_0048B588[index].id);
+    galaxy_map_cursor_entry = list_widget_selected_row(list_widget_get(0));
+    if (((GalaxyMapPad *)hero_pad)->x1C4 & 0x40) {
+        s32 index = galaxy_map_cursor_entry;
+        if (galaxy_map_entries_0048B588[index].flag && galaxy_map_entries_0048B588[index].fn) {
+            galaxy_map_entries_0048B588[index].fn(screen, galaxy_map_entries_0048B588[index].id);
             sound = 4;
         } else {
             sound = 1;
         }
-        func_003A5348(sound, 0, 0);
-    } else if (((P_0048B588 *)D_001D52FC)->x1C4 & 0x80) {
-        func_003A5348(4, 0, 0);
-        func_L01_00517748(func_L01_0048EE70());
-        func_L01_0048D930(1, -1);
-        func_L01_00516090_0048B588(screen);
+        level_sound_play(sound, 0, 0);
+    } else if (((GalaxyMapPad *)hero_pad)->x1C4 & 0x80) {
+        level_sound_play(4, 0, 0);
+        gui_screen_set_next(mission_screen_get());
+        mission_screen_set_mode(1, -1);
+        gui_screen_set_stopped(screen);
     }
-    if (D_L01_001D8A34 < D_L01_001D8A28) {
-        D_L01_001D8A28 = D_L01_001D8A34;
-    } else if (D_L01_001D8A34 >= D_L01_001D8A28 + 7) {
-        D_L01_001D8A28 = D_L01_001D8A34 - 6;
+    if (galaxy_map_cursor_entry < galaxy_map_scroll_top) {
+        galaxy_map_scroll_top = galaxy_map_cursor_entry;
+    } else if (galaxy_map_cursor_entry >= galaxy_map_scroll_top + 7) {
+        galaxy_map_scroll_top = galaxy_map_cursor_entry - 6;
     }
-    if (D_L01_001D8A28 < 0) {
-        D_L01_001D8A28 = 0;
+    if (galaxy_map_scroll_top < 0) {
+        galaxy_map_scroll_top = 0;
     }
-    if (((P_0048B588 *)D_001D52FC)->x1C4 & 0x910) {
-        if (D_001D545C == 12 || D_001D545C == 18) {
-            func_003A5348(5, 0, 0);
-            func_L01_00517748(func_L01_00495030());
-            func_L01_00516090_0048B588(screen);
+    if (((GalaxyMapPad *)hero_pad)->x1C4 & 0x910) {
+        if (level_current == 12 || level_current == 18) {
+            level_sound_play(5, 0, 0);
+            gui_screen_set_next(menu_19e1_screen());
+            gui_screen_set_stopped(screen);
         } else {
-            func_003BB0E8(D_001D545C);
-            func_L01_00517748(func_L01_0047EBE0());
-            func_003A5348(20, 0, 0);
-            func_L01_00516090_0048B588(screen);
+            save_screen_request_level(level_current);
+            gui_screen_set_next(pause_menu_exit_screen());
+            level_sound_play(20, 0, 0);
+            gui_screen_set_stopped(screen);
         }
     }
 }

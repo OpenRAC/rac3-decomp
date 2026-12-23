@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/ui/mp_profiles_login.h"
 
 /* localdecomp:start func_L39_0068C4E0 */
 /*
@@ -16,7 +20,7 @@ typedef struct {
     u8 name[0x13];
     u8 flags;
     u8 pad51[0x1F0 - 0x51];
-} S_0068C4E0;
+} MpProfileRecord;
 typedef struct {
     u8 pad0[0x30];
     u8 *p30;
@@ -24,71 +28,71 @@ typedef struct {
     u8 *clan;
     u8 pad3C[0x18];
     u8 *p54;
-} G_0068C4E0;
+} MpLobbyContext;
 
-extern S_0068C4E0 D_001FC6B0_0068C4E0[];
+extern MpProfileRecord mp_player_profiles[];
 __asm__(".extern D_L39_0024D760, 16");
-extern G_0068C4E0 *D_L39_0024D760;
+extern MpLobbyContext *mp_lobby_context;
 __asm__(".extern D_001DC204_sda, 4");
-extern void *D_001DC204_sda;
-extern void func_0011D534(void *, s32, s32);
-void func_00120D28(s32, s32, s32);
-extern s32 func_00120884(void *);
-extern char *func_00381FF0(s32);
-extern s32 func_L39_00687450(void *, char *, void *, s32, s32, s32, s32);
-extern s32 func_L39_006872E8(void *, s32, char *, s32, s32, f32);
-extern void func_L39_00689AC8(void *, char *);
-extern s32 func_L39_006CCD08(void *, void *, s32);
-extern s32 func_L39_006DE030(void *);
-extern s32 func_L39_006CEA18(void *, s32);
-extern void func_L39_006D2EF0(void *, s32, s32);
-extern void func_L39_0059A660(s32, s32);
+extern void *mp_menu_manager;
+extern void mp_memset(void *, s32, s32);
+void mp_strncpy(s32, s32, s32);
+extern s32 mp_strlen(void *);
+extern char *text_get(s32);
+extern s32 mp_menu_text_input(void *, char *, void *, s32, s32, s32, s32);
+extern s32 mp_menu_message_box(void *, s32, char *, s32, s32, f32);
+extern void mp_menu_status_line_set(void *, char *);
+extern s32 mp_account_sign_in(void *, void *, s32);
+extern s32 mp_news_chat_mode_zero(void *);
+extern s32 mp_clan_refresh(void *, s32);
+extern void mp_clan_set_opponent(void *, s32, s32);
+extern void mp_local_profile_assign(s32, s32);
 
-s32 func_L39_0068C4E0(u8 *screen, s32 profile)
+s32 mp_profiles_login(u8 *screen, s32 profile)
 {
     u8 account_name[0x11];
-    u8 *key = D_001FC6B0_0068C4E0[profile].key;
+    u8 *key = mp_player_profiles[profile].key;
     u8 *clan;
     s32 signed_in;
     void *manager;
 
     (*(s32 *)(screen + 0x338))++;
-    func_0011D534(account_name, 0, 0x11);
-    if (D_001FC6B0_0068C4E0[profile].flags & 1) {
-        func_00120D28((s32)account_name, (s32)D_001FC6B0_0068C4E0[profile].name, 0x10);
+    mp_memset(account_name, 0, 0x11);
+    if (mp_player_profiles[profile].flags & 1) {
+        mp_strncpy((s32)account_name, (s32)mp_player_profiles[profile].name, 0x10);
     } else {
-        while (!func_00120884(account_name)) {
-            manager = D_001DC204_sda;
-            func_L39_00687450(manager, func_00381FF0(0x1183), account_name, 3, 0x11, 0, 0);
-            if (!func_00120884(account_name)) {
-                manager = D_001DC204_sda;
-                func_L39_006872E8(manager, 0, func_00381FF0(0x1B9E), 4, 0, 0.6f);
+        while (!mp_strlen(account_name)) {
+            manager = mp_menu_manager;
+            mp_menu_text_input(manager, text_get(0x1183), account_name, 3, 0x11, 0, 0);
+            if (!mp_strlen(account_name)) {
+                manager = mp_menu_manager;
+                mp_menu_message_box(manager, 0, text_get(0x1B9E), 4, 0, 0.6f);
             }
         }
     }
-    func_L39_00689AC8(screen, func_00381FF0(0xF76));
-    signed_in = func_L39_006CCD08(D_L39_0024D760->p30, key, (s32)account_name);
+    mp_menu_status_line_set(screen, text_get(0xF76));
+    signed_in = mp_account_sign_in(mp_lobby_context->p30, key, (s32)account_name);
     do {
         if (signed_in) {
             screen[0x2B9] = 1;
-            func_L39_006DE030(D_L39_0024D760->p54);
-            func_L39_006CEA18(D_L39_0024D760->clan, 1);
-            clan = D_L39_0024D760->clan;
+            mp_news_chat_mode_zero(mp_lobby_context->p54);
+            mp_clan_refresh(mp_lobby_context->clan, 1);
+            clan = mp_lobby_context->clan;
             if (*(s32 *)clan >= 0 && clan[0x34]) {
-                func_L39_006D2EF0(clan, -1, -1);
+                mp_clan_set_opponent(clan, -1, -1);
             }
-            func_L39_0059A660(profile, 0);
-            func_L39_00689AC8(screen, func_00381FF0(0xF77));
+            mp_local_profile_assign(profile, 0);
+            mp_menu_status_line_set(screen, text_get(0xF77));
         } else {
-            switch (*(s32 *)(D_L39_0024D760->p30 + 0x6C)) {
+            switch (*(s32 *)(mp_lobby_context->p30 + 0x6C)) {
             case -0x3E6:
-                func_L39_00689AC8(screen, func_00381FF0(0x12D5));
+                mp_menu_status_line_set(screen, text_get(0x12D5));
                 break;
             case -0x3D2:
-                func_L39_00689AC8(screen, func_00381FF0(0x12D0));
+                mp_menu_status_line_set(screen, text_get(0x12D0));
                 break;
             default:
-                func_L39_00689AC8(screen, func_00381FF0(0xF78));
+                mp_menu_status_line_set(screen, text_get(0xF78));
                 break;
             }
         }

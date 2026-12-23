@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006AB300 */
 /* best: 79 diff with --mode N --as ps2as (file flags differ in float-literal mode only, like
- * func_L39_006AC1A0 in the same file). Control flow and instruction sequence match; what is left
+ * `mp_local_create_open` in the same file). Control flow and instruction sequence match; what is left
  * is register allocation only: retail has best=$s1, i=$s2 (mine swapped) and ddx=$f2, ddy=$f3
  * (mine swapped). Tried: declaration order, ddx/ddy statement order, block-scoped ddx/ddy (worse),
  * an items pointer local (worse). The dy<0 / dy>0 / else-continue shape of pass 2 was what fixed
@@ -21,11 +22,11 @@ typedef struct KeyboardScreen {
     char _p1e0[0x290 - 0x1E0];
     s32 focus;
 } KeyboardScreen;
-extern s32 func_L39_0068B2F8(void *, s32, s32);
+extern s32 mp_menu_select_item(void *, s32, s32);
 
 /* mp_keyboard_move: (screen, dx, dy) Find the nearest key in the requested direction and move
  * the focus there. */
-void func_L39_006AB300(KeyboardScreen *screen, s32 dx, s32 dy)
+void mp_keyboard_move(KeyboardScreen *screen, s32 dx, s32 dy)
 {
     f32 focus_x, focus_y, x, y, x2, y2;
     f32 ddy, ddx;
@@ -35,11 +36,11 @@ void func_L39_006AB300(KeyboardScreen *screen, s32 dx, s32 dy)
     s32 j;
 
     if ((u32)(screen->focus - 2) >= 50) {
-        func_L39_0068B2F8(screen, 8, 0);
+        mp_menu_select_item(screen, 8, 0);
         return;
     }
     if (screen->focus == 0x12 && dx < 0) {
-        func_L39_0068B2F8(screen, 0x1C, 0);
+        mp_menu_select_item(screen, 0x1C, 0);
         return;
     }
     nearest = screen->focus;
@@ -126,6 +127,6 @@ void func_L39_006AB300(KeyboardScreen *screen, s32 dx, s32 dy)
             }
         }
     }
-    func_L39_0068B2F8(screen, nearest, 0);
+    mp_menu_select_item(screen, nearest, 0);
 }
 /* localdecomp:end func_L39_006AB300 */

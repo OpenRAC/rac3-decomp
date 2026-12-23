@@ -1,17 +1,19 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L03_00399D30 (src/levels/03_starship_phoenix/L03_00399D30.c): 0.002 -> 0.00138889; 0.02 -> 0.0166667 */
 /* localdecomp:start func_L03_00398650 */
 #include "vu0.h"
 typedef struct { u8 pad0[0x10]; vu0_v4 pos; } A_00399D30;
-extern u8 *D_L03_0021F318[];
+extern u8 *particle_texture_lists_l03_us[];
 extern f32 func_0037E2A8(void);
 extern f32 func_00388978(f32);
 extern f32 func_00388960(f32);
 extern f32 func_0037E250(f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_0037E1D8(s32);
-extern u8 *func_L01_0046C468(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 
 /* the unit vector at angle ang in the xy plane */
 static __inline__ vu0_v4 angle_dir_00399D30(f32 ang) {
@@ -22,7 +24,7 @@ static __inline__ vu0_v4 angle_dir_00399D30(f32 ang) {
     return t;
 }
 
-void func_L03_00398650(void *arg) {
+void challenge_spawner_flame_us(void *arg) {
     A_00399D30 *a = arg;
     vu0_v4 vel;
     vu0_v4 pos;
@@ -48,11 +50,11 @@ void func_L03_00398650(void *arg) {
             f32 z = func_0037E250(0.5f, 1.5f);
             s32 sign = func_0037E1D8(2) != 0 ? -2 : 2;
             z *= 210000.0f;
-            p = ((u8 *(*)(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32))func_L01_0046C468)(
+            p = ((u8 *(*)(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32))particle_spawn_flame)(
                 &pos, &vel, n, 0x7FFFFFFF, sign, 0x7F, 0x7F, z, z, 0.00138888892f, 0);
         }
         if (p != 0) {
-            p[2] = D_L03_0021F318[23][0];
+            p[2] = particle_texture_lists_l03_us[23][0];
             p[3] = 0x44;
         }
     }

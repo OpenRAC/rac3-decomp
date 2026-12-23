@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
-typedef struct S_0069D260 {
+typedef struct MpExtraOptionsScreen {
     u8 pad0[0x2B0];
     u32 f2B0;
     u32 f2B4;
@@ -14,7 +15,7 @@ typedef struct S_0069D260 {
     u32 f2D4;
     u32 f2D8;
     u8 f2DC;
-} S_0069D260;
+} MpExtraOptionsScreen;
 
 /* localdecomp:start func_L39_0069D1F8 */
 typedef struct {
@@ -26,7 +27,7 @@ typedef struct {
 /* mp_rules_load: (screen, ruleSet, map, mode, noVehicles, nodes, killLimit, teams, toggle,
  * style, captureLimit, nodeRule, option27, option28, names) Cache the caller's map and match
  * rules for the options overlay. */
-void func_L39_0069D1F8(RulesScreen *screen, s32 ruleSet, s32 map, s32 mode, s32 noVehicles, u8 nodes, s32 killLimit, s32 teams,
+void mp_rules_load(RulesScreen *screen, s32 ruleSet, s32 map, s32 mode, s32 noVehicles, u8 nodes, s32 killLimit, s32 teams,
                        s32 toggle, s32 style, s32 captureLimit, s32 nodeRule, s32 option27, s32 option28, s32 names)
 {
     screen->ruleSet = ruleSet;

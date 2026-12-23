@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_24.h"
 
 /* NTSC-U counterpart of func_L24_0035A300 (src/levels/24_insomniac_museum/L24_00359248.c) */
 extern u16 *D_L24_0021C360_00359228[];
@@ -14,7 +15,7 @@ s32 func_0037E208(s32, s32);
 
 /* For the moby's group, walks its list of entries of the same class and assigns each live one a
  * staggered start delay (random 2 to 4 frame steps), stopping if one already has a delay. */
-void func_L24_00359228(u8 *arg0)
+void hover_enemy_stagger_group(u8 *arg0)
 {
     u16 *p;
     s32 n;

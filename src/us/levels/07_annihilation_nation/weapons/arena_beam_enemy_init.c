@@ -1,25 +1,27 @@
 #include "common.h"
+#include "names/us/levels/level_07.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L07_003AA228 (src/levels/07_annihilation_nation/L07_003A9DB0.c): 0.00392 -> 0.00272222; 0.0014 -> 0.000972222; 0.07 -> 0.0583333; 0.00502655 -> 0.00349066; 0.125664 -> 0.10472 */
 /* localdecomp:start func_L07_003A89E8 */
-extern s32 func_L07_003C01A8(void);
-extern f32 func_L07_003C01F0(s32);
-extern void func_L01_00442F20(void *, s32, s32);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
-void func_L07_003A9180(void *);
-void func_L07_003A91C8(void *);
+extern s32 arena_get_mode(void);
+extern f32 annihilation_mode_scale(s32);
+extern void moby_class_change(void *, s32, s32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
+void arena_beam_enemy_reset(void *);
+void arena_beam_enemy_activate(void *);
 
-void func_L07_003A89E8(u8 *self) {
+void arena_beam_enemy_init(u8 *self) {
     u8 *v = *(u8 **)(self + 0x68);
-    s32 mode = func_L07_003C01A8();
+    s32 mode = arena_get_mode();
     u8 *p = v + 0x30;
-    f32 factor = func_L07_003C01F0(mode);
+    f32 factor = annihilation_mode_scale(mode);
     *(s16 *)(p + 4) = *(s16 *)(v + 0x34) * factor;
     *(f32 *)(v + 0x30) = *(s16 *)(p + 4);
     p[0x14] = v[0x44] * factor;
     p[0x15] = v[0x45] * factor;
     p[0x16] = v[0x46] * factor;
-    if (mode == 1 || mode == 3) func_L01_00442F20(self, 0x1D8A, 0x19BD);
+    if (mode == 1 || mode == 3) moby_class_change(self, 0x1D8A, 0x19BD);
     p[0x28] = 20;
     p[0x2A] = 14;
     *(f32 *)(p + 0x10) = 1.0f;
@@ -40,12 +42,12 @@ void func_L07_003A89E8(u8 *self) {
     *(f32 *)(v + 0x180) = 0.7853982f;
     *(f32 *)(v + 0x17C) = 0.00272222236f;
     *(s32 *)(v + 0x23C) = 0;
-    *(void (**)(void *))(v + 0x244) = func_L07_003A91C8;
-    *(void (**)(void *))(v + 0x248) = func_L07_003A9180;
+    *(void (**)(void *))(v + 0x244) = arena_beam_enemy_activate;
+    *(void (**)(void *))(v + 0x248) = arena_beam_enemy_reset;
     v[0x25D] = 1;
     *(s16 *)(v + 0x24C) = -1;
     v[0x25F] = 7;
-    func_L01_00458A70(self, 0.000972222246f, 0.0583333373f, 0.00349065871f, 0.104719765f);
-    func_L07_003A9180(self);
+    walker_set_params(self, 0.000972222246f, 0.0583333373f, 0.00349065871f, 0.104719765f);
+    arena_beam_enemy_reset(self);
 }
 /* localdecomp:end func_L07_003A89E8 */

@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0069A170 */
 typedef struct CreateWidgetMethods {
@@ -33,59 +37,59 @@ typedef struct CreateScreen {
     u8 pad2E0[0x304 - 0x2E0];
     u8 gameName[1];
 } CreateScreen;
-extern CreateEntriesRef D_L39_00248218;
-extern u8 D_L39_00248148[];
-extern u8 D_001A5D2E[];
-extern s32 func_L39_0067F100(s32);
-extern void func_L39_0068A9B8(s32);
-extern s32 func_00381FF0(s32);
-extern void func_L39_00689BD8(void *, s32);
-extern void func_L39_00689D28(void *, s32);
-extern void func_L39_00689E58(void *, s32, f32, f32, u32);
-extern void func_L39_00689DB8(void *, s32);
-extern void func_L39_0068A6D0(void *, s32, f32, f32, f32, f32, u32);
-extern void func_L39_0068A4A8(void *, s32, s32, f32, f32, f32, f32, u32);
-extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-extern void func_L39_0068AAB8(void *);
-extern s32 func_L39_0068B2F8(void *, s32, s32);
-extern s32 func_00120048(u8 *, u8 *, ...);
-extern s32 func_003825F8(s32, s32, s32, s32, s32, s32);
-extern void func_L39_0069BA50(void *);
-extern void func_L39_0069BED8(void *);
+extern CreateEntriesRef mp_default_passwords;
+extern u8 mp_default_game_name_format[];
+extern u8 mp_account_name[];
+extern s32 mp_menu_slot_push(s32);
+extern void mp_menu_frame_reset(s32);
+extern s32 text_get(s32);
+extern void mp_menu_set_title(void *, s32);
+extern void mp_menu_set_footer_left(void *, s32);
+extern void mp_menu_footer_centre_set(void *, s32, f32, f32, u32);
+extern void mp_menu_set_footer_right(void *, s32);
+extern void mp_menu_scroll_arrow_set(void *, s32, f32, f32, f32, f32, u32);
+extern void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, u32);
+extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+extern void mp_menu_enter(void *);
+extern s32 mp_menu_select_item(void *, s32, s32);
+extern s32 mp_sprintf(u8 *, u8 *, ...);
+extern s32 color_pulse_blend(s32, s32, s32, s32, s32, s32);
+extern void mp_create_restore(void *);
+extern void mp_create_update_map(void *);
 
 /* mp_create_open: (screen) Screen 12 (Create Game). Set up the three panels, initial game name,
  * map preview and rules. */
-void func_L39_0069A170(CreateScreen *screen)
+void mp_create_open(CreateScreen *screen)
 {
     CreateEntriesRef passwordTable;
     CreateWidget *item;
     s32 defaultPassword;
     s32 i;
 
-    func_L39_0067F100(0x2D0000);
-    func_L39_0068A9B8(0);
-    func_L39_00689BD8(screen, func_00381FF0(0xFE5));
-    func_L39_00689D28(screen, func_00381FF0(0x124));
-    func_L39_00689E58(screen, func_00381FF0(0x132B), 1.0f, 1.0f, 0x706EC8FF);
-    func_L39_00689DB8(screen, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(screen, 0, 0.293000013f, 0.5f, 0.409999996f, 0.725000024f, 0x332299DE);
-    func_L39_0068A6D0(screen, 1, 0.708000004f, 0.266000003f, 0.405000001f, 0.254999995f, 0x332299DE);
-    func_L39_0068A6D0(screen, 2, 0.708000004f, 0.630999982f, 0.405000001f, 0.460999995f, 0x332299DE);
-    func_L39_0068A4A8(screen, 0, 10, 0.293000013f, 0.19685711f, 0.050357163f, 0.389999986f, 0x332299DE);
-    func_L39_0068A4A8(screen, 1, 2, 0.293000013f, 0.700428605f, 0.050357163f, 0.389999986f, 0x332299DE);
-    func_L39_00689F00(screen, 0, 3, 3, 1.5f, 1.5f, 0.389999986f, 0.0350000001f, 0.0410000011f, 0.100000001f);
-    func_L39_0068AAB8(screen);
-    func_L39_0068B2F8(screen, 0, 0);
+    mp_menu_slot_push(0x2D0000);
+    mp_menu_frame_reset(0);
+    mp_menu_set_title(screen, text_get(0xFE5));
+    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_footer_centre_set(screen, text_get(0x132B), 1.0f, 1.0f, 0x706EC8FF);
+    mp_menu_set_footer_right(screen, text_get(0xCD5));
+    mp_menu_scroll_arrow_set(screen, 0, 0.293000013f, 0.5f, 0.409999996f, 0.725000024f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 1, 0.708000004f, 0.266000003f, 0.405000001f, 0.254999995f, 0x332299DE);
+    mp_menu_scroll_arrow_set(screen, 2, 0.708000004f, 0.630999982f, 0.405000001f, 0.460999995f, 0x332299DE);
+    mp_menu_row_bars_set(screen, 0, 10, 0.293000013f, 0.19685711f, 0.050357163f, 0.389999986f, 0x332299DE);
+    mp_menu_row_bars_set(screen, 1, 2, 0.293000013f, 0.700428605f, 0.050357163f, 0.389999986f, 0x332299DE);
+    mp_menu_highlight_set(screen, 0, 3, 3, 1.5f, 1.5f, 0.389999986f, 0.0350000001f, 0.0410000011f, 0.100000001f);
+    mp_menu_enter(screen);
+    mp_menu_select_item(screen, 0, 0);
     item = screen->items[7];
     item->methods->setNumber(item, screen->timeLimit);
     item = screen->items[8];
     item->methods->setChecked(item, 0);
-    func_00381FF0(0x1423);
-    func_00120048(screen->gameName, D_L39_00248148, 14, D_001A5D2E);
+    text_get(0x1423);
+    mp_sprintf(screen->gameName, mp_default_game_name_format, 14, mp_account_name);
     item = screen->items[0];
     item->methods->setEditText(item, screen->gameName);
-    passwordTable = D_L39_00248218;
-    defaultPassword = passwordTable.entries[func_003825F8(0, 15, 16, 1, 0, 0)];
+    passwordTable = mp_default_passwords;
+    defaultPassword = passwordTable.entries[color_pulse_blend(0, 15, 16, 1, 0, 0)];
     if (screen->source != 4) {
         item = screen->items[9];
         item->methods->setText(item, defaultPassword);
@@ -106,7 +110,7 @@ void func_L39_0069A170(CreateScreen *screen)
         item = screen->items[i];
         item->methods->setFlags(item, 0x40, 1);
     }
-    func_L39_0069BA50(screen);
-    func_L39_0069BED8(screen);
+    mp_create_restore(screen);
+    mp_create_update_map(screen);
 }
 /* localdecomp:end func_L39_0069A170 */

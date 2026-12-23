@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef struct {
@@ -6,28 +7,28 @@ typedef struct {
     s32 a;
     s32 pad2;
     s32 b;
-} S_004E5540;
+} HeroStateAndType;
 typedef struct {
     u8 pad0[9836];
     f32 arr[32];
     s32 f26EC;
     s32 f26F0;
-} G_4E5630;
+} HeroYawHistory;
 typedef struct S_4E56A8vec {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
 } S_4E56A8vec __attribute__((aligned(16)));
-typedef struct S_4E56A8c {
+typedef struct TargetClassInfo {
     u8 pad0[0x46];
     u8 x46;
-} S_4E56A8c;
+} TargetClassInfo;
 typedef struct S_4E56A8m {
     u8 pad0[0x10];
     S_4E56A8vec x10;
     u8 pad20[4];
-    S_4E56A8c *x24;
+    TargetClassInfo *x24;
 } S_4E56A8m;
 typedef struct S_4E56A8g {
     u8 pad0[0x80];
@@ -58,7 +59,7 @@ typedef struct {
     u8 pad18[0x24 - 0x18];
     s32 w24;
     s32 w28;
-} S_4E8698e;
+} HeroItemSlotMobys;
 typedef struct {
     u8 pad0[9664];
     s32 unk25C0;
@@ -71,8 +72,8 @@ typedef struct {
     u8 unk25ED;
     u8 pad25EE;
     u8 unk25EF;
-} S_001A4BE0;
-typedef struct M004E9888 {
+} HeroHandFlags;
+typedef struct HeroAnimatedMoby {
     u8 pad0[16];
     s128 pos;
     u8 pad20[52 - 32];
@@ -87,27 +88,27 @@ typedef struct M004E9888 {
     s32 w92;
     u8 pad60[156 - 96];
     s32 w156;
-} M004E9888;
+} HeroAnimatedMoby;
 typedef struct {
     u8 pad0[128];
     s128 q128;
     u8 pad90[3060 - 144];
-    M004E9888 *m3060;
-    M004E9888 *m3064;
-    M004E9888 *m3068;
+    HeroAnimatedMoby *m3060;
+    HeroAnimatedMoby *m3064;
+    HeroAnimatedMoby *m3068;
     u8 padC00[3076 - 3072];
     f32 f3076;
     u8 padC08[6672 - 3080];
     s32 w6672;
     u8 pad1A14[6688 - 6676];
-    M004E9888 *m6688;
-    M004E9888 *m6692;
+    HeroAnimatedMoby *m6688;
+    HeroAnimatedMoby *m6692;
     u8 pad1A28[6736 - 6696];
-    M004E9888 *m6736;
+    HeroAnimatedMoby *m6736;
     u8 pad1A54[6744 - 6740];
-    M004E9888 *m6744;
+    HeroAnimatedMoby *m6744;
     u8 pad1A5C[9664 - 6748];
-    M004E9888 *m9664;
+    HeroAnimatedMoby *m9664;
     s32 w9668;
     u8 pad25C8[9700 - 9672];
     u8 b9700;
@@ -115,7 +116,7 @@ typedef struct {
     s32 w10320;
     s32 w10324;
     s16 h10328;
-} P004E9888;
+} HeroAttachedMobys;
 typedef struct { u8 pad[0xAA]; s16 t; } S4EA;
 typedef struct {
     /* 0x0000 */ u8 pad0[64];
@@ -147,7 +148,7 @@ typedef struct {
     /* 0x283C */ f32 f10300;
     /* 0x2840 */ f32 f10304;
 } func_004EA708_P;
-typedef struct { u8 pad[432]; s32 a; s32 b; } S_004EAA60;
+typedef struct { u8 pad[432]; s32 a; s32 b; } HeroSpeeds;
 typedef int u128_t __attribute__((mode(TI)));
 typedef union {
     u128_t q;
@@ -165,12 +166,12 @@ typedef struct {
     u8 f25E9;
     u8 pad25EA[10];
     u8 f25F4;
-} G_004EAFF8;
+} HeroTurnState;
 
 typedef union {
     s128 q;
     f32 f[4];
-} Vec_004E5300;
+} HeroRailPoint;
 typedef struct {
     u8 pad0[516];
     s16 f516;
@@ -185,7 +186,7 @@ typedef struct {
     s32 f1708;
     u8 pad1712[7964];
     s32 f9676;
-} Game_004E5300;
+} HeroRailSearchState;
 
 typedef struct {
     u8 pad0[0xE78];
@@ -201,9 +202,9 @@ typedef struct {
     u8 pad4;
     u8 active;
     u8 mode;
-} S_004EA638;
+} HeroFireResumeState;
 
-typedef struct Cap_004EE068 {
+typedef struct HeroBodyShape {
     /* 0x000 */ u8 pad0[0x80];
     /* 0x080 */ S_4E56A8vec v80;
     /* 0x090 */ u8 pad90[0x1B8 - 0x90];
@@ -240,22 +241,22 @@ typedef struct Cap_004EE068 {
     /* 0x25D8 */ u8 pad25D8[0x25E0 - 0x25D8];
     /* 0x25E0 */ s32 f25E0;
     /* 0x25E4 */ u8 vehicle_mode;
-} Cap_004EE068;
+} HeroBodyShape;
 
 typedef struct {
     u8 pad0[0xC18];
     f32 plane;
     f32 depth;
-} Interval_004EE7F8;
+} HeroAnimFrameStep;
 
-typedef struct MovementView_004EEEC0 {
+typedef struct HeroWalkTurnState {
     u8 pad0[0x3EF];
     u8 alternate;
     u8 pad1[0x25E9 - 0x3F0];
     u8 special;
     u8 pad2[0x2838 - 0x25EA];
     f32 speed;
-} MovementView_004EEEC0;
+} HeroWalkTurnState;
 
 typedef struct {
     u8 pad0[0x1FC];
@@ -274,7 +275,7 @@ typedef struct {
     void *obj27FC;
     u8 pad2800[0x287C - 0x2800];
     s16 h287C;
-} G_004E9D40;
+} HeroExtraLayerState;
 
 typedef struct {
     u8 pad0[0x18];
@@ -286,11 +287,11 @@ typedef struct {
     s32 flags;
     u8 pad34[0xF0 - 0x34];
     /* size 0xF0 */
-} Def_004EA7D8;
+} HeroWeaponRow;
 typedef struct {
     u8 first[0x600];
     u8 second[0x600];
-} Buf_004EA7D8;
+} HeroLayerPoseBuffers;
 
 typedef struct {
     u8 pad0[0xE78];
@@ -316,85 +317,85 @@ typedef struct {
     s32 item;
     u8 pad2838[0x2874 - 0x2838];
     s16 suppressed;
-} Anim_004EA7D8;
+} HeroFireAnimState;
 typedef struct {
     u8 pad0[8];
     f32 weight;
     u8 pad0C[0x38 - 0xC];
     u8 *first;
     u8 *second;
-} Slot_004EA7D8;
+} HeroFireLayer;
 
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern s32 func_L01_004E5470();
-extern s32 func_L01_004E5470();
-extern s32 func_L01_004E5470();
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern s32 hero_item_in_slot();
+extern s32 hero_item_in_slot();
+extern s32 hero_item_in_slot();
+extern u8 hero_us[];
+extern u8 hero_us[];
 extern f32 fe_func_0038CF00(S_4E56A8vec *a, S_4E56A8vec *b);
 extern f32 fe_func_0038CF38(S_4E56A8vec *a, S_4E56A8vec *b);
 extern f32 fe_func_0038D160(f32 a, f32 b);
 extern f32 fe_func_0038DBA0(f32 a, f32 b);
 extern s32 fe_func_003C4B50(S_4E56A8m *m);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 fe_func_003C4138(f32 *, f32, f32);
-typedef struct { u8 *m; s32 keep; f32 target; f32 out; } E_4E9C08;
-extern u8 D_001A4BE0[];
+typedef struct { u8 *m; s32 keep; f32 target; f32 out; } HeroAnimLayerEntry;
+extern u8 hero_us[];
 extern u8 *fe_func_00382348(void *);
 extern f32 fe_func_003C4138(f32 *, f32, f32);
-extern u8 D_001A4BE0[];
-extern s32 func_L01_004E5470();
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern s32 hero_item_in_slot();
+extern u8 hero_us[];
 extern s32 fe_func_00382498();
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 extern void fe_func_003C2880(S_4E8698o *a0);
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 extern void fe_func_003C3A10(u8 *, s32, s32, s32);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern void fe_func_003C2880(S_4E8698o *a0);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern u8 fe_func_00393BE8[];
 extern u8 fe_func_00393C40[];
 extern u8 fe_func_00394620[];
 extern void fe_func_00393348(s32, s32, void *, void *, void *, s32, s32);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 fe_func_0038DBA0(f32 a, f32 b);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 fe_func_003C4138(f32 *, f32, f32);
-extern u8 D_001A4BE0[];
-extern void func_L01_004EAFF8(f32 gain, f32 damping, f32 cap, s32 a);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern void hero_turn_towards(f32 gain, f32 damping, f32 cap, s32 a);
+extern u8 hero_us[];
 extern void fe_func_0038CB00(void *a0);
 extern f32 fe_func_0038CED8(void *a0);
 extern f32 fe_func_0038D160(f32 a, f32 b);
 extern void fe_func_0038D328(void *a0, void *a1);
 extern void fe_func_0038D2A0(void *a0);
 extern void fe_func_0038D5B0(void *a0, void *a1);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern f32 fe_func_0038CEA8(void *);
-extern u8 D_001A4BE0[];
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
+extern u8 hero_us[];
 extern void fe_func_0038D328(void *a0, void *a1);
 extern void fe_func_0038D640(Vec4 *, Vec4 *, Vec4 *);
 extern void fe_func_003C48A8(Vec4 *, Vec4 *);
 extern void fe_func_0038D028(Vec4 *out, void *a, void *b);
 extern f32 fe_func_0038D160(f32 x, f32 y);
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 /* localdecomp:start func_L01_004EB0E8 */
-extern u8 D_001A4BE0[];
-extern void func_L01_004EAFF8(f32 x, f32 y, f32 z, s32 a);
+extern u8 hero_us[];
+extern void hero_turn_towards(f32 x, f32 y, f32 z, s32 a);
 
 /* hero_walk_turn: picks three turn-rate values from the hero's speed (with other values when the
  * alternate or special flags are set or for certain items) and passes them to hero_turn_towards. */
-void func_L01_004EB0E8(void)
+void hero_walk_turn_us(void)
 {
-    float speed = ((MovementView_004EEEC0 *)D_001A4BE0)->speed;
+    float speed = ((HeroWalkTurnState *)hero_us)->speed;
     float first;
     float second;
     float third;
@@ -407,7 +408,7 @@ void func_L01_004EB0E8(void)
         if (first < 0.00999999978f)
             first = 0.00999999978f;
     }
-    if (((MovementView_004EEEC0 *)D_001A4BE0)->speed == 1.0f) {
+    if (((HeroWalkTurnState *)hero_us)->speed == 1.0f) {
         third = 0.093084231f;
     } else {
         third = speed * 0.063995406f;
@@ -417,16 +418,16 @@ void func_L01_004EB0E8(void)
             third = 0.031997703f;
     }
     second = 0.270000011f;
-    if (((MovementView_004EEEC0 *)D_001A4BE0)->alternate) {
+    if (((HeroWalkTurnState *)hero_us)->alternate) {
         first = 0.0350000001f;
         third = 0.194895104f;
     }
-    switch (func_L01_004E5470(0)) {
+    switch (hero_item_in_slot(0)) {
     case 16:
     case 17:
     case 39:
     case 47:
-        if (((MovementView_004EEEC0 *)D_001A4BE0)->special && !((MovementView_004EEEC0 *)D_001A4BE0)->alternate) {
+        if (((HeroWalkTurnState *)hero_us)->special && !((HeroWalkTurnState *)hero_us)->alternate) {
             if (speed > 0.95f) {
                 first = 0.0170000009f;
                 second = 0.180000007f;
@@ -441,6 +442,6 @@ void func_L01_004EB0E8(void)
     default:
         break;
     }
-    func_L01_004EAFF8(first, second, third, 0);
+    hero_turn_towards(first, second, third, 0);
 }
 /* localdecomp:end func_L01_004EB0E8 */

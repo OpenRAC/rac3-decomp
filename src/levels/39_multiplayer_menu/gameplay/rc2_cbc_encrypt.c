@@ -1,13 +1,14 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* SSLeay / OpenSSL RC2 (rc2_cbc.c: RC2_cbc_encrypt, then RC2_encrypt and RC2_decrypt with
  * their rounds written out), built with -O0 as retail's $fp frames and stack homes show. */
-typedef unsigned short RC2_INT_4E6030;
-typedef struct { RC2_INT_4E6030 data[64]; } RC2_KEY_4E6030;
+typedef unsigned short Rc2Word;
+typedef struct { Rc2Word data[64]; } Rc2Key;
 
 /* localdecomp:start func_L39_004E52B0 */
-void func_L39_004E6030(unsigned long *d, RC2_KEY_4E6030 *key);
-void func_L39_004E7E58(unsigned long *d, RC2_KEY_4E6030 *key);
+void rc2_encrypt(unsigned long *d, Rc2Key *key);
+void rc2_decrypt(unsigned long *d, Rc2Key *key);
 
 #define c2l(c, l) (l = ((unsigned long)(*((c)++))), \
                    l |= ((unsigned long)(*((c)++))) << 8L, \
@@ -50,8 +51,8 @@ void func_L39_004E7E58(unsigned long *d, RC2_KEY_4E6030 *key);
 
 /* rc2_cbc_encrypt: Process length bytes from in to out under schedule and update iv. The encrypt
  * flag selects the CBC direction. */
-void func_L39_004E52B0(const unsigned char *in, unsigned char *out, long length,
-                       RC2_KEY_4E6030 *schedule, unsigned char *iv, int encrypt) {
+void rc2_cbc_encrypt(const unsigned char *in, unsigned char *out, long length,
+                       Rc2Key *schedule, unsigned char *iv, int encrypt) {
     register unsigned long input_lo, input_hi;
     register unsigned long output_lo, output_hi, chain_lo, chain_hi;
     register long remaining = length;
@@ -68,7 +69,7 @@ void func_L39_004E52B0(const unsigned char *in, unsigned char *out, long length,
             input_hi ^= output_hi;
             block[0] = input_lo;
             block[1] = input_hi;
-            func_L39_004E6030(block, schedule);
+            rc2_encrypt(block, schedule);
             output_lo = block[0];
             l2c(output_lo, out);
             output_hi = block[1];
@@ -80,7 +81,7 @@ void func_L39_004E52B0(const unsigned char *in, unsigned char *out, long length,
             input_hi ^= output_hi;
             block[0] = input_lo;
             block[1] = input_hi;
-            func_L39_004E6030(block, schedule);
+            rc2_encrypt(block, schedule);
             output_lo = block[0];
             l2c(output_lo, out);
             output_hi = block[1];
@@ -97,7 +98,7 @@ void func_L39_004E52B0(const unsigned char *in, unsigned char *out, long length,
             block[0] = input_lo;
             c2l(in, input_hi);
             block[1] = input_hi;
-            func_L39_004E7E58(block, schedule);
+            rc2_decrypt(block, schedule);
             output_lo = block[0] ^ chain_lo;
             output_hi = block[1] ^ chain_hi;
             l2c(output_lo, out);
@@ -110,7 +111,7 @@ void func_L39_004E52B0(const unsigned char *in, unsigned char *out, long length,
             block[0] = input_lo;
             c2l(in, input_hi);
             block[1] = input_hi;
-            func_L39_004E7E58(block, schedule);
+            rc2_decrypt(block, schedule);
             output_lo = block[0] ^ chain_lo;
             output_hi = block[1] ^ chain_hi;
             l2cn(output_lo, output_hi, out, remaining + 8);
@@ -128,9 +129,9 @@ void func_L39_004E52B0(const unsigned char *in, unsigned char *out, long length,
 /* localdecomp:start func_L39_004E6030 */
 /* RC2_encrypt */
 /* rc2_encrypt: Encrypt the two words of block in place using the expanded RC2 key. */
-void func_L39_004E6030(unsigned long *block, RC2_KEY_4E6030 *key) {
-    RC2_INT_4E6030 rotated, word0, word1, word2, word3;
-    RC2_INT_4E6030 *schedule;
+void rc2_encrypt(unsigned long *block, Rc2Key *key) {
+    Rc2Word rotated, word0, word1, word2, word3;
+    Rc2Word *schedule;
     unsigned long input_word;
     schedule = key->data;
     input_word = block[0];
@@ -478,9 +479,9 @@ void func_L39_004E6030(unsigned long *block, RC2_KEY_4E6030 *key) {
 /* localdecomp:start func_L39_004E7E58 */
 /* RC2_decrypt */
 /* rc2_decrypt: Decrypt the two words of block in place using the expanded RC2 key. */
-void func_L39_004E7E58(unsigned long *block, RC2_KEY_4E6030 *key) {
-    RC2_INT_4E6030 rotated, word0, word1, word2, word3;
-    RC2_INT_4E6030 *schedule;
+void rc2_decrypt(unsigned long *block, Rc2Key *key) {
+    Rc2Word rotated, word0, word1, word2, word3;
+    Rc2Word *schedule;
     unsigned long input_word;
     schedule = key->data;
     input_word = block[0];

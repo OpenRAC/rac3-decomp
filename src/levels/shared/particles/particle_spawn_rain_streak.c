@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_13.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L13_004429F0 */
 #include "vu0.h"
@@ -15,27 +18,27 @@ typedef struct {
     vu0_v4 pos;     /* 0x10 */
     vu0_v4 end;     /* 0x20 */
     vu0_v4 vel;     /* 0x30 */
-} P_004429F0;
-extern u8 *D_L13_0021EF18[];
-extern P_004429F0 *func_L01_004618E0(s32);
-extern f32 func_003824E0(f32, f32);
-extern void func_0038CF68(void *, void *, f32);
+} RainStreakParticle;
+extern u8 *particle_texture_lists_holostar_ratchet[];
+extern RainStreakParticle *particle_alloc(s32);
+extern f32 rand_range(f32, f32);
+extern void vec_set_length(void *, void *, f32);
 /* Spawns one particle of system 0 at pos, heading along vel. type 0, 1 or 2 picks how far it
    travels, how opaque it is and its texture. */
-void func_L13_004429F0(vu0_v4 *pos, s32 type, vu0_v4 *vel, f32 scale) {
+void particle_spawn_rain_streak(vu0_v4 *pos, s32 type, vu0_v4 *vel, f32 scale) {
     vu0_v4 direction;
     vu0_v4 *direction_ptr;
     vu0_v4 offset;
     vu0_v4 end_pos;
     vu0_v4 end_tmp;
-    P_004429F0 *particle;
+    RainStreakParticle *particle;
     s32 alpha;
     s32 texture_index;
     f32 start_size;
     f32 travel;
     direction_ptr = &direction;
     direction = *vel;
-    particle = func_L01_004618E0(0);
+    particle = particle_alloc(0);
     if (particle == 0) {
         return;
     }
@@ -47,29 +50,29 @@ void func_L13_004429F0(vu0_v4 *pos, s32 type, vu0_v4 *vel, f32 scale) {
     case 0:
         alpha = 0x14;
         start_size = 0.015f;
-        travel = func_003824E0(0.01f, 1.0f);
+        travel = rand_range(0.01f, 1.0f);
         break;
     case 1:
         alpha = 0xD;
         start_size = 0.5f;
-        travel = func_003824E0(1.0f, 5.0f);
+        travel = rand_range(1.0f, 5.0f);
         break;
     case 2:
         alpha = 0xD;
         texture_index = 1;
         start_size = 1.0f;
-        travel = func_003824E0(20.0f, 30.0f);
+        travel = rand_range(20.0f, 30.0f);
         break;
     }
     offset = *direction_ptr;
-    func_0038CF68(&offset, &offset, travel);
+    vec_set_length(&offset, &offset, travel);
     particle->life = type;
     particle->rgba = ((alpha >> 2) << 24) | 0x606060;
     particle->end_rgba = (alpha << 24) | 0x907070;
     particle->render2 = 100;
     particle->render = 0x44;
     particle->flags = 3;
-    particle->texture = D_L13_0021EF18[0][texture_index];
+    particle->texture = particle_texture_lists_holostar_ratchet[0][texture_index];
     particle->pos = *pos;
     vec_add_ab(&end_tmp, pos, &offset);
     end_pos = end_tmp;

@@ -7,7 +7,7 @@ extern void func_00126290(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start file_init_locks */
-typedef struct { s32 count; s32 maximum; s32 initial; s32 waiters; s32 attributes; s32 option; } SemaphoreParams_122A68;
+typedef struct { s32 count; s32 maximum; s32 initial; s32 waiters; s32 attributes; s32 option; } KernelSemaphoreParams;
 extern s32 mp_file_descriptor_lock_0012A070[];
 extern s32 mp_file_async_lock_0012A070[];
 extern char mp_file_descriptor_option[];
@@ -17,7 +17,7 @@ extern int func_00126260();
 /* file_init_locks: Create binary semaphores for descriptor allocation and asynchronous
  * completion tracking on first use. */
 void file_init_locks(void) {
-    SemaphoreParams_122A68 semaphore;
+    KernelSemaphoreParams semaphore;
     if (mp_file_descriptor_lock_0012A070[0] == -1) {
         semaphore.initial = 1;
         semaphore.option = (s32)mp_file_descriptor_option;
@@ -35,12 +35,12 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0012A0E0);
 extern s32 func_00126280(s32);
 extern s32 mp_file_descriptor_lock;
 extern s32 func_001262A0_0012A0E8(s32);
-typedef struct { s32 handle; s32 flags; s32 reserved08; s32 reserved0C; } FileDescriptor_122AE0;
-extern FileDescriptor_122AE0 mp_file_descriptors_0012A0E8[32];
+typedef struct { s32 handle; s32 flags; s32 reserved08; s32 reserved0C; } FileDescriptor;
+extern FileDescriptor mp_file_descriptors_0012A0E8[32];
 /* file_reserve_descriptor: Claim the first unused descriptor under the table lock. Return its
  * address or null if all 32 slots are busy. */
 void *file_reserve_descriptor(void) {
-    FileDescriptor_122AE0 *entry;
+    FileDescriptor *entry;
     file_init_locks();
     func_001262A0_0012A0E8(mp_file_descriptor_lock);
     for (entry = mp_file_descriptors_0012A0E8; entry < &mp_file_descriptors_0012A0E8[32]; entry++) {
@@ -66,7 +66,7 @@ typedef struct {
     void *callback;
     void *argument;
     s32 server;
-} RpcClient_122810;
+} FileRpcClient;
 extern s32 func_00127108(s32);
 
 /* file_call_rpc: Call the file service function on client with mode, send and receive spans
@@ -81,7 +81,7 @@ s32 file_call_rpc(void *client, s32 function, s32 mode, void *send, s32 sendSize
     delay = 1;
     attempts = 0;
     do {
-        failed = sce_sif_call_rpc((RpcClient_122810 *)client, function, mode, send, sendSize, receive, receiveSize, callback, argument) < 0;
+        failed = sce_sif_call_rpc((FileRpcClient *)client, function, mode, send, sendSize, receive, receiveSize, callback, argument) < 0;
         if (!failed) {
             break;
         }
@@ -136,14 +136,14 @@ typedef struct {
     Word_12A2D0 operation;
     Word_12A2D0 destination;
     Word_12A2D0 size;
-} RcvHead_12A2D0;
+} FileReplyHeader;
 typedef struct {
     void *destination;
 } __attribute__((packed)) RcvPtr_12A2D0;
 typedef struct {
     Word_12A2D0 destination;
     Word_12A2D0 size;
-} RcvBuf_12A2D0;
+} FileReplyBufferSpan;
 typedef struct {
     s32 headSize;
     s32 tailSize;
@@ -151,7 +151,7 @@ typedef struct {
     u8 *tailDestination;
     u8 head[0x40];
     u8 tail[0x40];
-} RcvRead_12A2D0;
+} FileReadFragments;
 typedef struct {
     u8 bytes[0x144];
 } __attribute__((packed)) Dirent_12A2D0;
@@ -169,14 +169,14 @@ void file_complete(s32 *command)
 {
     extern void *func_0011D380();
     extern void func_00126290(s32);
-    RcvHead_12A2D0 header;
-    RcvHead_12A2D0 *incoming;
-    RcvBuf_12A2D0 *span;
+    FileReplyHeader header;
+    FileReplyHeader *incoming;
+    FileReplyBufferSpan *span;
     union {
         RcvPtr_12A2D0 pointer;
-        RcvBuf_12A2D0 span;
+        FileReplyBufferSpan span;
     } target;
-    RcvRead_12A2D0 *edges;
+    FileReadFragments *edges;
     u8 *packet;
     u8 *buffers;
     u8 *destination;
@@ -194,7 +194,7 @@ void file_complete(s32 *command)
     address = (u32)buffers;
     address += (u32)bankIndex * 0x440;
     packet = (u8 *)(address | 0x20000000);
-    incoming = (RcvHead_12A2D0 *)packet;
+    incoming = (FileReplyHeader *)packet;
     header.semaphore = incoming->semaphore;
     header.operation = incoming->operation;
     header.destination = incoming->destination;
@@ -206,7 +206,7 @@ void file_complete(s32 *command)
     /* Read DMA handles whole cache lines. Copy both edge fragments through cached and
      * uncached addresses. */
     case 2:
-        edges = (RcvRead_12A2D0 *)(packet + 0x14);
+        edges = (FileReadFragments *)(packet + 0x14);
         if (edges->headSize > 0) {
             destination = edges->headDestination;
             uncached = (u8 *)((u32)destination | 0x20000000);
@@ -239,7 +239,7 @@ void file_complete(s32 *command)
     case 23:
     case 25:
     case 26:
-        span = (RcvBuf_12A2D0 *)(packet + 0x14);
+        span = (FileReplyBufferSpan *)(packet + 0x14);
         target.span.destination = span->destination;
         target.span.size = span->size;
         length = target.span.size.value;
@@ -309,15 +309,15 @@ void file_unlock_request(void) {
 /* localdecomp:end file_unlock_request */
 
 /* localdecomp:start file_event_callback */
-typedef struct FileCallback_00123118 {
+typedef struct FileEventCallback {
     void (*callback)(void *);
     void *argument;
-} FileCallback_00123118;
+} FileEventCallback;
 extern void *mp_file_callback_gp;
 
 /* file_event_callback: Invoke the callback and argument in event with the saved global
  * pointer, then enable interrupts. The packet itself is unused. */
-void file_event_callback(void *unusedPacket, FileCallback_00123118 *event) {
+void file_event_callback(void *unusedPacket, FileEventCallback *event) {
     void (*callback)(void *) = event->callback;
 
     if (callback != 0) {
@@ -343,11 +343,11 @@ extern u8 mp_file_descriptors[];
 typedef struct {
     void (*handler)(void *);
     void *userData;
-} FileEvent_123160;
+} FileEventHandler;
 typedef struct {
     char bytes[4];
 } ReplyWord_123160;
-extern FileEvent_123160 mp_file_callback;
+extern FileEventHandler mp_file_callback;
 extern char mp_file_completion_context[];
 extern char mp_file_rpc_client[];
 extern char mp_file_rpc_result[];
@@ -374,7 +374,7 @@ s32 file_service_init(void)
     char *descriptor;
     ReplyWord_123160 replyMode;
 
-    FileEvent_123160 *event = &mp_file_callback;
+    FileEventHandler *event = &mp_file_callback;
     sce_sif_init_rpc(0);
     mp_file_callback.handler = 0;
     event->userData = 0;

@@ -1,34 +1,36 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_00539398 (src/levels/shared/L39_00539398.c) */
-extern f32 func_L39_005B2510(f32, f32);
-extern s32 D_L39_002412AC;
+extern f32 rand_range_mp_us(f32, f32);
+extern s32 frame_count_mp_us;
 typedef struct {
     u8 pad0[0xAA];
     s16 hAA;
     u8 padAC[0xBE - 0xAC];
     u8 bBE;
-} O_00539268;
-extern s32 func_L39_0061B038(void *);
+} TeamDamageTargetMoby;
+extern s32 moby_get_guber(void *);
 
 /* localdecomp:start func_L39_00538C08 */
 #include "vu0.h"
 
-struct Vars_00539398;
+struct MineVars;
 
-typedef struct Cls_00539398 {
+typedef struct MineMobyClass {
     u8 pad0[0x10];
     s32 i10;
     u8 pad14[0x10];
     f32 f24;
-} Cls_00539398;
+} MineMobyClass;
 
-typedef struct Moby_00539398 {
+typedef struct MineMoby {
     u8 pad0[0x10];
     vu0_v4 pos;                         /* 0x10 */
     u8 state;                           /* 0x20 */
     u8 pad21[3];
-    Cls_00539398 *cls;                  /* 0x24 */
+    MineMobyClass *cls;                  /* 0x24 */
     u8 pad28[4];
     f32 f2C;                            /* 0x2C */
     u8 b30;                             /* 0x30 */
@@ -37,7 +39,7 @@ typedef struct Moby_00539398 {
     u8 pad36[0x43 - 0x36];
     u8 b43;                             /* 0x43 */
     u8 pad44[0x68 - 0x44];
-    struct Vars_00539398 *vars;         /* 0x68 */
+    struct MineVars *vars;         /* 0x68 */
     u8 pad6C[0x98 - 0x6C];
     s32 i98;                            /* 0x98 */
     s32 i9C;                            /* 0x9C */
@@ -46,13 +48,13 @@ typedef struct Moby_00539398 {
     u8 padA9;
     s16 type;                           /* 0xAA */
     u8 padAC[0xB8 - 0xAC];
-    struct Moby_00539398 *parent;       /* 0xB8 */
+    struct MineMoby *parent;       /* 0xB8 */
     u8 bBC;                             /* 0xBC */
     u8 padBD[0xF0 - 0xBD];
     f32 rot[3];                         /* 0xF0 */
-} Moby_00539398;
+} MineMoby;
 
-typedef struct Vars_00539398 {
+typedef struct MineVars {
     vu0_v4 vel;                         /* 0x00 */
     u8 pad10[0x10];
     vu0_v4 dir;                         /* 0x20 */
@@ -63,11 +65,11 @@ typedef struct Vars_00539398 {
     f32 f40;                            /* 0x40 */
     u8 pad44[4];
     s32 t48;                            /* 0x48 */
-    Moby_00539398 *m4C;                 /* 0x4C */
+    MineMoby *m4C;                 /* 0x4C */
     u8 b50;                             /* 0x50 */
     u8 b51;                             /* 0x51 */
     s16 s52;                            /* 0x52 */
-    Moby_00539398 *m54;                 /* 0x54 */
+    MineMoby *m54;                 /* 0x54 */
     s32 t58;                            /* 0x58 */
     s32 i5C;                            /* 0x5C */
     f32 f60;                            /* 0x60 */
@@ -79,13 +81,13 @@ typedef struct Vars_00539398 {
     u8 pad78[4];
     u16 idx;                            /* 0x7C */
     s16 s7E;                            /* 0x7E */
-} Vars_00539398;
+} MineVars;
 
-typedef struct Player_00539398 {
+typedef struct MineOwnerHero {
     u8 pad0[0xE0];
     vu0_v4 vE0;                         /* 0xE0 */
     u8 padF0[0x450 - 0xF0];
-    Moby_00539398 *m450;                /* 0x450 */
+    MineMoby *m450;                /* 0x450 */
     u8 pad454[0x1310 - 0x454];
     s32 i1310;                          /* 0x1310 */
     u8 pad1314[0x1A08 - 0x1314];
@@ -99,17 +101,17 @@ typedef struct Player_00539398 {
     u8 pad248A[0x24C9 - 0x248A];
     u8 b24C9;                           /* 0x24C9 */
     u8 pad24CA[0x2524 - 0x24CA];
-    Moby_00539398 *m2524;               /* 0x2524 */
+    MineMoby *m2524;               /* 0x2524 */
     u8 pad2528[0x2544 - 0x2528];
     s32 i2544;                          /* 0x2544 */
     s32 i2548;                          /* 0x2548 */
-} Player_00539398;
+} MineOwnerHero;
 
-typedef struct Tgt_00539398 {
+typedef struct MineTargetUnit {
     u8 pad0[3];
     u8 b3;                              /* 0x03 */
     u8 pad4[0x2D8 - 4];
-    struct Tgt_00539398 *p2D8;          /* 0x2D8 */
+    struct MineTargetUnit *p2D8;          /* 0x2D8 */
     u8 pad2DC[0x19E4 - 0x2DC];
     u8 b19E4;                           /* 0x19E4 */
     u8 pad19E5;
@@ -118,27 +120,27 @@ typedef struct Tgt_00539398 {
     u8 b1A06;                           /* 0x1A06 */
     u8 pad1A07[0x1A14 - 0x1A07];
     u8 b1A14;                           /* 0x1A14 */
-} Tgt_00539398;
+} MineTargetUnit;
 
-typedef struct Coll_00539398 {
+typedef struct MineCollResult {
     u8 pad0[0x18];
-    Moby_00539398 *hit;                 /* 0x18 */
+    MineMoby *hit;                 /* 0x18 */
     s32 count;                          /* 0x1C */
     vu0_v4 pos;                         /* 0x20 */
     vu0_v4 v30;                         /* 0x30 */
     vu0_v4 normal;                      /* 0x40 */
-} Coll_00539398;
+} MineCollResult;
 
-typedef struct Ent_00539398 {
+typedef struct MineWeaponRow {
     u8 pad0[0x21];
     s8 b21;                             /* 0x21 */
     u8 pad22[0x30 - 0x22];
     f32 f30;                            /* 0x30 */
     u8 pad34[0x80 - 0x34];
-} Ent_00539398;
+} MineWeaponRow;
 
-typedef struct Probe_00539398 {
-    Moby_00539398 *owner;               /* 0x00 */
+typedef struct MineDamageRecord {
+    MineMoby *owner;               /* 0x00 */
     s32 mask;                           /* 0x04 */
     u8 a;                               /* 0x08 */
     u8 b;                               /* 0x09 */
@@ -147,34 +149,34 @@ typedef struct Probe_00539398 {
     s32 i10;                            /* 0x10 */
     s32 i14;                            /* 0x14 */
     s32 i18;                            /* 0x18 */
-} Probe_00539398;
+} MineDamageRecord;
 
-typedef struct Ev_00539398 {
+typedef struct MineNetMessage {
     vu0_v4 pos;                         /* 0x00 */
     s32 a;                              /* 0x10 */
     u32 b;                              /* 0x14 */
     s32 c;                              /* 0x18 */
     u8 d;                               /* 0x1C */
-} Ev_00539398;
+} MineNetMessage;
 
-typedef struct Out_00539398 {
+typedef struct MineHomingDamageRecord {
     vu0_v4 v;                           /* 0x00 */
     u8 pad10[9];
     u8 b19;                             /* 0x19 */
     u8 pad1A[0x16];
-} Out_00539398;
+} MineHomingDamageRecord;
 
-typedef struct Res_00539398 {
+typedef struct MineIncomingDamage {
     u8 pad0[0x20];
-    Moby_00539398 *m20;                 /* 0x20 */
-} Res_00539398;
+    MineMoby *m20;                 /* 0x20 */
+} MineIncomingDamage;
 
 typedef union Buf_00539398 {
     u8 b[8];
     u32 w[2];
 } Buf_00539398;
 
-typedef struct Snd_00539398 {
+typedef struct MineNetState {
     u8 pad0[4];
     s32 i4;                             /* 0x004 */
     u8 pad8[0x128 - 8];
@@ -183,41 +185,41 @@ typedef struct Snd_00539398 {
     s32 i170;                           /* 0x170 */
     u8 pad174[0x7D4 - 0x174];
     u8 b7D4;                            /* 0x7D4 */
-} Snd_00539398;
+} MineNetState;
 
-extern Snd_00539398 D_001A5E50;
-extern u8 D_L39_001FE1A0[];
-extern u8 D_L39_004998A0[];
-extern Ent_00539398 D_L39_0049C950[];
-extern Coll_00539398 D_L39_0025F840;
-extern Moby_00539398 *D_L39_00292D20[];
-extern Moby_00539398 *D_L39_002638C0[];
-typedef struct Hud_00539398 {
+extern MineNetState mp_network_state_us;
+extern u8 mp_sound_state_us[];
+extern u8 hero_value_decode_table_us[];
+extern MineWeaponRow mp_weapon_table_us[];
+extern MineCollResult coll_result_mp_us;
+extern MineMoby *mp_target_mobys_us[];
+extern MineMoby *coll_query_moby_list_us[];
+typedef struct MineCameraShake {
     u8 pad0[0x20];
     f32 f20;                            /* 0x20 */
     u8 pad24[4];
     s32 i28;                            /* 0x28 */
     s32 i2C;                            /* 0x2C */
     u8 pad30[0x460 - 0x30];
-} Hud_00539398;
+} MineCameraShake;
 
-extern Hud_00539398 D_L39_0024DF80[];
-extern s32 D_L39_0024145C;
+extern MineCameraShake mp_game_cameras_us[];
+extern s32 current_level_mp_us;
 __asm__(".extern D_L39_0024145C, 16");
-extern s32 D_L39_0024072C;
+extern s32 mp_app_channel_1_us;
 __asm__(".extern D_L39_0024072C, 16");
 extern s32 D_L39_0024CBF8_00538C08;
 __asm__(".extern D_L39_0024CBF8_00538C08, 16");
-extern s16 D_L39_00294038[][64];
+extern s16 player_mine_lists_mp_us[][64];
 extern s32 D_L39_0024AEB8_00538C08;
 __asm__(".extern D_L39_0024AEB8_00538C08, 4");
 extern void *D_L39_0024CBF0_00538C08;
 __asm__(".extern D_L39_0024CBF0_00538C08, 4");
-extern s16 D_L39_0024AEB0;
+extern s16 mine_blast_duration_a_us;
 __asm__(".extern D_L39_0024AEB0, 2");
-extern s16 D_L39_0024AEB4;
+extern s16 mine_blast_duration_b_us;
 __asm__(".extern D_L39_0024AEB4, 2");
-extern u8 *D_L39_0024CF20[8] __attribute__((section(".sdata")));
+extern u8 *mp_player_objects_us[8] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024CF20, 32");
 
 extern void func_003BD360(void *);
@@ -244,53 +246,53 @@ extern f32 func_003BE988(void *, void *);
 extern f32 func_003BEBF8(f32 *, f32, f32);
 extern u8 *func_003BF7E8(u8 *);
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
-extern s32 func_L39_0053AF18(u8 *, u8 *, u8 *);
-extern s32 func_L39_0053B978(void *, void *, void *);
-extern void func_L39_0053BA50(void *, void *, f32);
-extern f32 func_L39_0053BAB0(void *, void *);
+extern s32 mine_aim_predict(u8 *, u8 *, u8 *);
+extern s32 mine_find_surface(void *, void *, void *);
+extern void mine_offset_up(void *, void *, f32);
+extern f32 mine_height_of_point(void *, void *);
 extern void func_L39_0053BB08_00538C08(void *);
-extern void func_L39_0053BB68(void *);
-extern f32 func_L39_00537180(f32, f32, f32);
-extern s32 func_L39_005FC918(void *, void *, void *, s32, f32);
-extern s32 func_L39_005B2498(s32);
-extern s32 func_L39_005B24C8(s32, s32);
+extern void mine_water_blast_fx(void *);
+extern f32 angle_l39_approach(f32, f32, f32);
+extern s32 gravity_step_magnetic(void *, void *, void *, s32, f32);
+extern s32 rand_below_mp_us(s32);
+extern s32 rand_int_mp_us(s32, s32);
 extern f32 func_L39_005B25C8_00538C08(void);
-extern void *func_L39_005C84F8(void *, void *, u32, f32, f32);
-extern s32 func_L39_00646268(u8 *, s32);
-extern u8 *func_L39_006197C0(s32);
-extern s32 func_L39_005F08A0(void *, s32);
-extern s32 func_L39_005F0CE0(s32, s32, void *);
-extern void func_L39_005F0988(s32);
+extern void *particle_type_34_spawn_mp_us(void *, void *, u32, f32, f32);
+extern s32 hero_weapon_upgraded_mp(u8 *, s32);
+extern u8 *hero_local_get(s32);
+extern s32 sound_slot_is_playing_mp(void *, s32);
+extern s32 moby_play_sound_mp(s32, s32, void *);
+extern void sound_stop_mp(s32);
 extern void func_L39_005B69C0(void *, void *, void *, f32, f32, s32, s32, s32, f32, f32, f32, f32, s32, f32, s32, s32, s32, s32, s32);
-extern u8 *func_L01_00301508(void *, s32, f32, f32);
-extern void func_L01_004C2BF8(void *, s32, u32, f32, f32, f32, f32);
-extern s32 func_L01_003F9498(void *, s32, u8 *, f32);
-extern f32 func_L01_00443298(void *);
-extern void func_L01_00443628(void *, void *, s32, f32, void *);
-extern void func_L01_00443840(void *, void *);
-extern void func_L01_00444070(void *, f32);
-extern void *func_L01_00444358(void *, s32, s32);
-extern void func_L01_004488B8(void *, void *, s32, f32, f32);
-extern void func_L01_00448C50(void *, void *);
-extern s32 func_L01_004493C0(u8 *, u8 *, u8 *, u8 *, u8 *, u8 *);
-extern void func_L01_0044B920(void *, void *, void *, f32, f32, f32);
-extern void *func_L01_00465410(void *, void *, s32, s32);
-extern void func_L01_0050D180(void *, void *, void *, f32);
-extern void func_L01_0040C260(void *, void *, void *);
-extern void func_L32_003B6A10(void *, f32, f32, f32, s32, u8, f32, s32, s32, s32, s32);
+extern u8 *fx_ring_spawn_level(void *, s32, f32, f32);
+extern void water_grid_disturb(void *, s32, u32, f32, f32, f32, f32);
+extern s32 coll_sphere_push(void *, s32, u8 *, f32);
+extern f32 ground_height_under(void *);
+extern void damage_info_fill(void *, void *, s32, f32, void *);
+extern void damage_queue(void *, void *);
+extern void blob_shadow_add(void *, f32);
+extern void *damage_queue_get(void *, s32, s32);
+extern void small_blast_spawn_us(void *, void *, s32, f32, f32);
+extern void RemoveMobyFromIndexList(void *, void *);
+extern s32 moby_carry_pose(u8 *, u8 *, u8 *, u8 *, u8 *, u8 *);
+extern void moby_wobble(void *, void *, void *, f32, f32, f32);
+extern void *particle_spawn_falling_us(void *, void *, s32, s32);
+extern void hero_raise_along_up(void *, void *, void *, f32);
+extern void vec_reflect(void *, void *, void *);
+extern void mine_blast_spawn_us(void *, f32, f32, f32, s32, u8, f32, s32, s32, s32, s32);
 
 /* the weapon table row of id, or its upgraded row */
-static __inline__ Ent_00539398 *ent_00539398(u8 *p, s32 id) {
-    if (func_L39_00646268(p, id)) {
-        return &D_L39_0049C950[D_L39_0049C950[id].b21];
+static __inline__ MineWeaponRow *ent_00539398(u8 *p, s32 id) {
+    if (hero_weapon_upgraded_mp(p, id)) {
+        return &mp_weapon_table_us[mp_weapon_table_us[id].b21];
     }
-    return &D_L39_0049C950[id];
+    return &mp_weapon_table_us[id];
 }
 
 
-static __inline__ Tgt_00539398 *live_00539398(void *m) {
-    Tgt_00539398 *t = (Tgt_00539398 *)func_L39_0061B038(m);
-    Tgt_00539398 *r = 0;
+static __inline__ MineTargetUnit *live_00539398(void *m) {
+    MineTargetUnit *t = (MineTargetUnit *)moby_get_guber(m);
+    MineTargetUnit *r = 0;
 
     if (t != 0) {
         r = (t->b3 & 0xF) ? 0 : t;
@@ -298,9 +300,9 @@ static __inline__ Tgt_00539398 *live_00539398(void *m) {
     return r;
 }
 
-static __inline__ Tgt_00539398 *tgt_00539398(void *m) {
-    Tgt_00539398 *t = (Tgt_00539398 *)func_L39_0061B038(m);
-    Tgt_00539398 *r = 0;
+static __inline__ MineTargetUnit *tgt_00539398(void *m) {
+    MineTargetUnit *t = (MineTargetUnit *)moby_get_guber(m);
+    MineTargetUnit *r = 0;
 
     if (t != 0 && !(t->b3 & 0xF)) {
         r = t;
@@ -324,22 +326,22 @@ static __inline__ u32 decode_00539398(u8 *p) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004998A0[m + ((k + i) & 7) * 255];
+        *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
     }
     buf.w[0] ^= (u32)p;
     buf.w[1] ^= buf.w[0];
     return buf.w[1];
 }
 
-static __inline__ void release_00539398(Moby_00539398 *a0, Vars_00539398 *v) {
+static __inline__ void release_00539398(MineMoby *a0, MineVars *v) {
     s32 slot;
 
     a0->state = 1;
     slot = v->slot;
     if (slot != -1) {
-        u8 *e = D_L39_001FE1A0 + slot * 128;
-        if (*(Moby_00539398 **)(e + 0xDC) == a0 && e[0xD0] != 0) {
-            func_L39_005F0988(slot);
+        u8 *e = mp_sound_state_us + slot * 128;
+        if (*(MineMoby **)(e + 0xDC) == a0 && e[0xD0] != 0) {
+            sound_stop_mp(slot);
         }
     }
     v->slot = -1;
@@ -354,17 +356,17 @@ static __inline__ void up_00539398(vu0_v4 *d) {
 }
 
 
-void func_L39_00538C08(Moby_00539398 *a0) {
+void mine_thrown_update_mp(MineMoby *a0) {
     vu0_v4 grav = { 0.0f, 0.0f, 0.033333335f, 0.0f };
     vu0_v4 from;
     vu0_v4 dir;
     vu0_v4 up;
     vu0_v4 fwd;
-    Probe_00539398 probe;
+    MineDamageRecord probe;
     vu0_v4 side;
     vu0_v4 push;
-    Vars_00539398 *v;
-    Player_00539398 *pl;
+    MineVars *v;
+    MineOwnerHero *pl;
     u8 *found;
     s32 hit;
     f32 f;
@@ -376,7 +378,7 @@ void func_L39_00538C08(Moby_00539398 *a0) {
         func_003BD360(a0);
         return;
     }
-    pl = (Player_00539398 *)D_L39_0024CF20[(s16)v->idx];
+    pl = (MineOwnerHero *)mp_player_objects_us[(s16)v->idx];
     func_00388830(&dir, &v->dir, 1.0f);
     if (pl != 0 && ((pl->l1A08 & 0xFFFF0000) != 0 || pl->i1310 == 2 || pl->s2488 != 0) && a0->state == 0) {
         a0->flags |= 0x41;
@@ -389,10 +391,10 @@ void func_L39_00538C08(Moby_00539398 *a0) {
     }
     if (a0->parent != 0 && a0->parent->state != 0xFE && a0->parent->state != 0xFD &&
         a0->parent->type == 0x1098 && v->s36 == 0 && 0.0f < func_00388770(v)) {
-        func_L39_0053AF18((u8 *)v, (u8 *)a0, (u8 *)a0->parent->vars);
+        mine_aim_predict((u8 *)v, (u8 *)a0, (u8 *)a0->parent->vars);
     }
     if (a0->state == 0) {
-        Moby_00539398 *p;
+        MineMoby *p;
 
         if (pl->m450 == 0 || pl->m450->type != 0x1098) {
             func_003BD360(a0);
@@ -412,7 +414,7 @@ void func_L39_00538C08(Moby_00539398 *a0) {
     from = a0->pos;
     if (!(a0->state & 4)) {
         if (v->b50 == 0) {
-            if (func_L39_005FC918(&v->dir, &a0->pos, v, v->s36 == -1, 0.0032777779f)) {
+            if (gravity_step_magnetic(&v->dir, &a0->pos, v, v->s36 == -1, 0.0032777779f)) {
                 v->s36 = -1;
             } else {
                 v->s36 = 1;
@@ -420,10 +422,10 @@ void func_L39_00538C08(Moby_00539398 *a0) {
             vec_add_ab(&a0->pos, &v->vel, &a0->pos);
         } else {
             v->vel.z -= 0.00027222223f;
-            if (func_L39_005B2498(5) == 0) {
+            if (rand_below_mp_us(5) == 0) {
                 f = func_003BE988(&a0->pos, &up);
                 func_003886E8((f32 *)&up, v, 0.25f);
-                func_L39_005C84F8(&a0->pos, &up, 0x88A0A0A0, func_L39_005B2510(0.05f, 0.1f) * 210000.0f, f);
+                particle_type_34_spawn_mp_us(&a0->pos, &up, 0x88A0A0A0, rand_range_mp_us(0.05f, 0.1f) * 210000.0f, f);
             }
         }
     }
@@ -454,7 +456,7 @@ void func_L39_00538C08(Moby_00539398 *a0) {
             up_00539398(&push);
         }
         func_00388830(&push, &push, 0.4f);
-        f = (f32)(D_L39_002412AC - v->i74) / 6.0f;
+        f = (f32)(frame_count_mp_us - v->i74) / 6.0f;
         if (f > 1.0f) {
             f = 1.0f;
         } else if (f < 0.0f) {
@@ -482,18 +484,18 @@ void func_L39_00538C08(Moby_00539398 *a0) {
             vu0_v4 vel;
             s32 near;
             f32 vz;
-            Moby_00539398 *h;
+            MineMoby *h;
 
-            near = func_L39_00538AD8(pl->i2548, (O_00539268 *)D_L39_0025F840.hit, 0) != 0;
+            near = team_can_damage_moby(pl->i2548, (TeamDamageTargetMoby *)coll_result_mp_us.hit, 0) != 0;
             if (near) {
-                func_L01_00443840(D_L39_0025F840.hit, &fwd);
+                damage_queue(coll_result_mp_us.hit, &fwd);
             }
             vel = v->vel;
             if (func_003D00C0() == 2) {
                 vu0_v4 n;
 {
 
-                func_00388830(&n, &D_L39_0025F840.normal, 1.0f);
+                func_00388830(&n, &coll_result_mp_us.normal, 1.0f);
                 vz = func_00388730(v, &n);
             }
 } else {
@@ -509,70 +511,70 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                 s32 n;
 {
 
-                func_L01_004C2BF8(D_L39_0024CBF0_00538C08, D_L39_0024CBF8_00538C08, 1, a0->pos.x, a0->pos.y, 0.5f, -0.35f);
+                water_grid_disturb(D_L39_0024CBF0_00538C08, D_L39_0024CBF8_00538C08, 1, a0->pos.x, a0->pos.y, 0.5f, -0.35f);
                 qzero(&v->vel);
                 v->b50 = 1;
                 v->vel.z = -0.025000002f;
                 sp.x = a0->pos.x;
                 sp.y = a0->pos.y;
-                sp.z = D_L39_0025F840.pos.z;
-                fx = func_L01_00301508(&sp, 3, 2.0f, 1.025f);
+                sp.z = coll_result_mp_us.pos.z;
+                fx = fx_ring_spawn_level(&sp, 3, 2.0f, 1.025f);
                 if (fx != 0) {
                     fx[0x23] = 0x70;
                 }
                 for (i = 0; i < 16; i++) {
                     ang = func_L39_005B25C8_00538C08();
-                    r = func_L39_005B2510(0.0f, 0.050000004f);
+                    r = rand_range_mp_us(0.0f, 0.050000004f);
                     off.x = func_00388960(ang) * r;
                     off.y = func_00388978(ang) * r;
-                    off.z = func_L39_005B2510(0.050000004f, 0.10833334f);
-                    n = func_L39_005B24C8(0x5A, 0x78);
-                    func_L01_00465410(&sp, &off, func_L39_005B2498(2), n);
+                    off.z = rand_range_mp_us(0.050000004f, 0.10833334f);
+                    n = rand_int_mp_us(0x5A, 0x78);
+                    particle_spawn_falling_us(&sp, &off, rand_below_mp_us(2), n);
                 }
             }
 } else if (v->b50 != 0 || func_003D00C0() != 0) {
-                if (D_L39_0025F840.hit != 0 && near && D_L39_0025F840.hit->type != a0->type && pl != 0 && D_L39_0025F840.hit != pl->m2524 && D_L39_0025F840.hit != a0->parent) {
-                    Tgt_00539398 *t;
+                if (coll_result_mp_us.hit != 0 && near && coll_result_mp_us.hit->type != a0->type && pl != 0 && coll_result_mp_us.hit != pl->m2524 && coll_result_mp_us.hit != a0->parent) {
+                    MineTargetUnit *t;
 
                     a0->bBC = 1;
                     if (a0->state != 1) {
-                        a0->pos = D_L39_0025F840.pos;
+                        a0->pos = coll_result_mp_us.pos;
                         t = live_00539398(a0);
                         if (t == 0 || t->b1A06 == 0) {
                             a0->pos.z = func_003BE7F0(&a0->pos, 0, 0, 0.5f);
                         }
                         vec_add_ab(&a0->pos, &a0->pos, &push);
                     }
-                } else if (D_L39_0025F840.hit != 0 && D_L39_0025F840.hit->type == a0->type) {
+                } else if (coll_result_mp_us.hit != 0 && coll_result_mp_us.hit->type == a0->type) {
                     vu0_v4 c;
                     vu0_v4 d;
                     vu0_v4 o;
                     vu0_v4 w;
 {
 
-                    vec_sub_ba(&D_L39_0025F840.normal, &a0->pos, &D_L39_0025F840.hit->pos);
+                    vec_sub_ba(&coll_result_mp_us.normal, &a0->pos, &coll_result_mp_us.hit->pos);
                     if (vz < -0.16333334f) {
                         a0->bBC = 1;
-                        a0->pos = D_L39_0025F840.pos;
+                        a0->pos = coll_result_mp_us.pos;
                         vec_add_ba(&a0->pos, &a0->pos, &push);
-                        func_L01_0040C260(&grav, v, &D_L39_0025F840.normal);
+                        vec_reflect(&grav, v, &coll_result_mp_us.normal);
                         func_00388830(&grav, &grav, 0.033333335f);
-                        func_00388830(&dir, &D_L39_0025F840.normal, 1.0f);
+                        func_00388830(&dir, &coll_result_mp_us.normal, 1.0f);
                     } else {
-                        a0->pos = D_L39_0025F840.pos;
+                        a0->pos = coll_result_mp_us.pos;
                         vec_add_ba(&a0->pos, &a0->pos, &push);
-                        func_00388830(&w, &D_L39_0025F840.normal, 0.0026944445f);
+                        func_00388830(&w, &coll_result_mp_us.normal, 0.0026944445f);
                         vec_add_ab(&a0->pos, &a0->pos, &w);
-                        func_00388830(&w, &D_L39_0025F840.normal, 0.01f);
-                        vec_add_ab(&c, &w, &D_L39_0025F840.pos);
+                        func_00388830(&w, &coll_result_mp_us.normal, 0.01f);
+                        vec_add_ab(&c, &w, &coll_result_mp_us.pos);
                         if (func_003CE740((f32 *)&c, (u8 *)&a0->pos, D_L39_0024AEB8_00538C08 | 2, 0, 0)) {
-                            a0->pos = D_L39_0025F840.pos;
+                            a0->pos = coll_result_mp_us.pos;
                         }
-                        func_L01_0040C260(v, v, &w);
+                        vec_reflect(v, v, &w);
                         func_003886E8((f32 *)v, v, 0.4f);
                         func_00388830(&c, &w, 1.0f);
                         func_00388730(&c, &dir);
-                        d = D_L39_0025F840.normal;
+                        d = coll_result_mp_us.normal;
                         k = 0.05235988f;
                         {
                             f32 cs;
@@ -585,19 +587,19 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                             sn = func_00388978(a0->rot[2]);
                             o.y = d.y * cs - d.x * sn;
                             o.z = d.z;
-                            a0->rot[0] = func_L39_00537180(a0->rot[0], -func_00388A28(sqrt_asm(o.x * o.x + o.z * o.z), o.y), k);
-                            a0->rot[1] = func_L39_00537180(a0->rot[1], func_00388A28(o.z, o.x), k);
+                            a0->rot[0] = angle_l39_approach(a0->rot[0], -func_00388A28(sqrt_asm(o.x * o.x + o.z * o.z), o.y), k);
+                            a0->rot[1] = angle_l39_approach(a0->rot[1], func_00388A28(o.z, o.x), k);
                         }
                     }
                 }
-} else if ((D_L39_0025F840.hit != 0 && pl != 0 && D_L39_0025F840.hit != pl->m2524 && D_L39_0025F840.hit != a0->parent) || D_L39_0025F840.count > 0) {
+} else if ((coll_result_mp_us.hit != 0 && pl != 0 && coll_result_mp_us.hit != pl->m2524 && coll_result_mp_us.hit != a0->parent) || coll_result_mp_us.count > 0) {
                     if (v->b50 != 0 || func_003D00C0() == 0 || func_003D00C0() == 0xD || func_003D00C0() == 0xB || vz < -0.16333334f) {
                         a0->bBC = 1;
-                        *(vu0_q *)&a0->pos = *(vu0_q *)&D_L39_0025F840.pos;
+                        *(vu0_q *)&a0->pos = *(vu0_q *)&coll_result_mp_us.pos;
                         vec_add_ba(&a0->pos, &a0->pos, &push);
-                        func_L01_0040C260(&grav, v, &D_L39_0025F840.normal);
+                        vec_reflect(&grav, v, &coll_result_mp_us.normal);
                         func_00388830(&grav, &grav, 0.033333335f);
-                        func_00388830(&dir, &D_L39_0025F840.normal, 1.0f);
+                        func_00388830(&dir, &coll_result_mp_us.normal, 1.0f);
                     } else {
                         vu0_v4 c;
                         vu0_v4 d;
@@ -608,29 +610,29 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                         s32 flip;
 {
 
-                        *(vu0_q *)&land = *(vu0_q *)&D_L39_0025F840.pos;
-                        if (D_L39_0025F840.hit != 0) {
-                            found = func_003BF7E8((u8 *)D_L39_0025F840.hit);
+                        *(vu0_q *)&land = *(vu0_q *)&coll_result_mp_us.pos;
+                        if (coll_result_mp_us.hit != 0) {
+                            found = func_003BF7E8((u8 *)coll_result_mp_us.hit);
                         }
-                        *(vu0_q *)&a0->pos = *(vu0_q *)&D_L39_0025F840.pos;
-                        func_00388830(&w, &D_L39_0025F840.normal, 0.0026944445f);
+                        *(vu0_q *)&a0->pos = *(vu0_q *)&coll_result_mp_us.pos;
+                        func_00388830(&w, &coll_result_mp_us.normal, 0.0026944445f);
                         vec_add_ba(&a0->pos, &a0->pos, &w);
-                        func_L01_0040C260(v, v, &D_L39_0025F840.normal);
+                        vec_reflect(v, v, &coll_result_mp_us.normal);
                         func_003886E8((f32 *)v, v, 0.6f);
-                        func_00388830(&c, &D_L39_0025F840.normal, 1.0f);
+                        func_00388830(&c, &coll_result_mp_us.normal, 1.0f);
                         dot = func_00388730(&c, &dir);
                         if (func_003D00C0() == 2) {
                             vu0_v4 b;
 {
 
-                            func_00388830(&v->dir, &D_L39_0025F840.normal, 0.0032777779f);
+                            func_00388830(&v->dir, &coll_result_mp_us.normal, 0.0032777779f);
                             f = func_00388730(v, &c) * 0.5f;
-                            func_00388830(&b, &D_L39_0025F840.normal, -f);
+                            func_00388830(&b, &coll_result_mp_us.normal, -f);
                             vec_add_ab(&v->vel, &v->vel, &b);
                             if (v->f6C == 0.0f) {
                                 v->f6C = f * 4.0f;
                                 v->f70 = 0.0f < vz ? 0.7853982f : -2.3561945f;
-                                v->i74 = D_L39_002412AC;
+                                v->i74 = frame_count_mp_us;
                             }
                         }
 } else {
@@ -644,7 +646,7 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                                     a = 0.7853982f;
                                 }
                                 v->f70 = a;
-                                v->i74 = D_L39_002412AC;
+                                v->i74 = frame_count_mp_us;
                             }
                         }
                         flip = 0;
@@ -655,20 +657,20 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                                 vu0_v4 b;
 {
 
-                                func_L39_0053B978(a0, &g, &a0->pos);
+                                mine_find_surface(a0, &g, &a0->pos);
                                 vec_sub_ab(&r, &g, &a0->pos);
                                 if (func_00388730(&r, &c) > 0.0f) {
                                     a0->pos = g;
                                 }
                                 flip = 1;
                                 f = func_00388730(v, &c) * -2.0f;
-                                func_00388830(&b, &D_L39_0025F840.normal, f);
+                                func_00388830(&b, &coll_result_mp_us.normal, f);
                                 vec_add_ab(&v->vel, &v->vel, &b);
                             }
 } else {
                                 f32 z = func_003BE7F0(&a0->pos, 0, 0, 0.5f);
-                                if (D_L39_0024145C == 0x30) {
-                                    z = func_L01_00443298(&a0->pos);
+                                if (current_level_mp_us == 0x30) {
+                                    z = ground_height_under(&a0->pos);
                                 }
                                 if (a0->pos.z < z) {
                                     a0->pos.z = z;
@@ -680,17 +682,17 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                                 a0->state |= 4;
                                 if (pl->b1A14 != 0) {
                                     {
-                                        Ev_00539398 ev;
+                                        MineNetMessage ev;
 
                                         {
                                             ev.d = 0xD;
                                             ev.c = (pl->i2544 << 16) | v->s7E;
                                             ev.a = 0x40;
                                             ev.b = -1;
-                                            ((s32 *)&ev.pos)[3] = D_001A5E50.i128;
+                                            ((s32 *)&ev.pos)[3] = mp_network_state_us.i128;
                                             ev.pos = a0->pos;
-                                            if (D_001A5E50.i170 == 0) {
-                                                func_0014AD08(D_001A5E50.b7D4 | 0x40, D_001A5E50.i4, -1, D_L39_0024072C, 0x20, &ev);
+                                            if (mp_network_state_us.i170 == 0) {
+                                                func_0014AD08(mp_network_state_us.b7D4 | 0x40, mp_network_state_us.i4, -1, mp_app_channel_1_us, 0x20, &ev);
                                             }
                                         }
                                     }
@@ -701,8 +703,8 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                                 }
                                 a0->i98 = a0->cls->i10;
                                 a0->i9C = 0;
-                                if (D_L39_0025F840.hit != 0 && found != 0) {
-                                    v->m4C = D_L39_0025F840.hit;
+                                if (coll_result_mp_us.hit != 0 && found != 0) {
+                                    v->m4C = coll_result_mp_us.hit;
                                 }
                                 if (flip) {
                                     v->s36 = -1;
@@ -716,9 +718,9 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                         func_00388830(&w, &w, 0.01f);
                         vec_add_ab(&c, &w, &land);
                         if (func_003CE740((f32 *)&c, (u8 *)&a0->pos, D_L39_0024AEB8_00538C08 | 2, 0, 0)) {
-                            *(vu0_q *)&a0->pos = *(vu0_q *)&D_L39_0025F840.pos;
+                            *(vu0_q *)&a0->pos = *(vu0_q *)&coll_result_mp_us.pos;
                         }
-                        *(vu0_q *)&d = *(vu0_q *)&D_L39_0025F840.normal;
+                        *(vu0_q *)&d = *(vu0_q *)&coll_result_mp_us.normal;
                         k = 0.05235988f;
                         {
                             f32 cs;
@@ -731,8 +733,8 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                             sn = func_00388978(a0->rot[2]);
                             o.y = d.y * cs - d.x * sn;
                             o.z = d.z;
-                            a0->rot[0] = func_L39_00537180(a0->rot[0], -func_00388A28(sqrt_asm(o.x * o.x + o.z * o.z), o.y), k);
-                            a0->rot[1] = func_L39_00537180(a0->rot[1], func_00388A28(o.z, o.x), k);
+                            a0->rot[0] = angle_l39_approach(a0->rot[0], -func_00388A28(sqrt_asm(o.x * o.x + o.z * o.z), o.y), k);
+                            a0->rot[1] = angle_l39_approach(a0->rot[1], func_00388A28(o.z, o.x), k);
                         }
                     }
 }
@@ -744,7 +746,7 @@ void func_L39_00538C08(Moby_00539398 *a0) {
 {
 
         func_003BEBF8(&a0->f2C, a0->cls->f24 * 1.25f, a0->cls->f24 * 0.05f);
-        func_L39_0053B978(a0, &tgt, &a0->pos);
+        mine_find_surface(a0, &tgt, &a0->pos);
         if (v->m4C != 0) {
             if (v->m4C->state == 0xFE) {
                 a0->bBC = 1;
@@ -752,10 +754,10 @@ void func_L39_00538C08(Moby_00539398 *a0) {
             } else if (v->m4C->state == 0xFD) {
                 a0->bBC = 1;
                 v->m4C = 0;
-            } else if (D_L39_0025F840.hit != 0) {
-                found = func_003BF7E8((u8 *)D_L39_0025F840.hit);
+            } else if (coll_result_mp_us.hit != 0) {
+                found = func_003BF7E8((u8 *)coll_result_mp_us.hit);
                 if (found != 0) {
-                    func_L01_004493C0((u8 *)a0, (u8 *)v->m4C, (u8 *)&a0->pos, (u8 *)a0->rot, (u8 *)&a0->pos, (u8 *)a0->rot);
+                    moby_carry_pose((u8 *)a0, (u8 *)v->m4C, (u8 *)&a0->pos, (u8 *)a0->rot, (u8 *)&a0->pos, (u8 *)a0->rot);
                 }
             }
             if (found == 0) {
@@ -771,8 +773,8 @@ void func_L39_00538C08(Moby_00539398 *a0) {
             if (func_00388770(&d) < 0.011111111f) {
                 a0->pos = tgt;
                 v->t34 = 0;
-                if (D_L39_0025F840.hit != 0 && func_003BF7E8((u8 *)D_L39_0025F840.hit) != 0) {
-                    v->m4C = D_L39_0025F840.hit;
+                if (coll_result_mp_us.hit != 0 && func_003BF7E8((u8 *)coll_result_mp_us.hit) != 0) {
+                    v->m4C = coll_result_mp_us.hit;
                 }
             } else {
                 release_00539398(a0, v);
@@ -782,7 +784,7 @@ void func_L39_00538C08(Moby_00539398 *a0) {
 }
         {
             s32 flag = 0;
-            Tgt_00539398 *t;
+            MineTargetUnit *t;
 
             if (v->m54 != 0) {
                 t = tgt_00539398(v->m54);
@@ -803,27 +805,27 @@ void func_L39_00538C08(Moby_00539398 *a0) {
         if (v->m54 != 0 && (a0->state & 0x10)) {
             vu0_v4 d;
             vu0_v4 saved;
-            Out_00539398 out;
+            MineHomingDamageRecord out;
             vu0_v4 p;
             vu0_v4 q;
 {
 
             saved = a0->pos;
-            if (func_L39_005F08A0(a0, v->slot) == 0) {
-                v->slot = func_L39_005F0CE0(1, 4, a0);
+            if (sound_slot_is_playing_mp(a0, v->slot) == 0) {
+                v->slot = moby_play_sound_mp(1, 4, a0);
             }
             v->f40 += 0.0022222223f;
             if (v->f40 > 0.13333334f) {
                 v->f40 = 0.13333334f;
             }
             if (v->s52 == 1) {
-                func_L39_0053BA50(a0, &a0->pos, 0.05f);
+                mine_offset_up(a0, &a0->pos, 0.05f);
                 if (func_00388398(&v->t48)) {
                     v->t48 = 7;
                     v->s52 = 2;
                 }
             } else if (v->s52 == 2) {
-                func_L39_0053BA50(a0, &a0->pos, -0.05f);
+                mine_offset_up(a0, &a0->pos, -0.05f);
                 if (func_00388398(&v->t48)) {
                     v->s52 = 0;
                 }
@@ -833,23 +835,23 @@ void func_L39_00538C08(Moby_00539398 *a0) {
             vec_add_ab(&a0->pos, &a0->pos, &d);
             out.b19 = 3;
             {
-                f32 w = pl != 0 ? ent_00539398((u8 *)pl, 6)->f30 : ent_00539398(func_L39_006197C0(0), 6)->f30;
+                f32 w = pl != 0 ? ent_00539398((u8 *)pl, 6)->f30 : ent_00539398(hero_local_get(0), 6)->f30;
 
-                func_L01_00443628(&out, a0, 0x10001, w, &d);
+                damage_info_fill(&out, a0, 0x10001, w, &d);
             }
             p = a0->pos;
-            func_L39_0053BA50(a0, &p, 0.35f);
+            mine_offset_up(a0, &p, 0.35f);
             if (func_003CF790(&p, 0x10, 0.35f, a0, &out)) {
-                Moby_00539398 *h = D_L39_0025F840.hit;
+                MineMoby *h = coll_result_mp_us.hit;
                 if (h != 0 && (h->flags & 0x1000) && h->type != 0x363 && h->type != 0x1099 &&
                     h->type != 0x458 && h->type != 0x365 && h->type != 0x367) {
                     a0->bBC = 1;
                 }
             }
             p = a0->pos;
-            func_L39_0053BA50(a0, &p, 0.25f);
-            if (func_L01_003F9498(&p, D_L39_0024AEB8_00538C08, (u8 *)a0, 0.25f)) {
-                vec_sub_ba(&q, &D_L39_0025F840.v30, &p);
+            mine_offset_up(a0, &p, 0.25f);
+            if (coll_sphere_push(&p, D_L39_0024AEB8_00538C08, (u8 *)a0, 0.25f)) {
+                vec_sub_ba(&q, &coll_result_mp_us.v30, &p);
                 vec_add_ab(&a0->pos, &a0->pos, &q);
             }
             if (func_00388398(&v->t58)) {
@@ -857,7 +859,7 @@ void func_L39_00538C08(Moby_00539398 *a0) {
             }
         }
 }
-        func_L01_0044B920(a0, &v->f60, &v->f64, 0.5235988f, 0.0087266471f, 0.0049450998f);
+        moby_wobble(a0, &v->f60, &v->f64, 0.5235988f, 0.0087266471f, 0.0049450998f);
         if (a0->state & 4) {
             vu0_v4 c;
             vu0_v4 dd;
@@ -876,7 +878,7 @@ void func_L39_00538C08(Moby_00539398 *a0) {
         v->m54 = 0;
     }
     {
-        Res_00539398 *r = (Res_00539398 *)func_L01_00444358(a0, 0x01030000, 0);
+        MineIncomingDamage *r = (MineIncomingDamage *)damage_queue_get(a0, 0x01030000, 0);
         if (r != 0 && r->m20 != 0 && r->m20->type != a0->type) {
             a0->bBC = 1;
         }
@@ -889,7 +891,7 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                 v->f6C = 0.05f;
             }
         }
-        f = (f32)(D_L39_002412AC - v->i74) / 6.0f;
+        f = (f32)(frame_count_mp_us - v->i74) / 6.0f;
         if (f > 1.0f) {
             f = 1.0f;
         } else if (f < 0.0f) {
@@ -916,33 +918,33 @@ void func_L39_00538C08(Moby_00539398 *a0) {
             goto skip;
         }
         if (pl != 0 && func_00388800(&pl->vE0, &a0->pos) < 1.4f &&
-            fabs_asm(func_L39_0053BAB0(a0, &pl->vE0)) < 0.9f && (a0->state & 0x10)) {
+            fabs_asm(mine_height_of_point(a0, &pl->vE0)) < 0.9f && (a0->state & 0x10)) {
             a0->bBC = 1;
             goto skip;
         }
-        if ((D_L39_002412AC & 3) == (((s32)a0 >> 8) & 3)) {
+        if ((frame_count_mp_us & 3) == (((s32)a0 >> 8) & 3)) {
             vu0_v4 b;
             s32 j;
-            Moby_00539398 *m;
-            Moby_00539398 *best = 0;
+            MineMoby *m;
+            MineMoby *best = 0;
             f32 bestd = 0.0f;
             f32 range = 10.0f;
 {
 
-            for (j = 0; (m = D_L39_00292D20[j]) != 0; j++) {
+            for (j = 0; (m = mp_target_mobys_us[j]) != 0; j++) {
                 {
                     if (m->i98 != 0) {
                         u8 *r = func_0037E0B8(m);
                         f32 d;
 
                         if (r != 0) {
-                            Tgt_00539398 *t2;
+                            MineTargetUnit *t2;
                             vu0_v4 *mp = &m->pos;
 
                             b = *mp;
                             t2 = tgt_00539398(m);
                             if (t2 != 0) {
-                                func_L01_0050D180(t2, &b, mp, *(f32 *)(r + 0x10));
+                                hero_raise_along_up(t2, &b, mp, *(f32 *)(r + 0x10));
                             } else {
                                 b.z += *(f32 *)(r + 0x10);
                             }
@@ -950,13 +952,13 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                             b = m->pos;
                         }
                         if (!(func_003887C8(&a0->pos, &b) > range + 4.0f) &&
-                            func_L39_00538AD8(pl->i2548, (O_00539268 *)m, 0) != 0) {
+                            team_can_damage_moby(pl->i2548, (TeamDamageTargetMoby *)m, 0) != 0) {
                             if (func_003887C8(&a0->pos, &b) < 2.0f) {
                                 a0->bBC = 1;
                                 break;
                             }
                             d = func_00388800(&a0->pos, &b);
-                            if (d < range && fabs_asm(func_L39_0053BAB0(a0, &b)) < 2.65f &&
+                            if (d < range && fabs_asm(mine_height_of_point(a0, &b)) < 2.65f &&
                                 (v->m54 == 0 || v->m54->state == 0xFE || v->m54->state == 0xFD) &&
                                 (best == 0 || d < bestd)) {
                                 best = m;
@@ -971,20 +973,20 @@ void func_L39_00538C08(Moby_00539398 *a0) {
 {
 
                 b = a0->pos;
-                func_L39_0053BA50(a0, &b, 1.0f);
+                mine_offset_up(a0, &b, 1.0f);
                 c = best->pos;
-                func_L39_0053BA50(a0, &c, 2.0f);
-                if (func_003CE740((f32 *)&b, (u8 *)&c, D_L39_0024AEB8_00538C08, (u8 *)a0, 0) == 0 || D_L39_0025F840.hit == best) {
-                    Tgt_00539398 *t2;
+                mine_offset_up(a0, &c, 2.0f);
+                if (func_003CE740((f32 *)&b, (u8 *)&c, D_L39_0024AEB8_00538C08, (u8 *)a0, 0) == 0 || coll_result_mp_us.hit == best) {
+                    MineTargetUnit *t2;
 
                     a0->state |= 0x10;
-                    func_L39_005F0CE0(0, 0, a0);
+                    moby_play_sound_mp(0, 0, a0);
                     v->m54 = best;
                     v->f40 = 0.0f;
                     v->t58 = 600;
                     v->s52 = 1;
                     v->t48 = 7;
-                    t2 = (Tgt_00539398 *)func_L39_0061B038(best);
+                    t2 = (MineTargetUnit *)moby_get_guber(best);
                     if (t2 != 0 && ((t2->b3 & 0xF) == 0 || (t2->b3 & 0xF) == 3)) {
                         s32 ok = 0;
 
@@ -994,17 +996,17 @@ void func_L39_00538C08(Moby_00539398 *a0) {
                             ok = t2->p2D8->b1A14 != 0;
                         }
                         if (ok) {
-                            Ev_00539398 ev;
+                            MineNetMessage ev;
 {
 
                             ev.d = 0xD;
                             ev.c = (pl->i2544 << 16) | v->s7E;
                             ev.a = 0x20;
                             ev.b = *(s32 *)t2;
-                            ((s32 *)&ev.pos)[3] = D_001A5E50.i128;
+                            ((s32 *)&ev.pos)[3] = mp_network_state_us.i128;
                             ev.pos = best->pos;
-                            if (D_001A5E50.i170 == 0) {
-                                func_0014AD08(D_001A5E50.b7D4 | 0x40, D_001A5E50.i4, -1, D_L39_0024072C, 0x20, &ev);
+                            if (mp_network_state_us.i170 == 0) {
+                                func_0014AD08(mp_network_state_us.b7D4 | 0x40, mp_network_state_us.i4, -1, mp_app_channel_1_us, 0x20, &ev);
                             }
                         }
 }
@@ -1017,25 +1019,25 @@ void func_L39_00538C08(Moby_00539398 *a0) {
     }
 skip:
     if (v->i5C < 0) {
-        func_L01_004488B8(a0, &a0->pos, -1, 0.33f, 0.0f);
+        small_blast_spawn_us(a0, &a0->pos, -1, 0.33f, 0.0f);
         if (v->i5C == -2) {
             {
-                Ev_00539398 ev;
+                MineNetMessage ev;
 
                 {
                     ev.d = 0xD;
                     ev.c = (pl->i2544 << 16) | v->s7E;
                     ev.a = 0x10;
                     ev.b = 1;
-                    ((s32 *)&ev.pos)[3] = D_001A5E50.i128;
+                    ((s32 *)&ev.pos)[3] = mp_network_state_us.i128;
                     ev.pos = a0->pos;
-                    if (D_001A5E50.i170 == 0) {
-                        func_0014AD08(D_001A5E50.b7D4 | 0x40, D_001A5E50.i4, -1, D_L39_0024072C, 0x20, &ev);
+                    if (mp_network_state_us.i170 == 0) {
+                        func_0014AD08(mp_network_state_us.b7D4 | 0x40, mp_network_state_us.i4, -1, mp_app_channel_1_us, 0x20, &ev);
                     }
                 }
             }
         }
-        func_L01_00448C50(a0, D_L39_00294038[pl->i2544]);
+        RemoveMobyFromIndexList(a0, player_mine_lists_mp_us[pl->i2544]);
         func_003BD360(a0);
         return;
     }
@@ -1049,7 +1051,7 @@ skip:
 {
 
         if (v->b50 == 0) {
-            Probe_00539398 pr;
+            MineDamageRecord pr;
             vu0_v4 u;
             vu0_v4 s;
             vu0_v4 x;
@@ -1073,7 +1075,7 @@ skip:
                 up_00539398(&u);
             }
             for (i = 0; i < n; i++) {
-                vec_sub_ba(&s, &D_L39_002638C0[i]->pos, &a0->pos);
+                vec_sub_ba(&s, &coll_query_moby_list_us[i]->pos, &a0->pos);
                 func_00388830(&s, &s, 1.0f);
                 func_00388758(&x, &s, &u);
                 func_00388758(&s, &x, &u);
@@ -1081,13 +1083,13 @@ skip:
                 func_00388830(&u, &u, 1.5f);
                 vec_add_ab(&b, &b, &u);
                 b.w = 5627.925f;
-                func_L01_00443840(D_L39_002638C0[i], &b);
+                damage_queue(coll_query_moby_list_us[i], &b);
             }
         }
 }
-        func_L39_0053B978(a0, &b, &a0->pos);
+        mine_find_surface(a0, &b, &a0->pos);
         if (v->b50 != 0) {
-            func_L39_0053BB68(a0);
+            mine_water_blast_fx(a0);
         } else if (v->b51 == 0 && func_003887C8(&a0->pos, &b) > 2.0f) {
             vu0_v4 z;
 {
@@ -1105,40 +1107,40 @@ skip:
                 func_00388830(&dd, &dd, 1.0f);
                 dp = &dd;
             }
-            func_L32_003B6A10(&a0->pos, 1.0f, 2.0f, 1.0f, 0, 0x7F, 1.4f, 0x30, D_L39_0024AEB0, D_L39_0024AEB4, (s32)dp);
+            mine_blast_spawn_us(&a0->pos, 1.0f, 2.0f, 1.0f, 0, 0x7F, 1.4f, 0x30, mine_blast_duration_a_us, mine_blast_duration_b_us, (s32)dp);
         }
 }
         a0->bBC = 0;
-        func_L39_005F0CE0(2, 0, a0);
+        moby_play_sound_mp(2, 0, a0);
         if (pl != 0 && pl->b1A14 != 0) {
             {
-                Hud_00539398 *h = D_L39_0024DF80 + pl->b24C9;
+                MineCameraShake *h = mp_game_cameras_us + pl->b24C9;
 
                 h->f20 = dist < 8.0f ? 0.55f - dist * 0.0225f : 0.100000024f;
             }
-            (D_L39_0024DF80 + pl->b24C9)->i28 = 0x41;
-            (D_L39_0024DF80 + pl->b24C9)->i2C = 0;
+            (mp_game_cameras_us + pl->b24C9)->i28 = 0x41;
+            (mp_game_cameras_us + pl->b24C9)->i2C = 0;
         }
         {
-            Ev_00539398 ev;
+            MineNetMessage ev;
 
             {
                 ev.d = 0xD;
                 ev.c = (pl->i2544 << 16) | v->s7E;
                 ev.a = 0x10;
                 ev.b = 0;
-                ((s32 *)&ev.pos)[3] = D_001A5E50.i128;
+                ((s32 *)&ev.pos)[3] = mp_network_state_us.i128;
                 ev.pos = a0->pos;
-                if (D_001A5E50.i170 == 0) {
-                    func_0014AD08(D_001A5E50.b7D4 | 0x40, D_001A5E50.i4, -1, D_L39_0024072C, 0x20, &ev);
+                if (mp_network_state_us.i170 == 0) {
+                    func_0014AD08(mp_network_state_us.b7D4 | 0x40, mp_network_state_us.i4, -1, mp_app_channel_1_us, 0x20, &ev);
                 }
             }
         }
-        func_L01_00448C50(a0, D_L39_00294038[pl->i2544]);
+        RemoveMobyFromIndexList(a0, player_mine_lists_mp_us[pl->i2544]);
         func_003BD360(a0);
         return;
     }
 }
-    func_L01_00444070(a0, 0.25f);
+    blob_shadow_add(a0, 0.25f);
 }
 /* localdecomp:end func_L39_00538C08 */

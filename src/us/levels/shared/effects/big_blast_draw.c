@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0034ACD8 (src/levels/shared/L01_00348620.c). */
 #include "common.h"
 
@@ -33,35 +35,35 @@ typedef struct {
     f32 f8;
     f32 fC;
     u8 f10[16];
-} Src_0034C508;
+} ShockDrawTarget;
 typedef struct {
     u8 pad0[24];
-    Src_0034C508 *src;
+    ShockDrawTarget *src;
     u8 pad1C[20];
-} Ent_0034C508;
+} ShockDrawSlot;
 typedef struct {
     u8 pad0[124];
     s32 f124;
     u8 pad128[8];
     s32 f136;
     u8 pad140[20];
-} Sub_0034CC80;
+} ShockArcTip;
 typedef struct {
     u8 pad0[48];
-    Sub_0034CC80 sub;
+    ShockArcTip sub;
 } Entry_0034CC80;
 typedef int s128 __attribute__((mode(TI)));
 
 #include "vu0.h"
 typedef struct { vu0_q a, b; vu0_v4 c; vu0_q d, e; s16 active, timer; f32 u, v, inv; } Row_00348A98;
-extern s32 D_001A71A4[];
-extern s32 D_L01_001D673C;
-extern s32 D_L01_001DD36C;
+extern s32 hero_state_us[];
+extern s32 level_custom_gravity_us;
+extern s32 flux_ribbon_core_start_color_us;
 #include "vu0.h"
 typedef struct { vu0_q a,b; vu0_v4 c; vu0_q d,e; s16 active,timer; f32 u,v; s32 tail; } Row_00348C88;
-extern f32 D_L01_001DD35C __attribute__((section(".sdata")));
-extern f32 D_L01_001DD394 __attribute__((section(".sdata")));
-extern f32 D_L01_001DD370 __attribute__((section(".sdata")));
+extern f32 flux_trail_angle_step_us __attribute__((section(".sdata")));
+extern f32 flux_tube_ring_v_step __attribute__((section(".sdata")));
+extern f32 flux_ribbon_glow_start_color_us __attribute__((section(".sdata")));
 typedef struct {
     f32 pos[4];
     s16 life;
@@ -77,19 +79,19 @@ typedef struct {
     f32 swing;
     f32 x38;
     u8 pad3C[4];
-} Sprite_003493C8;
-extern s32 D_L01_001DD398;
-extern s32 D_L01_001DD39C;
-extern f32 D_L01_001DD3A0;
-extern f32 D_L01_001DD3A4;
-extern f32 D_L01_001DD3A8;
-extern f32 D_L01_001DD3AC;
-extern f32 D_L01_001DD3B0;
-extern f32 D_L01_001DD3B4;
-extern f32 D_L01_001DD3C8;
-extern f32 D_L01_001DD3CC;
-extern f32 D_L01_001DD3D0;
-extern f32 D_L01_001DD3D4;
+} FluxTrailSprite;
+extern s32 flux_tube_ring_radius;
+extern s32 flux_tube_ring_scroll_speed_us;
+extern f32 flux_tube_ring_rgb_us;
+extern f32 flux_tube_ring_first_color_us;
+extern f32 flux_sprite_start_size_min;
+extern f32 flux_sprite_start_size_max;
+extern f32 flux_sprite_end_size_min;
+extern f32 flux_tube_ribbon_width;
+extern f32 flux_tube_outer_first_color_us;
+extern f32 flux_tube_outer_rgb_us;
+extern f32 flux_tube_outer_alpha;
+extern f32 flux_tube_glow_scroll_speed_us;
 extern char *func_L01_00457480(s32, s32);
 extern Info *func_L01_004574B0(s32, s32);
 extern s32 fe_func_00382498(s32, s32);
@@ -101,23 +103,23 @@ extern Info *func_L01_004574B0(s32, s32);
 extern s32 func_003883C8(void *);
 extern f32 fe_func_0038DAB8(f32, f32);
 #include "vu0.h"
-extern s32 D_L01_001DD3C4;
+extern s32 flux_tube_outer_width;
 extern f32 D_L01_001DD3B8;
-extern s32 D_L01_001DD3C0;
+extern s32 flux_tube_ribbon_alpha;
 extern s32 D_L01_001DD3BC;
 extern void *D_L01_001E1A04;
 typedef struct { u8 pad0[0x16B0]; s32 w16B0; u8 pad16B4[0x25C4-0x16B4]; s32 w25C4; } Game_003495F0;
 extern Game_003495F0 D_001A4BE0_003495F0;
 extern f32 D_L01_001E29C0_003495F0[];
-extern s32 D_L01_001D673C;
-extern f32 D_L01_001D7C50[][4];
+extern s32 level_custom_gravity_us;
+extern f32 billboard_quad_corners_us[][4];
 #include "vu0.h"
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vector_00349998;
-extern u8 D_L01_001E2AC0[];
-typedef struct { f32 random[6]; f32 height; s16 a1C, a1E; f32 a20, a24; s16 a28, a2A; f32 a2C, a30; s16 a34, a36; f32 a38, a3C; s32 a40; f32 a44; u8 pad48[8]; s32 owner; } State_00349998;
+extern u8 camera_transform_us[];
+typedef struct { f32 random[6]; f32 height; s16 a1C, a1E; f32 a20, a24; s16 a28, a2A; f32 a2C, a30; s16 a34, a36; f32 a38, a3C; s32 a40; f32 a44; u8 pad48[8]; s32 owner; } BigBlastPvars;
 #include "vu0.h"
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_00349C58;
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
+extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
 #include "vu0.h"
 typedef struct {
     vu0_v4 pos;
@@ -126,9 +128,9 @@ typedef struct {
     u8 pad24[4];
     s32 w28;
     s32 w2C;
-} E_0034A3C8;
-extern E_0034A3C8 D_L01_001E2A40_0034A3C8[] __asm__("D_L01_001E2AC0");
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
+} BigBlastCameraShake;
+extern BigBlastCameraShake D_L01_001E2A40_0034A3C8[] __asm__("D_L01_001E2AC0");
+extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
 extern u8 *D_L01_00221098[];
 extern s32 func_L01_00459590(void *, s32, f32);
 extern f32 fe_func_0038CF00(void *, void *);
@@ -145,7 +147,7 @@ extern s32 fe_func_00382498(s32, s32);
 extern f32 fe_func_0038D098(f32);
 extern f32 fe_func_0038D0B0(f32);
 extern u8 *func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern f32 D_001A4EC0[];
+extern f32 hero_gravity_down_us[];
 extern void func_003886E8(f32 *, f32 *, f32);
 
 
@@ -158,7 +160,7 @@ typedef struct {
     unsigned long u78;
     unsigned long u80;
     unsigned long gif;
-} Q_0034ACD8;
+} BigBlastQuad;
 typedef struct {
     f32 ang[6];
     u8 pad18[4];
@@ -182,7 +184,7 @@ static __inline__ f32 lerp_0034ACD8(f32 a, f32 b, f32 t) {
     return a + (b - a) * t;
 }
 
-void func_L01_0034A280(u8 *a0) {
+void big_blast_draw(u8 *a0) {
     extern f32 func_00388770(void *);
     extern f32 func_00388730(void *, void *);
     extern void func_003BF2F8(void *, void *, f32);
@@ -190,7 +192,7 @@ void func_L01_0034A280(u8 *a0) {
     extern void func_003D3E40(void *, s32, s32, s32);
     extern void func_003888F0(void *, void *, void *);
     extern void func_003CD830(void *, s32, s32);
-    extern f32 func_L01_00442098(f32, f32, f32, f32, f32);
+    extern f32 scalar_cubic(f32, f32, f32, f32, f32);
     extern void func_00388758(void *, void *, void *);
     extern s32 func_003883C8(void *);
     extern void func_00381DD0(f32 *, void *);
@@ -199,7 +201,7 @@ void func_L01_0034A280(u8 *a0) {
     extern void func_00384DA0(void *, f32 *, f32 *);
     extern unsigned long func_00384EC0(s32);
     extern void func_003BFC18(void *, f32 *, s32);
-    Q_0034ACD8 q;
+    BigBlastQuad q;
     vu0_v4 m[4];
     vu0_v4 d;
     vu0_v4 r;
@@ -217,7 +219,7 @@ void func_L01_0034A280(u8 *a0) {
     s32 a;
     s32 i;
 
-    vec_sub_ab(&d, a0 + 0x10, D_L01_001E2AC0);
+    vec_sub_ab(&d, a0 + 0x10, camera_transform_us);
     v = *(V_0034ACD8 **)(a0 + 0x68);
     len = func_00388770(&d);
     if (len != 0.0f) {
@@ -274,7 +276,7 @@ void func_L01_0034A280(u8 *a0) {
         {
             s32 j;
             for (j = 0; j < 4; j++) {
-                func_003888F0(&q.v[j], D_L01_001D7C50[j], m);
+                func_003888F0(&q.v[j], billboard_quad_corners_us[j], m);
             }
         }
         func_003CD830(&q, 0, 0);
@@ -296,14 +298,14 @@ void func_L01_0034A280(u8 *a0) {
         {
             s32 j;
             for (j = 0; j < 4; j++) {
-                func_003888F0(&q.v[j], D_L01_001D7C50[j], m);
+                func_003888F0(&q.v[j], billboard_quad_corners_us[j], m);
             }
         }
         func_003CD830(&q, 0, 0);
         t = v->h1E * v->f24;
         size = lerp_0034ACD8(4.0f, 1.0f, t);
         if (v->h1E < v->h2A) {
-            c = func_L01_00442098(1.0f, 0.0f, 1.0f, 2.0f, v->h1E * v->f30);
+            c = scalar_cubic(1.0f, 0.0f, 1.0f, 2.0f, v->h1E * v->f30);
         } else {
             c = 1.0f;
         }
@@ -332,7 +334,7 @@ void func_L01_0034A280(u8 *a0) {
         {
             s32 j;
             for (j = 0; j < 4; j++) {
-                func_003888F0(&q.v[j], D_L01_001D7C50[j], m);
+                func_003888F0(&q.v[j], billboard_quad_corners_us[j], m);
             }
         }
         func_003CD830(&q, 0, 0);
@@ -372,7 +374,7 @@ void func_L01_0034A280(u8 *a0) {
         {
             s32 j;
             for (j = 0; j < 4; j++) {
-                func_003888F0(&q.v[j], D_L01_001D7C50[j], m);
+                func_003888F0(&q.v[j], billboard_quad_corners_us[j], m);
             }
         }
         func_003CD830(&q, 0, 0);
@@ -394,7 +396,7 @@ void func_L01_0034A280(u8 *a0) {
         {
             s32 j;
             for (j = 0; j < 4; j++) {
-                func_003888F0(&q.v[j], D_L01_001D7C50[j], m);
+                func_003888F0(&q.v[j], billboard_quad_corners_us[j], m);
             }
         }
         func_003CD830(&q, 0, 0);
@@ -402,13 +404,13 @@ void func_L01_0034A280(u8 *a0) {
         q.col[2] = col | 0xFFFFFF;
         q.col[1] = col | 0xFFFFFF;
         q.col[0] = col | 0xFFFFFF;
-        vec_sub_ab(&r, D_L01_001E2AC0, a0 + 0x10);
+        vec_sub_ab(&r, camera_transform_us, a0 + 0x10);
         func_00388830(&r, &r, 0.25f);
         vec_add_ba(&m[3], a0 + 0x10, &r);
         {
             vu0_v4 *b = basis;
             func_003BFC18(&b[3], &cam.x, 1);
-            vec_sub_ba(&b[0], D_L01_001E2AC0, &m[3]);
+            vec_sub_ba(&b[0], camera_transform_us, &m[3]);
             func_00388830(&b[0], &b[0], 1.0f);
             func_00388758(&b[1], &b[0], &cam);
             func_00388830(&b[1], &b[1], 1.0f);
@@ -430,7 +432,7 @@ void func_L01_0034A280(u8 *a0) {
         {
             s32 j;
             for (j = 0; j < 4; j++) {
-                func_003888F0(&q.v[j], D_L01_001D7C50[j], m);
+                func_003888F0(&q.v[j], billboard_quad_corners_us[j], m);
             }
         }
         func_003CD830(&q, 0, 0);
@@ -453,7 +455,7 @@ void func_L01_0034A280(u8 *a0) {
         {
             s32 j;
             for (j = 0; j < 4; j++) {
-                func_003888F0(&q.v[j], D_L01_001D7C50[j], m);
+                func_003888F0(&q.v[j], billboard_quad_corners_us[j], m);
             }
         }
         func_003CD830(&q, 0, 0);
@@ -482,7 +484,7 @@ void func_L01_0034A280(u8 *a0) {
         {
             s32 j;
             for (j = 0; j < 4; j++) {
-                func_003888F0(&q.v[j], D_L01_001D7C50[j], m);
+                func_003888F0(&q.v[j], billboard_quad_corners_us[j], m);
             }
         }
         func_003CD830(&q, 0, 0);
@@ -559,7 +561,7 @@ void func_L01_0034A280(u8 *a0) {
                     func_00388830(&ax, &ax, w[i]);
                     func_00388758(&sd, &d, &ax);
                     func_00388830(&sd, &sd, 0.01f);
-                    vec_add_ba(&o, D_L01_001E2AC0, &off);
+                    vec_add_ba(&o, camera_transform_us, &off);
                     vec_sub_ba(&o2, &o, a0 + 0x10);
                     vec_add_ba(&q.v[0], &o, &sd);
                     vec_sub_ab(&q.v[1], &o, &sd);
@@ -596,9 +598,9 @@ void func_L01_0034A280(u8 *a0) {
             q.uv[2][1] = 0.0f;
             q.uv[3][0] = 1.0f;
             q.uv[3][1] = 1.0f;
-            vec_sub_ba(&t2, a0 + 0x10, D_L01_001E2AC0);
+            vec_sub_ba(&t2, a0 + 0x10, camera_transform_us);
             func_00388830(&dd, &t2, 0.1f);
-            vec_add_ba(&o, D_L01_001E2AC0, &dd);
+            vec_add_ba(&o, camera_transform_us, &dd);
             func_00388758(&sx, &t2, &cam);
             func_00388830(&sx, &sx, 0.075f);
             func_00388758(&sy, &sx, &t2);
@@ -627,9 +629,9 @@ void func_L01_0034A280(u8 *a0) {
             f32 tt;
             tt = v->n40 * v->f44;
             s = lerp_0034ACD8(0.5f, 0.0f, tt);
-            vec_sub_ba(&t2, a0 + 0x10, D_L01_001E2AC0);
+            vec_sub_ba(&t2, a0 + 0x10, camera_transform_us);
             func_00388830(&t2, &t2, 0.3f);
-            vec_add_ba(&B, D_L01_001E2AC0, &t2);
+            vec_add_ba(&B, camera_transform_us, &t2);
             func_003D3E40(&q, 0x36, 1, 0x80);
             q.gif = 0x800000004AUL;
             C = cam;

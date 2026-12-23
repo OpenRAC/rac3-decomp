@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/level_04.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L04_004EFEC0 */
 typedef struct {
@@ -16,26 +19,26 @@ typedef struct {
     u8 pad28[0xC8];
 } Entry;
 
-extern Game D_001A4BE0;
+extern Game hero;
 extern s32 D_L04_001DBBD4;
-extern u8 D_001425C0[];
-extern Entry D_L04_002C5F40[];
-extern s32 func_L01_004E9238(s32);
-extern s32 func_L01_004DFD60(void);
+extern u8 item_weapon_rows[];
+extern Entry weapon_table_marcadia[];
+extern s32 hero_item_in_slot(s32);
+extern s32 hero_low_health(void);
 
 /* Picks the hero's standing animation: special ones for hero forms 1 and 3, one from the held
    item's row when a0 allows it, 74 at low health, otherwise 0. */
-s32 func_L04_004EFEC0(s32 allow_item) {
-    switch (D_001A4BE0.mode) {
+s32 hero_idle_anim(s32 allow_item) {
+    switch (hero.mode) {
     case 1:
         return D_L04_001DBBD4 == 0 ? 20 : 29;
     case 3:
         return 1;
     }
-    if (allow_item != 0 && D_001A4BE0.field_25EB != 0 && D_001A4BE0.field_2874 == 0) {
-        s32 item = func_L01_004E9238(0);
-        return ((Entry *)(D_001425C0[item] * 240 + (u8 *)D_L04_002C5F40))->field_24;
+    if (allow_item != 0 && hero.field_25EB != 0 && hero.field_2874 == 0) {
+        s32 item = hero_item_in_slot(0);
+        return ((Entry *)(item_weapon_rows[item] * 240 + (u8 *)weapon_table_marcadia))->field_24;
     }
-    return func_L01_004DFD60() ? 74 : 0;
+    return hero_low_health() ? 74 : 0;
 }
 /* localdecomp:end func_L04_004EFEC0 */

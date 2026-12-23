@@ -20,28 +20,28 @@ typedef struct {
     s32 count;
     s32 group;
     u8 name[16];
-} Field_1741A8;
+} DmeObjectFieldDef;
 
 typedef struct {
     s32 size;
     s32 count;
     u8 name[32];
-    Field_1741A8 *fields[64];
+    DmeObjectFieldDef *fields[64];
     s32 offsets[64];
-} Group_1741A8;
+} DmeObjectTypeLayout;
 
 typedef struct {
     SessionApi base;
     void *ids[64];
-    Field_1741A8 fields[0x400];
-    Group_1741A8 groups[16];
-} Session_1741A8;
+    DmeObjectFieldDef fields[0x400];
+    DmeObjectTypeLayout groups[16];
+} DmeSessionLayouts;
 
 typedef struct {
     u8 bytes[16];
-} Name_1741A8;
+} DmeFieldName;
 
-extern Session_1741A8 *dme_session_api;
+extern DmeSessionLayouts *dme_session_api;
 extern s32 dme_layout_field_count_001741A8;
 extern s32 dme_layout_field_indices[];
 extern char *func_00120D28(char *, const char *, u32);
@@ -50,12 +50,12 @@ extern char *func_00120D28(char *, const char *, u32);
 /* dme_register_object_field: Register count elements of size bytes at offset with group and an
  * optional 16-byte name. Write the field index to out. Return 0 or a parameter, capacity or size
  * error. */
-s32 dme_register_object_field(s32 *out, s32 offset, s32 size, s32 group, s32 count, Name_1741A8 *name) {
+s32 dme_register_object_field(s32 *out, s32 offset, s32 size, s32 group, s32 count, DmeFieldName *name) {
     u32 packedBytes = 0;
     s32 fieldIndex;
     s32 pendingFields;
     s32 registeredFields;
-    Field_1741A8 *field;
+    DmeObjectFieldDef *field;
 
     if (out == 0) {
         return 0x17;
@@ -91,7 +91,7 @@ s32 dme_register_object_field(s32 *out, s32 offset, s32 size, s32 group, s32 cou
     field->group = group;
     field->count = count;
     if (name != 0) {
-        *(Name_1741A8 *)field->name = *name;
+        *(DmeFieldName *)field->name = *name;
     }
     dme_layout_field_indices[dme_layout_field_count_001741A8] = dme_session_api->base.fieldd0;
     *out = dme_layout_field_count_001741A8;
@@ -103,9 +103,9 @@ s32 dme_register_object_field(s32 *out, s32 offset, s32 size, s32 group, s32 cou
 /* localdecomp:start dme_expand_object_fields */
 /* dme_expand_object_fields: Append the fields of source to dest with offsets relative to base.
  * Recursively flatten nested object types. */
-void dme_expand_object_fields(Group_1741A8 *dest, Group_1741A8 *source, s32 base) {
+void dme_expand_object_fields(DmeObjectTypeLayout *dest, DmeObjectTypeLayout *source, s32 base) {
     s32 fieldIndex;
-    Field_1741A8 *field;
+    DmeObjectFieldDef *field;
 
     if (dest == 0) {
         return;
@@ -134,8 +134,8 @@ void dme_expand_object_fields(Group_1741A8 *dest, Group_1741A8 *source, s32 base
  * storage. Return 0 and the type index in out or an argument or table error. */
 s32 dme_register_object_type(s32 *out, u8 *name, s32 objectSize) {
     s32 fieldIndex = 0;
-    Group_1741A8 *group;
-    Field_1741A8 *field;
+    DmeObjectTypeLayout *group;
+    DmeObjectFieldDef *field;
 
     if (out == 0) {
         return 0x17;
@@ -181,7 +181,7 @@ s32 dme_register_object_type(s32 *out, u8 *name, s32 objectSize) {
 /* dme_register_session_value: Append value to the session table and write its index to out.
  * Return 23 without out or 0 on success. */
 s32 dme_register_session_value(s32 *out, void *value) {
-    Session_1741A8 *session;
+    DmeSessionLayouts *session;
     s32 index;
 
     if (out == 0) {
@@ -221,15 +221,15 @@ typedef struct {
     StreamHandler_174650 onData[16];
     StreamHandler_174650 onClose[16];
     StreamHandler_174650 onComplete[16];
-} StreamHandlers_174650;
+} DmeStreamHandlerTable;
 
-extern StreamHandlers_174650 *dme_session_api_00174650;
+extern DmeStreamHandlerTable *dme_session_api_00174650;
 
 /* localdecomp:start dme_register_stream_type */
 /* dme_register_stream_type: Save the data, close and completion handlers and write the new type
  * to out. Return 0, 22 for a full table or 23 without out. */
 s32 dme_register_stream_type(s32 *out, StreamHandler_174650 onData, StreamHandler_174650 onClose, StreamHandler_174650 onComplete) {
-    StreamHandlers_174650 *session;
+    DmeStreamHandlerTable *session;
     s32 index;
 
     if (dme_session_api_00174650->count >= 0x10) {

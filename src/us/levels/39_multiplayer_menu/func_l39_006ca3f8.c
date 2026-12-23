@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_006CA3F8 */
 typedef struct {
@@ -39,17 +41,17 @@ void *func_0017E708(void *, void *, s32);
 void func_001962D8(void *);
 s32 func_001962E8(void);
 void func_00195500(void);
-void func_L39_005945F0(void *, void *, s32);
-extern s32 func_L39_006D5F80(void *);
-extern s32 func_L39_006CA708(void *, void *, void *);
-extern s32 func_L39_006CA8B0(void *, s32);
-extern u8 D_001A5E50[];
-extern u8 D_00197768[];
-extern u16 D_L39_00249C98[];
+void text_to_utf8_n(void *, void *, s32);
+extern s32 net_request_check_timeout_us(void *);
+extern s32 mp_account_login_us(void *, void *, void *);
+extern s32 mp_account_logout_us(void *, s32);
+extern u8 mp_network_state_us[];
+extern u8 net_clan_by_id_callback[];
+extern u16 mp_account_message_id_us[];
 __asm__(".extern D_001E1FD0_sda, 4");
 extern G_006CA3F8 *D_001E1FD0_sda;
 
-/* Runs a blocking network operation: after func_L39_006CA708 succeeds it fills a request, starts it
+/* Runs a blocking network operation: after `mp_account_login_us` succeeds it fills a request, starts it
  * and loops until the flag clears or an error occurs, sets error code 0xD on failure and returns 1
  * on success, 0 on failure. */
 s32 func_L39_006CA3F8(S_006CA3F8 *arg0, void *arg1, void *arg2) {
@@ -59,18 +61,18 @@ s32 func_L39_006CA3F8(S_006CA3F8 *arg0, void *arg1, void *arg2) {
     s32 r;
 
     g = D_001E1FD0_sda;
-    if (func_L39_006CA708(arg0, arg1, arg2) == 0) {
+    if (mp_account_login_us(arg0, arg1, arg2) == 0) {
         return 0;
     }
-    loc.f00 = D_L39_00249C98[0];
+    loc.f00 = mp_account_message_id_us[0];
     func_001206F4((u8 *)&loc + 0x15, g->f50);
-    func_L39_005945F0((u8 *)&loc + 0x26, arg2, 0x20);
+    text_to_utf8_n((u8 *)&loc + 0x26, arg2, 0x20);
     arg0->f2E = 1;
     g->f1 = 1;
     r = 1;
     g->f8 = func_00130760(func_0012DCB0(), 0x24000);
-    func_001962D8(func_0017E708(&loc, D_00197768, 0));
-    p = (P_006CA3F8 *)D_001A5E50;
+    func_001962D8(func_0017E708(&loc, net_clan_by_id_callback, 0));
+    p = (P_006CA3F8 *)mp_network_state_us;
     while (arg0->f2E != 0) {
         if (func_001962E8() != 0 || p->f2DC != 0) {
             g->f10 = 0xD;
@@ -83,7 +85,7 @@ s32 func_L39_006CA3F8(S_006CA3F8 *arg0, void *arg1, void *arg2) {
         g->f1C = 1;
         func_00195500();
         g->f1C = 0;
-        if (func_L39_006D5F80((u8 *)g) == 0) {
+        if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
@@ -99,7 +101,7 @@ s32 func_L39_006CA3F8(S_006CA3F8 *arg0, void *arg1, void *arg2) {
             r = 0;
         }
     }
-    if (func_L39_006CA8B0(arg0, 1) == 0) {
+    if (mp_account_logout_us(arg0, 1) == 0) {
         return 0;
     }
     if (r != 0) {

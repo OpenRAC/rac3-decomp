@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/level_23.h"
 
 /* NTSC-U counterpart of func_L23_003A9D00 (src/levels/23_holostar_studios_clank/L23_003A6688.c) */
 typedef int u128_t __attribute__((mode(TI)));
@@ -13,21 +14,21 @@ typedef struct {
     long x70, x78, x80, x88;
     V4 axis;
     V4 r[4];
-} S_3A9D00;
+} DustRingQuad;
 typedef struct {
     u8 pad0[0x140];
     f32 x140;
     f32 x144;
-} S_1E1880;
+} CameraPositionBlock;
 #include "vu0.h"
 #include "vu0.h"
-extern s32 D_L23_001DECC0;
+extern s32 frame_counter_holostar;
 #include "vu0.h"
 extern f32 func_00388978(f32);
 
 /* localdecomp:start func_L23_003A8490 */
 #include "vu0.h"
-extern S_1E1880 D_L23_001E1900;
+extern CameraPositionBlock camera_state_holostar_us;
 extern long func_00384EC0(s32);
 extern f32 func_00388A28(f32, f32);
 extern f32 func_00389410(f32);
@@ -35,15 +36,15 @@ extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern void func_00389158(void *, void *, void *, f32);
 extern void func_00388758(void *, void *, void *);
-extern void func_003CD830(S_3A9D00 *, V4 *, s32);
+extern void func_003CD830(DustRingQuad *, V4 *, s32);
 
 /* Draws a ring of quads around the moby using fx_tex0 and fx_quad_draw: for each of about 8/3 of
  * its radius steps it computes an angle toward a global position, rotates an axis with
  * vec_rotate_axis and draws one quad. */
-void func_L23_003A8490(u8 *self)
+void hanging_prop_dust_draw_us(u8 *self)
 {
     u8 *v = *(u8 **)(self + 0x68);
-    S_3A9D00 s;
+    DustRingQuad s;
     s32 i;
     s32 n;
     s32 c;
@@ -85,10 +86,10 @@ void func_L23_003A8490(u8 *self)
     s.axis.w = 1.0f;
     n = *(f32 *)(v + 0x24) * 8.0f / 3.0f;
     for (i = 0; i < n; ) {
-        ang = func_00388A28(D_L23_001E1900.x140 - *(f32 *)(self + 0x10),
-                            D_L23_001E1900.x144 - *(f32 *)(self + 0x14));
+        ang = func_00388A28(camera_state_holostar_us.x140 - *(f32 *)(self + 0x10),
+                            camera_state_holostar_us.x144 - *(f32 *)(self + 0x14));
         b = func_00389410((f32)i * 2 * 3.1415927f / (f32)n);
-        t = (f32)((D_L23_001DECC0 + i * 16) % 120) / 120.0f * 6.2831855f - 1.5707964f;
+        t = (f32)((frame_counter_holostar + i * 16) % 120) / 120.0f * 6.2831855f - 1.5707964f;
         if (func_00389410(ang - b) > 0.0f) {
             t = -t;
         }

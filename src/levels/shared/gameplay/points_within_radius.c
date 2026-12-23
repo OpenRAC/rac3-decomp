@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L02_003E71A8 */
 /* Returns 1 when points a and b are no farther apart than r (compares squared distances in x, y
    and z on VU0). */
-s32 func_L02_003E71A8(void *a, void *b, f32 radius) {
+s32 points_within_radius(void *a, void *b, f32 radius) {
     long x;
 
     __asm__ __volatile__(

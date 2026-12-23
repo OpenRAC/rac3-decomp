@@ -1,12 +1,17 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_07.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/07_annihilation_nation/moby/arena_object_placer_start.h"
 
 /* localdecomp:start func_L07_003B90F0 */
-void func_L01_004450F0(void *, s32, s32);
-void func_L01_004AA7E8(void *, s32);
+void moby_set_state(void *, s32, s32);
+void moby_sounds_stop(void *, s32);
 
 /* Update of a simple prop: state 0 sets up its visibility and collision and enters state 1;
    state 2 stops its sounds, hides it and removes its collision. */
-void func_L07_003B90F0(u8 *moby) {
+void hideable_prop_update(u8 *moby) {
     u8 *moby_class;
     s32 mode_flags;
 
@@ -23,14 +28,14 @@ void func_L07_003B90F0(u8 *moby) {
         *(s32 *)(moby + 0x98) = *(s32 *)(moby_class + 0x10);
         *(s32 *)(moby + 0x98) = *(s32 *)(moby_class + 0x10);
         *(u16 *)(moby + 0x34) = mode_flags;
-        func_L01_004450F0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
         break;
     case 2:
         *(s32 *)(moby + 0x98) = 0;
         *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(moby, 1);
+        moby_sounds_stop(moby, 1);
         *(s32 *)(moby + 0x98) = 0;
         *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) | 2;
         break;
@@ -40,27 +45,27 @@ void func_L07_003B90F0(u8 *moby) {
 
 /* localdecomp:start func_L07_003B91C8 */
 /* localdecomp:start func_L07_003B91C8 */
-typedef struct { u8 kind[8], extra[8]; s16 a[8], b[8], c[8], d[8]; s32 params[8]; s32 index1, index3, index2, slot; u8 *target; } Data_003B91C8;
-extern s16 *D_L07_0021C020[];
+typedef struct { u8 kind[8], extra[8]; s16 a[8], b[8], c[8], d[8]; s32 params[8]; s32 index1, index3, index2, slot; u8 *target; } ArenaPlacerVars;
+extern s16 *annihilation_group_members[];
 
-extern u8 *D_L07_001DF41C;
+extern u8 *annihilation_moby_base;
 __asm__(".extern D_L07_001DF41C, 16");
-extern s32 D_L07_001DF458;
-extern s32 func_L07_003A7178_003B91C8(u8 *, u8 *, s32, u8, s32);
-extern s32 func_L07_003BA000_003B91C8(u8 *, u8 *, u8, s32, u8, s32);
-extern s32 func_L07_003A6C90(u8 *, u8 *, s16, s16, s16, s16, s32, u8, s32);
+extern s32 annihilation_last_group_id;
+extern s32 triggered_hazard_activate(u8 *, u8 *, s32, u8, s32);
+extern s32 collapsing_platform_place(u8 *, u8 *, u8, s32, u8, s32);
+extern s32 fire_hazard_activate(u8 *, u8 *, s16, s16, s16, s16, s32, u8, s32);
 
 /* Starts a placer moby for a challenge: by the kind set for that challenge, moves the first free
    member of one of its three groups to the placer's position, remembers it and enters state 2. */
-void func_L07_003B91C8(u8 *moby, s32 challenge, s32 controller) {
-    Data_003B91C8 *vars;
+void arena_object_placer_start(u8 *moby, s32 challenge, s32 controller) {
+    ArenaPlacerVars *vars;
     s16 *entry;
     u8 *target;
     s32 placed;
     s16 *first_entry;
     u8 *first_target;
     *(u16 *)(moby + 0x34) &= 0xFFFD;
-    vars = *(Data_003B91C8 **)(moby + 0x68);
+    vars = *(ArenaPlacerVars **)(moby + 0x68);
     vars->slot = challenge;
     switch (vars->kind[challenge]) {
     case 0: break;
@@ -71,13 +76,13 @@ found:
     vars->target = target;
     goto done;
     case 1:
-        first_entry = D_L07_0021C020[vars->index1];
+        first_entry = annihilation_group_members[vars->index1];
         while ((vars->index1 & 255) != 255 &&
-               vars->index1 <= D_L07_001DF458 && first_entry != 0 &&
-               (first_entry[-1] >= 0 || first_entry == D_L07_0021C020[vars->index1])) {
-            first_target = D_L07_001DF41C + ((*first_entry & 0x7FFF) << 8);
+               vars->index1 <= annihilation_last_group_id && first_entry != 0 &&
+               (first_entry[-1] >= 0 || first_entry == annihilation_group_members[vars->index1])) {
+            first_target = annihilation_moby_base + ((*first_entry & 0x7FFF) << 8);
             if (first_target == 0) break;
-            placed = func_L07_003A7178_003B91C8(first_target, moby + 0x10, controller, moby[0x21], vars->params[challenge]);
+            placed = triggered_hazard_activate(first_target, moby + 0x10, controller, moby[0x21], vars->params[challenge]);
             if (placed) {
                 goto found1;
             }
@@ -85,13 +90,13 @@ found:
         }
         break;
     case 2:
-        entry = D_L07_0021C020[vars->index2];
+        entry = annihilation_group_members[vars->index2];
         while ((vars->index2 & 255) != 255 &&
-               vars->index2 <= D_L07_001DF458 && entry != 0 &&
-               (entry[-1] >= 0 || entry == D_L07_0021C020[vars->index2])) {
-            target = D_L07_001DF41C + ((*entry & 0x7FFF) << 8);
+               vars->index2 <= annihilation_last_group_id && entry != 0 &&
+               (entry[-1] >= 0 || entry == annihilation_group_members[vars->index2])) {
+            target = annihilation_moby_base + ((*entry & 0x7FFF) << 8);
             if (target == 0) break;
-            placed = func_L07_003BA000_003B91C8(target, moby + 0x10, vars->extra[challenge], controller, moby[0x21], vars->params[challenge]);
+            placed = collapsing_platform_place(target, moby + 0x10, vars->extra[challenge], controller, moby[0x21], vars->params[challenge]);
             if (placed) {
                 goto found;
             }
@@ -99,13 +104,13 @@ found:
         }
         break;
     case 3:
-        entry = D_L07_0021C020[vars->index3];
+        entry = annihilation_group_members[vars->index3];
         while ((vars->index3 & 255) != 255 &&
-               vars->index3 <= D_L07_001DF458 && entry != 0 &&
-               (entry[-1] >= 0 || entry == D_L07_0021C020[vars->index3])) {
-            target = D_L07_001DF41C + ((*entry & 0x7FFF) << 8);
+               vars->index3 <= annihilation_last_group_id && entry != 0 &&
+               (entry[-1] >= 0 || entry == annihilation_group_members[vars->index3])) {
+            target = annihilation_moby_base + ((*entry & 0x7FFF) << 8);
             if (target == 0) break;
-            placed = func_L07_003A6C90(target, moby + 0x10, vars->d[challenge], vars->a[challenge], vars->b[challenge], vars->c[challenge], controller, moby[0x21], vars->params[challenge]);
+            placed = fire_hazard_activate(target, moby + 0x10, vars->d[challenge], vars->a[challenge], vars->b[challenge], vars->c[challenge], controller, moby[0x21], vars->params[challenge]);
             if (placed) {
                 goto found;
             }
@@ -114,20 +119,20 @@ found:
         break;
     }
 done:
-    func_L01_004450F0(moby, 2, -1);
+    moby_set_state(moby, 2, -1);
 }
 /* localdecomp:end func_L07_003B91C8 */
 /* localdecomp:end func_L07_003B91C8 */
 
 /* localdecomp:start func_L07_003B94E0 */
-void func_L07_003A71E8(s32);
-void func_L07_003BA098(s32);
-void func_L07_003A6EA8(s32);
-void func_L01_004450F0(void *, s32, s32);
+void triggered_hazard_deactivate(s32);
+void collapsing_platform_return(s32);
+void fire_hazard_deactivate(s32);
+void moby_set_state(void *, s32, s32);
 
 /* Resets a placer moby: returns the object it moved for the current challenge to where it was
    and goes back to state 0. */
-void func_L07_003B94E0(void *moby) {
+void arena_object_placer_reset(void *moby) {
     void *vars;
     u8 kind;
 
@@ -136,20 +141,20 @@ void func_L07_003B94E0(void *moby) {
     kind = *(u8 *)((u8 *)vars + *(s32 *)((u8 *)vars + 0x7C));
     switch (kind) {
     case 1:
-        func_L07_003A71E8(*(s32 *)((u8 *)vars + 0x80));
+        triggered_hazard_deactivate(*(s32 *)((u8 *)vars + 0x80));
         break;
     case 2:
-        func_L07_003BA098(*(s32 *)((u8 *)vars + 0x80));
+        collapsing_platform_return(*(s32 *)((u8 *)vars + 0x80));
         break;
     case 3:
-        func_L07_003A6EA8(*(s32 *)((u8 *)vars + 0x80));
+        fire_hazard_deactivate(*(s32 *)((u8 *)vars + 0x80));
         break;
     case 0:
     default:
         break;
     }
     *(s32 *)((u8 *)vars + 0x7C) = 0;
-    func_L01_004450F0(moby, 0, -1);
+    moby_set_state(moby, 0, -1);
 }
 /* localdecomp:end func_L07_003B94E0 */
 
@@ -162,44 +167,44 @@ typedef struct {
     s32 handle[4];
     u8 p50[0x10];
     s32 w60;
-} P_003B9590;
+} CameraVolumeTriggerVars;
 
-extern u8 D_001A4C60[];
-extern s32 func_00382380(void *, s32, s32);
-extern s32 func_L01_00445AD0(s32, s32, s32);
-extern s32 func_L01_003F2A50(s32, s32);
-void func_L01_003F2AF8(s32, s32);
-void func_L07_003B98E0(void *);
-void func_L07_003B96F8(u8 *, s32);
+extern u8 hero_position[];
+extern s32 point_in_cuboid(void *, s32, s32);
+extern s32 moby_group_count(s32, s32, s32);
+extern s32 camera_volume_add(s32, s32);
+void camera_volume_remove(s32, s32);
+void camera_volume_trigger_reset(void *);
+void camera_volume_trigger_apply_settings(u8 *, s32);
 
 /* Update of a camera volume trigger: adds a camera volume while the hero is inside its cuboid
    (and, if a group is set, while that group has mobys left), and removes it otherwise. */
-void func_L07_003B9590(u8 *moby) {
-    Q_003B9590 hero_position;
-    P_003B9590 *vars;
+void camera_volume_trigger_update(u8 *moby) {
+    Q_003B9590 ratchet_position;
+    CameraVolumeTriggerVars *vars;
     s32 i;
     s32 volume;
 
-    hero_position = *(Q_003B9590 *)D_001A4C60;
-    vars = *(P_003B9590 **)(moby + 0x68);
+    ratchet_position = *(Q_003B9590 *)hero_position;
+    vars = *(CameraVolumeTriggerVars **)(moby + 0x68);
     i = 0;
     switch (moby[0x20]) {
     case 0:
-        func_L07_003B98E0(moby);
+        camera_volume_trigger_reset(moby);
         break;
     case 1:
         break;
     case 2:
-        if (func_00382380(&hero_position, vars->w0, 0) && vars->on[i] == 0
-            && (vars->w60 == -1 || func_L01_00445AD0(vars->w60, -1, 0))) {
-            volume = func_L01_003F2A50(0, 5);
+        if (point_in_cuboid(&ratchet_position, vars->w0, 0) && vars->on[i] == 0
+            && (vars->w60 == -1 || moby_group_count(vars->w60, -1, 0))) {
+            volume = camera_volume_add(0, 5);
             vars->on[i] = 1;
             vars->handle[i] = volume;
-            func_L07_003B96F8(moby, i);
+            camera_volume_trigger_apply_settings(moby, i);
         } else if (vars->on[i] != 0) {
-            if (!func_00382380(&hero_position, vars->w0, 0)
-                || (vars->w60 != -1 && !func_L01_00445AD0(vars->w60, -1, 0))) {
-                func_L01_003F2AF8(0, vars->handle[i]);
+            if (!point_in_cuboid(&ratchet_position, vars->w0, 0)
+                || (vars->w60 != -1 && !moby_group_count(vars->w60, -1, 0))) {
+                camera_volume_remove(0, vars->handle[i]);
                 vars->on[i] = 0;
             }
         }
@@ -210,11 +215,11 @@ void func_L07_003B9590(u8 *moby) {
 
 /* localdecomp:start func_L07_003B96F8 */
 typedef int Q_003B96F8 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x40]; u8 *targets[1]; } Data_003B96F8;
+typedef struct { u8 pad[0x40]; u8 *targets[1]; } CameraVolumeSettings;
 /* Copies the trigger's settings over the camera volume it added; a field holding -1 (or 0 for
    the four bytes) leaves the volume's own value. */
-void func_L07_003B96F8(u8 *moby, s32 index) {
-    Data_003B96F8 *vars = *(Data_003B96F8 **)(moby + 0x68);
+void camera_volume_trigger_apply_settings(u8 *moby, s32 index) {
+    CameraVolumeSettings *vars = *(CameraVolumeSettings **)(moby + 0x68);
     if (*(f32 *)((u8 *)vars + 4) != -1.0f)
         *(f32 *)(vars->targets[index] + 0) = *(f32 *)((u8 *)vars + 4);
     if (*(f32 *)((u8 *)vars + 8) != -1.0f)
@@ -249,32 +254,32 @@ void func_L07_003B96F8(u8 *moby, s32 index) {
 /* localdecomp:end func_L07_003B96F8 */
 
 /* localdecomp:start func_L07_003B98E0 */
-void func_L01_003F2AF8(s32, s32);
-void func_L01_004450F0(void *, s32, s32);
+void camera_volume_remove(s32, s32);
+void moby_set_state(void *, s32, s32);
 
 /* Removes the trigger's camera volume if it has one, sets mode bit 2 and returns to state 1. */
-void func_L07_003B98E0(void *moby) {
+void camera_volume_trigger_reset(void *moby) {
     void *vars;
 
     vars = *(void **)((u8 *)moby + 0x68);
     if ((*(s32 *)((u8 *)vars + 0x30)) != 0) {
-        func_L01_003F2AF8(0, (*(s32 *)((u8 *)vars + 0x40)));
+        camera_volume_remove(0, (*(s32 *)((u8 *)vars + 0x40)));
         *(s32 *)((u8 *)vars + 0x30) = 0;
     }
     *(u16 *)((u8 *)moby + 0x34) = (u16) ((*(u16 *)((u8 *)moby + 0x34)) | 2);
-    func_L01_004450F0(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }
 /* localdecomp:end func_L07_003B98E0 */
 
 /* localdecomp:start func_L07_003B9948 */
-extern void func_L01_004450F0(void *, int, int);
+extern void moby_set_state(void *, int, int);
 
 /* Turns the trigger on (state 2) if it is flagged for this challenge. */
-void func_L07_003B9948(char *moby, unsigned char challenge)
+void camera_volume_trigger_start(char *moby, unsigned char challenge)
 {
     if (*(unsigned char *)(*(char **)(moby + 0x68) + challenge + 0x64) != 0) {
         *(unsigned short *)(moby + 0x34) &= 0xFFFD;
-        func_L01_004450F0(moby, 2, -1);
+        moby_set_state(moby, 2, -1);
     }
 }
 /* localdecomp:end func_L07_003B9948 */

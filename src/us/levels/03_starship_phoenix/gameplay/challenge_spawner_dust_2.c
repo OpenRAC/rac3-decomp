@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_03.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 
 /* NTSC-U counterpart of func_L03_00399F38 (src/levels/03_starship_phoenix/L03_00399D30.c): 1/60 s step instead of 0.02 */
 /* localdecomp:start func_L03_00398858 */
 typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; u8 *p68; } A_00398858;
-extern u8 *D_L03_0021F318[];
+extern u8 *particle_texture_lists_l03_us[];
 extern f32 func_0037E2A8(void);
 extern f32 func_00388978(f32);
 extern f32 func_00388960(f32);
@@ -12,9 +14,9 @@ extern f32 func_0037E250(f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_0037E208(s32, s32);
 extern s32 func_0037E1D8(s32);
-extern u8 *func_L01_0046C468(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 
-void func_L03_00398858(void *arg) {
+void challenge_spawner_dust(void *arg) {
     A_00398858 *a = arg;
     u8 *s = a->p68;
     vu0_v4 vel;
@@ -45,11 +47,11 @@ void func_L03_00398858(void *arg) {
         pos.z = *(f32 *)(s + 0x44) + z * 0.5f;
         {
             s32 sign = func_0037E1D8(2) != 0 ? -2 : 2;
-            p = ((u8 *(*)(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32))func_L01_0046C468)(
+            p = ((u8 *(*)(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32))particle_spawn_flame)(
                 &pos, &vel, n, 0x7FFFFFFF, sign, 0x7F, 0x20, z * 210000.0f, 0.0f, 0.0f, 0);
         }
         if (p != 0) {
-            p[2] = D_L03_0021F318[23][0];
+            p[2] = particle_texture_lists_l03_us[23][0];
             p[3] = 0x44;
         }
     }

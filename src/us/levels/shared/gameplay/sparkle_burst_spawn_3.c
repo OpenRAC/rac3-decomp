@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/us/levels/level_02.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "structs/phoenix_class.h"
 
-typedef struct { u8 pad0[0x24]; u8 *p24; u8 pad28[4]; f32 f2C; } S_003BE830;
-typedef struct { s32 pad[0x14 / 4]; s32 i14; s32 i18; } S_003B5060;
-typedef struct { u8 pad[0x42]; u8 f42; u8 pad43[0x25]; S_003B5060 *p68; } O_003B5060;
+typedef struct { u8 pad0[0x24]; u8 *p24; u8 pad28[4]; f32 f2C; } GlowDrawMoby;
+typedef struct { s32 pad[0x14 / 4]; s32 i14; s32 i18; } GlowSequencePvars;
+typedef struct { u8 pad[0x42]; u8 f42; u8 pad43[0x25]; GlowSequencePvars *p68; } GlowSequenceMoby;
 
 /* NTSC-U counterpart of func_L02_003B5268: the class 0x1D4D update. */
 /* localdecomp:start func_L02_003B3118 */
@@ -16,50 +18,50 @@ typedef struct {
     s16 f1DC;
     u8 pad1DE[0xC08 - 0x1DE];
     u32 fC08;
-} Hero_3C4A08;
+} GlowSequenceHero;
 
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern s32 D_001D545C_sda;
 __asm__(".extern D_001D545C_sda, 4");
-extern f32 D_L02_001DDF50;
+extern f32 glow_collectible_trigger_distance_us;
 __asm__(".extern D_L02_001DDF50, 4");
-extern s32 D_L02_001DE35C;
+extern s32 titanium_bolt_sequence_active_us;
 __asm__(".extern D_L02_001DE35C, 4");
-extern u8 D_00142790[];
+extern u8 glow_collectible_florana_taken_us[];
 __asm__(".extern D_00142790, 16");
-extern f32 D_L02_001E80E0[];
+extern f32 coll_hit_point_florana_us[];
 __asm__(".extern D_L02_001E80E0, 16");
 extern s32 D_L02_001DE738;
 __asm__(".extern D_L02_001DE738, 16");
-extern u8 D_001A4C60[];
-extern u16 D_001A7E18[];
+extern u8 hero_position_us[];
+extern u16 help_slots_us[];
 
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
 extern f32 func_0037E2A8(void);
-extern void func_L01_00441FB8(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern f32 func_003887C8(void *, void *);
-extern void func_L02_003B2C18(u8 *);
+extern void glow_collectible_florana_sequence_start_us(u8 *);
 extern f32 func_00389380(f32, f32);
-extern void func_L02_003B2960(S_003BE830 *);
-extern void func_L01_0044B860(void *, void *, void *, f32, f32, f32);
+extern void glow_collectible_florana_draw_us(GlowDrawMoby *);
+extern void moby_bob(void *, void *, void *, f32, f32, f32);
 extern void func_0039C710(void);
-extern void func_L02_003B2F10(O_003B5060 *);
+extern void glow_collectible_florana_sequence_camera(GlowSequenceMoby *);
 extern s32 func_0037E1D8(s32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_0050BB98(s32, s32, f32);
+extern void hero_anim_set(s32, s32, f32);
 extern s32 func_00388398(void *);
-extern void func_L01_004F12C0(void *, void *, s32, s32);
-extern void func_L01_003E9730(s32, s32);
+extern void hero_teleport(void *, void *, s32, s32);
+extern void camera_end_current(s32, s32);
 extern s32 func_0039FE80(s32, s32, void *);
 extern void func_L02_003B35C0(f32 *, s32);
-extern void func_L01_0044ECE0(s32, s32, s32);
+extern void message_show(s32, s32, s32);
 extern s32 func_00399F90(void);
 extern s32 func_00399C90(s32, s32);
-extern void func_L01_00417F60(s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
+extern void help_show(s32, s32);
+extern void moby_sounds_stop(void *, s32);
 extern void func_003BD360(void *);
 
-void func_L02_003B3118(u8 *o) {
+void glow_collectible_florana_update_us(u8 *o) {
     u8 *st;
     u8 *sv;
     vu0_v4 v0;
@@ -70,7 +72,7 @@ void func_L02_003B3118(u8 *o) {
     if (st != 0) {
         if (D_001D545C_sda != 3) {
             if (o[0x20] == 0) {
-                if (D_00142790[0] != 0) {
+                if (glow_collectible_florana_taken_us[0] != 0) {
                     func_003BD360(o);
                     return;
                 }
@@ -81,17 +83,17 @@ void func_L02_003B3118(u8 *o) {
                 v10.z += 1.0f;
                 v0.z -= 1.0f;
                 if (func_003CE740(&v10, &v0, 2, o, 0) != 0) {
-                    *(f32 *)(o + 0x18) = D_L02_001E80E0[2] + 0.5f;
+                    *(f32 *)(o + 0x18) = coll_hit_point_florana_us[2] + 0.5f;
                 }
                 *(f32 *)(o + 0xF0) = func_0037E2A8();
                 *(f32 *)(o + 0xF4) = func_0037E2A8();
                 *(f32 *)(o + 0xF8) = func_0037E2A8();
                 *(f32 *)(o + 0xFC) = func_0037E2A8();
                 *(f32 *)(st + 8) = *(f32 *)(o + 0x18);
-                func_L01_00441FB8(o, 1, -1);
+                moby_set_state(o, 1, -1);
             } else if (o[0x20] == 1) {
-                if (func_003887C8(D_001A4C60, o + 0x10) <= D_L02_001DDF50) {
-                    func_L02_003B2C18(o);
+                if (func_003887C8(hero_position_us, o + 0x10) <= glow_collectible_trigger_distance_us) {
+                    glow_collectible_florana_sequence_start_us(o);
                 }
             }
             if (o[0x20] == 1) {
@@ -99,21 +101,21 @@ void func_L02_003B3118(u8 *o) {
                 *(f32 *)(o + 0xF4) = func_00389380(*(f32 *)(o + 0xF4), 0.011635529f);
                 *(f32 *)(o + 0xF8) = func_00389380(*(f32 *)(o + 0xF8), 0.00581776444f);
                 *(f32 *)(o + 0xFC) = func_00389380(*(f32 *)(o + 0xFC), 0.0261799414f);
-                func_L02_003B2960((S_003BE830 *)o);
-                func_L01_0044B860(o, st, st + 4, 0.25f, 0.0232710578f, *(f32 *)(st + 8));
+                glow_collectible_florana_draw_us((GlowDrawMoby *)o);
+                moby_bob(o, st, st + 4, 0.25f, 0.0232710578f, *(f32 *)(st + 8));
                 *(u16 *)(o + 0x96) = 0;
             } else if (o[0x20] == 2) {
-                if (D_001CCFD0.h76 == 0 && D_001CCFD0.h9E == 3 && D_001CCFD0.h98 < 0x1B58) {
+                if (sound_stream_state_us.h76 == 0 && sound_stream_state_us.h9E == 3 && sound_stream_state_us.h98 < 0x1B58) {
                     func_0039C710();
                 }
                 D_L02_001DE738 = 1;
-                ((Hero_3C4A08 *)D_001A4BE0)->f1DC = 3;
-                func_L02_003B2F10((O_003B5060 *)o);
-                *(vu0_v4 *)(o + 0x10) = ((Hero_3C4A08 *)D_001A4BE0)->f80;
-                *(vu0_v4 *)(o + 0xF0) = ((Hero_3C4A08 *)D_001A4BE0)->f90;
+                ((GlowSequenceHero *)hero_us)->f1DC = 3;
+                glow_collectible_florana_sequence_camera((GlowSequenceMoby *)o);
+                *(vu0_v4 *)(o + 0x10) = ((GlowSequenceHero *)hero_us)->f80;
+                *(vu0_v4 *)(o + 0xF0) = ((GlowSequenceHero *)hero_us)->f90;
                 if (o[0x42] == 1) {
                     if (func_0037E1D8(10) == 0) {
-                        func_L02_003B2960((S_003BE830 *)o);
+                        glow_collectible_florana_draw_us((GlowDrawMoby *)o);
                     }
                     if (o[0x60] & 2) {
                         if (o[0x43] != 0) {
@@ -122,41 +124,41 @@ void func_L02_003B3118(u8 *o) {
                         o[0x31] = 0;
                         *(u16 *)(o + 0x34) |= 1;
                         for (i = 3; i >= 0; i--) {
-                            func_L02_003B2960((S_003BE830 *)o);
+                            glow_collectible_florana_draw_us((GlowDrawMoby *)o);
                         }
                     }
                 }
-                if (((Hero_3C4A08 *)D_001A4BE0)->fC08 & 2) {
-                    func_L01_0050BB98(0, 0, 30.0f);
+                if (((GlowSequenceHero *)hero_us)->fC08 & 2) {
+                    hero_anim_set(0, 0, 30.0f);
                 }
                 if (o[0x42] == 0) {
                     if (func_00388398(st + 0x7C) != 0) {
-                        D_L02_001DE35C = 0;
-                        func_L01_004F12C0(&((Hero_3C4A08 *)D_001A4BE0)->f80, &((Hero_3C4A08 *)D_001A4BE0)->f90, 0, 0);
-                        func_L01_003E9730(0, 0);
+                        titanium_bolt_sequence_active_us = 0;
+                        hero_teleport(&((GlowSequenceHero *)hero_us)->f80, &((GlowSequenceHero *)hero_us)->f90, 0, 0);
+                        camera_end_current(0, 0);
                         func_0039FE80(0, 0, o);
                         func_L02_003B35C0((f32 *)(o + 0x10), 10);
-                        func_L01_0044ECE0(0x12A7, 500, 0);
-                        D_00142790[0] = 1;
+                        message_show(0x12A7, 500, 0);
+                        glow_collectible_florana_taken_us[0] = 1;
                         func_00399F90();
                         func_00399C90(0, -1);
-                        sv = (u8 *)D_001A7E18;
+                        sv = (u8 *)help_slots_us;
                         if (*(u16 *)(sv + 0xC540) == 0) {
-                            func_L01_00417F60(0x1070, 0xDF);
+                            help_show(0x1070, 0xDF);
                         }
                         *(s32 *)(o + 0x98) = 0;
                         *(u16 *)(o + 0x34) = (*(u16 *)(o + 0x34) | 0x41) & 0xEFFF;
-                        func_L01_004A6DF8(o, 1);
+                        moby_sounds_stop(o, 1);
                         func_003BD360(o);
                     }
                 }
             }
         } else if (o[0x20] == 0) {
             o[0x20] = 1;
-            if (D_00142790[0] == 0) {
+            if (glow_collectible_florana_taken_us[0] == 0) {
                 *(s32 *)(o + 0x98) = 0;
                 *(u16 *)(o + 0x34) = (*(u16 *)(o + 0x34) | 0x41) & 0xEFFF;
-                func_L01_004A6DF8(o, 1);
+                moby_sounds_stop(o, 1);
             } else {
                 *(f32 *)(o + 0xF4) = func_00389380(*(f32 *)(o + 0xF4), 1.5707964f);
                 *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) + 0.35f;

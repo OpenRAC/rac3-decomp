@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L04_00500298 (src/levels/shared/L04_00500298.c). */
 #include "common.h"
 /* localdecomp:start func_L04_004FC178 */
@@ -33,23 +34,23 @@ typedef struct {
     s32 f25CC;
     u8 pad25D0[0x24];
     u8 f25F4;
-} Hero_L04_00500298;
+} HeroSteerFields;
 
 __asm__(".extern D_001A4BE0, 16");
-extern Hero_L04_00500298 D_001A4BE0;
+extern HeroSteerFields hero_us;
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern f32 func_003887A0(void *);
 extern void func_00388880(void *, void *, f32);
-extern f32 func_L01_004EC818(void *);
-extern void func_L01_0050D530(void *, void *, f32);
+extern f32 hero_forward_dot(void *);
+extern void hero_set_up_component(void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388730(void *, void *);
-extern f32 func_L01_0050D430(void *);
-extern void func_L01_0050D5B0(void *, void *, f32);
-extern s32 func_L01_0045D358(s32, s32, s32, s32);
+extern f32 hero_frame_length_xy(void *);
+extern void hero_frame_set_length_xy(void *, void *, f32);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
 
-void func_L04_004FC178(f32 amount) {
+void hero_velocity_steer(f32 amount) {
     vu0_v4 v;
     vu0_v4 tmp;
     vu0_v4 v2;
@@ -59,29 +60,29 @@ void func_L04_004FC178(f32 amount) {
     f32 l1;
     f32 l2;
 
-    switch (D_001A4BE0.f25F4) {
+    switch (hero_us.f25F4) {
     case 0:
-        angle = D_001A4BE0.f1A0;
-        speed = D_001A4BE0.f1B0;
-        if (D_001A4BE0.f25CC == 4 && D_001A4BE0.f4F4 != 0 && D_001A4BE0.f2A7 != 0) {
+        angle = hero_us.f1A0;
+        speed = hero_us.f1B0;
+        if (hero_us.f25CC == 4 && hero_us.f4F4 != 0 && hero_us.f2A7 != 0) {
             speed = 0.0833333358f;
         }
-        if (D_001A4BE0.f36A != 0 && D_001A4BE0.f25C4 == 14 && 0.0166666675f < speed) {
+        if (hero_us.f36A != 0 && hero_us.f25C4 == 14 && 0.0166666675f < speed) {
             speed = 0.0166666675f;
         }
         v.x = func_00388960(angle) * speed;
         v.y = func_00388978(angle) * speed;
-        v.z = D_001A4BE0.fF0.z;
-        dot = -(D_001A4BE0.fF0.x * v.x + D_001A4BE0.fF0.y * v.y);
+        v.z = hero_us.fF0.z;
+        dot = -(hero_us.fF0.x * v.x + hero_us.fF0.y * v.y);
         l1 = func_003887A0(&v);
-        l2 = func_003887A0(&D_001A4BE0.fF0);
+        l2 = func_003887A0(&hero_us.fF0);
         if (l1 == 0.0f || l2 == 0.0f) {
             dot = 0.0f;
         } else {
             dot /= l1;
             dot /= l2;
         }
-        if (D_001A4BE0.f25C4 == 0xB0) {
+        if (hero_us.f25C4 == 0xB0) {
             dot += 0.5f;
         } else {
             dot += 1.0f;
@@ -93,28 +94,28 @@ void func_L04_004FC178(f32 amount) {
         if (dot < 1.0f) {
             dot = 1.0f;
         }
-        vec_sub_ab(&v, &v, &D_001A4BE0.fF0);
+        vec_sub_ab(&v, &v, &hero_us.fF0);
         amount *= dot;
         if (amount < func_003887A0(&v)) {
             func_00388880(&v, &v, amount);
         }
-        vec_add_ab(&D_001A4BE0.fF0, &D_001A4BE0.fF0, &v);
-        *(vu0_q *)&tmp = *(vu0_q *)&D_001A4BE0.f9E0;
-        D_001A4BE0.f1B4 = D_001A4BE0.f178 - func_L01_004EC818(&tmp);
-        if (D_001A4BE0.f1434 != 0 || (D_001A4BE0.f16B0 == 1 && func_L01_0045D358(0x28, 2, 0, 0) != 0)) {
-            D_001A4BE0.f1B4 = D_001A4BE0.f174;
+        vec_add_ab(&hero_us.fF0, &hero_us.fF0, &v);
+        *(vu0_q *)&tmp = *(vu0_q *)&hero_us.f9E0;
+        hero_us.f1B4 = hero_us.f178 - hero_forward_dot(&tmp);
+        if (hero_us.f1434 != 0 || (hero_us.f16B0 == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
+            hero_us.f1B4 = hero_us.f174;
         }
         break;
     case 1:
     case 2:
-        *(vu0_q *)&tmp = *(vu0_q *)&D_001A4BE0.f190;
-        speed = D_001A4BE0.f1B0;
-        func_L01_0050D530(&v, &tmp, 0.0f);
+        *(vu0_q *)&tmp = *(vu0_q *)&hero_us.f190;
+        speed = hero_us.f1B0;
+        hero_set_up_component(&v, &tmp, 0.0f);
         func_00388830(&v, &v, speed);
-        func_L01_0050D530(&v2, &D_001A4BE0.fF0, 0.0f);
+        hero_set_up_component(&v2, &hero_us.fF0, 0.0f);
         dot = -func_00388730(&v2, &v);
-        l1 = func_L01_0050D430(&v);
-        l2 = func_L01_0050D430(&D_001A4BE0.fF0);
+        l1 = hero_frame_length_xy(&v);
+        l2 = hero_frame_length_xy(&hero_us.fF0);
         if (l1 == 0.0f || l2 == 0.0f) {
             dot = 0.0f;
         } else {
@@ -129,16 +130,16 @@ void func_L04_004FC178(f32 amount) {
         if (dot < 1.0f) {
             dot = 1.0f;
         }
-        vec_sub_ab(&v, &v, &D_001A4BE0.fF0);
-        func_L01_0050D530(&v, &v, 0.0f);
+        vec_sub_ab(&v, &v, &hero_us.fF0);
+        hero_set_up_component(&v, &v, 0.0f);
         amount *= dot;
-        if (amount < func_L01_0050D430(&v)) {
-            func_L01_0050D5B0(&v, &v, amount);
+        if (amount < hero_frame_length_xy(&v)) {
+            hero_frame_set_length_xy(&v, &v, amount);
         }
-        vec_add_ab(&D_001A4BE0.fF0, &D_001A4BE0.fF0, &v);
-        D_001A4BE0.f1B4 = D_001A4BE0.f178;
-        if (D_001A4BE0.f1434 != 0 || (D_001A4BE0.f16B0 == 1 && func_L01_0045D358(0x28, 2, 0, 0) != 0)) {
-            D_001A4BE0.f1B4 = D_001A4BE0.f174;
+        vec_add_ab(&hero_us.fF0, &hero_us.fF0, &v);
+        hero_us.f1B4 = hero_us.f178;
+        if (hero_us.f1434 != 0 || (hero_us.f16B0 == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
+            hero_us.f1B4 = hero_us.f174;
         }
         break;
     default:

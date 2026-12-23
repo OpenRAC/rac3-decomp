@@ -1,59 +1,63 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/network/mp_clan_join_screen_leave.h"
 
 /* localdecomp:start func_L39_00695B28 */
 /*
- * mp_clan_join_screen_leave: Closes the CLAN screen (screen 8, vtable D_L39_0047CC68) (vtable
- * +0xF0): pops the menu slot, closes the menu and releases the clan lookup (func_L39_006D6E30,
- * func_L39_006D6E50).
+ * mp_clan_join_screen_leave: Closes the CLAN screen (screen 8, vtable `mp_clan_join_screen_vtable`) (vtable
+ * +0xF0): pops the menu slot, closes the menu and releases the clan lookup (`mp_ladder_write_stats`,
+ * `mp_ladder_read_stats`).
  */
 __asm__(".extern D_L39_0024D760, 16");
-extern void *D_L39_0024D760;
-extern void *D_001E2050_sda;
-s32 func_L39_006D6E50(void *, s32, s32, void *);
-void func_L39_006D6E30(void *, s32, void *);
-void func_L39_0067F168(void);
-void func_L39_0068ADC8(void *);
-void func_L39_00695B28(void *menu)
+extern void *mp_lobby_context;
+extern void *mp_lobby_context_sda;
+s32 mp_ladder_read_stats(void *, s32, s32, void *);
+void mp_ladder_write_stats(void *, s32, void *);
+void mp_menu_slot_pop(void);
+void mp_menu_close(void *);
+void mp_clan_join_screen_leave(void *menu)
 {
     u8 stats[0x190];
     u8 *lobby;
     u8 *network;
 
-    lobby = (u8 *)D_L39_0024D760;
-    if (func_L39_006D6E50(*(void **)(lobby + 0x44), *(s32 *)*(void **)(lobby + 0x30), 0, stats)) {
-        network = (u8 *)D_001E2050_sda;
+    lobby = (u8 *)mp_lobby_context;
+    if (mp_ladder_read_stats(*(void **)(lobby + 0x44), *(s32 *)*(void **)(lobby + 0x30), 0, stats)) {
+        network = (u8 *)mp_lobby_context_sda;
         *(s32 *)(stats + 0x30) = *(s32 *)*(void **)(network + 0x38);
-        func_L39_006D6E30(*(void **)(network + 0x44), 0, stats);
+        mp_ladder_write_stats(*(void **)(network + 0x44), 0, stats);
     }
-    func_L39_0067F168();
-    func_L39_0068ADC8(menu);
+    mp_menu_slot_pop();
+    mp_menu_close(menu);
 }
 /* localdecomp:end func_L39_00695B28 */
 
 /* localdecomp:start func_L39_00695BA0 */
 /*
  * mp_clan_join_screen_input: Handles one menu event for the CLAN screen (screen 8, vtable
- * D_L39_0047CC68) (msg) and returns 1 when used. The page lists the clans to join. Cross (7)
+ * `mp_clan_join_screen_vtable`) (msg) and returns 1 when used. The page lists the clans to join. Cross (7)
  * asks (text 0x149E, Yes and No, 0x1031 and 0x1039 for the answers) whether to join the
  * highlighted clan or opens the keyboard to search for one (mp_menu_text_input), and calls the
- * clan join operations (func_L39_006CEEE0, func_L39_006D03B8, func_L39_006DD608). Other events
+ * clan join operations (`mp_clan_create`, `mp_clan_answer_invite`, `mp_news_check_text`). Other events
  * go to mp_menu_input and the highlight helpers.
  */
-typedef struct W_00695BA0 W_00695BA0;
-typedef struct V_00695BA0 {
+typedef struct MpClanJoinInputWidget MpClanJoinInputWidget;
+typedef struct MpClanJoinInputWidgetVtbl {
     char pad0[0x8C];
-    s32 (*f8C)(W_00695BA0 *);
+    s32 (*f8C)(MpClanJoinInputWidget *);
     char pad90[0x8];
-    s32 (*f98)(W_00695BA0 *);
-    s32 (*f9C)(W_00695BA0 *, f32 *, f32 *);
-} V_00695BA0;
-struct W_00695BA0 {
+    s32 (*f98)(MpClanJoinInputWidget *);
+    s32 (*f9C)(MpClanJoinInputWidget *, f32 *, f32 *);
+} MpClanJoinInputWidgetVtbl;
+struct MpClanJoinInputWidget {
     char pad0[0x60];
-    V_00695BA0 *f60;
+    MpClanJoinInputWidgetVtbl *f60;
 };
-typedef struct O_00695BA0 {
+typedef struct MpClanJoinInputScreen {
     char pad0[0x110];
-    W_00695BA0 *f110[4];
+    MpClanJoinInputWidget *f110[4];
     char pad120[0x290 - 0x120];
     s32 focus;
     char pad294[0x2AC - 0x294];
@@ -62,25 +66,25 @@ typedef struct O_00695BA0 {
     u8 new_clan_name[0x50];
     s32 invitation_count;
     s32 invitation_ids[16];
-} O_00695BA0;
-typedef struct G_00695BA0 {
+} MpClanJoinInputScreen;
+typedef struct MpClanJoinInputLobby {
     char pad0[0x38];
     void *f38;
     char pad3C[0x54 - 0x3C];
     s32 f54;
-} G_00695BA0;
+} MpClanJoinInputLobby;
 
 __asm__(".extern D_L39_00247914, 16");
-extern void *D_L39_00247914;
-extern char D_L39_00247FC0[];
+extern void *mp_menu_manager;
+extern char mp_clan_join_empty_text[];
 
 
-/* Handles one menu event for the CLAN screen (screen 8, vtable D_L39_0047CC68), where a player
+/* Handles one menu event for the CLAN screen (screen 8, vtable `mp_clan_join_screen_vtable`), where a player
    without a clan sees invitations. Event 6 opens the keyboard to create a clan with the typed
    name; Cross (7) on an invitation asks whether to answer it (text 0x149E) and sends the reply 1
    or 2; event 8 asks (text 0x1039) before sending reply 2, probably a decline. Returns 1 when
    used. */
-s32 func_L39_00695BA0(O_00695BA0 *menu, s32 event)
+s32 mp_clan_join_screen_input(MpClanJoinInputScreen *menu, s32 event)
 {
     char question[0x50];
     f32 list_x, list_y;
@@ -91,44 +95,44 @@ s32 func_L39_00695BA0(O_00695BA0 *menu, s32 event)
     s32 invitation_id;
     char *format;
     void *manager;
-    extern void func_L39_00695AE0(void *);
-    extern s32 func_L39_00695FC0(void *);
-    extern void func_L39_00696010(void *);
-    extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-    extern s32 func_L39_0068AEF8(void *, s32);
-    extern s32 func_L39_00687450(void *, char *, u8 *, s32, s32, s32, s32);
-    extern s32 func_001205B0(char *, char *);
-    extern s32 func_L39_006DD608(s32, void *, s32);
-    extern s32 func_L39_006CEEE0(void *, void *);
-    extern s32 func_L39_006CEA18(void *, s32);
-    extern char *func_00381FF0(s32);
-    extern s32 func_00120048(char *, char *, ...);
-    extern s32 func_L39_006872E8(void *, char *, char *, s32, f32, s32);
-    extern s32 func_L39_006D03B8(void *, s32, s32, void *);
-    extern void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
+    extern void mp_clan_join_screen_tick_refresh(void *);
+    extern s32 mp_clan_join_screen_check_state(void *);
+    extern void mp_clan_join_screen_update_invitations(void *);
+    extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
+    extern s32 mp_menu_input(void *, s32);
+    extern s32 mp_menu_text_input(void *, char *, u8 *, s32, s32, s32, s32);
+    extern s32 mp_strcmp(char *, char *);
+    extern s32 mp_news_check_text(s32, void *, s32);
+    extern s32 mp_clan_create(void *, void *);
+    extern s32 mp_clan_refresh(void *, s32);
+    extern char *text_get(s32);
+    extern s32 mp_sprintf(char *, char *, ...);
+    extern s32 mp_menu_message_box(void *, char *, char *, s32, f32, s32);
+    extern s32 mp_clan_answer_invite(void *, s32, s32, void *);
+    extern void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-    func_L39_00695AE0(menu);
-    clan = ((G_00695BA0 *)D_L39_0024D760)->f38;
-    news_service = ((G_00695BA0 *)D_L39_0024D760)->f54;
-    func_L39_00689F00(menu, 0, 3, 3, 1.5f, 1.5f, 0.32500002f, 0.035f, 0.045f, 0.1f);
-    if (func_L39_00695FC0(menu) != 0) {
+    mp_clan_join_screen_tick_refresh(menu);
+    clan = ((MpClanJoinInputLobby *)mp_lobby_context)->f38;
+    news_service = ((MpClanJoinInputLobby *)mp_lobby_context)->f54;
+    mp_menu_highlight_set(menu, 0, 3, 3, 1.5f, 1.5f, 0.32500002f, 0.035f, 0.045f, 0.1f);
+    if (mp_clan_join_screen_check_state(menu) != 0) {
         return 1;
     }
-    func_L39_00696010(menu);
-    if (func_L39_0068AEF8(menu, event) != 0) {
+    mp_clan_join_screen_update_invitations(menu);
+    if (mp_menu_input(menu, event) != 0) {
         return 1;
     }
     if (event == 6) {
-        func_L39_00687450(D_L39_00247914, D_L39_00247FC0, menu->new_clan_name, 0, 0x10, 0, 0);
-        if (func_001205B0((char *)menu->new_clan_name, D_L39_00247FC0) != 0) {
-            if (func_L39_006DD608(news_service, menu->new_clan_name, 0) != 0) {
-                func_L39_006CEEE0(clan, menu->new_clan_name);
-                func_L39_006CEA18(clan, 0);
+        mp_menu_text_input(mp_menu_manager, mp_clan_join_empty_text, menu->new_clan_name, 0, 0x10, 0, 0);
+        if (mp_strcmp((char *)menu->new_clan_name, mp_clan_join_empty_text) != 0) {
+            if (mp_news_check_text(news_service, menu->new_clan_name, 0) != 0) {
+                mp_clan_create(clan, menu->new_clan_name);
+                mp_clan_refresh(clan, 0);
             }
         }
     } else if (event == 7) {
         s32 response;
-        G_00695BA0 *lobby;
+        MpClanJoinInputLobby *lobby;
 
         focus = menu->focus;
         if (focus != 2) {
@@ -142,17 +146,17 @@ s32 func_L39_00695BA0(O_00695BA0 *menu, s32 event)
         if (invitation_id < 0) {
             goto handled;
         }
-        format = func_00381FF0(0x149E);
-        func_00120048(question, format, menu->f110[2]->f60->f98(menu->f110[2]));
-        manager = D_L39_00247914;
-        response = func_L39_006872E8(manager, question, func_00381FF0(0x1031), 3, 0.6f, 0);
+        format = text_get(0x149E);
+        mp_sprintf(question, format, menu->f110[2]->f60->f98(menu->f110[2]));
+        manager = mp_menu_manager;
+        response = mp_menu_message_box(manager, question, text_get(0x1031), 3, 0.6f, 0);
         if (response == 1) {
-            func_L39_006D03B8(clan, invitation_id, 1, D_L39_00247FC0);
+            mp_clan_answer_invite(clan, invitation_id, 1, mp_clan_join_empty_text);
         } else if (response == 2) {
-            func_L39_006D03B8(clan, invitation_id, 2, D_L39_00247FC0);
+            mp_clan_answer_invite(clan, invitation_id, 2, mp_clan_join_empty_text);
         }
-        lobby = (G_00695BA0 *)D_L39_0024D760;
-        func_L39_006CEA18(lobby->f38, 0);
+        lobby = (MpClanJoinInputLobby *)mp_lobby_context;
+        mp_clan_refresh(lobby->f38, 0);
         menu->refresh_pending = 1;
     } else if (event == 8) {
         s32 r;
@@ -168,12 +172,12 @@ s32 func_L39_00695BA0(O_00695BA0 *menu, s32 event)
         if (invitation_id < 0) {
             goto handled;
         }
-        format = func_00381FF0(0x1039);
-        func_00120048(question, format, menu->f110[2]->f60->f98(menu->f110[2]));
-        manager = D_L39_00247914;
-        r = func_L39_006872E8(manager, question, func_00381FF0(0x1031), 3, 0.6f, 0);
+        format = text_get(0x1039);
+        mp_sprintf(question, format, menu->f110[2]->f60->f98(menu->f110[2]));
+        manager = mp_menu_manager;
+        r = mp_menu_message_box(manager, question, text_get(0x1031), 3, 0.6f, 0);
         if (r == 1) {
-            func_L39_006D03B8(((G_00695BA0 *)D_L39_0024D760)->f38, invitation_id, 2, D_L39_00247FC0);
+            mp_clan_answer_invite(((MpClanJoinInputLobby *)mp_lobby_context)->f38, invitation_id, 2, mp_clan_join_empty_text);
             menu->refresh_pending = r;
         }
     } else {
@@ -186,7 +190,7 @@ other:
         s32 r;
         s32 last_row;
         s32 arrow_flags;
-        W_00695BA0 **widget_slot;
+        MpClanJoinInputWidget **widget_slot;
 
         widget_slot = menu->f110;
         menu->f110[2]->f60->f9C(menu->f110[2], &list_x, &list_y);
@@ -197,11 +201,11 @@ other:
         if (r < last_row) {
             arrow_flags |= 2;
         }
-        func_L39_0068A2D0(menu, arrow_flags, 3, 3, 0.274f, list_y + -0.0015f);
+        mp_menu_highlight_move(menu, arrow_flags, 3, 3, 0.274f, list_y + -0.0015f);
         goto done;
     }
 idle:
-    func_L39_0068A2D0(menu, 0, 3, 3, 2.0f, 2.0f);
+    mp_menu_highlight_move(menu, 0, 3, 3, 2.0f, 2.0f);
 done:
     return 0;
 }

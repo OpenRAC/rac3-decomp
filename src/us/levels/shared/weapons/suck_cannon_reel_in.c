@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00363690 (src/levels/shared/L01_0035F480.c): both helper calls take the
  * 60 Hz rates (0.014 -> 0.00972222 and 0.024 -> 0.0166667, x25/36; 0.8 -> 0.666667, x5/6) and the
@@ -43,8 +45,8 @@ typedef struct { u8 p0; u8 kind; u8 pad2[0x6A]; f32 damage; u8 pad70[0x80]; } Ro
 typedef struct {
     S_38C110v vec; u8 *attacker; u8 pad14[4]; u8 b18; u8 b19; s16 source_class; s32 pad1C; s32 flag; u8 pad24[0x0C];
 } Info_0035F480;
-extern u8 D_001A4BE0[];
-extern u8 D_001425C0[];
+extern u8 hero_us[];
+extern u8 item_weapon_rows_us[];
 #include "vu0.h"
 typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_0035FEC8;
 typedef struct { u8 pad; u8 kind; u8 rest[238]; } Row_0035FEC8;
@@ -81,7 +83,7 @@ typedef struct {
     unsigned long tag0, texture, tag1, tag2;
 } Strip_00361AC0;
 typedef struct { u8 p0; u8 kind; u8 pad[0xEE]; } Gun_00361AC0;
-extern Gun_00361AC0 D_L01_002C5640[];
+extern Gun_00361AC0 weapon_table_l01_us[];
 typedef struct { u8 pad[0x25C0]; u8 *moby; } Hero_00361AC0;
 #include "vu0.h"
 typedef struct {
@@ -104,7 +106,7 @@ typedef struct {
     s32 w58;
 } S_00361FA8;
 typedef struct { u8 pad[0x25C0]; u8 *moby; } Hero_00361FA8;
-extern s32 D_001D545C;
+extern s32 level_current_us;
 extern f32 fe_func_0038DAB8(f32, f32);
 extern s32 fe_func_003C4B50();
 typedef struct {
@@ -206,7 +208,7 @@ typedef struct {
 typedef struct {
     u8 pos[0x20];      
 } SuckPoint_3631C8;
-extern u8 D_001A4BE0[];
+extern u8 hero_us[];
 extern s32 D_L01_001DD7D0;
 extern s32 D_L01_0028F140[];
 extern s32 fe_func_003C4B50(Moby_3631C8 *moby);
@@ -218,40 +220,40 @@ __asm__(".extern D_L01_001DD7D0, 4");
 extern s32 D_L01_0028F140[];
 extern f32 D_L01_0028F190[];
 typedef struct { u8 pad[0x21C]; s32 total; } Stats_00363690;
-extern Stats_00363690 D_00142DE0;
-extern u8 D_001A4BE0[] __attribute__((section(".sdata")));
-typedef struct { s32 val; } S_7BE0; extern S_7BE0 D_L01_001D7BE0;
-extern s32 D_00142698[];
+extern Stats_00363690 item_xp_us;
+extern u8 hero_us[] __attribute__((section(".sdata")));
+typedef struct { s32 val; } S_7BE0; extern S_7BE0 challenge_current_index_us;
+extern s32 xp_bank_us[];
 typedef struct { s32 val; } S_545C; extern S_545C D_001D545C_00362908;
-extern s32 D_001D545C;
+extern s32 level_current_us;
 __asm__(".extern D_001D545C, 4");
-extern u8 D_001BBE90[];
-extern s32 D_L01_001D60E0, D_L01_001D60D8;
-extern u8 D_0014275B[];
-extern f32 D_L01_001DAA74;
+extern u8 moby_kill_counts_us[];
+extern s32 kill_bolt_pct_table_flagged_us, kill_bolt_pct_table_us;
+extern u8 annihilation_alt_scale_flag_us[];
+extern f32 challenge_mode_bolt_scale_alt_us;
 __asm__(".extern D_L01_001DAA74, 4");
-extern f32 D_L01_002F1640[];
+extern f32 challenge_mode_bolt_scale_by_level_us[];
 static __inline__ u8 *hero_00363690(void) {
-    return D_001A4BE0;
+    return hero_us;
 }
 
-void func_L01_00362908(void *self_arg)
+void suck_cannon_reel_in_us(void *self_arg)
 {
     u8 *self = (u8 *)self_arg;
     extern void fe_func_003C2F58(void *, s32, void *);
     extern void func_U_L01_00445208(void *, void *, void *, f32, f32, f32);
-    extern u8 **func_L01_00445E80(u8 *);
+    extern u8 **moby_linked_moby_ref(u8 *);
     extern f32 fe_func_0038DAB8(f32, f32);
     extern void fe_func_0038D308(void *, void *);
     extern void fe_func_003C7C38(u8 *);
     extern f32 fe_func_0038CF00(void *, void *);
     extern DamageRecord_3631C8 *fe_func_00382348(Moby_3631C8 *);
-    extern s32 func_L01_00441238(void);
-    extern s32 func_L01_003FE758(void *, u16, s16);
-    extern s32 func_L01_00417EA0(void);
+    extern s32 challenge_kill_bolts(void);
+    extern s32 moby_bolt_pct(void *, u16, s16);
+    extern s32 challenge_mode_active(void);
     extern s32 fe_func_003C4B50(Moby_3631C8 *);
-    extern void func_L01_0033C9F8(u8 *);
-    extern void func_L01_003626E0(u8 *);
+    extern void crate_deactivate(u8 *);
+    extern void suck_take_in_sparkles_us(u8 *);
     extern s32 fe_func_003A52A0_00363690(s32, s32, void *);
     extern void func_L01_0044ED38(s32, s32, s32, s32);
     u8 *vars = *(u8 **)(self + 0x68);
@@ -267,7 +269,7 @@ void func_L01_00362908(void *self_arg)
             func_U_L01_00445208(*slot + 0x10, (vars + 0x10), &D_L01_0028F190[i],
                 0.00972222257f, 0.0166666675f, 0.666666687f);
             *(f32 *)(*slot + 0x2C) *= 0.97f;
-            group = func_L01_00445E80(*slot);
+            group = moby_linked_moby_ref(*slot);
             if (group) {
                 u8 **children = group;
                 s32 j;
@@ -296,24 +298,24 @@ void func_L01_00362908(void *self_arg)
                 if (record) {
                     record[0x2E] = 1;
                     record[0x30] = 1;
-                    if ((u32)D_L01_001D7BE0.val < 41) {
-                        if (D_L01_001D7BE0.val != 9) D_00142DE0.total += func_L01_00441238();
-                    } else if (D_L01_001D7BE0.val != 9) {
+                    if ((u32)challenge_current_index_us.val < 41) {
+                        if (challenge_current_index_us.val != 9) item_xp_us.total += challenge_kill_bolts();
+                    } else if (challenge_current_index_us.val != 9) {
                         u32 id = *(u16 *)(((u8 *)D_L01_0028F140[i]) + 0xB2);
-                        s32 packed = D_001BBE90[((s16)id >> 1) + (D_001D545C_00362908.val << 10)];
-                        s32 bonus = (D_00142698[0] + 49) / 50;
+                        s32 packed = moby_kill_counts_us[((s16)id >> 1) + (D_001D545C_00362908.val << 10)];
+                        s32 bonus = (xp_bank_us[0] + 49) / 50;
                         s32 reward;
                         if (((id & 1) && ((packed >> 4) & 8)) || (!(id & 1) && (packed & 8)))
-                            reward = func_L01_003FE758(&D_L01_001D60E0, *(u16 *)(((u8 *)D_L01_0028F140[i]) + 0xB6), *(s16 *)(((u8 *)D_L01_0028F140[i]) + 0xB2));
+                            reward = moby_bolt_pct(&kill_bolt_pct_table_flagged_us, *(u16 *)(((u8 *)D_L01_0028F140[i]) + 0xB6), *(s16 *)(((u8 *)D_L01_0028F140[i]) + 0xB2));
                         else
-                            reward = func_L01_003FE758(&D_L01_001D60D8, *(u16 *)(((u8 *)D_L01_0028F140[i]) + 0xB6), *(s16 *)(((u8 *)D_L01_0028F140[i]) + 0xB2));
+                            reward = moby_bolt_pct(&kill_bolt_pct_table_us, *(u16 *)(((u8 *)D_L01_0028F140[i]) + 0xB6), *(s16 *)(((u8 *)D_L01_0028F140[i]) + 0xB2));
                         reward <<= hero_00363690()[0x28C8];
-                        if (func_L01_00417EA0()) {
+                        if (challenge_mode_active()) {
                             f32 value = reward;
-                            s32 r = (D_001D545C != 7 || !D_0014275B[0]) ? (s32)(value * D_L01_002F1640[D_001D545C]) : (s32)(value * D_L01_001DAA74);
+                            s32 r = (level_current_us != 7 || !annihilation_alt_scale_flag_us[0]) ? (s32)(value * challenge_mode_bolt_scale_by_level_us[level_current_us]) : (s32)(value * challenge_mode_bolt_scale_alt_us);
                             reward = r;
                         }
-                        D_00142DE0.total += reward + bonus;
+                        item_xp_us.total += reward + bonus;
                     }
                 }
                 if (fe_func_003C4B50((Moby_3631C8 *)((u8 *)D_L01_0028F140[i]))) {
@@ -328,11 +330,11 @@ void func_L01_00362908(void *self_arg)
                         u8 *child = *(u8 **)(*(u8 **)(p + 0xD0) + 0x68);
                         *(u32 *)(child + 0xDC) |= 0x14;
                     }
-                    func_L01_0033C9F8(m);
+                    crate_deactivate(m);
                 }
-                func_L01_003626E0(self);
+                suck_take_in_sparkles_us(self);
                 fe_func_003A52A0_00363690(1, 0, self);
-                { Gun_00361AC0 *g = &D_L01_002C5640[D_001425C0[0x87]]; if (g->kind >= 4) func_L01_0044ED38(0x11F4, 1, -1, 0); else func_L01_0044ED38(0x11F3, 1, -1, 0); }
+                { Gun_00361AC0 *g = &weapon_table_l01_us[item_weapon_rows_us[0x87]]; if (g->kind >= 4) func_L01_0044ED38(0x11F4, 1, -1, 0); else func_L01_0044ED38(0x11F3, 1, -1, 0); }
                 D_L01_0028F140[i] = 0;
             }
         }

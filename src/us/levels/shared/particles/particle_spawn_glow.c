@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_004708C8 (src/levels/shared/L01_004708C8.c): 0.0004 -> 0.000277778 */
 typedef int Quad_4708C8 __attribute__((mode(TI)));
@@ -7,7 +9,7 @@ typedef struct {
     int type, value;
     short count, extra;
     float duration;
-} Sub_4708C8;
+} GlowParticleData;
 typedef struct {
     u8 b0, b1, b2, b3;
     int type;
@@ -15,25 +17,25 @@ typedef struct {
     short count;
     float duration;
     Quad_4708C8 position;
-    Sub_4708C8 sub;
-} Effect_4708C8;
-extern Effect_4708C8 *func_L01_0045E438(int);
+    GlowParticleData sub;
+} GlowParticle;
+extern GlowParticle *particle_alloc(int);
 extern int func_0013D3E0(void);
-extern u8 *D_L01_00221284[];
+extern u8 *glow_particle_textures_us[];
 __asm__(".extern D_L01_00221284, 16");
 
 /* localdecomp:start func_L01_0046D1D0 */
-Effect_4708C8 *func_L01_0046D1D0(Quad_4708C8 *pos, Quad_4708C8 *vec, int type, int value,
+GlowParticle *particle_spawn_glow_us(Quad_4708C8 *pos, Quad_4708C8 *vec, int type, int value,
                                  int count, int extra, int index, int color, int frame,
                                  float duration, float scale)
 {
-    Effect_4708C8 *effect;
-    Sub_4708C8 *sub;
+    GlowParticle *effect;
+    GlowParticleData *sub;
 
     if (!count) {
         return 0;
     }
-    effect = func_L01_0045E438(0x5b);
+    effect = particle_alloc(0x5b);
     if (effect) {
         effect->position = *pos;
         *(float *)((char *)&effect->position + 12) = (float)frame;
@@ -48,9 +50,9 @@ Effect_4708C8 *func_L01_0046D1D0(Quad_4708C8 *pos, Quad_4708C8 *vec, int type, i
         effect->duration = duration;
         effect->random = func_0013D3E0();
         if (index == -1) {
-            effect->b2 = D_L01_00221284[0][0];
+            effect->b2 = glow_particle_textures_us[0][0];
         } else {
-            effect->b2 = D_L01_00221284[0][index];
+            effect->b2 = glow_particle_textures_us[0][index];
         }
         effect->count = count;
         sub = &effect->sub;

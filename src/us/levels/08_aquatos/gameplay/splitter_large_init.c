@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/us/levels/level_08.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L08_0039C220 (src/levels/08_aquatos/L08_0039C028.c) */
-extern s32 func_L08_0039A7F0(void *);
+extern s32 splitter_large_init_us(void *);
 
 /* localdecomp:start func_L08_0039A7F0 */
 #include "vu0.h"
 typedef struct {
     u8 p0[0x10]; vu0_v4 pos; u8 p20[0x14]; u16 h34; u8 p36[0xD]; u8 b43; u8 p44[0x24]; u8 *p68;
     u8 p6C[0x2C]; s32 w98;
-} M_0039C220;
+} SplitterInitMoby;
 typedef struct {
     u8 p0[0x30]; f32 f30; s16 h34; u8 p36[3]; u8 b39; u8 p3A[4]; u8 b3E; u8 b3F; f32 f40;
     u8 p44[0x14]; u8 b58; u8 p59; u8 b5A; u8 p5B[0x15]; f32 f70; f32 f74; f32 f78; f32 f7C; f32 f80;
@@ -17,18 +19,18 @@ typedef struct {
     u8 p1A9[0x2E]; u8 b1D7; u8 b1D8; u8 b1D9; u8 b1DA; u8 b1DB; u8 p1DC[0x34]; f32 f210;
     u8 p214[0xCC]; vu0_v4 v2E0; u8 p2F0[0x10]; s32 w300; u8 p304[4]; s32 w308; u8 p30C[8];
     s32 w314; u8 p318[4]; f32 f31C;
-} P_0039C220;
-extern s32 D_001D545C;
+} SplitterLargeVars;
+extern s32 level_current_us;
 extern f32 func_0037E2A8(void);
-extern void func_L01_00458A70(void *, f32, f32, f32, f32);
+extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_004A6DF8(void *, s32);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_sounds_stop(void *, s32);
 extern f32 func_003BE7F0(void *, s32, s32, f32);
 
-s32 func_L08_0039A7F0(void *arg) {
-    M_0039C220 *m = arg;
-    P_0039C220 *p = (P_0039C220 *)m->p68;
+s32 splitter_large_init_us(void *arg) {
+    SplitterInitMoby *m = arg;
+    SplitterLargeVars *p = (SplitterLargeVars *)m->p68;
     f32 h;
     f32 z;
 
@@ -52,7 +54,7 @@ s32 func_L08_0039A7F0(void *arg) {
     p->f80 = 1.6580628f;
     p->fA0 = 0.34906584f;
     p->f9C = 0.0027222223579883575f;
-    func_L01_00458A70(m, 0.004444444552063942f, 0.06666667014360428f, 0.0069813174195587635f, 0.20943953096866608f);
+    walker_set_params(m, 0.004444444552063942f, 0.06666667014360428f, 0.0069813174195587635f, 0.20943953096866608f);
     p->b58 = 0x14;
     p->b5A = 0xE;
     if (p->h34 == 0) {
@@ -63,13 +65,13 @@ s32 func_L08_0039A7F0(void *arg) {
     p->b39 = 1;
     p->b3E = 1;
     p->b3F = 0;
-    func_L01_00441FB8(m, 1, 0);
+    moby_set_state(m, 1, 0);
     if (m->b43 != 3) func_003BE4F0(m, 3, 0, 0);
-    if ((p->w300 != -1 || p->w308 != -1) && D_001D545C != 8) {
-        func_L01_00441FB8(m, 9, 4);
+    if ((p->w300 != -1 || p->w308 != -1) && level_current_us != 8) {
+        moby_set_state(m, 9, 4);
         m->w98 = 0;
         m->h34 = (m->h34 | 0x41) & 0xEFFF;
-        func_L01_004A6DF8(m, 1);
+        moby_sounds_stop(m, 1);
     }
     if (p->w314 != 0) {
         h = func_003BE7F0(&m->pos, 0, 0, 0.5f);
@@ -78,7 +80,7 @@ s32 func_L08_0039A7F0(void *arg) {
         m->pos.z = h - 1.0f;
         m->w98 = 0;
         m->h34 = (m->h34 | 0x41) & 0xEFFF;
-        func_L01_004A6DF8(m, 1);
+        moby_sounds_stop(m, 1);
     }
     return 0;
 }

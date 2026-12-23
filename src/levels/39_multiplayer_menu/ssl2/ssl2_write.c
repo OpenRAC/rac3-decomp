@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/ssl2/ssl2_write.h"
 
 /* localdecomp:start func_L39_004C59D8 */
 typedef struct Ssl2WriteView_004C59D8 {
@@ -6,20 +9,20 @@ typedef struct Ssl2WriteView_004C59D8 {
     s32 written;
 } Ssl2WriteView_004C59D8;
 
-typedef struct Ssl2WriteView2_004C59D8 Ssl2WriteView2_004C59D8;
-typedef void (*Cb_004C59D8)(Ssl2WriteView2_004C59D8 *, s32, s32);
+typedef struct Ssl2WriteConnection Ssl2WriteConnection;
+typedef void (*Cb_004C59D8)(Ssl2WriteConnection *, s32, s32);
 
-typedef struct SDC_004C59D8 {
+typedef struct Ssl2WriteContext {
     u8 pad0[0x88];
     Cb_004C59D8 io_callback;
     s32 io_arg;
-} SDC_004C59D8;
+} Ssl2WriteContext;
 
-struct Ssl2WriteView2_004C59D8 {
+struct Ssl2WriteConnection {
     u8 pad0[0x18];
     s32 rwstate;
     s32 in_handshake;
-    s32 (*handshake)(Ssl2WriteView2_004C59D8 *);
+    s32 (*handshake)(Ssl2WriteConnection *);
     u8 pad24[0x50 - 0x24];
     Ssl2WriteView_004C59D8 *ssl2;
     u8 pad54[0xCC - 0x54];
@@ -27,27 +30,27 @@ struct Ssl2WriteView2_004C59D8 {
     s32 io_arg;
     s32 error_pending;
     u8 padD8[0xDC - 0xD8];
-    SDC_004C59D8 *ctx;
+    Ssl2WriteContext *ctx;
 };
 
-extern s32 func_L39_004C4EE0(Ssl2WriteView2_004C59D8 *);
-extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void func_L39_004C6120(Ssl2WriteView2_004C59D8 *);
-extern s32 *func_11A6E0(void);
-extern s32 func_L39_004C5C88(Ssl2WriteView2_004C59D8 *, s32, s32);
+extern s32 SSL_state(Ssl2WriteConnection *);
+extern void ERR_put_error(s32, s32, s32, s32, s32);
+extern void ssl2_return_error(Ssl2WriteConnection *);
+extern s32 *libc_context_slot_short(void);
+extern s32 do_ssl_write(Ssl2WriteConnection *, s32, s32);
 
 /* ssl2_write: Write len bytes from buf through ssl after completing pending handshake and error
  * output. Return the byte count or I/O status. */
-s32 func_L39_004C59D8(Ssl2WriteView2_004C59D8 *ssl, s32 buf, s32 len)
+s32 ssl2_write(Ssl2WriteConnection *ssl, s32 buf, s32 len)
 {
     Cb_004C59D8 cb = 0;
     s32 cbarg = 0;
     s32 done;
     s32 written;
 
-    if ((func_L39_004C4EE0(ssl) & 0x3000) && ssl->in_handshake == 0) {
+    if ((SSL_state(ssl) & 0x3000) && ssl->in_handshake == 0) {
         if (ssl->handshake == 0) {
-            func_L39_004BC6C8(0x14, 0x7F, 0x44D, 0, 0);
+            ERR_put_error(0x14, 0x7F, 0x44D, 0, 0);
             return -1;
         }
         written = ssl->handshake(ssl);
@@ -55,17 +58,17 @@ s32 func_L39_004C59D8(Ssl2WriteView2_004C59D8 *ssl, s32 buf, s32 len)
             return written;
         }
         if (written == 0) {
-            func_L39_004BC6C8(0x14, 0x7F, 0xE5, 0, 0);
+            ERR_put_error(0x14, 0x7F, 0xE5, 0, 0);
             return -1;
         }
     }
     if (ssl->error_pending != 0) {
-        func_L39_004C6120(ssl);
+        ssl2_return_error(ssl);
         if (ssl->error_pending != 0) {
             return -1;
         }
     }
-    *func_11A6E0() = 0;
+    *libc_context_slot_short() = 0;
     ssl->rwstate = 1;
     if (len <= 0) {
         return len;
@@ -74,7 +77,7 @@ s32 func_L39_004C59D8(Ssl2WriteView2_004C59D8 *ssl, s32 buf, s32 len)
     ssl->ssl2->written = 0;
     len -= done;
     for (;;) {
-        written = func_L39_004C5C88(ssl, buf + done, len);
+        written = do_ssl_write(ssl, buf + done, len);
         if (ssl->in_handshake == 0) {
             if (ssl->io_callback != 0) {
                 cb = ssl->io_callback;
@@ -121,25 +124,25 @@ typedef struct Ssl2WritePendingView2_004C5B80 {
     Ssl2WritePendingView_004C5B80 *ssl2;
 } Ssl2WritePendingView2_004C5B80;
 
-extern void func_L39_004BC6C8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern s32 *func_0011A6E0(void);
-extern s32 func_L39_004DACB0(s32, s32, s32);
+extern void ERR_put_error(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 *libc_context_slot(void);
+extern s32 BIO_write(s32, s32, s32);
 
 /* ssl2_write_pending: Flush pending SSLv2 bytes on ssl. Check buf and length against the
  * previous call. Return its saved count or an I/O error. */
-s32 func_L39_004C5B80(Ssl2WritePendingView2_004C5B80 *ssl, s32 buf, s32 length) {
+s32 ssl2_write_pending(Ssl2WritePendingView2_004C5B80 *ssl, s32 buf, s32 length) {
     s32 written;
     if (length < ssl->ssl2->pending_len || ssl->ssl2->pending_buf != buf) {
-        func_L39_004BC6C8(0x14, 0xD5, 0x7F, 0, 0);
+        ERR_put_error(0x14, 0xD5, 0x7F, 0, 0);
         return -1;
     }
     for (;;) {
-        *func_0011A6E0() = 0;
+        *libc_context_slot() = 0;
         if (ssl->write_bio != 0) {
             ssl->rwstate = 2;
-            written = func_L39_004DACB0(ssl->write_bio, ssl->ssl2->write_buffer + ssl->ssl2->offset, ssl->ssl2->remaining);
+            written = BIO_write(ssl->write_bio, ssl->ssl2->write_buffer + ssl->ssl2->offset, ssl->ssl2->remaining);
         } else {
-            func_L39_004BC6C8(0x14, 0xD5, 0x104, 0, 0);
+            ERR_put_error(0x14, 0xD5, 0x104, 0, 0);
             written = -1;
         }
         if (written == ssl->ssl2->remaining) {
@@ -157,7 +160,7 @@ s32 func_L39_004C5B80(Ssl2WritePendingView2_004C5B80 *ssl, s32 buf, s32 length) 
 /* localdecomp:end func_L39_004C5B80 */
 
 /* localdecomp:start func_L39_004C5C88 */
-typedef struct DoSslWriteView_004C5C88 {
+typedef struct Ssl2WriteState {
     /* 0x00 */ s32 three_byte_header;
     /* 0x04 */ s32 clear_text;
     /* 0x08 */ s32 escape;
@@ -180,11 +183,11 @@ typedef struct DoSslWriteView_004C5C88 {
     /* 0x5C */ u8 *mac_data;
     /* 0x60 */ u8 pad60[0x80];
     /* 0xE0 */ unsigned long write_sequence;
-} DoSslWriteView_004C5C88;
+} Ssl2WriteState;
 
 typedef struct SSL_004C5C88 {
     /* 0x00 */ u8 pad0[0x50];
-    /* 0x50 */ DoSslWriteView_004C5C88 *s2;
+    /* 0x50 */ Ssl2WriteState *s2;
     /* 0x54 */ u8 pad54[0x1C];
     /* 0x70 */ void *enc_ctx;
     /* 0x74 */ u32 mac_size;
@@ -192,15 +195,15 @@ typedef struct SSL_004C5C88 {
     /* 0x110 */ u32 max_record;
 } SSL_004C5C88;
 
-extern void *func_11D380(void *, const void *, u32);
-extern u32 func_L39_004DE908(void *);
-extern void func_L39_004EADC0(SSL_004C5C88 *, u8 *, s32);
-extern void func_L39_004EAD18(SSL_004C5C88 *, s32);
+extern void *mp_memcpy(void *, const void *, u32);
+extern u32 evp_cipher_ctx_block_size(void *);
+extern void ssl2_mac(SSL_004C5C88 *, u8 *, s32);
+extern void ssl2_enc(SSL_004C5C88 *, s32);
 
 /* OpenSSL's do_ssl_write (s2_pkt.c) */
 /* do_ssl_write: Frame and protect the next SSLv2 record from input and length on connection.
  * Return bytes accepted or an I/O error. */
-s32 func_L39_004C5C88(Ssl2WriteView2_004C59D8 *connection, s32 input, s32 length) {
+s32 do_ssl_write(Ssl2WriteConnection *connection, s32 input, s32 length) {
     SSL_004C5C88 *ssl = (SSL_004C5C88 *)connection;
     const u8 *buf = (const u8 *)input;
     u32 len = length;
@@ -209,7 +212,7 @@ s32 func_L39_004C5C88(Ssl2WriteView2_004C59D8 *connection, s32 input, s32 length
 
     olen = len;
     if (ssl->s2->wpend_len != 0) {
-        return func_L39_004C5B80((Ssl2WritePendingView2_004C5B80 *)ssl, (s32)buf, len);
+        return ssl2_write_pending((Ssl2WritePendingView2_004C5B80 *)ssl, (s32)buf, len);
     }
     if (ssl->s2->clear_text) {
         mac_size = 0;
@@ -223,7 +226,7 @@ s32 func_L39_004C5C88(Ssl2WriteView2_004C59D8 *connection, s32 input, s32 length
         p = 0;
         ssl->s2->three_byte_header = 0;
     } else {
-        bs = func_L39_004DE908(ssl->enc_ctx);
+        bs = evp_cipher_ctx_block_size(ssl->enc_ctx);
         j = len + mac_size;
         if (j > ssl->max_record - 3 && !ssl->s2->escape) {
             if (j > ssl->max_record - 2) {
@@ -254,12 +257,12 @@ s32 func_L39_004C5C88(Ssl2WriteView2_004C59D8 *connection, s32 input, s32 length
     ssl->s2->padding = p;
     ssl->s2->mac_data = &ssl->s2->wbuf[hdr];
     ssl->s2->wact_data = &ssl->s2->wbuf[hdr + mac_size];
-    func_11D380(ssl->s2->wact_data, buf, len);
+    mp_memcpy(ssl->s2->wact_data, buf, len);
     if (!ssl->s2->clear_text) {
         ssl->s2->wact_data_length = len + p;
-        func_L39_004EADC0(ssl, ssl->s2->mac_data, 1);
+        ssl2_mac(ssl, ssl->s2->mac_data, 1);
         ssl->s2->wlength += p + mac_size;
-        func_L39_004EAD18(ssl, 1);
+        ssl2_enc(ssl, 1);
     }
     ssl->s2->wpend_len = ssl->s2->wlength;
     if (ssl->s2->three_byte_header) {
@@ -285,6 +288,6 @@ s32 func_L39_004C5C88(Ssl2WriteView2_004C59D8 *connection, s32 input, s32 length
     ssl->s2->wpend_buf = buf;
     ssl->s2->wpend_ret = len;
     ssl->s2->wpend_off = 0;
-    return func_L39_004C5B80((Ssl2WritePendingView2_004C5B80 *)ssl, (s32)buf, olen);
+    return ssl2_write_pending((Ssl2WritePendingView2_004C5B80 *)ssl, (s32)buf, olen);
 }
 /* localdecomp:end func_L39_004C5C88 */

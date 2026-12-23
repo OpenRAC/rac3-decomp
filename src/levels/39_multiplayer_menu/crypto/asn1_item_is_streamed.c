@@ -1,33 +1,34 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_0050F5B8.c, which this file was cut from */
 typedef struct {
     u8 *a;
     u32 b;
-} P_0050F5B8;
+} BerContent;
 typedef struct {
     s32 f0;
     s32 f4;
     s32 f8;
-    P_0050F5B8 pr;
+    BerContent pr;
     s32 f14;
     s32 f18;
     s32 f1C;
-} A_0050F5B8;
+} Asn1HandlerArgs;
 typedef struct {
     s32 flags;
-    s32 (*handler)(A_0050F5B8 *, void *);
+    s32 (*handler)(Asn1HandlerArgs *, void *);
     s32 f8;
     s32 tag;
     char *name;
-} I_0050F5B8;
-extern s32 func_L39_00510220(I_0050F5B8 *);
+} Asn1DecodeItem;
+extern s32 asn1_item_is_streamed(Asn1DecodeItem *);
 
 /* localdecomp:start func_L39_00510220 */
 /* asn1_item_is_streamed: Scans a template item array from the given item to the end of its group
    and returns 1 when any item in it has a streaming flag (0x8800), otherwise 0. Parameter item
    is the item array. */
-s32 func_L39_00510220(I_0050F5B8 *item)
+s32 asn1_item_is_streamed(Asn1DecodeItem *item)
 {
     s32 depth = 0;
     s32 flags;
@@ -57,16 +58,16 @@ s32 func_L39_00510220(I_0050F5B8 *item)
 /* localdecomp:end func_L39_00510220 */
 
 /* localdecomp:start func_L39_00510298 */
-extern void func_L39_004F74E8(void *, int, int);
-extern int func_L39_00515BD8(void *);
+extern void mem_set_checked(void *, int, int);
+extern int item_list_create(void *);
 
 /* asn1_encode_ctx_init: Initializes an encoder context: clears 0x18 bytes after the first word,
-   runs func_L39_00515BD8 on it and, when that succeeds, stores sink at +0x1C. Parameters: ctx
+   runs `item_list_create` on it and, when that succeeds, stores sink at +0x1C. Parameters: ctx
    the context, sink the value stored. */
-void func_L39_00510298(char *ctx, int sink)
+void asn1_encode_ctx_init(char *ctx, int sink)
 {
-    func_L39_004F74E8(ctx + 4, 0, 0x18);
-    if (func_L39_00515BD8(ctx) == 0)
+    mem_set_checked(ctx + 4, 0, 0x18);
+    if (item_list_create(ctx) == 0)
         *(int *)(ctx + 0x1C) = sink;
 }
 /* localdecomp:end func_L39_00510298 */
@@ -79,27 +80,27 @@ typedef struct {
     void **items;
     s32 size;
     void *buf;
-} S_005102E8;
+} Asn1EncodeContext;
 
-extern void func_L39_004F74E8(void *, s32, s32);
-extern void func_L39_004F7620(void *);
-extern void func_L39_00515C28(void *);
+extern void mem_set_checked(void *, s32, s32);
+extern void lib_free(void *);
+extern void item_list_destroy(void *);
 
 /* asn1_encode_ctx_free: Frees an encoder context: its scratch buffer (cleared first), each collected item, the item array, and the nested state at +0.
  * Parameter a0 is the context. */
-void func_L39_005102E8(S_005102E8 *ctx) {
+void asn1_encode_ctx_free(Asn1EncodeContext *ctx) {
     u32 i;
 
     if (ctx->buf != 0) {
-        func_L39_004F74E8(ctx->buf, 0, ctx->size);
-        func_L39_004F7620(ctx->buf);
+        mem_set_checked(ctx->buf, 0, ctx->size);
+        lib_free(ctx->buf);
     }
     for (i = 0; i < ctx->count; i++) {
-        func_L39_004F7620(ctx->items[i]);
+        lib_free(ctx->items[i]);
     }
-    func_L39_004F7620(ctx->items);
+    lib_free(ctx->items);
     if (ctx->f0 != 0) {
-        func_L39_00515C28(ctx);
+        item_list_destroy(ctx);
     }
 }
 /* localdecomp:end func_L39_005102E8 */

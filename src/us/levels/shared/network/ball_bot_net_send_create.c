@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/us/levels/level_40.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L40_003EBBE0 (src/levels/shared/L40_003EBB98.c) */
 /* localdecomp:start func_L40_003EB788 */
@@ -10,36 +12,36 @@ typedef struct {
     s32 a1;
     s32 a3;
     s32 index;
-} Msg_003EBBE0;
-extern u8 *D_L40_002485DC[] __attribute__((section(".sdata")));
-extern s32 D_001A5F78[];
-extern s32 func_L40_003EB740(s32 id);
-extern u8 *func_L39_006699B0(void);
-extern s32 func_L39_00669978(s32 type, s32 uid, s32 time, s32 kind, u8 *msg);
+} BallBotCreateMsg;
+extern u8 *moby_array_base_us[] __attribute__((section(".sdata")));
+extern s32 net_time_us[];
+extern s32 guber_unit_uid_of_moby(s32 id);
+extern u8 *net_msg_alloc(void);
+extern s32 net_msg_header_us(s32 type, s32 uid, s32 time, s32 kind, u8 *msg);
 extern s32 func_00197588(s32 n);
 
-/* Looks up index in a table via func_L40_003EB740 and returns that when found; otherwise builds a
+/* Looks up index in a table via `guber_unit_uid_of_moby` and returns that when found; otherwise builds a
  * network message with the position, a1, a3 and index, appends it to the outgoing buffer, and
  * returns the new message id (-2 when no buffer is free). */
-s32 func_L40_003EB788(V_003EBBE0 *pos, s32 a1, s32 index, s32 a3) {
+s32 ball_bot_net_send_create_us(V_003EBBE0 *pos, s32 a1, s32 index, s32 a3) {
     V_003EBBE0 p = *pos;
     s32 r;
     u8 *msg;
     s32 uid;
     s32 n;
-    Msg_003EBBE0 *q;
+    BallBotCreateMsg *q;
 
-    r = func_L40_003EB740((s32)(D_L40_002485DC[0] + (index << 8)));
+    r = guber_unit_uid_of_moby((s32)(moby_array_base_us[0] + (index << 8)));
     if (r != -1) {
         return r;
     }
-    msg = func_L39_006699B0();
+    msg = net_msg_alloc();
     if (msg == 0) {
         return -2;
     }
     uid = func_00197588(2);
-    n = func_L39_00669978(0, uid, D_001A5F78[0] + 500, 0x109A, msg);
-    q = (Msg_003EBBE0 *)(msg + n);
+    n = net_msg_header_us(0, uid, net_time_us[0] + 500, 0x109A, msg);
+    q = (BallBotCreateMsg *)(msg + n);
     q->x = p.x;
     q->y = p.y;
     q->z = p.z;

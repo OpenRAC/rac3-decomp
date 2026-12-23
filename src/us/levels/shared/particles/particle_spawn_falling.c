@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L01_00465410 */
 typedef unsigned int Q_00465410 __attribute__((mode(TI)));
@@ -31,10 +32,10 @@ typedef struct {
 
 extern u8 *D_L01_002211A4_00465410[];
 
-S_00465410 *func_L01_00465410(Q_00465410 *a0, Q_00465410 *a1, s32 a2, s32 a3) {
+S_00465410 *particle_spawn_falling_us(Q_00465410 *a0, Q_00465410 *a1, s32 a2, s32 a3) {
     extern f32 func_0037E250(f32, f32);
-    extern void *func_L01_0045E438(s32);
-    S_00465410 *p = func_L01_0045E438(0x23);
+    extern void *particle_alloc(s32);
+    S_00465410 *p = particle_alloc(0x23);
     if (p != 0) {
         T_00465410 *s;
         p->f10.q = *a0;

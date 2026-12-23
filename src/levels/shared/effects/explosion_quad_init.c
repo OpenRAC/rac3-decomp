@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/level_01.h"
+#include "names/levels/shared.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef struct {
@@ -13,7 +15,7 @@ typedef struct {
     S_311A18m *p68;
     u8 pad6C[0xAA - 0x6C];
     s16 hAA;
-} S_311A18;
+} ExplosionDrawMoby;
 
 
 /* localdecomp:start func_L01_00313598 */
@@ -30,18 +32,18 @@ typedef struct {
     s32 blend_mode;
     u8 pad74[124 - 116];
     s32 emitter;
-} S_393258;
-extern S_393258 *D_L01_001E1734;
-extern void func_L01_00313708(S_393258 *a0, f32 f12, s32 a1, s32 a2, f32 f13, s32 a3, s32 t0, f32 f14);
+} ExplosionSpriteParticle;
+extern ExplosionSpriteParticle *explosion_particles;
+extern void explosion_sprite_draw_facing_camera(ExplosionSpriteParticle *a0, f32 f12, s32 a1, s32 a2, f32 f13, s32 a3, s32 t0, f32 f14);
 
 /* Draws every particle belonging to `emitter` as a camera-facing sprite with effect texture 46. */
-void func_L01_00313598(s32 emitter) {
+void explosion_emitter_particles_draw(s32 emitter) {
     s32 i;
-    S_393258 *particle;
+    ExplosionSpriteParticle *particle;
     for (i = 0; i < 320; i++) {
-        if (D_L01_001E1734[i].emitter == emitter) {
-            particle = &D_L01_001E1734[i];
-            func_L01_00313708(particle, particle->size, particle->color, particle->alpha, particle->roll, 46, particle->blend_mode, 0.25f);
+        if (explosion_particles[i].emitter == emitter) {
+            particle = &explosion_particles[i];
+            explosion_sprite_draw_facing_camera(particle, particle->size, particle->color, particle->alpha, particle->roll, 46, particle->blend_mode, 0.25f);
         }
     }
 }
@@ -51,7 +53,7 @@ void func_L01_00313598(s32 emitter) {
 /* Sets up a textured quad packet: the four corners of a 2 by 2 square in the y-z plane, texture
    coordinates covering the whole image and the default GS register values. Colors and texture
    are left to the caller. */
-void func_L01_00313618(u8 *quad)
+void explosion_quad_init(u8 *quad)
 {
     *(unsigned long *)(quad + 128) = 0xFF9000000260;
     *(unsigned long *)(quad + 112) = 0;

@@ -1,81 +1,83 @@
 #include "common.h"
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L01_00499CD8 (src/levels/shared/L01_00499CD8.c): 8 -> 10 */
 typedef struct {
     s32 x0;
     s32 x4;
     s32 x8;
-} E_496DC0;
-extern void func_L01_00496498();
+} CameraHelpEntry;
+extern void camera_help_screen_start_us();
 
 /* localdecomp:start func_L01_00496498 */
-extern u8 D_001439F4[];
-extern s32 D_L01_001D931C;
+extern u8 camera_setting_us[];
+extern s32 camera_help_entry_count_us;
 __asm__(".extern D_L01_001D931C, 4");
-extern E_496DC0 *D_L01_001D9318;
+extern CameraHelpEntry *camera_help_entries_us;
 __asm__(".extern D_L01_001D9318, 4");
 extern char D_L01_001D9360[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D9360, 8");
-extern E_496DC0 D_L01_002EBA10[];
-extern E_496DC0 D_L01_002EBB20[];
-extern E_496DC0 D_L01_002EBAC8[];
-extern u8 D_L01_002EBB98[];
-extern void func_L01_00496AB0(void);
-extern void func_L01_00496B08(void);
+extern CameraHelpEntry camera_help_third_person_entries_us[];
+extern CameraHelpEntry camera_help_lock_strafe_entries_us[];
+extern CameraHelpEntry camera_help_first_person_entries_us[];
+extern u8 camera_help_layout_us[];
+extern void camera_help_image_loader_start(void);
+extern void camera_help_list_create(void);
 extern void func_00389920(s32);
-extern void func_L01_00496F08(s32, f32 *, f32 *);
+extern void gui_title_fit_text(s32, f32 *, f32 *);
 extern s32 func_0037DF98(s32);
 extern void func_003B3DB8(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
-extern s32 func_L01_00512FE8(s32, s32);
-extern void func_L01_004967D0(void *);
-extern void func_L01_00513548(s32, f32, f32);
+extern s32 gui_element_set_text(s32, s32);
+extern void gui_create_from_table(void *);
+extern void gui_element_set_size(s32, f32, f32);
 extern void func_003E2DE0(s32, s32);
 extern void func_003E29B8(s32, s32);
 extern void *func_003AED40(s32);
 extern void func_003E31A8(s32, void *);
-extern s32 func_L01_005131A0(s32, s32);
-extern s32 func_L01_00512D70(s32, s32);
+extern s32 gui_element_set_sprite(s32, s32);
+extern s32 gui_element_set_visible(s32, s32);
 extern void func_003E3250(s32, s32, s32);
-extern void func_L01_00513C08(s32, s32, s32, s32, s32, s32);
-extern void func_L01_00513DC8(s32, s32, s32, f32);
-extern void func_L01_00513D28(s32);
+extern void gui_textbox_set_options(s32, s32, s32, s32, s32, s32);
+extern void gui_textbox_set_scroll_timing(s32, s32, s32, f32);
+extern void gui_textbox_restart(s32);
 
-void func_L01_00496498(void) {
+void camera_help_screen_start_us(void) {
     f32 scale = 1.0f;
     f32 width = 0.0f;
 
-    switch (D_001439F4[0]) {
+    switch (camera_setting_us[0]) {
     case 0:
-        D_L01_001D931C = 14;
-        D_L01_001D9318 = D_L01_002EBA10;
+        camera_help_entry_count_us = 14;
+        camera_help_entries_us = camera_help_third_person_entries_us;
         break;
     case 1:
-        D_L01_001D931C = 9;
-        D_L01_001D9318 = D_L01_002EBB20;
+        camera_help_entry_count_us = 9;
+        camera_help_entries_us = camera_help_lock_strafe_entries_us;
         break;
     case 2:
-        D_L01_001D931C = 6;
-        D_L01_001D9318 = D_L01_002EBAC8;
+        camera_help_entry_count_us = 6;
+        camera_help_entries_us = camera_help_first_person_entries_us;
         break;
     }
-    func_L01_00496AB0();
-    func_L01_00496B08();
+    camera_help_image_loader_start();
+    camera_help_list_create();
     func_00389920(0);
-    func_L01_00496F08(0x113, &scale, &width);
+    gui_title_fit_text(0x113, &scale, &width);
     func_003B3DB8(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005,
         0xD0008, func_0037DF98(0x113), 0xD0006, 0x124, 0xD0007, 0xCD5, width);
-    func_L01_00512FE8(0xD0006, (s32)D_L01_001D9360);
-    func_L01_004967D0(D_L01_002EBB98);
-    func_L01_00513548(0xD0005, scale, scale);
+    gui_element_set_text(0xD0006, (s32)D_L01_001D9360);
+    gui_create_from_table(camera_help_layout_us);
+    gui_element_set_size(0xD0005, scale, scale);
     func_003E2DE0(0x11, 0x4B0000);
     func_003E29B8(0x4B0005, 1);
     func_003E29B8(0x4B0006, 1);
     func_003E31A8(0x4B0009, func_003AED40(0));
-    func_L01_005131A0(0x4B0009, 0);
-    func_L01_00512D70(0x4B0009, 0);
+    gui_element_set_sprite(0x4B0009, 0);
+    gui_element_set_visible(0x4B0009, 0);
     func_003E3250(0x4B0009, 1, 10);
-    func_L01_00513C08(0x4B0006, 1, 1, 1, 0, 0);
-    func_L01_00513DC8(0x4B0006, 0x78, 0, 0.0005f);
-    func_L01_00513D28(0x4B0006);
+    gui_textbox_set_options(0x4B0006, 1, 1, 1, 0, 0);
+    gui_textbox_set_scroll_timing(0x4B0006, 0x78, 0, 0.0005f);
+    gui_textbox_restart(0x4B0006);
 }
 /* localdecomp:end func_L01_00496498 */

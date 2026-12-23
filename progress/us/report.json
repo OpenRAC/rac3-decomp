@@ -80508,7 +80508,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/mp_core/peer/image.c",
+    "source_path": "src/mp_core/peer/stream_api.c",
     "progress_categories": [
      "core",
      "mp_core",

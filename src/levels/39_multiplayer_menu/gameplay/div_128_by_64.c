@@ -1,27 +1,28 @@
 #include "common.h"
+#include "names/levels/level_39.h"
 
 /* declared by functions of L39_005128F8.c, which this file was cut from */
 typedef struct S_005128F8 { s32 n; s32 cap; void *data; } S_005128F8;
-extern void func_L39_005128E8(s32 *);
-extern s32 func_L39_00513350(void *, void *, void *);
-extern s32 func_L39_00513808(void *, void *, void *);
-extern s32 func_L39_00510F60(void *, void *);
+extern void bigint_init(s32 *);
+extern s32 bigint_mul(void *, void *, void *);
+extern s32 bigint_mod(void *, void *, void *);
+extern s32 bigint_compare(void *, void *);
 extern unsigned long func_001306F8(unsigned long, unsigned long);
 
 /* localdecomp:start func_L39_00513D50 */
-extern void func_L39_00513DF0(unsigned long, unsigned long, unsigned long, unsigned long *, unsigned long *);
+extern void div_128_by_64_half(unsigned long, unsigned long, unsigned long, unsigned long *, unsigned long *);
 
 /* Divides a 128-bit value (dividend_high:dividend_low) by a 64-bit divisor in two 32-bit halves.
    When dividend_high is not below the divisor the quotient is all ones and the remainder 0.
    Parameters: divisor the divisor, dividend_high and dividend_low the dividend words, quotient
    and remainder receive the results. */
-void func_L39_00513D50(unsigned long divisor, unsigned long dividend_high, unsigned long dividend_low, unsigned long *quotient, unsigned long *remainder)
+void div_128_by_64(unsigned long divisor, unsigned long dividend_high, unsigned long dividend_low, unsigned long *quotient, unsigned long *remainder)
 {
     unsigned long q1, r1, q2, r2;
 
     if (dividend_high < divisor) {
-        func_L39_00513DF0(divisor, dividend_high, dividend_low, &q1, &r1);
-        func_L39_00513DF0(divisor, r1, dividend_low << 32, &q2, &r2);
+        div_128_by_64_half(divisor, dividend_high, dividend_low, &q1, &r1);
+        div_128_by_64_half(divisor, r1, dividend_low << 32, &q2, &r2);
         *quotient = (q1 << 32) + q2;
         *remainder = r2;
     } else {
@@ -40,7 +41,7 @@ extern unsigned long func_001306F8(unsigned long, unsigned long);
    down while the product is larger than the dividend shifted right by 32. Parameters: divisor
    the divisor, dividend_high and dividend_low the dividend, quotient and remainder receive the
    results. */
-void func_L39_00513DF0(unsigned long divisor, unsigned long dividend_high, unsigned long dividend_low,
+void div_128_by_64_half(unsigned long divisor, unsigned long dividend_high, unsigned long dividend_low,
                        unsigned long *quotient, unsigned long *remainder) {
     unsigned long divisor_high;
     unsigned long divisor_low;
@@ -89,34 +90,34 @@ void func_L39_00513DF0(unsigned long divisor, unsigned long dividend_high, unsig
 /* localdecomp:end func_L39_00513DF0 */
 
 /* localdecomp:start func_L39_00513FA0 */
-typedef struct BN_00513FA0 { s32 s; s32 n; u64 *p; s32 pad; } BN_00513FA0;
-extern s32 func_L39_00510EF0(void *, void *);
-extern void func_L39_005128F8(void *);
+typedef struct BigNum { s32 s; s32 n; u64 *p; s32 pad; } BigNum;
+extern s32 bigint_copy(void *, void *);
+extern void bigint_free(void *);
 
 /* Greatest common divisor of two big numbers by the Euclidean algorithm, taking repeated
    remainders while the three buffers rotate. A result of zero gives 0x10A. Parameters: first and
    second the numbers, gcd receives the result. Returns 0 or an error. */
-s32 func_L39_00513FA0(BN_00513FA0 *first, BN_00513FA0 *second, BN_00513FA0 *gcd)
+s32 bigint_gcd(BigNum *first, BigNum *second, BigNum *gcd)
 {
-    BN_00513FA0 work0, work1;
-    BN_00513FA0 *smaller;
+    BigNum work0, work1;
+    BigNum *smaller;
     s32 err;
     s32 last_step;
 
-    func_L39_005128E8((s32 *)&work0);
-    func_L39_005128E8((s32 *)&work1);
+    bigint_init((s32 *)&work0);
+    bigint_init((s32 *)&work1);
     goto start;
 again:
-    err = func_L39_00513808(gcd, &work1, &work0);
+    err = bigint_mod(gcd, &work1, &work0);
     last_step = 2;
     if (err != 0) goto out;
     if (work0.p[work0.n - 1] == 0) goto done;
-    err = func_L39_00513808(&work1, &work0, gcd);
+    err = bigint_mod(&work1, &work0, gcd);
     last_step = 1;
     if (err != 0) goto out;
 loop:
     if (gcd->p[gcd->n - 1] == 0) goto done;
-    err = func_L39_00513808(&work0, gcd, &work1);
+    err = bigint_mod(&work0, gcd, &work1);
     last_step = 0;
     if (err != 0) goto out;
     if (work1.p[work1.n - 1] != 0) goto again;
@@ -124,37 +125,37 @@ done:
     if (err == 0) {
         switch (last_step) {
         case 1:
-            err = func_L39_00510EF0(&work0, gcd);
+            err = bigint_copy(&work0, gcd);
             break;
         case 2:
-            err = func_L39_00510EF0(&work1, gcd);
+            err = bigint_copy(&work1, gcd);
             break;
         case 3:
             if (work0.p[work0.n - 1] == 0) {
                 err = 0x10A;
             } else {
-                err = func_L39_00510EF0(&work0, gcd);
+                err = bigint_copy(&work0, gcd);
             }
             break;
         }
     }
     goto out;
 start:
-    if (func_L39_00510F60(first, second) >= 0) {
-        err = func_L39_00510EF0(first, &work0);
+    if (bigint_compare(first, second) >= 0) {
+        err = bigint_copy(first, &work0);
         if (err != 0) goto out;
         smaller = second;
     } else {
-        err = func_L39_00510EF0(second, &work0);
+        err = bigint_copy(second, &work0);
         if (err != 0) goto out;
         smaller = first;
     }
-    err = func_L39_00510EF0(smaller, gcd);
+    err = bigint_copy(smaller, gcd);
     last_step = 3;
     if (err == 0) goto loop;
 out:
-    func_L39_005128F8(&work0);
-    func_L39_005128F8(&work1);
+    bigint_free(&work0);
+    bigint_free(&work1);
     return err;
 }
 /* localdecomp:end func_L39_00513FA0 */

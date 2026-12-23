@@ -1,12 +1,13 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L30_004E5598 (src/levels/shared/L30_004E5370.c): 0.22 -> 0.183333; 6 -> 7 */
 typedef struct {
     u8 pad0[0x25C0];
     u8 *p25C0;
     s32 w25C4;
-} S_004E6988;
-extern S_004E6988 D_001A4BE0;
+} VidcomicHeroStateView;
+extern VidcomicHeroStateView hero_us;
 #include "vu0.h"
 
 /* localdecomp:start func_L30_004E1698 */
@@ -25,30 +26,30 @@ typedef struct {
     u8 pad3[0x25C0 - 0xBDE];
     u8 *p25C0;
     s32 w25C4;
-} S_004E5598;
+} VidcomicHeroLungeView;
 
-extern void func_L01_004F02A0(void *, void *);
-extern void func_L01_004EB3A0(f32);
+extern void hero_local_tilt_angles(void *, void *);
+extern void hero_velocity_along(f32);
 
 /* Only in hero state 0x9D: sets the hero's speed (field 0x1B4) from a fixed value by direction (the
  * moby's flag 0x8000 flips it) and calls hero_velocity_along with 0 or pi, while below a frame
  * count. */
-void func_L30_004E1698(void) {
+void vidcomic_melee_lunge(void) {
     f32 g;
     f32 dir;
     s32 n;
     f32 buf[4];
 
-    if (((S_004E5598 *)&D_001A4BE0)->w25C4 != 0x9D) {
+    if (((VidcomicHeroLungeView *)&hero_us)->w25C4 != 0x9D) {
         return;
     }
     dir = 1.0f;
-    if (*(u16 *)(((S_004E5598 *)&D_001A4BE0)->p25C0 + 0x34) & 0x8000) {
+    if (*(u16 *)(((VidcomicHeroLungeView *)&hero_us)->p25C0 + 0x34) & 0x8000) {
         dir = -1.0f;
     }
     g = 0.0f;
     n = 0;
-    switch (((S_004E5598 *)&D_001A4BE0)->hBDC) {
+    switch (((VidcomicHeroLungeView *)&hero_us)->hBDC) {
     case 0:
         g = 0.183333337f;
         n = 7;
@@ -63,17 +64,17 @@ void func_L30_004E1698(void) {
         break;
     }
     dir *= 1.7f;
-    func_L01_004F02A0((u8 *)&D_001A4BE0 + 0x2C0, buf);
-    ((S_004E5598 *)&D_001A4BE0)->f344 = buf[1];
-    if (((S_004E5598 *)&D_001A4BE0)->w1B8 < n) {
-        ((S_004E5598 *)&D_001A4BE0)->f1B4 = fabs_asm(g * dir);
+    hero_local_tilt_angles((u8 *)&hero_us + 0x2C0, buf);
+    ((VidcomicHeroLungeView *)&hero_us)->f344 = buf[1];
+    if (((VidcomicHeroLungeView *)&hero_us)->w1B8 < n) {
+        ((VidcomicHeroLungeView *)&hero_us)->f1B4 = fabs_asm(g * dir);
         if (dir > 0.0f) {
-            func_L01_004EB3A0(0.0f);
+            hero_velocity_along(0.0f);
         } else {
-            func_L01_004EB3A0(3.1415927f);
+            hero_velocity_along(3.1415927f);
         }
     } else {
-        ((S_004E5598 *)&D_001A4BE0)->f1B4 = 0.0f;
+        ((VidcomicHeroLungeView *)&hero_us)->f1B4 = 0.0f;
     }
 }
 /* localdecomp:end func_L30_004E1698 */

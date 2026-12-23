@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L06_0045B290 */
 /* Returns the signed distance along the path from from_offset in from_segment to to_offset in
    to_segment, negative when the destination is behind. Each point's w (at +0x1C for point 0)
    holds the length of its segment. */
-f32 func_L06_0045B290(u8 *path, s32 from_segment, s32 to_segment, f32 from_offset, f32 to_offset) {
+f32 path_segment_distance(u8 *path, s32 from_segment, s32 to_segment, f32 from_offset, f32 to_offset) {
     f32 distance;
     s32 i;
 

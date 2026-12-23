@@ -1,56 +1,58 @@
 #include "common.h"
+#include "names/boot_elf.h"
+#include "names/variants/boot_elf/text/movie/update_cutscene_effect.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*D_001D9A40[2])(s32);
-extern void (*D_001D9A40_00382B20[1])(s32);
-extern void (*D_00226800[])(s32);
-extern void (*D_00226C00[])(s32);
-extern void (*D_00226E00[])(s32);
-extern void (*D_00226A00[])(s32);
+extern void (*camera_view_callbacks[2])(s32);
+extern void (*camera_view_callbacks_00382B20[1])(s32);
+extern void (*moby_draw_callbacks[])(s32);
+extern void (*draw_callbacks_early[])(s32);
+extern void (*draw_callbacks_middle[])(s32);
+extern void (*moby_effect_callbacks[])(s32);
 typedef int u128_t __attribute__((mode(TI)));
-extern void func_003A8668(s32, u8 *);
-extern void func_003A8440(void);
+extern void spawn_particle(s32, u8 *);
+extern void update_cutscene_effect(void);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3A83E8.c's earlier functions */
 #define QZERO(p) __asm__ __volatile__("sq $0,0x0(%0)" : : "r"(p))
-extern void *D_001D7080;
+extern void *cutscene_effect_local_points_ptr;
 
 /* localdecomp:start func_003A8440 */
 #include "vu0.h"
 __asm__(".extern D_001D7080, 4");
-typedef struct { u8 pad[0xAA]; s16 hAA; } O_003A8440;
-typedef struct { u8 pad[0x20]; vu0_v4 *p20; u8 pad2[0x1C]; O_003A8440 *p40; } S_003A8440;
+typedef struct { u8 pad[0xAA]; s16 hAA; } CutsceneActorMoby;
+typedef struct { u8 pad[0x20]; vu0_v4 *p20; u8 pad2[0x1C]; CutsceneActorMoby *p40; } CutsceneShipEffectState;
 typedef struct {
     u8 pad[0x30]; s32 f30; s32 f34; u8 pad38[0xC]; s16 count;
-    u8 pad46[0xA]; S_003A8440 *state; u8 pad54[0x14C]; O_003A8440 *objects[4];
-} B_003A8440;
-extern B_003A8440 D_00225700_003A8440;
-extern vu0_v4 D_00222400_003A8440[];
-extern void func_0038D3E0(void *, void *, void *);
-extern void func_0038D348(void *, void *, f32);
+    u8 pad46[0xA]; CutsceneShipEffectState *state; u8 pad54[0x14C]; CutsceneActorMoby *objects[4];
+} CutsceneShipEffectScene;
+extern CutsceneShipEffectScene moby_display_holder_003A8440;
+extern vu0_v4 camera_eye_position_003A8440[];
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void vec_set_length(void *, void *, f32);
 
 /* Updates the cutscene's extra effect (slot 0, frames 150 to 1800): places its four points on
    the ship actor, each pulled 2% toward the camera, and attaches it to actor 3. After the last
    frame the effect is removed. */
-void func_003A8440(void) {
-    O_003A8440 *ship;
+void update_cutscene_effect(void) {
+    CutsceneActorMoby *ship;
     vu0_v4 to_camera;
     s32 first_frame = -1, last_frame = 9999, actor_index = 0;
     s32 i;
     s32 j;
 
-    if (D_00225700_003A8440.f30 == 0) {
+    if (moby_display_holder_003A8440.f30 == 0) {
         first_frame = 150;
         last_frame = 1800;
         actor_index = 3;
     }
-    if (D_00225700_003A8440.f34 > last_frame) {
-        D_00225700_003A8440.state = 0;
+    if (moby_display_holder_003A8440.f34 > last_frame) {
+        moby_display_holder_003A8440.state = 0;
     }
-    if (D_00225700_003A8440.f34 >= first_frame && D_00225700_003A8440.f34 <= last_frame) {
-        for (ship = 0, i = 0; i < D_00225700_003A8440.count; i++) {
-            O_003A8440 *actor = D_00225700_003A8440.objects[i];
+    if (moby_display_holder_003A8440.f34 >= first_frame && moby_display_holder_003A8440.f34 <= last_frame) {
+        for (ship = 0, i = 0; i < moby_display_holder_003A8440.count; i++) {
+            CutsceneActorMoby *actor = moby_display_holder_003A8440.objects[i];
             if (actor->hAA == 0xD54) {
                 ship = actor;
                 break;
@@ -58,14 +60,14 @@ void func_003A8440(void) {
         }
         if (ship) {
             for (j = 0; j < 4; j++) {
-                func_0038D3E0(D_00225700_003A8440.state->p20 + j, (vu0_v4 *)D_001D7080 + j, (u8 *)ship + 0xC0);
-                vec_add_ba(D_00225700_003A8440.state->p20 + j, D_00225700_003A8440.state->p20 + j, (u8 *)ship + 0x10);
-                vec_sub_ab(&to_camera, D_00222400_003A8440, D_00225700_003A8440.state->p20 + j);
-                func_0038D348(&to_camera, &to_camera, 0.02f);
-                vec_add_ba(D_00225700_003A8440.state->p20 + j, D_00225700_003A8440.state->p20 + j, &to_camera);
+                vec_rotate_by_matrix(moby_display_holder_003A8440.state->p20 + j, (vu0_v4 *)cutscene_effect_local_points_ptr + j, (u8 *)ship + 0xC0);
+                vec_add_ba(moby_display_holder_003A8440.state->p20 + j, moby_display_holder_003A8440.state->p20 + j, (u8 *)ship + 0x10);
+                vec_sub_ab(&to_camera, camera_eye_position_003A8440, moby_display_holder_003A8440.state->p20 + j);
+                vec_set_length(&to_camera, &to_camera, 0.02f);
+                vec_add_ba(moby_display_holder_003A8440.state->p20 + j, moby_display_holder_003A8440.state->p20 + j, &to_camera);
             }
         }
-        D_00225700_003A8440.state->p40 = D_00225700_003A8440.objects[actor_index];
+        moby_display_holder_003A8440.state->p40 = moby_display_holder_003A8440.objects[actor_index];
     }
 }
 /* localdecomp:end func_003A8440 */
@@ -77,43 +79,43 @@ typedef struct {
     u8 pad[0x30]; s32 f30; s32 f34; u8 pad38[0xC]; s16 h44; u8 pad46[0xA];
     S3_3A2C18 *f50; u8 pad54[0x14C]; E_3A2C18 *tbl[4];
 } B_3A2C18;
-extern B_3A2C18 D_00225700_003A82F8;
-extern V4_3A2C18 D_00222400_003A82F8[];
-extern void func_0038D3E0(void *, void *, void *);
-extern void func_0038D348(void *, void *, f32);
-typedef struct { u8 pad[0x48]; s32 f48; s32 f4C; } E_3A2DF8;
-extern u8 *D_001D6EEC;
-extern f32 D_001D6EF0;
-extern s32 D_001DA010[2];
+extern B_3A2C18 moby_display_holder_003A82F8;
+extern V4_3A2C18 camera_eye_position_003A82F8[];
+extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void vec_set_length(void *, void *, f32);
+typedef struct { u8 pad[0x48]; s32 f48; s32 f4C; } ParticleOwnerEntry;
+extern u8 *particle_pool_slots;
+extern f32 particle_alpha_scale;
+extern s32 particle_start_velocity[2];
 /* localdecomp:start func_003A8620 */
 __asm__(".extern D_001D6EEC, 4");
 __asm__(".extern D_001D6EF0, 4");
-extern u8 D_1DA010[];
+extern u8 particle_start_velocity_short[];
 /* Initializes the 512-entry particle pool at pool: marks every entry free, clears the 16 bytes
-   at D_1DA010 (the velocity new flame particles start with) and sets the global particle alpha
+   at `particle_start_velocity_short` (the velocity new flame particles start with) and sets the global particle alpha
    scale to 1. */
-void func_003A8620(E_3A2DF8 *pool) {
+void init_particle_pool(ParticleOwnerEntry *pool) {
     s32 i;
     f32 one;
-    D_001D6EEC = (u8 *)pool;
+    particle_pool_slots = (u8 *)pool;
     for (i = 0x1FF; i >= 0; i--) {
         pool[i].f48 = 0;
     }
     do { one = 1.0f; } while (0);
-    QZERO(D_1DA010);
-    D_001D6EF0 = one;
+    QZERO(particle_start_velocity_short);
+    particle_alpha_scale = one;
 }
 /* localdecomp:end func_003A8620 */
 
 /* localdecomp:start func_003A8668 */
-extern u8 *D_001D6EEC;
+extern u8 *particle_pool_slots;
 /* Copies the particle template src into the first free entry of the pool and tags it with its
    owner. Does nothing if there is no pool or it is full. */
-void func_003A8668(s32 owner, u8 *particle_template) {
+void spawn_particle(s32 owner, u8 *particle_template) {
     u8 *particle;
     s32 i;
-    if (D_001D6EEC == 0) return;
-    particle = D_001D6EEC;
+    if (particle_pool_slots == 0) return;
+    particle = particle_pool_slots;
     i = 0;
     do {
         i++;

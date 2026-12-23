@@ -1,3 +1,4 @@
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_004E0160 (src/levels/shared/L01_004DF428.c). */
 #include "common.h"
 
@@ -19,19 +20,19 @@ typedef struct {
     u8 pad0[0x43];
     u8 seq;
 } Moby_4E0160;
-extern u8 D_001A71C4[];
-void func_L01_004DC480(void *spring)
+extern u8 hero_body_kind_us[];
+void hero_joint_spring_step_us(void *spring)
 {
-    extern s32 func_L01_004DC420(s32);
+    extern s32 hero_spring_moby(s32);
     extern void func_003BD778(Moby_4E0160 *, Lid_4E0160 *);
-    extern void func_L01_00437350(Moby_4E0160 *, s32, Lid_4E0160 *);
-    extern void func_L01_004455F0(f32 *, f32 *, f32, f32, f32, f32, s32);
-    extern void func_L01_00445168(f32 *, f32 *, f32, f32, f32, f32);
+    extern void joint_layer_hook(Moby_4E0160 *, s32, Lid_4E0160 *);
+    extern void angle_spring(f32 *, f32 *, f32, f32, f32, f32, s32);
+    extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
     extern void func_003BEA80(void *, void *);
     u8 *s = spring;
-    Moby_4E0160 *m=(Moby_4E0160 *)func_L01_004DC420(*(s16 *)(s+0xA2));
+    Moby_4E0160 *m=(Moby_4E0160 *)hero_spring_moby(*(s16 *)(s+0xA2));
     if (!m) return;
-    if (D_001A71C4[0] == 0) {
+    if (hero_body_kind_us[0] == 0) {
         s32 type=*(s16 *)(s+0xA2);
         if (type==4 || type==2 || type==6 || type==7 || type==3) return;
     } else if (*(s16 *)(s+0xA2)==0) return;
@@ -42,13 +43,13 @@ void func_L01_004DC480(void *spring)
         fabs_asm(*(f32 *)(s+0x40))<0.005f && fabs_asm(*(f32 *)(s+0x44))<0.005f && fabs_asm(*(f32 *)(s+0x48))<0.005f) {
         if (s[1]) func_003BD778(m,(Lid_4E0160 *)spring);
     } else {
-        func_L01_004455F0((f32 *)(s+0x40),(f32 *)(s+0x50),*(f32 *)(s+0x60),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f,2);
-        func_L01_004455F0((f32 *)(s+0x44),(f32 *)(s+0x54),*(f32 *)(s+0x64),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f,2);
-        func_L01_004455F0((f32 *)(s+0x48),(f32 *)(s+0x58),*(f32 *)(s+0x68),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f,2);
-        func_L01_00445168((f32 *)(s+0x70),(f32 *)(s+0x80),*(f32 *)(s+0x90),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f);
-        func_L01_00445168((f32 *)(s+0x74),(f32 *)(s+0x84),*(f32 *)(s+0x94),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f);
-        func_L01_00445168((f32 *)(s+0x78),(f32 *)(s+0x88),*(f32 *)(s+0x98),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f);
-        if (!s[1]) func_L01_00437350(m,*(s16 *)(s+0xA0),(Lid_4E0160 *)spring);
+        angle_spring((f32 *)(s+0x40),(f32 *)(s+0x50),*(f32 *)(s+0x60),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f,2);
+        angle_spring((f32 *)(s+0x44),(f32 *)(s+0x54),*(f32 *)(s+0x64),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f,2);
+        angle_spring((f32 *)(s+0x48),(f32 *)(s+0x58),*(f32 *)(s+0x68),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f,2);
+        game_spring((f32 *)(s+0x70),(f32 *)(s+0x80),*(f32 *)(s+0x90),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f);
+        game_spring((f32 *)(s+0x74),(f32 *)(s+0x84),*(f32 *)(s+0x94),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f);
+        game_spring((f32 *)(s+0x78),(f32 *)(s+0x88),*(f32 *)(s+0x98),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f);
+        if (!s[1]) joint_layer_hook(m,*(s16 *)(s+0xA0),(Lid_4E0160 *)spring);
         func_003BEA80(s+0x10,s+0x40);
         *(u128_4E0160 *)(s+0x30)=*(u128_4E0160 *)(s+0x70);
         *(f32 *)(s+0x20)=*(f32 *)(s+0xAC);

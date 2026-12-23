@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_00498928 */
 /* Returns GUI element id 0x4F0048 plus the index; the first argument is unused. */
@@ -10,19 +12,19 @@ s32 func_L01_00498928(s32 list, s32 index) {
 /* localdecomp:start func_L01_00498938 */
 /* Returns GUI element id 0x4F00A9 plus the index, probably a list row's container; the first
    argument is unused. */
-s32 func_L01_00498938(s32 list, s32 index) {
+s32 list_widget_column_container_id(s32 list, s32 index) {
     return index + 0x4F00A9;
 }
 /* localdecomp:end func_L01_00498938 */
 
 /* localdecomp:start func_L01_00498948 */
-extern u8 *func_003B9E30(u8 *a0, s32 a1, s32 a2);
+extern u8 *list_widget_cell(u8 *a0, s32 a1, s32 a2);
 /* Sets the state word of every cell in one row of a list widget; the state picks the cell's
    color. */
-void func_L01_00498948(u8 *list, s32 row, s32 state) {
+void list_widget_set_row_state(u8 *list, s32 row, s32 state) {
     s32 column;
     for (column = 0; column < *(s32 *)(list + 20); column++) {
-        *(s32 *)(func_003B9E30(list, column, row) + 64) = state;
+        *(s32 *)(list_widget_cell(list, column, row) + 64) = state;
     }
 }
 /* localdecomp:end func_L01_00498948 */

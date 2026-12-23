@@ -1,86 +1,91 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
+#include "names/levels/data_16.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_16.h"
+#include "names/levels/shared.h"
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
 /* declared by functions of L16_003E6C48.c, which this file was cut from */
-extern void func_L16_003E7350(u8 *, void *, s32);
-extern void func_L01_004450F0(void *, s32, s32);
+extern void kerwan_energy_ball_arcs_update(u8 *, void *, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* localdecomp:start func_L16_003E6D40 */
-extern s32 func_L01_003FB640(void *, s32, u8 *, f32);
-extern f32 func_00382538(void);
-extern f32 func_003824E0(f32, f32);
-extern void func_00382760(void *, f32, f32, f32);
-extern s32 func_00382498(s32, s32);
-extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
-extern f32 func_003C4138(f32 *, f32, f32);
-extern s32 func_L01_004561B8(void *);
-extern s32 func_L01_004AAC98(s32, s32, u8 *, s32);
-extern u8 *func_003C4D58(u8 *);
-extern f32 func_0038CF38(void *, void *);
-extern void func_L01_00446A70(s32, s32, s32, void *, void *, f32);
-extern s32 func_003D4D00(void *, s32, void *, s32, f32);
-extern void func_L01_003C39A8(u8 *);
-extern void func_003C2880(void *);
-extern void func_L01_00404808(void *, void *);
-extern void func_L16_003E7C00(void *);
+extern s32 coll_sphere_push(void *, s32, u8 *, f32);
+extern f32 rand_angle(void);
+extern f32 rand_range(f32, f32);
+extern void dir_from_angles(void *, f32, f32, f32);
+extern s32 rand_int(s32, s32);
+extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern f32 approach_float(f32 *, f32, f32);
+extern s32 moby_state_entered(void *);
+extern s32 class_sound_play(s32, s32, u8 *, s32);
+extern u8 *moby_moving_collision(u8 *);
+extern f32 vec_distance_xy(void *, void *);
+extern void damage_queue_add(s32, s32, s32, void *, void *, f32);
+extern s32 ball_damage(void *, s32, void *, s32, f32);
+extern void agent_end(u8 *);
+extern void moby_remove(void *);
+extern void draw_callback2_add(void *, void *);
+extern void kerwan_energy_ball_draw(void *);
 
-extern u8 *D_001A71A0[];
-extern u8 D_001A4C60[];
-extern u8 *D_L16_001E98D8 __attribute__((section(".data")));
-extern u8 *D_L16_001ED940[];
-extern s32 D_L16_001DFC40;
+extern u8 *hero_moby[];
+extern u8 hero_position[];
+extern u8 *coll_hit_moby __attribute__((section(".data")));
+extern u8 *sphere_hit_mobys_kerwan[];
+extern s32 frame_counter;
 __asm__(".extern D_L16_001DFC40, 16");
-extern s32 D_L16_001DF4DC;
+extern s32 energy_ball_shockwave_damage_flags;
 __asm__(".extern D_L16_001DF4DC, 4");
-extern f32 D_L16_001DF4E0;
+extern f32 energy_ball_shockwave_width;
 __asm__(".extern D_L16_001DF4E0, 4");
-extern f32 D_L16_001DF4E4;
+extern f32 energy_ball_floor_height_offset;
 __asm__(".extern D_L16_001DF4E4, 4");
-extern f32 D_L16_001DF4E8;
+extern f32 energy_ball_shockwave_radius_scale;
 __asm__(".extern D_L16_001DF4E8, 4");
-extern f32 D_L16_001DF4EC;
+extern f32 energy_ball_shockwave_grow_step;
 __asm__(".extern D_L16_001DF4EC, 4");
-extern s32 D_L16_001DF5E0;
+extern s32 energy_ball_trail_count;
 __asm__(".extern D_L16_001DF5E0, 4");
-extern f32 D_L16_001DF5E4;
+extern f32 energy_ball_trail_spread_scale;
 __asm__(".extern D_L16_001DF5E4, 4");
-extern f32 D_L16_001DF5E8;
+extern f32 energy_ball_trail_particle_size;
 __asm__(".extern D_L16_001DF5E8, 4");
 extern s32 D_L16_001DF5EC;
 __asm__(".extern D_L16_001DF5EC, 4");
-extern s32 D_L16_001DF5F0;
+extern s32 energy_ball_trail_colour;
 __asm__(".extern D_L16_001DF5F0, 4");
 
 typedef struct {
     f32 unk0;
     s32 unk4;
-    s32 unk8;
+    s32 shrink_start_frame;
     u8 padC[4];
-    u8 *unk10;
-    f32 unk14;
-    f32 unk18;
+    u8 *boss_moby;
+    f32 damage;
+    f32 radius;
     s32 unk1C;
-    u128_t unk20;
+    u128_t velocity;
     u128_t unk30;
-} V_003E6D40;
+} KerwanEnergyBallVars;
 
 /* A random offset from the ball's center: random yaw and pitch, with a length up to a fraction
    of its size. */
-static __inline__ void dir_003E6D40(vu0_v4 *out, V_003E6D40 *pvars) {
-    f32 yaw = func_00382538();
-    f32 pitch = func_00382538();
-    func_00382760(out, func_003824E0(0.0f, pvars->unk18 * pvars->unk0 * D_L16_001DF5E4), yaw, pitch);
+static __inline__ void dir_003E6D40(vu0_v4 *out, KerwanEnergyBallVars *pvars) {
+    f32 yaw = rand_angle();
+    f32 pitch = rand_angle();
+    dir_from_angles(out, rand_range(0.0f, pvars->radius * pvars->unk0 * energy_ball_trail_spread_scale), yaw, pitch);
 }
 
 /* Update of the boss's energy ball: held (state 0), flying until it strikes something or reaches
    the floor height (state 1, with trailing particles and a shrinking size), then an expanding
    shockwave that damages the hero once and fades out (state 2). */
-void func_L16_003E6D40(u8 *ball) {
-    V_003E6D40 *pvars;
+void kerwan_energy_ball_update(u8 *ball) {
+    KerwanEnergyBallVars *pvars;
     u8 *ball_pos;
-    u8 *hero;
+    u8 *ratchet;
     vu0_v4 old_pos;
     vu0_v4 pos;
     vu0_v4 a;
@@ -98,78 +103,78 @@ void func_L16_003E6D40(u8 *ball) {
 
     ball_pos = ball + 0x10;
     old_pos = *(vu0_v4 *)(ball + 0x10);
-    pvars = *(V_003E6D40 **)(ball + 0x68);
+    pvars = *(KerwanEnergyBallVars **)(ball + 0x68);
     switch (ball[0x20]) {
     case 0:
-        vec_add_ba(ball + 0x10, ball + 0x10, &pvars->unk20);
+        vec_add_ba(ball + 0x10, ball + 0x10, &pvars->velocity);
         break;
     case 1:
-        vec_add_ab(ball + 0x10, ball + 0x10, &pvars->unk20);
-        if (func_L01_003FB640(ball_pos, 0, ball, pvars->unk18) != 0 && D_L16_001E98D8 == D_001A71A0[0]) {
-            *(f32 *)(ball + 0x18) = *(f32 *)(pvars->unk10 + 0x18) + 1.618f + D_L16_001DF4E4;
-            func_L01_004450F0(ball, 2, -1);
+        vec_add_ab(ball + 0x10, ball + 0x10, &pvars->velocity);
+        if (coll_sphere_push(ball_pos, 0, ball, pvars->radius) != 0 && coll_hit_moby == hero_moby[0]) {
+            *(f32 *)(ball + 0x18) = *(f32 *)(pvars->boss_moby + 0x18) + 1.618f + energy_ball_floor_height_offset;
+            moby_set_state(ball, 2, -1);
         }
-        floor_z = *(f32 *)(pvars->unk10 + 0x18) + 1.618f + D_L16_001DF4E4;
+        floor_z = *(f32 *)(pvars->boss_moby + 0x18) + 1.618f + energy_ball_floor_height_offset;
         if (*(f32 *)(ball + 0x18) <= floor_z) {
             *(f32 *)(ball + 0x18) = floor_z;
-            func_L01_004450F0(ball, 2, -1);
+            moby_set_state(ball, 2, -1);
         }
-        for (i = 0; i < D_L16_001DF5E0; i++) {
+        for (i = 0; i < energy_ball_trail_count; i++) {
             dir_003E6D40(&pos, pvars);
             vec_add_ba(&pos, ball + 0x10, &pos);
             pp = &pos;
             qzero(&a);
-            a.w = D_L16_001DF5E8;
+            a.w = energy_ball_trail_particle_size;
             vec_add_ab(&a, &a, &pvars->unk30);
             qzero(&b);
             vec_add_ab(&b, &b, &pvars->unk30);
-            func_L01_00463378(pp, &a, &b, D_L16_001DF5F0, D_L16_001DF5F0, 1, 0x19,
-                              (func_00382498(10, 20) * 5 + 2) / 6, D_L16_001DF5EC);
+            particle_spawn_three_phase(pp, &a, &b, energy_ball_trail_colour, energy_ball_trail_colour, 1, 0x19,
+                              (rand_int(10, 20) * 5 + 2) / 6, D_L16_001DF5EC);
         }
-        if (D_L16_001DFC40 >= pvars->unk8) {
-            func_003C4138((f32 *)pvars, 0.0f, 0.0099667767f);
+        if (frame_counter >= pvars->shrink_start_frame) {
+            approach_float((f32 *)pvars, 0.0f, 0.0099667767f);
         }
         if (pvars->unk0 <= 0.0f) {
-            func_003C2880(ball);
+            moby_remove(ball);
             return;
         }
         break;
     case 2:
-        if (func_L01_004561B8(ball) != 0) {
-            qzero(&pvars->unk20);
-            pvars->unk0 = pvars->unk18;
-            *(f32 *)(ball + 0x18) = *(f32 *)(pvars->unk10 + 0x18) + 1.618f + D_L16_001DF4E4;
+        if (moby_state_entered(ball) != 0) {
+            qzero(&pvars->velocity);
+            pvars->unk0 = pvars->radius;
+            *(f32 *)(ball + 0x18) = *(f32 *)(pvars->boss_moby + 0x18) + 1.618f + energy_ball_floor_height_offset;
             ball[0x23] = 0x80;
-            func_L01_004AAC98(0xB, 0, ball, 0x1A0A);
-            func_L16_003E7350(ball, &pvars->unk30, 1);
+            class_sound_play(0xB, 0, ball, 0x1A0A);
+            kerwan_energy_ball_arcs_update(ball, &pvars->unk30, 1);
         }
-        max_radius = pvars->unk0 * D_L16_001DF4E8;
-        func_003C4138(&pvars->unk18, max_radius, D_L16_001DF4EC);
-        if (pvars->unk10 != 0) {
-            pvars->unk30 = *(u128_t *)(func_003C4D58(pvars->unk10) + 0x10);
+        max_radius = pvars->unk0 * energy_ball_shockwave_radius_scale;
+        approach_float(&pvars->radius, max_radius, energy_ball_shockwave_grow_step);
+        if (pvars->boss_moby != 0) {
+            pvars->unk30 = *(u128_t *)(moby_moving_collision(pvars->boss_moby) + 0x10);
         }
         vec_add_ab(ball + 0x10, ball + 0x10, &pvars->unk30);
-        if (0.0f < pvars->unk14) {
-            dist = func_0038CF38(ball_pos, D_001A4C60);
-            if (dist < pvars->unk18 && pvars->unk18 - D_L16_001DF4E0 < dist) {
-                hero = D_001A4C60 - 0x80;
-                if (*(f32 *)(hero + 0x88) < *(f32 *)(ball + 0x18)) {
+        if (0.0f < pvars->damage) {
+            dist = vec_distance_xy(ball_pos, hero_position);
+            if (dist < pvars->radius && pvars->radius - energy_ball_shockwave_width < dist) {
+                ratchet = hero_position - 0x80;
+                if (*(f32 *)(ratchet + 0x88) < *(f32 *)(ball + 0x18)) {
                     qzero(&pos);
                     qzero(&a);
-                    func_L01_00446A70(*(s32 *)(hero + 0x25C0), pvars->unk4, D_L16_001DF4DC, &pos, &a, pvars->unk14);
-                    pvars->unk14 = 0.0f;
+                    damage_queue_add(*(s32 *)(ratchet + 0x25C0), pvars->unk4, energy_ball_shockwave_damage_flags, &pos, &a, pvars->damage);
+                    pvars->damage = 0.0f;
                 }
             }
         }
-        hit_count = func_003D4D00(ball + 0x10, 1, D_001A71A0[0], 0, pvars->unk18 + 1.5f);
+        hit_count = ball_damage(ball + 0x10, 1, hero_moby[0], 0, pvars->radius + 1.5f);
         for (j = 0; j < hit_count; j++) {
-            u8 *e = D_L16_001ED940[j];
+            u8 *e = sphere_hit_mobys_kerwan[j];
             if (e != 0 && *(s16 *)(e + 0xAA) == 0x1ADA) {
-                func_L01_003C39A8(e);
+                agent_end(e);
             }
         }
-        if (max_radius * 0.9f < pvars->unk18) {
-            fade = (max_radius - pvars->unk18) / (max_radius * 0.1f);
+        if (max_radius * 0.9f < pvars->radius) {
+            fade = (max_radius - pvars->radius) / (max_radius * 0.1f);
             if (1.0f < fade) {
                 fade = 1.0f;
             } else if (fade < 0.0f) {
@@ -178,13 +183,13 @@ void func_L16_003E6D40(u8 *ball) {
             ball[0x23] = fade * 128.0f;
         }
         if (ball[0x23] == 0) {
-            func_003C2880(ball);
+            moby_remove(ball);
             return;
         }
         break;
     }
     vec_sub_ba(&pos, ball + 0x10, &old_pos);
-    func_L16_003E7350(ball, &pos, 0);
-    func_L01_00404808(func_L16_003E7C00, ball);
+    kerwan_energy_ball_arcs_update(ball, &pos, 0);
+    draw_callback2_add(kerwan_energy_ball_draw, ball);
 }
 /* localdecomp:end func_L16_003E6D40 */

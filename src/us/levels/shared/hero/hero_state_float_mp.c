@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
 
 /* NTSC-U counterpart of func_L39_0064E8F8 (src/levels/shared/L39_0064E8F8.c) */
 /* localdecomp:start func_L39_0064C050 */
@@ -15,7 +16,7 @@ typedef struct {
     u16 h34;
     u8 p36[0xBA];
     u128_t qF0;
-} O_0064E8F8;
+} HeroFloatEffectMoby;
 typedef struct {
     u8 p0[0xA0];
     u128_t qA0;
@@ -24,19 +25,19 @@ typedef struct {
     u8 b120[8];
     s32 w128;
     u8 p12C[0x12C8];
-    O_0064E8F8 *obj;
+    HeroFloatEffectMoby *obj;
     u8 p13F8[0x112C];
-    O_0064E8F8 *src;
-} S_0064E8F8;
+    HeroFloatEffectMoby *src;
+} HeroFloatStateView;
 
-extern O_0064E8F8 *func_003BCFB0(s32, s32);
-extern void func_003C26C8(O_0064E8F8 *);
-extern s32 func_L39_005F0CE0(s32, s32, u8 *);
+extern HeroFloatEffectMoby *func_003BCFB0(s32, s32);
+extern void func_003C26C8(HeroFloatEffectMoby *);
+extern s32 moby_play_sound_mp(s32, s32, u8 *);
 extern f32 func_003887A0(void *);
 extern s32 func_L01_0040C1F8(void *, void *, f32);
-extern void func_L39_00635068(S_0064E8F8 *);
+extern void hero_float_height_update_mp_us(HeroFloatStateView *);
 
-void func_L39_0064C050(S_0064E8F8 *p)
+void hero_state_float_mp(HeroFloatStateView *p)
 {
     u8 *s;
 
@@ -51,7 +52,7 @@ void func_L39_0064C050(S_0064E8F8 *p)
             p->obj->b23 = 0;
             p->obj->h34 |= 0x800;
             func_003C26C8(p->obj);
-            func_L39_005F0CE0(0, 0, (u8 *)p->obj);
+            moby_play_sound_mp(0, 0, (u8 *)p->obj);
         }
     }
     if (p->obj != 0) {
@@ -66,6 +67,6 @@ void func_L39_0064C050(S_0064E8F8 *p)
     s = p->b120;
     p->w128 = 0;
     func_L01_0040C1F8(s, s, func_003887A0(s) * 0.92f);
-    func_L39_00635068(p);
+    hero_float_height_update_mp_us(p);
 }
 /* localdecomp:end func_L39_0064C050 */

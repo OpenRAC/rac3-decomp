@@ -1,17 +1,21 @@
 #include "common.h"
+#include "names/levels/data_39.h"
+#include "names/levels/frontbin.h"
+#include "names/levels/level_39.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0055D598 */
-extern s32 D_L39_00242914[];
-extern u8 *D_L39_0024BF5C __attribute__((section(".data")));
-extern u8 *D_L39_0024BF64 __attribute__((section(".data")));
-extern f32 D_L39_0024B3C0;
+extern s32 mp_last_local_player_index[];
+extern u8 *mp_moby_instances __attribute__((section(".data")));
+extern u8 *mp_moby_instances_last __attribute__((section(".data")));
+extern f32 hero_marker_cached_height;
 __asm__(".extern D_L39_0024B3C0, 4");
-extern u8 D_L39_0024B3B8[] __attribute__((section(".sdata")));
+extern u8 hero_marker_team_colors[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B3B8, 8");
-extern u8 *func_003C24B0(s32, s32);
-extern void func_003C7C38(void *);
+extern u8 *moby_spawn(s32, s32);
+extern void moby_update_bounds(void *);
 
-typedef struct S_0055D598 {
+typedef struct HeroMarkerMoby {
     u8 pad0[0x20];
     u8 f20;
     u8 pad21[0xF];
@@ -23,24 +27,24 @@ typedef struct S_0055D598 {
     u8 **f68;
     u8 pad6C[0xC];
     s32 f78;
-} S_0055D598;
+} HeroMarkerMoby;
 
 /* Spawns a marker moby (class 0x1935) for a hero, colored by his team, and returns it; returns 0
-   for a local hero when D_L39_00242914 is 0, or when no moby is free. It also caches, once, a
+   for a local hero when `mp_last_local_player_index` is 0, or when no moby is free. It also caches, once, a
    height 10 above the first moby of class 0x1C57. */
-S_0055D598 *func_L39_0055D598(u8 *hero) {
-    S_0055D598 *marker;
-    if (D_L39_00242914[0] == 0 && hero[0x1A14] != 0) {
+HeroMarkerMoby *hero_marker_spawn_mp(u8 *hero) {
+    HeroMarkerMoby *marker;
+    if (mp_last_local_player_index[0] == 0 && hero[0x1A14] != 0) {
         return 0;
     }
-    marker = (S_0055D598 *)func_003C24B0(0x1935, 0x80);
+    marker = (HeroMarkerMoby *)moby_spawn(0x1935, 0x80);
     if (marker != 0) {
         u8 **owner_slot = marker->f68;
-        if (D_L39_0024B3C0 == 0.0f) {
+        if (hero_marker_cached_height == 0.0f) {
             u8 *moby;
-            for (moby = D_L39_0024BF5C; moby < D_L39_0024BF64; moby += 0x100) {
+            for (moby = mp_moby_instances; moby < mp_moby_instances_last; moby += 0x100) {
                 if (*(s16 *)(moby + 0xAA) == 0x1C57) {
-                    D_L39_0024B3C0 = *(f32 *)(moby + 0x18) + 10.0f;
+                    hero_marker_cached_height = *(f32 *)(moby + 0x18) + 10.0f;
                     break;
                 }
             }
@@ -50,10 +54,10 @@ S_0055D598 *func_L39_0055D598(u8 *hero) {
         marker->f34 |= 0x110;
         marker->f32 = 0;
         marker->f20 = 0;
-        marker->f78 = ((s32 *)D_L39_0024B3B8)[*(s32 *)(hero + 0x2548)];
+        marker->f78 = ((s32 *)hero_marker_team_colors)[*(s32 *)(hero + 0x2548)];
         *owner_slot = hero;
         marker->f34 |= 0x41;
-        func_003C7C38(marker);
+        moby_update_bounds(marker);
     }
     return marker;
 }

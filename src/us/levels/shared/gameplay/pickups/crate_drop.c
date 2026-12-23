@@ -1,3 +1,5 @@
+#include "names/us/levels/level_01.h"
+#include "names/us/levels/shared.h"
 /* NTSC-U counterpart of func_L01_0033C030 (src/levels/shared/L01_0033C030.c). */
 #include "common.h"
 #include "vu0.h"
@@ -7,7 +9,7 @@ typedef struct {
     s32 w230;
     u8 p234[0x28C8 - 0x234];
     u8 b28C8;
-} Hero_0033C030;
+} CrateDropHero;
 
 typedef struct {
     u8 p0[0xF6];
@@ -16,30 +18,30 @@ typedef struct {
     u8 bFB;
     u8 pFC[0x30];
     u8 *w12C;
-} T_0033C030;
+} CrateDropVars;
 
-extern s32 D_L01_001DCFF0;
+extern s32 crate_debris_count_us;
 __asm__(".extern D_L01_001DCFF0, 4");
-extern u8 D_001A7E18[];
-extern Hero_0033C030 D_001A4BE0;
-extern u8 *D_L01_00221118[];
-extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
-extern u16 D_001A8A9C[];
+extern u8 help_slots_us[];
+extern CrateDropHero hero_us;
+extern u8 *particle_type_textures_us[];
+extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
+extern u16 crate_1fa_help_count_us[];
 
 extern s32 func_0037E1D8(s32);
-extern void func_L01_004412D0(void *, s32, s32);
-extern s32 func_L01_00417F60(s32, s32);
+extern void moby_killed_us(void *, s32, s32);
+extern s32 help_show(s32, s32);
 extern void func_L01_0044EBF8(void *, s32, f32);
-extern f32 func_L01_00440918(f32, f32);
-extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void func_0037E2F0(void *, f32, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_0046FE70(void *, void *, s32, f32);
-extern s32 func_L01_00440E98(void *, s32 *);
-extern void func_L01_0030EF98(void *, s32, s32, s32);
+extern void particle_spawn_ray_us(void *, void *, s32, f32);
+extern s32 ammo_crate_pick(void *, s32 *);
+extern void ammo_pickup_spawn_us(void *, s32, s32, s32);
 
-void func_L01_0033B940(u8 *self) {
-    T_0033C030 *t;
+void crate_drop_us(u8 *self) {
+    CrateDropVars *t;
     s32 lv;
     s32 k;
     s32 n;
@@ -53,14 +55,14 @@ void func_L01_0033B940(u8 *self) {
     vu0_v4 v2;
     f32 big;
 
-    t = *(T_0033C030 **)(self + 0x68);
+    t = *(CrateDropVars **)(self + 0x68);
     x = t->hF6 == 0;
     if (*(s16 *)(self + 0xAA) == 0x1F5 || *(s16 *)(self + 0xAA) == 0x200 ||
         *(s16 *)(self + 0xAA) == 0x1F7 || *(s16 *)(self + 0xAA) == 0x1FA) {
         x = 0;
     }
     if (x != 0) {
-        lv = D_L01_001DCFF0;
+        lv = crate_debris_count_us;
         if (lv >= 21) {
             k = 0;
         } else if (lv >= 11) {
@@ -68,41 +70,41 @@ void func_L01_0033B940(u8 *self) {
         } else {
             k = 2;
         }
-        func_L01_004412D0(self, 0x100, func_0037E1D8(2) + k);
+        moby_killed_us(self, 0x100, func_0037E1D8(2) + k);
         return;
     }
     if (*(s16 *)(self + 0xAA) == 0x1F5 || *(s16 *)(self + 0xAA) == 0x200) {
         goto tail;
     }
     if (*(s16 *)(self + 0xAA) == 0x1F7) {
-        sv = D_001A7E18;
+        sv = help_slots_us;
         if (*(u16 *)(sv + 0xF048) == 0) {
-            func_L01_00417F60(0x1406, 0x108);
+            help_show(0x1406, 0x108);
             if (*(u16 *)(sv + 0xF048) == 0) {
                 *(u16 *)(sv + 0xF048) = 1;
             }
         }
-        D_001A4BE0.b28C8 = D_001A4BE0.b28C8 + 1;
+        hero_us.b28C8 = hero_us.b28C8 + 1;
         big = 157500.0f;
-        D_001A4BE0.w230 = D_001A4BE0.w230 + 1800;
+        hero_us.w230 = hero_us.w230 + 1800;
         func_L01_0044EBF8(self, 1, 0.0f);
         k = 1;
         *(vu0_q *)&v0 = *(vu0_q *)(self + 0x10);
         v0.z = v0.z + 0.5f;
         do {
-            p = func_L01_00466F98(&v0, D_L01_001D66B0, 60, 6, 0x904020, (s32)func_L01_00440918(1.0f, -1.0f),
+            p = particle_spawn_ember_us(&v0, zero_vector_us_l01, 60, 6, 0x904020, (s32)rand_range_signed(1.0f, -1.0f),
                                   big * 6.0f, 1000.0f, 0.0f, 0.0f, 0.0f);
             if (p != 0) {
-                p[2] = D_L01_00221118[0x170 / 4][1];
+                p[2] = particle_type_textures_us[0x170 / 4][1];
             }
             k--;
         } while (k >= 0);
         k = 1;
         do {
-            p = func_L01_00466F98(&v0, D_L01_001D66B0, 60, 0x7F, 0x804020, (s32)func_L01_00440918(1.0f, -1.0f),
+            p = particle_spawn_ember_us(&v0, zero_vector_us_l01, 60, 0x7F, 0x804020, (s32)rand_range_signed(1.0f, -1.0f),
                                   big * 5.0f, 1000.0f, 0.0f, 0.0f, 0.0f);
             if (p != 0) {
-                p[2] = D_L01_00221118[0x170 / 4][0];
+                p[2] = particle_type_textures_us[0x170 / 4][0];
             }
             k--;
         } while (k >= 0);
@@ -112,7 +114,7 @@ void func_L01_0033B940(u8 *self) {
             vec_add_ab(&v1, &v1, &v0);
             vec_sub_ab(&v2, &v0, &v1);
             func_00388830(&v2, &v2, 0.333333343f);
-            func_L01_0046FE70(&v1, &v2, 0x2D, 5.0f);
+            particle_spawn_ray_us(&v1, &v2, 0x2D, 5.0f);
             n--;
         } while (n >= 0);
         goto tail;
@@ -120,8 +122,8 @@ void func_L01_0033B940(u8 *self) {
     if (*(s16 *)(self + 0xAA) == 0x1FA) {
         t->w12C[0xBC] = 1;
         *(s32 *)(t->w12C + 0xB8) = 0;
-        if (D_001A8A9C[0] == 0) {
-            func_L01_00417F60(0x1409, 0x10B);
+        if (crate_1fa_help_count_us[0] == 0) {
+            help_show(0x1409, 0x10B);
         }
         goto tail;
     }
@@ -146,14 +148,14 @@ void func_L01_0033B940(u8 *self) {
     default: sel = -1; break;
     }
     x = sel;
-    cnt = func_L01_00440E98(self, &x);
+    cnt = ammo_crate_pick(self, &x);
     for (k = 0; k < cnt; k++) {
-        func_L01_0030EF98(self + 0x10, x, -1, 0);
+        ammo_pickup_spawn_us(self + 0x10, x, -1, 0);
     }
 tail:
     if (*(s16 *)(self + 0xB4) != 0) {
         *(s16 *)(self + 0xB4) = 0;
     }
-    func_L01_004412D0(self, 0x100, 0);
+    moby_killed_us(self, 0x100, 0);
 }
 /* localdecomp:end func_L01_0033B940 */

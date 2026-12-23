@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/levels/level_24.h"
 
 /* localdecomp:start func_L24_0035A550 */
 /* Raises the hover height value at pvars +0x1BC by the given amount and lowers the two offsets
    at +0x1F4 and +0x1FC by the same, so a jump of the moby's position does not disturb its
    hovering. */
-void func_L24_0035A550(void *moby, f32 dz) {
+void hover_enemy_shift_height(void *moby, f32 dz) {
     void *pvars;
 
     pvars = *(void **)((u8 *)moby + 0x68);

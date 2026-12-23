@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* NTSC-U version of func_003E3CB0 (boot_elf): 0.02 -> 0.0166667 */
 
@@ -9,7 +10,7 @@ typedef struct {
     s16 f10;
     u16 f12;
     s16 f14, f16, f18, f1A;
-} T_3DBEC8;
+} OverlayBoxLayout;
 typedef struct {
     u8 pad0[0x40];
     s32 f40;
@@ -22,7 +23,7 @@ typedef struct {
     s16 f7C, f7E;
     s32 f80;
     u8 pad84[0x98 - 0x84];
-} S_3DBEC8;
+} OverlayDialog;
 extern s32 func_11BB58(void *, void *, s32);
 extern s32 func_11B868(void *);
 extern void func_11B2E8();
@@ -64,18 +65,18 @@ typedef struct {
     s32 f1C4;
 } P_3DCD08;
 /* localdecomp:start func_U_003E3B68 */
-extern void func_U_003E3B68(f32 *);
+extern void camera_roll_us(f32 *);
 __asm__(".extern D_U_001D950C, 4");
-extern f32 D_U_001D950C;
-extern f32 D_U_002224A0[];
-extern void func_U_003C4F38();
-extern void func_U_0038DB38();
-extern void func_U_0038D918();
-void func_U_003E3B68(f32 *arg0) {
+extern f32 overlay_camera_roll_rate_us;
+extern f32 overlay_camera_matrix_us[];
+extern void quaternion_from_axis_sine();
+extern void front_mat3_from_quat();
+extern void matrix_multiply();
+void camera_roll_us(f32 *arg0) {
     f32 a[4];
     f32 b[12];
-    ((void (*)(f32 *, f32 *, f32))func_U_003C4F38)(a, D_U_002224A0, *arg0 * (D_U_001D950C * 0.017453292f * 0.0166666675f));
-    func_U_0038DB38(a, b);
-    func_U_0038D918(D_U_002224A0, b, D_U_002224A0);
+    ((void (*)(f32 *, f32 *, f32))quaternion_from_axis_sine)(a, overlay_camera_matrix_us, *arg0 * (overlay_camera_roll_rate_us * 0.017453292f * 0.0166666675f));
+    front_mat3_from_quat(a, b);
+    matrix_multiply(overlay_camera_matrix_us, b, overlay_camera_matrix_us);
 }
 /* localdecomp:end func_U_003E3B68 */

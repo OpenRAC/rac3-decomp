@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
 /* NTSC-U version of func_0028E140 (src/mp_core/input/controller.c): its two loop bounds 3 -> 4 and 4 -> 5 */
 
@@ -26,17 +27,17 @@ typedef struct {
     u8 b54D, b54E, b54F;
     u8 pad550[0x568 - 0x550];
     s32 f568;
-} S_005C34A8;
+} MpPadState;
 
-extern u8 D_U_00241477 __attribute__((section(".data")));
+extern u8 pad_mirror_enabled_core_us __attribute__((section(".data")));
 extern s32 D_U_002412A8;
 extern s32 D_U_00241F70;
 extern f32 func_U_00280360(f32 *);
 extern f32 func_U_00280508(f32, f32);
 extern f32 func_U_00280A60(f32, f32);
 
-void func_U_0028E100(u8 *a0, u8 *a1, s32 n) {
-    S_005C34A8 *s = (S_005C34A8 *)a0;
+void mp_decode_pad_report_us(u8 *a0, u8 *a1, s32 n) {
+    MpPadState *s = (MpPadState *)a0;
     s32 w;
     s32 w2;
     s32 m;
@@ -72,7 +73,7 @@ void func_U_0028E100(u8 *a0, u8 *a1, s32 n) {
             s->g[s->idx][i] = (f32)a1[4 + i] * 0.003921569f;
         }
     }
-    if (D_U_00241477 != 0) {
+    if (pad_mirror_enabled_core_us != 0) {
         s->g[s->idx][2] = -s->g[s->idx][2];
         s->g[s->idx][0] = -s->g[s->idx][0];
         if (s->arr[s->idx] & 0x8000) {
@@ -144,7 +145,7 @@ void func_U_0028E100(u8 *a0, u8 *a1, s32 n) {
     s->f1C8 = s->f1A8;
     s->f1C0 = w;
     s->f348 = w;
-    if (D_U_00241477 != 0) {
+    if (pad_mirror_enabled_core_us != 0) {
         s->b[2] = -s->b[2];
         s->b[0] = -s->b[0];
         if (s->f1C0 & 0x8000) {

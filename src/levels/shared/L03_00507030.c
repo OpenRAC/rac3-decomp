@@ -1,11 +1,13 @@
 #include "common.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/shared/l03_00507030.h"
 
 /* localdecomp:start func_L03_00507030 */
-extern void func_L01_00516438_00507030();
+extern void gui_set_screen_size();
 
-/* Forwards to func_L01_00516438, which stores the two floats left in the argument registers
+/* Forwards to `gui_set_screen_size`, which stores the two floats left in the argument registers
    (probably the screen size) and rescales the GUI. */
 void func_L03_00507030(void) {
-    func_L01_00516438_00507030();
+    gui_set_screen_size();
 }
 /* localdecomp:end func_L03_00507030 */
