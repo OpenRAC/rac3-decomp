@@ -192,11 +192,8 @@ def table():
 
 
 def candidates():
-    us_own = set()
-    for program in PROGRAMS:
-        d = os.path.join(ROOT, "src", "us", program)
-        us_own.update((program, os.path.splitext(f)[0]) for f in (os.listdir(d) if os.path.isdir(d) else ())
-                      if f.endswith(".c"))
+    import version_map
+    us_own = {(program, name[5:]) for program, name in version_map.native_sources_by_us_name()}
     twins = {}
     for line in open(os.path.join(ROOT, "config", "us", "map.tsv")):
         c = line.rstrip("\n").split("\t")

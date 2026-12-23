@@ -46,7 +46,7 @@ libdl (MIT, © 2021 Daniel Gerendasy). Facts come from them, no code:
 - open-rac-engine seeded part of its symbol tables and moby layouts from them (its README), so
   some of the names and layouts above trace back to Horizon;
 - the names of the moby fields at 0x30-0x32 (`update_dist`, `drawn`, `draw_dist`) in
-  `src/levels/shared/L01_002F7800.c` and `src/levels/shared/L01_0035E450.c`.
+  `src/levels/shared/gameplay/pickups/bolt_coin_spin_init.c` and `src/levels/shared/ui/agent_pod_list_remove.c`.
 
 ## GCC runtime library (libgcc)
 
@@ -69,7 +69,7 @@ docs/wiki/Setup.md). The SN Systems and Sony compilers are proprietary and are n
 
 ## OpenSSL 0.9.x
 
-SHA1_Update (`func_L39_004ED888`) in `src/levels/39_multiplayer_menu/L39_004ECE38.c` is derived from OpenSSL 0.9.x.
+SHA1_Update (`func_L39_004ED888`) in `src/levels/39_multiplayer_menu/crypto/des_set_key.c` is derived from OpenSSL 0.9.x.
 This product includes software developed by the OpenSSL Project for use in
 the OpenSSL Toolkit (https://www.openssl.org/). This product includes
 cryptographic software written by Eric Young (eay@cryptsoft.com).

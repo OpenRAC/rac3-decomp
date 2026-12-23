@@ -81,9 +81,8 @@ def stem(name):
 
 def bootstrap():
     rows = lc.read_catalogue()
-    for d in os.listdir(SRC) if os.path.isdir(SRC) else []:
-        p = os.path.join(SRC, d)
-        for f in os.listdir(p):
+    for p, _, files in os.walk(SRC):
+        for f in files:
             if f.endswith(".c"):
                 with open(os.path.join(p, f), errors="replace") as fh:
                     if "localdecomp:start" in fh.read():

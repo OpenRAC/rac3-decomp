@@ -19,7 +19,7 @@ A global input sweep measured 8.8 seconds on the local filesystem, longer than i
 
 ## SPR-DMA classification
 
-The PAL boot inventory group at `003A0510` contains an eight-byte stripped tail, forty bytes of linker fill and the 32-byte SPR-DMA leaf at `003A0540`. The leaf is byte-identical to the code at frontbin `003A0140`, already final assembly under `func_003A0138` in `src/frontbin/39FDA0.c`. It keeps the assembler-reserved `$at` register as the MMIO base across four stores.
+The PAL boot inventory group at `003A0510` contains an eight-byte stripped tail, forty bytes of linker fill and the 32-byte SPR-DMA leaf at `003A0540`. The leaf is byte-identical to the code at frontbin `003A0140`, already final assembly under `func_003A0138` in `src/frontbin/ui/map_calibration_for_level.c`. It keeps the assembler-reserved `$at` register as the MMIO base across four stores.
 
 The ten `0xCDCDCDCD` fill words have no branch targets or address-word references in the loaded boot sections. The fill is classified as a linker remnant and the DMA leaf as final assembly. This contributes zero new C definitions. NTSC-U's composite inventory boundaries still need separate repair.
 

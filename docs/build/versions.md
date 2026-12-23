@@ -214,7 +214,7 @@ The NTSC-U programs are built from src/'s C and assembly, as PAL's are:
    4,686 of the 4,719 C functions that check MATCH build from C everywhere. The others stay
    assembly: libgcc's `_eh.c` (17; its `.data`, an exception table, is laid out otherwise in the
    disc), 14 functions of files that differ inside between the two discs or still hold a literal
-   address (`src/frontbin/3B0FF0.c`), and 2 that start on a 4-mod-8 address in one NTSC-U program
+   address (`src/frontbin/movie/movie_video_callback.c`), and 2 that start on a 4-mod-8 address in one NTSC-U program
    (`func_0039ADD8` in frontbin, `func_L01_004D2DC8` in level 39), where C cannot start, as in
    PAL's build. The checker still counts them in the fuzzy figure.
 
@@ -380,7 +380,7 @@ takes precedence. No new counts are inferred from the context. The original pred
 their transitive headers, flags and measured metadata are in the reuse key of `c_objects.py` and
 its input watch; the source text and profiles also participate in `config/us/map.tsv`'s hash.
 
-The seven Phoenix state handlers (`src/us/levels/func_L03_003BEFE8.c` ...) are such files: NTSC-U's
+The seven Phoenix state handlers (`src/us/levels/shared/gameplay/phoenix_collectible_update.c` ...) are such files: NTSC-U's
 60 Hz values in the PAL C (25.0f and 30.0f, 417 and 500, five turn rates five-sixths of PAL's), each
 compiled after its class's three or four functions (native C, and the twin of the last).
 The Florana class 0x1D4D update (`func_L02_003B3118`) uses three predecessors from the complete

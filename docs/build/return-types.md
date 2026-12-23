@@ -63,7 +63,7 @@ game data. On 16 threads it takes about 35 s for all 6,317 files.
     python3 tools/check_return_types.py --summary          # counts only
     python3 tools/check_return_types.py --version pal --details   # every declaration of each conflict
     python3 tools/check_return_types.py --tsv build/return_types.tsv   # all of it, one row per declaration
-    python3 tools/check_return_types.py src/levels/shared/L01_002F7800.c   # some files only
+    python3 tools/check_return_types.py src/levels/shared/gameplay/pickups/bolt_coin_spin_init.c   # some files only
     python3 tools/check_return_types.py --save-scan scan.json   # keep what clang found ...
     python3 tools/check_return_types.py --from-scan scan.json   # ... and report from it without clang
 
@@ -107,4 +107,4 @@ it parses.
 
 952 of the PAL conflicts involve a C definition. The other 161 are functions that are still
 assembly, whose declarations disagree with each other. 80 files keep clang errors, and one
-(`src/levels/shared/L01_0045A6F0.c`) is parsed again with its cast chain blanked.
+(`src/levels/shared/gameplay/game_mode_stacked.c`) is parsed again with its cast chain blanked.

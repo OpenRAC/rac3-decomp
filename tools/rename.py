@@ -109,6 +109,87 @@ def changes(mapping, expected=None):
     return changed
 
 
+def local_changes(text, rows, root=ROOT):
+    """Apply file-local type names and unambiguous fields without editing literals."""
+    edits, members, shared = {}, {}, {}
+    words = {m[0] for m in TOKEN.finditer(text) if names.IDENT.fullmatch(m[0])}
+    for row in rows:
+        key, new, header = row["old"], row["new"], row["header"]
+        owner, _, member = key.partition(".")
+        old = member or owner
+        mapping = members if member else edits
+        if not names.IDENT.fullmatch(new) or new in KEYWORDS or not row["evidence"].strip():
+            raise ValueError(f"{key}: give a valid identifier and evidence")
+        if old not in words and new in words and not header:
+            continue
+        if header and old not in words and f'#include "{header}"' in text:
+            continue
+        if new in words or new in edits.values() or new in members.values() or old in mapping:
+            raise ValueError(f"{key}: choose a distinct identifier for {new}")
+        if re.search(r"(?m)^\s*#.*\b" + re.escape(old) + r"\b", text):
+            raise ValueError(f"{key}: review macro references first")
+        if header:
+            if member or not re.fullmatch(r"structs/[a-z0-9_]+\.h", header):
+                raise ValueError(f"{key}: use a shared structs header for a typedef")
+            include = f'#include "{header}"'
+            if include in text and old not in words:
+                continue
+            source = (root / "include" / header).read_text()
+            decl = source[source.index("typedef "):source.rindex("#endif")].strip()
+            original = re.sub(r"\b" + new + r"\b", old, decl)
+            if text.count(original) != 1:
+                raise ValueError(f"{key}: layout differs from {header}, keep this type local")
+            shared[original] = include
+        elif not re.search(r"\b(?:struct|enum|union)\s+" + re.escape(owner) + r"\b|"
+                           r"\btypedef\b(?:[^;{}]|\{[^{}]*\})*?\b" + re.escape(owner) + r"\s*;", text):
+            raise ValueError(f"{owner}: specify a type declared in this file")
+        if member:
+            bodies = re.findall(r"\b(?:struct|union)\s*(\w*)\s*\{([^{}]*)\}\s*(\w*)", text)
+            owners = [(tag, alias) for tag, body, alias in bodies if re.search(r"\b"+re.escape(old)+r"\b", body)]
+            if len(owners) != 1 or owner not in owners[0] or text.count(old) == 0:
+                raise ValueError(f"{key}: ambiguous field, keep the original spelling")
+            # A field may also be used as a local or in a header. Refuse
+            # ambiguous uses instead of changing every token with that name.
+            if any(re.search(r"\b" + re.escape(old) + r"\b", p.read_text(errors="ignore"))
+                   for p in (root / "include").rglob("*.h")):
+                raise ValueError(f"{key}: field also appears in a header, keep it local")
+        mapping[old] = new
+    for original, include in shared.items():
+        text = text.replace(original, include)
+    def replace(m):
+        word = m[0]
+        if word in members:
+            if not re.search(r"(?:\.|->)\s*$", text[:m.start()]) and not re.match(r"\s*(?:;|\[)", text[m.end():]):
+                raise ValueError(f"{word}: ambiguous member use, omit the field rename")
+            return members[word]
+        return edits.get(word, word)
+    return TOKEN.sub(replace, text)
+
+
+def type_changes(root=ROOT):
+    import csv
+    table = root / "config/type_names.tsv"
+    if not table.exists():
+        return {}
+    files = {}
+    with table.open() as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            path = root / row["file"]
+            if not path.resolve().is_relative_to(root / "src") or path.suffix != ".c":
+                raise ValueError(f"{path}: expected a source file")
+            files.setdefault(path, []).append(row)
+    changed = {}
+    for path, rows in files.items():
+        text = path.read_text()
+        try:
+            new = local_changes(text, rows, root)
+        except ValueError as exc:
+            raise ValueError(f"{path}: {exc}") from exc
+        if new != text:
+            changed[path] = new
+    return changed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -129,6 +210,11 @@ def main():
                 mapping[real] = mapping.get(old, old)
     try:
         changed = changes(mapping, None if args.address_view else expected)
+        if not args.address_view:
+            local = type_changes()
+            if local.keys() & changed.keys():
+                raise ValueError("apply mp_core identifiers before local types in the same file")
+            changed.update(local)
     except ValueError as exc:
         sys.exit(str(exc))
     if args.check:

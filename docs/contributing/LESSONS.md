@@ -390,7 +390,7 @@ misses of that round.
 - **A flag load with no branch:** a `lw` of a global and an `li 1` that nothing reads, just before a
   `+ 0.0f`, come from `(flag == 1 ? z0 : z1)` with `f32 z0 = 0.0f, z1 = 0.0f;`: the branch goes away
   and the test's loads stay. The frontend writes its widescreen rounding this way
-  (`src/frontbin/3B98A0.c`, NTSC-U `func_L10_003B3798`), and NTSC-U `func_L01_003282D8` rounds its
+  (`src/frontbin/ui/popup_draw.c`, NTSC-U `func_L10_003B3798`), and NTSC-U `func_L01_003282D8` rounds its
   panel the same way (482 to 0).
   The scheduling around it also needs the rounded values in `s32` locals, converted after the block.
 - **cse** flushes its table about every 1000 RTL insns. In long straight-line functions, which constants

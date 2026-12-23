@@ -296,7 +296,9 @@ def port(row, a, tmp):
     text = '#include "common.h"\n\n/* NTSC-U version of %s (%s): %s */\n%s' % (
         pal, program, "; ".join("%s -> %s" % ("%g" % x if k == "f" else x, "%g" % y if k == "f" else y)
                                for k, x, y in pairs if x != y), native.strip() + "\n")
-    dest = os.path.join(ROOT, "src", "us", program, "%s.c" % vm.us_name(us)[5:])
+    existing = vm.native_sources_by_us_name().get((program, vm.us_name(us)))
+    dest = (os.path.join(ROOT, existing[1]) if existing else
+            os.path.join(ROOT, "src", "us", program, "%s.c" % vm.us_name(us)[5:]))
     p2 = os.path.join(work, "native.c")
     open(p2, "w").write(text)
     ok, out = check(p2, us, program, a, extra=["--native"])

@@ -176,8 +176,9 @@ class NativeOwnerContextTest(unittest.TestCase):
 
 class ExistingNativeJoinsTest(unittest.TestCase):
     def test_all_seven_existing_joined_file_contexts_remain_valid(self):
+        native = vm.us_sources()
         for suffix in ("003BEFE8", "003BFEF0", "003C0DF8", "003C1D00", "003C2C08", "003C4A08", "003C5908"):
-            rel = "src/us/levels/func_L03_%s.c" % suffix
+            rel = native["levels", "func_L03_" + suffix]
             with self.subTest(rel=rel):
                 self.assertIn(rel, vm.us_joins())
                 sources, text = vm.native_joined_context(rel)

@@ -226,7 +226,7 @@ class WholeOwnerCheckTest(unittest.TestCase):
         scratch = Path(temporary.name)
         slice_bytes = b"mock sliced object"
         name = NAME
-        owner = "src/levels/shared/L39_0066A690.c"
+        owner = "src/levels/shared/vehicles/vehicle_update_motion.c"
         item = ("levels", name, [("level_39", 0x006683A0)], owner, False)
         options = SimpleNamespace(toolchain="compiler", runner=None, ee29=None, ee296=None)
         calls = []

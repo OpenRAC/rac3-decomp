@@ -1310,7 +1310,7 @@ and was not attempted). Only what is new compared with the level 1 to 5 sections
 - **Resolved: the incoming callee-saved register** (`func_L11_003C7B60`). It reads `$s3` before
   writing it (the player index at `0x94` of a camera pointer not yet set). That is the
   uninitialised read the honesty rules allow with a cited precedent (docs/contributing/LESSONS.md,
-  rule 3): the same lookup is matched in `src/levels/shared/L02_003C5310.c`, and rac2's
+  rule 3): the same lookup is matched in `src/levels/shared/camera/camera_volume_apply.c`, and rac2's
   `part_update_fading_split_spark_pal` reads an unset local. Its last 5 rows were a literal
   factor: gcc 2.95 loads the global of `x * 0.017453292f` first (fold moves the constant
   second), retail sets the constant first, and a scoped `f32 radians_per_degree = 0.017453292f;`
@@ -1374,7 +1374,7 @@ section). Only what is new compared with the sections above.
   `1.8133334f / d` reloads the literal after the call (47 differences) and `a = 1.8133334f; a /= d;`
   reuses the numerator's register (6). The named local keeps it in `$f20` across the call. Variant
   of the gcse float-constant recipe above, for one value read on both sides of a call.
-- **Start from the NTSC-U draft when it exists.** `src/us/levels/func_L07_003AEDE0.c` is the
+- **Start from the NTSC-U draft when it exists.** `src/us/levels/07_annihilation_nation/weapons/beam_turret_draw_charge.c` is the
   NTSC-U twin of `func_L07_003B0660` and gave the body shape on the first compile; rename the
   catalogue names and swap the PAL constants (the same recipe as "Look for a matched twin",
   extended to the `src/us/` drafts). `func_L07_00330748` likewise started from its NTSC-U draft

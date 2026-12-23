@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Move an mp_core source or combine consecutive sources in link order.
+"""Apply config/file_names.tsv with --layout [--reverse] [--dry-run].
+Move an mp_core source or combine consecutive sources in link order.
 
     python3 tools/move_src.py --dry-run OLD NEW
     python3 tools/move_src.py --plan moves.tsv
@@ -50,7 +51,7 @@ def tables(root):
 def check(root):
     files, _ = tables(root)
     aliases = unit_aliases.read(root / "config/unit_aliases.tsv")
-    if aliases.keys() - dict(files).keys():
+    if {rel for rel in aliases if rel.startswith(PREFIX)} - dict(files).keys():
         raise ValueError("unit alias points to a missing source")
     for i, (rel, start) in enumerate(files):
         group = aliases.get(rel)
@@ -209,14 +210,120 @@ def apply(root, requests, dry_run=False):
     check(root)
 
 
+# Keep the old path as well as the key. Two executables can own the same
+# address and some native units implement a different cut of the PAL code.
+LAYOUT = "config/file_names.tsv"
+REF = re.compile(r"(?<![\w/-])src/[\w./-]+\.c\b")
+
+
+def prefix(path):
+    parts = path.split("/")
+    if parts[0] != "src" or not re.fullmatch(r"src/(?:[\w-]+/)+[\w-]+\.c", path):
+        raise ValueError(f"invalid source path {path}")
+    native = parts[1] == "us"
+    program = parts[1 + native]
+    if program not in targets.EXECUTABLES and program != "levels":
+        raise ValueError(f"unknown program in {path}")
+    depth = 2 + native + (not native and program in ("levels", "boot_elf"))
+    return "/".join(parts[:depth]) + "/"
+
+
+def layout_moves(root, table, reverse=False):
+    moves, seen, keys = {}, set(), set()
+    for row in csv.DictReader(table, delimiter="\t"):
+        key, old, new = (row[k] for k in ("key", "old_path", "new_path"))
+        if prefix(old) != prefix(new) or not re.fullmatch(r"(?:[a-z0-9_]+/)*[a-z0-9_]+\.c",
+                                                          new[len(prefix(new)):]):
+            raise ValueError(f"{old}: keep the program and section, use snake_case for {new}")
+        for path in (old, new):
+            if (root / path).resolve() != root.resolve() / path:
+                raise ValueError(f"unexpected symlink at {path}")
+        if new.casefold() in seen or old in keys:
+            raise ValueError(f"duplicate path in {old} -> {new}")
+        seen.add(new.casefold())
+        keys.add(old)
+        src, dst = (new, old) if reverse else (old, new)
+        if (root / src).is_file() == (root / dst).exists():
+            raise ValueError(f"{key}: expected exactly one of {old} and {new}, check upstream moves")
+        current = src if (root / src).is_file() else dst
+        if not re.fullmatch(r"func_(?:U_)?(?:L\d\d_)?[A-F0-9]{8}", key):
+            raise ValueError(f"{old}: use the function address key")
+        first = re.search(r'localdecomp:start (func_\w+)|^\w+\("[^"]+",\s*(func_\w+)\);',
+                          (root / current).read_text(errors="replace"), re.M)
+        if not first or key not in first.groups():
+            raise ValueError(f"{current}: check first function {key}")
+        if current == src:
+            moves[src] = dst
+    existing = {p.relative_to(root).as_posix().casefold() for p in (root / "src").rglob("*.c")}
+    for dst in moves.values():
+        if dst.casefold() in existing:
+            raise ValueError(f"{dst} already exists, choose a distinct name")
+    return moves
+
+
+def layout(root, table, reverse=False, dry_run=False, check_only=False):
+    moves = layout_moves(root, table, reverse)
+    print(f"{len(moves)} pending source moves")
+    aliases = unit_aliases.read(root / "config/unit_aliases.tsv")
+    for program, target in targets.EXECUTABLES.items():
+        if program == "mp_core":
+            continue
+        for rel, start in sf.read_file_list(root / target.files):
+            if rel in moves:
+                dest = moves[rel]
+                if reverse:
+                    aliases.pop(rel, None)
+                else:
+                    section = target.unit_for(start)
+                    aliases[dest] = aliases.pop(rel, [(start, unit_aliases.name({}, target, section, rel, start))])
+            elif rel in aliases and aliases[rel][0][0] != start:
+                raise ValueError(f"{rel}: wrong unit start")
+    if check_only and moves:
+        raise ValueError("run tools/move_src.py --layout to apply file_names.tsv")
+    if not moves:
+        return
+    edits = {"config/unit_aliases.tsv": unit_aliases.render(aliases)}
+    for pattern in ("*.md", "Makefile", "config/**/*.txt", "config/**/*.tsv", "tools/**/*.py",
+                    "tests/*.py", "tests/*.c", "docs/**/*.md", "nonmatching/README.md",
+                    "include/**/*.h", ".github/**/*.md"):
+        for path in root.glob(pattern):
+            rel = path.relative_to(root).as_posix()
+            if rel in (LAYOUT, "config/unit_aliases.tsv", "config/type_names.tsv"):
+                continue
+            text = path.read_text()
+            updated = REF.sub(lambda m: moves.get(m[0], m[0]), text)
+            if updated != text:
+                if rel == "config/fakematch.tsv":
+                    lines = updated.splitlines(True)
+                    updated = "".join([s for s in lines if s.startswith("#")] +
+                                      sorted(s for s in lines if not s.startswith("#")))
+                edits[rel] = updated
+    for src, dst in moves.items():
+        if dry_run:
+            print(f"{src} -> {dst}")
+        else:
+            (root / dst).parent.mkdir(parents=True, exist_ok=True)
+            (root / src).rename(root / dst)
+    if not dry_run:
+        for rel, text in edits.items():
+            (root / rel).write_bytes(text.encode())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("paths", nargs="*")
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--layout", action="store_true")
+    parser.add_argument("--reverse", action="store_true")
     args = parser.parse_args()
     try:
+        if args.layout or args.reverse or (args.check and (ROOT / LAYOUT).exists()):
+            with (ROOT / LAYOUT).open() as table:
+                layout(ROOT, table, args.reverse, args.dry_run, args.check)
+            if not args.check:
+                return
         if args.check:
             print(f"{check(ROOT)} mp_core sources in link order")
         elif args.plan and not args.paths:

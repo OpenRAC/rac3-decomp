@@ -493,6 +493,11 @@ class SourceTest(unittest.TestCase):
     LEVEL39 = ROOT / "src" / "levels" / "39_multiplayer_menu"
     US_LEVELS = ROOT / "src" / "us" / "levels"
 
+    def level39_source(self, path):
+        return (self.LEVEL39 in path.parents
+                or self.US_LEVELS / self.LEVEL39.name in path.parents
+                or path.parent == self.US_LEVELS and path.name.startswith("func_L39_"))
+
     def string_problems(self, path, text):
         """What is wrong with the DNAS_STRING uses of one source file (AGENTS.md, include/dnas.h):
         each must be in a level 39 source (PAL's src/levels/39_multiplayer_menu/, or NTSC-U's own
@@ -504,7 +509,7 @@ class SourceTest(unittest.TestCase):
         if not uses:
             return out
         p = Path(path)
-        if p.parent != self.LEVEL39 and not (p.parent == self.US_LEVELS and p.name.startswith("func_L39_")):
+        if not self.level39_source(p):
             out.append("%s: DNAS_STRING outside level 39's sources" % path)
         bodies = [(m.group(1), m.start(2), m.group(2)) for m in self.C_BLOCK.finditer(text)]
         for at in uses:
@@ -551,7 +556,7 @@ class SourceTest(unittest.TestCase):
         if not uses:
             return out
         p = Path(path)
-        if p.parent != self.LEVEL39 and not (p.parent == self.US_LEVELS and p.name.startswith("func_L39_")):
+        if not self.level39_source(p):
             out.append("%s: DNAS_BYTES outside level 39's sources" % path)
         bodies = [(m.group(1), m.start(2), m.group(2)) for m in self.C_BLOCK.finditer(text)]
         for at in uses:

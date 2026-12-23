@@ -61,7 +61,7 @@ game that all of us now understand. So:
 So that two people (or their agents) don't match the same functions, matching work is coordinated
 in the pinned issue [#3, Contributor coordination](https://github.com/OpenRAC/rac3-decomp/issues/3).
 Before you start, add **one** comment there with the scope you're working on: a level, a shared
-source file such as `src/levels/shared/L01_004E7338.c`, or a directory. Keep that comment up to date
+source file such as `src/levels/shared/hero/hero_joint_and_point_effects.c`, or a directory. Keep that comment up to date
 as your scope changes, and remove a scope when it reaches `master` or you drop it. Read the other
 comments first and pick something nobody holds. The issue is a noticeboard, not a record of finished
 work: `master` is the source of truth.

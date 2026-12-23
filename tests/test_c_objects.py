@@ -63,7 +63,7 @@ class NativeLevelNameTest(unittest.TestCase):
         incumbent_us = "func_L06_00350A20"
         native = "func_U_L06_00351718"
         owner = "src/levels/shared/incumbent.c"
-        source = "src/us/levels/func_U_L06_00351718.c"
+        source = "src/us/levels/shared/moby/megabot_fire_gun.c"
         old = [(6, 0x00350A20), (14, 0x00354DB0)]
         new = [(6, 0x00351718), (14, 0x00355B68)]
         catalogue = [(incumbent_us, "shared", 12, "old", False, old), (pal, "shared", 240, "new", False, new)]

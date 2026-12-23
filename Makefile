@@ -68,7 +68,7 @@ PYTHON ?= python
 TEXT_PARTS := config/frontbin/text_parts.txt
 # .text sources: one C file per original source file, in link order in
 # config/frontbin/src_files.txt (see tools/srcfiles.py and tools/build_text.py).
-SRC_FILES := $(wildcard src/frontbin/*.c) config/frontbin/src_files.txt
+SRC_FILES := $(wildcard src/frontbin/*.c src/frontbin/*/*.c) config/frontbin/src_files.txt
 TEXT_DEPS := $(SRC_FILES) $(TEXT_PARTS) tools/build_text.py tools/ee29.py tools/srcfiles.py tools/asm_filter.py tools/targets.py config/frontbin/divs_nops.txt config/frontbin/sq_ra_funcs.txt
 
 # --- data segments: splat's whole-segment disassembly, one .o each -------
@@ -173,8 +173,8 @@ BOOT_TARGET  := $(BOOT_BUILD)/boot_elf.elf
 BOOT_BIN     := $(BOOT_BUILD)/boot_elf.bin
 BOOT_TABLES  := config/boot_elf/src_files.txt config/boot_elf/text_parts.txt config/boot_elf/divs_nops.txt config/boot_elf/sq_ra_funcs.txt
 BOOT_TOOLS   := tools/build_text.py tools/ee29.py tools/srcfiles.py tools/asm_filter.py tools/targets.py
-BOOT_CORE_DEPS := $(wildcard src/boot_elf/core/*.c) $(BOOT_TABLES) $(BOOT_TOOLS)
-BOOT_TEXT_DEPS := $(wildcard src/boot_elf/text/*.c) $(BOOT_TABLES) $(BOOT_TOOLS)
+BOOT_CORE_DEPS := $(wildcard src/boot_elf/core/*.c src/boot_elf/core/*/*.c) $(BOOT_TABLES) $(BOOT_TOOLS)
+BOOT_TEXT_DEPS := $(wildcard src/boot_elf/text/*.c src/boot_elf/text/*/*.c) $(BOOT_TABLES) $(BOOT_TOOLS)
 BOOT_CORE_OBJ  := $(BOOT_BUILD)/src/core.c.o
 BOOT_TEXT_OBJ  := $(BOOT_BUILD)/src/text.c.o
 
@@ -249,7 +249,7 @@ I5_LD      := linker_scripts/i5bootn.ld
 I5_TARGET  := $(I5_BUILD)/i5bootn.elf
 I5_BIN     := $(I5_BUILD)/i5bootn.bin
 I5_TABLES  := config/i5bootn/src_files.txt config/i5bootn/text_parts.txt config/i5bootn/divs_nops.txt config/i5bootn/sq_ra_funcs.txt
-I5_DEPS    := $(wildcard src/i5bootn/*.c) $(wildcard src/i5bootn/libgcc/*.c) $(wildcard src/libgcc/*.h) $(I5_TABLES) tools/build_text.py tools/ee29.py tools/srcfiles.py tools/asm_filter.py tools/targets.py
+I5_DEPS    := $(wildcard src/i5bootn/*.c src/i5bootn/*/*.c) $(wildcard src/libgcc/*.h) $(I5_TABLES) tools/build_text.py tools/ee29.py tools/srcfiles.py tools/asm_filter.py tools/targets.py
 I5_TEXT_OBJ := $(I5_BUILD)/src/text.c.o
 I5_ASM_OBJS := $(I5_BUILD)/asm/i5bootn/header.s.o $(I5_BUILD)/asm/i5bootn/trailer.s.o \
                $(patsubst %,$(I5_BUILD)/asm/i5bootn/data/%.data.s.o,data rodata_a rodata_b)

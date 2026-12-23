@@ -62,7 +62,14 @@ def object_stem(rel):
     in both the PAL work directory and the NTSC-U whole-file cache."""
     path = rel.replace("\\", "/")
     stem = os.path.splitext(path)[0]
-    return stem[len("src/mp_core/"):] if path.startswith("src/mp_core/") else os.path.basename(stem)
+    if path.startswith("src/mp_core/"):
+        return stem[len("src/mp_core/"):]
+    # The Windows make targets copy flat object directories. Preserve
+    # the subsystem in the stem even when two files have the same name.
+    for root in ("src/boot_elf/core/", "src/boot_elf/text/", "src/frontbin/", "src/i5bootn/"):
+        if path.startswith(root) and not path.startswith(root + "libgcc/"):
+            return stem[len(root):].replace("/", "__")
+    return os.path.basename(stem)
 
 
 def file_for_address(files, addr):

@@ -6,7 +6,7 @@
     python3 tools/check_return_types.py --summary            # the counts only
     python3 tools/check_return_types.py --tsv build/rt.tsv   # every declaration of every conflict
     python3 tools/check_return_types.py --strict             # exit 1 when there is a conflict
-    python3 tools/check_return_types.py src/levels/shared/L01_002F7800.c ...   # some files only
+    python3 tools/check_return_types.py src/levels/shared/gameplay/pickups/bolt_coin_spin_init.c ...   # some files only
 
 Report-only (docs/build/return-types.md): the exit code is 0 whatever it finds, unless --strict.
 

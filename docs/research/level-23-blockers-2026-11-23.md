@@ -12,13 +12,13 @@ Level 23 (Holostar Studios, Clank) has 168 of its 171 PAL functions in C once th
 
 A particle effect for the Clank sections: it picks a slot by `owner == hero.hero_moby`, then runs a state machine on `self[0x20]` that spawns and fades particles and sparkles.
 
-**Earlier assessment.** This function was first thought to need hardcoded addresses, because it reads `lui %hi(D_1A4BE0)` plus offsets 0x25C0 and 0x25E4. Those are fields of the hero struct (`include/structs/hero.h`: `hero_moby` and `body_kind`), and `src/levels/10_zeldrin_starport/L10_003831C8.c` already reads them that way. So legal C can reach them.
+**Earlier assessment.** This function was first thought to need hardcoded addresses, because it reads `lui %hi(D_1A4BE0)` plus offsets 0x25C0 and 0x25E4. Those are fields of the hero struct (`include/structs/hero.h`: `hero_moby` and `body_kind`), and `src/levels/10_zeldrin_starport/gameplay/auto_aim_find_target.c` already reads them that way. So legal C can reach them.
 
 **Build needs.** The vu0.h helpers fail to compile with `L23_003098F8.c`'s flags (`vf17 was spilled for class VU_REGS`). The function needs a file line of its own: `-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as`, like `L23_00374F78.c`.
 
 **The blocker.** Retail does one `vadd` and stores the result twice: at 0x309C18/0x309C20, and at 0x30A1BC/0x30A1D8, where the second store sits in a `bc1t` delay slot. No helper in `include/vu0.h` stores a result twice, and two helper calls are not merged by the compiler. `vec_add_ab` followed by a quadword copy or `vec_copy` costs one extra `lqc2` at each site, and the second store moves.
 
-`src/levels/shared/L01_00462978.c` does a vadd with two stores as one inline asm string. Separate vu0 asm statements in the vu0.h helper style come closer (717 of 842 equal when aligned), but they are new inline asm, which the matching rules do not allow, and they still do not match. An exact match needs a two-destination helper in `include/vu0.h`, which is the maintainers' decision.
+`src/levels/shared/particles/particle_types_init.c` does a vadd with two stores as one inline asm string. Separate vu0 asm statements in the vu0.h helper style come closer (717 of 842 equal when aligned), but they are new inline asm, which the matching rules do not allow, and they still do not match. An exact match needs a two-destination helper in `include/vu0.h`, which is the maintainers' decision.
 
 **Findings that carry over:**
 

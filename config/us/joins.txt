@@ -7,16 +7,16 @@
 # config/us/text_parts.txt must hold the same flags as the file of that C.
 #
 # The Phoenix state handlers (config/levels/joins.txt).
-src/us/levels/func_L03_003BEFE8.c
-src/us/levels/func_L03_003BFEF0.c
-src/us/levels/func_L03_003C0DF8.c
-src/us/levels/func_L03_003C1D00.c
-src/us/levels/func_L03_003C2C08.c
-src/us/levels/func_L03_003C4A08.c
-src/us/levels/func_L03_003C5908.c
+src/us/levels/shared/gameplay/phoenix_collectible_update.c
+src/us/levels/shared/gameplay/phoenix_collectible_b2_update.c
+src/us/levels/shared/gameplay/phoenix_collectible_b3_update.c
+src/us/levels/shared/gameplay/phoenix_collectible_b4_update.c
+src/us/levels/shared/gameplay/phoenix_collectible_b5_update.c
+src/us/levels/shared/gameplay/phoenix_collectible_b7_update.c
+src/us/levels/shared/gameplay/phoenix_collectible_b8_update.c
 
 # Class 0x1D4D update after the C in its complete original PAL owner.
-src/us/levels/func_L02_003B3118.c
+src/us/levels/shared/gameplay/sparkle_burst_spawn_3.c
 
 # Class 0x1D53 update after its real initializer and shared pose.
-src/us/levels/func_L03_003C3B00.c
+src/us/levels/shared/gameplay/phoenix_collectible_b6_update_2.c

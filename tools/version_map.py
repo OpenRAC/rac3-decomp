@@ -635,6 +635,7 @@ def file_hashes():
     out = {}
     import level_tree
     parts = level_tree.read_parts()
+    native_parts = us_parts()
     for root in ("src",):
         for d, _, fs in os.walk(os.path.join(ROOT, root)):
             for f in fs:
@@ -644,7 +645,7 @@ def file_hashes():
                         data = fh.read()
                     h = hashlib.sha1(data)
                     h.update(parts.get(rel, "").encode())
-                    h.update(us_parts().get(rel, "").encode())
+                    h.update(native_parts.get(rel, "").encode())
                     if b"DNAS_BEGIN(" in data:
                         # C with protected DNAS blocks also depends on both discs' tables of their
                         # random words (tools/dnas.py): a table written again is a change to carry

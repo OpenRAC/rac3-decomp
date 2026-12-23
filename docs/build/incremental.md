@@ -77,7 +77,7 @@ clean build's.
 | clean (`--no-cache`) | 52.7 s | 383.9 s | everything | frontbin, boot_elf, levels 1, 16, 44 `MATCH` |
 | first run with the cache (empty) | 47.8 s | 387.4 s | everything (and kept) | all `MATCH`; every ELF and binary identical |
 | again, nothing changed | 9.7 s | 39.2 s | nothing: 1,713 steps reused in frontbin, 5,243 to 8,716 per level | the same |
-| a comment in `src/frontbin/381080.c` and in `src/levels/shared/L01_002F7800.c` (in all four levels) | 9.8 s | 40.2 s | that file's compile (its assembly came out the same, so its object was reused) | the same |
+| a comment in `src/frontbin/ui/front_screen_bottom_line_draw.c` and in `src/levels/shared/gameplay/pickups/bolt_coin_spin_init.c` (in all four levels) | 9.8 s | 40.2 s | that file's compile (its assembly came out the same, so its object was reused) | the same |
 | a code change in `L01_002F7800.c` (`i < 10` to `i < 11`) | 10.3 s | 38.8 s | 7 steps in levels 1 and 16, the two of the four that have its functions | levels 1 and 16 do not match (`func_L01_002F7808 +0x3C: the instruction differs`): the change is built |
 | the change undone | 10.8 s | 40.4 s | nothing (the earlier objects) | all `MATCH`; identical |
 

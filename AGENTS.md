@@ -228,7 +228,7 @@ Ps2EeAs cannot read the assembler macros its `.s` uses
   values, where the compiler emits it in that order; the level build checks it word for word with the
   tables (docs/build/levels.md, "Read-only data of a level file"). Only where the level's data shows
   it: `D_L01_002BE708` and `D_L01_002BE820`, after `func_L01_002F78B0` in
-  src/levels/shared/L01_002F7800.c.
+  src/levels/shared/gameplay/pickups/bolt_coin_spin_init.c.
 - **`$gp` differs per program** (`config/gp.tsv`): the multiplayer levels have their own. A
   `$gp`-relative global in code they have is named by its slot, `D_XXXXXXXX_sda`
   (docs/build/globals.md).

@@ -37,27 +37,27 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 26 | `if ( v < 0 ) {` | `if (rem < 0) {` (func_L01_003B4D80, src/levels/shared/L01_003B4D80.c:88) |
-| 24 | `F ( ( v >= N ) ? N : v , 0 , 0 ) ;` | `func_L01_004E5C08((t9CA >= 9) ? 8 : t9CA, 0, 0);` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:437) |
-| 24 | `if ( v < 0 ) v = 0 ;` | `if (width < 0) width = 0;` (func_00396E18, src/boot_elf/text/396E18.c:86) |
-| 24 | `if ( v == v -> m . m ) v -- ;` | `if (py == g->d.y) py--;` (func_L01_003EFB38, src/levels/shared/L01_003EB9C8.c:2396) |
-| 23 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (u = 0; u < 4; u++) {` (func_L20_003CF108, src/levels/20_final_boss/L20_003CF108.c:183) |
-| 23 | `if ( v >= N ) {` | `if (k >= 5) {` (func_L23_004CFA98, src/levels/23_holostar_studios_clank/L23_004CFA98.c:121) |
-| 21 | `return v ;` | `return r;` (func_00396A70, src/boot_elf/text/396A70.c:404) |
-| 20 | `if ( ( v >> N ) == 0 ) {` | `if ((a >> 7) == 0) {` (func_L01_00379398, src/levels/shared/L01_00379368.c:131) |
+| 26 | `if ( v < 0 ) {` | `if (rem < 0) {` (func_L01_003B4D80, src/levels/shared/gameplay/challenge_hud_update.c:88) |
+| 24 | `F ( ( v >= N ) ? N : v , 0 , 0 ) ;` | `func_L01_004E5C08((t9CA >= 9) ? 8 : t9CA, 0, 0);` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:437) |
+| 24 | `if ( v < 0 ) v = 0 ;` | `if (width < 0) width = 0;` (func_00396E18, src/boot_elf/text/ui/hud_texture_tex0.c:86) |
+| 24 | `if ( v == v -> m . m ) v -- ;` | `if (py == g->d.y) py--;` (func_L01_003EFB38, src/levels/shared/camera/camera_scripted_init.c:2396) |
+| 23 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (u = 0; u < 4; u++) {` (func_L20_003CF108, src/levels/20_final_boss/effects/twin_lightning_bolt_draw.c:183) |
+| 23 | `if ( v >= N ) {` | `if (k >= 5) {` (func_L23_004CFA98, src/levels/23_holostar_studios_clank/hero/hero_handle_hit.c:121) |
+| 21 | `return v ;` | `return r;` (func_00396A70, src/boot_elf/text/ui/hud_ammo_item.c:404) |
+| 20 | `if ( ( v >> N ) == 0 ) {` | `if ((a >> 7) == 0) {` (func_L01_00379398, src/levels/shared/ui/holo_shield_fold.c:131) |
 
 Most frequent shapes and the C behind them:
 
 - **19 x** `dsrl v1,v2,s ; movz a1,v2,v1`
-  - 19 x `if ( ( v >> N ) == 0 ) {`, e.g. `if ((a >> 7) == 0) {` (func_L01_00379398, src/levels/shared/L01_00379368.c:131)
+  - 19 x `if ( ( v >> N ) == 0 ) {`, e.g. `if ((a >> 7) == 0) {` (func_L01_00379398, src/levels/shared/ui/holo_shield_fold.c:131)
 - **15 x** `addiu v1,s1,-1 ; movn v1,v2,s1`
-  - 5 x `if ( v == 0 ) v -- ;`, e.g. `if (n == 0) n--;` (func_L01_002F88E0, src/levels/shared/L01_002F7800.c:76)
-  - 4 x `if ( v == 0 )`, e.g. `if (spin == 0)` (func_L19_003C41F0, src/levels/19_thran_asteroid_belt/L19_003C41F0.c:72)
-  - 3 x `if ( ! v ) v -- ;`, e.g. `if (!sign) sign--;` (func_L03_003C1280, src/levels/03_starship_phoenix/L03_003C1280.c:40)
+  - 5 x `if ( v == 0 ) v -- ;`, e.g. `if (n == 0) n--;` (func_L01_002F88E0, src/levels/shared/gameplay/pickups/bolt_coin_spin_init.c:76)
+  - 4 x `if ( v == 0 )`, e.g. `if (spin == 0)` (func_L19_003C41F0, src/levels/19_thran_asteroid_belt/gameplay/impact_burst_spawn_alt.c:72)
+  - 3 x `if ( ! v ) v -- ;`, e.g. `if (!sign) sign--;` (func_L03_003C1280, src/levels/03_starship_phoenix/gameplay/phoenix_collectible_b2_glow_draw.c:40)
 - **15 x** `lw a1,s(s1) ; sll a2,s2,2 ; lw v1,0(s1) ; addu a2,a2,a1 ; addu v2,v2,a1 ; lw a1,0(v2) ; jalr v1 ; lw a3,0(a2) ; andi v1,v1,i16 ; movn s3,s2,v1`
-  - 15 x `if ( ( u8 ) v -> m ( v -> m [ v ] , v -> m [ v ] ) ) {`, e.g. `if ((u8)q->cmp(q->arr[child], q->arr[r])) {` (func_L39_006CD808, src/levels/39_multiplayer_menu/L39_006CCE90.c:709)
+  - 15 x `if ( ( u8 ) v -> m ( v -> m [ v ] , v -> m [ v ] ) ) {`, e.g. `if ((u8)q->cmp(q->arr[child], q->arr[r])) {` (func_L39_006CD808, src/levels/39_multiplayer_menu/network/mp_account_login.c:709)
 - **14 x** `nor v1,zero,a1 ; movz a1,v2,v1`
-  - 14 x `if ( v == - 1 ) {`, e.g. `if (first == -1) {` (func_L39_00693F70, src/levels/39_multiplayer_menu/L39_00693F70.c:207)
+  - 14 x `if ( v == - 1 ) {`, e.g. `if (first == -1) {` (func_L39_00693F70, src/levels/39_multiplayer_menu/network/mp_clan_screen_input.c:207)
 
 <a id="set-less"></a>
 ## slt / sltu / slti / sltiu
@@ -68,30 +68,30 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 1113 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 8; i++) {` (func_L07_0035CA80, src/levels/07_annihilation_nation/L07_0035CA80.c:9) |
-| 398 | `for ( v = 0 ; v < N ; v += N ) {` | `for (i = 0; i < 40; i += 5) {` (func_L39_0051DD30, src/levels/shared/L39_0051CEF8.c:591) |
-| 273 | `switch ( v [ N ] ) {` | `switch (a[0x20]) {` (func_L03_00321DD0, src/levels/03_starship_phoenix/L03_00321DD0.c:41) |
-| 227 | `switch ( v -> m ) {` | `switch (self->b20) {` (func_L02_00350478, src/levels/02_florana/L02_00350478.c:209) |
-| 214 | `switch ( v ) {` | `switch (action) {` (func_L02_004D36C0, src/levels/02_florana/L02_004D36C0.c:225) |
-| 206 | `for ( v = 0 ; v < v -> m ; v ++ ) {` | `for (k = 0; k < p->count; k++) {` (func_L39_006CD808, src/levels/39_multiplayer_menu/L39_006CCE90.c:730) |
-| 205 | `if ( v < N ) {` | `if (t1B8 < 0xC) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:450) |
-| 193 | `if ( v >= N ) {` | `if (frames >= 0x1A) {` (func_L02_004DA1D0, src/levels/02_florana/L02_004DA1D0.c:1694) |
+| 1113 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 8; i++) {` (func_L07_0035CA80, src/levels/07_annihilation_nation/gameplay/agent_of_doom_unregister.c:9) |
+| 398 | `for ( v = 0 ; v < N ; v += N ) {` | `for (i = 0; i < 40; i += 5) {` (func_L39_0051DD30, src/levels/shared/network/mp_morph_creature_update.c:591) |
+| 273 | `switch ( v [ N ] ) {` | `switch (a[0x20]) {` (func_L03_00321DD0, src/levels/03_starship_phoenix/gameplay/phoenix_story_update.c:41) |
+| 227 | `switch ( v -> m ) {` | `switch (self->b20) {` (func_L02_00350478, src/levels/02_florana/gameplay/swamp_monster_update.c:209) |
+| 214 | `switch ( v ) {` | `switch (action) {` (func_L02_004D36C0, src/levels/02_florana/hero/hero_change_state_florana.c:225) |
+| 206 | `for ( v = 0 ; v < v -> m ; v ++ ) {` | `for (k = 0; k < p->count; k++) {` (func_L39_006CD808, src/levels/39_multiplayer_menu/network/mp_account_login.c:730) |
+| 205 | `if ( v < N ) {` | `if (t1B8 < 0xC) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:450) |
+| 193 | `if ( v >= N ) {` | `if (frames >= 0x1A) {` (func_L02_004DA1D0, src/levels/02_florana/hero/hero_transitions_florana.c:1694) |
 
 Most frequent shapes and the C behind them:
 
 - **154 x** `lui v1,%hi ; addiu t1,v1,%lo ; move a1,zero ; addiu a1,a1,s ; slti a2,a1,i16 ; bnez a2,Lb ; addiu a3,a3,1`
-  - 154 x `for ( v = 0 ; v < N ; v += N ) {`, e.g. `for (i = 0; i < 40; i += 5) {` (func_L39_0051DD30, src/levels/shared/L39_0051CEF8.c:591)
+  - 154 x `for ( v = 0 ; v < N ; v += N ) {`, e.g. `for (i = 0; i < 40; i += 5) {` (func_L39_0051DD30, src/levels/shared/network/mp_morph_creature_update.c:591)
 - **51 x** `lbu v1,p2(s1) ; addiu a1,v1,-1 ; sltiu v2,a1,s ; beqz v2,Lf ; lui v1,%hi ; sll v2,a1,2 ; addiu v1,v1,%lo ; addu v2,v2,v1 ; lw a1,0(v2) ; jr a1 ; nop`
-  - 24 x `switch ( v [ N ] ) {`, e.g. `switch (self[0x20]) {` (func_L07_003B28C8, src/levels/07_annihilation_nation/L07_003AF600.c:1304)
-  - 18 x `switch ( v -> m ) {`, e.g. `switch (self->b20) {` (func_L02_00350478, src/levels/02_florana/L02_00350478.c:209)
-  - 7 x `switch ( F ( v , N ) ) {`, e.g. `switch (U8(a, 0x20)) {` (func_L08_0039B088, src/levels/08_aquatos/L08_0039B088.c:213)
+  - 24 x `switch ( v [ N ] ) {`, e.g. `switch (self[0x20]) {` (func_L07_003B28C8, src/levels/07_annihilation_nation/weapons/turret_aim_at_target.c:1304)
+  - 18 x `switch ( v -> m ) {`, e.g. `switch (self->b20) {` (func_L02_00350478, src/levels/02_florana/gameplay/swamp_monster_update.c:209)
+  - 7 x `switch ( F ( v , N ) ) {`, e.g. `switch (U8(a, 0x20)) {` (func_L08_0039B088, src/levels/08_aquatos/gameplay/splitter_large_update.c:213)
 - **44 x** `lbu v1,p2(s1) ; sltiu v2,v1,s ; beqz v2,Lf ; lui v2,%hi ; sll v1,v1,2 ; addiu v2,v2,%lo ; addu v1,v1,v2 ; lw a1,0(v1) ; jr a1 ; nop`
-  - 26 x `switch ( v [ N ] ) {`, e.g. `switch (a[0x20]) {` (func_L03_00321DD0, src/levels/03_starship_phoenix/L03_00321DD0.c:41)
-  - 17 x `switch ( v -> m ) {`, e.g. `switch (a->b20) {` (func_L03_003993A0, src/levels/03_starship_phoenix/L03_00399278.c:130)
-  - 1 x `switch ( * ( u8 * ) ( v + N ) ) {`, e.g. `switch (*(u8 *)(arg0 + 0x20)) {` (func_L03_003A2398, src/levels/03_starship_phoenix/L03_003A2398.c:53)
+  - 26 x `switch ( v [ N ] ) {`, e.g. `switch (a[0x20]) {` (func_L03_00321DD0, src/levels/03_starship_phoenix/gameplay/phoenix_story_update.c:41)
+  - 17 x `switch ( v -> m ) {`, e.g. `switch (a->b20) {` (func_L03_003993A0, src/levels/03_starship_phoenix/gameplay/fade_out_on_trigger_update.c:130)
+  - 1 x `switch ( * ( u8 * ) ( v + N ) ) {`, e.g. `switch (*(u8 *)(arg0 + 0x20)) {` (func_L03_003A2398, src/levels/03_starship_phoenix/system/teleporter_pad_update.c:53)
 - **33 x** `lbu v1,p2(s1) ; sltiu v2,v1,s ; beqz v2,Lf ; lw s2,i16(s1) ; lui v2,%hi ; sll v1,v1,2 ; addiu v2,v2,%lo ; addu v1,v1,v2 ; lw a1,0(v1) ; jr a1 ; nop`
-  - 25 x `switch ( v [ N ] ) {`, e.g. `switch (obj[0x20]) {` (func_L07_003D7048, src/levels/07_annihilation_nation/L07_003D7048.c:37)
-  - 8 x `switch ( v -> m ) {`, e.g. `switch (m->b20) {` (func_L01_0032ADF0, src/levels/01_veldin/L01_0032ADF0.c:52)
+  - 25 x `switch ( v [ N ] ) {`, e.g. `switch (obj[0x20]) {` (func_L07_003D7048, src/levels/07_annihilation_nation/gameplay/shock_trap_update.c:37)
+  - 8 x `switch ( v -> m ) {`, e.g. `switch (m->b20) {` (func_L01_0032ADF0, src/levels/01_veldin/vehicles/veldin_ship_flight_update.c:52)
 
 <a id="branch-likely"></a>
 ## Branch-likely with a filled delay slot
@@ -102,32 +102,32 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 451 | `if ( v != 0 ) {` | `if (e != 0) {` (func_L14_0040EC48, src/levels/14_koros/L14_0040E918.c:188) |
-| 245 | `if ( v == 0 ) {` | `if (fn == 0) {` (func_L21_00336EF0, src/levels/21_obani_draco/L21_00336EF0.c:155) |
-| 241 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 6; i++) {` (func_L20_003AF880, src/levels/20_final_boss/L20_003AF880.c:625) |
-| 229 | `if ( v < Nf ) {` | `if (d13 < 0.0f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:1315) |
-| 226 | `if ( v -> m != 0 ) {` | `if (self->f48 != 0) {` (func_L39_00681D78, src/levels/39_multiplayer_menu/L39_006818D0.c:244) |
-| 224 | `if ( F ( v ) != 0 ) {` | `if (func_L01_004561E0(m) != 0) {` (func_L01_00353EA0, src/levels/01_veldin/L01_00353EA0.c:219) |
-| 209 | `if ( v > Nf ) {` | `if (var_f12_4 > 1.0f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:486) |
-| 185 | `if ( v -> m == 0 ) {` | `if (p->f3C == 0) {` (func_L16_003E9660, src/levels/16_kerwan/L16_003E93F8.c:300) |
+| 451 | `if ( v != 0 ) {` | `if (e != 0) {` (func_L14_0040EC48, src/levels/14_koros/movie/koros_cutscene_spark_add.c:188) |
+| 245 | `if ( v == 0 ) {` | `if (fn == 0) {` (func_L21_00336EF0, src/levels/21_obani_draco/enemies/boss_fight_controller.c:155) |
+| 241 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 6; i++) {` (func_L20_003AF880, src/levels/20_final_boss/enemies/final_l20_boss_update.c:625) |
+| 229 | `if ( v < Nf ) {` | `if (d13 < 0.0f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:1315) |
+| 226 | `if ( v -> m != 0 ) {` | `if (self->f48 != 0) {` (func_L39_00681D78, src/levels/39_multiplayer_menu/ui/mp_list_box_destroy.c:244) |
+| 224 | `if ( F ( v ) != 0 ) {` | `if (func_L01_004561E0(m) != 0) {` (func_L01_00353EA0, src/levels/01_veldin/enemies/tyhrranoid_two_eyed_update.c:219) |
+| 209 | `if ( v > Nf ) {` | `if (var_f12_4 > 1.0f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:486) |
+| 185 | `if ( v -> m == 0 ) {` | `if (p->f3C == 0) {` (func_L16_003E9660, src/levels/16_kerwan/weapons/beam_burst_draw.c:300) |
 
 Most frequent shapes and the C behind them:
 
 - **42 x** `mtc1 zero,fv1 ; c.olt.s fv2,fv1 ; nop ; bc1tl Lf ; mov.s fv2,fv1`
-  - 41 x `if ( v < Nf ) {`, e.g. `if (d13 < 0.0f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:1315)
-  - 1 x `if ( v < Nf ) v = Nf ;`, e.g. `if (f < 0.0f) f = 0.0f;` (func_003C1318, src/boot_elf/text/3C1318.c:47)
+  - 41 x `if ( v < Nf ) {`, e.g. `if (d13 < 0.0f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:1315)
+  - 1 x `if ( v < Nf ) v = Nf ;`, e.g. `if (f < 0.0f) f = 0.0f;` (func_003C1318, src/boot_elf/text/network/message_screen_scene_update.c:47)
 - **40 x** `beql s1,zero,Lf ; addiu s2,s2,-1`
-  - 23 x `if ( v != 0 ) {`, e.g. `if (e != 0) {` (func_L14_0040EC48, src/levels/14_koros/L14_0040E918.c:188)
-  - 13 x `if ( v ) {`, e.g. `if (ok) {` (func_L39_006B22B0, src/levels/39_multiplayer_menu/L39_006B2120.c:100)
-  - 2 x `if ( ! v ) {`, e.g. `if (!ok) {` (func_L39_006BDAB8, src/levels/39_multiplayer_menu/L39_006BD988.c:81)
+  - 23 x `if ( v != 0 ) {`, e.g. `if (e != 0) {` (func_L14_0040EC48, src/levels/14_koros/movie/koros_cutscene_spark_add.c:188)
+  - 13 x `if ( v ) {`, e.g. `if (ok) {` (func_L39_006B22B0, src/levels/39_multiplayer_menu/network/mp_online_navigate.c:100)
+  - 2 x `if ( ! v ) {`, e.g. `if (!ok) {` (func_L39_006BDAB8, src/levels/39_multiplayer_menu/ui/mp_city_poll_channels.c:81)
 - **38 x** `jal F ; move a1,s1 ; beql v1,zero,Lf ; lbu v2,i16(s1)`
-  - 30 x `if ( F ( v ) != 0 ) {`, e.g. `if (func_L01_004561E0(m) != 0) {` (func_L01_00353EA0, src/levels/01_veldin/L01_00353EA0.c:219)
-  - 5 x `if ( F ( v ) ) {`, e.g. `if (func_L01_004561B8(s)) {` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:1073)
-  - 1 x `if ( ( ( s32 ( * ) ( void * ) ) F ) ( v ) ) {`, e.g. `if (((s32 (*)(void *))func_L21_00338D38)(arg0)) {` (func_L21_00336EF0, src/levels/21_obani_draco/L21_00336EF0.c:387)
+  - 30 x `if ( F ( v ) != 0 ) {`, e.g. `if (func_L01_004561E0(m) != 0) {` (func_L01_00353EA0, src/levels/01_veldin/enemies/tyhrranoid_two_eyed_update.c:219)
+  - 5 x `if ( F ( v ) ) {`, e.g. `if (func_L01_004561B8(s)) {` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:1073)
+  - 1 x `if ( ( ( s32 ( * ) ( void * ) ) F ) ( v ) ) {`, e.g. `if (((s32 (*)(void *))func_L21_00338D38)(arg0)) {` (func_L21_00336EF0, src/levels/21_obani_draco/enemies/boss_fight_controller.c:387)
 - **38 x** `jal F ; move a1,s1 ; bnel v1,zero,Lb ; lbu v1,i16(s2)`
-  - 27 x `if ( F ( ( u8 * ) v ) == 0 ) {`, e.g. `if (func_L39_006D8AD8((u8 *)g) == 0) {` (func_L39_006CCE90, src/levels/39_multiplayer_menu/L39_006CCE90.c:91)
-  - 8 x `if ( ! F ( ( u8 * ) v ) ) {`, e.g. `if (!func_L39_006D8AD8((u8 *)g)) {` (func_L39_006CD038, src/levels/39_multiplayer_menu/L39_006CCE90.c:185)
-  - 3 x `if ( F ( v ) == 0 ) {`, e.g. `if (func_L39_006D8AD8(p) == 0) {` (func_L39_006DB450, src/levels/39_multiplayer_menu/L39_006D9FD8.c:1074)
+  - 27 x `if ( F ( ( u8 * ) v ) == 0 ) {`, e.g. `if (func_L39_006D8AD8((u8 *)g) == 0) {` (func_L39_006CCE90, src/levels/39_multiplayer_menu/network/mp_account_login.c:91)
+  - 8 x `if ( ! F ( ( u8 * ) v ) ) {`, e.g. `if (!func_L39_006D8AD8((u8 *)g)) {` (func_L39_006CD038, src/levels/39_multiplayer_menu/network/mp_account_login.c:185)
+  - 3 x `if ( F ( v ) == 0 ) {`, e.g. `if (func_L39_006D8AD8(p) == 0) {` (func_L39_006DB450, src/levels/39_multiplayer_menu/ui/mp_channel_initialize.c:1074)
 
 <a id="gp-access"></a>
 ## $gp-relative small data
@@ -138,33 +138,33 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 379 | `v = G ;` | `t = D_001D6000_0039AC98;` (func_0039AC98, src/boot_elf/text/39AC98.c:46) |
-| 233 | `G = 0 ;` | `D_001D4E04 = 0;` (func_0013B620, src/boot_elf/core/13B620.c:59) |
-| 179 | `if ( G != 0 ) {` | `if (D_001D9348 != 0) {` (func_00388ED8, src/boot_elf/text/388A90.c:380) |
-| 175 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 4; i++) {` (func_003AF850, src/boot_elf/text/3AF850.c:31) |
-| 158 | `G = 1 ;` | `D_001D4DE8 = 1;` (func_0013BAB8, src/boot_elf/core/13B808.c:210) |
-| 154 | `G = v ;` | `D_001D62F0_0039B850 = a;` (func_0039B850, src/boot_elf/text/39B1C0.c:466) |
-| 152 | `if ( G == 0 ) {` | `if (D_001D4DA0 == 0) {` (func_0013B620, src/boot_elf/core/13B620.c:84) |
-| 132 | `for ( v = 0 ; v < G ; v ++ ) {` | `for (i = 0; i < D_L01_001DD790; i++) {` (func_L01_00363D90, src/levels/shared/L01_0035F480.c:1435) |
+| 379 | `v = G ;` | `t = D_001D6000_0039AC98;` (func_0039AC98, src/boot_elf/text/hero/gadget_read.c:46) |
+| 233 | `G = 0 ;` | `D_001D4E04 = 0;` (func_0013B620, src/boot_elf/core/sound/snd_pump.c:59) |
+| 179 | `if ( G != 0 ) {` | `if (D_001D9348 != 0) {` (func_00388ED8, src/boot_elf/text/moby/draw_moby_display.c:380) |
+| 175 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 4; i++) {` (func_003AF850, src/boot_elf/text/ui/gui_update_hooks.c:31) |
+| 158 | `G = 1 ;` | `D_001D4DE8 = 1;` (func_0013BAB8, src/boot_elf/core/sif/snd_service_rpc_completion.c:210) |
+| 154 | `G = v ;` | `D_001D62F0_0039B850 = a;` (func_0039B850, src/boot_elf/text/save/save_card_run_state.c:466) |
+| 152 | `if ( G == 0 ) {` | `if (D_001D4DA0 == 0) {` (func_0013B620, src/boot_elf/core/sound/snd_pump.c:84) |
+| 132 | `for ( v = 0 ; v < G ; v ++ ) {` | `for (i = 0; i < D_L01_001DD790; i++) {` (func_L01_00363D90, src/levels/shared/weapons/nitro_blast_update.c:1435) |
 
 Most frequent shapes and the C behind them:
 
 - **170 x** `sw zero,%gp(gp)`
-  - 164 x `G = 0 ;`, e.g. `D_001D4E04 = 0;` (func_0013B620, src/boot_elf/core/13B620.c:59)
-  - 4 x `G = Nf ;`, e.g. `D_L01_001DD340 = 0.0f;` (func_L01_00348500, src/levels/shared/L01_00344C70.c:1546)
-  - 1 x `* ( volatile s32 * ) & G = 0 ;`, e.g. `*(volatile s32 *)&D_001D8014_003A9588 = 0;` (func_003A9588, src/boot_elf/text/3A9408.c:445)
+  - 164 x `G = 0 ;`, e.g. `D_001D4E04 = 0;` (func_0013B620, src/boot_elf/core/sound/snd_pump.c:59)
+  - 4 x `G = Nf ;`, e.g. `D_L01_001DD340 = 0.0f;` (func_L01_00348500, src/levels/shared/weapons/small_missile_draw.c:1546)
+  - 1 x `* ( volatile s32 * ) & G = 0 ;`, e.g. `*(volatile s32 *)&D_001D8014_003A9588 = 0;` (func_003A9588, src/boot_elf/text/network/packet_buffers_set_size.c:445)
 - **137 x** `lwc1 fv1,%gp(gp)`
-  - 48 x `v = G ;`, e.g. `lim = D_001D8ED4;` (func_003C0268, src/boot_elf/text/3C0268.c:167)
-  - 13 x `f32 v = G ;`, e.g. `f32 a = D_001D9698;` (func_003E7620, src/boot_elf/text/3E75D0.c:67)
-  - 12 x `v . m = G ;`, e.g. `c.w = D_L11_001DE1D0;` (func_L11_003AF6B8, src/levels/11_obani_moons/L11_003AE1B0.c:756)
+  - 48 x `v = G ;`, e.g. `lim = D_001D8ED4;` (func_003C0268, src/boot_elf/text/vehicles/draw_ship_engine_exhaust.c:167)
+  - 13 x `f32 v = G ;`, e.g. `f32 a = D_001D9698;` (func_003E7620, src/boot_elf/text/ui/gui_draw_section_begin_boot.c:67)
+  - 12 x `v . m = G ;`, e.g. `c.w = D_L11_001DE1D0;` (func_L11_003AF6B8, src/levels/11_obani_moons/render/obani_force_field_draw.c:756)
 - **121 x** `lw v1,%gp(gp)`
-  - 49 x `v = G ;`, e.g. `p = D_001D4DA0;` (func_0013B818, src/boot_elf/core/13B808.c:50)
-  - 15 x `s32 v = G ;`, e.g. `s32 o = D_001D5B34;` (func_0038E2B0, src/boot_elf/text/38E2B0.c:41)
-  - 12 x `G = G ;`, e.g. `D_001D89EC = D_001D89B0;` (func_003B5890, src/boot_elf/text/3B5890.c:74)
+  - 49 x `v = G ;`, e.g. `p = D_001D4DA0;` (func_0013B818, src/boot_elf/core/sif/snd_service_rpc_completion.c:50)
+  - 15 x `s32 v = G ;`, e.g. `s32 o = D_001D5B34;` (func_0038E2B0, src/boot_elf/text/system/fonts_upload.c:41)
+  - 12 x `G = G ;`, e.g. `D_001D89EC = D_001D89B0;` (func_003B5890, src/boot_elf/text/ui/options_screen_exit.c:74)
 - **91 x** `sw v1,%gp(gp)`
-  - 21 x `G = N ;`, e.g. `D_001D5D5C = 0xC;` (func_00394020, src/boot_elf/text/394020.c:152)
-  - 21 x `G = v ;`, e.g. `D_001D4DE0 = next;` (func_0013C908, src/boot_elf/core/13C8D0.c:764)
-  - 15 x `G = 1 ;`, e.g. `D_001D568C = 1;` (func_00381250, src/boot_elf/text/381250.c:273)
+  - 21 x `G = N ;`, e.g. `D_001D5D5C = 0xC;` (func_00394020, src/boot_elf/text/ui/quick_select_ring_update.c:152)
+  - 21 x `G = v ;`, e.g. `D_001D4DE0 = next;` (func_0013C908, src/boot_elf/core/sound/snd_commit_ring_entry.c:764)
+  - 15 x `G = 1 ;`, e.g. `D_001D568C = 1;` (func_00381250, src/boot_elf/text/ui/frontend_run_boot.c:273)
 
 <a id="hilo-access"></a>
 ## lui / %lo absolute access
@@ -175,33 +175,33 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 644 | `v = G ;` | `state = D_001A4BE0;` (func_00396AB8, src/boot_elf/text/396A70.c:458) |
-| 639 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 8; i++) {` (func_L07_0035CA80, src/levels/07_annihilation_nation/L07_0035CA80.c:9) |
-| 308 | `for ( v = 0 ; v < N ; v += N ) {` | `for (i = 0; i < 40; i += 5) {` (func_L39_0051DD30, src/levels/shared/L39_0051CEF8.c:591) |
-| 290 | `if ( G != 0 ) {` | `if (D_001D9C08_00388ED8 != 0) {` (func_00388ED8, src/boot_elf/text/388A90.c:361) |
-| 274 | `F ( F , v ) ;` | `func_0038A2F8(func_003BF168, p);` (func_003BF130, src/boot_elf/text/3BE8E0.c:296) |
-| 255 | `G = 0 ;` | `D_1D4A00 = 0;` (func_0013B620, src/boot_elf/core/13B620.c:80) |
-| 246 | `G [ N ] = F ;` | `D_L01_00220E40[0x9] = func_L01_00464400;` (func_L01_00462978, src/levels/shared/L01_00462978.c:147) |
-| 188 | `G = N ;` | `D_001D4CE8_0039B468 = 4;` (func_0039B468, src/boot_elf/text/39B1C0.c:218) |
+| 644 | `v = G ;` | `state = D_001A4BE0;` (func_00396AB8, src/boot_elf/text/ui/hud_ammo_item.c:458) |
+| 639 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 8; i++) {` (func_L07_0035CA80, src/levels/07_annihilation_nation/gameplay/agent_of_doom_unregister.c:9) |
+| 308 | `for ( v = 0 ; v < N ; v += N ) {` | `for (i = 0; i < 40; i += 5) {` (func_L39_0051DD30, src/levels/shared/network/mp_morph_creature_update.c:591) |
+| 290 | `if ( G != 0 ) {` | `if (D_001D9C08_00388ED8 != 0) {` (func_00388ED8, src/boot_elf/text/moby/draw_moby_display.c:361) |
+| 274 | `F ( F , v ) ;` | `func_0038A2F8(func_003BF168, p);` (func_003BF130, src/boot_elf/text/moby/scene_moby_setup.c:296) |
+| 255 | `G = 0 ;` | `D_1D4A00 = 0;` (func_0013B620, src/boot_elf/core/sound/snd_pump.c:80) |
+| 246 | `G [ N ] = F ;` | `D_L01_00220E40[0x9] = func_L01_00464400;` (func_L01_00462978, src/levels/shared/particles/particle_types_init.c:147) |
+| 188 | `G = N ;` | `D_001D4CE8_0039B468 = 4;` (func_0039B468, src/boot_elf/text/save/save_card_run_state.c:218) |
 
 Most frequent shapes and the C behind them:
 
 - **247 x** `lui at,%hi ; sw zero,%lo(at)`
-  - 200 x `G = 0 ;`, e.g. `D_1D4A00 = 0;` (func_0013B620, src/boot_elf/core/13B620.c:80)
-  - 25 x `G [ 0 ] = 0 ;`, e.g. `D_001D9C08[0] = 0;` (func_003882D0, src/boot_elf/text/3882D0.c:303)
-  - 15 x `G = Nf ;`, e.g. `D_L20_001DF50C = 0.0f;` (func_L20_003F53A8, src/levels/20_final_boss/L20_003F53A8.c:52)
+  - 200 x `G = 0 ;`, e.g. `D_1D4A00 = 0;` (func_0013B620, src/boot_elf/core/sound/snd_pump.c:80)
+  - 25 x `G [ 0 ] = 0 ;`, e.g. `D_001D9C08[0] = 0;` (func_003882D0, src/boot_elf/text/render/reset_draw_queues.c:303)
+  - 15 x `G = Nf ;`, e.g. `D_L20_001DF50C = 0.0f;` (func_L20_003F53A8, src/levels/20_final_boss/vehicles/jet_trail_emit.c:52)
 - **245 x** `lui v1,%hi ; lw v1,%lo(v1)`
-  - 78 x `v = G ;`, e.g. `hdr = D_1D4B50;` (func_0013AFF8, src/boot_elf/core/13AFF8.c:587)
-  - 16 x `G = G ;`, e.g. `D_001D90B0=D_001D90B8;` (func_00385168, src/boot_elf/text/384EA8.c:318)
-  - 12 x `s32 v = G ;`, e.g. `s32 top = D_001D4BB0;` (func_00396E18, src/boot_elf/text/396E18.c:58)
+  - 78 x `v = G ;`, e.g. `hdr = D_1D4B50;` (func_0013AFF8, src/boot_elf/core/kernel/parse_bin.c:587)
+  - 16 x `G = G ;`, e.g. `D_001D90B0=D_001D90B8;` (func_00385168, src/boot_elf/text/camera/camera_publish_view.c:318)
+  - 12 x `s32 v = G ;`, e.g. `s32 top = D_001D4BB0;` (func_00396E18, src/boot_elf/text/ui/hud_texture_tex0.c:58)
 - **213 x** `lui a1,%hi ; move a2,s1 ; jal F ; addiu a1,a1,%lo`
-  - 170 x `F ( F , v ) ;`, e.g. `func_0038A2F8(func_003BF168, p);` (func_003BF130, src/boot_elf/text/3BE8E0.c:296)
-  - 12 x `F ( G , v ) ;`, e.g. `func_121760(D_001D8770, a1);` (func_003AF470, src/boot_elf/text/3AF0C8.c:155)
-  - 9 x `F ( ( s32 ) F , ( s32 ) v ) ;`, e.g. `func_L01_00404808((s32)func_L01_002FE280, (s32)moby);` (func_L01_002FEA20, src/levels/shared/L01_002FEA20.c:265)
+  - 170 x `F ( F , v ) ;`, e.g. `func_0038A2F8(func_003BF168, p);` (func_003BF130, src/boot_elf/text/moby/scene_moby_setup.c:296)
+  - 12 x `F ( G , v ) ;`, e.g. `func_121760(D_001D8770, a1);` (func_003AF470, src/boot_elf/text/ui/hud_gui_construct.c:155)
+  - 9 x `F ( ( s32 ) F , ( s32 ) v ) ;`, e.g. `func_L01_00404808((s32)func_L01_002FE280, (s32)moby);` (func_L01_002FEA20, src/levels/shared/hero/hook_gadget_update.c:265)
 - **188 x** `lui v1,%hi ; addiu v1,v1,%lo`
-  - 43 x `v = G ;`, e.g. `p = D_00226000_00389620;` (func_00389620, src/boot_elf/text/389620.c:448)
-  - 19 x `v = & G ;`, e.g. `b = &D_160C40_00398BE8;` (func_00398BE8, src/boot_elf/text/398A48.c:117)
-  - 18 x `u8 * v = G ;`, e.g. `u8 *b = D_001A4BE0;` (func_00396A70, src/boot_elf/text/396A70.c:393)
+  - 43 x `v = G ;`, e.g. `p = D_00226000_00389620;` (func_00389620, src/boot_elf/text/render/begin_dma_section.c:448)
+  - 19 x `v = & G ;`, e.g. `b = &D_160C40_00398BE8;` (func_00398BE8, src/boot_elf/text/system/sky_relocate.c:117)
+  - 18 x `u8 * v = G ;`, e.g. `u8 *b = D_001A4BE0;` (func_00396A70, src/boot_elf/text/ui/hud_ammo_item.c:393)
 
 <a id="data-offset"></a>
 ## Data at an offset from its symbol
@@ -212,30 +212,30 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 64 | `F ( ( v * ) ( G + N ) ) ;` | `qzero((V4 *)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:2197) |
-| 53 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (side = 0; side < 2; side++) {` (func_L08_004D0B40, src/levels/08_aquatos/L08_004D0B40.c:247) |
-| 34 | `v = F ( ( s32 ) ( G + N ) ) ;` | `var_f12_r3 = func_0038CED8((s32)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:2412) |
-| 33 | `G . m = 0 ;` | `D_001DA2D0_003BE800g.b4 = 0;` (func_003BE800, src/boot_elf/text/3BE800.c:41) |
-| 28 | `F ( ( s32 ) ( G + N ) ) ;` | `func_L01_004EF238((s32) (D_001A4BE0 + 0x190));` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:1595) |
-| 26 | `G . m = G ;` | `D_L33_001E2190_3AF430.f14 = D_L33_001DEE6C;` (func_L33_003AF430, src/levels/33_vidcomic_2/L33_003AEF48.c:320) |
-| 25 | `F ( ( s32 ) ( G + N ) , ( s32 ) ( G + N ) , v ) ;` | `func_L01_0040E728((s32)(D_001A4BE0 + 0xF0), (s32)(D_001A4BE0 + 0xF0), var_f12_r3);` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:2418) |
-| 25 | `inline vec_sub_ba: vec_sub_ba ( ( v * ) ( G + N ) , ( v * ) ( G + N ) , ( v * ) ( G + N ) ) ;` | `vec_sub_ba((V4 *)(D_001A4BE0 + 0x190), (V4 *)(D_001A4BE0 + 0x510), (V4 *)(D_001A4BE0 + 0x500));  [inline vec_s` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:1789) |
+| 64 | `F ( ( v * ) ( G + N ) ) ;` | `qzero((V4 *)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:2197) |
+| 53 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (side = 0; side < 2; side++) {` (func_L08_004D0B40, src/levels/08_aquatos/hero/hero_ground_probe.c:247) |
+| 34 | `v = F ( ( s32 ) ( G + N ) ) ;` | `var_f12_r3 = func_0038CED8((s32)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:2412) |
+| 33 | `G . m = 0 ;` | `D_001DA2D0_003BE800g.b4 = 0;` (func_003BE800, src/boot_elf/text/ui/travel_screen_init.c:41) |
+| 28 | `F ( ( s32 ) ( G + N ) ) ;` | `func_L01_004EF238((s32) (D_001A4BE0 + 0x190));` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:1595) |
+| 26 | `G . m = G ;` | `D_L33_001E2190_3AF430.f14 = D_L33_001DEE6C;` (func_L33_003AF430, src/levels/33_vidcomic_2/gameplay/vidcomic/vidcomic_electric_arc_update.c:320) |
+| 25 | `F ( ( s32 ) ( G + N ) , ( s32 ) ( G + N ) , v ) ;` | `func_L01_0040E728((s32)(D_001A4BE0 + 0xF0), (s32)(D_001A4BE0 + 0xF0), var_f12_r3);` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:2418) |
+| 25 | `inline vec_sub_ba: vec_sub_ba ( ( v * ) ( G + N ) , ( v * ) ( G + N ) , ( v * ) ( G + N ) ) ;` | `vec_sub_ba((V4 *)(D_001A4BE0 + 0x190), (V4 *)(D_001A4BE0 + 0x510), (V4 *)(D_001A4BE0 + 0x500));  [inline vec_s` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:1789) |
 
 Most frequent shapes and the C behind them:
 
 - **39 x** `lui at,%hi ; sw zero,%lo+(at)`
-  - 12 x `G . m = 0 ;`, e.g. `D_001D9EBC_003B3510.f4 = 0;` (func_003B3510, src/boot_elf/text/3B3510.c:34)
-  - 6 x `( & G ) [ 1 ] = 0 ;`, e.g. `(&D_001D9EBC_00396C18)[1] = 0;` (func_00396C18, src/boot_elf/text/396A70.c:495)
-  - 6 x `G [ N ] = Nf ;`, e.g. `D_L01_001E0890[2] = 0.0f;` (func_L01_0048BA38, src/levels/shared/L01_0048B738.c:220)
+  - 12 x `G . m = 0 ;`, e.g. `D_001D9EBC_003B3510.f4 = 0;` (func_003B3510, src/boot_elf/text/ui/front_gui_draw.c:34)
+  - 6 x `( & G ) [ 1 ] = 0 ;`, e.g. `(&D_001D9EBC_00396C18)[1] = 0;` (func_00396C18, src/boot_elf/text/ui/hud_ammo_item.c:495)
+  - 6 x `G [ N ] = Nf ;`, e.g. `D_L01_001E0890[2] = 0.0f;` (func_L01_0048BA38, src/levels/shared/ui/galaxy_map_animate.c:220)
 - **35 x** `lui v1,%hi ; addiu v1,v1,%lo+ ; sq zero,0(v1)`
-  - 34 x `F ( ( v * ) ( G + N ) ) ;`, e.g. `qzero((V4 *)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:2197)
-  - 1 x `F ( & G . m ) ;`, e.g. `qzero(&D_001A4BE0.velocity);` (func_L02_00307520, src/levels/shared/L02_00307520.c:116)
+  - 34 x `F ( ( v * ) ( G + N ) ) ;`, e.g. `qzero((V4 *)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:2197)
+  - 1 x `F ( & G . m ) ;`, e.g. `qzero(&D_001A4BE0.velocity);` (func_L02_00307520, src/levels/shared/gameplay/water_ambusher_update.c:116)
 - **29 x** `lui at,%hi ; sb zero,%lo+(at)`
-  - 16 x `G . m = 0 ;`, e.g. `D_001DA2D0_003BE800g.b4 = 0;` (func_003BE800, src/boot_elf/text/3BE800.c:41)
-  - 5 x `G . m [ N ] = 0 ;`, e.g. `D_L39_00241648.b[8] = 0;` (func_L39_006AC860, src/levels/39_multiplayer_menu/L39_006AC860.c:100)
-  - 5 x `G [ N ] = 0 ;`, e.g. `D_L07_001D6678[3] = 0;` (func_L07_003C0710, src/levels/07_annihilation_nation/L07_003C0710.c:85)
+  - 16 x `G . m = 0 ;`, e.g. `D_001DA2D0_003BE800g.b4 = 0;` (func_003BE800, src/boot_elf/text/ui/travel_screen_init.c:41)
+  - 5 x `G . m [ N ] = 0 ;`, e.g. `D_L39_00241648.b[8] = 0;` (func_L39_006AC860, src/levels/39_multiplayer_menu/ui/mp_local_create_apply.c:100)
+  - 5 x `G [ N ] = 0 ;`, e.g. `D_L07_001D6678[3] = 0;` (func_L07_003C0710, src/levels/07_annihilation_nation/gameplay/arena_terminal_update.c:85)
 - **29 x** `lui v1,%hi ; addiu s1,v1,%lo+ ; sq zero,0(s1)`
-  - 29 x `F ( ( v * ) ( G + N ) ) ;`, e.g. `qzero((V4 *)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:308)
+  - 29 x `F ( ( v * ) ( G + N ) ) ;`, e.g. `qzero((V4 *)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:308)
 
 <a id="divs-nops"></a>
 ## div.s / sqrt.s and their nops
@@ -246,29 +246,29 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 38 | `v = Nf / v ;` | `m0 = 1.0f / m0;` (func_L01_00340670, src/levels/shared/L01_00340670.c:123) |
-| 30 | `v = v / Nf ;` | `r13 = e13 / 0.9f;` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:1336) |
-| 20 | `v = * ( f32 * ) ( v + N ) / * ( f32 * ) ( * ( u8 * * ) ( v + N ) + N ) ;` | `f = *(f32 *)(m + 0x2C) / *(f32 *)(*(u8 **)(m + 0x24) + 0x24);` (func_L08_003BEB20, src/levels/08_aquatos/L08_003BE9C0.c:64) |
-| 18 | `( ( v * ) G ) -> m [ N / N ] = Nf / ( v + Nf ) ;` | `((Hero *)D_001A4BE0)->f[0xC00/4] = 1.0f / (dist + 1.0f);` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:1223) |
-| 17 | `v /= v ;` | `x /= y;` (func_L07_003AB2B0, src/levels/07_annihilation_nation/L07_003AB2B0.c:69) |
-| 17 | `v = ( v - G ) / ( G - G ) ;` | `t = (dist - D_L01_001DDB14) / (D_L01_001DDB18 - D_L01_001DDB14);` (func_L01_00379398, src/levels/shared/L01_00379368.c:114) |
-| 16 | `if ( G . m [ N ] > Nf ) F ( Nf / G . m [ N ] ) ;` | `if (D_001A4BE0.f[0x5c] > 0.09f) func_L01_004F1190(0.09f / D_001A4BE0.f[0x5c]);` (func_L02_004D36C0, src/levels/02_florana/L02_004D36C0.c:599) |
-| 16 | `v = ( f32 ) ( s16 ) v * Nf / Nf + Nf ;` | `var_f12_4 = (f32) (s16) c9C2 * 0.5f / 17.0f + 0.5f;` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:495) |
+| 38 | `v = Nf / v ;` | `m0 = 1.0f / m0;` (func_L01_00340670, src/levels/shared/effects/ribbon_glow_draw.c:123) |
+| 30 | `v = v / Nf ;` | `r13 = e13 / 0.9f;` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:1336) |
+| 20 | `v = * ( f32 * ) ( v + N ) / * ( f32 * ) ( * ( u8 * * ) ( v + N ) + N ) ;` | `f = *(f32 *)(m + 0x2C) / *(f32 *)(*(u8 **)(m + 0x24) + 0x24);` (func_L08_003BEB20, src/levels/08_aquatos/gameplay/glare_spray.c:64) |
+| 18 | `( ( v * ) G ) -> m [ N / N ] = Nf / ( v + Nf ) ;` | `((Hero *)D_001A4BE0)->f[0xC00/4] = 1.0f / (dist + 1.0f);` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:1223) |
+| 17 | `v /= v ;` | `x /= y;` (func_L07_003AB2B0, src/levels/07_annihilation_nation/weapons/arena_beam_enemy_beam_hit.c:69) |
+| 17 | `v = ( v - G ) / ( G - G ) ;` | `t = (dist - D_L01_001DDB14) / (D_L01_001DDB18 - D_L01_001DDB14);` (func_L01_00379398, src/levels/shared/ui/holo_shield_fold.c:114) |
+| 16 | `if ( G . m [ N ] > Nf ) F ( Nf / G . m [ N ] ) ;` | `if (D_001A4BE0.f[0x5c] > 0.09f) func_L01_004F1190(0.09f / D_001A4BE0.f[0x5c]);` (func_L02_004D36C0, src/levels/02_florana/hero/hero_change_state_florana.c:599) |
+| 16 | `v = ( f32 ) ( s16 ) v * Nf / Nf + Nf ;` | `var_f12_4 = (f32) (s16) c9C2 * 0.5f / 17.0f + 0.5f;` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:495) |
 
 Most frequent shapes and the C behind them:
 
 - **25 x** `nop ; nop ; sqrt.s fv1,fv1`
-  - 2 x `inline sqrt_asm: f32 v = v -> m / sqrt_asm ( v * v + v * v ) ;`, e.g. `f32 k = ent->fC / sqrt_asm(t * t + u * u);  [inline sqrt_asm, include/vu0.h:135]` (func_L01_003EEA08, src/levels/shared/L01_003EB9C8.c:1890)
-  - 2 x `inline sqrt_asm: v = v * ( - sqrt_asm ( - v ) + v ) * Nf ;`, e.g. `height = radius * (-sqrt_asm(-sine) + linear) * 0.25f;  [inline sqrt_asm, include/vu0.h:135]` (func_L01_003D52A8, src/levels/shared/L01_003D0D48.c:1785)
-  - 1 x `inline sqrt_asm: ( ( v * ) & G ) -> m += sqrt_asm ( Nf * ( ( v * ) & G ) -> m * ( ( v * ) & G ) -> m ) - ( ( v * ) & G )`, e.g. `((Hero_4F1638_004F1638 *)&D_001A4BE0)->f480 += sqrt_asm(2.0f * ((Hero_4F1638_004F1638 *)&D_001A4BE0)->f478 * ((Hero_4F16` (func_L01_004F1638, src/levels/shared/L01_004EF3A8.c:1056)
+  - 2 x `inline sqrt_asm: f32 v = v -> m / sqrt_asm ( v * v + v * v ) ;`, e.g. `f32 k = ent->fC / sqrt_asm(t * t + u * u);  [inline sqrt_asm, include/vu0.h:135]` (func_L01_003EEA08, src/levels/shared/camera/camera_scripted_init.c:1890)
+  - 2 x `inline sqrt_asm: v = v * ( - sqrt_asm ( - v ) + v ) * Nf ;`, e.g. `height = radius * (-sqrt_asm(-sine) + linear) * 0.25f;  [inline sqrt_asm, include/vu0.h:135]` (func_L01_003D52A8, src/levels/shared/camera/ride_camera_update.c:1785)
+  - 1 x `inline sqrt_asm: ( ( v * ) & G ) -> m += sqrt_asm ( Nf * ( ( v * ) & G ) -> m * ( ( v * ) & G ) -> m ) - ( ( v * ) & G )`, e.g. `((Hero_4F1638_004F1638 *)&D_001A4BE0)->f480 += sqrt_asm(2.0f * ((Hero_4F1638_004F1638 *)&D_001A4BE0)->f478 * ((Hero_4F16` (func_L01_004F1638, src/levels/shared/hero/hero_wall_slide.c:1056)
 - **18 x** `lui at,hi ; mtc1 at,fv1 ; nop ; add.s fv2,fv2,fv1 ; div.s fv1,fv1,fv2 ; swc1 fv1,i16(v1)`
-  - 18 x `( ( v * ) G ) -> m [ N / N ] = Nf / ( v + Nf ) ;`, e.g. `((Hero *)D_001A4BE0)->f[0xC00/4] = 1.0f / (dist + 1.0f);` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:1223)
+  - 18 x `( ( v * ) G ) -> m [ N / N ] = Nf / ( v + Nf ) ;`, e.g. `((Hero *)D_001A4BE0)->f[0xC00/4] = 1.0f / (dist + 1.0f);` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:1223)
 - **16 x** `lui at,hi ; mtc1 at,fv1 ; lui at,hi ; mtc1 at,fv2 ; sll v1,v2,16 ; sra v1,v1,16 ; mtc1 v1,fv3 ; nop ; cvt.s.w fv3,fv3 ; mul.s fv3,fv3,fv1 ; div.s fv3,fv3,fv2 ; add.s fa1,fv3,fv1`
-  - 16 x `v = ( f32 ) ( s16 ) v * Nf / Nf + Nf ;`, e.g. `var_f12_4 = (f32) (s16) c9C2 * 0.5f / 17.0f + 0.5f;` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:495)
+  - 16 x `v = ( f32 ) ( s16 ) v * Nf / Nf + Nf ;`, e.g. `var_f12_4 = (f32) (s16) c9C2 * 0.5f / 17.0f + 0.5f;` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:495)
 - **13 x** `addiu a1,sp,i16 ; move a2,a1 ; mtc1 s1,fa1 ; nop ; cvt.s.w fa1,fa1 ; nop ; nop ; div.s fa1,fv1,fa1 ; jal F ; nop`
-  - 9 x `F ( & v , & v , v / ( f32 ) v ) ;`, e.g. `func_0038CF68(&d, &d, len / (f32)n);` (func_L01_0035BC18, src/levels/01_veldin/L01_0035B710.c:172)
-  - 2 x `F ( & v , & v , v / v ) ;`, e.g. `func_0038CF68(&step,&step,length/count);` (func_L01_00372430, src/levels/shared/L01_0036B670.c:1790)
-  - 1 x `F ( & v [ N ] , & v [ N ] , v / v ) ;`, e.g. `func_0038CF68(&v[3], &v[3], distance / count);` (func_L01_00384F48, src/levels/shared/L01_0037EFC8.c:1506)
+  - 9 x `F ( & v , & v , v / ( f32 ) v ) ;`, e.g. `func_0038CF68(&d, &d, len / (f32)n);` (func_L01_0035BC18, src/levels/01_veldin/weapons/campaign_ember_shot_update.c:172)
+  - 2 x `F ( & v , & v , v / v ) ;`, e.g. `func_0038CF68(&step,&step,length/count);` (func_L01_00372430, src/levels/shared/weapons/shock_blaster_update.c:1790)
+  - 1 x `F ( & v [ N ] , & v [ N ] , v / v ) ;`, e.g. `func_0038CF68(&v[3], &v[3], distance / count);` (func_L01_00384F48, src/levels/shared/gameplay/qwack_update.c:1506)
 
 <a id="mtc1-nop"></a>
 ## mtc1 followed by a nop
@@ -279,33 +279,33 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 207 | `if ( v < Nf ) {` | `if (var_f12_4 < 0.2f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:489) |
-| 204 | `if ( v > Nf ) {` | `if (cap7 > 0.07400001f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:2114) |
-| 116 | `} else if ( v < - Nf ) {` | `} else if (pit < -0.5235988f) {` (func_L02_0034CB58, src/levels/02_florana/L02_0034C9F0.c:695) |
-| 82 | `if ( Nf < v ) {` | `if (1.0f < t) {` (func_L32_00348578, src/levels/32_vidcomic_4/L32_00348578.c:34) |
-| 81 | `v -> m = Nf ;` | `s0->f8C = 1.0f;` (func_L04_003E5250, src/levels/04_marcadia/L04_003E51D0.c:170) |
-| 78 | `} else if ( v < Nf ) {` | `} else if (a < 0.0f) {` (func_00394A00, src/boot_elf/text/394A00.c:121) |
-| 77 | `* ( f32 * ) ( v + N ) = Nf ;` | `*(f32 *)(q + 0x1E0) = 2.75f;` (func_L03_003D0A28, src/levels/03_starship_phoenix/L03_003D0A28.c:125) |
-| 75 | `if ( ( ( v * ) G ) -> m [ N / N ] > Nf ) {` | `if (((Hero *)D_001A4BE0)->f[0x174/4] > 0.030000001f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:765) |
+| 207 | `if ( v < Nf ) {` | `if (var_f12_4 < 0.2f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:489) |
+| 204 | `if ( v > Nf ) {` | `if (cap7 > 0.07400001f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:2114) |
+| 116 | `} else if ( v < - Nf ) {` | `} else if (pit < -0.5235988f) {` (func_L02_0034CB58, src/levels/02_florana/gameplay/drop_ahead_check.c:695) |
+| 82 | `if ( Nf < v ) {` | `if (1.0f < t) {` (func_L32_00348578, src/levels/32_vidcomic_4/gameplay/navigation/path_l32_point_at.c:34) |
+| 81 | `v -> m = Nf ;` | `s0->f8C = 1.0f;` (func_L04_003E5250, src/levels/04_marcadia/render/light_bridge_is_switched_on.c:170) |
+| 78 | `} else if ( v < Nf ) {` | `} else if (a < 0.0f) {` (func_00394A00, src/boot_elf/text/ui/quick_select_ring_draw.c:121) |
+| 77 | `* ( f32 * ) ( v + N ) = Nf ;` | `*(f32 *)(q + 0x1E0) = 2.75f;` (func_L03_003D0A28, src/levels/03_starship_phoenix/gameplay/phoenix_pacer_update.c:125) |
+| 75 | `if ( ( ( v * ) G ) -> m [ N / N ] > Nf ) {` | `if (((Hero *)D_001A4BE0)->f[0x174/4] > 0.030000001f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:765) |
 
 Most frequent shapes and the C behind them:
 
 - **128 x** `lui at,hi ; mtc1 at,fv1 ; nop ; swc1 fv1,i16(s1)`
-  - 50 x `v -> m = Nf ;`, e.g. `s0->f8C = 1.0f;` (func_L04_003E5250, src/levels/04_marcadia/L04_003E51D0.c:170)
-  - 39 x `* ( f32 * ) ( v + N ) = Nf ;`, e.g. `*(f32 *)(q + 0x1E0) = 2.75f;` (func_L03_003D0A28, src/levels/03_starship_phoenix/L03_003D0A28.c:125)
-  - 19 x `v -> m [ N / N ] = Nf ;`, e.g. `m->f[0x48/4] = 1.0f;` (func_L10_003B64C8, src/levels/10_zeldrin_starport/L10_003B5B48.c:654)
+  - 50 x `v -> m = Nf ;`, e.g. `s0->f8C = 1.0f;` (func_L04_003E5250, src/levels/04_marcadia/render/light_bridge_is_switched_on.c:170)
+  - 39 x `* ( f32 * ) ( v + N ) = Nf ;`, e.g. `*(f32 *)(q + 0x1E0) = 2.75f;` (func_L03_003D0A28, src/levels/03_starship_phoenix/gameplay/phoenix_pacer_update.c:125)
+  - 19 x `v -> m [ N / N ] = Nf ;`, e.g. `m->f[0x48/4] = 1.0f;` (func_L10_003B64C8, src/levels/10_zeldrin_starport/movie/cutscene_burst_emitters_update.c:654)
 - **60 x** `lui at,hi ; ori at,at,big ; mtc1 at,fv1 ; nop ; swc1 fv1,i16(s1)`
-  - 32 x `( ( v * ) G ) -> m [ N / N ] = Nf ;`, e.g. `((Hero *)D_001A4BE0)->f[0x1B0/4] = 0.060000002f;` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:581)
-  - 10 x `* ( f32 * ) ( v + N ) = Nf ;`, e.g. `*(f32 *)(p + 0xC8) = 0.20000001788139343f;` (func_L07_003B37D0, src/levels/07_annihilation_nation/L07_003AF600.c:1671)
-  - 9 x `v -> m = Nf ;`, e.g. `ch->f14 = 0.32f;` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:899)
+  - 32 x `( ( v * ) G ) -> m [ N / N ] = Nf ;`, e.g. `((Hero *)D_001A4BE0)->f[0x1B0/4] = 0.060000002f;` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:581)
+  - 10 x `* ( f32 * ) ( v + N ) = Nf ;`, e.g. `*(f32 *)(p + 0xC8) = 0.20000001788139343f;` (func_L07_003B37D0, src/levels/07_annihilation_nation/weapons/turret_aim_at_target.c:1671)
+  - 9 x `v -> m = Nf ;`, e.g. `ch->f14 = 0.32f;` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:899)
 - **31 x** `lui at,hi ; ori at,at,i16 ; mtc1 at,fv1 ; nop ; swc1 fv1,i16(s1)`
-  - 9 x `* ( f32 * ) ( v + N ) = Nf ;`, e.g. `*(f32 *)(v + 0x1C) = 50.1f;` (func_L23_0032B190, src/levels/23_holostar_studios_clank/L23_0032B060.c:76)
-  - 9 x `v -> m = Nf ;`, e.g. `p->f48 = 0.8333333f;` (func_003C2990, src/boot_elf/text/3C2990.c:112)
-  - 4 x `v -> m [ N / N ] = Nf ;`, e.g. `pv->f[0x9C / 4] = 0.00196f;` (func_L01_00353EA0, src/levels/01_veldin/L01_00353EA0.c:656)
+  - 9 x `* ( f32 * ) ( v + N ) = Nf ;`, e.g. `*(f32 *)(v + 0x1C) = 50.1f;` (func_L23_0032B190, src/levels/23_holostar_studios_clank/weapons/projectile_spawn.c:76)
+  - 9 x `v -> m = Nf ;`, e.g. `p->f48 = 0.8333333f;` (func_003C2990, src/boot_elf/text/moby/moby_init.c:112)
+  - 4 x `v -> m [ N / N ] = Nf ;`, e.g. `pv->f[0x9C / 4] = 0.00196f;` (func_L01_00353EA0, src/levels/01_veldin/enemies/tyhrranoid_two_eyed_update.c:656)
 - **30 x** `lui at,hi ; mtc1 at,fv1 ; nop ; add.s fv1,fv2,fv1 ; swc1 fv1,i16(s1)`
-  - 10 x `v -> m += Nf ;`, e.g. `p->f238 += 8.0f;` (func_L23_003B0480, src/levels/23_holostar_studios_clank/L23_003AD800.c:1323)
-  - 8 x `* ( f32 * ) ( v + N ) = v + Nf ;`, e.g. `*(f32 *)(s + 0x8B8) = t + 8.0f;` (func_L24_00357930, src/levels/24_insomniac_museum/L24_00356100.c:659)
-  - 4 x `* ( f32 * ) ( v + N ) += Nf ;`, e.g. `*(f32 *)(v + 0x2F0) += 8.0f;` (func_L20_003B2698, src/levels/20_final_boss/L20_003B2698.c:60)
+  - 10 x `v -> m += Nf ;`, e.g. `p->f238 += 8.0f;` (func_L23_003B0480, src/levels/23_holostar_studios_clank/enemies/blade_enemy_update.c:1323)
+  - 8 x `* ( f32 * ) ( v + N ) = v + Nf ;`, e.g. `*(f32 *)(s + 0x8B8) = t + 8.0f;` (func_L24_00357930, src/levels/24_insomniac_museum/gameplay/side_fighter_face_attack_dir.c:659)
+  - 4 x `* ( f32 * ) ( v + N ) += Nf ;`, e.g. `*(f32 *)(v + 0x2F0) += 8.0f;` (func_L20_003B2698, src/levels/20_final_boss/enemies/final_boss_beam_draw.c:60)
 
 <a id="vu0"></a>
 ## VU0 macro code (lqc2/sqc2, vadd, vmul, qmfc2...)
@@ -316,33 +316,33 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 574 | `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;` | `vec_add_ab(&pos, &pos, &offset);  [inline vec_add_ab, include/vu0.h:88]` (func_003C5810, src/boot_elf/text/3C5810.c:60) |
-| 198 | `__asm__ ( "lqc2 %0, %1" : "=j" ( v ) : "m" ( v ) ) ;` | `__asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));` (func_0038C0B8, src/boot_elf/text/38BA50.c:741) |
-| 194 | `inline vec_add_ab: vec_add_ab ( & v , & v , v + N ) ;` | `vec_add_ab(&v90, &v90, a0 + 0x10);  [inline vec_add_ab, include/vu0.h:88]` (func_L04_003CD2C0, src/levels/04_marcadia/L04_003CD2C0.c:258) |
-| 186 | `inline vec_sub_ab: vec_sub_ab ( & v , & v , & v ) ;` | `vec_sub_ab(&ref, &eye, &ref);  [inline vec_sub_ab, include/vu0.h:72]` (func_003A7EF8, src/boot_elf/text/3A6C90.c:844) |
-| 157 | `__asm__ ( "vadd.xyz %0, %1, %2" : "=j" ( v ) : "j" ( v ) , "j" ( v ) ) ;` | `__asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));` (func_0038C0B8, src/boot_elf/text/38BA50.c:743) |
-| 145 | `inline vec_add_ba: vec_add_ba ( & v , & v , & v ) ;` | `vec_add_ba(&v0, &v0, &v50);  [inline vec_add_ba, include/vu0.h:99]` (func_L01_00356BA8, src/levels/01_veldin/L01_00356BA8.c:38) |
-| 145 | `inline vec_add_ba: vec_add_ba ( & v , & v , v + N ) ;` | `vec_add_ba(&v20, &v20, obj + 0x10);  [inline vec_add_ba, include/vu0.h:96]` (func_L19_003C0960, src/levels/19_thran_asteroid_belt/L19_003C0938.c:233) |
-| 137 | `__asm__ ( "sqc2 %1, %0" : "=m" ( v ) : "j" ( v ) ) ;` | `__asm__("sqc2 %1, %0" : "=m"(b) : "j"(y2));` (func_00388638, src/boot_elf/text/388638.c:83) |
+| 574 | `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;` | `vec_add_ab(&pos, &pos, &offset);  [inline vec_add_ab, include/vu0.h:88]` (func_003C5810, src/boot_elf/text/camera/draw_camera_facing_quad.c:60) |
+| 198 | `__asm__ ( "lqc2 %0, %1" : "=j" ( v ) : "m" ( v ) ) ;` | `__asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));` (func_0038C0B8, src/boot_elf/text/render/append_sprite.c:741) |
+| 194 | `inline vec_add_ab: vec_add_ab ( & v , & v , v + N ) ;` | `vec_add_ab(&v90, &v90, a0 + 0x10);  [inline vec_add_ab, include/vu0.h:88]` (func_L04_003CD2C0, src/levels/04_marcadia/gameplay/galactic_ranger_solo_update.c:258) |
+| 186 | `inline vec_sub_ab: vec_sub_ab ( & v , & v , & v ) ;` | `vec_sub_ab(&ref, &eye, &ref);  [inline vec_sub_ab, include/vu0.h:72]` (func_003A7EF8, src/boot_elf/text/movie/update_cutscene.c:844) |
+| 157 | `__asm__ ( "vadd.xyz %0, %1, %2" : "=j" ( v ) : "j" ( v ) , "j" ( v ) ) ;` | `__asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));` (func_0038C0B8, src/boot_elf/text/render/append_sprite.c:743) |
+| 145 | `inline vec_add_ba: vec_add_ba ( & v , & v , & v ) ;` | `vec_add_ba(&v0, &v0, &v50);  [inline vec_add_ba, include/vu0.h:99]` (func_L01_00356BA8, src/levels/01_veldin/enemies/tyhrranoid_gun_glow_draw.c:38) |
+| 145 | `inline vec_add_ba: vec_add_ba ( & v , & v , v + N ) ;` | `vec_add_ba(&v20, &v20, obj + 0x10);  [inline vec_add_ba, include/vu0.h:96]` (func_L19_003C0960, src/levels/19_thran_asteroid_belt/enemies/enemy_awaits_launch.c:233) |
+| 137 | `__asm__ ( "sqc2 %1, %0" : "=m" ( v ) : "j" ( v ) ) ;` | `__asm__("sqc2 %1, %0" : "=m"(b) : "j"(y2));` (func_00388638, src/boot_elf/text/ui/draw_screen_glint.c:83) |
 
 Most frequent shapes and the C behind them:
 
 - **250 x** `lqc2 vf1,s(s1)`
-  - 25 x `__asm__ ( "lqc2 %0, %1" : "=j" ( v ) : "m" ( * ( vu0_v4 * ) ( v + N ) ) ) ;`, e.g. `__asm__("lqc2 %0, %1" : "=j"(qp) : "m"(*(vu0_v4 *)(a0 + 0x10)));` (func_L03_003B1520, src/levels/03_starship_phoenix/L03_003B1520.c:40)
-  - 24 x `inline vec_add_ba: (vec_add_ba)`, e.g. `  [inline vec_add_ba, include/vu0.h:96]` (func_L03_003A2BB8, src/levels/03_starship_phoenix/L03_003A2A10.c:0)
-  - 23 x `inline vec_add_ba: vec_add_ba ( & v , & v , v + N ) ;`, e.g. `vec_add_ba(&v20, &v20, obj + 0x10);  [inline vec_add_ba, include/vu0.h:96]` (func_L19_003C0960, src/levels/19_thran_asteroid_belt/L19_003C0938.c:233)
+  - 25 x `__asm__ ( "lqc2 %0, %1" : "=j" ( v ) : "m" ( * ( vu0_v4 * ) ( v + N ) ) ) ;`, e.g. `__asm__("lqc2 %0, %1" : "=j"(qp) : "m"(*(vu0_v4 *)(a0 + 0x10)));` (func_L03_003B1520, src/levels/03_starship_phoenix/gameplay/crew_member_look_at.c:40)
+  - 24 x `inline vec_add_ba: (vec_add_ba)`, e.g. `  [inline vec_add_ba, include/vu0.h:96]` (func_L03_003A2BB8, src/levels/03_starship_phoenix/hero/hero_alpha_step.c:0)
+  - 23 x `inline vec_add_ba: vec_add_ba ( & v , & v , v + N ) ;`, e.g. `vec_add_ba(&v20, &v20, obj + 0x10);  [inline vec_add_ba, include/vu0.h:96]` (func_L19_003C0960, src/levels/19_thran_asteroid_belt/enemies/enemy_awaits_launch.c:233)
 - **239 x** `sqc2 vf1,i16(sp)`
-  - 64 x `__asm__ ( "sqc2 %1, %0" : "=m" ( v ) : "j" ( v ) ) ;`, e.g. `__asm__("sqc2 %1, %0" : "=m"(b) : "j"(y2));` (func_00388638, src/boot_elf/text/388638.c:83)
-  - 18 x `inline vec_add_ab: vec_add_ab ( & v , & v , v + N ) ;`, e.g. `vec_add_ab(&a, &a, self + 0x10);  [inline vec_add_ab, include/vu0.h:91]` (func_L02_003BBC98, src/levels/02_florana/L02_003BBA80.c:98)
-  - 14 x `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;`, e.g. `vec_add_ab(&p, &p, &q);  [inline vec_add_ab, include/vu0.h:91]` (func_L10_003BABB8, src/levels/10_zeldrin_starport/L10_003BABB8.c:72)
+  - 64 x `__asm__ ( "sqc2 %1, %0" : "=m" ( v ) : "j" ( v ) ) ;`, e.g. `__asm__("sqc2 %1, %0" : "=m"(b) : "j"(y2));` (func_00388638, src/boot_elf/text/ui/draw_screen_glint.c:83)
+  - 18 x `inline vec_add_ab: vec_add_ab ( & v , & v , v + N ) ;`, e.g. `vec_add_ab(&a, &a, self + 0x10);  [inline vec_add_ab, include/vu0.h:91]` (func_L02_003BBC98, src/levels/02_florana/audio/music_zone_update.c:98)
+  - 14 x `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;`, e.g. `vec_add_ab(&p, &p, &q);  [inline vec_add_ab, include/vu0.h:91]` (func_L10_003BABB8, src/levels/10_zeldrin_starport/gameplay/escape_explosions_update.c:72)
 - **159 x** `vadd.xyz vf1,vf1,vf2`
-  - 134 x `__asm__ ( "vadd.xyz %0, %1, %2" : "=j" ( v ) : "j" ( v ) , "j" ( v ) ) ;`, e.g. `__asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));` (func_0038C0B8, src/boot_elf/text/38BA50.c:743)
-  - 7 x `__asm__ ( "vadd.xyz %0, %0, %1" : "+j" ( v ) : "j" ( v ) ) ;`, e.g. `__asm__("vadd.xyz %0, %0, %1" : "+j"(qa) : "j"(qb));` (func_00385A98, src/boot_elf/text/385778.c:309)
-  - 6 x `__asm__ ( "vadd.xyz %0, %1, %2" : "=j" ( v ) : "0" ( v ) , "j" ( v ) ) ;`, e.g. `__asm__("vadd.xyz %0, %1, %2" : "=j"(qt) : "0"(qt), "j"(qd));` (func_L01_003EA190, src/levels/shared/L01_003E5700.c:2380)
+  - 134 x `__asm__ ( "vadd.xyz %0, %1, %2" : "=j" ( v ) : "j" ( v ) , "j" ( v ) ) ;`, e.g. `__asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));` (func_0038C0B8, src/boot_elf/text/render/append_sprite.c:743)
+  - 7 x `__asm__ ( "vadd.xyz %0, %0, %1" : "+j" ( v ) : "j" ( v ) ) ;`, e.g. `__asm__("vadd.xyz %0, %0, %1" : "+j"(qa) : "j"(qb));` (func_00385A98, src/boot_elf/text/ui/hud_sprite_draw.c:309)
+  - 6 x `__asm__ ( "vadd.xyz %0, %1, %2" : "=j" ( v ) : "0" ( v ) , "j" ( v ) ) ;`, e.g. `__asm__("vadd.xyz %0, %1, %2" : "=j"(qt) : "0"(qt), "j"(qd));` (func_L01_003EA190, src/levels/shared/camera/camera_aim2_spring.c:2380)
 - **146 x** `sqc2 vf1,0(sp)`
-  - 22 x `__asm__ ( "sqc2 %1, %0" : "=m" ( v ) : "j" ( v ) ) ;`, e.g. `__asm__("sqc2 %1, %0" : "=m"(v) : "j"(t));` (func_00382760, src/boot_elf/text/382760.c:23)
-  - 16 x `inline vec_add_ba: vec_add_ba ( & v , & v , & v ) ;`, e.g. `vec_add_ba(&v0, &v0, &v50);  [inline vec_add_ba, include/vu0.h:99]` (func_L01_00356BA8, src/levels/01_veldin/L01_00356BA8.c:38)
-  - 8 x `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;`, e.g. `vec_add_ab(&p, &p, &a);  [inline vec_add_ab, include/vu0.h:91]` (func_L20_003FF1F8, src/levels/20_final_boss/L20_003FF1F8.c:48)
+  - 22 x `__asm__ ( "sqc2 %1, %0" : "=m" ( v ) : "j" ( v ) ) ;`, e.g. `__asm__("sqc2 %1, %0" : "=m"(v) : "j"(t));` (func_00382760, src/boot_elf/text/collision/point_in_cuboid.c:23)
+  - 16 x `inline vec_add_ba: vec_add_ba ( & v , & v , & v ) ;`, e.g. `vec_add_ba(&v0, &v0, &v50);  [inline vec_add_ba, include/vu0.h:99]` (func_L01_00356BA8, src/levels/01_veldin/enemies/tyhrranoid_gun_glow_draw.c:38)
+  - 8 x `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;`, e.g. `vec_add_ab(&p, &p, &a);  [inline vec_add_ab, include/vu0.h:91]` (func_L20_003FF1F8, src/levels/20_final_boss/gameplay/soldier_bot_l20_fire.c:48)
 
 <a id="jump-table"></a>
 ## Jump tables
@@ -353,32 +353,32 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 132 | `switch ( v [ N ] ) {` | `switch (a[0x20]) {` (func_L03_00321DD0, src/levels/03_starship_phoenix/L03_00321DD0.c:41) |
-| 125 | `switch ( v -> m ) {` | `switch (self->b20) {` (func_L02_00350478, src/levels/02_florana/L02_00350478.c:209) |
-| 82 | `switch ( v ) {` | `switch (action) {` (func_L02_004D36C0, src/levels/02_florana/L02_004D36C0.c:225) |
-| 38 | `switch ( G ) {` | `switch (D_001D9D50) {` (func_00386B10, src/boot_elf/text/386B10.c:330) |
-| 37 | `switch ( G . m ) {` | `switch (D_142430_0039C7F0.f160) {` (func_0039C7F0, src/boot_elf/text/39C7F0.c:469) |
-| 20 | `switch ( v -> m [ N ] ) {` | `switch (m->b[0x95]) {` (func_L10_003B64C8, src/levels/10_zeldrin_starport/L10_003B5B48.c:122) |
-| 15 | `switch ( F ( v , N ) ) {` | `switch (U8(a, 0x20)) {` (func_L08_0039B088, src/levels/08_aquatos/L08_0039B088.c:213) |
-| 11 | `switch ( G [ v ] . m ) {` | `switch (D_L01_002EBED8[i].mode) {` (func_L01_0049BBD8, src/levels/01_veldin/L01_0049BBD8.c:14) |
+| 132 | `switch ( v [ N ] ) {` | `switch (a[0x20]) {` (func_L03_00321DD0, src/levels/03_starship_phoenix/gameplay/phoenix_story_update.c:41) |
+| 125 | `switch ( v -> m ) {` | `switch (self->b20) {` (func_L02_00350478, src/levels/02_florana/gameplay/swamp_monster_update.c:209) |
+| 82 | `switch ( v ) {` | `switch (action) {` (func_L02_004D36C0, src/levels/02_florana/hero/hero_change_state_florana.c:225) |
+| 38 | `switch ( G ) {` | `switch (D_001D9D50) {` (func_00386B10, src/boot_elf/text/system/occlusion_mask_update.c:330) |
+| 37 | `switch ( G . m ) {` | `switch (D_142430_0039C7F0.f160) {` (func_0039C7F0, src/boot_elf/text/save/memcard_update.c:469) |
+| 20 | `switch ( v -> m [ N ] ) {` | `switch (m->b[0x95]) {` (func_L10_003B64C8, src/levels/10_zeldrin_starport/movie/cutscene_burst_emitters_update.c:122) |
+| 15 | `switch ( F ( v , N ) ) {` | `switch (U8(a, 0x20)) {` (func_L08_0039B088, src/levels/08_aquatos/gameplay/splitter_large_update.c:213) |
+| 11 | `switch ( G [ v ] . m ) {` | `switch (D_L01_002EBED8[i].mode) {` (func_L01_0049BBD8, src/levels/01_veldin/ui/unlock_menu_refresh_entries.c:14) |
 
 Most frequent shapes and the C behind them:
 
 - **51 x** `lbu v1,p2(s1) ; addiu a1,v1,-1 ; sltiu v2,a1,s ; beqz v2,Lf ; lui v1,%hi ; sll v2,a1,2 ; addiu v1,v1,%lo ; addu v2,v2,v1 ; lw a1,0(v2) ; jr a1 ; nop`
-  - 24 x `switch ( v [ N ] ) {`, e.g. `switch (self[0x20]) {` (func_L07_003B28C8, src/levels/07_annihilation_nation/L07_003AF600.c:1304)
-  - 18 x `switch ( v -> m ) {`, e.g. `switch (self->b20) {` (func_L02_00350478, src/levels/02_florana/L02_00350478.c:209)
-  - 7 x `switch ( F ( v , N ) ) {`, e.g. `switch (U8(a, 0x20)) {` (func_L08_0039B088, src/levels/08_aquatos/L08_0039B088.c:213)
+  - 24 x `switch ( v [ N ] ) {`, e.g. `switch (self[0x20]) {` (func_L07_003B28C8, src/levels/07_annihilation_nation/weapons/turret_aim_at_target.c:1304)
+  - 18 x `switch ( v -> m ) {`, e.g. `switch (self->b20) {` (func_L02_00350478, src/levels/02_florana/gameplay/swamp_monster_update.c:209)
+  - 7 x `switch ( F ( v , N ) ) {`, e.g. `switch (U8(a, 0x20)) {` (func_L08_0039B088, src/levels/08_aquatos/gameplay/splitter_large_update.c:213)
 - **44 x** `lbu v1,p2(s1) ; sltiu v2,v1,s ; beqz v2,Lf ; lui v2,%hi ; sll v1,v1,2 ; addiu v2,v2,%lo ; addu v1,v1,v2 ; lw a1,0(v1) ; jr a1 ; nop`
-  - 26 x `switch ( v [ N ] ) {`, e.g. `switch (a[0x20]) {` (func_L03_00321DD0, src/levels/03_starship_phoenix/L03_00321DD0.c:41)
-  - 17 x `switch ( v -> m ) {`, e.g. `switch (a->b20) {` (func_L03_003993A0, src/levels/03_starship_phoenix/L03_00399278.c:130)
-  - 1 x `switch ( * ( u8 * ) ( v + N ) ) {`, e.g. `switch (*(u8 *)(arg0 + 0x20)) {` (func_L03_003A2398, src/levels/03_starship_phoenix/L03_003A2398.c:53)
+  - 26 x `switch ( v [ N ] ) {`, e.g. `switch (a[0x20]) {` (func_L03_00321DD0, src/levels/03_starship_phoenix/gameplay/phoenix_story_update.c:41)
+  - 17 x `switch ( v -> m ) {`, e.g. `switch (a->b20) {` (func_L03_003993A0, src/levels/03_starship_phoenix/gameplay/fade_out_on_trigger_update.c:130)
+  - 1 x `switch ( * ( u8 * ) ( v + N ) ) {`, e.g. `switch (*(u8 *)(arg0 + 0x20)) {` (func_L03_003A2398, src/levels/03_starship_phoenix/system/teleporter_pad_update.c:53)
 - **33 x** `lbu v1,p2(s1) ; sltiu v2,v1,s ; beqz v2,Lf ; lw s2,i16(s1) ; lui v2,%hi ; sll v1,v1,2 ; addiu v2,v2,%lo ; addu v1,v1,v2 ; lw a1,0(v1) ; jr a1 ; nop`
-  - 25 x `switch ( v [ N ] ) {`, e.g. `switch (obj[0x20]) {` (func_L07_003D7048, src/levels/07_annihilation_nation/L07_003D7048.c:37)
-  - 8 x `switch ( v -> m ) {`, e.g. `switch (m->b20) {` (func_L01_0032ADF0, src/levels/01_veldin/L01_0032ADF0.c:52)
+  - 25 x `switch ( v [ N ] ) {`, e.g. `switch (obj[0x20]) {` (func_L07_003D7048, src/levels/07_annihilation_nation/gameplay/shock_trap_update.c:37)
+  - 8 x `switch ( v -> m ) {`, e.g. `switch (m->b20) {` (func_L01_0032ADF0, src/levels/01_veldin/vehicles/veldin_ship_flight_update.c:52)
 - **21 x** `lbu v1,i16(s1) ; sltiu v2,v1,s ; beqz v2,Lf ; lui v2,%hi ; sll v1,v1,2 ; addiu v2,v2,%lo ; addu v1,v1,v2 ; lw a1,0(v1) ; jr a1 ; nop`
-  - 6 x `switch ( v -> m ) {`, e.g. `switch (s->b095) {` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:297)
-  - 6 x `switch ( v -> m [ N ] ) {`, e.g. `switch (m->b[0x95]) {` (func_L10_003B64C8, src/levels/10_zeldrin_starport/L10_003B5B48.c:122)
-  - 5 x `switch ( v [ N ] ) {`, e.g. `switch (obj[0x95]) {` (func_L24_00350560, src/levels/24_insomniac_museum/L24_0034F040.c:763)
+  - 6 x `switch ( v -> m ) {`, e.g. `switch (s->b095) {` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:297)
+  - 6 x `switch ( v -> m [ N ] ) {`, e.g. `switch (m->b[0x95]) {` (func_L10_003B64C8, src/levels/10_zeldrin_starport/movie/cutscene_burst_emitters_update.c:122)
+  - 5 x `switch ( v [ N ] ) {`, e.g. `switch (obj[0x95]) {` (func_L24_00350560, src/levels/24_insomniac_museum/vehicles/vehicle_seat_hero.c:763)
 
 <a id="cross-jump"></a>
 ## Cross-jumped shared tails
@@ -389,30 +389,30 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 394 | `} else {` | `} else {` (func_0013C348, src/boot_elf/core/13C348.c:749) |
-| 236 | `break ;` | `break;` (func_00381250, src/boot_elf/text/381250.c:369) |
-| 150 | `return 0 ;` | `return 0;` -> tail `return 1;` (func_00393898, src/boot_elf/text/393898.c:28) |
-| 95 | `return 1 ;` | `return 1;` (func_0013B818, src/boot_elf/core/13B808.c:53) |
-| 42 | `} else if ( v == N ) {` | `} else if (t == 0x1977) {` -> tail `for (i = 0; i < D_L01_001E6D80.count; i++) {` (func_L01_004241F0, src/levels/01_veldin/L01_004241F0.c:86) |
-| 37 | `return v ;` | `return p;` (func_003C2868, src/boot_elf/text/3C2868.c:76) |
-| 24 | `else if ( v -> m == - N ) { v -> m = Nf ; v -> m = Nf ; }` | `else if (e->id == -975) { e->x = 0.31f; e->y = 0.185f; }` -> tail `else if (e->id == -945) { e->x = 0.712f; e->y = 0.13f; }` (func_L01_00438028, src/levels/shared/L01_00438028.c:283) |
-| 18 | `continue ;` | `continue;` -> tail `for (i = 0; i < path->count; i++) {` (func_L23_003A5750, src/levels/23_holostar_studios_clank/L23_003A53D0.c:162) |
+| 394 | `} else {` | `} else {` (func_0013C348, src/boot_elf/core/sound/snd_send_command_sync.c:749) |
+| 236 | `break ;` | `break;` (func_00381250, src/boot_elf/text/ui/frontend_run_boot.c:369) |
+| 150 | `return 0 ;` | `return 0;` -> tail `return 1;` (func_00393898, src/boot_elf/text/ui/remove_hud_item.c:28) |
+| 95 | `return 1 ;` | `return 1;` (func_0013B818, src/boot_elf/core/sif/snd_service_rpc_completion.c:53) |
+| 42 | `} else if ( v == N ) {` | `} else if (t == 0x1977) {` -> tail `for (i = 0; i < D_L01_001E6D80.count; i++) {` (func_L01_004241F0, src/levels/01_veldin/gameplay/veldin_scene_update.c:86) |
+| 37 | `return v ;` | `return p;` (func_003C2868, src/boot_elf/text/moby/moby_spawn.c:76) |
+| 24 | `else if ( v -> m == - N ) { v -> m = Nf ; v -> m = Nf ; }` | `else if (e->id == -975) { e->x = 0.31f; e->y = 0.185f; }` -> tail `else if (e->id == -945) { e->x = 0.712f; e->y = 0.13f; }` (func_L01_00438028, src/levels/shared/ui/map_icons_setup.c:283) |
+| 18 | `continue ;` | `continue;` -> tail `for (i = 0; i < path->count; i++) {` (func_L23_003A5750, src/levels/23_holostar_studios_clank/gameplay/wave_enemy_path_target.c:162) |
 
 Most frequent shapes and the C behind them:
 
 - **117 x** `b Lf ; move v1,zero`
-  - 117 x `return 0 ;`, e.g. `return 0;` (func_00393898, src/boot_elf/text/393898.c:28)
+  - 117 x `return 0 ;`, e.g. `return 0;` (func_00393898, src/boot_elf/text/ui/remove_hud_item.c:28)
 - **93 x** `b Lf ; nop`
-  - 65 x `} else {`, e.g. `} else {` (func_0013C348, src/boot_elf/core/13C348.c:749)
-  - 20 x `break ;`, e.g. `break;` (func_00381250, src/boot_elf/text/381250.c:299)
-  - 3 x `F ( N , 1 ) ; return ;`, e.g. `func_L02_004D36C0(0x50, 1); return;` (func_L02_004BDA00, src/levels/02_florana/L02_004BDA00.c:95)
+  - 65 x `} else {`, e.g. `} else {` (func_0013C348, src/boot_elf/core/sound/snd_send_command_sync.c:749)
+  - 20 x `break ;`, e.g. `break;` (func_00381250, src/boot_elf/text/ui/frontend_run_boot.c:299)
+  - 3 x `F ( N , 1 ) ; return ;`, e.g. `func_L02_004D36C0(0x50, 1); return;` (func_L02_004BDA00, src/levels/02_florana/hero/hero_floor_material_florana.c:95)
 - **44 x** `b Lf ; lh v1,i16(s1) ; bne v2,v1,Lf ; addiu v1,zero,i16`
-  - 32 x `} else if ( v == N ) {`, e.g. `} else if (t == 0x1977) {` (func_L01_004241F0, src/levels/01_veldin/L01_004241F0.c:86)
-  - 10 x `} else if ( v -> m == N ) {`, e.g. `} else if (o->id == 0x1977) {` (func_L03_004121B8, src/levels/03_starship_phoenix/L03_004121B8.c:72)
-  - 2 x `} else if ( * ( s16 * ) ( v + N ) == N ) {`, e.g. `} else if (*(s16 *)(obj + 0xAA) == 0x1977) {` (func_L07_00424EA0, src/levels/07_annihilation_nation/L07_00424EA0.c:87)
+  - 32 x `} else if ( v == N ) {`, e.g. `} else if (t == 0x1977) {` (func_L01_004241F0, src/levels/01_veldin/gameplay/veldin_scene_update.c:86)
+  - 10 x `} else if ( v -> m == N ) {`, e.g. `} else if (o->id == 0x1977) {` (func_L03_004121B8, src/levels/03_starship_phoenix/gameplay/phoenix_scene_update.c:72)
+  - 2 x `} else if ( * ( s16 * ) ( v + N ) == N ) {`, e.g. `} else if (*(s16 *)(obj + 0xAA) == 0x1977) {` (func_L07_00424EA0, src/levels/07_annihilation_nation/movie/annihilation_cutscene_update.c:87)
 - **43 x** `b Lf ; addiu v1,zero,1`
-  - 42 x `return 1 ;`, e.g. `return 1;` (func_0013B818, src/boot_elf/core/13B808.c:53)
-  - 1 x `break ;`, e.g. `break;` (func_003B9B68, src/boot_elf/text/3B9A80.c:139)
+  - 42 x `return 1 ;`, e.g. `return 1;` (func_0013B818, src/boot_elf/core/sif/snd_service_rpc_completion.c:53)
+  - 1 x `break ;`, e.g. `break;` (func_003B9B68, src/boot_elf/text/system/prompt_clear_result.c:139)
 
 <a id="quad-copy"></a>
 ## 128-bit lq / sq copies
@@ -423,33 +423,33 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 246 | `v = v -> m ;` | `b = s->pos;` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:746) |
-| 236 | `* ( v * ) ( v + N ) = * ( v * ) ( v + N ) ;` | `*(Q_00385168 *)(hero+0x390)=*(Q_00385168 *)(matrix+0x10);` (func_00385168, src/boot_elf/text/384EA8.c:299) |
-| 229 | `v -> m = v -> m ;` | `s->q30=s->q60;` (func_00383C10, src/boot_elf/text/383AA8.c:183) |
-| 211 | `v = * ( vu0_v4 * ) ( v + N ) ;` | `v = *(vu0_v4 *)(self + 0x10);` (func_L02_0034C9F0, src/levels/02_florana/L02_0034C9F0.c:17) |
-| 192 | `* ( u128_t * ) ( v + N ) = * ( u128_t * ) ( v + N ) ;` | `*(u128_t *)(p+0x2F0)=*(u128_t *)(obj+0x30);` (func_00383C10, src/boot_elf/text/383AA8.c:147) |
-| 169 | `F ( v + N ) ;` | `qzero(hero+0x410);` (func_00385168, src/boot_elf/text/384EA8.c:309) |
-| 166 | `v -> m = * v ;` | `p->q10 = *pos;` (func_003BFE80, src/boot_elf/text/3BFE80.c:306) |
-| 154 | `F ( ( v * ) ( G + N ) ) ;` | `qzero((V4 *)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:800) |
+| 246 | `v = v -> m ;` | `b = s->pos;` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:746) |
+| 236 | `* ( v * ) ( v + N ) = * ( v * ) ( v + N ) ;` | `*(Q_00385168 *)(hero+0x390)=*(Q_00385168 *)(matrix+0x10);` (func_00385168, src/boot_elf/text/camera/camera_publish_view.c:299) |
+| 229 | `v -> m = v -> m ;` | `s->q30=s->q60;` (func_00383C10, src/boot_elf/text/camera/camera_blend_to_hero_relative.c:183) |
+| 211 | `v = * ( vu0_v4 * ) ( v + N ) ;` | `v = *(vu0_v4 *)(self + 0x10);` (func_L02_0034C9F0, src/levels/02_florana/gameplay/drop_ahead_check.c:17) |
+| 192 | `* ( u128_t * ) ( v + N ) = * ( u128_t * ) ( v + N ) ;` | `*(u128_t *)(p+0x2F0)=*(u128_t *)(obj+0x30);` (func_00383C10, src/boot_elf/text/camera/camera_blend_to_hero_relative.c:147) |
+| 169 | `F ( v + N ) ;` | `qzero(hero+0x410);` (func_00385168, src/boot_elf/text/camera/camera_publish_view.c:309) |
+| 166 | `v -> m = * v ;` | `p->q10 = *pos;` (func_003BFE80, src/boot_elf/text/effects/spawn_attached_glow_particle.c:306) |
+| 154 | `F ( ( v * ) ( G + N ) ) ;` | `qzero((V4 *)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:800) |
 
 Most frequent shapes and the C behind them:
 
 - **419 x** `lq v1,i16(s1)`
-  - 34 x `* ( u128_t * ) ( v + N ) = * ( u128_t * ) ( v + N ) ;`, e.g. `*(u128_t *)(p+0x2F0)=*(u128_t *)(obj+0x30);` (func_00383C10, src/boot_elf/text/383AA8.c:147)
-  - 33 x `* ( u128_t * ) ( v ) = * ( u128_t * ) ( & ( ( v * ) G ) -> m [ N / N ] ) ;`, e.g. `*(u128_t *)(v10) = *(u128_t *)(&((Hero *)D_001A4BE0)->q[0x110/16]);` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:612)
-  - 32 x `( * ( u128_t * ) ( G . m + N ) = * ( u128_t * ) ( G . m + N ) ) ;`, e.g. `(*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120));` (func_L02_004D36C0, src/levels/02_florana/L02_004D36C0.c:473)
+  - 34 x `* ( u128_t * ) ( v + N ) = * ( u128_t * ) ( v + N ) ;`, e.g. `*(u128_t *)(p+0x2F0)=*(u128_t *)(obj+0x30);` (func_00383C10, src/boot_elf/text/camera/camera_blend_to_hero_relative.c:147)
+  - 33 x `* ( u128_t * ) ( v ) = * ( u128_t * ) ( & ( ( v * ) G ) -> m [ N / N ] ) ;`, e.g. `*(u128_t *)(v10) = *(u128_t *)(&((Hero *)D_001A4BE0)->q[0x110/16]);` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:612)
+  - 32 x `( * ( u128_t * ) ( G . m + N ) = * ( u128_t * ) ( G . m + N ) ) ;`, e.g. `(*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120));` (func_L02_004D36C0, src/levels/02_florana/hero/hero_change_state_florana.c:473)
 - **366 x** `lq v1,s(s1)`
-  - 49 x `v = v -> m ;`, e.g. `b = s->pos;` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:746)
-  - 37 x `v = * ( vu0_v4 * ) ( v + N ) ;`, e.g. `v = *(vu0_v4 *)(self + 0x10);` (func_L02_0034C9F0, src/levels/02_florana/L02_0034C9F0.c:17)
-  - 20 x `* ( v * ) ( v + N ) = * ( v * ) ( v + N ) ;`, e.g. `*(V4_356050 *)(p + 0x320) = *(V4_356050 *)(obj + 0x10);` (func_L01_00356050, src/levels/01_veldin/L01_00353EA0.c:774)
+  - 49 x `v = v -> m ;`, e.g. `b = s->pos;` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:746)
+  - 37 x `v = * ( vu0_v4 * ) ( v + N ) ;`, e.g. `v = *(vu0_v4 *)(self + 0x10);` (func_L02_0034C9F0, src/levels/02_florana/gameplay/drop_ahead_check.c:17)
+  - 20 x `* ( v * ) ( v + N ) = * ( v * ) ( v + N ) ;`, e.g. `*(V4_356050 *)(p + 0x320) = *(V4_356050 *)(obj + 0x10);` (func_L01_00356050, src/levels/01_veldin/enemies/tyhrranoid_two_eyed_update.c:774)
 - **279 x** `sq zero,i16(s1)`
-  - 126 x `F ( v + N ) ;`, e.g. `qzero(hero+0x410);` (func_00385168, src/boot_elf/text/384EA8.c:309)
-  - 60 x `F ( & v -> m ) ;`, e.g. `qzero(&v->vA10);` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:591)
-  - 41 x `F ( ( v * ) ( G + N ) ) ;`, e.g. `qzero((V4 *)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:800)
+  - 126 x `F ( v + N ) ;`, e.g. `qzero(hero+0x410);` (func_00385168, src/boot_elf/text/camera/camera_publish_view.c:309)
+  - 60 x `F ( & v -> m ) ;`, e.g. `qzero(&v->vA10);` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:591)
+  - 41 x `F ( ( v * ) ( G + N ) ) ;`, e.g. `qzero((V4 *)(D_001A4BE0 + 0xF0));` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:800)
 - **267 x** `lq v1,0(s1)`
-  - 40 x `v -> m = * v ;`, e.g. `o->pos=*pos;` (func_L07_003B9C28, src/levels/07_annihilation_nation/L07_003B9A90.c:90)
-  - 17 x `v = * v ;`, e.g. `pos = *origin;` (func_L07_003D4330, src/levels/07_annihilation_nation/L07_003D3938.c:313)
-  - 10 x `* ( u128_t * ) ( v + N ) = * v ;`, e.g. `*(u128_t *)(p + 0x10) = *a1;` (func_L32_003B47A0, src/levels/32_vidcomic_4/L32_003B47A0.c:21)
+  - 40 x `v -> m = * v ;`, e.g. `o->pos=*pos;` (func_L07_003B9C28, src/levels/07_annihilation_nation/effects/fx_flash_update.c:90)
+  - 17 x `v = * v ;`, e.g. `pos = *origin;` (func_L07_003D4330, src/levels/07_annihilation_nation/gameplay/mortar_shell_update.c:313)
+  - 10 x `* ( u128_t * ) ( v + N ) = * v ;`, e.g. `*(u128_t *)(p + 0x10) = *a1;` (func_L32_003B47A0, src/levels/32_vidcomic_4/weapons/lobbed_l32_bomb_spawn.c:21)
 
 <a id="float-call"></a>
 ## Float arguments to a call
@@ -460,33 +460,33 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 746 | `F ( & v , & v , Nf ) ;` | `func_0038CE20(&b, &b, 2.0f);` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:1050) |
-| 568 | `v = F ( Nf , Nf ) ;` | `r = func_003824E0(2.0f, 5.0f);` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:590) |
-| 365 | `F ( Nf , Nf ) ;` | `func_L01_004EF128(0.0016000001f, 0.002f);` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:790) |
-| 265 | `F ( N , Nf , Nf ) ;` | `func_L01_00517538(0x73000A, 0.5f, 0.1f);` (func_L23_003A38C8, src/levels/23_holostar_studios_clank/L23_003A2068.c:825) |
-| 251 | `F ( 0 , Nf , Nf , Nf ) ;` | `func_L01_004EEDD0(0, 0.0028800003f, 0.10080001f, 0.19896755f);` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:255) |
-| 247 | `F ( Nf ) ;` | `func_L01_004F4730(0.00168f);` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:808) |
-| 216 | `F ( v , v , Nf ) ;` | `func_0038CF68(side, side, 1.0f);` (func_L01_002FDC18, src/levels/shared/L01_002F7800.c:1829) |
-| 214 | `F ( & v , & v , v ) ;` | `func_0038CE20(&v, &v, f);` (func_L03_0039EEE8, src/levels/03_starship_phoenix/L03_0039E470.c:519) |
+| 746 | `F ( & v , & v , Nf ) ;` | `func_0038CE20(&b, &b, 2.0f);` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:1050) |
+| 568 | `v = F ( Nf , Nf ) ;` | `r = func_003824E0(2.0f, 5.0f);` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:590) |
+| 365 | `F ( Nf , Nf ) ;` | `func_L01_004EF128(0.0016000001f, 0.002f);` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:790) |
+| 265 | `F ( N , Nf , Nf ) ;` | `func_L01_00517538(0x73000A, 0.5f, 0.1f);` (func_L23_003A38C8, src/levels/23_holostar_studios_clank/ui/fight_hud_create.c:825) |
+| 251 | `F ( 0 , Nf , Nf , Nf ) ;` | `func_L01_004EEDD0(0, 0.0028800003f, 0.10080001f, 0.19896755f);` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:255) |
+| 247 | `F ( Nf ) ;` | `func_L01_004F4730(0.00168f);` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:808) |
+| 216 | `F ( v , v , Nf ) ;` | `func_0038CF68(side, side, 1.0f);` (func_L01_002FDC18, src/levels/shared/gameplay/pickups/bolt_coin_spin_init.c:1829) |
+| 214 | `F ( & v , & v , v ) ;` | `func_0038CE20(&v, &v, f);` (func_L03_0039EEE8, src/levels/03_starship_phoenix/enemies/sprayer_enemy_update.c:519) |
 
 Most frequent shapes and the C behind them:
 
 - **320 x** `lui at,hi ; mtc1 at,fa1 ; jal F ; move a1,zero`
-  - 99 x `F ( 0 , Nf ) ;`, e.g. `func_L01_004EE850(0, 1.0f);` (func_L02_004DA1D0, src/levels/02_florana/L02_004DA1D0.c:300)
-  - 82 x `F ( N , 0 , Nf ) ;`, e.g. `func_L01_0050FB40(0xD, 0, 6.0f);` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:273)
-  - 48 x `F ( Nf , 0 ) ;`, e.g. `func_L01_004EE850(1.0f, 0);` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:568)
+  - 99 x `F ( 0 , Nf ) ;`, e.g. `func_L01_004EE850(0, 1.0f);` (func_L02_004DA1D0, src/levels/02_florana/hero/hero_transitions_florana.c:300)
+  - 82 x `F ( N , 0 , Nf ) ;`, e.g. `func_L01_0050FB40(0xD, 0, 6.0f);` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:273)
+  - 48 x `F ( Nf , 0 ) ;`, e.g. `func_L01_004EE850(1.0f, 0);` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:568)
 - **187 x** `mov.s fa1,fs1 ; move a1,s1 ; jal F ; move a2,s1`
-  - 33 x `F ( & v , & v , Nf ) ;`, e.g. `func_0038D348(&eye, &eye, 1.0f);` (func_003A7EF8, src/boot_elf/text/3A6C90.c:840)
-  - 23 x `F ( v , v , Nf ) ;`, e.g. `func_0038CF68(side, side, 1.0f);` (func_L01_002FDC18, src/levels/shared/L01_002F7800.c:1829)
-  - 22 x `F ( v + N , v + N , Nf ) ;`, e.g. `func_0038CF68(self + 0xE0, self + 0xE0, 1.0f);` (func_L02_00352418, src/levels/02_florana/L02_00352208.c:125)
+  - 33 x `F ( & v , & v , Nf ) ;`, e.g. `func_0038D348(&eye, &eye, 1.0f);` (func_003A7EF8, src/boot_elf/text/movie/update_cutscene.c:840)
+  - 23 x `F ( v , v , Nf ) ;`, e.g. `func_0038CF68(side, side, 1.0f);` (func_L01_002FDC18, src/levels/shared/gameplay/pickups/bolt_coin_spin_init.c:1829)
+  - 22 x `F ( v + N , v + N , Nf ) ;`, e.g. `func_0038CF68(self + 0xE0, self + 0xE0, 1.0f);` (func_L02_00352418, src/levels/02_florana/enemies/florana_enemy_projectile_update.c:125)
 - **142 x** `jal F ; mov.s fa1,fs1 ; mul.s fv1,fv1,fs2`
-  - 79 x `v . m = F ( v ) * v ;`, e.g. `b.x = func_0038D098(ang) * r;` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:1346)
-  - 27 x `v [ 0 ] = F ( v ) * v ;`, e.g. `out[0] = func_0038D478(d) * ang;` (func_003C6720, src/boot_elf/text/3C6718.c:73)
-  - 9 x `v . m = F ( v ) * Nf ;`, e.g. `end.x = func_0038D098(adjusted) * 10.0f;` (func_L07_00332CF0, src/levels/07_annihilation_nation/L07_00332CF0.c:38)
+  - 79 x `v . m = F ( v ) * v ;`, e.g. `b.x = func_0038D098(ang) * r;` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:1346)
+  - 27 x `v [ 0 ] = F ( v ) * v ;`, e.g. `out[0] = func_0038D478(d) * ang;` (func_003C6720, src/boot_elf/text/system/knockback_aim_at_targets.c:73)
+  - 9 x `v . m = F ( v ) * Nf ;`, e.g. `end.x = func_0038D098(adjusted) * 10.0f;` (func_L07_00332CF0, src/levels/07_annihilation_nation/gameplay/arena_steer_turn.c:38)
 - **123 x** `mov.s fa1,fs1 ; mov.s fa2,fs2 ; jal F ; swc1 fv1,i16(s1)`
-  - 20 x `* ( f32 * ) ( v + N ) = F ( Nf , Nf ) ;`, e.g. `*(f32 *)(r+0x4c)=func_L01_00443A18(0.001f,0.005f);` (func_L01_0030A3E8, src/levels/shared/L01_003068B8.c:1270)
-  - 18 x `* ( f32 * ) ( v + N ) = F ( - Nf , Nf ) ;`, e.g. `*(f32 *)(moby + 0xF4) = func_003824E0(-3.1415927f, 3.1415927f);` (func_L01_002F98F8, src/levels/shared/L01_002F7800.c:481)
-  - 16 x `v -> m = F ( Nf , Nf ) ;`, e.g. `p->f5C = func_L01_00443A18(0.001f, 0.005f);` (func_L01_00319258, src/levels/shared/L01_00314158.c:1769)
+  - 20 x `* ( f32 * ) ( v + N ) = F ( Nf , Nf ) ;`, e.g. `*(f32 *)(r+0x4c)=func_L01_00443A18(0.001f,0.005f);` (func_L01_0030A3E8, src/levels/shared/gameplay/lava_pools_update.c:1270)
+  - 18 x `* ( f32 * ) ( v + N ) = F ( - Nf , Nf ) ;`, e.g. `*(f32 *)(moby + 0xF4) = func_003824E0(-3.1415927f, 3.1415927f);` (func_L01_002F98F8, src/levels/shared/gameplay/pickups/bolt_coin_spin_init.c:481)
+  - 16 x `v -> m = F ( Nf , Nf ) ;`, e.g. `p->f5C = func_L01_00443A18(0.001f, 0.005f);` (func_L01_00319258, src/levels/shared/ui/death_list_update.c:1769)
 
 <a id="loop"></a>
 ## Loops (the backward branch)
@@ -497,29 +497,29 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 1748 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 8; i++) {` (func_L07_0035CA80, src/levels/07_annihilation_nation/L07_0035CA80.c:9) |
-| 400 | `for ( v = 0 ; v < N ; v += N ) {` | `for (i = 0; i < 40; i += 5) {` (func_L39_0051DD30, src/levels/shared/L39_0051CEF8.c:591) |
-| 383 | `for ( v = 0 ; v < v ; v ++ ) {` | `for (i66 = 0; i66 < n66; i66++) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:2280) |
-| 352 | `}` | `}` (func_L39_006CD808, src/levels/39_multiplayer_menu/L39_006CCE90.c:680) |
-| 243 | `for ( v = N ; v >= 0 ; v -- ) {` | `for (i = 29; i >= 0; i--) {` (func_L01_0030A140, src/levels/shared/L01_003068B8.c:1204) |
-| 189 | `for ( v = 0 ; v < v -> m ; v ++ ) {` | `for (k = 0; k < p->count; k++) {` (func_L39_006CD808, src/levels/39_multiplayer_menu/L39_006CCE90.c:730) |
-| 172 | `for ( v = 0 ; v < G ; v ++ ) {` | `for (i = 0; i < D_L01_001E0104; i++) {` (func_L01_00428098, src/levels/shared/L01_00427E58.c:1529) |
-| 64 | `for ( v = 0 ; v < G . m ; v ++ ) {` | `for (i = 0; i < D_L01_001E6D80.count; i++) {` (func_L01_004241F0, src/levels/01_veldin/L01_004241F0.c:61) |
+| 1748 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 8; i++) {` (func_L07_0035CA80, src/levels/07_annihilation_nation/gameplay/agent_of_doom_unregister.c:9) |
+| 400 | `for ( v = 0 ; v < N ; v += N ) {` | `for (i = 0; i < 40; i += 5) {` (func_L39_0051DD30, src/levels/shared/network/mp_morph_creature_update.c:591) |
+| 383 | `for ( v = 0 ; v < v ; v ++ ) {` | `for (i66 = 0; i66 < n66; i66++) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:2280) |
+| 352 | `}` | `}` (func_L39_006CD808, src/levels/39_multiplayer_menu/network/mp_account_login.c:680) |
+| 243 | `for ( v = N ; v >= 0 ; v -- ) {` | `for (i = 29; i >= 0; i--) {` (func_L01_0030A140, src/levels/shared/gameplay/lava_pools_update.c:1204) |
+| 189 | `for ( v = 0 ; v < v -> m ; v ++ ) {` | `for (k = 0; k < p->count; k++) {` (func_L39_006CD808, src/levels/39_multiplayer_menu/network/mp_account_login.c:730) |
+| 172 | `for ( v = 0 ; v < G ; v ++ ) {` | `for (i = 0; i < D_L01_001E0104; i++) {` (func_L01_00428098, src/levels/shared/collision/collision_load.c:1529) |
+| 64 | `for ( v = 0 ; v < G . m ; v ++ ) {` | `for (i = 0; i < D_L01_001E6D80.count; i++) {` (func_L01_004241F0, src/levels/01_veldin/gameplay/veldin_scene_update.c:61) |
 
 Most frequent shapes and the C behind them:
 
 - **154 x** `lui v1,%hi ; addiu t1,v1,%lo ; move a1,zero ; addiu a1,a1,s ; slti a2,a1,i16 ; bnez a2,Lb ; addiu a3,a3,1`
-  - 154 x `for ( v = 0 ; v < N ; v += N ) {`, e.g. `for (i = 0; i < 40; i += 5) {` (func_L39_0051DD30, src/levels/shared/L39_0051CEF8.c:591)
+  - 154 x `for ( v = 0 ; v < N ; v += N ) {`, e.g. `for (i = 0; i < 40; i += 5) {` (func_L39_0051DD30, src/levels/shared/network/mp_morph_creature_update.c:591)
 - **38 x** `jal F ; move a1,s1 ; bnel v1,zero,Lb ; lbu v1,i16(s2)`
-  - 27 x `if ( F ( ( u8 * ) v ) == 0 ) {`, e.g. `if (func_L39_006D8AD8((u8 *)g) == 0) {` (func_L39_006CCE90, src/levels/39_multiplayer_menu/L39_006CCE90.c:91)
-  - 8 x `if ( ! F ( ( u8 * ) v ) ) {`, e.g. `if (!func_L39_006D8AD8((u8 *)g)) {` (func_L39_006CD038, src/levels/39_multiplayer_menu/L39_006CCE90.c:185)
-  - 3 x `if ( F ( v ) == 0 ) {`, e.g. `if (func_L39_006D8AD8(p) == 0) {` (func_L39_006DB450, src/levels/39_multiplayer_menu/L39_006D9FD8.c:1074)
+  - 27 x `if ( F ( ( u8 * ) v ) == 0 ) {`, e.g. `if (func_L39_006D8AD8((u8 *)g) == 0) {` (func_L39_006CCE90, src/levels/39_multiplayer_menu/network/mp_account_login.c:91)
+  - 8 x `if ( ! F ( ( u8 * ) v ) ) {`, e.g. `if (!func_L39_006D8AD8((u8 *)g)) {` (func_L39_006CD038, src/levels/39_multiplayer_menu/network/mp_account_login.c:185)
+  - 3 x `if ( F ( v ) == 0 ) {`, e.g. `if (func_L39_006D8AD8(p) == 0) {` (func_L39_006DB450, src/levels/39_multiplayer_menu/ui/mp_channel_initialize.c:1074)
 - **22 x** `lw v1,%lo(s1) ; beqz v1,Lf ; lui s2,%hi ; addiu a1,zero,1 ; addiu a2,s1,%lo ; addiu a2,a2,s ; lw v1,0(a2) ; bnel v1,zero,Lb ; lw v2,0(a2)`
-  - 22 x `for ( v = 0 ; G [ v ] != 0 ; v ++ ) {`, e.g. `for (j = 0; D_L01_0023AC70[j] != 0; j++) {` (func_L01_004241F0, src/levels/01_veldin/L01_004241F0.c:68)
+  - 22 x `for ( v = 0 ; G [ v ] != 0 ; v ++ ) {`, e.g. `for (j = 0; D_L01_0023AC70[j] != 0; j++) {` (func_L01_004241F0, src/levels/01_veldin/gameplay/veldin_scene_update.c:68)
 - **20 x** `bnez s1,Lb ; nop`
-  - 13 x `} while ( v != 0 ) ;`, e.g. `} while (a3 != 0);` (func_L04_003E1B88, src/levels/04_marcadia/L04_003E1B88.c:55)
-  - 5 x `}`, e.g. `}` (func_L01_00325708, src/levels/shared/L01_003241A0.c:447)
-  - 1 x `} while ( -- v != 0 ) ;`, e.g. `} while (--i != 0);` (func_L39_0055AF88, src/levels/shared/L39_0055AF88.c:37)
+  - 13 x `} while ( v != 0 ) ;`, e.g. `} while (a3 != 0);` (func_L04_003E1B88, src/levels/04_marcadia/gameplay/galactic_ranger_ground_smoke_spawn.c:55)
+  - 5 x `}`, e.g. `}` (func_L01_00325708, src/levels/shared/gameplay/mission_controller_update.c:447)
+  - 1 x `} while ( -- v != 0 ) ;`, e.g. `} while (--i != 0);` (func_L39_0055AF88, src/levels/shared/hero/wrench_spark_burst_mp.c:37)
 
 <a id="inline-helper"></a>
 ## Inline helpers from headers
@@ -530,33 +530,33 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 576 | `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;` | `vec_add_ab(&pos, &pos, &offset);  [inline vec_add_ab, include/vu0.h:88]` (func_003C5810, src/boot_elf/text/3C5810.c:60) |
-| 196 | `inline vec_add_ab: vec_add_ab ( & v , & v , v + N ) ;` | `vec_add_ab(&v90, &v90, a0 + 0x10);  [inline vec_add_ab, include/vu0.h:88]` (func_L04_003CD2C0, src/levels/04_marcadia/L04_003CD2C0.c:258) |
-| 186 | `inline vec_sub_ab: vec_sub_ab ( & v , & v , & v ) ;` | `vec_sub_ab(&ref, &eye, &ref);  [inline vec_sub_ab, include/vu0.h:72]` (func_003A7EF8, src/boot_elf/text/3A6C90.c:844) |
-| 145 | `inline vec_add_ba: vec_add_ba ( & v , & v , & v ) ;` | `vec_add_ba(&v0, &v0, &v50);  [inline vec_add_ba, include/vu0.h:99]` (func_L01_00356BA8, src/levels/01_veldin/L01_00356BA8.c:38) |
-| 145 | `inline vec_add_ba: vec_add_ba ( & v , & v , v + N ) ;` | `vec_add_ba(&v20, &v20, obj + 0x10);  [inline vec_add_ba, include/vu0.h:96]` (func_L19_003C0960, src/levels/19_thran_asteroid_belt/L19_003C0938.c:233) |
-| 130 | `inline vec_add_ab: vec_add_ab ( v + N , v + N , & v ) ;` | `vec_add_ab(a0 + 0x10, a0 + 0x10, &tmp);  [inline vec_add_ab, include/vu0.h:88]` (func_L09_003E8DF8, src/levels/09_tyhrranosis/L09_003E8DF8.c:63) |
-| 109 | `inline vec_add_ab: vec_add_ab ( & v -> m , & v -> m , & v ) ;` | `vec_add_ab(&e->b, &e->b, &v60);  [inline vec_add_ab, include/vu0.h:88]` (func_L04_0035A6E0, src/levels/04_marcadia/L04_0035A6E0.c:186) |
-| 75 | `inline vec_add_ab: vec_add_ab ( & v , v + N , & v ) ;` | `vec_add_ab(&p, hero + 0x80, &p);  [inline vec_add_ab, include/vu0.h:89]` (func_L19_00501FE0, src/levels/19_thran_asteroid_belt/L19_00501FE0.c:57) |
+| 576 | `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;` | `vec_add_ab(&pos, &pos, &offset);  [inline vec_add_ab, include/vu0.h:88]` (func_003C5810, src/boot_elf/text/camera/draw_camera_facing_quad.c:60) |
+| 196 | `inline vec_add_ab: vec_add_ab ( & v , & v , v + N ) ;` | `vec_add_ab(&v90, &v90, a0 + 0x10);  [inline vec_add_ab, include/vu0.h:88]` (func_L04_003CD2C0, src/levels/04_marcadia/gameplay/galactic_ranger_solo_update.c:258) |
+| 186 | `inline vec_sub_ab: vec_sub_ab ( & v , & v , & v ) ;` | `vec_sub_ab(&ref, &eye, &ref);  [inline vec_sub_ab, include/vu0.h:72]` (func_003A7EF8, src/boot_elf/text/movie/update_cutscene.c:844) |
+| 145 | `inline vec_add_ba: vec_add_ba ( & v , & v , & v ) ;` | `vec_add_ba(&v0, &v0, &v50);  [inline vec_add_ba, include/vu0.h:99]` (func_L01_00356BA8, src/levels/01_veldin/enemies/tyhrranoid_gun_glow_draw.c:38) |
+| 145 | `inline vec_add_ba: vec_add_ba ( & v , & v , v + N ) ;` | `vec_add_ba(&v20, &v20, obj + 0x10);  [inline vec_add_ba, include/vu0.h:96]` (func_L19_003C0960, src/levels/19_thran_asteroid_belt/enemies/enemy_awaits_launch.c:233) |
+| 130 | `inline vec_add_ab: vec_add_ab ( v + N , v + N , & v ) ;` | `vec_add_ab(a0 + 0x10, a0 + 0x10, &tmp);  [inline vec_add_ab, include/vu0.h:88]` (func_L09_003E8DF8, src/levels/09_tyhrranosis/gameplay/collapsing_l09_platform_update.c:63) |
+| 109 | `inline vec_add_ab: vec_add_ab ( & v -> m , & v -> m , & v ) ;` | `vec_add_ab(&e->b, &e->b, &v60);  [inline vec_add_ab, include/vu0.h:88]` (func_L04_0035A6E0, src/levels/04_marcadia/weapons/laser_l04_beam_trace.c:186) |
+| 75 | `inline vec_add_ab: vec_add_ab ( & v , v + N , & v ) ;` | `vec_add_ab(&p, hero + 0x80, &p);  [inline vec_add_ab, include/vu0.h:89]` (func_L19_00501FE0, src/levels/19_thran_asteroid_belt/hero/hero_time_to_land.c:57) |
 
 Most frequent shapes and the C behind them:
 
 - **292 x** `abs.s fv1,fv1`
-  - 10 x `inline fabs_asm: if ( fabs_asm ( v . m ) <= Nf && fabs_asm ( v . m ) <= Nf && fabs_asm ( v . m ) <= Nf ) {`, e.g. `if (fabs_asm(w.x) <= 1.0f && fabs_asm(w.y) <= 1.0f && fabs_asm(w.z) <= 1.0f) {  [inline fabs_asm, include/vu0.h:129]` (func_L01_003EF628, src/levels/shared/L01_003EB9C8.c:2180)
-  - 6 x `inline fabs_asm: if ( fabs_asm ( v -> m [ N / N ] - v -> m [ N / N ] ) < Nf ) {`, e.g. `if (fabs_asm(m->f[0x18/4] - pv->f[0x228/4]) < 2.0f) {  [inline fabs_asm, include/vu0.h:129]` (func_L10_003B64C8, src/levels/10_zeldrin_starport/L10_003B5B48.c:263)
-  - 6 x `inline fabs_asm: if ( fabs_asm ( v . m ) > Nf && fabs_asm ( v . m ) < Nf ) {`, e.g. `if (fabs_asm(stick.y) > 0.7f && fabs_asm(stick.x) < 0.12f) {  [inline fabs_asm, include/vu0.h:129]` (func_L01_004EE850, src/levels/shared/L01_004E8EE0.c:3153)
+  - 10 x `inline fabs_asm: if ( fabs_asm ( v . m ) <= Nf && fabs_asm ( v . m ) <= Nf && fabs_asm ( v . m ) <= Nf ) {`, e.g. `if (fabs_asm(w.x) <= 1.0f && fabs_asm(w.y) <= 1.0f && fabs_asm(w.z) <= 1.0f) {  [inline fabs_asm, include/vu0.h:129]` (func_L01_003EF628, src/levels/shared/camera/camera_scripted_init.c:2180)
+  - 6 x `inline fabs_asm: if ( fabs_asm ( v -> m [ N / N ] - v -> m [ N / N ] ) < Nf ) {`, e.g. `if (fabs_asm(m->f[0x18/4] - pv->f[0x228/4]) < 2.0f) {  [inline fabs_asm, include/vu0.h:129]` (func_L10_003B64C8, src/levels/10_zeldrin_starport/movie/cutscene_burst_emitters_update.c:263)
+  - 6 x `inline fabs_asm: if ( fabs_asm ( v . m ) > Nf && fabs_asm ( v . m ) < Nf ) {`, e.g. `if (fabs_asm(stick.y) > 0.7f && fabs_asm(stick.x) < 0.12f) {  [inline fabs_asm, include/vu0.h:129]` (func_L01_004EE850, src/levels/shared/hero/hero_find_rail.c:3153)
 - **192 x** `lqc2 vf1,s(s1)`
-  - 24 x `inline vec_add_ba: (vec_add_ba)`, e.g. `  [inline vec_add_ba, include/vu0.h:96]` (func_L03_003A2BB8, src/levels/03_starship_phoenix/L03_003A2A10.c:0)
-  - 23 x `inline vec_add_ba: vec_add_ba ( & v , & v , v + N ) ;`, e.g. `vec_add_ba(&v20, &v20, obj + 0x10);  [inline vec_add_ba, include/vu0.h:96]` (func_L19_003C0960, src/levels/19_thran_asteroid_belt/L19_003C0938.c:233)
-  - 10 x `inline vec_sub_ba: vec_sub_ba ( & v , & v , v + N ) ;`, e.g. `vec_sub_ba(&e, &e, a0 + 0x10);  [inline vec_sub_ba, include/vu0.h:80]` (func_L14_00361E90, src/levels/14_koros/L14_00361598.c:275)
+  - 24 x `inline vec_add_ba: (vec_add_ba)`, e.g. `  [inline vec_add_ba, include/vu0.h:96]` (func_L03_003A2BB8, src/levels/03_starship_phoenix/hero/hero_alpha_step.c:0)
+  - 23 x `inline vec_add_ba: vec_add_ba ( & v , & v , v + N ) ;`, e.g. `vec_add_ba(&v20, &v20, obj + 0x10);  [inline vec_add_ba, include/vu0.h:96]` (func_L19_003C0960, src/levels/19_thran_asteroid_belt/enemies/enemy_awaits_launch.c:233)
+  - 10 x `inline vec_sub_ba: vec_sub_ba ( & v , & v , v + N ) ;`, e.g. `vec_sub_ba(&e, &e, a0 + 0x10);  [inline vec_sub_ba, include/vu0.h:80]` (func_L14_00361E90, src/levels/14_koros/weapons/beam_cannon_set_glows.c:275)
 - **127 x** `sqc2 vf1,i16(sp)`
-  - 18 x `inline vec_add_ab: vec_add_ab ( & v , & v , v + N ) ;`, e.g. `vec_add_ab(&a, &a, self + 0x10);  [inline vec_add_ab, include/vu0.h:91]` (func_L02_003BBC98, src/levels/02_florana/L02_003BBA80.c:98)
-  - 14 x `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;`, e.g. `vec_add_ab(&p, &p, &q);  [inline vec_add_ab, include/vu0.h:91]` (func_L10_003BABB8, src/levels/10_zeldrin_starport/L10_003BABB8.c:72)
-  - 7 x `inline vec_sub_ab: vec_sub_ab ( & v , & v , & v ) ;`, e.g. `vec_sub_ab(&p60, &p60, &step);  [inline vec_sub_ab, include/vu0.h:75]` (func_L01_0036CB08, src/levels/shared/L01_0036B670.c:179)
+  - 18 x `inline vec_add_ab: vec_add_ab ( & v , & v , v + N ) ;`, e.g. `vec_add_ab(&a, &a, self + 0x10);  [inline vec_add_ab, include/vu0.h:91]` (func_L02_003BBC98, src/levels/02_florana/audio/music_zone_update.c:98)
+  - 14 x `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;`, e.g. `vec_add_ab(&p, &p, &q);  [inline vec_add_ab, include/vu0.h:91]` (func_L10_003BABB8, src/levels/10_zeldrin_starport/gameplay/escape_explosions_update.c:72)
+  - 7 x `inline vec_sub_ab: vec_sub_ab ( & v , & v , & v ) ;`, e.g. `vec_sub_ab(&p60, &p60, &step);  [inline vec_sub_ab, include/vu0.h:75]` (func_L01_0036CB08, src/levels/shared/weapons/shock_blaster_update.c:179)
 - **108 x** `sqc2 vf1,0(sp)`
-  - 16 x `inline vec_add_ba: vec_add_ba ( & v , & v , & v ) ;`, e.g. `vec_add_ba(&v0, &v0, &v50);  [inline vec_add_ba, include/vu0.h:99]` (func_L01_00356BA8, src/levels/01_veldin/L01_00356BA8.c:38)
-  - 8 x `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;`, e.g. `vec_add_ab(&p, &p, &a);  [inline vec_add_ab, include/vu0.h:91]` (func_L20_003FF1F8, src/levels/20_final_boss/L20_003FF1F8.c:48)
-  - 8 x `inline vec_add_ba: vec_add_ba ( & v , & v , v + N ) ;`, e.g. `vec_add_ba(&a, &a, obj + 0x10);  [inline vec_add_ba, include/vu0.h:99]` (func_L20_003D0090, src/levels/20_final_boss/L20_003CFBF0.c:365)
+  - 16 x `inline vec_add_ba: vec_add_ba ( & v , & v , & v ) ;`, e.g. `vec_add_ba(&v0, &v0, &v50);  [inline vec_add_ba, include/vu0.h:99]` (func_L01_00356BA8, src/levels/01_veldin/enemies/tyhrranoid_gun_glow_draw.c:38)
+  - 8 x `inline vec_add_ab: vec_add_ab ( & v , & v , & v ) ;`, e.g. `vec_add_ab(&p, &p, &a);  [inline vec_add_ab, include/vu0.h:91]` (func_L20_003FF1F8, src/levels/20_final_boss/gameplay/soldier_bot_l20_fire.c:48)
+  - 8 x `inline vec_add_ba: vec_add_ba ( & v , & v , v + N ) ;`, e.g. `vec_add_ba(&a, &a, obj + 0x10);  [inline vec_add_ba, include/vu0.h:99]` (func_L20_003D0090, src/levels/20_final_boss/enemies/final_boss_orb_draw_glow.c:365)
 
 <a id="bitfield"></a>
 ## Bit tests and masks
@@ -567,33 +567,33 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 572 | `F ( N , N ) ;` | `func_003E89E8(0x1C0000, 0x1C0004);` (func_003B55D8, src/boot_elf/text/3B55D8.c:70) |
-| 286 | `* v ++ = G [ v + ( ( v + v ) & N ) * N ] ;` | `*d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];` (func_L39_0051DD30, src/levels/shared/L39_0051CEF8.c:592) |
-| 269 | `v -> m \|= N ;` | `obj->f34 \|= 0x20;` (func_003A5AF8, src/boot_elf/text/3A57E8.c:224) |
-| 266 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 4; i++) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:631) |
-| 253 | `* ( u16 * ) ( v + N ) \|= N ;` | `*(u16 *)(m + 0x34) \|= 0x800;` (func_L01_004241F0, src/levels/01_veldin/L01_004241F0.c:64) |
-| 253 | `F ( N ) ;` | `func_003B5418(0xD000B);` (func_003B4C30, src/boot_elf/text/3B4C30.c:84) |
-| 227 | `if ( v -> m & N ) {` | `if (s->b060 & 2) {` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:515) |
-| 213 | `F ( N , Nf , Nf ) ;` | `func_L01_00517538(0x73000A, 0.5f, 0.1f);` (func_L23_003A38C8, src/levels/23_holostar_studios_clank/L23_003A2068.c:825) |
+| 572 | `F ( N , N ) ;` | `func_003E89E8(0x1C0000, 0x1C0004);` (func_003B55D8, src/boot_elf/text/ui/options_screen_enter.c:70) |
+| 286 | `* v ++ = G [ v + ( ( v + v ) & N ) * N ] ;` | `*d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];` (func_L39_0051DD30, src/levels/shared/network/mp_morph_creature_update.c:592) |
+| 269 | `v -> m \|= N ;` | `obj->f34 \|= 0x20;` (func_003A5AF8, src/boot_elf/text/audio/sound_set_volume.c:224) |
+| 266 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 4; i++) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:631) |
+| 253 | `* ( u16 * ) ( v + N ) \|= N ;` | `*(u16 *)(m + 0x34) \|= 0x800;` (func_L01_004241F0, src/levels/01_veldin/gameplay/veldin_scene_update.c:64) |
+| 253 | `F ( N ) ;` | `func_003B5418(0xD000B);` (func_003B4C30, src/boot_elf/text/ui/menu_screen_enter.c:84) |
+| 227 | `if ( v -> m & N ) {` | `if (s->b060 & 2) {` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:515) |
+| 213 | `F ( N , Nf , Nf ) ;` | `func_L01_00517538(0x73000A, 0.5f, 0.1f);` (func_L23_003A38C8, src/levels/23_holostar_studios_clank/ui/fight_hud_create.c:825) |
 
 Most frequent shapes and the C behind them:
 
 - **219 x** `lhu v1,i16(s1) ; ori v1,v1,i16 ; andi v1,v1,big`
-  - 79 x `* ( u16 * ) ( v + N ) = ( * ( u16 * ) ( v + N ) \| N ) & N ;`, e.g. `*(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) \| 0x41) & 0xEFFF;` (func_L01_00356050, src/levels/01_veldin/L01_00353EA0.c:841)
-  - 48 x `v -> m = ( v -> m \| N ) & N ;`, e.g. `s->h034 = (s->h034 \| 0x41) & 0xEFFF;` (func_L02_0034CB58, src/levels/02_florana/L02_0034C9F0.c:355)
-  - 24 x `* ( u16 * ) ( v + N ) = ( * ( u16 * ) ( v + N ) \| N ) & ~ N ;`, e.g. `*(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) \| 0x41) & ~0x1000;` (func_L20_003B2200, src/levels/20_final_boss/L20_003AF880.c:899)
+  - 79 x `* ( u16 * ) ( v + N ) = ( * ( u16 * ) ( v + N ) \| N ) & N ;`, e.g. `*(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) \| 0x41) & 0xEFFF;` (func_L01_00356050, src/levels/01_veldin/enemies/tyhrranoid_two_eyed_update.c:841)
+  - 48 x `v -> m = ( v -> m \| N ) & N ;`, e.g. `s->h034 = (s->h034 \| 0x41) & 0xEFFF;` (func_L02_0034CB58, src/levels/02_florana/gameplay/drop_ahead_check.c:355)
+  - 24 x `* ( u16 * ) ( v + N ) = ( * ( u16 * ) ( v + N ) \| N ) & ~ N ;`, e.g. `*(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) \| 0x41) & ~0x1000;` (func_L20_003B2200, src/levels/20_final_boss/enemies/final_l20_boss_update.c:899)
 - **194 x** `sll a1,a2,s ; addiu v1,v1,%lo ; addu a1,a1,v1`
-  - 54 x `v = G + ( v << N ) ;`, e.g. `e = D_001A30B0_00352418 + (id << 7);` (func_L02_00352418, src/levels/02_florana/L02_00352208.c:226)
-  - 30 x `u8 * v = ( u8 * ) G + ( v << N ) ;`, e.g. `u8 *o = (u8 *)D_001A30B0 + (t27A0 << 7);` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:423)
-  - 19 x `u8 * v = G + ( v << N ) ;`, e.g. `u8 *rec = D_001A30B0 + (now << 7);` (func_L19_003D7210, src/levels/19_thran_asteroid_belt/L19_003D7210.c:260)
+  - 54 x `v = G + ( v << N ) ;`, e.g. `e = D_001A30B0_00352418 + (id << 7);` (func_L02_00352418, src/levels/02_florana/enemies/florana_enemy_projectile_update.c:226)
+  - 30 x `u8 * v = ( u8 * ) G + ( v << N ) ;`, e.g. `u8 *o = (u8 *)D_001A30B0 + (t27A0 << 7);` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:423)
+  - 19 x `u8 * v = G + ( v << N ) ;`, e.g. `u8 *rec = D_001A30B0 + (now << 7);` (func_L19_003D7210, src/levels/19_thran_asteroid_belt/system/teleport_pad_update.c:260)
 - **179 x** `lhu v1,i16(s1) ; andi v1,v1,big ; sh v1,i16(s1)`
-  - 59 x `* ( u16 * ) ( v + N ) &= N ;`, e.g. `*(u16 *)(arg0 + 0x34) &= 0xFFBE;` (func_L03_003A2398, src/levels/03_starship_phoenix/L03_003A2398.c:106)
-  - 31 x `v -> m &= N ;`, e.g. `s->h034 &= 0xFFBE;` (func_L02_0034CB58, src/levels/02_florana/L02_0034C9F0.c:562)
-  - 20 x `v -> m &= ~ N ;`, e.g. `m->mode_flags &= ~2;` (func_L07_003A7378, src/levels/07_annihilation_nation/L07_003A70B0.c:154)
+  - 59 x `* ( u16 * ) ( v + N ) &= N ;`, e.g. `*(u16 *)(arg0 + 0x34) &= 0xFFBE;` (func_L03_003A2398, src/levels/03_starship_phoenix/system/teleporter_pad_update.c:106)
+  - 31 x `v -> m &= N ;`, e.g. `s->h034 &= 0xFFBE;` (func_L02_0034CB58, src/levels/02_florana/gameplay/drop_ahead_check.c:562)
+  - 20 x `v -> m &= ~ N ;`, e.g. `m->mode_flags &= ~2;` (func_L07_003A7378, src/levels/07_annihilation_nation/gameplay/triggered_hazard_update.c:154)
 - **152 x** `lbu v1,i16(s1) ; andi v1,v1,s ; beqz v1,Lf ; move a1,s1`
-  - 50 x `if ( v -> m & N ) {`, e.g. `if (s->b060 & 2) {` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:515)
-  - 49 x `if ( v [ N ] & N ) {`, e.g. `if (a0[0x60] & 2) {` (func_L04_003CD2C0, src/levels/04_marcadia/L04_003CD2C0.c:141)
-  - 18 x `if ( v -> m [ N ] & N ) {`, e.g. `if (m->b[0x60] & 2) {` (func_L01_00353EA0, src/levels/01_veldin/L01_00353EA0.c:380)
+  - 50 x `if ( v -> m & N ) {`, e.g. `if (s->b060 & 2) {` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:515)
+  - 49 x `if ( v [ N ] & N ) {`, e.g. `if (a0[0x60] & 2) {` (func_L04_003CD2C0, src/levels/04_marcadia/gameplay/galactic_ranger_solo_update.c:141)
+  - 18 x `if ( v -> m [ N ] & N ) {`, e.g. `if (m->b[0x60] & 2) {` (func_L01_00353EA0, src/levels/01_veldin/enemies/tyhrranoid_two_eyed_update.c:380)
 
 <a id="float-cmp"></a>
 ## Float compares (c.lt.s, c.eq.s, bc1t/bc1f)
@@ -604,32 +604,32 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 506 | `if ( v > Nf ) {` | `if (var_f12_4 > 1.0f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:486) |
-| 453 | `if ( v < Nf ) {` | `if (d13 < 0.0f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:1315) |
-| 292 | `if ( v < v ) {` | `if (l1 < l0) {` (func_L01_00340670, src/levels/shared/L01_00340670.c:157) |
-| 221 | `if ( Nf < v ) {` | `if (1.0f < t) {` (func_L03_0039F2C8, src/levels/03_starship_phoenix/L03_0039E470.c:594) |
-| 195 | `if ( ( ( v * ) G ) -> m [ N / N ] > Nf ) {` | `if (((Hero *)D_001A4BE0)->f[0x174/4] > 0.030000001f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:765) |
-| 148 | `if ( ( ( ( struct { u8 v [ N ] ; f32 v ; } * ) G ) -> m ) > Nf ) {` | `if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) > 2.7f) {` (func_L19_004F9D80, src/levels/19_thran_asteroid_belt/L19_004F9D80.c:2099) |
-| 136 | `if ( v != Nf ) {` | `if (h8 != 0.0f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:1966) |
-| 134 | `if ( F ( G , f32 , N ) > Nf ) {` | `if (FLD(D_001A4BE0, f32, 0x2838) > 0.5f) {` (func_L02_004DA1D0, src/levels/02_florana/L02_004DA1D0.c:1231) |
+| 506 | `if ( v > Nf ) {` | `if (var_f12_4 > 1.0f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:486) |
+| 453 | `if ( v < Nf ) {` | `if (d13 < 0.0f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:1315) |
+| 292 | `if ( v < v ) {` | `if (l1 < l0) {` (func_L01_00340670, src/levels/shared/effects/ribbon_glow_draw.c:157) |
+| 221 | `if ( Nf < v ) {` | `if (1.0f < t) {` (func_L03_0039F2C8, src/levels/03_starship_phoenix/enemies/sprayer_enemy_update.c:594) |
+| 195 | `if ( ( ( v * ) G ) -> m [ N / N ] > Nf ) {` | `if (((Hero *)D_001A4BE0)->f[0x174/4] > 0.030000001f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:765) |
+| 148 | `if ( ( ( ( struct { u8 v [ N ] ; f32 v ; } * ) G ) -> m ) > Nf ) {` | `if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) > 2.7f) {` (func_L19_004F9D80, src/levels/19_thran_asteroid_belt/hero/hero_transitions_asteroid.c:2099) |
+| 136 | `if ( v != Nf ) {` | `if (h8 != 0.0f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:1966) |
+| 134 | `if ( F ( G , f32 , N ) > Nf ) {` | `if (FLD(D_001A4BE0, f32, 0x2838) > 0.5f) {` (func_L02_004DA1D0, src/levels/02_florana/hero/hero_transitions_florana.c:1231) |
 
 Most frequent shapes and the C behind them:
 
 - **42 x** `mtc1 zero,fv1 ; c.olt.s fv2,fv1 ; nop ; bc1tl Lf ; mov.s fv2,fv1`
-  - 41 x `if ( v < Nf ) {`, e.g. `if (d13 < 0.0f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:1315)
-  - 1 x `if ( v < Nf ) v = Nf ;`, e.g. `if (f < 0.0f) f = 0.0f;` (func_003C1318, src/boot_elf/text/3C1318.c:47)
+  - 41 x `if ( v < Nf ) {`, e.g. `if (d13 < 0.0f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:1315)
+  - 1 x `if ( v < Nf ) v = Nf ;`, e.g. `if (f < 0.0f) f = 0.0f;` (func_003C1318, src/boot_elf/text/network/message_screen_scene_update.c:47)
 - **38 x** `lwc1 fv1,i16(s1) ; c.olt.s fv1,fv2 ; nop ; bc1tl Lf ; swc1 fv2,i16(s1)`
-  - 8 x `if ( ( ( ( struct { u8 v [ N ] ; f32 v ; } * ) G ) -> m ) < - Nf ) {`, e.g. `if ((((struct { u8 pad[0xF8]; f32 v; } *)D_001A4BE0)->v) < -0.18f) {` (func_L19_004F9D80, src/levels/19_thran_asteroid_belt/L19_004F9D80.c:1513)
-  - 8 x `if ( * ( f32 * ) ( v + N ) < Nf ) * ( f32 * ) ( v + N ) = Nf ;`, e.g. `if (*(f32 *)(obj + 0x14) < 10.0f) *(f32 *)(obj + 0x14) = 10.0f;` (func_L24_0034ED28, src/levels/24_insomniac_museum/L24_0034ED28.c:106)
-  - 8 x `if ( F ( G , f32 , N ) < - Nf ) {`, e.g. `if (FLD(D_001A4BE0, f32, 0xF8) < -0.180000007f) {` (func_L02_004DA1D0, src/levels/02_florana/L02_004DA1D0.c:1312)
+  - 8 x `if ( ( ( ( struct { u8 v [ N ] ; f32 v ; } * ) G ) -> m ) < - Nf ) {`, e.g. `if ((((struct { u8 pad[0xF8]; f32 v; } *)D_001A4BE0)->v) < -0.18f) {` (func_L19_004F9D80, src/levels/19_thran_asteroid_belt/hero/hero_transitions_asteroid.c:1513)
+  - 8 x `if ( * ( f32 * ) ( v + N ) < Nf ) * ( f32 * ) ( v + N ) = Nf ;`, e.g. `if (*(f32 *)(obj + 0x14) < 10.0f) *(f32 *)(obj + 0x14) = 10.0f;` (func_L24_0034ED28, src/levels/24_insomniac_museum/vehicles/vehicle_hover_physics.c:106)
+  - 8 x `if ( F ( G , f32 , N ) < - Nf ) {`, e.g. `if (FLD(D_001A4BE0, f32, 0xF8) < -0.180000007f) {` (func_L02_004DA1D0, src/levels/02_florana/hero/hero_transitions_florana.c:1312)
 - **37 x** `lwc1 fv1,i16(s1) ; c.olt.s fv2,fv1 ; nop ; bc1tl Lf ; swc1 fv2,i16(s1)`
-  - 19 x `if ( v < ( ( v * ) G ) -> m [ N / N ] ) {`, e.g. `if (l76 < ((Hero *)D_001A4BE0)->f[0x6B8/4]) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:1777)
-  - 5 x `if ( Nf < * ( f32 * ) ( v + N ) ) {`, e.g. `if (1.0f < *(f32 *)(m + 0xCFC)) {` (func_L01_003AD898, src/levels/shared/L01_003AC8C0.c:610)
-  - 4 x `if ( Nf < * ( f32 * ) ( v + N ) ) * ( f32 * ) ( v + N ) = Nf ;`, e.g. `if (1013.0f < *(f32 *)(obj + 0x14)) *(f32 *)(obj + 0x14) = 1013.0f;` (func_L24_0034ED28, src/levels/24_insomniac_museum/L24_0034ED28.c:107)
+  - 19 x `if ( v < ( ( v * ) G ) -> m [ N / N ] ) {`, e.g. `if (l76 < ((Hero *)D_001A4BE0)->f[0x6B8/4]) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:1777)
+  - 5 x `if ( Nf < * ( f32 * ) ( v + N ) ) {`, e.g. `if (1.0f < *(f32 *)(m + 0xCFC)) {` (func_L01_003AD898, src/levels/shared/gameplay/rig_update_lean_and_jets.c:610)
+  - 4 x `if ( Nf < * ( f32 * ) ( v + N ) ) * ( f32 * ) ( v + N ) = Nf ;`, e.g. `if (1013.0f < *(f32 *)(obj + 0x14)) *(f32 *)(obj + 0x14) = 1013.0f;` (func_L24_0034ED28, src/levels/24_insomniac_museum/vehicles/vehicle_hover_physics.c:107)
 - **32 x** `c.olt.s fs1,fv1 ; nop ; bc1tl Lf ; mov.s fs1,fv1`
-  - 11 x `if ( v < v ) v = v ;`, e.g. `if (max < v) max = v;` (func_0038E7A8, src/boot_elf/text/38E7A0.c:38)
-  - 7 x `if ( v < v ) {`, e.g. `if (m < d) {` (func_L09_003BD560, src/levels/09_tyhrranosis/L09_003BD560.c:65)
-  - 3 x `if ( v < Nf ) {`, e.g. `if (dot < 1.0f) {` (func_L04_00500298, src/levels/shared/L04_00500298.c:129)
+  - 11 x `if ( v < v ) v = v ;`, e.g. `if (max < v) max = v;` (func_0038E7A8, src/boot_elf/text/text/font_set_color_codes.c:38)
+  - 7 x `if ( v < v ) {`, e.g. `if (m < d) {` (func_L09_003BD560, src/levels/09_tyhrranosis/enemies/boss_follow_route.c:65)
+  - 3 x `if ( v < Nf ) {`, e.g. `if (dot < 1.0f) {` (func_L04_00500298, src/levels/shared/hero/hero_velocity_steer.c:129)
 
 <a id="float-const"></a>
 ## Float constants
@@ -640,33 +640,33 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 1359 | `v = Nf ;` | `zoom = 0.75f;` (func_00385A98, src/boot_elf/text/385778.c:316) |
-| 1063 | `* ( f32 * ) ( v + N ) = Nf ;` | `*(f32 *)(p + 0x74) = 0.25f;` (func_L01_00356050, src/levels/01_veldin/L01_00353EA0.c:805) |
-| 913 | `v -> m = Nf ;` | `p->f48 = 1.0f;` (func_003C2990, src/boot_elf/text/3C2990.c:90) |
-| 617 | `F ( & v , & v , Nf ) ;` | `func_0038CE20(&b, &b, 2.0f);` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:1050) |
-| 510 | `v = F ( Nf , Nf ) ;` | `r = func_003824E0(2.0f, 5.0f);` (func_L02_003484D8, src/levels/02_florana/L02_003484D8.c:590) |
-| 504 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 4; i++) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:631) |
-| 491 | `v . m = Nf ;` | `s.f18 = 1.0f;` (func_003B6128, src/boot_elf/text/3B6128.c:63) |
-| 358 | `if ( v > Nf ) {` | `if (var_f12_4 > 1.0f) {` (func_L02_004CAF58, src/levels/02_florana/L02_004CAF58.c:486) |
+| 1359 | `v = Nf ;` | `zoom = 0.75f;` (func_00385A98, src/boot_elf/text/ui/hud_sprite_draw.c:316) |
+| 1063 | `* ( f32 * ) ( v + N ) = Nf ;` | `*(f32 *)(p + 0x74) = 0.25f;` (func_L01_00356050, src/levels/01_veldin/enemies/tyhrranoid_two_eyed_update.c:805) |
+| 913 | `v -> m = Nf ;` | `p->f48 = 1.0f;` (func_003C2990, src/boot_elf/text/moby/moby_init.c:90) |
+| 617 | `F ( & v , & v , Nf ) ;` | `func_0038CE20(&b, &b, 2.0f);` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:1050) |
+| 510 | `v = F ( Nf , Nf ) ;` | `r = func_003824E0(2.0f, 5.0f);` (func_L02_003484D8, src/levels/02_florana/enemies/florana_enemy_update.c:590) |
+| 504 | `for ( v = 0 ; v < N ; v ++ ) {` | `for (i = 0; i < 4; i++) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:631) |
+| 491 | `v . m = Nf ;` | `s.f18 = 1.0f;` (func_003B6128, src/boot_elf/text/ui/options_list_setup.c:63) |
+| 358 | `if ( v > Nf ) {` | `if (var_f12_4 > 1.0f) {` (func_L02_004CAF58, src/levels/02_florana/hero/hero_update_state_florana.c:486) |
 
 Most frequent shapes and the C behind them:
 
 - **754 x** `lui at,hi ; mtc1 at,fv1`
-  - 120 x `v = Nf ;`, e.g. `frac = 1.0f;` (func_00394A00, src/boot_elf/text/394A00.c:191)
-  - 103 x `v -> m = Nf ;`, e.g. `disp->f22C = 524288.0f;` (func_003BD3E8, src/boot_elf/text/3BCC10.c:541)
-  - 81 x `v . m = Nf ;`, e.g. `L.v8C = 1.0f;` (func_00386488, src/boot_elf/text/386100.c:381)
+  - 120 x `v = Nf ;`, e.g. `frac = 1.0f;` (func_00394A00, src/boot_elf/text/ui/quick_select_ring_draw.c:191)
+  - 103 x `v -> m = Nf ;`, e.g. `disp->f22C = 524288.0f;` (func_003BD3E8, src/boot_elf/text/render/transition_draw_overlay.c:541)
+  - 81 x `v . m = Nf ;`, e.g. `L.v8C = 1.0f;` (func_00386488, src/boot_elf/text/ui/hud_sprites_draw.c:381)
 - **525 x** `lui at,hi ; ori at,at,big ; mtc1 at,fv1`
-  - 97 x `v = Nf ;`, e.g. `f = 1.076923f;` (func_003AB218, src/boot_elf/text/3AB218.c:20)
-  - 39 x `v -> m = Nf ;`, e.g. `g->fB0 = 0.62f;` (func_003AFA18, src/boot_elf/text/3AF850.c:113)
-  - 35 x `* ( f32 * ) ( v + N ) = Nf ;`, e.g. `*(f32 *)(a1 + 0x50) = 0.0025132743f;` (func_L03_0039D578, src/levels/03_starship_phoenix/L03_0039C888.c:385)
+  - 97 x `v = Nf ;`, e.g. `f = 1.076923f;` (func_003AB218, src/boot_elf/text/ui/gui_set_aspect_mode.c:20)
+  - 39 x `v -> m = Nf ;`, e.g. `g->fB0 = 0.62f;` (func_003AFA18, src/boot_elf/text/ui/gui_update_hooks.c:113)
+  - 35 x `* ( f32 * ) ( v + N ) = Nf ;`, e.g. `*(f32 *)(a1 + 0x50) = 0.0025132743f;` (func_L03_0039D578, src/levels/03_starship_phoenix/gameplay/phoenix_follower_update.c:385)
 - **441 x** `lui at,hi ; mtc1 at,fs1`
-  - 299 x `v = Nf ;`, e.g. `zoom = 0.75f;` (func_00385A98, src/boot_elf/text/385778.c:316)
-  - 70 x `f32 v = Nf ;`, e.g. `f32 sz = 32.0f;` (func_00381250, src/boot_elf/text/381250.c:363)
-  - 30 x `v = - Nf ;`, e.g. `neg = -1.0f;` (func_003AC9F0, src/boot_elf/text/3AC9F0.c:87)
+  - 299 x `v = Nf ;`, e.g. `zoom = 0.75f;` (func_00385A98, src/boot_elf/text/ui/hud_sprite_draw.c:316)
+  - 70 x `f32 v = Nf ;`, e.g. `f32 sz = 32.0f;` (func_00381250, src/boot_elf/text/ui/frontend_run_boot.c:363)
+  - 30 x `v = - Nf ;`, e.g. `neg = -1.0f;` (func_003AC9F0, src/boot_elf/text/ui/draw_box_frame.c:87)
 - **369 x** `lui at,hi ; ori at,at,big ; mtc1 at,fs1`
-  - 285 x `v = Nf ;`, e.g. `c = 0.49f;` (func_003BB348, src/boot_elf/text/3B9F88.c:605)
-  - 60 x `f32 v = Nf ;`, e.g. `f32 lim = 0.49f;` (func_003B55D8, src/boot_elf/text/3B55D8.c:45)
-  - 10 x `v = - Nf ;`, e.g. `depth_scale = -8388080.0f;` (func_003877A0, src/boot_elf/text/3877A0.c:370)
+  - 285 x `v = Nf ;`, e.g. `c = 0.49f;` (func_003BB348, src/boot_elf/text/ui/list_menu_get.c:605)
+  - 60 x `f32 v = Nf ;`, e.g. `f32 lim = 0.49f;` (func_003B55D8, src/boot_elf/text/ui/options_screen_enter.c:45)
+  - 10 x `v = - Nf ;`, e.g. `depth_scale = -8388080.0f;` (func_003877A0, src/boot_elf/text/camera/update_view_projection.c:370)
 
 <a id="call"></a>
 ## Calls
@@ -677,31 +677,31 @@ Most frequent C forms:
 
 | Count | C form | Example |
 | ---: | --- | --- |
-| 4273 | `F ( v ) ;` | `func_00382E60(idx);` (func_003831F0, src/boot_elf/text/3831F0.c:128) |
-| 3319 | `F ( ) ;` | `func_001245A0();` (func_00124560, src/boot_elf/core/124550.c:487) |
-| 1457 | `F ( v , N , - 1 ) ;` | `func_L01_004450F0(m, 4, -1);` (func_L01_0032ADF0, src/levels/01_veldin/L01_0032ADF0.c:130) |
-| 1009 | `F ( N , N ) ;` | `func_L01_0041A5B0(0xCEF, 0x96);` (func_L01_003138C8, src/levels/01_veldin/L01_003138C8.c:141) |
-| 908 | `F ( v , v ) ;` | `func_0011B754(dst, tmp);` (func_0013B0C8, src/boot_elf/core/13AFF8.c:661) |
-| 853 | `if ( F ( v ) != 0 ) {` | `if (func_L03_003A1CD8(a) != 0) {` (func_L03_003A17D8, src/levels/03_starship_phoenix/L03_003A13E8.c:185) |
-| 794 | `F ( N ) ;` | `func_0011F0A0(2);` (func_0013B330, src/boot_elf/core/13AFF8.c:764) |
-| 778 | `F ( v , N , 0 , N ) ;` | `func_003C3A10(m, 0xB, 0, 8);` (func_L01_00353EA0, src/levels/01_veldin/L01_00353EA0.c:213) |
+| 4273 | `F ( v ) ;` | `func_00382E60(idx);` (func_003831F0, src/boot_elf/text/camera/switch_camera.c:128) |
+| 3319 | `F ( ) ;` | `func_001245A0();` (func_00124560, src/boot_elf/core/kernel/init_tlb.c:487) |
+| 1457 | `F ( v , N , - 1 ) ;` | `func_L01_004450F0(m, 4, -1);` (func_L01_0032ADF0, src/levels/01_veldin/vehicles/veldin_ship_flight_update.c:130) |
+| 1009 | `F ( N , N ) ;` | `func_L01_0041A5B0(0xCEF, 0x96);` (func_L01_003138C8, src/levels/01_veldin/gameplay/veldin_events_update.c:141) |
+| 908 | `F ( v , v ) ;` | `func_0011B754(dst, tmp);` (func_0013B0C8, src/boot_elf/core/kernel/parse_bin.c:661) |
+| 853 | `if ( F ( v ) != 0 ) {` | `if (func_L03_003A1CD8(a) != 0) {` (func_L03_003A17D8, src/levels/03_starship_phoenix/enemies/lobber_enemy_approach.c:185) |
+| 794 | `F ( N ) ;` | `func_0011F0A0(2);` (func_0013B330, src/boot_elf/core/kernel/parse_bin.c:764) |
+| 778 | `F ( v , N , 0 , N ) ;` | `func_003C3A10(m, 0xB, 0, 8);` (func_L01_00353EA0, src/levels/01_veldin/enemies/tyhrranoid_two_eyed_update.c:213) |
 
 Most frequent shapes and the C behind them:
 
 - **4160 x** `jal F ; move a1,s1`
-  - 2969 x `F ( v ) ;`, e.g. `func_00382E60(idx);` (func_003831F0, src/boot_elf/text/3831F0.c:128)
-  - 159 x `F ( v , v ) ;`, e.g. `func_00386488(v, p);` (func_00386108, src/boot_elf/text/386100.c:243)
-  - 116 x `v = F ( v ) ;`, e.g. `len = func_0011B868(str);` (func_00394A00, src/boot_elf/text/394A00.c:206)
+  - 2969 x `F ( v ) ;`, e.g. `func_00382E60(idx);` (func_003831F0, src/boot_elf/text/camera/switch_camera.c:128)
+  - 159 x `F ( v , v ) ;`, e.g. `func_00386488(v, p);` (func_00386108, src/boot_elf/text/ui/hud_sprites_draw.c:243)
+  - 116 x `v = F ( v ) ;`, e.g. `len = func_0011B868(str);` (func_00394A00, src/boot_elf/text/ui/quick_select_ring_draw.c:206)
 - **3152 x** `jal F ; nop`
-  - 2387 x `F ( ) ;`, e.g. `func_001245A0();` (func_00124560, src/boot_elf/core/124550.c:487)
-  - 170 x `F ( v ) ;`, e.g. `func_003C2C38(temp_a0);` (func_00383128, src/boot_elf/text/383038.c:96)
-  - 93 x `v = F ( ) ;`, e.g. `x = func_003E6FC0();` (func_003B3408, src/boot_elf/text/3B3408.c:40)
+  - 2387 x `F ( ) ;`, e.g. `func_001245A0();` (func_00124560, src/boot_elf/core/kernel/init_tlb.c:487)
+  - 170 x `F ( v ) ;`, e.g. `func_003C2C38(temp_a0);` (func_00383128, src/boot_elf/text/math/spring_toward_angle.c:96)
+  - 93 x `v = F ( ) ;`, e.g. `x = func_003E6FC0();` (func_003B3408, src/boot_elf/text/ui/front_gui_update_slots.c:40)
 - **892 x** `jal F ; move a1,zero`
-  - 517 x `F ( 0 ) ;`, e.g. `func_11F0A0(0);` (func_0013B620, src/boot_elf/core/13B620.c:71)
-  - 99 x `F ( N , 0 ) ;`, e.g. `func_L01_004F4E70(0x14, 0);` (func_L02_0039D7D0, src/levels/02_florana/L02_0039C730.c:647)
-  - 58 x `F ( v , 0 ) ;`, e.g. `func_003831F0(cur, 0);` (func_00383760, src/boot_elf/text/3831F0.c:244)
+  - 517 x `F ( 0 ) ;`, e.g. `func_11F0A0(0);` (func_0013B620, src/boot_elf/core/sound/snd_pump.c:71)
+  - 99 x `F ( N , 0 ) ;`, e.g. `func_L01_004F4E70(0x14, 0);` (func_L02_0039D7D0, src/levels/02_florana/gameplay/swamp_monster_spit_update.c:647)
+  - 58 x `F ( v , 0 ) ;`, e.g. `func_003831F0(cur, 0);` (func_00383760, src/boot_elf/text/camera/switch_camera.c:244)
 - **645 x** `move a1,s1 ; jal F ; move a2,s2`
-  - 327 x `F ( v , v ) ;`, e.g. `func_0011B754(dst, tmp);` (func_0013B0C8, src/boot_elf/core/13AFF8.c:661)
-  - 34 x `F ( v , v + N ) ;`, e.g. `func_L01_0044F450(a0, a1 + 0x180);` (func_L04_00366AC8, src/levels/04_marcadia/L04_00366800.c:186)
-  - 17 x `F ( v , & v ) ;`, e.g. `func_L01_0045AA30(m, &a);` (func_L21_003A8050, src/levels/21_obani_draco/L21_003A8050.c:442)
+  - 327 x `F ( v , v ) ;`, e.g. `func_0011B754(dst, tmp);` (func_0013B0C8, src/boot_elf/core/kernel/parse_bin.c:661)
+  - 34 x `F ( v , v + N ) ;`, e.g. `func_L01_0044F450(a0, a1 + 0x180);` (func_L04_00366AC8, src/levels/04_marcadia/weapons/beam_follower_update.c:186)
+  - 17 x `F ( v , & v ) ;`, e.g. `func_L01_0045AA30(m, &a);` (func_L21_003A8050, src/levels/21_obani_draco/gameplay/obani_boss_update.c:442)
 

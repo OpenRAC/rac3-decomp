@@ -192,7 +192,7 @@ class SonyContextOwnerTest(unittest.TestCase):
     def test_all_c_sony_owner_needs_multiple_functions_and_both_flags(self):
         import level_tree
 
-        owner = "src/levels/39_multiplayer_menu/L39_004B5950.c"
+        owner = "src/levels/39_multiplayer_menu/gameplay/wrterror.c"
         flags = ["@ee296", "@eeas", "-O2", "-G0"]
         chunks = [(NAME, "C", ""), (SIBLING, "C", "")]
         with patch.object(level_tree, "parse_source", return_value=("", chunks)):
@@ -205,7 +205,7 @@ class SonyContextOwnerTest(unittest.TestCase):
     def test_declines_partial_all_c_run(self):
         import level_tree
 
-        owner = "src/levels/39_multiplayer_menu/L39_004B5950.c"
+        owner = "src/levels/39_multiplayer_menu/gameplay/wrterror.c"
         functions = [(0, "C", (SIBLING,), 16), (16, "C", (NAME,), 48)]
         target = SimpleNamespace(level=39, units=[SimpleNamespace(end=48)])
         with (
@@ -220,7 +220,7 @@ class SonyContextOwnerTest(unittest.TestCase):
     def test_declines_foreign_marker_before_generating_source(self):
         import level_tree
 
-        owner = "src/levels/39_multiplayer_menu/L39_004B5950.c"
+        owner = "src/levels/39_multiplayer_menu/gameplay/wrterror.c"
         foreign = "src/levels/39_multiplayer_menu/L39_004B6808.c"
         name, marker = "func_L39_004B5BE8", "func_L39_004B680C"
         start = 0x004B5BE8
