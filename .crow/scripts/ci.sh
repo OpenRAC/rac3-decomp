@@ -168,7 +168,7 @@ toolchains() {
 # disc too, PAL's C carried to NTSC-U as tools/carry_us.sh does. The reports are then made again
 # and everything must equal what is committed. Nothing from a disc leaves the agent.
 job_build() {
-    local version image found=() jobs tc
+    local version image found=() jobs tc setups cobj
     for version in "${versions[@]}"; do
         # shellcheck disable=SC2086 # the table's two words
         if ! image=$(find_disc ${discs[$version]} 2> "$out/disc.txt"); then
@@ -215,13 +215,34 @@ EOF
         quiet dump-us python3 tools/levels.py --version us dump
         echo "us: dumped"
     fi
+    # What the tools reuse from run to run, each under a key of everything that makes it, kept on
+    # the agent (lib.sh, kept): tools/objcache.py's compiled objects, tools/setup_asm.py's setup of
+    # each level (docs/build/incremental.md), tools/c_objects.py's NTSC-U checks and their objects.
+    # A run compiles, sets up and checks again only what its changes reach.
+    setups=$(kept setup_asm)
+    cobj=$(kept cobj)
+    mkdir -p build/us
+    ln -sfn "$(kept objcache)" build/objcache
+    ln -sfn "$setups" build/setup_asm
+    ln -sfn "$cobj" build/us/cobj
+    ln -sfn "$(kept cobj_reuse)" build/us/cobj_reuse
     say "PAL: the three core programs"
     quiet asm python3 tools/setup_asm.py --target all
     python3 tools/build.py --target all -j "$jobs" "${tc[@]}" > "$out/build.log" 2>&1 \
         || { tail -n 100 "$out/build.log" >&2; exit 1; }
     grep -E '^(MATCH|DIFF|MISMATCH)' "$out/build.log" || true
     say "PAL: the 49 levels"
-    python3 tools/build_levels.py --setup -P "$(( (jobs + 3) / 4 ))" -j 4 "${tc[@]}"
+    # a level that fails names its build.log, which goes with the workspace: shown here
+    python3 tools/build_levels.py --setup -P "$(( (jobs + 3) / 4 ))" -j 4 "${tc[@]}" 2>&1 \
+        | tee "$out/levels.log" || {
+        sed -n 's/.* failed (see \(.*\))$/\1/p' "$out/levels.log" | while read -r log; do
+            echo "--- the last 60 lines of $log: ---" >&2
+            tail -n 60 "$log" >&2 || true
+        done
+        exit 1
+    }
+    # every level's setup was used: kept (tools/objcache.py refreshes the objects it reuses itself)
+    find "$setups" -type f -exec touch {} +
     if [ "${#found[@]}" = 2 ]; then
         say "NTSC-U: PAL's C carried (tools/carry_us.sh)"
         quiet version-map python3 tools/version_map.py --write -j "$jobs" "${tc[@]}"
@@ -240,6 +261,8 @@ EOF
             fi
             echo "c_objects.py: checks without a verdict; again ($try of 3)"
         done
+        # the objects of reused checks were used: kept (results.tsv is written at each run)
+        find "$cobj" -type f -exec touch {} +
         python3 tools/asm_build.py --version us --c -P "$jobs"
         quiet c-collect python3 tools/c_objects.py --collect
         quiet progress-us python3 tools/progress.py --version us --write

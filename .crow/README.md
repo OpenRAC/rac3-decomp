@@ -68,9 +68,10 @@ each checked against the disc. With the NTSC-U disc too it runs the steps of `to
 It then makes the reports again and fails when `config/`, `progress/` or `README.md` differ from
 what is committed. A full build takes long: give the repository a Crow timeout of 3 hours.
 
-Nothing from a disc leaves the agent: the build stays in the workspace and nothing is uploaded
-or cached. Pull request code runs on the agent and can read its disc folder, so keep Crow's
-approval for fork pull requests on.
+Nothing from a disc leaves the agent: the build stays in the workspace, what it keeps for the
+next runs stays in the agent's cache folder (Caches), and nothing is uploaded. Pull request code
+runs on the agent and can read its disc folder, so keep Crow's approval for fork pull requests
+on.
 
 ## Caches
 
@@ -79,6 +80,12 @@ pixi's environment, objdiff and the build's tools stay on the agent, in the fold
 `~/.cache/openrac-ci` on a local agent, in a `rac3-decomp` folder. Without one, each run starts
 from nothing. Every download is checked again at each use. The toolchains are kept under a key of everything that makes them; pull requests only read
 them (without them they make their own in the workspace).
+
+The build keeps what the next run can reuse in the same folder, under `kept/` (lib.sh, `kept`):
+the compiled objects (`tools/objcache.py`), each level's setup (`tools/setup_asm.py`) and the
+NTSC-U checks with their objects (`tools/c_objects.py`), each under a key of everything that
+makes it (docs/build/incremental.md), so a run compiles, sets up and checks again only what its
+changes reach. What no run has used for three days goes.
 
 ## Progress branch
 
